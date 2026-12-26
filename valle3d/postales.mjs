@@ -31,6 +31,7 @@ import { GALERIA } from './galeria.js';
 import { TOMA } from './gestos.js';
 import { LAMPARAS, U } from './materiales.js';
 import { montar } from './montar.js';
+import { LUGARES as DE_LA_ORILLA } from './lago.js';
 import { X0, Z0 } from './orilla.js';
 import { calidad, oso } from './osos.js';
 import { carpa } from './parada.js';
@@ -43,7 +44,7 @@ import { luciernagas } from './visitas.js';
 let v, lienzo, armado, puestos = [], puestosDe = [];
 /** La orilla de las fotos: los lugares con prado en medio, para que no asome nadie del de al lado, y sin letreros. */
 let ancho = -9;
-const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36]].flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
+const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36], ['alfiletero'], ['telar'], ['relojes'], ['gata'], ['cierre'], ['jardin'], ['dedal', 36], ['puntada', 36]].filter(([id]) => id === 'prado' || DE_LA_ORILLA[id]).flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
 const hechos = new Map();
 /** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. «mano:paraguas»: el mismo que en la plaza (656). */
 const enMano = (que, con, lado) => { if (que.startsWith('mano:')) return EN_MANO_ANO[que.slice(5)](...con)(lado ? 1 : -1); const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA, ...RED, ...SELLOS, ...GALERIA }[que](...con); return typeof o === 'function' ? o() : o; };
@@ -169,11 +170,15 @@ window.plano = ([an, al]) => {
     laguna: caja(v.caja('laguna')), estacion: caja(v.caja('estacion')), luce: v.luce().map(caja), cable: Array.from({ length: 17 }, (_, i) => mil(v.enCable(i * 0.06))),
   };
 };
-window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {
+window.toma = ({ junto, lugar, brasa, tu, reparto = {}, ...q }) => {
   q.altitud ??= 1; // (656) si no dice cuánto se ha subido, todo: antes heredaba lo de la toma anterior
   if (lugar) {
-    const { x } = LUGARES.find((l) => l.id === lugar), mueve = ([a, y, z]) => [a + X0, y, z + Z0];
-    v.orilla.ponTu(brasa ? x + brasa : -99);
+    // (667) «Tú» no sale, salvo en las paradas donde hace algo: ahí «t» son los segundos desde que llegó. «tu»: a cuántos metros del centro va, y con qué ropa.
+    const { x } = LUGARES.find((l) => l.id === lugar), { gesto, alPaso } = DE_LA_ORILLA[lugar] ?? {}, mueve = ([a, y, z]) => [a + X0, y, z + Z0];
+    v.orilla.recorre(null);
+    v.orilla.tu.en = gesto || alPaso ? x + (tu?.x ?? 0) : -99;
+    v.orilla.ponTu(gesto || alPaso ? v.orilla.tu.en : brasa ? x + brasa : -99, tu?.anda ?? 0);
+    if (gesto || alPaso) v.orilla.viste(tu?.traje ?? 'senda');
     v.paseaA(x);
     v.orilla.prepara();
     q.p = mueve(q.p);

@@ -79,6 +79,8 @@ export function galaDelDia(f) {
   if (md >= '09-07' && md <= '09-15') return 'patria';
   return md === '11-01' || md === '11-02' ? 'difuntos' : '';
 }
+/** (665) Lo que decide qué toca en la plaza además del turno: hay mapas con ratos suyos (valle3d/fuente/guiones-mundo.js). @param {string} f @param {number} h */
+export const delCalendario = (f, h) => ({ hoy: f, hora: h, escuela: window.libroCielo.escuela(f), gala: galaDelDia(f) });
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 /** (670) Los tres hermanos andan por el valle. Mientras se construye, solo con `?hermanos=1`: sin eso, la cumbre y el pueblo salen como siempre. */
 const ANDAN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hermanos') === '1';
@@ -88,9 +90,8 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
   const fiestas = md >= '12-25' || md <= '01-06', dePlaza = momentoEn(C, f, h, { turno, cumple, tiempo, carta }), ellos = ANDAN ? ratosDe(C, f, { cumple, carta }) : null, momento = ellos ? conEllos(dePlaza, ellos, h) : dePlaza;
   return {
-    hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
+    ...delCalendario(f, h), vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
     animal: C.animalDelPueblo(f, h), gato: ellos ? gatoCon(dondeEstaElGato(f), ellos, h) : dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),
-    gala: galaDelDia(f),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
     turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f), playaHasta: momento === 'playa' ? finDePlaya(f, h, cumple, carta) : 0,
@@ -276,6 +277,18 @@ export const MOMENTOS = {
   cosecha: ['La cosecha de la abuela', 'Cada mes su huerto da algo distinto. Hoy toca cortar.'],
   reparte: ['Alcanza para todos', 'La abuela pasa con el canasto y a cada vecino le deja algo de su huerto.'],
   musicos: ['Día del músico', 'Guitarra, tambor y dos parejas que no se sientan.'],
+  // (666) Los ratos del mundo remendado, el de `?mundo=remiendo`.
+  primercafe: ['El primer café', 'La canasta llega tibia y el de las garras la huele antes de saludar. Su taza va primero.'],
+  ciencias: ['Clase de ciencias', 'El inventor escribe en la pizarra sin levantarse de su sitio: le basta con estirar el brazo.'],
+  travesura: ['Hoy hay travesura', 'El de los cuernos esconde algo tras la espalda y el osezno aguanta la risa.'],
+  paso: ['Alto, que cruzan', 'El del escudo detiene la bicicleta y los oseznos pasan juntos. Después les hace una reverencia.'],
+  torres: ['Carta para las torres', 'El cartero la alza y el que trepa la recibe de cabeza. Sube con ella y vuelve con las manos vacías.'],
+  poda: ['Dos setos con forma', 'El de las garras los recorta sin tijeras. A uno todavía le falta una oreja.'],
+  trono: ['El rey toma asiento', 'Trajo su trono a la plaza. El osezno le ofrece una flor y él la acepta, muy serio.'],
+  rasgadura: ['Se descosió el aire', 'Cada tanto se abre una rendija llena de estrellas. El hechicero la vuelve a coser, puntada por puntada.'],
+  faroles: ['Hora de los faroles', 'El farolero prende dos con su vara y el del visor, los otros cuatro con la mirada.'],
+  martillo: ['Nadie lo levanta', 'El osezno tira del mango con todas sus fuerzas. El dueño lo mira y se toma su café.'],
+  trueno: ['Truena en el valle', 'El del martillo lo alza y le cae un rayo. El agua ya venía: él solo le puso ruido.'],
 };
 
 /** (490) El hilo que prepara, para cada pieza del valle, los triángulos que se ven desde lejos: así la escena no pierde un cuadro. */

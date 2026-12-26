@@ -7,7 +7,7 @@ import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cuece } from './cuece.mjs';
-import { archivoDe, delMundo, MUNDOS } from './mundos.mjs';
+import { archivoDe, delMundo, MUNDOS, paraLaApp } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const licencias = await Promise.all(['three', 'delaunator', 'robust-predicates'].map(async (n) => {
@@ -18,16 +18,12 @@ const licencias = await Promise.all(['three', 'delaunator', 'robust-predicates']
 /** (660) Las notas que van dentro de los sombreadores son texto, así que esbuild no las quita: aquí sí. En lo ya compilado no queda otra cosa que empiece así y acabe en su renglón. */
 const sinNotas = (t) => t.replace(/\/\*(?:[^"'`\\*\n]|\\["'`n])*\*\//g, '').replace(/[ \t]*\/\/(?:[^"'`\\\n]|\\["'`])*\\n/g, '\\n');
 if (process.argv.includes('--app')) {
-  // Sin plantillas de texto: el recorte de comentarios que hace Flask al servir no toca así los sombreadores.
   for (const m of MUNDOS) await cuece(m);
+  const guarda = async (destino, texto) => { await writeFile(destino, texto); console.log(`${destino} · ${((await stat(destino)).size / 1024).toFixed(0)} KB`); };
   await Promise.all(['', ...MUNDOS].map(async (mundo) => {
-    const { outputFiles } = await build({
-      entryPoints: [join(aqui, 'fuente/montar.js')], write: false, bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', supported: { 'template-literal': false },
-      plugins: [delMundo(mundo, { cocido: 'aparte' })],
-    });
-    const destino = archivoDe(mundo);
-    await writeFile(destino, `;/*!\n${licencias.join('\n\n').replaceAll('*/', '* /')}\n*/\n${sinNotas(outputFiles[0].text)}`);
-    console.log(`${destino} · ${((await stat(destino)).size / 1024).toFixed(0)} KB`);
+    const { valle, aparte } = await paraLaApp(mundo);
+    await guarda(archivoDe(mundo), `;/*!\n${licencias.join('\n\n').replaceAll('*/', '* /')}\n*/\n${sinNotas(valle)}`);
+    for (const [n, t] of Object.entries(aparte)) await guarda(archivoDe(n), sinNotas(t)); // (665) lo que se baja después de pintar
   }));
   process.exit();
 }

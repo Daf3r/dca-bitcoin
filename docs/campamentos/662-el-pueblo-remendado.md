@@ -31,4 +31,4 @@ Es nueva (`mundo.js: VISTAS`), y se corrió 2.7 m a la izquierda: en la misa, la
 - En un teléfono de menos de 380 px, el segundo campamento lleva su cifra a la derecha de la bandera, y así no la pisa «Tú».
 
 ## Cómo se comprueba
-- `MAPA=remiendo node tests/plaza_sin_taparse.mjs` (los 37 momentos de la plaza) y `MAPA=remiendo node tests/los_rotulos.mjs` (once tamaños, dos saldos). Van aparte en `expediciones.mjs`, porque los tres mapas juntos pasan de tres minutos.
+- `MAPA=remiendo node tests/plaza_sin_taparse.mjs` (los 43 momentos de la plaza, con los ratos de los diez a su hora) y `MAPA=remiendo node tests/los_rotulos.mjs` (once tamaños, dos saldos). Van aparte en `expediciones.mjs`, porque los tres mapas juntos pasan de tres minutos.

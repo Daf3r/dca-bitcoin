@@ -5,6 +5,8 @@ import { ROPAS } from '../../app/static/ositos-familia.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { AGARRE, gestos } from './gestos.js';
+import { delRegazo, huesoDelRegazo, huesosDeMas, reparteDeMas } from './huesos-de-mas.js';
+import { SE_SIENTAN } from './mundo.js';
 import { vistenAeronauta } from './ropa-aeronauta.js';
 import { vistenForasteros } from './ropa-forasteros.js';
 import { vistenCuento } from './ropa-cuento.js';
@@ -76,17 +78,18 @@ const trazo = (m, l, r, sup, dz, color, o = {}) => m.tubo(l.map(([x, y]) => [x, 
 function cabeza(m, o) {
   m.hueso = CABEZA;
   // La forma: redonda, con los mofletes un poco más anchos que la frente.
-  const g = new T.SphereGeometry(1, 32, 22), p = g.attributes.position;
+  const g = o.careta ? new T.SphereGeometry(1, 20, 12) : o.tapada ? new T.SphereGeometry(1, 26, 16) : new T.SphereGeometry(1, 32, 22), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i), moflete = 1 + mofle(71 + y * 26.5) * Math.abs(p.getX(i));
     p.setXYZ(i, p.getX(i) * 30 * moflete, 71 + y * 26.5, p.getZ(i) * 27);
   }
   g.computeVertexNormals();
-  m.pon(g, PELO);
+  if (o.careta || o.tapada) m.sin(() => m.pon(g, PELO)); else m.pon(g, PELO);
   for (const l of [-1, 1]) {
     // Mechones de la mejilla.
-    if (!o.capucha) for (const [x, y, a, k, z] of [[24.4, 63.4, 2.1, 1.02, 3], [21.2, 57.6, 2.42, 1.06, 0.5], [16.6, 52.6, 2.72, 0.92, -2]]) m.torno([[0, -5], [4.6, -1], [4.6, 2.2], [3.4, 5.6], [1.5, 8.4], [0, 9.6]], PELO, { x: x * l, y, z, rx: 0.42, rz: -a * l, s: k, sz: 1.3 * k, n: 14 });
-    const [ox, oy, oz, or, giro] = { arriba: [21, 91, -1, 9.8, 0.35], lado: [30.5, 85.5, -2, 9, 0.75], ala: [24.5, 95, -2, 8.6, 0.4] }[o.orejas ?? 'arriba'];
+    if (!o.capucha && !o.careta && !o.sinMechones) for (const [x, y, a, k, z] of [[24.4, 63.4, 2.1, 1.02, 3], [21.2, 57.6, 2.42, 1.06, 0.5], [16.6, 52.6, 2.72, 0.92, -2]]) m.torno([[0, -5], [4.6, -1], [4.6, 2.2], [3.4, 5.6], [1.5, 8.4], [0, 9.6]], PELO, { x: x * l, y, z, rx: 0.42, rz: -a * l, s: k, sz: 1.3 * k, n: 14 });
+    if (o.orejas === 'no') { (m.orejas ??= [])[l < 0 ? 0 : 1] = [20 * l, 88, 0]; m.hueso = CABEZA; if (!o.careta) m.sin(() => ovalo(m, 19.6 * l, 62, 5.2, 3.9, caraZ, 0.55, RUBOR)); continue; }
+    const [ox, oy, oz, or, giro] = { arriba: [21, 91, -1, 9.8, 0.35], lado: [30.5, 85.5, -2, 9, 0.75], ala: [24.5, 95, -2, 8.6, 0.4], capucha: [25.4, 97.4, -3, 9.4, 0.5], melena: [25, 95.5, -1, 9.2, 0.5], casco: [25, 97, -2, 8.8, 0.46] }[o.orejas ?? 'arriba'];
     m.hueso = l < 0 ? OREJA_I : OREJA_D;
     m.en({ x: ox * l, y: oy, z: oz, rz: -giro * l, ry: 0.12 * l }, () => {
       m.esfera(or, o.capucha ?? PELO, { sz: o.capucha ? 0.74 : 0.62, s: o.capucha ? 1.1 : 1, n: 18 });
@@ -94,11 +97,11 @@ function cabeza(m, o) {
     });
     m.hueso = CABEZA;
     (m.orejas ??= [])[l < 0 ? 0 : 1] = [ox * 0.82 * l, oy - 5, oz];
-    m.sin(() => ovalo(m, 19.6 * l, 62, 5.2, 3.9, caraZ, 0.55, RUBOR));
+    if (!o.careta) m.sin(() => ovalo(m, 19.6 * l, 62, 5.2, 3.9, caraZ, 0.55, RUBOR));
     if (o.cejas !== false) m.sin(() => trazo(m, [[6.6 * l, 82.6], [11 * l, 84.9], [15.6 * l, 82.9]], (t) => 0.7 + 0.75 * Math.sin(Math.PI * t), caraZ, 0.3, o.cejas ?? CEJA));
   }
-  m.pon(new T.SphereGeometry(1, 22, 14), HOCICO, { y: 60, z: 19, sx: 15.5, sy: 11, sz: 14 });
-  m.sin(() => {
+  if (!o.careta) m.pon(new T.SphereGeometry(1, 22, 14), HOCICO, { y: 60, z: 19, sx: 15.5, sy: 11, sz: 14 });
+  if (!o.careta) m.sin(() => {
     m.pon(new T.SphereGeometry(1, 18, 12), NARIZ, { y: 67.2, z: 30.6, sx: 6.6, sy: 4.7, sz: 4.3 }).pon(new T.SphereGeometry(1, 10, 8), '#a58a86', { x: -1.9, y: 69.7, z: 33.6, sx: 2.1, sy: 1, sz: 0.8, rx: -0.5 });
     const L = NARIZ;
     if (!o.bigote) trazo(m, [[0, 63.4], [0, 60.2]], 0.75, hocicoZ, 0.1, L);
@@ -114,6 +117,7 @@ function cabeza(m, o) {
   // Ojos grandes y vivos, en su propio hueso para parpadear.
   for (const l of [-1, 1]) {
     const x = 11.2 * l, y = 73.2, z = caraZ(x, y);
+    if (o.ojos === 'no') continue;
     if (o.ojos === 'felices') {
       m.sin(() => trazo(m, [[x - 4, y - 1.4], [x - 2.2, y + 1.6], [x + 0.1, y + 2.4], [x + 2.4, y + 1.6], [x + 4, y - 1.4]], 0.95, caraZ, 0.4, NARIZ));
       continue;
@@ -142,16 +146,19 @@ function mano(m, l, F, Y, Z, cierra, gr) {
   const antes = m.m, base = new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y, Z), Y, Z).setPosition(F), k = -l;
   m.m = antes.clone().multiply(base);
   m.hueso = l < 0 ? MANO_I : MANO_D;
-  m.esfera(1, PELO, { y: 2.9 * gr, sx: 7.1 * gr, sy: 6.6 * gr, sz: 5.9 * gr, n: 18 });
+  if (m.hierro) { m.hierro(m, l, gr, cierra); m.m = antes; return; }
+  const PIEL_M = m.guante ?? PELO;
+  m.esfera(1, PIEL_M, { y: 2.9 * gr, sx: 7.1 * gr, sy: 6.6 * gr, sz: 5.9 * gr, n: 18 });
   const yemas = [];
   const dedo = (a, dx, a1, a2, L1, L2, r) => {
     const b = [a[0] + dx * Math.cos(a1) * L1, a[1] + Math.cos(a1) * L1, a[2] + Math.sin(a1) * L1], c = [b[0] + dx * Math.cos(a2) * L2 * 0.6, b[1] + Math.cos(a2) * L2, b[2] + Math.sin(a2) * L2];
-    m.tubo([a, b, c].map((q) => q.map((v) => v * gr)), (u) => r * gr * (1 + 0.1 * Math.sin(Math.PI * u)), PELO, { n: 9, tramos: 5 });
+    m.tubo([a, b, c].map((q) => q.map((v) => v * gr)), (u) => r * gr * (1 + 0.1 * Math.sin(Math.PI * u)), PIEL_M, { n: 9, tramos: 5 });
     yemas.push([c, a2]);
   };
   for (const x of [-4.3, 0, 4.3]) dedo([x, 6.4 - Math.abs(x) * 0.28, 0.2], x * 0.05 * (1 - cierra), 0.12 + cierra * 1.15, 0.25 + cierra * 2.25, 3.1 + cierra * 1.3, 2.2 + cierra * 0.7, 2.75);
-  m.tubo([[k * 4.6, 0.8, 1], [k * (8.2 - cierra * 1.6), 3 + cierra * 1.6, 2.2 + cierra * 2.2], [k * (9.6 - cierra * 5.6), 5.6 + cierra * 0.6, 3 + cierra * 4]].map((q) => q.map((v) => v * gr)), 2.6 * gr, PELO, { n: 9, tramos: 5 });
-  if (cierra < 0.6) m.sin(() => {
+  m.tubo([[k * 4.6, 0.8, 1], [k * (8.2 - cierra * 1.6), 3 + cierra * 1.6, 2.2 + cierra * 2.2], [k * (9.6 - cierra * 5.6), 5.6 + cierra * 0.6, 3 + cierra * 4]].map((q) => q.map((v) => v * gr)), 2.6 * gr, PIEL_M, { n: 9, tramos: 5 });
+  m.palma?.(gr, cierra);
+  if (cierra < 0.6 && !m.guante) m.sin(() => {
     m.esfera(1, ALMOHADA, { y: 2.2 * gr, z: 4.35 * gr, sx: 4 * gr, sy: 3 * gr, sz: 1.3 * gr, n: 14 });
     for (const [c, a] of yemas) m.esfera(1, ALMOHADA, { x: c[0] * gr, y: (c[1] - 0.2 - Math.sin(a) * 2.1) * gr, z: (c[2] + Math.cos(a) * 2.1) * gr, sx: 1.7 * gr, sy: 1.8 * gr, sz: 0.95 * gr, rx: a, n: 10 });
   });
@@ -177,27 +184,33 @@ function brazo(m, l, o = {}) {
   const cur = new T.CatmullRomCurve3([h, c, F]), en = (u) => cur.getPointAt(u).toArray(), n0 = m.partes.length, anillos = new Map(); // de cuántos vértices es cada vuelta de un tubo
   m.hueso = l < 0 ? BRAZO_I : BRAZO_D;
   const t0 = o.manga ? largo - 0.12 : 0, piel = (u) => (7.5 - 1.9 * u) * gr;
-  m.tubo([en(t0), en(mezcla(t0, 1, 0.33)), en(mezcla(t0, 1, 0.66)), en(1)], (u) => piel(mezcla(t0, 1, u)) - (o.manga ? 0.4 : 0), PELO, { n: 12, tramos: o.manga ? 5 : 12 });
+  m.tubo([en(t0), en(mezcla(t0, 1, 0.33)), en(mezcla(t0, 1, 0.66)), en(1)], (u) => piel(mezcla(t0, 1, u)) - (o.manga ? 0.4 : 0), o.guante ?? PELO, { n: 12, tramos: o.manga ? 5 : 12 });
   anillos.set(m.partes.at(-1), 13);
+  if (o.elastico) m.partes.length = n0;
+  const firmes = new Map();
   // Una manga corta va entera con el brazo: si siguiera al codo, se arrugaría al doblarlo.
   const n1 = m.partes.length;
   if (o.manga) {
-    const ray = o.rayas, K = ray ? 22 : 16, N = 14, boca = (u) => (u > 0.999 ? -2.2 : u > 1 - 1.5 / K ? 0.9 : 1.1); // la boca de la manga se cierra sobre el pelo
-    m.tubo([h.toArray(), en(largo * 0.33), en(largo * 0.66), en(largo)], (u) => (piel(u * largo) + boca(u)) * gr, ray ? (_x, _y, _z, i) => ray[Math.floor((Math.floor(i / (N + 1)) / (K + 1)) * ray.length * (o.vueltas ?? 3)) % ray.length] : o.manga, { n: N, tramos: K, tapas: false });
+    const ray = o.rayas, K = ray ? 22 : 16, KE = o.elastico ? 40 : K, N = 14, boca = (u) => (u > 0.999 ? -2.2 : u > 1 - 1.5 / K ? 0.9 : 1.1); // la boca de la manga se cierra sobre el pelo
+    m.tubo([h.toArray(), en(largo * 0.33), en(largo * 0.66), en(largo)], (u) => (piel(u * largo) + boca(u)) * gr, ray ? (_x, _y, _z, i) => ray[Math.floor((Math.floor(i / (N + 1)) / (K + 1)) * ray.length * (o.vueltas ?? 3)) % ray.length] : o.manga, { n: N, tramos: KE, tapas: false });
     anillos.set(m.partes.at(-1), N + 1);
     m.esfera((piel(0) + 1.1) * gr, ray ? ray[0] : o.manga, { x: h.x, y: h.y, z: h.z, n: 14 });
+    if (o.elastico) firmes.set(m.partes.at(-1), m.hueso);
     if (o.puno) {
       const a = en(largo - 0.13), b = en(Math.min(1, largo + 0.04)), R = piel(largo - 0.05) + 2.3;
       m.tubo([a, en(largo - 0.045), b], (u) => R - 3.6 * Math.abs(u * 2 - 1) ** 7, o.puno, { n: 16, tramos: 8, tapas: false });
       anillos.set(m.partes.at(-1), 17);
+      if (o.elastico) firmes.set(m.partes.at(-1), l < 0 ? MANO_I : MANO_D);
     }
   }
+  o.placas?.((u, perfil, color, de = 'brazo', extra) => { const r = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), cur.getTangentAt(Math.min(1, u))), 'YXZ'), p = en(Math.min(1, u)), n = m.partes.length; m.en({ x: p[0], y: p[1], z: p[2], rx: r.x, ry: r.y, rz: r.z }, () => { m.torno(perfil.map(([a, b]) => [a > 0 ? piel(u) + a - 6 : 0, b]), color, { n: 14 }); extra?.(m, piel(u)); }); for (const g of m.partes.slice(n)) firmes.set(g, de === 'mano' ? (l < 0 ? MANO_I : MANO_D) : de === 'codo' ? HIJO[m.hueso] : m.hueso); }, l);
   const corta = o.manga && largo < 0.5 ? m.partes.slice(n1) : [];
   // Reparto entre brazo y antebrazo, según a qué altura del brazo queda. Va anillo por anillo: vértice por vértice, lo de adentro del codo
   // cae más cerca del hombro que de su muñeca, y al levantar la patita la manga se estiraba en un pico. (546)
   const inv = m.m.clone().invert(), q = new T.Vector3(), eje = new T.Vector3(), mues = Array.from({ length: 65 }, (_, i) => cur.getPointAt(i / 64)), te = h.distanceTo(c) / (h.distanceTo(c) + c.distanceTo(F)), B = m.hueso;
   for (const g of m.partes.slice(n0)) {
     if (corta.includes(g)) continue;
+    if (firmes.has(g)) { const w = g.attributes.hueso; for (let i = 0; i < w.count; i++) w.setX(i, firmes.get(g)); continue; }
     const w = g.attributes.hueso, pos = g.attributes.position, n = anillos.get(g) ?? w.count;
     for (let a = 0; a < w.count; a += n) {
       eje.set(0, 0, 0);
@@ -206,12 +219,17 @@ function brazo(m, l, o = {}) {
       let mejor = 1e9, u = 0;
       mues.forEach((s, j) => { const d = s.distanceToSquared(eje); if (d < mejor) { mejor = d; u = j / 64; } });
       const e = paso(te - 0.21, te + 0.21, u);
-      for (let i = a; i < a + n; i++) w.setX(i, e >= 0.995 ? HIJO[B] : B + e);
+      for (let i = a; i < a + n; i++) w.setX(i, o.elastico ? (l < 0 ? 20 : 30) + 9.98 * u : e >= 0.995 ? HIJO[B] : B + e);
+      // Al estirarse, lo que la normal tenga a lo largo del brazo crece con él y el contorno se perdía: se deja solo la que mira hacia fuera.
+      if (o.elastico) { const N3 = g.attributes.normal, tg = cur.getTangentAt(u).transformDirection(m.m); for (let i = a; i < a + n; i++) { q.fromBufferAttribute(N3, i); q.addScaledVector(tg, -q.dot(tg)).normalize(); N3.setXYZ(i, q.x, q.y, q.z); } }
     }
   }
+  m.guante = o.guante; m.palma = o.enPalma; m.hierro = o.hierro;
   mano(m, l, F, Y, Z, cierra, gr);
+  m.guante = m.palma = null;
   const giro = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y, Z), Y, Z));
-  (m.brazos ??= [])[l < 0 ? 0 : 1] = { h, c, f: F, giro, fija: o.fija };
+  (m.brazos ??= [])[l < 0 ? 0 : 1] = { h, c, f: F, giro, fija: o.fija, elastico: o.elastico };
+  if (o.elastico) m.demas = true;
 }
 const DEDOS = [[-5.4, 3.4], [0, 5.6], [5.4, 3.4]];
 const almohadillas = (m, k = 1) => {
@@ -759,7 +777,7 @@ const VESTIR = {
     PIEZAS.musico.gorro(m);
   },
   osezna(m) {
-    base(m, { cola: false, pestanas: true, bota: '#b03a5a', cejas: '#d2ab8c', brazos: [-1, 1].map((l) => ({ manga: '#f389ab', largo: 0.4, codo: [26 * l, 33, 2], mano: [27.6 * l, 22, 7], dedos: [0.3 * l, -0.9, 0.3], palma: [-0.35 * l, -0.2, -0.9], cierra: 0.42 })) }, () => {
+    base(m, { cola: false, pestanas: true, bota: '#b03a5a', ...(SE_SIENTAN.includes('osezna') && { suela: '#ffe9e4' }), cejas: '#d2ab8c', brazos: [-1, 1].map((l) => ({ manga: '#f389ab', largo: 0.4, codo: [26 * l, 33, 2], mano: [27.6 * l, 22, 7], dedos: [0.3 * l, -0.9, 0.3], palma: [-0.35 * l, -0.2, -0.9], cierra: 0.42 })) }, () => {
       prenda(m, '#f389ab', 26);
       falda(m, '#f389ab', { r: 28, capas: [[8.4, 1.8, '#fff1f4'], [31, 2, '#fff1f4']] });
       m.sin(() => [[-10, 19], [0, 17], [10, 19], [-5, 25], [5, 25]].forEach(([x, y]) => m.esfera(1.3, '#fff1f4', { x, y, z: 0.9 * Math.sqrt(Math.max(0, (30 - (y - 7) * 0.42) ** 2 - x * x)), n: 8 })));
@@ -971,10 +989,10 @@ function sombrero(m, { ala: a, copa, cinta, r1, alto, alza, punta = 0.8 }) {
 function base(m, o, ropa) {
   m.sentado = Boolean(o.sentado);
   const alza = (f) => (o.sentado ? m.en({ y: -9 }, f) : f());
-  patas(m, o);
+  if (o.patas) o.patas(m); else patas(m, o);
   alza(() => {
     m.hueso = CUERPO;
-    m.torno(TORSO, PELO, { sz: FONDO, n: 30 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 18 });
+    if (o.traje) m.sin(() => m.torno(TORSO, o.traje === true ? PELO : o.traje, { sz: FONDO, n: 14 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 10 })); else m.torno(TORSO, PELO, { sz: FONDO, n: 30 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 18 });
     if (o.cola !== false) m.esfera(5.6, PELO, { y: 18, z: -21, n: 12 });
     if (o.pantalon && !o.sentado) m.torno([[0, 7.5], [9, 7.6], [17, 9.4], [21.6, 13.5], [23.2, 18], [22, 22], [0, 23]], o.pantalon, { sz: FONDO + 0.02, n: 30 });
     ropa?.();
@@ -1000,7 +1018,8 @@ const materialOso = (op = {}, cabeza = '', brillo = '') => mate(op, {
   // Una luz de borde los separa del fondo y el blanco no se apaga nunca del todo.
   brillo: `float borde = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6);
     outgoingLight = max(outgoingLight, diffuseColor.rgb*mix(vec3(.50,.47,.46), vec3(.30,.34,.50), uNoche));
-    outgoingLight += diffuseColor.rgb*mix(vec3(.34,.27,.2), vec3(.34,.44,.7), uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));${brillo}`, ...(cabeza && { cabeza }),
+    outgoingLight += diffuseColor.rgb*mix(vec3(.34,.27,.2), vec3(.34,.44,.7), uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));
+    if (vColor.r < -5.) outgoingLight = mix(vec3(vColor.r + 10., vColor.gb)*.07, vec3(vColor.r + 10., vColor.gb)*1.25, uNoche);${brillo}`, ...(cabeza && { cabeza }),
 });
 /**
  * (670) La piel de quien lleva a otro en hombros: donde se tocan queda la línea del contorno y un poco de sombra. Los dos son blancos y la cabeza de uno tapa el contorno del otro: sin esto parecían un solo muñeco.
@@ -1130,13 +1149,17 @@ function molde(quien, prenda, ...tonos) {
   const { falda, vuelo } = prenda && !con ? molde(quien)[0].userData : m;
   Object.assign(g.userData, { falda, vuelo });
   if (g.userData.falda < 9) for (let i = 0; i < h.count; i++) if (h.getX(i) % 100 === CUERPO && alto.getY(i) < CINTURA) h.setX(i, h.getX(i) + 0.98 * tope((CINTURA - alto.getY(i)) / (CINTURA - g.userData.falda - 2)));
+  const regazo = !m.demas && m.vuelo && SE_SIENTAN.includes(quien.split('~')[0]) ? [m.falda, m.vuelo] : null;
   const si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
-    const v = h.getX(i) % 100, a = Math.floor(v + 1e-4), r = Math.max(0, v - a);
+    const v = h.getX(i) % 100;
+    if (v >= 20) { reparteDeMas(v, si, sw, i * 4); continue; }
+    const a = Math.floor(v + 1e-4), r = Math.max(0, v - a);
     si[i * 4] = a;
     si[i * 4 + 1] = HIJO[a] ?? a;
     sw[i * 4 + 1] = Math.round(r * 255);
     sw[i * 4] = 255 - sw[i * 4 + 1];
+    if (regazo && a === CUERPO && r) { const q = Math.round(delRegazo(alto, i, regazo, r) * 255); si[i * 4 + 2] = 18; sw[i * 4 + 2] = q; sw[i * 4 + 1] -= q; }
   }
   g.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
   g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true));
@@ -1146,7 +1169,7 @@ function molde(quien, prenda, ...tonos) {
   const c = new T.BufferGeometry();
   for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) c.setAttribute(k, g.attributes[k]);
   c.setIndex(fuera);
-  moldes.set(clave, [g, c, { brazos: m.brazos, orejas: m.orejas, sentado: m.sentado }]);
+  moldes.set(clave, [g, c, { brazos: m.brazos, orejas: m.orejas, sentado: m.sentado, demas: m.demas, regazo }]);
   return moldes.get(clave);
 }
 /** (517) Lo que ocupa un oso haga lo que haga, en sus medidas: con esto, a quien queda fuera del cuadro no se lo dibuja. */
@@ -1156,7 +1179,7 @@ Object.assign(VESTIR, vistenAeronauta({ base, prenda, bufanda, boton, correa, en
 const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D };
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 Object.assign(VESTIR, vistenVecinos({ ...COSE, PELO, pano, tela, saco, SUELTO, MANO_D, ala, rayada, peto, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte, PIEZAS })); // (633)
-Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala }, PIEZAS)); // (650)
+Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala, FALDA, ATUENDO, VESTIR }, PIEZAS)); // (650)
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
 for (const t of Object.keys(ATUENDO)) for (const [q, peana] of [['tu', true], ['caminante', false]]) VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
@@ -1181,6 +1204,8 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
     h.position.set(...puntos[i].map((v, k) => v - p[k]));
     if (padre[i] >= 0) b[padre[i]].add(h);
   });
+  if (art.demas) huesosDeMas(b, art, dy);
+  else if (art.regazo) huesoDelRegazo(b);
   const obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, PIEL), linea = new T.SkinnedMesh(c, LINEA);
   obj.add(b[0], cuerpo, linea);
   obj.updateMatrixWorld(true);
@@ -1230,6 +1255,8 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
   const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); b[FALDA].userData.tela = cuerpo.geometry.userData.vuelo; };
   return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto, suelto: b[SUELTO], huesos: b };
 }
+/** Los que llegan después, en su propio archivo (aparte.js), se cosen con lo mismo. */
+export const llegan = (visten) => visten({ ...COSE, PELO, NARIZ, PATA_I, PATA_D, mofle, caraZ, hocicoZ, ovalo, linea, montanita, trazo, v3, VESTIR, SENTADOS });
 export const QUIENES = Object.keys(VESTIR);
 /** Un oso quieto, de una pieza, para verse de lejos: la piel y su contorno, en sus medidas de siempre. */
 export function estatua(quien, ...prendas) {

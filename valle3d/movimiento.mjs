@@ -30,16 +30,19 @@ const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { 
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { outputFiles } = await build({
-  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { orilla } from './orilla.js'; export { gente as genteOrilla } from './gente-orilla.js'; export { LUGARES } from './lago.js'; export { playa } from './playa.js'; export { gentePlaya } from './playa-gente.js'; export { enRueda } from './en-rueda.js'; export { arranca } from './util.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
+  stdin: { contents: "export { vida } from './vida.js'; export { hay } from './aparte.js'; export { llegan } from './osos.js'; export { MOMENTO_MUNDO, ratoMundo } from './guiones-mundo.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { orilla } from './orilla.js'; export { gente as genteOrilla } from './gente-orilla.js'; export { LUGARES } from './lago.js'; export { playa } from './playa.js'; export { gentePlaya } from './playa-gente.js'; export { enRueda } from './en-rueda.js'; export { arranca } from './util.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'movimiento-')), archivo = join(casa, 'm.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, momentos, MOMENTO, DIARIO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, U, T } = await import(pathToFileURL(archivo).href);
+const { vida, hay, llegan, MOMENTO_MUNDO, ratoMundo, momentos, MOMENTO, DIARIO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
+/** (666) Quienes solo viven en un mundo: en la app llegan después (aparte.js); aquí, desde el principio. */
+const diez = hay('los-diez');
+if (diez) llegan(diez.visten);
 
 const PARTES = { cabeza: 2, 'patita izq.': 11, 'patita der.': 12, 'pie izq.': 13, 'pie der.': 14 }, V = () => new T.Vector3(), Q = () => new T.Quaternion(), q1 = Q(), pos = V(), esc = V();
-const DE_DOCE = { finde: -400, doce: -100 }, DE_CIRCO = /^(carpa|ensayo|funcion)$/;
+const DE_DOCE = { finde: -400, doce: -100 }, /* (669) las escenas en las que cambia quién va según la fecha */ DE_FECHA = { limpia: '2026-12-31', patria: '2027-09-15', difuntos: '2026-11-01', velitas: '2026-11-02' }, DE_CIRCO = /^(carpa|ensayo|funcion)$/;
 /** Los oseznos, de la talla de ese día. @param {any} g */
 const deTalla = (g) => { g.crecen(TALLA); return g; };
 /** Pone un momento, lo deja correr y apunta lo peor de cada quien y de cada cosa. */
@@ -47,8 +50,9 @@ function mide(k, dato) {
   if (k === 'anden') return mide2(dato);
   if (SUELTOS[k]) return mide3(SUELTOS[k], dato);
   if (k === 'orilla') return mideOrilla(dato);
-  const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
+  const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: DE_FECHA[k] ?? TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
+  if (diez) m.suma(diez);
   raiz.add(gente.grupo, m.grupo);
   const apunta = (quien, que, cuanto, t, tope) => { const c = `${quien} · ${que}`, x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (cuanto > tope) x.n++; if (cuanto > x.peor) { x.peor = cuanto; x.t = t; } x.tope = tope; malo.set(c, x); };
   const salta = (quien, que, p, escala, t, tope) => { // cuánto se aparta de donde lo llevaba su propio paso
@@ -135,7 +139,7 @@ const SUELTOS = {
     alla.pon(true);
     return (u, t) => { pla.mueve(t); alla.mueve(t, { libre: true, deUna: false, queda: 145 - u }); };
   } },
-  geminidas: { dura: 170, quienes: (q) => TRES.includes(q), arma: (g) => { const c = mirador(g); return (u, t, dt) => c.mueve(t, dt, u > 3 && u < 90, { s: t % 3600, yo: 60, alto: false, deUna: false }); } },
+  geminidas: { dura: 210, quienes: (q) => TRES.includes(q), arma: (g) => { const c = mirador(g); return (u, t, dt) => c.mueve(t, dt, u > 3 && u < 90, { s: t % 3600, yo: 60, alto: false, deUna: false }); } },
 };
 function mide3({ dura, quienes, solo, foco, arma }, dato) {
   const g = vida(), mueve = arma(g, dato), antes = new Map(), malo = new Map();
@@ -163,7 +167,7 @@ function mide3({ dura, quienes, solo, foco, arma }, dato) {
  * Se miran ellos, los vecinos de cada lugar que está a la vista y quien se cruce con quien. `dato`, el lugar; sin él, todos los del lago, uno tras otro.
  */
 function mideOrilla(dato) {
-  const malo = new Map(), ids = Object.keys(LUGARES), anchos = { arco: 36, escalinata: 36 };
+  const malo = new Map(), ids = Object.keys(LUGARES), anchos = { arco: 36, escalinata: 36, dedal: 36, puntada: 36 };
   let x = 0;
   const lugares = ids.map((id, i) => { const ancho = anchos[id] ?? 18; if (i) x += (ancho + (anchos[ids[i - 1]] ?? 18)) / 2; return { m: i + 1, id, region: 'lago', ancho, x, permanente: ancho > 18, nombre: id, cifra: '1', abajo: 'a', reverso: null, hecho: false }; });
   for (const nav of [false, true]) for (const [i, q] of lugares.entries()) {
@@ -192,7 +196,8 @@ function mideOrilla(dato) {
       }
       if (Math.abs(u - 20) < PASO / 2) ori.llego(null);
       alla.mueve(t, PASO, { acampa: u < 30 || u > 80 ? '' : u < 55 ? 'visita' : 'duerme', x: ori.alcanzado?.x ?? 0, ve: true, lejos: true, borde: q.x - 24, h: 19, camina: u > 2 && va < 1 ? q.x : null, deUna: !n });
-      ori.mueve(t, PASO);
+      const sigue = va === 1 && ['', 'saluda'].includes(alla.hace);
+      ori.mueve(t, PASO, { hora: 19, sigue, puede: sigue }); // (667) como en montar.js: lo que «Tú» hace en su parada
       ori.grupo.updateMatrixWorld(true);
       const ellos = [ori.tu.oso, ...alla.osos, ...ori.lista.flatMap((l) => (l.O?.visible ? l.osos.map((s) => Object.assign(s, { quien: `${s.quien.split(' ')[0]} de ${l.id}` })) : []))]
         .filter((s) => s.obj.visible && Math.abs(s.obj.getWorldPosition(pos).x - 18) < 25); // lo que cabe en el cuadro: por el borde se entra y se sale
@@ -251,18 +256,21 @@ function pico(s) {
       ARISTAS.set(g, [...L.values()]);
     }
     const M = o.skeleton.bones.map((h, i) => M4().multiplyMatrices(h.matrixWorld, o.skeleton.boneInverses[i])), e = 1 / o.matrixWorld.getMaxScaleOnAxis(), hecho = new Map();
-    const pon = (i) => { if (!hecho.has(i)) { const r = V(); for (const [h, w] of [[I.getX(i), W.getX(i)], [I.getY(i), W.getY(i)]]) if (w) r.addScaledVector(v3.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).applyMatrix4(m1.copy(M[h])), w); hecho.set(i, r); } return hecho.get(i); };
+    const pon = (i) => { if (!hecho.has(i)) { const r = V(); for (const [h, w] of [[I.getX(i), W.getX(i)], [I.getY(i), W.getY(i)], [I.getZ(i), W.getZ(i)], [I.getW(i), W.getW(i)]]) if (w) r.addScaledVector(v3.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).applyMatrix4(m1.copy(M[h])), w); hecho.set(i, r); } return hecho.get(i); };
     for (const [a, b, l] of ARISTAS.get(g)) { const d = pon(a).distanceTo(pon(b)) * e - l; if (d > peor[0]) peor = [d, `huesos ${I.getX(a)} y ${I.getX(b)}, en ${[P.getX(a), P.getY(a), P.getZ(a)].map((x) => x.toFixed(0))}`]; }
   });
   return peor;
 }
 const nombre = (o) => { let p = o; while (p && !p.userData.nombre && p.parent?.parent) p = p.parent; return `${p?.userData.nombre ?? '?'} #${o.id}`; };
-const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, PARTE = arg.includes('--parte') ? arg.splice(arg.indexOf('--parte'), 2)[1].split('/').map(Number) : [1, 1], lista = (arg.length ? arg : [...new Set(Object.values(MOMENTO))].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k))).filter((_, i) => i % PARTE[1] === PARTE[0] - 1);
+const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, PARTE = arg.includes('--parte') ? arg.splice(arg.indexOf('--parte'), 2)[1].split('/').map(Number) : [1, 1], lista = (arg.length ? arg : [...new Set([...Object.values(MOMENTO), ...Object.keys(MOMENTO_MUNDO)])].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k))).filter((_, i) => i % PARTE[1] === PARTE[0] - 1);
 let mal = 0;
+/** (666) Los que van por el aire: más deprisa que andando, pero parejo. */
+const AIRE = new Set(['armadura', 'hechicero', 'trepa']);
 /** Un momento tras otro, caminando de uno al siguiente: nadie salta ni pisa el sitio de otro. Con `solo2`, solo se mira el segundo: el primero ya estaba. */
 function seguidos(lista, solo2 = false) {
   const gente = deTalla(vida()), k0 = lista.map((x) => x.split('=')), m = momentos(gente, false, (t) => (DE_DOCE[k0.find(([k]) => DE_DOCE[k])?.[0]] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), malos = [];
   let t = 40, antes = {};
+  if (diez) m.suma(diez);
   hayCirco(false);
   m.pon('', true, '', DICIEMBRE);
   for (const [i, [k, dato = '']] of k0.entries()) {
@@ -274,13 +282,12 @@ function seguidos(lista, solo2 = false) {
     if (deUna) antes = {};
     for (let n = 0; n < dura * 10 && (!solo2 || deUna || llego < 20); n++, t += 0.1) {
       llego = m.deCamino ? 0 : llego + 1;
-      m.mueve(t);
-      gente.anima(t, [0, 0], false, null);
+      try { m.mueve(t); gente.anima(t, [0, 0], false, null); } catch (e) { console.log(`se cae en ${k0[i - 1]?.[0]}>${k} a los ${(n / 10).toFixed(1)} s`); throw e; }
       m.remata(t);
       const S = Object.fromEntries(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, s.obj.position.toArray()])), Q = Object.keys(S), di = (que) => mira && (!i || n > 24) && malos.push(`${i} ${solo2 ? `${k0[i - 1][0]}>${k}` : k} a los ${(n / 10).toFixed(1)} s: ${que}`);
       for (const q of Q) {
         const [x, y, z] = S[q], w = antes[q];
-        if (w && !(x > 36 && x < 46 && z > 94 && z < 101) && min(y, w[1]) > -1.9 && ( /* (en la laguna se echan clavados) */ Math.hypot(x - w[0], z - w[2]) > 0.6 || Math.abs(y - w[1]) > (max(y, w[1]) < 0.75 ? 0.25 : 0.5))) di(`${q} salta de ${w.map((v) => v.toFixed(1))} a ${S[q].map((v) => v.toFixed(1))}`);
+        if (w && !(x > 36 && x < 46 && z > 94 && z < 101) && min(y, w[1]) > -1.9 && ( /* (en la laguna se echan clavados) */ Math.hypot(x - w[0], z - w[2]) > (AIRE.has(q) ? 1.2 : 0.6) || Math.abs(y - w[1]) > (AIRE.has(q) ? 1.2 : max(y, w[1]) < 0.75 ? 0.25 : 0.5))) di(`${q} salta de ${w.map((v) => v.toFixed(1))} a ${S[q].map((v) => v.toFixed(1))}`);
       }
       if (!mira) { antes = S; continue; }
       gente.grupo.updateMatrixWorld(true); // (detrás de las casas nadie los ve)
@@ -298,10 +305,12 @@ async function reales() {
   ctx.window = ctx;
   runInNewContext(readFileSync(join(aqui, '../app/static/cielo.js'), 'utf8'), ctx);
   const C = ctx.libroCielo, hay = new Set();
+  globalThis.window = ctx;
+  const { delCalendario } = await import('../app/static/dia-3d.js');
   for (const cumple of [false, true]) for (let i = 0; i < 731; i += cumple ? 7 : 1) {
     const f = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
     let a = null;
-    for (let h = 4; h < 24; h += 1 / 12) { const x = { ...DIARIO, ...MOMENTO }[momentoEn(C, f, h, { cumple })] ?? 'nada', b = DATO[x] ? `${x}=${DATO[x]}` : x; if (a && a !== b) hay.add(`${a} ${b}`); a = b; }
+    for (let h = 4; h < 24; h += 1 / 12) { const turno = momentoEn(C, f, h, { cumple }), x = ratoMundo({ ...delCalendario(f, Math.floor(h * 2 + 1e-6) / 2), turno, navidad: C.navidad(f) }) || ({ ...DIARIO, ...MOMENTO }[turno] ?? 'nada'), b = DATO[x] ? `${x}=${DATO[x]}` : x; if (a && a !== b) hay.add(`${a} ${b}`); a = b; }
   }
   return [...hay].sort();
 }

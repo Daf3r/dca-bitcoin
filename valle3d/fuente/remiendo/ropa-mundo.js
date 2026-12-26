@@ -1,7 +1,22 @@
 // (661) La ropa del mundo remendado, y con qué sube «Tú». Toma el lugar de ../ropa-mundo.js.
 import * as T from 'three';
 
-export { vistenMundo } from '../ropa-mundo.js';
+/**
+ * (667) «Tú» en la orilla, donde a veces suelta la aguja para hacer algo (detenido.js). `suelta`: la aguja va en el hueso de la falda, que con pantalón no se usa, y así puede guardarla. `echado`:
+ * además, el gorro va en su propio hueso, para que al recostarse se le resbale (alfiletero.js).
+ */
+export const vistenMundo = ({ ATUENDO, CABEZA, FALDA, SUELTO, VESTIR }) => {
+  const viste = (m, a) => { VESTIR.tu(m, false, { ...a, vara: false }); m.hueso = FALDA; vara(m); };
+  return Object.fromEntries(Object.entries(ATUENDO).flatMap(([t, a]) => [
+    [`caminante-${t}-suelta`, (m) => viste(m, a)],
+    [`caminante-${t}-echado`, (m) => viste(m, { ...a, gorro: (q) => {
+      let h = q.hueso;
+      Object.defineProperty(q, 'hueso', { configurable: true, get: () => h, set: (v) => { h = v === CABEZA ? SUELTO : v; } });
+      a.gorro(q);
+      Object.defineProperty(q, 'hueso', { configurable: true, enumerable: true, writable: true, value: h });
+    } })],
+  ]));
+};
 /** Aquí la vara es la aguja con que se cose el camino: de acero, con la punta en el suelo, y por su ojo pasa el hilo. */
 export const vara = (m) => {
   const HILO = ['#1fa866', '#63f0ae'], ACERO = '#c3d0d2';

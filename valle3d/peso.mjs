@@ -17,13 +17,15 @@ const DURA = Number(lee('--segundos', 60)), JSON_EN = lee('--json', ''), PARTE =
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { outputFiles } = await build({
-  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export * as T from 'three';", resolveDir: FUENTE ? resolve(FUENTE) : join(aqui, 'fuente'), sourcefile: 'medida.js' },
+  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { hay } from './aparte.js'; export { llegan } from './osos.js'; export { MOMENTO_MUNDO } from './guiones-mundo.js'; export * as T from 'three';", resolveDir: FUENTE ? resolve(FUENTE) : join(aqui, 'fuente'), sourcefile: 'medida.js' },
   nodePaths: [join(aqui, 'node_modules')], write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'peso-')), archivo = join(casa, 'm.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, momentos, MOMENTO, hayCirco, T } = await import(pathToFileURL(archivo).href);
+const { vida, momentos, MOMENTO, MOMENTO_MUNDO, hay, llegan, hayCirco, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
+const diez = hay('los-diez'); // (666) los que solo viven en un mundo
+if (diez) llegan(diez.visten);
 
 const { hypot, abs, max, min, PI, atan2 } = Math, DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, DE_DOCE = { finde: -400, doce: -100 }, DE_CIRCO = /^(carpa|ensayo|funcion)$/;
 const v = new T.Vector3(), q = new T.Quaternion(), corto = (a) => a - 2 * PI * Math.round(a / (2 * PI)), rumbo = (o) => { v.set(0, 0, 1).applyQuaternion(o.getWorldQuaternion(q)); return atan2(v.x, v.z); };
@@ -31,6 +33,7 @@ const v = new T.Vector3(), q = new T.Quaternion(), corto = (a) => a - 2 * PI * M
 function corre(k, dato) {
   const nom = k === 'nada' ? '' : k, g = vida(), m = momentos(g, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: '2026-12-24', hora: 12 })), H = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
+  if (diez) m.suma(diez);
   if (LLEGA) { m.pon('', true, ''); m.mueve(t0 - PASO); g.anima(t0 - PASO, [0, 0], false, null); }
   m.pon(nom, !LLEGA, dato);
   for (let n = 0; n < DURA / PASO; n++) {
@@ -83,7 +86,7 @@ function mide(H) {
   }
   return { patina: media(sale.patina), cabeza: mitad(sale.cabeza), asienta: media(sale.asienta), orejas: media(sale.orejas), tieso: sale.tieso, giros: sale.cabeza.length, paradas: sale.asienta.length, quien };
 }
-let lista = arg.length ? arg : ['nada', ...new Set(Object.values(MOMENTO))].filter((k) => k !== 'anden').map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k));
+let lista = arg.length ? arg : ['nada', ...new Set([...Object.values(MOMENTO), ...Object.keys(MOMENTO_MUNDO)])].filter((k) => k !== 'anden').map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k));
 if (PARTE) { const [i, n] = PARTE.split('/').map(Number); lista = lista.filter((_, j) => j % n === i - 1); }
 const todo = {}, f = (x, d = 0, m = '') => (x == null ? '—' : x.toFixed(d) + m).padStart(7);
 console.log(`${'momento'.padEnd(18)} patina  cabeza asienta  orejas   tieso`);

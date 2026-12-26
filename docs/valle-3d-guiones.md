@@ -266,7 +266,7 @@ Van después del ánimo del precio (`DIARIO` en `guiones.js`). Los domingos por 
 | Momento | Hora | Quién y qué hace | Se puede mejorar |
 |---|---|---|---|
 | `amanece` | 4:30 a 7:00 | La panadera sale con la canasta; pan francés y café; el osezno bosteza | que reparta de puerta en puerta |
-| `clases` | lunes a viernes, 7:00 a 11:30 | La maestra señala la pizarra (el cerro, el sol y 1 + 1 = dos manzanas); los oseznos levantan la patita por turnos | otra lección cada día |
+| `clases` | lunes a viernes, 7:00 a 11:30 | La maestra señala la pizarra (el cerro, el sol y 1 + 1 = dos manzanas); los oseznos levantan la patita por turnos. En el mundo remendado el cartero la mira desde (−21.2, 103.7) | otra lección cada día |
 | `mercado` | sábados, 7:00 a 11:30 | Tres tratos seguidos con la abuela: la maestra compra tomates y el cartero, naranjas (preguntan, ella lo piensa, dice que no, le ofrecen, se dan la mano y sale la canasta); la osezna solo trae una moneda y se lleva sus guineos ([544](campamentos/544-regateo-en-el-mercado.md)) | que cambie con la temporada |
 | `sombra` | 11:30 a 12:30 | La abuela se pasa a la sombra de la ceiba y se echa aire con su soplador de palma, once segundos sí y cuatro no. Los demás, en lo suyo; el perro y el gato también | que alguien le lleve agua de tamarindo |
 | `siesta` | 12:30 a 14:00 | El osezno duerme en la hamaca y la abuela lo mece; el cartero cabecea de pie | que la osezna le ponga una mantita |
@@ -460,6 +460,91 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 - Uno solo se asoma a la plaza, en (−43.4, 113.2) y en un día corriente. No sale en ningún guion.
 - **El desfile** (el día de los 10M, a las 10, 16 y 18): los once forman, dan ocho vueltas a los caballitos y vuelven a lo suyo.
 - Con lluvia, y de 21 a 6, cada quien en su casa.
+
+## Los diez del mundo remendado (solo en ese mapa) · [666](campamentos/666-el-dia-de-los-diez.md)
+
+Diez osos disfrazados se turnan con los vecinos. Los nombres son los del código (`valle3d/fuente/remiendo/gente-diez.js`). Están en `guiones-diez.js`; a qué hora sale cada
+rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-diez.js`.
+
+**Cuatro reglas**, que mide `tests/los_diez.mjs` día por día: nunca hay más osos que hoy en la plaza (en `siesta` y `fresca` puede haber dos más); uno a la vez es el protagonista; una fiesta, una meta o el
+ánimo del precio van primero; y ninguno de los ocho vecinos falta más de dos ratos seguidos.
+
+| Hora | Momento | Quién y dónde | Qué pasa | Descansan |
+|---|---|---|---|---|
+| 4:30 a 7:00 | `primercafe` | `garras` (−40, 103.6) | Toma café aparte. Cada 19 s la osezna lo saluda y él alza la taza dos dedos | La maestra |
+| 9:00 a 10:30, con escuela | `ciencias` | `inventor` (−41.2, 103.2) | Enseña sin moverse: el brazo pasa por encima de la osezna y llega a la pizarra. Dos cosas distintas, cada 14 s | El cartero y el músico |
+| 10:30 a 11:30 | `travesura` | `disfraz` (−30.6, 103), junto a la panadera (−34.6, 103) | Dos panaderas. Cada 24 s ella voltea, él se hace el distraído y el osezno lo señala | La abuela y la osezna |
+| 11:30 a 12:30, con escuela | `paso` | `escudo` (−34.6, 104.9) | Alza el escudo, la bicicleta del pan espera y cruzan los oseznos. Cada 40 s; a la vuelta, regresan | El globero |
+| 12:30 a 14:00 | `siesta` | `trepa`, colgado de la ceiba | Duerme de cabeza; su hilo se mece con la hamaca | Los de hoy |
+| 14:00 a 16:00, lunes a viernes | `torres` | `trepa`, bajo la rama de la derecha | Cada minuto el cartero le da una carta para las torres del fondo; sube, se pierde entre las hojas y vuelve sin ella | La panadera |
+| 14:00 a 16:00, sábados | `poda` | `garras` (−32.4, 105.2) | Poda dos setos con forma de osito; a uno le falta una oreja | La maestra y la panadera |
+| 16:00 a 17:00, menos domingos | `trono` | `rey`, en su trono (−34, 102) | Llega andando, sube de espaldas y se sienta. Nadie se le acerca hasta que el osezno le lleva una flor; la huele, asiente y los dos oseznos se sientan a sus pies | La panadera y el cartero |
+| 17:00 a 17:30 | `rasgadura` | `hechicero`, flotando | Cada cinco minutos el mundo se descose en uno de tres sitios. El osezno se asusta; él baja y lo cose en trece puntadas | El músico y la maestra |
+| 17:30 a 18:00 | `faroles` | `visor` (−41.2, 101.2) y el farolero | El farolero prende los dos de la izquierda; él se toca la sien y enciende los otros cuatro con la mirada. Una sola ronda | La panadera, el globero y la abuela |
+| 18:00 a 20:00 | `martillo` | `martillo` (−23.4, 102.8) | Dejó el martillo parado de cabeza junto al comal. El osezno jala, no se mueve, se sacude y vuelve a probar, cada 14 s | La abuela y la osezna |
+| 20:00 a 22:00 | `fresca` | `escudo` (−27.4, 101.8) y `armadura` (−23.4, 103.4) | Descansan del oficio: uno con café, el otro alumbra con el pecho | El cartero y el globero |
+| Tardes de lluvia | `trueno` | `martillo` (−25.2, 104.6) | Al empezar alza el martillo, le cae un rayo y se suelta el agua. Él no la decide | El músico y el cartero |
+
+**Fuera de la plaza**, uno a la vez:
+
+| Hora | Oficio | Quién | Qué pasa |
+|---|---|---|---|
+| La primera vuelta del tren después de las 6:30 | `tren`, en el andén | `armadura` y el jefe de estación | La máquina llega con la chimenea torcida y humo negro. Él baja volando, la endereza de un empujón, aprieta el aro con la llave (tres chispas) y sale una bocanada blanca. Los dos despiden al tren |
+| 7:00 a 9:00, lunes a viernes | `taller`, en la hebilla | `trepa` | Colgado del palo del toldo, se cose el traje. Llega meciéndose en un hilo largo |
+| 20:00 a 22:00 | `palma`, en la mano abierta | `hechicero` | Le da vueltas al mundito hasta que se enciende un puntito: ahí se abre la rasgadura de mañana |
+
+**En las fechas del pueblo** · [669](campamentos/669-las-fiestas-remendadas.md). Se suman a la escena de siempre (`fiestas-diez.js`); quién va a cada una lo cuida `tests/los_diez.mjs`.
+
+| Fecha | Momento | Quién y dónde | Qué pasa |
+|---|---|---|---|
+| 1 dic a 6 ene, de noche | `posada` | `trepa`, bajo la rama de la derecha | Una tira de foquitos en vez de hilo. Mira pasar la posada; cuando cantan, se queda quieto |
+| 24 dic | `tamales` | `cuernos` (−46.4, 108.8), con los dos oseznos a su derecha, e `inventor` (−8.6, 97.6) | El osezno le cuelga esferas en los cuernos y él agacha la cabeza. El inventor estira el brazo y endereza la estrella. El globero cede su sitio |
+| 24 dic | `cena` | `rey` (−44.6, 108.8) y `trepa` | Ribete de peluche y un regalo que no dice de quién es |
+| 25 dic | `estrena` | `armadura` (−44.6, 108.6) | Arregla con su llave un juguete que amaneció sin andar |
+| 31 dic | `limpia` | `garras` (−32, 105.9) y `armadura` (−18.1, 104.6), en el aire | Uno junta hojas con las garras; el otro le saca brillo al farol |
+| 1 ene | `limpia` | `garras` | Junta los papeles de los cohetes |
+| 31 dic, a las 12 | `finde` | `escudo` (−30, 109.7), `martillo` (−50.6, 102.8), `hechicero` (−21.5, 102.4), en el aire detrás del portal | El escudo es bandeja de uvas. Los otros dos miran los cohetes después de la última campanada |
+| 3 ene | `genesis` | `visor`, con el visor apagado (−44.6, 108.6) | Baja la luz para que brillen los tres cubos |
+| 6 ene | `guarda` | `inventor` (−8.6, 97.6) | Baja la estrella sin escalera |
+| 17 ene | `abuelos` | `escudo` (−22.2, 103.6) | Huele la flor mientras espera su turno |
+| 14 feb | `amistad` | `cuernos` (−44.6, 108.6) | Una tarjeta para la panadera |
+| Último sábado de febrero | `boda` | `hechicero` (−49.2, 107.6) | Alza las dos manos y los pétalos caen más despacio; las baja y vuelven a su paso |
+| Una obra que se estrena | `inaugura` | `garras`, a la izquierda de la panadera | Ofrece una garra para el listón |
+| Domingo de Ramos | `ramos` | `trepa` (−28.4, 103.4), de pie | Una palma. Ese día no se cuelga |
+| Jueves y Viernes Santo | `silencio` | `escudo` (−23.4, 104) | Manos juntas y cabeza baja. Solo respira |
+| 23 abr | `lectura` | `hechicero` (−22.2, 103.6), en el aire | Lee, y las hojas se pasan solas |
+| 3 may | `cruz` | `martillo` (−21.8, 103.6) | Trae un mango para la cruz |
+| 10 may | `mananitas` | `garras` (−41.75, 105) | Cada media hora la abuela camina hasta él y le recibe la flor (30 s). Quien llega a medias ve la próxima |
+| 22 may | `pizza` | `cuernos` (−26.3, 103.6) | Mira la última porción. Si la panadera voltea, él mira al cielo |
+| 17 jun | `padre` | `martillo` (−44.6, 108.8) | El martillo, en el suelo. Ve al osezno a hombros y asiente |
+| 21 jun | `arbol` | `trepa` (−22.2, 103.6), de pie | Mide el arbolito con la mano |
+| 22 jun | `maestro` | `inventor` (−22.4, 103.6) | Le devuelve un libro a su colega |
+| 5 y 6 ago | `adorna` | `trepa` (−36.8, 96.4), colgado | Amarra una punta del papel picado; el cartero, la otra desde su escalera. Es la misma tira |
+| 5 y 6 ago, de noche | `baile` | `rey` (−44.8, 108.8) | No baila, pero la bota lleva el compás. Si el osezno voltea, se detiene |
+| 7 sep | `moneda` | `escudo` (−25.6, 102.8), en el sitio del globero | Pone el escudo junto a la moneda: igual de redondos |
+| 7 sep, de noche | `ahuachapan` | `visor`, apagado (−26.8, 106.2) | Un farolito de papel |
+| 14 sep | `antorcha` | `armadura` (−30, 97.8) | Aplaude cada relevo. Podría volar, y mira correr |
+| 14 sep, de noche | `farolitos` | `visor` (−20.8, 103), en el sitio del globero | Alza el farolito cuando la fila le pasa enfrente |
+| 15 sep | `desfile` y `patria` | `escudo` (−44.6, 108.6) y (−22, 103.6) | Firme, con su banderita; la otra mano sube a la frente mientras pasa la banda. Después la ondea con todos |
+| 1 oct | `cuelga` | `inventor` (−40, 103.4) | Estira el brazo y amarra la piñata sin escalera |
+| 1 oct | `pinata` | `martillo` (−44.6, 108.6) | Ofrece el martillo y la maestra le dice que no |
+| 1 oct, de noche | `dulces` | `cuernos` (−44.6, 108.6) | Salió con las dos mejores paletas, y se las da a los oseznos |
+| 9 oct | `cartas` | `trepa`, colgado | Todo el año reparte las de las torres; hoy hay una para él |
+| 1 nov | `difuntos` | `rey` (−46.6, 108.8), con el osezno | Mira la flor, la acerca y agacha la cabeza. **Sin música**: el músico no está |
+| 2 nov, de noche | `velitas` | `hechicero` (−44.6, 108), en el suelo | Una vela a un lado y la otra mano al pecho. **Sin música** ni círculos |
+| 22 nov | `musicos` | `martillo` (−22.6, 103.8) | Lleva el compás con el pie, sin soltar la taza |
+| Un cumpleaños | `cumple` | `visor` (−44.6, 108.6) | Baja la luz cuando soplan las velas y la sube cuando aplauden |
+| Una meta cruzada | `meta` | `martillo` (−50.6, 102.8) y `hechicero` (−44, 109), en el aire | Saludan a los cohetes |
+
+- **No va ninguno** a la misa, a las doce, al aniversario, a la calabiuza, a la playa, a las palmas, al concurso ni al circo.
+- **Del 24 de diciembre al 6 de enero** los friolentos (`inventor`, `garras`, `armadura`, `visor`) llevan bufanda. Con las luces de Navidad, el hilo del que trepa es una tira de foquitos.
+
+- **Le dejan el paso a «Tú»**, que mide 7.6 m: cuando se acerca a 9 m se van, y si su saldo lo tiene ahí parado, no vienen.
+- **En diciembre** el techo del portal tapa a quien se para detrás: `aparta`, en cada rato, dice quién se corre y a dónde.
+- **Con «esenciales»** no hay círculos, rasgadura, rayos, llamas ni destellos; los gestos sí. **Con «ninguno»**, cada quien quieto en su sitio.
+- **Jueves y Viernes Santo y el 1 y 2 de noviembre** no sale ninguno de los ratos de un día corriente ni trabaja nadie: solo quien acompaña en su sitio.
+- **Se puede mejorar**: que cada día falle otra cosa del tren; que un farol se le resista al del visor; que cada semana el de los cuernos se disfrace de otro; que un día el escudo le dé el paso a una fila de patos;
+  que al escampar salga el arcoíris del martillo; que por la rasgadura se vea otro de los mundos.
 
 ## Los tres hermanos (cada día, con `?hermanos=1`) · [670](campamentos/670-los-tres-hermanos.md)
 
