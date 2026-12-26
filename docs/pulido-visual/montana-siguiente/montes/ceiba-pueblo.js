@@ -5,7 +5,7 @@ const PALMA = ['#d8ae64', '#c69a50', '#e4c07c', '#b88c48', '#edd094'], PALMA_VIE
 const LIQUEN = [new T.Color('#7f9446'), new T.Color('#a0ac5c')];
 /** Un faldón de palma: manojos en filas, con las puntas desparejas. Las mismas cuentas que la teja (columnas, filas y orden), porque la obra lo va poniendo fila por fila. */
 export function faldon(w, largo, alto, tonos, az) {
-  const cols = Math.round(w / 0.4), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / 0.55)), pos = [], col = [], ix = [], c = new T.Color(), n = 5, ny = largo / L, nz = alto / L, gordo = Math.min(1, L / 2.4);
+  const cols = Math.round(w / 0.46), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / 0.6)), pos = [], col = [], ix = [], c = new T.Color(), n = 5, ny = largo / L, nz = alto / L, gordo = Math.min(1, L / 2.4);
   for (let f = 0; f < filas; f++) for (let k = 0; k < cols; k++) {
     c.set(tonos[Math.floor(az() * tonos.length)]).multiplyScalar(0.92 + az() * 0.14);
     const q = ruido(k * 0.33 + w * 7.3, f * 0.6 + w * 3.1) * 0.8 + (f / filas) * 0.3; if (q > 0.7) c.lerp(LIQUEN[(k + f) % 2], Math.min(0.62, (q - 0.7) * 3)); // el liquen, en manchas
@@ -25,7 +25,7 @@ export function tejado(m, w, d, alto, { a = 0.42, tonos = TEJA, orilla = PALMA_V
     const { g, col: c } = faldon(W, largo, H, tonos, az); m.en({ y: 0.07 }, () => m.pon(g, new Float32Array(c))); m.partes.at(-1).sinSombra = true; // la sombra la hace el grueso de debajo
    
     m.caja(W - 0.04, 0.2 * k, L - 0.04, orilla, { y: H / 2 - 0.05, z: largo / 2, rx: an }); // el grueso de la palma, por debajo
-    for (const x of [-1, 1]) m.tubo([0, 0.33, 0.66, 1].map((t) => [(x * W) / 2, H * (1 - t) + 0.02 + 0.17 * k * Math.sin(Math.PI * t), largo * t]), (t) => 0.17 * k * (1 - t * 0.2), col, { n: 6, tramos: 5 });
+    for (const x of [-1, 1]) m.tubo([0, 0.33, 0.66, 1].map((t) => [(x * W) / 2, H * (1 - t) + 0.02 + 0.17 * k * Math.sin(Math.PI * t), largo * t]), (t) => 0.17 * k * (1 - t * 0.2), col, { n: 5, tramos: 4 });
   });
   const Y = baja + H + 0.13 * k, n = Math.max(2, Math.round(W / 1.25));
   m.tubo([[-W / 2 - 0.1, Y + 0.1 * k, 0], [-W / 4, Y, 0], [W / 4, Y, 0], [W / 2 + 0.1, Y + 0.1 * k, 0]], r, col, { n: 8, tramos: 6 });
@@ -41,7 +41,7 @@ function muro(m, w, d, filas, color, r = 0.42) {
 const aro = new Map();
 /** Una ventana redonda: aro de crema, su cruz y el vidrio. */
 function redonda(m, v, x, y, z, w, h, marco, { ry = 0, vidrio = '#3f7480' } = {}) {
-  const r = (w + h) / 3.7; let g = aro.get(r); if (!g) aro.set(r, (g = new T.TorusGeometry(r, 0.09, 6, 18)));
+  const r = (w + h) / 3.7; let g = aro.get(r); if (!g) aro.set(r, (g = new T.TorusGeometry(r, 0.09, 5, 15)));
   m.en({ x, y, z, ry }, () => { m.pon(g, marco, { z: 0.02, sz: 1.3 }).caja(0.055, r * 2, 0.08, marco, { z: 0.05 }).caja(r * 2, 0.055, 0.08, marco, { z: 0.05 }); const antes = v.m; v.m = m.m.clone(); v.cil(r, r, 0.05, vidrio, { rx: Math.PI / 2, n: 18, z: 0.005 }); v.m = antes; });
 }
 /** Una madeja de hilo teñido, colgada de su clavija. */

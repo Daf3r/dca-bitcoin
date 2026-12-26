@@ -113,7 +113,7 @@ const RAICES = [
   [[[45.6, 13], [50.6, 22], [58.4, 29], [57, 39], [64, 47], [63, 57], [67, 66]], 1.6], [[[54, 7], [65, 14], [73, 25], [84, 31], [89, 43]], 1.5],
   [[[-24, 12.6], [-32, 20], [-31.6, 30], [-37.6, 38], [-35.4, 48]], 1.6], [[[-13.8, 14.8], [-19.6, 23], [-19.4, 33], [-26, 41], [-24.6, 51]], 1.35],
 ];
-export const PUNTOS_R = RAICES.map(([l, r]) => { const c = new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), n = Math.ceil(c.getLength() / 1.1); return Array.from({ length: n + 1 }, (_, i) => { const p = c.getPointAt(i / n), t = i / n; return [p.x + Math.sin(i * 0.9 + l[0][0]) * 0.22, p.z + Math.cos(i * 0.7 + l[0][1]) * 0.22, Math.max(0.16, r * (1 - t) ** 0.62)]; }); });
+export const PUNTOS_R = RAICES.map(([l, r]) => { const c = new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), n = Math.ceil(c.getLength() / 1.3); return Array.from({ length: n + 1 }, (_, i) => { const p = c.getPointAt(i / n), t = i / n; return [p.x + Math.sin(i * 0.9 + l[0][0]) * 0.22, p.z + Math.cos(i * 0.7 + l[0][1]) * 0.22, Math.max(0.16, r * (1 - t) ** 0.62)]; }); });
 /** ¿Pasa una raíz por aquí? Ahí no va un árbol. */
 export const enRaiz = (x, z, r) => PUNTOS_R.some((l) => l.some(([a, b, q]) => (a - x) ** 2 + (b - z) ** 2 < (r + q + 0.2) ** 2));
 /** Alta y angosta al nacer, como la gamba de donde sale; luego se echa, con lomos y nudos, y se va metiendo. */
@@ -121,8 +121,8 @@ function raicesDelPrado() {
   return PUNTOS_R.map((l, j) => {
     const N = 7, p = [], ix = [], n = l.length;
     l.forEach(([x, z, r], i) => {
-      const t = i / (n - 1), [ax, az] = l[Math.max(0, i - 1)], [bx, bz] = l[Math.min(n - 1, i + 1)], L = Math.hypot(bx - ax, bz - az) || 1, wx = (bz - az) / L, wz = -(bx - ax) / L, lib = Math.min(paso(1.4, 3.4, lejosDelCamino(x, z)), paso(1.2, 2.8, lejosDelRio(x, z)));
-      const alto = r * mezcla(2.1, 1.15, paso(0, 0.4, t)) * (0.9 + 0.17 * Math.sin(i * 0.46 + j * 1.9) + 0.06 * Math.sin(i * 1.7 + j)) * lib - r * 1.1 * (1 - lib) - 0.12 * paso(0.8, 1, t), ancho = r * (1.0 + 0.14 * Math.sin(i * 1.3 + j * 2)), y0 = altura(x, z);
+      const t = i / (n - 1), [ax, az] = l[Math.max(0, i - 1)], [bx, bz] = l[Math.min(n - 1, i + 1)], L = Math.hypot(bx - ax, bz - az) || 1, wx = (bz - az) / L, wz = -(bx - ax) / L, lib = Math.min(paso(1.4, 3.4, lejosDelCamino(x, z)), paso(1.2, 2.8, lejosDelRio(x, z))), nace = j === 1 || j === 4 ? mezcla(0.3, 1, paso(0, 4, i)) : 1; // las que se parten nacen adentro de la otra
+      const alto = nace * r * mezcla(2.1, 1.15, paso(0, 0.4, t)) * (0.9 + 0.17 * Math.sin(i * 0.46 + j * 1.9) + 0.06 * Math.sin(i * 1.7 + j)) * lib - r * 1.1 * (1 - lib) - 0.12 * paso(0.8, 1, t), ancho = nace * r * (1.0 + 0.14 * Math.sin(i * 1.3 + j * 2)), y0 = altura(x, z);
       for (let k = 0; k <= N; k++) { const a = mezcla(-1.9, 1.9, k / N), u = Math.sin(a) * ancho * (Math.abs(a) > 1.57 ? 1.16 : 1), v = Math.cos(a), X = x + wx * u, Z = z + wz * u; p.push(X, v > 0 ? y0 + alto * v ** 0.8 : altura(X, Z) - 0.5, Z); }
       if (i) for (let k = 0; k < N; k++) { const a = (i - 1) * (N + 1) + k, b = a + N + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
     });
