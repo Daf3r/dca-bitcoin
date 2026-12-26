@@ -7,6 +7,7 @@ import { CONTORNOS } from './contornos.mjs';
 import { orillaDelPuerto } from './puerto-orilla.mjs';
 import { ceibas } from './ceiba.mjs';
 import { olas } from './ola.mjs';
+import { pinares } from './pinares.mjs';
 import { remiendos } from './remiendo.mjs';
 import { barrioDelRemiendo } from './remiendo-barrio.mjs';
 import { llegadasDelRemiendo } from './remiendo-llegadas.mjs';
@@ -527,6 +528,7 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
   paradasDelVolcan(V, { lee, cambia });
   remiendos(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, MAR, CUMULOS });
   paradasDelRemiendo(V, { lee, cambia }); llegadasDelRemiendo(V, { lee, cambia }); barrioDelRemiendo(V, { lee, cambia });
+  pinares(V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, GRANITO, conNubes, sinHito, teleferico, cambia, entre });
   olas(V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, OLEAJE, FRANJAS, LASCAS_DE });
   ceibas(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
   paradasDeLaCeiba(V, { lee, cambia });
