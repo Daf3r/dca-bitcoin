@@ -4,6 +4,7 @@
 // están en cada cuadro. Se ve igual que por separado.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { sombraLigera } from './util.js';
 
 /** Lo que tiene más triángulos que esto va aparte: suele estar quieto, y lo quieto tiene su sombra guardada (sombras.js). */
 const GRANDE = 12000;
@@ -58,11 +59,11 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
     const quien = l.map((o) => {
       const g = forma(o), k = o.matrixWorld.getMaxScaleOnAxis();
       if (!g.boundingSphere) g.computeBoundingSphere();
-      return { o, g, v: g.attributes.position.version, mat: o.material, capas: o.layers.mask & CAPAS, sombra: o.castShadow, k: k > 1e-4 ? k : 1, ini: 0, v0: 0, I: /** @type {any} */ (null), van: Infinity };
+      return { o, g, v: g.attributes.position.version, mat: o.material, capas: o.layers.mask & CAPAS, sombra: o.castShadow, k: k > 1e-4 ? k : 1, ini: 0, fin: 0, grandes: 0, v0: 0, I: /** @type {any} */ (null), van: Infinity };
     });
-    let ini = 0, v0 = 0;
+    let v0 = 0;
     const van = []; // cada hueso: de quién es, qué pieza de la escena lo mueve y cómo se llega a él desde las medidas de la forma
-    const g = mergeGeometries(quien.map(({ o, g: de, k }, i) => {
+    const partes = quien.map(({ o, g: de, k }, i) => {
       const a = new T.BufferGeometry(), n = de.attributes.position.count, si = new Uint16Array(n * 4), sw = new Uint8Array(n * 4), I = de.index ? Uint32Array.from(de.index.array) : Uint32Array.from({ length: n }, (_x, j) => j);
       if (o.isSkinnedMesh) {
         const suyos = new Map(), { bones, boneInverses } = o.skeleton, { skinIndex, skinWeight } = de.attributes, enBytes = skinWeight.array instanceof Uint8Array;
@@ -83,11 +84,14 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
       // Una pieza del revés, como el guante de la otra mano, se recorre al revés.
       if (o.matrixWorld.determinant() < 0) for (let j = 0; j < I.length; j += 3) [I[j + 1], I[j + 2]] = [I[j + 2], I[j + 1]];
       a.setIndex(new T.BufferAttribute(I, 1));
-      Object.assign(quien[i], { I, ini, v0 });
-      ini += I.length;
+      a.userData = { grandes: de.userData.grandes };
+      Object.assign(quien[i], { I, v0, grandes: de.userData.grandes ?? I.length });
       v0 += n;
       return a;
-    }));
+    }), g = sombraLigera(mergeGeometries(partes), partes);
+    // (690) Dónde quedó cada una: lo grande de todas va primero, y lo chico, al final.
+    let ini = 0, fin = quien.reduce((s, q) => s + q.grandes, 0);
+    for (const q of quien) { q.ini = ini; q.fin = fin; ini += q.grandes; fin += q.I.length - q.grandes; }
     const p = new T.SkinnedMesh(g, piel(l[0]).mat), esq = new T.Skeleton(/** @type {any} */ (van.map((q) => q.h)), van.map((q) => q.inv));
     p.bind(esq, new T.Matrix4());
     esq.update = () => {
@@ -124,7 +128,7 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
       if (n === Math.min(q.I.length, q.van)) continue;
       q.van = n;
       const a = p.geometry.index;
-      for (let j = 0; j < q.I.length; j++) a.array[q.ini + j] = j < n ? q.I[j] + q.v0 : 0;
+      for (let j = 0; j < q.I.length; j++) a.array[j < q.grandes ? q.ini + j : q.fin + j - q.grandes] = j < n ? q.I[j] + q.v0 : 0;
       a.needsUpdate = true;
     }
   }

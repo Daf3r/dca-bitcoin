@@ -116,7 +116,7 @@ export function letreros(todos, largos, troncos, tu) {
   const mapa = new T.CanvasTexture(c), sale = { cabezaV: 'attribute float hueso; uniform float uTu;', vertice: BROTA };
   mapa.colorSpace = T.SRGBColorSpace;
   mapa.anisotropy = 8;
-  const obra = new T.Mesh(m.geometria(), mate({}, sale));
+  const obra = new T.Mesh(m.geometria(0), mate({}, sale));
   const letras = new T.Mesh(mergeGeometries(caras), mate({ map: mapa, vertexColors: false, transparent: true, depthWrite: false }, { ...sale, brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .78, .5)*uFaroles*.34;' }));
   obra.castShadow = obra.receiveShadow = letras.receiveShadow = true;
   letras.layers.set(1);

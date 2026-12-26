@@ -10,7 +10,7 @@ La carpa deja la montaña. En su lugar hay un poste de madera en el prado, con d
   barra, en su punta derecha. El nombre usa hasta dos renglones.
 - **En vertical las letras van al pie del poste**, en dos renglones, entre él y la barra (`paisaje-3d.js: letreroAlPie`). Antes iban a su izquierda y tapaban la fuente y
   a los vecinos. El nombre va en un renglón a la derecha de «Anotar»; si se pasa por poco, le va por encima al círculo; si no cabe, en dos. Le quedan 12 px hasta el borde. La zona de la plaza se
-  recorta para no cruzarse con la del letrero (`sinElLetrero`) y la del animal se corre a su lado; ninguna baja de 48 px.
+  recorta para no cruzarse con la del letrero (`sinElLetrero`) y la del animal se corre a su lado; ninguna baja de 48 px. En «Todo junto» no hay barra: el nombre va encima de «Anotar compra» ([656](656-el-dia-del-cambio.md)).
 - **El poste tiene dos sitios fijos en el valle** (`paseo.js: POSTES`): el borde del prado, libre de todo, donde la pantalla llega hasta ahí (320 × 568, 375 × 667, 768 × 1024), y si no,
   en medio del prado (390 × 844 y los demás teléfonos altos). Desde el [610](610-los-animales-sueltos.md) los animales andan
   sueltos por ese prado: los dos están en la lista de lo que rodean, y `animales_sueltos` mira que ninguno atraviese el poste, ni a pie ni volando bajo. El palo seco,
