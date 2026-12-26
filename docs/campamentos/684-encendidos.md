@@ -1,0 +1,16 @@
+# 684 · Los tres hermanos, encendidos para todos
+
+Andan solos en el valle de siempre y en el reino. En el mundo remendado todavía no: es el PR C.
+
+- **`/?hermanos=0`** los deja en la cumbre, para comparar. Así, el valle sale idéntico a como estaba: la misma imagen, los mismos triángulos y las mismas llamadas. El mundo remendado, también.
+- **En la película se quedan en su cumbre**, también en el final. Pasan años en un minuto, y al abrirse la cámara se les vería cambiar de sitio. Al cerrarla ya están en lo de hoy.
+- «Antes y hoy» y la foto del día los enseñan donde andaban ese día a esa hora.
+
+## Qué se revisó
+| Qué | Resultado |
+|---|---|
+| Cada escena del reino al principio, en medio y al final | Nadie encima, nadie flotando. Se corrigió la corona, que al ponérsela le pasaba por los ojos, y la toma de la ronda, que tenía una columna delante |
+| Los viajes de cuatro días y varias compras, en los dos mapas (`tests/los_tres_hermanos.mjs`, con `MUNDO=reino` para el otro) | Nadie se roza, nadie brinca y nadie aparece a la vista |
+| El cartel, de 320 a 2560 px, acostado, con letra muy grande, en oscuro y con alto contraste | Cabe y no se desliza |
+
+**Falta**: medir los cuadros por segundo en un aparato con tarjeta gráfica y mirarlo en el iPhone. Aquí no hay.

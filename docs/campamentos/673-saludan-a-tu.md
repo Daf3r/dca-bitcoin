@@ -10,7 +10,7 @@ El de la camisita espera a 5 metros de «Tú» y el guía, con el chiquitín a h
 |---|---|
 | Poco | Caminan con él y vuelven a quedar a la misma distancia |
 | Pasa de su escalera | Se le adelantan y entran a su casa |
-| Muchísimo | Corren y se meten antes de que él llegue. La subida puede durar más que hoy: doce segundos como mucho. El recibo sale igual, sin esperar |
+| Muchísimo | Corren y se meten antes de que él llegue. La subida puede durar más que hoy: catorce segundos como mucho. [685](685-las-compras-grandes.md) El recibo sale igual, sin esperar |
 
 ![Una compra](../pulido-visual/tres-hermanos/673-compra.webp)
 

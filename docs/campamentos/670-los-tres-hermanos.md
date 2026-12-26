@@ -2,7 +2,7 @@
 
 Lote 22, PR A. Idea del dueño, aprobada el 26 dic 2026: que los tres osos de la cumbre anden por el mapa y convivan con el valle. Es el apartado 17 de `LA-MONTANA.md`.
 
-**Por ahora solo se ve con `/?hermanos=1`**, en el valle de siempre. Sin eso, los tres mapas salen idénticos a `main`: los mismos triángulos, las mismas llamadas y la misma imagen. Hay un solo cambio a la vista sin el interruptor: `vida.js: ponTu`. Al subir por una compra, «Tú» se quedaba mirando hacia donde caminaba; ahora se voltea al llegar.
+**Andan en el valle de siempre y en [el reino](680-los-tres-en-el-reino.md)**; en el mundo remendado, todavía no. Con `/?hermanos=0` se quedan en la cumbre, para comparar. [684](684-encendidos.md)
 
 ![Bajan por el atajo](../pulido-visual/tres-hermanos/670-bajan-por-el-atajo.webp)
 
@@ -27,7 +27,8 @@ Lote 22, PR A. Idea del dueño, aprobada el 26 dic 2026: que los tres osos de la
 | Archivo | Qué |
 |---|---|
 | `app/static/hermanos-3d.js` | Qué ratos caben hoy |
-| `valle3d/fuente/tres-lugares.js` | Los sitios, los caminos y lo que hace cada uno. **Cada mapa trae el suyo**; el del reino y el del remendado dicen `ANDAN = false` |
+| `valle3d/fuente/tres-lugares.js` | Los sitios, los caminos y lo que hace cada uno. **Cada mapa trae el suyo**; el del remendado dice `ANDAN = false` |
+| `tres-camino.js`, `tres-casa.js` | Cómo saludan a «Tú» en el camino, y su atajo |
 | `tres-plan.js` | A qué hora sale y llega cada quien. Solo cuentas |
 | `tres.js` | Mueve los cuerpos, las sombras y las puertas |
 | `tres-cosas.js`, `tres-utiles.js`, `tres-noche.js`, `tres-plaza.js` | Sus cosas, lo que llevan en la mano, la noche y los guiones de la plaza |
@@ -36,6 +37,6 @@ Lote 22, PR A. Idea del dueño, aprobada el 26 dic 2026: que los tres osos de la
 - `node valle3d/hermanos.mjs salida.png --hora 13:30:00 --cada 1.3 --n 20` hace una tira. Con `--roces` dice quién pasa cerca de quién (1 es tocarse).
 - `tests/los_tres_hermanos.mjs` recorre los viajes de cuatro días y varias compras: nadie se encima, nadie brinca y nadie aparece a la vista. Tarda medio minuto.
 
-## Qué sigue
-- **PR B**: los lugares del reino, el cartel de «Cumbre», «Sentarse con ellos», el Modo ambiental, la tele y los clips, y encenderlo para todos.
-- **PR C**: el mundo remendado.
+## Lo demás
+- [680](680-los-tres-en-el-reino.md), el reino; [681](681-ir-con-los-tres.md), cómo se va con ellos; [684](684-encendidos.md), encendidos; [685](685-las-compras-grandes.md), las compras grandes.
+- **Falta el PR C**: el mundo remendado. Y con el lote 23, la tele.
