@@ -7,7 +7,7 @@ Se vio el 12 y el 26 de diciembre a las 20:00: el cartero tapaba entero al globe
 
 | Quién | Qué lo tapaba | Ahora |
 |---|---|---|
-| El globero, en diciembre | El cartero, o el techo del portal, en casi todas las escenas | Espera donde arranca el camino, junto al árbol (`momentos.js: EN_NAVIDAD`) |
+| El globero, en diciembre | El cartero, o el techo del portal, en casi todas las escenas | Espera del otro lado del camino, a la derecha del árbol de Navidad (`momentos.js: EN_NAVIDAD`): se ven el árbol y sus cinco globos, y el paso queda libre. Junto al primer farol, como quedó al principio, el farolero le metía la cabeza al hacer su ronda; `movimiento.mjs --diciembre ronda` ya lo mira |
 | El cartero, las tardes de diciembre | El portal, entero | Está a la izquierda del portal |
 | La panadera, el sábado de mercado en diciembre | El portal | Está junto al árbol de la biblioteca |
 | La maestra, en la posada | El globero, mientras cantan | Canta delante, con la estrella, y el globero detrás. Al salir la fila ya no se rozan |

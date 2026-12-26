@@ -261,9 +261,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const guion = k ? GUION[k](dato) : { estan: {} }, todo = [...new Set([...(guion.saca?.() ?? []), ...decorado(k, pieza), ...(guion.lleva?.() ?? [])])];
     return { guion, nace: null, cosas: todo.filter((o) => !dueno(o)), manos: todo.filter(dueno) };
   }
-  /** (655, 657) Mientras está el portal, el de los globos se pone donde arranca el camino, junto al árbol: en su sitio de siempre lo tapaba el techo de palma y, a la
-   * izquierda, el cartero. Si ahí estorba, el guion dice en `aparta` adónde se corre ese rato: sigue con lo suyo, en otro sitio. */
-  const EN_NAVIDAD = { globero: new T.Vector3(-16.4, suelo(-16.4, 106.9), 106.9) };
+  /** (655, 657) Mientras está el portal, el de los globos se pone del otro lado del camino, a la derecha del árbol: en su sitio de siempre lo tapaba el techo de palma y, a la
+   * izquierda, el cartero. Ahí no tapa el árbol, no estorba a quien sube y el farolero hace su ronda sin toparse con él (659). Si ahí estorba, el guion dice en `aparta` adónde se corre ese rato: sigue con lo suyo, en otro sitio. */
+  const EN_NAVIDAD = { globero: new T.Vector3(-8.8, suelo(-8.8, 101.8), 101.8) };
   /** El papel de alguien en ese momento: `hace` lo deja en su sitio y dice qué hace. Nulo si ese rato no está. */
   function papel(s, esc) {
     const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube } = e?.[4] ?? {}, lado = enNavidad && esc.guion.aparta?.[s.quien];

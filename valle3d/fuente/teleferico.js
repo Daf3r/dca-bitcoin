@@ -7,7 +7,10 @@ import { mate } from './materiales.js';
 import { CABLE_ARRIBA as ARRIBA, POSTES } from './mundo.js';
 import { estatua, pielYLinea } from './osos.js';
 import { altura } from './terreno.js';
+import { ABIERTO, FIERRO, LADO, torre } from './torre-cable.js';
 import { mezcla, Modelo, paso } from './util.js';
+
+export { torre } from './torre-cable.js';
 
 const ABAJO = [51.2, 64.6], DX = ABAJO[0] - ARRIBA[0], DZ = ABAJO[1] - ARRIBA[1], LARGO = Math.hypot(DX, DZ), RUMBO = Math.atan2(DX, DZ);
 /** Del pie (0) a lo alto (1), con `l` metros hacia un lado. */
@@ -22,14 +25,13 @@ export function estorba(x, _y, z, r, alto) {
   return [[ABAJO, 9], [ARRIBA, 10]].some(([[a, b], delante]) => { const d = z - b; return d > (alto > 1.6 ? -11 : -4.5) && d < delante && Math.abs(x - a * (1 - d / 190)) < 4.4 + r * frente && Math.hypot(x - a, d) < (alto > 1.6 ? delante + 2 : 4.6) + r; });
 }
 
-const LADO = 1.62, CAE = 3.9, PISO_A = altura(...ABAJO) + 2.6 /* más bajo, la roja se metía en la ladera al llegar (561) */, PISO_B = altura(...enLinea(1.05)) + 0.35;
+const CAE = 3.9, PISO_A = altura(...ABAJO) + 2.6 /* más bajo, la roja se metía en la ladera al llegar (561) */, PISO_B = altura(...enLinea(1.05)) + 0.35;
 /**
  * Los apoyos del cable: [cuánto del recorrido, altura]. En cada estación va parejo un trecho (561): si no, la cabina llegaba por debajo del
  * andén de arriba y lo atravesaba, y a la de abajo llegaba flotando. TORRES dice cuáles llevan torre y PORTICOS, cuáles un pórtico: ahí la cabina pasa por en medio.
  */
 const TORRES = POSTES.map((_, i) => i + 2), PORTICOS = [1, POSTES.length + 2], APOYOS = [[0, PISO_A + CAE + 0.1], [2.7 / LARGO, PISO_A + CAE + 0.45], ...POSTES.map(([u, alto]) => [u, altura(...enLinea(u)) + alto]), [1 - 5.6 / LARGO, PISO_B + CAE + 0.1], [1, PISO_B + CAE + 0.1]];
-/** (561) En las torres los cables van más abiertos que en las poleas: con lo ancho de las estaciones, la cabina rozaba las patas. */
-const ABIERTO = 1.42, ABRE = [1, 1, ...POSTES.map(() => ABIERTO), 1, 1];
+const ABRE = [1, 1, ...POSTES.map(() => ABIERTO), 1, 1];
 function cable(u, l, p = new T.Vector3()) {
   let i = 1;
   while (i < APOYOS.length - 1 && APOYOS[i][0] < u) i++;
@@ -48,7 +50,7 @@ export const ESTACION = new T.Vector3(ARRIBA[0], PISO_B, ARRIBA[1]);
 /** Un punto del cable: 0 abajo, 1 arriba. `lado`: 0, el del medio; -1 y 1, los que llevan cabina. */
 export const enElCable = (u, lado = 0) => cable(u, lado * LADO);
 
-const MAD = '#a9683a', MADO = '#6e4026', TEJA = '#1d7f80', FIERRO = '#2b3f4c', CREMA = '#fff4de', ROJO = '#dd4a34';
+const MAD = '#a9683a', MADO = '#6e4026', TEJA = '#1d7f80', CREMA = '#fff4de', ROJO = '#dd4a34';
 /** Una estación, con la salida de las cabinas hacia -z. `suelo(x, z)` da la altura del terreno bajo ella, desde su piso. */
 export function estacion(m, v, suelo, piedra) {
   const W = 6.4, z0 = -3.5, z1 = 2.7, zm = (z0 + z1) / 2, L = z1 - z0;
@@ -108,26 +110,6 @@ export function estacion(m, v, suelo, piedra) {
   m.cil(0.02, 0.02, 0.5, FIERRO, { x: 2.1, y: H - 0.36, z: 2.62, n: 6 }).cil(0.2, 0.07, 0.16, FIERRO, { x: 2.1, y: H - 0.62, z: 2.62, n: 12 });
   v.esfera(0.17, '#fff3d0', { x: 2.1, y: H - 0.8, z: 2.62, n: 12 });
   return [2.1, H - 0.8, 2.62];
-}
-/** Una torre: dos patas que se juntan, travesaños y la cruz con sus poleas. */
-export function torre(m, y) {
-  const C = '#c9553a';
-  for (const s of [-1, 1]) for (const z of [-0.62, 0.62]) {
-    const b = new T.Vector3(s * 0.86, -0.7, z * 1.5), a = new T.Vector3(s * 0.2, y + 0.5, z * 0.36);
-    m.tubo([b.toArray(), a.toArray()], 0.12, C, { n: 7, tramos: 2 });
-  }
-  for (let i = 1; i < 6; i++) {
-    const t = i / 6.4, w = mezcla(0.86, 0.2, t) * 2, d = mezcla(0.93, 0.22, t) * 2, h = mezcla(-0.7, y + 0.5, t);
-    for (const s of [-1, 1]) m.bloque(w + 0.1, 0.1, 0.1, C, { y: h, z: (d / 2) * s, r: 0.02 }).bloque(0.1, 0.1, d + 0.1, C, { x: (w / 2) * s, y: h, r: 0.02 });
-    if (i < 6) for (const s of [-1, 1]) m.tubo([[-w / 2, h, (d / 2) * s], [w * 0.4, h + (y + 1.2) / 6.4, (d / 2) * 0.84 * s]], 0.05, '#a8432e', { n: 6, tramos: 2 });
-  }
-  m.bloque(LADO * 2 * ABIERTO + 0.9, 0.3, 0.4, C, { y: y + 0.62, r: 0.06 }).cil(0.2, 0.02, 0.5, '#f0b94e', { y: y + 1.0, n: 12 });
-  for (const s of [-1, 1]) {
-    m.bloque(0.12, 0.5, 0.12, FIERRO, { x: s * (LADO * ABIERTO + 0.24), y: y + 0.32, r: 0.03 });
-    for (const z of [-0.3, 0.3]) m.cil(0.17, 0.17, 0.12, FIERRO, { x: s * (LADO * ABIERTO + 0.12), y: y - 0.02, z, rz: Math.PI / 2, n: 16 });
-    m.bloque(0.08, 0.1, 0.8, '#4b6472', { x: s * (LADO * ABIERTO + 0.2), y: y + 0.06, r: 0.02 });
-  }
-  m.bloque(2.5, 1.2, 2.6, '#aab3ae', { y: -0.72, r: 0.14 });
 }
 /** Un pórtico: dos postes por fuera de las cabinas, la viga y sus poleas. `y`, la altura del cable; `pies`, la del suelo en cada poste. */
 function portico(m, y, pies) {

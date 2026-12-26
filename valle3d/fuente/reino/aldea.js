@@ -2,7 +2,7 @@
 // vecinos que las de teja, así que nadie se muda. Toma el lugar de ../aldea.js; los colores de lo demás del pueblo están en tintes.js.
 import * as T from 'three';
 import { prisma, ventana } from './camino.js';
-import { piedra } from './canteria.js';
+import { caraBola, piedra } from './canteria.js';
 import { ALEROS, mata, PISO, postigo, puerta, PUERTAS, TECHOS, ventanaArco, viveEn } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, mezclaColor, obra, semilla } from './util.js';
@@ -45,7 +45,7 @@ function mojon(m, v, hal, x, z, alto = 2.5) {
   hal.push([x, y + alto - 0.2, z + 0.5, 2]);
 }
 /** Un techo de punta, en `n` anillos de pizarra: de radio `r` abajo y `alto` hasta la punta. */
-function chapitel(m, r, alto, n, caras, { y = 0, p = 1, vuela = 0.07, ry = 0 } = {}) {
+export function chapitel(m, r, alto, n, caras, { y = 0, p = 1, vuela = 0.07, ry = 0 } = {}) {
   const q = (t) => r * (1 - t) ** p + 0.03;
   for (let i = 0; i < n; i++) {
     const g = new T.CylinderGeometry(q((i + 1) / n), q(i / n) + vuela, alto / n, caras, 1, true).toNonIndexed();
@@ -53,18 +53,24 @@ function chapitel(m, r, alto, n, caras, { y = 0, p = 1, vuela = 0.07, ry = 0 } =
     m.pon(g, ANILES[i % 5], { y: y + (alto * (i + 0.5)) / n, ry });
   }
 }
-/** Una torre redonda, para las orillas del pueblo. */
-function torreon(m, v, x, z, r, h, mira = 0) {
-  const y = altura(x, z) - 0.6, en = { x, y, z, ry: mira };
+/** Una torre redonda, para las orillas del pueblo: hiladas de piedra trabadas, dos ventanas, saeteras y una hiedra que le trepa por un lado. (659) Antes era un cilindro liso. */
+export function torreon(m, v, x, z, r, h, mira = 0) {
+  const y = altura(x, z) - 0.6, en = { x, y, z, ry: mira }, az = semilla(Math.round(abs(x) * 7)), N = 12, filas = Math.round(h / 0.56), al = h / filas, R = (q) => r * (1.1 - 0.12 * (q / h));
   m.en(en, () => v.en(en, () => {
-    for (let f = 0; f < 6; f++) m.pon(new T.CylinderGeometry(r * (1.02 - f * 0.012), r * (1.12 - f * 0.02), h / 6, 12, 1, true), SILLAR[(f * 2) % 4], { y: (f + 0.5) * (h / 6) });
-    for (let i = 0; i < 26; i++) { const a = i * 2.4, f = (i * 5) % 12; sillar(m, 0.62, 0.34, 0.12, SILLAR[i % 4], { x: sin(a) * r * 1.03, y: 0.7 + (f / 12) * (h - 1.2), z: cos(a) * r * 1.03, ry: a, r: 0.04 }); }
+    m.pon(new T.CylinderGeometry(R(h) - 0.05, R(0) - 0.05, h, 24, 1, true), ['#8f866e', '#b3a88e'], { y: h / 2 });
+    for (let f = 0; f < filas; f++) {
+      const q = (f + 0.5) * al, k = R(q), w = 2 * k * Math.tan(PI / N);
+      for (let i = 0; i < N; i++) { const a = ((i + (f % 2) / 2) / N) * 2 * PI; m.pon(piedra(w * 0.965, al * 0.93, 0.16, 0.045, false, false), f < 2 ? ['#a89d83', '#b3a88e', '#9d9379'][floor(az() * 3)] : SILLAR[floor(az() * 3.4)], { x: sin(a) * (k * cos(PI / N) - 0.02), y: q, z: cos(a) * (k * cos(PI / N) - 0.02), ry: a }); }
+    }
     m.pon(new T.CylinderGeometry(r * 1.3, r * 1.02, 0.8, 12, 1), SILLAR[2], { y: h + 0.3 });
     for (let i = 0; i < 9; i++) { const a = (i / 9) * 2 * PI; sillar(m, 0.6, 0.7, 0.32, SILLAR[i % 2 ? 0 : 2], { x: sin(a) * r * 1.2, y: h + 1, z: cos(a) * r * 1.2, ry: a }); }
     chapitel(m, r * 1.12, 3.6, 6, 10, { y: h + 0.8, vuela: 0.06 });
     m.pon(new T.ConeGeometry(0.12, 0.7, 6), ORO, { y: h + 4.7 });
-    ventanaArco(m, v, 0, h * 0.68, r * 1.03, 0.6, 1.2, SILLAR[3], 0);
-    pendon(m, 0, h * 0.5, r * 1.12, 0.8, 1.7);
+    ventanaArco(m, v, 0, h * 0.7, R(h * 0.7) + 0.03, 0.62, 1.2, SILLAR[3], 0);
+    for (const [a, q] of [[1.15, 0.42], [-1.2, 0.8], [2.5, 0.62], [-2.4, 0.4]]) m.en({ ry: a }, () => v.en({ ry: a }, () => ventanaArco(m, v, 0, h * q, R(h * q) + 0.02, 0.42, 0.9, SILLAR[3], 0)));
+    pendon(m, 0, h * 0.52, r * 1.14, 0.8, 1.7);
+    // La hiedra: sube ladeada, ancha abajo y en hilos arriba.
+    for (let i = 0; i < 46; i++) { const t = (i / 46) ** 1.15, a = 0.62 + (az() - 0.5) * mezcla(1.15, 0.24, t) + 0.35 * sin(t * 5), q = 0.35 + t * h * 0.78, k = mezcla(0.34, 0.15, t) * (0.8 + az() * 0.5); m.pon(caraBola(k, i % 5), i % 4 ? ['#2f6b37', '#6fae4c'] : ['#3c7d3c', '#93c860'], { x: sin(a) * (R(q) + 0.05), y: q, z: cos(a) * (R(q) + 0.05), ry: a, sz: 0.4 }); }
   }));
 }
 /** El cerco de dovelas de una puerta de arco, por fuera de su marco. */

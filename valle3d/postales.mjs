@@ -129,7 +129,7 @@ window.abre = async (an, al, dia, capas, pie = 0, orilla = false) => {
   lienzo = document.createElement('canvas');
   document.body.append(lienzo);
   const gl = capas ? lienzo.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true }) : undefined;
-  v = await montar(lienzo, { caja: () => [an, al], pie: () => pie, hora: 'dia', vista: orilla ? 'orilla' : 'portada', orilla: orilla ? { lugares: LUGARES, tu: -99 } : undefined, t: 0, foto: true, fijo: true, entero: capas, dia, gl, alArmar: (a) => {
+  v = await montar(lienzo, { caja: () => [an, al], pie: () => pie, hora: 'dia', vista: orilla ? 'orilla' : 'portada', orilla: orilla ? { lugares: LUGARES, tu: -99 } : undefined, t: 0, foto: true, fijo: true, entero: capas, dia, cristales: dia?.cristales, gl, alArmar: (a) => {
     armado = a;
     // Con «vuelta», las banderas repiten justo cada 2.03 s (sus dos ondas llevan ritmos distintos): así una tira de cuadros cierra sin salto (604).
     a.e.traverse((o) => {

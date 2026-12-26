@@ -5,7 +5,7 @@ import * as T from 'three';
 import { caras, COLORES } from './boca-cueva.js';
 import { paseo } from './camina.js';
 import { UA } from './agua.js';
-import { roca } from './camino.js';
+import { ALZA, bulto, camina, cimiento as asienta, honda, labra, pisoDe } from './cueva-obra.js';
 import { TOMA } from './gestos.js';
 import { U, mate, RUIDO } from './materiales.js';
 import { oso } from './osos.js';
@@ -34,8 +34,6 @@ export function frente(as) {
   const b = rellanos.poza, d = 7;
   return { p: new T.Vector3(b.x + 0.25, b.y + 1.05, b.z - 1.5 + d), o: new T.Vector3(b.x + 0.12, b.y + 1.1, b.z - 1.5), fov: (Math.atan(min(0.82 / as, 0.9) / d) * 360) / PI, aire: 0 };
 }
-/** Triángulos sueltos, cada cara de un color. */
-const plana = (g) => { const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); return n; };
 
 /** A qué distancia está el camino. */
 const alCamino = (x, z) => {
@@ -43,14 +41,10 @@ const alCamino = (x, z) => {
   for (let i = 1; i < ANDA.length; i++) { const [a, b] = ANDA[i - 1], [c, e] = ANDA[i], k = tope(((x - a) * (c - a) + (z - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2)); d = min(d, hypot(x - mezcla(a, c, k), z - mezcla(b, e, k))); }
   return d;
 };
-const enPoza = (x, z) => hypot((x - POZA[0] * angosta - (1 - angosta) * 0.9) / (POZA[2] * angosta), (z - POZA[1]) / POZA[3]) + (ruido(x * 0.8 + 3, z * 0.8) - 0.5) * 0.3;
-function suelo(x, z) {
-  const r = abs(x) / ANCHA(z), y = (fbm(x * 0.5 + 9, z * 0.5) - 0.42) * 0.7 * paso(0.9, 2.6, alCamino(x, z)) + paso(0.6, 1.05, r) * 1.5;
-  return mezcla(-0.95, y, paso(0.7, 1.1, enPoza(x, z)));
-}
+const enPoza = (x, z) => hypot((x - POZA[0] * angosta - (1 - angosta) * 0.9) / (POZA[2] * angosta), (z - POZA[1]) / POZA[3]) + honda(x, z);
+const suelo = (x, z) => pisoDe(x, z, { ANCHA, alCamino, enPoza });
 
-/** Cuánto se mete o se sale la pared en ese punto de la vuelta (de 0 a 24), y a qué altura queda el techo. */
-const bulto = (i, z) => 1 - paso(0, 1.6, z) * (fbm(i * 0.42 + 3, z * 0.33 + 8, 3) - 0.5) * 0.52;
+/** A qué altura queda el techo. */
 const techo = (x, z) => { const a = Math.acos(tope(-x / ANCHA(z), -0.98, 0.98)); return sin(a) * ALTA(z) * bulto(((a + 0.12) / (PI + 0.24)) * 24, z) * (0.86 + 0.14 * sin(a)); };
 const CRISTAL = /* glsl */ `uniform vec4 uCris[${CUANTOS}]; uniform vec3 uCol[${CUANTOS}]; uniform vec4 uLint; uniform vec2 uPies; uniform vec3 uEntra;`;
 
@@ -60,49 +54,14 @@ function arma() {
   e.add(G);
   const u = { uCris: { value: Array.from({ length: CUANTOS }, () => new T.Vector4(X, -50, 0, 0)) }, uCol: { value: Array.from({ length: CUANTOS }, () => new T.Color(0)) }, uLint: { value: new T.Vector4(X, 2, 0, 1) }, uPies: { value: new T.Vector2() }, uEntra: { value: new T.Color() } };
 
-  // ── La roca ──
-  const TONOS = ['#5a668c', '#626f96', '#525c82', '#6b7197', '#4c5679'], VETA = '#7d7fa8';
-  const boveda = new T.PlaneGeometry(1, 1, 24, 30), p = boveda.attributes.position;
-  for (let j = 0; j <= 30; j++) for (let i = 0; i <= 24; i++) {
-    const z = -1.2 + (j / 30) ** 1.15 * 28, a = -0.12 + (i / 24) * (PI + 0.24), g = bulto(i, z) - paso(0, 1.6, z) * (az() - 0.5) * 0.05, h = ALTA(z) * g;
-    p.setXYZ(j * 25 + i, -cos(a) * ANCHA(z) * g, max(-1, sin(a) * h * (0.86 + 0.14 * abs(sin(a)))), z);
-  }
-  // Se mira por dentro.
-  const ix = boveda.index.array;
-  for (let i = 0; i < ix.length; i += 3) { const q = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = q; }
-  const porCara = (f) => { let c = ''; return (x, y, z, i) => { if (i % 3 === 0) c = f(x, y, z); return c; }; };
-  const deRoca = porCara((_x, y, z) => { const q = y * 0.62 + sin(z * 0.35) * 0.8 + az() * 0.5; return q - floor(q / 2.6) * 2.6 < 0.42 ? VETA : TONOS[(az() * 5) | 0]; });
-  let vb = plana(boveda);
-  // Que miren hacia adentro.
-  { const q = vb.attributes.position, n = vb.attributes.normal; const k = 3 * 24 * 12 * 2 + 36; if (n.getX(k) * -q.getX(k) + n.getY(k) * (3 - q.getY(k)) < 0) { boveda.index.array.reverse(); vb = plana(boveda); } }
-  m.pon(vb, deRoca);
-  const piso = new T.PlaneGeometry(20, 28, 34, 46).rotateX(-PI / 2).translate(0, 0, 13), f = piso.attributes.position;
-  for (let i = 0; i < f.count; i++) f.setY(i, suelo(f.getX(i), f.getZ(i)));
-  m.pon(plana(piso), porCara((x, _y, z) => (enPoza(x, z) < 1 ? '#3b4a68' : alCamino(x, z) < 1.1 ? ['#8b8aa6', '#8482a0'][(az() * 2) | 0] : ['#626b8d', '#5b6486', '#697293'][(az() * 3) | 0])));
-  // Estalactitas y estalagmitas, más largas hacia los lados.
-  const cono = (r, h) => plana(new T.ConeGeometry(r, h, 6, 3).translate(0, h / 2, 0));
-  for (let i = 0; i < 34; i++) {
-    const z = 2 + az() * 15, x = (az() * 2 - 1) * ANCHA(z) * 0.86, h = 0.7 + az() * (0.7 + 1.5 * abs(x / ANCHA(z))), r = 0.16 + h * 0.13;
-    if (NACEN.some(([a, y, b, , c]) => (c || y > 2) && hypot(a - x, (b - z) * (c ? 1 : 0.6)) < 1.7)) continue; // que ninguna quede delante de un cristal
-    m.pon(cono(r, h), TONOS[(az() * 5) | 0], { x, y: techo(x, z) + 0.4, z, rx: PI, ry: az() * 6 });
-  }
-  for (const [x, z, h] of [[-7.4, 9.0, 1.7], [-7.0, 9.8, 1.1], [7.6, 6.2, 1.6], [7.9, 8.4, 2.1], [-5.6, 5.3, 1.0], [6.0, 2.9, 1.0], [-7.6, 13.4, 1.9], [7.9, 13.2, 1.7], [3.3, 1.6, 0.7]]) m.pon(cono(0.2 + h * 0.17, h), TONOS[(az() * 5) | 0], { x: x * angosta, y: suelo(x * angosta, z) - 0.12, z, ry: x });
-  for (const [x, z, s] of [[2.75, 0.7, 0.85], [-6.2, 9.4, 0.75], [7.3, 11.9, 0.8], [6.9, 5.3, 0.7], [-3.4, 5.2, 0.4], [-3.1, 9.2, 0.34], [0.2, 5.0, 0.34], [0.35, 11.6, 0.4], [-5.4, 13, 0.6], [5.6, 13.6, 0.62], [1.5, 13.6, 0.36]]) m.pon(roca((s * 100) | 0), TONOS[(az() * 5) | 0], { x: x * angosta, y: suelo(x * angosta, z) + s * 0.2, z, sx: s * 1.2, sy: s * 0.85, sz: s, ry: x * 3 });
-  // Las lajas del camino.
+  // Las paredes, el piso y lo que cuelga, que cada mapa labra a su modo; luego, las losas del camino.
+  const obra = { az, ANCHA, ALTA, techo, suelo, enPoza, alCamino, NACEN, ANDA, angosta, POZA };
+  labra(m, obra);
   const va = paseo(ANDA, VEL);
-  for (let d = 0.2; d < va.dura; d += 0.52) {
-    const [x, z, g] = va.en(d);
-    m.pon(plana(new T.CylinderGeometry(0.52 + az() * 0.1, 0.6, 0.12, 7)), ['#a9a5bb', '#9b98b2', '#b3adc0'][(az() * 3) | 0], { x: x + (az() - 0.5) * 0.16, y: 0.0, z, ry: g + az() * 6, sx: 1.25, sy: 1, sz: 0.82 });
-  }
-  m.pon(plana(new T.CylinderGeometry(1.15, 1.3, 0.14, 9)), '#aba6bd', { x: ANDA.at(-1)[0], y: 0.0, z: ANDA.at(-1)[1] + 0.1, ry: 0.3 });
+  camina(m, obra, va);
   // Donde nace cada cristal, un pedestal de roca: así ninguno flota.
-  const bases = NACEN.map(([x, y, z, s, cuelga]) => { const h = cuelga ? techo(x, z) + 0.12 : y > 2 ? y : suelo(x, z) - 0.05; return [x, h, z, s, cuelga]; });
-  const cimiento = (q, s) => {
-    const [x, y, z, , cuelga] = q, l = Math.sign(x);
-    m.pon(roca(3), TONOS[1], { x, y: y + (cuelga ? 0.3 : -0.32) * s, z, sx: (cuelga ? 1.5 : 1.25) * s, sy: 0.75 * s, sz: (cuelga ? 1.4 : 1.15) * s, ry: x });
-    // La repisa sale de la pared: una ménsula que se angosta hacia abajo y hacia la roca.
-    if (!cuelga && y > 2) m.pon(cono(1.25 * s, 1.9 * s), TONOS[0], { x: x + 0.12 * l, y: y - 0.2 * s, z: z - 0.1, rx: PI - 0.12, rz: 0.42 * l }).pon(roca(7), TONOS[4], { x: x + 1.05 * l * s, y: y - 0.75 * s, z: z - 0.5, sx: 1.1 * s, sy: 0.95 * s, sz: 1.2 * s });
-  };
+  const bases = NACEN.map(([x, y, z, s, cuelga]) => { const h = cuelga ? techo(x, z) + 0.12 : y > 2 ? y : suelo(x, z) - 0.05 + ALZA; return [x, h, z, s, cuelga]; });
+  const cimiento = (q, s) => asienta(m, q, s);
 
   // ── Los cristales ──
   const cr = { p: [], c: [] }, k = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler(), w = new T.Vector3();

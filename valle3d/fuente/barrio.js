@@ -3,6 +3,7 @@
 // las obras de cada seis paradas y el árbol, en barrio-obras.js. Solo se vuelve a armar cuando algo cambia, que es de un día para otro.
 import * as T from 'three';
 import { chimeneaDe, cocheDeBomberos, cuerpo, EMPINA, ojo, portal, puntaDeVigia, tejado, torreDeVigia } from './aldea.js';
+import { antena } from './antena.js';
 import { OBRAS, PASOS } from '../../app/static/pueblo-crece.js';
 import { calleDeNavidad } from './barrio-navidad.js';
 import { arbolDeLosAnios, OBRA } from './barrio-obras.js';
@@ -224,15 +225,6 @@ function torre(m, v, k) {
   for (const a of [-1, 1]) for (const b of [-1, 1]) m.bloque(0.24, 1.6, 0.24, CREMA, { x: a * 0.9, y: 9, z: b * 0.9, r: 0.04 });
   puntaDeVigia(m);
   m.torno([[0, 0.72], [0.14, 0.7], [0.3, 0.4], [0.36, 0.12], [0.5, 0], [0.42, 0], [0, 0.1]], ORO, { y: 8.7, n: 22 }).cil(0.04, 0.04, 0.4, HIERRO, { y: 9.55, n: 6 });
-}
-/** La antena de la radio, hasta `k` de 0 a 1 de su altura: mide 8.2 m, porque el globo del valle pasa por encima. */
-function antena(m, v, k) {
-  const H = 7, P = (a, y) => [2.95 + cos(a) * mezcla(0.8, 0.08, y / H), y, -0.6 + sin(a) * mezcla(0.8, 0.08, y / H)], n = round(7 * k);
-  for (let j = 0; j < 3; j++) { const a = j * 2.094 + 0.4; m.tubo([P(a, -0.8), P(a, n)], 0.065, '#e8e2d2', { n: 7, tramos: 2 }); for (let i = 0; i < n; i++) m.tubo([P(a, i), P(a + 2.094, i + 1)], 0.032, i % 2 ? ROJO : '#e8e2d2', { n: 5, tramos: 1 }).tubo([P(a, i), P(a + 2.094, i)], 0.028, '#e8e2d2', { n: 5, tramos: 1 }); }
-  if (k < 1) return;
-  m.cil(0.045, 0.045, 1.1, '#e8e2d2', { x: 2.95, y: 7.5, z: -0.6, n: 8 });
-  v.esfera(0.18, '#ff6a4a', { x: 2.95, y: 8.15, z: -0.6, n: 14 });
-  for (const [r, y] of [[0.5, 6.6], [0.72, 5.8]]) m.pon(new T.TorusGeometry(r, 0.045, 8, 34), ORO, { x: 2.95, y, z: -0.6, rx: PI / 2 });
 }
 /** Dos postes y la ropa al sol. */
 function tendedero(m, x0, x1, z, ropa) {

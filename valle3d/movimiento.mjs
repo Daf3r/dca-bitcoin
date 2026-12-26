@@ -125,7 +125,7 @@ const SUELTOS = {
     const m = momentos(g, false, (t) => 36000 + t), L = luces(g, () => m.estorbos ?? []);
     U.uFaroles.value = 1;
     const [k = '', con = ''] = (dato ?? '').split(':'); // `ronda=apagon:cuento`, con lo que ese momento necesita saber
-    m.pon(k, true, con);
+    m.pon(k, true, con, DICIEMBRE);
     return (u, t, dt) => { m.mueve(t); L.mueve(dt, t, { sale: true, apagon: k === 'apagon' ? 0.01 : 0, faroles: 1 }, {}); };
   } },
   rueda: { dura: 12, quienes: (q) => TRES.includes(q), arma: (g) => { const c = enRueda(g, { visible: false }); return (u, t, dt) => c.mueve(dt, u > 2 && u < 7); } },
