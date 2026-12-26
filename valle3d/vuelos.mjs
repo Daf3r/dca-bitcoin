@@ -136,9 +136,11 @@ window.busca = (s, cada) => {
   const van = dos ? [l[0], dos] : l.slice(0, 1);
   // Y hasta cuatro más, cada una de otro lado o de más arriba: para cuando algún hermano anda junto a él y se cruza en las primeras.
   for (const x of l) if (van.length && van.length < 6 && van.every((y) => x.lado !== y.lado ? M.abs(x.giro - y.giro) > 0.2 || M.abs(x.alto - y.alto) > 2 : M.abs(x.giro - y.giro) > 0.35 || M.abs(x.alto - y.alto) > 3)) van.push(x);
-  // Y otras cuatro, las que más se aparten de las que ya hay, sin llegar a verlo de perfil: para destapar a quien queda justo detrás de su patita, de su bastón o de su sombrero.
+  // Y otras seis, también de giros intermedios: las que más se aparten de las que ya hay, sin llegar a verlo de perfil: para destapar a quien queda justo detrás de su patita, de su bastón o de su sombrero.
+  const mira = (t) => { let peor = null; for (const p of ps) { const k = nota(p, t, {}, justo); if (!k) return null; if (!peor || k.nota > peor.nota) peor = k; } return { ...t, ...peor }; };
+  if (l.length && justo > 0.9) for (const t of arma([0.2, -0.25, 0.42, -0.45, 0.68, -0.68], [19.5, 16.5], [2.4, 6.4]).filter((x) => x.lado > 0)) { const x = mira(t) ?? mira({ ...t, lado: -1 }); if (x) l.push(x); }
   const lejos = (x) => M.min(3, ...van.map((y) => M.hypot((x.giro - y.giro) / 0.2, (x.alto - y.alto) / 2.5))) - x.nota * 0.4;
-  for (let k = 0; k < 4 && l.length; k++) { const y = l.filter((q) => M.abs(q.giro) < 0.85 && !van.includes(q)).reduce((a, b) => (a && lejos(a) >= lejos(b) ? a : b), null); if (y && lejos(y) > -1) van.push(y); }
+  for (let k = 0; k < 6 && l.length; k++) { const y = l.filter((q) => M.abs(q.giro) < 0.85 && !van.includes(q)).reduce((a, b) => (a && lejos(a) >= lejos(b) ? a : b), null); if (y && lejos(y) > -1) van.push(y); }
   // Hacia qué lado puede dar la cámara un paso de dos metros y seguir viéndolo entero: 1, el de los giros que crecen; 2, el otro; 3, los dos.
   for (const t of van) t.pasos = [0.1, -0.1].reduce((n, g, i) => n + ([g, g / 2].every((k) => ps.every((p) => nota(p, { giro: t.giro + k, lejos: t.lejos, alto: t.alto, lado: t.lado }))) ? 1 + i : 0), 0);
   return van;

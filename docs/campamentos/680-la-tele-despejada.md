@@ -53,4 +53,5 @@ Las cinco tarjetas (el último movimiento, el reloj, la traza del precio, la red
 - `tests/tele_leida.mjs: sinTapar` es la medida de ahora: el saldo, los dos renglones y cada turno contra el camino, «Tú», los rótulos, los botones y los bordes. La usan `test_ui` (15B, 21B, 25, 43, 60, 89 y D), `la_foto_fija` y `tele_despejada`.
 - `tests/tele_despejada.mjs` ocupa el lugar de `dieciseis_anden`, `dieciseis_correo` y `dieciseis_sala`, que solo miraban las tarjetas: trece tamaños, de 320 × 568 a 3840 × 2160, con todos los turnos y el saldo en las esquinas de su recorrido.
 - `tests/vuelo_tele.mjs` comprueba con rayos que detrás del saldo solo hay cielo, con sus 8 px y corrido adonde se corre, en cinco formas de pantalla y en los tres mapas.
-- `tests/tele_3d.mjs` comprueba el letrero, el paseo y la vuelta con el valle montado.
+- `tests/tele_3d.mjs` comprueba el letrero, el paseo y la vuelta con el valle montado. De las tres teles que mira, solo la más pequeña se pinta de verdad; en las otras corre todo menos el pincel. Aquí baja a minuto y medio, y a menos de dos en el reino.
+- Los tres hermanos (670 a 685) andan también en la tele. Medido cada dos minutos en cinco días de fechas distintas: el letrero no le tapa el cuerpo a ninguno, ni en el valle ni en el reino.

@@ -21,6 +21,15 @@ export const CAMBIOS = [
     ],
   },
   {
+    id: '2026-12-wl-los-tres-hermanos',
+    items: [
+      'Los tres osos de la cumbre ya no se quedan siempre arriba: bajan por su atajo y andan por el valle.',
+      'Pescan, reparten cartas, almuerzan en la plaza y buscan al gato. De noche vuelven a dormir a su nieve.',
+      'Por la mañana salen al camino a saludar al osito que sube.',
+      'En «Recorrer el valle», toca «Cumbre» dos veces y la cámara va a donde estén.',
+    ],
+  },
+  {
     id: '2026-12-wj-cada-quien-escoge-su-mapa',
     items: [
       'Ya puedes escoger el mapa que se ve en este aparato: está en «Tu cuenta», en Apariencia.',

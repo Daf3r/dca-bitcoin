@@ -1,4 +1,5 @@
 // (651) La ficha del reino. Qué es cada cosa, en ../mundo.js.
+import { DE_PASO } from '../../../app/static/gato.js';
 import { trae } from './cocido.js';
 import { mezcla, paso } from './util.js';
 
@@ -20,7 +21,7 @@ export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], 
   // (652) Casi siempre por el lado de adentro. Que cada uno pise firme, no toque nada y se vea entero lo comprueba tests/la_subida.mjs.
   sobre: [[111.4, -2.1, 0.06], [118.4, -2.1, 0.03], [128.9, 2.1, 0.05], [138, -1.7, 0.37], [149.1, -1.7, 0.37], [159.8, 1.9, 0.03], [166.2, 1.7, 0.37], [172.5, -1.7, 0.37], [179.6, 1.7, 0.38],
     [186.6, 1.9, 0.43], [192.9, 2.1, 0.14], [199.2, 2.1, 0.02], [205.5, 1.9, 0.43], [211.8, 2.1, 0.05], [218.1, 1.9, 0.44], [225.8, 2.1, -0.01], [232.1, 2.1, 0.22], [239.1, -1.7, 0.34],
-    [251, -2.1, 0.03], [257.3, -2.1, 0.04], [269.9, -1.7, 0.39], [276.9, -1.9, 0.43], [283.8, -2.1, 0.09], [293.8, -2.1, 0.12], [300.1, -2.1, 0.28], [309.2, 1.7, 0.38], [315.5, 2.1, 0.14],
+    [251, -2.1, 0.03], [257.3, -2.1, 0.04], [269.9, -1.7, 0.39], [276.9, -1.9, 0.43], [283.8, -2.1, 0.09], [293.8, -2.1, 0.12], [300.1, -2.1, 0.28], [310.4, 1.7, 0.39], [315.5, 2.1, 0.14],
     [322.5, 1.7, 0.37], [330.9, 2.1, 0.23], [337.2, 2.1, 0.28], [343.5, 2.1, 0.18], [349.9, 2.1, 0.18], [356.1, -2.1, 0.1], [362.4, -2.1, 0.27], [370.1, 2.1, 0.44]],
 };
 export const FAROLITO = 1.12, PATAS_CUELGAN = true;
@@ -33,6 +34,7 @@ export const GIRO = (L) => [[0, -0.12], [60, -0.16], [112, -0.24], [160, -0.4], 
 /** El gato: el andén del teleférico está más abajo, y su primera puerta es la de la casa de guardia. */
 export const GATO = {
   estacion: { en: [47.65, 12.75, 32, 0.35], baja: [[50.2, 12.75, 30.4], [52.8, 11.7, 27.3]], via: [] },
+  pozo: { en: DE_PASO.pozo.en, baja: [[5.7, 32.35, 4.7], [8.6, 31.55, 3.4], [11.1, 27.95, 3], [9.6, 27.62, 2.5]], via: [] }, // (680) del techito al toldo de la fruta, y detrás del mostrador
   cabana: { en: [-8.3, 12.46, 39.6, 0.1], via: [[-10.4, 39.8], [-14.2, 39], [-15.2, 36.4], [-15.2, 33]], llano: 12.42 },
 };
 /** El huerto, delante del camino: donde estaba, ahora van las losas. Se llega por el prado. */

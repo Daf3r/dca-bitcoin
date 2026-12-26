@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 import { sinTapar } from './tele_leida.mjs';
 
 const b = await chromium.launch();
@@ -29,14 +30,16 @@ const CUENTA = () => {
   const pide = window.requestAnimationFrame.bind(window); let cuadro = -1;
   /** @type {any} */ (window).__veces = [];
   window.requestAnimationFrame = (f) => {
-    const suyo = /valle-3d\.js/.test(new Error().stack ?? '');
+    const suyo = /valle-3d(-\w+)?\.js/.test(new Error().stack ?? '');
     return pide((t) => { if (suyo) { const l = /** @type {any} */ (window).__veces; if (t !== cuadro) { cuadro = t; l.push(0); } l[l.length - 1]++; } f(t); });
   };
 };
 try {
-  for (const [libro, width, height, hora] of [['anio', 1920, 1080, 10], ['milbtc', 1920, 1080, 20], ['anio', 1366, 768, 17]]) {
+  // Pintada de verdad, sin tarjeta gráfica, cada tele tarda minutos. Se pinta la más pequeña; en las otras dos corre todo menos el pincel, que es lo que aquí se comprueba.
+  for (const [libro, width, height, hora, pinta] of /** @type {[string, number, number, number, boolean][]} */ ([['anio', 1920, 1080, 10, false], ['milbtc', 1920, 1080, 20, false], ['anio', 1366, 768, 17, true]])) {
     const s = await servidor(libro), { p, abrir, foto, cerrar } = await pagina(b, s.url, { width, height, hora, config: { tresd: '3d' } });
     p.setDefaultTimeout(120000);
+    if (!pinta) for (const f of [sinTarjeta, appSinTarjeta]) await p.addInitScript(f);
     await p.addInitScript(CUENTA);
     await abrir('/#tv');
     await p.waitForSelector('html[data-tv][data-tresd]', { state: 'attached' });
@@ -47,7 +50,7 @@ try {
     await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea'));
     await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 0);
     assert.deepEqual(await p.evaluate(MAL), [], `${libro} a ${width}`);
-    await foto(`tele-3d-${libro}-${width}`);
+    if (pinta) await foto(`tele-3d-${libro}-${width}`);
     if (libro === 'anio' && width === 1920) {
       // Sale a la plaza: el letrero se queda atrás, bajo el saldo vuelven la hora y el precio, y el cartel cuenta qué pasa sin taparlos.
       await p.evaluate(() => window.__tele.ir('plaza', 0.01));
@@ -55,7 +58,6 @@ try {
       await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 1 && +getComputedStyle(document.querySelector('#tv-turno')).opacity === 0 && +getComputedStyle(document.querySelector('.saldo'), '::before').opacity === 1);
       const [saldo, cartel] = await p.evaluate(() => ['#tv-fija', '#tv-cartel'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.top, r.bottom]; }));
       assert.ok(cartel[0] >= saldo[1], 'el cartel va debajo de la hora y el precio');
-      await foto('tele-3d-plaza');
       await p.evaluate(() => window.__tele.ir('portada', 0.01));
       await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea') && !document.querySelector('#tv-cartel').childElementCount);
       await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 0);

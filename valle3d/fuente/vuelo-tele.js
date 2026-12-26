@@ -11,7 +11,7 @@ export const DE_PIE = { giro: 0.08, lejos: 19.55, alto: 1.4 };
 /** La abertura, y dónde queda el centro de «Tú» en la pantalla, de −1 a 1. */
 const FOV = 37, A_UN_LADO = 0.354, ARRIBA = 0.21, MEDIO = 4.2, GORRO = 8.7, TECHO = 0.9;
 /** Lo que se puede mover la mirada para que quien ande cerca salga entero o no salga: cuánto se abre, cuánto se corre él y cuánto se alza o se baja. La cámara no se mueve de donde está medido. */
-const ABERTURAS = [37, 40, 34, 43, 46, 49, 52], CORRE = [A_UN_LADO, 0.28, 0.42, 0.2, 0.5, 0.13], ALZA = [0, 0.1, -0.1, 0.2, -0.2, 0.35], CABE = 0.385, PASOS = [0.05, -0.05, 0.1, -0.1];
+const ABERTURAS = [37, 40, 34, 43, 46, 49, 52], CORRE = [A_UN_LADO, 0.28, 0.42, 0.2, 0.5, 0.13], ALZA = [0, 0.1, -0.1, 0.2, -0.2, 0.35], CABE = 0.385, APRIETA = 0.325, PASOS = [0.05, -0.05, 0.1, -0.1];
 
 /** De una toma a una cámara, con «Tú» parado en `p`. `lado`: 1, él a la derecha y la cifra a la izquierda; −1, al revés. En una pantalla de pie, la cifra va arriba. */
 export function encuadre(p, { giro, lejos, alto, lado = 1, gorro = GORRO, fov = FOV, corre = A_UN_LADO, alza = 0 }, as) {
@@ -64,7 +64,7 @@ export function cortados({ p: o, o: mira, fov }, as, caras) {
     const l0 = v.dot(f), y0 = v.dot(y) / l0 / t;
     v.set(a, b + r * CUERPO.orejas, c).sub(o);
     const l1 = v.dot(f), y1 = v.dot(y) / l1 / t, l = (l0 + l1) / 2, px = v.dot(x) / l / t / as, w = (r * medio) / l / t / as, ry = r / l / t;
-    if (l0 < 1.5 || l1 < 1.5 || ry < 0.02 || px - w > 1.08 || px + w < -1.08 || y0 > 1.24 || y1 < -1.04) return suma;
+    if (l0 < 1.5 || l1 < 1.5 || ry < 0.02 || px - w > 1.14 || px + w < -1.14 || y0 > 1.24 || y1 < -1.04) return suma;
     if (px - w > AIRE - 1 && px + w < 1 - AIRE && y0 > AIRE_ALTO - 1 && y1 < 1 - AIRE_ALTO) return suma;
     const ve = tope(((min(1, px + w) - max(-1, px - w)) * (min(1, y1) - max(-1, y0))) / (2 * w * (y1 - y0)));
     return suma + min(1, (ry / 0.09) ** 2) * (1 + 1.6 * ve * (1 - ve));
@@ -82,7 +82,7 @@ function libreDe(p, { p: o, o: mira, fov, lado }, as, caras) {
   return caras.reduce((hasta, [a, b, c, r]) => {
     v.set(a, b, c).sub(o);
     const l = v.dot(f), py = v.dot(y) / l / t, ry = r / l / t, px = v.dot(x) / l / t / as, orilla = 0.5 + (lado * px - (ry / as) * 1.35) / 2;
-    return l > 1.5 && ry > 0.02 && abs(px) < 1 && py + ry * 1.3 > 0.12 && py - ry < 0.9 && orilla > CABE ? min(hasta, orilla) : hasta;
+    return l > 1.5 && ry > 0.02 && abs(px) < 1 && py + ry * 1.3 > 0.12 && py - ry < 0.9 && orilla > APRIETA ? min(hasta, orilla) : hasta;
   }, suyo);
 }
 /** La forma del globo, en bolas, desde el piso de la canasta: [alto, radio], y los puntos de «Tú» que se quieren ver: [a un lado, alto]. */
@@ -108,26 +108,37 @@ export function haciaTu(p, s, as, cosas = [], gorro = GORRO, caras = [], globo =
   // La primera del plano que valga y, si parte o tapa a alguien, la misma con la mirada un poco más abierta, más a un lado o más alta.
   let toma = null, peor = Infinity;
   const solo = !caras.length || as < 1.2, bultos = [...cosas, ...caras.map(([x, y, z, r]) => [x, y - r * 2.2, z, r, r * 3.2])], casi = [];
-  const prueba = ([giro, lejos, alto, lado, cielo], fija, mas, tope) => {
+  const prueba = ([giro, lejos, alto, lado, cielo], fija, mas, tope, caras) => {
     const { fov = FOV, corre = A_UN_LADO, alza = 0, paso = 0 } = mas, ya = fija + abs(fov - FOV) * 0.4 + abs(corre - A_UN_LADO) * 7 + abs(alza) * 5 + abs(paso) * 12;
     if (ya >= tope) return ya;
     const q = { giro: giro + paso, lado, cielo: Boolean(cielo), libre: 0.5, ...encuadre(p, { giro: giro + paso, lejos, alto, lado, gorro: g, fov, corre, alza }, as) };
-    q.libre = libreDe(p, q, as, solo ? [] : caras);
-    const nota = ya + (solo ? 0 : cortados(q, as, caras) * 32 + (cabeYo(p, g, q, as) ? 0 : 400) + (q.libre < CABE ? 200 : 0)) + malVistos(p, q, as, caras) * 28 + (pisados(p, q, cosas).length ? 5 : 0);
+    // De lo que menos cuesta calcular a lo que más: la que ya va peor se deja ahí, para que el vuelo no arranque con un tirón.
+    let nota = ya + (solo || cabeYo(p, g, q, as) ? 0 : 400);
+    if (nota < tope) q.libre = libreDe(p, q, as, solo ? [] : caras);
+    if (nota < tope && !solo) nota += q.libre < APRIETA ? 200 : q.libre < CABE ? 7 + (CABE - q.libre) * 160 : 0;
+    if (nota < tope && !solo) nota += cortados(q, as, caras) * 32;
+    if (nota < tope) nota += malVistos(p, q, as, caras) * 28;
+    if (nota < tope) nota += pisados(p, q, cosas).length ? 5 : 0;
     if (nota < peor) [toma, peor] = [q, nota];
     return nota;
   };
-  for (const [i, t] of tomas.entries()) {
-    const [giro, lejos, alto, lado, , , sinCara = 0] = t, de = encuadre(p, { giro, lejos, alto, lado, gorro: g }, as), fija = i * 0.8 + sinCara * 200 + (tapa(p, de, bultos) ? 100 : 0) + conGlobo(p, de, globo) * 160;
+  // Desde el mismo sitio también se le puede dejar del otro lado de la pantalla: la cámara no se mueve, solo mira a otra parte. Detrás de la cifra no se midió si hay cielo.
+  const vuelta = solo ? [] : tomas.filter((t) => !tomas.some((x) => x[0] === t[0] && x[1] === t[1] && x[2] === t[2] && x[3] !== t[3])).map(([a, b, c, d, , ...mas]) => [a, b, c, -d, 0, ...mas]);
+  for (const [n, t] of [...tomas, ...vuelta].entries()) {
+    const [giro, lejos, alto, lado, , , sinCara = 0] = t, de = encuadre(p, { giro, lejos, alto, lado, gorro: g }, as), i = n < tomas.length ? n : tomas.findIndex((x) => x[0] === t[0] && x[1] === t[1] && x[2] === t[2]) + 4, fija = i * 0.8 + sinCara * 200 + (tapa(p, de, bultos) ? 100 : 0) + conGlobo(p, de, globo) * 160;
     if (fija >= peor) continue;
+    // Las caras que desde ahí pueden salir: ni las que quedan atrás ni las que casi no se ven.
+    const v = new T.Vector3(p.x, p.y, p.z).sub(de.p).setY(0).normalize(), w = new T.Vector3(), salen = caras.filter(([x, y, z, r]) => { const l = w.set(x, y, z).sub(de.p).length(); return l < r * 170 && w.dot(v) > l * 0.08; });
     let suya = Infinity, mejor = {};
     for (const fov of solo ? [FOV] : ABERTURAS) for (const corre of solo ? [A_UN_LADO] : CORRE) for (const alza of solo ? [0] : ALZA) {
-      const mas = { fov, corre, alza }, nota = prueba(t, fija, mas, suya);
+      const mas = { fov, corre, alza }, nota = prueba(t, fija, mas, suya, salen);
       if (nota < suya) [suya, mejor] = [nota, mas];
     }
-    casi.push([t, fija, mejor]);
+    casi.push([t, fija, mejor, salen]);
   }
   // Y si aún así alguien queda a medias, un paso de lado: hasta dos metros, que es lo que la cámara tiene libre a su alrededor.
-  if (!solo && peor > 9) for (const [t, fija, mas] of casi) for (const paso of PASOS) if (t[5] & (paso > 0 ? 1 : 2)) for (const fov of [mas.fov, mas.fov + 3]) for (const corre of [mas.corre, A_UN_LADO, 0.2]) prueba(t, fija, { ...mas, fov, corre, paso }, peor);
+  if (!solo && peor > 9) for (const [t, fija, mas, salen] of casi) for (const paso of PASOS) if (t[5] & (paso > 0 ? 1 : 2)) for (const fov of [mas.fov, mas.fov + 3]) for (const corre of [mas.corre, A_UN_LADO, 0.2]) prueba(t, fija, { ...mas, fov, corre, paso }, peor, salen);
+  // Lo último: abrir más la mirada, para que quepan todos.
+  if (!solo && peor > 20) for (const [t, fija, , salen] of casi) for (const fov of [55, 58]) for (const corre of CORRE) for (const alza of ALZA) for (const paso of [0, ...PASOS.filter((x) => t[5] & (x > 0 ? 1 : 2))]) prueba(t, fija, { fov, corre, alza, paso }, peor, salen);
   return { ...toma, guarda: pisados(p, toma, cosas) };
 }
