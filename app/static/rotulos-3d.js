@@ -63,10 +63,11 @@ export function rotulero(capa, elValle, mas = []) {
     if (etapa && altitud(etapa, esc) - altitud(R.sats, esc) > 0.035) capa.append(Object.assign(rotulo('etapa', nombreHito(etapa), 'v3-etapa'), { value: altitud(etapa, esc) }));
     capa.append(...mas);
   }
-  /** El letrero de «Tú»: a su derecha (0), a su izquierda (1), bajo sus pies (2), ahí mismo, más a la derecha (3), o (663) abajo y aparte (4). Cerca de la cumbre, a la derecha taparía a los osos; en
-   * el reino, a los vecinos. */
+  /** El letrero de «Tú»: a su derecha (0), a su izquierda (1), bajo sus pies (2), ahí mismo, más a la derecha (3), (663) abajo y aparte (4), o (669) encima de su cabeza (5). Cerca de la cumbre, a la
+   * derecha taparía a los osos; en el reino, a los vecinos. */
   function sitioTu(i) {
     const [x, y] = valle.proyecta('tu'), [ox, oy] = valle.proyecta('punto');
+    if (i > 4) return [[ox, oy - (oy - y) * 2.5 - 12], '-35%'];
     if (i > 3) return [[ox + 32, oy + 32], '0%'];
     return i ? i > 1 ? [[ox, oy + 17], i > 2 ? '-20%' : '-50%'] : [[2 * ox - x, y], '-100%'] : [[x, y], '0%'];
   }
@@ -83,10 +84,13 @@ export function rotulero(capa, elValle, mas = []) {
   function ladoTu() {
     const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos();
     for (const c of campos) { const q = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`), [x0, x1] = tramo(q, n); tapan.push([x0 - 4, q[1] - n.offsetHeight / 2, x1 + 4, q[1] + n.offsetHeight / 2]); }
-    alLado(b, Math.max(0, [0, 1, 2, 3, 4].findIndex((i) => {
+    // El primer sitio libre; si no hay ninguno, el que menos tape de una cara o de una cifra (669).
+    const pisa = [0, 1, 2, 3, 4, 5].map((i) => {
       const [[x, y], ax] = sitioTu(i), x0 = x + (w * Number.parseInt(ax, 10)) / 100;
-      return x0 > 6 && x0 + w < W - 6 && !tapan.some(([a, c, d, e]) => x0 < d && x0 + w > a && y - h < e && y + h > c);
-    })));
+      if (x0 <= 6 || x0 + w >= W - 6) return Infinity;
+      return tapan.reduce((n, [a, c, d, e]) => n + (Math.max(0, Math.min(x0 + w, d) - Math.max(x0, a)) * Math.max(0, Math.min(y + h, e) - Math.max(y - h, c))) / Math.max(1, (d - a) * (e - c)), 0);
+    });
+    alLado(b, pisa.indexOf(Math.min(...pisa)));
   }
   /** La cifra de la próxima etapa va a la derecha del camino, o a la izquierda, donde no pise a «Tú», su letrero ni otra cifra; si no cabe, no se escribe. */
   function ladoEtapa() {

@@ -68,7 +68,7 @@ import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
 import { hay, trae } from './aparte.js';
 import { cabeAnimal, DIARIO } from './guiones.js';
-import { losEspera, MOMENTO_MUNDO, ratoMundo } from './guiones-mundo.js';
+import { losEspera, MOMENTO_MUNDO, ratoMundo, VIGILAN } from './guiones-mundo.js';
 import { MOMENTO, momentos } from './momentos.js';
 import { hayCirco } from './camina.js';
 import { circo, MIRADOR_CIRCO } from './circo.js';
@@ -400,7 +400,12 @@ export async function montar(lienzo, op) {
   /** (666) Los que trabajan fuera de la plaza: el tren, el taller y la palma. */
   const empleos = () => { ofi = diez.oficios?.(tr); if (ofi) e.add(ofi.grupo); };
   if (diez) { llegan(diez.visten); empleos(); }
+  // (669) Y quienes están a toda hora en la montaña, en su propio archivo: vienen volando a su puesto.
+  let gua = null, tras = false;
+  const vigila = (m) => { llegan(m.visten); gua = m.guardianes(); e.add(gua.grupo); sinEspejo(gua.grupo); gua.nuevo = true; };
+  if (VIGILAN && hay(VIGILAN)) vigila(hay(VIGILAN));
   const losTrae = () => {
+    if (VIGILAN && !gua && !tras && !destruido) { tras = true; trae(VIGILAN).then((m) => { if (!destruido) { vigila(m); pide(); } }).catch(() => { tras = false; }); }
     if (diez || vienen || destruido || !losEspera(dia)) return;
     vienen = true;
     trae('los-diez').then((m) => {
@@ -1395,6 +1400,10 @@ export async function montar(lienzo, op) {
     // (543) El tren se para cuando trae visitas; `ini`, a qué segundo del día.
     const rato = dia.visita?.anden ? ((op.doce ? op.doce() : (dia.doce ?? dia.visita.ini) + reloj) - dia.visita.ini + 43200) % 86400 - 43200 : null, y = tr.userData.para(reloj, rato, FOTO || !cuadro);
     if (ofi?.mueve(reloj, { h: laHora(), dia, tu: yo.obj.position, deUna: FOTO || !cuadro || reposo.matches })) { sinEspejo(ofi.grupo); revisa = true; if (!FOTO) compila([ofi.grupo, tr]); }
+    if (gua) {
+      gua.mueve(reloj, { h: laHora(), dia, tu: yo.obj.position, deUna: FOTO || !cuadro || reposo.matches, ojo: cam.position, aspecto: cam.aspect });
+      if (gua.nuevo) { gua.nuevo = false; revisa = true; if (!FOTO) compila([gua.grupo]); }
+    }
     tr.userData.mueve(reloj);
     pla.mueve(reloj);
     if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) { sinEspejo(est.grupo); revisa = true; }
@@ -1637,6 +1646,7 @@ export async function montar(lienzo, op) {
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
       const hasta = enCamino(a, campos).s;
+      if (ms > 0 && a > altitud) gua?.compra(reloj); // los guardianes empujan con él
       if (ms > 0 && !reposo.matches) sube = { de: altitud, a, s: tu.s, hasta, t: 0, dura: Math.max(ms / 1000, her.alMenos(tu.s, hasta)) }; // (673) si los tres lo saludan y va a pasar de su casa, les da tiempo de entrar
       else {
         sube = null;
@@ -1691,7 +1701,7 @@ export async function montar(lienzo, op) {
     get juntoA() { return alla.hace && alla.hace !== 'saluda' ? ori.alcanzado?.m ?? null : paseo.d?.llegada ?? null; },
     /** Sube la escena de la orilla estos píxeles. */
     alza(px) { if (px === undefined) return alza.k * al; alza.a = px / al; pide(); return px; },
-    cajasOsos: () => [caja('osos'), ...CARAS.map((p) => [...enPantalla(p, -1.4, 1.3), ...enPantalla(p, 1.4, -1.3)]), ...her.junto.map(([p, m]) => [...enPantalla(p, -2.2, m), ...enPantalla(p, 2.2)])], // los de la cumbre, siempre los primeros
+    cajasOsos: () => [caja('osos'), ...CARAS.map((p) => [...enPantalla(p, -1.4, 1.3), ...enPantalla(p, 1.4, -1.3)]), ...her.junto.map(([p, m]) => [...enPantalla(p, -2.2, m), ...enPantalla(p, 2.2)]), ...(gua?.caras() ?? []).map((p) => [...enPantalla(p, -1.9, 1.9), ...enPantalla(p, 1.9, -1.9)])], // los de la cumbre, siempre los primeros
     /** (652) Lo que luce en este mapa y no se tapa, en la pantalla: [x, y, x, y] de cada cosa. */
     luce: () => LUCE.map(([a, b, c, d, z]) => [...enPantalla(new T.Vector3(a, d, z)), ...enPantalla(new T.Vector3(b, c, z))]),
     cajaTu: () => cajaDe(yo),
@@ -1724,6 +1734,8 @@ export async function montar(lienzo, op) {
     /** El ratón, de -1 a 1 en cada eje. */
     raton(x, y) { if (helado) return; raton.set(x, y); if (Math.hypot(x - donde.x, y - donde.y) > 0.012) { donde.set(x, y); quieto1 = 0; } },
     /** Para las pruebas: dónde cae un punto en la pantalla, a qué distancia queda y cuánto mide ahí un radio de `m` metros. */
+    /** (669) Cuántos guardianes están ya en su puesto. */
+    get guardia() { return gua ? gua.ellos.filter((o) => o.obj.visible && o.k === 1).length : 0; },
     ojo: () => ({ v: () => new T.Vector3(), en: (p, m) => { const lejos = p.distanceTo(cam.position), [x, y] = enPantalla(p); return [x, y, lejos, (m / lejos / Math.tan((cam.fov * Math.PI) / 360)) * ((al - pie) / 2)]; } }),
     /** A quién voltea a ver ahora mismo quien está en la escena, y cuántas huellas hay en el sendero. Lo usan las pruebas. */
     get mira() { return osos.todos.find((s) => s.obj.visible && reloj - s.mirado < 4)?.nombre ?? ''; },

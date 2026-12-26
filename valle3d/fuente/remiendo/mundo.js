@@ -12,7 +12,7 @@ export const POSTES = [[0.41, 9.1], [0.73, 9]], ALTO_ANDEN = 5.2, ALTO_ABAJO = 3
 export const ROTULOS = { c100k: [5.4, 7.2], c1M: [-0.9, 13.1], b1M: [0, 3], cima: [-4.4, 5.4] };
 /** 1M, encima de su bandera, que a los lados están la mano y «Tú»; 100k, a la derecha de la suya. El tercero dice por dónde se toma la cifra, para que una larga («100 BTC») no pise la bandera. En un teléfono, la cumbre va cerca de su bandera. */
 export const acomodaRotulo = (k, q, an, en) => {
-  if (k === 'c1M' && an < 380) { const [x, y] = en(2.2, 12.2); return [Math.min(an - 40, x + 3), y, '0%']; } // en lo más angosto, a la derecha, que encima no deja sitio a «Tú»
+  if (k === 'c1M' && (an < 380 || (an > 640 && an < 1000))) { const [x, y] = en(2.2, 12.2); return [Math.min(an - 40, x + (an < 380 ? 11 : 3)), y, '0%']; } // a la derecha: en lo más angosto, que encima no deja sitio a «Tú»; con el teléfono acostado, que ahí está uno de los guardianes (669)
   if (k === 'c1M') { const [x, y] = en(-0.9, 13.1); return [Math.min(an - 26, x), y - 9, '-50%']; }
   if (k === 'c100k') { const [x, y] = en(an < 600 ? 5.4 : 8.3, 7.2); return [x + 7, y, '0%']; }
   return an < 600 && k === 'cima' ? en(-3.4, 6.4) : q;
