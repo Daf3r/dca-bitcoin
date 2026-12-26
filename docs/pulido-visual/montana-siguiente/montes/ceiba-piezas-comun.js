@@ -9,6 +9,7 @@ const LUCIERNAGAS = `if (uNoche > .02) { vec3 c = floor(vMundo/1.7), f = fract(v
       outgoingLight += (vec3(1.,.90,.42)*smoothstep(.19, .05, r)*2.6 + vec3(.80,.86,.20)*smoothstep(.50, .05, r)*.6)*sale*en*uNoche; }`;
 /** Un solo material para la madera y la copa. `dato`: ¿es hoja?, ¿va acostada?, ¿es la pared de adentro?, cuánta luz le llega. */
 const ceibaMate = (otro = {}) => mate(otro, {
+  tapa: 'bajoLaCopa(vMundo)',
   cabezaV: 'attribute vec4 dato; varying vec4 vDato;', vertice: `vDato = dato; float hoja = dato.x; ${VIENTO}`,
   cabeza: `varying vec4 vDato; uniform float uReloj; ${RUIDO}\nfloat az3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719)))*43758.5453); }`,
   color: `vec3 P = vMundo; float hf = ruido(P.xz*1.3 + P.y*.9), hn = ruido(P.xz*.31 + P.y*.17);
@@ -31,8 +32,45 @@ const ceibaMate = (otro = {}) => mate(otro, {
 });
 const VERDE = ['#1f5a3a', '#358248', '#58a551', '#a5cf67'].map((c) => new T.Color(c));
 /** El árbol, en una malla; y sus hojas sueltas, que le hacen el borde a la copa, en otra. */
-function arbol(G, { quieta, caja, luz = () => 1, esDentro = () => 0, acostada, racimos = 2600, echa = [] }) {
-  const q = cuaja(conRepisa(cuerpo, { quieta, medio: 1.6, grueso: 1.5 }), caja, 0.86), hoja = [], k = new T.Color();
+/** Los tablones del camino en rama: cruzados, con las puntas a la vista, sobre dos troncos; por encima, un rollizo a cada orilla. Cada tabla se enciende cuando «Tú» pasa. */
+const TABLAS = ['#dba566', '#c78c4c', '#e6b877', '#b97e42'];
+function pasarela(m, tr, { troncos = true } = {}) {
+  const az = semilla(29 + tr[0]), [a, b] = tr, L = largoDe(tr), n = Math.round(L / (m.detalle < 1 ? 1 : 0.7)), ej = (t) => Math.min(b, Math.round(mezcla(a, b, t))), pts = Math.max(3, Math.round(L / 1.9)), lado = (l, y) => Array.from({ length: pts + 1 }, (_, i) => enTramo(tr, i / pts, l, y));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, j = ej(t), q = camino[j], cu = sube(q, j), es = Math.abs(cu) > 0.34, al = es ? 0.4 : 0.2, [x, y, z] = enTramo(tr, t, (az() - 0.5) * 0.1, 0.26 - al / 2);
+    m.hueso = LOSA(mezcla(largos[a], largos[b], t)); m.pon(piedra(Math.round((2.4 + az() * 0.3) * 10) / 10, al, Math.round((es ? 0.74 : L / n - 0.07) * 100) / 100, 0.05, false, true), TABLAS[Math.floor(az() * 4)], { x, y, z, ry: Math.atan2(q.t.x, q.t.z) + (az() - 0.5) * 0.05, rx: es ? 0 : -Math.atan(cu) }); m.hueso = 0;
+  }
+  for (const l of [-1, 1]) { m.tubo(lado(l * 1.14, 0.35), 0.12, '#a86f3c', { n: 5, tramos: Math.round(L / 1.3) }); if (troncos) m.tubo(lado(l * 0.8, -0.16), 0.24, '#8f5f36', { n: 6, tramos: Math.round(L / 1.6) }); }
+  const k = Math.max(1, Math.round(L / 2.7)); let P = [];
+  for (let i = 0; i <= k; i++) { const q = camino[ej(i / k)], l = q.w.z >= 0 ? 1 : -1, p = enTramo(tr, i / k, l * 1.3, 0); m.cil(0.1, 0.13, 1.5, TABLON.poste, { x: p[0], y: p[1] + 0.62, z: p[2], n: 5, abierto: true }); if (P.length && Math.hypot(P.at(-1)[0] - p[0], P.at(-1)[2] - p[2]) > 4.6) { if (P.length > 2) m.tubo(P, 0.06, TABLON.cuerda, { n: 3, tramos: P.length * 2, tapas: false }); P = []; } P.push([p[0], p[1] + 1.25, p[2]]); }
+  if (P.length > 1) m.tubo(P, 0.06, TABLON.cuerda, { n: 3, tramos: P.length * 2, tapas: false });
+}
+/** Las vigas que cargan las rampas del hueco: dos troncos por rampa, con las puntas metidas en la pared, y sus puntales, amarrados con cuerda. */
+function vigas(m, V, P) {
+  // Cada punta se alarga hasta quedar metida en la pared.
+  const mete = (a, b) => { const d = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], L = Math.hypot(...d); let u = 0; while (u < 9 && cuerpo(a[0] + (d[0] / L) * u, a[1] + (d[1] / L) * u, a[2] + (d[2] / L) * u) > -0.9) u += 0.3; return u < 9 ? a.map((q, i) => q + (d[i] / L) * u) : a; };
+  V = V.map((l) => [mete(l[0], l[1]), ...l.slice(1, -1), mete(l.at(-1), l.at(-2))]); P = P.map(([a, b]) => [mete(a, b), b]);
+  for (const l of V) for (const s of [-1, 1]) m.tubo(l.map(([x, y, z], i) => { const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], dx = b[0] - a[0], dz = b[2] - a[2], d = Math.hypot(dx, dz) || 1; return [x - (dz / d) * s * 0.66, y - 0.5, z + (dx / d) * s * 0.66]; }), 0.36, s > 0 ? '#9a673a' : '#7d5230', { n: 8, tramos: l.length * 3 });
+  for (const [a, b] of P) { m.tubo([a, [mezcla(a[0], b[0], 0.5), mezcla(a[1], b[1], 0.5) - 0.12, mezcla(a[2], b[2], 0.5)], b], 0.27, '#8f5f36', { n: 7, tramos: 4 }); const d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), q = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), d)); m.pon(new T.TorusGeometry(0.31, 0.09, 5, 12), TABLON.cuerda, { x: b[0] - d.x * 0.9, y: b[1] - d.y * 0.9, z: b[2] - d.z * 0.9, rx: q.x, ry: q.y, rz: q.z }); }
+}
+/** El ojo de agua: su espejo, hundido, sin espuma en la orilla, porque ahí el agua está quieta. */
+const espejo = ({ x, y, z, rx, rz }) => { const g = remanso(x, y, z, rx * 1.12, rz * 1.12, 40), q = g.attributes.uv; for (let i = 0; i < q.count; i++) q.setX(i, q.getX(i) * 0.7); return g; };
+/** Su orilla: piedras trabadas, con musgo en el lomo, y un paso libre por donde sale el agua (`sale`: hacia dónde). */
+function brocal(m, { x, y, z, rx, rz, orilla }, sale) {
+  const az = semilla(83), PI = ['#8f9aa0', '#a7b0b1', '#7c888f', '#b9bdb6'], MU = ['#5f9a3f', '#86b84a', '#4a8436'], n = 25;
+  for (let i = 0; i < n; i++) {
+    const a = ((i + (az() - 0.5) * 0.3) / n) * ARO, dif = Math.abs(((a - sale + Math.PI * 3) % ARO) - Math.PI); if (dif < 0.3) continue;
+    const e = orilla(a) * (1.03 + az() * 0.07), s = (Math.sin(a) < -0.1 ? 0.86 : 0.6) + az() * 0.3, p = { x: x + Math.cos(a) * rx * e, y: y - 0.02 + az() * 0.06, z: z + Math.sin(a) * rz * e, ry: az() * 6, sx: s * 1.15, sy: s * 0.72, sz: s };
+    m.pon(roca(i), PI[i % 4], p); if (i % 5 !== 2) m.pon(roca(i), MU[i % 3], { ...p, y: p.y + s * 0.2, sx: s * 0.98, sy: s * 0.62, sz: s * 0.86 });
+  }
+  // Lajas por fuera, a medio enterrar, y hojas de lirio sobre el agua quieta.
+  for (const [a, e, s] of [[2.5, 1.28, 0.9], [3.6, 1.3, 1], [0.5, 1.26, 0.8], [-0.5, 1.3, 0.9], [-2.2, 1.34, 0.7]]) m.pon(roca(Math.round(a * 3 + 9)), PI[2], { x: x + Math.cos(a) * rx * e, y: y + 0.2, z: z + Math.sin(a) * rz * e, sx: s, sy: 0.3, sz: s * 0.7, ry: a });
+  for (const [u, w, s] of [[-0.58, -0.3, 0.62], [-0.44, 0.02, 0.44], [0.6, -0.26, 0.56], [0.46, -0.5, 0.4], [-0.3, -0.62, 0.46]]) { m.pon(new T.CylinderGeometry(s, s * 0.94, 0.06, 14, 1, false, 0.3, ARO - 0.6), ['#3f8f45', '#7dbb55'], { x: x + u * rx, y: y + 0.05, z: z + w * rz, ry: u * 9 }); if (s > 0.55) for (let i = 0; i < 6; i++) { const a = i * 1.047; m.esfera(0.14, i % 2 ? '#ffd3e4' : '#ff9fca', { x: x + u * rx + Math.sin(a) * 0.16, y: y + 0.2, z: z + w * rz + Math.cos(a) * 0.16, sy: 1.5, n: 6 }); } }
+}
+/** El labio de la cascada: por detrás, dos piedras a cada lado del cauce, con musgo, sujetan la orilla. */
+function labio(m) { const p = rioAlto.at(-1).p; for (const [x, z, s, i] of [[-1.7, -0.5, 0.9, 1], [1.75, -0.7, 0.85, 4], [-1.5, -2, 0.55, 2], [1.6, -2.3, 0.6, 5]]) { const q = { x: p.x + x, y: p.y - 0.1, z: p.z + z, ry: i * 1.3, sx: s * 1.15, sy: s * 0.66, sz: s }; m.pon(roca(i), i % 2 ? '#8f9aa0' : '#a7b0b1', q).pon(roca(i), '#6fa046', { ...q, y: q.y + s * 0.17, sx: s, sy: s * 0.6, sz: s * 0.86 }); } }
+function arbol(G, { quieta, limpia = null, caja, luz = () => 1, esDentro = () => 0, acostada, racimos = 2600, echa = [] }) {
+  const f = conRepisa(cuerpo, { quieta, medio: 1.6, grueso: 1.5 }), q = cuaja(limpia ? (x, y, z) => { const d = f(x, y, z), h = d < 1.5 ? limpia(x, y, z) : 0; return h < -0.3 ? Math.max(d, -h - 0.3) : d; } : f, caja, 0.86), hoja = [], k = new T.Color(); // `limpia`: el hueco, donde el camino no lleva repisa de corteza sino vigas
   const o = mallaCon(q, (x, y, z) => { const h = hojas(x, y, z) < madera(x, y, z) ? 1 : 0; hoja.push(h); return [h, acostada(x, y, z), h ? 0 : esDentro(x, y, z), luz(x, y, z)]; }, ceibaMate(), echa);
   const C = o.geometry.attributes.color.array, { P, N } = q; // la copa, más clara arriba que por debajo
   const verde = (i, sube = 0) => { const u = tope(N[i + 1] * 0.55 + 0.42 + sube + (ruido(P[i] * 0.4, P[i + 2] * 0.4 + P[i + 1] * 0.3) - 0.5) * 0.3); return k.copy(VERDE[0]).lerp(VERDE[1], paso(0, 0.38, u)).lerp(VERDE[2], paso(0.34, 0.74, u)).lerp(VERDE[3], paso(0.8, 1.1, u) * 0.8); };

@@ -47,15 +47,27 @@ const FORMA = (() => {
   ], libre);
   const madera = (x, y, z) => { let d = cuerpoT(x, y, z); if (d < 34) for (const g of G) d = une(d, g(x, y, z), 2.6); for (const r of RAMAS) d = une(d, r(x, y, z), 1.6); return resta(d + ruido3(x, y * 0.35, z, 0.5) * 0.5, hueco(x, y, z), 0.7); };
   const cuerpo = madera, hojas = () => 20;
+  // El agua: nace en una taza hundida entre las raíces, dentro del hueco, y corre a la poza siempre de bajada. `OJO.y`, el nivel del agua.
+  const OJO = { x: 28, z: 4.4, rx: 5.6, rz: 4, y: 13.2 }, orilla = (a) => 1 + 0.1 * Math.sin(a * 2 + 1.1) + 0.06 * Math.sin(a * 3 + 0.4), RIO = [[27.7, 5.6, 13.4], [27.8, 9.4, 13.47], [28.3, 14, 13.44], [27.2, 20, 13.41], [28, 27, 13.38], [26.6, 34, 13.34], [25.2, 41, 13.31], [25.7, 47, 13.28], [26.2, 52.1, 13.24]], cauce = tabla(RIO.map(([x, z]) => [z, x]));
+  /** Las rampas del hueco van sobre vigas de madera, de pared a pared: [x, y, z]. Y sus puntales. */
+  const VIGAS = [
+    [[10.6, 16.9, 9.8], [14.2, 17.5, 10.7], [17.6, 18, 11], [21.4, 18.4, 10.6], [26.4, 19.1, 10.2], [31.2, 19.9, 9.4], [34.6, 20.6, 7.9], [37.6, 21, 5.2], [40.8, 21.2, 1.4]], [[40.6, 20.6, 0.4], [36.8, 21.3, 3.8], [33.6, 22.3, 3.8], [29.8, 23.2, 3.4], [26.4, 24.1, 3.2], [23.8, 25, 2], [16.6, 25.9, 0.2]],
+    [[16.4, 25.5, -1.4], [23, 26.1, -1.5], [24.6, 26.7, -2.4], [27.4, 27.6, -3], [30.4, 28.6, -2.6], [33.8, 29.5, -0.8], [35.8, 30.4, 2.4], [37.3, 31, 4.6], [41, 31.4, 3.6]],
+  ], PUNTALES = [[[39, 15.4, 6.6], [32.6, 19.6, 9]], [[11.6, 13.2, 10.4], [19, 17.7, 11]], [[39.4, 16.4, 2], [32.6, 22, 3.6]], [[17.4, 20.6, 0.2], [23.4, 24.6, 1.8]], [[27.6, 22.6, -11.4], [28.4, 27.3, -2.9]], [[36.4, 24.4, -8], [34, 29, -0.8]]];
   void pico; void pegados; void frenteDe;
   return {
-    losas: [], alza: 0.12, talud: 1.5, suyo: { cuerpo, madera, hojas, hueco, COPA, VENTANA, G, CX, CZ, eje },
+    losas: [], alza: 0.12, talud: 1.5, suyo: { cuerpo, madera, hojas, hueco, COPA, VENTANA, G, CX, CZ, eje, OJO: { ...OJO, orilla }, VIGAS, PUNTALES },
     claros: [[26, 16, 33, 1.5], [-13, 13, 12.5], [24, 50, 11, 1.4]],
-    suelo(x, z, hoy) { return -suave(-hoy, -12.8 - (fbm(x * 0.06, z * 0.06, 2) - 0.5) * 2, 2.4); },
+    suelo(x, z, hoy) {
+      let h = -suave(-hoy, -12.8 - (fbm(x * 0.06, z * 0.06, 2) - 0.5) * 2, 2.4); if (x < 8 || x > 46 || z < -12 || z > 56) return h;
+      h = mezcla(h, 13.46, paso(1.2, 0.8, Math.hypot((x - 27) / 14, (z - 5) / 12))); // el piso del hueco, parejo
+      const u = tope((z - 8) / 42); h = mezcla(h, mezcla(13.5, 13.34, u) + 0.1 * Math.sin(z * 0.3 + x * 0.2), paso(9.5, 3, Math.abs(x - cauce(z))) * paso(4, 9, z) * paso(55.6, 52, z)); // el prado baja hacia el cauce, y no al revés
+      const a = Math.atan2(z - OJO.z, x - OJO.x), e = Math.hypot((x - OJO.x) / OJO.rx, (z - OJO.z) / OJO.rz) / orilla(a); return mezcla(h, 12.5, paso(1.06, 0.7, e));
+    },
     ruta: [[-17.8, 102.9], [-9.6, 95.6], [-3.4, 87], [-3.4, 78.4], [-8.4, 70.6], [-12.6, 62.6], [-13.4, 55], [-13.4, 48], [-12.6, 41.4], [-11.4, 35.4], ...ARRIBA.map((q) => [...q, 'rama'])],
     rellanos: { cabana: [-13.4, 9.6, 3.4, 0.8, 1.3], torre: [59.6, 0, 2.6, 0.8, 1.3], cumbre: [25, -3.6, 3.2, 0.8, 1.3], osos: [-3.4, 1.4, 3, 0.8, 1.4], poza: [26.2, 55.8, 3.2, 1.6, 1.2] },
-    piso: { cabana: 21.9, torre: 38.9, cumbre: 53.9, osos: 45 }, sueltos: ['cabana', 'torre', 'cumbre', 'osos'],
-    rioAlto: [[27, 14, 12.6], [27.4, 20, 12.2], [27, 28], [26, 36], [25.8, 44], [26.4, 50.4]],
+    piso: { cabana: 21.9, torre: 38.9, cumbre: 53.9, osos: 45, poza: 10.5 }, sueltos: ['cabana', 'torre', 'cumbre', 'osos'],
+    rioAlto: RIO,
     rioBajo: [[26.5, 58.4], [27.4, 60.6], [29.2, 62.6], [29.9, 67], [30.7, 71.1], [31.8, 75.4], [32.8, 80.4], [32.2, 85.8], [31.9, 91.1], [32.4, 93.7]],
   };
 })();

@@ -120,7 +120,7 @@ function mecate(m, a, b, cae, telas, { alto = 1.5, ancho = 1.3, mece = 1 } = {})
   telas.forEach((n, i) => { if (n < 0) return; const t = (i + 0.5) / telas.length, h = ancho / 2 / L; tela(m, en(t - h), en(t + h), alto * (0.92 + ((i * 7) % 4) * 0.06), n, mece); });
 }
 // ── El patio del añil: tres tinas, la leña de teñir y el tendal bajo de madejas. ──
-export const PATIO = { x: -42.2, z: 119.4, w: 9.6, d: 3.4, y: 0.62 };
+export const PATIO = { x: -42.2, z: 119.3, w: 9.8, d: 4.0, y: 0.62 };
 function patioDelAnil(m) {
   const { x, z, w, d, y } = PATIO, az = semilla(59);
   m.en({ x, y, z }, () => {
@@ -128,33 +128,73 @@ function patioDelAnil(m) {
     { const r = 0.75, P = []; for (const [cx, cz, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= 4; i++) { const a = (a0 + i / 4) * Math.PI / 2; P.push([cx * (w / 2 - r) + Math.cos(a) * r, cz * (d / 2 - r) + Math.sin(a) * r]); }
       P.forEach(([a, b], i) => { const [c, e] = P[(i + 1) % P.length], l = Math.hypot(c - a, e - b), n = Math.max(1, Math.round(l / 0.42)); for (let q = 0; q < n; q++) { const u = q / n, h = 0.62 + az() * 0.16; m.cil(0.2, 0.21, h, ['#8a6a48', '#9c7a54', '#7a5c40'][(q + i) % 3], { x: mezcla(a, c, u), y: h / 2 - 0.55, z: mezcla(b, e, u), n: 7 }).cil(0.15, 0.15, 0.02, '#dcb580', { x: mezcla(a, c, u), y: h - 0.545, z: mezcla(b, e, u), n: 7 }); } }); }
     // Las tinas: de duelas, con su aro, y el tinte hasta arriba.
-    for (const [tx, tz, r, col, esp] of [[-3.3, -0.1, 0.98, '#1f3a86', '#5f86d8'], [-0.7, 0.25, 0.9, '#3d74c9', '#a9c9f4'], [1.75, -0.1, 0.84, '#c8432f', '#f29a7c']]) m.en({ x: tx, z: tz }, () => {
+    // La grande, a la derecha, es la que mueven: su paleta va aparte (`VIVO.pala`).
+    for (const [tx, tz, r, col, esp] of [[TINA[0], TINA[1], 0.98, '#1f3a86', '#5f86d8'], [0.75, 0.45, 0.88, '#3d74c9', '#a9c9f4'], [-1.6, 0.2, 0.84, '#c8432f', '#f29a7c']]) m.en({ x: tx, z: tz }, () => {
       m.torno([[r * 0.86, 0], [r, 0.34], [r * 0.98, 0.84], [r * 0.86, 0.84], [r * 0.86, 0.6]], (px, _y, pz) => (Math.floor((Math.atan2(pz, px) + 3.15) * 3.2) % 2 ? '#a8743c' : '#bb8850'), { n: 22 }); for (const h of [0.2, 0.62]) m.torno([[r * (h < 0.3 ? 0.96 : 1.0) + 0.02, h - 0.05], [r + 0.05, h], [r * (h < 0.3 ? 0.98 : 0.99) + 0.02, h + 0.05]], '#6b4b32', { n: 20 });
       m.cil(r * 0.87, r * 0.87, 0.04, col, { y: 0.7, n: 20 }); for (let i = 0; i < 5; i++) m.esfera(0.12 + az() * 0.08, esp, { x: Math.cos(i * 1.4) * r * 0.6, y: 0.73, z: Math.sin(i * 1.4) * r * 0.6, sy: 0.24, n: 7 });
-      m.cil(0.045, 0.055, 1.5, RAMA[1], { x: r * 0.34, y: 1.12, z: -r * 0.3, rz: -0.5, rx: -0.3, n: 6 }); // la paleta
+      if (tx !== TINA[0]) m.cil(0.045, 0.055, 1.5, RAMA[1], { x: r * 0.34, y: 1.12, z: -r * 0.3, rz: -0.5, rx: -0.3, n: 6 }); // la paleta, recostada
     });
     // El tendal: dos horquetas, una vara y las madejas, del azul al blanco.
-    m.en({ x: 3.75, z: -0.35 }, () => { for (const s of [-1, 1]) { m.cil(0.06, 0.08, 1.7, RAMA[0], { x: s * 1.0, y: 0.8, n: 6 }); for (const q of [-1, 1]) m.cil(0.04, 0.05, 0.36, RAMA[0], { x: s, y: 1.72, z: q * 0.09, rx: q * 0.5, n: 5 }); } m.cil(0.05, 0.05, 2.5, RAMA[1], { y: 1.64, rz: Math.PI / 2, n: 6 }); ['#26428c', '#3d66b8', '#6f9be0', '#b9d0f4', '#fff4de'].forEach((q, i) => madeja(m, -0.72 + i * 0.36, 1.22, -0.02, q, 1.15)); });
-    canastoDeAlgodon(m, 3.1, 0.0, 0.95, 1.05, az); canastoDeAlgodon(m, 4.15, 0.0, 1.0, 0.85, az);
+    m.en({ x: -3.7, z: -0.35 }, () => { for (const s of [-1, 1]) { m.cil(0.06, 0.08, 1.7, RAMA[0], { x: s * 1.0, y: 0.8, n: 6 }); for (const q of [-1, 1]) m.cil(0.04, 0.05, 0.36, RAMA[0], { x: s, y: 1.72, z: q * 0.09, rx: q * 0.5, n: 5 }); } m.cil(0.05, 0.05, 2.5, RAMA[1], { y: 1.64, rz: Math.PI / 2, n: 6 }); ['#26428c', '#3d66b8', '#6f9be0', '#b9d0f4', '#fff4de'].forEach((q, i) => madeja(m, -0.72 + i * 0.36, 1.22, -0.02, q, 1.15)); });
+    canastoDeAlgodon(m, -4.1, 0.0, 1.0, 1.05, az); canastoDeAlgodon(m, -3.05, 0.0, 1.15, 0.85, az);
   });
 }
 // ── El telar grande: un rancho abierto detrás de la librería, con la tela a medio hacer. ──
-export const RANCHO = { x: -26.9, z: 78.4, ry: -0.04, w: 7.6, d: 4.6 };
+/** En alto, sobre troncos: así, desde la plaza y desde la portada, quien teje se ve por encima de los techos. */
+export const RANCHO = { x: -26.9, z: 78.4, ry: -0.04, w: 7.6, d: 4.6, alza: 1.5 };
+const pisoRancho = () => altura(RANCHO.x, RANCHO.z) + 0.15 + RANCHO.alza;
+/** Dónde se para quien teje, dentro del rancho, y dónde quien mueve el tinte: del suelo de su sitio, en metros. `TINA`: el centro de la tina grande, en el patio. */
+const TINA = [3.2, 0.3], TELAR = [-0.75, -0.1], TARIMA = 0.36;
+export const PUESTO = { teje: () => { const { x, z, ry } = RANCHO, [a, b] = TELAR; return [x + a * Math.cos(ry) + b * Math.sin(ry), z - a * Math.sin(ry) + b * Math.cos(ry), ry, pisoRancho() + 0.04 + TARIMA]; }, tinte: () => [PATIO.x + TINA[0] - 0.05, PATIO.z - 1.45, 0.03, PATIO.y + 0.02] };
+/** Lo que se mueve en el oficio: la paleta de la tina, el peine del telar y la lanzadera. Siempre están; a sus horas los mueven dos vecinos (guiones.js), y el resto del día se quedan quietos. */
+export const VIVO = {};
+/** El farol del rancho alumbra lo de adentro, y nada más. */
+const lumbreDelRancho = () => { const { x, z } = RANCHO, y = pisoRancho(); return { brillo: `{ vec3 l = vec3(${(x + 0.7).toFixed(2)}, ${(y + 2.95).toFixed(2)}, ${(z + 2.0).toFixed(2)}) - vMundo; float d = length(l), q = 1. - d/6.4; if (q > 0. && uNoche > .01) outgoingLight += diffuseColor.rgb*vec3(1.25, .78, .40)*q*q*smoothstep(-.12, .55, dot(normalize((vec4(normal, 0.)*viewMatrix).xyz), l/d))*uNoche*2.6; }` }; };
 function telarGrande(m, v, hal) {
-  const { x, z, ry, w, d } = RANCHO, y = altura(x, z) + 0.15, az = semilla(91), H = 4.0;
+  const { x, z, ry, w, d, alza } = RANCHO, y = pisoRancho(), az = semilla(91), H = 3.7, MA = '#8a5a34', CL = '#b98048';
   m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => {
-    muro(m, w + 0.4, d + 0.4, [[-1.8, 0.1], [0, 0], [0.02, -0.5]], '#b98a54', 0.6); m.caja(w, 0.12, d, '#c99c66', { y: -0.02 });
+    // El piso, de tablas sobre troncos parados, con su orilla de rama y cuatro gradas al frente.
+    muro(m, w - 0.5, d - 0.5, [[-alza - 1.2, 0], [-0.2, 0]], '#5d4430', 0.5); muro(m, w + 0.3, d + 0.3, [[-0.24, 0], [0, 0.03], [0.02, -0.5]], '#a8703a', 0.4); m.caja(w, 0.12, d, '#c99c66', { y: -0.02 });
+    { const n = 17; for (let i = 0; i < n; i++) for (const q of [-1, 1]) if (q > 0 || i % 2) { const px = -w / 2 + 0.1 + (i * (w - 0.2)) / (n - 1); m.cil(0.2, 0.23, alza + 1.2, ['#8a6a48', '#9c7a54', '#7a5c40'][i % 3], { x: px, y: -0.22 - (alza + 1.2) / 2, z: q * (d / 2 - 0.12), n: 7 }); } for (let i = 1; i < 10; i++) for (const s of [-1, 1]) m.cil(0.2, 0.23, alza + 1.2, ['#8a6a48', '#9c7a54', '#7a5c40'][i % 3], { x: s * (w / 2 - 0.1), y: -0.22 - (alza + 1.2) / 2, z: -d / 2 + (i * d) / 10, n: 7 }); }
+    for (let i = 0; i < 4; i++) m.bloque(1.7, 0.16, 0.5, i % 2 ? '#b98048' : '#a8703a', { x: 0.9, y: -0.34 - i * 0.36, z: d / 2 + 0.36 + i * 0.4, r: 0.04 }); for (const s of [-1, 1]) m.tubo([[0.9 + s * 0.78, -0.24, d / 2 + 0.05], [0.9 + s * 0.78, -2.0, d / 2 + 2.0]], 0.1, RAMA, { n: 6, tramos: 1 });
     for (const s of [-1, 1]) for (const q of [-1, 1]) horcon(m, s * (w / 2 - 0.3), q * (d / 2 - 0.3), H, s, s > 0 ? 0 : Math.PI / 2);
-    m.en({ y: H - 0.05 }, () => tejado(m, w, d, 2.5, { semi: 23, a: 0.55 }));
-    muro(m, w - 0.5, 0.3, [[0, 0], [2.3, 0], [2.4, -0.1]], '#f3dcb0', 0.14); // la pared de atrás, baja
-    // El telar: dos marcos, la urdimbre y la tela que va bajando.
-    m.en({ x: -0.8, z: 1.5, s: 1.2 }, () => { for (const s of [-1, 1]) m.bloque(0.2, 2.5, 0.2, '#8a5a34', { x: s * 1.5, y: 1.25, r: 0.05 }).bloque(0.2, 0.18, 1.2, '#8a5a34', { x: s * 1.5, y: 0.1, r: 0.05 }); for (const h of [2.4, 1.3]) m.cil(0.09, 0.09, 3.2, '#a8703a', { y: h, rz: Math.PI / 2, n: 8 }); for (let i = 0; i < 24; i++) m.caja(0.025, 1.1, 0.02, HILO[Math.floor(i / 4) % 6], { x: -1.24 + i * 0.108, y: 1.85, z: 0.02 }); tela(m, [-1.3, 1.36, 0.06], [1.3, 1.36, 0.06], 1.12, 4, 0.05); });
-    // Los conos de hilo, en su repisa.
-    for (const f of [0, 1]) { m.caja(2.0, 0.07, 0.34, '#8a5a34', { x: 2.35, y: 0.9 + f * 0.75, z: 0.3 }); for (let i = 0; i < 6; i++) m.cil(0.09, 0.13, 0.36, HILO[(i + f * 2) % 6], { x: 1.55 + i * 0.32, y: 1.12 + f * 0.75, z: 0.32, n: 8 }); }
-    canastoDeAlgodon(m, 2.6, 0.04, 1.5, 1.2, az); canastoDeAlgodon(m, 1.75, 0.04, 1.75, 0.95, az);
-    v.esfera(0.16, '#ffe7b0', { x: 1.0, y: 2.9, z: 1.4, n: 9 }).esfera(0.16, '#ffe7b0', { x: -2.4, y: 2.9, z: 1.4, n: 9 });
+    // El techo da la punta a la plaza: así el telar se ve entero, y desde lejos se distingue de las casas.
+    m.en({ y: H - 0.05, ry: Math.PI / 2 }, () => tejado(m, d + 0.5, w, 2.7, { semi: 23, a: 0.6 }));
+    for (const q of [-1, 1]) { const e = q * (d / 2 - 0.3); m.tubo([[-w / 2 - 0.1, H + 0.02, e], [0, H + 0.1, e], [w / 2 + 0.1, H + 0.02, e]], 0.12, RAMA, { n: 7, tramos: 6 }); m.cil(0.09, 0.11, 2.3, RAMA[0], { y: H + 1.2, z: e, n: 6 }); }
+    [-3.0, -2.55, 1.35, 1.85, 2.35, 2.85].forEach((mx, i) => madeja(m, mx, H - 0.5 - (i % 2) * 0.12, d / 2 - 0.28, HILO[(i * 5 + 1) % 6], 0.95)); // las madejas, secándose en la viga; ninguna delante de quien teje
+    m.en({ z: -d / 2 + 0.35 }, () => muro(m, w - 0.5, 0.3, [[0, 0], [2.5, 0], [2.6, -0.1]], '#f3dcb0', 0.14)); // la pared del fondo, baja: por arriba entra el aire
+    tela(m, [-3.3, 2.35, -d / 2 + 0.56], [-1.95, 2.35, -d / 2 + 0.56], 1.7, 3, 0.02); // una pieza terminada, en la pared
+    // El telar, parado y de frente a la plaza: quien teje queda detrás, en una tarima, con la cara por encima de la viga y las manos a los lados de los hilos. Lo ya tejido se ve de frente. Medido desde quien teje.
+    m.en({ x: TELAR[0], z: TELAR[1], y: 0.04 }, () => {
+      m.bloque(2.0, TARIMA, 1.35, '#a8703a', { y: TARIMA / 2, z: -0.05, r: 0.04 }); for (const q of [-0.42, 0, 0.42]) m.caja(2.01, 0.02, 0.025, '#7a4e2c', { y: TARIMA, z: q - 0.05 });
+      for (const s of [-1, 1]) m.bloque(0.18, 2.12, 0.2, MA, { x: s * 1.2, y: 1.06, z: 0.97, r: 0.05 }).bloque(0.2, 0.16, 1.1, MA, { x: s * 1.2, y: 0.08, z: 1.0, r: 0.04 }).esfera(0.13, '#e8644a', { x: s * 1.2, y: 2.2, z: 0.97, n: 9 }).torno([[0.12, 0], [0.14, 0.04], [0.12, 0.08]], '#f4b63e', { x: s * 1.2, y: 1.98, z: 0.97, n: 9 });
+      m.cil(0.085, 0.085, 2.5, CL, { y: 1.86, z: 0.97, rz: Math.PI / 2, n: 10 }).cil(0.13, 0.13, 1.5, '#e8644a', { y: 0.46, z: 0.97, rz: Math.PI / 2, n: 11 }).cil(0.08, 0.08, 2.5, CL, { y: 0.46, z: 0.97, rz: Math.PI / 2, n: 9 });
+      for (let i = 0; i < 24; i++) m.caja(0.02, 0.72, 0.014, HILO[Math.floor(i / 2) % 6], { x: -0.69 + i * 0.06, y: 1.52, z: 0.97 }); // la urdimbre
+      m.caja(1.44, 0.05, 0.03, '#f4b63e', { y: 1.18, z: 0.975 });
+      for (let i = 0; i < 24; i++) m.cil(0.1, 0.1, 0.034, HILO[Math.floor(i / 2) % 6], { x: -0.69 + i * 0.06, y: 1.86, z: 0.97, rz: Math.PI / 2, n: 8 });
+      tela(m, [-0.72, 1.19, 0.99], [0.72, 1.19, 0.99], 0.7, 4, 0); // lo que ya está tejido
+    });
+    // Los conos de hilo, en su repisa, y el algodón que llega por la cuerda.
+    for (const f of [0, 1]) { m.caja(2.3, 0.07, 0.36, MA, { x: 2.2, y: 1.0 + f * 0.75, z: -1.62 }); for (let i = 0; i < 7; i++) m.cil(0.09, 0.13, 0.36, HILO[(i + f * 2) % 6], { x: 1.26 + i * 0.32, y: 1.22 + f * 0.75, z: -1.6, n: 8 }); }
+    canastoDeAlgodon(m, 2.55, 0.04, 1.3, 1.2, az); canastoDeAlgodon(m, 1.6, 0.04, 1.65, 0.95, az); canastoDeAlgodon(m, 2.75, 0.04, 0.2, 1.0, az);
+    // El farol, colgado de la viga: un nido tejido con la luz adentro.
+    const fx = 0.72, fy = 2.95, fz = 2.3; m.cil(0.02, 0.02, 2.5, '#6b4b32', { x: fx, y: fy + 1.6, z: fz, n: 5 }).torno([[0.05, 0.44], [0.2, 0.36], [0.32, 0.16], [0.29, 0.13], [0.17, 0.3], [0.03, 0.36]], ['#a87a3c', '#e0ba74'], { x: fx, y: fy, z: fz, n: 12 }).torno([[0.27, -0.13], [0.29, -0.17], [0.18, -0.29], [0, -0.31]], '#a87a3c', { x: fx, y: fy, z: fz, n: 12 });
+    for (let i = 0; i < 8; i++) { const a = i * 0.785; m.cil(0.014, 0.014, 0.32, '#a87a3c', { x: fx + Math.cos(a) * 0.285, y: fy, z: fz + Math.sin(a) * 0.285, n: 4 }); }
+    v.esfera(0.17, '#ffe7b0', { x: fx, y: fy - 0.01, z: fz, n: 10 });
   }));
-  hal.push([x, y + 2.8, z + 1.6, 4.2]);
+  hal.push([x + 0.72, y + 2.95, z + 2.4, 4.6]);
+}
+/** El peine, la lanzadera y la paleta, cada uno en su sitio de descanso. */
+export function oficioVivo() {
+  const G = new T.Group(), con = (k, f, luz) => { const m = new Modelo(); f(m); const o = new T.Mesh(m.geometria(), mate({}, luz ? lumbreDelRancho() : {})); o.castShadow = o.receiveShadow = true; o.name = k; G.add((VIVO[k] = o)); return o; }, [x, z, ry, y] = PUESTO.teje();
+  // El peine: una regla de lado a lado de los hilos, con sus dientes; baja a apretar cada pasada. La lanzadera va por delante de los hilos.
+  VIVO.fondo = 0.97; const pon = (o, a, b, c) => { o.position.set(a, b, c).applyAxisAngle(new T.Vector3(0, 1, 0), ry).add(new T.Vector3(x, y - TARIMA, z)); o.rotation.y = ry; };
+  pon(con('peine', (m) => { m.bloque(2.02, 0.1, 0.07, '#8a5a34', { r: 0.03 }).bloque(2.02, 0.045, 0.05, '#e0ba74', { y: 0.055, r: 0.015 }); for (let i = 0; i < 25; i++) m.caja(0.018, 0.16, 0.03, '#e6cf9a', { x: -0.72 + i * 0.06, y: -0.11 }); }, true), 0, 1.72, 1.0);
+  pon(con('lanzadera', (m) => { m.torno([[0, -0.24], [0.04, -0.17], [0.062, -0.07], [0.062, 0.07], [0.04, 0.17], [0, 0.24]], '#e09a52', { rz: Math.PI / 2, n: 9 }).cil(0.05, 0.05, 0.2, '#31549f', { z: 0.028, rz: Math.PI / 2, n: 9 }); }, true), 0.3, 1.27, 1.03);
+  // La paleta: su origen es la punta de arriba y cuelga hacia abajo.
+  const L = 1.9, a = con('pala', (m) => { m.tubo([[0, 0.12, 0], [0.01, -L / 2, 0], [0, -L + 0.3, 0]], 0.05, RAMA, { n: 7, tramos: 4 }).bloque(0.3, 0.46, 0.06, '#a68460', { y: -L + 0.16, r: 0.03 }).bloque(0.302, 0.3, 0.062, '#31549f', { y: -L + 0.08, r: 0.03 }); });
+  a.position.set(PATIO.x + TINA[0] + 0.62, PATIO.y + 2.0, PATIO.z + TINA[1] - 0.5); a.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), new T.Vector3(-0.3, -1, 0.3).normalize());
+  return G;
 }
 /** El tendedero: de casa a casa, por encima del callejón. */
 function tendederos(m) {
@@ -162,7 +202,7 @@ function tendederos(m) {
   mecate(m, poste(-40.6, 69.4, 5.4), poste(-33.2, 69.0, 5.4), 0.32, [0, 5, 2, 1], { alto: 1.5, ancho: 1.35 }); mecate(m, poste(-56.4, 69.6, 5.2), poste(-48.8, 69.2, 5.2), 0.32, [3, 1, 6, 0], { alto: 1.45, ancho: 1.35 });
 }
 /** La cuerda del algodón: de la casa que está en la raíz baja, canasto a canasto, lo que se hila en el telar grande. Son unos segundos de viaje; todo sale de `uTiempo`. */
-const CUERDA = { a: [-20, 25.2, 11.25], b: [-24.4, 0, 77.6], cae: 1.5, n: 5, tarda: 46 };
+const CUERDA = { a: [-20, 25.2, 11.25], b: [-21.9, 0, 78.4], cae: 1.5, n: 5, tarda: 46 };
 function cuerdaDelAlgodon(m) {
   const { a, cae, n, tarda } = CUERDA, b = [CUERDA.b[0], altura(CUERDA.b[0], CUERDA.b[2]) + 6.55, CUERDA.b[2]], en = (t) => [mezcla(a[0], b[0], t), mezcla(a[1], b[1], t) - cae * 4 * t * (1 - t), mezcla(a[2], b[2], t)]; m.tubo(Array.from({ length: 17 }, (_, i) => en(i / 16)), 0.045, '#6b4b32', { n: 4, tramos: 30, tapas: false });
   for (const [q, h] of [[a, 0], [b, 2.2]]) { if (h) m.cil(0.09, 0.12, h, RAMA[0], { x: q[0], y: q[1] - h / 2 + 0.15, z: q[2], n: 6 }); m.cil(0.26, 0.26, 0.12, '#a8743c', { x: q[0], y: q[1], z: q[2], rz: Math.PI / 2, n: 12 }); }
@@ -173,7 +213,7 @@ function cuerdaDelAlgodon(m) {
 /** Lo que ocupa el suelo: ahí no crece nada. */
 /** Debajo de la cuerda no crece ningún árbol. */
 export const bajoLaCuerda = (x, z, r) => { const { a, b } = CUERDA, u = b[0] - a[0], w = b[2] - a[2], k = Math.min(1, Math.max(0, ((x - a[0]) * u + (z - a[2]) * w) / (u * u + w * w))); return Math.hypot(x - a[0] - k * u, z - a[2] - k * w) < r; };
-export const enTelares = (x, z, r = 0) => (Math.abs(x - PATIO.x) < PATIO.w / 2 + r && Math.abs(z - PATIO.z) < PATIO.d / 2 + r) || (Math.abs(x - RANCHO.x) < RANCHO.w / 2 + 0.3 + r && Math.abs(z - RANCHO.z) < RANCHO.d / 2 + 0.4 + r);
+export const enTelares = (x, z, r = 0) => (Math.abs(x - PATIO.x) < PATIO.w / 2 + r && Math.abs(z - PATIO.z) < PATIO.d / 2 + r) || (Math.abs(x - RANCHO.x) < RANCHO.w / 2 + 0.3 + r && z > RANCHO.z - RANCHO.d / 2 - 0.4 - r && z < RANCHO.z + RANCHO.d / 2 + 2.0 + r);
 /** El farol: un poste de rama y un nido tejido con la luz adentro, como los del árbol. */
 export function farol(m, v, x, z, hal) {
   const y = PISO; m.tubo([[x, y - 0.1, z], [x + 0.05, y + 1.2, z], [x - 0.04, y + 2.6, z], [x, y + 3.72, z]], (t) => 0.095 + 0.12 * Math.max(0, 1 - t * 5) ** 2, RAMA, { n: 7, tramos: 9 });

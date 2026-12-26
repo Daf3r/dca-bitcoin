@@ -92,7 +92,7 @@ function llegada(m, v, ha, b, o) {
 }
 function propio(m, v, ha, b) {
   const az = semilla(37), o = rellanos.torre;
-  const cb = rellanos.cabana; casaDelAlgodon(m, v, ha, b, cb); { const [x, z, y] = GAMBAS[0].lomo(40, 1.6); escalera(m, [x, y + 0.1, z], [cb.x + 4.4, cb.y + 0.05, cb.z + 3.4]); } for (const t of tramosDe('rama')) andador(m, t, TABLON);
+  const cb = rellanos.cabana; casaDelAlgodon(m, v, ha, b, cb); { const [x, z, y] = GAMBAS[0].lomo(40, 1.6); escalera(m, [x, y + 0.1, z], [cb.x + 4.4, cb.y + 0.05, cb.z + 3.4]); } for (const t of tramosDe('rama')) pasarela(m, t); vigas(m, SUYO.VIGAS, SUYO.PUNTALES); brocal(m, SUYO.OJO, 1.6); labio(m);
   // Los hongos que sostienen el camino por fuera del tronco.
   let s = 0; camino.forEach((c, i) => { if (c.que !== 'rama' || i % 1) return; s += i ? c.p.distanceTo(camino[i - 1].p) : 0; if (s < 4.2 || c.p.y < 32 || c.p.x > 45 || c.p.x < 11 || c.p.z < 2) return; s = 0; const l = c.w.z >= 0 ? 1 : -1; repisaDeHongo(m, c.p.x + c.w.x * l * 0.4, c.p.y - 1.3, c.p.z + c.w.z * l * 0.4, Math.atan2(c.w.x * l, c.w.z * l), 0.95 + az() * 0.3, i); });
   vivienda(m, v, ha);
@@ -131,7 +131,7 @@ function raicesDelPrado() {
 }
 function agüita(G, mr) {
   const quieta = [[rellanos.cabana, 3.2, 8, false], [rellanos.torre, 2.6, 7], [rellanos.cumbre, 3.4, 9], [rellanos.osos, 4.6, 8, false]];
-  arbol(G, { echa: raicesDelPrado(), quieta, caja: [-36, 8.4, -44, 82, 57.6, 46], acostada: (x, y) => (y > 31 && Math.abs(x - 26) > 15 ? 1 : 0), esDentro: (x, y, z) => tope(0.5 + (0.75 - hueco(x, y, z)) * 0.5), luz: (x, y, z) => mezcla(1, mezcla(0.42, 1, paso(-10, 10, z)), paso(1.3, 0.3, hueco(x, y, z))) });
+  arbol(G, { echa: raicesDelPrado(), quieta, limpia: hueco, caja: [-36, 8.4, -44, 82, 57.6, 46], acostada: (x, y) => (y > 31 && Math.abs(x - 26) > 15 ? 1 : 0), esDentro: (x, y, z) => tope(0.5 + (0.75 - hueco(x, y, z)) * 0.5), luz: (x, y, z) => mezcla(1, mezcla(0.42, 1, paso(-10, 10, z)), paso(1.3, 0.3, hueco(x, y, z))) });
   copaEnCojines(G, COPA);
-  const o = rellanos.cumbre; G.add(flor(o.x + 1.6, o.y + 0.7, o.z - 1.4, 6.4)); G.add(new T.Mesh(remanso(28, 13.15, 5, 5.8, 4.6), mr)); void GAMBAS;
+  const o = rellanos.cumbre; G.add(flor(o.x + 1.6, o.y + 0.7, o.z - 1.4, 6.4)); G.add(new T.Mesh(espejo(SUYO.OJO), mr)); void GAMBAS;
 }

@@ -48,10 +48,16 @@ export const pueblo = ({ pares, lee }) => ({
     // La fuente, labrada en madera y con sus azulejos de añil.
     ["P = '#efe3c8', PO = '#cbb894', AZ = '#e08a4f'", "P = (_x, h) => (h > 0.78 ? '#e6c391' : h < 0.24 ? '#8a6a48' : '#b98a5a'), PO = ['#a47a50', '#dcb27c'], AZ = '#31549f'"], ["i % 2 ? AZ : '#2f9ba0'", "i % 2 ? AZ : '#fff1d6'"],
     ["toldo(m, 0, 2.95, -0.75, 3.0, 1.65, ['#dd4a34', '#fff4de']);", "toldo(m, 0, 2.95, -0.75, 3.0, 1.65, ['#31549f', '#fff4de']);"],
-    ['  const deEscuela = escuela(', '  patioDelAnil(m); telarGrande(m, v, hal); tendederos(m); G.add(cuerdaDelAlgodon(m));\n  const deEscuela = escuela('], ['  G.add(quieto, vid, verde, suelo, bomb, agua,', '  G.add(telasTendidas());\n  G.add(quieto, vid, verde, suelo, bomb, agua,'],
+    ['  const deEscuela = escuela(', '  patioDelAnil(m); telarGrande(m, v, hal); tendederos(m); G.add(cuerdaDelAlgodon(m), oficioVivo());\n  const deEscuela = escuela('], ['  G.add(quieto, vid, verde, suelo, bomb, agua,', '  G.add(telasTendidas());\n  G.add(quieto, vid, verde, suelo, bomb, agua,'],
+    ['const quieto = new T.Mesh(m.geometria(), mate()), vid', 'const quieto = new T.Mesh(m.geometria(), mate({}, lumbreDelRancho())), vid'],
     ['if (zz > 87 || (Math.abs(xx + 39.2) < 2.6 && zz > 86)) continue;', 'if (zz > 87 || (Math.abs(xx + 39.2) < 2.6 && zz > 86) || enTelares(xx, zz, 0.7)) continue;'],
   ]), (t) => `${t}\n${lee('ceiba-pueblo')}`],
-  'vegetacion.js': [pares([['if (y < 0.05 || y > 9 || lejosDelCamino(x, z) < 1.4', 'if (y < 0.05 || y > 9 || enTelares(x, z, 0.3) || lejosDelCamino(x, z) < 1.4'], ["import { follaje, hoja, hojasMate } from './pueblo.js';", "import { bajoLaCuerda, enTelares, follaje, hoja, hojasMate } from './pueblo.js';"], ['if ((alto > 2 && enRaiz(', 'if (enTelares(x, z, r * s) || (alto > 2 && bajoLaCuerda(x, z, 1.2 + r * s)) || (alto > 2 && enRaiz(']])],
+  'vegetacion.js': [pares([['if (y < 0.05 || y > 9 || lejosDelCamino(x, z) < 1.4', 'if (y < 0.05 || y > 9 || enTelares(x, z, 0.3) || lejosDelCamino(x, z) < 1.4'], ["import { follaje, hoja, hojasMate } from './pueblo.js';", "import { bajoLaCuerda, enTelares, follaje, hoja, hojasMate } from './pueblo.js';"], ['if ((alto > 2 && enRaiz(', 'if (enTelares(x, z, r * s) || (alto > 2 && bajoLaCuerda(x, z, 2.9 + r * s)) || (alto > 2 && enRaiz(']])],
+  // El oficio: quien teje y quien mueve el tinte son los vecinos de siempre, en los ratos en que solo miraban (montes/ceiba-oficio.js).
+  'guiones.js': [pares([["import { PISO } from './pueblo.js';", "import { PISO, PUESTO, VIVO } from './pueblo.js';"],
+    ['abuela: [-43.5, 101.4, 0.6, aplaude(5)], panadera: [-29.4', "abuela: enPuesto('teje', teje), globero: enPuesto('tinte', tine), panadera: [-29.4"],
+    ['        abuela: [-37.0, 101.2, 0.2, (t) => ({ ...aplaude(0)(t), baja: 0.3 })], maestra', "        abuela: enPuesto('teje', teje), panadera: enPuesto('tinte', tine), maestra"],
+  ]), (t) => `${t}\n${lee('ceiba-oficio')}`],
   // La misma palma en lo demás: las casas de quienes llegan, sus obras, la escuela, el andén y las cabinas.
   'barrio.js': [(t) => PAJA.reduce((q, [de, a]) => q.replaceAll(de, a), t), pares([
     ["pino: [['#1c8074', '#14695f', '#2b9385', '#0f5a53', '#3ba394'], '#0d4d47']", "pino: [['#a9a45a', '#969250', '#bdb56c', '#858446', '#cfc582'], '#66632f']"], ["lila: [['#7a5aa0', '#6c4e92', '#8a6ab0', '#614585', '#9a7ac0'], '#4e3770']", "lila: [['#c2a183', '#b08f72', '#d3b597', '#a18165', '#e0c6aa'], '#7a5f49']"],
