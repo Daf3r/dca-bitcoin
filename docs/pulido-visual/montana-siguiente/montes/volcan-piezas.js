@@ -23,7 +23,7 @@ function corredor(m, v, donde, { w = 9.6, d = 3, h = 3, sale = 2.2, columnas = 5
 function patioDeSecado(m, x, y, z, w = 7, d = 3.6, ry = 0) {
   m.en({ x, y, z, ry, rx: 0.13 }, () => {
     m.bloque(w, 1.7, d, '#cfa27c', { y: -0.65, r: 0.05 }).bloque(w + 0.3, 0.2, 0.22, CAL, { y: 0.2, z: d / 2, r: 0.04 });
-    const n = 4, E = ['#b0462f', '#d98a3a', '#ecc067', '#f4dda0']; for (let i = 0; i < n; i++) m.bloque(w / n - 0.4, 0.12, d - 0.7, E[i], { x: ((i + 0.5) / n - 0.5) * w, y: 0.25, r: 0.05 });
+    const n = 4, E = ['#b5342a', '#c98446', '#dfb668', '#f1e2b6']; for (let i = 0; i < n; i++) m.bloque(w / n - 0.4, 0.12, d - 0.7, E[i], { x: ((i + 0.5) / n - 0.5) * w, y: 0.25, r: 0.05 });
   });
 }
 /** La boca de un tubo de lava: el arco de la colada que se enfrió, con su labio, y adentro una luz tibia. */
