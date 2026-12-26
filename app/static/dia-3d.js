@@ -83,8 +83,8 @@ export function galaDelDia(f) {
 export const delCalendario = (f, h) => ({ hoy: f, hora: h, escuela: window.libroCielo.escuela(f), gala: galaDelDia(f) });
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 const MUNDO = globalThis.document?.documentElement?.dataset.mundo ?? '';
-/** (670, 684) Los tres hermanos andan por el valle de siempre y por el reino. En el mundo remendado todavía no. Con `?hermanos=0` se quedan en la cumbre, para comparar. */
-const ANDAN = typeof location !== 'undefined' && MUNDO !== 'remiendo' && new URLSearchParams(location.search).get('hermanos') !== '0';
+/** (670, 684) Los tres hermanos andan por todos los mapas. Con `?hermanos=0` se quedan en la cumbre, para comparar. */
+const ANDAN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hermanos') !== '0';
 function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);

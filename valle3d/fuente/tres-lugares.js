@@ -83,10 +83,12 @@ const CAMINOS = [
   ['comen', 'arranque', [-35.4, 100.8], [-32, 103.6], [-26.5, 104.7], [-21.8, 104.2]], ['comen', 'siesta', [-35.4, 100.8]], ['siesta', 'paquete', [-30.6, 104.9]], ['paquete', 'arranque', [-22.4, 106.9], [-20, 106.3]], ['puestoFruta', 'arranque', [-23.6, 103], [-20.6, 103.7]],
   ['callejon', 'bodega', [-33.6, 87], [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'bodega', [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'callejon'], ['detras', 'patio', [-17, 85]], ['detras', 'comen', [-36, 88.4], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
 ];
+/** (686) Para que otro mapa ponga los suyos encima. */
+export const PLANO = { CRUCES, CAMINOS };
 /** (542) Mientras hay circo, la pista queda en medio del prado: a la laguna se va, y se vuelve, por delante. */
-const CON_CIRCO = [...CAMINOS.filter(([a, b]) => a !== 'milpa' && b !== 'milpa'), ['prado', 'pesca', [4.4, 108], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]]];
+const CON_CIRCO = () => [...CAMINOS.filter(([a, b]) => a !== 'milpa' && b !== 'milpa'), ['prado', 'pesca', [4.4, 108], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]]];
 /** (684) Del 1 de diciembre al 6 de enero, donde el guía espera al cartero está el portal: en la siesta se corren a la izquierda, y de ahí se van por el callejón y no a través de él. */
-const CON_PORTAL = CAMINOS.filter(([a, b]) => a !== 'paquete' && b !== 'paquete');
+const CON_PORTAL = () => CAMINOS.filter(([a, b]) => a !== 'paquete' && b !== 'paquete');
 let circo = false, portal = false;
 /** Si estos días hay circo en el prado. */
 export const conCirco = (si = circo) => (circo = Boolean(si));
@@ -110,12 +112,12 @@ function seCorre(q, c, dura, abrio) {
 const mide = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
 /** El camino más corto de un sitio a otro, por los cruces. */
 function porCruces(de, a) {
-  const listo = { [de]: [0, [CRUCES[de]]] }, faltan = new Set(Object.keys(CRUCES));
+  const listo = { [de]: [0, [CRUCES[de]]] }, faltan = new Set(Object.keys(CRUCES)), caminos = circo ? CON_CIRCO() : portal ? CON_PORTAL() : CAMINOS;
   for (;;) {
     const k = [...faltan].filter((x) => listo[x]).sort((x, y) => listo[x][0] - listo[y][0])[0], [n, P] = listo[k];
     if (k === a) return P;
     faltan.delete(k);
-    for (const [x, y, ...via] of circo ? CON_CIRCO : portal ? CON_PORTAL : CAMINOS) for (const [p, q, l] of [[x, y, via], [y, x, [...via].reverse()]]) {
+    for (const [x, y, ...via] of caminos) for (const [p, q, l] of [[x, y, via], [y, x, [...via].reverse()]]) {
       if (p !== k) continue;
       const Q = [...P, ...l, CRUCES[q]], largo = n + mide([CRUCES[p], ...l, CRUCES[q]]);
       if (!listo[q] || largo < listo[q][0]) listo[q] = [largo, Q];
@@ -125,9 +127,11 @@ function porCruces(de, a) {
 /** Cómo se llega a un rato viniendo de otro: lo de siempre o, si de ahí se llega por otro lado, lo que diga su `desde`. */
 export const llegada = (de, a) => ({ ...RATOS[a], ...RATOS[a]?.desde?.[de] });
 /** Por dónde va `q` de un sitio a otro. `sale`: sus primeros pasos. `llega` y `entra`: en qué cruce deja el camino quien llega y sus últimos pasos, los de todos o los de cada uno. */
-export function caminoDe(de, a, q) {
-  const { llega = a, entra = [], directo } = llegada(de, a), cruce = RATOS[de]?.cruce;
-  return [...(RATOS[de]?.sale?.[q] ?? []), ...(directo ? [] : porCruces(cruce?.[q] ?? cruce ?? de, llega[q] ?? llega)), ...(Array.isArray(entra) ? entra : entra[q])];
+export const caminoDe = (de, a, q) => caminoEntre(RATOS, de, a, q);
+/** Lo mismo, con los ratos de otro mapa. */
+export function caminoEntre(R, de, a, q) {
+  const { llega = a, entra = [], directo } = { ...R[a], ...R[a]?.desde?.[de] }, cruce = R[de]?.cruce;
+  return [...(R[de]?.sale?.[q] ?? []), ...(directo ? [] : porCruces(cruce?.[q] ?? cruce ?? de, llega[q] ?? llega)), ...(Array.isArray(entra) ? entra : entra[q])];
 }
 
 /** ¿Está «Tú», en el metro `tu`, a menos de quince de la puerta de la bodega? Entonces entran y salen por detrás de las casas. */

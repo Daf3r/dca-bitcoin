@@ -186,7 +186,7 @@ function arma(clave, de, a, tu, lejos, esquiva) {
     else {
       etapa(enFila(bajan, 'abajo', (q) => [{ ...anda(0, 'abajo', [...dentro, 0], puerta, salen[q], { sin1: true, vel: 1.5 }), asoma: true }]), v.dura + HUECO, 'abajo');
       // Si el guía va de primero, pasa al lado del de la camisita, que lo está esperando, y no por donde está.
-      const primero = (q, [c, ...via]) => [q === 'guia' && B.fila[0] === q ? ATAJO.aUnLado : c, ...via];
+      const primero = (q, [c, ...via]) => [...(ATAJO.arranca?.(q, via[0]) ?? [q === 'guia' && B.fila[0] === q ? ATAJO.aUnLado : c]), ...via];
       etapa(enFila(B.fila, 'abajo', (q) => [pie(salen[q], primero(q, caminoDe('bodega', a, q)), B.estan[q])]), v.dura + SACUDE, 'abajo');
     }
   } else {

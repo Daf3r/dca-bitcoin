@@ -8,6 +8,7 @@ import { follaje, PISO } from './pueblo.js';
 import { nieveDelBordillo } from './suelo-plaza.js';
 import { altura } from './terreno.js';
 import { traduce, viste } from './tinta.js';
+import { LAZO } from './tres-plano.js';
 import { mezcla, semilla } from './util.js';
 
 export { baranda, chimeneaDe, cocheDeBomberos, cuerpo, EMPINA, faldon, ojo, portal } from '../aldea.js';
@@ -73,13 +74,19 @@ function cosidas(m, v) {
   });
   for (const de of [[0, 1], [2, 3, 4, 5], [6, 7, 8, 9]]) v.tubo(de.flatMap((k, i) => { const [x, y, z] = medio[k](i % 2 ? 0.62 : 0.4), s = i % 2 ? 0.05 : -0.05; return [[x - s, y - 0.09, z + 0.07], [x + s, y + 0.09, z + 0.07]]; }), 0.04, HILO, { n: 5, tramos: 14 });
 }
-/** Las capitas de los oseznos, tendidas en el patio de la escuela. */
+/** Las capitas de los oseznos, tendidas en el patio de la escuela: el lazo va alto, que por debajo se pasa. (686) En medio, la grande, que casi llega al suelo: detrás se esconde el chiquitín de los tres hermanos. */
 function capitas(m) {
-  const A = [20.2, 84.4], B = [26.4, 81.2], ya = altura(...A), yb = altura(...B), hacia = Math.atan2(A[1] - B[1], B[0] - A[0]), en = (t) => [mezcla(A[0], B[0], t), mezcla(ya, yb, t) + 2.3 - 1.2 * t * (1 - t), mezcla(A[1], B[1], t)];
-  for (const [[x, z], y] of [[A, ya], [B, yb]]) m.cil(0.09, 0.07, 2.5, '#8a5f3a', { x, y: y + 1.2, z, n: 6 });
+  const { a: A, b: B, alto: H } = LAZO, ya = altura(...A), yb = altura(...B), hacia = Math.atan2(A[1] - B[1], B[0] - A[0]), en = (t) => [mezcla(A[0], B[0], t), mezcla(ya, yb, t) + H - 0.8 * t * (1 - t), mezcla(A[1], B[1], t)];
+  for (const [[x, z], y] of [[A, ya], [B, yb]]) m.cil(0.1, 0.075, H + 0.3, '#8a5f3a', { x, y: y + H / 2 + 0.02, z, n: 7 }).esfera(0.13, '#e9b95a', { x, y: y + H + 0.2, z, n: 8 });
   m.tubo([0, 0.25, 0.5, 0.75, 1].map(en), 0.03, '#f3e2bd', { n: 4, tramos: 10 });
   const capa = new T.Shape([[-0.22, 0], [0.22, 0], [0.46, -1.02], [0.16, -0.92], [-0.14, -1.06], [-0.46, -0.96]].map((q) => new T.Vector2(...q)));
-  ['#c4423a', '#2a8a60', '#3d62b4', '#e9b95a', '#7a55b0'].forEach((c, i) => { const [x, y, z] = en((i + 0.8) / 5.6); m.placa(capa, 0.05, c, { x, y, z, ry: hacia }); });
+  [[0.07, '#c4423a'], [0.2, '#e9b95a'], [0.8, '#7a55b0'], [0.93, '#3d62b4']].forEach(([t, c]) => { const [x, y, z] = en(t); m.placa(capa, 0.05, c, { x, y, z, ry: hacia }); });
+  // La grande: con sus pliegues, el cuello, un broche y el pespunte de la orilla.
+  const [x, y, z] = en(0.5), N = 16, F = 5, al = y - altura(x, z) - 0.42, P = [], I = [], C = [], col = ['#2a8a60', '#37a374', '#1f7350'].map((c) => new T.Color(c));
+  for (const l of [1, -1]) { const b = P.length / 3; for (let j = 0; j <= F; j++) for (let i = 0; i <= N; i++) { const u = (i / N) * 2 - 1, w = j / F; P.push(u * (0.74 + 0.44 * w), -al * w - 0.08 * w * Math.cos(u * 9), l * 0.03 + 0.13 * w * Math.sin(u * 11)); C.push(col[Math.sin(u * 11) * l > 0.4 ? 1 : Math.sin(u * 11) * l < -0.5 ? 2 : 0]); } for (let j = 0; j < F; j++) for (let i = 0; i < N; i++) { const p = b + j * (N + 1) + i, q = p + N + 1; I.push(...(l > 0 ? [p, q, p + 1, p + 1, q, q + 1] : [p, p + 1, q, p + 1, q + 1, q])); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+  m.pon(g, (_x, _y, _z, i) => C[i], { x, y, z, ry: hacia });
+  m.en({ x, y, z, ry: hacia }, () => { m.tubo([[-0.76, 0.02, 0.02], [0, -0.02, 0.06], [0.76, 0.02, 0.02]], 0.1, '#e9b95a', { n: 6, tramos: 8 }).torno([[0, 0], [0.2, 0], [0.2, 0.07], [0, 0.09]], '#f3d58a', { y: -0.05, z: 0.13, rx: Math.PI / 2, n: 12 }); for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 4.5 - 1; m.bloque(0.15, 0.05, 0.03, '#f7e8c2', { x: u * 1.13, y: -al + 0.2 - 0.08 * Math.cos(u * 9), z: 0.06 + 0.12 * Math.sin(u * 11), r: 0.01 }); } });
 }
 /** (666) Una rama más de la ceiba, hacia la plaza: de ella cuelga quien trepa cuando el cartero le alcanza una carta (guiones-diez.js: `RAMA`). Sin ella, su hilo salía del aire. */
 function ramaAlta(m, hojas) {

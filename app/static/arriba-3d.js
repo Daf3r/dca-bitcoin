@@ -15,6 +15,8 @@ const ANDAN = {
   atardecer: ['se fueron a ver el atardecer', 'El atardecer', 'Se sentaron a ver cómo se va el sol, con el chiquitín en hombros del guía.', 'playa'],
   ronda: ['andan de ronda con el guardia', 'La ronda del castillo', 'Van detrás del guardia. El chiquitín lleva una escoba por lanza y marcha con más ganas que nadie.', 'cumbre'],
   castillo: ['están en la puerta del castillo', 'El rey de la corona de papel', 'Manda el de la camisita, el guía le hace una reverencia y el chiquitín cuida la puerta con su escoba.', 'cumbre'],
+  telar: ['andan en el telar', 'Un remiendo para el mundo', 'El guía y el de la camisita se pasan la lanzadera. El chiquitín brinca en el pedal para que baje el peine.', 'escuela'],
+  capitas: ['andan entre las capitas tendidas', 'Cu-cú', 'El chiquitín se escondió detrás de la capa más grande, pero se le ven los pies. El guía ya lo sabe.', 'escuela'],
   cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
 };
 /** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string } | null | undefined} Tres en qué andan ahora (montar.js: `hermanos`) */

@@ -1,4 +1,5 @@
 // (661) La ficha del mundo remendado. Qué es cada cosa, en ../mundo.js.
+import { DE_PASO } from '../../../app/static/gato.js';
 import { trae } from './cocido.js';
 import { mezcla } from './util.js';
 import { HILADO } from './lumbres.js';
@@ -60,6 +61,7 @@ export const GATO = {
   tejado: { en: [-33.4, 5.98, 92.1, 0.05], baja: [[-32.4, 5.98, 90.7], [-31.1, 3.97, 89.8], [-30.35, 0.42, 87.6]], via: [] },
   estacion: { en: [71.31, 14.28, 27.93, 0.3], baja: [[72.2, 14.28, 26.5], [71.2, 12.05, 24]], via: [] }, // al fondo, donde no llegan las cabinas
   barca: { en: [-0.86, 0.02, 0, 0.25], baja: [[30, 0.27, 98], [26.9, 0.24, 101.6]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], [22.4, 111.3], [25.6, 110.9]], v: 3.2 },
+  carrete: { en: DE_PASO.carrete.en, baja: [[10.6, 3.4, 96.7], [11.2, 1.5, 95.8]], via: [] }, // (686) el de arriba del telar, mientras los tres lo buscan
   cabana: { en: [-4.7, 1.62, 70.5, 0.1], via: [[-6.6, 69.4], [-7.8, 67.7], [-8.2, 66], [-8.4, 64.2], [-8.4, 62.2], [-6.7, 61.2]] },
 };
 /** La máscara y la bandera. */

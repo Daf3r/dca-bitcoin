@@ -8,6 +8,7 @@ import { TOMA as V } from './gestos.js';
 import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
+import { largos } from './terreno.js';
 import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
@@ -205,8 +206,8 @@ export function tres({ alCambiar, viejos, vecino }) {
   const CORREN = { va: 16, llega: 2.4, casa: 6, aparte: 5.4 };
   /** (685) A cuánto corren si les faltan `falta` metros: en un camino largo, más de prisa. Y lo más que corre «Tú» con ellos delante, para que no los alcance. */
   const corren = (falta) => max(CORREN.va, falta / 7), DELANTE = 60;
-  /** ¿«Tú» va a pasar de su escalera mientras lo saludan? Más arriba no caben los cuatro. */
-  const pasaDeLargo = (antes, sube) => antes.guia > 0 && !separa(sube) && sube + antes.guia > BAJADA - 4;
+  /** ¿«Tú» va a pasar de su escalera mientras lo saludan? Más arriba no caben los cuatro. (687) Tampoco si allá solo caben detrás de él y por delante se les acaba el camino. */
+  const pasaDeLargo = (antes, sube) => { if (antes.guia < 0) return false; const alla = separa(sube); return alla ? alla.guia < 0 && sube + antes.guia > largos.at(-1) : sube + antes.guia > BAJADA - 4; };
   /** Cuánto les falta para meterse por su escalera, si «Tú» va por el metro `tu`. */
   const faltaParaCasa = (tu, lejos) => ARRIBA() - CORREN.aparte - tu - lejos.camisita;
   function sigueATu(tu, sube, dt, salta) {
@@ -246,7 +247,8 @@ export function tres({ alCambiar, viejos, vecino }) {
     }
     // Van un poco adelante de él mientras sube, para que nunca los alcance.
     // (685) A su mismo paso, más lo que haga falta para acercarse a su sitio, que se va acabando al llegar: así ni se quedan atrás ni se pasan.
-    const paso1 = dt ? suyo / dt : 0, falta = tu + tope(sube - tu, -ADELANTE, ADELANTE + min(8, paso1 * 0.12)) - corrido.va - suyo, quiere = Math.sign(falta) * min(abs(falta) * 8, Math.sqrt(120 * abs(falta))), acerca = corrido.v += tope(quiere - corrido.v, -90 * dt, 90 * dt), va = paso1 + acerca;
+    // (687) Si van detrás, al revés: subiendo no se le acercan, y bajando le sacan ventaja.
+    const paso1 = dt ? suyo / dt : 0, saca = ADELANTE + min(8, abs(paso1) * 0.12), falta = tu + (lejos.camisita > 0 ? tope(sube - tu, -ADELANTE, saca) : tope(sube - tu, -saca, 0)) - corrido.va - suyo, quiere = Math.sign(falta) * min(abs(falta) * 8, Math.sqrt(120 * abs(falta))), acerca = corrido.v += tope(quiere - corrido.v, -90 * dt, 90 * dt), va = paso1 + acerca;
     corrido.va += suyo + acerca * dt;
     // Cada uno se acomoda, a su paso, a la distancia que toca más arriba: arranca y frena poco a poco.
     let faltan = 0;
