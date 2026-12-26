@@ -7,6 +7,7 @@ import { mezcla, paso, tope } from './util.js';
 import { PISO } from './pueblo.js';
 import { papel } from './utileria.js';
 import { COSAS } from './cosas-diez.js';
+import { fiestas } from './fiestas-diez.js';
 import { aros, brilla, destello, hebra, hojas, llama, porDonde, rasgadura, rayo, relampago } from './luces-diez.js';
 
 const { PI, atan2, cos, exp, floor, max, min, sin } = Math;
@@ -35,6 +36,18 @@ const P = {
   sien: { en: [33, 62, 5], dedos: [-0.3, 0.8, 0.42], palma: [-0.95, -0.2, -0.1], polo: [52, 40, -8] }, puno: { en: [33, 25, 12], dedos: [0.1, -0.75, 0.6], palma: [-0.8, 0, -0.4], polo: [42, 28, -4] },
   llevaMartillo: { en: [38, 34, 22], dedos: [0.05, 0.1, 1], palma: [-1, 0.05, 0.1], polo: [42, 24, -2] }, alto: { en: [50, 86, 5], dedos: [0.02, 0.3, 0.95], palma: [-0.92, 0.36, -0.1], polo: [50, 52, -4] },
   vuela: { en: [37, 25, -4], dedos: [0.35, -0.9, -0.1], palma: [-0.2, -0.3, -0.95], polo: [44, 30, -14] }, farol: { en: [31, 45, 23], dedos: [0.1, 0.12, 1], palma: [-1, 0.1, 0], polo: [38, 26, 0] },
+  // Las de las fechas del pueblo (fiestas-diez.js).
+  enPanza: { en: [20, 30, 24], dedos: [-0.8, 0.2, 0.6], palma: [-0.3, -0.2, -0.9], polo: [40, 24, 2] }, llevaBola: { en: [24, 42, 32], dedos: [-0.1, 0.5, 0.86], palma: [-0.6, -0.1, 0.7], polo: [42, 30, 4] }, cuelgaBola: { en: [22, 70, 34], dedos: [-0.1, 0.8, 0.6], palma: [-0.5, -0.1, 0.8], polo: [44, 40, 4] },
+  enPalma: { en: [9, 32, 32], dedos: [-0.4, 0.1, 0.9], palma: [-0.3, 0.95, 0], polo: [38, 22, 4] }, aprieta: { en: [27, 47, 28], dedos: [-0.6, -0.2, 0.75], palma: [-0.7, 0, -0.6], polo: [46, 32, 0] },
+  rastrea: { en: [20, 22, 34], dedos: [-0.15, -0.8, 0.55], palma: [-0.4, -0.55, -0.75], polo: [44, 28, 4] }, rastrea2: { en: [26, 26, 32], dedos: [-0.2, -0.75, 0.6], palma: [-0.4, -0.55, -0.75], polo: [46, 28, 4] }, frota: { en: [22, 50, 36], dedos: [-0.2, -0.35, 0.9], palma: [-0.35, -0.85, -0.3], polo: [46, 30, 4] },
+  bandeja: { en: [23, 38, 39], dedos: [-0.35, 0.05, 0.94], palma: [-0.3, 0.95, -0.05], polo: [42, 24, 4] }, sostiene: { en: [27, 40, 33], dedos: [-0.35, 0.1, 0.93], palma: [-0.93, 0, -0.35], polo: [46, 26, 4] },
+  plan2: { en: [33, 50, 30], dedos: [0.05, 0.6, 0.8], palma: [-0.2, -0.65, 0.65], polo: [46, 30, 2] }, guia2: { en: [40, 58, 18], dedos: [0.3, 0.9, 0.3], palma: [-0.1, -0.35, 0.95], polo: [50, 30, -4] },
+  palmaArriba: { en: [22, 34, 30], dedos: [0.05, 0, 1], palma: [0, 1, 0], polo: [46, 26, 2] }, alza: { en: [44, 82, 17], dedos: [0.28, 0.92, 0.25], palma: [-0.15, -0.2, 0.97], polo: [52, 44, 0] },
+  sobreMango: { en: [33, 47, 23], dedos: [-0.3, -0.35, 0.88], palma: [-0.2, -0.95, -0.1], polo: [48, 30, -2] }, ofreceMazo: { en: [34, 40, 30], dedos: [0, 0.1, 1], palma: [-1, 0.05, 0], polo: [46, 26, 0] }, mide: { en: [38, 47, 26], dedos: [0.45, 0, 0.9], palma: [0, -1, 0], polo: [48, 26, -4] },
+  punta: { en: [39, 26, 20], dedos: [0.75, 0.2, 0.62], palma: [-0.3, -0.9, 0], polo: [46, 22, -6] }, nudo: { en: [-30, 29, 27], dedos: [-0.85, 0.1, 0.5], palma: [-0.3, -0.2, -0.9], polo: [30, 20, 18] },
+  alumbra: { en: [38, 66, 22], dedos: [0.1, 0.35, 0.92], palma: [-0.9, 0.2, 0], polo: [48, 42, 0] }, ondea: { en: [31, 46, 24], dedos: [-0.1, 0.12, 1], palma: [-1, 0.1, 0], polo: [38, 26, 0] }, frente: { en: [35, 73, 13], dedos: [-0.72, 0.62, 0.3], palma: [-0.2, -0.6, 0.77], polo: [56, 50, -4] },
+  alPecho: { en: [6, 22, 34], dedos: [-0.8, 0.15, 0.5], palma: [-0.4, 0, -0.9], polo: [40, 16, 8] }, florAlPecho: { en: [13, 24, 35], dedos: [-0.6, 0.1, 0.8], palma: [-0.8, 0, -0.6], polo: [44, 18, 6] }, hueleFlor: { en: [25, 40, 34], dedos: [-0.55, 0.12, 0.83], palma: [-0.83, 0, -0.55], polo: [44, 30, 4] },
+  manoAlPecho: { en: [7, 26, 32], dedos: [-0.7, 0.1, 0.7], palma: [-0.2, 0.95, -0.1], polo: [40, 16, 4] }, velaAlLado: { en: [36, 38, 30], dedos: [-0.35, 0.3, 0.88], palma: [-1, 0, -0.2], polo: [32, 24, 8] },
 };
 const aplaude = (f = 0, mas = {}) => (t) => { const k = 0.24 + 0.24 * sin(t * 7.2 + f); return { manos: [[V.junta, V.abre, k], [V.junta, V.abre, k]], mece: 0.6 * sin(t * 3.6 + f), propio: true, ...mas }; };
 const juntas = (t, f = 0, mas = {}) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t * 1.1 + f), ...mas });
@@ -51,7 +64,7 @@ export const invitan = { primercafe: van('garras'), ciencias: van('inventor'), t
 export const prenden = ['faroles'];
 
 /** @param {any} c las manos del motor (momentos.js: `suma`) */
-export function guiones({ pieza, lleva, cosas, de, GUION, prestado, extra, foto, hoy, luz }) {
+export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUION, prestado, extra, foto, hoy, luz, reloj: delDia }) {
   /** Los segundos que van de esta hora, los mismos en todos los aparatos; en una foto y en las herramientas, los del rato. */
   const seg = (t) => (foto ? t : hoy().s ?? t);
   /** Algo que va pegado a un oso, en sus medidas: se arma una vez y se va con él. */
@@ -91,6 +104,7 @@ export function guiones({ pieza, lleva, cosas, de, GUION, prestado, extra, foto,
     const k = suave(e), H = L.hojas, o = s.obj, u = s.alto / 100, y = mezcla(H[1], L.y, k), entra = 1 - paso(0, 0.45, k), x = mezcla(L.x, H[0], entra), z = mezcla(L.z, H[2], entra), rama = mezcla(L.rama, H[1] + 0.6, entra), l = max(0.2, rama - y);
     o.position.set(x + l * sin(a), rama - l * cos(a), z);
     o.rotation.set(0, L.ry, a);
+    o.scale.setScalar(u); // de pie mide más (fiestas-diez.js)
     const h = pega('trepa', 'hilo', () => COSAS.hiloR(62), [0, -20, 25]);
     h.scale.y = (l / u + 20) / 62;
     return e > 0.001 && e < 0.999;
@@ -400,5 +414,10 @@ export function guiones({ pieza, lleva, cosas, de, GUION, prestado, extra, foto,
       };
     },
   };
-  return G;
+  // (669) Las fechas del pueblo, y lo que cambia con ellas en los ratos de todos los días: la bufanda de esas semanas, el hilo del que trepa y el día que anduvo de pie.
+  const { F, viste, foquitos, seCuelga } = fiestas({ GUION, P, TALLA, invita, lleva, enCabeza, cinne, cosas, de, hoy, reloj: delDia, foto, pieza, pega, taza, aMedidas, enMundo, volando, conFuego, cuelga, porSuHilo, DEL_HILO, RAMA, baja: () => { bajado = 1; }, aplaude });
+  const siesta = G.siesta;
+  G.siesta = () => (seCuelga() ? siesta() : GUION.siesta());
+  for (const [k, hace] of Object.entries(G)) G[k] = (dato) => { const g = hace(dato), lleva = g.lleva; return Object.assign(g, { lleva: () => { viste(Object.keys(g.estan)); if (g.estan.trepa) foquitos(false); return lleva?.call(g) ?? []; } }); };
+  return { ...G, ...F };
 }

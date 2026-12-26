@@ -254,7 +254,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
 
   /** (666) Los momentos en que los faroles no los prende solo el farolero (luces.js). */
   const conFaroles = new Set(), APAGADOS = [0, 0, 0, 0, 0, 0];
-  let ahora = null, puesto = '', viaje = null, tren = null, mags = null, dato = '', reloj0 = 0, enNavidad = false;
+  let ahora = null, puesto = '', suman = '', viaje = null, tren = null, mags = null, dato = '', reloj0 = 0, enNavidad = false;
   const dueno = (o) => duenos.get(o) ?? gente.todos.find((s) => s.obj === o.parent), nombreDe = (o) => { for (const [k, v] of cosas) if (v === o) return k; return ''; };
   /** Prepara un momento sin enseñarlo: el guion, lo que se saca a la plaza y lo que lleva cada quien en la mano. */
   function arma(k) {
@@ -336,12 +336,14 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
    * (645) Decidirlo cuesta de 50 a 400 ms: se hace por ratitos (`function*`, cada `yield` es un sitio donde se puede parar) mientras cada quien sigue en lo suyo, para salir en el
    * segundo `t`, y nada cambia hasta entonces. Devuelve cómo empezar. `urge()` dice si ya es la hora: entonces vale el primer plan que haya.
    */
-  function* sal(k, t, urge) {
+  function* sal(k, t, urge, suman = false) {
     const vieja = ahora ?? { guion: { estan: {} }, cosas: [], manos: [], nace: t }, chispas = [...brasas], nueva = arma(k), suyas = brasas.splice(0, brasas.length, ...chispas), prisa = k === 'meta', papeles = new Map(), siguen = [];
     for (const o of [...nueva.cosas, ...nueva.manos]) if (!vieja.cosas.includes(o) && !vieja.manos.includes(o)) { if (o.userData.sitio) crece(o, 1); o.visible = false; } // aún no se ve, pero ya se sabe lo que ocupa
     yield;
-    nueva.nace = foto ? 0 : t;
-    const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || SUELTAS.test(nombreDe(o))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean);
+    nueva.nace = foto ? 0 : suman ? vieja.nace : t;
+    /** (669) Si a la misma escena llega gente nueva, los que estaban siguen con lo suyo, en el mismo segundo; solo se mueve quien cambia de sitio. */
+    const sigueIgual = (q) => { const e = vieja.guion.estan[q], n = nueva.guion.estan[q]; return suman && (e && n ? [0, 1, 2].every((i) => e[i] === n[i]) : !e && !n && !nueva.guion.fuera?.includes(q)); };
+    const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || (!suman && SUELTAS.test(nombreDe(o)))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean);
     // (666) Donde se posa o despega quien vuela no pasa nadie.
     for (const s of gente.todos) for (const e of [vieja, nueva]) if (e.guion.estan[s.quien]?.[4]?.aire?.pisa) { const [x, z] = (enNavidad && e.guion.aparta?.[s.quien]) || e.guion.estan[s.quien]; pisan.push([x, z, 1.5]); }
     const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [], quedan = [], rondan = [], vuelan = [], relevan = new Set(gente.todos.map((s) => s.obj.visible && s.papel?.relevo && !nueva.guion.estan[s.quien] ? s.papel.relevo.quien : null).filter(Boolean));
@@ -352,6 +354,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       papeles.set(s, b);
       if (relevan.has(s.quien)) continue; // (666) entra por quien estaba sentado
       if (!a && !b) continue;
+      if (a && b && sigueIgual(s.quien)) { rondan.push({ s, b, t0: t, T: t }); siguen.push([s, b.hace]); continue; }
       if (a?.relevo && !b) { // se levanta, y quien lo releva sale andando
         const q = de[a.relevo.quien];
         van.push({ s: q, a: { hace: a.relevo.hace, guarda: true }, b: papel(q, nueva), t0: t, T: t, espera: a.relevo.dura + 0.6, desde: t + a.relevo.dura, saludos: [], lleva: nueva.manos.filter((o) => dueno(o) === q), deja: [] });
@@ -710,7 +713,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
     },
     /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. */
-    suma({ guiones, invitan, prenden = [] }) { for (const k of prenden) conFaroles.add(k); Object.assign(GUION, guiones({ pieza, lleva, enCabeza, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz })); Object.assign(INVITA, invitan); },
+    suma({ guiones, invitan, prenden = [] }) { for (const k of prenden) conFaroles.add(k); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto] && puesto !== 'meta') suman = puesto; },
     /** (666) Si en lo que toca los faroles los prende alguien de la plaza: cuánto alumbra cada uno, en el orden de la ronda (luces.js). */
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */
@@ -748,6 +751,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     get cohetes() { return ahora?.guion.cohetes?.() ?? 0; },
     mueve(t) {
       reloj0 = t;
+      // (669) Los que llegaron tarde a una escena ya puesta: entran en cuanto nadie va de camino.
+      if (suman && !viaje && !piensa && ahora?.nace != null) { if (suman === puesto) piensa = { sale: t + SALEN, plan: sal(puesto, t + SALEN, () => !globalThis.DE_CORRIDO && reloj0 >= t + SALEN - 0.8, true), listo: null }; suman = ''; }
       if (piensa) sigue(t); // antes que nadie: para mirar dónde estará cada quien, los mueve
       // Un rato que ya iba en marcha cuando se abrió la app no empieza de cero (verano.js: los clavados).
       if (ahora) ahora.nace ??= (foto ? 0 : t) - (ahora.guion.corre ?? 0);
