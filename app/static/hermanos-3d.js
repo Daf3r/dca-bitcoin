@@ -13,6 +13,8 @@ const RATOS = [
   ['libreria', 11.8, 12.2, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
   ['comen', 12 + 1 / 3, 13.4, ['tortillas', 'salida', 'siesta', 'ss-silencio']],
   ['siesta', 13.5, 14.75, ['salida', 'siesta', 'tarde']],
+  ['gato', 15, 16.8, CORRIENTE],
+  ['atardecer', 17, 18.4, [...CORRIENTE, 'pupusas', 'ss-silencio']],
 ];
 const MOJA = /^(llovizna|lluvia|aguacero)$/;
 /** El día antes. @param {string} f */
@@ -48,3 +50,5 @@ export function ratosDe(C, f, hoy = {}) {
 const PLAZA = [['siestaTres', 'siesta', 13.5, 15], ['comen', 'comen', 12.25, 13.5], ['reparten', 'cartero', 11 + 5 / 12, 12.25]];
 /** Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h */
 export const conEllos = (momento, ratos, h) => PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? momento;
+/** Dónde está el gato: en el escondite del día o, mientras los tres lo buscan, encima del mural. Sube antes de que lleguen y se baja cuando ya se fueron. @param {string} suyo @param {[string, number, number][]} ratos @param {number} h */
+export const gatoCon = (suyo, ratos, h) => (h > 14.832 && h < 16.999 && ratos.some(([q]) => q === 'gato') ? 'mural' : suyo);

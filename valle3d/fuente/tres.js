@@ -76,12 +76,16 @@ export function tres({ alCambiar, viejos, vecino }) {
     en(PUESTOS.osoDeNieve, () => osoDeNieve(m));
     const [bx, by, bz, br] = PUESTOS.bodega;
     m.en({ x: bx, y: by, z: bz, ry: br }, () => v.en({ x: bx, y: by, z: bz, ry: br }, () => bodega(m, v)));
-    const fijo = arma(m, v), oscuro = pone(penumbra(), PUESTOS.bodega), quicio = pone(new T.Group(), PUESTOS.bodega), puertas = [-1, 1].map((l) => { const h = suelta(porton, l); h.position.set(l * BISAGRA[0], 0.1, BISAGRA[1]); quicio.add(h); return h; }), hojas = [-1, 1].map((l) => { const h = new T.Group(); h.add(suelta(hoja, l)); h.position.set(PUESTOS.trampilla[0] + l * HUECO, PUESTOS.trampilla[1] + 0.2, PUESTOS.trampilla[2]); return h; });
+    const [mx, my, mz, mr] = PUESTOS.postigo;
+    m.en({ x: mx, y: my, z: mz, ry: mr }, () => v.en({ x: mx, y: my, z: mz, ry: mr }, () => bodega(m, v, true)));
+    /** Una de las dos puertas de la bodega, con lo oscuro de adentro. */
+    const puerta = (cual) => { const oscuro = pone(penumbra(), PUESTOS[cual]), quicio = pone(new T.Group(), PUESTOS[cual]); return { cual, oscuro, quicio, hojas: [-1, 1].map((l) => { const h = suelta(porton, l); h.position.set(l * BISAGRA[0], 0.1, BISAGRA[1]); quicio.add(h); return h; }) }; };
+    const fijo = arma(m, v), puertas = ['bodega', 'postigo'].map(puerta), hojas = [-1, 1].map((l) => { const h = new T.Group(); h.add(suelta(hoja, l)); h.position.set(PUESTOS.trampilla[0] + l * HUECO, PUESTOS.trampilla[1] + 0.2, PUESTOS.trampilla[2]); return h; });
     const agua = arma(new Modelo().esfera(0.01, '#ffffff', { n: 5 })).children[0].material;
-    c = { hojas, puertas, oscuro, pescado: suelta(pescado), salpica: salpicadura(0.8, agua) };
+    c = { hojas, puertas, pescado: suelta(pescado), salpica: salpicadura(0.8, agua) };
     c.salpica.malla.geometry.addGroup(0, Infinity, 0); // así nadie la simplifica ni la junta con otras: cambia en cada cuadro
     c.pescado.visible = false;
-    G.add(fijo, oscuro, quicio, ...hojas, c.pescado, c.salpica.malla, halos([[bx + sin(br) * 1.05, by + 3.7, bz + Math.cos(br) * 1.05, 2.6]], '#ffb04a', 0.5));
+    G.add(fijo, ...puertas.flatMap((p) => [p.oscuro, p.quicio]), ...hojas, c.pescado, c.salpica.malla, halos([[bx, by, bz, br], [mx, my, mz, mr]].map(([x, y, z, r]) => [x + sin(r) * 1.05, y + 3.7, z + Math.cos(r) * 1.05, 2.6]), '#ffb04a', 0.5));
     for (const q of ['guia', 'camisita', 'chiquitin']) {
       const s = oso(CUERPO[q], { alto: TALLA.arriba[q], fase: FASE[q] }), viejo = viejos().find((o) => o.quien === q);
       Object.assign(s, { quien: q, nombre: viejo?.nombre ?? q, toque: -9, mirado: -9, crecio: 1, suave: {}, nieve: nieveEncima(s), pisa: { x: 0, y: 0, z: 0, r: 0 } });
@@ -105,7 +109,7 @@ export function tres({ alCambiar, viejos, vecino }) {
   /** El guía, para quien va en sus hombros: dónde quedó y cuánto se mueve su cuello con lo que está haciendo. */
   const cuello = new T.Vector3();
   function enHombros(g, s0) {
-    const G1 = todos[0], p = G1.obj.position, L = G1.alto, d = aHombros(g, { x: p.x, y: p.y, z: p.z, ry: G1.obj.rotation.y }, s0), k = d.monta;
+    const G1 = todos[0], p = G1.obj.position, L = G1.alto, d = aHombros(g, { x: p.x, y: p.y, z: p.z, ry: G1.obj.rotation.y }, s0, g.talla), k = d.monta;
     G1.obj.updateMatrixWorld(true);
     G1.huesos[1].localToWorld(cuello.set(0, HOMBROS.alto * 100 - 12, 0));
     d.x += (cuello.x - p.x) * k; d.y += (cuello.y - p.y - HOMBROS.alto * L) * k; d.z += (cuello.z - p.z) * k;
@@ -144,6 +148,13 @@ export function tres({ alCambiar, viejos, vecino }) {
         // Se voltea dando pasitos.
         if (h.rumbo !== undefined && !h.sienta) { const v = abs((hace(cc + 0.12).rumbo ?? 0) - (hace(cc - 0.12).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
         if (a) { const w = H.sienta ?? 0; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 && !h.acuesta ? 1 : 0); H.zanco = w * 1.5; }
+        // Se trepa a los hombros del guía ya sentado, y se baja antes de que se levante.
+        if (r.hombros === q && h.hombros > 0) {
+          const e = enHombros({ clase: h.hombros < 1 ? 'trepa' : 'monta', talla: g.talla, t0: 0, t1: 1, de: [p.x, p.z, p.ry], piso: p.y }, h.hombros), M = H.manos;
+          Object.assign(p, { x: e.x, y: e.y, z: e.z, ry: gira(p.ry, e.ry, e.monta) });
+          Object.assign(H, { monta: e.monta, abierto: 1, prepara: e.prepara ?? 0 });
+          H.manos = [0, 1].map((i) => ({ capas: [[V.sube, (e.vuela ?? 0) * (1 - e.monta)], [V.agarra, e.monta * (1 - tope(M[i]?.capas?.reduce((n, [, w]) => n + w, 0) ?? 0))], ...(M[i]?.capas ?? [])].filter(([, w]) => w > 0.01) }));
+        }
         // Se acuesta de lado, con la cabeza hacia la derecha: rueda sobre la cadera hasta que el costado toca la manta.
         if (h.acuesta) { const w = h.acuesta * k, [x, y, z] = r.cama, v = p.rz = -(PI / 2 - 0.05) * w; p.x = mezcla(p.x, x, w); p.z = mezcla(p.z, z, w); p.y = mezcla(p.y, y, w) - 0.215 * L * sin(v); p.echado = w; }
         else if (H.vuelca) { p.rz = H.vuelca; p.y += abs(H.vuelca) * 0.06 * L; }
@@ -253,10 +264,13 @@ export function tres({ alCambiar, viejos, vecino }) {
       // La trampilla se abre para que pasen y se cierra sola.
       const k = abierta(plan, seg);
       c.hojas.forEach((h, i) => { h.rotation.z = (i ? -1 : 1) * 2.05 * k; });
-      // La puerta de la bodega, igual: cerrada mientras no pasa nadie.
-      const e = entornada(plan, seg);
-      c.oscuro.visible = e > 0;
-      c.puertas.forEach((h, i) => { h.rotation.y = (i ? 1 : -1) * 1.95 * e; });
+      // Las dos puertas de la bodega, igual: cerradas mientras no pasa nadie. La del mar no se dibuja desde el pueblo, que la montaña la tapa.
+      for (const p of c.puertas) {
+        const e = entornada(plan, seg, p.cual);
+        p.oscuro.visible = e > 0;
+        p.quicio.visible = p.cual === 'bodega' || !ojo || ojo.z < 60;
+        p.hojas.forEach((h, i) => { h.rotation.y = (i ? 1 : -1) * 1.95 * e; });
+      }
       let cosas = null;
       alegria = tope(alegria + (fiesta ? dt : -dt) / 0.7);
       if (!fiesta && !alegria) brincan = -1; else if (brincan < 0) brincan = t;

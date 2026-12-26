@@ -22,16 +22,16 @@ const { values: o, positionals: [sale = 'hermanos.png'] } = parseArgs({ allowPos
 /** Las cámaras con las que se miran (LA-MONTANA §17). */
 const OJOS = { 'atajo-arriba': [23, 55, 38, 21.4, 45.2, 10.4, 32], cerca: [24.6, 49.5, 27, 24.4, 44.6, 12, 34], 'atajo-abajo': [-20, 9.6, 77, -12.6, 7.2, 52, 26], puerta: [-13.6, 9.4, 67, -13.4, 7.6, 53.5, 32], pesca: [40, 6.6, 114, 42.7, 2.5, 95.4, 27], vacia: [21.6, 48.6, 40, 22.2, 45.2, 9, 27], escalera: [10, 48, 30, 16, 41, 13.5, 36] };
 const N = (k) => Number(o[k]), [H, M = 0, S = 0] = o.hora.split(':').map(Number), t0 = H * 3600 + M * 60 + S, ojo = OJOS[o.ojo] ?? (o.ojo ? o.ojo.split(',').map(Number) : null);
-const entrada = `import { montar } from './montar.js'; import * as T from 'three'; import { momentoEn } from '../../app/static/fechas-3d.js'; import { conEllos, ratosDe } from '../../app/static/hermanos-3d.js'; import { otroDia } from '../../app/static/dia-3d.js';
+const entrada = `import { montar } from './montar.js'; import * as T from 'three'; import { momentoEn } from '../../app/static/fechas-3d.js'; import { dondeEstaElGato } from '../../app/static/gato.js'; import { conEllos, gatoCon, ratosDe } from '../../app/static/hermanos-3d.js'; import { otroDia } from '../../app/static/dia-3d.js';
 /** Lo que hay en la plaza a esa hora, como lo pide la app: el calendario de ese día, con ellos o sin ellos. */
-const elDia = (op, s, s0 = s) => { const C = window.libroCielo, h = s / 3600, ratos = op.sin ? [] : ratosDe(C, op.dia); return { ...(op.entero ? otroDia(op.dia, h) : { hoy: op.dia, hora: h }), turno: op.turno || conEllos(momentoEn(C, op.dia, h), ratos, h), meta: op.meta && s0 > op.t0 + 2 && s0 < op.t0 + 2 + { intermedia: 6, campamento: 24 }[op.meta] ? op.meta : op.meta === 'principal' && s0 > op.t0 + 2 && s0 < op.t0 + 14 ? op.meta : '', ...(op.sin ? {} : { hermanos: { ratos } }) }; };
+const elDia = (op, s, s0 = s) => { const C = window.libroCielo, h = s / 3600, ratos = op.sin ? [] : ratosDe(C, op.dia); return { ...(op.entero ? otroDia(op.dia, h) : { hoy: op.dia, hora: h }), gato: gatoCon(dondeEstaElGato(op.dia), ratos, h), turno: op.turno || conEllos(momentoEn(C, op.dia, h), ratos, h), meta: op.meta && s0 > op.t0 + 2 && s0 < op.t0 + 2 + { intermedia: 6, campamento: 24 }[op.meta] ? op.meta : op.meta === 'principal' && s0 > op.t0 + 2 && s0 < op.t0 + 14 ? op.meta : '', ...(op.sin ? {} : { hermanos: { ratos } }) }; };
 let v, turno = '', a, s, t = 100, c, blanco = null, de = 0;
 window.abre = async (an, al, op) => {
   c = document.createElement('canvas'); document.body.append(c); s = op.t0 - 4;
   v = await montar(c, { caja: () => [an, al], hora: 'dia', altitud: op.altitud, fijo: true, foto: false, doce: () => s, dia: elDia(op, s), alArmar: (x) => { a = x; } });
   avanza(4, op);
 };
-const avanza = window.avanza = (d, op) => { for (let n = Math.max(1, Math.round(d * 30)), i = 0; i < n; i++) { s += d / n; t += d / n; const q = elDia(op, Math.floor(s / 300) * 300, s), k = q.turno + q.meta; if (k !== turno) { if (turno) v.ponDia(q); turno = k; } if (op.sube && s > op.t0 + 2 && de === 0) { de = 1; v.sube(op.sube, 2600); } v.cuadro({ t, dt: d / n, ver: false, horas: [op.luz], ...(de ? {} : { altitud: op.altitud }) }); } };
+const avanza = window.avanza = (d, op) => { for (let n = Math.max(1, Math.round(d * 30)), i = 0; i < n; i++) { s += d / n; t += d / n; const q = elDia(op, Math.floor(s / 300) * 300, s), k = q.turno + q.meta + q.gato; if (k !== turno) { if (turno) v.ponDia(q); turno = k; } if (op.sube && s > op.t0 + 2 && de === 0) { de = 1; v.sube(op.sube, 2600); } v.cuadro({ t, dt: d / n, ver: false, horas: [op.luz], ...(de ? {} : { altitud: op.altitud }) }); } };
 window.pinta = (op) => {
   let q = {};
   if (op.sigue) {

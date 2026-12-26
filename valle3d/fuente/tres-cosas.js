@@ -191,7 +191,7 @@ const ARCO = { w: 1.6, h: 3.75 };
 export const GRADAS_BODEGA = [[-0.7, 1.2, 0.11], [1.2, 2, -0.35], [2, 2.75, -0.81], [2.75, 3.45, -1.24]];
 const arcada = (w, h) => { const s = new T.Shape(); s.moveTo(-w, -0.4); s.lineTo(w, -0.4); s.lineTo(w, h - w); s.absarc(0, h - w, w, 0, PI, false); return new T.ShapeGeometry(s, 16); };
 /** La bodega de la cabaña: por aquí se sale del atajo, ya de la talla de los vecinos. Un arco de piedra metido en la ladera y un farol (`luz`, su vidrio); sus dos hojas van aparte (`porton`). */
-export function bodega(m, luz) {
+export function bodega(m, luz, mar = false) {
   const az = semilla(77), { w: W, h: H } = ARCO, P = () => ['#9aa6a8', '#84959c', '#aab4b2', '#8c9a9c'][(az() * 4) | 0];
   for (const l of [-1, 1]) for (let i = 0; i < 4; i++) m.bloque(0.74 + az() * 0.12, 0.56, 1.1, P(), { x: l * (W + 0.36), y: 0.1 + i * 0.57, ry: az() * 0.08 - 0.04, r: 0.08 });
   for (let i = 0; i < 9; i++) { const a = ((i + 0.5) / 9) * PI; m.en({ x: cos(a) * (W + 0.36), y: H - W + sin(a) * (W + 0.36), rz: a - PI / 2 }, () => m.bloque(0.72, i === 4 ? 0.9 : 0.72, 1.1, i === 4 ? '#c3cbc6' : P(), { r: 0.08 })); }
@@ -199,8 +199,13 @@ export function bodega(m, luz) {
   for (const l of [-1, 1]) for (let i = 0; i < (l < 0 ? 4 : 2); i++) for (let j = 0; j < 5 - i * (l < 0 ? 1 : 2); j++) m.bloque(0.9, 0.56, 0.8, P(), { x: l * (W + 1.16 + i * 0.82), y: -0.3 + j * 0.56 + az() * 0.04, z: -0.12 + i * 0.16, ry: l * -0.16 * i + az() * 0.08, r: 0.09 });
   for (let i = 0; i < 13; i++) { const a = mezcla(0.02, 0.98, i / 12) * PI; m.pon(new T.IcosahedronGeometry(0.62 + az() * 0.3, 1), ['#4f9a48', '#62ad50', '#3f8a4a'][i % 3], { x: cos(a) * (W + 1.7), y: H - W - 0.5 + sin(a) * (W + 1.15), z: -0.62 - az() * 0.4, sy: 0.55 }); }
   m.pon(arcada(W + 0.1, H + 0.05), '#0e1219', { z: -0.62 });
+  // La del mar sale a la arena, sin gradas, y detrás la tapa una peña: ahí la montaña apenas empieza.
+  if (mar) {
+    for (const [x, y, z, r, a, h, b] of [[0, 0.6, -2.7, 2.5, 1.25, 1.62, 0.84], [-2.3, 0.2, -1.7, 1.5, 1.1, 1.3, 0.9], [2.4, 0.1, -1.8, 1.6, 1.05, 1.2, 0.9]]) m.pon(new T.IcosahedronGeometry(r, 2), '#7d828c', { x, y, z, sx: a, sy: h, sz: b, ry: x });
+    m.bloque(3.1, 1.2, 1.9, '#b9b7a4', { y: -0.49, z: 0.25, r: 0.07 });
+  }
   // Las gradas de la entrada, de losa, metidas en la ladera.
-  GRADAS_BODEGA.forEach(([a0, a1, y], i) => m.bloque(i ? 2.5 : 3.1, 1.5, a1 - a0 + 0.05, i % 2 ? '#a9a994' : '#b9b7a4', { x: i ? -0.62 : 0, y: y - 0.75, z: (a0 + a1) / 2, r: 0.07 }));
+  else GRADAS_BODEGA.forEach(([a0, a1, y], i) => m.bloque(i ? 2.5 : 3.1, 1.5, a1 - a0 + 0.05, i % 2 ? '#a9a994' : '#b9b7a4', { x: i ? -0.62 : 0, y: y - 0.75, z: (a0 + a1) / 2, r: 0.07 }));
   // El farol, colgado de la clave.
   m.tubo([[0, H + 0.5, 0.5], [0, H + 0.62, 0.9], [0, H + 0.36, 1.05]], 0.05, '#22323f', { n: 6 }).cil(0.2, 0.26, 0.1, '#22323f', { y: H + 0.2, z: 1.05, n: 8 });
   luz.cil(0.17, 0.15, 0.36, '#ffe3a0', { y: H - 0.04, z: 1.05, n: 8 });
