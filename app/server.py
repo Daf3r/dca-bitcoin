@@ -45,10 +45,10 @@ HIST_ESPERA_FALLO_S = 600   # tras un fallo de los exchanges, nadie reintenta en
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
-# (656) Los mapas: el valle de siempre y el reino de la montaña. **Quien no elige ve el primero**: cambiar el de la familia es darle la vuelta a esta línea (o
-# `MUNDO=` en el entorno, sin tocar nada). Lo que un mapa retrata distinto va en `static/<mapa>/` con el mismo nombre; lo que no esté ahí es igual en los dos.
-# Sus nombres y sus fotos para elegirlo están en `mapa.js: MAPAS`, en este mismo orden.
-MAPAS = ("valle", "reino")
+# (656) Los mapas salen de una sola lista, la que ve la persona: `static/mapa.js: MAPAS`. **Quien no elige ve el primero**; `MUNDO=` en el entorno pone otro sin
+# tocar nada. Lo que un mapa retrata distinto va en `static/<mapa>/` con el mismo nombre; lo que no esté ahí es igual en todos.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "mapa.js"), encoding="utf-8") as _lista:
+    MAPAS: tuple[str, ...] = tuple(re.findall(r"^  \{ id: '([a-z]+)', nombre: '", _lista.read(), re.M))
 COOKIE_MAPA = "__Host-mapa"  # (656) lo que eligió este aparato: solo el nombre de un mapa. No da ningún permiso
 MUNDO = os.environ.get("MUNDO") or MAPAS[0]
 if MUNDO not in MAPAS:
@@ -1201,7 +1201,7 @@ ESCRITURA = ("POST", "PUT", "DELETE", "PATCH")
 PUBLICAS = {"/healthz", "/login", "/api/login", "/api/login/codigo", "/api/estado"}  # entrar con un código es entrar (campamento 21B)
 # El código de la página no es secreto: módulos, estilos, fuentes e icono se sirven sin sesión.
 DIBUJOS_SVG = ("curvas", "relieve", "orillas", "tiendas")
-RECURSO_PUBLICO = re.compile(rf"/(?:[\w-]+\.js|reino\.bin|(?:inicio|entrada|styles|lente|tipos)\.css|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|grano)\.png|arranque-\d+x\d+\.jpg|(?:{'|'.join(DIBUJOS_SVG)})\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|insignias\.webp|(?:foto-(?:entrada|espera|porton)|porton-(?:hojas|marco))(?:-alta)?-(?:dia|tarde|noche|alba)\.webp|(?:osito-entrada|oso-[a-z-]+)\.webp|fonts/[\w.-]+)")
+RECURSO_PUBLICO = re.compile(rf"/(?:[\w-]+\.js|(?:{'|'.join(MAPAS)})\.bin|(?:inicio|entrada|styles|lente|tipos)\.css|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|grano)\.png|arranque-\d+x\d+\.jpg|(?:{'|'.join(DIBUJOS_SVG)})\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|insignias\.webp|(?:foto-(?:entrada|espera|porton)|porton-(?:hojas|marco))(?:-alta)?-(?:dia|tarde|noche|alba)\.webp|(?:osito-entrada|oso-[a-z-]+)\.webp|fonts/[\w.-]+)")
 
 
 # ------------------------------------------- registros estructurados, métricas y errores del navegador (ideas 95, 96, 74)
@@ -1581,7 +1581,7 @@ def elegir_mapa() -> Any:
     los siete días las que escribe la página."""
     cuerpo: Any = request.get_json(silent=True)
     mapa = cuerpo.get("mapa") if isinstance(cuerpo, dict) else None
-    if mapa not in MAPAS:
+    if not isinstance(mapa, str) or mapa not in MAPAS:
         return jsonify(error="Ese mapa no existe."), 400
     resp = jsonify(mapa=mapa, version=version_de(mapa))
     resp.set_cookie(COOKIE_MAPA, mapa, max_age=400 * 86400, path="/", secure=True, httponly=True, samesite="Lax")
@@ -1595,10 +1595,12 @@ def modulo(nombre: str) -> Any:
     return _servir_versionado(f"{nombre}.js", "text/javascript", _REF_JS, _cache_recurso())
 
 
-@app.get("/reino.bin")
-def mallas_del_reino() -> Any:
-    """(650) La peña del reino ya esculpida (valle3d/cuece.mjs). Es forma, no datos: la piden también las visitas, que no tienen sesión."""
-    return _servir_versionado("reino.bin", "application/octet-stream", None, _cache_recurso())
+@app.get("/<nombre>.bin")
+def mallas(nombre: str) -> Any:
+    """(650) La montaña de un mapa ya esculpida (valle3d/cuece.mjs). Es forma, no datos: la piden también las visitas, que no tienen sesión."""
+    if nombre not in MAPAS or not os.path.isfile(os.path.join(ESTATICOS, f"{nombre}.bin")):
+        return jsonify(error="No existe."), 404
+    return _servir_versionado(f"{nombre}.bin", "application/octet-stream", None, _cache_recurso())
 
 
 @app.get(f"/<any({','.join(DIBUJOS_SVG)}):nombre>.svg")

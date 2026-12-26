@@ -87,5 +87,19 @@ try {
     for (const n of orillas) assert.ok(n.alto >= h && n.corre === 'none' && n.ancho - 0.4 * Math.max(n.ancho, n.alto * 0.92) >= w / 2 - 1 && /nubes-\w+\.webp\?v=/.test(n.foto), `${w}×${h}: ${JSON.stringify(n)}`);
   }
   await cerrar();
+  // Los mapas que vienen: con ocho en la lista, las tarjetas caben a cada tamaño y con la letra grande, sin tocar nada más.
+  for (const [width, height] of [[320, 640], [390, 844], [1920, 1080]]) {
+    const q = await pagina(b, s.url, { width, height, config: { letra: 'muy-grande' } });
+    await q.p.route('**/mapa.js*', async (r) => { const t = await (await r.fetch()).text(); await r.fulfill({ contentType: 'text/javascript', body: t.replace(/ {2}\{ id: 'reino'.*\n/, (l) => l + ['Las islas del cielo', 'El mundo remendado', 'El volcán', 'La ceiba', 'La gran ola', 'La tortuga'].map((n) => l.replace('El reino de la montaña', n)).join('')) }); });
+    await q.abrir('/?motor=svg');
+    await abreApariencia(q.p);
+    const l = await q.p.$$eval('#dc-mapa button', (l) => l.map((e) => { const r = e.getBoundingClientRect(), f = /** @type {HTMLElement} */ (e.firstElementChild), t = /** @type {Element} */ (e.lastElementChild).getBoundingClientRect(); return { x: r.x, foto: (f.offsetParent === e ? /** @type {HTMLElement} */ (e).offsetTop : 0) + f.offsetTop, w: r.width, h: r.height, cabe: t.width <= r.width + 0.5 && t.bottom <= r.bottom + 0.5 }; }));
+    assert.equal(l.length, 8);
+    assert.ok(l.every((c, i) => i % 2 || Math.abs(c.foto - l[i + 1].foto) < 1), `de dos en dos y a la misma altura, a ${width}: ${JSON.stringify(l)}`);
+    const panel = await q.p.evaluate(() => { const e = /** @type {Element} */ (document.getElementById('dc-mapa')).getBoundingClientRect(); return [e.left, e.right, document.documentElement.scrollWidth - innerWidth]; });
+    assert.ok(l.every((c) => c.cabe && c.x >= panel[0] - 1 && c.x + c.w <= panel[1] + 1 && Math.abs(c.w - l[0].w) < 1) && panel[2] <= 0, `ocho mapas a ${width}: ${JSON.stringify(l)}`);
+    await q.foto(`ocho-mapas-${width}`);
+    await q.cerrar();
+  }
   console.log('OK el mapa se elige en Apariencia, las nubes lo cambian sin cortes y cada aparato recuerda el suyo');
 } finally { s.parar(); await b.close(); }

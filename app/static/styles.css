@@ -14855,7 +14855,7 @@ html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: 
 .dc-op-tema [aria-pressed="true"] i { outline: 3px solid var(--txt); outline-offset: 2px; }
 .d-cuenta .dc-op-tema button:focus-visible { outline-offset: 5px; }
 /* (656) El mapa: dos tarjetas por renglón, con su nombre entero. */
-.dc-op-mapa > div { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
+.dc-op-mapa > div { grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr)); align-items: start; }
 .dc-op-mapa i { background-position: 50% 40%; }
 .dc-op-mapa button span { max-width: 100%; border-radius: 14px; text-align: center; text-wrap: balance; }
 html:not([data-efectos="ninguno"]) .dc-op-mapa i { transition: transform var(--m-medio) var(--m-llega); }
@@ -14865,7 +14865,7 @@ html[data-letra="muy-grande"] .d-cuenta .dc-op button { min-width: 0; }
 html[data-letra="muy-grande"] .dc-op > div:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
 html[data-letra="muy-grande"] .d-cuenta .dc-pie > button { padding-inline: 12px; font-size: 0.875rem; }
 @media (max-width: 379px) {
-  .d-cuenta .dc-op button { padding: 6px 5px; font-size: 0.875rem; }
+  .d-cuenta .dc-op:not(.dc-op-tema) button { padding: 6px 5px; font-size: 0.875rem; }
   .d-cuenta .dc-op-tema button { min-width: 0; font-size: 0.8125rem; }
   .dc-op-tema button span { padding-inline: 6px; }
 }

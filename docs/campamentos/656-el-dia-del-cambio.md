@@ -5,7 +5,7 @@ Todo lo que hace falta para que la familia abra la app y vea el reino, **listo p
 ## Encenderlo y volver
 | Para | Qué se hace |
 |---|---|
-| Que la familia vea el reino | En `app/server.py`, `MAPAS = ("reino", "valle")`: la familia ve el primero. En ese mismo cambio va su entrada en «Qué hay de nuevo» |
+| Que la familia vea el reino | En `app/static/mapa.js: MAPAS`, el reino sube al primer renglón: la familia ve el primero. En ese mismo cambio va su entrada en «Qué hay de nuevo» |
 | Volver al valle sin esperar otra versión | `MUNDO=valle` en el `.env` del servidor y `docker compose up -d` |
 | Ver uno u otro en una pestaña, sin cambiar nada | `/?mundo=reino` o `/?mundo=valle`, como en el [650](650-los-mundos-del-valle.md) |
 
@@ -16,7 +16,8 @@ Todo lo que hace falta para que la familia abra la app y vea el reino, **listo p
 ## Cada aparato escoge el suyo
 «Tu cuenta» → Apariencia, **«Mapa»**: una tarjeta por mapa, con su foto y su nombre. Lo pidió el dueño después de probar el reino. Es de cada aparato, como el tema; quien no escoge ve el de la familia, también en la tele y en las visitas.
 
-![Las tarjetas y el cambio, en el teléfono y en la computadora](../pulido-visual/656/el-cambio.webp)
+![«Mapa» a 1920 y a 390, en claro y en oscuro](../pulido-visual/656/el-selector.webp)
+![El cambio, en la computadora y en el teléfono](../pulido-visual/656/el-cambio.webp)
 
 - **El orden**: `?mundo=` en la pestaña, luego lo que escogió el aparato y, al final, el servidor.
 - **Va en una cookie**, `__Host-mapa`, con el nombre del mapa y nada más: así el servidor ya sabe cuál es antes de mandar la página, y no se ve ni un instante la foto del otro. Es la única fuente; en `localStorage` no se guarda. No da ningún permiso ni queda en la auditoría. Si falta o trae otra cosa, sale el de la familia.
@@ -24,7 +25,7 @@ Todo lo que hace falta para que la familia abra la app y vea el reino, **listo p
 - **Cada mapa tiene su propio `?v=`** (`server.py: version_de`), así que cada foto tiene una dirección por mapa y ninguna caché puede dar la de otro. Lo que se pide sin versión depende de la cookie y lo dice (`Vary: Cookie`).
 - **El cambio no corta**: se cierran las nubes, la página nueva se pinta ya debajo de ellas y se abren cuando el valle está puesto (`nubes.js`). Mientras se cierran se va adelantando lo que hará falta. Con «Ninguno», directo; sin red, no se mueve nada y se dice.
 - Las nubes son tres piezas modeladas, una por luz (`valle3d/nubes.json`, `fuente/nubarron.js`), y las tarjetas, dos fotos (`mapas.json`). Las revela `mapas.py`.
-- **Un mapa nuevo** es una entrada en `server.py: MAPAS` y otra en `static/mapa.js: MAPAS`, en el mismo orden, y su `mapa-<nombre>.webp`.
+- **Un mapa nuevo es una línea en `static/mapa.js: MAPAS` y su foto**, `mapa-<nombre>.webp`: la tarjeta, la cookie, el servidor y lo que se baja salen de ahí. Lo suyo se busca por su nombre: `valle-3d-<nombre>.js`, `<nombre>.bin` y la carpeta `<nombre>/`. Con ocho mapas, las tarjetas siguen cabiendo.
 
 ## Lo que cada mapa retrata distinto
 Las fotos del reino están en `app/static/reino/`, **con el mismo nombre** que las de siempre. Quien pide `foto-vista-dia.webp?v=…` recibe la del mapa de esa versión y, si ahí no hay, la de siempre (`server.py: Libro.send_static_file`). Las del valle no se tocan ni se borran: hacen falta para volver.

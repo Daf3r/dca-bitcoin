@@ -32,11 +32,11 @@ try {
   // La peña no llega: ni valle a medias ni app rota; queda la foto del reino con «Tú» en su sitio.
   await p.route('**/reino.bin*', (r) => r.fulfill({ status: 503, body: '' }));
   await p.goto(`${s.url}/?mundo=reino`);
-  await p.waitForSelector('html[data-fija]:not([data-espera3d]):not([data-tresd]) .ff-yo', { state: 'attached' });
-  const queda = await p.evaluate(() => ({ foto: getComputedStyle(/** @type {Element} */ (document.getElementById('montana'))).backgroundImage, lienzo: document.querySelectorAll('.escena > .valle-3d').length, saldo: document.getElementById('v-sats')?.textContent }));
+  await p.waitForSelector('html[data-fija]:not([data-tresd]) .ff-yo', { state: 'attached' });
+  const queda = await p.evaluate(() => ({ foto: getComputedStyle(/** @type {Element} */ (document.getElementById('montana'))).backgroundImage, lienzo: document.querySelectorAll('.escena > .valle-3d').length }));
   assert.match(queda.foto, /\/foto-espera-[\w-]+\.webp/, 'queda su foto');
   assert.equal(queda.lienzo, 0, 'sin un lienzo vacío encima');
-  assert.match(queda.saldo ?? '', /\d/, 'y el saldo se ve');
+  await p.waitForFunction(() => /\d/.test(document.getElementById('s-sats')?.innerText ?? '')); // y el saldo se ve
   await cerrar();
   // (656) En el monitor, la cifra y su renglón se acaban antes de la montaña con cualquier importe: en el reino empieza unos 60 px a la izquierda del centro, y su bandera, unos 100.
   const mil = await servidor('mil');
@@ -62,7 +62,7 @@ try {
     const q = await pagina(b, s.url, { width: 390, height: 844, hora: 10, efectos }), baja = /** @type {string[]} */ ([]);
     q.p.on('request', (r) => { if (/\/(valle-3d|reino\.bin)/.test(r.url())) baja.push(r.url()); });
     await q.p.goto(`${s.url}/?mundo=reino`);
-    await q.p.waitForSelector('html[data-fija]:not([data-espera3d]):not([data-tresd])', { state: 'attached' });
+    await q.p.waitForSelector('html[data-fija]:not([data-tresd])', { state: 'attached' });
     await q.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats')?.innerText ?? ''));
     assert.match(await q.p.evaluate(() => getComputedStyle(/** @type {Element} */ (document.getElementById('montana'))).backgroundImage), /foto-espera-/, `${efectos}: la foto del reino`);
     assert.deepEqual(baja, [], `${efectos}: ni un byte del valle en 3D`);

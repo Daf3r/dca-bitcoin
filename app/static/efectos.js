@@ -122,19 +122,19 @@
     if (q.has('valle') || q.has('motor')) return q.get('valle') ?? '2d';
     try { return localStorage.getItem('libro.tresd'); } catch { return null; }
   }
-  // (650, 656) Qué mapa se ve en 3D: el que diga el servidor (`data-mundo`; sin él, el valle de siempre) o, en esta pestaña, el de `?mundo=reino` o
-  // `?mundo=valle`, que siguen al pasar al Modo ambiental o a la tele. Cada mapa es otro archivo y solo se baja el que toca.
-  const MAPAS = { reino: { valle: 'valle-3d-reino', mallas: '/reino.bin' } };
+  // (650, 656) Qué mapa se ve en 3D: el que diga el servidor (`data-mundo`; sin él, el valle de siempre) o, en esta pestaña, el que se pidió con `?mundo=`, que
+  // sigue al pasar al Modo ambiental o a la tele. Cada mapa es otro archivo, con su nombre, y solo se baja el que toca.
   const mapa = (() => {
-    let cual = new URLSearchParams(location.search).get('mundo');
+    const pide = new URLSearchParams(location.search).get('mundo');
+    let cual = raiz.dataset.mundo ?? 'valle';
     try {
-      if (cual) sessionStorage.setItem('libro.mundo', cual);
-      cual ??= sessionStorage.getItem('libro.mundo');
-    } catch { /* sin memoria, lo que diga la dirección */ }
-    cual ??= raiz.dataset.mundo;
-    if (!Object.hasOwn(MAPAS, cual ?? '')) return undefined;
+      if (pide === cual) sessionStorage.setItem('libro.mundo', cual);
+      else if (pide) sessionStorage.removeItem('libro.mundo'); // ese mapa no existe
+      cual = sessionStorage.getItem('libro.mundo') ?? cual;
+    } catch { /* sin memoria, lo que diga la página */ }
+    if (cual === 'valle') return undefined;
     raiz.dataset.mapa = cual; // para los estilos: su montaña no empieza donde la del valle
-    return MAPAS[cual];
+    return { valle: `valle-3d-${cual}`, mallas: `/${cual}.bin` };
   })();
   /** (656) El mapa al que se acaba de cambiar en esta pestaña, o nada. La página se pinta ya con las nubes cerradas; las abre nubes.js. */
   const cambio = (() => {
@@ -160,8 +160,8 @@
     const elegido = valleElegido();
     return raiz.dataset.efectos === 'todos' && !ahorraDatos && !raiz.dataset.sin && elegido !== '2d' && (elegido === '3d' || tarjeta());
   }
-  /** (656) Donde no hay 3D, el reino se ve en su foto y no en el dibujo, que es de otra montaña. `?motor=` y `?valle=2d` sí piden el dibujo. */
-  const conFoto = Boolean(mapa) && raiz.dataset.mundo === 'reino' && !/[?&](motor|valle)=/.test(location.search);
+  /** (656) Donde no hay 3D, un mapa se ve en su foto y no en el dibujo, que es de la montaña del valle. `?motor=` y `?valle=2d` sí piden el dibujo. */
+  const conFoto = Boolean(raiz.dataset.mundo) && raiz.dataset.mundo === raiz.dataset.mapa && !/[?&](motor|valle)=/.test(location.search);
   if (location.pathname !== '/login' && conFoto && !enTresD()) raiz.dataset.fija = raiz.dataset.espera3d = '';
   if (location.pathname !== '/login' && enTresD()) {
     raiz.dataset.espera3d = '';
