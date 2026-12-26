@@ -65,6 +65,16 @@ Todo sale del reloj; no se guarda nada.
 
 Con «esenciales» no hay luces ni hilos y todo lo demás sigue. Con «ninguno», una postura fija: la de sostener.
 
+## Qué no hay que romper
+
+- **Los aros son diez**, siempre: nacen de los brazos y vuelven a los brazos.
+- **De noche se ve uno solo**, y de 22:00 a 4:30 nadie más vuelve, salvo en la fiesta de una meta.
+- **Jueves y Viernes Santo**: nada de luces, ni compra ni meta que los mueva.
+- **La vuelta de los metales es de 40 segundos**: así a medianoche no brincan.
+- **La capucha del rey es la única pared** donde cae la sombra del que lleva el sol. Si se mueve el rey o cambia la capucha, se mira otra vez.
+- **El hueso de una pieza suelta** (`osos.js: molde`) depende de cuántos tenga el oso. Los trajes de «Tú» por mapa usan lo mismo: su `pon.mjs` va después de este y lo ajusta.
+- Si se mueve la pasarela, el globo o las cabinas, hay que volver a mirar los puestos (`PUESTOS` y `TOCA`).
+
 ## Medido
 
 - **Peso** de los tres con sus efectos, ya simplificados como en la app: 49,125 triángulos y 7 llamadas a 1920, de día y de noche; 40,328 y 7 en el teléfono. Topes: 60 mil y 9. La escena entera queda en 1.58 millones a 1920.

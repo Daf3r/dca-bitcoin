@@ -119,14 +119,14 @@ const ORO_S = metal('#a8640a', '#e2940f', '#ffba22', '#ffe684'), ORO_SB = metal(
 /** La melena: rubia, con volumen y toda echada hacia atrás; pasa por detrás de las orejas y cae hasta los hombros. La cara, las mejillas y la capa quedan a la vista. */
 function melenaS(m) {
   m.hueso = CABEZA;
-  const K = careta({ g: 2.4, hocico: null, bulto: (d) => { const e = Math.asin(tope(d.y, -1, 1)), a = Math.atan2(d.x, d.z); return 2.4 * paso(0.4, 1.1, e) + 0.5 * Math.sin(d.x * 21) * paso(0.5, 0.9, e) + 2 * paso(1.3, 2, Math.abs(a)) * (1 - paso(0.6, 1.1, e)); } });
-  // La frente, despejada y con entradas; la patilla, corta y recta, en escuadra; detrás, todo pelo.
-  const nace = (x, y, z) => { const a = Math.atan2(x, z), b = Math.abs(a), l = b < 0.62 ? 91 - 2.2 * Math.exp(-((a / 0.14) ** 2)) + 1.6 * Math.exp(-(((b - 0.4) / 0.16) ** 2)) : b < 1.16 ? mezcla(92, 65, paso(0.95, 1.16, b)) : b < 1.34 ? 65 + 6 * paso(1.2, 1.34, b) : mezcla(71, 54, paso(1.5, 1.85, b)); return l - y; };
+  const K = careta({ g: 2.4, hocico: null, bulto: (d) => { const e = Math.asin(tope(d.y, -1, 1)), a = Math.atan2(d.x, d.z); return 2.4 * paso(0.4, 1.1, e) + 0.5 * Math.sin(d.x * 21) * paso(0.5, 0.9, e) + 2 * paso(1.3, 2, Math.abs(a)) * (1 - paso(0.6, 1.1, e)) - 2 * (1 - paso(0.72, 0.98, e)) * (1 - paso(0.9, 1.25, Math.abs(a))); } }); // en la frente nace pegada a la piel
+  // La frente, despejada, con el nacimiento en una sola curva por debajo de las ondas: así entre una y otra se ve pelo y no piel. La patilla, corta y recta, en escuadra; detrás, todo pelo.
+  const nace = (x, y, z) => { const a = Math.atan2(x, z), b = Math.abs(a), l = b < 1.16 ? mezcla(88.5 + 1.5 * Math.exp(-(((b - 0.52) / 0.24) ** 2)), 65, paso(0.92, 1.16, b)) : b < 1.34 ? 65 + 6 * paso(1.2, 1.34, b) : mezcla(71, 54, paso(1.5, 1.85, b)); return l - y; };
   m.sin(() => K.malla(m, RUB, { az: [-Math.PI, Math.PI], el: [-0.55, 1.5], nu: 62, nv: 20, queda: nace }));
   // Hacia atrás: ondas anchas que se levantan en la frente y bajan por la coronilla. Van sin contorno, para que se lean como una sola melena.
   m.sin(() => {
-    for (const [f, t0, t1, alto, g, tu, c] of [[-0.64, 0.98, 2.6, 2, 5.4, 0.1, RUB], [-0.36, 0.88, 2.8, 4.2, 7, 0.05, RUB_M], [-0.03, 0.84, 2.9, 5.6, 7.6, 0, RUB], [0.31, 0.88, 2.8, 4.4, 7, -0.04, RUB_M], [0.61, 0.98, 2.6, 2.2, 5.4, -0.1, RUB]]) m.tubo(hebra(K, f, t0, t1, alto, tu), tabla([[0, 1.4], [0.14, g * 0.8], [0.42, g], [0.8, g * 0.8], [1, 0.6]]), c, { n: 9, tramos: 13 });
-    for (const [f, tu] of [[-0.5, 0.08], [-0.19, 0.02], [0.14, -0.02], [0.46, -0.08]]) m.tubo(hebra(K, f, 0.92, 2.7, 5.2, tu), (t) => 0.8 * Math.sin(Math.PI * (0.06 + 0.88 * t)), RUB_O, { n: 4, tramos: 13 });
+    for (const [f, t0, t1, alto, g, tu, c] of [[-0.64, 1.1, 2.6, 2, 5.4, 0.1, RUB], [-0.36, 0.97, 2.8, 4.2, 7, 0.05, RUB_M], [-0.03, 0.93, 2.9, 5.6, 7.6, 0, RUB], [0.31, 0.97, 2.8, 4.4, 7, -0.04, RUB_M], [0.61, 1.1, 2.6, 2.2, 5.4, -0.1, RUB]]) m.tubo(hebra(K, f, t0, t1, alto, tu), tabla([[0, 1.4], [0.14, g * 0.8], [0.42, g], [0.8, g * 0.8], [1, 0.6]]), c, { n: 9, tramos: 13 });
+    for (const [f, tu] of [[-0.5, 0.08], [-0.19, 0.02], [0.14, -0.02], [0.46, -0.08]]) m.tubo(hebra(K, f, 1.06, 2.7, 5.2, tu), (t) => 0.8 * Math.sin(Math.PI * (0.06 + 0.88 * t)), RUB_O, { n: 4, tramos: 13 });
   });
   // De las sienes a la nuca, una sola caída con sus ondas: se hincha a media altura, se recoge en el cuello y acaba en puntas anchas, vueltas hacia afuera en el hombro.
   const A0 = 1.66, S = (a, y, k) => { const h = tope((y - 71) / 26.5, -1, 1), q = Math.max(Math.sqrt(1 - Math.min(0.999, h * h)), 0.93); return [Math.sin(a) * (30.2 * q + k), y, Math.cos(a) * (27.2 * q + k)]; };

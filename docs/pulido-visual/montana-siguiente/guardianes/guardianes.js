@@ -161,7 +161,7 @@ export function guardianes() {
     // Los gestos. El de una compra: recogen las manos, empujan los tres a la vez y le hacen una venia a «Tú». El de una meta: alzan los brazos, y los aros y el metal les hacen corona; se repite mientras dure la fiesta.
     const uc = G.compra ?? (deUna ? 99 : t - tCompra), um = G.meta ?? (!meta ? 99 : deUna ? 5 : ronda(t - tMeta, META)), vivo = 1 - cal;
     const recoge = entre(uc, 0, 0.6, 0.75, 1.2) * vivo, empuja = entre(uc, 0.8, 1.3, 2.1, 3.3) * vivo, saluda = max(entre(uc, 2.9, 3.6, 4.5, COMPRA), entre(um, 9.6, 10.4, 12.2, 13.2)) * vivo, alza = entre(um, 0.2, 2, 7.6, 9.4) * vivo;
-    GE.set(uc < 5 ? tope((uc - 1) / 2.6) : 0, um < 9 ? tope((um - 1.4) / 5.6) : 0);
+    GE.set(uc < 5 && cal < 0.5 ? tope((uc - 1) / 2.6) : 0, um < 9 && cal < 0.5 ? tope((um - 1.4) / 5.6) : 0);
     // Quién está, cuánto descansa cada uno y cuánto le toca cargar a los demás.
     const noche = esDeNoche(h) && !meta, toca = deGuardia(dia.hoy, h), c = deUna && G.seg === undefined ? SOSTIENE : ronda(seg, VUELTA_A);
     const kAros = max(aroEn(c), tope((uc - 0.9) / 1) * (1 - tope((uc - 3.4) / 1.8)));
@@ -200,7 +200,7 @@ export function guardianes() {
         const k = max(kAros * (1 - o.desc) * vivo, tope(alza * 1.2), vuelo * 1.2), A = PA[2].y < -90 ? PA[2].set(p[0], p[1] + 5, p[2]) : PA[2], largo = H.subVectors(apunta(0, A, ojo, R, pie, TO[0]), A).length(), fin = tope(largo / (ALTO / 100), 60, 280);
         H.divideScalar(largo); L.crossVectors(H, F).normalize(); Z.copy(H).addScaledVector(F, -0.62).normalize(); // de cara a quien mira: así se ven redondos y no de canto
         for (const v of [H, L, Z]) v.applyAxisAngle(ARRIBA, -o.gira);
-        const prende = max(tope((c - 0.7) / 1.9) * (1 - tope((c - 21.2) / 1.9)) * (1 - o.desc) * vivo, tope(uc / 0.7) * (1 - tope((uc - 4.6) / 0.8)), alza, vuelo);
+        const prende = max(tope((c - 0.7) / 1.9) * (1 - tope((c - 21.2) / 1.9)) * (1 - o.desc) * vivo, tope(uc / 0.7) * (1 - tope((uc - 4.6) / 0.8)) * vivo, alza, vuelo);
         // La plancha sale de la manga cuando él se acerca, y se queda en su sitio.
         let placa = null; if (o.k < 1) { const sal = 1 - paso(0.08, 0.5, o.k); placa = M.compose(D.set(casa[0] + LADO[0] * 5.4 * sal, casa[1] - 0.5 * sal, casa[2] + LADO[1] * 5.4 * sal), QA.setFromAxisAngle(ARRIBA, ry), M1.setScalar(ALTO / 100)); j.updateMatrix(); placa.premultiply(M2.copy(j.matrix).invert()); }
         const listo = max(entre(c, 1.4, 2.6, 2.9, 3.9), 0.7 * entre(c, 16.4, 17.8, 20, 21.4)) * (1 - max(recoge, empuja)), floja = (paso(20.6, 22.2, c) + 1 - paso(1.2, 2.4, c)) * (1 - max(recoge, empuja));
