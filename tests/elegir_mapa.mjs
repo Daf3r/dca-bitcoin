@@ -93,12 +93,13 @@ try {
     await q.p.route('**/mapa.js*', async (r) => { const t = await (await r.fetch()).text(); await r.fulfill({ contentType: 'text/javascript', body: t.replace(/ {2}\{ id: 'reino'.*\n/, (l) => l + ['Las islas del cielo', 'El mundo remendado', 'El volcán', 'La ceiba', 'La gran ola', 'La tortuga'].map((n) => l.replace('El reino de la montaña', n)).join('') + l.replace('El reino de la montaña', 'El que falta').replace(' }', ', obra: true }')) }); });
     await q.abrir('/?motor=svg');
     await abreApariencia(q.p);
-    const l = await q.p.$$eval('#dc-mapa button', (l) => l.map((e) => { const r = e.getBoundingClientRect(), f = /** @type {HTMLElement} */ (e.firstElementChild), t = /** @type {Element} */ (e.lastElementChild).getBoundingClientRect(); return { x: r.x, foto: (f.offsetParent === e ? /** @type {HTMLElement} */ (e).offsetTop : 0) + f.offsetTop, w: r.width, h: r.height, cabe: t.width <= r.width + 0.5 && t.bottom <= r.bottom + 0.5 }; }));
+    // Todo de una vez, y con la ventana ya quieta: mientras se abre, sus tarjetas se corren.
+    await q.p.waitForFunction(() => { const e = document.getElementById('dc-mapa')?.closest('dialog'); return e && !e.getAnimations({ subtree: true }).some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity); });
+    const [l, panel] = await q.p.$$eval('#dc-mapa button', (l) => [l.map((e) => { const r = e.getBoundingClientRect(), f = /** @type {HTMLElement} */ (e.firstElementChild), t = /** @type {Element} */ (e.lastElementChild).getBoundingClientRect(); return { x: r.x, foto: (f.offsetParent === e ? /** @type {HTMLElement} */ (e).offsetTop : 0) + f.offsetTop, w: r.width, h: r.height, cabe: t.width <= r.width + 0.5 && t.bottom <= r.bottom + 0.5 }; }), ((e) => [e.left, e.right, document.documentElement.scrollWidth - innerWidth])(/** @type {Element} */ (document.getElementById('dc-mapa')).getBoundingClientRect())]);
     assert.equal(l.length, 8);
     assert.ok(!(await q.p.innerText('#dc-mapa')).includes('El que falta'), 'el que está en obra no se ofrece');
     assert.ok(l.every((c, i) => i % 2 || Math.abs(c.foto - l[i + 1].foto) < 1), `de dos en dos y a la misma altura, a ${width}: ${JSON.stringify(l)}`);
-    const panel = await q.p.evaluate(() => { const e = /** @type {Element} */ (document.getElementById('dc-mapa')).getBoundingClientRect(); return [e.left, e.right, document.documentElement.scrollWidth - innerWidth]; });
-    assert.ok(l.every((c) => c.cabe && c.x >= panel[0] - 1 && c.x + c.w <= panel[1] + 1 && Math.abs(c.w - l[0].w) < 1) && panel[2] <= 0, `ocho mapas a ${width}: ${JSON.stringify(l)}`);
+    assert.ok(l.every((c) => c.cabe && c.x >= panel[0] - 1 && c.x + c.w <= panel[1] + 1 && Math.abs(c.w - l[0].w) < 1) && panel[2] <= 0, `ocho mapas a ${width}: ${JSON.stringify([panel, l])}`);
     await q.foto(`ocho-mapas-${width}`);
     await q.cerrar();
   }
