@@ -1,6 +1,6 @@
 // (672) Dónde viven y a dónde van los tres hermanos en el valle de siempre: su nieve, el atajo, los caminos y lo que hace cada uno en cada rato. Otro mapa trae el suyo (`<mundo>/tres-lugares.js`), con los
 // mismos nombres. Quién va a qué hora y cómo se pasa de un rato a otro lo resuelve `tres-plan.js`; mover los cuerpos y las cosas, `tres.js`.
-import { suelo } from './camina.js';
+import { paseo, suelo } from './camina.js';
 import { TOMA as V } from './gestos.js';
 import { ESCUELA } from './escuela.js';
 import { MUELLE } from './laguna-plano.js';
@@ -10,6 +10,7 @@ import { enLargo, largos } from './terreno.js';
 import { escalera, GRADAS_BODEGA } from './tres-cosas.js';
 import { deNoche } from './tres-noche.js';
 import { PISO } from './pueblo.js';
+import { sitios as faroles } from './postes.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { abs, atan2, cos, floor, hypot, max, min, sin, PI } = Math;
@@ -51,8 +52,8 @@ export const pisoAbajo = (x, z) => {
 };
 /** Si por ahí pasan las hojas de una puerta: 'bodega' o, la del mar, 'postigo'. */
 export const enPuerta = (x, z) => { const m = z < -20, dx = x - BX, dz = z - BZ, [a, l] = m ? porElMar(x, z) : [dx * sin(BR) + dz * cos(BR), dx * cos(BR) - dz * sin(BR)]; return a > -2.2 && a < 2.7 && abs(l) < 2.6 ? (m ? 'postigo' : 'bodega') : ''; };
-/** Si ese punto ya queda dentro de la bodega, donde no se ve. */
-export const dentroDe = (x, z) => { const m = z < -20, dx = x - BX, dz = z - BZ, [a, l] = m ? porElMar(x, z) : [dx * sin(BR) + dz * cos(BR), dx * cos(BR) - dz * sin(BR)]; return a < -0.75 && abs(l) < 1.8; };
+/** Si ese punto ya queda donde no se ve: dentro de la bodega o detrás de las casas. */
+export const dentroDe = (x, z) => { const m = z < -20, dx = x - BX, dz = z - BZ, [a, l] = m ? porElMar(x, z) : [dx * sin(BR) + dz * cos(BR), dx * cos(BR) - dz * sin(BR)]; return (a < -0.75 && abs(l) < 1.8) || hypot(x - DETRAS[0], z - DETRAS[1]) < 0.3; };
 
 /**
  * El atajo. `frente`: desde dónde se brinca a la trampilla; `llegan`: por dónde camina cada quien hasta ahí desde donde esté; `dentro`: el fondo de la bodega; `salen`: dónde se para cada uno al salir, a sacudirse la nieve,
@@ -68,7 +69,9 @@ export const MAR = { dentro: enPostigo(-1.3), puerta: [enPostigo(0.6), enPostigo
 export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], guia: [[22.8, 13.7]] };
 
 /** Los cruces y las puertas de cada sitio, y los caminos entre unos y otros, medidos para rodear lo que hay. Al revés, los mismos. */
-const CRUCES = { bodega: [-13.4, 60.4], prado: [6, 104.7], milpa: [20, 105.4], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], arranque: [-18.4, 103.2], puestoFruta: [-27.2, 100.4] };
+/** (679) Detrás de las casas del fondo, donde nadie los ve: si «Tú» está junto a la bodega no usan su puerta, que ahí les saldría encima. */
+export const DETRAS = [-33.6, 87];
+const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], milpa: [20, 105.4], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], arranque: [-18.4, 103.2], puestoFruta: [-27.2, 100.4] };
 const CAMINOS = [
   ['bodega', 'prado', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.5, 97], [2.6, 103.4]],
   ['prado', 'milpa', [10, 104.9]], ['prado', 'loma', [5.4, 99]], ['milpa', 'loma'],
@@ -79,7 +82,7 @@ const CAMINOS = [
   ['patio', 'calle', [-18, 78.5], [-18.5, 78], [-20, 78.5], [-20.5, 79], [-21.5, 78], [-23, 75]], ['calle', 'cartero', [-40.6, 72.9]],
   ['cartero', 'callejon'], ['callejon', 'calle', [-38.5, 82]], ['callejon', 'comen', [-37.7, 88.6], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
   ['comen', 'arranque', [-35.4, 100.8], [-32, 103.6], [-26.5, 104.7], [-21.8, 104.2]], ['comen', 'siesta', [-35.4, 100.8]], ['siesta', 'paquete', [-30.6, 104.9]], ['paquete', 'arranque', [-22.4, 106.9], [-20, 106.3]], ['puestoFruta', 'arranque', [-23.6, 103], [-20.6, 103.7]],
-  ['callejon', 'bodega', [-33.6, 87], [-17, 85], [-10, 72.5], [-11.5, 66.5]],
+  ['callejon', 'bodega', [-33.6, 87], [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'callejon'], ['detras', 'patio', [-17, 85]],
 ];
 const mide = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
 /** El camino más corto de un sitio a otro, por los cruces. */
@@ -102,6 +105,51 @@ export const llegada = (de, a) => ({ ...RATOS[a], ...RATOS[a]?.desde?.[de] });
 export function caminoDe(de, a, q) {
   const { llega = a, entra = [], directo } = llegada(de, a), cruce = RATOS[de]?.cruce;
   return [...(RATOS[de]?.sale?.[q] ?? []), ...(directo ? [] : porCruces(cruce?.[q] ?? cruce ?? de, llega[q] ?? llega)), ...(Array.isArray(entra) ? entra : entra[q])];
+}
+
+/** ¿Está «Tú», en el metro `tu`, a menos de quince de la puerta de la bodega? Entonces entran y salen por detrás de las casas. */
+export const porDetras = (tu) => { const [x, z] = enCamino(tu); return hypot(x - BX, z - BZ) < 15; };
+/** Lo que ocupan «Tú» y el guía, con aire; y lo que se abren de más si por ahí hay un poste. */
+const RODEA = 3.95, ABRE = [0, 0.3, 0.6, 0.9, 1.2, 1.5], POSTE = 1.1;
+let postes = null;
+const alPoste = (x, z) => (postes ??= faroles()).reduce((m, f) => min(m, hypot(f.x - x, f.z - z)), 9);
+/** Ese camino, pero dándole la vuelta a «Tú» si pasa por donde está parado. `P`: [[x, z]…]. */
+export function rodea(P, tu) {
+  let mejor = null;
+  // Primero por el lado por el que ya iban; si por ahí no caben, por el otro.
+  for (const [mas, otro] of [false, true].flatMap((o) => ABRE.map((m) => [m, o]))) {
+    const Q = daLaVuelta(P, tu, RODEA, RODEA + mas, otro);
+    if (Q === P) return P;
+    const [x0, z0] = enCamino(tu), aire = paseo(Q, 1.3), cabe = Array.from({ length: Math.ceil(aire.largo / 0.2) }, (_, i) => aire.punto(i * 0.2)).reduce((m, [x, z]) => (hypot(x - x0, z - z0) < RODEA + 2.5 ? min(m, alPoste(x, z)) : m), POSTE);
+    if (!mejor || cabe > mejor.cabe + (otro ? 0.25 : 0.02)) mejor = { Q, cabe };
+    if (cabe >= POSTE) break;
+  }
+  return mejor.Q;
+}
+function daLaVuelta(P, tu, roza, RODEA, otro) {
+  const [x0, z0] = enCamino(tu), dista = ([x, z]) => hypot(x - x0, z - z0), l = [];
+  for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]], n = max(1, Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) / 0.4)); for (let k = 0; k < n; k++) l.push([mezcla(a[0], b[0], k / n), mezcla(a[1], b[1], k / n), k ? 0 : 1]); }
+  l.push([...P.at(-1), 1]);
+  if (!l.some((p) => dista(p) < roza)) return P;
+  let i = l.findIndex((p) => dista(p) < RODEA);
+  if (i < 0 || dista(l[0]) < RODEA || dista(l.at(-1)) < RODEA) return P;
+  const Q = [];
+  for (let j = 0; i >= 0; ) {
+    let k = i;
+    while (dista(l[k]) < RODEA) k++;
+    // Por el lado por el que ya iba a pasar.
+    const a = atan2(l[i][0] - x0, l[i][1] - z0), m = l.slice(i, k).reduce((p, q) => (dista(q) < dista(p) ? q : p)), c = (l[k][0] - l[i][0]) * (m[1] - z0) - (l[k][1] - l[i][1]) * (m[0] - x0);
+    let d = atan2(l[k][0] - x0, l[k][1] - z0) - a;
+    while (d <= 0) d += 2 * PI;
+    if ((abs(c) > 0.4 ? c < 0 : d > PI) !== otro) d -= 2 * PI;
+    Q.push(...l.slice(j, i).filter((p) => p[2]));
+    const n = max(2, Math.round(abs(d) / 0.45));
+    for (let u = 0; u <= n; u++) Q.push([x0 + sin(a + (d * u) / n) * RODEA, z0 + cos(a + (d * u) / n) * RODEA]);
+    j = k;
+    i = l.findIndex((p, u) => u > k && dista(p) < RODEA);
+    if (i < 0) Q.push(...l.slice(j).filter((p) => p[2]));
+  }
+  return Q.map(([x, z]) => [x, z]);
 }
 
 // ── A saludar a «Tú»: por su escalera y por el camino ──

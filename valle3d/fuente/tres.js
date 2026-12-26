@@ -209,7 +209,8 @@ export function tres({ alCambiar, viejos, vecino }) {
     if (salta || (estrena && !ahi)) { if (tu !== planTu || corrido) replantea(tu); estrena = !para; return; }
     estrena = false;
     if (abs(tu - planTu) < 0.05 && !corrido) return;
-    if (!ocupados) { if (para) replantea(tu); return; }
+    // Quien ya va de camino termina de llegar: cambiarle la ruta a medio paso sería un salto.
+    if (!ocupados) { if (para && !plan.viajes.some(([a, b]) => seg > a - 1 && seg < b + 1)) replantea(tu); return; }
     if (!ahi) return;
     const antes = planLejos ?? separa(planTu);
     if (!antes) return;
