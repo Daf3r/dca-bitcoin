@@ -54,7 +54,9 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 
 **Todas las de un mapa, de una vez** ([656](../docs/campamentos/656-el-dia-del-cambio.md)): `MUNDO=reino node todas.mjs <carpeta> --a-la-vez 2` hace los PNG de todas las listas (`--de tomas,libro`, unas pocas) y `MUNDO=reino python3 todas.py <carpeta>` los revela y guarda en `app/static/reino/` solo los que cambian (`--solo laminas.py` repite un paso; `--mira` no guarda nada). `SOLO='<nombre>'` repite una toma. Una que en un mapa pide otro encuadre va en `tomas-<mapa>.json`; una que se mueve, en `vivas-<mapa>.json`. Para que un oso lleve en una foto lo mismo que en la plaza, `"que": "mano:paraguas"`; para que levante los brazos aunque lleve algo, `"enAlto"`.
 
-`utileria.js`, `retrato.js`, `bosque.js`, `cerros.js`, `cumbres.js`, `calles.js`, `galeria.js`, `mostrador.js`, `luna.js`, `reloj.js`, `farolitos-lago.js` y `porton.js` son solo para fotos: no entran en `valle-3d.js`.
+**Las tarjetas de «Mapa» y las nubes del cambio** (656): `node postales.mjs mapas.json <carpeta>/valle`, lo mismo con `MUNDO=reino` en `<carpeta>/reino`, `node retratos.mjs nubes.json <carpeta>` y `python3 mapas.py <carpeta>`.
+
+`utileria.js`, `retrato.js`, `nubarron.js`, `bosque.js`, `cerros.js`, `cumbres.js`, `calles.js`, `galeria.js`, `mostrador.js`, `luna.js`, `reloj.js`, `farolitos-lago.js` y `porton.js` son solo para fotos: no entran en `valle-3d.js`.
 
 ## Revisión de un modelo
 

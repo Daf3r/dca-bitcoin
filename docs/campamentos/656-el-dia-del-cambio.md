@@ -13,8 +13,21 @@ Todo lo que hace falta para que la familia abra la app y vea el reino, **listo p
 - **Nada se queda a medias en los aparatos**: el mapa entra en la huella de la versión, así que al cambiar se piden de nuevo las hojas y los módulos. Las fotos también, porque llevan su huella.
 - **Las pruebas siguen con el valle de hoy** (`servidor_prueba.py` y `test_api.py` ponen `MUNDO=valle` si nadie dice otra cosa). El reino tiene las suyas: `el_reino.mjs`, `la_subida.mjs` y `la_foto_fija.mjs`.
 
+## Cada aparato escoge el suyo
+«Tu cuenta» → Apariencia, **«Mapa»**: una tarjeta por mapa, con su foto y su nombre. Lo pidió el dueño después de probar el reino. Es de cada aparato, como el tema; quien no escoge ve el de la familia, también en la tele y en las visitas.
+
+![Las tarjetas y el cambio, en el teléfono y en la computadora](../pulido-visual/656/el-cambio.webp)
+
+- **El orden**: `?mundo=` en la pestaña, luego lo que escogió el aparato y, al final, el servidor.
+- **Va en una cookie**, `__Host-mapa`, con el nombre del mapa y nada más: así el servidor ya sabe cuál es antes de mandar la página, y no se ve ni un instante la foto del otro. Es la única fuente; en `localStorage` no se guarda. No da ningún permiso ni queda en la auditoría. Si falta o trae otra cosa, sale el de la familia.
+- **La pone el servidor** (`POST /api/mapa`) y no la página, porque Safari borra a los siete días las que escribe una página. Vale también para un lector y con `SOLO_LECTURA`.
+- **Cada mapa tiene su propio `?v=`** (`server.py: version_de`), así que cada foto tiene una dirección por mapa y ninguna caché puede dar la de otro. Lo que se pide sin versión depende de la cookie y lo dice (`Vary: Cookie`).
+- **El cambio no corta**: se cierran las nubes, la página nueva se pinta ya debajo de ellas y se abren cuando el valle está puesto (`nubes.js`). Mientras se cierran se va adelantando lo que hará falta. Con «Ninguno», directo; sin red, no se mueve nada y se dice.
+- Las nubes son tres piezas modeladas, una por luz (`valle3d/nubes.json`, `fuente/nubarron.js`), y las tarjetas, dos fotos (`mapas.json`). Las revela `mapas.py`.
+- **Un mapa nuevo** es una entrada en `server.py: MAPAS` y otra en `static/mapa.js: MAPAS`, en el mismo orden, y su `mapa-<nombre>.webp`.
+
 ## Lo que cada mapa retrata distinto
-Las fotos del reino están en `app/static/reino/`, **con el mismo nombre** que las de siempre. Quien pide `foto-vista-dia.webp` recibe la de su mapa y, si ahí no hay, la de siempre (`server.py: Libro.send_static_file`). Las del valle no se tocan ni se borran: hacen falta para volver.
+Las fotos del reino están en `app/static/reino/`, **con el mismo nombre** que las de siempre. Quien pide `foto-vista-dia.webp?v=…` recibe la del mapa de esa versión y, si ahí no hay, la de siempre (`server.py: Libro.send_static_file`). Las del valle no se tocan ni se borran: hacen falta para volver.
 
 `static/reino/medidas.css` lleva lo que mide otra cosa porque sale de su propia foto (las láminas del libro y las capas de «El pueblo»). El servidor lo añade al final de los estilos.
 
@@ -53,7 +66,7 @@ MUNDO=reino python3 todas.py <carpeta> [--mira]       # los revela y guarda solo
 
 En las fotos del valle de hoy se repitió solo lo que estaba mal; lo demás es lo mismo que había.
 
-Y uno de encuadre: el mes de la flor salía sin su árbol rosado, porque en el reino está en otro sitio. Ahora los oseznos y la abuela posan junto a él.
+Y cuatro de encuadre, porque en el reino las cosas están en otro sitio: el mes de la flor y el árbol familiar del Anuario salían sin su árbol rosado, el cartero le tapaba la cara a la abuela en el diario, y el perro y los pericos quedaban cortados o muy lejos.
 
 ### Cuántas son y cuánto pesan
 **627 fotos, 42 MB** en el repositorio; la app tiene 974 en total. Cada quien baja solo las de su mapa y solo las que mira. Al abrir la app por primera vez, comprimido, con 52 compras:
@@ -81,6 +94,7 @@ De la revisión del 655: a cuatro vecinos **el palo del paraguas les cruzaba la 
 Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 cm más abajo y ella se paró un poco más atrás: el osezno, al levantarse, ya no la roza.
 
 ## Cómo se comprueba
+- `node tests/elegir_mapa.mjs`: las tarjetas, ir y volver, la cookie, qué fotos se piden, la entrada sin sesión, sin red, con «Ninguno», y que las nubes lo tapan todo a cada tamaño.
 - `node tests/la_foto_fija.mjs`: sin 3D, cada tamaño ve la foto de su hora; ni el dibujo ni un byte del 3D; «Tú» sube con el saldo; la tele y la película van con ella.
 - `tests/test_api.py`: cada mapa sirve su foto, lo que no cambia sale de la carpeta de siempre, nada se escapa de ella, y un nombre que no existe da el de la familia.
 - `node valle3d/caras.mjs --todo` en todas las escenas, con el paraguas y los sombreros ya contados: solo queda la fila de la calabiuza, que pasa por delante del músico. La lluvia y la siesta, también en el reino.

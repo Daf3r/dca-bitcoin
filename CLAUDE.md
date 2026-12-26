@@ -116,7 +116,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - **Escena por capas** (`montana.js: enCapas`): en cada fotograma solo cambia `transform` u `opacity` de una capa o de un elemento HTML; mover un `<g>` dentro de un SVG repinta todo en Safari. Lo que cruza el valle va en su propio `<svg>` pequeño.
 - **Una animación infinita corre solo cuando su pieza se ve** y se para al deslizar. Una sola escena viva a la vez. [38b]
 - **El paisaje no se convierte en imágenes** (medido y decidido en el 67c), con una excepción: en el reino, donde no hay 3D se ve su foto con «Tú» y las cifras encima. [656]
-- **El mapa que ve la familia lo decide el servidor** (`server.py: MAPAS`, el primero). Lo que un mapa retrata distinto va en `static/<mapa>/` con el mismo nombre: una foto nueva que enseñe el valle se hace en los dos (`valle3d/todas.mjs` y `todas.py`). [656]
+- **El mapa que ve la familia lo decide el servidor** (`server.py: MAPAS`, el primero); cada aparato puede escoger otro en Apariencia, y eso va en una cookie, nunca en `localStorage`. Un mapa nuevo se apunta en las dos listas (`server.py` y `mapa.js`). Lo que un mapa retrata distinto va en `static/<mapa>/` con el mismo nombre: una foto nueva que enseñe el valle se hace en los dos (`valle3d/todas.mjs` y `todas.py`). [656]
 - **El saldo de la tele nunca toca la montaña** (8 px de aire, con cualquier saldo). Si se rompe, se arregla el saldo, no la montaña. [24-tele]
 - Para probar otra hora o día: `localStorage` `libro.hora` (decimal) y `libro.dia` (AAAA-MM-DD). Las pruebas fijan siempre `libro.hora`. El velo nocturno, de 22:00 a 5:00, cambia los colores: para juzgarlos de noche usa las 20.
 
