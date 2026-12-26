@@ -26,26 +26,50 @@ Medido a 1920 × 1080 en el valle de siempre, a las 20 h (`node antes.mjs …`).
 - A 3840 la letra crece 1.5 veces y no 2: en una tele que se anuncie con 3840 puntos todo se ve una cuarta parte más chico.
 - De esto no se toca nada: el paseo de la cámara, el marco de fotos, la fiesta de una compra, el atardecer y la noche en que la tele duerme.
 
-## Las tres versiones
+## Las tres primeras
 
-**A · Casi nada.** Un solo bloque arriba a la izquierda: un renglón con la hora y el precio, el saldo, y debajo un renglón que se turna. Sin tarjetas y sin rótulos.
-- El renglón se queda 20 s, se va y deja 10 s de cielo vacío. «Hoy valen…» vuelve cada minuto; la última compra, lo que falta y el último bloque, cada cuatro.
-- Al decir lo que falta se enciende en la montaña solo el nombre de esa cumbre, y se apaga al irse.
+Están en `primera/`, tal como se enseñaron: **A**, casi nada (un bloque de texto); **B**, el valle lo cuenta (un letrero y un cartero grandes en primer plano); **C**, de cine (la cámara vuela y sale una cosa enorme). De la B gustó «en cierta parte». De ahí salen las dos que quedan.
 
-**B · El valle lo cuenta.** En el cielo queda solo el saldo. Quien mira está en un mirador, y el mirador tiene su letrero de madera sobre el prado: la hora y el precio.
-- La tabla del precio se da la vuelta cada minuto y por detrás dice lo que vale el libro; a los 15 s vuelve.
-- Cada cuatro minutos el cartero se asoma por detrás del letrero con la última compra en su carta, y a los 12 s se va.
+## B pulida, el letrero
 
-**C · De cine.** La pantalla se queda sin una sola letra. Cada minuto la cámara vuela a un lugar y ahí sale una cosa, enorme: el saldo sobre el cielo, la hora junto al reloj de la torre, el precio sobre el lago y la última compra con quien sube.
-- El saldo sale un minuto sí y otro no; los demás, cada seis. Al tocar cualquier tecla sale todo.
+En el cielo, solo el saldo. Lo demás lo dice un letrero plantado en el prado.
+
+- **El letrero** (`letrero-prado.js`): arriba, la hora y el precio, fijos; abajo, una tabla que se da la vuelta. Del alto de un oso y un quinto del ancho de la pantalla. Letra de 36 px a 1920.
+- **Los turnos**: «hoy valen» vuelve cada minuto; la compra, lo que falta, el resultado (sin color), el bloque y la fecha, cada cinco. Al decir lo que falta se encienden en la montaña «1M» y «Vamos aquí».
+- **La piel**: madera y tejas en el valle; sillares, azul y oro en el reino. Todo lo que cambia está en `PIEL`: cuatro funciones y los colores del pasto y la flor. Un mapa nuevo escribe la suya.
+- **El cartero**: al entrar una compra, y una vez por hora. Sale de donde lo tenga su guion, cruza el prado, cuelga la carta en el gancho, la tabla gira y dice la compra, saluda, la lee y se va. De 44 a 54 s, a 2.1 m/s. Lo que lleve en las manos lo guarda mientras dura la visita.
+- **Un solo momento grande**: al llegar a una meta (`tomas/meta.json`). La compra ya la cuenta el cartero y la hora en punto, la campana.
+- **Dónde se planta**: `CLAROS.a`, bajo la plaza. Los viernes de fogata, en `CLAROS.b`, a la derecha. Si una fiesta ocupa los dos, no se planta y los datos suben al cielo, como en D. El circo usa la derecha: esos días se queda en `a`.
+- **Sin 3D** solo existe el mapa del valle: la foto de la misma pieza (`letrero-dia.webp` y `letrero-noche.webp`, de `pieza.mjs`) con las letras de la página encima. No hay cartero. Con «Ninguno», la tabla cambia sin moverse.
+- **Números largos**: desde diez cifras se quita «para 1 BTC» (lo dice el rótulo de la cumbre), y el resultado va sin centavos desde 100,000 dólares. Así la letra no se encoge por debajo de 28 px.
+
+Al construirla hay que tener en cuenta:
+
+- El farolero sube de la barra de abajo, de 17:30 a 18:15, justo por donde está el letrero. `luces.js: ABAJO` tiene que pasar por su izquierda; el boceto lo hace en `valle-tv.mjs`. A esa hora el cartero no debe salir.
+- Las letras del letrero no se mueven, y eso marca una OLED. Calculado con un día entero (`quemado-letrero.py`): quieto, el punto peor está encendido el 100 % del tiempo; si la hora y el precio cambian de lado cada hora, el 92 %; si además se corren 4 puntos dentro de su tabla cada diez minutos, el 63 %. Hacen falta las dos cosas. No está en el boceto.
+
+## D, el renglón
+
+A con momentos de C. Un bloque arriba a la izquierda: la hora y el precio, el saldo, y un renglón que se turna (20 s puesto y 10 de cielo vacío). La cámara vuela en tres casos: la hora en punto, una compra y una meta (`tomas/*.json`).
+
+- El bloque se corre entre doce sitios, hasta 24 px a cada lado y 32 abajo. Con eso ningún punto de la cifra queda siempre encendido; hoy lo está el 3.9 % (`quemado.py`).
+
+## En las dos
+
+- La tinta la decide la luz del valle y un velo del color del cielo la sostiene. Sin él, al atardecer el renglón queda en 1.5 a 1; con él, el mínimo es 5.2 (`contraste.mjs` y `contraste.py`). Con lluvia hace falta otro velo.
+- El saldo guarda sus 8 px con la montaña con todos los saldos probados (`medidas.mjs`).
+- El cuadro de la historia, a las :05 y :15, no cambia.
 
 ## Cómo se hacen
 
 ```bash
-export PYTHON=…                              # un Python con lo de app/requirements.txt
+export PYTHON=…                              # un Python con lo de app/requirements.txt, numpy y Pillow
 node valle-tv.mjs <js>                       # compila aparte el valle con el letrero y el cartero (no toca app/)
 node antes.mjs <carpeta> reino medio 20 1920 1080
-node bocetos.mjs <js> <carpeta> <plan.json>  # el plan dice mapa, hora, versión y qué dato sale en cada foto
+node bocetos.mjs <js> <carpeta> <plan.json>  # A, B, C, D y P: qué mapa, hora y dato sale en cada foto
+node tira.mjs <js> <carpeta> <plan.json>     # la B pulida segundo a segundo; con «mide», si el cartero da saltos
+node sencilla.mjs <carpeta> <plan.json>      # sin 3D
+node pelicula.mjs … && node letras.mjs … && python pelicula.py …   # los vuelos, en vídeo
 ```
 
-`boceto.js` y `boceto.css` son A, B y C sobre la app abierta en `#tv`, con sus datos; `letrero.js`, lo que B planta en el valle.
+`boceto.js` y `boceto.css` ponen las versiones sobre la app abierta en `#tv`, con sus datos. `pagina/` es la página donde se comparan.
