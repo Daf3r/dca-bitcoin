@@ -476,6 +476,10 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | Atardecer, 17:00 | (−66, −60.5) | Sentado | A hombros | Sentado | – |
 | Noche, 18:45 | Su nieve | En la manta | En la manta | Lee el cuento | – |
 
+- **Lo que hace la plaza con ellos**, en `tres-plaza.js`. Son tres momentos nuevos:
+  - `reparten`, de 11:25 a 12:15: el cartero en la calle de atrás y la maestra ante su librería. Los demás, en lo de siempre.
+  - `comen`, de 12:15 a 13:30: salen la mesa y la banca; el cartero come con ellos y la panadera les da su pan. Se van a almorzar a casa el globero, los oseznos y la abuela.
+  - `siestaTres`, de 13:30 a 15:00: la abuela en su banca, el cartero con el guía y los oseznos con los trompos. Duermen en casa la maestra, el globero y el músico.
 - **Orden**: la meta cruzada, las fiestas, las visitas y las Gemínidas van antes que ellos. [674](campamentos/674-quien-manda.md)
 - **La fiesta de una meta** mientras reparten, comen o duermen la siesta tiene su propio reparto de sitios (`tres-plaza.js: meta`).
 - **Al probar con el lote 23**: la cámara de la tele volará hasta «Tú» con cada compra. Nadie debe quedar delante de ella ni bajo la cifra, que sale a la izquierda.
