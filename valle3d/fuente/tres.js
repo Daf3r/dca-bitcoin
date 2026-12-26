@@ -193,7 +193,7 @@ export function tres({ alCambiar, viejos, vecino }) {
   /** Con qué metro de «Tú» se hizo el plan de hoy. Si él sube con una compra mientras lo están saludando, van subiendo delante de él (`corrido`); si no, el plan se vuelve a hacer cuando nadie va de camino hacia él. */
   let planTu = 0, planLejos, corrido = null, tuAntes = NaN, estrena = true, corte = null;
   /** El plan, con «Tú» en el metro `tu`. */
-  const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = null; plan = planDelDia(corte?.de === JSON.stringify(hoy.ratos) ? corte.ratos : hoy.ratos, tu, lejos); };
+  const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = null; plan = planDelDia(corte?.f === hoy.f ? corte.ratos : hoy.ratos, tu, lejos); };
   const ADELANTE = 5;
   /** Corriendo a su casa: a cuánto van, a cuánto llegan a la escalera y a cuánto la suben, en metros por segundo; y lo que se separan para no rozarse en ella. */
   const CORREN = { va: 16, llega: 2.4, casa: 6, aparte: 4.6 };
@@ -232,7 +232,7 @@ export function tres({ alCambiar, viejos, vecino }) {
       corrido.lejos.guia = corrido.lejos.camisita + mezcla(CORREN.aparte, corrido.de.hueco, w) + 2.2 * sin(PI * w); // en las curvas se juntan: ahí le saca más
       if (dt) { e.camisita.v = anduvo / dt; e.guia.v = max(0, anduvo + corrido.lejos.guia - antes1) / dt; }
       for (const q of ['camisita', 'guia']) e[q].d += e[q].v * dt;
-      if (falta < 0.05) { corte = { de: JSON.stringify(hoy.ratos), ratos: alaCasa(hoy.ratos, seg) }; replantea(corrido.va, { ...corrido.lejos }); }
+      if (falta < 0.05) { corte = { f: hoy.f, ratos: alaCasa(hoy.ratos, seg) }; replantea(corrido.va, { ...corrido.lejos }); }
       return;
     }
     // Van un poco adelante de él mientras sube, para que nunca los alcance.
@@ -264,7 +264,7 @@ export function tres({ alCambiar, viejos, vecino }) {
     get activo() { return mandan; },
     /** Lo sembrado que estorba. */
     estorba: (x, z, r) => Boolean(hoy) && TALA.some(([a, b, k]) => (x - a) ** 2 + (z - b) ** 2 < (k + r * 0.4) ** 2),
-    /** Lo de hoy (dia-3d.js: `hermanos`), o nada. Devuelve si hay algo nuevo que vestir. */
+    /** Lo de hoy (dia-3d.js: `hermanos`: la fecha y sus ratos), o nada. Devuelve si hay algo nuevo que vestir. */
     pon(dia) {
       if (!dia || !ANDAN) { if (hoy) { hoy = plan = null; G.visible = false; } return false; }
       hoy = dia;

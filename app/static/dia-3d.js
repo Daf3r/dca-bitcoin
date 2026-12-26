@@ -102,7 +102,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
     circo: circoDelDia(f, h), circense: semanaDelCirco(f), // (542) la carpa del prado, y cuánto lleva subida; esa semana entera, los animales se corren hacia el pueblo
     visita: visitaDelDia(f, h), // (543) quienes llegaron en el tren, y si está en el andén
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
-    ...(ellos && { hermanos: { ratos: ellos } }),
+    ...(ellos && { hermanos: { f, ratos: ellos } }),
   };
 }
 
