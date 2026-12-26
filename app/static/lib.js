@@ -2507,16 +2507,6 @@ export function medianocheSV(ahoraMs) {
   return Math.floor((ahoraMs - SV) / 864e5) * 864e5 + SV;
 }
 
-/** Lo que dice la tele cuando se anota una compra (idea 5): `antes`/`despues` son los saldos; `sats` lo que se compró. */
-export function tarjetaFiesta(antes, despues, sats) {
-  const m = etapaCelebrada(antes, despues);
-  if (m) {
-    const grande = m >= 1e6 && Math.abs(Math.log10(m) - Math.round(Math.log10(m))) < 1e-9;
-    return { sello: grande ? 'medalla' : 'bandera', titulo: grande ? 'Nuevo hito' : 'Nueva etapa', texto: m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`, sub: `+${entero(sats)} sats`, grande };
-  }
-  return { sello: 'carta', titulo: 'Compra nueva', texto: `+${entero(sats)} sats`, sub: 'Un paso más', grande: false };
-}
-
 // ---------------------------------------------------------------------------------------------
 // Campamento 18 · El ritual de anotar: la fecha escrita, la nota de la semana que vuelve al año y el comprobante de cada movimiento.
 // ---------------------------------------------------------------------------------------------
@@ -2807,37 +2797,6 @@ export function modoTele({ hora, ahoraMs, duerme = true, despiertaHasta = 0, fie
   if (teleDuerme(hora, duerme) && ahoraMs >= despiertaHasta) return { modo: 'duerme', marco: null };
   const m = fiesta || ritual ? null : marcoTele(ahoraMs, listos);
   return m?.visible ? { modo: 'marco', marco: m } : { modo: 'escena', marco: null };
-}
-
-/** ¿Se tocan dos rectángulos `{x, y, w, h}`, dejando `margen` entre ellos? Tocarse justo en el borde (sin margen) no cuenta. */
-export const chocan = (a, b, margen = 0) => a.x < b.x + b.w + margen && a.x + a.w + margen > b.x && a.y < b.y + b.h + margen && a.y + a.h + margen > b.y;
-/**
- * Dónde va una tarjeta de la tele (idea 15): el primer candidato `{x, y}` en el que la caja `{w, h}` cabe en la pantalla (`W` × `H`,
- * dejando `borde`) sin pisar ningún obstáculo (el sendero, «Tú», los rótulos, el saldo, las tarjetas ya puestas…) con su `margen`.
- * Los candidatos van en orden de preferencia (el primero suele ser donde ya estaba: así no salta si no hace falta). Si no cabe en
- * ningún sitio, null: la tarjeta no se enseña (nunca tapa un dato).
- */
-export function sitioLibre(caja, candidatos, obstaculos, { W, H, margen = 0, borde = 0 }) {
-  for (const c of candidatos ?? []) {
-    if (!c) continue;
-    const r = { x: c.x, y: c.y, w: caja.w, h: caja.h };
-    if (r.x < borde || r.y < borde || r.x + r.w > W - borde || r.y + r.h > H - borde) continue;
-    if (!obstaculos.some((o) => chocan(r, o, margen))) return { ...c };
-  }
-  return null;
-}
-/** Candidatos a lo largo de una línea: de (x0, y0) en pasos de (dx, dy) mientras sigan dentro de [x1…x2] × [y1…y2]. */
-export function riel(x0, y0, dx, dy, { x1 = -Infinity, x2 = Infinity, y1 = -Infinity, y2 = Infinity } = {}) {
-  if (!dx && !dy) return [{ x: x0, y: y0 }];
-  const out = [];
-  for (let x = x0, y = y0; x >= x1 && x <= x2 && y >= y1 && y <= y2 && out.length < 2000; x += dx, y += dy) out.push({ x, y });
-  return out;
-}
-/** Una rejilla de candidatos en [x1…x2] × [y1…y2], de la más cercana a (ax, ay) a la más lejana (la distancia vertical pesa `ky`). */
-export function rejilla(ax, ay, { x1, x2, y1, y2, paso = 24, ky = 1 }) {
-  const out = [];
-  for (let x = x1; x <= x2; x += paso) for (let y = y1; y <= y2; y += paso) out.push({ x, y, d: Math.abs(x - ax) + ky * Math.abs(y - ay) });
-  return out.sort((a, b) => a.d - b.d);
 }
 
 // ---------------------------------------------------------------- Campamento 24 · Medir este aparato (idea 44)

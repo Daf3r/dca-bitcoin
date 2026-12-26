@@ -181,10 +181,10 @@ export function vida() {
     /** Un invitado: solo está en su momento (momentos.js). El que ya vino es el mismo. */
     suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, LLEVA[quien] ? { ...op, alto: talla(deHoy) * LLEVA[quien] } : op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
-    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo. */
-    ponTu({ p, s }, anda = 0, baja = false) {
+    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo; `frente`, hacia dónde se queda mirando. */
+    ponTu({ p, s }, anda = 0, baja = false, frente = 0.26) {
       yo.obj.position.set(p.x, p.y + 0.22 + PISA(s), p.z);
-      yo.obj.rotation.y = yo.ve = mira(rumbo(s) + (baja ? Math.PI : 0), anda, 0.26); // `ve`: hacia dónde va a quedar; `voltea` lo alcanza poco a poco, y sin esto se quedaba a medias al llegar
+      yo.obj.rotation.y = yo.ve = mira(rumbo(s) + (baja ? Math.PI : 0), anda, frente); // `ve`: hacia dónde va a quedar; `voltea` lo alcanza poco a poco, y sin esto se quedaba a medias al llegar
       sube.anda = anda;
       sube.zanco = (baja ? -s : s) / 4.2;
     },
@@ -206,6 +206,13 @@ export function vida() {
           if (!h.toca && !h.manos && s.quien !== 'maestra' && s.quien !== 'panadera') h.saluda = Math.max(h.saluda ?? 0, k);
           h.brinca = w < 1.1 && !h.anda ? (w % 0.55) / 0.55 : h.brinca;
           h.brazo ??= -1;
+        }
+        // (681) En la tele, cuando la cámara viene a verlo: la patita en alto y abierta todo el rato que se lee la cifra. La mece, la deja arriba un momento y la vuelve a mecer.
+        if (s.hola) {
+          const u = t - s.hola[0], k = paso(0, 0.6, u) * (1 - paso(0, 0.6, t - s.hola[1])), r = u % 3.1;
+          Object.assign(h, { saluda: Math.max(h.saluda ?? 0, k), brazo: -1, aparta: 1, brio: 0.15 + 0.85 * (paso(0.2, 0.6, r) - paso(1.9, 2.4, r)) });
+          s.abre(paso(0.15, 0.95, k));
+          if (t > s.hola[1] + 0.6) s.hola = null;
         }
         if (doce && !quieto) enFiesta(t, s, i, h);
         // El ratón se quedó quieto encima: levanta la vista hacia quien mira y saluda con la cabeza, dos veces.

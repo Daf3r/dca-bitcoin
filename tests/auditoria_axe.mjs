@@ -86,12 +86,14 @@ const ESQUEMAS = process.env.ESQUEMA ? [process.env.ESQUEMA] : ['light', 'dark']
 if (!ESQUEMAS.every((e) => ['light', 'dark'].includes(e))) throw new Error(`ESQUEMA=${process.env.ESQUEMA}: se espera light o dark`);
 // PARTE=1/2 o 2/2: solo esa mitad de los apartados (hasta CORTE, o los de después). Van seguidos porque comparten servidor. TIEMPOS=1 dice a
 // qué segundo empieza cada uno: con eso se elige CORTE. Un apartado nuevo lleva delante su `if (toca())`; si se olvida, corre en las dos.
-const PARTE = process.env.PARTE || '', CORTE = 16;
+// APARTADO=9,11: solo esos, para repetir a mano lo que se tocó.
+const PARTE = process.env.PARTE || '', CORTE = 16, SOLO = (process.env.APARTADO || '').split(',').filter(Boolean).map(Number);
 if (PARTE && !['1/2', '2/2'].includes(PARTE)) throw new Error(`PARTE=${PARTE}: se espera 1/2 o 2/2`);
 let apartado = 0;
 const toca = () => {
   apartado++;
   if (process.env.TIEMPOS) console.log(`apartado ${apartado}: ${Math.round(performance.now() / 1000)} s`);
+  if (SOLO.length) return SOLO.includes(apartado);
   return !PARTE || (apartado <= CORTE) === (PARTE === '1/2');
 };
 const navegador = conCalma(await chromium.launch());
@@ -492,11 +494,11 @@ try {
       await p.evaluate(() => { location.hash = '#tv'; }); await p.waitForTimeout(1200);
       await p.evaluate(async () => {
         const tv = await import(document.querySelector('link[rel="modulepreload"][href^="/tv.js"]').href);
-        tv.fiestaTV(50000, 75000, 25000);
+        tv.fiestaTV(50000, 25000);
       });
-      await p.waitForSelector('#tv-fiesta[data-sitio="1"] #tvf-txt');
+      await p.waitForFunction(() => /^Compra /.test(document.querySelector('#tv-turno > :last-child')?.textContent ?? ''));
       await p.waitForTimeout(1200);
-      await auditar(p, `tele con la fiesta ${esquema}`);
+      await auditar(p, `tele con la compra que entra ${esquema}`);
       await ctx.close();
       const a = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(a.p);
@@ -667,10 +669,9 @@ try {
       };
       const tvMod = (p, js) => p.evaluate(new Function(`return (async () => { const tv = await import(document.querySelector('link[rel=modulepreload][href^="/tv.js"]').href); const est = await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href); ${js} })()`));
       let { ctx, p } = await tele(esquema === 'light' ? 12 : 20);
-      await tvMod(p, 'for (const k of [1, 2]) { est.S.precio = 77000 + k * 150; est.S.precioTs = Date.now() + k; tv.pintarTV(); }'); await p.waitForTimeout(800);
-      await auditar(p, `tele de la sala con reloj y sismógrafo ${esquema}`);
-      await tvMod(p, 'tv.fiestaTV(990000, 1211769, 221769);'); await p.waitForTimeout(1500);
-      await auditar(p, `tele de la sala con la fiesta en su sitio ${esquema}`);
+      await auditar(p, `tele de la sala ${esquema}`);
+      await tvMod(p, 'tv.fiestaTV(990000, 221769);'); await p.waitForTimeout(1500);
+      await auditar(p, `tele de la sala con la compra que entra ${esquema}`);
       await ctx.close();
       ({ ctx, p } = await tele(23.5));
       await auditar(p, `tele dormida ${esquema}`);

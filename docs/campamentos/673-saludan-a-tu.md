@@ -14,4 +14,4 @@ El de la camisita espera a 5 metros de «Tú» y el guía, con el chiquitín a h
 
 ![Una compra](../pulido-visual/tres-hermanos/673-compra.webp)
 
-**Pendiente con el lote 23.** En la tele, la cámara volará hasta «Tú» cuando entre una compra. Con ellos al lado, nadie puede quedar delante de la cámara ni bajo la cifra, que sale a la izquierda. Se prueba cuando los dos lotes estén en `main`.
+**En la tele**, la cámara vuela hasta «Tú» cuando entra una compra y cuenta con ellos: escoge la toma en la que se les ve la cara, y ninguno queda delante de él ni bajo la cifra. Cómo lo hace, en [681](681-el-vuelo-de-la-compra.md).

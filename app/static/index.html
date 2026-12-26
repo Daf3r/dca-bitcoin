@@ -291,11 +291,6 @@
   <symbol id="i-campanario" viewBox="0 0 24 24"><path d="M12 2v3M10.5 3.5h3M6.5 11Q6.5 5.5 12 5.5T17.5 11M5.5 11h13M6.5 11v10h11V11M9.5 21v-5.5a2.5 2.5 0 0 1 5 0V21M12 13v.5"/></symbol>
   <!-- (Campamento 60) Un bloque de la red: tres caras, como las de la montaña (arriba al sol, izquierda a media luz, derecha en sombra).
        No es un icono de línea: sus caras toman el color de la piedra (o del bronce, el último) por variables. -->
-  <!-- Si los grabados tardan, los vagones siguen marcando cada llegada. -->
-  <g id="tv-grabados">
-    <symbol id="tv-vagon" viewBox="0 0 50 40"><path fill="#9adac6" d="M4 14h42l-5 19H9z"/></symbol>
-    <symbol id="tv-locomotora" viewBox="0 0 50 40"><path fill="#ffad44" d="M4 16h19V6h21v27H4z"/></symbol>
-  </g>
   <symbol id="red-cubo" viewBox="0 0 16 18" overflow="visible"><path class="cb-t" d="M0 4.5 8 .5l8 4-8 4Z"/><path class="cb-l" d="M0 4.5l8 4v9l-8-4Z"/><path class="cb-r" d="m8 8.5 8-4v9l-8 4Z"/></symbol>
 </svg>
 <section class="escena" aria-labelledby="t-saldo">
@@ -308,8 +303,6 @@
       <p class="marca"><svg class="marca-ico" viewBox="0 0 30 24" aria-hidden="true"><path pathLength="1" d="M2 16 10 4 17 14 21 9 28 17M2 20Q10 18 15 22Q21 18 28 21M7 9 10 10 12 7"/><circle cx="21" cy="5" r="3" fill="currentColor" stroke="none"/></svg>Libro <b>DCA</b></p>
       <button type="button" class="cuenta-btn" id="cuenta-btn" hidden></button>
       <p class="saludo" id="saludo"></p>
-      <!-- El nombre de la montaña (campamento 19), solo en el modo pantalla grande: va donde en la app va el saludo. -->
-      <p class="tv-nombre" id="tv-nombre" hidden></p>
     </div>
     <p class="cotizacion" id="cotizacion" data-estado="cargando">
       <i class="cot-moneda pz pz-bitcoin" aria-hidden="true"></i>
@@ -325,6 +318,9 @@
     <span class="sr" id="s-saldo-ayuda"></span>
     <p class="saldo-d" id="s-valor"><span class="sk sk-linea" aria-hidden="true"></span><span class="sr" data-libro="Abriendo el libro…">Abriendo tu libro…</span></p>
     <p class="prox" id="prox"></p>
+    <!-- (680) La tele: la hora, el precio y lo que se turna. Se leen en el letrero del prado; aquí, solo si no está. -->
+    <p class="tv-fija" id="tv-fija"></p>
+    <p class="tv-turno" id="tv-turno"></p>
     <!-- Conservar los controles y su foco al refrescar la cotización. -->
     <div class="esc-datos" id="esc-datos" role="group" aria-label="Atajos del saldo" hidden inert>
       <button type="button" data-salto="costo">
@@ -357,38 +353,8 @@
   <button id="m-pueblo" type="button" aria-label="Pasear por el pueblo" title="Pasear por el pueblo" aria-haspopup="dialog" hidden></button>
   <button id="m-fauna" type="button" aria-label="Abrir el cuaderno de campo" aria-haspopup="dialog" hidden></button>
   <button id="m-parada" type="button" aria-haspopup="dialog" hidden></button>
-  <!-- Modo pantalla grande (tv.js): solo se ve con html[data-tv]. Cada tarjeta se coloca donde no tapa el sendero, «Tú», los rótulos ni el
-       saldo (campamento 21B: se mide lo dibujado y se elige el primer sitio libre; si no cabe en ninguno, no sale). -->
-  <div class="tv-fiesta tv-tarjeta" id="tv-fiesta" hidden aria-live="polite" aria-atomic="true">
-    <i class="tvf-sello" aria-hidden="true"></i>
-    <small id="tvf-k"></small><b id="tvf-txt"></b><span id="tvf-sub"></span>
-    <span class="tvf-brasas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-  </div>
-  <div class="tv-sismo tv-tarjeta" id="tv-sismo" role="img" aria-label="" aria-describedby="sm-senal" hidden>
-    <div id="sm-precios"></div>
-    <span class="senal-precio" id="sm-senal"></span>
-  </div>
-  <p class="tv-pie tv-tarjeta" id="tv-ultimo" aria-live="polite"><svg class="tvu-ico" viewBox="0 0 1 1" aria-hidden="true" focusable="false"></svg><span class="tvu-k" id="tvu-k"></span><span class="tvu-v" id="tvu-v"></span></p>
-  <!-- 357 · El jefe de estación recibe cada bloque. Los diez pilotos del
-       andén son los minutos transcurridos desde la última llegada. -->
-  <div class="tv-red tv-tarjeta" id="tv-red" hidden>
-    <svg class="tvb-reloj" viewBox="0 0 144 120" aria-hidden="true" focusable="false">
-      <circle id="tvred-luz" cx="110" cy="86" r="40" fill="url(#tva-luz)" opacity="0"/>
-      <path class="rr-pista" d="M12 115H132" pathLength="100" stroke-dasharray="7.6 2.4"/>
-      <path id="tvred-va" d="M12 115H132" pathLength="100" stroke-dasharray="0 100"/>
-    </svg>
-    <div><p class="tvb-k">Último bloque</p><p class="tvb-v" id="tvred-v"></p><p class="tvb-t"><span id="tvred-t"></span><span id="tvred-breve"></span></p></div>
-    <svg class="tvb-via" id="tvred-via" viewBox="0 0 180 32" role="img" aria-label="" hidden></svg>
-    <p class="tvb-cuenta" id="tvred-cuenta" aria-hidden="true"></p>
-    <p class="tvb-f" id="tvred-f"></p>
-  </div>
-  <p class="tv-reloj tv-tarjeta" id="tv-reloj">
-    <svg class="tvr-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <path id="tvr-hora" d="M24 24V14" stroke="#ffb34e" stroke-linecap="round" stroke-width="4.1"/>
-      <path id="tvr-min" d="M24 24V10" stroke="#fff7da" stroke-linecap="round" stroke-width="2.7"/>
-      <circle cx="24" cy="24" r="3" fill="#ffc467"/>
-    </svg>
-    <time class="tvr-t" id="tvr-t"><b id="tvr-h"></b> <small id="tvr-ap"></small></time><span class="tvr-f" id="tvr-f"></span></p>
+  <!-- (681) La cifra de la compra que acaba de entrar, mientras la cámara está con «Tú». -->
+  <div class="tv-vuelo" id="tv-vuelo" hidden aria-live="polite"><div class="tvv-txt"></div></div>
   <!-- El marco de la historia (idea 32): cada 10 minutos, 40 segundos, uno de los dibujos de «Tu historia» a toda la pantalla. -->
   <section class="tv-marco" id="tv-marco" aria-labelledby="tvm-t" hidden>
     <svg class="tvm-paisaje" aria-hidden="true" focusable="false" viewBox="0 0 1440 220" preserveAspectRatio="none"><use href="#tv-paisaje"/></svg>

@@ -159,7 +159,7 @@ window.traza = ([a, b], [an, al], { p, o, fov }) => {
   });
 };
 /** (656) Para poner cosas encima de la foto que se acaba de tomar (foto-fija.js), en milésimas de su ancho y de su alto: el camino cada cuatro metros, con lo que mide ahí
- * un metro; a qué metro del camino corresponde cada altitud, con tres, dos y un campamento; y dónde quedan las banderas, las cifras, la plaza, el poste, los osos y lo demás que la tele no tapa. */
+ * un metro; a qué metro del camino corresponde cada altitud, con tres, dos y un campamento; y dónde quedan las banderas, las cifras, la plaza, el poste, y los osos. */
 window.plano = ([an, al]) => {
   const { cam } = armado, v3 = new T.Vector3(), lado = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), mil = ([x, y]) => [Math.round((x / an) * 1e4) / 10, Math.round((y / al) * 1e4) / 10];
   const en = (q) => { v3.copy(q).project(cam); return [(v3.x * 0.5 + 0.5) * an, (0.5 - v3.y * 0.5) * al]; }, caja = ([a, b, c, d]) => [...mil([a, b]), ...mil([c, d])];
@@ -167,7 +167,6 @@ window.plano = ([an, al]) => {
     camino: Array.from({ length: Math.ceil(largos.at(-1) / 4) + 1 }, (_, i) => { const { p } = enLargo(i * 4), q = en(p); return [...mil(q), Math.round(((en(p.clone().add(lado))[0] - q[0]) / an) * 1e5) / 100]; }),
     metros: [3, 2, 1].map((c) => Array.from({ length: 61 }, (_, i) => Math.round(enCamino(i / 60, c).s * 10) / 10)),
     puntos: Object.fromEntries(['c100k', 'c1M', 'cima', 'b100k', 'b1M', 'bcima'].map((k) => [k, mil(v.proyecta(k))])), plaza: caja(v.caja('plaza')), letrero: caja(v.caja('letrero')), osos: v.cajasOsos().map(caja),
-    laguna: caja(v.caja('laguna')), estacion: caja(v.caja('estacion')), luce: v.luce().map(caja), cable: Array.from({ length: 17 }, (_, i) => mil(v.enCable(i * 0.06))),
   };
 };
 window.toma = ({ junto, lugar, brasa, tu, reparto = {}, ...q }) => {

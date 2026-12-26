@@ -401,6 +401,17 @@ export function tres({ alCambiar, viejos, vecino }) {
       const r = saludar(corrido?.va ?? planTu, corrido?.lejos ?? planLejos ?? undefined);
       return r ? [['camisita', TALLA.arriba.camisita], ['guia', 9.7]].map(([q, m]) => [new T.Vector3(r.estan[q][0], r.altos[q], r.estan[q][1]), m]) : [];
     },
+    /** (681) Las caras que «Tú» va a tener cerca cuando llegue al metro `s`: [x, y, z, radio]. Quien lo saluda anda con él; si va a pasar de su casa, ya estarán arriba. Con esto la tele escoge desde dónde mirarlo. */
+    caras(s) {
+      if (!mandan) return [];
+      const van = plan.viajes.findIndex(([, , r]) => r === 'saludan'), vuelven = van >= 0 && plan.viajes[van + 1];
+      if (vuelven?.[2] === 'arriba' && seg > vuelven[0] - 8 && seg < vuelven[1] + 2) return viejos().map((o) => [o.obj.position.x, o.obj.position.y + o.alto * 0.76, o.obj.position.z, o.alto * 0.33]); // ya se van a su nieve: cuando llegue la cámara estarán ahí
+      const antes = this.junto.length ? planLejos ?? separa(planTu) : null, mas = antes && separa(s), lejos = mas && mas.guia * antes.guia > 0 ? mas : antes, r = lejos && saludar(s, lejos); // como en `sigueATu`
+      if (!r) return todos.filter((o) => o.obj.visible).map((o) => [o.obj.position.x, o.obj.position.y + o.alto * 0.76, o.obj.position.z, o.alto * 0.33]);
+      if (pasaDeLargo(antes, s)) return viejos().map((o) => [o.obj.position.x, o.obj.position.y + o.alto * 0.76, o.obj.position.z, o.alto * 0.33]); // donde se sientan siempre
+      const { camisita: c, guia: g } = r.estan, { arriba: A } = TALLA, cara = ([x, z], y, m) => [x, y + m * 0.76, z, m * 0.33];
+      return [cara(c, r.altos.camisita, A.camisita), cara(g, r.altos.guia, A.guia), cara([g[0] - Math.sin(g[2]) * HOMBROS.atras, g[1] - Math.cos(g[2]) * HOMBROS.atras], r.altos.guia + A.guia * HOMBROS.alto, A.chiquitin)];
+    },
     /** La última carta de hoy (tres-plan.js), para el cartero y la maestra. */
     get carta() { return mandan ? plan.carta : null; },
     /** (677) Cuándo es hoy cada rato, para los vecinos que lo pasan con ellos: { c0: en qué segundo empieza, dura }. */
