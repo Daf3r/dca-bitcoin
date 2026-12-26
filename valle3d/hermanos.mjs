@@ -2,6 +2,7 @@
 //   node hermanos.mjs hoja.png --hora 8:28:06 --cada 0.5 --n 12 --ojo atajo-arriba          una tira de cuadros
 //   … --sigue guia --ancho 9     la cámara va con uno de ellos (con `--vuelta`, el mismo momento por `n` lados)            --ojo x,y,z,ox,oy,oz,fov   o con una cámara puesta
 //   … --an 1920 --al 1080 --n 1  una captura, con lo que se dibuja debajo   --dia 2026-11-18 --col 6   --luz dia|tarde|noche|amanecer|lluvia
+//   … --sube .5            a los dos segundos entra una compra y «Tú» sube hasta esa altitud
 //   … --turno siesta             otra cosa en la plaza, y no lo de ese día y esa hora                     --sin              sin ellos: la cumbre y el pueblo de siempre
 //   … --roces --n 900 --cada .4  sin dibujar: a cuánto pasan de los vecinos y entre ellos en ese rato, lo más cerca primero (1 = se tocan)
 // Con `MUNDO=reino`, en el reino. Necesita Playwright (o PLAYWRIGHT) y, para la tira, ffmpeg.
@@ -15,7 +16,7 @@ import { parseArgs } from 'node:util';
 import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright'), s = { type: /** @type {const} */ ('string') };
-const { values: o, positionals: [sale = 'hermanos.png'] } = parseArgs({ allowPositionals: true, options: { hora: { ...s, default: '8:40' }, cada: { ...s, default: '0.5' }, n: { ...s, default: '12' }, ojo: { ...s, default: '' }, sigue: { ...s, default: '' }, ancho: { ...s, default: '9' }, an: { ...s, default: '480' }, al: { ...s, default: '320' }, col: { ...s, default: '4' }, dia: { ...s, default: '2026-11-18' }, luz: { ...s, default: 'dia' }, turno: { ...s, default: '' }, altitud: { ...s, default: '0.6' }, sin: { type: 'boolean', default: false }, roces: { type: 'boolean', default: false }, lado: { ...s, default: '0.5' }, vuelta: { type: 'boolean', default: false }, alto: { ...s, default: '0.22' }, eje: { ...s, default: '1.4' } } });
+const { values: o, positionals: [sale = 'hermanos.png'] } = parseArgs({ allowPositionals: true, options: { hora: { ...s, default: '8:40' }, cada: { ...s, default: '0.5' }, n: { ...s, default: '12' }, ojo: { ...s, default: '' }, sigue: { ...s, default: '' }, ancho: { ...s, default: '9' }, an: { ...s, default: '480' }, al: { ...s, default: '320' }, col: { ...s, default: '4' }, dia: { ...s, default: '2026-11-18' }, luz: { ...s, default: 'dia' }, turno: { ...s, default: '' }, altitud: { ...s, default: '0.6' }, sin: { type: 'boolean', default: false }, roces: { type: 'boolean', default: false }, lado: { ...s, default: '0.5' }, vuelta: { type: 'boolean', default: false }, alto: { ...s, default: '0.22' }, eje: { ...s, default: '1.4' }, sube: { ...s, default: '' } } });
 /** Las cámaras con las que se miran (LA-MONTANA §17). */
 const OJOS = { 'atajo-arriba': [23, 55, 38, 21.4, 45.2, 10.4, 32], cerca: [24.6, 49.5, 27, 24.4, 44.6, 12, 34], 'atajo-abajo': [-20, 9.6, 77, -12.6, 7.2, 52, 26], puerta: [-13.6, 9.4, 67, -13.4, 7.6, 53.5, 32], pesca: [40, 6.6, 114, 42.7, 2.5, 95.4, 27], vacia: [21.6, 48.6, 40, 22.2, 45.2, 9, 27], escalera: [10, 48, 30, 16, 41, 13.5, 36] };
 const N = (k) => Number(o[k]), [H, M = 0, S = 0] = o.hora.split(':').map(Number), t0 = H * 3600 + M * 60 + S, ojo = OJOS[o.ojo] ?? (o.ojo ? o.ojo.split(',').map(Number) : null);
@@ -28,7 +29,7 @@ window.abre = async (an, al, op) => {
   v = await montar(c, { caja: () => [an, al], hora: 'dia', altitud: op.altitud, fijo: true, foto: false, doce: () => s, dia: elDia(op, s), alArmar: (x) => { a = x; } });
   avanza(4, op);
 };
-const avanza = window.avanza = (d, op) => { for (let n = Math.max(1, Math.round(d * 30)), i = 0; i < n; i++) { s += d / n; t += d / n; const q = elDia(op, Math.floor(s / 60) * 60); if (q.turno !== turno) { if (turno) v.ponDia(q); turno = q.turno; } v.cuadro({ t, dt: d / n, ver: false, horas: [op.luz], altitud: op.altitud }); } };
+const avanza = window.avanza = (d, op) => { for (let n = Math.max(1, Math.round(d * 30)), i = 0; i < n; i++) { s += d / n; t += d / n; const q = elDia(op, Math.floor(s / 60) * 60); if (q.turno !== turno) { if (turno) v.ponDia(q); turno = q.turno; } if (op.sube && s > op.t0 + 2 && de === 0) { de = 1; v.sube(op.sube, 2600); } v.cuadro({ t, dt: d / n, ver: false, horas: [op.luz], ...(de ? {} : { altitud: op.altitud }) }); } };
 window.pinta = (op) => {
   let q = {};
   if (op.sigue) {
@@ -36,7 +37,7 @@ window.pinta = (op) => {
     const d = op.ancho / 2 / Math.tan(0.26) / Math.max(1, op.an / op.al * 0.75);
     if (blanco) q = { p: [blanco.x + Math.sin(op.lado) * d, blanco.y + d * op.alto + op.eje, blanco.z + Math.cos(op.lado) * d], o: [blanco.x, blanco.y + op.eje, blanco.z], fov: 30 };
   } else if (op.ojo) q = { p: op.ojo.slice(0, 3), o: op.ojo.slice(3, 6), fov: op.ojo[6] };
-  v.cuadro({ ...q, t, dt: 0, horas: [op.luz], altitud: op.altitud });
+  v.cuadro({ ...q, t, dt: 0, horas: [op.luz], ...(de ? {} : { altitud: op.altitud }) });
   const { calls, triangles } = v.info;
   return { url: c.toDataURL('image/jpeg', 0.93), calls, triangles, s, estan: v.hermanos?.sitios };
 };
@@ -52,7 +53,7 @@ try {
   await p.setContent('<style>body{margin:0}canvas{display:block}</style>');
   await p.addScriptTag({ path: join(aqui, '../app/static/cielo.js') });
   await p.addScriptTag({ content: outputFiles[0].text });
-  const op = { t0, dia: o.dia, luz: o.luz, turno: o.turno, altitud: N('altitud'), sin: o.sin, ojo, sigue: o.sigue, ancho: N('ancho'), lado: N('lado'), alto: N('alto'), eje: N('eje'), an: N('an'), al: N('al') };
+  const op = { t0, dia: o.dia, luz: o.luz, turno: o.turno, altitud: N('altitud'), sube: Number(o.sube), sin: o.sin, ojo, sigue: o.sigue, ancho: N('ancho'), lado: N('lado'), alto: N('alto'), eje: N('eje'), an: N('an'), al: N('al') };
   await p.evaluate(([w, h, q]) => window.abre(w, h, q), [op.an, op.al, op]);
   if (o.roces) for (const [k, [c, t, r]] of await p.evaluate(([n, d, q]) => window.roces(n, d, q), [N('n'), N('cada'), op])) console.log(c.toFixed(2), k, new Date(t * 1000).toISOString().slice(11, 21), r);
   for (let i = 0; i < (o.roces ? 0 : N('n')); i++) {

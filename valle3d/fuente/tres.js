@@ -1,6 +1,7 @@
 // (670) Los tres hermanos andan por el valle: el guía, el de la camisita y el chiquitín bajan de la cumbre, hacen su día con los vecinos y vuelven a dormir a su nieve. Van aparte del pueblo de siempre: tienen sus
 // cuerpos de pie, sus sombras y sus cosas, y mientras mandan ellos los tres sentados de `vida.js` no se ven. Dónde está cada uno lo dice el reloj (tres-plan.js); qué hace ahí, su rato (tres-lugares.js).
 import * as T from 'three';
+import { gira } from './camina.js';
 import { halos } from './camino.js';
 import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
@@ -9,9 +10,10 @@ import { alero, BISAGRA, bodega, hoja, HUECO, manta, NIEVE, nieveDeEscalera, oso
 import { ANDAN, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
+import { enLargo, largos } from './terreno.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
 
-const { PI, abs, atan2, exp, max, min, sin } = Math;
+const { PI, abs, atan2, exp, max, min, sin } = Math, CIMA = largos.at(-1);
 const CUERPO = { guia: 'guiaPie', camisita: 'camisitaPie', chiquitin: 'andariego' }, FASE = { guia: 0.4, camisita: 1.8, chiquitin: 3.1 };
 /** Al caer al hoyo, las dos manos juntas por encima de la cabeza: así caben. */
 const ZAMBULLE = { en: [13, 91, 9], dedos: [-0.2, 1, 0.05], palma: [-0.9, 0, 0.3], polo: [40, 62, 0] };
@@ -127,7 +129,12 @@ export function tres({ alCambiar, viejos, vecino }) {
         Object.assign(H, aMedias(h, k));
         if (fin && queda < 9) H.rumbo = h.rumbo; // se va desde donde quedó volteado
         H.manos = [0, 1].map((i) => H.manos?.[i] ?? M[i]);
-        if (r.en && q !== 'chiquitin' && corrido) { const e = saludar(corrido.va, corrido.lejos), [x, z] = e.estan[q]; { p.x = x; p.z = z; p.y = e.altos[q]; H.anda = tope(abs(corrido.v) / 1.6); H.zanco = corrido.d / (0.577 * L); } }
+        if (r.en && q !== 'chiquitin' && corrido) {
+          // Va subiendo con «Tú»: si es un paso o dos, sin dejar de mirarlo; si es más, se voltea y camina.
+          const e = saludar(corrido.va, corrido.lejos), [x, z] = e.estan[q], { v, d: anduvo } = corrido.pasos[q], { t: T1 } = enLargo(tope(e.en[q], 0, CIMA)), va = paso(0.5, 1.5, abs(v));
+          Object.assign(p, { x, y: e.altos[q], z, ry: gira(e.estan[q][2], atan2(T1.x * v, T1.z * v), va) });
+          Object.assign(H, { anda: tope(abs(v) / 1.6), zanco: anduvo / (0.577 * L), saluda: (H.saluda ?? 0) * (1 - va), brinca: va > 0.02 ? 0 : H.brinca, prepara: (H.prepara ?? 0) * (1 - va) });
+        }
         // Saluda con la patita que le queda lejos de la cara: la del otro lado de hacia donde mira.
         if (r.en) H.brazo = p.ry > 0 ? -1 : 1;
         p.ry += H.rumbo ?? 0;
@@ -158,7 +165,8 @@ export function tres({ alCambiar, viejos, vecino }) {
     const para = abs(tu - tuAntes) < 1e-4;
     tuAntes = tu;
     // Al abrir la app, «Tú» puede venir llegando a su sitio.
-    if (salta || estrena) { if (tu !== planTu || corrido) replantea(tu); estrena = !para; return; }
+    if (salta || (estrena && !ahi)) { if (tu !== planTu || corrido) replantea(tu); estrena = !para; return; }
+    estrena = false;
     if (abs(tu - planTu) < 0.05 && !corrido) return;
     if (!ocupados) { if (para) replantea(tu); return; }
     if (!ahi) return;
@@ -167,15 +175,20 @@ export function tres({ alCambiar, viejos, vecino }) {
     // Donde ya no caben sin taparse, siguen a la distancia que llevaban.
     let lejos = separa(tu);
     if (!lejos || lejos.guia * antes.guia < 0) lejos = antes;
-    corrido ??= { va: planTu, v: 0, d: 0, lejos: { ...antes } };
-    const v = tope((tu - corrido.va) * 4, -16, 16), sig = corrido.va + v * dt;
-    // Cada uno se acomoda, a su paso, a la distancia que toca más arriba.
+    corrido ??= { va: planTu, lejos: { ...antes }, pasos: { camisita: { v: 0, d: 0, va: 0 }, guia: { v: 0, d: 0, va: 0 } } };
+    const va = tope((tu - corrido.va) * 4, -16, 16);
+    corrido.va += va * dt;
+    // Cada uno se acomoda, a su paso, a la distancia que toca más arriba: arranca y frena poco a poco.
     let faltan = 0;
-    for (const q of ['camisita', 'guia']) { const f = lejos[q] - corrido.lejos[q]; corrido.lejos[q] += tope(f * 3, -2, 2) * dt; faltan = max(faltan, abs(f)); }
-    corrido.v += (v - corrido.v) * (1 - exp(-dt * 6));
-    corrido.va = sig;
-    corrido.d += abs(v) * dt;
-    if (para && faltan < 0.01 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
+    for (const q of ['camisita', 'guia']) {
+      const f = lejos[q] - corrido.lejos[q], e = corrido.pasos[q], suave = 1 - exp(-dt * 5);
+      e.va += (tope(f * 1.6, -2.6, 2.6) - e.va) * suave;
+      corrido.lejos[q] += e.va * dt;
+      e.v += (va + e.va - e.v) * suave;
+      e.d += abs(va + e.va) * dt;
+      faltan = max(faltan, abs(f), abs(e.v) * 0.3);
+    }
+    if (para && faltan < 0.02 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
   }
   return {
     grupo: G, todos,
@@ -201,7 +214,7 @@ export function tres({ alCambiar, viejos, vecino }) {
       if (mandan !== era) for (const o of viejos()) o.obj.visible = !mandan;
       else if (mandan) for (const o of viejos()) o.obj.visible = false;
       if (!plan) return;
-      const dt = t - antes, salta = deUna || dt < 0 || dt > 1;
+      const dt = max(0, t - antes), salta = deUna || t < antes - 0.5 || dt > 1;
       antes = t;
       seg = ((s % 86400) + 86400) % 86400;
       sigueATu(tu, salta ? 0 : dt, salta);

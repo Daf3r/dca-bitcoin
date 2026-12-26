@@ -123,7 +123,7 @@ export function separa(tu) {
       for (let j = i + 5; j <= i + 22; j += 0.5) {
         if (lado > 0 ? tu + j > BAJADA - 3 : tu - j < BAJADA + 2) break;
         const G = vista('guia', tu + lado * j), g2 = tapa(T, G, true), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (a2 + tapa(A, G, true)) * 1.6 + g2 * 9 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35;
-        if (t < 0.4 && g2 < 0.35 && n < mejor) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
+        if (t < 0.4 && g2 < 0.35 && tapa(A, G, true) < 1.2 && n < mejor) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
       }
     }
   }
