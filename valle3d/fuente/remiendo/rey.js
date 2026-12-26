@@ -2,13 +2,13 @@
 import * as T from 'three';
 import { ARO } from './canteria.js';
 import { canto, junta3, sombraEn } from './capa.js';
-import { CARRETE } from './carrete.js';
+import { CARRETE, ENHEBRA } from './carrete.js';
 import { cuaja, mallaCon } from './cuaja.js';
 import { AGUJAS, alMundo, BROCHES, capuchaDe, cara, CUELGA, CX, enCabeza, lisa, manos, piel } from './forma.js';
 import { HILADO } from './lumbres.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { enOrilla } from './sendero.js';
-import { altura } from './terreno.js';
+import { altura, enLargo } from './terreno.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
 /** De dónde se cuelgan las fiestas (remiendo-fiestas.js): las puntadas de cuerda, con su normal, y el filo de la capucha. */
@@ -106,7 +106,8 @@ export function brasas() {
   m.pon(new T.CylinderGeometry(5.3, 5.3, 0.5, 28), '#1fae74', { x: CX, y: 46, z: -15.6, rx: Math.PI / 2 });
   // El hilo que sale del carrete de la abuela, sigue el borde del camino y llega al ruedo de la capa. El carrete, lleno de hilo.
   const [cx, cz] = CARRETE, cy = altura(cx, cz); m.torno([[0.42, 0.28], [0.92, 0.36], [1, 0.8], [1.02, 1.3], [1, 1.8], [0.92, 2.28], [0.42, 2.36]], (x, y) => (Math.floor((y - cy) * 5.5 + 20) % 2 ? '#6dffb8' : '#12804f'), { x: cx, y: cy, z: cz, n: 20 });
-  const L = [[cx + 0.2, cy + 2.1, cz + 0.95], [cx + 1.5, cy + 3.4, cz + 0.6], [cx + 2.7, cy + 6.3, cz - 0.1], [cx + 3.42, cy + 7.62, cz - 0.9], [cx + 3.9, cy + 6.2, cz - 1.5], [cx + 3.7, cy + 2.6, cz - 1.6], [cx + 3.1, cy + 0.3, cz - 1.2], ...[4.4, 2.2, 0.5].map((s) => enOrilla(s, 0.1, 0.05).slice(0, 3)).reverse()]; m.tubo(L, 0.15, HI, { n: 5, tramos: L.length * 2 });
+  // De la aguja baja a la orilla de adentro y se mete por debajo del camino: del otro lado sale ya cosido.
+  const o = enOrilla(12.6), p = enLargo(12.6).p, L = [...ENHEBRA.map(([a, b, c]) => [cx + a, cy + b, cz + c]), [2 * p.x - o[0], p.y + 0.02, 2 * p.z - o[2]]]; m.tubo(L, 0.15, HI, { n: 5, tramos: L.length * 2 });
   return new T.Mesh(m.geometria(), mate({}, { cabeza: `${RUIDO}\n${HILADO}`, color: 'if (diffuseColor.g > max(diffuseColor.r, diffuseColor.b)*1.12) diffuseColor.rgb = hilado(diffuseColor.rgb, vMundo.y*.38 + vMundo.x*.1, vMundo.y);', brillo: 'outgoingLight = diffuseColor.rgb*(.80 + .75*uNoche);' }));
 }
 /** La bruma a la altura de las rodillas: jirones de luz suave, siempre de cara. Una llamada. */

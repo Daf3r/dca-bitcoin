@@ -112,9 +112,9 @@ export const pisos = ruta.map(([x, z, y, , q]) => [x, z, y, q]);
 export const RELLANOS = { cabana: [27, 8.4, 1.6, 0.6, 1.4], torre: [52.4, 7, 3.2, 1, 1.3], cumbre: [26.7, -1.2, 3.2, 0.8, 1.3], osos: [13.4, -1, 3, 0.8, 1.4], poza: [26.2, 55.8, 3.2, 1.6, 1.2] };
 export const PISO = { cabana: 23.75, torre: 47.1, cumbre: 57.5, osos: 41.6 };
 /** Dónde se detiene «Tú» en cada campamento, [x, y, z]: en 100k y en 1M, a un lado, para no tapar el taller ni la esfera. */
-export const PARA = { cabana: [21.6, 25.4, 8.9], torre: [60.3, 45.9, 11], cumbre: [28.3, 57.5, -1] };
+export const PARA = { cabana: [22.9, 25.1, 8.8], torre: [58.8, 45.5, 12.8], cumbre: [28.3, 57.5, -1] };
 /** Donde no crece nada: [x, z, radio, cuánto más ancho que hondo]. */
-export const CLAROS = [[27, 24, 24, 1.5], [27, 42, 9, 1]];
+export const CLAROS = [[27, 24, 24, 1.5], [27, 42, 9, 1], [50.8, 59, 2.2, 1] /* por donde salen las cabinas */];
 export const RIO_ALTO = [[27, 29], [26.8, 33], [26.8, 38], [26.6, 43], [26.4, 47], [26.4, 50.4]].map(([x, z]) => [x, z, capa(x, z) + 0.35]);
 export const RIO_BAJO = [[26.5, 58.4], [27.4, 60.6], [29.2, 62.6], [29.9, 67], [30.7, 71.1], [31.8, 75.4], [32.8, 80.4], [32.2, 85.8], [31.9, 91.1], [32.4, 93.7]];
 export { AGUJAS, alMundo, BROCHES, broches, capa, capuchaDe, cara, CUELGA, enCabeza, lisa, manos, piel, radio, solido, trono };

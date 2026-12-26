@@ -5,9 +5,10 @@ import { HILADO } from './lumbres.js';
 import { TELA } from './tela.js';
 
 export const prepara = () => trae('remiendo');
-export const CABLE_ARRIBA = [70, 28];
+/** A un lado de la peña de lava: más adentro, media estación quedaba metida en ella. */
+export const CABLE_ARRIBA = [72.8, 29.8];
 /** La falda de la capa sube más que la ladera de siempre: las torres levantan más el cable, y el andén de arriba va sobre sus patas. */
-export const POSTES = [[0.41, 9.4], [0.73, 10.4]], ALTO_ANDEN = 0.95;
+export const POSTES = [[0.41, 9.4], [0.73, 10.4]], ALTO_ANDEN = 5.2, ALTO_ABAJO = 3;
 export const ROTULOS = { c100k: [10.4, 6.6], c1M: [13.4, 4.2], b1M: [0, 3], cima: [-4.4, 5.4] };
 /** 1M, a la derecha de «Tú», contra lo oscuro del otro mundo; 100k, a la derecha de su bandera, sin taparla (el largo de la cifra va en puntos de la pantalla). En un teléfono, la cumbre va cerca de su bandera y 1M, a la orilla. */
 export const acomodaRotulo = (k, q, an, en) => {
@@ -21,6 +22,8 @@ export const NO_TAPA = Array.from({ length: 120 }, (_, i) => [12 + (i % 12) * 2,
 export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], junto: [1.5, 2, 2.5, 3.1], aire: 1.42, cae: (d) => Math.max(0, d - 0.35) * 6, sobre: [] };
 export const FAROLITO = 1.12, PATAS_CUELGAN = true;
 /** Los tres están abajo de la capucha: se miran desde el frente, con la bandera arriba y la máscara al lado. */
+/** La ciudad de la falda sube hasta 23 m: el globo pasa por delante de ella, sobre el lago y las colinas. */
+export const RUTA_GLOBO = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 65], [-41, 54], [-29, 50], [-16, 52], [-5, 62], [3, 75], [3, 90], [-3, 98.6]];
 /** El rey es más alto que la montaña de siempre: un poco más de cielo, para que su bandera no quede cortada (en 1920 × 1080, con la barra de abajo). */
 export const ENCUADRE = 924;
 export const CUMBRE = { p: [21.7, 51.5, 76], o: [23.3, 51.3, 8], fov: 27 };
@@ -41,7 +44,7 @@ export const MAR = {
 export const GATO = {};
 /** La máscara y la bandera. */
 export const LUCE = [[15, 39, 38, 57, 8], [19, 32, 57, 71, -1]];
-export { A_HUERTO, ALMENDRO, enCampo, HUERTO, MIRADOR_HUERTO } from '../mundo.js';
+export { ALMENDRO, enCampo } from '../mundo.js';
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 /** Los farolitos de una meta suben por el cielo libre de la izquierda. */
 export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, -43 + i * 2.6, w ** 1.25) + 0.9 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 30 + (i % 3) * 2.6, w), mezcla(101, 30, w)];
@@ -56,3 +59,6 @@ export const SUELO = {
       `,
   brillo: 'outgoingLight += luR; ',
 };
+/** El huerto de la abuela, en el prado de este lado del camino: en el sitio de siempre pasa la calle. Y por dónde se llega a él desde la plaza (camina.js). */
+export const HUERTO = { x: -2.2, z: 97.2, ry: 0.04, an: 6, al: 4.8, claro: 4 }, MIRADOR_HUERTO = { p: [3, 9, 120], o: [-2.4, 2, 98], fov: 27 };
+export const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3 && z > 93 && z < 102, x: -16, z: 105.9, sigue: [[-10, 106], [-4.4, 104.8], [-0.1, 103.2]] };

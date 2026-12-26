@@ -11,6 +11,8 @@ export const CABLE_ARRIBA = [39.2, 31.6];
 export const POSTES = [[0.41, 7.7], [0.73, 9.2]];
 /** Y cuánto queda su andén de arriba sobre el suelo. */
 export const ALTO_ANDEN = 0.35;
+/** (661) Y el de abajo, sobre el suelo: más bajo, la cabina roja se metía en la ladera al llegar (561). */
+export const ALTO_ABAJO = 2.6;
 /** Los rótulos de la escena: metros a la derecha de la pantalla y hacia arriba, desde su campamento. */
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [-2.9, 4.3], b1M: [0, 3], cima: [-4.4, 5.4] };
 /** Dónde queda un rótulo, si en este mundo hay que correrlo: [x, y] en la pantalla de `an` de ancho. `en(dx, dy)`: ese punto, a unos metros de su campamento. */
@@ -33,6 +35,8 @@ export const LETREROS = { entre: 4.2, cerca: 2, lejos: 2, lados: [2, 2.5, 3.1], 
 export const FAROLITO = 1.75, PATAS_CUELGAN = false;
 /** La vista de la cumbre, { p, o, fov }, si no basta con mirarla de frente: donde los tres quedan lejos de la bandera, caben ellos y ella. */
 export const CUMBRE = null;
+/** (661) La vuelta larga del globo, si la de siempre (globo.js: `LARGA`) roza algo. */
+export const RUTA_GLOBO = null;
 /** (661) Lo menos que abarca de alto la portada en una pantalla ancha, en las medidas del dibujo de la app: que la bandera de la cumbre quepa entera. */
 export const ENCUADRE = 890;
 /** La película: por qué lado de «Tú» va la cámara a cada metro (radianes; a la izquierda, menos), en un camino de `L` metros. Al llegar a la cabaña y a la torre se
