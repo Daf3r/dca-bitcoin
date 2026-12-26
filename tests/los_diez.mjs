@@ -216,6 +216,15 @@ const RATOS = Object.keys(R.MOMENTO_MUNDO), lista = (/** @type {any[]} */ l) => 
     assert.equal(hace(false), quienes, `${hoy} ${k}`);
     assert.equal(hace(true), quienes, `${hoy} ${k}: su archivo llega tarde y no entran`); tarde++;
   }
+  // (669) Con el movimiento reducido el valle no pinta un cuadro tras otro: quien llega tarde aparece ya en su sitio, sin quedarse a medio camino.
+  for (const [k, quien] of [['siesta', 'trepa'], ['fresca', 'armadura']]) {
+    const g2 = R.vida(); g2.crecen('2027-03-09'); R.llegan(diez.visten);
+    const m2 = R.momentos(g2, false, (/** @type {number} */ t) => 36000 + t, () => ({ hoy: '2027-03-09', hora: 10, s: undefined })), donde = () => { m2.mueve(5); g2.anima(5, [0, 0], false, null); m2.remata(5); return g2.todos.find((/** @type {any} */ s) => s.quien === quien && s.obj.visible)?.obj.position.toArray(); };
+    m2.pon(k, true, '', epoca('2027-03-09')); donde(); m2.suma(diez, true);
+    const llega = donde(), va = m2.deCamino; m2.pon(k, true, '', epoca('2027-03-09'));
+    const suyo = donde();
+    assert.ok(llega && !va && suyo && Math.hypot(...llega.map((/** @type {number} */ v, /** @type {number} */ i) => v - suyo[i])) < 0.05, `${k}: con el movimiento reducido, ${quien} se queda en ${llega?.map((/** @type {number} */ v) => v.toFixed(1))} y su sitio es ${suyo?.map((/** @type {number} */ v) => v.toFixed(1))}`);
+  }
   // Ninguno en la misa, las doce, la calabiuza, la playa ni el concurso; y en los dos días de difuntos, sin músico donde van ellos.
   for (const k of new Set(Object.values(R.MOMENTO))) if (!fecha.has(k)) for (const nav of [false, true]) assert.ok(!enPlaza(k, nav).some((/** @type {any} */ s) => LOS.includes(s.quien)) || ['inaugura', 'siesta', 'fresca'].includes(k), `«${k}»: ${lista(enPlaza(k, nav))}`);
   ok(`en ${VAN.length} fechas va quien se aprobó, nadie se roza (lo más justo, ${peor.toFixed(2)} m de aire de sobra) y si llegan tarde a ${tarde} entran sin que nadie salte (lo peor, ${(salto * 100).toFixed(0)} cm)`);

@@ -55,12 +55,15 @@ Los diez son más anchos que un vecino: llevan capa, escudo, martillo o cuernos.
 - **En «Tu casa»**, el tejado de siempre se llamará «Azul», como en el reino. Mientras el mapa lleve `obra: true` se ven las fotos del valle y sigue diciendo «Barro».
 
 ## Cuánto pesa una fiesta
-Llamadas y millones de triángulos a 1920, de cuerpo entero, sin contar a los diez. Es menos que en el valle el mismo día.
+Llamadas y millones de triángulos a 1920, de cuerpo entero y **con los diez**. «Lleno»: con todos los que van a llegar y las seis obras.
 
-| | El valle | Este mapa |
-|---|---|---|
-| Un día corriente | 238 · 3.36 | 223 · 2.99 |
-| Navidad | 271 · 4.45 | 262 · 4.01 |
-| Semana Santa | 247 · 4.60 | 233 · 4.23 |
-| Agosto | 240 · 4.53 | 226 · 4.17 |
-| Difuntos | 254 · 4.03 | 242 · 3.68 |
+| | El valle | Este mapa | La maqueta del valle | La de este mapa |
+|---|---|---|---|---|
+| Un día corriente | 238 · 3.36 | 230 · 2.95 | 204 · 2.85 | 214 · 2.93 |
+| Nochebuena | 258 · 3.62 | 256 · 3.14 | 224 · 3.08 | 240 · 3.09 |
+| Nochebuena, lleno | 271 · 4.45 | 274 · 4.26 | 248 · 4.42 | 270 · 4.73 |
+| Las doce uvas, lleno | 272 · 4.45 | 279 · 4.36 | 248 · 4.42 | 275 · 4.83 |
+| Una meta, lleno | 243 · 4.52 | 248 · 4.44 | 217 · 4.08 | 240 · 4.50 |
+| Agosto, lleno | 240 · 4.53 | 236 · 4.35 | 215 · 4.10 | 229 · 4.41 |
+
+Con el pueblo de hoy, la orilla llega a 3.47 millones y 282 llamadas. En la maqueta los diez suman hasta un 10 %.

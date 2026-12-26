@@ -3,7 +3,7 @@
 //   node peso-mundo.mjs [mundo…]      sin nombres, el de siempre y todos los demás
 //   UNO=1 node peso-mundo.mjs [mundo…]    (667) y además cada lugar de la orilla, uno por uno
 //   DIA=uvas,meta node peso-mundo.mjs [mundo…]   solo los días que lleven eso en el nombre
-//   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en cinco fechas y dos pantallas: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
+//   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en cinco fechas y dos pantallas, la portada y la maqueta: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -63,12 +63,17 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
 window.vivo = async (an, al, ligero, op, hilo) => {
   const c = document.createElement('canvas'), n = []; let t = 6; document.body.replaceChildren(c); c.style.cssText = 'width:' + an + 'px;height:' + al + 'px';
   const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, doce: () => 39600 + t, hilo: () => new Worker(URL.createObjectURL(new Blob([hilo], { type: 'text/javascript' })), { type: 'module' }), ...op });
-  const da = (k, f) => { for (let i = 0; i < k; i++) { t += 0.1; v.cuadro({ t, dt: 0.1 }); f?.(); } };
-  for (let i = 0; i < 700; i++) { da(2); if (i > 20 && !v.ahorro.faltan) break; await new Promise((r) => setTimeout(r, 200)); }
-  const { faltan } = v.ahorro;
-  da(60, () => n.push([v.info.calls, v.info.triangles]));
+  const da = (k, mesa, f) => { for (let i = 0; i < k; i++) { t += 0.1; v.cuadro({ t, dt: 0.1, mesa }); f?.(); } };
+  const mide = async (mesa) => {
+    n.length = 0;
+    for (let i = 0; i < 1500; i++) { da(2, mesa); if (i > 20 && !v.ahorro.faltan) break; await new Promise((r) => setTimeout(r, 90)); }
+    const { faltan } = v.ahorro;
+    da(60, mesa, () => n.push([v.info.calls, v.info.triangles]));
+    return { faltan, media: [0, 1].map((k) => n.reduce((a, q) => a + q[k], 0) / n.length), peor: [0, 1].map((k) => Math.max(...n.map((q) => q[k]))) };
+  };
+  const sale = { ...(await mide(false)), mesa: await mide(true) };
   v.destruye();
-  return { faltan, media: [0, 1].map((k) => n.reduce((a, q) => a + q[k], 0) / n.length), peor: [0, 1].map((k) => Math.max(...n.map((q) => q[k]))) };
+  return sale;
 };
 window.listo = true;`;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -95,7 +100,8 @@ try {
     console.log(`\n${an} × ${al}`);
     for (const n of Object.keys(DIAS)) for (const [i, m] of quienes.entries()) {
       const q = salen[i][j][n];
-      if (VIVO) { console.log(`  ${n.padEnd(27)} ${(m || 'valle').padEnd(8)} ${q.media[0].toFixed(0).padStart(4)} llamadas  ${(q.media[1] / 1e6).toFixed(2)} M triángulos   el peor cuadro, ${q.peor[0]} y ${(q.peor[1] / 1e6).toFixed(2)} M${q.faltan ? `   (faltaban ${q.faltan} piezas por aligerar)` : ''}`); continue; }
+      if (VIVO) for (const [donde, z] of [['', q], ['  la maqueta', q.mesa]]) console.log(`  ${(donde || n).padEnd(27)} ${(m || 'valle').padEnd(8)} ${z.media[0].toFixed(0).padStart(4)} llamadas  ${(z.media[1] / 1e6).toFixed(2)} M triángulos   el peor cuadro, ${z.peor[0]} y ${(z.peor[1] / 1e6).toFixed(2)} M${z.faltan ? `   (faltaban ${z.faltan} piezas por aligerar)` : ''}`);
+      if (VIVO) continue;
       if (q.calls > 320) pasa++;
       console.log(`  ${n.padEnd(27)} ${(m || 'valle').padEnd(6)} ${String(q.calls).padStart(4)} llamadas  ${(q.triangles / 1e6).toFixed(2)} M triángulos  ${(q.bytes / 1e6).toFixed(0)} MB de formas`);
       for (const [k, [c, t, donde]] of Object.entries(q.otros)) if (c) { if (c > 320) pasa++; console.log(`    ${k.padEnd(25)} ${(m || 'valle').padEnd(6)} ${String(c).padStart(4)} llamadas  ${(t / 1e6).toFixed(2)} M triángulos  ${donde}`); }
