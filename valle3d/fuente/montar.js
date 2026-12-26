@@ -197,9 +197,9 @@ export async function montar(lienzo, op) {
     linternas.hasta(tu.s, t);
     avisos?.hasta(tu.s);
   }
-  function ponTu(anda = 0) {
+  function ponTu(anda = 0, baja = false) {
     enciende(anda > 0 ? reloj : undefined);
-    osos.ponTu(tu, anda);
+    osos.ponTu(tu, anda, baja);
     luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7);
   }
   let pausado = false, destruido = false;
@@ -249,7 +249,7 @@ export async function montar(lienzo, op) {
     const v = Math.abs(brio), anda = paso(0.5, 3.5, v) * (1 - paso(18, 36, v));
     U.uTu.value = tu.s;
     linternas.hasta(tu.s, corre || deUna ? undefined : reloj);
-    osos.ponTu(brio < -0.5 ? { ...tu, t: tu.t.clone().negate() } : tu, anda);
+    osos.ponTu(tu, anda, brio < -0.5);
     luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7);
     if (anda > 0) pisadas(desde, tu.s, tu.s < desde);
     const pasa1 = (s) => !corre && !deUna && desde < s && tu.s >= s;
@@ -1278,7 +1278,7 @@ export async function montar(lienzo, op) {
       altitud = mezcla(sube.de, sube.a, k);
       const desde = tu.s;
       tu = enCamino(altitud, campos);
-      ponTu(paso(0, 0.08, u) * (1 - paso(0.92, 1, u)));
+      ponTu(paso(0, 0.08, u) * (1 - paso(0.92, 1, u)), sube.a < sube.de);
       pisadas(desde, tu.s, sube.a < sube.de);
       if (u === 1) sube = null;
     }

@@ -166,6 +166,11 @@ export function enLargo(s) {
   const f = tope((s - largos[i - 1]) / (largos[i] - largos[i - 1] || 1)), p3 = camino[i - 1].p.clone().lerp(camino[i].p, f);
   return { p: p3, s, i: f > 0.5 ? i : i - 1, t: camino[i].t };
 }
+/** Hacia dónde va el camino a `s` metros, en radianes: lo que se avanza en poco más de tres metros, y no el trocito que se pisa, que en una esquina cambia de golpe. (659) */
+export function rumbo(s, w = 1.6) {
+  const L = largos.at(-1), a = enLargo(tope(s - w, 0, L - 2 * w)).p, b = enLargo(tope(s + w, 2 * w, L)).p;
+  return Math.atan2(b.x - a.x, b.z - a.z);
+}
 export const LIMITE = { x0: -150, x1: 165, z0: -78, z1: 190 };
 export function mallaTerreno() {
   const az = semilla(71), pts = [], alt = [], rej = new Map(), lado = 3.2;

@@ -23,6 +23,23 @@ export const suave = (a, b, k) => {
   const h = tope(0.5 + (0.5 * (a - b)) / k);
   return mezcla(b, a, h) + k * h * (1 - h);
 };
+/** Lo que falta para dar la vuelta por el lado corto, de -π a π. */
+const vuelta = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+/**
+ * Hacia dónde mira quien anda por el sendero sin voltearse de golpe. `rumbo`: hacia dónde va; `anda`, de 0 (parado, mira a `frente`) a 1. Al subir de espaldas se le ve un poco la cara: el giro
+ * se queda corto por los lados y se completa justo atrás. Y si el camino pasa por ahí, sigue girando hacia el mismo lado: con un tope, cambiaba de un hombro al otro en un paso. (659)
+ */
+export function volteador() {
+  let va = null, de = 0;
+  return (rumbo, anda, frente) => {
+    if (anda < 1e-3) { va = null; return frente; }
+    const sale = va === null;
+    va = sale ? vuelta(rumbo) : va + vuelta(rumbo - va);
+    const w = vuelta(va), q = Math.abs(w), mira = va - (q > 1.4 ? Math.sign(w) * 0.45 * Math.sin((Math.PI * (q - 1.4)) / (Math.PI - 1.4)) : 0);
+    if (sale || anda > 0.99) de = 2 * Math.PI * Math.round((mira - frente) / (2 * Math.PI)); // al arrancar y al pararse, por el lado corto
+    return mezcla(frente + de, mira, anda);
+  };
+}
 const dado = (x, y) => {
   let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
