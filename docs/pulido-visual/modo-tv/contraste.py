@@ -12,8 +12,9 @@ def lum(rgb):
 W, H = 960, 540
 yy, xx = np.mgrid[0:H, 0:W]
 r0 = np.sqrt(((xx / W - .10) / .62) ** 2 + ((yy / H - .22) / .62) ** 2)
-# El velo de boceto.css, y el que haría falta con lluvia. La tinta va con la luz del valle: clara al atardecer y de noche, oscura al amanecer y de día.
-VELO = {'tarde': ((66, 30, 66), .70), 'noche': ((8, 18, 46), .38), 'lluvia': ((20, 38, 52), .70)}
+# Los velos de boceto.css. La tinta va con la luz del valle: clara al atardecer y de noche, oscura al amanecer y de día. Con lluvia, de día el velo es de
+# niebla clara y al atardecer, oscuro.
+VELO = {'tarde': ((66, 30, 66), .70), 'noche': ((8, 18, 46), .38), ('lluvia', 'clara'): ((20, 38, 52), .78), ('lluvia', 'oscura'): ((214, 232, 232), .42)}
 TINTA = {'tarde': 'clara', 'noche': 'clara', 'amanecer': 'oscura', 'dia': 'oscura'}
 LUZ = {'amanecer': 'amanecer', 'dia': 'dia', 'atardecer': 'tarde', 'noche': 'noche'}
 for f in sorted(glob.glob(f'{sys.argv[1]}/colores-*.json')):
@@ -33,8 +34,9 @@ for f in sorted(glob.glob(f'{sys.argv[1]}/colores-*.json')):
                 r.append(round(float(np.percentile((np.maximum(L, c) + .05) / (np.minimum(L, c) + .05), 1)), 1))
             return r
         nueva, im = TINTA.get(luz, tinta), crudo
-        if luz in VELO and nueva == 'clara':
-            c, a = VELO[luz]
+        velo = VELO.get((luz, nueva)) or (VELO.get(luz) if nueva == 'clara' else None)
+        if velo:
+            c, a = velo
             a = (a * np.interp(r0, [0, .35, .6, .8, 1], [1, .945, .63, .24, 0]))[..., None]
             im = crudo * (1 - a) + np.array(c) * a
         antes, con = mide(crudo, tinta), mide(im, nueva)

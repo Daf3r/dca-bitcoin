@@ -8,7 +8,7 @@ const aqui = dirname(fileURLToPath(import.meta.url)), [js, dir, plan, solo] = pr
 const [boceto, css, partes] = await Promise.all([readFile(join(aqui, 'boceto.js'), 'utf8'), readFile(join(aqui, 'boceto.css'), 'utf8'), readFile(plan, 'utf8').then(JSON.parse)]);
 const b = await navegador();
 for (const q of partes.filter((_, i) => solo === undefined || i === +solo)) {
-  const W = q.w ?? 1920, t0 = Date.now(), t = await tele(b, { js, mundo: q.mundo, libro: q.libro ?? 'medio', hora: q.hora ?? 20, width: W, height: q.h ?? Math.round((W * 9) / 16), efectos: q.efectos ?? 'todos', tema: q.tema });
+  const W = q.w ?? 1920, t0 = Date.now(), t = await tele(b, { js, mundo: q.mundo, libro: q.libro ?? 'medio', hora: q.hora ?? 20, dia: q.dia, width: W, height: q.h ?? Math.round((W * 9) / 16), efectos: q.efectos ?? 'todos', tema: q.tema });
   // La app trae CSP estricta: el módulo entra como un archivo de su propio origen.
   await t.p.route('**/boceto-tv.js', (r) => r.fulfill({ contentType: 'text/javascript', body: boceto }));
   const datos = await t.p.evaluate(async ([v, css]) => (await import('/boceto-tv.js')).pon(v, css), [q.v, css]);

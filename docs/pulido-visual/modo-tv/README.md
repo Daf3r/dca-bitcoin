@@ -1,6 +1,6 @@
 # Bocetos del modo TV
 
-El dueño siente que la tele está muy llena. Aquí se mide lo que sale hoy y se proponen dos maneras de despejarla, montadas sobre la app de verdad, con el valle en 3D: **la B, el letrero** (la que recomiendo), y **la D, el renglón**. **Nada de esto está en la app**: cuando se escoja una, otra sesión la construye. Todas las cifras son de ejemplo (`tests/servidor_prueba.py`).
+El dueño siente que la tele está muy llena. Aquí se mide lo que sale hoy y se proponen tres maneras de despejarla, montadas sobre la app de verdad, con el valle en 3D: **la B, el letrero**; **la B con el vuelo de la compra** (la que recomiendo), y **la D, el renglón**. **Nada de esto está en la app**: cuando se escoja una, otra sesión la construye. Todas las cifras son de ejemplo (`tests/servidor_prueba.py`).
 
 ## Lo que sale hoy
 
@@ -50,6 +50,13 @@ Al construirla hay que tener en cuenta:
 - El farolero sube de la barra de abajo, de 17:30 a 18:15, justo por donde está el letrero. `luces.js: ABAJO` tiene que pasar por su izquierda; el boceto lo hace en `valle-tv.mjs`. A esa hora el cartero no debe salir.
 - Las letras del letrero no se mueven, y eso marca una OLED. Calculado con un día entero (`quemado-letrero.py`): quieto, el punto peor está encendido el 100 % del tiempo; si la hora y el precio cambian de lado cada hora, el 92 %; si además se corren 4 puntos dentro de su tabla cada diez minutos, el 63 %. Hacen falta las dos cosas. No está en el boceto.
 
+## B con el vuelo de la compra
+
+La misma B con una diferencia: al entrar una compra no sale el cartero, vuela la cámara (`tomas/compra.json`). Va con «Tú», sale la cifra enorme y vuelve al letrero, que mientras tanto ya cambió a «compra». Son 16.4 s. El cartero queda para la vuelta de cada hora, con la última compra.
+
+- Dos compras seguidas: la segunda no repite el vuelo; el letrero dice la última y el cartero la trae a la hora siguiente.
+- Con «Esenciales» o «Ninguno» no hay vuelo: la tabla cambia y ya.
+
 ## D, el renglón
 
 A con momentos de C. Un bloque arriba a la izquierda: la hora y el precio, el saldo, y un renglón que se turna (20 s puesto y 10 de cielo vacío). La cámara vuela en tres casos: la hora en punto, una compra y una meta (`tomas/*.json`).
@@ -58,7 +65,7 @@ A con momentos de C. Un bloque arriba a la izquierda: la hora y el precio, el sa
 
 ## En las dos
 
-- La tinta la decide la luz del valle y un velo del color del cielo la sostiene. Sin él, al atardecer el renglón queda en 1.5 a 1; con él, el mínimo es 5.2 (`contraste.mjs` y `contraste.py`). Con lluvia hace falta otro velo.
+- La tinta la decide la luz del valle y un velo del color del cielo la sostiene. Sin él, al atardecer el renglón queda en 1.5 a 1; con él, el mínimo es 5.2 (`contraste.mjs` y `contraste.py`). Con lluvia el velo es otro: de niebla clara de día y oscuro al atardecer.
 - El saldo guarda sus 8 px con la montaña con todos los saldos probados (`medidas.mjs`).
 - El cuadro de la historia, a las :05 y :15, no cambia.
 
