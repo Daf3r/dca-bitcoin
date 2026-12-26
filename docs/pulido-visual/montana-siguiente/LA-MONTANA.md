@@ -1106,3 +1106,14 @@ Lo general se escribe una vez. Cada mapa solo dice los lugares.
 - En la calle del reino se ven chicos: la calle es angosta y la cámara queda lejos.
 - La ronda se entiende en movimiento; en foto es solo una fila.
 - Al salir del atajo, abajo, la boca queda en un prado vacío. Le falta algo alrededor.
+
+## 18. Idea para después: «el mundo remendado»
+
+Idea del dueño (26 de diciembre). **No se empieza** hasta cerrar el volcán y los tres hermanos. Lo primero será una sola lámina de día y otra de noche, con crítica, y ahí se para.
+
+- **Qué es**: un disco que flota, cosido con un pedazo de cada mapa: el valle, el reino, una isla del cielo, una ladera del volcán, una rama de la ceiba. Entre pedazo y pedazo, una costura de luz verde. Usa lo ya modelado, y **cada mapa nuevo le suma el suyo**.
+- **La subida**: un mundo por campamento y, arriba, la ciudadela del rey.
+- **El cielo**: otro mundo se acerca, y crece según «Tú» llega a la cumbre. Es la montaña que sigue ([555](../../campamentos/555-la-montana-que-sigue.md)). El cielo verde que hoy se activa a mano en Historia ([501](../../campamentos/501-doomsday-en-3d.md)) tendría aquí su casa.
+- **La gente**: osos nuestros, con disfraz propio, que se entienden por el gesto y la silueta. Un rey enmascarado y gruñón, pero de la familia, que toma café en su trono; un inventor que se estira para alcanzarlo todo; quien enciende los faroles con la mirada; quien trae la tormenta cuando en la app llueve. Faltan tres o cuatro, uno de ellos osito.
+- **Regla**: ningún nombre, logo ni emblema de nadie, en el repositorio, la página o los commits.
+- **Riesgos**: que parezca un montón de piezas (una sola luz, una paleta común y una silueta que se lea de lejos), que quede tenebroso (es el valle de la familia) y el peso: tope de 320 llamadas y que abra bien en el teléfono.
