@@ -59,10 +59,11 @@ const arena = {
       g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(q, 3)); g.setIndex(ix); const o = c.extra(new T.Mesh(g, c.obra)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
       return (k, resp = 1) => { o.visible = k > 0.01; if (!o.visible) return; for (let j = 0; j <= NS; j++) for (let i = 0; i <= NX; i++) { const u = (i / NX) * 2 - 1, s = mezcla(0.27, 1.78, j / NS) * e, x = u * 1.75 * e, f = max(0, 1 - abs(u) ** 2.6), pie = paso(0.24, 0.5, s / e), cue = 1 - paso(1.42, 1.78, s / e) * (0.55 + 0.45 * abs(u)), n = (-0.16 + (1.16 * f * pie * cue * (0.93 + 0.14 * ruido(x * 1.6 + 3, s * 1.8))) * k * resp) * e; p.set([x0 + x, y0 + S[1] * s + N[1] * n, z0 + S[2] * s + N[2] * n], (j * (NX + 1) + i) * 3); } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); };
     };
-    m.cil(0.035, 0.05, 0.36, '#8a5a34', { x: -2.56, y: c.y(-2.6, -0.5) + 1.5, z: -0.32, rx: PI / 2 - 0.2, n: 6 }); // la estaquita
+    // La banca de las cosas, con su toalla colgando: ahí deja el sombrero, a la vista entero y bajo la sombrilla.
+    const BQ = [-2.75, 0.9], yB = c.y(...BQ); m.en({ x: BQ[0], y: yB, z: BQ[1], ry: 0.1 }, () => { m.bloque(2.5, 0.12, 0.8, MADC, { y: 0.52, r: 0.04 }); for (const l of [-1, 1]) m.bloque(0.14, 0.62, 0.7, MADO, { x: l * 0.95, y: 0.2, r: 0.03 }); m.bloque(0.62, 0.05, 0.86, CORAL_, { x: 0.86, y: 0.6, r: 0.02 }).bloque(0.62, 0.42, 0.05, CORAL_, { x: 0.86, y: 0.41, z: 0.42, r: 0.02 }).bloque(0.62, 0.07, 0.056, CREMA_, { x: 0.86, y: 0.28, z: 0.422, r: 0.02 }); });
     const M1_ = monton(ECHA_.x, ECHA_.z, ECHA_.rx), s = conTu(c, arena.gesto, 'caminante-echado'), A1 = new T.Matrix4(), A2 = new T.Matrix4(), UNO = new T.Vector3(), cab = s.huesos[2];
-    // El sombrero: se lo quita con las dos manos al acostarse y lo cuelga de la estaquita de la sombrilla que tiene al lado. Al levantarse, se lo pone.
-    const HY = c.y(-2.6, -0.5) + 1.42, HP = new T.Vector3(-2.5, HY, -0.2), HQ = new T.Quaternion().setFromEuler(new T.Euler(1.3, 0.1, 0.16, 'YXZ')), P1 = new T.Vector3(), Q1 = new T.Quaternion(), W1 = new T.Vector3(), Y82 = new T.Vector3(0, 82, 0);
+    // El sombrero: se lo quita con las dos manos al acostarse y lo deja en la banca que tiene al lado. Al levantarse, se lo pone.
+    const HP = new T.Vector3(BQ[0] - 0.12, yB + 0.72, BQ[1]), HQ = new T.Quaternion().setFromEuler(new T.Euler(0.1, 0.5, 0.14, 'YXZ')), P1 = new T.Vector3(), Q1 = new T.Quaternion(), W1 = new T.Vector3(), Y82 = new T.Vector3(0, 82, 0);
     c.vive((t) => {
       const q = arena.gesto(t), e = q.deja; M1_(q.cubre, q.resp); cab.updateMatrix(); A1.copy(cab.matrix).multiply(A2.makeTranslation(0, -37, 0));
       if (e > 0) {
@@ -163,11 +164,11 @@ const taller = {
 };
 
 // C. La ladera de ceniza: un cono negro y liso, recién enfriado. Sube por los troncos con la tabla bajo el brazo y baja sentado, con los brazos arriba.
-const CONO_ = { x: 0.2, z: -4.6, h: 6.9, R: 8.5, r: 1.35 }, BAJA_ = [[-0.35, -3.1], [0.9, -0.6], [2.5, 2.2], [3.9, 4.6], [4.7, 6.1]], SUBE_ = [[-4.6, 5.0], [-4.3, 3.2], [-3.5, 0.7], [-2.5, -1.6], [-1.35, -3.3]];
+const CONO_ = { x: 0.2, z: -4.6, h: 6.9, R: 8.5, r: 1.35 }, BAJA_ = [[-0.35, -3.1], [0.9, -0.6], [2.4, 2.2], [3.3, 4.1], [3.7, 5.3]], SUBE_ = [[-4.6, 5.0], [-4.3, 3.2], [-3.5, 0.7], [-2.5, -1.6], [-1.35, -3.3]];
 const cono_ = (x, z) => { const K = CONO_, d = hypot((x - K.x) / 0.98, z - K.z), a = Math.atan2(z - K.z, x - K.x), u = tope(1 - d / K.R), f = u ** 1.12 * (1 + 0.05 * sin(a * 3 + 0.6) * u); return K.h * f - 1.5 * paso(K.r, 0.2, d); };
 const enCurva_ = (pts) => { let cr = RUTAS_.get(pts); if (!cr) { cr = new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'); cr.arcLengthDivisions = 80; RUTAS_.set(pts, cr); } return cr; };
 const ladera = {
-  vista: [0, 7.8], faroles: [[-7.9, 5.9], [7.9, 5.9]], arbol: [-7.9, 3.9], menos: { arbol: 0.4 }, estorba: [[0, -1, 8.4], [-4.4, 4.2, 2.4], [4.4, 5.0, 2.4]],
+  vista: [0, 7.8], faroles: [[-7.9, 5.9], [8.6, 5.4]], arbol: [-7.9, 3.9], menos: { arbol: 0.4 }, estorba: [[0, -1, 8.4], [-4.4, 4.2, 2.4], [3.6, 4.4, 2.4]],
   suelo: (x, z, y) => max(y, mezcla(-0.6, y, paso(-9, -6, z))) + cono_(x, z) * (1 - paso(-8.6, -10.4, z)),
   tinte: (c, x, z, y, { g, n }) => { const k = paso(8.7, 7.7, hypot(x - CONO_.x, z - CONO_.z) + (n - 0.5) * 1.6 + (g - 0.5) * 0.5); if (k <= 0) return; const a = Math.atan2(z - CONO_.z, x - CONO_.x), fr = ruido(a * 7, y * 0.12); let d = 9; for (let i = 0; i < 12; i++) { const q = enCurva_(BAJA_).getPoint(i / 11); d = min(d, hypot(x - q.x, z - q.z)); } const arriba = paso(4.6, 6.4, y + (fr - 0.5) * 1.6);
     CC_.set(fr > 0.62 ? '#5b4f5c' : fr < 0.36 ? '#3b323d' : '#4a404c'); if (arriba > 0) CC_.lerp(CB.set(fr > 0.5 ? '#b8583c' : '#8f4636'), arriba); CC_.lerp(CB.set('#8d7f8c'), 0.62 * paso(0.95, 0.55, d) * paso(0.4, 1.2, y)); c.lerp(CC_, 0.97 * k); },
@@ -181,7 +182,7 @@ const ladera = {
     }
     const a = ruta_(w, [[12.8, 14.6, ladera.vuelta]]); return { x: a.x, z: a.z, ry: gira_(0.35, a.ry, paso(12.7, 13.2, w)), enTabla: true, e: 1, u: 1, cae: 0, pose: { anda: a.anda, zanco: a.zanco } };
   },
-  ida: [[0, 8.7], [-1.8, 7.8], [-3.9, 6.4], SUBE_[0]], vuelta: [BAJA_[4], [3.6, 7.6], [1.6, 8.5], [0, 8.7]],
+  ida: [[0, 8.7], [-1.8, 7.8], [-3.9, 6.4], SUBE_[0]], vuelta: [BAJA_[4], [3.0, 7.0], [1.5, 8.2], [0, 8.7]],
   rumbo(e) { const d = enCurva_(BAJA_).getTangentAt(tope(e, 0.004, 0.996)); return Math.atan2(d.x, d.z); },
   haz(c) {
     const { m, v, h, az } = c, K = CONO_;
@@ -208,7 +209,7 @@ const ladera = {
     });
     // La ceniza que salta al bajar: granos, no humo.
     const cr = enCurva_(BAJA_); granos_(c, grano_('#5b4f5c', 0.085), Array.from({ length: 60 }, (_, i) => { const w = 8.35 + (i / 60) * 2.05, u = tope((w - 7.9) / 2.5), e = u < 0.62 ? 0.62 * (u / 0.62) ** 1.9 * 0.98 : 0.6076 + 0.3924 * (1 - (1 - (u - 0.62) / 0.38) ** 2.0), p = cr.getPointAt(tope(e)), t = cr.getTangentAt(tope(e, 0.01, 0.99)), l = i % 2 ? 1 : -1, y = c.y(p.x, p.z); return [w, [p.x + t.z * l * 0.45, y + 0.12, p.z - t.x * l * 0.45], [t.z * l * (0.9 + az()) + t.x * 1.4, 1.2 + az() * 1.8, -t.x * l * (0.9 + az()) + t.z * 1.4], y - 0.5, 0.7 + az() * 0.9]; }), 1.1);
-    c.oso('osezna', 7.0, 4.9, { alto: 1.95, ry: -0.9, guarda: true, t: 1.2, pose: { cielo: 0.5, saluda: 1, brazo: 0 } });
+    c.oso('osezna', 6.7, 4.6, { alto: 1.95, ry: -0.9, guarda: true, t: 1.2, pose: { cielo: 0.5, saluda: 1, brazo: 0 } });
     maquiliV(m, h, -7.6, c.y(-7.6, 0.6), 0.6, 1.35, 3); for (const [x, z, k] of [[7.8, 3.6, 1.4], [-7.9, 2.6, 1.3], [7.7, 0.4, 1.5]]) cafetoV(h, x, c.y(x, z), z, k, abs((x * 3) | 0));
     c.lamp(-4.6, 2.8, 6.2, 6.5); c.lamp(4.4, 2.8, 6.6, 6.5); c.lamp(1.0, 6.0, 1.6, 7);
   },
