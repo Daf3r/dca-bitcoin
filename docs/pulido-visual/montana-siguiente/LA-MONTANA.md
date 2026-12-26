@@ -1334,3 +1334,11 @@ Vestido `m-remiendo-p`; piezas en `montes/remiendo-paradas.js`, fotos en `tomas/
 - **Cada lugar trae su `gesto(w)`**: dónde está «Tú», hacia dónde mira y su pose a los `w` segundos de llegar. En `cierre` no hay reloj: depende solo de por dónde va.
 - **La orilla entera baja 350 mil triángulos** con un cambio de tres líneas (`remiendo-paradas.mjs`, en `montar.js`): mientras se está en la orilla, el valle de enfrente no proyecta sombra. A 150 metros no se nota y se dibujaba dos veces. Sirve también para los lugares de la ficha. **Los cuatro que se pasaban del tope ya caben**, medidos a 1920 de día: el arco baja de 4.02 a 3.58, las ninfas de 3.81 a 3.36, la escalinata de 3.76 a 3.37 y el vado de 3.76 a 3.31. Una parte de esa baja, unos 100 mil, es de la medida: antes contaba también a los «Tú» de los lugares vecinos, que en la app no existen.
 - **Lo que les critico**: la gata es la que más cuesta entender desde lejos, porque sus retazos tienen los colores del prado. El telar, de noche, es el más oscuro.
+
+### Bloque 2: los dos hitos de etapa
+
+Piezas en `montes/remiendo-hitos.js`; mismo vestido. Cada uno ocupa 36 metros. Fotos en `tomas/remiendo-hitos.json` y `tomas/remiendo-hitos-tiras.json`.
+
+- **`dedal`** (3.29 millones): una torre de plata. «Tú» entra por la puerta, se ve subir por dos ventanas inclinadas y saluda desde el balcón. Por dentro, la escalera le da la vuelta a un carrete. El sombrero cabe debajo de la cúpula en todo el recorrido: al principio se salía.
+- **`puntada`** (3.26 millones): un arco de hilo de tres cabos que entra y sale del lago por botones que flotan. «Tú» jala la punta y una perla de luz recorre el arco entero.
+- **Lo que les critico**: de día, el arco es de un verde muy parejo; donde luce es de noche.
