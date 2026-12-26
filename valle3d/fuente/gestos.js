@@ -374,7 +374,13 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       fd.rotation.set(0.05 * sin(f * 1.1 + 2.2) + 0.05, 0, 0.05 * sin(f * 0.7 + 1.9));
       if (PATAS_CUELGAN && quien !== 'guia' && quien !== 'rey-trono') for (const [p, q] of [[pi, 0], [pd, 1.7]]) { const v = sin(f * 1.35 + q) * 0.5 + 0.5; p.rotation.set(0.4 + 0.34 * v * paso(-0.3, 0.5, sin(f * 0.21)), 0, 0); }
     }
-    if (quien === 'rey-trono') for (const [p, q] of [[pi, 0], [pd, 2.4]]) p.rotation.set(-0.17 * paso(-0.2, 1, sin(f * 0.9 + q)), 0, 0);
+    // El que ya está en su trono: mueve las piernas, y al sentarse o al levantarse (`sienta`) las canillas suben y bajan desde la rodilla.
+    if (quien === 'rey-trono') for (const [p, pie, i, q] of [[pi, fi, 13, 0], [pd, fd, 14, 2.4]]) {
+      p.rotation.set(-0.17 * (1 - sienta) * paso(-0.2, 1, sin(f * 0.9 + q)), 0, 0);
+      const y = 12.6 - puntos[i][1], z = 22 - puntos[i][2], a = -1.4 * sienta;
+      pie.position.set(base[i].x, base[i].y + y - (y * Math.cos(a) - z * sin(a)), base[i].z + z - (y * sin(a) + z * Math.cos(a)));
+      pie.rotation.x += a;
+    }
     // Los brazos, de reposo.
     for (const a of brazos) {
       const v = -a.l * s, suelto = a === diestro && ['cartero', 'osezno', 'farolero', 'jose'].includes(quien) ? 0.22 : 1, x = -v * 0.62 * suelto; // delante cuando la pata de su lado va detrás

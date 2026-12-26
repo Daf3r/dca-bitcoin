@@ -221,6 +221,8 @@ export function entre(a, b, k) {
   for (const n of NUMEROS) h[n] = mezcla(a[n] ?? 0, b[n] ?? 0, k);
   h.brazo = (a.saluda ?? 0) > (b.saluda ?? 0) ? a.brazo : b.brazo;
   h.brinca = 0;
+  const la = a.alarga, lb = b.alarga; // (666) el brazo que se estira se recoge o sale; de golpe, no
+  if (la || lb) h.alarga = la && lb ? h.alarga : { ...(la ?? lb), k: (la ?? lb).k * (la ? 1 - k : k) };
   if (a.manos || b.manos) h.manos = [0, 1].map((i) => {
     const p = a.manos?.[i], q = b.manos?.[i];
     if (p === q) return p ?? null;

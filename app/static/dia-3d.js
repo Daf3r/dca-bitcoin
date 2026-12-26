@@ -270,6 +270,18 @@ export const MOMENTOS = {
   cosecha: ['La cosecha de la abuela', 'Cada mes su huerto da algo distinto. Hoy toca cortar.'],
   reparte: ['Alcanza para todos', 'La abuela pasa con el canasto y a cada vecino le deja algo de su huerto.'],
   musicos: ['Día del músico', 'Guitarra, tambor y dos parejas que no se sientan.'],
+  // (666) Los ratos del mundo remendado, el de `?mundo=remiendo`.
+  primercafe: ['El primer café', 'La canasta llega tibia y el de las garras la huele antes de saludar. Su taza va primero.'],
+  ciencias: ['Clase de ciencias', 'El inventor escribe en la pizarra sin levantarse de su sitio: le basta con estirar el brazo.'],
+  travesura: ['Hoy hay travesura', 'El de los cuernos esconde algo tras la espalda y el osezno aguanta la risa.'],
+  paso: ['Alto, que cruzan', 'El del escudo detiene la bicicleta y los oseznos pasan juntos. Después les hace una reverencia.'],
+  torres: ['Carta para las torres', 'El cartero la alza y el que trepa la recibe de cabeza. Sube con ella y vuelve con las manos vacías.'],
+  poda: ['Dos setos con forma', 'El de las garras los recorta sin tijeras. A uno todavía le falta una oreja.'],
+  trono: ['El rey toma asiento', 'Trajo su trono a la plaza. El osezno le ofrece una flor y él la acepta, muy serio.'],
+  rasgadura: ['Se descosió el aire', 'Cada tanto se abre una rendija llena de estrellas. El hechicero la vuelve a coser, puntada por puntada.'],
+  faroles: ['Hora de los faroles', 'El farolero prende dos con su vara y el del visor, los otros cuatro con la mirada.'],
+  martillo: ['Nadie lo levanta', 'El osezno tira del mango con todas sus fuerzas. El dueño lo mira y se toma su café.'],
+  trueno: ['Truena en el valle', 'El del martillo lo alza y le cae un rayo. El agua ya venía: él solo le puso ruido.'],
 };
 
 /** (490) El hilo que prepara, para cada pieza del valle, los triángulos que se ven desde lejos: así la escena no pierde un cuadro. */

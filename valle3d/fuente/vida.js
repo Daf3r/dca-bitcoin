@@ -9,13 +9,13 @@ import { TOMA } from './gestos.js';
 import { enCampamento } from './gestos-mundo.js';
 import { MUELLE } from './laguna.js';
 import { mate, U } from './materiales.js';
-import { FAROLITO } from './mundo.js';
+import { FAROLITO, SE_SIENTAN } from './mundo.js';
 import { oso } from './osos.js';
 import { PISO } from './pueblo.js';
 import { rellanos, rumbo } from './terreno.js';
 import { Modelo, paso, tope, volteador } from './util.js';
 
-const NOMBRE = { farolero: 'El farolero', forastera: 'La maestra de visita', sombrerero: 'El sombrerero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
+const NOMBRE = { farolero: 'El farolero', rey: 'El rey', 'rey-trono': 'El rey', inventor: 'El inventor', visor: 'El del visor', martillo: 'El del martillo', armadura: 'El de la armadura', trepa: 'El que trepa', hechicero: 'El hechicero', disfraz: '¿La panadera?', garras: 'El de las garras', escudo: 'El del escudo', cuernos: 'El de los cuernos', forastera: 'La maestra de visita', sombrerero: 'El sombrerero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
 const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 const RUTA_CARTERO = vuelta([[-22.2, 104.8], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.4], [-28.4, 108.0], [-24.0, 107.0]]);
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
@@ -38,7 +38,7 @@ export function sombras(n) {
 export function vida() {
   const G = new T.Group(), todos = [], o = rellanos.osos;
   /** Cuántos caben a la vez: los de siempre y los invitados (María y José en la posada, y los novios). */
-  const CABEN = 22;
+  const CABEN = SE_SIENTAN.length ? 48 : 22; // (666) en el mundo remendado, además, los diez
   const pon = (quien, x, y, z, op, hace) => {
     const s = oso(quien, { fase: todos.length * 1.37 + 0.4, ...op });
     s.obj.position.set(x, y, z);
@@ -217,8 +217,8 @@ export function vida() {
         s.saluda = h.saluda ?? 0;
         s.anima(t, { ...h, mira });
         const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);
-        const vive = r * (s.crece ?? 1) * (1 - (h.aire ?? 0)); // quien va en hombros no pisa el suelo
-        S.setMatrixAt(i, M.makeScale(vive, 1, vive * 0.92).setPosition(p.x, p.y + 0.03, p.z + s.alto * 0.04));
+        const vive = r * (s.crece ?? 1) * (1 - (h.aire ?? 0)); // quien va en hombros no pisa el suelo; (666) la de quien vuela queda abajo: `suelo`, a qué altura
+        S.setMatrixAt(i, M.makeScale(vive, 1, vive * 0.92).setPosition(p.x, (h.suelo ?? p.y) + 0.03, p.z + s.alto * 0.04));
       });
       S.instanceMatrix.needsUpdate = true;
     },

@@ -17,11 +17,11 @@ const arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); r
 const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), VISTAS = hay('--vistas'), VISITA = lee('--visita', ''), DICIEMBRE = hay('--diciembre'), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
 /** Los que se tapan a propósito: se abrazan, bailan pegados, van en fila o llevan a otro en brazos. */
 const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ pupusas: ['panadera'] /* en el teléfono, desde arriba, la tapa el toldo de su puesto */ };
-const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { PISO } from './pueblo.js';
+const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { MOMENTO_MUNDO } from './guiones-mundo.js'; import { PISO } from './pueblo.js';
 globalThis.DE_CORRIDO = true;
 const VISITA = globalThis.VISITA = '${VISITA}', aqui = () => [...a.osos.todos, ...(VISITA ? a.vec.todos.filter((o) => o.obj.position.x > -62 && o.obj.position.z > 90) : [])].filter((o) => o.obj.visible && !LEJOS.has(o.quien));
 let v, a, t = 100;
-const DE = Object.fromEntries(Object.entries({ ...DIARIO, ...MOMENTO }).reverse().map(([turno, k]) => [k, turno]));
+const DE = Object.fromEntries(Object.entries({ ...DIARIO, ...MOMENTO, ...MOMENTO_MUNDO }).reverse().map(([turno, k]) => [k, turno]));
 window.escenas = () => [...Object.keys(DE), 'meta', 'navidad']; // la fiesta de una meta y un día corriente de diciembre no tienen turno: se piden aparte
 window.arma = async (an, al) => {
   const c = document.createElement('canvas'); document.body.append(c);
@@ -68,7 +68,8 @@ window.mira = (s) => {
   const cadena = new Set(G.flatMap((g) => { const l = []; for (let o = g; o; o = o.parent) l.push(o); return l; }));
   const osos = aqui().map((o) => { const m = o.huesos[2].matrixWorld; return { quien: o.quien, caras: CARA.map((c) => c.clone().applyMatrix4(m)), centro: new T.Vector3(0, 22, 1).applyMatrix4(m), frente: new T.Vector3(0, 0, 1).transformDirection(m), pie: o.obj.position.clone(), radio: 0.95 * new T.Vector3(30, 0, 0).applyMatrix4(m).distanceTo(new T.Vector3(0, 0, 0).applyMatrix4(m)) }; });
   // Lo que sostiene a quien está en alto: de sus pies al suelo, un paso de ancho. En la plaza el suelo es liso.
-  for (const x of [...osos]) if (LUGAR === 'plaza' && x.pie.z > 92 && x.pie.x < -14 && x.pie.y > PISO + 1.2) { const H = x.pie.y - PISO, l = []; for (let i = 1; i <= 6; i++) for (const k of [-0.45, 0, 0.45]) l.push(new T.Vector3(x.pie.x + k, PISO + (H * i) / 7, x.pie.z)); osos.push({ quien: 'debajo de ' + x.quien, de: x, caras: l, centro: l[9], radio: 0.4 }); }
+  // (666) El que trepa cuelga de su hilo: a él no lo sostiene nada desde abajo.
+  for (const x of [...osos]) if (LUGAR === 'plaza' && x.quien !== 'trepa' && x.pie.z > 92 && x.pie.x < -14 && x.pie.y > PISO + 1.2) { const H = x.pie.y - PISO, l = []; for (let i = 1; i <= 6; i++) for (const k of [-0.45, 0, 0.45]) l.push(new T.Vector3(x.pie.x + k, PISO + (H * i) / 7, x.pie.z)); osos.push({ quien: 'debajo de ' + x.quien, de: x, caras: l, centro: l[9], radio: 0.4 }); }
   if (!osos.length) return { sale, donde: {}, sitios: [] };
   // (656) Lo que llevan en la mano y en la cabeza se dibuja junto, en una pieza que cuelga de la escena (una-pieza.js): también cuenta. Escondida, un paraguas no tapaba a nadie.
   const oculta = (o) => { for (const h of o.children) if (h.visible && !G.includes(h) && !h.userData.juntas) { if (cadena.has(h)) oculta(h); else if (!h.isLight) { h.visible = false; quita.push(h); } } };
