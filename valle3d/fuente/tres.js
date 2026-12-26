@@ -5,11 +5,10 @@ import { halos } from './camino.js';
 import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
-import { alero, bodega, hoja, HUECO, manta, nieveDeEscalera, osoDeNieve, penumbra, pescado, salpicadura, tablita, tazas, trampilla } from './tres-cosas.js';
+import { alero, BISAGRA, bodega, hoja, HUECO, manta, NIEVE, nieveDeEscalera, osoDeNieve, penumbra, pescado, porton, salpicadura, tablita, tazas, trampilla } from './tres-cosas.js';
 import { ANDAN, dentroDe, ESCALERA, NIDO, PUESTOS, RATOS, TALA, TALLA } from './tres-lugares.js';
-import { abierta, donde, planDelDia, porVoltear, sola } from './tres-plan.js';
+import { abierta, donde, entornada, planDelDia, porVoltear, sola } from './tres-plan.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
-import { sombras } from './vida.js';
 
 const { PI, abs, atan2, exp, max, min, sin } = Math;
 const CUERPO = { guia: 'guiaPie', camisita: 'camisitaPie', chiquitin: 'andariego' }, FASE = { guia: 0.4, camisita: 1.8, chiquitin: 3.1 };
@@ -28,17 +27,34 @@ const aMedias = (h, k) => {
   return r;
 };
 
-/** La gorrita de nieve con la que salen del atajo. En medidas de oso, sobre la cabeza y los hombros. */
-function nieveEncima() {
-  const m = new Modelo();
-  m.esfera(17, '#f7fbff', { y: 44.5, z: -1, sy: 0.42, sz: 0.95, n: 18 }).esfera(7, '#ffffff', { x: -9, y: 48.5, z: 5, sy: 0.6, n: 12 }).esfera(6, '#ffffff', { x: 9, y: 48.5, z: -3, sy: 0.6, n: 12 }).esfera(6.4, '#eef5fc', { x: -1, y: 50, z: -7, sy: 0.6, n: 12 });
-  return arma(m);
+/**
+ * La nieve que traen encima al salir del atajo (671). Mientras la llevan va pegada a su hueso; al sacudirse se suelta por pedazos, cae al suelo y ahí se deshace.
+ */
+function nieveEncima(s) {
+  const l = NIEVE.map((q) => { const m = new Modelo(), o = arma(m, (q.hace(m), null)), malla = o.children[0]; malla.matrixAutoUpdate = false; malla.visible = false; s.obj.add(malla); return { ...q, malla, de: new T.Matrix4() }; }), M = new T.Matrix4(), I = new T.Matrix4();
+  const encima = (q) => { s.obj.updateMatrixWorld(true); return M.copy(I.copy(s.obj.matrixWorld).invert()).multiply(s.huesos[q.en].matrixWorld).multiply(I.makeTranslation(...q.p)); };
+  /** `si`: la trae puesta o se la está sacudiendo; `w`: los segundos que lleva sacudiéndose. */
+  return (si, w, L) => {
+    for (const q of l) {
+      const u = w - q.sale, y0 = q.en === 2 ? 49 + q.p[1] : 44, cae = Math.sqrt((2 * y0 * L) / 981) + 0.02, v = u / cae, queda = 1 - paso(1, 1.9, v);
+      q.malla.visible = si && queda > 0.01;
+      if (!q.malla.visible) continue;
+      if (u <= 0) q.malla.matrix.copy(q.de.copy(encima(q)));
+      else {
+        const k = min(1, v), e = q.malla.matrix.copy(q.de).elements;
+        e[12] += q.va[0] * k * 0.55; e[13] += q.va[1] * k * (1 - k) - y0 * k * k; e[14] += q.va[2] * k;
+        q.malla.matrix.multiply(I.makeScale(mezcla(1, 1.35, paso(1, 1.3, v)) * queda, mezcla(1, 0.35, paso(1, 1.2, v)) * queda, mezcla(1, 1.35, paso(1, 1.3, v)) * queda));
+      }
+      q.malla.matrixWorldNeedsUpdate = true;
+    }
+  };
 }
 
 /** @param {{ alCambiar?: (o: T.Object3D) => void, viejos: () => any[] }} op `viejos`: los tres de siempre, que se esconden mientras andan estos */
 export function tres({ alCambiar, viejos }) {
-  const G = new T.Group(), todos = [], S = sombras(3), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0);
+  const G = new T.Group(), todos = [];
   G.visible = false;
+  G.name = 'hermanos';
   let hoy = null, plan = null, c = null, antes = -99, seg = 0, mandan = false;
 
   function levanta() {
@@ -50,17 +66,16 @@ export function tres({ alCambiar, viejos }) {
     en(PUESTOS.tablita, () => tablita(m));
     const [bx, by, bz, br] = PUESTOS.bodega;
     m.en({ x: bx, y: by, z: bz, ry: br }, () => v.en({ x: bx, y: by, z: bz, ry: br }, () => bodega(m, v)));
-    const fijo = arma(m, v), oscuro = pone(penumbra(), PUESTOS.bodega), hojas = [-1, 1].map((l) => { const h = new T.Group(); h.add(suelta(hoja, l)); h.position.set(PUESTOS.trampilla[0] + l * HUECO, PUESTOS.trampilla[1] + 0.2, PUESTOS.trampilla[2]); return h; });
+    const fijo = arma(m, v), oscuro = pone(penumbra(), PUESTOS.bodega), quicio = pone(new T.Group(), PUESTOS.bodega), puertas = [-1, 1].map((l) => { const h = suelta(porton, l); h.position.set(l * BISAGRA[0], 0.1, BISAGRA[1]); quicio.add(h); return h; }), hojas = [-1, 1].map((l) => { const h = new T.Group(); h.add(suelta(hoja, l)); h.position.set(PUESTOS.trampilla[0] + l * HUECO, PUESTOS.trampilla[1] + 0.2, PUESTOS.trampilla[2]); return h; });
     const agua = arma(new Modelo().esfera(0.01, '#ffffff', { n: 5 })).children[0].material;
-    c = { hojas, solas: [pone(suelta(tazas), PUESTOS.tazas), pone(suelta(osoDeNieve), PUESTOS.osoDeNieve)], pescado: suelta(pescado), salpica: salpicadura(0.8, agua) };
+    c = { hojas, puertas, oscuro, solas: [pone(suelta(tazas), PUESTOS.tazas), pone(suelta(osoDeNieve), PUESTOS.osoDeNieve)], pescado: suelta(pescado), salpica: salpicadura(0.8, agua) };
     c.salpica.malla.geometry.addGroup(0, Infinity, 0); // así nadie la simplifica ni la junta con otras: cambia en cada cuadro
     c.pescado.visible = false;
-    G.add(fijo, oscuro, ...hojas, ...c.solas, c.pescado, c.salpica.malla, S, halos([[bx + sin(br) * 1.05, by + 3.7, bz + Math.cos(br) * 1.05, 2.6]], '#ffb04a', 0.5));
+    G.add(fijo, oscuro, quicio, ...hojas, ...c.solas, c.pescado, c.salpica.malla, halos([[bx + sin(br) * 1.05, by + 3.7, bz + Math.cos(br) * 1.05, 2.6]], '#ffb04a', 0.5));
     for (const q of ['guia', 'camisita', 'chiquitin']) {
-      const s = oso(CUERPO[q], { alto: TALLA.arriba[q], fase: FASE[q] }), nieve = nieveEncima();
-      s.huesos[2].add(nieve);
-      nieve.visible = false;
-      Object.assign(s, { quien: q, nombre: viejos().find((o) => o.quien === q)?.nombre ?? q, toque: -9, mirado: -9, crecio: 1, suave: {}, nieve });
+      const s = oso(CUERPO[q], { alto: TALLA.arriba[q], fase: FASE[q] }), viejo = viejos().find((o) => o.quien === q);
+      Object.assign(s, { quien: q, nombre: viejo?.nombre ?? q, toque: -9, mirado: -9, crecio: 1, suave: {}, nieve: nieveEncima(s), pisa: { x: 0, y: 0, z: 0, r: 0 } });
+      if (viejo) viejo.suplente = s; // su sombra de los pies es la del de siempre (vida.js): un dibujo menos
       s.obj.visible = false;
       G.add(s.obj);
       todos.push(s);
@@ -94,13 +109,9 @@ export function tres({ alCambiar, viejos }) {
       // Antes de irse mira por dónde va.
       if (sig?.P) H.gira = (H.gira ?? 0) * paso(0, 1, queda) + tope(porVoltear(g, sig), -0.6, 0.6) * (1 - paso(0.1, 0.9, queda));
     }
-    // La nieve de la cabeza: la trae puesta al salir y se le cae al sacudirse.
-    let copo = 0, cae = 0;
-    if (g.talla === 'abajo' && g.clase === 'anda' && sig?.sacude !== undefined) copo = 1;
-    else if (g.sacude !== undefined) { cae = tope((u - 0.3) / 0.75); copo = 1 - paso(0.35, 1, cae); }
-    s.nieve.visible = copo > 0.01;
-    if (copo) { s.nieve.scale.setScalar(max(0.01, copo)); s.nieve.position.set(9 * cae, -16 * cae * cae, 6 * cae); }
-    return { h: H, p, g, L, t };
+    // La nieve: la trae puesta al salir y se le cae al sacudirse.
+    const nieve = g.sacude !== undefined ? u : g.talla === 'abajo' && g.clase === 'anda' && sig?.sacude !== undefined ? -1 : null;
+    return { h: H, p, g, L, nieve };
   }
   return {
     grupo: G, todos,
@@ -132,11 +143,16 @@ export function tres({ alCambiar, viejos }) {
       // La trampilla se abre para que pasen y se cierra sola; cuando ya no queda nadie, salen las tazas y el oso de nieve.
       const k = abierta(plan, seg), sola1 = sola(plan, seg);
       c.hojas.forEach((h, i) => { h.rotation.z = (i ? -1 : 1) * 2.05 * k; });
+      // La puerta de la bodega, igual: cerrada mientras no pasa nadie.
+      const e = entornada(plan, seg);
+      c.oscuro.visible = e > 0;
+      c.puertas.forEach((h, i) => { h.rotation.y = (i ? 1 : -1) * 1.95 * e; });
       c.solas.forEach((o, i) => { const w = paso(0, 1, tope(sola1 * 1.35 - i * 0.35)), f = w * (1 + 0.5 * w * (1 - w)); o.visible = w > 0.001; o.scale.setScalar(max(0.001, f)); });
-      let n = 0, cosas = null;
+      let cosas = null;
       for (const o of todos) {
         const x = mandan ? gesto(o, seg, t) : null;
         o.obj.visible = Boolean(x);
+        o.pisa.r = 0;
         if (!x) continue;
         const { h: H, p, g, L } = x;
         if (g.rato && RATOS[g.rato].cosas) cosas ??= RATOS[g.rato].cosas(seg - g.c0, g.dura);
@@ -150,12 +166,11 @@ export function tres({ alCambiar, viejos }) {
         for (const q of SUAVES) H[q] = o.suave[q] = (o.suave[q] ?? 0) + ((H[q] ?? 0) - (o.suave[q] ?? 0)) * (salta ? 1 : 1 - exp(-dt * 9));
         o.saluda = H.saluda;
         o.anima(t, { ...H, brazo: H.brazo ?? -1, mira });
+        o.nieve(x.nieve !== null, x.nieve ?? -1, L);
         // La sombra de los pies se queda en el suelo aunque brinque; quien cae al hoyo no la tiene.
         const alto = g.clase === 'brinca' ? NIDO : p.y + 0.115 * L * (H.sienta ?? 0), r = L * 0.78 * (g.clase === 'brinca' ? 1 - paso(0.2, 0.9, 1 - (p.z - PUESTOS.trampilla[2]) / 4.2) : 1);
-        S.setMatrixAt(n++, r > 0.02 ? M.makeScale(r, 1, r * 0.92).setPosition(p.x, alto + 0.04, p.z + L * 0.04) : NADA);
+        Object.assign(o.pisa, { x: p.x, y: alto + 0.04, z: p.z + L * 0.04, r: r > 0.02 ? r : 0 });
       }
-      while (n < 3) S.setMatrixAt(n++, NADA);
-      S.instanceMatrix.needsUpdate = true;
       const pz = cosas?.pescado, sa = cosas?.salpica;
       c.pescado.visible = Boolean(pz);
       if (pz) { c.pescado.position.set(...pz.p); c.pescado.rotation.set(...pz.r); c.pescado.scale.setScalar(pz.s); }

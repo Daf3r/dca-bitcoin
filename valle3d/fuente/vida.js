@@ -190,7 +190,7 @@ export function vida() {
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
-        if (!s.obj.visible) { S.setMatrixAt(i, NADA); s.alla = false; return; }
+        if (!s.obj.visible) { const q = s.suplente?.pisa; S.setMatrixAt(i, q?.r ? M.makeScale(q.r, 1, q.r * 0.92).setPosition(q.x, q.y, q.z) : NADA); s.alla = false; return; } // `suplente`: quien hoy va por él (tres.js)
         descorre(s);
         const h = (s.suple ?? s.hace)(t, s), w = t - s.toque; // `suple`: lo que hace mientras juega con alguien (pesca.js)
         voltea(s, t);

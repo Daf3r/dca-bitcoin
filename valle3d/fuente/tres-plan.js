@@ -1,7 +1,7 @@
 // (673) El día de los tres hermanos: de qué hora a qué hora hace cada quien cada cosa y cómo va de una a otra. Aquí no se dibuja nada. Todo es una cuenta del reloj: para un segundo del día da dónde está cada
 // uno, de qué talla y qué hace, así que todos los aparatos ven lo mismo. Salen a tiempo para llegar, en fila y dejando aire entre uno y otro.
 import { gira, paseo } from './camina.js';
-import { ATAJO, caminoDe, dentroDe, DIA, NIDO, pisoAbajo, RATOS, RODEOS, TALLA } from './tres-lugares.js';
+import { ATAJO, caminoDe, dentroDe, DIA, enPuerta, NIDO, pisoAbajo, RATOS, RODEOS, TALLA } from './tres-lugares.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, hypot, max, min, sin } = Math;
@@ -102,7 +102,10 @@ export function viaje(de, a) {
   /** Junta una etapa detrás de otra: entre una y otra cada quien se queda donde está. */
   const etapa = (f, t0, talla) => { for (const q of TRES) { const l = v.tramos[q] ??= [], t = l.at(-1)?.t1 ?? 0, nuevos = corre(f.l[q], t0 + f.espera[q]), g = nuevos[0]; if (g.t0 > t && !g.asoma) l.push(quieto(q, t, g.t0, talla, g.de ?? ATAJO.frente, l.at(-1)?.a === ATAJO.salen[q] ? { sacude: t } : {})); else if (g.t0 > t) l.push({ clase: 'fuera', t0: t, t1: g.t0 }); l.push(...nuevos); } v.dura = t0 + f.fin; };
   const { frente, dentro, puerta, salen, bajan, suben, saltan } = ATAJO;
-  if (A.talla === B.talla) etapa(enFila(B.fila, A.talla, (q) => [anda(0, A.talla, A.estan[q], A.talla === 'arriba' ? [] : caminoDe(de, a), B.estan[q], { piso: A.talla === 'arriba' ? () => NIDO : undefined })]), 0, A.talla);
+  /** De dónde sale cada quien: de su sitio o, si ahí no caben para pasar uno delante de otro, de donde se juntan primero. */
+  let desde = A.estan;
+  if (A.junta) { etapa(enFila(A.junta.fila, A.talla, (q) => [anda(0, A.talla, A.estan[q], A.junta.por?.[q] ?? [], A.junta.estan[q])]), 0, A.talla); desde = A.junta.estan; }
+  if (A.talla === B.talla) etapa(enFila(B.fila, A.talla, (q) => [anda(0, A.talla, desde[q], A.talla === 'arriba' ? [] : caminoDe(de, a), B.estan[q], { piso: A.talla === 'arriba' ? () => NIDO : undefined })]), v.dura, A.talla);
   else if (A.talla === 'arriba') {
     // Al hoyo, uno por uno; abajo salen de la bodega, se sacuden la nieve y siguen a pie.
     const f1 = enFila(bajan, 'arriba', (q) => { const w = anda(0, 'arriba', A.estan[q], RODEOS[de]?.[q] ?? [], frente, { piso: () => NIDO }); return [w, tira(q, w.t1)]; });
@@ -115,12 +118,18 @@ export function viaje(de, a) {
     etapa(f3, v.dura + SACUDE, 'abajo');
   } else {
     // De regreso: entran a la bodega, y arriba salen del hoyo de un brinco.
-    const f1 = enFila(suben, 'abajo', (q) => [anda(0, 'abajo', A.estan[q], [...caminoDe(de, 'bodega'), ...[...puerta].reverse()], [...dentro, 0], { sin2: true })]);
-    etapa(f1, 0, 'abajo');
+    const f1 = enFila(suben, 'abajo', (q) => [anda(0, 'abajo', desde[q], [...caminoDe(de, 'bodega'), ...[...puerta].reverse()], [...dentro, 0], { sin2: true })]);
+    etapa(f1, v.dura, 'abajo');
     const t1 = v.dura + HUECO + ABRE, f2 = enFila(saltan, 'arriba', (q) => { const b = tira(q, 0, true); return [{ ...b, asoma: true }, anda(b.t1, 'arriba', frente, [...(RODEOS[a]?.[q] ?? [])].reverse(), B.estan[q], { piso: () => NIDO })]; });
     etapa(f2, t1, 'arriba');
     const brincan = TRES.map((q) => v.tramos[q].find((g) => g.clase === 'brinca'));
     v.puerta = [t1 - ABRE, max(...brincan.map((g) => g.t1)) + 0.2];
+  }
+  // La puerta de la bodega se abre un poco antes de que llegue el primero y se cierra detrás del último.
+  if (v.puerta) {
+    let a = Infinity, b = -Infinity;
+    for (const q of TRES) for (let t = 0; t < v.dura; t += CADA) { const g = lugar(v.tramos[q], t); if (g.talla !== 'abajo' || g.clase !== 'anda') continue; if (enPuerta(...g.P.donde(t - g.t0 - g.antes))) { a = min(a, t); b = max(b, t + CADA); } }
+    v.porton = [a - ABRE - 0.3, b];
   }
   viajes.set(clave, v);
   return v;
@@ -133,7 +142,7 @@ const H = 3600, planes = new Map();
 export function planDelDia(ratos = DIA) {
   const clave = JSON.stringify(ratos);
   if (planes.has(clave)) return planes.get(clave);
-  const l = [['arriba', 0, null], ...ratos.map(([r, a, b]) => [r, a * H, b * H]), ['arriba', null, 24 * H]], tramos = Object.fromEntries(TRES.map((q) => [q, []])), puertas = [], solos = [], viajes = [];
+  const l = [['arriba', 0, null], ...ratos.map(([r, a, b]) => [r, a * H, b * H]), ['arriba', null, 24 * H]], tramos = Object.fromEntries(TRES.map((q) => [q, []])), puertas = [], portones = [], solos = [], viajes = [];
   let desde = Object.fromEntries(TRES.map((q) => [q, 0]));
   for (let i = 0; i < l.length; i++) {
     const [r, a] = l[i], R = RATOS[r], sig = l[i + 1];
@@ -146,9 +155,10 @@ export function planDelDia(ratos = DIA) {
       if (v) { const s = v.tramos[q][0].clase === 'quieto' ? v.tramos[q].slice(1) : v.tramos[q]; tramos[q].push(...corre(s, sale)); desde[q] = tramos[q].at(-1).t1; }
     }
     if (v) viajes.push([sale, sale + v.dura, sig[0]]);
+    if (v?.porton) portones.push([sale + v.porton[0], sale + v.porton[1]]);
     if (v?.puerta) { puertas.push([sale + v.puerta[0], sale + v.puerta[1]]); if (R.talla === 'arriba') solos.push([sale + v.puerta[1], 24 * H]); else solos.at(-1)[1] = sale + v.puerta[0]; }
   }
-  const p = { tramos, puertas, solos, viajes };
+  const p = { tramos, puertas, portones, solos, viajes };
   planes.set(clave, p);
   return p;
 }
@@ -160,6 +170,9 @@ export function donde(p, q, s) {
 /** Hacia dónde va a tener que voltear para seguir. */
 export const porVoltear = (g, sig) => (sig?.P ? gira(0, sig.P.en(0.3)[2] - g.s[2], 1) : 0);
 /** Cuánto está abierta la trampilla, de 0 a 1. */
-export const abierta = (p, s) => p.puertas.reduce((k, [a, b]) => max(k, paso(a, a + ABRE, s) * (1 - paso(b, b + ABRE, s))), 0);
+const entre2 = (l, s) => l.reduce((k, [a, b]) => max(k, paso(a, a + ABRE, s) * (1 - paso(b, b + ABRE, s))), 0);
+export const abierta = (p, s) => entre2(p.puertas, s);
+/** Cuánto está abierta la puerta de la bodega. */
+export const entornada = (p, s) => entre2(p.portones, s);
 /** Cuánto hace que la cumbre está sola, de 0 a 1: con eso salen y se guardan las tazas y el oso de nieve. */
 export const sola = (p, s) => p.solos.reduce((k, [a, b]) => max(k, tope((s - a - 0.4) / 1.6) * (b >= 24 * H ? 1 : tope((b - s) / 1.4))), 0);

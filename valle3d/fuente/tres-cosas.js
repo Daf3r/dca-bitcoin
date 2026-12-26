@@ -187,7 +187,7 @@ const ARCO = { w: 1.6, h: 3.75 };
 /** Las gradas de la bodega: de qué metro a cuál, saliendo de la puerta, y a qué altura se pisan. Van corridas a la izquierda: a la derecha está un farol del sendero. */
 export const GRADAS_BODEGA = [[-0.7, 1.2, 0.11], [1.2, 2, -0.35], [2, 2.75, -0.81], [2.75, 3.45, -1.24]];
 const arcada = (w, h) => { const s = new T.Shape(); s.moveTo(-w, -0.4); s.lineTo(w, -0.4); s.lineTo(w, h - w); s.absarc(0, h - w, w, 0, PI, false); return new T.ShapeGeometry(s, 16); };
-/** La bodega de la cabaña: por aquí se sale del atajo, ya de la talla de los vecinos. Un arco de piedra metido en la ladera, sus dos hojas abiertas y un farol (`luz`, su vidrio). */
+/** La bodega de la cabaña: por aquí se sale del atajo, ya de la talla de los vecinos. Un arco de piedra metido en la ladera y un farol (`luz`, su vidrio); sus dos hojas van aparte (`porton`). */
 export function bodega(m, luz) {
   const az = semilla(77), { w: W, h: H } = ARCO, P = () => ['#9aa6a8', '#84959c', '#aab4b2', '#8c9a9c'][(az() * 4) | 0];
   for (const l of [-1, 1]) for (let i = 0; i < 4; i++) m.bloque(0.74 + az() * 0.12, 0.56, 1.1, P(), { x: l * (W + 0.36), y: 0.1 + i * 0.57, ry: az() * 0.08 - 0.04, r: 0.08 });
@@ -198,14 +198,25 @@ export function bodega(m, luz) {
   m.pon(arcada(W + 0.1, H + 0.05), '#0e1219', { z: -0.62 });
   // Las gradas de la entrada, de losa, metidas en la ladera.
   GRADAS_BODEGA.forEach(([a0, a1, y], i) => m.bloque(i ? 2.5 : 3.1, 1.5, a1 - a0 + 0.05, i % 2 ? '#a9a994' : '#b9b7a4', { x: i ? -0.62 : 0, y: y - 0.75, z: (a0 + a1) / 2, r: 0.07 }));
-  // Las dos hojas, abiertas hacia afuera.
-  for (const l of [-1, 1]) m.en({ x: l * (W + 0.02), y: 0.1, z: 0.6, ry: l * 1.9 }, () => {
-    for (let i = 0; i < 3; i++) m.bloque(0.5, H - 0.7 - i * 0.28, 0.14, i % 2 ? '#c9713a' : '#b9622f', { x: -l * (0.27 + i * 0.52), y: (H - 0.58 - i * 0.16) / 2, r: 0.04 });
-    for (const y of [0.6, 2]) m.bloque(1.5, 0.16, 0.2, OSCURO, { x: -l * 0.78, y, r: 0.04 });
-  });
   // El farol, colgado de la clave.
   m.tubo([[0, H + 0.5, 0.5], [0, H + 0.62, 0.9], [0, H + 0.36, 1.05]], 0.05, '#22323f', { n: 6 }).cil(0.2, 0.26, 0.1, '#22323f', { y: H + 0.2, z: 1.05, n: 8 });
   luz.cil(0.17, 0.15, 0.36, '#ffe3a0', { y: H - 0.04, z: 1.05, n: 8 });
+}
+/** Dónde gira cada hoja de la bodega: a un lado, y a cuánto de la puerta. */
+export const BISAGRA = [ARCO.w - 0.03, 0.42];
+/** Una hoja de la puerta (`l`: -1 o 1), contada desde su bisagra: cuatro tablas cortadas a la medida del arco, dos herrajes y su argolla. Cerradas tapan el hueco entero. */
+export function porton(m, l) {
+  const { w: W, h: H } = ARCO, n = 4, a = (BISAGRA[0] - 0.015) / n, alto = (x) => H - W + sqrt(max(0, (W - 0.03) ** 2 - x * x)) - 0.05;
+  for (let i = 0; i < n; i++) {
+    const x0 = i * a + 0.012, x1 = (i + 1) * a - 0.012, f = new T.Shape(), cae = (x) => alto(BISAGRA[0] - x);
+    f.moveTo(-l * x0, 0.02);
+    f.lineTo(-l * x1, 0.02);
+    for (let j = 0; j <= 4; j++) { const x = mezcla(x1, x0, j / 4); f.lineTo(-l * x, cae(x)); }
+    f.closePath();
+    m.pon(new T.ExtrudeGeometry(f, { depth: 0.12, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 4 }), i % 2 ? '#c9713a' : '#b9622f', { z: -0.06 });
+  }
+  for (const y of [0.62, 2.05]) m.bloque(1.3, 0.15, 0.2, OSCURO, { x: -l * 0.68, y, r: 0.04 });
+  m.pon(new T.TorusGeometry(0.12, 0.026, 7, 18), '#2b343c', { x: -l * (BISAGRA[0] - 0.24), y: 1.32, z: 0.12 }).esfera(0.05, '#2b343c', { x: -l * (BISAGRA[0] - 0.24), y: 1.45, z: 0.1, n: 8 });
 }
 /** Lo oscuro de la bodega: diez velos muy juntos en una sola malla, del fondo hacia afuera. Quien sale va apareciendo, y quien entra se apaga poco a poco. */
 export function penumbra() {
@@ -253,3 +264,24 @@ export function salpicadura(r, material) {
     },
   };
 }
+
+/** Un terrón de nieve: redondo no, con bultos. `f`: lo achatado, de alto y de fondo. */
+function terron(r, n, [ay, az] = [0.6, 0.9]) {
+  const g = new T.SphereGeometry(r, 18, 12), p = g.attributes.position, v = new T.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).divideScalar(r);
+    const k = 1 + 0.13 * sin(v.x * 3.1 + n) * cos(v.z * 2.7 + n * 2) + 0.09 * sin(v.y * 5 + v.x * 4 + n * 3) + 0.06 * cos(v.z * 7.3 - v.x * 5 + n);
+    p.setXYZ(i, v.x * r * k, v.y * r * k * (v.y < 0 ? ay * 0.5 : ay), v.z * r * k * az);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+/**
+ * La nieve con la que salen del atajo, en medidas de oso (671): un montón echado a un lado de la cabeza, un pedazo sobre la oreja y migas en los hombros. `en`: de qué cuelga, la cabeza o el cuerpo; `p`: dónde, contado desde
+ * ahí; `sale`: en qué momento de la sacudida se suelta, y `va`: hacia dónde cae.
+ */
+export const NIEVE = [
+  { en: 2, p: [10, 44, -1], sale: 0.42, va: [62, 26, 14], hace: (m) => m.pon(terron(14.5, 1), '#f7fbff', { rz: -0.3 }).pon(terron(8.5, 4, [0.75, 0.8]), '#ffffff', { x: -5.5, y: 5.5, z: 6 }).pon(terron(7, 7, [0.8, 1]), '#eef5fc', { x: 7, y: 3.2, z: -7 }).pon(terron(3.6, 9, [0.8, 1]), '#ffffff', { x: -14, y: 3, z: 8 }).pon(terron(2.6, 3, [0.8, 1]), '#ffffff', { x: 9.5, y: -1.5, z: 13 }) },
+  { en: 2, p: [-15, 43, -4], sale: 0.3, va: [-54, 20, 22], hace: (m) => m.pon(terron(6, 5, [0.7, 1]), '#f7fbff', { rz: 0.4 }).pon(terron(3, 2, [0.8, 1]), '#ffffff', { x: -5.5, y: -3, z: 5 }).pon(terron(2, 8, [0.8, 1]), '#ffffff', { x: 5, y: 1.5, z: 9 }) },
+  { en: 1, p: [0, 0, 0], sale: 0.36, va: [16, 8, 40], hace: (m) => { for (const [x, y, z, r, n] of [[21, 33.5, 3, 4.6, 1], [26, 29.5, 0, 3.2, 2], [17, 32, 10, 2.4, 3], [-22, 33, 2, 3.6, 4], [-27, 28.5, 3, 2.4, 5], [-17.5, 32, 9, 2, 6]]) m.pon(terron(r, n, [0.7, 1]), n % 2 ? '#f7fbff' : '#ffffff', { x, y, z }); } },
+];
