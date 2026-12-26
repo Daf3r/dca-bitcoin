@@ -12,10 +12,11 @@ try {
   const pedidos = [];
   p.on('request', (r) => pedidos.push(new URL(r.url()).pathname));
   await p.addInitScript(() => {
-    window.trazos = 0;
+    window.trazos = window.pintados = 0;
     // Con `tarde`, el cuadro pedido llega esos milisegundos después, como en un equipo lento.
     const pideCuadro = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (f) => pideCuadro((t) => (window.tarde ? setTimeout(() => f(performance.now()), window.tarde) : f(t)));
+    const cuadro = (f, t) => { const n = window.trazos; f(t); if (window.trazos > n) window.pintados++; };
+    window.requestAnimationFrame = (f) => pideCuadro((t) => (window.tarde ? setTimeout(() => cuadro(f, performance.now()), window.tarde) : cuadro(f, t)));
     const gpu = WebGL2RenderingContext.prototype, dibujar = gpu.drawElements;
     gpu.drawElements = function (...a) { if (this.canvas.classList?.contains('valle-3d')) window.trazos++; return dibujar.apply(this, a); };
   });
@@ -48,15 +49,21 @@ try {
   // Tampoco el cuadro que ya estaba pedido al pausar, aunque llegue tarde.
   await p.evaluate(() => { window.tarde = 1500; document.getElementById('am-pausa').click(); });
   await p.waitForTimeout(300);
-  const parado = await p.evaluate(() => window.trazos);
+  const [parado, pintados] = await p.evaluate(() => [window.trazos, window.pintados]);
   await p.waitForTimeout(2200);
   await p.evaluate(() => { window.tarde = 0; });
   assert.equal(await p.evaluate(() => window.trazos), parado, 'en pausa la tarjeta gráfica descansa');
   // Aunque el primer cuadro tarde más de lo que la luz tiene para verse, como en un equipo muy ocupado.
   await p.evaluate(() => { window.tarde = 3300; document.getElementById('am-luz').click(); setTimeout(() => { window.tarde = 0; }, 3000); });
   await p.waitForFunction((n) => window.trazos > n, parado, { timeout: 40_000 });
-  // Y se vuelve a parar cuando la luz terminó de cambiar: cinco segundos seguidos sin pintar. Por software tarda lo que tarden sus cuadros.
-  await p.waitForFunction(() => { const v = window; if (v.trazos !== v.cuenta) { v.cuenta = v.trazos; v.desde = performance.now(); } return performance.now() - v.desde > 5000; }, null, { polling: 200 });
+  // Y se vuelve a parar cuando la luz terminó de cambiar. Son unos 52 cuadros, tarde lo que tarde cada uno (en el CI, de medio segundo a tres):
+  // se cuentan cuadros, no segundos. Está parado si no pinta en cinco segundos, o en el triple de lo que tardó su cuadro más lento.
+  const cuadros = await (await p.waitForFunction((antes) => {
+    const v = window, t = performance.now();
+    if (v.pintados !== v.cuenta) { if (v.cuenta) v.lento = Math.max(v.lento ?? 0, t - v.desde); v.cuenta = v.pintados; v.desde = t; }
+    return (v.pintados - antes > 200 || t - v.desde > Math.max(5000, 3 * (v.lento ?? 0))) && v.pintados - antes;
+  }, pintados, { polling: 200, timeout: 660_000 })).jsonValue();
+  assert.ok(cuadros <= 200, 'la luz ya cambió y el valle sigue pintando en pausa');
   const otra = await p.evaluate(() => window.trazos);
   await pulsa('am-pausa');
   await p.waitForFunction((n) => window.trazos > n, otra);
