@@ -61,12 +61,14 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
   return { calls, triangles, bytes, tarda, otros, uno };
 };
 window.vivo = async (an, al, ligero, op, hilo) => {
+  // Las llamadas y los triángulos los cuenta Three: sin tarjeta gráfica, pintar cada cuadro solo haría esperar.
+  for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
   const c = document.createElement('canvas'), n = []; let t = 6; document.body.replaceChildren(c); c.style.cssText = 'width:' + an + 'px;height:' + al + 'px';
   const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, doce: () => 39600 + t, hilo: () => new Worker(URL.createObjectURL(new Blob([hilo], { type: 'text/javascript' })), { type: 'module' }), ...op });
   const da = (k, mesa, f) => { for (let i = 0; i < k; i++) { t += 0.1; v.cuadro({ t, dt: 0.1, mesa }); f?.(); } };
   const mide = async (mesa) => {
     n.length = 0;
-    for (let i = 0; i < 1500; i++) { da(2, mesa); if (i > 20 && !v.ahorro.faltan) break; await new Promise((r) => setTimeout(r, 90)); }
+    for (let i = 0, fin = performance.now() + 4e5; performance.now() < fin; i++) { da(2, mesa); if (i > 20 && !v.ahorro.faltan) break; await new Promise((r) => setTimeout(r, 30)); }
     const { faltan } = v.ahorro;
     da(60, mesa, () => n.push([v.info.calls, v.info.triangles]));
     return { faltan, media: [0, 1].map((k) => n.reduce((a, q) => a + q[k], 0) / n.length), peor: [0, 1].map((k) => Math.max(...n.map((q) => q[k]))) };

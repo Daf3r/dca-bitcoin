@@ -515,7 +515,7 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 | 23 abr | `lectura` | `hechicero` (−22.2, 103.6), en el aire | Lee, y las hojas se pasan solas |
 | 3 may | `cruz` | `martillo` (−21.8, 103.6) | Trae un mango para la cruz |
 | 10 may | `mananitas` | `garras` (−41.75, 105) | Cada media hora la abuela camina hasta él y le recibe la flor (30 s). Quien llega a medias ve la próxima |
-| 22 may | `pizza` | `cuernos` (−26.5, 103.1) | Mira la última porción. Si la panadera voltea, él mira al cielo |
+| 22 may | `pizza` | `cuernos` (−26.3, 103.6) | Mira la última porción. Si la panadera voltea, él mira al cielo |
 | 17 jun | `padre` | `martillo` (−44.6, 108.8) | El martillo, en el suelo. Ve al osezno a hombros y asiente |
 | 21 jun | `arbol` | `trepa` (−22.2, 103.6), de pie | Mide el arbolito con la mano |
 | 22 jun | `maestro` | `inventor` (−22.4, 103.6) | Le devuelve un libro a su colega |

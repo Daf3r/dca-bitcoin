@@ -239,7 +239,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   con('pizza', (g) => {
     ven('cuernos');
     // Mira la última porción. Cuando la panadera voltea, él mira al cielo.
-    return { estan: { musico: [-43.3, 101.2, 0.5, ...g.estan.musico.slice(3)], cuernos: [-26.5, 103.1, -0.7, (t) => { const u = mod(t, 14), k = entre(u, 7, 7.5, 10, 10.8); return { manos: [V.junta, V.junta], baja: 0.22 * (1 - k), gira: -0.24 * (1 - k) + 0.35 * k, cielo: 0.4 * k, ladea: 0.08 * k, mece: 0.3 * sin(t * 1.1) + 0.4 * k * sin(t * 3) }; }, SUYO] } };
+    return { estan: { musico: [-43.3, 101.2, 0.5, ...g.estan.musico.slice(3)], cuernos: [-26.3, 103.6, -0.7, (t) => { const u = mod(t, 14), k = entre(u, 7, 7.5, 10, 10.8); return { manos: [V.junta, V.junta], baja: 0.22 * (1 - k), gira: -0.24 * (1 - k) + 0.35 * k, cielo: 0.4 * k, ladea: 0.08 * k, mece: 0.3 * sin(t * 1.1) + 0.4 * k * sin(t * 3) }; }, SUYO] } };
   });
 
   // ── De junio a noviembre ──
