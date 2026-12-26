@@ -16,7 +16,7 @@ const ESCENAS = {
   muelle: {suelo: '#a3cb76', dice: 'El pescador espera junto al muelle, con la caña lista.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .62, .7, .23, 1]]},
   tren: {suelo: '#58b2b1', dice: 'El tren cruza el viaducto y el caminante lo saluda.', laminas: [[0, .5, .04, .92], [3, .5, .35, .97], [1, .5, .36, .97], [2, .66, .7, .2, 1]]},
   racha: {suelo: '#3a5480', dice: 'El guía lleva su farolito, y el sendero brilla de noche hasta la cumbre.', laminas: [[0, .5, .04, .92], [1, .5, .4, .97], ['nocturno-0', .6, .7, .21, 1]]},
-  lluvia: {suelo: '#c7ab8d', dice: 'La abuela y la osezna comparten el paraguas en la plaza.', lluvia: true, laminas: [[0, .5, .04, .92], [1, .5, .38, .97], [2, .5, .7, .27, 1]]},
+  lluvia: {suelo: '#c7ab8d', dice: 'La abuela y la osezna comparten el paraguas en la plaza.', lluvia: true, laminas: [[0, .5, .04, .92], [1, .5, .38, .97], [2, .5, .7, .29, 1]]},
   bosque: {suelo: '#83b467', dice: 'Los oseznos juegan con un rehilete entre los pinos.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .36, .7, .28, 1]]},
   carta: {suelo: '#e2bd8c', dice: 'El cartero trae una carta a la plaza.', laminas: [[0, .5, .04, .92], [1, .5, .38, .97], [2, .6, .7, .2, 1]]},
 };

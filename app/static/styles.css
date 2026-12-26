@@ -16140,7 +16140,7 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .viva-muelle-2 { --n: 28; left: -8.13%; top: -2.38%; width: 108.5%; height: 102.38%; } .viva-muelle-2 > i { background-image: url("viva-muelle-2.webp"); }
 .viva-tren-2 { --n: 16; left: -0.92%; top: -2.42%; width: 100.92%; height: 102.42%; } .viva-tren-2 > i { background-image: url("viva-tren-2.webp"); }
 .viva-nocturno-0 { --n: 16; left: -3.99%; top: 0.0%; width: 103.99%; height: 100.0%; } .viva-nocturno-0 > i { background-image: url("viva-nocturno-0.webp"); }
-.viva-lluvia-2 { --n: 28; left: 0.0%; top: 0.0%; width: 100.77%; height: 100.0%; } .viva-lluvia-2 > i { background-image: url("viva-lluvia-2.webp"); }
+.viva-lluvia-2 { --n: 28; left: 0.0%; top: 0.0%; width: 110.5%; height: 100.0%; } .viva-lluvia-2 > i { background-image: url("viva-lluvia-2.webp"); }
 .viva-bosque-2 { --n: 28; left: -10.77%; top: -0.93%; width: 110.94%; height: 100.93%; } .viva-bosque-2 > i { background-image: url("viva-bosque-2.webp"); }
 .viva-carta-2 { --n: 28; left: -5.87%; top: -2.5%; width: 105.87%; height: 102.5%; } .viva-carta-2 > i { background-image: url("viva-carta-2.webp"); }
 .lamina-bosque-0 { aspect-ratio: 1240/497; background-image: url("lamina-bosque-0.webp"); }
@@ -16160,7 +16160,7 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lamina-cumbre-4 { aspect-ratio: 396/581; background-image: url("lamina-cumbre-4.webp"); }
 .lamina-lluvia-0 { aspect-ratio: 1240/462; background-image: url("lamina-lluvia-0.webp"); }
 .lamina-lluvia-1 { aspect-ratio: 1240/549; background-image: url("lamina-lluvia-1.webp"); }
-.lamina-lluvia-2 { aspect-ratio: 521/667; background-image: url("lamina-lluvia-2.webp"); }
+.lamina-lluvia-2 { aspect-ratio: 562/596; background-image: url("lamina-lluvia-2.webp"); }
 .lamina-muelle-0 { aspect-ratio: 1240/419; background-image: url("lamina-muelle-0.webp"); }
 .lamina-muelle-1 { aspect-ratio: 1240/448; background-image: url("lamina-muelle-1.webp"); }
 .lamina-muelle-2 { aspect-ratio: 541/629; background-image: url("lamina-muelle-2.webp"); }

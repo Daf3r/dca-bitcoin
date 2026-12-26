@@ -48,8 +48,8 @@ export const TOMA = {
   /** Echado boca arriba (geminidas.js): la patita, en la barriga. */
   panza: { en: [12, 27.5, 27], dedos: [-0.9, -0.1, 0.25], palma: [-0.1, -0.15, -1], polo: [40, 22, 4] },
   junta: { en: [4.6, 37, 29], dedos: [-0.1, 0.85, 0.45], palma: [-1, 0, 0], polo: [32, 26, 6] },
-  // El resto del año (guiones.js): el paraguas junto al hombro, las patitas al fuego, dos que bailan, señalar el cielo, el hilo de la piscucha, el tambor y el garrote.
-  parasol: { en: [21, 48, 26], dedos: [-0.1, 0.12, 1], palma: [-1, 0.1, 0], polo: [38, 28, 2] },
+  // El resto del año (guiones.js): el paraguas a un lado de la mejilla, las patitas al fuego, dos que bailan, señalar el cielo, el hilo de la piscucha, el tambor y el garrote.
+  parasol: { en: [38, 47, 28], dedos: [0.05, 0.12, 1], palma: [-1, 0.1, 0], polo: [46, 28, -4] },
   calienta: { en: [13, 41, 31], dedos: [0, 0.25, 1], palma: [0, -1, 0.15], polo: [36, 26, 4] },
   pareja: { en: [25, 50, 29], dedos: [0.1, 0.2, 1], palma: [-0.7, -0.4, 0], polo: [43, 34, 2] },
   senala: { en: [42, 78, 14], dedos: [0.55, 0.75, 0.3], palma: [-0.4, -0.3, 0.6], polo: [47, 46, 0] },

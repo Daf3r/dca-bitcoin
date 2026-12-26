@@ -15,7 +15,7 @@ const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequi
 const arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, hay = (k) => { const i = arg.indexOf(k); return i >= 0 && Boolean(arg.splice(i, 1)); };
 const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), VISTAS = hay('--vistas'), VISITA = lee('--visita', ''), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
 /** Los que se tapan a propósito: se abrazan, bailan pegados, van en fila o llevan a otro en brazos. */
-const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ siesta: ['abuela'], /* mece la hamaca */ pupusas: ['panadera'] /* en el teléfono, desde arriba, la tapa el toldo de su puesto */ };
+const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ pupusas: ['panadera'] /* en el teléfono, desde arriba, la tapa el toldo de su puesto */ };
 const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { PISO } from './pueblo.js';
 globalThis.DE_CORRIDO = true;
 const VISITA = globalThis.VISITA = '${VISITA}', aqui = () => [...a.osos.todos, ...(VISITA ? a.vec.todos.filter((o) => o.obj.position.x > -62 && o.obj.position.z > 90) : [])].filter((o) => o.obj.visible && !LEJOS.has(o.quien));
@@ -69,7 +69,8 @@ window.mira = (s) => {
   // Lo que sostiene a quien está en alto: de sus pies al suelo, un paso de ancho. En la plaza el suelo es liso.
   for (const x of [...osos]) if (LUGAR === 'plaza' && x.pie.z > 92 && x.pie.x < -14 && x.pie.y > PISO + 1.2) { const H = x.pie.y - PISO, l = []; for (let i = 1; i <= 6; i++) for (const k of [-0.45, 0, 0.45]) l.push(new T.Vector3(x.pie.x + k, PISO + (H * i) / 7, x.pie.z)); osos.push({ quien: 'debajo de ' + x.quien, de: x, caras: l, centro: l[9], radio: 0.4 }); }
   if (!osos.length) return { sale, donde: {}, sitios: [] };
-  const oculta = (o) => { for (const h of o.children) if (h.visible && !G.includes(h)) { if (cadena.has(h)) oculta(h); else if (!h.isLight) { h.visible = false; quita.push(h); } } };
+  // (656) Lo que llevan en la mano y en la cabeza se dibuja junto, en una pieza que cuelga de la escena (una-pieza.js): también cuenta. Escondida, un paraguas no tapaba a nadie.
+  const oculta = (o) => { for (const h of o.children) if (h.visible && !G.includes(h) && !h.userData.juntas) { if (cadena.has(h)) oculta(h); else if (!h.isLight) { h.visible = false; quita.push(h); } } };
   oculta(a.e);
   const fondo = a.e.background, niebla = a.e.fog; a.e.background = null; a.e.fog = null; a.e.overrideMaterial = HONDO;
   const r = a.r, antes = r.getRenderTarget(), color = r.getClearColor(new T.Color()), alfa = r.getClearAlpha(), sombra = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setClearColor('#ffffff', 1);

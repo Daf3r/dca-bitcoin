@@ -7,7 +7,7 @@
 {"de":"muelle","capas":{"1":{"caja":[560,320,712,626]},"2":{"brazo":-1}}},
 {"de":"tren","capas":{"2":{"saluda":true}}},
 {"de":"nocturno","capas":{"0":{"saluda":true}}},
-{"de":"lluvia","capas":{"2":{"brazo":-1,"quien":[1]}}},
+{"de":"lluvia","capas":{"2":{"brazo":1,"quien":[1]}}},
 {"de":"bosque","capas":{"2":{"brazo":-1,"quien":[1]}}},
 {"de":"carta","capas":{"2":{"brazo":-1}}}
 ]
