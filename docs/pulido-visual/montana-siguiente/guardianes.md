@@ -45,6 +45,7 @@ Miden 8 m. Ninguno lleva sombrero encima de otro: el casco del metal es su únic
 | El sol | 43.6, 59.6, -8 | 43.6, 65.6, -8 |
 
 - La fila de los aros va a un punto fijo del otro mundo (`TOCA`), contado en radios desde su centro. Así sube entre la pasarela y los hilos violetas, sin cruzarse con ninguno, crezca lo que crezca el otro mundo.
+- No se cruzan con nadie: la ruta del globo pasa a más de 50 metros y las cabinas a unos 20. El hechicero (20 a 22) y el que trepa (7 a 9) se miraron en su turno.
 - En el monitor, el del sol se corre diez metros mientras «Tú» cruza el puente, y vuelve. En el teléfono no hace falta.
 
 ## A qué hora hacen qué
@@ -74,7 +75,7 @@ Con «esenciales» no hay luces ni hilos y todo lo demás sigue. Con «ninguno»
 |---|---|---|---|
 | Una hora de día, con las vueltas y los tres descansos | 0.061 | 7.9° | 1.30 |
 | Una compra, con los tres en su puesto | 0.076 | 2.1° | 1.29 |
-| Una compra mientras descansa el de los aros | 0.096 | 5.3° | 1.30 |
+| Una compra mientras descansa el de los aros | 0.096 | 9.4° | 1.30 |
 | Una compra mientras descansa el del metal | 0.070 | 4.6° | 1.30 |
 | Una compra mientras descansa el del sol | 0.075 | 3.8° | 1.30 |
 | La fiesta de una meta, un minuto | 0.058 | 2.8° | 1.20 |
@@ -95,5 +96,4 @@ Las imágenes están en `pagina/img/m-g-*.webp`.
 ## Sin comprobar
 
 - Una tarjeta gráfica de verdad, un iPhone y la tele.
-- El globo y el teleférico cuando pasan cerca de ellos.
 - Las pruebas de la app (`verificar_todo.mjs`) con ellos puestos: son del lote que los meta.

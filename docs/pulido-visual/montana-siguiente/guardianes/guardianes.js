@@ -70,7 +70,7 @@ const COLOR = [[1, 0.74, 0.26], [0.72, 0.44, 1], [1, 0.82, 0.42]];
  * Dónde toca cada uno, en el monitor y en el teléfono. Los aros van a un punto fijo del otro mundo, contado desde su centro (`en`: a la derecha y arriba, en radios): llegan hasta ahí y lo empujan de frente. Los
  * otros dos lo sostienen por el borde que les queda enfrente, corrido `gira` radianes. Así la fila de los aros sube entre la pasarela y los hilos violetas sin cruzarse con ninguno.
  */
-const TOCA = [{ en: [[0.5, -0.36], [0.77, -0.33]] }, { gira: [0.5, 0.62] }, { gira: [0, 0] }];
+const TOCA = [{ en: [[0.5, -0.36], [0.77, -0.41]] }, { gira: [0.5, 0.62] }, { gira: [0, 0] }];
 /**
  * Lo que sale de cada uno hacia el otro mundo, en un solo dibujo. Cada punto dice de quién es (`dato.x`), por dónde va (`dato.y`, de la mano, 0, al borde del otro mundo, 1), de qué lado (`dato.z`) y qué
  * pieza es (`dato.w`): 0, una línea del campo; 1, el velo; 2, la luz; 4, el resplandor de una mano. Va siempre a donde esté el otro mundo, mida lo que mida. Los aros no llevan nada: van ellos.
