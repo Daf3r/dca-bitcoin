@@ -9,7 +9,7 @@ import { barrio } from './barrio.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, caras, refugios, rio } from './ladera.js';
-import { acomodaRotulo, COPOS, CUMBRE, LUCE, prepara, PRISA, ROTULOS, SUELO } from './mundo.js';
+import { acomodaRotulo, COPOS, CUMBRE, ENCUADRE, LUCE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -692,7 +692,7 @@ export async function montar(lienzo, op) {
   }
   function portada() {
     // A lo ancho, el encuadre de la app.
-    const H = as >= 1.6 ? Math.max(1710 / as, 890) : 1069 * (1.6 / as) ** 0.35, cy = 872 + Math.max(0, H - 1069) * 0.42 - H / 2;
+    const H = as >= 1.6 ? Math.max(1710 / as, ENCUADRE) : 1069 * (1.6 / as) ** 0.35, cy = 872 + Math.max(0, H - 1069) * 0.42 - H / 2;
     const ancha = { p: OJO.clone(), o: new T.Vector3((-85 / F) * 170, OJO.y + ((HORIZONTE - cy) / F) * 170, 50), fov: grados(H / 2 / F), aire: 1 }, v = paso(1.3, 0.85, as);
     if (!v) return ancha;
     const alta = erguida();
@@ -727,11 +727,11 @@ export async function montar(lienzo, op) {
       return { ...lados.reduce((a, b) => (b.c < a.c ? b : a)), o };
     },
     // Los viernes por la noche el pueblo está en el prado, y otros días en la obra o en la escuela: la vista de la plaza se va con ellos.
-    get plaza() { return afuera(momentoDe(dia)) ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
+    get plaza() { return afuera(momentoDe(dia)) ?? SUYAS.plaza ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     get calle() { return miraLaCalle(as); }, // (636)
     // (570) La escuela y su mural, a la altura de los ojos de quien llega.
-    escuela: { p: [20, 12.3, 100], o: [19.2, 9.1, 77], fov: 24 },
+    escuela: SUYAS.escuela ?? { p: [20, 12.3, 100], o: [19.2, 9.1, 77], fov: 24 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     pesca: MIRA_PESCA,
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
@@ -1160,7 +1160,7 @@ export async function montar(lienzo, op) {
     e.add(ori.grupo);
   }
   /** [punto del mundo, metros a la derecha de la pantalla, metros hacia arriba] */
-  const ANCLAS = { c100k: [rellanos.cabana, -3.3, 2.6], c1M: [rellanos.torre, ...ROTULOS.c1M], cima: [rellanos.cumbre, ...ROTULOS.cima], tu: [null, 3.7, 3.1], b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, ...ROTULOS.b1M], bcima: [rellanos.cumbre, 0, 3], sobre: [rellanos.cumbre, 0, 11], punto: [null, 0, 0] };
+  const ANCLAS = { c100k: [rellanos.cabana, ...ROTULOS.c100k], c1M: [rellanos.torre, ...ROTULOS.c1M], cima: [rellanos.cumbre, ...ROTULOS.cima], tu: [null, 3.7, 3.1], b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, ...ROTULOS.b1M], bcima: [rellanos.cumbre, 0, 3], sobre: [rellanos.cumbre, 0, 11], punto: [null, 0, 0] };
   const enPantalla = (p, dx = 0, dy = 0) => {
     v3.copy(p).addScaledVector(lado.setFromMatrixColumn(cam.matrixWorld, 0), dx);
     v3.y += dy;
@@ -1169,8 +1169,19 @@ export async function montar(lienzo, op) {
   };
   const proyecta = (k) => {
     const [p, dx, dy] = ANCLAS[k];
-    return acomodaRotulo(k, enPantalla(p ?? tu.p, dx, dy), an);
+    return acomodaRotulo(k, enPantalla(p ?? tu.p, dx, dy), an, (u, w) => enPantalla(p ?? tu.p, u, w));
   };
+  /** (661) Dónde cabe la cifra de la próxima etapa sin pisar el camino ni lo que diga el mundo (`NO_TAPA`): al lado, arriba o abajo. Se busca una vez por altura y por ancho de pantalla. */
+  const LUGAR = new Map();
+  function lugarDeEtapa(a, dx, dy) {
+    const k = [a.toFixed(3), dx > 0, an, cual].join();
+    if (!LUGAR.has(k)) {
+      const p = enCamino(a, campos).p, w = an < 600 ? 62 : 88, l = [...camino.map((c) => enPantalla(c.p, 0, 0.3)), ...NO_TAPA.map((q) => enPantalla(new T.Vector3(...q)))];
+      const pisa = ([u, v]) => { const [x, y] = enPantalla(p, u, v), x0 = dx > 0 ? x : x - w; return l.filter(([b, c]) => b > x0 - 5 && b < x0 + w + 5 && c > y - 14 && c < y + 14).length; };
+      LUGAR.set(k, [[dx, dy], [dx * 0.5, 3.4], [dx, 4.4], [dx * 0.5, -3], [dx, -4], [dx * 3, dy], [dx * 2, 5.6], [dx * 0.5, 7.5], [dx, 9.5]].map((q) => ({ q, n: pisa(q) })).sort((b, c) => b.n - c.n)[0].q);
+    }
+    return LUGAR.get(k);
+  }
   /** La caja que ocupa un sitio: la plaza, la laguna, el claro de la visita o, en vertical, el pie del letrero (520). */
   const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
   const CARAS = caras().map((c) => new T.Vector3(...c));
@@ -1538,7 +1549,7 @@ export async function montar(lienzo, op) {
     maqueta: { prepara: () => maq.alista(compila), sola: (v) => { maq.gira(v); pide(); }, mueve: (...a) => { maq.empuja(...a); pide(); } },
     rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
-    enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
+    enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, ...(NO_TAPA && dx ? lugarDeEtapa(a, dx, dy) : [dx, dy])),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
     enCable: (u) => enPantalla(enElCable(u)),
     /** (520) Lleva el letrero del prado a donde diga `op.poste`, si cambió. */

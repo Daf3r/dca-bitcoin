@@ -4,7 +4,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
 import { mate } from './materiales.js';
-import { CABLE_ARRIBA as ARRIBA, POSTES } from './mundo.js';
+import { ALTO_ANDEN, CABLE_ARRIBA as ARRIBA, POSTES } from './mundo.js';
 import { estatua, pielYLinea } from './osos.js';
 import { altura } from './terreno.js';
 import { ABIERTO, FIERRO, LADO, torre } from './torre-cable.js';
@@ -25,7 +25,7 @@ export function estorba(x, _y, z, r, alto) {
   return [[ABAJO, 9], [ARRIBA, 10]].some(([[a, b], delante]) => { const d = z - b; return d > (alto > 1.6 ? -11 : -4.5) && d < delante && Math.abs(x - a * (1 - d / 190)) < 4.4 + r * frente && Math.hypot(x - a, d) < (alto > 1.6 ? delante + 2 : 4.6) + r; });
 }
 
-const CAE = 3.9, PISO_A = altura(...ABAJO) + 2.6 /* más bajo, la roja se metía en la ladera al llegar (561) */, PISO_B = altura(...enLinea(1.05)) + 0.35;
+const CAE = 3.9, PISO_A = altura(...ABAJO) + 2.6 /* más bajo, la roja se metía en la ladera al llegar (561) */, PISO_B = altura(...enLinea(1.05)) + ALTO_ANDEN;
 /**
  * Los apoyos del cable: [cuánto del recorrido, altura]. En cada estación va parejo un trecho (561): si no, la cabina llegaba por debajo del
  * andén de arriba y lo atravesaba, y a la de abajo llegaba flotando. TORRES dice cuáles llevan torre y PORTICOS, cuáles un pórtico: ahí la cabina pasa por en medio.

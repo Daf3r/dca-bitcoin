@@ -1,0 +1,58 @@
+// (661) La ficha del mundo remendado. Qué es cada cosa, en ../mundo.js.
+import { trae } from './cocido.js';
+import { mezcla } from './util.js';
+import { HILADO } from './lumbres.js';
+import { TELA } from './tela.js';
+
+export const prepara = () => trae('remiendo');
+export const CABLE_ARRIBA = [70, 28];
+/** La falda de la capa sube más que la ladera de siempre: las torres levantan más el cable, y el andén de arriba va sobre sus patas. */
+export const POSTES = [[0.41, 9.4], [0.73, 10.4]], ALTO_ANDEN = 0.95;
+export const ROTULOS = { c100k: [10.4, 6.6], c1M: [13.4, 4.2], b1M: [0, 3], cima: [-4.4, 5.4] };
+/** 1M, a la derecha de «Tú», contra lo oscuro del otro mundo; 100k, a la derecha de su bandera, sin taparla (el largo de la cifra va en puntos de la pantalla). En un teléfono, la cumbre va cerca de su bandera y 1M, a la orilla. */
+export const acomodaRotulo = (k, q, an, en) => {
+  if (an < 600) return k === 'cima' ? en(-3.4, 6.4) : k === 'c1M' ? [an - 8, en(3, 14.6)[1]] : k === 'c100k' ? [en(9.2, 0)[0] + 62, en(0, 5.4)[1]] : q;
+  if (k === 'c1M') { const r = en(12.2, 9.2); return [Math.min(an - 8, r[0] + 97), r[1]]; }
+  if (k === 'c100k') { const r = en(9.2, 6.2); return [r[0] + 80, r[1]]; }
+  return q;
+};
+/** La máscara y los tres: ahí no va la cifra de la próxima etapa. */
+export const NO_TAPA = Array.from({ length: 120 }, (_, i) => [12 + (i % 12) * 2, 39 + Math.floor(i / 12) * 1.6, 8]);
+export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], junto: [1.5, 2, 2.5, 3.1], aire: 1.42, cae: (d) => Math.max(0, d - 0.35) * 6, sobre: [] };
+export const FAROLITO = 1.12, PATAS_CUELGAN = true;
+/** Los tres están abajo de la capucha: se miran desde el frente, con la bandera arriba y la máscara al lado. */
+/** El rey es más alto que la montaña de siempre: un poco más de cielo, para que su bandera no quede cortada (en 1920 × 1080, con la barra de abajo). */
+export const ENCUADRE = 924;
+export const CUMBRE = { p: [21.7, 51.5, 76], o: [23.3, 51.3, 8], fov: 27 };
+export const GIRO = (L) => [[0, -0.12], [60, -0.1], [120, 0.1], [180, 0.2], [L, -0.1]], PRISA = 1.5;
+export const VISTAS = { escuela: { p: [13.9, 11.4, 108], o: [13.1, 7.7, 77], fov: 29 }, plaza: { p: [-29.5, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
+/** El cielo que se rompe: de día, más hondo arriba. A la derecha viene el otro mundo y tapa al sol; la luna y el claro de la lluvia pasan a lo alto del medio. */
+export const AIRE = { dia: { cielo: ['#3a97c6', '#6fc3d6', '#b4e4da', '#fdeabc', '#ffcf94'] }, lluvia: { astro: [960, 96] }, noche: { astro: [960, 84] } };
+/** Los cúmulos de delante, sobre el mar de nubes (cielo.js: `B`). */
+export const CUMULOS = [[-23.5, 390, 600, 66, 8, 32], [-14, 384, 650, 92, 9, 33], [-4.6, 389, 610, 58, 7, 34], [15.4, 386, 640, 84, 8, 36], [24.6, 390, 600, 60, 8, 37], [34, 385, 650, 100, 9, 38], [46, 389, 610, 76, 8, 39]];
+/** (661) El agua: se acaba en el borde del mundo, donde se despeina en espuma y cae; y la laguna lleva un pespunte de luz a lo largo de su orilla y luces en el fondo. */
+export const MAR = {
+  cabeza: HILADO,
+  borde: 'float ori = 215. - length(vec2(P.x/1.5, min(P.z - 60., 0.))) + 5.*sin(P.x*.041 + 1.) + 2.4*sin(P.x*.13 + 2.) + 1.2*sin(P.x*.31); if (ori < 0.) discard;',
+  fondo: `{ float lg = smoothstep(33., 27., abs(P.x - 34.))*smoothstep(76., 82., P.z)*smoothstep(110., 103., P.z), an = atan(P.z - 95., (P.x - 34.)*.6), pu = smoothstep(.085, .045, abs(hondo - .42 + o.x*.06))*smoothstep(.16, .24, abs(fract(an*7.) - .5))*lg; c = mix(c, hilado(vec3(.30,1.,.66), an*3.5, 0.), pu*mix(.72, .95, uNoche)); c += vec3(.03,.22,.14)*smoothstep(.55, .0, abs(hondo - .42))*lg*uNoche;
+            vec2 e = P.xz*1.7 + o*.25, k = floor(e); float a = azar1(k); c += vec3(.75,.92,1.)*lg*uNoche*step(.55, a)*smoothstep(.13*a, 0., length(fract(e) - .5 - (azar2(k) - .5)*.7))*smoothstep(.6, 1.1, hondo)*(.6 + .4*sin(t*(.5 + a) + a*30.)); }`,
+  espuma: 'c = mix(c, mix(vec3(1.), vec3(.55,.70,1.), uNoche)*.96, max(smoothstep(9., 1., ori + (ruido(vec2(P.x*.3, P.z*.08 - t*.5)) - .5)*9.)*.92, smoothstep(34., 4., ori)*smoothstep(.52, .70, ruido(vec2(P.x*.42, P.z*.05 + t*.55)))*.5));',
+};
+export const GATO = {};
+/** La máscara y la bandera. */
+export const LUCE = [[15, 39, 38, 57, 8], [19, 32, 57, 71, -1]];
+export { A_HUERTO, ALMENDRO, enCampo, HUERTO, MIRADOR_HUERTO } from '../mundo.js';
+export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
+/** Los farolitos de una meta suben por el cielo libre de la izquierda. */
+export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, -43 + i * 2.6, w ** 1.25) + 0.9 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 30 + (i % 3) * 2.6, w), mezcla(101, 30, w)];
+/** El ruedo de la capa: la misma tela de la malla (tela.js), con su ribete de luz donde se acaba. Y la nieve no llega al suelo. */
+export const SUELO = {
+  nieve: 99, roca: '0.', cabeza: TELA,
+  senda: 'float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9); c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis);',
+  claro: '.7*pis',
+  encima: `float ru = ruedo(P), en = smoothstep(-.15, .15, ru)*step(1., P.y), hiR = 0.; vec3 luR = vec3(0.);
+      if (en > .01) { Tela te = remiendo(P, nm); float ag = smoothstep(.02, .22, max(-vZona.y, 0.)), fw = max(fwidth(P.x) + fwidth(P.z), .02)*.5, or = max(smoothstep(.10 + fw, .10 - fw*.4, abs(ru - .9 - (hf - .5)*.2)), 0.); en *= 1. - ag; hiR = max(te.hilo, or)*en; te.c *= 1. - .55*smoothstep(1.2, .1, abs(ru - .9))*(1. - or); vec3 cr = mix(te.c, mix(vec3(.46,.82,.60), HILO, uNoche), max(te.hilo, or)*mix(.75, .95, uNoche)); c = mix(c, mix(c, cr, 1. - smoothstep(.45, 1.1, sen)*.75), en); claro = max(claro, en); luR = HILO*(hiR*(.05 + 1.05*uNoche) + max(te.luz, exp(-abs(ru - .9)*.5)*.6)*en*(.03 + .42*uNoche)) + te.brasa*en*(1. - or); }
+      else { float fu = smoothstep(-5., 0., ru); c *= 1. - .22*fu; }
+      `,
+  brillo: 'outgoingLight += luR; ',
+};

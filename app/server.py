@@ -1198,7 +1198,7 @@ ESCRITURA = ("POST", "PUT", "DELETE", "PATCH")
 PUBLICAS = {"/healthz", "/login", "/api/login", "/api/login/codigo", "/api/estado"}  # entrar con un código es entrar (campamento 21B)
 # El código de la página no es secreto: módulos, estilos, fuentes e icono se sirven sin sesión.
 DIBUJOS_SVG = ("curvas", "relieve", "orillas", "tiendas")
-RECURSO_PUBLICO = re.compile(rf"/(?:[\w-]+\.js|reino\.bin|(?:inicio|entrada|styles|lente|tipos)\.css|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|grano)\.png|arranque-\d+x\d+\.jpg|(?:{'|'.join(DIBUJOS_SVG)})\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|insignias\.webp|(?:foto-(?:entrada|espera|porton)|porton-(?:hojas|marco))(?:-alta)?-(?:dia|tarde|noche|alba)\.webp|(?:osito-entrada|oso-[a-z-]+)\.webp|fonts/[\w.-]+)")
+RECURSO_PUBLICO = re.compile(rf"/(?:[\w-]+\.js|(?:reino|remiendo)\.bin|(?:inicio|entrada|styles|lente|tipos)\.css|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|grano)\.png|arranque-\d+x\d+\.jpg|(?:{'|'.join(DIBUJOS_SVG)})\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|insignias\.webp|(?:foto-(?:entrada|espera|porton)|porton-(?:hojas|marco))(?:-alta)?-(?:dia|tarde|noche|alba)\.webp|(?:osito-entrada|oso-[a-z-]+)\.webp|fonts/[\w.-]+)")
 
 
 # ------------------------------------------- registros estructurados, métricas y errores del navegador (ideas 95, 96, 74)
@@ -1548,10 +1548,10 @@ def modulo(nombre: str) -> Any:
     return _servir_versionado(f"{nombre}.js", "text/javascript", _REF_JS, _cache_recurso())
 
 
-@app.get("/reino.bin")
-def mallas_del_reino() -> Any:
-    """(650) La peña del reino ya esculpida (valle3d/cuece.mjs). Es forma, no datos: la piden también las visitas, que no tienen sesión."""
-    return _servir_versionado("reino.bin", "application/octet-stream", None, _cache_recurso())
+@app.get("/<any(reino, remiendo):mapa>.bin")
+def mallas_del_mapa(mapa: str) -> Any:
+    """(650, 661) La peña de cada mapa ya esculpida (valle3d/cuece.mjs). Es forma, no datos: la piden también las visitas, que no tienen sesión."""
+    return _servir_versionado(f"{mapa}.bin", "application/octet-stream", None, _cache_recurso())
 
 
 @app.get(f"/<any({','.join(DIBUJOS_SVG)}):nombre>.svg")

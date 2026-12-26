@@ -6,9 +6,14 @@ import { camino, largos } from './terreno.js';
 import { mezcla, semilla } from './util.js';
 // hueso: de 0 a 1, cuánto se mece · -1.01-L, el muro · -(1000+s), una losa · -(2000+s), las juntas · -(3000+s), arena · de 10 en adelante, una tabla de puente (10·(1+2s) + 5·lo que se mece).
 export const LOSA = (s) => -(1000 + s), JUNTA = (s) => -(2000 + s), ARENA = (s) => -(3000 + s), TABLA = (s) => 10 * (1 + Math.round(s * 2));
+/** (661) La orilla de tela del camino cosido (remiendo/sendero.js). */
+export const ORILLA = (s) => -(4000 + s);
 // Cada pieza lleva en `hueso` cuánto la mece el viento o qué parte del camino es (arriba). Todo sale del reloj.
-/** El material de los refugios y del camino. Cuando nieva arriba, también se blanquea lo de encima de las piezas. */
-export const MECE = {
+/**
+ * El material de los refugios y del camino. Cuando nieva arriba, también se blanquea lo de encima de las piezas. `deDia`: cuánto se tiñe de tibio lo andado a pleno sol (1, lo mismo que de noche), y `brasa`, lo que alumbra;
+ * `orilla`, cómo se enciende la orilla de tela, si el camino la lleva.
+ */
+export const mece = ({ deDia = '', brasa = '.24', orilla = '' } = {}) => ({
   cabezaV: 'attribute float hueso; uniform float uTu; varying float vHueso, vPiso, vPrende;',
   vertice: `vHueso = hueso; float hu = hueso < 0. ? 0. : hueso; vPiso = -1.;
     if (hueso > 9.) { float k = floor(hueso/10.); hu = (hueso - k*10.)/5.; vPiso = (k - 1.)*.5; vHueso = -1000.; }
@@ -17,8 +22,8 @@ export const MECE = {
     vPrende = vPiso < 0. ? 0. : clamp((uTu + 6.4 - vPiso)/4.4, 0., 1.);
     transformed.x += hu*.42*sin(uTiempo*1.05 + position.z*.22 + position.x*.05); transformed.z += hu*.24*sin(uTiempo*.83 + position.x*.31); transformed.y += hu*.10*sin(uTiempo*1.6 + position.x*.55 + position.z*.5);`,
   cabeza: `uniform float uNevada, uTu; varying float vHueso, vPiso, vPrende; ${RUIDO}`,
-  color: `bool esLosa = vHueso < -999. && vHueso > -1999., esJunta = vHueso < -1999. && vHueso > -2999., esArena = vHueso < -2999.;
-    float cerca = exp(-max(uTu - vPiso, 0.)/17.), llama = vPrende*(vPrende < 1. ? .75 : mix(.70, 1., cerca)), ola = vPrende*exp(-pow((fract(vPiso*.011 - uTiempo*.045) - .5)*13., 2.));
+  color: `bool esLosa = vHueso < -999. && vHueso > -1999., esJunta = vHueso < -1999. && vHueso > -2999., esArena = vHueso < -2999.${orilla && ' && vHueso > -3999., esOrilla = vHueso < -3999.'};
+    float cerca = exp(-max(uTu - vPiso, 0.)/17.), llama = ${orilla && '(esOrilla ? 0. : 1.)*'}vPrende*(vPrende < 1. ? .75 : mix(.70, 1., cerca)), ola = vPrende*exp(-pow((fract(vPiso*.011 - uTiempo*.045) - .5)*13., 2.));
     if (vHueso < -1.005 && vHueso > -999. && nm.y < .6) { // el muro del camino: hiladas a nivel, trabadas
       float fi = floor(vMundo.y/.46), u = (-vHueso - 1.)/1.2 + .5*mod(fi, 2.), az1 = fract(sin(dot(vec2(floor(u), fi), vec2(12.9, 78.2)))*43758.5), fx = fract(u), fy = fract(vMundo.y/.46);
       diffuseColor.rgb *= mix(.60, .80 + .30*az1, smoothstep(.0, .05, fx)*smoothstep(1., .95, fx)*smoothstep(.0, .12, fy)*smoothstep(1., .90, fy)); }
@@ -27,15 +32,16 @@ export const MECE = {
     if (esLosa) diffuseColor.rgb *= .94 + .12*ruido(vMundo.xz*3.1 + vMundo.y);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.84,.90,1.), uNevada*smoothstep(.35,.7,nm.y)*smoothstep(25.,32.,vMundo.y)*(vHueso < -.5 ? .55 : 1.));
     // La piedra tibia: dorada por dentro, y más clara en su centro que en su canto.
-    diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.80,.33,.07), vec3(1.,.56,.17), smoothstep(.10, .62, diffuseColor.g)), llama*(esJunta ? .3 : mix(.66, .88, smoothstep(.12, .4, diffuseColor.g))));`,
-  brillo: `if (vHueso < -.5) outgoingLight = mix(outgoingLight, outgoingLight*1.35 + vec3(.050,.066,.105), uNoche*(1. - llama)); // de noche, lo que falta guarda la luz de la luna
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.80,.33,.07), vec3(1.,.56,.17), smoothstep(.10, .62, diffuseColor.g)), llama*(esJunta ? .3 : mix(.66, .88, smoothstep(.12, .4, diffuseColor.g)))${deDia});`,
+  brillo: `${orilla}if (vHueso < -.5) outgoingLight = mix(outgoingLight, outgoingLight*1.35 + vec3(.050,.066,.105), uNoche*(1. - llama)); // de noche, lo que falta guarda la luz de la luna
     if (llama > .001) {
       float canto = smoothstep(.80, .30, nm.y);
-      vec3 sale = esJunta ? vec3(1.,.50,.09)*1.35 : mix(vec3(1.,.44,.09)*mix(.24, .62, uNoche), vec3(1.,.42,.06)*.75, canto);
+      vec3 sale = esJunta ? vec3(1.,.50,.09)*1.35 : mix(vec3(1.,.44,.09)*mix(${brasa}, .62, uNoche), vec3(1.,.42,.06)*.75, canto);
       sale += vec3(.42,.27,.10)*ola;
       outgoingLight = mix(outgoingLight, sale, esJunta ? llama*.92 : 0.) + (esJunta ? vec3(0.) : sale*llama*mix(.62, 1.15, uNoche));
     }`,
-};
+});
+export const MECE = mece();
 /** Los tramos del camino de una clase ('puente', 'tunel' o nada): [desde, hasta]. */
 export const tramosDe = (que) => { const r = []; camino.forEach((c, i) => { if (c.que !== que) return; const u = r.at(-1); if (u && u[1] === i - 1) u[1] = i; else r.push([i, i]); }); return r.filter(([a, b]) => b > a); };
 /** Cuánto sube el camino en ese punto. */

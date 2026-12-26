@@ -257,7 +257,7 @@ export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
 }
 /** Banderas que ondean: el paño se mueve en el sombreador; el mástil está quieto. `luz`: de noche, cada bandera izada se alumbra desde el pie. */
 export const NARANJA = '#ff8420';
-export function banderas(b, { luz = false } = {}) {
+export function banderas(b, { luz = false, hasta = [22, 42] } = {}) {
   const m = new Modelo(), p = new Modelo();
   const NX = 12, w = 3.15, h = 1.85, tela = new T.PlaneGeometry(w, h, NX, 6).translate(w / 2, 0, 0);
   // El corte en cola de golondrina.
@@ -286,9 +286,10 @@ export function banderas(b, { luz = false } = {}) {
     const d = b.map((k) => [px.getX(i) - k[0], Math.abs(px.getY(i) - k[1] - k[3])]).filter(([dx, dy]) => dx > -0.1 && dx < 6 && dy < 3).map(([dx]) => dx);
     hu.setX(i, Math.min(...d));
   }
+  const CUAL = `position.y < ${hasta[0]}. ? uIza.x : position.y < ${hasta[1]}. ? uIza.y : uIza.z`; // de qué campamento es: `hasta`, lo más alto que llega la de cada uno
   const pano = new T.Mesh(g, mate({ side: T.DoubleSide }, {
     cabezaV: `attribute float hueso; uniform vec3 uIza;${luz ? ' varying float vIza;' : ''}`, ...(luz && { cabeza: 'varying float vIza;', brillo: 'outgoingLight += diffuseColor.rgb*vec3(1.,.80,.58)*uNoche*vIza*.85;' }),
-    vertice: `${luz ? 'vIza = position.y < 22. ? uIza.x : position.y < 42. ? uIza.y : uIza.z; ' : ''}float fb = hueso; float on = sin(fb*2.1 - uTiempo*3.1 + position.y*.5 + position.x*.05); transformed.z += on*.17*fb*.55; transformed.y += sin(fb*1.3 - uTiempo*2.2)*.05*fb - fb*fb*.012; float iza = position.y < 22. ? uIza.x : position.y < 42. ? uIza.y : uIza.z; transformed.x -= fb*(1. - smoothstep(0., .5, iza)); transformed.y -= (1. - iza)*4.6;`, // (484) sin izar, plegada al pie del asta
+    vertice: `${luz ? `vIza = ${CUAL}; ` : ''}float fb = hueso; float on = sin(fb*2.1 - uTiempo*3.1 + position.y*.5 + position.x*.05); transformed.z += on*.17*fb*.55; transformed.y += sin(fb*1.3 - uTiempo*2.2)*.05*fb - fb*fb*.012; float iza = ${CUAL}; transformed.x -= fb*(1. - smoothstep(0., .5, iza)); transformed.y -= (1. - iza)*4.6;`, // (484) sin izar, plegada al pie del asta
     normal: 'nm = normalize(nm + vec3(cos(vMundo.x*2.1 - uTiempo*3.1)*.35, 0., 0.));',
   }));
   pano.userData.entera = true; // se dobla al ondear: con menos cortes, el bordado se saldría del paño (detalle.js)
