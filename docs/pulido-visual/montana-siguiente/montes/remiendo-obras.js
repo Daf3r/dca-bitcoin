@@ -89,7 +89,7 @@ Object.assign(OBRA, {
 });
 /** Los juegos: la concha que da sombra arriba, y lo que trajo el mar a la arena. */
 function delMar(m, baja) {
-  m.en({ x: -2.1, y: 2.78, z: -1.0, rx: 0.5 }, () => { const n = 9; for (let i = 0; i < n; i++) { const a = -1.32 + (i / (n - 1)) * 2.64; m.en({ rz: -a }, () => m.pon(new T.ConeGeometry(0.2, 1.24, 7), i % 2 ? '#ffd9cf' : '#ff9f8c', { y: 0.62, rx: PI, sz: 0.5 }).esfera(0.2, i % 2 ? '#ffd9cf' : '#ff9f8c', { y: 1.22, sz: 0.5, n: 9 })); } m.esfera(0.24, '#ff9f8c', { sz: 0.6, n: 10 }); });
+  m.en({ x: -2.1, y: 2.86, z: -0.94, rx: 0.4, s: 0.74 }, () => { const n = 9; for (let i = 0; i < n; i++) { const a = -1.32 + (i / (n - 1)) * 2.64; m.en({ rz: -a }, () => m.pon(new T.ConeGeometry(0.2, 1.24, 7), i % 2 ? '#ffd9cf' : '#ff9f8c', { y: 0.62, rx: PI, sz: 0.5 }).esfera(0.2, i % 2 ? '#ffd9cf' : '#ff9f8c', { y: 1.22, sz: 0.5, n: 9 })); } m.esfera(0.24, '#ff9f8c', { sz: 0.6, n: 10 }); });
   // La cresta del resbaladero: una ola de cada lado, y espuma donde acaba.
   for (const s of [-1, 1]) m.placa(lienzo([[0, 0], [0.5, 0], [0.62, 0.3], [0.44, 0.62], [0.12, 0.7], [0.3, 0.46], [0.24, 0.24], [0, 0.2]]), 0.1, '#5cc2c4', { x: -2.1 + s * 0.42 - 0.05, y: 1.92, z: 0.34, ry: PI / 2, bisel: 0.02 });
   for (let i = 0; i < 7; i++) m.esfera(0.17 + (i % 3) * 0.04, '#f3fbfb', { x: -2.5 + i * 0.135, y: baja(-2.1, 2.3) + 0.14, z: 2.3 + (i % 2) * 0.12, sy: 0.7, n: 9 });
@@ -103,5 +103,5 @@ function globoDeCaballitos(g, R) {
   for (let i = 0; i < n; i++) { const s = new T.SphereGeometry(R + 0.06, 3, 8, (i / n) * 6.283, 6.283 / n, 0, PI / 2); g.pon(s, C[i % 6], { y: 3.56, sy: 0.86 }); }
   g.cil(R, R, 0.05, '#e9d9b8', { y: 3.56, n: 34 }).pon(new T.TorusGeometry(R + 0.06, 0.09, 6, 36), LATON_O, { y: 3.6, rx: PI / 2 }).cil(0.24, 0.3, 0.26, LATON_O, { y: 3.56 + R * 0.88 + 0.06, n: 14 });
   g.cil(0.03, 0.04, 1, LATON_O, { y: 3.56 + R * 0.88 + 0.6, n: 6 }).placa(lienzo([[0, 0], [0.66, 0.17], [0, 0.36]]), 0.04, '#ff8f5a', { y: 3.56 + R * 0.88 + 0.72, bisel: 0 });
-  for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283; for (const [d, r, y] of [[0, 0.3, 0], [-0.13, 0.22, -0.04], [0.13, 0.2, -0.05]]) g.esfera(r, '#ffffff', { x: sin(a + d) * (R + 0.02), y: 3.34 + y, z: cos(a + d) * (R + 0.02), sy: 0.72, n: 9 }); }
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283; for (const [d, r, y] of [[0, 0.2, 0.1], [-0.13, 0.15, 0.08], [0.13, 0.14, 0.07]]) g.esfera(r, '#ffffff', { x: sin(a + d) * (R + 0.02), y: 3.34 + y, z: cos(a + d) * (R + 0.02), sy: 0.72, n: 9 }); }
 }

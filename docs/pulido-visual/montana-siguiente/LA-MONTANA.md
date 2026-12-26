@@ -1324,7 +1324,7 @@ Vestido `m-remiendo-p`; piezas en `montes/remiendo-paradas.js`, fotos en `tomas/
 
 | Parada | Lo que hace «Tú» | Millones de triángulos a 1920 |
 |---|---|---|
-| `alfiletero` | Se recuesta en el cojín. Las puntas van todas hacia adentro, también la del alfiler que sirve de banca | 3.03 |
+| `alfiletero` | Se recuesta en el cojín y el sombrero se le resbala hacia atrás: le queda de almohada y se le ve toda la cara. Al pararse se lo acomoda con las dos manos. Las puntas van todas hacia adentro, también la del alfiler que sirve de banca | 3.03 |
 | `telar` | Se pasa la lanzadera con el carpintero, de mano a mano; el tejido es una tabla del puente | 2.86 |
 | `relojes` | Mete la mano por el aro y la saca con nieve | 3.13 |
 | `gata` | Se sienta en un carrete y un gatito se le sube al lado. La gata respira y no despierta | 3.06 |
@@ -1333,15 +1333,15 @@ Vestido `m-remiendo-p`; piezas en `montes/remiendo-paradas.js`, fotos en `tomas/
 
 - **Cada lugar trae su `gesto(w)`**: dónde está «Tú», hacia dónde mira y su pose a los `w` segundos de llegar. En `cierre` no hay reloj: depende solo de por dónde va.
 - **La orilla entera baja 350 mil triángulos** con un cambio de tres líneas (`remiendo-paradas.mjs`, en `montar.js`): mientras se está en la orilla, el valle de enfrente no proyecta sombra. A 150 metros no se nota y se dibujaba dos veces. Sirve también para los lugares de la ficha. **Los cuatro que se pasaban del tope ya caben**, medidos a 1920 de día: el arco baja de 4.02 a 3.58, las ninfas de 3.81 a 3.36, la escalinata de 3.76 a 3.37 y el vado de 3.76 a 3.31. Una parte de esa baja, unos 100 mil, es de la medida: antes contaba también a los «Tú» de los lugares vecinos, que en la app no existen.
-- **Lo que les critico**: la gata es la que más cuesta entender desde lejos, porque sus retazos tienen los colores del prado. El telar, de noche, es el más oscuro.
+- **Corregido el 26 de diciembre**: la gata ya no lleva verdes (naranja, ciruela, crema y mostaza; lo único verde es el ovillo); el telar tiene un farolito colgado del marco; el sombrero del alfiletero va en su propio hueso (`SUELTO`), con el traje `caminante-echado`, que solo se usa ahí. Las seis correcciones juntas: `pagina/img/m-correcciones.webp`.
 
 ### Bloque 2: los dos hitos de etapa
 
 Piezas en `montes/remiendo-hitos.js`; mismo vestido. Cada uno ocupa 36 metros. Fotos en `tomas/remiendo-hitos.json` y `tomas/remiendo-hitos-tiras.json`.
 
-- **`dedal`** (3.29 millones): una torre de plata. «Tú» entra por la puerta, se ve subir por dos ventanas inclinadas y saluda desde el balcón. Por dentro, la escalera le da la vuelta a un carrete. El sombrero cabe debajo de la cúpula en todo el recorrido: al principio se salía.
+- **`dedal`** (3.29 millones): una torre de plata. «Tú» entra por la puerta, se ve subir por dos ventanas inclinadas y saluda desde el balcón. Por dentro, la escalera le da la vuelta a un carrete. El sombrero cabe debajo de la cúpula en todo el recorrido, y las ventanas son lo bastante altas para que se le vea la cabeza al pasar. De noche, luz cálida adentro.
 - **`puntada`** (3.26 millones): un arco de hilo de tres cabos que entra y sale del lago por botones que flotan. «Tú» jala la punta y una perla de luz recorre el arco entero.
-- **Lo que les critico**: de día, el arco es de un verde muy parejo; donde luce es de noche.
+- Los tres cabos son de tres tonos (menta, esmeralda y oro) y la torsión se nota de día.
 
 ### Bloque 3: lo que se enciende al llegar
 
@@ -1367,12 +1367,12 @@ Vestido `m-remiendo-b`; piezas en `montes/remiendo-barrio.js` (casas y calle) y 
 | Quien llega | Su casa es de | Cómo se reconoce |
 |---|---|---|
 | La costurera (1.5M) | **Los retazos** | Techo de colcha, un botón de ventana y el carrete de chimenea |
-| La heladera (2M) | **La nieve** | El puesto, de hielo, con nieve encima |
+| La heladera (2M) | **La nieve** | El puesto, de hielo, con un colchón de nieve que cuelga del alero |
 | La florista (2.5M) | **La selva** | Techo de hojas y un árbol que lo atraviesa |
 | La mamá y el bebé (3M) | **El mar** | El techo es una ola que revienta |
 | El relojero (3.5M) | **El hierro del rey** | Placas verdes con remaches y cuatro agujas; el reloj da la hora |
 | La doctora (4M) | **Las islas del cielo** | Techo de lona a franjas |
-| El carpintero (4.5M) | **La nieve** | Taller abierto, con el techo cargado y carámbanos |
+| El carpintero (4.5M) | **La nieve** | Taller abierto, con la nieve gruesa, dos claros donde asoma la teja y carámbanos |
 | El locutor (5M) | **La ciudad** | Pisos que se meten, vidrio y su antena |
 | Los gemelos (6M) | **El mar** | Su cuarto, con techo de concha |
 | La bombera (7M) | **El reino** | Cuartel de piedra con almenas y torre |
@@ -1393,7 +1393,11 @@ La calle nueva (1.25M) cambia de losa según por dónde pasa, y de casa a casa c
 
 Suben en las mismas seis partes de hoy, y se ven terminando en su mundo desde la primera. El árbol de los años se queda como está.
 
-- **Peso**: la calle completa, desde la cámara de la calle, suma **4.24 millones de triángulos, lo mismo que hoy esa vista en el valle de siempre** (4.24). O sea: no sube, pero **ya hoy pasa del tope** de 3.6 cuando están las dieciséis llegadas y las seis obras. Hay que decidir si se baja en `main` o en este lote.
-- **Cuatro edificios del pie del monte** caían dentro de la calle nueva: se quitan solo cuando ese vestido está puesto. En la app deben quitarse al llegar a 1.25M, o quitarse siempre.
+- **Peso, medido como corre en la app** (`pesa-vivo.mjs`, a 1920, con las dieciséis llegadas, las seis obras y los vecinos en la calle): **1.60 millones de triángulos y 184 llamadas; hoy, 1.60 y 180.** En el teléfono, 1.22 y 109. Los 4.24 millones de antes eran de la foto: la foto usa osos más finos y no lleva los dos ahorros de la app (menos puntos a lo lejos y sombras guardadas).
+  - Lo que más pesa, de esos 1.60: los vecinos, 0.47; las casas y las obras, 0.21; el bosque, 0.20; **las nubes, 0.20**; los osos de la montaña, 0.17, y la plaza vieja, 0.12.
+  - Lo primero que bajaría, porque no se nota: **las nubes** a la mitad de cortes (unos 100 mil menos: van repetidas y el ahorro de la app no las toca; hoy son 127 mil), y **la sombra de los osos de la cumbre** mientras se mira la calle (135 mil: no salen en el cuadro). Después, la sombra de los vecinos con su versión sencilla (unos 90 mil).
+  - Con eso quedaría en 1.28. Está calculado, no probado. Las dos primeras sirven también en `main`.
+- **Cuatro edificios del pie del monte** caían dentro de la calle nueva. **Decidido: se quitan siempre**, desde la primera compra, para que nada desaparezca de golpe delante de la familia. Ya está así en `remiendo-barrio.mjs` (`camino.js`), sin condición. Son los que están a menos de 5.6 m de (-32, 55.2), (-21, 57), (-39.8, 54.2) y (-37.3, 46.6).
 - **Lo que le critico**: con todo hecho, la calle es muy llena y muy de colores; de noche se ve mejor que de día. La torre de la ciudad es la casa más alta de la calle y compite con el reloj de la plaza. El palomar, de lejos, puede parecer otro castillito.
-- **Sin comprobar**: los caminos de los vecinos con las casas nuevas no se han corrido en movimiento (los volúmenes no crecen hacia la calle, pero eso se mide con `caras-calle.mjs`); tampoco la descarga con estos archivos.
+- **Los vecinos entre las casas**, un día entero segundo a segundo (`caras-calle.mjs`, a 1920 y a 390, con 16, 12 y 8 llegadas): **a nadie se le tapa la cara ni parece parado sobre otro.** Para eso hubo que mover a dos y achicar dos adornos: la torre de la ciudad le tapaba la cara a un gemelo cuatro horas al día (`vecindad.js`: los dos se juntan frente a su casa, en -37.8 y -35.7) y el techo de los caballitos, a la florista en el teléfono (medio paso a la derecha); la concha del resbaladero y las nubes de los caballitos son más chicas.
+- **La descarga**, comprimida: la ficha suma 119 KB sobre los 671 de hoy; las paradas y los hitos, 21 más; los campamentos, 3; la calle y las obras, 12. **Todo junto son 155 de más. Para volver a 120**, tres módulos se piden aparte, cuando tocan: la orilla con sus paradas (30 KB, al abrirla), las fiestas (4) y las obras (4.5, con la primera). La portada quedaría en unos 116 de más: es una resta de lo que pesa cada archivo, falta medirlo ya partido.
