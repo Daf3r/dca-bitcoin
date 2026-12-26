@@ -122,8 +122,8 @@
     if (q.has('valle') || q.has('motor')) return q.get('valle') ?? '2d';
     try { return localStorage.getItem('libro.tresd'); } catch { return null; }
   }
-  // (650) Qué mapa se ve en 3D: el valle de siempre o, con `?mundo=reino`, el reino. Vale mientras dure la pestaña, para que siga al pasar al Modo
-  // ambiental o a la tele; con `?mundo=valle` se vuelve. Cada mapa es otro archivo y solo se baja el que toca.
+  // (650, 656) Qué mapa se ve en 3D: el que diga el servidor (`data-mundo`; sin él, el valle de siempre) o, en esta pestaña, el de `?mundo=reino` o
+  // `?mundo=valle`, que siguen al pasar al Modo ambiental o a la tele. Cada mapa es otro archivo y solo se baja el que toca.
   const MAPAS = { reino: { valle: 'valle-3d-reino', mallas: '/reino.bin' } };
   const mapa = (() => {
     let cual = new URLSearchParams(location.search).get('mundo');
@@ -131,6 +131,7 @@
       if (cual) sessionStorage.setItem('libro.mundo', cual);
       cual ??= sessionStorage.getItem('libro.mundo');
     } catch { /* sin memoria, lo que diga la dirección */ }
+    cual ??= raiz.dataset.mundo;
     return Object.hasOwn(MAPAS, cual ?? '') ? MAPAS[cual] : undefined;
   })();
   /** El módulo del valle en 3D (`montar`), con la versión de quien lo pide. @param {string} de su `import.meta.url` */
@@ -145,6 +146,9 @@
     const elegido = valleElegido();
     return raiz.dataset.efectos === 'todos' && !ahorraDatos && !raiz.dataset.sin && elegido !== '2d' && (elegido === '3d' || tarjeta());
   }
+  /** (656) Donde no hay 3D, el reino se ve en su foto y no en el dibujo, que es de otra montaña. `?motor=` y `?valle=2d` sí piden el dibujo. */
+  const conFoto = Boolean(mapa) && raiz.dataset.mundo === 'reino' && !/[?&](motor|valle)=/.test(location.search);
+  if (location.pathname !== '/login' && conFoto && !enTresD()) raiz.dataset.fija = raiz.dataset.espera3d = '';
   if (location.pathname !== '/login' && enTresD()) {
     raiz.dataset.espera3d = '';
     // (506) El valle se va bajando desde ya, detrás de lo demás: antes no se pedía hasta tener la portada entera, y pesa.
@@ -163,7 +167,7 @@
       Promise.allSettled(entradas.map(a => a.finished)).then(fin);
     });
   }
-  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, sinTarjeta: () => hay === false, valleElegido, enTresD, moduloDelValle };
+  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, sinTarjeta: () => hay === false, valleElegido, enTresD, conFoto, moduloDelValle };
 
   // Pausar lo que no se ve.
   const alVisibilidad = () => {

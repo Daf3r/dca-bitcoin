@@ -3,6 +3,7 @@
 // igual en el teléfono. Al pasar de recuerdo se acuestan, gira la hoja y se levantan las del siguiente.
 import {serie} from './arte-relieve.js';
 import {entero} from './lib.js';
+import {REINO} from './mapa.js';
 import {ASOMA, CAMBIA, VA, conAmbiente, sinMovimiento} from './movimiento.js';
 
 // `suelo` es el color impreso en la página, bajo las láminas. Cada lámina: su número, dónde va a lo ancho y a lo hondo de la página (de 0 a 1) y qué parte del ancho ocupa. De atrás adelante.
@@ -19,6 +20,13 @@ const ESCENAS = {
   bosque: {suelo: '#83b467', dice: 'Los oseznos juegan con un rehilete entre los pinos.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .36, .7, .28, 1]]},
   carta: {suelo: '#e2bd8c', dice: 'El cartero trae una carta a la plaza.', laminas: [[0, .5, .04, .92], [1, .5, .38, .97], [2, .6, .7, .2, 1]]},
 };
+// (656) En el reino, las mismas páginas con otros lugares.
+if (REINO) {
+  ESCENAS.campamento.dice = 'El caminante y el de la camisita saludan frente a la puerta del reino.';
+  ESCENAS.torre.dice = 'El guía y el chiquitín saludan bajo el arco del árbol.';
+  ESCENAS.cumbre.dice = 'Los tres amigos se sientan en su balcón, junto a la torre de los libros.';
+  ESCENAS.sendero.dice = 'El caminante sube las gradas y mira el lago, con el faro al fondo.';
+}
 export const escenasDelLibro = Object.keys(ESCENAS);
 /** (604) Las láminas que se mueven con el ratón encima, por su número: cada una tiene su tira de cuadros (`viva-…webp`, hecha con valle3d/vivas.mjs). */
 const VIVAS = {primera: [3], campamento: [1, 2, 3], torre: [1, 2, 3], cumbre: [1, 2, 3, 4], sendero: [2], muelle: [1, 2], tren: [2], racha: ['nocturno-0'], lluvia: [2], bosque: [2], carta: [2]};

@@ -39,7 +39,7 @@ export function cartas(indice,dia,origen) {
   d.toggleAttribute('data-mirador',postal);
   d.setAttribute('aria-labelledby','cl-cab');
   d.innerHTML=`<div class="dt-cab">
-    <h2 id="cl-cab">${postal?'Postal del mirador':'Fondos del valle'}</h2><button type="button" class="cerrar" autofocus>Cerrar</button>
+    <h2 id="cl-cab">${postal?'Postal del sendero':'Fondos del valle'}</h2><button type="button" class="cerrar" autofocus>Cerrar</button>
   </div>
   <div class="cl-mesa">
     <div id="cl-arte" aria-hidden="true"></div>
@@ -68,7 +68,7 @@ export function cartas(indice,dia,origen) {
   function dibujar() {
     liberar();
     const luz=luces[indice][1];
-    buscar('#cl-titulo').textContent=postal?`${{dia:'Mediodía',ocaso:'Tarde',noche:'Noche'}[luz]} en el mirador`:luz==='portal'?'Doomsday':LAMINAS[luz][0];
+    buscar('#cl-titulo').textContent=postal?`${{dia:'Mediodía',ocaso:'Tarde',noche:'Noche'}[luz]} en el sendero`:luz==='portal'?'Doomsday':LAMINAS[luz][0];
     d.toggleAttribute('data-bolsillo',movil);
     const imagen=new Image();
     imagen.alt='';

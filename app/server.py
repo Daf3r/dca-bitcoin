@@ -44,7 +44,24 @@ HIST_ESPERA_FALLO_S = 600   # tras un fallo de los exchanges, nadie reintenta en
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
-app = Flask(__name__, static_folder="static", static_url_path="")
+# (656) El mapa que ve la familia: el valle de siempre o el reino de la montaña. Cambiarlo es esta línea (o `MUNDO=` en el entorno). Lo que un mapa retrata
+# distinto va en `static/<mapa>/` con el mismo nombre; lo que no esté ahí es igual en los dos.
+MAPAS = ("valle", "reino")
+MUNDO = os.environ.get("MUNDO") or "valle"
+if MUNDO not in MAPAS:
+    print(f"aviso: no hay un mapa «{MUNDO}»; se ve el valle", flush=True)
+    MUNDO = "valle"
+
+
+class Libro(Flask):
+    def send_static_file(self, filename: str) -> Response:
+        """Una foto se busca primero en la carpeta de su mapa."""
+        suya = f"{MUNDO}/{filename}"
+        propia = "/" not in filename and filename.endswith((".webp", ".jpg", ".png")) and os.path.isfile(os.path.join(str(self.static_folder), suya))
+        return super().send_static_file(suya if propia else filename)
+
+
+app = Libro(__name__, static_folder="static", static_url_path="")
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024  # el CSV de importación es lo más grande que llega
 # Caddy habla con la app por HTTP local: el esquema real viene en X-Forwarded-Proto.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=0, x_proto=1, x_host=0)  # type: ignore[method-assign]
@@ -1427,7 +1444,7 @@ _VERSIONADO = re.compile(r"/(?:fonts/[\w.-]+|[\w-]+\.(?:png|svg|webp))")
 
 
 def _version() -> str:
-    h = hashlib.sha256()
+    h = hashlib.sha256(MUNDO.encode())
     for raiz, _, archivos in sorted(os.walk(ESTATICOS)):
         for nombre in sorted(archivos):
             ruta = os.path.join(raiz, nombre)
@@ -1472,6 +1489,10 @@ def _texto_servido(nombre: str, patron: re.Pattern[str] | None) -> str:
         fuente = "styles.css" if nombre in ("inicio.css", "entrada.css") else nombre
         with open(os.path.join(ESTATICOS, fuente), encoding="utf-8") as f:
             texto = f.read()
+        medidas = os.path.join(ESTATICOS, MUNDO, "medidas.css")  # (656) lo que en ese mapa mide otra cosa, porque sale de su foto
+        if fuente == "styles.css" and os.path.isfile(medidas):
+            with open(medidas, encoding="utf-8") as f:
+                texto = texto.replace(":root { --fin-estilos: 1; }", f.read() + ":root { --fin-estilos: 1; }")
         if nombre == "inicio.css":
             texto = recorte.estilos_apertura(texto)
         elif nombre == "entrada.css":
@@ -1480,6 +1501,8 @@ def _texto_servido(nombre: str, patron: re.Pattern[str] | None) -> str:
                 with open(os.path.join(ESTATICOS, n), encoding="utf-8") as f:
                     piezas.append(f.read())
             texto = recorte.estilos_entrada(texto, "\n".join(piezas))
+        elif nombre.endswith(".html") and MUNDO != "valle":  # efectos.js lo lee antes de pintar: qué valle en 3D se baja
+            texto = texto.replace("<html ", f'<html data-mundo="{MUNDO}" ', 1)
         # Los dibujos no contienen importaciones. Sus referencias internas
         # (#id) y sus trazos se conservan sin ninguna transformación.
         _TEXTO_CACHE[clave] = texto if patron is None else patron.sub(rf"\1?v={VERSION}\2", recorte.sin_comentarios(texto, nombre))
