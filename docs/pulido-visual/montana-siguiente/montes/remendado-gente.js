@@ -190,6 +190,8 @@ const mangaR = (metalA = HIERRO_B, oscuro = HIERRO_O) => ({ manga: oscuro, largo
 /** Una mano de armadura: el lomo de dos placas y cada dedo con sus tres, que se doblan como los de verdad. */
 function manoHierro(m, l, gr, cierra, color = HIERRO_B, junta = '#2b3038') {
   m.esfera(1, junta, { y: 2.6 * gr, z: 0.4 * gr, sx: 6.3 * gr, sy: 6 * gr, sz: 4.5 * gr, n: 7, m: 6 });
+  // La palma, de acero claro: es lo que se ve cuando saluda.
+  if (cierra < 0.6) m.esfera(1, '#b9c4cc', { y: 2.7 * gr, z: 2.7 * gr, sx: 5.5 * gr, sy: 5.2 * gr, sz: 2.9 * gr, n: 9, m: 6 });
   // El lomo: media vuelta de lámina, y encima otra más corta en los nudillos.
   for (const [y0, y1, a, b, r] of [[-2.6, 3.4, 7, 7.7, 0], [2.6, 7.6, 7.9, 7, 0.5]]) m.pon(sabana(8, 2, (u, v) => { const t = mezcla(1.75, -1.75, u) + Math.PI, q = mezcla(a, b, v) * gr; return [Math.sin(t) * q, mezcla(y0, y1, v) * gr, Math.cos(t) * q * 0.66 - r * gr + 0.4]; }), color);
   const placa = (a, b, r, n = 7) => { const A = v3(a), B = v3(b), L = A.distanceTo(B), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), B.clone().sub(A).normalize()), 'YXZ'); m.en({ x: a[0], y: a[1], z: a[2], rx: e.x, ry: e.y, rz: e.z }, () => m.torno([[0, -r * 0.5], [r * 0.86, -r * 0.42], [r * 1.12, 0.2], [r * 0.94, L * 0.62], [r * 0.7, L + r * 0.36], [0, L + r * 0.5]], color, { n })); };
@@ -269,8 +271,8 @@ function peloI(m) {
     [[[-10.4, 92, 18], [-16, 94, 13.6], [-21.6, 90, 8.6], [-25.6, 83.4, 3]], [[0, 2.4], [0.4, 5], [0.8, 4], [1, 0.8]], CAST],
     [[[-8.6, 90.6, 21], [0, 96.4, 22.4], [10, 96.6, 19.6], [19.4, 90.4, 14.6]], [[0, 1.6], [0.35, 4.8], [0.75, 4], [1, 0.6]], CAST],
   ]) mecha(p, r, c);
-  // Las sienes: blancas, de pelo como lo demás; nacen en la patilla, van hacia atrás y se meten afinándose en el castaño.
-  sienesR(m, K, SIEN, [[0.36, 0.44, 0.94, 1.66, 2.7], [0.22, 0.34, 0.92, 1.9, 3.1], [0.07, 0.22, 0.92, 1.98, 3.1], [-0.07, 0.07, 0.94, 1.76, 2.7]], { a0: 0.92, bajo: -0.14, alto: 0.46, mas: 1 });
+  // Las sienes: blancas, cortas y pegadas a la cabeza; nacen en la patilla y se meten enseguida, afinándose, en el castaño.
+  canasR(m, K, SIEN);
   // La nuca: mechones cortos que bajan pegados al cuello, cada uno de su largo.
   for (const [a, e1, g] of [[3.05, -0.8, 5], [2.62, -0.68, 4.8], [-2.66, -0.76, 4.9], [2.2, -0.62, 4.4], [-2.24, -0.58, 4.4]]) m.tubo(Array.from({ length: 6 }, (_, i) => { const t = i / 5; return K.en(a - 0.05 * t * Math.sign(a), mezcla(0.12, e1, t), 1.5 * Math.sin(Math.PI * (0.1 + 0.8 * t)) - 0.6); }), tabla([[0, 0.4], [0.35, g * 0.8], [0.6, g], [1, 0.2]]), CAST, { n: 7, tramos: 8 });
 }
@@ -521,6 +523,19 @@ const ALA_R = (m, c, W, N, w, t, color, nu = 20, nv = 14) => { // una hoja que s
  * Las sienes blancas: nacen en la patilla, suben hacia atrás y se afinan hasta meterse en el pelo de color. Debajo, una sola pieza blanca con el borde peinado; encima,
  * los mechones, que le dan el relieve. `filas`: [altura al nacer, altura al acabar, dónde nace, dónde acaba, grueso].
  */
+/** Las canas de la sien, pegadas al pelo y a ras de él: el mismo peinado, de otro color. Por delante siguen la raya de la cara; por detrás acaban en puntas desiguales que se meten en el castaño. */
+function canasR(m, K, color, { a0 = 0.92, bajo = -0.13, alto = 0.45, mas = 0.55 } = {}) {
+  const PUNTAS = [[0.4, 0.2, 0.07], [0.27, 0.36, 0.08], [0.13, 0.44, 0.085], [0, 0.34, 0.075], [-0.1, 0.18, 0.06]];
+  // Cada mechón: a qué altura nace, hasta dónde llega y lo ancho que es. Van hacia atrás y caen un poco.
+  const cae = (d) => -0.16 * d - 0.3 * d * d;
+  for (const l of [-1, 1]) {
+    const dentro = (x, y, z) => { const a = Math.atan2(x * l, z - 4), e = Math.asin(tope((y - 68) / Math.hypot(x, y - 68, z - 4), -1, 1)), d = a - a0; let q = 1; for (const [e0, L, w] of PUNTAS) q = Math.min(q, Math.abs(e - e0 - cae(Math.max(0, d))) - w * Math.sqrt(Math.max(0, 1 - Math.max(0, d) / L)) - (d > L ? -(d - L) * 0.6 : 0)); return Math.max(-d, q, e - alto, bajo - 0.06 - e); };
+    m.sin(() => {
+      K.malla(m, color, { az: l > 0 ? [a0 - 0.02, a0 + 0.47] : [-a0 - 0.47, 0.02 - a0], el: [bajo - 0.2, alto + 0.03], nu: 30, nv: 38, queda: dentro, mas });
+      for (const [e0, L, w] of PUNTAS) for (const [q, c, g] of [[0.45, '#b4bac5', 0.24], [-0.3, '#c9ced7', 0.2]]) m.tubo(Array.from({ length: 6 }, (_, i) => { const d = L * (0.04 + 0.13 * i); return K.en((a0 + d) * l, e0 + q * w * (1 - d / L) + cae(d), mas + 0.12); }), (t) => g * Math.sin(Math.PI * (0.1 + 0.8 * t)), c, { n: 4, tramos: 7, tapas: false });
+    });
+  }
+}
 function sienesR(m, K, color, filas, { a0 = 0.84, bajo = -0.16, alto = 0.6, mas = 0.35 } = {}) {
   for (const l of [-1, 1]) {
     const dentro = (x, y, z) => { const a = Math.atan2(x * l, z - 4), e = Math.asin(tope((y - 68) / Math.hypot(x, y - 68, z - 4), -1, 1)), q = tope((a - a0) / 0.72); return Math.max(a0 + 0.07 * Math.abs(Math.sin(e * 11 + 0.6)) - a, a - a0 - 0.72, e - mezcla(alto, 0.5, q) + 0.1 * (1 - q) ** 2, mezcla(bajo, 0.16, q ** 1.4) - e); };

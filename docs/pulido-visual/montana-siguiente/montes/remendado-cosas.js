@@ -39,7 +39,7 @@ const DEL_REMENDADO = {
     // El respaldo: una losa que sube en punta, con el marco de hierro y las ranuras encendidas a los lados de la cabeza.
     m.en({ y: -18, z: -27, rx: -0.13 }, () => {
       const losa = (w, y1, y2, c = 0) => { const f = new T.Shape(); f.moveTo(-w + c, 0); f.lineTo(w - c, 0); f.lineTo(w, y1 * 0.42); f.lineTo(w * 0.86, y1); f.lineTo(0, y2); f.lineTo(-w * 0.86, y1); f.lineTo(-w, y1 * 0.42); f.closePath(); return f; };
-      m.placa(losa(54, 112, 150, 6), 8, FO, { bisel: 1.6, z: -9 }).placa(losa(45, 106, 138, 4), 3, P, { bisel: 1, z: 0.4 });
+      m.placa(losa(54, 112, 150, 6), 8, FO, { bisel: 1.6, z: -9 }).placa(losa(45, 106, 138, 4), 3, ['#5b6570', '#7f8a95'], { bisel: 1, z: 0.4 });
       const l = [[-46, 1], [-49, 46], [-42.6, 108], [0, 143], [42.6, 108], [49, 46], [46, 1]]; for (let i = 0; i < 6; i++) m.tubo([[...l[i], 2.6], [...l[i + 1], 2.6]], 2.3, FE, { n: 5, tramos: 2 }); for (const [x, y] of l.slice(1, 6)) m.esfera(3.5, FE, { x, y, z: 2.8, n: 6, m: 4 });
       for (const q of [-1, 1]) for (const [x, y, h, a] of [[42.6, 47, 24, -0.06], [40.6, 78, 30, 0.1], [15.6, 119, 22, 0.86]]) { LU(ranura(3.8, h), { x: q * x, y, z: 5.7, rz: q * a }); m.en({ x: q * x, y, z: 4.9, rz: q * a }, () => m.bloque(6, h + 3, 1, FO, { r: 0.4 })); }
       LU(ranura(4.6, 27), { x: 0, y: 121, z: 5.7 }); m.bloque(7, 30, 1, FO, { y: 121, z: 4.9, r: 0.4 });
@@ -53,9 +53,11 @@ const DEL_REMENDADO = {
       LU(ranura(3, 17), { x: 45 * l, y: 2, z: 22.6 });
       m.torno([[0, 15], [2.6, 3], [3.4, 0], [0, -0.6]].reverse(), FE, { x: 45 * l, y: 20, z: -24, n: 4, ry: Math.PI / 4 });
     }
-    const g = new T.Group(), v = new T.MeshBasicMaterial({ color: '#35e07c', fog: false, toneMapped: false });
-    g.add(malla(m));
-    for (const [q, { x = 0, y = 0, z = 0, rz = 0 }] of luces) { const h = new T.Mesh(q, v); h.position.set(x, y, z); h.rotation.z = rz; if (y > 24 || x === 0 && y > 24) { h.position.set(x, -18 + y * Math.cos(0.13) + z * Math.sin(0.13), -27 - y * Math.sin(0.13) + z * Math.cos(0.13)); h.rotation.set(-0.13, 0, rz); } g.add(h); }
+    // Las ranuras, en una sola pieza: de día, brasa apagada; el verde lleno, solo de noche, igual que los ojos.
+    const g = new T.Group(), v = new Modelo(), c = Math.cos(0.13), s = Math.sin(0.13);
+    for (const [q, { x = 0, y = 0, z = 0, rz = 0 }] of luces) v.pon(q, '#fff', y > 24 ? { x, y: -18 + y * c + z * s, z: -27 - y * s + z * c, rx: -0.13, rz } : { x, y, z, rz });
+    const h = new T.Mesh(v.geometria(), new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { uNoche: UR.uNoche }, vertexShader: 'void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float uNoche; void main(){ gl_FragColor = vec4(mix(vec3(.07,.27,.18), vec3(.24,.93,.52), uNoche), 1.); }' }));
+    g.add(malla(m), h);
     return g;
   },
   /** El martillo: cabeza cuadrada de cantos matados y mango corto de cuero. Se agarra por el mango (el origen) y la cabeza queda arriba. */
@@ -113,15 +115,20 @@ const DEL_REMENDADO = {
     for (const y of [-7, 7]) m.tubo([[-9, y, -1.4], [-7, y, -5], [0, y, -6.6], [7, y, -5], [9, y, -1.4]], 1.3, '#6f4526', { n: 6, tramos: 14 });
     return malla(m);
   },
-  /** Los círculos de luz del hechicero: dos vueltas, un cuadrado y sus marcas; miran a +z. `n`, cuánto han girado; `k`, cuánta fuerza. */
-  anilloR(r = 30, n = 0, k = 1) {
+  /** Los círculos de luz del hechicero: dos vueltas, un cuadrado y sus marcas; miran a +z. `lejos` (menos de 1): solo el aro y un cuadrado, que con todo parece una dona. `n`, cuánto han girado; `k`, cuánta fuerza. */
+  anilloR(r = 30, n = 0, k = 1, lejos = 1) {
     const g = new T.Group(), hilo = (l, w, c, o, cerrado) => { const q = new T.TubeGeometry(new T.CatmullRomCurve3(l.map((p) => new T.Vector3(...p)), cerrado, 'catmullrom', 0), l.length * 2, w, 6, cerrado), m = new T.Mesh(q, LUCES(c, o * k)); m.renderOrder = 22; g.add(m); };
     const aro = (R, w, c, o) => { const q = new T.TorusGeometry(R, w, 6, 64), m = new T.Mesh(q, LUCES(c, o * k)); m.renderOrder = 22; g.add(m); };
-    for (const [R, w] of [[r, 0.7], [r * 0.84, 0.4], [r * 0.4, 0.5]]) { aro(R, w * 2.6, '#ff7a12', 0.35); aro(R, w, '#ffdf9a', 1); }
-    for (const a0 of [n, n + Math.PI / 4]) { const l = Array.from({ length: 5 }, (_, i) => { const a = a0 + (i * Math.PI) / 2; return [Math.cos(a) * r * 0.84, Math.sin(a) * r * 0.84, 0]; }); for (let i = 0; i < 4; i++) { hilo([l[i], l[i + 1]], 0.95, '#ff7a12', 0.35); hilo([l[i], l[i + 1]], 0.36, '#ffdf9a', 1); } }
-    for (let i = 0; i < 20; i++) { const a = -n * 1.4 + (i / 20) * 6.2832, b = i % 5 ? 0.9 : 0.86; hilo([[Math.cos(a) * r * b, Math.sin(a) * r * b, 0], [Math.cos(a) * r * 0.96, Math.sin(a) * r * 0.96, 0]], 0.42, '#ffc766', 1); }
+    for (const [R, w] of lejos < 1 ? [[r, 1]] : [[r, 0.7], [r * 0.84, 0.4], [r * 0.4, 0.5]]) { aro(R, w * 2.6, '#ff7a12', 0.35); aro(R, w, '#ffdf9a', 1); }
+    for (const a0 of lejos < 1 ? [n] : [n, n + Math.PI / 4]) { const l = Array.from({ length: 5 }, (_, i) => { const a = a0 + (i * Math.PI) / 2; return [Math.cos(a) * r * 0.84, Math.sin(a) * r * 0.84, 0]; }); for (let i = 0; i < 4; i++) { hilo([l[i], l[i + 1]], 0.95, '#ff7a12', 0.35); hilo([l[i], l[i + 1]], 0.36, '#ffdf9a', 1); } }
+    for (let i = 0; i < (lejos < 1 ? 0 : 20); i++) { const a = -n * 1.4 + (i / 20) * 6.2832, b = i % 5 ? 0.9 : 0.86; hilo([[Math.cos(a) * r * b, Math.sin(a) * r * b, 0], [Math.cos(a) * r * 0.96, Math.sin(a) * r * 0.96, 0]], 0.42, '#ffc766', 1); }
     for (let i = 0; i < 26; i++) { const a = i * 2.4 + n * 3, R = r * (1.02 + 0.2 * ((i * 0.37 + n) % 1)), s = 0.5 + 0.7 * (1 - ((i * 0.37 + n) % 1)), m = new T.Mesh(new T.SphereGeometry(s, 5, 4), LUCES('#ffb040', k)); m.position.set(Math.cos(a) * R, Math.sin(a) * R, Math.sin(i * 5) * 3); m.renderOrder = 22; g.add(m); }
     return g;
+  },
+  /** La sombra redonda de quien flota: va en el suelo, justo debajo, y es lo que cuenta que no pisa. `k`, cuánta; `tinte`, si la alumbra su propio fuego. */
+  sombraR(r = 30, k = 0.5, tinte = '#1a1430') {
+    const m = new T.Mesh(new T.CircleGeometry(r, 36), new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, uniforms: { c: { value: new T.Color(tinte) }, k: { value: k } }, vertexShader: 'varying vec2 p; void main(){ p = position.xy/%R%; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }'.replace('%R%', r.toFixed(2)), fragmentShader: 'varying vec2 p; uniform vec3 c; uniform float k; void main(){ float d = 1. - smoothstep(.25, 1., length(p)); gl_FragColor = vec4(c, k*d); }' })), g = new T.Group();
+    m.rotation.x = -Math.PI / 2; m.renderOrder = 1; g.add(m); return g;
   },
   /** Una rasgadura del mundo, de pie, que se cose de abajo hacia arriba: `hecho`, cuánto lleva (0 a 1). Mira a +z. */
   costuraR(alto = 90, hecho = 0.5) {

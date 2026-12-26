@@ -1,4 +1,4 @@
-// La gente del mundo remendado, para verla sin tocar la app ni los otros mapas. Arma los vestidos `g-hoy` (el valle de siempre) y `g-reino` con ella dentro.
+// La gente del mundo remendado, para verla sin tocar la app ni los otros mapas. Arma los vestidos `g-hoy` (el valle de siempre), `g-reino` y `g-remendado`, su propio mundo, con ella dentro.
 //   node remendado-osos.mjs postales g-hoy tomas/remendado-osos.json /tmp/x     como `bocetos.mjs`: fotos del valle (`retratos`, los del estudio)
 //   node remendado-hoja.mjs hoja /tmp/rey.png rey inventor                      seis lados, el contorno en negro y a 90 px, cada quien en su renglón
 // Otra sesión que quiera a esta gente en su mapa: `import { conGente } from './remendado-osos.mjs'` y `V['mi-mapa'] = conGente(V['mi-mapa'])`.
@@ -67,7 +67,7 @@ const GESTOS = [
   ]),
   (t) => `${t}\n${lee('remendado-motor')}`,
 ];
-const COSAS = [(t) => cambia(t, 'export const UTILERIA = {', `${lee('remendado-cosas')}\nexport const UTILERIA = {\n  ...DEL_REMENDADO,`)];
+const COSAS = [(t) => cambia(t, "import { mate } from './materiales.js';", "import { mate, U as UR } from './materiales.js';"), (t) => cambia(t, 'export const UTILERIA = {', `${lee('remendado-cosas')}\nexport const UTILERIA = {\n  ...DEL_REMENDADO,`)];
 /** En el estudio, una cosa puede traer su propia postura: es la del brazo que se estira. */
 const ESTUDIO = [(t) => cambia(t, 'cosa(c), manos[l])', 'cosa(c), toma(c.toma) ?? manos[l])'), (t) => cambia(t, 'window.listo = true;', "window.pesa = (q) => { let n = 0, d = 0; oso(q).obj.traverse((c) => { if (c.isMesh) { d++; n += c.geometry.index.count / 3; } }); return [n, d]; };\nwindow.listo = true;")];
 
@@ -89,5 +89,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { VESTIDOS } = await import('./vestidos.mjs');
   VESTIDOS['g-hoy'] = conGente(VESTIDOS.hoy ?? {});
   VESTIDOS['g-reino'] = conGente(VESTIDOS['m-reino-b']);
+  VESTIDOS['g-remendado'] = conGente(VESTIDOS['m-remiendo-a']);
   await import('./bocetos.mjs');
 }

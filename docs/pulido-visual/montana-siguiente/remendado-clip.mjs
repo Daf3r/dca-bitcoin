@@ -93,7 +93,7 @@ const estira = (t) => {
 };
 export const CLIPS = { faroles: { dura: 8.6, foto: faroles }, tormenta: { dura: 7, foto: tormenta }, estira: { dura: 6.2, foto: estira } };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { dura, foto, vestido = 'g-hoy' } = CLIPS[cual], va = resolve(carpeta, cual), solo = process.env.CUADROS?.split(',').map(Number), n = Math.round(dura * FPS), nom = (i) => String(i).padStart(4, '0');
+  const { dura, foto, vestido = 'g-remendado' } = CLIPS[cual], va = resolve(carpeta, cual), solo = process.env.CUADROS?.split(',').map(Number), n = Math.round(dura * FPS), nom = (i) => String(i).padStart(4, '0');
   await mkdir(va, { recursive: true });
   const faltan = Array.from({ length: n }, (_, i) => i).filter((i) => (solo ? solo.includes(i) : process.env.OTRA || !existsSync(join(va, `${nom(i)}.png`)))).map((i) => ({ nombre: nom(i), an: AN, al: (AN * 9) / 16, dia: {}, foto: foto(i / FPS) }));
   const hilos = Math.min(4, faltan.length), tandas = Array.from({ length: hilos }, (_, h) => faltan.slice(Math.floor((h * faltan.length) / hilos), Math.floor(((h + 1) * faltan.length) / hilos)));
