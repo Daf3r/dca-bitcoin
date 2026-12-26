@@ -1357,3 +1357,43 @@ Vestido `m-remiendo-l`; piezas en `montes/remiendo-llegadas.js`. En la app, `ava
 - El gesto se repite cada 34 segundos y no se guarda nada. Si los efectos están en «esenciales» o «ninguno», debe quedar de una vez en el estado final (`deUna`): eso no se ha visto en imagen.
 - Los halos del taller y de la esfera salieron de la lista fija y ahora dependen de `uLlega`: por eso hay cambios de una línea en `camino.js`, hechos desde `remiendo-llegadas.mjs`.
 - **Sin comprobar**: las huellas en la nieve de la cumbre no se alcanzan a ver desde ninguna de estas cámaras.
+
+### Bloque 4: las casas de quienes llegan y las seis obras
+
+Vestido `m-remiendo-b`; piezas en `montes/remiendo-barrio.js` (casas y calle) y `montes/remiendo-obras.js`; los cambios de una línea, en `remiendo-barrio.mjs`. Fotos en `tomas/remiendo-barrio.json`: `pagina/img/m-b-calle*`, `m-b-casas-*` y `m-b-obras*` (la de `partes` las enseña a medio hacer).
+
+**El plano no se toca.** Mismo sitio, misma planta, misma puerta, misma ventana y mismo rótulo que hoy: cambian las paredes, el techo y los costados. Por eso las luces de Navidad, los pasos y los caminos de los vecinos sirven sin cambios. Vistas de día, de noche, en Navidad, a 390 y a medio hacer.
+
+| Quien llega | Su casa es de | Cómo se reconoce |
+|---|---|---|
+| La costurera (1.5M) | **Los retazos** | Techo de colcha, un botón de ventana y el carrete de chimenea |
+| La heladera (2M) | **La nieve** | El puesto, de hielo, con nieve encima |
+| La florista (2.5M) | **La selva** | Techo de hojas y un árbol que lo atraviesa |
+| La mamá y el bebé (3M) | **El mar** | El techo es una ola que revienta |
+| El relojero (3.5M) | **El hierro del rey** | Placas verdes con remaches y cuatro agujas; el reloj da la hora |
+| La doctora (4M) | **Las islas del cielo** | Techo de lona a franjas |
+| El carpintero (4.5M) | **La nieve** | Taller abierto, con el techo cargado y carámbanos |
+| El locutor (5M) | **La ciudad** | Pisos que se meten, vidrio y su antena |
+| Los gemelos (6M) | **El mar** | Su cuarto, con techo de concha |
+| La bombera (7M) | **El reino** | Cuartel de piedra con almenas y torre |
+| Las otras cuatro (5M, 6M y dos con la bombera) | Desierto, islas, selva y desierto | Adobe con vigas y cúpula, barquilla con vela, techo de hojas |
+| Las de arriba (8M) | Mar, reino, nieve, ciudad e islas | Una de cada una |
+| La última (9M) | **Todos** | Su techo tiene un cuadro de cada mundo |
+
+La calle nueva (1.25M) cambia de losa según por dónde pasa, y de casa a casa cruza un hilo con botones. A los 10M están todas.
+
+| Obra | Mundo | Terminada |
+|---|---|---|
+| El palomar | El reino | Torrecita de piedra con almenas, pizarra y estandarte sin emblema |
+| El horno | El desierto | Cúpula de adobe con cenefa turquesa, bajo una lona |
+| El pozo | El hierro | Brocal con remaches, cubo en su cadena y el agua que brilla |
+| Los juegos | El mar | El resbaladero es una ola; arriba, una concha |
+| La pérgola | La selva | Troncos con raíz, hojas grandes y lianas |
+| Los caballitos | Las islas | El techo es un globo de gajos, con nubes de cenefa |
+
+Suben en las mismas seis partes de hoy, y se ven terminando en su mundo desde la primera. El árbol de los años se queda como está.
+
+- **Peso**: la calle completa, desde la cámara de la calle, suma **4.24 millones de triángulos, lo mismo que hoy esa vista en el valle de siempre** (4.24). O sea: no sube, pero **ya hoy pasa del tope** de 3.6 cuando están las dieciséis llegadas y las seis obras. Hay que decidir si se baja en `main` o en este lote.
+- **Cuatro edificios del pie del monte** caían dentro de la calle nueva: se quitan solo cuando ese vestido está puesto. En la app deben quitarse al llegar a 1.25M, o quitarse siempre.
+- **Lo que le critico**: con todo hecho, la calle es muy llena y muy de colores; de noche se ve mejor que de día. La torre de la ciudad es la casa más alta de la calle y compite con el reloj de la plaza. El palomar, de lejos, puede parecer otro castillito.
+- **Sin comprobar**: los caminos de los vecinos con las casas nuevas no se han corrido en movimiento (los volúmenes no crecen hacia la calle, pero eso se mide con `caras-calle.mjs`); tampoco la descarga con estos archivos.
