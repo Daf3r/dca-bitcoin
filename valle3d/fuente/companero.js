@@ -2,8 +2,8 @@
 // posa en la vara. De diez a cinco, el perro y el gato duermen: junto a «Tú» o, si esa noche se acampa, delante de la carpa. Va también a la orilla.
 import * as T from 'three';
 import { animal } from './animales.js';
-import { altura, enLargo } from './terreno.js';
-import { mezcla, paso, tope } from './util.js';
+import { altura, enLargo, rumbo } from './terreno.js';
+import { mezcla, paso, tope, volteador } from './util.js';
 import { sombras } from './vida.js';
 
 /** Otro pelo que los de la plaza, para que nadie los confunda. */
@@ -13,15 +13,16 @@ export const NOMBRES = { perro: 'El perro', gato: 'El gato', buho: 'El búho' };
 
 /** El punto del camino a `s` metros; antes de la salida sigue derecho por el prado. */
 function enSenda(s) {
-  if (s >= 0) return enLargo(s);
+  const r = rumbo(Math.max(0, s)), t = new T.Vector3(Math.sin(r), 0, Math.cos(r));
+  if (s >= 0) return { p: enLargo(s).p, t };
   const q = enLargo(0), p = q.p.clone().addScaledVector(q.t, s);
   p.y = altura(p.x, p.z) + 0.1;
-  return { p, t: q.t };
+  return { p, t };
 }
 
 /** @param {any} yo el oso de «Tú» (vida.js) @param {{ k?: number, senda?: (s: number) => { p: T.Vector3, t: T.Vector3 } }} [op] en la orilla: su talla y su sendero */
 export function companero(yo, { k: talla0 = 1, senda = enSenda } = {}) {
-  const ALTO = 4.3 * talla0, DETRAS = 4.5 * talla0, ZANCADA = 2.7 * talla0, G = new T.Group(), S = sombras(1), M = new T.Matrix4(), cabeza = new T.Vector3();
+  const ALTO = 4.3 * talla0, DETRAS = 4.5 * talla0, ZANCADA = 2.7 * talla0, G = new T.Group(), S = sombras(1), M = new T.Matrix4(), cabeza = new T.Vector3(), voltea = volteador();
   G.add(S);
   let cual = '', piezas = {}, alforja = null, va = 0, sienta = 1, zanco = 0, asoma = 0, enSitio = false, cambia = 0, toque = -9, primero = true, alto = 0.72;
   const nuevo = (que, op) => { const a = animal(que, { fase: 2.3, ...op }); a.obj.visible = false; return a; };
@@ -127,10 +128,10 @@ export function companero(yo, { k: talla0 = 1, senda = enSenda } = {}) {
       const anda = paso(0.25, 1.6, Math.abs(v));
       zanco += (Math.abs(v) * dt) / ZANCADA;
       sienta = tope(sienta + (anda > 0.02 ? -3.2 : 1.8) * dt, 0, 1);
-      const { p, t: d } = senda(va), a = ve(sienta > 0.985 ? 'sentado' : 'anda'), rumbo = Math.atan2(d.x, d.z) + (v < 0 ? Math.PI : 0), r = Math.atan2(Math.sin(rumbo), Math.cos(rumbo));
+      const { p, t: d } = senda(va), a = ve(sienta > 0.985 ? 'sentado' : 'anda');
       a.obj.position.set(p.x, p.y + 0.2 + brinca * 1.1, p.z);
       // Andando mira por donde va; sentado, a quien mira, un poco vuelto hacia «Tú».
-      a.obj.rotation.y = mezcla(tope(r, -1.9, 1.9), 0.3 * lado, paso(0, 0.6, sienta));
+      a.obj.rotation.y = voltea(Math.atan2(d.x, d.z) + (v < 0 ? Math.PI : 0), 1 - paso(0, 0.6, sienta), 0.3 * lado);
       a.anima(t, { anda, zanco, sienta: paso(0, 1, sienta) });
       a.obj.scale.setScalar((ALTO / 100) * talla);
       cabeza.set(p.x, p.y + ALTO * alto, p.z);

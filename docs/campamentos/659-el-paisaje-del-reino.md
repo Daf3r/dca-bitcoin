@@ -31,6 +31,14 @@ En el paseo del gato, la cámara le cortaba la cara a quien quedaba justo en la 
 - Solo se mueve si de verdad se arregla, nunca se pone en el camino de la cámara ni entre ella y el gato, y vuelve a su sitio cuando el gato se va.
 - En 48 paseos, los que cortan una cara más de 1.3 segundos seguidos bajaron de 7 a 2, y el peor, de 2.1 a 1.4 segundos. En total se corta 12 segundos donde eran 30. Los dos que quedan son el mismo momento: el cartero recién llegado a su parada, sin sitio adonde correrse.
 
+## «Tú» ya no se voltea de golpe en las curvas
+Al anotar una compra, «Tú» sube andando. En seis curvas del valle y ocho del reino el camino pasa por el fondo, y ahí cambiaba de un hombro al otro en un paso; en otras esquinas giraba con cada trocito del sendero. Pasaba desde siempre, y a su perro también. Ahora los dos **giran con la curva** (`terreno.js: rumbo` y `util.js: volteador`): en lo más cerrado, 51° por metro en el valle y 62° en el reino.
+
+![El metro 93 del valle y el 233 del reino: arriba, antes; abajo, ahora](../pulido-visual/659/tu-no-se-voltea.webp)
+
+- En esas curvas se le ve la espalda un momento, como a cualquiera que sube. Parado mira siempre al frente.
+- Si una compra se anula, baja de frente; antes bajaba caminando hacia atrás.
+
 ## De la plaza
 - **La fogata**: la panadera está 80 cm más cerca de la abuela, y el osezno, con su gorro de diciembre, ya no la tapa.
 - **El globero va andando**. En diciembre su sitio cambia en la fogata y al guardar los adornos, y aparecía allá de golpe. Ahora cruza la plaza con sus globos (`momentos.js: sal`).
@@ -46,6 +54,7 @@ Medido con `node valle3d/peso-mundo.mjs reino`, sin tarjeta gráfica. Una piedra
 
 ## Cómo se comprueba
 - `node tests/nada_flota.mjs`: nada en el aire y nada metido en una pared.
+- `node tests/tu_no_se_voltea.mjs`: recorre el camino entero en los dos mapas, de ida y de vuelta; falla si «Tú» o el perro giran más de 65° por metro.
 - `node tests/los_paseos.mjs`: ningún paseo corta una cara más de 1.3 segundos.
 - `node tests/valle_3d.mjs`: con `PARTE=vecinos`, el calendario entero y el camino a cada escena; con `PARTE=andan`, un día de una escena a otra, los animales y el teléfono. Antes iban juntas y eran la prueba más larga del CI.
 - Falta verlo en el iPhone y en la tele.
