@@ -59,7 +59,7 @@ Cada quien lleva su `[x, z]`. Quien no se nombra está en su puesto de hoy: el m
 - **Quién**: el inventor (−41.2, 103.2); la maestra (−25.2, 104), que escucha; la osezna y el osezno, frente a la pizarra como en `clases`; la panadera en su puerta.
 - **Qué pasa**: enseña sin moverse de su sitio. El brazo pasa por encima de la osezna y llega al sol pintado en la pizarra. Lo recoge, mira a los dos y lo vuelve a estirar hacia otra cosa. Los oseznos levantan la mano, como hoy.
 - **Se saca**: la pizarra.
-- **Cuidado**: el brazo va siempre más arriba que la cabeza de los oseznos (3.9 m en medio del camino).
+- **Cuidado**: el brazo sube hasta 4.7 m y baja a la pizarra por detrás de los oseznos, que miden 2.4 m. Nunca les pasa por la cara.
 - *Se puede mejorar*: que borre la pizarra de una pasada; que alcance la pelota que se fue al techo.
 
 ### ¿Cuál es la panadera? · `travesura`
@@ -90,7 +90,7 @@ Cada quien lleva su `[x, z]`. Quien no se nombra está en su puesto de hoy: el m
 ### El café del rey · `trono`
 - **Quién**: el rey en su trono (−34, 102); el osezno (−35.75, 103.62) y la osezna (−32.1, 103.46), sentados al pie; la abuela (−41.6, 102), la panadera (−27.4, 102.6) y el cartero (−22.8, 104.6), que miran de lejos; el músico.
 - **Qué pasa**: a las cuatro en punto toma café con pajilla y nadie se le acerca. Llega el osezno con una flor, sube la grada y se la ofrece. El rey la toma, la huele, asiente y se queda con ella. Los dos oseznos se sientan a sus pies. Clip: `rey`, 10.4 s. Lo demás de la hora se queda así: él toma, ellos se mecen.
-- **Se saca**: el trono, que ocupa un círculo de 2.4 m en (−34, 102). Sale de detrás de la iglesia, como los demás muebles, y él llega a pie.
+- **Se saca**: el trono, que con su grada ocupa 4.5 × 3.5 m en (−34, 102). Sale de detrás de la iglesia, como los demás muebles, y él llega a pie.
 - *Se puede mejorar*: la flor del día siguiente, en el brazo del trono; que un lunes le toque pan dulce.
 
 ### La rasgadura · `rasgadura`
@@ -103,7 +103,7 @@ Cada quien lleva su `[x, z]`. Quien no se nombra está en su puesto de hoy: el m
 ### Los faroles · `faroles`
 - **Quién**: el del visor (−41.2, 101.2); el osezno (−37.7, 99.6) y la osezna (−33.4, 106.6), que miran para arriba; el farolero (−45.4, 108.4), la abuela (−29.9, 107) y la maestra (−25.8, 106.8); el músico.
 - **Qué pasa**: hoy el farolero los prende todos, de derecha a izquierda. Aquí empieza por los dos de la izquierda, descansa y le deja al del visor los otros cuatro. Él se toca la sien, gira y los enciende con la mirada, uno por uno. Clip: `faroles`, 8.6 s. Los cuatro se reparten en los 45 minutos, como hoy.
-- **Cuidado**: el rayo pasa a más de 3.5 m del suelo y nadie se para debajo. Por eso la panadera ya entró.
+- **Cuidado**: el rayo sale a 3.1 m del suelo y sube hasta los 4.6 m del farol. En ese camino no se para ningún grande: por eso la panadera ya entró y los demás miran desde adelante.
 - *Se puede mejorar*: que un farol se le resista y lo prenda el farolero.
 
 ### Pupusas y martillo · `martillo`
