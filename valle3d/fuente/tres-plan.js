@@ -107,7 +107,7 @@ const corre = (l, d) => l.map((g) => ({ ...g, t0: g.t0 + d, t1: g.t1 + d }));
 export const ratoEn = (r, tu, lejos) => (r === 'saludan' ? saludar(tu, lejos) ?? RATOS.arriba : RATOS[r]);
 const viajes = new Map();
 /**
- * De un rato a otro, en segundos contados desde que sale el primero: { tramos: { quién: [...] }, dura, puerta: [se abre, se cierra], arriba: [desde cuándo no hay nadie arriba, o hasta cuándo] }.
+ * De un rato a otro, en segundos contados desde que sale el primero: { tramos: { quién: [...] }, dura, puerta: [se abre, se cierra] }.
  * Con las dos tallas de por medio van por el atajo; si no, andando.
  */
 export function viaje(de, a, tu, lejos) {
@@ -128,7 +128,6 @@ export function viaje(de, a, tu, lejos) {
     f.espera.chiquitin = e;
     etapa(f, 0, 'arriba');
     v.carga = [-Infinity, e + g.t1 + 0.35];
-    v.llegan = e + g.t1 - 6.5;
     const frente1 = [...HOMBROS.guia.slice(0, 2), casa.guia[2]], gira2 = voltea(e + g.t1 + TREPA + 0.2, 'arriba', HOMBROS.guia, frente1[2]);
     v.tramos.guia.push(quieto('guia', e + g.t1, gira2.t0, 'arriba', HOMBROS.guia), gira2);
     v.dura = max(v.dura, gira2.t1);
@@ -142,7 +141,6 @@ export function viaje(de, a, tu, lejos) {
     f.espera.chiquitin = e;
     etapa(f, v.dura, 'arriba');
     v.carga = [e + monta + TREPA * 0.6, Infinity];
-    v.vacia = e + g.t0 + 2.6;
   } else if (A === B && !A.en) for (const q of TRES) v.tramos[q] = [quieto(q, 0, 0.01, A.talla, A.estan[q])];
   else if (A.talla === 'arriba' && B.talla === 'arriba') etapa({ l: Object.fromEntries(TRES.map((q) => [q, [hypot(desde[q][0] - B.estan[q][0], desde[q][1] - B.estan[q][1]) < 0.05 ? voltea(0, 'arriba', desde[q], B.estan[q][2]) : anda(0, 'arriba', desde[q], [], B.estan[q], { piso: () => NIDO })]])), espera: { guia: 0.8, camisita: 0, chiquitin: 0 }, fin: 6 }, v.dura, 'arriba');
   else if (A.talla === B.talla) etapa(enFila(B.fila, A.talla, (q) => [anda(0, A.talla, desde[q], caminoDe(de, a, q), B.estan[q])]), v.dura, A.talla);
@@ -177,12 +175,12 @@ export function viaje(de, a, tu, lejos) {
 
 const H = 3600, planes = new Map();
 /**
- * El plan de un día: por cada uno, sus tramos de las cero a las veinticuatro; cuándo se abre la trampilla, y desde cuándo y hasta cuándo no hay nadie arriba. `ratos`: los que caben ese día, como `DIA`.
+ * El plan de un día: por cada uno, sus tramos de las cero a las veinticuatro; cuándo se abre la trampilla y cuándo la puerta de la bodega. `ratos`: los que caben ese día, como `DIA`.
  */
 export function planDelDia(ratos = DIA, tu = 0, lejos = undefined) {
   const clave = JSON.stringify(ratos) + (ratos.some(([r]) => r === 'saludan') ? tu.toFixed(1) : '');
   if (planes.has(clave)) return planes.get(clave);
-  const l = [['arriba', 0, null], ...ratos.map(([r, a, b]) => [r, a * H, b * H]), ['arriba', null, 24 * H]], tramos = Object.fromEntries(TRES.map((q) => [q, []])), puertas = [], portones = [], solos = [], viajes = [], cargas = [];
+  const l = [['arriba', 0, null], ...ratos.map(([r, a, b]) => [r, a * H, b * H]), ['arriba', null, 24 * H]], tramos = Object.fromEntries(TRES.map((q) => [q, []])), puertas = [], portones = [], viajes = [], cargas = [];
   let desde = Object.fromEntries(TRES.map((q) => [q, 0]));
   for (let i = 0; i < l.length; i++) {
     const [r, a] = l[i], R = ratoEn(r, tu, lejos), sig = l[i + 1];
@@ -196,13 +194,11 @@ export function planDelDia(ratos = DIA, tu = 0, lejos = undefined) {
     }
     if (v) viajes.push([sale, sale + v.dura, sig[0]]);
     if (v?.carga) { if (v.carga[1] === Infinity) cargas.push([sale + v.carga[0], 24 * H]); else cargas.at(-1)[1] = sale + v.carga[1]; }
-    if (v?.vacia) solos.push([sale + v.vacia, 24 * H]);
-    if (v?.llegan) solos.at(-1)[1] = sale + v.llegan;
     if (v?.porton) portones.push([sale + v.porton[0], sale + v.porton[1]]);
-    if (v?.puerta) { puertas.push([sale + v.puerta[0], sale + v.puerta[1]]); if (R.talla === 'arriba') solos.push([sale + v.puerta[1], 24 * H]); else solos.at(-1)[1] = sale + v.puerta[0]; }
+    if (v?.puerta) puertas.push([sale + v.puerta[0], sale + v.puerta[1]]);
   }
   // El paquete del cartero está en la calle desde un poco antes de que lleguen a repartir hasta un poco después de que se vayan.
-  const k = tramos.guia.find((g) => g.rato === 'cartero'), p = { tramos, puertas, portones, solos, viajes, cargas, reparto: k ? { desde: k.c0 - 75, llega: k.c0, sale: k.c0 + k.dura, hasta: k.c0 + k.dura + 240 } : null };
+  const k = tramos.guia.find((g) => g.rato === 'cartero'), p = { tramos, puertas, portones, viajes, cargas, reparto: k ? { desde: k.c0 - 75, llega: k.c0, sale: k.c0 + k.dura, hasta: k.c0 + k.dura + 240 } : null };
   planes.set(clave, p);
   return p;
 }
@@ -227,5 +223,3 @@ const entre2 = (l, s) => l.reduce((k, [a, b]) => max(k, paso(a, a + ABRE, s) * (
 export const abierta = (p, s) => entre2(p.puertas, s);
 /** Cuánto está abierta la puerta de la bodega. */
 export const entornada = (p, s) => entre2(p.portones, s);
-/** Cuánto hace que la cumbre está sola, de 0 a 1: con eso salen y se guardan las tazas y el oso de nieve. */
-export const sola = (p, s) => p.solos.reduce((k, [a, b]) => max(k, tope((s - a - 0.4) / 1.6) * (b >= 24 * H ? 1 : tope((b - s) / 1.4))), 0);

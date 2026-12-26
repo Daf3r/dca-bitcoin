@@ -996,12 +996,22 @@ Modelo.prototype.sin = function (f) {
   return this;
 };
 
-const materialOso = () => mate({}, {
+const materialOso = (op = {}, cabeza = '', brillo = '') => mate(op, {
   // Una luz de borde los separa del fondo y el blanco no se apaga nunca del todo.
   brillo: `float borde = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6);
     outgoingLight = max(outgoingLight, diffuseColor.rgb*mix(vec3(.50,.47,.46), vec3(.30,.34,.50), uNoche));
-    outgoingLight += diffuseColor.rgb*mix(vec3(.34,.27,.2), vec3(.34,.44,.7), uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`,
+    outgoingLight += diffuseColor.rgb*mix(vec3(.34,.27,.2), vec3(.34,.44,.7), uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));${brillo}`, ...(cabeza && { cabeza }),
 });
+/**
+ * (670) La piel de quien lleva a otro en hombros: donde se tocan queda la línea del contorno y un poco de sombra. Los dos son blancos y la cabeza de uno tapa el contorno del otro: sin esto parecían un solo muñeco.
+ * `toca.value`, el cuerpo de arriba en cinco piezas redondas: de dónde a dónde va cada una, y su radio; `pega.value`, cuánto se marca.
+ */
+export const pielTocada = (toca, pega) => materialOso({ uniforms: { uToca: toca, uPega: pega } }, 'uniform vec4 uToca[10];\nuniform float uPega;', `
+    if (uPega > 0.) {
+      float roza = 9.;
+      for (int i = 0; i < 5; i++) { vec4 a = uToca[i*2], b = uToca[i*2 + 1]; vec3 v = b.xyz - a.xyz; float h = clamp(dot(vMundo - a.xyz, v)/max(dot(v, v), 1e-4), 0., 1.); roza = min(roza, distance(vMundo, a.xyz + v*h) - mix(a.w, b.w, h)); }
+      outgoingLight *= mix(vec3(1.), mix(vec3(.38,.25,.22), vec3(1.), smoothstep(.08, .2, roza))*mix(vec3(.64,.62,.72), vec3(1.), smoothstep(0., 1., roza)), uPega);
+    }`);
 export const grosor = { value: 0.0009 };
 const materialContorno = () => {
   const m = new T.MeshBasicMaterial({ color: '#5b382e', side: T.BackSide, fog: false });

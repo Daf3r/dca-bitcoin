@@ -18,7 +18,7 @@ export const TALLA = { arriba: { guia: 6.7, camisita: 5.4, chiquitin: 4.5 }, aba
 /** A qué altura pisan en su nieve. */
 export const NIDO = 42.62;
 /** Dónde va lo suyo, [x, y, z, hacia dónde mira]. */
-export const PUESTOS = { alero: [22.9, 42.5, 12.6, 0], trampilla: [25.7, NIDO - 0.02, 11, 0], manta: [22.2, NIDO - 0.01, 14.9, 0], tablita: [18.05, NIDO - 0.1, 11.5, 0.28], tazas: [21.1, NIDO + 0.06, 15.1, 0], osoDeNieve: [22.2, NIDO, 10.7, -0.16], bodega: [-11.42, 6.69, 51.77, -0.42] };
+export const PUESTOS = { alero: [22.9, 42.5, 12.6, 0], trampilla: [25.7, NIDO - 0.02, 11, 0], manta: [22.2, NIDO - 0.01, 14.9, 0], tablita: [18.05, NIDO - 0.1, 11.5, 0.28], bandeja: [21.45, NIDO + 0.05, 14.35, 0], osoDeNieve: [21.9, NIDO, 8.9, -0.1], bodega: [-11.42, 6.69, 51.77, -0.42] };
 export const ESCALERA = escalera([[18.2, 14], [16.9, 14.9], [15, 15.3], [13.8, 14.9], [13.2, 14.55]], NIDO, 39.55, 5, [1.6, 0.45]);
 /** Los árboles que se quitan para que la bodega se vea y se pueda salir: [x, z, a cuántos metros]. */
 export const TALA = [[-14, 55, 6.4], [-16, 50, 3.4], [-14, 61, 5], [-44.2, 72.3, 1.2]];
@@ -48,7 +48,7 @@ export const ATAJO = {
   dentro: enBodega(-1.9), puerta: [enBodega(0.6, -0.45), enBodega(4.2, -0.62)], salen: { camisita: [-13.5, 60, 0.35], chiquitin: [-15.7, 57.4, 0.35], guia: [...enBodega(5, 1.7), -0.05] },
 };
 /** De arriba, por dónde va cada quien de su sitio a la trampilla y al revés, si no va derecho: el de la camisita, por la orilla, para no rozar al guía. */
-export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], guia: [[21.9, 14.6]] };
+export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], guia: [[22.8, 13.7]] };
 
 /** Los cruces y las puertas de cada sitio, y los caminos entre unos y otros, medidos para rodear lo que hay. Al revés, los mismos. */
 const CRUCES = { bodega: [-13.4, 60.4], prado: [6, 104.7], milpa: [20, 105.4], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4] };
@@ -87,9 +87,11 @@ export function caminoDe(de, a, q) {
 const BAJADA = 160, CIMA = largos.at(-1), ENCIMA = 0.22, enCamino = (s) => { const { x, y, z } = enLargo(tope(s, 0, CIMA)).p; return [x, z, y + ENCIMA]; };
 /** Lo que ocupa cada uno visto desde la portada, en metros: medio ancho, alto y desde dónde empieza la cara (la del guía, con la del chiquitín encima). */
 const CAJA = { tu: [3.1, 7.9, 3.2], camisita: [1.95, 5.5, 2.3], guia: [2.4, 9.7, 2.9] };
+/** Cuánto camino tiene que verse entre los zapatos de quien queda más arriba y la cabeza de quien queda debajo, para que no parezca parado encima. */
+const CLARO = 2.4;
 const vista = (q, s) => { const [x, z, y] = enCamino(s), k = 200 / (220 - z), X = (x - 0.9) * k, Y = (y - 24) * k, [a, h, c] = CAJA[q]; return { z, x0: X - a * k, x1: X + a * k, y0: Y, y1: Y + h * k, cara: Y + c * k }; };
 /** Cuánto le tapa el de delante al de detrás: la cara y, con `cuerpo`, todo lo demás. */
-const tapa = (a, b, cuerpo = false) => { const [f, t] = a.z > b.z ? [a, b] : [b, a]; return max(0, min(min(f.x1, t.x1) - max(f.x0, t.x0), min(f.y1, t.y1) - max(f.y0, cuerpo ? t.y0 : t.cara))); };
+const tapa = (a, b, cuerpo = false) => { const [f, t] = a.z > b.z ? [a, b] : [b, a]; return max(0, min(min(f.x1, t.x1) - max(f.x0, t.x0), min(f.y1 + (cuerpo ? CLARO : 0), t.y1) - max(f.y0, cuerpo ? t.y0 : t.cara))); };
 let sabe = NaN, sabido = null;
 /**
  * A cuántos metros de camino de «Tú» se paran, si va por el metro `tu`: lo más cerca que se pueda sin que nadie le tape la cara a otro. El de la camisita, el más cercano; el guía, con el chiquitín a hombros, detrás de él.
@@ -103,12 +105,12 @@ export function separa(tu) {
   let mejor = Infinity;
   for (const lado of [1, -1]) {
     for (let i = 5.5; i <= 20; i += 0.5) {
-      const A = vista('camisita', tu + lado * i), a = tapa(T, A);
-      if (a > 0.4) continue;
-      for (let j = i + 5; j <= i + 16; j += 0.5) {
+      const A = vista('camisita', tu + lado * i), a = tapa(T, A), a2 = tapa(T, A, true);
+      if (a > 0.4 || a2 > 1.6) continue;
+      for (let j = i + 5; j <= i + 22; j += 0.5) {
         if (lado > 0 ? tu + j > BAJADA - 3 : tu - j < BAJADA + 2) break;
-        const G = vista('guia', tu + lado * j), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (tapa(T, A, true) + tapa(T, G, true) + tapa(A, G, true)) * 1.6 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35;
-        if (t < 0.4 && n < mejor) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
+        const G = vista('guia', tu + lado * j), g2 = tapa(T, G, true), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (a2 + tapa(A, G, true)) * 1.6 + g2 * 9 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35;
+        if (t < 0.4 && g2 < 0.35 && n < mejor) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
       }
     }
   }
@@ -138,13 +140,21 @@ export function rutaACamino(de, s) {
   return l;
 }
 /** Para subirse a los hombros: dónde se para el guía, de espaldas, y dónde el chiquitín, detrás de él. `alto`: a qué parte de lo que mide el guía queda sentado; `atras`: cuántos metros detrás de su cuello. */
-export const HOMBROS = { guia: [21.6, 12.2, PI], chiquitin: [21.7, 15.65, PI], alto: 0.615, atras: 1.25 };
+export const HOMBROS = { guia: [21.6, 12.2, PI], chiquitin: [21.7, 15.65, PI], alto: 0.55, atras: 1.75 };
 
 const seno = (a, b, x) => (x <= a || x >= b ? 0 : sin((PI * (x - a)) / (b - a)) ** 2), entre = (a, b, c, d, x) => paso(a, b, x) * (1 - paso(c, d, x));
 /** Las manos de una postura a otra, sin saltos: [[postura, cuánto]…]. */
 const capas = (...l) => { const c = l.filter(([, k]) => k > 0.001); return c.length ? { capas: c } : null; };
 /** En qué va lo que se repite cada `n` segundos: [cuánto lleva de esta vuelta, qué vuelta es]. No se empieza la que no cabe antes de `fin`. */
 const vuelta = (c, n, fin) => { const k = floor(c / n); return c < 0 || (k + 1) * n > fin ? [-1, -1] : [c - k * n, k]; };
+
+/** Hola: la patita se mece junto a la cabeza, separada de ella. La de `gestos.js` va más adentro y les cruzaba el ojo. Va de una postura a la otra. */
+export const HOLA = [{ en: [53, 68, 3], dedos: [0.42, 0.9, 0.05], palma: [-0.1, 0.05, 1], polo: [50, 38, -4] }, { en: [48, 71, 3], dedos: [-0.16, 1, 0.05], palma: [-0.1, 0.05, 1], polo: [48, 40, -4] }];
+
+/** La bandeja del té: en qué segundo la toma al llegar a su sitio y cuánto antes de irse la deja. En un rato muy corto no la toca. */
+export const TE = { toma: 1.4, deja: 2.6 };
+/** Cuánto la lleva ya en las manos, de 0 a 1. */
+export const conBandeja = (c, dura) => (dura < 9 ? 0 : paso(TE.toma - 0.2, TE.toma + 0.7, c) * paso(TE.deja - 0.9, TE.deja, dura - c));
 
 /** El pez que se escapa: en qué segundo de la vuelta salta de la cubeta y cuánto vuela. */
 const PEZ = { salta: 8, vuela: 1.15, de: [41.3, 1.25, 95.95], a: [40.3, 0, 99.8] }, CADA = 30;
@@ -157,6 +167,8 @@ const MARCA = { en: [40, 82, 9], dedos: [0.35, 0.3, 0.75], palma: [-0.6, -0.35, 
 const SUBE_LAPIZ = { en: [28, 62, 38], dedos: [0.1, 0.7, 0.6], palma: [-0.7, -0.1, 0.3], polo: [46, 38, 6] };
 /** Lo que se come con una patita: en la palma, justo bajo la boca. */
 export const MUERDE = { en: [10, 47.5, 38], dedos: [-0.6, 0.25, 0.75], palma: [-0.25, 0.8, -0.55], polo: [42, 28, 6] };
+/** El pan pasa de una mano a la otra a la altura del pecho, y no delante de la boca de nadie. */
+export const PASA = { toma: { en: [39, 30, 27], dedos: [0.75, 0.05, 0.65], palma: [0, 1, 0], polo: [36, 16, 2] }, da: { en: [40, 40, 25], dedos: [0.85, 0, 0.5], palma: [0, 1, 0], polo: [38, 22, 0] } };
 /** La mesa de la plaza (tres-plaza.js): dónde va, lo que mide, a qué altura quedan la tabla y la banca. */
 export const MESA = { x: -33.7, z: 104.95, largo: 6.4, tabla: PISO + 1.24, asiento: PISO + 0.765 };
 /** El pan de la panadera: cada `PAN.cada` segundos les trae uno. `da`, cuándo se lo pasa al guía; `muerde`, los mordiscos. */
@@ -174,7 +186,8 @@ export const RATOS = {
   arriba: {
     talla: 'arriba', estan: { camisita: [18.5, 15.15, 0.2], chiquitin: [24.4, 15.5, -0.1], guia: [21.6, 12.2, 0.02] },
     hace: {
-      guia: (c, dura) => { const [w] = vuelta(c + 9, 19, dura + 9), k = entre(1, 1.8, 6, 6.9, w); return { manos: [capas([V.senala, k]), null], gira: -0.34 * entre(0.6, 1.4, 6.2, 7.2, w), mece: 0.2 * sin(c * 0.5) }; },
+      // Recoge la bandeja del té de la manta, se la acerca a uno y a otro, y antes de irse la deja donde estaba.
+      guia: (c, dura) => { const k = conBandeja(c, dura), [w] = vuelta(c - 3, 17, dura - 6), a = entre(1, 1.9, 5, 5.9, w), b = entre(8, 8.9, 12, 12.9, w), baja = seno(TE.toma - 1, TE.toma + 0.9, c) + seno(TE.deja - 1.5, TE.deja + 0.6, dura - c); return { manos: [capas([V.caja, k]), capas([V.caja, k])], prepara: 0.8 * baja, baja: 0.5 * baja + 0.12 * (a + b), gira: 0.34 * (b - a), mece: 0.2 * sin(c * 0.5) }; },
       camisita: (c, dura) => { const [w] = vuelta(c, 11, dura), si = w > 1 && w < 2.86, k = entre(0.5, 1, 3, 3.6, w); return { manos: [capas([V.sube, k]), capas([V.sube, k])], brinca: si ? ((w - 1) % 0.62) / 0.62 : 0, prepara: seno(0.55, 1.05, w), mece: 0.3 * sin(c * 0.8) }; },
       chiquitin: (c, dura) => { const [w] = vuelta(c + 4, 13, dura + 4), k = entre(0.6, 1.1, 3.8, 4.5, w); return { saluda: k, brazo: 1, ladea: 0.08 * k, mece: 0.3 * sin(c * 0.7 + 2) }; },
     },
@@ -272,7 +285,7 @@ export const RATOS = {
     hace: {
       guia(c, dura) {
         const { recibe, come, w } = delPan(c, dura), ve = w < 0 ? 0 : entre(15, 16, 19.5, 20.5, w);
-        return { sienta: 1, patalea: 0.12, gira: 0.62 * max(recibe, entre(1, 1.8, 5.4, 6.2, w)) - 0.5 * ve + 0.1 * sin(c * 0.3) * (1 - recibe), baja: 0.12 * come + 0.18 * ve, mece: 0.2 * sin(c * 0.6), masca: come, manos: [capas([V.reposa, 0.8]), capas([V.reposa, 0.8 * (1 - max(recibe, come))], [V.recibe, recibe], [MUERDE, come])] };
+        return { sienta: 1, patalea: 0.12, gira: 0.62 * max(recibe, entre(1, 1.8, 5.4, 6.2, w)) - 0.5 * ve + 0.1 * sin(c * 0.3) * (1 - recibe), baja: 0.12 * come + 0.18 * ve, mece: 0.2 * sin(c * 0.6), masca: come, manos: [capas([V.reposa, 0.8]), capas([V.reposa, 0.8 * (1 - max(recibe, come))], [PASA.toma, recibe], [MUERDE, come])] };
       },
       chiquitin(c, dura) {
         const { k, come } = bocado(c + 6, dura + 6, 17);

@@ -4,10 +4,10 @@ import * as T from 'three';
 import { halos } from './camino.js';
 import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
-import { oso } from './osos.js';
-import { alero, BISAGRA, bodega, hoja, HUECO, manta, NIEVE, nieveDeEscalera, osoDeNieve, penumbra, pescado, porton, salpicadura, tablita, tazas, trampilla } from './tres-cosas.js';
-import { ANDAN, dentroDe, ESCALERA, HOMBROS, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
-import { abierta, aHombros, cargando, donde, entornada, planDelDia, porVoltear, ratoEn, sola } from './tres-plan.js';
+import { oso, pielTocada } from './osos.js';
+import { alero, BISAGRA, bodega, hoja, HUECO, manta, NIEVE, nieveDeEscalera, osoDeNieve, penumbra, pescado, porton, salpicadura, tablita, trampilla } from './tres-cosas.js';
+import { ANDAN, dentroDe, ESCALERA, HOLA, HOMBROS, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { abierta, aHombros, cargando, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
 
@@ -57,6 +57,8 @@ export function tres({ alCambiar, viejos, vecino }) {
   let util = null;
   G.visible = false;
   G.name = 'hermanos';
+  /** Dónde toca el chiquitín al guía cuando va a hombros, y cuánto se marca (osos.js: `pielTocada`). */
+  const toca = { value: Array.from({ length: 10 }, () => new T.Vector4()) }, pega = { value: 0 };
   let hoy = null, plan = null, c = null, antes = -99, seg = 0, mandan = false;
 
   function levanta() {
@@ -66,24 +68,34 @@ export function tres({ alCambiar, viejos, vecino }) {
     en(PUESTOS.trampilla, () => trampilla(m));
     en(PUESTOS.manta, () => manta(m));
     en(PUESTOS.tablita, () => tablita(m));
+    en(PUESTOS.osoDeNieve, () => osoDeNieve(m));
     const [bx, by, bz, br] = PUESTOS.bodega;
     m.en({ x: bx, y: by, z: bz, ry: br }, () => v.en({ x: bx, y: by, z: bz, ry: br }, () => bodega(m, v)));
     const fijo = arma(m, v), oscuro = pone(penumbra(), PUESTOS.bodega), quicio = pone(new T.Group(), PUESTOS.bodega), puertas = [-1, 1].map((l) => { const h = suelta(porton, l); h.position.set(l * BISAGRA[0], 0.1, BISAGRA[1]); quicio.add(h); return h; }), hojas = [-1, 1].map((l) => { const h = new T.Group(); h.add(suelta(hoja, l)); h.position.set(PUESTOS.trampilla[0] + l * HUECO, PUESTOS.trampilla[1] + 0.2, PUESTOS.trampilla[2]); return h; });
     const agua = arma(new Modelo().esfera(0.01, '#ffffff', { n: 5 })).children[0].material;
-    c = { hojas, puertas, oscuro, solas: [pone(suelta(tazas), PUESTOS.tazas), pone(suelta(osoDeNieve), PUESTOS.osoDeNieve)], pescado: suelta(pescado), salpica: salpicadura(0.8, agua) };
+    c = { hojas, puertas, oscuro, pescado: suelta(pescado), salpica: salpicadura(0.8, agua) };
     c.salpica.malla.geometry.addGroup(0, Infinity, 0); // así nadie la simplifica ni la junta con otras: cambia en cada cuadro
     c.pescado.visible = false;
-    G.add(fijo, oscuro, quicio, ...hojas, ...c.solas, c.pescado, c.salpica.malla, halos([[bx + sin(br) * 1.05, by + 3.7, bz + Math.cos(br) * 1.05, 2.6]], '#ffb04a', 0.5));
+    G.add(fijo, oscuro, quicio, ...hojas, c.pescado, c.salpica.malla, halos([[bx + sin(br) * 1.05, by + 3.7, bz + Math.cos(br) * 1.05, 2.6]], '#ffb04a', 0.5));
     for (const q of ['guia', 'camisita', 'chiquitin']) {
       const s = oso(CUERPO[q], { alto: TALLA.arriba[q], fase: FASE[q] }), viejo = viejos().find((o) => o.quien === q);
       Object.assign(s, { quien: q, nombre: viejo?.nombre ?? q, toque: -9, mirado: -9, crecio: 1, suave: {}, nieve: nieveEncima(s), pisa: { x: 0, y: 0, z: 0, r: 0 } });
       if (viejo) viejo.suplente = s; // su sombra de los pies es la del de siempre (vida.js): un dibujo menos
+      if (q === 'guia') s.obj.children[1].material = pielTocada(toca, pega);
       s.obj.visible = false;
       G.add(s.obj);
       todos.push(s);
     }
     util = utiles((q) => todos.find((s) => s.quien === q), vecino);
     G.add(util.grupo);
+  }
+  /** El torso, las patas y los brazos del chiquitín, como los ve la piel del guía: [hueso, dónde, radio], de dos en dos, en medidas de oso. */
+  const PIEZAS = [[1, 8, 21], [1, 24, 22], [5, 0, 7.5], [13, -1, 8.5], [6, 0, 7.5], [14, -1, 8.5], [9, 0, 6], [11, 0, 7.5], [10, 0, 6], [12, 0, 7.5]], sitio1 = new T.Vector3();
+  function marcaToque(s, k) {
+    pega.value = paso(0.3, 0.9, k);
+    if (!pega.value) return;
+    s.obj.updateMatrixWorld(true);
+    PIEZAS.forEach(([i, y, r], j) => { s.huesos[i].localToWorld(sitio1.set(0, y, 0)); toca.value[j].set(sitio1.x, sitio1.y, sitio1.z, (r * s.alto) / 100); });
   }
   /** El guía, para quien va en sus hombros: dónde quedó y cuánto se mueve su cuello con lo que está haciendo. */
   const cuello = new T.Vector3();
@@ -99,7 +111,7 @@ export function tres({ alCambiar, viejos, vecino }) {
     const q = s.quien, a1 = donde(plan, q, s0), { g, u, queda, sig } = a1, d = a1.d && (g.clase === 'monta' || g.clase === 'trepa') ? enHombros(g, s0) : a1.d;
     if (!d) return null;
     const H = { manos: [null, null] }, p = { x: d.x, y: d.y, z: d.z, ry: d.ry }, L = TALLA[g.talla][q];
-    if (d.monta !== undefined) Object.assign(H, { monta: d.monta, prepara: d.prepara ?? 0, manos: [0, 1].map(() => ({ capas: [[V.sube, (d.vuela ?? 0) * (1 - d.monta)], [V.agarra, d.monta]].filter(([, k]) => k > 0.01) })) });
+    if (d.monta !== undefined) Object.assign(H, { monta: d.monta, abierto: 1, prepara: d.prepara ?? 0, manos: [0, 1].map(() => ({ capas: [[V.sube, (d.vuela ?? 0) * (1 - d.monta)], [V.agarra, d.monta]].filter(([, k]) => k > 0.01) })) });
     if (g.clase === 'anda' || g.clase === 'gira') {
       Object.assign(H, { anda: d.anda, zanco: d.dist / (0.577 * L), gira: 0.26 * sin(s0 * 0.41 + FASE[q] * 2) * paso(0.4, 1, d.anda) });
       if (q === 'camisita') H.mece = 0.3 * sin(s0 * 2.4) * d.anda;
@@ -115,6 +127,8 @@ export function tres({ alCambiar, viejos, vecino }) {
         Object.assign(H, aMedias(h, k));
         H.manos = [0, 1].map((i) => H.manos?.[i] ?? M[i]);
         if (r.en && q !== 'chiquitin' && corrido) { const e = saludar(corrido.va, corrido.lejos), [x, z] = e.estan[q]; { p.x = x; p.z = z; p.y = e.altos[q]; H.anda = tope(abs(corrido.v) / 1.6); H.zanco = corrido.d / (0.577 * L); } }
+        // Saluda con la patita que le queda lejos de la cara: la del otro lado de hacia donde mira.
+        if (r.en) H.brazo = p.ry > 0 ? -1 : 1;
         p.ry += H.rumbo ?? 0;
         // Se voltea dando pasitos.
         if (h.rumbo !== undefined && !h.sienta) { const v = abs((r.hace[q](cc + 0.12, g.dura).rumbo ?? 0) - (r.hace[q](cc - 0.12, g.dura).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
@@ -187,14 +201,13 @@ export function tres({ alCambiar, viejos, vecino }) {
       antes = t;
       seg = ((s % 86400) + 86400) % 86400;
       sigueATu(tu, salta ? 0 : dt, salta);
-      // La trampilla se abre para que pasen y se cierra sola; cuando ya no queda nadie, salen las tazas y el oso de nieve.
-      const k = abierta(plan, seg), sola1 = sola(plan, seg);
+      // La trampilla se abre para que pasen y se cierra sola.
+      const k = abierta(plan, seg);
       c.hojas.forEach((h, i) => { h.rotation.z = (i ? -1 : 1) * 2.05 * k; });
       // La puerta de la bodega, igual: cerrada mientras no pasa nadie.
       const e = entornada(plan, seg);
       c.oscuro.visible = e > 0;
       c.puertas.forEach((h, i) => { h.rotation.y = (i ? 1 : -1) * 1.95 * e; });
-      c.solas.forEach((o, i) => { const w = paso(0, 1, tope(sola1 * 1.35 - i * 0.35)), f = w * (1 + 0.5 * w * (1 - w)); o.visible = w > 0.001; o.scale.setScalar(max(0.001, f)); });
       let cosas = null;
       for (const o of todos) {
         const x = mandan ? gesto(o, seg, t) : null;
@@ -213,7 +226,15 @@ export function tres({ alCambiar, viejos, vecino }) {
         if (ojo && v >= 0 && v < 4 && !calma && g.clase !== 'brinca') { const q = paso(0, 0.55, v) * (1 - paso(3.3, 4, v)), a = corto(atan2(ojo.x - p.x, ojo.z - p.z) - p.ry); H.gira = (H.gira ?? 0) * (1 - q) + tope(a, -1.05, 1.05) * q; H.cielo = mezcla(H.cielo ?? 0, 0.3, q); }
         for (const q of SUAVES) H[q] = o.suave[q] = (o.suave[q] ?? 0) + ((H[q] ?? 0) - (o.suave[q] ?? 0)) * (salta ? 1 : 1 - exp(-dt * 9));
         o.saluda = H.saluda;
+        // Saluda con la patita al lado de la cabeza: es una postura más, encima de lo que tenga en esa mano.
+        if (H.saluda > 0.001) {
+          const i = (H.brazo ?? -1) > 0 ? 1 : 0, m = H.manos[i], quita = 1 - paso(0, 0.6, H.saluda);
+          H.manos[i] = { capas: [...(m?.capas ?? (m ? [[m, 1]] : [])).map(([p1, w1]) => [p1, w1 * quita]), [[...HOLA, 0.5 + 0.5 * sin(t * 8.4)], H.saluda]] };
+          H.ladea = (H.ladea ?? 0) - 0.08 * H.saluda * (i ? 1 : -1);
+          H.saluda = 0;
+        }
         o.anima(t, { ...H, brazo: H.brazo ?? -1, mira });
+        if (o.quien === 'chiquitin') marcaToque(o, H.monta ?? 0);
         o.nieve(x.nieve !== null, x.nieve ?? -1, L);
         // La sombra de los pies se queda en el suelo aunque brinque; quien cae al hoyo no la tiene.
         const alto = g.clase === 'brinca' ? NIDO : p.y + 0.115 * L * (H.sienta ?? 0), r = (H.monta > 0.05 ? 0 : 1) * L * 0.78 * (g.clase === 'brinca' ? 1 - paso(0.2, 0.9, 1 - (p.z - PUESTOS.trampilla[2]) / 4.2) : 1);

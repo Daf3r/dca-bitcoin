@@ -62,17 +62,19 @@ export function tablita(m, f = [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], monte =
   }));
 }
 
-/** Las tres tazas y la jarra de peltre. */
-export function tazas(m) {
-  const taza = (x, z, c, s) => m.en({ x, z, s }, () => m.torno([[0, 0.02], [0.27, 0.02], [0.32, 0.56], [0.27, 0.56], [0.25, 0.1], [0, 0.1]], c, { n: 20 }).torno([[0, 0.42], [0.28, 0.42]], OSCURO, { n: 18 }).tubo([[0.3, 0.47, 0], [0.5, 0.4, 0], [0.49, 0.2, 0], [0.28, 0.15, 0]], 0.045, c, { n: 7, tramos: 10 }));
-  taza(-0.95, 0.2, AZUL, 1.15);
-  taza(0.1, 0.42, CIELO, 1);
-  taza(0.95, 0.15, '#f0c25a', 0.84);
-  m.en({ z: -0.65 }, () => m.torno([[0, 0], [0.5, 0], [0.56, 0.12], [0.44, 0.7], [0.3, 1], [0.34, 1.12], [0.26, 1.12], [0, 1.02]], '#2f7f8c', { n: 24 }).tubo([[0.42, 0.42, 0], [0.7, 0.66, 0], [0.82, 1, 0]], (t) => 0.12 - 0.05 * t, '#2f7f8c', { n: 8, tramos: 8 })
-    .tubo([[-0.34, 0.94, 0], [-0.78, 0.8, 0], [-0.74, 0.3, 0], [-0.5, 0.2, 0]], 0.055, '#e9eef0', { n: 7, tramos: 12 }).esfera(0.09, '#e9eef0', { y: 1.2, n: 10 }));
+/** La bandeja del té: tres tazas y la jarra de peltre. Queda en la manta mientras andan fuera, y en casa la lleva el guía. */
+export function bandeja(m) {
+  const taza = (x, z, c, s) => m.en({ x, y: 0.1, z, s }, () => m.torno([[0, 0.02], [0.27, 0.02], [0.32, 0.56], [0.27, 0.56], [0.25, 0.1], [0, 0.1]], c, { n: 16 }).torno([[0, 0.42], [0.28, 0.42]], OSCURO, { n: 14 }).tubo([[0.3, 0.47, 0], [0.5, 0.4, 0], [0.49, 0.2, 0], [0.28, 0.15, 0]], 0.045, c, { n: 6, tramos: 7 }));
+  m.bloque(2.5, 0.1, 1.5, '#b97d43', { y: 0.05, r: 0.04 });
+  for (const l of [-1, 1]) m.bloque(2.5, 0.14, 0.1, CAFE, { y: 0.12, z: 0.72 * l, r: 0.03 }).bloque(0.1, 0.14, 1.5, CAFE, { x: 1.22 * l, y: 0.12, r: 0.03 });
+  taza(-0.86, 0.26, AZUL, 0.98);
+  taza(0.02, 0.36, CIELO, 0.86);
+  taza(0.82, 0.24, '#f0c25a', 0.74);
+  m.en({ y: 0.1, z: -0.24, s: 0.92 }, () => m.torno([[0, 0], [0.5, 0], [0.56, 0.12], [0.44, 0.7], [0.3, 1], [0.34, 1.12], [0.26, 1.12], [0, 1.02]], '#2f7f8c', { n: 18 }).tubo([[0.42, 0.42, 0], [0.7, 0.66, 0], [0.82, 1, 0]], (t) => 0.12 - 0.05 * t, '#2f7f8c', { n: 7, tramos: 6 })
+    .tubo([[-0.34, 0.94, 0], [-0.78, 0.8, 0], [-0.74, 0.3, 0], [-0.5, 0.2, 0]], 0.055, '#e9eef0', { n: 6, tramos: 9 }).esfera(0.09, '#e9eef0', { y: 1.2, n: 9 }));
 }
 
-/** El oso de nieve que cuida la cumbre mientras no están, con su bufanda. */
+/** El oso de nieve que cuida la cumbre, con su bufanda. Se queda donde está: detrás del guía cuando ellos vuelven. */
 export function osoDeNieve(m) {
   const N = '#f6faff', S = '#dbe7f4', C = '#23262b';
   m.esfera(1.75, S, { sy: 0.12, n: 22 }).esfera(1.12, N, { y: 0.92, sy: 0.92, n: 26 }).esfera(0.88, N, { y: 2.3, sx: 1.08, sy: 0.94, n: 26 });

@@ -1,9 +1,10 @@
-// (675) Lo que los tres hermanos llevan en las manos y sueltan: el lápiz de la escuela, el paquete del cartero y lo que comen. Cada cosa sale de un sitio (la banda del guía, el plato, la canasta de la panadera),
+// (675) Lo que los tres hermanos llevan en las manos y sueltan: la bandeja del té, el lápiz de la escuela, el paquete del cartero y lo que comen. Cada cosa sale de un sitio (la banda del guía, el plato, la canasta de la panadera),
 // pasa a una mano y ahí se queda; de una mano a otra va por el aire un momento. Dónde está cada una lo dice el reloj, como todo lo demás.
 import * as T from 'three';
 import { arma, EN_MANO } from './enseres.js';
 import { TOMA as V } from './gestos.js';
-import { bocado, delPan, MESA, MUERDE, PAN, pisoAbajo, RATOS } from './tres-lugares.js';
+import { bandeja } from './tres-cosas.js';
+import { bocado, conBandeja, delPan, MESA, MUERDE, PAN, pisoAbajo, PUESTOS, RATOS } from './tres-lugares.js';
 import { mezcla, Modelo, paso } from './util.js';
 
 const { PI, max, sin } = Math, P1 = new T.Vector3(), Q1 = new T.Quaternion(), S1 = new T.Vector3(), M1 = new T.Matrix4(), ARRIBA = new T.Vector3(0, 1, 0);
@@ -26,12 +27,14 @@ export const pupusa = (m) => m.cil(0.25, 0.26, 0.07, '#e3ab52', { n: 20 }).esfer
  */
 export function utiles(quien, vecino) {
   const G = new T.Group(), suelta = (o) => { o.visible = false; G.add(o); return o; };
-  const pan = suelta(hecho(panDulce)), pupusas = { chiquitin: suelta(hecho(pupusa)), camisita: suelta(hecho(pupusa)) };
+  const te = hecho(bandeja), pan = suelta(hecho(panDulce)), pupusas = { chiquitin: suelta(hecho(pupusa)), camisita: suelta(hecho(pupusa)) };
   /** El paquete, contado desde su centro: así lo mismo está en el suelo que entre las dos manos. */
   const paquete = suelta(new T.Group()), caja = EN_MANO.caja('#c98d4b', '#fff1dc'), B = new T.Box3().setFromObject(caja), centro = B.getCenter(new T.Vector3()), alto = (B.max.y - B.min.y) / 2;
   caja.position.copy(centro).negate();
   caja.traverse((o) => o.layers.set(0));
   paquete.add(caja);
+  te.scale.setScalar(0.92);
+  G.add(te);
   const enManos = new T.Group(), elLapiz = hecho(lapiz);
   let puesto = false;
   const viste = () => { if (puesto) return; puesto = true; quien('guia').da(1, enManos, V.caja); quien('guia').da(0, elLapiz, V.senala); };
@@ -85,6 +88,16 @@ export function utiles(quien, vecino) {
         paquete.position.copy(P1);
         paquete.quaternion.copy(Q1);
         paquete.scale.setScalar(L * max(0.01, e));
+      }
+      // El té: en la manta y, en casa, en las manos del guía.
+      const lleva = g?.rato === 'arriba' ? conBandeja(g.c, g.dura) : 0, [bx, by, bz, br] = PUESTOS.bandeja;
+      te.position.set(bx, by, bz);
+      te.rotation.y = br;
+      if (lleva > 0) {
+        const s = quien('guia');
+        mano(s, 0, D).add(mano(s, 1, A)).multiplyScalar(0.5);
+        te.position.lerp(D, lleva);
+        te.rotation.y = mezcla(br, s.obj.rotation.y, lleva);
       }
       // El pan: de la canasta de la panadera a su patita, de ahí a la del guía y a la boca.
       pan.visible = pupusas.chiquitin.visible = pupusas.camisita.visible = false;

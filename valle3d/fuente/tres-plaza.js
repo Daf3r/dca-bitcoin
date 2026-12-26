@@ -3,7 +3,7 @@
 import { suelo } from './camina.js';
 import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
-import { delPan, MESA, PAN } from './tres-lugares.js';
+import { delPan, MESA, PAN, PASA } from './tres-lugares.js';
 import { Modelo, paso } from './util.js';
 
 const { max, sin } = Math, entre = (a, b, c, d, u) => paso(a, b, u) * (1 - paso(c, d, u)), CALLE = [-47.9, 72.2];
@@ -44,7 +44,7 @@ export function conLosTres({ pieza, reloj, sombra }, PISO) {
         // Saca un pan de la canasta, se lo da al guía y los mira comer.
         panadera: [-27.75, 103.35, -1.05, (t) => {
           const { w } = delPan(seg(t) - 12.25 * 3600, 3600), saca = w < 0 ? 0 : entre(0.2, 0.9, 1.5, 2.2, w), da = w < 0 ? 0 : entre(1.7, PAN.da - 0.9, PAN.da + 0.6, PAN.da + 1.5, w), rie = entre(9, 9.8, 13, 14, w);
-          return { manos: [{ capas: [[V.junta, max(0.02, 1 - da) * (1 - saca)], [V.vaso, saca * (1 - da)], [V.recibe, da]].filter(([, k]) => k > 0.01) }, null], baja: 0.45 * saca + 0.12 * da, gira: 0.1 * sin(t * 0.4) * (1 - da), ladea: 0.08 * rie, mece: 0.25 * sin(t * 1.1) + 0.3 * rie * sin(t * 5), saluda: 0 };
+          return { manos: [{ capas: [[V.junta, max(0.02, 1 - da) * (1 - saca)], [V.vaso, saca * (1 - da)], [PASA.da, da]].filter(([, k]) => k > 0.01) }, null], baja: 0.45 * saca + 0.12 * da, gira: 0.1 * sin(t * 0.4) * (1 - da), ladea: 0.08 * rie, mece: 0.25 * sin(t * 1.1) + 0.3 * rie * sin(t * 5), saluda: 0 };
         }, { suyo: true }],
       },
       saca: () => [pieza('mesa de los tres', mesa, MESA.x, PISO, MESA.z), pieza('banca de los tres', banca, MESA.x, PISO, MESA.z - 1.95)],
