@@ -1,5 +1,6 @@
 // «La ceiba»: dos composiciones, en bloques. `m-ceiba-a`, la ceiba hueca; `m-ceiba-b`, la de los pisos. El pueblo es el de hoy, tal cual: el suyo va después de escoger.
 import { prado, pueblo } from './ceiba-valle.mjs';
+import { SITIOS } from './ceiba-sitios.mjs';
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
 import { CABLE, COPAS, RETULOS } from './volcan.mjs';
 const PIEDRA = { losa: ['#ead9b8', '#d9c39a', '#f3e6cb', '#cdb488'], grada: ['#d9c39a', '#cdb488'], muro: ['#a98e6c', '#927657', '#bfa583', '#7d6449'], muroPie: '#5a4630', bordillo: ['#f6ead0', '#e9d5ac'], canto: { tonos: ['#f3e6cb', '#d3bd95', '#b89f78'], cubre: 0.4, alto: 0.24 }, fin: 0, musgo: ['#6fa04a', '#88b457', '#5a8b40'], mata: ['#5f9a3f', '#8abf50', '#4a8436'], hastaMata: 24 };
@@ -41,6 +42,8 @@ export const ceibas = (V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, 
   // Con viento, además de hojas, sale algodón de la copa.
   mas({ 'clima.js': [['  m.frustumCulled = false;\n  return m;\n}\n\n/** Lo que dura cada cosa', '  m.frustumCulled = false; m.add(copos());\n  return m;\n}\n\n/** Lo que dura cada cosa'], (t) => `${t}\n${lee('ceiba-viento')}`] });
   // Las dovelas del viaducto, sin canto redondo: 31 mil triángulos menos y a esa distancia no se nota.
+  // Un canto de menos de cuatro centímetros no se ve ni de cerca: caja lisa, de 12 triángulos y no de 108. (Sirve para todos los mapas.)
+  if (!process.env.CANTOS) mas({ 'util.js': [['  r = Math.min(r, w / 2, h / 2, d / 2);\n', '  r = Math.min(r, w / 2, h / 2, d / 2);\n  if (r < 0.04) return caja(w, h, d);\n']] });
   mas({ 'tren.js': [['m.bloque(0.46, k === 6 ? 0.78 : 0.56, 0.16,', 'm.caja(0.46, k === 6 ? 0.78 : 0.56, 0.16,']] });
   // La orilla del poniente: arena clara, raíces que bajan al lago y las dos bocas del túnel, redondas y con musgo. Ver montes/ceiba-playa.js.
   mas({ 'playa.js': [pares([
@@ -55,5 +58,6 @@ export const ceibas = (V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, 
     ['    m.bloque(6.7, 0.42, 3.6, PC, { y: y0 + H + 1.3, z: -1.3, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.4, r: 0.1 });\n', ''],
   ]), (t) => `import { formaDeBoca, lomoDeMusgo } from './playa.js';\n${t}`] });
   mas(VIVE(cambia, lee)); mas(prado({ pares, lee })); if (!process.env.PUEBLO_DE_HOY) { mas(pueblo({ pares, lee })); mas({ 'teleferico.js': [(t) => entre(cambia(t, "import { mezcla, Modelo, paso } from './util.js';", "import { mezcla, Modelo, paso } from './util.js';\nimport { tejado } from './pueblo.js';"), '  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {\n    // Cinco hiladas', '  // La polea, con sus rayos', '  m.en({ y: H + 0.04, z: tz - 0.08, ry: Math.PI / 2 }, () => tejado(m, 4.1, 6.5, 1.86, { semi: 4 }));\n')] }); } // la estación, con techo de palma como el resto
+  mas(SITIOS({ cambia, lee }));
   if (!process.env.SOMBRA_DE_HOY) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(ligera); } // la palma ya dice sola qué no hace sombra
 };

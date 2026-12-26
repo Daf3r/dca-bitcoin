@@ -64,5 +64,5 @@ export const pueblo = ({ pares, lee }) => ({
     ["azul: [['#3f6fa0', '#376291', '#4a7db0', '#2f5682', '#5a8cbd'], '#27486d']", "azul: [['#b9ac90', '#a79a7f', '#cbbfa4', '#978b72', '#dad0b8'], '#6f6551']"],
   ])],
   ...Object.fromEntries(['barrio-obras.js', 'calles.js', 'casitas.js', 'obra.js', 'porton.js'].map((f) => [f, [(t) => PAJA.reduce((q, [de, a]) => q.replaceAll(de, a), t)]])),
-  'escuela.js': [pares([["['#d4573a', '#c84a32', '#dd6a48'][i % 3]", "['#d8ae64', '#b88c48', '#e4c07c'][i % 3]"]])], 'anden.js': [pares([["TEJA = '#c9502f'", "TEJA = '#c99a50'"]]), (t) => t.replaceAll("'#b9462a'", "'#a87a3c'")],
+  'escuela.js': [pares([["['#d4573a', '#c84a32', '#dd6a48'][i % 3]", "['#d8ae64', '#b88c48', '#e4c07c'][i % 3]"]])], 'anden.js': [pares([["TEJA = '#c9502f'", "TEJA = '#c99a50'"]]), (t) => t.replaceAll("'#b9462a'", "'#a87a3c'").replaceAll("'#a83f26'", "'#8f6430'")],
 });
