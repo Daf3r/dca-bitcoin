@@ -28,3 +28,9 @@ export function piedra(w, h, d, r, fondo = false, chata = false) {
   if (fondo) cara(...[3, 2, 1, 0].map((i) => [E[i][0], -y, E[i][1]]));
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); PIEDRAS_DE.set(k, g); return g;
 }
+/** Un pino sencillo, con o sin nieve. */
+export function pinito(m, x, y, z, s, az, nieve = 0) {
+  const T1 = nieve ? ['#3f7d72', '#dceaf0'] : ['#1f5c46', '#4a9a5a'], g = az() * 6;
+  m.cil(0.12 * s, 0.19 * s, 1.7 * s, '#5b3b28', { x, y: y - 0.05 * s, z, n: 3, abierto: true }); // el tronco baja hondo: en lo empinado se le veía el corte
+  for (const [r, h, u] of [[1.05, 1.5, 1], [0.82, 1.35, 1.8], [0.55, 1.2, 2.6]]) m.pon(new T.ConeGeometry(r * s, h * s, 6, 1, true), T1, { x, y: y + u * s, z, ry: g + u });
+}

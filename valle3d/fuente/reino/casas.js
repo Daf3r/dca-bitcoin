@@ -3,9 +3,8 @@ import * as T from 'three';
 import { prisma } from './camino.js';
 import { ARO, caraPlana } from './canteria.js';
 import { en, PENAS } from './forma.js';
-import { ANIL, arco, dovelas, farolon, lejosDe, P, PAREDES_DE, PIEDRAS, ROCAS, S, TE, TECHOS_DE, todos, ventanita } from './taller.js';
-import { altura } from './terreno.js';
-import { mezcla, semilla } from './util.js';
+import { ANIL, arco, dovelas, farolon, P, PAREDES_DE, PIEDRAS, S, TE, TECHOS_DE, todos, ventanita } from './taller.js';
+import { semilla } from './util.js';
 export const PORTON = ['#2f8a7c', '#b9482f', '#d08a2c', '#7a4526', '#8a3c62'];
 /** Cuántas van: de ahí salen sus colores. Se cuenta desde cero cada vez que se arma, para que cada casa tenga siempre los suyos. */
 let CASAS = 0;
@@ -65,12 +64,6 @@ export function patio() {
   puesto(9.2, 27.85, 3, 0.16, '#d9382f', 1);
 }
 export function arbol(x, y, z, s, c, az) { P.cil(0.16 * s, 0.32 * s, 2.6 * s, '#6d4a30', { x, y: y + 1.1 * s, z, n: 7 }); for (let i = 0; i < 11; i++) { const a = az() * ARO, r = az() ** 0.6 * 1.5; P.esfera((0.75 + az() * 0.5) * s, c, { x: x + Math.cos(a) * r * s, y: y + (3 + (az() - 0.4) * 1.3) * s, z: z + Math.sin(a) * r * s, n: 9, sy: 0.8, ry: az() * 6 }); } }
-/** Un pino sencillo, con o sin nieve. */
-export function pinito(m, x, y, z, s, az, nieve = 0) {
-  const T1 = nieve ? ['#3f7d72', '#dceaf0'] : ['#1f5c46', '#4a9a5a'], g = az() * 6;
-  m.cil(0.12 * s, 0.19 * s, 1.7 * s, '#5b3b28', { x, y: y - 0.05 * s, z, n: 3, abierto: true }); // el tronco baja hondo: en lo empinado se le veía el corte
-  for (const [r, h, u] of [[1.05, 1.5, 1], [0.82, 1.35, 1.8], [0.55, 1.2, 2.6]]) m.pon(new T.ConeGeometry(r * s, h * s, 6, 1, true), T1, { x, y: y + u * s, z, ry: g + u });
-}
 /** Un puesto con su toldo de rayas y su fruta. */
 function puesto(x, y, z, ry, c, d) {
   todos({ x, y, z, ry }, () => {

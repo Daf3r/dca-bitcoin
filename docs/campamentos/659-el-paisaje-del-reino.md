@@ -60,5 +60,5 @@ Medido con `node valle3d/peso-mundo.mjs reino` (los retoques no lo cambian), sin
 - `node tests/nada_flota.mjs`: nada en el aire y nada metido en una pared.
 - `node tests/tu_no_se_voltea.mjs`: recorre el camino entero en los dos mapas, de ida y de vuelta; falla si «Tú» o el perro giran más de 65° por metro.
 - `node tests/los_paseos.mjs`: ningún paseo corta una cara más de 1.3 segundos.
-- `node tests/valle_3d.mjs`: con `PARTE=vecinos`, el calendario entero y el camino a cada escena; con `PARTE=andan`, un día de una escena a otra, los animales y el teléfono. Antes iban juntas y eran la prueba más larga del CI.
+- `node tests/valle_3d.mjs`: con `PARTE=vecinos`, el calendario entero; con `PARTE=caminos`, el camino a cada escena y de vuelta; con `PARTE=andan`, un día de una escena a otra, los animales y el teléfono. Antes iban juntas y eran la prueba más larga del CI.
 - Falta verlo en el iPhone y en la tele.

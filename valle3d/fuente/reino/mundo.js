@@ -1,8 +1,9 @@
 // (651) La ficha del reino. Qué es cada cosa, en ../mundo.js.
+import { trae } from './cocido.js';
 import { mezcla } from './util.js';
 
 export { enCampo } from './campo-plano.js';
-export { prepara } from './cocido.js';
+export const prepara = () => trae('reino');
 export const CABLE_ARRIBA = [50, 32];
 /** Una sola torre: la línea es corta, y la segunda quedaba pegada a la estación de arriba y la tapaba. Así el cable sube siempre y libra la ladera como en el valle de siempre. */
 export const POSTES = [[0.42, 8]];

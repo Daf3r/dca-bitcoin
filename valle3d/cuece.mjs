@@ -9,10 +9,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { simplifica } from '../app/static/detalle-3d.js';
+import { aprieta } from './aprieta.mjs';
 import { cocidoDe, delMundo } from './mundos.mjs';
 
-/** Cuánto se puede apartar la peña, en metros, y los vecinos, en sus medidas; y en cuántos pasos se guarda cada una de esas unidades. */
-const PENA = [0.16, 128], GENTE = [1.3, 8];
+/** Cuánto se puede apartar la peña, en metros, y los vecinos, en sus medidas; en cuántos pasos se guarda cada una de esas unidades, y en cuántos, una normal (aprieta.mjs). */
+const PENA = { aparta: 0.16, fino: 128, gira: 127 }, GENTE = { aparta: 1.3, fino: 8, gira: 127 };
 const aqui = fileURLToPath(new URL('.', import.meta.url)), huellas = join(aqui, 'cocidos.json');
 
 /** (656) Sin los pedazos sueltos: al esculpir la peña quedaba alguno en el aire. */
@@ -24,28 +25,16 @@ function sinSueltos(g) {
   if (son.size > 1) console.log(`  pedazos de la peña: ${[...son.values()].map((n) => n / 3).sort((a, b) => b - a).join(', ')}`);
   return { ...g, I: g.I.filter((_, i) => son.get(raiz(g.I[i])) === mayor) };
 }
-/** Se simplifica por la forma y el color, sin mirar normales: la luz de la peña la da la cara, y a un vecino de cuarenta puntos de alto no se le nota. Cómo se lee, en cuaja.js: `cocida`. */
-function guarda({ P, N, C, I: ix, filo }, [eps, fino]) {
-  const g = simplifica({ pos: P, indice: ix, col: C }, eps);
+/** Se simplifica por la forma y el color, sin mirar normales: la luz de la peña la da la cara, y a un vecino de cuarenta puntos de alto no se le nota. */
+function guarda({ P, N, C, I, filo }, { aparta, ...pasos }) {
+  const g = simplifica({ pos: P, indice: I, col: C }, aparta);
   let r = g.next();
   while (!r.done) r = g.next();
-  let J = [...(r.value ?? ix)], borde = 0;
-  if (filo) { // primero lo que lleva contorno; ojos, nariz y cachetes, al final
-    const a = [], b = [];
-    for (let i = 0; i < J.length; i += 3) (filo.has(J[i]) ? a : b).push(J[i], J[i + 1], J[i + 2]);
-    borde = a.length;
-    J = a.concat(b);
-  }
-  const va = new Map(), I = J.map((i) => { if (!va.has(i)) va.set(i, va.size); return va.get(i); }), O = [...va.keys()], B = [];
-  const pon = (d) => { let u = d < 0 ? -d * 2 - 1 : d * 2; do { const b = u % 128; u = Math.floor(u / 128); B.push(u ? b | 128 : b); } while (u); };
-  for (let e = 0; e < 3; e++) { let a = 0; for (const o of O) { const x = Math.round(P[o * 3 + e] * fino); pon(x - a); a = x; } }
-  for (const o of O) for (let e = 0; e < 3; e++) B.push(Math.round(N[o * 3 + e] * 127) & 255);
-  if (C) for (const o of O) for (let e = 0; e < 3; e++) B.push(Math.round(Math.sqrt(Math.max(0, Math.min(1, C[o * 3 + e]))) * 255));
-  let a = 0;
-  for (const i of I) { pon(i - a); a = i; }
-  while (B.length % 4) B.push(0); // cada malla empieza en múltiplo de cuatro
-  console.log(`  ${Math.round(ix.length / 3)} triángulos → ${I.length / 3}, en ${O.length} puntos`);
-  return Buffer.concat([Buffer.from(new Uint32Array([O.length, I.length, C ? 1 + borde : 0, fino]).buffer), Buffer.from(B)]);
+  const J = [...(r.value ?? I)], a = [], b = [];
+  for (let i = 0; i < J.length; i += 3) (!filo || filo.has(J[i]) ? a : b).push(J[i], J[i + 1], J[i + 2]); // primero lo que lleva contorno; ojos, nariz y cachetes, al final
+  const { octetos, puntos, triangulos } = aprieta({ P, N, C }, filo ? [a, b] : [a], pasos);
+  console.log(`  ${Math.round(I.length / 3)} triángulos → ${triangulos}, en ${puntos} puntos · ${(octetos.length / 1024).toFixed(1)} KB`);
+  return octetos;
 }
 
 /** Cuece un mundo. `siempre`: aunque nada haya cambiado. */

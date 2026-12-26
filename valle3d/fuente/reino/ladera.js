@@ -2,18 +2,19 @@
 import * as T from 'three';
 import { banderas, NARANJA, repisa } from './camino.js';
 import { capital, corona, libreria } from './capital.js';
-import { arbol, caserio, cuadraUno, cuentaDeNuevo, mercado, patio, pinito } from './casas.js';
+import { arbol, caserio, cuadraUno, cuentaDeNuevo, mercado, patio } from './casas.js';
 import { campo, halosDelCampo } from './campo.js';
-import { caraBola } from './canteria.js';
+import { caraBola, pinito } from './canteria.js';
 import { caras, RETONO, vecinos } from './gente.js';
 import { mate } from './materiales.js';
 import { apoyos, balcon, contrafuerte, gargolas, muralla, plazoleta } from './murallas.js';
 import { pena } from './pena.js';
 import { guardia, puertaDos, puertaTres, puertaUno } from './puertas.js';
-import { andador, empedrado, MECE, tramosDe } from './sendero.js';
+import { empedrado } from './sendero.js';
 import { cerro, cuerpo, en, obra, PENAS, PUERTAS, TERRAPLEN } from './forma.js';
 import { altoDe, ANCLAS, arco, dovelas, lejosDe, LIGERA, P, PIEDRAS, S, todos, torre, vacia } from './taller.js';
 import { PARADAS, rellanos } from './terreno.js';
+import { andador, MECE, tramosDe } from './tramos.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
 import { cauce, SALE_AGUA } from './cascada.js';

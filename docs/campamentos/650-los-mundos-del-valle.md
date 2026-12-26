@@ -20,7 +20,7 @@ Un nombre que no existe da el del servidor. No se guarda nada en el servidor ni 
 | | El valle | El reino |
 |---|---|---|
 | El código, comprimido | 675 KB | 702 KB |
-| `reino.bin`, la peña ya esculpida, comprimida | – | 159 KB |
+| `reino.bin`, la peña ya esculpida, comprimida | – | 98 KB (eran 159; [660](660-lo-que-comparten-los-mapas.md)) |
 
 - Cada mapa es otro archivo y **solo se baja el que toca**: quien ve el valle de siempre no baja un byte del reino.
 - **`reino.bin` se pide a la vez que el código**, con su `preload`. Sin la peña no hay montaña, así que si no llega se queda la foto fija del reino. [656]

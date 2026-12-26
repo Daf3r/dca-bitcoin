@@ -1,7 +1,7 @@
 // (653) La orilla del reino: los letreros van entre dos mojones de piedra, el sendero es de losas, los pebeteros son los braseros de la puerta grande y el arco de las campanas
 // lleva sus sillares y sus pendones. Los lugares, sus nombres y su orden son los de siempre. Toma el lugar de ../ribera.js.
 import * as T from 'three';
-import { ORO, pendon, sillar, SILLAR } from './aldea.js';
+import { ORO, pendon, sillar, SILLAR } from './pizarra.js';
 import { caraPlana } from './canteria.js';
 import { semilla } from './util.js';
 

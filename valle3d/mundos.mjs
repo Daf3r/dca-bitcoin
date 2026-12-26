@@ -33,7 +33,7 @@ export const delMundo = (mundo = process.env.MUNDO ?? '', { cocido = 'dentro', p
     });
     if (cocido === 'aparte') return;
     // `cocido.js` (el que las baja) cede su lugar a uno que ya las trae.
-    b.onLoad({ filter: /\/cocido\.js$/ }, ({ path }) => (dirname(path) === suya ? { contents: cocido === 'crudo' ? 'export const prepara = async () => {}; export const mallas = () => null;' : `import b from 'mallas:${mundo}'; const l = b.buffer; export const prepara = async () => {}; export const mallas = () => l;`, loader: 'js', resolveDir: suya } : undefined));
+    b.onLoad({ filter: /\/cocido\.js$/ }, () => ({ contents: `${cocido === 'crudo' ? 'const l = null;' : `import b from 'mallas:${mundo}'; const l = b.buffer;`} export const trae = async () => {}; export const mallas = () => l;`, loader: 'js', resolveDir: fuente }));
     b.onResolve({ filter: /^mallas:/ }, ({ path }) => ({ path, namespace: 'mallas' }));
     b.onLoad({ filter: /.*/, namespace: 'mallas' }, () => ({ contents: readFileSync(cocidoDe(mundo)), loader: 'binary' }));
   },

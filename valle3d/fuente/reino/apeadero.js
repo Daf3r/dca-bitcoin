@@ -1,7 +1,7 @@
 // (659) La playa del reino: un desembarcadero de piedra con su pabellón de lona a rayas, un estandarte, un muellecito donde rompe la ola y, al fondo, sobre tierra con hierba, los cipreses.
 // La hamaca cuelga de dos postes en el mismo sitio. Toma el lugar de ../apeadero.js.
 import * as T from 'three';
-import { ORO, SILLAR, sillar } from './aldea.js';
+import { ORO, SILLAR, sillar } from './pizarra.js';
 import { caraBola, tallada } from './canteria.js';
 import { palmera } from './flora.js';
 import { fbm, mezcla, paso, ruido, tinta } from './util.js';
