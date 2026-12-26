@@ -38,7 +38,7 @@ export const RATOS = [
   { id: 'paso', turno: 'salida', horas: ['dia'], sin: ['panadera', 'cartero', 'globero', 'maestra', ...AMBOS], osos: [
     de('escudo', 3.5, -33.4, 104.6, 0.62, { da: [[1, { que: 'escudoR', p: [2, 2, 9] }]], manos: [{ en: [38, 40, 2], dedos: [0.8, -0.2, -0.35], palma: [0, -0.3, 1], polo: [46, 30, -8] }, { en: [47, 42, 20], dedos: [-0.85, 0.2, 0.3], palma: [-0.1, -0.05, -1], polo: [48, 30, 2] }], pose: { mira: [0.1, 0.05] } }),
     nino('osezna', -36.6, 103.4, -1.15, { anda: 0.8, zanco: 0.42 }), nino('osezno', -39, 103.8, -1.1, { anda: 0.8, zanco: 2.31 }, { t: 4.1 }),
-    de('panadera', 3.3, -26.2, 104.2, -0.75, { t: 2, manos: Array(2).fill({ en: [17, 38, 32], dedos: [-0.1, -0.2, 1], palma: [-0.3, -0.9, 0], polo: [40, 24, 4] }) }), de('maestra', 3.4, -44.2, 101.6, 0.8, { guarda: true, manos: [CAE, SALUDA] }), de('cartero', 3.4, -22, 102.2, -0.6)], cosas: [{ que: 'bicipan', p: [-28.3, PISO, 105.9], r: [0, Math.PI, 0], s: 1 }] },
+    de('panadera', 3.3, -26.2, 104.2, -0.75, { t: 2, manos: Array(2).fill({ en: [17, 38, 32], dedos: [-0.1, -0.2, 1], palma: [-0.3, -0.9, 0], polo: [40, 24, 4] }) }), de('maestra', 3.4, -44.2, 101.4, 0.8, { guarda: true, manos: [CAE, SALUDA] }), de('cartero', 3.4, -22, 102.2, -0.6)], cosas: [{ que: 'bicipan', p: [-28.3, PISO, 105.9], r: [0, Math.PI, 0], s: 1 }] },
   { id: 'siesta', turno: 'siesta', horas: ['dia'], osos: [], trepa: { p: [-39.6, 6, 96.8], ry: 0.2, duerme: 1 } },
   { id: 'cartas', turno: 'tarde', horas: ['dia'], sin: ['cartero', 'maestra', 'panadera', 'globero'], osos: [de('globero', 3.5, -23.4, 101.8, -0.4), de('cartero', 3.4, -32.2, 98.8, -0.3, { guarda: true, da: [[0, { que: 'papel', p: [0, 12, 0], r: [0, 1.4, 0], s: 0.8 }]], manos: [ALCANZA, CAE], pose: { cielo: 0.3 } }), de('maestra', 3.4, -27.6, 102, -0.4, { guarda: true, manos: ['junta', 'junta'] })], trepa: { p: [-35.4, 4.1, 98], ry: 0.5 } },
   { id: 'poda', turno: '', horas: ['dia'], sin: ['globero', 'maestra', 'cartero', 'abuela', 'panadera', ...AMBOS], osos: [
@@ -82,10 +82,56 @@ export const FIESTAS = [
     de('martillo', 3.7, -50.6, 102.8, 0.55, { da: [[1, { que: 'martilloR' }]], manos: [PUNO, ALTO], pose: { cielo: 0.5 } }),
     de('hechicero', 3.5, -21.5, 102.4, -0.35, { p: [-21.5, 0.9, 102.4], manos: [{ en: [33, 50, 30], dedos: [0.05, 0.6, 0.8], palma: [-0.2, -0.65, 0.65], polo: [46, 30, 2] }, { en: [40, 58, 18], dedos: [0.3, 0.9, 0.3], palma: [-0.1, -0.35, 0.95], polo: [50, 30, -4] }], pose: { vuela: 1, viento: 0.45, cielo: 0.4 } })], aros: 'hechicero' },
 ];
-const TODOS = [...RATOS, ...FIESTAS];
+/** Las demás fechas, solo para comprobar el sitio: quién de los diez va y dónde se para (la tabla está en remendado-guion.md). Aquí salen de pie, sin su gesto. */
+const FLOR = { da: [[1, { que: 'florR' }]], manos: [CAE, TAZA] }, QUIETO = { manos: ['junta', 'junta'], guarda: true, pose: { cielo: -0.2 } };
+const otra = (id, dia, hora, osos, mas = {}) => ({ id: `f-${id}`, fiesta: dia, t: 20, horas: [hora], tope: 14, osos, ...mas });
+export const OTRAS = [
+  otra('posada', { navidad: true, turno: 'posada', hoy: '2026-12-09' }, 'noche', [], { foquitos: 1, trepa: { p: [-41.4, 5.7, 97.6], ry: 0.3 } }),
+  otra('estrena', { ...NAVIDAD, turno: 'n25-estrena', hoy: '2026-12-25' }, 'dia', [de('armadura', 3.4, -44.6, 108.6, 0.6)]),
+  otra('genesis', { navidad: true, turno: 'genesis', hoy: '2027-01-03' }, 'noche', [de('visor', 3.6, -44.6, 108.6, 0.6)]),
+  otra('guarda', { navidad: true, turno: 'e6-guarda', hoy: '2027-01-06' }, 'dia', [de('inventor', 3.4, -8.6, 97.6, -0.5, { manos: [CAE, CAE], pose: { alarga: { lado: 0, k: 1, firme: 1, ...ESTRELLA }, cielo: 0.4 } })]),
+  otra('abuelos', { turno: 'abuelos', hoy: '2027-01-17' }, 'dia', [de('escudo', 3.5, -22.2, 103.6, -0.6, FLOR)]),
+  otra('amistad', { turno: 'amistad', hoy: '2027-02-14' }, 'dia', [de('cuernos', 3.5, -44.6, 108.6, 0.6)]),
+  otra('boda', { turno: 'vi-boda', hoy: '2027-02-27' }, 'dia', [de('hechicero', 3.5, -49.2, 107.6, 0.6)]),
+  otra('ramos', { turno: 'sr-ramos', hoy: '2027-03-21' }, 'dia', [de('trepa', 3.3, -28.4, 103.4, -0.5)]),
+  otra('silencio', { turno: 'ss-silencio', hoy: '2027-03-26' }, 'dia', [de('escudo', 3.5, -22.4, 103.8, -0.5, QUIETO)]),
+  otra('lectura', { turno: 'lectura', hoy: '2027-04-23' }, 'dia', [de('hechicero', 3.5, -22.2, 103.6, -0.5, { p: [-22.2, 0.9, 103.6], pose: { vuela: 1 } })]),
+  otra('cruz', { turno: 'cruz', hoy: '2027-05-03' }, 'dia', [de('martillo', 3.7, -21.8, 103.6, -0.6)]),
+  otra('mananitas', { turno: 'm10-flores', hoy: '2027-05-10' }, 'dia', [de('garras', 3.3, -41.6, 104.4, 0.7, FLOR)]),
+  otra('pizza', { turno: 'pizza', hoy: '2027-05-22' }, 'dia', [de('cuernos', 3.5, -26.6, 103.4, -0.6)]),
+  otra('padre', { turno: 'p17-hombros', hoy: '2027-06-17' }, 'dia', [de('martillo', 3.7, -44.6, 108.6, 0.6)]),
+  otra('arbol', { turno: 'arbol', hoy: '2027-06-21' }, 'dia', [de('trepa', 3.3, -22.2, 103.6, -0.7)]),
+  otra('maestro', { turno: 'maestro', hoy: '2027-06-22' }, 'dia', [de('inventor', 3.4, -22.4, 103.6, -0.7)]),
+  otra('adorna', { turno: 'ag-adorna', hoy: '2027-08-05' }, 'dia', [], { trepa: { p: [-41.4, 5.7, 97.6], ry: 0.3 } }),
+  otra('baile', { turno: 'ag-plaza', hoy: '2027-08-05' }, 'noche', [de('rey', 3.7, -44.8, 108.8, 0.6)]),
+  otra('moneda', { turno: 'moneda', hoy: '2027-09-07' }, 'dia', [de('escudo', 3.5, -21.6, 102.4, -0.6)]),
+  otra('ahuachapan', { turno: 'ahuachapan', hoy: '2027-09-07' }, 'noche', [de('visor', 3.6, -25, 106.4, -0.5)]),
+  otra('antorcha', { turno: 'p14-antorcha', hoy: '2027-09-14' }, 'tarde', [de('armadura', 3.4, -29.8, 98.8, 0)]),
+  otra('farolitos', { turno: 'p14-farolitos', hoy: '2027-09-14' }, 'noche', [de('visor', 3.6, -49.2, 107.6, 0.6)]),
+  otra('desfile', { turno: 'desfile', hoy: '2027-09-15' }, 'dia', [de('escudo', 3.5, -44.6, 108.6, 0.6)]),
+  otra('patria', { turno: 'p15-plaza', hoy: '2027-09-15' }, 'dia', [de('escudo', 3.5, -22, 103.6, -0.6)]),
+  otra('cuelga', { turno: 'n1-cuelga', hoy: '2027-10-01' }, 'dia', [de('inventor', 3.4, -40, 103.4, 0.6)]),
+  otra('pinata', { turno: 'n1-pinata', hoy: '2027-10-01' }, 'dia', [de('martillo', 3.7, -44.6, 108.6, 0.6)]),
+  otra('dulces', { turno: 'n1-dulces', hoy: '2027-10-01' }, 'noche', [de('cuernos', 3.5, -44.6, 108.6, 0.6)]),
+  otra('cartas', { turno: 'cartas', hoy: '2027-10-09' }, 'dia', [], { trepa: { p: [-41.4, 5.7, 97.6], ry: 0.3 } }),
+  otra('difuntos', { turno: 'd-flores', hoy: '2026-11-01' }, 'dia', [de('rey', 3.7, -46.6, 108.8, 0.5, FLOR)]),
+  otra('velitas', { turno: 'd-velitas', hoy: '2026-11-02' }, 'noche', [de('hechicero', 3.5, -44.6, 108, 0.5, QUIETO)]),
+  otra('musicos', { turno: 'musicos', hoy: '2026-11-22' }, 'tarde', [de('martillo', 3.7, -22.6, 103.8, -0.5)]),
+  otra('cumple', { turno: 'cumple', hoy: '2027-04-12' }, 'tarde', [de('visor', 3.6, -44.6, 108.6, 0.6)]),
+  otra('meta', { meta: 'etapa', turno: 'tarde', hoy: '2027-06-08' }, 'tarde', [de('martillo', 3.7, -50.6, 102.8, 0.55), de('hechicero', 3.5, -44.6, 108.6, 0.5, { p: [-44.6, 0.9, 108.6], pose: { vuela: 1 } })]),
+];
+const TODOS = [...RATOS, ...FIESTAS, ...OTRAS];
+/** DICIEMBRE=1: los ratos de siempre con el árbol y el portal puestos, del 1 de diciembre al 6 de enero. */
+const EPOCA = process.env.DICIEMBRE ? { navidad: true, regalos: false, hoy: '2026-12-09' } : {};
+/** Quién se corre esas semanas, porque el techo del portal le taparía la cara: [x, z], o nada si ese rato descansa. En la app va en `aparta` (momentos.js). */
+const FUENTE = { x: -45.6, z: 104.2, ancho: 2.3, alto: 3 }, PORTAL = { x: -23.6, z: 107.6, ancho: 2.7, alto: 3.4 }, EN_DICIEMBRE = {
+  travesura: { globero: [-20.6, 103.4], osezno: [-28.1, 104.9] }, cartas: { globero: [-20.6, 103.4], maestra: [-28.1, 102] }, poda: { cartero: [-27.2, 101.4] }, trono: { globero: [-20.6, 103.4], maestra: [-28, 102.6] },
+  rasgadura: { cartero: null, panadera: [-28.1, 102.9], abuela: [-20.4, 104.4] }, fresca: { armadura: [-20.4, 103.6], escudo: [-28, 101.4] },
+};
 
 const toma = (r) => {
-  const osos = [...r.osos], cosas = [...(r.cosas ?? [])], lamparas = [];
+  const corre = (process.env.DICIEMBRE && EN_DICIEMBRE[r.id]) || {};
+  const osos = r.osos.flatMap((o) => (corre[o.quien] === null ? [] : corre[o.quien] ? [{ ...o, p: [corre[o.quien][0], o.p[1], corre[o.quien][1]] }] : [o])), cosas = [...(r.cosas ?? [])], lamparas = [];
   if (r.trepa) {
     const a = 2.7, { p, ry, duerme } = r.trepa, o = { quien: 'trepa', alto: a, p, ry, t: 1.3, fase: 0, manos: [{ en: [7, 10, 25], dedos: [-0.5, -0.5, 0.6], palma: [-0.8, 0, -0.6], polo: [40, 18, 10] }, { en: [7, 20, 25], dedos: [-0.5, 0.4, 0.6], palma: [-0.8, 0, -0.6], polo: [40, 24, 10] }], pose: { voltea: 1, sienta: 1, mira: duerme ? [0, 0] : [0.15, 0], mece: 0 } };
     osos.push(o); cosas.push({ que: r.foquitos ? 'foquitosR' : 'hiloR', con: [62], p: enMundo([0, -20, 25], o), s: 0.027 });
@@ -108,10 +154,10 @@ const toma = (r) => {
   if (r.aros) { const o = osos.find((q) => q.quien === r.aros); cosas.push({ que: 'anilloR', con: [21, 0.4, 1], p: enMundo([-46, 66, 46], o), r: [-0.1, -0.3, 0], s: 0.035 }, { que: 'anilloR', con: [14, 1.1, 1], p: enMundo([53, 72, 26], o), r: [-0.1, -0.2, 0], s: 0.035 }, { que: 'sombraR', con: [30, 0.5], p: [o.p[0], 0.43, o.p[2]], s: 0.035 }); }
   const mas = { t: r.t ?? 34, horas: r.horas, reparto: { sin: r.fiesta ? (r.sin ?? []) : ['tu', ...(r.sin ?? [])], quita: [], borra: [], sinAgujas: true, lamparas, osos, cosas } };
   // Entera, como la portada de la app: PORTADA=1920x1080 (o 780x1688, el teléfono).
-  if (process.env.PORTADA) { const [an, al] = process.env.PORTADA.split('x').map(Number); return { nombre: `dia-${r.id}`, an, al, dia: r.fiesta ?? { turno: r.turno }, foto: { altitud: 0.55, ...mas } }; }
+  if (process.env.PORTADA) { const [an, al] = process.env.PORTADA.split('x').map(Number); return { nombre: `dia-${r.id}`, an, al, dia: r.fiesta ?? { turno: r.turno, ...EPOCA }, foto: { altitud: 0.55, ...mas } }; }
   // Desde donde mira la app en un monitor, acercado a la plaza.
   const cerca = process.env.CERCA?.split(',').map(Number);
-  return { nombre: `dia-${r.id}`, an: 1440, al: 600, dia: r.fiesta ?? { turno: r.turno, ...(r.tiempo && { tiempo: r.tiempo }) }, foto: { ...mas, p: [0, 23.82, 220], o: cerca?.slice(0, 3) ?? r.mira?.slice(0, 3) ?? [-36.2, 5.4, 103], fov: cerca?.[3] ?? r.mira?.[3] ?? 8.6, cerca: 60, altitud: 1, sinBichos: true, ...(Array.isArray(r.faroles) && { faroles: r.faroles }) } };
+  return { nombre: `dia-${r.id}`, an: 1440, al: 600, dia: r.fiesta ?? { turno: r.turno, ...EPOCA, ...(r.tiempo && { tiempo: r.tiempo }) }, foto: { ...mas, p: [0, 23.82, 220], o: cerca?.slice(0, 3) ?? r.mira?.slice(0, 3) ?? [-36.2, 5.4, 103], fov: cerca?.[3] ?? r.mira?.[3] ?? 8.6, cerca: 60, altitud: 1, sinBichos: true, ...(Array.isArray(r.faroles) && { faroles: r.faroles }) } };
 };
 
 // ── La revisión: con los puestos que de verdad salieron en la foto ──
@@ -119,6 +165,19 @@ const OJOS = { monitor: [0, 23.82, 220], teléfono: [-102, 45, 200] };
 const revisa = (nombre, sitios) => {
   const yo = TODOS.find((r) => `dia-${r.id}` === nombre), cabe = yo.tope ?? 8, mios = toma(yo).foto.reparto.osos, mio = (q) => mios.some((o) => Math.hypot(o.p[0] - q.x, o.p[2] - q.z) < 0.1), hoy = [];
   const G = sitios.map(([, x, y, z, , alto]) => ({ x, y: Math.max(y, 0), z, alto })).filter((q) => q.alto > 1.7 && q.alto < 10 && q.x > -60 && q.x < -16 && q.z > 94 && q.z < 116), mal = { push: (m) => (par.some(mio) ? malos : hoy).push(m) }, malos = []; let par;
+  // La fuente: nadie se mete en ella, y la cara de quien queda detrás no la tapan ni el plato ni el agua.
+  for (const q of G) if (mios.some((o) => Math.hypot(o.p[0] - q.x, o.p[2] - q.z) < 0.1)) {
+    if (Math.hypot(q.x - FUENTE.x, q.z - FUENTE.z) < FUENTE.ancho + 0.7) malos.push(`(${q.x}, ${q.z}) se mete en la fuente`);
+    for (const [cual, O] of Object.entries(OJOS)) {
+      const l = Math.hypot(q.x - O[0], q.z - O[2]), lp = Math.hypot(FUENTE.x - O[0], FUENTE.z - O[2]), px = (x, z) => Math.atan2(x - O[0], O[2] - z) * 124, y = (h, a) => ((h - O[1]) / a) * 124;
+      if (lp < l && Math.abs(px(q.x, q.z) - px(FUENTE.x, FUENTE.z)) < FUENTE.ancho * 0.6 + 0.2 * q.alto && y(FUENTE.alto, lp) > y(q.y + q.alto * 0.58, l)) malos.push(`${cual}: la fuente tapa a (${q.x}, ${q.z})`);
+    }
+  }
+  if (process.env.DICIEMBRE) for (const q of G) for (const [cual, O] of Object.entries(OJOS)) {
+    // El techo del portal, visto desde cada cámara: la cara de quien queda detrás no lo toca.
+    const l = Math.hypot(q.x - O[0], q.z - O[2]), lp = Math.hypot(PORTAL.x - O[0], PORTAL.z - O[2]), px = (x, z) => Math.atan2(x - O[0], O[2] - z) * 124, y = (h, a) => ((h - O[1]) / a) * 124;
+    if (lp < l && Math.abs(px(q.x, q.z) - px(PORTAL.x, PORTAL.z)) < PORTAL.ancho + 0.27 * q.alto * 0.8 && y(PORTAL.alto, lp) > y(q.y + q.alto * 0.6, l)) (mios.some((o) => Math.hypot(o.p[0] - q.x, o.p[2] - q.z) < 0.1) ? malos : hoy).push(`${cual}: el portal tapa a (${q.x}, ${q.z})`);
+  }
   for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
     const [a, b] = par = [G[i], G[j]], d = Math.hypot(a.x - b.x, a.z - b.z), aire = a.alto > 3 && b.alto > 3 ? 2.2 : a.alto > 3 || b.alto > 3 ? 1.8 : 1.65, tope = Math.abs(a.y - b.y) > 2.4 ? 0 : aire;
     if (d < tope) mal.push(`muy juntos: (${a.x}, ${a.z}) y (${b.x}, ${b.z}), a ${d.toFixed(2)} m`);
@@ -135,19 +194,23 @@ const revisa = (nombre, sitios) => {
 
 // ── Los descansos: que ninguno de los ocho falte más de dos ratos seguidos ──
 const OCHO = ['panadera', 'abuela', 'cartero', 'maestra', 'globero', 'musico', 'osezna', 'osezno'], EN_CASA = { siesta: ['maestra'], 'tp-lluvia': ['musico'] };
+/** Los días, con los turnos que de verdad tiene la app (cielo.js y fechas-3d.js). Lo que no está en RATOS es de hoy, tal cual. */
 const DIAS = {
   'De lunes a viernes': 'cafe clases ciencias travesura paso siesta cartas trono rasgadura faroles martillo fresca',
   Sábado: 'cafe mercado sombra siesta poda trono rasgadura faroles martillo fresca',
-  'De lunes a viernes, con lluvia': 'cafe clases ciencias travesura paso siesta lluvia faroles martillo fresca',
+  Domingo: 'cafe misa voceador sombra siesta trompo mejenga pizarra martillo fresca',
+  'De lunes a viernes, con lluvia': 'cafe clases ciencias travesura paso siesta lluvia charcos martillo fresca',
+  'De lunes a viernes, sin escuela': 'cafe mananaLibre travesura sombra siesta cartas trono rasgadura faroles martillo fresca',
+  'Diciembre, de lunes a viernes': 'cafe mananaLibre travesura sombra siesta cartas trono rasgadura posada fresca',
 };
 /** Quién falta en un rato: a quien se saca y no se vuelve a poner, y a quien el guion de la app deja en casa. Los ratos que son de la app tal cual están completos. */
-const faltan = (id) => { const r = RATOS.find((q) => q.id === id); return r ? OCHO.filter((q) => ((r.sin ?? []).includes(q) || EN_CASA[r.turno]?.includes(q)) && !r.osos.some((o) => o.quien === q) && !(r.martillo && q === 'osezno')) : []; };
+const faltan = (id, dia = '') => { const r = RATOS.find((q) => q.id === id); return r ? OCHO.filter((q) => ((r.sin ?? []).includes(q) || EN_CASA[r.turno]?.includes(q) || (/^Dic/.test(dia) && EN_DICIEMBRE[id]?.[q] === null)) && (!r.osos.some((o) => o.quien === q) || (/^Dic/.test(dia) && EN_DICIEMBRE[id]?.[q] === null)) && !(r.martillo && q === 'osezno')) : []; };
 const descansos = () => {
   let mal = 0;
   for (const [dia, l] of Object.entries(DIAS)) {
-    const ratos = l.split(' '), seguidos = (q) => { let n = 0, m = 0; for (const id of [...ratos, ...ratos]) { n = faltan(id).includes(q) ? n + 1 : 0; m = Math.max(m, n); } return m; };
-    console.log(`${dia}, ratos que falta cada uno (y seguidos): ${OCHO.map((q) => `${q} ${ratos.filter((id) => faltan(id).includes(q)).length} (${seguidos(q)})`).join(' · ')}`);
-    for (const id of ratos) if (faltan(id).length) console.log(`  ${id}: descansa ${faltan(id).join(', ')}`);
+    const ratos = l.split(' '), seguidos = (q) => { let n = 0, m = 0; for (const id of [...ratos, ...ratos]) { n = faltan(id, dia).includes(q) ? n + 1 : 0; m = Math.max(m, n); } return m; };
+    console.log(`${dia}, ratos que falta cada uno (y seguidos): ${OCHO.map((q) => `${q} ${ratos.filter((id) => faltan(id, dia).includes(q)).length} (${seguidos(q)})`).join(' · ')}`);
+    for (const id of ratos) if (faltan(id, dia).length) console.log(`  ${id}: descansa ${faltan(id, dia).join(', ')}`);
     mal += OCHO.filter((q) => seguidos(q) > 2).length;
   }
   return mal;
@@ -155,9 +218,9 @@ const descansos = () => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(carpeta, { recursive: true });
-  const cuales = TODOS.filter((r) => !process.env.SOLO || r.id.match(process.env.SOLO));
-  const lista = process.env.CERCA || process.env.PORTADA ? join(carpeta, 'cerca.json') : join(aqui, 'tomas/remendado-dia.json');
-  await writeFile(lista, `[\n${TODOS.map((r) => JSON.stringify(toma(r))).join(',\n')}\n]\n`);
+  const cuales = TODOS.filter((r) => (process.env.SOLO ? r.id.match(process.env.SOLO) : !r.id.startsWith('f-'))), sitios = cuales.some((r) => r.id.startsWith('f-'));
+  const lista = process.env.CERCA || process.env.PORTADA || process.env.DICIEMBRE || sitios ? join(carpeta, 'cerca.json') : join(aqui, 'tomas/remendado-dia.json');
+  await writeFile(lista, `[\n${(sitios ? cuales : TODOS.filter((r) => !r.id.startsWith('f-'))).map((r) => JSON.stringify(toma(r))).join(',\n')}\n]\n`);
   const h = spawn(process.execPath, [join(aqui, 'remendado-osos.mjs'), 'postales', 'g-remendado', lista, carpeta], { env: { ...process.env, DONDE: '1', SOLO: `^dia-(${cuales.map((r) => r.id).join('|')})$` } });
   let t = ''; h.stdout.on('data', (d) => { t += d; }); h.stderr.on('data', (d) => process.stderr.write(d));
   await new Promise((s) => h.on('close', s));
