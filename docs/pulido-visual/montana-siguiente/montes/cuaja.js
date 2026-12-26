@@ -9,8 +9,8 @@ function cocidoDe(k) {
   for (let e = 0; e < 3; e++) { a = 0; for (let j = 0; j < n; j++) P[j * 3 + e] = (a += lee()) / fino; } for (let j = 0; j < n * 3; j++) N.push(((b[i++] << 24) >> 24) / 127);
   if (color) for (let j = 0; j < n * 3; j++) C.push((b[i++] / 255) ** 2); a = 0; for (let j = 0; j < m; j++) I.push((a += lee())); return { P, N, C, I, borde: color - 1 }; // los primeros `borde` llevan contorno
 }
-function cuaja(f, [x0, y0, z0, x1, y1, z1], h, flojo = 1.7) {
-  const hecho = cocidoDe(0); if (hecho) return hecho;
+function cuaja(f, [x0, y0, z0, x1, y1, z1], h, flojo = 1.7, cual = 0) {
+  const hecho = cocidoDe(cual); if (hecho) return hecho;
   const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, nz = Math.ceil((z1 - z0) / h) + 1, V = new Float32Array(nx * ny * nz).fill(9), B = 6, D = Math.sqrt(3) * (B / 2 + 1) * h * flojo, id = (i, j, k) => (k * ny + j) * nx + i;
   for (let c = 0; c < nz; c += B) for (let b = 0; b < ny; b += B) for (let a = 0; a < nx; a += B) {
     const m = f(x0 + (a + B / 2) * h, y0 + (b + B / 2) * h, z0 + (c + B / 2) * h), lejos = Math.abs(m) > D;
@@ -32,7 +32,7 @@ function cuaja(f, [x0, y0, z0, x1, y1, z1], h, flojo = 1.7) {
   // Cada punto se acerca a la superficie, y su normal sale de ella.
   const N = [], e = h * 0.35, g = (x, y, z) => { const a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e), l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l, l / (2 * e)]; };
   for (let i = 0; i < P.length; i += 3) { let q; for (let v = 0; v < 2; v++) { q = g(P[i], P[i + 1], P[i + 2]); const d = Math.max(-0.4 * h, Math.min(0.4 * h, f(P[i], P[i + 1], P[i + 2]) / Math.max(0.6, q[3]))); for (let u = 0; u < 3; u++) P[i + u] -= q[u] * d; } N.push(q[0], q[1], q[2]); }
-  globalThis.CUAJADO?.({ P, N, I }); return { P, N, I };
+  globalThis.CUAJADO?.({ P, N, I }, cual, h); return { P, N, I };
 }
 /** El cuerpo con el camino cavado: por arriba se le quita la peña que estorba; por abajo, su repisa. `medio`: medio ancho del camino. */
 function conRepisa(f, { medio = 1.75, alto = 5, grueso = 2.1, quieta = null } = {}) {
