@@ -197,6 +197,18 @@ mata(0, 44, 0, 19); mata(0, 78, 0, 18.4); for (const l of [-1, 1]) { mata(14.6 *
   /** Hojas recién cortadas, en el aire. `n`, cuántas; `s`, en qué segundo. */
   hojasR(n = 12, s = 0, r = 34) { const m = new Modelo(), V = ['#4f9a45', '#7cb552', '#3c8240']; for (let i = 0; i < n; i++) { const a = i * 2.39 + 0.5, u = (i * 0.37 + s * 0.6) % 1, q = r * (0.35 + 0.65 * u); m.esfera(1, V[i % 3], { x: Math.cos(a) * q, y: 26 * Math.sin(Math.PI * Math.min(1, u * 1.1)) - 30 * u * u, z: Math.sin(a) * q * 0.7, sx: 3, sy: 0.6, sz: 1.8, rz: a + s * 3 + i, rx: i, n: 7, m: 5 }); } return malla(m); },
   /** La llave del de la armadura. Se agarra por el origen. */
+  /** Una carta de las que van por el aire: grande y con su orilla de colores, para que se vea desde la portada. */
+  sobreR() {
+    const m = new Modelo(), W = 34, H = 23, C = ['#c9402c', '#2f6fb0'];
+    m.bloque(W, H, 1.5, '#fffaf0', { r: 0.7 });
+    m.sin(() => {
+      for (let i = 0; i < 8; i++) for (const s of [-1, 1]) m.bloque(W / 8 - 0.9, 2.5, 1.9, C[i % 2], { x: (i - 3.5) * (W / 8), y: s * (H / 2 - 1.3), r: 0.3 });
+      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) m.bloque(2.5, (H - 5) / 4 - 0.9, 1.9, C[(i + (s > 0 ? 0 : 1)) % 2], { x: s * (W / 2 - 1.3), y: (i - 1.5) * ((H - 5) / 4), r: 0.3 });
+      for (const s of [-1, 1]) m.tubo([[s * 13.6, 7.4, 1], [0, -1.4, 1.1]], 0.5, '#d3b98a', { n: 5, tramos: 2 });
+    });
+    m.cil(3.4, 3.7, 1.4, '#c9402c', { y: -1.4, z: 1.2, rx: Math.PI / 2, n: 18 });
+    return malla(m);
+  },
   llaveR() { const m = new Modelo(), A = Modelo.metal('#5d666f', '#9aa4ad', '#c4ccd2', '#ffffff'); m.bloque(3.4, 26, 1.8, A, { y: 4, r: 0.6 }).torno([[2.2, -1.2], [4.4, -1.2], [4.4, 1.2], [2.2, 1.2]], A, { y: -10.6, rx: Math.PI / 2, n: 18 }); for (const l of [-1, 1]) m.en({ x: 3.6 * l, y: 20.6, rz: -0.34 * l }, () => m.bloque(3, 8.4, 2, A, { r: 0.7 })); m.bloque(8, 4, 2, A, { y: 17, r: 0.8 }); return malla(m); },
   /** El hilo del que trepa: del origen hacia arriba, con sus nuditos. */
   hiloR(largo = 60) { const m = new Modelo(); m.tubo([[0, 0, 0], [0.3, largo * 0.5, 0], [0, largo, 0]], 0.62, '#fbf7ec', { n: 6, tramos: 12 }); for (let y = 7; y < largo; y += 11) m.torno([[0.5, -0.9], [1.15, 0], [0.5, 0.9]], '#e9e2cf', { y, n: 8 }); return malla(m); },

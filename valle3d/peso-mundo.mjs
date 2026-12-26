@@ -2,7 +2,8 @@
 // y lo que tarda en armarse, a 1920, 390 y 844 × 390, en un día corriente, en las fiestas con el pueblo lleno y con lluvia. El tope son 320 llamadas.
 //   node peso-mundo.mjs [mundo…]      sin nombres, el de siempre y todos los demás
 //   UNO=1 node peso-mundo.mjs [mundo…]    (667) y además cada lugar de la orilla, uno por uno
-//   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en tres fechas y dos pantallas: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
+//   DIA=uvas,meta node peso-mundo.mjs [mundo…]   solo los días que lleven eso en el nombre
+//   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en cinco fechas y dos pantallas: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -20,12 +21,15 @@ const DIAS = {
   noche: { hora: 'noche', dia: { hoy: '2027-06-10', turno: '' } },
   Nochebuena: { hora: 'noche', dia: { hoy: '2026-12-24', turno: '', navidad: true, gala: 'navidad' } },
   'Nochebuena, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-12-24', turno: 'nb-cena', navidad: true, gala: 'navidad', pueblo: lleno } },
+  'las doce uvas, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-12-31', turno: 'f31-espera', navidad: true, gala: 'navidad', pueblo: lleno } },
+  'una meta, pueblo lleno': { hora: 'dia', dia: { hoy: '2027-06-10', turno: '', meta: 'principal', pueblo: lleno } },
   'agosto, pueblo lleno': { hora: 'dia', dia: { hoy: '2026-08-05', turno: 'ag-plaza', gala: 'agosto', pueblo: lleno } },
   'farolitos, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-09-14', turno: 'p14-farolitos', gala: 'patria', pueblo: lleno } },
   'difuntos, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-11-01', turno: 'calabiuza', gala: 'difuntos', pueblo: lleno } },
   'pueblo lleno y lluvia': { hora: 'dia', dia: { hoy: '2027-06-10', turno: '', pueblo: lleno, tiempo: { lluvia: 1, gris: 1, charcos: 0.5 } } },
 };
-if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'agosto, pueblo lleno'].includes(k)) delete DIAS[k];
+if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'agosto, pueblo lleno', 'las doce uvas, pueblo lleno', 'una meta, pueblo lleno'].includes(k)) delete DIAS[k];
+if (process.env.DIA) for (const k of Object.keys(DIAS)) if (!process.env.DIA.split(',').some((q) => k.includes(q))) delete DIAS[k];
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
 import { LUGARES as HAY } from './lago.js';
@@ -91,10 +95,10 @@ try {
     console.log(`\n${an} × ${al}`);
     for (const n of Object.keys(DIAS)) for (const [i, m] of quienes.entries()) {
       const q = salen[i][j][n];
-      if (VIVO) { console.log(`  ${n.padEnd(25)} ${(m || 'valle').padEnd(8)} ${q.media[0].toFixed(0).padStart(4)} llamadas  ${(q.media[1] / 1e6).toFixed(2)} M triángulos   el peor cuadro, ${q.peor[0]} y ${(q.peor[1] / 1e6).toFixed(2)} M${q.faltan ? `   (faltaban ${q.faltan} piezas por aligerar)` : ''}`); continue; }
+      if (VIVO) { console.log(`  ${n.padEnd(27)} ${(m || 'valle').padEnd(8)} ${q.media[0].toFixed(0).padStart(4)} llamadas  ${(q.media[1] / 1e6).toFixed(2)} M triángulos   el peor cuadro, ${q.peor[0]} y ${(q.peor[1] / 1e6).toFixed(2)} M${q.faltan ? `   (faltaban ${q.faltan} piezas por aligerar)` : ''}`); continue; }
       if (q.calls > 320) pasa++;
-      console.log(`  ${n.padEnd(25)} ${(m || 'valle').padEnd(6)} ${String(q.calls).padStart(4)} llamadas  ${(q.triangles / 1e6).toFixed(2)} M triángulos  ${(q.bytes / 1e6).toFixed(0)} MB de formas`);
-      for (const [k, [c, t, donde]] of Object.entries(q.otros)) if (c) { if (c > 320) pasa++; console.log(`    ${k.padEnd(23)} ${(m || 'valle').padEnd(6)} ${String(c).padStart(4)} llamadas  ${(t / 1e6).toFixed(2)} M triángulos  ${donde}`); }
+      console.log(`  ${n.padEnd(27)} ${(m || 'valle').padEnd(6)} ${String(q.calls).padStart(4)} llamadas  ${(q.triangles / 1e6).toFixed(2)} M triángulos  ${(q.bytes / 1e6).toFixed(0)} MB de formas`);
+      for (const [k, [c, t, donde]] of Object.entries(q.otros)) if (c) { if (c > 320) pasa++; console.log(`    ${k.padEnd(25)} ${(m || 'valle').padEnd(6)} ${String(c).padStart(4)} llamadas  ${(t / 1e6).toFixed(2)} M triángulos  ${donde}`); }
     }
   }
   if (process.env.UNO) for (const [j, [an]] of PANTALLAS.entries()) for (const [i, m] of quienes.entries()) for (const [id, [c, t]] of Object.entries(salen[i][j].corriente.uno)) console.log(`  ${an} ${(m || 'valle').padEnd(9)} ${id.padEnd(12)} ${c} llamadas  ${(t / 1e6).toFixed(2)} M`);

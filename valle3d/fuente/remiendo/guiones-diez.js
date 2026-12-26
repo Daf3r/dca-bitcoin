@@ -5,7 +5,6 @@ import { paseo, suelo } from './camina.js';
 import { TOMA as V } from './gestos.js';
 import { mezcla, paso, tope } from './util.js';
 import { PISO } from './pueblo.js';
-import { papel } from './utileria.js';
 import { COSAS } from './cosas-diez.js';
 import { fiestas } from './fiestas-diez.js';
 import { aros, brilla, destello, hebra, hojas, llama, porDonde, rasgadura, rayo, relampago } from './luces-diez.js';
@@ -121,7 +120,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
   const PROFE = { p: [-41.2, PISO, 103.2], ry: 0.75, alto: 3.4 }, PIZARRA = [[-36.35, 3.35, 102.75], [-35.55, 2.95, 102.7]].map((en) => ({ lado: 1, firme: 1, en: aMedidas(en, PROFE), via: [[-39.6, 3.3, 104.2], [-38.6, 4.7, 104.4], [-37.2, 4.6, 103.7]].map((w) => aMedidas(w, PROFE)), dedos: [0.93, 0.1, 0.35], palma: [0.2, -0.3, 0.93] }));
 
   // ── El paso de los oseznos: cruzan juntos y a la vuelta siguiente vuelven. ──
-  const CRUCE = [[-27.9, 101.5], [-30.4, 101.7], [-33.6, 102.4], [-36.6, 103.4], [-39, 103.9], [-41.6, 104.4]], ANDEN = { osezna: [-28, -38.9], osezno: [-30.4, -41.2] };
+  const CRUCE = [[-27.9, 101.5], [-30.4, 101.7], [-33.6, 102.4], [-36.6, 103.4], [-39, 103.9], [-41.6, 104.4]], ANDEN = { osezna: [-28.6, -38.9], osezno: [-31, -41.2] };
   const enX = (x) => { let i = 1; while (i < CRUCE.length - 1 && CRUCE[i][0] > x) i++; const a = CRUCE[i - 1], b = CRUCE[i]; return [x, mezcla(a[1], b[1], (x - a[0]) / (b[0] - a[0]))]; };
   const CRUZA = Object.fromEntries(Object.entries(ANDEN).map(([q, [a, b]]) => { const l = [enX(a), ...CRUCE.filter(([x]) => x < a - 0.3 && x > b + 0.3), enX(b)]; return [q, [paseo(l, 1.55), paseo([...l].reverse(), 1.55)]]; }));
   const PASO = 40, ALZA = 2.2, SALEN = 3.6;
@@ -206,13 +205,13 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
     paso: () => ({
       fuera: ['globero'],
       estan: {
-        escudo: [-34, 104.9, 0.62, (t) => { const [u, n] = ciclo(t, PASO), k = entre(u, ALZA - 0.9, ALZA + 0.1, 13.6, 14.8), v = entre(u, 15, 15.5, 16.4, 17.1), m = tope((u - SALEN - 0.4) / 8), l = ((n % 2) + 2) % 2 ? 1 - m : m; return { manos: [[P.cae, P.para, k], [P.escudoBajo, P.escudo, k]], gira: k * mezcla(0.35, -0.85, l) - 0.2 * (1 - k), baja: 1.1 * v, mece: 0.2 * (1 - k) * sin(t * 0.9) }; }, SUYO],
-        osezna: [-28, 101.5, -0.55, cruza('osezna', 0)], osezno: [-30.4, 101.7, -0.55, cruza('osezno', 0.25)],
-        panadera: [-25.5, 104.3, -0.75, (t) => { const [u] = ciclo(t, PASO), k = entre(u, 6, 7, 12, 13); return { manos: [P.manubrio, P.manubrio], gira: -0.25 - 0.2 * k, baja: 0.6 * entre(u, 15.4, 15.9, 16.6, 17.2), mece: 0.2 * sin(t * 0.8) }; }],
+        escudo: [-34.6, 104.9, 0.62, (t) => { const [u, n] = ciclo(t, PASO), k = entre(u, ALZA - 0.9, ALZA + 0.1, 13.6, 14.8), v = entre(u, 15, 15.5, 16.4, 17.1), m = tope((u - SALEN - 0.4) / 8), l = ((n % 2) + 2) % 2 ? 1 - m : m; return { manos: [[P.cae, P.para, k], [P.escudoBajo, P.escudo, k]], gira: k * mezcla(0.35, -0.85, l) - 0.2 * (1 - k), baja: 1.1 * v, mece: 0.2 * (1 - k) * sin(t * 0.9) }; }, SUYO],
+        osezna: [-28.6, 101.6, -0.55, cruza('osezna', 0)], osezno: [-31, 101.9, -0.55, cruza('osezno', 0.25)],
+        panadera: [-22.7, 104.3, -0.75, (t) => { const [u] = ciclo(t, PASO), k = entre(u, 6, 7, 12, 13); return { manos: [P.manubrio, P.manubrio], gira: -0.25 - 0.2 * k, baja: 0.6 * entre(u, 15.4, 15.9, 16.6, 17.2), mece: 0.2 * sin(t * 0.8) }; }],
         maestra: [-44.2, 101.4, 0.8, (t) => { const [u, n] = ciclo(t, PASO), k = entre(u, 3, 3.6, 12.4, 13.2); return { manos: [P.cae, [P.cae, V.junta, 1 - k]], saluda: k, brazo: 1, gira: ((n % 2) + 2) % 2 ? 0.1 : 0.25, mece: 0.25 * sin(t * 1.1) }; }],
-        cartero: [-21.2, 102.8, -0.6, (t) => ({ gira: -0.2 + 0.2 * sin(t * 0.3), mece: 0.25 * sin(t * 0.9) }), SUYO], abuela: sombra.estan.abuela,
+        cartero: [-18.7, 102.8, -0.6, (t) => ({ gira: -0.2 + 0.2 * sin(t * 0.3), mece: 0.25 * sin(t * 0.9) }), SUYO], abuela: sombra.estan.abuela,
       },
-      saca: () => [pieza('bicipan', bicipan, -27.6, PISO, 106, PI)],
+      saca: () => [pieza('bicipan', bicipan, -24.8, PISO, 106, PI)],
       lleva: () => [...sombra.lleva(), lleva('escudo', 'escudo', 1, () => { const o = COSAS.escudoR(); o.position.set(2, 2, 9); return o; }, P.escudo)],
     }),
     // De 12:30 a 14:00: lo de siempre, y el que trepa dormido de cabeza. Su hilo se mece con la hamaca.
@@ -223,19 +222,19 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
     // De 14:00 a 16:00, de lunes a viernes: cada minuto el cartero le alcanza una carta para las torres. Él sube, se pierde entre las hojas y vuelve con las manos vacías.
     torres: () => {
       const L = RAMA.torres, donde = (u) => (u < 20 ? 1 - tope((u - 9.6) / 4.6) : tope((u - 24) / 4.6)), K = {}, M = 60, da = 7.6, pide = (u) => entre(u, 5.4, 7, 8.6, 9.6);
-      const carta = (q, lado, toma) => { const o = lleva(q, 'carta', lado, () => { const p = papel(); p.position.y = 12; p.scale.setScalar(0.8); return p; }, toma); K[q] = o; return o; };
+      const carta = (q, lado, toma) => { const o = lleva(q, 'carta', lado, () => { const p = COSAS.sobreR(); p.position.y = 13; return p; }, toma); K[q] = o; return o; };
       return {
         fuera: ['panadera'],
         estan: {
-          osezna: trompo.estan.osezna, osezno: trompo.estan.osezno, abuela: [-40, 101.6, 0.35, ...trompo.estan.abuela.slice(3)],
+          osezna: [-28.5, 105.4, -0.95, ...trompo.estan.osezna.slice(3)], osezno: trompo.estan.osezno, abuela: [-40, 101.6, 0.35, ...trompo.estan.abuela.slice(3)],
           cartero: [-32.2, 98.8, -0.3, (t) => { const [u] = ciclo(t, M), saca = entre(u, 1.4, 2.2, 2.9, 4.2), k = entre(u, 3, 4.6, 8, 9.2), adios = entre(u, 10.4, 11, 13, 13.8), alza = max(k, 0.7 * entre(u, 9, 10, 15, 17)); return { manos: [{ capas: [[P.cae, 1], [P.bolsa, saca], [P.alcanza, k]] }, P.cae], cielo: 0.75 * alza, gira: -0.3 * alza - 0.25 * saca, saluda: adios, brazo: -1, baja: 0.3 * saca, mece: 0.25 * sin(t * 0.9) }; }],
-          maestra: [-27.6, 102, -0.4, (t) => juntas(t, 1, { cielo: 0.4 * entre(ciclo(t, M)[0], 9, 10, 14, 15), gira: -0.2 })], globero: [-23.4, 101.8, -0.4, (t) => ({ mece: 0.3 * sin(t * 0.9), cielo: 0.3 * entre(ciclo(t, M)[0], 9.6, 10.6, 14, 15) }), SUYO],
+          maestra: [-26.7, 102, -0.4, (t) => juntas(t, 1, { cielo: 0.4 * entre(ciclo(t, M)[0], 9, 10, 14, 15), gira: -0.2 })], globero: [-23.4, 101.8, -0.4, (t) => ({ mece: 0.3 * sin(t * 0.9), cielo: 0.3 * entre(ciclo(t, M)[0], 9.6, 10.6, 14, 15) }), SUYO],
           trepa: [L.x, L.z, L.ry, (t, s) => {
             const [u] = ciclo(t, M), e = (bajado = donde(u)), k = pide(u), va = cuelga(s, L, e, 0.035 * sin(t * 1.3) * e + 0.1 * entre(u, 6.2, 7.3, 8, 9.2)), lleva1 = entre(u, da, da + 0.1, 20, 20.1), hola = entre(u, 30, 30.6, 33, 33.8), m = trepando(e * (L.hojas[1] - L.y));
             return { ...DEL_HILO, manos: [va && !lleva1 ? m[0] : { capas: [[P.hiloA, 1], [P.saluda, 0.9 * hola * (0.8 + 0.2 * sin(t * 7))], [P.recibe, k], [P.guardaCarta, lleva1 * paso(da + 0.7, da + 1.8, u)]] }, va ? m[1] : P.hiloB], gira: 0.25 * k + 0.2 * sin(t * 0.4) * (1 - k) };
           }, { ...SUYO, y: L.y, aire: porSuHilo(L) }],
         },
-        aparta: { globero: [-20.6, 103.4], maestra: [-28.1, 102] },
+        aparta: { globero: [-20.6, 103.4], maestra: [-26.9, 102] },
         saca: trompo.saca, lleva: () => [carta('cartero', 0, P.alcanza), carta('trepa', 0, P.guardaCarta)], mueve: trompo.mueve,
         // La carta está en una patita o en la otra: cambia de dueño cuando las dos se juntan.
         ve(t, viaje) { const [u] = ciclo(t, M); if (K.cartero) { K.cartero.children[0].visible = u > 2.5 && u < da; K.trepa.children[0].visible = u >= da && u < 19; if (!viaje) de.trepa.obj.visible = donde(u) > 0.001; } },
@@ -313,7 +312,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
         }, { ...SUYO, aire: volando }],
         // La encontró él: se asusta, da un paso atrás y luego no le quita los ojos de encima.
         osezno: [-42, 106.9, 0.85, (t, s) => { const [u] = rasga(t), a = susto(u), k = vivas(u), at = entre(u, 0.4, 1, 7.7, 8.7); s.obj.position.x -= 0.62 * at; s.obj.position.z += 0.24 * at; return { anda: 0.55 * (entre(u, 0.4, 0.5, 0.75, 0.9) + entre(u, 7.6, 7.8, 8.6, 8.8)), zanco: -at * 0.5, manos: k > 0.02 ? undefined : [[V.junta, V.boca, a], [V.junta, V.boca, a]], cielo: 0.55 * asombro(u), baja: 0.6 * a, brinca: k > 0.5 ? brinco(u, 9.4, 11.2) : 0, saluda: 0.9 * k, brazo: 0, mece: 0.4 * sin(t * 1.4) * (1 - a), gira: 0.2 * asombro(u) }; }],
-        osezna: [-29.6, 106.6, -0.9, mirando(-0.4, 0, (t) => ({ manos: [V.junta, V.junta], mece: 0.4 * sin(t * 1.5) }))], abuela: [-21, 104.8, -0.6, mirando(-0.5, 1)], panadera: [-27.4, 103.6, -0.5, mirando(-0.6, 2, (t) => ({ mece: 0.25 * sin(t), toma: 1 })), SUYO], cartero: [-23.7, 104.2, -0.7, mirando(-0.5, 0.6)],
+        osezna: [-28.5, 106.4, -0.9, mirando(-0.4, 0, (t) => ({ manos: [V.junta, V.junta], mece: 0.4 * sin(t * 1.5) }))], abuela: [-21, 104.8, -0.6, mirando(-0.5, 1)], panadera: [-26.6, 103.2, -0.5, mirando(-0.6, 2, (t) => ({ mece: 0.25 * sin(t), toma: 1 })), SUYO], cartero: [-23.7, 104.2, -0.7, mirando(-0.5, 0.6)],
         globero: [-51, 102.8, 0.7, mirando(0.4, 1.2, (t) => ({ mece: 0.3 * sin(t * 0.9), toma: 1 })), SUYO],
       },
       aparta: { cartero: null, panadera: [-28.1, 102.9], abuela: [-20.4, 104.4] },

@@ -1,9 +1,9 @@
 // (667) El alfiletero: una loma de terciopelo con alfileres altos como árboles. Las puntas van siempre hacia adentro; el que hace de banca tiene la suya clavada en un cojín. «Tú» se deja
-// caer de espaldas, la loma se hunde con él y el sombrero se le resbala hacia atrás, así que se le ve toda la cara.
+// caer de espaldas y la loma se hunde con él. El sombrero se queda puesto y se le ve toda la cara.
 import * as T from 'three';
 import { lamina } from '../enseres-ano.js';
 import { TOMA } from '../gestos.js';
-import { arranca, mezcla, paso, tope } from '../util.js';
+import { mezcla, paso, tope } from '../util.js';
 import { botonGrande, carreteDeLuz, hebra, ORO } from './hilo-suelto.js';
 import { ACERO, anda, gira } from './pasos.js';
 
@@ -17,8 +17,8 @@ export const alfiletero = {
     const a = anda(w, [[0.3, 2.0, de, ECHADO], [9.6, 11.2, ECHADO, de]]);
     const cae = paso(2.75, 3.3, w) ** 1.6, sale = paso(8.3, 9.1, w), k = cae * (1 - sale), reb = w > 3.3 && w < 8.3 ? exp(-(w - 3.3) * 2.1) * sin((w - 3.3) * 8.5) : 0;
     const ry = w < 2 ? gira(0.55, a.ry ?? 0.55, paso(0.3, 0.75, w)) : w < 9.6 ? gira(a.ry, 0, paso(2.0, 2.65, w)) : gira(gira(0, a.ry ?? 0, paso(9.6, 10.0, w)), 0.55, paso(11.1, 12, w));
-    const pat = paso(3.6, 4.0, w) * (1 - paso(6.4, 7.0, w)), gozo = paso(3.0, 3.5, w) * (1 - paso(9.0, 9.6, w)); // las dos manos arriba: al pararse, son las que se acomodan el sombrero
-    return { x: a.x, z: a.z, ry, rx: CAE * k + 0.11 * reb - 0.05 * paso(8.2, 8.5, w) * (1 - sale), hunde: k, atras: arranca(tope((w - 2.95) / 0.75), 0.15, 0.5) * (1 - paso(8.75, 9.35, w)) + 0.09 * reb, pose: { anda: max(a.anda, 0.9 * pat), zanco: a.anda ? a.zanco : (w - 3.6) * 1.25, saluda: gozo, agacha: max(gozo, k), brazo: 0, baja: 1.7 * k, mece: 0.3 * k * sin(w * 2) } };
+    const pat = paso(3.6, 4.0, w) * (1 - paso(6.4, 7.0, w)), gozo = paso(3.0, 3.5, w) * (1 - paso(9.0, 9.6, w)); // las dos manos arriba
+    return { x: a.x, z: a.z, ry, rx: CAE * k + 0.11 * reb - 0.05 * paso(8.2, 8.5, w) * (1 - sale), hunde: k, pose: { anda: max(a.anda, 0.9 * pat), zanco: a.anda ? a.zanco : (w - 3.6) * 1.25, saluda: gozo, agacha: max(gozo, k), brazo: 0, baja: 1.7 * k, mece: 0.3 * k * sin(w * 2) } };
   },
   haz(c) {
     const { m, v } = c, L = LOMA, y0 = c.y(L.x, L.z + 4.6) - 0.35, NU = 72, NV = 20, P0 = [], col = [], ix = [], K = new T.Color(), K2 = new T.Color();
@@ -55,9 +55,9 @@ export const alfiletero = {
       m.torno([[0.86, 0], [1.0, 0.2], [0.98, 0.52], [0.72, 0.86], [0.3, 1.0], [0, 0.98]], VINO, { x: x0 - 0.1, y: ya - 0.08, z, n: 40 }).cil(0.18, 0.18, 0.07, ORO, { x: x0 - 0.1, y: ya + 0.93, z, n: 12 }); }
     c.oso('osezna', -5.6, 4.9, { alto: 1.95, ry: 0.75, guarda: true, t: 1.2, pose: { cielo: 0.5, manos: [null, TOMA.senala] } });
   },
-  /** El sombrero va en su propio hueso: sigue a la cabeza y, al caer de espaldas, se resbala hacia atrás y queda contra el terciopelo, con la cara libre. */
-  lleva(s, g) {
-    const k = g?.atras ?? 0, cab = s.huesos[2]; cab.updateMatrix();
-    M1.copy(cab.matrix).multiply(M2.makeTranslation(0, 78 - 49 - 9 * k, -20 - 3 * k)).multiply(M2.makeRotationX(-1.36 * k)).multiply(M2.makeTranslation(0, 12 - 78, 20)); M1.decompose(s.suelto.position, s.suelto.quaternion, ESCALA);
+  /** El sombrero va en su propio hueso, pegado a la cabeza: se queda puesto también al caer de espaldas. */
+  lleva(s) {
+    const cab = s.huesos[2]; cab.updateMatrix();
+    M1.copy(cab.matrix).multiply(M2.makeTranslation(0, -37, 0)).decompose(s.suelto.position, s.suelto.quaternion, ESCALA);
   },
 };

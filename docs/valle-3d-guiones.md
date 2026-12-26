@@ -474,7 +474,7 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 | 4:30 a 7:00 | `primercafe` | `garras` (−40, 103.6) | Toma café aparte. Cada 19 s la osezna lo saluda y él alza la taza dos dedos | La maestra |
 | 9:00 a 10:30, con escuela | `ciencias` | `inventor` (−41.2, 103.2) | Enseña sin moverse: el brazo pasa por encima de la osezna y llega a la pizarra. Dos cosas distintas, cada 14 s | El cartero y el músico |
 | 10:30 a 11:30 | `travesura` | `disfraz` (−30.6, 103), junto a la panadera (−34.6, 103) | Dos panaderas. Cada 24 s ella voltea, él se hace el distraído y el osezno lo señala | La abuela y la osezna |
-| 11:30 a 12:30, con escuela | `paso` | `escudo` (−34, 104.9) | Alza el escudo, la bicicleta del pan espera y cruzan los oseznos. Cada 40 s; a la vuelta, regresan | El globero |
+| 11:30 a 12:30, con escuela | `paso` | `escudo` (−34.6, 104.9) | Alza el escudo, la bicicleta del pan espera y cruzan los oseznos. Cada 40 s; a la vuelta, regresan | El globero |
 | 12:30 a 14:00 | `siesta` | `trepa`, colgado de la ceiba | Duerme de cabeza; su hilo se mece con la hamaca | Los de hoy |
 | 14:00 a 16:00, lunes a viernes | `torres` | `trepa`, bajo la rama de la derecha | Cada minuto el cartero le da una carta para las torres del fondo; sube, se pierde entre las hojas y vuelve sin ella | La panadera |
 | 14:00 a 16:00, sábados | `poda` | `garras` (−32.4, 105.2) | Poda dos setos con forma de osito; a uno le falta una oreja | La maestra y la panadera |

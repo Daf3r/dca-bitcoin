@@ -54,10 +54,8 @@ function hoja(m, c) {
   m.bloque(17, 25, 0.7, c, { r: 0.25 });
   m.sin(() => { m.bloque(11, 1.7, 0.3, '#7a4324', { y: 8.6, z: 0.5, r: 0.1 }); for (let i = 0; i < 4; i++) m.bloque(i === 3 ? 7 : 12, 0.9, 0.3, '#bfae92', { x: i === 3 ? -2.5 : 0, y: 5 - i * 2.6, z: 0.5, r: 0.1 }); });
 }
-/** Suelta (666): así quien solo quiere una carta no se lleva lo demás. */
-export function papel() { const m = new Modelo(); hoja(m, '#fff6e2'); return malla(m); }
 export const UTILERIA = {
-  papel,
+  papel() { const m = new Modelo(); hoja(m, '#fff6e2'); return malla(m); },
   telescopio,
   /** Se sostiene por los dos lados. */
   abaco() {

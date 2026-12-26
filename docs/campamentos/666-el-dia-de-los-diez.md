@@ -10,7 +10,7 @@ Lote 21, PR C. Trece ratos en la plaza, uno en el andén y dos en la montaña. Q
 | `oficios-diez.js` | El tren, el taller y la palma |
 | `guiones-mundo.js` | A qué hora toca cada rato. Va en la portada, porque se decide antes de bajar lo demás |
 
-**En imagen**: [cada uno a su hora, de cerca](../pulido-visual/666/los-diez-en-la-app.webp) y [desde la portada a 1920](../pulido-visual/666/los-diez-desde-la-portada.webp).
+**En imagen**: [cada uno a su hora, de cerca](../pulido-visual/666/los-diez-en-la-app.webp) y [desde la portada a 1920](../pulido-visual/666/los-diez-desde-la-portada.webp). La rasgadura, de que se abre a que la cose: [ocho cuadros](../pulido-visual/666/la-rasgadura.webp).
 
 ## Lo que no se nota y conviene no romper
 - **El que trepa cuelga siempre de algo.** En las posturas aprobadas, el hilo salía del aire: la ceiba tiene aquí una rama más (`aldea.js: ramaAlta`) y la siesta se corrió dos metros. En la plaza sube y baja por su hilo; en la montaña llega meciéndose desde detrás del cerro, y el hilo largo se recoge cuando ya tiene el corto.

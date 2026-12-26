@@ -7,7 +7,7 @@ Lote 21, PR C. El mundo remendado deja de caminar por los lugares de otro mapa: 
 ## Las seis paradas y los dos hitos
 | Clase | Lugar | Qué hace «Tú» |
 |---|---|---|
-| Descanso | **El alfiletero** | Se deja caer de espaldas y la loma de terciopelo se hunde con él. El sombrero se le va hacia atrás: se le ve la cara |
+| Descanso | **El alfiletero** | Se deja caer de espaldas y la loma de terciopelo se hunde con él. El sombrero se queda puesto y se le ve la cara |
 | Oficio | **El telar de los puentes** | Se pasa la lanzadera, de mano a mano, con el carpintero |
 | Viaje | **La parada de los dos relojes** | Mete la mano en el bastidor y la saca con nieve |
 | Animales | **La gata y su ovillo** | Se sienta en un carrete y un gatito se le sube al lado. La gata respira y no despierta |
