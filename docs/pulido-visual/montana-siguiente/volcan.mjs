@@ -5,6 +5,7 @@ import { LUGARES } from './volcan-lugares.mjs';
 import { orillaDelVolcan } from './volcan-orilla.mjs';
 import { fiestasEnElVolcan } from './volcan-fiestas.mjs';
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
+import { CASAS } from './volcan-casas.mjs';
 /** La tierra del volcán: por fuera, rojiza y poca; por dentro (`a`), la pared pintada en capas, con el musgo y los helechos que cuelgan donde baja el agua. */
 const TIERRA_ROJA = (dentro) => ({
   musgo: '0.', talla: 'roca*.7',
@@ -181,6 +182,8 @@ export const volcanes = (V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, T
   if (!process.env.PUEBLO_DE_HOY) for (const k of 'abc') for (const [f, l] of Object.entries(PUEBLO(cambia, lee))) V[`m-volcan-${k}`][f] = [...(V[`m-volcan-${k}`][f] ?? []), ...l];
   // Los sitios del Modo ambiental, ya con el diseño de este mapa: solo en la que se escogió. Con `SITIOS_DE_HOY=1`, sin ellos.
   if (!process.env.SITIOS_DE_HOY) for (const [f, l] of Object.entries(LUGARES({ cambia, entre, lee }))) V['m-volcan-c'][f] = [...(V['m-volcan-c'][f] ?? []), ...l];
+  // El pueblo cafetalero de montaña: teja con musgo, fachadas pintadas, balcón, iglesia sobre basalto y beneficio. Con `CASAS_DE_ANTES=1`, sin eso.
+  if (!process.env.CASAS_DE_ANTES) for (const [f, l] of Object.entries(CASAS({ pares: (l) => (t) => l.reduce((q, [de, a]) => cambia(q, de, a), t), lee }))) V['m-volcan-c'][f] = [...(V['m-volcan-c'][f] ?? []), ...l];
   // La orilla: los ocho lugares del paseo. Con `ORILLA_DE_HOY=1`, los de hoy.
   if (!process.env.ORILLA_DE_HOY) for (const [f, l] of Object.entries(orillaDelVolcan({ pares: (l) => (t) => l.reduce((q, [de, a]) => cambia(q, de, a), t), entre, cambia, lee }))) V['m-volcan-c'][f] = [...(V['m-volcan-c'][f] ?? []), ...l];
   // Las seis fiestas. Con `FIESTAS_DE_HOY=1`, las de hoy.

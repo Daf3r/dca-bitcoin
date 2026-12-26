@@ -4,7 +4,9 @@ const trae = (t, nombres) => { const L = t.split('\n'), R = []; for (const n of 
 /** El árbol redondo de la plaza le tapaba el de Navidad: pasa al otro lado de la curva, como en el reino y en las islas, con sus pericos. */
 const ARBOL_EN = [2.8, 97.6];
 export const fiestasEnElVolcan = ({ pares, lee }) => ({
-  'navidad.js': [pares([["import { altura, camino, rellanos } from './terreno.js';", "import { altura, camino, rellanos, SUYO } from './terreno.js';"], ["import { mezcla, Modelo, semilla } from './util.js';", "import { mezcla, Modelo, paso, semilla } from './util.js';"]]),
+  'navidad.js': [pares([["import { altura, camino, rellanos } from './terreno.js';", "import { altura, camino, rellanos, SUYO } from './terreno.js';"], ["import { mezcla, Modelo, semilla } from './util.js';", "import { mezcla, Modelo, paso, semilla } from './util.js';"],
+    // Las bombillas, de 20 caras: se ven de tres a seis píxeles, y con 80 eran la mitad de lo que pesaba la Navidad.
+    ['export function luces(lista) {', 'export function luces(lista, caras = 0) {'], ['g = mergeVertices(new T.IcosahedronGeometry(1, 1)', 'g = mergeVertices(new T.IcosahedronGeometry(1, caras)']]),
     (t) => `${t}\n${lee('volcan-fiestas').replace('/*TRAIDO*/', () => `${trae(lee('cielo-a-fiestas').replace(/^export /gm, ''), ['PASCUA', 'fiestaDeIslas', 'X', 'cuerda', 'largo', 'HOJA', 'PICO', 'con', 'hilera', 'pano', 'farolito', 'ayote', 'palmon', 'vela', 'flor', 'porElCamino', 'alfombra'])}\n${trae(lee('volcan-c-piezas'), ['petalos'])}`)}`],
   'vegetacion.js': [pares([['export const FLOR = [-15.4, 95.6];', `export const FLOR = [${ARBOL_EN}];`], ['  ocupado.push([FLOR[0], FLOR[1], 3.4]);', '  ocupado.push([FLOR[0], FLOR[1], 3.8], [-15.4, 95.6, 3.4], [-13.7, 92.6, 4.2]);']])],
   'rutas.js': [pares([['ALMENDRO = [[-15.2, 7.95, 96.9], [-16.7, 7.9, 96.6], [-13.8, 7.95, 96.6]]', `ALMENDRO = [[${ARBOL_EN[0] + 0.2}, 8.25, ${ARBOL_EN[1] + 1.3}], [${ARBOL_EN[0] - 1.3}, 8.2, ${ARBOL_EN[1] + 1}], [${ARBOL_EN[0] + 1.6}, 8.25, ${ARBOL_EN[1] + 1}]]`]])],

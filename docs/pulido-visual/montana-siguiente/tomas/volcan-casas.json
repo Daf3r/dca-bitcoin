@@ -1,0 +1,11 @@
+[{"nombre": "v-pueblo-portada", "an": 1920, "al": 1080, "dia": {}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55, "reparto": {}}},
+{"nombre": "v-pueblo-plaza", "an": 1600, "al": 900, "dia": {}, "foto": {"t": 7, "horas": ["dia"], "altitud": 0.62, "reparto": {}, "ve": "plaza", "lleva": 5}},
+{"nombre": "v-pueblo-casas", "an": 1600, "al": 1000, "dia": {}, "foto": {"t": 6, "p": [-27, 9, 122], "o": [-27, 4, 92], "fov": 38, "horas": ["dia"], "altitud": 0.55, "cerca": 1, "reparto": {}}},
+{"nombre": "v-pueblo-casas-noche", "an": 1600, "al": 1000, "dia": {}, "foto": {"t": 6, "p": [-27, 9, 122], "o": [-27, 4, 92], "fov": 38, "horas": ["noche"], "altitud": 0.55, "cerca": 1, "reparto": {}}},
+{"nombre": "v-pueblo-iglesia", "an": 1600, "al": 1000, "dia": {}, "foto": {"t": 6, "p": [-50, 10, 128], "o": [-52, 6.5, 95], "fov": 36, "horas": ["dia"], "altitud": 0.55, "cerca": 1, "reparto": {}}},
+{"nombre": "v-pueblo-libreria", "an": 1600, "al": 1000, "dia": {}, "foto": {"t": 6, "p": [-19, 6, 104], "o": [-19.6, 5.2, 92], "fov": 38, "horas": ["dia"], "altitud": 0.55, "cerca": 1, "reparto": {}}},
+{"nombre": "v-pueblo-beneficio", "an": 1600, "al": 1000, "dia": {}, "foto": {"t": 6, "p": [-36, 7, 90], "o": [-26, 4, 78], "fov": 48, "horas": ["dia"], "altitud": 0.55, "cerca": 1, "reparto": {}}},
+{"nombre": "v-pueblo-atras", "an": 1600, "al": 1000, "dia": {}, "foto": {"t": 6, "p": [-14, 12, 62], "o": [-30, 3, 86], "fov": 46, "horas": ["dia"], "altitud": 0.55, "cerca": 1, "reparto": {}}},
+{"nombre": "v-pueblo-llegan", "an": 1600, "al": 1000, "dia": {"pueblo": {"n": 20, "parte": 1, "obras": 6, "lleva": 900, "arbol": 3}}, "foto": {"t": 6, "p": [-60, 22, 104], "o": [-60, 3, 60], "fov": 60, "horas": ["dia"], "altitud": 0.55, "cerca": 1, "reparto": {}}},
+{"nombre": "v-pueblo-oeste", "an": 1600, "al": 1000, "dia": {}, "foto": {"t": 6, "p": [-70, 16, 120], "o": [-68, 6, 80], "fov": 46, "horas": ["dia"], "altitud": 0.55, "cerca": 1, "reparto": {}}},
+{"nombre": "v-pueblo-tel", "an": 780, "al": 1688, "dia": {}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55, "reparto": {}}}]
