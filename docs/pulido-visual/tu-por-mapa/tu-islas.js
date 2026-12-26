@@ -54,16 +54,16 @@ export const tuIslas = (c) => {
     },
     mano(m) {
       // La caña, con sus nudos, y el rehilete arriba: gira con su propio hueso.
-      m.tubo([palo(-0.6), palo(34), palo(69)], 1.95, BAMBU, { n: 9, tramos: 4 });
-      for (const y of [10, 22, 46, 58]) { const [x, h, z] = palo(y); m.torno([[1.9, -1.2], [2.6, 0], [1.9, 1.2]], BAMBUO, { x, y: h, z, rz: -0.2, rx: 0.12, n: 12 }); }
-      const [x, y, z] = palo(70.5), C4 = [CORAL, SOL, AGUA, CREMA];
+      m.tubo([palo(-0.6), palo(34), palo(52, 0.6), palo(71, 6.6)], 1.95, BAMBU, { n: 9, tramos: 12 });
+      for (const y of [10, 22, 46]) { const [x, h, z] = palo(y); m.torno([[1.9, -1.2], [2.6, 0], [1.9, 1.2]], BAMBUO, { x, y: h, z, rz: -0.2, rx: 0.12, n: 12 }); }
+      const [x, y, z] = palo(72, 7), C4 = [CORAL, SOL, AGUA, CREMA];
       pieza(m, new T.Matrix4().makeTranslation(x, y, z + 4), () => m.en({ x, y, z: z + 4, ry: 0.16 }, () => {
-        for (let i = 0; i < 4; i++) m.en({ rz: (i * Math.PI) / 2 + 0.3 }, () => telaDoble(m, sabana, 6, 5, (u, v) => { const a = mezcla(0, 1.42, v), r = 15.5 * u; return [Math.sin(a) * r * mezcla(1, 0.78, v), Math.cos(a) * r, 4.2 * Math.sin(v * 1.9) * u * (1 - 0.35 * u)]; }, C4[i], '#fff8ea', -0.35));
+        for (let i = 0; i < 4; i++) m.en({ rz: (i * Math.PI) / 2 + 0.3 }, () => telaDoble(m, sabana, 6, 5, (u, v) => { const a = mezcla(0, 1.42, v), r = 14 * u; return [Math.sin(a) * r * mezcla(1, 0.78, v), Math.cos(a) * r, 4.2 * Math.sin(v * 1.9) * u * (1 - 0.35 * u)]; }, C4[i], '#fff8ea', -0.35));
         metal(m, () => m.esfera(2.1, '#fff', { z: 2.6, n: 12 }), ['#a86c14', '#dda032', '#ffd877', '#fff4cf']);
       }));
       m.hueso = 0;
-      m.tubo([palo(70.5, 0, 0.4), palo(70.5, 0, 4.4)], 1, BAMBUO, { n: 6, tramos: 2 });
-      m.tubo([palo(62, -1.8, 1.2), palo(60, 1.4, 2.8), palo(52, 3.2, 2.8), palo(46, 1.6, 2.6)], (t) => 1.3 - 0.4 * t, '#ff8f2e', { n: 6, tramos: 10 });
+      m.tubo([palo(72, 7, 0.4), palo(72, 7, 4.4)], 1, BAMBUO, { n: 6, tramos: 2 });
+      m.tubo([palo(56, -0.6, 1.2), palo(54.6, 2.6, 2.8), palo(48, 3, 2.8), palo(43, 1.4, 2.6)], (t) => 1.3 - 0.4 * t, '#ff8f2e', { n: 6, tramos: 10 });
     },
   };
 };

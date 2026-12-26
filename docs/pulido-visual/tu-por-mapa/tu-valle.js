@@ -16,9 +16,9 @@ export const tuValle = (c) => {
       m.sin(() => m.tubo([20, 26, 32, 38, 44].map((y) => [0, y, enTorso(0.7)(0, y)]), 0.75, CINTA, { n: 5, tramos: 10 }));
       // El arnés: la cinta de la cintura, las de las piernas y dos mosquetones.
       m.torno([[anchoTorso(21) + 1.6, 20.6], [anchoTorso(21.6) + 3.2, 21.4], [anchoTorso(24.6) + 3.2, 24.8], [anchoTorso(25) + 1.6, 25.6]], CUERDAO, { sz: SZ, n: 34 });
-      for (const l of [-1, 1]) cinta(m, enRopa, [[0.2 * l, 21], [0.5 * l, 15.4], [l, 13.2], [1.6 * l, 13.4], [2.2 * l, 16], [2.6 * l, 21]], 1.25, CUERDAO, 1.4, 16, 5);
+      for (const l of [-1, 1]) cinta(m, enRopa, [[0.2 * l, 21], [0.5 * l, 15.4], [l, 13.2], [1.6 * l, 13.4], [2.2 * l, 16], [2.6 * l, 21]], 1.7, CUERDAO, 1.5, 16, 6);
       m.bloque(5.4, 5, 1.6, ORO, { y: 23, z: enTorso(1.6)(0, 23), r: 0.7 });
-      metal(m, () => { for (const [a, y] of [[-0.62, 17.8], [-0.86, 18.2]]) { const p = enRopa(a, y, 3.4); mosqueton(m, '#fff', { x: p[0], y: p[1], z: p[2], ry: a + 0.5, rz: 0.12 }); } });
+      metal(m, () => { for (const [a, y] of [[-0.42, 17.4], [-0.62, 17.8]]) { const p = enRopa(a, y, 3.4); mosqueton(m, '#fff', { x: p[0], y: p[1], z: p[2], ry: a + 0.5, rz: 0.12 }); } });
       // La cuerda, en tres vueltas: del hombro izquierdo a la cadera derecha, y por debajo de la mochila.
       for (const [d, mas, color] of [[0, 3.4, CUERDA], [3.1, 2.9, CUERDAO], [-3.1, 2.9, CUERDA]]) m.tubo(new T.CatmullRomCurve3([[-0.98, 47.4], [-0.55, 43], [0, 36], [0.55, 29.4], [1.15, 25.6], [1.9, 25], [2.7, 29], [3.5, 36], [4.3, 43.4], [4.8, 47.6]].map(([a, y]) => new T.Vector3(a, (y + d * (0.86 - 0.3 * Math.abs(a - 1.9) / 3)) * 0.05, 0)), false, 'centripetal').getPoints(40).map((q) => enRopa(q.x, q.y / 0.05, mas)), 1.45, color, { n: 6, tramos: 44, tapas: false });
     },
@@ -47,7 +47,7 @@ export const tuValle = (c) => {
       const [x, y, z] = palo(64.4);
       metal(m, () => {
         m.tubo([palo(-1), palo(2), palo(6)], (t) => 0.3 + 1.9 * Math.min(1, t * 1.6), '#fff', { n: 8, tramos: 5 });
-        m.en({ x: x + 0.6, y, z, ry: -0.5, rz: -0.1, s: 0.96 }, () => {
+        m.en({ x: x + 1, y, z, ry: -0.72, rz: -0.1, s: 0.96 }, () => {
           m.bloque(5.6, 5.4, 4.6, '#fff', { y: -0.4, r: 1.2 });
           m.tubo([[1.6, 0.4, 0], [8, 1.2, 0], [14.6, -1, 0], [20.6, -6.6, 0]], (u) => mezcla(2.3, 0.35, u), '#fff', { n: 7, tramos: 12 });
           m.pon(pala(), '#fff');
@@ -62,4 +62,6 @@ function pala() {
   const f = new T.Shape([[0, 1.6], [-4, 1.9], [-8.4, 4.4], [-9.4, -0.2], [-8.4, -4.2], [-4, -1.8], [0, -1.6]].map((p) => new T.Vector2(...p)));
   return new T.ExtrudeGeometry(f, { depth: 1.3, bevelEnabled: true, bevelSize: 0.5, bevelThickness: 0.5, bevelSegments: 1, curveSegments: 4 }).rotateX(Math.PI / 2).translate(0, 0.9, 0);
 }
+/** La luz que da de noche: dónde (en las medidas del oso), de qué tamaño y de qué color. */
+export const luzValle = [[0, 90, 34, 34], '#ffe6b0', 0.75];
 export const vistenTuValle = (c) => ({ 'tu-valle': (m) => visteTu(m, c, tuValle(c)), 'camina-valle': (m) => visteTu(m, c, tuValle(c), false) });

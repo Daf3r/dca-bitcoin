@@ -8,15 +8,15 @@ const capa = (s, v) => {
   const q = v ** 0.75, x = s * mezcla(15, 42, q), hondo = mezcla(-12.5, -25, v ** 0.6), orilla = mezcla(-3, -10.5, v ** 0.55), k = Math.abs(s) ** 2.4;
   return [x, mezcla(49.6, 8.4, v) + 1.4 * k * v, mezcla(hondo, orilla, k) + 1.5 * v * Math.cos(s * 14)];
 };
-/** El libro que flota: dónde queda su lomo. */
-export const LIBRO = [-46, 57, 17];
+/** El libro que flota: dónde queda su lomo. Va afuera del brazo y mira hacia delante: así se lee como libro también en el teléfono, que lo ve de lado, y no le tapa el cachete. */
+export const LIBRO = [-55, 61, -3];
 /** Media parte del libro, de un lado del lomo: la tapa, sus esquinas de oro y las hojas, que alumbran. */
 function mitad(m, l) {
   m.en({ ry: -0.52 * l }, () => {
     m.bloque(14.4, 19.4, 1.5, TAPA, { x: 7.4 * l, r: 0.6 });
     m.bloque(13, 17.4, 2.4, '#e9d8ad', { x: 7 * l, z: 1.7, r: 0.8 });
     metal(m, () => { for (const y of [-8.4, 8.4]) m.bloque(3.4, 3.4, 2.1, '#fff', { x: 13.2 * l, y, z: 0, r: 0.5 }); }, ['#a86c14', '#dda032', '#ffd877', '#fff4cf']);
-    alumbra(m, () => m.bloque(11.8, 16, 0.6, '#fff', { x: 6.8 * l, z: 2.9, r: 0.2 }), '#fff3cf', 1.12);
+    alumbra(m, () => m.bloque(11.8, 16, 0.6, '#fff', { x: 6.8 * l, z: 2.9, r: 0.2 }), '#fff0c4', 1);
     m.sin(() => { for (const y of [5.4, 2.6, -0.2, -3, -5.8]) m.bloque(y === 5.4 && l < 0 ? 5 : 8.4, 0.75, 0.3, '#c69a57', { x: 6.8 * l, y, z: 3.3, r: 0.1 }); });
   });
 }
@@ -38,8 +38,8 @@ export const tuReino = (c) => {
       const h = enRopa(0, 24.9, 1.6);
       metal(m, () => m.pon(new T.TorusGeometry(3.2, 0.95, 7, 18), '#fff', { x: h[0], y: h[1], z: h[2] }), ['#a86c14', '#dda032', '#ffd877', '#fff4cf']);
       // Una bolsita al cinto.
-      const b = enRopa(-0.72, 19.6, 3);
-      m.en({ x: b[0], y: b[1], z: b[2], ry: -0.72 }, () => m.torno([[0, -4.6], [3.6, -4], [4.6, -1], [3.6, 2], [1.6, 3.4], [2.6, 5], [0, 5.2]], '#b5763c', { sz: 0.72, n: 14 }).torno([[1.7, 2.8], [2.4, 3.4], [1.7, 4]], ORO, { sz: 0.8, n: 12 }));
+      const b = enRopa(-0.46, 19.4, 3);
+      m.en({ x: b[0], y: b[1], z: b[2], ry: -0.46 }, () => m.torno([[0, -4.6], [3.6, -4], [4.6, -1], [3.6, 2], [1.6, 3.4], [2.6, 5], [0, 5.2]], '#b5763c', { sz: 0.72, n: 14 }).torno([[1.7, 2.8], [2.4, 3.4], [1.7, 4]], ORO, { sz: 0.8, n: 12 }));
       // La capa, de dos caras, con su orilla dorada.
       const n0 = m.partes.length, vuela = (y) => (40 - y) / 34;
       telaDoble(m, sabana, 28, 9, (u, v) => capa(2 * u - 1, v), FORRO, VIOO, 1.1);
@@ -50,7 +50,7 @@ export const tuReino = (c) => {
       metal(m, () => m.esfera(1, '#fff', { y: 44.6, z: 20.2, sx: 3.5, sy: 3.5, sz: 1.6, n: 14 }), ['#a86c14', '#dda032', '#ffd877', '#fff4cf']);
       m.sin(() => m.esfera(1, '#37c4b4', { y: 44.7, z: 21.5, sx: 1.9, sy: 1.9, sz: 0.9, n: 10 }));
       // El libro: dos mitades, cada una con su hueso, para abrirse y cerrarse (y flotar) sin costar un dibujo más.
-      for (const l of [-1, 1]) pieza(m, new T.Matrix4().makeTranslation(...LIBRO), () => m.en({ x: LIBRO[0], y: LIBRO[1], z: LIBRO[2], rx: -0.42, ry: 0.42, rz: 0.1 }, () => {
+      for (const l of [-1, 1]) pieza(m, new T.Matrix4().makeTranslation(...LIBRO), () => m.en({ x: LIBRO[0], y: LIBRO[1], z: LIBRO[2], rx: -0.3, ry: 0.02, rz: 0.1 }, () => {
         mitad(m, l);
         if (l < 0) m.cil(1.7, 1.7, 19.6, TAPAO, { z: -0.2, n: 10 });
         else m.sin(() => m.tubo([[1, -8, 3.2], [1.6, -13, 3.6], [0.6, -16.4, 3], [1.8, -19.6, 3.4]], 0.85, '#d8432f', { n: 5, tramos: 10 }));
@@ -65,8 +65,6 @@ export const tuReino = (c) => {
         m.tubo([[0, -0.4, 0], [0, 8, -0.4], [-0.6, 17, -1.6], [-3, 26, -4], [-8.6, 32.6, -6.4], [-16.4, 34.4, -7.4], [-22, 30.4, -7]], (t) => (t < 0.12 ? 25 - 6 * t : mezcla(24.3, 1.9, ((t - 0.12) / 0.88) ** 0.72)), VIO, { n: 24, tramos: 20 });
         m.torno([[24.6, 0.6], [26.1, 1.4], [25, 7], [23.6, 7.8]], ORO, { sz: 0.98, n: 34 });
         metal(m, () => m.pon(new T.TorusGeometry(3.6, 1.05, 7, 4).rotateZ(Math.PI / 4), '#fff', { y: 4.4, z: 25.8, rx: -0.12 }), ['#8a5310', '#c98a22', '#f7c65a', '#fff4cf']);
-        // Una pluma de escribir, prendida en la cinta.
-        m.en({ x: 21.6, y: 3.6, z: 12.6, ry: 1.02, rz: -0.52, rx: -0.3 }, () => { m.torno([[0, 0], [2, 4], [4.2, 11], [4.4, 17], [2.8, 23], [0, 27]], '#eafaf6', { sz: 0.24, n: 12 }); m.sin(() => m.tubo([[0, -4, 0.9], [0, 10, 1.3], [0, 25, 0.5]], 0.5, '#3aa79b', { n: 5, tramos: 8 })); });
       });
     },
     mano(m) {
@@ -78,4 +76,6 @@ export const tuReino = (c) => {
     },
   };
 };
+/** La luz que da de noche: dónde (en las medidas del oso), de qué tamaño y de qué color. */
+export const luzReino = [[LIBRO[0] + 4, LIBRO[1], LIBRO[2] + 6, 44], '#ffd27a', 0.8];
 export const vistenTuReino = (c) => ({ 'tu-reino': (m) => visteTu(m, c, tuReino(c)), 'camina-reino': (m) => visteTu(m, c, tuReino(c), false) });

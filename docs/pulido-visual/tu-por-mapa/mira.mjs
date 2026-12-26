@@ -1,21 +1,20 @@
 // «Tú» en cada mapa: fotos sueltas y tiras de cuadros. Corre sobre una carpeta donde ya se puso con `pon.mjs`.
 //   MUNDO=<'', reino o remiendo> node mira.mjs <carpeta del repositorio> <lista.json> <salida> [nombre…]
 // Cada toma: { nombre, an, al, doce (el segundo del día en que empieza), dia, noche, alt (por dónde va «Tú», de 0 a 1), cam: { p, o, fov }, antes (segundos que corren primero), n, cada (segundos entre
-// cuadros), col, rec: [x0, y0, x1, y1] (qué parte se guarda, de 0 a 1), compra (a qué segundo de la tira entra una), k (puntos por punto), guardia (lo que se le dice a la escena), mide: true, dura (cuántos segundos), pesa: true, efectos ('esenciales', 'ninguno'), margen: [arriba, abajo] (lo que dejan libre los textos en una pantalla de pie) }.
+// cuadros), col, rec: [x0, y0, x1, y1] (qué parte se guarda, de 0 a 1), compra (a qué segundo de la tira entra una), k (puntos por punto), efectos ('esenciales', 'ninguno'), margen: [arriba, abajo] (lo que dejan libre los textos en una pantalla de pie) }.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
 const [, , repo, lista, salida, ...cuales] = process.argv, valle = resolve(repo, 'valle3d'), { build } = await import(join(valle, 'mundos.mjs'));
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(resolve(repo), 'tests/'))('playwright');
-const entrada = `const DETALLE = ${JSON.stringify(await readFile(resolve(repo, 'app/static/detalle-3d.js'), 'utf8')).replace(/`/g, '\\u0060').replace(/\$\{/g, '$\\u007b')};
-import * as T from 'three'; import { montar } from './montar.js';
+const entrada = `import * as T from 'three'; import { montar } from './montar.js';
 globalThis.DE_CORRIDO = true;
 let v, a, t = 100, seg = 0, q;
 const da = (dt, ver, extra) => { t += dt; seg += dt; v.cuadro({ t, dt, ver, horas: [q.noche ? 'noche' : 'dia'], altitud: q.sube ? undefined : q.alt ?? 0.6, ...q.cam, ...extra }); };
 window.pon = async (toma) => {
-  q = toma; document.documentElement.dataset.efectos = q.efectos ?? 'todos'; seg = q.doce ?? 43200 + 12; const dia = { hoy: '2026-12-24', turno: '', ...q.dia, guardia: q.guardia };
-  if (!v) { const c = document.createElement('canvas'); document.body.append(c); v = await montar(c, { caja: () => [q.an, q.al], hora: q.noche ? 'noche' : 'dia', altitud: q.alt ?? 0.6, fijo: true, foto: false, hilo: q.pesa && (() => new Worker(URL.createObjectURL(new Blob([DETALLE], { type: 'text/javascript' })), { type: 'module' })), doce: () => seg, dia, alArmar: (x) => { a = x; }, ligero: q.ligero ?? q.an < 600, ...(q.margen && { margen: () => q.margen, pie: () => q.pie ?? 0 }) }); window.v = v; window.a = a; }
+  q = toma; document.documentElement.dataset.efectos = q.efectos ?? 'todos'; seg = q.doce ?? 43200 + 12; const dia = { hoy: '2027-02-10', turno: '', ...q.dia };
+  if (!v) { const c = document.createElement('canvas'); document.body.append(c); v = await montar(c, { caja: () => [q.an, q.al], hora: q.noche ? 'noche' : 'dia', altitud: q.alt ?? 0.6, fijo: true, foto: false, doce: () => seg, dia, alArmar: (x) => { a = x; }, ligero: q.ligero ?? q.an < 600, ...(q.margen && { margen: () => q.margen, pie: () => q.pie ?? 0 }) }); window.v = v; window.a = a; }
   t += 50; v.ponDia({ ...dia, deUna: true }); v.sube(q.alt ?? 0.6, 0); da(1 / 30, false);
   for (let s = q.antes ?? 0.5; s > 0; s -= 1 / 30) da(1 / 30, false);
 };

@@ -21,11 +21,11 @@ export const tuRemiendo = (c, cruzados = 2) => {
       const o = { y: 57.6, z: -28.6, rz: Math.PI / 2 };
       m.en(o, () => {
         for (const l of [-1, 1]) m.torno([[0, -1.7], [9.6, -1.7], [10.6, -0.6], [10.6, 0.8], [9.6, 1.7], [0, 1.7]], '#d9a566', { y: 19.4 * l, n: 26 }).torno([[0, 0], [3.2, 0], [3.2, 0.6], [0, 0.7]], '#9a6a38', { y: 19.4 * l + (l > 0 ? 1.7 : -2.4), n: 14 });
-        m.torno(Array.from({ length: 25 }, (_, i) => { const t = i / 24; return [7.7 + 0.75 * Math.sin(t * Math.PI) + 0.5 * Math.abs(Math.sin(t * Math.PI * 12)), mezcla(-17.8, 17.8, t)]; }), (_x, y) => (Math.floor((y + 18) / 1.5) % 2 ? HILO : '#2cc07a'), { n: 22 });
+        m.torno(Array.from({ length: 19 }, (_, i) => { const t = i / 18; return [7.7 + 0.75 * Math.sin(t * Math.PI) + 0.5 * Math.abs(Math.sin(t * Math.PI * 9)), mezcla(-17.8, 17.8, t)]; }), (_x, y) => (Math.floor((y + 18) / 2) % 2 ? HILO : '#2cc07a'), { n: 18 });
       });
       for (const x of [-11, 11]) m.torno([[8.9, -1.4], [9.9, 0], [8.9, 1.4]], CUERO, { ...o, x, n: 20 });
       // El cabo suelto, por la espalda.
-      m.tubo([[4, 58, -37.2], [5, 50, -38.4], [3.6, 42, -37.6], [6.2, 34, -38.6], [4.4, 29.4, -40]], 0.85, HILO, { n: 5, tramos: 22 });
+      m.tubo([[4, 58, -37.2], [5, 50, -38.4], [3.6, 42, -37.6], [6.2, 34, -38.6], [4.4, 29.4, -40]], 0.85, HILO, { n: 5, tramos: 14 });
     },
     ropa(m) {
       prenda(m, TEJA, 15.4);
@@ -42,8 +42,8 @@ export const tuRemiendo = (c, cruzados = 2) => {
       // Un parche por mundo cruzado, en el pecho: el primero a la izquierda.
       MUNDOS.slice(0, cruzados).forEach(([fondo, dibujo], i) => { const l = i % 2 ? 1 : -1, a = 0.54 * l, p = enRopa(a, 34.6, 1.7); m.en({ x: p[0], y: p[1], z: p[2], ry: a * 0.92, rx: -0.2 }, () => parche(m, 5.4, fondo, i ? '#8a4a24' : '#ffffff', (q) => q.en({ s: 0.82 }, () => dibujo(q)))); });
       // El pañuelo, corto, para que se vean los parches.
-      m.torno([[13, 44.4], [19, 45], [20.6, 47.6], [19.4, 51], [14, 53.4]], '#2fae74', { sz: 0.96, n: 30 });
-      m.en({ y: 44.8, z: 18.8 }, () => { for (const l of [-1, 1]) m.en({ rz: 0.62 * l }, () => m.torno([[0, 0], [2.4, -2.4], [3.2, -6], [1.8, -9.4], [0, -10]], '#2fae74', { sz: 0.42, n: 12 })); m.esfera(2.7, '#23905d', { z: 0.6, n: 12 }); });
+      m.torno([[13, 44.4], [19, 45], [20.6, 47.6], [19.4, 51], [14, 53.4]], '#2fae74', { sz: 0.96, n: 20 });
+      m.en({ y: 44.8, z: 18.8 }, () => { for (const l of [-1, 1]) m.en({ rz: 0.62 * l }, () => m.torno([[0, -11.6], [2.6, -11], [4.4, -7.4], [3, -3], [0, 0]], '#2fae74', { sz: 0.5, n: 12 })); m.esfera(3.4, '#23905d', { z: 0.8, n: 12 }); });
       // El remiendo de la rodilla no: queda debajo de la chaqueta. En la espalda, la bolsa lleva los mismos parches, más grandes.
       MUNDOS.slice(0, cruzados).forEach(([fondo, dibujo], i) => m.en({ x: i ? -7.6 : 7.6, y: 23, z: -39.2, ry: Math.PI }, () => parche(m, 6, fondo, i ? '#8a4a24' : '#ffffff', dibujo)));
     },
@@ -51,24 +51,26 @@ export const tuRemiendo = (c, cruzados = 2) => {
       m.hueso = CABEZA;
       const S = 0.93, P = [[28.4, -1.6], [31.6, -1.3], [32.6, 0.4], [31.6, 2.1], [29.4, 2.8], [28.6, 7], [27.4, 14], [25.8, 21], [23.6, 26.6], [20, 30.8], [14.4, 33.6], [7, 34.8], [0, 35]];
       m.en({ y: 81.2, z: -0.8, rx: -0.12, rz: -0.08 }, () => {
-        metal(m, () => m.torno(P, '#fff', { sz: S, n: 34 }), ['#a8701f', '#d99a34', '#f6c65c', '#fff0c0']);
-        metal(m, () => m.torno([[28.8, 5], [29.9, 5.7], [29.7, 7.1], [28.4, 7.8]], '#fff', { sz: S, n: 34 }), ['#8a5310', '#b97a22', '#e0a53c', '#ffe6a0']);
+        metal(m, () => m.torno(P, '#fff', { sz: S, n: 34 }), ['#8f5c14', '#bf7d20', '#dc9a30', '#ffdf94']);
+        metal(m, () => m.torno([[28.8, 5], [29.9, 5.7], [29.7, 7.1], [28.4, 7.8]], '#fff', { sz: S, n: 34 }), ['#74450c', '#9c6217', '#c98a2a', '#ffdf94']);
         // Los hoyitos del dedal: tres hileras, y arriba, un redondel.
         m.sin(() => {
-          for (const [y, r, n, f] of [[12, 27.9, 13, 0], [17, 26.9, 13, 0.5], [21.8, 25.6, 13, 0], [26.4, 23.8, 13, 0.5]]) for (let i = 0; i < n; i++) { const a = ((i + f) / n) * 6.2832; m.esfera(1, '#9a6420', { x: Math.sin(a) * r, y, z: Math.cos(a) * r * S, ry: a, sx: 1.55, sy: 1.55, sz: 0.5, n: 6 }); }
-          for (let i = 0; i < 7; i++) { const a = (i / 6) * 6.2832, r = i < 6 ? 11 : 0; m.esfera(1, '#9a6420', { x: Math.sin(a) * r, y: i < 6 ? 34.2 : 35, z: Math.cos(a) * r * S, sx: 1.6, sy: 0.5, sz: 1.6, n: 8 }); }
+          for (const [y, r, n, f] of [[12.4, 27.85, 12, 0], [18.2, 26.65, 12, 0.5], [24, 24.8, 12, 0]]) for (let i = 0; i < n; i++) { const a = ((i + f) / n) * 6.2832; m.esfera(1, '#8a5716', { x: Math.sin(a) * r, y, z: Math.cos(a) * r * S, ry: a, sx: 1.75, sy: 1.75, sz: 0.5, n: 6 }); }
+          for (let i = 0; i < 7; i++) { const a = (i / 6) * 6.2832, r = i < 6 ? 11 : 0; m.esfera(1, '#8a5716', { x: Math.sin(a) * r, y: i < 6 ? 34.2 : 35, z: Math.cos(a) * r * S, sx: 1.6, sy: 0.5, sz: 1.6, n: 8 }); }
         });
       });
     },
     mano(m) {
       // La aguja: de acero, con la punta en el suelo y el ojo por encima del dedal; por él pasa el hilo del camino.
-      const ojo = palo(84), q = { x: ojo[0], y: ojo[1], z: ojo[2], rz: -0.2, rx: 0.12 };
-      metal(m, () => { m.tubo([palo(-0.8), palo(26), palo(54), palo(78)], (t) => 0.3 + 1.75 * Math.min(1, t * 2.2) ** 0.8, '#fff', { n: 9, tramos: 18 }); m.en(q, () => m.pon(new T.TorusGeometry(3.3, 1.45, 8, 24).scale(1, 1.95, 1), '#fff')); }, ['#6f8088', '#a5b4ba', '#d8e1e3', '#ffffff']);
+      const ojo = palo(85.5), q = { x: ojo[0], y: ojo[1], z: ojo[2], rz: -0.2, rx: 0.12 };
+      metal(m, () => { m.tubo([palo(-0.8), palo(26), palo(54), palo(78)], (t) => 0.3 + 1.75 * Math.min(1, t * 2.2) ** 0.8, '#fff', { n: 9, tramos: 18 }); m.en(q, () => m.pon(new T.TorusGeometry(4.3, 1.4, 7, 22).scale(1, 1.9, 1), '#fff')); }, ['#6f8088', '#a5b4ba', '#d8e1e3', '#ffffff']);
       m.tubo([palo(24.5), palo(41)], 2.3, CUERO, { n: 9, tramos: 2 });
       // El hilo entra por el ojo, le da dos vueltas y cuelga.
-      const v = [palo(72, 0.6, 3), palo(79, 0.4, 3.2), palo(84.4, 0, 1.2), palo(84, 0.2, -2.6), palo(76, 1.6, -2.8), palo(71, -1.6, -1.4), palo(68.6, -2.6, 2), palo(67, 1.8, 2.6), palo(65.4, 2.6, -1.8), palo(63.6, -1.8, -1.8), palo(61.6, -1.4, 2.6), palo(58, 2.6, 3.4), palo(51, 3.4, 4), palo(45.4, 5, 3.6)];
+      const v = [palo(70, 1.6, 2.6), palo(76, 1.2, 3), palo(80.6, 0.2, 1), palo(80, 0, -2.4), palo(74, -1.8, -2.6), palo(70.4, -2.4, -0.4), palo(68.6, -2.6, 2), palo(67, 1.8, 2.6), palo(65.4, 2.6, -1.8), palo(63.6, -1.8, -1.8), palo(61.6, -1.4, 2.6), palo(58, 2.6, 3.4), palo(51, 3.4, 4), palo(45.4, 5, 3.6)];
       m.tubo(v, 1.1, HILO, { n: 5, tramos: 48 });
     },
   };
 };
+/** La luz que da de noche: el hilo del camino, que alumbra en el ojo de la aguja. [dónde, tamaño], color y fuerza. */
+export const luzRemiendo = [[...palo(76), 34], '#4fe6a0', 0.7];
 export const vistenTuRemiendo = (c) => ({ 'tu-remiendo': (m) => visteTu(m, c, tuRemiendo(c)), 'camina-remiendo': (m) => visteTu(m, c, tuRemiendo(c), false) });

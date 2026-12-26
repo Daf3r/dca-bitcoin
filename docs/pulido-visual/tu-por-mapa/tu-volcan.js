@@ -21,7 +21,7 @@ export const tuVolcan = (c) => {
         m.torno([[8.2, 11], [10.4, 11.4], [10.7, 14], [10.2, 17], [8.4, 17.6]], HOLLINO, { x, sz: 1, n: 18 });
         m.pon(new T.CylinderGeometry(1, 1, 1, 24), HOLLINO, { x: x + 0.6 * l, y: 1.9, z: 4.4, sx: 10.2, sy: 3.8, sz: 13.2 });
         m.pon(new T.CylinderGeometry(1, 1, 1, 24), BRASA, { x: x + 0.6 * l, y: 3.9, z: 4.4, sx: 10, sy: 0.9, sz: 12.9 });
-        metal(m, () => m.pon(new T.SphereGeometry(1, 16, 8, 0, 6.2832, 0, 1.6), '#fff', { x: x + 0.6 * l, y: 3.8, z: 8.6, sx: 8.2, sy: 6, sz: 8.6 }), ['#33313d', '#4f4d5c', '#77758a', '#a9a8ba']);
+        metal(m, () => m.pon(new T.SphereGeometry(1, 16, 8, 0, 6.2832, 0, 1.6), '#fff', { x: x + 0.6 * l, y: 3.8, z: 8.6, sx: 8.2, sy: 6, sz: 8.6 }), ['#1f1d27', '#34323f', '#514f61', '#8583a0']);
       });
       m.hueso = 1;
       prenda(m, LONA, 15);
@@ -29,8 +29,8 @@ export const tuVolcan = (c) => {
       m.torno([[anchoTorso(21) + 1.4, 20.8], [anchoTorso(21.6) + 3, 21.4], [anchoTorso(25.4) + 3, 25.4], [anchoTorso(26) + 1.4, 26]], CUERO, { sz: SZ, n: 34 }).bloque(7, 6.4, 1.8, ORO, { y: 23.4, z: enTorso(1.5)(0, 23.4) + 0.2, r: 0.9 });
       for (const y of [30, 35]) boton(m, 0, y, 1.5, HOLLIN, 0.5);
       // El tecomate, colgado al cinto con su cordón.
-      const g = enRopa(-0.78, 20.4, 4.4);
-      m.en({ x: g[0], y: g[1], z: g[2], ry: -0.7, rz: 0.1 }, () => m.torno([[0, -8], [4.4, -7], [6, -3.4], [4.9, 0.4], [2.6, 2.4], [2.9, 4.4], [3.4, 6], [2.4, 8.2], [1.4, 9]], '#c08a3e', { n: 18 }).torno([[2.6, 1.4], [3.4, 2.4], [2.6, 3.4]], CUERO, { n: 12 }).cil(1.3, 1.6, 2.6, '#8a5a2a', { y: 9.6, n: 10 }));
+      const g = enRopa(-0.44, 19.4, 4);
+      m.en({ x: g[0], y: g[1], z: g[2], ry: -0.44, rz: 0.1, s: 0.86 }, () => m.torno([[0, -8], [4.4, -7], [6, -3.4], [4.9, 0.4], [2.6, 2.4], [2.9, 4.4], [3.4, 6], [2.4, 8.2], [1.4, 9]], '#c08a3e', { n: 18 }).torno([[2.6, 1.4], [3.4, 2.4], [2.6, 3.4]], CUERO, { n: 12 }).cil(1.3, 1.6, 2.6, '#8a5a2a', { y: 9.6, n: 10 }));
       // El pañuelo: grande, de dos vueltas, con el pico hasta la mitad del pecho.
       m.torno([[13, 43.4], [20.6, 43.8], [23.4, 47], [22.2, 51], [15.5, 54]], AGUA, { sz: 0.97, n: 32 }).torno([[20.4, 45.2], [23.9, 46.6], [23.6, 48.4], [20.4, 49]], AGUAO, { sz: 0.97, n: 32 });
       const pico = linea([[-14, 45], [-7, 36], [0, 27.4], [7, 36], [14, 45]]);
@@ -49,12 +49,14 @@ export const tuVolcan = (c) => {
           m.pon(new T.TorusGeometry(3, 0.7, 6, 16), '#fff', { y: 0.8 }).torno([[0, -1.6], [2, -1.8], [3, -3], [7, -5.6], [7.4, -7], [0, -7]], '#fff', { n: 18 }).torno([[0, -19.4], [7.2, -19.4], [7.6, -21], [6.4, -23], [0, -23]], '#fff', { n: 18 });
           for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + 0.78; m.tubo([[Math.sin(a) * 6.2, -6.6, Math.cos(a) * 6.2], [Math.sin(a) * 6.6, -19.6, Math.cos(a) * 6.6]], 0.75, '#fff', { n: 5, tramos: 1, tapas: false }); }
         }, ['#3a3340', '#5d5666', '#8f889a', '#cfcad6']);
-        alumbra(m, () => m.cil(5.2, 5.4, 12.6, '#fff', { y: -13.2, n: 14 }), '#ffb648', 1.5);
-        alumbra(m, () => m.torno([[0, -17.6], [2.6, -16], [2.9, -13.6], [1.5, -10.4], [0, -8]], '#fff', { z: 3.4, n: 10 }), '#fff3c4', 1.7);
+        alumbra(m, () => m.cil(5.2, 5.4, 12.6, '#fff', { y: -13.2, n: 14 }), '#ffb648', 1.1);
+        alumbra(m, () => m.torno([[0, -17.6], [2.6, -16], [2.9, -13.6], [1.5, -10.4], [0, -8]], '#fff', { z: 3.4, n: 10 }), '#fff3c4', 1.15);
       }));
       m.hueso = 0;
       m.tubo([palo(56, -1.8, 1.2), palo(54, 1.4, 2.8), palo(47, 2.8, 2.8), palo(42, 1.4, 2.6)], (t) => 1.3 - 0.4 * t, '#ff8f2e', { n: 6, tramos: 10 });
     },
   };
 };
+/** La luz que da de noche: el farol. [dónde, tamaño], color y fuerza. */
+export const luzVolcan = [[...palo(64, 19, 7), 48], '#ffb24a', 0.85];
 export const vistenTuVolcan = (c) => ({ 'tu-volcan': (m) => visteTu(m, c, tuVolcan(c)), 'camina-volcan': (m) => visteTu(m, c, tuVolcan(c), false) });

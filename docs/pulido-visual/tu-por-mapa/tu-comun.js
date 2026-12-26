@@ -21,11 +21,11 @@ export function metal(m, f, tonos = ['#5d6b73', '#93a3aa', '#ccd7da', '#ffffff']
   }
   return m;
 }
-/** Una luz propia: lo que se ponga en `f` se ve encendido siempre, o, con `noche`, solo cuando oscurece (materialOso: su rojo va corrido diez). Sin contorno. */
+/** Una luz propia: lo que se ponga en `f` se ve encendido siempre, o, con `noche`, solo cuando oscurece (materialOso: su rojo va corrido treinta o diez). Sin contorno. */
 export const alumbra = (m, f, c, k = 1.3, noche = false) => m.sin(() => {
   const n = m.partes.length, q = new T.Color(c).multiplyScalar(k);
   f(m);
-  if (noche) q.r -= 10;
+  q.r -= noche ? 10 : 30;
   for (const { attributes: { color } } of m.partes.slice(n)) for (let i = 0; i < color.count; i++) q.toArray(color.array, i * 3);
 });
 /** Una pieza con hueso propio, en la misma malla: no cuesta un dibujo más. `donde`, por dónde gira. Devuelve su número. */

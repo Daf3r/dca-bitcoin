@@ -3,14 +3,14 @@ import * as T from 'three';
 import { CABEZA, cinta, metal, mezcla, mosqueton, palo, telaDoble, visteTu } from './tu-comun.js';
 
 const CREMA = '#fbe6bd', FUCSIA = '#d6336c', FUCSIAO = '#a3224f', VERDE = '#3f9c55', VERDEC = '#86cc6e', NERVIO = '#d3ec9a', TALLO = '#6fae4a', CUERDA = '#f0cf86', CUERDAO = '#cda255', ORO = '#ffce5a', AGUA = '#29b3a6';
-/** La hoja: `u`, de la base a la punta; `v`, de una orilla a la otra. Cae por los lados y por delante, como un paraguas. */
-const BASE = [23, 104, -20], ECHA = 0.62;
-const hoja = (u, v) => {
-  const s = v * 2 - 1, w = 38 * Math.sin(Math.PI * Math.min(1, 0.12 + u * 0.88) ** 0.72) ** 0.7 * (u > 0.985 ? 0.12 : 1), oreja = u < 0.16 ? (1 - u / 0.16) * 9 * Math.abs(s) ** 0.8 : 0;
-  const largo = u * 62 - oreja, x = s * w, onda = 1.3 * Math.sin(u * 17 + Math.abs(s) * 2) * Math.abs(s) ** 2;
-  const y = -((largo - 14) ** 2) * 0.0066 - (x * x) * 0.0098 + 1.3 * Math.abs(s) ** 0.5 + onda, g = -0.62; // va cruzada: de atrás a la derecha hacia delante a la izquierda
-  // La echa para atrás, sobre el hombro: así, de frente se le ve la cara de abajo, con sus nervios.
-  const X = x * Math.cos(g) + (largo - 8) * Math.sin(g), Z = -x * Math.sin(g) + (largo - 8) * Math.cos(g), C = Math.cos(ECHA), S = Math.sin(ECHA);
+/** La hoja, de las grandes de orilla de río, con forma de corazón: `u`, de donde la sostiene el tallo a la orilla; `a`, hacia dónde (0, la punta). Cae por la orilla, como un paraguas. */
+const BASE = [23, 105, -20], CRUZA = -0.66, ECHA = 0.6;
+const LARGO = new T.CatmullRomCurve3([[0, 50], [0.32, 41], [0.8, 34], [1.4, 32], [2, 32], [2.5, 29], [2.86, 20], [Math.PI, 8]].map(([a, r]) => new T.Vector3(a, r, 0)));
+const ORILLA = LARGO.getPoints(80), orilla = (a) => { const q = Math.abs(a), i = ORILLA.findIndex((p) => p.x >= q - 1e-6), A = ORILLA[Math.max(0, i - 1)], B = ORILLA[i < 0 ? 80 : i]; return B.x === A.x ? B.y : mezcla(A.y, B.y, (q - A.x) / (B.x - A.x)); };
+const hoja = (u, a) => {
+  const r = orilla(a) * u, x = Math.sin(a) * r, z = Math.cos(a) * r, y = -r * r * 0.0092 + 1.5 * u * u * Math.cos(a * 7);
+  // Va cruzada, con la punta hacia delante y a su izquierda, y echada hacia atrás: de frente se le ve la cara de abajo, con sus nervios.
+  const X = x * Math.cos(CRUZA) + z * Math.sin(CRUZA), Z = -x * Math.sin(CRUZA) + z * Math.cos(CRUZA), C = Math.cos(ECHA), S = Math.sin(ECHA);
   return [BASE[0] + X, BASE[1] + y * C + Z * S, BASE[2] + Z * C - y * S];
 };
 export const tuCeiba = (c) => {
@@ -35,7 +35,7 @@ export const tuCeiba = (c) => {
         m.en({ x: p[0], y: p[1], z: p[2], ry: 0.5 * l, rz: -0.36 * l }, () => m.bloque(4.8, 3.6, 1.6, ORO, { r: 0.7 }));
       }
       cinta(m, enRopa, [[-0.36, 34], [0, 34.4], [0.36, 34]], 1.5, FUCSIAO, 2, 6);
-      metal(m, () => { m.pon(new T.TorusGeometry(3.4, 1, 7, 20), '#fff', { y: 23.6, z: enTorso(3)(0, 23.6) + 0.8 }); for (const [a, y] of [[-0.74, 17], [-0.98, 17.4]]) { const p = enRopa(a, y, 3.6); mosqueton(m, '#fff', { x: p[0], y: p[1], z: p[2], ry: a + 0.5, rz: 0.12 }); } });
+      metal(m, () => { m.pon(new T.TorusGeometry(3.4, 1, 7, 20), '#fff', { y: 23.6, z: enTorso(3)(0, 23.6) + 0.8 }); for (const [a, y] of [[-0.5, 16.6], [-0.7, 17]]) { const p = enRopa(a, y, 3.6); mosqueton(m, '#fff', { x: p[0], y: p[1], z: p[2], ry: a + 0.5, rz: 0.12 }); } });
     },
     gorro(m) {
       m.hueso = CABEZA;
@@ -49,17 +49,11 @@ export const tuCeiba = (c) => {
     },
     mano(m) {
       // El tallo sube junto a la cara, pasa por detrás de la oreja y sostiene la hoja por su base.
-      const v = [palo(6), palo(20), palo(33), palo(48), palo(62, 3, -1), [41.6, 78, 15], [40.4, 91, 2], [34, 101, -12], [24.6, 104, -19]];
+      const v = [palo(6), palo(20), palo(33), palo(48), palo(62, 3, -1), [41.6, 78, 15], [40.4, 91, 2], [34, 101, -12], [24.4, 103.6, -18.6]];
       m.tubo(v, (t) => mezcla(2.5, 1.7, t), TALLO, { n: 8, tramos: 26 });
-      telaDoble(m, sabana, 20, 14, (u, w) => hoja(u, 1 - w), VERDE, VERDEC, 0.8);
+      telaDoble(m, sabana, 7, 34, (u, v) => hoja(u, (1 - 2 * v) * Math.PI), VERDE, VERDEC, 0.8);
       // Los nervios, por arriba y por abajo.
-      for (const [alza, color, r] of [[1, NERVIO, 1.05], [-1.7, TALLO, 1]]) {
-        const en = (u, w) => { const p = hoja(u, w); p[1] += alza * 0.5; return p; };
-        m.sin(() => {
-          m.tubo(Array.from({ length: 9 }, (_, i) => en(0.12 + 0.84 * (i / 8), 0.5)), (t) => r * (1.2 - 0.8 * t), color, { n: 5, tramos: 20 });
-          for (const u of [0.2, 0.38, 0.56, 0.72]) for (const l of [-1, 1]) m.tubo([0, 0.33, 0.66, 1].map((k) => en(u + 0.12 * k * k, 0.5 + 0.42 * l * k)), (t) => r * (0.8 - 0.5 * t), color, { n: 4, tramos: 7 });
-        });
-      }
+      for (const [alza, color, r] of [[0.5, NERVIO, 1.15], [-1, TALLO, 1.05]]) m.sin(() => { for (const [a, k] of [[0, 0.94], [0.52, 0.9], [-0.52, 0.9], [1.12, 0.9], [-1.12, 0.9], [1.86, 0.88], [-1.86, 0.88], [2.6, 0.84], [-2.6, 0.84]]) m.tubo([0.02, 0.3, 0.65, 1].map((u) => { const p = hoja(u * k, a * (1 - 0.1 * u)); p[1] += alza; return p; }), (s) => r * (a ? 0.9 : 1.2) * (1 - 0.6 * s), color, { n: 4, tramos: a ? 7 : 10 }); });
       m.tubo([palo(56, 0.2, 1.6), palo(54, 3.4, 2.4), palo(47, 3.4, 2.8), palo(42, 1.4, 2.6)], (t) => 1.3 - 0.4 * t, '#ff8f2e', { n: 6, tramos: 10 });
     },
   };

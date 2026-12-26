@@ -1,0 +1,152 @@
+[
+ {
+  "nombre": "valle-pc-dia",
+  "mundo": "",
+  "an": 1920,
+  "al": 980,
+  "noche": false,
+  "doce": 43212,
+  "alt": 0.42,
+  "antes": 1
+ },
+ {
+  "nombre": "valle-tel-dia",
+  "mundo": "",
+  "an": 390,
+  "al": 844,
+  "k": 2,
+  "margen": [
+   262,
+   118
+  ],
+  "noche": false,
+  "doce": 43212,
+  "alt": 0.42,
+  "antes": 1
+ },
+ {
+  "nombre": "valle-pc-noche",
+  "mundo": "",
+  "an": 1920,
+  "al": 980,
+  "noche": true,
+  "doce": 72000,
+  "alt": 0.42,
+  "antes": 1
+ },
+ {
+  "nombre": "valle-tel-noche",
+  "mundo": "",
+  "an": 390,
+  "al": 844,
+  "k": 2,
+  "margen": [
+   262,
+   118
+  ],
+  "noche": true,
+  "doce": 72000,
+  "alt": 0.42,
+  "antes": 1
+ },
+ {
+  "nombre": "reino-pc-dia",
+  "mundo": "reino",
+  "an": 1920,
+  "al": 980,
+  "noche": false,
+  "doce": 43212,
+  "alt": 0.12,
+  "antes": 1
+ },
+ {
+  "nombre": "reino-tel-dia",
+  "mundo": "reino",
+  "an": 390,
+  "al": 844,
+  "k": 2,
+  "margen": [
+   262,
+   118
+  ],
+  "noche": false,
+  "doce": 43212,
+  "alt": 0.12,
+  "antes": 1
+ },
+ {
+  "nombre": "reino-pc-noche",
+  "mundo": "reino",
+  "an": 1920,
+  "al": 980,
+  "noche": true,
+  "doce": 72000,
+  "alt": 0.12,
+  "antes": 1
+ },
+ {
+  "nombre": "reino-tel-noche",
+  "mundo": "reino",
+  "an": 390,
+  "al": 844,
+  "k": 2,
+  "margen": [
+   262,
+   118
+  ],
+  "noche": true,
+  "doce": 72000,
+  "alt": 0.12,
+  "antes": 1
+ },
+ {
+  "nombre": "remiendo-pc-dia",
+  "mundo": "remiendo",
+  "an": 1920,
+  "al": 980,
+  "noche": false,
+  "doce": 43212,
+  "alt": 0.12,
+  "antes": 1
+ },
+ {
+  "nombre": "remiendo-tel-dia",
+  "mundo": "remiendo",
+  "an": 390,
+  "al": 844,
+  "k": 2,
+  "margen": [
+   262,
+   118
+  ],
+  "noche": false,
+  "doce": 43212,
+  "alt": 0.12,
+  "antes": 1
+ },
+ {
+  "nombre": "remiendo-pc-noche",
+  "mundo": "remiendo",
+  "an": 1920,
+  "al": 980,
+  "noche": true,
+  "doce": 72000,
+  "alt": 0.12,
+  "antes": 1
+ },
+ {
+  "nombre": "remiendo-tel-noche",
+  "mundo": "remiendo",
+  "an": 390,
+  "al": 844,
+  "k": 2,
+  "margen": [
+   262,
+   118
+  ],
+  "noche": true,
+  "doce": 72000,
+  "alt": 0.12,
+  "antes": 1
+ }
+]
