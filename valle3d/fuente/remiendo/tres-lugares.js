@@ -5,7 +5,7 @@ import { enLargo } from './terreno.js';
 import { alCamino, ENCIMA } from './tres-camino.js';
 import { escalera } from './tres-cosas.js';
 import { deNoche } from './tres-noche.js';
-import { BOLSILLO, GRADAS, LAZO, porBolsillo } from './tres-plano.js';
+import { BOLSILLO, GRADAS, GUARDIAS, LAZO, porBolsillo } from './tres-plano.js';
 import * as VALLE from '../tres-lugares.js';
 import { mezcla, paso, tope } from './util.js';
 
@@ -66,7 +66,7 @@ Object.assign(CRUCES, { bodega: CRUCE, cebra: CEBRA[0], acera: CEBRA[1], aros: [
 CAMINOS.splice(0, Infinity, ...CAMINOS.filter(([a, b]) => !SOBRAN.test(a) && !SOBRAN.test(b)), ['bodega', 'cebra'], ['cebra', 'acera'], ['acera', 'patio'], ['bodega', 'aros', [0.1, 75.8], [0.7, 79.5], [1.8, 83.4], [3.9, 87]],
   ['aros', 'loma'], ['aros', 'telar', [10.4, 91.2]], ['telar', 'capitas', [12.6, 91], [14, 87.8], [15.8, 85.9], [18.8, 86.2]], ['capitas', 'aros', [18.8, 86.2], [15.8, 85.9], [12.6, 87.6], [9.6, 88.6]], ['telar', 'loma'], ['telar', 'frente', [14.6, 98]]);
 
-export const { ARRIBA, cuestaArriba, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan, dentro: [12.4, 0.2] });
+export const { ARRIBA, cuestaArriba, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan, dentro: [12.4, 0.2], fijos: GUARDIAS });
 export const HOMBROS = todos(VALLE.HOMBROS, alHombro);
 export const A_UN_LADO = todos(VALLE.A_UN_LADO, ([t, ...p]) => [t, ...alHombro(p)]);
 

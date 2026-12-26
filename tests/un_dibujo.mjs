@@ -130,7 +130,12 @@ async function desdeLaOrilla(mapa) {
     const { montar } = await import(`/valle-3d-${mapa}.js`), { otroDia, HORA } = await import('/dia-3d.js'), lienzo = document.createElement('canvas');
     document.body.append(lienzo);
     const lugares = ['garzas', 'vado', 'escalinata', 'ninfas'].map((id, i) => ({ id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho: id === 'escalinata' ? 36 : 18, x: [0, 18, 45, 72][i], hecho: false }));
-    const v = await montar(lienzo, { gl: /** @type {any} */ (window).sinTarjeta(lienzo), caja: () => [844, 390], hora: HORA.noche, vista: 'portada', t: 0, foto: true, fijo: true, ligero: true, altitud: 0.6, doce: () => 72000, dia: otroDia('2026-12-24', 20) });
+    const arma = (/** @type {boolean} */ foto) => montar(lienzo, { gl: /** @type {any} */ (window).sinTarjeta(lienzo), caja: () => [844, 390], hora: HORA.noche, vista: 'portada', t: 0, foto, fijo: true, ligero: true, altitud: 0.6, doce: () => 72000, dia: otroDia('2026-12-24', 20) });
+    // (669) Los guardianes llegan en su archivo, después de pintar: se espera a que estén. Para una foto ya no se piden.
+    const antes = await arma(false);
+    for (let t = 1; antes.guardia < 3; t++) { antes.cuadro({ t, dt: 1 }); await new Promise((q) => { setTimeout(q, 30); }); }
+    antes.destruye();
+    const v = await arma(true);
     let n = 0;
     for (const { x, ancho } of lugares) {
       v.ponOrilla({ lugares, tu: x - ancho / 2 - 0.5, traje: 'faro', banderines: [] });
@@ -138,9 +143,9 @@ async function desdeLaOrilla(mapa) {
       while (!v.orilla.prepara()) await new Promise((q) => { setTimeout(q, 30); }); // (665) sus lugares llegan en su propio archivo
       for (const t of [40, 41]) { v.cuadro({ t }); n = Math.max(n, v.info.calls); }
     }
-    const andan = Boolean(v.hermanos);
+    const andan = Boolean(v.hermanos), { guardia } = v;
     v.destruye();
-    return { n, andan };
+    return { n, andan, guardia };
   }, mapa);
   await cerrar();
   return r;
@@ -149,7 +154,7 @@ async function desdeLaOrilla(mapa) {
 try {
   const [ancho, telefono, vivo, deLejos, dePie, alla] = await Promise.all([pesa([1920, 1080], false), pesa([390, 844], true), enVivo(), deLosPaseos([1920, 1080, 184], false), deLosPaseos([390, 844, 143], true), desdeLaOrilla('remiendo')]);
   if (process.env.PESA) console.log(`La orilla en Nochebuena: ${alla.n}`);
-  assert.ok(alla.andan && alla.n > 80 && alla.n <= TOPE, `la orilla en Nochebuena, con el teléfono acostado: ${JSON.stringify(alla)}`);
+  assert.ok(alla.andan && alla.guardia === 3 && alla.n > 80 && alla.n <= TOPE, `la orilla en Nochebuena, con el teléfono acostado: ${JSON.stringify(alla)}`);
   for (const [donde, l] of [['1920 × 1080', deLejos], ['390 × 844', dePie]]) {
     if (process.env.PESA) console.log(`${donde}, paseos: ${l.map((x) => `${x.que} ${x.n}`).join(' · ')}`);
     for (const x of l) { assert.ok(x.hay, `${donde}: no hay ${x.que}`); assert.ok(x.n > 80 && x.n <= TOPE, `${donde}, ${x.que}: ${x.n} dibujos por cuadro`); }

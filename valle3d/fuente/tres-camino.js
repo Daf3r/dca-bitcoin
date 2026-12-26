@@ -11,16 +11,17 @@ const CIMA = largos.at(-1);
 /** El metro `s` del camino, [x, z, a qué altura se pisa]. */
 export const enCamino = (s) => { const { x, y, z } = enLargo(tope(s, 0, CIMA)).p; return [x, z, y + ENCIMA + PISA(s)]; };
 /** Lo que ocupa cada uno visto desde la portada, en metros: medio ancho, alto y desde dónde empieza la cara (la del guía, con la del chiquitín encima). */
-const CAJA = { tu: [3.1, 7.9, 3.2], camisita: [1.95, 5.5, 2.3], guia: [2.4, 9.7, 2.9] };
+const CAJA = { tu: [3.1, 7.9, 3.2], camisita: [1.95, 5.5, 2.3], guia: [2.4, 9.7, 2.9], fijo: [2.6, 8.4, 3.2] };
 /** Cuánto camino tiene que verse entre los zapatos de quien queda más arriba y la cabeza de quien queda debajo, para que no parezca parado encima. */
 const CLARO = 2.4;
-const vista = (q, s) => { const [x, z, y] = enCamino(s), k = 200 / (220 - z), X = (x - 0.9) * k, Y = (y - 24) * k, [a, h, c] = CAJA[q]; return { z, x0: X - a * k, x1: X + a * k, y0: Y, y1: Y + h * k, cara: Y + c * k }; };
+const vista = (q, s) => { const [x, z, y] = Array.isArray(s) ? s : enCamino(s), k = 200 / (220 - z), X = (x - 0.9) * k, Y = (y - 24) * k, [a, h, c] = CAJA[q]; return { z, x0: X - a * k, x1: X + a * k, y0: Y, y1: Y + h * k, cara: Y + c * k }; };
 /** Cuánto le tapa el de delante al de detrás: la cara y, con `cuerpo`, todo lo demás. */
 const tapa = (a, b, cuerpo = false) => { const [f, t] = a.z > b.z ? [a, b] : [b, a]; return max(0, min(min(f.x1, t.x1) - max(f.x0, t.x0), min(f.y1 + (cuerpo ? CLARO : 0), t.y1) - max(f.y0, cuerpo ? t.y0 : t.cara))); };
 
-/** @param {{ BAJADA: number, ESCALERA: any, NIDO: number, saludan: () => any, dentro?: [number, number] }} op en qué metro del camino acaba su escalera; la escalera (tres-cosas.js); a qué altura están arriba; lo que hacen
- * al saludar; y, si la escalera es corta, hasta dónde siguen ya arriba para que «Tú» pase sin rozarlos (685) */
-export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro }) {
+/** @param {{ BAJADA: number, ESCALERA: any, NIDO: number, saludan: () => any, dentro?: [number, number], fijos?: number[][] }} op en qué metro del camino acaba su escalera; la escalera (tres-cosas.js); a qué altura están arriba; lo que hacen
+ * al saludar; y, si la escalera es corta, hasta dónde siguen ya arriba para que «Tú» pase sin rozarlos (685); y, si en la montaña hay otros osos que no se mueven de su sitio, dónde, [x, z, altura]: que ninguno parezca parado encima de otro (686) */
+export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro, fijos = [] }) {
+  const FIJOS = fijos.map((p) => vista('fijo', p)), pisa = (v) => FIJOS.some((f) => tapa(f, v, true) > 0);
   const SALE = ESCALERA.c.getPointAt(0), ADENTRO = dentro ? hypot(dentro[0] - SALE.x, dentro[1] - SALE.z) : 0;
   /** Hasta qué metro se cuenta su escalera, como si fuera más camino: así suben por ella delante de «Tú» (`casa`). */
   const ARRIBA = () => BAJADA + (dentro ? ESCALERA.L + ADENTRO : ESCALERA.L * 0.78);
@@ -42,11 +43,11 @@ export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro }) {
     for (const lado of [1, -1]) {
       for (let i = 5.5; i <= 20; i += 0.5) {
         const A = vista('camisita', tu + lado * i), a = tapa(T, A), a2 = tapa(T, A, true);
-        if (a > 0.4 || a2 > 1.6) continue;
+        if (a > 0.4 || a2 > 1.6 || pisa(A)) continue;
         for (let j = i + 5; j <= i + 22; j += 0.5) {
           if (lado > 0 ? tu + j > BAJADA - 3 : tu - j < BAJADA + 2) break;
           const G = vista('guia', tu + lado * j), g2 = tapa(T, G, true), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (a2 + tapa(A, G, true)) * 1.6 + g2 * 9 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35;
-          if (t < 0.4 && g2 < 0.35 && tapa(A, G, true) < 1.2 && n < mejor) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
+          if (n < mejor && t < 0.4 && g2 < 0.35 && tapa(A, G, true) < 1.2 && !pisa(G)) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
         }
       }
     }

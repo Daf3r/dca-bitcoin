@@ -14,3 +14,5 @@ export function llano(x, z, h) {
 }
 /** El lazo de las capitas, en el patio de la escuela: de poste a poste, y a qué altura. */
 export const LAZO = { a: [20.2, 84.4], b: [26.4, 81.2], alto: 3.3 };
+/** Los tres guardianes en el monitor, [x, z, altura]: los mismos puestos de guardianes.js, que se baja después. Lo comprueba `los_guardianes`. */
+export const GUARDIAS = [[61.8, 8.4, 29.4], [75.8, 2, 25.6], [43.6, -8, 59.6]];

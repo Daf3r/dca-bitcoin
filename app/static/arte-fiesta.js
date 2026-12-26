@@ -103,68 +103,6 @@ export function luzDelArco(x, y, k) {
 }
 
 /**
- * 357 · El tren de la última hora. La muesca del andén indica el instante
- * real. El vagón puede desplazarse unos píxeles si a esa hora llegaron
- * varios bloques. Se conservan todas las muescas y el total, y se ilustran
- * los quince más recientes. Dos trazos, hasta 15 usos y un rótulo.
- * @param {number} x0 ahora
- * @param {number} x1 hace una hora
- * @param {number} y
- * @param {number} t
- * @param {Array<{x:number,ultimo:boolean}>} puntos
- * @param {boolean|string} [rotulo]
- */
-export function caminoDeBloques(x0, x1, y, t, puntos, rotulo = true) {
-  const izq = Math.min(x0, x1), der = Math.max(x0, x1);
-  const X = (/** @type {number} */ p) => x1 + p * (x0 - x1);
-  const tren = puntos.slice(0, 15).map(p => ({ x: X(p.x), ultimo: p.ultimo })).sort((a, b) => a.x - b.x);
-  const paso = Math.min(t * 1.8, (der - izq) / Math.max(1, tren.length - 1));
-  const ancho = paso * 0.91;
-  // Si chocan dos grupos, repartir el espacio alrededor del centro común.
-  // Se trabaja en una vía sin el ancho de los vagones y se devuelve al final.
-  const grupos = [];
-  for (const [i, v] of tren.entries()) {
-    const grupo = { x: v.x - i * paso, n: 1 };
-    while (grupos.length && grupos.at(-1).x > grupo.x) {
-      const a = grupos.pop();
-      grupo.x = (a.x * a.n + grupo.x * grupo.n) / (a.n + grupo.n);
-      grupo.n += a.n;
-    }
-    grupos.push(grupo);
-  }
-  let j = 0;
-  for (const grupo of grupos) {
-    const x = Math.max(izq, Math.min(der - (tren.length - 1) * paso, grupo.x));
-    for (let i = 0; i < grupo.n; i++, j++) tren[j].x = x + j * paso;
-  }
-
-  const inicio = izq - t * .82, fin = der + t * .82;
-  const arcos = Math.max(1, Math.round((fin - inicio) / (t * 2.8))), luz = (fin - inicio) / arcos;
-  const base = y + t * .61;
-  let via = `M${f1(inicio)} ${f1(y - t * .1)}H${f1(fin)}V${f1(base)}`;
-  for (let i = 0; i < arcos; i++) {
-    const x = fin - i * luz;
-    via += `v${f1(t * .36)}h-${f1(t * .16)}V${f1(base)}Q${f1(x - luz / 2)} ${f1(y - t * .17)} ${f1(x - luz + t * .16)} ${f1(base)}v${f1(t * .36)}h-${f1(t * .16)}V${f1(base)}`;
-  }
-  via += `H${f1(inicio)}Z`;
-  let marcas = `M${f1(inicio)} ${f1(y - t * .08)}H${f1(fin)}`;
-  for (let i = 0; i <= 6; i++) marcas += `M${f1(X(i / 6))} ${f1(y - t * .18)}v${f1(t * .32)}`;
-  const r = f1(t * .105);
-  for (const p of puntos) marcas += `M${f1(X(p.x))} ${f1(y - t * .02)}l${r} ${r}-${r} ${r}-${r}-${r}Z`;
-  let svg = `<path class="tc-regla" d="${via}"/><path class="tc-marcas" d="${marcas}"/>`;
-  for (const v of tren) {
-    const e = v.ultimo ? ancho : ancho * 0.91;
-    svg += `<use${v.ultimo ? ' class="rh-ultimo"' : ''} href="#tv-${v.ultimo ? 'locomotora' : 'vagon'}" x="${f1(v.x - e / 2)}" y="${f1(y - t * 0.12 - e * 0.8)}" width="${f1(e)}" height="${f1(e * 0.8)}"/>`;
-  }
-  if (rotulo) {
-    const x = rotulo === 'inicio' ? x0 : x1, n = puntos.length;
-    const ahora = rotulo === 'ambos' ? `<tspan class="tc-ahora" x="${f1(x0)}" text-anchor="${x0 === izq ? 'start' : 'end'}">Ahora</tspan>` : '';
-    svg += `<text class="tc-rotulo" x="${f1(x)}" y="${f1(y - t * 1.89)}" text-anchor="${x === izq ? 'start' : 'end'}">${n} ${n === 1 ? 'bloque' : 'bloques'} en 60 min${ahora}</text>`;
-  }
-  return { caja: [izq - t, y - t * 3.1, der - izq + 2 * t, t * 4.2], svg };
-}
-
-/**
  * Una palma de cohete: `rayos` rayos desde el centro y una chispa al final de cada uno, en dos trazos. (x, y): el centro; `r`: el radio;
  * `c`: el color (0–3, clases `fi-c0`…`fi-c3`). La capa estalla entera (escala y opacidad).
  * @param {number} x

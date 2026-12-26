@@ -89,9 +89,6 @@ fila([cumbre(192), *[celda(lee(k, 192), 192, 192) for k in ('escarapela', 'posta
 fila([lee(f'piedras-{i}', 112) for i in range(1, 6)], 'piedras', 84)
 fila([lee(f'arbol-{i}', 208) for i in range(4)], 'aniversarios', 82)
 
-# La tarjeta de la tele al anotar: el cartero con el sobre, la bandera de una etapa y la medalla de un hito.
-fila([lee(f'tvf-{k}', 288) for k in ('carta', 'bandera', 'medalla')], 'avisos-tv', 84)
-
 # La cabaña que dejan los años anteriores en «Las cumbres del año».
 guarda(lee('casita', 160), 'foto-casita', 84)
 

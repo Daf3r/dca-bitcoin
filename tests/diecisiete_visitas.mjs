@@ -39,12 +39,12 @@ try {
     await p.waitForSelector('#d-privado[open] #pr-abrir');
     assert.equal(await p.evaluate(()=>location.hash),'#discreto');
     assert.equal(await p.title(),'Libro DCA');
-    for (const id of ['s-sats','tv-ultimo','cuenta-btn','cotizacion']) assert.ok(await p.isHidden('#'+id),id);
+    for (const id of ['s-sats','tv-turno','cuenta-btn','cotizacion']) assert.ok(await p.isHidden('#'+id),id);
     assert.equal(await p.evaluate(()=>window.destellos),0);
   }
   async function soloPaisaje(doc) {
     await doc.waitForSelector('#am-juegos button');
-    assert.equal(await doc.locator('#s-sats,#tv-ultimo,#cuenta-btn,#m-etiquetas > *,[data-cuenta]').count(),0);
+    assert.equal(await doc.locator('#s-sats,#tv-turno,#cuenta-btn,#m-etiquetas > *,[data-cuenta]').count(),0);
     assert.doesNotMatch(await doc.locator('body').innerText(),/sats| BTC|\$/);
     assert.deepEqual(await doc.evaluate(()=>performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname.startsWith('/api/')).map(r=>r.name)),[]);
   }
@@ -139,7 +139,7 @@ try {
   await p.waitForFunction(()=>document.getElementById('sk-cards')?.hidden && /\d/.test(document.getElementById('s-sats')?.textContent));
   assert.ok(sinTema);
   assert.ok(await p.isVisible('#d-privado[open] #pr-abrir'));
-  for (const id of ['s-sats','tv-ultimo','cuenta-btn','cotizacion']) assert.ok(await p.isHidden('#'+id),id);
+  for (const id of ['s-sats','tv-turno','cuenta-btn','cotizacion']) assert.ok(await p.isHidden('#'+id),id);
   assert.equal(await p.title(),'Libro DCA');
   assert.equal(await p.evaluate(()=>window.expuestos),0);
   await p.click('#pr-abrir');

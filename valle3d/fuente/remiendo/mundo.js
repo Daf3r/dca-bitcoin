@@ -13,7 +13,7 @@ export const POSTES = [[0.41, 9.1], [0.73, 9]], ALTO_ANDEN = 5.2, ALTO_ABAJO = 3
 export const ROTULOS = { c100k: [5.4, 7.2], c1M: [-0.9, 13.1], b1M: [0, 3], cima: [-4.4, 5.4] };
 /** 1M, encima de su bandera, que a los lados están la mano y «Tú»; 100k, a la derecha de la suya. El tercero dice por dónde se toma la cifra, para que una larga («100 BTC») no pise la bandera. En un teléfono, la cumbre va cerca de su bandera. */
 export const acomodaRotulo = (k, q, an, en) => {
-  if (k === 'c1M' && an < 380) { const [x, y] = en(2.2, 12.2); return [Math.min(an - 40, x + 3), y, '0%']; } // en lo más angosto, a la derecha, que encima no deja sitio a «Tú»
+  if (k === 'c1M' && (an < 380 || (an > 640 && an < 1000))) { const [x, y] = en(2.2, 12.2); return [Math.min(an - 40, x + (an < 380 ? 11 : 3)), y, '0%']; } // a la derecha: en lo más angosto, que encima no deja sitio a «Tú»; con el teléfono acostado, que ahí está uno de los guardianes (669)
   if (k === 'c1M') { const [x, y] = en(-0.9, 13.1); return [Math.min(an - 26, x), y - 9, '-50%']; }
   if (k === 'c100k') { const [x, y] = en(an < 600 ? 5.4 : 8.3, 7.2); return [x + 7, y, '0%']; }
   return an < 600 && k === 'cima' ? en(-3.4, 6.4) : q;
@@ -64,8 +64,6 @@ export const GATO = {
   carrete: { en: DE_PASO.carrete.en, baja: [[10.6, 3.4, 96.7], [11.2, 1.5, 95.8]], via: [] }, // (686) el de arriba del telar, mientras los tres lo buscan
   cabana: { en: [-4.7, 1.62, 70.5, 0.1], via: [[-6.6, 69.4], [-7.8, 67.7], [-8.2, 66], [-8.4, 64.2], [-8.4, 62.2], [-6.7, 61.2]] },
 };
-/** La máscara y la bandera. */
-export const LUCE = [[15, 39, 38, 57, 8], [19, 32, 57, 71, -1]];
 export { ALMENDRO, enCampo } from '../mundo.js';
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 /** Los farolitos de una meta suben por el cielo libre de la izquierda. */

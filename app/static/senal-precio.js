@@ -3,12 +3,9 @@
 import { $, S, avisoPrecio } from './estado.js';
 import { haceCuanto, hora } from './calculos-portada.js';
 
-let resumenTira = '';
-export function pintarSenales(tira = '') {
-  if (tira) resumenTira = tira;
-  const tv = document.documentElement.hasAttribute('data-tv');
+export function pintarSenales() {
   const tab = $('principal').dataset.pestana;
-  if (!tv && tab && tab !== 'graficos' && !$('d-grafico').open) return;
+  if (document.documentElement.hasAttribute('data-tv') || (tab && tab !== 'graficos' && !$('d-grafico').open)) return; // en la tele lo dice su letrero
   const ahora = Date.now();
   const conHora = S.precio && Number.isFinite(S.precioTs) && S.precioTs > 0;
   const estado = avisoPrecio(ahora) || (conHora ? 'En línea' : 'Consultando precio');
@@ -17,14 +14,9 @@ export function pintarSenales(tira = '') {
   const horaDelDato = conHora ? `Precio de BTC de las ${hora(S.precioTs)}` : '';
   const historia = S.histEstado !== 'ok' ? '' : S.histError ? 'Histórico sin actualizar'
     : S.histPendiente ? 'Histórico parcial' : '';
-  if (tv && resumenTira) {
-    const grafica = $('tv-sismo');
-    const rotulo = `Tira del precio de BTC desde la medianoche: ${estado === 'En línea' ? 'ahora' : 'último dato'} ${resumenTira}`;
-    if (grafica.getAttribute('aria-label') !== rotulo) grafica.setAttribute('aria-label', rotulo);
-  }
-  for (const id of tv ? ['sm-senal'] : ['g-senal', 'dg-senal']) {
+  for (const id of ['g-senal', 'dg-senal']) {
     const aviso = $(id);
-    const texto = [estado, !tv && conHora && S.fuente, edad, !tv && historia].filter(Boolean).join(' · ');
+    const texto = [estado, conHora && S.fuente, edad, historia].filter(Boolean).join(' · ');
     if (aviso.textContent !== texto) aviso.textContent = texto;
     aviso.toggleAttribute('data-conectado', estado === 'En línea');
     if (aviso.title !== horaDelDato) aviso.title = horaDelDato;

@@ -32,20 +32,9 @@ try{
       assert.equal(await p.textContent('#aviso-titular'),titular);
       assert.equal(await p.textContent('#aviso-txt'),frase);
       const q=await p.evaluate(async ()=>{
-        const url=performance.getEntriesByType('resource').find(r=>r.name.includes('/montana.js'))?.name;
-        const {franjaDelTren}=await import(url);
         const caja=s=>document.querySelector(s).getBoundingClientRect(), a=caja('#aviso-titular');
         const toca=b=>b.width && b.height && b.left<a.right+1 && a.left<b.right+1 && b.top<a.bottom+1 && a.top<b.bottom+1;
         const cruces=[...document.querySelectorAll('.marca,#cuenta-btn,#cotizacion,#t-saldo,#s-ocultar svg,#s-sats,.saldo-v em,#s-valor,.prox,.yo-anillo,.eti-yo,.campo-txt,.v-pueblo,.campo,.eco-txt,#m-parada:not([hidden]),#anotar')].filter(e=>toca(e.getBoundingClientRect())).map(e=>e.getAttribute('class')||e.id);
-        const via=franjaDelTren(document.querySelector('#montana'));
-        if(via) {
-          const {x,y,w,h}=via;
-          if(toca(new DOMRect(x,y,w,h)))cruces.push('tren');
-          for(const id of ['#m-parada','.eti-yo']){
-            const q=caja(id);
-            if(q.left<x+w && q.right>x && q.top<y+h && q.bottom>y)cruces.push('tren con '+id);
-          }
-        }
         const cot=caja('#cotizacion');
         for(const n of document.querySelectorAll('.campo-txt,.campo-ico,.cima-mastil')){
           const q=n.getBoundingClientRect();

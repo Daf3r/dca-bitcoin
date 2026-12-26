@@ -200,7 +200,11 @@ export function tres({ alCambiar, viejos, vecino }) {
   /** Con qué metro de «Tú» se hizo el plan de hoy. Si él sube con una compra mientras lo están saludando, van subiendo delante de él (`corrido`); si no, el plan se vuelve a hacer cuando nadie va de camino hacia él. */
   let planTu = 0, planLejos, corrido = null, tuAntes = NaN, estrena = true, corte = null;
   /** El plan, con «Tú» en el metro `tu`. */
-  const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = null; plan = planDelDia(corte?.f === hoy.f ? corte.ratos : hoy.ratos, tu, lejos); };
+  const delDia = (tu, lejos) => planDelDia(corte?.f === hoy.f ? corte.ratos : hoy.ratos, tu, lejos);
+  let otro = null;
+  const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = otro = null; plan = delDia(tu, lejos); };
+  /** (686) ¿Con «Tú» en el metro `tu` estarían ahora mismo donde ya están? Donde estaba no cabían y donde paró sí: a media hora de saludar aparecerían de golpe a su lado. */
+  const daIgual = (tu) => { if (otro?.tu !== tu) otro = { tu, plan: delDia(tu) }; return Object.keys(plan.tramos).every((q) => { const a = donde(plan, q, seg).d, b = donde(otro.plan, q, seg).d; return !a || !b ? a === b : (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 < 0.1; }); };
   const ADELANTE = 5;
   /** Corriendo a su casa: a cuánto van, a cuánto llegan a la escalera y a cuánto la suben, en metros por segundo; y lo que se separan para no rozarse en ella. */
   const CORREN = { va: 16, llega: 2.4, casa: 6, aparte: 5.4 };
@@ -219,7 +223,7 @@ export function tres({ alCambiar, viejos, vecino }) {
     estrena = false;
     if (abs(tu - planTu) < 0.05 && !corrido) return;
     // Quien ya va de camino termina de llegar: cambiarle la ruta a medio paso sería un salto.
-    if (!ocupados) { if (para && !plan.viajes.some(([a, b]) => seg > a - 1 && seg < b + 1)) replantea(tu); return; }
+    if (!ocupados) { if (para && !plan.viajes.some(([a, b]) => seg > a - 1 && seg < b + 1) && daIgual(tu)) replantea(tu); return; }
     if (!ahi) return;
     const antes = planLejos ?? separa(planTu);
     if (!antes) return;
@@ -402,6 +406,17 @@ export function tres({ alCambiar, viejos, vecino }) {
       if (i < 0 || seg < plan.viajes[i][0] || seg > (plan.viajes[i + 1]?.[0] ?? 0) + 2) return [];
       const r = saludar(corrido?.va ?? planTu, corrido?.lejos ?? planLejos ?? undefined);
       return r ? [['camisita', TALLA.arriba.camisita], ['guia', 9.7]].map(([q, m]) => [new T.Vector3(r.estan[q][0], r.altos[q], r.estan[q][1]), m]) : [];
+    },
+    /** (681) Las caras que «Tú» va a tener cerca cuando llegue al metro `s`: [x, y, z, radio]. Quien lo saluda anda con él; si va a pasar de su casa, ya estarán arriba. Con esto la tele escoge desde dónde mirarlo. */
+    caras(s) {
+      if (!mandan) return [];
+      const van = plan.viajes.findIndex(([, , r]) => r === 'saludan'), vuelven = van >= 0 && plan.viajes[van + 1];
+      if (vuelven?.[2] === 'arriba' && seg > vuelven[0] - 8 && seg < vuelven[1] + 2) return viejos().map((o) => [o.obj.position.x, o.obj.position.y + o.alto * 0.76, o.obj.position.z, o.alto * 0.33]); // ya se van a su nieve: cuando llegue la cámara estarán ahí
+      const antes = this.junto.length ? planLejos ?? separa(planTu) : null, mas = antes && separa(s), lejos = mas && mas.guia * antes.guia > 0 ? mas : antes, r = lejos && saludar(s, lejos); // como en `sigueATu`
+      if (!r) return todos.filter((o) => o.obj.visible).map((o) => [o.obj.position.x, o.obj.position.y + o.alto * 0.76, o.obj.position.z, o.alto * 0.33]);
+      if (pasaDeLargo(antes, s)) return viejos().map((o) => [o.obj.position.x, o.obj.position.y + o.alto * 0.76, o.obj.position.z, o.alto * 0.33]); // donde se sientan siempre
+      const { camisita: c, guia: g } = r.estan, { arriba: A } = TALLA, cara = ([x, z], y, m) => [x, y + m * 0.76, z, m * 0.33];
+      return [cara(c, r.altos.camisita, A.camisita), cara(g, r.altos.guia, A.guia), cara([g[0] - Math.sin(g[2]) * HOMBROS.atras, g[1] - Math.cos(g[2]) * HOMBROS.atras], r.altos.guia + A.guia * HOMBROS.alto, A.chiquitin)];
     },
     /** La última carta de hoy (tres-plan.js), para el cartero y la maestra. */
     get carta() { return mandan ? plan.carta : null; },

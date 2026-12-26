@@ -51,6 +51,9 @@ Los diez son más anchos que un vecino: llevan capa, escudo, martillo o cuernos.
 - **En la clase de las ocho** el cartero mira desde un paso más a la derecha: le tapaba la cara al de los globos.
 - **Lo que cada uno hace se ve desde la portada**: en el cruce, la bicicleta del pan queda después de los oseznos; la carta de las torres es un sobre grande con orilla de colores; y al hechicero nadie le tapa las manos.
 - **Con el movimiento reducido**, los diez aparecen ya en su sitio (`momentos.js: suma`). El valle no pinta cuadros en ese modo y se quedaban a medio camino.
+- **La neblina de la plaza** va a ras del suelo de las casas hacia la cámara (`materiales.js: conNiebla`): con la de las casas, que sube más, a los osos no se les veía el cuerpo. Vale para los tres mapas.
+- **Los arcos del viaducto** gastaban 108 triángulos en cada piedra, que se ve del tamaño de una uña. Ahora son 12 y desde la portada no se nota (`tren.js`).
+- **Los cantos de menos de cuatro centímetros** van de caja en los tres mapas (`util.js: Modelo.bloque`), menos en la plaza, que se mira de cerca (`fino`). Mientras el valle se arma son de 90 a 160 mil triángulos menos y 3 MB menos de memoria; ya simplificado, en marcha, pesa lo mismo.
 - **La tarjeta de «Mapa»** ya tiene su foto (`mapa-remiendo.webp`), con su propio encuadre en `valle3d/tomas-remiendo.json`: con el de los otros mapas se cortaba la rasgadura.
 - **En «Tu casa»**, el tejado de siempre se llamará «Azul», como en el reino. Mientras el mapa lleve `obra: true` se ven las fotos del valle y sigue diciendo «Barro».
 

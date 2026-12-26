@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import {
   descripcionMontana, fechasDeMes, ultimoMovimiento, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, perfilDolar, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
   pasoDeTalla, escalaMontana, altitud, metaSiguiente, nombreHito, textoCampamento, historia, medallas, hayAurora, acentoDe, cruzo1Btc, iluminacionLunar, textoMeses, resumen, serieGrafico, ubicar, muestrear, hoyISO, ZONA, precioDelDia, estimarMonto, mempoolUrl, extraerTxid, etapaSiguiente, etapaAnterior, etapasHasta, etapasCruzadas, novedades, avisosAlAnotar, constanciaCruzada, proximosHitosConstancia, tocaComprar, costoTrasCompra, caidaGrande, reposicion, montoHabitual, equilibrio, haceCuanto, serieValor, ticksDolares, ticksPrecio, costoVsPromedio, ubicacionSats, walletNeto, walletNetoDe, nombreWallet,
-  satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, textoSubida, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, tarjetaFiesta, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
+  satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, textoSubida, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
 } from '../app/static/lib.js';
 import { comprobante, diaDe, fechaEscrita, notaDeHaceUnAnio, sumarDias } from '../app/static/lib.js';
 import { caminoParaLeer, etapaCelebrada, etapaConSelloAnterior, etapaDestacada, marcasDeEtapa, rangoEtapa, tramoEtapas } from '../app/static/lib.js';
@@ -20,6 +20,26 @@ import { vuelo, trazado, trenDeLaSierra } from '../app/static/sierra.js';
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
+
+// 680 · Lo que dice el letrero de la tele: sale del reloj, no inventa lo que no se sabe y cabe en su tabla.
+{
+  const { enLinea, turnoDe, turnosTele } = await import('../app/static/tv-datos.js');
+  const compra = { fecha: '2026-12-10', sats: 42900, monto: 33.1, tipo: 'compra' };
+  const lleno = { hoy: '2026-12-12', sats: 532702, precio: 77598, vigente: true, inv: 468.07, gan: -54.7, pct: -11.7, variacion: 1.23, ultimo: compra, rango: { min: 77001, max: 78020, periodo: '3 h' },
+    nodo: { altura: 929841, corte: false, hace: 'hace 4 min', hora: 6, fechas: [['Ajuste', 'en unos 5 días'], ['Halving', 'aprox. mayo de 2028']] }, montana: 'Prueba' };
+  const lee = (d, ms) => enLinea(turnoDe(ms, turnosTele({ ...lleno, ...d }))), vuelta = (d = {}) => Array.from({ length: 180 }, (_, i) => lee(d, i * 20_000));
+  eq([0, 1, 2, 3, 4].map((m) => lee({}, m * 60_000)), Array(5).fill('Hoy valen $413.37'), '680 · lo que valen vuelve cada minuto');
+  eq([0, 1, 2, 3, 4].map((m) => lee({}, m * 60_000 + 20_000)), ['Compra +42,900 sats', 'Faltan 467,298 para 1M', 'Resultado −$54.70', 'Bloque 929,841', 'Sábado 12 dic'], '680 · y cada uno de los demás, cada cinco');
+  const dicho = new Set(vuelta());
+  for (const x of ['Bitcoin +1.2% desde ayer', 'El bloque llegó hace 4 min', 'Compra del 10 dic $33.10', 'En 3 h $77,001 a $78,020', '6 bloques en una hora', 'Resultado −11.7%', 'Ajuste en unos 5 días', 'Halving hacia may 2028', 'Montaña «Prueba»']) ok(dicho.has(x), `680 · en una hora sale todo: ${x}`);
+  ok([...dicho].every((x) => x.length <= 27), '680 · y todo cabe en la tabla');
+  const vacio = vuelta({ sats: 0, precio: null, vigente: false, inv: 0, gan: null, pct: null, variacion: null, ultimo: null, rango: null, nodo: null, montana: null });
+  ok(vacio.every(Boolean) && !vacio.some((x) => /valen|esultado|loque|NaN|undefined|null/.test(x)), '680 · con el libro vacío, sin precio y sin nodo esos turnos se saltan y la tabla nunca queda en blanco');
+  ok(vacio.includes('Todavía no hay compras') && vacio.includes('El precio no ha llegado'), '680 · y lo dice sin alarmar');
+  ok(vuelta({ vigente: false, desdePrecio: '3:10 p. m.' }).includes('Precio de las 3:10 p. m.'), '680 · un precio viejo dice de qué hora es');
+  ok(vuelta({ nodo: { ...lleno.nodo, corte: true, hace: '', hora: null, fechas: [] } }).includes('Bloque 929,841 sin conexión'), '680 · y el nodo caído, que se quedó sin conexión');
+  ok(vuelta({ sats: 1_234_567_890 }).some((x) => /^Faltan 8,765,432,110$/.test(x)), '680 · desde diez cifras, el «para» lo dice la cumbre');
+}
 
 // 474 · Medir entre dos días: las dos marcas cuentan enteras, el precio es el de cada extremo y nada se inventa.
 {
@@ -1470,11 +1490,6 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(comprimida.puntos.length<=24 && comprimida.puntos.every((p,i,a)=>!i||p.x>=a[i-1].x), '358: el perfil no retrocede en el tiempo');
   eq(muestrasSismo(mu, t0, { desdeMs: t0 - 2 * 3600e3 }).puntos.length, 2, 'sismógrafo: a medianoche la tira se arranca (solo cuenta desde ahí)');
   eq([new Date(medianocheSV(Date.UTC(2026, 10, 15, 3, 0))).toISOString(), new Date(medianocheSV(Date.UTC(2026, 10, 15, 5, 59))).toISOString(), new Date(medianocheSV(Date.UTC(2026, 10, 15, 6, 0))).toISOString()], ['2026-11-14T06:00:00.000Z', '2026-11-14T06:00:00.000Z', '2026-11-15T06:00:00.000Z'], 'sismógrafo: la medianoche de El Salvador');
-  eq(tarjetaFiesta(90000, 95000, 5000), { sello: 'carta', titulo: 'Compra nueva', texto: '+5,000 sats', sub: 'Un paso más', grande: false }, 'tele: una compra normal');
-  eq(tarjetaFiesta(90000, 120000, 30000), { sello: 'bandera', titulo: 'Nueva etapa', texto: '100k sats', sub: '+30,000 sats', grande: false }, 'tele: una etapa');
-  eq(tarjetaFiesta(900000, 1100000, 200000).sello, 'medalla', 'tele: el hito lleva la medalla');
-  eq(tarjetaFiesta(900000, 1100000, 200000).titulo, 'Nuevo hito', 'tele: un hito grande');
-  eq([tarjetaFiesta(2.4e6, 3.1e6, 7e5).texto, tarjetaFiesta(1.2e6, 1.26e6, 6e4).titulo, tarjetaFiesta(1.2e6, 1.26e6, 6e4).texto], ['2.5M sats', 'Nueva etapa', '1.25M sats'], 'tele: la etapa destacada, también una intermedia');
 }
 // ------------------------------------------------------------ campamento 18: el ritual de anotar
 {
@@ -1659,18 +1674,6 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const m = (o) => L.modoTele({ ahoraMs: a(20, 5, 10), hora: 20.08, listos: lis, ...o }).modo;
   eq([m({}), m({ fiesta: true }), m({ ritual: true }), m({ hora: 23.5, ahoraMs: a(23, 30, 0) }), m({ hora: 23.5, ahoraMs: a(23, 30, 0), duerme: false }), m({ hora: 23.5, ahoraMs: a(23, 30, 0), despiertaHasta: a(23, 31, 0) })],
     ['marco', 'escena', 'escena', 'duerme', 'escena', 'escena'], 'modo de la tele: marco, la fiesta gana, el atardecer gana, duerme, no duerme si se apagó o si alguien la despertó un rato');
-  // Dónde va una tarjeta: el primer sitio libre, dentro de la pantalla y sin pisar obstáculos con su margen
-  ok(L.chocan({ x: 0, y: 0, w: 10, h: 10 }, { x: 5, y: 5, w: 10, h: 10 }) && !L.chocan({ x: 0, y: 0, w: 10, h: 10 }, { x: 10, y: 0, w: 5, h: 5 })
-    && L.chocan({ x: 0, y: 0, w: 10, h: 10 }, { x: 12, y: 0, w: 5, h: 5 }, 3), 'sitio: chocan (tocarse en el borde no cuenta; con margen sí)');
-  const opts = { W: 200, H: 100, margen: 4, borde: 2 };
-  const obst = [{ x: 0, y: 0, w: 60, h: 40 }];
-  eq(L.sitioLibre({ w: 50, h: 20 }, [{ x: 10, y: 10 }, { x: 70, y: 10 }, { x: 10, y: 60 }], obst, opts), { x: 70, y: 10 }, 'sitio: salta lo que choca y da el primero libre');
-  eq(L.sitioLibre({ w: 50, h: 20 }, [{ x: 160, y: 10, donde: 'cielo' }, { x: 100, y: 10, donde: 'cielo' }], obst, opts), { x: 100, y: 10, donde: 'cielo' }, 'sitio: no se sale de la pantalla y conserva lo que trae el candidato');
-  eq(L.sitioLibre({ w: 50, h: 20 }, [{ x: 10, y: 10 }], obst, opts), null, 'sitio: si no cabe en ninguno, null (no se enseña: nunca tapa)');
-  eq(L.riel(0, 0, 10, 0, { x2: 30 }), [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }, { x: 30, y: 0 }], 'riel: de un punto, en pasos, hasta el límite');
-  eq(L.riel(5, 5, 0, 0), [{ x: 5, y: 5 }], 'riel: sin paso, solo el punto');
-  const rej = L.rejilla(50, 50, { x1: 0, x2: 100, y1: 0, y2: 100, paso: 25 });
-  ok(rej.length === 25 && rej[0].x === 50 && rej[0].y === 50 && rej.every((p, i) => i === 0 || p.d >= rej[i - 1].d), 'rejilla: de la más cercana al ancla a la más lejana');
 }
 
 // ---------------------------------------------------------------- campamento 24: medir este aparato (idea 44)
@@ -4271,7 +4274,7 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     ok(!q(noche).includes('vecinos') && q(noche).includes('faroles') && !q(lluvia).includes('faroles') && !q(es).includes('faroles') && ni.pasos.length === 0 && ni.farol && !q(L.guionFiesta(e, { conTu: true })).includes('tu'),
       `nodo 60 (${e}): de noche sin vecinos, con lluvia sin farolitos, «esenciales» sin farolitos volando, «ninguno» el estado final; nunca «Tú»`);
   }
-  // El arte: el toque, la luz del arco, los farolitos de la red y el camino de la tele
+  // El arte: el toque, la luz del arco y los farolitos de la red
   const piezas = [F.toqueBloque(15, 738, 2.3), F.toqueBloque(15, 738, 2.3, 2), F.luzDelArco(15, 738, 2.3), F.farolitos(10, 97, 770, 2.3, 59, { hilera: true }), F.farolitos(8, 97, 770, 2.3, 59, { parte: 0 }), F.farolitos(8, 97, 770, 2.3, 59, { parte: 1 })];
   ok(piezas.every((x) => x.caja.length === 4 && x.caja.every(Number.isFinite) && x.caja[2] > 0 && x.caja[3] > 0 && !/style=|NaN|Infinity/.test(x.svg)), 'nodo 60: el toque, la luz y los farolitos: SVG puro con su caja, sin estilo en línea ni NaN');
   eq([F.toqueBloque(1, 1, 1).svg, F.luzDelArco(1, 1, 1).svg].map((x) => (x.match(/<path/g) || []).length), [1, 1], 'nodo 60: un trazo los arcos y uno la luz (cada uno en su capa)');
@@ -4280,22 +4283,6 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   const cuenta = (x) => (x.svg.match(/h[\d.-]+l/g) || []).length; // un cuerpo por farolito (el trapecio)
   eq([cuenta(F.farolitos(8, 0, 0, 1, 59, { parte: 0 })), cuenta(F.farolitos(8, 0, 0, 1, 59, { parte: 1 }))], [4, 4], 'nodo 60: el halving en dos tandas de cuatro (las que suben y las que se apagan)');
   eq(F.farolitos(7, 97, 770, 2.3), F.farolitos(7, 97, 770, 2.3, 59, {}), 'nodo 60: los farolitos de la fiesta del hito, como antes');
-  const cam = F.caminoDeBloques(700, 1440, 1038, 26, L.puntosUltimaHora([A - 240, A - 318, A - 607, A - 1097, A - 1804, A - 2269, A - 3189, A - 3260], A));
-  const nodos = (cam.svg.match(/<(path|use|ellipse|text)\b/g) || []).length;
-  ok(cam.caja.every(Number.isFinite) && !/style=|NaN/.test(cam.svg) && nodos === 11 && (cam.svg.match(/class="rh-ultimo"/g) || []).length === 1, `nodo 60: el camino de la tele, quieto y sin estilo en línea (${nodos} nodos)`);
-  const lleno = F.caminoDeBloques(700, 1440, 1038, 26, Array.from({ length: 20 }, (_, i) => ({ x: 1 - i / 20, ultimo: i === 0 })));
-  ok((lleno.svg.match(/<(path|use|ellipse|text)\b/g) || []).length <= 19, 'nodo 60: el camino, como mucho 19 nodos (15 bloques) más su capa');
-  ok(!/<text/.test(F.caminoDeBloques(700, 1440, 1038, 26, [], false).svg), 'nodo 60: sin sitio, el camino va sin rótulo');
-  // El horario exacto sigue en el carril, incluso si dos bloques tienen la misma hora.
-  for (const x of [0,.5,1]) {
-    const pista=F.caminoDeBloques(60,460,190,22,Array.from({length:19},(_,i)=>({x,ultimo:i===0})),'ambos');
-    const vagones=[...pista.svg.matchAll(/<use [^>]* x="([.\d-]+)" y="[.\d-]+" width="([.\d-]+)"/g)].map(([,a,b])=>[+a,+b]);
-    eq(vagones.length,15,'357: quince vehículos como máximo');
-    ok(vagones.every(([a,b],i)=>a>=pista.caja[0]&&a+b<=pista.caja[0]+pista.caja[2]&&(!i||vagones[i-1][0]+vagones[i-1][1]<a)), '357: no se montan los vagones aunque todos coincidan');
-    ok(pista.svg.includes('19 bloques en 60 min')&&pista.svg.includes('Ahora')&&pista.svg.includes('#tv-locomotora'), '357: el rótulo cuenta también los bloques sin vagón');
-  }
-  const solo=F.caminoDeBloques(60,460,190,22,[{x:.5,ultimo:true}]);
-  ok(solo.svg.includes('1 bloque en 60 min<')&&!solo.svg.includes('#tv-vagon'), '357: una sola locomotora para un bloque');
   // Lo que nunca dice: ni la tarjeta ni la tele (palabras enteras)
   const red60 = fs.readFileSync(new URL('../app/static/red.js', import.meta.url), 'utf8');
   const textos = [...red60.matchAll(/'([^'\n]*)'|`([^`\n]*)`/g)].map((m) => (m[1] ?? m[2]).replace(/\$\{[^}]*\}/g, ' ')).join(' ').toLowerCase(); // los textos, sin el código de dentro de `${…}`

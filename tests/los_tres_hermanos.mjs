@@ -54,27 +54,41 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
   }
   return sale;
 }, dias);
-/** Una compra mientras lo saludan: «Tú» sube de una altitud a otra. Devuelve lo más cerca que pasa cada quien de cada quien (1 es tocarse) y cuánto le falta a «Tú», al llegar, para quedar mirando a donde se mira en ese sitio. */
+/**
+ * Una compra mientras lo saludan: «Tú» sube de una altitud a otra. Devuelve lo más cerca que pasa cada quien de cada quien (1 es tocarse), lo más que se mueve uno de los tres en un cuadro y cuánto le falta a «Tú», al llegar, para
+ * quedar mirando a donde se mira en ese sitio. Con [0, 0], de donde no caben a su lado, y lo saludan desde su nieve, a donde sí.
+ */
 const sube = (/** @type {import('playwright').Page} */ p, /** @type {[number, number][]} */ compras) => p.evaluate(async (COMPRAS) => {
   const w = /** @type {any} */ (window), pide = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${n}`)) ?? '';
   const { otroDia } = await import(pide('dia-3d.js')), V = await import(w.libroEfectos.moduloDelValle(pide('paisaje-3d.js'))), sale = [];
   let a = /** @type {any} */ (null), seg = 7.7 * 3600, t = 0;
   const l = document.createElement('canvas'), v = await V.montar(l, { gl: w.sinTarjeta(l), caja: () => [960, 540], hora: 'dia', vista: 'portada', t: 0, fijo: true, altitud: 0.5, doce: () => seg, dia: otroDia('2026-11-18', 7.7), alArmar: (/** @type {any} */ x) => { a = x; } });
   const tu = a.osos.todos.find((/** @type {any} */ o) => o.quien === 'tu'), anda = (/** @type {number} */ s, /** @type {() => void} */ mira = () => {}) => { for (let i = 0; i < s / 0.05; i++, seg += 0.05, t += 0.05) { v.cuadro({ t, dt: 0.05, ver: false }); mira(); } };
-  for (const [i, [de, hasta]] of COMPRAS.entries()) {
-    const cerca = /** @type {Record<string, number>} */ ({});
+  /** De lejos, como al abrir el libro de otra persona: si solo se corre un poco, ellos van con él. */
+  const brinca = (/** @type {number} */ s) => { v.sube(s > 0.5 ? s - 0.3 : s + 0.3); anda(0.05); v.sube(s); };
+  for (let [i, [de, hasta]] of COMPRAS.entries()) {
+    const cerca = /** @type {Record<string, number>} */ ({}), eran = /** @type {Record<string, number[]>} */ ({});
+    let salto = 0, solo = false;
     seg = 7.7 * 3600;
-    v.sube(de);
+    if (!hasta) {
+      const cabe = (/** @type {number} */ s) => { brinca(s); v.ponDia({ ...otroDia('2026-11-18', 7.7), deUna: true }); anda(0.05); return v.hermanos.viajes.some((/** @type {any} */ x) => x[2] === 'saludan'); };
+      for (de = 0.03; cabe(de) && de < 0.9;) de += 0.003;
+      for (hasta = de + 0.02; !cabe(hasta) && hasta < 0.9;) hasta += 0.01;
+      solo = true;
+    }
+    brinca(de);
     v.ponDia({ ...otroDia(`2026-11-${16 + i}`, 7.7), deUna: true }); // cada una, otro día: quien ya corrió a su casa no vuelve a salir
     anda(1.5);
     v.sube(hasta, 2600);
     anda(14, () => {
-      const e = v.hermanos?.sitios ?? {}, todos = [...['guia', 'camisita'].filter((q) => e[q] && !e[q].dentro).map((q) => [q, e[q].p, e[q].alto]), ['tu', tu.obj.position.toArray(), 7.6]];
+      const e = v.hermanos?.sitios ?? {};
+      for (const [q, x] of /** @type {[string, any][]} */ (Object.entries(e))) { if (eran[q]) salto = Math.max(salto, Math.hypot(...x.p.map((/** @type {number} */ n, /** @type {number} */ k) => n - eran[q][k]))); eran[q] = x.p; }
+      const todos = [...['guia', 'camisita'].filter((q) => e[q] && !e[q].dentro).map((q) => [q, e[q].p, e[q].alto]), ['tu', tu.obj.position.toArray(), 7.6]];
       for (const [q, c, m] of todos) for (const [n, d, k] of todos) if (n > q && Math.abs(c[1] - d[1]) < 3) cerca[`${q} con ${n}`] = Math.min(cerca[`${q} con ${n}`] ?? 9, Math.hypot(c[0] - d[0], c[2] - d[2]) / (0.3 * (m + k)));
     });
     const quedo = tu.obj.rotation.y;
     v.sube(hasta);
-    sale.push({ de, hasta, cerca, chueco: Math.abs(quedo - tu.obj.rotation.y) });
+    sale.push({ de, hasta, solo, cerca, salto, chueco: Math.abs(quedo - tu.obj.rotation.y) });
   }
   v.destruye();
   return sale;
@@ -101,8 +115,10 @@ try {
     cumple(r.rapido.anda[0] < 4 && r.rapido.brinca[0] < 20 && (r.rapido.trepa?.[0] ?? 0) < 14 && (r.rapido.monta?.[0] ?? 0) < 9, `${r.f}: sin saltos: andando, ${r.rapido.anda[0].toFixed(1)} m/s lo más (${r.rapido.anda[2]}, ${hora(r.rapido.anda[1])}); al hoyo, ${r.rapido.brinca[0].toFixed(1)}; a hombros, ${(r.rapido.monta?.[0] ?? 0).toFixed(1)}`);
     cumple(r.llegan.every(([, , n]) => n === 3), `${r.f}: llegan los tres a la hora: ${r.llegan.map(([q, x, n]) => `${q} ${hora(x).slice(0, 8)}${n < 3 ? ` (solo ${n})` : ''}`).join(', ')}`);
   }
-  const COMPRAS = /** @type {[number, number][]} */ ([[0.46, 0.52], [0.62, 0.95], [0.3, 0.9], [0.5, 0.93]]), [ellos, solo] = await Promise.all([sube(con.p, COMPRAS), sube(sin.p, COMPRAS.slice(0, 2))]);
-  for (const { de, hasta, cerca, chueco } of ellos) {
+  const COMPRAS = /** @type {[number, number][]} */ ([[0.46, 0.52], [0.62, 0.95], [0.3, 0.9], [0.5, 0.93], [0, 0]]), [ellos, solo] = await Promise.all([sube(con.p, COMPRAS), sube(sin.p, COMPRAS.slice(0, 2))]);
+  for (const { de, hasta, solo, cerca, salto, chueco } of ellos) {
+    if (solo) { cumple(hasta < 0.9 && salto < 1.2, `si «Tú» pasa de donde no caben a donde sí (${de.toFixed(3)} a ${hasta.toFixed(3)}), no aparecen de golpe a su lado: lo más que se mueve uno en un cuadro, ${salto.toFixed(2)} m`); continue; }
+    cumple(salto < 4, `al subir de ${de} a ${hasta} ninguno salta de un sitio a otro: ${salto.toFixed(2)} m en un cuadro`);
     const c = Object.entries(cerca).sort((x, y) => x[1] - y[1]);
     cumple(c.length > 0 && c[0][1] > 1 && chueco < 0.02, `al subir de ${de} a ${hasta} nadie se roza: ${c.map(([q, x]) => `${q}, ${x.toFixed(2)}`).join('; ')}`);
   }

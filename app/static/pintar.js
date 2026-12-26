@@ -275,12 +275,16 @@ function iniciarSubida(inicio, animar, festejo) {
 let techoDibujado = 0, ocupadaHasta = 0, redibujo = 0;
 /** (59) La fiesta del hito ocupa la escena `ms` más: los redibujos que esperan (el saldo que crece, la familia, la voz) esperan también. */
 export function ocuparEscena(ms) { ocupadaHasta = Math.max(ocupadaHasta, performance.now() + ms); }
+/** Vuelve a dibujar en cuanto la escena se desocupe. Al llegar la hora se mira otra vez: la fiesta de una meta puede haber empezado después de pedirlo, y se cortaba. (687) */
+function redibujar() {
+  clearTimeout(redibujo);
+  redibujo = setTimeout(() => { if (ocupadaHasta > performance.now() + 1) redibujar(); else pintarMontana(false); }, Math.max(0, ocupadaHasta - performance.now()));
+}
 new ResizeObserver(() => {
   if (!S.cargado || !anchoMontana) return;
   const techo = bajoSaldo() - $('montana').getBoundingClientRect().top;
   if (Math.abs(techo - techoDibujado) <= 2) return;
-  clearTimeout(redibujo);
-  redibujo = setTimeout(() => pintarMontana(false), Math.max(0, ocupadaHasta - performance.now()));
+  redibujar();
 }).observe(document.querySelector('.saldo'), { box: 'border-box' });
 new ResizeObserver(() => {
   // Se redibuja si cambia el ancho **o el alto** (una barra del navegador que aparece, las herramientas de desarrollo, un cambio de

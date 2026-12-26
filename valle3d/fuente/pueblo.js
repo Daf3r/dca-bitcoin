@@ -393,6 +393,7 @@ export function pueblo() {
   VIVEN = {};
   ALEROS.length = PUERTAS.length = 0; // al montar el valle otra vez en la misma página, las bombillas y las coronas salían repetidas
   const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(17), G = new T.Group();
+  m.fino = true; // la plaza se mira de cerca: la escuela, la panadería y el paseo del gato
   const camp = new Modelo();
   viste('iglesia', [m, v], () => iglesia(m, v, -51.2, 95.2, camp));
   viste('kiosco', [m], () => kiosco(m, v, -44.2, 96.6));

@@ -39,6 +39,15 @@ La puerta de abajo tiene dos gradas enteras y el suelo parejo delante. Al ir al 
 Pasaba en este mapa, con su camino más largo, y el arreglo es de los tres (`tres.js`):
 - Si ellos van **detrás** de «Tú», guardan la distancia también mientras sube. Antes, en un tramo largo, lo alcanzaban.
 - Si arriba solo cabrían detrás de él y por delante se les acaba el camino, suben a su casa y saludan desde ahí.
+- **Ya no aparecen de golpe a su lado.** Hay tramos donde no caben junto a él y lo saludan desde su nieve. Si entre 7:30 y 8:30 una compra lo sacaba de uno de ellos, al parar salían ahí en un solo cuadro: 70 m en el valle, 98 en el reino, 81 aquí. Ahora se quedan arriba hasta el siguiente rato (`tres.js: daIgual`). Lo comprueba `los_tres_hermanos`.
+- **Con la tele puesta, el borde tampoco los parte cuando están en su nieve** y la compra es de abajo (`tele.js: toma`). Pasaba en el valle y aquí.
+
+## Con los tres guardianes
+Los [guardianes](669b-los-guardianes.md) y los hermanos se ven a la vez de 6:00 a 22:00. Ninguno pasa por delante ni por dentro de otro: lo más cerca, 13.4 m.
+
+![Los hermanos y los guardianes, en cuatro momentos](../pulido-visual/tres-hermanos/686-con-los-guardianes.webp)
+
+Con «Tú» casi arriba, las orejas del chiquitín quedaban justo delante de los pies del que lleva el sol, como si estuviera parado en él. En esos diez metros de camino ahora se paran más atrás, donde se ve cielo entre los dos (`tres-camino.js: fijos`). Los puestos están copiados en `tres-plano.js: GUARDIAS`, porque los guardianes llegan en un archivo aparte; `los_guardianes` avisa si dejan de coincidir.
 
 ## De qué archivo es cada cosa
 | Archivo (`valle3d/fuente/remiendo/`) | Qué |
@@ -66,6 +75,7 @@ Corriendo como en la app, el peor cuadro medido fue de 307 llamadas y 3.41 M. Co
 |---|---|---|
 | Antes | 324 llamadas | 338 llamadas |
 | Ahora | 308 llamadas | 311 llamadas |
+| Ahora, con los tres guardianes | 312 llamadas | 315 llamadas |
 
 No se apagó nada y la imagen sale idéntica, punto por punto. Las piezas que comparten material se dibujan de una vez en la portada ([631](631-las-casas-y-la-calle-nueva.md)), pero al llegar a la orilla se separaban y así se quedaban. Ahora se vuelven a juntar cuando la cámara llega (`montar.js: deLejos`). Vale para los tres mapas. Lo cuidan `sombras_vuelven` y `un_dibujo`.
 
@@ -88,5 +98,4 @@ Cómo se midió, sin tarjeta gráfica:
 
 **Falta**:
 - Verlo con tarjeta gráfica y en el iPhone.
-- Los tres guardianes del lote 21 no estaban en `main`: al unirlos, mirar que no caigan en los caminos de `tres-lugares.js`.
 - Las fotos fijas de este mapa enseñan todavía la cumbre sin la hombrera. Solo las ve quien no tiene 3D.

@@ -20,11 +20,35 @@ if [[ ! -s $fuente ]]; then
   fi
 fi
 echo "Catálogo de Ubuntu para $1: $fuente"
-apt_ci=(sudo apt-get -o "Dir::Etc::sourcelist=$fuente" -o Dir::Etc::sourceparts=-
+apt_ci=(apt-get -o "Dir::Etc::sourcelist=$fuente" -o Dir::Etc::sourceparts=-
   -o APT::Get::List-Cleanup=false -o Acquire::Retries=3 -o APT::Update::Error-Mode=any)
-"${apt_ci[@]}" update
+
+# El espejo de Azure a veces no falla, pero reparte a 25 kB/s: el 26 dic 2026
+# preparar un trabajo tardó 18 minutos y no le quedó tiempo para las
+# pruebas. Lo que se descarga va con un plazo; si no alcanza, se sigue desde
+# donde iba con los demás espejos que trae la imagen, ya sin plazo.
+espejos=/etc/apt/apt-mirrors.txt
+descarga() {
+  local plazo=$1 codigo=0
+  shift
+  sudo timeout "$plazo" "${apt_ci[@]}" "$@" || codigo=$?
+  if (( codigo == 124 )); then
+    echo "Pasaron $plazo s: se cambia de espejo." >&2
+    if grep -qs azure "$espejos" && grep -qv azure "$espejos"; then
+      sudo sed -i '/azure/d' "$espejos"
+    fi
+    codigo=0
+    sudo "${apt_ci[@]}" "$@" || codigo=$?
+  fi
+  return "$codigo"
+}
+instala() {
+  descarga 120 install -y --download-only "$@"
+  sudo "${apt_ci[@]}" install -y "$@"
+}
+descarga 60 update
 if [[ $1 == pdf ]]; then
-  "${apt_ci[@]}" install -y poppler-utils
+  instala poppler-utils
   exit 0
 fi
 
@@ -43,7 +67,7 @@ else
     echo 'No se pudo verificar la lista de dependencias de Chromium.' >&2
     exit 1
   fi
-  "${apt_ci[@]}" install -y --no-install-recommends "${faltan[@]}"
+  instala --no-install-recommends "${faltan[@]}"
   "$pw" install-deps --dry-run chromium
 fi
 "$pw" install chromium

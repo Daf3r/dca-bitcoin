@@ -1,7 +1,10 @@
-// 495 · El modo TV con el valle en 3D: las tarjetas no tapan nada de la montaña, la cámara sale de paseo y vuelve, y sin el 3D la tele sigue como estaba.
+// 495 y 680 · La tele con el valle en 3D: el letrero queda plantado y dice cada turno, la cámara sale de paseo y vuelve, y al irse el valle lo mismo se lee en el cielo.
+// Que detrás del saldo solo haya cielo, que «Tú» quepa y que el letrero no se recorte lo mide vuelo_tele.mjs, sin pintar.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
+import { sinTapar } from './tele_leida.mjs';
 
 const b = await chromium.launch();
 /** Lo que presta el valle a la tele (el mismo objeto que usa tv.js), a mano en `window.__tele`. Espera a que el valle lo llene. */
@@ -12,22 +15,15 @@ const prestado = async (p) => {
   });
   await p.waitForFunction(() => window.__tele.ir);
 };
-/** Las tarjetas que se ven y pisan algo, o se salen; y si el saldo queda a menos de 8 px de la montaña. */
-const TAPAN = () => {
-  const E = document.querySelector('#montana').parentElement, base = E.getBoundingClientRect();
-  const { duros, sobre } = window.__tele.estorbos(base), malas = []; let vistas = 0;
-  const caja = (e) => { const r = e.getBoundingClientRect(); return { x: r.x - base.x, y: r.y - base.y, w: r.width, h: r.height }; };
-  for (const id of ['tv-ultimo', 'tv-reloj', 'tv-sismo', 'tv-red']) {
-    const e = document.getElementById(id), c = caja(e);
-    // Sin sitio (`0`) no se ve: en el reino, la traza y el último bloque se turnan uno (652), y la que espera no tapa nada.
-    if (e.hidden || !c.w || e.dataset.sitio !== '1') continue;
-    vistas++;
-    if (c.x < 0 || c.y < 0 || c.x + c.w > base.width || c.y + c.h > base.height) malas.push(id + ' se sale');
-    if (duros.some((d) => d.x < c.x + c.w && d.x + d.w > c.x && d.y < c.y + c.h && d.y + d.h > c.y)) malas.push(id + ' tapa');
-  }
-  for (const e of document.querySelectorAll('#s-sats, #s-unidad, #s-valor > *')) { const c = caja(e); if (c.w && sobre({ x: c.x - 8, y: c.y - 8, w: c.w + 16, h: c.h + 16 })) malas.push('el saldo toca la montaña'); }
-  if (vistas < 3) malas.push(`solo ${vistas} tarjetas`);
-  return malas;
+/** Lo que está mal en la portada de la tele: el letrero que falta o se recorta, los renglones del cielo que se ven aunque ya los diga él, o un saldo más ancho que su columna. */
+const MAL = () => {
+  const mal = [], { letrero } = window.__tele, ve = (s) => +getComputedStyle(document.querySelector(s)).opacity, caja = document.querySelector('.saldo').getBoundingClientRect(), v = document.querySelector('#s-saldo-v').getBoundingClientRect();
+  if (!letrero?.en) mal.push('el letrero no está');
+  if (document.documentElement.dataset.tvDatos !== 'prado') mal.push('lo que se lee no va en el prado');
+  if (ve('#tv-turno') || ve('#tv-fija')) mal.push('dicho dos veces');
+  if (v.right > caja.right + 1) mal.push('el saldo se sale de su columna');
+  if (!document.querySelector('#tv-turno > :last-child')?.textContent) mal.push('la tabla está en blanco');
+  return mal;
 };
 /** (649) Cuántas veces pinta el valle en cada cuadro de la pantalla: `window.__veces`, una cuenta por cuadro. */
 const CUENTA = () => {
@@ -39,35 +35,37 @@ const CUENTA = () => {
   };
 };
 try {
-  for (const [libro, width, height, hora] of [['anio', 1920, 1080, 10], ['milbtc', 1920, 1080, 20], ['anio', 1366, 768, 17]]) {
+  // Pintada de verdad, sin tarjeta gráfica, cada tele tarda minutos. Se pinta la más pequeña; en las otras dos corre todo menos el pincel, que es lo que aquí se comprueba.
+  for (const [libro, width, height, hora, pinta] of /** @type {[string, number, number, number, boolean][]} */ ([['anio', 1920, 1080, 10, false], ['milbtc', 1920, 1080, 20, false], ['anio', 1366, 768, 17, true]])) {
     const s = await servidor(libro), { p, abrir, foto, cerrar } = await pagina(b, s.url, { width, height, hora, config: { tresd: '3d' } });
     p.setDefaultTimeout(120000);
+    if (!pinta) for (const f of [sinTarjeta, appSinTarjeta]) await p.addInitScript(f);
     await p.addInitScript(CUENTA);
     await abrir('/#tv');
     await p.waitForSelector('html[data-tv][data-tresd]', { state: 'attached' });
     await prestado(p);
-    await p.waitForSelector('#tv-reloj[data-sitio]', { state: 'attached' });
+    await p.waitForFunction(() => window.__tele.letrero?.en);
     // La tele cuenta segundos de verdad: en una máquina lenta la cámara ya salió sola de paseo, y volver cuadro a cuadro toma minutos. Se le pide que vuelva.
     await p.evaluate(() => window.__tele.ir('portada', 0.01));
     await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea'));
-    assert.deepEqual(await p.evaluate(TAPAN), [], `${libro} a ${width}`);
-    assert.equal(await p.locator('svg.tv-camino').count(), 0, 'el tren ya cruza el valle: no se dibuja otro encima');
-    await foto(`tele-3d-${libro}-${width}`);
+    await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 0);
+    assert.deepEqual(await p.evaluate(MAL), [], `${libro} a ${width}`);
+    if (pinta) await foto(`tele-3d-${libro}-${width}`);
     if (libro === 'anio' && width === 1920) {
-      // Sale a la plaza: se van los datos que acompañan, se queda el saldo, y el cartel cuenta qué pasa sin tapar el saldo.
+      // Sale a la plaza: el letrero se queda atrás, bajo el saldo vuelven la hora y el precio, y el cartel cuenta qué pasa sin taparlos.
       await p.evaluate(() => window.__tele.ir('plaza', 0.01));
       await p.waitForSelector('#tv-cartel h2');
-      await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-red')).opacity === 0 && +getComputedStyle(document.querySelector('.saldo'), '::before').opacity === 1);
-      const [saldo, cartel] = await p.evaluate(() => ['#s-valor', '#tv-cartel'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.top, r.bottom]; }));
-      assert.ok(cartel[0] >= saldo[1], 'el cartel va debajo del saldo');
-      await foto('tele-3d-plaza');
+      await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 1 && +getComputedStyle(document.querySelector('#tv-turno')).opacity === 0 && +getComputedStyle(document.querySelector('.saldo'), '::before').opacity === 1);
+      const [saldo, cartel] = await p.evaluate(() => ['#tv-fija', '#tv-cartel'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.top, r.bottom]; }));
+      assert.ok(cartel[0] >= saldo[1], 'el cartel va debajo de la hora y el precio');
       await p.evaluate(() => window.__tele.ir('portada', 0.01));
       await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea') && !document.querySelector('#tv-cartel').childElementCount);
-      assert.deepEqual(await p.evaluate(TAPAN), [], 'al volver, cada tarjeta está en su sitio');
+      await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 0);
+      assert.deepEqual(await p.evaluate(MAL), [], 'al volver, todo está en su sitio');
       // Fuera de la tele, el valle recupera su cámara.
       await p.evaluate(() => { location.hash = ''; });
       await p.waitForFunction(() => !document.querySelector('#tv-cartel'));
-      assert.equal(await p.evaluate(() => window.__tele.estorbos), null);
+      assert.deepEqual(await p.evaluate(() => [window.__tele.letrero, window.__tele.compra, document.documentElement.hasAttribute('data-tv-datos')]), [null, null, false]);
     }
     // (649) Una sola vez por cuadro: quedaban dos bucles y la tele, que pasa horas encendida, trabajaba el doble.
     const veces = await p.evaluate(() => /** @type {any} */ (window).__veces.slice(-6));
@@ -75,15 +73,13 @@ try {
     await cerrar();
     s.parar();
   }
-  // Sin el valle en 3D, la tele de siempre: con su vía y sin cartel.
+  // Sin el valle en 3D no hay cartel, y el letrero es su foto con las mismas letras encima (686).
   const s = await servidor('anio'), { p, abrir, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, hora: 10 });
   await abrir('/#tv');
-  await p.waitForSelector('#tv-red[data-sitio]', { state: 'attached' });
+  await p.waitForSelector('html[data-tv-datos="foto"] #tv-turno > *');
   assert.equal(await p.locator('#tv-cartel').count(), 0);
-  // La última hora sigue dibujada: junto a la montaña o en la propia tarjeta, cuando llega la lectura del nodo.
-  // Con la foto del mapa (656) va como con el valle en 3D: en palabras, en su turno de la tarjeta.
-  if (await p.evaluate(() => document.documentElement.hasAttribute('data-fija'))) await p.waitForFunction(() => /en la última hora/.test(document.getElementById('tvred-f')?.innerText ?? ''), null, { timeout: 150000 });
-  else await p.waitForSelector('.tv-camino, #tvred-via:not([hidden])', { state: 'attached' });
+  const r = await sinTapar(p, true);
+  assert.deepEqual([r.fallos, r.vistas], [[], ['saldo', 'fija', 'turno']], r.txt);
   await cerrar();
   s.parar();
   console.log('tele_3d: bien');
