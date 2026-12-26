@@ -7,7 +7,7 @@ const CUANTOS = 76;
 /** Metros de camino donde un farol quedaría detrás de algo, desde el monitor o desde el teléfono: las puertas, un torreón o las almenas de más abajo. */
 const TAPA = [...OCULTOS, [81.5, 88.8], [111, 112.6], [121, 134.6], [141, 153.5], [172.4, 186.5], [272.4, 278.4], [282, 288], [290.6, 293.4], [325, 330]];
 /** Y donde el antepecho tapa un lado: ahí van todos del otro (-1, el de adentro; 1, el de afuera). Lo comprueba tests/la_subida.mjs. */
-const DE_UN_LADO = [[90, 153.5, -1], [153.5, 160, 1], [160, 165, -1], [165, 168.5, 1], [168.5, 172.4, -1], [253, 294, -1], [313, 317, 1], [330, 342, 1], [366, 1e3, -1]];
+const DE_UN_LADO = [[90, 153.5, -1], [153.5, 160, 1], [160, 165, -1], [165, 168.5, 1], [168.5, 171, -1], [253, 294, -1], [313, 317, 1], [330, 342, 1], [366, 1e3, -1]];
 /** Sobre el borde del camino, uno a cada lado por turno, a distancia pareja. Los que caerían en una vuelta, un puente, un túnel o detrás de una puerta se corren al recto más cercano: cada uno es una semana, y se tiene que ver. */
 export function sitios() {
   const en = (i) => camino[Math.max(0, Math.min(camino.length - 1, i))];

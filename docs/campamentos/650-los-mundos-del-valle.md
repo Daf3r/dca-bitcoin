@@ -36,6 +36,6 @@ Todas las de `valle3d/` (postales, giros, vueltas, caras, movimiento…) dibujan
 Montar el valle dos veces en la misma página (de la portada a la tele) repetía las ventanas y los libros del reino. Ya no.
 
 ## Cómo se comprueba
-- `node tests/el_reino.mjs`: qué archivos baja cada dirección, que el mundo sigue al recargar, que se vuelve, y que sin `reino.bin` queda el dibujo.
+- `node tests/el_reino.mjs`: qué archivos baja cada dirección, que el mundo sigue al recargar, que se vuelve, y que sin `reino.bin` queda la foto del reino.
 - `tests/test_api.py`: `reino.bin` se sirve sin sesión, comprimido y para siempre con su `?v=`.
 - **El de siempre, idéntico**: diez fotos (la portada de día, de noche y en el teléfono, los tres campamentos, la maqueta, la espalda, el río y la nieve) comparadas punto por punto con `main`.

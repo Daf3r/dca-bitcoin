@@ -17,6 +17,7 @@ import { BORDES } from './guirnaldas.js';
 import { LUNA } from './luna.js';
 import { MOSTRADOR } from './mostrador.js';
 import { MUELLE } from './muelle.js';
+import { NUBES } from './nubarron.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
 import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
@@ -103,7 +104,7 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
   const g = new T.Group();
   // `mano:ramo`: lo que un vecino lleva en la patita en sus fiestas (605).
   if (que.startsWith('mano:')) g.add(EN_MANO_ANO[que.slice(5)](...con)(1));
-  else g.add((SUYA[window.lista]?.[que] ?? UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? LUNA[que] ?? RELOJ[que] ?? FAROLITOS[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? BORDES[que])(...con));
+  else g.add((SUYA[window.lista]?.[que] ?? UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? LUNA[que] ?? RELOJ[que] ?? FAROLITOS[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? NUBES[que] ?? BORDES[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);

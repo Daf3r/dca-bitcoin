@@ -17,7 +17,7 @@ function diaDeLosDatos(dia) {
   const salto = Date.parse(dia) - Date.parse(hoy); // días enteros: la hora y `Date.now()` (que se compara con el servidor) son las reales
   window.Date = new Proxy(Date, { construct: (D, args, nuevo) => Reflect.construct(D, args.length ? args : [D.now() + salto], nuevo) });
 }
-export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
+export async function servidor(escenario='anio', cwd=raiz, red='al-dia', mundo=process.env.MUNDO) {
   const puerto = await new Promise(resolve=>{
     const s=net.createServer().listen(0,'127.0.0.1',()=>{
       const {port}=s.address();
@@ -26,7 +26,7 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
   });
   const url='http://127.0.0.1:'+puerto;
   const hijo=spawn(process.env.PYTHON||'python3',['tests/servidor_prueba.py',String(puerto),escenario],{
-    cwd,env:{...process.env,FECHA_PRUEBA:DIA_DATOS,RED:red},stdio:'ignore'
+    cwd,env:{...process.env,FECHA_PRUEBA:DIA_DATOS,RED:red,...(mundo&&{MUNDO:mundo})},stdio:'ignore'
   });
   const parar=()=>hijo.kill();
   for(let i=0;i<100;i++){
