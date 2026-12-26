@@ -1,7 +1,9 @@
-// El reino en la página: escribe en pagina/index.html el reino, sus fiestas, las islas y los mapas que siguen. `node reino.mjs`. Las cifras salen de corre.mjs, bocetos.mjs (MIDE=1) y medir-tu.mjs, y están en reino.json.
+// El reino en la página: escribe en pagina/archivo.html el reino, sus fiestas, las islas y los mapas que siguen. `node reino.mjs`. Las cifras salen de corre.mjs, bocetos.mjs (MIDE=1) y medir-tu.mjs, y están en reino.json.
 import { readFile, writeFile } from 'node:fs/promises';
 import { CSS_HERMANOS, hermanos } from './hermanos-pagina.mjs';
-const P = new URL('pagina/index.html', import.meta.url), c = JSON.parse(await readFile(new URL('reino.json', import.meta.url), 'utf8'));
+/** La primera página: solo la ceiba escogida (ceiba-pagina.mjs). */
+const PRIMERA = 'https://claude.ai/artifact/AnRwikTcssat6dkbyJmVev';
+const P = new URL('pagina/archivo.html', import.meta.url), c = JSON.parse(await readFile(new URL('reino.json', import.meta.url), 'utf8'));
 const foto = (k, w, h, alt, pie = '', clase = '') => `<figure${clase ? ` class="${clase}"` : ''}><div class="foto"><img src="img/${/^([cfivh]-|puerto|islas-)/.test(k) ? k : `r-b-${k}`}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
 /** Los once sitios del Modo ambiental en el volcán: [foto, nombre, qué tiene del mapa, qué sigue como hoy]. */
 const SITIOS = [
@@ -165,7 +167,7 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
 ${hermanos(foto)}
 <section id="ceiba" class="claro"><div class="ancha">
   <div class="pre"><h2>La quinta: la ceiba y el pueblo de los telares</h2>
-  <p class="lead">Aquí no hay cerro: la montaña es el árbol. Se sube por una raíz, por dentro del tronco y por las ramas, hasta la flor. Va a la mitad: están la montaña y su pueblo, y faltan sus fiestas, sus paradas y sus once sitios. Son bocetos: no hay nada construido. El saldo de las fotos es de ejemplo.</p></div>
+  <p class="lead">Esta es la vuelta anterior, guardada como estaba. La de ahora, con sus correcciones, sus paradas y su espalda, está en <a href="${PRIMERA}">la primera página</a>. Abajo sigue la versión B, la que no se escogió.</p></div>
   <div class="reino-dia">${foto('c-a', 1920, 1080, 'De día en un monitor de 1920: una ceiba enorme de copa ancha, con el tronco abierto y habitado, y al pie un pueblo de techos de palma', 'De día, en tu monitor')}${foto('c-a-tel', 780, 1688, 'La ceiba y su pueblo de día, en un teléfono', 'En el teléfono', 'tel')}</div>
   <div class="reino-dia">${foto('c-a-noche', 1920, 1080, 'De noche en un monitor de 1920: el tronco encendido por dentro, los nidos con luz y la flor abierta', 'De noche se prende el hueco y la flor se abre, como la de la ceiba de verdad')}${foto('c-a-tel-noche', 780, 1688, 'La ceiba y su pueblo de noche, en un teléfono', 'De noche, en el teléfono', 'tel')}</div>
   <div class="reino-dia">${foto('c-a-app', 1920, 1080, 'La ceiba dentro de la app, en un monitor de 1920, con un saldo de ejemplo', 'Dentro de la app, con un saldo de ejemplo')}${foto('c-a-app-tel', 780, 1688, 'La ceiba dentro de la app, en un teléfono, con un saldo de ejemplo', 'La app en el teléfono', 'tel')}</div>
@@ -180,7 +182,7 @@ ${hermanos(foto)}
   <div class="sitios"><article><div class="foto"><video src="img/c-cuerda.mp4" poster="img/c-cuerda.webp" width="640" height="400" controls muted playsinline loop preload="none" aria-label="Clip: los canastos de algodón bajan por la cuerda, de la casa de la raíz al pueblo."></video></div><h4>La cuerda del algodón</h4><p>Cinco canastos bajan del árbol al rancho.</p></article>
   <article>${foto('c-patio', 1600, 900, 'El patio del añil: tres tinas de tinte, madejas azules secándose y canastos de algodón, delante de la plaza')}<h4>El patio del añil</h4><p>Tres tinas y las madejas secándose, delante de la plaza.</p></article>
   <article>${pasa('c-telar', 1600, 900, 'El rancho del telar')}<h4>El rancho del telar</h4><p>Abierto, con el telar grande y una tela a medio tejer.</p></article></div></div>
-  <div class="nueve"><h3>La subida y los lados</h3>${foto('c-a-sube', 1926, 714, '«Tú» en seis puntos del camino, de la raíz a la cumbre', 'La subida, en seis momentos', 'entera')}${foto('c-lados', 1926, 2178, 'La ceiba vista por ocho lados', 'Por los ocho lados. La espalda está vacía todavía', 'entera')}</div>
+  <div class="nueve"><h3>La subida y los lados</h3>${foto('c-a-sube', 1926, 714, '«Tú» en seis puntos del camino, de la raíz a la cumbre', 'La subida, en seis momentos', 'entera')}${foto('c-lados-antes', 1926, 2178, 'La ceiba vista por ocho lados', 'Por los ocho lados. La espalda está vacía todavía', 'entera')}</div>
   <div class="nueve"><div class="critica"><article><h4>Lo que le critico</h4><p>La espalda es un cerro de pasto, sin nada. Le toca con los once sitios.</p><p>La estación del teleférico no parece de este pueblo: conserva su techo de hoy.</p><p>En el teléfono, el nombre de la próxima parada cae encima del patio del añil.</p><p>La flor del campanario y el techo de hongo se apartan mucho de lo que hay. Si parecen demasiado cuento, se cambian sin tocar lo demás.</p></article><article><h4>Lo que pesa</h4><p>Con su pueblo, dibuja un poco menos que el valle de hoy en tu monitor y en el teléfono, y baja 54 KB más de código.</p></article><article><h4>Lo que no he comprobado</h4><p>La lluvia, la fluidez, un iPhone y la tele.</p></article></div></div>
   <div class="nueve"><h3>La que no se escogió</h3><p class="mut">La B, la ceiba de los pisos: tres ramas largas, una encima de otra.</p>${foto('c-b', 1920, 1080, 'La versión B de la ceiba: el tronco a la derecha y tres ramas largas hacia la izquierda, una sobre otra', '', 'entera')}${foto('c-contorno', 1600, 330, 'El contorno de las dos versiones: una ceiba ancha con sus raíces, y una de ramas escalonadas', 'En negro: a la izquierda, la A; a la derecha, la B', 'entera')}</div>
 </div></section>
@@ -192,7 +194,7 @@ ${CLIPS}
     ['m-dia', 'El mundo remendado', 'En construcción: es el de arriba de todo.'],
     ['puerto', 'Las islas del cielo', 'En boceto: es la de aquí arriba.'],
     ['v-c', 'El volcán y el pueblo de teja', 'Escogida la versión C. En boceto: es la de aquí arriba.'],
-    ['c-a', 'La ceiba', 'Escogida la versión A. A la mitad: ya tiene su pueblo.'],
+    ['c-a', 'La ceiba', 'Escogida la versión A. En boceto: está en la primera página.'],
     ['m-ola', 'La ola', 'Un puerto que se heló en plena tormenta, con casas hechas de barcos.'],
     ['m-pinar', 'Los pinares', 'La montaña se queda; le falta una aldea colgada y luz de noche.'],
     ['m-tortuga', 'La tortuga', 'Que se note que está viva, con casas y huertos entre las placas.'],

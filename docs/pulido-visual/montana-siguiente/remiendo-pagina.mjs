@@ -1,6 +1,6 @@
 // «El mundo remendado» en la página: va arriba de todo. `node remiendo-pagina.mjs`, después de primera.mjs y reino.mjs.
 import { readFile, writeFile } from 'node:fs/promises';
-const P = new URL('pagina/index.html', import.meta.url);
+const P = new URL('pagina/archivo.html', import.meta.url);
 const LARGAS = /^(giro|llega|lados|b-obras-partes)/;
 const foto = (k, w, h, alt, pie = '', clase = '') => `<figure${clase || LARGAS.test(k) ? ` class="${[clase, LARGAS.test(k) ? 'larga' : ''].filter(Boolean).join(' ')}"` : ''}><div class="foto"${LARGAS.test(k) ? ` tabindex="0" role="group" aria-label="${alt.split(':')[0].replace(/\.$/, '')}: lámina ancha, se desliza de lado"` : ''}><img src="img/m-${k}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
 /** Una lámina de dos mitades (de día, de noche): en el teléfono, una encima de la otra. Es la misma imagen, recortada dos veces. */

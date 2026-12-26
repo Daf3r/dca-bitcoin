@@ -1,6 +1,6 @@
-// La primera montaña, rediseñada: escribe en pagina/index.html la sección de los cuatro borradores. `node primera.mjs`. Las cifras salen de bocetos.mjs (MIDE=1), medir-tu.mjs y en-la-app.mjs.
+// La primera montaña, rediseñada: escribe en pagina/archivo.html la sección de los cuatro borradores. `node primera.mjs`. Las cifras salen de bocetos.mjs (MIDE=1), medir-tu.mjs y en-la-app.mjs.
 import { readFile, writeFile } from 'node:fs/promises';
-const P = new URL('pagina/index.html', import.meta.url);
+const P = new URL('pagina/archivo.html', import.meta.url);
 const D = [
   { k: 'luz', n: 'El corazón de luz', que: 'La montaña está partida y adentro hay un cristal enorme. Se llena de luz, como un vaso, hasta la altura de «Tú».',
     si: 'El saldo cambia la montaña, sin leer ni un número. De noche es una lámpara. Y el cristal nace encima de la cueva de los cristales, que ya existe.',

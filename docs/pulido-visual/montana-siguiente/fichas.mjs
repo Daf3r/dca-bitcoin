@@ -1,6 +1,6 @@
-// Las fichas de cada montaña: escribe en pagina/index.html los artículos y la tabla. `node fichas.mjs`. Las cifras salen de medir-tu.mjs, bocetos.mjs (MIDE=1) y en-la-app.mjs.
+// Las fichas de cada montaña: escribe en pagina/archivo.html los artículos y la tabla. `node fichas.mjs`. Las cifras salen de medir-tu.mjs, bocetos.mjs (MIDE=1) y en-la-app.mjs.
 import { readFile, writeFile } from 'node:fs/promises';
-const P = new URL('pagina/index.html', import.meta.url);
+const P = new URL('pagina/archivo.html', import.meta.url);
 /** v: 1 entra · 2 entra con cambios · 3 no conviene. ve: [monitor, teléfono]. */
 export const M = [
   { k: 'pinar', n: 'Los pinares', sube: 'Se sube de torre en torre, por puentes colgantes y escalones de piedra.', vivo: 'El viento mece las copas de los pinos y los puentes.', ve: [100, 100], llamadas: 267, kb: 28, lotes: '1', v: 1, por: 'Es la que mejor se ve por todos lados, y el camino no se esconde nunca.', saldo: 'Se lee' },

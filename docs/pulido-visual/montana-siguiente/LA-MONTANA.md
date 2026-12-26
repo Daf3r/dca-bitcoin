@@ -1278,7 +1278,7 @@ Las horas, las tallas y los gestos son los del apartado 17, que no se tocó. Aqu
 ![Los tres se dejan ir por el nudo de su rama y salen por la puerta roja del pie](pagina/img/c-hoja-atajo.webp)
 
 - **La puerta roja da a la pila del manantial.** Salen hacia la derecha, por la grama, y la rodean. No pisan el agua.
-- **Patas medidas**: de pie, entre 15 cm hundidas y 5 en el aire, salvo cuando brincan; el tope es de 12 y 6. Se pasan por poco la siesta y las cartas, que son las escenas comunes.
+- **Patas medidas**: de pie, entre 16 cm hundidas y 5 en el aire, salvo cuando brincan; el tope es de 12 y 6. Se pasan por poco la siesta y las cartas, que son las escenas comunes.
 - **Peso**: las escenas, 200 llamadas y 2.74 millones como mucho. La portada con su rama vacía, 256 y 3.47.
 - **Lo que les critico**: el canasto tapa casi todo al chiquitín hasta que sale, y a esa distancia las orejas se notan apenas. En el atardecer dan la espalda al sol: se ven sus caras, pero no que lo miren. Las cartas, la comida y la siesta no tienen nada de la ceiba más que el pueblo.
 - **Sin comprobar**: los caminos entre una escena y otra, que no se midieron con rayos como en el valle de siempre y el reino. La escalera colgada, que es angosta. Las fiestas y la lluvia con los tres fuera de su rama.

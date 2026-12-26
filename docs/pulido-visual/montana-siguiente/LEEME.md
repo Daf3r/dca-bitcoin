@@ -2,7 +2,11 @@
 
 Idea 56 de [las cien](../../proxima-version.md). El 24 dic 2026 el dueño pidió analizarla a fondo, con bocetos, antes de decidir. **Aquí no se construyó nada de la app**: son imágenes y una propuesta. Parte del diseño del [555](../../campamentos/555-la-montana-que-sigue.md) y cambia dos de sus tres propuestas.
 
-**La página**: https://claude.ai/artifact/AnRwikTcssat6dkbyJmVev (privada, solo la abre el dueño). Su copia está en `pagina/`; se abre sirviendo esa carpeta.
+**Las páginas**, privadas, solo las abre el dueño:
+- **La ceiba**: https://claude.ai/artifact/AnRwikTcssat6dkbyJmVev. Su copia es `pagina/index.html`, que escribe `ceiba-pagina.mjs` con `ceiba-pagina.json`.
+- **El archivo**, con todos los mapas anteriores: https://claude.ai/artifact/H1dXa3uMupEtfUzieATsXM. Su copia es `pagina/archivo.html`; ahí escriben `reino.mjs` y los demás.
+
+Las dos usan `pagina/img/` y se abren sirviendo esa carpeta.
 
 Los números son de ejemplo. Ninguno sale del libro de la familia.
 
@@ -10,9 +14,9 @@ Los números son de ejemplo. Ninguno sale del libro de la familia.
 - **La primera montaña es el reino** (`m-reino-b`). Lo construye el lote 20; su encargo, en [LA-MONTANA.md, apartado 11](LA-MONTANA.md), y sus fiestas, en el 14.
 - **El segundo es el mundo remendado** (`m-remiendo-a`), y ya lo construye el lote 21. Su ficha, en el apartado 18; en el 19, lo que se le suma: seis paradas y dos hitos (`m-remiendo-p`), lo que se enciende en cada campamento (`m-remiendo-l`) y las casas y obras de la calle nueva (`m-remiendo-b`). Su sección de la página la arma `remiendo-pagina.mjs`. Los clips `m-c-*` salen de las tomas `tomas/remiendo-*-tiras.json`, a 15 cuadros por segundo. Las capturas `m-lote-*` son del lote 21, con saldo de prueba. Los diez héroes viven en la rama `claude/bocetos-remendado-osos`: `heroes-pagina.mjs` envuelve su sección para enlazarla, y las imágenes `ro-*` de aquí son copias suyas. Lo que pesa una vista en la app de verdad lo mide `pesa-vivo.mjs`. Después, **un día de los tres hermanos**, también aprobado.
 - **Las siguen las islas del cielo**, en la versión A, «la isla que navega» (`m-cielo-a`), apartado 13. La montaña está cerrada y el pueblo de abajo, el puerto del cielo (`m-puerto`), pulido, con su ropa, sus seis fiestas y su lluvia y su orilla: **cerrada como boceto**, con la lista de lo que le falta a su lote. La B (`m-cielo-b`) se guarda.
-- **Luego, el volcán, en la versión C** (`m-volcan-c`), con su pueblo de teja, sus once sitios, su orilla, sus seis fiestas y su espalda. **Cerrado como boceto**; le quedan por modelar sus seis paradas propias. La A y la B se guardan. Apartado 15.
-- **Y la ceiba, en la versión A** (`m-ceiba-a`), a la mitad: la montaña, con sus cuatro correcciones hechas, y el pueblo de los telares y el añil. Faltan sus fiestas, sus paradas, sus once sitios y su espalda. La B se guarda. Apartado 16.
-- **Un día de los tres hermanos**: es el lote que sigue al mundo remendado, para todos los mapas. Su ficha completa, en el apartado 17: horario, once escenas, atajo, archivos, orden y lo que falta medir. Dibujados, el valle de siempre, el reino y el volcán. Las patas y los caminos, medidos con números en los dos primeros.
+- **Luego, el volcán, en la versión C** (`m-volcan-c`), con su pueblo de teja, sus once sitios, su orilla, sus seis fiestas y su espalda. También sus seis paradas y sus dos hitos. **Cerrado como boceto.** La A y la B se guardan. Apartado 15.
+- **Y la ceiba, en la versión A** (`m-ceiba-a`; con sus paradas, `m-ceiba-p`; con los tres hermanos, `h-ceiba`): el árbol, el pueblo de los telares y el añil, las seis paradas y los dos hitos, los once sitios, las fiestas y los tres hermanos. Falta verla en aparatos reales y lo que dice «Dónde quedó». La B se guarda. Apartado 16.
+- **Un día de los tres hermanos**: es el lote que sigue al mundo remendado, para todos los mapas. Su ficha completa, en el apartado 17: horario, once escenas, atajo, archivos, orden y lo que falta medir. Dibujados, el valle de siempre, el reino, el volcán y la ceiba. Las patas y los caminos, medidos con números en los dos primeros.
 - **El orden de los demás mapas**, en el apartado 12. Ninguno se abre hasta que el dueño lo diga.
 
 ## Lo que se propone
@@ -198,7 +202,8 @@ node caminos-hermanos.mjs hoy   # por dónde caminan de una escena a otra: metro
 - En una toma de `bocetos.mjs`, `ve` y `lleva` dejan correr un paseo de la app, y `gatoVa: [a, b]` hace que el gato salga de su escondite en el segundo `a` y vuelva desde el `b`.
 - `corre.mjs hoy m-reino-b`: lo que cuesta dentro de la app, con la versión ligera del teléfono. `en-la-app.mjs` acepta `HORAS=10,20`, `TAMANOS=390x844`, `DIA=2026-12-24`, para una fiesta, y `ORILLA=1`, para ir a la orilla.
 - `seis.mjs m-reino-b`: escribe las tomas de «Tú» de cerca en seis alturas. `roza.mjs`: por dónde pasan el globo y el teleférico. `posa.mjs hoy m-puerto`: a qué altura quedan los techos donde se posan el gato y los pájaros (usa `lienzo.mjs` y `monta.mjs`, que arman el valle sin navegador). `caras.mjs m-puerto cena …`: quién le tapa la cara a quién en la plaza, en las dos cámaras. `colgado.mjs`: si algún paño o guirnalda toca el muro.
-- `reino.mjs`: escribe en la página el reino, sus fiestas, las islas, el volcán, la ceiba y el orden de los mapas, con las cifras de `reino.json`.
+- **Los tres hermanos en la ceiba**: `guion-hermanos-ceiba.mjs` da las tomas; `ceiba-hermanos.mjs` arma `h-ceiba` con el mismo `hermanos.mjs`; sus cosas, en `montes/hermanos-ceiba.js`.
+- `reino.mjs`: escribe en el archivo el reino, sus fiestas, las islas, el volcán, la ceiba y el orden de los mapas, con las cifras de `reino.json`.
 - `recetas.mjs`: `node recetas.mjs 5 6 7` dice cómo es cada montaña; el vestido `receta-12` la fotografía.
 - `vestidos.mjs`: qué cambia en cada valle. Reemplaza texto de `valle3d/fuente` al vuelo, **sin tocar esos archivos**; si la fuente cambia y no encuentra su texto, falla y lo dice.
 - `piezas/`: la montaña de enfrente, las palmas, los vecinos, sus objetos, los negocios, los edificios de cada plaza, lo de cada montaña y los transportes, el árbol, el estante y la tira de pino. Sirven de punto de partida, no son el modelo final.
