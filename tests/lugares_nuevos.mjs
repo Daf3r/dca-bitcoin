@@ -62,7 +62,7 @@ async function laCueva(b, url) {
   return `${a}-${String('ene feb mar abr may jun jul ago sep oct nov dic'.split(' ').indexOf(m) + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
 }
 
-/** (553) Tocando la cumbre uno se sienta con los tres; desde el cartel se va y se viene, y al girar la cámara baja sola. */
+/** (553) Tocando la cumbre uno se sienta arriba; desde el cartel se va y se viene, y al girar la cámara baja sola. (681) A las diez los tres andan en la escuela: la cumbre lo dice, y el segundo toque lleva con ellos. */
 async function laCumbre(p) {
   // La bandera y el mirador, encima de los tres: tocarlos a ellos es saludarlos.
   await p.waitForFunction(() => {
@@ -72,13 +72,26 @@ async function laCumbre(p) {
   }, null, { polling: 500 });
   const lugar = (k) => p.waitForSelector(`#d-recorrido[open][data-lugar=${k}] > canvas`);
   await lugar('arriba');
-  assert.match(await p.innerText('.rv-cartel'), /^Desde la cumbre\s+Abajo, el pueblo y el cafetal/);
+  const cartel = () => p.innerText('.rv-cartel');
+  assert.match(await cartel(), /^Desde la cumbre\s+Los tres andan en la escuela y dejaron el sitio libre\./);
   assert.equal(await p.getAttribute('[data-lugar=cumbre]', 'aria-pressed'), 'true', 'en la barra sigue siendo la cumbre');
   await p.click('[data-paso=cima]');
   await lugar('cumbre');
-  assert.equal(await p.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).textContent), 'Sentarse con ellos', 'el foco se queda en el mismo botón');
+  assert.match(await cartel(), /Los tres andan en la escuela y dejaron la manta tendida\.\s+Ir con ellos\s+Sentarse aquí$/);
+  await p.click('.rv-barra [data-lugar=cumbre]');
+  await lugar('tres');
+  assert.match(await cartel(), /^¿Cuánto creció\?[\s\S]*Volver a la cumbre$/);
+  assert.equal(await p.getAttribute('[data-lugar=cumbre]', 'aria-pressed'), 'true', 'con ellos, en la barra sigue la cumbre');
+  await p.focus('[data-paso=cumbre]');
+  await p.keyboard.press('Enter');
+  await lugar('cumbre');
+  // A las siete de la noche ya están en su manta, y el cartel vuelve a ser el de siempre.
+  await p.evaluate(() => { localStorage.setItem('libro.hora', '19'); /** @type {any} */ (window).libroCielo.aplicar(); });
+  await p.waitForFunction(() => /** @type {HTMLElement} */ (document.querySelector('.rv-cartel')).innerText.endsWith('Sentarse con ellos'));
+  await p.focus('[data-paso=cima]');
   await p.keyboard.press('Enter');
   await lugar('arriba');
+  assert.match(await cartel(), /^Desde la cumbre\s+(?!Los tres)/);
   await p.click('[data-lugar=gira]');
   await lugar('gira');
   await p.keyboard.press('Escape');

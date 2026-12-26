@@ -207,6 +207,8 @@ export async function montar(lienzo, op) {
 
   // ── «Tú»: hasta dónde llega lo recorrido ──
   const luzTu = LAMPARAS[15], campos = Math.min(3, Math.max(1, op.campos ?? 3));
+  /** Cómo arranca y frena «Tú» al subir. */
+  const suaveSube = (u) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
   let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
   let avisos = null, deAvisos = '';
   /** (489) Los letreros de las etapas que se pasaron: a qué altitud, la cifra y el día. */
@@ -1364,7 +1366,7 @@ export async function montar(lienzo, op) {
   function mueve(dt = 0) {
     if (sube) {
       sube.t = Math.min(1, sube.t + dt / sube.dura);
-      const u = sube.t, k = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      const u = sube.t, k = suaveSube(u);
       altitud = mezcla(sube.de, sube.a, k);
       const desde = tu.s;
       tu = enCamino(altitud, campos);
@@ -1648,7 +1650,7 @@ export async function montar(lienzo, op) {
     cabezaDe: (nombre) => { if (gru.dentro) return gru.tocado && enPantalla(v4.copy(gru.tocado)); if (nombre === 'El gato escondido') { const c = gat.cabeza ?? vis.oculto.cabeza; return c ? enPantalla(v4.copy(c), 0, 1.1) : undefined; } if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre) ?? vec.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
-      if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: Math.max(ms / 1000, her.alMenos(tu.s, enCamino(a, campos).s)) }; // (673) si los tres lo saludan y va a pasar de su casa, les da tiempo de entrar
+      if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: Math.max(ms / 1000, her.alMenos(tu.s, enCamino(a, campos).s, (u) => enCamino(mezcla(altitud, a, suaveSube(u)), campos).s)) }; // (673) si los tres lo saludan y va a pasar de su casa, les da tiempo de entrar
       else {
         sube = null;
         altitud = a;

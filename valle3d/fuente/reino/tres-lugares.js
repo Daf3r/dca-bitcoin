@@ -65,7 +65,7 @@ export const porDetras = () => true;
 export const RODEOS = { camisita: [[55, 3], [57.4, 3.2], [59.6, 2.6]], chiquitin: [[59.6, 2.5]], guia: [] };
 
 export const BAJADA = 302;
-export const { ARRIBA, cuestaArriba, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan });
+export const { ARRIBA, cuestaArriba, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan, dentro: [58.8, -1.8] });
 export const HOMBROS = { ...VALLE.HOMBROS, guia: [56.4, -0.6, PI], chiquitin: [56.5, 2.85, PI] };
 
 // ── La ronda ── Una vuelta cerrada: del puesto del guardia, por el prado y alrededor de las piedras, a la calle, y por ella de regreso.
@@ -162,7 +162,8 @@ export const RATOS = {
   }, { camisita: 321.6, guia: 325.4, chiquitin: 318.9 }),
   // 11:30, la calle del castillo: el guía ayuda al cartero, el de la camisita toca la puerta y el chiquitín ya se cansó.
   cartas: enLaCalle({
-    fila: ['guia', 'camisita', 'chiquitin'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [28.3, 9, 2.9], guia: [25.5, 10.6, -0.1], chiquitin: [27.4, 12, -0.5] },
+    // `filaPuerta`: si salen de la torre, el de la camisita va al final, para que nadie le pase rozando en la puerta del vecino.
+    fila: ['guia', 'camisita', 'chiquitin'], filaPuerta: ['guia', 'chiquitin', 'camisita'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [28.3, 9, 2.9], guia: [25.5, 10.6, -0.1], chiquitin: [27.4, 12, -0.5] },
     lado: { guia: 0.6 }, paquete: { ...VALLE.RATOS.cartero.paquete, de: [25.35, 12.35, -0.1], a: [24.6, 11.9, 0.3] },
     hace: { camisita: hace('cartero', 'camisita'), guia: hace('cartero', 'guia'), chiquitin: hace('cartero', 'chiquitin') },
   }, { camisita: 275.8, guia: 272.6, chiquitin: 275 }),

@@ -18,12 +18,14 @@ const vista = (q, s) => { const [x, z, y] = enCamino(s), k = 200 / (220 - z), X 
 /** Cuánto le tapa el de delante al de detrás: la cara y, con `cuerpo`, todo lo demás. */
 const tapa = (a, b, cuerpo = false) => { const [f, t] = a.z > b.z ? [a, b] : [b, a]; return max(0, min(min(f.x1, t.x1) - max(f.x0, t.x0), min(f.y1 + (cuerpo ? CLARO : 0), t.y1) - max(f.y0, cuerpo ? t.y0 : t.cara))); };
 
-/** @param {{ BAJADA: number, ESCALERA: any, NIDO: number, saludan: () => any }} op en qué metro del camino acaba su escalera; la escalera (tres-cosas.js); a qué altura están arriba; y lo que hacen al saludar */
-export function alCamino({ BAJADA, ESCALERA, NIDO, saludan }) {
+/** @param {{ BAJADA: number, ESCALERA: any, NIDO: number, saludan: () => any, dentro?: [number, number] }} op en qué metro del camino acaba su escalera; la escalera (tres-cosas.js); a qué altura están arriba; lo que hacen
+ * al saludar; y, si la escalera es corta, hasta dónde siguen ya arriba para que «Tú» pase sin rozarlos (685) */
+export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro }) {
+  const SALE = ESCALERA.c.getPointAt(0), ADENTRO = dentro ? hypot(dentro[0] - SALE.x, dentro[1] - SALE.z) : 0;
   /** Hasta qué metro se cuenta su escalera, como si fuera más camino: así suben por ella delante de «Tú» (`casa`). */
-  const ARRIBA = () => BAJADA + ESCALERA.L * 0.78;
+  const ARRIBA = () => BAJADA + (dentro ? ESCALERA.L + ADENTRO : ESCALERA.L * 0.78);
   /** Dónde queda el metro `s`, [x, z, altura]; con `casa`, al llegar a su escalera siguen por ella. */
-  const enSubida = (s, casa) => { if (!casa || s <= BAJADA) return enCamino(s); const { c, L, piso } = ESCALERA, d = max(0, L - (s - BAJADA)), p = c.getPointAt(d / L), k = tope((s - BAJADA) / 0.8), e = enCamino(BAJADA); return [mezcla(e[0], p.x, k), mezcla(e[1], p.z, k), mezcla(e[2], piso(d), k)]; };
+  const enSubida = (s, casa) => { if (!casa || s <= BAJADA) return enCamino(s); const { c, L, piso } = ESCALERA, pasa = s - BAJADA - L; if (dentro && pasa > 0) { const k = tope(pasa / ADENTRO); return [mezcla(SALE.x, dentro[0], k), mezcla(SALE.z, dentro[1], k), mezcla(piso(0), NIDO, tope(pasa))]; } const d = max(0, L - (s - BAJADA)), p = c.getPointAt(d / L), k = tope((s - BAJADA) / 0.8), e = enCamino(BAJADA); return [mezcla(e[0], p.x, k), mezcla(e[1], p.z, k), mezcla(e[2], piso(d), k)]; };
   /** Hacia dónde se sube en el metro `s`. */
   const cuestaArriba = (s, casa) => { const a = enSubida(s - 0.4, casa), b = enSubida(s + 0.4, casa); return atan2(b[0] - a[0], b[1] - a[1]); };
   let sabe = NaN, sabido = null;
@@ -66,6 +68,8 @@ export function alCamino({ BAJADA, ESCALERA, NIDO, saludan }) {
   }
   /** De `de`, en su nieve, al metro `s` del camino: por dónde se camina, [x, z, a qué altura se pisa], punto por punto. Con `casa`, un metro de más allá de `BAJADA` es de la escalera. */
   function rutaACamino(de, s, casa) {
+    // Ya van arriba, o por la última grada: derecho a su sitio.
+    if (casa && dentro && s > BAJADA + ESCALERA.L * 0.75) { const [x, z, y] = enSubida(s, true), d = hypot(x - de[0], z - de[1]), n = max(2, Math.ceil(d / 0.3)); return Array.from({ length: n + 1 }, (_, i) => [mezcla(de[0], x, i / n), mezcla(de[1], z, i / n), mezcla(NIDO, y, tope((i / n) * d - d + 1))]); }
     const { c, L, piso } = ESCALERA, l = [], n = Math.ceil(L / 0.2), E0 = 0.2, p0 = c.getPointAt(E0), y0 = piso(E0 * L);
     for (let i = 0, m = Math.ceil(hypot(p0.x - de[0], p0.z - de[1]) / 0.3); i < m; i++) l.push([mezcla(de[0], p0.x, i / m), mezcla(de[1], p0.z, i / m), mezcla(NIDO, y0, tope((i / m) * hypot(p0.x - de[0], p0.z - de[1]) - hypot(p0.x - de[0], p0.z - de[1]) + 1, 0, 1))]);
     const m = s > BAJADA && casa ? floor(n * (1 - (s - BAJADA) / L)) : n; // ya van por la escalera

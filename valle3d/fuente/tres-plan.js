@@ -173,7 +173,7 @@ function arma(clave, de, a, tu, lejos, esquiva) {
   else if (A.talla === 'abajo' && B.talla === 'abajo' && A.por !== B.por) {
     // De un lado de la montaña al otro, por dentro: entran por una puerta y salen por la otra. A la playa, por la bodega y la puerta del mar.
     etapa(enFila(A.suben ?? suben, 'abajo', (q) => [pa ? entraPor(q) : entran(q)]), v.dura, 'abajo');
-    etapa(enFila(B.fila, 'abajo', (q) => [pb ? salePor(q) : deDetras(q)]), v.dura + max(pa?.adentro ?? 0, pb?.adentro ?? 0), 'abajo');
+    etapa(enFila(B.filaPuerta ?? B.fila, 'abajo', (q) => [pb ? salePor(q) : deDetras(q)]), v.dura + max(pa?.adentro ?? 0, pb?.adentro ?? 0), 'abajo');
   } else if (A.talla === B.talla) etapa(enFila(B.fila, A.talla, (q) => [pie(desde[q], caminoDe(de, a, q), B.estan[q])]), v.dura, A.talla);
   else if (A.talla === 'arriba') {
     // Al hoyo, uno por uno; abajo salen de la bodega, se sacuden la nieve y siguen a pie.
@@ -181,7 +181,7 @@ function arma(clave, de, a, tu, lejos, esquiva) {
     etapa(f1, v.dura, 'arriba');
     const brincan = TRES.map((q) => v.tramos[q].at(-1));
     v.puerta = [max(0, min(...brincan.map((g) => g.t0)) - ABRE - 0.2), max(...brincan.map((g) => g.t1))];
-    if (pb) etapa(enFila(B.fila, 'abajo', (q) => [salePor(q)]), v.dura + (pb.deArriba ?? pb.adentro), 'abajo');
+    if (pb) etapa(enFila(B.filaPuerta ?? B.fila, 'abajo', (q) => [salePor(q)]), v.dura + (pb.deArriba ?? pb.adentro), 'abajo');
     else if (atras) etapa(enFila(B.fila, 'abajo', (q) => [deDetras(q)]), v.dura + HUECO, 'abajo');
     else {
       etapa(enFila(bajan, 'abajo', (q) => [{ ...anda(0, 'abajo', [...dentro, 0], puerta, salen[q], { sin1: true, vel: 1.5 }), asoma: true }]), v.dura + HUECO, 'abajo');

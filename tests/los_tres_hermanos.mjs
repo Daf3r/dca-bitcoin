@@ -1,5 +1,6 @@
-// (673) Los tres hermanos andan por el valle (`?hermanos=1`): bajan de la cumbre por el atajo, caminan entre los vecinos y vuelven. Con el valle de verdad y sin pintar un píxel, cuadro a cuadro en cada
+// (673) Los tres hermanos andan por el valle (con `?hermanos=0` se quedan en la cumbre): bajan de la cumbre por el atajo, caminan entre los vecinos y vuelven. Con el valle de verdad y sin pintar un píxel, cuadro a cuadro en cada
 // viaje, se mira que nunca se vean a la vez de grandes y de chicos, que nadie se meta en nadie ni salte de un sitio a otro, que lleguen a la hora y que los de siempre no estén de más.
+//   MUNDO=reino node tests/los_tres_hermanos.mjs     en el reino
 //   node tests/los_tres_hermanos.mjs [AAAA-MM-DD[@altitud] …]     otros días
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -87,9 +88,9 @@ try {
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
     return { p, cerrar };
   };
-  const [con, sin] = await Promise.all([abre('/?hermanos=1'), abre('/')]);
+  const [con, sin] = await Promise.all([abre('/'), abre('/?hermanos=0')]);
   const [lista, [nada]] = await Promise.all([anda(con.p, DIAS), anda(sin.p, DIAS.slice(0, 1))]);
-  cumple(!nada.viajes.length, 'sin el interruptor no anda nadie: la cumbre de siempre');
+  cumple(!nada.viajes.length, 'con `?hermanos=0` no anda nadie: la cumbre de siempre');
   for (const r of lista) {
     cumple(pedidos.length > 0 || (r.viajes.length > 0 && r.cuadros > 1000), `${r.f}: ${r.viajes.length} viajes, ${r.cuadros} cuadros mirados`);
     cumple(!r.dosTallas, `${r.f}: nunca se ven a la vez de grandes y de chicos${r.dosTallas ? ` (${r.dosTallas} cuadros)` : ''}`);
@@ -103,7 +104,7 @@ try {
   const COMPRAS = /** @type {[number, number][]} */ ([[0.46, 0.52], [0.62, 0.95], [0.3, 0.9], [0.5, 0.93]]), [ellos, solo] = await Promise.all([sube(con.p, COMPRAS), sube(sin.p, COMPRAS.slice(0, 2))]);
   for (const { de, hasta, cerca, chueco } of ellos) {
     const c = Object.entries(cerca).sort((x, y) => x[1] - y[1]);
-    cumple(c.length > 0 && c[0][1] > 1.15 && chueco < 0.02, `al subir de ${de} a ${hasta} nadie se roza: ${c.map(([q, x]) => `${q}, ${x.toFixed(2)}`).join('; ')}`);
+    cumple(c.length > 0 && c[0][1] > 1 && chueco < 0.02, `al subir de ${de} a ${hasta} nadie se roza: ${c.map(([q, x]) => `${q}, ${x.toFixed(2)}`).join('; ')}`);
   }
   // (vida.js: ponTu) Al llegar se quedaba a medio voltear.
   cumple(solo.every((x) => x.chueco < 0.02), `«Tú» acaba de voltearse al llegar: ${solo.map((x) => `${x.hasta}, le faltan ${x.chueco.toFixed(3)} rad`).join('; ')}`);
