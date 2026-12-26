@@ -25,6 +25,6 @@ function tapa(p, q, cosas) {
 }
 /** Desde dónde mirar a «Tú» en el metro `s` del camino: la cámara, de qué lado queda él y si detrás de la cifra hay cielo. */
 export function haciaTu(p, s, as, cosas = [], gorro = GORRO) {
-  const [, ...tomas] = PLANO.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), l = tomas.map(([giro, lejos, alto, lado, cielo]) => ({ giro, lado, cielo: Boolean(cielo), ...encuadre(p, { giro, lejos, alto, lado, gorro: min(10.4, max(GORRO, gorro + 0.2)) }, as) }));
+  const [, ...tomas] = PLANO.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), l = tomas.map(([giro, lejos, alto, lado, cielo]) => ({ giro, lado, cielo: Boolean(cielo), ...encuadre(p, { giro, lejos, alto, lado, gorro: min(10.4, max(GORRO, gorro + 0.32)) }, as) }));
   return l.find((q) => !tapa(p, q, cosas)) ?? l[0];
 }

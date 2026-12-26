@@ -34,8 +34,10 @@ window.mide = async (an, al) => {
     let x = 0, y = 1; for (let k = 0; k < 30; k++) { const q = (x + y) / 2; if (enCamino(q).s < m) x = q; else y = q; }
     const traje = ROPA[i % ROPA.length];
     v.ponDia({ traje }); v.sube(x); const d = v.tele.aTu(0, x); v.cuadro({ t: 40 });
+    // También mientras saluda.
+    const tu = caja(yo.obj, a.cam); v.tele.saluda(); for (const t of [40.15, 40.3, 40.6, 41.2]) { v.cuadro({ t }); caja(yo.obj, a.cam).forEach((n, k) => { tu[k] = k === 0 || k === 3 ? Math.min(tu[k], n) : Math.max(tu[k], n); }); }
     const caras = tres.filter((s) => s.obj.visible).map((s) => { const p = a.osos.cabeza(s, 0.7).clone(), r = s.alto * 0.24, z = w.copy(p).applyMatrix4(a.cam.matrixWorldInverse).z, q = w.copy(p).project(a.cam); return z > -1 ? null : [q.x, q.y, r / (-z * Math.tan((a.cam.fov * Math.PI) / 360))]; }).filter(Boolean);
-    sale.push({ m: Math.round(m), traje, lado: d.lado, tu: caja(yo.obj, a.cam).map((n) => +n.toFixed(3)), caras });
+    sale.push({ m: Math.round(m), traje, lado: d.lado, tu: tu.map((n) => +n.toFixed(3)), caras });
   }
   v.destruye();
   return { sale, letrero, alto };

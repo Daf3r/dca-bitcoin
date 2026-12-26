@@ -2,7 +2,8 @@
 
 Al entrar una compra con la tele puesta, la cámara va hasta «Tú», sale la cifra en grande («Entró una compra», «+42,900 sats», «Ya son 575,602 sats») y vuelve. Cuando llega de vuelta, el letrero ya dice la compra. Son unos 17 segundos: 1.2 en que se va el saldo, 5 de ida, 5 con él y 5 de vuelta.
 
-- **«Tú» anda lo que subió con esta compra.** Se le ve subir de espaldas mientras la cámara se acerca; un poco antes de que llegue se da la vuelta hacia ella, y saluda.
+- **«Tú» anda lo que subió con esta compra.** Se le ve subir de espaldas mientras la cámara se acerca; un poco antes de que llegue se da la vuelta hacia ella. Saluda con la mano y sin brincar (con el saltito, el sombrero se salía por arriba), y no deja de mirarla hasta que ya va lejos.
+- **La tabla no cambia mientras la cámara sale**: se quedaría a medio girar a la vista. Cambia a espaldas de la cámara, y al volver dice la compra durante 40 segundos.
 - **Dos compras seguidas no repiten el vuelo**: tienen que pasar diez minutos. La segunda solo gira la tabla.
 - Con «Esenciales», «Ninguno» o sin 3D no hay vuelo: la tabla cambia y ya.
 - Si la cámara andaba de paseo, primero vuelve a la portada. El paseo, el cuadro de la historia y el cierre de las 18:01 esperan a que acabe.

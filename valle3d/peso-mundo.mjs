@@ -50,10 +50,10 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
   // (681) La tele, con su letrero, y todo el vuelo hasta «Tú» a varias alturas del camino.
   if (!solo && an > 1000) {
     v.ve('portada', 0); v.tele.pon(true); v.tele.letrero.ve('a', true);
-    for (let i = 0; i < 2; i++) { v.cuadro({ t: 46 + i }); anota('tele', ''); }
+    for (let i = 0; i < 3; i++) { v.cuadro({ t: 40 + i }); anota('tele', ''); } // a la misma hora que la portada
     for (const a of [0.12, 0.35, 0.6, 0.85]) {
-      v.sube(a); v.ve('portada', 0); v.cuadro({ t: 48 }); v.tele.aTu(2, a);
-      for (let i = 0; i < 12; i++) { v.cuadro({ t: 48 + i * 0.2, dt: 0.2 }); anota('compra', 'con ' + a + ' de altitud, a ' + Math.round(v.tele.va * 100) + ' % del vuelo'); }
+      v.sube(a); v.ve('portada', 0); v.cuadro({ t: 40 }); v.tele.aTu(2, a);
+      for (let i = 0; i < 12; i++) { v.cuadro({ t: 40 + i * 0.2, dt: 0.2 }); anota('compra', 'con ' + a + ' de altitud, a ' + Math.round(v.tele.va * 100) + ' % del vuelo'); }
     }
   }
   let bytes = 0; e.traverse((o) => { if (o.geometry) formas.add(o.geometry); });

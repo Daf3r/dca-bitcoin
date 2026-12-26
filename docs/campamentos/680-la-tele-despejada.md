@@ -30,10 +30,12 @@ En una pantalla de pie, en el teléfono o sin 3D, la hora, el precio y el turno 
 ## Lo que pesa
 Medido con `node valle3d/peso-mundo.mjs`, a 1920 × 1080 y sin tarjeta gráfica.
 
-| | Portada | La tele | El vuelo, lo más |
+| | Portada | La tele | Con «Tú», al llegar |
 |---|---|---|---|
-| El valle, un día corriente | 238 llamadas, 3.36 M de triángulos | 254 y 3.38 M | 168 y 2.63 M |
-| El reino, un día corriente | 229 y 3.44 M | 245 y 3.45 M | menos que la portada |
+| El valle, un día corriente | 238 llamadas, 3.36 M de triángulos | 251 y 3.38 M | 171 y 2.61 M |
+| El reino, un día corriente | 229 y 3.44 M | 242 y 3.45 M | 178 y 2.94 M |
+| El valle, lo más lleno (Nochebuena) | 271 y 4.45 M | 285 y 4.46 M | 200 y 3.78 M |
+| El reino, lo más lleno (Nochebuena) | 266 y 4.49 M | 280 y 4.51 M | 211 y 4.08 M |
 
 El primer letrero llevaba 28 mil triángulos, casi todos en el pasto del pie y en las tejas; ahora son 6 mil.
 

@@ -1592,8 +1592,8 @@ export async function montar(lienzo, op) {
       get va() { return tP; },
       /** Los metros de camino que hay entre dos altitudes. */
       metros: (a, b) => Math.abs(enCamino(b, campos).s - enCamino(a, campos).s),
-      /** Ya está ahí: saluda. */
-      saluda() { yo.toque = reloj; pide(); },
+      /** Ya está ahí: saluda, sin brincar. */
+      saluda() { yo.toque = yo.calmo = reloj; pide(); },
       get gente() { return osos.todos; },
     },
     /** (622) La maqueta: `prepara` la arma y deja listos sus sombreadores, sin enseñarla; `sola`, a cuántos grados por segundo gira si nadie la toca. */

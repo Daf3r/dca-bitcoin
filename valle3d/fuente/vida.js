@@ -199,7 +199,7 @@ export function vida() {
         if (w >= 0 && w < 2.6 && !quieto) {
           const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w));
           if (!h.toca && !h.manos && s.quien !== 'maestra' && s.quien !== 'panadera') h.saluda = Math.max(h.saluda ?? 0, k);
-          h.brinca = w < 1.1 && !h.anda ? (w % 0.55) / 0.55 : h.brinca;
+          h.brinca = w < 1.1 && !h.anda && s.calmo !== s.toque ? (w % 0.55) / 0.55 : h.brinca; // de cerca, en la tele, saluda sin brincar: se saldría por arriba (681)
           h.brazo ??= -1;
         }
         if (doce && !quieto) enFiesta(t, s, i, h);
