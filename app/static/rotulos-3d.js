@@ -171,27 +171,3 @@ export function rotulero(capa, elValle, mas = []) {
   }
   return { rotulos, coloca, otraVez: () => { cuadro = 0; }, alPie: () => alPie };
 }
-
-// ── La tele ──
-/** Lo que las tarjetas no pueden tapar, en píxeles de la escena: el camino, «Tú», los osos y los refugios, los letreros, la plaza, la estación y lo que luce en cada mapa.
- * `sobre` dice si un rectángulo pisa la montaña; `ancha`, si arriba es tan ancha que bajo el precio no cabe nada (652). Lejos de la portada no hay nada que esquivar.
- * `valle`, el de 3D o su foto (foto-fija.js). */
-export function estorbos(valle, base) {
-  const aqui = $('montana').getBoundingClientRect(), dx = aqui.left - base.left, dy = aqui.top - base.top, duros = [];
-  const pon = ([a, b, c, d]) => { duros.push({ x: a + dx, y: b + dy, w: c - a, h: d - b }); return duros.at(-1); };
-  for (let a = 0; a <= 1; a += 0.008) { const [x, y] = valle.enAltitud(a); pon([x - 12, y - 12, x + 12, y + 12]); }
-  const [ox, oy] = valle.proyecta('punto'), k = Math.abs(valle.proyecta('tu')[0] - ox);
-  pon([ox - k * 0.8, oy - k * 1.9, ox + k * 0.8, oy]);
-  for (const c of ['b100k', 'b1M', 'bcima']) { const [x, y] = valle.proyecta(c); pon([x - k * 0.9, y - k * 1.3, x + k * 0.9, y + k]); }
-  for (const q of [...['osos', 'estacion'].map((c) => valle.caja(c)), ...valle.luce()]) pon(q);
-  for (let u = 0; u <= 1; u += 0.06) { const [x, y] = valle.enCable(u); pon(u ? [x - 10, y - 10, x + 10, y + k * 0.9] : [x - k * 1.5, y - k, x + k * 1.5, y + k * 2.2]); }
-  for (const b of document.querySelectorAll('.v3-rotulos > b')) { const r = b.getBoundingClientRect(); if (r.width) duros.push({ x: r.x - base.x, y: r.y - base.y, w: r.width, h: r.height }); }
-  const plaza = valle.caja('plaza'), lago = pon(valle.caja('laguna')), pueblo = pon([Math.max(0, plaza[0]), plaza[1], plaza[2], aqui.height]);
-  // El perfil de la montaña: de la cumbre al pie del camino por un lado, y a la estación por el otro.
-  const [cx, cy] = valle.proyecta('bcima'), [px, py] = valle.enAltitud(0), [ex, , ex2, ey] = valle.caja('estacion'), der = Math.max(ex, ex2);
-  const sobre = (r) => [0, 0.5, 1].some((f) => [0, 0.5, 1].some((g) => {
-    const x = r.x - dx + r.w * f, y = r.y - dy + r.h * g, q = (y - cy) / Math.max(1, (x < cx ? py : ey) - cy);
-    return q > 0 && x > cx + (Math.min(px, cx) - cx) * q && x < cx + (der - cx) * q;
-  }));
-  return { duros, suaves: [], pueblo, lago, sobre, ancha: valle.luce().length > 0 };
-}

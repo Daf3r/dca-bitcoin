@@ -25,19 +25,13 @@ try {
       await p.waitForSelector('html[data-sala="album"]');
       await p.keyboard.press('Escape');
       await p.waitForSelector('html[data-tv]:not([data-sala]) #tv-marco[hidden]',{state:'attached'});
-      await p.waitForSelector('#tv-red[data-sitio="1"]');
+      await p.waitForSelector('#tv-turno > *');
       const luz=await p.evaluate(()=>{
         const q=s=>document.querySelector(s);
-        const tinta=getComputedStyle(q('#m-tintas')).display;
-        const disco=q('.sol .sol-disco').getBoundingClientRect();
-        const dato=q('#tv-red').getBoundingClientRect();
-        const puente=q('.via-puente').getBoundingClientRect();
-        const escala=q('.via-ferrea').getScreenCTM()?.d;
-        return {tinta,radio:disco.width/2,viaLibre:dato.right<=puente.left || dato.left>=puente.right ||
-          dato.bottom<puente.top-46*escala || dato.top>puente.top+7*escala};
+        return {tinta:getComputedStyle(q('#m-tintas')).display,radio:q('.sol .sol-disco').getBoundingClientRect().width/2};
       });
       assert.notEqual(luz.tinta,'none');
-      assert.ok(luz.radio>10 && luz.viaLibre,JSON.stringify(luz));
+      assert.ok(luz.radio>10,JSON.stringify(luz));
     }
     const inicio=await p.evaluate(()=>({
       ancho:innerWidth, alto:innerHeight, escala:devicePixelRatio,

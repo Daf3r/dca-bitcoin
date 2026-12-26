@@ -9,7 +9,7 @@ import { barrio } from './barrio.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, caras, refugios, rio } from './ladera.js';
-import { acomodaRotulo, AHORRA, COPOS, CUMBRE, ENCUADRE, LUCE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
+import { acomodaRotulo, AHORRA, COPOS, CUMBRE, ENCUADRE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -51,7 +51,7 @@ import { rockolaCalla } from '../../app/static/rockola.js';
 import { materialSuelo } from './suelo.js';
 import { poste } from './poste.js';
 import { guardaSombras } from './sombras.js';
-import { enElCable, ESTACION, teleferico } from './teleferico.js';
+import { ESTACION, teleferico } from './teleferico.js';
 import { enCabina } from './en-cabina.js';
 import { ultimoViaje } from './ultimo-viaje.js';
 import { enGlobo } from './en-globo.js';
@@ -198,7 +198,10 @@ export async function montar(lienzo, op) {
   // ── «Tú»: hasta dónde llega lo recorrido ──
   const luzTu = LAMPARAS[15], campos = Math.min(3, Math.max(1, op.campos ?? 3));
   let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
-  const tv = enLaTele({ e, sinEspejo, cosas: () => avisos.sitios.slice(0, avisos.van).map((q) => [q.x, q.y, q.z, 1.3, 3.4]), gorro: () => { yo.obj.traverse((o) => { if (o.isSkinnedMesh) o.boundingBox = null; }); return new T.Box3().setFromObject(yo.obj).max.y - yo.obj.position.y; } }); // (680)
+  const tv = enLaTele({ e, sinEspejo, osos, plaza: {
+    estorbos: () => mom?.estorbos ?? [], quietos: () => !mom?.deCamino,
+    otros: (u) => [...Object.values({ ...vis.mascotas(u), ...vis.familia(u) }).map(({ x, z }) => ({ x, z, r: 1.35 })), ...vec.todos.filter((o) => o.obj.visible).map((o) => ({ x: o.obj.position.x, z: o.obj.position.z, r: 2.15 }))],
+  }, cosas: () => avisos.sitios.slice(0, avisos.van).map((q) => [q.x, q.y, q.z, 1.3, 3.4]), gorro: () => { yo.obj.traverse((o) => { if (o.isSkinnedMesh) o.boundingBox = null; }); return new T.Box3().setFromObject(yo.obj).max.y - yo.obj.position.y; } }); // (680)
   let avisos = null, deAvisos = '';
   /** (489) Los letreros de las etapas que se pasaron: a qué altitud, la cifra y el día. */
   function ponLetreros(lista = []) {
@@ -961,6 +964,7 @@ export async function montar(lienzo, op) {
     if (k === 'cueva') return frente(as);
     if (k === 'arriba') return asiento(as);
     if (k === 'compra') return { ...tv.toma(enCamino(tv.meta ?? altitud, campos), as), aire: 0.18 }; // (681)
+    if (k === 'meta') { const q = portada(); q.o.y += 21; return q; } // (682) la montaña entera y, encima, el cielo para la cifra
     if (k === 'calle') return { p: new T.Vector3(...v.p), o: new T.Vector3(...v.o), fov: v.fov, aire: 0.3 };
     if (!v) return franja(k, laFranja(), tu.p, afuera(momentoDe(dia)), k === 'historia' ? quepan.ajuste : undefined) ?? portada(); // (563)
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' ? 1.5 : 1.05) / as);
@@ -1205,8 +1209,8 @@ export async function montar(lienzo, op) {
     }
     return LUGAR.get(k);
   }
-  /** La caja que ocupa un sitio: la plaza, la laguna, el claro de la visita o, en vertical, el pie del letrero (520). */
-  const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
+  /** La caja que ocupa un sitio: la plaza, los osos de la cumbre, el claro de la visita o, en vertical, el pie del letrero (520). */
+  const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]] };
   const CARAS = caras().map((c) => new T.Vector3(...c));
   /** La caja de un oso en la pantalla, esté donde esté. */
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
@@ -1391,7 +1395,7 @@ export async function montar(lienzo, op) {
     ronda.guarda(FOTO ? enFoto : cual === 'arriba' ? paso(0, 1, tP) : rodea ? 1 - paso(0, 1, tP) : 0, lejos);
     ronda.mueve(dt, cual === 'arriba' && !estrellas && !acampa, { deUna: deGolpe, ...(FOTO && { u: Math.min(1, enFoto * 1.35) }) }); // (553) le hacen sitio a quien sube
     cieloAbierto.mueve(reloj, dt, estrellas && !acampa && !alla.abajo, { s: segundo(), yo: tu.s, alto: as < 1.07, deUna: deGolpe, va: FOTO ? dia.geminidas : 1 });
-    vis.cede(as < 1.07 && cieloAbierto.abajo);
+    vis.cede(as < 1.07 && cieloAbierto.abajo || tv.letrero?.puesto && (tv.letrero.en?.claro === 'b' || dia.circense)); // (684) y en la tele, si el letrero está plantado delante de ellos
     linternas.mueve(reloj, dt);
     nev.mueve(reloj, frio.nevada, COPOS ? frio.nieva : 0, Boolean(alla.abajo || cieloAbierto.abajo || ronda.hay || dia.meta || (dia.navidad && dia.cohetes)));
     vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
@@ -1421,6 +1425,7 @@ export async function montar(lienzo, op) {
     pes.mueve(reloj, dt);
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
+    tv.cartero?.mueve(reloj);
     vec.mueve(reloj, { s: delDia(h), fecha: dia.hoy ?? '2026-12-24', cabe: !mom?.deCamino && cabeEnLaPlaza(momentoDe(dia), dia), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position, obra: bar.obra });
     if (!estaAlla) compa.mueve(reloj, dt, { s: tu.s, h, saluda: yo.saluda ?? 0, deUna: deGolpe });
     mom?.remata(reloj);
@@ -1583,8 +1588,13 @@ export async function montar(lienzo, op) {
     /** (680) La tele: su letrero, y el vuelo hasta «Tú» cuando entra una compra (tele.js). */
     tele: {
       /** Se entra o se sale. */
-      pon(si) { if (tv.pon(si) && cual === 'portada' && tP === 1 && !guia) { pose = portada(); espejo = 0; } pide(); },
+      pon(si) { const cambia = tv.pon(si); if (cambia) veg.userData.sinMaguey(si); if (cambia && cual === 'portada' && tP === 1 && !guia) { pose = portada(); espejo = 0; } pide(); },
       get letrero() { return tv.letrero; },
+      /** (684) En qué claro cabe ahora el letrero sin taparle el cuerpo a nadie, o null si no hay: la fogata y los de las Gemínidas usan el de siempre, y el circo, el otro. */
+      get claro() { const tarde = momentoDe(dia) === 'fogata' || cieloAbierto.abajo; return dia.circense ? (tarde ? null : 'c') : tarde ? 'b' : 'a'; },
+      /** (683) El cartero sale a colgar su carta, si puede: en un rato de fiesta, con lluvia o si el pueblo va de un lado a otro, no. Devuelve si salió. */
+      reparte(alColgar) { const m = momentoDe(dia); return !AFUERA[m] && !EN_GRANDE.has(m) && !dia.tiempo?.lluvia && tiempo.hoy.lluvia < 0.02 && !faroles.fuera && tv.cartero.sale(alColgar); },
+      get cartero() { return tv.cartero; },
       /** Dónde queda el letrero en la pantalla: [izquierda, arriba, derecha, abajo], o null si no está. */
       get caja() { const c = tv.letrero?.en && tv.letrero.caja(), a = c && enPantalla(c[0]), b = c && enPantalla(c[1]); return c ? [a[0], b[1], b[0], a[1]] : null; },
       /** Va en esos segundos hasta donde «Tú» estará con esa altitud, y dice dónde queda la cifra: de qué lado está él y si detrás hay cielo limpio. */
@@ -1605,7 +1615,6 @@ export async function montar(lienzo, op) {
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, ...(NO_TAPA && dx ? lugarDeEtapa(a, dx, dy) : [dx, dy])),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
-    enCable: (u) => enPantalla(enElCable(u)),
     /** (520) Lleva el letrero del prado a donde diga `op.poste`, si cambió. */
     plantaPoste,
     /** Dónde está la cabeza del osito que acaba de saludar. */
@@ -1667,8 +1676,6 @@ export async function montar(lienzo, op) {
     /** Sube la escena de la orilla estos píxeles. */
     alza(px) { if (px === undefined) return alza.k * al; alza.a = px / al; pide(); return px; },
     cajasOsos: () => [caja('osos'), ...CARAS.map((p) => [...enPantalla(p, -1.4, 1.3), ...enPantalla(p, 1.4, -1.3)])], // los de la cumbre, siempre los primeros
-    /** (652) Lo que luce en este mapa y no se tapa, en la pantalla: [x, y, x, y] de cada cosa. */
-    luce: () => LUCE.map(([a, b, c, d, z]) => [...enPantalla(new T.Vector3(a, d, z)), ...enPantalla(new T.Vector3(b, c, z))]),
     cajaTu: () => cajaDe(yo),
     /** Dónde está cada vecino del pueblo que se ve: { quien: [x, y, z, hacia dónde mira] }. Lo usan las pruebas. */
     get sitios() { return Object.fromEntries(osos.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, [s.obj.position.x, s.obj.position.y, s.obj.position.z, s.obj.rotation.y]])); },

@@ -1,4 +1,4 @@
-// (495) El modo TV con el valle en 3D. Dos cosas: qué no pueden tapar sus tarjetas (tv.js las coloca) y el paseo de la cámara, que cada poco va a
+// (495) El modo TV con el valle en 3D: el vuelo de la compra (681) y el paseo de la cámara, que cada poco va a
 // ver un lugar y vuelve. Lejos de la portada se quedan el saldo, la hora y el precio, y un cartel cuenta qué se mira. Lo pide paisaje-3d.js.
 import { $, R, vozLibro } from './estado.js';
 import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
@@ -8,7 +8,6 @@ import { planoSiguiente } from './director-camara.js';
 import { altitud, entero, escalaMontana, nombreHito } from './lib.js';
 import { datosOrilla } from './orilla-datos.js';
 import { hoyDelValle } from './paisaje-3d.js';
-import { estorbos } from './rotulos-3d.js';
 import { tele } from './tresd.js';
 
 const raiz = document.documentElement, cielo = window.libroCielo;
@@ -56,27 +55,23 @@ function ve(k, calma, segundos) {
   desde = ahora();
   toca = segundos;
   porContar = k !== 'portada';
-  // El cartel ocupa el lugar de «Último movimiento», que en el paseo no se ve: así no le tapa la cara a nadie de la plaza.
-  const base = $('montana').parentElement.getBoundingClientRect(), u = $('tv-ultimo').getBoundingClientRect();
-  if (porContar && u.height) { cartel.style.top = `${Math.round(u.top - base.top)}px`; cartel.style.left = `${Math.round(u.left - base.left)}px`; }
   donde = null;
   // La placa del saldo mide lo que miden sus dos renglones, que cambian con la cifra.
   const saldo = $('t-saldo').closest('.saldo'), x0 = saldo.getBoundingClientRect().left;
-  $('montana').parentElement.style.setProperty('--tv-placa', `${Math.ceil(Math.max(...[...saldo.querySelectorAll('#t-saldo, #s-saldo-v > *, #s-valor > *')].map((e) => e.getBoundingClientRect().right)) - x0)}px`);
+  $('montana').parentElement.style.setProperty('--tv-placa', `${Math.ceil(Math.max(...[...saldo.querySelectorAll('#s-saldo-v > *, #tv-fija')].map((e) => e.getBoundingClientRect().right)) - x0)}px`);
   cartel.replaceChildren();
   raiz.toggleAttribute('data-tv-pasea', true); // al volver, se quita cuando la cámara se para
   valle.ve(k, calma);
 }
-/** Cada segundo: si hay fiesta se vuelve a la portada, que es donde «Tú» sube; si no, el director dice si toca ir a otro lugar. */
+/** Cada segundo: el director dice si toca ir a otro lugar. */
 function paso() {
-  if (!valle || volando || tapada() || document.hidden) return;
+  if (!valle || volando || tapada() || document.hidden || valle.tele.cartero?.aLaVista) return;
   const { tren, falta, cohetes } = valle.suena, lleva = ahora() - desde, { temporada, tiempo } = hoyDelValle();
-  if (!$('tv-fiesta').hidden) { if (lugar !== 'portada') ve('portada', 1.2, EN_CASA); else desde = ahora(); return; }
   if (porContar ? lleva > 4 : lugar === 'plaza' && dicho !== valle.momento) { porContar = false; cuenta(); }
   if (lugar === 'portada' && raiz.hasAttribute('data-tv-pasea')) {
-    // La cámara llegó cuando la cumbre ya no se mueve en la pantalla: las tarjetas vuelven a su sitio.
+    // La cámara llegó cuando la cumbre ya no se mueve en la pantalla.
     const aqui = valle.enPortada ? valle.proyecta('bcima') : null;
-    if (aqui && donde && Math.hypot(aqui[0] - donde[0], aqui[1] - donde[1]) < 1.5) { raiz.removeAttribute('data-tv-pasea'); tele.colocar?.(); }
+    if (aqui && donde && Math.hypot(aqui[0] - donde[0], aqui[1] - donde[1]) < 1.5) raiz.removeAttribute('data-tv-pasea');
     donde = aqui;
   }
   if (lugar === 'portada' && lleva < EN_CASA / 2) return; // ni el tren la saca antes: es la pantalla del libro
@@ -84,51 +79,96 @@ function paso() {
   if (p) ve(p.lugar, p.calma, p.lugar === 'portada' ? EN_CASA : p.segundos);
 }
 
-// ── (681) El vuelo de la compra ──
-/** En segundos: lo que tarda en irse el saldo, el vuelo de ida o el de vuelta, y lo que se queda con él. */
-const SALE = 1.2, VUELA = 5, QUEDA = 5;
+// ── (681, 682) El vuelo de la compra y la meta ──
+/** En segundos: lo que tarda en irse el saldo, el vuelo de ida o el de vuelta, y lo que se queda con él; y lo mismo, con la mirada al cielo, al llegar a una meta. */
+const SALE = 1.2, VUELA = 5, QUEDA = 5, ALZA = 4, ARRIBA = 6;
 /** @type {object | null} */
 let volando = null;
-/** Espera a que pase algo, no a que pasen los segundos: un aparato lento tarda más en volar. @param {() => boolean} listo */
-const hasta = (listo, tanda) => new Promise((ya) => { const mira = () => (volando !== tanda ? ya(false) : listo() ? ya(true) : setTimeout(mira, 60)); mira(); });
-/** La cámara va con «Tú», que anda lo que subió con esta compra y saluda; al otro lado sale la cifra; y vuelve. Devuelve si pudo. */
-function compra({ antes, alSalir, alLlegar, alVolver, alTerminar }) {
-  const esc = escalaMontana(R.sats, 3), de = altitud(antes, esc), a = altitud(R.sats, esc);
-  if (!valle || volando || tapada() || document.hidden || raiz.dataset.efectos !== 'todos') return false;
-  volando = {};
-  const tanda = volando, v = valle, dura = (s) => { const t = ahora() + s; return hasta(() => ahora() >= t, tanda); }, anda = Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3));
+/** Un vuelo es una tanda: si se sale de la tele, lo que quedaba por hacer no se hace. Se espera a que pase algo, no a que pasen los segundos: un aparato lento tarda más en volar. */
+function tanda() {
+  const mia = {}, hasta = (/** @type {() => boolean} */ listo) => new Promise((ya, no) => { const mira = () => (volando !== mia ? no(mia) : listo() ? ya(true) : setTimeout(mira, 60)); mira(); });
+  volando = mia;
+  return { hasta, dura: (/** @type {number} */ s) => { const t = ahora() + s; return hasta(() => ahora() >= t); }, hace: (/** @type {() => Promise<void>} */ f) => { f().catch((e) => { if (e !== mia) throw e; }); } };
+}
+const puede = () => valle && !volando && !tapada() && !document.hidden && raiz.dataset.efectos === 'todos';
+/** Cada vuelo empieza en la portada. */
+async function aCasa({ hasta }) {
+  if (lugar !== 'portada') { ve('portada', 1.2, EN_CASA); await hasta(() => valle.enPortada && valle.tele.va === 1); }
+}
+/** Y acaba en ella: el saldo vuelve cuando la cámara ya casi está. */
+async function acaba({ hasta }, alTerminar) {
+  await hasta(() => valle.vista === 'portada' && valle.tele.va > 0.86);
+  lugar = 'portada';
+  desde = ahora();
+  volando = null;
+  raiz.removeAttribute('data-tv-vuela');
+  alTerminar?.();
+}
+/** La cámara alza la mirada, sale la meta en el cielo con la montaña entera debajo, y baja. La fiesta del pueblo empieza con ella. */
+async function alCielo({ hasta, dura }, { alAlzar, alLlegar, alVolver }) {
+  raiz.setAttribute('data-tv-vuela', 'meta');
+  valle.ve('meta', 1, ALZA);
+  alAlzar?.();
+  await hasta(() => valle.vista === 'meta' && valle.tele.va > 0.8);
+  valle.tele.saluda(false);
+  alLlegar();
+  await hasta(() => valle.tele.va === 1);
+  await dura(ARRIBA);
+  alVolver();
+  await dura(0.7);
+  valle.ve('portada', 1, ALZA);
+}
+/** La cámara va con «Tú», que anda lo que subió con esta compra y saluda; al otro lado sale la cifra; y vuelve. Si con ella se llegó a una meta, `meta` sale antes de volver. Devuelve si pudo. */
+function compra({ antes, alSalir, alLlegar, alVolver, alTerminar, meta = null }) {
+  if (!puede()) return false;
+  const esc = escalaMontana(R.sats, 3), de = altitud(antes, esc), a = altitud(R.sats, esc), t = tanda(), { hasta, dura, hace } = t, v = valle, anda = Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3));
   v.sube(de);
-  (async () => {
+  hace(async () => {
     alSalir();
-    if (lugar !== 'portada') { ve('portada', 1.2, EN_CASA); if (!(await hasta(() => v.enPortada && v.tele.va === 1, tanda))) return; }
-    if (!(await dura(SALE))) return;
+    await aCasa(t);
+    await dura(SALE);
     raiz.removeAttribute('data-tv-pasea');
     const donde = v.tele.aTu(VUELA, a);
     // Sale a tiempo para llegar un poco antes que la cámara: se le ve subir de espaldas y, cuando ella llega, ya se volteó.
-    if (!(await hasta(() => v.tele.va * VUELA >= VUELA - anda - 0.9, tanda))) return;
+    await hasta(() => v.tele.va * VUELA >= VUELA - anda - 0.9);
     v.sube(a, anda * 1000, 0.7 / anda);
     // La patita ya está en alto cuando sale la cifra, y ahí sigue hasta que la cámara se va.
-    if (!(await hasta(() => v.tele.va > 0.76, tanda))) return;
+    await hasta(() => v.tele.va > 0.76);
     v.tele.saluda();
-    if (!(await hasta(() => v.tele.va > 0.89, tanda))) return;
+    await hasta(() => v.tele.va > 0.89);
     alLlegar(donde);
-    if (!(await hasta(() => v.tele.va === 1, tanda))) return;
-    if (!(await dura(QUEDA))) return;
+    await hasta(() => v.tele.va === 1);
+    await dura(QUEDA);
     alVolver();
-    if (!(await dura(0.7))) return;
-    v.ve('portada', 1, VUELA);
-    if (!(await hasta(() => v.vista === 'portada' && v.tele.va > 0.16, tanda))) return;
-    v.tele.saluda(false);
-    if (!(await hasta(() => v.vista === 'portada' && v.tele.va > 0.86, tanda))) return;
-    lugar = 'portada';
-    desde = ahora();
-    volando = null;
-    raiz.removeAttribute('data-tv-vuela');
-    alTerminar();
-  })();
-  raiz.setAttribute('data-tv-vuela', '');
+    await dura(0.7);
+    if (meta) await alCielo(t, meta);
+    else {
+      v.ve('portada', 1, VUELA);
+      await hasta(() => v.vista === 'portada' && v.tele.va > 0.16);
+      v.tele.saluda(false);
+    }
+    await acaba(t, alTerminar);
+  });
+  raiz.setAttribute('data-tv-vuela', 'compra');
   return true;
 }
+/** (682) La meta sola, si no la trajo una compra que se acabe de ver: la tele se abrió después. */
+function meta(m) {
+  if (!puede()) return false;
+  const t = tanda();
+  raiz.setAttribute('data-tv-vuela', 'meta');
+  t.hace(async () => {
+    await aCasa(t);
+    await t.dura(SALE);
+    raiz.removeAttribute('data-tv-pasea');
+    await alCielo(t, m);
+    await acaba(t);
+  });
+  return true;
+}
+
+/** (683) El cartero sale a colgar su carta, si la cámara está en la portada y el pueblo no está en otra cosa. Devuelve si salió. */
+const reparte = (/** @type {() => void} */ alColgar) => puede() && lugar === 'portada' && !raiz.hasAttribute('data-tv-pasea') && valle.enPortada && ahora() - desde > 5 && valle.tele.reparte(alColgar);
 
 /** El valle ya está en la tele: se le presta la cámara. Devuelve cómo soltarla. @param {any} suyo */
 export function enTele(suyo) {
@@ -137,21 +177,19 @@ export function enTele(suyo) {
   lugar = 'portada';
   desde = ahora();
   toca = EN_CASA;
-  tele.estorbos = (base) => valle && estorbos(valle, base);
   tele.ir = (k, calma = 1.2) => ve(k, calma, 60);
   suyo.tele.pon(true);
   tele.letrero = suyo.tele.letrero;
-  tele.compra = compra;
+  Object.assign(tele, { compra, meta, reparte, claro: () => suyo.tele.claro });
   tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);
-  tele.colocar?.();
   return () => {
     clearInterval(reloj);
     raiz.removeAttribute('data-tv-pasea');
     cartel.remove();
     suyo.tele.saluda(false);
-    tele.estorbos = tele.ir = tele.letrero = tele.compra = null;
+    tele.ir = tele.claro = tele.letrero = tele.compra = tele.meta = tele.reparte = null;
     raiz.removeAttribute('data-tv-vuela');
     if (lugar !== 'portada' || volando) suyo.ve('portada', 1.2);
     volando = null;

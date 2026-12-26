@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { pagina, raiz, servidor } from './segunda_base.mjs';
+import { sinTapar } from './tele_leida.mjs';
 
 const abiertos = /** @type {any[]} */ ([]);
 /** Un libro servido en el reino. Lo sabe solo el servidor: la prueba no cambia lo que se pide (segunda_base.mjs lo haría con `MUNDO` puesto). */
@@ -62,22 +63,12 @@ try {
   }
   assert.ok(altura.vacio > altura.anio + 100 && altura.anio > altura.mil + 100 && altura.mil > 0, `sube con el saldo ${JSON.stringify(altura)}`);
 
-  // ── La tele: el saldo no toca la montaña y ninguna tarjeta tapa lo suyo ──
+  // ── La tele: ni el saldo ni lo que se turna tocan el camino, a «Tú» o un rótulo ──
   for (const [width, height] of [[1920, 1080], [1366, 768]]) {
     const q = await abre(url, { width, height, hora: 11, efectos: 'esenciales' }, '/#tv');
-    await q.p.waitForSelector('#tv-reloj[data-sitio]:not([data-sitio="0"])', { state: 'attached' });
-    const malas = await q.p.evaluate(async () => {
-      const v = document.querySelector('link[href*="/tresd.js"], link[href*="/estado.js"]')?.getAttribute('href')?.split('?')[1], { tele } = await import(`/tresd.js?${v}`);
-      const base = /** @type {Element} */ (document.querySelector('.escena')).getBoundingClientRect(), { duros, sobre } = tele.estorbos(base), l = [];
-      for (const id of ['tv-reloj', 'tv-ultimo', 'tv-red']) {
-        const e = document.getElementById(id), r = e?.getBoundingClientRect();
-        if (r?.width && e?.dataset.sitio !== '0' && duros.some((/** @type {any} */ d) => d.x < r.right - base.x && d.x + d.w > r.x - base.x && d.y < r.bottom - base.y && d.y + d.h > r.y - base.y)) l.push(id);
-      }
-      const s = /** @type {Element} */ (document.getElementById('s-sats')).getBoundingClientRect();
-      if (sobre({ x: s.x - base.x - 8, y: s.y - base.y - 8, w: s.width + 16, h: s.height + 16 })) l.push('saldo');
-      return l;
-    });
-    assert.deepEqual(malas, [], `la tele a ${width}: nada tapado`);
+    await q.p.waitForSelector('#tv-turno > *', { state: 'attached' });
+    const r = await sinTapar(q.p, true);
+    assert.deepEqual([r.fallos, r.vistas], [[], ['saldo', 'fija', 'turno']], `la tele a ${width}: nada tapado (${r.txt})`);
     await q.foto(`fija-tele-${width}`);
     await q.cerrar();
   }

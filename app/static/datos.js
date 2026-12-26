@@ -84,7 +84,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
     if (enTV() && nuevas.length && !teleEnSilencio()) { // (dormida, la tele no hace fiesta: al despertar ya está al día)
       const delta = nuevas.reduce((a, c) => a + c.sats, 0);
       pintar({ montana: true, desde: antesSats, festejo: { antes: antesSats, delta } });
-      fiestaTV(antesSats, R.sats, delta);
+      fiestaTV(antesSats, delta);
       revisarFiesta(MS_SUBIDA); // (59) y la fiesta del hito, cuando la montaña llega
     } else { pintar({ montana: true }); if (!(enTV() && teleEnSilencio())) revisarFiesta(); }
     if (recuperaDestinos) actualizarHoja();

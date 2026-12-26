@@ -5,8 +5,7 @@ import { $, R, S } from './estado.js';
 import { altitud, escalaMontana } from './lib.js';
 import { osito } from './ositos.js';
 import { CAMINO } from './foto-camino.js';
-import { estorbos, margen, rotulero } from './rotulos-3d.js';
-import { tele } from './tresd.js';
+import { margen, rotulero } from './rotulos-3d.js';
 
 const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 1/1)'), PASO = 4;
 /** El punto que queda entre dos, según `k`. */
@@ -71,7 +70,6 @@ export function fotoFija(host, { techo }) {
     enAltitud: (q, dx = 0, dy = 0) => { const [x, y, k] = enMetro(metro(q)), [a, b] = px([x, y]); return [a + ancho(k) * dx, b - ancho(k) * dy]; },
     caja: (q) => { const c = q === 'osos' ? cual.osos[0] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
     cajasOsos: () => cual.osos.map((c) => [...px(c.slice(0, 2)), ...px(c.slice(2))]),
-    luce: () => cual.luce.map((c) => [...px(c.slice(0, 2)), ...px(c.slice(2))]), enCable: (u) => px(cual.cable[Math.round(u / 0.06)]),
   };
   mide();
   return {
@@ -85,7 +83,7 @@ export function fotoFija(host, { techo }) {
 // ── La portada ──
 const host = $('montana');
 let foto = null, capa, rot, camina = 0;
-const fija = () => raiz.hasAttribute('data-fija'), noTapar = (base) => estorbos(foto.valle, base);
+const fija = () => raiz.hasAttribute('data-fija');
 function pinta({ detail: desde } = { detail: R.sats }) {
   if (!fija() || !S.cargado) { if (foto) quita(); return; }
   const esc = escalaMontana(R.sats, 3), va = altitud(R.sats, esc);
@@ -95,7 +93,6 @@ function pinta({ detail: desde } = { detail: R.sats }) {
     capa.setAttribute('aria-hidden', 'true');
     host.after(capa);
     rot = rotulero(capa, () => foto.valle);
-    tele.estorbos = noTapar;
   }
   rot.rotulos(esc);
   cancelAnimationFrame(camina);
@@ -108,7 +105,6 @@ function pinta({ detail: desde } = { detail: R.sats }) {
 }
 function quita() {
   cancelAnimationFrame(camina);
-  if (tele.estorbos === noTapar) tele.estorbos = null;
   foto.quita();
   capa.remove();
   foto = null;

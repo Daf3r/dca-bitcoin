@@ -9,7 +9,7 @@ import { conAmbiente, nivelEfectos } from './movimiento.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
 import { abrirPueblo } from './puertas.js';
 import { explicacionRed, laminaRed } from './arte-almanaque.js';
-import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
+import { farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
 import { dibujarLunaDelValle, ponerFarolHito, sitiosFiesta } from './montana.js';
 import { enTV, teleDormida, teleEnSilencio } from './tv.js';
 import { enFiesta } from './fiesta.js';
@@ -109,7 +109,7 @@ function revisarRed() {
 const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); return e; };
 
 let fechasRed = '';
-/** Pinta la tarjeta, el renglón sin conexión y lo de la tele con lo que hay (`S.red`). */
+/** Pinta la tarjeta y el renglón sin conexión con lo que hay (`S.red`). */
 export function pintarRed() {
   const hitos = fiestasConfirmadas(S.red);
   // En «Todo junto» el nodo puede responder cuando ya se está leyendo la
@@ -123,7 +123,6 @@ export function pintarRed() {
     const salto = Math.round(lista.getBoundingClientRect().top) - Math.round(antes.top);
     if (salto) window.scrollBy({top:salto, behavior:'instant'});
   }
-  pintarTV();
   const clave = hitos.map(e => e.id + e.dia + e.altura).join('|');
   if (clave !== fechasRed) {
     fechasRed = clave;
@@ -703,10 +702,6 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
 }
 
 // ------------------------------------------------------------------------------------------- la tele
-// El andén y el viaducto comparten las llegadas del nodo. La luz del farol
-// se enciende una vez por altura nueva, nunca al cambiar de fecha o de vista.
-let alturaAnden = 0;
-let vueltaFecha = 0;
 /** Las fechas de la tele: la de hoy si es un día raro; si no, el ajuste, el bloque 1,000,000 y el halving, una cada 20 s. */
 function fechasTV(r, ahora) {
   const raro = hitosDeRed(r)[0];
@@ -725,81 +720,7 @@ export function redParaTele() {
   return { altura: r.bloque.altura, corte, hace, hora: Array.isArray(r.hora) && !corte ? puntosUltimaHora(r.hora, ahora).length : null, fechas: fechasTV(r, ahora) };
 }
 /** ¿Se ve el nodo en la tele? Con nodo, dato (al día o cargando: un dato viejo no es una caída) y sin el renglón de «sin conexión». */
-export const redEnTV = () => Boolean(S.red?.configurado && S.red.bloque && !datoVencido(S.red));
-function pintarTV() {
-  if (!enTV()) return;
-  const caja = $('tv-red');
-  if (!caja) return;
-  const r = S.red, vale = redEnTV();
-  if (!vale) { if (!caja.hidden) { caja.hidden = true; document.dispatchEvent(new Event('libro:nodo')); } return; }
-  const ahora = ahoraRed();
-  if (alturaAnden && r.bloque.altura > alturaAnden && caja.dataset.sitio === '1' && !caja.hidden &&
-      nivelEfectos() === 'todos' && !document.hidden && $('tv-marco').hidden && !raiz.hasAttribute('data-tv-duerme')) {
-    $('tvred-luz').animate?.([{opacity:0}, {opacity:1,offset:.2}, {opacity:0}], {duration:1300,easing:'ease-out'});
-  }
-  alturaAnden = r.bloque.altura;
-  $('tvred-v').textContent = entero(r.bloque.altura);
-  const hace = r.bloque.ts ? haceRato(ahora - r.bloque.ts) : '';
-  $('tvred-t').textContent = interrumpida(r) ? 'Sin conexión' : r.bloque.ts > ahora ? 'Hora adelantada' : hace ? `llegó ${hace}` : '';
-  $('tvred-breve').textContent = interrumpida(r) ? 'Sin red' : r.bloque.ts > ahora ? 'Hora futura' :
-    hace && ahora - r.bloque.ts < 60 ? 'ahora' : hace;
-  // Los diez pilotos muestran el tiempo ya transcurrido, sin predecir la siguiente llegada.
-  $('tvred-va').setAttribute('stroke-dasharray', `${'7.6 2.4 '.repeat(r.bloque.ts ? Math.min(10, Math.max(0, Math.floor((ahora - r.bloque.ts) / 60))) : 0)}0 100`);
-  const f = fechasTV(r, ahora).map((q) => q.join(' · '));
-  // Si el puente o su rótulo no caben, el total pasa por el tablero.
-  if (Array.isArray(r.hora) && !$('montana').querySelector('.tv-camino .tc-rotulo')) {
-    f.push(textoUltimaHora(puntosUltimaHora(r.hora, ahora).length));
-  }
-  $('tvred-f').textContent = f.length ? f[vueltaFecha % f.length] : '';
-  caja.hidden = false;
-  document.dispatchEvent(new Event('libro:nodo')); // tv.js vuelve a colocar la altura y el camino (con lo nuevo)
-}
-/** El turno de la fecha de la tele (tv.js lo llama cada 20 s). */
-export function girarFechaTV() { vueltaFecha++; pintarTV(); }
-/** Los bloques del camino de la tele (de 0, hace 1 h, a 1, ahora). */
-export const puntosTV = () => (redEnTV() ? puntosUltimaHora(S.red.hora, ahoraRed()) : []);
-/**
- * Dibuja (o quita) el camino de los bloques en la escena de la tele, en su caja (x0 «ahora», x1 «hace 1 h», y el suelo). Solo lo rehace
- * si cambió algo (el sitio o los bloques): así no hay nada que se redibuje cada vez que tv.js vuelve a colocar las tarjetas. Cuando llega
- * un bloque, la locomotora encabeza la nueva serie. La marca de cada bloque conserva su hora.
- */
-let alturaCamino = 0;
-export function caminoTV(host, sitio, compacta = false) {
-  const viejo = host.querySelector(':scope > svg.tv-camino');
-  const via = $('tvred-via');
-  const activa = redEnTV() && Array.isArray(S.red?.hora) && !$('tv-red')?.hidden;
-  const pts = activa && (sitio || compacta) ? puntosTV() : [];
-  const firma = pts.map(p => p.x.toFixed(3)).join(' ');
-  // Dos escalas del mismo recorrido. Montar la miniatura antes de medir
-  // el andén y cambiarla solo si se movieron las llegadas o cambió la hora.
-  via.toggleAttribute('hidden', !compacta || !activa);
-  if (compacta && activa) {
-    if (via.dataset.via !== firma) {
-      via.innerHTML = caminoDeBloques(12,168,18,12,pts,false).svg;
-      via.setAttribute('aria-label', textoUltimaHora(pts.length));
-      $('tvred-cuenta').textContent = `${entero(pts.length)} en 60 min`;
-      via.dataset.via = firma;
-    }
-  }
-  if (!sitio || !activa) { viejo?.remove(); return null; }
-  const clave = `${S.red.bloque.altura}|${sitio.x0.toFixed(0)},${sitio.x1.toFixed(0)},${sitio.y.toFixed(0)},${sitio.t},${sitio.rotulo || 0}|${firma}`;
-  if (viejo?.dataset.clave === clave) return viejo;
-  viejo?.remove();
-  const d = caminoDeBloques(sitio.x0, sitio.x1, sitio.y, sitio.t, pts, sitio.rotulo ?? 'fin');
-  const s = document.createElementNS(NS, 'svg');
-  s.dataset.clave = clave;
-  if (alturaCamino && S.red.bloque.altura > alturaCamino) s.classList.add('llega');
-  alturaCamino = S.red.bloque.altura;
-  for (const [k, v] of [['viewBox', d.caja.map((n) => n.toFixed(1)).join(' ')], ['role','img'], ['aria-label',textoUltimaHora(pts.length)], ['focusable', 'false']]) s.setAttribute(k, v);
-  s.setAttribute('aria-description', 'El conteo abarca los últimos 60 minutos. Un vagón puede agrupar varios bloques.');
-  s.classList.add('tv-camino');
-  Object.assign(s.style, { left: `${d.caja[0].toFixed(1)}px`, top: `${d.caja[1].toFixed(1)}px`, width: `${d.caja[2].toFixed(1)}px`, height: `${d.caja[3].toFixed(1)}px` });
-  s.innerHTML = d.svg;
-  const frente = host.querySelector(':scope > svg.frente');
-  if (frente) frente.before(s); else host.append(s);
-  return s;
-}
-
+const redEnTV = () => Boolean(S.red?.configurado && S.red.bloque && !datoVencido(S.red));
 // ------------------------------------------------------------------------------------------- el toque de la campana
 /** Lo que dura cada toque (ms): el de la capa más larga (cielo.js: `PESO_TOQUE`). El temporizador que retira las capas dura lo mismo. */
 const MS_TOQUE = { comun: 2600, ajuste: 7400, mil: 11_500 };

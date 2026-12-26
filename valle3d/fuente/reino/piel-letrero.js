@@ -3,6 +3,7 @@
 const { PI } = Math, ORO = '#e2ad45', PIEDRA = ['#d9ceb4', '#c6b999', '#e6dcc4', '#b3a88e'];
 
 export const TONO = { fierro: '#2f3540', oro: ORO, farol: '#8a6a2c', pasto: ['#5f9a58', '#76b06a', '#4f8a55'], flor: '#8f7fd6', cifra: '#fff3dc', palabra: '#dfe6ff' };
+export const LACRE = { borde: '#35539f', sello: '#b3261e', sello2: '#d8463a' };
 export const HONDO = { fija: 0.19, gira: 0.125 };
 export function poste(m, x) {
   for (let i = 0; i < 7; i++) m.bloque(0.62 + (i % 2) * 0.05, 0.58, 0.62 + (i % 2) * 0.05, PIEDRA[(i * 3 + (x > 0 ? 1 : 0)) % 4], { x, y: 0.2 + i * 0.6, r: 0.06 });

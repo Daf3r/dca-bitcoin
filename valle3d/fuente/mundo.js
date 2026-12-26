@@ -46,8 +46,6 @@ export const ENCUADRE = 890;
 export const GIRO = (L) => [[0, -0.12], [24, 0.06], [48, 0.32], [59, 0.33], [81, -0.1], [92, 0], [110, 0.24], [133, -0.1], [152, -0.06], [L, -0.12]], PRISA = 1;
 /** (600) Los escondites del gato que aquí quedan en otra parte: `en`, dónde se pone, y cómo se va (escondite.js: `SALE`). */
 export const GATO = {};
-/** (652) Lo que en la tele ninguna tarjeta debe tapar, además del camino, los osos y los letreros: [desde x, hasta x, desde y, hasta y, z]. */
-export const LUCE = [];
 /** (541) El huerto de la abuela: el centro, hacia dónde mira, cuánto mide y los metros que quedan libres delante; y desde dónde se mira el día que se siembra o se corta. */
 export const HUERTO = { x: -2.1, z: 80.5, ry: 0.04, an: 6, al: 4.8, claro: 2.6 }, MIRADOR_HUERTO = { p: [3.6, 9.4, 103.5], o: [-2.3, 2.5, 81], fov: 27 };
 /** Por dónde se llega a él, si no es por donde se va a la biblioteca (camina.js: `RAMALES`). */

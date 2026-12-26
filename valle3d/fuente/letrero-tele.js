@@ -12,8 +12,9 @@ import { Modelo, paso, semilla, tope } from './util.js';
 const { cos, max, min, PI, round, sin } = Math, BRICOLAGE = 'Bricolage, "Bricolage reserva", sans-serif';
 /** En metros: a cuánto queda cada poste del centro, y de cada tabla su centro, su ancho, su altura y lo que mide de alto. Las dos de arriba son iguales: se cambian el lado. */
 const POSTE = 7.9, IZQUIERDA = [-3.88, 7.5, 3.2, 1.8], DERECHA = [3.88, 7.5, 3.2, 1.8], VUELTA = [0, 15.1, 1.27, 1.8];
-/** Los claros del prado donde cabe: el de siempre, a la derecha de la plaza; y el otro, para cuando el primero está ocupado (la fogata). */
-export const CLAROS = { a: [-0.9, 128], b: [11, 128] };
+/** Los claros del prado donde cabe: el de siempre, a la derecha de la plaza; el de la laguna, para cuando el primero está ocupado (la fogata, las Gemínidas); y el de
+ * la semana del circo, un paso más allá del público. Cuál toca lo dice `montar.js: tele.claro`. */
+export const CLAROS = { a: [-0.9, 128], b: [14.2, 128], c: [-2.4, 128] };
 /** El gancho de la carta y el farolito que lo alumbra, a la izquierda. */
 export const GANCHO = [-POSTE - 1.12, 2.66, 0.12];
 const FAROL = [-POSTE - 1.12, 4.1, 0.12];
@@ -115,7 +116,7 @@ export function letreroTele() {
   document.fonts?.load?.('720 40px Bricolage').then(() => { for (const q of [hora, precio, ...caras]) q.repite(); }, () => { /* se queda la de reserva */ });
 
   const luz = LAMPARAS[14];
-  let cara = 0, viro = -1, sigue = null, corrida = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', fijo = '';
+  let cara = 0, viro = -1, sigue = null, corrida = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', muda = false, fijo = '';
   /** Lo planta en un claro: el pasto le crece al pie, según el suelo que haya. */
   function planta(k) {
     const [x, z] = CLAROS[k], y = min(...[-1, 0, 1].map((s) => altura(x + s * POSTE, z)));
@@ -137,6 +138,8 @@ export function letreroTele() {
     grupo: G,
     /** Si se ve, dónde está plantado y cuánto le falta para salir del todo. */
     get en() { return quiere && brote > 0.99 ? { claro, x: en[0], y: en[1], z: en[2] } : null; },
+    /** ¿Se lee en él? También mientras pasa de un claro a otro. */
+    get puesto() { return Boolean(quiere && (brote > 0.99 || muda)); },
     /** ¿La tabla se está dando la vuelta? */
     get gira() { return viro >= 0; },
     /** De qué a qué esquina, en el mundo: para saber qué hay debajo. */
@@ -157,13 +160,16 @@ export function letreroTele() {
     /** Lo saca del prado en ese claro, o lo guarda (sin nada). Si estaba en otro, se guarda y brota donde toca. */
     ve(k, deUna = false) {
       quiere = k ? 1 : 0;
-      if (k && k !== claro && (deUna || !brote)) planta(k); else if (k !== claro) mudanza = k ?? '';
+      if (k && k !== claro && (deUna || !brote)) planta(k);
+      mudanza = k && k !== claro ? k : '';
+      muda = Boolean(k) && (muda || Boolean(mudanza && brote > 0.99));
       if (deUna) brote = quiere;
     },
     mueve(dt, deUna) {
-      const meta = mudanza && mudanza !== claro ? 0 : quiere;
+      const meta = mudanza ? 0 : quiere;
       if (brote !== meta) brote = deUna ? meta : tope(brote + (Math.sign(meta - brote) * dt) / BROTA, 0, 1);
-      if (!brote && mudanza && mudanza !== claro) { planta(mudanza); mudanza = ''; }
+      if (!brote && mudanza) { planta(mudanza); mudanza = ''; }
+      if (brote === 1 && !mudanza) muda = false;
       const antes = G.visible;
       G.visible = brote > 0.001;
       if (!G.visible) { if (antes) luz.set(0, -99, 0, 1); return antes; }

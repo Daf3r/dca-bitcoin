@@ -25,10 +25,10 @@ export function yaNoEspera(puestoYa) {
 new MutationObserver(miraFoto).observe(raiz, { attributeFilter: ['data-tresd'] });
 window.addEventListener('libro:tresd-listo', ({ detail }) => yaNoEspera(detail));
 window.addEventListener('efectos', ({ detail }) => { if (detail !== 'todos' && !raiz.hasAttribute('data-tresd')) yaNoEspera(false); });
-/** (495) Lo que se prestan la tele (tv.js) y el valle en 3D (tele-3d.js), sin que uno baje al otro: qué no se puede tapar, cómo volver a colocar y cómo llevar la cámara a un lugar.
+/** (495) Lo que se prestan la tele (tv.js) y el valle en 3D (tele-3d.js), sin que uno baje al otro: cómo llevar la cámara a un lugar.
  * (680) Y el letrero del prado, con el vuelo de la compra (tv-letrero.js dice qué se lee; tele-3d.js, cómo).
- * @type {{ alCambiar: (() => void) | null, letrero: any, compra: ((q: { antes: number, alSalir: () => void, alLlegar: (donde: { lado: number, cielo: boolean }) => void, alVolver: () => void }) => boolean) | null, estorbos: ((base: DOMRect) => { duros: any[], suaves: any[], pueblo: any, lago: any, sobre: (r: any) => boolean } | null) | null, colocar: (() => void) | null, ir: ((lugar: string, calma?: number) => void) | null }} */
-export const tele = { alCambiar: null, letrero: null, compra: null, estorbos: null, colocar: null, ir: null };
+ * @type {{ alCambiar: (() => void) | null, letrero: any, claro: (() => string | null) | null, compra: ((q: { antes: number, alSalir: () => void, alLlegar: (donde: { lado: number, cielo: boolean }) => void, alVolver: () => void }) => boolean) | null, meta: ((q: { alLlegar: () => void, alVolver: () => void }) => boolean) | null, reparte: ((alColgar: () => void) => boolean) | null, ir: ((lugar: string, calma?: number) => void) | null }} */
+export const tele = { alCambiar: null, letrero: null, claro: null, compra: null, meta: null, reparte: null, ir: null };
 /** (506) El valle se ajusta solo a cada aparato (valle3d/fuente/ajuste.js). El nivel que le fue bien se recuerda aquí, para no empezar otra vez desde
  * arriba: 0 es todo. */
 const CALIDAD = 'libro.calidad';

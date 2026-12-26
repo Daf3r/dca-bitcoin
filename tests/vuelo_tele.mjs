@@ -26,11 +26,29 @@ const caja = (obj, cam) => {
   return r;
 };
 window.mide = async (an, al, libros) => {
-  const c = document.createElement('canvas'); let a;
-  const v = await montar(c, { gl: window.sinTarjeta(c), caja: () => [an, al], hora: 'dia', vista: 'portada', foto: true, fijo: true, dia: { hoy: '2027-06-10' }, alArmar: (x) => { a = x; } });
+  const c = document.createElement('canvas'); let a, ancho = an, alto2 = al;
+  const v = await montar(c, { gl: window.sinTarjeta(c), caja: () => [ancho, alto2], hora: 'dia', vista: 'portada', foto: true, fijo: true, dia: { hoy: '2027-06-10' }, alArmar: (x) => { a = x; } });
   const yo = a.osos.todos.find((s) => s.quien === 'tu'), tres = a.osos.todos.slice(0, 3), L = largos.at(-1), sale = [], w = new T.Vector3(), alto = [];
   v.tele.pon(true); v.tele.letrero.ve('a', true); v.ve('portada', 0); v.cuadro({ t: 40 });
   const letrero = v.tele.caja.map((x, i) => x / (i % 2 ? al : an));
+  // (682) La meta: la montaña entera, con su bandera, y a la izquierda el cielo para la cifra (hasta la mitad del ancho y del 12 al 52 % de alto).
+  const pisa = (/** @type {(q: { distance: number }) => boolean} */ cual, x0, y0, x1, y1, w, h) => {
+    let n = 0;
+    a.e.updateMatrixWorld(true);
+    for (let x = x0; x <= x1; x += w / 60) for (let y = y0; y <= y1; y += w / 60) { rayo.setFromCamera(new T.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2), a.cam); if (rayo.intersectObject(a.e, true).some(cual)) n++; }
+    return n;
+  };
+  const rayo = new T.Raycaster(), cerca = (q) => q.distance < 1000;
+  v.ve('meta', 0); v.cuadro({ t: 40 });
+  const alza = { pisa: pisa(cerca, 0.07 * an, 0.12 * al, 0.5 * an, 0.52 * al, an, al), cima: v.proyecta('cima').slice(0, 2).map((x, i) => x / (i ? al : an)), tu: caja(yo.obj, a.cam) };
+  v.ve('portada', 0); v.cuadro({ t: 40 });
+  // La columna del saldo (styles.css: a 5.6vw, de 36vw de ancho), con sus 8 px de aire y los 12 que se corre: rayos que tienen que irse al cielo, que queda a más de un kilómetro.
+  const roca = [], pantalla = (w, h) => { ancho = w; alto2 = h; v.cuadro({ t: 40 }); };
+  for (const [w, h] of [[an, al], [1366, 768], [1440, 900], [1024, 768], [2560, 1080]]) {
+    pantalla(w, h);
+    if (pisa(cerca, 0.056 * w - 20, 0.0333 * w - 20, 0.416 * w + 20, 0.1156 * w + 20, w, h)) roca.push(w + '×' + h);
+  }
+  pantalla(an, al);
   for (const traje of ROPA) { v.ponDia({ traje }); v.cuadro({ t: 40 }); const b = new T.Box3().setFromObject(yo.obj); alto.push([traje, +(b.max.y - yo.obj.position.y).toFixed(2)]); }
   for (let m = 1, i = 0; m < L - 1; m += L / 60, i++) {
     let x = 0, y = 1; for (let k = 0; k < 30; k++) { const q = (x + y) / 2; if (enCamino(q).s < m) x = q; else y = q; }
@@ -50,7 +68,7 @@ window.mide = async (an, al, libros) => {
     yo.obj.traverseVisible((o) => { const p = o.isSkinnedMesh && o.geometry.attributes.position; if (p && tablas.length) for (let i = 0; i < p.count; i += 5) { w.fromBufferAttribute(p, i); o.applyBoneTransform(i, w); w.applyMatrix4(o.matrixWorld).project(a.cam); if (tablas.some(([, x, y, r, h]) => Math.abs(w.x - x) < r && Math.abs(w.y - y) < h)) { medias.push(s); return; } } });
   }
   v.destruye();
-  return { sale, letrero, alto, medias: [...new Set(medias)] };
+  return { alza, roca, sale, letrero, alto, medias: [...new Set(medias)] };
 };`;
 /** Libros que acaban de pasar una etapa, o un poco después. */
 const LIBROS = [101e3, 107e3, 115e3, 251e3, 262e3, 28e4, 5e5, 505e3, 52e4, 5756e2, 76e4, 8e5].map((s) => {
@@ -65,8 +83,10 @@ try {
     const p = await b.newPage(); p.on('pageerror', (e) => { mal++; console.error(e.stack?.slice(0, 600)); }); p.setDefaultTimeout(160_000);
     await p.evaluate(sinTarjeta);
     await p.addScriptTag({ content: outputFiles[0].text });
-    const { sale, letrero, alto, medias } = await p.evaluate((l) => window.mide(1920, 1080, l), LIBROS), n = mundo || 'valle';
+    const { alza, roca, sale, letrero, alto, medias } = await p.evaluate((l) => window.mide(1920, 1080, l), LIBROS), n = mundo || 'valle';
     if (process.env.DICE) console.log(n, JSON.stringify(alto), JSON.stringify(letrero.map((x) => +x.toFixed(3))), `\n${sale.map((q) => `${q.m} ${q.traje} lado ${q.lado} ${q.tu} | ${q.caras.map((f) => f.map((x) => x.toFixed(2)))}`).join('\n')}`);
+    cumple(!roca.length, `${n}: detrás del saldo, con su aire y corrido adonde se corre, solo hay cielo${roca.length ? `: a ${roca} no` : ''}`);
+    cumple(!alza.pisa && alza.cima[1] > 0.08 && alza.cima[1] < 0.5 && alza.tu[3] > -0.6, `${n}: al llegar a una meta se ven la cumbre y «Tú», y la cifra tiene solo cielo detrás${process.env.DICE || alza.pisa ? `: ${JSON.stringify(alza)}` : ''}`);
     const corta = sale.filter((q) => q.tu[1] > 0.985 || q.tu[0] < -0.98 || q.tu[2] > 0.98);
     cumple(!corta.length, `${n}: «Tú» cabe entero en ${sale.length} puntos del camino, lleve lo que lleve${corta.length ? `: se corta en ${corta.map((q) => `${q.m} (${q.traje}, ${q.tu[1]})`)}` : ''}`);
     // La cifra ocupa, del lado contrario, de un 2.5 % de la orilla al centro, y de 0.86 a 0.18 de alto.

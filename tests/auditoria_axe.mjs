@@ -492,11 +492,11 @@ try {
       await p.evaluate(() => { location.hash = '#tv'; }); await p.waitForTimeout(1200);
       await p.evaluate(async () => {
         const tv = await import(document.querySelector('link[rel="modulepreload"][href^="/tv.js"]').href);
-        tv.fiestaTV(50000, 75000, 25000);
+        tv.fiestaTV(50000, 25000);
       });
-      await p.waitForSelector('#tv-fiesta[data-sitio="1"] #tvf-txt');
+      await p.waitForFunction(() => /^Compra /.test(document.querySelector('#tv-turno > :last-child')?.textContent ?? ''));
       await p.waitForTimeout(1200);
-      await auditar(p, `tele con la fiesta ${esquema}`);
+      await auditar(p, `tele con la compra que entra ${esquema}`);
       await ctx.close();
       const a = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(a.p);
@@ -667,10 +667,9 @@ try {
       };
       const tvMod = (p, js) => p.evaluate(new Function(`return (async () => { const tv = await import(document.querySelector('link[rel=modulepreload][href^="/tv.js"]').href); const est = await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href); ${js} })()`));
       let { ctx, p } = await tele(esquema === 'light' ? 12 : 20);
-      await tvMod(p, 'for (const k of [1, 2]) { est.S.precio = 77000 + k * 150; est.S.precioTs = Date.now() + k; tv.pintarTV(); }'); await p.waitForTimeout(800);
-      await auditar(p, `tele de la sala con reloj y sismógrafo ${esquema}`);
-      await tvMod(p, 'tv.fiestaTV(990000, 1211769, 221769);'); await p.waitForTimeout(1500);
-      await auditar(p, `tele de la sala con la fiesta en su sitio ${esquema}`);
+      await auditar(p, `tele de la sala ${esquema}`);
+      await tvMod(p, 'tv.fiestaTV(990000, 221769);'); await p.waitForTimeout(1500);
+      await auditar(p, `tele de la sala con la compra que entra ${esquema}`);
       await ctx.close();
       ({ ctx, p } = await tele(23.5));
       await auditar(p, `tele dormida ${esquema}`);

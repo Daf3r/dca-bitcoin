@@ -17,6 +17,8 @@ const signo = (/** @type {number} */ n) => (n < 0 ? '−' : '+'), sinSigno = (/*
 const corta = (/** @type {string} */ x) => x.replace(/^aprox\. (\S{3})\S* de (\d+)$/, 'hacia $1 $2');
 /** La última compra (o venta), como la dice el letrero. @param {NonNullable<DatosTele['ultimo']>} u @returns {Turno} */
 export const turnoDeCompra = (u) => ({ k: 'compra', partes: [[u.tipo === 'venta' ? 'venta' : 'compra'], [`${u.tipo === 'venta' ? '−' : '+'}${entero(u.sats)}`, 1], ['sats']] });
+/** La meta a la que se acaba de llegar. @param {number} meta @returns {Turno} */
+export const turnoDeMeta = (meta) => ({ k: 'meta', partes: [['se llegó a'], [nombreHito(meta), 1]] });
 
 /**
  * Todo lo que se turna: `vale`, que vuelve cada minuto; los `principales`, uno por minuto; y los `otros`, también uno por minuto. Lo que no se sabe (sin precio, sin nodo, sin

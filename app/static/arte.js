@@ -403,30 +403,6 @@ export function luciernagas({ W = 300, H = 400 } = {}) {
   const s = LUCIERNAGAS.map(([fx, fy], i) => `<circle class="lu lu-${i + 1}" cx="${f1(fx * W / r)}" cy="${f1(fy * H / r)}" r="7" fill="url(#m-lu)"/>`).join('');
   return `<g class="luciernagas efecto-ambiente" transform="scale(${r})" aria-hidden="true">${s}</g>`;
 }
-/**
- * 358 · El perfil de la cotización. Solo se unen lecturas consecutivas.
- * La última está marcada con la misma luz de la estación.
- */
-export function sismografo({ puntos }) {
-  if (!puntos.length) return '';
-  const X = p => f1(13 + p.x * 574), Y = p => f1(90 - p.y * 76);
-  const linea = puntos.map((p,i) => `${i ? 'L' : 'M'}${X(p)} ${Y(p)}`).join('');
-  const fin = puntos.at(-1);
-  return `<svg class="sm-svg" viewBox="0 0 600 104" aria-hidden="true">
-    <defs><linearGradient id="sm-reflejo" x2="0" y2="1">
-      <stop stop-color="#75e2cd" stop-opacity=".42"/><stop offset="1" stop-color="#75e2cd" stop-opacity="0"/>
-    </linearGradient></defs>
-    <path d="M13 14H587M13 52H587M13 90H587" fill="none" stroke="#a5d3d2" stroke-width="2" stroke-dasharray="4 8" opacity=".4"/>
-    <g class="sm-tira">
-      <path d="${linea}V104H13Z" fill="url(#sm-reflejo)"/>
-      <path class="sm-tinta" d="${linea}" fill="none" stroke="#88e5d2" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="13" cy="${Y(puntos[0])}" r="5.5" fill="#d0fff2"/>
-      <circle cx="${X(fin)}" cy="${Y(fin)}" r="12.5" fill="#fca445" opacity=".32"/>
-      <circle cx="${X(fin)}" cy="${Y(fin)}" r="7.5" fill="#ffc360" stroke="#fff5ce" stroke-width="2.4"/>
-    </g>
-  </svg>`;
-}
-
 // ---------------------------------------------------------------- campamento 16A
 /**
  * El reloj de sol (idea 35): la sombra de la cumbre cae sobre el suelo según la hora real de El Salvador y once piedritas marcan

@@ -60,8 +60,6 @@ export const GATO = {
   barca: { en: [-0.86, 0.02, 0, 0.25], baja: [[30, 0.27, 98], [26.9, 0.24, 101.6]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], [22.4, 111.3], [25.6, 110.9]], v: 3.2 },
   cabana: { en: [-4.7, 1.62, 70.5, 0.1], via: [[-6.6, 69.4], [-7.8, 67.7], [-8.2, 66], [-8.4, 64.2], [-8.4, 62.2], [-6.7, 61.2]] },
 };
-/** La máscara y la bandera. */
-export const LUCE = [[15, 39, 38, 57, 8], [19, 32, 57, 71, -1]];
 export { ALMENDRO, enCampo } from '../mundo.js';
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 /** Los farolitos de una meta suben por el cielo libre de la izquierda. */

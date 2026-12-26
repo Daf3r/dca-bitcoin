@@ -409,15 +409,9 @@ function niebla(W, H, y) {
 let estado = null;
 
 // Historia puede llegar después de la primera pintura. Solo se conserva
-// el plano del dibujo vigente, igual que la franja del tren.
+// el plano del dibujo vigente.
 export function planoDeOrillas(host) {
   return estado?.host === host ? estado.orillas : null;
-}
-
-// El recorrido completo incluye el vapor de la locomotora. Es el mismo
-// tanto si lo dibuja el SVG como si la sierra está en el lienzo de Pixi.
-export function franjaDelTren(host) {
-  return estado?.host === host ? estado.franjaTren : null;
 }
 
 /** La franja de nieve de la cumbre: más honda cuanto más cerca de la meta (la altitud va de 0 a 1 hasta la cumbre). */
@@ -1355,7 +1349,7 @@ function* componerMontana(host, { sats, meta, letrero = null, etapa = meta, inic
   const escalaPueblo = Number.parseFloat(estilos.getPropertyValue('--pueblo-k')) || 1;
   const escalaTexto = Number.parseFloat(estilos.getPropertyValue('--rotulo-k')) || 1;
   const columnaTV = host.id === 'montana' && document.documentElement.hasAttribute('data-tv')
-    ? (document.getElementById('tv-ultimo')?.offsetWidth ?? 0) + W * .06 + 20 : 0;
+    ? W * .06 + 20 : 0;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
   const forma = formaValle(W, H);
   const patio = (tocable || ambiente) && !pelicula && host.id === 'montana';

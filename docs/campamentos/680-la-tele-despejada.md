@@ -8,7 +8,7 @@ El dueño sentía la tele muy llena: doce cosas a la vez, el precio y la hora en
 ## El letrero
 - Arriba, la hora y el precio. Abajo, una tabla larga que se da la vuelta para decir lo que toca. Del poste cuelga un farolito que se enciende con los del pueblo.
 - Mide un quinto del ancho y tiene la altura de un oso. La cámara de la tele mira 82 puntos más abajo que la portada, y así el letrero queda por encima del 5 % que recortan muchas teles.
-- **Tiene dos claros en el prado** (`letrero-tele.js: CLAROS`), y no le tapa medio cuerpo a nadie: al del globo de diciembre se le ve entero, con prado de por medio.
+- **Tiene tres claros en el prado** (`letrero-tele.js: CLAROS`), y no le tapa medio cuerpo a nadie: al del globo de diciembre se le ve entero, con prado de por medio. Cuál toca en cada fiesta, en [684](684-el-letrero-en-las-fiestas.md).
 - Al entrar brota del prado, y al salir se hunde.
 - **Una piel por mapa** (`piel-letrero.js`): madera, zunchos y tejas en el valle; sillares, azul y oro en el reino.
 
@@ -45,3 +45,11 @@ El primer letrero llevaba 28 mil triángulos, casi todos en el pasto del pie y e
 
 ## Dónde está
 `app/static/tv-datos.js` (qué se dice, cuentas puras), `tv-letrero.js` (dónde y cuándo) y `valle3d/fuente/letrero-tele.js` (la pieza). El valle solo lo arma al entrar en la tele. Su farolito es la lámpara 14, que alumbra el prado solo ahí (`materiales.js: uTele`). El farolero, que sube justo por ese claro de 17:30 a 18:15, en la tele pasa por su izquierda (`luces.js: EN_LA_TELE`).
+
+## Lo que se quitó, y sus pruebas
+Las cinco tarjetas (el último movimiento, el reloj, la traza del precio, la red y la fiesta), con el código que les buscaba sitio, la vía de los bloques y sus estampas. `tv.js` pasó de 1300 a 730 líneas. Todo lo que decían está en los turnos.
+
+- `tests/tele_leida.mjs: sinTapar` es la medida de ahora: el saldo, los dos renglones y cada turno contra el camino, «Tú», los rótulos, los botones y los bordes. La usan `test_ui` (15B, 21B, 25, 43, 60, 89 y D), `la_foto_fija` y `tele_despejada`.
+- `tests/tele_despejada.mjs` ocupa el lugar de `dieciseis_anden`, `dieciseis_correo` y `dieciseis_sala`, que solo miraban las tarjetas: doce tamaños, de 320 × 568 a 3840 × 2160, con todos los turnos y el saldo en las esquinas de su recorrido.
+- `tests/vuelo_tele.mjs` comprueba con rayos que detrás del saldo solo hay cielo, con sus 8 px y corrido adonde se corre, en cinco formas de pantalla y en los tres mapas.
+- `tests/tele_3d.mjs` comprueba el letrero, el paseo y la vuelta con el valle montado.
