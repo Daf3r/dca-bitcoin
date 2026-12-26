@@ -192,7 +192,8 @@ function mideOrilla(dato) {
       }
       if (Math.abs(u - 20) < PASO / 2) ori.llego(null);
       alla.mueve(t, PASO, { acampa: u < 30 || u > 80 ? '' : u < 55 ? 'visita' : 'duerme', x: ori.alcanzado?.x ?? 0, ve: true, lejos: true, borde: q.x - 24, h: 19, camina: u > 2 && va < 1 ? q.x : null, deUna: !n });
-      ori.mueve(t, PASO);
+      const sigue = va === 1 && ['', 'saluda'].includes(alla.hace);
+      ori.mueve(t, PASO, { hora: 19, sigue, puede: sigue }); // (666) como en montar.js: lo que «Tú» hace en su parada
       ori.grupo.updateMatrixWorld(true);
       const ellos = [ori.tu.oso, ...alla.osos, ...ori.lista.flatMap((l) => (l.O?.visible ? l.osos.map((s) => Object.assign(s, { quien: `${s.quien.split(' ')[0]} de ${l.id}` })) : []))]
         .filter((s) => s.obj.visible && Math.abs(s.obj.getWorldPosition(pos).x - 18) < 25); // lo que cabe en el cuadro: por el borde se entra y se sale

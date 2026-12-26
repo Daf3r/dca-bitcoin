@@ -1,6 +1,7 @@
 // (652) Lo que pesa cada mundo en la portada, al lado del valle de siempre: llamadas y triángulos (un cuadro entero, con sus sombras y su reflejo), lo que ocupan las formas
 // y lo que tarda en armarse, a 1920, 390 y 844 × 390, en un día corriente, en las fiestas con el pueblo lleno y con lluvia. El tope son 320 llamadas.
 //   node peso-mundo.mjs [mundo…]      sin nombres, el de siempre y todos los demás
+//   UNO=1 node peso-mundo.mjs [mundo…]    (666) y además cada lugar de la orilla, uno por uno
 //   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en tres fechas y dos pantallas: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -27,9 +28,12 @@ const DIAS = {
 if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'agosto, pueblo lleno'].includes(k)) delete DIAS[k];
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
+import { LUGARES as HAY } from './lago.js';
 import { montar } from './montar.js';
 let hasta = -9;
-const LUGARES = ['faro', 'molino', 'embarcadero', 'arco', 'garzas', 'vado', 'escalinata', 'ninfas'].map((id) => { const ancho = id === 'arco' || id === 'escalinata' ? 36 : 18; hasta += ancho; return { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: hasta - ancho / 2, hecho: false }; });
+// Primero los que hay en todos los mapas y después los propios de este, con «Tú» en lo suyo.
+const DE_TODOS = ['faro', 'molino', 'embarcadero', 'arco', 'garzas', 'vado', 'escalinata', 'ninfas'], PROPIOS = Object.keys(HAY).filter((id) => id !== 'prado' && !DE_TODOS.includes(id));
+const LUGARES = [...DE_TODOS, ...PROPIOS].map((id) => { const ancho = ['arco', 'escalinata'].includes(id) ? 36 : 18; hasta += ancho; return { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: hasta - ancho / 2, hecho: false }; });
 window.mide = async (an, al, ligero, { solo, ...op }) => {
   const c = document.createElement('canvas'), formas = new Set(); let e, tarda = performance.now(); document.body.replaceChildren(c); c.style.cssText = 'width:' + an + 'px;height:' + al + 'px';
   const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, foto: !solo, alArmar: (a) => { e = a.e; }, ...op });
@@ -38,19 +42,19 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
   // Con «foto», cada cuadro lleva de una vez lo que la app reparte entre varios: el espejo del agua, las sombras y la escena. Es lo más caro que puede salir.
   for (let i = 0; i < 3 && !solo; i++) { v.cuadro({ t: 40 + i }); calls = Math.max(calls, v.info.calls); triangles = Math.max(triangles, v.info.triangles); }
   // (664) Y desde la otra orilla, lugar por lugar, y sobre la mesa: lo que más pese de cada una.
-  const otros = { orilla: [0, 0, ''], maqueta: [0, 0, ''] }, anota = (k, n) => { const [a, b, c] = otros[k]; otros[k] = [Math.max(a, v.info.calls), Math.max(b, v.info.triangles), v.info.triangles > b ? n : c]; };
+  const uno = {}, otros = { orilla: [0, 0, ''], maqueta: [0, 0, ''] }, anota = (k, n) => { const [a, b, c] = otros[k]; otros[k] = [Math.max(a, v.info.calls), Math.max(b, v.info.triangles), v.info.triangles > b ? n : c]; };
   if (!solo && !op.dia.pueblo) {
     for (const l of LUGARES) {
-      const tu = l.x - l.ancho / 2 - 0.5;
+      const tu = PROPIOS.includes(l.id) ? l.x - 0.01 : l.x - l.ancho / 2 - 0.5;
       v.ponOrilla({ lugares: LUGARES, tu, traje: 'faro', banderines: [tu - 2.6] }); v.ve('orilla', 0); v.orilla.prepara();
-      for (let i = 0; i < 2; i++) { v.cuadro({ t: 40 + i }); anota('orilla', l.id); }
+      for (let i = 0; i < 2; i++) { v.cuadro({ t: 40 + i }); anota('orilla', l.id); uno[l.id] = [v.info.calls, v.info.triangles]; }
     }
   }
   if (!solo) for (let i = 0; i < 2; i++) { v.cuadro({ t: 43 + i, mesa: true }); anota('maqueta', ''); }
   let bytes = 0; e.traverse((o) => { if (o.geometry) formas.add(o.geometry); });
   for (const g of formas) for (const q of [...Object.values(g.attributes), g.index]) bytes += (q?.array ?? q?.data?.array)?.byteLength ?? 0;
   v.destruye();
-  return { calls, triangles, bytes, tarda, otros };
+  return { calls, triangles, bytes, tarda, otros, uno };
 };
 window.vivo = async (an, al, ligero, op, hilo) => {
   const c = document.createElement('canvas'), n = []; let t = 6; document.body.replaceChildren(c); c.style.cssText = 'width:' + an + 'px;height:' + al + 'px';
@@ -93,6 +97,7 @@ try {
       for (const [k, [c, t, donde]] of Object.entries(q.otros)) if (c) { if (c > 320) pasa++; console.log(`    ${k.padEnd(23)} ${(m || 'valle').padEnd(6)} ${String(c).padStart(4)} llamadas  ${(t / 1e6).toFixed(2)} M triángulos  ${donde}`); }
     }
   }
+  if (process.env.UNO) for (const [j, [an]] of PANTALLAS.entries()) for (const [i, m] of quienes.entries()) for (const [id, [c, t]] of Object.entries(salen[i][j].corriente.uno)) console.log(`  ${an} ${(m || 'valle').padEnd(9)} ${id.padEnd(12)} ${c} llamadas  ${(t / 1e6).toFixed(2)} M`);
   // Lo que tarda en armarse se mide aparte y de a uno, para que no se estorben: el mejor de cuatro.
   console.log('');
   for (const [mundo, guion] of VIVO ? [] : codigo) {

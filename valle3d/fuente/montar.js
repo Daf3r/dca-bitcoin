@@ -923,6 +923,7 @@ export async function montar(lienzo, op) {
   function sigueCaminata(dt) {
     const c = caminata;
     if (!c.t0) { c.t0 = true; ori.sujeta(true); }
+    if (ori.ocupado) return; // (666) antes vuelve a su metro
     c.t += dt;
     const u = tope(c.t / c.dura), e1 = arranca(u, 0.12, 0.14), x = mezcla(c.de, c.a, e1);
     ori.ponTu(x, paso(0, 0.05, u) * (1 - paso(0.94, 1, u)), 1, c.tranco);
@@ -1394,7 +1395,9 @@ export async function montar(lienzo, op) {
       // Si «Tú» se va a la carpa, o se le encuentra ya en ella, la cámara va con él.
       if (tarda >= 0 && !caminata && paseo.con === 'tu') { dejaLibre(); paseaA(centro(), tarda * 1000); if (FOTO) ori.prepara(); }
     }
-    ori.mueve(reloj, dt);
+    // (666) Lo que «Tú» hace donde se detiene: empieza con la cámara ya ahí y lo deja si anda, saluda o acampa.
+    const sinQuehacer = !caminata && ['', 'saluda'].includes(alla.hace);
+    ori.mueve(reloj, dt, { hora: laHora(), sigue: sinQuehacer, puede: sinQuehacer && cual === 'orilla' && tP === 1 && !reposo.matches });
     // Con la acampada en la orilla, los tres están en otra cosa.
     const estrellas = (inv.geminidas ?? dia.geminidas ?? 0) > 0;
     gem += ((estrellas ? 1 - tiempo.hoy.gris : 0) - gem) * (deGolpe ? 1 : Math.min(1, dt * 0.8));
