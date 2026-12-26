@@ -26,8 +26,8 @@ const OSOS = [
     ['  patas(m, o);\n  alza(', '  if (o.patas) o.patas(m); else patas(m, o);\n  alza('],
     // Debajo de un traje entero no se ve el pelo: el torso va con menos lados y sin contorno. Con careta, tampoco la cabeza.
     ["    m.torno(TORSO, PELO, { sz: FONDO, n: 30 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 18 });", "    if (o.traje) m.sin(() => m.torno(TORSO, o.traje === true ? PELO : o.traje, { sz: FONDO, n: 14 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 10 })); else m.torno(TORSO, PELO, { sz: FONDO, n: 30 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 18 });"],
-    ["  const g = new T.SphereGeometry(1, 32, 22), p = g.attributes.position;", "  const g = o.careta ? new T.SphereGeometry(1, 20, 12) : new T.SphereGeometry(1, 32, 22), p = g.attributes.position;"],
-    ["  g.computeVertexNormals();\n  m.pon(g, PELO);", "  g.computeVertexNormals();\n  if (o.careta) m.sin(() => m.pon(g, PELO)); else m.pon(g, PELO);"],
+    ["  const g = new T.SphereGeometry(1, 32, 22), p = g.attributes.position;", "  const g = o.careta ? new T.SphereGeometry(1, 20, 12) : o.tapada ? new T.SphereGeometry(1, 26, 16) : new T.SphereGeometry(1, 32, 22), p = g.attributes.position;"],
+    ["  g.computeVertexNormals();\n  m.pon(g, PELO);", "  g.computeVertexNormals();\n  if (o.careta || o.tapada) m.sin(() => m.pon(g, PELO)); else m.pon(g, PELO);"],
     // Una luz que solo se enciende de noche: los ojos del rey.
     ["borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`,", "borde*(.4 + .6*max(normal.y*.5 + .5, 0.));\n    if (vColor.r < -5.) outgoingLight = mix(vec3(vColor.r + 10., vColor.gb)*.07, vec3(vColor.r + 10., vColor.gb)*1.25, uNoche);`,"],
     // El guante: la patita entera, de su color y sin almohadillas.
@@ -36,7 +36,7 @@ const OSOS = [
     ['2.6 * gr, PELO, { n: 9, tramos: 5 });\n  if (cierra < 0.6) m.sin(', '2.6 * gr, PIEL_M, { n: 9, tramos: 5 });\n  m.palma?.(gr, cierra);\n  if (cierra < 0.6 && !m.guante) m.sin('],
     ["  mano(m, l, F, Y, Z, cierra, gr);\n  const giro", "  m.guante = o.guante; m.palma = o.enPalma; m.hierro = o.hierro;\n  mano(m, l, F, Y, Z, cierra, gr);\n  m.guante = m.palma = null;\n  const giro"],
     // Las piezas de una armadura: rígidas, cada una con su hueso, como las de verdad. `p(u, perfil, color, 'brazo' | 'codo' | 'mano')`: a qué altura del brazo y su contorno.
-    ["  const corta = o.manga && largo < 0.5", "  o.placas?.((u, perfil, color, de = 'brazo', extra) => { const r = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), cur.getTangentAt(Math.min(1, u))), 'YXZ'), p = en(Math.min(1, u)), n = m.partes.length; m.en({ x: p[0], y: p[1], z: p[2], rx: r.x, ry: r.y, rz: r.z }, () => { m.torno(perfil.map(([a, b]) => [a > 0 ? piel(u) + a - 6 : 0, b]), color, { n: 18 }); extra?.(m, piel(u)); }); for (const g of m.partes.slice(n)) firmes.set(g, de === 'mano' ? (l < 0 ? MANO_I : MANO_D) : de === 'codo' ? HIJO[m.hueso] : m.hueso); }, l);\n  const corta = o.manga && largo < 0.5"],
+    ["  const corta = o.manga && largo < 0.5", "  o.placas?.((u, perfil, color, de = 'brazo', extra) => { const r = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), cur.getTangentAt(Math.min(1, u))), 'YXZ'), p = en(Math.min(1, u)), n = m.partes.length; m.en({ x: p[0], y: p[1], z: p[2], rx: r.x, ry: r.y, rz: r.z }, () => { m.torno(perfil.map(([a, b]) => [a > 0 ? piel(u) + a - 6 : 0, b]), color, { n: 14 }); extra?.(m, piel(u)); }); for (const g of m.partes.slice(n)) firmes.set(g, de === 'mano' ? (l < 0 ? MANO_I : MANO_D) : de === 'codo' ? HIJO[m.hueso] : m.hueso); }, l);\n  const corta = o.manga && largo < 0.5"],
     // Debajo de la manga, el brazo es del color del guante: si la muñeca se dobla, no asoma pelo.
     ["piel(mezcla(t0, 1, u)) - (o.manga ? 0.4 : 0), PELO, {", "piel(mezcla(t0, 1, u)) - (o.manga ? 0.4 : 0), o.guante ?? PELO, {"],
     // Un brazo que se estira lleva más vueltas y sus propios huesos (remendado-motor.js).
@@ -47,7 +47,7 @@ const OSOS = [
     ["      anillos.set(m.partes.at(-1), 17);", "      anillos.set(m.partes.at(-1), 17);\n      if (o.elastico) firmes.set(m.partes.at(-1), l < 0 ? MANO_I : MANO_D);"],
     ["    if (corta.includes(g)) continue;", "    if (corta.includes(g)) continue;\n    if (firmes.has(g)) { const w = g.attributes.hueso; for (let i = 0; i < w.count; i++) w.setX(i, firmes.get(g)); continue; }"],
     ["{ n: N, tramos: K, tapas: false });\n    anillos.set(m.partes.at(-1), N + 1);", "{ n: N, tramos: KE, tapas: false });\n    anillos.set(m.partes.at(-1), N + 1);"],
-    ['w.setX(i, e >= 0.995 ? HIJO[B] : B + e);', 'w.setX(i, o.elastico ? (l < 0 ? 20 : 30) + 9.98 * u : e >= 0.995 ? HIJO[B] : B + e);'],
+    ['w.setX(i, e >= 0.995 ? HIJO[B] : B + e);', 'w.setX(i, o.elastico ? (l < 0 ? 20 : 30) + 9.98 * u : e >= 0.995 ? HIJO[B] : B + e);\n      // Al estirarse, lo que la normal tenga a lo largo del brazo crece con él y el contorno se perdía: se deja solo la que mira hacia fuera.\n      if (o.elastico) { const N3 = g.attributes.normal, tg = cur.getTangentAt(u).transformDirection(m.m); for (let i = a; i < a + n; i++) { q.fromBufferAttribute(N3, i); q.addScaledVector(tg, -q.dot(tg)).normalize(); N3.setXYZ(i, q.x, q.y, q.z); } }'],
     ['{ h, c, f: F, giro, fija: o.fija };', '{ h, c, f: F, giro, fija: o.fija, elastico: o.elastico };\n  if (o.elastico) m.demas = true;'],
     ['const v = h.getX(i) % 100, a = Math.floor(v + 1e-4)', 'const v = h.getX(i) % 100;\n    if (v >= 20) { reparteDeMas(v, si, sw, i * 4); continue; }\n    const a = Math.floor(v + 1e-4)'],
     ['{ brazos: m.brazos, orejas: m.orejas, sentado: m.sentado }', '{ brazos: m.brazos, orejas: m.orejas, sentado: m.sentado, demas: m.demas }'],
