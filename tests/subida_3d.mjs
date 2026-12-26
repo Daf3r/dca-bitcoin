@@ -117,6 +117,32 @@ async function elValle(b) {
   await cerrar();
 }
 
+/** (669) En los tres mapas, «Tú» sube andando: al pasar un campamento, o una puerta del reino, no brinca. */
+async function andando(b) {
+  const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 900, height: 560, hora: '10' });
+  await abrir('/?motor=svg');
+  await p.evaluate(sinTarjeta);
+  for (const mapa of ['valle-3d', 'valle-3d-reino', 'valle-3d-remiendo']) {
+    const r = await p.evaluate(async (mapa) => {
+      const V = await import(`/${mapa}.js`), cuadroDeVerdad = window.requestAnimationFrame, R = []; let ahora = performance.now(), v = null, va = [];
+      window.requestAnimationFrame = (f) => setTimeout(() => { ahora += 50; f(ahora); if (v) va.push(v.donde('tu')); }, 0);
+      const c = document.createElement('canvas'); document.body.append(c);
+      v = await V.montar(c, { gl: window.sinTarjeta(c), caja: () => [900, 560], hora: 'dia', vista: 'portada', t: 20, fijo: true, altitud: 0.4, dia: { turno: '', tiempo: {} } });
+      for (const [de, a, ms] of [[0.32, 0.345, 2600], [0.69, 0.64, 2600], [0.05, 0.98, 9000]]) {
+        v.sube(de); const meta = v.suena.t + ms / 1000 + 0.4; va = [v.donde('tu')];
+        for (const e = Date.now(); v.suena.t < meta; ) { if (Date.now() - e > 60000) throw new Error('el valle no avanza'); if (va.length === 1) v.sube(a, ms); await new Promise((s) => setTimeout(s, 4)); }
+        const pasos = va.slice(1).map((q, i) => Math.hypot(...q.map((n, k) => n - va[i][k]))), largo = pasos.reduce((x, y) => x + y, 0);
+        R.push({ de, a, largo, mayor: Math.max(...pasos), tope: (2 * largo * 50) / ms }); // arranca y frena parejo: a la mitad va al doble que de media
+      }
+      v.destruye(); c.remove(); window.requestAnimationFrame = cuadroDeVerdad;
+      return R;
+    }, mapa);
+    if (process.env.DICE) console.log(mapa, JSON.stringify(r));
+    for (const q of r) assert.ok(q.largo > 2 && q.mayor < q.tope * 1.25, `${mapa}: de ${q.de} a ${q.a}, «Tú» brinca ${q.mayor.toFixed(2)} m en un cuadro (parejo, ${q.tope.toFixed(2)})`);
+  }
+  await cerrar();
+}
+
 const caja = (p, s) => p.locator(s).boundingBox();
 /** El recibo y el cartero, en la app dibujada: no dependen de la tarjeta gráfica. */
 async function laApp(b) {
@@ -173,6 +199,6 @@ async function laApp(b) {
 
 const b = await chromium.launch();
 try {
-  await Promise.all([parte !== 'app' && elValle(b), parte !== 'valle' && laApp(b)]);
+  await Promise.all([parte !== 'app' && elValle(b), parte !== 'app' && andando(b), parte !== 'valle' && laApp(b)]);
   console.log('Al anotar: faroles, caminata, saludo, compañero, acampada, recibo y cartero.');
 } finally { await b.close(); srv.parar(); }

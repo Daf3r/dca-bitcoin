@@ -13,7 +13,7 @@ const corre = (f, ...args) => new Promise((listo) => execFile(process.execPath, 
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
 try {
-  const [, pasos, cabezas] = await Promise.all([corre('peso.mjs', '--json', join(casa, 'peso.json'), 'nada', 'posada', 'desfile'), corre('movimiento.mjs', '--reales', '1/1', 'trompo', 'vistiendose', 'reparte', 'cuentos'), corre('movimiento.mjs', '--fino', '--solo', 'cabeza', 'orilla=faro')]);
+  const [, pasos, cabezas] = await Promise.all([corre('peso.mjs', '--json', join(casa, 'peso.json'), 'nada', 'posada', 'desfile'), corre('movimiento.mjs', '--reales', '1/1', 'trompo', 'vistiendose', 'reparte', 'cuentos', 'pizarra'), corre('movimiento.mjs', '--fino', '--solo', 'cabeza', 'orilla=faro')]);
   for (const [k, r] of Object.entries(JSON.parse(await readFile(join(casa, 'peso.json'), 'utf8')))) {
     cumple(r.patina <= 0.2, `${k}: el pie que apoya resbala ${Math.round(r.patina * 100)} % (hasta 20)`);
     cumple(r.orejas > 5, `${k}: las orejas llegan después (${r.orejas.toFixed(0)}°)`);

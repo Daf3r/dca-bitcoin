@@ -137,7 +137,8 @@ export function mirador(osos) {
     const s = tres[i], o = s.obj, { p: casa, ry } = s.casa, [, a0, b0, r0] = TRES[i], giro = r0 + gira, dx = a0 * cos(gira) + b0 * sin(gira), dz = b0 * cos(gira) - a0 * sin(gira), fin = L - 1.5;
     let x, y, z, r;
     if (v < 0.08) {
-      const u = v / 0.08, tapa = cerca(fin, yo), k = (u * u * (2 - u)) ** (1.5 + tapa), q = en3(fin).p; // primero sube y luego cruza: no roza a quien queda abajo
+      const u = v / 0.08, tapa = cerca(fin, yo), q = en3(fin).p;
+      const cae = tope((fin * (1 - LENTO) * (0.08 / 0.68)) / Math.hypot(q.x - casa.x, q.z - casa.z), 0, 4) / (1 + tapa), k = (u ** 4 * (5 - cae + (cae - 4) * u)) ** (1 + tapa); // primero sube y luego cruza: no roza a quien queda abajo; y pisa el sendero a la velocidad con que lo anda (669)
       x = mezcla(casa.x, q.x, k); y = mezcla(casa.y, q.y + 0.2 + salva(fin, yo, q.y), paso(0, 1, u)) + (BRINCO[i] + 4 * tapa) * sin(PI * paso(0, 1, u)); z = mezcla(casa.z, q.z, k); r = ry;
     } else if (v < 0.76) {
       const k = (v - 0.08) / 0.68, en = fin * (1 - (k + LENTO * k * (1 - k) * (2 * k - 1))), q = en3(max(0, en)), a = atan2(q.t.x, q.t.z) + (baja ? PI : 0);
