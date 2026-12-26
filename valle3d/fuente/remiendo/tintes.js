@@ -8,6 +8,11 @@ export const TINTES = {
   toldo: { '#dd4a34': LILA },
   letreros: { '#c13f2c': LILA },
   escuela: { '#3f86c6': LILA, '#2c649e': LILAO, '#e2a63c': ORO, '#1f5f8f': '#3c2f78', '#d4573a': '#5b4aa8', '#c84a32': LILA, '#dd6a48': LILAO },
+  // La calle de quienes llegan (669): la heladería es de la nieve; los juegos, del mar, y el ruedo de los caballitos, de las islas.
+  mostrador: { '#8fd9c8': '#a9dcf0' },
+  marquesina: { '#e9738c': '#5aaed6', '#fff4de': '#fbfdff' },
+  juegos: { '#ffc94d': '#ff9f8c', '#2f8f5b': '#3fa9b5', '#e8573c': '#2f8fa8' },
+  ruedo: { '#d93a32': '#3fa9b5' },
   // Lo que viaja.
   teleferico: { '#dd4a34': LILA, '#9d2f24': MORADA, '#c9553a': FIERRO, '#a8432e': '#2c4a40' },
   anden: { '#c9502f': LILA, '#b9462a': '#5b4aa8', '#a83f26': LILAO, '#e0503a': VERDE },

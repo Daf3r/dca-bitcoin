@@ -1165,7 +1165,7 @@ Object.assign(VESTIR, vistenAeronauta({ base, prenda, bufanda, boton, correa, en
 const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D };
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 Object.assign(VESTIR, vistenVecinos({ ...COSE, PELO, pano, tela, saco, SUELTO, MANO_D, ala, rayada, peto, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte, PIEZAS })); // (633)
-Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala }, PIEZAS)); // (650)
+Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala, FALDA, ATUENDO, VESTIR }, PIEZAS)); // (650)
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
 for (const t of Object.keys(ATUENDO)) for (const [q, peana] of [['tu', true], ['caminante', false]]) VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */

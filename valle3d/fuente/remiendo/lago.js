@@ -9,10 +9,18 @@ import { caida, espuma, ovalo } from '../obra-orilla.js';
 import { P } from '../plantas.js';
 import { viste } from '../tinta.js';
 import { mezcla, paso } from '../util.js';
+import { alfiletero } from './alfiletero.js';
 import { arco } from './arco-arenisca.js';
+import { cierre } from './cierre.js';
+import { dedal } from './dedal.js';
 import { escalinata } from './escalinata.js';
+import { gata } from './gata.js';
 import { carreteDeLuz, deLuz, descosido, hebra, ORO, puntadas } from './hilo-suelto.js';
 import { garzas } from './isla-garzas.js';
+import { jardin } from './jardin.js';
+import { puntada } from './puntada.js';
+import { relojes } from './relojes.js';
+import { telar } from './telar.js';
 
 export { CAMPO };
 const { abs, cos, hypot, max, min, PI, sin } = Math, CB = new T.Color();
@@ -64,4 +72,5 @@ const vado = {
   },
 };
 
-export const LUGARES = { faro: con(mirador, 'mirador'), molino, embarcadero: con(embarcadero, 'embarcadero', (c) => aroDelLago(c, 0.9, 2.5, -7.6, 3.7, -0.62)), garzas, vado, ninfas, arco, escalinata };
+export const LUGARES = { faro: con(mirador, 'mirador'), molino, embarcadero: con(embarcadero, 'embarcadero', (c) => aroDelLago(c, 0.9, 2.5, -7.6, 3.7, -0.62)), garzas, vado, ninfas, arco, escalinata,
+  alfiletero, telar, relojes, gata, cierre, jardin, dedal, puntada }; // (666) las propias

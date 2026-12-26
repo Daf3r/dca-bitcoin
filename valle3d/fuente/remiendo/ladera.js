@@ -7,6 +7,7 @@ import { ARO } from './canteria.js';
 import { capaDeMundos } from './capa.js';
 import { carrete } from './carrete.js';
 import { manos } from './forma.js';
+import { llegadas } from './llegadas.js';
 import { mate } from './materiales.js';
 import { portales } from './portales.js';
 import { ciudad, libreEn, mundos, puntadas } from './retazos.js';
@@ -59,7 +60,7 @@ export function refugios() {
 export function caminoEncendido() {
   const tela = capaDeMundos(), hierro = hierros();
   tela.userData.pesa = hierro.userData.pesa = true; // del agua se quitan mientras se mira el valle (montar.js: pesado)
-  return new T.Group().add(tela, hierro, brasas(), brumaDelRey(), puntadas(), ciudad(libreEn), portales(), hiloDelCamino(), hieloDelCamino(), esferaArmilar(), bancoDelBorde());
+  return new T.Group().add(tela, hierro, brasas(), brumaDelRey(), puntadas(), ciudad(libreEn), portales(), hiloDelCamino(), hieloDelCamino(), esferaArmilar(), bancoDelBorde(), llegadas());
 }
 /** El asiento de los tres: una repisa de roca que sale de la peña, con su canto roto y su pie. Las patitas de los de los lados cuelgan del borde. */
 function asiento(m, o, { arriba = '#c9d6de', canto = ['#8ea3b0', '#a9bbc5', '#7c919f'], pie = ['#6f8494', '#8398a6', '#5f7585'], tapa = null, hielo = false, semillaDe = 5, ancho = [5.5, 5.2] } = {}) {

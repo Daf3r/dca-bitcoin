@@ -1,6 +1,6 @@
 // (652) La subida al reino se cree y se ve: ningún saldo deja a «Tú» detrás de una puerta, su cara y los 76 faroles se ven en todo el camino, desde el monitor y
 // desde el teléfono, y ni el globo ni las cabinas rozan la montaña; y sus vecinos se mueven sin tirones. Sin navegador: rayos contra las mallas de verdad. Necesita npm ci --prefix valle3d.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,7 +13,7 @@ const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ?
 /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 // Lo que solo tiene un mundo se mira si lo trae: cada archivo de su carpeta, con lo que se toma de él.
 const FUENTE = fileURLToPath(new URL('../valle3d/fuente', import.meta.url)), SUYO = { 'gente.js': 'deVerdad', 'engalana.js': process.env.MUNDO === 'reino' ? 'colgaderos, engalana, sitiosDePano' : 'engalana', 'taller.js': 'ANCLAS', 'decorado.js': 'PUESTA', 'gestos-mundo.js': 'contesta' };
-const LO_SUYO = process.env.MUNDO ? `${Object.entries(SUYO).filter(([de]) => existsSync(join(FUENTE, String(process.env.MUNDO), de))).map(([de, que]) => `export { ${que} } from './${process.env.MUNDO}/${de}'; `).join('')}export { momentos } from './momentos.js'; export { vida } from './vida.js'; export { FIJOS } from './camina.js'; export { HUERTO } from './mundo.js'; ` : '';
+const LO_SUYO = process.env.MUNDO ? `${Object.entries(SUYO).filter(([de, que]) => existsSync(join(FUENTE, String(process.env.MUNDO), de)) && readFileSync(join(FUENTE, String(process.env.MUNDO), de), 'utf8').includes(que.split(',')[0])).map(([de, que]) => `export { ${que} } from './${process.env.MUNDO}/${de}'; `).join('')}export { momentos } from './momentos.js'; export { vida } from './vida.js'; export { FIJOS } from './camina.js'; export { HUERTO } from './mundo.js'; ` : '';
 const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({
   stdin: { contents: LO_SUYO + "export { GATO, LETREROS } from './mundo.js'; export * from './terreno.js'; export { OCULTOS } from './monte.js'; export { refugios, caminoEncendido, rio, caras } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: FUENTE },
   write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error',

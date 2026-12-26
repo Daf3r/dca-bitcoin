@@ -2,8 +2,8 @@
 // Las piezas son las mismas de la plaza (navidad.js); aquí va solo dónde. Se arma el primer día de Navidad que haga falta.
 import * as T from 'three';
 import { EMPINA } from './aldea.js';
+import { ramos, talla } from './arbol-anios.js';
 import { ARBOL, CASAS, enCasa, FAROLES, pisoDe } from './barrio-plano.js';
-import { ramos, talla } from './barrio-obras.js';
 import { mate } from './materiales.js';
 import { COLORES, corona, luces, tira } from './navidad.js';
 import { altura } from './terreno.js';
