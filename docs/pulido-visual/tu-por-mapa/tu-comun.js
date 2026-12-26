@@ -112,6 +112,6 @@ export function visteTu(m, { base, enRopa }, t, peana = true, { suelta = false, 
   // En la orilla del mundo remendado a veces la guarda: ahí va en el hueso de la falda, que con pantalón no se usa (remiendo/detenido.js).
   m.hueso = suelta ? FALDA : FIJO;
   const vara = suelta ? (t.mano(m), -1) : pieza(m, new T.Matrix4(), t.mano);
-  m.mueve = (anima, _quien, b, art) => conVara(anima, b, art, { vara, suelta, gesto: t.gesto, mejilla: t.mejilla, gira: t.gira });
+  m.mueve = (anima, _quien, b, art) => conVara(anima, b, art, { vara, suelta, gesto: t.gesto, mejilla: t.mejilla, gira: t.gira, fuera: t.fuera });
 }
 export { mezcla, paso, tope };

@@ -31,7 +31,7 @@ const vuelta = (t, n) => ((t % n) + n) % n;
  * @param {any} anima gestos.js: la de siempre @param {T.Bone[]} b @param {any} art
  * @param {{ vara: number, suelta?: boolean, gesto?: (b: T.Bone[], art: any) => any }} o `vara`, cuál de las piezas es; `suelta`, si va en el hueso de la falda, para poder guardarla (remiendo/detenido.js); `gesto`, lo de su mapa; `mejilla`, hasta dónde sube la otra patita cuando se acomoda lo de la cabeza; `gira`, lo que la vara da de vuelta sobre sí misma al usarla: la palma queda detrás, que es como se empuja, y lo de arriba se aparta de la cara
  */
-export function conVara(anima, b, art, { vara: n, suelta = false, gesto, mejilla = [-38.5, 60, 14], gira = 0.6 }) {
+export function conVara(anima, b, art, { vara: n, suelta = false, gesto, mejilla = [-38.5, 60, 14], gira = 0.6, fuera = 3.4 }) {
   const [raiz, cu, ca] = b, [zurdo, diestro] = anima.brazos, pieza = suelta ? null : b[HUESOS + n], alto = cu.position.y, suyo = gesto?.(b, art);
   const G = new T.Vector3(), A = new T.Vector3(), W = new T.Vector3(), V = new T.Vector3(), Q = new T.Quaternion(), QG = new T.Quaternion(), inv = new T.Quaternion(), M = new T.Matrix4(), N = new T.Matrix4(), POLO = new T.Vector3();
   let antes = -99, K = 0, cuesta = 0, x0 = 0, y0 = 0, z0 = 0;
@@ -87,9 +87,9 @@ export function conVara(anima, b, art, { vara: n, suelta = false, gesto, mejilla
       d.polo.lerp(POLO.set(mezcla(42, 47, alza), mezcla(24, 40, alza), mezcla(-8, -4, alza)), r);
       anima.llega(d);
     } else M.identity();
-    // La otra patita, por fuera de la ropa al andar. Y cuando va a la visera, que no la alcanza, se acomoda la correa o la bufanda junto a la mejilla, sin metérsele.
+    // La otra patita, por fuera de la ropa al andar. Y cuando va a la visera, que no la alcanza, se acomoda la correa o la bufanda junto a la mejilla, con jaloncitos y sin metérsele.
     const arriba = op.manos || g.op.manos ? 0 : paso(...ALTA, zurdo.meta.y) * (1 - tope((op.saluda ?? 0) * 1.6));
-    if (K > 0.0005 || arriba || op.saluda) { zurdo.meta.x -= 3.4 * max(K, op.saluda ?? 0); if (arriba) zurdo.meta.lerp(W.set(...mejilla), arriba); anima.llega(zurdo); }
+    if (K > 0.0005 || arriba || op.saluda) { zurdo.meta.x -= max(3.4 * K, fuera * (op.saluda ?? 0)); if (arriba) { W.set(...mejilla); W.y += 1.7 * sin(t * 4.4); zurdo.meta.lerp(W, arriba); } anima.llega(zurdo); }
     mueve.vara = M;
     if (pieza) { pieza.matrix.copy(M); pieza.matrixWorldNeedsUpdate = true; }
     suyo?.despues(t, op, { g, M, K, dt });
@@ -116,7 +116,7 @@ export function alLlegar() {
     if (!(dt >= 0 && dt < 0.5)) { anduvo = 0; llego = -99; }
     if (sube.anda > 0.01) { anduvo += sube.baja ? -9 : max(0, dt); llego = -99; } else { if (anduvo > 0.9) llego = t; anduvo = 0; }
     const u = t - llego;
-    return u < COMPRA && !(campo && 'manos' in campo) ? { ...op, compra: u, saluda: (op.saluda ?? 0) * paso(COMPRA - 0.4, COMPRA, u) } : op;
+    return u < COMPRA && !campo?.manos ? { ...op, compra: u, saluda: (op.saluda ?? 0) * paso(COMPRA - 0.4, COMPRA, u) } : op;
   };
 }
 export { HUESOS, vuelta };

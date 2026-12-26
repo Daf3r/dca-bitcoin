@@ -8,7 +8,7 @@ export const tuValle = (c) => {
   const { prenda, enRopa, enTorso, anchoTorso, FONDO, visera } = c, SZ = FONDO + 0.02;
   return {
     gesto,
-    gira: 1.1,
+    gira: 1.1, fuera: 7,
     base: { pantalon: NAVY, bota: '#7a4425', suela: '#2a1a14', calcetin: AMARILLO, canaMas: 7 }, mangas: [ROJO], puno: NAVY,
     ropa(m) {
       prenda(m, ROJO, 16.5);

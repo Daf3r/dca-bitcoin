@@ -1,6 +1,6 @@
 // «Tú» solo, en una tira de cuadros: el paso, la compra, el reposo y la noche, de cerca. Corre sobre una carpeta donde ya se puso con `pon.mjs`.
 //   MUNDO=<'', reino o remiendo> node tira.mjs <carpeta del repositorio> <lista.json> <salida> [nombre…]
-// Cada tira: { nombre, traje, n, cada (segundos), desde (a qué segundo), lados: [grados…] (una fila por cámara), anda: [de, a] (a qué segundos camina), vel (metros por segundo), cuesta, compra (cuándo llega), noche, ancho, alto, zoom, col, op (lo que se le pide de más), navidad }.
+// Cada tira: { nombre, traje, n, cada (segundos), desde (a qué segundo), lados: [grados…] (una fila por cámara), anda: [de, a] (a qué segundos camina), vel (metros por segundo), cuesta, compra (cuándo llega), saluda (cuándo empieza), noche, ancho, alto, zoom, col, op (lo que se le pide de más), navidad }.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -30,7 +30,7 @@ window.hace = (q) => {
     x += v / 30; zanco = x / 4.2; t += 1 / 30; if (seg >= a1 && llego === null) llego = seg;
     o.obj.position.set(0, x * (q.cuesta ?? 0) + 0.22, x);
     const cp = q.compra !== undefined ? seg - q.compra : -1, extra = typeof q.op === 'object' ? q.op : {};
-    o.anima(t, { anda, zanco, ...(cp >= 0 && { compra: cp }), ...extra });
+    o.anima(t, { anda, zanco, ...(cp >= 0 && { compra: cp }), ...(q.saluda !== undefined && { saluda: pa(q.saluda, q.saluda + 0.5, seg) * (1 - pa(q.saluda + 2.7, q.saluda + 3.3, seg)), brazo: -1 }), ...extra });
     if (seg >= q.desde + hechos * q.cada - 1e-6) {
       q.lados.forEach((gr, j) => {
         const z = q.zoom ?? 1, a = gr / 180 * Math.PI, d = 34 / z, y = o.obj.position.y + (q.mira ?? 4.2); grosor.value = 0.013 * (d / 60); cam.position.set(Math.sin(a) * d, y + (q.pica ?? 0.12) * d, x + Math.cos(a) * d); cam.lookAt(0, y, x); sol.position.set(6, 16 + y, 12 + x); sol.target.position.set(0, y - 4, x); r.render(E, cam);

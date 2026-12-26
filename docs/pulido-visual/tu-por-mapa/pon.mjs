@@ -43,8 +43,20 @@ const CAMBIOS = {
     ['35.2 + 60 * (1 - k), 69.5 + 90 * (1 - k) + brinca * 6, 22.9 - 30 * (1 - k)', 'posaTu[0] + 60 * (1 - k), posaTu[1] + 90 * (1 - k) + brinca * 6, posaTu[2] - 30 * (1 - k)'],
   ],
   // En la orilla del mundo remendado la aguja a veces se guarda: donde esté, va con la patita.
+  // En un campamento con gesto propio, primero celebra la compra que lo trajo y luego hace lo del lugar.
+  'remiendo/gestos-mundo.js': [
+    ["import { mezcla, paso } from './util.js';", "import { COMPRA } from './tu-motor.js';\nimport { mezcla, paso } from './util.js';"],
+    ['let en = -1, desde = 0,', 'let en = -1, aPie = false, desde = 0,'],
+    ['  if (anda > 0.01) suelta = true;', '  if (anda > 0.01) suelta = aPie = true;'],
+    ['{ en = i; desde = t; manda = 1; suelta = false; }', '{ en = i; desde = t + (aPie ? COMPRA : 0); manda = 1; suelta = aPie = false; }'],
+    ['(t - desde) % VUELTA', 'max(0, t - desde) % VUELTA'],
+  ],
   'remiendo/detenido.js': [
     ['M.copy(b[1].matrix).invert().multiply(M2', 'M.copy(b[1].matrix).invert().multiply(yo.oso.anima.vara).multiply(M2'],
+  ],
+  // Se voltea hacia donde va, y al llegar otra vez al frente, en casi medio segundo: antes eran dos décimas y se veía como un tirón.
+  'montar.js': [
+    ['ponTu(paso(0, 0.08, u) * (1 - paso(0.92, 1, u)), sube.a < sube.de);', 'const v = Math.min(0.3, 0.5 / sube.dura); // medio segundo para voltearse, a la ida y al llegar\n      ponTu(paso(0, v, u) * (1 - paso(1 - v, 1, u)), sube.a < sube.de);'],
   ],
   // Los recuerdos de la mochila, de la app al osito: van donde iba el traje de la última parada.
   '../../app/static/orilla.js': [

@@ -1,6 +1,6 @@
 // «Tú» en cada mapa: fotos sueltas y tiras de cuadros. Corre sobre una carpeta donde ya se puso con `pon.mjs`.
 //   MUNDO=<'', reino o remiendo> node mira.mjs <carpeta del repositorio> <lista.json> <salida> [nombre…]
-// Cada toma: { nombre, an, al, doce (el segundo del día en que empieza), dia, noche, alt (por dónde va «Tú», de 0 a 1), cam: { p, o, fov }, antes (segundos que corren primero), n, cada (segundos entre
+// Cada toma: { nombre, an, al, doce (el segundo del día en que empieza), dia, noche, alt (por dónde va «Tú», de 0 a 1), cam: { p, o, fov }, cerca: [grados, alto, metros, fov] (la cámara junto a él, que lo sigue), sube (cuánto anda con la compra; así se le ve andar), antes (segundos que corren primero), n, cada (segundos entre
 // cuadros), col, rec: [x0, y0, x1, y1] (qué parte se guarda, de 0 a 1), compra (a qué segundo de la tira entra una), k (puntos por punto), efectos ('esenciales', 'ninguno'), margen: [arriba, abajo] (lo que dejan libre los textos en una pantalla de pie) }.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -10,8 +10,12 @@ const [, , repo, lista, salida, ...cuales] = process.argv, valle = resolve(repo,
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(resolve(repo), 'tests/'))('playwright');
 const entrada = `import * as T from 'three'; import { montar } from './montar.js';
 globalThis.DE_CORRIDO = true;
+// La escena no corre por su cuenta entre dos fotos: solo la mueven los pasos de cada toma.
+const cuadroSolo = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => (/pinta[0-9]*[(]/.test(f) ? 0 : cuadroSolo(f));
 let v, a, t = 100, seg = 0, q;
-const da = (dt, ver, extra) => { t += dt; seg += dt; v.cuadro({ t, dt, ver, horas: [q.noche ? 'noche' : 'dia'], altitud: q.sube ? undefined : q.alt ?? 0.6, ...q.cam, ...extra }); };
+const da = (dt, ver, extra) => { t += dt; seg += dt; v.cuadro({ t, dt, ver, horas: [q.noche ? 'noche' : 'dia'], altitud: q.sube ? undefined : q.alt ?? 0.6, ...(q.cerca ? tuyo() : q.cam), ...extra }); };
+/** La cámara, junto a «Tú». cerca: [grados alrededor, cuánto por encima, metros, fov]. Lo sigue. */
+const tuyo = () => { const yo = a.osos.todos.find((o) => o.quien === 'tu').obj.position, [g, y, d, fov = 24] = q.cerca, w = (g * Math.PI) / 180; return { p: [yo.x + Math.sin(w) * d, yo.y + 3.6 + y, yo.z + Math.cos(w) * d], o: [yo.x, yo.y + 3.8, yo.z], fov }; };
 window.pon = async (toma) => {
   q = toma; document.documentElement.dataset.efectos = q.efectos ?? 'todos'; seg = q.doce ?? 43200 + 12; const dia = { hoy: '2027-02-10', turno: '', ...q.dia };
   if (!v) { const c = document.createElement('canvas'); document.body.append(c); v = await montar(c, { caja: () => [q.an, q.al], hora: q.noche ? 'noche' : 'dia', altitud: q.alt ?? 0.6, fijo: true, foto: false, doce: () => seg, dia, alArmar: (x) => { a = x; }, ligero: q.ligero ?? q.an < 600, ...(q.margen && { margen: () => q.margen, pie: () => q.pie ?? 0 }) }); window.v = v; window.a = a; }
@@ -32,7 +36,7 @@ try {
     const n = q.n ?? 1, cada = q.cada ?? 0.5, col = q.col ?? Math.min(n, 6), [x0, y0, x1, y1] = q.rec ?? [0, 0, 1, 1]; let hecha = 0;
     await p.evaluate(([w, h]) => { window.hoja = Object.assign(document.createElement('canvas'), { width: w, height: h }); }, [Math.round(col * an * k * (x1 - x0)), Math.round(Math.ceil(n / col) * al * k * (y1 - y0))]);
     for (let i = 0; i < n; i++) {
-      if (i) await p.evaluate(([s, c]) => window.sigue(s, c), [cada - 1 / 30, q.compra !== undefined && i * cada >= q.compra && !hecha++ ? (q.alt ?? 0.6) + 0.012 : undefined]);
+      if (i) await p.evaluate(([s, c]) => window.sigue(s, c), [cada - 1 / 30, q.compra !== undefined && i * cada >= q.compra && !hecha++ ? (q.alt ?? 0.6) + (q.sube || 0.012) : undefined]);
       await p.evaluate(async ([i, col, r, texto]) => { const im = new Image(); im.src = window.ve(); await im.decode(); const g = window.hoja.getContext('2d'), w = im.width * (r[2] - r[0]), h = im.height * (r[3] - r[1]), x = (i % col) * w, y = Math.floor(i / col) * h; g.drawImage(im, im.width * r[0], im.height * r[1], w, h, x, y, w, h); if (texto) { g.font = '600 14px sans-serif'; g.fillStyle = 'rgba(20,24,34,.7)'; g.fillRect(x, y, g.measureText(texto).width + 12, 20); g.fillStyle = '#fff'; g.fillText(texto, x + 6, y + 15); } }, [i, col, [x0, y0, x1, y1], n > 1 ? `${(i * cada).toFixed(1)} s` : '']);
     }
     await writeFile(join(salida, `${q.nombre}.png`), Buffer.from((await p.evaluate(() => window.hoja.toDataURL('image/png'))).split(',')[1], 'base64')); console.log(q.nombre);
