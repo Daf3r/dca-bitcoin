@@ -35,7 +35,7 @@ Tela remiendo(vec3 P, vec3 N){
   // La costura: un surco en la tela y, al fondo, una grieta fina de luz que no va recta. Las puntadas de cuerda son de verdad (remiendo-a-piezas.js: puntadas).
   float fw = max(fwidth(P.x) + fwidth(P.z) + fwidth(P.y), .02)*.45, an = .055 + .085*ruido(P.xz*.8 + P.y*.7), d2 = abs(d - (hf - .5)*.18), sur = smoothstep(1.25, .10, d), hi = smoothstep(an + fw, an - fw*.5, d2);
   c *= 1. - .62*sur*(1. - hi); s.hilo = mismo ? 0. : hi; s.c = c; s.luz = mismo ? 0. : exp(-max(d, 0.)*1.5)*.62 + exp(-max(d, 0.)*.36)*.20; s.brasa = br*(1. - s.hilo); s.borde = G/lg*smoothstep(1.5, .2, d)*(mismo ? 0. : 1.); s.tipo = T; return s; }
-const vec3 HILO = vec3(.30, 1., .60);
+#define HILO hilado(vec3(.30, 1., .60), (vMundo.x + vMundo.y*1.3 - vMundo.z*.7)*.085, vMundo.y)
 /** Hasta dónde llega el ruedo: 1 adentro. La misma orilla de remiendo-a.js. */
 float ruedo(vec3 P){ vec2 e = P.xz - vec2(27., -5.); float a = atan(e.x, e.y), r = length(e); const float A[13] = float[13](-3.15, -2., -1.57, -1.05, -.7, -.3, 0., .3, .62, 1.05, 1.57, 2., 3.15); const float O[13] = float[13](52., 56., 60., 66., 76., 80., 77., 73., 68., 64., 60., 56., 52.); float o = 52.; for (int i = 0; i < 12; i++) if (a >= A[i] && a <= A[i + 1]) o = mix(O[i], O[i + 1], (a - A[i])/(A[i + 1] - A[i])); return (o + sin(a*11. + 1.)*1.8) - r; }
 `;
