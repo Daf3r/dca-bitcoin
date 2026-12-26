@@ -6,7 +6,8 @@ import { ESCUELA } from './escuela.js';
 import { MUELLE } from './laguna-plano.js';
 import { piso as pisoEscuela } from './patio.js';
 import { arena } from './playa.js';
-import { enLargo, largos } from './terreno.js';
+import { enLargo } from './terreno.js';
+import { alCamino, ENCIMA, enCamino } from './tres-camino.js';
 import { escalera, GRADAS_BODEGA } from './tres-cosas.js';
 import { deNoche } from './tres-noche.js';
 import { PISO } from './pueblo.js';
@@ -26,8 +27,6 @@ export const ESCALERA = escalera([[18.2, 14], [16.9, 14.9], [15, 15.3], [13.8, 1
 /** Los árboles que se quitan para que la bodega se vea y se pueda salir: [x, z, a cuántos metros]. */
 export const TALA = [[-14, 55, 6.4], [-16, 50, 3.4], [-14, 61, 5], [-44.2, 72.3, 1.2]];
 
-/** Cuánto se pisa por encima del eje del camino de «Tú». */
-const ENCIMA = 0.22;
 const [BX, BY, BZ, BR] = PUESTOS.bodega;
 /** (679) La otra puerta de la bodega, detrás de la montaña, junto al túnel del tren: por ahí se sale a la playa. */
 const [MX, MY, MZ, MR] = PUESTOS.postigo, enPostigo = (a, l = 0) => [MX + sin(MR) * a + cos(MR) * l, MZ + cos(MR) * a - sin(MR) * l], porElMar = (x, z) => { const dx = x - MX, dz = z - MZ; return [dx * sin(MR) + dz * cos(MR), dx * cos(MR) - dz * sin(MR)]; };
@@ -63,8 +62,8 @@ export const ATAJO = {
   trampa: [PUESTOS.trampilla[0], PUESTOS.trampilla[2]], frente: [24.6, 15.2, 0.12], hoyo: ['chiquitin', 'camisita', 'guia'], bajan: ['camisita', 'chiquitin', 'guia'], suben: ['camisita', 'chiquitin', 'guia'], saltan: ['guia', 'camisita', 'chiquitin'],
   dentro: enBodega(-1.9), puerta: [enBodega(0.6, -0.45), enBodega(4.2, -0.62)], salen: { camisita: [-13.5, 60, 0.35], chiquitin: [-15.7, 57.4, 0.35], guia: [...enBodega(5, 1.7), -0.05] }, aUnLado: [-11, 60.2],
 };
-/** Por la otra puerta, a la playa: `dentro` y `puerta`, como en el atajo; `adentro`, los segundos que tardan en cruzar la montaña por debajo; `via`, por la arena, entre la vía del tren y el agua. */
-export const MAR = { dentro: enPostigo(-1.3), puerta: [enPostigo(0.6), enPostigo(3)], adentro: 16, via: [[-29.6, -49.6], [-31.6, -52.2], [-36.4, -52.8], [-44.4, -55], [-51, -58], [-58, -59]] };
+/** Las otras puertas, para lo que no está en el pueblo: un rato con `por` sale y entra por la suya. A la playa, `dentro` y `puerta`, como en el atajo; `adentro`, los segundos que tardan en cruzar la montaña por debajo; `via`, por la arena, entre la vía del tren y el agua. */
+export const POR = { mar: { dentro: enPostigo(-1.3), puerta: [enPostigo(0.6), enPostigo(3)], adentro: 16, via: [[-29.6, -49.6], [-31.6, -52.2], [-36.4, -52.8], [-44.4, -55], [-51, -58], [-58, -59]] } };
 /** De arriba, por dónde va cada quien de su sitio a la trampilla y al revés, si no va derecho: el de la camisita, por la orilla, para no rozar al guía. */
 export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], guia: [[22.8, 13.7]] };
 
@@ -86,9 +85,28 @@ const CAMINOS = [
 ];
 /** (542) Mientras hay circo, la pista queda en medio del prado: a la laguna se va, y se vuelve, por delante. */
 const CON_CIRCO = [...CAMINOS.filter(([a, b]) => a !== 'milpa' && b !== 'milpa'), ['prado', 'pesca', [4.4, 108], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]]];
-let circo = false;
+/** (684) Del 1 de diciembre al 6 de enero, donde el guía espera al cartero está el portal: en la siesta se corren a la izquierda, y de ahí se van por el callejón y no a través de él. */
+const CON_PORTAL = CAMINOS.filter(([a, b]) => a !== 'paquete' && b !== 'paquete');
+let circo = false, portal = false;
 /** Si estos días hay circo en el prado. */
 export const conCirco = (si = circo) => (circo = Boolean(si));
+/** Si en la plaza está el portal. */
+export function conPortal(si = portal) {
+  if (Boolean(si) !== portal) {
+    portal = Boolean(si);
+    const S = RATOS.siesta, { junto, antes } = SIESTA.portal;
+    Object.assign(S, portal ? { estan: { ...S.estan, guia: junto }, desde: { comen: { directo: true, estan: { ...S.estan, guia: antes } } }, cruce: { ...S.cruce, guia: 'siesta' }, sale: { ...S.sale, guia: [[-31.6, 102.8]] }, va: seCorre }
+      : { estan: { ...S.estan, guia: antes }, desde: { comen: { directo: true } }, cruce: { ...S.cruce, guia: 'paquete' }, sale: { ...S.sale, guia: [] }, va: undefined });
+  }
+  return portal;
+}
+/** Con el portal puesto, el guía llega a donde siempre, porque a esa hora la panadera sigue junto a la mesa; en cuanto se va, camina hasta su sitio. A quien abre la página en esos segundos (`abrio`) los vecinos ya le salen colocados, y él también. */
+function seCorre(q, c, dura, abrio) {
+  if (q !== 'guia') return null;
+  if (abrio >= 0 && abrio <= c) c = max(c, SIESTA.portal.hasta + 1);
+  const { junto: [x1, z1, r1], antes: [x0, z0, r0], desde, hasta } = SIESTA.portal, n = hasta - desde, k = (t) => paso(desde, hasta, t), D = hypot(x1 - x0, z1 - z0), w = k(c), va = ((k(c + 0.05) - k(c - 0.05)) / 0.1) * D, v = entre(desde - 0.5, desde + 0.7, hasta - 0.8, hasta + 0.6, c);
+  return { x: mezcla(x0, x1, w), z: mezcla(z0, z1, w), ry: mezcla(mezcla(r0, r1, w), atan2(x1 - x0, z1 - z0), v), anda: min(1, max(va / ((1.5 * D) / n), 0.6 * (entre(desde - 0.5, desde, desde, desde + 0.7, c) + entre(hasta - 0.8, hasta, hasta, hasta + 0.6, c)))), dist: w * D + v * 0.4 };
+}
 const mide = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
 /** El camino más corto de un sitio a otro, por los cruces. */
 function porCruces(de, a) {
@@ -97,7 +115,7 @@ function porCruces(de, a) {
     const k = [...faltan].filter((x) => listo[x]).sort((x, y) => listo[x][0] - listo[y][0])[0], [n, P] = listo[k];
     if (k === a) return P;
     faltan.delete(k);
-    for (const [x, y, ...via] of circo ? CON_CIRCO : CAMINOS) for (const [p, q, l] of [[x, y, via], [y, x, [...via].reverse()]]) {
+    for (const [x, y, ...via] of circo ? CON_CIRCO : portal ? CON_PORTAL : CAMINOS) for (const [p, q, l] of [[x, y, via], [y, x, [...via].reverse()]]) {
       if (p !== k) continue;
       const Q = [...P, ...l, CRUCES[q]], largo = n + mide([CRUCES[p], ...l, CRUCES[q]]);
       if (!listo[q] || largo < listo[q][0]) listo[q] = [largo, Q];
@@ -157,80 +175,18 @@ function daLaVuelta(P, tu, roza, RODEA, otro) {
   return Q.map(([x, z]) => [x, z]);
 }
 
-// ── A saludar a «Tú»: por su escalera y por el camino ──
-/** En qué metro del camino acaba su escalera y hasta dónde llega el camino. */
+// ── A saludar a «Tú»: por su escalera y por el camino (tres-camino.js) ──
+/** En qué metro del camino acaba su escalera. */
 export const BAJADA = 160;
-const CIMA = largos.at(-1), enCamino = (s) => { const { x, y, z } = enLargo(tope(s, 0, CIMA)).p; return [x, z, y + ENCIMA]; };
-/** Lo que ocupa cada uno visto desde la portada, en metros: medio ancho, alto y desde dónde empieza la cara (la del guía, con la del chiquitín encima). */
-const CAJA = { tu: [3.1, 7.9, 3.2], camisita: [1.95, 5.5, 2.3], guia: [2.4, 9.7, 2.9] };
-/** Cuánto camino tiene que verse entre los zapatos de quien queda más arriba y la cabeza de quien queda debajo, para que no parezca parado encima. */
-const CLARO = 2.4;
-const vista = (q, s) => { const [x, z, y] = enCamino(s), k = 200 / (220 - z), X = (x - 0.9) * k, Y = (y - 24) * k, [a, h, c] = CAJA[q]; return { z, x0: X - a * k, x1: X + a * k, y0: Y, y1: Y + h * k, cara: Y + c * k }; };
-/** Cuánto le tapa el de delante al de detrás: la cara y, con `cuerpo`, todo lo demás. */
-const tapa = (a, b, cuerpo = false) => { const [f, t] = a.z > b.z ? [a, b] : [b, a]; return max(0, min(min(f.x1, t.x1) - max(f.x0, t.x0), min(f.y1 + (cuerpo ? CLARO : 0), t.y1) - max(f.y0, cuerpo ? t.y0 : t.cara))); };
-/** Hasta qué metro se cuenta su escalera, como si fuera más camino: así suben por ella delante de «Tú» (`casa`). */
-export const ARRIBA = () => BAJADA + ESCALERA.L * 0.78;
-/** Dónde queda el metro `s`, [x, z, altura]; con `casa`, al llegar a su escalera siguen por ella. */
-const enSubida = (s, casa) => { if (!casa || s <= BAJADA) return enCamino(s); const { c, L, piso } = ESCALERA, d = max(0, L - (s - BAJADA)), p = c.getPointAt(d / L), k = tope((s - BAJADA) / 0.8), e = enCamino(BAJADA); return [mezcla(e[0], p.x, k), mezcla(e[1], p.z, k), mezcla(e[2], piso(d), k)]; };
-/** Hacia dónde se sube en el metro `s`. */
-export const cuestaArriba = (s, casa) => { const a = enSubida(s - 0.4, casa), b = enSubida(s + 0.4, casa); return atan2(b[0] - a[0], b[1] - a[1]); };
-let sabe = NaN, sabido = null;
-/**
- * A cuántos metros de camino de «Tú» se paran, si va por el metro `tu`: lo más cerca que se pueda sin que nadie le tape la cara a otro. El de la camisita, el más cercano; el guía, con el chiquitín a hombros, detrás de él.
- * Van delante; cerca de la cumbre no caben, y van detrás. Nulo donde su escalera llega al camino, que no hay por dónde pasarle al lado, y donde todo sitio taparía a alguien: ahí lo saludan desde su nieve.
- */
-export function separa(tu) {
-  if (tu === sabe) return sabido;
-  sabe = tu;
-  sabido = null;
-  const T = vista('tu', tu);
-  let mejor = Infinity;
-  for (const lado of [1, -1]) {
-    for (let i = 5.5; i <= 20; i += 0.5) {
-      const A = vista('camisita', tu + lado * i), a = tapa(T, A), a2 = tapa(T, A, true);
-      if (a > 0.4 || a2 > 1.6) continue;
-      for (let j = i + 5; j <= i + 22; j += 0.5) {
-        if (lado > 0 ? tu + j > BAJADA - 3 : tu - j < BAJADA + 2) break;
-        const G = vista('guia', tu + lado * j), g2 = tapa(T, G, true), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (a2 + tapa(A, G, true)) * 1.6 + g2 * 9 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35;
-        if (t < 0.4 && g2 < 0.35 && tapa(A, G, true) < 1.2 && n < mejor) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
-      }
-    }
-  }
-  return sabido;
-}
-/** Dónde se paran los tres con «Tú» en el metro `tu`, a `lejos` metros de él (`separa`). Nulo si lo saludan desde su nieve. */
-export function saludar(tu, lejos = separa(tu)) {
-  if (!lejos) return null;
-  const T0 = enCamino(tu), en = {}, estan = {}, altos = {};
-  for (const q of ['camisita', 'guia']) {
-    en[q] = tu + lejos[q];
-    const [x, z, y] = enSubida(en[q], lejos.casa);
-    altos[q] = y;
-    // De frente a quien mira la app, y un poco hacia «Tú».
-    estan[q] = [x, z, tope(atan2(T0[0] - x, T0[1] - z), -0.8, 0.8)];
-  }
-  estan.chiquitin = estan.guia;
-  return { ...RATOS.saludan, estan, en, altos };
-}
-/** De `de`, en su nieve, al metro `s` del camino: por dónde se camina, [x, z, a qué altura se pisa], punto por punto. Con `casa`, un metro de más allá de `BAJADA` es de la escalera. */
-export function rutaACamino(de, s, casa) {
-  const { c, L, piso } = ESCALERA, l = [], n = Math.ceil(L / 0.2), E0 = 0.2, p0 = c.getPointAt(E0), y0 = piso(E0 * L);
-  for (let i = 0, m = Math.ceil(hypot(p0.x - de[0], p0.z - de[1]) / 0.3); i < m; i++) l.push([mezcla(de[0], p0.x, i / m), mezcla(de[1], p0.z, i / m), mezcla(NIDO, y0, tope((i / m) * hypot(p0.x - de[0], p0.z - de[1]) - hypot(p0.x - de[0], p0.z - de[1]) + 1, 0, 1))]);
-  const m = s > BAJADA && casa ? Math.floor(n * (1 - (s - BAJADA) / L)) : n; // ya van por la escalera
-  for (let i = Math.ceil(n * E0); i <= m; i++) { const p = c.getPointAt(i / n); l.push([p.x, p.z, piso((i / n) * L)]); }
-  if (m < n) return l;
-  const a = s < BAJADA ? BAJADA : BAJADA + 0.8, k = max(1, Math.ceil(abs(s - a) / 0.35));
-  for (let i = 0; i <= k; i++) l.push(enCamino(mezcla(a, s, i / k)));
-  return l;
-}
+export const { ARRIBA, cuestaArriba, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan });
 /** Para subirse a los hombros: dónde se para el guía, de espaldas, y dónde el chiquitín, detrás de él. `alto`: a qué parte de lo que mide el guía queda sentado; `atras`: cuántos metros detrás de su cuello. */
 export const HOMBROS = { guia: [21.6, 12.2, PI], chiquitin: [21.7, 15.65, PI], alto: 0.55, atras: 1.75 };
 
-const seno = (a, b, x) => (x <= a || x >= b ? 0 : sin((PI * (x - a)) / (b - a)) ** 2), entre = (a, b, c, d, x) => paso(a, b, x) * (1 - paso(c, d, x));
+export const seno = (a, b, x) => (x <= a || x >= b ? 0 : sin((PI * (x - a)) / (b - a)) ** 2), entre = (a, b, c, d, x) => paso(a, b, x) * (1 - paso(c, d, x));
 /** Las manos de una postura a otra, sin saltos: [[postura, cuánto]…]. */
-const capas = (...l) => { const c = l.filter(([, k]) => k > 0.001); return c.length ? { capas: c } : null; };
+export const capas = (...l) => { const c = l.filter(([, k]) => k > 0.001); return c.length ? { capas: c } : null; };
 /** En qué va lo que se repite cada `n` segundos: [cuánto lleva de esta vuelta, qué vuelta es]. No se empieza la que no cabe antes de `fin`. */
-const vuelta = (c, n, fin) => { const k = floor(c / n); return c < 0 || (k + 1) * n > fin ? [-1, -1] : [c - k * n, k]; };
+export const vuelta = (c, n, fin) => { const k = floor(c / n); return c < 0 || (k + 1) * n > fin ? [-1, -1] : [c - k * n, k]; };
 
 /** Hola: la patita se mece junto a la cabeza, separada de ella. La de `gestos.js` va más adentro y les cruzaba el ojo. Va de una postura a la otra. */
 export const HOLA = [{ en: [53, 68, 3], dedos: [0.42, 0.9, 0.05], palma: [-0.1, 0.05, 1], polo: [50, 38, -4] }, { en: [48, 71, 3], dedos: [-0.16, 1, 0.05], palma: [-0.1, 0.05, 1], polo: [48, 40, -4] }];
@@ -274,7 +230,7 @@ export const PASA = { toma: { en: [39, 30, 27], dedos: [0.75, 0.05, 0.65], palma
 /** La mesa de la plaza (tres-plaza.js): dónde va, lo que mide, a qué altura quedan la tabla y la banca. */
 export const MESA = { x: -33.7, z: 104.95, largo: 6.4, tabla: PISO + 1.24, asiento: PISO + 0.765 };
 /** (677) La siesta: la banca, a qué hora se sienta la abuela, contado desde que llegan, y dónde bailan los trompos. La abuela se levanta cuando el chiquitín ya se fue (tres-plaza.js). */
-export const SIESTA = { banca: [-38.7, 102.1], largo: 4.6, abuela: [-39.6, 103.5, 0.12], sienta: 70, trompos: [-33, 108.4] };
+export const SIESTA = { banca: [-38.7, 102.1], largo: 4.6, abuela: [-39.6, 103.5, 0.12], sienta: 70, trompos: [-33, 108.4], portal: { antes: [-25.4, 104.2, 0.3], junto: [-29.3, 103.8, 0.3], desde: 8.8, hasta: 12.4 } };
 /** El pan de la panadera: cada `PAN.cada` segundos les trae uno. `da`, cuándo se lo pasa al guía; `muerde`, los mordiscos. */
 export const PAN = { cada: 26, da: 5, pasa: 0.55, muerde: [7.4, 9, 10.6, 12.2] };
 export const delPan = (c, dura) => { const [w] = vuelta(c, PAN.cada, dura); return { w, recibe: w < 0 ? 0 : entre(PAN.da - 1.3, PAN.da - 0.4, PAN.da + 0.9, PAN.da + 1.6, w), come: w < 0 ? 0 : entre(PAN.da + 1, PAN.da + 1.9, 12.6, 13.4, w) }; };
@@ -285,6 +241,14 @@ export const bocado = (c, dura, n) => { const [w] = vuelta(c, n, dura), k = w < 
  * Lo que se hace en cada rato. `talla`: de qué tamaño van; `fila`: en qué orden llegan; `estan`: el sitio de cada uno, [x, z, hacia dónde mira]; `asiento`: si se sienta, dónde, [x, y, z]; `hace(c, dura)`: su gesto en
  * el segundo `c`; `cosas(c, dura)`: lo que se mueve con ellos. Todo sale del reloj.
  */
+/** (681) Desde dónde se les mira en cada rato, con la cámara de frente: [de dónde, a dónde, cuánto abarca]. El saludo se mira donde esté «Tú», y en su manta, desde la vista de la cumbre. @type {Record<string, [number[], number[], number]>} */
+export const MIRAS = {
+  pesca: [[40, 6.6, 114], [42.7, 2.7, 95.4], 27], escuela: [[17, 12.5, 104], [16.5, 8.6, 79], 22], cartero: [[-41, 17, 92], [-41.5, 3.8, 72], 28], libreria: [[-17, 7.5, 124], [-16.6, 3.6, 100], 22],
+  comen: [[-33.7, 8.6, 127], [-33.7, 3.7, 103], 26], siesta: [[-31.5, 9, 130], [-31.5, 3.4, 104], 27], gato: [[22, 13, 100], [22.6, 8.8, 75], 24], atardecer: [[-75, 7, -73], [-65.3, 4.7, -60], 31],
+};
+/** (681) Cuando alguien sube a sentarse con ellos, en la manta se corren de un brinquito para que se vean los tres: [cuándo despega, dónde cae (x, z), hacia dónde mira]. @type {Record<string, [number, number, number, number]>} */
+export const A_UN_LADO = { chiquitin: [0, 25.5, 16.1, -0.62], camisita: [0.35, 20.4, 15.9, -0.55], guia: [0.8, 21.9, 11.7, -0.45] };
+
 export const RATOS = {
   // Arriba, en su nieve: el guía atrás y los chicos delante.
   arriba: {
@@ -390,7 +354,7 @@ export const RATOS = {
     },
   },
   // 11:48, la librería: el de la camisita le da la última carta a la maestra, delante de su puerta, y ella se las lee. Desde la portada se ven los cuatro, cada uno con su cara. El chiquitín y el guía pisan el arranque
-  // del camino: si «Tú» anda por ahí, ese rato no hay (`cabeLibreria`).
+  // del camino: si «Tú» anda por ahí, ese rato no hay (`enVezDe`).
   libreria: {
     talla: 'abajo', cruce: 'arranque', fila: ['guia', 'chiquitin', 'camisita'], llega: 'arranque', entra: { camisita: [], chiquitin: [[-17.45, 102.65]], guia: [[-17.45, 102.65], [-16.2, 101.3]] }, sale: { chiquitin: [[-17.45, 102.65]], guia: [[-16.2, 101.3], [-17.45, 102.65]] },
     estan: { camisita: [-18.45, 100.85, -0.45], chiquitin: [-16.65, 101.75, -0.75], guia: [-14.9, 99.85, -0.8] },
@@ -438,7 +402,7 @@ export const RATOS = {
     talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], llega: 'comen', cruce: { camisita: 'siesta', chiquitin: 'siesta', guia: 'paquete' }, desde: { comen: { directo: true } },
     entra: { camisita: [[-37.5, 100.9], [-38.7, 102.8], [-38.3, 105.4]], chiquitin: [[-37.4, 100.9], [-38, 102.3]], guia: [[-29.4, 100.2], [-26.4, 99.9], [-25.2, 101.7]] },
     sale: { camisita: [[-35.4, 104.9]], chiquitin: [[-35.6, 103.9]], guia: [] },
-    estan: { camisita: [-35.5, 107.6, 0.75], chiquitin: [-37.55, 103.5, 0], guia: [-25.4, 104.2, 0.3] }, asiento: { chiquitin: [-37.95, MESA.asiento, SIESTA.banca[1]] }, brinca: 0.55,
+    estan: { camisita: [-35.5, 107.6, 0.75], chiquitin: [-37.55, 103.5, 0], guia: SIESTA.portal.antes }, asiento: { chiquitin: [-37.95, MESA.asiento, SIESTA.banca[1]] }, brinca: 0.55,
     /** El paquete viene con el cartero: en qué segundo se lo pasa, y cuánto antes de irse se lo devuelve. */
     paquete: { trae: 'cartero', toma: 24, deja: 5 },
     hace: {
@@ -487,8 +451,8 @@ export const RATOS = {
   },
   // 17:00, la playa de atrás: se sientan en lo alto de la arena a ver irse el sol, con el faro enfrente. El chiquitín, a hombros; el de la camisita, por fin quieto.
   atardecer: {
-    talla: 'abajo', mar: true, fila: ['guia', 'camisita', 'chiquitin'], entra: { guia: [], camisita: [], chiquitin: [] }, sale: { guia: [], camisita: [], chiquitin: [] },
-    estan: { guia: [-66.1, -59.2, PI + 1], camisita: [-65.1, -61.1, PI + 1.02], chiquitin: [-63.9, -58.4, PI + 1] }, asiento: { guia: [-66.5, 3.1, -59.6], camisita: [-65.5, 2.88, -61.5] }, brinca: 0, hombros: 'chiquitin',
+    talla: 'abajo', por: 'mar', fila: ['guia', 'camisita', 'chiquitin'], entra: { guia: [], camisita: [], chiquitin: [] }, sale: { guia: [], camisita: [], chiquitin: [] },
+    estan: { guia: [-66.1, -59.2, PI + 1], camisita: [-65.1, -61.1, PI + 1.02], chiquitin: [-63.9, -58.4, PI + 1] }, asiento: { guia: [-66.5, 3.1, -59.6], camisita: [-65.5, 2.6, -61.5] }, brinca: 0, hombros: 'chiquitin',
     hace: {
       guia(c, dura) {
         const q = dura - c, s = paso(1.6, 3, c) * paso(3, 4.4, q), carga = paso(15.2, 16, c) * paso(11.6, 12.4, q);
@@ -512,5 +476,5 @@ export const RATOS = {
 const carga = (c, dura, { toma, deja }) => { const q = dura - c; return { k: paso(toma - 1, toma - 0.2, c) * paso(deja - 2.6, deja - 1.8, q), baja: seno(toma - 1, toma + 0.8, c) + seno(deja - 2.5, deja - 0.6, q) }; };
 /** Un día entero: [qué rato, a qué hora empieza, a qué hora acaba]. Lo que queda en medio es camino; antes y después, están arriba. Los que caben cada día los elige app/static/hermanos-3d.js. */
 export const DIA = [['saludan', 7.5, 8.25], ['pesca', 8.5, 9.75], ['escuela', 10, 11.25], ['cartero', 11.5, 11.75], ['libreria', 11.8, 12.2], ['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75], ['gato', 15, 16.8], ['atardecer', 17, 18.4]];
-/** Si caben en la librería con «Tú» en el metro `tu`: en los primeros del camino, donde se paran ellos está él. */
-export const cabeLibreria = (tu) => tu > 11;
+/** Qué hacen a esa hora con «Tú» en el metro `tu`: ese mismo rato, otro o nada. En los primeros metros del camino, donde se paran ellos para la última carta está él. */
+export const enVezDe = (r, tu) => (r === 'libreria' && tu <= 11 ? '' : r);

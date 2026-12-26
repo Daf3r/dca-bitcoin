@@ -186,7 +186,8 @@ export function hoja(m, l, r = HUECO) {
   m.bloque(0.3, 0.07, 0.5, '#3b4753', { x: -l * (r - 0.3), y: 0.09, r: 0.03 }).pon(new T.TorusGeometry(0.24, 0.055, 8, 22), '#4a5866', { x: -l * (r - 0.36), y: 0.15, rx: PI / 2 + 0.1 });
 }
 
-const ARCO = { w: 1.6, h: 3.75 };
+/** Lo que mide la puerta de la bodega: medio ancho y alto. */
+export const ARCO = { w: 1.6, h: 3.75 };
 /** Las gradas de la bodega: de qué metro a cuál, saliendo de la puerta, y a qué altura se pisan. Van corridas a la izquierda: a la derecha está un farol del sendero. */
 export const GRADAS_BODEGA = [[-0.7, 1.2, 0.11], [1.2, 2, -0.35], [2, 2.75, -0.81], [2.75, 3.45, -1.24]];
 const arcada = (w, h) => { const s = new T.Shape(); s.moveTo(-w, -0.4); s.lineTo(w, -0.4); s.lineTo(w, h - w); s.absarc(0, h - w, w, 0, PI, false); return new T.ShapeGeometry(s, 16); };
@@ -210,26 +211,26 @@ export function bodega(m, luz, mar = false) {
   m.tubo([[0, H + 0.5, 0.5], [0, H + 0.62, 0.9], [0, H + 0.36, 1.05]], 0.05, '#22323f', { n: 6 }).cil(0.2, 0.26, 0.1, '#22323f', { y: H + 0.2, z: 1.05, n: 8 });
   luz.cil(0.17, 0.15, 0.36, '#ffe3a0', { y: H - 0.04, z: 1.05, n: 8 });
 }
-/** Dónde gira cada hoja de la bodega: a un lado, y a cuánto de la puerta. */
-export const BISAGRA = [ARCO.w - 0.03, 0.42];
+/** Dónde gira cada hoja de una puerta: a un lado, y a cuánto de ella. */
+export const bisagra = ({ w, sale = 0.42 }) => [w - 0.03, sale];
 /** Una hoja de la puerta (`l`: -1 o 1), contada desde su bisagra: cuatro tablas cortadas a la medida del arco, dos herrajes y su argolla. Cerradas tapan el hueco entero. */
-export function porton(m, l) {
-  const { w: W, h: H } = ARCO, n = 4, a = (BISAGRA[0] - 0.015) / n, alto = (x) => H - W + sqrt(max(0, (W - 0.03) ** 2 - x * x)) - 0.05;
+export function porton(m, l, arco = ARCO, [claro, hondo, herraje] = ['#c9713a', '#b9622f', OSCURO]) {
+  const { w: W, h: H } = arco, BISAGRA = bisagra(arco), n = 4, a = (BISAGRA[0] - 0.015) / n, alto = (x) => H - W + sqrt(max(0, (W - 0.03) ** 2 - x * x)) - 0.05;
   for (let i = 0; i < n; i++) {
     const x0 = i * a + 0.012, x1 = (i + 1) * a - 0.012, f = new T.Shape(), cae = (x) => alto(BISAGRA[0] - x);
     f.moveTo(-l * x0, 0.02);
     f.lineTo(-l * x1, 0.02);
     for (let j = 0; j <= 4; j++) { const x = mezcla(x1, x0, j / 4); f.lineTo(-l * x, cae(x)); }
     f.closePath();
-    m.pon(new T.ExtrudeGeometry(f, { depth: 0.12, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 4 }), i % 2 ? '#c9713a' : '#b9622f', { z: -0.06 });
+    m.pon(new T.ExtrudeGeometry(f, { depth: 0.12, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 4 }), i % 2 ? claro : hondo, { z: -0.06 });
   }
-  for (const y of [0.62, 2.05]) m.bloque(1.3, 0.15, 0.2, OSCURO, { x: -l * 0.68, y, r: 0.04 });
+  for (const y of [0.62, 2.05]) m.bloque(W - 0.3, 0.15, 0.2, herraje, { x: -l * (W / 2 - 0.12), y, r: 0.04 });
   m.pon(new T.TorusGeometry(0.12, 0.026, 7, 18), '#2b343c', { x: -l * (BISAGRA[0] - 0.24), y: 1.32, z: 0.12 }).esfera(0.05, '#2b343c', { x: -l * (BISAGRA[0] - 0.24), y: 1.45, z: 0.1, n: 8 });
 }
 /** Lo oscuro de la bodega: diez velos muy juntos en una sola malla, del fondo hacia afuera. Quien sale va apareciendo, y quien entra se apaga poco a poco. */
-export function penumbra() {
+export function penumbra(arco = ARCO) {
   const P = [], I = [], n = 10;
-  for (let i = 0; i < n; i++) { const g = arcada(ARCO.w + 0.04, ARCO.h), q = g.attributes.position, b = P.length / 3, z = mezcla(-0.4, 0.32, i / (n - 1)); for (let j = 0; j < q.count; j++) P.push(q.getX(j), q.getY(j), z); for (const x of g.index.array) I.push(b + x); }
+  for (let i = 0; i < n; i++) { const g = arcada(arco.w + 0.04, arco.h), q = g.attributes.position, b = P.length / 3, z = mezcla(-0.4, 0.32, i / (n - 1)); for (let j = 0; j < q.count; j++) P.push(q.getX(j), q.getY(j), z); for (const x of g.index.array) I.push(b + x); }
   const G = new T.BufferGeometry();
   G.setAttribute('position', new T.Float32BufferAttribute(P, 3));
   G.setIndex(I);
