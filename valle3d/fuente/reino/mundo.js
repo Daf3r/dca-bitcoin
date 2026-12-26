@@ -25,8 +25,8 @@ export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], 
     [322.5, 1.7, 0.37], [330.9, 2.1, 0.23], [337.2, 2.1, 0.28], [343.5, 2.1, 0.18], [349.9, 2.1, 0.18], [356.1, -2.1, 0.1], [362.4, -2.1, 0.27], [370.1, 2.1, 0.44]],
 };
 export const FAROLITO = 1.12, PATAS_CUELGAN = true;
-/** (666) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 372 m. */
-export const BAJADA = 1;
+/** (669) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 372 m, contra 178 del valle. */
+export const BAJADA = 2.1;
 /** Los tres están en su balcón, abajo de la capital: se miran desde su lado, con la bandera detrás. */
 export const CUMBRE = { p: [82, 45, 44], o: [44.2, 47, -2.6], fov: 30 };
 /** Por la izquierda no lo tapan los torreones ni las torres; solo desaparece, un paso, al cruzar cada puerta. */

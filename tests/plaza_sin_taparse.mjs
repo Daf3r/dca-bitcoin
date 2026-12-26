@@ -7,8 +7,8 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-/** Un miércoles, un sábado y un domingo cualesquiera; el día en que se vio, un domingo de posadas, la Navidad y el día después. */
-const DIAS = ['2027-02-03', '2027-02-06', '2027-02-07', '2026-12-12', '2026-12-20', '2026-12-25', '2026-12-26'], HORAS = Array.from({ length: 34 }, (_, i) => 5 + i / 2);
+/** Un miércoles, un sábado y un domingo cualesquiera; el día en que se vio, un domingo de posadas, la Navidad y el día después; y las palmas. */
+const DIAS = ['2027-02-03', '2027-02-06', '2027-02-07', '2026-12-12', '2026-12-20', '2026-12-25', '2026-12-26', '2027-05-02'], HORAS = Array.from({ length: 34 }, (_, i) => 5 + i / 2);
 /** Hasta un tercio de la cara no cuenta, ni quien pasa por delante un momento. */
 const PARTE = 1 / 3, SEGUIDOS = 6, DURA = 90, TODO = process.argv.includes('--todo');
 delete process.env.MUNDO;
@@ -31,18 +31,18 @@ try {
         return [v, a];
       };
       // Desde dónde se mira: la portada y la plaza, en el monitor y en el teléfono.
-      const cams = /** @type {[string, number[]][]} */ ([]);
+      const cams = /** @type {[string, number[], any][]} */ ([]);
       for (const [n, an, al] of /** @type {[string, number, number][]} */ ([['1920', 960, 540], ['390', 390, 844]])) for (const vista of ['portada', 'plaza']) {
         const [v, a] = await monta(an, al);
         v.ve(vista);
         for (let t = 0; t < 6; t += 0.1) v.cuadro({ t, dt: 0.1, ver: false });
-        cams.push([`${vista} ${n}`, a.cam.position.toArray()]);
+        cams.push([`${vista} ${n}`, a.cam.position.toArray(), a.cam.projectionMatrix.clone().multiply(a.cam.matrixWorldInverse)]);
         v.destruye();
       }
       /** Cada momento de esos días, una sola vez, y la primera hora en que toca. Con `ratos`, esos turnos tienen varias escenas: también cuentan la hora y el día. @type {Map<string, any>} */
       const momentos = new Map();
       for (const f of DIAS) for (const h of HORAS) { const d = otroDia(f, h), k = `${d.turno}|${d.navidad ? 'n' : ''}${ratos && ['manana', 'mananaLibre', 'tarde', 'vuelta', 'pupusas'].includes(d.turno) ? `|${new Date(`${f}T12:00:00Z`).getUTCDay() % 6 ? '' : f}|${[9, 10.5, 17, 17.5, 18].filter((c) => h >= c).length}` : ''}`; if (!momentos.has(k)) momentos.set(k, { f, h, turno: d.turno, navidad: Boolean(d.navidad), escuela: d.escuela, cuando: `${f}, ${h}` }); }
-      const tapan = [];
+      const tapan = [], FAROLES = [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-58.4, 107.5], [-19.2, 105.4]], PISO = 0.4; // pueblo.js: `farol`
       for (const [, m] of momentos) {
         const [v, a] = await monta(960, 540);
         v.ponDia({ hoy: m.f, hora: ratos ? m.h : 12, turno: m.turno, navidad: m.navidad, escuela: m.escuela, deUna: true });
@@ -56,7 +56,7 @@ try {
             const q = o.huesos[2].matrixWorld, c = new P(0, 22, 1).applyMatrix4(q), k = new P(0, 23, 1).applyMatrix4(q).distanceTo(c);
             return { n: o.quien, c, k, y: o.obj.position.y, ve: new P(0, 22, 2).applyMatrix4(q).sub(c).normalize() };
           });
-          for (const [cam, [cx, cy, cz]] of cams) for (const yo of estan) {
+          for (const [cam, [cx, cy, cz], pantalla] of cams) for (const yo of estan) {
             const dx = yo.c.x - cx, dz = yo.c.z - cz, lejos = Math.hypot(dx, dz), ux = dx / lejos, uz = dz / lejos;
             if (yo.ve.x * ux + yo.ve.z * uz > -0.2) continue; // de espaldas o de perfil no hay cara que tapar
             let tapados = 0, total = 0;
@@ -76,6 +76,12 @@ try {
               const portal = m.navidad && (() => { const q = pasa(-23.6, 107.6); return q && Math.hypot(q[0] + 23.6, q[2] - 107.6) < 2.05 && q[1] < yo.y + 3.25; })();
               if (de || portal) { tapados++; const n = de?.n ?? 'el portal'; quien.set(n, (quien.get(n) ?? 0) + 1); }
             }
+            // (669) El fanal de un farol es angosto: nunca tapa un tercio de la cara, pero en medio de ella o de lo que lleva en las manos también estorba. Solo de quien sale en pantalla.
+            const farol = Math.abs(yo.c.clone().applyMatrix4(pantalla).x) < 1 && FAROLES.some(([x, z]) => {
+              const f = ((x - cx) * ux + (z - cz) * uz) / lejos, y = (/** @type {number} */ n) => cy + (yo.c.y + n * yo.k - cy) * f - PISO; // a qué altura del farol cae un punto suyo
+              return f > 0.1 && f < 0.992 && Math.abs((x - cx) * uz - (z - cz) * ux) < 0.4 + 9 * yo.k * f && y(9) > 3.7 && y(-44) < 4.9;
+            });
+            if (farol && tapados / total <= PARTE) { tapados = total; quien.set('un farol', 99); }
             const k = `${yo.n}|${cam}`, parte = tapados / total, u = va.get(k) ?? { s: 0, max: 0 };
             u.s = parte > PARTE ? u.s + 1 : 0;
             u.max = parte > PARTE ? Math.max(u.max, parte) : 0;
@@ -90,7 +96,7 @@ try {
     }, { DIAS, HORAS, PARTE, DURA, ratos: mundo === 'remiendo' });
     assert.ok(r.momentos > 15, `${mundo}: ${r.momentos} momentos`);
     for (const x of r.tapan.sort((p, q) => q.s - p.s)) {
-      const dice = `${mundo}, ${x.m} (${x.cuando}): ${x.de} le tapa a ${x.n} el ${Math.round(x.parte * 100)} % de la cara ${x.s} s seguidos, desde la ${x.cam}`;
+      const dice = `${mundo}, ${x.m} (${x.cuando}): ${x.de} le tapa a ${x.n} ${x.de === 'un farol' ? 'la cara o las manos' : `el ${Math.round(x.parte * 100)} % de la cara`} ${x.s} s seguidos, desde la ${x.cam}`;
       if (x.s > SEGUIDOS) malos.push(dice); else if (TODO) console.log(dice);
     }
     console.log(`${mundo}: ${r.momentos} momentos medidos.`);

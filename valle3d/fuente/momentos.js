@@ -392,9 +392,10 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       const enLoSuyo = (v, u) => (u < v.t0 ? 'antes' : !v.via || u > v.T ? 'ahora' : ''), ronda = !w.via && w.b && w.hacia && [2, 5].some((x) => { const q = sitioEn(w.s, w.b, w.T + x); return Math.hypot(q[0] - w.hacia[0], q[1] - w.hacia[1]) > 0.5; });
       if (w.via || ronda) for (let m = w.a ? 0 : Math.ceil((w.t0 - t) * 4); m < (fin - t) * 4; m++) {
         const u = t + m / 4, [x, z] = pasoDe(w, u), suyo = enLoSuyo(w, u);
+        // (669) A quien ya llegó se le sigue mirando mientras dure este camino: el pescador tarda cuarenta segundos en irse, y la fila de la posada ya iba por donde él pasaba.
         for (const h of hechos) {
           if (h.s === w.s || (suyo && (h.siempre || enLoSuyo(h, u) === suyo)) || (!h.b && u > h.T - 0.9) || (!h.a && u < h.t0 + 0.9)) continue;
-          const l = h.pasos[Math.min(m, h.pasos.length - 1)], falta = aire(h.s, w.s) + 0.1 + Math.max(ancho(h.s), ancho(w.s)) - Math.hypot(x - l[0], z - l[1]);
+          const l = (h.pasos[m] ??= pasoDe(h, u)), falta = aire(h.s, w.s) + 0.1 + Math.max(ancho(h.s), ancho(w.s)) - Math.hypot(x - l[0], z - l[1]);
           topa += Math.max(0, falta);
           if (falta > peor) { peor = falta; donde = junto(h.s, l, w.s); con = h; }
         }
