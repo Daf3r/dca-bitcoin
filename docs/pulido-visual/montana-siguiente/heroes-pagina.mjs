@@ -1,8 +1,8 @@
 // Envuelve la sección de los diez héroes (pagina/remendado-osos.html, de la rama claude/bocetos-remendado-osos: solo la sección, sin cabeza) en una página completa, con el estilo de pagina/index.html y un enlace de vuelta.
-//   node heroes-pagina.mjs <sección.html> <salida.html>
+//   node heroes-pagina.mjs <sección.html> <salida.html> [imagen.webp…]     las imágenes que se nombren van dentro del archivo: una página privada admite 512 archivos como mucho
 import { readFile, writeFile } from 'node:fs/promises';
-const [, , de, a] = process.argv, P = new URL('pagina/index.html', import.meta.url);
-const pagina = await readFile(P, 'utf8'), seccion = await readFile(de, 'utf8');
+const [, , de, a, ...dentro] = process.argv, P = new URL('pagina/index.html', import.meta.url);
+const pagina = await readFile(P, 'utf8'), seccion = (await Promise.all(dentro.map(async (f) => [f.split('/').pop(), (await readFile(f)).toString('base64')]))).reduce((t, [n, b]) => t.replaceAll(`img/${n}`, `data:image/webp;base64,${b}`), await readFile(de, 'utf8'));
 const estilo = pagina.match(/<style>[\s\S]*?<\/style>/)[0];
 await writeFile(a, `<!DOCTYPE html>
 <html lang="es">
