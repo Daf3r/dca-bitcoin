@@ -928,7 +928,7 @@ Las otras cinco fiestas, a 1920: de 215 a 239 llamadas. La tarde de lluvia, 236.
 La fluidez con tarjeta gráfica, un iPhone, la tele y la noche entera en movimiento (solo se miraron ocho cuadros de las telas de agosto). El apagón no se miró en imagen: sale de leer el código. Los doce muebles se vieron en la lámina, no dentro de cada guion: al construirlos hay que mirar que ningún oso quede encima.
 
 ## 15. El volcán y el pueblo de teja
-**26 de diciembre de 2026: tres versiones y un pueblo que vale para las tres. Falta que el dueño escoja la montaña.** La C salió de la revisión de las dos primeras y ya va pulida. Todavía sin fiestas, sin paradas y sin orilla. Se construyen con `m-volcan-a`, `m-volcan-b` y `m-volcan-c` (`volcan.mjs`, `montes/volcan-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/v-*.webp`.
+**26 de diciembre de 2026: el dueño escogió la C** (por la sesión del lote 7, que habló con él). La A y la B se conservan. Van hechos la montaña, el pueblo de teja y los once sitios del Modo ambiental; faltan la orilla con sus paradas, las fiestas y el repaso por todos los lados. Se construyen con `m-volcan-a`, `m-volcan-b` y `m-volcan-c` (`volcan.mjs`, `montes/volcan-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/v-*.webp`.
 
 - **A, el volcán que rebosa.** En vez de lava, agua: el cráter está abierto por delante, la laguna turquesa baja en nueve pozas y el camino sube por la pared de adentro. No lleva túnel, porque no le hace falta. Campamentos: el portal del beneficio con su patio de secado (100 mil), los baños de la laguna con muelle y botes (un millón) y el mirador del borde (diez millones).
 - **B, el volcán que florece.** En vez de humo, un bosque de maquilishuats en el cráter, y tres ríos de flores por donde bajaba la lava. El camino zigzaguea entre el cafetal, cruza un tubo de lava de nueve metros y llega por el borde. Campamentos: el patio de secado (100 mil), el cafetín de la boca de lava (un millón) y el balcón del borde (diez millones).
@@ -946,15 +946,37 @@ La fluidez con tarjeta gráfica, un iPhone, la tele y la noche entera en movimie
 | Cara de «Tú» entera, monitor / teléfono | 100 / 100 %, la pulida | 97 / 97 % | 99 / 99 % | 100 / 99 % |
 | Campamentos y meta, de 8 puntos del cuerpo a la vista (monitor) | | 8, 8 y 7 | 8, 8 y 8 | 8, 8 y 8 |
 | Lo más empinado | | 41° | 42° | 41° |
-| Llamadas a 1920, día / noche | 238 / 242 | 239 / 239 | 239 / 239 | 246 / 246 |
-| Triángulos a 1920, día (miles) | 3768 | 3668 | 3683 | 3699 |
+| Llamadas a 1920, día / noche | 238 / 242 | 239 / 239 | 239 / 239 | 244 / 244 |
+| Triángulos a 1920, día (miles) | 3768 | 3668 | 3683 | 3741 |
 | Llamadas en el teléfono, día / noche | 211 / 218 | 209 / 215 | 208 / 214 | 214 / 220 |
-| Triángulos en el teléfono, día (miles) | 3316 | 3216 | 3223 | 3229 |
+| Triángulos en el teléfono, día (miles) | 3316 | 3216 | 3223 | 3259 |
 | Aire bajo las cabinas del teleférico | 0.4 m | 0.1 m | 0.1 m | 1.0 m |
 
 En la B, el tubo cumple la regla de las puertas (`ocultos`): ningún saldo deja a «Tú» adentro.
 
-Las llamadas y los triángulos ya incluyen el pueblo de teja, que cuesta 6 llamadas y unos 30 mil triángulos. Lo pagan los árboles redondos y las matas, con menos caras en lo que no se ve.
+Las cifras de la C son con los once sitios; las de la A y la B, sin ellos. Todas incluyen el pueblo de teja, que cuesta 6 llamadas y unos 30 mil triángulos. Lo pagan los árboles redondos y las matas, con menos caras en lo que no se ve.
+
+### Los once sitios del Modo ambiental
+Son los de la barra, y cada uno tiene que decir en qué mapa se está con solo ese recorte. Están en `volcan-lugares.mjs`, que se aplica nada más a la C; con `SITIOS_DE_HOY=1` se apaga, para comparar. Tomas: `tomas/volcan-sitios.json` (cada sitio, de día y de noche). Fotos: `pagina/img/v-s-*.webp`.
+
+| Sitio | Qué tiene del volcán | Qué sigue como hoy |
+|---|---|---|
+| Plaza | Adoquín de lava con junta de cal, un maquilishuat y sus pétalos en el suelo, quiosco de teja. **Cámara nueva**, para que entren el patio y quien rastrilla | Las casas, la iglesia, la fuente, la gente |
+| Escuela | Zócalo de lava, paredes pintadas (cafetal, flores, torogoz), puertas turquesa, buganvilia y cinco muritos con flores en la loma (`ANDENES`) | El mural, los lápices, la campana, las rayitas de la puerta |
+| «Tú» | Nada nuevo: ya era del volcán | «Tú» y su cámara |
+| Cumbre | **Cámara nueva**: los tres, la laguna y la bandera. Con la de hoy los osos no salían | Los tres y su sitio |
+| Cueva | Basalto tibio, agua turquesa que alumbra las paredes, raíces del techo, helechos | La forma, los cristales, quien lleva el farol |
+| Milpa | Un cafetal con guineos, tapial de lava y canastos; sin espantapájaros | El lugar, las fechas y quien la trabaja |
+| Laguna | La última poza: turquesa, con un brillo leve de noche; orilla de cal, lava y heliconias | El muelle, el bote, los patos, el puentecito |
+| Playa | Arena negra, columnas de basalto y dos charcas de marea | Las palmeras, el ranchito, el bote |
+| Tren | Viaducto de lava, estación de teja y dos vagones de sacos | La máquina, el vagón de pasajeros, la vía, el horario |
+| Girar | Conos al fondo y, por detrás, una lengua de lava vieja entre farallones | El recorrido de la cámara |
+| Maqueta | El corte: ceniza, tierra de café, basalto en columnas y una veta de lava que de noche se enciende | La mesa y la madera |
+
+- **El cafetal usa las etapas de la milpa de hoy**: siembra, el almácigo; jilote, la flor blanca; doblada, los granos pintones; tapisca, el corte; rastrojo, rojo. No cambia ninguna fecha. En la vida real el café florece con las primeras lluvias, y si se quiere así hay que mover ese calendario.
+- **Lo que pesa.** Ningún sitio pasa de 227 llamadas ni de 3465 mil triángulos. La portada con el cafetal crecido llega a 257 llamadas y 3914 mil triángulos; hoy, con la milpa crecida, son 245 y 4217. Dentro de la app son 27 KB más de código que hoy.
+- **Lo que les critico.** La cueva se ve igual de día y de noche, como hoy. El cafetal, de noche, queda muy oscuro. La veta de la maqueta casi no se ve de lejos. A la izquierda de la escuela todavía hay mucho césped solo.
+- **Sin comprobar.** Dónde se paran los niños que pintan el mural y por dónde andan los animales sueltos, contra los muritos nuevos; la gente de la estación, contra los sacos; los once sitios con lluvia.
 
 ### Lo que le critico a cada una
 - **C.** Los pétalos caen igual todo el año. El patio del cerro sin surcos ni lonas, los bordes que de noche parecían témpanos, los bejucos, el puente, los dos metros en que se escondía «Tú», la cueva, las pozas parejas y la luz verde de la pared, que se le criticaban, ya están corregidos.
@@ -962,7 +984,7 @@ Las llamadas y los triángulos ya incluyen el pueblo de teja, que cuesta 6 llama
 - **B.** Si después viene la ceiba, son dos mapas con copa arriba: aquí tiene que leerse siempre como bosque, con varios troncos. El zigzag del frente recuerda al de hoy. El cafetín se ve chico en el teléfono. De noche el bosque se apaga. El labio de la boca de lava termina en dos picos, abajo, que hay que enterrar.
 - **Las dos.** La bandera de 100 mil no va contra el cielo: está al pie de las terrazas y el cafetal le queda detrás. Las otras dos, sí.
 
-**Elegiría la C.** Es la única que en negro se lee como un cráter con árboles, de día manda el agua, de noche la laguna alumbra la pared, y es de aquí: el maquilishuat es el árbol nacional. Antes de tenerla, elegía la B.
+**Por qué la C.** Es la única que en negro se lee como un cráter con árboles, de día manda el agua, de noche la laguna alumbra la pared, y es de aquí: el maquilishuat es el árbol nacional. Antes de tenerla, elegía la B.
 
 **Decidido:** el maquilishuat está rosado todo el año, porque es lo que hace reconocible al mapa. De febrero a abril, que es cuando florece de verdad, caen más pétalos (falta hacerlo: hoy el boceto suelta los mismos siempre).
 
@@ -976,7 +998,7 @@ Son las casas, los lugares y los oficios de hoy, sin mover nada de la plaza (`mo
 
 **Nadie tapado.** Se miró la portada en doce momentos (el día corriente cada seis segundos, la clase, el mercado, la siesta, los trompos y la Cruz). Quien rastrilla quedó en el primer cuadro del patio, porque en los otros tapaba la fuente o a los niños que corren. Si un momento de la plaza pone a alguien justo detrás, no sale.
 
-**Para el lote que lo construya:** el momento «cafe» (enero y febrero, por la mañana) pone los petates en medio de la plaza; aquí tiene que irse al patio. En el teléfono, el patio queda detrás de los botones de abajo: se ve al ir a la plaza. Falta un maquilishuat en la plaza y la poza de baños en la orilla, que van cuando se escoja la montaña.
+**Para el lote que lo construya:** el momento «cafe» (enero y febrero, por la mañana) pone los petates en medio de la plaza; aquí tiene que irse al patio. En el teléfono, el patio queda detrás de los botones de abajo: se ve al ir a la plaza. El maquilishuat de la plaza ya está; falta la poza de baños en la orilla.
 
 ### Lo que se midió y lo que no
 - El globo de los paseos chocaba con la bandera y pasaba a un metro del portal: se corrió la bandera y su vuelta se abre hacia el pueblo. Ahora le quedan 7 m o más.
@@ -984,11 +1006,17 @@ Son las casas, los lugares y los oficios de hoy, sin mover nada de la plaza (`mo
 - «Tú» se miró de cerca en seis alturas, y el agua y los pétalos en una tira de cuatro cuadros.
 - La C, con su pueblo, se miró dentro de la app a 1920 y a 390, a las 9:30, con un saldo de ejemplo. Ahí se corrieron los rótulos: el de un millón cruzaba la cara de «Tú», el de 100 mil pisaba el techo del beneficio, el de 2,500 caía sobre el camino y, en el teléfono, el de diez millones tapaba la bandera (`RETULOS`, en `volcan.mjs`).
 - Quien rastrilla se miró en una tira de ocho cuadros, de frente y de lado, y por seis lados, igual que el patio, las pilas y el portal. El patio, también de noche y con lluvia.
-- **Lo que cuesta la C dentro de la app**, con el pueblo (`corre.mjs hoy m-volcan-c`, antes de los tres últimos retoques): 23 KB más de código. Por cuadro, con sombras, 2.16 millones de triángulos a 1920 (hoy, 2.17) y 1.82 en el teléfono (hoy, 1.83). Las formas ocupan 4.5 MB más (47.6 contra 43.1).
+- **Lo que cuesta la C dentro de la app**, con el pueblo (`corre.mjs hoy m-volcan-c`, antes de los once sitios; falta repetirlo): 23 KB más de código, y 27 con los sitios. Por cuadro, con sombras, 2.16 millones de triángulos a 1920 (hoy, 2.17) y 1.82 en el teléfono (hoy, 1.83). Las formas ocupan 4.5 MB más (47.6 contra 43.1).
 - **Sin comprobar**: la fluidez, un iPhone y la tele; de la A y la B, tampoco la app; la lluvia se miró solo en el pueblo.
 
 ## 16. La ceiba
-**26 de diciembre de 2026: dos composiciones, por escoger.** Es el cuarto mapa. Solo está la montaña: el pueblo, las fiestas, las paradas y la orilla van después de escoger. Se construyen con `m-ceiba-a` y `m-ceiba-b` (`ceiba.mjs`, `montes/ceiba-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/c-*.webp`.
+**26 de diciembre de 2026: el dueño escogió la A** (por la sesión del lote 7). La B se conserva. Es el cuarto mapa y **está en pausa**: se retoma cuando estén el volcán completo y los tres hermanos. Solo está la montaña; faltan el pueblo, los once sitios, las fiestas, las paradas y la orilla. Se construyen con `m-ceiba-a` y `m-ceiba-b` (`ceiba.mjs`, `montes/ceiba-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/c-*.webp`.
+
+**Al retomarla, primero esto:**
+1. **La copa le queda chica al tronco.** De lejos parece un tocón con matas. La ceiba se reconoce por su copa ancha y plana, como un paraguas: que suba por detrás de la cumbre y vuele más a los lados, sin tapar el camino ni las banderas.
+2. **El hueco está vacío de día.** Puertas, repisas, una escalera de caracol, alguien asomado: que se vea que ahí se vive.
+3. **La casa del algodón de la B** pasa a la A, puesta en una raíz, para sacar los 100 mil del suelo.
+4. **El prado de abajo**, con raíces que salen de la tierra y sombra moteada. Hoy es el del valle.
 
 El reino lleva un árbol arriba y el volcán, cinco en el borde. Por eso aquí no hay cerro: **la montaña es el árbol**. Las raíces son la falda, el tronco es la pared y las ramas, las terrazas.
 
@@ -1016,7 +1044,7 @@ El cuerpo va cocido (`node cuece.mjs ceiba-a 0.08`): de 74 mil triángulos queda
 - **B.** El camino va de lado a lado, como en la montaña de hoy. La primera rama, con las raíces que la sostienen, recuerda a un puente. De noche se prende menos que la A. El nido de arriba se ve chico en el teléfono. De cerca, el algodón de los canastos parece piedra blanca.
 - **Las dos.** La corteza es clara para que se lea; una ceiba joven es más verde y lleva espinas en el tronco, y eso podría ser su detalle propio.
 
-**Elegiría la A.** Es la que más se siente ceiba: las raíces son la montaña, se sube por dentro sin dejar de verse, y de noche el árbol entero es un farol. Le pasaría la casa del algodón de la B, puesta en una raíz, para sacar los 100 mil del suelo.
+**Por qué la A.** Es la que más se siente ceiba: las raíces son la montaña, se sube por dentro sin dejar de verse, y de noche el árbol entero es un farol. Le pasaría la casa del algodón de la B, puesta en una raíz, para sacar los 100 mil del suelo.
 
 ### Lo que se midió y lo que no
 - «Tú» se miró en seis puntos de cada camino a 1920 y en dos a 390. La primera subida de la A era un caracol y la vuelta de arriba le tapaba la cara a la de abajo (87 %); con las tres rampas quedó en 99 %.
