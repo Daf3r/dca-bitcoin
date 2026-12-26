@@ -1,6 +1,6 @@
 // Las pruebas sueltas de las expediciones y los campamentos, repartidas. **Aquí, y no en el flujo de GitHub, se apunta cada prueba nueva.**
 //
-// Uso: node tests/expediciones.mjs 2/7          la segunda de siete partes (así corren en el CI)
+// Uso: node tests/expediciones.mjs 2/9          la segunda de nueve partes (así corren en el CI)
 //      node tests/expediciones.mjs reparto/5    qué lleva cada parte y cuánto tarda, sin correr nada
 //      node tests/expediciones.mjs calculos     las que no abren un navegador, varias a la vez
 //      node tests/expediciones.mjs valle_3d catorce_osos    solo esas
@@ -75,7 +75,7 @@ if (parte) {
   van = mia.van;
   console.log(`Parte ${pide[0]}: ${van.length} de ${Object.keys(NAVEGADOR).length} pruebas, unos ${Math.round(mia.s / 60)} min.`);
 } else if (pide[0] === 'calculos') [van, aLaVez] = [CALCULOS, os.availableParallelism()];
-else if (!pide.length) throw new Error('Di qué correr: 2/7, reparto/7, calculos o el nombre de una prueba');
+else if (!pide.length) throw new Error('Di qué correr: 2/9, reparto/9, calculos o el nombre de una prueba');
 
 fs.mkdirSync(REGISTROS, { recursive: true });
 const malas = [], empieza = Date.now();
