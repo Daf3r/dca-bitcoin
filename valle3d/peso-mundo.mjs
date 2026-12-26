@@ -45,9 +45,8 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
       v.ponOrilla({ lugares: LUGARES, tu, traje: 'faro', banderines: [tu - 2.6] }); v.ve('orilla', 0); v.orilla.prepara();
       for (let i = 0; i < 2; i++) { v.cuadro({ t: 40 + i }); anota('orilla', l.id); }
     }
-    v.ve('maqueta', 0);
-    for (let i = 0; i < 2; i++) { v.cuadro({ t: 43 + i }); anota('maqueta', ''); }
   }
+  if (!solo) for (let i = 0; i < 2; i++) { v.cuadro({ t: 43 + i, mesa: true }); anota('maqueta', ''); }
   let bytes = 0; e.traverse((o) => { if (o.geometry) formas.add(o.geometry); });
   for (const g of formas) for (const q of [...Object.values(g.attributes), g.index]) bytes += (q?.array ?? q?.data?.array)?.byteLength ?? 0;
   v.destruye();

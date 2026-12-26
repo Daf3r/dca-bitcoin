@@ -13,6 +13,24 @@ Los demás: [milpa, laguna, playa y cueva](../pulido-visual/663/lugares-2.webp),
 - **La cueva** es el forro de la capa. Los triángulos naranja sueltos que parecían basura son ahora costuras: cada una con su hilo, y las puntadas parejas a los dos lados.
 - **La escuela**, con la cámara un poco más cerca: el mural se lee y los tres portales siguen ahí.
 
+## Lo que pesa cada uno
+En la foto a 1920 × 1080, un día corriente y con todo al máximo, junto al mismo encuadre del valle de siempre. Solo pesan más la cueva, por sus costuras, y la maqueta.
+
+| Llamadas y millones de triángulos | Día, aquí | Día, el valle | Noche, aquí | Noche, el valle |
+|---|---|---|---|---|
+| El pueblo | 176 y 2.47 | 194 y 2.87 | 186 y 2.47 | 204 y 2.87 |
+| Plaza | 177 y 2.45 | 194 y 2.80 | 187 y 2.45 | 204 y 2.80 |
+| Escuela | 146 y 2.06 | 158 y 2.34 | 156 y 2.06 | 168 y 2.34 |
+| «Tú» | 118 y 1.62 | 145 y 2.24 | 128 y 1.62 | 155 y 2.24 |
+| Cumbre | 132 y 1.94 | 142 y 2.19 | 142 y 1.94 | 152 y 2.19 |
+| Milpa | 167 y 2.49 | 183 y 2.78 | 172 y 2.42 | 187 y 2.70 |
+| Laguna | 161 y 2.29 | 179 y 2.60 | 168 y 2.20 | 186 y 2.52 |
+| Playa | 118 y 1.73 | 128 y 2.04 | 128 y 1.73 | 138 y 2.04 |
+| Tren | 138 y 2.06 | 154 y 2.40 | 148 y 2.06 | 164 y 2.40 |
+| Cueva | 9 y 0.08 | 7 y 0.03 | 9 y 0.08 | 7 y 0.03 |
+| Recorrido | 204 y 2.84 | 221 y 3.26 | 208 y 2.72 | 225 y 3.14 |
+| Maqueta | 212 y 2.98 | 209 y 2.90 | 217 y 2.86 | 214 y 2.77 |
+
 ## La montaña ya viene hecha
 La app bajaba `remiendo.bin` y **no lo usaba**: esculpía la capa y las manos en el aparato, cada vez que se abría. Venía así desde el 661. Ahora usa la malla cocinada, y además va más simple:
 

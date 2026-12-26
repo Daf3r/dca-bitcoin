@@ -39,7 +39,9 @@ Hay dos medidas, siempre junto al valle de siempre en la misma fecha. **Funciona
 | 390, Nochebuena | 182 y 0.94 | 202 y 1.04 | 226 y 2.59 | 250 y 3.06 |
 | 390, agosto con el pueblo lleno | 163 y 1.58 | 182 y 1.50 | 208 y 3.40 | 235 y 3.87 |
 
-La mayor diferencia, funcionando, es de un 5 % en agosto con el pueblo lleno y en el teléfono. **Con el pueblo de hoy, la foto no pasa de 3.45 M ni de 287 llamadas** en ninguna fecha ni pantalla, tampoco en la orilla (el valle llega ahí a 4.14 M) ni en la maqueta. Con el pueblo lleno los dos mapas pasan de 3.6 M en la foto, y este siempre queda por debajo del valle.
+La mayor diferencia, funcionando, es de un 5 % en agosto con el pueblo lleno y en el teléfono. **Con el pueblo de hoy, la foto no pasa de 3.45 M ni de 287 llamadas** en ninguna fecha ni pantalla, tampoco en la orilla (el valle llega ahí a 4.14 M) ni en la maqueta. Con el pueblo lleno los dos mapas pasan de 3.6 M en la foto. En la portada, este queda siempre por debajo del valle; **sobre la mesa, no**: la maqueta lo pasa por hasta un 2 % (en agosto, 4.18 M contra 4.10; en los farolitos, 4.05 contra 3.97). Nochebuena es la más pesada, igual en los dos: 4.42.
+
+`peso-mundo.mjs` no medía la maqueta hasta el cierre de este PR: `cuadro()` saca el valle de la mesa si no se le pide `mesa: true`, y lo que salía era otra vez la portada. Ya la mide, también con el pueblo lleno.
 
 **Se descargan 116 KB más** que en el valle de siempre, con la orilla dentro (tope, 120; lo cuida `tests/la_malla.mjs`).
 
