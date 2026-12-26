@@ -27,8 +27,10 @@ export function rodar({ P, marco, margen, pie, alApagar }) {
   // El primer día, la plaza está en lo suyo de esa fecha y se queda así hasta que se abre la cámara: subiendo no se ve.
   const plaza = (() => { const { turno, anio, teleferico } = otroDia(P.desde, 9); return { turno, anio, teleferico, animo: '', meta: '', fauna: '', animal: '', tiempo: CALMA }; })();
   let datos = { ...plaza, ...temporada(P.desde) }, puesta = clave(datos), vista = P.desde, hoy = false, cambio = 0, v = null;
+  // (684) Pasan años en un minuto: los tres hermanos se quedan en su cumbre toda la película, también al final, para que no cambien de sitio a la vista. Al cerrar ya están en lo de hoy.
+  const deHoy = () => ({ ...hoyDelValle(), hermanos: null });
   const mide = new ResizeObserver(() => v?.mide());
-  v = mudar({ marco, pie, margen, dia: () => (hoy ? hoyDelValle() : datos), alApagar: () => { mide.disconnect(); v = null; alApagar(); } });
+  v = mudar({ marco, pie, margen, dia: () => (hoy ? deHoy() : datos), alApagar: () => { mide.disconnect(); v = null; alApagar(); } });
   if (!v) return null;
   mide.observe(marco);
   // La Navidad y lo de la plaza se arman ahora, y no a mitad de camino.
@@ -51,7 +53,7 @@ export function rodar({ P, marco, margen, pie, alApagar }) {
     puesta = c;
     datos = { ...plaza, ...mes };
     // Si «Tú» sigue cerca del pueblo, los vecinos se ven: van andando a lo que toca hoy.
-    v.ponDia({ ...(hoy ? hoyDelValle() : datos), deUna: altitud(x.sats, esc) > 0.3 });
+    v.ponDia({ ...(hoy ? deHoy() : datos), deUna: altitud(x.sats, esc) > 0.3 });
   }
   return {
     ms: reloj.ms, diaEn: reloj.diaEn, msDe: reloj.msDe, pon,
