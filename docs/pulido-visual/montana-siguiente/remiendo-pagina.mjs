@@ -22,7 +22,7 @@ ${foto('tarde', 1920, 1080, 'La misma portada al atardecer.', '<b>Al atardecer</
 ${foto('lluvia', 1920, 1080, 'La misma portada con lluvia.', '<b>Con lluvia</b>El otro mundo casi se borra. Me gusta: con mal tiempo no se ve lejos.')}
 </div>
 ${bloque('Dentro de la app', 'Con un saldo inventado. El número nunca toca la montaña.', `<div class="r-app">
-${foto('app-dia', 1920, 1080, 'La app a 1920, de día.', '<b>El monitor</b>La última etiqueta queda cerca del aro del cielo.')}
+${foto('app-dia', 1920, 1080, 'La app a 1920, de día.', '<b>El monitor y el teléfono</b>Corrí las etiquetas: la de 100k tapaba su bandera y la de 1M, a «Tú».')}
 ${foto('app-noche', 1920, 1080, 'La app a 1920, de noche.')}
 ${foto('app-tel', 780, 1688, 'La app en el teléfono, de día.')}
 ${foto('app-tel-n', 780, 1688, 'La app en el teléfono, de noche.')}

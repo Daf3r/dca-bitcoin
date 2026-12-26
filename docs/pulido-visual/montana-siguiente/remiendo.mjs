@@ -1,9 +1,9 @@
 // «El mundo remendado». `m-remiendo-a`: la capa, un rey de hierro cuya capa es una colcha de mundos.
 import { orillaDelRemiendo } from './remiendo-orilla.mjs';
 import { CABLE, RETULOS } from './volcan.mjs';
-/** Los rótulos: 1M, a la derecha de la mano; 100k, a la derecha de su bandera; y la próxima etapa no cae sobre la máscara ni sobre los tres. */
+/** Los rótulos: 1M, a la derecha de «Tú», arriba, contra lo oscuro del otro mundo; 100k, a la derecha de su bandera, sin taparla (el largo de la cifra va en píxeles); y la próxima etapa no cae sobre la máscara ni sobre los tres. */
 const ROTULOS = (cambia) => RETULOS(cambia, { millon: '13.4, 4.2', cien: '10.4, 6.6', estorba: ".concat(Array.from({ length: 120 }, (_, i) => enPantalla(new T.Vector3(12 + (i % 12) * 2, 39 + Math.floor(i / 12) * 1.6, 8), 0, 0)))",
-  enTel: "if (an < 600 && k === 'cima') { const r = enPantalla(p, -3.4, 6.4); return [r[0], r[1]]; }\n    if (an < 600 && k === 'c1M') { const r = enPantalla(p, 3, 14.6); return [an - 8, r[1]]; }" });
+  enTel: "if (an < 600 && k === 'cima') { const r = enPantalla(p, -3.4, 6.4); return [r[0], r[1]]; }\n    if (an < 600 && k === 'c1M') { const r = enPantalla(p, 3, 14.6); return [an - 8, r[1]]; }\n    if (k === 'c1M') { const r = enPantalla(p, 12.2, 9.2); return [Math.min(an - 8, r[0] + 97), r[1]]; }\n    if (k === 'c100k') { const r = enPantalla(p, 9.2, 6.2); return [r[0] + 80, r[1]]; }" });
 const PIEDRA = { losa: ['#efe4cc', '#e0d2b2', '#f8efdc', '#d3c49f'], grada: ['#e0d2b2', '#d3c49f'], muro: ['#8b9a90', '#75857c', '#a0ada2', '#62716a'], muroPie: '#2c4a3c', bordillo: ['#fbf4e2', '#e9dcbc'], canto: { tonos: ['#fbf4e2', '#dccfae', '#b9b094'], cubre: 0.4, alto: 0.24 }, fin: 0, musgo: ['#4f9a5f', '#6fb574', '#3d8450'], mata: ['#3f9a5f', '#6fc07a', '#2f8048'], hastaMata: 12 };
 /** El velo de luz del aro del tren: otra agua, que gira despacio, con chispas en la orilla. Una llamada. */
 const LUZ_DEL_ARO = `function luzDelAro() {

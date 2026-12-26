@@ -1280,7 +1280,7 @@ Está en `montes/remiendo-cielo.js: OTRO`. Mide 13 m de radio con «Tú» al pie
 
 ### Qué cambia en el teléfono
 - La cámara es la de hoy, desde la izquierda y más alta. «Tú» se ve en el 99 % del camino; se esconde de los 148 a los 151 m, detrás de la mano.
-- Los rótulos: el de 1M va arriba, pegado a la derecha, y el de la cima, a la derecha del asta. A 320 el de la cima se esconde antes que pisar el saldo, como hoy.
+- Los rótulos, en los dos tamaños (`remiendo.mjs: ROTULOS`): el de 100k, a la derecha de su bandera, sin taparla; en el monitor, el de 1M, a la derecha de «Tú» y contra lo oscuro del otro mundo. En el teléfono, el de 1M va arriba, pegado a la derecha, y el de la cima, a la derecha del asta. A 320 el de la cima se esconde antes que pisar el saldo, como hoy.
 - La versión ligera de la app ya alcanza. No quita los campamentos, los diez, el hilo ni la bandera.
 - **Por mirar en un aparato de verdad**: las hebras altas de las nubes, que en la pantalla chica se ven delgadas, y la máscara a 90 puntos de ancho.
 
