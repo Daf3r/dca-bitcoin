@@ -42,6 +42,7 @@ const guion = (await readFile(join(valle, `${estudio}.mjs`), 'utf8'))
   .replace('pon(g, c.p); }', 'pon(g, c.p); g.position.y += c.sube ?? 0; }')
   .replace('  reparte(reparto);\n', (l) => `${l}  if (lugar) { const l = [], p = new T.Vector3(); armado.e.traverse((o) => { if (o.userData.tu) l.push([o, Math.abs(o.parent.getWorldPosition(p).x - (q.p[0] + q.o[0]) / 2)]); }); l.sort((a, b) => a[1] - b[1]); l.forEach(([o], i) => { o.visible = i === 0; }); }\n`) // un solo «Tú»: el del lugar que se mira
   .replace('o.obj.rotation.y = q.ry ?? 0;', "o.obj.rotation.set(q.rx ?? 0, q.ry ?? 0, q.rz ?? 0, 'YXZ');")
+  .replace('minify: true', process.env.CLARO ? 'minify: false' : 'minify: true') // CLARO=1: sin apretar, para leer en qué función falló algo
   .replace(/chromium\.launch\(\{/, "chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium',");
 const mide = process.env.MIDE ? guion.replace('window.toma = (', 'window.llamadas = () => v.info;\nwindow.toma = (').replace('else await guarda(nombre, url);', "else await guarda(nombre, url);\n    { const { calls, triangles } = await p.evaluate(() => window.llamadas()); console.log(nombre, calls, 'llamadas', Math.round(triangles / 1000), 'mil triángulos'); }") : guion;
 // CHOCA=1: en qué momento del gesto «Tú» toca algo fijo de su parada (ceiba-paradas.mjs).
@@ -84,7 +85,11 @@ const CAMINOS = `window.caminos = () => { const { e } = armado, l = [], v = [new
 const conCaminos = process.env.CAMINOS ? conPies.replace('window.toma = (', () => `${CAMINOS}\nwindow.toma = (`).replace('  reparte(reparto);\n', '  window.susEstorbos = reparto.estorbos; window.susTramos = reparto.tramos;\n  reparte(reparto);\n').replace('else await guarda(nombre, url);', "else { const [q, d] = await p.evaluate(() => window.caminos()); console.log(q + ' ' + JSON.stringify(d)); }") : conPies;
 // En una toma, `ve`: la vista o el paseo de la app desde donde se mira (cumbre, tu, letrero, teleferico, globo…) y `lleva`, cuántos segundos después de pedirla.
 const conVistas = conCaminos.replace('  v.cuadro(q);\n', "  window.enMetros = q.enMetros ?? -1;\n  window.llegaHace = q.llegaHace;\n  window.gatoVa = q.gatoVa && ((r) => Number(r >= q.gatoVa[0] && r < q.gatoVa[1]));\n  if (q.gatoVa) { const dt = 1 / 15, n = Math.round((q.lleva ?? 0) / dt); v.ponDia({}); v.cuadro({ ...q, dt: 0, ver: false }); for (let i = 1; i <= n; i++) v.cuadro({ ...q, t: q.t + i * dt, dt, ver: false }); v.cuadro({ ...q, t: q.t + n * dt }); } else if (q.ve) { const dt = 1 / 15, n = Math.round((q.lleva ?? 6) / dt); v.cuadro({ ...q, dt: 0, ver: false }); v.ve(q.ve); for (let i = 1; i <= n; i++) v.cuadro({ ...q, t: q.t + i * dt, dt, ver: false, vuela: true }); v.cuadro({ ...q, t: q.t + n * dt, vuela: true }); } else v.cuadro(q);\n");
+// TOCA='1330,470;900,600': qué punto del mundo se ve en esos pixeles de la foto, para colocar una pieza donde se quiere.
+const TOCA = `window.toca = (l, an, al) => { const { e, cam } = armado, R = new T.Raycaster(); R.layers.enableAll(); const s = []; e.traverseVisible((o) => { if (o.isMesh && !o.isSkinnedMesh && !(o.material.transparent && !(o.material.opacity > 0.9))) s.push(o); });
+  return l.map(([x, y]) => { R.setFromCamera(new T.Vector2((x / an) * 2 - 1, 1 - (y / al) * 2), cam); const h = R.intersectObjects(s, false)[0]; return [x, y, ...(h ? h.point.toArray().map((v) => Math.round(v * 10) / 10) : ['cielo'])].join(' '); }); };`;
+const conToca = process.env.TOCA ? conVistas.replace('window.toma = (', () => `${TOCA}\nwindow.toma = (`).replace('else await guarda(nombre, url);', `else await guarda(nombre, url);\n    console.log((await p.evaluate((l) => window.toca(l, ${process.env.TOCA_EN ?? '1920, 1080'}), ${JSON.stringify(process.env.TOCA.split(';').map((q) => q.split(',').map(Number)))})).join('\\n'));`) : conVistas;
 const paso = join(valle, `.boceto-${process.pid}.mjs`);
-await writeFile(paso, conVistas);
+await writeFile(paso, conToca);
 process.argv = [process.argv[0], paso, resolve(lista), resolve(carpeta)];
 try { await import(pathToFileURL(paso)); } finally { await rm(paso, { force: true }); }
