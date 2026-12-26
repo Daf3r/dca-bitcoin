@@ -68,7 +68,8 @@ export function fotoFija(host, { techo }) {
     enPortada: true, suelto: true, plantaPoste() {},
     proyecta: (q) => { if (q !== 'tu' && q !== 'punto') return px(cual.puntos[q]); const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]); return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b]; },
     enAltitud: (q, dx = 0, dy = 0) => { const [x, y, k] = enMetro(metro(q)), [a, b] = px([x, y]); return [a + ancho(k) * dx, b - ancho(k) * dy]; },
-    caja: (q) => { const c = q === 'osos' ? cual.osos[0] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
+    // El globero, de la gorra a la barbilla, en la foto de pie: el letrero no le va encima (rotulos-3d.js: letreroAlPie).
+    caja: (q) => { const c = q === 'osos' ? cual.osos[0] : q === 'globero' ? [722, 788, 782, 822] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
     cajasOsos: () => cual.osos.map((c) => [...px(c.slice(0, 2)), ...px(c.slice(2))]),
   };
   mide();

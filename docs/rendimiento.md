@@ -129,3 +129,6 @@ Detalle y cifras: [campamentos/473-el-valle-ligero-del-telefono.md](campamentos/
 ## Un solo bucle en el valle en 3D (campamento 649, 25 dic 2026)
 - **Cada cuadro se pinta una vez.** Un cuadro se pide siempre con `montar.js: pide`, que solo deja uno pendiente; pintar a mano con otro ya pedido dejaba dos bucles, y la computadora y la tele trabajaban el doble. Lo vigila `tests/tele_3d.mjs`.
 - Para medir nuestro código sin tarjeta gráfica se anulan los `draw…` de WebGL2: aquí dibujar por software cuesta unos dos segundos por cuadro y tapa todo lo demás.
+
+## La sombra ligera (campamento 690, 26 dic 2026)
+- **Lo que mide menos de 40 cm no se dibuja otra vez para la sombra**: entre 140 y 240 mil triángulos menos al abrir, en los tres mapas y en cualquier tamaño, con las mismas llamadas. La marca (`userData.grandes`) viaja con la malla cuando se junta o se simplifica. Lo vigila `tests/sombra_ligera.mjs`; medidas, en [690](campamentos/690-la-sombra-ligera.md).

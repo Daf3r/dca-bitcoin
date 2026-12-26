@@ -20,5 +20,5 @@ export function maguey() {
     m.tubo([[X * 0.1, 0, Z * 0.1], [X * h, Y * h, Z * h]], 0.03, '#7f9f78', { n: 4, tramos: 1, tapas: false });
     for (let k = 0; k < 3; k++) m.pon(new T.OctahedronGeometry(0.115 - k * 0.022, 0), ['#8f7ad0', '#a58be0', '#7763ba'][(i + k) % 3], { x: X * (h + k * 0.15), y: Y * (h + k * 0.15), z: Z * (h + k * 0.15), sy: 1.5 });
   }
-  return m.geometria();
+  return m.geometria(0.3); // (690) casi todo es menudo: a las flores se les deja la sombra
 }

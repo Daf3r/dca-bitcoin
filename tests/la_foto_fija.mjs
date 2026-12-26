@@ -50,6 +50,21 @@ try {
     await q.foto(`fija-${width}-${efectos}`);
     await q.cerrar();
   }
+
+  // ── El letrero de la parada, en vertical: por debajo del saldo, dentro de la escena y sin taparle la cara al globero. También en «Todo junto», que no tiene barra y lo sacaba por arriba ──
+  for (const [width, height, pestanas] of /** @type {[number, number, string][]} */ ([[390, 844, ''], [390, 844, 'todo'], [430, 932, 'todo'], [390, 664, 'todo'], [320, 640, ''], [320, 640, 'todo'], [360, 640, ''], [360, 640, 'todo'], [360, 780, ''], [375, 667, ''], [768, 1024, 'todo'], [820, 1180, '']])) {
+    const donde = `${width}×${height} ${pestanas}`, q = await abre(url, { width, height, hora: 12, config: pestanas ? { pestanas } : {} });
+    const v = await q.p.evaluate(() => {
+      const caja = (/** @type {Element} */ e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, letrero = /** @type {HTMLElement} */ (document.getElementById('m-parada'));
+      return { letras: caja(letrero.children[0]), poste: caja(letrero.children[1]), plaza: caja(/** @type {Element} */ (document.getElementById('m-pueblo'))), saldo: caja(/** @type {Element} */ (document.getElementById('s-valor'))), anotar: caja(/** @type {Element} */ (document.getElementById('anotar'))), foto: caja(/** @type {Element} */ (document.querySelector('.ff-luz'))) };
+    });
+    for (const [n, k] of /** @type {[string, number[]][]} */ ([['las letras', v.letras], ['el poste', v.poste], ['el botón de la plaza', v.plaza]])) assert.ok(k[2] === k[0] || k[0] >= 0 && k[2] <= width && k[1] > v.saldo[3] && k[3] <= height, `${donde}: ${n}, dentro de la escena (${k.map(Math.round)})`);
+    assert.ok(v.letras[3] <= v.anotar[1] + 1 || v.letras[0] >= v.anotar[2] || !pestanas, `${donde}: «Anotar» no tapa las letras`);
+    // La cara del globero, en la foto de pie: de 72.2 a 78.2 % de ancho y de 79.6 a 82 % de alto.
+    const [x0, y0, x1, y1] = v.foto, cara = [x0 + 0.722 * (x1 - x0), y0 + 0.796 * (y1 - y0), x0 + 0.782 * (x1 - x0), y0 + 0.82 * (y1 - y0)];
+    for (const k of [v.poste, v.letras]) assert.ok(k[2] <= cara[0] || k[0] >= cara[2] || k[3] <= cara[1] || k[1] >= cara[3], `${donde}: el letrero no le tapa la cara al globero (${k.map(Math.round)} y ${cara.map(Math.round)})`);
+    await q.cerrar();
+  }
   const pesa = Number((await fetch(`${url}/foto-espera-dia.webp`)).headers.get('content-length'));
   assert.equal(pesa, statSync(`${raiz}/app/static/reino/foto-espera-dia.webp`).size, 'la foto es la del reino');
 
