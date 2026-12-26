@@ -132,6 +132,31 @@ Aprobada por el dueño: se mejora por dentro. **Su silueta, su cumbre y su bande
 | Las de receta | 0 | 0 |
 | **Hasta un bitcoin** | **6.5** | **9** |
 
+### Dos ahorros que sirven para todos los mapas
+Salieron del volcán, pero no tienen nada suyo. Medidos en vivo, en una copia de la app (`corre.mjs`), un día corriente; «al abrir» es antes de que la app simplifique lo lejano, y «ya abierta», después.
+
+**1. La sombra ligera** (`sombra-ligera.mjs`; toca `util.js`, `detalle.js` y un renglón de `pueblo.js`). Lo que mide menos de 40 cm, o menos de 17 unidades en un oso, se dibuja igual, pero no se vuelve a dibujar para la sombra: un botón, un geranio, el relieve de una teja. No suma mallas ni llamadas.
+
+| Triángulos, en millones | El valle de hoy | Con la sombra ligera | El volcán sin ella | El volcán con ella |
+|---|---|---|---|---|
+| 1920, al abrir / ya abierta | 3.35 / 2.17 | 3.15 / 2.06 | 3.42 / 2.24 | 3.17 / 2.10 |
+| 390, al abrir / ya abierta | 2.80 / 1.83 | 2.60 / 1.73 | 2.77 / 1.91 | 2.55 / 1.78 |
+| 844 × 390, al abrir / ya abierta | 3.21 / 1.97 | 3.01 / 1.87 | 3.17 / 1.99 | 2.94 / 1.86 |
+
+En el valle de hoy son unos 200 mil menos al abrir y 100 mil después, en cualquier tamaño. En el volcán ahorra un poco más, porque ahí las matas y los árboles redondos hacen la sombra solo con sus bolas grandes (`sinSombra`, en `COPAS`): se ve igual. **La parte de `detalle.js` no se puede dejar fuera**: sin ella, el ahorro se pierde en cuanto la app cambia lo lejano por su forma simplificada. Por eso las medidas anteriores solo lo veían en foto. Para comparar: `corre.mjs hoy siempre+s`, y `SOMBRA_DE_HOY=1` en el volcán.
+
+**2. Lo que está detrás del cerro no se dibuja de frente** (un `T.LOD` con su propio `update`, como en `montes/volcan-espalda.js`). Lo de atrás va en dos grupos: lo que el cerro tapa, que se enseña solo cuando la cámara pasó para ese lado, y lo que asoma por el filo, que está siempre. El `update` mira dónde está la cámara, no a qué distancia.
+
+| La espalda del volcán, ya abierta | Siempre puesta | Con el `T.LOD` |
+|---|---|---|
+| 1920: llamadas / triángulos | 197 / 2.16 M | 185 / 2.10 M |
+| 844 × 390 | 214 / 1.92 M | 202 / 1.86 M |
+| 390 | 177 / 1.83 M | 165 / 1.78 M |
+
+Son 12 llamadas y unos 60 mil triángulos en cada tamaño.
+
+**Cómo se hace sin que nada salga de golpe.** Hay que comprobarlo con números: se saca la misma foto con la espalda escondida y siempre puesta (`ESPALDA_SIEMPRE=1`) desde la portada, los lugares y la vuelta completa, y se restan. En el volcán, la primera versión fallaba: al girar hacia el oriente faltaban los árboles del filo, y en «Tú» también. `asoma()` mira desde diez cámaras si a cada pieza la tapa el terreno, y deja puestas las que no. Ahora la diferencia es cero, o menos de dos puntos por cada diez mil. En la maqueta se ve desde arriba, así que ahí va siempre puesta. Y un detalle que engaña: Three solo esconde con `false`; con `undefined` lo dibuja.
+
 ## 7. Mi recomendación
 1. **El pie igual, y de 8 metros para arriba otra montaña**, con su propia subida. Es lo que las hace distintas sin rehacer el pueblo.
 2. **Prototipar solo los pinares**, en tres vistas: la portada en el monitor, el teléfono y la cumbre. De las otras tres, nada más el contorno en negro con su camino. Si los pinares convencen, el resto sigue el mismo método.
@@ -929,8 +954,8 @@ Las otras cinco fiestas, a 1920: de 215 a 239 llamadas. La tarde de lluvia, 236.
 ### Sin comprobar
 La fluidez con tarjeta gráfica, un iPhone, la tele y la noche entera en movimiento (solo se miraron ocho cuadros de las telas de agosto). El apagón no se miró en imagen: sale de leer el código. Los doce muebles se vieron en la lámina, no dentro de cada guion: al construirlos hay que mirar que ningún oso quede encima.
 
-## 15. El volcán y el pueblo de teja
-**26 de diciembre de 2026: el dueño escogió la C** (por la sesión del lote 7, que habló con él). La A y la B se conservan. Van hechos la montaña, el pueblo de teja, los once sitios del Modo ambiental, la orilla, las seis fiestas y el repaso por todos los lados. Lo que falta está al final del apartado. Se construyen con `m-volcan-a`, `m-volcan-b` y `m-volcan-c` (`volcan.mjs`, `montes/volcan-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/v-*.webp`.
+## 15. El volcán y el pueblo cafetalero
+**26 de diciembre de 2026: el dueño escogió la C** (por la sesión del lote 7, que habló con él). La A y la B se conservan. Van hechos la montaña, el pueblo cafetalero, los once sitios del Modo ambiental, la orilla con sus seis paradas y sus dos hitos, las seis fiestas y el repaso por todos los lados. Lo que falta está al final del apartado. Se construyen con `m-volcan-a`, `m-volcan-b` y `m-volcan-c` (`volcan.mjs`, `montes/volcan-*.js`), con las tomas de `tomas/islas.json`; **el mapa completo, con las paradas, es `m-volcan-p`**. Fotos: `pagina/img/v-*.webp`.
 
 - **A, el volcán que rebosa.** En vez de lava, agua: el cráter está abierto por delante, la laguna turquesa baja en nueve pozas y el camino sube por la pared de adentro. No lleva túnel, porque no le hace falta. Campamentos: el portal del beneficio con su patio de secado (100 mil), los baños de la laguna con muelle y botes (un millón) y el mirador del borde (diez millones).
 - **B, el volcán que florece.** En vez de humo, un bosque de maquilishuats en el cráter, y tres ríos de flores por donde bajaba la lava. El camino zigzaguea entre el cafetal, cruza un tubo de lava de nueve metros y llega por el borde. Campamentos: el patio de secado (100 mil), el cafetín de la boca de lava (un millón) y el balcón del borde (diez millones).
@@ -990,7 +1015,7 @@ Ocho lados, de 45 en 45 grados, de día y de noche, y nueve sitios con lluvia. F
 | **La caleta** | <img src="pagina/img/v-caleta.webp" width="260" alt="La caleta"> | Arena negra, un cayuco con sus remos y un farol. No sale en ninguna cámara fija: la encuentra quien le da la vuelta |
 | **Con lluvia** | <img src="pagina/img/v-lluvia.webp" width="260" alt="Con lluvia"> | El café del patio, bajo sus lonas; paraguas en la plaza y en el muelle; faroles y ventanas encendidos |
 
-- **La espalda no cuesta de frente**: `montes/volcan-espalda.js` es un `T.LOD` con su propio `update`, que solo la enseña cuando la cámara está detrás (z menor que 34) o al poniente, desde donde se mira el tren. El truco sirve para cualquier mapa.
+- **La espalda no cuesta de frente**: `montes/volcan-espalda.js` es un `T.LOD` con su propio `update`, que solo la enseña cuando la cámara pasó para ese lado o mira desde muy arriba, como en la maqueta. Lo que asoma por el filo del cerro (24 árboles, 48 matas y 79 columnas) va aparte y está siempre puesto, sin sombra las matas y las columnas. Al principio no estaba así y, al girar hacia el oriente, los árboles salían de golpe. Sirve para cualquier mapa: apartado 6.
 - **Los animales y los muritos.** Se recorrió la vuelta entera de los 18 animales, en los tres encuadres, y el camino de los niños a la escuela y al mural: nadie pasa a menos de 2.4 m de un murito. El que más se acerca es el venado.
 
 ### La orilla en el volcán
@@ -1009,38 +1034,45 @@ Los mismos ocho lugares, con sus nombres, su orden y su sitio. Parches en `volca
 | **La gran escalinata** | Por cada lado baja el agua de la cumbre, en su canal de cal, hasta una pila. Matas de café en las gradas | El agua |
 
 - **El arbolito de Navidad de cada lugar** es una mata de café podada en punta, con sus granos rojos. El pino se metía en los árboles rosados.
-- **Mientras se está en la orilla, el valle de enfrente no proyecta sombra** (tres líneas en `montar.js`, las mismas del remendado): unos 430 mil triángulos menos. Con eso, los ocho lugares quedan entre 3247 y 3530 mil un día corriente (hoy, hasta 4117). En Navidad el arco llega a 3679, **un poco más que el tope de 3600**; hoy está en 4336.
+- **Mientras se está en la orilla, el valle de enfrente no proyecta sombra** (tres líneas en `montar.js`, las mismas del remendado): unos 430 mil triángulos menos. Con eso, los ocho lugares quedan entre 3247 y 3530 mil un día corriente (hoy, hasta 4117). En Navidad el arco pasaba del tope de 3600; con la sombra ligera y las bombillas de 20 caras quedó en **3518** (206 llamadas a 1920). Hoy está en 4336.
 - **El movimiento** se miró en una tira de seis cuadros en el molino, las garzas, el vado, las ninfas y la escalinata.
 
-**Seis paradas propias, una por clase.** Es una propuesta: no hay nada modelado. Ninguna repite las 36 de hoy ni las de los otros mapas.
+**Seis paradas propias, una por clase, y dos hitos.** Ya están modelados, con su gesto. Ninguno repite las 36 paradas de hoy ni las de los otros mapas. Piezas en `montes/volcan-paradas.js` y `montes/volcan-hitos.js`, parches en `volcan-paradas.mjs`, vestido `m-volcan-p`, tomas en `tomas/volcan-paradas.json` y `tomas/volcan-paradas-tiras.json`. Con `PARADAS=arena,taller` se arman solo esas, para mirar rápido. Fotos y clips: `pagina/img/v-p-*`.
 
-| Clase | Lugar | Qué se ve | El gesto |
-|---|---|---|---|
-| Descanso | **El baño de arena negra** | Un hoyo en la arena tibia y una pala clavada al lado | Lo tapan hasta el cuello; asoman la cabeza y las patas, y se duerme |
-| Oficio | **La piedra de moler** | Un taller al aire libre con bloques de basalto, unos en bruto y otros ya con patas | Dos golpes de cincel, y muele el primer puño de café |
-| Viaje | **La ladera de ceniza** | Un cono negro y liso, con tablas recostadas al pie | Baja sentado en la tabla, con los brazos arriba |
-| Animales | **Los cangrejos de la marea** | Columnas mojadas llenas de cangrejos rojos | Se queda quieto, y uno se le sube a la gorra |
-| Cruce | **El tubo de lava** | Un túnel de lava con tres claros en el techo, por donde entra el sol | Cruza por adentro y saluda desde cada claro |
-| Naturaleza | **El chorro de las horas** | Una poza que salta cuando el reloj da la hora, sin vapor. Con sol deja un arcoíris | Pone la gorra, y se moja |
+| Clase | Lugar | | Qué se ve | El gesto |
+|---|---|---|---|---|
+| Descanso | **El baño de arena negra** (`arena`) | <img src="pagina/img/v-p-arena.webp" width="220" alt="El baño de arena negra"> | Una duna tibia junto al lago, con quitasoles de palma, el estante de las toallas y una poza para los pies. La abuela ya está dormida | Se quita el sombrero con las dos manos y lo cuelga de la sombrilla de palma. Se acuesta, el osezno lo tapa con tres paladas y se duerme |
+| Oficio | **La piedra de moler** (`taller`) | <img src="pagina/img/v-p-taller.webp" width="220" alt="La piedra de moler"> | El taller de los metates: ramada de teja, un bloque colgado de su grúa de palos y metates a medio hacer. El tallador mira | Dos golpes de cincel, el bloque se abre y sale un metate. Muele el primer café: los granos se gastan y el guacal se llena |
+| Viaje | **La ladera de ceniza** (`ladera`) | <img src="pagina/img/v-p-ladera.webp" width="220" alt="La ladera de ceniza"> | Un cono negro con su escalera de troncos, tablas al pie y banderines que marcan la pista | Sube con la tabla, se sienta y baja con los brazos arriba. Lo que salta son granos de ceniza, no humo |
+| Animales | **Los cangrejos de la marea** (`cangrejos`) | <img src="pagina/img/v-p-cangrejos.webp" width="220" alt="Los cangrejos de la marea"> | Columnas mojadas con trece cangrejos rojos | Se queda quieto. Uno le sube por la vara y se le para en el sombrero, y los demás levantan las tenazas |
+| Cruce | **El tubo de lava** (`tubo`) | <img src="pagina/img/v-p-tubo.webp" width="220" alt="El tubo de lava"> | El sendero pasa por adentro, con tres ventanas y tres claros por donde entra el sol | Saluda desde cada ventana |
+| Naturaleza | **El chorro de las horas** (`chorro`) | <img src="pagina/img/v-p-chorro.webp" width="220" alt="El chorro de las horas"> | Una poza que salta cuando el reloj da la hora. Alrededor hay doce pilas: están llenas tantas como la hora. De día deja un arcoíris | Se quita el sombrero, lo llena, y se lo pone con todo y agua |
+| Hito | **El órgano de basalto** (`organo`) | <img src="pagina/img/v-p-organo-noche.webp" width="220" alt="El órgano de basalto"> | Una pared de columnas de quince metros, con su escalera labrada y una marimba de piedra | Toca con dos palillos y la luz turquesa sube por las juntas. Abajo, el músico y dos oseznos |
+| Hito | **El volcancito** (`volcancito`) | <img src="pagina/img/v-p-volcancito.webp" width="220" alt="El volcancito"> | El que acaba de nacer, en medio de una milpa: veinte gradas y una poza que rebosa en tres saltos | Planta su bandera, y el volcancito suelta un chorrito con pétalos |
 
-Como hitos de etapa, después de la escalinata: **el órgano de basalto**, una pared de columnas de quince metros con su escalera labrada, y **el volcancito**, el que acaba de nacer: veinte gradas, una poza en la boca y una bandera chica.
+- **Lo que pesan**, con todo el mapa armado y contado en foto a 1600: de 150 a 195 llamadas y hasta 2.82 millones de triángulos (en Nochebuena, 224 y 2.93). En el teléfono, 143 y 2.18 millones, como mucho.
+- **Cómo se miraron**: de día, de noche, a 390, por tres lados más y en movimiento, cuadro por cuadro donde algo cambia de manos.
+- **Lo que les critico**: por detrás, el órgano es una pared de basalto sin nada. En la ladera, «Tú» termina muy cerca de la osezna que lo espera. Con lluvia, «Tú» no se pone capa.
+- **Con lluvia y en Nochebuena** se miraron las ocho: `pagina/img/v-p-clima.webp`. Con lluvia, el chorro no saca arcoíris. Las demás fiestas, sin mirar.
 
 Igual que en los otros mapas, hace falta **su propia lista, contada desde el turno en que se llegó a él**.
 
 ### Las seis fiestas: el agua lleva la fiesta
-Lo que se celebra ese día se suelta en el muelle de la laguna y baja de poza en poza hasta el pie del puente. El puente de cinco arcos se viste, y cada fiesta toca una cosa más del cerro. Las tradiciones, las fechas, los trajes y lo que pasa en la plaza siguen como hoy. Piezas en `montes/volcan-fiestas.js`, parches en `volcan-fiestas.mjs`, tomas en `tomas/volcan-fiestas.json`; con `FIESTAS_DE_HOY=1` se apagan. Fotos: `pagina/img/v-f-*.webp`.
+Lo que se celebra ese día se suelta en el muelle de la laguna y baja de poza en poza hasta el pie del puente. El puente de cinco arcos se viste, y cada fiesta toca una cosa más del cerro. **Cada una cambia además algo grande, que se ve desde la portada**: las terrazas del café, los cabos que cruzan el cráter de lado a lado y las pozas. Las tradiciones, las fechas, los trajes y lo que pasa en la plaza siguen como hoy. Piezas en `montes/volcan-fiestas.js`, parches en `volcan-fiestas.mjs`, tomas en `tomas/volcan-fiestas.json`; con `FIESTAS_DE_HOY=1` se apagan. Fotos: `pagina/img/v-f-*.webp`.
 
-| Fiesta | Lo que baja por el agua | El puente | Lo que solo puede pasar aquí |
-|---|---|---|---|
-| **Navidad** | Faroles de estrella | Paños rojos y verdes, focos en los arcos | El cafetal se enciende hilera por hilera. La estrella va en el maquilishuat más alto |
-| **La medianoche del 31** | Los mismos faroles | Con cada campanada, un arco | Doce campanadas, de abajo hacia arriba: cinco arcos y seis pozas (dos chicas van juntas). Con la doce, la laguna |
-| **Semana Santa** | Nada: jueves y viernes el agua va sola | Paños morados | **Las alfombras flotan**: una de flores en cada poza quieta. La de aserrín, en el camino |
-| **Pascua** | Flores blancas | Paños blancos | El río de flores se pone blanco y amarillo |
-| **Agosto** | Una regata de barcos de papel | Papel picado | Banderines de maquilishuat a maquilishuat |
-| **14 de septiembre** | Faroles azules y blancos | Paños azules y blancos | Los faroles cuelgan de los maquilishuats, como fruta, y siguen por el camino hasta el borde |
-| **Los difuntos** | Velitas en guacal | Papel picado morado y naranja | Por donde bajó la lava baja **un río de cempasúchil** con velas. Ayotes por el camino |
-| **Una meta** | Flores de luz | Crema, naranja y oro | Puente y pozas se encienden de abajo hacia arriba en doce segundos, y los maquilishuats sueltan sus pétalos |
+| Fiesta | Lo que se ve desde la portada | Lo que baja por el agua | El puente | Lo que solo puede pasar aquí |
+|---|---|---|---|---|
+| **Navidad** | El cerro entero, como un árbol: una terraza de luz tibia y otra roja y verde. De día, hileras de flores de pascua | Faroles de estrella | Paños rojos y verdes, focos en los arcos | El cafetal se enciende hilera por hilera. La estrella va en el maquilishuat más alto |
+| **La medianoche del 31** | Lo de Navidad, que se enciende con las campanadas | Los mismos faroles | Con cada campanada, un arco | Doce campanadas, de abajo hacia arriba: cinco arcos y seis pozas (dos chicas van juntas). Con la doce, la laguna |
+| **Semana Santa** | Mantas moradas en las terrazas y una alfombra en cada poza | Nada: jueves y viernes el agua va sola | Paños morados | **Las alfombras flotan**: una de flores en cada poza quieta. La de aserrín, en el camino |
+| **Pascua** | Mantas blancas y amarillas, y banderines de lado a lado | Flores blancas | Paños blancos | El río de flores se pone blanco y amarillo |
+| **Agosto** | Banderines grandes de lado a lado del cráter, papel picado en las terrazas y sombrillas a la orilla del agua | Una regata de barcos de papel | Papel picado | Banderines de maquilishuat a maquilishuat |
+| **14 de septiembre** | Las terrazas en azul, blanco y azul, encendidas por dentro. Faroles de lado a lado | Faroles azules y blancos | Paños azules y blancos | Los faroles cuelgan de los maquilishuats, como fruta, y siguen por el camino hasta el borde |
+| **Los difuntos** | El río de cempasúchil, encendido, por toda la ladera | Velitas en guacal | Papel picado morado y naranja | Por donde bajó la lava baja **un río de cempasúchil** con velas. Ayotes por el camino |
+| **Una meta** | El oro sube terraza por terraza hasta los cabos del cráter | Flores de luz | Crema, naranja y oro | Puente y pozas se encienden de abajo hacia arriba en doce segundos, y los maquilishuats sueltan sus pétalos |
 
+- **Los cabos no pasan por delante de nadie**: los del cráter van por encima de la cabeza de «Tú» y los de las pozas, más abajo que el camino.
+- **Las bombillas llevan 20 caras y no 80.** Se ven de tres a seis puntos en la pantalla, y eran la mitad de lo que pesaba la Navidad.
 - **El árbol redondo de la plaza** tapaba el de Navidad: aquí se corre al otro lado de la curva (`ARBOL_EN`), con sus pericos, como en el reino y en las islas.
 - **Todo lo que baja da la vuelta en 150 segundos** y sale del reloj. Cada cosa escoge su ruta para quedar lejos de las demás.
 - **De febrero a abril**, que es cuando florece de verdad, el maquilishuat suelta muchos más pétalos, y más grandes (`FLOREAN`).
@@ -1061,24 +1093,41 @@ Lo que se celebra ese día se suelta en el muelle de la laguna y baja de poza en
 | Mantel de jarros | Jarros de barro con café | Todas |
 
 ### Lo que pesa, con todo puesto
-Medido en una copia de la app (`corre.mjs hoy m-volcan-c`), un día corriente: con el pueblo, los sitios, la espalda, la orilla y las fiestas.
+Medido en una copia de la app (`corre.mjs hoy m-volcan-p`), un día corriente: con el pueblo, los sitios, la espalda, la orilla, las paradas y las fiestas.
 
 | | Hoy | El volcán |
 |---|---|---|
-| Código que se baja | 671 KB | 718 KB: **47 más** (el tope es 120) |
-| Triángulos por cuadro, con sombras, a 1920 | 2.17 M | 2.16 M |
-| Igual, en el teléfono, de pie / acostado | 1.83 / 1.97 M | 1.93 / 1.92 M |
-| Llamadas por cuadro, a 1920 / teléfono | 177 / 157 | 178 / 170 |
-| Formas en memoria, a 1920 | 43.1 MB | 50.5 MB |
+| Código que se baja | 671 KB | 752 KB: **81 más** (el tope es 120) |
+| Triángulos al abrir, a 1920 / teléfono | 3.35 / 2.80 M | 3.17 / 2.55 M |
+| Triángulos por cuadro, ya abierta, a 1920 | 2.17 M | 2.10 M |
+| Igual, en el teléfono, de pie / acostado | 1.83 / 1.97 M | 1.78 / 1.86 M |
+| Llamadas por cuadro, a 1920 / teléfono | 177 / 157 | 185 / 165 |
+| Formas en memoria, a 1920 | 43.1 MB | 52.4 MB |
 
-Las fiestas, contadas en foto a 1920 (el tope es 320 llamadas): la más cargada es la medianoche del 31, con 272; en el teléfono acostado, la Navidad, con 274. En triángulos, entre 3171 y 3612 mil; la Navidad de hoy son 3876.
+La portada, contada en foto a 1920 con las sombras (el tope es 320 llamadas y 3600 mil triángulos):
 
-**Un ahorro que sirve para toda la app** (`sombra-ligera.mjs`): lo que mide menos de un palmo no se vuelve a dibujar para la sombra. Son unos 240 mil triángulos menos en el valle de hoy y 230 en el volcán, contados en foto; falta medirlo en vivo.
+| | Llamadas | Triángulos (miles) |
+|---|---|---|
+| Un día corriente | 250 | 3550 |
+| Navidad | 279 | 3589 (hoy, 261 y 3876) |
+| La medianoche del 31 | 282 | 3561 |
+| Semana Santa | 239 | 3278 |
+| Pascua | 254 | 3576 |
+| Agosto | 240 | 3403 |
+| 14 de septiembre, de noche / de día | 256 / 254 | 3228 / 3568 |
+| Los difuntos | 259 | 3275 |
+| Una meta | 259 | 3255 |
+| Navidad, de día | 273 | **3884** (hoy, 253 y 4158) |
+| Navidad, con el teléfono acostado | 284 | **3626** (hoy, 267 y 3991) |
+
+Pasan de 3600 la Navidad de día y la del teléfono acostado; las dos pesan menos que las de hoy. Con todas las casas de quienes llegan, 252 llamadas y 4967 mil (hoy, 247 y 5288).
+
+Los dos ahorros que lo permiten, la sombra ligera y la espalda que se esconde, sirven para cualquier mapa: están en el apartado 6.
 
 ### Lo que falta
-- **Por hacer:** modelar las seis paradas y los dos hitos, y la lámina de las medianas.
+- **Por hacer:** la lámina de las medianas.
 - **Lo que le critico:** la espalda, de noche, queda muy oscura. En la regata, dos barcos a veces se tapan entre sí, sin tocarse. La veta de la maqueta casi no se ve de lejos. Las estrellas de Navidad se ven chicas en el teléfono. La torre del teleférico sigue siendo de hierro, como hoy: solo cambian la estación y las cabinas.
-- **Sin comprobar:** la fluidez con tarjeta gráfica, un iPhone y la tele; la orilla con la prueba de la app (`tests/valle_3d.mjs`, parte `orilla`); la gente de la estación contra los sacos; los otros cinco días de fiesta dentro de la app, y si en la plaza algún vecino pasa por donde ahora está el árbol redondo.
+- **Sin comprobar:** la fluidez con tarjeta gráfica, un iPhone y la tele; la orilla con la prueba de la app (`tests/valle_3d.mjs`, parte `orilla`); la gente de la estación contra los sacos; los otros cinco días de fiesta dentro de la app; las fiestas con lluvia; por dónde caminan los tres hermanos entre las casas nuevas, y si en la plaza algún vecino pasa por donde ahora está el árbol redondo.
 
 ### Lo que le critico a cada una
 - **C.** El patio del cerro sin surcos ni lonas, los bordes que de noche parecían témpanos, los bejucos, el puente, los dos metros en que se escondía «Tú», la cueva, las pozas parejas y la luz verde de la pared, que se le criticaban, ya están corregidos.
@@ -1090,12 +1139,27 @@ Las fiestas, contadas en foto a 1920 (el tope es 320 llamadas): la más cargada 
 
 **Decidido:** el maquilishuat está rosado todo el año, porque es lo que hace reconocible al mapa. De febrero a abril, que es cuando florece de verdad, caen más pétalos (ya hecho).
 
-### El pueblo de teja, el mismo para las tres
-Son las casas, los lugares y los oficios de hoy, sin mover nada de la plaza (`montes/volcan-pueblo.js`, `montes/volcan-ropa.js` y `PUEBLO`, en `volcan.mjs`). Con `PUEBLO_DE_HOY=1` sale sin vestir, para el antes y el después.
+### El pueblo cafetalero de montaña
+Son las casas, los lugares y los oficios de hoy, en su sitio y con sus puertas, pero ya no se confunden con los del valle. Piezas en `montes/volcan-casas.js`, parches en `volcan-casas.mjs`, tomas en `tomas/volcan-casas.json`. Con `CASAS_DE_ANTES=1` sale la versión anterior; con `PUEBLO_DE_HOY=1`, el pueblo de hoy. Fotos: `pagina/img/v-pueblo*.webp`.
+
+| | Qué cambia |
+|---|---|
+| **La teja** | Más vieja: cada una de su tono, con manchas de musgo hacia el alero |
+| **Las fachadas** | Pintadas con flores y pájaros, fileteadas de cal: es una sola lámina para todas las casas |
+| **La librería** | De dos pisos y de frente a la plaza, con balcón de madera, macetas colgadas, dos torogoces y colibríes alrededor del rótulo |
+| **Los portales** | Horcones de madera sobre piedras de lava, en vez de columnas de cal |
+| **La iglesia** | Encalada, con los filos de basalto y levantada sobre columnas de piedra; chapitel de teja en vez de cúpula, puerta turquesa y flores pintadas alrededor |
+| **El beneficio** | Nuevo: abajo, piedra de lava, con su puerta en arco y dos bocas por donde salen al sol las gavetas de café; arriba, el tapanco de madera donde se guarda, y al lado la chimenea de ladrillo del horno, sin humo |
+| **El suelo** | Adoquín de lava con una flor de café de piedra clara alrededor de la fuente y otra en medio de la plaza |
+| **Las casas de quienes llegan** | Con su portalito o su puerta pintada |
+
+**Lo que le critico:** de lejos, lo pintado se lee como color y no como dibujo. La panadería y la casa amarilla siguen con la forma de hoy: lo suyo es la teja, el portal y la fachada.
+
+**Lo que ya tenía**, y vale también para la A y la B (`montes/volcan-pueblo.js`, `montes/volcan-ropa.js` y `PUEBLO`, en `volcan.mjs`):
 - **Patio de secado**, en el césped delante de la plaza: cuatro cuadros de café, de la cereza al pergamino, con los surcos del rastrillo. Hay una persona nueva que lo rastrilla y a ratos descansa: se para al lado del cuadro, con un mango largo, las manos separadas, y jala el café hacia sí. De noche y con lluvia el café se junta y se tapa con lonas, y quien rastrilla se va a su casa.
 - **El beneficio**: la estiba de sacos en su tarima, la báscula con un saco, la zaranda y un saco abierto, junto al patio. El del cerro (100 mil) lleva sacos y un canasto de café cortado en el corredor.
 - **Agua del volcán**: una acequia de lava baja por la ladera, pasa por detrás de la librería y surte las pilas, con dos lavaderos. La fuente es la de hoy, en piedra de lava y con agua turquesa.
-- **Portal corrido** de teja delante de la panadería, la casa amarilla y la librería: columnas de cal con pie de lava y faroles. Los focos de Navidad cuelgan de él. El toldo de la librería se quita.
+- **Portal corrido** de teja delante de la panadería, la casa amarilla y la librería, con faroles. Los focos de Navidad cuelgan de él. El toldo de la librería se quita.
 - **Piedra de lava** en zócalos, gradas, quiosco, iglesia, bordillo y fuente. Cada casa guarda su color en una franja.
 
 **Nadie tapado.** Se miró la portada en doce momentos (el día corriente cada seis segundos, la clase, el mercado, la siesta, los trompos y la Cruz). Quien rastrilla quedó en el primer cuadro del patio, porque en los otros tapaba la fuente o a los niños que corren. Si un momento de la plaza pone a alguien justo detrás, no sale.

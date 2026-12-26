@@ -141,7 +141,7 @@ const ARMA = {
     if (calla) alfombra(m); else porElCamino(7.4, true, (a, b, c, i) => palmon(m, a, b - 0.1, c, i % 2 ? 0.4 : Math.PI - 0.4, 0.62));
   },
   // Pascua: todo blanco. Flores blancas bajan por el agua, y el río de flores amanece blanco y amarillo.
-  pascua(m) { const F = ['#fffaf0', '#ffffff', '#ffe27a', '#ffd9e6'], az = semilla(14); porLaColada(300, az, (a, b, c, i) => flor(m, a, b + 0.42, c, 0.5 + az() * 0.36, F[i % 4], i)); mantas(m, 1.25, (n) => (n % 2 ? ['#ffe9a8', X] : ['#fffaf0', OROV])); deLadoALado(m, CIELO_(), 1.9, (a, b, c, i, j) => con(m, 0.7, () => m.pon(PICO, [X, OROV, X, '#ffd9e6'][(i + j) % 4], { x: a, y: b, z: c, s: 1.7 }))); enLosPilares(m, [[X, OROV, '#fff0cf']]); porLaBaranda(30, 0.95, (a, b, c, i) => flor(m, a, b, c - 0.3, 0.42, F[i % 4], i)); },
+  pascua(m) { const F = ['#fffaf0', '#ffffff', '#ffe27a', '#ffd9e6'], az = semilla(14); porLaColada(300, az, (a, b, c, i) => flor(m, a, b + 0.42, c, 0.5 + az() * 0.36, F[i % 4], i)); mantas(m, 1.7, (n) => (n % 2 ? ['#ffc21f', X] : ['#ffffff', '#ffc21f'])); deLadoALado(m, CIELO_(), 1.9, (a, b, c, i, j) => con(m, 0.7, () => m.pon(PICO, [X, '#ffc21f', X, '#ff9fc4'][(i + j) % 4], { x: a, y: b, z: c, s: 2.2 }))); enLosPilares(m, [[X, OROV, '#fff0cf']]); porLaBaranda(30, 0.95, (a, b, c, i) => flor(m, a, b, c - 0.3, 0.42, F[i % 4], i)); },
   // Agosto: la regata. Los barquitos de papel bajan de poza en poza; papel picado en el puente y banderines de copa en copa.
   agosto(m) {
     const P = [NAR, AGUA, OROV, ROSA], L = [NAR, AGUA, OROV, ROSA, X]; porLaBaranda(19, 0.7, (a, b, c, i, ry) => con(m, 0.7, () => m.pon(HOJA, L[i % 5], { x: a, y: b, z: c, ry, s: 1.32, sy: 1.6 })));
