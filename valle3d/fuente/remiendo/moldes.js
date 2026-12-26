@@ -12,9 +12,9 @@ export function moldes() {
   const con = conRepisa(piel, { quieta: [[rellanos.cumbre, 2.2, 6, false], [rellanos.osos, 4.6, 8]], alto: 3.4, medio: 1.5, grueso: 1.1, baja: 0.5 }), capa = (x, y, z) => (x > 41 && y > 35 ? piel(x, y, z) : con(x, y, z));
   // De lejos, cuatro centímetros no se ven; la cara se mira de cerca.
   return [
-    { ...cuaja(capa, [-36, 6, -48, 90, 38.8, 49], 0.8), aparta: 0.22, fino: 24, gira: 31, escondido: enElRey },
-    { ...cuaja(capa, [-2, 38, -20, 58, 63, 18], 0.42), aparta: 0.08, fino: 48, gira: 31, escondido: enElRey },
-    { ...cuaja(cara, [16.4, 35.4, -6, 38, 56, 11.4], 0.24), aparta: 0.05, fino: 96, gira: 63, escondido: enLaTela },
-    ...[[0.4, 20.6, 2.6, 16, 33.6, 23], [43.4, 34.6, -8, 67, 57, 16.6]].map((c) => ({ ...cuaja(manos, c, 0.26), aparta: 0.06, fino: 48, gira: 40, escondido: enLaTela })),
+    { ...cuaja(capa, [-36, 6, -48, 90, 38.8, 49], 0.8), aparta: 0.2, fino: 16, gira: 24, escondido: enElRey, migas: 60 },
+    { ...cuaja(capa, [-2, 38, -20, 58, 63, 18], 0.42), aparta: 0.055, fino: 32, gira: 28, escondido: enElRey, migas: 60 },
+    { ...cuaja(cara, [16.4, 35.4, -6, 38, 56, 11.4], 0.24), aparta: 0.03, fino: 48, gira: 40, escondido: enLaTela, migas: 60 },
+    ...[[0.4, 20.6, 2.6, 16, 33.6, 23], [43.4, 34.6, -8, 67, 57, 16.6]].map((c) => ({ ...cuaja(manos, c, 0.26), aparta: 0.055, fino: 32, gira: 30, escondido: enLaTela, migas: 60 })),
   ];
 }

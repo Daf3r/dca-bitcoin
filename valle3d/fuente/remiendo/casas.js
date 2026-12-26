@@ -37,7 +37,7 @@ export function torreDeCiudad(m, v, o) {
       for (let i = 0; i <= cols; i++) m.caja(0.16, al, fo + 0.16, C, { x: -an / 2 + (i * an) / cols, y: y0 + al / 2 });
       for (const s of [1, -1]) for (let f = 0; f < filas; f++) {
         for (let i = 0; i < cols; i++) v.caja(an / cols - 0.34, alto, 0.05, VENT[(i * 7 + f * 5 + semi) % 3], { x: -an / 2 + ((i + 0.5) * an) / cols, y: y(f), z: s * (fo / 2 + 0.04) });
-        v.caja(0.05, alto, fo * 0.5, VENT[(f * 3 + semi) % 3], { x: s * (an / 2 + 0.04), y: y(f) });
+        v.caja(0.05, alto, fo * 0.5, VENT[(f * 3 + semi) % 3], { x: s * (an / 2 + 0.09), y: y(f) }); // por fuera del pilar de la esquina
       }
     };
     if (taller) {
@@ -67,6 +67,8 @@ export function casaDeRama(m, v, o) {
     for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.3, p = (r, y) => [cos(a) * r, y, sin(a) * r - 0.4]; m.tubo([p(0.7, 1.2), p(1.5, 0.3), p(2.5, -0.5)], (t) => 0.42 * (1 - t * 0.6), PALO, { n: 6, tramos: 5 }); }
     m.cil(1.75, 1.6, 2.7, mezclaColor(color, '#f4ead2', 0.35), { y: 1.3, z: 0.3, n: 14 }).cil(2.5, 0.5, 1.5, '#7fa24a', { y: 3.3, z: 0.3, n: 16 });
     m.bloque(3.9, 3.2, d / 2 - 0.3, '#a5764a', { y: 0.95, z: -d / 4 - 0.15, r: 0.06 }).bloque(4.3, 0.2, d / 2 + 0.2, '#6f9c44', { y: 2.66, z: -d / 4 - 0.2, rx: -0.12, r: 0.06 });
+    ventana(m, v, 0, 1.5, -d / 2 - 0.02, 0.8, 0.8, PALO, { ry: PI });
+    for (const x of [-1.35, -0.8, 0.8, 1.35]) m.caja(0.06, 2.4, 0.05, '#83592f', { x, y: 1.3, z: -d / 2 - 0.01 });
     vecindario(m, { ...o, w, d, h: 2.7 }, 1.98, '#8a674c');
     m.cil(2.5, 2.3, 0.26, '#a5764a', { y: 5.2, n: 14 }).cil(1.7, 1.62, 2, '#e9d3a4', { y: 6.3, n: 14 });
     for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; m.caja(0.1, 0.9, 0.1, PALO, { x: cos(a) * 2.35, y: 5.7, z: sin(a) * 2.35 }); }
@@ -102,7 +104,10 @@ export function casaDeAdobe(m, v, o) {
     v.caja(0.5, 0.6, 0.06, LUZ, { x: -w * 0.18, y: h + 1.5, z: d * 0.19 + 0.02 });
     m.bloque(0.7, 0.1, 0.12, TU, { x: -w * 0.18, y: h + 1.86, z: d * 0.2, r: 0.03 });
     for (const x of [0, 0.42]) m.tubo([[w * 0.02 + x, h + 0.5, d * 0.36], [w * 0.02 + x, h + 3, d * 0.16]], 0.05, MAD, { n: 5, tramos: 1 });
-    for (let i = 0; i < 6; i++) m.caja(0.42, 0.06, 0.06, MAD, { x: w * 0.02 + 0.21, y: h + 0.75 + i * 0.4, z: d * 0.34 - i * 0.032 });
+    for (let i = 0; i < 6; i++) m.caja(0.42, 0.06, 0.06, MAD, { x: w * 0.02 + 0.21, y: h + 0.75 + i * 0.4, z: d * (0.34 - i * 0.032) });
+    // La espalda: dos ventanas y las puntas de las vigas.
+    for (const s of [-1, 1]) ventanaArco(m, v, s * w * 0.24, 1.6, -d / 2 - 0.01, 0.62, 0.9, TU, PI);
+    for (let i = 0; i < 5; i++) m.cil(0.09, 0.09, 0.6, MADO, { x: (i - 2) * w * 0.19, y: h + 0.02, z: -d / 2 - 0.1, rx: PI / 2, n: 6 });
     if (!horno) for (const s of [-1, 1]) m.cil(0.3, 0.2, 0.66, '#b9603c', { x: (s * w) / 2 + 0.3, y: 0.3, z: d / 2 + 0.7, n: 10 }).cil(0.1, 0.1, 0.8, '#4fa860', { x: (s * w) / 2 + 0.3, y: 0.95, z: d / 2 + 0.7, n: 6 });
     extra?.({ w, d, h: h + 1.1, az });
   });
@@ -111,8 +116,9 @@ export function casaDeAdobe(m, v, o) {
 export function casaDeNieve(m, v, o) {
   const { w = 5, d = 4.4, semi } = o, H = 6.2, B = w / 2 + 0.7, Z = d / 2 - 0.22, CLARA = '#f3e4c4', PIEDRA = '#8f9aa6', NIEVE = '#f4f9fd';
   enSuSitio(m, v, { ...o, d }, () => {
-    m.caja(w + 0.4, 1.6, d + 0.2, PIEDRA, { y: -0.72 }).placa(forma([[-B + 0.5, 0], [B - 0.5, 0], [0, H - 0.6]]), d - 0.27, '#c98f56', { z: -d / 2 + 0.02 });
-    for (let i = 0; i < 9; i++) { const a = (H - 0.8) * (1 - abs(i - 4) / 5); m.caja(0.06, a, 0.06, '#9d6b3e', { x: (i - 4) * 0.55, y: a / 2, z: Z }); }
+    m.caja(w + 0.4, 1.6, d + 0.2, PIEDRA, { y: -0.72 }).placa(forma([[-B + 0.02, 0], [B - 0.02, 0], [0, H - 0.04]]), d - 0.27, '#c98f56', { z: -d / 2 + 0.02 });
+    for (let i = 0; i < 9; i++) { const a = (H - 0.8) * (1 - abs(i - 4) / 5); m.caja(0.06, a, 0.06, '#9d6b3e', { x: (i - 4) * 0.55, y: a / 2, z: Z }).caja(0.06, a, 0.06, '#9d6b3e', { x: (i - 4) * 0.55, y: a / 2, z: -d / 2 + 0.02 }); }
+    ventana(m, v, 0, 1.7, -d / 2 - 0.02, 1.1, 1, CLARA, { ry: PI });
     const an = Math.atan2(H, B), L = Math.hypot(H, B) + 0.3;
     for (const s of [-1, 1]) {
       m.bloque(L, 0.2, d + 1, ['#8a4f3a', '#7a4232', '#985a42'][semi % 3], { x: (s * B) / 2, y: H / 2, rz: -s * an, r: 0.05 }).bloque(L * 0.9, 0.42, d + 0.8, NIEVE, { x: s * (B * 0.44 + 0.2), y: H * 0.57 + 0.18, rz: -s * an, r: 0.2 });
@@ -123,7 +129,7 @@ export function casaDeNieve(m, v, o) {
     vecindario(m, { ...o, w, d, h: 2.7, techo: H + 0.3 }, Z, CLARA);
     v.cil(0.52, 0.52, 0.06, LUZ, { y: 3.5, z: Z + 0.04, rx: PI / 2, n: 16 });
     m.pon(new T.TorusGeometry(0.54, 0.09, 6, 18), CLARA, { y: 3.5, z: Z + 0.06 });
-    m.bloque(0.7, 2.2, 0.7, PIEDRA, { x: 1.1, y: H - 0.4, z: -0.8, r: 0.06 }).bloque(0.9, 0.3, 0.9, '#ffffff', { x: 1.1, y: H + 0.8, z: -0.8, r: 0.12 });
+    m.bloque(0.7, 3.4, 0.7, PIEDRA, { x: 1.1, y: H - 1, z: -0.8, r: 0.06 }).bloque(0.9, 0.3, 0.9, '#ffffff', { x: 1.1, y: H + 0.8, z: -0.8, r: 0.12 });
   });
 }
 
@@ -159,7 +165,7 @@ export function casaDelPuerto(m, v, o) {
   const { w = 5.4, d = 4.6, h = 2.75, alto = 1.95, color, zoc, semi, puertaEn = 0, flores = true, vidrios = [-1, 1], extra } = o;
   const az = semilla(semi * 31 + 7), lado = mezclaColor(color, '#6b4a6e', 0.16), junta = mezclaColor(color, '#5a3a4a', 0.3), Z = d / 2, H = alto * 1.24;
   enSuSitio(m, v, { ...o, d }, () => {
-    m.caja(w + 0.12, 1.6, d + 0.12, '#a57a60', { y: -0.72 }).pon(new T.BoxGeometry(w, h, d), (x) => (abs(x) > w / 2 - 0.02 ? lado : color), { y: h / 2 }).caja(w + 0.09, 0.5, d + 0.09, zoc, { y: 0.25 });
+    m.caja(w + 0.12, 1.6, d + 0.12, '#a57a60', { y: -0.72 }).pon(new T.BoxGeometry(w, h - 0.1, d), (x) => (abs(x) > w / 2 - 0.02 ? lado : color), { y: h / 2 - 0.05 }).caja(w + 0.09, 0.5, d + 0.09, zoc, { y: 0.25 });
     for (let i = 0; i < 5; i++) m.caja(w + 0.03, 0.035, d + 0.03, junta, { y: 0.78 + i * 0.42 });
     for (const s of [-1, 1]) {
       for (const b of [-1, 1]) m.caja(0.28, h - 0.3, 0.28, LONA, { x: s * (w / 2 - 0.08), y: h / 2 - 0.15, z: b * (Z - 0.08) });
@@ -167,6 +173,7 @@ export function casaDelPuerto(m, v, o) {
       ojoDeBuey(m, v, s * (w / 2 + 0.02), 1.62, 0, 0.46, (s * PI) / 2);
       ojoDeBuey(m, v, s * (w / 2 + 0.02), h + 0.72, 0, 0.32, (s * PI) / 2);
     }
+    for (const s of [-1, 1]) ojoDeBuey(m, v, s * w * 0.24, 1.62, -Z - 0.02, 0.46, PI);
     const B = Z + 0.48, baja = h - 0.02 - (alto * 0.42) / Z;
     m.en({ y: baja }, () => lona(m, w + 0.714, B, H + 0.4, semi === 3 ? '#2f8fa8' : '#3fa9a5'));
     vecindario(m, { ...o, w, d, h, techo: baja + H + 0.4 }, Z, LONA, o.arcoP);

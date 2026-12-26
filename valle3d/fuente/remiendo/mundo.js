@@ -42,7 +42,13 @@ export const MAR = {
             vec2 e = P.xz*1.7 + o*.25, k = floor(e); float a = azar1(k); c += vec3(.75,.92,1.)*lg*uNoche*step(.55, a)*smoothstep(.13*a, 0., length(fract(e) - .5 - (azar2(k) - .5)*.7))*smoothstep(.6, 1.1, hondo)*(.6 + .4*sin(t*(.5 + a) + a*30.)); }`,
   espuma: 'c = mix(c, mix(vec3(1.), vec3(.55,.70,1.), uNoche)*.96, max(smoothstep(9., 1., ori + (ruido(vec2(P.x*.3, P.z*.08 - t*.5)) - .5)*9.)*.92, smoothstep(34., 4., ori)*smoothstep(.52, .70, ruido(vec2(P.x*.42, P.z*.05 + t*.55)))*.5));',
 };
-export const GATO = {};
+/** El gato: en la azotea de la panadería, que el horno ocupa el otro lado; en el andén de arriba del teleférico, y donde el camino entra en la ciudad, que es la primera puerta de la montaña. */
+export const GATO = {
+  tejado: { en: [-33.4, 5.98, 92.1, 0.05], baja: [[-32.4, 5.98, 90.7], [-31.1, 3.97, 89.8], [-30.35, 0.42, 87.6]], via: [] },
+  estacion: { en: [71.31, 14.28, 27.93, 0.3], baja: [[72.2, 14.28, 26.5], [71.2, 12.05, 24]], via: [] }, // al fondo, donde no llegan las cabinas
+  barca: { en: [-0.86, 0.02, 0, 0.25], baja: [[30, 0.27, 98], [26.9, 0.24, 101.6]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], [22.4, 111.3], [25.6, 110.9]], v: 3.2 },
+  cabana: { en: [-4.7, 1.62, 70.5, 0.1], via: [[-6.6, 69.4], [-7.8, 67.7], [-8.2, 66], [-8.4, 64.2], [-8.4, 62.2], [-6.7, 61.2]] },
+};
 /** La máscara y la bandera. */
 export const LUCE = [[15, 39, 38, 57, 8], [19, 32, 57, 71, -1]];
 export { ALMENDRO, enCampo } from '../mundo.js';

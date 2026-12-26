@@ -1,5 +1,5 @@
-// (656) Cada cosa en su sitio, medido en las mallas de verdad, con el valle entero armado y sin pintar un píxel. En los dos mapas, el gato escondido se sienta encima
-// de las cosas y no dentro: sus trece sitios y los brincos con que baja. Y en el reino ninguna pieza queda en el aire ni ningún árbol metido en una pared (659). Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
+// (656) Cada cosa en su sitio, medido en las mallas de verdad, con el valle entero armado y sin pintar un píxel. En todos los mapas, el gato escondido se sienta encima
+// de las cosas y no dentro: sus trece sitios y los brincos con que baja. Y en el reino y en el mundo remendado, ninguna pieza queda en el aire ni ningún árbol metido en una pared (659, 663). Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { sinTarjeta } from './sin_tarjeta.mjs';
@@ -101,7 +101,7 @@ window.mide = async (flota) => {
 };`;
 const b = await chromium.launch();
 try {
-  for (const [mundo, nombre] of [['', 'el valle'], ['reino', 'el reino']]) {
+  for (const [mundo, nombre] of [['', 'el valle'], ['reino', 'el reino'], ['remiendo', 'el mundo remendado']]) {
     const antes = process.env.MUNDO;
     process.env.MUNDO = mundo;
     const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) }, write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'error' });
@@ -124,7 +124,9 @@ try {
     if (mundo) {
       // La primera es el mundo entero. Los libros de la torre vuelan a propósito, la campana cuelga de su eje y la barca y dos piedras están en el agua; lo de menos de 20 triángulos es el recorte de la orilla.
       const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;
-      const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q));
+      // (663) En el mundo remendado, las peñas de la noche también vuelan. Y lo que se sale de lo medido queda partido: ese no cuenta.
+      const pena = (/** @type {any} */ q) => mundo === 'remiendo' && q.n === 96 && q.de[1] > 14, partido = (/** @type {any} */ q) => q.de[2] < -42;
+      const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q) && !pena(q) && !partido(q));
       cumple(sueltas[0]?.n > 5e5 && !aire.length, `en ${nombre}, ninguna pieza queda en el aire${aire.length ? `, menos ${aire.map((/** @type {any} */ q) => `${q.n} triángulos de [${q.de}] a [${q.a}]`).join('; ')}` : ''}`);
       cumple(metidos.mirados > 60 && !metidos.sale.length, `en ${nombre}, ningún árbol ni mata de los ${metidos.mirados} del pueblo quedó metido en una pared${metidos.sale.length ? `, menos en ${metidos.sale.join('; ')}` : ''}`);
     }

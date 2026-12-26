@@ -29,6 +29,7 @@ import { enRueda } from './en-rueda.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
 import { alMedir } from './acomoda.js';
+import { posa } from './posa.js';
 import { aLaVista, encaja } from './encaja.js';
 import { engalana } from './engalana.js';
 import { esFranja, franja, marco } from './franjas.js';
@@ -122,6 +123,7 @@ export async function montar(lienzo, op) {
   const pue = pueblo(); // antes que lo sembrado, que no crece delante de una puerta
   await espera();
   const veg = vegetacion(LIGERO ? 5 : 3);
+  posa?.(suelo.geometry, veg);
   e.add(veg);
   await espera();
   const aula = letrasDeEscuela(), cofre = cofreEnterrado(PISO);
