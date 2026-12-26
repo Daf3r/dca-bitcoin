@@ -1,4 +1,4 @@
-// (650) Los mapas en la app: sin pedir nada se baja el valle de siempre y ni un byte del reino; con `?mundo=reino`, el reino y su peña, y el de siempre no.
+// (650) Los mapas en la app: sin pedir nada se baja el valle de siempre y ni un byte de los demás; con `?mundo=reino` o `?mundo=remiendo`, ese mapa y su malla, y el de siempre no.
 // Sigue al recargar, se vuelve con `?mundo=valle`, y si la peña no llega queda el dibujo: nunca un valle sin su montaña.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -10,36 +10,43 @@ try {
   const { p, foto, cerrar } = await pagina(b, s.url, { width: 390, height: 844, hora: 10, config: { tresd: '3d' } });
   p.setDefaultTimeout(150_000);
   const pedidos = /** @type {string[]} */ ([]);
-  p.on('request', (r) => { const n = /\/(valle-3d(?:-\w+)?\.js|reino\.bin)\?v=\w/.exec(r.url())?.[1]; if (n) pedidos.push(n); });
+  p.on('request', (r) => { const n = /\/(valle-3d(?:-\w+)?\.js|\w+\.bin)\?v=\w/.exec(r.url())?.[1]; if (n) pedidos.push(n); });
   /** Abre una dirección y dice qué va a bajar: lo que se adelanta desde la cabeza y el módulo que se va a montar. */
   const abre = async (/** @type {string} */ ruta) => {
     pedidos.length = 0;
     await p.goto(`${s.url}${ruta}`, { waitUntil: 'domcontentloaded' });
     return p.evaluate(() => {
       const van = [...document.head.querySelectorAll('link')].map((l) => l.href), monta = /** @type {any} */ (window).libroEfectos.moduloDelValle(van.find((h) => h.includes('/paisaje-3d.js')));
-      return [...new Set([...van, monta].flatMap((h) => /\/(valle-3d(?:-\w+)?\.js|reino\.bin)\?v=\w/.exec(h)?.[1] ?? []))].sort();
+      return [...new Set([...van, monta].flatMap((h) => /\/(valle-3d(?:-\w+)?\.js|\w+\.bin)\?v=\w/.exec(h)?.[1] ?? []))].sort();
     });
   };
-  const VALLE = ['valle-3d.js'], REINO = ['reino.bin', 'valle-3d-reino.js'];
+  const VALLE = ['valle-3d.js'], REINO = ['reino.bin', 'valle-3d-reino.js'], REMIENDO = ['remiendo.bin', 'valle-3d-remiendo.js'];
   assert.deepEqual(await abre('/'), VALLE, 'sin pedir nada, el valle de siempre');
   assert.deepEqual(await abre('/?mundo=reino'), REINO, 'el reino, con su peña y sin el de siempre');
   await p.waitForSelector('html[data-tresd] .escena > .valle-3d', { state: 'attached' });
   assert.deepEqual(pedidos.toSorted(), REINO, 'montado, eso es lo que se bajó, y una sola vez');
   await foto('reino-390');
   assert.deepEqual(await abre('/'), REINO, 'sigue en el reino al volver a entrar');
+  // (661) El tercero, igual: lo suyo, una sola vez, y sin nada de los otros dos.
+  assert.deepEqual(await abre('/?mundo=remiendo'), REMIENDO, 'el mundo remendado, con su malla');
+  await p.waitForSelector('html[data-tresd] .escena > .valle-3d', { state: 'attached' });
+  assert.deepEqual(pedidos.toSorted(), REMIENDO, 'montado, eso es lo que se bajó, y una sola vez');
+  await foto('remiendo-390');
   assert.deepEqual(await abre('/?mundo=valle'), VALLE, 'y se vuelve al de siempre');
   for (const raro of ['otro', 'constructor', '__proto__']) assert.deepEqual(await abre(`/?mundo=${raro}`), VALLE, `«${raro}» no es un mapa: el de siempre`);
   // La peña no llega: ni valle a medias ni app rota.
-  await p.route('**/reino.bin*', (r) => r.fulfill({ status: 503, body: '' }));
-  await p.goto(`${s.url}/?mundo=reino`);
-  await p.waitForSelector('html:not([data-espera3d]):not([data-tresd])', { state: 'attached' });
-  const queda = await p.evaluate(() => ({ dibujo: getComputedStyle(/** @type {Element} */ (document.querySelector('#montana > :first-child'))).visibility, lienzo: document.querySelectorAll('.escena > .valle-3d').length, saldo: document.getElementById('v-sats')?.innerText ?? document.querySelector('.escena')?.textContent?.trim().slice(0, 12) }));
-  assert.equal(queda.dibujo, 'visible', 'queda el dibujo');
-  assert.equal(queda.lienzo, 0, 'sin un lienzo vacío encima');
+  await p.route('**/re*.bin*', (r) => r.fulfill({ status: 503, body: '' }));
+  for (const mundo of ['reino', 'remiendo']) {
+    await p.goto(`${s.url}/?mundo=${mundo}`);
+    await p.waitForSelector('html:not([data-espera3d]):not([data-tresd])', { state: 'attached' });
+    const queda = await p.evaluate(() => ({ dibujo: getComputedStyle(/** @type {Element} */ (document.querySelector('#montana > :first-child'))).visibility, lienzo: document.querySelectorAll('.escena > .valle-3d').length, saldo: document.getElementById('v-sats')?.innerText ?? document.querySelector('.escena')?.textContent?.trim().slice(0, 12) }));
+    assert.equal(queda.dibujo, 'visible', 'queda el dibujo');
+    assert.equal(queda.lienzo, 0, 'sin un lienzo vacío encima');
+  }
   await cerrar();
   // (656) En el monitor, la cifra y su renglón se acaban antes de la montaña con cualquier importe: en el reino empieza unos 60 px a la izquierda del centro, y su bandera, unos 100.
   const mil = await servidor('mil');
-  for (const mundo of ['valle', 'reino']) for (const width of [1100, 1366, 1440, 1600, 1920, 2560]) {
+  for (const mundo of ['valle', 'reino', 'remiendo']) for (const width of [1100, 1366, 1440, 1600, 1920, 2560]) {
     const q = await pagina(b, mil.url, { width, height: Math.round(width * 0.5625), hora: 10 });
     await q.p.goto(`${mil.url}/?mundo=${mundo}`);
     await q.p.waitForFunction(() => document.querySelector('.sd-gan') && document.querySelector('.sd-rt'));

@@ -1,6 +1,6 @@
 // Un solo material de base para casi todo: luz suave, bruma por distancia y por altura, y viento donde hace falta.
 import * as T from 'three';
-import { LUMBRES } from './lumbres.js';
+import { LUMBRES, PROPIOS } from './lumbres.js';
 
 /** Valores que comparten todos los sombreadores. Cambiar de hora es cambiar estos números. */
 export const U = {
@@ -18,6 +18,7 @@ export const U = {
   uFaro: { value: new T.Vector4(0, 0, 0, 0) }, uHaz: { value: new T.Vector2(1, 0) }, uDestello: { value: 0 }, uTapaFaro: { value: null }, // (550) el foco del faro y su fuerza, hacia dónde apunta y el destello de un bloque
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
   uIza: { value: new T.Vector3(1, 1, 1) }, // (484) la bandera y las ventanas de la cabaña, la torre y la cumbre: 0, sin llegar; 1, izada y con luz
+  ...PROPIOS, // (661) los que solo usa este mundo
 };
 /** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los ocho que siguen, de la montaña; el 16, del momento de fiesta en la plaza, y los doce últimos, de la orilla. */
 export const LAMPARAS = Array.from({ length: 29 }, () => new T.Vector4(0, -99, 0, 1));

@@ -9,12 +9,13 @@ import { mate } from './materiales.js';
 import { arbol as arbolDeNavidad, estrella, regalo } from './navidad.js';
 import { follaje, hojasMate, maceta, mata, puerta } from './pueblo.js';
 import { altura } from './terreno.js';
+import { tela } from './tinta.js';
 import { mezcla, mezclaColor, Modelo, semilla } from './util.js';
 
 const PI = Math.PI, { cos, sin } = Math;
 const MAD = '#a8683a', MADO = '#6b3d22', MADC = '#d39a5b', CREMA = '#fff4de', TEAL = '#1d7f80', ROJO = '#dd4a34', ORO = '#ffce5a', HIERRO = '#22323f', BARRO = '#c9673a';
-const TEJAS = { barro: ['#d4573a', '#c84a32', '#dd6a48', '#b9422e', '#e07b56'], cafe: ['#8a4a3c', '#7a3d33', '#9a594a', '#6d352c', '#a4685a'], pino: ['#1c8074', '#14695f', '#2b9385', '#0f5a53', '#3ba394'] };
-const ORILLAS = { barro: '#a83c2a', cafe: '#5a2b24', pino: '#0d4d47' }, PAREDES = { mango: '#f8bd5c', jade: '#51c9a3', coral: '#ff8c76', lago: '#72bef4' };
+const TEJAS = { barro: ['#d4573a', '#c84a32', '#dd6a48', '#b9422e', '#e07b56'].map((c) => tela('calles', c)), cafe: ['#8a4a3c', '#7a3d33', '#9a594a', '#6d352c', '#a4685a'], pino: ['#1c8074', '#14695f', '#2b9385', '#0f5a53', '#3ba394'] };
+const ORILLAS = { barro: tela('calles', '#a83c2a'), cafe: '#5a2b24', pino: '#0d4d47' }, PAREDES = { mango: '#f8bd5c', jade: '#51c9a3', coral: '#ff8c76', lago: '#72bef4' };
 
 // ── Letras de madera: trazos en una rejilla de 4 × 6 ──
 const LETRA = {

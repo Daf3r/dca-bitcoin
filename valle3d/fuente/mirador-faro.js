@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { roca } from './camino.js';
 import { barca } from './laguna.js';
+import { cadena } from './orilla-mundo.js';
 import { P } from './plantas.js';
 import { mezcla, paso, ruido } from './util.js';
 
@@ -55,7 +56,8 @@ export const mirador = {
       m.torno([[0, 0], [0.17, 0], [0.17, 0.07], [0.115, 0.14], [0.105, 0.86], [0.15, 0.92], [0.15, 0.98], [0, 1.0]], CAL, { x, y: Y, z, n: 14 }).cil(0.118, 0.118, 0.18, ROJO, { x, y: Y + 0.62, z, n: 14 });
       if (i && i < k - 1) m.esfera(0.13, ORO, { x, y: Y + 1.08, z, n: 12 });
     });
-    for (let i = 1; i < k; i++) for (const y of [0.8, 0.4]) { const [a, b] = pts[i - 1], [d, e] = pts[i]; m.tubo(Array.from({ length: 5 }, (_, j) => { const t = j / 4; return [mezcla(a, d, t), Y + y - 0.36 * t * (1 - t), mezcla(b, e, t)]; }), 0.034, CUERDA, { n: 6, tramos: 9 }); }
+    if (cadena) for (let i = 1; i < k; i++) cadena(m, pts[i - 1], pts[i], Y);
+    else for (let i = 1; i < k; i++) for (const y of [0.8, 0.4]) { const [a, b] = pts[i - 1], [d, e] = pts[i]; m.tubo(Array.from({ length: 5 }, (_, j) => { const t = j / 4; return [mezcla(a, d, t), Y + y - 0.36 * t * (1 - t), mezcla(b, e, t)]; }), 0.034, CUERDA, { n: 6, tramos: 9 }); }
     // En los dos postes de la entrada, un farol.
     for (const [x, z] of [pts[0], pts[k - 1]]) {
       m.cil(0.04, 0.04, 0.2, FIERRO, { x, y: Y + 1.06, z, n: 7 }).cil(0.15, 0.1, 0.05, FIERRO, { x, y: Y + 1.17, z, n: 6 }).cil(0.24, 0.05, 0.18, FIERRO, { x, y: Y + 1.62, z, n: 6 }).esfera(0.05, ORO, { x, y: Y + 1.74, z, n: 8 });

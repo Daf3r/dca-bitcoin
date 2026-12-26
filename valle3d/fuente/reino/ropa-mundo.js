@@ -2,6 +2,8 @@
 import * as T from 'three';
 import { mezcla, paso, tope } from './util.js';
 
+export { vara } from '../ropa-mundo.js';
+
 const RA = '#35539f', RAO = '#27408a', RV = '#8a2f45', RVO = '#6d2436', RC = '#f3e6c8', RL = '#9a86d6', RLO = '#7d69bd', ACERO = '#aab4c4', BRONCE = '#e2ad45', HOJA = '#4f8a5a', HOJAO = '#376b45', PAJA = '#e8c67c', COBRE = '#c9793f', COBREO = '#9a5629';
 /** Una flor del árbol, prendida en la cinta del sombrero. */
 const FLORECE = (m, x, y, z) => { m.en({ x, y, z, ry: 0.55 }, () => { for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; m.esfera(1, i % 2 ? '#f79ac4' : '#ffb0d2', { x: Math.cos(a) * 3.4, y: Math.sin(a) * 3.4, z: 0.6, sx: 2.9, sy: 2.9, sz: 1.3, n: 10 }); } m.esfera(1.7, '#ffd873', { z: 1.6, n: 10 }); }); };

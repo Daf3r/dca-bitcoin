@@ -6,9 +6,10 @@ import { roca, brillo, halos, ventana } from './camino.js';
 import { LISTAS } from './horas.js';
 import { barca, velero } from './laguna.js';
 import { LAMPARAS, mate, RUIDO, U } from './materiales.js';
+import { alMolino } from './orilla-mundo.js';
 import { follaje, hojasMate, mata, puerta } from './pueblo.js';
 import { cabina, estacion, torre } from './teleferico.js';
-import { viste } from './tinta.js';
+import { tela, viste } from './tinta.js';
 import { maquina, vagon } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tope } from './util.js';
 import { pino, redondo } from './vegetacion.js';
@@ -257,7 +258,7 @@ export function faro(m, v) {
 
 export function molino(m, v, G) {
   const X = cx(MOLINO) - 0.8, Z = -0.6, y = suelo(X, Z + 1.2) - 0.05, az = semilla(8), RY = -0.72, R = 1.72, RW = 2.98;
-  ambos(m, v, { x: X, y, z: Z, ry: RY }, () => {
+  viste('molino', [m], () => ambos(m, v, { x: X, y, z: Z, ry: RY }, () => {
     const w = 4.3, d = 3.5;
     // Abajo piedra; arriba madera clara con sus vigas, un palmo más ancha.
     m.bloque(w, 1.75, d, ['#a5a294', '#c6c2b1'], { y: 0.72, r: 0.1 });
@@ -282,9 +283,10 @@ export function molino(m, v, G) {
     luces(m, v, [[-2.5, 3.1, 2.42], [-1.25, 3.1, 2.42], [0, 3.1, 2.42], [1.25, 3.1, 2.42], [2.5, 3.1, 2.42]], 0.14, 0.32);
     luces(m, v, [[2.72, 3.1, 2.3], [2.72, 3.41 + 1.95 * EMPINA, 0], [2.72, 3.1, -2.3]], 0, 0.36);
     corona(m, -0.75, 0.92, 1.95, 1.1);
+    alMolino?.(m, v, RW);
     // La rueda, en la pared de la derecha: dos aros, rayos y palas.
     {
-      const m = new Modelo();
+      const m = new Modelo('rueda');
       for (const z of [-0.4, 0.4]) {
         m.pon(new T.TorusGeometry(R, 0.1, 7, 44), MADO, { z }).pon(new T.TorusGeometry(R - 0.42, 0.06, 6, 40), MAD, { z });
         for (let i = 0; i < 4; i++) m.bloque(R * 2, 0.13, 0.1, MADC, { z, rz: (i * PI) / 4 + 0.2, r: 0.03 });
@@ -299,7 +301,7 @@ export function molino(m, v, G) {
     }
     // El soporte de fuera, donde descansa el eje.
     for (const s of [-1, 1]) m.bloque(0.17, 1.9, 0.17, MADO, { x: RW + 0.78, y: 0.1, z: 0.35 + s * 0.42, rx: s * 0.38, r: 0.03 });
-  });
+  }));
   // Sacos de harina y una carretilla.
   for (const [a, b, s, r] of [[-2.7, 2.6, 0.5, 0.2], [-2.05, 2.95, 0.46, -0.3], [-2.4, 2.75, 0.42, 0.8]]) { const yy = suelo(X + a, Z + b) + (r === 0.8 ? 0.62 : 0); m.torno([[0, 0], [0.62, 0.05], [0.72, 0.5], [0.6, 1.0], [0.24, 1.22], [0.3, 1.42], [0, 1.4]], '#f2dfb8', { x: X + a, y: yy, z: Z + b, s, ry: r, n: 14 }).cil(0.27, 0.27, 0.08, '#b5672f', { x: X + a, y: yy + 1.22 * s, z: Z + b, s, n: 12 }); }
   // El puentecito del sendero sobre el arroyo.
@@ -524,7 +526,7 @@ function cables(m, G, q, altoTorre) {
     // Al otro lado de la torre el cable baja detrás de la loma.
     m.tubo([b, [b[0] + 1.6, b[1] - 1.25, b[2] - 1.2], [b[0] + 3.4, b[1] - 2.9, b[2] - 2.6]], 0.045, '#33475a', { n: 6, tramos: 10 });
     if (s > 0) {
-      const g = cabina(ROJO, '#a8322a', [[-0.55, 0.35, 1.35, 0.5, []], [0.5, 0.35, 1.3, -0.1, []]]);
+      const g = cabina(tela('senales', ROJO), tela('senales', '#a8322a'), [[-0.55, 0.35, 1.35, 0.5, []], [0.5, 0.35, 1.3, -0.1, []]]);
       g.position.set(...p(0.56));
       g.rotation.y = RY + PI / 2 - 0.5;
       g.scale.setScalar(0.66);
@@ -693,9 +695,9 @@ export function franja(navidad = false) {
   farolito(m, v, CRISTAL, 5.7, 5.2);
   farolito(m, v, NIDO, 1.9, 5.7);
   farolito(m, v, CABINA, 0.6, 5.6);
-  letrero(m, cx(FARO) - 3.2, 6.1, '#e2492f');
+  letrero(m, cx(FARO) - 3.2, 6.1, tela('senales', '#e2492f'));
   letrero(m, cx(CRISTAL) - 5.6, 5.9, '#3d8f7c');
-  letrero(m, cx(CABINA) - 6.4, 6.2, ROJO);
+  letrero(m, cx(CABINA) - 6.4, 6.2, tela('senales', ROJO));
   letrero(m, cx(NIDO) - 4.4, 6.0, '#1a7274');
   cerca(m, [-6.4, -5, -3.6, -2.2].map((a) => [cx(TREN) + a + 7.2, 4.6 + a * 0.06]));
   cerca(m, [-7.4, -6.1, -4.8].map((a) => [cx(MOLINO) + a, 3.9 - a * 0.05]));

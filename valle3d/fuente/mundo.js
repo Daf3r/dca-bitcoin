@@ -9,10 +9,24 @@ export const prepara = async () => {};
 export const CABLE_ARRIBA = [39.2, 31.6];
 /** Sus torres: cuánto del recorrido (0 abajo, 1 arriba) y cuánto levantan el cable. */
 export const POSTES = [[0.41, 7.7], [0.73, 9.2]];
+/** Y cuánto queda su andén de arriba sobre el suelo. */
+export const ALTO_ANDEN = 0.35;
+/** (661) Y el de abajo, sobre el suelo: más bajo, la cabina roja se metía en la ladera al llegar (561). */
+export const ALTO_ABAJO = 2.6;
 /** Los rótulos de la escena: metros a la derecha de la pantalla y hacia arriba, desde su campamento. */
-export const ROTULOS = { c1M: [-2.9, 4.3], b1M: [0, 3], cima: [-4.4, 5.4] };
-/** Dónde queda un rótulo, si en este mundo hay que correrlo: [x, y] en la pantalla de `an` de ancho. */
-export const acomodaRotulo = (_k, q, _an) => q;
+export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [-2.9, 4.3], b1M: [0, 3], cima: [-4.4, 5.4] };
+/** Dónde queda un rótulo, si en este mundo hay que correrlo: [x, y] en la pantalla de `an` de ancho. `en(dx, dy)`: ese punto, a unos metros de su campamento. */
+export const acomodaRotulo = (_k, q, _an, _en) => q;
+/** (661) Donde el camino va de lado por la pared, la cifra de la próxima etapa busca el sitio que no lo pise; estos son los puntos, además del camino, que tampoco debe tapar. `null`: siempre al lado. @type {number[][] | null} */
+export const NO_TAPA = null;
+/** (661) Las vistas que aquí se miran desde otro sitio (montar.js: `VISTAS`). @type {Record<string, { p: number[], o: number[], fov: number }>} */
+export const VISTAS = {};
+/** (661) Los colores del cielo y el sitio del sol y de la luna que cambian, por hora: `{ dia: { cielo, astro: [x, y] } }` (horas.js). @type {Record<string, { cielo?: string[], astro?: number[] }>} */
+export const AIRE = {};
+/** (661) Nubes de más, encima del horizonte (cielo.js: `B`). @type {number[][]} */
+export const CUMULOS = [];
+/** (661) Lo que se le suma al sombreador del agua (agua.js): lo que va antes de `main`, dónde se acaba, lo que tiñe el fondo y su espuma. */
+export const MAR = { cabeza: '', borde: '', fondo: '', espuma: '' };
 /** (489) Dónde se busca sitio a un letrero: `entre`, metros de camino de uno a otro; `cerca`, hasta cuántos metros más arriba; `lejos`, los que puede bajar; `lados`, a cuánto del camino, y `junto`, con «Tú» parado ahí;
  * `aire`, lo menos que deja al camino, y `cae`, lo que cuesta cada metro de desnivel. `sobre`: donde el camino va sobre un muro,
  * los sitios que sí tienen piso, [metros, a qué lado y a cuánto, cuánto más alto que el camino]. */
@@ -21,6 +35,12 @@ export const LETREROS = { entre: 4.2, cerca: 2, lejos: 2, lados: [2, 2.5, 3.1], 
 export const FAROLITO = 1.75, PATAS_CUELGAN = false;
 /** La vista de la cumbre, { p, o, fov }, si no basta con mirarla de frente: donde los tres quedan lejos de la bandera, caben ellos y ella. */
 export const CUMBRE = null;
+/** (661) ¿Se quita del espejo del agua lo que apenas se nota en él? (montar.js) */
+export const AHORRA = false;
+/** (661) La vuelta larga del globo, si la de siempre (globo.js: `LARGA`) roza algo. */
+export const RUTA_GLOBO = null;
+/** (661) Lo menos que abarca de alto la portada en una pantalla ancha, en las medidas del dibujo de la app: que la bandera de la cumbre quepa entera. */
+export const ENCUADRE = 890;
 /** La película: por qué lado de «Tú» va la cámara a cada metro (radianes; a la izquierda, menos), en un camino de `L` metros. Al llegar a la cabaña y a la torre se
  * pone a la derecha y, al pasar, a la izquierda: así él las tapa lo menos posible. Y cuánto aprieta el paso: con un camino más largo, más. */
 export const GIRO = (L) => [[0, -0.12], [24, 0.06], [48, 0.32], [59, 0.33], [81, -0.1], [92, 0], [110, 0.24], [133, -0.1], [152, -0.06], [L, -0.12]], PRISA = 1;

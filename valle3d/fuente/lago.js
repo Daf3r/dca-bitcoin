@@ -7,6 +7,8 @@ import { TOMA } from './gestos.js';
 import { barca, velero } from './laguna.js';
 import * as L from './lugares.js';
 import { mirador } from './mirador-faro.js';
+import { banderines, caida, espuma, garza, luces, ovalo } from './obra-orilla.js';
+import { hojaGrande, RANAS, VELERO } from './orilla-mundo.js';
 import { P } from './plantas.js';
 import { follaje } from './pueblo.js';
 import { adornaArco, pebetero as ponPebetero } from './ribera.js';
@@ -15,8 +17,6 @@ import { mezcla, Modelo, paso, ruido, semilla } from './util.js';
 const { abs, cos, floor, hypot, max, min, PI, sin } = Math;
 const MAD = '#a9683a', MADO = '#6e4026', MADC = '#d39a5b', ROJO = '#dd4a34', FIERRO = '#2b3f4c', ORO = '#ffce5a', CUERDA = '#e6cf9c', CB = new T.Color();
 
-/** Un hoyo o una loma ovalada: 1 en el centro y 0 donde sigue el suelo de siempre. */
-const ovalo = (x, z, cx, cz, rx, rz, a = 0.7, b = 1) => 1 - paso(a, b, hypot((x - cx) / rx, (z - cz) / rz) + (ruido(x * 0.7 + cx, z * 0.7) - 0.5) * 0.16);
 /** Un muelle de tablas por `pts` [[x, z]…], con sus pilotes. */
 function muelle(m, pts, y, ancho = 1.7, fondo = -1.6, az = semilla(3)) {
   for (let i = 1; i < pts.length; i++) {
@@ -28,37 +28,6 @@ function muelle(m, pts, y, ancho = 1.7, fondo = -1.6, az = semilla(3)) {
     });
   }
 }
-/** Una guirnalda de banderines entre dos puntos. */
-function banderines(m, a, b, cae = 0.5, n = 9, tonos = ['#e2492f', '#fff4de', '#1f8f8c', '#ffce5a'], s = 1) {
-  const en = (t) => [mezcla(a[0], b[0], t), mezcla(a[1], b[1], t) - 4 * cae * t * (1 - t), mezcla(a[2], b[2], t)], ry = -Math.atan2(b[2] - a[2], b[0] - a[0]);
-  m.tubo(Array.from({ length: 9 }, (_, i) => en(i / 8)), 0.022, '#7a5a3a', { n: 4, tramos: 20, tapas: false });
-  const f = new T.Shape([[-0.17, 0], [0.17, 0], [0, -0.42]].map(([x, y]) => new T.Vector2(x, y)));
-  for (let i = 0; i < n; i++) { const [x, y, z] = en((i + 0.5) / n); m.placa(f, 0.025, tonos[i % tonos.length], { x, y, z, ry, s }); }
-}
-/** Agua que cae, con el dibujo del río: `pts` es la línea del centro, de arriba abajo; `w`, el ancho. */
-function caida(c, pts, w, n = 14) {
-  const nu = 10, pos = [], uv = [], ix = [], cr = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)));
-  for (let i = 0; i <= n; i++) { const p = cr.getPointAt(i / n), W2 = typeof w === 'function' ? w(i / n) : w; for (let j = 0; j <= nu; j++) { const u = j / nu - 0.5; pos.push(p.x + u * W2, p.y, p.z + (0.25 - u * u) * 0.5); uv.push(2.4 + (u + 0.5) * W2 * 1.15, (i / n) * cr.getLength() * 0.2); if (i < n && j < nu) { const k = i * (nu + 1) + j; ix.push(k, k + nu + 1, k + 1, k + 1, k + nu + 1, k + nu + 2); } } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return c.extra(new T.Mesh(g, c.chorro));
-}
-const espuma = (m, x, y, z, rx, rz, n = 22, semi = 4) => { const a = semilla(semi); for (let i = 0; i < n; i++) { const t = a() * 6.283, r = a() ** 0.5; m.esfera(0.13 + a() * 0.15, '#f4fdff', { x: x + cos(t) * r * rx, y: y + a() * 0.1, z: z + sin(t) * r * rz, sy: 0.5, n: 8, m: 5 }); } };
-/** Una garza blanca. `que`: quieta, pesca, vuela o posada. */
-function garza(m, x, y, z, s, ry, que = 'quieta') {
-  const B = ['#dfe8ee', '#ffffff'], PA = '#3a3f4a', PICO = '#ffb53d';
-  m.en({ x, y, z, ry, s }, () => {
-    const alto = que === 'posada' ? 0.42 : que === 'vuela' ? 0 : 0.95;
-    if (que !== 'vuela') { for (const l of [-1, 1]) if (!(que === 'quieta' && l > 0)) m.tubo([[0.02 * l, alto + 0.04, l * 0.1], [-0.03, alto * 0.5, l * 0.1], [0.03, 0, l * 0.1]], 0.026, PA, { n: 5, tramos: 4 }).tubo([[0.03, 0.01, l * 0.1], [0.2, 0.01, l * 0.13]], 0.02, PA, { n: 4, tramos: 1 }); if (que === 'quieta') m.tubo([[0.0, alto + 0.04, 0.1], [0.14, alto - 0.28, 0.1], [-0.06, alto - 0.42, 0.1]], 0.026, PA, { n: 5, tramos: 6 }); } else for (const l of [-1, 1]) m.tubo([[-0.4, 0.06, l * 0.06], [-1.05, 0.02, l * 0.07]], 0.024, PA, { n: 5, tramos: 1 });
-    m.en({ y: alto + 0.24, rz: que === 'vuela' ? 0.02 : -0.34 }, () => { m.torno([[0, -0.52], [0.1, -0.44], [0.24, -0.12], [0.23, 0.16], [0.11, 0.38], [0, 0.46]], B, { rz: -PI / 2, sx: 0.92, n: 18 }); for (let i = 0; i < 4; i++) m.pon(new T.SphereGeometry(1, 9, 6), '#eef4f8', { x: -0.42 - i * 0.04, y: -0.02 - i * 0.035, sx: 0.22, sy: 0.035, sz: 0.07 - i * 0.01, rz: 0.16 }); });
-    const cu = que === 'pesca' ? [[0.34, alto + 0.3, 0], [0.66, alto + 0.42, 0], [0.86, alto + 0.05, 0], [0.92, alto - 0.42, 0]] : que === 'vuela' ? [[0.36, 0.3, 0], [0.62, 0.42, 0], [0.6, 0.2, 0], [0.82, 0.2, 0]] : [[0.3, alto + 0.42, 0], [0.52, alto + 0.66, 0], [0.3, alto + 0.98, 0], [0.42, alto + 1.3, 0]];
-    m.tubo(cu, (t) => 0.115 - 0.05 * t, '#ffffff', { n: 9, tramos: 16 }); const [hx, hy] = cu[3], rz = que === 'pesca' ? -1.25 : que === 'vuela' ? -0.02 : -0.12;
-    m.en({ x: hx, y: hy, rz }, () => { m.pon(new T.SphereGeometry(1, 14, 10), '#ffffff', { x: 0.06, sx: 0.15, sy: 0.1, sz: 0.09 }).cil(0.004, 0.042, 0.46, PICO, { x: 0.4, y: -0.012, rz: -PI / 2 - 0.04, n: 7 }); for (const l of [-1, 1]) m.esfera(0.02, '#1c1a24', { x: 0.11, y: 0.025, z: 0.078 * l, n: 6 }); m.tubo([[-0.04, 0.05, 0], [-0.22, 0.07, 0], [-0.4, -0.02, 0]], (t) => 0.022 * (1 - t * 0.8), '#ffffff', { n: 5, tramos: 5 }); });
-    if (que === 'vuela') for (const l of [-1, 1]) { const f = new T.Shape().moveTo(0.34, 0).quadraticCurveTo(0.4, 0.7, 0.1, 1.5).quadraticCurveTo(-0.05, 1.72, -0.18, 1.6).lineTo(-0.24, 1.36).lineTo(-0.36, 1.3).lineTo(-0.34, 1.0).lineTo(-0.46, 0.86).lineTo(-0.38, 0.3).lineTo(-0.34, 0).lineTo(0.34, 0); m.placa(f, 0.03, '#f6fbff', { y: 0.28, rx: l * 1.05, sz: 1, bisel: 0.012 }); }
-    else for (const l of [-1, 1]) m.pon(new T.SphereGeometry(1, 14, 9), ['#d3dfe8', '#fbfdff'], { x: -0.06, y: alto + 0.26, z: 0.18 * l, sx: 0.4, sy: 0.19, sz: 0.07, rz: -0.42 });
-  });
-}
-/** Luces de Navidad por `pts` (solo cuando toca). */
-const luces = (c, pts, cae = 0.14, cada = 0.36, k = 1) => c.luces(pts, cae, cada, k);
-
 /** El molino es el de la franja de siempre (lugares.js), con su suelo y su sendero. */
 function suyo(k, hacer, o) {
   const X = L.cx(k);
@@ -81,14 +50,14 @@ function suyo(k, hacer, o) {
     ...o,
   };
 }
-const molino = suyo(1, L.molino, {
-  ramal: [-1.9, 2.6, -1.5], estorba: [[-0.8, -0.6, 3.7], [2.2, 1.2, 2.2], [-3.2, 2.1, 1.1], [3.4, 6, 1.4], [3.7, 8.6, 2.2], [4.6, 11, 1.6], [6, 15, 1.8], [7, 19, 2]],
+export const molino = suyo(1, L.molino, {
+  campo: -1.8, ramal: [-1.9, 2.6, -1.5], estorba: [[-0.8, -0.6, 3.7], [2.2, 1.2, 2.2], [-3.2, 2.1, 1.1], [3.4, 6, 1.4], [3.7, 8.6, 2.2], [4.6, 11, 1.6], [6, 15, 1.8], [7, 19, 2]],
   // El sendero cruza el arroyo por su puentecito.
   piso: (x, y) => { const t = (x - L.arroyo(8.7)) / 4; return abs(t) < 0.5 ? max(y, 0.15 + cos(t * PI) * 0.46) : y; }, sinCama: (x) => abs(x - L.arroyo(8.7)) < 1.9,
   tinte: (c, x, z, _y, { g }) => { c.lerp(CB.set('#e9cf95'), paso(L.ANCHO * 1.55, L.ANCHO * 1.2, abs(x - L.arroyo(z)) + (g - 0.5) * 0.3) * 0.8); },
 });
 
-const embarcadero = {
+export const embarcadero = {
   ramal: [-5.2, 4.2, 0.6], vista: [0.6, 5.6], faroles: [[7.2, 5.4]], arbol: [6.4, 3.6],
   estorba: [[-5.2, 3.6, 1.3], [0, -1, 6.4], [2, 3.2, 3.6], [-7.3, 3.2, 1.0]],
   suelo: (x, z, y) => mezcla(y, -1.5, ovalo(x, z, 0.8, -3.6, 7.6, 8.4, 0.8, 1)),
@@ -122,7 +91,7 @@ const embarcadero = {
     c.oso('pescador', -1.35, 0.8, { y: -0.42, alto: 2.25, ry: 0.35, guarda: true, pose: { saluda: 1, brazo: -1 }, t: 2.2 }); c.oso('osezna', 0.55, 0.8, { y: -0.32, alto: 1.75, ry: 0.1, t: 1.4 });
     m.en({ x: 2.6, y: 0.05, z: 1.15, ry: 0.1 }, () => { m.tubo([[-0.6, 0.2, 0.2], [1.5, -0.35, 0.6]], 0.045, '#c98a4a', { n: 6, tramos: 2 }); });
     // El velero, atrás, y las cuerdas de amarre.
-    const vl = velero(); m.pon(vl, vl.attributes.color.array, { x: -2.6, y: -0.2, z: -6.1, s: 0.56, ry: 0.12 });
+    const vl = velero(); m.pon(vl, vl.attributes.color.array, { x: VELERO[0], y: -0.2, z: VELERO[1], s: 0.56, ry: 0.12 });
     m.tubo([[1.65, 0.25, 0.55], [2.1, 0.05, -0.3], [2.5, Y + 0.1, -0.95]], 0.035, '#e6cf9c', { n: 5 }); m.cil(0.1, 0.13, 0.34, '#6e4026', { x: 2.5, y: Y + 0.2, z: -1.0, n: 9 });
     // La carga: canastos, un barril y dos remos apoyados.
     for (const [x, z, s] of [[3.5, -2.3, 1], [4.1, -1.75, 0.8]]) m.torno([[0, 0], [0.26, 0], [0.36, 0.42], [0.4, 0.44], [0.36, 0.48], [0, 0.4]], '#d9a45a', { x, y: Y + 0.05, z, s, n: 14 }); for (let i = 0; i < 9; i++) m.esfera(0.13, i % 2 ? '#ff9a2e' : '#ffc24a', { x: 3.5 + cos(i * 2.4) * 0.2, y: Y + 0.52 + (i % 3) * 0.05, z: -2.3 + sin(i * 2.4) * 0.2, n: 8 });
@@ -165,7 +134,7 @@ const garzas = {
 
 const RIO = (z) => -0.2 + sin(z * 0.28 + 1) * 0.75 + max(0, z - 10) * 0.16;
 const vado = {
-  faroles: [[-6.4, 5.4], [6.5, 5.6]], arbol: [-7.2, 3.4],
+  campo: -9, faroles: [[-6.4, 5.4], [6.5, 5.6]], arbol: [-7.2, 3.4],
   estorba: [[0, -3.5, 5.2], [0, 1, 3.4], [0, 4.5, 3.1], [0, 8.6, 3.2], [0.6, 12, 3], [1.4, 16, 3.2], [2.4, 21, 3.6], [-3.3, 6.2, 0.9]],
   suelo: (x, z, y, H) => { const d = abs(x - RIO(z)), roc = mezcla(y, 1.7 + H * 0.3, ovalo(x, z, -0.2, -5.4, 6.6, 3.6, 0.55, 1)); return mezcla(-0.95, mezcla(roc, y, paso(-1.2, 0, z)), paso(1.7, 3.0, d + 9 * paso(-3.5, -4.1, z))); },
   sinCama: (x) => abs(x) < 3.0, sinBrasa: (x) => abs(x) < 2.9,
@@ -198,14 +167,14 @@ const hojaL = (m, x, z, r, ry, y = -0.27, tono = ['#3f8f55', '#7cc063']) => {
   for (let i = 0; i < pos.length / 3; i++) { const k = (i - 1) % 5, w = floor((i - 1) / 5); t.copy(B).lerp(A, i ? (w % 4 < 1.5 ? 0.5 : 0) : 0); if (i && k >= 2) t.copy(R).lerp(B, 0.35); t.toArray(col, i * 3); }
   m.pon(g, new Float32Array(col), { x, y, z, ry });
 };
-const ninfas = {
+export const ninfas = {
   faroles: [[-7.5, 5.8], [7.6, 5.7]], vista: [0, 6.2], arbol: [7.5, 3.2],
   estorba: [[0, -1.5, 7], [-3, 3, 4], [3, 3, 4]],
   suelo: (x, z, y) => mezcla(y, -1.1, ovalo(x, z, 0, -1.4, 7.9, 8.2, 0.86, 1)),
   tinteAgua: (x, z, h) => ['#2f8a86', 0.35 * paso(0, 0.5, h)],
   haz(c) {
     const { m, h, v, az } = c;
-    for (const [x, z, r, a] of [[-3.5, 1.7, 1.75, 0.4], [0.6, 2.9, 1.45, 2], [3.9, 1.1, 1.8, 4], [0.1, -0.8, 1.55, 5.2], [-5.6, -1.2, 1.2, 1], [-2.2, -3.4, 1.35, 3], [2.6, -3.0, 1.4, 0.5], [5.8, -2.1, 1.1, 2.2], [-1.6, 4.4, 0.8, 1.4], [2.7, 4.3, 0.75, 4.4], [-5.4, 3.5, 0.8, 5], [5.9, 3.4, 0.72, 0.2], [-0.5, -5.4, 1.0, 1.1], [4.4, -5.0, 0.85, 3.3], [-4.6, -4.9, 0.9, 2.6]]) hojaL(m, x, z, r, a);
+    for (const [x, z, r, a] of [[-3.5, 1.7, 1.75, 0.4], [0.6, 2.9, 1.45, 2], [3.9, 1.1, 1.8, 4], [0.1, -0.8, 1.55, 5.2], [-5.6, -1.2, 1.2, 1], [-2.2, -3.4, 1.35, 3], [2.6, -3.0, 1.4, 0.5], [5.8, -2.1, 1.1, 2.2], [-1.6, 4.4, 0.8, 1.4], [2.7, 4.3, 0.75, 4.4], [-5.4, 3.5, 0.8, 5], [5.9, 3.4, 0.72, 0.2], [-0.5, -5.4, 1.0, 1.1], [4.4, -5.0, 0.85, 3.3], [-4.6, -4.9, 0.9, 2.6]]) if (hojaGrande && r > 1.3) hojaGrande(m, v, x, z, r, a); else hojaL(m, x, z, r, a);
     // Las flores flotando y las altas, sobre su tallo, con las hojas de sombrilla.
     for (const [x, z, s, k] of [[-1.5, 1.0, 1.35, 0], [2.2, 1.2, 1.15, 1], [-4.6, 0.4, 0.95, 1], [5.5, 0.1, 0.9, 0], [0.9, -2.6, 1.1, 0], [-3.8, -2.3, 0.9, 2], [-3.5, 4.1, 0.72, 0]]) loto(m, v, x, -0.24, z, s, [['#fff0f6', '#ff4f9c'], ['#ffffff', '#ffb0d2'], ['#fff0c0', '#ffa01e']][k]);
     const alta = (x, z, H, s, k) => { m.tubo([[x, -0.8, z], [x + 0.1, H * 0.5, z], [x, H, z]], 0.05, '#5c9a4a', { n: 6, tramos: 5 }); loto(m, v, x, H - 0.02, z, s, [['#fff0f6', '#ff4f9c'], ['#ffffff', '#ffb0d2']][k % 2], 0.82); c.hal(x, H + 0.3, z, 1.0); };
@@ -214,7 +183,7 @@ const ninfas = {
     sombrilla(-5.0, -4.4, 2.2, 1.0, 1); sombrilla(-6.9, -4.3, 1.8, 0.9, -1); sombrilla(5.4, -5.2, 2.2, 1.05, 1); sombrilla(3.0, -5.6, 1.8, 0.85, -1); sombrilla(-0.6, -6.4, 2.0, 0.9, 1); sombrilla(-2.6, -5.9, 2.5, 0.95, -1); sombrilla(7.2, -3.4, 1.7, 0.8, 1);
     c.lamp(-1.5, 0.9, 1.8, 4.6); c.lamp(4.6, 1.8, -2.6, 5); c.lamp(-4.9, 2.0, -3, 5);
     c.oso('osezno', 3.9, 1.0, { y: 0.02, alto: 1.95, ry: -0.5, guarda: true, pose: { brinca: 0.5 }, t: 2 }); c.oso('panadera', 6.1, 5.4, { alto: 2.45, ry: -1.15, guarda: true, pose: { manos: [TOMA.senala, null] }, t: 1.2 });
-    c.animal('rana', 0.7, 2.9, { alto: 1.0, ry: -0.3, y: -0.24 }); c.animal('rana', 0.1, -0.8, { alto: 0.85, ry: 0.7, y: -0.24 });
+    RANAS.forEach(([x, y, z], i) => c.animal('rana', x, z, i ? { alto: 0.85, ry: 0.7, y } : { alto: 1.0, ry: -0.3, y }));
   },
 };
 
@@ -293,6 +262,4 @@ const arco = {
 /** (521) La noche en que se llega se acampa delante del sendero: la carpa y el fuego, a cuántos metros de «Tú» (y su `z`). Donde el agua cruza el prado, el
  * campamento va a un lado: `campo`, el metro del lugar donde se queda «Tú». */
 export const CAMPO = { carpa: [-4.9, 12.4], fuego: [-0.95, 12.1] };
-molino.campo = -1.8;
-vado.campo = -9;
 export const LUGARES = { faro: mirador, molino, embarcadero, garzas, vado, ninfas, arco, escalinata };

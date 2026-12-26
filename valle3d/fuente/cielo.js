@@ -3,6 +3,7 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { RUIDO, U } from './materiales.js';
+import { AHORRA, CUMULOS } from './mundo.js';
 import { semilla } from './util.js';
 
 export const UC = {
@@ -90,7 +91,7 @@ export function cielo() {
 export function nubes() {
   const G = new T.Group();
   // [rumbo en grados (0 es al fondo; positivo, a la derecha), altura en el lienzo, distancia, ancho, bolas, semilla]
-  const B = [[-37, 262, 1500, 420, 13, 3], [-21, 286, 1640, 330, 11, 12], [-9, 322, 1700, 230, 8, 5], [7, 296, 1660, 250, 9, 21], [29, 292, 1540, 330, 11, 8], [41, 306, 1660, 250, 9, 14], [52, 268, 1560, 430, 13, 9], [64, 300, 1640, 320, 10, 17], [-55, 300, 1600, 380, 11, 26]];
+  const B = [[-37, 262, 1500, 420, 13, 3], [-21, 286, 1640, 330, 11, 12], [-9, 322, 1700, 230, 8, 5], [7, 296, 1660, 250, 9, 21], [29, 292, 1540, 330, 11, 8], [41, 306, 1660, 250, 9, 14], [52, 268, 1560, 430, 13, 9], [64, 300, 1640, 320, 10, 17], [-55, 300, 1600, 380, 11, 26], ...CUMULOS];
   const bolas = B.flatMap(([rumbo, py, d, ancho, n, s]) => {
     const az = semilla(s * 97), a = (rumbo * Math.PI) / 180, c = new T.Vector3(OJO.x + Math.sin(a) * d, OJO.y + ((HORIZONTE - py) / F) * d, OJO.z - Math.cos(a) * d), l = new T.Vector3(Math.cos(a), 0, Math.sin(a)), pico = 0.36 + az() * 0.28;
     return Array.from({ length: n }, (_, i) => {
@@ -104,7 +105,7 @@ export function nubes() {
       return [...p.toArray(), r, c.y, s, (t - 0.5) * 2, az()];
     }));
   });
-  const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, 4).deleteAttribute('uv').deleteAttribute('normal'));
+  const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, AHORRA ? 3 : 4).deleteAttribute('uv').deleteAttribute('normal'));
   g.index = b.index;
   g.setAttribute('position', b.attributes.position);
   g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(0, 4))), 4));

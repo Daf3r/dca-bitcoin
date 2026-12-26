@@ -78,7 +78,8 @@ try {
       if (process.env.DICE) console.log(nombre, JSON.stringify(r));
       assert.deepEqual(r.mal.slice(0, 5), [], `${nombre}: «Tú» se sale de la foto en ${r.mal.length} cuadros`);
       assert.ok(r.peor < 0.07 && r.tirones < 0.02, `${nombre}: la cámara gira ${r.peor} y cambia ${r.tirones} de un cuadro a otro`);
-      assert.deepEqual([r.izadas[2], r.izadas[15], r.izadas.at(-1)], [[0, 0], [1, 0], [1, 1]], `${nombre}: cada bandera sube al llegar a su campamento`);
+      // A los 19 s, porque en otros mapas el primer campamento queda más lejos y se llega un poco después.
+      assert.deepEqual([r.izadas[2], r.izadas[19], r.izadas.at(-1)], [[0, 0], [1, 0], [1, 1]], `${nombre}: cada bandera sube al llegar a su campamento`);
       assert.ok(r.lejos < 1.5, `${nombre}: acaba en la portada de la app (queda a ${r.lejos} m)`);
     }
     await cerrar();

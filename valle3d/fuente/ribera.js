@@ -10,8 +10,8 @@ export function postes(m, an) {
   for (const k of [-1, 1]) m.bloque(an + 0.5, 0.12, 0.62, k > 0 ? '#2f8a72' : '#246b5a', { y: 3.86, z: k * 0.24 - 0.1, rx: k * 0.62, r: 0.04 });
   for (const [a, b, r] of [[-1.95, 0.1, 0.26], [-1.5, 0.2, 0.2], [1.95, 0.12, 0.24], [1.55, -0.3, 0.22]]) m.pon(new T.IcosahedronGeometry(r, 0), '#9aa5a4', { x: a, y: 0.06, z: b, sy: 0.75, ry: a * 5 });
 }
-/** El sendero de las paradas: el tono del piso y el de su orilla. Con `losas`, encima va eso en vez de las rayas (orilla.js: `camino`). */
-export const SENDA = { piso: '#3d5468', canto: '#7d8f9c', losas: null };
+/** El sendero de las paradas: el tono del piso y el de su orilla. Con `losas`, encima va eso en vez de las rayas; con `raya`, las rayas las pinta ella (orilla.js: `camino`). */
+export const SENDA = { piso: '#3d5468', canto: '#7d8f9c', losas: null, raya: null };
 /** Un pebetero de piedra con su fuego. */
 export function pebetero(m, v, x, y, z, s) {
   m.torno([[0, 0], [0.5, 0], [0.5, 0.16], [0.28, 0.3], [0.24, 0.95], [0.52, 1.2], [0.62, 1.45], [0.5, 1.45], [0, 1.3]], [PIEO, PIE], { x, y, z, s, n: 20 });

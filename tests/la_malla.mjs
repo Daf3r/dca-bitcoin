@@ -1,6 +1,7 @@
-// (660) La malla apretada: lo que se guarda es, punto por punto, lo que se lee. Con dos piezas, color, contorno y una orilla abierta; y la de cada mapa, tal como está en la app.
+// (660) La malla apretada: lo que se guarda es, punto por punto, lo que se lee. Con dos piezas, color, contorno y una orilla abierta; y la de cada mapa, tal como está en la app. Y (663) cuánto más que el valle de siempre se baja cada mapa: su código y su malla.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { aprieta } from '../valle3d/aprieta.mjs';
 import { desaprieta } from '../valle3d/fuente/apretado.js';
 
@@ -35,4 +36,11 @@ for (const f of fs.readdirSync(new URL('../app/static/', import.meta.url)).filte
     dice.push(`${w.I.length / 3} triángulos`);
   }
   console.log(`ok   ${f}: ${dice.join(', ')}`);
+}
+/** Lo que cada mapa puede pesar de más, en KB. El del mundo remendado lo puso su encargo; el del reino es lo que pesa hoy, con aire. */
+const DE_MAS = { reino: 168, remiendo: 120 }, pesa = (/** @type {string} */ f) => gzipSync(fs.readFileSync(new URL(`../app/static/${f}`, import.meta.url))).length / 1024;
+for (const [mundo, tope] of Object.entries(DE_MAS)) {
+  const mas = pesa(`valle-3d-${mundo}.js`) - pesa('valle-3d.js') + pesa(`${mundo}.bin`);
+  assert.ok(mas < tope, `${mundo} se baja ${mas.toFixed(1)} KB más que el valle de siempre; el tope son ${tope}`);
+  console.log(`ok   ${mundo}: ${mas.toFixed(1)} KB más que el valle de siempre (tope, ${tope})`);
 }

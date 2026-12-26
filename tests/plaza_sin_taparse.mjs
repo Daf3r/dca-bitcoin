@@ -1,4 +1,4 @@
-// (658) Nadie le tapa la cara a otro en la plaza: cada media hora de un miércoles, un sábado y un domingo corrientes y de cuatro días de diciembre, en los dos mapas y desde las cuatro cámaras de la
+// (658) Nadie le tapa la cara a otro en la plaza: cada media hora de un miércoles, un sábado y un domingo corrientes y de cuatro días de diciembre, en cada mapa y desde las cuatro cámaras de la
 // app. Se mide en la pantalla: cuánto de cada cara queda detrás de otro vecino o del portal, y cuántos segundos seguidos. Sin pintar un píxel: con una tarjeta gráfica de mentira.
 //   node tests/plaza_sin_taparse.mjs --todo   dice también lo que queda por debajo del tope
 // `valle3d/caras.mjs` mide lo mismo con las mallas de verdad (y todas las fiestas), pero tarda minutos por escena.
@@ -12,9 +12,11 @@ const DIAS = ['2027-02-03', '2027-02-06', '2027-02-07', '2026-12-12', '2026-12-2
 /** Hasta un tercio de la cara no cuenta, ni quien pasa por delante un momento. */
 const PARTE = 1 / 3, SEGUIDOS = 6, DURA = 90, TODO = process.argv.includes('--todo');
 delete process.env.MUNDO;
+/** (663) `MAPA=remiendo`: solo ese, que juntos pasan de tres minutos. */
+const MAPAS = process.env.MAPA ? [process.env.MAPA] : ['valle', 'reino'];
 const s = await servidor('hoy'), b = await chromium.launch(), malos = /** @type {string[]} */ ([]);
 try {
-  for (const mundo of ['valle', 'reino']) {
+  for (const mundo of MAPAS) {
     const { p, cerrar } = await pagina(b, s.url, { width: 390, height: 844, hora: 10, config: { tresd: '3d' } });
     await p.addInitScript(sinTarjeta);
     await p.addInitScript(appSinTarjeta);

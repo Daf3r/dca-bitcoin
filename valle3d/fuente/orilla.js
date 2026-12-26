@@ -11,11 +11,13 @@ import { banderin, cartel } from './carteles.js';
 import { CAMPO, LUGARES } from './lago.js';
 import { FOCOS, luces, ponNavidad, senda as sendero } from './lugares.js';
 import { LAMPARAS, mate, NIEBLA, RUIDO, U } from './materiales.js';
+import { AHORRA } from './mundo.js';
 import { oso } from './osos.js';
 import { GRUESO, P } from './plantas.js';
 import { aguaViva, hojasMate } from './pueblo.js';
+import { capucha, plantaDe } from './orilla-mundo.js';
 import { SENDA } from './ribera.js';
-import { viste as conTintes } from './tinta.js';
+import { tela, viste as conTintes } from './tinta.js';
 import { fbm, mezcla, Modelo, paso, rampa, ruido, semilla, tabla, tope } from './util.js';
 import { sombras } from './vida.js';
 
@@ -174,7 +176,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   function contexto(q, O) {
     const m = new Modelo(), v = new Modelo(), h = new Modelo(), y = (x, z) => suelo(q.x + x, z);
     return {
-      m, v, h, y, az: semilla(q.azar), H: alto(q.x), G: O, nav, w: q.w, AGUA, senda: (x) => senda(q.x + x), piso: (x) => piso(q.x + x), chorro: materiales().chorro, obra: materiales().obra,
+      m, v, h, y, az: semilla(q.azar), H: alto(q.x), G: O, nav, w: q.w, AGUA, senda: (x) => senda(q.x + x), piso: (x) => piso(q.x + x), chorro: materiales().chorro, obra: materiales().obra, hojas: materiales().hojas, brilla: materiales().luz,
       hal: (...a) => q.halos.push(a), lamp: (...a) => q.lamparas.push(a), extra: (o) => { O.add(o); return o; }, en: (o, f) => m.en(o, () => v.en(o, () => h.en(o, f))),
       luces: (pts, cae, cada, k) => luces(m, v, pts, cae, cada, k),
       /** Lo que se mueve: `f(t)` en cada cuadro. */
@@ -220,7 +222,10 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     if (alRamal(p, lx, z) < 0.75 + r || (p.estorba ?? []).some(([a, b, k]) => hypot(lx - a, z - b) < k + r)) return false;
     return !(p.vista && r > 0.55 && z < 6 && abs(lx - p.vista[0]) < p.vista[1] + r * 0.5);
   }
+  /** Los faroles de un lugar, y dónde va su arbolito de Navidad. */
+  const faroles = (q) => q.p?.faroles ?? [[-q.w / 2 + 3, 5.7], [q.w / 2 - 3, 5.7]], navidad = (q) => q.p?.arbol ?? [faroles(q)[0][0] - 1.1, faroles(q)[0][1] - 1.6];
   function siembra(q, c) {
+    const planta = Object.fromEntries(region(q.region).siembra.map(([cual]) => [cual, plantaDe(q.id, cual) ?? P[cual]]));
     const az = semilla(q.azar + 77), puesto = [], medio = q.w / 2, { p } = q;
     for (const [cual, cuantas, z0, z1, s0, s1, donde = '', tono] of region(q.region).siembra) {
       const r = GRUESO[cual] ?? 0.08, n = Math.round(cuantas * (q.w / 18) * (r < 0.1 ? fino : 1) * (p?.menos?.[cual] ?? 1));
@@ -233,7 +238,9 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
         const R = regiones(q.x + lx, z);
         if (R.length > 1 && R[0][1] < 0.5 + (az() - 0.5) * 0.5) continue;
         if (!libre(q, lx, z, r * s) || (r > 0.2 && puesto.some(([a, b, d]) => hypot(a - lx, b - z) < d + r * s))) continue;
-        P[cual](cual === 'piedra' ? c.m : c.h, lx, y, z, s, az, tono);
+        // (664) Los árboles que pone cada mundo abren más que el pino: el que quedaría metido en el arbolito de Navidad, esos días no sale.
+        const [a, b] = navidad(q), topa = nav && !p?.sinArbol && plantaDe(q.id, cual) && hypot(a - lx, b - z) < 2.4;
+        planta[cual](topa ? new Modelo() : cual === 'piedra' ? c.m : c.h, lx, y, z, s, az, tono);
         if (r > 0.2) puesto.push([lx, z, r * s]);
         k++;
       }
@@ -246,16 +253,16 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   }
   /** Los faroles, a los lados, y en Navidad un arbolito de luces. */
   function alumbrado(q, c) {
-    const { m, v, h } = c, F = '#2b3f4c', pts = q.p?.faroles ?? [[-q.w / 2 + 3, 5.7], [q.w / 2 - 3, 5.7]];
+    const { m, v, h } = c, F = tela('farolDeOrilla', '#2b3f4c'), pts = faroles(q);
     for (const [x, z] of pts) {
       const y = c.y(x, z);
-      m.cil(0.13, 0.1, 0.18, F, { x, y: y + 0.06, z, n: 10 }).cil(0.055, 0.045, 2.1, F, { x, y: y + 1.05, z, n: 8 }).cil(0.13, 0.19, 0.05, F, { x, y: y + 2.12, z, n: 6 }).cil(0.26, 0.06, 0.2, F, { x, y: y + 2.6, z, n: 6 }).esfera(0.055, '#ffce5a', { x, y: y + 2.74, z, n: 8 });
+      m.cil(0.13, 0.1, 0.18, F, { x, y: y + 0.06, z, n: 10 }).cil(0.055, 0.045, 2.1, F, { x, y: y + 1.05, z, n: 8 }).cil(0.13, 0.19, 0.05, F, { x, y: y + 2.12, z, n: 6 }); if (capucha) capucha(m, x, y, z); else m.cil(0.26, 0.06, 0.2, F, { x, y: y + 2.6, z, n: 6 }).esfera(0.055, '#ffce5a', { x, y: y + 2.74, z, n: 8 });
       v.cil(0.12, 0.19, 0.38, '#fff3d0', { x, y: y + 2.32, z, n: 6 });
       c.hal(x, y + 2.35, z, 1.5);
       c.lamp(x, y + 2.35, z + 0.3, 5.2);
     }
     if (!nav || q.p?.sinArbol) return;
-    const [x, z] = q.p?.arbol ?? [pts[0][0] - 1.1, pts[0][1] - 1.6], y = c.y(x, z);
+    const [x, z] = navidad(q), y = c.y(x, z);
     P.pino(h, x, y, z, 1.05, () => 0.5);
     c.en({ x, y, z, s: 1.05 }, () => {
       for (let i = 0; i < 40; i++) { const t = i / 40, a = i * 0.92, b = 0.72 + t * 3, r = mezcla(0.98, 0.2, t) * (0.9 + 0.12 * (1 - (((b - 0.55) / 0.72) % 1))); v.esfera(0.085, FOCOS[i % 5], { x: cos(a) * r, y: b, z: sin(a) * r, n: 7 }); }
@@ -281,7 +288,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       const raya = barrido(pts, E([[-0.09, 0.14], [0.09, 0.14]]), a, b, false), ix = raya.index.array, si = [];
       for (let i = 0; i < ix.length; i += 6) if ((((q.x0 + (a + i / 6) * PASO) % 1.6) + 1.6) % 1.6 < 0.95) si.push(...ix.slice(i, i + 6));
       raya.setIndex(si);
-      c.m.pon(raya, new Float32Array(raya.attributes.position.count * 3).fill(RAYA));
+      if (SENDA.raya) SENDA.raya(c.v, raya); else c.m.pon(raya, new Float32Array(raya.attributes.position.count * 3).fill(RAYA));
     }
     const brasas = tramos(q.p?.sinBrasa).map(([a, b]) => {
       const g = barrido(pts, E([[-0.68, 0.13], [0, 0.17], [0.68, 0.13]]), a, b, false), u = g.attributes.uv;
@@ -295,7 +302,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   }
   /** El suelo y su agua. Va por tiras, para no detener la pantalla. */
   function* tierra(q, O) {
-    const { p, w } = q, nx = Math.round((w / 0.16) * fino), nz = Math.round(((ZB - ZA) / 0.17) * fino), n1 = nx + 3, dx = w / nx, dz = (ZB - ZA) / nz, cols = Array.from({ length: n1 }, (_, i) => columna(q.x - w / 2 + (i - 1) * dx));
+    const { p, w } = q, fi = fino * (AHORRA && !ligero ? 0.8 : 1), nx = Math.round((w / 0.16) * fi), nz = Math.round(((ZB - ZA) / 0.17) * fi), n1 = nx + 3, dx = w / nx, dz = (ZB - ZA) / nz, cols = Array.from({ length: n1 }, (_, i) => columna(q.x - w / 2 + (i - 1) * dx));
     // En el borde, la columna es del lugar de al lado si su `x` ya cae en él: así las dos orillas coinciden.
     const A = new Float32Array(n1 * (nz + 3)), h = (i, j) => A[(j + 1) * n1 + i + 1];
     for (let j = -1; j <= nz + 1; j++) {

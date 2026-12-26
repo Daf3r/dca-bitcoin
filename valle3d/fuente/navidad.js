@@ -4,6 +4,7 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
 import { mate, NIEBLA, U } from './materiales.js';
+import { AHORRA } from './mundo.js';
 import { ALEROS, PISO, PUERTAS } from './pueblo.js';
 import { altura, camino, rellanos } from './terreno.js';
 import { mezcla, Modelo, semilla } from './util.js';
@@ -14,11 +15,11 @@ export const ARBOL = [-13.7, 0.42, 91.7];
 /** El nacimiento va a la derecha de la plaza: así no tapa la mesa ni el coro. */
 export const NACE = [-23.6, 107.6];
 
-/** Bombillas de colores: de día, vidrio pintado; de noche, encendidas y cada una con su parpadeo. [x, y, z, radio, color, halo]
+/** Bombillas de colores (en un mapa que pesa más, de veinte caras: miden unos píxeles): de día, vidrio pintado; de noche, encendidas y cada una con su parpadeo. [x, y, z, radio, color, halo]
  * `fuego`: son velas y no bombillas, y siguen cuando se va la luz. `entra`: un uniforme de 0 a 1 con que crecen al ponerlas. */
 export function luces(lista, { fuego = false, entra = { value: 1 } } = {}) {
   const viva = fuego ? 'uNoche' : 'uFaroles';
-  const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = mergeVertices(new T.IcosahedronGeometry(1, 1).deleteAttribute('uv'));
+  const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = mergeVertices(new T.IcosahedronGeometry(1, AHORRA ? 0 : 1).deleteAttribute('uv'));
   const cuerpo = new T.InstancedMesh(g, new T.ShaderMaterial({
     uniforms: { ...U, uEntra: entra },
     vertexShader: `varying vec3 vC, vN, vMundo; varying float vT; uniform float uTiempo, uEntra; void main(){ vec4 p = instanceMatrix*vec4(position*uEntra, 1.); vMundo = (modelMatrix*p).xyz; vN = normal; vC = instanceColor;

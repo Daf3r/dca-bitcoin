@@ -7,6 +7,7 @@ import { halos } from './camino.js';
 import { arma as junta } from './enseres.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { P } from './plantas.js';
+import { ARENAS, orilla, RESPLANDORES } from './orilla-playa.js';
 import { AGUA, altura } from './terreno.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tinta, tope } from './util.js';
 
@@ -33,7 +34,7 @@ export function arena(x, z) {
   if (d < 4.5 && x > -80) y = mezcla(RIEL - 0.24, y, paso(1.7, 4.2, d));
   return y;
 }
-const SECA = tinta('#b7a084'), OSCURA = tinta('#957f69'), MOJADA = tinta('#5b4f48'), FONDO = tinta('#5d7d78');
+const [SECA, OSCURA, MOJADA, FONDO] = ARENAS.map((c) => tinta(c));
 function suelo(m) {
   const x0 = -98, x1 = -16, z0 = -74, z1 = -6, n = 84, k = 70, pos = [], col = [], ix = [], ys = [], c = new T.Color();
   for (let j = 0; j <= k; j++) for (let i = 0; i <= n; i++) {
@@ -227,6 +228,7 @@ export function playa(tren) {
   suelo(s);
   ramal(m);
   apeadero(m, luz, az);
+  orilla(m, luz, { ATRAS, arena, aVia, orillaEn });
   arboleda(h, HAMACA, az, arena);
   // La arena lleva su grano y las rayitas que deja el viento.
   const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, color: 'float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.);' }));
@@ -234,7 +236,7 @@ export function playa(tren) {
   const tierra = junta(m, luz), palmas = new T.Mesh(h.geometria(), mate({ side: T.DoubleSide }, { vertice: 'float vie = smoothstep(2.4, 11., position.y)*(.16 + .3*uVie); transformed.x += vie*(sin(uTiempo*1.15 + position.x*.21) + .35*sin(uTiempo*2.7 + position.z*.9 + position.x)); transformed.y += vie*.3*sin(uTiempo*1.6 + position.x*.8 + position.z*.6);', cabezaV: 'uniform float uViento;\n#define uVie uViento' }));
   palmas.castShadow = palmas.receiveShadow = true;
   const [fx, fz] = [ANDEN.x - 4.1 * cos(ANDEN.ry), ANDEN.z + 4.1 * sin(ANDEN.ry)];
-  G.add(granos, tierra, palmas, olas(), halos([[fx, ANDEN.y + 3.1, fz + 0.3, 4.4], [fx, ANDEN.y + 0.6, fz + 1.2, 7]], '#ffb04a', 0.5));
+  G.add(granos, tierra, palmas, olas(), halos([[fx, ANDEN.y + 3.1, fz + 0.3, 4.4], [fx, ANDEN.y + 0.6, fz + 1.2, 7], ...RESPLANDORES], '#ffb04a', 0.5));
   // Lo pequeño no hace falta en el espejo del agua.
   G.traverse((o) => o.layers.set(1));
   return { grupo: G, /** El vagón donde va el equipaje. */ vagon: tren.userData.taller.piezas[2][0], tt: tren.userData.taller.tt, mueve(t) { conduce(tren.userData.taller, t); } };

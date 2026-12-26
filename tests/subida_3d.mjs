@@ -36,6 +36,7 @@ async function elValle(b) {
     const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [W, H], hora: 'dia', vista: 'portada', t: 20, fijo: true, altitud: 0.4, semanas, orilla: paseo(2.2), dia: { turno: '', tiempo: {}, acampa: () => acampa } });
     const corre = async (s) => { const t0 = v.suena.t, e = Date.now(); while (v.suena.t - t0 < s) { if (Date.now() - e > 60000) throw new Error(`el valle no avanza: ${(v.suena.t - t0).toFixed(1)} de ${s} s en un minuto`); await espera(4); } };
     await corre(0.5);
+    R.antes = v.cajasOsos().length; // en otro mapa, también las caras de sus vecinos o la de su montaña
     // Los faroles: uno por semana, y al pasar por encima dice cuál es.
     R.faroles = semanas.map((_, i) => { const q = v.puntaFarol(i); return q ? v.farolEn(q[0], q[1] + 5) : null; });
     R.lejos = v.farolEn(4, 4);
@@ -107,7 +108,7 @@ async function elValle(b) {
   assert.equal(r.seSalta, null); assert.ok(r.saltado.fin && cerca(r.saltado.tu, r.saltado.meta) && cerca(r.saltado.en, r.saltado.meta), JSON.stringify(r.saltado));
   assert.equal(r.nada, null, 'si no avanzó, no hay caminata');
   assert.deepEqual(r.companeros, { perro: 'El perro', gato: 'El gato' }); assert.equal(r.solo, null);
-  assert.ok(!r.portada.carpa && !r.portada.tres.length && r.portada.cajas === 1 && r.portada.m === 7e5, `en la portada no se acampa: ${JSON.stringify(r.portada)}`);
+  assert.ok(!r.portada.carpa && !r.portada.tres.length && r.portada.cajas === r.antes && r.portada.m === 7e5, `en la portada no se acampa: ${JSON.stringify(r.portada)}`);
   assert.ok(r.visita.tres.length === 3 && r.visita.carpa && !r.visita.dentro && r.visita.junto === 7e5, JSON.stringify(r.visita));
   assert.ok(!r.duerme.tres.length && r.duerme.carpa && r.duerme.dentro, JSON.stringify(r.duerme));
   assert.ok(!r.amanece.dentro && !r.amanece.carpa && r.amanece.hace === '' && cerca(r.amanece.tu, r.amanece.en) && r.amanece.junto === null, JSON.stringify(r.amanece));

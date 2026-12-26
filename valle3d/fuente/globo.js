@@ -5,6 +5,7 @@ import * as T from 'three';
 import { brillo } from './camino.js';
 import { fuego } from './enseres-ano.js';
 import { mate } from './materiales.js';
+import { RUTA_GLOBO } from './mundo.js';
 import { oso } from './osos.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
@@ -98,7 +99,7 @@ export const VUELTA = 360, TIERRA = 44;
  * Por dónde va, [x, z]: sale del claro del prado (el de la fogata, lejos de la escuela y de los caminos) y pasa frente a la plaza; rodea la iglesia, vuelve por el lago, se arrima a la montaña
  * y baja. En una pantalla acostada y de poca altura el saldo queda a media escena, y por ahí pasaría detrás del texto: da la vuelta corta.
  */
-const LARGA = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 63], [-42, 46], [-28, 34], [-15, 43], [-6, 58], [3, 75], [3, 90], [-3, 98.6]];
+const LARGA = RUTA_GLOBO ?? [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 63], [-42, 46], [-28, 34], [-15, 43], [-6, 58], [3, 75], [3, 90], [-3, 98.6]];
 const CORTA = [[-7, 102.4], [-10, 104.6], [-13, 102], [-15, 95], [-17, 82], [-19, 67], [-20, 54], [-18, 45], [-12, 47], [-4, 58], [4, 75], [4, 90], [-2.5, 98.6]];
 const LINEAS = [LARGA, CORTA].map((R) => { const l = new T.CatmullRomCurve3(R.map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal'); l.arcLengthDivisions = 600; return l; });
 export const SALE = LARGA[0];

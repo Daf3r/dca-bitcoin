@@ -105,8 +105,8 @@ export function remate(m, R, _F) {
   for (let i = 0; i < 8; i++) m.en({ y: 10.05, ry: (i / 8) * 6.283 }, () => m.tubo([[R + 0.02, 0.05, 0], [R * 0.97, 0.75, 0], [R * 0.82, 1.27, 0], [R * 0.53, 1.71, 0], [0.12, 1.94, 0]], 0.06, '#c4602f', { n: 5, tramos: 12 }));
   return 0;
 }
-/** El techo del kiosco: su perfil, para un kiosco de radio `R`, y cuánto más alta que la de siempre queda su punta. */
-export const KIOSCO = { perfil: (R) => [[R + 0.75, 0], [R + 0.05, 0.62], [R * 0.6, 1.35], [R * 0.24, 2.05], [0.18, 2.5]], punta: 0 };
+/** El techo del kiosco: su perfil, para un kiosco de radio `R`, cuánto más alta que la de siempre queda su punta y, si no son los de siempre, de qué color es cada uno de sus dieciséis gajos (`gajo`). */
+export const KIOSCO = { perfil: (R) => [[R + 0.75, 0], [R + 0.05, 0.62], [R * 0.6, 1.35], [R * 0.24, 2.05], [0.18, 2.5]], punta: 0, gajo: null };
 /** La baranda del puente del tren, a la distancia `z` de la vía y sobre un tramo de `L`: `y`, la altura de la vía. */
 export function baranda(m, L, z, y, P, PC) {
   m.bloque(L, 0.12, 0.16, PC, { y: y + 0.36, z, r: 0.03 });

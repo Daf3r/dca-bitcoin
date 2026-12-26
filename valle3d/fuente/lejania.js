@@ -10,7 +10,7 @@ import { materialSuelo } from './suelo.js';
 import { fbm, mezcla, paso, ruido, semilla, tabla, tinta } from './util.js';
 
 /** Una sierra: por cada columna del lienzo, un perfil de altura; hacia delante baja en laderas con barrancos. */
-function sierra({ cresta, d, fondo, px0 = -900, px1 = 2820, salto = 14, filas = 9, abajo, arriba, barranco = 0, ancho = 0.02 }) {
+export function sierra({ cresta, d, fondo, px0 = -900, px1 = 2820, salto = 14, filas = 9, abajo, arriba, barranco = 0, ancho = 0.02 }) {
   const cols = Math.round((px1 - px0) / salto), pos = [], colr = [], ix = [], a = tinta(abajo), b = tinta(arriba), c = new T.Color();
   for (let j = 0; j <= filas; j++) for (let i = 0; i <= cols; i++) {
     const px = px0 + i * salto, u = j / filas, dd = d - fondo * (1 - u), H = rayo(px, cresta(px), d).y;

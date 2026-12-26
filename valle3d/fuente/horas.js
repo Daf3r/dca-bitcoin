@@ -2,6 +2,7 @@
 // queden como en su paleta (`macizo.js`). `cuarto` es la pared que hay detrás de la maqueta (622). Al cambiar de hora se mezclan poco a poco.
 import * as T from 'three';
 import { rayo, OJO } from './encuadre.js';
+import { AIRE } from './mundo.js';
 import { mezcla, paso } from './util.js';
 
 const hacia = (px, py) => rayo(px, py, 100).sub(OJO).normalize();
@@ -43,6 +44,7 @@ HORAS.incursion = {
   ...HORAS.noche, cuarto: '#173f50', cielo: ['#050b22', '#0b1f3d', '#144458', '#2c7f80', '#86b98c'], halo: '#9ff0d8', haloF: 0.3, luz: '#9fe6e4', cenit: '#4f86b8', suelo: '#27405a', relleno: '#4fb0b4', rellenoF: 0.45,
   niebla: '#2a5c70', nieblaSol: '#5fa79c', agua: '#103a58', aguaBaja: '#2b7480', rio: '#1a5f8a', rioBajo: '#46a5b5', brillo: '#c9fff0', nube: '#6f9fb4', nubeS: '#254b62', tinte: new T.Vector3(0.9, 1, 1.06),
 };
+for (const [k, { cielo, astro }] of Object.entries(AIRE)) Object.assign(HORAS[k], cielo && { cielo }, astro && { astroEn: hacia(...astro) }); // (661)
 const COLOR = /^#/;
 /** Prepara una hora para mezclarla: textos a colores. */
 const lista = (h) => Object.fromEntries(Object.entries(h).map(([k, v]) => [k, Array.isArray(v) ? v.map((c) => new T.Color(c)) : typeof v === 'string' && COLOR.test(v) ? new T.Color(v) : v?.isVector3 ? (k === 'tinte' ? v : v.clone().normalize()) : v]));
