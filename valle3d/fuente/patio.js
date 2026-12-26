@@ -10,7 +10,7 @@ import { mezcla, Modelo, paso, tope } from './util.js';
 
 const { PI, abs, hypot, max, min, sin } = Math, ciclo = (t, c) => ((t % c) + c) % c, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u));
 /** A qué altura se pisa delante de la puerta: la entrada, su escalón o el suelo. En metros de la escuela. */
-function piso(x, z) {
+export function piso(x, z) {
   const [a, b] = deEscuela(x, z), arriba = min(1.65 - abs(x), FRENTE + 1.37 - z), medio = min(2.05 - abs(x), FRENTE + 1.96 - z), suelo = altura(a, b);
   return max(suelo, mezcla(mezcla(suelo, PISO_E - 0.17, paso(-0.25, 0.1, medio)), PISO_E, paso(-0.25, 0.1, arriba)));
 }
