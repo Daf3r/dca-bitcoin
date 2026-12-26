@@ -60,6 +60,15 @@ Portada, 1920 × 1080, con el pueblo de hoy y todas las sombras a la vez, como `
 
 Corriendo como en la app, el peor cuadro medido fue de 307 llamadas y 3.41 M. Con el pueblo lleno, este mapa ya pasaba de 3.6 M antes de este PR.
 
+**Desde la orilla**, Nochebuena a las 20:00 en el lugar que más pesa (la escalinata), con el teléfono acostado (844 × 390). Es el peor cuadro, con el día completo que arma la app:
+
+| | Sin ellos | Con ellos |
+|---|---|---|
+| Antes | 324 llamadas | 338 llamadas |
+| Ahora | 308 llamadas | 311 llamadas |
+
+No se apagó nada y la imagen sale idéntica, punto por punto. Las piezas que comparten material se dibujan de una vez en la portada ([631](631-las-casas-y-la-calle-nueva.md)), pero al llegar a la orilla se separaban y así se quedaban. Ahora se vuelven a juntar cuando la cámara llega (`montar.js: deLejos`). Vale para los tres mapas. Lo cuidan `sombras_vuelven` y `un_dibujo`.
+
 ## Qué se revisó
 - Cada rato al principio, en medio y al final, de cerca, por varios lados y desde la portada, a 1920 × 1080 y en teléfono, de día y de noche.
 - En tiras: [el telar](../pulido-visual/tres-hermanos/686-tira-el-telar.webp), [las capitas](../pulido-visual/tres-hermanos/686-tira-las-capitas.webp), [salen del bolsillo](../pulido-visual/tres-hermanos/686-tira-salen-del-bolsillo.webp) y [cruzan la calle](../pulido-visual/tres-hermanos/686-tira-cruzan-la-calle.webp).
