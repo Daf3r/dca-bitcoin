@@ -9358,6 +9358,9 @@ html[data-tv] #m-pueblo { display: none; }
 [data-teja="barro"] { --pu-teja: #cf5535; }
 [data-teja="cafe"] { --pu-teja: #88473f; }
 [data-teja="pino"] { --pu-teja: #15736b; }
+html[data-mundo="reino"] [data-teja="barro"] { --pu-teja: #5a80b4; }
+html[data-mundo="reino"] [data-teja="cafe"] { --pu-teja: #8a5a3c; }
+html[data-mundo="reino"] [data-teja="pino"] { --pu-teja: #2f6e48; }
 #montana[data-pared] .v-hogar { fill: color-mix(in oklab, var(--pu-pared) var(--v-luz), var(--monte)); }
 #montana[data-teja] .v-hogar-cubierta { fill: color-mix(in oklab, var(--pu-teja) var(--v-luz), var(--monte)); }
 /* 231 · La visita ocurre en primer plano. El SVG de la montaña conserva
@@ -14854,12 +14857,18 @@ html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: 
 .dc-op-tema [aria-pressed="true"] span { background: var(--txt); color: var(--fondo); }
 .dc-op-tema [aria-pressed="true"] i { outline: 3px solid var(--txt); outline-offset: 2px; }
 .d-cuenta .dc-op-tema button:focus-visible { outline-offset: 5px; }
+/* (656) El mapa: dos tarjetas por renglón, con su nombre entero. */
+.dc-op-mapa > div { grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr)); align-items: start; }
+.dc-op-mapa i { background-position: 50% 40%; }
+.dc-op-mapa button span { max-width: 100%; border-radius: 14px; text-align: center; text-wrap: balance; }
+html:not([data-efectos="ninguno"]) .dc-op-mapa i { transition: transform var(--m-medio) var(--m-llega); }
+@media (hover: hover) { html:not([data-efectos="ninguno"]) .dc-op-mapa button:not([aria-pressed="true"]):hover i { transform: translateY(-3px); } }
 /* Con letra muy grande, las cuatro opciones van de dos en dos (ninguna cae sola) y las dos píldoras del pie siguen en un renglón. */
 html[data-letra="muy-grande"] .d-cuenta .dc-op button { min-width: 0; }
 html[data-letra="muy-grande"] .dc-op > div:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
 html[data-letra="muy-grande"] .d-cuenta .dc-pie > button { padding-inline: 12px; font-size: 0.875rem; }
 @media (max-width: 379px) {
-  .d-cuenta .dc-op button { padding: 6px 5px; font-size: 0.875rem; }
+  .d-cuenta .dc-op:not(.dc-op-tema) button { padding: 6px 5px; font-size: 0.875rem; }
   .d-cuenta .dc-op-tema button { min-width: 0; font-size: 0.8125rem; }
   .dc-op-tema button span { padding-inline: 6px; }
 }
@@ -18233,4 +18242,21 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(#d-recorrido, .
 .mercado[data-espera] #g-medir[hidden] { display: inline-flex !important; visibility: hidden; }
 @media (min-width: 700px) { #g-lectura { min-height: 3.8rem; } }
 #dh-memoria[aria-busy="true"] :is(time, .rv-titulo, .rv-pie):empty::before { content: "\a0"; }
+
+/* @apertura */
+/* 656 · De un mapa a otro: dos bancos de nubes se cierran sobre la página y se abren en la nueva (nubes.js). Son de la propia página, sin nada en el
+   documento, para que la nueva salga ya con ellas. Con `:not(#_)` mandan sobre el velo de la madrugada, que usa el mismo sitio. */
+html[data-nubes]:not(#_)::before, html[data-nubes]:not(#_)::after {
+  --nb-x: -101%; content: ""; position: fixed; z-index: 2147483000; inset: -4% auto -4% 0; width: max(84vw, 50vw + 46vh); background: url("nubes-dia.webp") 100% 50% / cover no-repeat;
+  animation: nb-cierra .9s var(--m-va) both, nb-mece 5s ease-in-out var(--nb-fase, 0s) infinite alternate;
+}
+html[data-nubes]:not(#_)::after { --nb-x: 101%; inset-inline: auto 0; background-position-y: 20%; scale: -1 1; }
+html[data-nubes]:is([data-cielo="amanecer"], [data-cielo="atardecer"]):not(#_)::before, html[data-nubes]:is([data-cielo="amanecer"], [data-cielo="atardecer"]):not(#_)::after { background-image: url("nubes-tarde.webp"); }
+html[data-nubes][data-cielo="noche"]:not(#_)::before, html[data-nubes][data-cielo="noche"]:not(#_)::after { background-image: url("nubes-noche.webp"); }
+html[data-nubes="cerradas"]:not(#_)::before, html[data-nubes="cerradas"]:not(#_)::after { animation-name: none, nb-mece; }
+html[data-nubes="abre"]:not(#_)::before, html[data-nubes="abre"]:not(#_)::after { animation: nb-abre 1.25s var(--m-va) both, nb-mece 5s ease-in-out var(--nb-fase, 0s) infinite alternate; }
+@keyframes nb-cierra { from { translate: var(--nb-x) 0; } }
+@keyframes nb-abre { to { translate: var(--nb-x) 0; } }
+@keyframes nb-mece { to { transform: translateX(-1.6%) scale(1.025); } }
+/* @fin-apertura */
 :root { --fin-estilos: 1; }

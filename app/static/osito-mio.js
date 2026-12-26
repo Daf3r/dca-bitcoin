@@ -3,6 +3,7 @@
 import { $, S, api } from './estado.js';
 import { avisar } from './avisar.js';
 import { edicion } from './edicion.js';
+import { REINO } from './mapa.js';
 import { CASAS, OSITOS, ROPAS, tonoDe } from './ositos-familia.js';
 
 const VECINOS = Object.keys(OSITOS), COLORES = Object.keys(ROPAS), mayus = (t) => t[0].toUpperCase() + t.slice(1);
@@ -36,7 +37,7 @@ function pinta() {
   if (quien) {
     ventana.dataset.quien = quien;
     oso.style.setProperty('--ropa', String(COLORES.indexOf(ropa)));
-    de('.om-ropa[data-k="suya"]').style.setProperty('--tono', tonoDe({ quien, ropa: 'suya' }));
+    de('.om-ropa[data-k="suya"]').style.setProperty('--tono', tonoDe({ quien, ropa: 'suya' }, REINO));
   } else delete ventana.dataset.quien;
   $('om-frase').textContent = quien ? `Eres ${OSITOS[quien]} y vives ${CASAS[casa]}.` : 'Aún no has escogido.';
 }

@@ -70,5 +70,5 @@ function puesto(x, y, z, ry, c, d) {
     for (const a of [-1.5, 1.5]) for (const b of [-0.9, 0.9]) P.cil(0.08, 0.08, 3.6 + (b < 0 ? 0.5 : 0), '#8a5634', { x: a, y: 1.8, z: b, n: 6 }); for (let i = 0; i < 6; i++) P.bloque(0.58, 0.1, 2.5, i % 2 ? '#fff7e8' : c, { x: -1.45 + i * 0.58, y: 3.75, z: 0.1, rx: 0.24, r: 0.03 });
     P.bloque(3, 1.1, 0.9, '#b8814d', { y: 0.55, z: 0.7, r: 0.06 }); for (let i = 0; i < 12; i++) P.esfera(0.2, [['#d9382f', '#ffd35a'], ['#4f9a48', '#ff9a3c'], ['#8a3c62', '#e8b64a']][d][i % 2], { x: -1.25 + (i % 6) * 0.5, y: 1.25, z: 0.5 + Math.floor(i / 6) * 0.4, n: 7 }); });
 }
-/** El mercado del primer anillo: tres toldos. */
-export function mercado() { for (const [g, c, d] of [[44, '#d9382f', 0], [38, '#f0a216', 1], [32, '#2f8a7c', 2]]) { const [x, z] = en(0, g, 8.8); puesto(x, PENAS[0].piso(x) + 0.05, z, Math.atan2(PENAS[0].cx - x, PENAS[0].cz - z) + Math.PI, c, d); } }
+/** El mercado del primer anillo: dos toldos, entre la calle y la subida. Un tercero no cabe: atravesaba la subida, y a «Tú» (656). */
+export function mercado() { for (const [g, e, c, d] of [[44, 8.7, '#d9382f', 0], [37, 7.4, '#f0a216', 1]]) { const [x, z] = en(0, g, e); puesto(x, PENAS[0].piso(x) + 0.05, z, Math.atan2(PENAS[0].cx - x, PENAS[0].cz - z) + Math.PI, c, d); } }

@@ -39,7 +39,8 @@ export function vistenMundo({ base, prenda, falda, lentes, bigote, correa, enRop
     cuello: (m) => m.torno([[13, 44.6], [19, 45], [18.6, 48], [12, 52]], ORO, { sz: 0.95, n: 26 }),
   });
   PIEZAS.globero.gorro = (m) => bonetoR(m, RV, BRONCE, '#fff6e6');
-  Object.assign(PIEZAS.musico, { mangas: [RV, RA], pecho: (m) => sobrevesta(m, RV, RA, { bajo: 14 }), cuello: (m) => cuelloDePuntas(m, BRONCE, RC), gorro: (m) => bonetoR(m, RA, BRONCE, '#c9bdf0') });
+  // (656) Lo vino del músico va con el tono de siempre de su chaqueta (tintes.js lo vuelve vino): así cambia con la ropa que escoge la familia.
+  Object.assign(PIEZAS.musico, { mangas: ['#2a3263', RA], pecho: (m) => sobrevesta(m, '#2a3263', RA, { bajo: 14 }), cuello: (m) => cuelloDePuntas(m, BRONCE, RC), gorro: (m) => bonetoR(m, RA, BRONCE, '#c9bdf0') });
   PIEZAS.carpintero.gorro = (m) => gorroDePico(m, RA, RAO); // el lápiz queda metido en el doblez
   Object.assign(PIEZAS.cartero, { pecho: (m) => sobrevesta(m, RA, RC), gorro: (m) => gorroDePico(m, RAO, RV, BRONCE) });
   return {

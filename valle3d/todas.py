@@ -23,7 +23,7 @@ GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.p
            ['farolitos.py'], ['bordes.py'], ['piezas.py'], ['stickers.py'], ['fija.py'], ['capas.py']]
 # Lo que es lo mismo en los dos mapas aunque al repetirlo caiga un punto más allá: un oso de la familia, el pino, el trencito o un farol, solos. Se queda la de siempre.
 IGUALES = re.compile(r"""(?x)^(oso-(saludan|duermen|celebra|confundido|duerme|lee|sella|cobija|invita|farolero|carga|mochila|llega)(-.*)?|farolero|sticker-(ya-voy|abrazo|ji-ji|perdon|feliz-navidad)
-    |(lamina|viva)-(primera-3|campamento-[23]|cumbre-[234]|torre-[23]|sendero-2|tren-2|nocturno-0)|foto-(cuarto-sol|lugar-cristal-.*|visita-(cristal|nido)|firma-(jardin|mirador)-.*)
+    |(lamina|viva)-(primera-3|campamento-[23]|cumbre-[234]|torre-[23]|sendero-2|tren-2|nocturno-0)|foto-(cuarto-sol|visita-nido)
     |foto-pueblo-(casa-(farolitos|flores|gato|guia|huerto|juguete|perro)|escuela-(aspas|lee)|mercado-(horno|mochila|vapor)|plaza-(camisita|chiquitin|guia|guia-gorro|halving|millon|pino|posada|tren.*)))$""")
 
 

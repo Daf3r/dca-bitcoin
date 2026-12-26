@@ -1,4 +1,5 @@
 {
+  "lugar-estacion": {"reparto": {"sin": "todos", "tala": [[-98, 68, 6]]}},
   "gato-cabana": {"p": [-9.0, 15.2, 45.6], "o": [-8.1, 13.4, 39.6]},
   "gato-estacion": {"p": [51.8, 14.3, 37.4], "o": [47.5, 13.75, 32]},
   "fecha-viaje": {"p": [3.6, 3.8, 104.4], "o": [-9.2, 3.7, 91], "reparto": {"tala": [[2, 98, 9]]}},
@@ -10,8 +11,10 @@
   "foto-constancia": {"junto": "tu", "altitud": 0.24, "p": [8, 3, 9], "o": [-3, 2.6, 0], "fov": 33},
   "foto-paseo-4": {"p": [4.6, 8.7, 10], "o": [1.2, 9.6, -0.4], "fov": 30, "reparto": {"cosas": [{"que": "animal", "con": ["buho", {"alto": 1.9, "fase": 0.4}], "p": [0, 9.35, 0.2], "r": [0, 0.12, 0]}]}},
   "foto-fauna-venado": {"t": 19, "p": [17.5, 2.9, 115], "o": [9.6, 2.1, 111.5], "fov": 32},
-  "foto-fauna-bandada": {"p": [15.4, 1.9, 117], "o": [13.7, 1.55, 110], "fov": 30},
   "lamina-sendero": {"junto": "tu", "altitud": 0.24, "p": [7, 3.2, 9], "o": [-3, 3.2, 0], "fov": 40, "reparto": {"osos": [{"quien": "caminante", "alto": 3.0, "p": [0, 0.24, 0], "ry": 0.75, "t": 8.9}]}, "capas": [{"de": 170, "p": [7, 3.2, 9], "o": [-3, 5.1, 0], "fov": 40}]},
+  "foto-diario": {"o": [-11.5, 16.7, 40], "reparto": {"sin": ["osezno", "osezna", "tu", "cartero"]}},
+  "foto-fauna-perro": {"p": [7.7, 2.2, 120.6], "o": [11, 1.7, 112.5]},
+  "foto-fauna-bandada": {"p": [15.4, 1.9, 117], "o": [14.6, 1.35, 110], "fov": 19},
   "foto-espera": {"altitud": 0, "banderas": [0, 0]},
   "foto-fija": {"altitud": 1, "banderas": [1, 1]},
   "lamina-campamento": {"altitud": 0.34, "p": [-5.6, 5, 21], "o": [1, 5.4, -1], "fov": 36, "capas": [{}, {"de": 12, "a": 29}]},
@@ -22,5 +25,6 @@
   "foto-ruta": {"reparto": {"tala": [[2, 98, 9]]}},
   "foto-mes-flor": {"p": [-3, 4.6, 120], "o": [0.6, 5.6, 97], "fov": 37, "reparto": {"osos": [{"quien": "abuela", "alto": 3.7, "p": [-3.4, null, 104.6], "ry": 0.12, "t": 1.2}, {"quien": "osezna", "alto": 2.9, "p": [-0.2, null, 105.8], "ry": 0.0, "t": 2.1, "pose": {"saluda": 1, "brazo": -1}}, {"quien": "osezno", "alto": 2.9, "p": [6.2, null, 104.4], "ry": -0.3, "t": 3, "pose": {"saluda": 1, "brazo": 1}}], "cosas": [], "sin": "todos"}},
   "foto-fiesta-flor": {"p": [-3, 4.6, 120], "o": [0.6, 5.6, 97], "fov": 37, "reparto": {"osos": [{"quien": "abuela", "alto": 3.7, "p": [-3.4, null, 104.6], "ry": 0.12, "t": 1.2}, {"quien": "osezna", "alto": 2.9, "p": [-0.2, null, 105.8], "ry": 0.0, "t": 2.1, "pose": {"saluda": 1, "brazo": -1}}, {"quien": "osezno", "alto": 2.9, "p": [6.2, null, 104.4], "ry": -0.3, "t": 3, "pose": {"saluda": 1, "brazo": 1}}], "cosas": [], "sin": "todos"}},
+  "foto-arbol": {"p": [5.8, 3.3, 109.2], "o": [5.6, 3.85, 98], "reparto": {"osos": [{"quien": "guia", "alto": 2.7, "p": [5.6, null, 98.6], "ry": -0.05, "t": 2.0, "prendas": [["bufanda", "#c93635", "#fff1dc"]]}, {"quien": "camisita", "alto": 2.2, "p": [4, null, 99.1], "ry": 0.1, "t": 3.7, "prendas": []}, {"quien": "chiquitin", "alto": 1.9, "p": [7.1, null, 99], "ry": -0.2, "t": 5.4, "prendas": []}], "cosas": [], "sin": "todos"}},
   "foto-estacion-flor": {"p": [-7.4, 2.7, 117.5], "o": [-5.2, 5.3, 96], "fov": 42, "reparto": {"osos": [{"quien": "guia", "alto": 2.9, "p": [-6.4, null, 107], "ry": -0.18, "t": 1.2, "pose": {"saluda": 1, "brazo": 0, "enAlto": 1}}, {"quien": "camisita", "alto": 2.35, "p": [-8.6, null, 107.8], "ry": 0.0, "t": 2.1, "pose": {"saluda": 1, "brazo": -1}}, {"quien": "chiquitin", "alto": 2.05, "p": [-4.6, null, 107.8], "ry": -0.3, "t": 3, "pose": {"saluda": 1, "brazo": -1}}], "cosas": [], "sin": "todos"}}
 }

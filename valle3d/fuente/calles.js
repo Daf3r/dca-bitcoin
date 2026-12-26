@@ -15,6 +15,8 @@ import { mezcla, mezclaColor, Modelo, semilla } from './util.js';
 const PI = Math.PI, { cos, sin } = Math;
 const MAD = '#a8683a', MADO = '#6b3d22', MADC = '#d39a5b', CREMA = '#fff4de', TEAL = '#1d7f80', ROJO = '#dd4a34', ORO = '#ffce5a', HIERRO = '#22323f', BARRO = '#c9673a';
 const TEJAS = { barro: ['#d4573a', '#c84a32', '#dd6a48', '#b9422e', '#e07b56'].map((c) => tela('calles', c)), cafe: ['#8a4a3c', '#7a3d33', '#9a594a', '#6d352c', '#a4685a'], pino: ['#1c8074', '#14695f', '#2b9385', '#0f5a53', '#3ba394'] };
+// Los mismos tres, en pizarra: solo cuentan donde el techo es de lajas (pizarra.js). El de siempre es azul.
+const LAJAS = { cafe: ['#8a5a3c', '#9a6847', '#774b31', '#a87552', '#855539'], pino: ['#2f6e48', '#3a7c55', '#265e3c', '#478c64', '#32744e'] }, LOMOS = { cafe: '#4f3020', pino: '#17442a' };
 const ORILLAS = { barro: tela('calles', '#a83c2a'), cafe: '#5a2b24', pino: '#0d4d47' }, PAREDES = { mango: '#f8bd5c', jade: '#51c9a3', coral: '#ff8c76', lago: '#72bef4' };
 
 // ── Letras de madera: trazos en una rejilla de 4 × 6 ──
@@ -401,7 +403,7 @@ export function paredes(color = 'mango') {
 export function techo(color = 'barro') {
   const m = new Modelo(), { x, z, w, h, d } = CASA;
   m.en({ x, y: h - 0.02, z }, () => {
-    tejado(m, w, d, 2.7, { a: 0.62, tonos: TEJAS[color], orilla: ORILLAS[color], semi: 6 });
+    tejado(m, w, d, 2.7, { a: 0.62, tonos: TEJAS[color], orilla: ORILLAS[color], lajas: LAJAS[color], lomo: LOMOS[color], semi: 6 });
     m.bloque(1.05, 2.6, 1.05, '#c9714c', { x: 3.1, y: 2.5, z: -0.6, r: 0.07 }).bloque(1.35, 0.26, 1.35, '#8f4530', { x: 3.1, y: 3.8, z: -0.6, r: 0.06 }).cil(0.28, 0.24, 0.4, '#5d2f22', { x: 3.1, y: 4.05, z: -0.6, n: 12 });
   });
   return arma(m);

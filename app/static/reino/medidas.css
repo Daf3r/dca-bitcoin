@@ -1,0 +1,49 @@
+/* (656) Lo que en este mapa mide otra cosa, porque sale de su foto. Lo escribe valle3d/todas.py; el servidor lo pone al final de styles.css. */
+.pu-f-plaza-alero { left: 38.02%; top: 37.32%; width: 61.98%; height: 47.83%; }
+.pu-f-plaza-tablon { left: 12.92%; top: 43.48%; width: 46.98%; height: 38.04%; }
+.pu-f-plaza-mesa { left: 32.81%; top: 66.67%; width: 22.4%; height: 17.21%; }
+.pu-f-plaza-pompas { left: 0.73%; top: 71.01%; width: 19.79%; height: 23.19%; }
+.pu-f-plaza-banda { left: 1.15%; top: 64.31%; width: 22.6%; height: 32.61%; }
+.pu-f-plaza-musica { left: 1.04%; top: 64.67%; width: 24.48%; height: 30.43%; }
+.pu-f-plaza-misa { left: 0%; top: 67.03%; width: 29.38%; height: 27.54%; }
+.pu-f-plaza-cena { left: 1.04%; top: 65.58%; width: 25.42%; height: 30.8%; }
+.pu-f-plaza-regalo { left: 1.46%; top: 67.03%; width: 22.6%; height: 28.44%; }
+.pu-f-plaza-reyes { left: 0%; top: 65.58%; width: 35.73%; height: 29.71%; }
+.pu-f-plaza-entrega { left: 12.6%; top: 63.77%; width: 29.27%; height: 32.07%; }
+.pu-f-plaza-refugio { left: 5.42%; top: 24.64%; width: 89.27%; height: 70.47%; }
+.pu-f-mercado-fruta { left: 63.54%; top: 43.3%; width: 20.42%; height: 29.17%; }
+.pu-f-mercado-sale { left: 32.08%; top: 51.45%; width: 62.92%; height: 39.13%; }
+.pu-f-mercado-navidad { left: 0%; top: 36.96%; width: 94.17%; height: 44.38%; }
+.pu-f-escuela-banda { left: 7.29%; top: 49.64%; width: 29.79%; height: 36.78%; }
+.pu-f-escuela-navidad { left: 3.12%; top: 31.34%; width: 65.52%; height: 32.61%; }
+.pu-f-casa-pared-jade { left: 27.6%; top: 47.64%; width: 44.9%; height: 26.09%; }
+.pu-f-casa-pared-coral { left: 27.6%; top: 46.74%; width: 44.9%; height: 26.99%; }
+.pu-f-casa-pared-lago { left: 27.5%; top: 36.59%; width: 45.1%; height: 37.14%; }
+.pu-f-casa-teja-cafe { left: 24.17%; top: 5.07%; width: 51.77%; height: 43.66%; }
+.pu-f-casa-teja-pino { left: 24.17%; top: 5.07%; width: 51.77%; height: 43.66%; }
+.pu-f-casa-casita-1 { left: 0%; top: 29.17%; width: 29.06%; height: 32.25%; }
+.pu-f-casa-casita-2 { left: 71.98%; top: 24.64%; width: 13.65%; height: 35.33%; }
+.pu-f-casa-casita-3 { left: 11.67%; top: 19.93%; width: 19.48%; height: 30.62%; }
+.pu-f-casa-casita-4 { left: 65.62%; top: 10.87%; width: 13.02%; height: 31.34%; }
+.pu-f-casa-casita-5 { left: 74.9%; top: 17.39%; width: 15.73%; height: 38.59%; }
+.pu-f-casa-correo { left: 6.25%; top: 54.17%; width: 34.69%; height: 36.96%; }
+.pu-f-casa-navidad { left: 15.94%; top: 40.22%; width: 84.06%; height: 46.74%; }
+.pu-f-casa-humo { left: 61.25%; top: 0%; width: 4.38%; height: 8.51%; }
+.lb[data-vive] .lamina-campamento-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 57.56% 21.22%, 57.56% 50.46%, 72.80% 50.46%, 72.80% 21.22%, 57.56% 21.22%, 0 0); }
+.viva-campamento-1 { --n: 22; left: 57.06%; top: 20.32%; width: 16.24%; height: 31.04%; } .viva-campamento-1 > i { }
+.lb[data-vive] .lamina-torre-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 30.69% 26.89%, 30.69% 43.74%, 41.05% 43.74%, 41.05% 26.89%, 30.69% 26.89%, 0 0); }
+.viva-torre-1 { --n: 22; left: 30.19%; top: 25.99%; width: 11.36%; height: 18.65%; } .viva-torre-1 > i { }
+.lb[data-vive] .lamina-muelle-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 40.61% 26.60%, 40.61% 78.30%, 50.34% 78.30%, 50.34% 26.60%, 40.61% 26.60%, 0 0); }
+.viva-muelle-1 { --n: 16; left: 40.11%; top: 25.7%; width: 10.73%; height: 53.5%; } .viva-muelle-1 > i { }
+.viva-muelle-2 { --n: 28; left: -7.39%; top: -2.38%; width: 107.76%; height: 102.38%; } .viva-muelle-2 > i { }
+.viva-bosque-2 { --n: 28; left: -11.26%; top: -0.74%; width: 111.26%; height: 100.74%; } .viva-bosque-2 > i { }
+.viva-carta-2 { --n: 28; left: -6.28%; top: -2.77%; width: 106.28%; height: 102.77%; } .viva-carta-2 > i { }
+.lamina-bosque-2 { aspect-ratio: 586/538; }
+.lamina-campamento-1 { aspect-ratio: 1240/547; }
+.lamina-carta-2 { aspect-ratio: 494/649; }
+.lamina-cumbre-1 { aspect-ratio: 1240/673; }
+.lamina-muelle-1 { aspect-ratio: 1240/501; }
+.lamina-primera-1 { aspect-ratio: 1240/401; }
+.lamina-primera-2 { aspect-ratio: 1240/470; }
+.lamina-torre-1 { aspect-ratio: 1232/654; }
+.lamina-tren-1 { aspect-ratio: 1240/292; }

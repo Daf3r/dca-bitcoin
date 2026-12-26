@@ -1,0 +1,5 @@
+[
+{"nombre":"nubes-dia","osos":[],"vista":{"an":92,"al":100,"x":-14,"y":50,"d":1060,"sube":0.02,"lente":5.4,"k":11,"linea":0.001,"lugar":[{"que":"nubarron","con":["#ffffff","#a9c6de","#fff3dc"]}]}},
+{"nombre":"nubes-tarde","osos":[],"vista":{"an":92,"al":100,"x":-14,"y":50,"d":1060,"sube":0.02,"lente":5.4,"k":11,"linea":0.001,"lugar":[{"que":"nubarron","con":["#ffe3c4","#a87f9c","#ffc98f"]}]}},
+{"nombre":"nubes-noche","osos":[],"vista":{"an":92,"al":100,"x":-14,"y":50,"d":1060,"sube":0.02,"lente":5.4,"k":11,"linea":0.001,"lugar":[{"que":"nubarron","con":["#5f76b4","#26376b","#93a7e0"]}]}}
+]

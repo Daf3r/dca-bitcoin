@@ -2,6 +2,7 @@
 // posa en la vara. De diez a cinco, el perro y el gato duermen: junto a «Tú» o, si esa noche se acampa, delante de la carpa. Va también a la orilla.
 import * as T from 'three';
 import { animal } from './animales.js';
+import { PISA } from './mundo.js';
 import { altura, enLargo, rumbo } from './terreno.js';
 import { mezcla, paso, tope, volteador } from './util.js';
 import { sombras } from './vida.js';
@@ -14,7 +15,7 @@ export const NOMBRES = { perro: 'El perro', gato: 'El gato', buho: 'El búho' };
 /** El punto del camino a `s` metros; antes de la salida sigue derecho por el prado. */
 function enSenda(s) {
   const r = rumbo(Math.max(0, s)), t = new T.Vector3(Math.sin(r), 0, Math.cos(r));
-  if (s >= 0) return { p: enLargo(s).p, t };
+  if (s >= 0) { const { p } = enLargo(s); p.y += PISA(s); return { p, t }; }
   const q = enLargo(0), p = q.p.clone().addScaledVector(q.t, s);
   p.y = altura(p.x, p.z) + 0.1;
   return { p, t };
