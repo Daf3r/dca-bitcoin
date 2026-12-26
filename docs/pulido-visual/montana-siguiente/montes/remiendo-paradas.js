@@ -31,8 +31,8 @@ const alfiletero = {
     const a = anda_(w, [[0.3, 2.0, [0, 8.7], [ECHADO_.x, ECHADO_.z]], [9.6, 11.2, [ECHADO_.x, ECHADO_.z], [0, 8.7]]]);
     const cae = paso(2.75, 3.3, w) ** 1.6, sale = paso(8.3, 9.1, w), k = cae * (1 - sale), reb = w > 3.3 && w < 8.3 ? Math.exp(-(w - 3.3) * 2.1) * sin((w - 3.3) * 8.5) : 0;
     const ry = w < 2 ? gira_(0.55, a.ry ?? 0.55, paso(0.2, 0.6, w)) : w < 9.6 ? gira_(PI + 0.08, 0, paso(1.95, 2.6, w)) : gira_(0, a.ry ?? 0, paso(9.5, 9.9, w));
-    const pat = paso(3.6, 4.0, w) * (1 - paso(6.4, 7.0, w)), gozo = paso(3.0, 3.5, w) * (1 - paso(8.0, 8.6, w));
-    return { x: a.x, z: a.z, ry, rx: ECHADO_.rx * k + 0.11 * reb - 0.05 * paso(8.2, 8.5, w) * (1 - sale), hunde: k, pose: { anda: max(a.anda, 0.9 * pat), zanco: a.anda ? a.zanco : (w - 3.6) * 1.25, saluda: gozo, brazo: 0, baja: 0.55 * k, mece: 0.3 * k * sin(w * 2) } };
+    const pat = paso(3.6, 4.0, w) * (1 - paso(6.4, 7.0, w)), gozo = paso(3.0, 3.5, w) * (1 - paso(9.0, 9.6, w)); // las dos manos arriba: al pararse, son las que se acomodan el sombrero
+    return { x: a.x, z: a.z, ry, rx: ECHADO_.rx * k + 0.11 * reb - 0.05 * paso(8.2, 8.5, w) * (1 - sale), hunde: k, atras: arranca(tope((w - 2.95) / 0.75), 0.15, 0.5) * (1 - paso(8.75, 9.35, w)) + 0.09 * reb, pose: { anda: max(a.anda, 0.9 * pat), zanco: a.anda ? a.zanco : (w - 3.6) * 1.25, saluda: gozo, brazo: 0, baja: 1.7 * k, mece: 0.3 * k * sin(w * 2) } };
   },
   haz(c) {
     const { m, v, h, az } = c, L = LOMA_, y0 = c.y(L.x, L.z + 4.6) - 0.35, NU = 72, NV = 20, P0 = [], col = [], ix = [], K = new T.Color(), K2 = new T.Color();
@@ -47,7 +47,7 @@ const alfiletero = {
       const q = alfiletero.gesto(t), k = q.hunde; if (k < 0.002 && antes < 0.002) return; antes = k;
       const A = g.attributes.position, th = -q.rx, yf = c.y(q.x, q.z); S.set(0, cos(th), -sin(th)); N.set(0, -sin(th), -cos(th));
       for (let i = 0; i < A.count; i++) {
-        Q.set(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]); const dx = Q.x - q.x, dy = Q.y - yf, dz = Q.z - q.z, s = dy * S.y + dz * S.z, l = dy * N.y + dz * N.z, lado = Math.exp(-((abs(dx) / 1.18) ** 3)), alto = paso(-0.5, 0.5, s) * (1 - paso(3.5, 4.7, s)), hondo = (0.95 + 0.42 * paso(0.7, 1.3, s) * (1 - paso(1.9, 2.4, s))) * lado * alto, d = hondo - l;
+        Q.set(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]); const dx = Q.x - q.x, dy = Q.y - yf, dz = Q.z - q.z, s = dy * S.y + dz * S.z, l = dy * N.y + dz * N.z, ala = paso(2.0, 2.7, s), lado = Math.exp(-((abs(dx) / mezcla(1.18, 1.62, ala)) ** (3 + ala))), alto = paso(-0.5, 0.5, s) * (1 - paso(4.2, 5.2, s)), hondo = (0.95 + 0.42 * paso(0.7, 1.3, s) * (1 - paso(1.9, 2.4, s))) * lado * alto, d = hondo - l;
         const e = lado * alto * (d > 0.35 ? d : d < -0.35 ? 0 : (d + 0.35) ** 2 / 1.4), b = 0.16 * k * alto * Math.exp(-(((abs(dx) - 1.75) / 0.5) ** 2)) * paso(2.2, 0.2, abs(l - 0.3));
         A.setXYZ(i, Q.x, Q.y + N.y * e - N.y * b, Q.z + N.z * e - N.z * b);
       }
@@ -68,7 +68,9 @@ const alfiletero = {
     { const x0 = 3.55, x1 = 7.1, z = 4.45, ya = c.y(x0, z), R = 0.66, yb = c.y(x1, z) + R - 0.06; m.tubo([[x0 - 0.55, ya + 0.55, z], [x1, yb, z]], (t) => 0.06 + 0.1 * min(1, t * 2.4), ACERO_[1], { n: 10, tramos: 6 }); m.esfera(R, '#4fd6c4', { x: x1, y: yb, z, n: 24, m: 16 }).cil(0.24, 0.24, 0.2, '#cfd8de', { x: x1 - R - 0.02, y: yb - 0.01, z, rz: PI / 2, n: 12 }); v.esfera(0.17, '#fffbe8', { x: x1 - 0.2, y: yb + 0.36, z: z + 0.42, n: 9, m: 6 });
       m.torno([[0.86, 0], [1.0, 0.2], [0.98, 0.52], [0.72, 0.86], [0.3, 1.0], [0, 0.98]], VINO_, { x: x0 - 0.1, y: ya - 0.08, z, n: 40 }).cil(0.18, 0.18, 0.07, ORO_, { x: x0 - 0.1, y: ya + 0.93, z, n: 12 }); }
     c.oso('osezna', -5.6, 4.9, { alto: 1.95, ry: 0.75, guarda: true, t: 1.2, pose: { cielo: 0.5, manos: [null, TOMA.senala] } });
-    conTu(c, alfiletero.gesto);
+    // El sombrero va suelto: al caer se resbala hacia atrás y queda detrás de la cabeza, contra el terciopelo, con la cara libre.
+    const s = conTu(c, alfiletero.gesto, 'caminante-echado'), M1 = new T.Matrix4(), M2 = new T.Matrix4(), UNO = new T.Vector3(), cab = s.huesos[2];
+    c.vive((t) => { const k = alfiletero.gesto(t).atras; cab.updateMatrix(); M1.copy(cab.matrix).multiply(M2.makeTranslation(0, 78 - 49 - 9 * k, -20 - 3 * k)).multiply(M2.makeRotationX(-1.36 * k)).multiply(M2.makeTranslation(0, 12 - 78, 20)); M1.decompose(s.suelto.position, s.suelto.quaternion, UNO); });
   },
 };
 
@@ -111,6 +113,9 @@ const telar = {
     c.vive((t) => { const q = pasada_(t), X = 3.1 * q.s; LG.position.set(X, y0 + 1.58, Z + 0.52); const de = q.n % 2 ? 2.6 : -2.6; hiloL.visible = q.va; hiloL.position.set((tope(X, -2.6, 2.6) + de) / 2, y0 + 1.56, Z + 0.2); hiloL.scale.x = max(0.01, abs(tope(X, -2.6, 2.6) - de)); pon(q.n + paso(0.74, 0.92, q.u));
       const tiene = tope(q.s) ** 0.6; otro.anima(t, { manos: [{ capas: [[TOMA.reposa, 1]] }, { capas: [[TOMA.bandeja, 0.55 + 0.45 * tiene]] }], gira: 0.5, baja: 0.3, mece: 0.3 * sin(t * 1.9 + 2) }); });
     for (const s of [-1, 1]) { c.hal(s * 1.7, y0 + 4.4, Z + 0.6, 2.4); c.lamp(s * 2.6, y0 + 3.4, Z + 2.4, 6.5); }
+    // El farolito del taller: cuelga del plegador, delante de los hilos, y alumbra las manos de los dos.
+    { const xf = 0, yf = y0 + AL - 1.55, zf = Z + 0.95; m.tubo([[xf, yf + 1.2, Z], [xf, yf + 1.3, zf - 0.3], [xf, yf + 1.05, zf]], 0.05, FIERRO, { n: 6, tramos: 10 }).tubo([[xf, yf + 1.05, zf], [xf, yf + 0.5, zf]], 0.03, FIERRO, { n: 5, tramos: 2 }).cil(0.4, 0.08, 0.3, FIERRO, { x: xf, y: yf + 0.4, z: zf, n: 6 }).cil(0.24, 0.32, 0.1, FIERRO, { x: xf, y: yf - 0.38, z: zf, n: 6 }); for (let i = 0; i < 6; i++) { const a = ((i + 0.5) / 6) * 2 * PI; m.tubo([[xf + cos(a) * 0.33, yf + 0.28, zf + sin(a) * 0.33], [xf + cos(a) * 0.23, yf - 0.34, zf + sin(a) * 0.23]], 0.028, FIERRO, { n: 4, tramos: 1 }); }
+      v.cil(0.21, 0.3, 0.58, '#ffe2a4', { x: xf, y: yf - 0.03, z: zf, n: 6 }); c.hal(xf, yf, zf + 0.35, 3.4); c.lamp(-2.7, y0 + 3.2, Z + 3.0, 7.5); c.lamp(2.7, y0 + 3.2, Z + 3.0, 7.5); }
     // Lo que espera su turno: tablas apiladas y dos carretes.
     for (let i = 0; i < 9; i++) m.bloque(2.3, 0.12, 0.3, MD[i % 4], { x: 6.7 + ((i * 7) % 3) * 0.06, y: c.y(6.7, -0.9) + 0.1 + floor(i / 3) * 0.14, z: -1.2 + (i % 3) * 0.33, ry: 0.06 * ((i % 3) - 1), r: 0.03 }); carrete_(m, v, -6.5, c.y(-6.5, -0.6), -0.6, 1.25); carrete_(m, v, -5.5, c.y(-5.5, -1.7), -1.7, 0.9);
     conTu(c, telar.gesto); void az;
@@ -198,7 +203,7 @@ function retazos_(m, g, donde, semillas, telas, { puntada = 1, listas = 0 } = {}
     m.tubo([[x - D.x * h, y - D.y * h, z - D.z * h], [x + N.x * e, y + N.y * e, z + N.z * e], [x + D.x * h, y + D.y * h, z + D.z * h]], 0.034 * puntada, '#fbf1d8', { n: 4, tramos: 2 });
   }
 }
-const GATA_ = { x: -1.1, z: -1.5, S: 0.092 }, SILLA_ = { x: 5.05, z: 4.7, alto: 0.98 }, TELAG_ = ['#e08a4c', '#86c27a', '#eaf4fb', '#8ea3ab', '#8f7be0', '#f4cb62', '#45ab80', '#f2a5b8'];
+const GATA_ = { x: -1.1, z: -1.5, S: 0.092 }, SILLA_ = { x: 5.05, z: 4.7, alto: 0.98 }, TELAG_ = ['#e2874a', '#fbe8c6', '#8d4a70', '#e6b041', '#fff3dc', '#cb672f', '#a8658f', '#f3c966'] /* crema, naranja, ciruela y mostaza: lo único verde es el ovillo */;
 const gata = {
   vista: [-0.4, 6.6], faroles: [[-7.7, 5.7], [7.8, 5.5]], arbol: [-7.7, 2.2], estorba: [[-0.9, -1.5, 6.0], [-1.5, 2.6, 4.0], [4.3, 4.5, 1.8], [5.2, 1.6, 1.6], [7.3, 3.0, 1.5]],
   /** Se sienta, y uno se le sube al hombro. */
@@ -219,7 +224,7 @@ const gata = {
     const ca = new Modelo(), CX = 0, CY = 18, SC = Array.from({ length: 16 }, () => { const p = a7() * 6.28, q = a7() * 2 - 1, r = Math.sqrt(1 - q * q); return [cos(p) * r * 24 * S, (CY + q * 20) * S, sin(p) * r * 22 * S]; }), cara = (x, y) => 4 + 22 * Math.sqrt(max(0.02, 1 - (x / 26) ** 2 - ((y - CY) / 21.5) ** 2));
     retazos_(ca, new T.SphereGeometry(1, 46, 30), { y: CY * S, z: 4 * S, sx: 26 * S, sy: 21.5 * S, sz: 22 * S }, SC, TELAG_, { puntada: 1.05, listas: 8 });
     for (const l of [-1, 1]) {
-      const og = new T.ConeGeometry(10.5 * S, 21 * S, 20, 6); retazos_(ca, og, { x: 16 * l * S, y: (CY + 21) * S, z: 1 * S, rz: -0.36 * l, rx: -0.05, sz: 0.5 }, [[14 * l * S, 60 * S, 0], [22 * l * S, 30 * S, 0], [9 * l * S, 40 * S, 0]], l > 0 ? ['#8f7be0', '#f4cb62', '#86c27a'] : ['#e08a4c', '#eaf4fb', '#45ab80'], { puntada: 0.8 }); ca.pon(new T.ConeGeometry(6.4 * S, 14 * S, 14), '#f4a68c', { x: 15.4 * l * S, y: (CY + 20) * S, z: 4.4 * S, rz: -0.36 * l, rx: -0.05, sz: 0.36 });
+      const og = new T.ConeGeometry(10.5 * S, 21 * S, 20, 6); retazos_(ca, og, { x: 16 * l * S, y: (CY + 21) * S, z: 1 * S, rz: -0.36 * l, rx: -0.05, sz: 0.5 }, [[14 * l * S, 60 * S, 0], [22 * l * S, 30 * S, 0], [9 * l * S, 40 * S, 0]], l > 0 ? ['#8d4a70', '#f3c966', '#fbe8c6'] : ['#e2874a', '#fff3dc', '#a8658f'], { puntada: 0.8 }); ca.pon(new T.ConeGeometry(6.4 * S, 14 * S, 14), '#f4a68c', { x: 15.4 * l * S, y: (CY + 20) * S, z: 4.4 * S, rz: -0.36 * l, rx: -0.05, sz: 0.36 });
       ca.pon(new T.SphereGeometry(1, 20, 14), CR, { x: 5.2 * l * S, y: (CY - 7.6) * S, z: 23.4 * S, sx: 7.6 * S, sy: 5.8 * S, sz: 5.4 * S }).pon(new T.SphereGeometry(1, 16, 10), '#f4a68c', { x: 18 * l * S, y: (CY - 6.6) * S, z: (cara(18, CY - 6.6) - 0.6) * S, sx: 4 * S, sy: 2.6 * S, sz: 1.2 * S, ry: 0.8 * l });
       ca.tubo([-1, -0.5, 0, 0.5, 1].map((u) => { const x = (10.8 + 5.4 * u) * l, y = CY + 1.4 - 3.6 * (1 - u * u); return [x * S, y * S, (cara(x, y) + 0.5) * S]; }), 0.95 * S, '#2a2433', { n: 7, tramos: 14 });
       for (const k of [0, 1]) ca.tubo([[10.4 * l * S, (CY - 7.4 - k * 2.6) * S, 26.6 * S], [20 * l * S, (CY - 6.4 - k * 4.4) * S, 27.6 * S], [31 * l * S, (CY - 3.6 - k * 7.6) * S, 24 * S]], 0.4 * S, '#fffaf0', { n: 5, tramos: 8 });

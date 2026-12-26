@@ -39,12 +39,23 @@ function esquinas(m, { w, d, h }, tonos, az) { for (const a of [-1, 1]) for (con
 const puntada = (m, x0, y0, x1, y1, z, n, ry = 0) => { const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0) / n; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n; m.en({ ry }, () => m.bloque(L * 0.62, 0.07, 0.05, '#fbf1d8', { x: mezcla(x0, x1, k), y: mezcla(y0, y1, k), z, rz: a, r: 0.02 })); } };
 /** Un botón grande, de cuatro agujeros, en la pared del lado `s`. */
 const botonzote = (m, x, y, z, r, c, s = 0) => m.en({ x, y, z, ry: (s * PI) / 2 }, () => { m.cil(r, r, 0.16, c, { rx: PI / 2, n: 24 }).pon(new T.TorusGeometry(r * 0.86, r * 0.13, 6, 24), mezclaColor(c, '#ffffff', 0.22), { z: 0.07 }); for (const a of [-1, 1]) for (const b of [-1, 1]) m.cil(r * 0.13, r * 0.13, 0.06, '#3a2a44', { x: a * r * 0.27, y: b * r * 0.27, z: 0.08, rx: PI / 2, n: 8 }); for (const a of [-1, 1]) m.bloque(r * 0.72, r * 0.12, 0.05, '#7dffc0', { z: 0.12, rz: (a * PI) / 4, r: 0.02 }); });
-/** Colchón de nieve sobre un techo de dos aguas, con el borde a mordidas y sus carámbanos. */
-function nevado(m, c, grueso = 0.3) {
-  const borde = (u, s) => 0.93 + 0.05 * sin(u * 17 + s * 2.1) + 0.03 * sin(u * 41 + s);
-  manto(m, 14, 12, (u, v) => { const s = v < 0.5 ? -1 : 1, q = abs(v - 0.5) * 2 * borde(u, s), z = (s * q * (c.d + 0.92)) / 2, f = sin(min(1, (1 - q) * 5) * 1.571); return [(u - 0.5) * (c.w + 1.02), c.h + c.alto * (1 - (2 * abs(z)) / c.d) + 0.1 + 0.2 * max(0, 1 - q * 2.6) + grueso * f * (0.86 + 0.14 * sin(u * 9 + v * 5)) - 0.1 * (1 - f), z]; }, () => '#f6fbff', { bajo: '#c9dcea', canto: 0.05 });
-  const e = c.h - (0.44 * c.alto) / (c.d / 2);
-  for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const L = 0.3 + 0.32 * abs(sin(i * 2.3 + s)); m.pon(new T.ConeGeometry(0.075, L, 5), '#d5effa', { x: -c.w / 2 - 0.2 + (i * (c.w + 0.4)) / 10, y: e - L / 2 + 0.02, z: s * (c.d / 2 + 0.44), rx: PI }); }
+/** De 0 a 1, suave, entre `a` y `b`. */
+const suave = (a, b, x) => { const t = tope((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+/** Colchón de nieve sobre un techo de dos aguas: grueso, con el borde redondo que cuelga del alero, lomas suaves y dos claros por donde asoma la teja. */
+function nevado(m, c, grueso = 0.42) {
+  const NV = 22, th = Math.atan2(c.alto, c.d / 2), La = (Math.hypot(c.d / 2, c.alto) * (c.d / 2 + 0.44)) / (c.d / 2), W = c.w + 1.12, U = [0, 0.008, 0.022, 0.045, 0.08, ...Array.from({ length: 27 }, (_, i) => 0.11 + (i * 0.78) / 26), 0.92, 0.955, 0.978, 0.992, 1], NU = U.length - 1, pos = [], col = [], ix = [], K = new T.Color(), K2 = new T.Color(), fase = c.w * 1.7;
+  const claros = [[0.24, 1, 0.6, 0.105, 0.17], [0.7, 1, 0.42, 0.13, 0.13], [0.42, -1, 0.5, 0.12, 0.16]], lomas = (u, q, s) => { const e = s * suave(0, 0.25, q); return 0.8 + 0.15 * sin(u * 10 + q * 4 + e * 1.3 + fase) + 0.11 * sin(u * 23 - q * 8 + e * 2.4) + 0.26 * Math.exp(-((q / 0.14) ** 2)) + 0.3 * Math.exp(-(((q - 0.96) / 0.13) ** 2)); };
+  const falta = (u, q, s) => claros.reduce((k, [a, l, b, ru, rq]) => { if (l !== s) return k; const x = (u - a) / ru, y = (q - b) / rq, d = Math.hypot(x, y) + 0.13 * sin(Math.atan2(y, x) * 4 + a * 9); return min(k, suave(0.72, 1.16, d)); }, 1);
+  const cuelga = (u, s) => 0.12 + 0.17 * abs(sin(u * 10.5 + s * 1.1)) + 0.07 * sin(u * 31 + s);
+  /** El punto a `j` pasos de la cumbrera: baja por el faldón, da la vuelta en el alero y se mete debajo. */
+  const punto = (u, j) => {
+    const s = j < 0 ? -1 : 1, a = abs(j) / NV, q = min(1, a / 0.7), e = sin(min(1, min(u, 1 - u) / 0.07) * 1.571) ** 0.7, l = lomas(u, q, s), f = falta(u, q, s), k = mezcla(-0.12, grueso * l, f) * e - 0.04 * (1 - e), n = th * suave(0, 0.1, q) * s, b = q * La, vuelta = a > 0.7 ? ((a - 0.7) / 0.3) * PI : 0, r = k / 2;
+    const cae = vuelta ? cuelga(u, s) * e * suave(0, 2.2, vuelta) : 0, sale = vuelta ? r * 0.95 * sin(vuelta) : 0, alza = vuelta ? r + r * Math.cos(vuelta) : k, p = b + sale;
+    return { p: [(u - 0.5) * W, c.h + c.alto + 0.1 - p * sin(th) + alza * Math.cos(n) - cae, s * (p * Math.cos(th) + alza * sin(abs(n)))], sombra: min(1, max(0, (0.86 - l) * 2.1) + 0.55 * suave(1.1, 2.9, vuelta) + 0.3 * f * (1 - f) * 4 * 0.5) };
+  };
+  for (let i = 0; i <= NU; i++) for (let j = -NV; j <= NV; j++) { const { p, sombra } = punto(U[i], j); pos.push(...p); K.set('#ffffff').lerp(K2.set('#a9c4e2'), sombra); col.push(K.r, K.g, K.b); if (i < NU && j < NV) { const w = 2 * NV + 1, a = i * w + j + NV; ix.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); m.pon(g, new Float32Array(col));
+  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const u = 0.07 + (i * 0.86) / 8, L = 0.22 + 0.26 * abs(sin(i * 2.3 + s)), { p } = punto(u, s * Math.round(NV * 0.93)); m.pon(new T.ConeGeometry(0.07, L, 5), '#d5effa', { x: p[0], y: p[1] - L / 2 + 0.05, z: p[2], rx: PI }); }
 }
 
 const CASA_DE = {
@@ -71,7 +82,7 @@ const CASA_DE = {
       m.bloque(0.7, 2, 0.7, '#8f9aa6', { x: w * 0.28, y: h + alto * 0.8, z: -0.8, r: 0.06 }).bloque(0.92, 0.3, 0.92, '#ffffff', { x: w * 0.28, y: h + alto * 0.8 + 1.08, z: -0.8, r: 0.13 });
     }
     m.en({ y: h - 0.02 }, () => tejado(m, w, d, alto, { semi: c.semi, tonos: TEJAS.cafe[0], orilla: TEJAS.cafe[1] }));
-    nevado(m, c, madera ? 0.42 : 0.32);
+    nevado(m, c, madera ? 0.5 : 0.44);
     // La nieve que se junta al pie, a los lados: por delante se camina.
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) m.esfera(0.55 + (i % 2) * 0.16, '#f6fbff', { x: s * (w / 2 + 0.22), y: 0.02, z: -d / 2 + 0.4 + i * (d / 4.4), sy: 0.55, n: 10 });
   },
@@ -215,9 +226,17 @@ const CASA_DE = {
 function viste(m, v, c) { const az = semilla(CASAS.indexOf(c) * 17 + 11); CASA_DE[mundoDe(c)](m, v, c, az); }
 /** Lo que la nieve le deja a la heladería: el techo cargado y los postes a rayas de hielo. */
 function heladeriaNevada(m) {
-  m.bloque(4.66, 0.34, 3.86, '#f6fbff', { y: 3.76, r: 0.16 });
-  for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const L = 0.24 + 0.26 * abs(sin(i * 2.1 + s)); m.pon(new T.ConeGeometry(0.07, L, 5), '#d5effa', { x: -2.2 + i * 0.4, y: 3.6 - L / 2, z: s * 1.9, rx: PI }); }
-  for (const [x, z, r] of [[-1.5, 0.7, 0.62], [1.4, -0.8, 0.7], [1.5, 0.9, 0.5], [-1.3, -0.9, 0.56]]) m.esfera(r, '#f6fbff', { x, y: 3.84, z, sy: 0.5, n: 12 });
+  // El cojín de nieve: gordo, con lomas, el borde redondo que cuelga del alero y dos claros por donde asoma el techo azul.
+  const NA = 72, NR = 16, A = 2.32, B = 1.92, Y = 3.67, pos = [], col = [], ix = [], K = new T.Color(), K2 = new T.Color(), claros = [[-1.12, 0.78, 0.62, 0.4], [1.3, -0.5, 0.5, 0.52]];
+  const punto = (i, j) => {
+    const a = (i / NA) * 2 * PI, q = j / NR, k = min(1, q / 0.68), n = 5.5, r = (abs(Math.cos(a)) ** n + abs(sin(a)) ** n) ** (-1 / n), x = Math.cos(a) * r * A * k ** 0.86, z = sin(a) * r * B * k ** 0.86, l = 0.42 + 0.11 * sin(x * 2.3 + 0.6) * Math.cos(z * 2.1) + 0.07 * sin(x * 4.1 - z * 3.3) + 0.12 * suave(0.5, 0.95, k);
+    let f = 1; for (const [cx, cz, rx, rz] of claros) { const u = (x - cx) / rx, w = (z - cz) / rz; f = min(f, suave(0.7, 1.2, Math.hypot(u, w) + 0.12 * sin(Math.atan2(w, u) * 3 + cx))); }
+    const g = mezcla(-0.06, l, f), v = q > 0.68 ? ((q - 0.68) / 0.32) * PI : 0, h = g / 2, cae = v ? (0.1 + 0.15 * abs(sin(a * 6.5 + 0.4)) + 0.05 * sin(a * 17)) * suave(0, 2.2, v) : 0, fuera = v ? h * 0.9 * sin(v) + 0.05 : 0;
+    return { p: [x + Math.cos(a) * fuera, Y + (v ? h + h * Math.cos(v) : g) - cae, z + sin(a) * fuera], s: min(1, max(0, (0.44 - l) * 3.4) + 0.6 * suave(1.0, 2.9, v)) };
+  };
+  for (let i = 0; i <= NA; i++) for (let j = 0; j <= NR; j++) { const { p, s } = punto(i, j); pos.push(...p); K.set('#ffffff').lerp(K2.set('#a9c4e2'), s); col.push(K.r, K.g, K.b); if (i < NA && j < NR) { const a = i * (NR + 1) + j, b = a + NR + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); m.pon(g, new Float32Array(col));
+  for (let i = 0; i < 18; i++) { const { p } = punto(i * 4 + 2, 15), L = 0.16 + 0.2 * abs(sin(i * 2.7)); m.pon(new T.ConeGeometry(0.055, L, 5), '#d5effa', { x: p[0], y: p[1] - L / 2 + 0.05, z: p[2], rx: PI }); }
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) m.esfera(0.5, '#f6fbff', { x: s * 2.25, y: 0, z: -1.2 + i * 0.9, sy: 0.55, n: 10 });
 }
 /** Las losas de la calle: cada tramo, del suelo de un mundo. */
