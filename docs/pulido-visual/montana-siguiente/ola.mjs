@@ -51,10 +51,12 @@ export const olas = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLE
     ["az() < 0.5 ? '#cdbb98' : '#b9a684'", "az() < 0.5 ? '#8a5a38' : '#75482b'"], ["i % 2 ? '#e3d3ad' : '#d3c19a'", "i % 2 ? '#c99a62' : '#b5834f'"],
     ["F = '#e27a3f', PIE = '#d9b98a'", "F = '#b5402f', PIE = '#3e3b43'"], ["'#e8894c', { y: 10.05, n: 28 }", "'#3e3b43', { y: 10.05, n: 28 }"], ["0.06, '#c4602f', { n: 5, tramos: 12 }", "0.06, '#e6b04a', { n: 5, tramos: 12 }"],
     ["AZ = '#1c9c9c', AZO = '#157d80'", "AZ = '#c44e3b', AZO = '#a33728'"],
-    ['  const deEscuela = escuela(', '  for (const [a, b, n, de] of [[[-49.6, 9.1, 66.6], [-47.4, 9.3, 67.6], 2, 0]]) void [a, b, n, de];\n  const deEscuela = escuela('],
+    ['  const deEscuela = escuela(', '  { const y = altura(3.4, 76); m.cil(0.09, 0.13, 6.4, \'#7c5334\', { x: 3.4, y: y + 3, z: 76, n: 7 }).esfera(0.17, \'#e6b04a\', { x: 3.4, y: y + 6.25, z: 76, n: 8 }); tendida(m, [3.4, y + 5.7, 76], [11.0, y + 6.3, 79.4], 5, 0, 0.55); }\n  const deEscuela = escuela('],
     ["['#3d7f3f', '#7fb552']", "['#5e8f86', '#d9efe6']", true],
   ]), (t) => { const C = ['#c9472f', '#e0a53c', '#f3e3c2', '#2f8580', '#b8402f', '#e9b85a']; let i = 0; return t.replace(/(const fila = \[)([\s\S]*?)(\n  \];)/, (_, a, b, d) => a + b.replace(/'#[0-9a-f]{6}'(?=, '#)/g, () => `'${C[i++ % C.length]}'`) + d); },
   (t) => `${t}\n${lee('ola-a-pueblo')}`] });
+  // Lo que seguía siendo del valle de siempre: el monte del claro, las palmeras de la playa y la teja del andén.
+  mas('m-ola-a', { 'prado.js': [["V = [['#4a7a42', '#86b05c'], ['#3f6d45', '#74a355'], ['#5b8547', '#9cbf66']]", "V = [['#7fb4bb', '#f1fbfa'], ['#6ba6b0', '#dff3f3'], ['#93c4c6', '#ffffff']]"], ["i % 2 ? '#8fb560' : '#6c9a4e'", "i % 2 ? '#e4f5f4' : '#b9dfe2'"]], 'playa.js': [["A = tinta('#2f7d4a'), B = tinta('#8cc455')", "A = tinta('#6faeb2'), B = tinta('#eefaf7')"], ["'#9fb35a'", "'#d5eeee'"]], 'anden.js': [["TEJA = '#c9502f'", "TEJA = '#2f8580'"]] });
   for (const n of ['m-ola-a']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
   void COPAS;
 };
