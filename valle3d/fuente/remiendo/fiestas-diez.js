@@ -50,7 +50,9 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   };
   // Sale por un lado, lejos de su cara, y sube por fuera de las ramas del árbol.
   const SUBE_A_LA_ESTRELLA = [[-10.7, 3.3, 96.6], [-11.7, 6.4, 95.5], [-12.1, 8.6, 93.9]];
-  const conRuedas = { ...volando, va(s, k, h, t) { const r = volando.va(s, k, h, t); conAros(t, paso(0.8, 1, k)); return r; } };
+  /** Hasta el lado de la iglesia hay casi el doble de camino: va a la misma velocidad, no más deprisa. */
+  const lejos = { ...volando, dura: 6.4 };
+  const conRuedas = { ...lejos, va(s, k, h, t) { const r = volando.va(s, k, h, t); conAros(t, paso(0.8, 1, k)); return r; } };
   /** En el aire, a un metro del suelo: sube y baja despacio. */
   const flota = (s, t, y) => { s.obj.position.y = y + 0.07 * sin(t * 1.6); return { vuela: 1, viento: 0.45 + 0.05 * sin(t * 1.1), aire: 0.3 * tope((y - PISO) / 5), suelo: PISO, propio: true }; };
   /** El que trepa, en su hilo, donde la ceiba tiene la rama. */
@@ -103,7 +105,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     ven('armadura'); conFuego('armadura');
     // Un juguete amaneció sin andar: le da vuelta a la llave, lo acerca al oído y otra vez.
     return {
-      estan: { armadura: [-44.6, 108.6, 0.6, (t, s) => { const u = mod(t, 12), k = entre(u, 0.8, 1.6, 6.4, 7.2), oye = entre(u, 7.4, 8.2, 10, 11); P.aprieta.en[0] = 27 + 2.2 * sin(t * 5.2) * k; P.aprieta.en[1] = 47 + 1.6 * cos(t * 5.2) * k; s.pecho(t, 0.4 + 0.3 * sin(t * 1.3)); s.fuego(t, 0); return { manos: [P.enPalma, [P.cae, P.aprieta, max(0.55, k)]], baja: 0.45 + 0.06 * sin(t * 2.6) * k - 0.12 * oye, ladea: 0.12 * oye, gira: 0.1 * oye, mece: 0.14 * sin(t * 0.9) }; }, { ...SUYO, aire: volando }] },
+      estan: { armadura: [-44.6, 108.6, 0.6, (t, s) => { const u = mod(t, 12), k = entre(u, 0.8, 1.6, 6.4, 7.2), oye = entre(u, 7.4, 8.2, 10, 11); P.aprieta.en[0] = 27 + 2.2 * sin(t * 5.2) * k; P.aprieta.en[1] = 47 + 1.6 * cos(t * 5.2) * k; s.pecho(t, 0.4 + 0.3 * sin(t * 1.3)); s.fuego(t, 0); return { manos: [P.enPalma, [P.cae, P.aprieta, max(0.55, k)]], baja: 0.45 + 0.06 * sin(t * 2.6) * k - 0.12 * oye, ladea: 0.12 * oye, gira: 0.1 * oye, mece: 0.14 * sin(t * 0.9) }; }, { ...SUYO, aire: lejos }] },
       lleva: () => [caja('armadura', 0, '#2f8f5b', '#f0bd45', P.enPalma, 0.8), enMano('armadura', 'llave', 1, () => COSAS.llaveR(), P.aprieta)],
     };
   });
@@ -175,7 +177,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     for (let i = 1; i <= D * 10; i++) PIERDE.push(PIERDE[i - 1] + (1 - brio(i / 10 - 0.05)) * 0.1);
     const suyo = { value: 0 };
     return {
-      estan: { hechicero: [-49.2, 107.6, 0.6, (_u, _s, t) => { const u = mod(t, D), k = entre(u, 3.2, 5.8, 16.4, 18.8), a = entre(u, 2.2, 3.4, 3.6, 5.8); P.alza.en[1] = 82 + 1.6 * sin(u * 1.5) * k; const m = { capas: [[P.cae, 1], [P.palmaArriba, a], [P.alza, k]] }; return { manos: [m, m], cielo: 0.42 * k, viento: 0.14 + 0.2 * k, mece: 0.15 * sin(t * 1.2), baja: 0.05 * (1 - k) + 0.02 * sin(t * 0.7) }; }, { ...SUYO, aire: volandoPor(-1.2, 8, -2) }] },
+      estan: { hechicero: [-49.2, 107.6, 0.6, (_u, _s, t) => { const u = mod(t, D), k = entre(u, 3.2, 5.8, 16.4, 18.8), a = entre(u, 2.2, 3.4, 3.6, 5.8); P.alza.en[1] = 82 + 1.6 * sin(u * 1.5) * k; const m = { capas: [[P.cae, 1], [P.palmaArriba, a], [P.alza, k]] }; return { manos: [m, m], cielo: 0.42 * k, viento: 0.14 + 0.2 * k, mece: 0.15 * sin(t * 1.2), baja: 0.05 * (1 - k) + 0.02 * sin(t * 0.7) }; }, { ...SUYO, aire: { ...volandoPor(-1.2, 8, -2), dura: lejos.dura } }] },
       remata(_u, t) {
         const m = cosas.get('petalos')?.material.uniforms, u = mod(t, D) * 10, i = min(D * 10 - 1, floor(u));
         if (!m) return;
@@ -237,7 +239,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   con('pizza', (g) => {
     ven('cuernos');
     // Mira la última porción. Cuando la panadera voltea, él mira al cielo.
-    return { estan: { musico: [-43.3, 101.2, 0.5, ...g.estan.musico.slice(3)], cuernos: [-26.6, 103.4, -0.7, (t) => { const u = mod(t, 14), k = entre(u, 7, 7.5, 10, 10.8); return { manos: [V.junta, V.junta], baja: 0.22 * (1 - k), gira: -0.24 * (1 - k) + 0.35 * k, cielo: 0.4 * k, ladea: 0.08 * k, mece: 0.3 * sin(t * 1.1) + 0.4 * k * sin(t * 3) }; }, SUYO] } };
+    return { estan: { musico: [-43.3, 101.2, 0.5, ...g.estan.musico.slice(3)], cuernos: [-26.5, 103.1, -0.7, (t) => { const u = mod(t, 14), k = entre(u, 7, 7.5, 10, 10.8); return { manos: [V.junta, V.junta], baja: 0.22 * (1 - k), gira: -0.24 * (1 - k) + 0.35 * k, cielo: 0.4 * k, ladea: 0.08 * k, mece: 0.3 * sin(t * 1.1) + 0.4 * k * sin(t * 3) }; }, SUYO] } };
   });
 
   // ── De junio a noviembre ──
