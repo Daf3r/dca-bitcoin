@@ -123,16 +123,16 @@ function compra({ antes, alSalir, alLlegar, alVolver, alTerminar, meta = null })
   if (!puede()) return false;
   const esc = escalaMontana(antes, 3); // la montaña que se ve: si con esta compra crece, crece después (paisaje-3d.js: creceLuego)
   if (esc.campos.join() !== escala) return false;
-  const de = altitud(antes, esc), a = altitud(R.sats, esc), t = tanda(), { hasta, dura, hace } = t, v = valle, anda = Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3));
+  const de = altitud(antes, esc), a = altitud(R.sats, esc), t = tanda(), { hasta, dura, hace } = t, v = valle, anda = Math.max(v.tele.alMenos(de, a), Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3))), vuela = Math.max(VUELA, anda + 0.9);
   v.sube(de);
   hace(async () => {
     alSalir();
     await aCasa(t);
     await dura(SALE);
     raiz.removeAttribute('data-tv-pasea');
-    const donde = v.tele.aTu(VUELA, a);
+    const donde = v.tele.aTu(vuela, a);
     // Sale a tiempo para llegar un poco antes que la cámara: se le ve subir de espaldas y, cuando ella llega, ya se volteó.
-    await hasta(() => v.tele.va * VUELA >= VUELA - anda - 0.9);
+    await hasta(() => v.tele.va * vuela >= vuela - anda - 0.9);
     v.sube(a, anda * 1000, 0.7 / anda);
     // La patita ya está en alto cuando sale la cifra, y ahí sigue hasta que la cámara se va.
     await hasta(() => v.tele.va > 0.76);

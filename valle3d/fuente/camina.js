@@ -44,7 +44,9 @@ const LAGUNA = { es: enAgua, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 5),
 const ARENA = { es: (x, z) => x > 33 && x < 50 && z < 90.6, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 11), [50.8, 92.4], [48.6, 87], [44, 85.4], [37, 85.6]] };
 export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
 /** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
-const RAMALES = [...(A_HUERTO ? [A_HUERTO] : []), PINTURA, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, ARENA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
+/** (675) A la calle de atrás se va por el callejón de la ceiba. */
+const CALLE = { es: (x, z) => x < -30 && z > 66 && z < 84, x: -36.7, z: 94.6, sigue: [[-36.65, 91.4], [-38.4, 88.4], [-41.6, 80], [-44.6, 75.4]] };
+const RAMALES = [...(A_HUERTO ? [A_HUERTO] : []), PINTURA, CALLE, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, ARENA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;
@@ -199,6 +201,8 @@ export function paseo(P, vel) {
   const punto = (d) => { let i = 1; const e = tope(d, 0, largo); while (i < L.length - 1 && L[i] < e) i++; const k = (e - L[i - 1]) / (L[i] - L[i - 1] || 1); return [mezcla(P[i - 1][0], P[i][0], k), mezcla(P[i - 1][1], P[i][1], k)]; };
   return {
     largo, dura,
+    /** Dónde queda el metro `d` de su camino. */
+    punto,
     /** Solo el sitio, sin el rumbo: para mirar si se topa con alguien. */
     donde: (u) => punto(lleva(tope(u, 0, dura))),
     en(u) {
@@ -212,7 +216,7 @@ export function paseo(P, vel) {
 export const antesDeIr = (falta, n) => ({ gira: tope(falta - 2 * PI * Math.round(falta / (2 * PI)), -0.7, 0.7) * paso(0.75, 0.35, n) * paso(-0.35, 0.05, n), prepara: paso(0.6, 0.2, n) * paso(-0.22, 0.08, n) });
 /** Gira de un ángulo a otro por el lado corto. Con `lado` (1 o -1), si es media vuelta sigue por donde empezó y no cambia de idea a medio giro. */
 export const gira = (a, b, k, lado = 0) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; if (lado && d * lado < -2) d += lado * 2 * PI; return a + d * k; };
-const NUMEROS = ['mece', 'baja', 'gira', 'ladea', 'cielo', 'saluda', 'duerme', 'barre', 'anda', 'prepara'];
+const NUMEROS = ['mece', 'baja', 'gira', 'ladea', 'cielo', 'saluda', 'duerme', 'barre', 'anda', 'prepara', 'sienta', 'patalea'];
 /** De lo que hacía a lo que va a hacer, sin saltos: las posturas de las manos se funden una con otra (gestos.js: `capas`). */
 export function entre(a, b, k) {
   if (k <= 0) return a;

@@ -17,7 +17,7 @@ import { datosOrilla, fijarLlegada } from './orilla-datos.js';
 import { calidad, companero, irALaOrilla, orilla3d, paseo, sigueLaTarjeta, tele, tresD } from './tresd.js';
 import { peliculaDeHoy } from './cine-del-valle.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
-import { encontrados, encuentra, SITIOS } from './gato.js';
+import { DE_PASO, encontrados, encuentra, SITIOS } from './gato.js';
 import { elPueblo, noticiaDelPueblo } from './el-pueblo.js';
 import * as lugares from './lugares-pestana.js';
 
@@ -220,8 +220,9 @@ function alDia() {
   valle.ponIncursion(incursion());
   valle.cambiaHora(hora());
   // (572) La semana del libro va en la pizarra solo aquí; en la ventanita, que flota sobre lo que uno esté haciendo, y en un día de otro año, la del pueblo.
-  const otro = fuera?.dia?.();
-  valle.ponDia(conPizarra(otro ?? hoyDelValle(), alDia, otro || fuera?.ventana ? undefined : R.items));
+  const otro = fuera?.dia?.(), dia = otro ?? hoyDelValle();
+  raiz.toggleAttribute('data-gato-paseo', dia.gato in DE_PASO); // (678) para la pista del cuaderno
+  valle.ponDia(conPizarra(dia, alDia, otro || fuera?.ventana ? undefined : R.items));
   valle.ponOrilla(datosOrilla());
   noticiaDelPueblo();
   descansa();

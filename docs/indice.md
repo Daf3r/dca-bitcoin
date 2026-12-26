@@ -266,6 +266,16 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [662-el-pueblo-remendado.md](campamentos/662-el-pueblo-remendado.md): **el pueblo del mundo remendado**: una casa de cada mundo en la misma planta, los siete pisos de la plaza, su cámara, y por qué la máscara cuenta como una cara para los letreros.
 - [663-los-lugares-remendados.md](campamentos/663-los-lugares-remendados.md): **los once lugares y la montaña que ya viene hecha**: milpa, laguna, playa y cueva cosidas; qué se cocina y con cuánta holgura; cómo lo sembrado junto al río deja de flotar (`posa.js`); y dónde va cada letrero cuando el camino es un puente.
 - [664-la-orilla-remendada.md](campamentos/664-la-orilla-remendada.md): **la orilla del mundo remendado**: los ocho lugares, el arco de arenisca, un árbol de cada mundo, la luz propia de noche y las sombras que vuelven al salir.
+- [670-los-tres-hermanos.md](campamentos/670-los-tres-hermanos.md): **los tres osos de la cumbre andan por el valle**, con `?hermanos=1`: su día hora por hora, de qué archivo es cada cosa y cómo se mira.
+- [671-de-pie-y-de-dos-tallas.md](campamentos/671-de-pie-y-de-dos-tallas.md): sus cuerpos de pie, las dos tallas, los gestos `sienta` y `patalea`, y el abrigo de Navidad.
+- [672-el-atajo-y-los-caminos.md](campamentos/672-el-atajo-y-los-caminos.md): **por dónde bajan y suben**: la trampilla, la bodega y la puerta del mar; cómo rodean a «Tú» y al circo.
+- [673-saludan-a-tu.md](campamentos/673-saludan-a-tu.md): saludan a «Tú» en el camino, qué hacen si entra una compra y lo pendiente con la tele.
+- [674-quien-manda.md](campamentos/674-quien-manda.md): **qué pasa con ellos en una fiesta**, una meta cruzada, Semana Santa, las Gemínidas o con lluvia.
+- [675-con-los-vecinos.md](campamentos/675-con-los-vecinos.md): el muelle, la escuela, las cartas y la comida en la plaza.
+- [676-la-noche-de-los-tres.md](campamentos/676-la-noche-de-los-tres.md): los descansos en la manta, el cuento, cómo se duermen y cómo se despiertan.
+- [677-la-siesta-de-los-tres.md](campamentos/677-la-siesta-de-los-tres.md): la siesta con la abuela, los trompos y el paquete del cartero.
+- [678-buscan-al-gato.md](campamentos/678-buscan-al-gato.md): buscan al gato, que está encima del mural.
+- [679-el-atardecer.md](campamentos/679-el-atardecer.md): el atardecer en la playa de atrás, y **qué se revisó en todo el lote**.
 - [680-la-tele-despejada.md](campamentos/680-la-tele-despejada.md): **la tele, despejada**: en el cielo solo el saldo y un letrero en el prado que se turna para decir lo demás; qué dice y cuándo, qué pasa cuando falta un dato y cómo no se marca la pantalla.
 - [681-el-vuelo-de-la-compra.md](campamentos/681-el-vuelo-de-la-compra.md): **la cámara vuela hasta «Tú» cuando entra una compra**: los tiempos, desde dónde se le mira en cada metro del camino y cuándo se vuelve a medir (`vuelos.mjs`).
 - [682-al-llegar-a-una-meta.md](campamentos/682-al-llegar-a-una-meta.md): **al llegar a una meta, la cámara alza la mirada** y sale en el cielo; cómo espera la fiesta del hito y qué se ve sin 3D.
