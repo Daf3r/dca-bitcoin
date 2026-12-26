@@ -35,7 +35,7 @@ function cuaja(f, [x0, y0, z0, x1, y1, z1], h, flojo = 1.7, cual = 0) {
   globalThis.CUAJADO?.({ P, N, I }, cual, h); return { P, N, I };
 }
 /** El cuerpo con el camino cavado: por arriba se le quita la peña que estorba; por abajo, su repisa. `medio`: medio ancho del camino. */
-function conRepisa(f, { medio = 1.75, alto = 5, grueso = 2.1, quieta = null } = {}) {
+function conRepisa(f, { medio = 1.75, alto = 5, grueso = 2.1, quieta = null, baja = 0.12 } = {}) {
   const lado = 4, R = new Map(), clave = (a, b) => a * 4096 + b;
   camino.forEach((c, i) => { if (c.que !== 'rama') return; const n = camino[Math.min(camino.length - 1, i + 1)].p; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const k = clave(Math.floor(c.p.x / lado) + a, Math.floor(c.p.z / lado) + b); if (!R.has(k)) R.set(k, []); R.get(k).push([c.p, n]); } });
   const suma = (a, b, k) => { const h = tope(0.5 + (0.5 * (b - a)) / k); return mezcla(b, a, h) - k * h * (1 - h); };
@@ -44,7 +44,7 @@ function conRepisa(f, { medio = 1.75, alto = 5, grueso = 2.1, quieta = null } = 
     const l = R.get(clave(Math.floor(x / lado), Math.floor(z / lado))); let hueco = 99, repisa = 99;
     if (l) for (const [a, b] of l) {
       if (y < a.y - 6 || y > a.y + alto + 3) continue;
-      const ex = b.x - a.x, ez = b.z - a.z, t = tope(((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez || 1)), h = Math.hypot(x - a.x - ex * t, z - a.z - ez * t), v = y - (a.y + (b.y - a.y) * t) + 0.12;
+      const ex = b.x - a.x, ez = b.z - a.z, t = tope(((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez || 1)), h = Math.hypot(x - a.x - ex * t, z - a.z - ez * t), v = y - (a.y + (b.y - a.y) * t) + baja;
       hueco = Math.min(hueco, Math.max(h - medio - 0.35, -v, v - alto)); repisa = Math.min(repisa, Math.max(h - medio + Math.max(0, -v) * 0.62, v, -v - grueso));
     }
     for (const [o, r, a = 6, base = true] of quieta ?? []) { const h = Math.hypot((x - o.x) / 1.25, z - o.z), v = y - o.y; hueco = Math.min(hueco, Math.max(h - r, -v, v - a)); if (base) repisa = Math.min(repisa, Math.max(h - r + Math.max(0, -v) * 0.75, v, -v - r * 1.1)); }
