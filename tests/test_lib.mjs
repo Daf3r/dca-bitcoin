@@ -21,6 +21,26 @@ let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
 
+// 680 · Lo que dice el letrero de la tele: sale del reloj, no inventa lo que no se sabe y cabe en su tabla.
+{
+  const { enLinea, turnoDe, turnosTele } = await import('../app/static/tv-datos.js');
+  const compra = { fecha: '2026-12-10', sats: 42900, monto: 33.1, tipo: 'compra' };
+  const lleno = { hoy: '2026-12-12', sats: 532702, precio: 77598, vigente: true, inv: 468.07, gan: -54.7, pct: -11.7, variacion: 1.23, ultimo: compra, rango: { min: 77001, max: 78020, periodo: '3 h' },
+    nodo: { altura: 929841, corte: false, hace: 'hace 4 min', hora: 6, fechas: [['Ajuste', 'en unos 5 días'], ['Halving', 'aprox. mayo de 2028']] }, montana: 'Prueba' };
+  const lee = (d, ms) => enLinea(turnoDe(ms, turnosTele({ ...lleno, ...d }))), vuelta = (d = {}) => Array.from({ length: 180 }, (_, i) => lee(d, i * 20_000));
+  eq([0, 1, 2, 3, 4].map((m) => lee({}, m * 60_000)), Array(5).fill('Hoy valen $413.37'), '680 · lo que valen vuelve cada minuto');
+  eq([0, 1, 2, 3, 4].map((m) => lee({}, m * 60_000 + 20_000)), ['Compra +42,900 sats', 'Faltan 467,298 para 1M', 'Resultado −$54.70', 'Bloque 929,841', 'Sábado 12 dic'], '680 · y cada uno de los demás, cada cinco');
+  const dicho = new Set(vuelta());
+  for (const x of ['Bitcoin +1.2% desde ayer', 'El bloque llegó hace 4 min', 'Compra del 10 dic $33.10', 'En 3 h $77,001 a $78,020', '6 bloques en una hora', 'Resultado −11.7%', 'Ajuste en unos 5 días', 'Halving hacia may 2028', 'Montaña «Prueba»']) ok(dicho.has(x), `680 · en una hora sale todo: ${x}`);
+  ok([...dicho].every((x) => x.length <= 27), '680 · y todo cabe en la tabla');
+  const vacio = vuelta({ sats: 0, precio: null, vigente: false, inv: 0, gan: null, pct: null, variacion: null, ultimo: null, rango: null, nodo: null, montana: null });
+  ok(vacio.every(Boolean) && !vacio.some((x) => /valen|esultado|loque|NaN|undefined|null/.test(x)), '680 · con el libro vacío, sin precio y sin nodo esos turnos se saltan y la tabla nunca queda en blanco');
+  ok(vacio.includes('Todavía no hay compras') && vacio.includes('El precio no ha llegado'), '680 · y lo dice sin alarmar');
+  ok(vuelta({ vigente: false, desdePrecio: '3:10 p. m.' }).includes('Precio de las 3:10 p. m.'), '680 · un precio viejo dice de qué hora es');
+  ok(vuelta({ nodo: { ...lleno.nodo, corte: true, hace: '', hora: null, fechas: [] } }).includes('Bloque 929,841 sin conexión'), '680 · y el nodo caído, que se quedó sin conexión');
+  ok(vuelta({ sats: 1_234_567_890 }).some((x) => /^Faltan 8,765,432,110$/.test(x)), '680 · desde diez cifras, el «para» lo dice la cumbre');
+}
+
 // 474 · Medir entre dos días: las dos marcas cuentan enteras, el precio es el de cada extremo y nada se inventa.
 {
   const { medirTramo, textoMedida } = L69;

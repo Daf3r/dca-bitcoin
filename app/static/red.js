@@ -710,12 +710,19 @@ let vueltaFecha = 0;
 /** Las fechas de la tele: la de hoy si es un día raro; si no, el ajuste, el bloque 1,000,000 y el halving, una cada 20 s. */
 function fechasTV(r, ahora) {
   const raro = hitosDeRed(r)[0];
-  if (raro) return [lineaHoyRed(raro,ahora).join('').replace(/\.$/, '')];
+  if (raro) return [[lineaHoyRed(raro,ahora).join('').replace(/\.$/, '')]];
   const f = [];
-  if (r.ajuste) f.push(`Ajuste · ${fechaAprox(r.ajuste.ts, ahora, r.ajuste.faltan)}`);
-  if (r.millon?.faltan) f.push(`Bloque 1M · ${fechaAprox(r.millon.ts, ahora, r.millon.faltan)}`);
-  if (r.halving) f.push(`Halving · ${fechaAprox(r.halving.ts, ahora, r.halving.faltan)}`);
+  if (r.ajuste) f.push(['Ajuste', fechaAprox(r.ajuste.ts, ahora, r.ajuste.faltan)]);
+  if (r.millon?.faltan) f.push(['Bloque 1M', fechaAprox(r.millon.ts, ahora, r.millon.faltan)]);
+  if (r.halving) f.push(['Halving', fechaAprox(r.halving.ts, ahora, r.halving.faltan)]);
   return f;
+}
+/** (680) Lo que el letrero de la tele cuenta del nodo, o null si no hay: la altura, hace cuánto llegó, cuántos en la última hora y las fechas que vienen. */
+export function redParaTele() {
+  const r = S.red;
+  if (!redEnTV()) return null;
+  const ahora = ahoraRed(), corte = interrumpida(r), hace = r.bloque.ts && r.bloque.ts <= ahora && !corte ? haceRato(ahora - r.bloque.ts) : '';
+  return { altura: r.bloque.altura, corte, hace, hora: Array.isArray(r.hora) && !corte ? puntosUltimaHora(r.hora, ahora).length : null, fechas: fechasTV(r, ahora) };
 }
 /** ¿Se ve el nodo en la tele? Con nodo, dato (al día o cargando: un dato viejo no es una caída) y sin el renglón de «sin conexión». */
 export const redEnTV = () => Boolean(S.red?.configurado && S.red.bloque && !datoVencido(S.red));
@@ -738,7 +745,7 @@ function pintarTV() {
     hace && ahora - r.bloque.ts < 60 ? 'ahora' : hace;
   // Los diez pilotos muestran el tiempo ya transcurrido, sin predecir la siguiente llegada.
   $('tvred-va').setAttribute('stroke-dasharray', `${'7.6 2.4 '.repeat(r.bloque.ts ? Math.min(10, Math.max(0, Math.floor((ahora - r.bloque.ts) / 60))) : 0)}0 100`);
-  const f = fechasTV(r, ahora);
+  const f = fechasTV(r, ahora).map((q) => q.join(' · '));
   // Si el puente o su rótulo no caben, el total pasa por el tablero.
   if (Array.isArray(r.hora) && !$('montana').querySelector('.tv-camino .tc-rotulo')) {
     f.push(textoUltimaHora(puntosUltimaHora(r.hora, ahora).length));

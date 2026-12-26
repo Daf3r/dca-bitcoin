@@ -18259,4 +18259,75 @@ html[data-nubes="abre"]:not(#_)::before, html[data-nubes="abre"]:not(#_)::after 
 @keyframes nb-abre { to { translate: var(--nb-x) 0; } }
 @keyframes nb-mece { to { transform: translateX(-1.6%) scale(1.025); } }
 /* @fin-apertura */
+/* ------------------------------------------------------------------------ Campamento 680 · la tele, despejada (tv-letrero.js) */
+/* En el cielo, solo el saldo. La hora, el precio y lo que se turna los dice el letrero del prado; donde no hay, van en dos renglones debajo. Todo mide en
+   partes del ancho: igual a 1280 que a 3840. */
+:is(.tv-fija, .tv-turno, .tv-vuelo) { display: none; }
+html[data-tv] {
+  --tu: calc(100vw / 1920); --tv-tinta: var(--cielo-txt); --tv-tinta2: var(--cielo-txt2);
+  &[data-cielo="atardecer"] { --tv-tinta: #fff6e4; --tv-tinta2: #e9e2cf; }
+  &[data-cielo="amanecer"] { --tv-tinta: #082c35; --tv-tinta2: #163b40; }
+  @media (max-aspect-ratio: 6/5) { --tu: calc(100vw / 900); }
+  & .escena > :is(.cima, .tv-tarjeta), & .saldo > :is(.saldo-d, .prox), & #s-ocultar { display: none !important; }
+  & .saldo-cab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  & .escena > .saldo {
+    --tv-tope: calc(158 * var(--tu)); isolation: isolate; container-type: normal; left: calc(5.6vw + var(--tv-dx, 0px)); top: calc(64 * var(--tu) + var(--tv-dy, 0px)); right: auto; width: 36vw; min-width: 0; margin: 0; color: var(--tv-tinta); translate: none;
+    text-shadow: 0 0 calc(18 * var(--tu)) var(--cielo-sombra, transparent), 0 calc(1 * var(--tu)) calc(3 * var(--tu)) var(--cielo-sombra, transparent); transition: opacity 0.9s ease;
+    @media (max-aspect-ratio: 6/5) { width: 88vw; }
+  }
+  & .saldo .saldo-v { display: block; width: fit-content; margin: 0 0 0 -0.05em; font-size: var(--tv-cifra, var(--tv-tope)); line-height: 0.95; white-space: nowrap; }
+  & .saldo .cifra-grande { max-width: none; font-size: 1em; font-weight: 560; letter-spacing: -0.046em; }
+  & .saldo .saldo-v em { margin-left: 0.16em; font: italic 400 0.4em/1 var(--serif); letter-spacing: 0; color: var(--tv-tinta2); }
+  /* El velo que sostiene la tinta: del color de ese cielo. Sin él, al atardecer queda en 1.5 a 1. */
+  & .escena > .saldo::after { content: ""; position: absolute; z-index: -2; left: -7vw; top: -10vh; width: 110vw; height: 114vh; opacity: 0; pointer-events: none; background: radial-gradient(62% 62% at 10% 22%, rgb(var(--tv-velo) / var(--tv-hondo)), rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.94)) 35%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.62)) 60%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.23)) 80%, transparent); --tv-velo: 66 30 66; --tv-hondo: 0.7; transition: opacity 0.9s ease; }
+  &[data-cielo="atardecer"] .escena > .saldo::after { opacity: 1; }
+  &[data-cielo="noche"] .escena > .saldo::after { --tv-velo: 8 18 46; --tv-hondo: 0.38; opacity: 1; }
+  /* Las tardes de lluvia el cielo es gris claro: de día, un velo de niebla; al atardecer, uno oscuro. */
+  &:is([data-tiempo="llovizna"], [data-tiempo="lluvia"], [data-tiempo="aguacero"]) {
+    &[data-cielo="dia"] .escena > .saldo::after { --tv-velo: 214 232 232; --tv-hondo: 0.42; opacity: 1; }
+    &[data-cielo="atardecer"] .escena > .saldo::after { --tv-velo: 20 38 52; --tv-hondo: 0.78; }
+  }
+  & .tv-fija {
+    display: flex; align-items: baseline; gap: calc(15 * var(--tu)); width: fit-content; margin: calc(20 * var(--tu)) 0 0; font-size: max(15px, 38 * var(--tu)); font-weight: 640; letter-spacing: -0.015em; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums;
+    & b { font-weight: inherit; }
+    & small { font-size: 0.74em; font-weight: 500; letter-spacing: 0; color: var(--tv-tinta2); }
+    & i { align-self: center; width: max(1px, 2 * var(--tu)); height: 0.82em; margin: 0 calc(10 * var(--tu)); background: currentColor; opacity: 0.32; }
+  }
+  & .tv-turno {
+    display: grid; position: absolute; left: 0; top: calc(100% + 14 * var(--tu)); margin: 0; font-size: max(15px, 38 * var(--tu)); font-weight: 470; letter-spacing: -0.008em; line-height: 1.3; font-variant-numeric: tabular-nums;
+    & > span { grid-area: 1 / 1; width: max-content; max-width: 40vw; @media (max-aspect-ratio: 6/5) { max-width: 88vw; } }
+    & b { font-weight: 660; }
+  }
+  & :is(.tv-fija, .tv-turno) { transition: opacity 0.7s ease; }
+  /* En el prado ya lo dice el letrero: aquí queda para quien lo oye. De paseo, el letrero se queda atrás y vuelven la hora y el precio. */
+  &:not([data-tv-datos="cielo"]) .tv-turno, &:not([data-tv-datos="cielo"], [data-tv-pasea]) .tv-fija, &[data-tv-pasea] .tv-turno { opacity: 0; }
+  &[data-tv-vuela] .escena > .saldo { opacity: 0; }
+  & .v3-rotulos > b { opacity: 0; transition: opacity 0.9s ease; }
+  &[data-tv-rotula]:not([data-tv-vuela], [data-tv-pasea]) .v3-rotulos > :is(.v3-cima, .v3-tu) { opacity: 1; }
+  /* El nombre de la cumbre, con la tinta del cielo: el blanco se pierde de día. */
+  & .v3-rotulos > .v3-cima { color: var(--cielo-txt); text-shadow: 0 0 calc(12 * var(--tu)) var(--cielo-sombra, transparent), 0 0 2px var(--cielo-sombra, transparent); }
+
+  /* (681) La compra: «Tú» a un lado y la cifra al otro. */
+  & .tv-vuelo:not([hidden]) { display: block; position: absolute; z-index: 5; inset: 0; pointer-events: none; opacity: 0; color: var(--tv-tinta); transition: opacity 1s ease; font-family: var(--sans); text-shadow: 0 0 calc(18 * var(--tu)) var(--cielo-sombra, transparent), 0 calc(1 * var(--tu)) calc(3 * var(--tu)) var(--cielo-sombra, transparent); }
+  & .tv-vuelo.vis { opacity: 1; }
+  & .tv-vuelo::before { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgb(8 20 44 / 0.66), rgb(8 20 44 / 0.42) 34%, transparent 62%); }
+  & .tv-vuelo[data-lado="derecha"]::before { transform: scaleX(-1); }
+  &:is([data-cielo="noche"], [data-cielo="atardecer"], [data-tiempo="llovizna"], [data-tiempo="lluvia"], [data-tiempo="aguacero"]) .tv-vuelo, & .tv-vuelo[data-velo] {
+    color: #fff6e4; text-shadow: 0 0 calc(30 * var(--tu)) rgb(4 14 30 / 0.55), 0 calc(2 * var(--tu)) calc(5 * var(--tu)) rgb(4 14 30 / 0.45);
+    &::before { opacity: 1; }
+  }
+  & .tvv-txt { position: absolute; left: 7vw; top: 12vh; transition: transform 1.4s var(--t-suave); transform: translateY(calc(10 * var(--tu))); }
+  & .tv-vuelo.vis .tvv-txt { transform: none; }
+  & .tv-vuelo[data-lado="derecha"] .tvv-txt { left: auto; right: 7vw; text-align: right; }
+  & .tvv-txt > p { margin: 0; }
+  & .tvv-txt > .tvv-k { font: italic 420 calc(50 * var(--tu))/1.15 var(--serif); }
+  & .tvv-txt > .tvv-v { font-size: calc(190 * var(--tu)); font-weight: 580; letter-spacing: -0.05em; line-height: 0.98; white-space: nowrap; font-variant-numeric: tabular-nums; & em { margin-left: 0.04em; font: italic 400 0.36em/1 var(--serif); letter-spacing: 0; white-space: pre; } }
+  & .tvv-txt > .tvv-p { margin-top: calc(20 * var(--tu)); font-size: calc(44 * var(--tu)); font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+}
+/* Uno se va y, cuando ya casi no está, llega el otro. */
+html[data-tv]:is([data-efectos="todos"], [data-efectos="esenciales"]) .tvt-llega { animation: tvt-llega 0.9s 0.5s ease-out backwards; }
+.tvt-va { opacity: 0; }
+html[data-tv]:is([data-efectos="todos"], [data-efectos="esenciales"]) .tvt-va { animation: tvt-va 0.6s ease-in both; }
+@keyframes tvt-llega { from { opacity: 0; transform: translateY(0.3em); } }
+@keyframes tvt-va { from { opacity: 1; } to { opacity: 0; transform: translateY(-0.3em); } }
 :root { --fin-estilos: 1; }

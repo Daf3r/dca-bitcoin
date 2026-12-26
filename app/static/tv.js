@@ -68,9 +68,10 @@ function guardarFiesta() {
 
 export function fiestaTV(antes, despues, sats) {
   if (cerrarPaseo) return;
-  const t = tarjetaFiesta(antes, despues, sats);
   dejarSala();
   ocultarMarco(true); // una compra nueva siempre gana al marco de la historia
+  if (letrero) { letrero.entraCompra(antes, sats); return; }
+  const t = tarjetaFiesta(antes, despues, sats);
   const caja = $('tv-fiesta');
   caja.dataset.sello = t.sello;
   $('tvf-k').textContent = t.titulo;
@@ -120,6 +121,7 @@ export function pintarTV() {
   }
   pintarSismo();
   pintarReloj();
+  letrero?.pintaLetrero();
   // El nombre de la montaña (campamento 19), bajo la marca: lo que la familia ve en la sala.
   const nom = $('tv-nombre');
   nom.hidden = !S.montana;
@@ -774,7 +776,7 @@ $('tvm-contraste').addEventListener('click',()=>{
   try { localStorage.setItem(contrasteSala,alto?'1':'0'); } catch { /* solo esta sesión */ }
 });
 function abrirSala(sentido,automatica=false) {
-  if (dormida || !$('tv-fiesta').hidden || !enTV() || ritualEnCurso) return;
+  if (dormida || hayFiesta() || !enTV() || ritualEnCurso) return;
   if (sala || !S.cargado) return;
   const paginas = paginasSala(R.items,listosTele());
   const activa = $('tv-marco').hidden ? -1 : paginas.findIndex(a=>a.vh===$('tvm-lienzo').dataset.vh);
@@ -1049,19 +1051,20 @@ export function latir(ahoraMs = Date.now()) {
   if (!enTV() || document.visibilityState !== 'visible') return;
   pintarReloj(ahoraMs);
   derivar(ahoraMs);
+  letrero?.pintaLetrero(ahoraMs);
   const { h, m } = horaReloj(ahoraMs);
   if (despiertaHasta && ahoraMs >= despiertaHasta) despiertaHasta = 0; // el rato despierta ya pasó
   if (Math.floor(ahoraMs / 20_000) !== vueltaRed) { vueltaRed = Math.floor(ahoraMs / 20_000); girarFechaTV(); programarColocar(); } // (60) la fecha de la red, cada 20 s
-  const estado = modoTele({ hora: h + m / 60, ahoraMs, duerme: teleDuermeActiva(), despiertaHasta, fiesta: !$('tv-fiesta').hidden, ritual: ritualEnCurso, listos: listosTele() });
+  const estado = modoTele({ hora: h + m / 60, ahoraMs, duerme: teleDuermeActiva(), despiertaHasta, fiesta: hayFiesta(), ritual: ritualEnCurso, listos: listosTele() });
   dormir(estado.modo === 'duerme');
-  if (dormida || !$('tv-fiesta').hidden || ritualEnCurso) dejarSala();
+  if (dormida || hayFiesta() || ritualEnCurso) dejarSala();
   if (dormida) pintarNoche(h, m);
   if (sala) {
     if (!sala.pausa && sala.paginas[sala.indice].escena && sala.dia !== window.libroCielo.dia()) pintarLamina();
     return;
   }
   if (estado.modo === 'marco' && ahoraMs >= silencioHasta) mostrarMarco(estado.marco);
-  else if (S.cargado && h === 18 && m === 1 && !ritualEnCurso && $('tv-fiesta').hidden &&
+  else if (S.cargado && h === 18 && m === 1 && !ritualEnCurso && !hayFiesta() &&
            cierreVisto !== hoyISO() && ahoraMs >= silencioHasta) {
     cierreVisto = hoyISO();
     abrirSala(0, true);
@@ -1097,8 +1100,18 @@ function vestirEstacion() {
   }).catch(() => { ilustraciones = null; });
 }
 
+/** (681) ¿Está la cámara con «Tú» por una compra? */
+const hayFiesta = () => !$('tv-fiesta').hidden || raiz.hasAttribute('data-tv-vuela');
+/** (680) Lo que se lee en la tele y dónde (tv-letrero.js). Se baja al entrar en ella. @type {typeof import('./tv-letrero.js') | null} */
+let letrero = null;
+function pideLetrero() {
+  const url = new URL('./tv-letrero.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  import(url.href).then((m) => { letrero = m; if (enTV()) m.abreLetrero(); }, () => { /* sigue el saldo; al volver a entrar se pide otra vez */ });
+}
 /** Lo que corre solo mientras se ve la tele: el pulso del reloj, la pantalla despierta y la primera colocación. */
 function arrancar() {
+  pideLetrero();
   vestirEstacion();
   if (!pulso) {
     inicioRed = Math.floor(Date.now() / 20_000);
@@ -1162,6 +1175,7 @@ export async function entrarTV({ pantallaCompleta = true } = {}) {
 }
 export function salirTV({ mantenerPantalla = false } = {}) {
   quitarApertura();
+  letrero?.cierraLetrero();
   guardarFiesta();
   dejarSala();
   comprasTele = undefined;

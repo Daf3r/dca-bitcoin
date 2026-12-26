@@ -1,0 +1,41 @@
+# 680 · La tele, despejada
+
+El dueño sentía la tele muy llena: doce cosas a la vez, el precio y la hora en dos sitios cada uno. El 26 dic 2026 aprobó la versión del letrero, con el [vuelo de la compra](681-el-vuelo-de-la-compra.md). **En el cielo queda solo el saldo; lo demás lo dice un letrero plantado en el prado.** La portada, el Modo ambiental y las visitas no cambian.
+
+## El letrero
+- Arriba, la hora y el precio. Abajo, una tabla larga que se da la vuelta para decir lo que toca. Del poste cuelga un farolito que se enciende con los del pueblo.
+- Mide un quinto del ancho y tiene la altura de un oso. La cámara de la tele mira 58 puntos más abajo, y así el letrero queda por encima del 5 % que recortan muchas teles.
+- Al entrar brota del prado, y al salir se hunde.
+- **Una piel por mapa** (`piel-letrero.js`): madera, zunchos y tejas en el valle; sillares, azul y oro en el reino.
+
+## Qué se turna
+Sale del reloj: a la misma hora, todas las teles dicen lo mismo. Cada minuto son tres turnos de 20 segundos:
+
+| Turno | Qué dice |
+|---|---|
+| Primero | «hoy valen $413.37» |
+| Segundo, uno por minuto | la compra, lo que falta, el resultado (sin color), el bloque y la fecha |
+| Tercero, uno por minuto | el cambio desde ayer, cuándo llegó el bloque, el día y el monto de la última compra, entre cuánto y cuánto ha andado el precio, los bloques de la última hora, el resultado en porcentaje, el ajuste y el halving, y el nombre de la montaña |
+
+- **Lo que no se sabe no tiene turno** y la tabla nunca queda en blanco: con el libro vacío dice «todavía no hay compras»; sin precio, «el precio no ha llegado»; con un precio viejo, de qué hora es; con el nodo caído, «sin conexión».
+- Al decir lo que falta se encienden en la montaña el rótulo de la cumbre y «Vamos aquí».
+- En una tabla caben unas veinte letras. Desde diez cifras se quita el «para 1 BTC», y el resultado va sin centavos desde 100,000 dólares.
+
+## Que no se marque la pantalla
+Una tele que pasa el día encendida se quema donde la letra no se mueve. **La hora y el precio se cambian de lado cada hora, y las letras se corren unos 4 puntos cada diez minutos**, con un fundido corto. El saldo ya se corría.
+
+## Si el letrero no cabe
+En una pantalla de pie, en el teléfono o sin 3D, la hora, el precio y el turno van en dos renglones bajo el saldo. En el paseo de la cámara el letrero queda atrás y vuelven la hora y el precio, en la placa del saldo.
+
+## Lo que pesa
+Medido con `node valle3d/peso-mundo.mjs`, a 1920 × 1080 y sin tarjeta gráfica.
+
+| | Portada | La tele | El vuelo, lo más |
+|---|---|---|---|
+| El valle, un día corriente | 238 llamadas, 3.36 M de triángulos | 254 y 3.38 M | 168 y 2.63 M |
+| El reino, un día corriente | 229 y 3.44 M | 245 y 3.45 M | menos que la portada |
+
+El primer letrero llevaba 28 mil triángulos, casi todos en el pasto del pie y en las tejas; ahora son 6 mil.
+
+## Dónde está
+`app/static/tv-datos.js` (qué se dice, cuentas puras), `tv-letrero.js` (dónde y cuándo) y `valle3d/fuente/letrero-tele.js` (la pieza). El valle solo lo arma al entrar en la tele. Su farolito es la lámpara 14, que alumbra el prado solo ahí (`materiales.js: uTele`). El farolero, que sube justo por ese claro de 17:30 a 18:15, en la tele pasa por su izquierda (`luces.js: EN_LA_TELE`).

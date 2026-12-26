@@ -16,6 +16,7 @@ export const U = {
   uCalla: { value: 0 }, uGala: { value: 0 }, // (654) el jueves y el viernes santo, cuánto calla la montaña; y la fiesta de una meta, de 0 a 1
   uPaseo: { value: 0 }, // (517) cuánto se ha corrido la franja de la orilla: sus dibujos van con ella
   uFaro: { value: new T.Vector4(0, 0, 0, 0) }, uHaz: { value: new T.Vector2(1, 0) }, uDestello: { value: 0 }, uTapaFaro: { value: null }, // (550) el foco del faro y su fuerza, hacia dónde apunta y el destello de un bloque
+  uTele: { value: 0 }, // (680) 1 en la tele, que tiene en el prado su letrero con un farolito (la lámpara 14)
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
   uIza: { value: new T.Vector3(1, 1, 1) }, // (484) la bandera y las ventanas de la cabaña, la torre y la cumbre: 0, sin llegar; 1, izada y con luz
   ...PROPIOS, // (661) los que solo usa este mundo
@@ -45,6 +46,7 @@ if (uFaroles > .01) {
   vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool orilla = vMundo.z > 200., villa = (vMundo.x < -8. && vMundo.z > 56.) || (vMundo.x < 31. && vMundo.z > 93.) || (vMundo.x > 9. && vMundo.x < 28. && vMundo.z > 68. && vMundo.z < 84.); // el prado de la fogata y del circo, y la escuela, también
   // La novena de la villa: la que más cerca le quede de la del momento (16) y la que anda de mano en mano (11, el farol del último viaje); así su luz no se corta al pasar de una zona a la otra.
   int nona = villa && length(uLamp[11].xyz - vMundo)/uLamp[11].w < length(uLamp[16].xyz - vMundo)/uLamp[16].w ? 11 : 16;
+  if (uTele > .5 && villa && vMundo.z > 112. && length(uLamp[14].xyz - vMundo)/uLamp[14].w < length(uLamp[nona].xyz - vMundo)/uLamp[nona].w) nona = 14;
   for (int k = 0; k < (orilla ? 12 : villa ? 9 : 8); k++) {
     int i = orilla ? k + 17 : villa ? (k < 8 ? k : nona) : k + 8;
     vec3 l = uLamp[i].xyz - vMundo; float d = length(l);
@@ -122,7 +124,7 @@ export function mate(op = {}, trozos = {}) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${trozos.vertice || ''}`)
       .replace('#include <fog_vertex>', `vec4 enMundo = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nenMundo = instanceMatrix*enMundo;\n#endif\nvMundo = (modelMatrix*enMundo).xyz;\n${trozos.verticeFin || ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[29];\n${NIEBLA}\n${trozos.cabeza || ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[29]; uniform float uTele;\n${NIEBLA}\n${trozos.cabeza || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
       .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.seco ? '' : MOJADO}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };

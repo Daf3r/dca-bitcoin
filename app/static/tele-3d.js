@@ -5,7 +5,7 @@ import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
 import { cartelConCine } from './cine-del-valle.js';
 import { cartelDePlaya } from './playa-3d.js';
 import { planoSiguiente } from './director-camara.js';
-import { entero, escalaMontana, nombreHito } from './lib.js';
+import { altitud, entero, escalaMontana, nombreHito } from './lib.js';
 import { datosOrilla } from './orilla-datos.js';
 import { hoyDelValle } from './paisaje-3d.js';
 import { estorbos } from './rotulos-3d.js';
@@ -69,7 +69,7 @@ function ve(k, calma, segundos) {
 }
 /** Cada segundo: si hay fiesta se vuelve a la portada, que es donde «Tú» sube; si no, el director dice si toca ir a otro lugar. */
 function paso() {
-  if (!valle || tapada() || document.hidden) return;
+  if (!valle || volando || tapada() || document.hidden) return;
   const { tren, falta, cohetes } = valle.suena, lleva = ahora() - desde, { temporada, tiempo } = hoyDelValle();
   if (!$('tv-fiesta').hidden) { if (lugar !== 'portada') ve('portada', 1.2, EN_CASA); else desde = ahora(); return; }
   if (porContar ? lleva > 4 : lugar === 'plaza' && dicho !== valle.momento) { porContar = false; cuenta(); }
@@ -84,6 +84,48 @@ function paso() {
   if (p) ve(p.lugar, p.calma, p.lugar === 'portada' ? EN_CASA : p.segundos);
 }
 
+// ── (681) El vuelo de la compra ──
+/** En segundos: lo que tarda en irse el saldo, el vuelo de ida o el de vuelta, y lo que se queda con él. */
+const SALE = 1.2, VUELA = 5, QUEDA = 5;
+/** @type {object | null} */
+let volando = null;
+/** Espera a que pase algo, no a que pasen los segundos: un aparato lento tarda más en volar. @param {() => boolean} listo */
+const hasta = (listo, tanda) => new Promise((ya) => { const mira = () => (volando !== tanda ? ya(false) : listo() ? ya(true) : setTimeout(mira, 60)); mira(); });
+/** La cámara va con «Tú», que anda lo que subió con esta compra y saluda; al otro lado sale la cifra; y vuelve. Devuelve si pudo. */
+function compra({ antes, alSalir, alLlegar, alVolver, alTerminar }) {
+  const esc = escalaMontana(R.sats, 3), de = altitud(antes, esc), a = altitud(R.sats, esc);
+  if (!valle || volando || tapada() || document.hidden || raiz.dataset.efectos !== 'todos') return false;
+  volando = {};
+  const tanda = volando, v = valle, dura = (s) => { const t = ahora() + s; return hasta(() => ahora() >= t, tanda); }, anda = Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3));
+  v.sube(de);
+  (async () => {
+    alSalir();
+    if (lugar !== 'portada') { ve('portada', 1.2, EN_CASA); if (!(await hasta(() => v.enPortada && v.tele.va === 1, tanda))) return; }
+    if (!(await dura(SALE))) return;
+    raiz.removeAttribute('data-tv-pasea');
+    const donde = v.tele.aTu(VUELA, a);
+    // Sale a tiempo para llegar un poco antes que la cámara: se le ve subir de espaldas y, cuando ella llega, ya se volteó.
+    if (!(await hasta(() => v.tele.va * VUELA >= VUELA - anda - 0.9, tanda))) return;
+    v.sube(a, anda * 1000, 0.7 / anda);
+    if (!(await hasta(() => v.tele.va > 0.8, tanda))) return;
+    alLlegar(donde);
+    if (!(await hasta(() => v.tele.va === 1, tanda))) return;
+    v.tele.saluda();
+    if (!(await dura(QUEDA))) return;
+    alVolver();
+    if (!(await dura(0.7))) return;
+    v.ve('portada', 1, VUELA);
+    if (!(await hasta(() => v.vista === 'portada' && v.tele.va > 0.86, tanda))) return;
+    lugar = 'portada';
+    desde = ahora();
+    volando = null;
+    raiz.removeAttribute('data-tv-vuela');
+    alTerminar();
+  })();
+  raiz.setAttribute('data-tv-vuela', '');
+  return true;
+}
+
 /** El valle ya está en la tele: se le presta la cámara. Devuelve cómo soltarla. @param {any} suyo */
 export function enTele(suyo) {
   valle = suyo;
@@ -93,6 +135,10 @@ export function enTele(suyo) {
   toca = EN_CASA;
   tele.estorbos = (base) => valle && estorbos(valle, base);
   tele.ir = (k, calma = 1.2) => ve(k, calma, 60);
+  suyo.tele.pon(true);
+  tele.letrero = suyo.tele.letrero;
+  tele.compra = compra;
+  tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);
   tele.colocar?.();
@@ -100,8 +146,12 @@ export function enTele(suyo) {
     clearInterval(reloj);
     raiz.removeAttribute('data-tv-pasea');
     cartel.remove();
-    tele.estorbos = tele.ir = null;
-    if (lugar !== 'portada') suyo.ve('portada', 1.2);
+    tele.estorbos = tele.ir = tele.letrero = tele.compra = null;
+    raiz.removeAttribute('data-tv-vuela');
+    if (lugar !== 'portada' || volando) suyo.ve('portada', 1.2);
+    volando = null;
+    suyo.tele.pon(false);
+    tele.alCambiar?.();
     valle = null;
   };
 }

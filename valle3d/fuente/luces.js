@@ -12,8 +12,8 @@ import { mezcla, paso, tope } from './util.js';
 
 /** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él: antes de llegar, para alzar la luz de cara a quien mira. */
 const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -20.7, 97.7], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -36.1, 97.7], [0, -47.6, 95.6, -47.6, 97.7], [4, -58.4, 107.5, -56.9, 108.3]];
-/** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. */
-const ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]], VEL = 2.5, PARA = 2.5, SUBE = 0.95;
+/** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. En la tele ahí está el letrero: pasa por su izquierda. (680) */
+const ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]], EN_LA_TELE = [[-13.9, 127], [-13.7, 119], [-14, 113.5]], VEL = 2.5, PARA = 2.5, SUBE = 0.95;
 /** Al caminar lleva el farolito bajo, para que el brazo no le tape la cara; con alguien al lado, se lo arrima al pecho. Solo lo alza para prender. */
 const LLEVA = { ...TOMA.vara, en: [31, 45, 23], dedos: [0.1, 0.12, 1] }, RECOGE = { ...TOMA.vara, en: [18, 43, 31], dedos: [-0.35, 0.1, 0.95] };
 /** Los segundos que mira por delante para ceder el paso. */
@@ -42,10 +42,10 @@ export function luces(osos, estorbos = () => []) {
   const traza = () => {
     const ahi = osos.todos.filter(abajo).map((s) => [s.obj.position.x, s.obj.position.z]), corren = ahi.some(([x, z]) => enRonda(x, z));
     const vuelta = corren ? Array.from({ length: 14 }, (_, i) => [FUENTE[0] + FUENTE[2] * Math.cos(i * 0.449), FUENTE[1] + FUENTE[3] * Math.sin(i * 0.449)]) : [];
-    const M = conGente(mapa([...estorbos(), ...ahi.filter(([x, z]) => !enRonda(x, z)).map(([x, z]) => [x, z, HOLGURA])]), vuelta), tramos = [];
+    const M = conGente(mapa([...estorbos(), ...ahi.filter(([x, z]) => !enRonda(x, z)).map(([x, z]) => [x, z, HOLGURA])]), vuelta), tramos = [], baja = U.uTele.value ? EN_LA_TELE : ABAJO;
     let de = null;
-    RONDA.forEach(([, , , x, z], i) => { const a = [x, z]; tramos.push(paseo(i ? ruta(M, de, a) : [...ABAJO, ...ruta(M, [-16.8, 109.5], a)], VEL)); de = a; });
-    tramos.push(paseo([...ruta(M, de, [-16.8, 110.5]), ...[...ABAJO].reverse()], VEL));
+    RONDA.forEach(([, , , x, z], i) => { const a = [x, z]; tramos.push(paseo(i ? ruta(M, de, a) : [...baja, ...ruta(M, [-16.8, 109.5], a)], VEL)); de = a; });
+    tramos.push(paseo([...ruta(M, de, [-16.8, 110.5]), ...[...baja].reverse()], VEL));
     return tramos;
   };
   const dura = () => va.reduce((s, p) => s + p.dura, 0) + RONDA.length * PARA;

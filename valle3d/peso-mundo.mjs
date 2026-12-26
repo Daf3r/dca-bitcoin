@@ -38,7 +38,7 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
   // Con «foto», cada cuadro lleva de una vez lo que la app reparte entre varios: el espejo del agua, las sombras y la escena. Es lo más caro que puede salir.
   for (let i = 0; i < 3 && !solo; i++) { v.cuadro({ t: 40 + i }); calls = Math.max(calls, v.info.calls); triangles = Math.max(triangles, v.info.triangles); }
   // (664) Y desde la otra orilla, lugar por lugar, y sobre la mesa: lo que más pese de cada una.
-  const otros = { orilla: [0, 0, ''], maqueta: [0, 0, ''] }, anota = (k, n) => { const [a, b, c] = otros[k]; otros[k] = [Math.max(a, v.info.calls), Math.max(b, v.info.triangles), v.info.triangles > b ? n : c]; };
+  const otros = { orilla: [0, 0, ''], maqueta: [0, 0, ''], tele: [0, 0, ''], compra: [0, 0, ''] }, anota = (k, n) => { const [a, b, c] = otros[k]; otros[k] = [Math.max(a, v.info.calls), Math.max(b, v.info.triangles), v.info.triangles > b ? n : c]; };
   if (!solo && !op.dia.pueblo) {
     for (const l of LUGARES) {
       const tu = l.x - l.ancho / 2 - 0.5;
@@ -47,6 +47,15 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
     }
   }
   if (!solo) for (let i = 0; i < 2; i++) { v.cuadro({ t: 43 + i, mesa: true }); anota('maqueta', ''); }
+  // (681) La tele, con su letrero, y todo el vuelo hasta «Tú» a varias alturas del camino.
+  if (!solo && an > 1000) {
+    v.ve('portada', 0); v.tele.pon(true); v.tele.letrero.ve('a', true);
+    for (let i = 0; i < 2; i++) { v.cuadro({ t: 46 + i }); anota('tele', ''); }
+    for (const a of [0.12, 0.35, 0.6, 0.85]) {
+      v.sube(a); v.ve('portada', 0); v.cuadro({ t: 48 }); v.tele.aTu(2, a);
+      for (let i = 0; i < 12; i++) { v.cuadro({ t: 48 + i * 0.2, dt: 0.2 }); anota('compra', 'con ' + a + ' de altitud, a ' + Math.round(v.tele.va * 100) + ' % del vuelo'); }
+    }
+  }
   let bytes = 0; e.traverse((o) => { if (o.geometry) formas.add(o.geometry); });
   for (const g of formas) for (const q of [...Object.values(g.attributes), g.index]) bytes += (q?.array ?? q?.data?.array)?.byteLength ?? 0;
   v.destruye();

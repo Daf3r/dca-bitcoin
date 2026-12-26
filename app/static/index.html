@@ -325,6 +325,9 @@
     <span class="sr" id="s-saldo-ayuda"></span>
     <p class="saldo-d" id="s-valor"><span class="sk sk-linea" aria-hidden="true"></span><span class="sr" data-libro="Abriendo el libro…">Abriendo tu libro…</span></p>
     <p class="prox" id="prox"></p>
+    <!-- (680) La tele: la hora, el precio y lo que se turna. Se leen en el letrero del prado; aquí, solo si no está. -->
+    <p class="tv-fija" id="tv-fija"></p>
+    <p class="tv-turno" id="tv-turno"></p>
     <!-- Conservar los controles y su foco al refrescar la cotización. -->
     <div class="esc-datos" id="esc-datos" role="group" aria-label="Atajos del saldo" hidden inert>
       <button type="button" data-salto="costo">
@@ -357,6 +360,8 @@
   <button id="m-pueblo" type="button" aria-label="Pasear por el pueblo" title="Pasear por el pueblo" aria-haspopup="dialog" hidden></button>
   <button id="m-fauna" type="button" aria-label="Abrir el cuaderno de campo" aria-haspopup="dialog" hidden></button>
   <button id="m-parada" type="button" aria-haspopup="dialog" hidden></button>
+  <!-- (681) La cifra de la compra que acaba de entrar, mientras la cámara está con «Tú». -->
+  <div class="tv-vuelo" id="tv-vuelo" hidden aria-live="polite"><div class="tvv-txt"></div></div>
   <!-- Modo pantalla grande (tv.js): solo se ve con html[data-tv]. Cada tarjeta se coloca donde no tapa el sendero, «Tú», los rótulos ni el
        saldo (campamento 21B: se mide lo dibujado y se elige el primer sitio libre; si no cabe en ninguno, no sale). -->
   <div class="tv-fiesta tv-tarjeta" id="tv-fiesta" hidden aria-live="polite" aria-atomic="true">

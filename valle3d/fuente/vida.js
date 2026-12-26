@@ -177,10 +177,10 @@ export function vida() {
     /** Un invitado: solo está en su momento (momentos.js). El que ya vino es el mismo. */
     suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, LLEVA[quien] ? { ...op, alto: talla(deHoy) * LLEVA[quien] } : op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
-    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo. */
-    ponTu({ p, s }, anda = 0, baja = false) {
+    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo; `frente`, hacia dónde se queda mirando. */
+    ponTu({ p, s }, anda = 0, baja = false, frente = 0.26) {
       yo.obj.position.set(p.x, p.y + 0.22 + PISA(s), p.z);
-      yo.obj.rotation.y = mira(rumbo(s) + (baja ? Math.PI : 0), anda, 0.26);
+      yo.obj.rotation.y = mira(rumbo(s) + (baja ? Math.PI : 0), anda, frente);
       sube.anda = anda;
       sube.zanco = (baja ? -s : s) / 4.2;
     },
