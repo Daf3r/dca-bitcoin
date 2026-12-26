@@ -4,14 +4,14 @@ import { momentoEn } from './fechas-3d.js';
 
 /** Un día cualquiera en la plaza (lo que dice `momentoEn`): ninguna fiesta, ninguna visita. */
 const CORRIENTE = ['', 'alba', 'amanece', 'manana', 'mananaLibre', 'mercado', 'voceador', 'cafe', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta'];
-/** Los ratos, en orden: [cuál, de qué hora, a qué hora, con qué momentos de la plaza caben]. */
+/** Los ratos, en orden: [cuál, de qué hora, a qué hora, con qué momentos de la plaza caben]. El Jueves y el Viernes Santo no hay mesa: en su sitio está la alfombra de aserrín. */
 const RATOS = [
   ['saludan', 7.5, 8.25, [...CORRIENTE, 'misa', 'ss-silencio']],
   ['pesca', 8.5, 9.75, CORRIENTE],
   ['escuela', 10, 11.25, CORRIENTE],
   ['cartero', 11.5, 11.75, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
   ['libreria', 11.8, 12.2, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
-  ['comen', 12 + 1 / 3, 13.4, ['tortillas', 'salida', 'siesta', 'ss-silencio']],
+  ['comen', 12 + 1 / 3, 13.4, ['tortillas', 'salida', 'siesta']],
   ['siesta', 13.5, 14.75, ['salida', 'siesta', 'tarde']],
   ['gato', 15, 16.8, CORRIENTE],
   ['atardecer', 17, 18.4, [...CORRIENTE, 'pupusas', 'ss-silencio']],

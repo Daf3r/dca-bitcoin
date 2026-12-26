@@ -43,6 +43,11 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     s.suelta(w > 0 && w < 2.5 ? 0 : 1);
     return { manos: [null, capas([CARTERO.da, da], [CARTERO.busca, busca])], saluda: k, brazo: -1, baja: 0.55 * lee + 0.3 * busca, gira: 0.55 * max(k, 1 - libre) * (1 - busca) + 0.2 * sin(t * 0.4) * (1 - lee) * libre, mece: 0.3 * sin(t * 0.9) };
   }, { suyo: true, y: suelo(...CALLE) }];
+  /** Ya acabó su ruta: mientras comen, les hace compañía. Hojea la correspondencia de mañana, les cuenta algo y se ríe con ellos. */
+  const alMediodia = [-40.2, 101, 0.5, (t) => {
+    const u = seg(t) % 31, cuenta = entre(1, 1.9, 6.4, 7.3, u), rie = entre(6.6, 7.3, 9.6, 10.5, u), hojea = entre(13, 14, 24, 25, u);
+    return { manos: [capas([V.abre, cuenta * (0.7 + 0.3 * sin(t * 2.6))], [V.panza, rie]), capas([CARTERO.busca, hojea], [V.panza, rie])], saluda: 0, gira: 0.3 * (cuenta + rie) - 0.1 * hojea, baja: 0.42 * hojea, mece: 0.25 * sin(t * 0.8) * (1 - rie) + 0.5 * rie * sin(t * 6.6) };
+  }];
   /** La maestra: lee su libro delante de la librería. Cuando le traen la carta la toma, se la lee a los tres y la guarda entre las páginas. */
   const enSuPuerta = [-21.2, 100.6, -0.2, (t, s) => {
     const c = hoy().carta, u = c ? seg(t) - c.c0 : -99;
@@ -83,7 +88,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     comen: () => ({
       fuera: ['globero', 'osezno', 'osezna', 'abuela'],
       estan: {
-        cartero: enLaCalle,
+        cartero: alMediodia,
         // Saca un pan de la canasta, se lo da al guía y los mira comer.
         panadera: [-27.75, 103.35, -1.05, (t) => {
           const { c0, dura } = hoy().ratos?.comen ?? { c0: 0, dura: 0 }, { w } = delPan(seg(t) - c0, dura), saca = w < 0 ? 0 : entre(0.2, 0.9, 1.5, 2.2, w), da = w < 0 ? 0 : entre(1.7, PAN.da - 0.9, PAN.da + 0.6, PAN.da + 1.5, w), rie = entre(9, 9.8, 13, 14, w);
@@ -115,7 +120,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
       if (con === 'reparten') return { ...g, estan: { ...g.estan, cartero: [...enLaCalle.slice(0, 3), festeja(0.4, null, true), enLaCalle[4]], maestra: [...enSuPuerta.slice(0, 3), festeja(0.2, enSuPuerta[3], true), enSuPuerta[4]] } };
       if (con !== 'comen') return g;
       const { pescador } = g.estan;
-      return { ...g, estan: { cartero: [...enLaCalle.slice(0, 3), festeja(0.4, null, true), enLaCalle[4]], abuela: [-42, 102.8, 0.24, festeja(0.1)], osezna: [-40.4, 105.6, 0.2, festeja(0.3)], musico: [-39.6, 100.9, 0.12, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-27.75, 103.35, -0.3, festeja(0)], osezno: [-26, 106, -0.15, festeja(0.5)], maestra: [-23.7, 101.3, -0.2, festeja(0.2, null, true)], globero: [-20, 101.8, -0.35, festeja(0.35)], pescador }, saca: () => [...g.saca(), ...servida()] };
+      return { ...g, estan: { cartero: [-40, 101, 0.3, festeja(0.4)], abuela: [-42.9, 102.3, 0.24, festeja(0.1)], osezna: [-39.9, 105.4, 0.2, festeja(0.3)], musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-27.75, 103.35, -0.3, festeja(0)], osezno: [-26, 106, -0.15, festeja(0.5)], maestra: [-24.5, 101.3, -0.2, festeja(0.2, null, true)], globero: [-21.4, 101.9, -0.35, festeja(0.35)], pescador }, saca: () => [...g.saca(), ...servida()] };
     },
   };
 }
