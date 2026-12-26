@@ -1,8 +1,16 @@
-// (661) El hilo de luz, para los sombreadores: el verde de siempre o, en una fiesta, dos colores que se turnan y otro por encima de cierta altura. Toma el lugar de ../lumbres.js.
+// (661, 663) Las luces fijas y el hilo de luz, para los sombreadores: el verde de siempre o, en una fiesta, dos colores que se turnan y otro por encima de cierta altura. Toma el lugar de ../lumbres.js.
 import { Vector4 } from 'three';
 
-/** Las luces fijas de este mundo, además de los faroles: aquí, ninguna. */
-export const LUMBRES = '';
+/** Las luces fijas de este mundo, además de los faroles: [x, y, z, alcance]. Los faroles de la playa (orilla-playa.js) y el del espantapájaros (espantajo.js). Alumbran la arena, los botones y el maíz sin gastar una lámpara. */
+const FIJAS = [[-76.6, 2.2, -46.9, 8.5], [-49.6, 2.1, -41.5, 8.5], [-70.2, 1.3, -45.6, 6.5], [-62.6, 1.3, -44.6, 6.5], [-85.4, 1.2, -48.2, 6.5], [14.6, 2.5, 99, 8.5]], n = (v) => v.toFixed(2);
+export const LUMBRES = /* glsl */ `
+  if ((vMundo.x < -40. && vMundo.z < -34.) || (vMundo.x > 6. && vMundo.x < 23. && vMundo.z > 90. && vMundo.z < 107.)) {
+    const vec4 F[${FIJAS.length}] = vec4[${FIJAS.length}](${FIJAS.map((q) => `vec4(${q.map(n).join(',')})`).join(', ')});
+    for (int k = 0; k < ${FIJAS.length}; k++) {
+      vec3 l = F[k].xyz - vMundo; float d = length(l);
+      if (d < F[k].w) { float a = 1. - d/F[k].w; suma += vec3(1., .56, .22)*a*a*(.35 + .65*max(dot(nl, l/d), 0.))*1.5; }
+    }
+  }`;
 /** Lo que se suma a los valores que comparten los sombreadores (materiales.js: `U`). `uHiloA` y `uHiloB`: los dos colores; en `w`, cuánto mandan y en qué paso van. `uHiloC`: el de arriba, y desde qué altura. */
 export const PROPIOS = { uHiloA: { value: new Vector4(0, 0, 0, 0) }, uHiloB: { value: new Vector4(0, 0, 0, 0) }, uHiloC: { value: new Vector4(0.3, 1, 0.6, 999) } };
 /** `hilado(v, s, y)`: el verde `v` como va hoy; `s`, a lo largo del hilo; `y`, la altura. */

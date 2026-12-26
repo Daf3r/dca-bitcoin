@@ -1,6 +1,7 @@
 // Las piezas con que se arma una ladera, sea la montaña que sea: una cinta con su perfil, el río con su salto y su poza, rellanos, puentes, ventanas, banderas,
 // la cabaña, y lo que brilla. Lo que cada mundo levanta con ellas está en `ladera.js`.
 import * as T from 'three';
+import { LUZ_PROPIA } from './luz-propia.js';
 import { LUZ, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { altura, rellanos, rioAlto, rioBajo, arroyo, AGUA } from './terreno.js';
 import { Modelo, mezcla, paso, semilla } from './util.js';
@@ -48,7 +49,7 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uNocheC, uCuerda: { value: cuerda } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uPaseo; varying vec3 vMundo; varying float vAz;').replace('#include <fog_vertex>', 'vec4 mm = vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmm = instanceMatrix*mm;\n#endif\nvMundo = (modelMatrix*mm).xyz; vAz = fract(sin(floor((vMundo.x - uPaseo*step(200., vMundo.z))*.7)*12.9 + floor(vMundo.z*.5)*7.3)*437.5);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; varying float vAz; uniform vec3 uNocheC, uLuz; uniform float uCuerda; ${NIEBLA} ${LUZ}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; varying float vAz; uniform vec3 uNocheC, uLuz; uniform float uCuerda; ${NIEBLA} ${LUZ}${LUZ_PROPIA.cabeza}`)
       .replace('#include <opaque_fragment>', `float en = smoothstep(vAz*.5, vAz*.5 + .35, uFaroles);
         // Lo que de día es claro (faroles, vitrales) conserva su color al encenderse; el vidrio oscuro se vuelve ámbar.
         vec3 enc = uNocheC*(.86 + .14*vAz); float claro = 1.;
@@ -56,7 +57,7 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
           claro = smoothstep(.42, .62, max(vColor.r, vColor.g)); enc = mix(enc, vColor.rgb*vec3(1.35, 1.02, .62)*1.1, claro);
         #endif
         if (uCuerda > -.5) en *= prendido(vMundo, claro, vAz)*(1. - uCuerda*uPueblo.w); // (533) las bombillas de colores van con la corriente
-        outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35)*mix(vec3(1.), vec3(.24,.28,.42), uNoche), enc, en); // de noche, apagado es oscuro
+        outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35)*mix(vec3(1.), vec3(.24,.28,.42), uNoche), enc, en); // de noche, apagado es oscuro${LUZ_PROPIA.color}
         #include <opaque_fragment>
         gl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };

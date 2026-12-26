@@ -1138,7 +1138,7 @@ export async function montar(lienzo, op) {
   // ── Dónde cae cada cosa en la pantalla ──
   const v3 = new T.Vector3(), v4 = new T.Vector3(), v5 = new T.Vector3(), v6 = new T.Vector3(), lado = new T.Vector3();
   /** Desde la orilla, el pueblo queda a ciento cincuenta metros: los ositos y lo pequeño no dan sombra ni se reflejan, y ni ellos ni
-   * sus prendas llevan contorno. A esa distancia no llega a verse. `raso`: lo que es grande pero bajito, como las matas del prado, tampoco da sombra. */
+   * sus prendas llevan contorno. A esa distancia no llega a verse. `raso`: lo que es grande pero bajito, como las matas del prado, tampoco da sombra. (664) En un mapa que pesa más (AHORRA), nada del valle la da mientras se está allá. */
   const radio = (o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return g.boundingSphere.radius; };
   /** Una mecha, una llamita, una copa: hasta setenta centímetros, unos seis puntos de pantalla. Su resplandor sí se queda. Lo que empieza a crecer no cuenta: aún no se sabe cuánto medirá. */
   const chispa = (o) => { const k = o.matrixWorld.getMaxScaleOnAxis(); return k > 0.02 && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.material.isShaderMaterial && Boolean(o.geometry.attributes.position) && radio(o) * k < 0.36; };
@@ -1160,11 +1160,9 @@ export async function montar(lienzo, op) {
     e.traverse((o) => {
       if (o.userData.fina || (o.isSkinnedMesh && o.material.side === T.BackSide) || chispa(o)) { sinLinea.push([o, o.layers.mask]); o.layers.set(31); return; }
       if (!o.isMesh || !(o.castShadow || o.layers.mask === 1)) return;
-      if (!o.isSkinnedMesh && !o.userData.raso) {
-        if (o.material.isShaderMaterial || !o.geometry.attributes.position || radio(o) * o.matrixWorld.getMaxScaleOnAxis() > (o.isInstancedMesh ? 1.7 : 3)) return;
-      }
-      if (o.castShadow) { o.castShadow = false; sinSombra.push(o); }
-      if (o.layers.mask === 1) { o.layers.set(1); sinReflejo.push(o); }
+      const chico = o.isSkinnedMesh || o.userData.raso || !(o.material.isShaderMaterial || !o.geometry.attributes.position || radio(o) * o.matrixWorld.getMaxScaleOnAxis() > (o.isInstancedMesh ? 1.7 : 3));
+      if (o.castShadow && (chico || AHORRA)) { o.castShadow = false; sinSombra.push(o); }
+      if (chico && o.layers.mask === 1) { o.layers.set(1); sinReflejo.push(o); }
     });
     e.add(ori.grupo);
   }
