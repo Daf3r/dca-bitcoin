@@ -39,6 +39,7 @@ for i, n in enumerate(f):
     v.stdin.write(im.tobytes())
     if any(i == round(c * 20) for c in cada): tira.append(im)
 v.stdin.close(); v.wait()
+if not tira: sys.exit(print(len(f), 'cuadros'))
 W = 640; H = W * h // w
 o = Image.new('RGB', (3 * W + 8, 3 * H + 8), (20, 24, 30))
 for i, im in enumerate(tira[:9]): o.paste(Image.fromarray(im).resize((W, H), Image.LANCZOS), ((i % 3) * (W + 4), (i // 3) * (H + 4)))

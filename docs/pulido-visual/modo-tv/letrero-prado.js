@@ -14,7 +14,7 @@ const REINO = MUNDO_TV === 'reino', M = Math, BRICOLAGE = 'Bricolage, "Bricolage
 /** En metros: medio ancho entre postes, y de cada tabla su centro, su ancho, su altura y lo que mide de alto. */
 const POSTE = 7.9, HORA = [-4, 7.3, 3.2, 1.8], PRECIO = [3.75, 7.7, 3.2, 1.8], VUELTA = [0, 15.1, 1.27, 1.8];
 /** Los claros donde cabe: el de siempre, a la derecha de la plaza; y el otro, para los días en que el primero está ocupado (la fogata). */
-export const CLAROS = { a: [-2.5, 122.3], b: [13.6, 122.3] };
+export const CLAROS = { a: [-2.5, 122.3], b: [10.4, 122.3] };
 const GANCHO = [-POSTE - 0.98, 2.62, 0.12], CARTA = [1.12, 0.78];
 const FIERRO = '#2f3540', CREMA = '#fff3dc', ORO = REINO ? '#e2ad45' : '#ffd27a';
 

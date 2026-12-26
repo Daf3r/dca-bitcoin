@@ -14,6 +14,12 @@ const conVista = { name: 'vista-tv', setup(b) {
   b.onResolve({ filter: /letrero(-tv)?\.js$/ }, () => ({ path: join(aqui, 'letrero.js'), namespace: 'letrero-tv' }));
   b.onResolve({ filter: /letrero-prado\.js$/ }, () => ({ path: join(aqui, 'letrero-prado.js'), namespace: 'letrero-tv' }));
   b.onLoad({ filter: /./, namespace: 'letrero-tv' }, async ({ path }) => ({ contents: await readFile(path, 'utf8'), resolveDir: fuente, loader: 'js' }));
+  // El farolero sube de la barra de abajo por donde ahora está el letrero: pasa por su izquierda en lugar de taparle la letra.
+  b.onLoad({ filter: /fuente\/luces\.js$/ }, async ({ path }) => {
+    const t = await readFile(path, 'utf8'), de = 'ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]]';
+    if (!t.includes(de)) throw new Error('luces.js cambió: no está el camino del farolero');
+    return { contents: t.replace(de, 'ABAJO = [[-13.9, 127], [-13.7, 119], [-14, 113.5]]'), resolveDir: fuente, loader: 'js' };
+  });
   b.onLoad({ filter: /fuente\/montar\.js$/ }, async ({ path }) => {
     const t = await readFile(path, 'utf8'), ancla = '  const VISTAS = {\n';
     if (!t.includes(ancla)) throw new Error('montar.js cambió: no está la lista de vistas');

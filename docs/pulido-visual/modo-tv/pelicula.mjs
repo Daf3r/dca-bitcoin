@@ -1,16 +1,17 @@
 // Los cuadros de un vuelo de D, uno a uno y a compás (20 por segundo), sin el texto: lo pone pelicula.py encima, con los mismos tiempos.
-//   node pelicula.mjs <js> <carpeta> <mundo|-> <hora> <toma.json> <desde> <hasta>
+//   node pelicula.mjs <js> <carpeta> <mundo|-> <hora> <toma.json> <desde> <hasta> [hora|sufijo|precio|turno…]   (lo último planta el letrero de la B)
 // La cámara va de la portada a la toma y vuelve con la misma curva que usa la app (`entrePoses`: cúbica, arranca y frena suave).
 import { readFile, writeFile } from 'node:fs/promises';
 import { navegador, tele } from './estudio.mjs';
-const [js, dir, mundo, hora, lista, desde, hasta] = process.argv.slice(2), m = mundo === '-' ? '' : mundo, toma = JSON.parse(await readFile(lista, 'utf8'));
+const [js, dir, mundo, hora, lista, desde, hasta, dice] = process.argv.slice(2), m = mundo === '-' ? '' : mundo, toma = JSON.parse(await readFile(lista, 'utf8'));
 const b = await navegador(), t = await tele(b, { js, mundo: m, hora: +hora, width: 1280, height: 720 });
 await t.p.exposeFunction('guarda', (n, d) => writeFile(`${dir}/${String(n).padStart(4, '0')}.jpg`, Buffer.from(d.split(',')[1], 'base64')));
 const t0 = Date.now();
-await t.p.evaluate(async ({ toma, desde, hasta, hora }) => {
+await t.p.evaluate(async ({ toma, desde, hasta, hora, dice }) => {
   const T = window.__T, v = window.__valle, V = (q) => new T.Vector3(...q), lienzo = document.querySelector('canvas.valle-3d');
   document.getElementById('tv-marco').hidden = false; // con el cuadro de la historia puesto, el valle no se pinta solo
   await new Promise((f) => setTimeout(f, 300));
+  if (dice) { const [h, s, p, ...q] = dice.split('|'), l = window.__prado; l.fijo(h, s, p); l.dice(q.map((x) => (x.startsWith('*') ? [x.slice(1), 'n'] : [x])), false); }
   let casa;
   window.__tomaTV = (a) => (casa = a);
   v.ve('tv', 0.001);
@@ -25,6 +26,6 @@ await t.p.evaluate(async ({ toma, desde, hasta, hora }) => {
     const d = await new Promise((f) => lienzo.toBlob((q) => { const r = new FileReader(); r.onload = () => f(r.result); r.readAsDataURL(q); }, 'image/jpeg', 0.93));
     await window.guarda(i, d);
   }
-}, { toma, desde: +desde, hasta: +hasta, hora: +hora });
+}, { toma, desde: +desde, hasta: +hasta, hora: +hora, dice });
 console.log('cuadros', desde, hasta, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
 await t.cierra(); await b.close();

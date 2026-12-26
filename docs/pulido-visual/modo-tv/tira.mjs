@@ -2,7 +2,7 @@
 // El cuadro de la historia se deja puesto pero sin verse: con él, el valle no se pinta solo, y así cada foto sale en el segundo exacto.
 // plan: [{ n, mundo, hora, libro, w, h, dia, turno, sitio, visita, v, cuadros: [segundos], recorte: [x, y, w, h], tele: true (con las letras de la página) }]
 // Los segundos cuentan desde que el cartero echa a andar (o desde que el letrero está puesto).
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { navegador, tele } from './estudio.mjs';
@@ -50,7 +50,16 @@ for (const q of i === undefined ? todo : [todo[+i]]) {
   if (info) console.log(q.n, JSON.stringify(Object.fromEntries(Object.entries(info).map(([k, x]) => [k, +(x - info.sale).toFixed(1)]))));
   const base = info ? info.sale : 0;
   let dicho, desde = 0;
-  for (const s of q.cuadros ?? [0]) {
+  // Con `peli: [desde, hasta]`, todos los cuadros de ese rato, veinte por segundo y sin letras (pelicula.py se las pone).
+  if (q.peli) {
+    const [de, a] = q.peli.map((s) => { const [, k, d = '0'] = String(s).match(/^([a-z]*)([+-]?[\d.]+)?$/); return (k ? info[k] - base : 0) + Number(d); });
+    await mkdir(`${dir}/${q.n}`, { recursive: true });
+    for (let f = 0; f < (a - de) * 20; f++) {
+      const d = await t.p.evaluate((en) => { window.pintaHasta(en); return document.querySelector('canvas.valle-3d').toDataURL('image/jpeg', 0.93); }, de + f / 20);
+      await writeFile(`${dir}/${q.n}/${String(f).padStart(4, '0')}.jpg`, Buffer.from(d.split(',')[1], 'base64'));
+    }
+  }
+  for (const s of q.cuadros ?? (q.peli ? [] : [0])) {
     // Un nombre en lugar de un número: «llega+0.5», «cuelga-1», «va+3», «fin».
     // Y { turno, mas }: lo que dice el letrero y cuánto hace que empezó a decirlo.
     if (s.turno && s.turno !== dicho) desde = await t.p.evaluate(([k]) => { window.muestra(k); return window.__prado.reloj - window.cero; }, [(dicho = s.turno)]);

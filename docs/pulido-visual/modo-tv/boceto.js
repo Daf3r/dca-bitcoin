@@ -71,10 +71,10 @@ export async function pon(version, css) {
     const gana = R.gan ?? (R.sats * S.precio) / 1e8 - R.inv, [dia, , mes] = [L.fechaEscrita(window.libroCielo.dia(), window.libroCielo.dia())].flatMap((f) => { const m = f.match(/^(\S+ \d+) (de) (\S{3})/); return m ? m.slice(1) : [f, '', '']; });
     // En el letrero caben unas veinte letras: una palabra y la cifra ('n').
     const TURNOS = {
-      vale: [['valen'], [vale, 'n']],
+      vale: [['hoy valen'], [vale, 'n']],
       compra: [['compra'], [datos.ultimo, 'n'], ['sats']],
-      falta: [['faltan'], [datos.falta, 'n'], [`para ${datos.cima}`]],
-      resultado: [['resultado'], [`${gana < 0 ? '−' : '+'}${L.usd(Math.abs(gana))}`, 'n']],
+      falta: [['faltan'], [datos.falta, 'n'], ...(datos.falta.length > 9 ? [] : [[`para ${datos.cima}`]])], // si no cabe, el «para» lo dice el rótulo de la cumbre
+      resultado: [['resultado'], [`${gana < 0 ? '−' : '+'}${(Math.abs(gana) < 1e5 ? L.usd : L.usd0)(Math.abs(gana))}`, 'n']],
       bloque: [['bloque'], [datos.bloque, 'n']],
       fecha: [[`${dia} ${mes}`.trim(), 'n']],
     };
@@ -84,7 +84,7 @@ export async function pon(version, css) {
       const gira = el('p', 'p-gira'), tabla = el('div', 'p-letrero', el('p', 'p-hora', b(hora.hora), el('small', '', hora.sufijo)), el('p', 'p-precio', el('i', '', 'B'), b(precio)), gira);
       caja.append(tabla);
       return { fijo() {}, dice(partes, anima) {
-        const pon = () => { gira.replaceChildren(...partes.map(([x, n]) => (n ? b(x) : el('small', '', x)))); gira.style.removeProperty('font-size'); const k = (gira.clientWidth * 0.965) / gira.scrollWidth; if (gira.scrollWidth > gira.clientWidth) gira.style.fontSize = `${k * parseFloat(getComputedStyle(gira).fontSize)}px`; };
+        const pon = () => { gira.replaceChildren(...partes.map(([x, n]) => (n ? b(x) : el('small', '', x)))); gira.style.removeProperty('font-size'); const q = [...gira.children].map((x) => x.getBoundingClientRect()), k = (gira.clientWidth * 0.965) / (q.at(-1).right - q[0].left); if (k < 1) gira.style.fontSize = `${k * parseFloat(getComputedStyle(gira).fontSize)}px`; };
         if (!anima || raiz.dataset.efectos === 'ninguno') return pon();
         gira.animate([{ transform: 'none' }, { transform: 'scaleY(0)' }], { duration: 320, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished.then(() => { pon(); gira.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.1,.5,.3,1)' }); });
       } };

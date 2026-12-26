@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Modo TV más despejado</title>
+<meta name="claude:search" content="Bocetos para despejar el modo TV de una app con un valle ilustrado en 3D. Se comparan la pantalla de hoy y dos propuestas, un letrero en el prado y un renglón que se turna, de día y de noche y en dos mapas. Trae vídeos, la tabla de cada cuánto vuelve cada dato, los puntos flojos y una recomendación. También: comparador de diseños, antes y después.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b2a30);--ink:light-dark(#082c35,#fff3df);--soft:light-dark(#3d5c63,#b9d3d0);--sky:light-dark(#c9ebe6,#123c44);--roof:light-dark(#c23f17,#ff8a5c);--line:light-dark(#b7d3d0,#2b5a61)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(4vw,16px)}
+.band>*{max-width:1500px;margin-inline:auto}
+.sky{background:var(--sky)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:560;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.4vw,52px)}h2{font-size:clamp(29px,3.2vw,42px)}h3{font-size:22px}
+p{margin:10px 0 0;max-width:66ch}
+.lead{font-size:19px}
+img,video{display:block;width:100%;height:auto;border-radius:10px;background:#0a1c22}
+figure{margin:0}figcaption{margin-top:9px;color:var(--soft);font-size:15px;line-height:1.45;max-width:70ch}
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
+.pick{display:flex;flex-wrap:wrap;gap:12px 26px;margin-block:22px 14px}
+.pick div{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--bg)}
+.pick button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:none;color:inherit;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--roof);outline-offset:2px}
+.two{display:grid;gap:26px;margin-top:26px;grid-template-columns:minmax(0,1fr)}
+.top{margin-top:26px}
+ul{margin:12px 0 0;padding-left:20px;max-width:66ch}li{margin-top:7px}li::marker{color:var(--roof)}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+.say{border-top:4px solid var(--roof);padding-top:18px;margin-top:30px}
+dialog{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#06181d;overflow:auto}
+dialog img{width:max(100vw,1180px);max-width:none;border-radius:0}
+dialog button{position:fixed;right:14px;top:14px;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#fff3df;color:#082c35;font:600 16px Figtree,system-ui,sans-serif}
+@media(min-width:900px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pick{gap:8px}.pick button{padding:0 13px;font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em}.stack td::before{content:attr(data-l);float:left;width:6.4em;margin-left:-7em;color:var(--soft)}.stack td:first-child{padding-left:0;font-weight:600}.stack td:first-child::before{content:none}}
+</style>
+</head>
+<body>
+<header class="band sky">
+  <h1>Modo TV más despejado</h1>
+  <p class="lead">Hoy la tele enseña doce cosas a la vez. Quedan dos opciones para dejar el saldo y el valle. Toca los botones para comparar, y la imagen para verla grande.</p>
+  <div class="pick" id="pick"></div>
+  <figure><button class="zoom" id="ver"><img id="foto" src="img/b-valle-10.webp" width="1920" height="1080" alt=""></button><figcaption id="pie"></figcaption></figure>
+</header>
+
+<section class="band">
+  <h2>B, el letrero</h2>
+  <p>En el cielo queda solo el saldo. Lo demás lo dice un letrero plantado en el prado, del alto de un oso. En el valle es de madera con tejas; en el reino, de piedra y azul. Un mapa nuevo solo pone su piel.</p>
+  <div class="top"><figure><video id="v-cartero" src="img/cartero.mp4" poster="img/cartero.webp" width="1280" height="720" autoplay muted loop playsinline controls preload="metadata"></video><figcaption>El cartero sale de la plaza, cruza el prado, cuelga la carta y la tabla se da la vuelta. Saluda y se vuelve a pie. La visita completa dura cerca de un minuto; aquí se ve la parte del letrero.</figcaption></figure></div>
+  <div class="two">
+    <figure><button class="zoom"><img src="img/turnos.webp" width="1876" height="652" loading="lazy" alt="Seis momentos de la tabla: hoy valen, la tabla girando, faltan, resultado, bloque y fecha"></button><figcaption>La hora y el precio siempre están. La tabla de abajo se turna: lo que valen, la compra, lo que falta, el resultado sin color, el bloque y la fecha.</figcaption></figure>
+    <figure><button class="zoom"><img src="img/manos.webp" width="2320" height="718" loading="lazy" alt="El cartero de cerca en los dos mapas: llega, sube la carta, la cuelga y saluda"></button><figcaption>De cerca, en los dos mapas: llega, la sube, la cuelga y saluda.</figcaption></figure>
+    <figure><button class="zoom"><img src="img/falta.webp" width="1920" height="1080" loading="lazy" alt="La tabla dice lo que falta y en la montaña se encienden 1M y Vamos aquí"></button><figcaption>Cuando dice lo que falta, en la montaña se encienden «1M» y «Vamos aquí». Después se apagan.</figcaption></figure>
+    <figure><button class="zoom"><img src="img/fogata.webp" width="1920" height="1080" loading="lazy" alt="Viernes de fogata: el letrero está más a la derecha y no tapa a los osos"></button><figcaption>Los viernes de fogata el letrero amanece más a la derecha, para no taparla.</figcaption></figure>
+  </div>
+  <div class="top"><figure><video id="v-meta" src="img/meta.mp4" poster="img/meta.webp" width="1280" height="720" muted loop playsinline controls preload="none"></video><figcaption>El único momento grande: al llegar a una meta. La compra ya la cuenta el cartero, y la hora en punto, la campana.</figcaption></figure></div>
+</section>
+
+<section class="band sky">
+  <h2>D, el renglón</h2>
+  <p>Todo va en un bloque arriba a la izquierda: la hora y el precio, el saldo, y un renglón que se turna. Cuando pasa algo, la cámara vuela allá y sale una sola cosa, enorme.</p>
+  <div class="two">
+    <figure><video id="v-compra" src="img/compra.mp4" poster="img/compra.webp" width="1280" height="720" muted loop playsinline controls preload="none"></video><figcaption>Entra una compra: la cámara va con quien sube.</figcaption></figure>
+    <figure><video id="v-hora" src="img/hora.mp4" poster="img/hora.webp" width="1280" height="720" muted loop playsinline controls preload="none"></video><figcaption>La hora en punto: va a la torre del reloj.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band">
+  <h2>A dónde se fue cada cosa</h2>
+  <table class="stack">
+    <thead><tr><th>Hoy</th><th>En B</th><th>En D</th></tr></thead>
+    <tbody id="datos"></tbody>
+  </table>
+</section>
+
+<section class="band sky">
+  <h2>También se probó</h2>
+  <div class="two" id="pruebas"></div>
+</section>
+
+<section class="band">
+  <h2>Lo que no me convence</h2>
+  <div class="two">
+    <div><h3>De B</h3><ul id="flojo-b"></ul></div>
+    <div><h3>De D</h3><ul id="flojo-d"></ul></div>
+  </div>
+  <div class="say"><h2>Yo haría la B</h2>
+  <p class="lead">Es la que más vacía el cielo, y los datos quedan dentro del valle en lugar de encima. La D es más sencilla y sirve igual en cualquier mapa, pero sigue siendo texto sobre el paisaje.</p>
+  <p>Falta verlo en la tele de verdad. Aquí no se puede: el tamaño de la letra a tres metros está calculado, no probado.</p>
+  <p style="color:var(--soft)">Todas las cifras son de ejemplo. Son bocetos: la app no ha cambiado.</p></div>
+</section>
+<dialog id="grande" aria-label="Imagen grande"><img alt=""><button>Cerrar</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),F=(n,t)=>`<figure><button class="zoom"><img src="img/${n}.webp" width="1920" height="1080" loading="lazy" alt="${t}"></button><figcaption>${t}</figcaption></figure>`;
+const E={v:'b',m:'valle',h:'10'},G=[['v','Versión',[['hoy','Hoy'],['b','B, el letrero'],['d','D, el renglón']]],['m','Mapa',[['valle','Valle'],['reino','Reino']]],['h','Hora',[['10','De día'],['20','De noche']]]];
+const PIE={hoy:'Hoy. Fuera del saldo, todo pesa casi igual, y el precio y la hora salen dos veces.',b:'B. Dos sitios donde mirar: el saldo en el cielo y el letrero en el prado.',d:'D. Un solo bloque de texto. Lo de abajo del saldo cambia cada tanto.'};
+$('pick').innerHTML=G.map(([k,n,o])=>`<div role="group" aria-label="${n}">${o.map(([x,t])=>`<button id="p-${k}-${x}" data-k="${k}" data-x="${x}">${t}</button>`).join('')}</div>`).join('');
+const pinta=()=>{const n=`${E.v}-${E.m}-${E.h}`,q={hoy:'La tele de hoy',b:'B, el letrero',d:'D, el renglón'}[E.v];$('foto').src=`img/${n}.webp`;$('foto').alt=`${q}, en el ${E.m}, ${E.h==='10'?'de día':'de noche'}`;$('pie').textContent=PIE[E.v];for(const b of $('pick').querySelectorAll('button'))b.setAttribute('aria-pressed',E[b.dataset.k]===b.dataset.x)};
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){E[b.dataset.k]=b.dataset.x;pinta()}});
+pinta();
+// Las demás, ya en la memoria: así el cambio no parpadea.
+addEventListener('load',()=>{for(const v of['hoy','b','d'])for(const m of['valle','reino'])for(const h of['10','20'])new Image().src=`img/${v}-${m}-${h}.webp`});
+$('datos').innerHTML=[
+['Saldo','Siempre, solo en el cielo','Siempre'],
+['Hora','Siempre, en el letrero','Siempre'],
+['Precio de BTC','Siempre, una sola vez','Siempre, una sola vez'],
+['Lo que valen','Cada minuto','Cada minuto'],
+['Ganancia','Cada 5 minutos, sin color','Cada 5 minutos, sin color'],
+['Último movimiento','Al entrar, y una vez por hora con el cartero. En la tabla, cada 5 minutos','Al entrar, con un vuelo. En el renglón, cada 5 minutos'],
+['Último bloque','Cada 5 minutos','Cada 5 minutos'],
+['Fecha','Cada 5 minutos','Cada 5 minutos'],
+['1M y «Vamos aquí»','Cuando habla de lo que falta','Cuando habla de lo que falta'],
+['«En línea»','Solo si falla','Solo si falla'],
+['Traza del precio, marca y «Saldo del libro»','Fuera','Fuera']
+].map(r=>`<tr>${r.map((c,i)=>`<td data-l="${['Hoy','En B','En D'][i]}">${c}</td>`).join('')}</tr>`).join('');
+$('pruebas').innerHTML=[['tarde','Al atardecer. El saldo lleva un velo del color del cielo, porque ahí la letra se perdía.'],['ballena','Con un saldo larguísimo. La cifra se achica sola, no se abrevia y no toca la montaña.'],['sin3d-10','Sin 3D, con «Esenciales»: el mismo letrero, en foto. No hay cartero.'],['sin3d-20','Con «Ninguno», de noche. La tabla cambia sin moverse.']].map(([n,t])=>F(n,t)).join('');
+const L=a=>a.map(x=>`<li>${x}</li>`).join('');
+$('flojo-b').innerHTML=L(['La letra del letrero mide unos 36 puntos: se lee, pero es bastante más chica que el saldo.','El letrero no se mueve de sitio, y en una tele OLED eso marca. Mi propuesta es que la hora y el precio cambien de lado cada hora; no está probada.','El farolero sube por ahí todas las tardes. En el boceto ya lo rodea, y al construirlo hay que cambiarle el camino en la app.','Cada mapa nuevo tiene que dejarle un claro libre y dibujar su piel.','La carta colgada se ve chica desde el sofá. La cifra se lee en la tabla.']);
+$('flojo-d').innerHTML=L(['Sigue siendo texto encima del cielo.','Los vuelos de cámara sacan de la escena a quien solo quería tenerla de fondo.','El valle no participa: el cartero apenas levanta la carta en la plaza.']);
+// Los vídeos corren solo mientras se ven, y no arrancan solos si se pidió menos movimiento.
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,mira=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:s})=>s&&!quieto?v.play().catch(()=>{}):v.pause()),{threshold:.35});
+for(const v of document.querySelectorAll('video')){if(quieto)v.autoplay=false;mira.observe(v)}
+const D=$('grande'),I=D.querySelector('img');
+document.addEventListener('click',e=>{const z=e.target.closest('.zoom');if(z){const i=z.querySelector('img');I.src=i.currentSrc||i.src;I.alt=i.alt;D.showModal();D.scrollLeft=(D.scrollWidth-D.clientWidth)/2}else if(e.target.closest('dialog button')||e.target===D)D.close()});
+}
+</script>
+</body>
+</html>
