@@ -81,7 +81,7 @@ const ATAJO = (t) => {
       const rumbo = Math.atan2(fx - B[0], fz - B[2]), va = w > 0 && w < 1, h = c < 1 ? 0.3 * sin(PI * c) : 0;
       osos.push(uno(quien, L, [mezcla(mezcla(A[0], B[0], c), fx, w), mezcla(mezcla(A[1], B[1], c) - 0.115 * L[quien] * (1 - f) + h, fy, w), mezcla(mezcla(A[2], B[2], c), fz, w)], w > 0 ? mezcla(rumbo * paso(0, 0.2, w), o.mira, paso(0.75, 1, w)) : mezcla(ROJA[3], 0, f), { rx: -0.2 * (1 - f), pose: { sienta: 1 - f, anda: va ? 1 : 0, zanco: t * o.paso, ...(f < 0.5 || (w === 1 && o.saluda) ? { saluda: 1, brazo: 0 } : {}) }, ...(w === 1 && o.manos ? { manos: o.manos } : {}) }));
     };
-    sale('camisita', 3.7, [27.3, 13.52, -2.2], { mira: 0.45, paso: 2.2, manos: [null, 'recibe'] }); sale('chiquitin', 4.8, [33, 13.5, -1.5], { mira: -0.25, paso: 2, saluda: 1 }); sale('guia', 6.55, [30.2, 13.52, -2.4], { mira: 0, paso: 1.4, manos: ['recibe', null] });
+    sale('camisita', 3.7, [27.3, 13.52, -2.2], { mira: 0.45, paso: 2.2, manos: [null, 'recibe'] }); sale('chiquitin', 4.8, [33, 13.5, -1.5], { mira: -0.25, paso: 2, saluda: 1 }); sale('guia', 6.85, [30.2, 13.52, -2.4], { mira: 0, paso: 1.4, manos: ['recibe', null] });
   }
   return { horas: ['dia'], altitud: 0.3, p: alta ? [-7, 49.5, 36] : [27.6, 18.2, 19], o: alta ? [-0.4, 47.9, 0] : [30.6, 15.2, -3], fov: alta ? 28 : 24.5, osos, cosas: [NUDO_ABIERTO, MANTA, cosa('puertaRojaAbierta', ROJA.slice(0, 3), { r: [0, ROJA[3], 0] })] };
 };

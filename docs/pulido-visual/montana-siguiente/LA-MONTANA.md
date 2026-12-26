@@ -1179,7 +1179,23 @@ Son las casas, los lugares y los oficios de hoy, en su sitio y con sus puertas, 
 - **Sin comprobar**: la fluidez, un iPhone y la tele; de la A y la B, tampoco la app; la lluvia se miró solo en el pueblo.
 
 ## 16. La ceiba
-**26 de diciembre de 2026: el dueño escogió la A** (por la sesión del lote 7). La B se conserva. **En pausa desde el 26 de diciembre** (abajo, dónde quedó). Se construye con `m-ceiba-a` (`ceiba.mjs`, `ceiba-valle.mjs`, `montes/ceiba-*.js`), con las tomas de `tomas/islas.json` y `tomas/ceiba-pueblo.json`. Con `PUEBLO_DE_HOY=1` sale con el pueblo de hoy. Fotos: `pagina/img/c-*.webp` (son de antes de las siete correcciones).
+**26 de diciembre de 2026: el dueño escogió la A** (por la sesión del lote 7). La B se conserva. **Lista para su lote** (abajo, «Para el lote» y «Dónde quedó»). Se construye con `m-ceiba-a` (`ceiba.mjs`, `ceiba-valle.mjs`, `montes/ceiba-*.js`), con las tomas de `tomas/islas.json` y `tomas/ceiba-pueblo.json`. Con `PUEBLO_DE_HOY=1` sale con el pueblo de hoy. Fotos: `pagina/img/c-*.webp`.
+
+### Los nueve retoques, hechos
+![La estrella en la flor abierta, el asiento de hongo, el algodón, las tres piezas de fiesta, el nudo con puerta, el atardecer, la puerta roja y la tina](pagina/img/c-hoja-retoques.webp)
+
+| | Qué se pidió | Cómo quedó | Dónde |
+|---|---|---|---|
+| 1 | La estrella, también de día | Del 1 de diciembre al 6 de enero la flor se queda abierta, con la estrella adentro | `ceiba-fiestas.mjs`, `montes/ceiba-fiestas.js: florEstrella` |
+| 2 | El asiento de los tres (venía en las dos listas) | Una repisa de hongo grande, fundida a su rama, con el borde crema y las laminillas por debajo | `montes/ceiba-a-piezas.js: asientoDeHongo` |
+| 3 | El algodón, de día | Copos redondos en vez de hojas blancas: donde hay algodón, la hoja se recoge. En Pascua no cambia nada | `ceiba-fiestas.mjs: ALGO` |
+| 4 | Una pieza propia para el cumpleaños, el mercado y la fogata | Mantel de añil; canastos tejidos sobre un petate; dos raíces de asiento, una adelante y otra atrás | `ceiba-fiestas.mjs` (`enseres-ano.js`, `enseres-dia.js`, `fogata.js`) |
+| 5 | El nudo dice «aquí viven» | Puertita roja con ventana, marco, farol y una tablita con sus tres huellas. En el atajo, la puerta se abre | `montes/hermanos-ceiba.js: nudoHueco` |
+| 6 | El atardecer, mirando al sol | De espaldas en tres cuartos, en dos hongos. El chiquitín señala el sol y al de la camisita se le ve el perfil | `guion-hermanos-ceiba.mjs` |
+| 7 | Dónde pisan al salir por la puerta roja | Unas lajas que rodean la pila. La puerta abierta estaba ocho metros delante de su marco: ya está en su sitio | `lajasDeLaPuerta`, `puertaRojaAbierta` |
+| 8 | La tina roja, en su escena | La de en medio es la roja, y se ve en las huellas | `montes/ceiba-pueblo.js` |
+
+Junto con esto: **las puntas de raíz** salen de la tierra cerradas y `node puntas.mjs` las cuenta (138 raíces, 276 puntas, ninguna cortada). El túnel del tren tiene su pilar apoyado. Y **el añilar grande es de mata fina en todos los surcos**, sin sombra ni reflejo: se ve mejor de cerca y la portada quedó en 3,578 mil triángulos.
 
 ### Los once sitios del Modo ambiental
 Se construyen con `m-ceiba-a`; las tomas están en `tomas/ceiba-sitios.json`, la hoja completa en `pagina/img/c-hoja-sitios.webp` y el código en `ceiba-sitios.mjs` y `montes/ceiba-{cueva,escuela,anil,laguna,tren}.js`.
@@ -1194,13 +1210,13 @@ Se construyen con `m-ceiba-a`; las tomas están en `tomas/ceiba-sitios.json`, la
 | Milpa | <img src="pagina/img/c-s-milpa.webp" width="220" alt="Milpa, de día"> <img src="pagina/img/c-s-milpa-noche.webp" width="220" alt="Milpa, de noche"> | **El añilar**: matas verde azul, manojos cortados y los panes de añil secándose en su petate. En julio florece (`c-s-milpa-flor.webp`) | El lugar, las fechas, quien la trabaja y el espantapájaros |
 | Laguna | <img src="pagina/img/c-s-laguna.webp" width="220" alt="Laguna, de día"> <img src="pagina/img/c-s-laguna-noche.webp" width="220" alt="Laguna, de noche"> | Una raíz baja a beber y hace de orilla; hojas de agua con flor, y la barca es una vaina con el fondo de algodón | El muelle, los patos y el puentecito |
 | Playa | <img src="pagina/img/c-s-playa.webp" width="220" alt="Playa, de día"> <img src="pagina/img/c-s-playa-noche.webp" width="220" alt="Playa, de noche"> | Las raíces que llegan al lago, la ceiba joven y la boca del túnel con musgo | Las palmeras, el ranchito y el bote |
-| Tren | <img src="pagina/img/c-s-tren.webp" width="220" alt="Tren, de día"> <img src="pagina/img/c-s-tren-noche.webp" width="220" alt="Tren, de noche"> | Un vagón de algodón en pacas y otro de rollos de tela azul; bejucos en el viaducto y, abajo, el añilar grande en surcos | La máquina, el vagón de pasajeros, la vía y el horario |
+| Tren | <img src="pagina/img/c-s-tren.webp" width="220" alt="Tren, de día"> <img src="pagina/img/c-s-tren-noche.webp" width="220" alt="Tren, de noche"> | Un vagón de algodón en pacas y otro de rollos de tela azul; bejucos en el viaducto y, abajo, el añilar grande en surcos, con matas de verdad | La máquina, el vagón de pasajeros, la vía y el horario |
 | Girar | <img src="pagina/img/c-s-gira.webp" width="220" alt="Girar, de día"> <img src="pagina/img/c-s-gira-noche.webp" width="220" alt="Girar, de noche"> | Nada nuevo: el árbol se ve entero por todos los lados | El recorrido de la cámara |
 | Maqueta | <img src="pagina/img/c-s-maqueta.webp" width="220" alt="Maqueta, de día"> <img src="pagina/img/c-s-maqueta-noche.webp" width="220" alt="Maqueta, de noche"> | El corte enseña las raíces: bajan hasta la roca, se parten y se adelgazan (`c-s-corte.webp`) | La mesa y la madera |
 
 - **El añil usa las etapas de la milpa de hoy**: siembra, la mata tierna; jilote, la flor; doblada, la mata alta; tapisca, el corte; rastrojo, los manojos parados. No cambia ninguna fecha.
 - **Peso**: por los doce lados, hasta 3.57 millones de triángulos y 260 llamadas de día; 3.40 y 265 de noche. La cueva, aparte: 75 mil y 8.
-- **Un ahorro que le sirve a la app entera**: las piezas con el bisel de menos de 4 cm se dibujan como cajas (`ceiba.mjs`, el parche de `util.js`). Son unos 170 mil triángulos menos y en las fotos no se nota.
+- **Un ahorro que le sirve a la app entera**: las piezas con el bisel de menos de 4 cm se dibujan como cajas (`ceiba.mjs`, el parche de `util.js`). Son unos 170 mil triángulos menos y en las fotos no se nota. El lote 21 lo lleva a todos los mapas: **cuando entre a `main`, se quita de aquí**.
 - **Lo que les critico**: la plaza, «Tú» y la vuelta entera no tienen nada hecho para esta ronda. Falta verlos en un iPhone y en una tele.
 
 ### Las seis fiestas: el árbol se viste
@@ -1210,7 +1226,7 @@ Lo que se celebra ese día lo carga el árbol, como un vestido: bandas tejidas q
 
 | Fiesta | Lo que se ve desde la portada | En las raíces y el camino | En la plaza | Lo que solo puede pasar aquí |
 |---|---|---|---|---|
-| **Navidad** | La copa nevada de algodón, con luces. Nidos de luz de colores bajo las ramas | Luces por las raíces y las rampas | El árbol de Navidad son seis canastos verdes, uno sobre otro, colmados de algodón | **Aquí la nieve es algodón.** La flor de la cumbre es la estrella |
+| **Navidad** | La copa nevada de algodón, con luces. Nidos de luz de colores bajo las ramas | Luces por las raíces y las rampas | El árbol de Navidad son seis canastos verdes, uno sobre otro, colmados de algodón | **Aquí la nieve es algodón.** La flor de la cumbre se abre, también de día, y lleva la estrella adentro |
 | **La medianoche del 31** | Lo de Navidad, con doce vainas en lugar de los nidos | Lo mismo | Lo de hoy | **Una vaina se abre con cada campanada** y le sale el algodón encendido |
 | **Semana Santa** | Lienzos morados y blancos, de hasta quince metros | Flores moradas a la orilla de las raíces. De Ramos al miércoles, palmas; jueves y viernes, la alfombra por todo el camino | Cintas moradas en la ceiba joven | Jueves y viernes **la flor de la cumbre no se abre** y las telas quedan quietas |
 | **Pascua** | La copa entera florecida, de rosa y blanco | Flores blancas | La ceiba joven, florecida | El árbol florece de un día para otro. Caen pétalos |
@@ -1227,16 +1243,15 @@ Lo que se celebra ese día lo carga el árbol, como un vestido: bandas tejidas q
 
 | Lo que pesa, a 1920 | Llamadas | Miles de triángulos |
 |---|---|---|
-| Nochebuena, de noche / acostado en el teléfono | 278 / 282 | 3,572 / 3,619 |
-| Navidad, de día | 271 | 3,887 (el valle de siempre, ese día: 4,158) |
-| La medianoche del 31 | 282 | 3,550 |
-| Pascua | 253 | 3,582 |
-| 15 de septiembre, de día | 255 | 3,574 |
-| Las demás, de noche | 238 a 268 | 3,230 a 3,520 |
-| Nochebuena, en el teléfono de pie | 256 | 3,332 |
-| Nochebuena, por los doce lados | 294 como mucho | 3,691 como mucho |
+| Nochebuena, de noche / acostado en el teléfono | 279 / 283 | 3,616 / 3,654 (el valle de siempre, esa noche: 261 y 3,876) |
+| Navidad, de día | 272 | 3,931 (el valle de siempre: 253 y 4,158) |
+| La medianoche del 31 | 283 | 3,595 (el valle de siempre: 263 y 3,846) |
+| Pascua | 254 | 3,609 |
+| Las demás, a su hora | 239 a 265 | 3,250 a 3,483 |
+| Nochebuena, en el teléfono de pie | 257 | 3,386 |
+| Cumpleaños, mercado y fogata, en la plaza | 202 a 209 | 2,818 a 2,865 |
 
-El tope es 320 llamadas y 3.6 millones, o lo que pese el valle de siempre en la misma fecha. **Con sus fiestas propias pesa menos que con las de siempre**: Navidad de día baja de 3,943 a 3,887.
+El tope es 320 llamadas y 3.6 millones, o lo que pese el valle de siempre en la misma fecha. **En Navidad pesa menos que él**, con unas 20 llamadas más. Pascua se pasa por 9 mil. Por los doce lados en Nochebuena no se volvió a medir con los retoques; antes daba 294 y 3,691 como mucho.
 
 ### Las medianas, en su escena
 En los otros mapas son una tabla. Aquí **las piezas ya están cambiadas en su sitio**, con la medida de siempre, así que ningún guion se toca.
@@ -1251,9 +1266,12 @@ En los otros mapas son una tabla. Aquí **las piezas ya están cambiadas en su s
 | Brasero | De piedra de río, con musgo | Agosto, fin de año |
 | Carpa del circo | Los mismos gajos, en añil, crema y amarillo | Circo |
 | Toldos | Azules y blancos, como los de sus tiendas | Mercado, dulces |
+| Mantel del pastel | De añil, plisado, con aros blancos y un camino crema | Cumpleaños |
+| Canastos | Tejidos, con franjas y asa alta, sobre un petate con greca de añil | Mercado |
+| Asientos de la fogata | Dos raíces que salen de la tierra, con su banda tejida encima | Fogata |
 
 - **Para el lote:** la película del cine enseña la montaña de siempre; aquí tendría que ser el árbol (`cine.js: MONTE`).
-- **Lo que les critico**: las bandas tejidas son las mismas en las ocho y solo cambian de color. El cumpleaños, el mercado y la fogata no estrenan nada propio. Por detrás, en Navidad, el tronco solo tiene sus ventanas y las luces que se alcanzan a ver.
+- **Lo que les critico**: las bandas tejidas son las mismas en las ocho y solo cambian de color. Por detrás, en Navidad, el tronco solo tiene sus ventanas y las luces que se alcanzan a ver.
 
 ### Los tres hermanos en la ceiba
 Las horas, las tallas y los gestos son los del apartado 17, que no se tocó. Aquí van los lugares de este mapa, su escena propia y su atajo. Guion en `guion-hermanos-ceiba.mjs`, cosas en `montes/hermanos-ceiba.js`, vestido `h-ceiba` (`ceiba-hermanos.mjs`), tomas en `tomas/hermanos-ceiba.json`.
@@ -1269,32 +1287,53 @@ Las horas, las tallas y los gestos son los del apartado 17, que no se tocó. Aqu
 | 11:30 | La calle de atrás | Reparten las cartas, igual que en los otros mapas | V |
 | 12:15 y 13:30 | La plaza | Comen y duermen la siesta, igual | V |
 | 15:00 | El prado, junto al rancho del telar | Buscan al gato, que les pasa por encima en un canasto de la cuerda | V |
-| Una hora antes de que se vaya el sol | El lomo de la raíz grande, junto a la casa del algodón | Se sientan a ver el sol sobre el lago | V |
+| Una hora antes de que se vaya el sol | El lomo de la raíz grande, junto a la casa del algodón | Se sientan en dos hongos a ver el sol sobre el lago; el chiquitín lo señala | V |
 | 19:30 | Su rama | El cuento, con el farol | G |
 | Mientras no están | Su rama | La manta, las tazas y la tablita, con el árbol pintado | |
 
-**El atajo.** Entran por un nudo hueco que hay en su rama, bajan por dentro del tronco y salen por la puerta roja del pie, ya de la talla de los vecinos. El nudo se queda siempre: en la portada parece parte del árbol y no tapa ni a «Tú» ni una bandera.
+**El atajo.** Entran por la puertita roja de un nudo que hay en su rama, bajan por dentro del tronco y salen por la puerta roja del pie, ya de la talla de los vecinos. El nudo se queda siempre: en la portada parece parte del árbol y no tapa ni a «Tú» ni una bandera.
 
 ![Los tres se dejan ir por el nudo de su rama y salen por la puerta roja del pie](pagina/img/c-hoja-atajo.webp)
 
-- **La puerta roja da a la pila del manantial.** Salen hacia la derecha, por la grama, y la rodean. No pisan el agua.
+- **La puerta roja da a la pila del manantial.** Hay lajas delante, y se quedan en la grama de atrás. No pisan el agua. Para irse, bajan por la derecha del río.
 - **Patas medidas**: de pie, entre 16 cm hundidas y 5 en el aire, salvo cuando brincan; el tope es de 12 y 6. Se pasan por poco la siesta y las cartas, que son las escenas comunes.
-- **Peso**: las escenas, 200 llamadas y 2.74 millones como mucho. La portada con su rama vacía, 256 y 3.47.
-- **Lo que les critico**: el canasto tapa casi todo al chiquitín hasta que sale, y a esa distancia las orejas se notan apenas. En el atardecer dan la espalda al sol: se ven sus caras, pero no que lo miren. Las cartas, la comida y la siesta no tienen nada de la ceiba más que el pueblo.
-- **Sin comprobar**: los caminos entre una escena y otra, que no se midieron con rayos como en el valle de siempre y el reino. La escalera colgada, que es angosta. Las fiestas y la lluvia con los tres fuera de su rama.
+- **Peso**: las escenas, 203 llamadas y 2.88 millones como mucho. La portada con su rama vacía, 260 y 3,506 mil.
+- **Lo que les critico**: las cartas, la comida y la siesta no tienen nada de la ceiba más que el pueblo. Antes de salir del canasto, al chiquitín casi no se le ven las orejas. La puerta roja queda en la sombra del hueco.
+
+**Los caminos, medidos.** `node caminos-hermanos.mjs ceiba` los busca y los recorre con rayos; lo que encuentra estorbando lo marca y busca otra vez. Todos se pueden hacer, al paso del chiquitín (1.3 m por segundo), y sobra tiempo: entre una escena y otra hay 15 minutos o más.
+
+| De | A | Metros | Tiempo | Cuesta mayor | Por dónde |
+|---|---|---|---|---|---|
+| La puerta roja | La casa del algodón | 154 | 2 min | 30° | Bajan por la derecha del río, cruzan abajo y suben por el prado y el camino |
+| La casa del algodón | El patio del añil | 135 | 1 min 44 s | 39° | El camino, y rodean la plaza |
+| El patio del añil | Las cartas | 51 | 40 s | 34° | La plaza y el callejón |
+| Las cartas | La plaza | 36 | 28 s | 4° | El callejón |
+| La siesta | El gato | 44 | 34 s | 8° | El prado |
+| El gato | El atardecer | 75 | 58 s | 33° | El prado y el camino |
+| El atardecer | La puerta roja | 155 | 2 min | 33° | El mismo camino, de regreso |
+
+- **Por detrás de la pila no se pasa**: hay un estribo del tronco a menos de un metro de la pared. Por eso rodean por abajo.
+- Al pie de la rampa, el camino va 70 cm por encima del prado: ahí la altura es la del camino (`enLargo`), no la del suelo. Los recodos los imprime la herramienta.
+- **Nadie los ha visto caminarlos**: falta la tira de cada uno y los cruces con los vecinos. Tampoco se midió la subida de la casa del algodón al lomo donde ven el atardecer.
+
+**En fiestas y con lluvia** se miraron las escenas en 27 fotos (Navidad, Semana Santa, Pascua, agosto, septiembre, difuntos y lluvia). Ningún adorno les tapa la cara ni se les mete encima. Queda para el lote:
+
+- **En agosto y septiembre, el papel picado les tapa el sol del atardecer.** Esos días la cámara va más a la derecha, o la tira se quita a esa hora.
+- **En Navidad, el árbol de la plaza asoma por la izquierda** en la escena del gato: la cámara se corre unos metros.
+- **Con lluvia no se cubren.** Las escenas de afuera son las del día seco. El apartado 17 dice qué hacen cuando llueve, y es lo mismo para todos los mapas.
 
 ### Lo que baja
 Comprimido, contra el valle de hoy (672 KB). El tope es de 120 KB más.
 
 | Qué | KB de más |
 |---|---|
-| El mapa y su pueblo, con los once sitios | 69.9 |
-| Las ocho paradas y la orilla | 29.7 |
-| Las fiestas | 13.0 |
-| Los tres hermanos, casi todo común a todos los mapas | 9.9 |
-| **Todo junto** | **122.5** |
+| El mapa y su pueblo, con los once sitios | 71.2 |
+| Las ocho paradas y la orilla | 29.6 |
+| Los tres hermanos, casi todo común a todos los mapas | 10.7 |
+| **Lo que baja un día cualquiera** | **111.5** |
+| Las fiestas, solo en su día | 14.2 |
 
-Todo junto se pasa por 2.5 KB. Con la cuenta del remendado, que deja fuera las fiestas y a los hermanos porque se piden aparte, son **99.6**. **Para el lote:** pedir las fiestas en su día, como ya se hace con lo que se usa poco.
+**Decidido: las fiestas se piden solo en su día.** No se recorta nada. **Para el lote:** `montes/ceiba-fiestas.js` y su parche van en su propio archivo y se piden con `import(url.href)` el día que toca (`fiestaDeIslas(dia)` ya dice cuál es).
 
 ### Las fiestas dentro de la app
 Se abrió la app con este mapa en Nochebuena, el 14 de septiembre y Pascua, a 1920 y a 390, y en Nochebuena también con el teléfono acostado. El saldo no toca el árbol.
@@ -1303,9 +1342,19 @@ Se abrió la app con este mapa en Nochebuena, el 14 de septiembre y Pascua, a 19
 - **El rótulo de los 100 mil**, con el teléfono acostado, va debajo de la casa del algodón: a un lado chocaba con la ganancia.
 - **Lo que queda**: con una cifra muy larga y el teléfono acostado, la punta de la ganancia toca la bandera de los 100 mil.
 
+### Para el lote
+- **Un solo «Tú» a la vez.** En la parada, quien hace el gesto es «Tú»: mientras dura, el de la montaña no se dibuja, y al revés. El gesto lleva **la ropa que «Tú» traiga ese día**, no una fija.
+- **El ahorro del bisel** se quita de aquí cuando el lote 21 lo tenga en `main`. El farol delante del músico y el cartero delante del globero los arregla la app para todos los mapas: aquí no se tocan.
+- **La sombra de la nuca** en el atardecer sale del lote 22: la ceiba toma la suya.
+- **La película del cine** enseña la montaña de siempre: aquí, el árbol (`cine.js: MONTE`).
+- **Las raíces de la fogata** se ponen donde estaba el tronco. Falta ver que ningún camino de los vecinos las cruce esa noche.
+- **Los caminos de los hermanos** y lo de sus fiestas, arriba, en su apartado.
+- **La capa en las paradas con lluvia**, igual que en los demás mapas.
+
 ### Dónde quedó
-- **Hecho**: el mapa, el pueblo, las seis paradas y los dos hitos, los once sitios, las seis fiestas, las medianas y los tres hermanos.
-- **Sin comprobar**: que vaya fluido en un aparato con tarjeta gráfica, el iPhone, la tele, y las paradas con lluvia o en Navidad.
+- **Hecho**: el mapa, el pueblo, las seis paradas y los dos hitos, los once sitios, las seis fiestas, las medianas, los tres hermanos y los nueve retoques. Dentro de la app abre en 3D a 1920 y a 390, un día cualquiera y en Nochebuena.
+- **Las paradas en Navidad** se miraron de día y de noche: llevan las luces en sus árboles, no se tapa nada y pesan 3,292 mil y 197 llamadas como mucho.
+- **Sin comprobar**: que vaya fluido en un aparato con tarjeta gráfica, el iPhone y la tele.
 
 ### Las cuatro notas, hechas
 1. **La copa** (`montes/ceiba-copa.js`) es ancha y plana, como un paraguas. Sube por detrás de la cumbre, vuela a los dos lados y no tapa el camino ni las banderas. Los tres quedan en su rama, con las hojas detrás.

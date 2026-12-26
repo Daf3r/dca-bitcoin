@@ -20,7 +20,7 @@ const PARADAS = [
 const SITIOS = [
   ['cueva', 'La cueva', 'El hueco que dejan las raíces, con hongos que alumbran y una poza azul de añil.'],
   ['milpa', 'La milpa es un añilar', 'Matas, manojos cortados y los panes de añil secándose. En julio florece.'],
-  ['tren', 'El tren', 'Lleva pacas de algodón y rollos de tela azul.'],
+  ['tren', 'El tren', 'Lleva pacas de algodón y rollos de tela azul. Abajo, el añilar en surcos.'],
   ['escuela', 'La escuela', 'Dos raíces la abrazan por encima del tejado.'],
   ['laguna', 'La laguna', 'Una raíz baja a beber. La barca es una vaina con el fondo de algodón.'],
   ['playa', 'La playa', 'Las raíces llegan hasta el lago.'],
@@ -47,9 +47,23 @@ const HERMANOS = [
   ['algodon', '8:30', 'Buscan al chiquitín, y sale de golpe del canasto de algodón.'],
   ['anil', '10:00', 'Cada uno deja su huella en un lienzo.'],
   ['gato', '15:00', 'Buscan al gato, que les pasa por encima en un canasto de la cuerda.'],
-  ['atardecer', 'Al atardecer', 'Se sientan en la raíz grande, frente al lago.'],
+  ['atardecer', 'Al atardecer', 'Se sientan en dos hongos a ver el sol sobre el lago.'],
   ['cuento', '19:30', 'El cuento, con el farol.'],
   ['vacia', 'Mientras no están', 'La manta, las tazas y la tablita que dice dónde andan.'],
+];
+/** Los nueve retoques del lote 7: [foto, lo que cambió, ancho, alto]. La lámina entera es c-hoja-retoques.webp. */
+const RETOQUES = [
+  ['c-r-estrella', '1. La estrella, dentro de la flor abierta, también de día'],
+  ['c-r-asiento', '2. El asiento de los tres es una repisa de hongo del árbol'],
+  ['c-r-algodon', '3. El algodón, en copos redondos'],
+  ['c-r-cumple', '4. El cumpleaños, con mantel de añil'],
+  ['c-r-mercado', '4. El mercado, con canastos tejidos y petate'],
+  ['c-r-fogata', '4. La fogata, con dos raíces de asiento'],
+  ['c-r-nudo', '5. El nudo tiene puerta, farol y sus tres huellas'],
+  ['c-r-entran', '5. Por esa puerta se meten al atajo'],
+  ['c-h-atardecer', '6. El atardecer, de cara al sol', 1600, 900],
+  ['c-r-puerta', '7. La puerta roja da a unas lajas, no al agua'],
+  ['c-r-tina', '8. La tina roja, donde dejan sus huellas'],
 ];
 const ARCH = [['remiendo', 'El mundo remendado', 'en construcción'], ['reino', 'El reino', 'construido'], ['islas', 'Las islas del cielo', 'boceto'], ['volcan', 'El volcán y el pueblo cafetalero', 'aprobado'], ['hermanos', 'Los tres hermanos', 'aprobado'], ['ceiba', 'La ceiba, vuelta anterior y versión B', 'no se escogió'], ['siguen', 'Los mapas que siguen', 'el orden'], ['ritmo', 'El ritmo, las metas y lo decidido', 'cómo se empezó']];
 const css = `
@@ -69,7 +83,7 @@ header{padding:clamp(28px,4vw,64px) 0 clamp(20px,2vw,32px)}.tit{display:grid;gap
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line)}nav div{display:flex;gap:4px;overflow-x:auto;width:min(1720px,100% - 24px);margin-inline:auto;padding:6px 0;scrollbar-width:none}
 nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15.5px;padding:11px 13px;border-radius:99px}nav a:hover{background:var(--hoja)}
 section{padding:clamp(44px,5vw,88px) 0}.verde{background:var(--hoja)}
-.pre{display:grid;gap:10px}figure{margin:0;display:grid;gap:9px;align-content:start}
+.pre{display:grid;gap:10px;align-content:start}figure{margin:0;display:grid;gap:9px;align-content:start}
 .ver{display:block;width:100%;padding:0;border:0;background:var(--line);border-radius:16px;overflow:hidden;cursor:zoom-in}
 .par{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}.tri{display:grid;gap:24px 20px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .nav{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.nav article:first-child{grid-column:1/-1}.monitor{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,.257fr);align-items:start}
@@ -101,7 +115,7 @@ const html = `<!DOCTYPE html>
 <header><div class="w"><div class="tit"><h1>La ceiba y el pueblo de los telares</h1><p class="aviso">Son bocetos del quinto mapa: nada de esto está en la app. El saldo de las fotos es de ejemplo. Los demás mapas están en <a href="${ARCHIVO}">el archivo</a>.</p></div>
 <div class="alta-c">${pasa('c-n', 1920, 1080, 'La ceiba y su pueblo en un monitor', 'fetchpriority="high"').replace('class="compara"', 'class="compara alta"')}</div>
 <p>Aquí no hay cerro: la montaña es el árbol. Se sube por una raíz, por dentro del tronco y por las ramas, hasta la flor.</p></div></header>
-<nav aria-label="Secciones"><div><a href="#app">En la app</a><a href="#arbol">El árbol</a><a href="#pueblo">El pueblo</a><a href="#paradas">Las paradas</a><a href="#sitios">Los once sitios</a><a href="#fiestas">Las fiestas</a><a href="#hermanos">Los tres hermanos</a><a href="#lados">Los doce lados</a><a href="#clima">El clima</a><a href="#falta">Lo que falta</a><a href="#archivo">El archivo</a></div></nav>
+<nav aria-label="Secciones"><div><a href="#app">En la app</a><a href="#arbol">El árbol</a><a href="#pueblo">El pueblo</a><a href="#paradas">Las paradas</a><a href="#sitios">Los once sitios</a><a href="#fiestas">Las fiestas</a><a href="#hermanos">Los tres hermanos</a><a href="#lados">Los doce lados</a><a href="#clima">El clima</a><a href="#retoques">Los retoques</a><a href="#falta">Lo que falta</a><a href="#archivo">El archivo</a></div></nav>
 <main>
 <section id="app"><div class="w"><div class="pre"><h2>En la app</h2></div>
 <div class="monitor">${foto('c-n-app', 1920, 1080, 'La ceiba dentro de la app, en un monitor de 1920, con un saldo de ejemplo', 'En el monitor')}${foto('c-n-app-tel', 780, 1688, 'La ceiba dentro de la app, en un teléfono, con un saldo de ejemplo', 'En el teléfono')}</div></div></section>
@@ -123,7 +137,7 @@ const html = `<!DOCTYPE html>
 <section id="sitios"><div class="w"><div class="pre"><h2>Los once sitios</h2><p class="mut">Los del Modo ambiental, de día y de noche. Los tres últimos no estrenan nada en esta ronda.</p></div>
 <div class="tri">${SITIOS.map(([k, n, q]) => `<article>${pasa(`c-s-${k}`, 1600, 900, n)}<h3>${n}</h3><p>${q}</p></article>`).join('\n')}</div></div></section>
 <section id="fiestas" class="verde"><div class="w"><div class="pre"><h2>Las fiestas: el árbol se viste</h2><p class="mut">Lo que se celebra lo carga el árbol. Las fechas, los trajes y las tradiciones son los de siempre.</p></div>
-<div class="nav"><article>${foto('c-f-navidad', 1600, 900, 'La ceiba en Nochebuena: la copa nevada de algodón con luces y nidos de colores bajo las ramas')}<h3>Navidad</h3><p>Aquí la nieve es algodón, y la flor de la cumbre es la estrella.</p></article>
+<div class="nav"><article>${foto('c-f-navidad', 1600, 900, 'La ceiba en Nochebuena: la copa nevada de algodón con luces y nidos de colores bajo las ramas')}<h3>Navidad</h3><p>Aquí la nieve es algodón. La flor de la cumbre se abre, también de día, con la estrella adentro.</p></article>
 <article>${foto('c-f-navidad-dia', 1600, 900, 'La ceiba en Navidad, de día')}<p>De día.</p></article>
 <article>${foto('c-f-navidad-arbol', 1200, 720, 'El árbol de Navidad de la plaza: seis canastos verdes, uno sobre otro, llenos de algodón')}<p>El árbol de la plaza son seis canastos.</p></article></div>
 <div class="tri">${FIESTAS.map(([k, n, q]) => `<article>${foto(`c-f-${k}`, 1600, 900, `${n} en la ceiba`)}<h3>${n}</h3><p>${q}</p></article>`).join('\n')}</div>
@@ -131,15 +145,17 @@ const html = `<!DOCTYPE html>
 ${foto('c-hoja-fiestas-tel', 2430, 866, 'Las fiestas en un teléfono', 'En el teléfono')}</div></section>
 <section id="hermanos"><div class="w"><div class="pre"><h2>Los tres hermanos, aquí</h2><p class="mut">Sus horas y sus gestos son los mismos de todos los mapas. Las cartas, la comida y la siesta no cambian.</p></div>
 <div class="tri">${HERMANOS.map(([k, h, q]) => `<article>${foto(`c-h-${k}`, 1600, 900, q.replaceAll('"', ''))}<h3>${h}</h3><p>${q}</p></article>`).join('\n')}</div>
-<div class="pre"><h3>El atajo</h3><p>Entran por un nudo hueco de su rama, bajan por dentro del tronco y salen por la puerta roja del pie.</p></div>${foto('c-hoja-atajo', 2412, 1006, 'Los tres hermanos entran por el nudo de su rama y salen por la puerta roja del pie del árbol')}</div></section>
+<div class="pre"><h3>El atajo</h3><p>Entran por la puertita roja de su rama, bajan por dentro del tronco y salen por la puerta del pie.</p></div>${foto('c-hoja-atajo', 2412, 906, 'Los tres hermanos entran por la puertita de su rama y salen por la puerta roja del pie del árbol')}</div></section>
 <section id="lados" class="verde"><div class="w"><div class="pre"><h2>Por los doce lados</h2><p class="mut">La espalda estaba vacía. Ahora vive alguien: una puerta azul, ventanas, gradas hasta un muellecito, una hamaca y telas al sol.</p></div>
 ${pasa('c-lados', 2498, 1176, 'La ceiba vista por doce lados')}
 ${pasa('c-espalda', 1500, 800, 'La espalda de la ceiba')}</div></section>
 <section id="clima"><div class="w"><div class="pre"><h2>El clima</h2><p class="mut">Con viento, la copa y la casa sueltan algodón. Son 22 motas: pocas, para que no parezca nieve.</p></div>
 <div class="par"><figure>${pasa('c-clima-lluvia', 1600, 817, 'La ceiba con lluvia')}<figcaption>Lluvia</figcaption></figure>${foto('c-clima-viento', 1600, 817, 'La ceiba con viento: motas de algodón cruzan por delante del árbol', 'Viento')}${foto('c-clima-neblina', 1600, 817, 'La ceiba al amanecer, con neblina en la plaza', 'Neblina al amanecer')}${foto('c-clima-tel', 1767, 1266, 'Lluvia, viento y neblina en un teléfono', 'En el teléfono: lluvia, viento y neblina')}</div></div></section>
-<section id="falta" class="verde"><div class="w"><div class="par"><div class="pre"><h2>Lo que le critico</h2><ul class="lista">${D.critica.map((q) => `<li>${q}</li>`).join('')}</ul></div><div class="pre"><h2>Lo que falta</h2><ul class="lista">${D.falta.map((q) => `<li>${q}</li>`).join('')}</ul></div></div>
+<section id="retoques" class="verde"><div class="w"><div class="pre"><h2>Los nueve retoques</h2><p class="mut">Cuatro de las fiestas y cinco de los hermanos. El asiento venía en las dos listas.</p></div>
+<div class="tri">${RETOQUES.map(([k, n, w = 960, h = 540]) => foto(k, w, h, n, n)).join('\n')}</div></div></section>
+<section id="falta"><div class="w"><div class="par"><div class="pre"><h2>Lo que le critico</h2><ul class="lista">${D.critica.map((q) => `<li>${q}</li>`).join('')}</ul></div><div class="pre"><h2>Lo que falta</h2><ul class="lista">${D.falta.map((q) => `<li>${q}</li>`).join('')}</ul></div></div>
 <div class="pre"><h2>Lo que pesa</h2><p class="mut">El tope es de 3,600 mil triángulos y 320 llamadas, o lo que pese el valle de hoy en la misma fecha. ${D.descarga}</p><div class="rueda"><table><thead><tr><th scope="col">Vista</th><th scope="col">Triángulos</th><th scope="col">Llamadas</th></tr></thead><tbody>${D.peso.map(([a, b, c]) => `<tr><th scope="row">${a}</th><td>${b} mil</td><td>${c}</td></tr>`).join('')}</tbody></table></div></div></div></section>
-<section id="archivo"><div class="w"><div class="pre"><h2>El archivo</h2><p class="mut">Todo lo anterior está completo en <a href="${ARCHIVO}">la segunda página</a>. No se borró nada.</p></div>
+<section id="archivo" class="verde"><div class="w"><div class="pre"><h2>El archivo</h2><p class="mut">Todo lo anterior está completo en <a href="${ARCHIVO}">la segunda página</a>. No se borró nada.</p></div>
 <ul class="arch">${ARCH.map(([a, n, q]) => `<li><a href="${ARCHIVO}#${a}">${n}<span>${q}</span></a></li>`).join('')}</ul></div></section>
 </main><footer><div class="w">Bocetos del 26 de diciembre de 2026, hechos con los modelos del valle en una copia de prueba.</div></footer>
 <dialog aria-label="Foto en grande"><div id="caja"><img src="img/c-n.webp" alt=""></div><button type="button">Cerrar</button></dialog>
