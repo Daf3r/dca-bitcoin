@@ -47,7 +47,8 @@ export function conVara(anima, b, art, { vara: n, suelta = false, gesto, mejilla
     antes = t;
     K = dt > 0 && dt < 0.2 ? K + tope(anda - K, -dt / 0.34, dt / 0.16) : dt ? anda : K;
     mideCuesta(dt);
-    const lleva = (op.manos?.[1] ? 0 : 1) * (suelta ? b[17].scale.x : 1), g = suyo?.antes(t, op, 1 - K) ?? { op }, sube = K * lleva;
+    // Si esa patita está en otra cosa, suelta y retoma la vara al mismo paso que deja lo otro: no de golpe.
+    const lleva = (op.manos?.[1]?.capas ?? (op.manos?.[1] ? [[0, 1]] : [])).reduce((r, [, v]) => r * (1 - tope(v)), 1) * (suelta ? b[17].scale.x : 1), g = suyo?.antes(t, op, 1 - K) ?? { op }, sube = K * lleva;
     anima(t, g.op);
     // El cuerpo se echa a la cuesta y carga un poco sobre la vara; la cara se queda mirando al frente.
     const [pz, py] = clava(op.zanco ?? 0), carga = K * (0.035 + 0.3 * max(0, cuesta)) + 0.02 * K * (1 - py);

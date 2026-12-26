@@ -11,7 +11,7 @@ const capa = (s, v) => {
   return [x, mezcla(49.6, 8.4, v) + 1.4 * k * v, mezcla(hondo, orilla, k) + 1.5 * v * Math.cos(s * 14)];
 };
 /** El libro que flota: dónde queda su lomo. Va afuera del brazo y mira hacia delante: así se lee como libro también en el teléfono, que lo ve de lado, y no le tapa el cachete. */
-export const LIBRO = [-59, 95, 0];
+export const LIBRO = [-69, 97, 2];
 /** Cómo flota: su giro y cuánto va abierto (0, de par en par; 1.5, cerrado). */
 const GIRO = new T.Euler(-0.3, 0.02, 0.1), ABIERTO = 0.52;
 /** Cuatro chispas que salen de él con cada compra, y la hoja que se pasa sola. */

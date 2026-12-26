@@ -57,6 +57,9 @@ const CAMBIOS = {
   ],
   'remiendo/detenido.js': [
     ['M.copy(b[1].matrix).invert().multiply(M2', 'M.copy(b[1].matrix).invert().multiply(yo.oso.anima.vara).multiply(M2'],
+    // Al llegar de andar, primero termina el gesto de la compra y después hace lo del lugar: si no, uno corta al otro.
+    ["import { gira, suela } from './pasos.js';", "import { gira, suela } from './pasos.js';\nimport { COMPRA } from '../tu-motor.js';"],
+    ['if (espera < ESPERA) espera = ESPERA; return paseando();', 'espera = Math.max(espera, yo.anda ? COMPRA + 0.3 : ESPERA); return paseando();'],
   ],
   // Se voltea hacia donde va, y al llegar otra vez al frente, en casi medio segundo: antes eran dos décimas y se veía como un tirón.
   'montar.js': [
