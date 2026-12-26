@@ -69,3 +69,13 @@ Llamadas y millones de triángulos a 1920, al abrir, **con los diez** y con la s
 - **La portada pesa menos que el valle en todas las fechas.** Con el pueblo de hoy, la orilla llega a 3.37 millones y 282 llamadas.
 - **La maqueta con el pueblo lleno pesa más**: de un 8 a un 12 %. Ahí la montaña se ve entera, también por detrás.
 - Se mide con `node valle3d/peso-mundo.mjs valle remiendo`; ya abierta y aligerada, con `VIVO=1`.
+
+## Cuatro movimientos que brincaban en todos los mapas
+Salieron al revisar este mapa, pero venían de antes. Van en su propio PR, cada uno con su prueba.
+
+![«Tú» al pasar por 100k, antes y después](../pulido-visual/669/pasar-un-campamento.webp)
+
+- **«Tú» al pasar un campamento** brincaba 4.6 m en un cuadro. Subía por altitudes, y ahí un campamento son 4.5 m de golpe y una puerta del reino, veinte. Ahora anda por metros de camino (`montar.js: sube`). Lo vigila `subida_3d.mjs`, en los tres mapas.
+- **El pescador se metía en el globero** al empezar la posada, si venía de la pizarra. Al planear los caminos, a quien ya había llegado se le seguía solo 18 s, y el pescador tarda 40 en irse; ahora se le sigue lo que dure el camino (`momentos.js: choca`). Lo vigila `como_se_mueven.mjs`.
+- **Las Gemínidas del reino**: los tres bajaban 372 m en el tiempo del valle, que mide 178. Ahora tardan 36 s (`reino/mundo.js: BAJADA`), y en los tres mapas el brinco de la cumbre pisa el sendero a la velocidad con que lo anda, sin tirón. Lo vigila `geminidas_parejas.mjs`.
+- **En las palmas**, un farol le quedaba delante de las manos al músico en el teléfono: toca casi dos metros más a la izquierda. `plaza_sin_taparse.mjs` mira ahora también los faroles y ese domingo.

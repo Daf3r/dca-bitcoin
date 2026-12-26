@@ -121,7 +121,7 @@ export function palmas({ pieza, lleva, de, reloj }) {
     palmas: () => ({
       corre: DIRECTO,
       fuera: ['abuela'],
-      estan: { ...Object.fromEntries(VAN.map((q, i) => [q, [0, 0, 0, camina(i)]])), musico: [-54.6, 99, 0.7, (_u, _s, t) => ({ toca: 1, mece: 0.7 * sin(t * 1.9), cielo: 0.1 })] },
+      estan: { ...Object.fromEntries(VAN.map((q, i) => [q, [0, 0, 0, camina(i)]])), musico: [-56.3, 99.3, 0.7, (_u, _s, t) => ({ toca: 1, mece: 0.7 * sin(t * 1.9), cielo: 0.1 })] },
       saca: () => [pieza('arco de mayo', arcoDeFlores, PIE.x, PISO - 0.1, PIE.z, PIE.ry), pieza('petalos de mayo', () => papelillos(fuerza, [ROSA, BLANCO, ORO, NARANJA, MORADO], true, [-54, -16, 97, 112]), 0, 0, 0), ...VAN.map((q, i) => pieza(`pasa palma ${q}`, () => palma(i), 0, 0, 0))],
       lleva: () => VAN.map(agarre),
       mueve(u, t) { fuerza.value = 0.07 + 0.3 * alzadas(van(u, t)); },
