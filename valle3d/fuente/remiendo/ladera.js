@@ -57,7 +57,9 @@ export function refugios() {
 }
 /** Lo que se enciende con «Tú» y lo que alumbra solo: la capa, el rey, los aros, la ciudad, el hilo y el borde del mundo. */
 export function caminoEncendido() {
-  return new T.Group().add(capaDeMundos(), hierros(), brasas(), brumaDelRey(), puntadas(), ciudad(libreEn), portales(), hiloDelCamino(), hieloDelCamino(), esferaArmilar(), bancoDelBorde());
+  const tela = capaDeMundos(), hierro = hierros();
+  tela.userData.pesa = hierro.userData.pesa = true; // del agua se quitan mientras se mira el valle (montar.js: pesado)
+  return new T.Group().add(tela, hierro, brasas(), brumaDelRey(), puntadas(), ciudad(libreEn), portales(), hiloDelCamino(), hieloDelCamino(), esferaArmilar(), bancoDelBorde());
 }
 /** El asiento de los tres: una repisa de roca que sale de la peña, con su canto roto y su pie. Las patitas de los de los lados cuelgan del borde. */
 function asiento(m, o, { arriba = '#c9d6de', canto = ['#8ea3b0', '#a9bbc5', '#7c919f'], pie = ['#6f8494', '#8398a6', '#5f7585'], tapa = null, hielo = false, semillaDe = 5, ancho = [5.5, 5.2] } = {}) {

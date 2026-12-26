@@ -9,7 +9,7 @@ import { barrio } from './barrio.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, caras, refugios, rio } from './ladera.js';
-import { acomodaRotulo, COPOS, CUMBRE, ENCUADRE, LUCE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
+import { acomodaRotulo, AHORRA, COPOS, CUMBRE, ENCUADRE, LUCE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -162,6 +162,15 @@ export async function montar(lienzo, op) {
   const vecino = (q) => { if (cabi.fase === 'no') sinEspejo(...(tel.userData.lleva(q) ?? [])); };
   vecino('tallador');
   sinEspejo(pue, osos.grupo, gat.grupo, tel, ref.vidrio, ...veg.userData.menudo);
+  // (661) Un mapa que pesa más (AHORRA) quita del espejo del agua lo que desde el valle no se nota en él (`pesado`: vuelve al mirarlo desde la otra orilla,
+  // donde sí se ve entero) y las sombras de lo menudo.
+  const pesado = [];
+  if (AHORRA) {
+    e.traverse((o) => { if (o.userData.pesa) pesado.push(o); });
+    for (const g of [via, tr, pla.grupo, lejanias[2], linternas, ref.malla, ...veg.children.flatMap((q) => (q.isGroup ? q.children.slice(0, -1) : []))]) g.traverse((o) => { if (o.layers.mask === 1) pesado.push(o); });
+    sinEspejo(...pesado);
+    for (const o of [veg.children[1], linternas, via]) o.traverse((h) => { h.castShadow = false; });
+  }
   const lago = agua(16, 16);
   const otra = otraOrilla(lago); // (553) lo que solo se ve desde la cumbre
   e.add(lago, otra.grupo);
@@ -1300,6 +1309,7 @@ export async function montar(lienzo, op) {
     if (ori.grupo.visible !== enOrilla) {
       ori.grupo.visible = enOrilla;
       far.refleja(!enOrilla);
+      for (const o of pesado) o.layers[enOrilla ? 'enable' : 'disable'](0);
       lluviaE.layers.set(enOrilla ? 1 : 0); // desde allá no se reflejan en el lago: con la acampada en Navidad se pasaba de 320 llamadas
       abarca(enOrilla ? 'orilla' : 'valle');
       alumbra();

@@ -94,7 +94,7 @@ function prendas(m) {
   void H;
 }
 export function hierros() {
-  const q = junta3([cuaja(cara, [16.4, 35.4, -6, 38, 56, 11.4], 0.24, 1.7, 2), cuaja(manos, [0.4, 20.6, 2.6, 16, 33.6, 23], 0.26, 1.7, 3), cuaja(manos, [43.4, 34.6, -8, 67, 57, 16.6], 0.26, 1.7, 4)]), m = new Modelo(), rr = new Modelo(), R2 = []; trono(m); prendas(m); m.detalle = 1; rostro(rr);
+  const q = junta3([cuaja(cara, [16.4, 35.4, -6, 38, 56, 11.4], 0.3, 1.7, 2), cuaja(manos, [0.4, 20.6, 2.6, 16, 33.6, 23], 0.32, 1.7, 3), cuaja(manos, [43.4, 34.6, -8, 67, 57, 16.6], 0.32, 1.7, 4)]), m = new Modelo(), rr = new Modelo(), R2 = []; trono(m); prendas(m); m.detalle = 1; rostro(rr);
   // El guantelete de la mano abierta: tres vueltas de placa en el puño, para que se lea armadura y no torre.
   for (const [y, r] of [[44.4, 4.1], [40.6, 5], [36.6, 6.5]]) { const k = tope((44.6 - y) / 8.6); const o = new T.TorusGeometry(r, 0.42, 7, 36); o.rotateX(Math.PI / 2); R2.push([o, mezcla(52.4, 52, k), y, mezcla(7.4, 5.6, k)]); } for (const [o, x, y, z] of R2) rr.pon(o, '#ffffff', { x, y, z });
   const g = m.geometria(), A = g.attributes; const luz = (x, y, z) => mezcla(0.5, 1, tope((y - 6) / 22)) * (z < -12 && z > -14.6 && Math.abs(x - CX) < 17 ? 0.6 : 1); void A;

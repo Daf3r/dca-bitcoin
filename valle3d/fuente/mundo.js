@@ -35,6 +35,8 @@ export const LETREROS = { entre: 4.2, cerca: 2, lejos: 2, lados: [2, 2.5, 3.1], 
 export const FAROLITO = 1.75, PATAS_CUELGAN = false;
 /** La vista de la cumbre, { p, o, fov }, si no basta con mirarla de frente: donde los tres quedan lejos de la bandera, caben ellos y ella. */
 export const CUMBRE = null;
+/** (661) ¿Se quita del espejo del agua lo que apenas se nota en él? (montar.js) */
+export const AHORRA = false;
 /** (661) La vuelta larga del globo, si la de siempre (globo.js: `LARGA`) roza algo. */
 export const RUTA_GLOBO = null;
 /** (661) Lo menos que abarca de alto la portada en una pantalla ancha, en las medidas del dibujo de la app: que la bandera de la cumbre quepa entera. */

@@ -22,6 +22,8 @@ export const NO_TAPA = Array.from({ length: 120 }, (_, i) => [12 + (i % 12) * 2,
 export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], junto: [1.5, 2, 2.5, 3.1], aire: 1.42, cae: (d) => Math.max(0, d - 0.35) * 6, sobre: [] };
 export const FAROLITO = 1.12, PATAS_CUELGAN = true;
 /** Los tres están abajo de la capucha: se miran desde el frente, con la bandera arriba y la máscara al lado. */
+/** El rey pesa: del espejo del agua se quita lo que apenas se nota en él. */
+export const AHORRA = true;
 /** La ciudad de la falda sube hasta 23 m: el globo pasa por delante de ella, sobre el lago y las colinas. */
 export const RUTA_GLOBO = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 65], [-41, 54], [-29, 50], [-16, 52], [-5, 62], [3, 75], [3, 90], [-3, 98.6]];
 /** El rey es más alto que la montaña de siempre: un poco más de cielo, para que su bandera no quede cortada (en 1920 × 1080, con la barra de abajo). */
