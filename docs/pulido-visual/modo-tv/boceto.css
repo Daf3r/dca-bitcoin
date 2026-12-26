@@ -6,9 +6,9 @@ html[data-boceto][data-rotula] .v3-rotulos > :is(.v3-cima, .v3-tu) { opacity: 1;
 html[data-boceto] .v3-rotulos > .v3-cima { color: var(--cielo-txt); text-shadow: 0 0 calc(100vw / 160) var(--cielo-sombra, transparent), 0 0 2px var(--cielo-sombra, transparent); }
 /* A y D: la tinta la decide la luz del valle, y un velo del color de ese cielo la sostiene. Sin él, al atardecer el renglón queda en 1.5 a 1; con él, en
    más de 5 (contraste.py). Los números son los mismos en los dos archivos. */
-html:is([data-boceto="a"], [data-boceto="d"])[data-cielo="atardecer"] .b-a { --cielo-txt: #fff6e4; --cielo-txt2: #e9e2cf; color: #fff6e4; }
-html:is([data-boceto="a"], [data-boceto="d"])[data-cielo="amanecer"] .b-a { --cielo-txt: #082c35; --cielo-txt2: #163b40; color: #082c35; }
-.b-a::before { content: ""; position: fixed; z-index: -1; inset: 0; opacity: 0; }
+html:is([data-boceto="a"], [data-boceto="d"], [data-boceto="p"])[data-cielo="atardecer"] .b-a { --cielo-txt: #fff6e4; --cielo-txt2: #e9e2cf; color: #fff6e4; }
+html:is([data-boceto="a"], [data-boceto="d"], [data-boceto="p"])[data-cielo="amanecer"] .b-a { --cielo-txt: #082c35; --cielo-txt2: #163b40; color: #082c35; }
+.b-a::before { content: ""; position: absolute; z-index: -1; left: -5.6vw; top: calc(-64 * var(--u)); width: 100vw; height: 100vh; opacity: 0; }
 html[data-cielo="atardecer"] .b-a::before { opacity: 1; background: radial-gradient(62% 62% at 10% 22%, rgb(66 30 66 / .7), rgb(66 30 66 / .66) 35%, rgb(66 30 66 / .44) 60%, rgb(66 30 66 / .16) 80%, transparent); }
 html[data-cielo="noche"] .b-a::before { opacity: 1; background: radial-gradient(62% 62% at 10% 22%, rgb(8 18 46 / .38), rgb(8 18 46 / .35) 35%, rgb(8 18 46 / .23) 60%, rgb(8 18 46 / .09) 80%, transparent); }
 /* En el paseo de A la cámara se acerca y detrás hay tejados: el bloque se queda, en papel claro, sobre un velo que baja desde la esquina. */
@@ -30,6 +30,8 @@ html[data-boceto="a"][data-tv-pasea] .b-a { --cielo-txt2: #e9e2cf; color: #fff6e
 .b-a .b-saldo { height: .95em; margin-left: -.05em; }
 .b-a .a-turno { position: relative; height: 1.3em; margin-top: calc(26 * var(--u)); font-size: calc(38 * var(--u)); font-weight: 470; letter-spacing: -.008em; line-height: 1.3; }
 .b-a .a-turno > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+/* B pulida: en el cielo, solo el saldo. Lo demás lo dice el letrero del prado. */
+html[data-boceto="p"] .b-a { top: calc((64 + var(--dy, 0)) * var(--u)); }
 .b-a .a-turno b { font-weight: 660; }
 
 /* B · El valle lo cuenta: en el cielo queda solo el saldo. */

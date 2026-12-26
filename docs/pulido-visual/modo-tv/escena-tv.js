@@ -3,6 +3,7 @@ import * as T from 'three';
 import { TOMA } from './gestos.js';
 import { montar as monta } from './montar.js';
 import { letrero, sobre } from './letrero-tv.js';
+import { letreroDelPrado } from './letrero-prado.js';
 import { mate } from './materiales.js';
 
 export async function montar(lienzo, op) {
@@ -37,6 +38,8 @@ export async function montar(lienzo, op) {
     suyo = el.suelto.scale.x;
     el.suple = hace;
   };
+  let pr;
+  Object.defineProperty(window, '__prado', { configurable: true, get: () => (pr ??= letreroDelPrado(armado)) }); // la B pulida: se planta al pedirla
   Object.assign(window, { __valle: v, __armado: armado, __T: T });
   Object.defineProperty(window, '__letrero', { configurable: true, get: planta });
   return v;

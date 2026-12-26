@@ -27,7 +27,7 @@ function tablon(w, h, tono, tono2) {
   return m.geometria();
 }
 /** Las letras de una cara: un lienzo en una lámina, delante o detrás de la tabla. */
-function letras(w, h, px = 150) {
+export function letras(w, h, px = 150) {
   const c = Object.assign(document.createElement('canvas'), { width: M.round(w * px), height: M.round(h * px) }), k = c.getContext('2d'), mapa = new T.CanvasTexture(c);
   mapa.colorSpace = T.SRGBColorSpace;
   mapa.anisotropy = 8;
@@ -69,7 +69,7 @@ function armazon() {
   return m.geometria();
 }
 /** El farolito que cuelga de la punta del travesaño. */
-function farolito() {
+export function farolito() {
   const m = new Modelo(), l = new Modelo();
   m.cil(0.02, 0.02, 0.34, FIERRO, { y: 0.17, n: 6 }).torno([[0, 0], [0.09, 0], [0.24, -0.13], [0.26, -0.18], [0, -0.18]], FIERRO, { n: 8 }).torno([[0, -0.62], [0.2, -0.62], [0.24, -0.56], [0, -0.56]], FIERRO, { n: 8 });
   for (let i = 0; i < 4; i++) m.cil(0.018, 0.018, 0.4, FIERRO, { x: M.cos(i * 1.571 + 0.78) * 0.2, z: M.sin(i * 1.571 + 0.78) * 0.2, y: -0.37, n: 5 });

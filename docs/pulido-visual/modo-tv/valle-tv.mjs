@@ -11,7 +11,8 @@ const aqui = dirname(fileURLToPath(import.meta.url)), fuente = join(aqui, '../..
 /** La vista de más, dentro de la lista de las de siempre. */
 const conVista = { name: 'vista-tv', setup(b) {
   // letrero.js vive aquí y usa las piezas del valle.
-  b.onResolve({ filter: /letrero-tv\.js$/ }, () => ({ path: join(aqui, 'letrero.js'), namespace: 'letrero-tv' }));
+  b.onResolve({ filter: /letrero(-tv)?\.js$/ }, () => ({ path: join(aqui, 'letrero.js'), namespace: 'letrero-tv' }));
+  b.onResolve({ filter: /letrero-prado\.js$/ }, () => ({ path: join(aqui, 'letrero-prado.js'), namespace: 'letrero-tv' }));
   b.onLoad({ filter: /./, namespace: 'letrero-tv' }, async ({ path }) => ({ contents: await readFile(path, 'utf8'), resolveDir: fuente, loader: 'js' }));
   b.onLoad({ filter: /fuente\/montar\.js$/ }, async ({ path }) => {
     const t = await readFile(path, 'utf8'), ancla = '  const VISTAS = {\n';

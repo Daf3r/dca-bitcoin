@@ -64,7 +64,28 @@ export async function pon(version, css) {
     ajusta(p, 0.36, 170);
     window.__letrero.pon({ hora: `${hora.hora}`, ap: hora.sufijo, precio, vale, compra: `${datos.ultimo} sats`, cuando: datos.cuando });
   }
-  if (version === 'c' || version === 'd') {
+  if (version === 'p') {
+    const p = saldo(), bloque = el('div', 'b-a', p);
+    caja.append(bloque);
+    ajusta(p, 0.36, 158);
+    const gana = R.gan ?? (R.sats * S.precio) / 1e8 - R.inv, [dia, , mes] = [L.fechaEscrita(window.libroCielo.dia(), window.libroCielo.dia())].flatMap((f) => { const m = f.match(/^(\S+ \d+) (de) (\S{3})/); return m ? m.slice(1) : [f, '', '']; });
+    // En el letrero caben unas veinte letras: una palabra y la cifra ('n').
+    const TURNOS = {
+      vale: [['valen'], [vale, 'n']],
+      compra: [['compra'], [datos.ultimo, 'n'], ['sats']],
+      falta: [['faltan'], [datos.falta, 'n'], [`para ${datos.cima}`]],
+      resultado: [['resultado'], [`${gana < 0 ? '−' : '+'}${L.usd(Math.abs(gana))}`, 'n']],
+      bloque: [['bloque'], [datos.bloque, 'n']],
+      fecha: [[`${dia} ${mes}`.trim(), 'n']],
+    };
+    window.turnos = Object.keys(TURNOS);
+    const prado = window.__prado;
+    prado?.fijo(hora.hora, hora.sufijo, precio);
+    window.muestra = (k, _ms, { gira = true } = {}) => { raiz.toggleAttribute('data-rotula', k === 'falta'); window.grande?.('', 1); return TURNOS[k] && prado?.dice(TURNOS[k], gira); };
+    window.visita = () => prado?.visita(() => window.muestra('compra'));
+    window.reposa = (si, ms = 900) => suave(bloque, { opacity: si ? 0 : 1 }, { opacity: si ? 1 : 0 }, ms);
+  }
+  if (version === 'c' || version === 'd' || version === 'p') {
     const capa = el('div', 'b-c'), txt = el('div', 'c-txt');
     capa.append(txt);
     caja.append(capa);
