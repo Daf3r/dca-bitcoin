@@ -28,7 +28,8 @@ const mira = (p, d, hace, ms) => p.evaluate(async ([d, hace, ms]) => {
     const c = getComputedStyle(el), m = new DOMMatrix(c.transform === 'none' ? undefined : c.transform);
     cuadros.push({ t: Math.round(performance.now() - t0), abierta: el.open, se: c.display !== 'none', o: Number(c.opacity), x: m.e, y: m.f, s: m.a });
   };
-  for (const [cuando, que] of hace) setTimeout(() => { if (que === 'cierra') el.close(); else document.querySelector(que).click(); }, cuando);
+  // Lo que va al principio se hace ya: con un temporizador de cero, una máquina ocupada enseña antes un cuadro de como estaba.
+  for (const [cuando, que] of hace) { const haz = () => { if (que === 'cierra') el.close(); else document.querySelector(que).click(); }; if (cuando) setTimeout(haz, cuando); else haz(); }
   // Con la máquina ocupada los cuadros llegan tarde: se sigue mirando hasta que acaba de moverse.
   while (performance.now() - t0 < ms || (performance.now() - t0 < 4000 && el.getAnimations().some((a) => a.playState !== 'finished'))) { await new Promise(requestAnimationFrame); lee(); }
   return cuadros;
