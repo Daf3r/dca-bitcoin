@@ -928,32 +928,41 @@ Las otras cinco fiestas, a 1920: de 215 a 239 llamadas. La tarde de lluvia, 236.
 La fluidez con tarjeta gráfica, un iPhone, la tele y la noche entera en movimiento (solo se miraron ocho cuadros de las telas de agosto). El apagón no se miró en imagen: sale de leer el código. Los doce muebles se vieron en la lámina, no dentro de cada guion: al construirlos hay que mirar que ningún oso quede encima.
 
 ## 15. El volcán y el pueblo de teja
-**Primera entrega, 26 de diciembre de 2026: solo la composición, en dos versiones. Falta que el dueño escoja.** Son bloques: sin pueblo nuevo, sin fiestas y sin paradas. Se construyen con `m-volcan-a` y `m-volcan-b` (`volcan.mjs`, `montes/volcan-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/v-*.webp`.
+**26 de diciembre de 2026: solo la composición, en tres versiones. Falta que el dueño escoja.** La C salió de la revisión de las dos primeras. Son bloques: sin pueblo nuevo, sin fiestas y sin paradas. Se construyen con `m-volcan-a`, `m-volcan-b` y `m-volcan-c` (`volcan.mjs`, `montes/volcan-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/v-*.webp`.
 
 - **A, el volcán que rebosa.** En vez de lava, agua: el cráter está abierto por delante, la laguna turquesa baja en nueve pozas y el camino sube por la pared de adentro. No lleva túnel, porque no le hace falta. Campamentos: el portal del beneficio con su patio de secado (100 mil), los baños de la laguna con muelle y botes (un millón) y el mirador del borde (diez millones).
 - **B, el volcán que florece.** En vez de humo, un bosque de maquilishuats en el cráter, y tres ríos de flores por donde bajaba la lava. El camino zigzaguea entre el cafetal, cruza un tubo de lava de nueve metros y llega por el borde. Campamentos: el patio de secado (100 mil), el cafetín de la boca de lava (un millón) y el balcón del borde (diez millones).
+- **C, el agua de la A con las flores de la B.** La base es la A.
+  - **Silueta:** labio alto a la izquierda, con la bandera; el borde de atrás cae de golpe y queda casi plano, y ahí crecen cinco maquilishuats separados.
+  - **Agua:** la laguna y siete pozas metidas en la ladera. La tierra les llega al borde por atrás y por los lados; solo por delante asoma el muro de cal. El agua cae pegada al muro y nada más donde abajo hay otra poza. La cascada nace en una cueva de la pared y pasa por debajo del camino.
+  - **Pared:** tierra pareja, casi sin vetas, más oscura cerca del agua, con bejucos que cuelgan.
+  - **Por fuera:** dos ríos de flores, solo plantas, más ralos arriba. El cafetal lleva matas de tres tamaños, granos rojos en algunas y la sombra en seis corros.
+  - **Campamentos:** el beneficio con su patio, y la bandera en un prado sin café (100 mil); el cafetín sobre pilotes en la laguna, con una taza grande de letrero (un millón); el mirador del borde (diez millones).
+  - **De noche:** la laguna alumbra la pared y el borde, y cada maquilishuat lleva tres faroles colgados.
 
-| | Hoy | A, el que rebosa | B, el que florece |
-|---|---|---|---|
-| Camino | 178 m, la de hoy pulida | 270 m | 296 m, con 9 m de tubo |
-| Cara de «Tú» entera, monitor / teléfono | 100 / 100 %, la pulida | 97 / 97 % | 99 / 99 % |
-| Campamentos y meta, de 8 puntos del cuerpo a la vista (monitor) | | 8, 8 y 7 | 8, 8 y 8 |
-| Lo más empinado | | 41° | 42° |
-| Llamadas a 1920, día / noche | 238 / 242 | 233 / 237 | 233 / 237 |
-| Triángulos a 1920, día (miles) | 3768 | 3755 | 3767 |
-| Llamadas en el teléfono, día / noche | 211 / 218 | 203 / 213 | 202 / 212 |
-| Triángulos en el teléfono, día (miles) | 3316 | 3295 | 3289 |
+| | Hoy | A, el que rebosa | B, el que florece | C, los dos |
+|---|---|---|---|---|
+| Camino | 178 m, la de hoy pulida | 270 m | 296 m, con 9 m de tubo | 270 m |
+| Cara de «Tú» entera, monitor / teléfono | 100 / 100 %, la pulida | 97 / 97 % | 99 / 99 % | 100 / 99 % |
+| Campamentos y meta, de 8 puntos del cuerpo a la vista (monitor) | | 8, 8 y 7 | 8, 8 y 8 | 8, 8 y 6 |
+| Lo más empinado | | 41° | 42° | 41° |
+| Llamadas a 1920, día / noche | 238 / 242 | 233 / 237 | 233 / 237 | 240 / 244 |
+| Triángulos a 1920, día (miles) | 3768 | 3755 | 3767 | 3741 |
+| Llamadas en el teléfono, día / noche | 211 / 218 | 203 / 213 | 202 / 212 | 208 / 218 |
+| Triángulos en el teléfono, día (miles) | 3316 | 3295 | 3289 | 3259 |
+| Aire bajo las cabinas del teleférico | 0.4 m | 0.1 m | 0.1 m | 1.0 m |
 
 En la B, el tubo cumple la regla de las puertas (`ocultos`): ningún saldo deja a «Tú» adentro.
 
 ### Lo que le critico a cada una
-- **A.** En negro es un cono cortado cualquiera: sin el turquesa no se reconoce. Es la que más roca enseña, aunque pintada en capas y con musgo. Las pozas de los lados todavía parecen platos y sus hilos de agua se abren demasiado. La cascada es azul y las pozas son turquesa. De noche es la más bonita: el agua queda encendida.
+- **C.** De cerca, los bejucos parecen recortes de papel: en la segunda vuelta necesitan hojas. El puente de las pozas quedó liso y le falta piedra. En el teléfono, el borde esconde a «Tú» dos metros, justo antes de la cumbre. El rótulo de 100 mil pisa la casa del beneficio, como en la A.
+- **A.** En negro es un cono cortado cualquiera: sin el turquesa no se reconoce. Es la que más roca enseña, aunque pintada en capas y con musgo. Las pozas de los lados todavía parecen platos y sus hilos de agua se abren demasiado. La cascada es azul y las pozas son turquesa. De noche el agua queda encendida, pero la pared sigue a oscuras.
 - **B.** Si después viene la ceiba, son dos mapas con copa arriba: aquí tiene que leerse siempre como bosque, con varios troncos. El zigzag del frente recuerda al de hoy. El cafetín se ve chico en el teléfono. De noche el bosque se apaga. El labio de la boca de lava termina en dos picos, abajo, que hay que enterrar.
 - **Las dos.** La bandera de 100 mil no va contra el cielo: está al pie de las terrazas y el cafetal le queda detrás. Las otras dos, sí. El pueblo sigue siendo el de hoy.
 
-**Elegiría la B.** Se reconoce de lejos y también en negro, tiene poca roca y es de aquí: el maquilishuat es el árbol nacional. De la A le llevaría dos pozas turquesas al pie, donde nace el agua.
+**Elegiría la C.** Es la única que en negro se lee como un cráter con árboles, de día manda el agua, de noche la laguna alumbra la pared, y es de aquí: el maquilishuat es el árbol nacional. Antes de tenerla, elegía la B.
 
-**Una pregunta para la segunda vuelta, si gana la B**: el maquilishuat florece de verdad en la época seca. Propongo que el cráter esté rosado todo el año, porque es lo que hace reconocible al mapa, y que de febrero a abril caigan más pétalos y lleguen a la plaza.
+**Decidido:** el maquilishuat está rosado todo el año, porque es lo que hace reconocible al mapa. De febrero a abril, que es cuando florece de verdad, caen más pétalos (falta hacerlo: hoy el boceto suelta los mismos siempre).
 
 ### Lo que le falta al pueblo de teja para ser de un volcán cafetalero
 No se rehace. Le falta:
@@ -962,10 +971,12 @@ No se rehace. Le falta:
 - **Portales**: un corredor de columnas que una las casas de la plaza, para la sombra y la lluvia.
 - **El beneficio**, con sus sacos, sus zarandas y su balanza, en vez de una casa cualquiera.
 - **Piedra de lava** en los zócalos, las gradas y los muros bajos.
-- **Un maquilishuat en la plaza**, si gana la B; si gana la A, una poza de baños en la orilla.
+- **Un maquilishuat en la plaza**, si gana la B o la C; con la A o la C, además, una poza de baños en la orilla.
 
 ### Lo que se midió y lo que no
 - El globo de los paseos chocaba con la bandera y pasaba a un metro del portal: se corrió la bandera y su vuelta se abre hacia el pueblo. Ahora le quedan 7 m o más.
-- **A las cabinas del teleférico les quedan 10 cm sobre el suelo** en un punto (hoy, 40 cm): hay que levantar el cable en la segunda vuelta.
+- **A las cabinas del teleférico les quedan 10 cm sobre el suelo** en un punto (hoy, 40 cm) en la A y la B. En la C el cable ya va más alto y les queda 1 m.
 - «Tú» se miró de cerca en seis alturas, y el agua y los pétalos en una tira de cuatro cuadros.
-- **Sin comprobar**: dentro de la app, la lluvia, la fluidez, un iPhone y la tele.
+- La C se miró dentro de la app a 1920 y a 390, a las 9:30, con un saldo de ejemplo. Ahí se corrieron dos rótulos: el de un millón cruzaba la cara de «Tú» y, en el teléfono, el de diez millones tapaba la bandera (`RETULOS`, en `volcan.mjs`).
+- **Lo que cuesta la C dentro de la app** (`corre.mjs hoy m-volcan-c`): 15 KB más de código. Por cuadro, con sombras, 2.22 millones de triángulos a 1920 (hoy, 2.17) y 1.83 en el teléfono (hoy, 1.83). A 1920 son un 2 % más que hoy: hay que bajarlos en la segunda vuelta.
+- **Sin comprobar**: la lluvia, la fluidez, un iPhone y la tele; de la A y la B, tampoco la app.
