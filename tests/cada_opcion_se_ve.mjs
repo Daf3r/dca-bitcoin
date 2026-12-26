@@ -2,6 +2,7 @@
 // «Mi osito». Y el color de la muestra es el de la foto. En el reino, el tejado salía siempre azul y las nueve ropas del músico eran la misma.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { MAPAS } from '../app/static/mapa.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -43,7 +44,7 @@ const lista = (/** @type {any} */ p, /** @type {string} */ q) => p.evaluate(asyn
 }, q);
 
 try {
-  for (const mapa of ['valle', 'reino']) {
+  for (const { id: mapa } of MAPAS) {
     const s = await servidor('anio', undefined, undefined, mapa), { p, abrir, foto, cerrar } = await pagina(b, s.url, { width: 1280, height: 900, efectos: 'ninguno' });
     await abrir();
     assert.equal(await p.evaluate(() => document.documentElement.dataset.mundo ?? 'valle'), mapa);
@@ -66,9 +67,11 @@ try {
         if (nombre === 'Tejado') await foto(`656-${mapa}-tejado-${v}`);
       }
       await p.locator(`#pu-opciones input[name="${opciones[0].k}"]`).first().check({ force: true });
+      let primera = [0, 0, 0];
       const promete = opciones.every((o) => o.tono) ? opciones.map((o) => o.tono) : null;
       for (const luz of ['dia', 'tarde', 'noche', 'lluvia']) {
         const { color, tonos } = await distintas(`${mapa}, ${nombre}, ${luz}`, opciones.map((o) => o.texto), opciones.map((o) => `${o.v}-${luz}`), promete, nombre === 'Mascota' || nombre === 'Patio' ? 4 : 25);
+        if (luz === 'dia') [primera] = color;
         // De día, cada muestra es del color de su foto: la que más se le parece es la suya.
         if (tonos && luz === 'dia') color.forEach((c, i) => {
           const lejos = tonos.map((t) => distancia(puro(t), puro(c)));
@@ -76,8 +79,9 @@ try {
           assert.equal(lejos.indexOf(Math.min(...lejos)), i, `${mapa}, ${nombre}: la muestra de «${opciones[i].texto}» no es del color de su foto (${lejos.map(Math.round)})`);
         });
       }
+      // El de siempre se llama como se ve en su foto. Un mapa en obra enseña la del valle: el día que tenga la suya, si su tejado es azul, aquí se sabrá que le falta el nombre (casa.js).
+      if (nombre === 'Tejado') assert.equal(opciones[0].texto, primera[2] > primera[0] ? 'Azul' : 'Barro', `${mapa}: el tejado de siempre se llama como se ve (${primera.map(Math.round)})`);
     }
-    assert.equal(grupos[1].opciones[0].texto, mapa === 'reino' ? 'Azul' : 'Barro', 'el tejado de siempre se llama como se ve');
     assert.deepEqual(grupos[1].opciones.map((o) => o.v), ['barro', 'cafe', 'pino'], 'lo guardado no cambia de un mapa a otro');
     await p.click('#pu-cerrar');
     await p.waitForFunction(() => !document.querySelector('dialog[open], dialog[data-se-va]'));
@@ -101,5 +105,5 @@ try {
     await distintas(`${mapa}, las casas`, casas.map((q) => q.texto), casas.map((q) => `casa-${q.v}`), null, 60);
     await cerrar(); s.parar();
   }
-  console.log('OK en los dos mapas, cada opción de «Mi casa» y de «Mi osito» se ve distinta, y su muestra es del color de su foto');
+  console.log('OK en cada mapa, cada opción de «Mi casa» y de «Mi osito» se ve distinta, y su muestra es del color de su foto');
 } finally { await b.close(); }

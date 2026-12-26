@@ -12,6 +12,7 @@ import { UA } from './agua.js';
 import { altura } from './terreno.js';
 import { Modelo, mezcla, mezclaColor, paso, ruido, semilla } from './util.js';
 import { bordilloDeCalle, losaDePlaza, orillaDePlaza } from './calle-del-prado.js';
+import { SUELO_DE_PLAZA } from './suelo-plaza.js';
 
 export const PISO = 0.4; // altura de la plaza
 /** Dónde quedaron el alero de cada casa ([punta, punta]) y su puerta ([x, y, z, giro]), para adornarlos. */
@@ -195,7 +196,7 @@ function kiosco(m, v, X, Z) {
     // El techo, de gajos.
     const g = 16, perfil = KIOSCO.perfil(R);
     for (let i = 0; i < g; i++) {
-      const c = i % 2 ? '#fff3dc' : i % 4 ? AZO : AZ, geo = new T.LatheGeometry(perfil.map(([a, b]) => new T.Vector2(a, b)), 2, (i / g) * 6.283 + 0.196, 6.283 / g);
+      const c = KIOSCO.gajo?.(i) ?? (i % 2 ? '#fff3dc' : i % 4 ? AZO : AZ), geo = new T.LatheGeometry(perfil.map(([a, b]) => new T.Vector2(a, b)), 2, (i / g) * 6.283 + 0.196, 6.283 / g);
       m.pon(geo, c, { y: 3.72 });
       m.pon(new T.CircleGeometry(0.29, 10, Math.PI, Math.PI), c, { x: Math.sin(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), y: 3.74, z: Math.cos(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), ry: ((i + 0.5) / g) * 6.283 + 0.196, sx: 1.9, sy: 1.1 });
     }
@@ -359,7 +360,7 @@ function plaza(m) {
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
   const curva = orillaDePlaza();
-  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO, color: 'float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;' }));
+  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO + SUELO_DE_PLAZA.cabeza, color: `float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;${SUELO_DE_PLAZA.color}`, brillo: SUELO_DE_PLAZA.brillo }));
   malla.receiveShadow = true;
   // El bordillo, piedra a piedra.
   const b = new T.CatmullRomCurve3(curva.map((q) => q.clone())), n = Math.round(b.getLength() / 0.95), q = b.getSpacedPoints(n);

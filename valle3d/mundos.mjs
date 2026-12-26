@@ -10,7 +10,7 @@ import * as esbuild from 'esbuild';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), fuente = join(aqui, 'fuente'), app = join(aqui, '../app/static');
 /** Los mundos con su propio archivo en la app. El de siempre es `valle-3d.js`. */
-export const MUNDOS = ['reino'];
+export const MUNDOS = ['reino', 'remiendo'];
 export const archivoDe = (mundo) => join(app, mundo ? `valle-3d-${mundo}.js` : 'valle-3d.js');
 /** Las mallas ya esculpidas de un mundo (cuece.mjs). */
 export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);

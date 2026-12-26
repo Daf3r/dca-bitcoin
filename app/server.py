@@ -1536,7 +1536,8 @@ def _texto_servido(nombre: str, patron: re.Pattern[str] | None, mapa: str = MUND
                     piezas.append(f.read())
             texto = recorte.estilos_entrada(texto, "\n".join(piezas))
         elif nombre.endswith(".html") and mapa != "valle":  # efectos.js lo lee antes de pintar: qué valle en 3D se baja
-            texto = texto.replace("<html ", f'<html data-mundo="{mapa}" ', 1)
+            obra = "" if mapa in LISTOS else "data-obra "  # (661) aún no tiene sus fotos: donde no hay 3D se ve el dibujo
+            texto = texto.replace("<html ", f'<html data-mundo="{mapa}" {obra}', 1)
         # Los dibujos no contienen importaciones. Sus referencias internas
         # (#id) y sus trazos se conservan sin ninguna transformación.
         _TEXTO_CACHE[clave] = texto if patron is None else patron.sub(rf"\1?v={clave[0]}\2", recorte.sin_comentarios(texto, nombre))

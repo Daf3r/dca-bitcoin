@@ -160,8 +160,8 @@
     const elegido = valleElegido();
     return raiz.dataset.efectos === 'todos' && !ahorraDatos && !raiz.dataset.sin && elegido !== '2d' && (elegido === '3d' || tarjeta());
   }
-  /** (656) Donde no hay 3D, un mapa se ve en su foto y no en el dibujo, que es de la montaña del valle. `?motor=` y `?valle=2d` sí piden el dibujo. */
-  const conFoto = Boolean(raiz.dataset.mundo) && raiz.dataset.mundo === raiz.dataset.mapa && !/[?&](motor|valle)=/.test(location.search);
+  /** (656) Donde no hay 3D, un mapa se ve en su foto y no en el dibujo, que es de la montaña del valle. `?motor=` y `?valle=2d` sí piden el dibujo, y uno en obra no tiene la suya. */
+  const conFoto = Boolean(raiz.dataset.mundo) && raiz.dataset.mundo === raiz.dataset.mapa && !raiz.hasAttribute('data-obra') && !/[?&](motor|valle)=/.test(location.search);
   if (location.pathname !== '/login' && conFoto && !enTresD()) raiz.dataset.fija = raiz.dataset.espera3d = '';
   if (location.pathname !== '/login' && enTresD()) {
     raiz.dataset.espera3d = '';

@@ -6,6 +6,7 @@ import { caras, COLORES } from './boca-cueva.js';
 import { paseo } from './camina.js';
 import { UA } from './agua.js';
 import { ALZA, bulto, camina, cimiento as asienta, honda, labra, pisoDe } from './cueva-obra.js';
+import { AFUERA } from './cueva-luz.js';
 import { TOMA } from './gestos.js';
 import { U, mate, RUIDO } from './materiales.js';
 import { oso } from './osos.js';
@@ -13,6 +14,8 @@ import { rellanos } from './terreno.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tope } from './util.js';
 
 const { sin, cos, PI, hypot, abs, min, max, floor } = Math;
+/** Qué tan de noche es afuera: adentro, `uNoche` va fijo. */
+const FUERA_N = { value: 0 };
 /** La cueva se arma lejos del valle, donde no llega ningún farol del pueblo. */
 const X = 400, CUANTOS = 12;
 /** Dónde nace cada uno: [x, piso, z, tamaño, cuelga del techo]. Con más de 2 de piso, en una repisa de la pared. Los seis primeros caben enteros en su
@@ -55,7 +58,7 @@ function arma() {
   const u = { uCris: { value: Array.from({ length: CUANTOS }, () => new T.Vector4(X, -50, 0, 0)) }, uCol: { value: Array.from({ length: CUANTOS }, () => new T.Color(0)) }, uLint: { value: new T.Vector4(X, 2, 0, 1) }, uPies: { value: new T.Vector2() }, uEntra: { value: new T.Color() } };
 
   // Las paredes, el piso y lo que cuelga, que cada mapa labra a su modo; luego, las losas del camino.
-  const obra = { az, ANCHA, ALTA, techo, suelo, enPoza, alCamino, NACEN, ANDA, angosta, POZA };
+  const obra = { G, az, ANCHA, ALTA, techo, suelo, enPoza, alCamino, NACEN, ANDA, angosta, POZA };
   labra(m, obra);
   const va = paseo(ANDA, VEL);
   camina(m, obra, va);
@@ -142,14 +145,14 @@ function escena({ hechos, sigue }, estrecha) {
 
   // La cascada por dentro: la misma agua, con la luz del día o de la luna detrás.
   const agua = new T.Mesh(new T.PlaneGeometry(7, 7.4).translate(0, 3, -0.75), new T.ShaderMaterial({
-    uniforms: { ...U, ...UA, ...u },
+    uniforms: { ...U, ...UA, ...u, uFueraN: FUERA_N },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
-    fragmentShader: `varying vec3 vP; uniform vec3 uRio, uRioBajo, uEspuma, uEntra; uniform float uTiempo; ${RUIDO}
+    fragmentShader: `varying vec3 vP; uniform vec3 uRio, uRioBajo, uEspuma, uEntra; uniform float uTiempo, uFueraN; ${RUIDO}
       void main(){ vec2 q = vec2(vP.x*1.05 + sin(vP.y*.5)*.12, vP.y*.30 + uTiempo*2.1);
         float f = ruido(vec2(q.x*2.1, q.y*.55)), g = ruido(vec2(q.x*6.5 + 4., q.y*.9 + uTiempo*.5));
         vec3 c = mix(uRio, uRioBajo, .2 + .4*g); c = mix(c, uEspuma, smoothstep(.48, .70, f)*.86); c = mix(c, uEspuma, smoothstep(.62, .85, g)*.4);
         c = mix(c, uEspuma, smoothstep(.9, .1, vP.y + ruido(vec2(vP.x*2.6, uTiempo*1.7))*.7)*.85);
-        c *= .56 + .20*exp(-dot(vP.xy - vec2(0., 2.7), vP.xy - vec2(0., 2.7))*.16);
+        c *= ${AFUERA.agua}exp(-dot(vP.xy - vec2(0., 2.7), vP.xy - vec2(0., 2.7))*.16);
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -248,9 +251,10 @@ function escena({ hechos, sigue }, estrecha) {
       }
       // Lo que entra por el agua tiene el color de la hora.
       const { uEspuma: es, uRio: ri } = UA;
-      u.uEntra.value.copy(es.value).lerp(ri.value, 0.3).multiplyScalar(1.15);
+      u.uEntra.value.copy(es.value).lerp(ri.value, 0.3).multiplyScalar(mezcla(...AFUERA.entra, FUERA_N.value));
       contra.color.copy(u.uEntra.value);
-      contra.intensity = 1.7;
+      contra.intensity = mezcla(...AFUERA.contra, FUERA_N.value);
+      ambiente.intensity = mezcla(...AFUERA.ambiente, FUERA_N.value);
     },
   };
 }
@@ -311,6 +315,7 @@ export function gruta({ r, cam, alListo }) {
     },
     dibuja() {
       const antes = {}, faro = U.uFaro.value.w;
+      FUERA_N.value = U.uNoche.value;
       for (const k in ADENTRO) { antes[k] = U[k].value; U[k].value = ADENTRO[k]; }
       U.uFaro.value.w = 0;
       U.uTiempo.value = t;

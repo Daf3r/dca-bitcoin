@@ -78,9 +78,10 @@ const conCamino = (x, z, h) => {
 const conC = (x, z) => conCamino(x, z, base(x, z));
 /** Los rellanos: discos planos tallados en la ladera. */
 export const rellanos = {};
-const listaRellanos = [];
-for (const { nombre, p, r, orla, largo, suelto } of trazaRellanos(conC)) {
+const listaRellanos = [], paran = {};
+for (const { nombre, p, r, orla, largo, suelto, para } of trazaRellanos(conC)) {
   rellanos[nombre] = p;
+  paran[nombre] = para; // (661) dónde se detiene «Tú», si no es en el punto del camino que le queda más cerca en planta
   if (!suelto) listaRellanos.push({ p, r, orla, largo });
 }
 const conRellanos = (x, z) => {
@@ -146,9 +147,9 @@ export const pendiente = (x, z) => Math.hypot(altura(x + 0.6, z) - altura(x - 0.
 // ── Hasta dónde llega lo recorrido ──
 /** Metros de camino desde la salida hasta cada punto. */
 export const largos = camino.reduce((l, n, i) => (l.push(i ? l[i - 1] + camino[i - 1].p.distanceTo(n.p) : 0), l), []);
-const junto = ({ x, z }) => camino.reduce((m, n, i) => { const d = Math.hypot(n.p.x - x, n.p.z - z); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1];
+const junto = ({ x, z }, y) => camino.reduce((m, n, i) => { const d = Math.hypot(n.p.x - x, n.p.z - z, y === undefined ? 0 : n.p.y - y); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1];
 /** A cuántos metros de la salida están la cabaña, la torre y la cumbre. */
-export const PARADAS = [0, ...['cabana', 'torre', 'cumbre'].map((k) => largos[junto(rellanos[k])])];
+export const PARADAS = [0, ...['cabana', 'torre', 'cumbre'].map((k) => largos[paran[k] ? junto({ x: paran[k][0], z: paran[k][2] }, paran[k][1]) : junto(rellanos[k])])];
 /** Los metros de camino a la vista hasta `s`, y al revés: los que tapa algo (`OCULTOS`) no se reparten, así que ninguna altitud cae ahí. */
 const visto = (s) => OCULTOS.reduce((q, [a, b]) => q - Math.min(b - a, Math.max(0, s - a)), s), deVisto = (q) => OCULTOS.reduce((s, [a, b]) => (s >= a ? s + b - a : s), q);
 /**

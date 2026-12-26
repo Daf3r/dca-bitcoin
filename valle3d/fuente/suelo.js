@@ -21,15 +21,16 @@ const PIEL = {
   roca: 'max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.12)*smoothstep(1.2, 3., P.y))',
   senda: 'c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));',
   claro: 'smoothstep(.5, .75, sen)',
+  cabeza: '', encima: '', brillo: '', // (661) lo que un mundo pinta encima de todo lo demás, y su luz
 };
 /** `cen`: cumbre; `nieve` y `roca`: a qué altura empiezan; `k`: tamaño de las lascas; `piel`: lo que cambia de PIEL. */
-export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1, piel } = {}) {
+export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, roca = 19.5, k = 1 } = {}) {
   const suya = { ...PIEL, ...piel };
   const n = (v) => Number(v).toFixed(3);
   return mate({ vertexColors: false }, {
     cabezaV: 'attribute vec4 zona; attribute float sendero; varying vec4 vZona; varying float vSendero;',
     vertice: 'vZona = zona; vSendero = sendero;',
-    cabeza: `uniform float uNevada;\n${LASCAS}`,
+    cabeza: `uniform float uNevada;\n${LASCAS}${suya.cabeza}`,
     color: /* glsl */ `
       vec3 P = vMundo; float inc = 1. - nm.y;
       vec2 cen = vec2(${n(cen.x)}, ${n(cen.y)});
@@ -73,10 +74,10 @@ export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1, pi
       float sen = max(vZona.y, 0.)*(1. - nieve);
       ${suya.senda}
       float claro = max(max(roca*.6, nieve), .8*max(smoothstep(.42, .62, are), max(smoothstep(.35, .62, moj), ${suya.claro})));
-      diffuseColor.rgb = c*mix(uTinte, vec3(1.), claro);
+      ${suya.encima}diffuseColor.rgb = c*mix(uTinte, vec3(1.), claro);
       // Al atardecer la luz es muy rosa: el prado y la arena guardan algo de su color.
       float ocaso = 4.*uNoche*(1. - uNoche); diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.90,1.13,.78), vec3(1.,1.06,.72), step(.5, claro)), ocaso*(1. - max(roca, nieve)));`,
-    brillo: `outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*smoothstep(uTu + 1., uTu - 1.5, vSendero)*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
+    brillo: `${suya.brillo}outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*smoothstep(uTu + 1., uTu - 1.5, vSendero)*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
     normal: /* glsl */ `
       float dur = max(roca, nieve*.8);
       nm = normalize(nm + dur*(vec3((g1.x - .5)*1.45, (g1.y - .5)*.5, (g1.y - .5)*.8) + vec3((g2.y - .5)*.42, (g2.x - .5)*.2, (g2.x - .5)*.3)));`,

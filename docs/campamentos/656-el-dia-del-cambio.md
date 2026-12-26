@@ -26,7 +26,7 @@ Cada aparato ya puede escoger el reino, con todas sus fotos, y **quien no escoge
 - **El cambio no corta**: se cierran las nubes, la página nueva se pinta ya debajo de ellas y se abren cuando el valle está puesto (`nubes.js`). Mientras se cierran se va adelantando lo que hará falta. Con «Ninguno», directo; sin red, no se mueve nada y se dice.
 - Las nubes son tres piezas modeladas, una por luz (`valle3d/nubes.json`, `fuente/nubarron.js`), y las tarjetas, dos fotos (`mapas.json`). Las revela `mapas.py`.
 - **Un mapa nuevo es una línea en `static/mapa.js: MAPAS` y su foto**, `mapa-<nombre>.webp`: la tarjeta, la cookie, el servidor y lo que se baja salen de ahí. Lo suyo se busca por su nombre: `valle-3d-<nombre>.js`, `<nombre>.bin` y la carpeta `<nombre>/`. Con ocho mapas, las tarjetas siguen cabiendo.
-- **Uno que aún se está haciendo lleva `obra: true`** en su línea: se ve solo con `?mundo=<nombre>`, no sale en Apariencia y `/api/mapa` lo rechaza. Se quita al terminarlo.
+- **Uno que aún se está haciendo lleva `obra: true`** en su línea: se ve solo con `?mundo=<nombre>`, no sale en Apariencia y `/api/mapa` lo rechaza. Sus fotos son las del valle hasta que tenga las suyas, y sin 3D se ve el dibujo (`data-obra`). Se quita al terminarlo. Hoy, el mundo remendado.
 
 ## Lo que cada mapa retrata distinto
 Las fotos del reino están en `app/static/reino/`, **con el mismo nombre** que las de siempre. Quien pide `foto-vista-dia.webp?v=…` recibe la del mapa de esa versión y, si ahí no hay, la de siempre (`server.py: Libro.send_static_file`). Las del valle no se tocan ni se borran: hacen falta para volver.
@@ -101,6 +101,18 @@ Veintiuna fotos se repitieron **en los dos mapas**, porque a alguien le tapaban 
 - **La medida**: `CARAS=1 node postales.mjs <lista> <carpeta>` dice en cada foto a quién le tapa la cara algo, cuánto y qué. `CARAS=0.12` es más estricto. Lo transparente (chispas, chorros de agua) no lo cuenta: eso se mira.
 - Solo cambia la cámara o el momento de la foto. Las escenas de la app son las mismas.
 
+## Por donde sube «Tú», nada cruzado
+Se midió el camino entero de cada mapa, cada 25 cm y a cinco anchos. Había cuatro cosas mal, ninguna en el valle:
+
+![Antes y después: el toldo, la entrada de la calle y la mano del mundo remendado](../pulido-visual/656/la-calle.webp)
+
+- **El toldo del metro 175**: el tercer puesto del mercado quedaba debajo de la subida y su toldo la atravesaba, a la altura de la barriga de «Tú». Entre la calle y la subida solo caben dos puestos: el verde se quitó y el amarillo se separó del muro. (`reino/casas.js: mercado`)
+- **La entrada de la calle, en el metro 93**: la primera losa colgaba en el aire. Ahora hay dos gradas de lado a lado y su base. (`reino/ladera.js: gradas`)
+- **Los pies**: las losas de la calle son 28 cm más altas que las del prado, y «Tú», el perro y sus huellas iban medio hundidos en ellas. `mundo.js: PISA` dice cuánto más alto se pisa en cada metro; en los otros dos mapas, nada.
+- **La espuma de la cascada** invadía la subida en el metro 179. La caída termina ahora sobre el pasto. (`reino/cascada.js`)
+- **En el mundo remendado**, el dorso de la mano que descansa salía metro y medio por encima del camino y «Tú» la cruzaba con las piernas dentro. El camino va cavado también en ella. (`remiendo/moldes.js`)
+- Ninguna foto enseña de cerca el puesto que se quitó, así que no se repitió ninguna.
+
 ## El río se hundía
 Al sacar las fotos seguidas, la boca del río en la laguna salía cortada, y más cortada en cada una. **Pasaba también en la app, en los dos mapas**: cada vez que el valle se arma otra vez en la misma página (al volver de la película, la tele o el Modo ambiental), `camino.js: rio` hundía el último tramo en la misma lista de puntos con que se hace el terreno. Ahora trabaja sobre una copia. La primera vez se ve como antes.
 
@@ -119,10 +131,10 @@ Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 c
 
 ## Cómo se comprueba
 - `node tests/elegir_mapa.mjs`: las tarjetas (también con ocho mapas y uno en obra), ir y volver, la cookie, qué fotos se piden, la entrada sin sesión, sin red, con «Ninguno», y que las nubes lo tapan todo a cada tamaño.
-- `node tests/cada_opcion_se_ve.mjs`: en cada mapa abre «Mi casa» y «Mi osito», retrata cada opción (la casa, con sus cuatro luces) y comprueba que no hay dos iguales y que cada muestra es del color de su foto. Con las fotos de antes falla en el tejado.
+- `node tests/cada_opcion_se_ve.mjs`: en cada mapa abre «Mi casa» y «Mi osito», retrata cada opción (la casa, con sus cuatro luces) y comprueba que no hay dos iguales, que cada muestra es del color de su foto y que el tejado de siempre se llama como se ve. Recorre toda la lista de mapas: el mundo remendado enseña hoy las fotos del valle y dice «Barro»; el día que tenga las suyas, con el tejado azul, la prueba pedirá el nombre. Con las fotos de antes falla en el tejado.
 - `node tests/un_mapa_en_todas_partes.mjs`: con el 3D encendido, la tele, el Modo ambiental y su pantalla son del mapa que escogió el aparato, con sus fotos y sin bajar nada del otro; una visita ve el de la familia.
 - `node tests/la_foto_fija.mjs`: sin 3D, cada tamaño ve la foto de su hora; ni el dibujo ni un byte del 3D; «Tú» sube con el saldo; la tele y la película van con ella.
-- `node tests/nada_flota.mjs`: armar el valle otra vez en la misma página da las mismas piezas, en los dos mapas.
+- `node tests/nada_flota.mjs`: en los tres mapas, armarlo otra vez en la misma página da las mismas piezas, nada cruza el camino entre uno y tres metros de alto y «Tú» lo pisa por encima. Con el toldo de antes falla.
 - `tests/test_api.py`: cada mapa sirve su foto, lo que no cambia sale de la carpeta de siempre, nada se escapa de ella, y un nombre que no existe da el de la familia.
 - `node valle3d/caras.mjs --todo` en todas las escenas, con el paraguas y los sombreros ya contados: solo queda la fila de la calabiuza, que pasa por delante del músico. La lluvia y la siesta, también en el reino.
 - `node valle3d/movimiento.mjs --reales 1/1` de la lluvia y la siesta: nadie se encima ni salta.

@@ -10,11 +10,12 @@ import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 // Dónde está cada cara, sacado de los modelos: [quién, x, y, z, radio].
-process.env.MUNDO = 'reino';
+const MAPA = process.env.MAPA ?? 'reino', REINO = MAPA === 'reino';
+process.env.MUNDO = MAPA;
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({
-  stdin: { contents: "export { caras } from './reino/gente.js'; export { ANCLAS } from './reino/taller.js'; export { refugios } from './ladera.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+  stdin: { contents: REINO ? "export { caras } from './reino/gente.js'; export { ANCLAS } from './reino/taller.js'; export { refugios } from './ladera.js';" : "export const caras = () => [], refugios = () => {};", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
   write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'rotulos-')), archivo = join(casa, 'm.mjs');
@@ -22,10 +23,10 @@ await writeFile(archivo, outputFiles[0].text);
 const v = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 v.refugios();
-const CARAS = /** @type {[string, number, number, number, number][]} */ ([
+const CARAS = /** @type {[string, number, number, number, number][]} */ (REINO ? [
   ...v.caras().map((/** @type {number[]} */ c, /** @type {number} */ i) => [`vecino ${i + 1}`, ...c, 1.1]), ...v.ANCLAS.gargolas.slice(-2).map(([c]) => [`la gárgola de ${c.map(Math.round)}`, c[0], c[1] + 0.4, c[2] - 1, 1.1]), // las dos con cabeza de oso; las demás son caños
-]);
-assert.ok(CARAS.length === v.caras().length + 2 && v.caras().length > 7, 'las caras de los vecinos y las de piedra');
+] : [['la máscara', 27, 46.4, 8.6, 4.4]]); // (663) en el mundo remendado, la del rey
+assert.ok(!REINO || CARAS.length === v.caras().length + 2 && v.caras().length > 7, 'las caras de los vecinos y las de piedra');
 delete process.env.MUNDO; // de aquí en adelante, el mapa se pide como lo pide una persona
 
 const TALLAS = [[320, 640], [360, 640], [375, 667], [390, 844], [768, 1024], [844, 390], [1100, 700], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]], malos = [];
@@ -39,7 +40,7 @@ try {
       await p.addInitScript(appSinTarjeta);
       // El valle de la app, a la vista de la prueba.
       await p.route('**/paisaje-3d.js*', async (r) => { const q = await r.fetch(), t = await q.text(); assert.ok(t.includes('valle = v;'), 'dónde se guarda el valle'); await r.fulfill({ response: q, body: t.replace('valle = v;', 'valle = globalThis.EL_VALLE = v;') }); });
-      await p.goto(`${s.url}/?mundo=reino`);
+      await p.goto(`${s.url}/?mundo=${MAPA}`);
       await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE && [...document.querySelectorAll('.v3-rotulos > [data-k]')].length > 3);
       await p.waitForTimeout(700); // llegan a su sitio en los primeros cuadros
       const pisan = await p.evaluate((caras) => {
@@ -57,4 +58,4 @@ try {
   }
 } finally { await b.close(); }
 assert.deepEqual(malos, [], 'ningún rótulo pisa una cara');
-console.log(`Los rótulos: en ${TALLAS.length} tamaños y con dos saldos, ninguno pisa las ${CARAS.length} caras del reino.`);
+console.log(`Los rótulos: en ${TALLAS.length} tamaños y con dos saldos, ninguno pisa una cara (${CARAS.length} en la montaña, y las de la cumbre).`);

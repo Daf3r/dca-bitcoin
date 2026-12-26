@@ -9,7 +9,7 @@ import { vistenAeronauta } from './ropa-aeronauta.js';
 import { vistenForasteros } from './ropa-forasteros.js';
 import { vistenCuento } from './ropa-cuento.js';
 import { sueltosMundo } from './gestos-mundo.js';
-import { vistenMundo } from './ropa-mundo.js';
+import { vara as vara_, vistenMundo } from './ropa-mundo.js';
 import { vistenPatria } from './ropa-patria.js';
 import { vistenVecinos } from './ropa-vecinos.js';
 import { tela as deAqui, tintura, traduce } from './tinta.js';
@@ -638,7 +638,7 @@ const VESTIR = {
     gorro(m);
     if (!vara) return;
     m.hueso = FIJO;
-    m.tubo([[21.5, 0, 14.5], [28, 32, 18.5], [34.6, 64, 22.5]], 1.8, '#8a5230', { n: 10, tramos: 6 }).esfera(4.6, '#6f3f20', { x: 35.2, y: 67, z: 22.9, sy: 1.12, n: 14 }).tubo([[33.6, 57, 24], [36.6, 56, 25], [38, 51, 24.6], [37.4, 46, 24]], (t) => 1.3 - 0.5 * t, NARANJA, { n: 6, tramos: 8 });
+    vara_(m);
   },
   panadera(m) {
     base(m, { orejas: 'lado', cejas: false, pestanas: true, boca: 'abierta', pantalon: '#28375a', bota: '#7a3b26', brazos: [-1, 1].map((l) => ({ manga: '#178489', largo: 0.45, codo: [28 * l, 32, 8], mano: [24.5 * l, 21.5, 16], dedos: [-0.35 * l, -0.1, 0.93], palma: [-0.9 * l, 0.45, 0], cierra: 0.42 })) }, () => {

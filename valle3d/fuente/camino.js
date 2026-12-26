@@ -1,6 +1,7 @@
 // Las piezas con que se arma una ladera, sea la montaña que sea: una cinta con su perfil, el río con su salto y su poza, rellanos, puentes, ventanas, banderas,
 // la cabaña, y lo que brilla. Lo que cada mundo levanta con ellas está en `ladera.js`.
 import * as T from 'three';
+import { LUZ_PROPIA } from './luz-propia.js';
 import { LUZ, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { altura, rellanos, rioAlto, rioBajo, arroyo, AGUA } from './terreno.js';
 import { Modelo, mezcla, paso, semilla } from './util.js';
@@ -48,7 +49,7 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uNocheC, uCuerda: { value: cuerda } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uPaseo; varying vec3 vMundo; varying float vAz;').replace('#include <fog_vertex>', 'vec4 mm = vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmm = instanceMatrix*mm;\n#endif\nvMundo = (modelMatrix*mm).xyz; vAz = fract(sin(floor((vMundo.x - uPaseo*step(200., vMundo.z))*.7)*12.9 + floor(vMundo.z*.5)*7.3)*437.5);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; varying float vAz; uniform vec3 uNocheC, uLuz; uniform float uCuerda; ${NIEBLA} ${LUZ}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; varying float vAz; uniform vec3 uNocheC, uLuz; uniform float uCuerda; ${NIEBLA} ${LUZ}${LUZ_PROPIA.cabeza}`)
       .replace('#include <opaque_fragment>', `float en = smoothstep(vAz*.5, vAz*.5 + .35, uFaroles);
         // Lo que de día es claro (faroles, vitrales) conserva su color al encenderse; el vidrio oscuro se vuelve ámbar.
         vec3 enc = uNocheC*(.86 + .14*vAz); float claro = 1.;
@@ -56,7 +57,7 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
           claro = smoothstep(.42, .62, max(vColor.r, vColor.g)); enc = mix(enc, vColor.rgb*vec3(1.35, 1.02, .62)*1.1, claro);
         #endif
         if (uCuerda > -.5) en *= prendido(vMundo, claro, vAz)*(1. - uCuerda*uPueblo.w); // (533) las bombillas de colores van con la corriente
-        outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35)*mix(vec3(1.), vec3(.24,.28,.42), uNoche), enc, en); // de noche, apagado es oscuro
+        outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35)*mix(vec3(1.), vec3(.24,.28,.42), uNoche), enc, en); // de noche, apagado es oscuro${LUZ_PROPIA.color}
         #include <opaque_fragment>
         gl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };
@@ -258,7 +259,7 @@ export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
 }
 /** Banderas que ondean: el paño se mueve en el sombreador; el mástil está quieto. `luz`: de noche, cada bandera izada se alumbra desde el pie. */
 export const NARANJA = '#ff8420';
-export function banderas(b, { luz = false } = {}) {
+export function banderas(b, { luz = false, hasta = [22, 42] } = {}) {
   const m = new Modelo(), p = new Modelo();
   const NX = 12, w = 3.15, h = 1.85, tela = new T.PlaneGeometry(w, h, NX, 6).translate(w / 2, 0, 0);
   // El corte en cola de golondrina.
@@ -287,9 +288,10 @@ export function banderas(b, { luz = false } = {}) {
     const d = b.map((k) => [px.getX(i) - k[0], Math.abs(px.getY(i) - k[1] - k[3])]).filter(([dx, dy]) => dx > -0.1 && dx < 6 && dy < 3).map(([dx]) => dx);
     hu.setX(i, Math.min(...d));
   }
+  const CUAL = `position.y < ${hasta[0]}. ? uIza.x : position.y < ${hasta[1]}. ? uIza.y : uIza.z`; // de qué campamento es: `hasta`, lo más alto que llega la de cada uno
   const pano = new T.Mesh(g, mate({ side: T.DoubleSide }, {
     cabezaV: `attribute float hueso; uniform vec3 uIza;${luz ? ' varying float vIza;' : ''}`, ...(luz && { cabeza: 'varying float vIza;', brillo: 'outgoingLight += diffuseColor.rgb*vec3(1.,.80,.58)*uNoche*vIza*.85;' }),
-    vertice: `${luz ? 'vIza = position.y < 22. ? uIza.x : position.y < 42. ? uIza.y : uIza.z; ' : ''}float fb = hueso; float on = sin(fb*2.1 - uTiempo*3.1 + position.y*.5 + position.x*.05); transformed.z += on*.17*fb*.55; transformed.y += sin(fb*1.3 - uTiempo*2.2)*.05*fb - fb*fb*.012; float iza = position.y < 22. ? uIza.x : position.y < 42. ? uIza.y : uIza.z; transformed.x -= fb*(1. - smoothstep(0., .5, iza)); transformed.y -= (1. - iza)*4.6;`, // (484) sin izar, plegada al pie del asta
+    vertice: `${luz ? `vIza = ${CUAL}; ` : ''}float fb = hueso; float on = sin(fb*2.1 - uTiempo*3.1 + position.y*.5 + position.x*.05); transformed.z += on*.17*fb*.55; transformed.y += sin(fb*1.3 - uTiempo*2.2)*.05*fb - fb*fb*.012; float iza = ${CUAL}; transformed.x -= fb*(1. - smoothstep(0., .5, iza)); transformed.y -= (1. - iza)*4.6;`, // (484) sin izar, plegada al pie del asta
     normal: 'nm = normalize(nm + vec3(cos(vMundo.x*2.1 - uTiempo*3.1)*.35, 0., 0.));',
   }));
   pano.userData.entera = true; // se dobla al ondear: con menos cortes, el bordado se saldría del paño (detalle.js)

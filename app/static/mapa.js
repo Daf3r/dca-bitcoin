@@ -7,6 +7,7 @@
 export const MAPAS = [
   { id: 'valle', nombre: 'El valle de siempre' },
   { id: 'reino', nombre: 'El reino de la montaña' },
+  { id: 'remiendo', nombre: 'El mundo remendado', obra: true },
 ];
 /** Los que se pueden escoger. */
 export const LISTOS = MAPAS.filter((m) => !m.obra);

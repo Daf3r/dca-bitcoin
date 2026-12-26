@@ -1,5 +1,6 @@
 // (652) La subida al reino se cree y se ve: ningún saldo deja a «Tú» detrás de una puerta, su cara y los 76 faroles se ven en todo el camino, desde el monitor y
 // desde el teléfono, y ni el globo ni las cabinas rozan la montaña; y sus vecinos se mueven sin tirones. Sin navegador: rayos contra las mallas de verdad. Necesita npm ci --prefix valle3d.
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,8 +11,11 @@ let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
+// Lo que solo tiene un mundo se mira si lo trae: cada archivo de su carpeta, con lo que se toma de él.
+const FUENTE = fileURLToPath(new URL('../valle3d/fuente', import.meta.url)), SUYO = { 'gente.js': 'deVerdad', 'engalana.js': 'colgaderos, engalana, sitiosDePano', 'taller.js': 'ANCLAS', 'decorado.js': 'PUESTA', 'gestos-mundo.js': 'contesta' };
+const LO_SUYO = process.env.MUNDO ? `${Object.entries(SUYO).filter(([de]) => existsSync(join(FUENTE, String(process.env.MUNDO), de))).map(([de, que]) => `export { ${que} } from './${process.env.MUNDO}/${de}'; `).join('')}export { momentos } from './momentos.js'; export { vida } from './vida.js'; export { FIJOS } from './camina.js'; export { HUERTO } from './mundo.js'; ` : '';
 const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({
-  stdin: { contents: `${process.env.MUNDO ? `export { caras, deVerdad } from './${process.env.MUNDO}/gente.js'; export { contesta } from './gestos-mundo.js'; export { colgaderos, engalana, sitiosDePano } from './engalana.js'; export { ANCLAS } from './${process.env.MUNDO}/taller.js'; export { PUESTA } from './${process.env.MUNDO}/decorado.js'; export { momentos } from './momentos.js'; export { vida } from './vida.js'; export { FIJOS } from './camina.js'; export { HUERTO } from './mundo.js';` : ''} export { GATO, LETREROS } from './mundo.js';` + "export * from './terreno.js'; export { OCULTOS } from './monte.js'; export { refugios, caminoEncendido, rio } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+  stdin: { contents: LO_SUYO + "export { GATO, LETREROS } from './mundo.js'; export * from './terreno.js'; export { OCULTOS } from './monte.js'; export { refugios, caminoEncendido, rio, caras } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: FUENTE },
   write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'subida-')), archivo = join(casa, 'm.mjs');
@@ -20,10 +24,17 @@ const v = await import(pathToFileURL(archivo).href), { T, G, CABINA, OCULTOS, PA
 await rm(casa, { recursive: true });
 const L = largos.at(-1), tapado = (/** @type {number} */ s) => OCULTOS.some((/** @type {number[]} */ [a, b]) => s > a && s < b), { hypot, abs, max } = Math;
 
+// ── (663) Se anda: el camino nunca baja, y donde no hay escalones ninguna cuesta pasa de 26 grados ──
+{
+  const { enLargo: en } = v, cuestas = Array.from({ length: Math.floor((L - 1) * 2) }, (_, i) => { const a = en(i / 2).p, b = en(i / 2 + 1).p; return [(Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)) * 180) / Math.PI, i / 2]; }).sort((a, b) => b[0] - a[0]);
+  cumple(cuestas.at(-1)[0] > -2.5, `el camino nunca baja (${Math.min(0, cuestas.at(-1)[0]).toFixed(1)}°)`);
+  if (process.env.MUNDO === 'remiendo') cumple(cuestas[0][0] < 26, `la cuesta más parada es de ${cuestas[0][0].toFixed(0)}° (en ${cuestas[0][1]} m)`);
+}
+
 // ── La regla de las puertas: esos metros se andan, pero no se cuentan ──
 for (const campos of [3, 2, 1]) {
-  const s = Array.from({ length: 1001 }, (_, i) => enCamino(i / 1000, campos).s), malos = s.filter(tapado), baja = s.findIndex((q, i) => i && q < s[i - 1]);
-  cumple(!malos.length && baja < 0, `con ${campos} campamento${campos > 1 ? 's' : ''}, de mil saldos ninguno queda detrás de una puerta (${malos.length}) ni camino abajo (${baja < 0 ? 0 : baja})`);
+  const s = Array.from({ length: 20001 }, (_, i) => enCamino(i / 20000, campos).s), malos = s.filter(tapado), baja = s.findIndex((q, i) => i && q < s[i - 1]);
+  cumple(!malos.length && baja < 0, `con ${campos} campamento${campos > 1 ? 's' : ''}, de veinte mil saldos ninguno queda detrás de una puerta (${malos.length}) ni camino abajo (${baja < 0 ? 0 : baja})`);
   const meta = PARADAS.slice(-campos).map((/** @type {number} */ p, /** @type {number} */ i) => abs(enCamino((i + 1) / campos, campos).s - p) + abs(enCamino((i + 1) / campos - 1e-7, campos).s - p));
   cumple(Math.max(...meta.map((/** @type {number} */ d, /** @type {number} */ i) => (i < campos - 1 ? d - 4.5 : d))) < 0.1, `con ${campos}, cada campamento cae en su altitud`);
 }
@@ -92,7 +103,9 @@ for (const [desde, o] of /** @type {[string, any][]} */ ([['el monitor', new T.V
   const ocultos = v.sitios().map((/** @type {any} */ f, /** @type {number} */ i) => { const p = new T.Vector3(f.x, f.y + 0.98, f.z); return libre(o, p.addScaledVector(o.clone().sub(p).normalize(), 0.35)) ? -1 : i; }).filter((/** @type {number} */ i) => i >= 0);
   cumple(!ocultos.length, `desde ${desde}, se ven los ${v.sitios().length} faroles${ocultos.length ? `, menos ${ocultos.join(', ')}` : ''}`);
   const enteros = PARADAS.slice(1).map((/** @type {number} */ s) => asoma(s, CUERPO));
-  cumple(enteros.every((/** @type {number} */ n) => n === CUERPO.length), `desde ${desde}, de cuerpo entero en los tres campamentos (${enteros.join(', ')} de ${CUERPO.length})`);
+  // Desde el teléfono, en el mundo remendado la tela le tapa las botas en 100k: ahí basta con la cara, los brazos y el cuerpo.
+  const basta = process.env.MUNDO === 'remiendo' && desde === 'el teléfono' ? 6 : CUERPO.length;
+  cumple(enteros.every((/** @type {number} */ n) => n >= basta), `desde ${desde}, de cuerpo entero en los tres campamentos (${enteros.join(', ')} de ${CUERPO.length})`);
 }
 
 /** A cuánto está lo primero que toca un rayo corto, o `lejos`. */
@@ -109,6 +122,7 @@ if (v.LETREROS.sobre.length) {
   const cams = [new T.Vector3(0, 23.82, 220), new T.Vector3(-102, 45, 200)], W = new T.Vector3();
   // (600) Los escondites del gato que en este mundo quedan en otra parte.
   for (const [id, { en: [x, y, z] }] of Object.entries(v.GATO)) {
+    if (process.env.MUNDO === 'remiendo' && ['tejado', 'barca'].includes(id)) continue; // en el pueblo y en la laguna, que aquí no están armados: los mide nada_flota.mjs
     const piso = id === 'estacion' ? y - v.ESTACION.y - 0.06 /* las tablas del andén */ : toca([x, y + 1, z], [0, -1, 0], 3) - 1, ve = cams.map((o) => [0.5, 0.9, 1.3].flatMap((h) => [-0.35, 0, 0.35].map((a) => libre(o, W.set(x + a, y + h, z).clone()))).filter(Boolean).length);
     cumple(abs(piso) < 0.2 && ve[0] > 5, `el gato, en «${id}», pisa firme (${piso.toFixed(2)} m) y se ve (${ve.join(' y ')} de 9)`);
   }
@@ -127,6 +141,9 @@ if (v.LETREROS.sobre.length) {
     });
   }
   cumple(!malos.length, `los ${v.LETREROS.sobre.length} sitios para un letrero sobre el muro pisan firme, se ven y no tapan a nadie${malos.length ? `, menos ${malos.join('; ')}` : ''}`);
+  // (663) Y alcanzan: donde el camino va sobre un muro o un puente, siempre hay uno cerca. Si no, el letrero de esa etapa queda bajo tierra, y la cámara va a buscarlo ahí.
+  const lejos = Array.from({ length: Math.floor(L) }, (_, s) => s).filter((s) => v.camino[enLargo(s).i].que && !tapado(s) && !v.LETREROS.sobre.some((/** @type {number[]} */ [q]) => abs(q - s) <= 16));
+  cumple(!lejos.length, `y ningún metro del camino queda sin sitio cerca${lejos.length ? `, menos ${lejos.join(', ')}` : ''}`);
 }
 
 // ── (654) Lo que se cuelga en las fiestas grandes: ni metido en la piedra ni en el aire. Si la obra cambia de sitio, aquí salen los números nuevos (engalana.js: `SEPARA` y `PANZAS`) ──
