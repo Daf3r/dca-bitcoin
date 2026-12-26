@@ -42,6 +42,8 @@ Medido con `node valle3d/peso-mundo.mjs`, a 1920 × 1080 y sin tarjeta gráfica.
 | El valle, lo más lleno (Nochebuena) | 271 y 4.45 M | 285 y 4.46 M | 200 y 3.78 M |
 | El reino, lo más lleno (Nochebuena) | 266 y 4.49 M | 280 y 4.51 M | 211 y 4.08 M |
 
+Con los tres hermanos saludando, la toma más abierta de cinco medidas pide 223 llamadas y 2.77 M de triángulos; la portada, en ese mismo rato, 286 y 3.35 M.
+
 El primer letrero llevaba 28 mil triángulos, casi todos en el pasto del pie y en las tejas; ahora son 6 mil.
 
 ## Dónde está
