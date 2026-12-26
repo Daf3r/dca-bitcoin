@@ -9,7 +9,7 @@ Nadie se mudó: cada casa tiene la misma planta, la misma puerta y los mismos ve
 
 | Cómo cambia | Dónde se escribe | Qué es |
 |---|---|---|
-| **De forma** | `reino/aldea.js` | Las casas, los techos, el campanario, el kiosco, el cuartel, el palomar, las dos torrecitas de la escuela y la torre de la biblioteca |
+| **De forma** | `pizarra.js` y `reino/aldea.js` | Las casas, los techos, el campanario, el kiosco, el cuartel, el palomar, las dos torrecitas de la escuela y la torre de la biblioteca |
 | | `reino/ribera.js` | Los postes de los letreros, el sendero de losas, los pebeteros y el arco de las campanas |
 | | `reino/flora.js` | Cipreses en vez de palmeras, y espliego en vez de magueyes |
 | **De color** | `reino/tintes.js` | Todo lo demás: plaza, tren, faro, teleférico, laguna, tiendas, obras y ropa |
