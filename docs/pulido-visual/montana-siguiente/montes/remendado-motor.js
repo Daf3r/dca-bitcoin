@@ -1,5 +1,6 @@
 // ── Lo que se estira y lo que cuelga. Este texto entra en gestos.js. Huesos de más, del 17 en adelante: nueve por brazo y cinco para la capa. Cada punto
 // de la malla obedece a tres seguidos (una curva cuadrática): por eso el brazo se dobla parejo y la capa no se quiebra. ──
+// Al pasarlo a la app: `main` ya usa el hueso 17 para la falda, así que aquí DESDE sería 18 (y CAPA y los 20 a 50 de `hueso` siguen igual).
 const NB = 9, NC = 5, DESDE = 17, enC = (k, n) => (k - 0.5) / (n - 2), ARRIBA = new T.Vector3(0, 1, 0);
 /** En `hueso`: 20 a 30, el brazo izquierdo de punta a punta; 30 a 40, el derecho; 40 a 50, la capa de arriba abajo. */
 export function reparteDeMas(v, si, sw, i) {

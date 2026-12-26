@@ -53,8 +53,8 @@ const OSOS = [
 ];
 const GESTOS = [
   pares([
-    ['monta = 0 } = {}) => {', 'monta = 0, sienta = 0, viento = 0, alarga = null, vuela: flota = 0 } = {}) => {'],
-    ['      // En una sola pata: el peso se va a la otra.', "      if (sienta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * sienta, 0, 0.2 * l * sienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * sienta, 0, 0); }\n      if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }\n      // En una sola pata: el peso se va a la otra."],
+    ['monta = 0 } = {}) => {', 'monta = 0, sienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0 } = {}) => {'],
+    ['      // En una sola pata: el peso se va a la otra.', "      if (sienta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * sienta, 0, 0.2 * l * sienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * sienta, 0, 0); }\n      b[0].rotation.z = Math.PI * voltea;\n      if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }\n      // En una sola pata: el peso se va a la otra."],
     ['      rodea(a.meta);\n      llega(a);', '      rodea(a.meta);\n      if (a.tiras) a.tiras.alarga(alarga && alarga.lado === (a.l < 0 ? 0 : 1) ? alarga : null, a, dy);\n      llega(a);\n      a.tiras?.sigue(a, E, W, dy);'],
     ['  const [zurdo, diestro] = brazos;', '  const [zurdo, diestro] = brazos;\n  if (art.demas) for (const a of brazos) if (art.brazos[a.l < 0 ? 0 : 1].elastico) { a.giro0 = art.brazos[a.l < 0 ? 0 : 1].giro; a.tiras = brazoLargo(a, b, dy); }\n  const capa = art.demas ? capaQueCuelga(b) : null;'],
     ['    ca.position.y = base[2].y + res * 0.35', '    capa?.(t + fase, { anda, viento, gira: cu.rotation.y, cae: sal });\n    ca.position.y = base[2].y + res * 0.35'],

@@ -487,7 +487,7 @@ const CAPA_H = '#b5202c', CAPA_HO = '#6f141d', AZ_H = '#27508c', AZ_HO = '#17345
 /** El cuello alto de la capa: se abre detrás de la cabeza y acaba en dos puntas. Va con el cuerpo y deja sitio para voltear. */
 function cuelloH(m) {
   const A0 = 0.86, f = (u, v, k = 0) => {
-    const a = mezcla(A0, 6.2832 - A0, u), c = Math.abs(u - 0.5) * 2, alto = mezcla(22, 40, paso(0.25, 0.86, c) ** 1.3) * (1 - 0.9 * paso(0.9, 1, c)), y = 48 + alto * v, r = mezcla(20.5, 39.6 + 2 * paso(0.4, 0.86, c), v ** 0.4) + k;
+    const a = mezcla(A0, 6.2832 - A0, u), c = Math.abs(u - 0.5) * 2, alto = mezcla(22, 40, paso(0.25, 0.86, c) ** 1.3) * (1 - 0.9 * paso(0.9, 1, c)), y = 44 + (alto + 4) * v, r = mezcla(20.5, 43 + 1.4 * paso(0.4, 0.86, c), v ** 0.3) + k;
     return [Math.sin(a) * r, y, Math.cos(a) * r * 0.93 - 1.5];
   };
   m.pon(sabana(44, 8, (u, v) => f(1 - u, v)), CAPA_H).pon(sabana(44, 8, (u, v) => f(u, v, -1.3)), '#d8433f');
@@ -545,7 +545,7 @@ Object.assign(VESTIR, {
     const B = { manga: AZ_H, largo: 0.94, placas: (p) => { for (const y of [-4.4, -1.6, 1.2]) p(0.8, [[6.2, y - 1.3], [7.5, y - 0.8], [7.5, y + 0.8], [6.2, y + 1.3]], '#7a4a2a', 'codo'); } };
     base(m, { cola: false, pestanas: true, cejas: false, sinMechones: true, bota: '#5b3a24', suela: '#2f1c10', brazos: [B, { ...B }] }, () => {
       prenda(m, AZ_H, 24);
-      falda(m, AZ_H, { r: 26.5, capas: [[9, 1.5, AZ_HO]] });
+      falda(m, AZ_H, { r: 28.6, capas: [[9, 1.5, AZ_HO]] });
       // La túnica cruzada, con su orilla, el fajín y los cintos.
       for (const l of [-1, 1]) cinta(m, [[0.86 * l, 47], [0.42 * l, 39], [-0.08 * l, 30], [-0.3 * l, 24.4]], 1.7, l > 0 ? '#3f6fae' : AZ_HO, l > 0 ? 0.75 : 0.5);
       faja(m, 19.6, 26.4, 1.7, '#8a2f35');
