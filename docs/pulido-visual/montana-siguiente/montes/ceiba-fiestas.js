@@ -103,8 +103,8 @@ function telar(m, lu, q) {
 /** Un foco que se enciende cuando le toca la campanada `k`; y el destello de cada una. */
 const foco = (m, x, y, z, r, c, k) => { con(m, 6 + k / 100, () => m.pon(new T.OctahedronGeometry(r, 0), c, { x, y, z })); };
 /*GOLPES*/
-/** La estrella de la copa es la flor de la cumbre, con cinco rayos de oro por detrás. */
-const florEstrella = (x) => { const o = rellanos.cumbre, q = [o.x + 1.6, o.y + 3.4, o.z - 5.4]; estrella(x.oro, 5.3, 2.25, 0.7, { x: q[0], y: q[1], z: q[2] }); x.halos.push([q[0], q[1], q[2] + 4, 8.6]); x.rayos.push([q[0], q[1] + 1, q[2] + 6, 7]); };
+/** La estrella de la copa va adentro de la flor de la cumbre, que del 1 de diciembre al 6 de enero está abierta de día y de noche. */
+const florEstrella = (x) => { const o = rellanos.cumbre, q = [o.x + 1.6, o.y + 4.5, o.z - 1.1]; estrella(x.oro, 3.5, 1.5, 0.95, { x: q[0], y: q[1], z: q[2] }); x.halos.push([q[0], q[1], q[2] + 1, 7.6]); x.rayos.push([q[0], q[1] + 0.6, q[2] + 2, 6]); };
 /** La casa del algodón: luces por el alero. */
 const enLaCasa = (f) => { const o = rellanos.cabana, X = o.x - 0.7, Y = o.y + 0.1, Z = o.z - 1.1; let i = 0; for (const l of [-1, 1]) for (let k = 0; k <= 6; k++) { const u = k / 6, a = l * (0.2 + u * 2.7), b = 5.5 - u * 2.95, c = 2.35; f(X + (a * Math.cos(0.16) + c * Math.sin(0.16)) * 1.36, Y + b * 1.36, Z + (c * Math.cos(0.16) - a * Math.sin(0.16)) * 1.36, i++); } };
 /** El árbol de la plaza, a la manera de los telares: seis canastos teñidos de verde, uno sobre otro, colmados de algodón, con sus borlas. Va en el sitio, con el alto y con la estrella del de siempre. */
@@ -138,7 +138,7 @@ const ARMA = {
   // Navidad: la copa se nieva de algodón, que es la única nieve de este valle; luces por toda la copa, nidos de luz colgados como esferas y la flor de la cumbre hecha estrella.
   navidad(m, lu, x, { nuevo }) {
     const L = ['#ffe2a0', '#ffe2a0', '#ff5a44', '#ffe2a0', '#5fd07f', '#ffe2a0', '#6fc0ff']; porLaCopa([0.1, 0.36, 0.62, 0.9], 1.5, (a, b, c, i, j) => lu.push([a, b, c, 0.3, L[(i + j * 3) % 7], 6.5]));
-    { const az = semilla(12); let i = 0; for (let k = 0; k < 900 && i < 84; k++) { const a = mezcla(-14, 92, az()), e = borde_(a); if (!e) continue; const b = mezcla(e[0], e[1], 0.35 + 0.65 * az()), c = frenteC(a, b); if (c === null || tapa_(a, b, c, 1.2)) continue; algodon(m, a, b + 0.4, c - 0.2, 1.1 + az() * 0.9, i++); } }
+    { const az = semilla(12); let i = 0; for (let k = 0; k < 2400 && i < 140; k++) { const a = mezcla(-14, 92, az()), e = borde_(a); if (!e) continue; const b = mezcla(e[0], e[1], 0.3 + 0.7 * az()), c = frenteC(a, b); if (c === null || tapa_(a, b, c, 1.2)) continue; algodon(m, a, b + 0.35, c - 0.35, 1.15 + az() * 1.15, i++); } }
     const N = ['#e0402f', '#f8c648', '#2f9a5e', '#fff6e6', '#3a78d8']; if (!nuevo) porCuelgan(([a, b, c], l, i, k) => nidoDeLuz(m, lu, a, b, c, l * (k === 'T' ? 0.16 : 0.3) + (i % 3) * 1.1, k === 'T' ? 0.95 + (i % 2) * 0.2 : 1.1 + (i % 3) * 0.18, N[i % 5], i % 2 ? '#f8c648' : '#fff6e6'));
     porLasRampas(1.1, (a, b, c, i) => lu.push([a, b, c, 0.13, L[(i * 2) % 7], 6])); porLosLomos(1.5, (a, b, c, i) => lu.push([a, b, c, 0.22, L[(i + 2) % 7], 6])); enLaCasa((a, b, c, i) => lu.push([a, b, c, 0.17, i % 2 ? '#ff5a44' : '#ffe2a0', 6]));
     if (nuevo) { const [o, p] = vainas(m); x.grupo.push(o); x.golpes.push(...p); }

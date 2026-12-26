@@ -23,7 +23,7 @@ function copaEnCojines(G, { B, l: PISOS }, { hojas = 3600, atras = 1000 } = {}) 
     pinta(i, x, y, z, nn.x, nn.y, nn.z, 0.1 + (az() - 0.5) * 0.3).multiplyScalar(mezcla(0.74, 1, paso(0, 1.1, h))); const N1 = v.clone(); a1.set(0, 1, 0).cross(nn); if (a1.lengthSq() < 0.01) a1.set(1, 0, 0); a1.normalize(); a2.crossVectors(nn, a1); const g0 = az() * ARO, s = (0.9 + az() * 0.65) * (detras ? 1.5 : 1);
     for (let j = 0; j < 5; j++) {
       const a = g0 + (j / 5) * ARO, L = s * (1.15 + az() * 0.5), W = s * 0.38; dir.copy(nn).multiplyScalar(0.6).addScaledVector(a1, Math.cos(a) * 0.8).addScaledVector(a2, Math.sin(a) * 0.8); dir.y -= 0.12; dir.normalize(); w.crossVectors(dir, nn).normalize();
-      const e0 = P2.length / 3; for (const [f1, l, e] of [[-0.1, 0, 0.72], [0.5, 1, 1], [0.5, -1, 0.92], [1, 0, 1.18]]) { P2.push(x + dir.x * L * f1 + w.x * W * l, y + dir.y * L * f1 + w.y * W * l - f1 * f1 * 0.22, z + dir.z * L * f1 + w.z * W * l); C2.push(k.r * e, k.g * e, k.b * e); N2.push(N1.x * 0.85 + dir.x * 0.25, N1.y * 0.85 + dir.y * 0.25, N1.z * 0.85 + dir.z * 0.25); D2.push(1, 0, 0, 1); }
+      const e0 = P2.length / 3; for (const [f1, l, e] of [[-0.1, 0, 0.72], [0.5, 1, 1], [0.5, -1, 0.92], [1, 0, 1.18]]) { P2.push(x + dir.x * L * f1 + w.x * W * l, y + dir.y * L * f1 + w.y * W * l - f1 * f1 * 0.22, z + dir.z * L * f1 + w.z * W * l); C2.push(k.r * e, k.g * e, k.b * e); N2.push(N1.x * 0.85 + dir.x * 0.25, N1.y * 0.85 + dir.y * 0.25, N1.z * 0.85 + dir.z * 0.25); D2.push(1, 1, 0, 1); }
       const cara = dir.clone().multiplyScalar(-1).cross(w).dot(ojo); I2.push(...(cara > 0 ? [e0, e0 + 1, e0 + 2, e0 + 1, e0 + 3, e0 + 2] : [e0, e0 + 2, e0 + 1, e0 + 1, e0 + 2, e0 + 3]));
     }
   }
