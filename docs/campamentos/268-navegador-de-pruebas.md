@@ -6,6 +6,7 @@ En los ejecutores Ubuntu 24.04 de GitHub, la instalación de Chromium se detení
 
 - **Chromium.** La versión de Playwright fijada por el proyecto simula la instalación con `install-deps --dry-run chromium`. Si faltan paquetes, se verifica la lista completa, su cantidad y el formato de cada nombre antes de pasar argumentos individuales a APT. Tras instalarlos se repite la comprobación. Solo entonces se instala el navegador.
 - **PDF.** Si faltan `pdfinfo` o `pdftotext`, se instala `poppler-utils` con el mismo catálogo.
+- **Espejo lento.** El 26 dic 2026 el espejo de Azure repartió a 25 kB/s: sin fallar, dejó un trabajo sin tiempo para sus pruebas. Lo que se descarga lleva un plazo (60 s el catálogo, 120 s los paquetes); si no alcanza, se sigue con los otros espejos de la imagen, sin perder lo ya bajado.
 - **Errores.** Un fallo de actualización, una lista inesperada, un paquete pendiente o una descarga fallida interrumpen la prueba. Al actualizar Playwright hay que contrastar el formato de la lista si cambia.
 
 Se comprobaron la sintaxis de Bash y 15 escenarios aislados de instalación. También se ejecutó la CLI real de Playwright 1.63 con APT simulado y descarga en seco. En los dos YAML solo cambian las seis invocaciones de preparación. Se mantienen los eventos, los permisos, los trabajos y sus límites. En la ejecución 49200752880 de GitHub, la prueba de accesibilidad instaló las 19 dependencias pendientes y terminó sin infracciones en claro y oscuro.
