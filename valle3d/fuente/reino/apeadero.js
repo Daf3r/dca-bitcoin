@@ -83,6 +83,9 @@ export function obraDelApeadero(m, v, az, { ANDEN, HAMACA, arena, orillaEn }) {
     for (let i = 0; i < 9; i++) for (const s of [-1, 1]) for (let f = 0; f < 3; f++) sillar(m, 0.34, 0.5, 1.0, f === 2 ? '#7f7a66' : tono2(az), { x: s * 0.92, y: alto - 0.38 - f * 0.52, z: -2.6 + i * 1.03 + (f % 2) * 0.2, r: 0.05 });
     for (let f = 0; f < 3; f++) for (const s of [-1, 1]) sillar(m, f % 2 ? (s < 0 ? 1.3 : 0.84) : s < 0 ? 0.84 : 1.3, 0.5, 0.4, f === 2 ? '#7f7a66' : tono2(az), { x: (f % 2 ? (s < 0 ? -0.43 : 0.66) : s < 0 ? -0.66 : 0.43), y: alto - 0.38 - f * 0.52, z: fin - 0.02, r: 0.05 });
     for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const w = i % 2 === (s < 0 ? 0 : 1) ? 1.42 : 0.84; sillar(m, w, 0.22, 0.74, ['#d8ccb0', '#c3b596', '#e2d8c0', '#b9ab8d'][floor(az() * 4)], { x: s * (1.15 - w / 2), y: alto - 0.06, z: -2.7 + i * 0.77, r: 0.045 }); }
+    // Nace de la arena: el testero cerrado y dos gradas, medio enterradas.
+    for (const s of [-1, 1]) sillar(m, 1.12, 0.6, 0.34, SILLAR[s < 0 ? 1 : 0], { x: s * 0.57, y: alto - 0.44, z: -2.96, r: 0.05 });
+    [[2.6, 0.86, 3.5, 0.2], [3.1, 0.6, 4.1, 0.07]].forEach(([w, d, a, q], i) => { for (const s of [-1, 1]) sillar(m, w * (s < 0 === !i ? 0.58 : 0.42) - 0.03, 0.5, d, [SILLAR[2], SILLAR[0], SILLAR[1]][(i + (s > 0)) % 3], { x: s < 0 === !i ? (s * w * 0.42) / 2 : (s * w * 0.58) / 2, y: arena(x - 0.1 * a, z - a) + q - 0.25, z: -a, r: 0.06 }); });
     for (const s of [-1, 1]) m.cil(0.2, 0.26, 0.62, SILLAR[3], { x: s * 0.8, y: alto + 0.3, z: fin - 0.6, n: 9 }).esfera(0.24, SILLAR[1], { x: s * 0.8, y: alto + 0.62, z: fin - 0.6, n: 8, sy: 0.6 }).pon(new T.TorusGeometry(0.15, 0.03, 5, 12), ORO, { x: s * 0.8, y: alto + 0.26, z: fin - 0.34 });
   });
   // Al pie de los cipreses, matas y espliego.
