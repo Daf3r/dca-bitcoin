@@ -206,6 +206,46 @@ mata(0, 44, 0, 19); mata(0, 78, 0, 18.4); for (const l of [-1, 1]) { mata(14.6 *
     });
     return malla(m);
   },
+  // ── Lo de las fiestas: poco peso, que en Navidad el valle ya va cargado ──
+  /** Las esferas que los oseznos le cuelgan a los cuernos (su molde: cuernosR). Va en las medidas de la cabeza. */
+  esferasR() {
+    const m = new Modelo(), C = [['#b3201c', '#f0564a'], ['#2f6fb0', '#7fb6ee'], ['#c98a1c', '#ffd868']];
+    for (const l of [-1, 1]) [[22.4, 114, 25.4, 5], [27.6, 131, 15, 5.4], [26.6, 144.6, 0.4, 4.6]].forEach(([x, y, z, r], i) => {
+      const X = (x + 2.6) * l, Z = z + 1.4; m.torno([[3.9, -0.6], [4.6, 0], [3.9, 0.6]], '#e9dcc0', { x: x * l, y: y - 0.4, z: Z, rx: 0.4, n: 12 }).cil(0.5, 0.5, 4, '#e9dcc0', { x: X, y: y - 5, z: Z, n: 5 }).cil(1.5, 1.8, 1.8, '#e2a93a', { x: X, y: y - 7.4, z: Z, n: 8 }).esfera(r, C[(i + (l > 0 ? 1 : 0)) % 3], { x: X, y: y - 7.8 - r, z: Z, n: 14, m: 9 });
+    });
+    return malla(m);
+  },
+  /** Una sola, en la patita: se toma por su hilo. */
+  esferaR() { const m = new Modelo(); m.cil(0.4, 0.4, 6, '#e9dcc0', { y: 1, n: 5 }).cil(1.6, 1.9, 2, '#e2a93a', { y: -2.4, n: 8 }).esfera(5.6, ['#c98a1c', '#ffd868'], { y: -8.6, n: 16, m: 10 }); return malla(m); },
+  /** El ribete de peluche de la capucha del rey, igual al que se pone su estatua: sigue la orilla de `capuchaR`. */
+  ribeteR() {
+    const m = new Modelo(), orilla = (u) => 9 + 9.5 * Math.exp(-(((u - 0.5) / 0.2) ** 2));
+    const f = (u) => { const z = orilla(u) + 0.6, A = 3.17 + (2.5 - 3.17) * Math.min(1, (z + 14) / 30), a = -A + 2 * A * u, r = 1 - 0.07 * Math.min(1, z / 20), b = Math.abs(a), p = 5.4 * Math.exp(-((a / 0.27) ** 2)); return [(35.6 + 1.8 * Math.max(0, b - 1.5)) * r * Math.sin(a), 71 + (31.4 + p) * r * Math.cos(a) - 3 * Math.max(0, b - 1.5), z - 1.4]; };
+    m.tubo(Array.from({ length: 41 }, (_, i) => f(i / 40)), (t) => 3.7 + 0.5 * Math.sin(t * 96), '#fffaf0', { n: 8, tramos: 90 });
+    return malla(m);
+  },
+  /** Una tira de foquitos en su hilo: del origen hacia arriba. */
+  foquitosR(largo = 62) {
+    const m = new Modelo(), { luz } = Modelo, C = ['#ff5a48', '#ffc23c', '#5fd08a', '#6fb4ff'];
+    m.tubo([[0, 0, 0], [0.4, largo * 0.5, 0], [0, largo, 0]], 0.7, '#2f5a40', { n: 5, tramos: 10 });
+    for (let i = 0, y = 6; y < largo - 2; i++, y += 7.4) m.esfera(1, luz(C[i % 4], 1.5), { x: i % 2 ? 2 : -2, y, sx: 1.7, sy: 2.3, sz: 1.7, n: 8, m: 6 });
+    return malla(m);
+  },
+  /** El escudo de bandeja: boca arriba, con los racimos de las doce encima. Se lleva con las dos patitas por el borde. */
+  bandejaR() {
+    const g = DEL_REMENDADO.escudoR(25), m = new Modelo(), V = [['#7fae3c', '#cfe884'], ['#5d2350', '#a85a86']];
+    for (const [k, [x, z, n]] of [[-12, -3, 9], [1, -11, 9], [12, -1, 9], [-2, 6, 8]].entries()) for (let i = 0; i < n; i++) { const c = i / n, a = i * 2.4 + k, r = 5.4 * Math.sqrt(1 - c); m.esfera(2.35, V[k % 2], { x: x + Math.cos(a) * r, y: 6.6 + 5 * c - 0.012 * (x * x + z * z), z: z + Math.sin(a) * r, n: 8, m: 6 }); }
+    g.rotation.x = -Math.PI / 2;
+    const G = new T.Group(); G.add(g, malla(m)); return G;
+  },
+  /** Un montón de hojas secas, recién juntado. */
+  montonR() {
+    const m = new Modelo(), V = ['#b9762e', '#d9a441', '#8f5a2a', '#c9562c', '#7f9a45'];
+    for (let i = 0; i < 64; i++) { const c = i / 64, a = i * 2.4, r = 27 * Math.sqrt(1 - c) * (0.9 + 0.2 * Math.sin(i * 7)); m.esfera(1, V[i % 5], { x: Math.cos(a) * r, y: 1.2 + 13 * c ** 1.3, z: Math.sin(a) * r * 0.8, sx: 4.4, sy: 0.7, sz: 2.8, rz: 0.5 * Math.sin(i * 3), rx: 0.4 * Math.cos(i * 5), ry: a, n: 7, m: 4 }); }
+    return malla(m);
+  },
+  /** El trapo de limpiar, doblado en la patita. */
+  trapoR(c = '#f3e2b8') { const m = new Modelo(); m.esfera(1, c, { y: 2, sx: 8.4, sy: 6.2, sz: 2.6, n: 14, m: 9 }); for (const [x, r] of [[-5, 0.4], [1, -0.2], [6, -0.6]]) m.en({ x, y: -4.4, rz: r }, () => m.bloque(4.6, 7, 1.6, c, { r: 0.7 })); m.tubo([[-7.6, 3, 1.6], [0, 5.4, 2.7], [7.6, 3, 1.6]], 0.6, '#c8453a', { n: 5, tramos: 8 }); return malla(m); },
   /** El pan largo, recién salido. */
   panR() { const m = new Modelo(); m.tubo([[-19, 0, 0], [0, 1.4, 0], [19, 0, 0]], (t) => 5.4 * Math.sin(Math.PI * (0.12 + 0.76 * t)) ** 0.6, ['#b8702f', '#efb869'], { n: 16, tramos: 22 }); for (const x of [-10, -3.4, 3.4, 10]) m.tubo([[x - 2.4, 5.2, -2.6], [x, 6.3, 0], [x + 2.4, 5.4, 2.6]], 0.9, '#ffe2ac', { n: 6, tramos: 6 }); return malla(m); },
 };

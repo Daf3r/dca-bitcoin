@@ -1,5 +1,6 @@
 // El día de los diez en su mundo: quién está en la plaza en cada rato, con los vecinos de siempre en su guion de verdad (guiones.js) y esta gente en el sitio de quien ese rato no está.
 //   node remendado-dia.mjs /tmp/dia            una foto de cada rato, mirada desde la portada, y la revisión: cuántos hay, si dos se encima, si alguien le tapa la cara a otro y si a alguien le tocan más de dos descansos seguidos
+//   SOLO=navidad PORTADA=1920x1080 node remendado-dia.mjs /tmp/f     una fiesta, en la portada entera (780x1688, el teléfono)
 //   CERCA=-28,2,105,2 SOLO=martillo node remendado-dia.mjs /tmp/x     de cerca: qué se mira y con qué abertura
 //   SOLO=siesta node remendado-dia.mjs /tmp/dia     un rato nada más
 // La ficha, con las horas y lo que hace cada quien, está en remendado-guion.md.
@@ -55,11 +56,39 @@ export const RATOS = [
   { id: 'lluvia', turno: 'tp-lluvia', horas: ['lluvia'], sin: ['cartero', 'globero', 'musico', 'maestra'], tiempo: { lluvia: 1, gris: 1, viento: 0.6, charcos: 0.8, arco: 0, doble: 0, mar: 0 }, osos: [de('maestra', 3.4, -29.4, 101.6, -0.3, { guarda: true, da: [[1, { que: 'paraguas' }]], manos: [CAE, 'parasol'] }), de('globero', 3.5, -50.8, 103, 0.7, { guarda: true, da: [[1, { que: 'paraguas' }]], manos: [CAE, 'parasol'] }), de('martillo', 3.7, -25.2, 104.6, -0.3, { da: [[1, { que: 'martilloR' }]], manos: [PUNO, ALTO], pose: { cielo: 0.7, viento: 0.6 } })] },
 ];
 
+// ── La gente de las fiestas: los adornos son de la montaña (montes/remiendo-fiestas.js); aquí, quién de los diez participa ──
+const NAVIDAD = { navidad: true, regalos: true, hoy: '2026-12-24' }, FIN = { navidad: true, regalos: false, hoy: '2026-12-31' }, BUFANDA = ['bufanda', '#d9382f', '#fff1dc'], VERDE = ['bufanda', '#2f8f5b', '#fff1dc'];
+// El inventor llega a la estrella del árbol desde el césped: la endereza.
+const ESTRELLA = ((yo) => ({ en: aMedidas([-12.5, 9.5, 92.6], yo), via: [[-8.2, 4.6, 97], [-9.4, 7.6, 96], [-11, 9.2, 94.4]].map((w) => aMedidas(w, yo)), dedos: [-0.7, 0.6, -0.2], palma: [-0.5, 0.3, -0.8] }))({ p: [-8.6, null, 97.6], ry: -0.5, alto: 3.4 });
+const BANDEJA = [{ en: [23, 38, 39], dedos: [-0.35, 0.05, 0.94], palma: [-0.3, 0.95, -0.05], polo: [42, 24, 4] }, { en: [23, 38, 39], dedos: [-0.35, 0.05, 0.94], palma: [-0.3, 0.95, -0.05], polo: [42, 24, 4] }];
+// El de la armadura le saca brillo al farol de la orilla, en el aire.
+const LIMPIA = { p: [-18.1, 3.05, 104.6], ry: -0.85, alto: 3.4 };
+const CUELGA = { en: [22, 70, 34], dedos: [-0.1, 0.8, 0.6], palma: [-0.5, -0.1, 0.8], polo: [44, 40, 4] };
+/** Una fiesta: `fiesta`, el día de la app; `tope`, cuántos caben ese día (la app ya junta a nueve). */
+export const FIESTAS = [
+  { id: 'navidad-dia', fiesta: { ...NAVIDAD, turno: 'nb-tamales' }, t: 5, horas: ['dia'], tope: 12, mira: [-29.4, 6, 102, 11], sin: AMBOS, osos: [
+    de('cuernos', 3.5, -42.2, 102.7, 0.3, { junto: [{ que: 'esferasR' }], manos: [CAE, { en: [20, 30, 24], dedos: [-0.8, 0.2, 0.6], palma: [-0.3, -0.2, -0.9], polo: [40, 24, 2] }] }),
+    nino('osezno', -39.6, 103.2, -1.15, { cielo: 0.55 }, { prendas: [['gorro']], da: [[0, { que: 'esferaR', p: [0, 6, 3] }]], manos: [CUELGA, CAE] }), nino('osezna', -44, 108.6, 0.5, { cielo: 0.45, aplaude: 1 }, { prendas: [VERDE] }),
+    de('inventor', 3.4, -8.6, 97.6, -0.5, { prendas: [BUFANDA], manos: [CAE, CAE], pose: { alarga: { lado: 0, k: 1, firme: 1, ...ESTRELLA }, cielo: 0.4 } })] },
+  { id: 'navidad-noche', fiesta: { ...NAVIDAD, turno: 'nb-cena' }, t: 5, horas: ['noche'], tope: 12, foquitos: 1, trepa: { p: [-41.4, 5.7, 97.6], ry: 0.3 }, osos: [
+    de('rey', 3.7, -44.6, 108.6, 0.6, { junto: [{ que: 'ribeteR' }], da: [[0, { que: 'caja', con: ['#8c3b3b', '#f0bd45'] }]], manos: ['caja', 'caja'] })] },
+  { id: 'fin-dia', fiesta: { ...FIN, turno: 'f31-limpia' }, t: 5, horas: ['dia'], tope: 12, sin: ['osezna', 'osezno'], osos: [
+    de('garras', 3.3, -31.2, 105.8, -0.5, { prendas: [BUFANDA], manos: [{ en: [20, 22, 34], dedos: [-0.15, -0.8, 0.55], palma: [-0.4, -0.55, -0.75], polo: [44, 28, 4] }, { en: [26, 26, 32], dedos: [-0.2, -0.75, 0.6], palma: [-0.4, -0.55, -0.75], polo: [46, 28, 4] }], pose: { baja: 0.8, cielo: -0.2 } }),
+    nino('osezno', -42.2, 106.2, 0.5, {}, { prendas: [['gorro']] }), nino('osezna', -28.2, 107.2, -1.1, { aplaude: 1 }, { prendas: [VERDE] }),
+    de('armadura', 3.4, -18, 104.9, LIMPIA.ry, { p: LIMPIA.p, da: [[1, { que: 'trapoR', con: ['#ffe9b8'], p: [0, 2, 7], s: 1.25 }]], manos: [CAE, { en: [22, 50, 36], dedos: [-0.2, -0.35, 0.9], palma: [-0.35, -0.85, -0.3], polo: [46, 30, 4] }], pose: { vuela: 1, cielo: -0.15 } })],
+    cosas: [{ que: 'montonR', p: [-33.2, PISO + 0.08, 107.4], s: 0.034 }] },
+  { id: 'fin-noche', fiesta: { ...FIN, turno: 'f31-doce', cohetes: 1, doce: 45 }, t: 16, horas: ['noche'], tope: 13, osos: [
+    de('escudo', 3.5, -30, 109.7, -0.3, { junto: [{ que: 'bandejaR', p: [0, 38, 43], r: [0.3, 0, 0] }], manos: BANDEJA, pose: { cielo: 0.25 } }),
+    de('martillo', 3.7, -50.6, 102.8, 0.55, { da: [[1, { que: 'martilloR' }]], manos: [PUNO, ALTO], pose: { cielo: 0.5 } }),
+    de('hechicero', 3.5, -21.5, 102.4, -0.35, { p: [-21.5, 0.9, 102.4], manos: [{ en: [33, 50, 30], dedos: [0.05, 0.6, 0.8], palma: [-0.2, -0.65, 0.65], polo: [46, 30, 2] }, { en: [40, 58, 18], dedos: [0.3, 0.9, 0.3], palma: [-0.1, -0.35, 0.95], polo: [50, 30, -4] }], pose: { vuela: 1, viento: 0.45, cielo: 0.4 } })], aros: 'hechicero' },
+];
+const TODOS = [...RATOS, ...FIESTAS];
+
 const toma = (r) => {
   const osos = [...r.osos], cosas = [...(r.cosas ?? [])], lamparas = [];
   if (r.trepa) {
     const a = 2.7, { p, ry, duerme } = r.trepa, o = { quien: 'trepa', alto: a, p, ry, t: 1.3, fase: 0, manos: [{ en: [7, 10, 25], dedos: [-0.5, -0.5, 0.6], palma: [-0.8, 0, -0.6], polo: [40, 18, 10] }, { en: [7, 20, 25], dedos: [-0.5, 0.4, 0.6], palma: [-0.8, 0, -0.6], polo: [40, 24, 10] }], pose: { voltea: 1, sienta: 1, mira: duerme ? [0, 0] : [0.15, 0], mece: 0 } };
-    osos.push(o); cosas.push({ que: 'hiloR', con: [62], p: enMundo([0, -20, 25], o), s: 0.027 });
+    osos.push(o); cosas.push({ que: r.foquitos ? 'foquitosR' : 'hiloR', con: [62], p: enMundo([0, -20, 25], o), s: 0.027 });
   }
   if (r.rey) { const p = [-34, 1.17, 102]; osos.push({ quien: 'rey-trono', alto: 3.4, p, ry: 0.1, t: 1.2, fase: 0.0012, da: [[1, { que: 'cafeR' }]], manos: [APOYA, TAZA], pose: { mece: 0 } }); cosas.push({ que: 'tronoR', p, r: [0, 0.1, 0], s: 0.034 }); }
   if (r.costura) {
@@ -76,15 +105,19 @@ const toma = (r) => {
     osos.push(o); cosas.push({ que: 'martilloR', p: [x, PISO + 1.12, z], r: [Math.PI, -1.3, 0], s: 0.037 });
   }
   if (r.luzPecho) { const o = osos.find((q) => q.quien === r.luzPecho); cosas.push({ que: 'destelloR', con: [44, '#a8ecff', 0.8], p: enMundo([0, 34, 24], o), s: 0.035 }); }
+  if (r.aros) { const o = osos.find((q) => q.quien === r.aros); cosas.push({ que: 'anilloR', con: [21, 0.4, 1], p: enMundo([-46, 66, 46], o), r: [-0.1, -0.3, 0], s: 0.035 }, { que: 'anilloR', con: [14, 1.1, 1], p: enMundo([53, 72, 26], o), r: [-0.1, -0.2, 0], s: 0.035 }, { que: 'sombraR', con: [30, 0.5], p: [o.p[0], 0.43, o.p[2]], s: 0.035 }); }
+  const mas = { t: r.t ?? 34, horas: r.horas, reparto: { sin: r.fiesta ? (r.sin ?? []) : ['tu', ...(r.sin ?? [])], quita: [], borra: [], sinAgujas: true, lamparas, osos, cosas } };
+  // Entera, como la portada de la app: PORTADA=1920x1080 (o 780x1688, el teléfono).
+  if (process.env.PORTADA) { const [an, al] = process.env.PORTADA.split('x').map(Number); return { nombre: `dia-${r.id}`, an, al, dia: r.fiesta ?? { turno: r.turno }, foto: { altitud: 0.55, ...mas } }; }
   // Desde donde mira la app en un monitor, acercado a la plaza.
   const cerca = process.env.CERCA?.split(',').map(Number);
-  return { nombre: `dia-${r.id}`, an: 1440, al: 600, dia: { turno: r.turno, ...(r.tiempo && { tiempo: r.tiempo }) }, foto: { t: r.t ?? 34, p: [0, 23.82, 220], o: cerca?.slice(0, 3) ?? [-36.2, 5.4, 103], fov: cerca?.[3] ?? 8.6, cerca: 60, horas: r.horas, altitud: 1, sinBichos: true, ...(Array.isArray(r.faroles) && { faroles: r.faroles }), reparto: { sin: ['tu', ...(r.sin ?? [])], quita: [], borra: [], sinAgujas: true, lamparas, osos, cosas } } };
+  return { nombre: `dia-${r.id}`, an: 1440, al: 600, dia: r.fiesta ?? { turno: r.turno, ...(r.tiempo && { tiempo: r.tiempo }) }, foto: { ...mas, p: [0, 23.82, 220], o: cerca?.slice(0, 3) ?? r.mira?.slice(0, 3) ?? [-36.2, 5.4, 103], fov: cerca?.[3] ?? r.mira?.[3] ?? 8.6, cerca: 60, altitud: 1, sinBichos: true, ...(Array.isArray(r.faroles) && { faroles: r.faroles }) } };
 };
 
 // ── La revisión: con los puestos que de verdad salieron en la foto ──
 const OJOS = { monitor: [0, 23.82, 220], teléfono: [-102, 45, 200] };
 const revisa = (nombre, sitios) => {
-  const mios = RATOS.map(toma).find((r) => r.nombre === nombre).foto.reparto.osos, mio = (q) => mios.some((o) => Math.hypot(o.p[0] - q.x, o.p[2] - q.z) < 0.1), hoy = [];
+  const yo = TODOS.find((r) => `dia-${r.id}` === nombre), cabe = yo.tope ?? 8, mios = toma(yo).foto.reparto.osos, mio = (q) => mios.some((o) => Math.hypot(o.p[0] - q.x, o.p[2] - q.z) < 0.1), hoy = [];
   const G = sitios.map(([, x, y, z, , alto]) => ({ x, y: Math.max(y, 0), z, alto })).filter((q) => q.alto > 1.7 && q.alto < 10 && q.x > -60 && q.x < -16 && q.z > 94 && q.z < 116), mal = { push: (m) => (par.some(mio) ? malos : hoy).push(m) }, malos = []; let par;
   for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
     const [a, b] = par = [G[i], G[j]], d = Math.hypot(a.x - b.x, a.z - b.z), aire = a.alto > 3 && b.alto > 3 ? 2.2 : a.alto > 3 || b.alto > 3 ? 1.8 : 1.65, tope = Math.abs(a.y - b.y) > 2.4 ? 0 : aire;
@@ -96,8 +129,8 @@ const revisa = (nombre, sitios) => {
       if (dx < R + 0.3 * cerca.alto && arriba > c[1] - R * 0.45 && abajo < c[1] + R) mal.push(`${cual}: (${cerca.x}, ${cerca.z}) le tapa la cara a (${lejos.x}, ${lejos.z})`);
     }
   }
-  console.log(`${nombre}: ${G.length} en la plaza${G.length > 8 ? ' ← MÁS QUE HOY' : ''}${malos.length ? `\n  ${malos.join('\n  ')}` : ' · nadie se encima ni le tapa la cara a otro'}${hoy.length ? ` (entre los vecinos, ${hoy.length} roces que ya están así en la app)` : ''}`);
-  return { mal: malos.length + (G.length > 8 ? 1 : 0) };
+  console.log(`${nombre}: ${G.length} en la plaza${G.length > cabe ? ' ← MÁS QUE HOY' : ''}${malos.length ? `\n  ${malos.join('\n  ')}` : ' · nadie se encima ni le tapa la cara a otro'}${hoy.length ? ` (entre los vecinos, ${hoy.length} roces que ya están así en la app)` : ''}`);
+  return { mal: malos.length + (G.length > cabe ? 1 : 0) };
 };
 
 // ── Los descansos: que ninguno de los ocho falte más de dos ratos seguidos ──
@@ -122,13 +155,13 @@ const descansos = () => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(carpeta, { recursive: true });
-  const cuales = RATOS.filter((r) => !process.env.SOLO || r.id.match(process.env.SOLO));
-  const lista = process.env.CERCA ? join(carpeta, 'cerca.json') : join(aqui, 'tomas/remendado-dia.json');
-  await writeFile(lista, `[\n${RATOS.map((r) => JSON.stringify(toma(r))).join(',\n')}\n]\n`);
+  const cuales = TODOS.filter((r) => !process.env.SOLO || r.id.match(process.env.SOLO));
+  const lista = process.env.CERCA || process.env.PORTADA ? join(carpeta, 'cerca.json') : join(aqui, 'tomas/remendado-dia.json');
+  await writeFile(lista, `[\n${TODOS.map((r) => JSON.stringify(toma(r))).join(',\n')}\n]\n`);
   const h = spawn(process.execPath, [join(aqui, 'remendado-osos.mjs'), 'postales', 'g-remendado', lista, carpeta], { env: { ...process.env, DONDE: '1', SOLO: `^dia-(${cuales.map((r) => r.id).join('|')})$` } });
   let t = ''; h.stdout.on('data', (d) => { t += d; }); h.stderr.on('data', (d) => process.stderr.write(d));
   await new Promise((s) => h.on('close', s));
   let fallos = descansos();
-  for (const l of t.split('\n')) { const m = l.match(/^(dia-\w+) (\[\[.*)$/); if (m) fallos += revisa(m[1], JSON.parse(m[2])).mal; }
+  for (const l of t.split('\n')) { const m = l.match(/^(dia-[\w-]+) (\[\[.*)$/); if (m) fallos += revisa(m[1], JSON.parse(m[2])).mal; }
   console.log(fallos ? `${fallos} por arreglar` : 'todo en su sitio');
 }
