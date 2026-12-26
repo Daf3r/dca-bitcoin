@@ -214,7 +214,7 @@ Object.assign(VESTIR, {
 });
 
 // ── El inventor que se estira ──
-const AZ_I = '#2a62b5', AZ_IO = '#1f4a8c', NEGRO_I = '#232d47', CAST = '#5d3c26', CAST_O = '#472c1a', SIEN = '#dfe4ee';
+const AZ_I = '#2a62b5', AZ_IO = '#1f4a8c', NEGRO_I = '#232d47', CAST = '#5d3c26', CAST_O = '#472c1a', SIEN = '#e6e8ec';
 /** El pelo: una sola copa peinada hacia un lado, con la raya, y las sienes blancas a los dos costados. */
 function peloI(m) {
   m.hueso = CABEZA;
@@ -230,12 +230,12 @@ function peloI(m) {
     [[[-10.4, 92, 18], [-16, 94, 13.6], [-21.6, 90, 8.6], [-25.6, 83.4, 3]], [[0, 2.4], [0.4, 5], [0.8, 4], [1, 0.8]], CAST],
     [[[-8.6, 90.6, 21], [0, 96.4, 22.4], [10, 96.6, 19.6], [19.4, 90.4, 14.6]], [[0, 1.6], [0.35, 4.8], [0.75, 4], [1, 0.6]], CAST],
   ]) mecha(p, r, c);
-  // Las sienes: blancas, peinadas hacia atrás y acabadas en puntas; las rodea el castaño, y por eso no se confunden con la cara.
+  // Las sienes: blancas, peinadas hacia atrás y acabadas en puntas; entre mechón y mechón asoma el castaño.
   for (const l of [-1, 1]) {
-    const arriba = linea([[0.88, 0.14], [1.02, 0.4], [1.3, 0.5], [2.6, 0.36]]), abajo = linea([[0.88, 0.1], [0.96, 0.02], [1.5, 0.02], [2.6, 0.12]]);
-    const atras = (e) => 1.72 + 0.62 * Math.abs(((((e + 0.03) * 5.6) % 1) + 1) % 1 * 2 - 1), alaI = (x, y, z) => { const a = Math.atan2(x * l, z - 4), e = Math.asin(tope((y - 68) / Math.hypot(x, y - 68, z - 4), -1, 1)); return Math.max(e - arriba(a), abajo(a) - e, 0.9 - a, a - atras(e)); };
-    m.sin(() => K.malla(m, SIEN, { az: l > 0 ? [0.86, 2.4] : [-2.4, -0.86], el: [-0.02, 0.54], nu: 44, nv: 18, queda: alaI, mas: 0.45 }));
-    m.sin(() => { for (const k of [0.33, 0.66]) m.tubo(Array.from({ length: 10 }, (_, i) => { const a = mezcla(1.04, 1.76, i / 9); return K.en(a * l, mezcla(abajo(a), arriba(a), k), 0.4); }), (u) => 0.5 * (1 - 0.7 * u), '#9aa3b4', { n: 5, tramos: 18 }); });
+    const arriba = linea([[0.88, 0.2], [1.02, 0.42], [1.3, 0.52], [2.6, 0.4]]), abajo = linea([[0.88, 0.02], [0.96, -0.04], [1.5, 0.0], [2.6, 0.12]]);
+    const atras = (e) => 1.66 + 0.72 * Math.abs(((((e + 0.03) * 5.6) % 1) + 1) % 1 * 2 - 1), alaI = (x, y, z) => { const a = Math.atan2(x * l, z - 4), e = Math.asin(tope((y - 68) / Math.hypot(x, y - 68, z - 4), -1, 1)); return Math.max(e - arriba(a), abajo(a) - e, 0.93 + 0.25 * Math.abs(e - 0.2) - a, a - atras(e)); };
+    m.sin(() => K.malla(m, SIEN, { az: l > 0 ? [0.86, 2.5] : [-2.5, -0.86], el: [-0.06, 0.56], nu: 48, nv: 20, queda: alaI, mas: 0.45 }));
+    m.sin(() => { for (const [k, a0] of [[0.3, 1.16], [0.62, 1.06]]) m.tubo(Array.from({ length: 10 }, (_, i) => { const a = mezcla(a0, 1.86, i / 9); return K.en(a * l, mezcla(abajo(a), arriba(a), k) + 0.012 * Math.sin(i * 0.7), 0.3); }), (u) => 0.18 + 0.62 * u, CAST, { n: 5, tramos: 18 }); });
   }
 }
 Object.assign(VESTIR, {
@@ -302,11 +302,11 @@ function melenaR(m) {
   m.hueso = CABEZA;
   const K = careta({ g: 2.4, hocico: null, bulto: (d) => { const a = Math.atan2(d.x, d.z), e = Math.asin(tope(d.y, -1, 1)); return 1.7 * paso(0.3, 1, e) + 0.6 * Math.sin(a * 15 + e * 2) * (1 - paso(1, 1.35, e)); } });
   const nace = (x, y, z) => { const a = Math.atan2(x, z), b = Math.abs(a), l = b < 0.7 ? 92.4 - 9 * paso(0.02, 0.6, b) - 1.6 * paso(0.5, 0.7, b) : mezcla(82, 40, paso(0.7, 0.98, b)); return l - y; };
-  K.malla(m, RUBIO, { az: [-Math.PI, Math.PI], el: [-0.55, 1.5], nu: 84, nv: 24, queda: nace });
+  K.malla(m, RUBIO, { az: [-Math.PI, Math.PI], el: [-0.55, 1.5], nu: 66, nv: 17, queda: nace });
   // Lo largo: una sola cortina de pelo por detrás y a los lados, con sus ondas y acabada en puntas.
   const S = Math.PI * 2, cae = (u, v, k = 0) => { const a = mezcla(0.98, S - 0.98, u), c = Math.min(a, S - a), punta = 5.6 * Math.abs(Math.sin(a * 6.5)), y = mezcla(82, 44.5 - punta + 3 * paso(1.7, 0.98, c), v), h = tope((y - 71) / 26.5, -1, 1), R = Math.max(Math.sqrt(1 - Math.min(0.999, h * h)), 0.955 - 0.05 * tope((60 - y) / 24)), s = 1.2 + 1.7 * tope(v * 4) + 0.9 * Math.sin(a * 15 + v * 3) * (0.5 + v) * tope(v * 4) + 1.6 * v * v + k; return [Math.sin(a) * (30.6 * R + s), y, Math.cos(a) * (27.4 * R + s) - 1.4 * v]; };
-  m.pon(sabana(80, 9, (u, v) => cae(u, v)), RUBIO); m.sin(() => m.pon(sabana(40, 5, (u, v) => cae(1 - u, v, -1.8)), RUBIO_O));
-  const mecha = (l, r, c = RUBIO) => m.tubo(l, tabla(r), c, { n: 9, tramos: 18 });
+  m.pon(sabana(72, 8, (u, v) => cae(u, v)), RUBIO); m.sin(() => m.pon(sabana(40, 5, (u, v) => cae(1 - u, v, -1.8)), RUBIO_O));
+  const mecha = (l, r, c = RUBIO) => m.tubo(l, tabla(r), c, { n: 8, tramos: 12 });
   for (const l of [-1, 1]) {
     // La raya al medio: dos ondas echadas hacia atrás; por delante del hombro cae un solo mechón.
     mecha([[1 * l, 97, 13.6], [10 * l, 98, 15.6], [21 * l, 90.4, 13], [29 * l, 77, 7.6]], [[0, 1], [0.35, 3.4], [0.75, 3.6], [1, 2]], RUBIO_C);
@@ -315,10 +315,10 @@ function melenaR(m) {
     mecha([[31 * l, 70, -1], [34.4 * l, 58, -1], [33.4 * l, 49, 0], [36 * l, 42, -1.4]], [[0, 2], [0.4, 4.4], [0.8, 3], [1, 0.4]]);
   }
   // Las vetas del pelo, que siguen su caída.
-  m.sin(() => { for (let i = 0; i < 15; i++) { const u = (i + 0.7) / 15.4; m.tubo(Array.from({ length: 7 }, (_, k) => cae(u + 0.006 * Math.sin(i * 5), mezcla(0.12 + 0.1 * Math.abs(Math.sin(i * 3)), 0.93, k / 6), 0.05)), (t) => 0.5 * Math.sin(Math.PI * (0.08 + 0.84 * t)), i % 3 ? RUBIO_O : '#f5d589', { n: 4, tramos: 14, tapas: false }); } });
+  m.sin(() => { for (let i = 0; i < 15; i++) { const u = (i + 0.7) / 15.4; m.tubo(Array.from({ length: 7 }, (_, k) => cae(u + 0.006 * Math.sin(i * 5), mezcla(0.12 + 0.1 * Math.abs(Math.sin(i * 3)), 0.93, k / 6), 0.05)), (t) => 0.5 * Math.sin(Math.PI * (0.08 + 0.84 * t)), i % 3 ? RUBIO_O : '#f5d589', { n: 3, tramos: 9, tapas: false }); } });
   // La barba, corta: sigue la quijada por debajo del hocico y sube hasta las patillas.
   const B = careta({ g: 1.6, hocico: 1.2, bulto: (d) => 0.5 * Math.sin(Math.atan2(d.x, d.z) * 17) * (d.y < 0 ? 1 : 0) }), barba = (x, y) => { const b = Math.abs(x); return Math.max(y - (b < 9 ? 53.6 - 0.02 * b * b : mezcla(52, 66, paso(9, 26, b))), (b < 9 ? 45 : -1) - y); };
-  B.malla(m, BARBA, { az: [-1.3, 1.3], el: [-1.1, 0.12], nu: 54, nv: 18, queda: (x, y, z) => (z < 3 ? 1 : barba(x, y)) });
+  B.malla(m, BARBA, { az: [-1.3, 1.3], el: [-1.1, 0.12], nu: 42, nv: 13, queda: (x, y, z) => (z < 3 ? 1 : barba(x, y)) });
   for (const [x, h, k] of [[0, 5.6, 1.15], [-5.2, 5, 1], [5.2, 5, 1], [-10.2, 4.2, 0.9], [10.2, 4.2, 0.9]]) { const q = B.sobre(x, 50.4, -1.4); m.torno([[0, -h], [1.7, -h * 0.55], [2.9, -1], [2.2, 1.6], [0, 2.4]], BARBA, { x: q[0], y: q[1], z: q[2], rx: -0.12, rz: x * 0.03, s: k, n: 9 }); }
 }
 
@@ -463,5 +463,159 @@ Object.assign(VESTIR, {
     mascaraT(m);
     ojales(m, RJ_T, [19.4, 86.2, -1.4, 0.35], 8.4);
   },
+});
+// ── Los cuatro que faltaban: la hechicera, el de los cuernos, el de las garras y el del escudo ──
+const ALA_R = (m, c, W, N, w, t, color, nu = 20, nv = 14) => { // una hoja que sale en punta: `c(v)` por dónde va, `W` y `N` hacia dónde es ancha y hacia dónde es delgada
+  const a = new T.Vector3(...W).normalize(), b = new T.Vector3(...N).normalize(), da = new T.Vector3().crossVectors(a, b).dot(new T.Vector3(...c(1)).sub(new T.Vector3(...c(0)))) < 0;
+  m.pon(sabana(nu, nv, (u, v) => { const q = u * 6.2832 * (da ? 1 : -1), p = c(v), x = Math.cos(q), y = Math.sin(q), A = w(v) * x, B = t(v) * y; return [p[0] + a.x * A + b.x * B, p[1] + a.y * A + b.y * B, p[2] + a.z * A + b.z * B]; }), color);
+};
+/** El pelo de la abuela, tal como lo lleva siempre: la raya al medio, las ondas y el moño con su aguja. */
+function peloA(m) {
+  m.hueso = CABEZA;
+  const cana = (u, z, k = 1) => { const a = mezcla(-3.15, 3.15, u), f = Math.sqrt(Math.max(0, 1 - (z / 29.6) ** 2)), o = (1.1 * Math.sin(Math.abs(a) * 11 + z * 0.1) + 2.4 * tope(Math.abs(a) / 0.24) * tope(1.9 - Math.abs(a))) * f; return [(31.6 + o) * f * k * Math.sin(a) * (1 + 0.04 * tope(Math.abs(a) - 1.2)), 71 + (27.9 + o) * f * k * Math.cos(a), z - 0.6]; };
+  const borde = (u) => { const a = Math.abs(mezcla(-3.15, 3.15, u)); return a < 1.75 ? mezcla(15.5, 7, paso(0, 1.75, a)) : mezcla(7, -13, paso(1.75, 2.75, a)); };
+  m.pon(sabana(84, 16, (u, v) => cana(u, mezcla(-29.6, borde(u), v ** 1.4))), '#bdb6c7');
+  for (const l of [-1, 1]) {
+    m.tubo([[1.6 * l, 96.5, 12.5], [9 * l, 93.6, 17], [18 * l, 87, 17.4], [25.2 * l, 78, 13.4], [28 * l, 70.6, 8.6], [25.6 * l, 66, 4]], tabla([[0, 3.6], [0.25, 7.4], [0.55, 7.6], [0.8, 4.8], [1, 1.6]]), '#cbc4d4', { n: 14, tramos: 26 });
+    m.tubo([[1.2 * l, 98, 6], [11 * l, 96.5, 9], [21 * l, 89.6, 8.6], [28.6 * l, 79, 5]], tabla([[0, 3], [0.35, 6], [0.7, 6], [1, 3]]), '#c4bccd', { n: 12, tramos: 20 });
+  }
+  m.torno([[0, -7], [8.6, -5.6], [10.8, 0.4], [9, 6.2], [4.6, 9.2], [0, 9.8]], '#cbc4d4', { y: 104, z: -5, n: 24 }).torno([[9.4, -1.7], [11.2, 0], [9.4, 1.7]], '#a59db1', { y: 99.6, z: -5, n: 24 });
+  m.sin(() => m.tubo(Array.from({ length: 22 }, (_, i) => { const q = i / 21, a = q * 9; return [Math.sin(a) * 9.2 * (1 - q), 107 + 6 * q, -5 + Math.cos(a) * 9.2 * (1 - q)]; }), 0.55, '#a59db1', { n: 5, tramos: 50 }));
+  lentes(m, '#8a4a2a', 6.2);
+}
+const CAPA_H = '#b5202c', CAPA_HO = '#6f141d', AZ_H = '#27508c', AZ_HO = '#173459', ORO_H = metal('#8f5a14', '#d79a29', '#f6c64f', '#fff3b8');
+/** El cuello alto de la capa: se abre detrás de la cabeza y acaba en dos puntas. Va con el cuerpo y deja sitio para voltear. */
+function cuelloH(m) {
+  const A0 = 0.86, f = (u, v, k = 0) => {
+    const a = mezcla(A0, 6.2832 - A0, u), c = Math.abs(u - 0.5) * 2, alto = mezcla(22, 40, paso(0.25, 0.86, c) ** 1.3) * (1 - 0.9 * paso(0.9, 1, c)), y = 48 + alto * v, r = mezcla(20.5, 39.6 + 2 * paso(0.4, 0.86, c), v ** 0.4) + k;
+    return [Math.sin(a) * r, y, Math.cos(a) * r * 0.93 - 1.5];
+  };
+  m.pon(sabana(44, 8, (u, v) => f(1 - u, v)), CAPA_H).pon(sabana(44, 8, (u, v) => f(u, v, -1.3)), '#d8433f');
+  m.tubo(Array.from({ length: 45 }, (_, i) => f(i / 44, 1, -0.65)), 1.15, '#f0b93a', { n: 6, tramos: 60 });
+}
+const CUERNO = metal('#7c4c0e', '#c58a22', '#f0bd45', '#fff1b4'), ESM = '#1f7a4d', ESM_O = '#0f3f2b', NEGRO_C = '#22252b';
+/** Los cuernos: salen de la frente, suben y se doblan hacia atrás. */
+const cuernosR = (m, { x = 9.4, y = 92, z = 19, k = 1 } = {}) => { for (const l of [-1, 1]) {
+  m.tubo([[x * l, y, z - 4], [(x + 3) * l, y + 8 * k, z + 5 * k], [(x + 11) * l, y + 22 * k, z + 6 * k], [(x + 17) * l, y + 38 * k, z - 4 * k], [(x + 16) * l, y + 52 * k, z - 19 * k], [(x + 9) * l, y + 60 * k, z - 33 * k]], tabla([[0, 5.4], [0.12, 4.9], [0.5, 3.5], [0.85, 1.7], [1, 0.25]]), CUERNO, { n: 12, tramos: 40 });
+  m.en({ x: x * l, y, z: z - 0.6, rx: 0.9, rz: -0.16 * l }, () => m.torno([[5, -1.6], [7, -1], [7, 0.9], [5, 1.6]], ORO_H, { n: 20 }));
+} };
+function cascoC(m) {
+  m.hueso = CABEZA;
+  // El pelo negro, liso, que asoma por la nuca.
+  const S = Math.PI * 2, cae = (u, v, k = 0) => { const a = mezcla(1.16, S - 1.16, u), y = mezcla(70, 42 - 3 * Math.abs(Math.sin(a * 5)), v), r = 1 + 0.05 * v + 0.11 * paso(0.75, 1, v); return [Math.sin(a) * (30.4 * r + k + 0.7 * Math.sin(a * 19)), y, Math.cos(a) * (28 * r + k)]; };
+  m.pon(sabana(56, 7, (u, v) => cae(u, v)), NEGRO_C); m.sin(() => m.pon(sabana(30, 4, (u, v) => cae(1 - u, v, -1.6)), '#14161a'));
+  // El casco de oro: abierto en la cara, con su pico en la frente y las dos guardas de las mejillas.
+  const K = careta({ g: 3, hocico: null }), cara = (x, y) => { const b = Math.abs(x), l = b < 13 ? 88.6 - 6.6 * (1 - b / 13) ** 1.4 : mezcla(88.6, 80, paso(13, 20, b)); return Math.max(b - (y > 66 ? 21.4 : mezcla(15.4, 21.4, paso(46, 66, y))), y - l); };
+  K.malla(m, ORO_H, { az: [-Math.PI, Math.PI], el: [-0.98, 1.5], nu: 84, nv: 34, queda: (x, y, z) => (z < 3 ? 50 + 0.55 * Math.max(0, z + 20) - y : Math.max(-cara(x, y), 47.4 - y)) });
+  const f = K.filo(cara, 0, 66, 60, 34).filter(([, y]) => y > 47); f.sort((a, b) => Math.atan2(a[0], a[1] - 62) - Math.atan2(b[0], b[1] - 62));
+  m.tubo(f.map(([x, y]) => K.sobre(x, y, -0.1)), 1.1, ORO_H, { n: 6, tramos: 60 });
+  m.pon(sabana(f.length - 1, 1, (a, b) => { const [x, y] = f[Math.round(a * (f.length - 1))]; return K.sobre(x, y, b ? -2.9 : 0); }), '#8f5a14');
+  m.sin(() => { for (const l of [-1, 1]) { m.tubo(Array.from({ length: 12 }, (_, i) => { const e = mezcla(0.95, 2.8, i / 11), a = 0.3 * l; return K.en(e > 1.57 ? Math.PI - a : a, e > 1.57 ? Math.PI - e : e, 0.02); }), 0.45, '#7c4c0e', { n: 5, tramos: 24 }); } });
+  cuernosR(m);
+}
+const AM_G = '#f0b323', AZ_G = '#2a4c9b', NEGRO_G = '#1b1e26';
+/** La máscara del podador: amarilla, con lo negro de los ojos que se alarga hasta dos puntas. */
+function mascaraG(m) {
+  m.hueso = CABEZA;
+  const K = careta({ g: 1.8, hocico: null }), cara = (x, y) => (Math.sqrt((x / 20.6) ** 2 + ((y - 56.5) / 13.4) ** 2) - 1) * 14;
+  const nariz = (x, y) => Math.hypot(x / 1.15, y - 67.4) - 7, hueco = (x, y) => Math.min(cara(x, y), nariz(x, y));
+  cenida(m, K, AM_G, NEGRO_G, hueco, [0, 58]);
+  for (const l of [-1, 1]) {
+    // Lo negro: del entrecejo a la sien, subiendo; de ahí sale la punta.
+    const o = (t) => { const c = Math.cos(t) * l, s = Math.sin(t); return [(c * 11.6 + 1.8) * l, (s > 0 ? 7.2 : 5.6) * s + 4.6 * c]; };
+    m.sin(() => { parcheR(m, K, 12.6 * l, 75.6, o, 0.35, NEGRO_G, 30, 4); });
+    ALA_R(m, (v) => [mezcla(16.4, 42, v ** 0.86) * l, 74.4 + 44.6 * v ** 1.1, 17.4 - 12 * v - 9 * v * v], [19 * l, -9, -17], [0.58 * l, 0.14, 0.8], (v) => 12.4 * (1 - v) ** 0.86 * Math.sqrt(tope(v * 4 + 0.04)), (v) => 2.6 * (1 - v) ** 0.6 * Math.sqrt(tope(v * 6 + 0.1)), NEGRO_G, 20, 18);
+    const ojo = (t) => { const c = Math.cos(t) * l, s = Math.sin(t); return [c * 5.6 * l, (s > 0 ? 2.5 - 0.2 * c : 3.9) * s + 1.7 * c]; };
+    m.sin(() => parcheR(m, K, 11.6 * l, 74.6, ojo, 0.8, luz('#ffffff', 1.1), 26, 3));
+  }
+}
+const AZ_E = '#23458f', AZ_EO = '#14295a', RJ_E = '#c42a33', BL_E = '#f4f0e6';
+function capuchaE(m) {
+  m.hueso = CABEZA;
+  const K = careta({ g: 1.8, hocico: null }), ojo = (l) => (x, y) => Math.max((Math.hypot((x - 11.4 * l) / 8, (y - 74.2) / 8.6) - 1) * 8, y - 79.6 - 0.16 * (x * l - 11.4)), boca = (x, y) => Math.min((Math.hypot(x / 22, (y - 54.6) / 11.6) - 1) * 11, Math.hypot(x / 1.2, y - 66.2) - 6.4), todo = (x, y) => Math.min(ojo(-1)(x, y), ojo(1)(x, y), boca(x, y));
+  K.malla(m, AZ_E, { az: [-Math.PI, Math.PI], el: [-1.05, 1.5], nu: 96, nv: 40, queda: (x, y, z) => (z < 4 ? -1 : -todo(x, y)) });
+  for (const [f, x, y] of [[ojo(-1), -11.4, 74.2], [ojo(1), 11.4, 74.2], [boca, 0, 57]]) { const l = K.filo(f, x, y, 34, 30); m.sin(() => m.tubo(l.map(([a, b]) => K.sobre(a, b, 0)), 0.75, AZ_EO, { n: 5, tramos: 44 })); K.pared(m, l, 2.1, AZ_EO); }
+  m.sin(() => m.tubo(Array.from({ length: 12 }, (_, i) => { const e = mezcla(0.62, 2.9, i / 11); return K.en(e > 1.57 ? Math.PI : 0, e > 1.57 ? Math.PI - e : e, 0.05); }), 0.42, AZ_EO, { n: 5, tramos: 26 }));
+  // Las alitas de los lados, de tres plumas que se abren hacia atrás.
+  for (const l of [-1, 1]) { for (const [dy, L, w] of [[1.0, 22, 3.6], [0.62, 20, 3.4], [0.22, 15, 3]]) ALA_R(m, (v) => { const a = (1.12 + 0.022 * L * v * Math.cos(dy)) * l, e = 0.27 + 0.03 * L * v * Math.sin(dy); return K.en(a, e, 0.8 + 2.6 * v); }, [0, Math.cos(dy), -Math.sin(dy)], [Math.sin(1.4) * l, 0.2, 0.2], (v) => w * (0.55 + 0.9 * v) * (1 - v ** 3) ** 0.6 + 0.02, (v) => 1.1 * (1 - v ** 4) + 0.02, BL_E, 12, 10); }
+}
+Object.assign(VESTIR, {
+  /** La abuela hechicera: la que cose las costuras del mundo con hilo de luz. */
+  hechicera(m) {
+    const B = { manga: AZ_H, largo: 0.94, placas: (p) => { for (const y of [-4.4, -1.6, 1.2]) p(0.8, [[6.2, y - 1.3], [7.5, y - 0.8], [7.5, y + 0.8], [6.2, y + 1.3]], '#7a4a2a', 'codo'); } };
+    base(m, { cola: false, pestanas: true, cejas: false, sinMechones: true, bota: '#5b3a24', suela: '#2f1c10', brazos: [B, { ...B }] }, () => {
+      prenda(m, AZ_H, 24);
+      falda(m, AZ_H, { r: 26.5, capas: [[9, 1.5, AZ_HO]] });
+      // La túnica cruzada, con su orilla, el fajín y los cintos.
+      for (const l of [-1, 1]) cinta(m, [[0.86 * l, 47], [0.42 * l, 39], [-0.08 * l, 30], [-0.3 * l, 24.4]], 1.7, l > 0 ? '#3f6fae' : AZ_HO, l > 0 ? 0.75 : 0.5);
+      faja(m, 19.6, 26.4, 1.7, '#8a2f35');
+      for (const y of [21, 24.6]) faja(m, y, y + 1.7, 2.5, '#6b4224', 1.6);
+      enPecho(m, 0, 23.6, 3, () => m.bloque(7, 7, 2, ORO_H, { r: 1 }));
+      // El amuleto: un relicario redondo de oro, con su piedra verde.
+      m.sin(() => { for (const l of [-1, 1]) correa(m, [[0.05 * l, 39.6], [0.34 * l, 43.4], [0.62 * l, 47]], 0.55, '#c98a2a', 1); });
+      enPecho(m, 0, 36, 1.4, () => { redondel(m, 5.6, ORO_H, 1.6, 26); m.torno([[3.4, 1.4], [4.6, 1.9], [4.8, 1.2]], ORO_M, { rx: Math.PI / 2, n: 22 }); m.sin(() => m.pon(new T.SphereGeometry(1, 14, 10), luz('#3fd08a', 1.15), { sx: 2.6, sy: 3.1, sz: 1.6, z: 1.7 })); });
+      capaR(m, CAPA_H, CAPA_HO, { filo: '#f0b93a', W0: 23, W1: 46 });
+      cuelloH(m);
+      for (const l of [-1, 1]) { m.tubo([[15.4 * l, 44, 18.6], [19.4 * l, 48.4, 12], [21 * l, 51, 1], [18.6 * l, 50.4, -12]], tabla([[0, 2.4], [0.3, 4], [1, 5]]), CAPA_H, { n: 9, tramos: 14 }); disco(m, 0.62 * l, 43.4, 4.2, 26.6); }
+    });
+    peloA(m);
+  },
+  /** El de los cuernos: el bromista. Se disfraza de cualquiera, y siempre se le olvida algo. */
+  cuernos(m) {
+    const B = { manga: NEGRO_C, largo: 0.96, guante: '#2c3037', placas: (p) => { p(0.2, [[7.6, 4], [9.4, 3.4], [9.8, 2], [9, -1], [7, -3.4], [0, -5.4]].reverse(), ORO_H); p(0.8, [[6.4, -5.4], [8, -5], [8.4, -3.6], [7.6, 0], [8.2, 3.4], [8.4, 5], [6.4, 5.6]], ORO_H, 'codo'); } };
+    base(m, { orejas: 'arriba', cejas: false, sinMechones: true, pantalon: NEGRO_C, bota: '#191b20', suela: '#0f1013', canaMas: 6, calcetin: '#b98a2a', brazos: [B, { ...B }] }, () => {
+      prenda(m, ESM, 12);
+      // El sayo negro abierto, con sus vivos de oro.
+      const SA = (u, v, mas) => enRopa(mezcla(0.42 + 0.12 * v, 6.2832 - 0.42 - 0.12 * v, u), mezcla(47, 11, v), mas);
+      m.pon(sabana(44, 10, (u, v) => SA(u, v, 1.3 + 1.4 * v * v)), NEGRO_C);
+      for (const u of [0, 1]) m.tubo(Array.from({ length: 9 }, (_, i) => SA(u, i / 8, 1.3 + 1.4 * (i / 8) ** 2)), 0.95, ORO_H, { n: 6, tramos: 16 });
+      m.tubo(Array.from({ length: 41 }, (_, i) => SA(i / 40, 1, 2.7)), 0.85, ORO_H, { n: 5, tramos: 48 });
+      for (const y of [29, 34.4]) m.sin(() => correa(m, [[-0.4, y], [0, y - 1.4], [0.4, y]], 0.7, '#0f3f2b', 0.7));
+      faja(m, 19, 23, 2.6, '#5b3a24', 1.8); enPecho(m, 0, 21, 3, () => redondel(m, 4, ORO_H, 1.6));
+      // La gola: una luna de oro sobre el pecho.
+      const G = (u, v) => { const a = mezcla(-0.95, 0.95, u), c = 1 - (Math.abs(u - 0.5) * 2) ** 2; return enRopa(a, mezcla(49.4, 47.6 - 8.6 * c, v), 1.8 + 0.7 * Math.sin(Math.PI * v)); };
+      m.pon(sabana(28, 4, (u, v) => G(1 - u, 1 - v)), ORO_H); m.tubo(Array.from({ length: 21 }, (_, i) => G(i / 20, 1)), 0.8, ORO_H, { n: 6, tramos: 26 });
+      capaR(m, ESM, ESM_O, { filo: '#2f9a63', W0: 23, W1: 44, pliegues: 6 });
+    });
+    cascoC(m);
+    m.sin(() => { for (const l of [-1, 1]) m.tubo([[5.6 * l, 79.6], [10.6 * l, 82.2], [17 * l, 83]].map(([x, y]) => { const q = careta({ g: 0.6, hocico: null }).sobre(x, y); return q; }), (t) => 0.7 + 0.75 * Math.sin(Math.PI * (0.25 + 0.6 * t)), '#22252b', { n: 7, tramos: 12 }); });
+    ojales(m, ORO_H, [21.4, 88.4, -2.4, 0.4], 8.4);
+  },
+  /** El de las garras: el podador. Amarillo y azul, máscara de puntas y tres hojas por patita. */
+  garras(m) {
+    const filos = (gr) => { for (const x of [-3.7, 0, 3.7]) m.en({ x: x * gr, y: 6.2 * gr, z: -3.4 * gr, rz: -x * 0.022 }, () => { m.sin(() => ALA_R(m, (v) => [0, 24 * v, 1.5 * v * v], [0, 0, 1], [1, 0, 0], (v) => 2 * (1 - v ** 3) + 0.02, (v) => 0.85 * (1 - v ** 3) + 0.02, PLATA, 10, 8)); m.bloque(2.2, 2.6, 3.6, '#4b5560', { y: 0.4, r: 0.5 }); }); };
+    const B = { manga: AM_G, largo: 0.97, puno: AZ_G, guante: AZ_G, cierra: 0.95, enPalma: (gr) => filos(gr), placas: (p) => p(0.14, [[7, 5.4], [8.6, 4.8], [9.8, 2.6], [9.6, -1], [7.8, -4.4], [4, -6.6], [0, -7.2]].reverse(), AZ_G) };
+    base(m, { orejas: 'arriba', ojos: 'no', cejas: false, sinMechones: true, pantalon: AM_G, bota: AZ_G, suela: '#182c5e', canaMas: 6, brazos: [B, { ...B }] }, () => {
+      prenda(m, AM_G, 10.4);
+      // El calzón azul y el cinto rojo.
+      m.torno([10.6, 12.6, 15, 18, 20].map((y) => [anchoTorso(y) + (y < 12 ? 2.6 : 3.9), y]), AZ_G, { sz: FONDO + 0.02, n: 34 });
+      faja(m, 18.6, 22.8, 2.6, '#b3262e', 1.8); enPecho(m, 0, 20.7, 3.2, () => { m.bloque(9, 5.6, 2, ORO_V, { r: 1 }); m.sin(() => m.bloque(5.4, 2.6, 2.3, '#8a5a16', { r: 0.6 })); });
+      // Las rayas negras de los costados, en punta hacia el centro.
+      m.sin(() => { for (const s of [0, Math.PI]) for (const l of [-1, 1]) for (const [y, L] of [[41.4, 0.86], [34.6, 1], [27.8, 0.86]]) m.pon(sabana(12, 2, (u, v) => { const a = s + l * (1.42 - L * (l > 0 ? u : 1 - u)), q = (l > 0 ? u : 1 - u); return enRopa(a, y - 2.4 * q + (v - 0.5) * 2 * 1.9 * (1 - q ** 1.6), 0.55); }), NEGRO_G); });
+      m.torno([[13, 46], [18.6, 46.4], [17.8, 49.4], [14, 53]], AZ_G, { sz: 0.95, n: 26 });
+    });
+    mascaraG(m);
+    ojales(m, AM_G, [19.4, 86.2, -3.4, 0.35], 8.4);
+  },
+  /** El del escudo: cuida el cruce y para el tren para que pasen los oseznos. El escudo va aparte (`escudoR`). */
+  escudo(m) {
+    const B = { manga: AZ_E, largo: 0.97, puno: RJ_E, guante: RJ_E, placas: (p) => p(0.3, [[6.8, -4.6], [7.5, -4], [7.5, 4], [6.8, 4.6]], BL_E) };
+    base(m, { orejas: 'arriba', cejas: false, sinMechones: true, pantalon: AZ_E, bota: RJ_E, suela: '#5e141a', canaMas: 6, calcetin: '#8f1f27', brazos: [B, { ...B }] }, () => {
+      prenda(m, AZ_E, 10.4);
+      // La panza a rayas, roja y blanca; el cinto con sus bolsitas y la montañita del pecho.
+      const R = [mezcla(20, 31.4, 0), 31.4]; for (let i = 0; i < 18; i++) { const a0 = (i / 18) * 6.2832 + 0.1745, a1 = a0 + 6.2832 / 18; m.pon(sabana(4, 4, (u, v) => enRopa(mezcla(a0, a1, u), mezcla(R[1], R[0], v), 0.7)), i % 2 ? RJ_E : BL_E); }
+      m.torno([[anchoTorso(31) + 1.4, 30.6], [anchoTorso(31.6) + 2.9, 31.2], [anchoTorso(32.4) + 2.7, 32.2], [anchoTorso(33) + 1.4, 32.8]], AZ_EO, { sz: FONDO + 0.02, n: 34 });
+      faja(m, 16.8, 20.8, 1.8, '#8a5a34'); enPecho(m, 0, 18.8, 2.4, () => redondel(m, 3.8, PLATA, 1.5)); for (const a of [-1.15, -0.72, 0.72, 1.15]) enPecho(m, a, 18.6, 2.3, () => m.bloque(5.2, 5.4, 2.6, '#a26c40', { r: 0.8 }).bloque(5.5, 1.8, 2.9, '#6f4526', { y: 1.8, r: 0.6 }));
+      enPecho(m, 0, 39.6, 0.6, () => { const f = new T.Shape(); f.moveTo(-7.4, -4.6); for (const [x, y] of [[-2.2, 4.6], [0.8, 0.4], [2.6, 2.6], [7.4, -4.6]]) f.lineTo(x, y); f.closePath(); m.placa(f, 0.9, BL_E, { bisel: 0.3 }); });
+      for (const l of [-1, 1]) { m.sin(() => correa(m, [[1.15 * l, 33], [0.98 * l, 40], [0.8 * l, 46.6]], 0.42, AZ_EO, 0.05)); }
+      m.torno([[13, 46], [18.6, 46.4], [17.8, 49.4], [14, 53]], AZ_EO, { sz: 0.95, n: 26 });
+    });
+    capuchaE(m);
+    ojales(m, AZ_E, [19.6, 86.4, -1.4, 0.35], 8.6);
+  },
+});
+Object.assign(VESTIR, {
+  /** El de los cuernos, disfrazado de la panadera: idéntica, si no fuera por los cuernos. */
+  disfraz(m) { VESTIR.panadera(m); m.hueso = CABEZA; cuernosR(m, { x: 12, y: 93, z: 15, k: 0.92 }); },
 });
 const SUELTOS_R = {};

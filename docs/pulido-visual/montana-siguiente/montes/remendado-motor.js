@@ -61,7 +61,7 @@ function brazoLargo(a, b, dy) {
     },
     sigue(brazo, codo, muneca) {
       const corta = sigueRecto(curvaDe(a.h, codo, brazo.meta)), larga = via && ((u, out) => { const v = u * mezclaN(0.1, 1, k), w = tope(v); via.getPointAt(w, out); if (v !== w) out.addScaledVector(via.getTangentAt(w), (v - w) * via.getLength()); return out; });
-      const z = new T.Vector3(), en = larga ? (u, out) => corta(u, out).lerp(larga(u, z), q * paso(-0.1, 0.55, u + q * 0.6)) : corta, l = cuadros(en, NB, q0, t0);
+      const z = new T.Vector3(), otro = new T.Vector3(), en = larga ? (u, out) => corta(u, out).lerp(larga(u, otro), q * paso(-0.1, 0.55, u + q * 0.6)) : corta, l = cuadros(en, NB, q0, t0);
       l.forEach((c, j) => { const e = c.largo / L0, f = 1 / Math.max(0.6, e) ** 0.2; suyos[j].position.copy(c.p).sub(O); suyos[j].quaternion.copy(c.q); suyos[j].scale.set(Math.min(1.08, f), Math.max(0.5, e), Math.min(1.08, f)); });
       // La patita va suelta, justo al final de la curva.
       en(1, z);
