@@ -1,11 +1,14 @@
 // Los diez que solo viven en el reino: los mismos osos blancos, con el traje de su oficio. Un solo gorro cada quien, sin capas ni emblemas. Lo que llevan
 // siempre en la patita va cosido a su hueso: no cuesta un dibujo más.
 import * as T from 'three';
-import { AZUL, AZULO, barraDePan, COBRE, COBREO, costurero, CREMA, CUERO, CUEROO, libroCerrado, MADERA, MANO_D, MANO_I, ORO, OROO, VINO, VINOO } from './costura.js';
+import { AZUL, AZULO, barraDePan, COBRE, COBREO, costurero, CREMA, CUERO, CUEROO, enPie, libroCerrado, MADERA, MANO_D, MANO_I, ORO, OROO, VINO, VINOO } from './costura.js';
 import { mezcla, paso, tabla, tope } from './util.js';
 
 const { PI, sin, cos, abs } = Math, V = 2 * PI, serie = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
 
+/** Cómo lleva cada quien lo suyo al andar, por su nombre: se llena al coserlo. */
+export const LLEVA = {};
+const carga = (quien, brazos) => { LLEVA[quien] = brazos.map(enPie); return brazos; };
 export function visten(c) {
   const { base, prenda, falda, correa, sabana, enRopa, anchoTorso, trazo, caraZ, PELO, FONDO, CUERPO, CABEZA, VESTIR } = c, { pano, tela, cinto, enCabeza } = costurero(c);
 
@@ -150,10 +153,10 @@ export function visten(c) {
   Object.assign(VESTIR, {
     reina(m) {
       const B = { manga: VINO, puno: CREMA, largo: 0.9 };
-      base(m, { orejas: 'lado', pestanas: true, cejas: '#bdb3c4', cola: false, bota: VINOO, brazos: [
+      base(m, { orejas: 'lado', pestanas: true, cejas: '#bdb3c4', cola: false, bota: VINOO, brazos: carga('reina', [
         { ...B, codo: [-31, 37, 4], agarra: { p: [-41, 34, 17], eje: [1, 0.05, 0] }, dedos: [-0.3, -0.6, 0.6], palma: [0, -0.3, -1] },
         { ...B, codo: [29, 33.5, 5], mano: [18.5, 31, 23], dedos: [-0.9, 0.15, 0.45], palma: [-0.2, 0, -1] },
-      ] }, () => {
+      ]) }, () => {
         campana(m);
         prenda(m, VINO, 26);
         // El peto, en punta hasta la cintura, con sus lazos.
@@ -170,10 +173,10 @@ export function visten(c) {
     /** Quien atrapa los libros que se escapan de la torre. */
     pescalibros(m) {
       const VE = '#2f6b57', VEO = '#22503f', B = { manga: VE, puno: '#d7a24a', largo: 0.86 };
-      base(m, { orejas: 'no', boca: 'abierta', cola: false, pantalon: '#c79a4c', bota: '#5a3a26', canaMas: 7, brazos: [
+      base(m, { orejas: 'no', boca: 'abierta', cola: false, pantalon: '#c79a4c', bota: '#5a3a26', canaMas: 7, brazos: carga('pescalibros', [
         { ...B, codo: [-27.5, 35, 6], mano: [-17, 35.6, 23], dedos: [0.75, 0.3, 0.6], palma: [0.3, 0, -1] },
         { ...B, codo: [30, 33, 9], agarra: { p: [31, 38, 21], eje: [0.3, 0.84, -0.45] }, dedos: [-1, 0, 0.3], palma: [0, 0, -1] },
-      ] }, () => {
+      ]) }, () => {
         prenda(m, CREMA, 14);
         // El gabán, abierto al frente, con vuelo abajo y su doblez en el pecho.
         const f = (u, v, k = 0) => { const y = mezcla(48.6, 9.5, v), a0 = mezcla(0.16, 0.5, v), a = mezcla(a0, V - a0, u), q = tope((26 - y) / 17); const p = enRopa(a, max(y, 16), 1.3 + k); const r = mezcla(1, 1.2, q ** 1.3) * (y < 16 ? 26.6 / 21.7 : 1) + 0.02 * q * sin(a * 8); return [p[0] * r, y, p[2] * r]; };
@@ -198,10 +201,10 @@ export function visten(c) {
     /** La escudera del caracol: una olla de cobre por casco y, en vez de lanza, el cepillo de tallar la concha. */
     escudera(m) {
       const B = { manga: '#a9b6cb', puno: AZULO, largo: 0.9 };
-      base(m, { orejas: 'no', pestanas: true, boca: 'diente', cola: false, pantalon: '#7a86a0', bota: '#8a5230', canaMas: 6, calcetin: ORO, brazos: [
+      base(m, { orejas: 'no', pestanas: true, boca: 'diente', cola: false, pantalon: '#7a86a0', bota: '#8a5230', canaMas: 6, calcetin: ORO, brazos: carga('escudera', [
         { ...B, codo: [-26, 33, 9], mano: [-13, 31, 25], dedos: [0.35, -0.1, 0.9], palma: [0.8, 0, -0.3], cierra: 0.95 },
         { ...B, codo: [29, 34, 7], agarra: { p: [32, 39, 18], eje: [0.08, 1, 0] }, dedos: [-1, 0, 0.2], palma: [0, 0, -1] },
-      ] }, () => {
+      ]) }, () => {
         prenda(m, '#a9b6cb', 14);
         // El jubón acolchado: rombos cosidos, con su orilla.
         const f = (u, v, k = 0) => { const a = u * V, y = mezcla(46.4, 13.6, v), q = tope((24 - y) / 11), p = enRopa(a, max(y, 16), 1.6 + k), r = 1 + 0.13 * q; return [p[0] * r, y, p[2] * r]; };
@@ -230,7 +233,7 @@ export function visten(c) {
     /** Quien baja el agua de la cascada. */
     aguadora(m) {
       const AG = '#3fa9b5', AGO = '#2b8391', CO = '#e2705a', B = { manga: CREMA, puno: CREMA, largo: 0.44, grueso: 1.14 };
-      base(m, { orejas: 'lado', pestanas: true, cejas: '#b98d74', pantalon: '#e9dcc0', cola: false, brazos: [-1, 1].map((l) => ({ ...B, codo: [32 * l, 35.5, 4], agarra: { p: [43.4 * l, 43.4, 0.4], eje: [0, 1, 0] }, dedos: [0.5 * l, 0.1, 0.8], palma: [-l, 0, 0] })) }, () => {
+      base(m, { orejas: 'lado', pestanas: true, cejas: '#b98d74', pantalon: '#e9dcc0', cola: false, brazos: carga('aguadora', [-1, 1].map((l) => ({ ...B, codo: [32 * l, 35.5, 4], agarra: { p: [43.4 * l, 43.4, 0.4], eje: [0, 1, 0] }, dedos: [0.5 * l, 0.1, 0.8], palma: [-l, 0, 0] }))) }, () => {
         prenda(m, CREMA, 15);
         // El pantalón arremangado: anda descalza por el arroyo.
         for (const l of [-1, 1]) { m.hueso = l < 0 ? 5 : 6; m.torno([[7.6, 9], [9.8, 9.4], [10, 12], [8, 12.6]], '#d3bf94', { x: 9.6 * l, n: 16 }); }

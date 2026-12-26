@@ -138,10 +138,10 @@ export function hazCaracol({ alto = 3.4, fase = 0, riendas = false } = {}) {
     for (const i of [1, 2, 3]) { const v = sin(w + 1.3 - i * 1.15); b[i].position.set(base[i].x, base[i].y + (0.7 * cos(w - i * 1.15)) * anda, base[i].z + v * 2.2 * anda + (i === 1 ? 9 * e : i === 3 ? -7 * e : 0)); b[i].scale.set(1 + 0.02 * v * anda, 1 - 0.035 * v * anda + 0.008 * res, 1); }
     b[8].rotation.set(0.022 * sin(w - 0.6) * anda + 0.006 * res, 0, 0.018 * sin(w * 0.5) * anda);
     b[8].position.y = base[8].y - 1.6 * e;
-    b[4].rotation.set(0.06 * sin(w * 0.5) * anda - 0.1 * sube + 0.02 * res + 0.75 * e, mira * 0.35, 0);
-    b[4].position.set(0, base[4].y - 6 * e, base[4].z - 16 * e);
-    b[5].rotation.set(0.05 * sin(f * 0.7) * q - 0.18 * sube - 0.35 * e, mira * 0.5 + 0.12 * sin(f * 0.43) * q, 0.05 * sin(f * 0.6));
-    b[5].position.set(0, base[5].y - 9 * e, base[5].z - 6 * e);
+    b[4].rotation.set(0.06 * sin(w * 0.5) * anda - 0.1 * sube + 0.02 * res + 0.1 * e, mira * 0.35, 0);
+    b[4].position.set(0, base[4].y - 3 * e, base[4].z - 9 * e);
+    b[5].rotation.set(0.05 * sin(f * 0.7) * q - 0.18 * sube + 0.12 * e, mira * 0.5 + 0.12 * sin(f * 0.43) * q, 0.05 * sin(f * 0.6));
+    b[5].position.set(0, base[5].y - 9.5 * e, base[5].z - 8 * e);
     // Los cuernitos otean cada uno por su lado; de vez en cuando uno se guarda y vuelve a salir.
     for (const [i, l] of [[6, -1], [7, 1]]) { const u = (((f * 0.8 + (l > 0 ? 3.1 : 0)) % 7) + 7) % 7, g = u < 1.4 ? sin((PI * u) / 1.4) ** 2 : 0, k = 1 - 0.3 * g * (1 - e) - 0.72 * e; b[i].rotation.set(0.12 * sin(f * 0.9 + l) + 0.1 * anda + 0.25 * sin(f * 0.31 + l * 2) * q, 0, -l * (0.06 + 0.12 * sin(f * 0.7 + l * 1.7))); b[i].scale.set(1, k, 1); }
   };

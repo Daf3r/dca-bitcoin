@@ -25,10 +25,11 @@ try {
       c.width = A * 6; c.height = H * l.length; g.fillStyle = '#7fa26a'; g.fillRect(0, 0, c.width, c.height);
       for (const [y, [quien, s = 1, lejos = 1]] of l.entries()) for (const [x, ry] of LADOS.entries()) g.drawImage(await foto([{ quien, t: 1.4, ry, s: +s, fase: 0.0012 }], { an: A, al: H, x: 0, y: 62 * lejos, d: 470 * lejos, sube: 0.12, linea: 0.0017 }), x * A, y * H, A, H);
     } else if (que === 'tira') {
+      for (const [quien] of l) await foto([{ quien, fase: 0.0012 }], { an: 9, al: 9 }); // así ya está cosido, con lo que lleva
       const A = 300, H = 330;
       c.width = A * 8; c.height = H * l.length; g.fillStyle = '#7fa26a'; g.fillRect(0, 0, c.width, c.height);
       for (const [y, [quien, s = 1, giro = 0.6, gesto = 'anda']] of l.entries()) for (let i = 0; i < 8; i++) {
-        const u = i / 8, sube = Math.sin(Math.PI * Math.min(1, u * 1.3)), pose = gesto === 'esconde' ? { esconde: sube ** 0.6 } : { anda: 1, zanco: u, va: u * 1.904 };
+        const u = i / 8, sube = Math.sin(Math.PI * Math.min(1, u * 1.3)), pose = gesto === 'esconde' ? { esconde: sube ** 0.6 } : { anda: 1, zanco: u, va: u * 1.904, manos: window.LLEVA[quien] };
         g.drawImage(await foto([{ quien, t: 1.4 + u * 1.2, ry: +giro, s: +s, fase: 0.0012, pose }], { an: A, al: H, x: 0, y: 60, d: 500, sube: 0.12, linea: 0.0017 }), i * A, y * H, A, H);
       }
     } else {

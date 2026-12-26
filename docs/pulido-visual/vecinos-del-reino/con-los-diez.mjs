@@ -26,7 +26,7 @@ export const complemento = () => ({
     b.onResolve({ filter: /^three/ }, ({ path, importer, kind, pluginData }) => (pluginData === 'ya' || dirname(importer) !== mia ? undefined : b.resolve(path, { resolveDir: comun, kind, pluginData: 'ya' })));
     // El estudio de retratos no espera a nadie: ahí ya están desde el principio, con sus animales.
     b.onLoad({ filter: /\/fuente\/retrato\.js$/ }, ({ path }) => ({
-      contents: `import { llegan, oso as deLosOsos } from './osos.js';\nimport { visten } from './reino/los-diez.js';\nimport { BICHOS } from './reino/los-diez.js';\n${readFileSync(path, 'utf8').replace("quien.startsWith('grafico:')", "BICHOS[quien] ? BICHOS[quien]({ alto: 100 * K, fase }) : quien.startsWith('grafico:')")}\nllegan(visten);
+      contents: `import { llegan, oso as deLosOsos } from './osos.js';\nimport { visten } from './reino/los-diez.js';\nimport { BICHOS, LLEVA } from './reino/los-diez.js';\nwindow.LLEVA = LLEVA;\n${readFileSync(path, 'utf8').replace("quien.startsWith('grafico:')", "BICHOS[quien] ? BICHOS[quien]({ alto: 100 * K, fase }) : quien.startsWith('grafico:')")}\nllegan(visten);
         window.pesa = (q) => { const o = BICHOS[q] ? BICHOS[q]() : deLosOsos(q, {}); let n = 0, t = 0; o.obj.traverse((h) => { if (!h.isMesh) return; n++; const g = h.geometry; t += (g.index ? g.index.count : g.attributes.position.count) / 3; }); return [n, Math.round(t)]; };`,
       loader: 'js', resolveDir: comun,
     }));
