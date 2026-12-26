@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wi-zz-todos-se-ven-en-diciembre',
+    items: [
+      'En diciembre, el portal ya no le tapa la cara a nadie en la plaza.',
+      'El de los globos espera junto al árbol, al pie del camino.',
+      'En la posada, la maestra canta delante con la estrella.',
+      'Los domingos, frente a la iglesia y con el periódico, también se ve a todos.',
+    ],
+  },
+  {
     id: '2026-12-wi-z-el-paraguas-a-un-lado',
     items: [
       'En la plaza y en las fiestas, los vecinos se repartieron mejor y casi nadie tapa a nadie.',

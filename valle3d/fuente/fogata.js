@@ -102,6 +102,7 @@ export function fogata({ pieza, lleva }) {
   const palos = () => [lleva('osezna', 'varita', 0, varita('#fdeed6'), V.vaso), lleva('osezno', 'varita', 1, varita('#f0cf9c'), V.vaso)];
   return () => ({
     luz: [X, suelo(X, Z) + 1.9, Z + 0.5, 11],
+    aparta: { globero: [-28.8, 101.2] }, // en diciembre se pone por aquí (momentos.js): esa noche, a la plaza
     estan: {
       abuela: en(a(0.1, -3.5), 0.0, cuenta), cartero: en(a(-2.9, -2.9), 0.42, oye(1, [V.calienta, V.calienta], 0.45)), panadera: en(a(3.0, -2.9), -0.42, oye(2, [V.junta, V.junta], -0.45)),
       musico: en(a(-5.4, -1.3), 0.7, (t) => ({ toca: 1, propio: true, mece: 0.6 * sin(t * 1.5), gira: 0.2 * risa(t) })), maestra: en(a(5.4, -1.2), -0.75, oye(3, [V.junta, V.junta], -0.2)),

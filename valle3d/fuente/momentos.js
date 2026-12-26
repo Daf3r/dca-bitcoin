@@ -94,7 +94,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
 
   // ── La posada: dan la vuelta a la plaza en fila y se paran a cantar frente a la panadería ──
   const RUTA = curva([[-34, 102.4], [-28, 102.4], [-24, 103.4], [-25.6, 105.3], [-30, 107], [-36.5, 108.2], [-42, 109.6], [-47.4, 110.2], [-52, 107.6], [-52.2, 102.8], [-48.6, 99.9], [-42.6, 100.6], [-38.4, 101.9]]), LARGO = RUTA.getLength(), ANDA = LARGO / 1.75, CANTA = 24, VUELTA = ANDA + CANTA;
-  const CORO = { maestra: [-30.2, 99.8, -0.95], maria: [-35.3, 101.9, 0.22], jose: [-32.7, 102.1, -0.2], abuela: [-37.8, 99.7, 0.85], cartero: [-39.2, 104.6, 0.95], globero: [-28.4, 104.2, -1.0], musico: [-42.8, 101.0, 0.7] };
+  const CORO = { maestra: [-28.2, 103.8, -1.0], maria: [-35.3, 101.9, 0.22], jose: [-32.7, 102.1, -0.2], abuela: [-37.8, 99.7, 0.85], cartero: [-39.2, 104.6, 0.95], globero: [-31.0, 99.3, -0.95], musico: [-42.8, 101.0, 0.7] };
   const FILA = ['maestra', 'globero', 'jose', 'maria', 'abuela', 'cartero', 'musico']; // en el orden en que quedan del coro, para no cruzarse al salir ni al volver
   /** Cada quien entra a la vuelta por donde le queda más cerca del coro: así nadie corre para alcanzar la fila. */
   const ENTRA = Object.fromEntries(FILA.map((q) => { let l = 0, cerca = 99; for (let d = -10; d <= 6; d += 0.25) { const p = RUTA.getPointAt((d / LARGO + 1) % 1), m = Math.hypot(p.x - CORO[q][0], p.z - CORO[q][1]); if (m < cerca) { cerca = m; l = d; } } return [q, l]; }));
@@ -162,7 +162,6 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       remata: f.remata,
     }),
     recalentado: (_d, f = pasaFuente('abuela', 'panadera', 'cartero')) => ({
-      aparta: { globero: [-39.4, 100.0] },
       estan: { abuela: [-36.7, 103.0, 0.1, f.con('abuela', brinda(0.5))], panadera: [-34.6, 102.8, 0.02, f.con('panadera', brinda(0.2))], cartero: [-32.5, 102.9, -0.08, f.con('cartero', brinda(0))], pescador: [-29.2, 104.7, -0.85, brinda(0.6)] },
       saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1]), f.fuente],
       lleva: () => [...copas('abuela', 'panadera', 'cartero', 'pescador'), ...f.manos],
@@ -190,7 +189,6 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       lleva: () => [chispa('osezno'), chispa('pescador')],
     }),
     tamales: () => ({
-      aparta: { globero: [-28.0, 102.2] },
       estan: {
         abuela: [-37.6, 103.4, 0.85, (t) => ({ manos: [null, [V.vaso, V.vara, 0.5 + 0.5 * Math.sin(t * 1.4)]], baja: 0.35 })], panadera: [-33.5, 103.4, -0.8, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t * 1.2), baja: 0.2 * Math.max(0, Math.sin(t * 0.6)) })],
         cartero: [-30.8, 103.2, -0.5, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t) })],
@@ -204,12 +202,10 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       lleva: () => [lleva('maestra', 'caja', 1, () => EN_MANO.caja(AZUL, '#fff1dc'), V.caja)],
     }),
     limpia: () => ({
-      aparta: { globero: [-32.4, 102.6] },
       estan: { panadera: [-35.4, 103.6, 0.35, barre], cartero: [-29.4, 106.4, -0.4, barre] },
       lleva: () => [lleva('panadera', 'escoba', 1, EN_MANO.escoba, V.escobaA), lleva('cartero', 'escoba', 1, EN_MANO.escoba, V.escobaA)],
     }),
     estrena: () => ({
-      aparta: { globero: [-41.2, 106.4] },
       estan: {
         osezna: [-36.8, 103.8, 0.95, (t) => pasa(t, 0)], osezno: [-29.6, 104.2, -0.95, (t) => pasa(t, 1)],
         abuela: [-39.4, 99.8, 0.35, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t) })], cartero: [-29.4, 100.4, -0.3, brinda(0)],
@@ -225,6 +221,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       },
     }),
     guarda: () => ({
+      aparta: { globero: [-28.8, 99.0] },
       estan: {
         cartero: [ARBOL[0] - 3.4, ARBOL[2] + 5.2, 0.75, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t) })], osezna: [ARBOL[0] - 10.4, ARBOL[2] + 14.4, 0.35, (t) => ({ manos: [V.caja, V.caja], mece: 0.4 * Math.sin(t * 1.3) })],
         osezno: [ARBOL[0] - 13.2, ARBOL[2] + 14.8, 0.3, (t) => ({ manos: [V.caja, V.caja], brinca: ciclo(t, 7)[0] < 1.2 ? (ciclo(t, 7)[0] % 0.6) / 0.6 : 0 })],
@@ -264,13 +261,13 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const guion = k ? GUION[k](dato) : { estan: {} }, todo = [...new Set([...(guion.saca?.() ?? []), ...decorado(k, pieza), ...(guion.lleva?.() ?? [])])];
     return { guion, nace: null, cosas: todo.filter((o) => !dueno(o)), manos: todo.filter(dueno) };
   }
-  /** (655) Mientras está el portal, el de los globos se corre a la izquierda: desde la portada, el techo de palma le tapaba el cuerpo. Si ahí lo tapa otro, el guion
-   * dice en `aparta` adónde se corre ese rato: sigue con lo suyo, en otro sitio. */
-  const EN_NAVIDAD = { globero: new T.Vector3(-28.8, PISO, 101.2) };
+  /** (655, 657) Mientras está el portal, el de los globos se pone donde arranca el camino, junto al árbol: en su sitio de siempre lo tapaba el techo de palma y, a la
+   * izquierda, el cartero. Si ahí estorba, el guion dice en `aparta` adónde se corre ese rato: sigue con lo suyo, en otro sitio. */
+  const EN_NAVIDAD = { globero: new T.Vector3(-16.4, suelo(-16.4, 106.9), 106.9) };
   /** El papel de alguien en ese momento: `hace` lo deja en su sitio y dice qué hace. Nulo si ese rato no está. */
   function papel(s, esc) {
-    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube } = e?.[4] ?? {}, lado = esc.guion.aparta?.[s.quien];
-    const p = e && !casa ? null : lado ? new T.Vector3(lado[0], PISO, lado[1]) : (enNavidad && EN_NAVIDAD[s.quien]) || s.casa?.p;
+    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube } = e?.[4] ?? {}, lado = enNavidad && esc.guion.aparta?.[s.quien];
+    const p = lado ? new T.Vector3(lado[0], PISO, lado[1]) : e && !casa ? null : (enNavidad && EN_NAVIDAD[s.quien]) || s.casa?.p;
     if ((!e && !s.casa) || esc.guion.fuera?.includes(s.quien)) return null;
     // Quien lleva `casa` hace lo de siempre con algo más encima; `y`, a qué altura pisa; `ancho`, metros de más para quien abre los brazos; `suyo`, que no suelta lo que lleva siempre; `sube`, el
     // pie de la escalera por la que llega a su puesto y se baja de él (540).
@@ -280,7 +277,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         const u = t - (esc.nace ?? t);
         s.fiesta = e;
         if (p) s.obj.position.copy(p); else s.obj.position.set(e[0], y, e[1]);
-        s.obj.rotation.set(0, p ? s.casa.ry : e[2], 0); // (el que durmió en la hamaca se levanta)
+        s.obj.rotation.set(0, e && !casa ? e[2] : s.casa.ry, 0); // (el que durmió en la hamaca se levanta)
         return !e ? s.casa.hace(t, q) : casa ? { ...s.casa.hace(t, q), ...e[3](u, q, t) } : e[3](u, q, t);
       },
     };

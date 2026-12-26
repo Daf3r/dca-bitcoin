@@ -87,6 +87,7 @@ export function regateo({ pieza, lleva, de, canastos, recoge }) {
       osezno: [-29.4, 106.6, -1.7, recoge(1.6)], globero: [-44.0, 100.7, 0.55, (t) => ({ mece: 0.4 * sin(t * 1.6) }), { suyo: true }],
       panadera: [-23.4, 102.4, -0.55, (t) => ({ mece: 0.3 * sin(t), gira: -0.15 }), { suyo: true }],
     },
+    aparta: { panadera: [-17.6, 101.6] }, // (658) en diciembre, delante de ella va el portal
     saca() { tres = TRATOS.map((_, i) => cosa(i)); return [pieza('canastos', canastos, -34.2, PISO, 104.1), ...tres]; },
     lleva: () => [lleva('osezna', 'moneda', 1, moneda, V.vaso)],
     // De la patita de ella a la de quien compra, sin soltarla un momento.

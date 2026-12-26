@@ -4,6 +4,7 @@
 //   node caras.mjs [--parte 1/3] [--desde 12] [--hasta 60] [--todo] [--datos salida.json] [--fotos carpeta] [escena …]     (sin nombres, todas)
 // Sale lo que pasa de un tercio durante más de cinco segundos seguidos. Los que dan la espalda no cuentan. De quien está en alto (una escalera, un andamio) mira también
 // lo que lo sostiene: si otro lo tapa, parece subido en su hombro. Con `--vistas`, una foto de cada cámara aunque no haya nada que decir. Necesita Playwright (o PLAYWRIGHT).
+//   node caras.mjs --diciembre fresca siesta …     (657: con el portal puesto y el de los globos en su sitio de diciembre, que es otro)
 //   node caras.mjs --visita costura clases mercado …     (648: con el pueblo lleno y el vecino de ese paso asomado a la plaza; solo se asoma con las escenas de todos los días)
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -13,7 +14,7 @@ import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, hay = (k) => { const i = arg.indexOf(k); return i >= 0 && Boolean(arg.splice(i, 1)); };
-const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), VISTAS = hay('--vistas'), VISITA = lee('--visita', ''), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
+const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), VISTAS = hay('--vistas'), VISITA = lee('--visita', ''), DICIEMBRE = hay('--diciembre'), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
 /** Los que se tapan a propósito: se abrazan, bailan pegados, van en fila o llevan a otro en brazos. */
 const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ pupusas: ['panadera'] /* en el teléfono, desde arriba, la tapa el toldo de su puesto */ };
 const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { PISO } from './pueblo.js';
@@ -29,7 +30,7 @@ window.arma = async (an, al) => {
 const pasa = window.pasa = (s, dt = 1 / 20) => { for (let n = Math.round(s / dt); n-- > 0; ) { t += dt; v.cuadro({ t, dt, ver: false, horas: ['dia'], altitud: 0.6 }); } };
 window.escena = (k) => {
   LUGAR = k === 'playa' ? 'playa' : 'plaza';
-  const dia = { hoy: VISITA ? '2027-02-03' : '2026-12-24', ...(VISITA && { pueblo: { n: 16, parte: null, nuevo: '', recien: VISITA, obras: 6, lleva: 0, arbol: 12 } }), hora: VISITA ? 11 : 12, turno: DE[k] ?? '', navidad: k === 'posada' || k === 'navidad' || /^(nb|n25|f31|e1|e6)-/.test(DE[k] ?? ''), obra: /^(obra|inaugura)$/.test(k) ? 10 : 0, ...(k === 'meta' && { meta: 'campamento' }) }, que = { siembra: [5, 'siembra', 0], cosecha: [10, 'guisquil', 1], reparte: [10, 'guisquil', 2] }[k];
+  const dia = { hoy: VISITA ? '2027-02-03' : '2026-12-24', ...(VISITA && { pueblo: { n: 16, parte: null, nuevo: '', recien: VISITA, obras: 6, lleva: 0, arbol: 12 } }), hora: VISITA ? 11 : 12, turno: DE[k] ?? '', navidad: ${DICIEMBRE} || k === 'posada' || k === 'navidad' || /^(nb|n25|f31|e1|e6)-/.test(DE[k] ?? ''), obra: /^(obra|inaugura)$/.test(k) ? 10 : 0, ...(k === 'meta' && { meta: 'campamento' }) }, que = { siembra: [5, 'siembra', 0], cosecha: [10, 'guisquil', 1], reparte: [10, 'guisquil', 2] }[k];
   if (que) dia.huerto = { mes: que[0], que: que[1], fase: que[2] };
   if (/^(finde|doce)$/.test(k)) dia.doce = -100;
   v.ponDia({ ...dia, deUna: true }); pasa(1);

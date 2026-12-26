@@ -2,6 +2,7 @@
 // meta, en cada fecha del pueblo y a cada hora de un día cualquiera. Cada uno dice quién está, dónde, qué hace y qué se saca a la plaza.
 // Lo cuenta, con sus porqués, docs/valle-3d-guiones.md.
 import * as T from 'three';
+import { suelo } from './camina.js';
 import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
 import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, comal, corazon, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
 import { TRAS_CUENTO } from './cuentos.js';
@@ -245,7 +246,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     domingo: () => ({
       luz: [-51.2, 3.6, 99.6, 8], campana: () => 0.7,
       estan: {
-        abuela: [-55.0, 99.0, 0.8, canta([V.junta, V.junta], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-50.0, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-47.4, 99.7, -0.8, canta([V.junta, V.junta], 4)],
+        abuela: [-56.2, 98.6, 0.8, canta([V.junta, V.junta], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-50.0, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-47.4, 99.7, -0.8, canta([V.junta, V.junta], 4)],
         cartero: [-40.2, 102.9, -1.3, canta([V.junta, V.junta], 5)], musico: [-37.1, 101.8, -0.9, (t) => ({ toca: 1, mece: sin(t * 1.5) })],
       },
       saca: () => [puertaDeLaIglesia()],
@@ -487,7 +488,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
       luz: [-34, 3, 104, 10],
       estan: {
         osezna: [0, 0, 0, conBandera(enFila(0, 1.15, 2.6, 1.4))], osezno: [0, 0, 0, conBandera(enFila(1, 1.15, 2.6, 1.4))], maestra: [0, 0, 0, conBandera(enFila(2.25, 1.15, 2.6))], cartero: [0, 0, 0, conBandera(enFila(3.65, 1.15, 2.6))], globero: [0, 0, 0, conBandera(enFila(5, 1.15, 2.6))],
-        abuela: [-37.0, 98.7, 0.3, brinda(0.5)], panadera: [-32.0, 99.0, -0.3, (t) => ({ manos: [V.calienta, V.calienta], baja: 0.2, mece: 0.3 * sin(t * 1.1) })], musico: [-22.0, 102.2, -0.4, musica[3]],
+        abuela: [-37.0, 98.7, 0.3, brinda(0.5)], panadera: [-32.0, 99.0, -0.3, (t) => ({ manos: [V.calienta, V.calienta], baja: 0.2, mece: 0.3 * sin(t * 1.1) })], musico: [-15.8, 104.6, -0.4, musica[3], { y: suelo(-15.8, 104.6) }], // donde arranca el camino: ahí la fila no le pasa por delante (657)
       },
       saca: () => [pieza('brasero de noviembre', brasero, -34.4, PISO, 100.3) /* fuera del paso de la fila: antes la pisaban al dar la vuelta (655) */],
       lleva: () => [...['osezna', 'osezno', 'maestra', 'cartero', 'globero'].map((q) => lleva(q, 'ayote', 1, M.ayote, V.vara)), ...copas('abuela')],
@@ -619,6 +620,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
         osezno: [-38.0, 104.6, 0.95, (t) => { const k = entre(ciclo(t, 6)[0], 0.4, 0.7, 1.1, 2); return { manos: [V.junta, [V.vaso, V.brindis, k]], baja: 0.5, brinca: ciclo(t, 6)[0] > 3 && ciclo(t, 6)[0] < 4.2 ? ((ciclo(t, 6)[0] - 3) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 1.6) }; }], osezna: [-30.6, 104.8, -0.95, (t) => { const k = entre(ciclo(t + 3, 6)[0], 0.4, 0.7, 1.1, 2); return { manos: [V.junta, [V.vaso, V.brindis, k]], baja: 0.5, mece: 0.4 * sin(t * 1.5) }; }],
         abuela: [-37.0, 101.2, 0.2, (t) => ({ ...aplaude(0)(t), baja: 0.3 })], maestra: [-42.2, 102.6, 0.8, (t) => ({ ...aplaude(2)(t), baja: 0.3 })], cartero: [-23.6, 104.4, -0.7, (t) => ({ manos: [V.junta, V.junta], baja: 0.25, mece: 0.4 * sin(t * 1.2) })],
       },
+      aparta: { cartero: [-27.4, 102.6] }, // (658) en diciembre, donde está él va el portal
       saca: () => [pieza('trompos', trompos, -34.3, PISO, 105.2)],
       mueve: (t) => cosas.get('trompos')?.userData.gira(t),
     }),
