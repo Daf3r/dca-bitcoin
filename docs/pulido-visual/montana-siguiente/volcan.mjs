@@ -86,12 +86,12 @@ const COLADAS = [(t) => t.replace('      // Huerto: surcos de tierra y hojas.', 
 /** (C) El cable, más alto: en la A y la B a las cabinas les quedaban 10 cm sobre el suelo. */
 export const CABLE = [['[[0.41, 7.7], [0.73, 9.2]]', '[[0.41, 9.4], [0.73, 10.4]]'], ['altura(...enLinea(1.05)) + 0.35', 'altura(...enLinea(1.05)) + 0.95']];
 /** (C) Los rótulos: el de 1M, a la derecha de su bandera (en el teléfono, encima), para no cruzarle la cara a «Tú»; el de la cumbre, en el teléfono, al lado de la bandera y no sobre ella. */
-export const RETULOS = (cambia, { millon = '15.4, 5', cien = '-5.7, 2.9', enTel = "if (an < 600 && k === 'cima') { const r = enPantalla(p, -3.8, 10.8); return [r[0] + 156, r[1]]; }\n    if (an < 600 && k === 'c1M') { const r = enPantalla(p, 4.2, 13.4); return [an - 8, r[1]]; }" } = {}) => [["c1M: [rellanos.torre, -2.9, 4.3]", `c1M: [rellanos.torre, ${millon}]`], ['c100k: [rellanos.cabana, -3.3, 2.6]', `c100k: [rellanos.cabana, ${cien}]`], (t) => cambia(t, '    const r = enPantalla(p ?? tu.p, dx, dy);', `    ${enTel}\n    const r = enPantalla(p ?? tu.p, dx, dy);`),
+export const RETULOS = (cambia, { millon = '15.4, 5', cien = '-5.7, 2.9', enTel = "if (an < 600 && k === 'cima') { const r = enPantalla(p, -3.8, 10.8); return [r[0] + 156, r[1]]; }\n    if (an < 600 && k === 'c1M') { const r = enPantalla(p, 4.2, 13.4); return [an - 8, r[1]]; }", estorba = '' } = {}) => [["c1M: [rellanos.torre, -2.9, 4.3]", `c1M: [rellanos.torre, ${millon}]`], ['c100k: [rellanos.cabana, -3.3, 2.6]', `c100k: [rellanos.cabana, ${cien}]`], (t) => cambia(t, '    const r = enPantalla(p ?? tu.p, dx, dy);', `    ${enTel}\n    const r = enPantalla(p ?? tu.p, dx, dy);`),
   // La cifra de la próxima etapa: aquí el camino va de lado por la pared, y al lado del punto hay más camino. Se queda donde no lo pisa: al lado, arriba o abajo.
   (t) => cambia(t, '    enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),', `    enAltitud: (a, dx = 0, dy = 0) => {
       const p = enCamino(a, campos).p, k = [a.toFixed(3), dx > 0, an].join();
       if (!SITIO.has(k)) {
-        const w = an < 600 ? 62 : 88, l = camino.map((c) => enPantalla(c.p, 0, 0.3)), pisa = ([u, v]) => { const [x, y] = enPantalla(p, u, v), x0 = dx > 0 ? x : x - w; return l.filter(([b, c]) => b > x0 - 5 && b < x0 + w + 5 && c > y - 14 && c < y + 14).length; };
+        const w = an < 600 ? 62 : 88, l = camino.map((c) => enPantalla(c.p, 0, 0.3))${estorba}, pisa = ([u, v]) => { const [x, y] = enPantalla(p, u, v), x0 = dx > 0 ? x : x - w; return l.filter(([b, c]) => b > x0 - 5 && b < x0 + w + 5 && c > y - 14 && c < y + 14).length; };
         const L = [[dx, dy], [dx * 0.5, 3.4], [dx, 4.4], [dx * 0.5, -3], [dx, -4], [dx * 3, dy], [dx * 2, 5.6]].map((q) => [q, pisa(q)]).sort((b, c) => b[1] - c[1]); SITIO.set(k, L[0][0]);
       }
       return enPantalla(p, ...SITIO.get(k));

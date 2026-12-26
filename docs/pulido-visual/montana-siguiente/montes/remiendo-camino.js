@@ -120,10 +120,10 @@ function hiloDelCamino() {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('aH', new T.Float32BufferAttribute(A, 4)); g.setIndex(I);
   const o = new T.Mesh(g, mate({ side: T.DoubleSide }, { cabezaV: 'attribute vec4 aH; varying vec4 vH;', vertice: 'vH = aH;', cabeza: `varying vec4 vH; uniform float uTu; ${RUIDO}`,
     color: `float pas = uTu + 1.6 - vH.x, on = smoothstep(0., .25, pas), tw = smoothstep(.25, .75, .5 + .5*sin(vH.z*2. + vH.y*9.)); vec3 lum = vec3(0.);
-      if (vH.w < .5) { if (pas < 0.) discard; diffuseColor.rgb = mix(vec3(.015,.36,.20), vec3(.10,.86,.50), tw); lum = mix(vec3(.02,.42,.23), vec3(.20,1.,.60), tw)*mix(.34, 1.35, uNoche)*(1. + .35*exp(-pow((fract(vH.x*.012 - uTiempo*.05) - .5)*14., 2.))); }
+      if (vH.w < .5) { if (pas < 0.) discard; diffuseColor.rgb = hilado(mix(vec3(.015,.36,.20), vec3(.10,.86,.50), tw), vH.x*.16, vMundo.y); lum = hilado(mix(vec3(.02,.42,.23), vec3(.20,1.,.60), tw), vH.x*.16, vMundo.y)*mix(.34, 1.35, uNoche)*(1. + .35*exp(-pow((fract(vH.x*.012 - uTiempo*.05) - .5)*14., 2.))); }
       else if (vH.w < 1.5) { if (pas > .2) discard; diffuseColor.rgb = vec3(1.,1.,1.)*(.86 + .14*ruido(vMundo.xy*6.)); lum = mix(vec3(.10), vec3(.34,.42,.50), uNoche); }
       else if (vH.w < 2.5) diffuseColor.rgb = vec3(.10,.08,.07);
-      else { diffuseColor.rgb = mix(vec3(.86,.90,.78), vH.y < .5 ? vec3(.30,1.,.65) : vH.y < 1.5 ? vec3(.79,1.,.88) : vec3(.12,.75,.47), on); lum = diffuseColor.rgb*mix(mix(.06, .30, uNoche), mix(.45, 1.25, uNoche), on); }`,
+      else { diffuseColor.rgb = mix(vec3(.86,.90,.78), hilado(vH.y < .5 ? vec3(.30,1.,.65) : vH.y < 1.5 ? vec3(.79,1.,.88) : vec3(.12,.75,.47), vH.x*.16 + vH.y*.33, vMundo.y), on); lum = diffuseColor.rgb*mix(mix(.06, .30, uNoche), mix(.45, 1.25, uNoche), on); }`,
     brillo: 'outgoingLight += lum;' }, { }));
   o.frustumCulled = false; o.layers.set(1); G.add(o);
   // La aguja: de acero, con su ojo, clavada en la orilla unos pasos adelante de «Tú».
