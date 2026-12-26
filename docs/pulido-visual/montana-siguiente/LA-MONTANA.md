@@ -2,6 +2,42 @@
 
 24 dic 2026. El dueño, por la sesión del lote 7: «Si apruebo todo pero siento que la montaña se podría hacer mejor primero dile que analice bien antes de prototipar». Empezó como **solo análisis**; desde el 25 dic la de hoy, los pinares, el volcán y la tortuga ya están modeladas (apartado 5 y la página). Las cifras salen de `node medir-montana.mjs`, de otras mediciones sueltas de hoy y de leer el código. Lo que es estimación mía lo dice.
 
+## Primero: qué está decidido y cómo se retoma
+**26 de diciembre de 2026, el dueño** (por la sesión del lote 7): por ahora la app se queda con **tres mapas: el valle, el reino y el remendado**. Los bocetos siguen, para tener la base lista, pero **ninguna montaña nueva pasa a lote hasta que él diga que se retoman**.
+
+**El orden de los bocetos**: la ola, los pinares, la tortuga y la geoda. El acantilado y el oso quedan en reserva. Cada uno va igual: dos composiciones para que él escoja, el mundo completo con su «Tú» y, al final, su ficha para retomarlo.
+
+| Mapa | Cómo está | Vestido | Commit | Su ficha |
+|---|---|---|---|---|
+| Las islas del cielo | Cerradas como boceto | `m-puerto` | `f3b5e30f` | [§13](#13-las-islas-del-cielo) |
+| El volcán | Aprobado | `m-volcan-p` | `6788d450` | [§15](#15-el-volcán-y-el-pueblo-cafetalero) |
+| La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
+| La ola | Dos composiciones, falta escoger | `m-ola-a` y `m-ola-b` | `29bfb248` | [§20](#20-la-ola-dos-composiciones-para-escoger) |
+
+### Retomar un mapa cerrado, sin nadie que lo recuerde
+1. **Abrir esta rama** (`claude/bocetos-montana-siguiente`) **sin traerle `main`**. Cada vestido son parches de texto sobre `valle3d/fuente` tal como estaba el 25 de diciembre (`69fc506e`); con otra fuente dejan de encajar y el armado se detiene diciendo cuál no encontró.
+2. **Verlo**: `node bocetos.mjs postales <vestido> tomas/ola.json /tmp/x` saca la portada de día, de noche y en el teléfono. Para verlo dentro de la app, `PYTHON=… node en-la-app.mjs <vestido> /tmp/x`. La última punta de la rama también los arma a todos: se comprobó el 26 de diciembre.
+3. **Leer su ficha entera** antes de escribir código. Lo aprobado es lo que se ve en sus láminas.
+4. **Pasarlo a la app en este orden**. El interruptor de mundos y la regla de las puertas ya los trae el reino, así que no se vuelven a hacer.
+   1. El terreno, el camino y los rellanos (`montes/<mapa>.js`).
+   2. Los campamentos y la cumbre (`montes/<mapa>-piezas.js`).
+   3. El pueblo y los once sitios.
+   4. La orilla, con las seis paradas y los dos hitos, en **su propia lista, contada desde el turno en que se llega al mapa**.
+   5. Los hermanos y el «Tú».
+   6. Las fiestas, en su propio archivo, que se pide solo en su día.
+   7. Las fotos, las etapas, el álbum y el dibujo de respaldo.
+5. **Medir después de cada paso**: 320 llamadas, 3.6 M de triángulos y 120 KB más de descarga. Y abrir la app cada vez que cambien las importaciones: a la ceiba le pasó que las fotos salían bien y la app no abría.
+
+**Lo que le falta a cada uno**
+
+| | Por hacer | Lo que no se comprobó |
+|---|---|---|
+| **Las islas** | Modelar las seis paradas y los dos hitos (hay propuesta), las casas de quienes llegan y las obras, la canasta por dentro, quién recibe el regalo de Navidad, los osos de la orilla bajo la lluvia, los once sitios y los tres hermanos en este mapa, y su «Tú». **Es el menos completo de los tres** | «Esenciales» y «Ninguno», los doce lados y el rato de lluvia entero dentro de la app |
+| **El volcán** | La lámina de las fiestas medianas y su «Tú» | La orilla con `tests/valle_3d.mjs`, cinco fiestas dentro de la app, las fiestas con lluvia y por dónde caminan los hermanos entre las casas nuevas |
+| **La ceiba** | Dos vecinos en las raíces de la fogata, la película del cine con el árbol, la capa en las paradas con lluvia y su «Tú» | Los caminos de los hermanos contra los vecinos, la lluvia en la portada, y dónde se posan el gato y los pájaros en los techos nuevos |
+
+**A ninguno de los tres se le comprobó** la fluidez con tarjeta gráfica, un iPhone ni una tele. **De otros lotes**: la sombra ligera la lleva a la app el 20; el ahorro del bisel, el 21; los hermanos, el 22. Cuando estén en `main`, el parche de aquí se quita.
+
 ## En corto
 - Las cuatro parecen la misma porque **lo son**: cambié la silueta y los colores, y dejé el mismo trazo de camino, el mismo río y los mismos rellanos. El camino de cada valle se aparta del de hoy **entre 1.4 y 2.5 metros**, de unos 175.
 - **El pie se queda igual para todas y de unos 8 metros para arriba cada montaña es otra**: su camino, su agua, su roca y su llegada. Así las escenas del pueblo no se tocan.
