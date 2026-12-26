@@ -118,6 +118,7 @@ export class Modelo {
     this.chica = 0.4; // lo que mide menos no hace sombra: está en `geometria`
     this.m = new T.Matrix4();
     this.hueso = 0;
+    this.fino = false; // `true`: conserva hasta los cantos más pequeños
     this.detalle = obra.detalle; // menos de 1 quita cortes a todo lo redondo
   }
   /** Todo lo que se ponga dentro de `f` queda movido, girado y a escala. */
@@ -174,7 +175,9 @@ export class Modelo {
   }
   /** Caja con los cantos redondeados: la luz dibuja el borde. */
   bloque(w, h, d, color, o = {}) {
-    return this.pon(bloque(w, h, d, o.r ?? Math.min(w, h, d) * 0.16), color, o);
+    // (669) Un canto de menos de cuatro centímetros no se ve y gasta nueve veces más: va de caja, salvo en lo que se mira de cerca (`fino`).
+    const r = o.r ?? Math.min(w, h, d) * 0.16;
+    return this.pon(r < 0.04 && !this.fino ? caja(w, h, d) : bloque(w, h, d, r), color, o);
   }
   cil(r0, r1, h, color, o = {}) {
     return this.pon(cilindro(r1, r0, h, this.redondo(o.n ?? 16), o.abierto ?? false), color, o);
@@ -272,28 +275,10 @@ export const olvida = () => { guardadas.clear(); tonos.clear(); };
 const caja = (w, h, d) => guarda(`c${w},${h},${d}`, () => new T.BoxGeometry(w, h, d));
 const cilindro = (a, b, h, n, abierto) => guarda(`l${a},${b},${h},${n},${abierto}`, () => new T.CylinderGeometry(a, b, h, n, 1, abierto));
 const bola = (r, n, m) => guarda(`e${r},${n},${m}`, () => new T.SphereGeometry(r, n, m));
-/** (669) Una caja con un solo corte en cada canto: para los de menos de cuatro centímetros, donde solo se ve el filo de luz. 44 triángulos en vez de 108; en lo que mide menos de medio metro, ni eso. */
-function filo(w, h, d, r) {
-  const g = new T.BoxGeometry(w, h, d), p = g.attributes.position, n = g.attributes.normal, i = [...g.index.array], de = {}, L = [w, h, d], S = [-1, 1];
-  const V = (k) => new T.Vector3().fromBufferAttribute(p, k), u = new T.Vector3(), v = new T.Vector3();
-  for (let k = 0; k < p.count; k++) {
-    const N = [n.getX(k), n.getY(k), n.getZ(k)], P = [p.getX(k), p.getY(k), p.getZ(k)], eje = N.findIndex((q) => Math.abs(q) > 0.5);
-    de[`${eje}${P.map((q) => (q > 0 ? 1 : 0)).join('')}`] = k;
-    p.setXYZ(k, ...P.map((q, m) => (m === eje ? q : q - Math.sign(q) * Math.min(r, L[m] / 2))));
-  }
-  const cara = (a, b, c) => { const A = V(a); u.subVectors(V(b), A); v.subVectors(V(c), A); i.push(...(u.cross(v).dot(A.add(V(b)).add(V(c))) > 0 ? [a, b, c] : [a, c, b])); };
-  const en = (eje, q) => de[`${eje}${q.map((x) => (x > 0 ? 1 : 0)).join('')}`];
-  for (const x of S) for (const y of S) {
-    for (const z of S) cara(...[0, 1, 2].map((e) => en(e, [x, y, z])));
-    for (const [e, f, pon] of [[0, 1, (z) => [x, y, z]], [1, 2, (z) => [z, x, y]], [0, 2, (z) => [x, z, y]]]) { const [a, b, c, o] = [en(e, pon(-1)), en(e, pon(1)), en(f, pon(-1)), en(f, pon(1))]; cara(a, b, c); cara(b, o, c); }
-  }
-  g.setIndex(i); return g;
-}
 function bloque(w, h, d, r) {
   const k = `b${w},${h},${d},${r}`;
   if (guardadas.has(k)) return guardadas.get(k);
   r = Math.min(r, w / 2, h / 2, d / 2);
-  if (r < 0.04) return !r || Math.max(w, h, d) < 0.5 ? caja(w, h, d) : guarda(k, () => filo(w, h, d, r));
   // Una caja con las orillas llevadas al radio: cantos suaves con pocos triángulos. Lo pequeño lleva un solo corte por canto.
   const n = Math.min(w, h, d) > 1.5 ? 5 : 3, g = new T.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, nn = g.attributes.normal;
   const v = new T.Vector3(), c = new T.Vector3();

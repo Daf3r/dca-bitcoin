@@ -134,7 +134,7 @@ export function guardianes() {
   // Ninguno pide sombra al sol, que serían tres dibujos más: dos flotan y el otro está contra el cielo. La que importa, la del que lleva el sol, la pinta la capa. Y lo que ocupan, con sus aros y sus piezas.
   ellos.forEach((o) => o.obj.traverse((h) => { h.castShadow = false; if (h.isSkinnedMesh) h.boundingSphere = CABE; }));
   const luz = fuerza(); grupo.add(luz);
-  let des = 0, hAntes = null, antes = null, tCompra = -99, tMeta = -99, cedido = 0, cal = 0, fies = 0, espera = 0;
+  let des = 0, hAntes = null, antes = null, tCompra = -99, tMeta = -99, cedido = 0, cal = 0, fies = 0, frente = 1, espera = 0;
   /** El segundo del día. El de la app avanza a saltos: entre uno y otro sigue el del dibujo. */
   const segundo = (t, h) => { if (h !== hAntes) { const s = h * 3600; if (hAntes === null || Math.abs(s - t - des) > 0.5) des = s - t; hAntes = h; } return t + des; };
   /** La palma de un oso, en el valle. */
@@ -179,6 +179,8 @@ export function guardianes() {
     });
     const carga = mezcla(1, 1.36, tope((3 - suma) / 2));
     // En el monitor «Tú» cruza el puente justo por debajo del que lleva el sol: le da paso, se corre hacia el otro mundo mientras pasa y vuelve. Depende de por dónde va «Tú», no de la hora.
+    // En la maqueta se les ve también por detrás, y ahí el otro mundo les queda a la espalda: la fuerza se apaga y los aros vuelven a los brazos.
+    const deFrente = 1 - paso(1.1, 1.55, Math.abs(atan2(ojo.x - 27, ojo.z + 5))); frente = deUna || !dt ? deFrente : frente + (deFrente - frente) * (1 - Math.exp(-dt * 4));
     const R = otro(ojo, pie), s = U.uTu.value / LARGO_T, quiereCeder = paso(0.882, 0.898, s) * (1 - paso(0.925, 0.945, s)) * (1 - pie);
     cedido = deUna ? quiereCeder : cedido + tope(quiereCeder - cedido, -dt / 2.6, dt / 2.6); const cede = paso(0, 1, cedido);
     ellos.forEach((o, i) => {
@@ -201,7 +203,7 @@ export function guardianes() {
       const comun = { gira: gira * vivo, baja: baja * vivo + 1.3 * venia + 1.5 * cal * ya, cielo: 1.1 * alza, mira: [0, 0] }, capas = (...l) => [0, 1].map((n) => ({ capas: l.map(([a, k]) => [a[n], k]) }));
       const firme = corre(q.empuja, e * mezcla(1, 1.5, carga - 1) - 7 * recoge + 5 * empuja), pesa = ya * (1 - o.desc);
       if (!i) {
-        const k = max(kAros * (1 - o.desc) * vivo, tope(alza * 1.2), vuelo * 1.2), A = PA[2].y < -90 ? PA[2].set(p[0], p[1] + 5, p[2]) : PA[2], largo = H.subVectors(apunta(0, A, ojo, R, pie, TO[0]), A).length(), fin = tope(largo / (ALTO / 100), 60, 280);
+        const k = max(kAros * (1 - o.desc) * vivo * frente, tope(alza * 1.2), vuelo * 1.2), A = PA[2].y < -90 ? PA[2].set(p[0], p[1] + 5, p[2]) : PA[2], largo = H.subVectors(apunta(0, A, ojo, R, pie, TO[0]), A).length(), fin = tope(largo / (ALTO / 100), 60, 280);
         H.divideScalar(largo); L.crossVectors(H, F).normalize(); Z.copy(H).addScaledVector(F, -0.62).normalize(); // de cara a quien mira: así se ven redondos y no de canto
         for (const v of [H, L, Z]) v.applyAxisAngle(ARRIBA, -o.gira);
         const prende = max(tope((c - 0.7) / 1.9) * (1 - tope((c - 21.2) / 1.9)) * (1 - o.desc) * vivo, tope(uc / 0.7) * (1 - tope((uc - 4.6) / 0.8)) * vivo, alza, vuelo);
@@ -213,7 +215,7 @@ export function guardianes() {
       } else o.anima(t, { ...comun, manos: capas([firme, pesa], [q.alza, alza], [q.vuela, vuelo], [q.calla, cal * ya]), vuela: 1, viento: mezcla((0.38 + 0.1 * e) * (1 - 0.3 * o.desc), 0.62, vuelo) * mezcla(1, 0.4, cal), inclina: (i === 1 ? -0.05 : 0.12) * pesa * vivo * (1 - alza), mira: i === 1 ? [0, 0.75 * pesa * vivo] : [-0.25 * pesa * vivo, 0.3 * pesa * vivo], metales: { gira: (calla ? 0 : (seg * PI) / 20) + 0.4, halo: alza, calma: cal } });
       j.updateMatrixWorld(true);
       if (!i) palma(o, 1, PA[2]); else if (i === 1) apunta(1, palma(o, 1, PA[3]), ojo, R, pie, TO[1]); else { palma(o, 0, PA[0]); palma(o, 1, PA[1]); apunta(2, L.addVectors(PA[0], PA[1]).multiplyScalar(0.5), ojo, R, pie, TO[2]); U.uSombra.value = ya; }
-      FU.setComponent(i, luces ? mezcla(o.da * carga * (0.93 + 0.07 * e) * (1 + 0.55 * empuja - 0.4 * recoge) * (1 + 0.3 * alza), 0.22, cal) * ya : 0.22 * ya);
+      FU.setComponent(i, luces ? frente * mezcla(o.da * carga * (0.93 + 0.07 * e) * (1 + 0.55 * empuja - 0.4 * recoge) * (1 + 0.3 * alza), 0.22, cal) * ya : 0.22 * ya);
     });
     if (!ellos[2].obj.visible) U.uSombra.value = 0;
     luz.visible = luces && cal < 1;
