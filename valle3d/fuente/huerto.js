@@ -7,19 +7,18 @@ import { arma, enCapa } from './enseres.js';
 import { EN_MANO_ANO } from './enseres-ano.js';
 import { TOMA as V } from './gestos.js';
 import { mate } from './materiales.js';
+import { HUERTO, MIRADOR_HUERTO } from './mundo.js';
 import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
 const { sin, cos, PI, floor, max, min } = Math;
-export const HUERTO = { x: -2.1, z: 80.5, ry: 0.04, an: 6, al: 4.8 };
+export { MIRADOR_HUERTO };
 const { an: W, al: D } = HUERTO, co = cos(HUERTO.ry), se = sin(HUERTO.ry);
 /** Un punto del huerto (`u` a lo ancho, `v` hacia quien mira) en el valle. */
 const aqui = (u, v) => [HUERTO.x + u * co + v * se, HUERTO.z - u * se + v * co];
 /** Lo sembrado al azar no se mete en el huerto. */
-export const enHuerto = (x, z, r = 0) => { const a = x - HUERTO.x, b = z - HUERTO.z; return Math.abs(a * co - b * se) < W / 2 + 0.7 + r && a * se + b * co > -D / 2 - 0.6 - r && a * se + b * co < D / 2 + 2.6 + r; };
-/** Desde dónde se mira el día que se siembra o se corta. */
-export const MIRADOR_HUERTO = { p: [3.6, 9.4, 103.5], o: [-2.3, 2.5, 81], fov: 27 };
+export const enHuerto = (x, z, r = 0) => { const a = x - HUERTO.x, b = z - HUERTO.z; return Math.abs(a * co - b * se) < W / 2 + 0.7 + r && a * se + b * co > -D / 2 - 0.6 - r && a * se + b * co < D / 2 + HUERTO.claro + r; };
 
 const VERDE = ['#3f8f3f', '#7cbf52'], VERDE2 = ['#57a043', '#97cf5c'], MAD = '#a9683a', MADC = '#d39a5b';
 const HOJA = [[0, 0.02], [0.3, 0.1], [0.62, 0.115], [1, 0]], ANCHA = [[0, 0.03], [0.25, 0.19], [0.6, 0.2], [1, 0.02]];

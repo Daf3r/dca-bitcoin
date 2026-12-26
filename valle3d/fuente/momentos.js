@@ -20,6 +20,7 @@ import { fogata } from './fogata.js';
 import { delHuerto } from './huerto.js';
 import { fotoDeAno } from './foto-ano.js';
 import { TOMA } from './gestos.js';
+import { decorado } from './decorado.js';
 import { delAnio, MOMENTO_ANO } from './guiones.js';
 import { juntos } from './juntos.js';
 import { patria, TRAJES } from './patria.js';
@@ -47,6 +48,8 @@ const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 const ARRIBA = new Set(['guia', 'camisita', 'chiquitin', 'tu']);
 /** Lo que vuela o rueda lo lleva su dueño: sale cuando ya llegaron todos. Lo demás crece en su sitio en cuanto queda libre. */
 const SUELTAS = /^(pasa |sábana|carta suelta|pelota|piscucha|hilo|agua|papelillos|voladores|ondas|flotador|petalos|luciernagas|trompos|fuente)/;
+/** Lo que se rodea al caminar. Los pedestales van al pie del arco, y el arco ya cuenta. */
+const estorbo = (n) => !SUELTAS.test(n) && !/^pedestales/.test(n);
 
 /** @param {any} gente lo que devuelve `vida()` @param {(t: number) => number} reloj los segundos desde las doce de la noche, negativos antes
  * @param {() => { hoy: string, hora: number }} hoy qué día es en el valle */
@@ -254,7 +257,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   function arma(k) {
     brasas.length = 0;
     for (const [q, op] of (k && INVITA[k]) || []) invita(q, op);
-    const guion = k ? GUION[k](dato) : { estan: {} }, todo = [...new Set([...(guion.saca?.() ?? []), ...(guion.lleva?.() ?? [])])];
+    const guion = k ? GUION[k](dato) : { estan: {} }, todo = [...new Set([...(guion.saca?.() ?? []), ...decorado(k, pieza), ...(guion.lleva?.() ?? [])])];
     return { guion, nace: null, cosas: todo.filter((o) => !dueno(o)), manos: todo.filter(dueno) };
   }
   /** El papel de alguien en ese momento: `hace` lo deja en su sitio y dice qué hace. Nulo si ese rato no está. */
@@ -330,7 +333,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     for (const o of [...nueva.cosas, ...nueva.manos]) if (!vieja.cosas.includes(o) && !vieja.manos.includes(o)) { if (o.userData.sitio) crece(o, 1); o.visible = false; } // aún no se ve, pero ya se sabe lo que ocupa
     yield;
     nueva.nace = foto ? 0 : t;
-    const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || SUELTAS.test(nombreDe(o))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => !SUELTAS.test(nombreDe(o))).map(huella).filter(Boolean);
+    const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || SUELTAS.test(nombreDe(o))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean);
     const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [], quedan = [], rondan = [];
     for (const s of gente.todos) {
       if (ARRIBA.has(s.quien)) continue;
@@ -668,7 +671,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     /** De camino de un momento a otro. */
     get deCamino() { return Boolean(viaje || piensa); },
     /** Lo que ha sacado a la plaza, para quien pase por ahí (luces.js). */
-    get estorbos() { return [...(ahora?.cosas ?? []).filter((o) => !SUELTAS.test(nombreDe(o))).map(huella).filter(Boolean), ...(enNavidad ? [[NACE[0], NACE[1], 2.1]] : [])]; },
+    get estorbos() { return [...(ahora?.cosas ?? []).filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean), ...(enNavidad ? [[NACE[0], NACE[1], 2.1]] : [])]; },
     /** Lo que dura días: el trencito desde el 25 y los Reyes, que se acercan (de 0 a 1) hasta el 6 de enero. */
     ponDias({ tren: conTren, reyes: cerca }) {
       if (conTren && !tren) { tren = trencito(ARBOL); G.add(tren[0]); }

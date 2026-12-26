@@ -364,7 +364,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     } else {
       fi.rotation.set(0.05 * sin(f * 1.1) + 0.05, 0, 0.05 * sin(f * 0.7));
       fd.rotation.set(0.05 * sin(f * 1.1 + 2.2) + 0.05, 0, 0.05 * sin(f * 0.7 + 1.9));
-      if (PATAS_CUELGAN && quien !== 'guia') for (const [p, l, q] of [[pi, -1, 0], [pd, 1, 1.7]]) { const v = sin(f * 1.35 + q) * 0.5 + 0.5; p.rotation.set(0.4 + 0.34 * v * paso(-0.3, 0.5, sin(f * 0.21)), 0, 0); }
+      if (PATAS_CUELGAN && quien !== 'guia') for (const [p, q] of [[pi, 0], [pd, 1.7]]) { const v = sin(f * 1.35 + q) * 0.5 + 0.5; p.rotation.set(0.4 + 0.34 * v * paso(-0.3, 0.5, sin(f * 0.21)), 0, 0); }
     }
     // Los brazos, de reposo.
     for (const a of brazos) {

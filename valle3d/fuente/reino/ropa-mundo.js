@@ -1,11 +1,12 @@
 // (651) La ropa del reino: los mismos osos blancos, los mismos gestos y un solo gorro cada quien. Sin capas ni emblemas. Toma el lugar de ../ropa-mundo.js.
+import * as T from 'three';
 import { mezcla, paso, tope } from './util.js';
 
-const RA = '#35539f', RAO = '#27408a', RV = '#8a2f45', RVO = '#6d2436', RC = '#f3e6c8', RL = '#9a86d6', RLO = '#7d69bd', ACERO = '#aab4c4', HOJA = '#4f8a5a', HOJAO = '#376b45', PAJA = '#e8c67c', COBRE = '#c9793f', COBREO = '#9a5629';
+const RA = '#35539f', RAO = '#27408a', RV = '#8a2f45', RVO = '#6d2436', RC = '#f3e6c8', RL = '#9a86d6', RLO = '#7d69bd', ACERO = '#aab4c4', BRONCE = '#e2ad45', HOJA = '#4f8a5a', HOJAO = '#376b45', PAJA = '#e8c67c', COBRE = '#c9793f', COBREO = '#9a5629';
 /** Una flor del árbol, prendida en la cinta del sombrero. */
 const FLORECE = (m, x, y, z) => { m.en({ x, y, z, ry: 0.55 }, () => { for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; m.esfera(1, i % 2 ? '#f79ac4' : '#ffb0d2', { x: Math.cos(a) * 3.4, y: Math.sin(a) * 3.4, z: 0.6, sx: 2.9, sy: 2.9, sz: 1.3, n: 10 }); } m.esfera(1.7, '#ffd873', { z: 1.6, n: 10 }); }); };
-/** Con qué se cose viene de osos.js (COSE); devuelve los trajes de quienes viven solo aquí. */
-export function vistenMundo({ base, prenda, falda, lentes, bigote, correa, enRopa, anchoTorso, pano, ala, FONDO, CABEZA, SUELTO, ORO }) {
+/** Con qué se cose viene de osos.js (COSE), y también las piezas de los trajes de siempre que aquí son otras; devuelve los trajes de quienes viven solo aquí. */
+export function vistenMundo({ base, prenda, falda, lentes, bigote, correa, enRopa, anchoTorso, pano, ala, FONDO, CABEZA, SUELTO, ORO }, PIEZAS) {
   /** Una pluma, tumbada hacia atrás. */
   function plumaR(m, x, y, z, color, rz = -0.5) { m.en({ x, y, z, rz, rx: -0.55 }, () => { m.tubo([[0, 0, 0], [1.4, 11, -1.4], [5, 22, -5]], (t) => 0.7 - 0.4 * t, '#fff6e6', { n: 6, tramos: 10 }); m.esfera(1, color, { x: 2.6, y: 14.5, z: -2.8, sx: 4.4, sy: 13, sz: 1.5, rz: -0.24, n: 14 }); }); }
   /** El bonete: una banda y la copa blanda, echada a un lado. */
@@ -19,6 +20,26 @@ export function vistenMundo({ base, prenda, falda, lentes, bigote, correa, enRop
   }
   /** El cinturón: una banda pegada al cuerpo, con su hebilla. */
   function cintoR(m, color) { const l = [22.2, 22.6, 26.2, 26.6].map((y, i) => [anchoTorso(y) + (i % 3 ? 2.9 : 1.2), y]); m.torno(l, color, { sz: FONDO + 0.02, n: 36 }); const p = enRopa(0, 24.4, 1.3); m.bloque(5.4, 4.6, 1, ORO, { x: p[0], y: p[1], z: p[2], r: 0.5 }).bloque(2.8, 2.2, 1.2, color, { x: p[0], y: p[1], z: p[2] + 0.1, r: 0.3 }); }
+  /** El gorro del mensajero: copa alta, el ala doblada atrás y en punta hacia delante, con su pluma. */
+  function gorroDePico(m, copa, ala_, pluma) {
+    m.hueso = CABEZA; m.en({ y: 85, z: -1, rx: -0.1 }, () => {
+      m.torno([[25.4, -1], [26, 2], [24.4, 10], [19, 18], [10, 23], [0, 24.4]], copa, { sz: 0.93, n: 32 });
+      const g = new T.LatheGeometry([[25.6, -1.6], [27.6, -1.8], [28.4, 0], [27.4, 1.4], [25.6, 0.6]].map(([a, b]) => new T.Vector2(a, b)), 44), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), f = Math.max(0, z / 28) ** 3, d = Math.max(0, -z / 28), u = p.getY(i) > -1.7 && Math.hypot(x, z) > 27 ? 1 : 0.35; p.setXYZ(i, x * (1 - 0.42 * f), p.getY(i) + u * d * 11 - f * 1.4, z * (1 + 0.52 * f)); }
+      g.computeVertexNormals(); m.pon(g, ala_, { sz: 0.93 }); if (pluma) plumaR(m, 25, 7, 3, pluma, -0.42);
+    });
+  }
+  /** El cuello de puntas, con un cascabel en cada una. */
+  function cuelloDePuntas(m, a, b, n = 10) { m.torno([[13, 45.6], [19.6, 45.2], [19.4, 48], [12, 52]], a, { sz: 0.95, n: 28 }); for (let i = 0; i < n; i++) { const g = ((i + 0.5) / n) * 2 * Math.PI, w = Math.PI / n; pano(m, g - w, g + w, () => 47.4, (q) => 47 - 9.5 * (1 - Math.abs(q - g) / w), 2.2, i % 2 ? b : a, 6, 3); const p = enRopa(g, 37.4, 3); m.esfera(1.7, ORO, { x: p[0], y: p[1], z: p[2], n: 9 }); } }
+  // (653) Los del pueblo: la panadera, con su cinta y su cuello dorado; el globero y el músico, con bonete; el cartero, con sobrevesta y gorro de pluma; el carpintero, con el mismo gorro sin ella.
+  Object.assign(PIEZAS.panadera, {
+    cinta: (m) => m.torno([[28, 1.6], [29, 2.2], [29, 6.4], [28, 7]], RA, { sz: 0.92, n: 32 }),
+    cuello: (m) => m.torno([[13, 44.6], [19, 45], [18.6, 48], [12, 52]], ORO, { sz: 0.95, n: 26 }),
+  });
+  PIEZAS.globero.gorro = (m) => bonetoR(m, RV, BRONCE, '#fff6e6');
+  Object.assign(PIEZAS.musico, { mangas: [RV, RA], pecho: (m) => sobrevesta(m, RV, RA, { bajo: 14 }), cuello: (m) => cuelloDePuntas(m, BRONCE, RC), gorro: (m) => bonetoR(m, RA, BRONCE, '#c9bdf0') });
+  PIEZAS.carpintero.gorro = (m) => gorroDePico(m, RA, RAO); // el lápiz queda metido en el doblez
+  Object.assign(PIEZAS.cartero, { pecho: (m) => sobrevesta(m, RA, RC), gorro: (m) => gorroDePico(m, RAO, RV, BRONCE) });
   return {
     /** Quien cuida la puerta de abajo: sobrevesta, casco de ala y su vara con el farol. Vive solo en el reino. */
     guarda(m) {

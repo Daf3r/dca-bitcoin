@@ -1,6 +1,8 @@
 // (650) La ficha del valle de siempre: lo que cambia de un mundo a otro y cabe en un renglón. Cada mundo trae la suya (`<mundo>/mundo.js`; cómo se elige, en
 // mundos.mjs). Lo grande va en sus propios archivos: `monte.js` (la montaña y su camino), `ladera.js` (lo que se levanta en ella) y los demás.
 
+import { mezcla } from './util.js';
+
 /** Hay que traer algo antes de armar el valle (unas mallas): aquí, nada. */
 export const prepara = async () => {};
 /** El teleférico: dónde queda su estación de arriba. */
@@ -26,7 +28,19 @@ export const GIRO = (L) => [[0, -0.12], [24, 0.06], [48, 0.32], [59, 0.33], [81,
 export const GATO = {};
 /** (652) Lo que en la tele ninguna tarjeta debe tapar, además del camino, los osos y los letreros: [desde x, hasta x, desde y, hasta y, z]. */
 export const LUCE = [];
+/** (541) El huerto de la abuela: el centro, hacia dónde mira, cuánto mide y los metros que quedan libres delante; y desde dónde se mira el día que se siembra o se corta. */
+export const HUERTO = { x: -2.1, z: 80.5, ry: 0.04, an: 6, al: 4.8, claro: 2.6 }, MIRADOR_HUERTO = { p: [3.6, 9.4, 103.5], o: [-2.3, 2.5, 81], fov: 27 };
+/** Por dónde se llega a él, si no es por donde se va a la biblioteca (camina.js: `RAMALES`). */
+export const A_HUERTO = null;
+/** Si en el primer descanso hay una cabaña de madera (fondos.js le hace la ventana de atrás). */
+export const CABANA = true;
 /** La montaña nevada de detrás, a la derecha. */
 export const OTRA_DETRAS = true;
+/** (654) El árbol redondo de la plaza: dónde está, dónde se posan los pericos en él y lo que le deja libre lo sembrado, [x, z, radio]. */
+export const ALMENDRO = { en: [-15.4, 95.6], pericos: [[-15.2, 7.95, 96.9], [-16.7, 7.9, 96.6], [-13.8, 7.95, 96.6]], libre: [[-15.4, 95.6, 3.4]] };
+/** (654) Si en diciembre se ven caer copos en la cumbre. */
+export const COPOS = true;
+/** (654) Por dónde suben los farolitos de una meta: el `i`, en el segundo `t`, cuando va por `w` (de 0 a 1). */
+export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, 2 + i * 3.4, w ** 1.25) + 1.3 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 47 + (i % 3) * 4, w), mezcla(101, 30, w)];
 /** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */
 export const SUELO = {};

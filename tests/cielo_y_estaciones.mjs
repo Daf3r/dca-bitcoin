@@ -43,7 +43,14 @@ for (const h of [20, 23, 3]) assert.ok(interes({ h, estrellas: true }).cumbre >=
 
 // ── 533 · La noche que se va la luz ──
 globalThis.window = ctx;
-const { otroDia } = await import('../app/static/dia-3d.js');
+const { galaDelDia, otroDia } = await import('../app/static/dia-3d.js');
+// ── 654 · De qué fiesta se viste la montaña: del día entero, y nunca dos a la vez ──
+assert.deepEqual(['2026-03-28', '2026-03-29', '2026-04-01', '2026-04-02', '2026-04-03', '2026-04-04', '2026-04-05', '2026-04-06'].map(galaDelDia), ['', 'santa', 'santa', 'calla', 'calla', 'santa', 'pascua', ''], 'de Ramos a Pascua');
+assert.deepEqual(['07-31', '08-01', '08-06', '08-07', '09-06', '09-07', '09-15', '09-16', '10-31', '11-01', '11-02', '11-03', '11-30', '12-01', '01-06', '01-07'].map((d) => galaDelDia(`2027-${d}`)),
+  ['', 'agosto', 'agosto', '', '', 'patria', 'patria', '', '', 'difuntos', 'difuntos', '', '', 'navidad', 'navidad', '']);
+for (const f of dias(2027)) assert.equal(galaDelDia(f) === 'calla', ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), `${f}: calla lo mismo que la campana`);
+for (const h of [3, 9, 15, 21]) assert.equal(otroDia('2027-08-05', h).gala, 'agosto', 'del día entero');
+
 const cortes = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035].map((a) => dias(a).filter(C.apagon));
 assert.ok(cortes.every((l) => l.length === 1 || l.length === 2) && new Set(cortes.map((l) => l.length)).size === 2 && cortes.every((l) => l.at(-1).slice(5) >= '05-10' && l.at(-1).slice(5) <= '10-20'), `una o dos noches al año: ${cortes.map((l) => l.length)}`);
 assert.ok(cortes.flat().some((f) => new Date(`${f}T12:00:00Z`).getUTCDay() === 2), 'alguna cae en martes');

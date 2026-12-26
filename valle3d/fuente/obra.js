@@ -2,9 +2,10 @@
 // como está después de `k` tardes: el terreno, los cimientos, las paredes hilada por hilada, el techo, la pintura y los libros. Qué tarde es
 // lo dice la app (app/static/en-el-pueblo.js); aquí solo se ve. Quienes la trabajan están en `cuadrilla.js`.
 import * as T from 'three';
+import { faldon, tejado } from './aldea.js';
 import { brillo, halos, prisma } from './camino.js';
 import { mate } from './materiales.js';
-import { arco, faldon, maceta, tejado } from './pueblo.js';
+import { arco, maceta } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezclaColor, Modelo, semilla } from './util.js';
 
@@ -94,12 +95,10 @@ function marco(m, { w, h, y = 0 }, x, z, color, g = 0.17, sale = 0.09) {
 }
 /** Las tejas ya puestas, de abajo arriba, `cuanto` de 0 a 1 en cada faldón ([el de adelante, el de atrás]). */
 function tejas(m, cuanto) {
-  const az = semilla(1307), a = 0.42, largo = D / 2 + a, alto = ALTO * (largo / (D / 2)), ancho = W + a * 1.5, cols = round(ancho / 0.4), filas = max(3, round(Math.hypot(largo, alto) / 0.55));
+  const az = semilla(1307), a = 0.42, largo = D / 2 + a, alto = ALTO * (largo / (D / 2)), ancho = W + a * 1.5;
   [1, -1].forEach((s, i) => {
-    const { g, col } = faldon(ancho, largo, alto, TEJA, az), van = round(filas * cuanto[i]);
-    if (!van) return;
-    g.setIndex([...g.index.array.slice((filas - van) * cols * 48)]);
-    m.en({ y: H - (alto - ALTO) + 0.08, ry: s > 0 ? 0 : PI }, () => m.pon(g, new Float32Array(col)));
+    const { g, col } = faldon(ancho, largo, alto, TEJA, az, cuanto[i]);
+    if (g.index.count) m.en({ y: H - (alto - ALTO) + 0.08, ry: s > 0 ? 0 : PI }, () => m.pon(g, new Float32Array(col)));
   });
 }
 /** La armazón del techo: solera, tijeras, cumbrera y varas. */

@@ -1,6 +1,7 @@
 // (651) El agua que cae del reino, y cómo se ve en este mundo.
 import * as T from 'three';
 import { rio as rioDelValle } from './camino.js';
+import { ANCLAS } from './taller.js';
 import { mezcla, paso, semilla, tope } from './util.js';
 /** Una caída de agua de `a` a `b`: el labio redondo, la lámina del medio y unas hebras a los lados, cada una de su ancho, y al pie la espuma. */
 export function cortina(a, b, w0, w1, sale = 1.1, { hebras = true, espuma = true } = {}) {
@@ -52,5 +53,14 @@ export function rio() {
   const G = rioDelValle({ agua: AGUA, cae: (c, i) => { const u = c[Math.max(0, i - 2)].p, w = c[Math.min(c.length - 1, i + 2)].p; return 0.9 * paso(0.4, 1.1, (u.y - w.y) / (Math.hypot(u.x - w.x, u.z - w.z) || 1)); } }), m = G.children[0].material;
   G.add(new T.Mesh(juntas([cortina([42.2, 32.4, -4], [42.6, 18.8, 2.4], 1.5, 1.9, 0.6, { hebras: false }), cortina([30.7, 14.4, 28.2], [30.4, 11.9, 32], 1, 1.25, 0.4, { hebras: false })]), m));
   unSoloRio(G, m);
+  // (654) Con lluvia fuerte la cascada crece, y escupen las gárgolas (murallas.js) y un hilo por el risco. Empieza delgado y llega abajo cayendo; al escampar se adelgaza.
+  const llueve = { value: 0 }, ch = m.clone();
+  ch.uniforms = { ...m.uniforms, uLlueve: llueve };
+  ch.fragmentShader = ch.fragmentShader.replace('void main(){', 'uniform float uLlueve;\nvoid main(){ if (vT < 1.5 ? abs(vS.x) > .2 + .9*uLlueve || vS.y > 40.*uLlueve : ruido(vMundo.xz*5.) > 1.4*uLlueve - .3) discard;');
+  const chorros = new T.Mesh(juntas([...ANCLAS.gargolas.map(([a, b]) => cortina(a, b, 0.24, 0.46, 0.5, { hebras: false })), cortina([42.2, 32.6, -3.8], [42.6, 18.9, 2.9], 2.3, 3.2, 0.9), cortina([60.6, 31.6, 3], [60.9, 17.6, 5], 0.13, 0.25, 0.3, { hebras: false })]), ch);
+  chorros.visible = false;
+  chorros.layers.set(1);
+  G.add(chorros);
+  G.userData.llueve = (k) => { llueve.value = paso(0.15, 0.5, k); chorros.visible = llueve.value > 0.02; };
   return G;
 }

@@ -4,7 +4,6 @@ import * as T from 'three';
 import { brillo, halos } from './camino.js';
 import { mate, U } from './materiales.js';
 import { poste, sitios } from './postes.js';
-import { largos } from './terreno.js';
 import { paso } from './util.js';
 
 const FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>';

@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { mezcla, paso, semilla, tope } from './util.js';
 
-export const vistenVecinos = ({ base: cose, prenda, falda, pano, tela, saco, sombrero, gorra, lentes, bigote, correa, boton, flor, enRopa, enTorso, anchoTorso, FONDO, CUERPO, CABEZA, SUELTO, MANO_D, ala, rayada, peto, PELO, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte }) => {
+export const vistenVecinos = ({ base: cose, prenda, falda, pano, tela, saco, sombrero, gorra, lentes, bigote, correa, boton, flor, enRopa, enTorso, anchoTorso, FONDO, CUERPO, CABEZA, SUELTO, MANO_D, ala, rayada, peto, PELO, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte, PIEZAS }) => {
   let cual = '';
   const base = (m, o, ropa) => { REPOSO[cual] = o.brazos.map((b, i) => sostiene(b, i ? 1 : -1, OCUPADAS[cual].includes(i))); cose(m, o, ropa); };
   /** El brazo que lleva algo en alto y el que cuelga con algo en la mano. */
@@ -81,7 +81,7 @@ export const vistenVecinos = ({ base: cose, prenda, falda, pano, tela, saco, som
         });
         m.hueso = CUERPO;
       });
-      gorra(m, { copa: '#d8552f', banda: '#a83c22', vis: '#a83c22', alto: 23 });
+      PIEZAS.carpintero.gorro(m);
       m.cil(1.1, 1.1, 15, '#ffcf4d', { x: 27.6, y: 88, z: 7, rx: 1.35, n: 8 }).cil(0.2, 1.1, 2.6, '#f3dcb4', { x: 27.6, y: 86.2, z: 15.4, rx: 1.35, n: 8 });
     },
     /** La de los helados: uniforme de menta a rayas, gorro de barquito y un cono de dos bolas. */

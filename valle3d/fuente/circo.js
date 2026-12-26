@@ -9,6 +9,7 @@ import { papelillos } from './enseres-ano.js';
 import { TOMA as V } from './gestos.js';
 import { mate } from './materiales.js';
 import { altura } from './terreno.js';
+import { tela } from './tinta.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
 
 const { sin, cos, PI, floor, abs, max, min, hypot } = Math;
@@ -28,7 +29,7 @@ const YP = cima(PISTA, RP) + 0.05, YL = altura(LONA[0], LONA[1] + R) + 0.02, MAS
 // ── La carpa ──
 /** La lona: dieciséis gajos rojos y crema, el faldón de ondas y la pared, abierta por delante. Se arma entera y se estira según lo que lleve subida. */
 function lona() {
-  const m = new Modelo(), GAJOS = 16, POR = 5, franja = (i) => (i % 2 ? CREMA : ROJO);
+  const m = new Modelo('circo'), GAJOS = 16, POR = 5, franja = (i) => (i % 2 ? CREMA : ROJO);
   const malla = (nu, nv, f, color) => {
     const p = [], ix = [];
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) p.push(...f(i / nu, j / nv));
@@ -70,7 +71,7 @@ function rotulo() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 144;
   const k = c.getContext('2d');
-  k.fillStyle = '#1f7f82'; k.fillRect(0, 0, 512, 144);
+  k.fillStyle = tela('circo', '#1f7f82'); k.fillRect(0, 0, 512, 144);
   k.strokeStyle = '#ffd77a'; k.lineWidth = 9; k.strokeRect(12, 12, 488, 120);
   k.fillStyle = '#fff5dc'; k.font = '700 104px Fraunces, Georgia, serif'; k.textAlign = 'center'; k.textBaseline = 'middle';
   if ('letterSpacing' in k) k.letterSpacing = '14px';
@@ -89,7 +90,7 @@ function armazon() {
   m.cil(0.13, 0.17, MASTIL + 0.5, MADC, { x: LONA[0], y: YL + MASTIL / 2 - 0.25, z: LONA[1], n: 12 }).esfera(0.24, ORO, { x: LONA[0], y: YL + MASTIL + 0.1, z: LONA[1], n: 16 });
   // El banderín, a favor de la brisa.
   const b = new T.Shape(); b.moveTo(0, 0).lineTo(1.7, -0.42).lineTo(0, -0.84).lineTo(0, 0);
-  m.placa(b, 0.05, '#f7931a', { x: LONA[0] + 0.12, y: YL + MASTIL - 0.16, z: LONA[1] - 0.02 });
+  m.placa(b, 0.05, tela('circo', '#f7931a'), { x: LONA[0] + 0.12, y: YL + MASTIL - 0.16, z: LONA[1] - 0.02 });
   // La pista: aserrín y su ruedo de tacos de colores, con estrellas; al frente, un hueco para entrar.
   const [px, pz] = PISTA, g = new T.CircleGeometry(RP, 56).rotateX(-PI / 2);
   m.pon(g, (x, _y, z) => ASERRIN[(abs(floor(x * 3.1)) + abs(floor(z * 2.7))) % 3], { x: px, y: YP, z: pz }).torno([[RP, -0.3], [RP + 0.06, 0.02], [RP - 0.1, 0.03]], ASERRIN[1], { x: px, y: YP - 0.03, z: pz, n: 56 });

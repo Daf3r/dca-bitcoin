@@ -1,12 +1,13 @@
 // Las calles de «El pueblo» (campamento 494): el mercado, la escuela y la casa, con lo que se les pone encima (la cosecha del trencito, el pino,
 // las guirnaldas, los jardines). Solo para fotos (`pueblo.mjs` y `postales.mjs`); no entra en la app. La plaza es la del valle (pueblo.js).
 import * as T from 'three';
+import { tejado } from './aldea.js';
 import { brillo, halos, prisma, ventana } from './camino.js';
 import { arma, enCapa, mesa, vapor } from './enseres.js';
 import { fuego, tambor } from './enseres-ano.js';
 import { mate } from './materiales.js';
 import { arbol as arbolDeNavidad, estrella, regalo } from './navidad.js';
-import { follaje, hojasMate, maceta, mata, puerta, tejado } from './pueblo.js';
+import { follaje, hojasMate, maceta, mata, puerta } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, mezclaColor, Modelo, semilla } from './util.js';
 

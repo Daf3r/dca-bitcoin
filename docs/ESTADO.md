@@ -93,7 +93,7 @@ Los de ese reparto ya están todos hechos. Faltan la orilla, que va por regiones
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 20 | El reino de la montaña | 56, la primera | En marcha desde el 25 dic 2026, en tres PR. **El primero, listo en su rama**: el interruptor y la montaña, que solo se ven con `?mundo=reino` (650, 651, 652). Siguen el pueblo vestido con sus fiestas y, cuando el dueño lo haya probado en su monitor y su iPhone, el día del cambio. Campamentos 650 a 659 |
+| 20 | El reino de la montaña | 56, la primera | En marcha desde el 25 dic 2026, en tres PR. **El primero, en `main`** (#264): el interruptor y la montaña (650, 651, 652). **El segundo, listo en su rama**: el pueblo, la orilla y las fiestas (653, 654). Los dos solo se ven con `/?mundo=reino`; el valle de siempre sale idéntico. Falta que el dueño lo pruebe en su monitor y en su iPhone, y después, el día del cambio. Campamentos 650 a 659 |
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.

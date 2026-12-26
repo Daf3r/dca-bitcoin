@@ -1,10 +1,11 @@
 // Las dos casitas de «Dónde están tus sats» (505): la de la familia, con su cofre, y la tienda del exchange. Abiertas por delante, como una casa
 // de muñecas. No entran en la app: son la foto que saca `postales.mjs` con `casitas.json` y corta `fotos.py`. Medidas del valle (un osito, 3).
 import * as T from 'three';
+import { tejado } from './aldea.js';
 import { brillo, halos } from './camino.js';
 import { saco } from './bodega.js';
 import { mate } from './materiales.js';
-import { maceta, mata, tejado } from './pueblo.js';
+import { maceta, mata } from './pueblo.js';
 import { Modelo, semilla } from './util.js';
 
 const { PI, cos, sin } = Math, MAD = '#a8683a', MADO = '#7a4a2e', MADC = '#d39a5b', ORO = '#ffc24a', ORO2 = '#e89a26', HIERRO = '#33484f', CREMA = '#fff4de';

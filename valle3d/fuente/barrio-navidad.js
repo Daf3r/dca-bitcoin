@@ -1,6 +1,7 @@
 // (631) La calle nueva en Navidad: luces en los aleros de cada casa ya terminada, una corona en su puerta, una tira entre dos faroles y el árbol de los años encendido.
 // Las piezas son las mismas de la plaza (navidad.js); aquí va solo dónde. Se arma el primer día de Navidad que haga falta.
 import * as T from 'three';
+import { EMPINA } from './aldea.js';
 import { ARBOL, CASAS, enCasa, FAROLES, pisoDe } from './barrio-plano.js';
 import { ramos, talla } from './barrio-obras.js';
 import { mate } from './materiales.js';
@@ -16,7 +17,7 @@ export function calleDeNavidad({ hecha, calle, anios }) {
   const m = new Modelo(), lu = [], G = new T.Group();
   CASAS.forEach((c, i) => {
     if (!hecha(c)) return;
-    const y = pisoDe(c), F = c.d / 2, alero = c.quiosco ? [2.1, 2.98, 2.9] : c.k === 'relojeria' ? [2.05, 2.72, F + 0.3] : [c.w / 2 + 0.24, c.h - (0.42 * c.alto) / F - 0.16, F + 0.47], en = (s) => { const [x, z] = enCasa(c, s * alero[0], alero[2]); return [x, y + alero[1], z]; };
+    const y = pisoDe(c), F = c.d / 2, alero = c.quiosco ? [2.1, 2.98, 2.9] : c.k === 'relojeria' ? [2.05, 2.72, F + 0.3] : [c.w / 2 + 0.24, c.h - (0.42 * c.alto * EMPINA) / F - 0.16, F + 0.47], en = (s) => { const [x, z] = enCasa(c, s * alero[0], alero[2]); return [x, y + alero[1], z]; };
     tira(m, lu, en(-1), en(1), 0.06, 0.5, 0.1, i);
     const [u, alto] = PUERTA[c.k] ?? (c.k === 'casa' ? [c.semi % 2 ? 0 : -1.4, 1.3] : []);
     if (alto) { const [x, z] = enCasa(c, u, F + 0.16); corona(m, x, y + alto, z, c.ry, 0.33); }

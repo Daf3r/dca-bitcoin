@@ -12,6 +12,7 @@ export const U = {
   uSeca: { value: 0 }, // (530) lo seco que está el zacate: 0, verde; 1, dorado (epoca.js)
   // Las luces del pueblo (luces.js): cuánto alumbra cada farol de la plaza, y las ventanas, la de la maestra y el horno.
   uFarol: { value: [1, 1, 1, 1, 1, 1] }, uPueblo: { value: new T.Vector4(1, 1, 0, 0) },
+  uCalla: { value: 0 }, uGala: { value: 0 }, // (654) el jueves y el viernes santo, cuánto calla la montaña; y la fiesta de una meta, de 0 a 1
   uPaseo: { value: 0 }, // (517) cuánto se ha corrido la franja de la orilla: sus dibujos van con ella
   uFaro: { value: new T.Vector4(0, 0, 0, 0) }, uHaz: { value: new T.Vector2(1, 0) }, uDestello: { value: 0 }, // (550) el foco del faro y su fuerza, hacia dónde apunta y el destello de un bloque
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido

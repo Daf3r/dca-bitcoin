@@ -5,6 +5,7 @@ import * as T from 'three';
 import { brillo, halos, ventana } from './camino.js';
 import { ESCUELA, PARED, PISO_E } from './escuela.js';
 import { mate } from './materiales.js';
+import { CABANA } from './mundo.js';
 import { MURAL } from './mural.js';
 import { follaje, maceta, mata, PISO, puerta, PUERTAS } from './pueblo.js';
 import { altura, rellanos } from './terreno.js';
@@ -76,7 +77,7 @@ const PATIO = {
 
 /** @returns {T.Object3D[]} una malla con todo, los vidrios, lo verde y los resplandores de la noche */
 export function fondos() {
-  const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(622);
+  const m = new Modelo('fondos'), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(622);
   PUERTAS.forEach(([x, y, z, ry], i) => {
     const [d, corre, patio, color, largo] = CASAS[i] ?? CASAS[3], s = i % 2 ? 1 : -1;
     // Del umbral de adelante a la pared de atrás, y media vuelta: aquí +z es hacia el patio.
@@ -128,11 +129,13 @@ export function fondos() {
       for (let k = 0; k < 4; k++) { const a = -0.72 + k * 0.48; m.esfera(0.082, c, { x: sin(a) * 0.31, y: cos(a) * 0.31, sz: 0.25, n: 8, m: 5 }); }
     });
   });
-  // La cabaña: su ventana de atrás, la leña y el agua.
-  const C = rellanos.cabana;
-  m.en({ x: C.x, y: C.y, z: C.z }, () => v.en({ x: C.x, y: C.y, z: C.z }, () => {
-    ventana(m, v, 0.7, 1.2, -1.58, 0.8, 0.75, '#c98f56', { ry: PI });
-  }));
+  // La cabaña, donde la hay: su ventana de atrás, la leña y el agua.
+  if (CABANA) {
+    const C = rellanos.cabana;
+    m.en({ x: C.x, y: C.y, z: C.z }, () => v.en({ x: C.x, y: C.y, z: C.z }, () => {
+      ventana(m, v, 0.7, 1.2, -1.58, 0.8, 0.75, '#c98f56', { ry: PI });
+    }));
+  }
   const muro = new T.Mesh(m.geometria(), mate()), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), verde = new T.Mesh(h.geometria(), mate());
   for (const o of [muro, verde]) o.castShadow = o.receiveShadow = true;
   return [muro, vidrio, verde, halos(hal, '#ffa040', 0.5)];

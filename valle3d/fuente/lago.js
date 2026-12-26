@@ -9,6 +9,7 @@ import * as L from './lugares.js';
 import { mirador } from './mirador-faro.js';
 import { P } from './plantas.js';
 import { follaje } from './pueblo.js';
+import { adornaArco, pebetero as ponPebetero } from './ribera.js';
 import { mezcla, Modelo, paso, ruido, semilla } from './util.js';
 
 const { abs, cos, floor, hypot, max, min, PI, sin } = Math;
@@ -218,9 +219,9 @@ const ninfas = {
 };
 
 // Los dos lugares grandes, uno por etapa: miden 36 metros, el doble que una parada.
-const PIE = '#d9cfb4', PIE2 = '#c4b897', PIEO = '#a3987c';
-/** Un pebetero de piedra con su fuego. */
-const pebetero = (c, x, y, z, s = 1) => { const { m, v } = c; m.torno([[0, 0], [0.5, 0], [0.5, 0.16], [0.28, 0.3], [0.24, 0.95], [0.52, 1.2], [0.62, 1.45], [0.5, 1.45], [0, 1.3]], [PIEO, PIE], { x, y, z, s, n: 20 }); v.torno([[0, 1.3], [0.36, 1.42], [0.32, 1.8], [0.13, 2.4], [0, 2.7]], '#ffb43e', { x, y, z, s, n: 12 }).torno([[0, 1.3], [0.2, 1.42], [0.15, 1.8], [0, 2.2]], '#fff0b4', { x, y, z: z + 0.16 * s, s, n: 10 }); c.hal(x, y + 1.9 * s, z, 2.1 * s); c.lamp(x, y + 2.0 * s, z + 0.8, 7 * s); };
+const PIE = '#d9cfb4', PIE2 = '#c4b897';
+/** Un pebetero con su luz (la forma, en ribera.js). */
+const pebetero = (c, x, y, z, s = 1) => { ponPebetero(c.m, c.v, x, y, z, s); c.hal(x, y + 1.9 * s, z, 2.1 * s); c.lamp(x, y + 2.0 * s, z + 0.8, 7 * s); };
 const escalinata = {
   ramal: [0, 5.0, 0], estorba: [[0, -3, 11.5], [-9, 3, 3.6], [9, 3, 3.6], [0, 4, 5], [-13.4, 1.2, 1.9], [13.6, 1.4, 2.2]], faroles: [[-15.5, 5.8], [15.5, 5.8]], arbol: [-14.4, 3.4], menos: { arbol: 0.8 },
   suelo: (x, z, y, H) => mezcla(y, H + 0.7, ovalo(x, z, 0, -2, 13.5, 8.6, 0.8, 1)),
@@ -269,6 +270,7 @@ const arco = {
     for (const x of [-7.2, -2.75, 2.75, 7.2]) m.bloque(0.9, 5.6, 0.5, CAL2, { x, y: y + 3.3, z: Z + F / 2 + 0.1, r: 0.07 }).bloque(1.15, 0.3, 0.75, PI1, { x, y: y + 5.7, z: Z + F / 2 + 0.12, r: 0.06 }).bloque(1.15, 0.5, 0.75, PI1, { x, y: y + 0.7, z: Z + F / 2 + 0.12, r: 0.06 });
     for (const [x, w] of [[-7.2, 0.9], [-2.75, 0.9], [2.75, 0.9], [7.2, 0.9]]) for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) m.bloque(0.27, 0.27, 0.05, (i + j) % 2 ? '#2f7fa8' : '#fff4de', { x: x - 0.3 + i * 0.3, y: y + 1.15 + j * 0.3, z: Z + F / 2 + 0.37, r: 0.02 });
     const dov = ([x, a, b, d], yy) => { const r = a / 2, n = Math.round(r * 7) | 1; for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * PI; m.bloque(0.4, i === (n - 1) / 2 ? 0.62 : 0.46, 0.14, i % 2 ? '#d9714e' : '#c9573a', { x: x + cos(t) * (r + 0.22), y: yy + d + b - r + sin(t) * (r + 0.22), z: Z + F / 2 + 0.1, rz: t - PI / 2, r: 0.04 }); } }; V1.forEach((q) => dov(q, y + 0.4)); V2.forEach((q) => dov(q, y + 6.6)); V3.forEach((q) => dov(q, y + 10.5));
+    adornaArco(m, y, Z + F / 2, [[y + 0.4, 15.2, 5.6, V1], [y + 6.6, 12.2, 3.7, V2, 2], [y + 10.5, 5.4, 3.3, V3, 1.5]]);
     // Las cuatro campanas, una por cada millón, con su yugo; de noche las alumbra un farol por dentro.
     const campana = (x, yy, s, g = 0) => m.en({ x, y: yy, z: Z, s, rz: g }, () => { m.bloque(1.5, 0.26, 0.4, MADO, { y: 0.12, r: 0.06 }).torno([[0, -0.12], [0.2, -0.12], [0.32, -0.26], [0.38, -0.62], [0.46, -0.98], [0.66, -1.22], [0.68, -1.34], [0.58, -1.34], [0.4, -1.05], [0, -0.9]], ['#ff9d1f', '#ffcf5c'], { n: 30 }).torno([[0.4, -0.72], [0.44, -0.77], [0.42, -0.82]], '#8a5a14', { n: 30 }).cil(0.05, 0.05, 0.7, FIERRO, { y: -1.1, n: 7 }).esfera(0.15, FIERRO, { y: -1.46, n: 10 }); });
     campana(-2.9, y + 6.6 + 2.62, 1.05, 0.16); campana(0, y + 6.6 + 2.62, 1.05, -0.08); campana(2.9, y + 6.6 + 2.62, 1.05, 0.1); campana(0, y + 10.5 + 2.45, 1.28, -0.12); for (const [x, yy] of [[-2.9, 8.0], [0, 8.0], [2.9, 8.0], [0, 11.7]]) c.hal(x, y + yy, Z + 1.2, 1.7);

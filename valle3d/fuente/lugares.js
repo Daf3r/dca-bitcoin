@@ -1,12 +1,14 @@
 // Los seis lugares de «Próxima parada» (rumbo.js: lugares), en una franja que se repite: cada uno mide W metros de ancho y encaja con
 // el siguiente, así que tres seguidos hacen un paisaje. `node lugares.mjs` saca sus fotos; a la app entran solo los que ya están en la orilla (lago.js).
 import * as T from 'three';
+import { EMPINA, tejado } from './aldea.js';
 import { roca, brillo, halos, ventana } from './camino.js';
 import { LISTAS } from './horas.js';
 import { barca, velero } from './laguna.js';
 import { LAMPARAS, mate, RUIDO, U } from './materiales.js';
-import { follaje, hojasMate, mata, puerta, tejado } from './pueblo.js';
+import { follaje, hojasMate, mata, puerta } from './pueblo.js';
 import { cabina, estacion, torre } from './teleferico.js';
+import { viste } from './tinta.js';
 import { maquina, vagon } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tope } from './util.js';
 import { pino, redondo } from './vegetacion.js';
@@ -211,7 +213,7 @@ export function faro(m, v) {
   const X = cx(FARO) - 0.9, Z = -1.3, y = suelo(X, Z) - 0.1, az = semilla(5);
   // El peñón: rocas grandes al pie, con el prado entre ellas.
   for (const [a, b, s, i, c] of [[-3.3, 1.3, 1.25, 0, '#8f919a'], [-2.2, 2.6, 0.85, 1, '#a8a69c'], [5.3, 0.9, 0.7, 2, '#9b9ba0'], [-4.1, -1, 1.4, 3, '#83868f'], [3.3, -1.8, 1.2, 4, '#94959b'], [5.0, 2.3, 0.4, 5, '#b2afa2'], [-3.1, 3.2, 0.45, 2, '#b2afa2']]) m.pon(roca(i), c, { x: X + a, y: suelo(X + a, Z + b) + s * 0.12, z: Z + b, s, ry: i * 1.3 });
-  ambos(m, v, { x: X, y, z: Z, s: 0.86 }, () => {
+  viste('faro', [m], () => ambos(m, v, { x: X, y, z: Z, s: 0.86 }, () => {
     m.cil(2.05, 1.9, 0.5, '#c4bfae', { y: 0.2, n: 32 }).torno([[1.9, 0.42], [1.98, 0.46], [1.98, 0.58], [1.9, 0.6]], '#e4dcc6', { n: 32 });
     // La torre, por tramos: blanco y rojo.
     const R = (h) => mezcla(1.42, 0.88, (h / 5.2) ** 0.92), T0 = [0.5, 1.55, 2.55, 3.55, 4.5, 5.5];
@@ -228,25 +230,25 @@ export function faro(m, v) {
     v.cil(0.68, 0.68, 0.92, '#ffe9a4', { y: 6.4, n: 24 });
     for (let i = 0; i < 8; i++) m.en({ ry: (i * PI) / 4 }, () => m.bloque(0.055, 0.95, 0.055, FIERRO, { y: 6.4, z: 0.7, r: 0.01 }));
     m.pon(new T.TorusGeometry(0.7, 0.035, 6, 32), FIERRO, { y: 6.4, rx: PI / 2 });
-    m.torno([[0.98, 6.84], [1.0, 6.9], [0.86, 7.08], [0.6, 7.36], [0.26, 7.6], [0.12, 7.66], [0, 7.67]], '#e2492f', { n: 32 }).torno([[0, 6.83], [0.99, 6.83], [1.0, 6.9], [0.9, 6.94]], '#b5371f', { n: 32 });
+    viste('techoDelFaro', [m], () => m.torno([[0.98, 6.84], [1.0, 6.9], [0.86, 7.08], [0.6, 7.36], [0.26, 7.6], [0.12, 7.66], [0, 7.67]], '#e2492f', { n: 32 }).torno([[0, 6.83], [0.99, 6.83], [1.0, 6.9], [0.9, 6.94]], '#b5371f', { n: 32 }));
     m.esfera(0.15, ORO, { y: 7.76, n: 14 }).cil(0.028, 0.018, 0.6, FIERRO, { y: 8.08, n: 6 });
     luces(m, v, Array.from({ length: 61 }, (_, i) => { const h = 1.95 + (i / 60) * 3.2, a = i * 0.34, q = R(h - 0.5) + 0.05; return [sin(a) * q, h, cos(a) * q]; }), 0, 0.42);
     corona(m, 0, 1.36, 1.55);
-  });
+  }));
   // La casa del farero, pegada a la torre.
   const hx = X + 3.2, hz = Z + 0.6, hy = suelo(hx, hz) - 0.08;
   m.bloque(3.3, 0.5, 2.5, '#c4bfae', { x: hx, y: hy + 0.02, z: hz, r: 0.08 });
   ambos(m, v, { x: hx, y: hy + 0.2, z: hz }, () => {
     m.bloque(2.7, 1.5, 2.0, ['#f3e0bd', '#fff4de'], { y: 0.76, r: 0.06 });
     m.en({ y: 1.5 }, () => tejado(m, 2.7, 2.0, 0.95, { a: 0.26, semi: 4 }));
-    for (const s of [-1, 1]) { const f = new T.Shape().moveTo(-1, 0).lineTo(1, 0).lineTo(0, 0.95).lineTo(-1, 0); m.placa(f, 0.06, '#fff4de', { x: s * 1.32 - 0.03, y: 1.48, ry: PI / 2 }); }
+    for (const s of [-1, 1]) { const f = new T.Shape().moveTo(-1, 0).lineTo(1, 0).lineTo(0, 0.95 * EMPINA).lineTo(-1, 0); m.placa(f, 0.06, '#fff4de', { x: s * 1.32 - 0.03, y: 1.48, ry: PI / 2 }); }
     m.en({ z: 1.0 }, () => puerta(m, -0.62, 0, 0.56, 1.05, '#d3602f', { marco: '#c99a5c' }));
     ventana(m, v, 0.62, 0.82, 1.03, 0.6, 0.6, '#2f7f88');
     m.bloque(0.85, 0.16, 0.26, MAD, { x: 0.62, y: 0.38, z: 1.16, r: 0.04 });
     mata(m, 0.62, 0.42, 1.18, 0.36, az, undefined, 6);
     luces(m, v, [[-1.5, 1.42, 1.36], [-0.5, 1.42, 1.36], [0.5, 1.42, 1.36], [1.5, 1.42, 1.36]], 0.1, 0.3);
     corona(m, -0.62, 0.74, 1.2, 0.85);
-    m.bloque(0.38, 1.0, 0.38, '#c97a56', { x: 0.75, y: 2.2, z: -0.35, r: 0.04 }).bloque(0.5, 0.14, 0.5, '#8f4a33', { x: 0.75, y: 2.72, z: -0.35, r: 0.03 });
+    m.bloque(0.38, 1.0, 0.38, '#c97a56', { x: 0.75, y: 2.2 + 0.6 * (EMPINA - 1), z: -0.35, r: 0.04 }).bloque(0.5, 0.14, 0.5, '#8f4a33', { x: 0.75, y: 2.72 + 0.6 * (EMPINA - 1), z: -0.35, r: 0.03 });
   });
   // Un salvavidas y un barril junto a la puerta.
   m.torno([[0.24, 0], [0.31, 0.18], [0.31, 0.36], [0.24, 0.54], [0, 0.54]], MAD, { x: X + 1.55, y: suelo(X + 1.55, Z + 2.2) - 0.02, z: Z + 2.2, n: 14 });
@@ -267,7 +269,7 @@ export function molino(m, v, G) {
     cara(w + 0.3, d / 2 + 0.18);
     m.en({ ry: PI / 2 }, () => cara(d + 0.3, w / 2 + 0.18));
     m.en({ y: 3.36 }, () => tejado(m, w + 0.3, d + 0.3, 1.95, { a: 0.42, semi: 9 }));
-    const f = new T.Shape().moveTo(-1.88, 0).lineTo(1.88, 0).lineTo(0, 1.94).lineTo(-1.88, 0);
+    const f = new T.Shape().moveTo(-1.88, 0).lineTo(1.88, 0).lineTo(0, 1.94 * EMPINA).lineTo(-1.88, 0);
     for (const s of [-1, 1]) m.placa(f, 0.08, '#fdeccb', { x: s * 2.2 - 0.04, y: 3.34, ry: PI / 2 });
     m.en({ x: 2.26, y: 3.9, ry: PI / 2 }, () => v.en({ x: 2.26, y: 3.9, ry: PI / 2 }, () => { m.cil(0.4, 0.4, 0.1, MADO, { rx: PI / 2, n: 20 }); v.cil(0.3, 0.3, 0.12, '#3f7480', { rx: PI / 2, n: 20 }); m.caja(0.05, 0.6, 0.16, MADO).caja(0.6, 0.05, 0.16, MADO); }));
     m.en({ z: d / 2 }, () => puerta(m, -0.75, 0, 0.95, 1.35, '#2f7f78', { enArco: true, marco: MADC }));
@@ -276,9 +278,9 @@ export function molino(m, v, G) {
     m.bloque(0.95, 0.17, 0.28, MAD, { x: 0.8, y: 1.87, z: d / 2 + 0.36, r: 0.04 });
     mata(m, 0.8, 1.92, d / 2 + 0.38, 0.4, az, undefined, 6);
     ventana(m, v, w / 2 + 0.2, 2.5, -0.9, 0.62, 0.75, '#2f7f78', { ry: PI / 2 });
-    m.bloque(0.5, 1.5, 0.5, '#c97a56', { x: -1.15, y: 4.7, z: -0.75, r: 0.05 }).bloque(0.64, 0.16, 0.64, '#8f4a33', { x: -1.15, y: 5.45, z: -0.75, r: 0.04 });
+    m.bloque(0.5, 1.5, 0.5, '#c97a56', { x: -1.15, y: 4.7 + 1.3 * (EMPINA - 1), z: -0.75, r: 0.05 }).bloque(0.64, 0.16, 0.64, '#8f4a33', { x: -1.15, y: 5.45 + 1.3 * (EMPINA - 1), z: -0.75, r: 0.04 });
     luces(m, v, [[-2.5, 3.1, 2.42], [-1.25, 3.1, 2.42], [0, 3.1, 2.42], [1.25, 3.1, 2.42], [2.5, 3.1, 2.42]], 0.14, 0.32);
-    luces(m, v, [[2.72, 3.1, 2.3], [2.72, 5.36, 0], [2.72, 3.1, -2.3]], 0, 0.36);
+    luces(m, v, [[2.72, 3.1, 2.3], [2.72, 3.41 + 1.95 * EMPINA, 0], [2.72, 3.1, -2.3]], 0, 0.36);
     corona(m, -0.75, 0.92, 1.95, 1.1);
     // La rueda, en la pared de la derecha: dos aros, rayos y palas.
     {

@@ -124,22 +124,26 @@ export function chisporroteo(n = 5, cuantas = 70) {
 }
 
 // ── En la plaza, en metros ──
-/** La mesa de la cena: mantel, tamales, pavo, ponche, pan y velas. El centro va en (0, 0, 0), a lo largo de x. */
-export function mesa(fiesta = true) {
+/** La mesa de la cena: mantel, tamales, pavo, ponche, pan y velas. El centro va en (0, 0, 0), a lo largo de x. `mueble`, si el mapa pone otra tabla y otras velas
+ * debajo de la misma cena (654). */
+export function mesa(fiesta = true, mueble = null) {
   const m = new Modelo(), v = new Modelo(), L = 7.6, H = 1.28, W = 1.7, az = semilla(5), Y = H + 0.05;
-  for (const x of [-L / 2 + 0.35, 0, L / 2 - 0.35]) for (const z of [-W / 2 + 0.2, W / 2 - 0.2]) m.bloque(0.16, H, 0.16, MAD, { x, y: H / 2, z, r: 0.03 });
-  // El mantel cae en ondas y lleva su franja.
-  const g = new T.PlaneGeometry(1, 1, 110, 24), p = g.attributes.position, borde = (u) => { // u: de 0 a 1 alrededor de la mesa
-    const P = 2 * (L + W), s = u * P;
-    return s < L ? [-L / 2 + s, W / 2, 0, 1] : s < L + W ? [L / 2, W / 2 - (s - L), 1, 0] : s < 2 * L + W ? [L / 2 - (s - L - W), -W / 2, 0, -1] : [-L / 2, -W / 2 + (s - 2 * L - W), -1, 0];
-  };
-  for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) + 0.5, t = 0.5 - p.getY(i), [x, z, nx, nz] = borde(Math.min(u, 0.99999)), o = 0.05 + t * (0.1 + 0.07 * Math.sin(u * 150));
-    p.setXYZ(i, x + nx * o, Y - t * 0.74, z + nz * o);
+  if (mueble) mueble(m, v);
+  else {
+    for (const x of [-L / 2 + 0.35, 0, L / 2 - 0.35]) for (const z of [-W / 2 + 0.2, W / 2 - 0.2]) m.bloque(0.16, H, 0.16, MAD, { x, y: H / 2, z, r: 0.03 });
+    // El mantel cae en ondas y lleva su franja.
+    const g = new T.PlaneGeometry(1, 1, 110, 24), p = g.attributes.position, borde = (u) => { // u: de 0 a 1 alrededor de la mesa
+      const P = 2 * (L + W), s = u * P;
+      return s < L ? [-L / 2 + s, W / 2, 0, 1] : s < L + W ? [L / 2, W / 2 - (s - L), 1, 0] : s < 2 * L + W ? [L / 2 - (s - L - W), -W / 2, 0, -1] : [-L / 2, -W / 2 + (s - 2 * L - W), -1, 0];
+    };
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) + 0.5, t = 0.5 - p.getY(i), [x, z, nx, nz] = borde(Math.min(u, 0.99999)), o = 0.05 + t * (0.1 + 0.07 * Math.sin(u * 150));
+      p.setXYZ(i, x + nx * o, Y - t * 0.74, z + nz * o);
+    }
+    g.computeVertexNormals();
+    m.pon(g, (_x, y) => (y < Y - 0.56 ? ROJO : y < Y - 0.5 ? ORO : '#fff8ea'));
+    m.bloque(L + 0.12, 0.07, W + 0.12, '#fff8ea', { y: Y, r: 0.03 }).bloque(L + 0.2, 0.03, 0.56, ROJO, { y: Y + 0.035, r: 0.01 });
   }
-  g.computeVertexNormals();
-  m.pon(g, (_x, y) => (y < Y - 0.56 ? ROJO : y < Y - 0.5 ? ORO : '#fff8ea'));
-  m.bloque(L + 0.12, 0.07, W + 0.12, '#fff8ea', { y: Y, r: 0.03 }).bloque(L + 0.2, 0.03, 0.56, ROJO, { y: Y + 0.035, r: 0.01 });
   const y = Y + 0.04, plato = (x, z, r = 0.3) => m.torno([[0, 0], [r * 0.6, 0], [r, 0.05], [r, 0.07], [r * 0.55, 0.03]], '#ffffff', { x, y, z, n: 20 }).torno([[r * 0.8, 0.045], [r * 0.9, 0.066]], AZUL, { x, y: y + 0.004, z, n: 20 });
   // Los tamales, en su hoja de huerta con su amarre.
   const tamal = (x, yy, z, ry) => m.en({ x, y: yy, z, ry }, () => m.bloque(0.42, 0.16, 0.26, az() < 0.5 ? '#3f8a4c' : '#4f9a56', { y: 0.08, r: 0.06 }).caja(0.03, 0.175, 0.275, '#d9c27a', { x: 0.08, y: 0.08 }).caja(0.43, 0.172, 0.03, '#d9c27a', { y: 0.081 }));
@@ -168,13 +172,14 @@ export function mesa(fiesta = true) {
   for (const x of [-3.2, -1.2, 0.95, 3.4]) plato(x, -0.56, 0.24);
   // Las velas, entre ramas de pino.
   const velas = [];
-  for (const [x, h] of [[-1.42, 0.5], [-1.18, 0.36], [1.08, 0.36], [1.3, 0.5], [-3.5, 0.42], [3.62, 0.4]]) {
+  if (!mueble) for (const [x, h] of [[-1.42, 0.5], [-1.18, 0.36], [1.08, 0.36], [1.3, 0.5], [-3.5, 0.42], [3.62, 0.4]]) {
     m.cil(0.07, 0.075, h, x < 0 ? '#fff4dc' : ROJO, { x, y: y + h / 2, n: 10 }).torno([[0, 0], [0.13, 0], [0.16, 0.05], [0.08, 0.05]], '#e9ae3c', { x, y, n: 12 });
     v.torno([[0, 0], [0.05, 0.05], [0.055, 0.1], [0.03, 0.19], [0, 0.26]], '#ffe7a8', { x, y: y + h + 0.02, n: 8 });
     velas.push([x, y + h + 0.14, 0.05, 0.85]);
   }
-  if (fiesta) for (const x of [-1.3, 1.2]) for (let i = 0; i < 7; i++) m.pon(new T.SphereGeometry(1, 7, 5), i % 2 ? VERDE : '#246b44', { x: x + Math.cos(i * 0.9) * 0.24, y: y + 0.05, z: Math.sin(i * 0.9) * 0.2, sx: 0.17, sy: 0.05, sz: 0.06, ry: -i * 0.9 }).esfera(0.045, ROJO, { x: x + Math.cos(i * 0.9 + 0.4) * 0.18, y: y + 0.08, z: Math.sin(i * 0.9 + 0.4) * 0.15, n: 6 });
-  const G = arma(m, v);
+  if (fiesta && !mueble) for (const x of [-1.3, 1.2]) for (let i = 0; i < 7; i++) m.pon(new T.SphereGeometry(1, 7, 5), i % 2 ? VERDE : '#246b44', { x: x + Math.cos(i * 0.9) * 0.24, y: y + 0.05, z: Math.sin(i * 0.9) * 0.2, sx: 0.17, sy: 0.05, sz: 0.06, ry: -i * 0.9 }).esfera(0.045, ROJO, { x: x + Math.cos(i * 0.9 + 0.4) * 0.18, y: y + 0.08, z: Math.sin(i * 0.9 + 0.4) * 0.15, n: 6 });
+  if (mueble) velas.push(...mueble.velas);
+  const G = arma(m, v, undefined, true, Boolean(mueble));
   G.add(halos(velas, '#ffb04a', 0.6));
   return enCapa(G);
 }

@@ -2,7 +2,7 @@
 // la cabaña, y lo que brilla. Lo que cada mundo levanta con ellas está en `ladera.js`.
 import * as T from 'three';
 import { LUZ, mate, NIEBLA, RUIDO, U } from './materiales.js';
-import { altura, camino, rellanos, rioAlto, rioBajo, arroyo, AGUA } from './terreno.js';
+import { altura, rellanos, rioAlto, rioBajo, arroyo, AGUA } from './terreno.js';
 import { Modelo, mezcla, paso, semilla } from './util.js';
 import { UA } from './agua.js';
 import { boca } from './boca-cueva.js';

@@ -1,5 +1,5 @@
 // (652) Lo que pesa cada mundo en la portada, al lado del valle de siempre: llamadas y triángulos (un cuadro entero, con sus sombras y su reflejo), lo que ocupan las formas
-// y lo que tarda en armarse, a 1920, 390 y 844 × 390, en un día corriente, en Nochebuena y con el pueblo lleno y lluvia. El tope son 320 llamadas.
+// y lo que tarda en armarse, a 1920, 390 y 844 × 390, en un día corriente, en las fiestas con el pueblo lleno y con lluvia. El tope son 320 llamadas.
 //   node peso-mundo.mjs [mundo…]      sin nombres, el de siempre y todos los demás
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -14,8 +14,11 @@ const lleno = { n: 16, parte: null, nuevo: '', recien: '', obras: 6, lleva: 0, a
 const DIAS = {
   corriente: { hora: 'dia', dia: { hoy: '2027-06-10', turno: '' } },
   noche: { hora: 'noche', dia: { hoy: '2027-06-10', turno: '' } },
-  Nochebuena: { hora: 'noche', dia: { hoy: '2026-12-24', turno: '', navidad: true } },
-  'Nochebuena, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-12-24', turno: '', navidad: true, pueblo: lleno } },
+  Nochebuena: { hora: 'noche', dia: { hoy: '2026-12-24', turno: '', navidad: true, gala: 'navidad' } },
+  'Nochebuena, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-12-24', turno: 'nb-cena', navidad: true, gala: 'navidad', pueblo: lleno } },
+  'agosto, pueblo lleno': { hora: 'dia', dia: { hoy: '2026-08-05', turno: 'ag-plaza', gala: 'agosto', pueblo: lleno } },
+  'farolitos, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-09-14', turno: 'p14-farolitos', gala: 'patria', pueblo: lleno } },
+  'difuntos, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-11-01', turno: 'calabiuza', gala: 'difuntos', pueblo: lleno } },
   'pueblo lleno y lluvia': { hora: 'dia', dia: { hoy: '2027-06-10', turno: '', pueblo: lleno, tiempo: { lluvia: 1, gris: 1, charcos: 0.5 } } },
 };
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.

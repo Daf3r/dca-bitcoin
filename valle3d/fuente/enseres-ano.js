@@ -12,6 +12,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#3f7fd0', CR
 const FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 /** Una lámina que se ve por los dos lados: `f(u, v)` da su punto; `color(u, v)`, su tono. */
 export function lamina(m, nu, nv, f, color, grueso = 0.4) {
+  if (m.tinte) color = m.tinte(color); // (653) aquí el color se escribe punto a punto: pasa antes por los tintes del mapa
   const g = new T.PlaneGeometry(1, 1, nu, nv), p = g.attributes.position, c = new Float32Array(p.count * 3), k = new T.Color(), q = [];
   for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5; q.push(f(u, v)); k.set(typeof color === 'string' ? color : color(u, v)).toArray(c, i * 3); }
   q.forEach((x, i) => p.setXYZ(i, ...x));
@@ -239,12 +240,15 @@ export function tambor() {
 
 // ── En la plaza ──
 /** El brasero: un aro de ladrillo con su leña y su fuego, y la cafetera al lado. */
-export function brasero() {
+export function brasero(pila = null) {
   const m = new Modelo(), v = new Modelo();
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 14; i++) { const a = (i + (j % 2) * 0.5) * 0.4488; m.bloque(0.5, 0.22, 0.34, ['#c0673f', '#b15a36', '#cf7a4e', '#a85231'][(i * 3 + j) % 4], { x: sin(a) * 1.05, y: 0.12 + j * 0.225, z: cos(a) * 1.05, ry: a, r: 0.04 }); }
-  m.torno([[0.78, 0.66], [1.24, 0.66], [1.26, 0.74], [1.2, 0.78], [0.8, 0.78]], '#d9c4a2', { n: 30 });
-  for (let i = 0; i < 6; i++) m.cil(0.1, 0.12, 1.3, i % 2 ? '#6b4022' : '#7d4d2a', { x: sin(i * 1.047) * 0.3, y: 0.66, z: cos(i * 1.047) * 0.3, rz: 0.9, ry: i * 1.047 + 1.57, n: 8 });
-  for (let i = 0; i < 12; i++) v.pon(new T.DodecahedronGeometry(0.12 + (i % 3) * 0.03, 0), i % 2 ? '#ff7a2c' : '#ffc04a', { x: sin(i * 2.4) * 0.14 * i ** 0.6, y: 0.6, z: cos(i * 2.4) * 0.14 * i ** 0.6 });
+  if (pila) pila(m, v);
+  else {
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 14; i++) { const a = (i + (j % 2) * 0.5) * 0.4488; m.bloque(0.5, 0.22, 0.34, ['#c0673f', '#b15a36', '#cf7a4e', '#a85231'][(i * 3 + j) % 4], { x: sin(a) * 1.05, y: 0.12 + j * 0.225, z: cos(a) * 1.05, ry: a, r: 0.04 }); }
+    m.torno([[0.78, 0.66], [1.24, 0.66], [1.26, 0.74], [1.2, 0.78], [0.8, 0.78]], '#d9c4a2', { n: 30 });
+    for (let i = 0; i < 6; i++) m.cil(0.1, 0.12, 1.3, i % 2 ? '#6b4022' : '#7d4d2a', { x: sin(i * 1.047) * 0.3, y: 0.66, z: cos(i * 1.047) * 0.3, rz: 0.9, ry: i * 1.047 + 1.57, n: 8 });
+    for (let i = 0; i < 12; i++) v.pon(new T.DodecahedronGeometry(0.12 + (i % 3) * 0.03, 0), i % 2 ? '#ff7a2c' : '#ffc04a', { x: sin(i * 2.4) * 0.14 * i ** 0.6, y: 0.6, z: cos(i * 2.4) * 0.14 * i ** 0.6 });
+  }
   // La cafetera de peltre, arrimada al calor.
   m.en({ x: 1.72, z: 0.5 }, () => {
     m.torno([[0, 0], [0.36, 0], [0.38, 0.08], [0.26, 0.62], [0.2, 0.68], [0.22, 0.72], [0, 0.82]], '#2f6fb0', { n: 22 }).esfera(0.06, CREMA, { y: 0.86, n: 8 }).tubo([[0.3, 0.24, 0], [0.5, 0.4, 0], [0.56, 0.62, 0]], (t) => 0.075 - 0.03 * t, '#2f6fb0', { n: 8, tramos: 10 });
@@ -410,8 +414,8 @@ export function alfombra(L = 12.4, A = 5.2) {
   return enCapa(m);
 }
 /** El puesto de pupusas: mesa con comal humeante, masa, curtido y su toldo. */
-export function comal() {
-  const m = new Modelo(), v = new Modelo();
+export function comal(techo = null) {
+  const m = new Modelo('comal'), v = new Modelo();
   m.bloque(3.5, 1.02, 1.25, '#b9703c', { y: 0.51, r: 0.05 }).bloque(3.8, 0.13, 1.5, '#d99a58', { y: 1.07, r: 0.04 });
   for (let i = 0; i < 7; i++) m.bloque(0.44, 0.8, 0.05, i % 2 ? CREMA : TEAL, { x: -1.5 + i * 0.5, y: 0.52, z: 0.65, r: 0.02 });
   // El comal de barro con sus pupusas.
@@ -424,8 +428,11 @@ export function comal() {
   m.cil(0.12, 0.12, 0.42, '#d8402c', { x: 1.5, y: 1.35, z: 0.26, n: 12 }).cil(0.03, 0.08, 0.16, CREMA, { x: 1.5, y: 1.63, z: 0.26, n: 10 });
   for (let i = 0; i < 3; i++) m.torno([[0, 0], [0.24, 0], [0.34, 0.04], [0.32, 0.055], [0.2, 0.02]], '#ffffff', { x: 1.02, y: 1.14 + i * 0.045, z: 0.36, n: 18 });
   // El toldo de rayas, en cuatro varas.
-  for (const x of [-1.8, 1.8]) for (const z of [-0.8, 0.8]) m.cil(0.07, 0.07, 3.5, '#fffaf0', { x, y: 1.75, z, n: 9 });
-  for (let i = 0; i < 10; i++) { const c = i % 2 ? CREMA : ROJO, x0 = -2.05 + i * 0.41; for (const k of [-1, 1]) lamina(m, 2, 5, (u, w) => [x0 + u * 0.41, 4.15 - w * 0.62 - 0.08 * sin(PI * w), k * w * 1.05], c, 0.03); lamina(m, 4, 3, (u, w) => [x0 + u * 0.41, 3.54 - w * (0.3 + 0.07 * sin(PI * u)), 1.06], c, 0.03); }
+  if (techo) techo(m);
+  else {
+    for (const x of [-1.8, 1.8]) for (const z of [-0.8, 0.8]) m.cil(0.07, 0.07, 3.5, '#fffaf0', { x, y: 1.75, z, n: 9 });
+    for (let i = 0; i < 10; i++) { const c = i % 2 ? CREMA : ROJO, x0 = -2.05 + i * 0.41; for (const k of [-1, 1]) lamina(m, 2, 5, (u, w) => [x0 + u * 0.41, 4.15 - w * 0.62 - 0.08 * sin(PI * w), k * w * 1.05], c, 0.03); lamina(m, 4, 3, (u, w) => [x0 + u * 0.41, 3.54 - w * (0.3 + 0.07 * sin(PI * u)), 1.06], c, 0.03); }
+  }
   const G = arma(m, v);
   G.add(halos([[-0.86, 1.3, 0.5, 1.8]], '#ff8a3a', 0.4), vapor(-0.86, 1.4, 0.1, 9));
   return enCapa(G);

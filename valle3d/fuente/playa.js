@@ -4,6 +4,7 @@ import * as T from 'three';
 import { UA } from './agua.js';
 import { halos } from './camino.js';
 import { arma as junta } from './enseres.js';
+import { palmera } from './flora.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { P } from './plantas.js';
 import { AGUA, altura } from './terreno.js';
@@ -90,34 +91,6 @@ function ramal(m) {
 }
 
 // ── Las palmeras ──
-/** Una palmera: el tronco se cimbra hacia un lado y las hojas caen en arco, con sus hojuelas. `cae`, cuánto se inclina y hacia dónde. */
-export function palmera(m, x, z, alto, cae, hacia, az) {
-  const y = arena(x, z) - 0.15, dx = cos(hacia) * cae, dz = sin(hacia) * cae, eje = (u) => [x + dx * u * u, y + alto * u, z + dz * u * u], [cx, cy, cz] = eje(1);
-  m.tubo(Array.from({ length: 9 }, (_, i) => eje(i / 8)), (t) => 0.3 - 0.13 * t + 0.12 * (1 - t) ** 6, (_x, py) => ((py - y) * 2.6) % 1 < 0.24 ? '#7d6249' : '#a5876a', { n: 9, tramos: 34 });
-  m.esfera(0.3, '#7f9a45', { x: cx, y: cy, z: cz, sy: 0.9, n: 10 });
-  for (let i = 0; i < 4; i++) { const a = i * 1.7 + hacia; m.esfera(0.2, i % 2 ? '#8a5a2c' : '#9c6b36', { x: cx + cos(a) * 0.3, y: cy - 0.26, z: cz + sin(a) * 0.3, n: 9 }); }
-  const N = 11, pos = [], col = [], V = new T.Vector3(), c = new T.Color(), A = tinta('#2f7d4a'), B = tinta('#8cc455');
-  for (let h = 0; h < N; h++) {
-    const a = (h / N) * 2 * PI + (az() - 0.5) * 0.35, L = 3.3 + az() * 0.7, sube = h % 2 ? 1.0 + az() * 0.5 : 2.1 + az() * 0.6, baja = h % 2 ? 3.4 : 3.5, ca = cos(a), sa = sin(a);
-    const rib = (u) => V.set(cx + ca * L * u * (1 - 0.12 * u), cy + 0.12 + sube * u - baja * u * u, cz + sa * L * u * (1 - 0.12 * u));
-    const K = 12;
-    for (let k = 0; k < K; k++) for (const l of [-1, 1]) {
-      const u0 = 0.06 + (k / K) * 0.94, u1 = min(1, u0 + 1.5 / K), um = (u0 + u1) / 2, w = 1.22 * sin(PI * mezcla(0.16, 0.93, um)) ** 0.75;
-      const p = rib(u0).toArray(), q = rib(u1).toArray(), r = rib(min(1.06, um + 0.12)).toArray();
-      r[0] += -sa * l * w; r[2] += ca * l * w; r[1] -= 0.42 * w;
-      pos.push(...(l > 0 ? [...p, ...r, ...q] : [...p, ...q, ...r]));
-      for (const v of l > 0 ? [0, 1, 0] : [0, 0, 1]) { c.copy(A).lerp(B, 0.2 + 0.35 * um + 0.4 * v + (az() - 0.5) * 0.12); c.toArray(col, col.length); }
-    }
-    m.tubo([0, 0.35, 0.7, 1].map((u) => rib(u).toArray()), (t) => 0.055 - 0.04 * t, '#9fb35a', { n: 4, tramos: 8 });
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.computeVertexNormals();
-  // Las caras miran hacia arriba: la luz entra pareja en la copa.
-  const no = g.attributes.normal.array;
-  for (let i = 0; i < no.length; i += 3) if (no[i + 1] < 0) { no[i] *= -1; no[i + 1] *= -1; no[i + 2] *= -1; }
-  m.pon(g, new Float32Array(col));
-}
 /** De cuáles cuelga la hamaca: a qué lados de su centro, y a qué altura. */
 export const HAMACA = { x: -83.2, z: -52, l: 4.75, alto: 3.75 };
 const PALMERAS = [
@@ -282,7 +255,7 @@ export function playa(tren) {
   suelo(s);
   ramal(m);
   apeadero(m, luz, az);
-  for (const p of PALMERAS) palmera(h, ...p, az);
+  for (const p of PALMERAS) palmera(h, ...p, az, arena);
   // La arena lleva su grano y las rayitas que deja el viento.
   const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, color: 'float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.);' }));
   granos.castShadow = granos.receiveShadow = true;

@@ -67,7 +67,7 @@ const pato = () => {
   return m.geometria();
 };
 export const velero = () => {
-  const m = new Modelo(), f = new T.Shape(), v = new T.Shape();
+  const m = new Modelo('velero'), f = new T.Shape(), v = new T.Shape();
   m.torno([[0, -0.9], [0.5, -0.8], [0.95, -0.2], [1.05, 0.35], [0.95, 0.4], [0, 0.3]], (_x, y) => (y > 0.1 ? '#fff4dc' : '#1f6f86'), { sx: 3.4, sz: 0.95, n: 22 }).cil(0.09, 0.06, 9, '#8a5230', { y: 4.6, n: 7 });
   f.moveTo(0, 0).quadraticCurveTo(3.4, 0.4, 4.1, 0.5).quadraticCurveTo(2.2, 4, 0, 7.4).lineTo(0, 0);
   v.moveTo(0, 0).lineTo(-2.7, 0.2).quadraticCurveTo(-1.6, 3.4, 0, 6.2).lineTo(0, 0);

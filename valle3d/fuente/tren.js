@@ -1,8 +1,10 @@
 // El viaducto y el tren: la vía viene del oeste sobre el lago, gira y entra en el espolón de roca junto al pueblo.
 import * as T from 'three';
+import { baranda } from './aldea.js';
 import { anden } from './anden.js';
 import { brillo } from './camino.js';
 import { mate } from './materiales.js';
+import { viste } from './tinta.js';
 import { Modelo, paso, semilla } from './util.js';
 
 export const VIA = 6.5; // altura del riel
@@ -27,7 +29,7 @@ const rumbo = (s) => {
 };
 
 export function viaducto() {
-  const m = new Modelo(), P = '#d8c7a2', PO = '#b7a37f', PC = '#ecdfc0', vano = 5.4, n = Math.floor((BOCA + 1) / vano), az = semilla(3);
+  const m = new Modelo('viaducto'), P = '#d8c7a2', PO = '#b7a37f', PC = '#ecdfc0', vano = 5.4, n = Math.floor((BOCA + 1) / vano), az = semilla(3);
   for (let i = 0; i < n; i++) {
     const s = BOCA - (i + 0.5) * vano + 0.4, p = en(s), ry = rumbo(s), L = vano + 0.16, r = vano / 2 - 0.62;
     m.en({ x: p.x, y: 0, z: p.z, ry }, () => {
@@ -47,8 +49,7 @@ export function viaducto() {
       // El tablero, con su cornisa y la baranda.
       m.bloque(L, 0.34, 2.75, PC, { y: VIA - 0.42, r: 0.06 }).caja(L, 0.12, 2.0, '#8f7c68', { y: VIA - 0.2 });
       for (const l of [-1, 1]) {
-        m.bloque(L, 0.12, 0.16, PC, { y: VIA + 0.36, z: 1.28 * l, r: 0.03 });
-        for (let k = 0; k < 6; k++) m.caja(0.16, 0.6, 0.16, P, { x: -L / 2 + (k + 0.5) * (L / 6), y: VIA + 0.03, z: 1.28 * l });
+        baranda(m, L, 1.28 * l, VIA, P, PC);
         m.caja(L, 0.09, 0.09, '#5b6570', { y: VIA - 0.05, z: 0.5 * l });
       }
       for (let k = 0; k < 8; k++) m.caja(0.26, 0.08, 1.5, '#6b4630', { x: -L / 2 + (k + 0.5) * (L / 8), y: VIA - 0.12 });
@@ -71,7 +72,7 @@ export function viaducto() {
     m.cil(0.08, 0.08, 0.5, '#22323f', { y: y0 + H + 2.35, z: -0.4, n: 6 }).cil(0.36, 0.08, 0.26, '#22323f', { y: y0 + H + 3.15, z: -0.4, n: 6 });
     v.en({ x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, () => v.cil(0.17, 0.26, 0.5, '#fff3d0', { y: y0 + H + 2.78, z: -0.4, n: 6 }));
   });
-  const focos = anden(m, v); // (543)
+  const focos = viste('anden', [m], () => anden(m, v)); // (543)
   const g = new T.Mesh(m.geometria(), mate()), w = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), G = new T.Group();
   g.castShadow = g.receiveShadow = true;
   G.add(g, w);
@@ -84,7 +85,7 @@ function ruedas(m, xs, r, c = '#2a2f3a') {
   for (const x of xs) for (const l of [-1, 1]) m.cil(r, r, 0.12, c, { x, y: r, z: 0.56 * l, rx: Math.PI / 2, n: 18 }).cil(r * 0.62, r * 0.62, 0.05, '#e0452f', { x, y: r, z: 0.64 * l, rx: Math.PI / 2, n: 16 }).cil(r * 0.2, r * 0.2, 0.06, '#ffce5a', { x, y: r, z: 0.67 * l, rx: Math.PI / 2, n: 10 });
 }
 export function maquina() {
-  const m = new Modelo(), v = new Modelo(), A = '#1d5f6e', AO = '#17303d', R = '#e0452f', O = '#ffce5a';
+  const m = new Modelo('tren'), v = new Modelo(), A = '#1d5f6e', AO = '#17303d', R = '#e0452f', O = '#ffce5a';
   ruedas(m, [-1.35, -0.45], 0.44);
   ruedas(m, [0.55, 1.2], 0.3);
   m.bloque(4.1, 0.26, 1.15, AO, { y: 0.66, r: 0.05 });
@@ -105,7 +106,7 @@ export function maquina() {
 export const PUERTA_VAGON = 1.28;
 /** Un vagón. Con `abierto`, sin la puerta de este lado y con su hueco de verdad adentro: es el que se usa mientras alguien sube o baja (forasteros.js). */
 export function vagon(color, oscuro, abierto = false) {
-  const m = new Modelo(), v = new Modelo(), C = '#fff0d2';
+  const m = new Modelo('tren'), v = new Modelo(), C = '#fff0d2';
   ruedas(m, [-1.35, -0.85, 0.85, 1.35], 0.27);
   const W = PUERTA_VAGON, h = W / 2;
   /** Una pieza de lado a lado; si está abierto, en dos mitades y con el fondo detrás. */

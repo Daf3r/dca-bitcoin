@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { mate } from './materiales.js';
 import { maceta } from './pueblo.js';
+import { tela } from './tinta.js';
 import { mezcla, Modelo, semilla } from './util.js';
 
 const { PI, sin, cos, min, floor } = Math;
@@ -102,7 +103,7 @@ export const OBRA = {
     if (k > 4) { m.bloque(2.4, 0.12, 0.6, '#c07a42', { y: 0.62, z: -0.5, r: 0.03 }).bloque(2.4, 0.42, 0.09, '#c07a42', { y: 1.05, z: -0.82, rx: -0.14, r: 0.03 }); for (const s of [-1, 1]) m.bloque(0.12, 0.9, 0.56, HIERRO, { x: s * 0.95, y: 0.16, z: -0.52, r: 0.03 }); }
     if (k > 5) {
       // Las veraneras suben tupidas por cada poste y se echan sobre las vigas.
-      const F = [['#c92a78', '#f05aa6'], ['#d8408c', '#f58ac0'], ['#b8246c', '#e85a9e']], V = ['#3f7f45', '#6fae55'];
+      const F = [['#c92a78', '#f05aa6'], ['#d8408c', '#f58ac0'], ['#b8246c', '#e85a9e']].map((q) => q.map((c) => tela('veraneras', c))), V = ['#3f7f45', '#6fae55'];
       for (const [x, z] of P) for (let i = 0; i < 9; i++) { const y = 0.25 + i * 0.32; follaje(h, x + cos(i * 2.2) * 0.13, y, z + sin(i * 2.2) * 0.13, 0.22 + az() * 0.08 + i * 0.012, i % 3 === 1 ? V : F[i % 3], i, true); }
       for (let i = 0; i < 26; i++) follaje(h, -2 + (i % 9) * 0.5 + (az() - 0.5) * 0.3, H + 0.36 + az() * 0.1, (floor(i / 9) - 1) * 1.05 + (az() - 0.5) * 0.4, 0.42 + az() * 0.14, i % 4 === 2 ? V : F[i % 3], i, true);
       for (let i = 0; i < 9; i++) follaje(h, -1.95 + i * 0.49, H - 0.02 - (i % 3) * 0.12, 1.2, 0.2 + az() * 0.07, F[i % 3], i, true);
@@ -128,7 +129,7 @@ export const OBRA = {
       }));
     };
     if (k < 6) { gira(m, k); material(m, 3.1, 0.2, baja(3.2, 0.2)); return; }
-    const g = new Modelo();
+    const g = new Modelo('obras');
     gira(g, 6);
     for (let i = 0; i < 12; i++) v.esfera(0.08, ['#ffd27a', '#fff0c0'][i % 2], { x: sin(i * 0.5236) * (R + 0.2), y: 0.42, z: cos(i * 0.5236) * (R + 0.2), n: 8 });
     // De noche, una vuelta de foquitos arriba y otra en el borde del piso, con su resplandor.
@@ -166,7 +167,7 @@ export function arbolDeLosAnios({ m, v, h, G, anios, follaje, hal }) {
   if (anios >= 3) m.en({ x: 0.5, z: r + 1.25, ry: 0.06 }, () => { m.bloque(2.3, 0.12, 0.62, '#c07a42', { y: 0.62, r: 0.03 }).bloque(2.3, 0.42, 0.09, '#c07a42', { y: 1.05, z: -0.34, rx: -0.14, r: 0.03 }); for (const s of [-1, 1]) m.bloque(0.12, 0.62, 0.56, HIERRO, { x: s * 0.9, y: 0.3, r: 0.03 }).bloque(0.1, 0.6, 0.1, HIERRO, { x: s * 0.9, y: 0.88, z: -0.36, rx: -0.14, r: 0.02 }); });
   if (anios >= 7) {
     // La rama del columpio, y el columpio en su malla: se mece apenas.
-    const x = -0.98 * k, y = 2.02 * k, z = 0.62 * k, g = new Modelo(), L = y - 0.72;
+    const x = -0.98 * k, y = 2.02 * k, z = 0.62 * k, g = new Modelo('obras'), L = y - 0.72;
     m.tubo([[-0.02, 1.5 * k, 0.02], [x * 0.6, y - 0.05 * k, z * 0.6], [x * 1.18, y, z * 1.18]], (t) => (0.1 - 0.04 * t) * k, T1, { n: 8, tramos: 7 });
     for (const s of [-1, 1]) g.cil(0.028, 0.028, L, '#e6d3a4', { x: s * 0.36, y: -L / 2, n: 6 });
     g.bloque(0.96, 0.1, 0.4, '#e8573c', { y: -L, r: 0.03 });

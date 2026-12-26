@@ -1,9 +1,10 @@
 // El portón de la entrada (506): dos pilares encalados con su farol, el tejadito, la tapia con veraneras y dos hojas de madera. No entra en la
 // app: son las láminas que saca `postales.mjs` con `porton.json` y junta `porton.py`. Medidas del valle (un osito, 3); el frente mira a +z.
 import * as T from 'three';
+import { tejado } from './aldea.js';
 import { brillo } from './camino.js';
 import { mate } from './materiales.js';
-import { maceta, mata, tejado } from './pueblo.js';
+import { maceta, mata } from './pueblo.js';
 import { Modelo, semilla } from './util.js';
 
 const { PI, cos, sin } = Math, MAD = '#a8683a', MADO = '#7a4a2e', MADC = '#d39a5b', HIERRO = '#2c3b40', CAL = '#fff2da', CAL2 = '#f1dcb6', ORO = '#ffc24a';
