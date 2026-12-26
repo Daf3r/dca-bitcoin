@@ -1,4 +1,6 @@
 // La hoja de revisión de esta gente. `node remendado-hoja.mjs hoja <hoja.png> <quien…>`: por seis lados, el contorno en negro y a 90 px. `TAM=420` agranda cada cuadro; `CARA=1` acerca a la cabeza;
+// `laminas <lista.json> <carpeta> [nombre…]`: las imágenes de la página, en webp. `pesa - <quien…>`: triángulos y dibujos de cada uno.
+// `node remendado-hoja.mjs ficha <ficha.png> <quien|json>`: la hoja de uno solo.
 // `FONDO=#…`, `NOCHE=1`. `node remendado-hoja.mjs tira <tira.png> <lista.json>`: una lista de tomas del estudio (retratos.mjs), cada una en su casilla, para ver un gesto por cuadros.
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -18,14 +20,30 @@ try {
   await p.setContent('<!doctype html><body></body>');
   await p.addScriptTag({ content: outputFiles[0].text });
   await p.waitForFunction(() => window.listo);
+  if (que === 'pesa') { for (const q of resto) console.log(q.padEnd(18), ...(await p.evaluate((n) => window.pesa(n), q))); process.exitCode = 0; throw null; }
+  if (que === 'laminas') {
+    const L = JSON.parse(await readFile(salida, 'utf8')), [carpeta, ...cuales] = resto;
+    for (const [nombre, { col = 1, an, al, fondo: F = ['#dfe9d2', '#b9cfa3'], tomas, k = 1 }] of Object.entries(L)) {
+      if (cuales.length && !cuales.some((c) => nombre.startsWith(c))) continue;
+      const u = await p.evaluate(async ([tomas, col, an, al, F, k]) => {
+        const c = document.createElement('canvas'), g = c.getContext('2d'), R = Math.ceil(tomas.length / col);
+        c.width = col * an * k; c.height = R * al * k;
+        for (const [n, { osos, vista }] of tomas.entries()) { const x = (n % col) * an * k, y = Math.floor(n / col) * al * k, d = g.createLinearGradient(0, y, 0, y + al * k); d.addColorStop(0, F[0]); d.addColorStop(1, F[1]); g.fillStyle = d; g.fillRect(x, y, an * k, al * k); const i = new Image(); i.src = window.retrata(osos, { ...vista, an, al, k: k * 1 }); await i.decode(); g.drawImage(i, x, y, an * k, al * k); }
+        return c.toDataURL('image/webp', 0.88);
+      }, [tomas, col, an, al, F, k]);
+      await writeFile(join(carpeta, `${nombre}.webp`), Buffer.from(u.split(',')[1], 'base64'));
+      console.log(nombre);
+    }
+    throw null;
+  }
   const url = que === 'tira' ? await p.evaluate(async ([tomas, T, fondo, col]) => {
     const c = document.createElement('canvas'), g = c.getContext('2d'), n = tomas.length, C = Math.min(col, n), R = tomas[0].vista ?? {}, w = T, h = Math.round(T * (R.al ?? 600) / (R.an ?? 600));
     c.width = C * w; c.height = Math.ceil(n / C) * h; g.fillStyle = fondo; g.fillRect(0, 0, c.width, c.height);
     for (const [k, { osos, vista }] of tomas.entries()) { const i = new Image(); i.src = window.retrata(osos, { ...vista, an: w, al: h, linea: vista?.linea ?? 0.0016 }); await i.decode(); g.drawImage(i, (k % C) * w, Math.floor(k / C) * h); }
     return c.toDataURL('image/png');
-  }, [JSON.parse(await readFile(resto[0], 'utf8')), T, fondo, Number(process.env.COL ?? 6)]) : await p.evaluate(async ([quienes, T, cara, noche, fondo]) => {
-    const LADOS = [0, 0.8, 1.571, 2.5, 3.1416, -1.571], c = document.createElement('canvas'), g = c.getContext('2d'), vista = { an: T, al: T, x: 0, y: cara ? 76 : 55, d: cara ? 240 : 400, sube: 0.1, linea: 0.0016, noche };
-    c.width = 7 * T; c.height = quienes.length * T; g.fillStyle = fondo; g.fillRect(0, 0, c.width, c.height);
+  }, [JSON.parse(await readFile(resto[0], 'utf8')), T, fondo, Number(process.env.COL ?? 6)]) : await p.evaluate(async ([quienes, T, cara, noche, fondo, que]) => {
+    const ficha = que === 'ficha', LADOS = [0, 0.8, 1.571, 2.5, 3.1416, -1.571], c = document.createElement('canvas'), g = c.getContext('2d'), vista = { an: T, al: T, x: 0, y: cara ? 76 : 55, d: cara ? 240 : 400, sube: 0.1, linea: 0.0016, noche };
+    c.width = (ficha ? 4 : 7) * T; c.height = (ficha ? 2 : quienes.length) * T; g.fillStyle = fondo; g.fillRect(0, 0, c.width, c.height);
     const pon = async (q, v, x, y, w, h, negro) => { const i = new Image(); i.src = window.retrata([{ t: 1.2, fase: 0.0012, ...q }], v); await i.decode(); if (negro) { const n = document.createElement('canvas'); n.width = i.width; n.height = i.height; const k = n.getContext('2d'); k.drawImage(i, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#101418'; k.fillRect(0, 0, n.width, n.height); g.drawImage(n, x, y, w, h); } else g.drawImage(i, x, y, w, h); };
     for (const [y, n] of quienes.entries()) {
       const q = n.startsWith('{') ? JSON.parse(n) : { quien: n };
@@ -36,10 +54,20 @@ try {
       await pon({ ...q, ry: 0.25 }, { ...v, an: 130, al: 130 }, 6 * T + T * 0.62, y * T + T * 0.05, 130, 130);
       await pon({ ...q, ry: -0.5 }, { ...v, an: 130, al: 130 }, 6 * T + T * 0.62, y * T + T * 0.5, 130, 130);
     }
+    if (ficha) {
+      // La ficha de uno: los seis lados, el contorno en negro y el tamaño de verdad (a 1920 de ancho, un vecino mide unos 90 px).
+      g.fillStyle = fondo; g.fillRect(0, 0, c.width, c.height);
+      const q = quienes[0].startsWith('{') ? JSON.parse(quienes[0]) : { quien: quienes[0] }, suelo = q.suelo === false ? [] : [{ que: 'peanaR', con: [q.peana ?? 62] }], v = { ...vista, y: q.alto ?? 52, d: q.lejos ?? 390, sube: 0.16 };
+      for (const [x, ry] of LADOS.entries()) await pon({ ...q, ry }, { ...v, lugar: suelo }, (x % 3) * T, Math.floor(x / 3) * T, T, T);
+      g.fillStyle = '#efe8d8'; g.fillRect(3 * T, 0, T, T); g.fillStyle = '#c9d6b8'; g.fillRect(3 * T, T, T, T);
+      await pon({ ...q, ry: 0.35 }, v, 3 * T, 0, T, T, true);
+      const px = Math.round((90 * (v.d * 2 * Math.tan(Math.PI / 18))) / 100);
+      for (const [k, ry] of [0.2, 0.8, -0.8, 3.14].entries()) await pon({ ...q, ry }, { ...v, an: px, al: px, lugar: suelo }, 3 * T + ((k % 2) + 0.5) * (T / 2) - px / 2, T + (Math.floor(k / 2) + 0.5) * (T / 2) - px / 2, px, px);
+    }
     const pesos = quienes.map((n) => { const q = n.startsWith('{') ? JSON.parse(n).quien : n; return q; });
     void pesos;
-    return c.toDataURL('image/png');
-  }, [resto, T, cara, noche, fondo]);
+    return c.toDataURL(que === 'ficha' ? 'image/webp' : 'image/png', 0.88);
+  }, [resto, T, cara, noche, fondo, que]);
   await writeFile(salida, Buffer.from(url.split(',')[1], 'base64'));
   console.log(salida);
-} finally { await b.close(); }
+} catch (e) { if (e) throw e; } finally { await b.close(); }

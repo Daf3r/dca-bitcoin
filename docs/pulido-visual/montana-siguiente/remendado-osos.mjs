@@ -22,13 +22,15 @@ const OSOS = [
     ["  m.pon(new T.SphereGeometry(1, 22, 14), HOCICO,", "  if (!o.careta) m.pon(new T.SphereGeometry(1, 22, 14), HOCICO,"],
     ["  m.sin(() => {\n    m.pon(new T.SphereGeometry(1, 18, 12), NARIZ", "  if (!o.careta) m.sin(() => {\n    m.pon(new T.SphereGeometry(1, 18, 12), NARIZ"],
     ["    if (o.ojos === 'felices') {", "    if (o.ojos === 'no') continue;\n    if (o.ojos === 'felices') {"],
+    // Unas piernas propias, para quien se sienta en una silla.
+    ['  patas(m, o);\n  alza(', '  if (o.patas) o.patas(m); else patas(m, o);\n  alza('],
     // El guante: la patita entera, de su color y sin almohadillas.
     ["  m.esfera(1, PELO, { y: 2.9 * gr, sx: 7.1 * gr", "  const PIEL_M = m.guante ?? PELO;\n  m.esfera(1, PIEL_M, { y: 2.9 * gr, sx: 7.1 * gr"],
     ['(1 + 0.1 * Math.sin(Math.PI * u)), PELO, { n: 9, tramos: 5 });', '(1 + 0.1 * Math.sin(Math.PI * u)), PIEL_M, { n: 9, tramos: 5 });'],
     ['2.6 * gr, PELO, { n: 9, tramos: 5 });\n  if (cierra < 0.6) m.sin(', '2.6 * gr, PIEL_M, { n: 9, tramos: 5 });\n  m.palma?.(gr, cierra);\n  if (cierra < 0.6 && !m.guante) m.sin('],
     ["  mano(m, l, F, Y, Z, cierra, gr);\n  const giro", "  m.guante = o.guante; m.palma = o.enPalma;\n  mano(m, l, F, Y, Z, cierra, gr);\n  m.guante = m.palma = null;\n  const giro"],
     // Las piezas de una armadura: rígidas, cada una con su hueso, como las de verdad. `p(u, perfil, color, 'brazo' | 'codo' | 'mano')`: a qué altura del brazo y su contorno.
-    ["  const corta = o.manga && largo < 0.5", "  o.placas?.((u, perfil, color, de = 'brazo', extra) => { const r = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), cur.getTangentAt(Math.min(1, u))), 'YXZ'), p = en(Math.min(1, u)), n = m.partes.length; m.en({ x: p[0], y: p[1], z: p[2], rx: r.x, ry: r.y, rz: r.z }, () => { m.torno(perfil.map(([a, b]) => [a > 0 ? piel(u) + a - 6 : 0, b]), color, { n: 26 }); extra?.(m, piel(u)); }); for (const g of m.partes.slice(n)) firmes.set(g, de === 'mano' ? (l < 0 ? MANO_I : MANO_D) : de === 'codo' ? HIJO[m.hueso] : m.hueso); }, l);\n  const corta = o.manga && largo < 0.5"],
+    ["  const corta = o.manga && largo < 0.5", "  o.placas?.((u, perfil, color, de = 'brazo', extra) => { const r = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), cur.getTangentAt(Math.min(1, u))), 'YXZ'), p = en(Math.min(1, u)), n = m.partes.length; m.en({ x: p[0], y: p[1], z: p[2], rx: r.x, ry: r.y, rz: r.z }, () => { m.torno(perfil.map(([a, b]) => [a > 0 ? piel(u) + a - 6 : 0, b]), color, { n: 18 }); extra?.(m, piel(u)); }); for (const g of m.partes.slice(n)) firmes.set(g, de === 'mano' ? (l < 0 ? MANO_I : MANO_D) : de === 'codo' ? HIJO[m.hueso] : m.hueso); }, l);\n  const corta = o.manga && largo < 0.5"],
     // Un brazo que se estira lleva más vueltas y sus propios huesos (remendado-motor.js).
     ['N = 14, boca = (u)', 'KE = o.elastico ? 40 : K, N = 14, boca = (u)'],
     // Su hombro va con el cuerpo y su puño con la patita: si no, se estirarían con la manga. Y debajo no lleva pelo, que no se ve.
@@ -44,7 +46,7 @@ const OSOS = [
     ['  const obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, PIEL)', '  if (art.demas) huesosDeMas(b, art, dy);\n  const obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, PIEL)'],
     ["import { AGARRE, gestos } from './gestos.js';", "import { AGARRE, gestos } from './gestos.js';\nimport { huesosDeMas, reparteDeMas } from './gestos.js';"],
     ['const SUELTOS = { globero:', 'const SUELTOS = { ...SUELTOS_R, globero:'],
-    ['const SENTADOS = new Set([', `${lee('remendado-gente')}\nconst SENTADOS = new Set([`],
+    ['const SENTADOS = new Set([', `${lee('remendado-gente')}\nconst SENTADOS = new Set(['rey-trono', `],
   ]),
 ];
 const GESTOS = [
@@ -58,9 +60,11 @@ const GESTOS = [
   (t) => `${t}\n${lee('remendado-motor')}`,
 ];
 const COSAS = [(t) => cambia(t, 'export const UTILERIA = {', `${lee('remendado-cosas')}\nexport const UTILERIA = {\n  ...DEL_REMENDADO,`)];
+/** En el estudio, una cosa puede traer su propia postura: es la del brazo que se estira. */
+const ESTUDIO = [(t) => cambia(t, 'cosa(c), manos[l])', 'cosa(c), toma(c.toma) ?? manos[l])'), (t) => cambia(t, 'window.listo = true;', "window.pesa = (q) => { let n = 0, d = 0; oso(q).obj.traverse((c) => { if (c.isMesh) { d++; n += c.geometry.index.count / 3; } }); return [n, d]; };\nwindow.listo = true;")];
 
 /** El mismo mapa, con esta gente dentro. */
-export const conGente = (V) => ({ ...V, 'osos.js': [...(V['osos.js'] ?? []), ...OSOS], 'gestos.js': [...(V['gestos.js'] ?? []), ...GESTOS], 'utileria.js': [...(V['utileria.js'] ?? []), ...COSAS] });
+export const conGente = (V) => ({ ...V, 'osos.js': [...(V['osos.js'] ?? []), ...OSOS], 'gestos.js': [...(V['gestos.js'] ?? []), ...GESTOS], 'utileria.js': [...(V['utileria.js'] ?? []), ...COSAS], 'retrato.js': [...(V['retrato.js'] ?? []), ...ESTUDIO] });
 /** Para esbuild: cambia el texto de la fuente al vuelo. */
 export const enchufe = (cambios) => ({ name: 'gente', setup(b) { b.onLoad({ filter: /valle3d\/fuente\/[^/]+\.js$/ }, async ({ path }) => { const l = cambios[path.split('/').at(-1)]; if (!l) return; let t = await readFile(path, 'utf8'); for (const f of l) t = typeof f === 'function' ? f(t) : cambia(t, f[0], f[1]); return { contents: t, loader: 'js' }; }); } });
 

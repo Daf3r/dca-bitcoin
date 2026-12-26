@@ -53,7 +53,7 @@ function brazoLargo(a, b, dy) {
       brazo.meta.lerp(en, entra);
       q = entra;
       Zp.set(...p.palma);
-      const fino = paso(0.62, 1, k);
+      const fino = p.firme ? 1 : paso(0.62, 1, k); // `firme`: lleva algo que va derecho todo el camino
       Yp.copy(tg).lerp(dedos, fino).normalize();
       Zp.addScaledVector(Yp, -Zp.dot(Yp)).normalize();
       const giro = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Yp, Zp), Yp, Zp)).multiply(brazo.reposo ??= giroInverso(brazo));
