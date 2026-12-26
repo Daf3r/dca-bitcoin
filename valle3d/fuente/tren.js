@@ -40,7 +40,7 @@ export function viaducto() {
       m.placa(f, 1.9, P, { z: -0.95, curva: 14 });
       for (let k = 0; k < 13; k++) {
         const a = ((k + 0.5) / 13) * Math.PI;
-        m.bloque(0.46, k === 6 ? 0.78 : 0.56, 0.16, k % 2 ? PC : '#cdb98f', { x: Math.cos(a) * (r + 0.24), y: base + Math.sin(a) * (r + 0.24), z: 0.98, rz: a - Math.PI / 2, r: 0.04 });
+        m.caja(0.46, k === 6 ? 0.78 : 0.56, 0.16, k % 2 ? PC : '#cdb98f', { x: Math.cos(a) * (r + 0.24), y: base + Math.sin(a) * (r + 0.24), z: 0.98, rz: a - Math.PI / 2 });
       }
       for (const l of [-1, 1]) {
         m.bloque(1.36, 0.3, 0.3, PC, { x: L / 2 - 0.05, y: base - 0.05, z: 1.0 * l, r: 0.05 });
