@@ -63,7 +63,7 @@ const cuna = {
     const Y = (x, z) => c.y(x, z), A = [[-7.0, Y(-7, 1.9) - 0.5, 1.9], [-6.1, 2.5, 1.1], [-4.4, 5.1, 0.5], [-1.6, 6.75, 0.2], [1.6, 6.95, 0.1], [4.4, 5.5, 0.0], [6.0, 2.8, -0.3], [6.9, Y(6.9, -0.4) - 0.5, -0.4]];
     const cr = raizC_(m, A, (t) => 0.62 + 0.75 * abs(t - 0.5) ** 1.6 * 2.4, { semi: 3, tramos: 54 }); void cr;
     raizC_(m, [[-7.9, Y(-7.9, 0.2) - 0.4, 0.2], [-6.6, 2.2, 0.0], [-5.0, 4.4, 1.0], [-3.0, 6.7, 0.9], [-0.6, 7.6, -0.2], [2.2, 7.3, -0.6], [4.6, 5.9, 0.6], [6.7, 2.7, 0.7], [8.0, Y(8, 1.2) - 0.4, 1.2]], (t) => 0.24 + 0.36 * abs(t - 0.5) * 2, { semi: 8, tramos: 54, n: 20 });
-    for (const [a, b, r] of [[[-7.0, 1.9], [-9.4, 4.0], 0.66], [[-6.8, 1.9], [-4.7, 4.5], 0.56], [[6.9, -0.4], [9.2, 1.7], 0.66], [[6.7, -0.2], [5.0, 2.7], 0.5], [[6.9, -0.4], [7.3, 2.6], 0.5]]) raizC_(m, [[a[0] * 0.95, Y(...a) + 2.1, a[1] * 0.8], [mezcla(a[0], b[0], 0.3), Y(...a) + 0.75, mezcla(a[1], b[1], 0.35)], [mezcla(a[0], b[0], 0.7), Y(...b) + 0.2, mezcla(a[1], b[1], 0.72)], [b[0], Y(...b) - 0.16, b[1]]], (t) => r * (1 - 0.7 * t), { semi: r * 9, tramos: 16, n: 18 });
+    for (const [a, b, r] of [[[-7.0, 1.9], [-9.4, 4.0], 0.66], [[-6.8, 1.9], [-4.7, 4.5], 0.56], [[6.9, -0.4], [9.2, 1.7], 0.66], [[6.7, -0.2], [5.0, 2.7], 0.5], [[6.9, -0.4], [7.3, 2.6], 0.5]]) raizC_(m, [[a[0] * 0.87, Y(...a) + 2.3, a[1] * 0.6], [mezcla(a[0], b[0], 0.3), Y(...a) + 0.75, mezcla(a[1], b[1], 0.35)], [mezcla(a[0], b[0], 0.7), Y(...b) + 0.2, mezcla(a[1], b[1], 0.72)], [b[0], Y(...b) - 0.42, b[1]]], (t) => r * (1 - 0.7 * t), { semi: r * 9, tramos: 16, n: 18 });
     for (const [x, y, z, s, k] of [[-5.85, 3.0, 1.95, 0.62, 0], [-5.5, 3.7, 1.75, 0.46, 1], [-6.3, 2.1, 2.15, 0.44, 0], [6.1, 2.5, 0.75, 0.56, 1], [5.75, 3.4, 0.7, 0.42, 0]]) hongo_(m, x, y, z, 0, s, k);
     for (const [x, y, z, L] of [[-3.7, 5.3, 0.6, 1.9], [-2.7, 6.0, 0.5, 1.2], [3.5, 5.7, 0.4, 1.4], [4.7, 4.6, 0.4, 1.7], [-4.7, 4.3, 0.9, 1.0]]) bejuco_(m, h, x, y, z, L, az);
     // La cuna: la vaina con su algodón, y los tres bejucos trenzados de los que cuelga. Todo gira alrededor de la raíz.
@@ -109,7 +109,7 @@ const pila = {
   fin: 0,
   gesto(w) {
     const a = rutaC_(w, [[0.2, 3.1, pila.ida], [10.7, 12.6, pila.lleva], [15.2, 17.6, pila.vuelta]]), coge = paso(3.4, 3.9, w), suelta = paso(13.3, 13.8, w), mano = coge * (1 - suelta), mete = max(paso(4.3, 5.0, w) * (1 - paso(5.35, 5.75, w)), paso(5.8, 6.2, w) * (1 - paso(6.45, 7.15, w))), alza = paso(10.0, 10.7, w), oh = paso(14.0, 14.3, w) * (1 - paso(14.9, 15.2, w)), ve = paso(7.2, 7.8, w) * (1 - paso(10.0, 10.6, w));
-    return { x: a.x, z: a.z, ry: w < 3.1 ? gira_(0.55, a.ry, paso(0, 0.62, w)) : w < 10.6 ? gira_(pila.finA, 0, paso(3.0, 3.6, w)) : w < 12.6 ? gira_(0, a.ry, paso(10.5, 11.0, w) * (1 - paso(12.1, 12.6, w)) * 0.8) : w < 15.1 ? 0 : gira_(0, a.ry, paso(15.1, 15.5, w)), rx: 0.17 * mete, mano, mete, azul: tope((w - 7.0) / 3.2), moja: paso(4.6, 5.05, w), colgada: suelta, alza, pose: { anda: a.anda, zanco: a.zanco, baja: 0.85 * mete + 0.62 * ve + 0.3 * paso(12.2, 12.8, w) * (1 - suelta), ladea: 0.12 * ve * sin(w * 1.6), mece: 0, manos: mano > 0.01 ? [0, 1].map(() => ({ capas: [[[VARA0_, VARA1_, mete], mano * (1 - alza)], [VARA2_, mano * alza]] })) : undefined, saluda: oh, brazo: 0, brinca: oh > 0.95 ? tope((w - 14.3) / 0.55) : 0 } };
+    return { x: a.x, z: a.z, ry: w < 3.1 ? gira_(0.55, a.ry, paso(0, 0.62, w)) : w < 10.6 ? gira_(pila.finA, 0, paso(3.0, 3.6, w)) : w < 12.6 ? gira_(0, a.ry, paso(10.6, 11.15, w) * (1 - paso(12.1, 12.6, w)) * 0.8) : w < 15.1 ? 0 : gira_(0, a.ry, paso(15.1, 15.5, w)), rx: 0.17 * mete, mano, mete, azul: tope((w - 7.0) / 3.2), moja: paso(4.6, 5.05, w), colgada: suelta, alza, pose: { anda: a.anda, zanco: a.zanco, baja: 0.85 * mete + 0.62 * ve + 0.3 * paso(12.2, 12.8, w) * (1 - suelta), ladea: 0.12 * ve * sin(w * 1.6), mece: 0, manos: mano > 0.01 ? [0, 1].map(() => ({ capas: [[[VARA0_, VARA1_, mete], mano * (1 - alza)], [VARA2_, mano * alza]] })) : undefined, saluda: oh, brazo: 0, brinca: oh > 0.95 ? tope((w - 14.3) / 0.55) : 0 } };
   },
   finA: Math.atan2(TINTE_.x - 0.4, TINTE_.z - 0.6),
   haz(c) {
@@ -200,6 +200,6 @@ const semillaV_ = {
     copos_(c, Array.from({ length: 20 }, (_, i) => { const a = az() * 2 * PI; return i < 14 ? [H.toca - 0.02 + az() * 0.1, [LLEGA_[0] + cos(a) * 0.8, Y(...LLEGA_) + 0.25, LLEGA_[1] + sin(a) * 0.6], [cos(a) * (2 + az() * 2.4), 2.2 + az() * 2.6, sin(a) * 1.8 + 0.4], 0.2 + az() * 0.24] : [H.salta + 0.05 + az() * 0.4, [p0.x, p0.y + 5.2, p0.z], [1.4 + az() * 2, 0.8, (az() - 0.5) * 2], 0.2 + az() * 0.16]; }));
     c.oso('osezno', 6.85, 4.7, { alto: 1.95, ry: -1.0, t: 1.2, guarda: true, pose: { cielo: 0.6, saluda: 1, brazo: 0 } });
     for (const [x, z, s1] of [[-4.6, 2.4, 0.9], [-6.0, 3.4, 0.7], [2.6, -2.2, 1.0], [-3.0, 1.2, 0.8]]) P.helecho(h, x, Y(x, z), z, s1, az); coposEnElPasto_(c, [[-2.2, 4.4, 0.34], [0.6, 5.0, 0.26], [-4.6, 5.2, 0.3]]);
-    estaca_(c, -5.6, 4.6, 2.1); c.lamp(-5.4, 3.0, 5.0, 6.5); c.lamp(4.5, 3.0, 5.2, 7); c.lamp(-3.0, 6.6, 2.6, 6);
+    estaca_(c, 1.4, 3.4, 2.1); c.lamp(-5.4, 3.0, 5.0, 6.5); c.lamp(4.5, 3.0, 5.2, 7); c.lamp(-3.0, 6.6, 2.6, 6);
   },
 };

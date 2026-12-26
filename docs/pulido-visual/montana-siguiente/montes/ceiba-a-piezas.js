@@ -90,6 +90,44 @@ function llegada(m, v, ha, b, o) {
   m.pon(new T.CylinderGeometry(0.9, 1.3, 0.9, 12), ['#4f8a3c', '#86b955'], { x: o.x + 1.2, y: o.y + 0.5, z: o.z - 0.8 }); for (let i = 0; i < 5; i++) { const a = (i / 5) * ARO + 0.9; m.pon(CANTO[i % 4], '#6fa648', { x: o.x + 1.2 + Math.cos(a) * 1.2, y: o.y + 0.7, z: o.z - 0.8 + Math.sin(a) * 1.1, sx: 0.8, sy: 0.24, sz: 0.5, ry: -a }); }
   ha.push([o.x + 1.2, o.y + 3, o.z + 0.4, 8]);
 }
+// ── La espalda: lo que se ve al dar la vuelta. El árbol también se vive por atrás: una puerta, ventanas, una hamaca, telas al viento y un muelle por donde sale el algodón. ──
+/** Lo que solo se ve desde atrás: se enciende cuando la cámara queda del otro lado, así la portada no lo paga. */
+export const ESPALDA = [], HALOS_A = [];
+/** Por dónde baja la vereda, de la puerta al muelle: [x, z]. */
+const VEREDA = [[24.3, -28.6], [23.2, -34.6], [26.4, -41], [30, -46.8], [28.4, -53], [30.6, -59], [33.2, -64.2], [33.6, -68.4]], MUELLE_A = { x: 33.6, z: -68.6, y: 0.95, L: 9.6 };
+/** Dónde se topa quien viene por atrás con el tronco, y hacia dónde mira ahí la corteza. */
+function contra(x, y) { let z = -62; for (let i = 0; i < 400 && z < 10 && cuerpo(x, y, z) > 0.03; i++) z += Math.max(0.05, cuerpo(x, y, z) * 0.5); const e = 0.5, nx = cuerpo(x + e, y, z) - cuerpo(x - e, y, z), nz = cuerpo(x, y, z + e) - cuerpo(x, y, z - e), ry = Math.atan2(nx, Math.min(-0.2, nz)); return { x, y, z, ry, gira: ry * 0.3 }; }
+/** Una tela o una hamaca: `p(u, v)` dice por dónde va y `c(u, v)`, su color. Se ve por los dos lados. */
+function pano(m, nu, nv, p, c) { const P = [], K = [], ix = [], q = new T.Color(); for (const d of [0, 1]) for (let j = 0; j < nv; j++) for (const e of [0, 1]) for (let i = 0; i <= nu; i++) { P.push(...p(i / nu, (j + e) / nv)); q.set(c(i / nu, (j + 0.5) / nv)).multiplyScalar(d ? 0.86 : 1).toArray(K, K.length); }
+  for (const d of [0, 1]) for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const o = ((d * nv + j) * 2) * (nu + 1) + i, b = o + nu + 1; if (d) ix.push(o, o + 1, b, o + 1, b + 1, b); else ix.push(o, b, o + 1, o + 1, b, b + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals(); m.pon(g, new Float32Array(K)); }
+/** Un gallito: la planta que vive prendida de la corteza. */
+const gallito = (m, p, s, k) => m.en({ x: p.x, y: p.y, z: p.z, ry: p.ry, s }, () => { for (let i = 0; i < 9; i++) { const a = (i / 9) * ARO, u = i % 2 ? 0.9 : 0.62; m.pon(new T.ConeGeometry(0.16, 1.5, 4), ['#5f9a4a', '#a6d06a'], { x: Math.cos(a) * 0.5, y: 0.2 + Math.sin(a) * 0.5, z: 0.45, rz: a - Math.PI / 2, rx: 0.5 * u, sz: 0.4 }); } m.pon(new T.ConeGeometry(0.2, 1.3, 5), [['#e8464f', '#ff9a5a'], ['#e25f9f', '#ffc0dc']][k % 2], { y: 0.5, z: 0.9, rx: 0.9 }); });
+function espalda(m, v, ha) {
+  const az = semilla(83), alCamino = new T.CatmullRomCurve3(VEREDA.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), n = Math.round(alCamino.getLength() / 1.2);
+  // La puerta de atrás, con su farol, y las ventanas de quienes viven arriba.
+  { const p = { ...contra(24.3, 15.5), z: contra(24.3, 13.7).z + 0.3 }; m.en({ x: p.x, y: p.y, z: p.z, ry: p.ry }, () => { m.pon(new T.CylinderGeometry(2.62, 2.9, 3.6, 20, 1, false), ['#7a6248', '#b49a78'], { z: -1.9, rx: Math.PI / 2 }); for (let i = -4; i <= 4; i++) { const a = i * 0.3; m.en({ x: Math.sin(a) * 2.86, y: Math.cos(a) * 2.86, z: -0.7, rz: -a }, () => m.bloque(0.98, 0.22, 2.7, ['#5f8f3f', '#8ab552', '#77a64a'][(i + 6) % 3], { rx: 0.1, r: 0.07 })); } }); puerta(m, v, ha, p, 2.1, ['#2f56a8', '#213b78'], { luz: false, gira: p.gira }); farolito(m, v, ha, p.x - 3.3, 17, p.z - 1.3, 1.5); m.bloque(5.4, 0.3, 2.6, '#c98f52', { x: p.x, y: 13.05, z: p.z - 1.2, r: 0.1 }); }
+  [[17.2, 21.6, 1.15], [31.6, 22.4, 1.4], [24.4, 27.6, 1.0], [34.2, 32.4, 1.05], [18.4, 34.2, 1.3], [28.6, 37.2, 0.85]].forEach(([x, y, r], k) => { const p = contra(x, y); ojoDeBuey(m, v, p, r, { k, gira: p.gira, flores: !k }); ha.push([p.x, p.y, p.z - 1.2, r * 2.2]); });
+  [[12.8, 26, 1.2], [21.2, 24.2, 0.9], [28, 31.6, 1.25], [36.6, 26.4, 1.05], [14, 38, 1.1], [38.6, 37.4, 1.2], [22.6, 39.4, 0.95]].forEach(([x, y, s], k) => gallito(m, contra(x, y), s, k));
+  // La vereda, de rodajas; en lo empinado hacen grada. A un lado, su mecate y sus faroles.
+  const Q = []; for (let i = 0; i <= n; i++) { const p = alCamino.getPointAt(i / n), d = alCamino.getTangentAt(i / n), y = altura(p.x, p.z), a = 0.84 + az() * 0.14; m.cil(a, a * 1.04, 0.7, ['#8a6a48', '#9c7a54', '#7a5c40'][i % 3], { x: p.x, y: y - 0.2, z: p.z, n: 8 }).cil(a * 0.88, a * 0.88, 0.04, ['#dcb580', '#e4c190', '#d2a873'][i % 3], { x: p.x, y: y + 0.16, z: p.z, n: 8 });
+    if (i > n * 0.34 && i % 3 === 0 && i < n) { const x = p.x - d.z * -1.5, z = p.z + d.x * -1.5, h = altura(x, z); m.cil(0.09, 0.11, 1.9, TABLON.poste, { x, y: h + 0.7, z, n: 6 }); Q.push([x, h + 1.5, z]); if (i % 6 === 0) farolito(m, v, ha, x, h + 2.0, z, 0.9); } }
+  Q.push([MUELLE_A.x + 1.5, MUELLE_A.y + 1.5, MUELLE_A.z - 0.6]); m.tubo(Q, 0.06, TABLON.cuerda, { n: 5, tramos: Q.length * 3 });
+  // El muelle y, amarrado, el cayuco con los canastos.
+  { const { x, y, z, L } = MUELLE_A; for (let i = 0; i < 11; i++) m.caja(3.3, 0.18, L / 11 - 0.08, TABLON.losa[i & 3], { x, y: y + (az() - 0.5) * 0.05, z: z - (i + 0.5) * (L / 11) }); for (const s of [-1, 1]) { m.caja(0.24, 0.26, L, CASTANO[0], { x: x + s * 1.3, y: y - 0.2, z: z - L / 2 }); for (const k of [0.06, 0.5, 0.96]) m.cil(0.2, 0.24, 5.4, TABLON.poste, { x: x + s * 1.5, y: y - 1.8, z: z - L * k, n: 7 }).cil(0.24, 0.24, 0.12, '#dcb580', { x: x + s * 1.5, y: y + 0.96, z: z - L * k, n: 7 }); }
+    farolito(m, v, ha, x + 1.5, y + 1.7, z - L * 0.96, 1.4); canasto(m, x - 0.8, y + 0.1, z - 5.4, 0.9, 1);
+    m.en({ x: x - 4.1, y: -0.3, z: z - 6.4, ry: 0.14 }, () => { m.pon(new T.SphereGeometry(1, 18, 6, 0, ARO, Math.PI / 2, Math.PI / 2), ['#6e4a2e', '#b98246'], { y: 0.72, sx: 1.25, sy: 1.0, sz: 4.4 }).pon(new T.CylinderGeometry(1, 1, 0.02, 18), '#5a3b24', { y: 0.5, sx: 1.12, sz: 4.2 }).pon(new T.TorusGeometry(1, 0.075, 5, 26), '#dcb27c', { y: 0.72, rx: Math.PI / 2, sx: 1.22, sy: 4.36, sz: 1.3 }); for (const [a, s] of [[-2.1, 0.86], [-0.2, 1.0], [1.8, 0.86]]) canasto(m, 0, 0.42, a, s, 1); m.tubo([[0.5, 1.3, -3.4], [0.9, 1.1, 0], [1.2, 1.5, 3.3]], 0.06, '#dcb27c', { n: 5, tramos: 4 }); });
+    m.tubo([[x - 1.5, y + 0.7, z - 4.8], [x - 2.4, 0.5, z - 4.2], [x - 3.6, 0.6, z - 3]], 0.05, TABLON.cuerda, { n: 4, tramos: 8 }); }
+  // La hamaca, entre dos horcones, y las telas del añil al viento.
+  { const A = [38.2, -34.4], B = [46.2, -37.6], y = 13.1, C = ['#fff4de', '#e8644a', '#f4b63e', '#2a9d9a', '#fff4de', '#2f56a8', '#e8644a', '#f4b63e'], w = [(B[1] - A[1]) / 8.62, -(B[0] - A[0]) / 8.62], cae = (u) => 3.5 - 4 * 2.0 * u * (1 - u);
+    for (const [x, z] of [A, B]) m.tubo([[x, y - 0.8, z], [x + 0.1, y + 1.8, z], [x, y + 4, z]], (t) => 0.24 - 0.08 * t, CASTANO[1], { n: 7, tramos: 5 });
+    pano(m, 12, 8, (u, k) => { const e = 0.14 + 0.72 * u, s = (k - 0.5) * 2, a = 1.15 * Math.sin(Math.PI * u) ** 0.4 + 0.06; return [mezcla(A[0], B[0], e) + w[0] * s * a, y + cae(e) + s * s * 0.62 * Math.sin(Math.PI * u), mezcla(A[1], B[1], e) + w[1] * s * a]; }, (_u, k) => C[Math.floor(k * 8) & 7]);
+    for (const [p, e] of [[A, 0.14], [B, 0.86]]) for (const s of [-0.5, 0, 0.5]) m.tubo([[p[0], y + 3.5, p[1]], [mezcla(A[0], B[0], e) + w[0] * s * 0.3, y + cae(e), mezcla(A[1], B[1], e) + w[1] * s * 0.3]], 0.035, TABLON.cuerda, { n: 4, tramos: 1 }); farolito(m, v, ha, A[0], y + 4.6, A[1] - 0.4, 1.2); }
+  { const A = [-3.4, -33.2], B = [15.6, -38.6], y = 12.9, L = 19.75, en = (t) => [mezcla(A[0], B[0], t), y + 4.2 - 4 * 0.7 * t * (1 - t), mezcla(A[1], B[1], t)]; for (const t of [0, 0.5, 1]) { const [x, , z] = en(t); m.tubo([[x, y - 0.9, z], [x + 0.12, y + 2, z], [x, y + (t === 0.5 ? 3.6 : 4.4), z]], (q) => 0.2 - 0.06 * q, CASTANO[1], { n: 6, tramos: 4 }); } m.tubo(Array.from({ length: 13 }, (_, i) => en(i / 12)), 0.05, TABLON.cuerda, { n: 4, tramos: 24 });
+    [[0.13, '#2f56a8', '#fff4de'], [0.3, '#fff4de', '#4f7fd0'], [0.62, '#2f56a8', '#a9c4f0'], [0.78, '#e8644a', '#f4b63e'], [0.92, '#4f7fd0', '#fff4de']].forEach(([t, a, b], j) => { const W = 2.5, H = 2.7 + (j % 2) * 0.4; pano(m, 6, 7, (u, k) => { const [x, h, z] = en(t + ((u - 0.5) * W) / L), o = Math.sin(u * 7 + j) * 0.12 * (0.3 + k) - 0.5 * k * k; return [x + o * 0.27, h - k * H, z + o * 0.96]; }, (_u, k) => (Math.floor(k * 7) % 2 ? a : b)); }); }
+  // Hongos al pie de las raíces.
+  for (const [x, z, s, k] of [[8.4, -40.4, 0.9, 0], [10.2, -42, 0.6, 1], [41.4, -45.4, 1.0, 1], [43.2, -47, 0.62, 0], [20.6, -50.6, 0.8, 0], [51.6, -40, 0.9, 1], [-9, -30, 0.95, 0], [-10.8, -31.4, 0.55, 1]]) { const y = altura(x, z); m.cil(0.34 * s, 0.5 * s, 2 * s, '#fbe7c6', { x, y: y + 0.8 * s, z, n: 8 }).pon(new T.SphereGeometry(1, 14, 5, 0, ARO, 0, Math.PI / 2), [['#c2502c', '#f3a65c'], ['#d9822f', '#ffd38c']][k], { x, y: y + 1.6 * s, z, sx: 1.5 * s, sy: 0.95 * s, sz: 1.5 * s }).cil(1.44 * s, 0.5 * s, 0.24 * s, '#fbe7c6', { x, y: y + 1.5 * s, z, n: 14 }); }
+}
 function propio(m, v, ha, b) {
   const az = semilla(37), o = rellanos.torre;
   const cb = rellanos.cabana; casaDelAlgodon(m, v, ha, b, cb); { const [x, z, y] = GAMBAS[0].lomo(40, 1.6); escalera(m, [x, y + 0.1, z], [cb.x + 4.4, cb.y + 0.05, cb.z + 3.4]); } for (const t of tramosDe('rama')) pasarela(m, t); vigas(m, SUYO.VIGAS, SUYO.PUNTALES); brocal(m, SUYO.OJO, 1.6); labio(m);
@@ -112,6 +150,9 @@ const RAICES = [
   [[[40, 12], [37, 22], [40.4, 32], [36.8, 41], [42.4, 50], [40.4, 60], [45, 68], [43.4, 77]], 1.65], [[[37.6, 43], [46, 46], [50, 53], [49.6, 61]], 0.9],
   [[[45.6, 13], [50.6, 22], [58.4, 29], [57, 39], [64, 47], [63, 57], [67, 66]], 1.6], [[[54, 7], [65, 14], [73, 25], [84, 31], [89, 43]], 1.5],
   [[[-24, 12.6], [-32, 20], [-31.6, 30], [-37.6, 38], [-35.4, 48]], 1.6], [[[-13.8, 14.8], [-19.6, 23], [-19.4, 33], [-26, 41], [-24.6, 51]], 1.35],
+  // Las de atrás bajan al lago y ahí se meten.
+  [[[45, -27], [48.6, -35], [46.4, -43], [50.6, -50], [47.6, -57], [51, -64], [49, -71]], 1.75], [[[47.6, -46], [42.6, -52], [44, -59], [39.8, -66], [41, -72]], 0.95], [[[4, -29], [-0.6, -37], [3.4, -45], [-2.4, -52], [0.6, -59], [-4, -66], [-2.6, -72]], 1.75], [[[1.6, -47], [8.4, -52], [8, -59], [12.4, -66], [11, -73]], 1.0],
+  [[[17, -29], [14, -37], [18.4, -45], [14.6, -52], [19, -58], [16.8, -65], [20.6, -73]], 1.35], [[[-13, -13], [-19.6, -20], [-17.6, -29], [-24, -36], [-21, -44], [-25, -52]], 1.5], [[[53, -13], [59.6, -20], [58, -29], [63.6, -37], [60.6, -46], [63, -54]], 1.5],
 ];
 export const PUNTOS_R = RAICES.map(([l, r]) => { const c = new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), n = Math.ceil(c.getLength() / 1.3); return Array.from({ length: n + 1 }, (_, i) => { const p = c.getPointAt(i / n), t = i / n; return [p.x + Math.sin(i * 0.9 + l[0][0]) * 0.22, p.z + Math.cos(i * 0.7 + l[0][1]) * 0.22, Math.max(0.16, r * (1 - t) ** 0.62)]; }); });
 /** ¿Pasa una raíz por aquí? Ahí no va un árbol. */
@@ -121,7 +162,7 @@ function raicesDelPrado() {
   return PUNTOS_R.map((l, j) => {
     const N = 7, p = [], ix = [], n = l.length;
     l.forEach(([x, z, r], i) => {
-      const t = i / (n - 1), [ax, az] = l[Math.max(0, i - 1)], [bx, bz] = l[Math.min(n - 1, i + 1)], L = Math.hypot(bx - ax, bz - az) || 1, wx = (bz - az) / L, wz = -(bx - ax) / L, lib = Math.min(paso(1.4, 3.4, lejosDelCamino(x, z)), paso(1.2, 2.8, lejosDelRio(x, z))), nace = j === 1 || j === 4 ? mezcla(0.3, 1, paso(0, 4, i)) : 1; // las que se parten nacen adentro de la otra
+      const t = i / (n - 1), [ax, az] = l[Math.max(0, i - 1)], [bx, bz] = l[Math.min(n - 1, i + 1)], L = Math.hypot(bx - ax, bz - az) || 1, wx = (bz - az) / L, wz = -(bx - ax) / L, lib = Math.min(paso(1.4, 3.4, lejosDelCamino(x, z)), paso(1.2, 2.8, lejosDelRio(x, z))), nace = j === 1 || j === 4 || j === 10 || j === 12 ? mezcla(0.3, 1, paso(0, 4, i)) : 1; // las que se parten nacen adentro de la otra
       const alto = nace * r * mezcla(2.1, 1.15, paso(0, 0.4, t)) * (0.9 + 0.17 * Math.sin(i * 0.46 + j * 1.9) + 0.06 * Math.sin(i * 1.7 + j)) * lib - r * 1.1 * (1 - lib) - 0.12 * paso(0.8, 1, t), ancho = nace * r * (1.0 + 0.14 * Math.sin(i * 1.3 + j * 2)), y0 = altura(x, z);
       for (let k = 0; k <= N; k++) { const a = mezcla(-1.9, 1.9, k / N), u = Math.sin(a) * ancho * (Math.abs(a) > 1.57 ? 1.16 : 1), v = Math.cos(a), X = x + wx * u, Z = z + wz * u; p.push(X, v > 0 ? y0 + alto * v ** 0.8 : altura(X, Z) - 0.5, Z); }
       if (i) for (let k = 0; k < N; k++) { const a = (i - 1) * (N + 1) + k, b = a + N + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
@@ -133,5 +174,6 @@ function agüita(G, mr) {
   const quieta = [[rellanos.cabana, 3.2, 8, false], [rellanos.torre, 2.6, 7], [rellanos.cumbre, 3.4, 9], [rellanos.osos, 4.6, 8, false]];
   arbol(G, { echa: raicesDelPrado(), quieta, limpia: hueco, caja: [-36, 8.4, -44, 82, 57.6, 46], acostada: (x, y) => (y > 31 && Math.abs(x - 26) > 15 ? 1 : 0), esDentro: (x, y, z) => tope(0.5 + (0.75 - hueco(x, y, z)) * 0.5), luz: (x, y, z) => mezcla(1, mezcla(0.42, 1, paso(-10, 10, z)), paso(1.3, 0.3, hueco(x, y, z))) });
   copaEnCojines(G, COPA);
+  { const m = new Modelo(), v = new Modelo(); espalda(m, v, HALOS_A); const o = new T.Mesh(m.geometria(), mate()), l = new T.Mesh(v.geometria(), brillo({ vertexColors: true })); o.receiveShadow = true; const g = new T.Group(); g.add(o, l, halos(HALOS_A, '#ffb04a', 0.6)); for (const q of g.children) q.layers.set(1); ESPALDA.push(g); G.add(g); }
   const o = rellanos.cumbre; G.add(flor(o.x + 1.6, o.y + 0.7, o.z - 1.4, 6.4)); G.add(new T.Mesh(espejo(SUYO.OJO), mr)); void GAMBAS;
 }

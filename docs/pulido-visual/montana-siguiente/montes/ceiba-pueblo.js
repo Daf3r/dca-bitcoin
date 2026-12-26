@@ -5,7 +5,7 @@ const PALMA = ['#d8ae64', '#c69a50', '#e4c07c', '#b88c48', '#edd094'], PALMA_VIE
 const LIQUEN = [new T.Color('#7f9446'), new T.Color('#a0ac5c')];
 /** Un faldón de palma: manojos en filas, con las puntas desparejas. Las mismas cuentas que la teja (columnas, filas y orden), porque la obra lo va poniendo fila por fila. */
 export function faldon(w, largo, alto, tonos, az) {
-  const cols = Math.round(w / 0.46), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / 0.6)), pos = [], col = [], ix = [], c = new T.Color(), n = 5, ny = largo / L, nz = alto / L, gordo = Math.min(1, L / 2.4);
+  const cols = Math.round(w / 0.46), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / 0.6)), pos = [], col = [], ix = [], c = new T.Color(), n = 4, ny = largo / L, nz = alto / L, gordo = Math.min(1, L / 2.4);
   for (let f = 0; f < filas; f++) for (let k = 0; k < cols; k++) {
     c.set(tonos[Math.floor(az() * tonos.length)]).multiplyScalar(0.92 + az() * 0.14);
     const q = ruido(k * 0.33 + w * 7.3, f * 0.6 + w * 3.1) * 0.8 + (f / filas) * 0.3; if (q > 0.7) c.lerp(LIQUEN[(k + f) % 2], Math.min(0.62, (q - 0.7) * 3)); // el liquen, en manchas

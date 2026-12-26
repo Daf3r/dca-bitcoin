@@ -14,7 +14,7 @@ export const prado = ({ pares, lee }) => ({
   'suelo.js': [(t) => { const a = '      // Huerto: surcos de tierra y hojas.'; if (!t.includes(a)) throw new Error('no encuentro el huerto'); return t.replace(a, () => MOTAS); }],
   'vegetacion.js': [
     (t) => { const i = t.indexOf('export function pino(n = 9) {'), j = t.indexOf('function pinoDeSiempre(n = 9) {'); if (i < 0 || j < 0) throw new Error('no encuentro el pino'); return t.slice(0, i) + SOMBRILLA + t.slice(j + 'function pinoDeSiempre(n = 9) {'.length); },
-    pares([["import { roca } from './camino.js';", "import { enRaiz, PUNTOS_R, roca } from './camino.js';"], ['siembra(redondo(i * 2 + 1), copa, l)', 'siembra(redondo(i * 2 + 1).scale(1.2, 0.86, 1.2), copa, l)'], ['if (enClaro(x, z, r * s) ||', 'if ((alto > 2 && enRaiz(x, z, 0.5 * s)) || enClaro(x, z, r * s) ||'], ['  G.add(h, f, arbol, suelo);', '  G.add(h, f, arbol, suelo, bajoLaCeiba(nor));']]),
+    pares([["import { roca } from './camino.js';", "import { enRaiz, ESPALDA, PUNTOS_R, roca } from './camino.js';"], ['siembra(redondo(i * 2 + 1), copa, l)', 'siembra(redondo(i * 2 + 1).scale(1.2, 0.86, 1.2), copa, l)'], ['if (enClaro(x, z, r * s) ||', 'if ((alto > 2 && enRaiz(x, z, 0.5 * s)) || enClaro(x, z, r * s) ||'], ['  G.add(h, f, arbol, suelo);', '  G.add(h, f, arbol, suelo, bajoLaCeiba(nor), espaldaVerde([copa, monte, nor, pi]));']]),
     (t) => `${t}\n${lee('ceiba-prado')}`,
   ],
   // La otra orilla: monte de hoja ancha, no pinos.

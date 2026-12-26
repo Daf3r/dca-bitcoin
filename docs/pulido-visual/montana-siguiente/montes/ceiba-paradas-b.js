@@ -63,7 +63,7 @@ const PTE_ = { a: -5.2, b: 5.2, z: 8.6, an: 1.12, baranda: 1.18 }, NUDO_ = { x: 
 const altoP_ = (x) => 0.32 + 0.92 * cos((tope(x / PTE_.b, -1, 1) * PI) / 2) ** 1.15;
 const AGARRA0_ = { en: [20, 36, 33], dedos: [0, -0.25, 1], palma: [0, -1, -0.25], polo: [38, 24, 4] };
 const trenza = {
-  cruza: true, faroles: [[-8.3, 5.6], [8.3, 5.6]], arbol: [-8.4, 1.2], vista: [0, 6], estorba: [[0, -2, 6.2], [0, 4, 6.4], [0, 9, 6.6], [0, 14, 5.8], [-7, 6.0, 2.6], [7, 6.0, 2.6]], menos: { arbol: 0.4 },
+  cruza: true, faroles: [[-10.3, 5.5], [10.3, 5.5]], arbol: [-8.4, 1.2], vista: [0, 6], estorba: [[0, -2, 6.2], [0, 4, 6.4], [0, 9, 6.6], [0, 14, 5.8], [-7, 6.0, 2.6], [7, 6.0, 2.6]], menos: { arbol: 0.4 },
   senda: () => PTE_.z, suelo: (x, z, y) => mezcla(y, -1.45, paso(1.1, 0.66, hypot(x / (6.0 - 0.5 * paso(4, 14, z) - 0.85 * Math.exp(-(((z - 8.6) / 1.5) ** 2))), max(0, z - 6) / 11) + (ruido(x * 0.6 + 7, z * 0.5) - 0.5) * 0.14)),
   sinCama: (x) => abs(x) < 5.4, sinBrasa: (x) => abs(x) < 5.4, piso: (x, y) => mezcla(altoP_(x), y, paso(5.0, 6.0, abs(x))),
   gesto(w) {
