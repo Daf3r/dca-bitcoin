@@ -8,7 +8,7 @@ const junta3 = (l) => { const r = { P: [], N: [], I: [] }; for (const q of l) { 
 /** La capa. `dato`: ¿tela verde?, nieve de la capucha, -, luz. */
 let MALLA = null;
 function capaDeMundos() {
-  const quieta = [[rellanos.cabana, 4.4, 7], [rellanos.cumbre, 2.4, 6], [rellanos.osos, 4.6, 8]], con = conRepisa(piel, { quieta, alto: 3.4, medio: 1.4, grueso: 1.3 }), F = (x, y, z) => (x > 41 && y > 35 ? piel(x, y, z) : con(x, y, z)), q = junta3([cuaja(F, [-36, 6, -48, 90, 38.8, 49], 0.8, 1.7, 0), cuaja(F, [-2, 38, -20, 58, 63, 18], 0.42, 1.7, 1)]); MALLA = { q: { P: q.P.slice(), N: q.N.slice(), I: q.I.slice() }, F };
+  const quieta = [[rellanos.cabana, 4.4, 7], [rellanos.cumbre, 2.4, 6], [rellanos.osos, 4.6, 8]], con = conRepisa(piel, { quieta, alto: 3.4, medio: 1.5, grueso: 1.3 }), F = (x, y, z) => (x > 41 && y > 35 ? piel(x, y, z) : con(x, y, z)), q = junta3([cuaja(F, [-36, 6, -48, 90, 38.8, 49], 0.8, 1.7, 0), cuaja(F, [-2, 38, -20, 58, 63, 18], 0.42, 1.7, 1)]); MALLA = { q: { P: q.P.slice(), N: q.N.slice(), I: q.I.slice() }, F };
   return mallaCon(q, (x, y, z, a, b, c) => [0, 0, 0, sombraEn(x, y, z, a, b, c)], mate({}, {
     cabezaV: 'attribute vec4 dato; varying vec4 vDato;', vertice: 'vDato = dato;', cabeza: `varying vec4 vDato; uniform float uReloj, uTu, uNevada; ${RUIDO}\n${TELA}`,
     color: `vec3 P = vMundo; Tela te = remiendo(P, nm); float hf = ruido(P.xz*1.3 + P.y*.9), hn = ruido(P.xz*.31 + P.y*.17); vec3 b = te.c; float hi = te.hilo;
@@ -84,11 +84,17 @@ function trono(m) {
   }
   for (const l of [-1, 1]) for (const u of [11, 17.6]) { const s = new T.Shape(); [[0, 4], [u > 12 ? -9 : -15, 4], [u > 12 ? -6 : -10, 14], [-3.4, 28], [0, u > 12 ? 38 : 45]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); m.placa(s, 1.6, O, { x: CX + l * u + 0.8, z: -16.6, ry: -Math.PI / 2, bisel: 0.12 }); }
 }
+/** Un punto de la cadena tensa y su inclinación. */
+const enCadena = (s) => { const L = SUYO.CUELGA, q = s * (L.length - 1), i = Math.min(L.length - 2, Math.floor(q)), a = L[i], b = L[i + 1]; return [mezcla(a[0], b[0], q - i), mezcla(a[2], b[2], q - i), Math.atan2(b[2] - a[2], b[0] - a[0])]; };
 /** Lo que el rey lleva puesto: broches con cadena, cinturón con hebilla y los clavos de la máscara. */
 function prendas(m) {
   const B = '#e9c98a', B2 = '#b98f52', H = '#dfe9e4';
   for (const { x, y, z, a } of BROCHES) m.en({ x, y, z, ry: a, rx: -0.26 }, () => { m.pon(new T.CylinderGeometry(3.9, 4.1, 1.6, 32), B2, { rx: Math.PI / 2 }).pon(new T.TorusGeometry(3.55, 0.5, 8, 36), B, { z: 0.8 }).pon(new T.TorusGeometry(2.2, 0.22, 6, 28), B, { z: 0.9 }).pon(new T.CylinderGeometry(1.5, 1.7, 1.1, 8), B, { z: 1, rx: Math.PI / 2 }); for (let i = 0; i < 12; i++) { const g = (i / 12) * ARO; m.esfera(0.26, B, { x: Math.sin(g) * 2.86, y: Math.cos(g) * 2.86, z: 0.86, n: 6 }); } });
-  for (let i = 0; i < 13; i++) { const t = (i + 0.5) / 13, s = t * 2 - 1, g = new T.TorusGeometry(0.62, 0.25, 6, 14); g.scale(1.45, 1, 1); m.en({ x: CX + s * 8.6, y: 33.6 + 4 * s * s, z: 5.6 - 1.4 * s * s + 0.4, rz: s * 0.75 }, () => m.pon(g, B, { rx: i % 2 ? Math.PI / 2 : 0.2 })); }
+  // La cadena: dos filas de eslabones, de broche a broche; encima van los tablones (remiendo-camino.js).
+  for (const lz of [1.55, -1.55]) for (let i = 0, n = 14; i < n; i++) { const [x, y, a] = enCadena((i + 0.5) / n), g = new T.TorusGeometry(0.62, 0.24, 6, 14); g.scale(1.42, 1, 1); m.en({ x, y: y - 0.72, z: 8.6 + lz, rz: a }, () => m.pon(g, B, { rx: i % 2 ? Math.PI / 2 : 0.2 })); }
+  for (const [x, y, l] of [[18, 35.3, -1], [37, 37.5, 1]]) for (const lz of [1.55, -1.55]) m.tubo([[x, y, 8.6 + lz], [x + l * 1.6, y + 0.5, 7.4 + lz * 0.7], [x + l * 2.6, y + 1.4, 5.6]], 0.3, B2, { n: 6, tramos: 6 });
+  // Los miradores: medio disco de hierro al pie de cada broche, con su canto de oro y sus tornapuntas.
+  for (const [x, y, z] of [[15.4, 35.9, 7.6], [39.4, 38.45, 7.6]]) { m.pon(new T.CylinderGeometry(3.7, 3.4, 0.6, 24), B2, { x, y: y - 0.42, z }).pon(new T.TorusGeometry(3.66, 0.2, 6, 30), B, { x, y: y - 0.2, z, rx: Math.PI / 2 }).pon(new T.ConeGeometry(2.6, 2.6, 10), B2, { x, y: y - 2, z: z - 0.8, rx: Math.PI }); }
   const c = new T.Shape(); c.absellipse(0, 0, 13.2, 10.2, 0, ARO); const h = new T.Path(); h.absellipse(0, 0, 11.4, 8.4, 0, ARO, true); c.holes.push(h); m.placa(c, 3, '#6b4a2f', { x: CX, y: 28.5, z: -4.4, rx: Math.PI / 2, curva: 30 }); for (const y of [28.55, 25.5]) { const e = new T.TorusGeometry(1, 0.03, 5, 40); e.scale(13.3, 10.3, 10); m.pon(e, B2, { x: CX, y, z: -4.4, rx: Math.PI / 2 }); }
   const s = new T.Shape(); s.moveTo(-2.7, -2.1); s.lineTo(2.7, -2.1); s.lineTo(2.7, 2.1); s.lineTo(-2.7, 2.1); const k = new T.Path(); k.moveTo(-1.5, -1); k.lineTo(-1.5, 1); k.lineTo(1.5, 1); k.lineTo(1.5, -1); s.holes.push(k); m.placa(s, 0.9, B, { x: CX, y: 27, z: 5.4, bisel: 0.2 }).bloque(0.5, 2.6, 0.5, B, { x: CX - 0.2, y: 27, z: 6.5, r: 0.1 });
   void H;
@@ -104,10 +110,9 @@ function hierros() {
 function brasas() {
   const m = new Modelo(), HI = '#4dffa6';
   m.pon(new T.CylinderGeometry(5.3, 5.3, 0.5, 28), '#1fae74', { x: CX, y: 46, z: -15.6, rx: Math.PI / 2 });
-  const t = tramosDe('puente').at(-1); if (t) { const L = largoDe(t), n = Math.round(L / 0.42), T3 = ['#4dffa6', '#c9ffe2', '#1fbf78']; for (const l of [-1, 1]) for (let h = 0; h < 3; h++) for (const [al, r, g] of [[0.02, 0.17, 0.10], [1.25, 0.09, 0.055]]) m.tubo(Array.from({ length: n + 1 }, (_, i) => { const a = i * 0.62 + (h / 3) * ARO, [x, y, z] = enTramo(t, i / n, l * 1.12 + Math.cos(a) * r, al + Math.sin(a) * r - (al > 1 ? 0.22 * Math.sin((i / n) * Math.PI * 4) ** 2 : 0)); return [x, y, z]; }), g, T3[h], { n: 4, tramos: n }); for (let i = 0, k = Math.round(L / 1.6); i <= k; i++) for (const l of [-1, 1]) m.tubo([enTramo(t, i / k, l * 1.12, 0.05), enTramo(t, i / k, l * 1.12, 1.2)], 0.05, '#c9ffe2', { n: 4, tramos: 1 }); }
   // El hilo que sale del carrete de la abuela, sigue el borde del camino y llega al ruedo de la capa. El carrete, lleno de hilo.
   const [cx, cz] = [-15.6, 100.6], cy = altura(cx, cz); m.torno([[0.42, 0.28], [0.92, 0.36], [1, 0.8], [1.02, 1.3], [1, 1.8], [0.92, 2.28], [0.42, 2.36]], (x, y) => (Math.floor((y - cy) * 5.5 + 20) % 2 ? '#6dffb8' : '#12804f'), { x: cx, y: cy, z: cz, n: 20 });
-  const hasta = camino.findIndex((q) => SUYO.radio(q.p.x, q.p.z) < 78.5), L = [[cx + 0.2, cy + 2.1, cz + 0.95], [cx + 1.5, cy + 3.4, cz + 0.6], [cx + 2.7, cy + 6.3, cz - 0.1], [cx + 3.42, cy + 7.62, cz - 0.9], [cx + 3.9, cy + 6.2, cz - 1.5], [cx + 3.7, cy + 2.6, cz - 1.6], [cx + 3.1, cy + 0.3, cz - 1.2]]; for (let i = 6; i <= hasta; i += 3) { const q = camino[i], l = -1.75 + 0.18 * Math.sin(i * 0.9), x = q.p.x + q.w.x * l, z = q.p.z + q.w.z * l; L.push([x, altura(x, z) + 0.12, z]); } m.tubo(L, 0.15, HI, { n: 5, tramos: L.length * 2 });
+  const L = [[cx + 0.2, cy + 2.1, cz + 0.95], [cx + 1.5, cy + 3.4, cz + 0.6], [cx + 2.7, cy + 6.3, cz - 0.1], [cx + 3.42, cy + 7.62, cz - 0.9], [cx + 3.9, cy + 6.2, cz - 1.5], [cx + 3.7, cy + 2.6, cz - 1.6], [cx + 3.1, cy + 0.3, cz - 1.2], ...[4.4, 2.2, 0.5].map((s) => enOrilla(s, 0.1, 0.05).slice(0, 3)).reverse()]; m.tubo(L, 0.15, HI, { n: 5, tramos: L.length * 2 });
   return new T.Mesh(m.geometria(), mate({}, { brillo: 'outgoingLight = diffuseColor.rgb*(.80 + .75*uNoche);' }));
 }
 /** Los portales de la escuela: tres aros que flotan, y en cada uno se ve el otro lado: un desierto al atardecer, una playa y una noche de nieve. Suben y bajan despacio. Una llamada. */
@@ -160,7 +165,7 @@ function ciudad(libre) {
   const m = new Modelo(), az = semilla(911), C = ['#f3e3c3', '#86b9d0', '#ecca92', '#5f9ab6', '#d79a72', '#b5dcd8'];
   for (let i = 0, n = 0; i < 900 && n < 32; i++) { const x = Math.round((-36 + az() * 50) / 3.4) * 3.4, z = Math.round((30 + az() * 44) / 3.4) * 3.4, y = sobre(x, z), p = pedazoEn(x, y, z); if (p.T !== 9 || p.d < 1.7 || y < 1.6 || !libre(x, z, 1.3)) continue; n++;
     // Cinco clases de edificio, para que ninguna cuadra se repita: el escalonado, el de cúpula, el ancho con su tanque, la hoja y el de dos torres.
-    const k = n % 5, alto = (k === 2 ? 1.6 : 2.2) + az() ** 1.5 * (k === 2 ? 2 : 5.6) * tope(p.d / 6 + 0.35), c = C[(n * 5 + (n >> 2)) % 6], B = '#fff3d8', O = '#e9b95a', w = [1.9, 1.7, 2.5, 1.5, 2.4][k], d = [1.8, 1.7, 1.9, 1.9, 1.5][k], y0 = y + 0.3, caja = (a, h, e, q, dx, dy, dz = 0) => m.caja(a, h, e, q, { x: x + dx, y: y0 + dy, z: z + dz });
+    const k = n % 5, alto = Math.max(1.3, Math.min((k === 2 ? 1.6 : 2.2) + az() ** 1.5 * (k === 2 ? 2 : 5.6) * tope(p.d / 6 + 0.35), (maxAlto(x, z, 1.3) - y - 0.3 - [1.9, 1.7, 1.7, 2.2, 0.2][k]) / [1.35, 1.15, 1, 1.25, 1.22][k])), c = C[(n * 5 + (n >> 2)) % 6], B = '#fff3d8', O = '#e9b95a', w = [1.9, 1.7, 2.5, 1.5, 2.4][k], d = [1.8, 1.7, 1.9, 1.9, 1.5][k], y0 = y + 0.3, caja = (a, h, e, q, dx, dy, dz = 0) => m.caja(a, h, e, q, { x: x + dx, y: y0 + dy, z: z + dz });
     caja(w + 0.1, 1.6, d + 0.1, '#7d8890', 0, -0.7);
     if (k === 0) { const e = [[1, 0.52], [0.74, 0.28], [0.46, 0.2]]; let q = 0; for (const [a, b] of e) { const h = alto * 1.35 * b; caja(w * a, h, d * a, c, 0, q + h / 2); caja(w * a + 0.14, 0.13, d * a + 0.14, B, 0, q + h); q += h; } m.cil(0.26, 0.02, 1.9, O, { x, y: y0 + q + 0.95, z, n: 6 }); }
     else if (k === 1) { m.cil(w / 2, w / 2, alto * 1.15, c, { x, y: y0 + alto * 0.575, z, n: 14 }).cil(w / 2 + 0.1, w / 2 + 0.1, 0.14, B, { x, y: y0 + alto * 1.15, z, n: 14 }).pon(new T.SphereGeometry(w * 0.44, 12, 6, 0, ARO, 0, Math.PI / 2), '#2a8a60', { x, y: y0 + alto * 1.15 + 0.06, z, sy: 1.15 }).cil(0.05, 0.02, 0.8, O, { x, y: y0 + alto * 1.15 + w * 0.5 + 0.4, z, n: 5 }); }
@@ -183,7 +188,7 @@ function llegada() {}
 /** Lo alto de la capa en ese punto: se baja hasta tocarla. */
 const sobre = (x, z, y = 34) => { for (let i = 0; i < 400 && y > 2; i++) { const d = piel(x, y, z); if (d < 0.05) break; y -= Math.max(0.06, d * 0.6); } return y < 9 ? Math.max(y, altura(x, z)) : y; };
 /** Lo pequeño que hace grande al rey: cada mundo con lo suyo, del tamaño de un dedo. */
-const SITIOS = [], libreEn = (x, z, r) => { const y = sobre(x, z); return !camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < r + 1.6 && Math.abs(c.p.y - y) < 4) && SITIOS.every(([a, b, q]) => Math.hypot(a - x, b - z) > q + r) && (SITIOS.push([x, z, r]), true); };
+const SITIOS = [], libreEn = (x, z, r, h = r * 1.6 + 1) => { const y = sobre(x, z); return y + h < maxAlto(x, z, r) && !camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < r + 1.6 && Math.abs(c.p.y - y) < 4) && SITIOS.every(([a, b, q]) => Math.hypot(a - x, b - z) > q + r) && (SITIOS.push([x, z, r]), true); };
 function mundos(m, v, ha) {
   const az = semilla(404), M = SITIOS, libre = libreEn;
   const casita = (x, z, s, muro, techo, ry = 0) => { const y = sobre(x, z) - 0.1; m.en({ x, y, z, ry, s }, () => { m.bloque(1.7, 1.5, 1.4, muro, { y: 0.7, r: 0.05 }).pon(new T.CylinderGeometry(0.05, 1.35, 1.1, 4), techo, { y: 1.95, ry: Math.PI / 4, sx: 1.05, sz: 0.9 }).caja(0.4, 0.7, 0.06, '#5b3b28', { y: 0.4, z: 0.72 }); }); v.en({ x, y, z, ry, s }, () => v.caja(0.34, 0.36, 0.05, '#ffd489', { x: 0.52, y: 0.85, z: 0.72 })); };
@@ -218,23 +223,22 @@ function campamentos(m, v, ha) {
   const c = rellanos.cabana, t = rellanos.torre;
   // La plaza de la palma: losas de piedra en rueda y su aro de oro.
   for (const [r, n, w] of [[3.6, 16, 1.32], [2.2, 10, 1.32], [0.85, 5, 1.0]]) for (let i = 0; i < n; i++) { const a = (i / n) * ARO + r; m.pon(piedra(w, 0.2, 1.26, 0.05, false, true), ['#efe4cc', '#e0d2b2', '#d3c49f', '#c9d2c4'][(i * 3 + n) % 4], { x: 52.4 + Math.cos(a) * r * 1.06, y: 47.14, z: 7.4 + Math.sin(a) * r, ry: -a + Math.PI / 2 }); } { const g = new T.TorusGeometry(4.62, 0.2, 6, 40); g.rotateX(Math.PI / 2); g.scale(1.06, 1, 0.98); m.pon(g, '#d9a94a', { x: 52.4, y: 47.2, z: 7.4 }); }
-  m.en({ x: c.x + 6.6, y: c.y + 0.05, z: c.z - 1.4, ry: -0.35, s: 1.05 }, () => {
+  m.en({ x: c.x - 5.4, y: c.y + 0.05, z: c.z + 3.4, ry: 0.35, s: 0.95 }, () => {
     const R = ['#2a8a60', '#e9c98a', '#c4574a', '#3d62b4', '#efe2c6', '#7a55b0', '#2a8a60', '#e9a24a'], n = 8; for (let i = 0; i < n; i++) { const a = (i / n) * ARO, b = ((i + 1) / n) * ARO, g = new T.BufferGeometry(), P = (q, h, w) => [Math.sin(q) * h, w, Math.cos(q) * h]; if (i === 0) continue; const A = P(a, 1.7, 0), B = P(b, 1.7, 0), C = P(b, 1.35, 1.3), D = P(a, 1.35, 1.3), E = [0, 2.9, 0]; g.setAttribute('position', new T.Float32BufferAttribute([...A, ...B, ...C, ...A, ...C, ...D, ...D, ...C, ...E], 3)); g.computeVertexNormals(); m.pon(g, R[i]); }
-    m.cil(0.06, 0.06, 3.3, '#8a5f3a', { y: 1.6, n: 6 }).esfera(0.16, '#e9c98a', { y: 3.3, n: 8 }).cil(1.6, 1.6, 0.06, '#6e4a2e', { y: 0.03, n: 8 }); }); ha.push([c.x + 6.6, c.y + 1, c.z - 0.6, 3]);
-  v.esfera(0.24, '#ffd489', { x: c.x + 6.4, y: c.y + 1, z: c.z - 0.4, n: 8 });
-  m.en({ x: t.x + 1.6, y: t.y + 0.02, z: t.z - 1.7, s: 0.92 }, () => { m.cil(1.5, 1.4, 1.5, ['#4b5a56', '#6d7f79'], { y: 0.75, n: 8 }).pon(new T.SphereGeometry(1.62, 12, 7, 0, ARO, 0, Math.PI / 2).scale(1, 0.8, 1), '#2a8a60', { y: 1.5 }).cil(0.1, 0.02, 1, '#e9c98a', { y: 3.2, n: 6 }).cil(1.7, 1.7, 0.16, '#e9c98a', { y: 1.5, n: 8 }).bloque(0.7, 1.1, 0.12, '#5b3b28', { y: 0.55, z: 1.4, r: 0.04 }); }); v.en({ x: t.x + 1.6, y: t.y + 0.02, z: t.z - 1.7, s: 0.92 }, () => { for (const a of [-0.8, 0.8]) v.cil(0.26, 0.26, 0.1, '#8dffc8', { x: Math.sin(a) * 1.44, y: 0.95, z: Math.cos(a) * 1.44, rx: Math.PI / 2, ry: 0, n: 10 }); }); ha.push([t.x + 1.6, t.y + 1, t.z - 0.2, 2.4]);
+    m.cil(0.06, 0.06, 3.3, '#8a5f3a', { y: 1.6, n: 6 }).esfera(0.16, '#e9c98a', { y: 3.3, n: 8 }).cil(1.6, 1.6, 0.06, '#6e4a2e', { y: 0.03, n: 8 }); }); ha.push([c.x - 5.4, c.y + 1, c.z + 4.2, 3]);
+  v.esfera(0.24, '#ffd489', { x: c.x - 5.2, y: c.y + 1, z: c.z + 4.3, n: 8 });
+  m.en({ x: t.x + 1.8, y: t.y + 0.02, z: t.z - 2.4, s: 0.92 }, () => { m.cil(1.5, 1.4, 1.5, ['#4b5a56', '#6d7f79'], { y: 0.75, n: 8 }).pon(new T.SphereGeometry(1.62, 12, 7, 0, ARO, 0, Math.PI / 2).scale(1, 0.8, 1), '#2a8a60', { y: 1.5 }).cil(0.1, 0.02, 1, '#e9c98a', { y: 3.2, n: 6 }).cil(1.7, 1.7, 0.16, '#e9c98a', { y: 1.5, n: 8 }).bloque(0.7, 1.1, 0.12, '#5b3b28', { y: 0.55, z: 1.4, r: 0.04 }); }); v.en({ x: t.x + 1.8, y: t.y + 0.02, z: t.z - 2.4, s: 0.92 }, () => { for (const a of [-0.8, 0.8]) v.cil(0.26, 0.26, 0.1, '#8dffc8', { x: Math.sin(a) * 1.44, y: 0.95, z: Math.cos(a) * 1.44, rx: Math.PI / 2, ry: 0, n: 10 }); }); ha.push([t.x + 1.8, t.y + 1, t.z - 0.9, 2.4]);
 }
 function propio(m, v, ha, b) {
-  const L = { losa: ['#efe4cc', '#e0d2b2', '#f8efdc', '#d3c49f'], borde: ['#fbf4e2', '#e9dcbc', '#f3e8cd'], poste: null, medio: 1.05, grada: 0.42, prende: true };
-  for (const t of tramosDe('rama')) andador(m, t, L); { const t = tramosDe('puente')[0]; andador(m, t, { ...L, losa: ['#b98a55', '#a5764a', '#cb9d66'], borde: ['#8a5f3a', '#7a5232'], poste: '#6e4a2e', cuerda: '#f3e3b8' }); }
-  { const t = tramosDe('puente').at(-1), n = Math.round(largoDe(t) / 0.72); for (let i = 0; i <= n; i++) m.tubo([enTramo(t, i / n, -1.3, 0.02), enTramo(t, i / n, 0, 0.05), enTramo(t, i / n, 1.3, 0.02)], 0.17, ['#f0dfb6', '#dcc492', '#e8d2a2'][i % 3], { n: 6, tramos: 2 }); } // los peldaños del puente de luz
+  senda(m);
+  { const t = DE_LUZ, n = Math.round(largoDe(t) / 0.72); for (let i = 0; i <= n; i++) { m.hueso = LOSA(mezcla(largos[t[0]], largos[t[1]], i / n)); m.tubo([enTramo(t, i / n, -1.3, 0.02), enTramo(t, i / n, 0, 0.05), enTramo(t, i / n, 1.3, 0.02)], 0.19, ['#f0dfb6', '#dcc492', '#e8d2a2'][i % 3], { n: 6, tramos: 2 }); m.hueso = 0; } } // los peldaños del puente de luz
+  // Los tirantes de la vuelta del puño: del guantelete a la calzada.
+  for (let i = 3, u = -9; i < camino.length - 3; i++) { const c = camino[i]; if (c.p.x < 43 || c.p.y < 39 || c.p.y > 46.4 || PISO[i] !== 'hierro' || largos[i] - u < 3.6) continue; u = largos[i]; const y = c.p.y - 3, k = tope((44.6 - y) / 8.6), ex = mezcla(52.4, 52, k), ez = mezcla(7.4, 5.6, k), dx = c.p.x - ex, dz = c.p.z - ez, d = Math.hypot(dx, dz), r = mezcla(3.4, 6.6, k * k * 0.6 + k * 0.4); m.tubo([[ex + (dx / d) * r * 0.9, y, ez + (dz / d) * r * 0.9], [c.p.x - (dx / d) * 0.3, c.p.y - 0.75, c.p.z - (dz / d) * 0.3]], 0.3, '#5d6f69', { n: 6, tramos: 1 }).esfera(0.5, '#e9c98a', { x: ex + (dx / d) * r, y, z: ez + (dz / d) * r, n: 7 }); }
 
-  // Sobre el hierro del puño, el camino va en ménsulas de hierro.
-  camino.forEach((c, i) => { if (c.que === 'rama' && c.p.x > 41 && c.p.y > 34.6 && c.p.y < 47 && i % 3 === 0) m.pon(new T.CylinderGeometry(1.1, 0.25, 1.5, 6), '#5d6f69', { x: c.p.x, y: c.p.y - 1, z: c.p.z - 0.3 }); });
   mundos(m, v, ha); campamentos(m, v, ha); ribete(m);
   asiento(m, rellanos.osos, { arriba: '#1d6b4a', tapa: ['#2a8a60', '#1d6b4a'], canto: ['#b98f52', '#e9c98a', '#a57c42'], pie: ['#124a33', '#1a5c40', '#0e3b29'], ancho: [5.2, 4.6] });
   const c = rellanos.cabana, t = rellanos.torre, o = rellanos.cumbre;
-  b.push([c.x - 4.6, c.y, c.z - 1.6, 9.6, 1.2, '#f7931a']); b.push([t.x - 1.4, t.y, t.z - 2.8, 9.6, 1.2, '#f7931a']); b.push([o.x + 0.4, o.y, o.z - 1.6, 9.4, 1.3, '#ffb43c']);
+  b.push([37.4, sobre(37.4, 19.4) - 0.2, 19.4, 7.6, 1.2, '#f7931a']); b.push([t.x - 1.4, t.y, t.z - 2.8, 9.6, 1.2, '#f7931a']); b.push([o.x + 0.4, o.y, o.z - 1.6, 9.4, 1.3, '#ffb43c']);
   ha.push([o.x, o.y + 2, o.z + 1, 6]);
 }
 /** La bruma a la altura de las rodillas: jirones de luz suave, siempre de cara. Una llamada. */
@@ -249,7 +253,7 @@ function brumaDelRey() {
     }` })); o.renderOrder = 6; o.frustumCulled = false; return o;
 }
 function agüita(G, mr) {
-  G.add(capaDeMundos(), hierros(), brasas(), brumaDelRey()); G.add(puntadas(), ciudad(libreEn), portales());
+  G.add(capaDeMundos(), hierros(), brasas(), brumaDelRey()); G.add(puntadas(), ciudad(libreEn), portales(), hiloDelCamino());
   G.add(new T.Mesh(juntas([remanso(28.4, 21.35, 16.4, 4, 3)]), mr), cascadaDelRegazo());
 }
 function nubesPropias() { const G = new T.Group(); G.add(otroMundo(), pedazosPorLlegar()); G.traverse((o) => { o.frustumCulled = false; }); return G; }
