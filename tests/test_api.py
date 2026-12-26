@@ -4223,28 +4223,32 @@ finally:
 
 # (656) El mapa que se ve lo decide el servidor: `MUNDO`. Con el reino, la página lo dice, sus fotos salen de su carpeta y sus medidas van en la hoja de estilos.
 _ver = """
-import json, sys; sys.path.insert(0, sys.argv[1]); import server
+import json, os, sys; sys.path.insert(0, sys.argv[1]); import server
+css = server.app.test_client().get("/styles.css", base_url="https://x").get_data(as_text=True); server.app.static_folder = sys.argv[2]
 c = server.app.test_client(); c.environ_base.update({"wsgi.url_scheme": "https"}); r = lambda u: c.get(u)
 print("JSON" + json.dumps({"mundo": server.MUNDO, "version": server.VERSION, "html": [h.split("<head")[0] for h in (r("/login").get_data(as_text=True), server._texto_servido("index.html", None))],
   "foto": [r("/foto-espera-dia.webp").content_length, r("/reino/foto-espera-dia.webp").status_code, r("/icon-192.png").status_code, r("/reino/../../server.py").status_code],
-  "css": r("/styles.css").get_data(as_text=True).rstrip()[-240:]}))
+  "css": css.rstrip()[-240:]}))
 """
-_mapas = {}
+_fotos, _mapas = tempfile.mkdtemp(), {}  # dos fotos de mentira, una por mapa: así vale también antes de que estén las del reino
+os.mkdir(os.path.join(_fotos, "reino"))
+for _n, _pesa in (("foto-espera-dia.webp", 40), ("reino/foto-espera-dia.webp", 70), ("icon-192.png", 10)):
+    with open(os.path.join(_fotos, _n), "wb") as _f:
+        _f.write(b"x" * _pesa)
 for _m in ("", "valle", "reino", "otro"):
-    _sale = subprocess.run([sys.executable, "-c", _ver, APP], capture_output=True, text=True, env={**os.environ, "MUNDO": _m, "DB_PATH": os.path.join(tempfile.mkdtemp(), "m.db")})
+    _sale = subprocess.run([sys.executable, "-c", _ver, APP, _fotos], capture_output=True, text=True, env={**os.environ, "MUNDO": _m, "DB_PATH": os.path.join(tempfile.mkdtemp(), "m.db")})
     check("JSON" in _sale.stdout, f"(656) con MUNDO=«{_m}» arranca {_sale.stderr[-300:]}")
     _mapas[_m] = json.loads(_sale.stdout.split("JSON", 1)[1])
 _v, _r = _mapas["valle"], _mapas["reino"]
-_foto = {k: os.path.getsize(os.path.join(APP, "static", *k, "foto-espera-dia.webp")) for k in ((), ("reino",))}
 check(_v["mundo"] == "valle" and _r["mundo"] == "reino" and _mapas["otro"]["mundo"] == server.MAPAS[0], "(656) un mapa que no existe deja el de la familia")
 check(_mapas[""]["mundo"] == server.MAPAS[0], "(656) sin decir nada, el de la familia")
-check(_v["foto"][0] == _foto[()] and _r["foto"][0] == _foto[("reino",)] != _foto[()], f"(656) cada mapa da su foto {_v['foto']} {_r['foto']} {_foto}")
+check(_v["foto"][0] == 40 and _r["foto"][0] == 70, f"(656) cada mapa da su foto {_v['foto']} {_r['foto']}")
 check(_r["foto"][2] == 200 and _r["foto"][3] in (302, 400, 404), f"(656) lo que un mapa no cambia es lo de siempre, y nada sale de la carpeta {_r['foto']}")
 check(all('data-mundo="reino"' in h for h in _r["html"]) and not any("data-mundo" in h for h in _v["html"]), f"(656) la página dice en qué mapa está {_r['html']}")
 check(_v["version"] != _r["version"], "(656) al cambiar de mapa cambia la versión: nadie se queda con las fotos del otro")
 check(_v["css"].endswith(":root{--fin-estilos:1}") or "--fin-estilos" in _v["css"][-60:], "(656) la última regla sigue siendo la de los estilos completos")
 check("--fin-estilos" in _r["css"][-60:], "(656) también con las medidas del reino")
-_suyas = sorted(os.listdir(os.path.join(APP, "static", "reino")))
+_suyas = sorted(os.path.basename(f) for f in _glob0.glob(os.path.join(APP, "static", "reino", "*")))
 check(all(n == "medidas.css" or os.path.isfile(os.path.join(APP, "static", n)) or n.startswith("foto-fija-") for n in _suyas), "(656) en la carpeta del reino solo hay fotos que también tiene el valle, y las suyas de la foto fija")
 
 print("OK", ok, "comprobaciones")

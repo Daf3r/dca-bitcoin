@@ -16,7 +16,7 @@ export const CAMBIOS = [
     items: [
       'En la plaza y en las fiestas, los vecinos se repartieron mejor y casi nadie tapa a nadie.',
       'Cuando llueve, cada quien lleva el paraguas a un lado y se le ve la cara.',
-      'En la siesta, la hamaca cuelga más abajo: la abuela ya no queda detrás.',
+      'De noche, la luz del faro ya no alumbra lo que queda detrás de la montaña.',
       'Al llegar a una meta, la ronda gira a un lado, se para y vuelve.',
     ],
   },

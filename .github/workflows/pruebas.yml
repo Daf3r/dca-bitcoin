@@ -166,6 +166,7 @@ jobs:
           cache: npm
           cache-dependency-path: tests/package-lock.json
       - run: npm ci --prefix tests
+      - run: npm ci --prefix valle3d --ignore-scripts --no-audit # nada_flota arma el valle desde su fuente
       - run: bash scripts/instalar-pruebas.sh chromium
       - name: pdfinfo y pdftotext (los usa la prueba del diploma)
         run: command -v pdfinfo && command -v pdftotext || bash scripts/instalar-pruebas.sh pdf

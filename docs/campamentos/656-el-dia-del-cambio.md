@@ -1,6 +1,6 @@
 # 656 · El día del cambio
 
-Todo lo que hace falta para que la familia abra la app y vea el reino, **listo pero sin encender**. El encendido es un PR aparte, de una línea, y lo decide el dueño después de probarlo.
+Todo lo que hace falta para que la familia abra la app y vea el reino, **listo pero sin encender**. Las fotos ya se hicieron y se miraron una vez, pero **todavía no están en el repositorio**: el paisaje cambia con el [657](657-cada-cosa-en-su-sitio.md) y con su segunda revisión, y se repiten una sola vez, al final, junto con `la_foto_fija.mjs`, que las necesita. El encendido es un PR aparte, de una línea, y lo decide el dueño después de probarlo.
 
 ## Encenderlo y volver
 | Para | Qué se hace |
