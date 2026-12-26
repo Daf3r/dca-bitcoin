@@ -18,9 +18,9 @@ const DE_LA_OLA = {
     const g = malla(m);
     return luzDe(g, (v) => { for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 4 + (i % 3) * 7; v.esfera(4.4, i % 2 ? '#ff8a3a' : '#ffb24a', { x: cos(a) * r, y: 16, z: sin(a) * r, sy: 0.6, n: 8 }); } }, [[0, 20, 6, 46]], '#ff8a3a', 0.5);
   },
-  /** El bote que se calafatea: boca abajo sobre dos caballetes, a la altura de la cintura, con sus costuras negras, un cabo de estopa que sale de la costura y el balde de brea. */
+  /** El bote que se calafatea: boca abajo sobre dos tacos bajos, para trabajarlo desde arriba, con sus costuras negras, un cabo de estopa que sale de la costura y el balde de brea. */
   boteOla() {
-    const m = new Modelo(), N = 26, K = 14, L = 150, M_ = 27, A = 31, p = (u, v) => { const w = Math.max(0.03, 1 - Math.abs(2 * u - 1) ** 2.6), a = PI * v; return [(u - 0.5) * L, 30 + A * sin(a) * (0.8 + 0.2 * w) - 5 * (1 - w) + 3, -M_ * w * cos(a) * (1 - 0.16 * sin(a))]; };
+    const m = new Modelo(), N = 26, K = 14, L = 150, M_ = 26, A = 27, Y0 = 6, p = (u, v) => { const w = Math.max(0.03, 1 - Math.abs(2 * u - 1) ** 2.6), a = PI * v; return [(u - 0.5) * L, Y0 + A * sin(a) * (0.8 + 0.2 * w) - 5 * (1 - w) + 3, -M_ * w * cos(a) * (1 - 0.16 * sin(a))]; };
     const P = [], I = [], C = [], c = new T.Color(), tono = (v) => (Math.abs(v - 0.5) < 0.06 ? PH.crema : v < 0.13 || v > 0.87 ? PH.mostaza : PH.verde);
     for (let i = 0; i <= N; i++) for (let j = 0; j <= K; j++) { P.push(...p(i / N, j / K)); c.set(tono(j / K)); C.push(c.r, c.g, c.b); }
     for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * (K + 1) + j, b = a + K + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
@@ -29,8 +29,8 @@ const DE_LA_OLA = {
     for (const l of [0, 1]) m.tubo(Array.from({ length: 19 }, (_, i) => p(0.01 + (i / 18) * 0.98, l ? 0.985 : 0.015)), 2.2, PH.mostaza, { n: 8, tramos: 40 });
     m.sin(() => { for (const v of [0.18, 0.32, 0.68, 0.82]) m.tubo(Array.from({ length: 15 }, (_, i) => { const [x, y, z] = p(0.05 + (i / 14) * 0.9, v); return [x, y + 0.3, z * 1.012]; }), 0.75, PH.brea, { n: 5, tramos: 34 }); });
     // La estopa que se mete: sale de la costura de enfrente y cae.
-    const [ex, ey, ez] = p(0.5, 0.82); m.tubo([[ex, ey, ez + 0.6], [ex + 7, ey - 5, ez + 3], [ex + 10, ey - 16, ez + 4.6], [ex + 15, ey - 25, ez + 6]], (t) => 1.5 + 0.7 * t, '#d9b981', { n: 7, tramos: 14 });
-    for (const x of [-42, 42]) { m.caja(6, 5, 58, PH.tabla, { x, y: 27.6 }); for (const z of [-22, 22]) for (const l of [-1, 1]) m.tubo([[x + 1.5 * l, 26, z], [x + 10 * l, 0, z * 1.18]], 2.2, PH.tabla2, { n: 6, tramos: 1 }); }
+    const [ex, ey, ez] = p(0.5, 0.82); m.tubo([[ex, ey, ez + 0.6], [ex + 7, ey - 5, ez + 3], [ex + 11, ey - 10, ez + 6], [ex + 20, 1.6, ez + 12]], (t) => 1.5 + 0.7 * t, '#d9b981', { n: 7, tramos: 14 });
+    for (const x of [-40, 40]) m.bloque(10, 9, 60, PH.tabla2, { x, y: 4.5, r: 1.2 });
     m.en({ x: 66, z: 36 }, () => { m.torno([[0, 0], [8, 0], [9.6, 15], [8.4, 15], [7.4, 4], [0, 4]], PH.hierro, { n: 18 }).torno([[0, 12], [8.4, 12]], PH.brea, { n: 16 }).tubo([[4, 10, 0], [10, 27, 3]], 1.2, PH.tabla, { n: 6, tramos: 1 }).tubo([[-9, 14.6, 0], [-6, 22, 0], [6, 22, 0], [9, 14.6, 0]], 0.7, PH.hierro, { n: 6, tramos: 12 }); });
     return malla(m);
   },

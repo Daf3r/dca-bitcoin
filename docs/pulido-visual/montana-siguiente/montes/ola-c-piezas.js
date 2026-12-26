@@ -84,7 +84,7 @@ function llegada(m, v, ha, b, o) {
   camarote(m, v, ha, uno.x, uno.y, uno.z, { ry: uno.ry, cual: 'mostaza', w: 4.2, techo: [ALQ, ALQ, ALQ, CAL], ropaA: 1 }); camarote(m, v, ha, dos.x, dos.y, dos.z, { ry: dos.ry, cual: 'crema', w: 3.8, techo: [ALQ, ROJA, ROJA, CAL] }); camarote(m, v, ha, tres.x, tres.y, tres.z, { ry: tres.ry, cual: 'roja', w: 4.1, techo: [ALQ, VERDE, VERDE, CAL], ropaA: 3 });
   escala(m, deCamarote(uno, 1.6, 0.1, 2.2), deCamarote(dos, 0.4, 0, 2.5)); escala(m, deCamarote(dos, 1.5, 0.1, 2.2), deCamarote(tres, 0.4, 0, 2.5));
   // La cala: donde la bahía entra entre el pueblo y la escuela.
-  casetaDePesca(m, v, ha, -10.2, 105.2, { ry: 0.3, s: 0.95, sola: true, puerta: true }); hoyo(m, -4.94, 108.3, [2.5, -0.9], [-1.5, 0.35]); casetaDePesca(m, v, ha, -18.6, 73, { ry: -0.2, s: 1.05, pared: ROJA[0], techo: ALQ }); trineo(m, v, ha, 0.4, 101.4, { ry: 0.5, s: 1.25 }); bajoElHielo(m, v, ha);
+  casetaDePesca(m, v, ha, -10.2, 105.2, { ry: 0.3, s: 0.95, sola: true, puerta: true }); hoyo(m, -4.94, 108.3, [2.5, -0.9], [-1.5, 0.35]); hoyo(m, -29.6, 115.2, [2.3, 0.4], [-1.5, 0.4]); casetaDePesca(m, v, ha, -18.6, 73, { ry: -0.2, s: 1.05, pared: ROJA[0], techo: ALQ }); trineo(m, v, ha, 0.4, 101.4, { ry: 0.5, s: 1.25 }); bajoElHielo(m, v, ha);
 }
 const ESPALDA = [];
 function propio(m) { propioDeOla(m); pasarela(m); void A_; }

@@ -64,7 +64,7 @@ Object.assign(VESTIR, {
       m.sin(() => m.tubo([enRopa(0, 14, 0.4), enRopa(0, 30, 0.4), enRopa(0, 46, 0.3)], 0.9, GH.hule2, { n: 5, tramos: 10 })); for (const y of [20, 28, 36]) { const p = enRopa(0, y, 1); m.bloque(8, 2.6, 2.2, GH.cuero2, { y, z: p[2], r: 1 }).esfera(1.5, ORO, { x: -4.4, y, z: p[2] + 0.6, n: 9 }); }
       borra(m, 20, 3.6, (a) => [Math.sin(a) * 19.6, 47 + 2.4 * Math.cos(a) * -1, Math.cos(a) * 18.4]);
       // La caña de hielo: corta, con carrete, y el sedal que cae a plomo hasta el hoyo.
-      m.hueso = MANO_D; m.tubo([[23.4, 27.4, 16.4], [21, 32, 26], [17.8, 39.6, 44], [15.4, 43.4, 62]], (t) => 1.7 - 1.15 * t, GH.cuero, { n: 7, tramos: 14 }).cil(3.4, 3.4, 3.4, ORO, { x: 24.6, y: 33.4, z: 30.5, rz: Math.PI / 2, n: 14 }); m.sin(() => m.tubo([[15.4, 43.4, 62], [15.4, 20, 62.3], [15.4, -1, 62.4]], 0.32, '#fff8ea', { n: 4, tramos: 3 }).esfera(1.9, GH.teja, { x: 15.4, y: 4, z: 62.4, n: 10 })); m.hueso = CUERPO;
+      m.hueso = SUELTO; m.tubo([[23.4, 27.4, 16.4], [21, 32, 26], [17.8, 39.6, 44], [15.4, 43.4, 62]], (t) => 1.7 - 1.15 * t, GH.cuero, { n: 7, tramos: 14 }).cil(3.4, 3.4, 3.4, ORO, { x: 24.6, y: 33.4, z: 30.5, rz: Math.PI / 2, n: 14 }); m.sin(() => m.tubo([[15.4, 43.4, 62], [15.4, 20, 62.3], [15.4, -1, 62.4]], 0.32, '#fff8ea', { n: 4, tramos: 3 }).esfera(1.9, GH.teja, { x: 15.4, y: 4, z: 62.4, n: 10 })); m.hueso = CUERPO;
     });
     gorroDeHielo(m, GH.mostaza, GH.borra);
   },

@@ -171,8 +171,9 @@ ${FIN}`;
   // Sus cosas, en la utilería.
   'utileria.js': [['export const UTILERIA = {', `${lee('ola-cosas')}\nexport const UTILERIA = {\n  ...DE_LA_OLA,`]],
   // El farol de latón que alguien lleva en la mano se enciende de noche: la piel de los osos reconoce ese color.
-  'osos.js': [(t) => `${t}\n${lee('ola-gente')}\n${lee('ola-gente-2')}`, ["uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`", "uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));\n    outgoingLight = mix(outgoingLight, vec3(1.25, .82, .34)*(.86 + .24*max(normal.z, 0.)), (1. - smoothstep(.015, .045, distance(diffuseColor.rgb, vec3(1., .716, .254))))*uNoche);`"]],
-  'prado.js': V['m-ola-b']['prado.js'].slice(-2), 'anden.js': V['m-ola-a']['anden.js'].slice(-2),
+  'osos.js': [(t) => `${t}\n${lee('ola-gente')}\n${lee('ola-gente-2')}`, ['const SUELTOS = { ', 'const SUELTOS = { hoyero: [MANO_D, [21.5, 30, 24]], '], ["uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`", "uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));\n    outgoingLight = mix(outgoingLight, vec3(1.25, .82, .34)*(.86 + .24*max(normal.z, 0.)), (1. - smoothstep(.015, .045, distance(diffuseColor.rgb, vec3(1., .716, .254))))*uNoche);`"]],
+  // El monte donde se meten los animales es aquí un bote volteado; las matas, las de la B.
+  'prado.js': [...V['m-ola-b']['prado.js'].slice(-2), ['/** El monte y las matas de un encuadre', `${lee('ola-escondite')}\n/** El monte y las matas de un encuadre`], ['matorral(m, q, 3 + i)', 'esconditeDeBote(m, q, 3 + i)']], 'anden.js': V['m-ola-a']['anden.js'].slice(-2),
   'playa.js': [["A = tinta('#2f7d4a'), B = tinta('#8cc455')", "A = tinta('#6faeb2'), B = tinta('#eefaf7')"], ["'#9fb35a'", "'#d5eeee'"], ['for (const p of PALMERAS) palmera(h, ...p, az);', "for (const [x, z, alto] of PALMERAS) { const y = altura(x, z), H = alto * 0.9; h.cil(0.09, 0.15, H, '#7c5334', { x, y: y + H / 2, z, n: 6 }).cil(0.05, 0.05, 2.6, '#6b4630', { x, y: y + H * 0.7, z, rz: Math.PI / 2, n: 4 }).esfera(0.17, '#e6b04a', { x, y: y + H, z, n: 6 }); void palmera; void az; }"]] });
   for (const n of ['m-ola-a', 'm-ola-b', 'm-ola-c']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
 };
