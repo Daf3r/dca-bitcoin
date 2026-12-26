@@ -1055,7 +1055,7 @@ El cuerpo va cocido (`node cuece.mjs ceiba-a 0.08`): de 74 mil triángulos queda
 
 ## 17. Un día de los tres hermanos
 
-Idea del dueño (26 de diciembre), para todos los mapas: que los tres osos de la cumbre anden por el mapa y por el valle. Es un guion con bocetos; con su visto bueno será un lote aparte, después del reino, y vale también para el valle de siempre.
+Idea del dueño (26 de diciembre), para todos los mapas: que los tres osos de la cumbre anden por el mapa y por el valle. **Aprobado el 26 de diciembre, con el atajo incluido**: será un lote aparte, justo después del reino, y vale también para el valle de siempre. Faltan su ficha y las viñetas del valle de siempre, con la cabaña como atajo.
 
 **Dónde está**: `guion-hermanos.mjs` tiene cada escena como una función del tiempo, casi como las pide `momentos.js`; `hermanos.mjs` pone de pie al guía y al de la camisita (mismos cuerpos, otra pose) y añade los gestos `sienta` y `patalea`; `montes/hermanos-cosas.js`, sus objetos. Las tomas, en `tomas/hermanos-volcan.json` y `tomas/hermanos-reino.json`.
 
@@ -1107,13 +1107,147 @@ Lo general se escribe una vez. Cada mapa solo dice los lugares.
 - La ronda se entiende en movimiento; en foto es solo una fila.
 - Al salir del atajo, abajo, la boca queda en un prado vacío. Le falta algo alrededor.
 
-## 18. Idea para después: «el mundo remendado»
+## 18. El mundo remendado: la ficha del lote
 
-Idea del dueño (26 de diciembre). **No se empieza** hasta cerrar el volcán y los tres hermanos. Lo primero será una sola lámina de día y otra de noche, con crítica, y ahí se para.
+**La forma está cerrada** (26 dic 2026). Se construye en cuanto el lote 7 abra el lote. El orden de los mapas queda así: el reino, las islas del cielo, el volcán C, **el mundo remendado**, la ceiba A, y después los demás. Vestido: `m-remiendo-a`. Las medidas de abajo son de esa versión, contra el valle de hoy.
 
-- **Qué es**: un disco que flota, cosido con un pedazo de cada mapa: el valle, el reino, una isla del cielo, una ladera del volcán, una rama de la ceiba. Entre pedazo y pedazo, una costura de luz verde. Usa lo ya modelado, y **cada mapa nuevo le suma el suyo**.
-- **La subida**: un mundo por campamento y, arriba, la ciudadela del rey.
-- **El cielo**: otro mundo se acerca, y crece según «Tú» llega a la cumbre. Es la montaña que sigue ([555](../../campamentos/555-la-montana-que-sigue.md)). El cielo verde que hoy se activa a mano en Historia ([501](../../campamentos/501-doomsday-en-3d.md)) tendría aquí su casa.
-- **La gente**: osos nuestros, con disfraz propio, que se entienden por el gesto y la silueta. Un rey enmascarado y gruñón, pero de la familia, que toma café en su trono; un inventor que se estira para alcanzarlo todo; quien enciende los faroles con la mirada; quien trae la tormenta cuando en la app llueve. Faltan tres o cuatro, uno de ellos osito.
-- **Regla**: ningún nombre, logo ni emblema de nadie, en el repositorio, la página o los commits.
-- **Riesgos**: que parezca un montón de piezas (una sola luz, una paleta común y una silueta que se lea de lejos), que quede tenebroso (es el valle de la familia) y el peso: tope de 320 llamadas y que abra bien en el teléfono.
+**La idea, en dos frases.** Varios mundos chocaron y alguien los cosió: cada pedazo de la montaña es de un mapa, y entre uno y otro corre una costura de luz verde. La montaña es la capa de un rey de hierro, un oso sentado, y «Tú» subes cosiendo: el camino es el hilo.
+
+**Los bocetos no son la app.** Son parches de texto sobre el `valle3d/fuente` de antes del lote 20. En `main` ese código ya está repartido en mundos ([650](../../campamentos/650-los-mundos-del-valle.md)), así que los parches no entran tal cual: se pasan a su archivo, con esta tabla.
+
+### Qué se construye, en corto
+- Un mundo más, `remiendo`, con el mismo mecanismo del reino: su carpeta `valle3d/fuente/remiendo/`, su `valle-3d-remiendo.js` y su `remiendo.bin`. Se ve con `?mundo=remiendo`.
+- **No se guarda nada, no cambia ninguna cuenta y ningún lugar se muda.** Todo sale de las compras y del reloj.
+- Si el saldo baja, pasa lo mismo que en los demás mapas: «Tú» queda más abajo, el hilo se apaga hasta ahí y el otro mundo se aleja un poco.
+
+### En qué orden, y qué se ve en `main` en cada paso
+Dos PR. **Hasta el segundo, la familia no ve nada nuevo**: solo quien entre con `?mundo=remiendo`. Cada paso es un commit que deja las pruebas en verde.
+
+| Paso | Qué lleva | Cómo se sabe que está |
+|---|---|---|
+| **PR 1 · 1. Lo que ya es de dos mundos** | Pasar de `fuente/reino/` a `fuente/` lo que usan los dos: `cuaja.js`, `cocido.js`, `canteria.js` y las piezas de casa. Hace falta: desde `remiendo/` no se puede pedir `../reino/x.js`, porque ese archivo busca `./util.js` en su carpeta y ahí no está (`mundos.mjs`, solo resuelve lo del mundo que se compila) | El reino, idéntico punto por punto |
+| 2. La malla apretada | El formato nuevo de `cuece.mjs` y `cuaja.js` (abajo, «El peso») | `reino.bin` también adelgaza, y el reino se ve igual |
+| 3. El rumbo de «Tú» | `rumbo` y `deEspaldas`, para todos los mapas. **El salto ya existe hoy**: en el valle de siempre «Tú» se voltea de golpe en seis sitios del camino y en el reino, en ocho. Si se quiere, puede ir solo y antes | La prueba nueva del giro, en los tres mapas |
+| 4. El cuerpo y el camino | `mundo.js`, `forma.js`, `monte.js`, `tela.js`, `capa.js`, `sendero.js` | `MUNDO=remiendo node tests/la_subida.mjs` |
+| 5. El rey y sus campamentos | `rey.js`, `campamentos.js`, `postes.js`, los letreros y el teleférico | Los tres campamentos de frente, desde las dos cámaras |
+| 6. El cielo | `otro-mundo.js` (la rasgadura, el mundo que viene, los cinco pedazos) y `borde.js` | Nunca tapa el saldo ni la bandera, al pie y en la cumbre |
+| 7. El pueblo | `aldea.js`, `tintes.js`, el tren, la escuela y su patio | Las escenas de la plaza de hoy, sin un guion tocado |
+| 8. Los lugares | La playa, la laguna, la milpa, la cueva y la orilla | La tabla de los once lugares, uno por uno |
+| 9. Las fiestas | `engalana.js`, con la tabla de la sesión de los osos | Las ocho medidas, y cada una a su hora |
+| 10. Los diez | `gente.js`, `cosas.js` y sus momentos | `caras.mjs --todo` y `movimiento.mjs --fino` de cada uno |
+| 11. Lo que falta | La lista de más abajo | |
+| **PR 2 · 12. El día del cambio** | Las fotos, la foto fija, los textos y «Qué hay de nuevo», como en el [656](../../campamentos/656-el-dia-del-cambio.md). Antes, el dueño lo prueba en su monitor y su iPhone | Lo enciende una línea de `server.py: MAPAS` |
+
+### De qué archivo a cuál
+`node a-fuente.mjs m-remiendo-a <carpeta>` escribe los 30 archivos de `valle3d/fuente` ya cambiados: sirve para comparar, no para copiar.
+
+| Del boceto (`montes/`) | A `valle3d/fuente/remiendo/` | Qué es |
+|---|---|---|
+| `remiendo-a.js`, `cuerpo-comun.js`, `remiendo-comun.js` | `forma.js` | El cuerpo: trono, capa, capucha, manga y palma; el camino y los rellanos |
+| De `terreno-comun.js`, lo que usa la forma | `monte.js` | La montaña para el terreno, con los mismos nombres que `../monte.js`. `OCULTOS` lleva la cadena: de 214 a 248.6 m |
+| `remiendo-tela.js` | `tela.js` | De qué mundo es cada punto, su dibujo y su costura. Una sola cuenta para la capa y para el suelo |
+| `remiendo-a-piezas.js` (64 KB) | `capa.js`, `rey.js` (trono, máscara, prendas), `campamentos.js` (taller, esfera, cumbre), `retazos.js` (lo pequeño de cada mundo, la ciudad, la cascada, las puntadas), `portales.js` | Una función por pieza: ya vienen separadas por dentro |
+| `remiendo-camino.js` | `sendero.js` | El camino, con el piso de cada mundo, y el hilo que se cose hasta «Tú» |
+| `remiendo-cielo.js`, `remiendo-borde.js` | `otro-mundo.js`, `borde.js` | El cielo roto y el fin del mar |
+| `remiendo-pueblo.js` | `aldea.js` | Un barrio de cada mundo alrededor de la plaza de siempre |
+| `remiendo-playa.js`, `-laguna.js`, `-milpa.js`, `-cueva.js` | `lugares-cosidos.js`, una función cada uno | Los llaman `playa.js`, `laguna.js`, `temporada.js` y `cueva.js` |
+| `remiendo-orilla.js`, `remiendo-orilla.mjs` | `ribera.js` y, para los ocho lugares, `lugares-orilla.js` | La orilla |
+| `remiendo-fiestas.js` | `engalana.js` | Las fiestas en la montaña. El hilo cambia de color con `uHiloA`, `uHiloB` y `uHiloC` |
+| `remiendo-rumbo.js` | **a lo común**: `terreno.js` y `vida.js: ponTu` | Hacia dónde mira «Tú» |
+| `cuaja.js`, `cuece.mjs` | **a lo común**: `cuaja.js`, `cuece.mjs` | La malla apretada |
+
+En `remiendo.mjs` están los demás cambios, que son de unas líneas: los colores van a `tintes.js`; los rótulos, el cable, los letreros, el gato, el huerto y el color del suelo, a `mundo.js`. `AHORROS` conviene llevarlo a lo común: quita del espejo del agua lo que nunca se ve en él y son 480 mil triángulos menos.
+
+### Qué se reutiliza
+- **Del reino**: el mecanismo de mundos, la cocción, `piedra`, sus casas, sus banderines, el juego de piezas de las fiestas medianas (`reino/enseres.js`) y las herramientas de fotos.
+- **De las islas**: las casas del puerto. Si las islas se construyen antes, ya estarán en `main`; si no, este lote trae las tres que usa (`cielo-a-puerto.js`).
+- **De hoy**: la plaza, las casas donde vive cada quien con sus puertas, los guiones, los vecinos, el tren, el faro y la orilla en su sitio.
+
+### Lo que cuesta, contra el valle de hoy
+**Dentro de la app** (`corre.mjs`, un día corriente), con el dibujo a distancia que ya hace sola. Hoy → el remendado:
+
+| | 1920 × 1080 | 390 × 844 | 844 × 390 |
+|---|---|---|---|
+| Llamadas con sombras | 238 → **229** | 228 → **209** | 267 → **247** |
+| Triángulos al abrir | 3.35 → **3.18 M** | 2.80 → **2.53 M** | 3.21 → **2.98 M** |
+| Triángulos ya asentado | 2.17 → **2.11 M** | 1.83 → **1.72 M** | 1.97 → **1.84 M** |
+| Memoria de las formas | 43 → 53 MB | 40 → 49 MB | 40 → 49 MB |
+| Tiempo de armado, sin tarjeta gráfica | 3.0 → 3.9 s | 1.9 → 3.1 s | 2.1 → 2.7 s |
+
+Al cerrar el valle se suelta todo: 0 geometrías y 0 texturas.
+
+**Sin ese ahorro**, con la plaza llena (los conteos de las láminas): de día, 229 llamadas y 3.60 M; de noche, 233 y 3.42; al atardecer, 240 y 3.60; con lluvia, 236 y 3.39. En el teléfono, de 196 a 207 llamadas y 3.06 M. **El tope es 3.6 millones y 320 llamadas, y la portada lo cumple. Tres sitios se pasan y hay que bajarlos:**
+- **La orilla**: el arco de las campanas llega a 4.02 M (4.26 en Navidad), las ninfas a 3.81, la escalinata a 3.76 y el vado a 3.76. Los otros cuatro caben. Lo primero: desde ahí la espalda del rey y los pedazos del fondo pueden ir en su versión sencilla.
+- **La maqueta**, por tres de sus ocho lados: 3.62 a 3.64 M.
+- **Tres fiestas**: Navidad, 3.74; Fin de Año, 3.71 (hoy la Navidad son 3.88), y Pascua, 3.66.
+
+**Los diez no se suman a los vecinos: se turnan con ellos.** En la plaza hay tantos osos a la vez como hoy. Así caben en los 3.6 millones, sin contar aparte.
+
+### El peso: de 251 KB de más a 118
+Descarga comprimida, contra el valle de hoy: 672 KB hoy, **790 el remendado**. El tope pedido eran 120 de más.
+
+| De dónde salía | Antes | Ahora | Cómo |
+|---|---|---|---|
+| Los cuerpos esculpidos (capa, máscara, manos, tela) | 171 KB | 41 | Otro formato: cada punto se guarda como lo que se aparta de donde lo pondrían sus vecinos, y las normales, como lo que se apartan de la cara. Y fuera los triángulos que nunca se ven |
+| El dibujo de la tela, que iba tres veces | 7 | 2 | Una sola copia: el suelo la pide al camino |
+| Las notas dentro de los sombreadores | 1.5 | 0 | Se quitan al compilar. Conviene en todos los mapas |
+| El escultor, que ya no hace falta en el aparato | 1 | 0 | Solo viaja quien lee la malla |
+| El código de las piezas | 71 | 75 | Crece por el lector del formato nuevo. Lo más grande: las piezas del rey (18), el cielo (9), la orilla (7), el camino (7), el pueblo (5) y las fiestas (4) |
+
+`remiendo.bin` son unos 41 KB y va aparte, como `reino.bin`: **se pide a la vez que el código y, si no llega, queda la foto fija.** Quien ve otro mapa no baja nada de este. Con el mismo formato, calculo que `reino.bin` pasaría de 159 KB a unos 100; no lo he medido. Los diez suman 32 KB de código (medido en su rama): con ellos el lote queda en **150 KB de más**, y para volver a 120 las fiestas y los diez se piden aparte, cuando toca su turno.
+
+### Los tres campamentos y la cumbre
+La cifra, la altura y la bandera son las de siempre. **Nada se enciende por comprar: sale de la altura de «Tú»** (`uTu`).
+
+| | 100k · El taller de costura | 1M · La palma | 10M · La punta de la capucha |
+|---|---|---|---|
+| Dónde | En la hebilla del cinturón, sobre el agua del regazo | En la mano abierta del rey, frente al cielo roto | En el pliegue más alto de la tela |
+| Qué es | Un taller metido en el oro: carretes, tijeras colgadas, toldo de retazos, botones | Una esfera armilar que gira, con un mundo de retazos adentro, sobre su casita de hierro | Un mirador de tela con dobladillo de oro y nieve; la bandera, plantada en un botón cosido |
+| Su mundo | El desierto y el mar, que se juntan ahí | El hierro del rey y el otro mundo enfrente | Todos: se ve la colcha entera |
+| Antes de llegar | La luz del taller, baja; el camino, con tiza y agujeros | La esfera gira apagada | La nieve, sin huellas |
+| Al llegar | Se enciende el taller y el hilo pasa por la hebilla | La esfera se prende, y el otro mundo ya va por la mitad de su tamaño | El hilo llega al botón y el otro mundo se ve del tamaño más grande |
+| El gesto de «Tú» | Saca hilo de un carrete | Se queda mirando arriba | El de siempre en la cumbre |
+
+- **«Tú», de frente**: en los tres campamentos, en las paradas y en las etapas mira a la cámara, como hoy. Entre una y otra puede ir de espaldas; la regla vieja (los noventa grados de tope) lo volteaba de golpe.
+- **Los tres amigos** van en el hombro izquierdo del rey, sentados.
+- **Las etapas entre campamentos** (250k, 500k… 9M) llevan los letreros verdes con puntadas, a la orilla del hilo.
+- Ya funcionan el hilo, que llega hasta «Tú», y el tamaño del otro mundo. **Lo demás de «antes» y «al llegar», y los tres gestos, es propuesta**: en el boceto el taller y la esfera se ven siempre igual.
+
+### El otro mundo
+Está en `montes/remiendo-cielo.js: OTRO`. Mide 13 m de radio con «Tú» al pie y 26 en la cumbre, y crece parejo con los metros andados. Es una sola llamada. De frente se queda quieto y, si la cámara le da la vuelta al valle, gira con ella: **nunca tapa la montaña**. En el teléfono baja a la derecha y es un 16 % más chico, porque arriba va el saldo. Es la montaña que sigue ([555](../../campamentos/555-la-montana-que-sigue.md)); el cielo verde que hoy se activa a mano en Historia ([501](../../campamentos/501-doomsday-en-3d.md)) tendría aquí su casa.
+
+### Qué cambia en el teléfono
+- La cámara es la de hoy, desde la izquierda y más alta. «Tú» se ve en el 99 % del camino; se esconde de los 148 a los 151 m, detrás de la mano.
+- Los rótulos: el de 1M va arriba, pegado a la derecha, y el de la cima, a la derecha del asta. A 320 el de la cima se esconde antes que pisar el saldo, como hoy.
+- La versión ligera de la app ya alcanza. No quita los campamentos, los diez, el hilo ni la bandera.
+- **Por mirar en un aparato de verdad**: las hebras altas de las nubes, que en la pantalla chica se ven delgadas, y la máscara a 90 puntos de ancho.
+
+### La gente
+**El día de los diez ya está escrito y aprobado** en `remendado-guion.md`, en la rama `claude/bocetos-remendado-osos`: quién sale, a qué hora, dónde se para, qué hace y a qué vecino le toca descanso. Ahí están también sus archivos y sus clips. No se repite aquí. Las fiestas las cierra esa misma sesión, sobre las piezas de `montes/remiendo-fiestas.js`.
+
+### Lo que falta modelar (paso 11)
+1. Las casas de los vecinos que llegan con las etapas y las seis obras (`barrio.js`), cada una de un mundo. Hoy saldrían de teja.
+2. Las seis paradas propias y los dos hitos de etapa, que están en la tabla de la orilla como propuesta.
+3. El mural de la escuela, que en Semana Santa y Pascua sale en blanco.
+4. El respaldo sin 3D: su foto fija por hora, como en el reino.
+5. Los letreros y las paradas donde cada mundo cambia de piso: revisados en imagen los ocho lugares, no las etapas una por una.
+
+### Qué pruebas hacen falta
+- **Las del reino, con `MUNDO=remiendo`**: `la_subida`, `los_paseos`, `el_gato`, `la_maqueta`, `valle_3d` (con su parte de la orilla), `tele_3d`, `pelicula_3d`, `la_foto_fija` y `PESA=1 un_dibujo`. `el_reino.mjs` pasa a recorrer todos los mundos.
+- **Cuatro nuevas**, y valen para todos los mapas:
+  1. *El giro*: «Tú» no gira más de 65 grados por metro. Hoy el máximo aquí son 61; con el código de antes, 1,423.
+  2. *La subida se anda*: ninguna cuesta de más de 25 grados sin escalón, y el camino nunca baja. Hoy, 25 justos.
+  3. *Ningún saldo cae en la cadena*: 20,001 saldos, ninguno entre los 214 y los 248.6 m. La cruza andando, sin pararse.
+  4. *El peso*: código y malla, no más de 120 KB sobre el valle de siempre (150 con los diez, si no se piden aparte).
+- `caras.mjs --todo` y `movimiento.mjs --fino` con los diez: es donde un disfraz puede chocar con otro o con lo que se lleva en la mano.
+- El saldo no toca la montaña, con cualquier importe, en la portada y en la tele.
+
+### Las reglas de `CLAUDE.md`
+- «Nada sobresale contra el cielo»: aquí sobresalen la bandera, los dos picos del trono y la palma con su esfera. Nada más.
+- «Un solo símbolo por campamento»: sigue. Taller, esfera y punta de la capucha.
+- «La forma no cambia»: desde ahora la que no se toca es la de `remiendo/forma.js`.
+- **Ningún nombre, logo ni emblema de nadie**, tampoco en los nombres de archivo. Los discos del rey van lisos.
+- Siguen igual: los osos blancos con un solo sombrero, nada en SVG, nada de `Math.random` ni datos guardados, el sonido apagado al entrar, las tradiciones y la sobriedad del Jueves y el Viernes Santo.
+
+### Sin comprobar
+Los cuadros por segundo, el iPhone y la tele: aquí no hay tarjeta gráfica. El tiempo de armado sirve para comparar, no para prometer. La parte `orilla` de `tests/valle_3d.mjs` no se ha corrido con este mapa.

@@ -12,7 +12,9 @@ import { volcanes } from './volcan.mjs';
 /** Los guiones y los sitios de los vecinos tal como quedaron en la app con el lote 20: se leen de su commit, porque esta rama guarda el valle de antes, sobre el que se cosen los bocetos. */
 const EN_LA_APP = 'bffebb8e', deLaApp = (f) => () => execFileSync('git', ['show', `${EN_LA_APP}:valle3d/fuente/${f}`], { cwd: new URL('.', import.meta.url), encoding: 'utf8', maxBuffer: 1 << 25 });
 const VECINOS_DE_HOY = Object.fromEntries(['guiones.js', 'momentos.js', 'camina.js', 'enseres.js', 'circo.js', 'concurso.js', 'fin-de-ano.js'].map((f) => [f, deLaApp(f)]));
-const lee = (n) => readFileSync(new URL(`./montes/${n}.js`, import.meta.url), 'utf8');
+/** Los comentarios de JS los quita el compilador; los de los sombreadores van dentro de un texto y viajarían: se quitan aquí, con la sangría. */
+const sinNotas = (t) => t.replace(/(^|\s)\/\/ [^\n]*/g, '$1').replace(/\n\s+/g, '\n');
+const lee = (n) => { const t = readFileSync(new URL(`./montes/${n}.js`, import.meta.url), 'utf8'); return n.startsWith('remiendo') ? sinNotas(t) : t; };
 /** Cambia un texto por otro y falla si no está. */
 const cambia = (t, de, a) => { if (!t.includes(de)) throw new Error(`no encuentro «${de.slice(0, 90)}»`); return t.replace(de, () => a); };
 const entre = (t, de, a, por) => { const i = t.indexOf(de), j = t.indexOf(a, i); if (i < 0 || j < 0) throw new Error(`no encuentro «${de.slice(0, 60)}» … «${a.slice(0, 60)}»`); return t.slice(0, i) + por + t.slice(j); };
@@ -295,7 +297,7 @@ const esculpida = (n, { cama = '#8d8a86', piedra, observatorio = true, de = n, r
   (t) => { const d0 = '  // La cumbre: el observatorio.', a = '  // El mirador del otro lado del río', i = t.indexOf(d0), j = t.indexOf(a), obs = t.slice(i, j); t = piezas(`${de}-piezas`, { cama, piedra }, (q) => `${cocida(n, LASCAS_JS(lee('cuaja')))}\n${observatorio ? 'function llegada() {}\n' : ''}${retoca(q)}`)(t); return observatorio ? cambia(t, '  llegada(m, v, ha, b, rellanos.cumbre);\n', obs.replace('repisa(o, 4.3, 3.4, true)', 'repisa(o, 3.9, 3.1, true)')) : t; }];
 /** Con qué se esculpió cada cuerpo: si cambia una de estas fuentes, lo cocido ya no vale y se vuelve a esculpir al abrir. */
 export const huellaDe = (n) => createHash('sha1').update(['cuerpo-comun', 'terreno-comun', n].map(lee).join()).update(lee('cuaja').split('/** Una malla con sus datos')[0].split('function cuaja(')[1]).update(n === 'cielo-a' ? lee('cielo-comun') + lee('cielo-a-piezas').match(/const quieta.*|const VECINOS.*/g).join() : n === 'reino' ? lee('reino-ropa') + lee('reino-piezas').match(/const VECINOS.*/)[0] : n.startsWith('ceiba-') ? lee('ceiba-comun') + lee(`${n}-piezas`).match(/const quieta.*/)[0] : '').digest('hex').slice(0, 12);
-const cocida = (n, t) => { const f = new URL(`./montes/${n}.cocido`, import.meta.url); if (process.env.CRUDO || !existsSync(f)) return t.replace('/*COCIDO*/', ''); const [h, d] = readFileSync(f, 'utf8').split('\n'); if (h !== huellaDe(n)) { console.warn(`${n}: el cuerpo cambió; falta «node cuece.mjs ${n}»`); return t.replace('/*COCIDO*/', ''); } return t.replace('/*COCIDO*/', d); };
+const cocida = (n, t) => { const f = new URL(`./montes/${n}.cocido`, import.meta.url); if (process.env.CRUDO || !existsSync(f)) return t.replace('/*COCIDO*/', ''); const [h, d] = readFileSync(f, 'utf8').split('\n'); if (h !== huellaDe(n)) { console.warn(`${n}: el cuerpo cambió; falta «node cuece.mjs ${n}»`); return t.replace('/*COCIDO*/', ''); } t = t.replace('/*COCIDO*/', d); return d[0] === '~' ? t.replace(/  const nx = Math\.ceil[\s\S]*?return \{ P, N, I \};\n/, '') : t; }; // ya cocido, el molde no viaja
 const cuerpoDe = (n, retoca = (q) => q) => terreno(n, (q) => `${lee('cuerpo-comun')}\n${retoca(q)}`);
 export const montanas = (V) => {
   const con = (base, mas) => { const r = { ...V[base] }; for (const [k, l] of Object.entries(mas)) r[k] = [...(r[k] ?? []), ...l]; return r; };
