@@ -13,7 +13,7 @@ import { Modelo, semilla } from './util.js';
 /** [quién, x, a qué altura (sin ella, en el suelo), z, hacia dónde mira]. */
 const VECINOS = (() => {
   const a = (k, g, e, r) => { const [x, z] = en(k, g, e); return [x, PENAS[k].piso(x) + 0.05, z, r]; };
-  return [['guarda', 9.4, null, 31.4, 0], ['herrera', ...a(0, 69, 7.4, 0.3)], ['dama', 16.7, 28.95, 9.4, 0.25], ['galan', 20.2, 29.4, 9.2, -0.2], ['bibliotecaria', 27.6, 51.56, -6.2, 0.1], ['jardinera', 1.9, 27.42, 11.75, 0.36],
+  return [['guarda', 9.4, null, 31.4, 0], ['herrera', ...a(0, 67.8, 6.2, 0.3)], ['dama', 16.7, 28.95, 9.4, 0.25], ['galan', 20.2, 29.4, 9.2, -0.2], ['bibliotecaria', 27.6, 51.56, -6.2, 0.1], ['jardinera', 1.9, 27.42, 11.75, 0.36],
     ['forastera', 13.6, null, 35.4, -0.75], ['sombrerero', ...a(0, 47.5, 8.6, 0.5)], ['osezna', ...a(0, 74.4, 6.8, 0.5)]];
 })();
 /** El retoño que riega quien cuida el árbol: a su derecha, junto al camino. */

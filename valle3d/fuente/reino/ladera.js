@@ -15,6 +15,8 @@ import { altoDe, ANCLAS, arco, dovelas, lejosDe, LIGERA, P, PIEDRAS, S, todos, t
 import { PARADAS, rellanos } from './terreno.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
+import { cauce, SALE_AGUA } from './cascada.js';
+
 export { rio } from './cascada.js';
 
 /** Todo lo que se levanta: lo del camino va a `m`; lo demás, al taller. */
@@ -25,20 +27,20 @@ function levanta(m) {
   plazoleta(m, { x: TERRAPLEN[0], y: rellanos.torre.y + 0.14, z: TERRAPLEN[1], r: 4.05 }, PARADAS[2], ['#d8cbb0', '#c7b897', '#e7dcc4']);
   balcon(rellanos.osos);
   guardia(rellanos.cabana); puertaUno(PUERTAS[0]); puertaDos(PUERTAS[1]); puertaTres(PUERTAS[2]);
-  muralla(0, 163, 131, { baja: 4.4 }); muralla(0, 112, 81, { baja: 4.4 }); muralla(0, 74, 60, { baja: 4.4 }); muralla(0, 60, 47, { baja: 0.4 }); muralla(0, 47, 22, { baja: 4.8 }); muralla(0, 22, -8, { baja: 0.4 }); muralla(1, 166, 129); muralla(1, 108, 68, { baja: 2.4 }); muralla(1, 68, 44, { baja: 0.4 }); muralla(1, 44, 20);
+  muralla(0, 163, 131, { baja: 4.4 }); muralla(0, 112, 67.6, { baja: 4.4 }); muralla(0, 60, 47, { baja: 0.4 }); muralla(0, 47, 22, { baja: 4.8 }); muralla(0, 22, -8, { baja: 0.4 }); muralla(1, 166, 129); muralla(1, 108, 68, { baja: 2.4 }); muralla(1, 68, 44, { baja: 0.4 }); muralla(1, 44, 20);
   // Donde la peña ya defiende, solo un antepecho. Y el arco por donde sale el agua del reino.
-  { const [x, z] = en(0, 77.5, 0.2), y = PENAS[0].piso(x), [a, b] = en(0, 77.5, -1), ry = Math.atan2(a - x, b - z); todos({ x, y, z, ry }, () => { S.pon(arco(6.2, 1.5, 3, -0.7, 1.9), PIEDRAS[1]).bloque(6.6, 0.36, 2.2, '#f6edd8', { y: 1.5, r: 0.06 }).caja(3.2, 4.4, 0.1, '#232b38', { y: -2.6, z: -0.5 }); for (const l of [-1, 1]) S.bloque(1, 6.6, 2.4, PIEDRAS[0], { x: l * 2.9, y: -1.8, z: 0.2, r: 0.1 }); dovelas(3, -0.7, 0.98); }); } muralla(2, 178, 146, { baja: 3 });
+  { const [x, z] = en(0, SALE_AGUA, 0.2), y = PENAS[0].piso(x), [a, b] = en(0, SALE_AGUA, -1), ry = Math.atan2(a - x, b - z); todos({ x, y, z, ry }, () => { S.pon(arco(6.2, 1.5, 3, -0.7, 1.9), PIEDRAS[1]).bloque(6.6, 0.36, 2.2, '#f6edd8', { y: 1.5, r: 0.06 }).caja(3.2, 4.4, 0.1, '#232b38', { y: -2.6, z: -0.5 }); for (const l of [-1, 1]) S.bloque(1, 6.6, 2.4, PIEDRAS[0], { x: l * 2.9, y: -1.8, z: 0.2, r: 0.1 }); dovelas(3, -0.7, 0.98); }); } muralla(2, 178, 146, { baja: 3 });
   for (const [k, g, h, r, e = -0.5] of [[0, 148, 5.4, 2], [0, 92, -0.7, 2.1, -1.5], [0, 50, 1.7, 2.1, -1.5], [0, 3, 5.4, 2.1], [1, 58, 1, 1, -0.5]]) { const [x, z] = en(k, g, e), y = PENAS[k].piso(x), u = x - PENAS[k].cx, w = z - PENAS[k].cz, L = Math.hypot(u, w) / (r * 1.3); let q = y - 5.4; while (q > y - 15 && cuerpo(x + u / L, q, z + w / L) > 0) q -= 0.5; torre(x, z, q - 0.6, y + h, r, { ancha: k ? 1.05 : 1.3, luces: h > 3 ? 1 : 0, tono: k + g, techo: g === 148 || g === 3 ? 3.8 : 0, mira: Math.atan2(x - PENAS[k].cx, z - PENAS[k].cz) }); }
-  for (const [k, g, b] of [[0, 104, 4.6], [0, 98, 4.6], [0, 67.5, 4.6], [0, 41, 5], [0, 33, 5], [1, 100, 4.4], [1, 88, 5], [1, 76, 4.6], [1, 34, 4.4]]) contrafuerte(k, g, b);
-  apoyos(); gargolas();
+  for (const [k, g, b] of [[0, 104, 4.6], [0, 98, 4.6], [0, 77.5, 4.6], [0, 41, 5], [0, 33, 5], [1, 100, 4.4], [1, 88, 5], [1, 76, 4.6], [1, 34, 4.4]]) contrafuerte(k, g, b);
+  apoyos(); gargolas(); cauce();
   ANCLAS.puntas.push([PUERTAS[0][0] - 4.75, 24.9, PUERTAS[0][1]], [PUERTAS[0][0] + 4.75, 24.9, PUERTAS[0][1]], [1.2, 50.4, -8.6], ...[148, 3].map((g) => { const [x, z] = en(0, g, -0.5); return [x, PENAS[0].piso(en(0, g)[0]) + 11.2, z]; }));
   torre(-17.6, 9.2, 14, 30.2, 1.5, { luces: 1, tono: 2 }); // aquí va la bandera del millón, pegada a su puerta
   retono(RETONO);
   caserio(); cuadraUno(); capital(); libreria(); patio(); mercado(); piedemuro();
   arbol(-8.8, 27.3, 3.4, 1.3, ['#2f6f3a', '#7dbb55'], az); { const [x, z] = en(0, 115.5, 8); arbol(x, PENAS[0].piso(x), z, 1, ['#2f6f3a', '#7dbb55'], az); } { const [x, z] = en(1, 48, 7); arbol(x, PENAS[1].piso(x), z, 0.9, ['#2f6f3a', '#8cc45c'], az); }
-  for (const [k, g, e, s] of [[0, 70, 8, 1.35], [0, 66, 9.4, 1.1], [0, 74, 9.8, 1.2], [0, 48, 9.6, 1.2], [1, 52, 7.4, 1.2], [1, 47.5, 8.6, 1.4], [1, 108, 7.6, 1.2], [1, 26, 7.4, 1], [2, 150, 2.6, 1]]) { const [x, z] = en(k, g, e); if (lejosDe(x, PENAS[k].piso(x), z, 2.6)) pinito(m, x, PENAS[k].piso(x) - 0.2, z, s, az, k === 2); }
+  for (const [k, g, e, s] of [[0, 70, 8, 1.35], [0, 66, 9.4, 1.1], [0, 74, 9.8, 1.2], [0, 48, 9.6, 1.2], [1, 52, 7.4, 1.2], [1, 47.5, 8.6, 1.4], [1, 26, 7.4, 1], [2, 150, 2.6, 1]]) { const [x, z] = en(k, g, e); if (lejosDe(x, PENAS[k].piso(x), z, 2.6)) pinito(m, x, PENAS[k].piso(x) - 0.2, z, s, az, k === 2); }
   // El bosque de los riscos: ralo, y donde no estorba.
-  for (let i = 0, puestos = 0, N = LIGERA() ? 1000 : 1350; i < N; i++) { const x = mezcla(-30, 82, az()), z = mezcla(-46, 26, az()), y = cerro(x, z); if (y < 12.4 || az() < (y - 18) / 24 || obra(x, y, z) < 1.5 || !lejosDe(x, y, z, 3.2, 8) || PENAS.some((t) => { const p = t.piso(x); return Math.hypot((x - t.cx) / t.rx, (z - t.cz) / t.rz) < 1.02 && y < p + 2; }) || Object.values(rellanos).some((c) => Math.hypot(c.x - x, c.z - z) < 7 && Math.abs(c.y - y) < 9)) continue; const h = altoDe(x, z, y); if (h == null) continue; const s = mezcla(1.25, 0.8, tope((h - 12) / 24)) * mezcla(0.8, 1.2, az()); pinito(m, x, h - 0.2, z, s, az, h > 32); if (z > -6 && h < 34 && puestos++ % 6 === 0 && ANCLAS.pinos.length < 14) ANCLAS.pinos.push([x, h - 0.2, z, s]); }
+  for (let i = 0, puestos = 0, N = LIGERA() ? 1000 : 1350; i < N; i++) { const x = mezcla(-30, 82, az()), z = mezcla(-46, 26, az()), y = cerro(x, z); if (y < 12.4 || az() < (y - 18) / 24 || obra(x, y, z) < 1.5 || !lejosDe(x, y, z, 3.2, 8) || PENAS.some((t) => { const p = t.piso(x); return Math.hypot((x - t.cx) / t.rx, (z - t.cz) / t.rz) < 1.02 && y < p + 2; }) || Object.values(rellanos).some((c) => Math.hypot(c.x - x, c.z - z) < 7 && Math.abs(c.y - y) < 9)) continue; const h = altoDe(x, z, y); if (h == null) continue; const s = mezcla(1.25, 0.8, tope((h - 12) / 24)) * mezcla(0.8, 1.2, az()); if (cuerpo(x, h - 1.1, z) > 0 || cuerpo(x, h + 1.5, z) < 0) { az(); continue; } /* ni en un filo, donde no hay dónde echar raíz, ni dentro de la peña */ pinito(m, x, h - 0.2, z, s, az, h > 32); if (z > -6 && h < 34 && puestos++ % 6 === 0 && ANCLAS.pinos.length < 14) ANCLAS.pinos.push([x, h - 0.2, z, s]); }
 }
 
 /** El retoño del árbol del arco, en su maceta: tres ramitas, dos ya con flor. */
@@ -65,7 +67,7 @@ export function refugios() {
   ha.push([c.x + 0.3, c.y + 1.6, c.z + 2, 4.6]);
   // 1M: el arco del árbol; su bandera, en la torre de al lado.
   repisa(m, t, 3.7, 2.7, ZOCALO);
-  b.push([-17.6, 31.4, 9.2, 7.6, 1.25, NARANJA]);
+  b.push([-17.6, 30.5, 9.2, 8.5, 1.25, NARANJA]); // nace en el piso de la torre: antes, medio metro más arriba
   ha.push([t.x, t.y + 3.9, t.z + 1.2, 4]);
   // La cumbre: la corona.
   corona(b, ha, rellanos.cumbre);

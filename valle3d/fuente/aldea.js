@@ -2,7 +2,7 @@
 // (mundos.mjs); lo que solo cambia de color está en tintes.js. Quién vive en cada casa, dónde está y qué lleva en la fachada lo dice pueblo.js.
 import * as T from 'three';
 import { prisma, ventana } from './camino.js';
-import { ALEROS, mata, postigo, puerta, PUERTAS, viveEn } from './pueblo.js';
+import { ALEROS, mata, postigo, puerta, PUERTAS, TECHOS, viveEn } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezclaColor, semilla } from './util.js';
 
@@ -69,6 +69,7 @@ export function casa(m, v, o) {
     m.en({ y: h - 0.02 }, () => tejado(m, w, d, alto, { semi }));
     const punto = (px, py, pz) => new T.Vector3(px, py, pz).applyMatrix4(m.m).toArray(), za = d / 2 + 0.62;
     ALEROS.push([punto(-w / 2 - 0.4, h - 0.46, za), punto(w / 2 + 0.4, h - 0.46, za)]);
+    if (vive) TECHOS[vive] = { cumbre: punto(0, h - 0.02 + alto, 0)[1], cuesta: alto / (d / 2) };
     PUERTAS.push([...punto(puertaEn, 1.42, d / 2 + 0.2), ry]);
     const de = m.partes.length;
     puerta(m, puertaEn, d / 2, 0.95, 1.85, pc, { enArco: arcoP });

@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { prisma, ventana } from './camino.js';
 import { piedra } from './canteria.js';
-import { ALEROS, mata, PISO, postigo, puerta, PUERTAS, ventanaArco, viveEn } from './pueblo.js';
+import { ALEROS, mata, PISO, postigo, puerta, PUERTAS, TECHOS, ventanaArco, viveEn } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, mezclaColor, obra, semilla } from './util.js';
 
@@ -172,6 +172,7 @@ export function casa(m, v, o) {
     m.en({ y: h - 0.02 }, () => tejado(m, w, d, alto, { semi }));
     const punto = (px, py, pz) => new T.Vector3(px, py, pz).applyMatrix4(m.m).toArray(), za = Z + 0.62;
     ALEROS.push([punto(-w / 2 - 0.4, h - 0.46, za), punto(w / 2 + 0.4, h - 0.46, za)]);
+    if (vive) TECHOS[vive] = { cumbre: punto(0, h - 0.02 + H, 0)[1], cuesta: H / (d / 2) };
     PUERTAS.push([...punto(puertaEn, 1.42, Z + 0.2), ry]);
     const de = m.partes.length;
     puerta(m, puertaEn, Z, 0.95, 1.95, pc, { enArco: true, marco: '#8f7452' });

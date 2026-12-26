@@ -23,20 +23,20 @@ export function casa(x, y, z, ry, w, n, az, tipo = 0, anillo = 0) {
     } else if (tipo === 2) { // el techo de lado y un balcón corrido
       const k = Math.atan2(alto, d / 2), L = Math.hypot(alto, d / 2) + 0.7; P.pon(prisma(d, alto - 0.3, w), c, { y: H, ry: Math.PI / 2 }); for (const l of [-1, 1]) TE.bloque(w + 1, 0.3, L, t, { y: H + alto / 2 - 0.08, z: l * (d / 4 + 0.14), rx: l * k, r: 0.06 });
       const b = n > 1 ? 4 : 3.75; P.bloque(w * 0.8, 0.2, 1.3, '#8a5634', { y: b, z: Z + 0.6, r: 0.04 }).bloque(w * 0.8, 0.14, 0.14, '#8a5634', { y: b + 1, z: Z + 1.16, r: 0.03 }); for (let i = 0; i <= 6; i++) P.bloque(0.12, 1, 0.12, '#a8703f', { x: (i / 6 - 0.5) * w * 0.78, y: b + 0.5, z: Z + 1.16, r: 0.02 }); for (let i = 0; i < 5; i++) P.esfera(0.26, ['#e84d6f', '#ffd35a', '#f58ab0', '#4f9a48', '#e84d6f'][i], { x: (i / 4 - 0.5) * w * 0.6, y: b + 1.12, z: Z + 1.2, n: 6 });
-    } else { TE.bloque(w + 0.9, 0.3, Math.hypot(alto, d) + 0.9, t, { y: H + alto / 2, z: 0.15, rx: Math.atan2(alto, d), r: 0.06 }); P.bloque(w, alto, 0.4, c, { y: H + alto / 2 - 0.2, z: -Z + 0.3, r: 0.05 }); for (const l of [-1, 1]) P.pon(prisma(d, alto - 0.2, 0.2), c, { x: l * (w / 2 - 0.12), y: H, z: 0, ry: Math.PI / 2, sx: 0.98 }); }
+    } else { TE.bloque(w + 0.9, 0.3, Math.hypot(alto, d) + 0.9, t, { y: H + alto / 2, z: 0.15, rx: Math.atan2(alto, d), r: 0.06 }); P.bloque(w, alto, 0.4, c, { y: H + alto / 2 - 0.2, z: -Z + 0.3, r: 0.05 }); const lado = new T.Shape([[-Z, 0], [Z, 0], [Z, alto - 0.3]].map((q) => new T.Vector2(...q))); for (const l of [-1, 1]) P.pon(new T.ExtrudeGeometry(lado, { depth: 0.2, bevelEnabled: false }).translate(0, 0, -0.1), c, { x: l * (w / 2 - 0.12), y: H, ry: Math.PI / 2 }); } // un costado de una sola agua: en punta, se salía por el techo
     if (tipo === 1) { const u = w / 2 - 0.1, h = H + 1.6; S.pon(caraPlana(1.12, 1.24, h, 8), PIEDRAS[2], { x: u, y: h / 2 - 0.5, z: Z - 0.2 }); TE.pon(caraPlana(0.02, 1.6, 3, 8), t, { x: u, y: h + 1, z: Z - 0.2 }); P.esfera(0.17, '#ffd873', { x: u, y: h + 2.6, z: Z - 0.2, n: 7 }); ventanita(u, H - 0.2, Z + 0.86, 0.5, 1); }
     P.bloque(2.1, 2.9, 0.16, '#fff7e8', { x: X, y: 1.45, z: Z + 0.03, r: 0.05 }).pon(new T.CylinderGeometry(1.05, 1.05, 0.16, 16), '#fff7e8', { x: X, y: 2.84, z: Z + 0.03, rx: Math.PI / 2 }); // el marco
     P.bloque(1.62, 2.8, 0.2, p, { x: X, y: 1.4, z: Z + 0.07, r: 0.04 }).pon(new T.CircleGeometry(0.81, 12, 0, Math.PI), p, { x: X, y: 2.78, z: Z + 0.18 }).esfera(0.1, '#ffce5a', { x: X + 0.5, y: 1.5, z: Z + 0.24, n: 6 });
     const v = (a, b, W = 1.15, A = 1.4) => { P.bloque(W + 0.34, A + 0.34, 0.15, p, { x: a, y: b, z: Z + 0.03, r: 0.04 }); ventanita(a, b, Z + 0.13, W, A); if (tipo !== 2 && az() < 0.7) for (let i = 0; i < 4; i++) P.esfera(0.2, ['#e84d6f', '#ffd35a', '#f58ab0', '#4f9a48'][i], { x: a - 0.45 + i * 0.3, y: b - A / 2 - 0.2, z: Z + 0.28, n: 6 }); };
     v(-Math.sign(X) * (w * 0.5 - (tipo === 1 ? 2 : 1.35)), 2.1); for (let i = 1; i < n; i++) { v(-w * 0.24, 5.9 + (i - 1) * 3.6); v(tipo === 1 ? w * 0.1 : w * 0.24, 5.9 + (i - 1) * 3.6); }
     if (tipo !== 1) S.bloque(0.8, 2.6, 0.8, PIEDRAS[1], { x: -lado * w * 0.28, y: H + alto * 0.8, z: -0.6, r: 0.06 });
-    farolon(X - Math.sign(X) * -1.35, 2.9, Z + 0.4, 0.16);
+    { const q = X + Math.sign(X) * 1.35; P.bloque(0.09, 0.09, 0.5, '#3b3a40', { x: q, y: 3.12, z: Z + 0.2, r: 0.02 }); farolon(q, 2.9, Z + 0.4, 0.16); } // de su brazo: antes flotaba delante de la pared
   });
 }
 export function caserio() {
   const az = semilla(23);
   // [anillo, grados, cuánto adentro, ancho, pisos, hechura]: en grupos, con su hueco de roca entre uno y otro.
-  for (const [k, g, e, w, n, tipo] of [[0, 93.6, 9, 5, 1, 0], [0, 82.4, 8.2, 5.2, 1, 2], [0, 154, 5.4, 4.4, 2, 0], [0, 21, 11.2, 5.6, 1, 1]]) { const [x, z] = en(k, g, e), [xa, za] = en(k, g + 3, e), [xb, zb] = en(k, g - 3, e); casa(x, (g === 21 ? 19.95 : PENAS[k].piso(x) + 0.05), z, Math.atan2(-(zb - za), xb - xa) * 0.55, w, n, az, tipo, k); } // la de la izquierda del agua da a la vuelta de arriba
+  for (const [k, g, e, w, n, tipo] of [[0, 93.6, 9, 5, 1, 0], [0, 82.4, 8.2, 5.2, 1, 2], [0, 155.6, 5.1, 3.7, 1, 0], [0, 21, 11.2, 5.6, 1, 1]]) { const [x, z] = en(k, g, e), [xa, za] = en(k, g + 3, e), [xb, zb] = en(k, g - 3, e); casa(x, (g === 21 ? 19.95 : PENAS[k].piso(x) + 0.05), z, Math.atan2(-(zb - za), xb - xa) * 0.55, w, n, az, tipo, k); } // la de la izquierda del agua da a la vuelta de arriba
   for (const [x, z, ry, w, n, tipo] of [[14, 5.8, 0, 6, 2, 0], [20.9, 5.2, 0.12, 5.2, 1, 1], [27.4, 4, 0.22, 4.8, 1, 3]]) casa(x, PENAS[1].piso(x) + 0.05, z, ry, w, n, az, tipo, 1); // las tres del segundo anillo, una al lado de la otra
 }
 /** La primera cuadra, lo que se ve por la puerta grande: dos casas del pueblo, unas gradas que suben entre ellas y una puerta con luz al fondo. */
@@ -46,7 +46,8 @@ export function cuadraUno() {
     for (let i = 0; i < 7; i++) P.bloque(3.4, 0.5, 0.9, i % 2 ? '#e3cd9d' : '#ecdab0', { y: 0.2 + i * 0.42, z: -i * 0.72, r: 0.06 }); for (const l of [-1, 1]) for (let i = 1; i < 7; i += 2) P.pon(new T.IcosahedronGeometry(0.46, 1), ['#3f9a4a', '#58ad46', '#2f8a4c'][(i + l + 1) % 3], { x: l * 2.1, y: 0.75 + i * 0.42, z: -i * 0.72 });
     S.bloque(4.4, 8, 0.8, PIEDRAS[2], { y: 4, z: -5.5, r: 0.06 }).pon(new T.CylinderGeometry(1.42, 1.42, 0.5, 14), '#fbf4e2', { y: 5.4, z: -5.2, rx: Math.PI / 2 }).bloque(2.84, 2.6, 0.5, '#fbf4e2', { y: 4.1, z: -5.2, r: 0.05 }); ventanita(0, 4.6, -4.92, 2.1, 3.4);
     for (const l of [-1, 1]) farolon(l * 1.7, 5.4, -4.7, 0.26);
-    // La fila de banderines que cruza la calle.
+    // La fila de banderines que cruza la calle, de poste a poste.
+    for (const l of [-1, 1]) P.cil(0.09, 0.12, 8.2, '#7a4f30', { x: l * 4.4, y: 3.7, z: 1.4, n: 7 }).esfera(0.17, '#ffd873', { x: l * 4.4, y: 7.9, z: 1.4, n: 7 });
     for (let i = 1; i < 12; i++) { const t = i / 12; P.pon(new T.CircleGeometry(0.34, 3).rotateZ(-Math.PI / 2), ['#d9382f', '#fff3dc', '#2f8a7c', '#f0a216'][i % 4], { x: mezcla(-4.4, 4.4, t), y: 7.4 - 4 * t * (1 - t) * 1.5, z: 1.4, sy: 1.5 }); }
     P.tubo([[-4.4, 7.7, 1.4], [-2.2, 6.6, 1.4], [0, 6.25, 1.4], [2.2, 6.6, 1.4], [4.4, 7.7, 1.4]], 0.05, '#7a5a3c', { n: 4, tramos: 12 });
   });
@@ -64,7 +65,7 @@ export function arbol(x, y, z, s, c, az) { P.cil(0.16 * s, 0.32 * s, 2.6 * s, '#
 /** Un pino sencillo, con o sin nieve. */
 export function pinito(m, x, y, z, s, az, nieve = 0) {
   const T1 = nieve ? ['#3f7d72', '#dceaf0'] : ['#1f5c46', '#4a9a5a'], g = az() * 6;
-  m.cil(0.12 * s, 0.17 * s, 1 * s, '#5b3b28', { x, y: y + 0.3 * s, z, n: 3, abierto: true });
+  m.cil(0.12 * s, 0.19 * s, 1.7 * s, '#5b3b28', { x, y: y - 0.05 * s, z, n: 3, abierto: true }); // el tronco baja hondo: en lo empinado se le veía el corte
   for (const [r, h, u] of [[1.05, 1.5, 1], [0.82, 1.35, 1.8], [0.55, 1.2, 2.6]]) m.pon(new T.ConeGeometry(r * s, h * s, 6, 1, true), T1, { x, y: y + u * s, z, ry: g + u });
 }
 /** Un puesto con su toldo de rayas y su fruta. */
@@ -75,7 +76,7 @@ function puesto(x, y, z, ry, c, d) {
 }
 /** Donde la muralla toca el pasto: peñascos medio enterrados y maleza, para que no corte recto. */
 export function piedemuro() {
-  const az = semilla(83); for (let g = 164; g > 18; g -= 2.3) { if (g < 122 && g > 107) continue; const [x, z] = en(0, g + az() * 1.6, -1.9 - az() * 2.4); if (Math.hypot(x - 26.6, z - 31) < 4.5 || !lejosDe(x, 12.6, z, 2.6)) continue; const s = mezcla(0.55, 1.7, az() ** 2), y = altura(x, z);
+  const az = semilla(83); for (let g = 164; g > 18; g -= 2.3) { if (g < 122 && g > 107) continue; const [x, z] = en(0, g + az() * 1.6, -1.9 - az() * 2.4); if (Math.hypot(x - 36.7, z - 26.4) < 4.6 || !lejosDe(x, 12.6, z, 2.6)) continue; const s = mezcla(0.55, 1.7, az() ** 2), y = altura(x, z);
     if (az() < 0.6) ROCAS.pon(new T.IcosahedronGeometry(s, 0), '#ffffff', { x, y: y + s * 0.14, z, ry: az() * 6, sx: 1.3, sy: 0.8 }); else for (let i = 0; i < 2; i++) P.pon(new T.IcosahedronGeometry(mezcla(0.6, 1.05, az()), 1), ['#2c6a38', '#6faf4e'], { x: x + (az() - 0.5) * 1.6, y: y + 0.3, z: z + (az() - 0.5) * 1.2, sy: 0.75 }); }
 }
 /** El mercado del primer anillo: tres toldos. */

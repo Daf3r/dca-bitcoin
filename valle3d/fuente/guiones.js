@@ -166,7 +166,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
         maestra: [-40.3, 100.4, 0.1, (t) => ({ manos: [null, V.parasol], mece: 0.3 * sin(t * 1.1 + 2), baja: 0.1 })],
         cartero: [-30.3, 102.7, 0.1, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.2), gira: 0.35 * sin(t * 0.4) })],
         panadera: [-34.0, 96.3, 0.04, (t) => ({ mece: 0.3 * sin(t * 0.8), cielo: 0.3 * max(0, sin(t * 0.4)) }), { suyo: true }],
-        globero: [-23.4, 102.6, 0.05, (t) => ({ manos: mano(V.parasol), cielo: 0.5 * entre(ciclo(t, 11)[0], 3, 4, 7, 8), mece: 0.3 * sin(t) })],
+        globero: [-22.2, 102.6, 0.05, (t) => ({ manos: mano(V.parasol), cielo: 0.5 * entre(ciclo(t, 11)[0], 3, 4, 7, 8), mece: 0.3 * sin(t) })],
         pescador: [MUELLE.x, MUELLE.z, -0.35, () => ({ manos: [V.parasol, null] }), { casa: true, suyo: true }],
       },
       lleva: () => [paraguas('abuela', MORADO, '#f3e6ff'), paraguas('maestra', TEAL, CREMA), paraguas('cartero', ORO, '#ffe9ad'), paraguas('globero', ROJO, CREMA), paraguas('pescador', '#2f6fb0', '#8fc3ea', 0)],

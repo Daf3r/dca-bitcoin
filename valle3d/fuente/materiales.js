@@ -14,7 +14,7 @@ export const U = {
   uFarol: { value: [1, 1, 1, 1, 1, 1] }, uPueblo: { value: new T.Vector4(1, 1, 0, 0) },
   uCalla: { value: 0 }, uGala: { value: 0 }, // (654) el jueves y el viernes santo, cuánto calla la montaña; y la fiesta de una meta, de 0 a 1
   uPaseo: { value: 0 }, // (517) cuánto se ha corrido la franja de la orilla: sus dibujos van con ella
-  uFaro: { value: new T.Vector4(0, 0, 0, 0) }, uHaz: { value: new T.Vector2(1, 0) }, uDestello: { value: 0 }, // (550) el foco del faro y su fuerza, hacia dónde apunta y el destello de un bloque
+  uFaro: { value: new T.Vector4(0, 0, 0, 0) }, uHaz: { value: new T.Vector2(1, 0) }, uDestello: { value: 0 }, uTapaFaro: { value: null }, // (550) el foco del faro y su fuerza, hacia dónde apunta y el destello de un bloque
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
   uIza: { value: new T.Vector3(1, 1, 1) }, // (484) la bandera y las ventanas de la cabaña, la torre y la cumbre: 0, sin llegar; 1, izada y con luz
 };
@@ -62,12 +62,24 @@ vec2 azar2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(26
 float ruido(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(azar1(i),azar1(i+vec2(1,0)),f.x),mix(azar1(i+vec2(0,1)),azar1(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ return .5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7)+.0625*ruido(p*8.3+1.3); }
 `;
+/** (656) La sombra de la montaña cuando la alumbra el faro (faro.js): qué ángulos abarca, desde dónde, y hasta qué distancia. */
+export const TAPA = { de: -0.12, ancho: 1.8, lejos: 330 };
 export const NIEBLA = /* glsl */ `
-uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina; uniform vec4 uFaro; uniform vec2 uHaz;
+uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina; uniform vec4 uFaro; uniform vec2 uHaz; uniform sampler2D uTapaFaro;
 vec3 conNiebla(vec3 c, vec3 p){
   // (550) La luz del faro, que pasa por encima de todo lo que toca. (561) En el pueblo y el prado entra y sale despacio, y a lo que ya está claro o alumbrado
   // (las casas, los osos, la nieve) apenas le suma: se nota pasar y no deslumbra.
-  if (uFaro.w > .004) { vec2 q = p.xz - uFaro.xz; float l = length(q), a = dot(q, uHaz)/max(l, .1), cerca = smoothstep(46., 84., p.z), bajo = mix(.988, .95, cerca), k = mix(6.5, .6, max(cerca, smoothstep(.04, .3, dot(c, vec3(.2126, .7152, .0722))))); c += (c*k + mix(.035, .008, cerca))*vec3(1., .88, .62)*(smoothstep(bajo, .9992, a) + .45*smoothstep(bajo, .9992, -a))*exp(-l*.0042)*smoothstep(9., 22., l)*(1. - .9*smoothstep(18., 42., p.y))*uFaro.w; }
+  // (656) Y solo a la cara que mira al faro, con lo que tiene delante haciéndole sombra (faro.js: sombra): lo de atrás de la montaña se queda a oscuras.
+  if (uFaro.w > .004) {
+    vec3 cara = cross(dFdx(p), dFdy(p)); // la cara que se ve, plana: siempre hacia la cámara
+    vec2 q = p.xz - uFaro.xz; float l = length(q), a = dot(q, uHaz)/max(l, .1), cerca = smoothstep(46., 84., p.z), bajo = mix(.988, .95, cerca), haz = smoothstep(bajo, .9992, a) + .45*smoothstep(bajo, .9992, -a);
+    if (haz > 0.) {
+      haz *= smoothstep(-.10, .12, dot(cara, uFaro.xyz - p)/max(length(cara)*length(uFaro.xyz - p), 1e-9));
+      haz *= smoothstep(-1.2, .8, p.y - textureLod(uTapaFaro, vec2((atan(q.y, q.x) - ${TAPA.de.toFixed(2)})/${TAPA.ancho.toFixed(2)}, l/${TAPA.lejos.toFixed(1)}), 0.).r);
+      float k = mix(6.5, .6, max(cerca, smoothstep(.04, .3, dot(c, vec3(.2126, .7152, .0722)))));
+      c += (c*k + mix(.035, .008, cerca))*vec3(1., .88, .62)*haz*exp(-l*.0042)*smoothstep(9., 22., l)*(1. - .9*smoothstep(18., 42., p.y))*uFaro.w;
+    }
+  }
   vec3 v = p - cameraPosition; float d = length(v); v /= d;
   float f = 1. - exp(-pow(max(d - 70., 0.)*uNieblaD, 1.2));
   float baja = exp(-max(p.y, 0.)*.05);

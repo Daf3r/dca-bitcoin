@@ -1758,7 +1758,7 @@ export async function montar(lienzo, op) {
     /** Cuánto han subido las banderas de la cabaña y de la torre, de 0 a 1. Lo usan las pruebas. */
     get izadas() { return [iza.x, iza.y]; },
     /** (600) Dónde está ahora el gato, con la cabeza en metros del valle; nulo si ahora no está: fue al claro, se mojaba o la plaza está de fiesta. */
-    get gato() { const c = gat.cabeza && vis.oculto.quiere === 'banca' ? gat.cabeza : vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
+    get gato() { const c = gat.cabeza && vis.oculto.quiere === 'banca' ? gat.cabeza : vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pies: vis.oculto.pies, pantalla: enPantalla(v4.copy(c)) }; },
     /** (561) La cabina amarilla: si anda, por dónde va y quién va en ella; y, si alguien se subió, la cámara y el vecino. */
     /** El último viaje del teleférico (561), para las pruebas. */
     get ultimo() { return ult.va; },

@@ -23,7 +23,7 @@ try {
     const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [900, 600], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {}, alArmar: (a) => { cam = a.cam; } });
     // Un día cualquiera, uno con prisa alrededor de la fuente, uno lleno, lloviendo, desde un tejado y a mediodía, cuando el gato no está.
     for (const [nombre, dia] of Object.entries({ cualquiera: {}, sombra: { turno: 'tortillas' }, posada: { turno: 'tp-posada' }, lluvia: { turno: 'tp-lluvia', lluvia: 1 }, tejado: { gato: 'tejado', hora: 10 }, mediodia: { hora: 12.2 } })) {
-      t += 500;
+      t = 500 * (Object.keys(r).length + 1); // cada paseo, desde su propio instante: si una escena cambia, el siguiente no se mueve
       const da = (s, f, vuela = false) => { for (let k = 0; k < s / dt; k++) { t += dt; v.cuadro({ t, dt, ver: false, vuela }); f?.(); } };
       v.ve('plaza');
       v.ponDia(dia, true);

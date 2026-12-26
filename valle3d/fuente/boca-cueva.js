@@ -25,11 +25,11 @@ function punta(r, h) {
   return g;
 }
 /** Las peñas de la boca, a los lados de la cascada, y dos puntas de cristal que la delatan. Va en el modelo de las piedras de la poza (camino.js). */
-export function boca(m, roca) {
+export function boca(m, roca, [alto, medio] = [0.9, 1.35]) {
   const b = rellanos.poza;
   for (const [x, y, z, s, i, c] of [[-2.15, 0.75, -2.3, 1.15, 1, '#74899a'], [2.15, 0.7, -2.5, 1.1, 3, '#6b8294'], [-1.75, 1.85, -3.4, 0.85, 4, '#8197a6'], [2.0, 1.8, -3.7, 0.85, 2, '#74899a'], [-2.9, 0.3, -1.3, 0.7, 5, '#8197a6'], [2.95, 0.3, -1.6, 0.72, 0, '#8197a6']])
     m.pon(roca(i), c, { x: b.x + x, y: b.y + y, z: b.z + z, s, ry: i * 1.7 });
-  // Lo oscuro de adentro, detrás del agua.
-  m.pon(roca(2), '#1f3142', { x: b.x + 0.1, y: b.y + 0.9, z: b.z - 2.75, sx: 2.0, sy: 1.35, sz: 0.7, ry: 0.2 });
+  // Lo oscuro de adentro, detrás del agua: a qué altura y cuánto mide. No asoma por encima del salto.
+  m.pon(roca(2), '#1f3142', { x: b.x + 0.1, y: b.y + alto, z: b.z - 2.75, sx: 2.0, sy: medio, sz: 0.7, ry: 0.2 });
   for (const [x, z, c, k] of [[-1.62, -1.3, 0, 1], [-1.9, -1.15, 0, 0.62], [1.72, -1.45, 1, 0.9], [2.02, -1.3, 1, 0.55]]) m.pon(punta(0.13 * k, 0.8 * k), COLORES[c], { x: b.x + x, y: b.y + 0.35, z: b.z + z, rz: -x * 0.16, rx: 0.12 });
 }

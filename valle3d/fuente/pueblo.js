@@ -16,6 +16,8 @@ import { bordilloDeCalle, losaDePlaza, orillaDePlaza } from './calle-del-prado.j
 export const PISO = 0.4; // altura de la plaza
 /** Dónde quedaron el alero de cada casa ([punta, punta]) y su puerta ([x, y, z, giro]), para adornarlos. */
 export const ALEROS = [], PUERTAS = [];
+/** (656) El techo de cada casa con nombre: a qué altura va su cumbrera y cuánto baja por metro. De ahí sale dónde se pone el gato (escondite.js). */
+export const TECHOS = {};
 /** (574) Las casas donde puede vivir alguien de la familia (`app/static/ositos-familia.js`): las partes de su puerta y dónde está. */
 let VIVEN = {};
 /** En esta casa puede vivir alguien: las seis partes de su puerta, desde la `de`, y dónde está. */

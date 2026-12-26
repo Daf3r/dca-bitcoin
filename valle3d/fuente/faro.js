@@ -4,9 +4,10 @@ import * as T from 'three';
 import { brillo, roca } from './camino.js';
 import { barca } from './laguna.js';
 import * as L from './lugares.js';
-import { mate, NIEBLA, U } from './materiales.js';
+import { mate, NIEBLA, TAPA, U } from './materiales.js';
+import { encima } from './monte.js';
 import { P } from './plantas.js';
-import { AGUA } from './terreno.js';
+import { AGUA, altura } from './terreno.js';
 import { mezcla, Modelo, paso, ruido, semilla, tinta } from './util.js';
 
 const { cos, sin, PI, hypot, max } = Math;
@@ -20,6 +21,25 @@ const suelo = (x, z) => mezcla(L.suelo(X0 + x, Math.min(max(z, -5), 6.5)), -1.5,
 /** Lo alto que queda el foco. */
 const ALTO = (L.suelo(X0 + TX, TZ) - 0.1 + 6.4 * 0.86) * S;
 export const FOCO = new T.Vector3(X + TX * S, ALTO, Z + TZ * S);
+
+/** (656) La sombra de la montaña vista desde el foco: por cada dirección y cada distancia, hasta qué altura no llega la luz. El foco no se mueve, así que se cuenta una vez. */
+function sombra(w = 224, h = 80) {
+  const d = new Uint16Array(w * h);
+  for (let i = 0; i < w; i++) {
+    const a = TAPA.de + ((i + 0.5) / w) * TAPA.ancho, c = cos(a), s = sin(a), sube = [];
+    let m = -9;
+    for (let j = 0; j < h; j++) {
+      const l = ((j + 0.5) / h) * TAPA.lejos, x = FOCO.x + c * l, z = FOCO.z + s * l;
+      sube.push(l < 40 || x > 100 || z > 80 ? -9 : (max(altura(x, z), encima(x, z)) - FOCO.y) / l);
+      if (j > 1) m = max(m, sube[j - 2]); // lo que tapa va unos metros antes: si no, cada ladera se haría sombra a sí misma
+      d[j * w + i] = T.DataUtils.toHalfFloat(max(-90, FOCO.y + m * l));
+    }
+  }
+  const t = new T.DataTexture(d, w, h, T.RedFormat, T.HalfFloatType);
+  t.minFilter = t.magFilter = T.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
 
 function tierra(m) {
   const n = 96, k = 30, pos = [], col = [], ix = [], c = new T.Color(), prado = tinta('#6fa65a'), claro = tinta('#93bb66'), arena = tinta('#e9cf95'), mojada = tinta('#a9874f'), piedra = tinta('#9a9a98');
@@ -136,6 +156,7 @@ export function isla() {
   luz.layers.set(1); // lo pequeño no hace falta en el espejo del agua
   G.add(haz);
   U.uFaro.value.set(FOCO.x, FOCO.y, FOCO.z, 0);
+  U.uTapaFaro.value ??= sombra();
   /** Con o sin las luces de Navidad. */
   function pon(nav = false) {
     if (con === nav) return;

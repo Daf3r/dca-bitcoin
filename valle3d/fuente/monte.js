@@ -61,6 +61,8 @@ export const trazaCamino = (h) => cinta(puntosDe(RUTA), 0.8, 9, h, 0.1, 1.75);
 export const alPieDelCamino = ({ y, d }, _nodo, h, ancho) => mezcla(y - 0.12, h, paso(ancho * 0.98, 3.8, d));
 /** Los tramos en que algo tapa a «Tú», en metros de camino: los cruza andando, pero ningún saldo lo deja ahí. Aquí no hay. */
 export const OCULTOS = [];
+/** (656) Lo que se levanta encima del suelo y no está en él, para la sombra del faro. Aquí, nada: la montaña es suelo. */
+export const encima = (_x, _z) => -99;
 /** Donde no crece nada. */
 export const sinMatas = (_x, _z) => false;
 
