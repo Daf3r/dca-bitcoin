@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { conCalma } from './calma.mjs';
 import { tieneAjuste, tocarAjuste, verAjuste } from './cuenta.mjs';
+import { sinTapar } from './tele_leida.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
@@ -178,45 +179,6 @@ const vigilarPiezas = (p, selectores) => p.evaluate((sels) => {
   window.__piezasVigia.observe(document.documentElement, { childList: true, subtree: true });
 }, selectores);
 const piezasVistas = (p) => p.evaluate(() => window.__piezas);
-
-/**
- * Ninguna tarjeta visible de la tele tapa el sendero (muestras del trazo cada 4 px, con su medio ancho), «Tú», los rótulos, los hitos,
- * el saldo, el precio ni otra tarjeta, ni se sale de la pantalla. Se calcula aparte del código que las coloca.
- */
-const sinTapar = (p) => p.evaluate(() => {
-  const vis = (e) => e && !e.hidden && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0;
-  const tarjetas = [...document.querySelectorAll('.tv-tarjeta')].filter(vis).map((e) => ({ id: e.id, r: e.getBoundingClientRect() }));
-  const camino = document.querySelector('#montana #m-sendero');
-  const m = camino.getScreenCTM(), largo = camino.getTotalLength();
-  const pts = [];
-  for (let l = 0; l <= largo; l += 4) { const q = camino.getPointAtLength(l); pts.push([m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f]); }
-  const marcas = [...document.querySelectorAll('#montana #m-etiquetas > *, #montana #m-yo .yo-anillo, #montana .campo .campo-ico, #montana .campo .banderin')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
-  const textos = ['#t-saldo', '#s-saldo-v', '#s-valor', '#cotizacion', '.escena .marca', '#tv-nombre'].map((s) => document.querySelector(s)).filter(vis).map((e) => e.getBoundingClientRect());
-  // «Salir de pantalla grande» solo se ve tras mover el ratón (opacidad 0 en reposo), pero su sitio es fijo: no cuenta `vis`.
-  const salir = document.getElementById('tv-salir').getBoundingClientRect();
-  const visitas = document.getElementById('tv-visitas').getBoundingClientRect();
-  const album = document.getElementById('tv-album').getBoundingClientRect();
-  const cruza = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-  const fallos = [];
-  for (const [i, t] of tarjetas.entries()) {
-    if (cruza(t.r, visitas)) fallos.push(`${t.id} sobre «Modo visitas»`);
-    if (cruza(t.r, album)) fallos.push(`${t.id} sobre «Álbum»`);
-    if (cruza(t.r, salir)) fallos.push(`${t.id} sobre «Salir de pantalla grande»`);
-    if (pts.some(([x, y]) => x > t.r.left - 6 && x < t.r.right + 6 && y > t.r.top - 6 && y < t.r.bottom + 6)) fallos.push(`${t.id} sobre el sendero`);
-    if (marcas.some((r) => cruza(t.r, r))) fallos.push(`${t.id} sobre «Tú», un rótulo o un hito`);
-    for (const r of textos) if (cruza(t.r, r)) {
-      const caja = (c) => [c.left, c.top, c.right, c.bottom].map(Math.round).join(', ');
-      fallos.push(`${t.id} (${caja(t.r)}) sobre el saldo, el precio o la marca (${caja(r)})`);
-    }
-    if (t.r.left < 0 || t.r.top < 0 || t.r.right > innerWidth + 0.5 || t.r.bottom > innerHeight + 0.5) fallos.push(`${t.id} fuera de la pantalla`);
-    for (const o of tarjetas.slice(i + 1)) if (cruza(t.r, o.r)) fallos.push(`${t.id} sobre ${o.id}`);
-  }
-  // Las que no se ven, con su porqué (sin sitio: `data-sitio="0"`), para que un fallo diga qué pasó
-  const enFiesta = !document.getElementById('tv-fiesta').hidden; // durante la fiesta, el último movimiento le cede su sitio
-  const ocultas = [...document.querySelectorAll('.tv-tarjeta')].filter((e) => !e.hidden && !tarjetas.some((t) => t.id === e.id) && !(enFiesta && e.id === 'tv-ultimo'))
-    .map((e) => `${e.id} sin ver (sitio ${e.dataset.sitio ?? '—'}, ${e.offsetWidth}×${e.offsetHeight})`);
-  return { fallos, ocultas, vistas: tarjetas.map((t) => t.id), etiquetas: marcas.length, txt: `${tarjetas.map((t) => t.id).join(', ')}${fallos.length || ocultas.length ? `: ${[...fallos, ...ocultas].join('; ')}` : ''}` };
-});
 
 // ---- Por partes (CI). `PARTE=1/3` corre solo los bloques de esa parte; sin `PARTE`, todos, como siempre. `PARTE=reparto` (o
 // `reparto/2`…) enseña a qué parte va cada bloque, sin abrir el navegador. Un bloque es un título («  // ------ título») y, justo
@@ -2455,14 +2417,14 @@ try {
         const esc = document.querySelector('.escena').getBoundingClientRect();
         return {
           escenaAlto: Math.round(esc.height), ventana: innerHeight, cuerpo: vis('.cuerpo'), cuenta: vis('#cuenta-btn'), anotar: vis('.anotar'), minicab: vis('#minicab'), indice: vis('#indice'),
-          saldo: vis('#s-sats'), precio: vis('#precio'), ultimo: document.getElementById('tv-ultimo').textContent, salir: vis('#tv-salir'), hash: location.hash,
+          saldo: vis('#s-sats'), fija: document.getElementById('tv-fija').textContent, turno: document.querySelector('#tv-turno > :last-child').textContent, salir: vis('#tv-salir'), hash: location.hash,
           scroll: document.documentElement.scrollHeight <= innerHeight + 1, vb: Number(document.querySelector('#montana > svg').getAttribute('viewBox').split(' ')[3]),
           letra: getComputedStyle(document.documentElement).fontSize,
         };
       });
       ok(Math.abs(tv.escenaAlto - tv.ventana) <= 2 && Math.abs(tv.vb - tv.ventana) <= 3, `pantalla grande: la escena ocupa toda la ventana (${tv.escenaAlto} / ${tv.ventana}, dibujo ${tv.vb})`);
-      ok(!tv.cuerpo && !tv.cuenta && !tv.anotar && !tv.minicab && !tv.indice && tv.saldo && tv.precio, 'pantalla grande: solo saldo, precio y montaña; sin controles ni el resto de la página');
-      ok(/^Último movimiento: .+ · \+[\d,]+ sats \(\$[\d.,]+\)$/.test(tv.ultimo) && tv.hash === '#tv' && tv.scroll, `pantalla grande: último movimiento («${tv.ultimo}»), dirección #tv y sin desplazamiento`);
+      ok(!tv.cuerpo && !tv.cuenta && !tv.anotar && !tv.minicab && !tv.indice && tv.saldo && /^10:00 p\. m\.BTC \$[\d,]+$/.test(tv.fija), `pantalla grande: solo el saldo, la hora, el precio y la montaña; sin controles ni el resto de la página (${tv.fija})`);
+      ok(tv.turno.length > 5 && tv.hash === '#tv' && tv.scroll, `pantalla grande: lo que se turna («${tv.turno}»), dirección #tv y sin desplazamiento`);
       ok(parseFloat(tv.letra) > 18 && tv.salir, `pantalla grande: letra más grande (${tv.letra}) y botón de salir a la vista tras mover el ratón`);
       // Los avisos y diálogos no se atraviesan en la pantalla grande (recarga: la dirección con #tv entra directo)
       await l.p.evaluate(async () => { await fetch('/api/cambios-visto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ id: '0' }) }); });
@@ -3911,31 +3873,37 @@ try {
       await l3.ctx.close();
     } finally { sLargo.parar(); }
 
-    // ---- La tele: fiesta al anotarse una compra y sismógrafo (espera el minuto real de la actualización automática)
+    // ---- La tele: al anotarse una compra lo dice enseguida (espera el minuto real de la actualización automática) y cuenta entre cuánto y cuánto ha andado el precio
     const sTele = await servidor('anio');
     try {
       const t = await ent(sTele, LECTOR, { viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
       await t.p.evaluate(() => { location.hash = '#tv'; }); await t.p.waitForTimeout(800);
-      ok(await t.p.evaluate(() => document.documentElement.dataset.tv === '1') && !(await ver(t.p, '#tv-fiesta')), '15B tele: en modo pantalla grande, sin fiesta todavía');
+      ok(await t.p.evaluate(() => document.documentElement.dataset.tv === '1'), '15B tele: en modo pantalla grande');
+      const antes = await t.p.textContent('#s-sats');
       const adm = await ent(sTele, ADMIN);
       const precio = (await datos(adm.p, '/api/precio')).precio;
       const fecha = (await datos(adm.p, '/api/compras')).map((c) => c.fecha).sort().at(0);
       const libre = (() => { for (let d = new Date(`${hoySV()}T12:00:00Z`); ; d.setDate(d.getDate() - 1)) { const f = d.toISOString().slice(0, 10); if (f < fecha) return f; } })();
       await adm.p.evaluate(async ([f, p]) => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: f, monto: 20, sats: Math.round((20 / p) * 1e8) }) }); }, [libre, precio]);
       await adm.ctx.close();
-      await t.p.waitForFunction(() => !document.getElementById('tv-fiesta').hidden, null, { timeout: 80_000 });
-      ok(/^(Compra nueva|Nueva etapa|Nuevo hito)$/.test((await t.p.textContent('#tvf-k')).trim()) && /\+[\d,]+ sats|sats/.test(await t.p.textContent('#tvf-txt')), `15B tele: la fiesta dice qué pasó (${await t.p.textContent('#tvf-k')} · ${await t.p.textContent('#tvf-txt')})`);
-      ok(/\+[\d,]+ sats/.test(await t.p.textContent('#tvf-sub')) || /paso más/.test(await t.p.textContent('#tvf-sub')), '15B tele: y trae su línea de abajo');
-      // La fiesta de verdad (la montaña sube y quita y vuelve a poner sus rótulos mientras tanto): ni al salir ni con «Tú» ya arriba tapa nada.
+      await t.p.waitForFunction((v) => document.getElementById('s-sats').textContent !== v, antes, { timeout: 80_000 });
+      // La montaña sube y quita y vuelve a poner sus rótulos mientras tanto: ni al salir ni con «Tú» ya arriba se tapa nada, y la compra se queda puesta.
       for (const [espera, cuando] of [[1400, 'al entrar'], [3000, 'con «Tú» ya arriba']]) {
-        await t.p.waitForTimeout(espera); // la tarjeta entra con un fundido de algo menos de un segundo
+        await t.p.waitForTimeout(espera);
         const s = await sinTapar(t.p);
-        if (!(await ver(t.p, '#tv-fiesta'))) { ok(true, '15B tele: la fiesta ya se fue'); continue; }
-        ok(s.fallos.length === 0 && s.vistas.includes('tv-fiesta'), `15B tele: la fiesta (${cuando}) no tapa el sendero, «Tú» ni los rótulos (${s.txt})`);
+        ok(s.fallos.length === 0 && /^Compra \+[\d,]+ sats$/.test(s.turno), `15B tele: dice la compra (${cuando}) y nada tapa el sendero, «Tú» ni los rótulos («${s.turno}»; ${s.txt})`);
       }
-      // sismógrafo: con dos precios ya sale la tira
-      await t.p.waitForFunction(() => !document.getElementById('tv-sismo').hidden, null, { timeout: 70_000 }).catch(() => {});
-      ok(await ver(t.p, '#tv-sismo') && await t.p.locator('#tv-sismo svg path').count() >= 1 && /^Tira del precio de BTC desde la medianoche: ahora \$[\d,]+/.test(await t.p.getAttribute('#tv-sismo', 'aria-label')), '15B tele: el sismógrafo dibuja la tira del precio');
+      // Lo que ha andado el precio desde que se abrió: con cinco minutos de lecturas ya tiene su turno.
+      const andado = await t.p.evaluate(async () => {
+        const de = (n) => import(`${n}?${document.querySelector('link[href^="/estado.js"]').getAttribute('href').split('?')[1]}`), [{ S }, { pintaLetrero }] = await Promise.all([de('/estado.js'), de('/tv-letrero.js')]), D = Date.now, dice = new Set();
+        S.precio = 77000; S.precioTs = 1; pintaLetrero();
+        Date.now = () => D() + 6 * 60_000;
+        S.precio = 77450; S.precioTs = 2;
+        for (let i = 0; i < 45; i++) { pintaLetrero(D() + i * 20_000 + 60_000); dice.add(document.querySelector('#tv-turno > :last-child').textContent); }
+        Date.now = D;
+        return [...dice].find((x) => /^En \d+ (min|h) /.test(x));
+      });
+      ok(/^En \d+ min \$[\d,]+ a \$[\d,]+$/.test(andado), `15B tele: y entre cuánto y cuánto ha andado el precio («${andado}»)`);
       await t.ctx.close();
     } finally { sTele.parar(); }
 
@@ -5266,11 +5234,10 @@ try {
       await t.p.click('#cuenta-btn'); await t.p.waitForTimeout(300);
       ok(!await tieneAjuste(t.p, '#dc-montana'), '19·nombre: y no tiene el botón para cambiarlo');
       await t.p.keyboard.press('Escape'); await t.p.waitForTimeout(300);
-      ok(!(await t.p.isVisible('#tv-nombre')), '19·nombre: fuera de la tele no sale bajo la marca');
       await t.p.evaluate(() => { location.hash = '#tv'; }); await t.p.waitForTimeout(800);
-      ok(await t.p.isVisible('#tv-nombre') && (await t.p.textContent('#tv-nombre')).trim() === 'Montaña «La Ceiba»', '19·nombre: la tele lo pone bajo la marca');
-      const cajas = await t.p.evaluate(() => { const n = document.getElementById('tv-nombre').getBoundingClientRect(), s = document.getElementById('t-saldo').getBoundingClientRect(); return [n.bottom, s.top]; });
-      ok(cajas[0] <= cajas[1], `19·nombre: en la tele no pisa el saldo (${cajas.map(Math.round)})`);
+      await t.p.waitForSelector('#tv-turno > *');
+      const enTele = await sinTapar(t.p, true);
+      ok(enTele.dichos.includes('Montaña «La Ceiba»') && enTele.fallos.length === 0, `19·nombre: la tele lo dice cuando le toca, sin tapar nada (${enTele.txt})`);
       // Nunca en la entrada
       await t.p.evaluate(() => fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: '{}' }));
       await t.p.goto(`${sLargo.url}/login`, { waitUntil: 'networkidle' }); await t.p.waitForTimeout(500);
@@ -5790,7 +5757,7 @@ try {
     }
   });
 
-  // ---------------------------------------------------------------- campamento 21B: la tele de la sala (tarjetas que no tapan, reloj, la tele duerme, el marco y entrar con un código)
+  // ---------------------------------------------------------------- campamento 21B: la tele de la sala (lo que se lee no tapa, reloj, la tele duerme, el marco y entrar con un código)
   await bloque(async () => {
     // `marco`: el reloj de la página se adelanta (solo `Date`, no los temporizadores) hasta 4 s dentro de la ventana del marco de la historia
     // (las :05, :15… de `lib.marcoTele`), en cada carga: así el pulso de la tele, que mira la hora de verdad, lo enseña sin esperar 10 minutos.
@@ -5809,37 +5776,28 @@ try {
     };
     /** El módulo de la tele de esa página (la misma instancia: la dirección versionada del modulepreload). */
     const tvMod = (p, js) => p.evaluate(new Function(`return (async () => { const tv = await import(document.querySelector('link[rel=modulepreload][href^="/tv.js"]').href); const est = await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href); ${js} })()`));
-    /** Dos precios nuevos: el sismógrafo ya tiene su tira (sin esperar un minuto). */
-    const asentadas = (p) => p.waitForFunction(() => [...document.querySelectorAll('.tv-tarjeta')].every((e) => e.hidden || e.dataset.sitio === '1' || e.dataset.sitio === '0'), null, { timeout: 5000 });
-    const conSismo = async (p) => { await tvMod(p, 'for (const k of [1, 2]) { est.S.precio = 77000 + k * 150; est.S.precioTs = Date.now() + k; tv.pintarTV(); }'); await asentadas(p); await p.waitForTimeout(300); };
-    // (61) …y, con la máquina cargada, a que la tarjeta de la fiesta acabe de entrar (sus animaciones de entrada, hasta 1.65 s). Ni las
-    // brasas (adorno: en la grande, tres vueltas, ~8.6 s) ni el marco de la historia (40 s, sale o no según la hora real) cuentan.
-    const entradas = (p) => p.waitForFunction(() => !document.getAnimations().some((a) => { const el = a.effect?.target; return a.playState === 'running' && el?.closest?.('#tv-fiesta') && !el.closest('.tvf-brasas'); }), null, { timeout: 8000 });
-    const fiesta = async (p, grande) => { await tvMod(p, `tv.fiestaTV(${grande ? '990000, 1211769, 221769' : '1180000, 1211769, 31769'});`); await asentadas(p); await p.waitForTimeout(1400); await entradas(p); };
+    /** Entró una compra. Sin el valle en 3D no hay vuelo: se dice enseguida. */
+    const fiesta = async (p) => { await tvMod(p, 'tv.fiestaTV(1180000, 31769);'); await p.waitForFunction(() => /^Compra /.test(document.querySelector('#tv-turno > :last-child').textContent)); };
     const sAnio = await servidor('anio');
     try {
       // El nombre de la montaña: también ocupa sitio arriba
       const d = await entrar(navegador, sAnio, ADMIN, { hora: 22 }, conLocal([]));
       await d.p.evaluate(() => fetch('/api/montana', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ nombre: 'La Ceiba' }) }));
       await d.ctx.close();
-      // ---- 15 · nada sobre el sendero, «Tú» ni los rótulos, a varios tamaños y con la letra de la tele; con el sismógrafo y con la fiesta
+      // ---- 15 · nada sobre el sendero, «Tú» ni los rótulos, a varios tamaños y con la letra de la tele, diga lo que diga el turno
       for (const [w, h] of [[1920, 1080], [1366, 768], [3840, 2160], [1080, 1920], [1024, 768], [2560, 1440], [1280, 720]]) {
         for (const cuenta of [LECTOR, ADMIN]) {
           if (cuenta === ADMIN && ![1920, 1080, 1024].includes(w)) continue;
           const t = await tele(sAnio, cuenta, { w, h });
           const quien = cuenta === LECTOR ? 'lectora' : 'dueño';
-          // La primera colocación también pasa por un fotograma tras la carga.
-          await asentadas(t.p);
-          let s = await sinTapar(t.p);
-          ok(s.fallos.length === 0 && s.vistas.includes('tv-ultimo') && s.vistas.includes('tv-reloj') && s.etiquetas > 3, `21B·15 ${w}×${h} (${quien}): el último movimiento y el reloj sin tapar nada (${s.txt})`);
-          await conSismo(t.p);
+          await t.p.waitForSelector('#tv-turno > *');
+          let s = await sinTapar(t.p, true);
+          ok(s.fallos.length === 0 && s.vistas.join() === 'saldo,fija,turno' && s.etiquetas > 3, `21B·15 ${w}×${h} (${quien}): el saldo, la hora con el precio y los turnos, sin tapar nada (${s.txt})`);
+          const falta = [/^Hoy valen \$/, /^Compra \+[\d,]+ sats$/, /^Faltan [\d,]+/, /^Resultado [+−]/, /^Compra del /, /^Montaña «La Ceiba»$/].filter((q) => !s.dichos.some((x) => q.test(x)));
+          ok(!falta.length, `21B·15 ${w}×${h} (${quien}): en diez minutos se dice todo (${falta.length ? `falta ${falta}; ` : ''}${s.dichos.join(' · ')})`);
+          await fiesta(t.p);
           s = await sinTapar(t.p);
-          ok(s.fallos.length === 0 && s.vistas.includes('tv-sismo'), `21B·15 ${w}×${h} (${quien}): con el sismógrafo, tampoco (${s.txt})`);
-          for (const grande of [false, true]) {
-            await fiesta(t.p, grande);
-            s = await sinTapar(t.p);
-            ok(s.fallos.length === 0 && s.vistas.includes('tv-fiesta') && !s.vistas.includes('tv-ultimo'), `21B·15 ${w}×${h} (${quien}): la fiesta${grande ? ' de un hito' : ''} ocupa el sitio del último movimiento sin tapar nada (${s.txt})`);
-          }
+          ok(s.fallos.length === 0 && /^Compra /.test(s.turno), `21B·15 ${w}×${h} (${quien}): la compra que entra se dice sin tapar nada (${s.txt})`);
           eq(t.consola, [], `21B·15 ${w}×${h} (${quien}): consola limpia (${t.consola.join(' | ')})`);
           await t.ctx.close();
         }
@@ -5847,30 +5805,29 @@ try {
       // Con letra muy grande y con otros saldos (un hito grande lejos de la cumbre, mil compras)
       {
         const t = await tele(sAnio, LECTOR, { w: 1366, h: 768, pares: [['libro.letra', 'muy-grande']] });
-        await conSismo(t.p);
-        const s = await sinTapar(t.p);
-        ok(s.fallos.length === 0 && s.vistas.includes('tv-ultimo'), `21B·15 letra muy grande: sin tapar nada (${s.txt})`);
+        await t.p.waitForSelector('#tv-turno > *');
+        const s = await sinTapar(t.p, true);
+        ok(s.fallos.length === 0 && s.vistas.includes('turno'), `21B·15 letra muy grande: sin tapar nada (${s.txt})`);
         await t.ctx.close();
       }
-      // El reloj: hora de El Salvador (o la de `libro.hora`), de 12 horas, con el día; junto al precio cuando cabe en esa fila
+      // El reloj: hora de El Salvador (o la de `libro.hora`), de 12 horas, junto al precio; el día va por turnos
       {
         const t = await tele(sAnio, LECTOR, { hora: 20.25 });
-        const r = await t.p.evaluate(() => ({ h: document.getElementById('tvr-h').textContent, ap: document.getElementById('tvr-ap').textContent, f: document.getElementById('tvr-f').textContent, dt: document.getElementById('tvr-t').getAttribute('datetime'), donde: document.getElementById('tv-reloj').dataset.donde ?? '', reloj: document.getElementById('tv-reloj').getBoundingClientRect().toJSON(), cot: document.getElementById('cotizacion').getBoundingClientRect().toJSON(), nombre: document.getElementById('tv-nombre').getBoundingClientRect().toJSON() }));
-        eq([r.h, r.ap], ['8:15', 'p. m.'], '21B·15 reloj: dice la hora, de 12 horas');
-        ok(/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2} de \w+$/.test(r.f) && /T20:15$/.test(r.dt), `21B·15 reloj: con el día («${r.f}», ${r.dt})`);
-        ok(r.donde === 'cielo' && r.reloj.right <= r.cot.left && r.cot.left - r.reloj.right < 160 && Math.abs((r.reloj.top + r.reloj.bottom) / 2 - (r.cot.top + r.cot.bottom) / 2) < 12, `21B·15 reloj: a 1920 va en la fila de arriba, junto al precio (${Math.round(r.reloj.right)} / ${Math.round(r.cot.left)})`);
-        ok(r.reloj.left > r.nombre.right + 40, '21B·15 reloj: no ocupa el sitio del nombre de la montaña (arriba a la izquierda)');
+        await t.p.waitForSelector('#tv-turno > *');
+        const r = await sinTapar(t.p, true);
+        ok(/^8:15 p\. m\.BTC \$[\d,]+$/.test(r.fija), `21B·15 reloj: dice la hora, de 12 horas, y el precio («${r.fija}»)`);
+        ok(r.dichos.some((x) => /^(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo) \d{1,2} \p{L}{3}$/u.test(x)), `21B·15 reloj: y el día, cuando le toca (${r.dichos.join(' · ')})`);
         // Al cambiar el minuto, cambia; el atardecer acelerado no lo mueve (solo mueve el cielo)
         await t.p.evaluate(() => { localStorage.setItem('libro.hora', '20.5'); window.libroCielo.fijarHora(17.2); });
-        await t.p.waitForFunction(() => document.getElementById('tvr-h').textContent === '8:30', null, { timeout: 8000 });
-        ok(await t.p.evaluate(() => document.getElementById('tvr-h').textContent === '8:30'), '21B·15 reloj: sigue la hora de verdad, no la del atardecer acelerado');
+        await t.p.waitForFunction(() => document.getElementById('tv-fija').textContent.startsWith('8:30'), null, { timeout: 8000 });
+        ok(await t.p.evaluate(() => document.getElementById('tv-fija').textContent.startsWith('8:30 p. m.')), '21B·15 reloj: sigue la hora de verdad, no la del atardecer acelerado');
         await t.p.evaluate(() => window.libroCielo.fijarHora(null));
         await t.ctx.close();
       }
       // Fuera de la tele, nada de esto
       {
         const a = await entrar(navegador, sAnio, ADMIN, { hora: 22 }, conLocal([]));
-        ok(!(await a.p.isVisible('#tv-reloj')) && !(await a.p.isVisible('#tv-ultimo')), '21B·15 fuera de la tele no se ve el reloj ni el último movimiento');
+        ok(!(await a.p.isVisible('#tv-fija')) && !(await a.p.isVisible('#tv-turno')) && !(await a.p.isVisible('#tv-vuelo')), '21B·15 fuera de la tele no se ve nada de lo suyo');
         await a.ctx.close();
       }
 
@@ -5909,26 +5866,26 @@ try {
         await t.p.waitForFunction(() => !document.documentElement.dataset.tvDuerme, null, { timeout: 4000 });
         await t.p.waitForTimeout(1500);
         let s = await sinTapar(t.p);
-        ok(s.fallos.length === 0 && s.vistas.includes('tv-ultimo') && await t.p.locator('#montana #m-etiquetas .eti-yo').count() === 1, `21B·42 un toque la despierta un rato, con la montaña entera y sus tarjetas en su sitio (${s.txt})`);
+        ok(s.fallos.length === 0 && s.vistas.includes('turno') && await t.p.locator('#montana #m-etiquetas .eti-yo').count() === 1, `21B·42 un toque la despierta un rato, con la montaña entera y lo que se lee en su sitio (${s.txt})`);
         await tvMod(t.p, 'tv.latir(Date.now() + 61_000);');
         await t.p.waitForTimeout(3000); // el fundido a negro dura 2.4 s
         ok((await noche(t.p)).duerme, '21B·42 pasado el minuto vuelve a dormir');
         // Una compra de noche no la despierta (sin fiesta) y al despertar la montaña ya está al día
         const adm = await entrar(navegador, sAnio, ADMIN, { hora: 23.5 }, conLocal([]));
-        const ultimoAntes = await t.p.textContent('#tvu-v');
+        const saldoAntes = await t.p.textContent('#s-sats'), turnoAntes = (await sinTapar(t.p)).turno;
         await adm.p.evaluate(async () => { const p = (await (await fetch('/api/precio')).json()).precio; await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date()), monto: 20, sats: Math.round((20 / p) * 1e8) }) }); });
         await adm.ctx.close();
         await t.p.evaluate(async () => { const d = await import(document.querySelector('link[rel=modulepreload][href^="/datos.js"]').href); await d.actualizarSuave(); });
         await t.p.waitForTimeout(800);
-        ok((await noche(t.p)).duerme && await t.p.evaluate(() => document.getElementById('tv-fiesta').hidden), '21B·42 una compra de noche no la despierta ni hace fiesta');
+        ok((await noche(t.p)).duerme && !(/^Compra \+/.test((await sinTapar(t.p)).turno) && !/^Compra \+/.test(turnoAntes)), '21B·42 una compra de noche no la despierta ni hace fiesta');
         // A las 5:00 despierta sola
         await t.p.evaluate(() => localStorage.setItem('libro.hora', '5'));
         await tvMod(t.p, 'tv.latir();');
         await t.p.waitForTimeout(3200);
         n = await noche(t.p);
         s = await sinTapar(t.p);
-        ok(!n.duerme && !n.visible && n.saldo === 'visible' && s.fallos.length === 0 && s.vistas.includes('tv-ultimo'), `21B·42 a las 5:00 despierta sola (${s.txt})`);
-        ok((await t.p.textContent('#tvu-v')) !== ultimoAntes && await t.p.locator('#montana #m-etiquetas .eti-yo').count() === 1, '21B·42 y la montaña ya trae la compra de la noche, con «Vamos aquí» en su placa');
+        ok(!n.duerme && !n.visible && n.saldo === 'visible' && s.fallos.length === 0 && s.vistas.includes('turno'), `21B·42 a las 5:00 despierta sola (${s.txt})`);
+        ok((await t.p.textContent('#s-sats')) !== saldoAntes && await t.p.locator('#montana #m-etiquetas .eti-yo').count() === 1, '21B·42 y la montaña ya trae la compra de la noche, con «Vamos aquí» en su placa');
         eq(t.consola, [], `21B·42 consola limpia (${t.consola.join(' | ')})`);
         await t.ctx.close();
         // Con efectos «ninguno» se apaga de golpe; a las 22:59 no duerme
@@ -5982,19 +5939,19 @@ try {
         const salir = await t.p.evaluate(() => { const b = document.getElementById('tv-salir').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.id; });
         ok(await t.p.evaluate(() => getComputedStyle(document.getElementById('tv-marco')).pointerEvents === 'none') && salir === 'tv-salir', `21B·32 el marco no estorba: «Salir» queda encima y a mano (${salir})`);
         // Una compra nueva siempre gana al marco
-        await tvMod(t.p, 'tv.fiestaTV(1180000, 1211769, 31769);');
+        await tvMod(t.p, 'tv.fiestaTV(1180000, 31769);');
         await t.p.waitForTimeout(300);
         m = await marco(t.p);
-        ok(!m.visible && m.ids === 0 && await t.p.evaluate(() => !document.getElementById('tv-fiesta').hidden), '21B·32 una compra nueva gana al marco: se va de inmediato (y se vacía) y sale la fiesta');
+        ok(!m.visible && m.ids === 0 && /^Compra \+/.test((await sinTapar(t.p)).turno), '21B·32 una compra nueva gana al marco: se va de inmediato (y se vacía) y se dice la compra');
         await tvMod(t.p, 'tv.latir();');
-        ok(!(await marco(t.p)).visible, '21B·32 mientras dura la fiesta el marco no vuelve');
+        ok(!(await marco(t.p)).visible, '21B·32 mientras se dice la compra el marco no vuelve');
         // Pasados los 40 s se va solo y no deja sus ids en la página
-        await t.p.waitForFunction(() => (Date.now() - 300000) % 600000 > 41_000 && document.getElementById('tv-marco').hidden && document.getElementById('tv-fiesta').hidden, null, { timeout: 60_000 });
+        await t.p.waitForFunction(() => (Date.now() - 300000) % 600000 > 41_000 && document.getElementById('tv-marco').hidden, null, { timeout: 60_000 });
         await t.p.waitForTimeout(1500);
         m = await marco(t.p);
         ok(!m.visible && m.ids === 0 && m.esperado === undefined, '21B·32 a los 40 s se va solo y queda vacío');
         const s = await sinTapar(t.p);
-        ok(s.fallos.length === 0 && s.vistas.includes('tv-ultimo'), `21B·32 y la tele sigue como estaba (${s.txt})`);
+        ok(s.fallos.length === 0 && s.vistas.includes('turno'), `21B·32 y la tele sigue como estaba (${s.txt})`);
         eq(t.consola, [], `21B·32 consola limpia (${t.consola.join(' | ')})`);
         await t.ctx.close();
         // El dueño, con la historia pintada en la página (la pestaña Historia) y efectos «ninguno»: sin fundido, en la voz del libro, y el
@@ -6016,10 +5973,9 @@ try {
       try {
         for (const [w, h] of [[1920, 1080], [1080, 1920], [1024, 768]]) {
           const t = await tele(srv, esc === 'hoy' ? ADMIN : LECTOR, { w, h, hora: 12 });
-          await conSismo(t.p);
-          await fiesta(t.p, true);
-          const s = await sinTapar(t.p);
-          ok(s.fallos.length === 0 && s.vistas.includes('tv-fiesta') && s.vistas.includes('tv-reloj'), `21B·15 ${esc} ${w}×${h}: la fiesta y el reloj (y el sismógrafo, si cabe) sin tapar nada (${s.txt})`);
+          await t.p.waitForSelector('#tv-turno > *');
+          const s = await sinTapar(t.p, true);
+          ok(s.fallos.length === 0 && s.vistas.join() === 'saldo,fija,turno', `21B·15 ${esc} ${w}×${h}: lo que se lee, sin tapar nada (${s.txt})`);
           await t.ctx.close();
         }
       } finally { srv.parar(); }
@@ -6060,8 +6016,8 @@ try {
       ok((await tp.inputValue('#l-codigo')) === `${cod.g.slice(0, 4)} ${cod.g.slice(4)}`, '21B·43 «1234 5678»: el espacio lo pone solo');
       await Promise.all([tp.waitForURL('**/#tv'), tp.keyboard.press('Enter')]);
       await tp.waitForTimeout(3000);
-      const dentro = await tp.evaluate(async () => ({ tv: document.documentElement.dataset.tv, yo: await (await fetch('/api/yo')).json(), nombre: document.getElementById('tv-nombre').textContent, saldo: document.getElementById('t-saldo').textContent }));
-      ok(dentro.tv === '1' && dentro.yo.usuario === 'Ana' && dentro.yo.rol === 'lector' && dentro.nombre === 'Montaña «La Ceiba»' && dentro.saldo === 'Saldo del libro', `21B·43 la tele entra como Ana (solo mira) y abre la pantalla grande (${JSON.stringify(dentro.yo)})`);
+      const dentro = await tp.evaluate(async () => ({ tv: document.documentElement.dataset.tv, yo: await (await fetch('/api/yo')).json(), saldo: document.getElementById('t-saldo').textContent }));
+      ok(dentro.tv === '1' && dentro.yo.usuario === 'Ana' && dentro.yo.rol === 'lector' && dentro.saldo === 'Saldo del libro', `21B·43 la tele entra como Ana (solo mira) y abre la pantalla grande (${JSON.stringify(dentro.yo)})`);
       eq(consolaTv, [], `21B·43 tele: consola limpia (${consolaTv.join(' | ')})`);
       // El teléfono del dueño se entera solo: «Listo»
       await a.p.waitForFunction(() => /^Listo: la tele entró con la cuenta de Ana/.test(document.getElementById('tc-estado').textContent), null, { timeout: 8000 });
@@ -6187,7 +6143,7 @@ try {
       // Los rótulos de la montaña a 26 px o más y sin «Coinbase · hace…» ni la mini línea (el precio sigue)
       const v = await p.evaluate(() => {
         const vis = (e) => Boolean(e?.getClientRects().length && getComputedStyle(e).display !== 'none');
-        return { eco: Boolean(document.querySelector('#m-etiquetas .eco-txt')), tam: [...document.querySelectorAll('#m-etiquetas text')].map((t) => Number.parseFloat(getComputedStyle(t).fontSize)), meta: vis(document.getElementById('precio-meta')), estado: document.getElementById('cotizacion').dataset.estado, mini: [...document.querySelectorAll('#s-valor .mini')].some(vis), precio: vis(document.getElementById('precio')), pueblo: getComputedStyle(document.getElementById('montana')).getPropertyValue('--pueblo-k').trim() };
+        return { eco: Boolean(document.querySelector('#m-etiquetas .eco-txt')), tam: [...document.querySelectorAll('#m-etiquetas text')].map((t) => Number.parseFloat(getComputedStyle(t).fontSize)), meta: vis(document.getElementById('precio-meta')), estado: document.getElementById('cotizacion').dataset.estado, mini: [...document.querySelectorAll('#s-valor .mini')].some(vis), precio: vis(document.getElementById('tv-fija')) && /\$[\d,]+$/.test(document.getElementById('tv-fija').textContent), pueblo: getComputedStyle(document.getElementById('montana')).getPropertyValue('--pueblo-k').trim() };
       });
       ok(v.tam.length >= 5 && v.tam.every((t) => t >= 26) && v.eco, `D: en la tele a 1080p los rótulos de la montaña (también el del eco) miden 26 px o más (${v.tam})`);
       ok(v.estado === 'vivo' && !v.meta && !v.mini && v.precio, `D: dos datos menos (sin «Coinbase · hace…» ni la mini línea) y el precio a la vista (${JSON.stringify(v)})`);
@@ -7395,18 +7351,18 @@ try {
       ok(pe.consola.length === 0, `25·película: consola limpia (${pe.consola.slice(0, 2)})`);
       await pe.ctx.close();
 
-      // ---- La tele: las tarjetas (último movimiento, reloj, sismógrafo) nunca tapan a los osos.
+      // ---- La tele: lo que se lee nunca tapa a los osos.
       for (const [w, h] of [[1920, 1080], [1366, 768], [1080, 1920], [3840, 2160]]) {
         const tv = await entrar(navegador, srv, LECTOR, { hora: 12, espera: false, viewport: { width: w, height: h }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 }, conLs({ 'libro.efectos': 'esenciales' }));
         await tv.p.evaluate(() => { location.hash = '#tv'; });
         await tv.p.reload({ waitUntil: 'networkidle' }); await tv.p.waitForTimeout(2500); await cerrar(tv.p);
         const r = await tv.p.evaluate(() => {
           const osos = [...document.querySelectorAll('#montana #m-osos.osos:not([visibility="hidden"], .sin-nieve) > .oso')].map((o) => o.getBoundingClientRect());
-          const tarjetas = [...document.querySelectorAll('.tv-tarjeta')].filter((e) => !e.hidden && e.dataset.sitio !== '0' && e.getClientRects().length).map((e) => ({ id: e.id, r: e.getBoundingClientRect() }));
+          const tarjetas = ['#s-saldo-v', '#tv-fija', '#tv-turno > :last-child'].map((q) => ({ id: q, r: document.querySelector(q).getBoundingClientRect() })).filter((q) => q.r.width);
           const pisan = tarjetas.filter((t) => osos.some((o) => t.r.left < o.right && t.r.right > o.left && t.r.top < o.bottom && t.r.bottom > o.top)).map((t) => t.id);
           return { tv: document.documentElement.dataset.tv, osos: osos.length, tarjetas: tarjetas.map((t) => t.id), pisan };
         });
-        ok(r.tv === '1' && r.osos >= 1 && r.tarjetas.length >= 1 && r.pisan.length === 0, `25·tele ${w}×${h}: ${r.osos} osos y ninguna tarjeta encima (${JSON.stringify(r)})`);
+        ok(r.tv === '1' && r.osos >= 1 && r.tarjetas.length === 3 && r.pisan.length === 0, `25·tele ${w}×${h}: ${r.osos} osos y nada escrito encima (${JSON.stringify(r)})`);
         await tv.ctx.close();
       }
     } finally { srv.parar(); }
@@ -9012,7 +8968,7 @@ try {
       ['[data-actividad="lectura"] .oso', 'tr-leer', '6s'], ['.tr-ala', 'tr-ala', '0.16s'],
       ['.tr-riega', 'tr-chorro', '0.8s'], ['.cm-vista[data-fiesta] .cm-hito', 'cm-alzar', '1.25s'],
       // (Campamento 60) El nodo: el toque de la campana, el saludo del maquinista y el humo de su tren (464), la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
-      ['.llega .re-cabeza', 're-asiente', '1.1s'], ['.re-humo', 're-humo', '9s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
+      ['.llega .re-cabeza', 're-asiente', '1.1s'], ['.re-humo', 're-humo', '9s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'],
       ['.nube.n1', 'nube', '110s'], ['.nube.n2', 'nube', '150s'], ['.nube.n3', 'nube', '130s'],
       ['.par-lejos', 'asienta', '2s'], ['.par-medio', 'asienta', '2s'], ['.escena-abre[data-efectos="todos"] .resplandor', 'enciende', '2.6s'], ['.escena-abre[data-efectos="todos"] #m-yo', 'aparece-yo', '1s'],
       ['.escena', 'escena-fundido', '0.9s'],
@@ -9037,7 +8993,7 @@ try {
       ['svg.v-actor-cruza', 'vo-cruza', '40s'], ['svg.v-actor-palmea', 'vo-palmea', '1s'], ['svg.v-capa-campana', 'vo-campana', '2s'], ['svg.v-actor-hamaca', 'vo-hamaca', '3s'], ['svg.v-actor-mece', 'vo-mece', '4s'], // (42) la piñata del Día del Niño
       ['svg.v-ronda', 'vo-ronda-barre', '7.2s'], ['svg.v-ronda', 'vo-ronda-pelota', '9s'], ['svg.v-amb-estrellitas', 'vo-titila', '12s'], ['svg.v-capa-camina', 'vo-camina', '3.2s'],
       // (646) Las llegadas largas de adorno: no llevan un tempo, solo su curva (`--t-sale`).
-      ['.an-bosque i:not(.an-vacio)::before', 'an-crece', '1.4s'], ['.tv-sismo.arranca .sm-tira', 'sm-arranca', '1.2s'], ['.cotizacion[data-estado', 'cot-acunar', '0.8s'],
+      ['.an-bosque i:not(.an-vacio)::before', 'an-crece', '1.4s'], ['.cotizacion[data-estado', 'cot-acunar', '0.8s'],
       ['#cam-cabin', 'cam-llegada', '0.95s'], ['.med-moneda', 'med-subir', '1.5s'], ['.sa-sala', 'sa-entra', '0.7s'],
     ];
     // Lo que no se alarga: la interfaz, que responde a tu dedo, y el paso de «Tú» al anotar (decisión del dueño: la subida sigue en 1.4 s).
@@ -10222,33 +10178,20 @@ try {
       }
     } finally { caido.parar(); }
 
-    // ---- La tele a 1920×1080: la altura en el cielo y el camino de los bloques, sin tapar nada; sin conexión desaparecen; dormida no pregunta
+    // ---- La tele a 1920×1080: el bloque, cuánto hace que llegó, los de la última hora y las fechas tienen su turno; sin nodo, ninguno; dormida no pregunta
     for (const [esc, red, hora, nombre] of [['anio', 'al-dia', 10, 'de día'], ['anio', 'al-dia', 20.5, 'de noche'], ['milbtc', 'al-dia', 15, 'con un saldo de más de mil BTC'], ['anio', 'caido', 10, 'con el nodo caído']]) {
       const s = await servidor(esc, { RED: red });
       try {
         const { ctx, p } = await entrar(navegador, s, ADMIN, { hora, viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, espera: false }, conLocal([['libro.efectos', 'todos']]));
         await p.goto(`${s.url}/#tv`); await p.reload(); await p.waitForTimeout(6500);
-        // Con varios navegadores en paralelo aún puede estar llegando el nodo.
-        // Comprobar el camino ya colocado, con los mismos límites de geometría.
-        if (red === 'al-dia') await p.waitForSelector('#montana > svg.tv-camino', { state:'attached', timeout:15000 });
-        const v = await sinTapar(p);
+        if (red === 'al-dia') await p.waitForFunction(async () => (await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href)).S.red?.bloque, null, { timeout: 15000 });
+        const v = await sinTapar(p, true), dichos = v.dichos.filter((x) => /bloque|ajuste|halving/i.test(x));
         eq(v.fallos, [], `60: la tele ${nombre}: nada tapa nada (${v.txt})`);
-        const tv = await p.evaluate(() => {
-          const e = document.getElementById('tv-red'), r = e.getBoundingClientRect(), cam = document.querySelector('#montana > svg.tv-camino');
-          const monte = document.querySelector('#montana > svg .monte'), inv = monte.getScreenCTM().inverse(), svg = monte.ownerSVGElement;
-          const enMonte = (x, y) => { const q = svg.createSVGPoint(); q.x = inv.a * x + inv.c * y + inv.e; q.y = inv.b * x + inv.d * y + inv.f; return monte.isPointInFill(q); };
-          const sobre = r.width > 0 && [0, 0.5, 1].some((fx) => [0, 0.5, 1].some((fy) => enMonte(r.left + r.width * fx, r.top + r.height * fy)));
-          const letras = [...e.querySelectorAll('p')].map((x) => [x.className, Number.parseFloat(getComputedStyle(x).fontSize)]);
-          const saldo = document.getElementById('s-saldo-v').getBoundingClientRect();
-          const cerca = r.width && !(r.bottom + 20 < saldo.top || r.top > saldo.bottom + 20 || r.right + 20 < saldo.left || r.left > saldo.right + 20);
-          return { visible: !e.hidden && e.dataset.sitio === '1', sobre, cerca, letras, texto: e.innerText, camino: cam ? cam.querySelectorAll('*').length : -1, tu: /(^|\s)tu\s/i.test(e.innerText) };
-        });
-        if (red === 'caido') ok(!tv.visible && tv.camino === -1, `60: la tele ${nombre}: sin la altura ni el camino`);
+        if (red === 'caido') eq(dichos, [], `60: la tele ${nombre}: no se dice nada de la red`);
         else {
-          ok(tv.camino > 0 && tv.camino <= 20, `60: la tele ${nombre}: el camino de los bloques, quieto (${tv.camino} nodos)`);
-          ok(!tv.sobre && !tv.cerca && !tv.tu, `60: la tele ${nombre}: la altura nunca sobre la montaña ni junto al saldo, sin «tu» (${JSON.stringify(tv)})`);
-          if (tv.visible) ok(tv.letras.every(([k, px]) => (k === 'tvb-k' ? px >= 16 : px >= 26)) && /^Último bloque\s+978,409\s+llegó hace \d+ min\s+\S/i.test(tv.texto), `60: la tele ${nombre}: la altura en el cielo, de lejos (${JSON.stringify(tv.letras)})`);
-          eq(prohibidas(tv.texto), [], `60: la tele ${nombre}: ningún adjetivo`);
+          const falta = [/^Bloque 978,409$/, /^El bloque llegó hace \d+ min$/, /^\d+ bloques? en una hora$/, /^Ajuste (en|hacia) /, /^Bloque 1M /, /^Halving /].filter((q) => !dichos.some((x) => q.test(x)));
+          ok(!falta.length, `60: la tele ${nombre}: el bloque, cuándo llegó, los de la última hora y sus fechas (${falta.length ? `falta ${falta}; ` : ''}${dichos.join(' · ')})`);
+          eq(prohibidas(dichos.join(' ')), [], `60: la tele ${nombre}: ningún adjetivo`);
         }
         await ctx.close();
       } finally { s.parar(); }
@@ -10355,17 +10298,6 @@ try {
       await e.p.click('#pestanas [data-pestana="graficos"]'); await e.p.waitForTimeout(900);
       ok(await e.p.evaluate(() => { const x = [...document.querySelectorAll('#extremos .ext')]; return x.length === 2 && x.every((el) => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(el, '::before').clipPath !== 'none') && getComputedStyle(x[0], '::before').clipPath !== getComputedStyle(x[1], '::before').clipPath && getComputedStyle(x[0], '::before').backgroundColor === getComputedStyle(x[1], '::before').backgroundColor; }), '68·gráficos: el precio más bajo lleva un valle y el más alto una cumbre, en la misma tinta (ni verde ni rojo)');
       await e.ctx.close();
-      // ---- La tele a 1920×1080, con las piscuchas en el cielo: la altura encuentra sitio (antes no salía nunca: la caja del pueblo llegaba
-      // hasta la piscucha más alta), con su reloj, sin tocar la torre, el saldo ni una piscucha (si el cielo del pueblo está tomado por
-      // ellas, va al otro lado de la montaña)
-      const t = await entrar(navegador, srv, ADMIN, { hora: 10, espera: false, viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 }, () => { try { localStorage.setItem('libro.dia', '2026-11-20'); localStorage.setItem('libro.tv.duerme', '0'); } catch { /* sin almacenamiento */ } });
-      await t.p.goto(`${srv.url}/#tv`); await t.p.reload();
-      await t.p.waitForFunction(() => document.getElementById('tvred-v')?.textContent && document.getElementById('tv-red').dataset.sitio, null, { timeout: 20_000 });
-      await t.p.waitForTimeout(1500);
-      const tv = await t.p.evaluate(() => { const el = document.getElementById('tv-red'), r = el.getBoundingClientRect(), caja = (s3) => document.querySelector(s3)?.getBoundingClientRect(), torre = caja('#montana .v-ig-campana'), saldo = caja('#s-sats'), toca = (o) => o && r.left < o.right && o.left < r.right && r.top < o.bottom && o.top < r.bottom; return { marco: !document.getElementById('tv-marco').hidden, sitio: el.dataset.sitio, visible: getComputedStyle(el).visibility, reloj: Boolean(el.querySelector('svg.tvb-reloj #tvred-va')), piscuchas: document.querySelectorAll('#montana .v-pis-a').length, sobrePueblo: !toca(torre) && r.bottom < innerHeight * 0.8 && ![...document.querySelectorAll('#montana .v-pis-a')].some((k) => toca(k.getBoundingClientRect())), saldo: toca(saldo), dentro: r.left >= 0 && r.right <= innerWidth && r.top >= 0 }; });
-      if (tv.marco) console.log('  (68·tele: el marco de la historia estaba a la vista; no se mira la altura)');
-      else ok(tv.sitio === '1' && tv.visible === 'visible' && tv.reloj && tv.sobrePueblo && !tv.saldo && tv.dentro, `68·tele: la altura, con su reloj, encuentra sitio en el cielo a 1920×1080, sin tocar la torre, el saldo ni ninguna piscucha (${JSON.stringify(tv)})`);
-      await t.ctx.close();
     } finally { srv.parar(); }
   });
 
@@ -12624,7 +12556,7 @@ try {
       await p.waitForURL('**/ambiente');
       await p.waitForSelector('#am-juegos button');
       const privado = () => p.evaluate(() => ({
-        datos: Boolean(document.querySelector('#s-sats,#tv-ultimo,#cuenta-btn,#m-etiquetas > *,[data-cuenta]')),
+        datos: Boolean(document.querySelector('#s-sats,#tv-turno,#cuenta-btn,#m-etiquetas > *,[data-cuenta]')),
         api: performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname).filter((u) => u.startsWith('/api/')),
         cuenta: /Daf3r|Ana |sats|[0-9] BTC/.test(document.title + document.body.innerText),
       }));
@@ -13587,9 +13519,8 @@ try {
       const azul = await hora(18+1/60);
       ok(azul.sala === 'plaza' && !azul.mando && azul.titulo===ultima.titulo, '89·3 el kiosco cierra al terminar la tarde');
       ok((await tecla('ArrowRight')).mando, '89·2 tomar el mando durante la escena');
-      await p.evaluate(() => window.tele.fiestaTV(85000,110000,25000));
-      ok(!(await estado()).sala && await p.isVisible('#tv-fiesta'), '89·2 la llegada de una compra tiene prioridad');
-      await p.evaluate(() => { document.getElementById('tv-fiesta').hidden = true; });
+      await p.evaluate(() => window.tele.fiestaTV(85000,25000));
+      ok(!(await estado()).sala && /^(Se llegó a|Compra \+)/.test(await p.textContent('#tv-turno > :last-child')), '89·2 la llegada de una compra tiene prioridad');
       ok(!(await hora(18+1/60)).sala,'89·3 una sola vez por tarde');
       await hora(22);
       await tecla('ArrowLeft');

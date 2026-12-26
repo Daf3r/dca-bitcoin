@@ -13,7 +13,7 @@ function medirTV({left=0,top=0,right=0,bottom=0,valle=false}={}) {
   const obra=document.querySelector('#tvm-lienzo');
   const lienzo=automatico?'#tvm-lienzo > svg':'#tvm-lienzo';
   const contenido=valle
-    ? '.escena .marca, #cotizacion, #t-saldo, #s-saldo-v, #s-valor .sd-v, .tv-tarjeta[data-sitio="1"]:not([hidden])'
+    ? '#s-saldo-v, #tv-fija, #tv-turno > :last-child'
     : lienzo+', .tvm-k, #tvm-t, #tvm-desc, .tvm-tiempo, #tv-mando button, #tvm-cuenta, #tv-mando small';
   const cajas=[...document.querySelectorAll(contenido+', .tv-salir')]
     .map(e=>({id:e.id||e.getAttribute('class'),r:e.getBoundingClientRect()})).filter(c=>c.r.width);
@@ -31,7 +31,7 @@ function medirTV({left=0,top=0,right=0,bottom=0,valle=false}={}) {
       if (r.left<t.right-.5 && t.left<r.right-.5 && r.top<t.bottom-.5 && t.top<r.bottom-.5) errores.push(id+' y '+otro);
     }
   }
-  if(valle)return {errores,estacion:cajas.some(c=>c.id==='tv-red')};
+  if(valle)return {errores};
   return {
     tipo:obra.dataset.vh, voz:obra.getAttribute('aria-label'), rotulo:document.querySelector('#tvm-desc').textContent,
     ayuda:cajas.some(c=>c.id==='tvm-ayuda'),errores,
@@ -128,29 +128,21 @@ try {
     if(cdp)await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets});
     return insets;
   }
-  // La cotización y las tarjetas cambian de sitio para proteger la pantalla.
-  // Medir los nueve destinos con el nodo y las fuentes listos.
+  // Lo que se lee se corre unos píxeles para proteger la pantalla. Medir los nueve destinos.
   for(const [width,height,margenes] of movil) {
     const zona=await pantalla(width,height,margenes);
     await p.waitForFunction(w=>document.querySelector('#montana > svg[role="img"]')?.viewBox.baseVal.width===w
-      && document.querySelector('#tvred-v').textContent && !document.querySelector('#m-yo.anda'),width);
-    let estacion=false;
+      && document.querySelector('#tv-turno > *') && !document.querySelector('#m-yo.anda'),width);
     for(let paso=0;paso<9;paso++) {
       await p.evaluate(async k=>{
         const tv=await import(document.querySelector('link[rel=modulepreload][href^="/tv.js"]').href);
         tv.latir(Date.now()+k*600000);
-        tv.colocarTarjetas();
-        for(const e of document.querySelectorAll('.tv-tarjeta')) {
-          for(const a of e.getAnimations())if(a.transitionProperty==='translate')a.finish();
-        }
       },paso);
       const foto=await p.evaluate(medirTV,{...zona,valle:true});
       assert.deepEqual(foto.errores,[],width+' · valle en posición '+paso);
-      estacion||=foto.estacion;
     }
-    assert.ok(estacion,width+' · el bloque sigue teniendo su turno');
   }
-  console.log('359 · Cabecera, estación y reloj al girar la pantalla');
+  console.log('359 · El saldo, la hora y el turno al girar la pantalla');
   const tecla=k=>p.keyboard.press(k);
   await tecla('ArrowRight');
   await p.waitForSelector('#tvm-pausa');

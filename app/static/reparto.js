@@ -51,7 +51,7 @@ function reservar(host,ruta) {
   host.querySelectorAll('#m-etiquetas > text, #m-etiquetas > rect, #m-yo .yo-anillo, #m-eco :is(.eco-anillo,.eco-punto,.eco-hilo)').forEach(ocupar);
   ocupar(host.parentElement.querySelector('#m-parada'));
   if(document.documentElement.hasAttribute('data-tv')){
-    document.querySelectorAll('.tv-tarjeta[data-sitio="1"]:not([hidden])').forEach(ocupar);
+    document.querySelectorAll('#s-saldo-v, #tv-fija, #tv-turno > :last-child').forEach(ocupar);
   }
   return tramoReparto(ruta,cajas,eco);
 }

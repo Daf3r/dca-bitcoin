@@ -274,7 +274,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [670-los-tres-hermanos.md](campamentos/670-los-tres-hermanos.md): **los tres osos de la cumbre andan por el valle**: su día hora por hora, de qué archivo es cada cosa y cómo se mira.
 - [671-de-pie-y-de-dos-tallas.md](campamentos/671-de-pie-y-de-dos-tallas.md): sus cuerpos de pie, las dos tallas, los gestos `sienta` y `patalea`, y el abrigo de Navidad.
 - [672-el-atajo-y-los-caminos.md](campamentos/672-el-atajo-y-los-caminos.md): **por dónde bajan y suben**: la trampilla, la bodega y la puerta del mar; cómo rodean a «Tú» y al circo.
-- [673-saludan-a-tu.md](campamentos/673-saludan-a-tu.md): saludan a «Tú» en el camino, qué hacen si entra una compra y lo pendiente con la tele.
+- [673-saludan-a-tu.md](campamentos/673-saludan-a-tu.md): saludan a «Tú» en el camino, qué hacen si entra una compra, y cómo los mira la tele.
 - [674-quien-manda.md](campamentos/674-quien-manda.md): **qué pasa con ellos en una fiesta**, una meta cruzada, Semana Santa, las Gemínidas o con lluvia.
 - [675-con-los-vecinos.md](campamentos/675-con-los-vecinos.md): el muelle, la escuela, las cartas y la comida en la plaza.
 - [676-la-noche-de-los-tres.md](campamentos/676-la-noche-de-los-tres.md): los descansos en la manta, el cuento, cómo se duermen y cómo se despiertan.
@@ -285,6 +285,14 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [681-ir-con-los-tres.md](campamentos/681-ir-con-los-tres.md): **cómo se va con ellos** desde «Cumbre», el Modo ambiental, las fotos y los clips, y qué lleva un rato nuevo.
 - [684-encendidos.md](campamentos/684-encendidos.md): encendidos para todos, qué hacen en la película y **qué se revisó en el segundo PR**.
 - [685-las-compras-grandes.md](campamentos/685-las-compras-grandes.md): qué hacen si entra una compra grande mientras saludan a «Tú».
+- [680-la-tele-despejada.md](campamentos/680-la-tele-despejada.md): **la tele, despejada**: en el cielo solo el saldo y un letrero en el prado que se turna para decir lo demás; qué dice y cuándo, qué pasa cuando falta un dato y cómo no se marca la pantalla.
+- [681-el-vuelo-de-la-compra.md](campamentos/681-el-vuelo-de-la-compra.md): **la cámara vuela hasta «Tú» cuando entra una compra**: los tiempos, desde dónde se le mira en cada metro del camino y cuándo se vuelve a medir (`vuelos.mjs`).
+- [682-al-llegar-a-una-meta.md](campamentos/682-al-llegar-a-una-meta.md): **al llegar a una meta, la cámara alza la mirada** y sale en el cielo; cómo espera la fiesta del hito y qué se ve sin 3D.
+- [683-el-cartero-de-cada-hora.md](campamentos/683-el-cartero-de-cada-hora.md): **el cartero cuelga la última compra** una vez por hora: cuándo sale y cuándo no, por dónde pasa y cómo no se topa con nadie.
+- [684-el-letrero-en-las-fiestas.md](campamentos/684-el-letrero-en-las-fiestas.md): **dónde se planta el letrero de la tele** en una fogata, en las Gemínidas y en la semana del circo, y cómo se comprueba el año entero.
+- [685-el-letrero-en-cada-mapa.md](campamentos/685-el-letrero-en-cada-mapa.md): **la piel del letrero de la tele** en el valle, en el reino y en el mundo remendado, y qué escribe un mapa nuevo.
+- [686-el-letrero-sin-3d.md](campamentos/686-el-letrero-sin-3d.md): **el letrero de la tele en foto**, donde no hay valle en 3D: cuándo cabe, dónde se leen los datos si no, y cómo se vuelve a sacar la foto.
+- [687-la-montana-crece.md](campamentos/687-la-montana-crece.md): **la montaña crece después de la fiesta**: qué pasa en la tele al llegar a 1M, a 10M o a 1 BTC, y el fundido de una montaña a otra.
 - [690-la-sombra-ligera.md](campamentos/690-la-sombra-ligera.md): **la sombra ligera**: lo muy pequeño se ve igual pero no se dibuja otra vez para la sombra; cuánto ahorra en los tres mapas, qué conserva toda su sombra y por qué lo de detrás del cerro no hizo falta.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

@@ -2,7 +2,7 @@
 // recorrer el camino se van encontrando, y en la película cada uno sale del suelo cuando «Tú» pasa. Todo en dos llamadas de dibujo.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { mate } from './materiales.js';
+import { mate, U } from './materiales.js';
 import { LETREROS } from './mundo.js';
 import { altura, camino, enLargo, lejosDelCamino, lejosDelRio, lejosDeRellanos } from './terreno.js';
 import { Modelo, semilla } from './util.js';
@@ -62,7 +62,8 @@ function sitio(q, largos, troncos, puestos, tu) {
 /** Cómo brota cada uno cuando «Tú» pasa. Va sobre una pasarela en los mapas con `raiz`: ahí lo que aún no sale no puede asomar por debajo, así que se queda a ras de lo que
  * pisa. Para saberlo, el hueso lleva las dos cosas: los decímetros del camino y, en la fracción, la altura entre cien. */
 const FINO = LETREROS.raiz !== undefined, hueso = (s, y) => (FINO ? Math.round(s * 10) + (y - LETREROS.raiz) / 100 : s);
-const BROTA = FINO ? 'transformed.y = max(transformed.y - 4.2*(1. - smoothstep(-.4, 1.8, uTu - floor(hueso)*.1)), fract(hueso)*100.);' : 'transformed.y -= 4.2*(1. - smoothstep(-.4, 1.8, uTu - hueso));';
+const S = FINO ? 'floor(hueso)*.1' : 'hueso', SALE = `4.2*(1. - smoothstep(-.4, 1.8, uTu - ${S})) + 7.*uGuarda.z*step(uGuarda.x, ${S})*step(${S}, uGuarda.y)`; // `uGuarda`: del metro x al metro y, cuánto se guardan (681)
+const BROTA = FINO ? `transformed.y = max(transformed.y - (${SALE}), fract(hueso)*100.);` : `transformed.y -= ${SALE};`;
 
 /** Los que caben: los campamentos, las etapas principales y el último siempre; de los demás, los que no quedan pegados a otro. */
 function caben(lista) {
@@ -112,12 +113,12 @@ export function letreros(todos, largos, troncos, tu) {
     k.font = '650 38px Bricolage, "Bricolage reserva", sans-serif';
     k.fillText(q.dia, x, y + 128, CELDA[0] - 60);
   });
-  if (!lista.length) return { G, sitios, hasta() {}, destruye() {} };
-  const mapa = new T.CanvasTexture(c), sale = { cabezaV: 'attribute float hueso; uniform float uTu;', vertice: BROTA };
+  if (!lista.length) return { G, sitios, hasta() {}, guarda() {}, destruye() {} };
+  const mapa = new T.CanvasTexture(c), sale = { cabezaV: 'attribute float hueso; uniform float uTu; uniform vec3 uGuarda;', vertice: BROTA }, uniforms = { uGuarda: { value: new T.Vector3(0, -1, 0) } };
   mapa.colorSpace = T.SRGBColorSpace;
   mapa.anisotropy = 8;
-  const obra = new T.Mesh(m.geometria(0), mate({}, sale));
-  const letras = new T.Mesh(mergeGeometries(caras), mate({ map: mapa, vertexColors: false, transparent: true, depthWrite: false }, { ...sale, brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .78, .5)*uFaroles*.34;' }));
+  const obra = new T.Mesh(m.geometria(0), mate({ uniforms }, sale));
+  const letras = new T.Mesh(mergeGeometries(caras), mate({ map: mapa, uniforms, vertexColors: false, transparent: true, depthWrite: false }, { ...sale, brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .78, .5)*uFaroles*.34;' }));
   obra.castShadow = obra.receiveShadow = letras.receiveShadow = true;
   letras.layers.set(1);
   G.add(obra, letras);
@@ -133,8 +134,22 @@ export function letreros(todos, largos, troncos, tu) {
       letras.geometry.setDrawRange(0, n * 6);
     },
     get van() { return van; },
+    /** (681) Esos se meten en el suelo, de 0 a 1, mientras la cámara está con «Tú»: quedarían medio escondidos detrás de él. */
+    guarda(cuales, k) {
+      const g = uniforms.uGuarda.value, s = cuales.map((i) => lista[i].s);
+      if (!s.length || g.z === k) return;
+      g.set(Math.min(...s) - 0.06, Math.max(...s) + 0.06, k);
+      if (obra.customDepthMaterial) return;
+      // Su sombra, con ellos.
+      obra.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
+      obra.customDepthMaterial.onBeforeCompile = (q) => {
+        Object.assign(q.uniforms, U, uniforms);
+        q.vertexShader = q.vertexShader.replace('#include <common>', `#include <common>\n${sale.cabezaV}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${BROTA}`);
+      };
+    },
     destruye() {
       mapa.dispose();
+      obra.customDepthMaterial?.dispose();
       for (const o of [obra, letras]) { o.geometry.dispose(); o.material.dispose(); }
     },
   };

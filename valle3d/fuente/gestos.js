@@ -318,9 +318,10 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `brazo`: cuál saluda (-1, 1 o 0 para los
    * dos); `mira` = [x, y] hacia el puntero; `cielo` levanta la vista; `mece` lleva el compás; `manos` = [izquierda, derecha], cada una una
    * postura de `TOMA`, o [postura, otra, cuánto de la otra], o `{ capas: [[postura, peso]…] }` para ir de una a otra (camina.js); `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos;
-   * `monta`, cuánto lleva las patas abiertas, a hombros de otro (juntos.js), y `abierto`, cuánto le salen a los lados (670); `sienta`, cuánto está sentado quien tiene cuerpo de pie, y `patalea`, cuánto mece las patas así (670); `afina`, cuánto deja de tocar para afinar; `sacude`, cuánto levanta la `pata` (0 o 1) para sacudirle el polvo.
+   * `monta`, cuánto lleva las patas abiertas, a hombros de otro (juntos.js), y `abierto`, cuánto le salen a los lados (670); `sienta`, cuánto está sentado quien tiene cuerpo de pie, y `patalea`, cuánto mece las patas así (670); `afina`, cuánto deja de tocar para afinar; `sacude`, cuánto levanta la `pata` (0 o 1) para sacudirle el polvo;
+   * `aparta`, cuánto separa de la cara la patita con que saluda. (681)
    */
-  const anima = (t, { anda = 0, zanco = 0, saluda = 0, enAlto = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, abierto = 0, prepara = 0, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0 } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, abierto = 0, prepara = 0, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0 } = {}) => {
     afina = af;
     const dt = t - tAntes;
     tAntes = t;
@@ -422,7 +423,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       if (a.l !== cual && cual !== 0) continue;
       // Hola: el antebrazo se mece y la patita llega un poco después. El guía, entre los otros dos, lo hace delante del pecho: con el brazo abierto les metía la mano en la cabeza. (546) Solo, en una foto, sí los sube: `enAlto`. (656)
       if (quien === 'guia' && !enAlto) lleva(a, alza, a.l * (13.5 + 2.2 * brio * sin(n + (cual ? 0 : a.l))), 37, 33, a.hola, { arco: 3, vaiven: -0.3 * brio * sin(n - 0.65 + (cual ? 0 : a.l)), polo: [a.l * 38, 22, 4] });
-      else if (cual) lleva(a, alza, a.l * (37.5 + 3.2 * brio * sin(n)), 66, 15, a.hola, { arco: 12, vaiven: -0.34 * brio * sin(n - 0.65), polo: [a.l * 40, 41, 2] });
+      else if (cual) lleva(a, alza, a.l * (37.5 + 6 * aparta + 3.2 * brio * sin(n)), 66 - 5 * aparta, 15 + 3 * aparta, a.hola, { arco: 12, vaiven: -0.34 * brio * sin(n - 0.65), polo: [a.l * 40, 41, 2] });
       else lleva(a, alza, a.l * (38 + 2.4 * sin(n * 0.8 + a.l)), 76 + 1.5 * sin(n * 0.6), 12, a.arriba, { arco: 14, vaiven: 0.2 * sin(n * 0.8 - 0.6 + a.l), polo: [a.l * 44, 52, 0] });
     }
     // Lo que apoya en el suelo (el bastón, la vara) no se mueve aunque el cuerpo respire.

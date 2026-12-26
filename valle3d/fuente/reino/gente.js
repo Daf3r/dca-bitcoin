@@ -20,8 +20,8 @@ const VECINOS = (() => {
 export const RETONO = [3.46, 27.4, 12.68];
 /** Los primeros viven solo aquí: van también en la versión ligera. */
 const PROPIOS = 6, K = 0.034;
-/** Sus caras, [x, y, z]: que nada se les ponga delante (tests/la_subida.mjs). */
-export const caras = () => VECINOS.map(([q, x, y, z]) => [x, (y ?? altura(x, z)) + (q === 'osezna' ? 1.6 : 2.2), z]);
+/** Sus caras, [x, y, z, radio]: que nada se les ponga delante (tests/la_subida.mjs), y que la cámara de la compra no las parta (vuelo-tele.js). */
+export const caras = () => VECINOS.map(([q, x, y, z]) => [x, (y ?? altura(x, z)) + (q === 'osezna' ? 1.6 : 2.2), z, q === 'osezna' ? 0.8 : 1.1]);
 const donde = ([q, x, y, z, ry]) => { const k = q === 'osezna' ? 0.72 : 1; return new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y ?? altura(x, z)) / K, z / K); };
 
 /** Los vecinos quietos, en dos mallas (los propios y los demás), cada una con la suya de contorno: es lo que guarda cuece.mjs. */

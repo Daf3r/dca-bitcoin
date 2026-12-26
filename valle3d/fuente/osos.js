@@ -142,7 +142,7 @@ const v3 = (a) => new T.Vector3(...a);
  * Una patita: palma, tres dedos y el pulgar, con sus almohadillas. `F` es la muñeca, `Y` hacia dónde van los dedos y `Z` hacia dónde
  * mira la palma; `cierra` va de 0 (abierta) a 1 (el puño alrededor de lo que agarra).
  */
-function mano(m, l, F, Y, Z, cierra, gr) {
+function mano(m, l, F, Y, Z, cierra, gr, abanico = 0.05) {
   const antes = m.m, base = new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y, Z), Y, Z).setPosition(F), k = -l;
   m.m = antes.clone().multiply(base);
   m.hueso = l < 0 ? MANO_I : MANO_D;
@@ -155,7 +155,7 @@ function mano(m, l, F, Y, Z, cierra, gr) {
     m.tubo([a, b, c].map((q) => q.map((v) => v * gr)), (u) => r * gr * (1 + 0.1 * Math.sin(Math.PI * u)), PIEL_M, { n: 9, tramos: 5 });
     yemas.push([c, a2]);
   };
-  for (const x of [-4.3, 0, 4.3]) dedo([x, 6.4 - Math.abs(x) * 0.28, 0.2], x * 0.05 * (1 - cierra), 0.12 + cierra * 1.15, 0.25 + cierra * 2.25, 3.1 + cierra * 1.3, 2.2 + cierra * 0.7, 2.75);
+  for (const x of [-4.3, 0, 4.3]) dedo([x, 6.4 - Math.abs(x) * 0.28, 0.2], x * abanico * (1 - cierra), 0.12 + cierra * 1.15, 0.25 + cierra * 2.25, 3.1 + cierra * 1.3, 2.2 + cierra * 0.7, 2.75);
   m.tubo([[k * 4.6, 0.8, 1], [k * (8.2 - cierra * 1.6), 3 + cierra * 1.6, 2.2 + cierra * 2.2], [k * (9.6 - cierra * 5.6), 5.6 + cierra * 0.6, 3 + cierra * 4]].map((q) => q.map((v) => v * gr)), 2.6 * gr, PIEL_M, { n: 9, tramos: 5 });
   m.palma?.(gr, cierra);
   if (cierra < 0.6 && !m.guante) m.sin(() => {
@@ -163,6 +163,19 @@ function mano(m, l, F, Y, Z, cierra, gr) {
     for (const [c, a] of yemas) m.esfera(1, ALMOHADA, { x: c[0] * gr, y: (c[1] - 0.2 - Math.sin(a) * 2.1) * gr, z: (c[2] + Math.cos(a) * 2.1) * gr, sx: 1.7 * gr, sy: 1.8 * gr, sz: 0.95 * gr, rx: a, n: 10 });
   });
   m.m = antes;
+}
+const mueveDedos = (q, k) => {
+  q.k = k;
+  q.en.forEach((v, j) => { for (let x = 0; x < q.de[j].length; x++) v.array[q.i + x] = q.de[j][x] + (q.a[j][x] - q.de[j][x]) * k; v.clearUpdateRanges(); v.addUpdateRange(q.i, q.de[j].length); v.needsUpdate = true; });
+};
+/** (681) La patita izquierda con los dedos estirados y separados, para quien saluda de cerca: en qué puntos de la malla empieza, cómo están y a dónde van. Nulo si no casan. */
+function deParEnPar(g, { brazos: [{ f, giro }] }) {
+  const eje = (x, y, z) => new T.Vector3(x, y, z).applyQuaternion(giro), { position: p, normal: n, skinIndex: h } = g.attributes;
+  const hecha = (cierra, abanico) => { const m = new Modelo(); m.detalle = g.userData.detalle; mano(m, -1, f, eje(0, 1, 0), eje(0, 0, 1), cierra, 1, abanico); const a = m.geometria().attributes; return [a.position.array, a.normal.array]; };
+  const de = hecha(0.42), a = hecha(-0.06, 0.12);
+  let i = 0;
+  while (i < p.count && h.getX(i) !== MANO_I) i++;
+  return de[0].length === a[0].length && [0, de[0].length - 3].every((k) => Math.abs(p.array[i * 3 + k] - de[0][k]) < 0.01) ? { g, i: i * 3, de, a, en: [p, n], k: 0 } : null;
 }
 /**
  * Un brazo: pelo, manga hasta donde llegue, puño y patita. La postura de reposo sale de `codo` y de una de estas dos: `mano` (la muñeca,
@@ -1144,6 +1157,7 @@ function molde(quien, prenda, ...tonos) {
   }
   for (const k of con ?? []) PRENDAS[k](m, baja);
   const g = m.geometria(17), h = g.attributes.hueso, n = h.count, alto = g.attributes.position;
+  g.userData.detalle = m.detalle;
   // (641) De la cintura para abajo, la tela y lo que lleva encima (un delantal, el manto) obedecen cada vez más a la falda. Un abrigo corto (el del
   // faro, el del teleférico) no: es tieso y de él cuelgan la mochila y lo demás; con él solo se acorta el paso (peso.js).
   const { falda, vuelo } = prenda && !con ? molde(quien)[0].userData : m;
@@ -1252,8 +1266,14 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
     return g;
   };
   /** Se cambia de ropa sin dejar lo que hace: el mismo esqueleto con otra piel. */
+  let palma = null;
+  /** (681) Abre la patita que saluda, de 0, como va siempre, a 1. Mueve sus puntos en la malla: solo para uno, y de cerca. */
+  const abre = (k) => {
+    if (palma?.g !== cuerpo.geometry) { if (palma?.k) mueveDedos(palma, 0); palma = k ? deParEnPar(cuerpo.geometry, art) : null; }
+    if (palma && palma.k !== k) mueveDedos(palma, k);
+  };
   const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); b[FALDA].userData.tela = cuerpo.geometry.userData.vuelo; };
-  return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto, suelto: b[SUELTO], huesos: b };
+  return { obj, anima, viste, guarda, suelta, da, cambia, abre, quien, alto, suelto: b[SUELTO], huesos: b };
 }
 /** Los que llegan después, en su propio archivo (aparte.js), se cosen con lo mismo. */
 export const llegan = (visten) => visten({ ...COSE, PELO, NARIZ, PATA_I, PATA_D, mofle, caraZ, hocicoZ, ovalo, linea, montanita, trazo, v3, VESTIR, SENTADOS });

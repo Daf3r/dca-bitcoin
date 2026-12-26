@@ -7,7 +7,7 @@ import { dCuenta } from './cuenta.js';
 import { $, R, S, fijarR, reducido, vozLibro } from './estado.js';
 import { enFiesta, fiestaDelHito } from './fiesta.js';
 import { MS_SUBIDA, esHito, pintar, pintarMontana } from './pintar.js';
-import { enTV } from './tv.js';
+import { enTV, enVuelo, metaTV } from './tv.js';
 import { CLAVE_VISTAS, vistas } from './valle-inicial.js';
 
 // -------------------------------------------------------------- celebración
@@ -112,7 +112,8 @@ export function revisarFiesta(retraso = 0) {
   const empezar = () => {
     if (porEmpezar !== f.marca) return;
     // Con un diálogo abierto («Qué hay de nuevo» al entrar), la fiesta espera a que se cierre: cerrarlo no la salta.
-    if (enFiesta() || document.querySelector('dialog[open]')) { setTimeout(empezar, 600); return; }
+    // (682) En la tele, a que la cámara deje a «Tú»: primero la compra y después la meta.
+    if (enFiesta() || enVuelo() || document.querySelector('dialog[open]')) { setTimeout(empezar, enVuelo() ? 100 : 600); return; }
     porEmpezar = null;
     // Durante la espera puede haber cambiado el nodo o la marca en otra pestaña.
     if (!delLibro && fiestaDeLaRed()?.marca !== f.marca) return;
@@ -123,7 +124,7 @@ export function revisarFiesta(retraso = 0) {
     const t = f.escala === 'halving' || f.escala === 'millon'
       ? tarjetaRed(f.escala, f.altura, diaHitoRed(S.red?.hoy?.find(b => b.altura === f.altura)?.ts, S.red?.ahora))
       : { k: libro ? 'Hoy el libro llegó a' : f.escala === 'campamento' ? 'Nuevo hito' : 'Nueva etapa', txt: m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`, grande: f.escala === 'campamento', lacre: m };
-    mostrarTarjetas([t], 0);
+    if (enTV()) metaTV({ meta: m, k: t.k, v: t.txt, p: t.sub }); else mostrarTarjetas([t], 0); // (682) la tele no lleva tarjetas
   };
   setTimeout(empezar, retraso);
 }

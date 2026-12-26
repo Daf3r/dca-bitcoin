@@ -37,8 +37,6 @@ export const GATO = {
   pozo: { en: DE_PASO.pozo.en, baja: [[5.7, 32.35, 4.7], [8.6, 31.55, 3.4], [11.1, 27.95, 3], [9.6, 27.62, 2.5]], via: [] }, // (680) del techito al toldo de la fruta, y detrás del mostrador
   cabana: { en: [-8.3, 12.46, 39.6, 0.1], via: [[-10.4, 39.8], [-14.2, 39], [-15.2, 36.4], [-15.2, 33]], llano: 12.42 },
 };
-/** El castillo con su vitral y la torre de los libros. */
-export const LUCE = [[29.5, 47, 42, 56, -10], [48.5, 58.5, 36, 52, -8]];
 /** El huerto, delante del camino: donde estaba, ahora van las losas. Se llega por el prado. */
 export const HUERTO = { x: -2.2, z: 97.2, ry: 0.04, an: 6, al: 4.8, claro: 4 }, MIRADOR_HUERTO = { p: [3, 9, 120], o: [-2.4, 2, 98], fov: 27 };
 export const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3 && z > 93 && z < 102, x: -16, z: 105.9, sigue: [[-10, 106], [-4.4, 104.8], [-0.1, 103.2]] };

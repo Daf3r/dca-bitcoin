@@ -9,7 +9,7 @@ import { PISO } from './pueblo.js';
 import { mezcla, Modelo, paso } from './util.js';
 
 const { sin, cos, PI, floor, max, atan2, hypot } = Math;
-const ciclo = (t, c) => t - floor(t / c) * c, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u));
+const ciclo = (t, c) => t - floor(t / c) * c, enTiempo = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), entre = enTiempo;
 
 /** Lo que dura un trato y a qué segundo pasa cada cosa. */
 const C = 21, LLEGA = 2.7, CAMBIA = 16.95, REGRESA = [17.7, 20.6];
@@ -59,15 +59,17 @@ export function regateo({ pieza, lleva, de, canastos, recoge }) {
       const pide = entre(w, 3, 3.7, 5, 5.7), ofrece = entre(w, 9.2, 9.9, 11, 11.6), mano = nina ? 0 : entre(w, 11.7, 12.5, 13.6, 14.4), toma = entre(w, 16, 16.8, 17.2, 18.2), tiene = paso(17.1, 18.1, w) * (1 - paso(VUELTA - 1.6, VUELTA - 0.8, w)), luce = entre(w, 21.6, 22.4, 24.4, 25.2);
       const habla = 0.6 + 0.4 * sin(t * 2.6);
       return {
-        propio: true, anda, zanco: pasos * k,
+        propio: true, trata: w < C ? 1 : 0, anda, zanco: pasos * k,
         manos: [{ capas: [[V.reposa, 0.8 * (1 - mano)], [V.abre, (nina ? 0.5 : 0.9) * pide * habla], [V.abre, 0.7 * ofrece * habla], ...trato(mano, t).capas.slice(1), [V.vaso, tiene], [V.brindis, 0.5 * luce], [V.aprieta, toma]] }, { capas: [[V.reposa, 0.8], [V.abre, 0.8 * ofrece * habla * (nina ? 0 : 1)], [V.vaso, nina ? max(pide, ofrece) : 0]] }],
         baja: 0.25 * mano + 0.2 * ofrece * max(0, sin(t * 3.4)) + 0.2 * toma, gira: 0.4 * lado * entre(w, 3.4, 4, 4.8, 5.6) * (1 - mano), cielo: (nina ? 0.25 : 0.05) * entre(w, 2.6, 3.4, 16, 17) + 0.2 * luce, mece: 0.3 * sin(t * 1.2 + i * 2), brinca: nina && w > 22 && w < 23.8 ? ((w - 22) % 0.6) / 0.6 : 0,
       };
     };
   };
+  /** Cuánto está el que compra: 0, si anda de mandado (el cartero, en la tele). Entonces ella no le habla al aire ni la canasta sale a buscarlo. (683) */
+  const viene = (i) => de[TRATOS[i].q]?.trae ?? 1;
   /** Ella: escucha, lo piensa con la patita en la barbilla, dice que no, dice que sí, y saca la canasta de entre las suyas. */
   const vende = (t, s) => {
-    const u = ciclo(t, VUELTA), i = floor(u / C), w = u - i * C, { lado } = TRATOS[i], nina = i === 2;
+    const u = ciclo(t, VUELTA), i = floor(u / C), w = u - i * C, { lado } = TRATOS[i], nina = i === 2, aqui = viene(i), entre = (...q) => aqui * enTiempo(...q);
     const k = entre(w, 0.6, 2.4, 18.4, 20.2), saca = entre(w, 14.3, 15, 15.4, 16.1), piensa = entre(w, 5.4, 6.2, 8, 8.7), no = entre(w, 8.2, 8.5, 9.1, 9.5), si = entre(w, 10.7, 11, 11.8, 12.3), mano = nina ? 0 : entre(w, 11.7, 12.5, 13.6, 14.4), rie = nina ? entre(w, 11.4, 11.9, 13.4, 14.2) : 0, da = entre(w, 16, 16.8, 17.2, 18), adios = entre(w, 18.2, 18.9, 19.8, 20.6);
     s.obj.rotation.y = lado * mezcla(1.12, 0.12, saca) * k;
     return {
@@ -94,7 +96,7 @@ export function regateo({ pieza, lleva, de, canastos, recoge }) {
     remata(t) {
       const patita = (s, v) => { s.obj.updateMatrixWorld(true); return s.huesos[11].getWorldPosition(v); };
       tres.forEach((g, i) => {
-        const w = suyo(t, i), k = paso(14.75, 15.25, w) * (1 - paso(VUELTA - 1.6, VUELTA - 0.8, w)), pasa = paso(CAMBIA - 0.3, CAMBIA + 0.3, w);
+        const w = suyo(t, i), k = paso(14.75, 15.25, w) * (1 - paso(VUELTA - 1.6, VUELTA - 0.8, w)) * viene(i), pasa = paso(CAMBIA - 0.3, CAMBIA + 0.3, w);
         g.children[0].visible = k > 0;
         g.children[0].scale.setScalar(0.0355 * (i === 2 ? 0.95 : 0.92) * max(0.001, k));
         if (k <= 0) { g.position.set(ELLA[0], PISO + 0.6, ELLA[1] + 0.8); return; }

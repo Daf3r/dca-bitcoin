@@ -92,10 +92,10 @@ try {
         const tv=await import(document.querySelector('link[href^="/tv.js"]').href);
         S.compras=[...S.compras];
         tv.pintarTV();
-        tv.fiestaTV(30,50,20);
+        tv.fiestaTV(30,20);
       });
       assert.ok(await proy.isVisible());
-      assert.ok(await p.isHidden('#tv-fiesta'));
+      assert.doesNotMatch(await p.textContent('#tv-turno'),/\+20 /);
       await tecla('Escape');
       await proy.waitFor({state:'detached'}); // la ventana se quita cuando termina de irse (642)
       assert.equal(await foco(),'tvm-paseo');
