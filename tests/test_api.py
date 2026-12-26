@@ -4226,7 +4226,7 @@ _ver = """
 import json, os, sys; sys.path.insert(0, sys.argv[1]); import server
 css = server.app.test_client().get("/styles.css", base_url="https://x").get_data(as_text=True); server.app.static_folder = sys.argv[2]
 c = server.app.test_client(); c.environ_base.update({"wsgi.url_scheme": "https"}); r = lambda u: c.get(u)
-print("JSON" + json.dumps({"mundo": server.MUNDO, "version": server.VERSION, "html": [h.split("<head")[0] for h in (r("/login").get_data(as_text=True), server._texto_servido("index.html", None))],
+print("JSON" + json.dumps({"mundo": server.MUNDO, "version": server.version_de(server.MUNDO), "html": [h.split("<head")[0] for h in (r("/login").get_data(as_text=True), server._texto_servido("index.html", None))],
   "foto": [r("/foto-espera-dia.webp").content_length, r("/reino/foto-espera-dia.webp").status_code, r("/icon-192.png").status_code, r("/reino/../../server.py").status_code],
   "css": css.rstrip()[-240:]}))
 """
@@ -4250,5 +4250,61 @@ check(_v["css"].endswith(":root{--fin-estilos:1}") or "--fin-estilos" in _v["css
 check("--fin-estilos" in _r["css"][-60:], "(656) también con las medidas del reino")
 _suyas = sorted(os.path.basename(f) for f in _glob0.glob(os.path.join(APP, "static", "reino", "*")))
 check(all(n == "medidas.css" or os.path.isfile(os.path.join(APP, "static", n)) or n.startswith("foto-fija-") for n in _suyas), "(656) en la carpeta del reino solo hay fotos que también tiene el valle, y las suyas de la foto fija")
+
+# --- (656) Cada aparato elige su mapa: la cookie solo guarda el nombre, no da permisos, y cada mapa tiene sus direcciones
+def _html_de(c, ruta="/login"):
+    r = c.get(ruta)
+    t = r.get_data(as_text=True)
+    return ("reino" if 'data-mundo="reino"' in t.split("<head")[0] else "valle"), re.search(r"\?v=([0-9a-f]{12})", t).group(1), r
+
+
+def _sin_sesion():
+    c = server.app.test_client()
+    c.environ_base.update({"wsgi.url_scheme": "https", "HTTP_X_LIBRO": "1"})
+    return c
+
+
+_ant_carpeta, _eleccion = server.app.static_folder, "__Host-mapa"
+_nadie = _sin_sesion()
+_m, _vv, _r = _html_de(_nadie)
+check(_m == "valle" and _vv == server.version_de("valle") == server.VERSION and "Cookie" in _r.headers["Vary"] and _r.headers["Cache-Control"] == "no-store", "(656) sin cookie, en la entrada, el de la familia, y la página dice que cambia con ella")
+for _raro in ("otro", "", "constructor", "../reino", "REINO", "reino;valle", "x" * 4000):
+    _nadie.set_cookie(_eleccion, _raro, domain="localhost")
+    check(_html_de(_nadie)[:2] == ("valle", _vv), f"(656) «{_raro[:12]}» no es un mapa: el de la familia")
+_nadie.set_cookie(_eleccion, "reino", domain="localhost")
+_m, _vr, _r = _html_de(_nadie)
+check(_m == "reino" and _vr == server.version_de("reino") != _vv and "Cookie" in _r.headers["Vary"], "(656) con ella, la entrada sin sesión ya es la del reino")
+check(_html_de(_nadie, "/login?mundo=valle")[0] == "valle" and _html_de(_nadie, "/login?mundo=otro")[0] == "reino", "(656) lo que se prueba en una pestaña vence a la cookie; un nombre inventado, no")
+check(_nadie.get("/").status_code == 302 and _nadie.get("/api/compras").status_code == 401, "(656) la cookie no abre nada")
+check(all(_html_de(_nadie, u)[0] == "reino" for u in ("/visita",)), "(656) también en la visita")
+try:
+    server.app.static_folder = _fotos
+    _pesa = lambda c, u: (lambda r: (r.content_length, "immutable" in r.headers["Cache-Control"], "Cookie" in r.headers.get("Vary", "")))(c.get(u))
+    _sin = _sin_sesion()
+    for _c in (_nadie, _sin):
+        check(_pesa(_c, f"/foto-espera-dia.webp?v={_vv}") == (40, True, False) and _pesa(_c, f"/foto-espera-dia.webp?v={_vr}") == (70, True, False), "(656) la dirección dice de qué mapa es la foto, con cookie o sin ella")
+    check(_pesa(_nadie, "/foto-espera-dia.webp") == (70, False, True) and _pesa(_sin, "/foto-espera-dia.webp") == (40, False, True), "(656) sin versión se da la del aparato, sin guardarla y diciendo que depende de él")
+    check(_pesa(_nadie, "/foto-espera-dia.webp?v=000000000000")[1:] == (False, True), "(656) una versión de otro día tampoco se guarda")
+finally:
+    server.app.static_folder = _ant_carpeta
+_cssr, _cssv = (_nadie.get(f"/styles.css?v={v}") for v in (_vr, _vv))
+check(f"?v={_vr}" in _cssr.get_data(as_text=True) and f"?v={_vv}" in _cssv.get_data(as_text=True) and _cssr.headers["ETag"] != _cssv.headers["ETag"], "(656) la hoja de estilos de cada mapa pide lo suyo")
+check(f"?v={_vr}" in _nadie.get(f"/app.js?v={_vr}").get_data(as_text=True), "(656) y sus módulos")
+check(_sin_sesion().post("/api/mapa", json={"mapa": "reino"}).status_code == 401, "(656) sin sesión no se elige")
+_huella = lambda: (server.connect().execute("SELECT COUNT(*) FROM auditoria").fetchone()[0], server.connect().execute("SELECT COUNT(*) FROM meta").fetchone()[0])
+_ce = server.connect(); auth.crear_usuario(_ce, "Mar66", "clave-de-mar-2066", "lector", "prueba"); _ce.close()
+_ana, _huella0 = cliente("Mar66", "clave-de-mar-2066"), _huella()
+for _malo in ({"mapa": "otro"}, {"mapa": None}, {"mapa": ["reino"]}, {}, ["reino"], "reino"):
+    _r = _ana.post("/api/mapa", json=_malo)
+    check(_r.status_code == 400 and "Set-Cookie" not in _r.headers, f"(656) {_malo} no se guarda")
+_r = _ana.post("/api/mapa", json={"mapa": "reino"})
+_puesta = _r.headers["Set-Cookie"]
+check(_r.status_code == 200 and _r.get_json() == {"mapa": "reino", "version": _vr} and _puesta.startswith("__Host-mapa=reino;"), f"(656) una lectora elige el suyo {_puesta}")
+check(all(x in _puesta for x in ("Secure", "HttpOnly", "SameSite=Lax", "Path=/", "Max-Age=34560000")) and "Domain" not in _puesta, "(656) la cookie: segura, larga y solo de este sitio")
+check(_html_de(_ana, "/")[0] == "reino" and _huella() == _huella0, "(656) su app abre con él y no queda escrito en ninguna parte")
+check(_ana.post("/api/mapa", json={"mapa": "valle"}).status_code == 200 and _html_de(_ana, "/")[0] == "valle", "(656) y vuelve al de siempre")
+_nombres = re.findall(r"id: '([a-z-]+)', nombre: '([^']+)'", open(os.path.join(APP, "static", "mapa.js"), encoding="utf-8").read())
+check([n for n, _ in _nombres] == list(server.MAPAS), f"(656) los mapas que se enseñan son los del servidor, en su orden {_nombres}")
+check(all(os.path.isfile(os.path.join(APP, "static", f"mapa-{n}.webp")) for n in server.MAPAS), "(656) cada mapa tiene su foto para elegirlo")
 
 print("OK", ok, "comprobaciones")

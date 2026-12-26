@@ -1,5 +1,5 @@
 // Entrada de la app: carga los módulos (cada uno engancha sus propios eventos) y arranca. Ver CLAUDE.md, «Módulos».
-import { $, S, esAdmin, api } from './estado.js';
+import { $, S, esAdmin, api, traer } from './estado.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, consultarPrecio } from './datos.js';
 import { hoyISO } from './lib.js';
 import './ventanas.js';
@@ -140,7 +140,9 @@ if (atajo) {
     }, 250);
   }
 }
-cargarCompras().finally(() => {
+const compras = cargarCompras();
+if (window.libroEfectos.cambio) traer('nubes').then((m) => m.llegaAlMapa(window.libroEfectos.cambio, compras)).catch(() => { delete document.documentElement.dataset.nubes; });
+compras.finally(() => {
   if (atajo === 'anotar') { // cuando ya se sabe quién eres y están las compras (lo que llegue antes espera a lo otro)
     let n = 0;
     const abre = setInterval(() => {

@@ -22,6 +22,7 @@ import zipfile
 from collections import deque
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
+from functools import lru_cache
 from typing import Any
 
 from flask import Flask, Response, g, jsonify, redirect, request
@@ -44,9 +45,11 @@ HIST_ESPERA_FALLO_S = 600   # tras un fallo de los exchanges, nadie reintenta en
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
-# (656) Los mapas: el valle de siempre y el reino de la montaña. **La familia ve el primero**: cambiar de mapa es darle la vuelta a esta línea (o `MUNDO=` en el
-# entorno, sin tocar nada). Lo que un mapa retrata distinto va en `static/<mapa>/` con el mismo nombre; lo que no esté ahí es igual en los dos.
+# (656) Los mapas: el valle de siempre y el reino de la montaña. **Quien no elige ve el primero**: cambiar el de la familia es darle la vuelta a esta línea (o
+# `MUNDO=` en el entorno, sin tocar nada). Lo que un mapa retrata distinto va en `static/<mapa>/` con el mismo nombre; lo que no esté ahí es igual en los dos.
+# Sus nombres y sus fotos para elegirlo están en `mapa.js: MAPAS`, en este mismo orden.
 MAPAS = ("valle", "reino")
+COOKIE_MAPA = "__Host-mapa"  # (656) lo que eligió este aparato: solo el nombre de un mapa. No da ningún permiso
 MUNDO = os.environ.get("MUNDO") or MAPAS[0]
 if MUNDO not in MAPAS:
     print(f"aviso: no hay un mapa «{MUNDO}»; se ve «{MAPAS[0]}»", flush=True)
@@ -56,7 +59,7 @@ if MUNDO not in MAPAS:
 class Libro(Flask):
     def send_static_file(self, filename: str) -> Response:
         """Una foto se busca primero en la carpeta de su mapa."""
-        suya = f"{MUNDO}/{filename}"
+        suya = f"{mapa_pedido()}/{filename}"
         propia = "/" not in filename and filename.endswith((".webp", ".jpg", ".png")) and os.path.isfile(os.path.join(str(self.static_folder), suya))
         return super().send_static_file(suya if propia else filename)
 
@@ -1358,7 +1361,7 @@ _ESCRITURAS: dict[str, deque[float]] = {}
 @app.before_request
 def modo_mantenimiento() -> Any:
     """Con `SOLO_LECTURA=1` la app se sigue viendo entera pero ninguna escritura entra (salvo entrar y salir)."""
-    if SOLO_LECTURA and request.method in ESCRITURA and request.path not in ("/api/login", "/api/login/codigo", "/api/logout"):
+    if SOLO_LECTURA and request.method in ESCRITURA and request.path not in ("/api/login", "/api/login/codigo", "/api/logout", "/api/mapa"):
         return jsonify(error="La app está en mantenimiento: por ahora solo se puede mirar, no anotar.", mantenimiento=True), 503
     return None
 
@@ -1423,7 +1426,7 @@ def exigir_sesion() -> Any:
         resp = jsonify(error="Demasiadas operaciones seguidas. Espera un minuto.")
         resp.headers["Retry-After"] = "60"
         return resp, 429
-    if request.method in ESCRITURA and u["rol"] != "admin" and ruta not in ("/api/logout", "/api/clave", "/api/visto", "/api/cambios-visto", "/api/errores") \
+    if request.method in ESCRITURA and u["rol"] != "admin" and ruta not in ("/api/logout", "/api/clave", "/api/visto", "/api/cambios-visto", "/api/errores", "/api/mapa") \
             and not ruta.startswith(("/api/push/", "/api/sesiones/", "/api/piedritas/", "/api/yo/", "/api/firmas/", "/api/capsulas")):
         return jsonify(error="Tu cuenta es de solo lectura."), 403
     return None
@@ -1444,7 +1447,7 @@ _VERSIONADO = re.compile(r"/(?:fonts/[\w.-]+|[\w-]+\.(?:png|svg|webp))")
 
 
 def _version() -> str:
-    h = hashlib.sha256(MUNDO.encode())
+    h = hashlib.sha256()
     for raiz, _, archivos in sorted(os.walk(ESTATICOS)):
         for nombre in sorted(archivos):
             ruta = os.path.join(raiz, nombre)
@@ -1461,6 +1464,31 @@ def _version() -> str:
 
 
 VERSION = _version()
+
+
+@lru_cache(maxsize=16)
+def _version_de(version: str, mapa: str) -> str:
+    return version if mapa == "valle" else hashlib.sha256(f"{version} {mapa}".encode()).hexdigest()[:12]
+
+
+def version_de(mapa: str) -> str:
+    """(656) El `?v=` de cada mapa. Con él, la página de un mapa y todo lo que pide tienen su propia dirección: una caché no puede dar la foto del otro."""
+    return _version_de(VERSION, mapa)
+
+
+def mapa_pedido() -> str:
+    """(656) De qué mapa es lo que se pide. Un recurso lo lleva en su dirección (`?v=`); una página, `?mundo=` si se está probando en esa pestaña, si no lo que
+    eligió el aparato (la cookie) y, si no eligió o trae otra cosa, el de la familia."""
+    v = request.args.get("v")
+    if v:
+        for m in MAPAS:
+            if v == version_de(m):
+                return m
+    g.segun_cookie = True  # y la respuesta lo dice (`Vary`, en `cabeceras`)
+    pedidos = (request.args.get("mundo"), request.cookies.get(COOKIE_MAPA))
+    return next((p for p in pedidos if p is not None and p in MAPAS), MUNDO)
+
+
 def _leer_version_git(v: str) -> str:
     """El commit desplegado (README, «Actualizar»): solo hex de 4 a 40; cualquier otra cosa (o nada) queda vacía."""
     v = v.strip()
@@ -1476,20 +1504,20 @@ _TEXTO_CACHE: dict[tuple[str, str], str] = {}
 _GZ_CACHE: dict[tuple[str, str], bytes] = {}
 
 
-def _cuerpo(nombre: str, patron: re.Pattern[str] | None) -> bytes:
+def _cuerpo(nombre: str, patron: re.Pattern[str] | None, mapa: str) -> bytes:
     if nombre.endswith(".bin"):  # (650) las mallas de un mapa: van tal cual
         with open(os.path.join(ESTATICOS, nombre), "rb") as f:
             return f.read()
-    return _texto_servido(nombre, patron).encode()
+    return _texto_servido(nombre, patron, mapa).encode()
 
 
-def _texto_servido(nombre: str, patron: re.Pattern[str] | None) -> str:
-    clave = (VERSION, nombre)
+def _texto_servido(nombre: str, patron: re.Pattern[str] | None, mapa: str = MUNDO) -> str:
+    clave = (version_de(mapa), nombre)
     if clave not in _TEXTO_CACHE:
         fuente = "styles.css" if nombre in ("inicio.css", "entrada.css") else nombre
         with open(os.path.join(ESTATICOS, fuente), encoding="utf-8") as f:
             texto = f.read()
-        medidas = os.path.join(ESTATICOS, MUNDO, "medidas.css")  # (656) lo que en ese mapa mide otra cosa, porque sale de su foto
+        medidas = os.path.join(ESTATICOS, mapa, "medidas.css")  # (656) lo que en ese mapa mide otra cosa, porque sale de su foto
         if fuente == "styles.css" and os.path.isfile(medidas):
             with open(medidas, encoding="utf-8") as f:
                 texto = texto.replace(":root { --fin-estilos: 1; }", f.read() + ":root { --fin-estilos: 1; }")
@@ -1501,11 +1529,11 @@ def _texto_servido(nombre: str, patron: re.Pattern[str] | None) -> str:
                 with open(os.path.join(ESTATICOS, n), encoding="utf-8") as f:
                     piezas.append(f.read())
             texto = recorte.estilos_entrada(texto, "\n".join(piezas))
-        elif nombre.endswith(".html") and MUNDO != "valle":  # efectos.js lo lee antes de pintar: qué valle en 3D se baja
-            texto = texto.replace("<html ", f'<html data-mundo="{MUNDO}" ', 1)
+        elif nombre.endswith(".html") and mapa != "valle":  # efectos.js lo lee antes de pintar: qué valle en 3D se baja
+            texto = texto.replace("<html ", f'<html data-mundo="{mapa}" ', 1)
         # Los dibujos no contienen importaciones. Sus referencias internas
         # (#id) y sus trazos se conservan sin ninguna transformación.
-        _TEXTO_CACHE[clave] = texto if patron is None else patron.sub(rf"\1?v={VERSION}\2", recorte.sin_comentarios(texto, nombre))
+        _TEXTO_CACHE[clave] = texto if patron is None else patron.sub(rf"\1?v={clave[0]}\2", recorte.sin_comentarios(texto, nombre))
     return _TEXTO_CACHE[clave]
 
 
@@ -1513,16 +1541,18 @@ def _servir_versionado(nombre: str, tipo: str, patron: re.Pattern[str] | None, c
     # Un acierto de la caché comprimida no necesita volver a convertir
     # todo el texto a UTF-8 ni construir una primera respuesta sin comprimir.
     comprimido = request.accept_encodings["gzip"] > 0
-    etag = f"{VERSION}-{nombre}"
+    mapa = mapa_pedido()
+    version = version_de(mapa)
+    etag = f"{version}-{nombre}"
     if comprimido:
-        clave = (VERSION, nombre)
+        clave = (version, nombre)
         if clave not in _GZ_CACHE:
-            _GZ_CACHE[clave] = gzip.compress(_cuerpo(nombre, patron), compresslevel=9, mtime=0)
+            _GZ_CACHE[clave] = gzip.compress(_cuerpo(nombre, patron, mapa), compresslevel=9, mtime=0)
         resp = Response(_GZ_CACHE[clave], mimetype=tipo)
         resp.headers["Content-Encoding"] = "gzip"
         etag += "-gz"
     else:
-        resp = Response(_cuerpo(nombre, patron), mimetype=tipo)
+        resp = Response(_cuerpo(nombre, patron, mapa), mimetype=tipo)
     resp.headers["Cache-Control"] = cache
     resp.vary.add("Accept-Encoding")
     resp.set_etag(etag)
@@ -1533,12 +1563,29 @@ def _servir_versionado(nombre: str, tipo: str, patron: re.Pattern[str] | None, c
 
 def _cache_recurso() -> str:
     # Con la versión vigente en la URL el contenido no cambia nunca; sin ella, se revalida.
-    return "public, max-age=31536000, immutable" if request.args.get("v") == VERSION else "no-cache"
+    return "public, max-age=31536000, immutable" if _vigente() else "no-cache"
+
+
+def _vigente() -> bool:
+    return request.args.get("v") in [version_de(m) for m in MAPAS]
 
 
 @app.get("/")
 def inicio() -> Response:
     return _servir_versionado("index.html", "text/html", _REF_HTML, "no-cache")
+
+
+@app.post("/api/mapa")
+def elegir_mapa() -> Any:
+    """(656) Qué mapa se ve en este aparato. La respuesta solo pone la cookie: ni la base ni la auditoría se enteran. La pone el servidor porque Safari borra a
+    los siete días las que escribe la página."""
+    cuerpo: Any = request.get_json(silent=True)
+    mapa = cuerpo.get("mapa") if isinstance(cuerpo, dict) else None
+    if mapa not in MAPAS:
+        return jsonify(error="Ese mapa no existe."), 400
+    resp = jsonify(mapa=mapa, version=version_de(mapa))
+    resp.set_cookie(COOKIE_MAPA, mapa, max_age=400 * 86400, path="/", secure=True, httponly=True, samesite="Lax")
+    return resp
 
 
 @app.get("/<nombre>.js")
@@ -4361,13 +4408,13 @@ def cabeceras(resp: Response) -> Response:
     resp.headers["Referrer-Policy"] = "no-referrer"
     resp.headers["Cross-Origin-Opener-Policy"] = "same-origin"
     resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
-    if request.args.get("v") == VERSION and resp.status_code == 200 and _VERSIONADO.fullmatch(request.path):
+    if _vigente() and resp.status_code == 200 and _VERSIONADO.fullmatch(request.path):
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     elif request.path in {"/", "/login"}:
         resp.headers["Cache-Control"] = "no-store"
     elif "Cache-Control" not in resp.headers:
         resp.headers["Cache-Control"] = "no-store" if request.path.startswith("/api/") else "no-cache"
-    if request.path == "/" or request.path.startswith("/api/"):
+    if request.path == "/" or request.path.startswith("/api/") or g.get("segun_cookie"):
         resp.vary.add("Cookie")
     return resp
 

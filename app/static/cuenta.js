@@ -18,6 +18,7 @@ import { abrirMontana, etiquetaMontana } from './bautizo.js';
 import { avatar, ico } from './iconos.js';
 import { OSITOS } from './ositos-familia.js';
 import { osito } from './ositos.js';
+import { MAPAS } from './mapa.js';
 import { fijarValleSiguePrecio, valleSiguePrecio } from './montana.js';
 import { avisar } from './avisar.js';
 import { $, R, S, ajustarRol, api, vozLibro } from './estado.js';
@@ -348,7 +349,32 @@ function etiquetaEfectos() {
   etiquetaSolas();
 }
 /** (441) Lo que se elige se aplica al momento: en el monitor, el valle se ve detrás del panel. */
+const suya = (n) => { const u = new URL(n, import.meta.url); u.search = new URL(import.meta.url).search; return u.href; };
+/** (656) El mapa de este aparato: una tarjeta por cada uno de la lista, con su foto. */
+function etiquetaMapa(cual = document.documentElement.dataset.mapa ?? 'valle') {
+  const caja = $('dc-mapa').lastElementChild;
+  if (!caja.childElementCount) {
+    for (const { id, nombre } of MAPAS) {
+      const b = document.createElement('button'), foto = document.createElement('i'), t = document.createElement('span');
+      Object.assign(b, { type: 'button' }).dataset.op = id;
+      foto.setAttribute('aria-hidden', 'true');
+      foto.style.backgroundImage = `url("${suya(`./mapa-${id}.webp`)}")`;
+      t.textContent = nombre;
+      b.append(foto, t);
+      caja.append(b);
+    }
+  }
+  opcion('dc-mapa', `Mapa: ${MAPAS.find((m) => m.id === cual)?.nombre}`, cual);
+}
+async function eligeMapa(cual) {
+  if ($('dc-mapa').querySelector('[aria-pressed="true"]')?.dataset.op === cual) return;
+  etiquetaMapa(cual);
+  dCuenta.close();
+  const si = await import(suya('./nubes.js')).then((m) => m.cambiaMapa(cual), () => { avisar('No se pudo cambiar de mapa. Revisa la conexión.', null, true); return false; });
+  if (!si) etiquetaMapa();
+}
 const ELIGE = {
+  mapa: eligeMapa,
   tema: (v) => { fundirTema(); window.libroTema?.fijar(v); etiquetaTema(); },
   efectos: (v) => { window.libroEfectos?.fijar(v); etiquetaEfectos(); },
   letra: (v) => { window.libroAcc?.fijarLetra(v); etiquetasAccesibilidad(); },
@@ -366,7 +392,7 @@ for (const e of ['pointerenter', 'pointerdown', 'focus']) $('cuenta-btn').addEve
 $('cuenta-btn').addEventListener('click', () => {
   grupo = filaGrupo = filaQueAbrio = null;
   $('dc-busca').value = '';
-  etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada();
+  etiquetaMapa(); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada();
   $('dc-pestanas').textContent = etiquetaModo();
   $('dc-cumple').textContent = etiquetaCumple();
   etiquetaOsito();

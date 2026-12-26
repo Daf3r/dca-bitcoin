@@ -136,6 +136,18 @@
     raiz.dataset.mapa = cual; // para los estilos: su montaña no empieza donde la del valle
     return MAPAS[cual];
   })();
+  /** (656) El mapa al que se acaba de cambiar en esta pestaña, o nada. La página se pinta ya con las nubes cerradas; las abre nubes.js. */
+  const cambio = (() => {
+    try {
+      const [cual, hace] = (sessionStorage.getItem('libro.cambio') ?? '').split(' ');
+      sessionStorage.removeItem('libro.cambio');
+      return cual && Date.now() - Number(hace) < 20_000 ? cual : '';
+    } catch { return ''; }
+  })();
+  if (cambio && raiz.dataset.efectos !== 'ninguno') {
+    raiz.style.setProperty('--nb-fase', `${-(Date.now() % 10_000)}ms`);
+    raiz.dataset.nubes = 'cerradas';
+  }
   /** El módulo del valle en 3D (`montar`), con la versión de quien lo pide. @param {string} de su `import.meta.url` */
   function moduloDelValle(de) {
     const url = new URL(`./${mapa?.valle ?? 'valle-3d'}.js`, de);
@@ -169,7 +181,7 @@
       Promise.allSettled(entradas.map(a => a.finished)).then(fin);
     });
   }
-  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, sinTarjeta: () => hay === false, valleElegido, enTresD, conFoto, moduloDelValle };
+  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, sinTarjeta: () => hay === false, valleElegido, enTresD, conFoto, cambio, moduloDelValle };
 
   // Pausar lo que no se ve.
   const alVisibilidad = () => {
