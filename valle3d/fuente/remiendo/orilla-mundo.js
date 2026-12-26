@@ -2,8 +2,8 @@
 // flotaban las hojas grandes de las ninfas. Toma el lugar de ../orilla-mundo.js.
 import * as T from 'three';
 import { mezcla } from '../util.js';
-import { ARBOLES } from './arboles-orilla.js';
 import { botonGrande, carreteDeLuz, hebra, ORO } from './hilo-suelto.js';
+import { ARBOLES } from './orilla-lugares.js';
 
 const { PI } = Math;
 export const plantaDe = (lugar, cual) => ARBOLES[lugar]?.[cual] ?? null;

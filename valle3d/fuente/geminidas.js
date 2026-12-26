@@ -5,6 +5,7 @@ import { arma } from './enseres.js';
 import { entre as funde } from './camina.js';
 import { halos } from './camino.js';
 import { TOMA as V } from './gestos.js';
+import { BAJADA } from './mundo.js';
 import { altura, enLargo, largos } from './terreno.js';
 import { sombras } from './vida.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
@@ -76,7 +77,7 @@ export function fugaces() {
 
 // ── La manta del prado ──
 /** Quién baja, dónde se acuesta (desde el centro de la manta) y hacia dónde le quedan los pies: las cabezas, juntas. */
-const TRES = [['camisita', -3.15, 0.55, -0.3], ['guia', 0, 0.7, 0], ['chiquitin', 2.95, 0.5, 0.32]], BAJA = 14, SUBE = 19, TURNO = [2.2, 1.3], ECHA = 1.04, TALLA = 0.585;
+const TRES = [['camisita', -3.15, 0.55, -0.3], ['guia', 0, 0.7, 0], ['chiquitin', 2.95, 0.5, 0.32]], BAJA = 14 * BAJADA, SUBE = 19 * BAJADA, TURNO = [2.2 * BAJADA, 1.3 * BAJADA], ECHA = 1.04, TALLA = 0.585;
 const ROLLO = ['#3f86a8', '#c4622a', '#5a9a68'];
 
 /** La manta de cuadros, un rollo de almohada para cada uno, el termo con sus tazas y un farolito rojo: con luz roja las estrellas se siguen viendo. */

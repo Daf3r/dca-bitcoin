@@ -15,10 +15,10 @@ const enSuSitio = (m, v, o, f) => {
   const { x, z, ry = 0, d = 4.6 } = o, en = { x, y: o.y ?? altura(x, z + (d / 2) * cos(ry)) + 0.02, z, ry };
   m.en(en, () => v.en(en, f));
 };
-/** Lo que toda casa les debe a los demás: su puerta, su alero, la altura de su techo (para el gato) y quién vive ahí. `Z`: la pared del frente. */
-function vecindario(m, { w, d, h, ry = 0, puertaEn = 0, pc = MAD, vive, techo = h }, Z, marco, enArco = true) {
+/** Lo que toda casa les debe a los demás: su puerta, su alero (`alero`, si no es recto), la altura de su techo (para el gato) y quién vive ahí. `Z`: la pared del frente. */
+function vecindario(m, { w, d, h, ry = 0, puertaEn = 0, pc = MAD, vive, techo = h, alero }, Z, marco, enArco = true) {
   const punto = (a, b, c) => new T.Vector3(a, b, c).applyMatrix4(m.m).toArray(), za = d / 2 + 0.62;
-  ALEROS.push([punto(-w / 2 - 0.4, h - 0.46, za), punto(w / 2 + 0.4, h - 0.46, za)]);
+  for (const [p, q] of alero ?? [[[-w / 2 - 0.4, h - 0.46, za], [w / 2 + 0.4, h - 0.46, za]]]) ALEROS.push([punto(...p), punto(...q)]);
   PUERTAS.push([...punto(puertaEn, 1.42, Z + 0.2), ry]);
   if (vive) TECHOS[vive] = { cumbre: punto(0, techo, 0)[1], cuesta: 0.12 };
   const de = m.partes.length;
@@ -69,7 +69,8 @@ export function casaDeRama(m, v, o) {
     m.bloque(3.9, 3.2, d / 2 - 0.3, '#a5764a', { y: 0.95, z: -d / 4 - 0.15, r: 0.06 }).bloque(4.3, 0.2, d / 2 + 0.2, '#6f9c44', { y: 2.66, z: -d / 4 - 0.2, rx: -0.12, r: 0.06 });
     ventana(m, v, 0, 1.5, -d / 2 - 0.02, 0.8, 0.8, PALO, { ry: PI });
     for (const x of [-1.35, -0.8, 0.8, 1.35]) m.caja(0.06, 2.4, 0.05, '#83592f', { x, y: 1.3, z: -d / 2 - 0.01 });
-    vecindario(m, { ...o, w, d, h: 2.7 }, 1.98, '#8a674c');
+    const borde = (g) => [sin(g) * 2.52, 2.56, 0.3 + cos(g) * 2.52]; // (669) el alero es redondo: las luces de una fiesta lo siguen por el frente, en tres tramos
+    vecindario(m, { ...o, w, d, h: 2.7, alero: [-1.2, -0.4, 0.4].map((g) => [borde(g), borde(g + 0.8)]) }, 1.98, '#8a674c');
     m.cil(2.5, 2.3, 0.26, '#a5764a', { y: 5.2, n: 14 }).cil(1.7, 1.62, 2, '#e9d3a4', { y: 6.3, n: 14 });
     for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; m.caja(0.1, 0.9, 0.1, PALO, { x: cos(a) * 2.35, y: 5.7, z: sin(a) * 2.35 }); }
     m.pon(new T.TorusGeometry(2.35, 0.07, 5, 24).rotateX(1.571), '#e9c98b', { y: 6.1 });

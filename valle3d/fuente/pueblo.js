@@ -454,7 +454,7 @@ export function pueblo() {
     for (const s of [-1, 1]) m.bloque(0.12, 0.62, 0.62, '#22323f', { x: s * 0.9, y: 0.31, z: -0.02, r: 0.03 }).bloque(0.1, 1.0, 0.1, '#22323f', { x: s * 0.9, y: 0.92, z: -0.42, rx: -0.16, r: 0.03 });
   });
   bici(m, -24.1, 97.0, 0.12);
-  adornaPlaza(m, v, hal);
+  adornaPlaza(m, v, hal, h);
   const deEscuela = viste('escuela', [m], () => escuela(m, v, hal, { tejado, maceta }));
   // Macetas y matas a la orilla de la plaza.
   for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [-41.8, 94.6, 0.8]]) maceta(m, x, PISO, z, s, az);

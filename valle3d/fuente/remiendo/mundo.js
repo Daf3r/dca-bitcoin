@@ -9,11 +9,11 @@ export const prepara = () => trae('remiendo');
 export const CABLE_ARRIBA = [72.8, 29.8];
 /** La falda de la capa sube más que la ladera de siempre: las torres levantan más el cable, y el andén de arriba va sobre sus patas. Con la segunda más alta el cable hacía un pico y la cabina daba un tirón (los_paseos.mjs). */
 export const POSTES = [[0.41, 9.1], [0.73, 9]], ALTO_ANDEN = 5.2, ALTO_ABAJO = 3;
-export const ROTULOS = { c100k: [5.4, 7.2], c1M: [-0.3, 10.4], b1M: [0, 3], cima: [-4.4, 5.4] };
+export const ROTULOS = { c100k: [5.4, 7.2], c1M: [-0.9, 13.1], b1M: [0, 3], cima: [-4.4, 5.4] };
 /** 1M, encima de su bandera, que a los lados están la mano y «Tú»; 100k, a la derecha de la suya. El tercero dice por dónde se toma la cifra, para que una larga («100 BTC») no pise la bandera. En un teléfono, la cumbre va cerca de su bandera. */
 export const acomodaRotulo = (k, q, an, en) => {
-  if (k === 'c1M' && an < 380) { const [x, y] = en(3.4, 11.6); return [Math.min(an - 40, x + 3), y, '0%']; } // en lo más angosto, a la derecha, que encima no deja sitio a «Tú»
-  if (k === 'c1M') { const [x, y] = en(-0.3, 10.4); return [Math.min(an - 26, x), y - 9, '-50%']; }
+  if (k === 'c1M' && an < 380) { const [x, y] = en(2.2, 12.2); return [Math.min(an - 40, x + 3), y, '0%']; } // en lo más angosto, a la derecha, que encima no deja sitio a «Tú»
+  if (k === 'c1M') { const [x, y] = en(-0.9, 13.1); return [Math.min(an - 26, x), y - 9, '-50%']; }
   if (k === 'c100k') { const [x, y] = en(an < 600 ? 5.4 : 8.3, 7.2); return [x + 7, y, '0%']; }
   return an < 600 && k === 'cima' ? en(-3.4, 6.4) : q;
 };
@@ -23,7 +23,7 @@ export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], 
   // (663) Desde los 72 m el camino va sobre la tela o un puente: cada letrero tiene ahí su sitio. Que pise firme, se vea entero y no tape a nadie lo comprueba tests/la_subida.mjs.
   cuida: true, raiz: 0.3, // la pata llega solo hasta lo que pisa: por debajo de una pasarela se vería colgando
   sobre: [
-    [71.2, -3.3, -0.91], [77.5, 1.6, 0.22], [83.1, 1.5, 0.25], [85.9, -1.6, 0.11], [90.1, 1.7, 0.13], [92.9, -2.1, -1.08], [99.9, -1.8, -0.34], [104.8, 3.3, 0.51], [107.6, -2.8, 0.14],
+    [71.2, -3.3, -0.91], [77.5, 1.6, 0.22], [83.1, 1.5, 0.25], [85.9, -1.6, 0.11], [90.1, 1.7, 0.13], [92.9, -2.1, -1.08], [100.6, -2.8, 0.05], [104.8, 3.3, 0.51], [107.6, -2.8, 0.14],
     [123.7, -2.8, 0.01], [133.5, -3.3, -0.13], [138.1, -1.45, 0.12], [150, -1.5, 0.24], [158.4, -1.8, 0.09], [167.1, -2.8, 0.19], [170.3, -2.8, -0.13], [174.8, -1.5, 0.29], [184.3, -1.7, 0.03], [187.1, 1.5, 0.12], [198.3, -1.5, 0.24],
     [201.8, 1.5, 0.12], [208.8, 1.5, 0.09], [213.7, -1.8, -0.01], [251.1, -1.9, -0.17], [257.4, -1.45, 0.12], [265.5, -1.4, 0.11], [271.4, -1.4, 0.11], [277, -2.4, 0.78], [280.2, 1.5, 0.12], [286.5, -1.6, 0.3], [293.8, 1.9, -0.26], [306.5, 2.1, 0.02], [312.4, 1.5, -0.23], [315.6, -1.9, 0],
     [319.4, -1.5, 0.13], [322.9, -1.5, -0.26],
@@ -38,6 +38,8 @@ export const AHORRA = true;
 export const RUTA_GLOBO = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 65], [-41, 54], [-29, 50], [-16, 52], [-5, 62], [3, 75], [3, 90], [-3, 98.6]];
 /** El rey es más alto que la montaña de siempre: un poco más de cielo, para que su bandera no quede cortada (en 1920 × 1080, con la barra de abajo). */
 export const ENCUADRE = 924;
+/** (666) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 331 m, contra 178 del valle. */
+export const BAJADA = 1.86;
 export const CUMBRE = { p: [21.7, 51.5, 76], o: [23.3, 51.3, 8], fov: 27 };
 export const GIRO = (L) => [[0, -0.12], [60, -0.1], [120, 0.1], [180, 0.2], [L, -0.1]], PRISA = 1.5;
 export const VISTAS = { escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-32.2, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
@@ -80,3 +82,7 @@ export const SUELO = {
 /** El huerto de la abuela, en el prado de este lado del camino: en el sitio de siempre pasa la calle. Y por dónde se llega a él desde la plaza (camina.js). */
 export const HUERTO = { x: -2.2, z: 97.2, ry: 0.04, an: 6, al: 4.8, claro: 4 }, MIRADOR_HUERTO = { p: [3, 9, 120], o: [-2.4, 2, 98], fov: 27 };
 export const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3 && z > 93 && z < 102, x: -16, z: 105.9, sigue: [[-10, 106], [-4.4, 104.8], [-0.1, 103.2]] };
+/** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
+export const SE_SIENTAN = ['osezna'];
+/** (668) Desde la calle, un gemelo quedaba a medias en la rendija entre dos torres: los dos se juntan un poco. Y a la florista, en el teléfono, la tapaba el globo de los caballitos. */
+export const VECINDAD = { gemelo: -37.8, gemela: -35.7, florista: 0.35 };

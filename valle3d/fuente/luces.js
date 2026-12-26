@@ -97,7 +97,7 @@ export function luces(osos, estorbos = () => []) {
     /** ¿Anda por la plaza? */
     get fuera() { return Boolean(va); },
     /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. */
-    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [] } = {}) {
+    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], prendidos = null } = {}) {
       const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05, antes = corte;
       corte = Boolean(m.apagon);
       if (corte !== antes) tCorte = deUna || !vivo ? 99 : 0; else tCorte += dt;
@@ -106,6 +106,7 @@ export function luces(osos, estorbos = () => []) {
       hay = corte ? SE_VA(tCorte) : paso(0, 5, tCorte);
       for (const k of ['ventanas', 'maestra', 'horno']) hoy[k] = deUna ? m[k] : hoy[k] + tope(m[k] - hoy[k], -dt / 6, dt / 6);
       // Si ya es de noche cuando se abre, los faroles están puestos. Si está oscureciendo, sale él.
+      if (prendidos) quien ??= osos.suma('farolero', { alto: 3.2 });
       if (m.ronda !== undefined && !va) { quien ??= osos.suma('farolero', { alto: 3.2 }); va = traza(); }
       if (m.ronda !== undefined) t = m.ronda;
       else if (va && (!puede || deUna)) { va = null; quien.obj.visible = false; hecha = true; avisa?.(false); }
@@ -150,9 +151,13 @@ export function luces(osos, estorbos = () => []) {
         quien.hace = () => hace(t);
         let s = 0;
         RONDA.forEach((_, k) => { s += va[k].dura; prende[k] = paso(s + SUBE - 0.1, s + SUBE + 0.7, t); s += PARA; });
+      } else if (prendidos) { // (666) los prende alguien de la plaza, uno por uno
+        RONDA.forEach((_, k) => { prende[k] = prendidos[k]; });
+        hecha = true;
       } else RONDA.forEach((_, k) => { const v = corte && !hecha ? (deUna ? (m.apagon * 6.5 > k + 0.5 ? 1 : 0) : Math.min(prende[k], hay)) : m.faroles && (hecha || !m.sale || !puede || deUna) ? 1 : 0; prende[k] = deUna || (corte && !hecha) || !noche ? v : prende[k] + tope(v - prende[k], -dt / 2, dt / 2); });
-      luz.visible = Boolean(va);
-      if (va) { quien.suelto.getWorldPosition(luz.position); luz.position.y -= quien.alto * 0.24; }
+      const conEllos = Boolean(prendidos && quien?.obj.visible);
+      luz.visible = Boolean(va) || conEllos;
+      if (va || conEllos) { quien.suelto.getWorldPosition(luz.position); luz.position.y -= quien.alto * 0.24; }
       RECIEN.t = 99;
       if (corte && va) { let s = 0; for (let k = 0; k < RONDA.length; k++) { s += va[k].dura; if (t > s + SUBE) RECIEN.t = t - s - SUBE; s += PARA; } }
       if (corte || tCorte < 6) {

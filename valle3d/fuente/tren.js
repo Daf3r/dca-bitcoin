@@ -75,14 +75,15 @@ export function viaducto() {
 function ruedas(m, xs, r, c = '#2a2f3a') {
   for (const x of xs) for (const l of [-1, 1]) m.cil(r, r, 0.12, c, { x, y: r, z: 0.56 * l, rx: Math.PI / 2, n: 18 }).cil(r * 0.62, r * 0.62, 0.05, '#e0452f', { x, y: r, z: 0.64 * l, rx: Math.PI / 2, n: 16 }).cil(r * 0.2, r * 0.2, 0.06, '#ffce5a', { x, y: r, z: 0.67 * l, rx: Math.PI / 2, n: 10 });
 }
-export function maquina() {
-  const m = new Modelo('tren'), v = new Modelo(), A = '#1d5f6e', AO = '#17303d', R = '#e0452f', O = '#ffce5a';
+/** `suelta`: con la chimenea en su propia pieza, para que un día llegue torcida (666). */
+export function maquina(suelta = false) {
+  const m = new Modelo('tren'), c = suelta ? new Modelo('tren') : m, v = new Modelo(), A = '#1d5f6e', AO = '#17303d', R = '#e0452f', O = '#ffce5a';
   ruedas(m, [-1.35, -0.45], 0.44);
   ruedas(m, [0.55, 1.2], 0.3);
   m.bloque(4.1, 0.26, 1.15, AO, { y: 0.66, r: 0.05 });
   m.cil(0.6, 0.6, 2.45, A, { x: 0.55, y: 1.35, rz: Math.PI / 2, n: 24 }).cil(0.66, 0.66, 0.2, AO, { x: 1.78, y: 1.35, rz: Math.PI / 2, n: 24 }).cil(0.5, 0.42, 0.1, O, { x: 1.92, y: 1.35, rz: -Math.PI / 2, n: 20 });
   for (const x of [-0.15, 0.5, 1.15]) m.cil(0.625, 0.625, 0.09, O, { x, y: 1.35, rz: Math.PI / 2, n: 24 });
-  m.torno([[0.2, 0], [0.17, 0.5], [0.24, 0.62], [0.36, 0.82], [0.36, 0.92], [0.27, 0.92], [0.22, 0.7]], AO, { x: 1.35, y: 1.86, n: 18 });
+  c.torno([[0.2, 0], [0.17, 0.5], [0.24, 0.62], [0.36, 0.82], [0.36, 0.92], [0.27, 0.92], [0.22, 0.7]], AO, suelta ? { y: -0.04, n: 18 } : { x: 1.35, y: 1.86, n: 18 });
   m.torno([[0.28, 0], [0.26, 0.22], [0.13, 0.38], [0, 0.42]], O, { x: 0.55, y: 1.88, n: 16 });
   m.torno([[0.19, 0], [0.18, 0.16], [0.09, 0.26], [0, 0.28]], R, { x: -0.05, y: 1.9, n: 14 });
   m.bloque(1.35, 1.5, 1.35, R, { x: -1.3, y: 1.5, r: 0.07 }).bloque(1.75, 0.14, 1.65, AO, { x: -1.3, y: 2.36, r: 0.06 }).bloque(1.42, 0.12, 1.42, O, { x: -1.3, y: 1.02, r: 0.03 });
@@ -91,7 +92,7 @@ export function maquina() {
   m.pon(new T.CylinderGeometry(0.1, 0.62, 0.7, 4, 1).rotateY(Math.PI / 4).rotateZ(-0.5), R, { x: 2.05, y: 0.4, sz: 1.05, sy: 0.7 });
   m.cil(0.2, 0.2, 0.2, O, { x: 1.95, y: 2.02, rz: Math.PI / 2, n: 14 });
   v.cil(0.15, 0.15, 0.05, '#fff6d8', { x: 2.06, y: 2.02, rz: Math.PI / 2, n: 12 });
-  return [m, v, 4.9];
+  return [m, v, 4.9, c];
 }
 /** Lo ancho de la puerta: que quepa quien baja con todo y sombrero. */
 export const PUERTA_VAGON = 1.28;
@@ -156,19 +157,35 @@ export function tren() {
     atras += piezas.length === 1 ? 2.35 : largo;
   }
   // El humo: copos que se montan unos sobre otros, crecen, se quedan atrás y se deshacen. Su sitio sale del tiempo: no guarda nada.
-  const N = 42, hg = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff' }, { brillo: 'vec3 hu = mix(vec3(.90,.91,.93), vec3(.30,.36,.56), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.80,.76), 4.*uNoche*(1. - uNoche)); outgoingLight = mix(outgoingLight*.9, hu, .5 + .25*normal.y);' }), N), M = new T.Matrix4();
+  const N = 42, hg = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff' }, { brillo: 'vec3 hu = mix(vec3(.90,.91,.93), vec3(.30,.36,.56), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.80,.76), 4.*uNoche*(1. - uNoche)); \n#ifdef USE_COLOR\n hu *= vec3(vColor);\n#endif\n outgoingLight = mix(outgoingLight*.9, hu, .5 + .25*normal.y);' }), N), M = new T.Matrix4(), GRIS = new T.Color();
   hg.frustumCulled = false;
   G.add(hg);
   const PASO = 0.11;
   /** Por dónde va: de 0, cuando asoma por la izquierda de la portada, a 1, en la boca del túnel; null, si no se ve. `falta`, los segundos hasta que asome. */
   const ASOMA = 74;
   /** Lo que hace a esa hora: `s`, por dónde va la máquina; `antes(e)`, por dónde iba hace `e` segundos; `desde`, cuántos lleva de camino. */
-  let hoy = null, alto = null;
+  let hoy = null, alto = null, mal = null;
   const va = (t) => {
+    // (666) La vuelta en que llega con la chimenea torcida: por dónde va, cuánto se tuerce y qué humo echa lo dice quien la endereza (oficios-diez.js).
+    if (mal !== null && G.userData.averia && t >= mal && t < mal + CICLO) { const f = G.userData.averia; return { s: f(t - mal)[0], antes: (e) => f(t - mal - e)[0], desde: t - mal, y: -1, f: (e) => f(t - mal - e) }; }
     const tt = (t + 14) % CICLO, y = alto ? t - alto.R : -1;
     if (y >= 0 && y < ALTO.libre) return { s: viene(y), antes: (e) => viene(y - e), desde: y, y };
     // Mientras hay uno en el andén, el siguiente espera a que la vía quede libre.
     return alto && t >= alto.R && t - tt < alto.R + ALTO.libre ? { s: -99, antes: () => -99, desde: 0, y } : { s: INI + tt * VEL, antes: (e) => INI + (tt - e) * VEL, desde: tt, y };
+  };
+  G.userData.averiaEn = (t) => { mal = t; };
+  /** (666) La chimenea en su propia pieza, y el humo que cambia de color, solo mientras dura la avería; `false` la devuelve a su sitio. */
+  let chimenea = null, entera = null;
+  G.userData.sueltaChimenea = (si = true) => {
+    const cuerpo = G.children[0].children[0];
+    if (si && !chimenea) {
+      const [m, , , c] = maquina(true);
+      entera = cuerpo.geometry; cuerpo.geometry = m.geometria();
+      chimenea = new T.Mesh(c.geometria(), mm); chimenea.position.set(1.35, 1.9, 0); chimenea.castShadow = chimenea.receiveShadow = true; chimenea.layers.mask = cuerpo.layers.mask;
+      G.children[0].add(chimenea);
+      for (let i = 0; i < N; i++) hg.setColorAt(i, GRIS.setScalar(1)); // desde antes, para que el material ya esté listo
+    } else if (!si && chimenea) { G.children[0].remove(chimenea); chimenea.geometry.dispose(); cuerpo.geometry.dispose(); cuerpo.geometry = entera; chimenea = entera = null; }
+    return chimenea;
   };
   G.userData.taller = { piezas, humo: hg, tt: (t) => (t + 14) % CICLO }; // (554) para el ramal de la playa
   G.userData.va = (t) => {
@@ -185,7 +202,8 @@ export function tren() {
   };
   G.userData.vagon = Object.assign(piezas[1][0], { userData: { color: '#e0563a', oscuro: '#8f2f2a' } }); // de donde se bajan
   G.userData.mueve = (t) => {
-    const { s, antes, desde } = va(t), corre = paso(0, 1.2, s - antes(0.4));
+    const { s, antes, desde, f } = va(t), corre = paso(0, 1.2, s - antes(0.4));
+    if (f && chimenea) chimenea.rotation.z = -f(0)[1];
     piezas.forEach(([g, d]) => {
       const q = s - d, p = en(q);
       g.visible = q < BOCA + 2.5 && q > 6;
@@ -194,16 +212,18 @@ export function tren() {
       g.rotation.y = rumbo(q);
     });
     for (let i = 0; i < N; i++) {
-      const k = Math.floor(desde / PASO) - i, edad = desde - k * PASO, vida = edad / (N * PASO), sc = antes(edad) + 1.35, brio = paso(0, 2.2, sc - antes(edad + 0.4) - 1.35);
+      const k = Math.floor(desde / PASO) - i, edad = desde - k * PASO, vida = edad / (N * PASO), [, tu, da, gris] = f ? f(edad) : [0, 0, 0, 1], sc = antes(edad) + 1.35 + 0.95 * Math.sin(tu), brio = f ? da : paso(0, 2.2, sc - antes(edad + 0.4) - 1.35);
+      if (f || hg.instanceColor) hg.setColorAt(i, GRIS.setScalar(gris));
       if (sc > BOCA - 0.8 || k < 0 || sc < 10) {
         hg.setMatrixAt(i, M.makeScale(0, 0, 0));
         continue;
       }
-      const p = en(sc), a = Math.sin(k * 12.9) * 0.5 + 0.5, r = (0.34 + Math.sqrt(vida) * (0.6 + a * 0.42)) * (1 - paso(0.72, 1, vida)) * (0.42 + 0.58 * brio); // parado, apenas resopla
-      M.makeScale(r, r * 0.92, r).setPosition(p.x - vida * 1.1 + (a - 0.5) * 0.7 * vida, VIA + 2.85 + Math.sqrt(vida) * 2.3 + Math.sin(k * 5.1) * 0.35 * vida, p.z + Math.sin(k * 7.7) * 0.5 * vida);
+      const p = en(sc), a = Math.sin(k * 12.9) * 0.5 + 0.5, r = (0.34 + Math.sqrt(vida) * (0.6 + a * 0.42)) * (1 - paso(0.72, 1, vida)) * (f ? 0.08 + 0.92 * brio : 0.42 + 0.58 * brio); // parado, apenas resopla
+      M.makeScale(r, r * 0.92, r).setPosition(p.x - vida * (f ? 3.4 : 1.1) - (f ? 0.95 * Math.sqrt(vida) : 0) + (a - 0.5) * 0.7 * vida, VIA + 2.85 - 0.95 * (1 - Math.cos(tu)) + Math.sqrt(vida) * 2.3 + Math.sin(k * 5.1) * 0.35 * vida, p.z + Math.sin(k * 7.7) * 0.5 * vida);
       hg.setMatrixAt(i, M);
     }
     hg.instanceMatrix.needsUpdate = true;
+    if (hg.instanceColor) hg.instanceColor.needsUpdate = true;
   };
   return G;
 }

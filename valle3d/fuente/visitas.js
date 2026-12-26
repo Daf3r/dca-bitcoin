@@ -6,6 +6,7 @@ import { animal, hoja } from './animales.js';
 import { brillo, halos } from './camino.js';
 import { escondite } from './escondite.js';
 import { mascotas } from './mascotas.js';
+import { AHORRA } from './mundo.js';
 import { mate } from './materiales.js';
 import { PISO } from './pueblo.js';
 import { paloSeco, prado } from './prado.js';
@@ -108,7 +109,7 @@ export function visitas(osos, lleva) {
       for (const [c, s] of claros) s.visible = c === de;
       claros.get(de).position.set(x, altura(x, z), z);
       claros.get(de).scale.setScalar(k);
-      if (!prados.has(e)) { const p = prado(e); p.layers.set(1); G.add(p); prados.set(e, p); }
+      if (!prados.has(e)) { const p = prado(e); p.layers.set(1); p.castShadow = !AHORRA; G.add(p); prados.set(e, p); }
       for (const [c, p] of prados) p.visible = c === e;
       visita.ponLugar(e, lugar, ahora);
       marca.ponLugar(e, [0, 0, 1], ahora);

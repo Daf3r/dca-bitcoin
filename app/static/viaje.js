@@ -1,7 +1,7 @@
 // (472) Viajar por el año, en el Modo ambiental: se elige un día y el valle lo enseña, o se ve un día entero en medio minuto. El día y la hora
 // son prestados (`cielo.js: fijarDia` y `fijarHora`): no se guarda nada, y al cabo de un rato la pantalla vuelve sola a hoy.
 import { momentoEn } from './fechas-3d.js';
-import { MOMENTOS } from './dia-3d.js';
+import { delCalendario, MOMENTOS } from './dia-3d.js';
 import { celebracionesDe, diasDelValle } from './dias-del-valle.js';
 import { sinMovimiento } from './movimiento.js';
 import { DE_DIARIO } from './rockola.js';
@@ -18,12 +18,12 @@ export const enNumero = (f) => Math.round((Date.parse(f) - Date.parse(`${f.slice
 export const relojDe = (h) => { const m = Math.round(h * 60) % 1440, x = Math.floor(m / 60); return `${x % 12 || 12}:${String(m % 60).padStart(2, '0')} ${x < 12 ? 'a. m.' : 'p. m.'}`; };
 
 /** Lo que pasa en la plaza a lo largo de un día: [hora, momento, hasta cuándo], con las reglas de siempre. `plaza` dice qué momento es cada turno (montar.js).
- * @param {string} f @param {(turno: string, navidad: boolean) => string} plaza */
+ * @param {string} f @param {(turno: string, navidad: boolean, mas?: any) => string} plaza */
 export function agendaDe(f, plaza) {
   const navidad = cielo.navidad(f), r = [];
   for (let c = 60; c < 288; c++) {
     // Cada cinco minutos, y las horas como decimales limpios: 5.5 y no 5.499.
-    const h = Math.round((c / 12) * 1000) / 1000, m = plaza(momentoEn(cielo, f, h), navidad);
+    const h = Math.round((c / 12) * 1000) / 1000, m = plaza(momentoEn(cielo, f, h), navidad, delCalendario(f, h));
     if (r.at(-1)?.[1] !== m) r.push([h, m, h]);
     r.at(-1)[2] = h;
   }
@@ -34,7 +34,7 @@ const SE_TURNAN = new Set(['lluvia', 'chubasco', 'posada', 'cuentos', 'obra', 'e
 /**
  * (603) La foto del día de una fecha: a qué hora la tomó (`h`), qué pasaba en la plaza (`m`) y en qué segundo del valle (`t`). Si ese día hubo
  * algo especial, es eso; si no, cada día un rato distinto.
- * @param {string} f @param {(turno: string, navidad: boolean) => string} plaza
+ * @param {string} f @param {(turno: string, navidad: boolean, mas?: any) => string} plaza
  */
 export function fotoDe(f, plaza) {
   const n = Math.round(Date.parse(f) / 864e5), l = agendaDe(f, plaza).filter(([, m]) => !SIN_FOTO.has(m)), raras = l.filter(([, m]) => !DE_DIARIO.has(m) && !SE_TURNAN.has(m)), de = raras.length ? raras : l;
@@ -43,7 +43,7 @@ export function fotoDe(f, plaza) {
   return { h: Math.round((desde + (hasta - desde) * (0.3 + 0.08 * (n % 6))) * 100) / 100, m, t: 60 + ((n * 11) % 47) };
 }
 /** Los días del año en que pasa algo que no pasa casi nunca: { fecha: [hora, momento, título] }. Con el dibujo, los del almanaque.
- * @param {number} anio @param {((turno: string, navidad: boolean) => string) | null} plaza */
+ * @param {number} anio @param {((turno: string, navidad: boolean, mas?: any) => string) | null} plaza */
 export function especialesDe(anio, plaza) {
   /** @type {Map<string, [number, string, string]>} */
   const r = new Map();
@@ -54,7 +54,7 @@ export function especialesDe(anio, plaza) {
   const dias = [], veces = {};
   for (let n = 1; n <= diasDelAnio(anio); n++) {
     const f = enFecha(anio, n), navidad = cielo.navidad(f), l = [];
-    for (let h = 5; h < 24; h += 0.5) { const m = plaza(momentoEn(cielo, f, h), navidad); if (m && !l.some((x) => x[1] === m)) l.push([h, m]); }
+    for (let h = 5; h < 24; h += 0.5) { const m = plaza(momentoEn(cielo, f, h), navidad, delCalendario(f, h)); if (m && !l.some((x) => x[1] === m)) l.push([h, m]); }
     for (const [, m] of l) veces[m] = (veces[m] ?? 0) + 1;
     dias.push([f, l]);
   }

@@ -1,7 +1,9 @@
 // (652) Lo que pesa cada mundo en la portada, al lado del valle de siempre: llamadas y triángulos (un cuadro entero, con sus sombras y su reflejo), lo que ocupan las formas
 // y lo que tarda en armarse, a 1920, 390 y 844 × 390, en un día corriente, en las fiestas con el pueblo lleno y con lluvia. El tope son 320 llamadas.
 //   node peso-mundo.mjs [mundo…]      sin nombres, el de siempre y todos los demás
-//   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en tres fechas y dos pantallas: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
+//   UNO=1 node peso-mundo.mjs [mundo…]    (667) y además cada lugar de la orilla, uno por uno
+//   DIA=uvas,meta node peso-mundo.mjs [mundo…]   solo los días que lleven eso en el nombre
+//   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en cinco fechas y dos pantallas, la portada y la maqueta: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -19,17 +21,23 @@ const DIAS = {
   noche: { hora: 'noche', dia: { hoy: '2027-06-10', turno: '' } },
   Nochebuena: { hora: 'noche', dia: { hoy: '2026-12-24', turno: '', navidad: true, gala: 'navidad' } },
   'Nochebuena, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-12-24', turno: 'nb-cena', navidad: true, gala: 'navidad', pueblo: lleno } },
+  'las doce uvas, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-12-31', turno: 'f31-espera', navidad: true, gala: 'navidad', pueblo: lleno } },
+  'una meta, pueblo lleno': { hora: 'dia', dia: { hoy: '2027-06-10', turno: '', meta: 'principal', pueblo: lleno } },
   'agosto, pueblo lleno': { hora: 'dia', dia: { hoy: '2026-08-05', turno: 'ag-plaza', gala: 'agosto', pueblo: lleno } },
   'farolitos, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-09-14', turno: 'p14-farolitos', gala: 'patria', pueblo: lleno } },
   'difuntos, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-11-01', turno: 'calabiuza', gala: 'difuntos', pueblo: lleno } },
   'pueblo lleno y lluvia': { hora: 'dia', dia: { hoy: '2027-06-10', turno: '', pueblo: lleno, tiempo: { lluvia: 1, gris: 1, charcos: 0.5 } } },
 };
-if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'agosto, pueblo lleno'].includes(k)) delete DIAS[k];
+if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'agosto, pueblo lleno', 'las doce uvas, pueblo lleno', 'una meta, pueblo lleno'].includes(k)) delete DIAS[k];
+if (process.env.DIA) for (const k of Object.keys(DIAS)) if (!process.env.DIA.split(',').some((q) => k.includes(q))) delete DIAS[k];
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
+import { LUGARES as HAY } from './lago.js';
 import { montar } from './montar.js';
 let hasta = -9;
-const LUGARES = ['faro', 'molino', 'embarcadero', 'arco', 'garzas', 'vado', 'escalinata', 'ninfas'].map((id) => { const ancho = id === 'arco' || id === 'escalinata' ? 36 : 18; hasta += ancho; return { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: hasta - ancho / 2, hecho: false }; });
+// Primero los que hay en todos los mapas y después los propios de este, con «Tú» en lo suyo.
+const DE_TODOS = ['faro', 'molino', 'embarcadero', 'arco', 'garzas', 'vado', 'escalinata', 'ninfas'], PROPIOS = Object.keys(HAY).filter((id) => id !== 'prado' && !DE_TODOS.includes(id));
+const LUGARES = [...DE_TODOS, ...PROPIOS].map((id) => { const ancho = ['arco', 'escalinata', 'dedal', 'puntada'].includes(id) ? 36 : 18; hasta += ancho; return { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: hasta - ancho / 2, hecho: false }; });
 window.mide = async (an, al, ligero, { solo, ...op }) => {
   const c = document.createElement('canvas'), formas = new Set(); let e, tarda = performance.now(); document.body.replaceChildren(c); c.style.cssText = 'width:' + an + 'px;height:' + al + 'px';
   const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, foto: !solo, alArmar: (a) => { e = a.e; }, ...op });
@@ -38,12 +46,12 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
   // Con «foto», cada cuadro lleva de una vez lo que la app reparte entre varios: el espejo del agua, las sombras y la escena. Es lo más caro que puede salir.
   for (let i = 0; i < 3 && !solo; i++) { v.cuadro({ t: 40 + i }); calls = Math.max(calls, v.info.calls); triangles = Math.max(triangles, v.info.triangles); }
   // (664) Y desde la otra orilla, lugar por lugar, y sobre la mesa: lo que más pese de cada una.
-  const otros = { orilla: [0, 0, ''], maqueta: [0, 0, ''], tele: [0, 0, ''], compra: [0, 0, ''] }, anota = (k, n) => { const [a, b, c] = otros[k]; otros[k] = [Math.max(a, v.info.calls), Math.max(b, v.info.triangles), v.info.triangles > b ? n : c]; };
+  const uno = {}, otros = { orilla: [0, 0, ''], maqueta: [0, 0, ''], tele: [0, 0, ''], compra: [0, 0, ''] }, anota = (k, n) => { const [a, b, c] = otros[k]; otros[k] = [Math.max(a, v.info.calls), Math.max(b, v.info.triangles), v.info.triangles > b ? n : c]; };
   if (!solo && !op.dia.pueblo) {
     for (const l of LUGARES) {
-      const tu = l.x - l.ancho / 2 - 0.5;
+      const tu = PROPIOS.includes(l.id) ? l.x - 0.01 : l.x - l.ancho / 2 - 0.5;
       v.ponOrilla({ lugares: LUGARES, tu, traje: 'faro', banderines: [tu - 2.6] }); v.ve('orilla', 0); v.orilla.prepara();
-      for (let i = 0; i < 2; i++) { v.cuadro({ t: 40 + i }); anota('orilla', l.id); }
+      for (let i = 0; i < 2; i++) { v.cuadro({ t: 40 + i }); anota('orilla', l.id); uno[l.id] = [v.info.calls, v.info.triangles]; }
     }
   }
   if (!solo) for (let i = 0; i < 2; i++) { v.cuadro({ t: 43 + i, mesa: true }); anota('maqueta', ''); }
@@ -59,17 +67,24 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
   let bytes = 0; e.traverse((o) => { if (o.geometry) formas.add(o.geometry); });
   for (const g of formas) for (const q of [...Object.values(g.attributes), g.index]) bytes += (q?.array ?? q?.data?.array)?.byteLength ?? 0;
   v.destruye();
-  return { calls, triangles, bytes, tarda, otros };
+  return { calls, triangles, bytes, tarda, otros, uno };
 };
 window.vivo = async (an, al, ligero, op, hilo) => {
+  // Las llamadas y los triángulos los cuenta Three: sin tarjeta gráfica, pintar cada cuadro solo haría esperar.
+  for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
   const c = document.createElement('canvas'), n = []; let t = 6; document.body.replaceChildren(c); c.style.cssText = 'width:' + an + 'px;height:' + al + 'px';
   const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, doce: () => 39600 + t, hilo: () => new Worker(URL.createObjectURL(new Blob([hilo], { type: 'text/javascript' })), { type: 'module' }), ...op });
-  const da = (k, f) => { for (let i = 0; i < k; i++) { t += 0.1; v.cuadro({ t, dt: 0.1 }); f?.(); } };
-  for (let i = 0; i < 700; i++) { da(2); if (i > 20 && !v.ahorro.faltan) break; await new Promise((r) => setTimeout(r, 200)); }
-  const { faltan } = v.ahorro;
-  da(60, () => n.push([v.info.calls, v.info.triangles]));
+  const da = (k, mesa, f) => { for (let i = 0; i < k; i++) { t += 0.1; v.cuadro({ t, dt: 0.1, mesa }); f?.(); } };
+  const mide = async (mesa) => {
+    n.length = 0;
+    for (let i = 0, fin = performance.now() + 4e5; performance.now() < fin; i++) { da(2, mesa); if (i > 20 && !v.ahorro.faltan) break; await new Promise((r) => setTimeout(r, 30)); }
+    const { faltan } = v.ahorro;
+    da(60, mesa, () => n.push([v.info.calls, v.info.triangles]));
+    return { faltan, media: [0, 1].map((k) => n.reduce((a, q) => a + q[k], 0) / n.length), peor: [0, 1].map((k) => Math.max(...n.map((q) => q[k]))) };
+  };
+  const sale = { ...(await mide(false)), mesa: await mide(true) };
   v.destruye();
-  return { faltan, media: [0, 1].map((k) => n.reduce((a, q) => a + q[k], 0) / n.length), peor: [0, 1].map((k) => Math.max(...n.map((q) => q[k]))) };
+  return sale;
 };
 window.listo = true;`;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -96,12 +111,14 @@ try {
     console.log(`\n${an} × ${al}`);
     for (const n of Object.keys(DIAS)) for (const [i, m] of quienes.entries()) {
       const q = salen[i][j][n];
-      if (VIVO) { console.log(`  ${n.padEnd(25)} ${(m || 'valle').padEnd(8)} ${q.media[0].toFixed(0).padStart(4)} llamadas  ${(q.media[1] / 1e6).toFixed(2)} M triángulos   el peor cuadro, ${q.peor[0]} y ${(q.peor[1] / 1e6).toFixed(2)} M${q.faltan ? `   (faltaban ${q.faltan} piezas por aligerar)` : ''}`); continue; }
+      if (VIVO) for (const [donde, z] of [['', q], ['  la maqueta', q.mesa]]) console.log(`  ${(donde || n).padEnd(27)} ${(m || 'valle').padEnd(8)} ${z.media[0].toFixed(0).padStart(4)} llamadas  ${(z.media[1] / 1e6).toFixed(2)} M triángulos   el peor cuadro, ${z.peor[0]} y ${(z.peor[1] / 1e6).toFixed(2)} M${z.faltan ? `   (faltaban ${z.faltan} piezas por aligerar)` : ''}`);
+      if (VIVO) continue;
       if (q.calls > 320) pasa++;
-      console.log(`  ${n.padEnd(25)} ${(m || 'valle').padEnd(6)} ${String(q.calls).padStart(4)} llamadas  ${(q.triangles / 1e6).toFixed(2)} M triángulos  ${(q.bytes / 1e6).toFixed(0)} MB de formas`);
-      for (const [k, [c, t, donde]] of Object.entries(q.otros)) if (c) { if (c > 320) pasa++; console.log(`    ${k.padEnd(23)} ${(m || 'valle').padEnd(6)} ${String(c).padStart(4)} llamadas  ${(t / 1e6).toFixed(2)} M triángulos  ${donde}`); }
+      console.log(`  ${n.padEnd(27)} ${(m || 'valle').padEnd(6)} ${String(q.calls).padStart(4)} llamadas  ${(q.triangles / 1e6).toFixed(2)} M triángulos  ${(q.bytes / 1e6).toFixed(0)} MB de formas`);
+      for (const [k, [c, t, donde]] of Object.entries(q.otros)) if (c) { if (c > 320) pasa++; console.log(`    ${k.padEnd(25)} ${(m || 'valle').padEnd(6)} ${String(c).padStart(4)} llamadas  ${(t / 1e6).toFixed(2)} M triángulos  ${donde}`); }
     }
   }
+  if (process.env.UNO) for (const [j, [an]] of PANTALLAS.entries()) for (const [i, m] of quienes.entries()) for (const [id, [c, t]] of Object.entries(salen[i][j].corriente.uno)) console.log(`  ${an} ${(m || 'valle').padEnd(9)} ${id.padEnd(12)} ${c} llamadas  ${(t / 1e6).toFixed(2)} M`);
   // Lo que tarda en armarse se mide aparte y de a uno, para que no se estorben: el mejor de cuatro.
   console.log('');
   for (const [mundo, guion] of VIVO ? [] : codigo) {

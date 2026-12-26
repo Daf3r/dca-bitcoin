@@ -5,6 +5,7 @@ import * as T from 'three';
 import { PASOS } from '../../app/static/pueblo-crece.js';
 import { A_PIE, CALLE, CASAS, enCasa } from './barrio-plano.js';
 import { gira, paseo, suelo } from './camina.js';
+import { VECINDAD } from './mundo.js';
 import { oso } from './osos.js';
 import { PORTE, REPOSO } from './ropa-vecinos.js';
 import { sombras } from './vida.js';
@@ -60,21 +61,21 @@ const en = (x, z, ry, cruce) => ({ x, z, ry, cruce });
 export const VIDA = {
   costurera: { casa: tras('costura', -1, '05'), suyo: ante('costura', -0.57, 1.6, '05'), rato: en(-66.6, 66.3, 0.5, '04'), tarde: en(-71.7, 108.9, 0.35, 'd'), vuelta: en(-70.7, 116, 0.2, 'd') },
   heladera: { casa: en(-68.4, 82.4, 0, '02'), suyo: en(-75.2, 99, 0.3, 'b'), rato: en(-70.9, 105.6, 0.1, 'a'), vuelta: en(-70.2, 104.4, 0.1, 'a') },
-  florista: { casa: tras('floristeria', 1, 'k', 1.35), suyo: ante('floristeria', 0.05, 2.6, 'k', 0.1), rato: en(-78.2, 108, 0.5, 'c'), vuelta: en(-62, 104.8, 0.2, 'e') },
+  florista: { casa: tras('floristeria', 1, 'k', 1.35), suyo: ante('floristeria', VECINDAD.florista, 2.6, 'k', 0.1), rato: en(-78.2, 108, 0.5, 'c'), vuelta: en(-62, 104.8, 0.2, 'e') },
   mama: { casa: tras('familia', 1, '24'), suyo: ante('familia', -1.6, 1.15, '24'), rato: en(-43.6, 57.2, 0.1, '23'), tarde: en(-95.4, 113.6, 0.7, 'h'), vuelta: en(-96.4, 105.4, 0.5, 'g') },
   relojero: { casa: tras('relojeria', 1, 'f'), suyo: ante('relojeria', -1.1, 2, 'f'), rato: en(-86.4, 114.2, 0.6, 'i'), vuelta: en(-86.4, 114.2, 0.6, 'i') },
   doctora: { casa: tras('clinica', -1, 'g'), suyo: ante('clinica', 0.4, 1.9, 'g', 0.25), rato: en(-96, 106.2, 0.5, 'h'), vuelta: en(-77.6, 115.2, 0.4, 'j') },
   carpintero: { casa: tras('carpinteria', -1, '21'), suyo: ante('carpinteria', 1.6, 1.1, '21'), rato: en(-51.6, 57.8, 0.1, '21'), tarde: en(-74.4, 116.2, 0.3, 'd'), vuelta: en(-78.4, 107.4, -0.5, 'c') },
   locutor: { casa: tras('radio', -1, '26'), suyo: ante('radio', 0, 1, '26'), rato: en(-26.4, 58.6, 0.1, '25'), tarde: en(-80.6, 113.8, 0.5, 'j'), vuelta: en(-66.2, 115.4, 0.3, 'p') },
-  gemelo: { casa: tras('familia', 1, '24'), suyo: { ...en(-39.6, 57.4, 0.15, '24'), por: [[-39.6, 60.2]] }, rato: null, tarde: en(-86.4, 121.8, 0.8, 'v'), vuelta: en(-88.2, 116.4, 0.8, 'w') },
-  gemela: { casa: tras('familia', 1, '24'), suyo: { ...en(-36.2, 57.4, 0.05, '24'), por: [[-36.2, 60.4]] }, rato: null, tarde: en(-89.4, 122.9, 0.5, 'v'), vuelta: en(-92.6, 119.4, 0.8, 'w') },
+  gemelo: { casa: tras('familia', 1, '24'), suyo: { ...en(VECINDAD.gemelo, 57.4, 0.15, '24'), por: [[VECINDAD.gemelo, 60.2]] }, rato: null, tarde: en(-86.4, 121.8, 0.8, 'v'), vuelta: en(-88.2, 116.4, 0.8, 'w') },
+  gemela: { casa: tras('familia', 1, '24'), suyo: { ...en(VECINDAD.gemela, 57.4, 0.05, '24'), por: [[VECINDAD.gemela, 60.4]] }, rato: null, tarde: en(-89.4, 122.9, 0.5, 'v'), vuelta: en(-92.6, 119.4, 0.8, 'w') },
   bombera: { casa: tras('bomberos', 1, '14'), suyo: en(-91.2, 79.6, 0.3, '15'), rato: en(-82.4, 83.2, 0.3, '16'), tarde: en(-88.8, 103.6, 0.5, 'f'), vuelta: en(-83.4, 112.4, 0.6, 'i') },
 };
 for (const v of Object.values(VIDA)) v.tarde ??= v.suyo; // quien trabaja abajo se queda en lo suyo todo el día
 /** El sitio de la plaza que ninguna escena de un día corriente ocupa ni de cerca (medidos en docs/campamentos/634), y cómo se llega: por delante, donde el camino no cruza a nadie. */
 export const EN_PLAZA = { x: -43.4, z: 113.2, ry: 0.12, cruce: 'r', por: null };
 /** Con qué comparte la plaza: con lo de todos los días. En una fiesta, una historia, un encuentro o con lluvia no se asoma nadie. */
-const CORRIENTE = new Set(['', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca']);
+const CORRIENTE = new Set(['', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'primercafe', 'ciencias', 'travesura', 'torres']);
 export const cabeEnLaPlaza = (/** @type {string} */ momento, /** @type {any} */ dia) => CORRIENTE.has(momento) && !dia.animal && !dia.circo && !dia.visita && !dia.navidad && !dia.meta && !dia.tiempo?.lluvia;
 /**
  * El día en que se llega a la montaña siguiente hay desfile: los once, en fila, dando vueltas a los caballitos. Cada quien va de su sitio a su puesto; cuando están todos, arrancan a la vez, dan sus vueltas al mismo
