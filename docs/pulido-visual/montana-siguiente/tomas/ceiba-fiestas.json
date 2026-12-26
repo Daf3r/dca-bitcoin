@@ -1,0 +1,833 @@
+[
+{
+"nombre": "c-f-navidad",
+"an": 1920,
+"al": 1080,
+"dia": {
+"navidad": true,
+"turno": "nb-cena",
+"regalos": true,
+"hoy": "2026-12-24"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-nuevo",
+"an": 1920,
+"al": 1080,
+"dia": {
+"navidad": true,
+"turno": "f31-doce",
+"regalos": false,
+"hoy": "2026-12-31",
+"cohetes": 1,
+"doce": 45
+},
+"foto": {
+"t": 16,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-santa",
+"an": 1920,
+"al": 1080,
+"dia": {
+"turno": "ss-silencio",
+"hoy": "2026-04-02"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-pascua",
+"an": 1920,
+"al": 1080,
+"dia": {
+"hoy": "2026-04-05"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-agosto",
+"an": 1920,
+"al": 1080,
+"dia": {
+"turno": "ag-plaza",
+"hoy": "2026-08-05"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-patria",
+"an": 1920,
+"al": 1080,
+"dia": {
+"turno": "p14-farolitos",
+"hoy": "2026-09-14"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-difuntos",
+"an": 1920,
+"al": 1080,
+"dia": {
+"turno": "calabiuza",
+"hoy": "2026-11-01"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-meta",
+"an": 1920,
+"al": 1080,
+"dia": {
+"meta": "campamento",
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 16,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-navidad-dia",
+"an": 1920,
+"al": 1080,
+"dia": {
+"navidad": true,
+"hoy": "2026-12-20"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-navidad-acostado",
+"an": 1688,
+"al": 780,
+"dia": {
+"navidad": true,
+"turno": "nb-cena",
+"regalos": true,
+"hoy": "2026-12-24"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-navidad-tel",
+"an": 780,
+"al": 1688,
+"dia": {
+"navidad": true,
+"turno": "nb-cena",
+"regalos": true,
+"hoy": "2026-12-24"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-santa-tel",
+"an": 780,
+"al": 1688,
+"dia": {
+"turno": "ss-silencio",
+"hoy": "2026-04-02"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-agosto-tel",
+"an": 780,
+"al": 1688,
+"dia": {
+"turno": "ag-plaza",
+"hoy": "2026-08-05"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-patria-tel",
+"an": 780,
+"al": 1688,
+"dia": {
+"turno": "p14-farolitos",
+"hoy": "2026-09-14"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-difuntos-tel",
+"an": 780,
+"al": 1688,
+"dia": {
+"turno": "calabiuza",
+"hoy": "2026-11-01"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-meta-tel",
+"an": 780,
+"al": 1688,
+"dia": {
+"meta": "campamento",
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 16,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {}
+}
+},
+{
+"nombre": "c-f-navidad-plaza",
+"an": 1600,
+"al": 900,
+"dia": {
+"navidad": true,
+"turno": "nb-cena",
+"regalos": true,
+"hoy": "2026-12-24"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-nuevo-plaza",
+"an": 1600,
+"al": 900,
+"dia": {
+"navidad": true,
+"turno": "f31-doce",
+"regalos": false,
+"hoy": "2026-12-31",
+"cohetes": 1,
+"doce": 45
+},
+"foto": {
+"t": 16,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-santa-plaza",
+"an": 1600,
+"al": 900,
+"dia": {
+"turno": "ss-silencio",
+"hoy": "2026-04-02"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-pascua-plaza",
+"an": 1600,
+"al": 900,
+"dia": {
+"hoy": "2026-04-05"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-agosto-plaza",
+"an": 1600,
+"al": 900,
+"dia": {
+"turno": "ag-plaza",
+"hoy": "2026-08-05"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-patria-plaza",
+"an": 1600,
+"al": 900,
+"dia": {
+"turno": "p14-farolitos",
+"hoy": "2026-09-14"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-difuntos-plaza",
+"an": 1600,
+"al": 900,
+"dia": {
+"turno": "calabiuza",
+"hoy": "2026-11-01"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-meta-plaza",
+"an": 1600,
+"al": 900,
+"dia": {
+"meta": "campamento",
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 16,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-navidad-arbol",
+"an": 1600,
+"al": 960,
+"dia": {
+"navidad": true,
+"turno": "nb-cena",
+"regalos": true,
+"hoy": "2026-12-24"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"p": [
+-13,
+8,
+112
+],
+"o": [
+-13.7,
+5.4,
+91.7
+],
+"fov": 38
+}
+},
+{
+"nombre": "c-f-navidad-cerca",
+"an": 1600,
+"al": 960,
+"dia": {
+"navidad": true,
+"turno": "nb-cena",
+"regalos": true,
+"hoy": "2026-12-24"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"p": [
+-4,
+40,
+62
+],
+"o": [
+-1,
+35,
+0
+],
+"fov": 40
+}
+},
+{
+"nombre": "c-f-nuevo-cerca",
+"an": 1600,
+"al": 960,
+"dia": {
+"navidad": true,
+"turno": "f31-doce",
+"regalos": false,
+"hoy": "2026-12-31",
+"cohetes": 1,
+"doce": 45
+},
+"foto": {
+"t": 16,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"p": [
+-4,
+40,
+62
+],
+"o": [
+-1,
+35,
+0
+],
+"fov": 40
+}
+},
+{
+"nombre": "c-f-santa-cerca",
+"an": 1600,
+"al": 960,
+"dia": {
+"turno": "ss-silencio",
+"hoy": "2026-04-02"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {},
+"p": [
+54,
+34,
+66
+],
+"o": [
+54,
+27,
+4
+],
+"fov": 38
+}
+},
+{
+"nombre": "c-f-pascua-cerca",
+"an": 1600,
+"al": 960,
+"dia": {
+"hoy": "2026-04-05"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {},
+"p": [
+-4,
+40,
+62
+],
+"o": [
+-1,
+35,
+0
+],
+"fov": 40
+}
+},
+{
+"nombre": "c-f-agosto-cerca",
+"an": 1600,
+"al": 960,
+"dia": {
+"turno": "ag-plaza",
+"hoy": "2026-08-05"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {},
+"p": [
+54,
+34,
+66
+],
+"o": [
+54,
+27,
+4
+],
+"fov": 38
+}
+},
+{
+"nombre": "c-f-patria-cerca",
+"an": 1600,
+"al": 960,
+"dia": {
+"turno": "p14-farolitos",
+"hoy": "2026-09-14"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"p": [
+54,
+34,
+66
+],
+"o": [
+54,
+27,
+4
+],
+"fov": 38
+}
+},
+{
+"nombre": "c-f-difuntos-cerca",
+"an": 1600,
+"al": 960,
+"dia": {
+"turno": "calabiuza",
+"hoy": "2026-11-01"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"p": [
+6,
+24,
+96
+],
+"o": [
+8,
+12,
+40
+],
+"fov": 36
+}
+},
+{
+"nombre": "c-f-meta-cerca",
+"an": 1600,
+"al": 960,
+"dia": {
+"meta": "campamento",
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 16,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"p": [
+40,
+52,
+92
+],
+"o": [
+42,
+55,
+-8
+],
+"fov": 44
+}
+},
+{
+"nombre": "c-f-m-boda",
+"an": 1280,
+"al": 720,
+"dia": {
+"turno": "vi-boda",
+"hoy": "2026-02-14"
+},
+"foto": {
+"t": 5,
+"horas": [
+"tarde"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-m-cruz",
+"an": 1280,
+"al": 720,
+"dia": {
+"turno": "cruz",
+"hoy": "2026-05-03"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-m-cumple",
+"an": 1280,
+"al": 720,
+"dia": {
+"turno": "cumple",
+"hoy": "2026-06-10"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-m-mercado",
+"an": 1280,
+"al": 720,
+"dia": {
+"turno": "mercado",
+"hoy": "2026-06-13"
+},
+"foto": {
+"t": 5,
+"horas": [
+"dia"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-m-fogata",
+"an": 1280,
+"al": 720,
+"dia": {
+"turno": "fogata",
+"hoy": "2026-06-12"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-m-funcion",
+"an": 1280,
+"al": 720,
+"dia": {
+"turno": "funcion",
+"hoy": "2026-01-11",
+"circo": true
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+},
+{
+"nombre": "c-f-m-cine",
+"an": 1280,
+"al": 720,
+"dia": {
+"turno": "vi-cine",
+"hoy": "2026-06-10"
+},
+"foto": {
+"t": 5,
+"horas": [
+"noche"
+],
+"altitud": 0.55,
+"reparto": {},
+"ve": "plaza",
+"lleva": 5
+}
+}
+]

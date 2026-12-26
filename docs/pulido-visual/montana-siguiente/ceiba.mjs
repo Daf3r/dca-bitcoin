@@ -1,5 +1,7 @@
 // «La ceiba»: dos composiciones, en bloques. `m-ceiba-a`, la ceiba hueca; `m-ceiba-b`, la de los pisos. El pueblo es el de hoy, tal cual: el suyo va después de escoger.
 import { prado, pueblo } from './ceiba-valle.mjs';
+import { FIESTAS } from './ceiba-fiestas.mjs';
+import { RAIZ } from './ceiba-raiz.mjs';
 import { SITIOS } from './ceiba-sitios.mjs';
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
 import { CABLE, COPAS, RETULOS } from './volcan.mjs';
@@ -27,7 +29,7 @@ export const ceibas = (V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, 
   for (const [k, tele] of [['a', [70, 28]], ['b', [70, 28]]]) V[`m-ceiba-${k}`] = con('hoy', {
     'terreno.js': [terreno(`ceiba-${k}`, (q) => `${lee('cuerpo-comun')}\n${lee('ceiba-comun')}\n${q}`), ['.map((k) => largos[junto(rellanos[k])])]', ".map((k) => (k === 'cumbre' ? largos.at(-1) : largos[junto(rellanos[k])]))]"], ...(k === 'b' ? [PUERTAS] : [])],
     'camino.js': [(t) => cambia(t, '  G.userData.pano = pano;', '  G.userData.pano = pano; G.userData.astas = b;'), ...esculpida(`ceiba-${k}`, { cama: '#8a6a48', observatorio: false, piedra: PIEDRA, retoca: (q) => `${lee('ceiba-piezas-comun')}\n${k === 'a' ? lee('ceiba-copa') : ''}\n${q}` }), ...PROPIOS],
-    ...COMUN, 'montar.js': [...COMUN['montar.js'], ...RETULOS(cambia, k === 'a' ? { millon: '19, 9.2', cien: '-7.7, 4.6', enTel: "if (an < 600 && k === 'c1M') { const r = enPantalla(p, 4, 14.4); return [an - 8, r[1]]; }\n    if (an < 600 && k === 'c100k') return [96, enPantalla(p, 0, 12.6)[1]];" } : { millon: '-4, -4.6', cien: '-6.2, 3.4', enTel: "if (k === 'cima') return enPantalla(p, -8.4, 8.4);\n    if (an < 600 && k === 'c1M') return [118, enPantalla(p, 0, 13)[1]];\n    if (an < 600 && k === 'c100k') return [104, enPantalla(p, 0, -4.6)[1]];" })], 'vegetacion.js': [...COMUN['vegetacion.js'], ...COPAS], 'suelo.js': [roca(CERRO), ...TIERRA, ['nieve = 38.2', 'nieve = 99']], 'teleferico.js': [teleferico(tele), ...CABLE], 'faroles.js': FAROLES,
+    ...COMUN, 'montar.js': [...COMUN['montar.js'], ...RETULOS(cambia, k === 'a' ? { millon: '19, 9.2', cien: '-7.7, 4.6', enTel: "if (an < 600 && k === 'c1M') { const r = enPantalla(p, 4, 14.4); return [an - 8, r[1]]; }\n    if (an < 600 && k === 'c100k') return [96, enPantalla(p, 0, 12.6)[1]];\n    if (an < 600 && k === 'cima') return enPantalla(p, dx - 1.6, dy);\n    if (an > 600 && al < 480 && k === 'c100k') return enPantalla(p, 6.5, -3.4);" } : { millon: '-4, -4.6', cien: '-6.2, 3.4', enTel: "if (k === 'cima') return enPantalla(p, -8.4, 8.4);\n    if (an < 600 && k === 'c1M') return [118, enPantalla(p, 0, 13)[1]];\n    if (an < 600 && k === 'c100k') return [104, enPantalla(p, 0, -4.6)[1]];" })], 'vegetacion.js': [...COMUN['vegetacion.js'], ...COPAS], 'suelo.js': [roca(CERRO), ...TIERRA, ['nieve = 38.2', 'nieve = 99']], 'teleferico.js': [teleferico(tele), ...CABLE], 'faroles.js': FAROLES,
     'globo.js': [['[-28, 34], [-15, 43], [-6, 58]', '[-34, 46], [-24, 56], [-9, 63]'], ['[-20, 54], [-18, 45], [-12, 47], [-4, 58]', '[-21, 57], [-19.4, 51], [-13, 53], [-4, 61]']], // más abierta, hacia el pueblo: pasaba rozando la casa de los 100 mil
     'lejania.js': [conNubes[0], [/G\.add\(im, segunda\(\)\);/, 'G.add(im); G.add(nubesPropias()); void segunda;']],
   });
@@ -45,6 +47,8 @@ export const ceibas = (V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, 
   // Un canto de menos de cuatro centímetros no se ve ni de cerca: caja lisa, de 12 triángulos y no de 108. (Sirve para todos los mapas.)
   if (!process.env.CANTOS) mas({ 'util.js': [['  r = Math.min(r, w / 2, h / 2, d / 2);\n', '  r = Math.min(r, w / 2, h / 2, d / 2);\n  if (r < 0.04) return caja(w, h, d);\n']] });
   mas({ 'tren.js': [['m.bloque(0.46, k === 6 ? 0.78 : 0.56, 0.16,', 'm.caja(0.46, k === 6 ? 0.78 : 0.56, 0.16,']] });
+  // La raíz de ceiba, que piden la cueva, la escuela, la laguna, la playa y las paradas, vive en util.js: si viviera en playa.js, camina.js la esperaría en círculo y dentro de la app el 3D no arranca.
+  mas({ 'util.js': [(t) => `${t}\n${RAIZ(lee)}`] });
   // La orilla del poniente: arena clara, raíces que bajan al lago y las dos bocas del túnel, redondas y con musgo. Ver montes/ceiba-playa.js.
   mas({ 'playa.js': [pares([
     ["SECA = tinta('#b7a084'), OSCURA = tinta('#957f69'), MOJADA = tinta('#5b4f48'), FONDO = tinta('#5d7d78')", "SECA = tinta('#f6e9cb'), OSCURA = tinta('#e9d3a6'), MOJADA = tinta('#bf9f70'), FONDO = tinta('#6fa596')"],
@@ -52,12 +56,13 @@ export const ceibas = (V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, 
     [".bloque(6.7, 0.42, 6.3, PC, { y: y0 + H + 1.3, z: -2.9, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.7, r: 0.1 });", ';'],
     ['  apeadero(m, luz, az);\n', '  apeadero(m, luz, az); raicesDeLaPlaya(m, semilla(556)); ceibaJoven(m, h, -50.4, -61.4);\n'], ['[-54, -60.8, 10.2, 2.4, -0.2], [-45.4, -57.6, 8.8, 1.9, 0.5],', '[-39.6, -60.4, 8.8, 1.9, 0.5],'], ["0.05, '#5b6570', { n: 6, tramos: 90 }", "0.05, '#5b6570', { n: 4, tramos: 46 }"], ['0.065, c, { n: 6, tramos: 40 }', '0.065, c, { n: 5, tramos: 16 }'], ["0.055, '#fff1d8', { n: 6, tramos: 30 }", "0.055, '#fff1d8', { n: 5, tramos: 14 }"], ["{ x: cx + cos(a) * 0.3, y: cy - 0.26, z: cz + sin(a) * 0.3, n: 9 }", "{ x: cx + cos(a) * 0.3, y: cy - 0.26, z: cz + sin(a) * 0.3, n: 7, m: 5 }"],
     ["roca = ['#7d828c', '#92959b', '#6f747f', '#a09f9c']", "roca = ['#a59f92', '#b9b2a3', '#948d80', '#c6bfae']"],
-  ]), (t) => { const q = lee('ceiba-paradas'), i = q.indexOf('/** Una raíz de ceiba: un tubo'), j = q.indexOf('\n}\n', i); if (i < 0 || j < 0) throw new Error('no encuentro la raíz de las paradas'); return `${t}\nconst COR_ = ['#6f5b46', '#b9a588', '#e6d9bf'].map((t) => new T.Color(t)), MUS_ = ['#5f8436', '#9db64e'].map((t) => new T.Color(t)), KC_ = new T.Color(), CB = new T.Color();\n${q.slice(i, j + 3)}\n${lee('ceiba-playa')}\n${lee('ceiba-playa-raices')}`; }],
+  ]), (t) => `import { raizC_ } from './util.js';\n${t}\nconst COR_ = ['#6f5b46', '#b9a588', '#e6d9bf'].map((t) => new T.Color(t)), MUS_ = ['#5f8436', '#9db64e'].map((t) => new T.Color(t)), KC_ = new T.Color(), CB = new T.Color();\n${lee('ceiba-playa')}\n${lee('ceiba-playa-raices')}`],
   'tren.js': [pares([
     ['f.moveTo(-3.0, -4).lineTo(-3.0, y0 + H + 1.15).lineTo(3.0, y0 + H + 1.15).lineTo(3.0, -4).lineTo(R, -4).lineTo(R, y0 + H - R).absarc(0, y0 + H - R, R, 0, Math.PI, false).lineTo(-R, -4).lineTo(-3.0, -4);', 'formaDeBoca(f, y0 + H + 1.15, R, y0 + H - R); m.en({ z: 0.2 }, () => lomoDeMusgo(m, y0 + H + 1.15, -3.2, -1));'],
     ['    m.bloque(6.7, 0.42, 3.6, PC, { y: y0 + H + 1.3, z: -1.3, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.4, r: 0.1 });\n', ''],
   ]), (t) => `import { formaDeBoca, lomoDeMusgo } from './playa.js';\n${t}`] });
   mas(VIVE(cambia, lee)); mas(prado({ pares, lee })); if (!process.env.PUEBLO_DE_HOY) { mas(pueblo({ pares, lee })); mas({ 'teleferico.js': [(t) => entre(cambia(t, "import { mezcla, Modelo, paso } from './util.js';", "import { mezcla, Modelo, paso } from './util.js';\nimport { tejado } from './pueblo.js';"), '  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {\n    // Cinco hiladas', '  // La polea, con sus rayos', '  m.en({ y: H + 0.04, z: tz - 0.08, ry: Math.PI / 2 }, () => tejado(m, 4.1, 6.5, 1.86, { semi: 4 }));\n')] }); } // la estación, con techo de palma como el resto
   mas(SITIOS({ cambia, lee }));
+  if (!process.env.FIESTAS_DE_HOY) mas(FIESTAS({ cambia, lee })); // las seis fiestas: ver ceiba-fiestas.mjs
   if (!process.env.SOMBRA_DE_HOY) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(ligera); } // la palma ya dice sola qué no hace sombra
 };

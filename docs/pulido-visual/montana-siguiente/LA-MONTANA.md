@@ -1203,10 +1203,68 @@ Se construyen con `m-ceiba-a`; las tomas están en `tomas/ceiba-sitios.json`, la
 - **Un ahorro que le sirve a la app entera**: las piezas con el bisel de menos de 4 cm se dibujan como cajas (`ceiba.mjs`, el parche de `util.js`). Son unos 170 mil triángulos menos y en las fotos no se nota.
 - **Lo que les critico**: la plaza, «Tú» y la vuelta entera no tienen nada hecho para esta ronda. Falta verlos en un iPhone y en una tele.
 
+### Las seis fiestas: el árbol se viste
+Lo que se celebra ese día lo carga el árbol, como un vestido: bandas tejidas que abrazan sus raíces y ramas, lo que cuelga de ellas y la copa entera. **La ceiba joven de la plaza se viste igual que la grande**, por encima de las cabezas. Las tradiciones, las fechas, los trajes y los guiones siguen como hoy. Piezas en `montes/ceiba-fiestas.js`, parches en `ceiba-fiestas.mjs`, tomas en `tomas/ceiba-fiestas.json`; con `FIESTAS_DE_HOY=1` se apagan.
+
+![Las seis fiestas, con Año Nuevo y Pascua](pagina/img/c-hoja-fiestas.webp)
+
+| Fiesta | Lo que se ve desde la portada | En las raíces y el camino | En la plaza | Lo que solo puede pasar aquí |
+|---|---|---|---|---|
+| **Navidad** | La copa nevada de algodón, con luces. Nidos de luz de colores bajo las ramas | Luces por las raíces y las rampas | El árbol de Navidad son seis canastos verdes, uno sobre otro, colmados de algodón | **Aquí la nieve es algodón.** La flor de la cumbre es la estrella |
+| **La medianoche del 31** | Lo de Navidad, con doce vainas en lugar de los nidos | Lo mismo | Lo de hoy | **Una vaina se abre con cada campanada** y le sale el algodón encendido |
+| **Semana Santa** | Lienzos morados y blancos, de hasta quince metros | Flores moradas a la orilla de las raíces. De Ramos al miércoles, palmas; jueves y viernes, la alfombra por todo el camino | Cintas moradas en la ceiba joven | Jueves y viernes **la flor de la cumbre no se abre** y las telas quedan quietas |
+| **Pascua** | La copa entera florecida, de rosa y blanco | Flores blancas | La ceiba joven, florecida | El árbol florece de un día para otro. Caen pétalos |
+| **Agosto** | Cintas anchas de todos los colores y papel picado de rama en rama | Rehiletes de palma en las raíces y el camino | Cintas y papel picado | Los telares sacan lo mejor que tienen |
+| **Septiembre** | **Un telar gigante**, de la rama grande al prado | Faroles por el camino | Cintas y nidos azules y blancos | La tela azul, blanca y azul **crece un poco cada día**, del 7 al 15. La lanzadera va y viene |
+| **Los difuntos** | Las raíces del cerro, orilladas de velas y cempasúchil | Eso mismo, hasta el pueblo. Ayotes en el camino | Hilos de flores en la ceiba joven | **La luz baja por las raíces.** De las ramas caen cortinas de flores |
+| **Una meta** | Las vainas revientan y suben semillas de luz sobre la copa | Las rampas se encienden de abajo hacia arriba | Cintas naranja y oro | El árbol suelta sus semillas. La flor es una estrella |
+
+- **Nada tapa a nadie**: lo que cuelga pasa por una cuenta (`tapa_`) que lo quita si cruza por delante de «Tú» en cualquier punto de arriba, de los tres, de una bandera o de la ventana redonda.
+- **La copa nevada y la florecida no agregan ni un triángulo**: las pinta el mismo material de las hojas (`uCopa`).
+- **El árbol redondo de la plaza** tapaba el de Navidad. Aquí está al otro lado de la curva todo el año, con sus pericos (`ARBOL_EN`), como en los otros mapas.
+- **En la meta**, los farolitos del cielo suben por la izquierda, sobre el lago.
+- **En movimiento** se miraron las vainas del 31 y de la meta, el telar, las cintas de agosto y el Jueves Santo.
+
+| Lo que pesa, a 1920 | Llamadas | Miles de triángulos |
+|---|---|---|
+| Nochebuena, de noche / acostado en el teléfono | 278 / 282 | 3,572 / 3,619 |
+| Navidad, de día | 271 | 3,887 (el valle de siempre, ese día: 4,158) |
+| La medianoche del 31 | 282 | 3,550 |
+| Pascua | 253 | 3,582 |
+| 15 de septiembre, de día | 255 | 3,574 |
+| Las demás, de noche | 238 a 268 | 3,230 a 3,520 |
+| Nochebuena, en el teléfono de pie | 256 | 3,332 |
+| Nochebuena, por los doce lados | 294 como mucho | 3,691 como mucho |
+
+El tope es 320 llamadas y 3.6 millones, o lo que pese el valle de siempre en la misma fecha. **Con sus fiestas propias pesa menos que con las de siempre**: Navidad de día baja de 3,943 a 3,887.
+
+### Las medianas, en su escena
+En los otros mapas son una tabla. Aquí **las piezas ya están cambiadas en su sitio**, con la medida de siempre, así que ningún guion se toca.
+
+![Boda, Cruz de Mayo, cumpleaños, mercado, fogata, circo, cine y la cena de Nochebuena](pagina/img/c-hoja-medianas.webp)
+
+| Pieza | En la ceiba | Dónde sale |
+|---|---|---|
+| Mantel de la mesa larga | Tejido, con una greca añil y oro | La cena, las comidas |
+| Arco | Dos ramas con flores y algodón, y una cinta del telar a cada lado | Boda |
+| Cruz de Mayo | De palo de jiote, forrada con cintas, en tres rodajas de tronco | Cruz de Mayo |
+| Brasero | De piedra de río, con musgo | Agosto, fin de año |
+| Carpa del circo | Los mismos gajos, en añil, crema y amarillo | Circo |
+| Toldos | Azules y blancos, como los de sus tiendas | Mercado, dulces |
+
+- **Para el lote:** la película del cine enseña la montaña de siempre; aquí tendría que ser el árbol (`cine.js: MONTE`).
+- **Lo que les critico**: las bandas tejidas son las mismas en las ocho y solo cambian de color. El cumpleaños, el mercado y la fogata no estrenan nada propio. Por detrás, en Navidad, el tronco solo tiene sus ventanas y las luces que se alcanzan a ver.
+
+### Las fiestas dentro de la app
+Se abrió la app con este mapa en Nochebuena, el 14 de septiembre y Pascua, a 1920 y a 390, y en Nochebuena también con el teléfono acostado. El saldo no toca el árbol.
+
+- **Un fallo mío, ya arreglado.** Desde los once sitios (`4f0661e1`), este mapa no abría en 3D dentro de la app: salía el dibujo de respaldo. En las fotos no se notaba. Los módulos se importaban en círculo, porque la raíz (`raizC_`) vivía en `playa.js` y el circo la pedía antes de tiempo. Ahora vive en `util.js` (`ceiba-raiz.mjs`). **Para el lote:** una pieza que usan varios lugares va en `util.js`, y el mapa se abre en la app después de cada cambio de importaciones.
+- **El rótulo de los 100 mil**, con el teléfono acostado, va debajo de la casa del algodón: a un lado chocaba con la ganancia.
+- **Lo que queda**: con una cifra muy larga y el teléfono acostado, la punta de la ganancia toca la bandera de los 100 mil.
+
 ### Dónde quedó
-- **Hecho**: las correcciones del lote 7 (agua, rampa, tronco y cerro por detrás, hoja atrás, cuerda), el techo de palma de la estación, y el rancho con quien teje y quien tiñe (`8b1cfe6a`). El farol delante del músico y el cartero a las 9:30 pasan igual en el valle de hoy: no se movieron aquí. Las seis paradas (la cuna de algodón, la pila del añil, el vuelo de la semilla, el paso de los zompopos, el puente que se trenza, la gota que baja las gradas) y los dos hitos (el árbol de los nidos, el gran lienzo) tienen modelo y gesto: `m-ceiba-p`, en `ceiba-paradas.mjs`, `montes/ceiba-paradas.js`, `montes/ceiba-paradas-b.js` y `montes/ceiba-hitos.js`.
-- **A medias**: las paradas se miraron de día, de noche y en tira, pero no en el teléfono, por los otros lados, con lluvia ni en Navidad, y no se ha medido su peso. Los últimos retoques de la cuna, la pila y la semilla no se han vuelto a mirar en imagen. La página todavía no enseña nada de esto.
-- **Por dónde se sigue**: fotografiar con `tomas/ceiba-paradas.json` y `tomas/ceiba-paradas-tiras.json` (una parada a la vez: `PARADAS=cuna node bocetos.mjs postales m-ceiba-p …`), hacer lo que falta del renglón de arriba, pasar lo viejo de la página a un «archivo» enlazado, y después la orilla, los once sitios con la espalda, las fiestas, la lluvia y los tres hermanos.
+- **Hecho**: el mapa, el pueblo, las seis paradas y los dos hitos, los once sitios, las seis fiestas y las medianas.
+- **Sin comprobar**: que vaya fluido en un aparato con tarjeta gráfica, el iPhone, la tele, y las paradas con lluvia o en Navidad.
 
 ### Las cuatro notas, hechas
 1. **La copa** (`montes/ceiba-copa.js`) es ancha y plana, como un paraguas. Sube por detrás de la cumbre, vuela a los dos lados y no tapa el camino ni las banderas. Los tres quedan en su rama, con las hojas detrás.

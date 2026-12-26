@@ -1,9 +1,8 @@
 // (Boceto 56) Los once sitios del Modo ambiental en la ceiba. Los nombres, las fechas y quién está en cada uno son los de hoy; lo que cambia es el lugar. La plaza, «Tú», la playa y la vuelta entera ya eran de este mapa.
 // Fotos: tomas/ceiba-sitios.json, con el vestido `m-ceiba-a`.
 export const SITIOS = ({ cambia, lee }) => {
-  const pares = (l) => (t) => l.reduce((q, [de, a]) => cambia(q, de, a), t), conRaiz = "import { raizC_ } from './playa.js';\n";
+  const pares = (l) => (t) => l.reduce((q, [de, a]) => cambia(q, de, a), t), conRaiz = "import { raizC_ } from './util.js';\n";
   return {
-    'playa.js': [(t) => `${t}\nexport { raizC_ };`],
     // ── La cueva: debajo del árbol. Tierra y raíces en vez de roca, la poza de añil y hongos que alumbran ──
     'cueva.js': [pares([
       ["TONOS = ['#5a668c', '#626f96', '#525c82', '#6b7197', '#4c5679'], VETA = '#7d7fa8'", "TONOS = ['#7a5f49', '#876a50', '#6b523f', '#93765a', '#5f4938'], VETA = '#a08262'"],

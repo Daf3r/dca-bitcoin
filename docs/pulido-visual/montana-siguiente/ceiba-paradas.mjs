@@ -1,3 +1,4 @@
+import { SIN_RAIZ } from './ceiba-raiz.mjs';
 import { existsSync } from 'node:fs';
 import { orillaDeLaCeiba } from './ceiba-orilla.mjs';
 import { orillaDelVolcan } from './volcan-orilla.mjs';
@@ -19,7 +20,7 @@ export const paradasDeLaCeiba = (V, { lee, cambia }) => {
   V['m-ceiba-p'] = {
     ...A,
     'montar.js': [...(A['montar.js'] ?? []), ...orillaDelVolcan({ pares, entre: (x) => x, cambia, lee: () => '' })['montar.js']],
-    'lago.js': [...(A['lago.js'] ?? []), (t) => cambia(t, 'export const LUGARES = { ', `${comun}\n${manos}\n${lee('ceiba-paradas')}\n${existe('ceiba-paradas-b')}\n${existe('ceiba-hitos')}\n${process.env.CHOCA ? CHOCA : ''}export const LUGARES = { ${cuales.map((q) => { const n = q === 'semilla' ? 'semillaV_' : q; return `${q}: ${process.env.CHOCA ? `choca_('${q}', ${n})` : n}`; }).join(', ')}, `), pares([["import { mezcla, Modelo, paso, ruido, semilla } from './util.js';", "import { arranca, mezcla, Modelo, paso, ruido, semilla, tope } from './util.js';\nimport { mate as mate_, NIEBLA as NIE_, RUIDO as RUI_, U as AIRE_ } from './materiales.js';\nimport { tejado as tejado_ } from './pueblo.js';\nimport { oso as osoDe } from './osos.js';"]])],
+    'lago.js': [...(A['lago.js'] ?? []), (t) => cambia(t, 'export const LUGARES = { ', `${comun}\n${manos}\n${SIN_RAIZ(lee)}\n${existe('ceiba-paradas-b')}\n${existe('ceiba-hitos')}\n${process.env.CHOCA ? CHOCA : ''}export const LUGARES = { ${cuales.map((q) => { const n = q === 'semilla' ? 'semillaV_' : q; return `${q}: ${process.env.CHOCA ? `choca_('${q}', ${n})` : n}`; }).join(', ')}, `), pares([["import { mezcla, Modelo, paso, ruido, semilla } from './util.js';", "import { arranca, mezcla, Modelo, paso, ruido, semilla, tope } from './util.js';\nimport { mate as mate_, NIEBLA as NIE_, RUIDO as RUI_, U as AIRE_ } from './materiales.js';\nimport { tejado as tejado_ } from './pueblo.js';\nimport { oso as osoDe } from './osos.js';"]])],
     'carteles.js': [...(A['carteles.js'] ?? []), ...O['carteles.js']],
     'orilla.js': [...(A['orilla.js'] ?? []), ...O['orilla.js'], pares([['chorro: materiales().chorro, obra: materiales().obra,', 'chorro: materiales().chorro, obra: materiales().obra, brilla: materiales().luz,']])],
     // «Tú» sin la vara, para lo que se hace con las dos manos, y con el sombrero suelto, para acostarse o recoger agua: la misma ropa. (Lo mismo que en remiendo-paradas.mjs.)
