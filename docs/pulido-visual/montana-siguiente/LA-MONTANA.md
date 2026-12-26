@@ -1313,3 +1313,24 @@ Está en `montes/remiendo-cielo.js: OTRO`. Mide 13 m de radio con «Tú» al pie
 
 ### Sin comprobar
 Los cuadros por segundo, el iPhone y la tele: aquí no hay tarjeta gráfica. El tiempo de armado sirve para comparar, no para prometer. La parte `orilla` de `tests/valle_3d.mjs` no se ha corrido con este mapa. El peso se midió antes de los últimos retoques (la cueva, la sierra del fondo y la cumbre), que son de pocas líneas.
+
+## 19. El mundo remendado: lo que se le suma para el PR C
+
+La ficha (apartado 18) no cambia. Esto va en archivos nuevos, cada bloque con su vestido encima del anterior. Son bocetos, como todo lo demás.
+
+### Bloque 1: las seis paradas propias
+
+Vestido `m-remiendo-p`; piezas en `montes/remiendo-paradas.js`, fotos en `tomas/remiendo-paradas.json` y tiras en `tomas/remiendo-paradas-tiras.json`. De día y de noche: `pagina/img/m-p-<lugar>.webp`; el gesto, en `m-p-<lugar>-tira.webp`.
+
+| Parada | Lo que hace «Tú» | Millones de triángulos a 1920 |
+|---|---|---|
+| `alfiletero` | Se recuesta en el cojín. Las puntas van todas hacia adentro, también la del alfiler que sirve de banca | 3.03 |
+| `telar` | Se pasa la lanzadera con el carpintero, de mano a mano; el tejido es una tabla del puente | 2.86 |
+| `relojes` | Mete la mano por el aro y la saca con nieve | 3.13 |
+| `gata` | Se sienta en un carrete y un gatito se le sube al lado. La gata respira y no despierta | 3.06 |
+| `cierre` | Camina con el tirador en las dos manos y el puente se cierra a su paso | 3.19 |
+| `jardin` | Se para en la costura y abre las dos manos: en una cae un copo, en la otra un pétalo | 3.13 |
+
+- **Cada lugar trae su `gesto(w)`**: dónde está «Tú», hacia dónde mira y su pose a los `w` segundos de llegar. En `cierre` no hay reloj: depende solo de por dónde va.
+- **La orilla entera baja 350 mil triángulos** con un cambio de tres líneas (`remiendo-paradas.mjs`, en `montar.js`): mientras se está en la orilla, el valle de enfrente no proyecta sombra. A 150 metros no se nota y se dibujaba dos veces. Sirve también para los lugares de la ficha. **Los cuatro que se pasaban del tope ya caben**, medidos a 1920 de día: el arco baja de 4.02 a 3.58, las ninfas de 3.81 a 3.36, la escalinata de 3.76 a 3.37 y el vado de 3.76 a 3.31. Una parte de esa baja, unos 100 mil, es de la medida: antes contaba también a los «Tú» de los lugares vecinos, que en la app no existen.
+- **Lo que les critico**: la gata es la que más cuesta entender desde lejos, porque sus retazos tienen los colores del prado. El telar, de noche, es el más oscuro.
