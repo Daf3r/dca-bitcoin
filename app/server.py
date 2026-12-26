@@ -44,13 +44,13 @@ HIST_ESPERA_FALLO_S = 600   # tras un fallo de los exchanges, nadie reintenta en
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
-# (656) El mapa que ve la familia: el valle de siempre o el reino de la montaña. Cambiarlo es esta línea (o `MUNDO=` en el entorno). Lo que un mapa retrata
-# distinto va en `static/<mapa>/` con el mismo nombre; lo que no esté ahí es igual en los dos.
+# (656) Los mapas: el valle de siempre y el reino de la montaña. **La familia ve el primero**: cambiar de mapa es darle la vuelta a esta línea (o `MUNDO=` en el
+# entorno, sin tocar nada). Lo que un mapa retrata distinto va en `static/<mapa>/` con el mismo nombre; lo que no esté ahí es igual en los dos.
 MAPAS = ("valle", "reino")
-MUNDO = os.environ.get("MUNDO") or "valle"
+MUNDO = os.environ.get("MUNDO") or MAPAS[0]
 if MUNDO not in MAPAS:
-    print(f"aviso: no hay un mapa «{MUNDO}»; se ve el valle", flush=True)
-    MUNDO = "valle"
+    print(f"aviso: no hay un mapa «{MUNDO}»; se ve «{MAPAS[0]}»", flush=True)
+    MUNDO = MAPAS[0]
 
 
 class Libro(Flask):

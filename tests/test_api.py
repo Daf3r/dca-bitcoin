@@ -4236,7 +4236,7 @@ for _m in ("", "valle", "reino", "otro"):
     _mapas[_m] = json.loads(_sale.stdout.split("JSON", 1)[1])
 _v, _r = _mapas["valle"], _mapas["reino"]
 _foto = {k: os.path.getsize(os.path.join(APP, "static", *k, "foto-espera-dia.webp")) for k in ((), ("reino",))}
-check(_v["mundo"] == "valle" and _r["mundo"] == "reino" and _mapas["otro"]["mundo"] == "valle", "(656) un mapa que no existe deja el valle")
+check(_v["mundo"] == "valle" and _r["mundo"] == "reino" and _mapas["otro"]["mundo"] == server.MAPAS[0], "(656) un mapa que no existe deja el de la familia")
 check(_mapas[""]["mundo"] == server.MAPAS[0], "(656) sin decir nada, el de la familia")
 check(_v["foto"][0] == _foto[()] and _r["foto"][0] == _foto[("reino",)] != _foto[()], f"(656) cada mapa da su foto {_v['foto']} {_r['foto']} {_foto}")
 check(_r["foto"][2] == 200 and _r["foto"][3] in (302, 400, 404), f"(656) lo que un mapa no cambia es lo de siempre, y nada sale de la carpeta {_r['foto']}")

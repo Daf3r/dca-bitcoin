@@ -50,7 +50,7 @@ Triángulos en Nochebuena con el pueblo lleno: de 4.49 a 4.63 millones en el mon
 
 ## Queda para después
 - **PR 2**: el pueblo vestido, las fiestas del reino y los copos, que junto a la bandera se ven como puntos sueltos.
-- **PR 3**: las fotos, el respaldo sin 3D y los textos.
+- **PR 3** ([656](656-el-dia-del-cambio.md)): las fotos, el respaldo sin 3D y los textos.
 - **La fluidez, medida por el dueño** (25 dic 2026, con la primera parte): 100 cuadros por segundo en su monitor y 60 en su iPhone. Falta la tele.
 
 ## Cómo se comprueba

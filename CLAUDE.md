@@ -14,7 +14,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | El valle en 3D, un guion de la plaza o una fiesta en 3D | [438](docs/campamentos/438-el-valle-en-3d.md), [los guiones](docs/valle-3d-guiones.md), [467](docs/campamentos/467-de-una-escena-a-otra-a-pie.md) (cómo caminan), [468](docs/campamentos/468-detalles-vivos.md) (animales, luces, nieve y todo lo que depende de la hora exacta), [LEEME](valle3d/LEEME.md) |
 | El color del suelo, la luna, las estrellas, un apagón, la laguna en verano o el adorno de las tarjetas | [530](docs/campamentos/530-verde-en-invierno-dorado-en-verano.md) a [535](docs/campamentos/535-los-menus-cambian-con-la-estacion.md) |
 | La isla del faro, la cueva, la vista desde la cumbre, la playa o la montaña que sigue | [550](docs/campamentos/550-la-isla-del-faro.md) a [555](docs/campamentos/555-la-montana-que-sigue.md) |
-| El reino, otro mapa del valle o algo que cambia de un mapa a otro | [650](docs/campamentos/650-los-mundos-del-valle.md) a [654](docs/campamentos/654-las-fiestas-del-reino.md) |
+| El reino, otro mapa del valle, algo que cambia de un mapa a otro o lo que se ve sin 3D | [650](docs/campamentos/650-los-mundos-del-valle.md) a [656](docs/campamentos/656-el-dia-del-cambio.md) |
 | La maqueta, o lo que se ve por detrás de la montaña y de las casas | [620](docs/campamentos/620-el-valle-por-los-doce-lados.md) a [623](docs/campamentos/623-la-maqueta-ligera.md) |
 | El sonido del valle, el valle a solas o la cámara del Modo ambiental | [465](docs/campamentos/465-el-valle-suena.md), [87](docs/campamentos/87-ambiente.md) |
 | Un paseo (gato, teleférico o globo), la franja de cada pestaña o cómo viaja la cámara | [560](docs/campamentos/560-a-la-altura-del-gato.md) a [563](docs/campamentos/563-las-pestanas-son-lugares.md) |
@@ -106,8 +106,8 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - WCAG 2.1 AA, zonas de toque de 48 px (`--toque`), foco visible y nunca tapado por el dock ni la mini cabecera, `aria-hidden` en lo decorativo. Nada interactivo dentro de un `role="img"`. Los atajos de teclado se pueden apagar.
 
 **Escena y arte** (texto completo, con medidas, al final de [docs/escena.md](docs/escena.md))
-- **La forma de la montaña no cambia**: no se tocan `rnd()` ni el orden en que se gasta; lo nuevo usa su `azar(n)` con semilla. La cumbre y la bandera de la meta no se reabren.
-- **Todo tallado**: nada sobresale contra el cielo, un solo símbolo por campamento, rótulos limpios sin cajas. El arte va en funciones puras que devuelven SVG como texto.
+- **La forma de la montaña no cambia**: en el dibujo no se tocan `rnd()` ni el orden en que se gasta; lo nuevo usa su `azar(n)` con semilla. En el reino, la forma es la de `reino/forma.js` y tampoco se toca. La cumbre y la bandera de la meta no se reabren.
+- **Todo tallado**: nada sobresale contra el cielo (en el reino, solo la bandera, las torres y los libros), un solo símbolo por campamento, rótulos limpios sin cajas. El arte va en funciones puras que devuelven SVG como texto.
 - Si cambias cómo se arma el trazo `d` del sendero, cambia igual `tramos` (`montana.js: medidor`).
 - Los colores van por variables que mueve `cielo.js` según la hora: **nada se redibuja al cambiar de hora**, salvo las excepciones de docs/escena.md (`libro:turno`, `libro:dia`, `libro:cohetes`, `libro:carpa`).
 - **Lo de otra temporada no se dibuja ese día** (`montana.js: fueraDeTemporada`): una pieza de temporada nueva se añade ahí. [30]
@@ -115,7 +115,8 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - **Topes**: 1100 nodos la escena, 300 el valle, 46 los osos, 24 animaciones a la vista en la tele y 400 nodos cada dibujo de «Tu historia» (con 10,000 compras). Una fecha nueva declara lo que pesa en `tests/banco_rendimiento.mjs` (`declara`).
 - **Escena por capas** (`montana.js: enCapas`): en cada fotograma solo cambia `transform` u `opacity` de una capa o de un elemento HTML; mover un `<g>` dentro de un SVG repinta todo en Safari. Lo que cruza el valle va en su propio `<svg>` pequeño.
 - **Una animación infinita corre solo cuando su pieza se ve** y se para al deslizar. Una sola escena viva a la vez. [38b]
-- **El paisaje no se convierte en imágenes** (medido y decidido en el 67c).
+- **El paisaje no se convierte en imágenes** (medido y decidido en el 67c), con una excepción: en el reino, donde no hay 3D se ve su foto con «Tú» y las cifras encima. [656]
+- **El mapa que ve la familia lo decide el servidor** (`server.py: MAPAS`, el primero). Lo que un mapa retrata distinto va en `static/<mapa>/` con el mismo nombre: una foto nueva que enseñe el valle se hace en los dos (`valle3d/todas.mjs` y `todas.py`). [656]
 - **El saldo de la tele nunca toca la montaña** (8 px de aire, con cualquier saldo). Si se rompe, se arregla el saldo, no la montaña. [24-tele]
 - Para probar otra hora o día: `localStorage` `libro.hora` (decimal) y `libro.dia` (AAAA-MM-DD). Las pruebas fijan siempre `libro.hora`. El velo nocturno, de 22:00 a 5:00, cambia los colores: para juzgarlos de noche usa las 20.
 

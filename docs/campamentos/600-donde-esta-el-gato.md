@@ -2,7 +2,7 @@
 
 Lote 16, idea 42. El gato de la plaza amanece cada día en otro sitio del valle. Si lo tocas, maúlla y su foto queda en el cuaderno de campo.
 
-- **Catorce escondites**: la banca de siempre, detrás del puesto de frutas, el borde de la fuente, el kiosco, el pie de la ceiba, la casa amarilla, dormido en el toldo, el tejado de la panadería, el muelle, la barca, la milpa, la estación del teleférico, la puerta de la cabaña y un tejado del fondo.
+- **Catorce escondites**: la banca de siempre, detrás del puesto de frutas, el borde de la fuente, el kiosco, el pie de la ceiba, la casa amarilla, dormido en el toldo, el tejado de la panadería, el muelle, la barca, la milpa, la estación del teleférico, la primera puerta (en el valle, la de la cabaña; en el reino, la del pie de la montaña) y un tejado del fondo.
 - Sale de la fecha: todos los aparatos ven lo mismo. En catorce días pasa por los catorce, en otro orden cada vez y sin repetir el de ayer.
 - **La pista** está en el cuaderno («¿Dónde está el gato?»), con las fotos de los sitios donde ya apareció y «Buscarlo en el valle». Los que faltan son un signo de pregunta, sin decir cuáles son.
 - Dormido, los ojos son dos curvas hacia abajo (`animales.js: ovillo`): los de siempre, aplastados, le daban cara de enojado. Vale también para el compañero dormido.

@@ -4,11 +4,11 @@ El valle en 3D ya sabe cambiar de mapa. El de siempre sale igual, foto a foto; e
 
 | Dirección | Qué se ve |
 |---|---|
-| `/` | El valle de siempre |
+| `/` | El mapa que diga el servidor: hoy, el valle de siempre ([656](656-el-dia-del-cambio.md)) |
 | `/?mundo=reino` | El reino. Sigue al recargar, en la tele y en el Modo ambiental, mientras dure la pestaña |
 | `/?mundo=valle` | Otra vez el de siempre |
 
-Un nombre que no existe da el valle de siempre. No se guarda nada en el servidor ni en el aparato: `sessionStorage`, en `efectos.js`.
+Un nombre que no existe da el del servidor. No se guarda nada en el servidor ni en el aparato: `sessionStorage`, en `efectos.js`.
 
 ## Cómo está hecho
 - **Un mismo código, y en su carpeta lo que cada mapa pone distinto.** `valle3d/fuente/` es el valle; `valle3d/fuente/reino/x.js` toma el lugar de `fuente/x.js` cuando se compila el reino. Quien importa `./x.js` no se entera. (`valle3d/mundos.mjs`)
@@ -23,7 +23,7 @@ Un nombre que no existe da el valle de siempre. No se guarda nada en el servidor
 | `reino.bin`, la peña ya esculpida, comprimida | – | 159 KB |
 
 - Cada mapa es otro archivo y **solo se baja el que toca**: quien ve el valle de siempre no baja un byte del reino.
-- **`reino.bin` se pide a la vez que el código**, con su `preload`. Sin la peña no hay montaña, así que si no llega se queda el dibujo; en el PR 3 será la foto fija del reino.
+- **`reino.bin` se pide a la vez que el código**, con su `preload`. Sin la peña no hay montaña, así que si no llega se queda la foto fija del reino. [656]
 - **Se sirve sin sesión**, como los módulos. El encargo decía que no, pero una visita (263) no tiene sesión y vería un valle sin montaña. Es solo piedra: no lleva ningún dato. (`server.py: RECURSO_PUBLICO`)
 
 ## Cocer la peña
