@@ -43,7 +43,8 @@ for (const [mundo, nombre] of [['', 'el valle'], ['reino', 'el reino']]) {
   let gira = 0, antes = 0, t = 0;
   for (let s = 6; s < L; s += PASO) {
     de(s);
-    c.mueve(t += DT, DT, { s, h: 10 });
+    t += DT;
+    c.mueve(t, DT, { s, h: 10 });
     const y = c.grupo.children.find((/** @type {any} */ o) => o.visible && !o.isInstancedMesh).rotation.y;
     if (s > 9) gira = max(gira, (abs(vuelta(y - antes)) * 180) / PI / PASO);
     antes = y;
