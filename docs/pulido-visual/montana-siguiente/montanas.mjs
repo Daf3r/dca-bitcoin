@@ -10,6 +10,7 @@ import { remiendos } from './remiendo.mjs';
 import { barrioDelRemiendo } from './remiendo-barrio.mjs';
 import { llegadasDelRemiendo } from './remiendo-llegadas.mjs';
 import { paradasDelRemiendo } from './remiendo-paradas.mjs';
+import { paradasDelVolcan } from './volcan-paradas.mjs';
 import { volcanes } from './volcan.mjs';
 
 /** Los guiones y los sitios de los vecinos tal como quedaron en la app con el lote 20: se leen de su commit, porque esta rama guarda el valle de antes, sobre el que se cosen los bocetos. */
@@ -521,6 +522,7 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
       ...(k === 'a' ? [...IZADA, ['  repisa(c, 5.7, 3.9);\n', ''], ['  repisa(t, 3.7, 2.7);\n', ''], (t) => cambia(t, "import { SUYO } from './terreno.js';", "import { SUYO } from './terreno.js';\nimport { estatuaLigera, pielYLinea } from './osos.js';\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';")] : [])],
     'lejania.js': [conNubes[0], [/G\.add\(im, segunda\(\)\);/, 'G.add(im); G.add(nubesPropias()); void segunda;'], ...MAR] });
   volcanes(V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
+  paradasDelVolcan(V, { lee, cambia });
   remiendos(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, MAR, CUMULOS });
   paradasDelRemiendo(V, { lee, cambia }); llegadasDelRemiendo(V, { lee, cambia }); barrioDelRemiendo(V, { lee, cambia });
   ceibas(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });

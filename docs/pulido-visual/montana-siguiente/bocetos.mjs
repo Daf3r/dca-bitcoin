@@ -38,7 +38,7 @@ globalThis.vestido = {
 const guion = (await readFile(join(valle, `${estudio}.mjs`), 'utf8'))
   .replace("dirname(fileURLToPath(import.meta.url))", JSON.stringify(valle))
   .replace(/await build\(\{/, 'await build({ plugins: [globalThis.vestido],')
-  .replace("['escalinata', 36]]", "['escalinata', 36], ['alfiletero'], ['telar'], ['relojes'], ['gata'], ['cierre'], ['jardin'], ['dedal', 36], ['puntada', 36]]")
+  .replace("['escalinata', 36]]", "['escalinata', 36], ['alfiletero'], ['telar'], ['relojes'], ['gata'], ['cierre'], ['jardin'], ['dedal', 36], ['puntada', 36], ['arena'], ['taller'], ['ladera'], ['cangrejos'], ['tubo'], ['chorro'], ['organo', 36], ['volcancito', 36]]")
   .replace('pon(g, c.p); }', 'pon(g, c.p); g.position.y += c.sube ?? 0; }')
   .replace('  reparte(reparto);\n', (l) => `${l}  if (lugar) { const l = [], p = new T.Vector3(); armado.e.traverse((o) => { if (o.userData.tu) l.push([o, Math.abs(o.parent.getWorldPosition(p).x - (q.p[0] + q.o[0]) / 2)]); }); l.sort((a, b) => a[1] - b[1]); l.forEach(([o], i) => { o.visible = i === 0; }); }\n`) // un solo «Tú»: el del lugar que se mira
   .replace('o.obj.rotation.y = q.ry ?? 0;', "o.obj.rotation.set(q.rx ?? 0, q.ry ?? 0, q.rz ?? 0, 'YXZ');")
