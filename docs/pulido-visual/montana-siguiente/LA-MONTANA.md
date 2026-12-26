@@ -998,7 +998,7 @@ Los mismos ocho lugares, con sus nombres, su orden y su sitio. Parches en `volca
 
 | Lugar | Qué es en el volcán | Qué se mueve |
 |---|---|---|
-| **El camino y los faroles** | Adoquín de lava entre cintas de cal, y capucha de teja en cada farol. La brasa de lo ya caminado, igual que hoy | |
+| **El camino y los faroles** | Empedrado de lava con bordillo de cal y, por en medio, una acequia que de noche alumbra; capucha de teja en cada farol. Al caminarlo, la brasa cubre la acequia, igual que hoy | |
 | **Mirador del faro** | Una terraza de lava con baranda de cal y columnas de basalto que entran al agua | |
 | **Molino del río** | Muele café: zócalo de lava, sacos en la puerta y un canasto de cerezas | La rueda |
 | **El embarcadero** | Caseta de teja y pilotes entre basalto | El bote |

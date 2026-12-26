@@ -197,7 +197,9 @@ if (!t.includes('.sitios{')) t = t.replace('@media(max-width:1100px){.mapas{', `
 @media(max-width:800px){.sitios{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.mapas{`);
 // El par de fotos del pueblo de teja en el teléfono.
-if (!t.includes('.ocho{')) t = t.replace('@media(max-width:1100px){.mapas{', `.sitios .foto img{width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:cover;object-position:50% 50%;margin:0;transform:none}.ocho{display:grid;gap:8px 36px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding-left:1.4em;max-width:1200px;line-height:1.5}ul.ocho{padding-left:0;list-style:none}.compara.alta{aspect-ratio:1926/2578;max-width:1200px}
+if (!t.includes('.sitios .foto img')) t = t.replace('@media(max-width:1100px){.mapas{', `.sitios .foto img{width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:cover;object-position:50% 50%;margin:0;transform:none}
+@media(max-width:1100px){.mapas{`);
+if (!t.includes('.ocho{')) t = t.replace('@media(max-width:1100px){.mapas{', `.ocho{display:grid;gap:8px 36px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding-left:1.4em;max-width:1200px;line-height:1.5}ul.ocho{padding-left:0;list-style:none}.compara.alta{aspect-ratio:1926/2578;max-width:1200px}
 @media(max-width:800px){.ocho{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.mapas{`);
 if (!t.includes('.dos-tel{')) t = t.replace('@media(max-width:1100px){.mapas{', `.dos-tel{display:grid;gap:16px 20px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:1100px}.dos-tel .foto{border-radius:16px}.dos-tel .foto img{width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:auto!important;margin:0;transform:none}
