@@ -5,15 +5,17 @@ import { alumbra, CABEZA, cinta, metal, mezcla, mosqueton, palo, telaDoble, vist
 
 const CREMA = '#fbe6bd', FUCSIA = '#d6336c', FUCSIAO = '#a3224f', VERDE = '#3f9c55', VERDEC = '#86cc6e', NERVIO = '#d3ec9a', TALLO = '#6fae4a', CUERDA = '#f0cf86', CUERDAO = '#cda255', ORO = '#ffce5a', AGUA = '#29b3a6';
 /** La hoja, de las grandes de orilla de río, con forma de corazón: `u`, de donde la sostiene el tallo a la orilla; `a`, hacia dónde (0, la punta). Cae por la orilla, como un paraguas. */
-const BASE = [23, 105, -20], CRUZA = -0.66, ECHA = 0.6;
+const BASE = [20, 129, -17], CRUZA = -0.6, ECHA = -0.4;
 const LARGO = new T.CatmullRomCurve3([[0, 50], [0.32, 41], [0.8, 34], [1.4, 32], [2, 32], [2.5, 29], [2.86, 20], [Math.PI, 8]].map(([a, r]) => new T.Vector3(a, r, 0)));
 const ORILLA = LARGO.getPoints(80), orilla = (a) => { const q = Math.abs(a), i = ORILLA.findIndex((p) => p.x >= q - 1e-6), A = ORILLA[Math.max(0, i - 1)], B = ORILLA[i < 0 ? 80 : i]; return B.x === A.x ? B.y : mezcla(A.y, B.y, (q - A.x) / (B.x - A.x)); };
 const hoja = (u, a) => {
-  const r = orilla(a) * u, x = Math.sin(a) * r, z = Math.cos(a) * r, y = -r * r * 0.0092 + 1.5 * u * u * Math.cos(a * 7);
-  // Va cruzada, con la punta hacia delante y a su izquierda, y echada hacia atrás: de frente se le ve la cara de abajo, con sus nervios.
+  const r = orilla(a) * u, x = Math.sin(a) * r, z = Math.cos(a) * r, y = -r * r * 0.0058 + 1.5 * u * u * Math.cos(a * 7);
+  // Va cruzada, con la punta hacia delante y a su izquierda, y echada hacia delante: de frente se le ve la cara de arriba, con sus nervios, y se lee como hoja.
   const X = x * Math.cos(CRUZA) + z * Math.sin(CRUZA), Z = -x * Math.sin(CRUZA) + z * Math.cos(CRUZA), C = Math.cos(ECHA), S = Math.sin(ECHA);
   return [BASE[0] + X, BASE[1] + y * C + Z * S, BASE[2] + Z * C - y * S];
 };
+/** Dónde se posan los dos cocuyos. */
+const COCUYOS = [[0.8, 0.12], [0.62, -0.95]].map(([u, a]) => { const [x, y, z] = hoja(u, a); return [x, y + 2.4, z + 0.8]; });
 export const tuCeiba = (c) => {
   const { prenda, enRopa, enTorso, anchoTorso, FONDO, sabana, flor } = c, SZ = FONDO + 0.02;
   return {
@@ -50,15 +52,16 @@ export const tuCeiba = (c) => {
     },
     mano(m) {
       // El tallo sube junto a la cara, pasa por detrás de la oreja y sostiene la hoja por su base.
-      const v = [palo(6), palo(20), palo(33), palo(48), palo(62, 3, -1), [41.6, 78, 15], [40.4, 91, 2], [34, 101, -12], [24.4, 103.6, -18.6]];
+      const v = [palo(6), palo(20), palo(33), palo(48), palo(62, 3, -1), [41.6, 78, 15], [42, 97, 5], [37, 116, -6], [22, 127.4, -15.6]];
       m.tubo(v, (t) => mezcla(2.5, 1.7, t), TALLO, { n: 8, tramos: 26 });
       telaDoble(m, sabana, 7, 34, (u, v) => hoja(u, (1 - 2 * v) * Math.PI), VERDE, VERDEC, 0.8);
       // Los nervios, por arriba y por abajo.
       for (const [alza, color, r] of [[0.5, NERVIO, 1.15], [-1, TALLO, 1.05]]) m.sin(() => { for (const [a, k] of [[0, 0.94], [0.52, 0.9], [-0.52, 0.9], [1.12, 0.9], [-1.12, 0.9], [1.86, 0.88], [-1.86, 0.88], [2.6, 0.84], [-2.6, 0.84]]) m.tubo([0.02, 0.3, 0.65, 1].map((u) => { const p = hoja(u * k, a * (1 - 0.1 * u)); p[1] += alza; return p; }), (s) => r * (a ? 0.9 : 1.2) * (1 - 0.6 * s), color, { n: 4, tramos: a ? 7 : 10 }); });
+      COCUYOS.forEach(([x, y, z], i) => m.en({ x, y, z, rx: 0.42, ry: i ? 0.9 : -0.5 }, () => { m.esfera(2, '#3a2a22', { z: 1.6, sy: 0.7, n: 8 }); alumbra(m, () => m.esfera(2.1, '#fff', { z: -1.7, sy: 0.75, sz: 1.3, n: 9 }), '#d8ff8a', 1.3, true); }));
       m.tubo([palo(56, 0.2, 1.6), palo(54, 3.4, 2.4), palo(47, 3.4, 2.8), palo(42, 1.4, 2.6)], (t) => 1.3 - 0.4 * t, '#ff8f2e', { n: 6, tramos: 10 });
     },
   };
 };
-/** De noche, dos cocuyos posados en la orilla de la hoja: en qué hueso va (la vara), dónde, de qué tamaño y de qué color. */
-export const luzCeiba = [HUESOS, [18, 97, 20, 32], '#d8ff8a', 0.6], POSA_CEIBA = [34, 104, -8];
+/** De noche, dos cocuyos posados en la hoja: en qué hueso va (la vara), dónde, de qué tamaño y de qué color. */
+export const luzCeiba = [HUESOS, [...COCUYOS[0], 32], '#d8ff8a', 0.6], POSA_CEIBA = [34, 104, -8];
 export const vistenTuCeiba = (c) => ({ 'tu-ceiba': (m) => visteTu(m, c, tuCeiba(c)), 'camina-ceiba': (m) => visteTu(m, c, tuCeiba(c), false) });

@@ -1,11 +1,11 @@
 // Pone el «Tú» de cada mapa en una carpeta del repositorio: copia sus módulos a `valle3d/fuente/` y hace los cambios chicos que pide osos.js. Si algo no está tal como se espera, se detiene sin tocar nada.
-//   node pon.mjs <carpeta del repositorio> [--todos]
-// Cada mundo baja solo el suyo (`tu-mapa.js`, uno por carpeta). Con `--todos`, el valle lleva los seis: es para la hoja de revisión, no para la app.
+//   node pon.mjs <carpeta del repositorio> [--todos | --solo=<islas, volcan o ceiba>]
+// Cada mundo baja solo el suyo (`tu-mapa.js`, uno por carpeta). Con `--todos`, el valle lleva los seis: es para la hoja de revisión, no para la app. Con `--solo=…`, el valle lleva ese: es para probar a los tres que todavía no tienen mapa.
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const aqui = dirname(fileURLToPath(import.meta.url)), [, , repo] = process.argv, todos = process.argv.includes('--todos');
+const aqui = dirname(fileURLToPath(import.meta.url)), [, , repo] = process.argv, todos = process.argv.includes('--todos'), solo = process.argv.find((a) => a.startsWith('--solo='))?.slice(7);
 if (!repo) { console.error('Uso: node pon.mjs <carpeta del repositorio> [--todos]'); process.exit(1); }
 const fuente = join(repo, 'valle3d/fuente'), NOMBRE = { valle: 'Valle', reino: 'Reino', remiendo: 'Remiendo', islas: 'Islas', volcan: 'Volcan', ceiba: 'Ceiba' };
 /** Archivo → pares [lo que hay, lo que queda]. Lo que ya trajeron los guardianes (las piezas con hueso propio) no se repite. */
@@ -126,6 +126,6 @@ export const luzTu = luz${NOMBRE[ids[0]]}, posaTu = POSA_${ids[0].toUpperCase()}
 `;
 for (const f of ['tu-comun.js', 'tu-motor.js', 'tu-recuerdos.js', ...Object.keys(NOMBRE).map((i) => `tu-${i}.js`)]) copyFileSync(join(aqui, f), join(fuente, f));
 for (const [archivo, t] of sale) writeFileSync(join(fuente, archivo), t);
-writeFileSync(join(fuente, 'tu-mapa.js'), mapa(todos ? Object.keys(NOMBRE) : ['valle'], './'));
+writeFileSync(join(fuente, 'tu-mapa.js'), mapa(solo ? [solo] : todos ? Object.keys(NOMBRE) : ['valle'], './'));
 for (const i of ['reino', 'remiendo']) writeFileSync(join(fuente, i, 'tu-mapa.js'), mapa([i], '../'));
 console.log('Listo.');

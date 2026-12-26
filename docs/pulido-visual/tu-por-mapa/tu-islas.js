@@ -60,7 +60,7 @@ export const tuIslas = (c) => {
       for (const y of [10, 22, 46]) { const [x, h, z] = palo(y); m.torno([[1.9, -1.2], [2.6, 0], [1.9, 1.2]], BAMBUO, { x, y: h, z, rz: -0.2, rx: 0.12, n: 12 }); }
       const [x, y, z] = palo(72, 7), C4 = [CORAL, SOL, AGUA, CREMA];
       pieza(m, new T.Matrix4().makeTranslation(x, y, z + 4), () => m.en({ x, y, z: z + 4, ry: 0.16 }, () => {
-        for (let i = 0; i < 4; i++) m.en({ rz: (i * Math.PI) / 2 + 0.3 }, () => telaDoble(m, sabana, 6, 5, (u, v) => { const a = mezcla(0, 1.42, v), r = 14 * u; return [Math.sin(a) * r * mezcla(1, 0.78, v), Math.cos(a) * r, 4.2 * Math.sin(v * 1.9) * u * (1 - 0.35 * u)]; }, C4[i], '#fff8ea', -0.35));
+        for (let i = 0; i < 4; i++) m.en({ rz: (i * Math.PI) / 2 + 0.3 }, () => telaDoble(m, sabana, 6, 5, (u, v) => { const a = mezcla(0, 1.42, v), r = 14 * u; return [Math.sin(a) * r * mezcla(1, 0.78, v), Math.cos(a) * r, 4.2 * Math.sin(v * 1.9) * u * (1 - 0.35 * u)]; }, C4[i], '#fff8ea', 0.8));
         metal(m, () => m.esfera(2.1, '#fff', { z: 2.6, n: 12 }), ['#a86c14', '#dda032', '#ffd877', '#fff4cf']);
       }));
       m.tubo([palo(72, 7, 0.4), palo(72, 7, 4.4)], 1, BAMBUO, { n: 6, tramos: 2 });
