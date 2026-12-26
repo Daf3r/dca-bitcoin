@@ -32,14 +32,14 @@ Hay dos medidas, siempre junto al valle de siempre en la misma fecha. **Funciona
 
 | Llamadas y millones de triángulos | Funcionando, aquí | Funcionando, el valle | La foto, aquí | La foto, el valle |
 |---|---|---|---|---|
-| 1920, día corriente | 185 y 1.65 | 196 y 1.60 | 223 y 2.99 | 238 y 3.36 |
-| 1920, Nochebuena | 210 y 1.76 | 221 y 1.78 | 243 y 3.18 | 258 y 3.62 |
-| 1920, agosto con el pueblo lleno | 183 y 2.05 | 194 y 2.04 | 225 y 4.16 | 240 y 4.53 |
-| 390, día corriente | 158 y 0.90 | 174 y 0.97 | 201 y 2.33 | 228 y 2.81 |
-| 390, Nochebuena | 182 y 0.94 | 202 y 1.04 | 226 y 2.59 | 250 y 3.06 |
-| 390, agosto con el pueblo lleno | 163 y 1.58 | 182 y 1.50 | 208 y 3.40 | 235 y 3.87 |
+| 1920, día corriente | 186 y 1.48 | 198 y 1.59 | 223 y 2.99 | 238 y 3.36 |
+| 1920, Nochebuena | 212 y 1.58 | 220 y 1.72 | 243 y 3.18 | 258 y 3.62 |
+| 1920, agosto con el pueblo lleno | 186 y 1.88 | 196 y 1.97 | 225 y 4.16 | 240 y 4.53 |
+| 390, día corriente | 158 y 0.88 | 177 y 0.97 | 201 y 2.33 | 228 y 2.81 |
+| 390, Nochebuena | 182 y 0.94 | 200 y 1.04 | 226 y 2.59 | 250 y 3.06 |
+| 390, agosto con el pueblo lleno | 162 y 1.39 | 183 y 1.48 | 208 y 3.40 | 235 y 3.87 |
 
-La mayor diferencia, funcionando, es de un 5 % en agosto con el pueblo lleno y en el teléfono. **Con el pueblo de hoy, la foto no pasa de 3.45 M ni de 287 llamadas** en ninguna fecha ni pantalla, tampoco en la orilla (el valle llega ahí a 4.14 M) ni en la maqueta. Con el pueblo lleno los dos mapas pasan de 3.6 M en la foto. En la portada, este queda siempre por debajo del valle; **sobre la mesa, no**: la maqueta lo pasa por hasta un 2 % (en agosto, 4.18 M contra 4.10; en los farolitos, 4.05 contra 3.97). Nochebuena es la más pesada, igual en los dos: 4.42.
+Funcionando, este mapa pesa menos que el valle en las seis, entre un 5 y un 10 % en triángulos (dos corridas seguidas; varían menos de un 3 %). **Con el pueblo de hoy, la foto no pasa de 3.45 M ni de 287 llamadas** en ninguna fecha ni pantalla, tampoco en la orilla (el valle llega ahí a 4.14 M) ni en la maqueta. Con el pueblo lleno los dos mapas pasan de 3.6 M en la foto. En la portada, este queda siempre por debajo del valle; **sobre la mesa, no**: la maqueta lo pasa por hasta un 2 % (en agosto, 4.18 M contra 4.10; en los farolitos, 4.05 contra 3.97). Nochebuena es la más pesada, igual en los dos: 4.42.
 
 `peso-mundo.mjs` no medía la maqueta hasta el cierre de este PR: `cuadro()` saca el valle de la mesa si no se le pide `mesa: true`, y lo que salía era otra vez la portada. Ya la mide, también con el pueblo lleno.
 
