@@ -55,9 +55,8 @@ function otroMundo() {
           }
           c *= 1. - .62*smoothstep(-.17, .0, e);
         }
-        // Lo de afuera: el doblez de la tela, y las nubes que la rasgadura se va llevando.
-        float ce = 0.; { float gi = e*.55; vec2 d2 = vec2(d.x*cos(gi) - d.y*sin(gi), d.x*sin(gi) + d.y*cos(gi)); float a1 = r3(vec3(d2*3.1, e*2.6 + t*.012)), a2 = r3(vec3(d2*7., e*4.2 + t*.018 + 4.)), a3 = r3(vec3(d2*24., e*4. + t*.022 + 9.)); ce = smoothstep(.50, .74, a1*.70 + a2*.24 + a3*.06)*smoothstep(.62, .12, e)*smoothstep(-.01, .16, e)*.72; }
-        fu = mix(vec3(1.,.985,.945), vec3(.300,.330,.560), uNoche); af = ce; float gd = .012 + .040*pow(ruido(d*13. + 6.), 2.), dob = smoothstep(gd + px, gd - px, e)*step(0., e + px); vec3 cd = mix(mix(vec3(.96,.93,.84), vec3(.60,.80,.82), smoothstep(gd, 0., e)*.8), mix(vec3(.34,.40,.68), vec3(.13,.17,.36), smoothstep(gd, 0., e)*.8), uNoche); fu = mix(fu, cd, dob); af = max(af, dob*.92); af = max(af, he*step(e, 0.)*.92); if (e < 0.) fu = cd;
+        // Lo de afuera: el doblez de la tela. (Aquí había nubes jaladas hacia el hueco: en el teléfono parecían humo.)
+        fu = mix(vec3(1.,.985,.945), vec3(.300,.330,.560), uNoche); af = 0.; float gd = .012 + .040*pow(ruido(d*13. + 6.), 2.), dob = smoothstep(gd + px, gd - px, e)*step(0., e + px); vec3 cd = mix(mix(vec3(.96,.93,.84), vec3(.60,.80,.82), smoothstep(gd, 0., e)*.8), mix(vec3(.34,.40,.68), vec3(.13,.17,.36), smoothstep(gd, 0., e)*.8), uNoche); fu = mix(fu, cd, dob); af = max(af, dob*.92); af = max(af, he*step(e, 0.)*.92); if (e < 0.) fu = cd;
         // La luz que se cuela por la orilla, a pedazos.
         float lz = ruido(d*7. + 5.), hz = smoothstep(.006 + .016*lz + px, .002, abs(e + .012))*smoothstep(.28, .5, lz); vec3 HI = hilado(mix(vec3(.62,1.,.80), vec3(.36,1.,.66), uNoche), an*4., 40.);
         vec4 o = vec4(mix(fu, c, den), max(den, af)); o.rgb += HI*exp(-abs(e)*26.)*mix(.05, .16, uNoche)*den; o = mix(o, vec4(HI, 1.), hz*mix(.55, .85, uNoche));

@@ -8,10 +8,11 @@ Los números son de ejemplo. Ninguno sale del libro de la familia.
 
 **Lo último (26 dic 2026)**, y con el dueño ya de acuerdo:
 - **La primera montaña es el reino** (`m-reino-b`). Lo construye el lote 20; su encargo, en [LA-MONTANA.md, apartado 11](LA-MONTANA.md), y sus fiestas, en el 14.
-- **La segunda son las islas del cielo**, en la versión A, «la isla que navega» (`m-cielo-a`), apartado 13. La montaña está cerrada y el pueblo de abajo, el puerto del cielo (`m-puerto`), pulido, con su ropa, sus seis fiestas y su lluvia y su orilla: **cerrada como boceto**, con la lista de lo que le falta a su lote. La B (`m-cielo-b`) se guarda.
-- **La tercera es el volcán, en la versión C** (`m-volcan-c`), con su pueblo de teja y sus once sitios del Modo ambiental. Le faltan la orilla, las fiestas y el repaso final. La A y la B se guardan. Apartado 15.
-- **La cuarta es la ceiba, en la versión A** (`m-ceiba-a`), en pausa hasta cerrar el volcán. Solo la montaña, con cuatro correcciones anotadas. La B se guarda. Apartado 16.
-- **Un día de los tres hermanos**: guion con horario y ocho viñetas por mapa, para el volcán y el reino. Espera el visto bueno del dueño. Apartado 17.
+- **El segundo es el mundo remendado** (`m-remiendo-a`), apartado 18: ficha del lote aprobada, once lugares, orilla y paradas. Después, **un día de los tres hermanos**, también aprobado.
+- **Las siguen las islas del cielo**, en la versión A, «la isla que navega» (`m-cielo-a`), apartado 13. La montaña está cerrada y el pueblo de abajo, el puerto del cielo (`m-puerto`), pulido, con su ropa, sus seis fiestas y su lluvia y su orilla: **cerrada como boceto**, con la lista de lo que le falta a su lote. La B (`m-cielo-b`) se guarda.
+- **Luego, el volcán, en la versión C** (`m-volcan-c`), con su pueblo de teja y sus once sitios del Modo ambiental. Le faltan la orilla, las fiestas y el repaso final. La A y la B se guardan. Apartado 15.
+- **Y la ceiba, en la versión A** (`m-ceiba-a`), en pausa hasta cerrar el volcán. Solo la montaña, con cuatro correcciones anotadas. La B se guarda. Apartado 16.
+- **Un día de los tres hermanos**: guion con horario y ocho viñetas por mapa, para el volcán y el reino. Aprobado; faltan su ficha y las viñetas del valle de siempre. Apartado 17.
 - **El orden de los demás mapas**, en el apartado 12. Ninguno se abre hasta que el dueño lo diga.
 
 ## Lo que se propone
