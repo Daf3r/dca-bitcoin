@@ -1,0 +1,82 @@
+"""(656) Revela los PNG de `todas.mjs` para un mapa: `MUNDO=reino python3 todas.py <carpeta> [--mira]`. Necesita Pillow y numpy; no corre en producción.
+
+Pasa cada guion de revelado sobre una copia de app/static y guarda en app/static/<mundo>/ solo las fotos que de verdad cambian: las demás son la misma en los dos mapas y el
+servidor da la de siempre. Las láminas cuyo sitio sale de su propia foto (las del libro, «El pueblo» y el portón) dejan sus medidas en app/static/<mundo>/medidas.css.
+Con `--mira` no guarda nada: dice qué cambiaría."""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+import numpy as np
+from PIL import Image
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+STATIC = os.path.join(AQUI, '../app/static')
+MUNDO, DE, MIRA = os.environ['MUNDO'], os.path.abspath(sys.argv[1]), '--mira' in sys.argv
+DEL_MUNDO, COPIA = os.path.join(STATIC, MUNDO), os.path.join(DE, 'app')
+GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.py', 'fechas'], ['porton.py'], ['laminas.py'], ['vivas.py'], ['medallas.py'], ['cerros.py'], ['luna.py'], ['reloj.py'],
+           ['farolitos.py'], ['bordes.py'], ['piezas.py'], ['stickers.py'], ['fija.py'], ['capas.py']]
+
+
+def distinta(a, b):
+    """Cuánto cambia una foto, en % de sus puntos. La compresión mueve un poco cada punto: eso no cuenta."""
+    if a.size != b.size:
+        return 100
+    x, y = (np.asarray(i.convert('RGBA')).astype(np.int16) for i in (a, b))
+    x, y = (q[..., :3] * (q[..., 3:] / 255) + 127 * (1 - q[..., 3:] / 255) for q in (x, y))
+    return float((np.abs(x - y).max(-1) > 26).mean() * 100)
+
+
+shutil.rmtree(COPIA, ignore_errors=True)
+os.makedirs(COPIA)
+for f in glob.glob(os.path.join(STATIC, '*.webp')):
+    shutil.copy2(f, COPIA)  # con su fecha: lo que un guion escriba será más nuevo
+antes = {os.path.basename(f): os.path.getmtime(f) for f in glob.glob(os.path.join(COPIA, '*.webp'))}
+dicho = {}
+for guion, *op in GUIONES:
+    orden = [sys.executable, os.path.join(AQUI, guion), *([os.path.join(DE, 'pueblo.json')] if guion == 'capas.py' else []), DE, *op]
+    r = subprocess.run(orden, capture_output=True, text=True, env={**os.environ, 'FOTOS_A': COPIA})
+    dicho[guion] = r.stdout
+    print('✓' if r.returncode == 0 else '✗', ' '.join([guion, *op]), '' if r.returncode == 0 else r.stderr.strip().splitlines()[-1])
+
+cambian, pesa = [], 0
+os.makedirs(DEL_MUNDO, exist_ok=True)
+for n in sorted(os.path.basename(f) for f in glob.glob(os.path.join(COPIA, '*.webp'))):
+    ruta, suya = os.path.join(COPIA, n), os.path.join(DEL_MUNDO, n)
+    if antes.get(n) == os.path.getmtime(ruta):
+        continue  # nadie la ha tocado
+    cuanto = 100 if n not in antes else distinta(Image.open(os.path.join(STATIC, n)), Image.open(ruta))
+    if cuanto > 0.35:
+        cambian.append((n, cuanto))
+        pesa += os.path.getsize(ruta)
+        if not MIRA:
+            shutil.copyfile(ruta, suya)
+    elif not MIRA and os.path.exists(suya):
+        os.remove(suya)
+json.dump(dict(cambian), open(os.path.join(DE, 'cambian.json'), 'w'), indent=0)
+print(f'{len(cambian)} fotos cambian, {pesa / 1e6:.1f} MB')
+
+# Las medidas: solo las reglas que dicen otra cosa que styles.css.
+hoja = open(os.path.join(STATIC, 'styles.css'), encoding='utf-8').read()
+reglas = [r for g in ('capas.py', 'vivas.py') for r in dicho[g].splitlines() if r.startswith('.')]
+reglas = [r.split(' /*')[0].strip() for r in reglas]
+suyas = {n for n, _ in cambian}
+for n in sorted(suyas):
+    if n.startswith('lamina-') and re.search(rf'\.{n[:-5]} {{ aspect-ratio', hoja):
+        an, al = Image.open(os.path.join(COPIA, n)).size
+        reglas.append(f'.{n[:-5]} {{ aspect-ratio: {an}/{al}; }}')
+nuevas = []
+for r in reglas:
+    corta = r.rsplit(' }', 1)[0]
+    if corta in hoja or not any(n[:-5].replace('foto-pueblo-', '').replace('viva-', '').replace('lamina-', '') in r for n in suyas):
+        continue
+    nuevas.append(re.sub(r' background-image: url\([^)]*\);', '', r))
+if not MIRA:
+    with open(os.path.join(DEL_MUNDO, 'medidas.css'), 'w', encoding='utf-8') as f:
+        f.write(f'/* (656) Lo que en este mapa mide otra cosa, porque sale de su foto. Lo escribe valle3d/todas.py; el servidor lo pone al final de styles.css. */\n' + '\n'.join(nuevas) + '\n')
+print(f'{len(nuevas)} medidas distintas')
+print(dicho['porton.py'])

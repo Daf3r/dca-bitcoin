@@ -25,5 +25,5 @@ for t in json.load(open(os.path.join(AQUI, 'bordes.json'), encoding='utf-8')):
         halo = focos.convert('RGBa').filter(ImageFilter.GaussianBlur(9)).convert('RGBA')
         halo.putalpha(halo.getchannel('A').point(lambda v: min(150, round(v * 1.5))))
         foto = Image.alpha_composite(halo, fila).crop((foto.width, 0, foto.width * 2, ALTO))
-    foto.save(os.path.join(AQUI, '../app/static', f'{nombre}.webp'), quality=82, alpha_quality=88, method=6)
-    print(nombre, foto.size, os.path.getsize(os.path.join(AQUI, '../app/static', f'{nombre}.webp')))
+    foto.save(os.path.join(os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static')), f'{nombre}.webp'), quality=82, alpha_quality=88, method=6)
+    print(nombre, foto.size, os.path.getsize(os.path.join(os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static')), f'{nombre}.webp')))

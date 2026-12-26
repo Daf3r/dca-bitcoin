@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 AN, AL, LUCES = 960, 552, ('dia', 'tarde', 'noche')
-APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'static')
+APP = os.environ.get('FOTOS_A', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'static'))
 lista, carpeta = json.load(open(sys.argv[1])), sys.argv[2]
 
 

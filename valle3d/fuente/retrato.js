@@ -97,11 +97,13 @@ const dame = (quien, fase, prendas = []) => {
 };
 /** Una postura por su nombre (gestos.js: TOMA) o escrita a mano. */
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
+/** De qué caja saca sus piezas cada lista: varias tienen una «luna», un «reloj» o una «medalla». Lo demás se busca en todas, en orden. */
+const SUYA = { sala: CASA, luna: LUNA, reloj: RELOJ, piezas: SUELTAS, 'red-piezas': RED, red: RED, sellos: SELLOS, 'galeria-objetos': GALERIA };
 const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
   const g = new T.Group();
   // `mano:ramo`: lo que un vecino lleva en la patita en sus fiestas (605).
   if (que.startsWith('mano:')) g.add(EN_MANO_ANO[que.slice(5)](...con)(1));
-  else g.add((UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? LUNA[que] ?? RELOJ[que] ?? FAROLITOS[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? BORDES[que])(...con));
+  else g.add((SUYA[window.lista]?.[que] ?? UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? LUNA[que] ?? RELOJ[que] ?? FAROLITOS[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? BORDES[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);
@@ -149,6 +151,8 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
     if (q.guarda) o.guarda(true);
     for (const [l, c] of q.da ?? []) puestas.push(o.da(l, cosa(c), manos[l]));
     for (const c of q.junto ?? []) { const g = cosa(c); o.obj.add(g); puestas.push(g); }
+    // (656) Primero a otra hora: a menos de dos décimas de la toma anterior, el mismo oso seguiría a medio gesto (gestos.js los enlaza).
+    o.anima((q.t ?? 1) - 9);
     o.anima(q.t ?? 1, { ...q.pose, ...(manos && { manos }) });
     E.add(o.obj);
     o.limpia = () => { for (const g of puestas) g.removeFromParent(); if (q.guarda) o.guarda(false); };

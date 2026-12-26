@@ -7,7 +7,7 @@ import { maguey } from './flora.js';
 import { mate } from './materiales.js';
 import { sinMatas } from './monte.js';
 import { ALMENDRO } from './mundo.js';
-import { follaje, hoja, hojasMate } from './pueblo.js';
+import { follaje, hoja, hojasMate, PUERTAS } from './pueblo.js';
 import { enEscuela, enLosas } from './escuela.js';
 import { estorba } from './teleferico.js';
 import { AGUA, aLaguna, altura, camino, enPueblo, lejosDelCamino, lejosDelRio, lejosDeRellanos, pendiente, playa, rellanos, rioAlto, rioBajo } from './terreno.js';
@@ -281,6 +281,8 @@ export function vegetacion(franjas = 1) {
   const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
+  // Ni delante de la puerta de una casa.
+  for (const l of [matas, ...piedras]) for (let i = l.length - 1; i >= 0; i--) if (PUERTAS.some(([x, , z]) => Math.hypot(l[i][0] - x, l[i][2] - z) < 1.7 + 0.7 * l[i][3])) l.splice(i, 1);
   for (const l of [hierbas, flores]) quita(l, -0.9, 0.3);
   cafe.splice(0, cafe.length, ...cafe.filter(([x, , z, s]) => !enEstacion(x, z, 0.7 * s)));
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.

@@ -1,0 +1,19 @@
+{
+  "foto-observatorio": {"junto": "torre", "p": [0.2, 2.2, 9.6], "o": [0.8, 1.95, -1.2], "fov": 32, "reparto": {"quita": [[1.9, 11.75, 1.2]]}},
+  "foto-guia": {"junto": "torre", "reparto": {"quita": [[1.9, 11.75, 1.2]], "osos": [{"quien": "caminante", "alto": 2.3, "p": [-1.2, 0.12, 1.3], "ry": 0.05, "t": 8.9, "sombra": true}]}, "p": [-2.684, 2.3, 10.039], "o": [-0.85, 1.75, -1.37]},
+  "foto-cima": {"reparto": {"borra": [[57.6, 21.2, 19, 35.95]]}},
+  "foto-mirador": {"junto": "tu", "altitud": 0.24, "p": [8, 3, 9], "o": [-3, 3.4, 0], "fov": 40},
+  "foto-constancia": {"junto": "tu", "altitud": 0.24, "p": [8, 3, 9], "o": [-3, 2.6, 0], "fov": 33},
+  "foto-paseo-4": {"p": [4.6, 8.7, 10], "o": [1.2, 9.6, -0.4], "fov": 30, "reparto": {"cosas": [{"que": "animal", "con": ["buho", {"alto": 1.9, "fase": 0.4}], "p": [0, 9.35, 0.2], "r": [0, 0.12, 0]}]}},
+  "foto-fauna-venado": {"t": 19, "p": [17.5, 2.9, 115], "o": [9.6, 2.1, 111.5], "fov": 32},
+  "foto-fauna-bandada": {"p": [15.4, 1.9, 117], "o": [13.7, 1.55, 110], "fov": 30},
+  "lamina-sendero": {"junto": "tu", "altitud": 0.24, "p": [7, 3.2, 9], "o": [-3, 3.2, 0], "fov": 40, "reparto": {"osos": [{"quien": "caminante", "alto": 3.0, "p": [0, 0.24, 0], "ry": 0.75, "t": 8.9}]}, "capas": [{"de": 170, "p": [7, 3.2, 9], "o": [-3, 5.1, 0], "fov": 40}]},
+  "foto-espera": {"altitud": 0, "banderas": [0, 0]},
+  "foto-fija": {"altitud": 1, "banderas": [1, 1]},
+  "lamina-campamento": {"altitud": 0.34, "p": [-5.6, 5, 21], "o": [1, 5.4, -1], "fov": 36, "capas": [{}, {"de": 12, "a": 29}]},
+  "lamina-torre": {"altitud": 0.67, "p": [-6.5, 7, 30], "o": [-0.6, 8.6, -1], "fov": 38, "capas": [{}, {"de": 18, "a": 40}]},
+  "lamina-cumbre": {"capas": [{"de": 130}]},
+  "foto-gal-cielo": {"p": [4, 4.6, 186], "o": [-1.5, 32.8, 70], "reparto": {"osos": [{"quien": "astronomo", "alto": 6.3, "p": [-6.2, null, 150], "ry": 0.3, "t": 1, "pose": {"cielo": 0.9}, "manos": [null, {"en": [24, 58, 22], "dedos": [-0.2, 0.6, 0.75], "palma": [0.2, -0.6, 0.8], "polo": [38, 30, 0]}], "junto": [{"que": "telescopio", "p": [5, 1, 27], "r": [0, -0.32, 0]}]}]}},
+  "casa-plaza": {"reparto": {"quita": [[-24.3, 98.3, 1.5]]}},
+  "foto-ruta": {"reparto": {"tala": [[2, 98, 9]]}}
+}

@@ -13,7 +13,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from './mundos.mjs';
+import { alModo, build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), [, , lista, carpeta] = process.argv;
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
@@ -36,7 +36,7 @@ import { carpa } from './parada.js';
 import { RED } from './piezas-red.js';
 import { PORTON } from './porton.js';
 import { SELLOS } from './piezas-sellos.js';
-import { altura, camino, enCamino } from './terreno.js';
+import { altura, camino, enCamino, enLargo, largos } from './terreno.js';
 import { UTILERIA } from './utileria.js';
 import { luciernagas } from './visitas.js';
 let v, lienzo, armado, puestos = [], puestosDe = [];
@@ -76,14 +76,23 @@ function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas =
     o.instanceMatrix.needsUpdate = true;
     puestos.push(() => { for (const [i, k] of quitados) o.setMatrixAt(i, k); o.instanceMatrix.needsUpdate = true; });
   });
-  // «borra»: [x, z, radio] de lo que va fundido con lo demás (una banca de la plaza): sus vértices se recogen en un punto, bajo tierra.
-  if (borra.length) armado.e.traverse((o) => {
-    if (!o.isMesh || o.isInstancedMesh || !o.castShadow || !o.visible) return;
-    const q = o.geometry.attributes.position, era = [], v = new T.Vector3();
-    for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld); if (borra.some(([x, z, r]) => Math.hypot(v.x - x, v.z - z) < r)) { era.push([i, q.getX(i), q.getY(i), q.getZ(i)]); q.setXYZ(i, 0, -60, 0); } }
-    if (!era.length) return;
+  // «borra»: [x, z, radio, desde qué altura] de lo que va fundido con lo demás (una banca de la plaza, la baranda de un balcón): sus caras se recogen en un punto.
+  // Solo en lo que se ve: los osos escondidos comparten su molde con los de la foto.
+  if (borra.length) armado.e.traverseVisible((o) => {
+    if (!o.isMesh || o.isInstancedMesh || !o.castShadow) return;
+    const q = o.geometry.attributes.position, k = o.geometry.index, era = [], v = new T.Vector3();
+    const dentro = Array.from({ length: q.count }, (_, i) => { v.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld); return borra.some(([x, z, r, y = -99]) => v.y > y && Math.hypot(v.x - x, v.z - z) < r); });
+    if (!dentro.includes(true)) return;
+    // Por caras enteras: si se fuera solo una esquina, la cara quedaría estirada por media foto.
+    if (k) {
+      for (let i = 0; i < k.count; i += 3) { const c = [k.getX(i), k.getX(i + 1), k.getX(i + 2)]; if (c.some((n) => dentro[n])) { era.push([i, ...c]); for (const n of [1, 2]) k.setX(i + n, c[0]); } }
+      k.needsUpdate = true;
+      puestos.push(() => { for (const [i, ...c] of era) c.forEach((n, m) => { k.setX(i + m, n); }); k.needsUpdate = true; });
+      return;
+    }
+    for (let i = 0; i < q.count; i++) { const c = i - (i % 3); if (dentro[c] || dentro[c + 1] || dentro[c + 2]) { era.push([i, q.getX(i), q.getY(i), q.getZ(i)]); q.setXYZ(i, 0, -60, 0); } }
     q.needsUpdate = true;
-    puestos.push(() => { for (const k of era) q.setXYZ(...k); q.needsUpdate = true; });
+    puestos.push(() => { for (const c of era) q.setXYZ(...c); q.needsUpdate = true; });
   });
   // «quita»: [x, z, radio] de lo que se aparta de la foto (el perro y el gato de la plaza, una maceta suelta).
   if (quita.length) armado.e.traverse((o) => { if (o.visible && o.parent && (o.position.x || o.position.z) && !o.isLight && quita.some(([x, z, r]) => Math.hypot(o.position.x - x, o.position.z - z) < r)) { o.visible = false; puestos.push(() => { o.visible = true; }); } });
@@ -102,6 +111,8 @@ function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas =
     for (const n of q.prendas ?? []) o.viste(...[n].flat());
     for (const [l, c] of q.da ?? []) { const g = o.da(l, cosa(c), manos[l]); puestos.push(() => g.removeFromParent()); }
     for (const c of q.junto ?? []) { const g = cosa(c); o.obj.add(g); puestos.push(() => g.removeFromParent()); }
+    // (656) Primero a otra hora: a menos de dos décimas de la toma anterior, el mismo oso seguiría a medio gesto (gestos.js los enlaza).
+    o.anima((q.t ?? 1) - 9);
     o.anima(q.t ?? 1, { ...q.pose, ...(manos && { manos }) });
     // «sombra»: solo la suya, para poner encima un retrato (la foto del «Equipo del guía»).
     if (q.sombra) o.obj.traverse((h) => { if (h.material) { h.material = h.material.clone(); h.material.colorWrite = h.material.depthWrite = false; } });
@@ -145,7 +156,20 @@ window.traza = ([a, b], [an, al], { p, o, fov }) => {
     return [0, -1, 1].flatMap((l) => { const v = q.p.clone().add(new T.Vector3(w.x * n * l, 0.3, w.z * n * l)).project(c); return [v.x * 500 + 500, 500 - v.y * 500].map(Math.round); });
   });
 };
+/** (656) Para poner cosas encima de la foto que se acaba de tomar (foto-fija.js), en milésimas de su ancho y de su alto: el camino cada cuatro metros, con lo que mide ahí
+ * un metro; a qué metro del camino corresponde cada altitud, con tres, dos y un campamento; y dónde quedan las banderas, las cifras, la plaza, el poste, los osos y lo demás que la tele no tapa. */
+window.plano = ([an, al]) => {
+  const { cam } = armado, v3 = new T.Vector3(), lado = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), mil = ([x, y]) => [Math.round((x / an) * 1e4) / 10, Math.round((y / al) * 1e4) / 10];
+  const en = (q) => { v3.copy(q).project(cam); return [(v3.x * 0.5 + 0.5) * an, (0.5 - v3.y * 0.5) * al]; }, caja = ([a, b, c, d]) => [...mil([a, b]), ...mil([c, d])];
+  return {
+    camino: Array.from({ length: Math.ceil(largos.at(-1) / 4) + 1 }, (_, i) => { const { p } = enLargo(i * 4), q = en(p); return [...mil(q), Math.round(((en(p.clone().add(lado))[0] - q[0]) / an) * 1e5) / 100]; }),
+    metros: [3, 2, 1].map((c) => Array.from({ length: 61 }, (_, i) => Math.round(enCamino(i / 60, c).s * 10) / 10)),
+    puntos: Object.fromEntries(['c100k', 'c1M', 'cima', 'b100k', 'b1M', 'bcima'].map((k) => [k, mil(v.proyecta(k))])), plaza: caja(v.caja('plaza')), letrero: caja(v.caja('letrero')), osos: v.cajasOsos().map(caja),
+    laguna: caja(v.caja('laguna')), estacion: caja(v.caja('estacion')), luce: v.luce().map(caja), cable: Array.from({ length: 17 }, (_, i) => mil(v.enCable(i * 0.06))),
+  };
+};
 window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {
+  q.altitud ??= 1; // (656) si no dice cuánto se ha subido, todo: antes heredaba lo de la toma anterior
   if (lugar) {
     const { x } = LUGARES.find((l) => l.id === lugar), mueve = ([a, y, z]) => [a + X0, y, z + Z0];
     v.orilla.ponTu(brasa ? x + brasa : -99);
@@ -156,7 +180,7 @@ window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {
     for (const c of reparto.osos ?? []) c.p = mueve([c.p[0], c.p[1] ?? v.orilla.suelo(x + c.p[0], c.p[2]) - 0.02, c.p[2]]);
   }
   if (junto) {
-    if (q.altitud !== undefined || junto === 'cabina') v.cuadro({ ...q, p: undefined });
+    v.cuadro({ ...q, p: undefined });
     const d = junto === 'cabina' ? cabina() : v.donde(junto);
     q.p = q.p.map((n, i) => n + d[i]);
     q.o = q.o.map((n, i) => n + d[i]);
@@ -208,7 +232,7 @@ window.donde = (k) => v.donde(k);
 window.listo = true;`;
 const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(aqui, 'fuente') }, write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'warning' });
 const HORAS = { amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde', noche: 'noche' }, { SOLO = '' } = process.env;
-const tomas = JSON.parse(await readFile(lista, 'utf8')).flatMap((t) => (t.cada ? [{}, ...(t.cada.navidad ? [{ navidad: true }] : [])].flatMap((d) => (t.cada.horas ?? Object.keys(HORAS)).map((h) => ({ ...t, nombre: `${t.nombre}-${h}${d.navidad ? '-navidad' : ''}`, dia: { ...t.dia, ...d }, foto: { ...t.foto, horas: [HORAS[h]] } }))) : [t])).filter((t) => t.nombre.match(SOLO));
+const tomas = JSON.parse(await readFile(lista, 'utf8')).map(alModo).flatMap((t) => (t.cada ? [{}, ...(t.cada.navidad ? [{ navidad: true }] : [])].flatMap((d) => (t.cada.horas ?? Object.keys(HORAS)).map((h) => ({ ...t, nombre: `${t.nombre}-${h}${d.navidad ? '-navidad' : ''}`, dia: { ...t.dia, ...d }, foto: { ...t.foto, horas: [HORAS[h]] } }))) : [t])).filter((t) => t.nombre.match(SOLO));
 await mkdir(carpeta, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
@@ -220,7 +244,7 @@ try {
   await p.addScriptTag({ content: outputFiles[0].text });
   await p.waitForFunction(() => window.listo);
   let antes = '';
-  for (const { nombre, an, al, dia = {}, foto, traza } of tomas) {
+  for (const { nombre, an, al, dia = {}, foto, traza, plano } of tomas) {
     const clave = JSON.stringify([an, al, dia, Boolean(foto.capas), foto.pie, Boolean(foto.lugar)]);
     if (clave !== antes) await p.evaluate((q) => window.abre(...q), [an, al, dia, Boolean(foto.capas), foto.pie, Boolean(foto.lugar)]);
     antes = clave;
@@ -228,6 +252,7 @@ try {
     if (Array.isArray(url)) for (const [i, u] of url.entries()) await guarda(`${nombre}-${i}`, u);
     else await guarda(nombre, url);
     if (traza) await writeFile(resolve(carpeta, `${nombre}.json`), JSON.stringify(await p.evaluate(([a, m, f]) => window.traza(a, m, f), [traza, [an, al], foto])));
+    if (plano) await writeFile(resolve(carpeta, `${nombre}-plano.json`), JSON.stringify(await p.evaluate((a) => window.plano(a), [an, al])));
   }
   console.log(`${tomas.length} fotos en ${resolve(carpeta)}`);
 } finally { await b.close(); }

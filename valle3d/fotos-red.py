@@ -9,7 +9,7 @@ import sys
 
 from PIL import Image, ImageEnhance
 
-DE, APP = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static')
+DE, APP = sys.argv[1], os.environ.get('FOTOS_A', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static'))
 # La tira de objetos pequeños, en el orden de `.re-objeto` (styles.css).
 TIRA, CELDA = 'ajuste millon halving sello calculadora moneda aporte salida cadena tablero'.split(), 112
 

@@ -64,6 +64,7 @@ window.visita = (k, quienes, args) => {
   const osos = quienes.map(([quien, x, z, alto, ry, t, pose = {}], i) => {
     const o = oso(quien, { alto, fase: i * 1.7 }), X = (k + 0.5) * W + x, { manos, ...q } = pose;
     o.obj.position.set(X, suelo(X, z) - 0.03, z); o.obj.rotation.y = ry;
+    o.anima(t - 9); // (656) a otra hora antes: así no hereda el gesto de la toma anterior
     o.anima(t, { ...q, ...(manos && { manos: manos.map((m) => TOMA[m]) }) });
     E.add(o.obj);
     return o.obj;

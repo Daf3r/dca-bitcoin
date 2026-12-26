@@ -6,7 +6,7 @@ import sys
 
 from PIL import Image, ImageEnhance
 
-APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static')
+APP = os.environ.get('FOTOS_A', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static'))
 LUZ = {'dia': (1, 1), 'tarde': (1.04, 1), 'noche': (1.14, 1.02)}  # la misma que la foto de detrás (fotos.py)
 
 

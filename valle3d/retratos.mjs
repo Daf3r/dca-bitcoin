@@ -2,7 +2,7 @@
 // el fondo transparente. Lo usan el farolero de la barra y la portada de «Tu cuenta». Necesita Playwright (o CHROME).
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './mundos.mjs';
 
@@ -19,6 +19,7 @@ try {
   await p.setContent('<!doctype html><body></body>');
   await p.addScriptTag({ content: outputFiles[0].text });
   await p.waitForFunction(() => window.listo);
+  await p.evaluate((n) => { window.lista = n; }, basename(lista, '.json'));
   for (const { nombre, osos, vista } of tomas) {
     const url = await p.evaluate(([o, v]) => window.retrata(o, v), [osos, vista]);
     await writeFile(resolve(carpeta, `${nombre}.png`), Buffer.from(url.split(',')[1], 'base64'));

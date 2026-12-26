@@ -4,7 +4,7 @@ import sys
 
 from PIL import Image
 
-APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static')
+APP = os.environ.get('FOTOS_A', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static'))
 for nombre, ancho, calidad in (('reloj', 990, 80), ('reloj-sol', 160, 84), ('reloj-luna', 160, 84)):
     i = Image.open(os.path.join(sys.argv[1], f'{nombre}.png')).convert('RGBA')
     ruta = os.path.join(APP, f'foto-{nombre}.webp')
