@@ -5,18 +5,19 @@ const FORMA = (() => {
   const boca = deLaBoca(C, [19.5, 13, 19, 23]);
   // La laguna y las pozas: { x, z, ancho, fondo, lo alto del agua al centro, cuánto se recuesta hacia quien mira }. Cada una mete su orilla de atrás bajo el labio de la de arriba.
   const LAGUNA = { x: 27, z: -2.4, rx: 15.6, rz: 9.8, y: 28.4, i: 0.16, s: 7 };
+  // Ninguna es pareja de otra: la grande se corre a la derecha y se toca con la que tiene al lado; la chica de la derecha queda metida en la ladera. `k`, qué tan torcida es su orilla.
   const POZAS = [LAGUNA,
-    { x: 27.4, z: 10.4, rx: 9, rz: 4, y: 24.4, i: 0.3, s: 3 }, { x: 15.8, z: 11.6, rx: 4.6, rz: 3.2, y: 23.4, i: 0.3, s: 11 }, { x: 39, z: 11.8, rx: 4.6, rz: 3.2, y: 23.1, i: 0.3, s: 23 },
-    { x: 20.8, z: 17.4, rx: 7, rz: 4, y: 20.6, i: 0.3, s: 41 }, { x: 34.2, z: 17.8, rx: 7, rz: 4, y: 20.1, i: 0.3, s: 53 },
-    { x: 27.4, z: 24.6, rx: 10.4, rz: 4.6, y: 16.9, i: 0.3, s: 83 }, { x: 27.2, z: 36.4, rx: 7.8, rz: 7.2, y: 13.3, i: 0.22, s: 97 }];
-  const radio = (p, a) => 1 + (ruido(Math.cos(a) * 1.5 + p.s, Math.sin(a) * 1.5 + 5) - 0.5) * 0.24 + (ruido(Math.cos(a) * 4 + p.s, Math.sin(a) * 4 + 9) - 0.5) * 0.1;
+    { x: 30.6, z: 10.4, rx: 8.2, rz: 4, y: 24.7, i: 0.3, s: 3, k: 1.5 }, { x: 17.4, z: 11.8, rx: 5.6, rz: 3.5, y: 22.7, i: 0.3, s: 11, k: 1.7 }, { x: 42.2, z: 12.4, rx: 3.5, rz: 2.6, y: 21.9, i: 0.3, s: 23, k: 1.6, hundida: 1 },
+    { x: 24.2, z: 17.6, rx: 8, rz: 4, y: 20.3, i: 0.3, s: 41, k: 1.6 }, { x: 36.8, z: 18, rx: 5.2, rz: 3.6, y: 18.9, i: 0.3, s: 53, k: 1.7 },
+    { x: 27.8, z: 24.8, rx: 10.6, rz: 4.6, y: 16.5, i: 0.3, s: 83, k: 1.4 }, { x: 27.2, z: 36.4, rx: 7.8, rz: 7.2, y: 13.3, i: 0.22, s: 97 }];
+  const radio = (p, a) => 1 + (ruido(Math.cos(a) * 1.5 + p.s, Math.sin(a) * 1.5 + 5) - 0.5) * 0.24 * (p.k ?? 1) + (ruido(Math.cos(a) * 4 + p.s, Math.sin(a) * 4 + 9) - 0.5) * 0.1 * (p.k ?? 1);
   const rampa = (x, z) => 25.4 - (z - 8.8) * 0.57 + Math.max(0, Math.abs(x - 27.4) - 14) * 0.5;
   const enPozas = (x, z) => paso(20, 15.5, Math.abs(x - 27.4) + Math.max(0, 14 - z) * 0.3) * paso(7, 9.2, z) * paso(33, 29.5, z);
   const orillaDe = (x, z) => LAGUNA.y - (z - LAGUNA.z) * LAGUNA.i;
   /** Las pozas están metidas en la ladera: por atrás y por los lados, la tierra les llega al borde; solo por delante asoma su muro de cal. */
   const acuna = (x, z, h) => {
     let r = h; const l = [];
-    for (let i = 1; i < POZAS.length; i++) { const p = POZAS[i], u = (x - p.x) / p.rx, v = (z - p.z) / p.rz, q = Math.hypot(u, v); if (q > 2.6) continue; const e = q / radio(p, Math.atan2(v, u)), d = Math.hypot(x - p.x, z - p.z) * (1 - 1 / Math.max(0.01, e)), a = p.y - (z - p.z) * p.i; l.push([d, a]); r = mezcla(r, Math.max(r, a + 0.55), paso(0.42, -0.05, v / Math.max(0.01, q)) * paso(3.8, 1.3, d)); }
+    for (let i = 1; i < POZAS.length; i++) { const p = POZAS[i], u = (x - p.x) / p.rx, v = (z - p.z) / p.rz, q = Math.hypot(u, v); if (q > 2.6) continue; const e = q / radio(p, Math.atan2(v, u)), d = Math.hypot(x - p.x, z - p.z) * (1 - 1 / Math.max(0.01, e)), a = p.y - (z - p.z) * p.i; l.push([d, a]); r = mezcla(r, Math.max(r, a + 0.55), paso(p.hundida ? 0.86 : 0.42, p.hundida ? 0.5 : -0.05, v / Math.max(0.01, q)) * paso(3.8, 1.3, d)); }
     // Las dos puntas de adelante de la laguna, donde no rebosa, también quedan metidas en la tierra.
     { const e = Math.hypot((x - LAGUNA.x) / LAGUNA.rx, (z - LAGUNA.z) / LAGUNA.rz) / radio(LAGUNA, Math.atan2((z - LAGUNA.z) / LAGUNA.rz, (x - LAGUNA.x) / LAGUNA.rx)), d = Math.hypot(x - LAGUNA.x, z - LAGUNA.z) * (1 - 1 / Math.max(0.01, e)); if (d > -0.6) r = mezcla(r, Math.max(r, orillaDe(x, z) + 0.6), paso(9.2, 11.4, Math.abs(x - 27.4)) * paso(5, 1.6, d) * paso(-0.6, 0.6, d)); }
     for (const [d, a] of l) if (d < 0.75) r = Math.min(r, mezcla(a - 1.3, a + 0.2, paso(-0.3, 0.75, d)));
@@ -53,10 +54,10 @@ const FORMA = (() => {
       // Dónde se agarra algo verde: al pie de la pared, junto al agua, en el filo del borde y en la tierra que queda entre poza y poza.
       jardin: (x, z) => { const { d } = boca(x, z), l = aLaguna(x, z); if (z < 6 && d < -0.4 && l > 1.06) return Math.max(mezcla(0.34, 1, paso(1.5, 1.1, l)), paso(-3, -0.8, d)); if (z < 9 || z > 31 || Math.abs(x - 27.4) > 20) return 0;
         for (let i = 1; i < POZAS.length; i++) { const p = POZAS[i], u = (x - p.x) / p.rx, v = (z - p.z) / p.rz, e = Math.hypot(u, v) / radio(p, Math.atan2(v, u)); if (Math.hypot(x - p.x, z - p.z) * (1 - 1 / Math.max(0.01, e)) < 1.7) return 0; } return 0.85; } },
-    ruta: [[-17.8, 102.9], [-9.6, 95.6], [-3.4, 87], [-3.6, 78.4], [-9.4, 70.6], [-15.4, 63], [-17.8, 55.6], [-14, 50.6, 11.2], [-6.6, 48.2, 12], [1.6, 44, 13], [8.6, 38.4, 14.4], [14.6, 34, 15.6, 'puente'], [40, 32.8, 16.6], [46, 28.8, 18], [52, 23, 20.6], [55.2, 16, 23.8], [54.2, 9.6, 26.8], [49.8, 5, 28.9], [44.6, 0.6, 30], [41.8, -5.6, 31.1], [36, -11, 32.4], [27.4, -13.6, 34], [19.4, -12.8, 35.8], [17, -9.8, 36.8], [15.6, -11.6, 38.2], [19, -14.6, 39.4], [25, -16.6, 40.8], [31.4, -17.2, 42.2], [37, -17.4, 43.2], [38.6, -19.2, 43.8], [34.6, -21.4, 44.2], [27.4, -22.6, 44.8], [21.8, -21.8, 46.8], [17.2, -20.2, 49.8], [13.4, -18.4, 52.4], [10, -17.4, 53.6]],
+    ruta: [[-17.8, 102.9], [-9.6, 95.6], [-3.4, 87], [-3.6, 78.4], [-9.4, 70.6], [-15.4, 63], [-17.8, 55.6], [-14, 50.6, 11.2], [-6.6, 48.2, 12], [1.6, 44, 13], [8.6, 38.4, 14.4], [14.6, 34, 15.6, 'puente'], [40, 32.8, 16.6], [46, 28.8, 18], [52, 23, 20.6], [55.2, 16, 23.8], [54.2, 9.6, 26.8], [49.8, 5, 28.9], [44.6, 0.6, 30], [41.8, -5.6, 31.1], [36, -11, 32.4], [27.4, -13.6, 34], [19.4, -12.8, 35.8], [17, -9.8, 36.8], [15.6, -11.6, 38.2], [19, -14.6, 39.4], [25, -16.6, 40.8], [31.4, -17.2, 42.2], [37, -17.4, 43.2], [38.6, -19.2, 43.8], [34.6, -21.4, 44.2], [27.4, -22.6, 44.8], [21.8, -21.8, 46.8], [17.2, -20.2, 49.8], [13.8, -17.6, 52.3], [11, -15.2, 53.7]],
     rellanos: { cabana: [-7, 42.6, 5, 2, 1.6], patio: [-4.4, 53.2, 3.7, 3.4, 1.8], torre: [51.6, 1.2, 2.4, 1, 1.3], cumbre: [8.2, -14.8, 3.2, 1.6, 1.4], mirador: [14.2, -24.6, 2.8, 1.6, 1.2], arbolA: [28.6, -26.2, 2, 1.4, 1.4], arbolB: [36.6, -25, 1.8, 1.4, 1.4], osos: [5, 9.6, 2.6, 2.4, 1.6], poza: [26.2, 55.8, 3.2, 1.6, 1.2] },
     piso: { cabana: 12, patio: 10.6, torre: 30.2, cumbre: 54.2, mirador: 53.4, arbolA: 45, arbolB: 44, osos: 27.6 },
-    claros: [[27.4, 20, 17, 1.05], [27, 41, 8.4], [27, -4, 20, 1], [5, 15, 7], [1, 31, 9]],
+    claros: [[27.4, 20, 17, 1.05], [42.4, 13.6, 5.4], [27, 41, 8.4], [27, -4, 20, 1], [5, 15, 7], [1, 31, 9]],
     rioAlto: [[27, 43.2, 11.7], [26.4, 46.4], [26, 48.6], [26.4, 50.6]],
     rioBajo: [[26.5, 58.4], [27.4, 60.6], [29.2, 62.6], [29.9, 67], [30.7, 71.1], [31.8, 75.4], [32.8, 80.4], [32.2, 85.8], [31.9, 91.1], [32.4, 93.7]],
   };
