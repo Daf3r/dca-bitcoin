@@ -129,11 +129,17 @@ De la revisión del 655: a cuatro vecinos **el palo del paraguas les cruzaba la 
 ## La hamaca de la siesta
 Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 cm más abajo y ella se paró un poco más atrás: el osezno, al levantarse, ya no la roza.
 
+## El letrero de la parada, sin barra y sin 3D
+Dos errores que salieron al correr las pruebas grandes con el reino puesto.
+
+- **En «Todo junto», en un teléfono, el letrero y el botón de la plaza quedaban fuera de la pantalla, por arriba.** Pasaba en todos los mapas y desde antes: se colocaban según la barra de pestañas, que ahí no existe. Ahora van por encima de «Anotar compra», y la cámara deja abajo el mismo sitio que con la barra. (`rotulos-3d.js: pie`, `letreroAlPie`)
+- **Donde se ve la foto del reino, el poste le tapaba la cara al globero.** En la foto no está plantado y sube hasta que caben sus letras. Si llega a la plaza va al claro de la derecha, y las letras tampoco le pasan por encima. (`foto-fija.js: caja('globero')`)
+
 ## Cómo se comprueba
 - `node tests/elegir_mapa.mjs`: las tarjetas (también con ocho mapas y uno en obra), ir y volver, la cookie, qué fotos se piden, la entrada sin sesión, sin red, con «Ninguno», y que las nubes lo tapan todo a cada tamaño.
 - `node tests/cada_opcion_se_ve.mjs`: en cada mapa abre «Mi casa» y «Mi osito», retrata cada opción (la casa, con sus cuatro luces) y comprueba que no hay dos iguales, que cada muestra es del color de su foto y que el tejado de siempre se llama como se ve. Recorre toda la lista de mapas: el mundo remendado enseña hoy las fotos del valle y dice «Barro»; el día que tenga las suyas, con el tejado azul, la prueba pedirá el nombre. Con las fotos de antes falla en el tejado.
 - `node tests/un_mapa_en_todas_partes.mjs`: con el 3D encendido, la tele, el Modo ambiental y su pantalla son del mapa que escogió el aparato, con sus fotos y sin bajar nada del otro; una visita ve el de la familia.
-- `node tests/la_foto_fija.mjs`: sin 3D, cada tamaño ve la foto de su hora; ni el dibujo ni un byte del 3D; «Tú» sube con el saldo; la tele y la película van con ella.
+- `node tests/la_foto_fija.mjs`: sin 3D, cada tamaño ve la foto de su hora; ni el dibujo ni un byte del 3D; «Tú» sube con el saldo; la tele y la película van con ella; y, en doce tamaños con barra y sin ella, el letrero sale entero y no le tapa la cara al globero.
 - `node tests/nada_flota.mjs`: en los tres mapas, armarlo otra vez en la misma página da las mismas piezas, nada cruza el camino entre uno y tres metros de alto y «Tú» lo pisa por encima. Con el toldo de antes falla.
 - `tests/test_api.py`: cada mapa sirve su foto, lo que no cambia sale de la carpeta de siempre, nada se escapa de ella, y un nombre que no existe da el de la familia.
 - `node valle3d/caras.mjs --todo` en todas las escenas, con el paraguas y los sombreros ya contados: solo queda la fila de la calabiuza, que pasa por delante del músico. La lluvia y la siesta, también en el reino.
