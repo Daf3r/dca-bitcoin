@@ -8,10 +8,15 @@ const b = await navegador(), t = await tele(b, { js, mundo: m, hora: +hora, widt
 await t.p.exposeFunction('guarda', (n, d) => writeFile(`${dir}/${String(n).padStart(4, '0')}.jpg`, Buffer.from(d.split(',')[1], 'base64')));
 const t0 = Date.now();
 await t.p.evaluate(async ({ toma, desde, hasta, hora, dice }) => {
-  const T = window.__T, v = window.__valle, V = (q) => new T.Vector3(...q), lienzo = document.querySelector('canvas.valle-3d');
+  const T = window.__T, v = window.__valle, V = (q) => new T.Vector3(...q), lienzo = document.querySelector('canvas.valle-3d'), luz = { atardecer: 'tarde' }[document.documentElement.dataset.cielo] ?? document.documentElement.dataset.cielo;
   document.getElementById('tv-marco').hidden = false; // con el cuadro de la historia puesto, el valle no se pinta solo
   await new Promise((f) => setTimeout(f, 300));
   if (dice) { const [h, s, p, ...q] = dice.split('|'), l = window.__prado; l.fijo(h, s, p); l.dice(q.map((x) => (x.startsWith('*') ? [x.slice(1), 'n'] : [x])), false); }
+  // La torre y la agenda del pueblo van con el reloj de verdad (dia-3d.js: `desdeLasDoce`), y pintar un cuadro tarda más de un segundo: sin esto, a
+  // media película la torre se adelanta varios minutos y «Tú» se va a otra cosa. Aquí los relojes marcan el segundo de la película.
+  const p0 = performance.now(), d0 = Date.now(); let seg = 0;
+  performance.now = () => p0 + seg * 1000;
+  Date.now = () => d0 + seg * 1000;
   let casa;
   window.__tomaTV = (a) => (casa = a);
   v.ve('tv', 0.001);
@@ -20,10 +25,10 @@ await t.p.evaluate(async ({ toma, desde, hasta, hora, dice }) => {
   const { sale, vuela, queda } = toma.tiempos, curva = (x) => { const u = Math.min(1, Math.max(0, x)); return u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2; };
   // Lo de antes de `desde`, sin pintar: así cada parte sigue donde acabó la otra.
   for (let i = Math.max(0, desde - 20); i < hasta; i++) {
-    const s = i / 20, k = s < sale + vuela + queda ? curva((s - sale) / vuela) : 1 - curva((s - sale - vuela - queda) / vuela), p = casa.p.clone().lerp(alla.p, k), o = casa.o.clone().lerp(alla.o, k), vx = Math.sin(s * 0.16) * 0.9 * (1 - k);
-    v.cuadro({ t: 40 + s, dt: 0.05, p: [p.x + vx, p.y, p.z], o: o.toArray(), fov: casa.fov + (alla.fov - casa.fov) * k, pasa: hora, aguja: hora, ver: i >= desde });
+    const s = (seg = i / 20), k = s < sale + vuela + queda ? curva((s - sale) / vuela) : 1 - curva((s - sale - vuela - queda) / vuela), p = casa.p.clone().lerp(alla.p, k), o = casa.o.clone().lerp(alla.o, k), vx = Math.sin(s * 0.16) * 0.9 * (1 - k);
+    v.cuadro({ t: 40 + s, dt: 0.05, p: [p.x + vx, p.y, p.z], o: o.toArray(), fov: casa.fov + (alla.fov - casa.fov) * k, horas: [luz], aguja: hora, ver: i >= desde });
     if (i < desde) continue;
-    const d = await new Promise((f) => lienzo.toBlob((q) => { const r = new FileReader(); r.onload = () => f(r.result); r.readAsDataURL(q); }, 'image/jpeg', 0.93));
+    const d = lienzo.toDataURL('image/jpeg', 0.93); // `toBlob` espera a que el navegador esté libre y tarda seis veces más
     await window.guarda(i, d);
   }
 }, { toma, desde: +desde, hasta: +hasta, hora: +hora, dice });

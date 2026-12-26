@@ -10,7 +10,8 @@ await t.p.route('**/boceto-tv.js', (r) => r.fulfill({ contentType: 'text/javascr
 await t.p.evaluate(async ([css, v]) => {
   await (await import('/boceto-tv.js')).pon(v, css);
   const h = new CSSStyleSheet();
-  h.replaceSync('html, body { background: none !important; } body > :not(#boceto), html::before, body::before, body::after { visibility: hidden !important; } body > :not(#boceto) * { visibility: hidden !important; } #boceto { visibility: visible !important; }');
+  // Todo fuera menos el boceto, que vive dentro de la escena. Y que siga ahí aunque la tele ponga su cuadro de la historia.
+  h.replaceSync('html, body { background: none !important; } html::before, body::before, body::after, body *:not(#boceto, #boceto *) { visibility: hidden !important; background: none !important; } #boceto { visibility: visible !important; opacity: 1 !important; }');
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, h];
 }, [css, v]);
 const noche = +hora >= 18.5 || +hora < 5.5, foto = (n) => t.p.waitForTimeout(900).then(() => t.p.screenshot({ path: `${dir}/${n}.png`, omitBackground: true }));

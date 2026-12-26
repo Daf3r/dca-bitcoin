@@ -15,7 +15,8 @@ for (const q of i === undefined ? todo : [todo[+i]]) {
     const v = window.__valle, luz = { atardecer: 'tarde' }[document.documentElement.dataset.cielo] ?? document.documentElement.dataset.cielo;
     await (await import('/boceto-tv.js')).pon(q.v ?? 'p', css);
     const h = new CSSStyleSheet();
-    h.replaceSync('#tv-marco { visibility: hidden !important; } #tv-marco * { visibility: hidden !important; }');
+    // Con el cuadro puesto, la app desvanece todo lo que no es el valle (styles.css, `:has(> #tv-marco:not([hidden]))`): el saldo tiene que seguir.
+    h.replaceSync('#tv-marco { visibility: hidden !important; } #tv-marco * { visibility: hidden !important; } #boceto { opacity: 1 !important; }');
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, h];
     document.getElementById('tv-marco').hidden = false;
     await new Promise((f) => setTimeout(f, 400));
@@ -67,9 +68,8 @@ for (const q of i === undefined ? todo : [todo[+i]]) {
     const d = await t.p.evaluate(([en, tele]) => { window.pintaHasta(en); return tele ? '' : document.querySelector('canvas.valle-3d').toDataURL('image/png'); }, [en, q.tele]);
     const ruta = `${dir}/${q.n}-${String(q.cuadros.indexOf(s)).padStart(2, '0')}.png`;
     if (q.tele) {
-      // Las letras van en otra capa: se espera a que de verdad estén pintadas (sin tarjeta gráfica a veces llegan tarde).
       await t.p.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
-      await t.p.waitForTimeout(1800);
+      await t.p.waitForTimeout(400);
       await t.p.screenshot({ path: ruta });
     } else await writeFile(ruta, Buffer.from(d.split(',')[1], 'base64'));
   }

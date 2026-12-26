@@ -37,7 +37,7 @@ export async function pon(version, css) {
       bloque: () => ['Último bloque: ', b(datos.bloque), `, ${datos.hace?.replace('llegó ', '')}`],
       fecha: () => { const f = L.fechaEscrita(window.libroCielo.dia(), window.libroCielo.dia()); return [f[0].toUpperCase() + f.slice(1)]; },
     };
-    window.turnos = Object.keys(TURNOS);
+    window.turnos = Object.keys(TURNOS).filter((k) => u || !['vale', 'ultimo', 'compra', 'resultado'].includes(k)); // un libro sin compras no tiene qué decir de ellas
     /** Uno se va y, cuando ya casi no está, llega el otro. `ms`: lo que tarda en llegar. */
     window.muestra = (k, ms = 900) => {
       if (k && version === 'd') window.grande?.('', 1);
@@ -78,7 +78,7 @@ export async function pon(version, css) {
       bloque: [['bloque'], [datos.bloque, 'n']],
       fecha: [[`${dia} ${mes}`.trim(), 'n']],
     };
-    window.turnos = Object.keys(TURNOS);
+    window.turnos = Object.keys(TURNOS).filter((k) => u || !['vale', 'ultimo', 'compra', 'resultado'].includes(k)); // un libro sin compras no tiene qué decir de ellas
     // Sin el valle en 3D («Esenciales», «Ninguno» o un aparato sin tarjeta), el letrero es la foto de la misma pieza con las letras de la página encima.
     const prado = window.__prado ?? (() => {
       const gira = el('p', 'p-gira'), tabla = el('div', 'p-letrero', el('p', 'p-hora', b(hora.hora), el('small', '', hora.sufijo)), el('p', 'p-precio', el('i', '', 'B'), b(precio)), gira);
@@ -105,7 +105,7 @@ export async function pon(version, css) {
       saldo: { k: '', v: [datos.sats, el('em', '', 'sats')], p: '', n: 300, w: 0.86, en: { left: '7vw', top: '11vh' } },
       hora: { k: '', v: [hora.hora, el('small', '', hora.sufijo)], p: DIA, n: 260, w: 0.5, en: { right: '7vw', top: '13vh' }, der: 1 },
       precio: { k: 'Un bitcoin', v: [precio], p: '', n: 270, w: 0.55, en: { left: '7vw', top: '10vh' } },
-      ultimo: { k: 'La última compra', v: [datos.ultimo, el('em', '', 'sats')], p: `${datos.cuando[0].toUpperCase()}${datos.cuando.slice(1)}`, n: 190, w: 0.5, en: arriba },
+      ultimo: { k: 'La última compra', v: [datos.ultimo, el('em', '', 'sats')], p: datos.cuando.replace(/^./, (x) => x.toUpperCase()), n: 190, w: 0.5, en: arriba },
       // Los de D: lo que acaba de pasar.
       compra: { k: 'Entró una compra', v: [datos.ultimo, el('em', '', 'sats')], p: `Ya son ${datos.sats}`, n: 190, w: 0.5, en: arriba },
       meta: { k: 'Se llegó a', v: ['500k'], p: `Ya son ${datos.sats} sats`, n: 330, w: 0.5, en: { left: '7vw', top: '10vh' } },
