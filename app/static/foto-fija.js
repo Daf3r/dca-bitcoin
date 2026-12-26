@@ -1,0 +1,122 @@
+// (656) El reino donde no hay valle en 3D («Esenciales», «Ninguno», ahorro de datos o sin tarjeta gráfica): su foto a la hora que es, que es la misma con
+// la que se espera al 3D, y encima lo que es de cada libro: «Tú» en su sitio del camino, el camino encendido hasta él, las cifras y los botones. El valle de
+// siempre se queda con su dibujo. Se enciende con `html[data-fija]` (efectos.js y tresd.js); las medidas de la foto, en foto-camino.js.
+import { $, R, S } from './estado.js';
+import { altitud, escalaMontana } from './lib.js';
+import { osito } from './ositos.js';
+import { CAMINO } from './foto-camino.js';
+import { estorbos, margen, rotulero } from './rotulos-3d.js';
+import { tele } from './tresd.js';
+
+const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 1/1)'), PASO = 4;
+/** El punto que queda entre dos, según `k`. */
+const entre = (a, b, k) => a.map((n, i) => n + (b[i] - n) * k);
+
+/**
+ * Pone la foto en `host` y devuelve cómo mover lo de encima. La foto cubre el hueco como `cover`; si le sobra alto, se corre para que la cima quede bajo los textos.
+ * @param {HTMLElement} host @param {{ techo: () => number }} op `techo`: hasta dónde llegan los textos de arriba, en px
+ */
+export function fotoFija(host, { techo }) {
+  const luz = Object.assign(document.createElement('i'), { className: 'ff-luz' }), yo = Object.assign(document.createElement('i'), { className: 'ff-yo', innerHTML: osito('mochila', { tam: 100 }) });
+  for (const n of [luz, yo]) n.setAttribute('aria-hidden', 'true');
+  host.after(luz, yo);
+  let caja = [0, 0, 1, 1], cual = CAMINO.ancha, campos = 3, alt = 0, prendio = 0;
+  const px = ([x, y]) => [caja[0] + (x / 1000) * caja[2], caja[1] + (y / 1000) * caja[3]], ancho = (k) => (k / 1000) * caja[2];
+  /** A qué metro del camino va una altitud. Al cruzar una puerta el camino da un brinco: ahí se queda a un lado o al otro. */
+  const metro = (a) => {
+    const l = cual.metros[3 - campos], v = Math.min(1, Math.max(0, a)) * 60, i = Math.min(59, Math.floor(v)), brinco = l[i + 1] - l[i] > 9;
+    return brinco ? l[Math.round(v)] : l[i] + (l[i + 1] - l[i]) * (v - i);
+  };
+  const enMetro = (s) => { const v = Math.min(cual.camino.length - 1.001, s / PASO), i = Math.floor(v); return entre(cual.camino[i], cual.camino[i + 1], v - i); };
+  /** La caja de la foto y su recorte. */
+  function mide() {
+    const W = host.clientWidth, H = host.clientHeight;
+    cual = ANCHA.matches ? CAMINO.ancha : CAMINO.alta;
+    const k = Math.max(W / cual.an, H / cual.al), w = cual.an * k, h = cual.al * k;
+    // La cima, justo debajo de los textos; y nunca se ve el borde de la foto, ni arriba ni abajo.
+    const cima = (cual.puntos.bcima[1] / 1000) * h;
+    caja = [(W - w) / 2, Math.max(H - h, Math.min(0, techo() - cima)), w, h];
+    const pos = `${caja[0].toFixed(1)}px ${caja[1].toFixed(1)}px`, talla = `${w.toFixed(1)}px ${h.toFixed(1)}px`;
+    Object.assign(host.style, { backgroundPosition: pos, backgroundSize: talla });
+    Object.assign(luz.style, { left: `${caja[0].toFixed(1)}px`, top: `${caja[1].toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
+    pon();
+  }
+  /** «Tú» y el camino encendido hasta sus pies; `enciende`, ya mismo. Una pieza por tramo, todas giradas hacia el mismo lado: donde se solapan, suman (como en arte-ruta.js). */
+  function pon(enciende = true) {
+    const s = metro(alt), [x, y, k] = enMetro(s), [a, b] = px([x, y]), alto = ancho(k) * 6.8, piezas = [], P = ([u, v]) => `${(u / 10).toFixed(1)}% ${(v / 10).toFixed(1)}%`, al = cual.an / cual.al;
+    yo.style.transform = `translate(${(a - alto / 2).toFixed(1)}px, ${(b - alto * 0.97).toFixed(1)}px) scale(${(alto / 100).toFixed(3)})`;
+    // Andando, las luces se van encendiendo a su paso: unas pocas veces por segundo.
+    if (!enciende && performance.now() - prendio < 240) return;
+    prendio = performance.now();
+    const ida = [...cual.camino.slice(0, Math.ceil(s / PASO)), [x, y, k]];
+    for (let i = 1; i < ida.length; i++) {
+      const [x0, y0, k0] = ida[i - 1], [x1, y1] = ida[i], dx = x1 - x0, dy = (y1 - y0) / al, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, r = k0 * 4.2, e = i < ida.length - 1 ? r * 0.7 : 0;
+      const q = (u, v, lado) => P([u - uy * r * lado, v + ux * r * lado * al]), c = [x0 - ux * r * 0.7, y0 - uy * r * 0.7 * al], d = [x1 + ux * e, y1 + uy * e * al];
+      piezas.push(`M${[q(...c, 1), q(...d, 1), q(...d, -1), q(...c, -1)].join('L')}Z`);
+    }
+    // Las banderas de los campamentos a los que ya se llegó.
+    ['b100k', 'b1M'].forEach((b1, i) => {
+      if (alt < (i + 1 - (3 - campos)) / campos - 1e-6 || i < 3 - campos) return;
+      const [u, v] = cual.puntos[b1], r = k * 9;
+      piezas.push(`M${[[u - r, v - r * al], [u + r, v - r * al], [u + r, v + r * al], [u - r, v + r * al]].map(P).join('L')}Z`);
+    });
+    luz.style.clipPath = piezas.length ? recorte(piezas) : 'inset(100%)';
+  }
+  /** `clip-path` no tiene varios polígonos a la vez: se unen en uno, volviendo siempre a la primera esquina. */
+  const recorte = (piezas) => { const l = piezas.map((p) => p.slice(1, -1).split('L')), [o] = l[0]; return `polygon(nonzero, ${l.flatMap((q) => [o, ...q, q[0], o]).join(', ')})`; };
+  /** Lo mismo que sabe decir el valle en 3D, para rotulos-3d.js. */
+  const valle = {
+    enPortada: true, suelto: true, plantaPoste() {},
+    proyecta: (q) => { if (q !== 'tu' && q !== 'punto') return px(cual.puntos[q]); const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]); return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b]; },
+    enAltitud: (q, dx = 0, dy = 0) => { const [x, y, k] = enMetro(metro(q)), [a, b] = px([x, y]); return [a + ancho(k) * dx, b - ancho(k) * dy]; },
+    caja: (q) => { const c = q === 'osos' ? cual.osos[0] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
+    cajasOsos: () => cual.osos.map((c) => [...px(c.slice(0, 2)), ...px(c.slice(2))]),
+    luce: () => cual.luce.map((c) => [...px(c.slice(0, 2)), ...px(c.slice(2))]), enCable: (u) => px(cual.cable[Math.round(u / 0.06)]),
+  };
+  mide();
+  return {
+    valle, mide,
+    /** @param {number} a la altitud, de 0 a 1 @param {number} [n] cuántos campamentos se ven */
+    pon: (a, n = campos, enciende = true) => { alt = a; campos = n; pon(enciende); },
+    quita: () => { luz.remove(); yo.remove(); host.style.backgroundPosition = host.style.backgroundSize = ''; },
+  };
+}
+
+// ── La portada ──
+const host = $('montana');
+let foto = null, capa, rot, camina = 0;
+const fija = () => raiz.hasAttribute('data-fija'), noTapar = (base) => estorbos(foto.valle, base);
+function pinta({ detail: desde } = { detail: R.sats }) {
+  if (!fija() || !S.cargado) { if (foto) quita(); return; }
+  const esc = escalaMontana(R.sats, 3), va = altitud(R.sats, esc);
+  if (!foto) {
+    foto = fotoFija(host, { techo: () => margen()[0] });
+    capa = Object.assign(document.createElement('div'), { className: 'v3-rotulos' });
+    capa.setAttribute('aria-hidden', 'true');
+    host.after(capa);
+    rot = rotulero(capa, () => foto.valle);
+    tele.estorbos = noTapar;
+  }
+  rot.rotulos(esc);
+  cancelAnimationFrame(camina);
+  const coloca = (a) => { foto.pon(a, esc.campos.length, a === va); rot.otraVez(); rot.coloca(); };
+  const de = altitud(desde ?? R.sats, esc);
+  if (de === va || raiz.dataset.efectos === 'ninguno' || document.hidden) { coloca(va); return; }
+  let t0 = 0;
+  const paso = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / 1600); coloca(k === 1 ? va : de + (va - de) * (k * k * (3 - 2 * k))); if (k < 1) camina = requestAnimationFrame(paso); };
+  camina = requestAnimationFrame(paso);
+}
+function quita() {
+  cancelAnimationFrame(camina);
+  if (tele.estorbos === noTapar) tele.estorbos = null;
+  foto.quita();
+  capa.remove();
+  foto = null;
+}
+document.addEventListener('libro:montana', pinta);
+new MutationObserver(() => pinta()).observe(raiz, { attributeFilter: ['data-fija'] });
+// La barra, el saldo y sus letras terminan de acomodarse después: lo que se mide con ellos, otra vez.
+const acomoda = () => { if (foto) { foto.mide(); rot.otraVez(); rot.coloca(); } }, mira = new ResizeObserver(acomoda);
+for (const n of [host, $('pestanas'), host.parentElement.querySelector(':scope > .saldo')]) mira.observe(n);
+document.fonts.ready.then(acomoda);
+pinta();

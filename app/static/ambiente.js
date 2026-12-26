@@ -106,7 +106,7 @@ function actualizarOcaso() {
 }
 
 function pintar() {
-  if (document.hidden || reposo || enPortada() || tres) return;
+  if (document.hidden || reposo || enPortada() || tres || 'fija' in raiz.dataset) return; // (656) con la foto del reino no hay nada que dibujar
   const w = host.clientWidth, h = host.clientHeight;
   const firma = [w, h, cielo.dia(), franja, raiz.dataset.cielo, raiz.dataset.efectos].join('-');
   if (!w || !h) return;

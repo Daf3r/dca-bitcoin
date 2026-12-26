@@ -5,7 +5,8 @@
 // debajo) y quien usa un lector de pantalla la sigue teniendo completa.
 import { corrimientoReloj, fechaEscrita, textoReloj } from './lib.js';
 import { conAmbiente, quietudCalle } from './movimiento.js';
-import { mudar, pie } from './paisaje-3d.js';
+import { mudar } from './paisaje-3d.js';
+import { pie } from './rotulos-3d.js';
 import { pintarTitulo } from './privacidad.js';
 import { horaReloj } from './reloj-tv.js';
 import { esperaSolas } from './tresd.js';

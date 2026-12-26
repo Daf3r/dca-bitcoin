@@ -2,16 +2,27 @@
 // este aparato, y `?valle=3d` o `?valle=2d` valen para una sola visita. La elección y la tarjeta las mira efectos.js, antes de pintar.
 const CLAVE = 'libro.tresd', raiz = document.documentElement;
 let puesto = window.libroEfectos.valleElegido();
+const pide = (n) => { const url = new URL(n, import.meta.url); url.search = new URL(import.meta.url).search; return import(url.href); };
 
 export const tresD = () => puesto === '3d' || (puesto !== '2d' && window.libroEfectos.tarjeta());
 /** Antes de montar, si nadie lo pidió a mano: la tarjeta de ayer puede no estar hoy (un navegador que apagó la aceleración). */
 export const sigueLaTarjeta = () => puesto === '3d' || window.libroEfectos.tarjeta(true);
-/** (499) Se acabó de esperar: con el valle ya puesto, la foto se queda debajo mientras él aparece; si no se pudo, se ve el dibujo al momento. */
+/** (656) En el reino, donde no está el valle en 3D se queda su foto, con lo de cada libro encima (foto-fija.js); en el valle de siempre, el dibujo. */
+function miraFoto() {
+  if (!window.libroEfectos.conFoto) return;
+  if (raiz.hasAttribute('data-tresd')) delete raiz.dataset.fija;
+  else if (!('fija' in raiz.dataset)) raiz.dataset.fija = raiz.dataset.espera3d = '';
+  if ('fija' in raiz.dataset && !raiz.hasAttribute('data-solo-paisaje')) pide('./foto-fija.js').catch(() => {});
+}
+/** (499) Se acabó de esperar: con el valle ya puesto, la foto se queda debajo mientras él aparece; si no se pudo, se ve al momento lo que toque sin él. */
 export function yaNoEspera(puestoYa) {
+  if (window.libroEfectos.conFoto && !raiz.hasAttribute('data-tresd')) { miraFoto(); return; }
   if (!('espera3d' in raiz.dataset)) return;
   if (puestoYa && raiz.hasAttribute('data-tresd')) setTimeout(() => delete raiz.dataset.espera3d, 1200);
   else delete raiz.dataset.espera3d;
 }
+// El valle se fue (a su ventanita, porque se apagó) o llegó.
+new MutationObserver(miraFoto).observe(raiz, { attributeFilter: ['data-tresd'] });
 window.addEventListener('libro:tresd-listo', ({ detail }) => yaNoEspera(detail));
 window.addEventListener('efectos', ({ detail }) => { if (detail !== 'todos' && !raiz.hasAttribute('data-tresd')) yaNoEspera(false); });
 /** (495) Lo que se prestan la tele (tv.js) y el valle en 3D (tele-3d.js), sin que uno baje al otro: qué no se puede tapar, cómo volver a colocar y cómo llevar la cámara a un lugar.
@@ -50,8 +61,8 @@ export function fijarCompanero(quien) {
 }
 /** Pide el módulo del 3D si toca: pesa, así que quien no lo usa no lo baja. */
 export function pedirTresD() {
+  if ('fija' in raiz.dataset) miraFoto();
   if (!tresD()) return;
-  const pide = (n) => { const url = new URL(n, import.meta.url); url.search = new URL(import.meta.url).search; return import(url.href); };
   pide('./paisaje-3d.js').then(() => { pide('./a-solas.js').catch(() => {}); }).catch(() => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: false })));
 }
 export function fijarTresD(si) {
