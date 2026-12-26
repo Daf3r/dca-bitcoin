@@ -1179,7 +1179,12 @@ Son las casas, los lugares y los oficios de hoy, en su sitio y con sus puertas, 
 - **Sin comprobar**: la fluidez, un iPhone y la tele; de la A y la B, tampoco la app; la lluvia se miró solo en el pueblo.
 
 ## 16. La ceiba
-**26 de diciembre de 2026: el dueño escogió la A** (por la sesión del lote 7). La B se conserva. **Va a la mitad**: la montaña y su pueblo están listos para mirarlos; faltan las fiestas, las seis paradas y los dos hitos, los once sitios, la orilla y la espalda. Se construye con `m-ceiba-a` (`ceiba.mjs`, `ceiba-valle.mjs`, `montes/ceiba-*.js`), con las tomas de `tomas/islas.json` y `tomas/ceiba-pueblo.json`. Con `PUEBLO_DE_HOY=1` sale con el pueblo de hoy. Fotos: `pagina/img/c-*.webp`.
+**26 de diciembre de 2026: el dueño escogió la A** (por la sesión del lote 7). La B se conserva. **En pausa desde el 26 de diciembre** (abajo, dónde quedó). Se construye con `m-ceiba-a` (`ceiba.mjs`, `ceiba-valle.mjs`, `montes/ceiba-*.js`), con las tomas de `tomas/islas.json` y `tomas/ceiba-pueblo.json`. Con `PUEBLO_DE_HOY=1` sale con el pueblo de hoy. Fotos: `pagina/img/c-*.webp` (son de antes de las siete correcciones).
+
+### Dónde quedó
+- **Hecho**: las correcciones del lote 7 (agua, rampa, tronco y cerro por detrás, hoja atrás, cuerda), el techo de palma de la estación, y el rancho con quien teje y quien tiñe (`8b1cfe6a`). El farol delante del músico y el cartero a las 9:30 pasan igual en el valle de hoy: no se movieron aquí. Las seis paradas (la cuna de algodón, la pila del añil, el vuelo de la semilla, el paso de los zompopos, el puente que se trenza, la gota que baja las gradas) y los dos hitos (el árbol de los nidos, el gran lienzo) tienen modelo y gesto: `m-ceiba-p`, en `ceiba-paradas.mjs`, `montes/ceiba-paradas.js`, `montes/ceiba-paradas-b.js` y `montes/ceiba-hitos.js`.
+- **A medias**: las paradas se miraron de día, de noche y en tira, pero no en el teléfono, por los otros lados, con lluvia ni en Navidad, y no se ha medido su peso. Los últimos retoques de la cuna, la pila y la semilla no se han vuelto a mirar en imagen. La página todavía no enseña nada de esto.
+- **Por dónde se sigue**: fotografiar con `tomas/ceiba-paradas.json` y `tomas/ceiba-paradas-tiras.json` (una parada a la vez: `PARADAS=cuna node bocetos.mjs postales m-ceiba-p …`), hacer lo que falta del renglón de arriba, pasar lo viejo de la página a un «archivo» enlazado, y después la orilla, los once sitios con la espalda, las fiestas, la lluvia y los tres hermanos.
 
 ### Las cuatro notas, hechas
 1. **La copa** (`montes/ceiba-copa.js`) es ancha y plana, como un paraguas. Sube por detrás de la cumbre, vuela a los dos lados y no tapa el camino ni las banderas. Los tres quedan en su rama, con las hojas detrás.

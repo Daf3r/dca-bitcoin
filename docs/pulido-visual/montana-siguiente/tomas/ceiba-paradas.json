@@ -1,0 +1,18 @@
+[
+{"nombre": "c-p-cuna-dia", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 9.4, "horas": ["dia"], "altitud": 0.55, "lugar": "cuna", "p": [0, 9, 40], "o": [0, 3.4, 1.5], "fov": 18, "cerca": 0.5}},
+{"nombre": "c-p-cuna-noche", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 9.4, "horas": ["noche"], "altitud": 0.55, "lugar": "cuna", "p": [0, 9, 40], "o": [0, 3.4, 1.5], "fov": 18, "cerca": 0.5}},
+{"nombre": "c-p-pila-dia", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 8.7, "horas": ["dia"], "altitud": 0.55, "lugar": "pila", "p": [0, 9, 40], "o": [0.4, 3.2, 1.5], "fov": 18, "cerca": 0.5}},
+{"nombre": "c-p-pila-noche", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 8.7, "horas": ["noche"], "altitud": 0.55, "lugar": "pila", "p": [0, 9, 40], "o": [0.4, 3.2, 1.5], "fov": 18, "cerca": 0.5}},
+{"nombre": "c-p-semilla-dia", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 9.0, "horas": ["dia"], "altitud": 0.55, "lugar": "semilla", "p": [0, 9, 40], "o": [0, 4.6, 1.5], "fov": 20, "cerca": 0.5}},
+{"nombre": "c-p-semilla-noche", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 9.6, "horas": ["noche"], "altitud": 0.55, "lugar": "semilla", "p": [0, 9, 40], "o": [0, 4.6, 1.5], "fov": 20, "cerca": 0.5}},
+{"nombre": "c-p-zompopos-dia", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 7.6, "horas": ["dia"], "altitud": 0.55, "lugar": "zompopos", "p": [0, 9, 40], "o": [0, 2.6, 1.5], "fov": 18, "cerca": 0.5}},
+{"nombre": "c-p-zompopos-noche", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 9.4, "horas": ["noche"], "altitud": 0.55, "lugar": "zompopos", "p": [0, 9, 40], "o": [0, 2.6, 1.5], "fov": 18, "cerca": 0.5}},
+{"nombre": "c-p-trenza-dia", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 8.0, "horas": ["dia"], "altitud": 0.55, "lugar": "trenza", "p": [0, 9, 40], "o": [0, 3.6, 3.5], "fov": 18, "cerca": 0.5}},
+{"nombre": "c-p-trenza-noche", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 12.0, "horas": ["noche"], "altitud": 0.55, "lugar": "trenza", "p": [0, 9, 40], "o": [0, 3.6, 3.5], "fov": 18, "cerca": 0.5}},
+{"nombre": "c-p-hojas-dia", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 5.6, "horas": ["dia"], "altitud": 0.55, "lugar": "hojas", "p": [0, 9, 40], "o": [0, 4.8, 1.5], "fov": 20, "cerca": 0.5}},
+{"nombre": "c-p-hojas-noche", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 12.7, "horas": ["noche"], "altitud": 0.55, "lugar": "hojas", "p": [0, 9, 40], "o": [0, 4.8, 1.5], "fov": 20, "cerca": 0.5}},
+{"nombre": "c-p-nidos-dia", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 11.7, "horas": ["dia"], "altitud": 0.55, "lugar": "nidos", "p": [0, 11, 60], "o": [0, 7.2, -2], "fov": 21, "cerca": 0.5}},
+{"nombre": "c-p-nidos-noche", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 14.4, "horas": ["noche"], "altitud": 0.55, "lugar": "nidos", "p": [0, 11, 60], "o": [0, 7.2, -2], "fov": 21, "cerca": 0.5}},
+{"nombre": "c-p-lienzo-dia", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 14.8, "horas": ["dia"], "altitud": 0.55, "lugar": "lienzo", "p": [0, 11, 60], "o": [0, 7.2, -2], "fov": 21, "cerca": 0.5}},
+{"nombre": "c-p-lienzo-noche", "an": 1600, "al": 900, "dia": {"hoy": "2026-07-01"}, "foto": {"t": 13.2, "horas": ["noche"], "altitud": 0.55, "lugar": "lienzo", "p": [0, 11, 60], "o": [0, 7.2, -2], "fov": 21, "cerca": 0.5}}
+]
