@@ -6,7 +6,8 @@ import { halos } from './camino.js';
 import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { oso, pielTocada } from './osos.js';
-import { alero, almohada, BISAGRA, bodega, hoja, HUECO, manta, NIEVE, nieveDeEscalera, osoDeNieve, penumbra, pescado, porton, salpicadura, tablita, trampilla } from './tres-cosas.js';
+import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
+import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
 import { ANDAN, ARRIBA, BAJADA, conCirco, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
@@ -66,26 +67,14 @@ export function tres({ alCambiar, viejos, vecino }) {
   let hoy = null, plan = null, c = null, antes = -99, seg = 0, mandan = false, moja = 0;
 
   function levanta() {
-    const m = new Modelo(), v = new Modelo(), en = (donde1, f) => m.en({ x: donde1[0], y: donde1[1], z: donde1[2], ry: donde1[3] }, f), suelta = (f, ...x) => { const n = new Modelo(); f(n, ...x); return arma(n); };
-    en(PUESTOS.alero, () => alero(m));
-    nieveDeEscalera(m, ESCALERA);
-    en(PUESTOS.trampilla, () => trampilla(m));
-    en(PUESTOS.manta, () => manta(m));
-    if (PUESTOS.almohada) en(PUESTOS.almohada, () => almohada(m));
-    en(PUESTOS.tablita, () => tablita(m));
-    en(PUESTOS.osoDeNieve, () => osoDeNieve(m));
-    const [bx, by, bz, br] = PUESTOS.bodega;
-    m.en({ x: bx, y: by, z: bz, ry: br }, () => v.en({ x: bx, y: by, z: bz, ry: br }, () => bodega(m, v)));
-    const [mx, my, mz, mr] = PUESTOS.postigo;
-    m.en({ x: mx, y: my, z: mz, ry: mr }, () => v.en({ x: mx, y: my, z: mz, ry: mr }, () => bodega(m, v, true)));
-    /** Una de las dos puertas de la bodega, con lo oscuro de adentro. */
-    const puerta = (cual) => { const oscuro = pone(penumbra(), PUESTOS[cual]), quicio = pone(new T.Group(), PUESTOS[cual]); return { cual, oscuro, quicio, hojas: [-1, 1].map((l) => { const h = suelta(porton, l); h.position.set(l * BISAGRA[0], 0.1, BISAGRA[1]); quicio.add(h); return h; }) }; };
-    const fijo = arma(m, v), puertas = ['bodega', 'postigo'].map(puerta), hojas = [-1, 1].map((l) => { const h = new T.Group(); h.add(suelta(hoja, l)); h.position.set(PUESTOS.trampilla[0] + l * HUECO, PUESTOS.trampilla[1] + 0.2, PUESTOS.trampilla[2]); return h; });
+    const m = new Modelo(), v = new Modelo(), suelta = (f, ...x) => { const n = new Modelo(); f(n, ...x); return arma(n); };
+    const brillan = casa(m, v);
+    /** Una puerta de abajo, con lo oscuro de adentro. */
+    const puerta = ([cual, { sitio, lejos, arco = ARCO, tintes }]) => { const pone = (o) => { o.position.set(...sitio.slice(0, 3)); o.rotation.y = sitio[3]; return o; }, oscuro = pone(penumbra(arco)), quicio = pone(new T.Group()), [bx, bz] = bisagra(arco); return { cual, lejos, oscuro, quicio, hojas: [-1, 1].map((l) => { const h = suelta(porton, l, arco, tintes); h.position.set(l * bx, 0.1, bz); quicio.add(h); return h; }) }; };
+    const fijo = arma(m, v), puertas = Object.entries(PUERTAS).map(puerta), hojas = [-1, 1].map((l) => { const h = new T.Group(); h.add(suelta(hoja, l)); h.position.set(PUESTOS.trampilla[0] + l * HUECO, PUESTOS.trampilla[1] + 0.2, PUESTOS.trampilla[2]); return h; });
     const agua = arma(new Modelo().esfera(0.01, '#ffffff', { n: 5 })).children[0].material;
-    c = { hojas, puertas, pescado: suelta(pescado), salpica: salpicadura(0.8, agua) };
-    c.salpica.malla.geometry.addGroup(0, Infinity, 0); // así nadie la simplifica ni la junta con otras: cambia en cada cuadro
-    c.pescado.visible = false;
-    G.add(fijo, ...puertas.flatMap((p) => [p.oscuro, p.quicio]), ...hojas, c.pescado, c.salpica.malla, halos([[bx, by, bz, br], [mx, my, mz, mr]].map(([x, y, z, r]) => [x + sin(r) * 1.05, y + 3.7, z + Math.cos(r) * 1.05, 2.6]), '#ffb04a', 0.5));
+    c = { hojas, puertas, sueltas: cosasDeRato?.(suelta, agua), con: [] };
+    G.add(fijo, ...puertas.flatMap((p) => [p.oscuro, p.quicio]), ...hojas, ...(c.sueltas?.piezas ?? []), halos(brillan, '#ffb04a', 0.5));
     for (const q of ['guia', 'camisita', 'chiquitin']) {
       const s = oso(CUERPO[q], { alto: TALLA.arriba[q], fase: FASE[q] }), viejo = viejos().find((o) => o.quien === q);
       Object.assign(s, { quien: q, nombre: viejo?.nombre ?? q, toque: -9, mirado: -9, crecio: 1, suave: {}, nieve: nieveEncima(s), pisa: { x: 0, y: 0, z: 0, r: 0 } });
@@ -318,7 +307,7 @@ export function tres({ alCambiar, viejos, vecino }) {
       for (const p of c.puertas) {
         const e = entornada(plan, seg, p.cual);
         p.oscuro.visible = e > 0;
-        p.quicio.visible = p.cual === 'bodega' || !ojo || ojo.z < 60;
+        p.quicio.visible = !p.lejos || !ojo || ojo.z < 60;
         p.hojas.forEach((h, i) => { h.rotation.y = (i ? 1 : -1) * 1.95 * e; });
       }
       let cosas = null;
@@ -360,11 +349,7 @@ export function tres({ alCambiar, viejos, vecino }) {
       // El lápiz, el paquete y lo que comen.
       const reparto = mandan ? plan.repartos.find((r) => seg > r.desde && seg < r.hasta) ?? null : null;
       util.mueve((q) => { if (!mandan) return null; const { g } = donde(plan, q, seg); return g.rato ? { rato: g.rato, c: seg - g.c0, dura: g.dura } : null; }, { seg, moja, carta: mandan ? plan.carta : null, reparto });
-      const pz = cosas?.pescado, sa = cosas?.salpica;
-      c.pescado.visible = Boolean(pz);
-      if (pz) { c.pescado.position.set(...pz.p); c.pescado.rotation.set(...pz.r); c.pescado.scale.setScalar(pz.s); }
-      if (sa) c.salpica.malla.position.set(...sa.p);
-      c.salpica.mueve(sa?.k ?? 0);
+      c.sueltas?.mueve(cosas);
     },
     /** Para las pruebas: dónde está cada uno, de qué tamaño y en qué anda (`dentro`: ya cayendo al hoyo o en lo oscuro de la bodega). */
     get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, montado: (d?.monta ?? -1) >= 0, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },

@@ -6,7 +6,8 @@ import { ESCUELA } from './escuela.js';
 import { MUELLE } from './laguna-plano.js';
 import { piso as pisoEscuela } from './patio.js';
 import { arena } from './playa.js';
-import { enLargo, largos } from './terreno.js';
+import { enLargo } from './terreno.js';
+import { alCamino, ENCIMA, enCamino } from './tres-camino.js';
 import { escalera, GRADAS_BODEGA } from './tres-cosas.js';
 import { deNoche } from './tres-noche.js';
 import { PISO } from './pueblo.js';
@@ -26,8 +27,6 @@ export const ESCALERA = escalera([[18.2, 14], [16.9, 14.9], [15, 15.3], [13.8, 1
 /** Los árboles que se quitan para que la bodega se vea y se pueda salir: [x, z, a cuántos metros]. */
 export const TALA = [[-14, 55, 6.4], [-16, 50, 3.4], [-14, 61, 5], [-44.2, 72.3, 1.2]];
 
-/** Cuánto se pisa por encima del eje del camino de «Tú». */
-const ENCIMA = 0.22;
 const [BX, BY, BZ, BR] = PUESTOS.bodega;
 /** (679) La otra puerta de la bodega, detrás de la montaña, junto al túnel del tren: por ahí se sale a la playa. */
 const [MX, MY, MZ, MR] = PUESTOS.postigo, enPostigo = (a, l = 0) => [MX + sin(MR) * a + cos(MR) * l, MZ + cos(MR) * a - sin(MR) * l], porElMar = (x, z) => { const dx = x - MX, dz = z - MZ; return [dx * sin(MR) + dz * cos(MR), dx * cos(MR) - dz * sin(MR)]; };
@@ -63,8 +62,8 @@ export const ATAJO = {
   trampa: [PUESTOS.trampilla[0], PUESTOS.trampilla[2]], frente: [24.6, 15.2, 0.12], hoyo: ['chiquitin', 'camisita', 'guia'], bajan: ['camisita', 'chiquitin', 'guia'], suben: ['camisita', 'chiquitin', 'guia'], saltan: ['guia', 'camisita', 'chiquitin'],
   dentro: enBodega(-1.9), puerta: [enBodega(0.6, -0.45), enBodega(4.2, -0.62)], salen: { camisita: [-13.5, 60, 0.35], chiquitin: [-15.7, 57.4, 0.35], guia: [...enBodega(5, 1.7), -0.05] }, aUnLado: [-11, 60.2],
 };
-/** Por la otra puerta, a la playa: `dentro` y `puerta`, como en el atajo; `adentro`, los segundos que tardan en cruzar la montaña por debajo; `via`, por la arena, entre la vía del tren y el agua. */
-export const MAR = { dentro: enPostigo(-1.3), puerta: [enPostigo(0.6), enPostigo(3)], adentro: 16, via: [[-29.6, -49.6], [-31.6, -52.2], [-36.4, -52.8], [-44.4, -55], [-51, -58], [-58, -59]] };
+/** Las otras puertas, para lo que no está en el pueblo: un rato con `por` sale y entra por la suya. A la playa, `dentro` y `puerta`, como en el atajo; `adentro`, los segundos que tardan en cruzar la montaña por debajo; `via`, por la arena, entre la vía del tren y el agua. */
+export const POR = { mar: { dentro: enPostigo(-1.3), puerta: [enPostigo(0.6), enPostigo(3)], adentro: 16, via: [[-29.6, -49.6], [-31.6, -52.2], [-36.4, -52.8], [-44.4, -55], [-51, -58], [-58, -59]] } };
 /** De arriba, por dónde va cada quien de su sitio a la trampilla y al revés, si no va derecho: el de la camisita, por la orilla, para no rozar al guía. */
 export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], guia: [[22.8, 13.7]] };
 
@@ -157,72 +156,10 @@ function daLaVuelta(P, tu, roza, RODEA, otro) {
   return Q.map(([x, z]) => [x, z]);
 }
 
-// ── A saludar a «Tú»: por su escalera y por el camino ──
-/** En qué metro del camino acaba su escalera y hasta dónde llega el camino. */
+// ── A saludar a «Tú»: por su escalera y por el camino (tres-camino.js) ──
+/** En qué metro del camino acaba su escalera. */
 export const BAJADA = 160;
-const CIMA = largos.at(-1), enCamino = (s) => { const { x, y, z } = enLargo(tope(s, 0, CIMA)).p; return [x, z, y + ENCIMA]; };
-/** Lo que ocupa cada uno visto desde la portada, en metros: medio ancho, alto y desde dónde empieza la cara (la del guía, con la del chiquitín encima). */
-const CAJA = { tu: [3.1, 7.9, 3.2], camisita: [1.95, 5.5, 2.3], guia: [2.4, 9.7, 2.9] };
-/** Cuánto camino tiene que verse entre los zapatos de quien queda más arriba y la cabeza de quien queda debajo, para que no parezca parado encima. */
-const CLARO = 2.4;
-const vista = (q, s) => { const [x, z, y] = enCamino(s), k = 200 / (220 - z), X = (x - 0.9) * k, Y = (y - 24) * k, [a, h, c] = CAJA[q]; return { z, x0: X - a * k, x1: X + a * k, y0: Y, y1: Y + h * k, cara: Y + c * k }; };
-/** Cuánto le tapa el de delante al de detrás: la cara y, con `cuerpo`, todo lo demás. */
-const tapa = (a, b, cuerpo = false) => { const [f, t] = a.z > b.z ? [a, b] : [b, a]; return max(0, min(min(f.x1, t.x1) - max(f.x0, t.x0), min(f.y1 + (cuerpo ? CLARO : 0), t.y1) - max(f.y0, cuerpo ? t.y0 : t.cara))); };
-/** Hasta qué metro se cuenta su escalera, como si fuera más camino: así suben por ella delante de «Tú» (`casa`). */
-export const ARRIBA = () => BAJADA + ESCALERA.L * 0.78;
-/** Dónde queda el metro `s`, [x, z, altura]; con `casa`, al llegar a su escalera siguen por ella. */
-const enSubida = (s, casa) => { if (!casa || s <= BAJADA) return enCamino(s); const { c, L, piso } = ESCALERA, d = max(0, L - (s - BAJADA)), p = c.getPointAt(d / L), k = tope((s - BAJADA) / 0.8), e = enCamino(BAJADA); return [mezcla(e[0], p.x, k), mezcla(e[1], p.z, k), mezcla(e[2], piso(d), k)]; };
-/** Hacia dónde se sube en el metro `s`. */
-export const cuestaArriba = (s, casa) => { const a = enSubida(s - 0.4, casa), b = enSubida(s + 0.4, casa); return atan2(b[0] - a[0], b[1] - a[1]); };
-let sabe = NaN, sabido = null;
-/**
- * A cuántos metros de camino de «Tú» se paran, si va por el metro `tu`: lo más cerca que se pueda sin que nadie le tape la cara a otro. El de la camisita, el más cercano; el guía, con el chiquitín a hombros, detrás de él.
- * Van delante; cerca de la cumbre no caben, y van detrás. Nulo donde su escalera llega al camino, que no hay por dónde pasarle al lado, y donde todo sitio taparía a alguien: ahí lo saludan desde su nieve.
- */
-export function separa(tu) {
-  if (tu === sabe) return sabido;
-  sabe = tu;
-  sabido = null;
-  const T = vista('tu', tu);
-  let mejor = Infinity;
-  for (const lado of [1, -1]) {
-    for (let i = 5.5; i <= 20; i += 0.5) {
-      const A = vista('camisita', tu + lado * i), a = tapa(T, A), a2 = tapa(T, A, true);
-      if (a > 0.4 || a2 > 1.6) continue;
-      for (let j = i + 5; j <= i + 22; j += 0.5) {
-        if (lado > 0 ? tu + j > BAJADA - 3 : tu - j < BAJADA + 2) break;
-        const G = vista('guia', tu + lado * j), g2 = tapa(T, G, true), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (a2 + tapa(A, G, true)) * 1.6 + g2 * 9 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35;
-        if (t < 0.4 && g2 < 0.35 && tapa(A, G, true) < 1.2 && n < mejor) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
-      }
-    }
-  }
-  return sabido;
-}
-/** Dónde se paran los tres con «Tú» en el metro `tu`, a `lejos` metros de él (`separa`). Nulo si lo saludan desde su nieve. */
-export function saludar(tu, lejos = separa(tu)) {
-  if (!lejos) return null;
-  const T0 = enCamino(tu), en = {}, estan = {}, altos = {};
-  for (const q of ['camisita', 'guia']) {
-    en[q] = tu + lejos[q];
-    const [x, z, y] = enSubida(en[q], lejos.casa);
-    altos[q] = y;
-    // De frente a quien mira la app, y un poco hacia «Tú».
-    estan[q] = [x, z, tope(atan2(T0[0] - x, T0[1] - z), -0.8, 0.8)];
-  }
-  estan.chiquitin = estan.guia;
-  return { ...RATOS.saludan, estan, en, altos };
-}
-/** De `de`, en su nieve, al metro `s` del camino: por dónde se camina, [x, z, a qué altura se pisa], punto por punto. Con `casa`, un metro de más allá de `BAJADA` es de la escalera. */
-export function rutaACamino(de, s, casa) {
-  const { c, L, piso } = ESCALERA, l = [], n = Math.ceil(L / 0.2), E0 = 0.2, p0 = c.getPointAt(E0), y0 = piso(E0 * L);
-  for (let i = 0, m = Math.ceil(hypot(p0.x - de[0], p0.z - de[1]) / 0.3); i < m; i++) l.push([mezcla(de[0], p0.x, i / m), mezcla(de[1], p0.z, i / m), mezcla(NIDO, y0, tope((i / m) * hypot(p0.x - de[0], p0.z - de[1]) - hypot(p0.x - de[0], p0.z - de[1]) + 1, 0, 1))]);
-  const m = s > BAJADA && casa ? Math.floor(n * (1 - (s - BAJADA) / L)) : n; // ya van por la escalera
-  for (let i = Math.ceil(n * E0); i <= m; i++) { const p = c.getPointAt(i / n); l.push([p.x, p.z, piso((i / n) * L)]); }
-  if (m < n) return l;
-  const a = s < BAJADA ? BAJADA : BAJADA + 0.8, k = max(1, Math.ceil(abs(s - a) / 0.35));
-  for (let i = 0; i <= k; i++) l.push(enCamino(mezcla(a, s, i / k)));
-  return l;
-}
+export const { ARRIBA, cuestaArriba, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan });
 /** Para subirse a los hombros: dónde se para el guía, de espaldas, y dónde el chiquitín, detrás de él. `alto`: a qué parte de lo que mide el guía queda sentado; `atras`: cuántos metros detrás de su cuello. */
 export const HOMBROS = { guia: [21.6, 12.2, PI], chiquitin: [21.7, 15.65, PI], alto: 0.55, atras: 1.75 };
 
@@ -390,7 +327,7 @@ export const RATOS = {
     },
   },
   // 11:48, la librería: el de la camisita le da la última carta a la maestra, delante de su puerta, y ella se las lee. Desde la portada se ven los cuatro, cada uno con su cara. El chiquitín y el guía pisan el arranque
-  // del camino: si «Tú» anda por ahí, ese rato no hay (`cabeLibreria`).
+  // del camino: si «Tú» anda por ahí, ese rato no hay (`enVezDe`).
   libreria: {
     talla: 'abajo', cruce: 'arranque', fila: ['guia', 'chiquitin', 'camisita'], llega: 'arranque', entra: { camisita: [], chiquitin: [[-17.45, 102.65]], guia: [[-17.45, 102.65], [-16.2, 101.3]] }, sale: { chiquitin: [[-17.45, 102.65]], guia: [[-16.2, 101.3], [-17.45, 102.65]] },
     estan: { camisita: [-18.45, 100.85, -0.45], chiquitin: [-16.65, 101.75, -0.75], guia: [-14.9, 99.85, -0.8] },
@@ -487,7 +424,7 @@ export const RATOS = {
   },
   // 17:00, la playa de atrás: se sientan en lo alto de la arena a ver irse el sol, con el faro enfrente. El chiquitín, a hombros; el de la camisita, por fin quieto.
   atardecer: {
-    talla: 'abajo', mar: true, fila: ['guia', 'camisita', 'chiquitin'], entra: { guia: [], camisita: [], chiquitin: [] }, sale: { guia: [], camisita: [], chiquitin: [] },
+    talla: 'abajo', por: 'mar', fila: ['guia', 'camisita', 'chiquitin'], entra: { guia: [], camisita: [], chiquitin: [] }, sale: { guia: [], camisita: [], chiquitin: [] },
     estan: { guia: [-66.1, -59.2, PI + 1], camisita: [-65.1, -61.1, PI + 1.02], chiquitin: [-63.9, -58.4, PI + 1] }, asiento: { guia: [-66.5, 3.1, -59.6], camisita: [-65.5, 2.88, -61.5] }, brinca: 0, hombros: 'chiquitin',
     hace: {
       guia(c, dura) {
@@ -512,5 +449,5 @@ export const RATOS = {
 const carga = (c, dura, { toma, deja }) => { const q = dura - c; return { k: paso(toma - 1, toma - 0.2, c) * paso(deja - 2.6, deja - 1.8, q), baja: seno(toma - 1, toma + 0.8, c) + seno(deja - 2.5, deja - 0.6, q) }; };
 /** Un día entero: [qué rato, a qué hora empieza, a qué hora acaba]. Lo que queda en medio es camino; antes y después, están arriba. Los que caben cada día los elige app/static/hermanos-3d.js. */
 export const DIA = [['saludan', 7.5, 8.25], ['pesca', 8.5, 9.75], ['escuela', 10, 11.25], ['cartero', 11.5, 11.75], ['libreria', 11.8, 12.2], ['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75], ['gato', 15, 16.8], ['atardecer', 17, 18.4]];
-/** Si caben en la librería con «Tú» en el metro `tu`: en los primeros del camino, donde se paran ellos está él. */
-export const cabeLibreria = (tu) => tu > 11;
+/** Qué hacen a esa hora con «Tú» en el metro `tu`: ese mismo rato, otro o nada. En los primeros metros del camino, donde se paran ellos para la última carta está él. */
+export const enVezDe = (r, tu) => (r === 'libreria' && tu <= 11 ? '' : r);
