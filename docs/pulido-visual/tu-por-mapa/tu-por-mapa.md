@@ -10,7 +10,7 @@ Lo pidió el dueño: «pensaba mejorar el oso escalador, siempre es el mismo en 
 |---|---|---|---|---|---|
 | Valle | Montañista: chaqueta roja, arnés y la cuerda cruzada al pecho | Casco amarillo | Piolet | La manta enrollada | La linterna del casco |
 | Reino | Aprendiz de mago: túnica y capa corta, por detrás de los brazos | Sombrero de punta doblada | Bastón enroscado | Pergaminos y manta | **El libro que flota a su lado** |
-| Remendado | Aventurero: chaqueta de retazos, **un parche por mundo cruzado** (en el pecho y en la mochila) | **Un dedal por casco** | Aguja larga, con el hilo del camino en el ojo | Un carrete de hilo | El hilo |
+| Remendado | Aventurero: chaqueta de retazos, **un parche por mundo cruzado** (en el pecho y en la mochila) | **Boina de retazos** (propuesta; ver abajo) | Aguja larga, con el hilo del camino en el ojo | Un carrete de hilo | El hilo |
 | Islas | Viajero del aire: chaqueta cruzada y bufanda al viento | Gafas en la frente | Caña con rehilete | El planeador plegado | Por decidir |
 | Volcán | Abrigo de lona, pañuelo grande, botas gruesas y tecomate | Sombrero de fieltro | Vara de gancho | Una cobija | **El farol**, que cuelga de la vara |
 | Ceiba | Arnés de cintas y mosquetones | Cinta tejida con una flor | Hoja gigante de sombrilla | La cuerda enrollada | Por decidir |
@@ -27,7 +27,10 @@ En el teléfono (390 × 844), donde mide unos 55 px de alto: [las seis juntas](i
 
 ## Lo que propongo distinto del encargo
 
-- **El dedal por casco** (remendado). La alternativa es una boina de retazos. El dedal se reconoce desde más lejos y cuenta lo mismo que la aguja.
+- **El sombrero del remendado.** El dedal dorado de la primera vuelta se leía como un colador (sigue en `seis-lados`, `de-cerca`, `telefono` y `remiendo-*`, que son de antes). Hay tres opciones en `img/remendado-sombreros.webp` y en `tu-remiendo-sombreros.js`; se elige con `cabeza` en `tu-remiendo.js`, que hoy trae la boina:
+  - **a · Boina de retazos: la recomendada.** Es la que mejor se reconoce de lejos: ancha, ladeada y de color, se separa de la cara blanca y va con la chaqueta. Tapa media oreja derecha. 53,142 triángulos.
+  - **b · Dedal de plata.** Más bajo, con hoyuelos finos y borde liso, y aun así de lejos parece un colador; de noche se confunde con los edificios. 52,292.
+  - **c · Capucha corta.** Deja libres las orejas y se ve bonita de lado, pero de frente casi solo se ve la cara: pierde los retazos. 52,982.
 - **El rehilete** (islas): dice de dónde sopla el viento y puede girar más rápido el día que entra una compra.
 - **Cada uno lleva su luz**: así de noche también se distinguen.
 
@@ -39,7 +42,7 @@ Triángulos con su contorno, al mismo detalle que usa la app. El «Tú» de hoy 
 |---|---|---|---|
 | Valle | 48,996 | +21 % | 2.8 KB |
 | Reino | 50,832 | +26 % | 3.0 KB |
-| Remendado | 52,638 | +30 % | 3.0 KB |
+| Remendado (con el dedal dorado) | 52,638 | +30 % | 3.0 KB |
 | Islas | 51,292 | +27 % | ~3 KB |
 | Volcán | 42,876 | +6 % | ~3 KB |
 | Ceiba | 50,952 | +26 % | ~3 KB |
@@ -60,7 +63,7 @@ En la escena en 3D de hoy **no están** el capote, ni la cuerda, el piolet y los
 ## Falta decidir
 
 1. **Las ropas de las paradas.** Hoy «Tú» se cambia de ropa en cada parada. Propongo que mande el traje del mapa y que la parada solo deje un recuerdo prendido en la mochila.
-2. **El dedal o la boina.**
+2. **Boina, dedal o capucha** en el remendado. La boina y la capucha pasan el tope por 508 y 348 triángulos: en la segunda vuelta se baja con la que se elija.
 
 ## Segunda vuelta, con el visto bueno
 

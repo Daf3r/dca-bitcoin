@@ -37,7 +37,7 @@ for (const [archivo, pares] of Object.entries(CAMBIOS)) {
 const LUCES = new Set(['valle', 'reino', 'remiendo', 'volcan']);
 // El traje del mapa ocupa el lugar de las siete ropas de las paradas: así se ve en la app sea cual sea la parada.
 const mapa = (ids, de) => `// Quién es «Tú» en este mapa.\n${ids.map((i) => `import { vistenTu${NOMBRE[i]}${LUCES.has(i) ? `, luz${NOMBRE[i]}` : ''} } from '${de}tu-${i}.js';`).join('\n')}\nexport const vistenTu = (c) => { const v = { ${ids.map((i) => `...vistenTu${NOMBRE[i]}(c)`).join(', ')} }; for (const t of ['', '-tren', '-senda', '-faro', '-molino', '-cristal', '-nido', '-cabina']) { v['tu' + t] = v['tu-${ids[0]}']; v['caminante' + t] = v['camina-${ids[0]}']; } return v; };\nexport const luzTu = ${LUCES.has(ids[0]) ? `luz${NOMBRE[ids[0]]}` : 'null'};\n`;
-for (const f of ['tu-comun.js', ...Object.keys(NOMBRE).map((i) => `tu-${i}.js`)]) copyFileSync(join(aqui, f), join(fuente, f));
+for (const f of ['tu-comun.js', 'tu-remiendo-sombreros.js', ...Object.keys(NOMBRE).map((i) => `tu-${i}.js`)]) copyFileSync(join(aqui, f), join(fuente, f));
 for (const [archivo, t] of sale) writeFileSync(join(fuente, archivo), t);
 writeFileSync(join(fuente, 'tu-mapa.js'), mapa(todos ? Object.keys(NOMBRE) : ['valle'], './'));
 for (const i of ['reino', 'remiendo']) writeFileSync(join(fuente, i, 'tu-mapa.js'), mapa([i], './'));
