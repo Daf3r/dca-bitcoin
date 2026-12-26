@@ -1,6 +1,6 @@
 // (651) La ficha del reino. Qué es cada cosa, en ../mundo.js.
 import { trae } from './cocido.js';
-import { mezcla } from './util.js';
+import { mezcla, paso } from './util.js';
 
 export { enCampo } from './campo-plano.js';
 export const prepara = () => trae('reino');
@@ -47,6 +47,8 @@ export const ALMENDRO = { en: [2.8, 97.6], pericos: [[3, 8.25, 98.9], [1.5, 8.2,
 export const COPOS = false;
 /** Los farolitos de una meta suben por el cielo libre de la izquierda: ni sobre una bandera ni por encima de lo que dice la tarjeta del saldo. */
 export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, -39 + i * 3.1, w ** 1.25) + 0.9 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 30 + (i % 3) * 2.6, w), mezcla(101, 30, w)];
+/** (656) Las losas de la calle son más gruesas que las del prado: se sube por las gradas de la puerta grande (ladera.js), y en la plazoleta de la segunda puerta vuelven a ser delgadas. */
+export const PISA = (s) => 0.28 * paso(91.6, 93, s) - 0.14 * paso(226.6, 229, s) * (1 - paso(232.8, 234.2, s));
 /** Al pie de la peña la hierba se vuelve tierra pisada, y la roca del suelo no se ve: la de verdad es la peña. La ermita (campo-plano.js: `RUINA`) lleva alrededor tierra y su sombra. */
 export const SUELO = {
   roca: '0.',

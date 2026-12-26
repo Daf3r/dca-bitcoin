@@ -13,8 +13,8 @@ import { guardia, puertaDos, puertaTres, puertaUno } from './puertas.js';
 import { empedrado } from './sendero.js';
 import { cerro, cuerpo, en, obra, PENAS, PUERTAS, TERRAPLEN } from './forma.js';
 import { altoDe, ANCLAS, arco, dovelas, lejosDe, LIGERA, P, PIEDRAS, S, todos, torre, vacia } from './taller.js';
-import { PARADAS, rellanos } from './terreno.js';
-import { andador, MECE, tramosDe } from './tramos.js';
+import { camino, largos, PARADAS, rellanos } from './terreno.js';
+import { andador, LOSA, MECE, tramosDe } from './tramos.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
 import { cauce, SALE_AGUA } from './cascada.js';
@@ -22,11 +22,19 @@ import { cauce, SALE_AGUA } from './cascada.js';
 export { rio } from './cascada.js';
 export { caras };
 
+/** (656) Las dos gradas de la puerta grande: del sendero del prado a las losas de la calle, que van más altas (mundo.js: `PISA`). Debajo de la primera losa quedaba un hueco. */
+function gradas(m) {
+  const [a] = tramosDe('rama')[0], { p, t } = camino[a], L = Math.hypot(t.x, t.z), ry = Math.atan2(t.x, t.z), pon = (w, h, d, atras, alto, c) => m.bloque(w, h, d, c, { x: p.x - (t.x / L) * atras, y: p.y + alto - h / 2, z: p.z - (t.z / L) * atras, ry, r: 0.05 });
+  m.hueso = 0; pon(4.1, 0.7, 0.5, 0.18, 0.2, '#c7b897');
+  for (const [n, w, alto] of [[0, 3.9, 0.3], [1, 3.3, 0.2]]) { const atras = 0.62 + n * 0.5; m.hueso = LOSA(largos[a] - atras); pon(w, 0.6, 0.54, atras, alto, ['#e7dcc4', '#d8cbb0'][n]); }
+  m.hueso = 0;
+}
 /** Todo lo que se levanta: lo del camino va a `m`; lo demás, al taller. */
 function levanta(m) {
   cuentaDeNuevo();
   ANCLAS.caras.push(...caras());
   const az = semilla(17); for (const t of tramosDe('rama')) andador(m, t, { losa: ['#d8cbb0', '#c7b897', '#e7dcc4'], borde: ['#f6edd8', '#e2d3b2', '#fbf4e4'], poste: null, medio: 1.78, canto: 0.12, alza: 0.24, juntas: '#9c8d70', salvo: [TERRAPLEN[0], TERRAPLEN[1], 4] });
+  gradas(m);
   plazoleta(m, { x: TERRAPLEN[0], y: rellanos.torre.y + 0.14, z: TERRAPLEN[1], r: 4.05 }, PARADAS[2], ['#d8cbb0', '#c7b897', '#e7dcc4']);
   balcon(rellanos.osos);
   guardia(rellanos.cabana); puertaUno(PUERTAS[0]); puertaDos(PUERTAS[1]); puertaTres(PUERTAS[2]);
