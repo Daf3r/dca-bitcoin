@@ -1,5 +1,13 @@
 // ── Las cosas de los tres. Este texto entra en enseres-ano.js. En metros, salvo lo que va en la mano, que va en medidas de oso. ──
 const H_AZUL = '#1f4f7a', H_CIELO = '#79c4e8', H_CREMA = '#fff1dc', H_NAR = '#f0812e', H_CAFE = '#8a5230', H_OSC = '#5b3323';
+/** Lo oscuro de una boca: `n` velos muy juntos en una sola malla, del fondo hacia afuera. Con pocos, la cabeza de quien entra se apagaba a anillos. */
+const velos3 = (forma, z0, z1, n, mat, k) => {
+  const P = [], I = [];
+  for (let i = 0; i < n; i++) { const g = forma(), q = g.attributes.position, b = P.length / 3, z = z0 + (z1 - z0) * (i / (n - 1)); for (let j = 0; j < q.count; j++) P.push(q.getX(j), q.getY(j), z); for (const x of g.index.array) I.push(b + x); }
+  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setIndex(I);
+  const o = new T.Mesh(G, mat); o.scale.setScalar(k); o.renderOrder = 3; return o;
+};
+const pasoH = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** El molde de una huella: la palma y tres deditos, en el plano XY. */
 const huellita = (m, r, c, o = {}) => m.en(o, () => { m.cil(r * 0.52, r * 0.52, 0.05, c, { y: -r * 0.16, rx: PI / 2, n: 16 }); for (const [x, y, k] of [[-0.46, 0.36, 0.2], [0, 0.56, 0.22], [0.46, 0.36, 0.2]]) m.cil(r * k, r * k, 0.05, c, { x: x * r, y: y * r, rx: PI / 2, n: 12 }); });
 const DE_LOS_TRES = {
@@ -79,7 +87,73 @@ const DE_LOS_TRES = {
     return arma(m);
   },
   /** Una banca de tabla, para quien no alcanza. */
-  bancaDeTabla(w = 3.4, y = 0.62) { const m = new Modelo(); m.bloque(w, 0.13, 0.6, '#b97d43', { y, r: 0.05 }); for (const x of [-w / 2 + 0.35, w / 2 - 0.35]) m.bloque(0.14, y, 0.5, '#8a5230', { x, y: y / 2, r: 0.04 }); return arma(m); },
+  bancaDeTabla(w = 3.4, y = 0.62, f = 0.6) { const m = new Modelo(), n = Math.round(f / 0.6); for (let i = 0; i < n; i++) m.bloque(w, 0.13, f / n - 0.03, i % 2 ? '#c48a4e' : '#b97d43', { y, z: ((i + 0.5) / n - 0.5) * f, r: 0.05 }); for (const x of [-w / 2 + 0.35, w / 2 - 0.35]) m.bloque(0.14, y, f - 0.1, '#8a5230', { x, y: y / 2, r: 0.04 }); return arma(m); },
+  /** La cobija de quien no se quiere levantar: le cae a los lados hasta el suelo y lo tapa de las patitas al pecho. Va a lo largo de X, con la cabeza hacia -x. `l`, el largo; `r`, el bulto. */
+  cobijaTres(l = 2.8, r = 1.3) {
+    const m = new Modelo(), C = ['#2f7f8c', '#f3dcb4', '#c2453a', '#f3dcb4', '#f0a23a', '#f3dcb4', '#7a4a6a'], n = C.length;
+    const perfil = (s) => mezcla(1, 0.84, pasoH(0.1, 0.75, s)) * Math.sqrt(Math.max(0, 1 - Math.max(0, (Math.min(0.985, s) - 0.72) / 0.28) ** 2.4)), en = (s, v) => { const a = (v - 0.5) * 2, k = perfil(s), an = a * 2.05, c = Math.min(1, Math.abs(an) / 1.5), y = Math.max(0.03, cos(an) * r * k + 0.02), z = sin(Math.max(-1.5, Math.min(1.5, an))) * r * k + Math.sign(a) * Math.max(0, Math.abs(an) - 1.5) * 0.7; return [(s - 0.5) * l, y + 0.03 * sin(s * 21 + v * 9) * c, z + 0.06 * c * sin(s * 17)]; };
+    C.forEach((c, i) => m.pon(malla2(8, 40, (u, v) => en(Math.min(1, (i + u * 1.02) / n), v)), c));
+    // El doblez de arriba, de lana clara.
+    m.tubo(Array.from({ length: 23 }, (_, i) => { const [x, y, z] = en(0, i / 22); return [x, y + 0.05, z]; }), 0.13, '#fff6e2', { n: 7, tramos: 44 });
+    return arma(m);
+  },
+  /** La almohada, un poco hundida. */
+  almohada(c = '#fff6e2') { const m = new Modelo(); m.esfera(1, c, { y: 0.24, sx: 1.05, sy: 0.27, sz: 1.35, n: 22 }).pon(new T.TorusGeometry(1, 0.05, 6, 30), '#d9573a', { y: 0.24, rx: PI / 2, sx: 1.05, sy: 1.35 }); return arma(m); },
+  /** La trampilla del valle de siempre: el atajo, en el rellano de los tres. Un aro de tablas en la nieve, lo oscuro adentro y la tapa recostada. `abierta`, de 0 a 1. */
+  trampilla(abierta = 1, r = 2.35) {
+    const m = new Modelo(), N = 22;
+    m.pon(new T.CircleGeometry(r, 34), '#101722', { y: 0.2, rx: -PI / 2 }).pon(new T.RingGeometry(r * 0.72, r, 34), '#24324a', { y: 0.206, rx: -PI / 2 });
+    for (let i = 0; i < N; i++) { const a = (i / N) * 2 * PI; m.en({ ry: a }, () => m.bloque((2 * PI * r) / N + 0.03, 0.34, 0.42, i % 2 ? '#b07842' : '#9c6735', { y: 0.2, z: r + 0.18, r: 0.06 })); }
+    for (let i = 0; i < 11; i++) { const a = (i / 11) * 2 * PI + 0.3; m.esfera(0.42 + 0.16 * sin(i * 2.3), i % 2 ? '#ffffff' : '#eaf2fa', { x: cos(a) * (r + 0.62), y: 0.06, z: sin(a) * (r + 0.62), sy: 0.42, n: 12 }); }
+    // La tapa: cuatro tablas redondeadas y su argolla de mecate.
+    m.en({ z: -r - 0.1, y: 0.2, rx: -mezcla(0, 1.68, abierta) }, () => {
+      const w = [1.5, 2.2, 2.2, 1.5];
+      w.forEach((h, i) => m.bloque(r * 0.5 - 0.04, 0.2, h * r * 0.88, i % 2 ? '#c98d4b' : '#b97c40', { x: (i - 1.5) * r * 0.5, y: 0.05, z: r, r: 0.06 }));
+      for (const z of [0.55, 1.45]) m.bloque(r * 1.86, 0.12, 0.34, '#7a4a2b', { y: 0.2, z: r * z, r: 0.04 });
+      m.pon(new T.TorusGeometry(0.3, 0.07, 8, 22), '#f3dcb4', { y: 0.3, z: r * 1.8, rx: PI / 2 });
+    });
+    return arma(m);
+  },
+  /** La bodega de la cabaña: por aquí se sale del atajo, ya de la talla de los vecinos. Un arco de piedra metido en la ladera, sus dos hojas abiertas y un farol. */
+  bodegaDeCabana(k = 1) {
+    const m = new Modelo(), az = semilla(77), W = 1.6, H = 3.75, P2 = () => ['#9aa6a8', '#84959c', '#aab4b2', '#8c9a9c'][(az() * 4) | 0];
+    const arcada = (w, h) => { const s = new T.Shape(); s.moveTo(-w, -0.4); s.lineTo(w, -0.4); s.lineTo(w, h - w); s.absarc(0, h - w, w, 0, PI, false); return new T.ShapeGeometry(s, 16); };
+    m.en({ s: k }, () => {
+      for (const l of [-1, 1]) for (let i = 0; i < 4; i++) m.bloque(0.74 + az() * 0.12, 0.56, 1.1, P2(), { x: l * (W + 0.36), y: 0.1 + i * 0.57, z: 0, ry: az() * 0.08 - 0.04, r: 0.08 });
+      for (let i = 0; i < 9; i++) { const a = ((i + 0.5) / 9) * PI; m.en({ x: cos(a) * (W + 0.36), y: H - W + sin(a) * (W + 0.36), rz: a - PI / 2 }, () => m.bloque(0.72, i === 4 ? 0.9 : 0.72, 1.1, i === 4 ? '#c3cbc6' : P2(), { r: 0.08 })); }
+      // El murete de cada lado, que baja con la ladera, y el pasto que lo cubre.
+      for (const l of [-1, 1]) for (let i = 0; i < (l < 0 ? 4 : 2); i++) for (let j = 0; j < 5 - i * (l < 0 ? 1 : 2); j++) m.bloque(0.9, 0.56, 0.8, P2(), { x: l * (W + 1.16 + i * 0.82), y: -0.3 + j * 0.56 + az() * 0.04, z: -0.12 + i * 0.16, ry: l * -0.16 * i + az() * 0.08, r: 0.09 });
+      for (let i = 0; i < 13; i++) { const a = mezcla(0.02, 0.98, i / 12) * PI; m.pon(new T.IcosahedronGeometry(0.62 + az() * 0.3, 1), ['#4f9a48', '#62ad50', '#3f8a4a'][i % 3], { x: cos(a) * (W + 1.7), y: H - W - 0.5 + sin(a) * (W + 1.15), z: -0.62 - az() * 0.4, sy: 0.55 }); }
+      m.pon(arcada(W + 0.1, H + 0.05), '#0e1219', { z: -0.62 });
+      // Las losas de la entrada.
+      m.bloque(3, 0.22, 1.1, '#b9b7a4', { y: 0, z: 0.7, r: 0.07 }).bloque(2.5, 0.2, 1, '#a9a994', { y: -0.24, z: 1.75, r: 0.07 });
+      // Las dos hojas, abiertas hacia afuera.
+      for (const l of [-1, 1]) m.en({ x: l * (W + 0.02), y: 0.1, z: 0.6, ry: l * 1.9 }, () => {
+        for (let i = 0; i < 3; i++) m.bloque(0.5, H - 0.9 - i * 0.28 + 0.2, 0.14, i % 2 ? '#c9713a' : '#b9622f', { x: -l * (0.27 + i * 0.52), y: (H - 0.9 - (2 - i) * -0.16) / 2, r: 0.04 });
+        for (const y of [0.6, 2]) m.bloque(1.5, 0.16, 0.2, '#5b3323', { x: -l * 0.78, y, r: 0.04 });
+      });
+      // El farol, colgado de la clave.
+      m.tubo([[0, H + 0.5, 0.5], [0, H + 0.62, 0.9], [0, H + 0.36, 1.05]], 0.05, '#22323f', { n: 6 }).cil(0.2, 0.26, 0.1, '#22323f', { y: H + 0.2, z: 1.05, n: 8 });
+    });
+    const G = arma(m), velo = new T.MeshBasicMaterial({ color: '#0e1219', transparent: true, opacity: 0.185, depthWrite: false, fog: false }), luz = new T.Mesh(new T.CylinderGeometry(0.17 * k, 0.15 * k, 0.36 * k, 8), new T.MeshBasicMaterial({ color: '#ffe3a0' }));
+    luz.position.set(0, (H - 0.04) * k, 1.05 * k); G.add(luz);
+    G.add(velos3(() => arcada(W + 0.04, H), -0.4, 0.32, 10, velo, k));
+    return G;
+  },
+  /** El oso de nieve que cuida la cumbre mientras no están, con su bufanda. */
+  osoDeNieve(s = 1) {
+    const m = new Modelo(), N = '#f6faff', S2 = '#dbe7f4', C = '#23262b';
+    m.en({ s }, () => {
+      m.esfera(1.75, S2, { y: 0, sy: 0.12, n: 22 }).esfera(1.12, N, { y: 0.92, sy: 0.92, n: 26 }).esfera(0.88, N, { y: 2.3, sx: 1.08, sy: 0.94, n: 26 });
+      for (const l of [-1, 1]) m.esfera(0.27, N, { x: 0.64 * l, y: 3, z: -0.05, n: 14 }).esfera(0.14, '#f3b8b0', { x: 0.65 * l, y: 3.02, z: 0.16, n: 10 }).esfera(0.085, C, { x: 0.3 * l, y: 2.44, z: 0.78, n: 10 }).esfera(0.36, N, { x: 0.92 * l, y: 1.35, z: 0.42, sy: 1.25, n: 14 }).esfera(0.4, N, { x: 0.52 * l, y: 0.3, z: 0.86, n: 14 });
+      m.esfera(0.33, N, { y: 2.16, z: 0.72, sx: 1.15, sy: 0.8, n: 16 }).esfera(0.13, C, { y: 2.29, z: 1.01, sx: 1.3, n: 12 });
+      for (let i = -2; i <= 2; i++) m.esfera(0.035, C, { x: i * 0.085, y: 2.03 + i * i * 0.018, z: 1.02 - Math.abs(i) * 0.03, n: 7 });
+      m.pon(new T.TorusGeometry(0.66, 0.17, 10, 30), '#e8612c', { y: 1.66, rx: PI / 2, sz: 0.8 }).bloque(0.32, 0.86, 0.13, '#e8612c', { x: 0.34, y: 1.28, z: 0.92, rx: -0.12, rz: 0.12, r: 0.05 }).bloque(0.33, 0.12, 0.14, '#fff1d6', { x: 0.385, y: 0.93, z: 0.965, rx: -0.12, rz: 0.12, r: 0.03 });
+    });
+    return arma(m);
+  },
+  /** Un pescado de la laguna, que salta. */
+  pescadito(k = 1) { const m = new Modelo(); m.en({ s: k }, () => { m.esfera(0.5, '#3fa7b5', { sx: 1.5, sy: 0.78, sz: 0.5, n: 18 }).esfera(0.46, '#f6e7bd', { y: -0.09, sx: 1.42, sy: 0.66, sz: 0.5, n: 16 }); for (const l of [-1, 1]) m.esfera(0.075, '#23262b', { x: 0.5, y: 0.08, z: 0.2 * l, n: 8 }); m.pon(new T.ConeGeometry(0.42, 0.62, 4), '#f0a23a', { x: -0.92, rz: -PI / 2, sz: 0.3 }).pon(new T.ConeGeometry(0.24, 0.42, 4), '#f0a23a', { y: 0.46, rz: 0.5, sz: 0.3 }); }); return arma(m); },
   /** La boca del tubo de lava: el atajo del volcán. Un arco de basalto entre columnas de seis lados, monte encima, lo oscuro adentro y el labio liso, de tanto deslizarse. `k`: 1 para los de arriba; 0.54 para los de la plaza. */
   bocaDeLava(k = 1, izq = 7, hondo = 1.4) {
     const m = new Modelo(), az = semilla(41), W = 3, H = 6.5, tono = () => ['#5d5359', '#6b6067', '#4f464d', '#756a70'][(az() * 4) | 0], col = (x, z, h, r = 0.62) => m.en({ x, z, ry: az() * 0.5 }, () => m.cil(r, r * 1.04, h + hondo, tono(), { y: (h - hondo) / 2, n: 6 }).cil(r * 0.92, r, 0.16, '#8d8087', { y: h + 0.07, n: 6 }));
@@ -96,8 +170,8 @@ const DE_LOS_TRES = {
       m.torno([[0, 0], [2.3, -0.02], [2.8, -0.2], [3, -0.5]], '#7b6f76', { y: 0.16, z: 0.7, sz: 0.62, n: 22 }).torno([[0, 0.03], [1.5, 0.02], [1.7, -0.02]], '#94878e', { y: 0.16, z: 0.75, sz: 0.66, n: 20 });
       for (const [x, z, c] of [[-3.1, 2, '#e86aa6'], [3.3, 2.1, '#f0a23a'], [-4.3, 2.3, '#4f9a48'], [2.6, 2.5, '#4f9a48']].filter((q) => izq === 7 || q[0] < -4)) for (let i = 0; i < 5; i++) m.esfera(0.2, i % 3 ? c : '#fff1dc', { x: x + az() * 0.9 - 0.45, y: 0.26 + az() * 0.3, z: z + az() * 0.5, n: 7 });
     });
-    const G = arma(m), velo = new T.MeshBasicMaterial({ color: '#120c11', transparent: true, opacity: 0.42, depthWrite: false, fog: false });
-    for (const z of [0.55, 0.25, -0.05, -0.35, -0.65]) { const q = new T.Mesh(arcada(W + 0.1, H), velo); q.scale.setScalar(k); q.position.z = z * k; q.renderOrder = 3; G.add(q); }
+    const G = arma(m), velo = new T.MeshBasicMaterial({ color: '#120c11', transparent: true, opacity: 0.155, depthWrite: false, fog: false });
+    G.add(velos3(() => arcada(W + 0.1, H), -0.75, 0.6, 16, velo, k));
     return G;
   },
   // ── En la mano, en medidas de oso ──
@@ -107,6 +181,8 @@ const DE_LOS_TRES = {
     m.en({ s: k }, () => { m.esfera(8.6, '#d9964a', { sy: 0.56, n: 22 }).esfera(8.1, '#fbe3b0', { y: 1.1, sy: 0.5, n: 22 }); m.sin(() => { for (const q of [-4, 0, 4]) for (const g of [0.6, -0.6]) m.en({ ry: g }, () => m.tubo([[q, 2.6, -6.4], [q, 5.3 - Math.abs(q) * 0.12, 0], [q, 2.6, 6.4]], 0.45, '#d9964a', { n: 5, tramos: 10 })); }); });
     return arma(m);
   },
+  /** El lápiz grande con que se marca la altura. En medidas de oso. */
+  lapizTres(c = '#e0493c') { const m = new Modelo(); m.en({ rz: 1.2, rx: 0.2 }, () => m.cil(2.2, 2.2, 26, c, { y: 4, n: 6 }).pon(new T.ConeGeometry(2.2, 6, 6), '#f0d9a8', { y: 20 }).pon(new T.ConeGeometry(0.8, 2.2, 6), '#23262b', { y: 22 }).cil(2.3, 2.3, 3, '#f3b8b0', { y: -10, n: 8 })); return arma(m); },
   /** La escoba al hombro, como la lanza de quien hace la ronda: el palo sube por la mano y las ramas van arriba. */
   escobaDeRonda() {
     const m = new Modelo(), az = semilla(5);
@@ -137,6 +213,19 @@ const DE_LOS_TRES = {
 };
 /** Una tira cerrada que se ve por los dos lados. */
 function tira(N, f) { const g = new T.PlaneGeometry(1, 1, N, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, ...f(p.getX(i) + 0.5, p.getY(i) + 0.5)); const a = g.index.array, b = Array.from(a); for (let i = 0; i < b.length; i += 3) [b[i], b[i + 1]] = [b[i + 1], b[i]]; g.setIndex([...a, ...b]); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < p.count; i++) n.setXYZ(i, p.getX(i) / 21, 0.1, p.getZ(i) / 21); return g; }
+/** Una malla de `a` × `b` pasos, que se ve por los dos lados. */
+function malla2(a, b, f) {
+  // El revés lleva sus propios vértices, con la luz al revés: si los comparte, el brillo sale negro.
+  const g = new T.PlaneGeometry(1, 1, a, b), p = g.attributes.position, G = new T.BufferGeometry();
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, ...f(p.getX(i) + 0.5, p.getY(i) + 0.5));
+  g.computeVertexNormals();
+  const n = Array.from(g.attributes.normal.array), q = Array.from(g.index.array), r = q.map((i) => i + p.count);
+  for (let i = 0; i < r.length; i += 3) [r[i], r[i + 1]] = [r[i + 1], r[i]];
+  G.setAttribute('position', new T.Float32BufferAttribute([...p.array, ...p.array], 3));
+  G.setAttribute('normal', new T.Float32BufferAttribute([...n, ...n.map((x) => -x)], 3));
+  G.setIndex([...q, ...r]);
+  return G;
+}
 /** Una lámina echada, con su ondulación. */
 function lamina3(a, f, alto) { const g = new T.PlaneGeometry(a, f, 3, 14).rotateX(-PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, alto(p.getX(i), p.getZ(i))); g.computeVertexNormals(); return g; }
 /** En estas piezas nada va «sin contorno»: es la misma llamada, para usar los dibujos planos igual. */

@@ -1,4 +1,4 @@
-// Los tres de la cumbre, para que anden por el valle: sus cuerpos de pie, sus gestos y sus cosas. Arma `h-volcan`, `h-reino` y `h-hoy`, que son esos mapas con los tres listos para el guion
+// Los tres de la cumbre, para que anden por el valle: sus cuerpos de pie, sus gestos y sus cosas. Arma `h-volcan`, `h-reino`, `h-hoy` y `h-siempre`, que son esos mapas con los tres listos para el guion
 // (guion-hermanos.mjs). No cambia nada de los mapas.
 import { readFileSync } from 'node:fs';
 
@@ -19,7 +19,8 @@ export const conHermanos = (V) => {
       ['      // En una sola pata: el peso se va a la otra.', "      if (sienta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((-1.32 + 0.2 * patalea * sin(t * 5.2 + l * 1.4)) * sienta, 0, 0.26 * l * sienta); p.userData.z0 ??= p.position.z; p.position.z = p.userData.z0 + 5 * sienta; pie.rotation.set((0.25 + 0.14 * sin(f * 1.7 + l)) * sienta, 0, 0.12 * l * sienta); }\n      // En una sola pata: el peso se va a la otra."],
     ])],
   };
-  for (const [h, m] of [['h-volcan', 'm-volcan-c'], ['h-reino', 'm-reino-b'], ['h-hoy', 'm-hoy']]) {
+  for (const [h, m] of [['h-volcan', 'm-volcan-c'], ['h-reino', 'm-reino-b'], ['h-hoy', 'm-hoy'], ['h-siempre', '']]) { // `h-siempre`, el valle tal como está en la app
+    V[m] ??= {};
     V[h] = { ...V[m] };
     for (const [f, l] of Object.entries(TRES)) V[h][f] = [...(V[m][f] ?? []), ...l];
     V[h]['enseres-ano.js'] = [...(V[m]['enseres-ano.js'] ?? []), (t) => cambia(t, 'export const EN_MANO_ANO = {', `${lee('hermanos-cosas')}\nexport const EN_MANO_ANO = {\n  ...DE_LOS_TRES,`)];

@@ -1055,11 +1055,11 @@ El cuerpo va cocido (`node cuece.mjs ceiba-a 0.08`): de 74 mil triángulos queda
 - La copa y la flor de la A se miraron en cuatro cuadros seguidos, y los campamentos, de cerca y de lado.
 - **Sin comprobar**: la fluidez, un iPhone, la tele y la lluvia.
 
-## 17. Un día de los tres hermanos
+## 17. Un día de los tres hermanos: la ficha del lote
 
-Idea del dueño (26 de diciembre), para todos los mapas: que los tres osos de la cumbre anden por el mapa y por el valle. **Aprobado el 26 de diciembre, con el atajo incluido**: será un lote aparte, después del mundo remendado, y vale también para el valle de siempre. Faltan su ficha y las viñetas del valle de siempre, con la cabaña como atajo.
+Idea del dueño (26 de diciembre), para todos los mapas: que los tres osos de la cumbre anden por el mapa y por el valle. **Aprobado ese mismo día, con el atajo incluido.** Es un lote aparte, después del mundo remendado, y vale para el valle de siempre, el reino, el remendado y los mapas que sigan. Las viñetas son bocetos: en la app no ha cambiado nada.
 
-**Dónde está**: `guion-hermanos.mjs` tiene cada escena como una función del tiempo, casi como las pide `momentos.js`; `hermanos.mjs` pone de pie al guía y al de la camisita (mismos cuerpos, otra pose) y añade los gestos `sienta` y `patalea`; `montes/hermanos-cosas.js`, sus objetos. Las tomas, en `tomas/hermanos-volcan.json` y `tomas/hermanos-reino.json`.
+**Dónde está.** `guion-hermanos.mjs`: cada escena es una función del tiempo, casi como las pide `momentos.js`. `hermanos.mjs`: los cuerpos de pie y los gestos nuevos. `montes/hermanos-cosas.js`: sus objetos. Tomas: `tomas/hermanos-hoy.json`, `-reino.json` y `-volcan.json`. Vestidos: `h-siempre` (el valle tal como está en la app), `h-reino` y `h-volcan`.
 
 ### Quién es cada uno
 
@@ -1071,43 +1071,158 @@ Idea del dueño (26 de diciembre), para todos los mapas: que los tres osos de la
 
 ### El horario
 
-Lo general se escribe una vez. Cada mapa solo dice los lugares.
+Las horas y los gestos se escriben una vez. Cada mapa solo dice los lugares. Lo del remendado es propuesta: no está dibujado.
 
-| Hora | Cómo andan | Volcán | Reino | Con quién |
-|---|---|---|---|---|
-| 5:45 | Juntos | Despiertan en su cornisa | Despiertan en el balcón de los libros | — |
-| 7:30 | Juntos | Saludan desde el puesto más cercano a «Tú» | Saludan junto a la casa de la guardia o desde el balcón | «Tú» |
-| 8:30 | Juntos | Las pozas | La ronda por la muralla | el guardia, en el reino |
-| 10:00 | Juntos | El patio del café | La puerta del castillo | quien rastrilla, en el volcán |
-| 11:30 | El guía ayuda; los otros dos lo siguen | Acompañan el café al tren | Las cartas por la primera calle | el cartero |
-| 12:15 | Juntos | Comen en la plaza | Comen en la plaza | la panadera |
-| 13:30 | Cada quien por su lado | La siesta en la banca | La misma escena | la abuela, el cartero, los oseznos |
-| 15:00 | Cada quien busca por su lado | El gato, entre el café | El gato, junto al pozo | el gato |
-| 17:20 | Juntos | El borde del cráter | Lo alto del castillo | — |
-| 19:30 | Juntos | Cuento en la cornisa | Cuento en el balcón | — |
-| 21:00 | Juntos | Duermen en su manta | Duermen en su manta | — |
+| Hora | Hasta | El valle de siempre | El reino | El remendado | El volcán |
+|---|---|---|---|---|---|
+| 5:45 | 7:15 | Despiertan en la nieve | En el balcón de los libros | En el hombro del rey | En su cornisa |
+| 7:30 | 8:15 | Saludan a «Tú» | Junto a la casa de la guardia | En el puesto más cercano del hilo | En el puesto más cercano |
+| 8:30 | 9:45 | **El muelle**: se les va el pescado de la cubeta | **La ronda**, detrás del guardia | El telar | **Las pozas** |
+| 10:00 | 11:15 | **La escuela**: ¿cuánto creció el chiquitín? | La puerta del castillo | Las capitas tendidas | El patio del café |
+| 11:30 | 12:00 | Reparten las cartas | Reparten las cartas | Reparten las cartas | Llevan el café al tren |
+| 12:15 | 13:15 | Comen en la plaza | igual | igual | igual |
+| 13:30 | 14:45 | La siesta, con la abuela | igual | igual | igual |
+| 15:00 | 16:45 | El gato, sobre el mural | El gato, sobre el pozo | El gato, en un carrete | El gato, entre el café |
+| Una hora antes de que se vaya el sol | al oscurecer | **La playa** | Lo alto del castillo | El borde del mundo | El borde del cráter |
+| 19:30 | 20:30 | El cuento, en la nieve | El cuento, en el balcón | El cuento, en el hombro | El cuento, en la cornisa |
+| 21:00 | 5:45 | Duermen en su manta | igual | igual | igual |
 
-### Lo que había que resolver
+En negrita, la escena propia de cada mapa. Comer y dormir la siesta es la misma escena en todos: la plaza está en el mismo sitio. Entre una hora y la siguiente van caminando.
 
-- **La talla.** Arriba miden 6.7, 5.4 y 4.5; abajo, 3.5, 2.85 y 2.4 (la de los vecinos). No se encogen por el camino como en el 532: **toman un atajo**. Entran de grandes por una boca y salen chicos por otra, unos segundos después. Las dos tallas nunca van en el mismo cuadro. Volcán, un tubo de lava (de la cornisa al pie del cerro). Reino, la escalera de adentro de la torre. Valle de hoy, la cabaña. De paso, no se cruzan con «Tú» en el camino angosto.
-- **Regla de la talla.** Grandes en su cornisa, las pozas y el beneficio. De la talla de los vecinos en la plaza, el patio, el cafetal, la calle del reino y la puerta y lo alto del castillo.
-- **La cumbre sola.** Se quedan la manta, las tazas, el farol y una tablita con tres huellas sobre un mapa: dice por dónde anda cada uno. En el volcán la cuida el torogoz.
-- **«Cumbre» en la barra.** Sigue llevando a la cumbre. Si andan abajo, un segundo toque lleva a donde están. Sentarse con ellos usa el sitio donde estén.
-- **El director.** Son vida diaria, lo último de la lista: meta cruzada, fiestas, acampada y Gemínidas van primero. Si algo de eso empieza, vuelven por el atajo. Uno hace lo principal; los otros dos acompañan.
-- **Si el saldo baja**, su día no cambia: sale del reloj. «Tú» baja, y lo saludan desde el puesto que le quede cerca.
+### Las escenas, una por una
+
+La talla: **G**, de grandes (6.7, 5.4 y 4.5 m, la de la cumbre de hoy); **V**, la de los vecinos (3.5, 2.85 y 2.4).
+
+| Escena | Quién hace qué | Talla | Sitio en el valle de siempre |
+|---|---|---|---|
+| `despiertan` | El guía se estira; el de la camisita ya brinca; el chiquitín sigue acostado, con almohada y cobija | G | El rellano de los tres |
+| `saludan` | El chiquitín, a hombros. Los tres saludan a «Tú» desde su lado del camino | G | Junto a la cabaña, o donde quede cerca |
+| `pesca` | El de la camisita cuenta de qué tamaño era; el pescado salta de la cubeta y se va; el chiquitín levanta los brazos | V | El muelle, con el pescador |
+| `escuela` | El chiquitín, contra la raya de la puerta; el guía marca con un lápiz; el otro se mide solo | V | La puerta de la escuela |
+| `cartero` | El guía carga el paquete, el de la camisita toca la puerta, el chiquitín pide que lo carguen | V | La calle de atrás, en la casa de la puerta morada |
+| `comen` | Tres en la banca; la panadera les trae el pan que les guardó | V | La plaza |
+| `siesta` | El chiquitín se duerme con la abuela; el guía le ayuda al cartero; el otro juega con los oseznos | V | La banca bajo la ceiba |
+| `gato` | Lo buscan por todos lados menos arriba | V | El mural |
+| `atardecer` | El chiquitín, a hombros; el de la camisita, por fin quieto. De espaldas | V | La arena de atrás, entre dos palmeras, con el faro enfrente |
+| `cuento` | El guía lee; el chiquitín no llegó al final | G | El rellano |
+| `vacia` | No están: la manta, las tazas, el farol, la tablita con tres huellas y un oso de nieve con bufanda | – | El rellano |
+
+### El atajo
+
+Arriba miden casi el doble que abajo. **No se encogen a la vista**: entran de grandes por una puerta y a los pocos segundos salen, ya chicos, por otra. Las dos tallas nunca van en el mismo cuadro.
+
+| Mapa | Por dónde entran | Por dónde salen |
+|---|---|---|
+| El valle de siempre | Una trampilla de tablas en su rellano: brincan de uno en uno | **La bodega de la cabaña**, un arco de piedra al pie de su terraza |
+| El reino | La escalera de adentro de la torre de los libros | La puerta de la misma torre, en la calle |
+| El remendado (propuesta) | Un bolsillo en el hombro de la capa | Otro bolsillo, en el barrio |
+| El volcán | El tubo de lava: se tiran sentados | Otra boca, **al lado de la escuela** |
+
+- **La regla de la talla.** Junto a «Tú», en su rellano, en las pozas y en el borde del cráter, siempre G. Junto a un vecino, en la plaza, el prado, la playa, la calle del reino y el castillo, siempre V.
+- **Si «Tú» está cerca de la salida** (menos de 15 m: en el valle de siempre pasa con el saldo alrededor de los 100 mil), no la usan: aparecen caminando por detrás de las casas.
+- En las Gemínidas (532) hoy bajan achicándose por el camino. Con esto, bajarían también por el atajo.
+- De la bodega a la plaza, al muelle o a la escuela van a pie, por los caminos de `camina.js`.
+
+### Lo que hay que cuidar
+
+- **La cumbre sola.** Se quedan sus cosas y quien cuida: el oso de nieve, en el valle de siempre; el torogoz, en el volcán. La tablita dice por dónde anda cada uno.
+- **«Cumbre» en la barra** sigue llevando a la cumbre. Si andan abajo, el cartel lo dice y un segundo toque lleva a donde están. **«Sentarse con ellos»** (553) sigue en la cumbre: si no están, el sitio queda libre, como ya dice el cartel la noche de las Gemínidas.
+- **Quién va primero**: la meta cruzada, las fiestas, la acampada, las visitas y las Gemínidas. Ellos son vida diaria, lo último de la lista. Si empieza algo de eso, vuelven por el atajo.
+- **En la plaza no se suma gente**: cuando comen o duermen la siesta, son tres de los que caben, no tres de más.
+- **Si el saldo baja**, su día no cambia: sale del reloj. «Tú» queda más abajo, y lo saludan desde el puesto que le quede cerca.
 - **Con lluvia**, la mañana es en el portal y el cuento, más temprano y bajo techo. De Jueves y Viernes Santo quedan los ratos tranquilos: saludar, comer, la siesta y el atardecer.
+- **La ropa**: el guía, su suéter y su banda; el de la camisita, solo su camisita; el chiquitín, nada. Un sombrero por oso: la corona de papel es solo de la escena del castillo.
+- **No se guarda nada**, no cambia ninguna cuenta y la tablita no dice nada del saldo ni de quién mira.
 
-### Lo que se midió y lo que no
+### En qué orden
 
-- De 136 a 231 llamadas y hasta 3.33 millones de triángulos en las viñetas. En el volcán, la portada con las dos bocas llega a 250 llamadas y **3.763 millones, a 5 mil del tope**: antes de construir hay que quitar de otro lado.
-- El movimiento se miró cuadro a cuadro, a 15 por segundo, en tres escenas: el salto a la poza, la ronda y el atajo. Ahí salieron dos fallas que en la foto no se veían: las patas del guía se le despegaban (el gesto `sienta` sumaba en cada cuadro) y la caja del cartero iba suelta. Las dos quedaron corregidas.
-- **Sin comprobar**: las demás escenas en movimiento, los caminos de una a otra, los cruces con los vecinos, la lluvia, la noche completa, el teléfono, el valle de hoy y la fluidez con tarjeta gráfica.
+Tres PR. Hasta el tercero no se ve nada: las escenas solo salen con `?hermanos=1`.
+
+| PR | Qué lleva | Cómo se sabe que está |
+|---|---|---|
+| **A. Lo común** | Los cuerpos de pie, los dos gestos, el horario, el atajo y el valle de siempre con sus once escenas | La cumbre de hoy, idéntica punto por punto a las 14:00 sin la bandera; `movimiento.mjs --fino` de cada escena |
+| **B. Los otros mapas** | Los lugares del reino y del remendado | `MUNDO=reino` y `MUNDO=remiendo`, las mismas pruebas. El volcán trae los suyos cuando le toque |
+| **C. Que se note** | El cartel de «Cumbre» y su segundo toque, el Modo ambiental, la tele, los clips, «Qué hay de nuevo» y su documento | El dueño lo mira un día entero en su monitor y en su iPhone |
+
+### De qué archivo a cuál
+
+En `main` cada mapa tiene su carpeta (650): lo común va en `valle3d/fuente/` y lo de cada uno, en un archivo con el mismo nombre dentro de su carpeta.
+
+| Del boceto | A `valle3d/fuente/` | Qué es |
+|---|---|---|
+| `guion-hermanos.mjs`: `uno`, `sentado`, `ARRIBA`, `ABAJO`, `HOMBROS`, `ARROPADO`, `SIESTA`, `VOLCAN.comen` | **`tres.js`**, nuevo | El horario, las tallas, el atajo y lo que se repite. Recibe el reloj y dice quién va dónde |
+| `HOY` y `ATAJO_HOY` | **`tres-lugares.js`**, nuevo | Los sitios y las cámaras del valle de siempre |
+| `REINO` | `reino/tres-lugares.js` | Los del reino. Toma el lugar del anterior al compilar |
+| – | `remiendo/tres-lugares.js` | Los del remendado, por dibujar |
+| `montes/hermanos-cosas.js` | `tres-cosas.js`; la bodega, a `ladera.js`; la boca de lava, a la carpeta del volcán | Los objetos. **Ojo con los nombres**: ya hay una `cobija` y un `lapiz` en `enseres-ano.js`, en medidas de oso |
+| `hermanos.mjs`: `osos.js` | `osos.js: guia, camisita` | Un segundo dato, `sentado`. El de hoy no cambia. El chiquitín de pie ya existe: `andariego` |
+| `hermanos.mjs`: `gestos.js` | `gestos.js` | `sienta` y `patalea` |
+
+Lo que ya hay y habrá que tocar:
+
+| Archivo | Qué |
+|---|---|
+| `vida.js` (`pon('guia'…)`, `conNieve`, `h.brinca`) | Dejan su puesto cuando el horario lo dice. Las bolas de nieve, solo si están |
+| `momentos.js: ARRIBA` | Hoy los aparta de la plaza. Pasa a preguntar si están arriba |
+| `montar.js: sitios` | Los cuenta cuando andan abajo, para que nadie les pase por encima |
+| `en-rueda.js`, `geminidas.js` | Solo si están arriba; las Gemínidas, por el atajo |
+| `camina.js` | Un ramal nuevo: de la bodega al prado |
+| `caras.mjs`, `movimiento.mjs` | Hoy los saltan. Que los midan |
+| `app/static/recorrido.js`, `arriba-3d.js`, `director-camara.js`, `ambiente-3d.js`, `tele-3d.js` | El cartel de «Cumbre», el segundo toque y a dónde va la cámara |
+
+### Los gestos
+
+- **Nuevos**: `sienta` (se sienta en un borde, con las patas al frente) y `patalea` (las mueve). Ojo: `sienta` guarda dónde estaba la pata la primera vez; si se suma en cada cuadro, se despega.
+- **Con lo que ya hay**: a hombros (`monta` y `sube`), alzar los brazos, señalar, asomarse, leer, barrer, cuadrarse y dormir (`duerme`).
+- **Cosas nuevas**: la manta, la cobija y la almohada, la tablita, las tazas, el oso de nieve, la trampilla, la bodega, el pescado, el lápiz, la mesa de pupusas, la banca, la corona de papel, la escoba y el libro grande.
+
+### Lo que cuesta
+
+Los osos no cuestan más: son los mismos tres cuerpos de hoy, en otra parte. Lo nuevo son sus cosas.
+
+| | Triángulos |
+|---|---|
+| Lo que se queda arriba: manta, tazas, tablita, oso de nieve y trampilla | 24 mil |
+| La bodega de la cabaña (3 llamadas) | 7 mil |
+| Cada boca de lava (2 llamadas) | 3 mil |
+| La cobija con que duerme el chiquitín | 10 mil; se puede dejar en la mitad |
+
+| La escena más cargada de cada mapa | Llamadas | Triángulos |
+|---|---|---|
+| El valle de siempre (comen) | 186 | 2.98 M |
+| El reino (la siesta) | 182 | 3.29 M |
+| El volcán (el patio del café) | 214 | 3.26 M |
+
+Son conteos de las láminas a 1600 × 900. Todas caben en los 3.6 millones y las 320 llamadas. **La portada del volcán, no**: con sus bocas llega a 3.76. **Descarga**: unos 12 KB comprimidos entre escenas y objetos, una sola vez para todos los mapas. Falta medirlo todo en vivo, dentro de la app.
+
+### Las cinco correcciones
+
+| Qué estaba mal | Cómo quedó |
+|---|---|
+| El chiquitín dormido flotaba en «Despiertan» y en la siesta | Acostado de lado, con almohada y una cobija que cae hasta el suelo. En la siesta, la banca es más honda y se apoya de verdad |
+| En «Saludan» del reino salían chicos junto a «Tú» | De grandes, delante de la casa de la guardia |
+| En la calle del reino se veían chicos y el murete les tapaba los pies | La ronda pasó a la curva del pozo, que no tiene murete, con la cámara más cerca. Las cartas se miran desde más arriba: ya se les ven las patas a todos |
+| La boca de abajo del atajo quedaba en un prado vacío | Al lado de la escuela, entre sus piedras |
+| El volcán tiene que soltar cien mil triángulos antes de recibirlos | Sigue pendiente: va con los arreglos del volcán |
 
 ### Lo que les critico
 
-- En la calle del reino se ven chicos: la calle es angosta y la cámara queda lejos.
-- La ronda se entiende en movimiento; en foto es solo una fila.
-- Al salir del atajo, abajo, la boca queda en un prado vacío. Le falta algo alrededor.
+- La trampilla se entiende cuando brincan. Sola, desde la portada, es un aro en la nieve.
+- En «Saludan» del valle de siempre, el guía tapa la bandera de la cabaña.
+- En el muelle van cuatro osos en diez metros. Cabe, pero justo.
+- El reino sigue sin viñeta de despertar ni de comer.
+- En las cartas del reino, la cámara alta enseña más techo que calle.
+
+### Lo que salió al verlo en movimiento
+
+En la foto no se notaba, y quedó corregido: el guía le tapaba la cara al de la camisita en el muelle y en la trampilla; al entrar en la boca de lava, la cabeza se apagaba a anillos; el farol del guardia le cruzaba la cara al voltearse; en la playa, la manta volaba sobre el agua, y en «Despiertan», el farol tapaba al chiquitín.
+
+### Sin comprobar
+
+- Los caminos de una escena a otra y los cruces con los vecinos.
+- Las demás escenas en movimiento: en tira solo se miraron cinco (el muelle, los dos atajos, las pozas y la ronda).
+- La lluvia, la noche completa, el teléfono, y la fluidez con tarjeta gráfica.
+- El remendado: su columna es propuesta y no se ha dibujado.
 
 ## 18. El mundo remendado: la ficha del lote
 
