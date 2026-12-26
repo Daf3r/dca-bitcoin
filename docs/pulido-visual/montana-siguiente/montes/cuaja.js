@@ -4,11 +4,39 @@
 const COCIDO = '/*COCIDO*/'.split(' ');
 /** La malla cocida número `k` (0, la peña; 1, quienes viven solo aquí; 2, los demás), o `null`. Puntos en pasos de `paso`, normales y color en un octeto por cifra. */
 function cocidoDe(k) {
-  if (!COCIDO[k]) return null; const b = Uint8Array.from(atob(COCIDO[k]), (c) => c.charCodeAt(0)), [n, m, color, fino] = new Uint32Array(b.buffer.slice(0, 16)), P = [], N = [], C = [], I = []; let i = 16, a = 0;
+  if (!COCIDO[k]) return null; if (COCIDO[k][0] === '~') return desaprieta(COCIDO[k].slice(1)); const b = Uint8Array.from(atob(COCIDO[k]), (c) => c.charCodeAt(0)), [n, m, color, fino] = new Uint32Array(b.buffer.slice(0, 16)), P = [], N = [], C = [], I = []; let i = 16, a = 0;
   const lee = () => { let v = 0, s = 0, q; do { q = b[i++]; v += (q & 127) * 2 ** s; s += 7; } while (q & 128); return v % 2 ? -(v + 1) / 2 : v / 2; };
   for (let e = 0; e < 3; e++) { a = 0; for (let j = 0; j < n; j++) P[j * 3 + e] = (a += lee()) / fino; } for (let j = 0; j < n * 3; j++) N.push(((b[i++] << 24) >> 24) / 127);
   if (color) for (let j = 0; j < n * 3; j++) C.push((b[i++] / 255) ** 2); a = 0; for (let j = 0; j < m; j++) I.push((a += lee())); return { P, N, C, I, borde: color - 1 }; // los primeros `borde` llevan contorno
 }
+/**
+ * Lo mismo, apretado (`cuece.mjs: aprieta`): cada triángulo se descubre desde la orilla de otro, cada punto se adivina por el rombo que forma con sus vecinos
+ * y cada normal, por la de sus caras; en el archivo va solo lo que falta para acertar, con un codificador aritmético. Unos 3.5 octetos por punto en vez de 13.
+ */
+function desaprieta(t) {
+  const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)), [n, m, finos] = new Uint32Array(b.buffer.slice(0, 12)), fino = finos & 255, gira = finos >> 8, L = new Int32Array(n * 3), Q = new Int32Array(n * 2), I = [], M = new Uint16Array(9 * 64).fill(1024); let i = 12, rango = 0xffffffff, cifra = 0, hay = 0;
+  for (let j = 0; j < 5; j++) cifra = ((cifra << 8) | b[i++]) >>> 0;
+  const bit = (k) => { const c = (rango >>> 11) * M[k]; let r = 0; if (cifra < c) { rango = c; M[k] += (2048 - M[k]) >> 4; } else { cifra = (cifra - c) >>> 0; rango = (rango - c) >>> 0; M[k] -= M[k] >> 4; r = 1; } while (rango < 0x1000000) { rango = (rango << 8) >>> 0; cifra = ((cifra << 8) | b[i++]) >>> 0; } return r; };
+  const lee = (k) => { let g = 0, v = 1; k *= 64; while (bit(k + g)) g++; for (let j = g - 1; j >= 0; j--) v = v * 2 + bit(k + 20 + (j === g - 1 ? g : 20 + j)); return v - 1; }, conSigno = (k) => { const v = lee(k); return v % 2 ? -(v + 1) / 2 : v / 2; };
+  recorre(n, m, I, (a, b1, c) => { for (let e = 0; e < 3; e++) L[hay * 3 + e] = (a < 0 ? (hay ? L[hay * 3 - 3 + e] : 0) : L[a * 3 + e] + L[b1 * 3 + e] - L[c * 3 + e]) + conSigno(e); return hay++; }, (k) => lee(k), () => hay);
+  const N = adivina(L, I, n), A = []; for (let j = 0; j < n; j++) { const [u, v] = octaedro(N, j, gira); Q[j * 2] = u + conSigno(6); Q[j * 2 + 1] = v + conSigno(7); let x = Q[j * 2] / gira, y = Q[j * 2 + 1] / gira; const z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) { const p = x; x = (1 - Math.abs(y)) * (p < 0 ? -1 : 1); y = (1 - Math.abs(p)) * (y < 0 ? -1 : 1); } const l = Math.sqrt(x * x + y * y + z * z); A.push(x / l, y / l, z / l); }
+  return { P: Array.from(L, (q) => q / fino), N: A, I };
+}
+/** Da la vuelta a la malla, de orilla en orilla, igual al guardarla que al leerla. `nuevo(p, q, c)`: un punto que aún no estaba; `dice(k, …)`: qué toca en esa orilla. */
+function recorre(n, m, I, nuevo, dice, cuantos) {
+  const sig = new Int32Array(n), ant = new Int32Array(n), hechas = new Set(), pila = [];
+  const pon = (a, b, c) => { I.push(a, b, c); for (const [u, v, w] of [[c, a, b], [b, c, a], [a, b, c]]) { hechas.add(u * 65536 + v); if (!hechas.has(v * 65536 + u)) { sig[u] = v; ant[v] = u; pila.push([u, v, w]); } } };
+  while (I.length < m) {
+    if (!pila.length) { const t = []; for (let e = 0; e < 3; e++) { const r = dice(5, null, t); t.push(r ? cuantos() - r : nuevo(-1)); } pon(...t); continue; }
+    const [p, q, c] = pila.pop(); if (hechas.has(q * 65536 + p)) continue;
+    const s = dice(3, [p, q, sig[q], ant[p]]); if (s === 3) continue; // 0, punto nuevo; 1 y 2, el vecino de un lado y el del otro; 3, aquí se acaba la malla; lo demás, uno de antes
+    pon(q, p, s === 0 ? nuevo(p, q, c) : s === 1 ? sig[q] : s === 2 ? ant[p] : cuantos() - (s - 3));
+  }
+}
+/** La normal de cada punto por las caras que lo tocan. Solo sumas, productos y raíces: da igual en cualquier navegador. */
+function adivina(L, I, n) { const N = new Float64Array(n * 3); for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, ux = L[b] - L[a], uy = L[b + 1] - L[a + 1], uz = L[b + 2] - L[a + 2], vx = L[c] - L[a], vy = L[c + 1] - L[a + 1], vz = L[c + 2] - L[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(Math.sqrt(x * x + y * y + z * z)) || 1; for (const k of [a, b, c]) { N[k] += x / l; N[k + 1] += y / l; N[k + 2] += z / l; } } return N; }
+/** Una dirección en dos cifras de -g a g. */
+function octaedro(N, j, g) { let x = N[j * 3], y = N[j * 3 + 1]; const z = N[j * 3 + 2], s = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; x /= s; y /= s; if (z < 0) { const p = x; x = (1 - Math.abs(y)) * (p < 0 ? -1 : 1); y = (1 - Math.abs(p)) * (y < 0 ? -1 : 1); } return [Math.round(x * g), Math.round(y * g)]; }
 function cuaja(f, [x0, y0, z0, x1, y1, z1], h, flojo = 1.7, cual = 0) {
   const hecho = cocidoDe(cual); if (hecho) return hecho;
   const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, nz = Math.ceil((z1 - z0) / h) + 1, V = new Float32Array(nx * ny * nz).fill(9), B = 6, D = Math.sqrt(3) * (B / 2 + 1) * h * flojo, id = (i, j, k) => (k * ny + j) * nx + i;
