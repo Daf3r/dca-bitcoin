@@ -172,6 +172,7 @@ export const MOMENTOS = {
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   reparten: ['Una carta por entregar', 'El cartero anda en la calle de atrás. Hoy le ayudan los tres de la cumbre, y uno quiere que lo carguen a él.'],
   comen: ['El almuerzo en la plaza', 'Los tres de la cumbre comen en la banca. La panadera les guardó pan.'],
+  siestaTres: ['Una siesta con la abuela', 'El más pequeño de la cumbre se le durmió en el hombro. Los otros dos no tienen sueño.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
   mide: ['¡Cuánto crecieron!', 'La maestra mide a los oseznos y hace una rayita nueva en el marco de la puerta, junto a las de otros años.'],
   pinta: ['El mural de la escuela', 'Los oseznos pintan en la pared lo que pasó este mes en el pueblo. Cada quien tiene su bote.'],

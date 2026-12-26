@@ -408,7 +408,7 @@ export async function montar(lienzo, op) {
     const momento = momentoDe(dia);
     cofre.pon(dia.capsula, momento === 'capsula');
     if ((momento || dia.navidad) && !mom) {
-      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, carta: her.carta, turno: dia.turno }));
+      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, carta: her.carta, ratos: her.ratos, turno: dia.turno }));
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
       mom.mueve(reloj); // (601) que sepa la hora: si no, al primer momento llegaban todos de golpe

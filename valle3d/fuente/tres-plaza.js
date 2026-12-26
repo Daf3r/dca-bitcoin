@@ -1,9 +1,11 @@
 // (675) Lo que pone el pueblo cuando los tres hermanos andan entre sus casas. `reparten`: de 11:30 a 12:15, el cartero está en la calle de atrás y ellos le ayudan; la última carta es para la maestra, que la espera delante de su librería y se las lee. `comen`: de 12:15 a 13:30, la mesa y la banca frente a
-// la panadería, y la panadera, que les guardó pan. Ellos se mueven aparte (tres.js), a la misma hora; mientras comen, otros tres de la plaza se van a almorzar a su casa: no se suma gente.
+// la panadería, y la panadera, que les guardó pan. Ellos se mueven aparte (tres.js), a la misma hora; mientras comen, otros tres de la plaza se van a almorzar a su casa: no se suma gente. `siestaTres` (677): de 13:30 a 15:00, la abuela en su
+// banca con el chiquitín dormido, el cartero con el guía, y los oseznos bailando trompos con el de la camisita; la maestra, el de los globos y el músico duermen la suya en casa.
 import { suelo } from './camina.js';
-import { arma } from './enseres.js';
+import { arma, EN_MANO } from './enseres.js';
+import { trompos } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
-import { CARTERO, delPan, HOJEA, LEE, lectura, MESA, PAN, PASA } from './tres-lugares.js';
+import { CARTERO, delPan, HOJEA, LEE, lectura, MESA, PAN, PASA, RATOS, SIESTA } from './tres-lugares.js';
 import { Modelo, paso } from './util.js';
 
 const { max, sin } = Math, entre = (a, b, c, d, u) => paso(a, b, u) * (1 - paso(c, d, u)), CALLE = [-47.35, 71.95], capas = (...l) => ({ capas: l.filter(([, k]) => k > 0.01) });
@@ -23,15 +25,17 @@ function mesa() {
   return arma(m);
 }
 /** La banca, sin respaldo. */
-function banca() {
-  const m = new Modelo(), w = MESA.largo + 0.5, y = MESA.asiento - 0.465, n = 2;
+function banca(w = MESA.largo + 0.5) {
+  const m = new Modelo(), y = MESA.asiento - 0.465, n = 2;
   for (let i = 0; i < n; i++) m.bloque(w, 0.13, 0.42, i % 2 ? '#c48a4e' : '#b97d43', { y, z: (i - 0.5) * 0.45, r: 0.05 });
   for (const x of [-w / 2 + 0.4, 0, w / 2 - 0.4]) m.bloque(0.14, y, 0.78, '#8a5230', { x, y: y / 2, r: 0.04 });
   return arma(m);
 }
 
-/** @param {{ pieza: any, lleva: any, reloj: (t: number) => number, hoy: () => any, sombra: () => any, meta: (cual: string) => any }} con `hoy().carta`, a qué hora pasa la última carta de una mano a otra (tres-plan.js); `sombra`, lo que hace el pueblo a esa hora cualquier otro día; `meta`, la fiesta de una meta */
-export function conLosTres({ pieza, reloj, hoy, sombra, meta }, PISO) {
+/** Con la patita de ese lado: palmaditas en la banca para que suba, y el abrazo al que se le duerme encima. */
+const ARRULLA = { llama: { en: [47, 24, 8], dedos: [0.7, -0.35, 0.5], palma: [0, -1, 0.1], polo: [46, 34, -16] }, abraza: { en: [45, 40, 16], dedos: [0.75, 0.1, 0.6], palma: [-0.2, 0.2, -1], polo: [48, 40, -20] } };
+/** @param {{ pieza: any, lleva: any, de: any, reloj: (t: number) => number, hoy: () => any, sombra: () => any, meta: (cual: string) => any }} con `hoy().carta`, a qué hora pasa la última carta de una mano a otra (tres-plan.js); `sombra`, lo que hace el pueblo a esa hora cualquier otro día; `meta`, la fiesta de una meta */
+export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO) {
   const seg = (t) => ((reloj(t) % 86400) + 86400) % 86400;
   /** El cartero, en la calle de atrás: reparte lo que le queda y, de vez en cuando, los saluda. A la hora de la última carta se la da al de la camisita y saca otra de su bolsón. */
   const enLaCalle = [CALLE[0], CALLE[1], 0.35, (t, s) => {
@@ -55,6 +59,25 @@ export function conLosTres({ pieza, reloj, hoy, sombra, meta }, PISO) {
     const h = hace?.(t, s) ?? {}, k = paso(0.5 + f, 1.3 + f, t), p = (t - 1.2 - f) * 1.6;
     return { ...h, manos: trae ? h.manos : [0, 1].map((i) => capas(...(h.manos?.[i]?.capas ?? []).map(([q, w]) => [q, w * (1 - k)]), [V.sube, k * (0.75 + 0.25 * sin(t * 5 + i + f * 7))])), saluda: 0, baja: (h.baja ?? 0) * (1 - k), gira: (h.gira ?? 0) * (1 - k), cielo: 0.4 * k, mece: 0.5 * sin(t * 2.4 + f * 5), brinca: p > 0 && Math.floor(p) % 3 < 2 ? p % 1 : 0, propio: true };
   };
+  // ── La siesta ──
+  /** La abuela: espera de pie a que salga la banca, se sienta, y con una patita arrulla al chiquitín hasta que se duerme; después cabecea ella también. Se levanta cuando él ya se fue. */
+  const enSuBanca = [...SIESTA.abuela, (t, s) => {
+    const { c0, dura } = hoy().ratos?.siesta ?? { c0: seg(t), dura: 9e3 }, c = seg(t) - c0, k = paso(SIESTA.sienta, SIESTA.sienta + 1.6, c) * (1 - paso(dura + 8, dura + 9.6, c)), [x, z] = SIESTA.abuela, y1 = MESA.asiento - 0.115 * s.alto, con = entre(96, 97.4, dura - 9, dura - 7.6, c), ve = entre(97, 99, 170, 176, c), nana = con * (1 - paso(1500, 1520, c)), duerme = paso(1500, 1520, c) * (1 - paso(dura - 70, dura - 62, c)), llama = entre(SIESTA.sienta + 6, SIESTA.sienta + 7, 93, 95, c);
+    s.obj.position.set(x, PISO + (y1 - PISO) * k + 1.7 * k * (1 - k), z + (SIESTA.banca[1] - z) * k);
+    // Le da palmaditas a la banca para que suba; ya con él encima lo abraza y lo mece.
+    return { sienta: k, patalea: 0.08, ladea: 0.1 * con, gira: 0.5 * ve + 0.35 * llama + 0.12 * sin(t * 0.23) * con * (1 - ve), baja: 0.24 * ve + duerme * (0.34 + 0.05 * sin(t * 0.9)), duerme, mece: (0.32 * nana + 0.12) * sin(t * 1.1) * (1 - duerme), saluda: 0,
+      manos: [capas([V.reposa, 0.85 * k * (1 - con)], [V.panza, con]), capas([V.reposa, k * (1 - con) * (1 - llama) * 0.85], [ARRULLA.llama, llama * (0.8 + 0.2 * sin(t * 6))], [ARRULLA.abraza, con])] };
+  }];
+  /** El cartero: le pasa el paquete al guía para que le ayude; le dice que no lo sacuda, y se ríen. */
+  const conSuPaquete = [-22.6, 104.2, -0.4, (t, s) => {
+    const { c0, dura } = hoy().ratos?.siesta ?? { c0: 0, dura: 0 }, { toma, deja } = RATOS.siesta.paquete, z = seg(t) - c0, q = dura - z, trae = max(1 - paso(toma + 0.4, toma + 1.2, z), 1 - paso(deja - 1.2, deja - 0.4, q)), da = max(entre(toma - 1.6, toma - 0.6, toma + 0.8, toma + 1.7, z), entre(deja - 1.8, deja - 0.8, deja + 0.7, deja + 1.6, q)), c = z - toma - 3, u = ((c % 26) + 26) % 26, si = c > 0 && q > deja + 5, ve = si ? entre(1.4, 2.4, 14, 15, u) : 0, no = si ? entre(8.6, 9.4, 13, 13.8, u) : 0, rie = si ? entre(16.2, 16.8, 19.6, 20.4, u) : 0, hola = si ? entre(21, 21.7, 24.4, 25.2, u) : 0;
+    s.obj.rotation.y -= 0.7 * da;
+    return { manos: [capas([V.caja, trae], [V.abre, 0.75 * no], [V.panza, rie]), capas([V.caja, trae], [V.panza, rie])], saluda: hola, brazo: 1, gira: -0.3 * da - 0.6 * ve + 0.4 * no * sin(t * 5.2) - 0.3 * rie, mece: 0.25 * sin(t * 0.8) * (1 - rie) + 0.7 * rie * sin(t * 7.4), baja: 0.12 * ve };
+  }, { suyo: true }];
+  /** Los oseznos con los trompos: lanza uno y el otro mira. */
+  const conTrompo = (f) => (t) => { const u = (((t + f) % 12) + 12) % 12, k = entre(0.4, 1.2, 1.5, 2.4, u), mira = entre(2.8, 3.6, 8.4, 9.2, u), b = u > 9.4 && u < 10.64; return { manos: [capas([V.junta, 1 - 0.4 * k]), capas([V.junta, 1 - k], [V.brindis, k])], baja: 0.25 * k + 0.6 * mira, prepara: 0.45 * mira, brinca: b ? ((u - 9.4) % 0.62) / 0.62 : 0, mece: 0.4 * sin(t * 1.5) * (1 - mira) }; };
+  const laBanca = () => pieza('banca de la siesta', () => banca(SIESTA.largo), SIESTA.banca[0], PISO, SIESTA.banca[1]);
+  let bailan = null, suPaquete = null;
   return {
     reparten: () => { const s = sombra(); return { ...s, estan: { ...s.estan, cartero: enLaCalle, maestra: enSuPuerta } }; },
     comen: () => ({
@@ -63,11 +86,25 @@ export function conLosTres({ pieza, reloj, hoy, sombra, meta }, PISO) {
         cartero: enLaCalle,
         // Saca un pan de la canasta, se lo da al guía y los mira comer.
         panadera: [-27.75, 103.35, -1.05, (t) => {
-          const { w } = delPan(seg(t) - 12.25 * 3600, 3600), saca = w < 0 ? 0 : entre(0.2, 0.9, 1.5, 2.2, w), da = w < 0 ? 0 : entre(1.7, PAN.da - 0.9, PAN.da + 0.6, PAN.da + 1.5, w), rie = entre(9, 9.8, 13, 14, w);
+          const { c0, dura } = hoy().ratos?.comen ?? { c0: 0, dura: 0 }, { w } = delPan(seg(t) - c0, dura), saca = w < 0 ? 0 : entre(0.2, 0.9, 1.5, 2.2, w), da = w < 0 ? 0 : entre(1.7, PAN.da - 0.9, PAN.da + 0.6, PAN.da + 1.5, w), rie = entre(9, 9.8, 13, 14, w);
           return { manos: [{ capas: [[V.junta, max(0.02, 1 - da) * (1 - saca)], [V.vaso, saca * (1 - da)], [PASA.da, da]].filter(([, k]) => k > 0.01) }, null], baja: 0.45 * saca + 0.12 * da, gira: 0.1 * sin(t * 0.4) * (1 - da), ladea: 0.08 * rie, mece: 0.25 * sin(t * 1.1) + 0.3 * rie * sin(t * 5), saluda: 0 };
         }, { suyo: true }],
       },
       saca: servida,
+    }),
+    siestaTres: () => ({
+      fuera: ['maestra', 'globero', 'musico'],
+      // Los tres llegan antes: quien viene los rodea.
+      rodean: () => Object.entries(RATOS.siesta.estan).map(([q, [x, z]]) => [x, z, q === 'guia' ? 1.9 : 1.6]),
+      estan: { abuela: enSuBanca, cartero: conSuPaquete, osezno: [-33.1, 106, 0.05, conTrompo(0)], osezna: [-30.5, 107.6, -0.75, conTrompo(6)] },
+      saca: () => [laBanca(), bailan = pieza('trompos de los tres', trompos, SIESTA.trompos[0], PISO, SIESTA.trompos[1])],
+      lleva: () => [suPaquete = lleva('cartero', 'paquete de la siesta', 1, () => EN_MANO.caja('#c98d4b', '#fff1dc'), V.caja)],
+      // Mientras lo tiene el guía, o va de uno a otro, lo dibuja tres-utiles.js.
+      mueve(t) {
+        bailan?.userData.gira(t);
+        const c = seg(t) - (hoy().ratos?.siesta?.c0 ?? 0), q = (hoy().ratos?.siesta?.dura ?? 0) - c, { toma, deja } = RATOS.siesta.paquete;
+        if (suPaquete) { suPaquete.visible = c < toma || q < deja - 0.8; de.cartero.paquete = suPaquete; }
+      },
     }),
     /**
      * La fiesta de una meta (de 6 a 24 segundos) cuando ellos andan entre las casas: nadie desaparece. Si reparten, el cartero y la maestra la celebran con ellos, cada uno donde está, y los demás hacen la rueda. Si comen, la

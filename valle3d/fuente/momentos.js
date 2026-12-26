@@ -40,7 +40,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  reparten: 'reparten', comen: 'comen', mide: 'mide', pinta: 'pinta', pizarra: 'pizarra', capsula: 'capsula', obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', carpa: 'carpa', ensayo: 'ensayo', funcion: 'funcion', anden: 'anden', barquitos: 'barquitos', bienvenida: 'bienvenida', sombreros: 'sombreros', despedida: 'despedida', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', 'sg-lago': 'gloria', 'sg-solo': 'gloria', canicula: 'canicula', ahuachapan: 'ahuachapan', ...MOMENTO_ANO,
+  reparten: 'reparten', comen: 'comen', siestaTres: 'siestaTres', mide: 'mide', pinta: 'pinta', pizarra: 'pizarra', capsula: 'capsula', obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', carpa: 'carpa', ensayo: 'ensayo', funcion: 'funcion', anden: 'anden', barquitos: 'barquitos', bienvenida: 'bienvenida', sombreros: 'sombreros', despedida: 'despedida', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', 'sg-lago': 'gloria', 'sg-solo': 'gloria', canicula: 'canicula', ahuachapan: 'ahuachapan', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -245,7 +245,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
   Object.assign(GUION, delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
   Object.assign(GUION, farolitos({ pieza, lleva, de }), patria({ pieza, lleva, de, cosas, reloj }), concurso({ pieza, lleva, de, reloj }), palmas({ pieza, lleva, de, reloj }), cuentos({ pieza, lleva, copas }), cine({ pieza, lleva })); // (580 a 585)
-  Object.assign(GUION, conLosTres({ pieza, reloj, hoy, sombra: GUION.sombra, meta: GUION.meta }, PISO)); // (675) cuando los tres hermanos andan entre las casas
+  Object.assign(GUION, conLosTres({ pieza, lleva, de, reloj, hoy, sombra: GUION.sombra, meta: GUION.meta }, PISO)); // (675) cuando los tres hermanos andan entre las casas
   conVisitas(GUION, { invita, brinda, copas });
   GUION.barquitos = () => barquitos({ pieza, de, charcos: GUION.charcos() });
   /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */
@@ -341,7 +341,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     yield;
     nueva.nace = foto ? 0 : t;
     const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || SUELTAS.test(nombreDe(o))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean);
-    const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [], quedan = [], rondan = [];
+    const M = mapa([...pisan, ...(nueva.guion.rodean?.() ?? []), ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [], quedan = [], rondan = [];
     for (const s of gente.todos) {
       if (ARRIBA.has(s.quien)) continue;
       // Lo que venía haciendo: su papel de antes, lo de siempre si aún no ha tenido otro, o nada si no estaba (los invitados, como María y José).

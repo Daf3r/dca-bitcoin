@@ -35,6 +35,7 @@ export function utiles(quien, vecino) {
   const te = hecho(bandeja), pan = suelta(hecho(panDulce)), pupusas = { chiquitin: suelta(hecho(pupusa)), camisita: suelta(hecho(pupusa)) };
   /** El paquete, contado desde su centro: así lo mismo está en el suelo que entre las dos manos. */
   const paquete = suelta(new T.Group()), caja = EN_MANO.caja('#c98d4b', '#fff1dc'), B = new T.Box3().setFromObject(caja), centro = B.getCenter(new T.Vector3()), alto = (B.max.y - B.min.y) / 2;
+  const AL_CENTRO = new T.Matrix4().makeTranslation(centro.x, centro.y, centro.z);
   caja.position.copy(centro).negate();
   caja.traverse((o) => o.layers.set(0));
   paquete.add(caja);
@@ -126,15 +127,27 @@ export function utiles(quien, vecino) {
       if (puesto) { elLapiz.visible = saca > 0.3; elLapiz.scale.setScalar(max(0.01, paso(0.3, 0.8, saca))); }
       // El paquete: lo deja el cartero en el suelo, el guía lo levanta y al final lo arrima a la puerta.
       paquete.visible = false;
-      if (reparto) {
-        const { de, a, toma, deja } = RATOS.cartero.paquete, { desde, llega, sale, hasta } = reparto, e = paso(desde, desde + 0.7, seg) * (1 - paso(hasta - 0.7, hasta, seg)), L = 0.035, coge = paso(llega + toma - 0.1, llega + toma + 0.75, seg), suelta1 = paso(sale - deja + 0.5, sale - deja + 1.4, seg), lleva = coge * (1 - suelta1), [x, z, r] = seg > sale - deja ? a : de;
+      const suyo = reparto?.trae && vecino(reparto.trae)?.paquete;
+      if (suyo) {
+        // Lo trae un vecino en las manos: de las suyas pasa a las del guía y, al final, vuelve.
+        const { toma, deja, llega, sale } = reparto, k = paso(llega + toma, llega + toma + 0.7, seg) * (1 - paso(sale - deja, sale - deja + 0.8, seg));
+        paquete.visible = seg >= llega + toma && seg <= sale - deja + 0.8;
+        if (paquete.visible) {
+          const en = (o, p, q, e) => M1.copy(o.matrixWorld).multiply(AL_CENTRO).decompose(p, q, e);
+          vecino(reparto.trae).obj.updateMatrixWorld(true); quien('guia').obj.updateMatrixWorld(true);
+          en(suyo, paquete.position, paquete.quaternion, paquete.scale);
+          en(enManos, P1, Q1, S1);
+          paquete.position.lerp(P1, k); paquete.quaternion.slerp(Q1, k); paquete.scale.lerp(S1, k);
+        }
+      } else if (reparto?.de) {
+        const { de, a, toma, deja, desde, llega, sale, hasta } = reparto, e = paso(desde, desde + 0.7, seg) * (1 - paso(hasta - 0.7, hasta, seg)), L = 0.035, coge = paso(llega + toma - 0.1, llega + toma + 0.75, seg), suelta1 = paso(sale - deja + 0.5, sale - deja + 1.4, seg), lleva = coge * (1 - suelta1), [x, z, r] = seg > sale - deja ? a : de;
         paquete.visible = e > 0.01;
         P1.set(x, pisoAbajo(x, z) + alto * L, z);
         Q1.setFromAxisAngle(ARRIBA, r);
         S1.setScalar(L);
         if (lleva > 0) {
           quien('guia').obj.updateMatrixWorld(true);
-          M1.copy(enManos.matrixWorld).multiply(new T.Matrix4().makeTranslation(centro.x, centro.y, centro.z));
+          M1.copy(enManos.matrixWorld).multiply(AL_CENTRO);
           const q = new T.Quaternion(), s = new T.Vector3();
           M1.decompose(D, q, s);
           P1.lerp(D, lleva);

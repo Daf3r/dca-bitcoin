@@ -167,7 +167,7 @@ export function tres({ alCambiar, viejos, vecino }) {
   function celebra(o, H, g, t, sigue) {
     const k = paso(0, 1, alegria), i = todos.indexOf(o), carga = H.manos.some((m) => m?.capas?.some(([p, w]) => (p === V.caja || p === LLEVA) && w > 0.05));
     if (!g.rato && g.clase !== 'monta') return; // quien va de camino, sigue
-    H.cielo = mezcla(H.cielo ?? 0, 0.4, k); H.baja = (H.baja ?? 0) * (1 - k); H.gira = (H.gira ?? 0) * (1 - k); H.saluda = (H.saluda ?? 0) * (1 - k); H.mece = (H.mece ?? 0) * (1 - k) + 0.45 * k * sin(t * 2.4 + i * 2);
+    H.cielo = mezcla(H.cielo ?? 0, 0.4, k); H.baja = (H.baja ?? 0) * (1 - k); H.gira = (H.gira ?? 0) * (1 - k); H.saluda = (H.saluda ?? 0) * (1 - k); H.duerme = (H.duerme ?? 0) * (1 - k); H.ladea = (H.ladea ?? 0) * (1 - k); H.mece = (H.mece ?? 0) * (1 - k) + 0.45 * k * sin(t * 2.4 + i * 2);
     if (H.sienta) H.patalea = mezcla(H.patalea ?? 0, 1, k);
     if (!carga && !(o.quien === 'guia' && cargando(plan, seg) > 0)) H.manos = H.manos.map((m, j) => ({ capas: [...(m?.capas ?? (m ? [[m, 1]] : [])).map(([p, w]) => [p, w * (1 - k)]), [V.sube, k * (0.8 + 0.2 * sin(t * 5.2 + j * 1.4 + i))]].filter(([, w]) => w > 0.01) }));
     // Brincos enteros: el que ya va en el aire cae, aunque la fiesta se acabe.
@@ -292,8 +292,8 @@ export function tres({ alCambiar, viejos, vecino }) {
         Object.assign(o.pisa, { x: p.x + 0.42 * L * (p.echado ?? 0), y: (p.echado ? NIDO + 0.06 : alto) + 0.04, z: p.z + L * 0.04, r: r > 0.02 ? r : 0 });
       }
       // El lápiz, el paquete y lo que comen.
-      const reparto = plan.reparto;
-      util.mueve((q) => { if (!mandan) return null; const { g } = donde(plan, q, seg); return g.rato ? { rato: g.rato, c: seg - g.c0, dura: g.dura } : null; }, { seg, moja, carta: mandan ? plan.carta : null, reparto: mandan && reparto && seg > reparto.desde && seg < reparto.hasta ? reparto : null });
+      const reparto = mandan ? plan.repartos.find((r) => seg > r.desde && seg < r.hasta) ?? null : null;
+      util.mueve((q) => { if (!mandan) return null; const { g } = donde(plan, q, seg); return g.rato ? { rato: g.rato, c: seg - g.c0, dura: g.dura } : null; }, { seg, moja, carta: mandan ? plan.carta : null, reparto });
       const pz = cosas?.pescado, sa = cosas?.salpica;
       c.pescado.visible = Boolean(pz);
       if (pz) { c.pescado.position.set(...pz.p); c.pescado.rotation.set(...pz.r); c.pescado.scale.setScalar(pz.s); }
@@ -311,6 +311,8 @@ export function tres({ alCambiar, viejos, vecino }) {
     },
     /** La última carta de hoy (tres-plan.js), para el cartero y la maestra. */
     get carta() { return mandan ? plan.carta : null; },
+    /** (677) Cuándo es hoy cada rato, para los vecinos que lo pasan con ellos: { c0: en qué segundo empieza, dura }. */
+    get ratos() { return mandan ? plan.ratos : {}; },
     /** Los viajes de hoy: [cuándo sale el primero, cuándo llega el último, a qué]. */
     get viajes() { return plan?.viajes ?? []; },
   };

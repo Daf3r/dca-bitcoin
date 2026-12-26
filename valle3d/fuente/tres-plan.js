@@ -220,7 +220,7 @@ export function planDelDia(todos = DIA, tu = 0, lejos = undefined) {
   }
   // El paquete del cartero está en la calle desde un poco antes de que lleguen a repartir hasta un poco después de que se vayan.
   // La última carta: cuándo se la da el cartero al de la camisita y cuándo se la da él a la maestra.
-  const k = tramos.guia.find((g) => g.rato === 'cartero'), b = tramos.guia.find((g) => g.rato === 'libreria'), carta = k && b && viajes.some(([, , r], i) => r === 'libreria' && viajes[i - 1]?.[2] === 'cartero') ? { sale: k.c0 + k.dura - CARTA.da, llega: b.c0 + CARTA.toma, c0: b.c0, dura: b.dura } : null, p = { tramos, puertas, portones, viajes, cargas, carta, reparto: k ? { desde: k.c0 - 75, llega: k.c0, sale: k.c0 + k.dura, hasta: k.c0 + k.dura + 240 } : null };
+  const k = tramos.guia.find((g) => g.rato === 'cartero'), b = tramos.guia.find((g) => g.rato === 'libreria'), carta = k && b && viajes.some(([, , r], i) => r === 'libreria' && viajes[i - 1]?.[2] === 'cartero') ? { sale: k.c0 + k.dura - CARTA.da, llega: b.c0 + CARTA.toma, c0: b.c0, dura: b.dura } : null, p = { tramos, puertas, portones, viajes, cargas, carta, repartos: tramos.guia.filter((g) => RATOS[g.rato]?.paquete).map((g) => ({ ...RATOS[g.rato].paquete, desde: g.c0 - 75, llega: g.c0, sale: g.c0 + g.dura, hasta: g.c0 + g.dura + 240 })), ratos: Object.fromEntries(tramos.guia.filter((g) => g.rato).map((g) => [g.rato, { c0: g.c0, dura: g.dura }])) };
   planes.set(clave, p);
   return p;
 }

@@ -11,7 +11,8 @@ const RATOS = [
   ['escuela', 10, 11.25, CORRIENTE],
   ['cartero', 11.5, 11.75, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
   ['libreria', 11.8, 12.2, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
-  ['comen', 12.25, 13.25, ['tortillas', 'salida', 'siesta', 'ss-silencio']],
+  ['comen', 12 + 1 / 3, 13.4, ['tortillas', 'salida', 'siesta', 'ss-silencio']],
+  ['siesta', 13.5, 14.75, ['salida', 'siesta', 'tarde']],
 ];
 const MOJA = /^(llovizna|lluvia|aguacero)$/;
 /** El día antes. @param {string} f */
@@ -40,10 +41,10 @@ export function ratosDe(C, f, hoy = {}) {
   if (!vela && !moja) l.push(['duermen', 20.5, 24]);
   return l;
 }
-/** Minutos antes de que lleguen en que el pueblo ya se acomoda, para que nadie se cruce con ellos. */
-const ANTES = 2 / 60;
+/**
+ * Qué hace el pueblo con ellos: [lo que se ve en la plaza, si hoy hay ese rato, de qué hora, a qué hora]. La app se entera de la hora cada cinco minutos, así que aquí todo cae en múltiplos de cinco: los vecinos
+ * y la mesa están listos cuando ellos llegan, y siguen ahí hasta que se van.
+ */
+const PLAZA = [['siestaTres', 'siesta', 13.5, 15], ['comen', 'comen', 12.25, 13.5], ['reparten', 'cartero', 11 + 5 / 12, 12.25]];
 /** Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h */
-export function conEllos(momento, ratos, h) {
-  const en = (r, hasta) => ratos.some(([q, a]) => q === r && h >= a - ANTES && h < hasta);
-  return en('comen', 13.5) ? 'comen' : en('cartero', 12.25 - ANTES) ? 'reparten' : momento;
-}
+export const conEllos = (momento, ratos, h) => PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? momento;
