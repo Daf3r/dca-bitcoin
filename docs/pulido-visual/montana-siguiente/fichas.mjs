@@ -25,7 +25,8 @@ const MAS = {
   rio: ['Piedras de río apiladas y un río que corre hacia arriba.', 4.7, 'Correr el rótulo de 2,500 BTC: cae sobre el puentecito de los tres.'],
   arco: ['Prado por un lado y pared al mar por el otro, con un arco en medio.', 5.0, 'Correr el rótulo de 2,500 BTC: cae sobre el camino de la aguja. Es la más pesada de dibujar.'],
 };
-const NUEVE = [HOY, ...M];
+/** El volcán, la ceiba y las islas se rehicieron, y tienen su apartado: su primera versión ya no sale en la página (sigue en `montanas.mjs`). */
+const REHECHAS = new Set(['piedra', 'ceiba', 'islas']), QUEDAN = M.filter((m) => !REHECHAS.has(m.k)), SEIS = [HOY, ...QUEDAN];
 const V = { 1: 'Entra', 2: 'Entra con cambios', 3: 'No conviene' };
 const foto = (f, w, h, alt) => `<div class="foto"><img src="img/${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>`;
 const articulo = (m) => `  <article class="monte" id="m-${m.k}">
@@ -35,16 +36,16 @@ const articulo = (m) => `  <article class="monte" id="m-${m.k}">
 ${m.tira ? `    <figure class="tirita">${foto(`m-${m.k}-${m.k === 'tortuga' ? 'ojo' : 'tira'}`, m.tira[1], m.tira[2], m.tira[0])}<figcaption>${m.tira[0]}</figcaption></figure>\n` : ''}    <p class="vere"><b class="v${m.v}">${V[m.v]}.</b> ${m.por}</p>
   </article>`;
 const mini = (m, s) => { const f = m.foto ? (s ? m.noche : m.foto) : `m-${m.k}${s}`; return `<figure><div class="foto"><img src="img/mini/${f}.webp" data-g="img/${f}.webp" width="960" height="540" loading="lazy" alt="${m.n}${s ? ', de noche' : ', de día'}"></div><figcaption><a href="#${m.foto ? m.k : `m-${m.k}`}">${m.n}</a></figcaption></figure>`; };
-const hojas = [['Las nueve, de día', ''], ['Las nueve, de noche', '-noche']].map(([h, s]) => `  <div class="nueve" id="nueve${s || '-dia'}"><h3>${h}</h3><div class="hoja">${NUEVE.map((m) => mini(m, s)).join('')}</div></div>`).join('\n');
-const tabla = `  <div class="pre" id="comparadas"><h3>Las nueve, comparadas</h3><p class="lead">Las probé dentro de la app, en una copia: en todas el saldo se lee con la cifra más larga, en el monitor y en el teléfono. Los dibujos son lo que la tarjeta gráfica hace en cada cuadro: la app de hoy hace 272 y el tope es 320.</p></div>
+const hojas = [['Las seis, de día', ''], ['Las seis, de noche', '-noche']].map(([h, s]) => `  <div class="nueve" id="nueve${s || '-dia'}"><h3>${h}</h3><div class="hoja">${SEIS.map((m) => mini(m, s)).join('')}</div></div>`).join('\n');
+const tabla = `  <div class="pre" id="comparadas"><h3>Las seis, comparadas</h3><p class="lead">Las probé dentro de la app, en una copia: en todas el saldo se lee con la cifra más larga, en el monitor y en el teléfono. Los dibujos son lo que la tarjeta gráfica hace en cada cuadro: la app de hoy hace 272 y el tope es 320.</p></div>
   <div class="rueda"><table class="fichas"><thead><tr><th>Montaña</th><th>Qué cambia</th><th>Dibujos</th><th>Baja de más</th><th>Triángulos</th><th>«Tú» se ve</th><th>Qué le falta para la app</th></tr></thead><tbody>
-${NUEVE.map((m) => `    <tr><th scope="row"><a href="#${m.foto ? m.k : `m-${m.k}`}">${m.n}</a></th><td>${MAS[m.k][0]}</td><td>${m.llamadas}</td><td>${m.kb} KB</td><td>${MAS[m.k][1].toFixed(1)} M</td><td>${m.ve[0] === m.ve[1] ? `${m.ve[0]} %` : `${m.ve[0]} %, y ${m.ve[1]} % en el teléfono`}</td><td>${MAS[m.k][2]}</td></tr>`).join('\n')}
+${SEIS.map((m) => `    <tr><th scope="row"><a href="#${m.foto ? m.k : `m-${m.k}`}">${m.n}</a></th><td>${MAS[m.k][0]}</td><td>${m.llamadas}</td><td>${m.kb} KB</td><td>${MAS[m.k][1].toFixed(1)} M</td><td>${m.ve[0] === m.ve[1] ? `${m.ve[0]} %` : `${m.ve[0]} %, y ${m.ve[1]} % en el teléfono`}</td><td>${MAS[m.k][2]}</td></tr>`).join('\n')}
   </tbody></table></div>
-  <div class="pre"><p><b>Mi respuesta: las nueve entran.</b> Cada una de las ocho nuevas es un lote, y antes va uno que sirve para todas: que la app aprenda a cambiar de montaña.</p><p class="mut">A las ocho les falta lo mismo: su maqueta, el globo, los paseos de la cámara y el dibujo de respaldo. Y a las nueve, verlas en un teléfono de verdad y con el pueblo lleno del fin de semana.</p></div>`;
+  <div class="pre"><p><b>El volcán, la ceiba y las islas ya no están aquí:</b> se rehicieron, y cada una tiene su apartado más arriba.</p><p class="mut">A las otras cinco les falta lo mismo: su maqueta, el globo, los paseos de la cámara y el dibujo de respaldo. Y a las seis, verlas en un teléfono de verdad y con el pueblo lleno del fin de semana.</p></div>`;
 if (process.argv[1]?.endsWith('fichas.mjs')) {
   let t = await readFile(P, 'utf8');
   const pon = (marca, x) => { const a = `<!--${marca}-->`, b = `<!--/${marca}-->`, i = t.indexOf(a), j = t.indexOf(b); if (i < 0 || j < 0) throw new Error(`Falta ${marca}`); t = `${t.slice(0, i + a.length)}\n${x}\n${t.slice(j)}`; };
-  pon('nueve', hojas); pon('montes', M.map(articulo).join('\n')); pon('tabla', tabla);
+  pon('nueve', hojas); pon('montes', QUEDAN.map(articulo).join('\n')); pon('tabla', tabla);
   // Los contornos de las que ya están modeladas se van: su sitio es el artículo.
   await writeFile(P, t);
 }

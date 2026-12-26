@@ -28,6 +28,17 @@ const esChica = (de) => {
 T.Mesh.prototype.onBeforeShadow = (_r, _o, _c, _s, g) => { if (g.userData.grandes) g.setDrawRange(0, g.userData.grandes); };
 T.Mesh.prototype.onAfterShadow = (_r, _o, _c, _s, g) => { if (g.userData.grandes) g.setDrawRange(0, Infinity); };
 export class Modelo {`)],
+  // La app cambia lo lejano por una forma con menos puntos (detalle.js), y esa también tiene que saber cuál es lo chico. Usa los mismos vértices, así que basta con mirar de cuál mitad es cada triángulo.
+  'detalle.js': [(t) => cambia(t, `    l.setIndex(new T.BufferAttribute(q.g.attributes.position.count < 65536 ? Uint16Array.from(I) : I, 1));`, `    const grandes = q.g.userData.grandes;
+    if (grandes) {
+      const x = q.g.index.array, es = new Uint8Array(q.g.attributes.position.count), chicos = [];
+      for (let i = 0; i < grandes; i++) es[x[i]] = 1;
+      let v = 0;
+      for (let i = 0; i < I.length; i += 3) if (es[I[i]]) { I[v++] = I[i]; I[v++] = I[i + 1]; I[v++] = I[i + 2]; } else chicos.push(I[i], I[i + 1], I[i + 2]);
+      if (v && v < I.length) l.userData.grandes = v;
+      I.set(chicos, v);
+    }
+    l.setIndex(new T.BufferAttribute(q.g.attributes.position.count < 65536 ? Uint16Array.from(I) : I, 1));`)],
   'pueblo.js': [(t) => cambia(t, 'm.en({ y: baja + 0.06, ry: s > 0 ? 0 : Math.PI }, () => m.pon(g, new Float32Array(col)));', 'm.en({ y: baja + 0.06, ry: s > 0 ? 0 : Math.PI }, () => { m.pon(g, new Float32Array(col)); m.partes.at(-1).sinSombra = true; }); // la sombra la hace la losa de debajo')],
 };
 /** Los mapas con la sombra ligera, para comparar: `<mapa>+s`. */

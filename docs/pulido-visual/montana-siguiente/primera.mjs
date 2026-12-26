@@ -57,4 +57,8 @@ if (!t.includes(a)) t = t.replace('<!--otravez-->', `${a}\n${b}\n\n<!--otravez--
 @media(max-width:700px){.lados{padding-inline:12px}.tres-luz{padding-inline:16px;grid-template-columns:minmax(0,1fr)}.tres-luz .foto img,.tres-luz figure:first-child .foto img{aspect-ratio:16/9;object-position:50% 50%}.hoja.dos,.critica{grid-template-columns:minmax(0,1fr)}.hoja.dos .foto img,.hoja.dos figure:first-child .foto img{aspect-ratio:5/4;object-position:78% 50%}.hoja.tels{grid-template-columns:repeat(2,minmax(0,1fr))}.hoja.tels .foto img,.hoja.tels figure:first-child .foto img{aspect-ratio:585/1266}.hoja.tels figure:first-child{grid-column:auto}.sellos{grid-template-columns:repeat(3,minmax(0,1fr))}.sellos figcaption{font-size:14px;line-height:1.25}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`);
 const i = t.indexOf(a), j = t.indexOf(b); if (i < 0 || j < 0) throw new Error('Falta la marca de la sección');
-await writeFile(P, `${t.slice(0, i + a.length)}\n${html}\n${t.slice(j)}`);
+// (26 dic) Los cuatro borradores ya se descartaron: su apartado sale de la página, que admite 512 archivos. Con `BORRADORES=1` vuelve. El análisis está en LA-MONTANA.md, apartado 10.
+const sale = Boolean(process.env.BORRADORES);
+if (!sale) t = t.replace('<a href="#primera">Los borradores</a>', '');
+const i2 = t.indexOf(a), j2 = t.indexOf(b);
+await writeFile(P, `${t.slice(0, i2 + a.length)}\n${sale ? `${html}\n` : ''}${t.slice(j2)}`);

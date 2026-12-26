@@ -46,8 +46,8 @@ const arena = {
   suelo: (x, z, y) => max(y, 0.12 * paso(-6, -4, z)) + duna_(x, z),
   tinte: (c, x, z, y, { g, n }) => { const k = paso(-7.4, -6.2, z) * (1 - paso(5.9, 6.7, z + (n - 0.5) * 1.6)) * (1 - paso(7.2, 8.8, abs(x) + (n - 0.5) * 2)); if (k > 0 && y > -0.6) c.lerp(CB.set(y < 0.1 ? '#2f2932' : g > 0.62 ? '#5f5460' : g < 0.3 ? '#463d48' : '#524754'), 0.97 * k); },
   gesto(w) {
-    const a = ruta_(w, [[0.2, 2.0, arena.ida], [14.4, 16.0, arena.vuelta]]), k = paso(2.8, 3.6, w) * (1 - paso(13.0, 13.8, w)), cubre = PALADAS_.reduce((s, t) => s + paso(t + 0.62, t + 1.0, w) / 3, 0) * (1 - paso(12.7, 13.35, w)), sue = paso(7.9, 8.4, w) * (1 - paso(11.7, 12.1, w));
-    return { x: a.x, z: a.z, ry: w < 2 ? gira_(0.55, a.ry, paso(0.1, 0.5, w)) : w < 14.2 ? gira_(arena.fin, 0, paso(1.95, 2.7, w)) : gira_(0, a.ry, paso(14.1, 14.6, w)), rx: ECHA_.rx * k + 0.06 * sin(PI * paso(12.9, 13.9, w)), k, cubre, sue, resp: 1 + 0.035 * sin(w * 1.5) * sue, atras: arranca(tope((w - 3.0) / 0.8), 0.15, 0.5) * (1 - paso(13.3, 13.9, w)), pose: { anda: max(a.anda, 0.16 * paso(8.8, 9.4, w) * (1 - paso(11.0, 11.6, w))), zanco: a.zanco + (w > 8 && w < 13 ? (w - 8) * 0.6 : 0), duerme: sue, baja: 1.75 * k + 0.35 * sue, ladea: 0.22 * sue, mece: 0, sacude: paso(13.8, 13.95, w) * (1 - paso(14.2, 14.4, w)), manos: k > 0.02 ? [{ capas: [[LADO_, k]] }, { capas: [[LADO_, k]] }] : undefined } };
+    const a = ruta_(w, [[0.2, 2.0, arena.ida], [14.4, 16.0, arena.vuelta]]), k = paso(2.8, 3.6, w) * (1 - paso(13.0, 13.8, w)), cubre = PALADAS_.reduce((s, t) => s + paso(t + 0.62, t + 1.0, w) / 3, 0) * (1 - paso(12.7, 13.35, w)), sue = paso(7.9, 8.4, w) * (1 - paso(11.7, 12.1, w)), quita = max(paso(2.25, 2.7, w) * (1 - paso(3.55, 4.0, w)), paso(12.7, 13.05, w) * (1 - paso(13.75, 14.15, w)));
+    return { x: a.x, z: a.z, ry: w < 2 ? gira_(0.55, a.ry, paso(0.1, 0.5, w)) : w < 14.2 ? gira_(arena.fin, 0, paso(1.95, 2.7, w)) : gira_(0, a.ry, paso(14.1, 14.6, w)), rx: ECHA_.rx * k + 0.06 * sin(PI * paso(12.9, 13.9, w)), k, cubre, sue, resp: 1 + 0.035 * sin(w * 1.5) * sue, deja: paso(2.75, 3.55, w) * (1 - paso(13.05, 13.75, w)), pose: { anda: max(a.anda, 0.16 * paso(8.8, 9.4, w) * (1 - paso(11.0, 11.6, w))), zanco: a.zanco + (w > 8 && w < 13 ? (w - 8) * 0.6 : 0), duerme: sue, baja: 1.75 * k + 0.35 * sue, ladea: 0.22 * sue, mece: 0, sacude: paso(13.8, 13.95, w) * (1 - paso(14.2, 14.4, w)), manos: k + quita > 0.02 ? [0, 1].map(() => ({ capas: [[LADO_, k], [[ALA_, ARRIBA_, paso(2.75, 3.55, w) * (1 - paso(13.05, 13.75, w))], quita]] })) : undefined } };
   },
   ida: [[0, 8.7], [-0.2, 6.6], [ECHA_.x, ECHA_.z]], vuelta: [[ECHA_.x, ECHA_.z], [-0.2, 6.6], [0, 8.7]], fin: Math.atan2(ECHA_.x + 0.2, ECHA_.z - 6.6),
   haz(c) {
@@ -59,8 +59,19 @@ const arena = {
       g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(q, 3)); g.setIndex(ix); const o = c.extra(new T.Mesh(g, c.obra)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
       return (k, resp = 1) => { o.visible = k > 0.01; if (!o.visible) return; for (let j = 0; j <= NS; j++) for (let i = 0; i <= NX; i++) { const u = (i / NX) * 2 - 1, s = mezcla(0.27, 1.78, j / NS) * e, x = u * 1.75 * e, f = max(0, 1 - abs(u) ** 2.6), pie = paso(0.24, 0.5, s / e), cue = 1 - paso(1.42, 1.78, s / e) * (0.55 + 0.45 * abs(u)), n = (-0.16 + (1.16 * f * pie * cue * (0.93 + 0.14 * ruido(x * 1.6 + 3, s * 1.8))) * k * resp) * e; p.set([x0 + x, y0 + S[1] * s + N[1] * n, z0 + S[2] * s + N[2] * n], (j * (NX + 1) + i) * 3); } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); };
     };
+    m.cil(0.035, 0.05, 0.36, '#8a5a34', { x: -2.56, y: c.y(-2.6, -0.5) + 1.5, z: -0.32, rx: PI / 2 - 0.2, n: 6 }); // la estaquita
     const M1_ = monton(ECHA_.x, ECHA_.z, ECHA_.rx), s = conTu(c, arena.gesto, 'caminante-echado'), A1 = new T.Matrix4(), A2 = new T.Matrix4(), UNO = new T.Vector3(), cab = s.huesos[2];
-    c.vive((t) => { const q = arena.gesto(t); M1_(q.cubre, q.resp); const k = q.atras; cab.updateMatrix(); A1.copy(cab.matrix).multiply(A2.makeTranslation(0, 78 - 49 - 9 * k, -20 - 3 * k)).multiply(A2.makeRotationX(-1.36 * k)).multiply(A2.makeTranslation(0, 12 - 78, 20)); A1.decompose(s.suelto.position, s.suelto.quaternion, UNO); });
+    // El sombrero: se lo quita con las dos manos al acostarse y lo cuelga de la estaquita de la sombrilla que tiene al lado. Al levantarse, se lo pone.
+    const HY = c.y(-2.6, -0.5) + 1.42, HP = new T.Vector3(-2.5, HY, -0.2), HQ = new T.Quaternion().setFromEuler(new T.Euler(1.3, 0.1, 0.16, 'YXZ')), P1 = new T.Vector3(), Q1 = new T.Quaternion(), W1 = new T.Vector3(), Y82 = new T.Vector3(0, 82, 0);
+    c.vive((t) => {
+      const q = arena.gesto(t), e = q.deja; M1_(q.cubre, q.resp); cab.updateMatrix(); A1.copy(cab.matrix).multiply(A2.makeTranslation(0, -37, 0));
+      if (e > 0) {
+        s.obj.updateMatrixWorld(true); A1.premultiply(s.suelto.parent.matrixWorld).premultiply(A2.copy(c.G.matrixWorld).invert()).decompose(P1, Q1, UNO); // dónde lo tendría puesto
+        W1.copy(Y82).multiply(UNO).applyQuaternion(Q1).add(P1).lerp(HP, e); W1.y += 0.55 * sin(PI * e); Q1.slerp(HQ, e);
+        P1.copy(Y82).multiply(UNO).applyQuaternion(Q1); W1.sub(P1); A1.compose(W1, Q1, UNO).premultiply(c.G.matrixWorld).premultiply(A2.copy(s.suelto.parent.matrixWorld).invert());
+      }
+      A1.decompose(s.suelto.position, s.suelto.quaternion, UNO);
+    });
     // La abuela llegó antes: ya duerme, con su toallita en la frente.
     const AB = [-4.35, 3.75, -1.02], ab = osoDe('abuela', { alto: 2.35, fase: 2.1 }); ab.guarda?.(true); ab.obj.rotation.order = 'YXZ'; ab.obj.position.set(AB[0], c.y(AB[0], AB[1]), AB[1]); ab.obj.rotation.set(AB[2], 0.06, 0); c.G.add(ab.obj); const M2_ = monton(AB[0], AB[1], AB[2], 0.72); c.vive((t) => { ab.anima(t + 4, { duerme: 1, baja: 1.9, ladea: -0.16, manos: [LADO_, LADO_] }); M2_(1, 1 + 0.03 * sin(t * 1.3)); });
     { const th = 1.02, y0 = c.y(AB[0], AB[1]), at = (e, n) => [y0 + cos(th) * e + sin(th) * n, AB[1] - sin(th) * e + cos(th) * n]; void at; }
@@ -89,6 +100,7 @@ const arena = {
     estaca_(c, -2.75, 5.3, 2.2); estaca_(c, 3.3, 5.3, 2.2, '#ffd9a0'); c.lamp(-0.4, c.y(-0.6, 3.4) + 2.9, 5.6, 8.5); c.lamp(-4.4, c.y(-4.4, 3) + 2.6, 5.4, 7); c.lamp(4.8, 2.6, 5.4, 5);
   },
 };
+const ARRIBA_ = toma_([31, 101, -2], [-0.8, 0.5, 0], [-0.1, 0.5, 0.85], [48, 70, -2]);
 const LADO_ = { en: [24, 31, 5], dedos: [0.15, -1, 0.2], palma: [-1, 0, 0.1], polo: [40, 26, -8] }, PALA_A = { en: [17, 30, 26], dedos: [-0.5, 0.3, 0.8], palma: [-0.7, 0.2, -0.6], polo: [38, 20, 4] }, PALA_B = { en: [10, 45, 34], dedos: [-0.5, 0.5, 0.7], palma: [-0.6, 0.3, -0.7], polo: [36, 26, 8] };
 
 // B. La piedra de moler: el taller donde del basalto salen metates. Dos golpes de cincel, el bloque se abre, y muele el primer puño de café.
