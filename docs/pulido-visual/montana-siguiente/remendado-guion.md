@@ -301,34 +301,63 @@ En los cuadros en que se vuelve a dibujar la sombra, en el teléfono son 209 dib
 - *Falta, en el lote*: desde la portada del teléfono, los círculos con un solo aro (`anilloR`, con `lejos` en 0.5) y sin chispas; y con «esenciales» o con ahorro de datos, sin círculos, llamas ni destellos.
 
 # Cómo entra a la app
-Son los pasos 9 y 10 del lote (`LA-MONTANA.md`, §18). Está escrito contra `main` del 26 de diciembre de 2026, con los mundos del [650](../../campamentos/650-los-mundos-del-valle.md) ya puestos. **Ninguna línea de lo que sigue está en la app: es el plano.** Lo que cambia en `fuente/` tiene que quedar dormido en el valle de siempre y en el reino.
+Es el **PR C del lote 21**, la gente y las fiestas: los pasos 9 y 10 de `LA-MONTANA.md`, §18. Dos cosas ya están decididas: **los diez y las fiestas se piden aparte, cuando toca su turno, y no cuentan en la portada; y el parecido no se toca.**
+
+Lo que cambia en `fuente/` queda dormido en el valle de siempre y en el reino. **La app no se ha tocado**, pero el paso ya está hecho y probado en una copia de la rama del lote (`080854fd`):
+
+```bash
+node remendado-a-fuente.mjs <valle3d de la app> <carpeta>      # escribe los archivos nuevos y los que cambian, listos para repasar y copiar
+node remendado-puerto.mjs <raíz de una copia> <carpeta nueva>  # los arma en una copia y dice si algo cambió
+```
+
+| Qué se probó | Resultado |
+|---|---|
+| Los osos de hoy: mallas y huesos, quietos, andando y a brincos | Iguales: 62 en el valle y 66 en el reino, todos con 18 huesos |
+| Los diez y `disfraz`, bajados aparte, contra el boceto | Idénticos |
+| La osezna sentada, con la falda de la app | Medio por ciento de los píxeles: los pliegues los pone ahora `peso.js` |
+| El que trepa, de pie después de sentarse | Los pies vuelven a su sitio; en el boceto quedaban algo abiertos |
+
+Los guiones, la ronda de los faroles y el tren en marcha no entran en esa prueba. Si `main` cambió, el primer programa se detiene y dice qué línea no encontró.
 
 ## Archivo por archivo
 `R/` es `valle3d/fuente/remiendo/`, y `F/`, `valle3d/fuente/`. Desde `R/`, `./x.js` es el del mundo o, si no lo tiene, el común; `../x.js`, el común.
 
 | Del boceto | A dónde va | Qué lleva y qué cambia al pasarlo |
 |---|---|---|
-| `montes/remendado-gente.js` (77 KB) | `R/ropa-mundo.js`, y para que no quede un archivo de 77 KB, un `R/traje-<oficio>.js` por cada uno de los diez | Doce moldes: los diez, `rey-trono` (en el archivo del rey) y `disfraz` (en el de los cuernos). `vistenMundo(COSE, PIEZAS)` devuelve `{ rey, 'rey-trono', inventor, visor, martillo, armadura, trepa, hechicero, cuernos, garras, escudo, disfraz }`. A `COSE` (`F/osos.js:1142`) le falta `VESTIR`, porque `disfraz` empieza por la panadera. El metal pintado (`metal`, `Metal`) va en `R/metal.js`: también lo usan las cosas |
-| `SUELTOS_R`, al final de ese archivo | `R/gestos-mundo.js: sueltosMundo(mano)` | De qué hueso cuelga lo que cada quien lleva |
+| `montes/remendado-gente.js` (77 KB) | `R/gente-diez.js`; al construir conviene un `R/traje-<oficio>-diez.js` por cada uno | Doce moldes: los diez, `rey-trono` y `disfraz`. **No van en `ropa-mundo.js`**, que viaja con el valle: los pone `osos.js: llegan(visten)` cuando el archivo ya bajó |
 | `montes/remendado-motor.js` (9 KB) | **Común**: `F/huesos-de-mas.js`, nuevo. Lo piden `F/osos.js` y `F/gestos.js` | El brazo que se estira, la capa y el regazo. Cambian los números de los huesos: abajo |
-| `remendado-osos.mjs: OSOS` | **Común**: `F/osos.js` | Opciones nuevas de `base` y `prenda`, todas apagadas si nadie las pide: `careta`, `tapada`, `sinMechones`, `ojos: 'no'`, `traje`, `guante`, `enPalma`, `hierro`, `placas`, `elastico`, `patas` propias, y las orejas `capucha`, `melena`, `casco` y `no`. También la luz que solo se ve de noche (los ojos del rey) y la suela clara de la osezna |
+| `remendado-osos.mjs: OSOS` | **Común**: `F/osos.js` | Opciones nuevas de `base` y `prenda`, todas apagadas si nadie las pide: `careta`, `tapada`, `sinMechones`, `ojos: 'no'`, `traje`, `guante`, `enPalma`, `hierro` (la función que hace esa mano), `placas`, `elastico`, `patas` propias, y las orejas `capucha`, `melena`, `casco` y `no`. También la luz que solo se ve de noche (los ojos del rey) y la suela clara de la osezna |
 | `remendado-osos.mjs: GESTOS` | **Común**: `F/gestos.js` | Cinco opciones nuevas de `anima`: `sienta`, `viento`, `alarga`, `voltea` y `vuela`. Las que ya tiene `main` (`enAlto`, `prepara`) se quedan |
-| `montes/remendado-cosas.js` (31 KB) | `R/cosas.js` | El trono, el martillo, los círculos, la rasgadura, los setos… Una función por cosa, que piden los guiones con `pieza` y `lleva`. No va en `UTILERIA` |
-| `remendado-dia.mjs`: `RATOS`, `EN_DICIEMBRE`, `FIESTAS`, `OTRAS` | `R/guiones-mundo.js` | Quién, dónde y hacia dónde mira. Las manos y la pose de cada quien están ahí mismo |
-| `remendado-clip.mjs` | `R/oficios.js` | Las posturas y los tiempos de `faroles`, `hechicero`, `rey`, `tren`, `tormenta` y del brazo que se estira. En el clip son listas por cuadro; en la app, funciones de `t` dentro de `estan` y `mueve` |
+| `montes/remendado-cosas.js` (31 KB) | `R/cosas-diez.js` | El trono, el martillo, los círculos, la rasgadura, los setos… Una función por cosa, que piden los guiones con `pieza` y `lleva`. No va en `UTILERIA`: viaja con el archivo aparte |
+| (nuevo) | **Común**: `F/aparte.js`; y `R/los-diez.js`, la entrada de lo que viaja aparte | Abajo, «Lo que viaja aparte» |
+| `remendado-dia.mjs`: `RATOS`, `EN_DICIEMBRE`, `FIESTAS`, `OTRAS` | `R/guiones-diez.js`, aparte; cuál toca a cada hora, en `R/guiones-mundo.js` | Quién, dónde y hacia dónde mira. Las manos y la pose de cada quien están ahí mismo |
+| `remendado-clip.mjs` | `R/oficios-diez.js`, aparte | Las posturas y los tiempos de `faroles`, `hechicero`, `rey`, `tren`, `tormenta` y del brazo que se estira. En el clip son listas por cuadro; en la app, funciones de `t` dentro de `estan` y `mueve` |
 | `remendado-osos.mjs: TREN` | **Común**: `F/tren.js` | La chimenea en su propia malla, para poder torcerla. En los demás mapas va siempre derecha |
-| `tomas/remendado-monte.json` | `R/gente.js` | Los dos de la montaña, el taller y la palma, con el molde de `F/reino/gente.js` (`VECINOS`, lejos y cerca) |
+| `tomas/remendado-monte.json` | `R/monte-diez.js`, aparte | Los dos de la montaña, el taller y la palma, con el molde de `F/reino/gente.js` (`VECINOS`, lejos y cerca) |
 | `montes/remiendo-fiestas.js` | `R/engalana.js` | Es el paso 9, de la montaña. De aquí solo toma el calendario |
 | `VALLE`, `LUCES`, `BICHOS`, `ESTUDIO`; `remendado-hoja`, `-corre`, `-fino`; la página y sus fotos | **No pasan** | Son para sacar fotos y medir |
 
 ## El hueso 17 pasa a 18
 - En el boceto `DESDE = 17`: ahí empiezan los huesos de más. En `main` el 17 ya es la falda (`F/osos.js:25`, `FALDA`), que mueve `peso.js`. **`DESDE` pasa a 18.** Los números de 20 a 50 del atributo `hueso` no cambian: son una marca, no un índice.
-- El boceto tiene dos huesos para sentarse, el ruedo (17) y el regazo (18). El ruedo **es** la `FALDA` de `main`: no se crea otra vez. Solo se agrega el regazo, en el 18.
-- El regazo y los del brazo o la capa no conviven: quien se estira o lleva capa no se sienta con falda. Los huesos de más se crean solo si el molde los pide (`demas`, `regazo`). Todos los demás osos siguen con 18.
-- `molde` devuelve hoy `{ brazos, orejas, sentado }`: se le suman `demas` y `regazo`.
-- **Cuidado con `peso.js`**: al final de cada cuadro escribe `scale` y `rotation` de la falda. Al sentarse, lo del ruedo se multiplica ahí; si se pone antes, se pierde.
-- **La silla del rey**: con `PATAS_CUELGAN` (`F/gestos.js:367`) las patas de quien va sentado se mecen hacia los dos lados y atravesarían el trono. `rey-trono` queda fuera de esa línea y lleva la suya, solo hacia adelante. También entra en `SENTADOS` (`F/osos.js:1146`).
+- El boceto tiene dos huesos para sentarse, el ruedo (17) y el regazo (18). El ruedo **es** la `FALDA` de `main`: solo se agrega el regazo, **colgado de ella y no del cuerpo**. Así, de pie, la falda entera se mece como hoy.
+- **Quién lleva regazo lo dice la ficha del mundo**, `mundo.js: SE_SIENTAN`: aquí `['osezna']`; en las demás, `[]`. Tiene que estar desde que se arma el oso, porque la osezna ya está en la plaza cuando llegan los diez. **El renglón va en la ficha de todos los mundos**: sin él, el reino no compila.
+- El regazo y los del brazo o la capa no conviven: quien se estira o lleva capa no se sienta con falda.
+- **`m.vuelo` ya existe en `main` con otro sentido** (lo ancho del ruedo). El boceto guardaba ahí dos números; ahora usa `m.falda` y `m.vuelo`, como están.
+- **`peso.js` escribe la falda al final de cada cuadro**: lo de sentarse se multiplica ahí (`sientaFalda`). Si se pone antes, se pierde.
+- **Las patas las pone `peso.js` en cada cuadro.** El boceto las regresaba a cero cuando nadie se sentaba; en `main` eso anularía el paso al andar, y se quitó.
+- **La silla del rey**: `rey-trono` queda fuera de `PATAS_CUELGAN` (`F/gestos.js:367`) y lleva su propia línea, solo hacia adelante. Entra en `SENTADOS` al llegar.
 - Hoy nadie con falda se sienta en la app: el defecto que se arregló aquí no existe en `main`.
+
+## Lo que viaja aparte
+`valle-3d-los-diez.js`: **27 KB** comprimido, sin contar los guiones. En el archivo del valle quedan **4 KB**: el motor dormido (3.4) y la puerta (0.7), que los pagan los tres mapas.
+
+- **Sin otra copia de three.** Se compila con todo lo de fuera como `require('./x.js')` y envuelto en una función; `F/aparte.js` le presta lo que pide (`PRESTA`: las clases de three, `util.js`, `materiales.js` y `enseres-ano.js`). Funciona con la seguridad de la app (solo lo de `self`). La función que lo compila está en `remendado-a-fuente.mjs: aparte`; va en `compilar.mjs`, y su lista `presta` se compara con `PRESTA` para que no falte nada. Los guiones pedirán más cosas prestadas: `guiones.js` y `enseres.js`.
+- **Se pide así**: `trae('los-diez').then((m) => llegan(m.visten))`, una sola vez. Si falla, se queda el guion de hoy y se intenta en el siguiente cambio de turno.
+- **Cuándo**: con el valle ya pintado y asentado, si `ratoMundo` da algo para esta media hora o para la que sigue. Nunca antes del primer cuadro.
+- **Mientras no llega, manda lo de hoy.** `loSuyo` solo usa el rato si `hay('los-diez')`. Al llegar se vuelve a mirar, y los diez entran como en cualquier cambio de turno: caminando.
+- **Las fiestas**, igual, en `valle-3d-las-fiestas.js`. Ese archivo no está probado, y va a pedir más cosas prestadas.
+- **En las herramientas y las pruebas** no hay a quién pedírselo: `mundos.mjs` cambia `aparte.js` por uno que ya lo trae, como hace con `cocido.js`.
+- El CI, que compara lo compilado con su fuente, tiene que mirar también estos dos archivos.
 
 ## Cómo entra cada rato
 **Nada de `app/static` decide los ratos: los decide el mundo**, con el turno, la hora y la fecha que ya le llegan. Así ningún otro mapa se entera.
@@ -338,10 +367,6 @@ Son los pasos 9 y 10 del lote (`LA-MONTANA.md`, §18). Está escrito contra `mai
 ```js
 /** (…) Los ratos que solo existen en un mundo. En el valle de siempre, ninguno. */
 export const ratoMundo = (_d) => '';
-/** Sus guiones, y lo que este mundo cambia de uno de todos. */
-export const guionesMundo = (_con) => ({});
-/** Quién llega de fuera a cada momento: { momento: [[quien, { alto }], …] }, como INVITA. */
-export const invitanMundo = {};
 /** Para las herramientas y las pruebas: cada rato, con su propio nombre de turno. */
 export const MOMENTO_MUNDO = {};
 ```
@@ -370,8 +395,8 @@ export function ratoMundo({ turno = '', hora: h = 12, hoy = '2026-12-24', animo 
 }
 ```
 
-3. En `F/montar.js:360`, `loSuyo` pregunta primero: `d.meta ? 'meta' : ratoMundo(d) || (…lo de hoy…)`. Una fiesta, una visita o una fecha llegan con otro nombre de turno, así que ganan solas.
-4. En `F/momentos.js`, al final de la lista de guiones: `Object.assign(GUION, guionesMundo({ pieza, lleva, cosas, de, GUION, … }))`, y sus invitados en `INVITA` (línea 141). `GUION` va adentro para que `siesta`, `fresca` y las fiestas **sumen** a lo de hoy en vez de copiarlo.
+3. En `F/montar.js:360`, `loSuyo` pregunta primero: `d.meta ? 'meta' : (hay('los-diez') && ratoMundo(d)) || (…lo de hoy…)`. Una fiesta, una visita o una fecha llegan con otro nombre de turno, así que ganan solas.
+4. En `F/momentos.js` hace falta una función que agregue guiones **después** de armado: `suma(guiones, invitan)`, con `Object.assign(GUION, guiones({ pieza, lleva, cosas, de, GUION, … }))` y los invitados en `INVITA` (línea 141). La llama el valle cuando llegan los diez. `GUION` va adentro para que `siesta`, `fresca` y las fiestas **sumen** a lo de hoy en vez de copiarlo.
 5. `ratoMundo` está probado contra `cielo.js` y `fechas-3d.js` de `main` con `remendado-turnos.mjs`, que lo lee de esta ficha: 396 días, ninguno con un cambio a deshora ni con alguien que falte tres ratos seguidos.
 6. `TURNOS` (`F/montar.js:88`) suma `MOMENTO_MUNDO`. Con eso `caras.mjs`, `hojas.mjs`, `movimiento.mjs` y `tests/valle_3d.mjs` los encuentran.
 7. `app/static/dia-3d.js`, en lo que devuelve `diaDelValle`: una línea más, `escuela: C.escuela(f)`. Es lo único que falta para saber si hay `paso`.
@@ -402,10 +427,10 @@ Son `primercafe`, `ciencias`, `travesura`, `paso`, `torres`, `poda`, `trono`, `r
 - **El tren**: el de la armadura sale en la primera vuelta después de las 6:30. Se cuenta por la vuelta, no por la hora, para que todos vean la misma.
 - **Con «esenciales»**: sin círculos, rasgadura, rayos ni destellos; los gestos sí. **Con «ninguno»**: cada quien quieto en su sitio, el trono puesto, la rasgadura cerrada y el que trepa colgado sin mecerse.
 - **El hechicero, el de la armadura y el que trepa no caminan al entrar**: van en `suyo`, con su propia llegada desde fuera del cuadro o por el hilo. `sal` y `estorbos` no los cuentan.
-- **El rey** camina como `rey` y se sienta como `rey-trono`, que tiene otras piernas. `F/osos.js: cambia` ya sabe cambiar el molde de un oso; falta probarlo en el momento de sentarse.
+- **El rey** camina como `rey` y se sienta como `rey-trono`. **`F/osos.js: cambia` no sirve para eso**: cambia la piel y deja los huesos, y los de quien va sentado están en otro sitio. Son dos osos que se relevan frente al trono. Propuesta, sin probar: llega, da la espalda al asiento, y en ese cuadro sale `rey-trono`, 9 medidas de oso más arriba, y baja en medio segundo. Se mira en una tira de cuadros.
 
 ## El peso
-Los diez son 32 KB de código. **Pedirlos aparte solo acelera el primer cuadro**: salen casi a toda hora, así que ese mismo día se descargan igual. Si se hace, va en un segundo archivo que se pide después de pintar (`import(url.href)`), y mientras llega se ve el guion de hoy. Se puede porque `vistenMundo` y `guionesMundo` reciben todo por parámetro. Lo decide la medida del paso 10.
+Al pedirlos aparte, la portada solo carga 4 KB más. **No baja el total del día**: los diez salen casi a toda hora, así que se descargan un poco después. Las cuatro fiestas con foto siguen pasando de los 3.6 millones de triángulos (arriba).
 
 De lejos falta lo que ya se dijo: los círculos con un solo aro y sin chispas en el teléfono.
 
@@ -419,32 +444,34 @@ De lejos falta lo que ya se dijo: los círculos con un solo aro y sin chispas en
 6. Nadie de los diez queda a menos de 3 m del centro de la fuente (−45.6, 104.2), salvo quien va por el aire.
 7. Fuera de `siesta` y `fresca`, ningún nombre nuevo pisa uno de `GUION`.
 8. En el valle y en el reino `ratoMundo` da siempre `''`, y todos los osos siguen con 18 huesos.
+9. Si `valle-3d-los-diez.js` no baja, se ve el guion de hoy y la consola queda limpia. Esta va con navegador.
+10. `PRESTA` tiene todo lo que piden los archivos aparte.
 
 **Las de hoy, con `MUNDO=remiendo`**: `valle_3d`, `como_se_mueven`, `nada_flota`, `un_dibujo` (con `PESA=1`), `tele_3d`, `pelicula_3d` y `la_foto_fija`. Sin `MUNDO` y con `MUNDO=reino`, las mismas: ahí nada debe cambiar.
 
 **Las herramientas**, por cada momento nuevo: `caras.mjs --todo`, y otra vez con `--visita costura`; `movimiento.mjs --fino`, `--seguidos` de un rato al siguiente, `--reales 1/4` y `--talla` con los oseznos crecidos; `hojas.mjs`, para mirarlo por seis lados.
 
 ## En qué orden van los commits
-Cada uno deja las pruebas en verde. Los nueve primeros no se ven sin `?mundo=remiendo`.
+Cada uno deja las pruebas en verde. Ninguno se ve sin `?mundo=remiendo`.
 
 | Commit | Qué lleva | Cómo se sabe que está |
 |---|---|---|
-| **Paso 9** | `R/engalana.js`: el hilo y la figura, en las ocho fiestas | Las cuentas de `LA-MONTANA.md`. **La gente de las fiestas va después**: los diez todavía no existen |
-| **10.1 El motor** | `F/huesos-de-mas.js` y las opciones de `osos.js` y `gestos.js`, dormidas | Las mallas de los osos de hoy, idénticas punto por punto; `como_se_mueven` y `un_dibujo`, igual |
-| **10.2 Los trajes** | `R/ropa-mundo.js` y los diez `R/traje-…`. Un commit por cada tres o cuatro | `hojas.mjs` de cada uno por seis lados, contra las láminas de `pagina/img/ro-*.webp` |
-| **10.3 Las cosas y los oficios** | `R/cosas.js`, `R/oficios.js`, `sueltosMundo` | Cada clip, contra el suyo |
-| **10.4 El gancho** | `F/guiones-mundo.js`, `loSuyo`, `viaje.js`, `escuela` y las listas de nombres. Todavía sin ratos | `tests/los_diez.mjs`, puntos 3, 7 y 8 |
+| **9. Las fiestas** | `R/engalana.js`: el hilo y la figura, en las ocho fiestas | Las cuentas de `LA-MONTANA.md`. **La gente de las fiestas va después**: los diez todavía no existen |
+| **10.1 El motor** | `F/huesos-de-mas.js`, las opciones de `osos.js`, `gestos.js` y `peso.js`, y `SE_SIENTAN` en cada ficha | `remendado-puerto.mjs`: los osos de hoy, todos iguales. `como_se_mueven` y `un_dibujo` |
+| **10.2 La puerta** | `F/aparte.js`, `osos.js: llegan`, y lo suyo en `compilar.mjs`, `mundos.mjs` y el CI. Puede ir antes del paso 9, que también la usa | Con un archivo de prueba: baja, falla bien y no pesa en la portada |
+| **10.3 Los diez y sus cosas** | `R/gente-diez.js`, `R/cosas-diez.js`, `R/oficios-diez.js`. Un commit por cada tres o cuatro trajes | `remendado-puerto.mjs`: cada uno, idéntico al boceto. `hojas.mjs`, por seis lados |
+| **10.4 El gancho** | `F/guiones-mundo.js`, `loSuyo`, `momentos.js: suma`, `viaje.js`, `escuela` y las listas de nombres. Todavía sin ratos | `tests/los_diez.mjs`, puntos 3, 7 y 8 |
 | **10.5 La mañana** | `primercafe`, `ciencias`, `travesura`, `paso` | `caras.mjs --todo` y `movimiento.mjs --fino` de los cuatro |
 | **10.6 La tarde** | `siesta`, `torres`, `poda`, `trono`, `rasgadura` | Lo mismo, y el rey al sentarse |
 | **10.7 La noche y la lluvia** | `faroles` con la ronda repartida, `martillo`, `fresca`, `trueno` | Lo mismo, y la ronda del farolero intacta en los otros mapas |
-| **10.8 El tren y la montaña** | La chimenea en `tren.js`; `R/gente.js`, con el taller y la palma | «Tú» pasa por el camino sin toparse con ellos (`la_subida`) |
+| **10.8 El tren y la montaña** | La chimenea en `tren.js`; `R/monte-diez.js`, con el taller y la palma | «Tú» pasa por el camino sin toparse con ellos (`la_subida`) |
 | **10.9 Diciembre y las fiestas** | Los `aparta` del portal, y la gente de cada fecha con su gesto | `tests/los_diez.mjs` entera; las cuatro fotos de Navidad y fin de año, repetidas; un día y una noche de las demás |
-| **10.10 El peso y los papeles** | Lo de lejos, «esenciales» y «ninguno», si van aparte o no, la ficha en `docs/valle-3d-guiones.md` y su documento de campamento | `un_dibujo` con `PESA=1`, Lighthouse y el tope de 150 KB |
+| **10.10 El peso y los papeles** | Lo de lejos, «esenciales» y «ninguno», la ficha en `docs/valle-3d-guiones.md` y su documento de campamento | `un_dibujo` con `PESA=1`, Lighthouse y la portada con 4 KB más |
 
-El 10.4 puede ir antes del 10.2 si conviene repartir el trabajo. Lo demás va en ese orden.
+El 10.4 puede ir antes del 10.3 si conviene repartir el trabajo. Lo demás va en ese orden.
 
 ## Sin comprobar
 - Los cuadros por segundo, el iPhone y la tele: aquí no hay tarjeta gráfica.
 - **Los cambios de un rato al otro**: quién se cruza con quién al irse, y el rey al sentarse. Necesitan el motor de la app.
 - Los gestos de las fechas sin foto, el sitio del de las garras en la biblioteca y los brazos del inventor el 6 de enero y el 1 de octubre.
-- De todo lo de arriba solo se ha ejecutado `ratoMundo`. Lo demás está leído contra `main`.
+- Se ha ejecutado el motor, los trajes, las cosas, la puerta y `ratoMundo`. **Los guiones dentro de `momentos.js`, `viaje.js`, la ronda repartida, el relevo del rey y el archivo de las fiestas están leídos contra el código, no probados.**

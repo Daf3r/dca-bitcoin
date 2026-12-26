@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const lee = (n) => readFileSync(new URL(`./montes/${n}.js`, import.meta.url), 'utf8');
 const cambia = (t, de, a) => { if (!t.includes(de)) throw new Error(`remendado: no encuentro «${de.slice(0, 90)}»`); return t.replace(de, () => a); };
-const pares = (l) => (t) => l.reduce((q, [de, a]) => cambia(q, de, a), t);
+const pares = (l) => Object.assign((t) => l.reduce((q, [de, a]) => cambia(q, de, a), t), { pares: l }); // `pares`, para remendado-a-fuente.mjs
 
 /** Lo que el motor de los osos aprende para esta gente. Nadie más lo nota: sin esas opciones, cada oso sale igual que antes. */
 const OSOS = [
