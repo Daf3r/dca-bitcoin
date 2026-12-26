@@ -7,6 +7,7 @@ import { MUELLE } from './laguna-plano.js';
 import { piso as pisoEscuela } from './patio.js';
 import { enLargo, largos } from './terreno.js';
 import { escalera, GRADAS_BODEGA } from './tres-cosas.js';
+import { deNoche } from './tres-noche.js';
 import { PISO } from './pueblo.js';
 import { mezcla, paso, tope } from './util.js';
 
@@ -18,7 +19,7 @@ export const TALLA = { arriba: { guia: 6.7, camisita: 5.4, chiquitin: 4.5 }, aba
 /** A qué altura pisan en su nieve. */
 export const NIDO = 42.62;
 /** Dónde va lo suyo, [x, y, z, hacia dónde mira]. */
-export const PUESTOS = { alero: [22.9, 42.5, 12.6, 0], trampilla: [25.7, NIDO - 0.02, 11, 0], manta: [22.2, NIDO - 0.01, 14.9, 0], tablita: [18.05, NIDO - 0.1, 11.5, 0.28], bandeja: [21.45, NIDO + 0.05, 14.35, 0], osoDeNieve: [21.9, NIDO, 8.9, -0.1], bodega: [-11.42, 6.69, 51.77, -0.42] };
+export const PUESTOS = { alero: [22.9, 42.5, 12.6, 0], trampilla: [25.7, NIDO - 0.02, 11, 0], manta: [22.2, NIDO - 0.01, 14.9, 0], tablita: [18.05, NIDO - 0.1, 11.5, 0.28], bandeja: [19, NIDO + 0.03, 12.35, 0.28], libro: [19.86, NIDO + 0.62, 11.72, 0.5], almohada: [26.7, NIDO - 0.03, 14.4, 0], paraguas: [20.9, NIDO, 11.3, 0], osoDeNieve: [21.9, NIDO, 8.9, -0.1], bodega: [-11.42, 6.69, 51.77, -0.42] };
 export const ESCALERA = escalera([[18.2, 14], [16.9, 14.9], [15, 15.3], [13.8, 14.9], [13.2, 14.55]], NIDO, 39.55, 5, [1.6, 0.45]);
 /** Los árboles que se quitan para que la bodega se vea y se pueda salir: [x, z, a cuántos metros]. */
 export const TALA = [[-14, 55, 6.4], [-16, 50, 3.4], [-14, 61, 5], [-44.2, 72.3, 1.2]];
@@ -174,7 +175,7 @@ const vuelta = (c, n, fin) => { const k = floor(c / n); return c < 0 || (k + 1) 
 export const HOLA = [{ en: [53, 68, 3], dedos: [0.42, 0.9, 0.05], palma: [-0.1, 0.05, 1], polo: [50, 38, -4] }, { en: [48, 71, 3], dedos: [-0.16, 1, 0.05], palma: [-0.1, 0.05, 1], polo: [48, 40, -4] }];
 
 /** La bandeja del té: en qué segundo la toma al llegar a su sitio y cuánto antes de irse la deja. En un rato muy corto no la toca. */
-export const TE = { toma: 1.4, deja: 2.6 };
+export const TE = { toma: 1.8, deja: 3 };
 /** Cuánto la lleva ya en las manos, de 0 a 1. */
 export const conBandeja = (c, dura) => (dura < 9 ? 0 : paso(TE.toma - 0.2, TE.toma + 0.7, c) * paso(TE.deja - 0.9, TE.deja, dura - c));
 
@@ -226,12 +227,16 @@ export const RATOS = {
   arriba: {
     talla: 'arriba', estan: { camisita: [18.5, 15.15, 0.2], chiquitin: [24.4, 15.5, -0.1], guia: [21.6, 12.2, 0.02] },
     hace: {
-      // Recoge la bandeja del té de la manta, se la acerca a uno y a otro, y antes de irse la deja donde estaba.
-      guia: (c, dura) => { const k = conBandeja(c, dura), [w] = vuelta(c - 3, 17, dura - 6), a = entre(1, 1.9, 5, 5.9, w), b = entre(8, 8.9, 12, 12.9, w), baja = seno(TE.toma - 1, TE.toma + 0.9, c) + seno(TE.deja - 1.5, TE.deja + 0.6, dura - c); return { manos: [capas([V.caja, k]), capas([V.caja, k])], prepara: 0.8 * baja, baja: 0.5 * baja + 0.12 * (a + b), gira: 0.34 * (b - a), mece: 0.2 * sin(c * 0.5) }; },
+      // Se voltea, recoge la bandeja del té de debajo de la tablita, se la acerca a uno y a otro, y antes de irse la deja donde estaba.
+      guia: (c, dura) => { const q = dura - c, k = conBandeja(c, dura), [w] = vuelta(c - 3, 17, dura - 6), a = entre(1, 1.9, 5, 5.9, w), b = entre(8, 8.9, 12, 12.9, w), corto = dura < 9 ? 0 : 1, baja = (seno(TE.toma - 0.7, TE.toma + 0.9, c) + seno(TE.deja - 1.5, TE.deja + 0.4, q)) * corto, v = (entre(0.1, TE.toma - 0.2, TE.toma + 0.7, TE.toma + 2.1, c) + entre(0.2, TE.deja - 0.9, TE.deja, TE.deja + 1.4, q)) * corto; return { manos: [capas([V.caja, k]), capas([V.caja, k])], rumbo: -1.5 * v, prepara: 0.8 * baja, baja: 0.5 * baja + 0.12 * (a + b), gira: 0.34 * (b - a), mece: 0.2 * sin(c * 0.5) }; },
       camisita: (c, dura) => { const [w] = vuelta(c, 11, dura), si = w > 1 && w < 2.86, k = entre(0.5, 1, 3, 3.6, w); return { manos: [capas([V.sube, k]), capas([V.sube, k])], brinca: si ? ((w - 1) % 0.62) / 0.62 : 0, prepara: seno(0.55, 1.05, w), mece: 0.3 * sin(c * 0.8) }; },
       chiquitin: (c, dura) => { const [w] = vuelta(c + 4, 13, dura + 4), k = entre(0.6, 1.1, 3.8, 4.5, w); return { saluda: k, brazo: 1, ladea: 0.08 * k, mece: 0.3 * sin(c * 0.7 + 2) }; },
     },
   },
+  // Sentados en la manta: descansan, el cuento y la noche (tres-noche.js). El chiquitín duerme con la cabeza en su almohada.
+  ...deNoche({
+    estan: { guia: [21.75, 13.2, 0], camisita: [18.4, 15.15, 0.12], chiquitin: [25.15, 15, -0.1] }, asiento: { guia: [22, NIDO + 0.1, 12.9], camisita: [18.75, NIDO + 0.1, 14.8], chiquitin: [25, NIDO + 0.1, 14.7] }, cama: [23.55, NIDO + 0.1, 14.5],
+  }),
   // 7:30, el camino: los tres saludan a «Tú», con el chiquitín a hombros. Dónde se paran lo dice `saludar`.
   saludan: {
     talla: 'arriba',

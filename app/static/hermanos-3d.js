@@ -14,14 +14,31 @@ const RATOS = [
   ['comen', 12.25, 13.25, ['tortillas', 'salida', 'siesta', 'ss-silencio']],
 ];
 const MOJA = /^(llovizna|lluvia|aguacero)$/;
-/** Los ratos de ese día, como los pide el valle: `[[cuál, desde, hasta]…]`. @param {any} C `window.libroCielo` @param {string} f @param {{ cumple?: boolean, carta?: number }} [hoy]
+/** El día antes. @param {string} f */
+const ayer = (f) => new Date(Date.parse(`${f}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+/** Hasta qué hora de la madrugada siguen despiertos la noche que empieza en `f`: con los cohetes de Nochebuena y de fin de año, hasta que acaban; con las Gemínidas, hasta que vuelven. 0, a dormir.
+ * @param {any} C @param {string} f @param {string} sigue el día después */
+const desvelo = (C, f, sigue) => (C.cohetes(f, 23.9) ? 0.75 : C.geminidas(f, 23.9) && C.geminidas(sigue, 4) ? 5.1 : 0);
+/** Los ratos de ese día, de las cero a las veinticuatro, como los pide el valle: `[[cuál, desde, hasta]…]`. Los que salen de su nieve y, lo demás, en la manta: descansan, el cuento y a dormir. Si llueve, el cuento es en la tarde,
+ * bajo el paraguas. @param {any} C `window.libroCielo` @param {string} f @param {{ cumple?: boolean, carta?: number }} [hoy]
  * @returns {[string, number, number][]} */
 export function ratosDe(C, f, hoy = {}) {
-  const cabe = (a, b, momentos) => {
-    for (let h = a - 0.05; h < b + 0.1; h += 0.25) if (!momentos.includes(momentoEn(C, f, h, hoy)) || MOJA.test(C.tiempo(f, h).estado)) return false;
+  const mojado = (/** @type {number} */ h) => MOJA.test(C.tiempo(f, h).estado), cabe = (/** @type {number} */ a, /** @type {number} */ b, /** @type {string[]} */ momentos) => {
+    for (let h = a - 0.05; h < b + 0.1; h += 0.25) if (!momentos.includes(momentoEn(C, f, h, hoy)) || mojado(h)) return false;
     return true;
   };
-  return RATOS.filter(([, a, b, momentos]) => cabe(a, b, momentos)).map(([r, a, b]) => [r, a, b]);
+  const tarde = desvelo(C, ayer(f), f), vela = desvelo(C, f, new Date(Date.parse(`${f}T12:00:00Z`) + 864e5).toISOString().slice(0, 10)), l = /** @type {[string, number, number][]} */ ([]);
+  if (tarde) l.push(['descansan', 0, tarde], ['duermen', tarde, tarde + 0.4]);
+  l.push(['despiertan', tarde ? tarde + 0.4 : 0, 7.05]);
+  const salen = /** @type {[string, number, number][]} */ (RATOS.filter(([, a, b, momentos]) => cabe(a, b, momentos)).map(([r, a, b]) => [r, a, b])), moja = mojado(15) || mojado(16.2);
+  for (const r of /** @type {[string, number, number][]} */ ([...salen, ...(moja ? [['cuento', 15.4, 16.7]] : []), vela ? ['descansan', 20.5, 24] : moja ? ['duermen', 20.5, 24] : ['cuento', 19.5, 20.5]])) {
+    // Lo que sobra entre un rato y otro, sentados en su manta.
+    const antes = l[l.length - 1], junto = /^(cuento|duermen|descansan)$/.test(r[0]), a = /^(cuento|descansan)$/.test(antes[0]) ? antes[2] : antes[2] + 0.35, b = junto ? r[1] : r[1] - 0.35;
+    if (b - a > 0.4) { if (r[0] === 'descansan') r[1] = a; else l.push(['descansan', a, b]); }
+    l.push(r);
+  }
+  if (!vela && !moja) l.push(['duermen', 20.5, 24]);
+  return l;
 }
 /** Minutos antes de que lleguen en que el pueblo ya se acomoda, para que nadie se cruce con ellos. */
 const ANTES = 2 / 60;

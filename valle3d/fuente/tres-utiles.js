@@ -3,8 +3,9 @@
 import * as T from 'three';
 import { arma, EN_MANO } from './enseres.js';
 import { TOMA as V } from './gestos.js';
-import { bandeja } from './tres-cosas.js';
+import { bandeja, cobija, libroGrande, paraguas } from './tres-cosas.js';
 import { bocado, CARTA, conBandeja, delPan, lectura, MESA, MUERDE, PAN, pisoAbajo, PUESTOS, RATOS } from './tres-lugares.js';
+import { cama, libro } from './tres-noche.js';
 import { mezcla, Modelo, paso } from './util.js';
 
 const { PI, max, sin } = Math, P1 = new T.Vector3(), Q1 = new T.Quaternion(), S1 = new T.Vector3(), M1 = new T.Matrix4(), ARRIBA = new T.Vector3(0, 1, 0);
@@ -42,6 +43,11 @@ export function utiles(quien, vecino) {
   carta.scale.setScalar(0.0355);
   te.scale.setScalar(0.92);
   G.add(te);
+  // ── La noche ── El libro, la cobija y, si llueve, el paraguas.
+  const cuento = libroGrande(), sombrilla = paraguas(), [ax, ay, az] = PUESTOS.almohada, manto = cobija(te.children[0].material, { doblada: [ax, ay + 0.5, az], echada: [RATOS.duermen.cama[0] + 0.42, ay + 0.02, RATOS.duermen.cama[2]], largo: 2.2, alto: 2.2, ancho: 1.3 });
+  cuento.grupo.scale.setScalar(0.054);
+  sombrilla.grupo.position.set(...PUESTOS.paraguas.slice(0, 3));
+  G.add(cuento.grupo, manto.malla, sombrilla.grupo);
   const enManos = new T.Group(), elLapiz = hecho(lapiz);
   let puesto = false;
   const viste = () => { if (puesto) return; puesto = true; quien('guia').da(1, enManos, V.caja); quien('guia').da(0, elLapiz, V.senala); };
@@ -94,10 +100,26 @@ export function utiles(quien, vecino) {
     carta.quaternion.copy(A1[1]);
     hoja.position.y = 6.6 * l.abierta;
   }
+  // Cerrado y parado, con la pasta de adelante a la vista y el lomo a la izquierda.
+  const Q3 = new T.Quaternion(), PARADO = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, 0, -1), new T.Vector3(1, 0, 0), new T.Vector3(0, -1, 0)));
+  /** El libro: recostado en el poste de la tablita o en las patitas del guía, inclinado hacia él; para enseñarles el dibujo lo voltea hacia afuera. */
+  function mueveLibro({ mano: k, abre, muestra }) {
+    const [x, y, z, r] = PUESTOS.libro, o = cuento.grupo;
+    cuento.mueve(abre);
+    o.position.set(x, y, z);
+    o.quaternion.setFromEuler(E1.set(-0.24, r, 0, 'YXZ')).multiply(PARADO);
+    if (k <= 0) return;
+    const s = quien('guia'), g = s.obj.rotation.y;
+    mano(s, 0, D).add(mano(s, 1, A)).multiplyScalar(0.5);
+    D.x += 0.16 * sin(g); D.z += 0.16 * Math.cos(g); D.y += 0.16 - 0.1 * muestra;
+    Q3.setFromEuler(E1.set(mezcla(-0.5, 0.95, muestra), g, 0, 'YXZ'));
+    o.position.lerp(D, k); o.position.y += 0.5 * sin(PI * k);
+    o.quaternion.slerp(Q3, k);
+  }
   return {
     grupo: G,
-    /** @param {(q: string) => { rato: string, c: number, dura: number } | null} en en qué rato va cada uno y cuánto lleva @param {{ reparto: any, carta: any, seg: number }} hoy */
-    mueve(en, { seg, reparto, carta: c }) {
+    /** @param {(q: string) => { rato: string, c: number, dura: number } | null} en en qué rato va cada uno y cuánto lleva @param {{ reparto: any, carta: any, seg: number, moja: number }} hoy `moja`, cuánto llueve */
+    mueve(en, { seg, reparto, carta: c, moja }) {
       const g = en('guia'), k = en('chiquitin'), m = en('camisita');
       if (reparto || g?.rato === 'escuela') viste();
       const saca = g?.rato === 'escuela' ? RATOS.escuela.hace.guia(g.c, g.dura).lapiz : 0;
@@ -123,7 +145,10 @@ export function utiles(quien, vecino) {
         paquete.scale.setScalar(L * max(0.01, e));
       }
       mueveCarta(c, seg);
-      // El té: en la manta y, en casa, en las manos del guía.
+      mueveLibro(g ? libro(g.rato, g.c, g.dura) : libro('', 0, 0));
+      manto.mueve(k ? cama(k.rato, k.c, k.dura).tapa : 0);
+      sombrilla.mueve(moja);
+      // El té: debajo de la tablita y, en casa, en las manos del guía.
       const lleva = g?.rato === 'arriba' ? conBandeja(g.c, g.dura) : 0, [bx, by, bz, br] = PUESTOS.bandeja;
       te.position.set(bx, by, bz);
       te.rotation.y = br;

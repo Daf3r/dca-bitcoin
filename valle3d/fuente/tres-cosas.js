@@ -1,6 +1,7 @@
 // (671) Las cosas de los tres hermanos: su nieve, la trampilla y la bodega del atajo, la manta, la tablita que dice dónde andan y lo que usan en cada rato. Cada pieza se
 // dibuja en el `Modelo` que se le da, en metros, para que lo que se queda quieto salga en una sola malla. Aquí no se decide dónde va nada: eso es de `tres-lugares.js`.
 import * as T from 'three';
+import { arma } from './enseres.js';
 import { altura, lejosDelCamino } from './terreno.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
@@ -287,3 +288,88 @@ export const NIEVE = [
   { en: 2, p: [-15, 43, -4], sale: 0.3, va: [-54, 20, 22], hace: (m) => m.pon(terron(6, 5, [0.7, 1]), '#f7fbff', { rz: 0.4 }).pon(terron(3, 2, [0.8, 1]), '#ffffff', { x: -5.5, y: -3, z: 5 }).pon(terron(2, 8, [0.8, 1]), '#ffffff', { x: 5, y: 1.5, z: 9 }) },
   { en: 1, p: [0, 0, 0], sale: 0.36, va: [16, 8, 40], hace: (m) => { for (const [x, y, z, r, n] of [[21, 33.5, 3, 4.6, 1], [26, 29.5, 0, 3.2, 2], [17, 32, 10, 2.4, 3], [-22, 33, 2, 3.6, 4], [-27, 28.5, 3, 2.4, 5], [-17.5, 32, 9, 2, 6]]) m.pon(terron(r, n, [0.7, 1]), n % 2 ? '#f7fbff' : '#ffffff', { x, y, z }); } },
 ];
+
+// ── Para la noche (676) ──
+/** La almohada, un poco hundida. */
+export const almohada = (m, a = 0.95, f = 1.12) => m.pon(new T.SphereGeometry(1, 26, 14), '#fff6e2', { y: 0.27, sx: a, sy: 0.3, sz: f }).pon(new T.TorusGeometry(1, 0.045, 6, 34), '#d9573a', { y: 0.27, rx: PI / 2, sx: a, sy: f });
+/** El libro de cuentos, abierto y en medidas de oso: sus dos pastas, las hojas y un dibujo. `mueve(k)` lo abre (1) o lo cierra (0). */
+export function libroGrande() {
+  const G = new T.Group(), lomo = new Modelo().bloque(2.6, 2.2, 31.4, '#6b2029', { y: -0.4, r: 0.8 });
+  const lados = [-1, 1].map((l) => {
+    const m = new Modelo(), x = 12 * l;
+    m.bloque(24, 1.4, 31, '#8f2f3a', { x, r: 0.6 }).bloque(22.2, 2.8, 28.6, '#fff8e8', { x: x - 0.4 * l, y: 1.9, r: 0.8 });
+    m.sin(() => {
+      for (let i = 0; i < 6; i++) if (l > 0 || i > 3) m.caja(16 - (i % 3) * 2.4, 0.2, 1.1, '#9a8a78', { x: x - 0.4 * l, y: 3.35, z: -9.6 + i * 4 });
+      // El dibujo: su montaña, con el sol.
+      if (l < 0) m.caja(17, 0.2, 12, '#a9dcea', { x: x + 0.4, y: 3.35, z: -5.6 }).pon(new T.ShapeGeometry(new T.Shape([[-7.5, 0], [-1, 8.4], [1.4, 6.4], [7.5, 0]].map((q) => new T.Vector2(...q)))), '#7f94a6', { x: x + 0.4, y: 3.5, z: -0.6, rx: -PI / 2 }).pon(new T.ShapeGeometry(new T.Shape([[-3, 5.8], [-1, 8.4], [1.4, 6.4], [2.8, 4.9], [0.6, 5.4], [-0.9, 4.6]].map((q) => new T.Vector2(...q)))), '#ffffff', { x: x + 0.4, y: 3.54, z: -0.6, rx: -PI / 2 }).cil(1.5, 1.5, 0.1, '#ffc53a', { x: x + 6, y: 3.5, z: -9, n: 14 });
+    });
+    // La pasta: un marco dorado y, en la de adelante, la montaña con su sol.
+    m.sin(() => {
+      for (const [w, f, dx, dz] of [[19, 0.7, 0, -13], [19, 0.7, 0, 13], [0.7, 26.7, -9.2, 0], [0.7, 26.7, 9.2, 0]]) m.caja(w, 0.3, f, '#e8b445', { x: x + dx, y: -0.72, z: dz });
+      if (l < 0) m.en({ x, y: -0.86, rx: PI / 2 }, () => m.pon(new T.ShapeGeometry(new T.Shape([[-7, -6], [-1.4, 4.6], [0.8, 1.8], [2.2, 3.4], [7, -6]].map((q) => new T.Vector2(...q)))), '#e8b445').pon(new T.CircleGeometry(1.7, 16), '#e8b445', { x: 4.4, y: 6.6 }));
+    });
+    const o = new T.Group();
+    o.add(arma(m));
+    G.add(o);
+    return o;
+  });
+  G.add(arma(lomo));
+  return { grupo: G, mueve(k) { lados.forEach((o, i) => { o.rotation.z = (i ? 1 : -1) * mezcla(1.5, 0.14, k); }); } };
+}
+/** Las rayas de la cobija, y sus tres maneras de estar: doblada sobre la almohada (0), extendida en el aire detrás de él (1) y encima del chiquitín (2). `mueve(k)`, de 0 a 2. Es una sola malla que se mueve. */
+const RAYAS = ['#2f7f8c', '#f3dcb4', '#c2453a', '#f3dcb4', '#f0a23a', '#f3dcb4', '#7a4a6a', '#f3dcb4', '#2f7f8c'];
+/** @param {T.Material} material @param {{ doblada: number[], echada: number[], largo: number, alto: number, ancho: number }} op dónde queda, [x, y, z], y lo que tapa: de los pies al pecho, hasta qué altura y a cuánto de cada lado */
+export function cobija(material, { doblada, echada: [ex, ey, ez], largo, alto, ancho }) {
+  const A = 36, B = 40, n = (A + 1) * (B + 1), P = new Float32Array(n * 6), C = new Float32Array(n * 6), I = [], c = new T.Color();
+  // Doblada: siete capas, una encima de otra.
+  const plegada = (u, v) => { const K = 7, w = v * K, i = min(K - 1, Math.floor(w)), f = w - i, lado = i % 2 ? 1 - f : f, vira = 1 - (2 * abs(f - 0.5)) ** 6; return [doblada[0] + (u - 0.5) * 1.5, doblada[1] + 0.05 + i * 0.075 + 0.075 * f * (1 - vira), doblada[2] + (lado - 0.5) * 0.95 * (1 + 0.02 * i)]; };
+  // Encima: sigue el bulto del cuerpo, cae a los lados hasta el suelo y por las patitas se cierra.
+  const tapa = (u, v) => {
+    const q = 1 - u, k = mezcla(1, 0.92, paso(0.2, 0.8, q)) * sqrt(max(0, 1 - max(0, (min(0.985, q) - 0.82) / 0.18) ** 2.6)), a = (v - 0.5) * 4.1, w = tope(a, -1.5, 1.5), b = min(1, abs(a) / 1.5), y = max(0.035, (1 - abs(sin(w)) ** 3.2) ** 0.55 * alto * k), z = sign(a) * abs(sin(w)) ** 0.9 * ancho * mezcla(0.9, 1, k) + sign(a) * max(0, abs(a) - 1.5) * 0.7;
+    return [ex + (u - 0.5) * largo, ey + y + 0.03 * sin(q * 21 + v * 9) * b, ez + z + 0.06 * b * sin(q * 17)];
+  };
+  // En el aire: colgando de su orilla de arriba, que es la que le cae por delante.
+  const colgada = (u, v) => [ex + 0.35 + (u - 0.5) * largo, ey + 0.35 + 3 * v, ez - 1.65 + 0.16 * sin(u * 11 + v * 2) * (0.4 + v) - 0.35 * v];
+  const D = [], E = [], F = [];
+  for (let i = 0; i <= A; i++) for (let j = 0; j <= B; j++) {
+    const u = i / A, v = j / B, k = i * (B + 1) + j;
+    D.push(plegada(u, v)); E.push(tapa(u, v)); F.push(colgada(u, v));
+    c.set(i === A ? '#fff6e2' : RAYAS[min(RAYAS.length - 1, Math.floor(u * RAYAS.length))]).toArray(C, k * 3); c.toArray(C, (n + k) * 3);
+    if (i < A && j < B) { const b = k + B + 1; I.push(k, k + 1, b, k + 1, b + 1, b, n + k, n + b, n + k + 1, n + k + 1, n + b, n + b + 1); }
+  }
+  const g = new T.BufferGeometry(), p = new T.BufferAttribute(P, 3);
+  g.setAttribute('position', p); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setIndex(I);
+  g.addGroup(0, Infinity, 0); // cambia mientras se dobla: nadie la junta con otras
+  const o = new T.Mesh(g, material);
+  o.castShadow = o.receiveShadow = true;
+  o.frustumCulled = false;
+  let va = -1;
+  return {
+    malla: o,
+    mueve(k) {
+      if (abs(k - va) < 1e-4) return;
+      va = k;
+      const echa = k > 1, e = paso(0, 1, echa ? k - 1 : k);
+      for (let i = 0; i < n; i++) {
+        const v = (i % (B + 1)) / B, a = echa ? F[i] : D[i], b = echa ? E[i] : F[i];
+        // Al extenderla, primero sube y luego se abre; al echársela, la orilla de adelante le pasa por encima.
+        const w = echa ? e : tope(e * 1.35 - 0.35 * v), y = mezcla(a[1], b[1], w) + (echa ? 1.7 * v * sin(PI * e) : 0.7 * sin(PI * w));
+        P[i * 3] = P[(n + i) * 3] = mezcla(a[0], b[0], w); P[i * 3 + 1] = P[(n + i) * 3 + 1] = y; P[i * 3 + 2] = P[(n + i) * 3 + 2] = mezcla(a[2], b[2], w);
+      }
+      p.needsUpdate = true;
+      g.computeVertexNormals();
+    },
+  };
+}
+
+/** El paraguas grande de los días de lluvia: el palo sale de la nieve, y arriba se abre. `mueve(k)`, de 0 (guardado) a 1 (abierto). `r`, lo que tapa; `h`, a qué altura queda la orilla. */
+export function paraguas(r = 4.4, h = 6.7) {
+  const G = new T.Group(), N = 10, sube = 1.75, palo = arma(new Modelo().cil(0.1, 0.12, h + sube, '#e9d9bd', { y: (h + sube) / 2, n: 10 }).esfera(0.24, '#ffe0a0', { y: h + sube + 0.2, n: 12 })), m = new Modelo();
+  // Diez gajos con su comba, contados desde la punta; la orilla hace ondas.
+  const gajo = (i) => lamina(5, 6, (u, v) => { const a = ((i + u) / N) * 2 * PI, q = v * r * (1 - 0.055 * (1 - (2 * abs(u - 0.5)) ** 2) * v), y = -sube * (0.35 * v + 0.65 * v * v) - 0.16 * v * v * (1 - (2 * abs(u - 0.5)) ** 2); return [sin(a) * q, y, cos(a) * q]; });
+  for (let i = 0; i < N; i++) m.pon(gajo(i), i % 2 ? '#fff4dc' : '#d9573a');
+  const tela = arma(m);
+  tela.position.y = h + sube;
+  G.add(palo, tela);
+  return { grupo: G, mueve(k) { const p = paso(0, 0.5, k), a = paso(0.45, 1, k); G.visible = k > 0.01; palo.scale.y = max(0.01, p); tela.position.y = (h + sube) * p; tela.scale.set(mezcla(0.08, 1, a) * p, mezcla(2, 1, a) * max(0.01, p), mezcla(0.08, 1, a) * p); } };
+}
