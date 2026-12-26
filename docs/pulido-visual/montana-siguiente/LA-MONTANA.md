@@ -579,6 +579,18 @@ Hacen falta diez mapas de diez millones para llegar a un bitcoin. El orden alter
 ## 13. Las islas del cielo
 **Decidido por el dueño el 25 de diciembre de 2026: «Seguir con la A».** La B se guarda sin borrarla (`m-cielo-b`, `montes/cielo-b.js` y `montes/cielo-piezas.js`).
 
+### Cerradas el 25 de diciembre de 2026: lo que le falta a su lote
+La montaña, el pueblo, la ropa, las seis fiestas, la lluvia y la orilla están aprobados como boceto (`fbbc3dca`). Se construye con `m-puerto`. **No se abre su lote hasta que el dueño lo diga.** Entonces falta:
+- **Pasar las piezas a `valle3d/fuente`**, con el interruptor de mundos del reino. Aquí son parches de texto sobre la fuente de un `main` anterior: lo que vale es la pieza, no el parche.
+- **La canasta por dentro**, para el paseo en globo (`en-cabina.js`, `ultimo-viaje.js`).
+- **Un vecino que reciba el regalo** que baja del barco en Navidad.
+- **Las casas de quienes llegan con las etapas**, y las obras de cada seis paradas, con la piel del puerto.
+- **Las seis paradas propias y los dos hitos** (abajo, en «La orilla en las islas»), con **su propia lista de lugares, contada desde el turno en que se llega a este mapa**.
+- **Las fotos**: postales, retratos y lugares de este mapa, y las etapas, el álbum y las tarjetas que enseñan la montaña.
+- **El dibujo de respaldo**, según se decida para el reino.
+- **Los osos de la orilla bajo la lluvia**: hoy tampoco se cubren.
+- **Probar**: la fluidez con tarjeta gráfica, un iPhone, la tele, «Esenciales» y «Ninguno», y la maqueta por los doce lados.
+
 ### La mitad de abajo: el puerto del cielo
 Se construye con `m-puerto`, que es `m-cielo-a` más `montes/cielo-a-puerto.js` (el pueblo) y `montes/cielo-a-ropa.js` (la ropa). Fotos: `pagina/img/puerto*.webp`. La planta es la de hoy: las mismas casas, puertas, colores y vecinos.
 
@@ -914,3 +926,46 @@ Las otras cinco fiestas, a 1920: de 215 a 239 llamadas. La tarde de lluvia, 236.
 
 ### Sin comprobar
 La fluidez con tarjeta gráfica, un iPhone, la tele y la noche entera en movimiento (solo se miraron ocho cuadros de las telas de agosto). El apagón no se miró en imagen: sale de leer el código. Los doce muebles se vieron en la lámina, no dentro de cada guion: al construirlos hay que mirar que ningún oso quede encima.
+
+## 15. El volcán y el pueblo de teja
+**Primera entrega, 26 de diciembre de 2026: solo la composición, en dos versiones. Falta que el dueño escoja.** Son bloques: sin pueblo nuevo, sin fiestas y sin paradas. Se construyen con `m-volcan-a` y `m-volcan-b` (`volcan.mjs`, `montes/volcan-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/v-*.webp`.
+
+- **A, el volcán que rebosa.** En vez de lava, agua: el cráter está abierto por delante, la laguna turquesa baja en nueve pozas y el camino sube por la pared de adentro. No lleva túnel, porque no le hace falta. Campamentos: el portal del beneficio con su patio de secado (100 mil), los baños de la laguna con muelle y botes (un millón) y el mirador del borde (diez millones).
+- **B, el volcán que florece.** En vez de humo, un bosque de maquilishuats en el cráter, y tres ríos de flores por donde bajaba la lava. El camino zigzaguea entre el cafetal, cruza un tubo de lava de nueve metros y llega por el borde. Campamentos: el patio de secado (100 mil), el cafetín de la boca de lava (un millón) y el balcón del borde (diez millones).
+
+| | Hoy | A, el que rebosa | B, el que florece |
+|---|---|---|---|
+| Camino | 178 m, la de hoy pulida | 270 m | 296 m, con 9 m de tubo |
+| Cara de «Tú» entera, monitor / teléfono | 100 / 100 %, la pulida | 97 / 97 % | 99 / 99 % |
+| Campamentos y meta, de 8 puntos del cuerpo a la vista (monitor) | | 8, 8 y 7 | 8, 8 y 8 |
+| Lo más empinado | | 41° | 42° |
+| Llamadas a 1920, día / noche | 238 / 242 | 233 / 237 | 233 / 237 |
+| Triángulos a 1920, día (miles) | 3768 | 3755 | 3767 |
+| Llamadas en el teléfono, día / noche | 211 / 218 | 203 / 213 | 202 / 212 |
+| Triángulos en el teléfono, día (miles) | 3316 | 3295 | 3289 |
+
+En la B, el tubo cumple la regla de las puertas (`ocultos`): ningún saldo deja a «Tú» adentro.
+
+### Lo que le critico a cada una
+- **A.** En negro es un cono cortado cualquiera: sin el turquesa no se reconoce. Es la que más roca enseña, aunque pintada en capas y con musgo. Las pozas de los lados todavía parecen platos y sus hilos de agua se abren demasiado. La cascada es azul y las pozas son turquesa. De noche es la más bonita: el agua queda encendida.
+- **B.** Si después viene la ceiba, son dos mapas con copa arriba: aquí tiene que leerse siempre como bosque, con varios troncos. El zigzag del frente recuerda al de hoy. El cafetín se ve chico en el teléfono. De noche el bosque se apaga. El labio de la boca de lava termina en dos picos, abajo, que hay que enterrar.
+- **Las dos.** La bandera de 100 mil no va contra el cielo: está al pie de las terrazas y el cafetal le queda detrás. Las otras dos, sí. El pueblo sigue siendo el de hoy.
+
+**Elegiría la B.** Se reconoce de lejos y también en negro, tiene poca roca y es de aquí: el maquilishuat es el árbol nacional. De la A le llevaría dos pozas turquesas al pie, donde nace el agua.
+
+**Una pregunta para la segunda vuelta, si gana la B**: el maquilishuat florece de verdad en la época seca. Propongo que el cráter esté rosado todo el año, porque es lo que hace reconocible al mapa, y que de febrero a abril caigan más pétalos y lleguen a la plaza.
+
+### Lo que le falta al pueblo de teja para ser de un volcán cafetalero
+No se rehace. Le falta:
+- **Un patio de secado** junto a la plaza, con el café en cuadros y alguien que lo rastrilla.
+- **Pilas y pozas**: la fuente de hoy, alimentada por un canal que baja del volcán, y un lavadero con techo.
+- **Portales**: un corredor de columnas que una las casas de la plaza, para la sombra y la lluvia.
+- **El beneficio**, con sus sacos, sus zarandas y su balanza, en vez de una casa cualquiera.
+- **Piedra de lava** en los zócalos, las gradas y los muros bajos.
+- **Un maquilishuat en la plaza**, si gana la B; si gana la A, una poza de baños en la orilla.
+
+### Lo que se midió y lo que no
+- El globo de los paseos chocaba con la bandera y pasaba a un metro del portal: se corrió la bandera y su vuelta se abre hacia el pueblo. Ahora le quedan 7 m o más.
+- **A las cabinas del teleférico les quedan 10 cm sobre el suelo** en un punto (hoy, 40 cm): hay que levantar el cable en la segunda vuelta.
+- «Tú» se miró de cerca en seis alturas, y el agua y los pétalos en una tira de cuatro cuadros.
+- **Sin comprobar**: dentro de la app, la lluvia, la fluidez, un iPhone y la tele.

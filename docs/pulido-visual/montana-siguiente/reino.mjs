@@ -1,7 +1,7 @@
 // El reino en la página: escribe en pagina/index.html el reino, sus fiestas, las islas y los mapas que siguen. `node reino.mjs`. Las cifras salen de corre.mjs, bocetos.mjs (MIDE=1) y medir-tu.mjs, y están en reino.json.
 import { readFile, writeFile } from 'node:fs/promises';
 const P = new URL('pagina/index.html', import.meta.url), c = JSON.parse(await readFile(new URL('reino.json', import.meta.url), 'utf8'));
-const foto = (k, w, h, alt, pie = '', clase = '') => `<figure${clase ? ` class="${clase}"` : ''}><div class="foto"><img src="img/${/^([fi]-|puerto|islas-)/.test(k) ? k : `r-b-${k}`}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
+const foto = (k, w, h, alt, pie = '', clase = '') => `<figure${clase ? ` class="${clase}"` : ''}><div class="foto"><img src="img/${/^([fiv]-|puerto|islas-)/.test(k) ? k : `r-b-${k}`}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
 const PASOS = [[12, 'Por el prado'], [30, 'Adentro de la primera puerta'], [45, 'La primera vuelta'], [60, 'La subida al arco'], [75, 'Rumbo a la capital'], [90, 'Junto a la torre de los libros']];
 const mil = (n) => n.toLocaleString('es-SV', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fila = (n, q, f = (x) => x) => `<tr><th scope="row">${n}</th>${['1920', '390'].flatMap((t) => [`<td>${f(c.hoy[t][q])}</td>`, `<td>${f(c.reino[t][q])}</td>`]).join('')}</tr>`;
@@ -75,12 +75,25 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
   <div class="nueve"><h3>La primera vuelta y la de ahora</h3><div class="compara"><img src="img/i-a.webp" width="1920" height="1080" loading="lazy" alt="La primera versión de las islas"><img class="des" src="img/i-a3.webp" width="1920" height="1080" loading="lazy" alt="Las islas de ahora, con velas"><i></i><span>Antes</span><span>Ahora</span><input type="range" min="0" max="100" value="50" aria-label="Mueve para comparar la primera versión de las islas con la de ahora"></div>
   <div class="critica"><article><h4>Lo que gana</h4><p>De lejos se entiende que se mueve con el viento, y en negro ya no parece un hongo.</p><p>La bandera del millón va sola en la popa, la cascada sale de un arroyo de la cubierta y dos globos suben al islote de los tres amigos.</p><p>Viven cinco vecinos arriba. En un día corriente pesa un poco menos que el valle de hoy, y en Nochebuena casi lo mismo: 264 dibujos contra 261, de 320.</p></article><article><h4>Lo que todavía no me convence</h4><p>En ventanas bajas, la tarjeta del saldo tapa el globo del barco. En el teléfono el barco no sale.</p><p>Faltan las casas de quienes llegan con las etapas. Y por comprobar: la fluidez, un iPhone y la tele.</p></article></div></div>
 </div></section>
+<section id="volcan" class="claro"><div class="ancha">
+  <div class="pre"><h2>La tercera: el volcán. Dos versiones para elegir</h2>
+  <p class="lead">Un volcán dormido, en tierra de café. Son bocetos, y solo de la montaña: el pueblo de abajo es el de hoy, sin tocar. El saldo de las fotos es de ejemplo.</p></div>
+  ${[['a', 'A. El volcán que rebosa', 'En vez de lava, agua. La laguna turquesa del cráter baja en nueve pozas, y el camino sube por la pared de adentro, siempre a la vista.', 'el volcán abierto, con la laguna turquesa que baja en pozas'],
+     ['b', 'B. El volcán que florece', 'En vez de humo, flores. En el cráter creció un bosque de maquilishuats, y los pétalos bajan por donde bajaba la lava. El camino cruza un tubo de lava corto.', 'el volcán cubierto de café, con un bosque rosado en el cráter y tres ríos de flores']]
+    .map(([k, n, q, alt]) => `<div class="nueve"><h3>${n}</h3><p class="mut">${q}</p>
+  <div class="reino-dia">${foto(`v-${k}`, 1920, 1080, `De día en un monitor de 1920: ${alt}`, 'De día, en tu monitor')}${foto(`v-${k}-tel`, 780, 1688, `De día en un teléfono: ${alt}`, 'En el teléfono', 'tel')}</div>
+  <div class="reino-dia">${foto(`v-${k}-noche`, 1920, 1080, `De noche en un monitor de 1920: ${alt}`, 'De noche')}${foto(`v-${k}-tel-noche`, 780, 1688, `De noche en un teléfono: ${alt}`, 'De noche, en el teléfono', 'tel')}</div>
+  ${foto(`v-${k}-cerca`, 1600, 900, `De cerca: ${alt}`, k === 'a' ? 'De cerca. Los baños de la laguna son el campamento del millón, y el mirador del borde, el de 10 millones' : 'De cerca. El cafetín de la boca de lava es el campamento del millón, y el balcón del borde, el de 10 millones', 'entera')}</div>`).join('\n  ')}
+  <div class="nueve"><h3>En negro</h3>${foto('v-contorno', 1600, 271, 'El contorno de las dos versiones: a la izquierda, un cono cortado; a la derecha, el cono con el bosque encima', 'A la izquierda, la A; a la derecha, la B', 'entera')}</div>
+  <div class="nueve"><div class="critica"><article><h4>Lo que le critico a la A</h4><p>En negro es un cono cualquiera: sin el turquesa no se reconoce.</p><p>Es la que más roca enseña, y las pozas de los lados todavía parecen platos.</p><p>De noche gana ella: el agua queda encendida.</p></article><article><h4>Lo que le critico a la B</h4><p>Con otro árbol grande después, se puede parecer a la ceiba. Tendría que verse siempre como bosque.</p><p>El zigzag del frente recuerda al de hoy, y el cafetín se ve chico.</p><p>De noche el bosque se apaga: le faltan luces entre las ramas.</p></article></div></div>
+  <div class="nueve"><h3>Yo elegiría la B</h3><p>Se reconoce de lejos, hasta en negro, y es de aquí: el maquilishuat es el árbol nacional. De la A le pondría dos pozas turquesas al pie, donde nace el agua. Las dos pesan lo mismo que el valle de hoy.</p></div>
+</div></section>
 <section id="siguen"><div class="ancha">
   <div class="pre"><h2>Los mapas que siguen</h2><p class="lead">Este es el orden aprobado. Hacen falta diez para llegar a un bitcoin. Del tercero en adelante todavía les falta lo que el reino ya tiene: pueblo, campamentos y vecinos propios.</p></div>
   <ol class="mapas">${[
     ['r-b-dia', 'El reino', 'En obra.'],
     ['puerto', 'Las islas del cielo', 'En boceto: es la de aquí arriba.'],
-    ['m-piedra', 'El volcán y el pueblo de teja', 'Vuelve el pueblo de hoy, en tierra de café, con baños en las pozas.'],
+    ['m-piedra', 'El volcán y el pueblo de teja', 'Se está escogiendo entre dos versiones, aquí arriba. Esta foto es la primera idea.'],
     ['m-ceiba', 'La ceiba', 'El pueblo vive en las ramas y el camino le da la vuelta al tronco.'],
     ['m-ola', 'La ola', 'Un puerto que se heló en plena tormenta, con casas hechas de barcos.'],
     ['m-pinar', 'Los pinares', 'La montaña se queda; le falta una aldea colgada y luz de noche.'],
@@ -92,6 +105,7 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
   <p class="mut">Descartaría el río que sube, porque se ven piedras apiladas y su idea pasa a las islas, y el gran cuerno, que en negro es casi la montaña de hoy.</p>
 </div></section>`;
 let t = await readFile(P, 'utf8');
+t = t.replace('<a href="#islas">Las islas</a><a href="#siguen">', '<a href="#islas">Las islas</a><a href="#volcan">El volcán</a><a href="#siguen">');
 const a = '<!--reino-->', b = '<!--/reino-->';
 if (!t.includes(a)) t = t.replace('<!--primera-->', `${a}\n${b}\n\n<!--primera-->`).replace('<a href="#primera">La primera</a>', '<a href="#reino">El reino</a><a href="#fiestas">Sus fiestas</a><a href="#islas">Las islas</a><a href="#siguen">Los que siguen</a><a href="#primera">Los borradores</a>')
   .replace('<h2>¿Y si la primera se rediseña entera?</h2>', '<h2>Los cuatro borradores de antes del reino</h2>')

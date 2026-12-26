@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { CONTORNOS } from './contornos.mjs';
 import { orillaDelPuerto } from './puerto-orilla.mjs';
+import { volcanes } from './volcan.mjs';
 
 /** Los guiones y los sitios de los vecinos tal como quedaron en la app con el lote 20: se leen de su commit, porque esta rama guarda el valle de antes, sobre el que se cosen los bocetos. */
 const EN_LA_APP = 'bffebb8e', deLaApp = (f) => () => execFileSync('git', ['show', `${EN_LA_APP}:valle3d/fuente/${f}`], { cwd: new URL('.', import.meta.url), encoding: 'utf8', maxBuffer: 1 << 25 });
@@ -455,10 +456,11 @@ export const rioBajo = cinta(`)],
   // El reino: en vez de la cabaña y la torre de troncos, su casa de guardia y su espadaña; y quienes viven ahí, de una pieza.
   V['m-reino'] = PRIMERA('reino', { tele: [50, 32], observatorio: false, piedra: { losa: ['#d8cbb0', '#c7b897', '#e7dcc4'], grada: ['#d3c5a7', '#c2b290'], muro: ['#aba797', '#96968c', '#c2bba6', '#84867f'], bordillo: ['#f6edd8', '#e6d8b8'], canto: { tonos: ['#f6edd8', '#e2d3b2', '#cbbb98'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60 } });
   // Lo que una puerta tapa no cuenta para el saldo: «Tú» lo cruza caminando y ningún saldo lo deja ahí.
-  V['m-reino']['terreno.js'].push((t) => cambia(t, 's = mezcla(p[k] + (k ? 4.5 : 1.5), p[k + 1], v - k);', 's = deVisto(mezcla(visto(p[k] + (k ? 4.5 : 1.5)), visto(p[k + 1]), v - k));').replace('export function enCamino(', `/** Los metros de camino a la vista hasta \`s\`, y al revés. */
+  const PUERTAS = (t) => cambia(t, 's = mezcla(p[k] + (k ? 4.5 : 1.5), p[k + 1], v - k);', 's = deVisto(mezcla(visto(p[k] + (k ? 4.5 : 1.5)), visto(p[k + 1]), v - k));').replace('export function enCamino(', `/** Los metros de camino a la vista hasta \`s\`, y al revés. */
 const visto = (s) => FORMA.ocultos.reduce((q, [a, b]) => q - Math.min(b - a, Math.max(0, s - a)), s), deVisto = (q) => FORMA.ocultos.reduce((s, [a, b]) => (s >= a ? s + b - a : s), q);
 export const OCULTOS = FORMA.ocultos;
-export function enCamino(`));
+export function enCamino(`);
+  V['m-reino']['terreno.js'].push(PUERTAS);
   // Las losas y los barandales no se repiten en el espejo del agua, como lo demás pequeño del valle; la peña y las murallas, sí.
   V['m-reino']['camino.js'].push([/malla\.castShadow = malla\.receiveShadow = true;\n  return \{ malla, vidrio, halos/, 'malla.castShadow = malla.receiveShadow = true; malla.layers.set(1);\n  return { malla, vidrio, halos']);
   V['m-reino']['camino.js'].push((t) => cambia(t, "import { SUYO } from './terreno.js';", "import { PARADAS, SUYO } from './terreno.js';\nimport { estatua, estatuaLigera, pielYLinea } from './osos.js';\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';"),
@@ -511,6 +513,7 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
       (t) => entre(t, '  m.en({ x: c.x + 0.2, y: c.y + 0.14, z: c.z - 0.4, s: 1.12 }, () => cabana(m, v));', '  // 1M: la torre vigía sobre patas.', ''), (t) => entre(t, '  m.en({ x: t.x, y: t.y + 0.14, z: t.z - 0.3, s: 1.08 }, () => {', k === 'a' ? '  llegada(m, v, ha, b, rellanos.cumbre);' : '  // La cumbre: el observatorio.', ''),
       ...(k === 'a' ? [...IZADA, ['  repisa(c, 5.7, 3.9);\n', ''], ['  repisa(t, 3.7, 2.7);\n', ''], (t) => cambia(t, "import { SUYO } from './terreno.js';", "import { SUYO } from './terreno.js';\nimport { estatuaLigera, pielYLinea } from './osos.js';\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';")] : [])],
     'lejania.js': [conNubes[0], [/G\.add\(im, segunda\(\)\);/, 'G.add(im); G.add(nubesPropias()); void segunda;'], ...MAR] });
+  volcanes(V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
   // ── El pueblo de abajo. «a»: el de hoy, con detalles del reino. «b»: vestido entero. Nadie se muda y no falta ningún lugar. ──
   const VALLE = readFileSync(new URL('./montes/reino-valle.js', import.meta.url), 'utf8'), [DETALLES, ENTERO] = VALLE.split('/*VESTIDO*/\n');
   const todosLos = (pares) => (t) => pares.reduce((q, [de, a]) => { if (!q.includes(de)) throw new Error(`reino: no encuentro «${de.slice(0, 80)}»`); return q.replaceAll(de, a); }, t);
