@@ -6,7 +6,7 @@ import { aLienzo, enPlano, F, OJO } from './encuadre.js';
 import { maguey } from './flora.js';
 import { mate } from './materiales.js';
 import { sinMatas } from './monte.js';
-import { ALMENDRO } from './mundo.js';
+import { ALMENDRO, enCampo } from './mundo.js';
 import { follaje, hoja, hojasMate, PUERTAS } from './pueblo.js';
 import { enEscuela, enLosas } from './escuela.js';
 import { estorba } from './teleferico.js';
@@ -278,7 +278,7 @@ export function vegetacion(franjas = 1) {
     piedras[Math.round(px) % 3].push([p.x, altura(p.x, p.z) - 0.25, p.z, s, '#8d8fa6']);
   }
   // Nada alto bajo el cable del teleférico ni delante de sus estaciones, y nada en los claros donde se paran los animales.
-  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
+  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enCampo(x, z, r * s) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
   // Ni delante de la puerta de una casa.

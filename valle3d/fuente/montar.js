@@ -421,7 +421,7 @@ export async function montar(lienzo, op) {
     tiempo.pon(dia.tiempo, FOTO || !cuadro);
     // Las mañanas de faena, quien pesca está en la milpa.
     if (epo.enFaena) delMuelle.visible = true;
-    epo.pon(dia.temporada);
+    epo.pon(dia.temporada, Boolean(dia.circo));
     if (epo.enFaena) delMuelle.visible = false;
     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);

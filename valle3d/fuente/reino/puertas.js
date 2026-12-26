@@ -11,7 +11,8 @@ export function puertaUno([x, z, y, ry]) { // Dos torres redondas y gordas, con 
     // El rastrillo: se recoge en lo alto del arco cuando «Tú» llega.
     REJA.en({ x, y, z, ry }, () => { for (let i = 0; i < 7; i++) REJA.bloque(0.2, 8.2, 0.2, '#5a4a40', { x: -2.4 + i * 0.8, y: 4.2, z: -0.6, r: 0.03 }).pon(new T.ConeGeometry(0.17, 0.5, 5).rotateX(Math.PI), '#d9c79a', { x: -2.4 + i * 0.8, y: 0.05, z: -0.6 }); for (let i = 0; i < 8; i++) REJA.bloque(5.2, 0.18, 0.14, '#6d5a4c', { y: 0.9 + i, z: -0.6, r: 0.03 }); });
     for (const l of [-1, 1]) { S.pon(caraPlana(0.55, 0.8, 1.7, 8), PIEDRAS[1], { x: l * 4.4, y: 0.55, z: 4.4 }); P.torno([[0, 0], [0.5, 0.05], [0.95, 0.5], [1.02, 0.72], [0.9, 0.7], [0, 0.5]], '#5a4a40', { x: l * 4.4, y: 1.35, z: 4.4, n: 12 }); FUEGOS.push(new T.Vector3(l * 4.4, 1.95, 4.4).applyMatrix4(P.m)); }
-    
+    // Los banderines, de argolla a argolla, por debajo del arco. (659) Antes iban de poste a poste, y un poste cruzaba la casa verde.
+    P.tubo([[-2.42, 7.05, -1.35], [-1.2, 6.5, -1.35], [0, 6.32, -1.35], [1.2, 6.5, -1.35], [2.42, 7.05, -1.35]], 0.04, '#7a5a3c', { n: 4, tramos: 12 }); for (let i = 1; i < 10; i++) { const u = i / 5 - 1; P.pon(new T.CircleGeometry(0.29, 3).rotateZ(-Math.PI / 2), ['#d9382f', '#fff3dc', '#2f8a7c', '#f0a216'][i % 4], { x: u * 2.42, y: 6.12 + 0.73 * u * u, z: -1.33, sy: 1.5 }); }
   });
   const c = Math.cos(ry), s = Math.sin(ry); for (const l of [-1, 1]) torre(x + l * 4.75 * c, z - l * 4.75 * s, y - 3.4, y + 9.4, 1.8, { techo: 2, luces: 3, mira: ry, tono: l + 1, ancha: 1.42, bola: false, tejas: TECHOS_DE[0][0] });
   for (const l of [-1, 1]) farolon(x + l * 3.2 * c + 1.5 * s, y + 6.2, z - l * 3.2 * s + 1.5 * c, 0.34);

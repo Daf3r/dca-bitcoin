@@ -3,6 +3,7 @@ import * as T from 'three';
 import { rio as rioDelValle } from './camino.js';
 import { en, PENAS } from './forma.js';
 import { ANCLAS, PIEDRAS, ROCAS, S, todos } from './taller.js';
+import { rioAlto } from './terreno.js';
 import { mezcla, paso, semilla, tope } from './util.js';
 /** (656) Por dónde baja, de arriba abajo y siempre a la vista: sale del castillo, llena una poza en la repisa, sigue por la roca, pasa debajo de la subida, asoma en un arco de su muro
  * y sale por el arco de la muralla, que está a `SALE_AGUA` grados. Cada caída: [de, a, medio ancho arriba y abajo]. */
@@ -70,13 +71,24 @@ const AGUA = {
         c = mix(c, cc, cae);
         if (vT > .9 && vT < 1.5) { float bo = (vT > 1.1 ? .15 : s) + (ruido(vec2(vS.y*1.1 - uTiempo*2.4, vS.x*2. + 11.)) - .5)*.55; if (bo > .92) discard; }
         if (vT > 1.5) c = mix(mix(uRio, uEspuma, .62), uEspuma, smoothstep(.30, .55, ruido(vMundo.xy*2.4 - vec2(0., uTiempo*1.4))));
-      }`,
+      }
+      c *= mix(vec3(1.), vec3(.40, .50, .74), uNoche); /* (659) de noche la espuma guarda el azul: con el blanco del día parecía de papel */`,
 };
+/** (659) Donde el riachuelo se asoma a las rocas: la orilla redonda que une la cinta de arriba con su caída. Sin ella quedaba una media luna de arena entre las dos. */
+function labio() {
+  const q = rioAlto.at(-1), pos = [], uv = [], tipo = [], ix = [], F = 5;
+  for (let i = 0; i <= F; i++) for (let j = 0; j <= 6; j++) {
+    const t = i / F, s = j / 3 - 1, u = 1 - s * s, x = mezcla(q.p.x - q.t.x * 0.4 + q.w.x * s * 0.82, q.p.x + s * 0.87, t), z = mezcla(q.p.z - q.t.z * 0.4 + q.w.z * s * 0.82, q.p.z + u * 0.36 + 0.2, t);
+    pos.push(x, q.p.y + 0.165 + u * 0.05 - 0.05 * t * t, z); uv.push(s, t * 0.8); tipo.push(0.9 * t * t);
+    if (i < F && j < 6) { const k = i * 7 + j; ix.push(k, k + 7, k + 1, k + 1, k + 7, k + 8); }
+  }
+  return deAgua(pos, uv, tipo, ix);
+}
 /** El río del reino: el de siempre y las que bajan del castillo al arco de la muralla. Todo en una llamada. */
 export function rio() {
   // En lo empinado, el agua se pone blanca.
   const G = rioDelValle({ agua: AGUA, hueco: [0.2, 1], cae: (c, i) => { const u = c[Math.max(0, i - 2)].p, w = c[Math.min(c.length - 1, i + 2)].p; return 0.9 * paso(0.4, 1.1, (u.y - w.y) / (Math.hypot(u.x - w.x, u.z - w.z) || 1)); } }), m = G.children[0].material;
-  G.add(new T.Mesh(juntas([...CAIDAS.map(([a, b, w0, w1], i) => cortina(a, b, w0, w1, i ? 0.4 : 0.6, { hebras: false })), ...POZAS.map((q) => charco(...q))]), m));
+  G.add(new T.Mesh(juntas([...CAIDAS.map(([a, b, w0, w1], i) => cortina(a, b, w0, w1, i ? 0.4 : 0.6, { hebras: false })), ...POZAS.map((q) => charco(...q)), labio()]), m));
   unSoloRio(G, m);
   // (654) Con lluvia fuerte la cascada crece, y escupen las gárgolas (murallas.js) y un hilo por el risco. Empieza delgado y llega abajo cayendo; al escampar se adelgaza.
   const llueve = { value: 0 }, ch = m.clone();

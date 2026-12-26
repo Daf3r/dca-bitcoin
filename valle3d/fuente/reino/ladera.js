@@ -2,7 +2,8 @@
 import * as T from 'three';
 import { banderas, NARANJA, repisa } from './camino.js';
 import { capital, corona, libreria } from './capital.js';
-import { arbol, caserio, cuadraUno, cuentaDeNuevo, mercado, patio, piedemuro, pinito } from './casas.js';
+import { arbol, caserio, cuadraUno, cuentaDeNuevo, mercado, patio, pinito } from './casas.js';
+import { campo, halosDelCampo } from './campo.js';
 import { caraBola } from './canteria.js';
 import { caras, RETONO, vecinos } from './gente.js';
 import { mate } from './materiales.js';
@@ -37,7 +38,7 @@ function levanta(m) {
   ANCLAS.puntas.push([PUERTAS[0][0] - 4.75, 24.9, PUERTAS[0][1]], [PUERTAS[0][0] + 4.75, 24.9, PUERTAS[0][1]], [1.2, 50.4, -8.6], ...[148, 3].map((g) => { const [x, z] = en(0, g, -0.5); return [x, PENAS[0].piso(en(0, g)[0]) + 11.2, z]; }));
   torre(-17.6, 9.2, 14, 30.2, 1.5, { luces: 1, tono: 2 }); // aquí va la bandera del millón, pegada a su puerta
   retono(RETONO);
-  caserio(); cuadraUno(); capital(); libreria(); patio(); mercado(); piedemuro();
+  caserio(); cuadraUno(); capital(); libreria(); patio(); mercado(); campo(m);
   arbol(-8.8, 27.3, 3.4, 1.3, ['#2f6f3a', '#7dbb55'], az); { const [x, z] = en(0, 115.5, 8); arbol(x, PENAS[0].piso(x), z, 1, ['#2f6f3a', '#7dbb55'], az); } { const [x, z] = en(1, 48, 7); arbol(x, PENAS[1].piso(x), z, 0.9, ['#2f6f3a', '#8cc45c'], az); }
   for (const [k, g, e, s] of [[0, 70, 8, 1.35], [0, 66, 9.4, 1.1], [0, 74, 9.8, 1.2], [0, 48, 9.6, 1.2], [1, 52, 7.4, 1.2], [1, 47.5, 8.6, 1.4], [1, 26, 7.4, 1], [2, 150, 2.6, 1]]) { const [x, z] = en(k, g, e); if (lejosDe(x, PENAS[k].piso(x), z, 2.6)) pinito(m, x, PENAS[k].piso(x) - 0.2, z, s, az, k === 2); }
   // El bosque de los riscos: ralo, y donde no estorba.
@@ -72,6 +73,7 @@ export function refugios() {
   ha.push([t.x, t.y + 3.9, t.z + 1.2, 4]);
   // La cumbre: la corona.
   corona(b, ha, rellanos.cumbre);
+  ha.push(...halosDelCampo());
   levanta(m);
   empedrado(LOSAS, m);
   const malla = new T.Mesh(m.geometria(), mate({}, MECE));
