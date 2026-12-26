@@ -12,7 +12,7 @@
 | Las islas del cielo | Cerradas como boceto | `m-puerto` | `f3b5e30f` | [§13](#13-las-islas-del-cielo) |
 | El volcán | Aprobado | `m-volcan-p` | `6788d450` | [§15](#15-el-volcán-y-el-pueblo-cafetalero) |
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
-| La ola | Dos composiciones, falta escoger | `m-ola-a` y `m-ola-b` | `29bfb248` | [§20](#20-la-ola-dos-composiciones-para-escoger) |
+| La ola | Escogida: la mezcla, con la A por delante. Portada hecha; falta su mundo | `m-ola-c` | en marcha | [§20](#20-la-ola) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
 1. **Abrir esta rama** (`claude/bocetos-montana-siguiente`) **sin traerle `main`**. Cada vestido son parches de texto sobre `valle3d/fuente` tal como estaba el 25 de diciembre (`69fc506e`); con otra fuente dejan de encajar y el armado se detiene diciendo cuál no encontró.
@@ -32,9 +32,9 @@
 
 | | Por hacer | Lo que no se comprobó |
 |---|---|---|
-| **Las islas** | Modelar las seis paradas y los dos hitos (hay propuesta), las casas de quienes llegan y las obras, la canasta por dentro, quién recibe el regalo de Navidad, los osos de la orilla bajo la lluvia, los once sitios y los tres hermanos en este mapa, y su «Tú». **Es el menos completo de los tres** | «Esenciales» y «Ninguno», los doce lados y el rato de lluvia entero dentro de la app |
-| **El volcán** | La lámina de las fiestas medianas y su «Tú» | La orilla con `tests/valle_3d.mjs`, cinco fiestas dentro de la app, las fiestas con lluvia y por dónde caminan los hermanos entre las casas nuevas |
-| **La ceiba** | Dos vecinos en las raíces de la fogata, la película del cine con el árbol, la capa en las paradas con lluvia y su «Tú» | Los caminos de los hermanos contra los vecinos, la lluvia en la portada, y dónde se posan el gato y los pájaros en los techos nuevos |
+| **Las islas** | **Sus diez habitantes propios** (hoy tiene cinco, y solo arriba). Modelar las seis paradas y los dos hitos (hay propuesta), las casas de quienes llegan y las obras, la canasta por dentro, quién recibe el regalo de Navidad, los osos de la orilla bajo la lluvia, los once sitios y los tres hermanos en este mapa, y su «Tú». **Es el menos completo de los tres** | «Esenciales» y «Ninguno», los doce lados y el rato de lluvia entero dentro de la app |
+| **El volcán** | **Sus diez habitantes propios** (hoy son los vecinos de siempre con los oficios de ahí). La lámina de las fiestas medianas y su «Tú» | La orilla con `tests/valle_3d.mjs`, cinco fiestas dentro de la app, las fiestas con lluvia y por dónde caminan los hermanos entre las casas nuevas |
+| **La ceiba** | **Sus diez habitantes propios** (hoy son los vecinos de siempre con los oficios de ahí). Dos vecinos en las raíces de la fogata, la película del cine con el árbol, la capa en las paradas con lluvia y su «Tú» | Los caminos de los hermanos contra los vecinos, la lluvia en la portada, y dónde se posan el gato y los pájaros en los techos nuevos |
 
 **A ninguno de los tres se le comprobó** la fluidez con tarjeta gráfica, un iPhone ni una tele. **De otros lotes**: la sombra ligera la lleva a la app el 20; el ahorro del bisel, el 21; los hermanos, el 22. Cuando estén en `main`, el parche de aquí se quita.
 
@@ -375,6 +375,13 @@ Pedido por el dueño el 25 dic 2026. Para esto levantó la regla de no tocar la 
 
 ### Lo que se pidió después (25 dic 2026), y en qué va
 **0. La regla que manda sobre campamentos, paradas y pueblo** (el dueño, 25 dic 2026): «sí, que sean dignos de su paisaje, así con las demás sucesivamente» y «igual el valle, etc. Todo sea de buena forma: cada parte debe ser digna representación de su paisaje, osos, casas y todo lo que lleva dicho valle». **Cada mapa es un mundo completo**: el pueblo (casas, edificio principal, plaza, fuente, quiosco, árbol, puestos, bancas, faroles), los osos (siempre blancos; cambian la ropa, el oficio, lo que llevan y lo que hacen, y hay dos o tres vecinos que solo viven ahí), el suelo, las plantas, los animales, el agua, el cielo, la escuela, la laguna, la milpa, la estación, lo que haga de tren, el teleférico, la noche y la vida (qué se come, qué se celebra, qué suena). **La prueba: si una pieza se ve normal en otro mapa, no es de este.** No cambian el tamaño de la plaza, los sitios donde se paran los osos (de ahí salen las escenas del calendario), la forma de tocar cada cosa, la bandera ni la voz de la app. Las tradiciones salvadoreñas se celebran en todos, vestidas con lo del lugar. **Orden: el reino completo, y nada más hasta que esté bien. Después, de uno en uno**; de los que faltan, por ahora, solo su ficha escrita.
+
+**0f. Cada valle tiene su propia vida y sus propios habitantes** (el dueño, 26 dic 2026, al ver la ola: «como cada valle tendrá su propia vida, habitantes, etc.»; y después, para todos los mapas: «todos debería ser así»). No son los vecinos de siempre con otra ropa.
+- **Diez habitantes que solo existen en ese mapa**, cada uno con su cara, su ropa, su oficio, su lugar, su horario y los gestos de su oficio: las manos hacen lo que toca. Sus animales, también.
+- **Se turnan con los vecinos, no se suman.** En la plaza hay tantos osos a la vez como hoy, así que no cambia el peso ni se rompe la historia de los vecinos que llegan con las etapas.
+- **La vida del día sale del lugar**: qué se cosecha, qué se fabrica, qué se come, a qué se juega y qué suena. Las fiestas, igual.
+- Osos blancos, un solo sombrero por oso, sin nombres ni personajes de nadie.
+- El valle de siempre, el reino y el remendado no se tocan desde aquí. La ola, los pinares, la tortuga y la geoda nacen ya con esta regla. **Las islas, el volcán y la ceiba la cumplen después**, cuando esas cuatro estén.
 
 **0b. Los campamentos se diseñan, no se colocan** (el dueño: «veo que los campamentos solo los está acomodando nada más»). Es cierto: la cabaña roja y la torre verde son la misma pieza en todas las montañas, y la cúpula azul se repite en los borradores. En cada mapa: 1) nacen de la montaña, con su material y su forma de sostenerse; 2) crecen con la altura y se reconocen de lejos por su silueta; 3) pasa algo ahí, con quien lo cuida y un gesto de «Tú» al llegar; 4) se nota si ya se llegó: antes, apagado o a medio armar; después, encendido; sale de la altura de «Tú», sin guardar nada; 5) caben «Tú», su compañero y quien lo cuida, y el camino entra y sale por él; 6) la bandera es la misma y el único símbolo. Lo mismo vale para la cumbre y para las estaciones del teleférico. En los otros tres borradores basta un croquis del campamento del medio, sin pulir.
 
@@ -2015,9 +2022,50 @@ Suben en las mismas seis partes de hoy, y se ven terminando en su mundo desde la
 - **Los vecinos entre las casas**, un día entero segundo a segundo (`caras-calle.mjs`, a 1920 y a 390, con 16, 12 y 8 llegadas): **a nadie se le tapa la cara ni parece parado sobre otro.** Para eso hubo que mover a dos y achicar dos adornos: la torre de la ciudad le tapaba la cara a un gemelo cuatro horas al día (`vecindad.js`: los dos se juntan frente a su casa, en -37.8 y -35.7) y el techo de los caballitos, a la florista en el teléfono (medio paso a la derecha); la concha del resbaladero y las nubes de los caballitos son más chicas.
 - **La descarga**, comprimida: la ficha suma 119 KB sobre los 671 de hoy; las paradas y los hitos, 21 más; los campamentos, 3; la calle y las obras, 12. **Todo junto son 155 de más. Para volver a 120**, tres módulos se piden aparte, cuando tocan: la orilla con sus paradas (30 KB, al abrirla), las fiestas (4) y las obras (4.5, con la primera). La portada quedaría en unos 116 de más: es una resta de lo que pesa cada archivo, falta medirlo ya partido.
 
-## 20. La ola: dos composiciones para escoger
+## 20. La ola
+**Bocetos. Nada de esto está en la app.**
 
-**Bocetos. Nada de esto está en la app.** Solo la portada de día, de noche y en el teléfono; lo demás se hace con la que escoja el dueño. Lámina: `pagina/img/ola-dos.webp`. Se sacan con `node bocetos.mjs postales m-ola-a tomas/ola.json /tmp/x` (o `m-ola-b`).
+### La escogida: la mezcla, con la A por delante
+**26 de diciembre de 2026, el dueño**: «la A se ve pro, pero si puedes mezclar ambas, como cada valle tendrá su propia vida, habitantes, etc.». Vestido `m-ola-c`; se saca con `node bocetos.mjs postales m-ola-c tomas/ola-c.json /tmp/x`. Láminas: `pagina/img/m-ola-c-{dia,noche,tel,app,app-tel}.webp`.
+
+**Qué es**: un puerto en la orilla de un mar que se heló en plena tormenta, y donde la gente se quedó a vivir.
+
+| | De dónde viene | Cómo quedó |
+|---|---|---|
+| El mar helado, el pueblo de cascos, los mástiles y la flota del lomo | A | Igual. El hielo ahora es turquesa hondo, con vetas, burbujas y grietas; la nieve va aparte, blanca y en montones |
+| El barco grande en su cuna | B | Bajo el labio, con quien lleva el timón y quien trepa a las vergas en cubierta |
+| Las casitas de la pared | B, rehechas | Tres camarotes con un bote volteado por techo, girados con la pared y agarrados de ella con tornapuntas. Van unidos por escalas de cuerda |
+| Tierra viva | B | La orilla de la escuela, el arroyo, la milpa y la laguna: brezo, musgo y unos pinos. El huerto tiene su propio islote |
+| La orilla | Nueva | De afuera hacia adentro: hielo, placas rotas, la línea mojada, los guijarros, la arena y el musgo |
+| 100 mil | B | La popa encendida. Es la que mejor se lee de noche y en el teléfono; la barca de pesca se parecía a los botes del lomo |
+| 1 millón | B | El palo mayor con la cofa hecha casita |
+| 10 millones | Las dos | El galeón de la cresta |
+| La cala | Nueva | Una caseta de pescar sobre patines, un hoyo en el hielo y un trineo de reparto |
+| Dentro del hielo | Las dos y nuevo | La ballena y los peces de la ola; en el suelo, peces y faroles que siguen encendidos |
+
+- **Ninguna planta queda sobre hielo**: el suelo y la siembra preguntan lo mismo, `tierra(x, z)`, en metros hasta la orilla. Los dos árboles de la plaza crecen en medios toneles con tierra.
+- **Ya viven ahí cuatro de los diez**: quien lleva el timón, quien trepa a las vergas, quien pesca por el hoyo y quien reparte en trineo (`montes/ola-gente.js`). En las fotos ocupan el turno de cuatro vecinos: hay los mismos osos que hoy.
+
+| | Llamadas | Triángulos | Tope |
+|---|---|---|---|
+| Día | 230 | 3.01 M | 320 y 3.6 M |
+| Noche | 234 | 2.84 M | |
+| Teléfono | 199 | 2.51 M | |
+| Descarga | | 26.9 KB más que la de hoy | 120 KB |
+
+**Lo que le critico**
+- En el teléfono, de los cuatro solo se ven los dos del barco: la cala queda fuera del cuadro. La plaza todavía es de los vecinos de siempre.
+- La escuela y las tiendas siguen con las paredes de hoy.
+- El barranco gris de la derecha, detrás del teleférico, es roca con hielo encima; tiene que ser hielo, como el de la izquierda.
+- El rótulo de 2,500 cae sobre la nieve de la cresta y se lee poco.
+
+**Sin probar**: en movimiento, por los doce lados, ni en un teléfono o una tele reales. Dentro de la app se vio a 1920 y a 390, de día.
+
+**Dos cosas que aprendí**: la app es más estricta que las fotos (una variable sin declarar la dejaba en el dibujo de respaldo), así que `bocetos.mjs` ahora arma en modo estricto y `en-la-app.mjs` avisa «NO ABRE EN 3D». Y el huerto solo sale dentro de la app.
+
+### Las dos composiciones que se le enseñaron
+
+Solo la portada de día, de noche y en el teléfono; lo demás se hace con la que escoja el dueño. Lámina: `pagina/img/ola-dos.webp`. Se sacan con `node bocetos.mjs postales m-ola-a tomas/ola.json /tmp/x` (o `m-ola-b`).
 
 La idea de las dos: un puerto que se heló en plena tormenta y donde la gente se quedó a vivir. La forma de la ola no cambió; solo se angostó la cornisa de nieve, que queda por dentro. Comparado con `NEGRO=1`, lo que cambia en el contorno son los barcos, las casas y los postes.
 

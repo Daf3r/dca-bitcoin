@@ -1,0 +1,90 @@
+// «La ola», la mezcla (boceto 56): la flota de la A en el lomo y el puerto de la B bajo el labio. Se cose detrás de las piezas de las dos.
+/** Un camarote pegado a la pared de hielo: cuarto de tablas, bote volteado por techo, balcón y dos tornapuntas que lo agarran de la pared (que le queda a la izquierda). */
+function camarote(m, v, ha, x, y, z, { ry = 0.16, w = 4, d = 2.9, h = 2.1, cual = 'roja', techo = [ALQ, VERDE, VERDE, CAL], ropaA = 0 } = {}) {
+  const [pared, filo] = PINTA[cual], X = w / 2 + 0.4, Z = d / 2 + 0.95;
+  ambos(m, v, { x, y, z, ry }, () => {
+    for (let i = 0; i < 6; i++) m.caja(X * 2, 0.15, (Z + d / 2 + 0.2) / 6 - 0.05, TABLA_M[i % 3], { z: -d / 2 - 0.2 + ((i + 0.5) * (Z + d / 2 + 0.2)) / 6 }); m.caja(X * 2 + 0.1, 0.26, 0.18, PALO[0], { y: -0.06, z: Z });
+    m.caja(w, h, d, pared, { y: h / 2 + 0.05 }); for (let i = 1; i < 5; i++) m.caja(w + 0.04, 0.035, d + 0.04, mezclaTono(pared), { y: (i * h) / 5 + 0.05 });
+    for (const a of [-1, 1]) for (const b of [-1, 1]) m.caja(0.16, h, 0.16, filo, { x: (a * w) / 2, y: h / 2 + 0.05, z: (b * d) / 2 });
+    // El bote de siempre, boca abajo: la quilla arriba y la borda de alero.
+    m.en({ y: h + 0.42, x: 0.25, rx: Math.PI }, () => casco(m, { L: w + 2, B: d / 2 + 0.42, H: 1.45, sube: 0.42, C: techo, n: 14, k: 5 })); m.tubo([[-w / 2 - 0.7, h + 1.86, 0], [0, h + 1.96, 0], [w / 2 + 0.9, h + 1.62, 0]], 0.1, LATON, { n: 5, tramos: 7 });
+    ojoDeBuey(m, v, -w * 0.12, h + 0.98, d / 2 + 0.05, 0.3);
+    for (const s of [-1, 1]) { m.caja(0.84, 0.84, 0.08, filo, { x: s * w * 0.28, y: h * 0.56, z: d / 2 + 0.03 }); v.caja(0.62, 0.62, 0.1, LUMBRE, { x: s * w * 0.28, y: h * 0.56, z: d / 2 + 0.05 }); m.caja(0.06, 0.62, 0.04, filo, { x: s * w * 0.28, y: h * 0.56, z: d / 2 + 0.11 }); }
+    m.caja(0.68, 1.42, 0.09, mezclaTono(filo), { y: 0.78, z: d / 2 + 0.03 }); v.caja(0.1, 0.62, 0.7, LUMBRE, { x: w / 2 + 0.03, y: h * 0.56 }); m.caja(0.06, 0.8, 0.9, filo, { x: w / 2 + 0.01, y: h * 0.56 });
+    for (let i = 0; i <= 5; i++) m.caja(0.08, 0.72, 0.08, CAL[0], { x: -X + (i * X * 2) / 5, y: 0.42, z: Z - 0.05 }); m.tubo([[-X, 0.8, Z - 0.05], [X, 0.8, Z - 0.05]], 0.055, SOGA, { n: 4, tramos: 1 });
+    for (const q of [-d * 0.36, Z - 0.45]) m.tubo([[X - 0.25, -0.2, q], [-X + 0.35, -2.5, q]], 0.16, PALO[0], { n: 5, tramos: 1 }).tubo([[0.1, -0.2, q], [-X + 0.1, -1.6, q]], 0.12, PALO[1], { n: 5, tramos: 1 });
+    farolDeBarco(m, v, ha, X - 0.1, 0.85, Z - 0.1, 0.8, 1.3); ha.push([...enMundo(m, 0, h * 0.6, d / 2 + 0.5), 3.4]);
+    if (ropaA) ropa(m, [-X * 0.9, h * 0.98, Z - 0.3], [X * 0.9, h * 0.98, Z - 0.3], { n: 3, cae: 0.16, s: 0.7, de: ropaA });
+  });
+}
+/** Dónde va un camarote de ancho `w` con el piso a la altura `y`: pegado a la pared de la ola y girado con ella. Sale de la misma curva que la dibuja. */
+function enLaPared(y, z, w) {
+  const x = (h) => { const k = tallaDe(h), Y = 12 + (y - 12) / k; let q = PARED.getPoint(0), mejor = 99; for (let i = 0; i <= 120; i++) { const p = PARED.getPoint(i / 120); if (Math.abs(p.y - Y) < mejor) { mejor = Math.abs(p.y - Y); q = p; } } return 6 + (q.x - 6) * k; };
+  const a = Math.atan2(x(z - 1.2) - x(z + 1.2), 2.4), r = w / 2 + 0.3;
+  return { x: x(z) + Math.cos(a) * r, y, z: z + Math.sin(a) * r, ry: -a };
+}
+/** Un punto de un camarote, en el mundo. */
+const deCamarote = (c, x, y, z) => [c.x + x * Math.cos(c.ry) + z * Math.sin(c.ry), c.y + y, c.z - x * Math.sin(c.ry) + z * Math.cos(c.ry)];
+/** Una escala de cuerda entre dos puntos. */
+const escala = (m, a, b, n = 8) => { for (const l of [-0.32, 0.32]) m.tubo([[a[0] + l, a[1], a[2]], [b[0] + l, b[1], b[2]]], 0.045, SOGA, { n: 4, tramos: 1 }); for (let i = 1; i < n; i++) { const t = i / n; m.caja(0.7, 0.07, 0.09, PALO[1], { x: mezcla(a[0], b[0], t), y: mezcla(a[1], b[1], t), z: mezcla(a[2], b[2], t) }); } };
+/** La cubierta del barco grande, en el mundo: `X`, a lo largo; `Z`, de lado. La misma cuenta que `navio` y `casco`. */
+const enCubierta = (x, z, X, Z = 0, { ry = -0.1, s = 0.9 } = {}) => { const u = X / 25 + 0.5, h = 2 * (3.2 * Math.max(0, u - 0.52) ** 1.75 + 1.6 * Math.max(0, 0.34 - u) ** 1.5) - 0.27 + 0.02 * X; return [x + s * (X * Math.cos(ry) + Z * Math.sin(ry)), altura(x, z) + 5 * s + 2.2 + s * h, z + s * (Z * Math.cos(ry) - X * Math.sin(ry))]; };
+/** La rueda del timón, en la cubierta: su pie, el aro y ocho cabillas. */
+function rueda(m, x, z) { const [a, b, c] = enCubierta(x, z, -0.95, 0.72); m.en({ x: a, y: b, z: c, ry: -0.84 }, () => { m.caja(0.42, 0.94, 0.42, PALO[0], { x: 0.34, y: 0.47 }).caja(0.58, 0.12, 0.58, LATON, { x: 0.34, y: 0.98 }); m.en({ y: 1.12, ry: Math.PI / 2 }, () => { m.pon(new T.TorusGeometry(0.6, 0.075, 6, 20), PALO[1]).cil(0.16, 0.16, 0.2, LATON, { rx: Math.PI / 2, n: 10 }); for (let i = 0; i < 4; i++) m.cil(0.045, 0.045, 1.72, PALO[1], { rz: (i * Math.PI) / 4, n: 5 }); }); }); }
+/** La caseta de pescar en el hielo: va sobre patines, con su hoyo delante, la caña puesta y el banquito. */
+function casetaDePesca(m, v, ha, x, z, o = {}) {
+  varado(m, v, [x, z], { ry: o.ry ?? 0, y: 0.05, s: o.s ?? 1 }, () => {
+    for (const l of [-1, 1]) m.caja(3.4, 0.16, 0.18, PALO[0], { y: 0.14, z: l * 0.8 });
+    m.en({ y: 0.26 }, () => v.en({ y: 0.26 }, () => caseta(m, v, ha, { x: 0, y: 0, w: 2.7, d: 2, h: 1.7, pared: o.pared ?? MOST[0], filo: CAL[0], techo: o.techo ?? VERDE, halo: 2.4 })));
+    if (o.puerta) m.caja(0.1, 1.25, 0.74, ROJA[0], { x: 1.38, y: 0.95, z: 0.1 }).esfera(0.06, LATON, { x: 1.46, y: 0.95, z: 0.36, n: 6 });
+    m.cil(0.78, 0.86, 0.1, '#ffffff', { x: 2.7, y: 0.03, z: 1.5, n: 14 }).cil(0.58, 0.58, 0.12, '#0d4a5c', { x: 2.7, y: 0.035, z: 1.5, n: 14 });
+if (!o.sola)     m.tubo([[1.5, 0.05, 1.7], [1.75, 1.15, 1.65], [2.6, 1.75, 1.52]], 0.045, PALO[1], { n: 5, tramos: 5 }).tubo([[2.6, 1.75, 1.52], [2.7, 0.05, 1.5]], 0.018, '#fff4de', { n: 3, tramos: 1 });
+    m.cil(0.34, 0.3, 0.42, ROJA[0], { x: 1.2, y: 0.24, z: 2.3, n: 9 }); m.cil(0.26, 0.2, 0.4, '#6d8894', { x: 3.8, y: 0.22, z: 1.9, n: 9 });
+  });
+}
+/** El trineo de reparto, con sus cajas. */
+function trineo(m, v, ha, x, z, o = {}) {
+  varado(m, v, [x, z], { ry: o.ry ?? 0, y: 0.05, s: o.s ?? 1 }, () => { for (const l of [-0.5, 0.5]) m.tubo([[-1.5, 0.1, l], [1.1, 0.1, l], [1.7, 0.4, l], [1.75, 0.85, l]], 0.07, ROJA[0], { n: 5, tramos: 9 }); for (let i = 0; i < 4; i++) m.caja(0.6, 0.09, 1.2, TABLA_M[i % 3], { x: -1.1 + i * 0.66, y: 0.42 }); for (const X of [-1, 0.6]) for (const l of [-0.5, 0.5]) m.caja(0.08, 0.34, 0.08, PALO[0], { x: X, y: 0.26, z: l });
+    m.caja(0.9, 0.62, 0.8, MOST[0], { x: -0.8, y: 0.78 }).caja(0.94, 0.1, 0.84, PALO[0], { x: -0.8, y: 0.8 }).caja(0.7, 0.5, 0.7, VERDE[0], { x: 0.25, y: 0.72, ry: 0.2 }).cil(0.24, 0.24, 0.6, CAL[1], { x: -0.7, y: 1.3, rz: 1.57, n: 8 }); m.tubo([[1.75, 0.8, 0], [2.5, 0.42, 0.14], [3.3, 0.6, 0.2]], 0.045, SOGA, { n: 4, tramos: 7 }); });
+}
+/** Lo que quedó metido en el hielo del suelo, a ras: peces acostados y faroles que siguen encendidos. `P`: [x, z, giro, largo, color]. */
+function bajoElHielo(m, v, ha) {
+  const hondo = (c) => '#' + new T.Color(c).lerp(new T.Color('#1d7f92'), 0.42).getHexString(), llano = (x, z) => { const e = 0.6; return { y: altura(x, z) + 0.035, rx: Math.atan2(altura(x, z + e) - altura(x, z - e), 2 * e) * -1, rz: Math.atan2(altura(x + e, z) - altura(x - e, z), 2 * e) }; };
+  for (const [x, z, ry, L, c, o = 0.62] of [[-2.2, 98.4, 0.25, 2.7, '#e8604a'], [-9.6, 103.4, -0.1, 2.5, '#f0b544'], [-11, 109.6, -0.2, 2.9, '#e8604a'], [-10.4, 86.4, 0.3, 2.6, '#f0b544'], [-41, 34.6, 0.1, 3, '#e8604a', 0.34], [-44.6, 34, -0.15, 2.5, '#f0b544', 0.34], [-38, 33.8, 0.2, 2.2, '#fff1d8', 0.34], [-78, 34, 0.1, 2.8, '#f0b544', 0.34]]) {
+    const q = llano(x, z), s = new T.Shape(), A = L * o; s.moveTo(L * 0.5, 0).quadraticCurveTo(L * 0.2, A * 1.2, -L * 0.28, A * 0.16).lineTo(-L * 0.54, A * 0.7).lineTo(-L * 0.42, 0).lineTo(-L * 0.54, -A * 0.7).lineTo(-L * 0.28, -A * 0.16).quadraticCurveTo(L * 0.2, -A * 1.2, L * 0.5, 0);
+    m.en({ x, z, ...q }, () => m.en({ ry }, () => m.pon(new T.ShapeGeometry(s, 5), hondo(c), { rx: -Math.PI / 2 }).cil(L * 0.035, L * 0.035, 0.02, '#17323c', { x: L * 0.32, y: 0.01, z: -L * 0.04, n: 7 })));
+  }
+  // Un farol acostado: el sombrerete, el vidrio encendido, la base y su asa.
+  for (const [x, z, ry, r] of [[-1.4, 107.6, 0.3, 1], [-13.6, 104.8, -0.3, 0.9], [0.4, 90.6, 0.5, 0.9], [-14, 79, 0.2, 1], [-3.4, 60.4, -0.4, 0.95], [-20, 66, 0.3, 1]]) {
+    const q = llano(x, z), plano = (g) => new T.ShapeGeometry(new T.Shape(g.map(([a, b]) => new T.Vector2(a * r, b * r)))).rotateX(-Math.PI / 2);
+    m.en({ x, z, ...q }, () => m.en({ ry }, () => m.pon(plano([[-0.5, 0.62], [0.5, 0.62], [0.2, 1.02], [-0.2, 1.02]]), '#1c5f6e').pon(plano([[-0.46, -0.78], [0.46, -0.78], [0.38, -0.56], [-0.38, -0.56]]), '#1c5f6e').pon(new T.TorusGeometry(0.24 * r, 0.045, 4, 12).rotateX(Math.PI / 2), '#1c5f6e', { z: -1.18 * r })));
+    v.en({ x, z, ...q }, () => v.en({ ry }, () => v.pon(plano([[-0.38, -0.56], [0.38, -0.56], [0.46, 0.62], [-0.46, 0.62]]), '#ffd287'))); ha.push([x, q.y + 0.35, z, 3.2]);
+  }
+}
+/** La llegada: el galeón de la cresta, los dos campamentos, la flota del lomo y el puerto bajo el labio. */
+function llegada(m, v, ha, b, o) {
+  llegadaDeOla(m, v, ha, b, o);
+  { const c = rellanos.cabana; popa(m, v, ha, { ...c, x: c.x + 1.3 }); } // corrida, para que su rótulo no le caiga encima
+  cofa(m, v, ha, rellanos.torre);
+  remolcador(m, v, ha, [7.6, 25.4], { y: 0.5, ry: 0.42, rz: 0.42, rx: 0.1, s: 1.1 });
+  velero(m, v, ha, [17.6, 9.6], { y: 0.35, ry: 0.34, rz: 0.3, rx: 0.04, s: 1 }, [ALQ, ROJA, ROJA, CAL], [ROJA[0], ROJA[2]]);
+  velero(m, v, ha, [-0.6, 17.4], { y: 0.3, ry: 0.5, rz: 0.36, s: 0.95 }, [ALQ, VERDE, VERDE, CAL], [MOST[0], MOST[2]]);
+  bote(m, v, [21.2, -1.4], { y: 0.3, ry: 0.4, rz: 0.36, s: 1.05 }, [MOST, CAL, MOST, CAL]); bote(m, v, [13.4, 27.6], { y: 0.25, ry: -0.3, rz: 0.2, rx: 0.3 }, [ROJA, CAL, ROJA, CAL]);
+  for (const [x, z, s, rz] of [[11.6, 21.4, 0.92, -0.35], [-13.4, 14.6, 1.05, 0.24], [24.4, 1.6, 0.6, -0.3]]) varado(m, v, [x, z], { y: 0.5 * s, rz, rx: 0.14 }, () => boya(m, v, ha, s));
+  varado(m, v, [2.2, 31.2], { y: -0.3, rz: 0.5, ry: 0.4 }, () => ancla(m, 1.5));
+  // Bajo el labio: el barco en su cuna, el muelle y los camarotes trepados a la pared.
+  navio(m, v, ha, 53, 12, { ry: -0.1, s: 0.9, tiende: 6.6 }); rueda(m, 53, 12); muelle(m, 53, altura(53, 21) + 1.1, 19.4, 13, 2.6);
+  const uno = enLaPared(17.4, 7, 4.2), dos = enLaPared(22.2, 2.4, 3.8), tres = enLaPared(27, -2.6, 4.1);
+  camarote(m, v, ha, uno.x, uno.y, uno.z, { ry: uno.ry, cual: 'mostaza', w: 4.2, techo: [ALQ, ALQ, ALQ, CAL], ropaA: 1 }); camarote(m, v, ha, dos.x, dos.y, dos.z, { ry: dos.ry, cual: 'crema', w: 3.8, techo: [ALQ, ROJA, ROJA, CAL] }); camarote(m, v, ha, tres.x, tres.y, tres.z, { ry: tres.ry, cual: 'roja', w: 4.1, techo: [ALQ, VERDE, VERDE, CAL], ropaA: 3 });
+  escala(m, deCamarote(uno, 1.6, 0.1, 2.2), deCamarote(dos, 0.4, 0, 2.5)); escala(m, deCamarote(dos, 1.5, 0.1, 2.2), deCamarote(tres, 0.4, 0, 2.5));
+  // La cala: donde la bahía entra entre el pueblo y la escuela.
+  casetaDePesca(m, v, ha, -7.4, 105.6, { ry: 0.35, s: 0.95, sola: true, puerta: true }); casetaDePesca(m, v, ha, -18.6, 73, { ry: -0.2, s: 1.05, pared: ROJA[0], techo: ALQ }); trineo(m, v, ha, 0.4, 101.4, { ry: 0.5, s: 1.25 }); bajoElHielo(m, v, ha);
+}
+const ESPALDA = [];
+function propio(m) { propioDeOla(m); pasarela(m); void A_; }
+function agüita(G) {
+  G.add(laOla(), aurora());
+  const d = new Modelo(); ballena(d);
+  cardumen(d, [[0.40, 14, 1, '#e8604a'], [0.34, 11, 1.05, '#f0b544'], [0.29, 8, 1, '#e8604a'], [0.24, 10.4, 0.9, '#fff1d8'], [0.46, 11.6, 0.95, '#fff1d8'], [0.45, 16.4, 0.85, '#f0b544']]);
+  const o = new T.Mesh(d.geometria(), mate({ side: T.DoubleSide }, POR_DENTRO)); o.castShadow = false; o.receiveShadow = true; G.add(o);
+}

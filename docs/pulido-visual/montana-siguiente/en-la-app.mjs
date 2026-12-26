@@ -16,7 +16,7 @@ const plugin = (cambios) => ({ name: 'vestido', setup(b) { b.onLoad({ filter: /v
   for (const c of l) { if (typeof c === 'function') { t = c(t); continue; } const [de, a, todos] = c; t = todos ? t.replaceAll(de, a) : t.replace(de, typeof a === 'string' && typeof de === 'string' ? () => a : a); }
   return { contents: t, loader: 'js' };
 }); } });
-const compila = async (cambios) => (await build({ entryPoints: [join(valle, 'fuente/montar.js')], write: false, bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', supported: { 'template-literal': false }, plugins: [plugin(cambios)] })).outputFiles[0].text;
+const compila = async (cambios) => (await build({ entryPoints: [join(valle, 'fuente/montar.js')], write: false, bundle: true, format: 'esm', target: 'es2022', minify: !process.env.CLARO, legalComments: 'none', supported: { 'template-literal': false }, plugins: [plugin(cambios)] })).outputFiles[0].text;
 // Sin tarjeta gráfica la cámara tarda minutos en cruzar el lago: para la foto de la orilla llega de una vez.
 const cambios = VESTIDOS[vestido], DEUNA = { ...cambios, 'montar.js': [...(cambios['montar.js'] ?? []), ['tP = Math.min(1, tP + dt / dura);', 'tP = 1;']], ...(process.env.LUGAR ? { 'lago.js': [...(cambios['lago.js'] ?? []), (t) => `${t}\nfor (const k of Object.keys(LUGARES)) LUGARES[k] = LUGARES['${process.env.LUGAR}'];`] } : {}) };
 const js = await compila(process.env.ORILLA ? DEUNA : cambios), base = await compila({}), kb = (t) => gzipSync(t, { level: 6 }).length / 1024;
@@ -29,6 +29,8 @@ try {
   for (const hora of (process.env.HORAS ?? '12').split(',')) for (const [an, al] of (process.env.TAMANOS ?? '1920x1080,390x844,320x640').split(',').map((q) => q.split('x').map(Number))) {
     const v = await pagina(b, s.url, { width: an, height: al, escala: an < 500 ? 2 : 1, hora, dia: process.env.DIA ?? '2026-11-10', config: { tresd: '3d', ...(process.env.EFECTOS ? { efectos: process.env.EFECTOS } : {}) } });
     await v.p.route('**/valle-3d.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: js }));
+    // Si el valle no abre, la app se queda con el dibujo y lo dice en la consola: aquí se repite, para no tomarlo por bueno.
+    v.p.on('console', (m) => /Se conserva el valle dibujado/.test(m.text()) && console.log(`${vestido}: NO ABRE EN 3D. ${m.text().slice(0, 300)}`)); v.p.on('pageerror', (e) => console.log('  ', e.message.slice(0, 300)));
     await v.abrir('/?valle=3d');
     await v.p.waitForFunction(() => document.querySelector('canvas')?.isConnected && document.documentElement.innerHTML.includes('canvas'), null, { timeout: 60000 }).catch(() => console.log('sin lienzo'));
     await v.p.waitForTimeout(6000);

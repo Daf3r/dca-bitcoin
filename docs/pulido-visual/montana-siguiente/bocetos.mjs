@@ -42,7 +42,8 @@ const guion = (await readFile(join(valle, `${estudio}.mjs`), 'utf8'))
   .replace('pon(g, c.p); }', 'pon(g, c.p); g.position.y += c.sube ?? 0; }')
   .replace('  reparte(reparto);\n', (l) => `${l}  if (lugar) { const l = [], p = new T.Vector3(); armado.e.traverse((o) => { if (o.userData.tu) l.push([o, Math.abs(o.parent.getWorldPosition(p).x - (q.p[0] + q.o[0]) / 2)]); }); l.sort((a, b) => a[1] - b[1]); l.forEach(([o], i) => { o.visible = i === 0; }); }\n`) // un solo «Tú»: el del lugar que se mira
   .replace('o.obj.rotation.y = q.ry ?? 0;', "o.obj.rotation.set(q.rx ?? 0, q.ry ?? 0, q.rz ?? 0, 'YXZ');")
-  .replace('minify: true', process.env.CLARO ? 'minify: false' : 'minify: true') // CLARO=1: sin apretar, para leer en qué función falló algo
+  .replace('minify: true', `banner: { js: '"use strict";' }, minify: ${!process.env.CLARO}`) // estricto, como un módulo: lo que falla en la app falla aquí
+  // CLARO=1: sin apretar, para leer en qué función falló algo
   .replace(/chromium\.launch\(\{/, "chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium',");
 const mide = process.env.MIDE ? guion.replace('window.toma = (', 'window.llamadas = () => v.info;\nwindow.toma = (').replace('else await guarda(nombre, url);', "else await guarda(nombre, url);\n    { const { calls, triangles } = await p.evaluate(() => window.llamadas()); console.log(nombre, calls, 'llamadas', Math.round(triangles / 1000), 'mil triángulos'); }") : guion;
 // CHOCA=1: en qué momento del gesto «Tú» toca algo fijo de su parada (ceiba-paradas.mjs).

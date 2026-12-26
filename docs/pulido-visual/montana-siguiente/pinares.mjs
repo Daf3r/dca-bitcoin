@@ -1,7 +1,7 @@
 // (Boceto 56) «Los pinares»: dos composiciones. `m-pinares-a`, la aldea colgada, con la montaña de `m-pinar`; `m-pinares-b`, la garganta, con montaña nueva (montes/garganta.js).
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
 import { CABLE } from './volcan.mjs';
-export const pinares = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, GRANITO, conNubes, sinHito, teleferico, cambia, entre }) => {
+export const pinares = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, GRANITO, conNubes, teleferico, cambia, entre }) => {
   const pares = (l) => (t) => l.reduce((q, [de, a, todos]) => (todos ? q.replaceAll(de, a) : cambia(q, de, a)), t);
   const fuera = (t, de) => { const i = t.indexOf(de); if (i < 0) throw new Error(`no encuentro ${de}`); const j = t.indexOf('\n}\n', i); return t.slice(0, i) + t.slice(j + 3); };
   // Los dos refugios de siempre se quitan: cada composición trae los suyos.
@@ -23,11 +23,13 @@ export const pinares = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAR
   /** Lo demás del valle que lleva techo, del color de este pueblo: la torre del reloj, la estación del teleférico y el andén. */
   const tejados = ({ techo: [a, b, c], filo }, copa) => ({ 'pueblo.js': [["VERDE = ['#2f7f78', '#256c69', '#3b9087']", `VERDE = ['${a}', '${b}', '${c}']`], ["['#3d7f3f', '#7fb552']", JSON.stringify(copa), true]], 'teleferico.js': [["TEJA = '#1d7f80'", `TEJA = '${a}'`], ["'#1a7274' : '#23908f'", `'${b}' : '${c}'`], ["'#125a5e'", `'${filo}'`]], 'anden.js': [["TEJA = '#c9502f'", `TEJA = '${a}'`], ["'#b9462a'", `'${b}'`, true]] });
   const cose = (l) => (t) => l.reduce((q, e) => (typeof e === 'function' ? e(q) : cambia(q, e[0], e[1])), t);
-  const base = (forma, cual, { color, piedra, cama, tele, bandera, granito = GRANITO, suelo = [], vege = [], pueblo = [] }) => con('pinar', {
+  // El vestido `pinar` trae la calle de negocios nuevos (calles.js, osos.js), que importa en círculo y no abre dentro de la app: aquí solo se toma su iglesia de troncos.
+  { const { 'osos.js': _o, 'calles.js': _c, 'pueblo.js': p, ...resto } = V.pinar, ult = p.at(-1); V['pinar-solo'] = { ...resto, 'pueblo.js': [...p.slice(0, -2), (t) => ult(t).replace("import { propiosEn } from './calles.js';\n", '')] }; }
+  const base = (forma, cual, { color, piedra, cama, tele, bandera, granito = GRANITO, suelo = [], vege = [], pueblo = [] }) => con('pinar-solo', {
     'terreno.js': [terreno(forma)],
     'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { filos } from './terreno.js';"), piezas(cual, { cama, piedra, bandera }, (q) => tinta(`${lee('pinares-comun')}\n${lee('pinares-techo')}\n${q}`, color)), ...PROPIOS],
     ...COMUN, 'vegetacion.js': [...COMUN['vegetacion.js'], ABETO(['#93a89c', '#ffffff']), ...vege], 'suelo.js': [roca(granito), ...TIERRA, (t) => cambia(t, 'nieve = 47', 'nieve = 99'), MUSGO, ...suelo], 'teleferico.js': [teleferico(tele), ...CABLE], 'faroles.js': FAROLES, 'lejania.js': conNubes,
-    'pueblo.js': [sinHito('pino'), (t) => fuera(t, 'export function tejado('), cose(CASAS), ...pueblo, (t) => `${t}\n${tinta(lee('pinares-pueblo'), color)}\n${tinta(lee('pinares-techo'), color).replace(/(const|function) (aro_|aguaCurva)/g, '$1 $2')}`],
+    'pueblo.js': [(t) => fuera(t, 'export function tejado('), cose(CASAS), ...pueblo, (t) => `${t}\n${tinta(lee('pinares-pueblo'), color)}\n${tinta(lee('pinares-techo'), color).replace(/(const|function) (aro_|aguaCurva)/g, '$1 $2')}`],
     'util.js': [['  r = Math.min(r, w / 2, h / 2, d / 2);\n', '  r = Math.min(r, w / 2, h / 2, d / 2);\n  if (r < 0.04) return caja(w, h, d);\n']], 'tren.js': [['m.bloque(0.46, k === 6 ? 0.78 : 0.56, 0.16,', 'm.caja(0.46, k === 6 ? 0.78 : 0.56, 0.16,']],
   });
   const PIEDRA = { losa: ['#ddccb4', '#c9b79f', '#ebdcc6', '#b7a792'], grada: ['#e6d6bd', '#cbb99f'], muro: ['#b9a698', '#a59286', '#c8b6a5', '#94827a'], canto: { tonos: ['#a3948b', '#bcada0', '#8b7d76', '#cfc2b2'], cubre: 0.45, alto: 0.24 }, tablas: [27, 9.5], fin: 3, musgo: ['#6fa04a', '#88b457', '#5a8b40'], mata: ['#5c8f45', '#7dab55', '#4a7c3c'], hastaMata: 60 };

@@ -7,10 +7,12 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { conGente, enchufe } from './remendado-osos.mjs';
+// VESTIDO=m-ola-c: con la gente de ese mapa, en vez de la del remendado.
+const suya = process.env.VESTIDO ? (await import('./vestidos.mjs')).VESTIDOS[process.env.VESTIDO] : conGente({});
 
 const aqui = dirname(fileURLToPath(import.meta.url)), valle = join(aqui, '../../../valle3d'), [, , que, salida, ...resto] = process.argv, { build } = await import(join(valle, 'node_modules/esbuild/lib/main.js'));
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/')('playwright');
-const { outputFiles } = await build({ plugins: [enchufe(conGente({}))], entryPoints: [join(valle, 'fuente/retrato.js')], write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'warning' });
+const { outputFiles } = await build({ plugins: [enchufe(suya)], entryPoints: [join(valle, 'fuente/retrato.js')], write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'warning' });
 const T = Number(process.env.TAM ?? 330), cara = Boolean(process.env.CARA), noche = Boolean(process.env.NOCHE), fondo = process.env.FONDO ?? (noche ? '#1d2f4a' : '#7fa26a');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {

@@ -73,7 +73,7 @@ function cofa(m, v, ha, t) {
   });
 }
 /** El barco grande: llegó buscando abrigo, la ola se cerró encima y nunca lo tocó. La gente del puerto vive en él. */
-function navio(m, v, ha, x, z, { ry = -0.16, s = 1 } = {}) {
+function navio(m, v, ha, x, z, { ry = -0.16, s = 1, tiende = 3.4 } = {}) {
   const L = 25, B = 3.7, H = 5, y = altura(x, z) + H * s + 2.2;
   ambos(m, v, { x, y, z, ry, s, rz: 0.02 }, () => {
     const q = casco(m, { L, B, H, sube: 2, C: [ALQ, MOST, ROJA, CAL], n: 24, k: 13, popa: 0.86 });
@@ -96,7 +96,7 @@ function navio(m, v, ha, x, z, { ry = -0.16, s = 1 } = {}) {
     }
     m.tubo([[L * 0.47, q.alto(0.97) - 0.1, 0], [L * 0.68, q.alto(1) + 2.2, 0]], (t) => 0.24 - 0.1 * t, PALO[0], { n: 7, tramos: 3 });
     const pt = palos.map(([X, h]) => [X, q.alto(X / L + 0.5) + h * 0.93, 0]); hileraDeFaroles(m, v, ha, [-L * 0.48, q.alto(0) + 5.6, 0], pt[0], { n: 7, cae: 0.7, cada: 3, r: 0.2, brillo: 1.5 }); hileraDeFaroles(m, v, ha, pt[0], pt[1], { n: 7, cae: 1.1, cada: 3, r: 0.2, brillo: 1.5 }); hileraDeFaroles(m, v, ha, pt[1], pt[2], { n: 6, cae: 1, cada: 3, r: 0.2, brillo: 1.5 }); hileraDeFaroles(m, v, ha, pt[2], [L * 0.67, q.alto(1) + 2.1, 0], { n: 7, cae: 0.9, cada: 3, r: 0.2, brillo: 1.5 });
-    ropa(m, [-L * 0.17, 3.4, 1.4], [L * 0.09, 3.3, 1.4], { n: 6, cae: 0.4, s: 1.05 });
+    ropa(m, [-L * 0.17, tiende, 1.4], [L * 0.09, tiende - 0.1, 1.4], { n: 6, cae: 0.4, s: 1.05 });
     // La cuna que lo tiene derecho: durmientes, polines y puntales.
     for (const X of [-9.4, -6, -2.6, 0.8, 4.2, 7]) { m.caja(0.6, 0.7, 6.4, PALO[0], { x: X, y: -H - 0.2 }).caja(0.5, 3, 0.5, PALO[0], { x: X, y: -H - 1.8, z: 2.4 }).caja(0.5, 3, 0.5, PALO[0], { x: X, y: -H - 1.8, z: -2.4 }); for (const l of [-1, 1]) m.tubo([[X, -H - 1.2, l * 4.6], [X, -2.2, l * q.media(X / L + 0.5) * 0.98]], 0.19, PALO[1], { n: 6, tramos: 1 }); }
     m.caja(19, 0.5, 0.7, PALO[1], { x: -1, y: -H - 0.35 });

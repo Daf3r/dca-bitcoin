@@ -528,7 +528,7 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
   paradasDelVolcan(V, { lee, cambia });
   remiendos(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, MAR, CUMULOS });
   paradasDelRemiendo(V, { lee, cambia }); llegadasDelRemiendo(V, { lee, cambia }); barrioDelRemiendo(V, { lee, cambia });
-  pinares(V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, GRANITO, conNubes, sinHito, teleferico, cambia, entre });
+  pinares(V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, GRANITO, conNubes, teleferico, cambia, entre });
   olas(V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, OLEAJE, FRANJAS, LASCAS_DE });
   ceibas(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
   paradasDeLaCeiba(V, { lee, cambia });

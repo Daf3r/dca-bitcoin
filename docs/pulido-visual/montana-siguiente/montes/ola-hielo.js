@@ -34,8 +34,8 @@ function cardumen(m, l) {
     const L = 3.7 * s, k = tallaDe(z), g = 0.25 * Math.sin(i * 2.3);
     const q0 = (d, w, h) => enHielo(t + (d * Math.cos(g) + w * Math.sin(g)) / (LARGO_INT * k), z + w * Math.cos(g) - d * Math.sin(g), h);
     bicho(m, q0, { L, W: 0.95 * s, gordo: 0.6 * s, filas: 6, cols: 9, radio: (u) => Math.max(0.05, Math.sin(Math.PI * Math.min(1, 0.06 + u * 0.98)) ** 0.8), tono: (u, w) => (w < -0.4 ? '#fff0d0' : u > 0.28 && u < 0.42 ? '#fff0d0' : c) });
-    const q = (a, w, h) => enHielo(t + ((0.5 - a) * L * Math.cos(g) + w * Math.sin(g)) / (LARGO_INT * k), z + w * Math.cos(g) - (0.5 - a) * L * Math.sin(g), h), A = q(0.92, 0, 0.15), B = q(1.24, 0.85 * s, 0.25), C = q(1.24, -0.85 * s, 0.25), D = q(1.12, 0, 0.2);
-    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute([...A, ...B, ...D, ...A, ...D, ...C], 3)); geo.computeVertexNormals(); m.pon(geo, c);
+    const q = (a, w, h) => enHielo(t + ((0.5 - a) * L * Math.cos(g) + w * Math.sin(g)) / (LARGO_INT * k), z + w * Math.cos(g) - (0.5 - a) * L * Math.sin(g), h), A = q(0.76, 0.2 * s, 0.16), A2 = q(0.76, -0.2 * s, 0.16), B = q(1.24, 0.85 * s, 0.25), C = q(1.24, -0.85 * s, 0.25), D = q(1.12, 0, 0.2);
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute([...A, ...B, ...D, ...A, ...D, ...A2, ...A2, ...D, ...C], 3)); geo.computeVertexNormals(); m.pon(geo, c);
     const [x, y, w] = q(0.17, 0.1 * s, 0.6 * s); m.esfera(0.15 * s, '#0f2b38', { x, y, z: w, n: 6 });
   }
 }

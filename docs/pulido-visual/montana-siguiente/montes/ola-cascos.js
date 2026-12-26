@@ -20,7 +20,7 @@ function casco(m, { L = 9, B = 1.7, H = 1.7, sube = 1, C = [ALQ, [LATON], ROJA, 
   { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); m.pon(g, new Float32Array(K_)); }
   // El espejo de popa, la cubierta, la borda y la roda.
   m.pon(...manta(2, 10, (i, j) => { const a = (i / 10 - 0.5) * Math.PI, c = Math.cos(a), s = Math.sin(a); return [-L / 2 - 0.012 * L * (j ? c : 0), alto(0) - (j ? hondo(0) * c ** 0.8 : 0), media(0) * Math.sign(s) * Math.abs(s) ** 0.72, j ? C[2][0] : C[2][1] ?? C[2][0]]; }));
-  if (cubierta) m.pon(...manta(3, n, (i, j) => { const u = i / n; return [(u - 0.5) * L, alto(u) - 0.3 + (j === 1 ? 0.06 : 0), media(u) * (j - 1) * 0.96, cubierta[i % cubierta.length]]; }));
+  if (cubierta) m.pon(...manta(3, n, (i, j) => { const u = i / n; return [(u - 0.5) * L, alto(u) - 0.3 + (j === 1 ? 0.06 : 0), media(u) * (1 - j) * 0.96, cubierta[i % cubierta.length]]; }));
   for (const l of [-1, 1]) m.tubo(Array.from({ length: 9 }, (_, i) => { const u = i / 8; return [(u - 0.5) * L, alto(u) + 0.03, media(u) * l]; }), 0.085, C[3][0], { n: 5, tramos: 16 });
   m.tubo([[L * 0.36, -hondo(0.86) + alto(0.86) - 0.05, 0], [L * 0.47, -0.1 + alto(0.97) - hondo(1) * 0.5, 0], [L * 0.505, alto(1) + 0.35 * sube, 0]], 0.11, C[3][0], { n: 5, tramos: 7 });
   return { L, B, H, alto, media, hondo };
