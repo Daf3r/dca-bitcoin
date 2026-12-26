@@ -19,7 +19,7 @@ const FORMA = (() => {
     let r = h; const l = [];
     for (let i = 1; i < POZAS.length; i++) { const p = POZAS[i], u = (x - p.x) / p.rx, v = (z - p.z) / p.rz, q = Math.hypot(u, v); if (q > 2.6) continue; const e = q / radio(p, Math.atan2(v, u)), d = Math.hypot(x - p.x, z - p.z) * (1 - 1 / Math.max(0.01, e)), a = p.y - (z - p.z) * p.i; l.push([d, a]); r = mezcla(r, Math.max(r, a + 0.55), paso(p.hundida ? 0.86 : 0.42, p.hundida ? 0.5 : -0.05, v / Math.max(0.01, q)) * paso(3.8, 1.3, d)); }
     // Las dos puntas de adelante de la laguna, donde no rebosa, también quedan metidas en la tierra.
-    { const e = Math.hypot((x - LAGUNA.x) / LAGUNA.rx, (z - LAGUNA.z) / LAGUNA.rz) / radio(LAGUNA, Math.atan2((z - LAGUNA.z) / LAGUNA.rz, (x - LAGUNA.x) / LAGUNA.rx)), d = Math.hypot(x - LAGUNA.x, z - LAGUNA.z) * (1 - 1 / Math.max(0.01, e)); if (d > -0.6) r = mezcla(r, Math.max(r, orillaDe(x, z) + 0.6), paso(9.2, 11.4, Math.abs(x - 27.4)) * paso(5, 1.6, d) * paso(-0.6, 0.6, d)); }
+    { const e = Math.hypot((x - LAGUNA.x) / LAGUNA.rx, (z - LAGUNA.z) / LAGUNA.rz) / radio(LAGUNA, Math.atan2((z - LAGUNA.z) / LAGUNA.rz, (x - LAGUNA.x) / LAGUNA.rx)), d = Math.hypot(x - LAGUNA.x, z - LAGUNA.z) * (1 - 1 / Math.max(0.01, e)); if (d > -0.6) r = mezcla(r, Math.max(r, orillaDe(x, z) + 0.6), (x < 27.4 ? paso(5.4, 7.2, 27.4 - x) : paso(9.2, 11.4, x - 27.4)) * paso(5, 1.6, d) * paso(-0.6, 0.6, d)); }
     for (const [d, a] of l) if (d < 0.75) r = Math.min(r, mezcla(a - 1.3, a + 0.2, paso(-0.3, 0.75, d)));
     return r;
   };

@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { CONTORNOS } from './contornos.mjs';
 import { orillaDelPuerto } from './puerto-orilla.mjs';
+import { ceibas } from './ceiba.mjs';
 import { volcanes } from './volcan.mjs';
 
 /** Los guiones y los sitios de los vecinos tal como quedaron en la app con el lote 20: se leen de su commit, porque esta rama guarda el valle de antes, sobre el que se cosen los bocetos. */
@@ -292,7 +293,7 @@ const esculpida = (n, { cama = '#8d8a86', piedra, observatorio = true, de = n, r
   (t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"),
   (t) => { const d0 = '  // La cumbre: el observatorio.', a = '  // El mirador del otro lado del río', i = t.indexOf(d0), j = t.indexOf(a), obs = t.slice(i, j); t = piezas(`${de}-piezas`, { cama, piedra }, (q) => `${cocida(n, LASCAS_JS(lee('cuaja')))}\n${observatorio ? 'function llegada() {}\n' : ''}${retoca(q)}`)(t); return observatorio ? cambia(t, '  llegada(m, v, ha, b, rellanos.cumbre);\n', obs.replace('repisa(o, 4.3, 3.4, true)', 'repisa(o, 3.9, 3.1, true)')) : t; }];
 /** Con qué se esculpió cada cuerpo: si cambia una de estas fuentes, lo cocido ya no vale y se vuelve a esculpir al abrir. */
-export const huellaDe = (n) => createHash('sha1').update(['cuerpo-comun', 'terreno-comun', n].map(lee).join()).update(lee('cuaja').split('/** Una malla con sus datos')[0].split('function cuaja(')[1]).update(n === 'cielo-a' ? lee('cielo-comun') + lee('cielo-a-piezas').match(/const quieta.*|const VECINOS.*/g).join() : n === 'reino' ? lee('reino-ropa') + lee('reino-piezas').match(/const VECINOS.*/)[0] : '').digest('hex').slice(0, 12);
+export const huellaDe = (n) => createHash('sha1').update(['cuerpo-comun', 'terreno-comun', n].map(lee).join()).update(lee('cuaja').split('/** Una malla con sus datos')[0].split('function cuaja(')[1]).update(n === 'cielo-a' ? lee('cielo-comun') + lee('cielo-a-piezas').match(/const quieta.*|const VECINOS.*/g).join() : n === 'reino' ? lee('reino-ropa') + lee('reino-piezas').match(/const VECINOS.*/)[0] : n.startsWith('ceiba-') ? lee('ceiba-comun') + lee(`${n}-piezas`).match(/const quieta.*/)[0] : '').digest('hex').slice(0, 12);
 const cocida = (n, t) => { const f = new URL(`./montes/${n}.cocido`, import.meta.url); if (process.env.CRUDO || !existsSync(f)) return t.replace('/*COCIDO*/', ''); const [h, d] = readFileSync(f, 'utf8').split('\n'); if (h !== huellaDe(n)) { console.warn(`${n}: el cuerpo cambió; falta «node cuece.mjs ${n}»`); return t.replace('/*COCIDO*/', ''); } return t.replace('/*COCIDO*/', d); };
 const cuerpoDe = (n, retoca = (q) => q) => terreno(n, (q) => `${lee('cuerpo-comun')}\n${retoca(q)}`);
 export const montanas = (V) => {
@@ -514,6 +515,7 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
       ...(k === 'a' ? [...IZADA, ['  repisa(c, 5.7, 3.9);\n', ''], ['  repisa(t, 3.7, 2.7);\n', ''], (t) => cambia(t, "import { SUYO } from './terreno.js';", "import { SUYO } from './terreno.js';\nimport { estatuaLigera, pielYLinea } from './osos.js';\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';")] : [])],
     'lejania.js': [conNubes[0], [/G\.add\(im, segunda\(\)\);/, 'G.add(im); G.add(nubesPropias()); void segunda;'], ...MAR] });
   volcanes(V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
+  ceibas(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
   // ── El pueblo de abajo. «a»: el de hoy, con detalles del reino. «b»: vestido entero. Nadie se muda y no falta ningún lugar. ──
   const VALLE = readFileSync(new URL('./montes/reino-valle.js', import.meta.url), 'utf8'), [DETALLES, ENTERO] = VALLE.split('/*VESTIDO*/\n');
   const todosLos = (pares) => (t) => pares.reduce((q, [de, a]) => { if (!q.includes(de)) throw new Error(`reino: no encuentro «${de.slice(0, 80)}»`); return q.replaceAll(de, a); }, t);

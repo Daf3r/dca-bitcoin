@@ -39,7 +39,7 @@ function racimos(l, flor) {
   o.receiveShadow = true; o.frustumCulled = false; return o;
 }`;
 /** (C) De noche, la laguna alumbra la pared: fuerte junto al agua, con el temblor del agua encima, y apagada antes del borde. Las pozas, un poco, a su alrededor. */
-const LUZ_DE_LAGUNA = ['    brillo: `outgoingLight +=', '    brillo: `if (uNoche > .01) { vec2 le = (vMundo.xz - vec2(27., -2.4))/vec2(15.6, 9.8); float dl = length(vec2(max(length(le) - 1., 0.)*12., max(vMundo.y - 28.6, 0.)*1.15)), lz = exp(-dl/4.6)*smoothstep(15., 5., dl)*step(vMundo.z, 9.);\n        lz *= .72 + .56*ruido(vec2(atan(le.y, le.x)*7. + uTiempo*.10, vMundo.y*.34 - uTiempo*.16)); float pz = smoothstep(17., 11., abs(vMundo.x - 28.))*smoothstep(7., 11., vMundo.z)*smoothstep(33., 28., vMundo.z)*step(12.5, vMundo.y)*.22;\n        outgoingLight += vec3(.03,.56,.56)*(lz*1.7 + pz)*uNoche*(.24 + diffuseColor.rgb*1.6); }\n      outgoingLight +='];
+const LUZ_DE_LAGUNA = ['    brillo: `outgoingLight +=', '    brillo: `if (uNoche > .01) { vec2 le = (vMundo.xz - vec2(27., -2.4))/vec2(15.6, 9.8); float dl = length(vec2(max(length(le) - 1., 0.)*12., max(vMundo.y - 28.6, 0.)*1.15)), lz = exp(-dl/4.6)*smoothstep(15., 5., dl)*smoothstep(8.6, 3., vMundo.z);\n        lz *= .72 + .56*ruido(vec2(atan(le.y, le.x)*7. + uTiempo*.10, vMundo.y*.34 - uTiempo*.16)); float pz = smoothstep(17., 11., abs(vMundo.x - 28.))*smoothstep(7., 11., vMundo.z)*smoothstep(33., 28., vMundo.z)*step(12.5, vMundo.y)*.09;\n        outgoingLight += vec3(.03,.56,.56)*(lz*1.7 + pz)*uNoche*(.24 + diffuseColor.rgb*1.6); }\n      outgoingLight +='];
 /** El cafetal: terrazas con su talud de tierra y zacate, matas en hilera y, encima, los árboles que dan sombra. */
 const CAFETAL = {
   suelo: [(t) => { for (const [de, a] of [['vZona.z*.85)', 'max(vZona.z, 0.)*.85)']]) { if (!t.includes(de)) throw new Error(`no encuentro «${de}»`); t = t.replace(de, a); } return t.replace('      // Huerto: surcos de tierra y hojas.', `      { float k = max(-vZona.z, 0.), f = fract(P.y/2.1 + (hf - .5)*.10); vec3 llano = mix(vec3(.27,.36,.12), vec3(.40,.46,.17), hf), talud = mix(vec3(.17,.31,.09), vec3(.40,.24,.13), smoothstep(.50, .68, ruido(P.xz*.35 + 7.)));
@@ -61,7 +61,7 @@ const CAFETAL = {
   // Matas sueltas por la ladera y al pie de los árboles.`], ...(c ? [['  G.add(...menudo,', '  G.add(racimos(MADUROS, FLORIDAS), ...menudo,'], ['  // (530) En la época seca', '  flores.splice(0, flores.length, ...flores.filter(([, , z], i) => z > 62 && i % 7)); hierbas.splice(0, hierbas.length, ...hierbas.filter((h, i) => h[2] > 62 ? i % 7 : i % 3 === 0)); // en la ladera no se ven, y pesan\n  // (530) En la época seca'], (t) => `${t}\n${RACIMOS}`] : [])],
 };
 /** En vez de pinos, árboles de copa ancha: los de un cafetal. */
-const COPAS = [
+export const COPAS = [
   // Las matas: la bola de en medio, como siempre; las dos de al lado, con la mitad de caras.
   ["  follaje(m, 0.5, 0.2, 0.12, 0.44, ['#93a493', '#f4f4f0'], 2, true);\n  if (sola) return m.geometria();\n  follaje(m, -0.46, 0.18, 0.2, 0.42, ['#93a493', '#f4f4f0'], 3, true);", "  for (const [x, y, z, r] of sola ? [[0.5, 0.2, 0.12, 0.44]] : [[0.5, 0.2, 0.12, 0.44], [-0.46, 0.18, 0.2, 0.42]]) m.pon(new T.SphereGeometry(r * 1.02, 7, 4), ['#93a493', '#f4f4f0'], { x, y, z, sy: 0.86, ry: r * 9 });"],
   // Los árboles redondos, con dos bolas al lado en vez de cuatro, y la de en medio con un tercio menos de caras: hacen la misma sombra y pesan un 40 % menos.
@@ -75,9 +75,9 @@ const COLADAS = [(t) => t.replace('      // Huerto: surcos de tierra y hojas.', 
         k *= step(-8., P.z)*step(h, 48.); prado = mix(prado, mix(vec3(.80,.22,.46), vec3(1.,.58,.76), smoothstep(.35, .65, ruido(P.xz*1.9))), k*.9); }
       // Huerto: surcos de tierra y hojas.`)];
 /** (C) El cable, más alto: en la A y la B a las cabinas les quedaban 10 cm sobre el suelo. */
-const CABLE = [['[[0.41, 7.7], [0.73, 9.2]]', '[[0.41, 9.4], [0.73, 10.4]]'], ['altura(...enLinea(1.05)) + 0.35', 'altura(...enLinea(1.05)) + 0.95']];
+export const CABLE = [['[[0.41, 7.7], [0.73, 9.2]]', '[[0.41, 9.4], [0.73, 10.4]]'], ['altura(...enLinea(1.05)) + 0.35', 'altura(...enLinea(1.05)) + 0.95']];
 /** (C) Los rótulos: el de 1M, a la derecha de su bandera (en el teléfono, encima), para no cruzarle la cara a «Tú»; el de la cumbre, en el teléfono, al lado de la bandera y no sobre ella. */
-const RETULOS = (cambia) => [["c1M: [rellanos.torre, -2.9, 4.3]", "c1M: [rellanos.torre, 15.4, 5]"], ['c100k: [rellanos.cabana, -3.3, 2.6]', 'c100k: [rellanos.cabana, -5.7, 2.9]'], (t) => cambia(t, '    const r = enPantalla(p ?? tu.p, dx, dy);', "    if (an < 600 && k === 'cima') { const r = enPantalla(p, -3.8, 10.8); return [r[0] + 156, r[1]]; }\n    if (an < 600 && k === 'c1M') { const r = enPantalla(p, 4.2, 13.4); return [an - 8, r[1]]; }\n    const r = enPantalla(p ?? tu.p, dx, dy);"),
+export const RETULOS = (cambia, { millon = '15.4, 5', cien = '-5.7, 2.9', enTel = "if (an < 600 && k === 'cima') { const r = enPantalla(p, -3.8, 10.8); return [r[0] + 156, r[1]]; }\n    if (an < 600 && k === 'c1M') { const r = enPantalla(p, 4.2, 13.4); return [an - 8, r[1]]; }" } = {}) => [["c1M: [rellanos.torre, -2.9, 4.3]", `c1M: [rellanos.torre, ${millon}]`], ['c100k: [rellanos.cabana, -3.3, 2.6]', `c100k: [rellanos.cabana, ${cien}]`], (t) => cambia(t, '    const r = enPantalla(p ?? tu.p, dx, dy);', `    ${enTel}\n    const r = enPantalla(p ?? tu.p, dx, dy);`),
   // La cifra de la próxima etapa: aquí el camino va de lado por la pared, y al lado del punto hay más camino. Se queda donde no lo pisa: al lado, arriba o abajo.
   (t) => cambia(t, '    enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),', `    enAltitud: (a, dx = 0, dy = 0) => {
       const p = enCamino(a, campos).p, k = [a.toFixed(3), dx > 0, an].join();
@@ -92,6 +92,7 @@ const PUEBLO = (cambia, lee) => {
   const pares = (l) => (t) => l.reduce((q, [de, a]) => cambia(q, de, a), t);
   return {
     'pueblo.js': [pares([
+      ["import { altura } from './terreno.js';", "import { altura, rellanos } from './terreno.js';"],
       // Piedra de lava: cimientos, zócalos, el pie de la iglesia y sus gradas, la base del kiosco, el bordillo y las losas que bajan de las casas.
       ["m.caja(w + 0.12, 1.6, d + 0.12, '#a89f8d', { y: -0.72 });", "m.caja(w + 0.12, 1.6, d + 0.12, '#6d6067', { y: -0.72 });"], ["    m.caja(w + 0.09, 0.62, d + 0.09, zoc, { y: 0.31 });", '    zocaloDeLava(m, w, d, zoc, semi);'],
       ["F = '#e27a3f', PIE = '#d9b98a'", "F = '#e27a3f', PIE = '#7f7177'"], ["m.bloque(3.6, 0.2, 1.3, '#dcc49a', { y: 0.02, z: 0.9, r: 0.05 }).bloque(4.5, 0.16, 2.0, '#cdb288', { y: -0.1, z: 1.1, r: 0.05 });", "m.bloque(3.6, 0.2, 1.3, '#a89a9c', { y: 0.02, z: 0.9, r: 0.05 }).bloque(4.5, 0.16, 2.0, '#8f8085', { y: -0.1, z: 1.1, r: 0.05 }); { const az = semilla(9); for (const s of [-1, 1]) m.en({ x: s * 2.25, z: 0.5 }, () => { for (const f of [0, 1]) hilera(m, 2.1, 0.2 + f * 0.32, 0, 0.32, 0.06, az); }); }"],
@@ -107,23 +108,43 @@ const PUEBLO = (cambia, lee) => {
     ]), (t) => `${t}\n${lee('volcan-pueblo')}\n/** Lo que no lleva plantas encima: el beneficio, las pilas y la acequia. */\nexport const enBeneficio = (x, z, r0 = 0, r = Math.max(r0, 0.25)) => (x > -47.8 - r && x < -30.4 + r && z > 115.4 - r && z < 121.5 + r) || ACEQUIA.some(([a, b], i) => { const [c, d] = ACEQUIA[i + 1] ?? [a, b], u = c - a, w = d - b, k = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * w) / (u * u + w * w || 1))); return Math.hypot(x - a - k * u, z - b - k * w) < 0.9 + r; });`],
     'vegetacion.js': [pares([["import { follaje, hoja, hojasMate } from './pueblo.js';", "import { enBeneficio, follaje, hoja, hojasMate } from './pueblo.js';"], ['for (let i = 0; i < 8; i++) m.pon(brizna(0.05, 0.42', 'for (let i = 0; i < 6; i++) m.pon(brizna(0.062, 0.42'], ["m.esfera(0.062, '#ffd86b', { y: 0.47, n: 6, m: 4 });", "m.esfera(0.062, '#ffd86b', { y: 0.47, n: 5, m: 3 });"], ['if (enClaro(x, z, r * s) ||', 'if (enBeneficio(x, z, r * s) || enClaro(x, z, r * s) ||'], ['cafe.filter(([x, , z, s]) => !enEstacion(x, z, 0.7 * s))', 'cafe.filter(([x, , z, s]) => !enEstacion(x, z, 0.7 * s) && !enBeneficio(x, z, 0.4 * s))']])],
     // En el beneficio de la ladera (100 mil), los sacos listos en el corredor, el canasto de café cortado y la zaranda.
-    'camino.js': [pares([["import { follaje, hojasMate } from './pueblo.js';", "import { follaje, hojasMate, sacoDeCafe } from './pueblo.js';"]]), (t) => t.replace(/(const c = rellanos\.cabana;.*?)(\n)/s, (_q, a, b) => `${a} sacosDelBeneficio(m, c);${b}`), (t) => `${t}\nfunction sacosDelBeneficio(m, c) { m.en({ x: c.x - 0.4, y: c.y, z: c.z - 1.6, ry: 0.12, s: 1.1 }, () => { for (const [x, y, z, ry, i] of [[-3.1, 0.18, 0.5, 0.05, 0], [-2.0, 0.18, 0.52, -0.06, 1], [-2.55, 0.7, 0.5, 0.03, 2], [2.35, 0.18, 0.55, 0, 1]]) sacoDeCafe(m, x, y, z, { ry, acostado: true, i, s: 1.05 }); sacoDeCafe(m, 3.4, 0.18, 0.6, { i: 0, s: 1.1 }); sacoDeCafe(m, -3.0, 0.18, 1.3, { i: 2, s: 1.05, ry: 0.4 }); m.torno([[0, 0], [0.3, 0], [0.42, 0.4], [0.46, 0.44], [0.4, 0.46], [0.36, 0.4]], '#c08a48', { x: 1.5, y: 0.18, z: 1.2, n: 10 }).esfera(0.36, '#c8322a', { x: 1.5, y: 0.58, z: 1.2, sy: 0.4, n: 9 }); }); }`],
+    'camino.js': [pares([["import { follaje, hojasMate } from './pueblo.js';", "import { follaje, hojasMate, sacoDeCafe } from './pueblo.js';"], ['let CON_CAFE = false;', 'let CON_CAFE = true;']]), (t) => t.replace(/(const c = rellanos\.cabana;.*?)(\n)/s, (_q, a, b) => `${a} sacosDelBeneficio(m, c);${b}`), (t) => `${t}\nfunction sacosDelBeneficio(m, c) { m.en({ x: c.x - 0.4, y: c.y, z: c.z - 1.6, ry: 0.12, s: 1.1 }, () => { for (const [x, y, z, ry, i] of [[-3.1, 0.18, 0.5, 0.05, 0], [-2.0, 0.18, 0.52, -0.06, 1], [-2.55, 0.7, 0.5, 0.03, 2], [2.35, 0.18, 0.55, 0, 1]]) sacoDeCafe(m, x, y, z, { ry, acostado: true, i, s: 1.05 }); sacoDeCafe(m, 3.4, 0.18, 0.6, { i: 0, s: 1.1 }); sacoDeCafe(m, -3.0, 0.18, 1.3, { i: 2, s: 1.05, ry: 0.4 }); m.torno([[0, 0], [0.3, 0], [0.42, 0.4], [0.46, 0.44], [0.4, 0.46], [0.36, 0.4]], '#c08a48', { x: 1.5, y: 0.18, z: 1.2, n: 10 }).esfera(0.36, '#c8322a', { x: 1.5, y: 0.58, z: 1.2, sy: 0.4, n: 9 }); }); }`],
     // La lluvia escurre del portal, no del alero de la panadería.
     'detalles.js': [pares([['[-36.2, -29.7, 3.35, 94.55]', '[-36.2, -29.7, 2.4, 95.7], [-28.8, -22.8, 2.24, 95.66]']])],
     // En vertical, los animales del claro dan la vuelta por delante de las pilas.
     'rutas.js': [pares([['da: [[-27, 118.3], [-29.4, 117.1], [-31.6, 116.4], [-34, 117]]', 'da: [[-27, 118.3], [-28.8, 118.2], [-30.4, 118.9], [-32.4, 119.2]]']])],
     // Quien rastrilla el café: solo de día y sin lluvia, que es cuando el café está extendido.
     'osos.js': [(t) => `${cambia(t, '  m.detalle = calidad.detalle;', "  m.detalle = quien === 'rastrilla' ? 0.48 : calidad.detalle;")}\n${lee('volcan-ropa')}`],
-    'vida.js': [pares([["import { mate } from './materiales.js';", "import { EN_MANO_ANO } from './enseres-ano.js';\nimport { mate, U } from './materiales.js';"], ["const NOMBRE = { farolero:", "const NOMBRE = { rastrilla: 'Quien seca el café', farolero:"],
-      ['  // Los que caminan: andan,', `  const rastrilla = pon('rastrilla', -45.2, 0.7, 119.8, { alto: A, ry: 0.12 }, (t, s) => {
-    s.obj.position.y = U.uNoche.value > 0.45 || U.uLluvia.value > 0.25 ? -99 : 0.7; // de noche y con lluvia, el café se junta y se tapa, y aquí no queda nadie
-    const u = ((t + 3) % 19) / 19, para = paso(0.7, 0.76, u) * (1 - paso(0.94, 1, u)); // rastrilla un rato y descansa mirando a la plaza
-    return { manos: [TOMA.escobaB, TOMA.escobaA], barre: 0.85 * (1 - para), baja: 0.3 * (1 - para), cielo: 0.25 * para, mece: 0.25 * para * Math.sin(t * 1.4) };
+    'vida.js': [pares([["import { mate } from './materiales.js';", "import { EN_MANO_ANO } from './enseres-ano.js';\nimport { mate, U } from './materiales.js';"], ["import { rellanos } from './terreno.js';", "import { altura, rellanos } from './terreno.js';"], ["import { Modelo, paso, tope } from './util.js';", "import { mezcla, Modelo, paso, tope } from './util.js';"], ["const NOMBRE = { farolero:", "const NOMBRE = { rastrilla: 'Quien seca el café', farolero:"],
+      ['  // Los que caminan: andan,', `  // Al lado del café y no encima: parado en la grama, entre la plaza y el patio, con el palo cruzado por delante. Jala hacia sí con el rastrillo apoyado y lo vuelve a estirar en el aire.
+  const PALO = { n: new T.Vector3(-0.60, 0.236, -0.70).normalize(), largo: 100 }, MANO = [0, 1].map((i) => { const l = i ? 1 : -1, q = new T.Vector3(-l, 0.12, i ? -0.75 : -0.1), c = q.addScaledVector(PALO.n, -q.dot(PALO.n)).normalize(), d = new T.Vector3().crossVectors(PALO.n, c); if (d.z < 0) d.negate(); return { en: [0, 0, 0], dedos: [d.x * l, d.y, d.z], palma: [c.x * l, c.y, c.z], polo: i ? [40, 22, 6] : [42, 26, -10], c, d }; }), PUNO = new T.Vector3(), EJE_X = new T.Vector3(1, 0, 0), EN = new T.Vector3();
+  const rastrillo = EN_MANO_ANO.rastrilloLargo(PALO);
+  const rastrilla = pon('rastrilla', -46.3, altura(-46.3, 116.95) + 0.02, 116.95, { alto: A, ry: -0.12 }, (t, s) => {
+    s.obj.position.y = U.uNoche.value > 0.45 || U.uLluvia.value > 0.25 ? -99 : s.casa.p.y; // de noche y con lluvia, el café se junta y se tapa, y aquí no queda nadie
+    const u = ((t + 3) % 19) / 19, para = paso(0.70, 0.76, u) * (1 - paso(0.94, 1, u)), q = (t % 2.9) / 2.9, jala = q < 0.56 ? paso(0, 0.56, q) : 1 - paso(0.56, 1, q), alza = q > 0.56 ? Math.sin((Math.PI * (q - 0.56)) / 0.44) : 0, e = mezcla(1 - jala, 0.45, para); // rastrilla un rato y descansa mirando a la plaza
+    // La punta de arriba del palo va con la mano de la cadera; todo lo demás sale de ahí.
+    const arriba = [-29 + e * 11, 41 + 3 * alza * (1 - para) + e * 2.6, 11.5 + e * 15], inclina = 0.1 * e * (1 - para), giro = -inclina + 0.04 * alza * (1 - para);
+    s.obj.rotation.order = 'YXZ'; s.obj.rotation.x = inclina; // se va con el palo al estirarlo
+    rastrillo.position.set(...arriba); rastrillo.rotation.x = giro; EN.copy(PALO.n).applyAxisAngle(EJE_X, giro);
+    // La mano de abajo se desliza por el palo: lejos de la otra al jalar, un poco más cerca al estirar.
+    MANO.forEach((m, i) => { PUNO.set(...arriba).addScaledVector(EN, -(i ? 37 - e * 9 : 5)).addScaledVector(m.d, -4.6).addScaledVector(m.c, -4.8); m.en[0] = PUNO.x * (i ? 1 : -1); m.en[1] = PUNO.y; m.en[2] = PUNO.z; });
+    return { manos: MANO, baja: 0.55 * (1 - para), gira: 0.32 * (1 - para) + 0.12, cielo: 0.2 * para, mece: 0.5 * (e - 0.5) * (1 - para) };
   });
-  rastrilla.da(1, EN_MANO_ANO.rastrillo(), TOMA.escobaA);
+  rastrilla.obj.add(rastrillo);
   // Los que caminan: andan,`]])],
+    'enseres-ano.js': [pares([['  /** Mango en palito, con su chile. */', `  /** El rastrillo largo del patio (volcán): el palo entero, de la mano de arriba a la tabla. Su origen es la punta de arriba. */
+  rastrilloLargo({ n, largo }) {
+    const m = new Modelo(), f = [-n.x * largo, -n.y * largo, -n.z * largo], g = Math.atan2(-n.x, -n.z);
+    m.tubo([[n.x * 5, n.y * 5, n.z * 5], [f[0] / 2, f[1] / 2, f[2] / 2], f], 1.35, '#d29a58', { n: 8, tramos: 2 }).tubo([[n.x * 5.6, n.y * 5.6, n.z * 5.6], [n.x * 0.6, n.y * 0.6, n.z * 0.6]], 1.75, '#a8703a', { n: 8, tramos: 1 });
+    m.en({ x: f[0], y: f[1], z: f[2], ry: g }, () => {
+      m.bloque(29, 6.4, 2.8, '#b97d43', { y: 0, r: 0.9 }).bloque(5, 6.6, 3.8, '#8a5230', { y: 0.2, r: 0.8 });
+      for (let i = 0; i < 7; i++) m.cil(1, 0.7, 4.4, '#8a5230', { x: -12.6 + i * 4.2, y: -4.4, z: 0.2, n: 6 });
+    });
+    return enCapa(arma(m));
+  },
+  /** Mango en palito, con su chile. */`]])],
     // En un momento de la plaza sigue en lo suyo, salvo que alguien esté justo detrás o ande de un lado a otro: ahí quedaría delante.
-    'momentos.js': [pares([['esc.guion.fuera?.includes(s.quien)) return null;', "esc.guion.fuera?.includes(s.quien) || (!e && s.quien === 'rastrilla' && Object.values(esc.guion.estan).some(([x, z]) => (!x && !z) || (z > 101 && Math.abs((x * 100.2) / (220 - z) + 45.2) < 2)))) return null;"]])],
+    'momentos.js': [pares([['esc.guion.fuera?.includes(s.quien)) return null;', "esc.guion.fuera?.includes(s.quien) || (!e && s.quien === 'rastrilla' && Object.values(esc.guion.estan).some(([x, z]) => (!x && !z) || (z > 101 && Math.abs((x * 103) / (220 - z) + 46.3) < 2)))) return null;"]])],
   };
 };
 export const volcanes = (V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre }) => {

@@ -124,18 +124,24 @@ function beneficio(m) {
 }
 /** Las cuatro camas de café, de la cereza al pergamino, con los surcos del rastrillo. De noche y con lluvia cada una se junta en un montón y se tapa con su lona (`mo`, de 0 a 1). */
 function cafe() {
-  const P = [], N = [], C = [], M = [], NM = [], ix = [], az = semilla(53), TON = [['#b5342a', '#d4523c'], ['#b9703a', '#d7934e'], ['#d3a052', '#ecc37a'], ['#e3cc93', '#f7e8bf']], c = new T.Color(), { x: X, y: Y, z: Z, w, d } = PATIO, A = w / 8 - 0.16, B = d / 2 - 0.22, nu = 20, nv = 6;
-  for (let q = 0; q < 4; q++) {
+  const P = [], N = [], C = [], M = [], NM = [], ix = [], az = semilla(53), TON = [['#b5342a', '#d4523c'], ['#b9703a', '#d7934e'], ['#d3a052', '#ecc37a'], ['#e3cc93', '#f7e8bf']], c = new T.Color(), { x: X, y: Y, z: Z, w, d } = PATIO, V = new T.Vector3();
+  // Las del patio del pueblo y las del beneficio del cerro (montes/volcan-piezas.js: patioDeSecado): el mismo café, los mismos surcos y las mismas lonas.
+  const camas = ({ X, Y, Z, w, d, inclina = null, A = w / 8 - 0.16, B = d / 2 - 0.22, alto = 1, nu = 20 }) => { const p0 = P.length; for (let q = 0; q < 4; q++) {
+    const nv = q ? 6 : 10, fase = (i, v) => ((i / nu) * 5 - (q ? 0 : v * 0.8)) * Math.PI * 2 + Math.sin(v * 3 + q) * 0.7; // en el primero, los surcos van como jala el rastrillo
     const cx = X - w / 2 + ((q + 0.5) * w) / 4, o = P.length / 3;
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-      const u = (i / nu) * 2 - 1, v = (j / nv) * 2 - 1, e = Math.max(Math.abs(u), Math.abs(v)), on = 0.5 + 0.5 * Math.cos((i / nu) * Math.PI * 2 * 5 + Math.sin(v * 3 + q) * 0.7), k = paso(1, 0.86, e);
-      P.push(cx + u * A, Y + 0.015 + k * (0.05 + on * 0.07), Z + v * B); const s = on * k; N.push(-Math.sin((i / nu) * Math.PI * 2 * 5 + Math.sin(v * 3 + q) * 0.7) * -0.55 * k, 1, 0.12);
+      const u = (i / nu) * 2 - 1, v = (j / nv) * 2 - 1, e = Math.max(Math.abs(u), Math.abs(v)), on = 0.5 + 0.5 * Math.cos(fase(i, v)), k = paso(1, 0.86, e);
+      P.push(cx + u * A, Y + 0.015 + k * (0.05 + on * 0.07) * alto, Z + v * B); const s = on * k; N.push(-Math.sin(fase(i, v)) * -0.55 * k, 1, 0.12);
       c.set(TON[q][0]).lerp(new T.Color(TON[q][1]), Math.min(1, s * 0.8 + az() * 0.35)); C.push(c.r, c.g, c.b);
       // El montón: un cono blando.
-      const a = Math.atan2(v, u), plie = 1 + 0.09 * Math.sin(a * 5 + q * 1.7) + 0.04 * Math.sin(a * 11 + q), r = e * 1.0 * plie, rr = 1 - e, f = 0.4 * Math.cos(a * 5 + q * 1.7), ca = Math.cos(a), sa = Math.sin(a); M.push(cx + ca * r, Y + 0.02 + 0.74 * Math.sin(Math.min(1, rr * 1.12) * Math.PI / 2) ** 1.15, Z - 0.05 + sa * r); NM.push(ca * 0.7 + sa * f, 0.62 + rr * 0.3, sa * 0.7 - ca * f);
+      const a = Math.atan2(v, u), plie = 1 + 0.09 * Math.sin(a * 5 + q * 1.7) + 0.04 * Math.sin(a * 11 + q), r = e * 1.0 * plie, rr = 1 - e, f = 0.4 * Math.cos(a * 5 + q * 1.7), ca = Math.cos(a), sa = Math.sin(a); M.push(cx + ca * r, Y + 0.02 + 0.74 * alto * Math.sin(Math.min(1, rr * 1.12) * Math.PI / 2) ** 1.15, Z - 0.05 + sa * r); NM.push(ca * 0.7 + sa * f, 0.62 + rr * 0.3, sa * 0.7 - ca * f);
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = o + j * (nu + 1) + i; ix.push(a, a + nu + 1, a + 1, a + 1, a + nu + 1, a + nu + 2); }
   }
+    if (inclina) for (const [l, punto] of [[P, 1], [M, 1], [N, 0], [NM, 0]]) for (let i = p0; i < l.length; i += 3) { V.fromArray(l, i); if (punto) V.applyMatrix4(inclina); else V.transformDirection(inclina); V.toArray(l, i); }
+  };
+  camas({ X, Y, Z, w, d });
+  { const q = rellanos.patio; if (q) camas({ X: 0, Y: 0.2, Z: 0, w: 11, d: 4.6, A: 1.22, B: 1.98, alto: 1.5, inclina: new T.Matrix4().compose(new T.Vector3(q.x, q.y + 0.34, q.z), new T.Quaternion().setFromEuler(new T.Euler(0.13, 0.14, 0, 'YXZ')), new T.Vector3(1, 1, 1)) }); }
   // Las lonas de los sacos: de día, una doblada sobre la estiba; de noche y con lluvia, tapan la estiba y el saco abierto.
   for (const [cx, cz, rx, rz, alto, copa, nx, nz, dobla] of [[0.1, -0.62, 1.14, 0.98, 1, 0.56, 14, 8, 1], [-0.78, 0.42, 0.56, 0.56, 0.8, 0.12, 8, 8, 0]]) {
     const o = P.length / 3, X0 = X + w / 2 + 1.36, h = (u, v) => { const e = Math.max(Math.abs(u), Math.abs(v)); return 0.34 + (alto + copa * Math.exp(-2.6 * (u * u + v * v))) * paso(1.04, 0.74, e) + 0.18 * paso(0.7, 1, e) + 0.03 * Math.sin(u * 9 + v * 7); };

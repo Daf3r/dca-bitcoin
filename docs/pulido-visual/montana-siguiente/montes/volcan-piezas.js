@@ -1,4 +1,5 @@
 // Lo que comparten las piezas de los dos volcanes: teja, cal y madera; el portal del beneficio y su patio; la boca del tubo de lava.
+let CON_CAFE = false;
 const CAL = '#f7ecd9', ZOCALO = '#c4573a', MADERA = '#7a4a2e', TOLDO = ['#e2735a', '#fff1d6'];
 /** Un techo de teja para verse de lejos: dos aguas acanaladas y su cumbrera. */
 function techito(m, w, d, alto) {
@@ -22,8 +23,9 @@ function corredor(m, v, donde, { w = 9.6, d = 3, h = 3, sale = 2.2, columnas = 5
 /** El patio de secado: el embaldosado y el café tendido en eras, de más verde a más dorado. */
 function patioDeSecado(m, x, y, z, w = 7, d = 3.6, ry = 0) {
   m.en({ x, y, z, ry, rx: 0.13 }, () => {
-    m.bloque(w, 1.7, d, '#cfa27c', { y: -0.65, r: 0.05 }).bloque(w + 0.3, 0.2, 0.22, CAL, { y: 0.2, z: d / 2, r: 0.04 });
-    const n = 4, E = ['#b5342a', '#c98446', '#dfb668', '#f1e2b6']; for (let i = 0; i < n; i++) m.bloque(w / n - 0.4, 0.12, d - 0.7, E[i], { x: ((i + 0.5) / n - 0.5) * w, y: 0.25, r: 0.05 });
+    m.bloque(w, 3, d, '#cfa27c', { y: -1.3, r: 0.05 }).bloque(w + 0.3, 0.2, 0.22, CAL, { y: 0.2, z: d / 2, r: 0.04 });
+    // El café lo pone el pueblo (montes/volcan-pueblo.js: cafe), para que de noche y con lluvia también se tape; sin él, cuatro cuadros lisos.
+    const n = 4, E = ['#b5342a', '#c98446', '#dfb668', '#f1e2b6']; for (let i = 0; i < n; i++) CON_CAFE ? m.bloque(w / n - 0.12, 0.04, d - 0.5, '#d8a97c', { x: ((i + 0.5) / n - 0.5) * w, y: 0.2, r: 0.02 }) : m.bloque(w / n - 0.4, 0.12, d - 0.7, E[i], { x: ((i + 0.5) / n - 0.5) * w, y: 0.25, r: 0.05 });
   });
 }
 /** La boca de un tubo de lava: el arco de la colada que se enfrió, con su labio, y adentro una luz tibia. */

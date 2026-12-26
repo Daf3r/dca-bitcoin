@@ -947,9 +947,9 @@ La fluidez con tarjeta gráfica, un iPhone, la tele y la noche entera en movimie
 | Campamentos y meta, de 8 puntos del cuerpo a la vista (monitor) | | 8, 8 y 7 | 8, 8 y 8 | 8, 8 y 8 |
 | Lo más empinado | | 41° | 42° | 41° |
 | Llamadas a 1920, día / noche | 238 / 242 | 239 / 239 | 239 / 239 | 246 / 246 |
-| Triángulos a 1920, día (miles) | 3768 | 3666 | 3681 | 3695 |
+| Triángulos a 1920, día (miles) | 3768 | 3668 | 3683 | 3699 |
 | Llamadas en el teléfono, día / noche | 211 / 218 | 209 / 215 | 208 / 214 | 214 / 220 |
-| Triángulos en el teléfono, día (miles) | 3316 | 3213 | 3220 | 3225 |
+| Triángulos en el teléfono, día (miles) | 3316 | 3216 | 3223 | 3229 |
 | Aire bajo las cabinas del teleférico | 0.4 m | 0.1 m | 0.1 m | 1.0 m |
 
 En la B, el tubo cumple la regla de las puertas (`ocultos`): ningún saldo deja a «Tú» adentro.
@@ -957,7 +957,7 @@ En la B, el tubo cumple la regla de las puertas (`ocultos`): ningún saldo deja 
 Las llamadas y los triángulos ya incluyen el pueblo de teja, que cuesta 6 llamadas y unos 30 mil triángulos. Lo pagan los árboles redondos y las matas, con menos caras en lo que no se ve.
 
 ### Lo que le critico a cada una
-- **C.** El patio del beneficio del cerro son cuatro cuadros lisos: le faltan los surcos del patio del pueblo, y de noche y con lluvia no se tapa. Los pétalos caen igual todo el año. Los bejucos, el puente, los dos metros en que se escondía «Tú», la cueva, las pozas parejas y la luz verde de la pared, que se le criticaban, ya están corregidos.
+- **C.** Los pétalos caen igual todo el año. El patio del cerro sin surcos ni lonas, los bordes que de noche parecían témpanos, los bejucos, el puente, los dos metros en que se escondía «Tú», la cueva, las pozas parejas y la luz verde de la pared, que se le criticaban, ya están corregidos.
 - **A.** En negro es un cono cortado cualquiera: sin el turquesa no se reconoce. Es la que más roca enseña, aunque pintada en capas y con musgo. Las pozas de los lados todavía parecen platos y sus hilos de agua se abren demasiado. La cascada es azul y las pozas son turquesa. De noche el agua queda encendida, pero la pared sigue a oscuras.
 - **B.** Si después viene la ceiba, son dos mapas con copa arriba: aquí tiene que leerse siempre como bosque, con varios troncos. El zigzag del frente recuerda al de hoy. El cafetín se ve chico en el teléfono. De noche el bosque se apaga. El labio de la boca de lava termina en dos picos, abajo, que hay que enterrar.
 - **Las dos.** La bandera de 100 mil no va contra el cielo: está al pie de las terrazas y el cafetal le queda detrás. Las otras dos, sí.
@@ -968,7 +968,7 @@ Las llamadas y los triángulos ya incluyen el pueblo de teja, que cuesta 6 llama
 
 ### El pueblo de teja, el mismo para las tres
 Son las casas, los lugares y los oficios de hoy, sin mover nada de la plaza (`montes/volcan-pueblo.js`, `montes/volcan-ropa.js` y `PUEBLO`, en `volcan.mjs`). Con `PUEBLO_DE_HOY=1` sale sin vestir, para el antes y el después.
-- **Patio de secado**, en el césped delante de la plaza: cuatro cuadros de café, de la cereza al pergamino, con los surcos del rastrillo. Hay una persona nueva que lo rastrilla y a ratos descansa. De noche y con lluvia el café se junta y se tapa con lonas, y quien rastrilla se va a su casa.
+- **Patio de secado**, en el césped delante de la plaza: cuatro cuadros de café, de la cereza al pergamino, con los surcos del rastrillo. Hay una persona nueva que lo rastrilla y a ratos descansa: se para al lado del cuadro, con un mango largo, las manos separadas, y jala el café hacia sí. De noche y con lluvia el café se junta y se tapa con lonas, y quien rastrilla se va a su casa.
 - **El beneficio**: la estiba de sacos en su tarima, la báscula con un saco, la zaranda y un saco abierto, junto al patio. El del cerro (100 mil) lleva sacos y un canasto de café cortado en el corredor.
 - **Agua del volcán**: una acequia de lava baja por la ladera, pasa por detrás de la librería y surte las pilas, con dos lavaderos. La fuente es la de hoy, en piedra de lava y con agua turquesa.
 - **Portal corrido** de teja delante de la panadería, la casa amarilla y la librería: columnas de cal con pie de lava y faroles. Los focos de Navidad cuelgan de él. El toldo de la librería se quita.
@@ -983,6 +983,44 @@ Son las casas, los lugares y los oficios de hoy, sin mover nada de la plaza (`mo
 - **A las cabinas del teleférico les quedan 10 cm sobre el suelo** en un punto (hoy, 40 cm) en la A y la B. En la C el cable ya va más alto y les queda 1 m.
 - «Tú» se miró de cerca en seis alturas, y el agua y los pétalos en una tira de cuatro cuadros.
 - La C, con su pueblo, se miró dentro de la app a 1920 y a 390, a las 9:30, con un saldo de ejemplo. Ahí se corrieron los rótulos: el de un millón cruzaba la cara de «Tú», el de 100 mil pisaba el techo del beneficio, el de 2,500 caía sobre el camino y, en el teléfono, el de diez millones tapaba la bandera (`RETULOS`, en `volcan.mjs`).
-- Quien rastrilla se miró en una tira de ocho cuadros y por seis lados, igual que el patio, las pilas y el portal. El patio, también de noche y con lluvia.
-- **Lo que cuesta la C dentro de la app**, con el pueblo (`corre.mjs hoy m-volcan-c`): 22 KB más de código. Por cuadro, con sombras, 2.16 millones de triángulos a 1920 (hoy, 2.17) y 1.82 en el teléfono (hoy, 1.83). Las formas ocupan 4.5 MB más (47.6 contra 43.1).
+- Quien rastrilla se miró en una tira de ocho cuadros, de frente y de lado, y por seis lados, igual que el patio, las pilas y el portal. El patio, también de noche y con lluvia.
+- **Lo que cuesta la C dentro de la app**, con el pueblo (`corre.mjs hoy m-volcan-c`, antes de los tres últimos retoques): 23 KB más de código. Por cuadro, con sombras, 2.16 millones de triángulos a 1920 (hoy, 2.17) y 1.82 en el teléfono (hoy, 1.83). Las formas ocupan 4.5 MB más (47.6 contra 43.1).
 - **Sin comprobar**: la fluidez, un iPhone y la tele; de la A y la B, tampoco la app; la lluvia se miró solo en el pueblo.
+
+## 16. La ceiba
+**26 de diciembre de 2026: dos composiciones, por escoger.** Es el cuarto mapa. Solo está la montaña: el pueblo, las fiestas, las paradas y la orilla van después de escoger. Se construyen con `m-ceiba-a` y `m-ceiba-b` (`ceiba.mjs`, `montes/ceiba-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/c-*.webp`.
+
+El reino lleva un árbol arriba y el volcán, cinco en el borde. Por eso aquí no hay cerro: **la montaña es el árbol**. Las raíces son la falda, el tronco es la pared y las ramas, las terrazas.
+
+- **A, la ceiba hueca.** El camino sube por el lomo de una raíz y entra al tronco, que está abierto por delante como una ojiva de 27 m. Adentro hay tres rampas: la primera por delante, la segunda más atrás y la tercera pegada al fondo. Como cada una queda detrás de la anterior, ninguna tapa a quien sube. Sale a la rama grande de la derecha, regresa por otra, cruza la corteza sobre repisas de hongo y llega a la horqueta. El río nace en un ojo de agua dentro del hueco.
+  - **Campamentos:** una casa hecha en un tronco caído, al pie (100 mil); tres nidos colgantes, tejidos y con ventana (un millón); la flor de la ceiba, cerrada de día y abierta y con luz de noche, como la de verdad (diez millones).
+  - **De noche:** tres faroles alumbran el hueco por dentro y la luz se apaga hacia la boca.
+- **B, la ceiba de los pisos.** El tronco va a la derecha y echa hacia la izquierda tres ramas larguísimas, una encima de otra. Se sube por una raíz que baja de la punta de la primera, se va de rama en rama, y de la primera a la segunda se sube por dentro del tronco, de puerta a puerta. Son 35 m con la regla de las puertas (`ocultos`): ningún saldo deja a «Tú» adentro.
+  - **Campamentos:** la casa donde se guarda el algodón de la ceiba, con sus canastos (100 mil); un rancho de palma con dos hamacas (un millón); un nido grande, mullido con ese algodón (diez millones).
+
+| | Hoy | A, la hueca | B, la de los pisos |
+|---|---|---|---|
+| Camino | 178 m | 289 m | 304 m, con 35 m entre puertas |
+| Cara de «Tú» entera, monitor / teléfono | 100 / 100 %, la pulida | 99 / 99 % | 99 / 98 % |
+| Campamentos y meta, de 8 puntos del cuerpo a la vista (monitor) | | 8, 8 y 7 | 8, 5 y 6 |
+| Lo más empinado | | 34° | 30° |
+| Llamadas a 1920, día / noche | 238 / 242 | 231 / 235 | 230 / 234 |
+| Triángulos a 1920, día (miles) | 3768 | 3610 | 3618 |
+| Llamadas en el teléfono, día / noche | 211 / 218 | 196 / 206 | 195 / 205 |
+| Triángulos en el teléfono, día (miles) | 3316 | 3108 | 3115 |
+
+El cuerpo va cocido (`node cuece.mjs ceiba-a 0.08`): de 74 mil triángulos queda en 33 mil en la A, y de 62 mil en 32 mil en la B. A cambio, la escena baja unos 250 KB más; con 0.16 bajaría la mitad, y hay que mirar si se nota.
+
+### Lo que le critico a cada una
+- **A.** En negro el hueco no se ve: se reconoce el árbol, no la subida. El campamento de 100 mil está en el suelo y no en el árbol, y su bandera va contra los árboles y no contra el cielo. La copa es una franja pareja, sin claros. El hueco es grande: si se le pone más cosas, deja de leerse el camino.
+- **B.** El camino va de lado a lado, como en la montaña de hoy. La primera rama, con las raíces que la sostienen, recuerda a un puente. De noche se prende menos que la A. El nido de arriba se ve chico en el teléfono. De cerca, el algodón de los canastos parece piedra blanca.
+- **Las dos.** La corteza es clara para que se lea; una ceiba joven es más verde y lleva espinas en el tronco, y eso podría ser su detalle propio.
+
+**Elegiría la A.** Es la que más se siente ceiba: las raíces son la montaña, se sube por dentro sin dejar de verse, y de noche el árbol entero es un farol. Le pasaría la casa del algodón de la B, puesta en una raíz, para sacar los 100 mil del suelo.
+
+### Lo que se midió y lo que no
+- «Tú» se miró en seis puntos de cada camino a 1920 y en dos a 390. La primera subida de la A era un caracol y la vuelta de arriba le tapaba la cara a la de abajo (87 %); con las tres rampas quedó en 99 %.
+- Las dos se miraron dentro de la app a 1920 y a 390, a las 9:30, con un saldo de ejemplo. En la A, la rama de la izquierda quedaba debajo del saldo y el botón de los sats tocaba a los tres: se acortó la rama y se corrieron tres metros. Los rótulos se colocaron en las dos (`RETULOS`).
+- El globo de los paseos rozaba el techo de la casa de los 100 mil en la A, y las cabinas del teleférico, el suelo. Se abrió la vuelta y se subió el cable: ahora quedan 5.7 m y 60 cm (hoy, 40 cm).
+- La copa y la flor de la A se miraron en cuatro cuadros seguidos, y los campamentos, de cerca y de lado.
+- **Sin comprobar**: la fluidez, un iPhone, la tele y la lluvia.

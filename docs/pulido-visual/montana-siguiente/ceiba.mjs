@@ -1,0 +1,13 @@
+// «La ceiba»: dos composiciones, en bloques. `m-ceiba-a`, la ceiba hueca; `m-ceiba-b`, la de los pisos. El pueblo es el de hoy, tal cual: el suyo va después de escoger.
+import { CABLE, COPAS, RETULOS } from './volcan.mjs';
+const PIEDRA = { losa: ['#ead9b8', '#d9c39a', '#f3e6cb', '#cdb488'], grada: ['#d9c39a', '#cdb488'], muro: ['#a98e6c', '#927657', '#bfa583', '#7d6449'], muroPie: '#5a4630', bordillo: ['#f6ead0', '#e9d5ac'], canto: { tonos: ['#f3e6cb', '#d3bd95', '#b89f78'], cubre: 0.4, alto: 0.24 }, fin: 0, musgo: ['#6fa04a', '#88b457', '#5a8b40'], mata: ['#5f9a3f', '#8abf50', '#4a8436'], hastaMata: 24 };
+export const ceibas = (V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre }) => {
+  const PROPIOS = [(t) => entre(t, '  m.en({ x: c.x + 0.2, y: c.y + 0.14, z: c.z - 0.4, s: 1.12 }', '  // 1M: la torre vigía sobre patas.', ''), (t) => entre(t, '  m.en({ x: t.x, y: t.y + 0.14, z: t.z - 0.3, s: 1.08 }, () => {', '  llegada(m, v, ha, b, rellanos.cumbre);', ''), ['  repisa(t, 3.7, 2.7);\n', '']];
+  for (const [k, tele] of [['a', [70, 28]], ['b', [70, 28]]]) V[`m-ceiba-${k}`] = con('hoy', {
+    'terreno.js': [terreno(`ceiba-${k}`, (q) => `${lee('cuerpo-comun')}\n${lee('ceiba-comun')}\n${q}`), ['.map((k) => largos[junto(rellanos[k])])]', ".map((k) => (k === 'cumbre' ? largos.at(-1) : largos[junto(rellanos[k])]))]"], ...(k === 'b' ? [PUERTAS] : [])],
+    'camino.js': [...esculpida(`ceiba-${k}`, { cama: '#8a6a48', observatorio: false, piedra: PIEDRA, retoca: (q) => `${lee('ceiba-piezas-comun')}\n${q}` }), ...PROPIOS],
+    ...COMUN, 'montar.js': [...COMUN['montar.js'], ...RETULOS(cambia, k === 'a' ? { millon: '19, 9.2', enTel: "if (an < 600 && k === 'c1M') { const r = enPantalla(p, 4, 14.4); return [an - 8, r[1]]; }" } : { millon: '-4, -4.6', cien: '-6.2, 3.4', enTel: "if (k === 'cima') return enPantalla(p, -8.4, 8.4);\n    if (an < 600 && k === 'c1M') return [118, enPantalla(p, 0, 13)[1]];\n    if (an < 600 && k === 'c100k') return [104, enPantalla(p, 0, -4.6)[1]];" })], 'vegetacion.js': [...COMUN['vegetacion.js'], ...COPAS], 'suelo.js': [roca(CERRO), ...TIERRA, ['nieve = 38.2', 'nieve = 99']], 'teleferico.js': [teleferico(tele), ...CABLE], 'faroles.js': FAROLES,
+    'globo.js': [['[-28, 34], [-15, 43], [-6, 58]', '[-34, 46], [-24, 56], [-9, 63]'], ['[-20, 54], [-18, 45], [-12, 47], [-4, 58]', '[-21, 57], [-19.4, 51], [-13, 53], [-4, 61]']], // más abierta, hacia el pueblo: pasaba rozando la casa de los 100 mil
+    'lejania.js': [conNubes[0], [/G\.add\(im, segunda\(\)\);/, 'G.add(im); G.add(nubesPropias()); void segunda;']],
+  });
+};

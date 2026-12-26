@@ -7,30 +7,34 @@ const AGUA_POZAS = { cabezaV: 'attribute float hueso; varying float vCae;', vert
   if (vCae > 1.5) { float n = ruido(vec2(vMundo.x*2.9 + vMundo.z*1.3, vMundo.y*.55 + uTiempo*1.9)); diffuseColor.rgb = mix(vec3(.40,.86,.83), vec3(.93,1.,.98), smoothstep(.36, .64, n)); }
   else if (vCae > .5) { float n = ruido(vMundo.xz*vec2(.55, 1.5) + vec2(uTiempo*.16, uTiempo*.10)) + ruido(vMundo.xz*vec2(1.1, 3.1) - uTiempo*.16); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80,1.,.96), smoothstep(1.24, 1.5, n)*.5); }`,
   // De noche la laguna es la luz de la montaña.
-  brillo: 'outgoingLight += (vCae > .5 ? diffuseColor.rgb*vec3(.5,1.,.98)*.62 : diffuseColor.rgb*vec3(.10,.30,.32))*uNoche;' };
+  brillo: 'outgoingLight += (vCae > .5 ? diffuseColor.rgb*vec3(.5,1.,.98)*.62 : diffuseColor.rgb*vec3(.10,.30,.32)*step(vCae, .1))*uNoche;' };
 const aguaDe = (p, z) => p.y - (z - p.z) * p.i;
 const enPoza = (p, x, z) => { const u = (x - p.x) / p.rx, v = (z - p.z) / p.rz; return Math.hypot(u, v) / SUYO.radio(p, Math.atan2(v, u)); };
 const enBorde = (p, a, sale) => { const r = SUYO.radio(p, a), nx = Math.cos(a) / p.rx, nz = Math.sin(a) / p.rz, n = Math.hypot(nx, nz); return [p.x + Math.cos(a) * p.rx * r + (nx / n) * sale, p.z + Math.sin(a) * p.rz * r + (nz / n) * sale]; };
 /** A qué poza cae lo que sale de `p` por ese rumbo: su número, o -1 si ahí hay tierra. */
 const cae = (k, a, sale = 1.05) => { const [x, z] = enBorde(POZAS[k], a, sale); for (let i = POZAS.length - 1; i > k; i--) if (enPoza(POZAS[i], x, z) < 0.97 && aguaDe(POZAS[i], z) < aguaDe(POZAS[k], z) - 0.3) return i; return -1; };
-/** El muro de una poza en un rumbo: el labio de cal, grueso aquí y delgado allá; la cal chorreada, en gotas de distinto largo; y debajo, la roca de lava. Nunca se mete por debajo: se apoya. */
+/** El muro de una poza en un rumbo: el labio de cal, grueso aquí y delgado allá, y la cal que escurrió por la ladera: baja acanalada y pegada a la tierra, más abierta cuanto más baja, hasta el suelo o hasta el agua de la poza que sigue. */
 function muro(k, a, afuera = 0) {
-  const p = POZAS[k], n = (f, d) => ruido(Math.cos(a) * f + p.s, Math.sin(a) * f + d), [bx, bz] = enBorde(p, a, 1), i = cae(k, a), asoma = i > 0 ? 1 : paso(k ? (p.hundida ? 0.5 : 0.05) : 0.8, k ? (p.hundida ? 0.85 : 0.42) : 0.95, Math.sin(a)), w = aguaDe(p, enBorde(p, a, 0)[1]), g = Math.min(w - 0.4, i > 0 ? aguaDe(POZAS[i], bz) - 0.25 : altura(bx, bz) - 0.4), H = Math.max(0.3, w - g);
-  // El labio engorda y sube a trechos; las gotas de cal van por el largo del borde, cada una con su panza.
-  const gordo = 0.14 + 0.62 * paso(0.34, 0.72, n(2.6, 3)), alto = 0.06 + 0.24 * paso(0.4, 0.8, n(3.4, 8)), R = Math.sqrt(p.rx * p.rz), gota = Math.abs(Math.sin(a * R * 1.12 + 2.6 * n(2, 1))), L = H * Math.min(1, 0.3 + 0.62 * paso(0.25, 0.8, n(R * 0.42, 6)) * (0.55 + 0.45 * gota) + 0.14 * gota), f = afuera, pon = (s, y) => { const [x, z] = enBorde(p, a, mezcla(Math.min(s, 0.2), s, asoma)); return [x, y - (1 - asoma) * Math.max(0, w - y) * 0.3, z]; };
-  return [pon(-0.5, w - 0.35), pon(-0.08, w + 0.05 + alto), pon(gordo + f, w + 0.1 + alto), pon(gordo + 0.14 + 0.1 * gota + f, w - 0.16), pon(gordo + 0.1 + 0.3 * gota + f, w - L * 0.55), pon(gordo + 0.12 + 0.26 * gota + f, w - L * 0.86), pon(gordo - 0.06 + 0.1 * gota + f, w - L), pon(Math.max(0.1, gordo - 0.2) + f, w - Math.min(L + 0.12, H)), pon(gordo + 0.1 + (n(6, 4) - 0.5) * 0.4 + f, g)];
+  const p = POZAS[k], n = (f, d) => ruido(Math.cos(a) * f + p.s, Math.sin(a) * f + d), i = cae(k, a), asoma = Math.max(i > 0 ? paso(1.5, 5, [-0.12, -0.06, 0, 0.06, 0.12].filter((d) => { const q = cae(k, a + d); return k ? q > 0 : q === 1; }).length) : 0, k ? paso(p.hundida ? 0.5 : 0.05, p.hundida ? 0.85 : 0.42, Math.sin(a)) : 0), w = aguaDe(p, enBorde(p, a, 0)[1]), suelo = (s) => { const [x, z] = enBorde(p, a, s); return Math.min(w - 0.3, i > 0 ? aguaDe(POZAS[i], z) - 0.25 : altura(x, z) - 0.3); };
+  const gordo = 0.14 + 0.5 * paso(0.34, 0.72, n(2.6, 3)), alto = 0.06 + 0.24 * paso(0.4, 0.8, n(3.4, 8)), R = Math.sqrt(p.rx * p.rz), H = w - suelo(1), S = Math.min(2, 0.12 + H * 0.42) * (0.75 + 0.5 * n(3, 6)), canal = Math.abs(Math.sin(a * R * 1.15 + 2.4 * n(2, 1))), g = suelo(gordo + S), f = afuera;
+  const pon = (s, y) => { const [x, z] = enBorde(p, a, mezcla(Math.min(s, 0.2), s, asoma)); return [x, y - (1 - asoma) * Math.max(0, w - y) * 0.3, z]; };
+  // Baja en tres escalones blandos, cada uno con su panza.
+  const baja = (t) => pon(gordo + 0.04 + S * t ** 1.25 + 0.15 * Math.abs(Math.sin(t * 8.4 + n(3, 2) * 3)) + (canal - 0.5) * 0.3 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + f, mezcla(w - 0.05, g, t));
+  return [pon(-0.5, w - 0.35), pon(-0.08, w + 0.05 + alto), pon(gordo + f, w + 0.1 + alto), baja(0.12), baja(0.3), baja(0.48), baja(0.66), baja(0.84), baja(1)];
 }
 /** El rumbo de la columna i de n: apretadas adelante, que es lo que se ve, y ralas atrás. */
 const rumbo = (i, n) => { const o = (i / n) * ARO; return o + 0.6 * Math.cos(o); };
 const LAVA = ['#5f5158', '#72636a', '#4d434c'], MUSGO = ['#5d8f3c', '#8cba4e'];
 function agüita(G, mr) {
   const m = new Modelo(), A = new T.Color('#0b98a6'), B = new T.Color('#45d6cb'), O = new T.Color('#c8fbee'), c = new T.Color(), O2 = new T.Color(), tono = (q) => (q < 0.74 ? c.lerpColors(A, B, paso(0.1, 0.74, q)) : c.lerpColors(B, O, paso(0.74, 0.99, q))).getHex(), brumas = [];
-  const CAL_P = ['#bfeee2', '#fff8ea', '#fffdf6', '#fbf1de', '#f5e6c9', '#ecd5ab', '#cda676', '#6a5a5c', '#51464e'], VERDIN = ['#bfeee2', '#f6f2dc', '#dfe3b6', '#a9bb6a', '#86a64c', '#719742', '#57803a', '#52504a', '#51464e'];
+  const CAL_P = ['#bfeee2', '#fff8ea', '#fffdf6', '#f7ead2', '#ecd6af', '#d8b98c', '#b8936b', '#8a6a55', '#4d3f42'], VERDIN = ['#bfeee2', '#f6f2dc', '#dfe3b6', '#b3c07a', '#8fa957', '#729343', '#577a38', '#435e35', '#34402f'];
   POZAS.forEach((p, k) => {
     const N = k ? 48 : 66, W = k ? 28 : 48, az = semilla(p.s);
     m.hueso = 0;
     // El musgo baja por la cal a trechos, donde no corre el agua.
-    m.pon(...manta(8, N, (i, j) => { const a = rumbo(i, N), q = muro(k, a)[j]; const v = cae(k, a) < 0 ? paso(0.5, 0.74, ruido(a * 2.2 + p.s, 1.7)) * 0.9 : 0; return [...q, c.set(CAL_P[j]).lerp(O2.set(VERDIN[j]), v).getHex()]; }));
+    // El labio aparte de lo que baja (`hueso`): de noche solo el labio recoge la luz del agua, y por debajo queda la sombra.
+    const M = Array.from({ length: N + 1 }, (_, i) => muro(k, rumbo(i, N))), color = (i, j) => { const a = rumbo(i, N), v = cae(k, a) < 0 ? paso(0.5, 0.74, ruido(a * 2.2 + p.s, 1.7)) * 0.9 : 0, canal = 0.9 + 0.16 * ruido(a * Math.sqrt(p.rx * p.rz) * 1.7, j * 0.4); return c.set(CAL_P[j]).lerp(O2.set(VERDIN[j]), v).multiplyScalar(j > 2 ? canal : 1).getHex(); };
+    m.pon(...manta(4, N, (i, j) => [...M[i][j], color(i, j)])); m.hueso = 0.3; m.pon(...manta(6, N, (i, j) => [...M[i][j + 3], color(i, j + 3)])); m.hueso = 0;
     // Alguna piedra de lava quedó dentro del labio, con su musgo encima.
     if (k) for (let i = 0, n = 0; i < 40 && n < (k === 6 ? 4 : 3); i++) {
       const a = mezcla(-0.25, 1.25, az()) * Math.PI; if (cae(k, a) > 0 && az() < 0.75) continue; n++;
@@ -40,14 +44,14 @@ function agüita(G, mr) {
     m.pon(...manta(4, W, (i, j) => { const a = (i / W) * ARO, q = [0, 0.46, 0.8, 1][j], r = SUYO.radio(p, a) * q, x = p.x + Math.cos(a) * p.rx * r, z = p.z + Math.sin(a) * p.rz * r; return [x, aguaDe(p, z) + 0.02, z, tono(q)]; }));
     // Lo que rebosa: láminas pegadas al muro, del labio al agua de la poza de abajo. Donde abajo hay tierra, no rebosa.
     m.hueso = 2;
-    const M = 90, da = (Math.PI * (k ? 0.72 : 0.76)) / M, a0 = (k ? 0.14 : 0.12) * Math.PI, sirve = Array.from({ length: M + 1 }, (_, i) => cae(k, a0 + i * da) > 0); let de = -1;
-    for (let i = 0; i <= M + 1; i++) {
-      if (i <= M && sirve[i]) { if (de < 0) de = i; continue; }
+    const V = 90, da = (Math.PI * (k ? 0.72 : 0.76)) / V, a0 = (k ? 0.14 : 0.12) * Math.PI, sirve = Array.from({ length: V + 1 }, (_, i) => cae(k, a0 + i * da) > 0); let de = -1;
+    for (let i = 0; i <= V + 1; i++) {
+      if (i <= V && sirve[i]) { if (de < 0) de = i; continue; }
       if (de < 0) continue;
       const largo = (i - 1 - de) * da, R = Math.sqrt(p.rx * p.rz), n = Math.max(1, Math.round((largo * R) / (k ? 2.5 : 3))); if (largo * R > 0.8) for (let h = 0; h < n; h++) {
         // Unas son un hilo y otras una sábana: nunca dos iguales seguidas.
         const a = a0 + de * da + (largo * (h + 0.5 + (az() - 0.5) * 0.5)) / n, r = Math.hypot(Math.sin(a) * p.rx, Math.cos(a) * p.rz), w = Math.min(largo * r * 0.42, h % 2 ? 0.16 + az() * 0.2 : 0.5 + az() * 0.55), t0 = az() * 9;
-        m.pon(...manta(8, w > 0.4 ? 4 : 2, (u, j) => { const s = (u / (w > 0.4 ? 4 : 2)) * 2 - 1, q = muro(k, a + (s * w * (0.82 + 0.4 * ruido(j * 0.9 + t0, 2) + j * 0.03)) / r, 0.12)[j]; return [q[0], q[1] + (j === 8 ? 0.3 : 0.05), q[2], '#c9f4ee']; }));
+        m.pon(...manta(9, w > 0.4 ? 4 : 2, (u, j) => { const s = (u / (w > 0.4 ? 4 : 2)) * 2 - 1, q = muro(k, a + (s * w * (0.82 + 0.4 * ruido(j * 0.9 + t0, 2) + j * 0.03)) / r, 0.12)[j]; return [q[0], q[1] + (j === 8 ? 0.3 : 0.05), q[2], '#c9f4ee']; }));
         const f = muro(k, a, 0.2)[8]; brumas.push([f[0], f[1] + 0.35, f[2] + 0.1, 0.55 + w * 0.9]);
       }
       de = -1;
