@@ -2,6 +2,9 @@
 
 El dueño sentía la tele muy llena: doce cosas a la vez, el precio y la hora en dos sitios cada uno. El 26 dic 2026 aprobó la versión del letrero, con el [vuelo de la compra](681-el-vuelo-de-la-compra.md). **En el cielo queda solo el saldo; lo demás lo dice un letrero plantado en el prado.** La portada, el Modo ambiental y las visitas no cambian.
 
+![El valle, de día](../pulido-visual/680/valle-dia.webp)
+![El reino, de noche](../pulido-visual/680/reino-noche.webp)
+
 ## El letrero
 - Arriba, la hora y el precio. Abajo, una tabla larga que se da la vuelta para decir lo que toca. Del poste cuelga un farolito que se enciende con los del pueblo.
 - Mide un quinto del ancho y tiene la altura de un oso. La cámara de la tele mira 58 puntos más abajo, y así el letrero queda por encima del 5 % que recortan muchas teles.

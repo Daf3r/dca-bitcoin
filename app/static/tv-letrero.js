@@ -57,6 +57,7 @@ export function pintaLetrero(ahora = Date.now(), deUna = false) {
     const p = $('tv-turno'), viejo = p.lastElementChild, nuevo = el('span', 'tvt-llega', ...turno.partes.flatMap(([x, n], i) => [i ? ' ' : '', n ? el('b', '', x) : i ? x : x[0].toUpperCase() + x.slice(1)]));
     p.replaceChildren(...(viejo && !deUna ? [Object.assign(viejo, { className: 'tvt-va' })] : []), nuevo);
     viejo?.setAttribute('aria-hidden', 'true');
+    setTimeout(() => viejo?.remove(), 900);
     dicho = `${donde}${linea}`;
   }
   // Al decir lo que falta se encienden en la montaña el rótulo de la cumbre y el de «Tú».
