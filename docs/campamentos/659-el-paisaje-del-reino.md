@@ -4,6 +4,7 @@ El castillo, el pueblo, la escuela y el viaducto ya eran del reino; lo demás er
 
 ![Los primeros siete, antes y después, de día y de noche](../pulido-visual/659/antes-y-despues-1.webp)
 ![Los demás](../pulido-visual/659/antes-y-despues-2.webp)
+![Los últimos retoques](../pulido-visual/659/retoques.webp)
 
 ## Los diez lugares
 | Lugar | Ahora | Archivo, en `valle3d/fuente/reino/` |
@@ -16,10 +17,13 @@ El castillo, el pueblo, la escuela y el viaducto ya eran del reino; lo demás er
 | El cafetal | Un viñedo, en los mismos surcos | `cultivo.js` |
 | La playa | Andén de sillares, pabellón de lona a rayas y un muellecito | `apeadero.js` |
 | La cueva | Una galería labrada: arcos, un estanque con brocal y, detrás de cada cristal, una ventana de vidrios que se enciende con él | `cueva-obra.js` |
-| Las torres | Las del pueblo, de sillares trabados y con hiedra; la del cable, de piedra y madera; la antena de la radio, un torreón de señales | `aldea.js: torreon`, `torre-cable.js`, `antena.js` |
+| Las torres | Las del pueblo, de sillares trabados y con hiedra; la del cable y sus dos estaciones, de piedra y madera; la antena de la radio, un torreón de señales | `aldea.js: torreon`, `torre-cable.js`, `estacion-cable.js`, `antena.js` |
 | El fondo y la espalda | En la bruma se adivina otro castillo. En la maqueta, la montaña tiene por detrás una puerta de agua, con su muelle, y una atalaya | `confines.js`, `detras.js` |
 
 - **Cómo se hizo sin tocar el valle**: lo que cambiaba de un mapa a otro se partió en un archivo pequeño, y el reino pone el suyo. Las medidas son las mismas, porque por ahí andan los mismos osos.
+- **La ermita se lee como ermita**: por delante le da la sombra y se perdía en el pasto. Su piedra es más clara, casi sin musgo, y el suelo se oscurece a su alrededor (`pena.js` y `mundo.js: SUELO`).
+- El trigo es dorado de día, y el muelle de la playa nace de la arena, con dos gradas medio enterradas: tenía hueco el testero.
+- El castillo del fondo, tenue de día; de noche se le encienden diez ventanas chiquitas.
 - De noche el agua guarda el azul, y el riachuelo ya no se corta al llegar a las rocas.
 
 ## Ningún árbol metido en una pared
@@ -50,7 +54,7 @@ Al anotar una compra, «Tú» sube andando. En seis curvas del valle y ocho del 
 | Lo más pesado, en triángulos | 4.52 M | 4.54 M |
 | Un día corriente: 1920, 390 y 844 × 390 | 3.41, 2.80 y 3.18 M | 3.44, 2.84 y 3.20 M |
 
-Medido con `node valle3d/peso-mundo.mjs reino`, sin tarjeta gráfica. Una piedra de torre lleva 4 triángulos (`canteria.js: deMuro`): los costados quedan contra las vecinas.
+Medido con `node valle3d/peso-mundo.mjs reino` (los retoques no lo cambian), sin tarjeta gráfica. Una piedra de torre lleva 4 triángulos (`canteria.js: deMuro`): los costados quedan contra las vecinas.
 
 ## Cómo se comprueba
 - `node tests/nada_flota.mjs`: nada en el aire y nada metido en una pared.

@@ -11,7 +11,7 @@ export const TINTES = {
   escuela: { '#fdf3dd': CAL, '#3f86c6': ANIL2, '#2c649e': ANIL3, '#e2a63c': ORO, '#fff8e8': '#f1e8d2', '#d4573a': ANIL, '#c84a32': ANIL2, '#dd6a48': ANIL3 },
   // Lo que viaja.
   teleferico: {
-    '#1d7f80': ANIL, '#1a7274': ANIL3, '#23908f': '#3a59aa', '#125a5e': NOCHE, '#c9553a': '#6d7688', '#a8432e': '#565f70', '#a9683a': '#cdbf9f', '#6e4026': '#8f8570',
+    '#1d7f80': ANIL, '#1a7274': ANIL3, '#23908f': '#3a59aa', '#125a5e': NOCHE, '#c9553a': '#6d7688', '#a8432e': '#565f70', '#a9683a': '#94663f', '#6e4026': '#7a5236', '#b9c0b8': '#d8ccb0', '#a5b0b0': PIEDRA,
     '#dd4a34': ANIL2, '#9d2f24': ORO, '#f0b04a': VINO, '#b8742a': ORO,
   },
   viaducto: { '#d8c7a2': '#d2c8b0', '#b7a37f': '#aa9f88', '#ecdfc0': CAL },
