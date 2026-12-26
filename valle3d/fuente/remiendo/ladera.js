@@ -7,6 +7,7 @@ import { ARO } from './canteria.js';
 import { capaDeMundos } from './capa.js';
 import { carrete } from './carrete.js';
 import { manos } from './forma.js';
+import { llegadas } from './llegadas.js';
 import { mate } from './materiales.js';
 import { portales } from './portales.js';
 import { ciudad, libreEn, mundos, puntadas } from './retazos.js';
@@ -49,7 +50,7 @@ export function refugios() {
   mundos(m, v, ha); campamentos(m, v, ha); pliegue(m); ribete(m); carrete(m, ha);
   asiento(m, rellanos.osos, { arriba: '#1d6b4a', tapa: ['#2a8a60', '#1d6b4a'], canto: ['#b98f52', '#e9c98a', '#a57c42'], pie: ['#124a33', '#1a5c40', '#0e3b29'], ancho: [5.2, 4.6] });
   ha.push([o.x, o.y + 2, o.z + 1, 6]);
-  const b = [[TALLER.x, TALLER.y, TALLER.z - 0.5, 8, 1.2, ORO], [t.x - 1.4, t.y, t.z - 2.8, 9.6, 1.2, ORO], [o.x - 2.5, o.y + 0.2, o.z + 1.3, 11.3, 1.3, '#ffb43c']];
+  const b = [[TALLER.x, TALLER.y, TALLER.z - 0.5, 8, 1.2, ORO], [t.x - 2.7, t.y, t.z - 2.6, 12.3, 1.2, ORO], [o.x - 2.5, o.y + 0.2, o.z + 1.3, 11.3, 1.3, '#ffb43c']];
   const malla = new T.Mesh(m.geometria(), mate({}, MECE)), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   malla.castShadow = malla.receiveShadow = true;
   malla.layers.set(1); // lo pequeño no se repite en el espejo del agua; la capa y el rey, sí
@@ -59,7 +60,7 @@ export function refugios() {
 export function caminoEncendido() {
   const tela = capaDeMundos(), hierro = hierros();
   tela.userData.pesa = hierro.userData.pesa = true; // del agua se quitan mientras se mira el valle (montar.js: pesado)
-  return new T.Group().add(tela, hierro, brasas(), brumaDelRey(), puntadas(), ciudad(libreEn), portales(), hiloDelCamino(), hieloDelCamino(), esferaArmilar(), bancoDelBorde());
+  return new T.Group().add(tela, hierro, brasas(), brumaDelRey(), puntadas(), ciudad(libreEn), portales(), hiloDelCamino(), hieloDelCamino(), esferaArmilar(), bancoDelBorde(), llegadas());
 }
 /** El asiento de los tres: una repisa de roca que sale de la peña, con su canto roto y su pie. Las patitas de los de los lados cuelgan del borde. */
 function asiento(m, o, { arriba = '#c9d6de', canto = ['#8ea3b0', '#a9bbc5', '#7c919f'], pie = ['#6f8494', '#8398a6', '#5f7585'], tapa = null, hielo = false, semillaDe = 5, ancho = [5.5, 5.2] } = {}) {

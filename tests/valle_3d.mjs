@@ -401,6 +401,7 @@ async function laOrilla(b) {
       let r = null;
       const lienzo = document.createElement('canvas');
       const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => caja, hora: 'noche', vista: 'orilla', t: 3, foto: true, fijo: true, ligero, altitud: 0.6, orilla: { lugares, tu: 9, traje: 'faro', banderines: [2] }, alArmar: (a) => { r = a.r; } });
+      while (!v.orilla.prepara()) await new Promise((s) => setTimeout(s, 50)); // (665) en el mundo remendado, los lugares vienen en su propio archivo
       const pasea = (navidad) => {
         for (const [i, q] of lugares.entries()) {
           const tu = q.x - q.ancho / 2 - 0.5;
@@ -460,7 +461,7 @@ async function laApp(b) {
   // Recorrer el valle (446): el lienzo pasa a la ventana, el cartel cuenta lo que pasa y al salir todo vuelve a su sitio.
   await q.evaluate(() => { const b = document.getElementById('m-pueblo'); b.focus(); b.click(); });
   await q.waitForSelector('#d-recorrido[open] > canvas');
-  assert.match(await q.innerText('.rv-cartel'), /Llueve en el valle[\s\S]*Entrar a las casas/);
+  assert.match(await q.innerText('.rv-cartel'), /(Llueve|Truena) en el valle[\s\S]*Entrar a las casas/);
   for (const [k, dice] of [['tu', /Aquí vas\s+[\d,]+ sats/], ['cumbre', /La cumbre/], ['milpa', /La milpa\s+El maíz apenas asoma/], ['laguna', /salta un pez/], ['gira', /Arrastra/]]) {
     await q.evaluate((k) => document.querySelector(`[data-lugar=${k}]`).click(), k);
     assert.match(await q.innerText('.rv-cartel'), dice);

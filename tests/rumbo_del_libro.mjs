@@ -2,8 +2,8 @@
 // en el dispositivo a partir de los movimientos ya ordenados del libro.
 import assert from 'node:assert/strict';
 import {textoMeta, textoApertura, resumen,etapaSiguiente,semana} from '../app/static/lib.js';
-import {paradaEstrenada, plazoCercano, rumboDelLibro, tramoDeCompra} from '../app/static/rumbo.js';
-import {REGIONES, album, estaHecho, lugarDeParada, metros, paseo, visitado} from '../app/static/orilla.js';
+import {enTurnos, paradaEstrenada, plazoCercano, rumboDelLibro, tramoDeCompra} from '../app/static/rumbo.js';
+import {REGIONES, album, conFoto, estaHecho, lugarDeParada, metros, paseo, propios, visitado} from '../app/static/orilla.js';
 
 const dia = i=>new Date(Date.UTC(2026,0,5+i)).toISOString().slice(0,10);
 const mov = (d,sats,opts={})=>({id:d+100,fecha:dia(d),tipo:'compra',sats,monto:sats/2000,precio:50000,...opts});
@@ -366,3 +366,28 @@ console.log('OK · un recuerdo por lugar, independiente de las etapas histórica
   assert.ok(metros(paseo(nuevo),3000)<0&&metros(paseo(nuevo),3000)>-18);
 }
 console.log('OK · la orilla: 20,000 sats son 3.8 metros, 400,000 pasan tres lugares y cada número tiene el suyo');
+
+// 667 · Un mapa con sus propias paradas las cuenta desde el día en que empieza: lo ya caminado conserva su lugar.
+{
+  const mia=propios('remiendo');
+  assert.equal(mia.length,12);
+  assert.equal(new Set(mia.slice(0,6).map(l=>l.clase)).size,6,'Una de cada clase');
+  mia.forEach((l,i)=>assert.notEqual(l.clase,mia[(i+1)%12].clase,'Dos seguidas de la misma clase: '+l.nombre));
+  assert.ok(mia.every(l=>estaHecho(l.id)));
+  assert.deepEqual(mia.filter(l=>conFoto(l.id)).map(l=>l.id),['faro','molino','embarcadero','garzas','vado','ninfas'],'Sin su foto, la del prado');
+  assert.equal(propios('valle'),undefined);
+  // Dos paradas de antes, la etapa de 4 millones ya en este mapa y lo que viene. `orden` y `etapas` son los de siguientes().
+  const p=(orden,etapas,m,mas={})=>({orden,etapas,m,desde:m-1,permanente:false,...mas});
+  const pasadas=[p(80,16,3845000,{fecha:'2026-12-09'}),p(81,16,3940000,{fecha:'2026-12-20'}),p(82,16,4000000,{fecha:'2027-01-02',permanente:true}),p(83,17,4095000,{fecha:'2027-01-05'})];
+  const paradas=[p(84,17,4190000),p(85,17,4285000),p(86,17,4380000)], donde=(ruta,mapa)=>[...ruta.pasadas,...ruta.paradas].map(q=>lugarDeParada(q,mapa).id);
+  const aqui=enTurnos(pasadas,paradas,'2026-12-27'), alla=enTurnos(pasadas,paradas,undefined);
+  assert.deepEqual(aqui.pasadas.map(q=>q.suya),[undefined,undefined,0,0]);
+  assert.deepEqual(donde(aqui,'remiendo'),[...donde(alla,'valle').slice(0,2),'arco','alfiletero','telar','relojes','gata']);
+  assert.ok(alla.paradas.every(q=>!('suya' in q)),'En los demás mapas no se cuenta nada más');
+  // Con otra parada pasada, las que ya tenían su lugar lo conservan.
+  const luego=enTurnos([...pasadas,{...paradas[0],fecha:'2027-01-19'}],paradas.slice(1),'2026-12-27');
+  assert.deepEqual(donde(luego,'remiendo'),donde(aqui,'remiendo'));
+  assert.equal(lugarDeParada({m:5e6,orden:90,turno:9,suya:7,permanente:true},'remiendo').id,'dedal');
+  assert.equal(lugarDeParada({m:6e6,orden:99,turno:18,suya:16,permanente:true},'remiendo').id,'puntada');
+}
+console.log('OK · un mapa con paradas propias no le cambia el nombre a lo ya caminado');

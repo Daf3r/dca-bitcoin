@@ -8,7 +8,7 @@ export const prepara = () => trae('reino');
 export const CABLE_ARRIBA = [50, 32];
 /** Una sola torre: la línea es corta, y la segunda quedaba pegada a la estación de arriba y la tapaba. Así el cable sube siempre y libra la ladera como en el valle de siempre. */
 export const POSTES = [[0.42, 8]];
-export { AHORRA, AIRE, ALTO_ABAJO, ALTO_ANDEN, CUMULOS, ENCUADRE, MAR, NO_TAPA, RUTA_GLOBO, VISTAS } from '../mundo.js';
+export { AHORRA, AIRE, ALTO_ABAJO, ALTO_ANDEN, CUMULOS, ENCUADRE, MAR, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
 /** En un teléfono, los de los campamentos no caben a la izquierda: se corren adentro. */
 export const acomodaRotulo = (k, q, an) => {
@@ -25,6 +25,8 @@ export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], 
     [322.5, 1.7, 0.37], [330.9, 2.1, 0.23], [337.2, 2.1, 0.28], [343.5, 2.1, 0.18], [349.9, 2.1, 0.18], [356.1, -2.1, 0.1], [362.4, -2.1, 0.27], [370.1, 2.1, 0.44]],
 };
 export const FAROLITO = 1.12, PATAS_CUELGAN = true;
+/** (666) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 372 m. */
+export const BAJADA = 1;
 /** Los tres están en su balcón, abajo de la capital: se miran desde su lado, con la bandera detrás. */
 export const CUMBRE = { p: [82, 45, 44], o: [44.2, 47, -2.6], fov: 30 };
 /** Por la izquierda no lo tapan los torreones ni las torres; solo desaparece, un paso, al cruzar cada puerta. */
@@ -58,3 +60,5 @@ export const SUELO = {
   senda: 'float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9); c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis); { vec2 e = P.xz - vec2(4.4, 60.8); e = vec2(e.x*.987 + e.y*.159, e.y*.987 - e.x*.159); float d = length(max(abs(e) - vec2(3.35, 2.95), 0.)), l = length(max(abs(e + vec2(1.6, -1.5)) - vec2(3., 2.7), 0.)); c = mix(c, vec3(.17,.27,.09), .5*smoothstep(.8, .1, d + (hf - .5)*.7)); c *= mix(.66, 1., smoothstep(0., .55, d))*mix(.70, 1., smoothstep(0., .7, l)); }',
   claro: '.7*pis',
 };
+/** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
+export const SE_SIENTAN = [];

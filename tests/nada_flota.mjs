@@ -1,5 +1,5 @@
 // (656) Cada cosa en su sitio, medido en las mallas de verdad, con el valle entero armado y sin pintar un píxel. En todos los mapas, el gato escondido se sienta encima
-// de las cosas y no dentro: sus trece sitios y los brincos con que baja; y nada cruza el camino a la altura de «Tú», que lo pisa por encima. En el reino y en el mundo remendado, ninguna pieza queda en el aire ni ningún árbol metido en una pared (659, 663). Armar el mapa otra vez en la misma página da el mismo (656). Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
+// de las cosas y no dentro: sus trece sitios y los brincos con que baja; y nada cruza el camino a la altura de «Tú», que lo pisa por encima. Ninguna pieza queda en el aire (659, 663, 669) y, en el reino y en el mundo remendado, ningún árbol metido en una pared. Armar el mapa otra vez en la misma página da el mismo (656). Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { sinTarjeta } from './sin_tarjeta.mjs';
@@ -159,7 +159,7 @@ try {
     await p.route('http://valle.prueba/**', (/** @type {any} */ r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
     await p.goto('http://valle.prueba/');
     await p.addScriptTag({ content: outputFiles[0].text });
-    const [veces, sueltas, metidos, sitios] = await p.evaluate((/** @type {boolean} */ f) => /** @type {any} */ (window).mide(f), Boolean(mundo)), todos = Object.entries(sitios);
+    const [veces, sueltas, metidos, sitios] = await p.evaluate((/** @type {boolean} */ f) => /** @type {any} */ (window).mide(f), true), todos = Object.entries(sitios);
     if (process.env.VER) for (const q of sueltas) console.log(JSON.stringify(q));
     if (process.env.VER) for (const [id, s] of todos) console.log(nombre, id, s.en, s.bajo.toFixed(2), s.patas.toFixed(2), s.brincos.map((/** @type {number} */ q) => q.toFixed(2)).join(' '));
     const lejos = (/** @type {number} */ q, tope = 0.2) => Math.abs(q) > tope;
@@ -173,15 +173,14 @@ try {
     if (process.env.VER) console.log(nombre, JSON.stringify(veces.camino));
     cumple(largo > 150 && !cruza.length, `en ${nombre}, nada cruza los ${largo} m del camino a la altura de «Tú»${cruza.length ? `, menos en el metro ${cruza.map((/** @type {number[]} */ [s, y]) => `${s} (a ${y.toFixed(2)} m)`).join(', ')}` : ''}`);
     cumple(hundido < 0.1, `en ${nombre}, «Tú» pisa encima del camino y no dentro (hundido en el ${Math.round(hundido * 100)} %)`);
-    if (mundo) {
-      // La primera es el mundo entero. Los libros de la torre vuelan a propósito, la campana cuelga de su eje y la barca y dos piedras están en el agua; lo de menos de 20 triángulos es el recorte de la orilla.
-      const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;
-      // (663) En el mundo remendado, las peñas de la noche también vuelan. Y lo que se sale de lo medido queda partido: ese no cuenta.
-      const pena = (/** @type {any} */ q) => mundo === 'remiendo' && q.n === 96 && q.de[1] > 14, partido = (/** @type {any} */ q) => q.de[2] < -42;
-      const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q) && !pena(q) && !partido(q));
-      cumple(sueltas[0]?.n > 5e5 && !aire.length, `en ${nombre}, ninguna pieza queda en el aire${aire.length ? `, menos ${aire.map((/** @type {any} */ q) => `${q.n} triángulos de [${q.de}] a [${q.a}]`).join('; ')}` : ''}`);
-      cumple(metidos.mirados > 60 && !metidos.sale.length, `en ${nombre}, ningún árbol ni mata de los ${metidos.mirados} del pueblo quedó metido en una pared${metidos.sale.length ? `, menos en ${metidos.sale.join('; ')}` : ''}`);
-    }
+    // La primera es el mundo entero. Los libros de la torre vuelan a propósito, la campana cuelga de su eje y la barca y dos piedras están en el agua; lo de menos de 20 triángulos es el recorte de la orilla.
+    const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;
+    // (663) En el mundo remendado, las peñas de la noche también vuelan. Y lo que se sale de lo medido queda partido: ese no cuenta.
+    const pena = (/** @type {any} */ q) => mundo === 'remiendo' && q.n === 96 && q.de[1] > 14, partido = (/** @type {any} */ q) => q.de[2] < -42;
+    const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q) && !pena(q) && !partido(q));
+    cumple(sueltas[0]?.n > 5e5 && !aire.length, `en ${nombre}, ninguna pieza queda en el aire${aire.length ? `, menos ${aire.map((/** @type {any} */ q) => `${q.n} triángulos de [${q.de}] a [${q.a}]`).join('; ')}` : ''}`);
+    // (669) En el valle de siempre solo se mira lo que flota: sus árboles y sus casas llevan años así.
+    if (mundo) cumple(metidos.mirados > 60 && !metidos.sale.length, `en ${nombre}, ningún árbol ni mata de los ${metidos.mirados} del pueblo quedó metido en una pared${metidos.sale.length ? `, menos en ${metidos.sale.join('; ')}` : ''}`);
     await p.close();
   }
 } finally { await b.close(); }

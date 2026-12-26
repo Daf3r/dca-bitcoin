@@ -7,7 +7,7 @@ import { companero } from './companero.js';
 import { fuego } from './enseres-ano.js';
 import { arma } from './enseres.js';
 import { TOMA } from './gestos.js';
-import { CAMPO } from './lago.js';
+import { CAMPO } from './orilla-campo.js';
 import { oso } from './osos.js';
 import { carpa } from './parada.js';
 import { arranca, mezcla, Modelo, paso, rampa } from './util.js';
@@ -216,7 +216,7 @@ export function gente(ori, osos, alCambiar) {
     if (!tres) return;
     const luego = va?.dura ?? 0;
     if (que === 'visita' || que === 'saluda') {
-      const l = sitiosDe(que === 'visita' ? SE_SIENTAN : SALUDAN, a);
+      const l = sitiosDe(que === 'visita' ? SE_SIENTAN : ori.saludan(a) ?? SALUDAN, a);
       if (ve) vienen(l, borde, max(1.8, luego, abs(a - borde) / 6), a < de - 1); else tres.forEach((b, i) => manda(b, l[i]));
     } else if (ve && tres.some((b) => b.esta)) [...tres].sort((b, c) => b.x - c.x).forEach((b, i) => { // se van en fila, primero el que está más cerca de la salida
       const x = borde - 2 - (2 - i) * 1.9;
@@ -280,7 +280,7 @@ export function gente(ori, osos, alCambiar) {
       }
       // «Tú»: de su metro a la carpa y de vuelta.
       const { oso: yo } = ori.tu;
-      if (va && entra > 0 && hace !== 'duerme') { /* primero sale de la carpa */ } else if (va) {
+      if (va && (ori.ocupado || (entra > 0 && hace !== 'duerme'))) { /* primero sale de la carpa, o vuelve de lo que hacía */ } else if (va) {
         va.t = min(1, va.t + dt / va.dura);
         const u = va.t, e = arranca(u, 0.14, 0.2);
         ori.ponTu(mezcla(va.de, va.a, e), brio(u, va.dura), sign(va.a - va.de));
@@ -313,7 +313,7 @@ export function gente(ori, osos, alCambiar) {
       }
       if (compa) {
         const p = hace === 'saluda' ? [ori.tu.x + 1.5, ori.senda(ori.tu.x + 1.5) + 1.2] : acampado && crece > 0.5 ? [en + CAMPO.carpa[0] + (entra > 0 ? -1.35 : 1.9), CAMPO.carpa[1] + 2.6] : null; // cuando «Tú» se va a dormir, se adelanta y le deja la puerta libre
-        compa.mueve(t, dt, { s: ori.tu.x, h, sitio: p && { x: p[0], y: ori.suelo(...p), z: p[1] }, dentro: entra > 0.99, saluda: giro, deUna: recien });
+        compa.mueve(t, dt, { s: ori.tu.x, h, sitio: p && { x: p[0], y: ori.suelo(...p), z: p[1] }, dentro: entra > 0.99 || Boolean(ori.tu.libre), saluda: max(giro, ori.tu.hace?.agacha ?? ori.tu.hace?.saluda ?? 0), deUna: recien });
       }
       return cambia;
     },

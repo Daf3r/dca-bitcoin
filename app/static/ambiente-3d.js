@@ -196,7 +196,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     oye: () => ({ lugar: lugar === 'tres' ? seOyeDesde(valle.hermanos) : lugar, momento: valle.momento, ...valle.suena, ...(pausado() && { tren: null }) }),
     paso: () => alDia(),
     get momento() { return valle.momento; },
-    momentoDe: (turno, navidad) => valle.momentoDe(turno, navidad),
+    momentoDe: (turno, navidad, mas) => valle.momentoDe(turno, navidad, mas),
     pasaElDia: (h) => valle.pasaElDia(h),
     encuadra: () => valle.mide(),
     /** De viaje: a un lugar, y ahí se queda un rato. */

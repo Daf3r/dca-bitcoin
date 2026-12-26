@@ -14,11 +14,11 @@ const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequi
 const arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; };
 const POR = Number(lee('--por', 10)), [parte, partes] = lee('--parte', '1/1').split('/').map(Number), EN = lee('--en', '4,9,24,38,52').split(',').map(Number), AN = Number(lee('--an', 400)), AL = Number(lee('--al', 236)), [carpeta, ...pide] = arg;
 if (!carpeta) { console.error('Uso: node hojas.mjs <carpeta> [escena …]'); process.exit(1); }
-const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { MIRADOR_BARQUITOS } from './barquitos.js';
+const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { MOMENTO_MUNDO } from './guiones-mundo.js'; import { MIRADOR_BARQUITOS } from './barquitos.js';
 const LEJANAS = { barquitos: MIRADOR_BARQUITOS, playa: { p: [-60.4, 8.2, -7.2], o: [-65.6, 4.1, -48], fov: 33.5 } }; // lo que pasa lejos de donde queda la gente, desde donde lo mira la app
 globalThis.DE_CORRIDO = true;
 let v, a, t = 100, cam;
-const DE = Object.fromEntries(Object.entries({ ...DIARIO, ...MOMENTO }).reverse().map(([turno, k]) => [k, turno]));
+const DE = Object.fromEntries(Object.entries({ ...DIARIO, ...MOMENTO, ...MOMENTO_MUNDO }).reverse().map(([turno, k]) => [k, turno]));
 window.escenas = () => Object.keys(DE);
 window.arma = async (an, al) => {
   const c = document.createElement('canvas'); document.body.append(c);

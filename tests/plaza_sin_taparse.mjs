@@ -22,7 +22,7 @@ try {
     await p.addInitScript(appSinTarjeta);
     await p.goto(`${s.url}/?mundo=${mundo}`);
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
-    const r = await p.evaluate(async ({ DIAS, HORAS, PARTE, DURA }) => {
+    const r = await p.evaluate(async ({ DIAS, HORAS, PARTE, DURA, ratos }) => {
       const w = /** @type {any} */ (window), pide = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${n}`)) ?? '';
       const { otroDia } = await import(pide('dia-3d.js')), V = await import(w.libroEfectos.moduloDelValle(pide('paisaje-3d.js')));
       const monta = async (/** @type {number} */ an, /** @type {number} */ al) => {
@@ -39,13 +39,13 @@ try {
         cams.push([`${vista} ${n}`, a.cam.position.toArray()]);
         v.destruye();
       }
-      /** Cada momento de esos días, una sola vez, y la primera hora en que toca. @type {Map<string, any>} */
+      /** Cada momento de esos días, una sola vez, y la primera hora en que toca. Con `ratos`, esos turnos tienen varias escenas: también cuentan la hora y el día. @type {Map<string, any>} */
       const momentos = new Map();
-      for (const f of DIAS) for (const h of HORAS) { const d = otroDia(f, h), k = `${d.turno}|${d.navidad ? 'n' : ''}`; if (!momentos.has(k)) momentos.set(k, { f, h, turno: d.turno, navidad: Boolean(d.navidad), cuando: `${f}, ${h}` }); }
+      for (const f of DIAS) for (const h of HORAS) { const d = otroDia(f, h), k = `${d.turno}|${d.navidad ? 'n' : ''}${ratos && ['manana', 'mananaLibre', 'tarde', 'vuelta', 'pupusas'].includes(d.turno) ? `|${new Date(`${f}T12:00:00Z`).getUTCDay() % 6 ? '' : f}|${[9, 10.5, 17, 17.5, 18].filter((c) => h >= c).length}` : ''}`; if (!momentos.has(k)) momentos.set(k, { f, h, turno: d.turno, navidad: Boolean(d.navidad), escuela: d.escuela, cuando: `${f}, ${h}` }); }
       const tapan = [];
       for (const [, m] of momentos) {
         const [v, a] = await monta(960, 540);
-        v.ponDia({ hoy: m.f, hora: 12, turno: m.turno, navidad: m.navidad, deUna: true });
+        v.ponDia({ hoy: m.f, hora: ratos ? m.h : 12, turno: m.turno, navidad: m.navidad, escuela: m.escuela, deUna: true });
         const va = new Map(), peor = new Map(), P = a.cam.position.constructor;
         for (let i = 0; i <= DURA * 10; i++) {
           v.cuadro({ t: i / 10, dt: 0.1, ver: false });
@@ -87,7 +87,7 @@ try {
         v.destruye();
       }
       return { momentos: momentos.size, tapan };
-    }, { DIAS, HORAS, PARTE, DURA });
+    }, { DIAS, HORAS, PARTE, DURA, ratos: mundo === 'remiendo' });
     assert.ok(r.momentos > 15, `${mundo}: ${r.momentos} momentos`);
     for (const x of r.tapan.sort((p, q) => q.s - p.s)) {
       const dice = `${mundo}, ${x.m} (${x.cuando}): ${x.de} le tapa a ${x.n} el ${Math.round(x.parte * 100)} % de la cara ${x.s} s seguidos, desde la ${x.cam}`;

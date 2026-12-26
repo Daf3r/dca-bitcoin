@@ -1,12 +1,13 @@
 // (631) La parte nueva del pueblo: las casas y los negocios que llegan con cada etapa, su calle y sus faroles. `barrio()` recibe cómo está el pueblo ese día
 // (app/static/pueblo-crece.js) y lo arma en una sola malla: por muchas casas que lleve, son tres llamadas de dibujo. Dónde va cada una está en barrio-plano.js;
-// las obras de cada seis paradas y el árbol, en barrio-obras.js. Solo se vuelve a armar cuando algo cambia, que es de un día para otro.
+// las obras de cada seis paradas, en barrio-obras.js; el árbol, en arbol-anios.js; lo que un mapa hace a su modo, en barrio-mundo.js (668). Solo se vuelve a armar cuando algo cambia, que es de un día para otro.
 import * as T from 'three';
 import { chimeneaDe, cocheDeBomberos, cuerpo, EMPINA, ojo, portal, puntaDeVigia, tejado, torreDeVigia } from './aldea.js';
 import { antena } from './antena.js';
+import { arbolDeLosAnios } from './arbol-anios.js';
 import { OBRAS, PASOS } from '../../app/static/pueblo-crece.js';
 import { calleDeNavidad } from './barrio-navidad.js';
-import { arbolDeLosAnios, OBRA } from './barrio-obras.js';
+import { delMapa } from './barrio-mundo.js';
 import { ARBOL, CALLE, CALLE_ARRIBA, CALLE_ULTIMA, CASAS, despeja, enCasa, FAROLES, FAROLES_ULTIMA, pisoDe, SITIOS } from './barrio-plano.js';
 import { brillo, halos, prisma, ventana } from './camino.js';
 import { LUZ, mate, U } from './materiales.js';
@@ -127,7 +128,7 @@ const FACHADA = {
   },
   heladeria(m, v, { abierto, hal }) {
     const F = 1.6;
-    m.bloque(4.1, 1.35, 3.2, '#8fd9c8', { y: 0.68, r: 0.12 }).bloque(4.3, 0.18, 3.5, CREMA, { y: 1.42, r: 0.06 });
+    m.bloque(4.1, 1.35, 3.2, tela('mostrador', '#8fd9c8'), { y: 0.68, r: 0.12 }).bloque(4.3, 0.18, 3.5, CREMA, { y: 1.42, r: 0.06 });
     for (const s of [-1, 1]) for (let i = 1; i < 9; i += 2) m.bloque(0.42, 1.2, 0.06, CREMA, { x: -1.76 + i * 0.44, y: 0.68, z: s * (F + 0.02), r: 0.02 });
     for (const x of [-1.85, 1.85]) for (const z of [-1.4, 1.4]) m.cil(0.09, 0.09, 2.1, CREMA, { x, y: 2.4, z, n: 12 });
     // Atrás, la pared con su puertecita; a los lados, media pared, para que se vea quién sirve.
@@ -135,8 +136,9 @@ const FACHADA = {
     v.bloque(3.2, 0.12, 0.12, '#fff0cc', { y: 3.2, z: 1.2, r: 0.04 });
     if (abierto) ['#ffb3c7', '#fff3d6', '#8a5a3c', '#bfe6a0', '#ffd23d'].forEach((c, i) => m.cil(0.3, 0.26, 0.24, '#dfe6ea', { x: -1.4 + i * 0.7, y: 1.6, z: 0.9, n: 20 }).esfera(0.27, c, { x: -1.4 + i * 0.7, y: 1.72, z: 0.9, sy: 0.5, n: 18 }));
     else for (const z of [-1, 1]) for (let i = 0; i < 9; i++) m.bloque(3.6, 0.19, 0.06, i % 2 ? '#f6b9c6' : '#ffd1dc', { y: 1.62 + i * 0.2, z: z * 1.4, r: 0.02 }); // la cortina, abajo
-    m.bloque(4.5, 0.34, 3.7, '#e9738c', { y: 3.5, r: 0.12 });
-    for (const ry of [0, PI]) m.en({ ry }, () => toldo(m, 0, 3.46, F + 0.2, 4.3, ry ? 0.6 : 1.05, ['#e9738c', CREMA]));
+    m.bloque(4.5, 0.34, 3.7, tela('marquesina', '#e9738c'), { y: 3.5, r: 0.12 });
+    delMapa().nieva?.(m);
+    for (const ry of [0, PI]) m.en({ ry }, () => toldo(m, 0, 3.46, F + 0.2, 4.3, ry ? 0.6 : 1.05, [tela('marquesina', '#e9738c'), tela('marquesina', CREMA)]));
     m.torno([[0, 3.62], [0.16, 3.66], [0.86, 5.6], [0.92, 5.74], [0, 5.74]], (x, y, z) => ((floor(Math.atan2(z, x) * 3.2 + y * 3.4) + floor(Math.atan2(z, x) * 3.2 - y * 3.4)) % 2 ? '#e0a457' : '#c98538'), { n: 40 });
     m.esfera(1.02, '#ffb3c7', { y: 6.2, sy: 0.92, n: 30 }).esfera(0.88, '#fff3d6', { x: -0.06, y: 7.4, n: 28 }).esfera(0.26, ROJO, { x: 0.05, y: 8.35, n: 16 });
     for (let i = 0; i < 7; i++) m.esfera(0.24, '#ffb3c7', { x: cos(i * 0.9) * 0.86, y: 5.66 - (i % 2) * 0.12, z: sin(i * 0.9) * 0.86, sy: 1.3, n: 12 });
@@ -269,9 +271,10 @@ function cuarto(m, v, c, k) {
     return;
   }
   if (k < 5) escalera(m, -0.6, d / 2 + 1.4, h + 0.6, 1.3);
+  const [tonos, orilla] = delMapa().cuarto ?? TEJAS.miel;
   los2(m, v, { x: 1.15, y, z }, () => {
     for (const s of [1, -1]) m.pon(prisma(W, HT, 0.02), color, { y: alto - 0.001, z: s * (D / 2 - 0.01) });
-    m.en({ y: alto - 0.02, ry: PI / 2 }, () => tejado(m, D, W, 0.95, { a: 0.28, semi: 3, tonos: TEJAS.miel[0], orilla: TEJAS.miel[1] }));
+    m.en({ y: alto - 0.02, ry: PI / 2 }, () => tejado(m, D, W, 0.95, { a: 0.28, semi: 3, tonos, orilla }));
     ventana(m, v, 0, 1.55, D / 2 + 0.01, 1.35, 0.95, MARCO);
     ventana(m, v, 0, 1.55, -D / 2 - 0.01, 0.9, 0.85, MARCO, { ry: PI });
     if (k > 4) for (const [s, q] of [[-1, '#5fa8dc'], [1, '#ffd05e']]) m.pon(prisma(0.34, 0.42, 0.04), q, { x: s * 0.34, y: 2.42, z: D / 2 + 0.1, rz: PI });
@@ -321,7 +324,7 @@ function pila(m, x, y, z, n = 3) { for (let f = 0; f < n; f++) for (let i = 0; i
 const arena = (m, x, y, z) => m.torno([[0, 0.62], [0.3, 0.5], [0.8, 0.1], [0.95, -0.1]], '#d9bd86', { x, y, z, n: 14 }).bloque(0.07, 1.3, 0.07, MADC, { x: x + 0.25, y: y + 0.95, z: z + 0.1, rz: -0.3, r: 0.02 }).bloque(0.3, 0.36, 0.06, '#8f9aa5', { x: x + 0.03, y: y + 0.32, z: z + 0.1, rz: -0.3, r: 0.02 });
 
 function enObra(m, v, c, k, y0, simbolo) {
-  const { w, d, h, alto } = c, baja = (x, z) => altura(...enCasa(c, x, z)) - y0, F = d / 2, lado = c.k === 'bomberos' ? -1 : 1;
+  const { w, d, h, alto } = c, baja = (x, z) => altura(...enCasa(c, x, z)) - y0, F = d / 2, lado = c.k === 'bomberos' ? -1 : 1, suya = delMapa().casa;
   solar(m, c, y0);
   tablero(m, lado * (w / 2 - 0.4), F + 1.5, baja(lado * (w / 2 - 0.4), F + 1.5), simbolo, 0.08 * lado);
   if (k === 0) {
@@ -344,10 +347,11 @@ function enObra(m, v, c, k, y0, simbolo) {
     for (const a of [-1, 1]) for (const b of [-1, 1]) m.bloque(0.28, h, 0.28, c.madera ? MADO : CREMA, { x: a * (w / 2 - 0.15), y: h / 2, z: b * (F - 0.15), r: 0.04 });
     for (const b of [-1, 1]) m.bloque(w + 0.3, 0.26, 0.26, c.madera ? MADO : MADC, { y: h, z: b * (F - 0.15), r: 0.04 });
     for (const a of [-1, 1]) m.bloque(0.24, 0.24, d, c.madera ? MADO : MADC, { x: a * (w / 2 - 0.15), y: h, r: 0.04 });
-    if (c.quiosco) m.bloque(w - 0.1, k === 2 ? 0.8 : 1.35, d - 0.1, k === 2 ? ADOBE[2] : '#8fd9c8', { y: k === 2 ? 0.42 : 0.68, r: 0.06 });
+    if (c.quiosco) m.bloque(w - 0.1, k === 2 ? 0.8 : 1.35, d - 0.1, k === 2 ? ADOBE[2] : tela('mostrador', '#8fd9c8'), { y: k === 2 ? 0.42 : 0.68, r: 0.06 });
     if (k > 2 && c.madera) paredDeTablas(m, c, k === 3 ? 0.5 : 1);
-    if (k > 2 && c.quiosco) m.bloque(4.5, 0.34, 3.7, '#e9738c', { y: 3.5, r: 0.12 });
+    if (k > 2 && c.quiosco) m.bloque(4.5, 0.34, 3.7, tela('marquesina', '#e9738c'), { y: 3.5, r: 0.12 });
   } else if (k === 2) hiladas(m, c, h * 0.55);
+  else if (k === 4 && suya) suya(m, v, c);
   else cuerpo(m, { ...c, color: k === 3 ? '#e6d9c1' : c.color, zoc: k === 3 ? '#c9b894' : c.zoc, hueco: [0, 0.75] });
   if (k === 2) {
     pila(m, -lado * w * 0.36, baja(-lado * w * 0.36, F + 1) + 0.04, F + 0.7);
@@ -362,9 +366,9 @@ function enObra(m, v, c, k, y0, simbolo) {
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const u = (i + 1) / 4.4; m.bloque(w + 0.4, 0.06, 0.12, MAD, { y: h + HT * (1 - u) + 0.12, z: s * F * u, rx: s * a, r: 0.02 }); }
   }
   if (k === 4) {
-    if (!c.quiosco) { techo(m, c); m.en({}, () => { if (!c.madera) for (const s of [-1, 1]) postigos(m, s * w * 0.27, 1.7, F, 0.9, 1, MADC); }); if (!c.madera) puerta(m, 0, F, 1, 1.95, MADC, {}); }
+    if (!c.quiosco) { if (!suya) techo(m, c); else if (c.madera) suya(m, v, c); m.en({}, () => { if (!c.madera) for (const s of [-1, 1]) postigos(m, s * w * 0.27, 1.7, F, 0.9, 1, MADC); }); if (!c.madera) puerta(m, 0, F, 1, 1.95, MADC, {}); }
     // Los botes de pintura.
-    for (const [i, q] of [c.color ?? '#e9738c', CREMA].entries()) m.cil(0.2, 0.2, 0.36, '#dfe6ea', { x: lado * (w * 0.22 - i * 0.5), y: baja(lado * w * 0.2, F + 0.9) + 0.18, z: F + 0.95 + i * 0.2, n: 14 }).cil(0.18, 0.18, 0.03, q, { x: lado * (w * 0.22 - i * 0.5), y: baja(lado * w * 0.2, F + 0.9) + 0.36, z: F + 0.95 + i * 0.2, n: 14 });
+    for (const [i, q] of [c.color ?? tela('marquesina', '#e9738c'), CREMA].entries()) m.cil(0.2, 0.2, 0.36, '#dfe6ea', { x: lado * (w * 0.22 - i * 0.5), y: baja(lado * w * 0.2, F + 0.9) + 0.18, z: F + 0.95 + i * 0.2, n: 14 }).cil(0.18, 0.18, 0.03, q, { x: lado * (w * 0.22 - i * 0.5), y: baja(lado * w * 0.2, F + 0.9) + 0.36, z: F + 0.95 + i * 0.2, n: 14 });
   }
   if (c.k === 'bomberos') m.en({ x: -3.4, z: 0.6 }, () => v.en({ x: -3.4, z: 0.6 }, () => torre(m, v, k)));
   if (c.k === 'radio' && k > 2) antena(m, v, k === 3 ? 0.45 : 0.75);
@@ -378,7 +382,7 @@ function paredDeTablas(m, { w: W, d }, cuanto) {
 
 /** Una casa como va ese día: `k` de 0 a 4, en obra; 5, terminada. `n`: por qué paso va el pueblo. */
 function casa(m, v, c, k, hal, n, va, G) {
-  const y = pisoDe(c), mios = [], az = semilla((c.semi + 3) * 31 + c.k.length * 7), F = c.d / 2;
+  const y = pisoDe(c), mios = [], az = semilla((c.semi + 3) * 31 + c.k.length * 7), F = c.d / 2, suya = delMapa().casa;
   los2(m, v, { x: c.x, y, z: c.z, ry: c.ry }, () => {
     if (k < 5) { enObra(m, v, c, k, y, SIMBOLO[c.k] ? c.k : 'casa'); return; }
     cimiento(m, c);
@@ -389,8 +393,9 @@ function casa(m, v, c, k, hal, n, va, G) {
       m.bloque(c.w + 0.5, 0.36, 0.36, MADO, { y: 3.05, z: F, r: 0.05 });
       m.en({ ry: PI }, () => v.en({ ry: PI }, () => { puerta(m, 1.4, F, 0.95, 1.85, MADO, { lisa: true }); ventana(m, v, -1.4, 1.65, F + 0.03, 0.9, 0.85, MADC); }));
       for (const s of [-1, 1]) ventana(m, v, s * (c.w / 2 + 0.08), 1.7, -0.6, 0.9, 0.9, MADC, { ry: (s * PI) / 2 });
-      techo(m, c);
-    } else if (!c.quiosco) { cuerpo(m, { ...c, hueco: HUECO[c.k] ?? [c.semi % 2 ? 0 : -1.4, 0.72] }); techo(m, c); costados(m, v, c, c.semi % 2 ? MAD : '#7d3a4c'); }
+      if (suya) suya(m, v, c); else techo(m, c);
+    } else if (suya && !c.quiosco) suya(m, v, c);
+    else if (!c.quiosco) { cuerpo(m, { ...c, hueco: HUECO[c.k] ?? [c.semi % 2 ? 0 : -1.4, 0.72] }); techo(m, c); costados(m, v, c, c.semi % 2 ? MAD : '#7d3a4c'); }
     PATIO[c.atras]?.(m, c, az);
     const abierto = !c.abre || PASOS.findIndex((p) => p.id === c.abre) < n;
     FACHADA[c.k](m, v, { ...c, F, abierto, hal: mios, az, G });
@@ -399,12 +404,13 @@ function casa(m, v, c, k, hal, n, va, G) {
   for (const [a, b, q, r] of mios) { const [x, z] = enCasa(c, a, q); hal.push([x, y + b, z, r]); }
 }
 
+const losa = (_x, _z, i) => (i % 2 ? '#e3d3ad' : '#d3c19a');
 /** Las piedras de la calle, a lo largo de `puntos`, de `a` a `b` (0 a 1). */
 function piedras(m, puntos, hasta, az) {
-  const c = new T.CatmullRomCurve3(puntos.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), n = round(c.getLength() / 1.2);
+  const c = new T.CatmullRomCurve3(puntos.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), n = round(c.getLength() / 1.2), tono = delMapa().losa ?? losa;
   for (let i = 0; i < floor(n * hasta); i++) {
     const p = c.getPointAt((i + 0.5) / n), t = c.getTangentAt((i + 0.5) / n), x = p.x + (az() - 0.5) * 0.24, z = p.z + (az() - 0.5) * 0.24, a = altura(x + t.x * 0.4, z + t.z * 0.4) - altura(x - t.x * 0.4, z - t.z * 0.4);
-    m.en({ x, y: altura(x, z) + 0.03, z, ry: Math.atan2(t.x, t.z) + (az() - 0.5) * 0.2 }, () => m.bloque(1.45 + az() * 0.25, 0.22, 0.86, i % 2 ? '#e3d3ad' : '#d3c19a', { rx: -Math.atan2(a, 0.8), r: 0.07 }));
+    m.en({ x, y: altura(x, z) + 0.03, z, ry: Math.atan2(t.x, t.z) + (az() - 0.5) * 0.2 }, () => m.bloque(1.45 + az() * 0.25, 0.22, 0.86, tono(x, z, i), { rx: -Math.atan2(a, 0.8), r: 0.07 }));
   }
 }
 /** Un farol sobre el terreno. `k`: 0, solo el poste; 1, entero. */
@@ -506,24 +512,39 @@ export function barrio({ alCambiar } = {}) {
     nav = c ? calleDeNavidad({ hecha: (q) => k(q) === 5, calle: va('calle') === 5, anios: floor(p.arbol) }) : null;
     if (nav) grupo.add(nav);
   }
-  /** Los lotes que cambian de un pueblo a otro: dónde está cada uno, su radio y entre qué alturas crece. */
-  function cambian(a, b) {
-    const l = [], va = de(a), vb = de(b), ca = deCasa(a, va), cb = deCasa(b, vb), pon = (x, z, r, alto) => l.push([x, z, r, altura(x, z) - 0.5, altura(x, z) + alto]);
-    for (const c of CASAS) if (ca(c) !== cb(c)) pon(c.x, c.z, (c.w ?? 5.2) * 0.62, (cb(c) ?? 5) < 3 ? 3.2 : c.k === 'bomberos' ? 11.6 : c.quiosco ? 7 : (c.h ?? 3) + (c.alto ?? 1.6) * EMPINA + 1.6);
+  /** Los lotes que cambian de un pueblo a otro: dónde está cada uno, su radio y entre qué alturas crece. Con `todos`, los que ya tienen algo. */
+  function cambian(a, b, todos = false) {
+    const l = [], va = de(a), vb = de(b), ca = deCasa(a, va), cb = deCasa(b, vb), { crece = 0 } = delMapa(), pon = (x, z, r, alto) => l.push([x, z, r, altura(x, z) - 0.5, altura(x, z) + alto]);
+    for (const c of CASAS) if (todos ? cb(c) !== null : ca(c) !== cb(c)) pon(c.x, c.z, (c.w ?? 5.2) * 0.62, crece + ((cb(c) ?? 5) < 3 ? 3.2 : c.k === 'bomberos' ? 11.6 : c.quiosco ? 7 : (c.h ?? 3) + (c.alto ?? 1.6) * EMPINA + 1.6));
     for (const c of CASAS) if (c.k === 'familia' && va('gemelos') !== vb('gemelos')) pon(c.x, c.z, 3.4, 8.6);
     if (va('calle') !== vb('calle')) for (const [x, z] of FAROLES) pon(x, z, 0.8, 4.8);
-    OBRAS.forEach((o, i) => { const k = (p) => (i < p.obras ? 6 : i === p.obras ? p.lleva : 0), [x, z] = SITIOS[o.id]; if (k(a) !== k(b)) pon(x, z, 1.8, 6); });
+    OBRAS.forEach((o, i) => { const k = (p) => (i < p.obras ? 6 : i === p.obras ? p.lleva : 0), [x, z] = SITIOS[o.id]; if (todos ? k(b) : k(a) !== k(b)) pon(x, z, 1.8, 6 + crece); });
     if (floor(a.arbol * 4) !== floor(b.arbol * 4)) pon(ARBOL[0], ARBOL[1], 1.5, 9.5);
     return l;
+  }
+  /** Si un lote se ve: a menos de `lejos` metros y dentro del cuadro, sin la franja que sobra al llevarlo a `borde`. */
+  const seVe = ([x, z, , y], cam, lejos = 130, borde = [0.85, 0.9]) => { const q = V.set(x, y + 2, z); return q.distanceTo(cam.position) <= lejos && abs(q.project(cam).x) <= borde[0] && abs(q.y) <= borde[1] && q.z <= 1; };
+  /** Lo que hay (`dentro`) empieza a subir y se lleva lo de antes. `en`: el lote que se espera a tener delante; `ya`, sin esperar. */
+  function empieza(viejo, antes, l, en, ya = false) {
+    grupo.add(viejo);
+    alCorte(viejo, -1);
+    alCorte(dentro, 1);
+    alumbra(dentro, false);
+    corte.value = -99;
+    pol.en(l);
+    sube = { viejo, de: antes, l, en, ya, visto: undefined, y0: min(...l.map((q) => q[3])), y1: max(...l.map((q) => q[4])), dura: l.length > 2 ? 4.6 : 3.6, desde: undefined, medio: false };
   }
   const cuanto = (p) => p.n * 9 + (p.parte ?? -1) + p.obras * 9 + p.lleva + p.arbol;
   /** Por dónde va un paso: 5 si ya llegó, de 0 a 4 si es el que sigue, `null` si aún no se empieza. */
   const de = (p) => (id) => { const i = PASOS.findIndex((q) => q.id === id); return i < p.n ? 5 : i === p.n ? p.parte : null; };
   /** Lo mismo para una casa: las de la fila de arriba suben una por una, y la que sigue ya tiene sus paredes. */
   const deCasa = (p, va) => (c) => { const k = va(c.paso); return k === null || k === 5 || c.fila === undefined ? k : c.fila < k ? 5 : c.fila === k ? 2 : 0; };
-  function arma(p) {
+  /** La calle de un pueblo, armada por partes: cada `next()` hace una casa o una obra. */
+  function* porPartes(p) {
     const m = new Modelo('barrio'), v = new Modelo('barrio'), h = new Modelo(), hal = [], suelo = [], va = de(p), vaCasa = deCasa(p, va), az = semilla(631), calle = va('calle'), G = new T.Group();
-    for (const c of CASAS) { const k = vaCasa(c); if (k !== null) casa(m, v, c, k, hal, p.n, va, G); }
+    for (const c of CASAS) { const k = vaCasa(c); if (k !== null) { casa(m, v, c, k, hal, p.n, va, G); yield; } }
+    const { obra, cuelga } = (con = delMapa());
+    cuelga?.(m, v, hal, (c) => vaCasa(c) === 5);
     if (calle !== null) {
       CALLE.forEach((l) => piedras(m, l, [0, 0.5, 1, 1, 1, 1][calle], az));
       FAROLES.forEach((q, i) => { if (calle > 2) poste(m, v, q, hal, suelo, calle > 4 || (calle > 3 && i < 5) ? 1 : 0); });
@@ -533,14 +554,16 @@ export function barrio({ alCambiar } = {}) {
     if (va('arriba') !== null) piedras(m, CALLE_ARRIBA, 1, az);
     const ult = va('ultima');
     if (ult !== null) { piedras(m, CALLE_ULTIMA, ult > 1 ? 1 : 0.5, az); for (const q of FAROLES_ULTIMA) if (ult > 2) poste(m, v, q, hal, suelo, ult > 4 ? 1 : 0); }
+    yield;
     // Las obras de cada seis paradas, y el árbol.
     const obras = OBRAS.map((o, i) => [o.id, i < p.obras ? 6 : i === p.obras ? p.lleva : 0]).filter(([, k]) => k);
-    for (const [id, k] of obras) { const [x, z, ry] = SITIOS[id], q = { x, y: altura(x, z), z, ry }; h.en(q, () => los2(m, v, q, () => viste('obras', [m, v, h], () => OBRA[id]({ m, v, h, k, G, follaje, charco: (r) => suelo.push([x, z, r]), baja: (a, b) => altura(x + a * cos(ry) + b * sin(ry), z - a * sin(ry) + b * cos(ry)) - q.y, hal: (a, b, c, r) => hal.push([x + a * cos(ry) + c * sin(ry), q.y + b, z - a * sin(ry) + c * cos(ry), r]) })))); }
+    if (obra) for (const [id, k] of obras) { const [x, z, ry] = SITIOS[id], q = { x, y: altura(x, z), z, ry }; h.en(q, () => los2(m, v, q, () => viste('obras', [m, v, h], () => obra[id]({ m, v, h, k, G, follaje, charco: (r) => suelo.push([x, z, r]), baja: (a, b) => altura(x + a * cos(ry) + b * sin(ry), z - a * sin(ry) + b * cos(ry)) - q.y, hal: (a, b, c, r) => hal.push([x + a * cos(ry) + c * sin(ry), q.y + b, z - a * sin(ry) + c * cos(ry), r]) })))); yield; }
     if (p.arbol) { const [x, z] = ARBOL, q = { x, y: altura(x, z), z }; h.en(q, () => los2(m, v, q, () => viste('obras', [m, v], () => arbolDeLosAnios({ m, v, h, G, anios: p.arbol, follaje, hal: (a, b, c, r) => hal.push([x + a, q.y + b, z + c, r]) })))); }
     for (const [q, mat] of [[m, opaco], [h, hojas]]) if (q.partes.length) {
       const a = new T.Mesh(q.geometria(), mat);
       a.castShadow = a.receiveShadow = true;
       G.add(a);
+      yield;
     }
     if (v.partes.length) G.add(new T.Mesh(v.geometria(), luces));
     if (hal.length) G.add(halos(hal, '#ffb04a', 0.7));
@@ -548,6 +571,9 @@ export function barrio({ alCambiar } = {}) {
     estorba = despeja(vaCasa, { calle: calle !== null, arriba: va('arriba') !== null, ultima: ult !== null, obras: obras.map(([id]) => id), arbol: p.arbol });
     return G;
   }
+  const arma = (p) => { for (const g = porPartes(p); ;) { const { done, value } = g.next(); if (done) return value; } };
+  /** Con qué piezas se armó la calle que se ve, y la que se está armando poco a poco (`llega`). */
+  let con = null, cuece = null;
   return {
     grupo,
     get estorba() { return estorba; },
@@ -559,10 +585,9 @@ export function barrio({ alCambiar } = {}) {
       for (const G of sube ? [dentro, sube.viejo] : dentro ? [dentro] : []) for (const o of G.children) { o.userData.mueve?.(t); if (h !== undefined) o.userData.hora?.(h); }
       if (!sube) return;
       if (sube.desde === undefined) {
-        const [x, z, , y] = sube.en, q = V.set(x, y + 2, z), lejos = cam ? q.distanceTo(cam.position) : 0;
-        if (cam && (lejos > 130 || abs(q.project(cam).x) > 0.85 || abs(q.y) > 0.9 || q.z > 1)) { sube.visto = undefined; return; }
+        if (cam && !sube.ya && !seVe(sube.en, cam)) { sube.visto = undefined; return; }
         sube.visto ??= t;
-        if (t - sube.visto < ESPERA) return;
+        if (!sube.ya && t - sube.visto < ESPERA) return;
         sube.desde = t;
       }
       // Sube hilada por hilada: cada tanto toma aire y sigue.
@@ -577,22 +602,33 @@ export function barrio({ alCambiar } = {}) {
       const c = p ? [p.n, p.parte, p.obras, p.lleva, floor(p.arbol * 4)].join() : '';
       if (c === clave) return false;
       acaba();
+      cuece = null;
       const primera = clave === '', viejo = dentro ?? (!deUna && p?.antes && primera ? arma(p.antes) : null), antes = dentro ? era : p?.antes;
       clave = c;
       era = p;
       dentro = estorba = null;
       if (p && (p.n || p.parte !== null || p.obras || p.lleva || p.arbol)) grupo.add((dentro = arma(p)));
       const l = !deUna && viejo && dentro && antes && cuanto(p) > cuanto(antes) ? cambian(antes, p) : [];
-      if (l.length) {
-        grupo.add(viejo);
-        alCorte(viejo, -1);
-        alCorte(dentro, 1);
-        alumbra(dentro, false);
-        corte.value = -99;
-        pol.en(l);
-        sube = { viejo, de: antes, en: l[0], visto: undefined, y0: min(...l.map((q) => q[3])), y1: max(...l.map((q) => q[4])), dura: l.length > 2 ? 4.6 : 3.6, desde: undefined, medio: false };
-      } else if (viejo) tira(viejo);
+      if (l.length) empieza(viejo, antes, l, l[0]);
+      else if (viejo) tira(viejo);
       adorna();
+      return true;
+    },
+    /**
+     * (668) Llegó lo que este mapa tenía aparte (barrio-mundo.js): la calle se arma otra vez con ello, una casa por cuadro (con `deUna`, entera), para que nada se trabe. Si algo de eso se está viendo,
+     * sube delante de uno; si no, ya está cuando se llega a ella. @returns {boolean | undefined} si cambió, o nada mientras se arma
+     */
+    llega(cam, deUna = false) {
+      if (!dentro || (!cuece && con === delMapa())) return false;
+      cuece ??= { de: sube?.de, g: sube && porPartes(sube.de), h: porPartes(era) };
+      for (const k of ['g', 'h']) while (cuece[k]) { const { done, value } = cuece[k].next(); if (done) { cuece[k] = null; cuece[k === 'g' ? 'viejo' : 'nuevo'] = value; } if (!deUna) return undefined; }
+      const { de: antes, viejo: otro, nuevo } = cuece, a = sube, l = cambian(era, era, true), ve = l.find((q) => seVe(q, cam, 1e4, [1.1, 1.1])), viejo = ve ? (a ? a.viejo : dentro) : a?.de === antes ? otro : null;
+      cuece = sube = null;
+      if (otro && otro !== viejo) tira(otro);
+      if (a && a.viejo !== viejo) tira(a.viejo);
+      if (viejo !== dentro) tira(dentro);
+      grupo.add((dentro = nuevo));
+      if (viejo) empieza(viejo, a ? a.de : era, ve ? l : a.l, ve ?? a.en, Boolean(ve));
       return true;
     },
     /** Si hoy es de Navidad. */

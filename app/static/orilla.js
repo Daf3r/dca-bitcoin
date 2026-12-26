@@ -1,6 +1,7 @@
 // (516) «La orilla»: las paradas son un paseo junto al lago. Aquí, del libro a los metros y al lugar: cuentas puras, sin DOM.
 // El número de la parada dice el lugar, y es el mismo en todos los aparatos. No se guarda nada.
 import { etapasHasta } from './calculos-portada.js';
+import { MAPA } from './mapa.js';
 import { lugares } from './rumbo.js';
 
 /** Lo que mide una parada corriente y una etapa, en metros del valle. */
@@ -16,6 +17,14 @@ export const REGIONES = [
   { id: 'canon', nombre: 'El cañón', lugares: [['puente', 'El puente colgante', 'cruce'], ['termales', 'Las termales', 'descanso'], ['iguanas', 'Las iguanas al sol', 'animales'], ['salinas', 'Las salinas', 'oficio'], ['garrucha', 'La garrucha', 'viaje'], ['salto', 'El salto', 'naturaleza']] },
   { id: 'cerro', nombre: 'El cerro del viento', lugares: [['globo', 'El globo', 'viaje'], ['rebano', 'El rebaño', 'animales'], ['girasoles', 'El girasolar', 'naturaleza'], ['nido', 'Nido de nubes', 'descanso'], ['piscuchas', 'El taller de piscuchas', 'oficio'], ['escalera', 'La escalera de nubes', 'cruce']] },
 ];
+/** (667) Las seis paradas propias del mundo remendado, una de cada clase. Van en los sitios que se alcancen desde que ese mapa es el que se ve (`suya`, rumbo.js): lo ya
+ * caminado no cambia de nombre. Después vuelven los seis del lago, que ahí también son suyos, y otra vez desde el principio. */
+const PROPIAS = {
+  remiendo: {
+    lugares: [['alfiletero', 'El alfiletero', 'descanso'], ['telar', 'El telar de los puentes', 'oficio'], ['relojes', 'La parada de los dos relojes', 'viaje'], ['gata', 'La gata y su ovillo', 'animales'], ['cierre', 'El puente de cierre', 'cruce'], ['jardin', 'El jardín de dos estaciones', 'naturaleza']],
+    hitos: [['dedal', 'El dedal'], ['puntada', 'La gran puntada']],
+  },
+};
 /** Las etapas que tienen su propio hito. Las demás se turnan los dos del lago. */
 const HITOS = {
   4e6: ['arco', 'El arco de las campanas'], 4.5e6: ['escalinata', 'La gran escalinata'], 5e6: ['observatorio', 'El observatorio'], 6e6: ['acueducto', 'El acueducto'],
@@ -23,23 +32,30 @@ const HITOS = {
 };
 /** Los que ya se hicieron. De los demás se enseña el prado con su letrero hasta que llegue su región. */
 const HECHOS = new Set(['faro', 'molino', 'embarcadero', 'garzas', 'vado', 'ninfas', 'arco', 'escalinata']);
+/** (667) Los propios también están hechos, pero aún sin fotos: mientras tanto se ve la del prado. */
+const SIN_FOTO = new Set(Object.values(PROPIAS).flatMap((l) => [...l.lugares, ...l.hitos].map(([id]) => id)));
 const TODOS = REGIONES.flatMap((r) => r.lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: r.id })));
+/** Los de un mapa con paradas propias, en su orden. @param {string} mapa */
+export const propios = (mapa) => PROPIAS[mapa] && [...PROPIAS[mapa].lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: 'costura' })), ...TODOS.slice(0, 6)];
 
 /** El lugar de una parada (`rumbo.js`). Las de antes del paseo, sin `turno`, conservan el suyo: uno de los seis de siempre.
- * @param {{ m?: number, orden: number, turno?: number|null, permanente?: boolean }} p
+ * @param {{ m?: number, orden: number, turno?: number|null, suya?: number, permanente?: boolean }} p
  * @returns {{ id: string, nombre: string, clase?: string, region?: string }} */
-export function lugarDeParada(p) {
+export function lugarDeParada(p, mapa = MAPA.id) {
   if (p.turno == null) return deSiempre(p);
+  const suyos = p.suya == null ? null : propios(mapa);
+  if (suyos && !p.permanente) return suyos[p.suya % suyos.length];
   if (!p.permanente) return TODOS[p.turno % TODOS.length];
   // Una etapa no gasta turno: queda en la región de la parada que acaba de pasar.
-  const [id, nombre] = HITOS[p.m] ?? HITOS[etapasHasta(p.m).length % 2 ? 4e6 : 4.5e6];
+  const van = etapasHasta(p.m).length % 2, [id, nombre] = suyos && ![4e6, 4.5e6, 1e7].includes(p.m) ? PROPIAS[mapa].hitos[van] : HITOS[p.m] ?? HITOS[van ? 4e6 : 4.5e6];
+  if (suyos) return { id, nombre, clase: 'hito', region: suyos[Math.max(0, p.suya - 1) % suyos.length].region };
   return { id, nombre, clase: 'hito', region: TODOS[Math.max(0, p.turno - 1) % TODOS.length].region };
 }
 function deSiempre(p) {
   const [id, nombre] = lugares[p.orden % lugares.length];
   return { id, nombre };
 }
-export const estaHecho = (id) => HECHOS.has(id);
+export const estaHecho = (id) => HECHOS.has(id) || SIN_FOTO.has(id);
 /** Si tiene su foto: los hechos y los cuatro de antes del paseo. */
 export const conFoto = (id) => HECHOS.has(id) || lugares.some(([l]) => l === id);
 
@@ -58,7 +74,7 @@ export const conArticulo = (nombre) => (/^(el|la|los|las) /i.test(nombre) ? nomb
 export const alLugar = (nombre) => `a ${conArticulo(nombre)}`.replace(/^a el /, 'al ');
 /** Varios lugares en un renglón: «Molino, arco y embarcadero». Con más de tres, cuántos faltan. @param {string[]} nombres */
 export function enFila(nombres) {
-  const cortos = nombres.map((n) => conArticulo(n).replace(/^\S+ /, '').replace(/^(mirador|molino|arco|horno|beneficio|barco) .+/, '$1'));
+  const cortos = nombres.map((n) => conArticulo(n).replace(/^\S+ /, '').replace(/^(mirador|molino|arco|horno|beneficio|barco|telar|gata) .+/, '$1'));
   const l = cortos.length > 3 ? [...cortos.slice(0, 3), `${cortos.length - 3} más`] : cortos, junta = l.length > 1 ? `${l.slice(0, -1).join(', ')} ${/^h?i/.test(l.at(-1)) ? 'e' : 'y'} ${l.at(-1)}` : l[0];
   return junta[0].toUpperCase() + junta.slice(1);
 }

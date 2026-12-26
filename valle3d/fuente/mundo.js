@@ -33,6 +33,8 @@ export const MAR = { cabeza: '', borde: '', fondo: '', espuma: '' };
 export const LETREROS = { entre: 4.2, cerca: 2, lejos: 2, lados: [2, 2.5, 3.1], junto: [2, 2.5, 3.1, 3.8], aire: 1.6, cae: (d) => d * 0.7, sobre: [] };
 /** La cumbre: a cuánto de los tres va su farolito, y si a los de los lados les cuelgan las patas de la repisa. */
 export const FAROLITO = 1.75, PATAS_CUELGAN = false;
+/** (666) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 178 m. */
+export const BAJADA = 1;
 /** La vista de la cumbre, { p, o, fov }, si no basta con mirarla de frente: donde los tres quedan lejos de la bandera, caben ellos y ella. */
 export const CUMBRE = null;
 /** (661) ¿Se quita del espejo del agua lo que apenas se nota en él? (montar.js) */
@@ -68,3 +70,7 @@ export const enCampo = (_x, _z, _r) => false;
 export const PISA = (_s) => 0;
 /** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */
 export const SUELO = {};
+/** (668) Dónde se paran unos vecinos de los que llegan, si las casas de este mundo los taparían: los gemelos, a lo ancho del valle; la florista, desde el medio de su puesto (vecindad.js). */
+export const VECINDAD = { gemelo: -39.6, gemela: -36.2, florista: 0.05 };
+/** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
+export const SE_SIENTAN = [];
