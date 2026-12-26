@@ -7,7 +7,7 @@ const FUERA = curvaDe([[34, 57.8], [38, 59.4], [43.6, 59.7], [50.4, 57.8], [57.6
 const enCorte = ([x, y], z) => { const k = tallaDe(z); return [6 + (x - 6) * k, 12 + (y - 12) * k, z]; };
 const HIELO_OLA = { cabezaV: 'attribute float hueso; varying float vFr; varying vec3 vNo;', vertice: 'vFr = hueso; vNo = -normalize(mat3(modelMatrix)*objectNormal);', cabeza: `varying float vFr; varying vec3 vNo; ${RUIDO}\n/*FRANJAS*/`, color: `
   diffuseColor.rgb = franjas(vMundo, vFr, normalize(vNo).y);`, brillo: `
-  { vec3 vv = normalize(vViewPosition); float no = normalize(vNo).y, fino = smoothstep(46., 68., vMundo.x)*smoothstep(30., 44., vMundo.y), v = vuelta(vFr), fz = pow(1. - abs(dot(vv, normal)), 3.), sp = pow(max(dot(normalize(vv + uSolVista), normal), 0.), 46.), hondo = step(no, .5);
+  { vec3 vv = normalize(vViewPosition); float no = normalize(vNo).y, fino = smoothstep(46., 68., vMundo.x)*smoothstep(30., 44., vMundo.y), v = vuelta(vFr), rz = 1. - abs(dot(vv, normal)), fz = pow(rz, 3.)*smoothstep(1., .78, rz), sp = pow(max(dot(normalize(vv + uSolVista), normal), 0.), 46.), hondo = step(no, .5);
     // De día, el sol lo atraviesa por lo delgado; de noche, la luz que guarda sale de adentro. Los reflejos lo hacen hielo y no pintura.
     outgoingLight += (vec3(.05,.24,.25)*fino + vec3(.30,.40,.44)*fz*.55 + vec3(.9,.92,.85)*sp*.5*smoothstep(-.05, .3, no) + vec3(.10,.22,.24)*v*hondo)*(1. - uNoche*.85);
     outgoingLight += diffuseColor.rgb*vec3(.35,1.05,1.15)*uNoche*(.20 + .62*v + .26*fino)*hondo; }` };
@@ -16,7 +16,7 @@ function laOla() {
   for (let z = 33.6; z > -46; z -= z > 16 || z < -30 ? 1.5 : 1) Z.push(z);
   // Un corte: el borde de afuera, la punta redonda, el techo del tubo y la pared hasta el pie.
   const corte = (z) => {
-    const e = Math.max(0.02, labioDe(z)), L = [[...F0]], v = new T.Vector3();
+    const e = Math.max(0.0004, labioDe(z)), L = [[...F0]], v = new T.Vector3();
     for (let i = 0; i <= NL; i++) { FUERA.getPoint((i / NL) * e, v); L.push([v.x, v.y]); }
     const a = L.at(-1), b = DENTRO.getPoint(e), gx = b.x - a[0], gy = b.y - a[1], g = Math.hypot(gx, gy);
     for (const t of [0.12, 0.32, 0.55, 0.8]) L.push([a[0] + gx * t + (-gy) * Math.sin(Math.PI * t) * 0.3 * (g > 1 ? 1 : 0), a[1] + gy * t + gx * Math.sin(Math.PI * t) * 0.3 * (g > 1 ? 1 : 0)]);
@@ -24,7 +24,8 @@ function laOla() {
     for (let i = 1; i <= NP; i++) { PARED.getPoint(i / NP, v); L.push([v.x, v.y]); }
     return L;
   };
-  Z.forEach((z, j) => { const k = tallaDe(z), L = corte(z); L.forEach((q, i) => { const n = (ruido(i * 0.5, z * 0.22) - 0.5) * 0.9 * k, p = enCorte([q[0] + n * 0.4, q[1] + n * (i > 1 ? 0.6 : 0)], z); pos.push(...p); fr.push((1 - k) * 25 + (z < -2 ? (-2 - z) * 0.34 : 0) + i * 0.028); if (!i) { const a = pos.length - 3; pos[a] -= 1.9; pos[a + 1] -= 0.8; } }); if (j) { const M = L.length, a = (j - 1) * M, b = j * M; for (let i = 0; i < M - 1; i++) ix.push(a + i, b + i, a + i + 1, a + i + 1, b + i, b + i + 1); } });
+  // Donde el labio nace, sus filas se juntan en un punto. Se cuentan por lo que miden (`fila`): contadas de a una, dejaban una costura en diagonal.
+  Z.forEach((z, j) => { const k = tallaDe(z), L = corte(z), e = labioDe(z), fila = (i) => (i <= NL + 1 ? i * e : i < NL + 6 ? i - (NL + 1) * (1 - e) : i <= 2 * NL + 6 ? (NL + 1) * e + 4 + (i - NL - 5) * e : i - (2 * NL + 2) * (1 - e)); L.forEach((q, i_) => { const i = fila(i_); const n = (ruido(i * 0.5, z * 0.22) - 0.5) * 0.9 * k, p = enCorte([q[0] + n * 0.4, q[1] + n * (i_ > 1 ? 0.6 : 0)], z); pos.push(...p); fr.push((1 - k) * 25 + (z < -2 ? (-2 - z) * 0.34 : 0) + i * 0.028); if (!i_) { const a = pos.length - 3; pos[a] -= 1.9; pos[a + 1] -= 0.8; } }); if (j) { const M = L.length, a = (j - 1) * M, b = j * M; for (let i = 0; i < M - 1; i++) ix.push(a + i, b + i, a + i + 1, a + i + 1, b + i, b + i + 1); } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('hueso', new T.Float32BufferAttribute(fr, 1)); g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(pos.length).fill(1), 3)); g.setIndex(ix); g.computeVertexNormals();
   const o = new T.Mesh(g, mate({ side: T.DoubleSide }, HIELO_OLA)); o.castShadow = o.receiveShadow = true; return o;
 }

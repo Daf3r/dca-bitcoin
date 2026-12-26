@@ -14,11 +14,11 @@ function enFrente(s, v, sale = 0) {
 /** Un animal dentro del hielo, sobre una de las dos caras: `u` a lo largo (0, la nariz), `w` a lo ancho. Solo se modela el lado que se ve. `S(s, v, sale)`: la cara. */
 const bicho = (m, S, { L, W, gordo, radio, tono, filas = 11, cols = 26, curva = () => 0, voltea = false }) => m.pon(...manta(filas, cols, (i, j) => {
   const u = i / cols, a = ((voltea ? filas - 1 - j : j) / (filas - 1)) * Math.PI, r = radio(u);
-  return [...S((0.5 - u) * L, Math.cos(a) * W * r + curva(u), (gordo > 1 ? 0.15 : -0.3) + Math.sin(a) * gordo * r), tono(u, Math.cos(a), i, j)];
+  return [...S((0.5 - u) * L, Math.cos(a) * W * r + curva(u), (gordo > 1 ? 0.15 + 0.6 * paso(0.5, 0.92, u) : -0.3) + Math.sin(a) * gordo * r), tono(u, Math.cos(a), i, j)];
 }));
 /** La ballena: va en el labio, donde el hielo es más delgado, surfeando su propia ola. La barriga clara de surcos, el ojo contento y la cola en alto. */
 function ballena(m, { s = 17.2, v = -0.04, L = 24, W = 0.8, voltea = false } = {}) {
-  const R = (u) => Math.max(0.02, Math.min(1, (u / 0.2) ** 0.55) * (u < 0.3 ? 1 : 1 - 0.88 * paso(0.3, 0.97, u) ** 0.86)), curva = (u) => 0.9 * Math.max(0, u - 0.5) ** 1.7, S = (a, b, c) => enFrente(s + a, v + b, c), LOMO_B = '#174a63', FLANCO = '#2b7388', PANZA = '#eaf7f0', SURCO = '#9ccdd0';
+  const R = (u) => Math.max(0.02, Math.min(1, (u / 0.2) ** 0.55) * (u < 0.3 ? 1 : 1 - 0.8 * paso(0.3, 0.97, u) ** 0.86)), curva = (u) => 0.9 * Math.max(0, u - 0.5) ** 1.7, S = (a, b, c) => enFrente(s + a, v + b, c), LOMO_B = '#174a63', FLANCO = '#2b7388', PANZA = '#eaf7f0', SURCO = '#9ccdd0';
   bicho(m, S, { L, W, gordo: 1.5, radio: R, curva, voltea, filas: 15, cols: 34, tono: (u, c, _i, j) => (c < -0.2 && u < 0.62 ? (j % 2 ? PANZA : SURCO) : c < -0.02 ? FLANCO : LOMO_B) });
   const en = (u, w, h) => S((0.5 - u) * L, w * W + curva(u), h);
   // La cola, en dos hojas que se abren hacia arriba y hacia abajo; y la aleta del pecho.

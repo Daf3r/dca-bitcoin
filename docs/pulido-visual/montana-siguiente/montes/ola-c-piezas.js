@@ -37,10 +37,16 @@ function casetaDePesca(m, v, ha, x, z, o = {}) {
     for (const l of [-1, 1]) m.caja(3.4, 0.16, 0.18, PALO[0], { y: 0.14, z: l * 0.8 });
     m.en({ y: 0.26 }, () => v.en({ y: 0.26 }, () => caseta(m, v, ha, { x: 0, y: 0, w: 2.7, d: 2, h: 1.7, pared: o.pared ?? MOST[0], filo: CAL[0], techo: o.techo ?? VERDE, halo: 2.4 })));
     if (o.puerta) m.caja(0.1, 1.25, 0.74, ROJA[0], { x: 1.38, y: 0.95, z: 0.1 }).esfera(0.06, LATON, { x: 1.46, y: 0.95, z: 0.36, n: 6 });
-    m.cil(0.78, 0.86, 0.1, '#ffffff', { x: 2.7, y: 0.03, z: 1.5, n: 14 }).cil(0.58, 0.58, 0.12, '#0d4a5c', { x: 2.7, y: 0.035, z: 1.5, n: 14 });
-if (!o.sola)     m.tubo([[1.5, 0.05, 1.7], [1.75, 1.15, 1.65], [2.6, 1.75, 1.52]], 0.045, PALO[1], { n: 5, tramos: 5 }).tubo([[2.6, 1.75, 1.52], [2.7, 0.05, 1.5]], 0.018, '#fff4de', { n: 3, tramos: 1 });
-    m.cil(0.34, 0.3, 0.42, ROJA[0], { x: 1.2, y: 0.24, z: 2.3, n: 9 }); m.cil(0.26, 0.2, 0.4, '#6d8894', { x: 3.8, y: 0.22, z: 1.9, n: 9 });
+    if (!o.sola) m.cil(0.78, 0.86, 0.1, '#ffffff', { x: 2.7, y: 0.03, z: 1.5, n: 14 }).cil(0.58, 0.58, 0.12, '#0d4a5c', { x: 2.7, y: 0.035, z: 1.5, n: 14 });
+    if (!o.sola) m.tubo([[1.5, 0.05, 1.7], [1.75, 1.15, 1.65], [2.6, 1.75, 1.52]], 0.045, PALO[1], { n: 5, tramos: 5 }).tubo([[2.6, 1.75, 1.52], [2.7, 0.05, 1.5]], 0.018, '#fff4de', { n: 3, tramos: 1 });
+    if (!o.sola) m.cil(0.34, 0.3, 0.42, ROJA[0], { x: 1.2, y: 0.24, z: 2.3, n: 9 }).cil(0.26, 0.2, 0.4, '#6d8894', { x: 3.8, y: 0.22, z: 1.9, n: 9 });
   });
+}
+/** El hoyo de pescar, con su orilla de escarcha, el banquito a un lado y el balde al otro. `banco` y `balde`: dónde, desde el hoyo. */
+function hoyo(m, x, z, banco, balde) {
+  const y = altura(x, z); m.cil(0.8, 0.9, 0.12, '#ffffff', { x, y: y + 0.04, z, n: 18 }).cil(0.6, 0.6, 0.14, '#0b3f50', { x, y: y + 0.045, z, n: 18 });
+  m.cil(0.36, 0.32, 0.46, ROJA[0], { x: x + banco[0], y: y + 0.24, z: z + banco[1], n: 12 }).cil(0.38, 0.38, 0.07, CAL[0], { x: x + banco[0], y: y + 0.48, z: z + banco[1], n: 12 });
+  m.cil(0.3, 0.23, 0.44, '#6d8894', { x: x + balde[0], y: y + 0.23, z: z + balde[1], n: 12 }).cil(0.31, 0.31, 0.05, LATON, { x: x + balde[0], y: y + 0.44, z: z + balde[1], n: 12 });
 }
 /** El trineo de reparto, con sus cajas. */
 function trineo(m, v, ha, x, z, o = {}) {
@@ -50,7 +56,7 @@ function trineo(m, v, ha, x, z, o = {}) {
 /** Lo que quedó metido en el hielo del suelo, a ras: peces acostados y faroles que siguen encendidos. `P`: [x, z, giro, largo, color]. */
 function bajoElHielo(m, v, ha) {
   const hondo = (c) => '#' + new T.Color(c).lerp(new T.Color('#1d7f92'), 0.42).getHexString(), llano = (x, z) => { const e = 0.6; return { y: altura(x, z) + 0.035, rx: Math.atan2(altura(x, z + e) - altura(x, z - e), 2 * e) * -1, rz: Math.atan2(altura(x + e, z) - altura(x - e, z), 2 * e) }; };
-  for (const [x, z, ry, L, c, o = 0.62] of [[-2.2, 98.4, 0.25, 2.7, '#e8604a'], [-9.6, 103.4, -0.1, 2.5, '#f0b544'], [-11, 109.6, -0.2, 2.9, '#e8604a'], [-10.4, 86.4, 0.3, 2.6, '#f0b544'], [-41, 34.6, 0.1, 3, '#e8604a', 0.34], [-44.6, 34, -0.15, 2.5, '#f0b544', 0.34], [-38, 33.8, 0.2, 2.2, '#fff1d8', 0.34], [-78, 34, 0.1, 2.8, '#f0b544', 0.34]]) {
+  for (const [x, z, ry, L, c, o = 0.62] of [[-2.2, 98.4, 0.25, 2.7, '#e8604a'], [-2.2, 111.4, -0.1, 2.5, '#f0b544'], [-11, 109.6, -0.2, 2.9, '#e8604a'], [-10.4, 86.4, 0.3, 2.6, '#f0b544'], [-41, 34.6, 0.1, 3, '#e8604a', 0.34], [-44.6, 34, -0.15, 2.5, '#f0b544', 0.34], [-38, 33.8, 0.2, 2.2, '#fff1d8', 0.34], [-78, 34, 0.1, 2.8, '#f0b544', 0.34]]) {
     const q = llano(x, z), s = new T.Shape(), A = L * o; s.moveTo(L * 0.5, 0).quadraticCurveTo(L * 0.2, A * 1.2, -L * 0.28, A * 0.16).lineTo(-L * 0.54, A * 0.7).lineTo(-L * 0.42, 0).lineTo(-L * 0.54, -A * 0.7).lineTo(-L * 0.28, -A * 0.16).quadraticCurveTo(L * 0.2, -A * 1.2, L * 0.5, 0);
     m.en({ x, z, ...q }, () => m.en({ ry }, () => m.pon(new T.ShapeGeometry(s, 5), hondo(c), { rx: -Math.PI / 2 }).cil(L * 0.035, L * 0.035, 0.02, '#17323c', { x: L * 0.32, y: 0.01, z: -L * 0.04, n: 7 })));
   }
@@ -78,7 +84,7 @@ function llegada(m, v, ha, b, o) {
   camarote(m, v, ha, uno.x, uno.y, uno.z, { ry: uno.ry, cual: 'mostaza', w: 4.2, techo: [ALQ, ALQ, ALQ, CAL], ropaA: 1 }); camarote(m, v, ha, dos.x, dos.y, dos.z, { ry: dos.ry, cual: 'crema', w: 3.8, techo: [ALQ, ROJA, ROJA, CAL] }); camarote(m, v, ha, tres.x, tres.y, tres.z, { ry: tres.ry, cual: 'roja', w: 4.1, techo: [ALQ, VERDE, VERDE, CAL], ropaA: 3 });
   escala(m, deCamarote(uno, 1.6, 0.1, 2.2), deCamarote(dos, 0.4, 0, 2.5)); escala(m, deCamarote(dos, 1.5, 0.1, 2.2), deCamarote(tres, 0.4, 0, 2.5));
   // La cala: donde la bahía entra entre el pueblo y la escuela.
-  casetaDePesca(m, v, ha, -7.4, 105.6, { ry: 0.35, s: 0.95, sola: true, puerta: true }); casetaDePesca(m, v, ha, -18.6, 73, { ry: -0.2, s: 1.05, pared: ROJA[0], techo: ALQ }); trineo(m, v, ha, 0.4, 101.4, { ry: 0.5, s: 1.25 }); bajoElHielo(m, v, ha);
+  casetaDePesca(m, v, ha, -10.2, 105.2, { ry: 0.3, s: 0.95, sola: true, puerta: true }); hoyo(m, -4.94, 108.3, [2.5, -0.9], [-1.5, 0.35]); casetaDePesca(m, v, ha, -18.6, 73, { ry: -0.2, s: 1.05, pared: ROJA[0], techo: ALQ }); trineo(m, v, ha, 0.4, 101.4, { ry: 0.5, s: 1.25 }); bajoElHielo(m, v, ha);
 }
 const ESPALDA = [];
 function propio(m) { propioDeOla(m); pasarela(m); void A_; }

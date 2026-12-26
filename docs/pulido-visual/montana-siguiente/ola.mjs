@@ -6,7 +6,9 @@ const TURQUESA = [['vec3(.10,.38,.62)', 'vec3(.05,.41,.52)'], ['vec3(.20,.56,.76
 export const olas = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, OLEAJE, FRANJAS, LASCAS_DE }) => {
   const pares = (l) => (t) => l.reduce((q, [de, a, todos]) => (todos ? q.replaceAll(de, a) : cambia(q, de, a)), t), HIELO = pares([...TURQUESA,
     // La costura de cada franja era un escalón de un punto y salía punteada: se ablanda según lo ancha que se vea.
-    ['  // Cada franja es una capa', '  float gw = min(fwidth(w), .5);\n  // Cada franja es una capa'], ['smoothstep(.15*an + .02, .0, q)*.9)', 'max(smoothstep(.15*an + .02 + gw, .0, q), smoothstep(1. - gw*1.2, 1., q))*.9/(1. + gw*5.))'], ['smoothstep(.06, .0, abs(q - .30 - an*.3))', 'smoothstep(.06 + gw, .0, abs(q - .30 - an*.3))/(1. + gw*6.)']])(FRANJAS);
+    ['  // Cada franja es una capa', '  float gw = min(fwidth(w), .5);\n  // Cada franja es una capa'], ['smoothstep(.15*an + .02, .0, q)*.9)', 'max(smoothstep(.15*an + .02 + gw, .0, q), smoothstep(1. - gw*1.2, 1., q))*.9/(1. + gw*5.)*smoothstep(.48, .22, gw))'], ['smoothstep(.06, .0, abs(q - .30 - an*.3))', 'smoothstep(.06 + gw, .0, abs(q - .30 - an*.3))/(1. + gw*6.)*smoothstep(.48, .22, gw)'],
+    // Las grietas finas cruzaban las franjas casi a plomo y parecían rayones: fuera. El hielo ya se lee por sus capas.
+    ['h += vec3(.16,.17,.16)*smoothstep(.045, .010, l.z)*smoothstep(.56, .72, ruido(P.xy*.085 + P.z*.06)); ', '']])(FRANJAS);
   const fuera = (t, de) => { const i = t.indexOf(de); if (i < 0) throw new Error(`no encuentro ${de}`); const j = t.indexOf('\n}\n', i); return t.slice(0, i) + t.slice(j + 3); };
   const PROPIOS = [(t) => entre(t, '  m.en({ x: c.x + 0.2, y: c.y + 0.14, z: c.z - 0.4, s: 1.12 }', '  // 1M: la torre vigía sobre patas.', ''), (t) => entre(t, '  m.en({ x: t.x, y: t.y + 0.14, z: t.z - 0.3, s: 1.08 }, () => {', '  llegada(m, v, ha, b, rellanos.cumbre);', ''), ['  repisa(t, 3.7, 2.7);\n', ''], ['  repisa(c, 5.7, 3.9);\n', '']];
   /** El barco de la cumbre, con los colores de este puerto. */
@@ -106,8 +108,13 @@ ${cuerpo(BREZAL)}        vivo = prado;
         // La orilla, de afuera hacia adentro: placas rotas con su canto blanco, la línea mojada, los guijarros y la arena; después, el musgo.
         vec3 plr = lascas(P.xz*.42 + 11.); hielo = mix(hielo, mix(vec3(.62,.90,.90), vec3(.94,.985,.985), step(.42, plr.x)), smoothstep(-3.6, -1.5, tn)*.9); hielo = mix(hielo, vec3(.02,.20,.26), smoothstep(-3.4, -1.4, tn)*smoothstep(.10, .045, plr.z)*.85);
         vec3 pg = lascas(P.xz*1.15 + 4.); float gg = fwidth(pg.z); vec3 guija = mix(vec3(.40,.37,.35), vec3(.72,.66,.58), pg.x)*mix(1., .62, smoothstep(.10 + gg, .03, pg.z)/(1. + gg*4.)), arena = vec3(.74,.62,.43); vivo = mix(mix(guija, arena, smoothstep(.7, 1.7, tn)), vivo, smoothstep(1.7, 2.7, tn + (hf - .5)*.8));
-        prado = mix(hielo, vivo, smoothstep(-.10, .10, tn)); prado = mix(prado, vec3(.03,.15,.18), smoothstep(.20, .05, abs(tn))*.8); }
+        prado = mix(hielo, vivo, smoothstep(-.10, .10, tn)); prado = mix(prado, vec3(.03,.15,.18), smoothstep(.20, .05, abs(tn))*.8);
+        // Detrás del teleférico la orilla cae a pico: por debajo del musgo, el corte es de hielo.
+        prado = mix(prado, franjas(P, P.y*.50 + P.x*.05 + .6*ruido(P.xz*.2), 0.), smoothstep(.34, .50, inc + (hf - .5)*.1)*smoothstep(46., 52., P.x)); }
 ${FIN}`;
+  /** De noche, cada farol que quedó dentro del hielo alumbra lo que tiene alrededor, y se apaga hacia afuera. */
+  const DENTRO = [[-1.4, 107.6], [-13.6, 104.8], [0.4, 90.6], [-14, 79], [-3.4, 60.4], [-20, 66]], BRASA = `{ const vec2 FH[${DENTRO.length}] = vec2[${DENTRO.length}](${DENTRO.map(([x, z]) => `vec2(${x.toFixed(1)}, ${z.toFixed(1)})`).join(', ')}); float fh = 0.; for (int i = 0; i < ${DENTRO.length}; i++) { vec2 e = vMundo.xz - FH[i]; fh += exp(-dot(e, e)*.055) + .5*exp(-dot(e, e)*.5); }
+      outgoingLight += vec3(1.,.47,.12)*min(fh, 1.3)*uFaroles*(.10 + diffuseColor.rgb*.85); }`;
   const MASTIL = `function mastil() { const m = new Modelo();
   m.cil(0.085, 0.15, 5.2, '#7c5334', { y: 2.4, n: 5, abierto: true }).pon(new T.OctahedronGeometry(0.16, 0), '#e6b04a', { y: 5.05 });
   for (const l of [1, -1]) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(l > 0 ? [0, 4.95, 0, 0, 4.3, 0, 1.25, 4.6, 0.1] : [0, 4.95, 0, 1.25, 4.6, 0.1, 0, 4.3, 0], 3)); g.computeVertexNormals(); m.pon(g, '#e2543c'); }
@@ -121,7 +128,7 @@ ${FIN}`;
     if (ti < 1.4) { if (ti < -2 && az() < ${s} && !(x > 10 && x < 72 && z < 56)) { const k = az() < 0.74 ? 0 : 1; arboles[k].push([x, y - 0.05, z, s * 0.95, k ? VERDES[i % 5] : ${VELAS}]); } continue; }
     if (x > 24 && x < 70 && z < 66) continue; // delante del barco no crece nada alto\n`;
   V['m-ola-c'] = base('c', { cose: [['for (let i = 0; i < 34; i++) { const x = 40 + az() * 34, z = 14 + az() * 22, s = 0.5 + az() ** 2 * 2.1; if (', 'for (let i = 0; i < 34; i++) { const x = 40 + az() * 34, z = 14 + az() * 22, s = 0.5 + az() ** 2 * 2.1; if (i > 5 || ']], cama: '#6b4a34', cuanta: '.60, .70', piedra: { losa: ['#d9a768', '#c8935a', '#e6ba7e'], grada: ['#c99a62', '#b88650', '#d8ab74'], muro: ['#8a5a38', '#9c6a44', '#7a4c2e'], muroPie: '#5b3a26', bordillo: ['#7a4a2c', '#8a5836', '#6b3f26'], canto: { tonos: ['#e9f7f8', '#bfe3e6'], cubre: 0, alto: 0.2 }, tablas: [1, 1], fin: 3 },
-    suelo: [[FIN, COSTA], ['mix(vec3(.42,.27,.12), vec3(.30,.47,.12), smoothstep(.3, .5, s))', 'mix(vec3(.30,.62,.65), vec3(.86,.95,.95), smoothstep(.3, .5, s))']],
+    suelo: [['brillo: `', `brillo: \`${BRASA}\n      `], [FIN, COSTA], ['mix(vec3(.42,.27,.12), vec3(.30,.47,.12), smoothstep(.3, .5, s))', 'mix(vec3(.30,.62,.65), vec3(.86,.95,.95), smoothstep(.3, .5, s))']],
     vege: [(t) => cambia(t, "} from './terreno.js';", ", tierra } from './terreno.js';").replace(/, *, tierra/, ', tierra'),
       ['export function pino(n = 9) {', `${MASTIL}\nexport function pino(n = 9) { const m = new Modelo(); void n; m.cil(0.12, 0.17, 1.1, '#6b4a38', { y: 0.4, n: 5, abierto: true });
   for (const [y, r, h, a] of [[1.35, 1.28, 1.7, 0], [2.35, 1.02, 1.6, 0.5], [3.3, 0.74, 1.4, 1.1], [4.15, 0.45, 1.25, 1.7]]) m.pon(new T.ConeGeometry(r, h, 7), ['#8f9f98', '#ffffff'], { y, ry: a, rz: 0.03 * (a - 0.8) }); return m.geometria(); }\nfunction pinoDeSiempre(n = 9) {`],
@@ -132,10 +139,27 @@ ${FIN}`;
       ["VERDES = ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c']", "VERDES = ['#d8513c', '#e8aa42', '#c9452f', '#f0b852', '#2f8f88']"], ["['#4f9a50', '#62ab55', '#458c55']", "['#8f7a34', '#8a5578', '#6f7a44']"], ["['#6fa64c', '#7fb354', '#639a48', '#93bf5e']", "['#c79a3e', '#b5743a', '#a89a4a', '#d8b254']"], ["['#7fae50', i % 2 ? '#a9d06c' : '#c4e58a']", "['#b98d3c', i % 2 ? '#dcb760' : '#ecd48c']"],
       ["['#ffffff', '#ff8f7a', '#ffd86b', '#f7a6c8', '#ffb35c', '#ff6f61']", "['#ffffff', '#c98adf', '#e6c8f2', '#f7a6c8', '#fff0c8', '#b26fd0']"]] });
   V['m-ola-c']['terreno.js'] = [...V['m-ola-c']['terreno.js'], (t) => t + TIERRA_JS];
+  /** Paredes de aquí: tabla pintada, brea abajo, esquineros claros y latón. La iglesia y las tiendas, y también la escuela. */
+  const BREA = '#33323a', ESQ = '#f6ead0', deTabla = (t) => {
+    const i = t.indexOf('function iglesia('), j = t.indexOf('\n}\n', i); let g = t.slice(i, j);
+    g = pares([["F = '#b5402f', PIE = '#3e3b43'", `F = '${ESQ}', PIE = '${BREA}'`], ["'#efe0cb'", "'#a83a2b'", true], ['m.placa(s, 0.7, CREMA,', "m.placa(s, 0.7, '#b5402f',"], ["'#fff8e6'", `'${ESQ}'`], ['m.cil(1.02, 1.02, 0.2, F,', "m.cil(1.02, 1.02, 0.2, '#e6b04a',"], ['m.caja(tw, 6.9, tw, CREMA, { y: 3.45 })', "m.caja(tw, 6.9, tw, '#b5402f', { y: 3.45 })"],
+      ['    // Rosetón.\n', `    // Las tablas, de pie, y las del costado.
+    for (let x = -2.9; x < 3; x += 0.58) { const a = Math.abs(x), q = a > 2.4 ? 5.6 : a > 1.45 ? 5.9 + (2.4 - a) * 1.1 : 7.75 - a * 0.5; m.caja(0.04, q - 0.9, 0.05, '#7f281c', { x, y: 0.85 + (q - 0.9) / 2, z: 0.385 }); }
+    for (const k of [-1, 1]) for (let z = -1; z > -8.6; z -= 0.62) m.caja(0.05, h - 0.85, 0.045, '#762519', { x: k * (w - 0.5) / 2, y: 0.8 + (h - 0.85) / 2, z });
+    // Rosetón.\n`], ['    // El cuerpo de campanas:', `    for (const k of [-1, 1]) { for (let q = -1.1; q < 1.2; q += 0.44) { m.caja(0.04, 6, 0.04, '#7f281c', { x: q, y: 3.8, z: (k * tw) / 2 }); m.caja(0.04, 6, 0.04, '#7f281c', { x: (k * tw) / 2, y: 3.8, z: q }); } for (const l of [-1, 1]) m.caja(0.26, 6.1, 0.26, '${ESQ}', { x: (k * (tw - 0.14)) / 2, y: 3.85, z: (l * (tw - 0.14)) / 2 }); }
+    // El cuerpo de campanas:`]])(g);
+    t = t.slice(0, i) + g + t.slice(j);
+    const C = ['#b5402f', '#dba23a', '#2f8580', '#a33728', '#e2cfa4', '#c44e3b']; let n = 0;
+    t = t.replace(/(const fila = \[)([\s\S]*?)(\n  \];)/, (_, a, b, d) => a + b.replace(/'#[0-9a-f]{6}', '#[0-9a-f]{6}'/g, () => `'${C[n++ % C.length]}', '${BREA}'`) + d);
+    return pares([["color: '#4f9fd6', zoc: '#2f6cab'", `color: '#b5402f', zoc: '${BREA}'`], ["color: '#f2bd4c', zoc: '#c97434'", `color: '#dba23a', zoc: '${BREA}'`], ["color: '#fbeedb', zoc: '#1d7f80'", `color: '#2f8580', zoc: '${BREA}'`],
+      ['    m.caja(w + 0.09, 0.62, d + 0.09, zoc, { y: 0.31 });', `    m.caja(w + 0.09, 0.62, d + 0.09, zoc, { y: 0.31 });\n    for (const a of [-1, 1]) for (const b of [-1, 1]) m.caja(0.24, h - 0.6, 0.24, '${ESQ}', { x: (a * (w - 0.08)) / 2, y: 0.6 + (h - 0.6) / 2, z: (b * (d - 0.08)) / 2 });`]])(t);
+  };
+  mas('m-ola-c', { 'escuela.js': [["CAL = '#fdf3dd', AZUL = '#3f86c6', AZULO = '#2c649e'", "CAL = '#dba23a', AZUL = '#2c7f7a', AZULO = '#1f5f5c'"], ['.caja(W + 0.08, 0.95, D + 0.08, AZUL, { y: 0.47 })', `.caja(W + 0.08, 0.95, D + 0.08, '${BREA}', { y: 0.47 })`], ["'#1f5f8f'", "'#22384f'"],
+    ['{ y: 0.3, z: FRENTE, r: 0.03 });', `{ y: 0.3, z: FRENTE, r: 0.03 });\n    for (let i = 0; i < 7; i++) m.caja(W + 0.05, 0.04, D + 0.05, '#a5741f', { y: 1.3 + i * 0.36 }); for (const a of [-1, 1]) for (const b of [-1, 1]) m.caja(0.28, H - 0.95, 0.28, '${ESQ}', { x: (a * (W - 0.1)) / 2, y: 0.95 + (H - 0.95) / 2, z: (b * (D - 0.1)) / 2 });`]] });
   mas('m-ola-c', { 'pueblo.js': [...V['m-ola-a']['pueblo.js'].slice(deCasa), ["['#5e8f86', '#d9efe6']", "['#a8512a', '#eda03f']", true].slice(0, 2), (t) => t.replaceAll("['#5e8f86', '#d9efe6']", "['#a8512a', '#eda03f']"),
     // Los dos árboles de la plaza crecen en medios toneles con tierra: debajo hay tablas y mar.
     ['  const deEscuela = escuela(', "  for (const [x, z, r] of [CEIBA_, [-15.4, 95.6, 1.5]]) { const y = Math.max(PISO - 0.05, altura(x, z)) + 0.02; m.cil(r, r * 0.92, 0.9, '#8a5a38', { x, y: y + 0.4, z, n: 18 }).cil(r + 0.05, r + 0.03, 0.14, '#e6b04a', { x, y: y + 0.68, z, n: 18 }).cil(r * 0.98, r * 0.95, 0.12, '#e6b04a', { x, y: y + 0.22, z, n: 18 }).cil(r * 0.92, r * 0.92, 0.08, '#4a3524', { x, y: y + 0.84, z, n: 18 }); }\n  const deEscuela = escuela("],
-    (t) => { const q = t.match(/ceiba\(m, h, (-?[\d.]+), (-?[\d.]+)\)/); if (!q) throw new Error('no encuentro la ceiba de la plaza'); return t.replace('[CEIBA_,', `[[${q[1]}, ${q[2]}, 2.5],`); }],
+    (t) => { const q = t.match(/ceiba\(m, h, (-?[\d.]+), (-?[\d.]+)\)/); if (!q) throw new Error('no encuentro la ceiba de la plaza'); return t.replace('[CEIBA_,', `[[${q[1]}, ${q[2]}, 2.5],`); }, deTabla],
   'osos.js': [(t) => `${t}\n${lee('ola-gente')}`],
   'prado.js': V['m-ola-b']['prado.js'].slice(-2), 'anden.js': V['m-ola-a']['anden.js'].slice(-2),
   'playa.js': [["A = tinta('#2f7d4a'), B = tinta('#8cc455')", "A = tinta('#6faeb2'), B = tinta('#eefaf7')"], ["'#9fb35a'", "'#d5eeee'"], ['for (const p of PALMERAS) palmera(h, ...p, az);', "for (const [x, z, alto] of PALMERAS) { const y = altura(x, z), H = alto * 0.9; h.cil(0.09, 0.15, H, '#7c5334', { x, y: y + H / 2, z, n: 6 }).cil(0.05, 0.05, 2.6, '#6b4630', { x, y: y + H * 0.7, z, rz: Math.PI / 2, n: 4 }).esfera(0.17, '#e6b04a', { x, y: y + H, z, n: 6 }); void palmera; void az; }"]] });
