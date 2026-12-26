@@ -81,7 +81,8 @@ try {
   await Promise.all([[1920, 1080, '12'], [390, 844, '20'], [844, 390, '12']].map(async ([w, h, hora]) => {
     const { p, pedidas, cerrar } = await entrada(w, h, { movil: w < 900, hora, valle: '3d' }), id = `${w}×${h}`;
     // Lo que se ve al final del paseo se apunta en la propia página: mientras cambia a la otra ya no contesta.
-    const mira = ([q, opaca]) => { const e = document.querySelector(q); if (!e || (opaca && getComputedStyle(e).opacity !== '1')) return null; const c = e.getBoundingClientRect(), s = getComputedStyle(e), f = s.backgroundImage.split('/').at(-1); if (!f.includes('foto-espera')) return null; const r = `${[c.left, c.top, c.right, c.bottom].map(Math.round)} ${f} ${s.backgroundSize} ${s.backgroundPosition}`; if (opaca) sessionStorage.setItem('alli', r); return r; };
+    // La app se mira cuando ya se pintó algo: antes falta cielo.js, que pone la estación y la hora y no deja pintar hasta que corre.
+    const mira = ([q, opaca]) => { const e = document.querySelector(q); if (!e || (opaca ? getComputedStyle(e).opacity !== '1' : !performance.getEntriesByType('paint').length)) return null; const c = e.getBoundingClientRect(), s = getComputedStyle(e), f = s.backgroundImage.split('/').at(-1); if (!f.includes('foto-espera')) return null; const r = `${[c.left, c.top, c.right, c.bottom].map(Math.round)} ${f} ${s.backgroundSize} ${s.backgroundPosition}`; if (opaca) sessionStorage.setItem('alli', r); return r; };
     await escribe(p);
     await p.waitForLoadState('networkidle');
     assert.ok(!pedidas.some((r) => r.includes('foto-espera')), `${id}: antes de entrar no se pide la foto de la app`);
