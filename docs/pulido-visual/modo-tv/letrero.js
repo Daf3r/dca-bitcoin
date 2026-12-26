@@ -77,7 +77,7 @@ function farolito() {
   return [m.geometria(), l.geometria()];
 }
 /** La carta gigante del cartero: el sobre crema con su solapa, y por delante lo que se compró. */
-function sobre(w, h) {
+export function sobre(w, h) {
   const m = new Modelo();
   m.bloque(w, h, 0.12, '#fff6e2', { r: 0.05 });
   for (const [x, y, a, b] of [[0, h / 2 - 0.05, w, 0.1], [0, -h / 2 + 0.05, w, 0.1], [-w / 2 + 0.05, 0, 0.1, h], [w / 2 - 0.05, 0, 0.1, h]]) m.bloque(a, b, 0.14, REINO ? '#35539f' : '#d9752f', { x, y, r: 0.03 });

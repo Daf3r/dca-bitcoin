@@ -1,5 +1,5 @@
 // Retrata un boceto sobre la tele de verdad: node bocetos.mjs <carpeta de js> <carpeta> <plan.json>
-// Cada parte del plan es una tele abierta: { mundo, libro, hora, w, efectos, v: 'a'|'b'|'c', fotos: [{ n, turno, ve, toma, op, vira, sale, css }] }
+// Cada parte del plan es una tele abierta: { mundo, libro, hora, w, efectos, v: 'a'|'b'|'c'|'d', fotos: [{ n, turno, grande, reposa, ve, toma, op, vira, sale, css, espera }] }
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ for (const q of partes.filter((_, i) => solo === undefined || i === +solo)) {
   await t.p.route('**/boceto-tv.js', (r) => r.fulfill({ contentType: 'text/javascript', body: boceto }));
   const datos = await t.p.evaluate(async ([v, css]) => (await import('/boceto-tv.js')).pon(v, css), [q.v, css]);
   for (const f of q.fotos) {
-    await t.p.evaluate(async ({ turno, ve, toma, op, vira, sale, saluda, css }) => {
+    await t.p.evaluate(async ({ turno, grande, reposa, ve, toma, op, vira, sale, saluda, css }) => {
       const T = window.__T, v = window.__valle;
       if (css) { const c = new CSSStyleSheet(); c.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, c]; }
       // `tu`: la cámara va con quien sube, esté donde esté: desde `tu` metros de él y mirando a `mira` metros.
@@ -24,7 +24,9 @@ for (const q of partes.filter((_, i) => solo === undefined || i === +solo)) {
       else if (ve) v.ve(ve, 0.001);
       if (vira !== undefined) window.__letrero.vira(vira);
       if (sale !== undefined) window.__letrero.sale(sale, saluda ?? 0);
+      if (reposa !== undefined) window.reposa(reposa, 1);
       if (turno !== undefined) window.muestra(turno, 1, op);
+      if (grande !== undefined) window.grande(grande, 1, op);
     }, f);
     if (f.toma || f.ve) await t.p.waitForFunction(() => window.__valle.llego);
     await t.p.waitForTimeout(f.espera ?? 1500);

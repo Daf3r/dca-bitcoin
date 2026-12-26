@@ -1,4 +1,5 @@
-// Pone uno de los tres bocetos encima de la tele de verdad. Se ejecuta dentro de la página (bocetos.mjs): `pon(version)` y luego `muestra(turno)`.
+// Pone uno de los bocetos encima de la tele de verdad. Se ejecuta dentro de la página (bocetos.mjs): `pon(version)`, y luego `muestra(turno)` para el
+// renglón de A y de D, y `grande(cosa)` para lo que sale enorme en C y en D.
 // Los datos son los que ya tiene la app: aquí no se inventa ninguno. Los textos van en la voz del libro, como el resto de la tele.
 export async function pon(version, css) {
   const m = (n) => performance.getEntriesByType('resource').map((r) => r.name).find((x) => x.includes(n));
@@ -21,27 +22,40 @@ export async function pon(version, css) {
   const saldo = () => el('p', 'b-saldo', el('b', 'mo', datos.sats), el('em', '', 'sats'));
   const suave = (e, a, z, ms) => (raiz.dataset.efectos === 'ninguno' ? (Object.assign(e.style, z), Promise.resolve()) : e.animate([a, z], { duration: ms, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }).finished);
 
-  if (version === 'a') {
-    const p = saldo(), linea = el('p', 'a-turno');
+  if (version === 'a' || version === 'd') {
+    const p = saldo(), linea = el('p', 'a-turno'), bloque = el('div', 'b-a', el('p', 'a-hora', b(hora.hora), el('small', '', hora.sufijo), el('i'), el('small', '', 'BTC'), b(precio)), p, linea);
     for (const n of p.querySelectorAll('b')) n.style.fontWeight = 'inherit';
-    caja.append(el('div', 'b-a', el('p', 'a-hora', b(hora.hora), el('small', '', hora.sufijo), el('i'), el('small', '', 'BTC'), b(precio)), p, linea));
+    caja.append(bloque);
     ajusta(p, 0.36, 158);
+    const gana = R.gan ?? (R.sats * S.precio) / 1e8 - R.inv;
     const TURNOS = {
       vale: () => ['Hoy valen ', b(vale)],
       ultimo: () => ['Última compra: ', b(`${datos.ultimo} sats`), `, ${datos.cuando}`],
-      falta: () => ['Faltan ', b(datos.falta), ` para ${datos.cima}`],
+      falta: () => ['Faltan ', b(datos.falta), ` sats para ${datos.cima}`],
+      // Neutra: ni color ni flecha. El signo lo dice todo.
+      resultado: () => ['Resultado: ', b(`${gana < 0 ? '−' : '+'}${L.usd(Math.abs(gana))}`), ` (${gana < 0 ? '−' : '+'}${Math.abs((gana / R.inv) * 100).toFixed(1)}%)`],
       bloque: () => ['Último bloque: ', b(datos.bloque), `, ${datos.hace?.replace('llegó ', '')}`],
+      fecha: () => { const f = L.fechaEscrita(window.libroCielo.dia(), window.libroCielo.dia()); return [f[0].toUpperCase() + f.slice(1)]; },
     };
-    window.muestra = (k, ms = 700) => {
+    window.turnos = Object.keys(TURNOS);
+    /** Uno se va y, cuando ya casi no está, llega el otro. `ms`: lo que tarda en llegar. */
+    window.muestra = (k, ms = 900) => {
+      if (k && version === 'd') window.grande?.('', 1);
       const antes = linea.firstElementChild;
       raiz.toggleAttribute('data-rotula', k === 'falta');
-      if (antes) suave(antes, { opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.35em)' }, ms * 0.7).then(() => antes.remove());
+      window.__cartero?.(k === 'ultimo');
+      if (antes) suave(antes, { opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.3em)' }, ms * 0.7).then(() => antes.remove());
       if (!TURNOS[k]) return;
       const s = el('span', '', ...TURNOS[k]());
       s.style.opacity = '0';
       linea.append(s);
-      setTimeout(() => suave(s, { opacity: 0, transform: 'translateY(0.35em)' }, { opacity: 1, transform: 'none' }, ms), antes ? ms * 0.55 : 0);
+      ajusta(s, 0.36, 38);
+      const espera = antes ? ms * 0.6 : 0;
+      if (espera) setTimeout(() => suave(s, { opacity: 0, transform: 'translateY(0.3em)' }, { opacity: 1, transform: 'none' }, ms), espera);
+      else suave(s, { opacity: 0, transform: 'translateY(0.3em)' }, { opacity: 1, transform: 'none' }, ms);
     };
+    /** Se va para que la cámara vuele, y vuelve cuando ha vuelto. */
+    window.reposa = (si, ms = 900) => suave(bloque, { opacity: si ? 0 : 1 }, { opacity: si ? 1 : 0 }, ms);
   }
   if (version === 'b') {
     const p = saldo();
@@ -50,19 +64,23 @@ export async function pon(version, css) {
     ajusta(p, 0.36, 170);
     window.__letrero.pon({ hora: `${hora.hora}`, ap: hora.sufijo, precio, vale, compra: `${datos.ultimo} sats`, cuando: datos.cuando });
   }
-  if (version === 'c') {
+  if (version === 'c' || version === 'd') {
     const capa = el('div', 'b-c'), txt = el('div', 'c-txt');
     capa.append(txt);
     caja.append(capa);
     const U = innerWidth / 1920;
-    // Cada dato, su lugar en la pantalla y el velo que lo sostiene. `n`: el tope de la cifra; `w`, lo más ancho que puede ser.
+    // Cada cosa, su lugar en la pantalla y el velo que la sostiene. `n`: el tope de la cifra; `w`, lo más ancho que puede ser.
+    const DIA = L.fechaEscrita(window.libroCielo.dia(), window.libroCielo.dia()), arriba = { left: '7vw', top: '12vh' };
     const T = {
       saldo: { k: '', v: [datos.sats, el('em', '', 'sats')], p: '', n: 300, w: 0.86, en: { left: '7vw', top: '11vh' } },
-      hora: { k: '', v: [hora.hora, el('small', '', hora.sufijo)], p: L.fechaEscrita(window.libroCielo.dia(), window.libroCielo.dia()), n: 260, w: 0.5, en: { right: '7vw', top: '13vh' }, der: 1 },
+      hora: { k: '', v: [hora.hora, el('small', '', hora.sufijo)], p: DIA, n: 260, w: 0.5, en: { right: '7vw', top: '13vh' }, der: 1 },
       precio: { k: 'Un bitcoin', v: [precio], p: '', n: 270, w: 0.55, en: { left: '7vw', top: '10vh' } },
-      ultimo: { k: 'La última compra', v: [datos.ultimo, el('em', '', 'sats')], p: `${datos.cuando[0].toUpperCase()}${datos.cuando.slice(1)}`, n: 190, w: 0.5, en: { left: '7vw', top: '12vh' } },
+      ultimo: { k: 'La última compra', v: [datos.ultimo, el('em', '', 'sats')], p: `${datos.cuando[0].toUpperCase()}${datos.cuando.slice(1)}`, n: 190, w: 0.5, en: arriba },
+      // Los de D: lo que acaba de pasar.
+      compra: { k: 'Entró una compra', v: [datos.ultimo, el('em', '', 'sats')], p: `Ya son ${datos.sats}`, n: 190, w: 0.5, en: arriba },
+      meta: { k: 'Se llegó a', v: ['500k'], p: `Ya son ${datos.sats} sats`, n: 330, w: 0.5, en: { left: '7vw', top: '10vh' } },
     };
-    window.muestra = (k, ms = 1800, op = {}) => {
+    window.grande = (k, ms = 1800, op = {}) => {
       if (!k) return suave(capa, { opacity: 1 }, { opacity: 0 }, ms * 0.6);
       const q = { ...T[k], ...op }, v = el('p', 'c-v mo', ...q.v);
       txt.removeAttribute('style');
@@ -73,6 +91,7 @@ export async function pon(version, css) {
       capa.style.setProperty('--velo', q.velo ?? 'none');
       return suave(capa, { opacity: 0, transform: `scale(1.015) translateY(${8 * U}px)` }, { opacity: 1, transform: 'none' }, ms);
     };
+    if (version === 'c') window.muestra = window.grande;
   }
   await document.fonts.ready;
   return datos;

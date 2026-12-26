@@ -1,20 +1,34 @@
 /* Los tres bocetos de la tele. Se inyecta sobre la app abierta en #tv (boceto.js); nada de esto está en la app. */
 html[data-boceto] .escena > :not(.montana, .valle-3d, .v3-rotulos, #boceto, .tv-noche, .tv-marco, .tv-fiesta, .tv-salir) { visibility: hidden !important; }
 html[data-boceto] .v3-rotulos > b { opacity: 0; transition: opacity .9s ease; }
-html[data-boceto][data-rotula] .v3-rotulos > .v3-cima { opacity: 1; }
+html[data-boceto][data-rotula] .v3-rotulos > :is(.v3-cima, .v3-tu) { opacity: 1; }
+/* El nombre de la cumbre, con la tinta del cielo: el blanco de hoy se pierde de día. */
+html[data-boceto] .v3-rotulos > .v3-cima { color: var(--cielo-txt); text-shadow: 0 0 calc(100vw / 160) var(--cielo-sombra, transparent), 0 0 2px var(--cielo-sombra, transparent); }
+/* A y D: la tinta la decide la luz del valle, y un velo del color de ese cielo la sostiene. Sin él, al atardecer el renglón queda en 1.5 a 1; con él, en
+   más de 5 (contraste.py). Los números son los mismos en los dos archivos. */
+html:is([data-boceto="a"], [data-boceto="d"])[data-cielo="atardecer"] .b-a { --cielo-txt: #fff6e4; --cielo-txt2: #e9e2cf; color: #fff6e4; }
+html:is([data-boceto="a"], [data-boceto="d"])[data-cielo="amanecer"] .b-a { --cielo-txt: #082c35; --cielo-txt2: #163b40; color: #082c35; }
+.b-a::before { content: ""; position: fixed; z-index: -1; inset: 0; opacity: 0; }
+html[data-cielo="atardecer"] .b-a::before { opacity: 1; background: radial-gradient(62% 62% at 10% 22%, rgb(66 30 66 / .7), rgb(66 30 66 / .66) 35%, rgb(66 30 66 / .44) 60%, rgb(66 30 66 / .16) 80%, transparent); }
+html[data-cielo="noche"] .b-a::before { opacity: 1; background: radial-gradient(62% 62% at 10% 22%, rgb(8 18 46 / .38), rgb(8 18 46 / .35) 35%, rgb(8 18 46 / .23) 60%, rgb(8 18 46 / .09) 80%, transparent); }
+/* En el paseo de A la cámara se acerca y detrás hay tejados: el bloque se queda, en papel claro, sobre un velo que baja desde la esquina. */
+#boceto::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; background: radial-gradient(120% 130% at 0 0, rgb(6 24 36 / .86) 12%, rgb(6 24 36 / .62) 30%, transparent 58%); }
+html[data-boceto="a"][data-tv-pasea] #boceto::before { opacity: 1; }
+html[data-boceto="a"][data-tv-pasea] .b-a { --cielo-txt2: #e9e2cf; color: #fff6e4; text-shadow: none; }
 #boceto { position: absolute; inset: 0; z-index: 3; pointer-events: none; --u: calc(100vw / 1920); font-family: var(--sans); color: var(--cielo-txt); text-shadow: 0 0 calc(18 * var(--u)) var(--cielo-sombra, transparent), 0 calc(1 * var(--u)) calc(3 * var(--u)) var(--cielo-sombra, transparent); }
-#boceto p { margin: 0; }
+:where(#boceto p) { margin: 0; }
 #boceto .mo { font-variant-numeric: tabular-nums; }
 /* El saldo, igual en A y en B: tan grande como quepa en su columna, y nunca más ancho que ella. */
 .b-saldo { font-weight: 560; letter-spacing: -.046em; line-height: .95; white-space: nowrap; width: fit-content; }
 .b-saldo em { font: italic 400 .4em/1 var(--serif); letter-spacing: 0; margin-left: .16em; color: var(--cielo-txt2); }
 
-/* A · Casi nada: un solo bloque de texto, arriba a la izquierda. Sin tarjetas. */
-.b-a { position: absolute; left: 5.6vw; top: calc(64 * var(--u)); }
-.b-a .a-hora { display: flex; align-items: baseline; gap: calc(15 * var(--u)); font-size: calc(38 * var(--u)); font-weight: 640; letter-spacing: -.015em; line-height: 1.1; margin-bottom: calc(24 * var(--u)); }
+/* A · Casi nada: un solo bloque de texto, arriba a la izquierda. Sin tarjetas. El renglón que se turna va aparte: cambiarlo no mueve nada. */
+.b-a { position: absolute; left: calc(5.6vw + var(--dx, 0) * var(--u)); top: calc((56 + var(--dy, 0)) * var(--u)); }
+.b-a .a-hora { display: flex; align-items: baseline; gap: calc(15 * var(--u)); height: 1.1em; font-size: calc(38 * var(--u)); font-weight: 640; letter-spacing: -.015em; line-height: 1.1; margin-bottom: calc(24 * var(--u)); }
 .b-a .a-hora small { font-size: .74em; font-weight: 500; color: var(--cielo-txt2); letter-spacing: 0; }
 .b-a .a-hora i { width: calc(2 * var(--u)); height: .82em; align-self: center; margin: 0 calc(10 * var(--u)); background: currentColor; opacity: .32; }
-.b-a .a-turno { position: relative; height: 1.3em; margin-top: calc(38 * var(--u)); font-size: calc(38 * var(--u)); font-weight: 470; letter-spacing: -.008em; line-height: 1.3; }
+.b-a .b-saldo { height: .95em; margin-left: -.05em; }
+.b-a .a-turno { position: relative; height: 1.3em; margin-top: calc(26 * var(--u)); font-size: calc(38 * var(--u)); font-weight: 470; letter-spacing: -.008em; line-height: 1.3; }
 .b-a .a-turno > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .b-a .a-turno b { font-weight: 660; }
 
