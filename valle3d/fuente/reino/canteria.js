@@ -14,6 +14,12 @@ export const CANTO = [3, 8, 14, 21].map((s) => { const az = semilla(s), g = new 
 /** Una piedra de camino: la cara de arriba, su bisel y los cuatro costados; la de abajo no se ve nunca. 18 triángulos, contra 108 de un bloque. Con `fondo`, también la de abajo.
  * `chata`: el bisel baja hasta el pie, en 10 triángulos; es la de las losas y las piedras chicas, que de lejos miden cuatro puntos. */
 const PIEDRAS_DE = new Map();
+/** (659) La piedra de un muro de hiladas: la cara y su bisel, en 4 triángulos. Los costados quedan contra las vecinas y nadie los ve. */
+export function deMuro(w, h, d, r) {
+  const a = w / 2, b = d / 2, y = h / 2, g = new T.BufferGeometry(), p = [];
+  for (const [l, u, zl, m, v, zm] of [[a, -y, b, a, y - r, b], [a, y - r, b, a - r, y, b - r]]) p.push(-l, u, zl, l, u, zl, m, v, zm, -l, u, zl, m, v, zm, -m, v, zm);
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
+}
 export function piedra(w, h, d, r, fondo = false, chata = false) {
   const k = [w, h, d, r].map((q) => q.toFixed(2)).join() + fondo + chata; if (PIEDRAS_DE.has(k)) return PIEDRAS_DE.get(k);
   const a = w / 2, b = d / 2, y = h / 2, p = [], cara = (...q) => { for (const i of [0, 1, 2, 0, 2, 3]) p.push(...q[i]); };

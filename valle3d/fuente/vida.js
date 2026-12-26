@@ -3,6 +3,7 @@ import * as T from 'three';
 import { LLEVA, talla } from '../../app/static/escuela-3d.js';
 import { antesDeIr } from './camina.js';
 import { brillo, halos } from './camino.js';
+import { corre, descorre } from './cede.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
 import { enCampamento } from './gestos-mundo.js';
@@ -191,8 +192,10 @@ export function vida() {
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
         if (!s.obj.visible) { S.setMatrixAt(i, NADA); s.alla = false; return; }
+        descorre(s);
         const h = (s.suple ?? s.hace)(t, s), w = t - s.toque; // `suple`: lo que hace mientras juega con alguien (pesca.js)
         voltea(s, t);
+        corre(s, t, h);
         // Si alguien lo toca, deja lo que hace y saluda.
         if (w >= 0 && w < 2.6 && !quieto) {
           const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w));

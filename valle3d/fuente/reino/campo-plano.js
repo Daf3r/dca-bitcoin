@@ -22,8 +22,10 @@ export const ALMIARES = [[17.4, 47.6, 1], [21.3, 48.8, 0.86], [24.6, 46.9, 0.95]
 export const FAROLES = [[-4.4, 3.45, 71, 8], [4.68, 11.05, 59.2, 9.5], [-8.1, 7.85, 55.8, 7.5], [15, 14.35, 53.3, 8.5]];
 
 const tramo = (x, z, l) => l.reduce((d, b, i) => { if (!i) return d; const [ax, az] = l[i - 1], dx = b[0] - ax, dz = b[1] - az, t = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return min(d, hypot(x - ax - dx * t, z - az - dz * t)); }, 99);
-/** Lo sembrado al azar no se mete en un muro, en la ermita, en la lavanda ni en el caminito. */
-export const enCampo = (x, z, r = 0) => z > 40 && z < 86 && (hypot(x - RUINA.x, z - RUINA.z) < RUINA.r + r || (z > RUINA.z && z < 72 && Math.abs(x - RUINA.x - 0.8) < 3.4 + r * 0.6)
+/** Las torres de las orillas del pueblo y las paredes donde el azar dejaba una mata o un árbol a medio meter: [x, z, radio]. */
+const PAREDES = [[-13.2, 78.5, 2.1], [-86.5, 69, 2.2], [-17.2, 92.4, 0.8], [-67.2, 70.2, 1.3], [-69.3, 84.2, 0.8], [51.7, 50, 0.5]];
+/** Lo sembrado al azar no se mete en una pared, en un muro, en la ermita, en la lavanda ni en el caminito. */
+export const enCampo = (x, z, r = 0) => PAREDES.some(([a, b, k]) => hypot(x - a, z - b) < k + r) || z > 40 && z < 86 && (hypot(x - RUINA.x, z - RUINA.z) < RUINA.r + r || (z > RUINA.z && z < 72 && Math.abs(x - RUINA.x - 0.8) < 3.4 + r * 0.6)
   || [...MUROS, ...SETOS].some(({ p }) => tramo(x, z, p) < 0.75 + r * 0.8) || tramo(x, z, VEREDA) < 0.7 + r * 0.8 || ALMIARES.some(([a, b, k]) => hypot(x - a, z - b) < 1.5 * k + r) || (x > -9.4 - r && x < 1 + r && z > 55.6 - r && z < 66.8 + r));
 /** De las medidas de la ermita al valle. */
 export const enRuina = (u, v) => [RUINA.x + u * cos(RUINA.ry) + v * sin(RUINA.ry), RUINA.z - u * sin(RUINA.ry) + v * cos(RUINA.ry)];

@@ -346,8 +346,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       const antes = s.papel === undefined ? papel(s, vieja) : s.papel, a = antes && s.obj.visible ? { ...antes, hace: s.papel === undefined ? antes.hace : s.hace } : null, b = papel(s, nueva);
       papeles.set(s, b);
       if (!a && !b) continue;
-      if (a?.deSiempre && b?.deSiempre && !viaje) { // sigue en lo suyo; si no se mueve de ahí, los que pasan lo rodean
-        const p = sitioEn(s, b, t); // (en su ronda se para casi cinco segundos: con mirar una sola vez parecía quieto, y los demás iban por donde él iba a pasar)
+      const p = a?.deSiempre && b?.deSiempre && !viaje ? sitioEn(s, b, t) : null, q0 = p && sitioEn(s, a, t);
+      if (p && Math.hypot(p[0] - q0[0], p[1] - q0[1]) < 0.3) { // sigue en lo suyo y en el mismo sitio (si `aparta` lo corre, va andando); si no se mueve de ahí, los que pasan lo rodean
+        // (en su ronda se para casi cinco segundos: con mirar una sola vez parecía quieto, y los demás iban por donde él iba a pasar)
         if ([3, 6, 9, 12].every((u) => { const q = sitioEn(s, b, t + u); return Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3; })) quedan.push({ s, p, b, t0: t, T: t }); else rondan.push({ s, b, t0: t, T: t }); // el cartero, en su ronda
         siguen.push([s, b.hace]);
         continue;

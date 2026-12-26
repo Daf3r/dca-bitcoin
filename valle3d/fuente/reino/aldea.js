@@ -2,7 +2,7 @@
 // vecinos que las de teja, así que nadie se muda. Toma el lugar de ../aldea.js; los colores de lo demás del pueblo están en tintes.js.
 import * as T from 'three';
 import { prisma, ventana } from './camino.js';
-import { caraBola, piedra } from './canteria.js';
+import { deMuro, piedra } from './canteria.js';
 import { ALEROS, mata, PISO, postigo, puerta, PUERTAS, TECHOS, ventanaArco, viveEn } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, mezclaColor, obra, semilla } from './util.js';
@@ -60,7 +60,7 @@ export function torreon(m, v, x, z, r, h, mira = 0) {
     m.pon(new T.CylinderGeometry(R(h) - 0.05, R(0) - 0.05, h, 24, 1, true), ['#8f866e', '#b3a88e'], { y: h / 2 });
     for (let f = 0; f < filas; f++) {
       const q = (f + 0.5) * al, k = R(q), w = 2 * k * Math.tan(PI / N);
-      for (let i = 0; i < N; i++) { const a = ((i + (f % 2) / 2) / N) * 2 * PI; m.pon(piedra(w * 0.965, al * 0.93, 0.16, 0.045, false, false), f < 2 ? ['#a89d83', '#b3a88e', '#9d9379'][floor(az() * 3)] : SILLAR[floor(az() * 3.4)], { x: sin(a) * (k * cos(PI / N) - 0.02), y: q, z: cos(a) * (k * cos(PI / N) - 0.02), ry: a }); }
+      for (let i = 0; i < N; i++) { const a = ((i + (f % 2) / 2) / N) * 2 * PI; m.pon(deMuro(w * 0.965, al * 0.93, 0.16, 0.045), f < 2 ? ['#a89d83', '#b3a88e', '#9d9379'][floor(az() * 3)] : SILLAR[floor(az() * 3.4)], { x: sin(a) * (k * cos(PI / N) - 0.02), y: q, z: cos(a) * (k * cos(PI / N) - 0.02), ry: a }); }
     }
     m.pon(new T.CylinderGeometry(r * 1.3, r * 1.02, 0.8, 12, 1), SILLAR[2], { y: h + 0.3 });
     for (let i = 0; i < 9; i++) { const a = (i / 9) * 2 * PI; sillar(m, 0.6, 0.7, 0.32, SILLAR[i % 2 ? 0 : 2], { x: sin(a) * r * 1.2, y: h + 1, z: cos(a) * r * 1.2, ry: a }); }
@@ -70,7 +70,7 @@ export function torreon(m, v, x, z, r, h, mira = 0) {
     for (const [a, q] of [[1.15, 0.42], [-1.2, 0.8], [2.5, 0.62], [-2.4, 0.4]]) m.en({ ry: a }, () => v.en({ ry: a }, () => ventanaArco(m, v, 0, h * q, R(h * q) + 0.02, 0.42, 0.9, SILLAR[3], 0)));
     pendon(m, 0, h * 0.52, r * 1.14, 0.8, 1.7);
     // La hiedra: sube ladeada, ancha abajo y en hilos arriba.
-    for (let i = 0; i < 46; i++) { const t = (i / 46) ** 1.15, a = 0.62 + (az() - 0.5) * mezcla(1.15, 0.24, t) + 0.35 * sin(t * 5), q = 0.35 + t * h * 0.78, k = mezcla(0.34, 0.15, t) * (0.8 + az() * 0.5); m.pon(caraBola(k, i % 5), i % 4 ? ['#2f6b37', '#6fae4c'] : ['#3c7d3c', '#93c860'], { x: sin(a) * (R(q) + 0.05), y: q, z: cos(a) * (R(q) + 0.05), ry: a, sz: 0.4 }); }
+    for (let i = 0; i < 46; i++) { const t = (i / 46) ** 1.15, a = 0.62 + (az() - 0.5) * mezcla(1.15, 0.24, t) + 0.35 * sin(t * 5), q = 0.35 + t * h * 0.78, k = mezcla(0.34, 0.15, t) * (0.8 + az() * 0.5); m.pon(new T.IcosahedronGeometry(k * 1.12, 0).rotateZ(i), i % 4 ? ['#2f6b37', '#6fae4c'] : ['#3c7d3c', '#93c860'], { x: sin(a) * (R(q) + 0.05), y: q, z: cos(a) * (R(q) + 0.05), ry: a, sz: 0.4 }); }
   }));
 }
 /** El cerco de dovelas de una puerta de arco, por fuera de su marco. */

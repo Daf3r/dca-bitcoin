@@ -1,4 +1,4 @@
-// (659) El viñedo del reino, en los surcos del cafetal: cada cepa con su estaca, sus dos alambres y las hojas en espaldera, así que un surco se lee como una sola hilera. Toma el lugar de ../cultivo.js.
+// (659) El viñedo del reino, en los surcos del cafetal: cada cepa con su estaca, su alambre y las hojas en espaldera, así que un surco se lee como una sola hilera. Toma el lugar de ../cultivo.js.
 import * as T from 'three';
 import { Modelo, semilla } from './util.js';
 
@@ -8,10 +8,10 @@ export const EN_SURCO = { ladeo: 0.04, gira: 0.04 };
 export const VERDES_DEL_SURCO = ['#f2f6e4', '#ffffff', '#dfe8d2'];
 export function cultivo() {
   const m = new Modelo(), az = semilla(9), HOJA = [['#4c8a3c', '#9ccc62'], ['#5a9a42', '#b4dc78'], ['#3f7c3c', '#86ba52']];
-  m.cil(0.045, 0.05, 1.5, '#8b6a4a', { y: 0.7, n: 5 }).tubo([[0.05, 0, 0.04], [0.12, 0.35, 0.02], [0.02, 0.72, 0]], 0.055, '#5e4634', { n: 4, tramos: 3 });
-  for (const y of [0.55, 1.26]) m.caja(1.66, 0.022, 0.022, '#9a9484', { y });
+  m.pon(new T.CylinderGeometry(0.045, 0.05, 1.5, 4, 1, true), '#8b6a4a', { y: 0.7 }).pon(new T.CylinderGeometry(0.045, 0.07, 0.8, 4, 1, true), '#5e4634', { x: 0.09, y: 0.36, rz: 0.1 });
+  m.caja(1.66, 0.022, 0.022, '#9a9484', { y: 0.55 }); // el de arriba queda dentro de las hojas
   // La espaldera: una pared de hojas, desigual por arriba y por abajo, con sus brotes. Las orillas van sin mover, para que una cepa siga con la otra.
-  let g = new T.BoxGeometry(1.66, 0.6, 0.34, 6, 3, 1); const p = g.attributes.position, ya = new Map();
+  let g = new T.BoxGeometry(1.66, 0.6, 0.34, 5, 2, 1); const p = g.attributes.position, ya = new Map();
   for (let i = 0; i < p.count; i++) {
     const k = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`, orilla = Math.abs(p.getX(i)) > 0.8;
     if (!ya.has(k)) ya.set(k, [orilla ? 0 : (az() - 0.5) * 0.1, orilla ? -Math.max(0, p.getY(i)) * 0.4 : (az() - 0.5) * 0.3, orilla ? 0 : (az() - 0.5) * 0.18]);
@@ -19,8 +19,8 @@ export function cultivo() {
   }
   g = g.toNonIndexed(); g.computeVertexNormals();
   m.pon(g, ['#2c6432', '#a3d06a'], { y: 0.92 });
-  for (let i = 0; i < 20; i++) { const s = i % 2 ? 1 : -1, x = ((i * 0.618) % 1 - 0.5) * 1.6 + (az() - 0.5) * 0.1; m.pon(new T.ConeGeometry(0.13 + az() * 0.05, 0.3 + az() * 0.12, 4, 1), HOJA[i % 3], { x, y: i < 9 ? 1.28 + az() * 0.08 : 0.72 + az() * 0.45, z: i < 9 ? (az() - 0.5) * 0.12 : s * 0.19, rx: i < 9 ? 0 : s * (0.5 + az() * 0.4), rz: (az() - 0.5) * 0.9, sz: 0.55 }); }
+  for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, x = ((i * 0.618) % 1 - 0.5) * 1.6 + (az() - 0.5) * 0.1; m.pon(new T.ConeGeometry(0.13 + az() * 0.05, 0.3 + az() * 0.12, 4, 1, true), HOJA[i % 3], { x, y: i < 8 ? 1.28 + az() * 0.08 : 0.72 + az() * 0.45, z: i < 8 ? (az() - 0.5) * 0.12 : s * 0.19, rx: i < 8 ? 0 : s * (0.5 + az() * 0.4), rz: (az() - 0.5) * 0.9, sz: 0.55 }); }
   // Los racimos, por debajo de las hojas.
-  for (const [x, y] of [[-0.52, 0.6], [0.16, 0.54], [0.6, 0.62]]) m.pon(new T.ConeGeometry(0.095, 0.3, 5, 1).rotateX(Math.PI), ['#4a2a66', '#7a4a9a'], { x, y, z: 0.12 });
+  for (const [x, y] of [[-0.52, 0.6], [0.16, 0.54], [0.6, 0.62]]) m.pon(new T.ConeGeometry(0.095, 0.3, 5, 1, true).rotateX(Math.PI), ['#4a2a66', '#7a4a9a'], { x, y, z: 0.12 });
   return m.geometria();
 }

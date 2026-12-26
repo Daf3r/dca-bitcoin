@@ -18,7 +18,7 @@ Se vio el 12 y el 26 de diciembre a las 20:00: el cartero tapaba entero al globe
 - `aparta`, en un guion, dice adónde se corre alguien mientras está el portal. Ahora vale también para quien ya tenía sitio propio en esa escena.
 - El 25, al sentarse a la mesa, el globero llegaba encima de la abuela. Ya no.
 - **Por qué no había salido**: las medidas miraban la plaza sin el portal. `caras.mjs` y `movimiento.mjs` tienen ahora `--diciembre`.
-- **Queda igual que antes**: en la fogata de diciembre, el gorro del osezno tapa media cara a la panadera unos segundos; y al repartir la cosecha, la abuela le pasa por delante seis segundos (el límite es cinco).
+- En la fogata de diciembre, el gorro del osezno le tapaba media cara a la panadera: se corrigió en el [659](659-el-paisaje-del-reino.md). Al repartir la cosecha, la abuela ya no tapa a nadie más de cinco segundos.
 
 ## Ningún rótulo pisa una cara
 - La cifra del segundo campamento caía en la cara de la gárgola de la entrada. La gárgola está ahora en la torre de la bandera, con su pila abajo.
