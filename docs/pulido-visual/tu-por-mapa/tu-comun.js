@@ -92,26 +92,58 @@ const CAIDA = [[0, 50.6, -13, 50.8, 7, 13.5], [0.1, 58.5, -20, 50.4, 2, 19], [0.
 /**
  * El capote de lluvia: va encima de la ropa y de la mochila, y deja libres los brazos. No trae capucha: el sombrero de cada mapa se queda, que para eso es uno solo.
  * `sube`, cuánto más alto es lo que lleva sobre la mochila; `broche(m)`, lo que lo cierra en el cuello, mirando hacia +z; `pecho`, cuánto más afuera pasa por delante; `cose(m, { atras, frente })`, lo que lleva cosido.
+ * `cayo`, de 0 a 1, cuánto ha caído ya: la tela resbala por su propio camino, por encima de la mochila, y así nunca la atraviesa. En 0 está recogida en el cuello.
  */
-export function capote(m, { sabana, enRopa }, { tela, forro, orilla, sube = 0, pecho = 0, broche, cose }) {
+export function capote(m, { sabana, enRopa }, { tela, forro, orilla, sube = 0, pecho = 0, broche, cose }, cayo = 1) {
+  const sale = mezcla(0.7, 1, paso(0, 0.3, cayo)), va = (f) => (s, v) => { const [x, y, z] = f(s, v * cayo); return [x * sale, y, z * sale]; };
   const cae = (v, i) => { let k = 0; while (k < CAIDA.length - 2 && v > CAIDA[k + 1][0]) k++; const [a, b] = [CAIDA[k], CAIDA[k + 1]]; return mezcla(a[i], b[i], tope((v - a[0]) / (b[0] - a[0]))); };
-  const atras = (s, v) => {
+  const atras = va((s, v) => {
     const w = (s * Math.PI) / 2, p = mezcla(1, 0.62, tope(v * 2.4)), lado = Math.abs(s) ** 4.2, alza = sube * paso(0.02, 0.2, v) * (1 - paso(0.3, 0.55, v));
     return [Math.sign(s) * Math.abs(Math.sin(w)) ** p * cae(v, 5), mezcla(cae(v, 1) + alza, cae(v, 3), lado), mezcla(cae(v, 4), cae(v, 2) - alza * 0.35, Math.cos(w) ** p) + 1.1 * v * Math.cos(s * 13)];
-  };
+  });
   // Por delante, un paño que cae sobre el pecho y pasa por dentro de los brazos.
-  const frente = (s, v) => enRopa(s * mezcla(0.72, 1.02, v), mezcla(50.2, 20.5 + 3.5 * s * s, v), mezcla(1.4, 5.6, v ** 0.7) + pecho * paso(0, 0.2, v) * (1 - 0.6 * v) + 0.5 * v * Math.cos(s * 11));
+  const frente = va((s, v) => enRopa(s * mezcla(0.72, 1.02, v), mezcla(50.2, 20.5 + 3.5 * s * s, v), mezcla(1.4, 5.6, v ** 0.7) + pecho * paso(0, 0.2, v) * (1 - 0.6 * v) + 0.5 * v * Math.cos(s * 11)));
   const ruedo = (f, u0, u1, n) => Array.from({ length: n + 1 }, (_, i) => f(mezcla(u0, u1, i / n), 1)), canto = (f, s, n, al) => Array.from({ length: n }, (_, i) => f(s, al ? 1 - (i + 1) / n : i / n));
   m.hueso = CUERPO;
   telaDoble(m, sabana, 18, 8, (u, v) => atras(2 * u - 1, v), forro, tela, 1);
   telaDoble(m, sabana, 10, 4, (u, v) => frente(1 - 2 * u, v), forro, tela, 1);
   m.sin(() => m.tubo([...canto(atras, -1, 8), ...ruedo(atras, -1, 1, 18), ...canto(atras, 1, 8, true)], 1.05, orilla, { n: 5, tramos: 40 })
     .tubo([...canto(frente, -1, 5), ...ruedo(frente, -1, 1, 10), ...canto(frente, 1, 5, true)], 1.05, orilla, { n: 5, tramos: 24 }));
-  m.torno([[13.2, 47.6], [17.6, 47.8], [19, 50.2], [17.6, 52.8], [13.6, 53.4]], tela, { sz: 0.97, n: 18 });
+  m.torno([[13.2, 47.6], [17.6, 47.8], [19, 50.2], [17.6, 52.8], [13.6, 53.4]].map(([r, y]) => [r * sale, mezcla(48.4, y, sale ** 3)]), tela, { sz: 0.97, n: 18 });
   // Dos broches más, por el pecho.
-  m.sin(() => { for (const v of [0.36, 0.68]) { const [x, y, z] = frente(0, v); m.esfera(1.5, orilla, { x, y, z: z + 1.5, sz: 0.5, n: 7 }); } });
+  m.sin(() => { for (const v of [0.36, 0.68]) { const [x, y, z] = frente(0, v); m.esfera(1.5, orilla, { x, y, z: z + 3 * sale - 1.5, sz: 0.5, n: 7 }); } });
   cose?.(m, { atras, frente });
-  if (broche) m.en({ y: 48.6, z: 19.6, rx: -0.1 }, () => broche(m));
+  if (broche) m.en({ y: 48.6, z: 19.6 * sale, rx: -0.1 }, () => broche(m));
+}
+/** Lo que tarda en caer o en recogerse, en segundos, y en cuántas formas se arma: entre una y otra se mezclan. */
+const CAE = 0.5, FORMAS = [0.03, 0.1, 0.18, 0.27, 0.38, 0.55, 0.75, 1];
+/**
+ * El capote que cae desde los hombros cuando empieza a llover y se recoge al escampar. `viste(cayo)` da su malla. Lo que devuelve se llama en cada cuadro con si llueve, lo que pasó y si es de una vez; dice cuánto ha caído.
+ */
+export function conCapote(viste) {
+  let capa = null, k = 0, pinta = -1;
+  const formas = [], mallas = (g) => { const l = []; g.traverse((o) => o.geometry && l.push(o)); return l; };
+  const forma = (i) => (formas[i] ??= (() => { const g = viste(FORMAS[i]), { position: p, normal: n } = mallas(g)[0].geometry.attributes; g.removeFromParent(); return [p.array, n.array]; })());
+  function arma() {
+    capa = viste(1);
+    const l = mallas(capa), a = l[0].geometry.attributes;
+    formas[FORMAS.length - 1] = [a.position.array, a.normal.array];
+    const suyo = { position: new T.BufferAttribute(a.position.array.slice(), 3), normal: new T.BufferAttribute(a.normal.array.slice(), 3) };
+    for (const o of l) { o.geometry = o.geometry.clone(); o.geometry.setAttribute('position', suyo.position).setAttribute('normal', suyo.normal); }
+    return suyo;
+  }
+  let suyo = null;
+  return (llueve, dt, deUna) => {
+    if (!llueve && !k) return 0;
+    suyo ??= arma();
+    k = deUna ? Number(llueve) : tope(k + (llueve ? 1 : -1) * Math.min(dt, 0.05) / CAE);
+    capa.visible = k > 0;
+    if (k === pinta || !k) return k;
+    pinta = k;
+    const u = mezcla(FORMAS[0], 1, paso(0, 1, k)), i = Math.max(0, FORMAS.findIndex((f) => f >= u) - 1), w = (u - FORMAS[i]) / (FORMAS[i + 1] - FORMAS[i]), A = w < 1 ? forma(i) : null, B = forma(i + 1);
+    ['position', 'normal'].forEach((q, j) => { const x = suyo[q].array, b = B[j]; if (A) { const a = A[j]; for (let n = 0; n < x.length; n++) x[n] = a[n] + (b[n] - a[n]) * w; } else x.set(b); suyo[q].needsUpdate = true; });
+    return k;
+  };
 }
 /** Lo que en `f` se pone en el hueso `de`, va en `a`: el sombrero que se resbala al recostarse. */
 function enOtroHueso(m, de, a, f) {

@@ -14,6 +14,10 @@ const capa = (s, v) => {
 export const LIBRO = [-69, 97, 2];
 /** Cómo flota: su giro y cuánto va abierto (0, de par en par; 1.5, cerrado). */
 const GIRO = new T.Euler(-0.3, 0.02, 0.1), ABIERTO = 0.52;
+/** Al caminar va cerrado detrás de la mochila, a la altura de la patita. [dónde], giro; y por dónde le da la vuelta para no pasar por el brazo, la mochila ni el gato. */
+const ATRAS = [[-15, 34, -60], [0.04, Math.PI / 2, 0.1]], RODEA = [-23, 5, -22], CERRADO = 1.5, LOMO = 2.1, HUECO = [-8, 0, -15]; // `HUECO`: lo que se aparta de más con el capote puesto
+/** Con alguien cerca flota por encima del sombrero, al lado contrario de la punta: los tres hermanos le pasan por los lados y por detrás, y ahí no toca a nadie. */
+const ARRIBA = [17, 127, -5], SALTA = 32;
 /** Cuatro chispas que salen de él con cada compra, y la hoja que se pasa sola. */
 const CHISPAS = 4;
 const NADA = new T.Matrix4(), UNO = new T.Vector3(1, 1, 1);
@@ -28,12 +32,13 @@ const LECTURA = 26, RATO = [8.6, 9.8, 15.2, 16.4];
 /** Lee un rato y le pasa la hoja; con una compra, el libro se abre delante de quien mira, las hojas corren solas y suelta sus chispas mientras el bastón da dos golpes. */
 function gesto(b, art) {
   const H = b.slice(HUESOS), casa = art.piezas.slice(0, 3).map((x) => x.clone().invert()), P = new T.Vector3(), P2 = new T.Vector3(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), E = new T.Euler(), M = new T.Matrix4(), R = new T.Matrix4(), MANO = new T.Vector3();
-  let k1 = 0, k2 = 0;
+  let k1 = 0, k2 = 0, va = 0, con = 0;
   const hacia = ([p, e], k) => { P.lerp(P2.set(...p), k); Q.slerp(Q2.setFromEuler(E.set(...e)), k); };
   return {
     antes(t, op, quieto) {
-      const u = op.compra ?? 99, s = vuelta(t, LECTURA), libre = quieto * (1 - tope((op.saluda ?? 0) * 3)) * (op.manos?.[0] ? 0 : 1);
-      k2 = entre(u, 0.1, 0.95, 3.3, COMPRA - 0.1) * quieto;
+      // Con alguien cerca ni lee ni lo abre delante: el libro se queda arriba.
+      const u = op.compra ?? 99, s = vuelta(t, LECTURA), libre = (1 - con) * quieto * (1 - tope((op.saluda ?? 0) * 3)) * (op.manos?.[0] ? 0 : 1);
+      k2 = entre(u, 0.3, 1.2, 3.3, COMPRA - 0.1) * quieto * (1 - con);
       k1 = entre(s, ...RATO) * libre * (1 - paso(0, 0.05, k2));
       const golpe = Math.sin((u - 0.6) * Math.PI / 0.6) ** 2 * Number(u > 0.6 && u < 1.8), alza = 0.55 * golpe * quieto;
       // Con el libro no se acomoda el sombrero: `manos` va siempre, aunque sea vacía.
@@ -41,20 +46,27 @@ function gesto(b, art) {
       q = conLaOtra(conLaOtra(q, LEE, paso(0, 1, k1)), OFRECE, k2);
       return { op: { ...q, baja: (op.baja ?? 0) + 1.15 * k1, gira: (op.gira ?? 0) - 0.16 * k1 - 0.3 * entre(u, 0.3, 0.9, 1.5, 2) * quieto, cielo: Math.max(op.cielo ?? 0, 0.9 * entre(u, 1.5, 2.1, 3.1, 3.8) * quieto) }, alza, en: [31, 41, 20], eje: [0.2, 0.96, 0.1] };
     },
-    despues(t, op, { K }) {
-      const u = op.compra ?? 99, a = 1 - Math.max(k1, k2);
-      // Flota: sube y baja despacio, y andando se queda un poco atrás.
-      P.set(LIBRO[0] - 2.5 * K, LIBRO[1] + (1.7 * Math.sin(t * 1.25) + 1.2 * K * Math.sin(t * 5)) * a, LIBRO[2] - 7 * K);
-      Q.setFromEuler(E.set(GIRO.x + 0.05 * Math.sin(t * 0.9), GIRO.y + 0.1 * Math.sin(t * 0.6), GIRO.z + 0.05 * Math.sin(t * 0.8 + 1)));
+    despues(t, op, { K, dt }) {
+      const hacia1 = (x, meta, sube, baja) => (dt >= 0 && dt < 0.2 ? x + tope(meta - x, -dt / baja, dt / sube) : meta);
+      con = hacia1(con, Number(Boolean(op.acompanado)), 0.7, 0.9);
+      va = hacia1(va, Number((op.anda ?? 0) > 0.01), 0.6, 0.85);
+      const u = op.compra ?? 99, a = 1 - Math.max(k1, k2), c = paso(0, 1, con), v = paso(0, 1, va), r = Math.sin(Math.PI * v);
+      // Flota: sube y baja despacio; y andando va detrás, con el vaivén del paso.
+      P.set(...LIBRO).lerp(P2.set(...ATRAS[0]), v);
+      const h = (op.cubre ?? 0) * v; P.x += HUECO[0] * h * r; P.z += HUECO[2] * h;
+      P.x += RODEA[0] * r; P.y += RODEA[1] * r + (1.7 * Math.sin(t * 1.25) + 1.1 * K * Math.sin(t * 5)) * a; P.z += RODEA[2] * r;
+      if (c) { P.lerp(P2.set(ARRIBA[0], ARRIBA[1] + 1.6 * Math.sin(t * 1.25), ARRIBA[2]), c); P.y += SALTA * Math.sin(Math.PI * c); }
+      Q.setFromEuler(E.set(GIRO.x + 0.05 * Math.sin(t * 0.9), GIRO.y + 0.1 * Math.sin(t * 0.6), GIRO.z + 0.05 * Math.sin(t * 0.8 + 1))).slerp(Q2.setFromEuler(E.set(ATRAS[1][0], ATRAS[1][1], ATRAS[1][2] + 0.05 * K * Math.sin(t * 5 + 1))), v * (1 - c));
       hacia(LEYENDO, k1); hacia(ENSENA, k2);
       const s1 = Math.sin(Math.PI * k1), s2 = Math.sin(Math.PI * k2);
       P.x -= 13 * s1 + 11 * s2; P.y -= 5 * s1 + 3 * s2; P.z += 9 * s1 + 3 * s2;
-      const abre = ABIERTO + (LEYENDO[2] - ABIERTO) * k1 + (ENSENA[2] - ABIERTO) * k2 + 0.05 * Math.sin(t * 1.1) * a;
+      const cierra = v * a * (1 - c), abre = ABIERTO + (CERRADO - ABIERTO) * cierra + (LEYENDO[2] - ABIERTO) * k1 + (ENSENA[2] - ABIERTO) * k2 + 0.05 * Math.sin(t * 1.1) * a;
       M.compose(P, Q, UNO);
-      for (const l of [-1, 1]) lleva(H[l < 0 ? 0 : 1], R.makeRotationY(-abre * l).premultiply(M), casa[l < 0 ? 0 : 1]);
+      for (const l of [-1, 1]) lleva(H[l < 0 ? 0 : 1], R.makeRotationY(-abre * l).setPosition(LOMO * cierra * l, 0, 0).premultiply(M), casa[l < 0 ? 0 : 1]);
       // La hoja va de un lado al otro: una vez mientras lee, y corriendo con una compra.
       const s = vuelta(t, LECTURA), pasa = k2 > 0.3 ? (u > 1 && u < 2.9 ? ((u - 1) / 0.38) % 1 : 0) : paso(12.1, 13.1, s) * Number(k1 > 0), ang = mezcla(-abre, -Math.PI + abre, pasa * pasa * (3 - 2 * pasa));
-      lleva(H[2], R.makeRotationY(ang).setPosition(0, 0, 3.7 / Math.cos(abre)).premultiply(M), casa[2]);
+      if (cierra > 0.3) R.makeScale(1e-4, 1e-4, 1e-4); else R.makeRotationY(ang).setPosition(0, 0, 3.7 / Math.cos(abre));
+      lleva(H[2], R.premultiply(M), casa[2]);
       // Las chispas salen del libro y le dan la vuelta al sombrero.
       for (let i = 0; i < CHISPAS; i++) {
         const v = tope((u - 1.05 - i * 0.24) / 1.7), w = v > 0 && v < 1 ? Math.sin(Math.PI * v) ** 0.6 : 0, g = -2.2 + 4.6 * v + i * 0.35;
@@ -120,7 +132,7 @@ export const tuReino = (c) => {
     gorro(m) {
       m.hueso = CABEZA;
       m.en({ y: 84.4, z: -1, rx: -0.1 }, () => {
-        ala(m, VIOO, { r0: 21, r1: 43.5, sz: 0.94, grueso: 2.3, alza: (a, v) => v * v * (2.8 * Math.sin(a * 2 + 0.6) - 1.6 * Math.cos(a)) });
+        ala(m, VIOO, { r0: 21, r1: 42, sz: 0.94, grueso: 2.3, alza: (a, v) => v * v * (2.8 * Math.sin(a * 2 + 0.6) - 1.6 * Math.cos(a)) });
         // La copa sube, se quiebra y la punta se va a un lado: un solo tubo que se afina.
         m.tubo([[0, -0.4, 0], [0, 8, -0.4], [-0.6, 17, -1.6], [-3, 26, -4], [-8.6, 32.6, -6.4], [-16.4, 34.4, -7.4], [-22, 30.4, -7]], (t) => (t < 0.12 ? 25 - 6 * t : mezcla(24.3, 1.9, ((t - 0.12) / 0.88) ** 0.72)), VIO, { n: 24, tramos: 20 });
         m.torno([[24.6, 0.6], [26.1, 1.4], [25, 7], [23.6, 7.8]], ORO, { sz: 0.98, n: 34 });

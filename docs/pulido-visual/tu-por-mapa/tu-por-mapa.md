@@ -1,6 +1,6 @@
 # Un «Tú» propio para cada mapa
 
-Ficha para ponerlos en la app (26 dic 2026). Segunda vuelta terminada: modelos, movimiento, recuerdos, lluvia, orilla y la app con sus textos. El dueño aprobó los seis en la primera.
+Ficha para ponerlos en la app (26 dic 2026). Terminada: modelos, movimiento, recuerdos, lluvia, orilla, el saludo de los hermanos y la app con sus textos. El dueño aprobó los seis en la primera.
 
 Lo pidió así: «pensaba mejorar el oso escalador, siempre es el mismo en todos los mapas». Valle, reino y mundo remendado quedan listos. Islas, volcán y ceiba esperan en modelo hasta que exista su mapa.
 
@@ -18,7 +18,7 @@ node docs/pulido-visual/tu-por-mapa/pon.mjs .                    # si algo no es
 node valle3d/compilar.mjs --app
 ```
 
-Se probaron los dos juntos el 26 dic sobre el `main` de ese día (`c0655639`, con el lote 21). Entran sin conflictos.
+Se probaron los dos juntos el 26 dic sobre `6033d2ab`, el `main` con los tres hermanos en el valle y el reino. Entran sin conflictos y la app compila.
 
 | Archivo nuevo en `valle3d/fuente/` | Qué es |
 |---|---|
@@ -30,7 +30,7 @@ Se probaron los dos juntos el 26 dic sobre el `main` de ese día (`c0655639`, co
 
 Lo que cambia en los demás, con su porqué dentro de `pon.mjs`:
 - `osos.js`, `gestos.js`, `vida.js`: un oso puede llevar piezas con hueso propio, y «Tú» se viste de su mapa.
-- `montar.js`: se voltea en medio segundo (hoy tarda dos décimas y se ve como un tirón) y le avisa que llueve.
+- `montar.js`: se voltea en medio segundo (hoy tarda dos décimas y se ve como un tirón), y le avisa si llueve y quién anda cerca.
 - `orilla.js`, `companero.js`: lo mismo junto al lago, y el búho se posa en la vara nueva.
 - `remiendo/gestos-mundo.js`, `remiendo/detenido.js`: primero termina el gesto de la compra y luego hace lo del lugar. Si no, uno corta al otro.
 - En la app, `orilla.js` (`claveRecuerdos`), `paisaje-3d.js` y `orilla-datos.js`: mandan los recuerdos donde antes mandaban la ropa de la última parada.
@@ -55,6 +55,7 @@ Lo que cambia en los demás, con su porqué dentro de `pon.mjs`:
 
 - **El paso**: se echa a la cuesta, planta la vara con el pie contrario y se apoya en ella. La punta no resbala.
 - **Al entrar una compra** (4.4 segundos, al llegar): en el valle alza el piolet y brinca; en el reino el libro se abre sobre su patita y suelta chispas; en el remendado da dos puntadas y el hilo corre.
+- **El libro del reino**: parado, flota por fuera de la oreja. Al andar se cierra y va detrás de la mochila, a la altura de la patita; al llegar vuelve a su sitio dando la vuelta por fuera, sin cruzarle la cara. Con el capote puesto se aparta un poco más, para no meterse en la tela.
 - **En reposo**: saluda; en el valle se acomoda la correa del casco, en el remendado la bufanda, y en el reino baja el libro, lee y pasa la hoja.
 - Todo sale del reloj y de lo andado: a la misma hora se ve igual en todos los aparatos.
 
@@ -88,6 +89,32 @@ Siete gajos de otro color, cosidos con el hilo del camino. Pesa unos 3,000 triá
 
 El capote y la bufanda no coinciden: la lluvia solo cae de mayo a octubre (`cielo.js: epoca`).
 
+## El capote se pone y se quita
+
+![Cae y se recoge, en los tres mapas](img/capote.webp)
+
+Cae desde los hombros en medio segundo cuando empieza a llover, y se recoge por donde vino al escampar. Si al abrir la app ya llueve, o con el movimiento reducido, está puesto desde el principio. Los recuerdos se quitan cuando la tela ya los tapó y vuelven antes de que se levante.
+
+## El saludo de las 7:30
+
+![Los tres hermanos con «Tú», en el valle y en el reino](img/saludo.webp)
+
+Los hermanos no se movieron: se aparta lo que lleva «Tú». Con alguien a menos de 11 m:
+- **El libro** sube por encima del sombrero, y ahí se queda hasta que se van.
+- **La vara**, si el hermano le queda de ese lado, gira en la patita: el pico y la vuelta de arriba miran al frente. Al celebrar una compra, la levanta más pegada al cuerpo.
+
+| Lo más cerca que pasan, en metros | Antes de moverlo | Ahora |
+|---|---|---|
+| Piolet y el de la camisita, en el valle | 0.03 | 0.26 |
+| Vara y el de la camisita, en el reino | 0.01 | 0.81 |
+| Libro y el de la camisita, en el reino | 0.07 | 3.5 |
+
+Con una compra a esa misma hora, lo más cerca que pasa el piolet es 0.16.
+
+Dos sitios donde quedan cerca sin tocarse:
+- En el reino, junto a la cascada (al 44 % del camino), el ala del sombrero queda a unos 0.2 m del guía, que se para detrás. Con el sombrero de hoy son 1.17.
+- En el valle, si entra una compra a las 7:30 en punto con «Tú» cerca del 28 %, la patita de la vara y el hermano que llega pasan a unos 0.03 m por un instante; hoy son 0.87. En los cuadros se ve aire entre los dos.
+
 ## Junto al lago
 
 [Valle y reino](img/orilla-valle-reino.webp) · [remendado](img/orilla-remiendo.webp). En el mundo remendado guarda la aguja y las ocho paradas siguen funcionando: se recuesta en el alfiletero, ayuda en el telar, carga al gatito, jala el cierre. La mochila y sus recuerdos van puestos.
@@ -108,13 +135,13 @@ Triángulos con su contorno, al detalle que usa la app. El «Tú» de hoy tiene 
 
 | Mapa | Vacía | Con seis | Llena | El capote, aparte | Lo que suma a la descarga (comprimido) |
 |---|---|---|---|---|---|
-| Valle | 48,996 | 50,472 | 52,140 | 2,760 | 8.4 KB |
-| Reino | 48,572 | 50,048 | 51,716 | 2,820 | 9.2 KB |
-| Remendado | 49,668 | 51,806 | 52,296 | 2,964 | 9.4 KB |
+| Valle | 48,996 | 50,472 | 52,140 | 2,760 | 9.3 KB |
+| Reino | 48,572 | 50,048 | 51,716 | 2,820 | 10.6 KB |
+| Remendado | 49,668 | 51,806 | 52,296 | 2,964 | 10.4 KB |
 
-El capote solo se arma si llueve, y tapa la mochila: mientras llueve, los recuerdos ni se dibujan. Así, con capote, son 51,756, 51,392 y 52,632: dentro del tope. La excepción es junto al lago, donde los recuerdos se quedan puestos: con lluvia y la mochila llena llega a 55,260 en el remendado.
+El capote solo se arma si llueve, y tapa la mochila: mientras llueve, los recuerdos ni se dibujan. Así, con capote, son 51,756, 51,392 y 52,632: dentro del tope. La excepción es junto al lago, donde los recuerdos se quedan puestos: con lluvia y la mochila llena llega a 55,260 en el remendado. Aceptado: esa escena es más ligera que la portada.
 
-Ponerse o quitarse el capote rehace el traje una vez (unas 25 milésimas de segundo). Es un dibujo más mientras llueve; de noche, el halo de su luz es otro.
+Al terminar de caer, y al empezar a recogerse, el traje se rehace una vez (unas 25 milésimas de segundo). Es un dibujo más mientras llueve; de noche, el halo de su luz es otro.
 
 | Medida fina, los tres mapas | Hoy | Nuevo |
 |---|---|---|
@@ -126,24 +153,24 @@ Ponerse o quitarse el capote rehace el traje una vez (unas 25 milésimas de segu
 
 (En centésimas de su altura. Entre 1 y 5 es el pelo tocando la tela: no se ve.)
 
-Pasan con los trajes puestos: `test_api` (2,346 comprobaciones), `la_subida` en el reino y en el remendado, `trajes_del_valle` y la parte del valle de `subida_3d`. En `movimiento.mjs --fino orilla` no hay ningún aviso de «Tú» que no salga ya hoy.
+Pasan con los trajes puestos, sobre `6033d2ab`: `los_tres_hermanos` en el valle y en el reino (34 comprobaciones cada una), `la_subida` en el reino y, con los guardianes, en el remendado, y `trajes_del_valle`. En la vuelta anterior, sobre `c0655639`: `test_api` (2,346 comprobaciones) y la parte del valle de `subida_3d`. En `movimiento.mjs --fino orilla` no hay ningún aviso de «Tú» que no salga ya hoy.
 
 ## Qué no hay que romper
 
 - **Una sola pieza por vara, y siempre en el mismo orden** en todas las variantes de un mapa: el hueso se cuenta por orden.
 - **La patita sigue a la vara, no al revés** (`conVara`). Un gesto nuevo dice dónde está la vara.
 - **Primero la compra, después lo del lugar.**
-- **El libro del reino va por fuera de la oreja** (`LIBRO`): más cerca, en el teléfono se pierde contra la mochila.
+- **El libro del reino tiene tres sitios**: parado, por fuera de la oreja (`LIBRO`; más cerca, en el teléfono se pierde contra la mochila); andando, detrás de la mochila (`ATRAS`); con los hermanos, encima del sombrero (`ARRIBA`), porque en el reino pasan justo por detrás.
+- **Quien viste a un oso lo hace con su `this`** (`suya(m)` en `osos.js`): sin él, los guías fallan al armarse y sale el dibujo en lugar del 3D.
 - **Los recuerdos van en el nombre del traje**, sin comas ni guiones dentro.
 - **El capote no lleva capucha**: con capucha serían dos sombreros.
 
 ## Lo que le toca al lote
 
 1. **`equipo.js`, las perchas con las siete ropas**: ya no cambian nada en 3D. Pasan a enseñar los recuerdos, o se quitan. En el dibujo de respaldo todo sigue igual.
-2. **Las fotos donde sale «Tú»** (`foto-visita-*`, `foto-cerro-tu-*` y las demás donde aparezca) hay que volver a tomarlas. En las de visita del reino conviene correr un poco al hermano de la izquierda: el libro le queda encima.
+2. **Las fotos donde sale «Tú»** (`foto-visita-*`, `foto-cerro-tu-*` y las demás donde aparezca) hay que volver a tomarlas. En las de visita del reino, mira dónde queda el libro: esas tomas ponen a los osos a mano, y ahí no sube solo.
 3. **El rótulo de la cima en el mundo remendado**: entre 500k y 1M, a 1920, la boina roza el «1M». Con unos 8 px más a la izquierda basta.
-4. **El capote aparece de una vez** cuando empieza a llover. Si se quiere ver cómo se lo pone, falta ese gesto.
-5. Una entrada en `CAMBIOS`, y `verificar_todo.mjs` completo con Lighthouse.
+4. Una entrada en `CAMBIOS`, y `verificar_todo.mjs` completo con Lighthouse.
 
 ## Islas, volcán y ceiba
 

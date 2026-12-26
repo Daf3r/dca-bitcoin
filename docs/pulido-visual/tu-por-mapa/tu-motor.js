@@ -34,7 +34,7 @@ const vuelta = (t, n) => ((t % n) + n) % n;
 export function conVara(anima, b, art, { vara: n, suelta = false, gesto, mejilla = [-38.5, 60, 14], gira = 0.6, fuera = 3.4 }) {
   const [raiz, cu, ca] = b, [zurdo, diestro] = anima.brazos, pieza = suelta ? null : b[HUESOS + n], alto = cu.position.y, suyo = gesto?.(b, art);
   const G = new T.Vector3(), A = new T.Vector3(), W = new T.Vector3(), V = new T.Vector3(), Q = new T.Quaternion(), QG = new T.Quaternion(), inv = new T.Quaternion(), M = new T.Matrix4(), N = new T.Matrix4(), POLO = new T.Vector3();
-  let antes = -99, K = 0, cuesta = 0, x0 = 0, y0 = 0, z0 = 0;
+  let antes = -99, K = 0, junta = 0, cuesta = 0, x0 = 0, y0 = 0, z0 = 0;
   if (pieza) pieza.matrixAutoUpdate = false;
   /** Cuánto sube o baja el camino por donde va. */
   function mideCuesta(dt) {
@@ -47,6 +47,7 @@ export function conVara(anima, b, art, { vara: n, suelta = false, gesto, mejilla
     antes = t;
     K = dt > 0 && dt < 0.2 ? K + tope(anda - K, -dt / 0.34, dt / 0.16) : dt ? anda : K;
     mideCuesta(dt);
+    junta = dt > 0 && dt < 0.2 ? junta + tope(Number(Boolean(op.arrima)) - junta, -dt / 0.9, dt / 0.7) : Number(Boolean(op.arrima));
     // Si esa patita está en otra cosa, suelta y retoma la vara al mismo paso que deja lo otro: no de golpe.
     const lleva = (op.manos?.[1]?.capas ?? (op.manos?.[1] ? [[0, 1]] : [])).reduce((r, [, v]) => r * (1 - tope(v)), 1) * (suelta ? b[17].scale.x : 1), g = suyo?.antes(t, op, 1 - K) ?? { op }, sube = K * lleva;
     anima(t, g.op);
@@ -59,18 +60,21 @@ export function conVara(anima, b, art, { vara: n, suelta = false, gesto, mejilla
       // La punta: parada, donde siempre; andando, por fuera de la ficha, con el pie contrario. Al cambiar de una a otra se levanta, no se arrastra.
       const k = paso(0, 1, sube), cambia = 9 * k * (1 - k);
       V.set(mezcla(PUNTA.x, 26.8, k), mezcla(PUNTA.y, SUELO + (20 + pz) * cuesta + py * 7, k) + cambia, mezcla(PUNTA.z, 20 + pz, k));
-      G.set(mezcla(AGARRE.x, 36, k), 0, mezcla(AGARRE.z, 17 + 0.5 * pz, k));
+      const j = paso(0, 1, junta);
+      G.set(mezcla(AGARRE.x, 36 - 2.2 * j, k), 0, mezcla(AGARRE.z, 17 + 0.5 * pz, k));
       const h = min(LARGO * 0.8, hypot(G.x - V.x, G.z - V.z));
       G.y = V.y + sqrt(LARGO * LARGO - h * h);
       A.copy(G).sub(V).normalize();
       if (alza) { // en el aire: `en`, por dónde la toma; `eje`, hacia dónde apunta
         W.set(...g.en); W.x += cu.position.x; W.y += cu.position.y - alto; W.z += cu.position.z;
         const u = sin(PI * alza);
-        G.lerp(W, alza); G.x += 5 * u; G.z += 3 * u;
-        A.lerp(W.set(...g.eje).normalize(), alza).normalize();
+        W.x -= 5 * j; W.z += 5 * j;
+        G.lerp(W, alza); G.x += 5 * u * (1 - j); G.z += 3 * u;
+        W.set(...g.eje); W.x *= 1 - j; A.lerp(W.normalize(), alza).normalize();
       }
       Q.setFromUnitVectors(EJE, A).multiply(QG.setFromAxisAngle(EJE, gira * max(k, alza)));
-      M.compose(G, Q, W.set(1, 1, 1)).multiply(N.makeTranslation(-AGARRE.x, -AGARRE.y, -AGARRE.z));
+      // Con alguien a ese lado, el brazo va más recogido y la vara gira en la patita: el pico o la vuelta de arriba miran al frente, y no a quien tiene junto.
+      M.compose(G, inv.setFromAxisAngle(EJE, -1.5 * j).premultiply(Q), W.set(1, 1, 1)).multiply(N.makeTranslation(-AGARRE.x, -AGARRE.y, -AGARRE.z));
       // La patita, pegada a la vara; el codo, hacia afuera.
       cu.updateMatrix();
       inv.copy(cu.quaternion).invert();
