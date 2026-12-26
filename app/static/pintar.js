@@ -234,6 +234,8 @@ export function pintarMontana(animar, desde, festejo = null) {
       if (!abriendo || hasta === null) return; // Otro dibujo tomó el relevo.
       if (hasta === false) return pintarMontana(true);
       ocuparEscena(hasta - performance.now());
+      // El valle ya estaba dibujado y subiendo desde antes de tener el libro entero: también se avisa, o el 3D y la foto del reino se quedan esperando.
+      document.dispatchEvent(new CustomEvent('libro:montana', { detail: 0 }));
     });
   }
   const inicio = animar ? 0 : desde ?? R.sats;
