@@ -9,6 +9,7 @@ for (const [luz, hora] of [['dia', 10], ['noche', 20]]) {
     const v = window.__valle, { e, r, cam } = window.__armado, T = window.__T;
     let casa;
     window.__tomaTV = (a) => (casa = a);
+    window.__baja = 58 / 1080; // la misma mirada que la B
     v.ve('tv', 0.001);
     const p = window.__prado, c = document.querySelector('canvas.valle-3d');
     p.fijo('', '', '');

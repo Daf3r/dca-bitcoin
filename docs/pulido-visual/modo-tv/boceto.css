@@ -49,13 +49,13 @@ html[data-boceto="p"] .b-a { top: calc((64 + var(--dy, 0)) * var(--u)); }
 .b-c[data-tinta="clara"] { color: #fff6e4; text-shadow: 0 0 calc(30 * var(--u)) rgb(4 14 30 / .55), 0 calc(2 * var(--u)) calc(5 * var(--u)) rgb(4 14 30 / .45); }
 
 /* B pulida sin 3D: el mismo letrero, en foto (letrero-dia.webp y letrero-noche.webp, de pieza.mjs), con las letras de la página encima. */
-.p-letrero { position: absolute; left: calc(787 * var(--u)); bottom: 0; width: calc(421 * var(--u)); height: calc(119 * var(--u)); background: url("/letrero-dia.webp") 0 0 / 100% 100%; color: #fff3dc; text-shadow: none; font-size: calc(37.7 * var(--u)); font-weight: 720; letter-spacing: -.01em; }
+.p-letrero { position: absolute; left: calc(868 * var(--u)); bottom: calc(53 * var(--u)); width: calc(490 * var(--u)); height: calc(160 * var(--u)); background: url("/letrero-dia.webp") 0 0 / 100% 100%; color: #fff3dc; text-shadow: none; font-size: calc(37.7 * var(--u)); font-weight: 720; letter-spacing: -.01em; }
 html:is([data-cielo="noche"], [data-cielo="atardecer"]) .p-letrero { background-image: url("/letrero-noche.webp"); }
 .p-letrero > p { position: absolute; display: flex; align-items: baseline; justify-content: center; gap: calc(7 * var(--u)); white-space: nowrap; line-height: calc(41 * var(--u)); }
 .p-letrero b { font-weight: inherit; }
 .p-letrero small { font-size: .84em; font-weight: 540; color: #f0dcb8; }
-.p-hora { left: 8.1%; width: 39.9%; top: 12.6%; }
+.p-hora { left: 20.6%; width: 34.3%; top: 34.1%; }
 .p-hora small { font-size: .7em; font-weight: 560; color: inherit; }
-.p-precio { left: 49.4%; width: 42.3%; top: 13.6%; }
+.p-precio { left: 56.4%; width: 36.4%; top: 35%; font-size: .94em; }
 .p-precio i { align-self: center; width: .81em; height: .81em; border-radius: 50%; background: #e09a2b; box-shadow: inset 0 0 0 .07em #f5bb4b, 0 0 0 .03em #a86c1c; font: 760 .5em/1.62 var(--sans); font-size: .62em; width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center; color: #fff4d6; }
-.p-gira { left: 8.8%; width: 82.6%; top: 50.4%; }
+.p-gira { left: 21.8%; width: 70%; top: 62%; }
