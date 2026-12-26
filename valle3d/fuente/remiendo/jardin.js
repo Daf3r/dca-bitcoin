@@ -1,4 +1,4 @@
-// (666) El jardín de dos estaciones: una costura parte el prado; de un lado nieva y del otro hay flores, y el árbol de la raya es mitad de cada uno. «Tú» se para en la costura y abre las dos manos: en
+// (667) El jardín de dos estaciones: una costura parte el prado; de un lado nieva y del otro hay flores, y el árbol de la raya es mitad de cada uno. «Tú» se para en la costura y abre las dos manos: en
 // una cae un copo, en la otra un pétalo.
 import * as T from 'three';
 import { animal } from '../animales.js';

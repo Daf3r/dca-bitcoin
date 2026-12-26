@@ -1,4 +1,4 @@
-// (666) El telar de los puentes: se teje, tabla por tabla, el puente que hará falta después. «Tú» y el carpintero se pasan la lanzadera de mano a mano.
+// (667) El telar de los puentes: se teje, tabla por tabla, el puente que hará falta después. «Tú» y el carpintero se pasan la lanzadera de mano a mano.
 import * as T from 'three';
 import { TOMA } from '../gestos.js';
 import { arranca, Modelo, paso, tope } from '../util.js';

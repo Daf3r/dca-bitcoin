@@ -1,4 +1,4 @@
-// (666) El puente de cierre: los dientes son los peldaños y el tirador va de barandal. No lleva reloj: se cierra al paso de «Tú», así que depende solo de por dónde va.
+// (667) El puente de cierre: los dientes son los peldaños y el tirador va de barandal. No lleva reloj: se cierra al paso de «Tú», así que depende solo de por dónde va.
 import * as T from 'three';
 import { animal } from '../animales.js';
 import { TOMA } from '../gestos.js';

@@ -183,7 +183,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       luces: (pts, cae, cada, k) => luces(m, v, pts, cae, cada, k),
       /** Lo que se mueve: `f(t, dt)` en cada cuadro. */
       vive: (f) => q.vive.push(f),
-      /** (666) «Tú» en este lugar: en qué metro va, del centro (`lx`) que está en `x0`, qué hace (`g`), hace cuánto (`w`) y qué tanto sigue en ello (`k`, de 1 a 0 al irse). `leDa` le pone algo en una patita mientras está. */
+      /** (667) «Tú» en este lugar: en qué metro va, del centro (`lx`) que está en `x0`, qué hace (`g`), hace cuánto (`w`) y qué tanto sigue en ello (`k`, de 1 a 0 al irse). `leDa` le pone algo en una patita mientras está. */
       tu: q.tu, hora: () => laHora, leDa: (...a) => { q.da.push(a); a[1].visible = false; },
       oso(quien, x, z, o = {}) {
         // Junto a un hito, los oseznos están en el hito: nadie sale dos veces.
@@ -382,7 +382,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     // Con visita o de noche en la carpa, el del lugar al que se llegó queda a su derecha y deja ver a todos.
     const suyo = campo ? alcanzado() : llegada, ahi = campo ? campo[0] : yo.x;
     if (suyo && abs(mira.x - ahi) < 9) {
-      const alli = min(ahi + (campo?.[1] ?? suyo.p?.alLado ?? 6), mira.x + mira.cabe); // `alLado`: si lo que «Tú» hace ahí es por la derecha, más allá (666)
+      const alli = min(ahi + (campo?.[1] ?? suyo.p?.alLado ?? 6), mira.x + mira.cabe); // `alLado`: si lo que «Tú» hace ahí es por la derecha, más allá (667)
       return q === suyo ? alli : q.x > suyo.x ? max(x, alli + 6.4) : x;
     }
     if (q === sigue && conTu) x = min(yo.x + 8.55, max(x, yo.x + 7.6));
@@ -505,7 +505,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     G.add(yo.oso.obj, yo.sombra);
     ponTu(yo.x, yo.anda);
   }
-  /** (666) Lo que hace donde se detiene, si el mapa tiene de eso. */
+  /** (667) Lo que hace donde se detiene, si el mapa tiene de eso. */
   const para = detenido({ yo, vivos, foto, en, senda, vuelve: () => ponTu(yo.x) });
   const M1 = new T.Matrix4(), M2 = new T.Matrix4(), E1 = new T.Euler(0, 0.12, 0);
   const deBanderin = (x, k = 1) => { const z = senda(x) - 1.75, e = max(0.001, k < 1 ? k + 0.16 * sin(k * PI) : 1); return M1.makeRotationFromEuler(E1).multiply(M2.makeScale(e, e, e)).setPosition(x, suelo(x, z), z); };
@@ -610,14 +610,14 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     pasa(m, cara) { const q = deLa(m); if (!q) return; Object.assign(q, cara); if (vivos.has(q)) ponCartel(q); },
     /** El banderín del metro `x` acaba de plantarse. */
     estrena(x) { brota = { x, k: 0 }; },
-    /** (666) Dónde se paran los tres a saludar en el metro `x`, si el lugar pide otros sitios: sobre un puente, los de siempre caen al agua. */
+    /** (667) Dónde se paran los tres a saludar en el metro `x`, si el lugar pide otros sitios: sobre un puente, los de siempre caen al agua. */
     saludan: (x) => lista.find((q) => q.p?.saludan && abs(q.x - x) < 8)?.p.saludan,
     /** El último lugar al que se llegó, y en qué metro se acampa junto a él. */
     get alcanzado() { const q = alcanzado(); return q ? { m: q.m, x: campoDe(q) } : null; },
     get foco() { return foco; },
     ponTu, viste,
     get tu() { return yo; },
-    /** (666) Si «Tú» no está en su metro porque hace algo en la parada. */
+    /** (667) Si «Tú» no está en su metro porque hace algo en la parada. */
     get ocupado() { return para?.ocupado ?? false; },
     /** Lo que mira la cámara: con esto se ponen los letreros. `cabe`: cuánto cabe a cada lado del centro. */
     encuadra(x, cabe) { mira.x = x; mira.cabe = cabe; for (const q of vivos.keys()) if (q.nombre) ponCartel(q); },

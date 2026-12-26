@@ -1,4 +1,4 @@
-// (666) La gata y su ovillo: una gata enorme de retazos, dormida alrededor de un ovillo de luz. Respira y no despierta. «Tú» se sienta en un carrete, y de los tres gatitos que andan enredados uno se le
+// (667) La gata y su ovillo: una gata enorme de retazos, dormida alrededor de un ovillo de luz. Respira y no despierta. «Tú» se sienta en un carrete, y de los tres gatitos que andan enredados uno se le
 // sube al lado.
 import * as T from 'three';
 import { animal } from '../animales.js';

@@ -1,4 +1,4 @@
-// (665) Lo que el mundo remendado se pone en las fiestas grandes: lo que cuelga de la cadena, el ribete de la capucha, una cinta en cada aguja, lo de las puntadas y lo de la orilla del camino.
+// (669) Lo que el mundo remendado se pone en las fiestas grandes: lo que cuelga de la cadena, el ribete de la capucha, una cinta en cada aguja, lo de las puntadas y lo de la orilla del camino.
 // Va en su propio archivo (aparte.js) y se baja con el valle ya pintado, el día que hay fiesta. Quién lo pide, cuándo entra y de qué color va el hilo: engalana.js.
 import * as T from 'three';
 import { halos } from './camino.js';

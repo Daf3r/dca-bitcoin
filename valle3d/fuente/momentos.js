@@ -714,8 +714,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         if (deYa) sigue(sale);
       }
     },
-    /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. */
-    suma({ guiones, invitan, prenden = [], anchos = {} }) { for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto]) suman = puesto; },
+    /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. `deUna`: con el movimiento reducido no hay cuadros en los que llegar, y aparecen en su sitio. */
+    suma({ guiones, invitan, prenden = [], anchos = {} }, deUna) { for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto]) { if (deUna) coloca(puesto); else suman = puesto; } },
     /** (666) Si en lo que toca los faroles los prende alguien de la plaza: cuánto alumbra cada uno, en el orden de la ronda (luces.js). */
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */

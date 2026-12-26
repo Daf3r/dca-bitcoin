@@ -1,6 +1,6 @@
 // (632) Las obras del pueblo, una cada seis paradas de la orilla. Cada una se arma por partes: `k` va de 1, recién empezada, a 6, terminada; lo que
 // ya está hecho se queda, y mientras falte algo hay material al lado. Las piezas van en la malla del barrio (barrio.js); lo que se mueve, los caballitos, aparte.
-// (669) Un mapa puede tener las suyas (barrio-mundo.js); si solo les cambia el techo, lo dice al pedirlas: `sombra`, el de los juegos; `carpa`, el de los caballitos.
+// (668) Un mapa puede tener las suyas (barrio-mundo.js); si solo les cambia el techo, lo dice al pedirlas: `sombra`, el de los juegos; `carpa`, el de los caballitos.
 import * as T from 'three';
 import { mate } from './materiales.js';
 import { maceta } from './pueblo.js';

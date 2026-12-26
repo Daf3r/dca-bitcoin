@@ -1,4 +1,4 @@
-// (665) El mundo remendado en fiestas. En cada fiesta cambia el hilo: todas las costuras, el camino y los hilos de las islas toman otra luz, sin sumar un dibujo. Y la figura grande se viste: eso
+// (669) El mundo remendado en fiestas. En cada fiesta cambia el hilo: todas las costuras, el camino y los hilos de las islas toman otra luz, sin sumar un dibujo. Y la figura grande se viste: eso
 // son las piezas de fiestas-remiendo.js, que van en su propio archivo y se piden con el valle ya pintado (aparte.js). Sale de la fecha, no del turno: dura el día entero. Toma el lugar de ../engalana.js.
 import * as T from 'three';
 import { hay, trae } from './aparte.js';

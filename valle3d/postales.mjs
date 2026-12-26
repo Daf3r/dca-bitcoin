@@ -173,7 +173,7 @@ window.plano = ([an, al]) => {
 window.toma = ({ junto, lugar, brasa, tu, reparto = {}, ...q }) => {
   q.altitud ??= 1; // (656) si no dice cuánto se ha subido, todo: antes heredaba lo de la toma anterior
   if (lugar) {
-    // (666) «Tú» no sale, salvo en las paradas donde hace algo: ahí «t» son los segundos desde que llegó. «tu»: a cuántos metros del centro va, y con qué ropa.
+    // (667) «Tú» no sale, salvo en las paradas donde hace algo: ahí «t» son los segundos desde que llegó. «tu»: a cuántos metros del centro va, y con qué ropa.
     const { x } = LUGARES.find((l) => l.id === lugar), { gesto, alPaso } = DE_LA_ORILLA[lugar] ?? {}, mueve = ([a, y, z]) => [a + X0, y, z + Z0];
     v.orilla.recorre(null);
     v.orilla.tu.en = gesto || alPaso ? x + (tu?.x ?? 0) : -99;

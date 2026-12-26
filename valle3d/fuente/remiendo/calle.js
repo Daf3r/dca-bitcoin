@@ -1,4 +1,4 @@
-// (669) Las casas de quienes llegan, en el mundo remendado: cada quien se trajo la de su mundo. No cambian el sitio, la planta ni la fachada (puerta, ventana y rótulo): ahí trabaja la gente y ahí van
+// (668) Las casas de quienes llegan, en el mundo remendado: cada quien se trajo la de su mundo. No cambian el sitio, la planta ni la fachada (puerta, ventana y rótulo): ahí trabaja la gente y ahí van
 // las luces de Navidad. Cambian las paredes, el techo y los costados. Va con las obras, en el archivo que se baja después (obras-remiendo.js).
 import * as T from 'three';
 import { CASAS, enCasa, pisoDe } from '../barrio-plano.js';

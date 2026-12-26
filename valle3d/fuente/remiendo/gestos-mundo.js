@@ -1,4 +1,4 @@
-// (668) Lo que hace «Tú» parado en un campamento de este mundo: jala el hilo del carrete en el taller y mira el otro mundo desde la palma. Toma el lugar de ../gestos-mundo.js.
+// (667) Lo que hace «Tú» parado en un campamento de este mundo: jala el hilo del carrete en el taller y mira el otro mundo desde la palma. Toma el lugar de ../gestos-mundo.js.
 import { campoDe, enFoto, HILO } from './llegadas.js';
 import { mezcla, paso } from './util.js';
 

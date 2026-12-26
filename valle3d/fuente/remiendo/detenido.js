@@ -1,4 +1,4 @@
-// (666) «Tú», detenido en una parada que trae algo que hacer. Hay un solo «Tú» en la orilla y aquí se le presta al lugar: sale de su metro, hace lo suyo (`gesto`) y, si tiene que irse porque alguien viene a saludar, se
+// (667) «Tú», detenido en una parada que trae algo que hacer. Hay un solo «Tú» en la orilla y aquí se le presta al lugar: sale de su metro, hace lo suyo (`gesto`) y, si tiene que irse porque alguien viene a saludar, se
 // acampa o entró una compra, vuelve andando a donde estaba. En el puente de cierre no hay reloj: lo que hace depende de por dónde va (`alPaso`).
 import * as T from 'three';
 import { mezcla, paso } from '../util.js';

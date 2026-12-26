@@ -1,4 +1,4 @@
-// (669) Lo que un mapa pone distinto en la calle de quienes llegan con las etapas (barrio.js). El sitio, la planta, la puerta y el rótulo de cada casa son los mismos en todos.
+// (668) Lo que un mapa pone distinto en la calle de quienes llegan con las etapas (barrio.js). El sitio, la planta, la puerta y el rótulo de cada casa son los mismos en todos.
 import { OBRA } from './barrio-obras.js';
 
 /**

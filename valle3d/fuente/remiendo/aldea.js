@@ -88,11 +88,11 @@ function ramaAlta(m, hojas) {
 }
 export const adornaPlaza = (m, v, _hal, hojas) => { cosidas(m, v); nieveDelBordillo(m); capitas(m); ramaAlta(m, hojas); }, adornaEscuela = (_m, _W, _D) => {};
 
-/** Piedra y pizarra del reino: el cuartel, su torre y el palomar (669). */
+/** Piedra y pizarra del reino: el cuartel, su torre y el palomar (668). */
 export const PIEDRA = ['#c9c2b0', '#b9b1a0', '#d6cfbd', '#aba392'], PIZARRA = ['#3f5f94', '#4a6da6', '#36527f', '#5479b2'];
 /** Los sillares que se ven en las esquinas. */
 export function esquinas(m, { w, d, h }, tonos, az) { for (const a of [-1, 1]) for (const b of [-1, 1]) for (let i = 0; i < h / 0.52; i++) m.bloque(i % 2 ? 0.7 : 0.46, 0.46, i % 2 ? 0.46 : 0.7, tonos[Math.floor(az() * tonos.length)], { x: a * (w / 2 - (i % 2 ? 0.2 : 0.09)), y: 0.26 + i * 0.52, z: b * (d / 2 - (i % 2 ? 0.09 : 0.2)), r: 0.06 }); }
-/** (669) La torre del cuartel, hasta la altura `y`: de piedra, con su pendón rojo; y su punta de pizarra. */
+/** (668) La torre del cuartel, hasta la altura `y`: de piedra, con su pendón rojo; y su punta de pizarra. */
 export function torreDeVigia(m, y) {
   const crema = '#fff4de', forma = (l) => new T.Shape(l.map((q) => new T.Vector2(...q)));
   m.caja(2.1, y + 1.5, 2.1, PIEDRA[1], { y: (y - 1.5) / 2 });

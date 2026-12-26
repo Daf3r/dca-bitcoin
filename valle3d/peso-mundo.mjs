@@ -1,7 +1,7 @@
 // (652) Lo que pesa cada mundo en la portada, al lado del valle de siempre: llamadas y triángulos (un cuadro entero, con sus sombras y su reflejo), lo que ocupan las formas
 // y lo que tarda en armarse, a 1920, 390 y 844 × 390, en un día corriente, en las fiestas con el pueblo lleno y con lluvia. El tope son 320 llamadas.
 //   node peso-mundo.mjs [mundo…]      sin nombres, el de siempre y todos los demás
-//   UNO=1 node peso-mundo.mjs [mundo…]    (666) y además cada lugar de la orilla, uno por uno
+//   UNO=1 node peso-mundo.mjs [mundo…]    (667) y además cada lugar de la orilla, uno por uno
 //   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en tres fechas y dos pantallas: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';

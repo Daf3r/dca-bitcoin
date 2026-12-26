@@ -35,4 +35,31 @@ Quién va a cada una, dónde se para y qué hace está en [los guiones](../valle
 node tests/los_diez.mjs                                            # quién va a cada fecha, que nadie se roce y que entren bien si llegan tarde
 MUNDO=remiendo node valle3d/movimiento.mjs --fino cuelga baile     # cuadro por cuadro; las escenas que cambian según el día toman su fecha
 MUNDO=remiendo node valle3d/caras.mjs --todo cena moneda meta      # que nadie tape una cara, desde las cámaras de la app
+MUNDO=remiendo node valle3d/holgura.mjs --menos 0.5                # cuánto aire deja cada uno de los diez al caminar; sale solo lo que baja de medio metro
 ```
+
+## Medio metro libre al caminar
+Los diez son más anchos que un vecino: llevan capa, escudo, martillo o cuernos. Al andar dejan **al menos medio metro** con los demás y con los muebles, en los trece ratos y en las 38 escenas de fecha.
+
+- **`guiones-diez.js: anchos`** dice cuánto espacio de más pide cada uno; `camina.js: holgados` ensancha con eso los muebles al trazar la ruta. En el valle y en el reino nadie pide de más y las rutas son las mismas.
+- **Entran por el lado de la iglesia y la fuente** (`camina.js: ANCHA`), por donde caben. El hechicero ya no atraviesa el grupo y el rey cruza la plaza por el centro.
+- Lo mide `tests/medio_metro.mjs` (20 s). No cuenta el último paso junto al sitio donde se paran: ahí manda la distancia de la escena.
+
+## Lo que se afinó al final
+- **La plaza**: las lonas van amarradas con cuerdas de verdad, de dos hebras y con ojales, y el retazo de nieve es blanco, con huellas y el borde asentado en el bordillo.
+- **Las piedras del río** ya no flotan, ni aquí ni en el valle de siempre. Lo vigila `tests/nada_flota.mjs`.
+- **En la clase de las ocho** el cartero mira desde un paso más a la derecha: le tapaba la cara al de los globos.
+- **Con el movimiento reducido**, los diez aparecen ya en su sitio (`momentos.js: suma`). El valle no pinta cuadros en ese modo y se quedaban a medio camino.
+- **La tarjeta de «Mapa»** ya tiene su foto (`mapa-remiendo.webp`), con su propio encuadre en `valle3d/tomas-remiendo.json`: con el de los otros mapas se cortaba la rasgadura.
+- **En «Tu casa»**, el tejado de siempre se llamará «Azul», como en el reino. Mientras el mapa lleve `obra: true` se ven las fotos del valle y sigue diciendo «Barro».
+
+## Cuánto pesa una fiesta
+Llamadas y millones de triángulos a 1920, de cuerpo entero, sin contar a los diez. Es menos que en el valle el mismo día.
+
+| | El valle | Este mapa |
+|---|---|---|
+| Un día corriente | 238 · 3.36 | 223 · 2.99 |
+| Navidad | 271 · 4.45 | 262 · 4.01 |
+| Semana Santa | 247 · 4.60 | 233 · 4.23 |
+| Agosto | 240 · 4.53 | 226 · 4.17 |
+| Difuntos | 254 · 4.03 | 242 · 3.68 |

@@ -266,7 +266,7 @@ Van después del ánimo del precio (`DIARIO` en `guiones.js`). Los domingos por 
 | Momento | Hora | Quién y qué hace | Se puede mejorar |
 |---|---|---|---|
 | `amanece` | 4:30 a 7:00 | La panadera sale con la canasta; pan francés y café; el osezno bosteza | que reparta de puerta en puerta |
-| `clases` | lunes a viernes, 7:00 a 11:30 | La maestra señala la pizarra (el cerro, el sol y 1 + 1 = dos manzanas); los oseznos levantan la patita por turnos | otra lección cada día |
+| `clases` | lunes a viernes, 7:00 a 11:30 | La maestra señala la pizarra (el cerro, el sol y 1 + 1 = dos manzanas); los oseznos levantan la patita por turnos. En el mundo remendado el cartero la mira desde (−21.2, 103.7) | otra lección cada día |
 | `mercado` | sábados, 7:00 a 11:30 | Tres tratos seguidos con la abuela: la maestra compra tomates y el cartero, naranjas (preguntan, ella lo piensa, dice que no, le ofrecen, se dan la mano y sale la canasta); la osezna solo trae una moneda y se lleva sus guineos ([544](campamentos/544-regateo-en-el-mercado.md)) | que cambie con la temporada |
 | `sombra` | 11:30 a 12:30 | La abuela se pasa a la sombra de la ceiba y se echa aire con su soplador de palma, once segundos sí y cuatro no. Los demás, en lo suyo; el perro y el gato también | que alguien le lleve agua de tamarindo |
 | `siesta` | 12:30 a 14:00 | El osezno duerme en la hamaca y la abuela lo mece; el cartero cabecea de pie | que la osezna le ponga una mantita |
@@ -498,8 +498,8 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 | Fecha | Momento | Quién y dónde | Qué pasa |
 |---|---|---|---|
 | 1 dic a 6 ene, de noche | `posada` | `trepa`, bajo la rama de la derecha | Una tira de foquitos en vez de hilo. Mira pasar la posada; cuando cantan, se queda quieto |
-| 24 dic | `tamales` | `cuernos` (−42.2, 102.7) e `inventor` (−8.6, 97.6) | El osezno le cuelga esferas en los cuernos y él agacha la cabeza. El inventor estira el brazo y endereza la estrella. El globero cede su sitio |
-| 24 dic | `cena` | `rey` (−44.6, 108.6) y `trepa` | Ribete de peluche y un regalo que no dice de quién es |
+| 24 dic | `tamales` | `cuernos` (−46.4, 108.8), con los dos oseznos a su derecha, e `inventor` (−8.6, 97.6) | El osezno le cuelga esferas en los cuernos y él agacha la cabeza. El inventor estira el brazo y endereza la estrella. El globero cede su sitio |
+| 24 dic | `cena` | `rey` (−44.6, 108.8) y `trepa` | Ribete de peluche y un regalo que no dice de quién es |
 | 25 dic | `estrena` | `armadura` (−44.6, 108.6) | Arregla con su llave un juguete que amaneció sin andar |
 | 31 dic | `limpia` | `garras` (−32, 105.9) y `armadura` (−18.1, 104.6), en el aire | Uno junta hojas con las garras; el otro le saca brillo al farol |
 | 1 ene | `limpia` | `garras` | Junta los papeles de los cohetes |
@@ -516,14 +516,14 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 | 3 may | `cruz` | `martillo` (−21.8, 103.6) | Trae un mango para la cruz |
 | 10 may | `mananitas` | `garras` (−41.75, 105) | Cada media hora la abuela camina hasta él y le recibe la flor (30 s). Quien llega a medias ve la próxima |
 | 22 may | `pizza` | `cuernos` (−26.6, 103.4) | Mira la última porción. Si la panadera voltea, él mira al cielo |
-| 17 jun | `padre` | `martillo` (−44.6, 108.6) | El martillo, en el suelo. Ve al osezno a hombros y asiente |
+| 17 jun | `padre` | `martillo` (−44.6, 108.8) | El martillo, en el suelo. Ve al osezno a hombros y asiente |
 | 21 jun | `arbol` | `trepa` (−22.2, 103.6), de pie | Mide el arbolito con la mano |
 | 22 jun | `maestro` | `inventor` (−22.4, 103.6) | Le devuelve un libro a su colega |
 | 5 y 6 ago | `adorna` | `trepa` (−36.8, 96.4), colgado | Amarra una punta del papel picado; el cartero, la otra desde su escalera. Es la misma tira |
 | 5 y 6 ago, de noche | `baile` | `rey` (−44.8, 108.8) | No baila, pero la bota lleva el compás. Si el osezno voltea, se detiene |
 | 7 sep | `moneda` | `escudo` (−25.6, 102.8), en el sitio del globero | Pone el escudo junto a la moneda: igual de redondos |
 | 7 sep, de noche | `ahuachapan` | `visor`, apagado (−26.8, 106.2) | Un farolito de papel |
-| 14 sep | `antorcha` | `armadura` (−29.8, 97.8) | Aplaude cada relevo. Podría volar, y mira correr |
+| 14 sep | `antorcha` | `armadura` (−30, 97.8) | Aplaude cada relevo. Podría volar, y mira correr |
 | 14 sep, de noche | `farolitos` | `visor` (−20.8, 103), en el sitio del globero | Alza el farolito cuando la fila le pasa enfrente |
 | 15 sep | `desfile` y `patria` | `escudo` (−44.6, 108.6) y (−22, 103.6) | Firme, con su banderita; la otra mano sube a la frente mientras pasa la banda. Después la ondea con todos |
 | 1 oct | `cuelga` | `inventor` (−40, 103.4) | Estira el brazo y amarra la piñata sin escalera |

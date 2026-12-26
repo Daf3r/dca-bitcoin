@@ -1,4 +1,4 @@
-// (666) La parada de los dos relojes: el de aquí y el del mundo que viene, y un bastidor de bordar del tamaño de una puerta por donde se ve la nieve. «Tú» mete la mano y la saca con un puñado.
+// (667) La parada de los dos relojes: el de aquí y el del mundo que viene, y un bastidor de bordar del tamaño de una puerta por donde se ve la nieve. «Tú» mete la mano y la saca con un puñado.
 import * as T from 'three';
 import { TOMA } from '../gestos.js';
 import { P } from '../plantas.js';

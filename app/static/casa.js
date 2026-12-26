@@ -1,11 +1,13 @@
 // La fachada elegida también pinta el primer paisaje si el paseo tarda.
 import { $ } from './estado.js';
-import { REINO } from './mapa.js';
+import { MAPA, REINO } from './mapa.js';
+
+// La clave es la misma en todos los mapas; en estos dos, el tejado de siempre es azul. (669) Un mapa en obra enseña las fotos del valle: ahí, de barro.
+const AZUL = REINO || (MAPA.id === 'remiendo' && !MAPA.obra);
 
 export const temas = {
   pared: ['Fachada', { mango: 'Mango', jade: 'Jade', coral: 'Coral', lago: 'Lago' }],
-  // La clave es la misma en todos los mapas; en el reino, el tejado de siempre es de pizarra azul.
-  teja: ['Tejado', { barro: REINO ? 'Azul' : 'Barro', cafe: 'Café', pino: 'Pino' }],
+  teja: ['Tejado', { barro: AZUL ? 'Azul' : 'Barro', cafe: 'Café', pino: 'Pino' }],
   jardin: ['Patio', { flores: 'Flores', huerto: 'Huerto' }],
   amigo: ['Mascota', { gato: 'Gato', perro: 'Perro' }],
 };

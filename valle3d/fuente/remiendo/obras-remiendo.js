@@ -1,4 +1,4 @@
-// (669) Las seis obras del mundo remendado, una de cada mundo: el palomar, del reino; el horno, del desierto; el pozo, del hierro del rey; los juegos, del mar; la pérgola, de la selva; los caballitos,
+// (668) Las seis obras del mundo remendado, una de cada mundo: el palomar, del reino; el horno, del desierto; el pozo, del hierro del rey; los juegos, del mar; la pérgola, de la selva; los caballitos,
 // de las islas del cielo. Mismo sitio, mismo tamaño y las mismas seis partes que en barrio-obras.js. Es la entrada del archivo que se baja después de pintar (barrio-mundo.js): trae también las casas.
 import * as T from 'three';
 import { anillo, material, OBRA, paloma } from '../barrio-obras.js';

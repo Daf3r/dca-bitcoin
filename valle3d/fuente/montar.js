@@ -403,12 +403,12 @@ export async function montar(lienzo, op) {
       const antes = momentoDe(dia);
       llegan(m.visten);
       diez = m;
-      mom?.suma(m);
+      mom?.suma(m, reposo.matches);
       empleos();
       ponDia({}, antes);
     }).catch(() => { vienen = false; }); // no llegó: se intenta otra vez cuando cambie la hora
   };
-  // (669) Y la calle de quienes llegan, si en este mundo las casas y las obras son otras: se arma con ellas en cuanto están, entre una obra que sube y la siguiente (`cuadro`).
+  // (668) Y la calle de quienes llegan, si en este mundo las casas y las obras son otras: se arma con ellas en cuanto están, entre una obra que sube y la siguiente (`cuadro`).
   let calle = '';
   const calleTrae = () => {
     const viene = calle || destruido ? null : pideCalle(dia.pueblo);
@@ -941,7 +941,7 @@ export async function montar(lienzo, op) {
   function sigueCaminata(dt) {
     const c = caminata;
     if (!c.t0) { c.t0 = true; ori.sujeta(true); }
-    if (ori.ocupado) return; // (666) antes vuelve a su metro
+    if (ori.ocupado) return; // (667) antes vuelve a su metro
     c.t += dt;
     const u = tope(c.t / c.dura), e1 = arranca(u, 0.12, 0.14), x = mezcla(c.de, c.a, e1);
     ori.ponTu(x, paso(0, 0.05, u) * (1 - paso(0.94, 1, u)), 1, c.tranco);
@@ -1355,7 +1355,7 @@ export async function montar(lienzo, op) {
       if (u === 1) sube = null;
     }
     U.uTiempo.value = reloj;
-    avanzaLlegadas(tu.s, dt, { foto: FOTO, hace: dia.llegaHace, deUna: reposo.matches || !dt || Boolean(guia?.deprisa) }); // (668) lo que se enciende en cada campamento
+    avanzaLlegadas(tu.s, dt, { foto: FOTO, hace: dia.llegaHace, deUna: reposo.matches || !dt || Boolean(guia?.deprisa) }); // (667) lo que se enciende en cada campamento
     U.uReloj.value = segundo(); // los segundos de esta hora: lo que se mueve igual en todos los aparatos (650)
     // La orilla se dibuja solo si la cámara está en ella, va o viene.
     const enOrilla = Boolean(paseo.d) && (cual === 'orilla' || (tP < 1 && saleDe === 'orilla'));
@@ -1416,7 +1416,7 @@ export async function montar(lienzo, op) {
       // Si «Tú» se va a la carpa, o se le encuentra ya en ella, la cámara va con él.
       if (tarda >= 0 && !caminata && paseo.con === 'tu') { dejaLibre(); paseaA(centro(), tarda * 1000); if (FOTO) ori.prepara(); }
     }
-    // (666) Lo que «Tú» hace donde se detiene: empieza con la cámara ya ahí y lo deja si anda, saluda o acampa.
+    // (667) Lo que «Tú» hace donde se detiene: empieza con la cámara ya ahí y lo deja si anda, saluda o acampa.
     const sinQuehacer = !caminata && ['', 'saluda'].includes(alla.hace);
     ori.mueve(reloj, dt, { hora: laHora(), sigue: sinQuehacer, puede: sinQuehacer && cual === 'orilla' && tP === 1 && !reposo.matches });
     // Con la acampada en la orilla, los tres están en otra cosa.

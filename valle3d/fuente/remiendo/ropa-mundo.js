@@ -2,7 +2,7 @@
 import * as T from 'three';
 
 /**
- * (666) «Tú» en la orilla, donde a veces suelta la aguja para hacer algo (detenido.js). `suelta`: la aguja va en el hueso de la falda, que con pantalón no se usa, y así puede guardarla. `echado`:
+ * (667) «Tú» en la orilla, donde a veces suelta la aguja para hacer algo (detenido.js). `suelta`: la aguja va en el hueso de la falda, que con pantalón no se usa, y así puede guardarla. `echado`:
  * además, el gorro va en su propio hueso, para que al recostarse se le resbale (alfiletero.js).
  */
 export const vistenMundo = ({ ATUENDO, CABEZA, FALDA, SUELTO, VESTIR }) => {

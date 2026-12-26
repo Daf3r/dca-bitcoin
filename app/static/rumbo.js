@@ -2,6 +2,7 @@
 // permanentes. Entre ellas caben paradas cortas que dependen de las compras.
 // Solo se lee el libro ya ordenado. Nada de cotizaciones, red o almacenamiento.
 import { entero, etapasHasta, hoyISO, semana, simularAportes } from './calculos-portada.js';
+import { MAPA } from './mapa.js';
 
 // Los seis de siempre. Las paradas de antes del paseo (orilla.js) los toman por turnos; los trajes del guía salen de ellos.
 export const lugares = [
@@ -215,11 +216,13 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
 }
 
 /** (516) A cada parada, su `turno` en el paseo: cuántas corrientes van desde donde empieza. Las etapas no lo gastan, y las de antes
- * del paseo no lo tienen. */
-function enTurnos(pasadas,paradas) {
+ * del paseo no lo tienen. (667) En un mapa con paradas propias, `suya` es su cuenta desde el día en que empezaron: las de antes no la llevan. */
+export function enTurnos(pasadas,paradas,desde=MAPA.desde) {
   const inicio=pasadas.filter(p=>!p.permanente && p.fecha<PASEO).at(-1);
   const de=inicio ? inicio.orden-inicio.etapas : 0;
-  const poner=({etapas,...p})=>({...p,turno:inicio && p.orden<inicio.orden ? null : p.orden-etapas-de});
+  const previa=desde && pasadas.filter(p=>!p.permanente && p.fecha<desde).at(-1), previas=previa ? previa.orden-previa.etapas+1 : 0;
+  const poner=({etapas,...p})=>({...p,turno:inicio && p.orden<inicio.orden ? null : p.orden-etapas-de,
+    ...(desde && !(p.fecha<desde) && {suya:p.orden-etapas-previas})});
   const antes=pasadas.map(poner);
   return {pasadas:antes,ultima:antes.at(-1)??null,paradas:paradas.map(poner)};
 }

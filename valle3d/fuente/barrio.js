@@ -1,6 +1,6 @@
 // (631) La parte nueva del pueblo: las casas y los negocios que llegan con cada etapa, su calle y sus faroles. `barrio()` recibe cómo está el pueblo ese día
 // (app/static/pueblo-crece.js) y lo arma en una sola malla: por muchas casas que lleve, son tres llamadas de dibujo. Dónde va cada una está en barrio-plano.js;
-// las obras de cada seis paradas, en barrio-obras.js; el árbol, en arbol-anios.js; lo que un mapa hace a su modo, en barrio-mundo.js (669). Solo se vuelve a armar cuando algo cambia, que es de un día para otro.
+// las obras de cada seis paradas, en barrio-obras.js; el árbol, en arbol-anios.js; lo que un mapa hace a su modo, en barrio-mundo.js (668). Solo se vuelve a armar cuando algo cambia, que es de un día para otro.
 import * as T from 'three';
 import { chimeneaDe, cocheDeBomberos, cuerpo, EMPINA, ojo, portal, puntaDeVigia, tejado, torreDeVigia } from './aldea.js';
 import { antena } from './antena.js';
@@ -615,7 +615,7 @@ export function barrio({ alCambiar } = {}) {
       return true;
     },
     /**
-     * (669) Llegó lo que este mapa tenía aparte (barrio-mundo.js): la calle se arma otra vez con ello, una casa por cuadro (con `deUna`, entera), para que nada se trabe. Si algo de eso se está viendo,
+     * (668) Llegó lo que este mapa tenía aparte (barrio-mundo.js): la calle se arma otra vez con ello, una casa por cuadro (con `deUna`, entera), para que nada se trabe. Si algo de eso se está viendo,
      * sube delante de uno; si no, ya está cuando se llega a ella. @returns {boolean | undefined} si cambió, o nada mientras se arma
      */
     llega(cam, deUna = false) {

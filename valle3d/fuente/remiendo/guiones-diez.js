@@ -421,6 +421,8 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
   const { F, viste, foquitos, seCuelga } = fiestas({ GUION, P, TALLA, invita, lleva, enCabeza, cinne, cosas, de, hoy, reloj: delDia, foto, pieza, pega, taza, aMedidas, enMundo, volando, volandoPor, conFuego, cuelga, porSuHilo, DEL_HILO, RAMA, baja: () => { bajado = 1; }, aplaude });
   const siesta = G.siesta;
   G.siesta = () => (seCuelga() ? siesta() : GUION.siesta());
+  // (669) La clase de las ocho es la de siempre; aquí el cartero la mira un paso más a la derecha, que desde la portada le quedaba pegado a la cara del globero.
+  G.clases = () => { const g = GUION.clases(), [, , , hace] = g.estan.cartero; return { ...g, estan: { ...g.estan, cartero: [-21.2, 103.7, -0.6, hace] } }; };
   for (const [k, hace] of Object.entries(G)) G[k] = (dato) => { const g = hace(dato), lleva = g.lleva; return Object.assign(g, { lleva: () => { viste(Object.keys(g.estan)); if (g.estan.trepa) foquitos(false); return lleva?.call(g) ?? []; } }); };
   return { ...G, ...F };
 }

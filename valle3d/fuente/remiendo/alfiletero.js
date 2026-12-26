@@ -1,4 +1,4 @@
-// (666) El alfiletero: una loma de terciopelo con alfileres altos como árboles. Las puntas van siempre hacia adentro; el que hace de banca tiene la suya clavada en un cojín. «Tú» se deja
+// (667) El alfiletero: una loma de terciopelo con alfileres altos como árboles. Las puntas van siempre hacia adentro; el que hace de banca tiene la suya clavada en un cojín. «Tú» se deja
 // caer de espaldas, la loma se hunde con él y el sombrero se le resbala hacia atrás, así que se le ve toda la cara.
 import * as T from 'three';
 import { lamina } from '../enseres-ano.js';

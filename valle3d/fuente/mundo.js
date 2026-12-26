@@ -70,7 +70,7 @@ export const enCampo = (_x, _z, _r) => false;
 export const PISA = (_s) => 0;
 /** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */
 export const SUELO = {};
-/** (669) Dónde se paran unos vecinos de los que llegan, si las casas de este mundo los taparían: los gemelos, a lo ancho del valle; la florista, desde el medio de su puesto (vecindad.js). */
+/** (668) Dónde se paran unos vecinos de los que llegan, si las casas de este mundo los taparían: los gemelos, a lo ancho del valle; la florista, desde el medio de su puesto (vecindad.js). */
 export const VECINDAD = { gemelo: -39.6, gemela: -36.2, florista: 0.05 };
 /** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
 export const SE_SIENTAN = [];

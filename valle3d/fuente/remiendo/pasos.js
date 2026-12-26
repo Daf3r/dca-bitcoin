@@ -1,4 +1,4 @@
-// (666) Lo que comparten las paradas propias del mundo remendado. Cada una trae su `gesto(w, c, de)`: dónde está «Tú», hacia dónde mira y su postura a los `w` segundos de haber llegado desde el
+// (667) Lo que comparten las paradas propias del mundo remendado. Cada una trae su `gesto(w, c, de)`: dónde está «Tú», hacia dónde mira y su postura a los `w` segundos de haber llegado desde el
 // punto `de` del sendero. Quien lo mueve de verdad, y lo devuelve a su metro cuando toca, es detenido.js; aquí solo se dice por dónde anda y sobre qué pisa.
 import { arranca, mezcla, paso, tope } from '../util.js';
 

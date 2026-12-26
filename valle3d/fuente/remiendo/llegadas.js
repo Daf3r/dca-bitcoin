@@ -1,4 +1,4 @@
-// (668) Lo que se enciende al llegar a cada campamento: el taller de la hebilla, la esfera de la palma y el dobladillo de la capucha. Sale solo de por dónde va «Tú»: no se guarda
+// (667) Lo que se enciende al llegar a cada campamento: el taller de la hebilla, la esfera de la palma y el dobladillo de la capucha. Sale solo de por dónde va «Tú»: no se guarda
 // nada, y si el saldo baja se apaga como se prendió. Toma el lugar de ../llegadas.js.
 import * as T from 'three';
 import { ESFERA } from './campamentos.js';

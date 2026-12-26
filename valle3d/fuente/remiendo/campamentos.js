@@ -24,7 +24,7 @@ export function campamentos(m, v, ha) {
 }
 /** Dónde van la bandera de 100k, junto a la hebilla, y la esfera de la palma: hacia la izquierda, que recién llegado a 1M «Tú» la tapaba (669). */
 export const TALLER = { x: 32, y: 23.7, z: 6.9 }, ESFERA = { x: 53.1, y: 51.4, z: 4.2 };
-/** La esfera armilar: tres aros de oro y, en medio, un mundo de retazos. Gira despacio. (668) Apagada hasta que se llega a la palma: entonces da dos vueltas y se prende. Una llamada. */
+/** La esfera armilar: tres aros de oro y, en medio, un mundo de retazos. Gira despacio. (667) Apagada hasta que se llega a la palma: entonces da dos vueltas y se prende. Una llamada. */
 export function esferaArmilar() {
   const m = new Modelo(), O = '#e9b95a', az = semilla(12), C = ['#2f7fa8', '#2f7fa8', '#4f9a5f', '#d08a4a', '#e8f3f8', '#6d5abb', '#2a8a60', '#c4574a'], S = Array.from({ length: 16 }, () => [az() * 2 - 1, az() * 2 - 1, az() * 2 - 1].map((q, _i, l) => q / Math.hypot(...l)));
   m.pon(new T.IcosahedronGeometry(1.12, 3), (x, y, z) => { let d = -9, k = 0; S.forEach((s, i) => { const e = x * s[0] + y * s[1] + z * s[2]; if (e > d) [d, k] = [e, i]; }); return C[k % 8]; }); m.cil(0.06, 0.06, 4.5, O, { rz: 0.4, n: 6 });
