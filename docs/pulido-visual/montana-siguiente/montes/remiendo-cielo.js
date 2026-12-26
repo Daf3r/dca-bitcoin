@@ -15,7 +15,7 @@ function otroMundo() {
       void main(){
         vec2 l = vL; float r = length(l), t = uTiempo; vec2 d = l/max(r, .001); float an = atan(l.y, l.x)/6.28318 + .5, px = (fwidth(l.x) + fwidth(l.y))*.5;
         // La orilla rota: casi recta de lejos, desgarrada de cerca. Negativo, adentro.
-        vec2 w = l + (vec2(ruido(l*1.6 + 3.), ruido(l*1.6 + 9.)) - .5)*.20; float k = 9., e = log(exp(k*lado(w, vec2(-1.,.22), 1.40)) + exp(k*lado(w, vec2(-.42,-1.), 1.32)) + exp(k*lado(w, vec2(.75,-.8), 1.46)) + exp(k*lado(w, vec2(1.,.2), 1.72)) + exp(k*lado(w, vec2(.2,1.), 1.50)) + exp(k*lado(w, vec2(-.8,1.), 1.62)))/k;
+        vec2 w = l + (vec2(ruido(l*1.6 + 3.), ruido(l*1.6 + 9.)) - .5)*.20; float k = 9., e = log(exp(k*lado(w, vec2(-1.,.52), 1.20)) + exp(k*lado(w, vec2(-.42,-1.), 1.32)) + exp(k*lado(w, vec2(.75,-.8), 1.46)) + exp(k*lado(w, vec2(1.,.2), 1.72)) + exp(k*lado(w, vec2(.2,1.), 1.50)) + exp(k*lado(w, vec2(-.8,1.), 1.62)))/k;
         float de = ruido(d*5.5 + 2.); float ro = smoothstep(.35, .75, ruido(d*2.6 + 21.)); e += (de - .5)*.24 + (ruido(d*17.) - .5)*.09*ro + (ruido(d*52. + 4.) - .5)*.030*ro; e -= .13*pow(1. - abs(ruido(d*3.3 + 11.)*2. - 1.), 14.);
         // Las hilachas: hebras de nuestro cielo que cuelgan hacia el hueco.
         float hc = an*190. + e*9.*(ruido(d*9.) - .3), hi = floor(hc), hl = azar1(vec2(hi, 3.)); hl = .004 + .15*pow(hl, 5.); float he = smoothstep(.20, .08, abs(fract(hc) - .5)/(1.05 - clamp(-e/hl, 0., 1.)))*step(-e, hl);
@@ -40,7 +40,7 @@ function otroMundo() {
             vec3 mar = mix(vec3(.060,.300,.350), vec3(.018,.085,.165), smoothstep(.0, .13, .455 - h)); if (m == 2) mar = mix(mar, vec3(.62,.74,.82), smoothstep(.36, .56, mo)*.75); if (m == 3) mar = mix(mar, vec3(.05,.10,.13), .6);
             vec3 tie = mix(A, B, clamp(al*.9 + (mo - .45)*1.1, 0., 1.)); tie = mix(tie, vec3(.88,.91,.94), smoothstep(.62, .80, al + mo*.35)*(m == 1 ? .15 : .8)); tie = mix(tie, vec3(.72,.62,.42), smoothstep(.03, .0, al)*.5);
             float di = dot(n, sol), lu = smoothstep(-.07, .52, di), re = clamp(1. - (hs - h)*7.5 - (ms - mo)*3.6, .42, 1.75);
-            vec3 q2 = p + vec3(0., 0., 0.) + wa*.55; float nb = f3(vec3(q2.x*2.1, q2.y*4.6, q2.z*2.1) + vec3(t*.0035, 0., 0.)), nu = smoothstep(.575, .705, nb), ns = smoothstep(.57, .74, f3(vec3(q2.x*2.1, q2.y*4.6, q2.z*2.1) + ps*.075 + vec3(t*.0035, 0., 0.)));
+            vec3 q2 = p + vec3(0., 0., 0.) + wa*.55; float nb = f3(vec3(q2.x*2.1, q2.y*4.6, q2.z*2.1) + vec3(t*.0035, 0., 0.)), nu = smoothstep(.615, .745, nb), ns = smoothstep(.61, .78, f3(vec3(q2.x*2.1, q2.y*4.6, q2.z*2.1) + ps*.075 + vec3(t*.0035, 0., 0.)));
             vec3 V = vec3(0.,0.,1.), H = normalize(sol + V); vec3 su = mix(mar + vec3(1.,.93,.78)*pow(max(dot(n, H), 0.), 60.)*.55, tie*re, ti);
             vec3 cp = su*(1. - .42*ns*(1. - nu))*lu*1.34; cp = mix(cp, vec3(.96,.97,.98)*(.10 + 1.05*lu)*mix(.86, 1.06, clamp(1. - (ns - nu)*.4, 0., 1.)), nu*.74*smoothstep(-.12, .30, di)); cp += su*vec3(.035,.065,.095);
             cp += vec3(.95,.38,.14)*exp(-pow((di - .015)*13., 2.))*.10*(1. - nu*.5);

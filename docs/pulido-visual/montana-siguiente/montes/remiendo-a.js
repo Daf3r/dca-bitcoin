@@ -25,7 +25,7 @@ const FORMA = (() => {
   const REGAZO = cajaD(CX, 15.8, 10, 9, 5.2, 11.4, 1.6), colcha = (x, y, z) => { if (y > 36) return y - 27; let d = (y - capa(x, z)) * 0.5; for (let i = 0; i < 4; i++) d = une(d, PIERNAS[i](x, y, z) - arruga(x, z, CX + (i < 2 ? -11.8 : 11.8), 12, 3.5, 1, 0.4) * paso(20, 13, y), 2.6); return une(une(d, REGAZO(x, y, z), 2.4), SUBIDA(x, y, z), 2.6); };
   // El cuerpo: la túnica corta, el cinturón y el pecho.
   const TORSO = huevo(CX, 31, -5, 11.6, 13.6, 8.4), FALDA = (x, y, z) => max(hypot((x - CX) / 1.3, z + 4.4) - 8.6 - tope((27 - y) / 7) * 2.6 - (abs(sin(atan2((x - CX) / 1.3, z + 4.4) * 9)) - 0.5) * 0.7 * paso(27, 23, y), y - 27, 17 - y) * 0.8, tunica = (x, y, z) => une(TORSO(x, y, z), FALDA(x, y, z), 0.6);
-  const cinto = (x, y, z) => { const r = hypot((x - CX) / 1.3, z + 4.4) - 9.2; return max(abs(r) - 0.9, abs(y - 27 - max(0, z) * 0.02) - 1.5) * 0.8; }, HEBILLA = cajaD(CX, 27, 5.4, 2.7, 2.1, 0.8, 0.3), HUECO = cajaD(CX, 27, 6.2, 1.6, 1, 1, 0.1), hebilla = (x, y, z) => max(HEBILLA(x, y, z), -HUECO(x, y, z));
+  const cinto = (x, y, z) => { const r = hypot((x - CX) / 1.3, z + 4.4) - 9.2; return max(abs(r) - 0.9, abs(y - 27 - max(0, z) * 0.02) - 1.5) * 0.8; }, HEBILLA = cajaD(CX, 26.6, 6.1, 3.2, 2.4, 0.7, 0.3), HUECO = cajaD(CX, 26.4, 6.6, 2.2, 1.6, 1, 0.1), hebilla = (x, y, z) => max(HEBILLA(x, y, z), -HUECO(x, y, z));
   // La esclavina, abierta en el pecho, y las mangas.
   const ESCLAVINA = huevo(CX, 36.6, -4, 18.4, 5.6, 9.6), esclavina = (x, y, z) => max(ESCLAVINA(x, y, z) - arruga(x, z, CX, -4, 4.5, 1.1, 0.5) * paso(40, 34, y), -max(abs(x - CX) - 3.4 - max(0, 39 - y) * 0.7, 1 - z) * 0.8);
   const MANGA_I = [hueso([12.4, 36, -4], [5.6, 29.6, 0.6], 6.6, 6), hueso([5.6, 30, 0.6], [7.6, 30.2, 7], 5.6, 5)], MANGA_D = [hueso([41.6, 36, -4], [49.6, 30, 1.6], 6.6, 6.6), hueso([49.8, 27.4, 3], [52, 35.6, 5.4], 9.2, 6.4)];
@@ -36,13 +36,13 @@ const FORMA = (() => {
   const enCabeza = (x, y, z) => { const a = x - HX, b = y - HY, c = z - HZ, u = a * cg - c * sg, w = a * sg + c * cg, v = b * cb + w * sb, q = w * cb - b * sb; return [u * cl + v * sl, v * cl - u * sl, q]; };
   const alMundo = (U0, V0, q) => { const u = U0 * cl - V0 * sl, v = U0 * sl + V0 * cl, w = v * sb + q * cb; return [HX + u * cg + w * sg, HY + v * cb - q * sb, HZ - u * sg + w * cg]; };
   // La capucha: cae en pico sobre la frente, con peso a los lados. Debajo de la tela, dos bultos bajos: las orejas.
-  const G0 = huevo(0, -0.6, -1.6, 9.8, 10, 10.6), PICO = hueso([0, 5, -5], [0, 11, -1.4], 6, 2.2), VISERA = hueso([0, 5, -2], [0, 7.6, 5.4], 5.4, 2.7), CAE = huevo(0, -9.4, -2.6, 13, 7.6, 9.4), OREJAS = [-1, 1].map((l) => huevo(l * 8.5, 3.9, -4.6, 3.6, 3.6, 3, -l * 0.5));
+  const G0 = huevo(0, -0.6, -1.6, 9.8, 10, 10.6), PICO = hueso([0, 5, -5], [0, 8.9, -2], 6, 2.4), VISERA = hueso([0, 5, -2], [0, 7.6, 5.4], 5.4, 2.7), CAE = huevo(0, -9.4, -2.6, 13, 7.6, 9.4), OREJAS = [-1, 1].map((l) => huevo(l * 8.5, 3.9, -4.6, 3.6, 3.6, 3, -l * 0.5));
   /** La boca de la capucha: una ojiva honda. */
   const ojiva = (x, y, z) => { const w = y > -2 ? 7 * tope(1 - ((y + 2) / 9) ** 1.7) ** 0.72 : 7 - 0.03 * (y + 2) ** 2; return max(abs(x) - w, -3 - z, y - 7.2, -13 - y) * 0.75; };
   const capuchaDe = (u, v, w) => { let d = une(une(une(G0(u, v, w), PICO(u, v, w), 3), VISERA(u, v, w), 2.4), CAE(u, v, w), 3); for (const o of OREJAS) d = une(d, o(u, v, w), 2); d -= (abs(sin(atan2(u, w) * 4.5 + v * 0.05)) - 0.5) * 0.9 * paso(-1, -9, v); return resta(d, ojiva(u, v, w), 0.5); };
   // La máscara: una sola plancha, lisa y convexa, con el ceño en V, las cuencas hondas y el hocico corto. Las juntas y la sombra de las cuencas las pinta el sombreador; la rejilla, la nariz y los remaches van aparte (remiendo-a-piezas.js).
   const PLANCHA = huevo(0, -0.8, -2.5, 7.9, 8.2, 7), QUIJADA = (u, v, w) => { const a = 5.9 + (v + 5) * 0.16; return (((abs(u) / a) ** 5 + (abs(v + 5) / 4.1) ** 5 + (abs(w + 2.6) / 6.5) ** 5) ** 0.2 - 1) * 4.1; }, MORRO = huevo(0, -4, 1.1, 4.1, 3.2, 4.5), CENO = [-1, 1].map((l) => hueso([l * 0.3, 1, 4.5], [l * 6, 3.5, 1.9], 1.15, 0.95));
-  const ceno = (u) => 0.1 + 0.37 * (abs(u) - 1.1), cuenca = (u, v) => { const a = abs(u) - 3.15, b = v + 0.2, p = a * 0.94 + b * 0.342, q = b * 0.94 - a * 0.342; return max((hypot(p / 2.1, q / 1.25) - 1) * 1.25, (v - ceno(u)) * 0.92); }, boca = (u, v) => max(abs(u) - 2.75 + (v + 5.3) * 0.16, abs(v + 5.3 + u * u * 0.03) - 1.12);
+  const ceno = (u) => 0.1 + 0.37 * (abs(u) - 1.1), cuenca = (u, v) => { const a = abs(u) - 3.15, b = v + 0.2, p = a * 0.94 + b * 0.342, q = b * 0.94 - a * 0.342; return max((hypot(p / 2.1, q / 1.08) - 1) * 1.08, (v - ceno(u)) * 0.92); }, boca = (u, v) => max(abs(u) - 3.3 + (v + 5.3) * 0.16, abs(v + 5.3 + u * u * 0.03) - 1.12);
   const lisa = (u, v, w) => { let d = une(une(PLANCHA(u, v, w), QUIJADA(u, v, w), 1), MORRO(u, v, w), 1.8); for (const p of CENO) d = une(d, p(u, v, w), 1.2); return d; };
   const mascaraDe = (u, v, w) => { let d = lisa(u, v, w); if (w > 0 && d < 3) { d = resta(d, max(cuenca(u, v), 1.7 - w), 0.22); d = resta(d, max(boca(u, v), -0.75 - d), 0.12); } return d; };
   const capucha = (x, y, z) => { const q = enCabeza(x, y, z); let d = q[0] ** 2 + q[1] ** 2 + q[2] ** 2 > 560 ? 9 : capuchaDe(...q); d = une(d, esclavina(x, y, z), 1.6); return d < 3 && y > 36 ? resta(d, max(abs(q[0]) - 6.5 + tope((-6 - q[1]) / 4) * 1.6, -9.3 - q[1], q[1] - 3, 1.2 - q[2]) * 0.8, 0.5) : d; };
@@ -82,24 +82,24 @@ const FORMA = (() => {
   const frente = (l) => l.map(([x, y]) => { let z = 40; for (let i = 0; i < 400 && todo(x, y + 0.6, z) > 0.03; i++) z -= max(0.05, todo(x, y + 0.6, z) * 0.6); return [x, z - 0.2, y, 'rama']; });
   /** Un punto de una lista, con lo que se pisa ahí. */
   const de = (que, l) => l.map((p) => [p[0], p[1], p[2], p[3] ?? 'rama', que]);
-  const SALE = [...de('losa', [[-17.8, 102.9], [-9.6, 95.6]]), ...de('calle', [[-3.4, 87], [-3.4, 78.4], [-8.4, 70.6], [-13.4, 62.6, 4.8], [-15.4, 55.4, 7], [-14.2, 48.4, 9.5]])].map(([x, z, y, , q]) => [x, z, y, undefined, q]);
+  const SALE = [...de('losa', [[-17.8, 102.9], [-9.6, 95.6]]), ...de('calle', [[-3.4, 87], [-3.4, 78.4, 1.05], [-8.4, 70.6, 1.8], [-13.4, 62.6, 4.8], [-15.4, 55.4, 7], [-14.2, 48.4, 9.5]])].map(([x, z, y, , q]) => [x, z, y, undefined, q]);
   /** La vuelta por fuera del puño: de la izquierda a la derecha, por delante, a `r` metros del eje. */
-  const FAJA = Array.from({ length: 9 }, (_, i) => { const t = i / 8, a = mezcla(-1.38, 1.2, t), r = mezcla(8.6, 7.4, t); return [52.2 + sin(a) * r, 6.2 + cos(a) * r * 1.02, mezcla(39.1, 46.1, t)]; });
+  const FAJA = Array.from({ length: 8 }, (_, i) => { const t = i / 7, a = mezcla(-0.98, 0.62, t); return [52.2 + sin(a) * mezcla(8.6, 7.7, t), 6.2 + cos(a) * 9.6, mezcla(39.1, 45.1, t)]; });
   // El trazado: ciudad, desierto, noche, hielo, el lago del regazo, el cinturón, la mano que descansa, el broche, la cadena bajo la máscara, el otro broche, el puño, la palma, el hilo de luz y la capucha.
   const SUBE = [
-    ...de('grada', [[-10.6, 43.4, 12.4], [-5.4, 42.4, 14.2], [0, 43.6, 15.6], [4.6, 42.6, 16.2], [9, 39.6, 16.45], [12.4, 38, 16.6]]), ...de('roca', [[15.4, 37.8, 16.7], [20, 37.6, 16.9], [27, 37.4, 17.15, 'puente'], [32.6, 36.8, 17.4, 'puente']]), ...de('hielo', [[36, 35.8, 17.6], [41, 34, 17.95], [46, 31, 18.35], [50, 27.4, 18.75], [51, 24.6, 19.1], [48, 23.8, 19.45], [44, 26.2, 19.8], [40, 27.2, 20.15], [36.4, 26, 20.5]]), ...de('tabla', [[34, 22.8, 20.8], [32.6, 19.6, 21.1], [32, 16.6, 21.4], [31.6, 13, 21.8]]),
-    ...de('cuero', [[30.2, 10, 22.6], [27, 9, 23.7], [22.4, 8.8, 24.9], [18, 10, 26.2]]), ...de('hierro', [[14.6, 12.4, 28.2], [11.6, 14.3, 30.1], [8.2, 15, 31.1], [5, 14.8, 31.8], [2.6, 13.2, 32.5], [1.4, 10.8, 33.4], [2.4, 8.4, 34.3]]), ...de('tela', [[5.4, 7.4, 35.1], [9, 7.6, 35.6], [12, 8.1, 35.8]]), ...de('hierro', [[15.4, 8.5, 35.9], [17.6, 8.6, 35.95]]),
-    ...de('cadena', CUELGA.map((p, i) => (i ? [...p, 'puente'] : p))), ...de('hierro', [[37.4, 8.6, 38.2], [40.4, 8.4, 38.5], ...FAJA, [57, 10.6, 46.95], [54.4, 11.3, 47.15], [51, 11.2, 47.2], [48.2, 9.4, 47.3], [46.9, 6.8, 47.4]]),
-    ...de('luz', [[43.8, 4.8, 48.7, 'puente'], [40, 3.8, 50.4, 'puente']]), ...de('tela', [enCapucha(7.4, 5.6), enCapucha(4.4, 8.6), enCapucha(1.4, 10.8)]),
+    ...de('grada', [[-10.6, 43.4, 12.4], [-5.4, 42.4, 14.2], [0, 43.6, 15.6], [4.6, 42.6, 16.2], [9, 39.6, 16.45], [12.4, 38, 16.6]]), ...de('roca', [[15.4, 37.8, 16.7], [20, 37.6, 16.9], [27, 37.4, 17.15, 'puente'], [32.6, 36.8, 17.4, 'puente']]), ...de('hielo', [[36, 35.8, 17.6], [41, 34, 17.95], [45.8, 31.4, 18.3], [49.8, 28.6, 18.65], [51.6, 25.8, 18.95], [50.6, 23.4, 19.25], [47.8, 23, 19.5], [44.2, 25, 19.8], [40.2, 26.4, 20.15], [36.4, 25.7, 20.5]]), ...de('tabla', [[33.4, 23, 20.9], [31.4, 20, 21.45], [30.7, 16.8, 21.9], [30.8, 13.4, 22.25]]),
+    ...de('cuero', [[29.9, 10.6, 22.9], [27, 9.2, 23.75], [22.4, 8.8, 25.2], [18, 10, 26.9]]), ...de('hierro', [[14.6, 12.4, 28.6], [11.6, 14.3, 30], [8.2, 15, 31.1], [5, 14.8, 31.9], [2.6, 13.2, 32.5], [1.4, 10.8, 33.4], [2.4, 8.4, 34.3]]), ...de('tela', [[5.4, 7.4, 35.1], [9, 7.6, 35.6], [12, 8.1, 35.8]]), ...de('hierro', [[15.4, 8.5, 35.9], [17.6, 8.6, 35.95]]),
+    ...de('cadena', CUELGA.map((p, i) => (i ? [...p, 'puente'] : p))), ...de('hierro', [[37.4, 8.6, 38.2], [40.2, 8.5, 38.5], [42.8, 9.4, 38.8], ...FAJA, [59, 12.7, 45.55], [60.3, 11, 45.9], [59.8, 9.3, 46.25], [57.6, 8.9, 46.55], [54.4, 9.8, 46.9], [50.6, 10.4, 47.2], [48.2, 8.9, 47.3], [46.7, 6.7, 47.5]]),
+    ...de('luz', [[43.8, 4.8, 48.6, 'puente'], [40, 4.0, 50, 'puente'], [36.6, 4.0, 51.1, 'puente']]), ...de('tela', [[33.2, 4.5, 52.3], [30.9, 5.4, 53.2], [28.2, 6.6, 54.1], [25.4, 7.2, 54.9], [23.1, 6.1, 55.6], [22.2, 4.3, 56.2], [23.5, 3, 56.7], [25.6, 3.5, 57.3], [27.8, 3.1, 57.9], [28.7, 1.8, 58.3], [28, 0.6, 58.5]]),
   ];
   return {
-    ocultos: [[213, 247.5]], // la manga y la cadena bajo la máscara: «Tú» las cruza caminando y ningún saldo lo deja ahí
+    ocultos: [[214, 248.6]], // la manga y la cadena bajo la máscara: «Tú» las cruza caminando y ningún saldo lo deja ahí
     losas: [], alza: 0.12, talud: 1.5, suyo: { solido: todo, CUELGA, pisos: [...SALE, ...SUBE].map(([x, z, y, , q]) => [x, z, y, q]), cuerpo: todo, piel: cuerpo, tela, verde, tunica, cara, manos, broches, cadena, hebilla, hierro, cuero, trono, capa, radio, enCabeza, alMundo, mascaraDe, lisa, capuchaDe, AGUJAS, BROCHES, CX, CZ },
     claros: [[27, 24, 24, 1.5], [27, 42, 9, 1]],
     suelo(x, z, hoy) { const r = radio(x, z), c = r < 82 ? capa(x, z) - 3.4 * paso(56, 50, r) - 0.02 : -9; return max(-suave(-hoy, -9, 2.4), c < 15 ? c : 11); },
     ruta: [...SALE, ...SUBE], ancho: (y) => (y < 14.2 ? 1.36 : mezcla(1, 0.8, tope(y / 58))),
-    rellanos: { cabana: [28, 13.8, 4, 2.2, 1.4], torre: [52.4, 7, 3.2, 1, 1.3], cumbre: [25.6, 1, 3.2, 0.8, 1.3], osos: [13.4, -1, 3, 0.8, 1.4], poza: [26.2, 55.8, 3.2, 1.6, 1.2] },
-    piso: { torre: 47.1, cumbre: 58, osos: 41.6 }, sueltos: ['torre', 'cumbre', 'osos'],
+    rellanos: { cabana: [27, 8.4, 1.6, 0.6, 1.4], torre: [52.4, 7, 3.2, 1, 1.3], cumbre: [26, 0.2, 3.2, 0.8, 1.3], osos: [13.4, -1, 3, 0.8, 1.4], poza: [26.2, 55.8, 3.2, 1.6, 1.2] },
+    piso: { cabana: 23.75, torre: 47.1, cumbre: 58.5, osos: 41.6 }, sueltos: ['cabana', 'torre', 'cumbre', 'osos'],
     rioAlto: [[27, 29], [26.8, 33], [26.8, 38], [26.6, 43], [26.4, 47], [26.4, 50.4]].map(([x, z]) => [x, z, capa(x, z) + 0.35]),
     rioBajo: [[26.5, 58.4], [27.4, 60.6], [29.2, 62.6], [29.9, 67], [30.7, 71.1], [31.8, 75.4], [32.8, 80.4], [32.2, 85.8], [31.9, 91.1], [32.4, 93.7]],
   };
