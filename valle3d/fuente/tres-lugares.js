@@ -61,7 +61,7 @@ export const dentroDe = (x, z) => { const m = z < -20, dx = x - BX, dz = z - BZ,
  */
 export const ATAJO = {
   trampa: [PUESTOS.trampilla[0], PUESTOS.trampilla[2]], frente: [24.6, 15.2, 0.12], hoyo: ['chiquitin', 'camisita', 'guia'], bajan: ['camisita', 'chiquitin', 'guia'], suben: ['camisita', 'chiquitin', 'guia'], saltan: ['guia', 'camisita', 'chiquitin'],
-  dentro: enBodega(-1.9), puerta: [enBodega(0.6, -0.45), enBodega(4.2, -0.62)], salen: { camisita: [-13.5, 60, 0.35], chiquitin: [-15.7, 57.4, 0.35], guia: [...enBodega(5, 1.7), -0.05] },
+  dentro: enBodega(-1.9), puerta: [enBodega(0.6, -0.45), enBodega(4.2, -0.62)], salen: { camisita: [-13.5, 60, 0.35], chiquitin: [-15.7, 57.4, 0.35], guia: [...enBodega(5, 1.7), -0.05] }, aUnLado: [-11, 60.2],
 };
 /** Por la otra puerta, a la playa: `dentro` y `puerta`, como en el atajo; `adentro`, los segundos que tardan en cruzar la montaña por debajo; `via`, por la arena, entre la vía del tren y el agua. */
 export const MAR = { dentro: enPostigo(-1.3), puerta: [enPostigo(0.6), enPostigo(3)], adentro: 16, via: [[-29.6, -49.6], [-31.6, -52.2], [-36.4, -52.8], [-44.4, -55], [-51, -58], [-58, -59]] };
@@ -82,8 +82,13 @@ const CAMINOS = [
   ['patio', 'calle', [-18, 78.5], [-18.5, 78], [-20, 78.5], [-20.5, 79], [-21.5, 78], [-23, 75]], ['calle', 'cartero', [-40.6, 72.9]],
   ['cartero', 'callejon'], ['callejon', 'calle', [-38.5, 82]], ['callejon', 'comen', [-37.7, 88.6], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
   ['comen', 'arranque', [-35.4, 100.8], [-32, 103.6], [-26.5, 104.7], [-21.8, 104.2]], ['comen', 'siesta', [-35.4, 100.8]], ['siesta', 'paquete', [-30.6, 104.9]], ['paquete', 'arranque', [-22.4, 106.9], [-20, 106.3]], ['puestoFruta', 'arranque', [-23.6, 103], [-20.6, 103.7]],
-  ['callejon', 'bodega', [-33.6, 87], [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'callejon'], ['detras', 'patio', [-17, 85]],
+  ['callejon', 'bodega', [-33.6, 87], [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'bodega', [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'callejon'], ['detras', 'patio', [-17, 85]], ['detras', 'comen', [-36, 88.4], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
 ];
+/** (542) Mientras hay circo, la pista queda en medio del prado: a la laguna se va, y se vuelve, por delante. */
+const CON_CIRCO = [...CAMINOS.filter(([a, b]) => a !== 'milpa' && b !== 'milpa'), ['prado', 'pesca', [4.4, 108], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]]];
+let circo = false;
+/** Si estos días hay circo en el prado. */
+export const conCirco = (si = circo) => (circo = Boolean(si));
 const mide = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
 /** El camino más corto de un sitio a otro, por los cruces. */
 function porCruces(de, a) {
@@ -92,7 +97,7 @@ function porCruces(de, a) {
     const k = [...faltan].filter((x) => listo[x]).sort((x, y) => listo[x][0] - listo[y][0])[0], [n, P] = listo[k];
     if (k === a) return P;
     faltan.delete(k);
-    for (const [x, y, ...via] of CAMINOS) for (const [p, q, l] of [[x, y, via], [y, x, [...via].reverse()]]) {
+    for (const [x, y, ...via] of circo ? CON_CIRCO : CAMINOS) for (const [p, q, l] of [[x, y, via], [y, x, [...via].reverse()]]) {
       if (p !== k) continue;
       const Q = [...P, ...l, CRUCES[q]], largo = n + mide([CRUCES[p], ...l, CRUCES[q]]);
       if (!listo[q] || largo < listo[q][0]) listo[q] = [largo, Q];

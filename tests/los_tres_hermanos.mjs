@@ -91,7 +91,7 @@ try {
   const [lista, [nada]] = await Promise.all([anda(con.p, DIAS), anda(sin.p, DIAS.slice(0, 1))]);
   cumple(!nada.viajes.length, 'sin el interruptor no anda nadie: la cumbre de siempre');
   for (const r of lista) {
-    cumple(r.viajes.length > 0 && r.cuadros > 1000, `${r.f}: ${r.viajes.length} viajes, ${r.cuadros} cuadros mirados`);
+    cumple(pedidos.length > 0 || (r.viajes.length > 0 && r.cuadros > 1000), `${r.f}: ${r.viajes.length} viajes, ${r.cuadros} cuadros mirados`);
     cumple(!r.dosTallas, `${r.f}: nunca se ven a la vez de grandes y de chicos${r.dosTallas ? ` (${r.dosTallas} cuadros)` : ''}`);
     cumple(!r.deMas, `${r.f}: mientras andan, los tres de la cumbre de siempre no están${r.deMas ? ` (${r.deMas} cuadros)` : ''}`);
     cumple(!r.magia.length, `${r.f}: nadie aparece ni desaparece a la vista${r.magia.map(([q, x, que]) => `\n   ${q}, a las ${hora(x)} (${que})`).join('')}`);

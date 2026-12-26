@@ -16,6 +16,8 @@ const RATOS = [
   ['gato', 15, 16.8, CORRIENTE],
   ['atardecer', 17, 18.4, [...CORRIENTE, 'pupusas', 'ss-silencio']],
 ];
+/** Los que son la segunda mitad de otro: la última carta es de las que repartieron, y la siesta es la de después de comer. Si ese día no hubo lo primero, los vecinos están en medio y no hay a qué ir. @type {Record<string, string>} */
+const SIGUE_A = { libreria: 'cartero', siesta: 'comen' };
 const MOJA = /^(llovizna|lluvia|aguacero)$/;
 /** El día antes. @param {string} f */
 const ayer = (f) => new Date(Date.parse(`${f}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
@@ -33,7 +35,8 @@ export function ratosDe(C, f, hoy = {}) {
   const tarde = desvelo(C, ayer(f), f), vela = desvelo(C, f, new Date(Date.parse(`${f}T12:00:00Z`) + 864e5).toISOString().slice(0, 10)), l = /** @type {[string, number, number][]} */ ([]);
   if (tarde) l.push(['descansan', 0, tarde], ['duermen', tarde, tarde + 0.4]);
   l.push(['despiertan', tarde ? tarde + 0.4 : 0, 7.05]);
-  const salen = /** @type {[string, number, number][]} */ (RATOS.filter(([, a, b, momentos]) => cabe(a, b, momentos)).map(([r, a, b]) => [r, a, b])), moja = mojado(15) || mojado(16.2);
+  const caben = RATOS.filter(([, a, b, momentos]) => cabe(a, b, momentos)), hay = new Set(caben.map(([r]) => r)),
+    salen = /** @type {[string, number, number][]} */ (caben.filter(([r]) => !SIGUE_A[r] || hay.has(SIGUE_A[r])).map(([r, a, b]) => [r, a, b])), moja = mojado(15) || mojado(16.2);
   for (const r of /** @type {[string, number, number][]} */ ([...salen, ...(moja ? [['cuento', 15.4, 16.7]] : []), vela ? ['descansan', 20.5, 24] : moja ? ['duermen', 20.5, 24] : ['cuento', 19.5, 20.5]])) {
     // Lo que sobra entre un rato y otro, sentados en su manta.
     const antes = l[l.length - 1], junto = /^(cuento|duermen|descansan)$/.test(r[0]), a = /^(cuento|descansan)$/.test(antes[0]) ? antes[2] : antes[2] + 0.35, b = junto ? r[1] : r[1] - 0.35;
