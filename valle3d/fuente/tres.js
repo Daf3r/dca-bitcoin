@@ -195,6 +195,12 @@ export function tres({ alCambiar, viejos, vecino }) {
   /** El plan, con «Tú» en el metro `tu`. */
   const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = null; plan = planDelDia(corte?.de === JSON.stringify(hoy.ratos) ? corte.ratos : hoy.ratos, tu, lejos); };
   const ADELANTE = 5;
+  /** Corriendo a su casa: a cuánto van, a cuánto llegan a la escalera y a cuánto la suben, en metros por segundo; y lo que se separan para no rozarse en ella. */
+  const CORREN = { va: 16, llega: 2.4, casa: 6, aparte: 4.6 };
+  /** ¿«Tú» va a pasar de su escalera mientras lo saludan? Más arriba no caben los cuatro. */
+  const pasaDeLargo = (antes, sube) => antes.guia > 0 && !separa(sube) && sube + antes.guia > BAJADA - 4;
+  /** Cuánto les falta para meterse por su escalera, si «Tú» va por el metro `tu`. */
+  const faltaParaCasa = (tu, lejos) => ARRIBA() - CORREN.aparte - tu - lejos.camisita;
   function sigueATu(tu, sube, dt, salta) {
     const van = plan.viajes.find(([, , r]) => r === 'saludan'), vuelven = van && plan.viajes[plan.viajes.indexOf(van) + 1], ahi = van && seg >= van[1] && seg < (vuelven?.[0] ?? 0) - 1, ocupados = van && seg > van[0] - 2 && seg < (vuelven?.[1] ?? 0);
     const para = abs(tu - tuAntes) < 1e-4;
@@ -207,20 +213,34 @@ export function tres({ alCambiar, viejos, vecino }) {
     if (!ahi) return;
     const antes = planLejos ?? separa(planTu);
     if (!antes) return;
-    // Va a pasar de su escalera, y más arriba no caben los cuatro: suben corriendo delante de él, se meten por ella y lo saludan desde su nieve.
-    const huyen = corrido?.lejos.casa || (antes.guia > 0 && !separa(sube) && sube + antes.guia > BAJADA - 4);
+    // Va a pasar de su escalera: suben corriendo delante de él, se meten por ella y lo saludan desde su nieve.
+    const huyen = corrido?.lejos.casa || pasaDeLargo(antes, sube);
     // Donde ya no caben sin taparse, siguen a la distancia que llevaban.
     let lejos = separa(sube);
-    if (huyen || !lejos || lejos.guia * antes.guia < 0) lejos = antes;
+    if (!lejos || lejos.guia * antes.guia < 0) lejos = antes;
     corrido ??= { va: planTu, v: 0, lejos: { ...antes }, pasos: { camisita: { v: 0, d: 0, va: 0 }, guia: { v: 0, d: 0, va: 0 } } };
-    if (huyen) corrido.lejos.casa = 3;
+    if (huyen) {
+      // A su paso, sin esperar a que «Tú» los alcance, y frenando al llegar.
+      corrido.lejos.casa = CORREN.casa;
+      const falta = faltaParaCasa(corrido.va, corrido.lejos), v = min(CORREN.va, Math.sqrt(CORREN.llega ** 2 + 44 * max(0, falta))), e = corrido.pasos;
+      corrido.v += tope(v - corrido.v, -90 * dt, 26 * dt);
+      const anduvo = min(corrido.v * dt, max(0, falta)), antes1 = corrido.lejos.guia;
+      corrido.va += anduvo;
+      // El guía entra primero, y el de la camisita llega ya detrás de él aunque saliera de más lejos.
+      corrido.de ??= { falta: max(0.1, falta), hueco: antes1 - corrido.lejos.camisita };
+      const w = tope((falta - anduvo) / corrido.de.falta);
+      corrido.lejos.guia = corrido.lejos.camisita + mezcla(CORREN.aparte, corrido.de.hueco, w) + 2.2 * sin(PI * w); // en las curvas se juntan: ahí le saca más
+      if (dt) { e.camisita.v = anduvo / dt; e.guia.v = max(0, anduvo + corrido.lejos.guia - antes1) / dt; }
+      for (const q of ['camisita', 'guia']) e[q].d += e[q].v * dt;
+      if (falta < 0.05) { corte = { de: JSON.stringify(hoy.ratos), ratos: alaCasa(hoy.ratos, seg) }; replantea(corrido.va, { ...corrido.lejos }); }
+      return;
+    }
     // Van un poco adelante de él mientras sube, para que nunca los alcance.
     const quiere = tope((tu + tope(sube - tu, -ADELANTE, ADELANTE) - corrido.va) * 8, -70, 70), va = corrido.v += tope(quiere - corrido.v, -90 * dt, 90 * dt);
     corrido.va += va * dt;
     // Cada uno se acomoda, a su paso, a la distancia que toca más arriba: arranca y frena poco a poco.
     let faltan = 0;
     for (const q of ['camisita', 'guia']) {
-      if (huyen) corrido.lejos[q] = min(corrido.lejos[q], ARRIBA() - (q === 'guia' ? 0 : 3) - corrido.va);
       const f = lejos[q] - corrido.lejos[q], e = corrido.pasos[q], suave = 1 - exp(-dt * 5);
       e.va += (tope(f * 1.6, -2.6, 2.6) - e.va) * suave;
       corrido.lejos[q] += e.va * dt;
@@ -228,12 +248,18 @@ export function tres({ alCambiar, viejos, vecino }) {
       e.d += abs(va + e.va) * dt;
       faltan = max(faltan, abs(f), abs(e.v) * 0.3);
     }
-    if (huyen) {
-      if ((para && abs(tu - corrido.va) < 0.3) || corrido.va + corrido.lejos.camisita > ARRIBA() - 3.1) { corte = { de: JSON.stringify(hoy.ratos), ratos: alaCasa(hoy.ratos, seg) }; replantea(corrido.va, { ...corrido.lejos }); }
-    } else if (para && faltan < 0.02 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
+    if (para && faltan < 0.02 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
   }
   return {
     grupo: G, todos,
+    /** Cuántos segundos tiene que tardar «Tú» en subir del metro `de` al `a` para que alcancen a meterse en su casa antes de que él pase. 0, si no le estorban. */
+    alMenos(de, a) {
+      const van = plan?.viajes.find(([, , r]) => r === 'saludan'), vuelven = van && plan.viajes[plan.viajes.indexOf(van) + 1], lejos = mandan && van && seg >= van[1] && seg < (vuelven?.[0] ?? 0) - 1 ? planLejos ?? separa(planTu) : null;
+      if (!lejos || !pasaDeLargo(lejos, a)) return 0;
+      // Lo que corren, lo que frenan y la escalera; y a qué parte de su camino va él cuando le quedan seis metros para llegar a ella.
+      const tardan = 1.1 + max(0, faltaParaCasa(de, lejos)) / CORREN.va + 1.7, k = tope((BAJADA - 6 - de) / (a - de), 0.05, 0.98), u = k < 0.5 ? Math.sqrt(k / 2) : 1 - Math.sqrt((1 - k) / 2);
+      return min(12, tardan / u);
+    },
     /** Si hoy mandan ellos: entonces los tres de siempre no se ven. */
     get activo() { return mandan; },
     /** Lo sembrado que estorba. */

@@ -1,7 +1,7 @@
 // (673) El día de los tres hermanos: de qué hora a qué hora hace cada quien cada cosa y cómo va de una a otra. Aquí no se dibuja nada. Todo es una cuenta del reloj: para un segundo del día da dónde está cada
 // uno, de qué talla y qué hace, así que todos los aparatos ven lo mismo. Salen a tiempo para llegar, en fila y dejando aire entre uno y otro.
 import { gira, paseo } from './camina.js';
-import { ATAJO, cabeLibreria, caminoDe, CARTA, dentroDe, DIA, enPuerta, HOMBROS, llegada, MAR, NIDO, pisoAbajo, RATOS, RODEOS, rutaACamino, saludar, TALLA } from './tres-lugares.js';
+import { ATAJO, cabeLibreria, caminoDe, CARTA, cuestaArriba, dentroDe, DIA, enPuerta, HOMBROS, llegada, MAR, NIDO, pisoAbajo, RATOS, RODEOS, rutaACamino, saludar, TALLA } from './tres-lugares.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, hypot, max, min, sin } = Math;
@@ -135,7 +135,9 @@ export function viaje(de, a, tu, lejos) {
   // De vuelta del camino: arriba, el guía se pone de espaldas y el chiquitín se baja.
   if (A.en) {
     const f = enFila(['guia', 'camisita'], 'arriba', (q) => [andaCamino(0, q === 'guia' ? HOMBROS.guia : casa.camisita, A.en[q], q === 'guia' ? HOMBROS.guia[2] : casa.camisita[2], true, lejos?.casa)]), g = f.l.guia[0], e = f.espera.guia;
-    g.de = A.estan.guia; f.l.camisita[0].de = A.estan.camisita;
+    // Los que venían corriendo ya van de cara a la cuesta: no se voltean a verlo.
+    const viene = (q) => (lejos?.casa ? [...A.estan[q].slice(0, 2), cuestaArriba(A.en[q], lejos.casa)] : A.estan[q]);
+    g.de = viene('guia'); f.l.camisita[0].de = viene('camisita');
     f.l.chiquitin = [{ clase: 'monta', t0: 0, t1: g.t1, talla: 'arriba' }, { clase: 'trepa', t0: g.t1, t1: g.t1 + TREPA, talla: 'arriba', de: HOMBROS.chiquitin, vuelve: true }];
     f.espera.chiquitin = e;
     etapa(f, 0, 'arriba');
