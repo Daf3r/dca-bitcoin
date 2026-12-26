@@ -2,6 +2,7 @@
 // El pueblo es el de hoy, tal cual: lo que le falta está dicho en LA-MONTANA.md.
 import { readFileSync } from 'node:fs';
 import { LUGARES } from './volcan-lugares.mjs';
+import { orillaDelVolcan } from './volcan-orilla.mjs';
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
 /** La tierra del volcán: por fuera, rojiza y poca; por dentro (`a`), la pared pintada en capas, con el musgo y los helechos que cuelgan donde baja el agua. */
 const TIERRA_ROJA = (dentro) => ({
@@ -179,6 +180,8 @@ export const volcanes = (V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, T
   if (!process.env.PUEBLO_DE_HOY) for (const k of 'abc') for (const [f, l] of Object.entries(PUEBLO(cambia, lee))) V[`m-volcan-${k}`][f] = [...(V[`m-volcan-${k}`][f] ?? []), ...l];
   // Los sitios del Modo ambiental, ya con el diseño de este mapa: solo en la que se escogió. Con `SITIOS_DE_HOY=1`, sin ellos.
   if (!process.env.SITIOS_DE_HOY) for (const [f, l] of Object.entries(LUGARES({ cambia, entre, lee }))) V['m-volcan-c'][f] = [...(V['m-volcan-c'][f] ?? []), ...l];
+  // La orilla: los ocho lugares del paseo. Con `ORILLA_DE_HOY=1`, los de hoy.
+  if (!process.env.ORILLA_DE_HOY) for (const [f, l] of Object.entries(orillaDelVolcan({ pares: (l) => (t) => l.reduce((q, [de, a]) => cambia(q, de, a), t), entre, cambia, lee }))) V['m-volcan-c'][f] = [...(V['m-volcan-c'][f] ?? []), ...l];
   // Lo chico no se dibuja otra vez para la sombra. Con `SOMBRA_DE_HOY=1`, como hoy.
   if (!process.env.SOMBRA_DE_HOY) for (const [f, l] of Object.entries(SOMBRA_LIGERA)) V['m-volcan-c'][f] = [...(V['m-volcan-c'][f] ?? []), ...l];
 };
