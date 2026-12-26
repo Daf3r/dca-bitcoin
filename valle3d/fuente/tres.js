@@ -8,7 +8,7 @@ import { TOMA as V } from './gestos.js';
 import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
-import { ANDAN, ARRIBA, BAJADA, conCirco, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
@@ -165,6 +165,18 @@ export function tres({ alCambiar, viejos, vecino }) {
     const nieve = g.sacude !== undefined ? u : g.talla === 'abajo' && g.clase === 'anda' && sig?.sacude !== undefined ? -1 : null;
     return { h: H, p, g, L, nieve };
   }
+  /** (681) Sentados en la manta, cuando alguien sube a mirar con ellos se corren de un brinquito, y al irse vuelven a su sitio. Regresan antes de que les toque otra cosa. `si`: hay quien los acompaña. */
+  const DURA = 0.42, corridos = { guia: 0, camisita: 0, chiquitin: 0 };
+  function hazSitio(o, { p, g }, si, dt, salta) {
+    const [sale, x, z, mira] = A_UN_LADO[o.quien], junto = g.rato === 'descansan' && g.t1 - g.t0 > 12, va = si && junto && seg > g.t0 + 2.5 && seg < g.t1 - 4, fin = sale + DURA;
+    const v = corridos[o.quien] = salta ? (va ? fin : 0) : va ? min(fin, corridos[o.quien] + dt * 0.8) : max(0, min(corridos[o.quien], DURA + sale) - dt * 0.8);
+    const f = tope((v - sale) / DURA), w = paso(0.16, 0.84, f);
+    if (!junto || !f) return 0;
+    p.x = mezcla(p.x, x, w); p.z = mezcla(p.z, z, w); p.ry = mezcla(p.ry, mira, w);
+    if (f === 1) return 0;
+    p.y += 0.55 * sin(PI * w);
+    return 0.05 * (paso(0, 0.14, f) - paso(0.14, 0.3, f) + paso(0.7, 0.86, f) - paso(0.86, 1, f));
+  }
   // ── La fiesta de una meta ──
   /** Cuánto celebran, de 0 a 1, y desde cuándo. La fiesta dura de 6 a 24 segundos: no les da tiempo de volver a su nieve, y la celebran donde estén. */
   let alegria = 0, brincan = -1;
@@ -291,8 +303,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       alCambiar?.(G);
       return true;
     },
-    /** @param {number} t el reloj de la escena @param {{ s: number, tu?: number, sube?: number, fiesta?: boolean, cohetes?: boolean, cede?: boolean, llueve?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `tu`, por qué metro va «Tú», y `sube`, hasta cuál va a subir; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas); `llueve`, si hace falta el paraguas */
-    mueve(t, { s, tu = 0, sube = tu, fiesta = false, cohetes = false, cede = false, llueve = false, deUna, mira, quieto: calma, ojo }) {
+    /** @param {number} t el reloj de la escena @param {{ s: number, tu?: number, sube?: number, fiesta?: boolean, cohetes?: boolean, cede?: boolean, llueve?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `tu`, por qué metro va «Tú», y `sube`, hasta cuál va a subir; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas); `llueve`, si hace falta el paraguas; `sube1`, si alguien subió a sentarse con ellos */
+    mueve(t, { s, tu = 0, sube = tu, fiesta = false, cohetes = false, cede = false, llueve = false, sube1 = false, deUna, mira, quieto: calma, ojo }) {
       const era = mandan;
       mandan = Boolean(plan) && !cede;
       G.visible = Boolean(plan);
@@ -327,7 +339,8 @@ export function tres({ alCambiar, viejos, vecino }) {
         const { h: H, p, g, L } = x;
         if (g.rato && RATOS[g.rato].cosas) cosas ??= RATOS[g.rato].cosas(seg - g.c0, g.dura);
         o.alto = L;
-        o.obj.scale.setScalar(L / 100);
+        const encoge = hazSitio(o, x, sube1, dt, salta), e = L / 100;
+        o.obj.scale.set(e * (1 + encoge * 0.6), e * (1 - encoge), e * (1 + encoge * 0.6));
         o.obj.position.set(p.x, p.y, p.z);
         o.obj.rotation.set(0, p.ry, p.rz ?? 0);
         if (alegria > 0) celebra(o, H, g, t, fiesta);
@@ -379,6 +392,12 @@ export function tres({ alCambiar, viejos, vecino }) {
     get carta() { return mandan ? plan.carta : null; },
     /** (677) Cuándo es hoy cada rato, para los vecinos que lo pasan con ellos: { c0: en qué segundo empieza, dura }. */
     get ratos() { return mandan ? plan.ratos : {}; },
+    /** (681) En qué andan los tres ahora: `rato`, a qué van o qué hacen; `van`, si todavía van de camino; `fuera`, si no están en su nieve; `mira`, el rato que se ve desde fuera: al irse a otro lado, primero el que dejan. `null` si hoy no andan. */
+    get anda() {
+      if (!mandan) return null;
+      const l = plan.viajes, i = l.findLastIndex(([a]) => a <= seg), rato = l[i]?.[2] ?? 'despiertan', van = i >= 0 && seg < l[i][1], mira = van && i > 0 && seg < l[i][0] + (l[i][1] - l[i][0]) * 0.35 ? l[i - 1][2] : rato, sale = (r) => RATOS[r].talla === 'abajo' || r === 'saludan';
+      return { rato, van, fuera: sale(rato), mira: sale(mira) ? mira : '' };
+    },
     /** Los viajes de hoy: [cuándo sale el primero, cuándo llega el último, a qué]. */
     get viajes() { return plan?.viajes ?? []; },
   };

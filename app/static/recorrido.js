@@ -7,7 +7,7 @@ import { quienEsQuien } from './ositos-familia.js';
 import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
 import { cartelConCine } from './cine-del-valle.js';
 import { aLaCasa, alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
-import { cartelDeArriba } from './arriba-3d.js';
+import { cartelDeArriba, cartelDeLosTres, cumbreSola, seOyeDesde } from './arriba-3d.js';
 import { cartelDeLaCueva } from './cueva-3d.js';
 import { maquetaDelRecorrido } from './maqueta-3d.js';
 import { cartelDePlaya } from './playa-3d.js';
@@ -48,7 +48,7 @@ const LUGARES = [
     const p = rutaCercana().paradas[0];
     return [vozLibro() ? 'Aquí vamos' : 'Aquí vas', p ? `${entero(R.sats)} sats. La próxima parada es ${textoMeta(p.m)}, y ya tiene su carpa.` : `${entero(R.sats)} sats en el camino.`];
   }],
-  ['cumbre', 'Cumbre', () => valle.suena.estrellas ? GEMINIDAS : [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.']],
+  ['cumbre', 'Cumbre', () => valle.suena.estrellas ? GEMINIDAS : [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, cumbreSola(valle.hermanos) || 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.']],
   ['cueva', 'Cueva', cartelDeLaCueva],
   ['milpa', 'Milpa', cartelDeMilpa],
   ['laguna', 'Laguna', () => cartelDeLaguna(valle.suena.pesca, valle.momento)],
@@ -59,7 +59,9 @@ const LUGARES = [
 ];
 
 /** (553) Sentado en la cumbre: no tiene botón en la barra, se llega desde el cartel de la cumbre o tocándola. @type {typeof LUGARES[number]} */
-const ARRIBA = ['arriba', '', () => cartelDeArriba(valle.suena)];
+const ARRIBA = ['arriba', '', () => cartelDeArriba({ ...valle.suena, tres: valle.hermanos })];
+/** (681) Donde andan los tres hermanos cuando salen de su nieve: se llega tocando «Cumbre» otra vez o desde su cartel. @type {typeof LUGARES[number]} */
+const ELLOS = ['tres', '', () => cartelDeLosTres(valle.hermanos)];
 
 const ventana = document.createElement('dialog');
 ventana.id = 'd-recorrido';
@@ -102,7 +104,8 @@ function enFila(/** @type {HTMLElement} */ fila) {
 }
 /** El cartel cambia si cambia lo que pasa: la hora sigue corriendo mientras se mira. */
 function cuenta() {
-  const lugar = [...LUGARES, ARRIBA].find(([k]) => k === ventana.dataset.lugar);
+  if (valle && ventana.dataset.lugar === 'tres' && !valle.hermanos?.mira) marca('cumbre'); // (681) ya volvieron a su nieve, y la cámara con ellos
+  const lugar = [...LUGARES, ARRIBA, ELLOS].find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
   // (606) Mientras se pesca, el cartel es suyo y no se rehace.
   if (pesca.activa) { if (dicho !== 'pesca') { dicho = 'pesca'; cartel.replaceChildren(pesca.hoja); } return; }
@@ -147,7 +150,18 @@ function cuenta() {
     b.addEventListener('click', () => { calla(); aLaCasa(); });
     texto.append(b);
   }
-  if (lugar[0] === 'cumbre' || lugar === ARRIBA) {
+  // (681) Si los tres andan fuera, desde la cumbre se va con ellos; y de ahí, a la cumbre.
+  if (lugar === ELLOS || (lugar[0] === 'cumbre' && valle.hermanos?.mira)) {
+    const aqui = lugar === ELLOS, lleva = (/** @type {string} */ que, /** @type {string} */ k) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: que });
+      b.dataset.paso = k;
+      b.addEventListener('click', () => ir(k));
+      return b;
+    }, fila = document.createElement('div');
+    fila.className = 'rv-pie';
+    fila.append(...(aqui ? [lleva('Volver a la cumbre', 'cumbre')] : [lleva('Ir con ellos', 'tres'), lleva('Sentarse aquí', 'arriba')]));
+    texto.append(fila);
+  } else if (lugar[0] === 'cumbre' || lugar === ARRIBA) {
     const a = lugar === ARRIBA, b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: a ? 'Verla de frente' : valle.suena.estrellas ? 'Subir a mirar' : valle.suena.cumbre ? 'Ver la que sigue' : 'Sentarse con ellos' });
     b.dataset.paso = 'cima';
     b.addEventListener('click', () => ir(a ? 'cumbre' : 'arriba'));
@@ -193,13 +207,14 @@ function ir(k, letrero = -1) {
 }
 function marca(k) {
   ventana.dataset.lugar = k;
-  const suyo = k === 'arriba' ? 'cumbre' : k;
+  const suyo = k === 'arriba' || k === 'tres' ? 'cumbre' : k;
   for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === suyo));
   // En el teléfono la barra se desliza: el elegido, al centro.
   const b = botones.find((q) => q.dataset.lugar === suyo);
   barra.scrollTo({ left: b.offsetLeft - (barra.clientWidth - b.offsetWidth) / 2, behavior: reducido() ? 'instant' : 'smooth' });
 }
-for (const b of botones) b.addEventListener('click', () => ir(b.dataset.lugar));
+// (681) «Cumbre» lleva a la cumbre; si ya se está ahí y los tres andan fuera, a donde estén.
+for (const b of botones) b.addEventListener('click', () => ir(b.dataset.lugar === 'cumbre' && ventana.dataset.lugar === 'cumbre' && valle?.hermanos?.mira ? 'tres' : b.dataset.lugar));
 barra.addEventListener('keydown', (e) => {
   const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key], i = botones.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
   if (!paso || i < 0) return;
@@ -231,7 +246,7 @@ mini.addEventListener('click', async () => {
   mini.hidden = true;
 });
 // (465) El mismo altavoz del Modo ambiental: apagado hasta que se toca, y otra vez al salir o al dejar la página.
-const altavoz = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-sonido')), sonido = sonidoValle(() => (valle ? { lugar: ventana.dataset.lugar, momento: valle.momento, ...valle.suena } : {}));
+const altavoz = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-sonido')), sonido = sonidoValle(() => (valle ? { lugar: ventana.dataset.lugar === 'tres' ? seOyeDesde(valle.hermanos) : ventana.dataset.lugar, momento: valle.momento, ...valle.suena } : {}));
 // (601) La rockola: suena por el mismo altavoz, y calla con él.
 const rocola = rockolaDelRecorrido({ valle: () => valle, sonido, altavoz: (si) => altavoz.setAttribute('aria-pressed', String(si)), pinta: () => { dicho = ''; cuenta(); } });
 const pesca = pescaDelRecorrido({ ventana, valle: () => valle, sonido, pinta: () => { dicho = ''; cuenta(); } }); // (606)

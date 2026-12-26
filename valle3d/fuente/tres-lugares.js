@@ -222,6 +222,14 @@ export const bocado = (c, dura, n) => { const [w] = vuelta(c, n, dura), k = w < 
  * Lo que se hace en cada rato. `talla`: de qué tamaño van; `fila`: en qué orden llegan; `estan`: el sitio de cada uno, [x, z, hacia dónde mira]; `asiento`: si se sienta, dónde, [x, y, z]; `hace(c, dura)`: su gesto en
  * el segundo `c`; `cosas(c, dura)`: lo que se mueve con ellos. Todo sale del reloj.
  */
+/** (681) Desde dónde se les mira en cada rato, con la cámara de frente: [de dónde, a dónde, cuánto abarca]. El saludo se mira donde esté «Tú», y en su manta, desde la vista de la cumbre. @type {Record<string, [number[], number[], number]>} */
+export const MIRAS = {
+  pesca: [[40, 6.6, 114], [42.7, 2.7, 95.4], 27], escuela: [[17, 12.5, 104], [16.5, 8.6, 79], 22], cartero: [[-41, 17, 92], [-41.5, 3.8, 72], 28], libreria: [[-17, 7.5, 124], [-16.6, 3.6, 100], 22],
+  comen: [[-33.7, 8.6, 127], [-33.7, 3.7, 103], 26], siesta: [[-31.5, 9, 130], [-31.5, 3.4, 104], 27], gato: [[22, 13, 100], [22.6, 8.8, 75], 24], atardecer: [[-75, 7, -73], [-65.3, 4.7, -60], 31],
+};
+/** (681) Cuando alguien sube a sentarse con ellos, en la manta se corren de un brinquito para que se vean los tres: [cuándo despega, dónde cae (x, z), hacia dónde mira]. @type {Record<string, [number, number, number, number]>} */
+export const A_UN_LADO = { chiquitin: [0, 25.5, 16.1, -0.62], camisita: [0.35, 20.4, 15.9, -0.55], guia: [0.8, 21.9, 11.7, -0.45] };
+
 export const RATOS = {
   // Arriba, en su nieve: el guía atrás y los chicos delante.
   arriba: {

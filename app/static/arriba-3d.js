@@ -1,11 +1,44 @@
 // (553) Sentarse en la cumbre con los tres a mirar el valle: lo que dice el cartel, según la hora. Vale para el recorrido y para el Modo ambiental, así
 // que no habla del saldo ni de quién mira.
 
-/** @param {{ h?: number, estrellas?: boolean, cumbre?: boolean }} d la hora, si los tres bajaron al prado a contar estrellas (532) y si hoy se llegó a la
- * cumbre (555) @returns {[string, string]} */
-export function cartelDeArriba({ h = window.libroCielo.hora(), estrellas = false, cumbre = false } = {}) {
+/** (681) Los tres hermanos cuando salen de su nieve: [qué andan haciendo, dicho desde la cumbre; el título de su cartel; lo que pasa; desde dónde se oye].
+ * @type {Record<string, [string, string, string, string]>} */
+const ANDAN = {
+  saludan: ['salieron al camino a saludar', 'Una visita en el camino', 'Salieron a saludar, y el chiquitín va en hombros del guía para que lo vean primero.', 'tu'],
+  pesca: ['andan en el muelle', 'En el muelle', 'El de la camisita cuenta de qué tamaño era el pescado. El guía no le cree.', 'laguna'],
+  escuela: ['andan en la escuela', '¿Cuánto creció?', 'El guía marca al chiquitín en la puerta de la escuela. El de la camisita se mide solo.', 'escuela'],
+  cartero: ['andan entregando cartas', 'Una carta por entregar', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'plaza'],
+  libreria: ['andan entregando la última carta', 'La última carta', 'Era para la maestra, que se la lee a los tres delante de su librería.', 'plaza'],
+  comen: ['están almorzando en la plaza', 'El almuerzo en la plaza', 'Hay pupusas, y la panadera les guardó pan.', 'plaza'],
+  siesta: ['están en la plaza con la abuela', 'Una siesta con la abuela', 'El chiquitín se le durmió encima. Los otros dos no tienen sueño.', 'plaza'],
+  gato: ['andan buscando al gato', '¿Y el gato?', 'Lo buscan por todos lados menos arriba. El chiquitín ya lo vio, y nadie le hace caso.', 'escuela'],
+  atardecer: ['se fueron a ver el atardecer', 'El atardecer', 'Se sentaron a ver cómo se va el sol, con el chiquitín en hombros del guía.', 'playa'],
+  ronda: ['andan de ronda con el guardia', 'La ronda del castillo', 'Van detrás del guardia. El chiquitín lleva una escoba por lanza y marcha con más ganas que nadie.', 'cumbre'],
+  castillo: ['están en la puerta del castillo', 'El rey de la corona de papel', 'Manda el de la camisita, el guía le hace una reverencia y el chiquitín cuida la puerta con su escoba.', 'cumbre'],
+  cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
+};
+/** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string } | null | undefined} Tres en qué andan ahora (montar.js: `hermanos`) */
+/** Lo que se dice en la cumbre cuando no están; vacío si están. @param {Tres} q */
+export const cumbreSola = (q) => (!q?.mira ? '' : q.van ? (q.fuera ? 'Los tres van de camino y dejaron la manta tendida.' : 'La manta está tendida: los tres ya vienen de regreso.') : `Los tres ${ANDAN[q.rato][0]} y dejaron la manta tendida.`);
+/** El cartel de donde andan los tres. @param {Tres} q @returns {[string, string]} */
+export function cartelDeLosTres(q) {
+  if (!q?.mira) return ['De vuelta en la cumbre', 'Los tres ya están en su manta.'];
+  if (q.van) return q.fuera ? ['Van de camino', 'El guía, el de la camisita y el chiquitín, uno detrás de otro.'] : ['Ya se van a su nieve', 'Suben por su atajo, uno detrás de otro.'];
+  const [, titulo, linea] = ANDAN[q.rato];
+  return [titulo, linea];
+}
+/** Desde qué lugar se oye el valle mirándolos a ellos. @param {Tres} q */
+export function seOyeDesde(q) {
+  const donde = ANDAN[q?.mira ?? '']?.[3] ?? 'cumbre';
+  return document.documentElement.dataset.mundo === 'reino' && (donde === 'escuela' || donde === 'playa') ? 'cumbre' : donde; // ahí, el gato y el atardecer son en la calle del castillo
+}
+
+/** @param {{ h?: number, estrellas?: boolean, cumbre?: boolean, tres?: Tres }} d la hora, si los tres bajaron al prado a contar estrellas (532), si hoy se
+ * llegó a la cumbre (555) y en qué andan los tres (681) @returns {[string, string]} */
+export function cartelDeArriba({ h = window.libroCielo.hora(), estrellas = false, cumbre = false, tres = null } = {}) {
   if (cumbre) return ['La montaña que sigue', 'Hoy se llegó a la cumbre y se abrieron las nubes: ahí está, más alta que esta. Su camino todavía no tiene ni un farol.'];
   const linea = estrellas ? 'Esta noche los tres bajaron al prado a contar estrellas y dejaron el sitio libre.'
+    : tres?.mira ? cumbreSola(tres).replace('la manta tendida', 'el sitio libre')
     : h >= 22 || h < 4.5 ? 'El pueblo duerme. Al otro lado del lago, el último tren y la montaña que sigue.'
     : h < 7 ? 'Amanece sobre el pueblo, el cafetal y el lago.'
     : h < 17 ? 'Abajo, el pueblo y el cafetal; enfrente, la montaña que sigue. Las nubes la destapan conforme se sube esta.'

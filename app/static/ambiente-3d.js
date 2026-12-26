@@ -1,7 +1,7 @@
 // (453) El Modo ambiental con el valle en 3D: la misma pantalla de visitas, a toda la ventana y sin una sola cifra. La cámara pasea despacio por
 // el valle, según lo que pasa en él (465, director-camara.js), y un cartel cuenta qué se ve. No importa el libro: el caminante sube con las horas del día, no con el saldo.
 import { CAMBIAN, cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza, conPizarra, desdeLasDoce, diaDelValle, GEMINIDAS, hiloDelDetalle, HORA } from './dia-3d.js';
-import { cartelDeArriba } from './arriba-3d.js';
+import { cartelDeArriba, cartelDeLosTres, cumbreSola, seOyeDesde } from './arriba-3d.js';
 import { cartelDeMaqueta, fundido, TECLAS } from './maqueta-3d.js';
 import { cartelDePlaya } from './playa-3d.js';
 import { planoSiguiente } from './director-camara.js';
@@ -22,7 +22,7 @@ const LUGARES = {
 const PEDIDO = new URLSearchParams(location.search), ALTO = Number(PEDIDO.get('alto'));
 const alli = () => (ALTO > 0 && ALTO <= 1 && cielo.dia() === PEDIDO.get('dia') ? ALTO : 0);
 const alturaDeHoy = () => alli() || alturaDelDia(cielo.hora());
-const A_MANO = ['plaza', 'escuela', 'tu', 'cumbre', 'arriba', 'milpa', 'laguna', 'playa', 'tren', 'gira', 'maqueta', 'portada'];
+const A_MANO = ['plaza', 'escuela', 'tu', 'tres', 'cumbre', 'arriba', 'milpa', 'laguna', 'playa', 'tren', 'gira', 'maqueta', 'portada'];
 
 /** Hasta dónde ha subido el caminante: sale a las 5 y a las 18 llega a la torre, donde no tapa a los osos de la cumbre. Ahí se queda hasta
  * que el valle se duerme. */
@@ -36,7 +36,9 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   for (const n of [lienzo, capa]) n.setAttribute('aria-hidden', 'true');
   capa.append(dice);
   host.after(lienzo, capa, cartel);
-  let valle, dia, lugar = 'portada', dicho = '', antes = ['portada'], desde = 0, toca = 60, porContar = false, reloj = 0, tCartel = 0, tDice = 0, tSuelta = 0, quieto = false, alto = alturaDeHoy();
+  /** En qué andan los tres, para saber si el cartel ya no dice lo que pasa. */
+  const clave = (/** @type {any} */ q) => `${q?.rato} ${q?.van}`;
+  let valle, dia, lugar = 'portada', dicho = '', conQue = '', antes = ['portada'], desde = 0, toca = 60, porContar = false, reloj = 0, tCartel = 0, tDice = 0, tSuelta = 0, quieto = false, alto = alturaDeHoy();
   const fuera = () => { for (const n of [lienzo, capa, cartel, boton]) n.remove(); $('am-lente').hidden = false; if ($('am-foto')) $('am-foto').hidden = true; raiz.removeAttribute('data-tresd'); };
 
   // «Explorar el valle» aumenta el dibujo; con el 3D se va a los lugares.
@@ -45,12 +47,13 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
   /** El título y la línea de un lugar que no es la plaza. */
-  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'escuela' ? cartelDeEscuela() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento) : lugar === 'playa' ? cartelDePlaya(valle.momento, cielo.hora()) : lugar === 'arriba' ? cartelDeArriba({ h: cielo.hora(), estrellas: valle.suena.estrellas }) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
+  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'escuela' ? cartelDeEscuela() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento) : lugar === 'playa' ? cartelDePlaya(valle.momento, cielo.hora()) : lugar === 'arriba' ? cartelDeArriba({ h: cielo.hora(), estrellas: valle.suena.estrellas, tres: valle.hermanos }) : lugar === 'tres' ? cartelDeLosTres(valle.hermanos) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'cumbre' && valle.hermanos?.mira ? [LUGARES.cumbre[0], cumbreSola(valle.hermanos)] : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
   /** Lo que se ve: el momento de la plaza o el nombre del lugar. Se retira solo. */
   function cuenta() {
     const [titulo, linea] = lugar === 'plaza' ? cartelDePlaza(valle) : letrero(), caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
     clearTimeout(tCartel);
     dicho = valle.momento;
+    conQue = clave(valle.hermanos);
     h.textContent = titulo;
     p.textContent = linea;
     caja.append(h, p);
@@ -121,15 +124,20 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   /** Cada segundo, por si asoma el tren: el director dice si toca ir a otro lugar, y a cuál. */
   function paseo() {
     if (!valle || enFoto || pausado()) return;
+    // (681) La cámara va con los tres: si se fueron a otro lado, se cuenta a dónde; si volvieron a su nieve, ya está en la cumbre.
+    const andan = valle.hermanos;
+    if (lugar === 'tres' && !andan?.mira) antes[antes.length - 1] = lugar = 'cumbre';
+    if (lugar === 'tres' && !porContar && conQue !== clave(andan)) cuenta();
     const { t, tren, falta, cohetes, estrellas } = valle.suena, lleva = t - desde, { milpa, faena, azacuanes } = dia.temporada, { lluvia, arco } = dia.tiempo;
     if (porContar && lleva > 4.5) { porContar = false; cuenta(); }
-    const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa, faena, azacuanes, lluvia, arco, estrellas, cima: !estrellas }, { antes, lleva, toca });
+    const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa, faena, azacuanes, lluvia, arco, estrellas, cima: !estrellas, tres: Boolean(andan?.fuera && !andan.van) }, { antes, lleva, toca });
     if (p) ve(p.lugar, p.calma, p.segundos, true);
   }
   boton.addEventListener('click', () => {
     if (!valle) return;
     // Quien elige un lugar se queda dos minutos en él; después, sigue el paseo.
-    ve(A_MANO[(A_MANO.indexOf(lugar) + 1) % A_MANO.length], 1.8, 120);
+    const sigue = A_MANO.filter((k) => k !== 'tres' || k === lugar || valle.hermanos?.mira);
+    ve(sigue[(sigue.indexOf(lugar) + 1) % sigue.length], 1.8, 120);
     avisar(lugar === 'plaza' ? 'La plaza' : letrero()[0]);
     if (quieto) dejaVer();
   });
@@ -185,7 +193,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   return {
     destruye,
     /** Lo que se oye desde donde se mira. Con el paisaje en pausa, el tren no pasa. */
-    oye: () => ({ lugar, momento: valle.momento, ...valle.suena, ...(pausado() && { tren: null }) }),
+    oye: () => ({ lugar: lugar === 'tres' ? seOyeDesde(valle.hermanos) : lugar, momento: valle.momento, ...valle.suena, ...(pausado() && { tren: null }) }),
     paso: () => alDia(),
     get momento() { return valle.momento; },
     momentoDe: (turno, navidad) => valle.momentoDe(turno, navidad),
@@ -195,9 +203,11 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     mira(k, segundos = 120) { if (alli()) [k, segundos] = ['tu', 20]; if (lugar !== k || valle.libre) ve(k, 1.4, segundos); else { desde = valle.suena.t; toca = segundos; } },
     /** (476) El modo foto: todos quietos; se mueven la cámara y la luz. */
     foto: {
-      empieza() { enFoto = true; clearTimeout(tSuelta); valle.pausa(pausado()); valle.congela(true); },
-      acaba() { enFoto = false; valle.congela(false); valle.pasaElDia(null); valle.pausa(pausado()); ve(LUGARES[lugar] || ['plaza', 'escuela', 'arriba', 'playa'].includes(lugar) ? lugar : 'portada', 1.4, 60); alDia(true); if (quieto) dejaVer(); },
+      empieza() { enFoto = true; clearTimeout(tSuelta); valle.pausa(pausado()); valle.retiene(true); valle.congela(true); },
+      acaba() { enFoto = false; valle.retiene(false); valle.congela(false); valle.pasaElDia(null); valle.pausa(pausado()); ve(LUGARES[lugar] || ['plaza', 'escuela', 'arriba', 'playa', 'tres'].includes(lugar) ? lugar : 'portada', 1.4, 60); alDia(true); if (quieto) dejaVer(); },
       luz: (h) => valle.pasaElDia(h),
+      /** (681) Si los tres hermanos andan fuera de su nieve: entonces hay de dónde escogerlos. */
+      get andan() { return Boolean(valle.hermanos?.mira); },
       ve: (k) => { lugar = k; if (raiz.hasAttribute('data-am-maqueta')) { marcaMesa(false); fundido(lienzo, () => valle.ve(k, 0.01)); } else valle.ve(k, 0.8); },
       /** Se coge la cámara: desde aquí se mueve libre. */
       suelta: () => { if (!valle.libre) valle.suelta(); },
