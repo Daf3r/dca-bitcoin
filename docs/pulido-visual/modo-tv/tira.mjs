@@ -49,9 +49,12 @@ for (const q of i === undefined ? todo : [todo[+i]]) {
   if (info?.mide) { console.log(q.n, JSON.stringify(info.mide)); await t.cierra(); continue; }
   if (info) console.log(q.n, JSON.stringify(Object.fromEntries(Object.entries(info).map(([k, x]) => [k, +(x - info.sale).toFixed(1)]))));
   const base = info ? info.sale : 0;
+  let dicho, desde = 0;
   for (const s of q.cuadros ?? [0]) {
     // Un nombre en lugar de un número: «llega+0.5», «cuelga-1», «va+3», «fin».
-    const en = typeof s === 'number' ? s : (() => { const [, k, d = '0'] = s.match(/^([a-z]+)([+-][\d.]+)?$/); return info[k] - base + Number(d); })();
+    // Y { turno, mas }: lo que dice el letrero y cuánto hace que empezó a decirlo.
+    if (s.turno && s.turno !== dicho) desde = await t.p.evaluate(([k]) => { window.muestra(k); return window.__prado.reloj - window.cero; }, [(dicho = s.turno)]);
+    const en = s.turno ? desde + s.mas : typeof s === 'number' ? s : (() => { const [, k, d = '0'] = s.match(/^([a-z]+)([+-][\d.]+)?$/); return info[k] - base + Number(d); })();
     const d = await t.p.evaluate(([en, tele]) => { window.pintaHasta(en); return tele ? '' : document.querySelector('canvas.valle-3d').toDataURL('image/png'); }, [en, q.tele]);
     const ruta = `${dir}/${q.n}-${String(q.cuadros.indexOf(s)).padStart(2, '0')}.png`;
     if (q.tele) {

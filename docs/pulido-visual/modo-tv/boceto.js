@@ -79,10 +79,19 @@ export async function pon(version, css) {
       fecha: [[`${dia} ${mes}`.trim(), 'n']],
     };
     window.turnos = Object.keys(TURNOS);
-    const prado = window.__prado;
-    prado?.fijo(hora.hora, hora.sufijo, precio);
-    window.muestra = (k, _ms, { gira = true } = {}) => { raiz.toggleAttribute('data-rotula', k === 'falta'); window.grande?.('', 1); return TURNOS[k] && prado?.dice(TURNOS[k], gira); };
-    window.visita = () => prado?.visita(() => window.muestra('compra'));
+    // Sin el valle en 3D («Esenciales», «Ninguno» o un aparato sin tarjeta), el letrero es la foto de la misma pieza con las letras de la página encima.
+    const prado = window.__prado ?? (() => {
+      const gira = el('p', 'p-gira'), tabla = el('div', 'p-letrero', el('p', 'p-hora', b(hora.hora), el('small', '', hora.sufijo)), el('p', 'p-precio', el('i', '', 'B'), b(precio)), gira);
+      caja.append(tabla);
+      return { fijo() {}, dice(partes, anima) {
+        const pon = () => { gira.replaceChildren(...partes.map(([x, n]) => (n ? b(x) : el('small', '', x)))); gira.style.removeProperty('font-size'); const k = (gira.clientWidth * 0.965) / gira.scrollWidth; if (gira.scrollWidth > gira.clientWidth) gira.style.fontSize = `${k * parseFloat(getComputedStyle(gira).fontSize)}px`; };
+        if (!anima || raiz.dataset.efectos === 'ninguno') return pon();
+        gira.animate([{ transform: 'none' }, { transform: 'scaleY(0)' }], { duration: 320, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished.then(() => { pon(); gira.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.1,.5,.3,1)' }); });
+      } };
+    })();
+    prado.fijo(hora.hora, hora.sufijo, precio);
+    window.muestra = (k, _ms, { gira = true } = {}) => { raiz.toggleAttribute('data-rotula', k === 'falta'); window.grande?.('', 1); return TURNOS[k] && prado.dice(TURNOS[k], gira); };
+    window.visita = () => prado.visita?.(() => window.muestra('compra'));
     window.reposa = (si, ms = 900) => suave(bloque, { opacity: si ? 0 : 1 }, { opacity: si ? 1 : 0 }, ms);
   }
   if (version === 'c' || version === 'd' || version === 'p') {

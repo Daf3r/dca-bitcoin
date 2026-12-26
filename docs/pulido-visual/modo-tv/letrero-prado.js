@@ -3,7 +3,7 @@
 // se vuelve. Un modelo y dos pieles: lo que cambia de un mapa a otro está en PIEL y en nada más.
 import * as T from 'three';
 import { hoja } from './animales.js';
-import { conGente, entre, mapa, paseo, ruta, suelo } from './camina.js';
+import { conGente, entre, gira as voltea, mapa, paseo, ruta, suelo } from './camina.js';
 import { sobre } from './letrero.js';
 import { LAMPARAS, mate } from './materiales.js';
 import { hojasMate } from './pueblo.js';
@@ -15,7 +15,7 @@ const REINO = MUNDO_TV === 'reino', M = Math, BRICOLAGE = 'Bricolage, "Bricolage
 const POSTE = 7.9, HORA = [-4, 7.3, 3.2, 1.8], PRECIO = [3.75, 7.7, 3.2, 1.8], VUELTA = [0, 15.1, 1.27, 1.8];
 /** Los claros donde cabe: el de siempre, a la derecha de la plaza; y el otro, para los días en que el primero está ocupado (la fogata). */
 export const CLAROS = { a: [-2.5, 122.3], b: [13.6, 122.3] };
-const GANCHO = [-POSTE - 0.5, 2.62, 0.1], CARTA = [1.12, 0.78];
+const GANCHO = [-POSTE - 0.98, 2.62, 0.12], CARTA = [1.12, 0.78];
 const FIERRO = '#2f3540', CREMA = '#fff3dc', ORO = REINO ? '#e2ad45' : '#ffd27a';
 
 /** La piel de cada mapa. Un mapa nuevo solo escribe la suya: postes, remate, tabla fija y tabla que gira, en las medidas que le dan. */
@@ -117,8 +117,10 @@ function alPie(x0, z0, y0) {
 }
 
 /** Con la patita de ese lado, por debajo de la carta: delante del pecho al andar, y al colgarla, a un lado. */
-const LLEVA = { en: [18, 28.5, 37], dedos: [-0.15, 0.25, 0.95], palma: [0, 1, 0.1], polo: [36, 20, 6] }, CUELGA = { en: [43, 49, 22], dedos: [0.45, 0.2, 0.85], palma: [0, 1, 0.05], polo: [40, 24, 0] };
+const LLEVA = { en: [18, 28.5, 37], dedos: [-0.15, 0.25, 0.95], palma: [0, 1, 0.1], polo: [36, 20, 6] }, CUELGA = { en: [47, 49, 23], dedos: [0.45, 0.2, 0.85], palma: [0, 1, 0.05], polo: [40, 24, 0] };
 
+/** Lo que tarda en darse la vuelta para irse, antes del primer paso. */
+const VUELVE = 1.05;
 export function letreroDelPrado({ e, osos }) {
   const G = new T.Group(), madera = mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*.4;' }), m = new Modelo();
   for (const s of [-1, 1]) PIEL.poste(m, s * POSTE);
@@ -127,7 +129,7 @@ export function letreroDelPrado({ e, osos }) {
   PIEL.fija(m, PRECIO);
   // El eje de la que gira y el gancho de la carta.
   for (const s of [-1, 1]) m.cil(0.07, 0.07, 0.4, FIERRO, { x: s * (POSTE - 0.35), y: VUELTA[2], rz: M.PI / 2, n: 8 });
-  m.cil(0.05, 0.05, 0.62, FIERRO, { x: GANCHO[0] + 0.2, y: GANCHO[1] + 0.1, z: GANCHO[2], rz: M.PI / 2, n: 8 }).tubo([[GANCHO[0] - 0.1, GANCHO[1] + 0.1, GANCHO[2]], [GANCHO[0] - 0.14, GANCHO[1] - 0.02, GANCHO[2]], [GANCHO[0], GANCHO[1] - 0.06, GANCHO[2] + 0.02]], 0.035, FIERRO, { n: 6 });
+  m.cil(0.05, 0.05, 1, FIERRO, { x: GANCHO[0] + 0.42, y: GANCHO[1] + 0.1, z: GANCHO[2], rz: M.PI / 2, n: 8 }).tubo([[GANCHO[0] - 0.1, GANCHO[1] + 0.1, GANCHO[2]], [GANCHO[0] - 0.14, GANCHO[1] - 0.02, GANCHO[2]], [GANCHO[0], GANCHO[1] - 0.06, GANCHO[2] + 0.02]], 0.035, FIERRO, { n: 6 });
   const marco = new T.Mesh(m.geometria(), madera), giro = new T.Group(), tabla = new Modelo(), caras = [0, 1].map(() => letras(VUELTA[1] - 0.8, VUELTA[3] - 0.1)), hora = letras(HORA[1] - 0.3, HORA[3] - 0.1), precio = letras(PRECIO[1] - 0.3, PRECIO[3] - 0.1);
   PIEL.gira(tabla, VUELTA[1], VUELTA[3]);
   const tm = new T.Mesh(tabla.geometria(), madera);
@@ -156,13 +158,13 @@ export function letreroDelPrado({ e, osos }) {
     LAMPARAS[14].set(x, y + 3.4, z + 2.4, 9);
   };
   planta();
-  const gancho = () => new T.Vector3(en[0] + GANCHO[0], en[1] + GANCHO[1] - CARTA[1] / 2, en[2] + GANCHO[2] + 0.08);
+  const gancho = () => new T.Vector3(en[0] + GANCHO[0], en[1] + GANCHO[1] - CARTA[1] / 2, en[2] + GANCHO[2] + 0.12);
 
   const s = osos.todos.find((q) => q.quien === 'cartero'), ancla = new T.Object3D();
   s.da(1, ancla, LLEVA);
   /** Todo lo de una visita, con el reloj del valle: a qué hora sale, llega, cuelga, saluda y se va. */
   const sale = (alColgar) => {
-    const [x, , z] = en, S = [x + GANCHO[0] - 1.66, z + 0.05], de = [s.obj.position.x, s.obj.position.z], gente = osos.todos.filter((q) => q !== s && q.obj.visible && q.obj.position.x < -14 && q.obj.position.z < 116).map((q) => [q.obj.position.x, q.obj.position.z, 2.3]);
+    const [x, , z] = en, S = [x + GANCHO[0] - 1.86, z + 0.05], de = [s.obj.position.x, s.obj.position.z], gente = osos.todos.filter((q) => q !== s && q.obj.visible && q.obj.position.x < -14 && q.obj.position.z < 116).map((q) => [q.obj.position.x, q.obj.position.z, 2.3]);
     const prado = [[-14.7, 106.5], [-14.2, 110], [-14.1, 114.5], [-13.9, 118.6], S], PUERTA = [-16.3, 104.9], ida = paseo([...ruta(conGente(mapa(), gente), de, PUERTA), ...prado], 2.1);
     v = { T0: t, S, ida, prado, gente, PUERTA, alColgar };
     v.llega = t + 0.7 + ida.dura;
@@ -170,12 +172,12 @@ export function letreroDelPrado({ e, osos }) {
     v.va = v.cuelga + 9;
     const p = s.obj.position.clone(), r = s.obj.rotation.y;
     // Dónde lo tendrá su guion cuando vuelva: allá va.
-    s.hace(v.va + 0.7 + ida.dura, s);
+    s.hace(v.va + VUELVE + ida.dura, s);
     const a = [s.obj.position.x, s.obj.position.z];
     s.obj.position.copy(p);
     s.obj.rotation.y = r;
     v.vuelta = paseo([S, ...prado.slice(0, 4).reverse(), ...ruta(conGente(mapa(), gente), PUERTA, a)], 2.1);
-    v.fin = v.va + 0.7 + v.vuelta.dura;
+    v.fin = v.va + VUELVE + v.vuelta.dura;
     v.suyo = s.suelto.scale.x;
     v.otras = [11, 12].flatMap((k) => s.huesos[k].children.filter((o) => o.isGroup && o !== ancla.parent)); // lo que su escena le tenga en las manos
     s.suple = visita;
@@ -194,9 +196,13 @@ export function letreroDelPrado({ e, osos }) {
       s.obj.position.set(v.S[0], suelo(...v.S), v.S[1]);
       s.obj.rotation.set(0, mezcla(v.ida.en(v.ida.dura)[2], 0.34, mira) * (1 - 0.6 * hola) + 0.3 * lee, 0);
       h = { manos: [null, k2 < 1 ? carga : null], gira: 0.42 * mira + 0.5 * lee, baja: 0.12 * mira, cielo: 0.12 * hola, saluda: hola, brazo: -1, mece: 0.35 * M.sin(u * 1.7) * (1 - mira) };
-    } else h = { ...camina(v.vuelta.en(u - v.va - 0.7)), manos: [null, null], gira: 0 };
+    } else {
+      const w = u - v.va, k = paso(0, 1.25, w);
+      h = { ...camina(v.vuelta.en(w - VUELVE)), manos: [null, null], gira: -0.5 * paso(0, 0.35, w) * (1 - paso(0.5, 1.25, w)) };
+      if (k < 1) s.obj.rotation.y = voltea(0.34, s.obj.rotation.y, k, -1);
+    }
     if (u > v.fin - 0.7) va = 1 - paso(v.fin - 0.7, v.fin, u);
-    if (va < 1) { const p = s.obj.position, r = s.obj.rotation.y; p.lerpVectors(p0, p.clone(), va); s.obj.rotation.y = va < 0.5 ? r0 : r; h = entre(h0, h, va); }
+    if (va < 1) { const p = s.obj.position, r = s.obj.rotation.y; p.lerpVectors(p0, p.clone(), va); s.obj.rotation.y = voltea(r0, r, va); h = entre(h0, h, va); }
     if (u >= v.cuelga && !v.colgo) { v.colgo = true; v.alColgar?.(); }
     return h;
   }
@@ -239,7 +245,7 @@ export function letreroDelPrado({ e, osos }) {
       viro = t;
       return f;
     },
-    visita: sale, planta,
+    visita: sale, planta, grupo: G,
     get estado() { return v && { sale: v.T0, llega: v.llega, cuelga: v.cuelga, va: v.va, fin: v.fin }; },
     get reloj() { return t; },
     ve(si) { G.visible = si; },
