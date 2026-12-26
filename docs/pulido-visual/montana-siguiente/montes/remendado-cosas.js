@@ -49,6 +49,23 @@ const DEL_REMENDADO = {
     }
     return malla(m);
   },
+  /** El martillo: cabeza cuadrada de cantos matados y mango corto de cuero. Se agarra por el mango (el origen) y la cabeza queda arriba. */
+  martilloR(brilla = 0) {
+    const m = new Modelo(), { metal, luz } = Modelo, H = metal('#4f5861', '#828c96', '#b3bcc4', '#f4f7f9'), HO = metal('#3d454d', '#69727b', '#939da6', '#dfe5e9');
+    m.en({ y: 19.6 }, () => {
+      const f = new T.Shape(), a = 8.2, c = 3; // el canto matado, como un ocho lados
+      for (const [k, [x, y]] of [[-a + c, -a], [a - c, -a], [a, -a + c], [a, a - c], [a - c, a], [-a + c, a], [-a, a - c], [-a, -a + c]].entries()) f[k ? 'lineTo' : 'moveTo'](x, y);
+      f.closePath();
+      m.placa(f, 22, H, { bisel: 1.3, x: -11, ry: Math.PI / 2 });
+      for (const l of [-1, 1]) m.bloque(1.6, 11.4, 11.4, HO, { x: 12.6 * l, r: 0.8 }).torno([[8.4, -0.9], [9.8, -0.5], [9.8, 0.5], [8.4, 0.9]], HO, { x: 7.6 * l, rz: Math.PI / 2, n: 8, ry: 0 });
+      if (brilla) for (const l of [-1, 1]) m.tubo([[-4, 0, 10.2 * l], [-1.4, 3, 10.2 * l], [0.8, -2.2, 10.2 * l], [4, 1.4, 10.2 * l]], 0.7, luz('#bfe9ff', 2.2), { n: 6, tramos: 12 });
+    });
+    m.cil(3.1, 3.1, 3, HO, { y: 10, n: 14 }).cil(2.5, 2.6, 22, '#5a3820', { y: 0, n: 14 });
+    for (let i = 0; i < 9; i++) m.torno([[2.3, -0.9], [3.15, -0.5], [3.15, 0.5], [2.3, 0.9]], i % 2 ? '#7a5230' : '#6a4526', { y: 7.6 - i * 2.2, rz: 0.12, n: 12 });
+    m.torno([[0, -2.4], [2.6, -2], [3.6, 0], [2.8, 1.6], [0, 1.8]], HO, { y: -12, n: 14 });
+    m.tubo([[0, -14, 0], [3.6, -17.4, 0.6], [2.6, -23, 1], [-2.6, -23, 1], [-3.6, -17.4, 0.6], [0, -14, 0]], 0.62, '#5a3820', { n: 6, tramos: 22 });
+    return malla(m);
+  },
   /** El café del rey: la taza de la casa, y una pajilla que le cabe entre las barras. */
   cafeR(paja = 1) {
     const m = new Modelo();
