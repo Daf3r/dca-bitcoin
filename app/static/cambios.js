@@ -16,8 +16,8 @@ export const CAMBIOS = [
     items: [
       'Ya puedes escoger el mapa que se ve en este aparato: está en «Tu cuenta», en Apariencia.',
       'Hay uno nuevo, el reino de la montaña, con sus murallas, sus torres y su camino de piedra.',
-      'Al cambiar de mapa cambian el pueblo, la orilla y las fotos de toda la app.',
-      'El valle de siempre sigue ahí, y vuelves cuando quieras.',
+      'Con él cambian el pueblo, la orilla y todas las fotos. El valle de siempre sigue ahí.',
+      'Al volver de la película o de la tele, el río ya no llega cortado a la laguna.',
     ],
   },
   {
