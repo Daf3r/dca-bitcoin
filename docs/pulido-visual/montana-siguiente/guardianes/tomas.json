@@ -1,0 +1,460 @@
+[
+{
+"nombre": "dia-monitor",
+"an": 1920,
+"al": 980,
+"rec": [
+0.55,
+0,
+1,
+0.55
+],
+"antes": 9
+},
+{
+"nombre": "dia-telefono",
+"an": 390,
+"al": 844,
+"k": 2,
+"margen": [
+262,
+118
+],
+"rec": [
+0.1,
+0.245,
+1,
+0.56
+]
+},
+{
+"nombre": "vuelta-aros",
+"ligero": false,
+"an": 520,
+"al": 440,
+"cam": {
+"p": [
+50,
+36,
+52
+],
+"o": [
+66,
+37.4,
+2
+],
+"fov": 21
+},
+"doce": 43680,
+"antes": 2.4,
+"n": 12,
+"cada": 0.4,
+"col": 6
+},
+{
+"nombre": "vuelven-aros",
+"ligero": false,
+"an": 520,
+"al": 440,
+"cam": {
+"p": [
+50,
+36,
+52
+],
+"o": [
+66,
+37.4,
+2
+],
+"fov": 21
+},
+"doce": 43680,
+"antes": 17.2,
+"n": 12,
+"cada": 0.4,
+"col": 6
+},
+{
+"nombre": "metal",
+"ligero": false,
+"an": 420,
+"al": 420,
+"cam": {
+"p": [
+62,
+32,
+46
+],
+"o": [
+76.4,
+29.5,
+2
+],
+"fov": 17
+},
+"doce": 43680,
+"antes": 0.6,
+"n": 12,
+"cada": 0.8,
+"col": 6
+},
+{
+"nombre": "sol",
+"ligero": false,
+"an": 420,
+"al": 420,
+"cam": {
+"p": [
+36,
+57,
+44
+],
+"o": [
+45,
+62.6,
+-8
+],
+"fov": 17
+},
+"doce": 43680,
+"antes": 0.6,
+"n": 12,
+"cada": 0.8,
+"col": 6
+},
+{
+"nombre": "descansa-metal",
+"ligero": false,
+"an": 420,
+"al": 400,
+"cam": {
+"p": [
+62,
+32,
+46
+],
+"o": [
+76.4,
+29.5,
+2
+],
+"fov": 14
+},
+"doce": 48600,
+"antes": 0.05,
+"n": 12,
+"cada": 0.3,
+"col": 6
+},
+{
+"nombre": "descansa-sol",
+"ligero": false,
+"an": 420,
+"al": 400,
+"cam": {
+"p": [
+38,
+57,
+44
+],
+"o": [
+44,
+62.5,
+-8
+],
+"fov": 15
+},
+"doce": 49800,
+"antes": 0.05,
+"n": 12,
+"cada": 0.3,
+"col": 6
+},
+{
+"nombre": "compra",
+"an": 1300,
+"al": 664,
+"ligero": false,
+"rec": [
+0.62,
+0,
+1,
+0.56
+],
+"doce": 43692,
+"antes": 1,
+"n": 12,
+"cada": 0.5,
+"col": 4,
+"compra": 0
+},
+{
+"nombre": "meta",
+"an": 1300,
+"al": 664,
+"ligero": false,
+"rec": [
+0.62,
+0,
+1,
+0.56
+],
+"doce": 43680,
+"antes": 0.1,
+"n": 12,
+"cada": 1.2,
+"col": 4,
+"dia": {
+"meta": {
+"m": 100000000
+}
+}
+},
+{
+"nombre": "anochece",
+"an": 1300,
+"al": 664,
+"ligero": false,
+"noche": true,
+"rec": [
+0.62,
+0,
+1,
+0.6
+],
+"doce": 79199,
+"antes": 1,
+"n": 8,
+"cada": 0.7,
+"col": 4
+},
+{
+"nombre": "amanece",
+"an": 1300,
+"al": 664,
+"ligero": false,
+"noche": true,
+"rec": [
+0.62,
+0,
+1,
+0.6
+],
+"doce": 16199,
+"antes": 1,
+"n": 8,
+"cada": 1,
+"col": 4
+},
+{
+"nombre": "santo",
+"an": 1920,
+"al": 980,
+"rec": [
+0.55,
+0,
+1,
+0.55
+],
+"dia": {
+"gala": "calla",
+"hoy": "2027-03-25"
+},
+"antes": 9
+},
+{
+"nombre": "guardia-1",
+"an": 1300,
+"al": 664,
+"noche": true,
+"rec": [
+0.6,
+0,
+1,
+0.56
+],
+"doce": 3612,
+"antes": 9,
+"dia": {
+"hoy": "2026-12-25"
+}
+},
+{
+"nombre": "guardia-2",
+"an": 1300,
+"al": 664,
+"noche": true,
+"rec": [
+0.6,
+0,
+1,
+0.56
+],
+"doce": 3612,
+"antes": 9,
+"dia": {
+"hoy": "2026-12-26"
+}
+},
+{
+"nombre": "guardia-3",
+"an": 1300,
+"al": 664,
+"noche": true,
+"rec": [
+0.6,
+0,
+1,
+0.56
+],
+"doce": 3612,
+"antes": 9,
+"dia": {
+"hoy": "2026-12-27"
+}
+},
+{
+"nombre": "esenciales",
+"an": 1300,
+"al": 664,
+"rec": [
+0.6,
+0,
+1,
+0.56
+],
+"efectos": "esenciales",
+"antes": 9
+},
+{
+"nombre": "ninguno",
+"an": 1300,
+"al": 664,
+"rec": [
+0.6,
+0,
+1,
+0.56
+],
+"efectos": "ninguno",
+"antes": 9
+},
+{
+"nombre": "una hora de día",
+"an": 300,
+"al": 300,
+"mide": true,
+"dura": 3600,
+"doce": 46800,
+"antes": 1
+},
+{
+"nombre": "compra, los tres",
+"an": 300,
+"al": 300,
+"mide": true,
+"dura": 14,
+"doce": 43692,
+"antes": 1,
+"compra": true
+},
+{
+"nombre": "compra, descansa el de los aros",
+"an": 300,
+"al": 300,
+"mide": true,
+"dura": 14,
+"doce": 44000,
+"antes": 1,
+"compra": true
+},
+{
+"nombre": "compra, descansa el del metal",
+"an": 300,
+"al": 300,
+"mide": true,
+"dura": 14,
+"doce": 45100,
+"antes": 1,
+"compra": true
+},
+{
+"nombre": "compra, descansa el del sol",
+"an": 300,
+"al": 300,
+"mide": true,
+"dura": 14,
+"doce": 46300,
+"antes": 1,
+"compra": true
+},
+{
+"nombre": "meta (medida)",
+"an": 300,
+"al": 300,
+"mide": true,
+"dura": 60,
+"doce": 43680,
+"antes": 1,
+"dia": {
+"meta": {
+"m": 100000000
+}
+}
+},
+{
+"nombre": "anochece (medida)",
+"an": 300,
+"al": 300,
+"mide": true,
+"dura": 120,
+"doce": 79140,
+"antes": 8,
+"noche": true
+},
+{
+"nombre": "amanece (medida)",
+"an": 300,
+"al": 300,
+"mide": true,
+"dura": 120,
+"doce": 16140,
+"antes": 8,
+"noche": true
+},
+{
+"nombre": "Jueves Santo (medida)",
+"an": 300,
+"al": 300,
+"mide": true,
+"dura": 60,
+"doce": 43680,
+"antes": 6,
+"dia": {
+"gala": "calla",
+"hoy": "2027-03-25"
+}
+},
+{
+"nombre": "peso 1920",
+"an": 1920,
+"al": 980,
+"doce": 43692,
+"antes": 0.3,
+"pesa": true
+},
+{
+"nombre": "peso 390",
+"an": 390,
+"al": 844,
+"k": 2,
+"margen": [
+262,
+118
+],
+"doce": 43692,
+"antes": 0.3,
+"pesa": true
+}
+]

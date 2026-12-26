@@ -129,12 +129,12 @@ const COMPRA = 5.4, META = 15;
  * esta, fuera }`, el segundo del día, los segundos que lleva cada gesto, cuánto ha llegado cada uno y quién no sale.
  */
 export function guardianes() {
-  const grupo = new T.Group(), ARRIBA = new T.Vector3(0, 1, 0), L = new T.Vector3(), W = new T.Vector3(), E = new T.Vector3(), H = new T.Vector3(), C = new T.Vector3(), F = new T.Vector3(), D = new T.Vector3(), Z = new T.Vector3(), M1 = new T.Vector3(), N1 = new T.Vector3(), M = new T.Matrix4(), M2 = new T.Matrix4(), QA = new T.Quaternion(), { uToca: { value: TO }, uPalma: { value: PA }, uFuerza: { value: FU }, uGesto: { value: GE } } = GUARDA;
+  const grupo = Object.assign(new T.Group(), { name: 'guardianes' }), ARRIBA = new T.Vector3(0, 1, 0), L = new T.Vector3(), W = new T.Vector3(), E = new T.Vector3(), H = new T.Vector3(), C = new T.Vector3(), F = new T.Vector3(), D = new T.Vector3(), Z = new T.Vector3(), M1 = new T.Vector3(), N1 = new T.Vector3(), M = new T.Matrix4(), M2 = new T.Matrix4(), QA = new T.Quaternion(), { uToca: { value: TO }, uPalma: { value: PA }, uFuerza: { value: FU }, uGesto: { value: GE } } = GUARDA;
   const ellos = PUESTOS.map((q) => { const o = oso(q.quien, { alto: ALTO, fase: q.fase }); o.obj.name = `guardian-${q.quien}`; o.obj.rotation.order = 'YXZ'; o.obj.visible = false; grupo.add(o.obj); return { ...o, ...q, k: 0, mira: null }; });
   // Ninguno pide sombra al sol, que serían tres dibujos más: dos flotan y el otro está contra el cielo. La que importa, la del que lleva el sol, la pinta la capa. Y lo que ocupan, con sus aros y sus piezas.
   ellos.forEach((o) => o.obj.traverse((h) => { h.castShadow = false; if (h.isSkinnedMesh) h.boundingSphere = CABE; }));
   const luz = fuerza(); grupo.add(luz);
-  let des = 0, hAntes = null, antes = null, tCompra = -99, tMeta = -99, cal = 0, espera = 0;
+  let des = 0, hAntes = null, antes = null, tCompra = -99, tMeta = -99, cedido = 0, cal = 0, espera = 0;
   /** El segundo del día. El de la app avanza a saltos: entre uno y otro sigue el del dibujo. */
   const segundo = (t, h) => { if (h !== hAntes) { const s = h * 3600; if (hAntes === null || Math.abs(s - t - des) > 0.5) des = s - t; hAntes = h; } return t + des; };
   /** La palma de un oso, en el valle. */
@@ -154,7 +154,7 @@ export function guardianes() {
     return en.copy(C).addScaledVector(W, x).addScaledVector(E, y).sub(ojo).multiplyScalar(1 / k).add(ojo);
   }
   function mueve(t, { h = 12, dia = {}, deUna = false, tu = null, ojo = OJO, aspecto = 1.78 } = {}) {
-    const G = dia.guardia ?? {}, seg = G.seg ?? segundo(t, h), dt = antes === null ? 0 : tope(t - antes, 0, 0.2), pie = 1 - paso(0.8, 1.05, aspecto), meta = Boolean(dia.meta), luces = brilla();
+    const G = dia.guardia ?? {}, seg = G.seg ?? segundo(t, h), dt = antes === null ? 0 : tope(t - antes, 0, 1), pie = 1 - paso(0.8, 1.05, aspecto), meta = Boolean(dia.meta), luces = brilla();
     antes = t; espera = deUna ? 99 : espera + dt;
     const calla = Number(dia.gala === 'calla'); cal = deUna ? calla : tope(cal + (Math.sign(calla - cal) * dt) / 3);
     if (!meta) tMeta = -99; else if (tMeta < 0) tMeta = t;
@@ -177,13 +177,14 @@ export function guardianes() {
     });
     const carga = mezcla(1, 1.36, tope((3 - suma) / 2));
     // En el monitor «Tú» cruza el puente justo por debajo del que lleva el sol: le da paso, se corre hacia el otro mundo mientras pasa y vuelve. Depende de por dónde va «Tú», no de la hora.
-    const R = otro(ojo, pie), s = U.uTu.value / LARGO_T, cede = paso(0.882, 0.898, s) * (1 - paso(0.925, 0.945, s)) * (1 - pie);
+    const R = otro(ojo, pie), s = U.uTu.value / LARGO_T, quiereCeder = paso(0.882, 0.898, s) * (1 - paso(0.925, 0.945, s)) * (1 - pie);
+    cedido = deUna ? quiereCeder : cedido + tope(quiereCeder - cedido, -dt / 2.6, dt / 2.6); const cede = paso(0, 1, cedido);
     ellos.forEach((o, i) => {
       FU.setComponent(i, 0);
       if (!o.obj.visible) return;
       const f = o.fase, ya = o.puesto, vuelo = 1 - ya, quieta = 1 - 0.85 * cal, e = empuje(t, f) * (0.75 + 0.25 * carga) * (1 - o.desc) * vivo, q = P[o.quien], j = o.obj, ry = mezcla(o.ry[0], o.ry[1], pie);
       // Su puesto; los que flotan suben y bajan un palmo, sin prisa. Al llegar o al irse, por su curva.
-      const casa = o.p.map((v, n) => mezcla(v, o.tel[n], pie)); if (i) casa[1] += sin(t * 0.62 + f) * 0.22 * quieta; if (i === 2) { casa[0] += 10 * cede; casa[1] += 0.8 * sin(PI * cede); }
+      const casa = o.p.map((v, n) => mezcla(v, o.tel[n], pie)); if (i) casa[1] += sin(t * 0.62 + f) * 0.22 * quieta; if (i === 2) { casa[0] += 10 * cede; casa[1] += 2.2 * cede; }
       const u = suave(o.k), p = o.k < 1 ? curva([...o.llega, casa], u) : casa, x0 = j.position.x, z0 = j.position.z;
       j.position.set(...p);
       // Mira hacia donde va, se inclina un poco y, al llegar, se vuelve hacia el otro mundo.
