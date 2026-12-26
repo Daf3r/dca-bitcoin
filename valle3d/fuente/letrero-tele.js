@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { brillo, halos } from './camino.js';
 import { LAMPARAS, mate } from './materiales.js';
-import { fija, gira, HONDO, poste, remate, TONO } from './piel-letrero.js';
+import { brazo, fija, gira, HONDO, poste, remate, TONO } from './piel-letrero.js';
 import { hojasMate } from './pueblo.js';
 import { altura } from './terreno.js';
 import { Modelo, paso, semilla, tope } from './util.js';
@@ -15,8 +15,8 @@ const POSTE = 7.9, IZQUIERDA = [-3.88, 7.5, 3.2, 1.8], DERECHA = [3.88, 7.5, 3.2
 /** Los claros del prado donde cabe: el de siempre, a la derecha de la plaza; el de la laguna, para cuando el primero está ocupado (la fogata, las Gemínidas); y el de
  * la semana del circo, un paso más allá del público. Cuál toca lo dice `montar.js: tele.claro`. */
 export const CLAROS = { a: [-0.9, 128], b: [14.2, 128], c: [-2.4, 128] };
-/** El gancho de la carta y el farolito que lo alumbra, a la izquierda. */
-export const GANCHO = [-POSTE - 1.12, 2.66, 0.12];
+/** El perno del que cuelga la carta, al frente de su brazo, y el farolito que lo alumbra: a la izquierda. */
+export const PERNO = [-POSTE - 1.12, 2.8, 0.36];
 const FAROL = [-POSTE - 1.12, 4.1, 0.12];
 /** El tamaño de la letra, en metros, y lo que se corre en cada décima parte de la hora. */
 const TAM = 1.63, CORRE = [[-0.17, -0.05], [0.06, 0.07], [0.17, -0.07], [-0.11, 0.05], [0.12, 0.02], [-0.04, -0.08]];
@@ -95,13 +95,14 @@ function alPie(x0, z0, y0) {
 const vuelta = (k) => (k < 0.12 ? -0.06 * sin((k / 0.12) * PI) : paso(0.12, 0.8, k) - 0.045 * sin(tope((k - 0.8) / 0.2) * PI * 2) * (1 - tope((k - 0.8) / 0.2)));
 
 export function letreroTele() {
-  const G = new T.Group(), madera = mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*.4;' }), m = new Modelo(), tabla = new Modelo(), [gx, gy, gz] = GANCHO;
+  const G = new T.Group(), madera = mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*.4;' }), m = new Modelo(), tabla = new Modelo(), [gx, gy, gz] = PERNO;
   for (const s of [-1, 1]) poste(m, s * POSTE);
   remate(m, POSTE);
   for (const q of [IZQUIERDA, DERECHA]) fija(m, q);
-  // El eje de la que gira y el gancho de la carta.
+  // El eje de la que gira; y el brazo de la carta, con su perno: grueso, que desde el sillón se vea de qué cuelga.
   for (const s of [-1, 1]) m.cil(0.07, 0.07, 0.4, TONO.fierro, { x: s * (POSTE - 0.35), y: VUELTA[2], rz: PI / 2, n: 8 });
-  m.cil(0.05, 0.05, 1, TONO.fierro, { x: gx + 0.42, y: gy + 0.1, z: gz, rz: PI / 2, n: 8 }).tubo([[gx - 0.1, gy + 0.1, gz], [gx - 0.14, gy - 0.02, gz], [gx, gy - 0.06, gz + 0.02]], 0.035, TONO.fierro, { n: 6 });
+  brazo(m, gx - 0.42, -POSTE - 0.2, gy);
+  m.cil(0.055, 0.055, 0.34, TONO.oro, { x: gx, y: gy - 0.055, z: gz - 0.05, rx: PI / 2, n: 8 }).esfera(0.115, TONO.oro, { x: gx, y: gy - 0.04, z: gz + 0.13, n: 10 });
   gira(tabla, VUELTA[1], VUELTA[3]);
   const marco = new T.Mesh(m.geometria(), madera), giro = new T.Group(), tm = new T.Mesh(tabla.geometria(), madera), caras = [0, 1].map(() => letras(VUELTA[1] - 0.8, VUELTA[3] - 0.1)), hora = letras(IZQUIERDA[1] - 0.3, IZQUIERDA[3] - 0.1), precio = letras(IZQUIERDA[1] - 0.3, IZQUIERDA[3] - 0.1);
   giro.position.set(VUELTA[0], VUELTA[2], 0);

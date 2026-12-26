@@ -18,7 +18,7 @@ async function recorre(/** @type {string} */ mundo) {
   await p.addInitScript(appSinTarjeta);
   await p.goto(`${s.url}/?mundo=${mundo}`);
   await p.waitForSelector('html[data-tresd]', { state: 'attached' });
-  const r = await p.evaluate(async () => {
+  const r = await p.evaluate(async (/** @type {boolean} */ conDiez) => {
     const W = /** @type {any} */ (window), pide = (/** @type {string} */ q) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${q}`)) ?? '';
     const { otroDia } = await import(pide('dia-3d.js')), V = await import(W.libroEfectos.moduloDelValle(pide('paisaje-3d.js')));
     /** @type {any} */ let a;
@@ -27,12 +27,16 @@ async function recorre(/** @type {string} */ mundo) {
     let t = 0;
     const anda = (/** @type {number} */ s, dt = 0.25) => { for (let i = 0; i < s / dt; i++) { t += dt; v.cuadro({ t, dt, ver: false }); } };
     anda(5);
+    // Los diez del remendado llegan en su propio archivo: sin ellos, aquí se mediría la plaza de siempre. (665)
+    if (conDiez) for (let i = 0; i < 400 && !v.tele.gente.some((/** @type {any} */ o) => o.quien === 'armadura'); i++) { await new Promise((y) => { setTimeout(y, 25); }); anda(0.25); if (i === 1) v.ponDia({ hora: 10, deUna: true }); }
     const P = a.cam.position.constructor, en = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const q = new P(x, y, z).project(a.cam); return [(q.x + 1) * 960, (1 - q.y) * 540]; };
     // Cada rato distinto del año, una vez: lo que hay en la plaza, la Navidad, el circo, las Gemínidas y si hay función o se arma la carpa.
+    // En el remendado, además, un miércoles, un sábado y un domingo enteros, y uno de Navidad: ahí los ratos cambian con la hora.
+    const ENTEROS = new Set(['2026-12-28', '2027-02-03', '2027-02-06', '2027-02-07']);
     /** @type {Map<string, [string, number]>} */
     const ratos = new Map();
     for (let d = Date.UTC(2026, 11, 26); d < Date.UTC(2027, 11, 26); d += 864e5) for (let h = 5; h < 22; h += 0.5) {
-      const f = new Date(d).toISOString().slice(0, 10), o = otroDia(f, h), k = [o.turno, o.navidad, o.circense, o.geminidas, o.cohetes, o.visita?.anden, o.temporada?.faena].join('|');
+      const f = new Date(d).toISOString().slice(0, 10), o = otroDia(f, h), k = [o.turno, o.navidad, o.circense, o.geminidas, o.cohetes, o.visita?.anden, o.temporada?.faena, conDiez && ENTEROS.has(f) && h].join('|');
       if (!ratos.has(k)) ratos.set(k, [f, h]);
     }
     /** @type {string[]} */ const tapados = [];
@@ -60,9 +64,10 @@ async function recorre(/** @type {string} */ mundo) {
       if (claro && v.visitas.cedido !== (claro !== 'a')) estorba.push(`${f} ${h} h, claro ${claro}`);
       for (const [q, k] of peor) if (k > 0.12) tapados.push(`${q} al ${Math.round(k * 100)} % (${v.momento ?? 'sin turno'}, ${f} ${h} h, claro ${claro})`);
     }
-    return { ratos: ratos.size, van, tapados, estorba };
-  });
+    return { ratos: ratos.size, van, tapados, estorba, diez: v.tele.gente.some((/** @type {any} */ o) => o.quien === 'armadura') };
+  }, mundo === 'remiendo');
   if (DICE) console.log(JSON.stringify(r));
+  if (mundo === 'remiendo') cumple(r.diez, 'remiendo: con los diez en la plaza');
   cumple(!r.tapados.length, `${mundo}: ${r.ratos} ratos del año, ${JSON.stringify(r.van)}; ${r.tapados.length ? `tapa a ${r.tapados.slice(0, 6).join('; ')}` : 'el letrero no le tapa el cuerpo a nadie'}`);
   cumple(!r.estorba.length, `${mundo}: los animales no se quedan detrás del letrero${r.estorba.length ? `: ${r.estorba.slice(0, 4).join('; ')}` : ''}`);
   cumple(Boolean(r.van.a && r.van.b && r.van.c), `${mundo}: usa sus tres claros`);

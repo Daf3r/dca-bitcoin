@@ -3,13 +3,20 @@
 const { PI, sin } = Math, FIERRO = '#33404a', LATON = '#e9b95a', HILO = '#ffe2a6', CUERDA = '#d8b37a', PIEDRA = ['#9aa0a8', '#858c96', '#abb0b6', '#777f8a'], MADERA = ['#7a4b2f', '#6a4128'], PIZARRA = ['#3f4763', '#394059'];
 
 export const TONO = { fierro: FIERRO, oro: LATON, farol: FIERRO, pasto: ['#5fa84e', '#4f9a6c', '#8fc25a'], flor: '#b79cff', cifra: '#fff3dc', palabra: '#efe3cf' };
-export const LACRE = { borde: '#6d5abb', sello: '#2a8a60', sello2: '#41ad7d' };
+export const LACRE = { borde: '#6d5abb', sello: '#2a8a60', sello2: '#41ad7d', cinta: '#fff0cc' };
 export const HONDO = { fija: 0.16, gira: 0.14 };
 
 /** Una puntada en cruz, y una fila de puntadas derechas de un lado a otro de la junta. */
 const cruz = (m, x, y, z, r) => { for (const s of [-1, 1]) m.bloque(r * 2, 0.055, 0.05, HILO, { x, y, z, rz: s * 0.72, r: 0.02 }); };
 const remache = (m, x, y, z, r = 0.075) => m.esfera(r, LATON, { x, y, z, sz: 0.55, n: 8, m: 4 });
 
+/** El brazo de la carta: media vara de madera y media de pizarra, cosidas. */
+export function brazo(m, x0, x1, y) {
+  const c = x0 + (x1 - x0) * 0.62;
+  m.bloque(c - x0, 0.26, 0.25, '#8d5a37', { x: (x0 + c) / 2, y, z: 0.115, r: 0.05 }).bloque(x1 - c, 0.28, 0.27, PIZARRA[0], { x: (c + x1) / 2, y, z: 0.115, r: 0.05 });
+  cruz(m, c, y, 0.26, 0.12);
+  remache(m, x0 + 0.12, y, 0.235, 0.06);
+}
 export function poste(m, x) {
   const s = x > 0 ? 1 : -1, abajo = s < 0; // el de la izquierda, piedra abajo y madera arriba; el otro, al revés
   const Y = abajo ? [0.2, 2.35] : [2.55, 4.3], n = abajo ? 4 : 3;

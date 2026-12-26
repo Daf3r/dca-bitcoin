@@ -5,9 +5,14 @@ const { PI } = Math, FIERRO = '#2f3540', ORO = '#ffd27a', OSCURA = '#4c2e1e';
 /** Los colores: los hierros, los clavos, el farol que cuelga, el pasto y las flores del pie; y las letras: la cifra y las palabras. */
 export const TONO = { fierro: FIERRO, oro: ORO, farol: FIERRO, pasto: ['#5fa84e', '#76b855', '#8fc25a'], flor: '#ff8fb0', cifra: '#fff3dc', palabra: '#f0dcb8' };
 /** El sobre que cuelga el cartero: su orilla y el lacre. (683) */
-export const LACRE = { borde: '#d9752f', sello: '#b3261e', sello2: '#d8463a' };
+export const LACRE = { borde: '#d9752f', sello: '#b3261e', sello2: '#d8463a', cinta: '#fff0cc' };
 /** Cuánto sobresalen las letras de cada tabla. */
 export const HONDO = { fija: 0.14, gira: 0.125 };
+/** El brazo del que cuelga la carta: de `x0`, su punta, a `x1`, donde entra en el poste. Su frente queda en z 0.24. (683) */
+export function brazo(m, x0, x1, y) {
+  m.bloque(x1 - x0, 0.25, 0.25, '#8d5a37', { x: (x0 + x1) / 2, y, z: 0.115, r: 0.05 }).caja(0.1, 0.29, 0.29, FIERRO, { x: x0 + 0.12, y, z: 0.115 });
+  m.bloque(0.7, 0.15, 0.15, OSCURA, { x: x1 - 0.2, y: y - 0.36, z: 0.05, rz: -0.8, r: 0.04 });
+}
 export function poste(m, x) {
   m.bloque(0.5, 4.5, 0.5, [OSCURA, '#7a4b2f'], { x, y: 2.05, r: 0.08 }).bloque(0.66, 0.5, 0.66, '#5b3621', { x, y: 0.08, r: 0.1 });
   for (const y of [0.42, 2.24, 4.02]) m.caja(0.56, 0.1, 0.56, FIERRO, { x, y });

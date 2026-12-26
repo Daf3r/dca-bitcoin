@@ -1,16 +1,16 @@
-// (683) El cartero de la tele: una vez por hora trae la última compra. Sale de donde lo tenga su guion, cruza el prado, cuelga un sobre lacrado en el gancho del letrero
-// (letrero-tele.js), saluda y lee la tabla. Se va de tres cuartos por delante de la plaza hasta salir por la izquierda y vuelve a entrar por ese lado: así no da la espalda ni
+// (683) El cartero de la tele: una vez por hora trae la última compra. Sale de donde lo tenga su guion, cruza el prado, pasa la cinta de un sobre lacrado por el perno del
+// letrero (letrero-tele.js), saluda y lee la tabla. Se va de tres cuartos por delante de la plaza hasta salir por la izquierda y vuelve a entrar por ese lado: así no da la espalda ni
 // le tapa la cara a nadie. Cuándo toca lo dice la app (tv-letrero.js); aquí, si puede ir y cómo va.
 import * as T from 'three';
 import { conGente, entre, gira, mapa, paseo, ruta, suelo } from './camina.js';
-import { GANCHO } from './letrero-tele.js';
+import { PERNO } from './letrero-tele.js';
 import { mate } from './materiales.js';
 import { LACRE } from './piel-letrero.js';
 import { Modelo, mezcla, paso } from './util.js';
 
 const { exp, hypot, max, PI, sin } = Math;
-/** Lo que mide el sobre, y por dónde le cuelga la patita: al andar, delante del pecho; al colgarlo, a un lado. */
-const SOBRE = [1.36, 0.94], LLEVA = { en: [18, 26, 37], dedos: [-0.15, 0.25, 0.95], palma: [0, 1, 0.1], polo: [36, 20, 6] }, CUELGA = { en: [47, 46, 23], dedos: [0.45, 0.2, 0.85], palma: [0, 1, 0.05], polo: [40, 24, 0] };
+/** Lo que mide el sobre, lo que sube la cinta de la que cuelga, y por dónde le cuelga la patita: al andar, delante del pecho; al colgarlo, a un lado. */
+const SOBRE = [1.36, 0.94], CINTA = 0.36, LLEVA = { en: [18, 26, 37], dedos: [-0.15, 0.25, 0.95], palma: [0, 1, 0.1], polo: [36, 20, 6] }, CUELGA = { en: [45, 38, 23], dedos: [0.45, 0.2, 0.85], palma: [0, 1, 0.05], polo: [40, 24, 0] };
 /** A cuánto anda; los segundos que tarda en colgarla, en irse y en voltearse antes del primer paso; los que piensa por dónde vuelve; y hacia dónde se queda, de cara a quien mira. */
 const VEL = 2.1, COLGAR = 1.35, SE_QUEDA = 9, VUELVE = 1.05, PIENSA = 1, DE_CARA = 0.34;
 /** Por dónde deja la plaza y por dónde pasa por delante de ella; fuera de la pantalla, a la izquierda, da la vuelta y se para un momento a ver a dónde vuelve. */
@@ -25,19 +25,29 @@ function sobre([w, h]) {
   for (const l of [-1, 1]) m.bloque(0.62, 0.035, 0.02, '#dcc6a0', { x: l * w * 0.27, y: -h * 0.2, z: 0.065, rz: l * -0.62, r: 0.01 });
   m.placa(pico(w / 2 - 0.06, h / 2 - 0.06, -h * 0.17), 0.03, '#a9835c', { z: 0.06 }).placa(pico(w / 2 - 0.16, h / 2 - 0.06, -h * 0.06), 0.04, '#ffedc8', { z: 0.065 });
   m.cil(0.17, 0.17, 0.06, LACRE.sello, { y: -h * 0.1, z: 0.12, rx: PI / 2, n: 16 }).cil(0.1, 0.1, 0.07, LACRE.sello2, { y: -h * 0.1, z: 0.125, rx: PI / 2, n: 14 });
-  return m.geometria();
+  return m;
+}
+/** La cinta: sale de las dos esquinas del sobre y se junta arriba, en el perno. Aquí el cero es la orilla de arriba del sobre. */
+function cinta(m, y = 0) {
+  const a = SOBRE[0] * 0.33, l = hypot(a, CINTA + 0.06);
+  for (const s of [-1, 1]) m.bloque(0.085, l + 0.04, 0.03, LACRE.cinta, { x: (s * a) / 2, y: y + (CINTA - 0.06) / 2, z: -0.02, rz: s * Math.atan2(a, CINTA + 0.06), r: 0.012 });
+  return m;
 }
 
 /** @param {{ osos: any, letrero: any, estorbos: () => number[][], otros: (u: number) => { x: number, z: number, r: number }[], quietos: () => boolean }} valle `estorbos`: lo que la escena haya sacado a la
  * plaza; `otros`, dónde estarán en ese segundo los animales y los vecinos del barrio; `quietos`, si nadie va de una escena a otra */
 export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
-  const s = osos.todos.find((q) => q.quien === 'cartero'), ancla = new T.Object3D(), mano = new T.Vector3(), papel = mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*uFaroles*.35;' }), forma = sobre(SOBRE);
+  const s = osos.todos.find((q) => q.quien === 'cartero'), ancla = new T.Object3D(), mano = new T.Vector3(), papel = mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*uFaroles*.35;' }), forma = sobre(SOBRE).geometria(), entera = cinta(sobre(SOBRE), SOBRE[1] / 2).geometria();
   // La que trae y la que ya estaba: cuelga la de hoy encima y se queda una sola.
-  const [carta, colgada] = [0, 1].map(() => { const c = new T.Mesh(forma, papel); c.castShadow = true; c.visible = false; letrero.grupo.add(c); return c; });
+  const [carta, colgada] = [forma, entera.translate(0, -CINTA - SOBRE[1] / 2, 0)].map((q) => { const c = new T.Mesh(q, papel); c.castShadow = true; c.visible = false; letrero.grupo.add(c); return c; });
+  // En la mano, la cinta le cae por detrás; al llegar al perno se levanta y entra.
+  const lazo = new T.Mesh(cinta(new Modelo()).geometria(), papel);
+  lazo.position.set(0, SOBRE[1] / 2, 0);
+  carta.add(lazo);
   s.da(1, ancla, LLEVA);
   /** @type {any} */
   let v = null, t = 0, colgo = -99;
-  const G = [GANCHO[0], GANCHO[1] - SOBRE[1] / 2, GANCHO[2] + 0.12], sitio = () => [s.obj.position.x, s.obj.position.z];
+  const G = [PERNO[0], PERNO[1] - CINTA - SOBRE[1] / 2, PERNO[2]], sitio = () => [s.obj.position.x, s.obj.position.z];
   /** Por donde pisa: al bajar de la plaza, el escalón se reparte en un par de pasos. */
   const piso = (x, z, ry) => { const a = 0.45 * sin(ry), b = 0.45 * Math.cos(ry); return (suelo(x - a, z - b) + suelo(x - a / 2, z - b / 2) + suelo(x, z) + suelo(x + a / 2, z + b / 2) + suelo(x + a, z + b)) / 5; };
   const pasoAPaso = ([x, z, ry, d, k]) => { s.obj.position.set(x, piso(x, z, ry), z); s.obj.rotation.set(0, ry, 0); return { anda: k, zanco: d / 2 }; };
@@ -47,6 +57,8 @@ export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
     for (const [q, p, o] of antes) { q.hace(t, q); q.obj.position.copy(p); q.obj.rotation.copy(o); }
     return r;
   }
+  /** ¿Está comprando? Entonces termina primero. */
+  const trata = () => asoma([s], () => s.hace(t, s)?.trata);
   const loSuyo = (u) => asoma([s], () => { s.hace(u, s); return sitio(); });
   /** Los que están en la plaza, menos él; y dónde estará cada uno en ese segundo, con lo que hay que dejarle. */
   const ellos = () => osos.todos.filter((q) => q !== s && q.obj.visible && q.obj.position.y < 3 && q.obj.position.x < -8);
@@ -65,12 +77,12 @@ export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
       return true;
     });
   };
-  const guarda = (k) => { s.suelta(v.suyo * k); for (const i of MANOS) for (const o of s.huesos[i].children) if (o.isGroup && o !== ancla.parent && o !== s.suelto) o.scale.setScalar(max(1e-4, k)); };
+  const guarda = (k) => { s.trae = k; s.suelta(v.suyo * k); for (const i of MANOS) for (const o of s.huesos[i].children) if (o.isGroup && o !== ancla.parent && o !== s.suelto) o.scale.setScalar(max(1e-4, k)); };
 
   function sale(alColgar) {
     const q = letrero.en;
-    if (v || !q || q.claro === 'b' || !s.obj.visible || s.suple || !quietos() || s.obj.position.x > -14 || s.obj.position.y > 2.5) return false;
-    const S = [q.x + GANCHO[0] - 1.86, q.z + 0.05], ida = paseo([...ruta(conGente(mapa(estorbos()), estaran(t + 4)), sitio(), PUERTA), ...PRADO, S], VEL), llega = t + 0.7 + ida.dura, cuelga = llega + COLGAR, va = cuelga + SE_QUEDA;
+    if (v || !q || q.claro === 'b' || !s.obj.visible || s.suple || !quietos() || s.obj.position.x > -14 || s.obj.position.y > 2.5 || trata()) return false;
+    const S = [q.x + PERNO[0] - 1.86, q.z + 0.05], ida = paseo([...ruta(conGente(mapa(estorbos()), estaran(t + 4)), sitio(), PUERTA), ...PRADO, S], VEL), llega = t + 0.7 + ida.dura, cuelga = llega + COLGAR, va = cuelga + SE_QUEDA;
     if (!libre(ida, t + 0.7)) return false; // en un momento se quitan
     v = { T0: t, S, ida, llega, cuelga, va, alColgar, frente: paseo([S, ...FRENTE], VEL), vuelta: null, suyo: s.suelto.scale.x, lleva: 0 };
     v.fuera = v.piensa = va + VUELVE + v.frente.dura;
@@ -104,7 +116,7 @@ export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
     if (yaEsMucho || (entra >= u + PIENSA && libre(camino, entra))) Object.assign(v, { vuelta: camino, entra: max(entra, u + 0.1), fin: max(entra, u + 0.1) + camino.dura + 0.9 });
   }
   function visita(u) {
-    const h0 = s.hace(u, s), p0 = s.obj.position.clone(), r0 = s.obj.rotation.y, saca = paso(v.T0 + 0.1, v.T0 + 0.9, u), k1 = paso(v.llega + 0.15, v.cuelga - 0.15, u), k2 = paso(v.cuelga + 0.1, v.cuelga + 0.9, u), suyo = 1 - saca + paso(v.fin - 0.8, v.fin, u);
+    const h0 = s.hace(u, s), p0 = s.obj.position.clone(), r0 = s.obj.rotation.y, saca = paso(v.T0 + 0.1, v.T0 + 0.9, u), k1 = paso(v.llega + 0.15, v.cuelga - 0.15, u), k2 = paso(v.cuelga + 0.1, v.cuelga + 0.9, u), suyo = 1 - saca + (v.vuelta ? paso(v.fin - 0.8, v.fin, u) : 0); // mientras no sepa cuándo vuelve, `fin` no tiene fin
     v.lleva = u < v.cuelga ? saca : 0;
     guarda(suyo);
     if (u >= v.fin) { guarda(1); s.suple = null; v = null; return h0; }
@@ -141,11 +153,11 @@ export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
     /** ¿Anda por delante de la plaza? Hasta que se pierde de vista, la cámara no se va a otro lado. */
     get aLaVista() { return Boolean(v && !v.vuelta); },
     /** Los segundos de esta visita: cuándo sale, llega, cuelga, se va y acaba. Lo usan las pruebas. */
-    get horas() { return v && { sale: v.T0, llega: v.llega, cuelga: v.cuelga, va: v.va, fuera: v.fuera, fin: v.fin }; },
+    get horas() { return v && { sale: v.T0, llega: v.llega, cuelga: v.cuelga, va: v.va, fuera: v.fuera, fin: v.fin, vuelve: Boolean(v.vuelta) }; },
     /** Dónde está el sobre, y dónde la patita que lo sostiene. Lo usan las pruebas. */
     sobre: () => carta.position.clone().add(letrero.grupo.position),
     patita: (p) => ancla.getWorldPosition(p),
-    /** Después de mover a los osos: el sobre va con la patita, o se queda en el gancho. */
+    /** Después de mover a los osos: el sobre va con la patita, o se queda en su perno. */
     mueve(ahora) {
       t = ahora;
       const viene = v && !v.colgo, g = letrero.grupo.position;
@@ -154,14 +166,15 @@ export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
       if (carta.visible) {
         ancla.getWorldPosition(mano).sub(g);
         const k = paso(v.cuelga - 0.6, v.cuelga, t), ry = s.obj.rotation.y;
-        carta.position.set(mezcla(mano.x, G[0], k), mezcla(mano.y + SOBRE[1] / 2 - 0.06, G[1], k), mezcla(mano.z, G[2], k) + 0.16 * sin(PI * k));
+        carta.position.set(mezcla(mano.x, G[0], k), mezcla(mano.y + SOBRE[1] / 2 - 0.06, G[1], k), mezcla(mano.z, G[2], k) + 0.07 * sin(PI * k));
         carta.rotation.set(0, 0.3 * sin(ry) * (1 - k), 0.05 * sin(t * 6) * (t < v.llega ? 1 : 0) * (1 - k));
         carta.scale.setScalar(max(1e-4, v.lleva));
+        lazo.rotation.x = -2.75 * (1 - paso(v.cuelga - 1.15, v.cuelga - 0.35, t));
       }
       if (colgo > 0) {
         const w = t - colgo;
         colgada.visible = true;
-        colgada.position.set(...G);
+        colgada.position.set(...PERNO);
         colgada.rotation.z = w < 6 && w > 0 ? 0.1 * exp(-w * 1.5) * sin(w * 7) : 0;
       }
     },

@@ -27,6 +27,7 @@ window.visita = (animo, h) => {
   const sal = () => v.tele.reparte(() => { const h = c.sobre(); s.obj.updateMatrixWorld(true); r.colgo = +(t - t0).toFixed(1); r.mano = +h.distanceTo(c.patita(mano)).toFixed(2); });
   // La app se lo pide cada cinco segundos hasta que el camino queda libre.
   for (let i = 0; i < 24 && !(r.salio = sal()); i++) { r.espera = 5 * (i + 1); for (let k = 0; k < 50; k++) anda(0.1); }
+  r.esta = s.obj.visible && s.obj.position.x < -8 && s.obj.position.z > 90 && s.obj.position.y < 3;
   t0 = t;
   while (r.salio && c.horas && t - t0 < 170) {
     anda(0.05);
@@ -37,6 +38,9 @@ window.visita = (animo, h) => {
       if (g > r.gira) { r.gira = g; r.giraEn = +(t - t0).toFixed(1); }
     }
     antes = [p.x, p.y, p.z, y];
+    // Nadie se borra por una cuenta que no da número, y lo que compró en el mercado se queda guardado: ni lo lleva colgando ni sale a buscarlo. (683)
+    for (const o of v.tele.gente) if (o.obj.visible && !Number.isFinite(o.obj.rotation.y + o.huesos[11].matrixWorld.elements[12])) r.borra = o.quien;
+    if (t > c.horas?.sale + 1.2 && !c.horas.vuelve && s.trae !== 0) r.trae = s.trae;
     if (t - t0 > 1.2 && c.horas && t < c.horas.fin - 1.3) for (const o of v.tele.gente) if (o !== s && o.obj.visible) { const d = Math.hypot(o.obj.position.x - p.x, o.obj.position.z - p.z); if (d < r.cerca[0]) r.cerca = [+d.toFixed(2), o.quien, +(t - t0).toFixed(1)]; }
   }
   r.dura = +(t - t0).toFixed(1); r.acabo = !c.horas && !s.suple; r.momento = v.momento;
@@ -46,6 +50,8 @@ window.visita = (animo, h) => {
 window.saldria = (d, claro = 'a') => { v.tele.letrero.ve(claro, true); v.ponDia({ animo: '', turno: '', tiempo: {}, ...d, deUna: true }); for (let i = 0; i < 10; i++) anda(0.1); let si = false; for (let i = 0; i < (Object.keys(d).length || claro === 'b' ? 1 : 24) && !si; i++) { si = Boolean(v.tele.reparte(() => {})); for (let k = 0; !si && k < 50; k++) anda(0.1); } if (si) { v.tele.pon(false); v.tele.pon(true); } v.tele.letrero.ve('a', true); return [si, v.momento]; };`;
 /** Cada rato de un día cualquiera, con su hora. @type {[string, number][]} */
 const RATOS = [['', 7.4], ['amanece', 5.4], ['clases', 9.4], ['mercado', 10.4], ['sombra', 12.4], ['siesta', 13.4], ['trompo', 16.4], ['fresca', 19.4]];
+/** Los ratos de los diez, en el mundo remendado: si el cartero está en la plaza, va; si le cedió el sitio a otro, la carta espera. En la rasgadura (de 5 a 5:30) no hay por dónde pasar. @type {[string, number][]} */
+const DE_LOS_DIEZ = [['primercafe', 5.4], ['ciencias', 9.4], ['travesura', 11.4], ['paso', 12.4], ['torres', 15.4], ['poda', 15.4], ['trono', 16.4], ['martillo', 18.6]];
 const b = await chromium.launch();
 try {
   await Promise.all((UNO ? [UNO === 'valle' ? '' : UNO] : ['', 'reino', 'remiendo']).map(async (mundo) => {
@@ -55,11 +61,14 @@ try {
     await p.evaluate(sinTarjeta);
     await p.addScriptTag({ content: outputFiles[0].text });
     await p.evaluate(() => /** @type {any} */ (window).arma());
-    for (const [animo, h] of mundo ? RATOS.slice(3, 5) : RATOS) {
+    for (const [animo, h] of mundo === 'remiendo' ? [...RATOS, ...DE_LOS_DIEZ] : mundo ? RATOS.slice(3, 5) : RATOS) {
       const r = await p.evaluate(([a, q]) => /** @type {any} */ (window).visita(a, q), /** @type {[string, number]} */ ([animo, h])), fallas = [];
+      if (!r.salio && !r.esta) { console.log(`· ${n}, ${animo}: ese rato el cartero no está en la plaza, y se queda la carta de antes`); continue; }
       if (!r.salio) fallas.push('no salió');
       else {
-        if (!r.colgo || r.mano > 0.75) fallas.push(`colgó a los ${r.colgo} s, con la patita a ${r.mano} m del sobre`);
+        if (r.borra) fallas.push(`se borra ${r.borra}`);
+        if (r.trae !== undefined) fallas.push(`de mandado y con sus compras (${r.trae})`);
+        if (!r.colgo || r.mano > 0.5) fallas.push(`colgó a los ${r.colgo} s, con la patita a ${r.mano} m del sobre`);
         if (!r.acabo) fallas.push('no volvió a lo suyo');
         if (r.corre > 2.9) fallas.push(`va a ${r.corre.toFixed(1)} m/s`);
         if (r.gira > 5.5) fallas.push(`gira a ${r.gira.toFixed(1)} rad/s a los ${r.giraEn} s`);

@@ -3,8 +3,12 @@
 const { PI } = Math, ORO = '#e2ad45', PIEDRA = ['#d9ceb4', '#c6b999', '#e6dcc4', '#b3a88e'];
 
 export const TONO = { fierro: '#2f3540', oro: ORO, farol: '#8a6a2c', pasto: ['#5f9a58', '#76b06a', '#4f8a55'], flor: '#8f7fd6', cifra: '#fff3dc', palabra: '#dfe6ff' };
-export const LACRE = { borde: '#35539f', sello: '#b3261e', sello2: '#d8463a' };
+export const LACRE = { borde: '#35539f', sello: '#b3261e', sello2: '#d8463a', cinta: '#fff0cc' };
 export const HONDO = { fija: 0.19, gira: 0.125 };
+/** Una vara como las del pendón, con su bola de oro en la punta. */
+export function brazo(m, x0, x1, y) {
+  m.cil(0.125, 0.125, x1 - x0, '#7a5636', { x: (x0 + x1) / 2, y, z: 0.115, rz: PI / 2, n: 12 }).esfera(0.19, ORO, { x: x0, y, z: 0.115, n: 12 }).cil(0.16, 0.16, 0.12, ORO, { x: x1 - 0.12, y, z: 0.115, rz: PI / 2, n: 12 });
+}
 export function poste(m, x) {
   for (let i = 0; i < 7; i++) m.bloque(0.62 + (i % 2) * 0.05, 0.58, 0.62 + (i % 2) * 0.05, PIEDRA[(i * 3 + (x > 0 ? 1 : 0)) % 4], { x, y: 0.2 + i * 0.6, r: 0.06 });
   m.bloque(0.86, 0.18, 0.86, PIEDRA[2], { x, y: 4.3, r: 0.05 }).bloque(0.9, 0.3, 0.9, PIEDRA[1], { x, y: 0.02, r: 0.07 });
