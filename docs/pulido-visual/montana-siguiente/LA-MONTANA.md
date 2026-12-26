@@ -1179,14 +1179,55 @@ Son las casas, los lugares y los oficios de hoy, en su sitio y con sus puertas, 
 - **Sin comprobar**: la fluidez, un iPhone y la tele; de la A y la B, tampoco la app; la lluvia se miró solo en el pueblo.
 
 ## 16. La ceiba
-**26 de diciembre de 2026: el dueño escogió la A** (por la sesión del lote 7). La B se conserva. Es el cuarto mapa y **está en pausa**: se retoma cuando estén el volcán completo y los tres hermanos. Solo está la montaña; faltan el pueblo, los once sitios, las fiestas, las paradas y la orilla. Se construyen con `m-ceiba-a` y `m-ceiba-b` (`ceiba.mjs`, `montes/ceiba-*.js`), con las tomas de `tomas/islas.json`. Fotos: `pagina/img/c-*.webp`.
+**26 de diciembre de 2026: el dueño escogió la A** (por la sesión del lote 7). La B se conserva. **Va a la mitad**: la montaña y su pueblo están listos para mirarlos; faltan las fiestas, las seis paradas y los dos hitos, los once sitios, la orilla y la espalda. Se construye con `m-ceiba-a` (`ceiba.mjs`, `ceiba-valle.mjs`, `montes/ceiba-*.js`), con las tomas de `tomas/islas.json` y `tomas/ceiba-pueblo.json`. Con `PUEBLO_DE_HOY=1` sale con el pueblo de hoy. Fotos: `pagina/img/c-*.webp`.
 
-**Al retomarla, primero esto:**
-1. **La copa le queda chica al tronco.** De lejos parece un tocón con matas. La ceiba se reconoce por su copa ancha y plana, como un paraguas: que suba por detrás de la cumbre y vuele más a los lados, sin tapar el camino ni las banderas.
-2. **El hueco está vacío de día.** Puertas, repisas, una escalera de caracol, alguien asomado: que se vea que ahí se vive.
-3. **La casa del algodón de la B** pasa a la A, puesta en una raíz, para sacar los 100 mil del suelo.
-4. **El prado de abajo**, con raíces que salen de la tierra y sombra moteada. Hoy es el del valle.
+### Las cuatro notas, hechas
+1. **La copa** (`montes/ceiba-copa.js`) es ancha y plana, como un paraguas. Sube por detrás de la cumbre, vuela a los dos lados y no tapa el camino ni las banderas. Los tres quedan en su rama, con las hojas detrás.
+2. **El hueco se ve habitado de día**: escalera de caracol, dos puertas, repisas de hilo de colores, faroles colgados, un canasto colgado de su cuerda y ventanas en las raíces. En la ventana redonda se asoma una vecina, quien hila: mira a los lados y a ratos saluda. De noche se va y queda encendido su farol.
+3. **La casa del algodón** está sobre una raíz, en su tablado, con su escalera: los 100 mil ya no están en el suelo. De su asta sale la cuerda que baja el algodón al pueblo.
+4. **El prado**: raíces que salen de la tierra y vuelven a entrar, sombra moteada bajo el árbol, arbolitos con forma de sombrilla, helechos y hongos grandes. De noche los hongos alumbran un poco.
 
+### El pueblo de los telares y el añil
+Las casas, los lugares y los oficios son los de hoy, en su sitio y con sus puertas. Lo que lo hace de aquí es el oficio: el algodón baja del árbol, se tiñe en la plaza y se teje en el rancho. Piezas en `montes/ceiba-pueblo.js`, parches en `ceiba-valle.mjs`.
+
+| | Qué cambia |
+|---|---|
+| **Los techos** | De palma, con el lomo amarrado con hilo teñido y las puntas de vara cruzadas; también la escuela, el andén, el faro y la playa |
+| **Las casas** | Paredes de colores con las esquinas redondas y ventanas redondas |
+| **La iglesia** | La cúpula es una flor de ceiba cerrada, y la torre se agarra al suelo con raíces |
+| **El quiosco** | Con techo de hongo |
+| **El suelo** | Rodajas de tronco, con sus anillos |
+| **Los faroles** | Un poste de rama con un nido tejido que guarda la luz |
+| **El patio del añil** | Delante de la plaza: tres tinas de tinte, las madejas secándose y dos canastos |
+| **El rancho del telar** | Al pie de la ladera, abierto: el telar grande con una tela a medio tejer |
+| **Las telas teñidas** | Tendidas entre las casas de atrás; se mecen |
+| **La cuerda del algodón** | De la casa de la raíz al rancho, con cinco canastos que bajan. Una vuelta dura 46 segundos y sale del reloj |
+
+### Lo que se midió
+| | Hoy | La ceiba con su pueblo |
+|---|---|---|
+| Triángulos a 1920, día / noche (miles) | 3768 / — | 3678 / 3459 |
+| Triángulos en el teléfono, día / noche (miles) | 3316 / — | 3184 / 3186 |
+| Llamadas a 1920, día / noche | 238 / 242 | 245 / 247 |
+| Llamadas en el teléfono, día / noche | 211 / 218 | 212 / 222 |
+| Lo que baja de más | — | 53.5 KB |
+
+- **El árbol cocido pesa 23 KB** (antes, 112): `node cuece.mjs ceiba-a` ya usa la malla apretada del remendado y, al leerla de vuelta, compara punto por punto. De 55 mil triángulos queda en 12 mil.
+- La portada se miró de día y de noche, a 1920 y a 390; el árbol, por ocho lados, de día; y todo dentro de la app a esos dos tamaños, a las 9:30, con un saldo de ejemplo. Ahí se corrieron el rótulo de los 100 mil y una rama de hojas que tocaba el botón de los sats.
+- «Tú» se volvió a mirar en seis puntos de la subida: ninguna hoja le tapa la cara. No se midió otra vez con números.
+- Quien se asoma se miró en diez cuadros, saludando, y la cuerda del algodón, en movimiento.
+- El globo de los paseos pasa por encima de la cuerda del algodón, a 2.6 m en lo más cerca de la vuelta corta y a 3.7 m en la larga.
+- Ningún tramo de los caminos escritos, de gente o de animales, cruza el patio ni el rancho.
+- **Sin comprobar**: la fluidez, un iPhone, la tele y la lluvia. Tampoco dónde se posan el gato y los pájaros en los techos nuevos.
+
+### Lo que le critico
+- **La espalda está vacía**: un cerro de pasto con el tronco encima. Le toca con los once sitios.
+- La estación del teleférico conserva su techo verde azulado: es lo único que no parece de este pueblo.
+- En el teléfono, el nombre de la próxima parada cae encima del patio del añil.
+- En negro el hueco no se ve: se reconoce el árbol, no la subida.
+- La iglesia y el quiosco se apartan mucho de lo que hay. Si la flor o el hongo parecen demasiado cuento, se cambian solos, sin tocar lo demás.
+
+### Las dos composiciones, como se escogieron
 El reino lleva un árbol arriba y el volcán, cinco en el borde. Por eso aquí no hay cerro: **la montaña es el árbol**. Las raíces son la falda, el tronco es la pared y las ramas, las terrazas.
 
 - **A, la ceiba hueca.** El camino sube por el lomo de una raíz y entra al tronco, que está abierto por delante como una ojiva de 27 m. Adentro hay tres rampas: la primera por delante, la segunda más atrás y la tercera pegada al fondo. Como cada una queda detrás de la anterior, ninguna tapa a quien sube. Sale a la rama grande de la derecha, regresa por otra, cruza la corteza sobre repisas de hongo y llega a la horqueta. El río nace en un ojo de agua dentro del hueco.
@@ -1206,9 +1247,9 @@ El reino lleva un árbol arriba y el volcán, cinco en el borde. Por eso aquí n
 | Llamadas en el teléfono, día / noche | 211 / 218 | 196 / 206 | 195 / 205 |
 | Triángulos en el teléfono, día (miles) | 3316 | 3108 | 3115 |
 
-El cuerpo va cocido (`node cuece.mjs ceiba-a 0.08`): de 74 mil triángulos queda en 33 mil en la A, y de 62 mil en 32 mil en la B. A cambio, la escena baja unos 250 KB más; con 0.16 bajaría la mitad, y hay que mirar si se nota.
+Esa tabla es de antes de las cuatro notas. El cuerpo iba cocido (`node cuece.mjs ceiba-a 0.08`): de 74 mil triángulos queda en 33 mil en la A, y de 62 mil en 32 mil en la B. A cambio, la escena baja unos 250 KB más; con 0.16 bajaría la mitad, y hay que mirar si se nota.
 
-### Lo que le critico a cada una
+### Lo que le critiqué a cada una
 - **A.** En negro el hueco no se ve: se reconoce el árbol, no la subida. El campamento de 100 mil está en el suelo y no en el árbol, y su bandera va contra los árboles y no contra el cielo. La copa es una franja pareja, sin claros. El hueco es grande: si se le pone más cosas, deja de leerse el camino.
 - **B.** El camino va de lado a lado, como en la montaña de hoy. La primera rama, con las raíces que la sostienen, recuerda a un puente. De noche se prende menos que la A. El nido de arriba se ve chico en el teléfono. De cerca, el algodón de los canastos parece piedra blanca.
 - **Las dos.** La corteza es clara para que se lea; una ceiba joven es más verde y lleva espinas en el tronco, y eso podría ser su detalle propio.
@@ -1220,7 +1261,6 @@ El cuerpo va cocido (`node cuece.mjs ceiba-a 0.08`): de 74 mil triángulos queda
 - Las dos se miraron dentro de la app a 1920 y a 390, a las 9:30, con un saldo de ejemplo. En la A, la rama de la izquierda quedaba debajo del saldo y el botón de los sats tocaba a los tres: se acortó la rama y se corrieron tres metros. Los rótulos se colocaron en las dos (`RETULOS`).
 - El globo de los paseos rozaba el techo de la casa de los 100 mil en la A, y las cabinas del teleférico, el suelo. Se abrió la vuelta y se subió el cable: ahora quedan 5.7 m y 60 cm (hoy, 40 cm).
 - La copa y la flor de la A se miraron en cuatro cuadros seguidos, y los campamentos, de cerca y de lado.
-- **Sin comprobar**: la fluidez, un iPhone, la tele y la lluvia.
 
 ## 17. Un día de los tres hermanos: la ficha del lote
 
