@@ -64,8 +64,8 @@ const OSOS = [
 ];
 const GESTOS = [
   pares([
-    ['monta = 0 } = {}) => {', 'monta = 0, sienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0 } = {}) => {'],
-    ['      // En una sola pata: el peso se va a la otra.', "      if (sienta) { cu.position.y -= SIENTA.baja * sienta; for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * sienta, 0, 0.2 * l * sienta); p.position.set((9.6 + SIENTA.abre * sienta) * l, p.position.y - SIENTA.pata * sienta, (vuelo ? SIENTA.falda : SIENTA.sale) * sienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * sienta, 0, 0); } } else pi.position.z = pd.position.z = 0;\n      vuelo?.(sienta);\n      b[0].rotation.z = Math.PI * voltea;\n      if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }\n      // En una sola pata: el peso se va a la otra."],
+    ['monta = 0 } = {}) => {', 'monta = 0, sienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0 } = {}) => {'],
+    ['      // En una sola pata: el peso se va a la otra.', "      if (sienta) { cu.position.y -= SIENTA.baja * sienta; for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * sienta, 0, 0.2 * l * sienta); p.position.set((9.6 + SIENTA.abre * sienta) * l, p.position.y - SIENTA.pata * sienta, (vuelo ? SIENTA.falda : SIENTA.sale) * sienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * sienta, 0, 0); } } else pi.position.z = pd.position.z = 0;\n      vuelo?.(sienta);\n      b[0].rotation.z = Math.PI * voltea;\n      if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }\n      if (bota) fd.rotation.x -= 0.6 * bota; // la punta, al compás; el talón, en el suelo\n      // En una sola pata: el peso se va a la otra."],
     // El rey, en su trono: las botas se mecen despacio y solo hacia adelante; detrás está el asiento.
     ['    // Los brazos, de reposo.', "    if (quien === 'rey-trono') for (const [p, q] of [[pi, 0], [pd, 2.4]]) p.rotation.set(-0.17 * paso(-0.2, 1, sin(f * 0.9 + q)), 0, 0);\n    // Los brazos, de reposo."],
     ['      rodea(a.meta);\n      llega(a);', '      rodea(a.meta);\n      if (a.tiras) a.tiras.alarga(alarga && alarga.lado === (a.l < 0 ? 0 : 1) ? alarga : null, a, dy);\n      llega(a);\n      a.tiras?.sigue(a, E, W, dy);'],
@@ -74,15 +74,17 @@ const GESTOS = [
   ]),
   (t) => `${t}\n${lee('remendado-motor')}`,
 ];
-const COSAS = [(t) => cambia(t, "import { mate } from './materiales.js';", "import { mate, U as UR } from './materiales.js';"), (t) => cambia(t, 'export const UTILERIA = {', `${lee('remendado-cosas')}\nexport const UTILERIA = {\n  ...DEL_REMENDADO,`)];
+const COSAS = [(t) => cambia(t, "import { mate } from './materiales.js';", "import { mate, U as UR } from './materiales.js';"), (t) => cambia(t, "import { hilo, piscucha } from './enseres-ano.js';", "import { banderines, EN_MANO_ANO, hilo, piscucha } from './enseres-ano.js';"), (t) => cambia(t, 'export const UTILERIA = {', `${lee('remendado-cosas')}\nexport const UTILERIA = {\n  ...DEL_REMENDADO,`)];
 /** En el estudio, una cosa puede traer su propia postura: es la del brazo que se estira. */
 const ESTUDIO = [(t) => cambia(t, 'cosa(c), manos[l])', 'cosa(c), toma(c.toma) ?? manos[l])'), (t) => cambia(t, 'window.listo = true;', "window.pesa = (q) => { let n = 0, d = 0; oso(q).obj.traverse((c) => { if (c.isMesh) { d++; n += c.geometry.index.count / 3; } }); return [n, d]; };\nwindow.listo = true;")];
 
 /** En una toma del valle: `faroles`, cuánto hay encendido de cada uno de los seis de la plaza (en el orden de la ronda, luces.js); `tiempo`, la lluvia y el gris de ese cuadro; `destello`, el fogonazo. */
 const VALLE = pares([
-  ['      horaFoto = aguja ?? {', '      const { faroles: enc, tiempo: cl, destello = 0, sinBichos, tren: tR } = arguments[0]; globalThis.farolR = enc; globalThis.trenR = tR; globalThis.sinBichos = sinBichos;\n      if (cl) tiempo.pon(cl, true);\n      horaFoto = aguja ?? {'],
+  ['      horaFoto = aguja ?? {', '      const { faroles: enc, tiempo: cl, destello = 0, sinBichos, tren: tR, petalos = 0 } = arguments[0]; (globalThis.petalosR ??= { value: 0 }).value = petalos; globalThis.farolR = enc; globalThis.trenR = tR; globalThis.sinBichos = sinBichos;\n      if (cl) tiempo.pon(cl, true);\n      horaFoto = aguja ?? {'],
   ['mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);\n      alumbra();', 'mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);\n      alumbra();\n      if (destello) { cen.intensity *= 1 + 1.5 * destello; rel.intensity *= 1 + 3 * destello; UC.uGris.value *= 1 - 0.4 * destello; }'],
 ]);
+/** `petalos`: cuántos segundos van atrasados los pétalos de la boda (los que el hechicero les quitó). Su reloj es el de todos menos ese atraso. */
+const PETALOS = pares([['uniforms: { ...U, uFuerza: fuerza },\n    vertexShader: `attribute vec4 k; attribute vec3 c; uniform float uTiempo, uFuerza;', 'uniforms: { ...U, uFuerza: fuerza, uAtras: petalo ? (globalThis.petalosR ??= { value: 0 }) : { value: 0 } },\n    vertexShader: `attribute vec4 k; attribute vec3 c; uniform float uTiempo, uFuerza, uAtras;'], ['float u = fract(uTiempo*(.11 + .06*k.x) + k.y), t = uTiempo*(2.4 + k.z*2.4) + k.x*40.;', 'float T = uTiempo - uAtras, u = fract(T*(.11 + .06*k.x) + k.y), t = T*(2.4 + k.z*2.4) + k.x*40.;']]);
 /** `sinBichos`: el perro y el gato de la plaza, fuera de la toma. */
 const BICHOS = pares([["{ perro: toca !== 'perro' && solo, gato: enBanca,", "{ perro: toca !== 'perro' && solo && !globalThis.sinBichos, gato: enBanca && !globalThis.sinBichos, yaEsta: true,"], ['yaEsta: deGolpe, gatoYa }', 'gatoYa }']]);
 const LUCES = pares([['    RONDA.forEach(([i], k) => { LAMPARAS[i].w = alcance[k] * prende[k]; U.uFarol.value[k] = prende[k]; });', '    RONDA.forEach(([i], k) => { const f = globalThis.farolR?.[k] ?? prende[k]; LAMPARAS[i].w = Math.max(0.001, alcance[k] * f); U.uFarol.value[k] = f; });']]);
@@ -102,7 +104,7 @@ const TREN = pares([
   ["outgoingLight = mix(outgoingLight*.9, hu, .5 + .25*normal.y);' }", "\\n#ifdef USE_COLOR\\n hu *= vec3(vColor); outgoingLight *= vec3(vColor);\\n #endif\\n outgoingLight = mix(outgoingLight*.9, hu, .5 + .25*normal.y);' }"],
 ]);
 /** El mismo mapa, con esta gente dentro. */
-export const conGente = (V) => ({ ...V, 'osos.js': [...(V['osos.js'] ?? []), ...OSOS], 'gestos.js': [...(V['gestos.js'] ?? []), ...GESTOS], 'utileria.js': [...(V['utileria.js'] ?? []), ...COSAS], 'retrato.js': [...(V['retrato.js'] ?? []), ...ESTUDIO], 'montar.js': [...(V['montar.js'] ?? []), VALLE], 'luces.js': [...(V['luces.js'] ?? []), LUCES], 'visitas.js': [...(V['visitas.js'] ?? []), BICHOS], 'tren.js': [...(V['tren.js'] ?? []), TREN] });
+export const conGente = (V) => ({ ...V, 'osos.js': [...(V['osos.js'] ?? []), ...OSOS], 'gestos.js': [...(V['gestos.js'] ?? []), ...GESTOS], 'utileria.js': [...(V['utileria.js'] ?? []), ...COSAS], 'retrato.js': [...(V['retrato.js'] ?? []), ...ESTUDIO], 'montar.js': [...(V['montar.js'] ?? []), VALLE], 'luces.js': [...(V['luces.js'] ?? []), LUCES], 'visitas.js': [...(V['visitas.js'] ?? []), BICHOS], 'tren.js': [...(V['tren.js'] ?? []), TREN], 'enseres-ano.js': [...(V['enseres-ano.js'] ?? []), PETALOS] });
 /** Para esbuild: cambia el texto de la fuente al vuelo. */
 export const enchufe = (cambios) => ({ name: 'gente', setup(b) { b.onLoad({ filter: /valle3d\/fuente\/[^/]+\.js$/ }, async ({ path }) => { const l = cambios[path.split('/').at(-1)]; if (!l) return; let t = await readFile(path, 'utf8'); for (const f of l) t = typeof f === 'function' ? f(t) : cambia(t, f[0], f[1]); return { contents: t, loader: 'js' }; }); } });
 

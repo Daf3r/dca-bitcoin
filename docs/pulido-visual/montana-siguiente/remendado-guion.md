@@ -183,7 +183,7 @@ El hilo es la costura de luz: cruza el suelo de la plaza, el camino y la capa. A
 En las demás fechas la figura no se viste y la plaza lleva lo de hoy (sus banderines, su mesa, su pastel). **Propuesta barata, sin hacer**: que el hilo cambie de color, una línea en `HILOS`: rosa y rojo el 14 de febrero; blanco y oro en la boda; naranja y agua el Día del Niño; rosa y oro en un cumpleaños; naranja y crema el 3 de enero.
 
 ### Quién va a cada fiesta
-Los sitios se revisaron con `SOLO='^f-' node remendado-dia.mjs <carpeta>` contra los vecinos de cada escena, un instante de cada una. **Con foto están las cuatro de Navidad y fin de año; en las demás, el gesto es propuesta**: en la prueba salen de pie. Los que no tienen `[x, z]` no van.
+Los sitios y las manos se revisaron con `SOLO='^f-' node remendado-dia.mjs <carpeta>`, en la foto entera y de cerca (`TIRA=1`), contra los vecinos de cada escena: nadie se encima ni tapa una cara. **Con foto están las cuatro de Navidad y fin de año, y las seis que más se viven en la casa** (10 de mayo, Jueves Santo, agosto, las patrias, difuntos y la boda), que además **se mueven**: sus gestos están escritos segundo a segundo en `remendado-gestos.mjs` («Las seis, segundo a segundo»). En las demás, la postura es la definitiva y falta el movimiento. Los que no tienen `[x, z]` no van.
 
 | Fecha y hora | Momento de hoy | Quién va y dónde | Qué se pone o lleva | Qué hace, con los vecinos |
 |---|---|---|---|---|
@@ -197,42 +197,42 @@ Los sitios se revisaron con `SOLO='^f-' node remendado-dia.mjs <carpeta>` contra
 | 31 dic, 15:30 y la cena | `retrato`, `cena` | Ninguno | | La foto de fin de año es la del pueblo |
 | **31 dic a las 12** · *con foto* | `finde` | El del escudo (−30, 109.7), el hechicero (−21.5, 102.4, a 90 cm) y el del martillo (−50.6, 102.8) | El escudo, de bandeja con uvas; dos ruedas de luz; el martillo en alto | El del escudo reparte las doce uvas; los otros dos miran los cohetes |
 | 1 ene, 9:00 a 12:00 | `limpia` | El de las garras (−31.2, 105.8) | Bufanda | Junta los papeles de los cohetes |
-| 3 ene, 8:00 a 22:00 | `genesis` | El del visor (−44.6, 108.6) | Bufanda | Baja la luz del visor para que brillen los tres cubos |
+| 3 ene, 8:00 a 22:00 | `genesis` | El del visor (−44.6, 108.6), como `visor-quieto` | Bufanda | Baja la luz del visor para que brillen los tres cubos |
 | 6 ene, 14:00 a 17:45 | `guarda` | El inventor (−8.6, 97.6) | Bufanda roja | Baja la estrella del árbol sin escalera |
 | 8 a 14 ene | El circo | Ninguno | | Su reparto ya está completo |
 | 17 ene, 8:00 a 13:00 | `abuelos` | El del escudo (−22.2, 103.6) | Sin escudo; una flor | Espera su turno para darle la flor a la abuela |
 | 14 feb, 8:00 a 20:00 | `amistad` | El de los cuernos (−44.6, 108.6) | Una tarjeta | Es para la panadera: le pide perdón por el disfraz |
-| Último sábado de febrero | `boda` | El hechicero (−49.2, 107.6), de pie | Nada en las manos | Alza las dos manos y los pétalos caen más despacio |
+| **Último sábado de febrero** · *con foto* | `boda` | El hechicero (−49.2, 107.6), de pie | Nada en las manos | Alza las dos manos y los pétalos caen más despacio |
 | 28 feb 2027, 10:00 a 12:30 | `inaugura`, en la biblioteca | El de las garras, a la izquierda de la panadera: `en(-6.6, F + 2.4, 0.46)` en `cuadrilla.js` (*sitio sin revisar*) | | Ofrece una garra para el listón; la abuela le enseña sus tijeras |
 | **Domingo de Ramos**, 7:00 a 11:30 | `ramos` | El que trepa (−28.4, 103.4), de pie | Una palma | Acompaña. Ese día no se cuelga |
 | Lunes a Miércoles Santo | `playa` | Ninguno | | El pueblo está en la playa |
-| **Jueves y Viernes Santo**, 7:00 a 20:00 | `silencio` | El del escudo (−22.4, 103.8) | Sin escudo | Manos juntas y cabeza baja, quieto junto a la alfombra. Ni campana ni música |
+| **Jueves y Viernes Santo**, 7:00 a 20:00 · *con foto* | `silencio` | El del escudo (−23.4, 104) | Sin escudo | Manos juntas y cabeza baja, quieto junto a la alfombra. Ni campana ni música |
 | Sábado de Gloria y **Pascua** | `gloria`, en la laguna | Ninguno | | La figura llena de flores ya pasa del tope |
 | 23 abr, 8:00 a 13:00 | `lectura` | El hechicero (−22.2, 103.6, a 90 cm) | Un libro | Lee flotando y las hojas se le pasan solas |
 | 3 may, 7:00 a 18:00 | `cruz` | El del martillo (−21.8, 103.6) | Un mango, sin martillo | Lo trae para la cruz y espera a que la abuela le diga dónde |
 | Primer domingo de mayo | `palmas` | Ninguno | | Son ocho en fila y ya llenan el recorrido |
-| **10 may**, 5:30 a 11:30 y 14:00 a 17:45 | `mananitas` | El de las garras (−41.6, 104.4) | Una flor | Llega el último y no canta. Al final le tiende la flor a la abuela |
+| **10 may**, 5:30 a 11:30 y 14:00 a 17:45 · *con foto* | `mananitas` | El de las garras (−41.75, 105) | Una flor | Llega el último y no canta. La abuela camina hasta él y le recibe la flor |
 | 22 may, 11:00 a 20:00 | `pizza` | El de los cuernos (−26.6, 103.4) | | Mira la última porción. La panadera también lo mira a él |
 | 17 jun, 14:00 a 17:45 | `padre` | El del martillo (−44.6, 108.6) | El martillo, en el suelo | Ve al osezno a hombros y asiente |
 | 21 jun, 7:00 a 13:00 | `arbol` | El que trepa (−22.2, 103.6), de pie | | Mide el arbolito con la mano: cuando crezca, ahí se cuelga |
 | 22 jun, 7:00 a 13:00 | `maestro` | El inventor (−22.4, 103.6) | Un libro | Se lo devuelve a su colega sin estirarse: hay gente en medio |
 | 1 a 4 ago | `playa` | Ninguno | | |
-| **5 y 6 ago**, 7:00 a 11:30 (el 6, desde las 10:00) | `adorna` | El que trepa, en la ceiba (−41.4, 97.6, a 5.7 m) | La punta de la tira de papel picado | La amarra arriba mientras el cartero amarra la otra desde la escalera |
-| **5 y 6 ago**, 17:45 a 22:00 | `baile` | El rey (−44.8, 108.8) | | No baila, pero la bota lleva el compás. Si el osezno voltea, se detiene |
+| **5 y 6 ago**, 7:00 a 11:30 (el 6, desde las 10:00) · *con foto* | `adorna` | El que trepa, en la ceiba (−37.4, 97.9, a 6.6 m) | La punta de la tira de papel picado | La amarra arriba mientras el cartero amarra la otra desde la escalera |
+| **5 y 6 ago**, 17:45 a 22:00 · *con foto* | `baile` | El rey (−44.8, 108.8) | | No baila, pero la bota lleva el compás. Si el osezno voltea, se detiene |
 | **7 sep**, 9:00 a 17:45 | `moneda` | El del escudo (−21.6, 102.4) | El escudo | Lo pone junto a la moneda: igual de redondos |
-| **7 sep**, 17:45 a 22:00 | `ahuachapan` | El del visor (−25, 106.4) | Un farolito de papel; el visor, apagado | Esa noche no se prende ningún poste, y él lo respeta |
+| **7 sep**, 17:45 a 22:00 · *con foto* | `ahuachapan` | El del visor (−25, 106.4) | Un farolito de papel; el visor, apagado | Esa noche no se prende ningún poste, y él lo respeta |
 | **14 sep**, 16:00 a 17:45 | `antorcha` | El de la armadura (−29.8, 98.8) | | Aplaude cada relevo. Podría volar, y mira correr |
-| **14 sep**, 17:45 a 20:00 | `farolitos` | El del visor (−49.2, 107.6) | El farolito del día 7 | Alumbra a la fila cuando pasa |
-| **15 sep**, 7:00 a 12:00 | `desfile` | El del escudo (−44.6, 108.6) | Sin escudo; una banderita azul y blanca | Firme en la orilla, saluda a cada banda |
-| **15 sep**, 12:00 a 15:00 | `patria` | El del escudo (−22, 103.6) | La banderita | La ondea con los oseznos |
+| **14 sep**, 17:45 a 20:00 · *con foto* | `farolitos` | El del visor (−20.8, 103) | El farolito del día 7 | Lo levanta cuando la fila pasa frente a él |
+| **15 sep**, 7:00 a 12:00 · *con foto* | `desfile` | El del escudo (−44.6, 108.6) | Sin escudo; una banderita azul y blanca | Firme en la orilla. Mano a la frente mientras pasa la banda |
+| **15 sep**, 12:00 a 15:00 · *con foto* | `patria` | El del escudo (−22, 103.6) | La banderita | La ondea con los oseznos |
 | **1 oct**, 7:00 a 11:30 | `cuelga` | El inventor (−40, 103.4) | | Estira el brazo y amarra la piñata sin escalera |
 | **1 oct**, 15:00 a 17:00 | `pinata` | El del martillo (−44.6, 108.6) | El martillo | Lo ofrece para la piñata y la maestra le dice que no |
 | **1 oct**, 17:00 a 20:00 | `dulces` | El de los cuernos (−44.6, 108.6) | Una paleta en cada mano | Salió con las dos mejores, y se las da a los oseznos |
 | 9 oct, 8:00 a 13:00 | `cartas` (el correo) | El que trepa, en la ceiba (−41.4, 97.6, a 5.7 m) | Una carta | Todo el año reparte las de las torres; hoy hay una para él |
 | Concurso de piscuchas | `concurso` | Ninguno | | Las piscuchas necesitan el cielo libre |
-| **1 nov**, 6:00 a 17:45 | `difuntos` | El rey (−46.6, 108.8) | La flor que le dio el osezno | De pie, con la cabeza baja. **Sin música** |
-| 1 nov, 17:45 a 21:00 | `calabiuza` | Ninguno | | Es de los oseznos, como hoy |
-| **2 nov**, 17:45 a 22:00 | `velitas` | El hechicero (−44.6, 108), con los pies en el suelo | Una vela de cera; ningún círculo | Quieto, como los demás. **Sin música** |
+| **1 nov**, 6:00 a 17:45 · *con foto* | `difuntos` | El rey (−46.6, 108.8), con el osezno a su lado (−44.2, 109.1) | La flor que le dio el osezno | La mira, la acerca y agacha la cabeza. **Sin música**: el músico no está |
+| 1 nov, 17:45 a 21:00 · *con foto* | `calabiuza` | Ninguno | | Es de los oseznos, como hoy |
+| **2 nov**, 17:45 a 22:00 · *con foto* | `velitas` | El hechicero (−44.6, 108), con los pies en el suelo | Una vela de cera; ningún círculo | Quieto, como los demás, con la vela a un lado y la otra mano al pecho. **Sin música** |
 | 22 nov, 16:00 a 20:00 | `musicos` | El del martillo (−22.6, 103.8) | Su taza | Lleva el compás con el pie |
 | 12 dic | La iglesia y la plaza | Ninguno | | |
 | Un cumpleaños, 15:00 a 21:00 | `cumple` | El del visor (−44.6, 108.6) | | Baja la luz cuando soplan las velas y la sube cuando aplauden |
@@ -240,21 +240,61 @@ Los sitios se revisaron con `SOLO='^f-' node remendado-dia.mjs <carpeta>` contra
 
 - **Cada uno sale de tres a seis fechas**, además de sus ratos: ninguno es el dueño de las fiestas.
 - **Lo que llevan en la mano** ya existe: la flor, la taza, las esferas, la bandeja y el trapo están en `montes/remendado-cosas.js`; la tarjeta, la palma, el libro, el mango, la banderita, la paleta, el farolito y la vela, en `enseres.js` y `enseres-ano.js` de la app.
-- **La música de difuntos**: hoy el músico toca la guitarra en `velitas`, y en `difuntos` está en su puesto con ella. En este mundo se queda en casa el 1 de noviembre hasta las 17:45, y el 2 lleva una vela. La `calabiuza` conserva la suya, porque es la fiesta de los oseznos.
-- **Las filas que caminan** (`posada`, `farolitos`, `antorcha`, `desfile`): el sitio queda fuera del recorrido. En `farolitos` la fila pasa a unos 2.8 m, por delante de él.
+- **La música de difuntos**: el músico no puede soltar la guitarra (va cosida a su molde), así que esos dos ratos **se queda en casa**: el 1 de noviembre hasta las 17:45 y el 2 desde esa hora. La `calabiuza` conserva la suya, porque es la fiesta de los oseznos.
+- **Las filas que caminan** (`posada`, `farolitos`, `antorcha`, `desfile`): el sitio queda fuera del recorrido. En `farolitos` el del visor queda al final del recorrido y la fila le pasa por delante.
 - *Se puede mejorar*: que el del martillo clave una estaca del circo; que el de la armadura desenrede la piscucha del osezno; una foto de grupo de los diez el 31.
 
-### Lo que pesan las cuatro con foto
-En el monitor, 1920 × 1080, sin el dibujo a distancia. Dibujos · millones de triángulos.
+### Las seis, segundo a segundo
+Cada gesto de `remendado-gestos.mjs` es una función del reloj: a la misma hora, todos ven lo mismo. Devuelve `osos`, `cosas` y `sin` (los vecinos que se dibujan en otra postura o se quedan en casa).
+
+| Fecha | Dura | Qué pasa |
+|---|---|---|
+| `mananitas` | 30 s, una vez cada media hora | La abuela sale de su puesto (−33.4, 97.7) y camina hasta (−39.4, 104.9). A los 12.6 s la flor pasa de una mano a la otra; ella la huele, él inclina la cabeza, y ella vuelve. La osezna se corre a (−34.3, 102.3), con su ramo, para dejarle el paso. Al cruzarse con el músico, la abuela lo tapa un instante al ir y otro al volver |
+| `silencio` | Siempre | Manos juntas; solo respira |
+| `adorna` | 16 s | Sube la punta de la tira, la jala y la amarra. La otra la tiene el cartero en su escalera: es la misma tira (`picadoR`) |
+| `baile` | 18 s | La punta de la bota lleva el compás (`pose.bota`). Cuando el osezno voltea a verlo, se queda quieta |
+| `farolitos` | Una vuelta de la fila, 59.4 s | Levanta el farolito al pasar cada quien y lo baja después |
+| `desfile` | Una vuelta, 36.2 s | Banderita en una mano (`banderitaR`). La otra sube a la frente cuando llega la banda y baja cuando se fue |
+| `patria` | 3 s | Ondea la banderita |
+| `difuntos` | 24 s | Mira la flor, la acerca y agacha la cabeza. El osezno, a su lado, con su ramo |
+| `velitas` | Siempre | La vela a un lado, para que la llama no le tape la cara |
+| `boda` | 26 s | Sube las dos manos y los pétalos caen al 18 % de su paso; las baja y vuelven al de siempre (`ATRAS`, en `enseres-ano.js`: cuántos segundos van atrasados) |
+
+### Lo que pesan
+**Condición, también en fiesta: 3.6 millones de triángulos y 320 dibujos.** Uno de los diez entra en lugar de un adorno o de una pieza de lejos; no se suma.
+
+Contado con `remendado-peso.mjs` en el código del lote (`f389b6e4`) con los diez ya pasados: 1920 × 1080, sin el dibujo a distancia y con el animal más pesado que la app saca al claro a esa hora. Dibujos · millones de triángulos, **con los tres cambios de abajo**.
 
 | | Sin los diez | Con los diez |
 |---|---|---|
-| 24 dic, de día | 250 · 3.89 | 269 · 4.18 |
-| Nochebuena, la cena | 260 · 3.74 | 273 · 3.99 |
-| 31 dic, de día | 247 · 3.88 | 266 · 4.16 |
-| 31 dic, a las 12 | 262 · 3.71 | 285 · 4.13 |
+| 24 dic, de día | 234 · 3.42 | 250 · 3.58 |
+| Nochebuena, la cena | 246 · 3.36 | 258 · 3.51 |
+| 31 dic, de día | 231 · 3.42 | 247 · 3.56 |
+| 31 dic, a las 12 | 246 · 3.29 | 264 · 3.56 |
+| 10 de mayo | 212 · 3.13 | 219 · 3.21 |
+| Jueves Santo | 206 · 2.97 | 209 · 3.04 |
+| Agosto, de día | 222 · 3.15 | 229 · 3.22 |
+| Agosto, de noche | 221 · 3.02 | 226 · 3.10 |
+| 7 sep, de noche | 226 · 2.97 | 233 · 3.04 |
+| 14 sep, de noche | 225 · 2.99 | 232 · 3.05 |
+| 15 sep, el desfile | 233 · 3.46 | 238 · 3.54 |
+| 15 sep, en la plaza | 219 · 3.14 | 224 · 3.21 |
+| 1 nov | 221 · 3.24 | 224 · 3.26 |
+| 2 nov | 225 · 2.98 | 229 · 3.00 |
+| La calabiuza | 231 · 3.04 | 231 · 3.04 |
+| La boda | 229 · 3.34 | 232 · 3.42 |
 
-Caben en los 320 dibujos, pero **pasan de los 3.6 millones, con los diez y sin ellos**. Si en un aparato de verdad se nota, el orden para quitar es: los foquitos del que trepa, el inventor y su árbol, y las ruedas del hechicero. Las demás fechas no se pesaron.
+Las demás fechas y los ratos de todos los días quedan por debajo de 3.55. **Caben con todo su reparto**: no hizo falta quitar los foquitos, ni al inventor, ni las ruedas del hechicero.
+
+**Sin los tres cambios** pasan siete: 24 dic de día (3.78), 31 dic a las 12 (3.77) y de día (3.76), el 6 de enero (3.69), Nochebuena (3.68), el desfile (3.68) y el 25 de diciembre (3.66).
+
+| Cambio, para el commit 10.9 | Dónde | Cuánto quita |
+|---|---|---|
+| **Los diez y lo que llevan no se reflejan en el agua.** Hoy sí, dos veces por oso: `sinEspejo(osos.grupo)` corre una sola vez, antes de que lleguen (`F/montar.js`, cerca de la línea 164). Hay que llamarlo también en `llegan`, y al vestir a un vecino para un guion (los del desfile) | `F/montar.js` | De 0.03 a 0.10, según cuántos salgan |
+| **El hierro del rey no da sombra mientras se mira la portada**: `enc.children[1].userData.rasa = true`, antes de armar `alFondo`. De cerca la recupera | `F/montar.js` | 0.09, en todas las fotos |
+| **El prado del frente tampoco**: `p.castShadow = !AHORRA` | `F/visitas.js: ponLugar` | 0.03, en todas las fotos |
+
+Comparadas las fotos con los tres cambios y sin ellos, de día y de noche, cambian menos de 9 mil puntos de dos millones y a simple vista no se nota. Las recetas exactas están en `remendado-peso.mjs: ALIVIOS`. **Se probó y se descartó** quitar el reflejo de la isla: el faro parece flotar. Si más adelante el mapa engorda, lo siguiente que se quita es, en este orden: los foquitos del que trepa, el inventor y las ruedas del hechicero.
 
 ## En la montaña
 No cuentan en la plaza: están lejos, uno a la vez, y «Tú» pasa por el camino sin toparse con ellos. Las fotos salen de `tomas/remendado-monte.json`.
@@ -330,6 +370,8 @@ Los guiones, la ronda de los faroles y el tren en marcha no entran en esa prueba
 | `remendado-osos.mjs: GESTOS` | **Común**: `F/gestos.js` | Cinco opciones nuevas de `anima`: `sienta`, `viento`, `alarga`, `voltea` y `vuela`. Las que ya tiene `main` (`enAlto`, `prepara`) se quedan |
 | `montes/remendado-cosas.js` (31 KB) | `R/cosas-diez.js` | El trono, el martillo, los círculos, la rasgadura, los setos… Una función por cosa, que piden los guiones con `pieza` y `lleva`. No va en `UTILERIA`: viaja con el archivo aparte |
 | (nuevo) | **Común**: `F/aparte.js`; y `R/los-diez.js`, la entrada de lo que viaja aparte | Abajo, «Lo que viaja aparte» |
+| `remendado-gestos.mjs` | `R/gestos-fiesta.js`, aparte | Los gestos de las seis, segundo a segundo. `picadoR` y `banderitaR` van en `R/cosas-diez.js`; los pétalos, en `F/enseres-ano.js: ATRAS` |
+| `remendado-peso.mjs` | **No pasa** | Pesa cada fecha dentro de una copia de la app; al construir, sirve para comprobar los 3.6 millones |
 | `remendado-dia.mjs`: `RATOS`, `EN_DICIEMBRE`, `FIESTAS`, `OTRAS` | `R/guiones-diez.js`, aparte; cuál toca a cada hora, en `R/guiones-mundo.js` | Quién, dónde y hacia dónde mira. Las manos y la pose de cada quien están ahí mismo |
 | `remendado-clip.mjs` | `R/oficios-diez.js`, aparte | Las posturas y los tiempos de `faroles`, `hechicero`, `rey`, `tren`, `tormenta` y del brazo que se estira. En el clip son listas por cuadro; en la app, funciones de `t` dentro de `estan` y `mueve` |
 | `remendado-osos.mjs: TREN` | **Común**: `F/tren.js` | La chimenea en su propia malla, para poder torcerla. En los demás mapas va siempre derecha |
@@ -349,6 +391,8 @@ Los guiones, la ronda de los faroles y el tren en marcha no entran en esa prueba
 - Hoy nadie con falda se sienta en la app: el defecto que se arregló aquí no existe en `main`.
 
 ## Lo que viaja aparte
+**Decidido**: segundo archivo, después de pintar, y el guion de hoy mientras llega.
+
 `valle-3d-los-diez.js`: **27 KB** comprimido, sin contar los guiones. En el archivo del valle quedan **4 KB**: el motor dormido (3.4) y la puerta (0.7), que los pagan los tres mapas.
 
 - **Sin otra copia de three.** Se compila con todo lo de fuera como `require('./x.js')` y envuelto en una función; `F/aparte.js` le presta lo que pide (`PRESTA`: las clases de three, `util.js`, `materiales.js` y `enseres-ano.js`). Funciona con la seguridad de la app (solo lo de `self`). La función que lo compila está en `remendado-a-fuente.mjs: aparte`; va en `compilar.mjs`, y su lista `presta` se compara con `PRESTA` para que no falte nada. Los guiones pedirán más cosas prestadas: `guiones.js` y `enseres.js`.
@@ -430,7 +474,7 @@ Son `primercafe`, `ciencias`, `travesura`, `paso`, `torres`, `poda`, `trono`, `r
 - **El rey** camina como `rey` y se sienta como `rey-trono`. **`F/osos.js: cambia` no sirve para eso**: cambia la piel y deja los huesos, y los de quien va sentado están en otro sitio. Son dos osos que se relevan frente al trono. Propuesta, sin probar: llega, da la espalda al asiento, y en ese cuadro sale `rey-trono`, 9 medidas de oso más arriba, y baja en medio segundo. Se mira en una tira de cuadros.
 
 ## El peso
-Al pedirlos aparte, la portada solo carga 4 KB más. **No baja el total del día**: los diez salen casi a toda hora, así que se descargan un poco después. Las cuatro fiestas con foto siguen pasando de los 3.6 millones de triángulos (arriba).
+**Decidido (26 dic 2026): los diez van en un segundo archivo que se pide después de pintar, con el guion de hoy mientras llega.** La portada solo carga 4 KB más. No baja el total del día: los diez salen casi a toda hora, así que se descargan un poco después. Los triángulos de cada fecha están arriba («Lo que pesan»): todas caben en 3.6 millones con los tres cambios.
 
 De lejos falta lo que ya se dijo: los círculos con un solo aro y sin chispas en el teléfono.
 
@@ -465,7 +509,7 @@ Cada uno deja las pruebas en verde. Ninguno se ve sin `?mundo=remiendo`.
 | **10.6 La tarde** | `siesta`, `torres`, `poda`, `trono`, `rasgadura` | Lo mismo, y el rey al sentarse |
 | **10.7 La noche y la lluvia** | `faroles` con la ronda repartida, `martillo`, `fresca`, `trueno` | Lo mismo, y la ronda del farolero intacta en los otros mapas |
 | **10.8 El tren y la montaña** | La chimenea en `tren.js`; `R/monte-diez.js`, con el taller y la palma | «Tú» pasa por el camino sin toparse con ellos (`la_subida`) |
-| **10.9 Diciembre y las fiestas** | Los `aparta` del portal, y la gente de cada fecha con su gesto | `tests/los_diez.mjs` entera; las cuatro fotos de Navidad y fin de año, repetidas; un día y una noche de las demás |
+| **10.9 Diciembre y las fiestas** | Los `aparta` del portal, y la gente de cada fecha con su gesto, y los tres cambios de peso | `tests/los_diez.mjs` entera; ninguna fecha pasa de 3.6 millones; las cuatro fotos de Navidad y fin de año, repetidas; un día y una noche de las demás |
 | **10.10 El peso y los papeles** | Lo de lejos, «esenciales» y «ninguno», la ficha en `docs/valle-3d-guiones.md` y su documento de campamento | `un_dibujo` con `PESA=1`, Lighthouse y la portada con 4 KB más |
 
 El 10.4 puede ir antes del 10.3 si conviene repartir el trabajo. Lo demás va en ese orden.

@@ -1,6 +1,6 @@
 // Los diez, pasados al código de la app de hoy: `node remendado-a-fuente.mjs <valle3d de main> <carpeta>`. Escribe en <carpeta> los archivos nuevos y los que cambian, ya con el hueso 18, para copiarlos y
 // repasarlos: no toca la app. Sale de lo mismo que los bocetos (montes/remendado-*.js y remendado-osos.mjs), así que no hay dos versiones. Si algo de `main` cambió, dice qué no encontró.
-//   lo común:  huesos-de-mas.js y aparte.js, nuevos; osos.js, gestos.js, peso.js, mundo.js y tren.js, con lo suyo dormido
+//   lo común:  huesos-de-mas.js y aparte.js, nuevos; osos.js, gestos.js, peso.js, mundo.js, tren.js y enseres-ano.js, con lo suyo dormido
 //   del mundo: remiendo/los-diez.js (la entrada del archivo aparte), remiendo/gente-diez.js y remiendo/cosas-diez.js
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -69,7 +69,7 @@ export function sientaFalda(falda, regazo, k) {
 
   // ── gestos.js ──
   let g = pasa(P['gestos.js'][0], lee('gestos.js'), [
-    ['monta = 0 } = {}) => {', () => ['monta = 0, prepara = 0 } = {}) => {', 'monta = 0, prepara = 0, sienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0 } = {}) => {']],
+    ['monta = 0 } = {}) => {', () => ['monta = 0, prepara = 0 } = {}) => {', 'monta = 0, prepara = 0, sienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0 } = {}) => {']],
     ['      // En una sola pata', (de, a) => [de, a.replace(' else pi.position.z = pd.position.z = 0;\n      vuelo?.(sienta);', '\n      if (fal.userData.tela) fal.userData.sienta = sienta;').replace('(vuelo ? SIENTA', '(fal.userData.tela ? SIENTA')]],
     ['  const [zurdo, diestro] = brazos;', (de, a) => [de, a.replace(', vuelo = art.vuelo && !art.demas ? faldaQueSeDobla(b) : null', ', fal = b[17]')]],
   ]);
@@ -79,23 +79,25 @@ export function sientaFalda(falda, regazo, k) {
   // La ficha de cada mundo lleva el renglón: las que no lo dicen no compilan. En la del remendado, ['osezna'].
   for (const n of readdirSync(join(valle, 'fuente'), { recursive: true }).filter((f) => /(^|\/)mundo\.js$/.test(f))) S[n] = lee(n).replace(/\n*$/, `\n/** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */\nexport const SE_SIENTAN = [${n.startsWith('remiendo') ? "'osezna'" : ''}];\n`);
   S['tren.js'] = P['tren.js'].reduce((t, f) => f(t), lee('tren.js'));
+  // Los pétalos de la boda: su reloj se puede atrasar (`ATRAS`), y con eso el hechicero los frena.
+  S['enseres-ano.js'] = varias(P['enseres-ano.js'].reduce((t, f) => f(t), lee('enseres-ano.js')), [['(globalThis.petalosR ??= { value: 0 })', 'ATRAS'], ['/** Papelillos de colores', '/** Cuántos segundos van atrasados los pétalos. */\nexport const ATRAS = { value: 0 };\n/** Papelillos de colores']], 'enseres-ano.js');
 
   // ── Lo que viaja aparte ──
   const gente = monte('gente').replace(/const SUELTOS_R = \{\};?\n?/, '').replace(/\bhierro: true\b/g, 'hierro: manoHierro'), cosas = monte('cosas');
   S['remiendo/gente-diez.js'] = `import * as T from 'three';\nimport { mezcla, Modelo, paso, tabla, tope } from './util.js';\n\n/** Recibe con qué se cose (osos.js: llegan). */\nexport function visten({ CUERPO, CABEZA, PATA_I, PATA_D, PIE_I, PIE_D, FONDO, PELO, NARIZ, VESTIR, SENTADOS, base, prenda, falda, correa, sabana, enRopa, enTorso, anchoTorso, mofle, caraZ, hocicoZ, ovalo, linea, montanita, trazo, v3 }) {\n${gente}SENTADOS.add('rey-trono');\n}\n`;
-  S['remiendo/cosas-diez.js'] = `import * as T from 'three';\nimport { hilo } from './enseres-ano.js';\nimport { mate, U as UR } from './materiales.js';\nimport { Modelo } from './util.js';\n\nlet MATE;\nconst malla = (m) => { const h = new T.Mesh(m.geometria(), (MATE ??= mate())); h.castShadow = h.receiveShadow = true; return h; };\n${cosas}export { DEL_REMENDADO as COSAS };\n`;
+  S['remiendo/cosas-diez.js'] = `import * as T from 'three';\nimport { banderines, EN_MANO_ANO, hilo } from './enseres-ano.js';\nimport { mate, U as UR } from './materiales.js';\nimport { Modelo } from './util.js';\n\nlet MATE;\nconst malla = (m) => { const h = new T.Mesh(m.geometria(), (MATE ??= mate())); h.castShadow = h.receiveShadow = true; return h; };\n${cosas}export { DEL_REMENDADO as COSAS };\n`;
   S['remiendo/los-diez.js'] = "// La entrada del archivo aparte. El valle la llama cuando ya bajó, con `llegan` (osos.js): desde ahí `oso('rey')` existe, y `COSAS` tiene lo que llevan.\nexport { COSAS } from './cosas-diez.js';\nexport { visten } from './gente-diez.js';\n";
   const T3 = clases(gente, cosas);
   S['aparte.js'] = `// Lo que un mundo trae después de pintar, en su propio archivo (compilar.mjs: \`APARTE\`). Va sin librería: el valle le presta la suya con \`PRESTA\`, y así no hay dos copias.
 // Si no llega, se queda lo de siempre. En las herramientas y en las pruebas, mundos.mjs pone en lugar de este archivo uno que ya lo trae.
 import { ${T3.join(', ')} } from 'three';
-import { hilo } from './enseres-ano.js';
+import { banderines, EN_MANO_ANO, hilo } from './enseres-ano.js';
 import { mate, U } from './materiales.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
 
 const PRESTA = {
   three: { ${T3.join(', ')} },
-  './enseres-ano.js': { hilo }, './materiales.js': { mate, U }, './util.js': { mezcla, Modelo, paso, tabla, tope },
+  './enseres-ano.js': { banderines, EN_MANO_ANO, hilo }, './materiales.js': { mate, U }, './util.js': { mezcla, Modelo, paso, tabla, tope },
 };
 const van = {}, ya = {};
 /** Lo que ya llegó, o nada. */

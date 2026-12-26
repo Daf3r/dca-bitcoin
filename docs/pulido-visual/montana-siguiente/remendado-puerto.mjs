@@ -57,7 +57,7 @@ const HOJAS = {
   '/app.js': await junta({ plugins: [delMundo('remiendo')], stdin: { contents: "import './retrato.js'; import { trae } from './aparte.js'; import { llegan } from './osos.js'; import { UTILERIA } from './utileria.js'; const m = await trae('los-diez'); llegan(m.visten); Object.assign(UTILERIA, m.COSAS); window.diez = true;", resolveDir: join(B, 'valle3d/fuente') } }),
 };
 const s = createServer((q, r) => { const u = q.url.split('?')[0], t = HOJAS[u]; r.setHeader('content-type', t ? 'text/javascript' : 'text/html'); r.setHeader('content-security-policy', "default-src 'self'; img-src 'self' data:"); r.end(t ?? `<!doctype html><body><script type="module" src="${u}.js?v=1"></script>`); }).listen(0);
-const DIEZ = ['rey', 'rey-trono', 'inventor', 'visor', 'martillo', 'armadura', 'trepa', 'hechicero', 'cuernos', 'garras', 'escudo', 'disfraz'], tomas = new Map();
+const DIEZ = ['rey', 'rey-trono', 'inventor', 'visor', 'visor-quieto', 'martillo', 'armadura', 'trepa', 'hechicero', 'cuernos', 'garras', 'escudo', 'disfraz'], tomas = new Map();
 const cosa = ({ que, con, p = [0, 0, 0], r = [0, 0, 0], s: e = 1, toma }) => ({ que, con, x: p[0], y: p[1], z: p[2], rx: r[0], ry: r[1], rz: r[2], s: e, toma });
 for (const t of JSON.parse(readFileSync(join(aqui, 'tomas/remendado-dia.json'), 'utf8'))) for (const { quien, pose, manos, guarda, fase, da = [], t: seg } of t.foto.reparto.osos ?? []) {
   const k = `${quien}${pose?.sienta ? '-sienta' : ''}${pose?.alarga ? '-alarga' : ''}`;

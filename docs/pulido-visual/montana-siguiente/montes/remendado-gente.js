@@ -307,7 +307,7 @@ const ojales = (m, color, q = [21.4, 88.6, -2.4, 0.42], r = 8) => { for (const l
 /** Una pieza redonda pegada al torso, mirando hacia fuera: hebillas, discos y broches. */
 const enPecho = (m, a, y, mas, f) => { const p = enRopa(a, y, mas); m.en({ x: p[0], y: p[1], z: p[2], ry: a, rx: -0.16 * tope((y - 27) / 14, -1, 1) }, f); };
 const redondel = (m, r, color, alto = 1.2, n = 20) => m.torno([[0, alto], [r * 0.72, alto], [r * 0.9, alto * 0.8], [r, alto * 0.2], [r, -0.8], [0, -0.8]].reverse(), color, { rx: Math.PI / 2, n });
-function visorV(m) {
+function visorV(m, prende = true) {
   m.hueso = CABEZA;
   const K = careta({ g: 1.9, hocico: null }), cara = (x, y) => (Math.sqrt((x / 21.4) ** 2 + ((y - 58.5) / 15.4) ** 2) - 1) * 15;
   const copa = (x, y, z) => { const a = Math.atan2(x, z), b = Math.abs(a); return y - (b < 1.2 ? 80 : mezcla(80, 91.5, paso(1.2, 1.9, b))); };
@@ -331,8 +331,8 @@ function visorV(m) {
   const L = 1.22, medio = (a) => (hi(a) + lo(a)) / 2, gordo = (a) => 3.1 * (1 - 0.45 * paso(0.7, L, Math.abs(a)));
   m.sin(() => {
     m.pon(banda(L + 0.05, (a) => medio(a) - gordo(a) - 0.8, (a) => medio(a) + gordo(a) + 0.8, 0.25, 40, 2), '#3a0a08');
-    m.pon(banda(L, (a) => medio(a) - gordo(a), (a) => medio(a) + gordo(a), 0.6, 40, 2), luz('#ff0d08', 1.15));
-    m.pon(banda(L - 0.3, (a) => medio(a) + gordo(a) * 0.38, (a) => medio(a) + gordo(a) * 0.62, 0.8, 30, 1), luz('#ff7a5c', 1.4));
+    m.pon(banda(L, (a) => medio(a) - gordo(a), (a) => medio(a) + gordo(a), 0.6, 40, 2), prende ? luz('#ff0d08', 1.15) : '#7d1a16');
+    m.pon(banda(L - 0.3, (a) => medio(a) + gordo(a) * 0.38, (a) => medio(a) + gordo(a) * 0.62, 0.8, 30, 1), prende ? luz('#ff7a5c', 1.4) : '#b0463a');
   });
   for (const l of [-1, 1]) { const p = V.en(1.5 * l, elDe(1.5, 75.4), -1.6); m.en({ x: p[0], y: p[1], z: p[2], ry: 1.5 * l }, () => { redondel(m, 7, ORO_V, 2.6, 24); m.sin(() => redondel(m, 3.4, AZ_VO, 3, 18)); }); }
 }
@@ -436,8 +436,10 @@ function trajeT(m) {
   m.en({}, () => { const q = (u, v) => enRopa(mezcla(0.24, 0.6, u), mezcla(32.4, 24.6, v), 1.05); m.pon(sabana(4, 4, q), AZ_T); m.sin(() => { for (const [a, b] of [[0, 0.3], [0, 0.7], [1, 0.3], [1, 0.7], [0.3, 0], [0.7, 0], [0.3, 1], [0.7, 1]]) { const e = a === 0 || a === 1; m.tubo([q(a - (e ? 0.12 : 0), b - (e ? 0 : 0.12)), q(a + (e ? 0.12 : 0), b + (e ? 0 : 0.12))].map((p) => p.map((x, i) => (i === 1 ? x : x * 1.012))), 0.4, HILO_T, { n: 4, tramos: 2 }); } }); });
 }
 Object.assign(VESTIR, {
+  /** El del visor, con la luz apagada: la noche en que no se prende ningún poste. */
+  'visor-quieto': (m) => VESTIR.visor(m, false),
   /** El del visor: enciende los faroles con la mirada. */
-  visor(m) {
+  visor(m, prende = true) {
     const B = { manga: AZ_V, largo: 0.97, puno: AM_V, guante: AM_V };
     base(m, { traje: true, orejas: 'arriba', ojos: 'no', cejas: false, sinMechones: true, pantalon: AZ_V, bota: AM_V, suela: '#6d4a12', canaMas: 5, calcetin: AM_VO, brazos: [B, { ...B }] }, () => {
       prenda(m, AZ_V, 10.4);
@@ -449,7 +451,7 @@ Object.assign(VESTIR, {
       enPecho(m, 0, 21, 2, () => { redondel(m, 4.2, ORO_V, 1.5); m.sin(() => redondel(m, 2.3, AZ_VO, 1.8, 16)); });
       for (const a of [-1.1, -0.72, 0.72, 1.1]) enPecho(m, a, 21, 2, () => m.bloque(5, 5.4, 2.6, AM_V, { r: 0.8 }).bloque(5.3, 1.8, 2.9, AM_VO, { y: 1.8, r: 0.6 }));
     });
-    visorV(m);
+    visorV(m, prende);
     ojales(m, AZ_VO, [19.6, 86.4, -1.4, 0.35], 8.6);
   },
   /** El del martillo: fuerte, de melena rubia y capa roja. El martillo va aparte (`martilloR`). */

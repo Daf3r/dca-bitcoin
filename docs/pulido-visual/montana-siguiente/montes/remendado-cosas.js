@@ -246,6 +246,10 @@ mata(0, 44, 0, 19); mata(0, 78, 0, 18.4); for (const l of [-1, 1]) { mata(14.6 *
   },
   /** El trapo de limpiar, doblado en la patita. */
   trapoR(c = '#f3e2b8') { const m = new Modelo(); m.esfera(1, c, { y: 2, sx: 8.4, sy: 6.2, sz: 2.6, n: 14, m: 9 }); for (const [x, r] of [[-5, 0.4], [1, -0.2], [6, -0.6]]) m.en({ x, y: -4.4, rz: r }, () => m.bloque(4.6, 7, 1.6, c, { r: 0.7 })); m.tubo([[-7.6, 3, 1.6], [0, 5.4, 2.7], [7.6, 3, 1.6]], 0.6, '#c8453a', { n: 5, tramos: 8 }); return malla(m); },
+  /** Una tira de papel picado de `a` a `b` (en metros del valle), que cuelga `cae`: la misma de los faroles en agosto (enseres-ano.js). */
+  picadoR(a, b, cae = 0.5) { return banderines(['#f2712a', '#2f9c95', '#f0bd45', '#ef7fa0', '#4fae62', '#8a5fb0'], [[a, b, cae]], { picado: true }); },
+  /** La banderita azul y blanca de los oseznos, para la patita de ese lado (enseres-ano.js). */
+  banderitaR(lado = 1) { return EN_MANO_ANO.banderita()(lado); },
   /** El pan largo, recién salido. */
   panR() { const m = new Modelo(); m.tubo([[-19, 0, 0], [0, 1.4, 0], [19, 0, 0]], (t) => 5.4 * Math.sin(Math.PI * (0.12 + 0.76 * t)) ** 0.6, ['#b8702f', '#efb869'], { n: 16, tramos: 22 }); for (const x of [-10, -3.4, 3.4, 10]) m.tubo([[x - 2.4, 5.2, -2.6], [x, 6.3, 0], [x + 2.4, 5.4, 2.6]], 0.9, '#ffe2ac', { n: 6, tramos: 6 }); return malla(m); },
 };
