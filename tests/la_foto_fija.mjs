@@ -64,6 +64,14 @@ try {
     for (const k of [v.poste, v.letras]) assert.ok(k[2] <= cara[0] || k[0] >= cara[2] || k[3] <= cara[1] || k[1] >= cara[3], `${donde}: el letrero no le tapa la cara al globero (${k.map(Math.round)} y ${cara.map(Math.round)})`);
     await q.cerrar();
   }
+  // ── Una lectura que tarda: la foto está lista antes que el libro, y «Tú» sale igual (al llegar el resto nadie lo avisaba) ──
+  for (const que of ['capsulas', 'traslados']) {
+    const q = await pagina(b, url, { width: 390, height: 844, hora: 10, efectos: 'esenciales' });
+    await q.p.route(`**/api/${que}*`, async (r) => { await q.p.waitForFunction(() => performance.getEntriesByType('resource').some((e) => e.name.includes('/foto-fija.js') && e.responseEnd) && document.querySelector('#m-yo')); await new Promise((ya) => { setTimeout(ya, 400); }); await r.continue(); });
+    await q.p.goto(`${url}/`, { waitUntil: 'domcontentloaded' });
+    await q.p.waitForSelector('html[data-fija] .ff-yo > *', { state: 'attached' }).catch((e) => { throw new Error(`con ${que} despacio no sale «Tú»: ${e.message}`); });
+    await q.cerrar();
+  }
   const pesa = Number((await fetch(`${url}/foto-espera-dia.webp`)).headers.get('content-length'));
   assert.equal(pesa, statSync(`${raiz}/app/static/reino/foto-espera-dia.webp`).size, 'la foto es la del reino');
 

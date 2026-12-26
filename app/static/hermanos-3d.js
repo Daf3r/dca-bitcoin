@@ -1,0 +1,57 @@
+// (673) Qué hacen hoy los tres hermanos de la cumbre: de su día de siempre, los ratos que caben. Ellos son vida diaria, lo último de la lista: si el pueblo está de fiesta, si llueve o si hay visita, ese rato no
+// salen. Aquí solo se decide cuándo; por dónde van y qué hacen, en valle3d/fuente/tres-plan.js y tres-lugares.js. Todo sale de la fecha y de la hora, así que todos los aparatos ven lo mismo.
+import { momentoEn } from './fechas-3d.js';
+
+/** Un día cualquiera en la plaza (lo que dice `momentoEn`): ninguna fiesta, ninguna visita. */
+const CORRIENTE = ['', 'alba', 'amanece', 'manana', 'mananaLibre', 'mercado', 'voceador', 'cafe', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta'];
+/** Los ratos, en orden: [cuál, de qué hora, a qué hora, con qué momentos de la plaza caben]. El Jueves y el Viernes Santo no hay mesa: en su sitio está la alfombra de aserrín. */
+const RATOS = [
+  ['saludan', 7.5, 8.25, [...CORRIENTE, 'misa', 'ss-silencio']],
+  ['pesca', 8.5, 9.75, CORRIENTE],
+  ['escuela', 10, 11.25, CORRIENTE],
+  ['cartero', 11.5, 11.75, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
+  ['libreria', 11.8, 12.2, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
+  ['comen', 12 + 1 / 3, 13.4, ['tortillas', 'salida', 'siesta']],
+  ['siesta', 13.5, 14.75, ['salida', 'siesta', 'tarde']],
+  ['gato', 15, 16.8, CORRIENTE],
+  ['atardecer', 17, 18.4, [...CORRIENTE, 'pupusas', 'ss-silencio']],
+];
+/** Los que son la segunda mitad de otro: la última carta es de las que repartieron, y la siesta es la de después de comer. Si ese día no hubo lo primero, los vecinos están en medio y no hay a qué ir. @type {Record<string, string>} */
+const SIGUE_A = { libreria: 'cartero', siesta: 'comen' };
+const MOJA = /^(llovizna|lluvia|aguacero)$/;
+/** El día antes. @param {string} f */
+const ayer = (f) => new Date(Date.parse(`${f}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+/** Hasta qué hora de la madrugada siguen despiertos la noche que empieza en `f`: con los cohetes de Nochebuena y de fin de año, hasta que acaban; con las Gemínidas, hasta que vuelven. 0, a dormir.
+ * @param {any} C @param {string} f @param {string} sigue el día después */
+const desvelo = (C, f, sigue) => (C.cohetes(f, 23.9) ? 0.75 : C.geminidas(f, 23.9) && C.geminidas(sigue, 4) ? 5.1 : 0);
+/** Los ratos de ese día, de las cero a las veinticuatro, como los pide el valle: `[[cuál, desde, hasta]…]`. Los que salen de su nieve y, lo demás, en la manta: descansan, el cuento y a dormir. Si llueve, el cuento es en la tarde,
+ * bajo el paraguas. @param {any} C `window.libroCielo` @param {string} f @param {{ cumple?: boolean, carta?: number }} [hoy]
+ * @returns {[string, number, number][]} */
+export function ratosDe(C, f, hoy = {}) {
+  const mojado = (/** @type {number} */ h) => MOJA.test(C.tiempo(f, h).estado), cabe = (/** @type {number} */ a, /** @type {number} */ b, /** @type {string[]} */ momentos) => {
+    for (let h = a - 0.05; h < b + 0.1; h += 0.25) if (!momentos.includes(momentoEn(C, f, h, hoy)) || mojado(h)) return false;
+    return true;
+  };
+  const tarde = desvelo(C, ayer(f), f), vela = desvelo(C, f, new Date(Date.parse(`${f}T12:00:00Z`) + 864e5).toISOString().slice(0, 10)), l = /** @type {[string, number, number][]} */ ([]);
+  if (tarde) l.push(['descansan', 0, tarde], ['duermen', tarde, tarde + 0.4]);
+  l.push(['despiertan', tarde ? tarde + 0.4 : 0, 7.05]);
+  const caben = RATOS.filter(([, a, b, momentos]) => cabe(a, b, momentos)), hay = new Set(caben.map(([r]) => r)),
+    salen = /** @type {[string, number, number][]} */ (caben.filter(([r]) => !SIGUE_A[r] || hay.has(SIGUE_A[r])).map(([r, a, b]) => [r, a, b])), moja = mojado(15) || mojado(16.2);
+  for (const r of /** @type {[string, number, number][]} */ ([...salen, ...(moja ? [['cuento', 15.4, 16.7]] : []), vela ? ['descansan', 20.5, 24] : moja ? ['duermen', 20.5, 24] : ['cuento', 19.5, 20.5]])) {
+    // Lo que sobra entre un rato y otro, sentados en su manta.
+    const antes = l[l.length - 1], junto = /^(cuento|duermen|descansan)$/.test(r[0]), a = /^(cuento|descansan)$/.test(antes[0]) ? antes[2] : antes[2] + 0.35, b = junto ? r[1] : r[1] - 0.35;
+    if (b - a > 0.4) { if (r[0] === 'descansan') r[1] = a; else l.push(['descansan', a, b]); }
+    l.push(r);
+  }
+  if (!vela && !moja) l.push(['duermen', 20.5, 24]);
+  return l;
+}
+/**
+ * Qué hace el pueblo con ellos: [lo que se ve en la plaza, si hoy hay ese rato, de qué hora, a qué hora]. La app se entera de la hora cada cinco minutos, así que aquí todo cae en múltiplos de cinco: los vecinos
+ * y la mesa están listos cuando ellos llegan, y siguen ahí hasta que se van.
+ */
+const PLAZA = [['siestaTres', 'siesta', 13.5, 15], ['comen', 'comen', 12.25, 13.5], ['reparten', 'cartero', 11 + 5 / 12, 12.25]];
+/** Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h */
+export const conEllos = (momento, ratos, h) => PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? momento;
+/** Dónde está el gato: en el escondite del día o, mientras los tres lo buscan, encima del mural. Sube antes de que lleguen y se baja cuando ya se fueron. @param {string} suyo @param {[string, number, number][]} ratos @param {number} h */
+export const gatoCon = (suyo, ratos, h) => (h > 14.832 && h < 16.999 && ratos.some(([q]) => q === 'gato') ? 'mural' : suyo);

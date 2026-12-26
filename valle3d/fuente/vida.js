@@ -184,7 +184,7 @@ export function vida() {
     /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo. */
     ponTu({ p, s }, anda = 0, baja = false) {
       yo.obj.position.set(p.x, p.y + 0.22 + PISA(s), p.z);
-      yo.obj.rotation.y = mira(rumbo(s) + (baja ? Math.PI : 0), anda, 0.26);
+      yo.obj.rotation.y = yo.ve = mira(rumbo(s) + (baja ? Math.PI : 0), anda, 0.26); // `ve`: hacia dónde va a quedar; `voltea` lo alcanza poco a poco, y sin esto se quedaba a medias al llegar
       sube.anda = anda;
       sube.zanco = (baja ? -s : s) / 4.2;
     },
@@ -194,8 +194,9 @@ export function vida() {
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
-        if (!s.obj.visible) { S.setMatrixAt(i, NADA); s.alla = false; return; }
+        if (!s.obj.visible) { const q = s.suplente?.pisa; S.setMatrixAt(i, q?.r ? M.makeScale(q.r, 1, q.r * 0.92).setPosition(q.x, q.y, q.z) : NADA); s.alla = false; return; } // `suplente`: quien hoy va por él (tres.js)
         descorre(s);
+        if (s.ve !== undefined) s.obj.rotation.y = s.ve;
         const h = (s.suple ?? s.hace)(t, s), w = t - s.toque; // `suple`: lo que hace mientras juega con alguien (pesca.js)
         voltea(s, t);
         corre(s, t, h);

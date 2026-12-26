@@ -113,7 +113,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
   };
   /** Las patitas por el hilo: una sube mientras la otra agarra. `m`, los metros que lleva. */
   const trepando = (m) => { const v = m * 4.4, a = 0.5 + 0.5 * sin(v), b = 0.5 - 0.5 * sin(v); return [{ capas: [[P.hiloA, 1], [P.hiloC, a]] }, { capas: [[P.hiloB, 1], [P.hiloA, b]] }]; };
-  const DEL_HILO = { voltea: 1, sienta: 1, propio: true, aire: 1, manos: [P.hiloA, P.hiloB] };
+  const DEL_HILO = { voltea: 1, asienta: 1, propio: true, aire: 1, manos: [P.hiloA, P.hiloB] };
   const porSuHilo = (L) => ({ dura: 4.2, va(s, k, h) { cuelga(s, L, k * bajado); return { ...h, manos: k < 0.96 ? trepando(suave(k * bajado) * (L.hojas[1] - L.y)) : h.manos, duerme: (h.duerme ?? 0) * paso(0.96, 1, k) }; } });
 
   // ── La clase de ciencias: a dónde llega el brazo, y por dónde pasa para no tocarle la cara a la osezna. ──
@@ -143,7 +143,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
     o.scale.setScalar(u / 100);
     o.position.set(-34 + d * sin(0.1), mezcla(y, TRONO.p[1], baja), 102 + d * cos(0.1));
     o.rotation.y = 0.1;
-    return { anda: 0.5 * entre(k, 0.02, 0.1, 0.5, 0.62), zanco: -d / 1.7, manos: [[P.cae, P.apoya, baja], P.tazaBaja], sienta: baja, baja: 0.5 * entre(k, 0.5, 0.7, 0.85, 1), prepara: 0, propio: true };
+    return { anda: 0.5 * entre(k, 0.02, 0.1, 0.5, 0.62), zanco: -d / 1.7, manos: [[P.cae, P.apoya, baja], P.tazaBaja], asienta: baja, baja: 0.5 * entre(k, 0.5, 0.7, 0.85, 1), prepara: 0, propio: true };
   };
 
   // ── La rasgadura: cada cinco minutos, en uno de tres sitios. `F`, donde se pone él; `R`, donde se abre. ──
@@ -263,27 +263,27 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
         if (sube > 0) o.position.set(mezcla(SITIO[0], BANCO[0], sube), mezcla(GRADA, SENTADO, sube) + 0.5 * sin(PI * sube), mezcla(SITIO[1], BANCO[1], sube)); else o.position.set(x, mezcla(PISO, GRADA, alza) + 0.22 * sin(PI * alza), z);
         o.rotation.y = mezcla(g, 0.12, paso(7.1, 7.8, c));
         const ya = paso(8.6, 9.4, c), q = ciclo(t, 17)[0], pide2 = entre(q, 6, 7, 11, 12) * ya;
-        return { manos: [P.cae, tiene ? [DA, P.cae, paso(5.15, 5.8, c)] : [P.trae, DA, pide]], anda: brio, zanco: d / 1.3, sienta: paso(0.45, 1, sube), baja: 0.5 * entre(c, 2.15, 2.4, 3, 3.3), cielo: 0.75 * paso(3.6, 4.4, c) * (1 - paso(6.9, 7.4, c)) + 0.45 * pide2, brinca: feliz > 0.5 ? brinco(c, 6.55, 7.15) : 0, gira: 0.7 * pide2, mece: 0.5 * sin(t * 1.5) * ya, propio: true };
+        return { manos: [P.cae, tiene ? [DA, P.cae, paso(5.15, 5.8, c)] : [P.trae, DA, pide]], anda: brio, zanco: d / 1.3, asienta: paso(0.45, 1, sube), baja: 0.5 * entre(c, 2.15, 2.4, 3, 3.3), cielo: 0.75 * paso(3.6, 4.4, c) * (1 - paso(6.9, 7.4, c)) + 0.45 * pide2, brinca: feliz > 0.5 ? brinco(c, 6.55, 7.15) : 0, gira: 0.7 * pide2, mece: 0.5 * sin(t * 1.5) * ya, propio: true };
       };
       const osezna = (u, s, t) => {
         const c = clip(u), sube = paso(7.7, 8.5, c), [x, z, r, d, brio] = va[2].en(c - 0.3), o = s.obj, feliz = entre(c, 6.5, 6.8, 7.3, 7.6);
         if (sube > 0) o.position.set(mezcla(ELLA[0], BANCA[0], sube), mezcla(PISO, SENTADO, sube) + 0.5 * sin(PI * sube), mezcla(ELLA[1], BANCA[1], sube)); else o.position.set(x, PISO, z);
         o.rotation.y = mezcla(mezcla(r, -0.95, paso(1.9, 2.5, c)), -0.02, paso(7.3, 8, c));
         const ya = paso(8.6, 9.4, c), q = entre(ciclo(t + 5, 17)[0], 6, 7, 11, 12) * ya;
-        return { manos: feliz > 0.02 ? undefined : [V.junta, V.junta], anda: brio, zanco: d / 1.3, sienta: paso(0.45, 1, sube), baja: 0.3 * entre(c, 2.3, 2.6, 3.1, 3.4), saluda: 0.9 * feliz, brazo: 0, cielo: 0.4 * paso(3.8, 4.6, c) * (1 - paso(7, 7.6, c)) + 0.4 * q, brinca: feliz > 0.5 ? brinco(c, 6.6, 7.2) : 0, gira: -0.6 * q, mece: 0.5 * sin(t * 1.5 + 0.4) * ya, propio: true };
+        return { manos: feliz > 0.02 ? undefined : [V.junta, V.junta], anda: brio, zanco: d / 1.3, asienta: paso(0.45, 1, sube), baja: 0.3 * entre(c, 2.3, 2.6, 3.1, 3.4), saluda: 0.9 * feliz, brazo: 0, cielo: 0.4 * paso(3.8, 4.6, c) * (1 - paso(7, 7.6, c)) + 0.4 * q, brinca: feliz > 0.5 ? brinco(c, 6.6, 7.2) : 0, gira: -0.6 * q, mece: 0.5 * sin(t * 1.5 + 0.4) * ya, propio: true };
       };
       const rey = (u, s, t) => {
         const c = clip(u), o = s.obj, tiene = c >= T0, oye = paso(1.9, 2.6, c) * (1 - paso(8.4, 9.2, c)), mira = entre(c, 5.3, 6, 6.2, 6.6), asiente = entre(c, 6.25, 6.45, 6.55, 6.8), ya = paso(9.6, 10.4, c), q = entre(ciclo(t, 12)[0], 2, 3, 6, 7.2), toma = max((1 - paso(1.5, 2.1, c)) * paso(-1.4, -0.6, c), paso(8.8, 9.6, c) * mezcla(1, q, ya));
         o.position.set(...TRONO.p);
         o.rotation.y = TRONO.ry;
-        return { manos: [{ capas: tiene ? [[P.agarra, 1], [P.huele, paso(5.25, 6.1, c)], [P.florBaja, paso(7.1, 8, c)]] : [[P.apoya, 1], [P.daMano, paso(3.75, 4.55, c)], [P.agarra, paso(4.6, 5, c)]] }, [P.tazaBaja, P.taza, toma]], gira: -0.5 * oye * (1 - 0.72 * mira) - 0.11 * mira + 0.16 * sin(t * 0.31) * ya, baja: 0.35 * oye * (1 - mira) + 0.5 * asiente + 0.2 * toma, sienta: 1 - paso(0.05, 0.75, C.w(u) - SIENTA), propio: true };
+        return { manos: [{ capas: tiene ? [[P.agarra, 1], [P.huele, paso(5.25, 6.1, c)], [P.florBaja, paso(7.1, 8, c)]] : [[P.apoya, 1], [P.daMano, paso(3.75, 4.55, c)], [P.agarra, paso(4.6, 5, c)]] }, [P.tazaBaja, P.taza, toma]], gira: -0.5 * oye * (1 - 0.72 * mira) - 0.11 * mira + 0.16 * sin(t * 0.31) * ya, baja: 0.35 * oye * (1 - mira) + 0.5 * asiente + 0.2 * toma, asienta: 1 - paso(0.05, 0.75, C.w(u) - SIENTA), propio: true };
       };
       let sale = null;
       return {
         fuera: ['panadera', 'cartero'],
         estan: {
           rey: [PIE[0], PIE[1], TRONO.ry, (u, s) => { const w = C.w(u); return seSienta(s, tope(max(0, w) / SIENTA)); }, SUYO],
-          'rey-trono': [-34, 102, TRONO.ry, rey, { ...SUYO, y: TRONO.p[1], aire: { dura: 0.02, va: (_s, _k, h) => h }, relevo: { quien: 'rey', dura: 3.6, alza: (_s, k, h) => ({ ...h, sienta: max(h.sienta, paso(0.05, 1, 1 - k)), manos: [{ capas: [...enCapas(h.manos[0], 1), [P.apoya, 1 - k]] }, { capas: [...enCapas(h.manos[1], 1), [P.tazaBaja, 1 - k]] }] }), hace(t, s) { sale ??= t; return seSienta(s, 1 - tope((t - sale) / 2.6)); } } }],
+          'rey-trono': [-34, 102, TRONO.ry, rey, { ...SUYO, y: TRONO.p[1], aire: { dura: 0.02, va: (_s, _k, h) => h }, relevo: { quien: 'rey', dura: 3.6, alza: (_s, k, h) => ({ ...h, asienta: max(h.asienta, paso(0.05, 1, 1 - k)), manos: [{ capas: [...enCapas(h.manos[0], 1), [P.apoya, 1 - k]] }, { capas: [...enCapas(h.manos[1], 1), [P.tazaBaja, 1 - k]] }] }), hace(t, s) { sale ??= t; return seSienta(s, 1 - tope((t - sale) / 2.6)); } } }],
           osezno: [...LLEGA, 1.2, osezno], osezna: [...VIENE, -1.35, osezna],
           maestra: [-27.2, 102.8, -0.5, (t) => juntas(t, 1, { gira: -0.2 })], abuela: [-41.6, 102, 0.5, (t) => ({ mece: 0.25 * sin(t * 0.8), gira: 0.25 }), SUYO], globero: [-22.8, 103.6, -0.6, (t) => ({ mece: 0.3 * sin(t * 0.9), gira: -0.15 }), SUYO],
         },

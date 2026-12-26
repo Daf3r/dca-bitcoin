@@ -546,6 +546,30 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 - **Se puede mejorar**: que cada día falle otra cosa del tren; que un farol se le resista al del visor; que cada semana el de los cuernos se disfrace de otro; que un día el escudo le dé el paso a una fila de patos;
   que al escampar salga el arcoíris del martillo; que por la rasgadura se vea otro de los mundos.
 
+## Los tres hermanos (cada día, con `?hermanos=1`) · [670](campamentos/670-los-tres-hermanos.md)
+
+| Rato | Dónde | El de la camisita | El chiquitín | El guía | Con quién |
+|---|---|---|---|---|---|
+| Saludan, 7:30 | En el camino, a 5 y a 10 m de «Tú» | Saluda | A hombros, saluda | Lo lleva | «Tú» |
+| Muelle, 8:30 | El muelle | Dice de qué tamaño era | Mira la cubeta | Sentado al borde | El pescador |
+| Escuela, 10:00 | La puerta | Se mide solo | Contra la raya | Marca con el lápiz | – |
+| Cartas, 11:30 | La calle de atrás | Toca la puerta | Espera al lado | Carga el paquete | El cartero |
+| Última carta, 11:48 | La librería | La entrega | Escucha | Escucha | La maestra, que lee |
+| Comen, 12:20 | (−33.7, 105) | En la banca | En la banca | En la banca | El cartero y la panadera |
+| Siesta, 13:30 | La plaza | Trompos | Dormido en la abuela | Con el paquete | La abuela, el cartero y los oseznos |
+| Gato, 15:00 | El mural | Se asoma detrás de la pared | Lo ve y lo señala | Mira lejos, con la patita en la frente | El gato, encima |
+| Atardecer, 17:00 | (−66, −60.5) | Sentado | A hombros | Sentado | – |
+| Noche, 18:45 | Su nieve | En la manta | En la manta | Lee el cuento | – |
+
+- **Lo que hace la plaza con ellos**, en `tres-plaza.js`. Son tres momentos nuevos:
+  - `reparten`, de 11:25 a 12:15: el cartero en la calle de atrás y la maestra ante su librería. Los demás, en lo de siempre.
+  - `comen`, de 12:15 a 13:30: salen la mesa y la banca; el cartero come con ellos y la panadera les da su pan. Se van a almorzar a casa el globero, los oseznos y la abuela.
+  - `siestaTres`, de 13:30 a 15:00: la abuela en su banca, el cartero con el guía y los oseznos con los trompos. Duermen en casa la maestra, el globero y el músico.
+- **Orden**: la meta cruzada, las fiestas, las visitas y las Gemínidas van antes que ellos. [674](campamentos/674-quien-manda.md)
+- **La fiesta de una meta** mientras reparten, comen o duermen la siesta tiene su propio reparto de sitios (`tres-plaza.js: meta`).
+- **Al probar con el lote 23**: la cámara de la tele volará hasta «Tú» con cada compra. Nadie debe quedar delante de ella ni bajo la cifra, que sale a la izquierda.
+- **Por mejorar**: una mañana de lluvia en el portal.
+
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |
 |---|---|

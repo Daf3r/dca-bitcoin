@@ -2,7 +2,7 @@
 // escondite toca lo dice la app (`gato.js: dondeEstaElGato`); los días de banca lo mueve mascotas.js, como siempre. Si lo tocan, brinca o,
 // si duerme, abre los ojos y levanta la cabeza. (610) Si le toca estar en otra parte, se va de un brinco y a pie, y vuelve por el mismo lado.
 import * as T from 'three';
-import { ESCONDITES } from '../../app/static/gato.js';
+import { DE_PASO, ESCONDITES as SUYOS } from '../../app/static/gato.js';
 import { animal } from './animales.js';
 import { alCallejon, delCallejon, FONDO } from './mascotas.js';
 import { GATO } from './mundo.js';
@@ -11,6 +11,7 @@ import { altura } from './terreno.js';
 import { paso } from './util.js';
 import { irse, llegar, vaiven } from './vaiven.js';
 
+const ESCONDITES = { ...SUYOS, ...DE_PASO };
 const ALTO = 1.75, DURA = 1.9, salta = (p, alto = 0.5, aire = 0.6) => ({ brinca: [p], largo: 99, alto, aire, pausa: 0.05 }), anda = (v, ...via) => ({ anda: via, v }), suelo = ([x, z]) => [x, altura(x, z), z];
 /** (656) Los que son un tejado: de qué casa, y cuánto se pone por encima de su cumbrera y de su faldón. La altura sale del techo, que cambia de un mundo a otro. */
 const ENCIMA = { tejado: ['panaderia', 0.12, 0.284], rosada: ['rosada', 0.089, 0.26] };
@@ -42,6 +43,7 @@ const SALE = {
   cabana: { via: [[-4.6, 48], [-3.3, 46.6], [-3.3, 44], [-4.9, 42.6], [-7.2, 42.6]], llano: 10.12 },
   muelle: { via: [[46.6, 95.3], [48.4, 95.6], [51.6, 97.4], [55, 99.6], [59, 101]] },
   milpa: { via: [[17, 105.4], [19.6, 109.4], ...MONTE] },
+  mural: { baja: [[24.5, altura(24.5, 67.9), 67.9]], via: [[21.4, 67.6], [17.4, 68.4], [14.4, 69.2]] },
   barca: { baja: [[30, 0.27, 98], [27.2, 0.37, 101]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], ...MONTE], v: 3.2 },
 };
 /** Los brincos con que baja de un escondite hasta donde ya se pisa. */

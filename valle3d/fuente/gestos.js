@@ -5,7 +5,7 @@ import { oficiosMundo } from './gestos-mundo.js';
 import { brazoLargo, capaQueCuelga, SIENTA } from './huesos-de-mas.js';
 import { PATAS_CUELGAN } from './mundo.js';
 import { peso } from './peso.js';
-import { paso, tope } from './util.js';
+import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, cos, max, min, sin } = Math;
 const EJE = { x: new T.Vector3(1, 0, 0), z: new T.Vector3(0, 0, 1) }, UNO = new T.Quaternion();
@@ -318,9 +318,9 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `brazo`: cuál saluda (-1, 1 o 0 para los
    * dos); `mira` = [x, y] hacia el puntero; `cielo` levanta la vista; `mece` lleva el compás; `manos` = [izquierda, derecha], cada una una
    * postura de `TOMA`, o [postura, otra, cuánto de la otra], o `{ capas: [[postura, peso]…] }` para ir de una a otra (camina.js); `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos;
-   * `monta`, cuánto lleva las patas abiertas, a hombros de otro (juntos.js); `afina`, cuánto deja de tocar para afinar; `sacude`, cuánto levanta la `pata` (0 o 1) para sacudirle el polvo.
+   * `monta`, cuánto lleva las patas abiertas, a hombros de otro (juntos.js), y `abierto`, cuánto le salen a los lados (670); `sienta`, cuánto está sentado quien tiene cuerpo de pie, y `patalea`, cuánto mece las patas así (670); `afina`, cuánto deja de tocar para afinar; `sacude`, cuánto levanta la `pata` (0 o 1) para sacudirle el polvo.
    */
-  const anima = (t, { anda = 0, zanco = 0, saluda = 0, enAlto = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, prepara = 0, sienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0 } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, saluda = 0, enAlto = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, abierto = 0, prepara = 0, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0 } = {}) => {
     afina = af;
     const dt = t - tAntes;
     tAntes = t;
@@ -361,9 +361,15 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
           pie.rotation.set(-0.12 * sacude, 0, sacude * 0.34 * sin(t * 19));
         }
       });
-      if (monta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.05 * monta, 0, 0.62 * l * monta); pie.rotation.set(0.35 * monta + 0.12 * sin(f * 2.3 + l) * monta, 0, 0); }
-      if (sienta) { cu.position.y -= SIENTA.baja * sienta; for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * sienta, 0, 0.2 * l * sienta); p.position.set((9.6 + SIENTA.abre * sienta) * l, p.position.y - SIENTA.pata * sienta, (fal.userData.tela ? SIENTA.falda : SIENTA.sale) * sienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * sienta, 0, 0); } }
-      if (fal.userData.tela) fal.userData.sienta = sienta;
+      if (monta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((-1.05 + 0.75 * abierto) * monta, 0, (0.62 + 0.62 * abierto) * l * monta); pie.rotation.set(0.35 * monta + 0.12 * sin(f * 2.3 + l) * monta, 0, 0); }
+      // (670) Quien está de pie se sienta en un borde: las patitas van al frente, y con `patalea` se mecen una y otra.
+      if (sienta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) {
+        p.rotation.set(mezcla(p.rotation.x, -1.32 + 0.2 * patalea * sin(t * 3.4 + l * 1.4), sienta), 0, mezcla(p.rotation.z, 0.26 * l, sienta));
+        p.position.z += 5 * sienta;
+        pie.rotation.set(mezcla(pie.rotation.x, 0.25 + 0.14 * sin(f * 1.7 + l), sienta), 0, mezcla(pie.rotation.z, 0.12 * l, sienta));
+      }
+      if (asienta) { cu.position.y -= SIENTA.baja * asienta; for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * asienta, 0, 0.2 * l * asienta); p.position.set((9.6 + SIENTA.abre * asienta) * l, p.position.y - SIENTA.pata * asienta, (fal.userData.tela ? SIENTA.falda : SIENTA.sale) * asienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * asienta, 0, 0); } }
+      if (fal.userData.tela) fal.userData.sienta = asienta;
       b[0].rotation.z = Math.PI * voltea;
       if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }
       if (bota) fd.rotation.x -= 0.6 * bota; // la punta, al compás; el talón, en el suelo

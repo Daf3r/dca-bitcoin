@@ -608,17 +608,20 @@ const PIEZAS = {
 };
 /** Cada vecino: qué se pone y qué lleva. */
 const VESTIR = {
-  guia(m) {
-    base(m, { sentado: true, bota: '#6f3f24', pantalon: '#b98b54', copete: true, brazos: [-1, 1].map((l) => ({ manga: NAVY, puno: NARANJA, codo: [26 * l, 33, 5], mano: [22 * l, 23.5, 14], dedos: [-0.35 * l, -0.42, 0.84], palma: [0, -1, -0.3], cierra: 0.34 })) }, () => {
-      m.esfera(1, '#b98b54', { y: 16, z: 1, sx: 24, sy: 10, sz: 20, n: 22 });
+  // (670) Los mismos tres, de pie: la misma ropa y la misma cara. El chiquitín de pie es `andariego`.
+  guiaPie(m) { this.guia(m, false); },
+  camisitaPie(m) { this.camisita(m, false); },
+  guia(m, sentado = true) {
+    base(m, { sentado, bota: '#6f3f24', pantalon: '#b98b54', copete: true, brazos: [-1, 1].map((l) => (!sentado ? { manga: NAVY, puno: NARANJA } : { manga: NAVY, puno: NARANJA, codo: [26 * l, 33, 5], mano: [22 * l, 23.5, 14], dedos: [-0.35 * l, -0.42, 0.84], palma: [0, -1, -0.3], cierra: 0.34 })) }, () => {
+      if (sentado) m.esfera(1, '#b98b54', { y: 16, z: 1, sx: 24, sy: 10, sz: 20, n: 22 });
       prenda(m, NAVY, 19, { borde: NARANJA });
       correa(m, [[-1.1, 50.4], [-0.6, 48.4], [0, 43], [0.46, 35], [0.98, 26.5], [1.7, 25], [2.5, 31], [3.2, 39], [4, 46.5], [4.7, 50.4], [5.18, 50.4]], 3, ROJO, -0.6);
       m.sin(() => montanita(m, -8.5, 32, 0.78, enTorso(), 0.45, NARANJA, '#ffe9c8'));
       m.torno([[12, 47.5], [16.8, 48.5], [16.6, 50.6], [12, 52]], '#153a56', { sz: 0.95, n: 24 });
     });
   },
-  camisita(m) {
-    base(m, { sentado: true, boca: 'abierta', brazos: [-1, 1].map((l) => ({ manga: '#79c4e8', puno: BLANCO, largo: 0.4, codo: [26 * l, 33, 5], mano: [20 * l, 24, 15], dedos: [-0.6 * l, -0.3, 0.7], palma: [0, -0.9, -0.4], cierra: 0.3 })) }, () => {
+  camisita(m, sentado = true) {
+    base(m, { sentado, boca: 'abierta', brazos: [-1, 1].map((l) => (!sentado ? { manga: '#79c4e8', puno: BLANCO, largo: 0.4 } : { manga: '#79c4e8', puno: BLANCO, largo: 0.4, codo: [26 * l, 33, 5], mano: [20 * l, 24, 15], dedos: [-0.6 * l, -0.3, 0.7], palma: [0, -0.9, -0.4], cierra: 0.3 })) }, () => {
       prenda(m, '#79c4e8', 21, { borde: '#5fb0d8' });
       m.sin(() => {
         tela(m, [-7, -3.5, 0, 3.5, 7], () => 35.5, (x) => 25 + 0.03 * x * x, enTorso(), 0.45, BLANCO);
@@ -1011,13 +1014,23 @@ Modelo.prototype.sin = function (f) {
   return this;
 };
 
-const materialOso = () => mate({}, {
+const materialOso = (op = {}, cabeza = '', brillo = '') => mate(op, {
   // Una luz de borde los separa del fondo y el blanco no se apaga nunca del todo.
   brillo: `float borde = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6);
     outgoingLight = max(outgoingLight, diffuseColor.rgb*mix(vec3(.50,.47,.46), vec3(.30,.34,.50), uNoche));
     outgoingLight += diffuseColor.rgb*mix(vec3(.34,.27,.2), vec3(.34,.44,.7), uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));
-    if (vColor.r < -5.) outgoingLight = mix(vec3(vColor.r + 10., vColor.gb)*.07, vec3(vColor.r + 10., vColor.gb)*1.25, uNoche);`,
+    if (vColor.r < -5.) outgoingLight = mix(vec3(vColor.r + 10., vColor.gb)*.07, vec3(vColor.r + 10., vColor.gb)*1.25, uNoche);${brillo}`, ...(cabeza && { cabeza }),
 });
+/**
+ * (670) La piel de quien lleva a otro en hombros: donde se tocan queda la línea del contorno y un poco de sombra. Los dos son blancos y la cabeza de uno tapa el contorno del otro: sin esto parecían un solo muñeco.
+ * `toca.value`, el cuerpo de arriba en cinco piezas redondas: de dónde a dónde va cada una, y su radio; `pega.value`, cuánto se marca.
+ */
+export const pielTocada = (toca, pega) => materialOso({ uniforms: { uToca: toca, uPega: pega } }, 'uniform vec4 uToca[10];\nuniform float uPega;', `
+    if (uPega > 0.) {
+      float roza = 9.;
+      for (int i = 0; i < 5; i++) { vec4 a = uToca[i*2], b = uToca[i*2 + 1]; vec3 v = b.xyz - a.xyz; float h = clamp(dot(vMundo - a.xyz, v)/max(dot(v, v), 1e-4), 0., 1.); roza = min(roza, distance(vMundo, a.xyz + v*h) - mix(a.w, b.w, h)); }
+      outgoingLight *= mix(vec3(1.), mix(vec3(.38,.25,.22), vec3(1.), smoothstep(.08, .2, roza))*mix(vec3(.64,.62,.72), vec3(1.), smoothstep(0., 1., roza)), uPega);
+    }`);
 export const grosor = { value: 0.0009 };
 const materialContorno = () => {
   const m = new T.MeshBasicMaterial({ color: '#5b382e', side: T.BackSide, fog: false });
