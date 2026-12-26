@@ -60,8 +60,8 @@ export function patio() {
     S.pon(caraPlana(1.35, 1.5, 1.5, 12), PIEDRAS[1], { y: 0.7 }).pon(caraPlana(1.5, 1.4, 0.24, 12), '#f6edd8', { y: 1.5 }); P.pon(new T.CircleGeometry(1.16, 18), '#3f8fa8', { y: 1.64, rx: -Math.PI / 2 });
     for (const l of [-1, 1]) P.bloque(0.24, 3.4, 0.24, '#7a4f30', { x: l * 1.3, y: 3, r: 0.04 }); P.cil(0.16, 0.16, 2.7, '#a8703f', { y: 3.9, rz: Math.PI / 2, n: 8 }).cil(0.03, 0.03, 1.1, '#ecd9a8', { y: 3.3, n: 5 }).cil(0.34, 0.26, 0.5, '#b8814d', { y: 2.6, n: 10 }); TE.pon(prisma(2.6, 1.3, 3.2), ANIL[1], { y: 4.6, ry: Math.PI / 2 });
   });
-  // El puesto del segundo anillo, pegado a la peña.
-  puesto(9.2, 27.85, 3, 0.16, '#d9382f', 1);
+  // Los puestos del segundo anillo, uno a cada lado del pozo. El verde es el que no cabía en la calle de abajo (656).
+  puesto(9.2, 27.85, 3, 0.16, '#d9382f', 1); puesto(-0.2, 27.55, 3.2, 0.1, '#1f9a86', 2);
 }
 export function arbol(x, y, z, s, c, az) { P.cil(0.16 * s, 0.32 * s, 2.6 * s, '#6d4a30', { x, y: y + 1.1 * s, z, n: 7 }); for (let i = 0; i < 11; i++) { const a = az() * ARO, r = az() ** 0.6 * 1.5; P.esfera((0.75 + az() * 0.5) * s, c, { x: x + Math.cos(a) * r * s, y: y + (3 + (az() - 0.4) * 1.3) * s, z: z + Math.sin(a) * r * s, n: 9, sy: 0.8, ry: az() * 6 }); } }
 /** Un puesto con su toldo de rayas y su fruta. */
@@ -70,5 +70,5 @@ function puesto(x, y, z, ry, c, d) {
     for (const a of [-1.5, 1.5]) for (const b of [-0.9, 0.9]) P.cil(0.08, 0.08, 3.6 + (b < 0 ? 0.5 : 0), '#8a5634', { x: a, y: 1.8, z: b, n: 6 }); for (let i = 0; i < 6; i++) P.bloque(0.58, 0.1, 2.5, i % 2 ? '#fff7e8' : c, { x: -1.45 + i * 0.58, y: 3.75, z: 0.1, rx: 0.24, r: 0.03 });
     P.bloque(3, 1.1, 0.9, '#b8814d', { y: 0.55, z: 0.7, r: 0.06 }); for (let i = 0; i < 12; i++) P.esfera(0.2, [['#d9382f', '#ffd35a'], ['#4f9a48', '#ff9a3c'], ['#8a3c62', '#e8b64a']][d][i % 2], { x: -1.25 + (i % 6) * 0.5, y: 1.25, z: 0.5 + Math.floor(i / 6) * 0.4, n: 7 }); });
 }
-/** El mercado del primer anillo: dos toldos, entre la calle y la subida. Un tercero no cabe: atravesaba la subida, y a «Tú» (656). */
+/** El mercado del primer anillo: dos toldos, entre la calle y la subida. Un tercero no cabe: atravesaba la subida, y a «Tú» (656); está en el patio de arriba. */
 export function mercado() { for (const [g, e, c, d] of [[44, 8.7, '#d9382f', 0], [37, 7.4, '#f0a216', 1]]) { const [x, z] = en(0, g, e); puesto(x, PENAS[0].piso(x) + 0.05, z, Math.atan2(PENAS[0].cx - x, PENAS[0].cz - z) + Math.PI, c, d); } }
