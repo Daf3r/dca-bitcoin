@@ -461,6 +461,45 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 - **El desfile** (el día de los 10M, a las 10, 16 y 18): los once forman, dan ocho vueltas a los caballitos y vuelven a lo suyo.
 - Con lluvia, y de 21 a 6, cada quien en su casa.
 
+## Los diez del mundo remendado (solo en ese mapa) · [666](campamentos/666-el-dia-de-los-diez.md)
+
+Diez osos disfrazados se turnan con los vecinos. Los nombres son los del código (`valle3d/fuente/remiendo/gente-diez.js`). Están en `guiones-diez.js`; a qué hora sale cada
+rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-diez.js`.
+
+**Cuatro reglas**, que mide `tests/los_diez.mjs` día por día: nunca hay más osos que hoy en la plaza (en `siesta` y `fresca` puede haber dos más); uno a la vez es el protagonista; una fiesta, una meta o el
+ánimo del precio van primero; y ninguno de los ocho vecinos falta más de dos ratos seguidos.
+
+| Hora | Momento | Quién y dónde | Qué pasa | Descansan |
+|---|---|---|---|---|
+| 4:30 a 7:00 | `primercafe` | `garras` (−40, 103.6) | Toma café aparte. Cada 19 s la osezna lo saluda y él alza la taza dos dedos | La maestra |
+| 9:00 a 10:30, con escuela | `ciencias` | `inventor` (−41.2, 103.2) | Enseña sin moverse: el brazo pasa por encima de la osezna y llega a la pizarra. Dos cosas distintas, cada 14 s | El cartero y el músico |
+| 10:30 a 11:30 | `travesura` | `disfraz` (−30.6, 103), junto a la panadera (−34.6, 103) | Dos panaderas. Cada 24 s ella voltea, él se hace el distraído y el osezno lo señala | La abuela y la osezna |
+| 11:30 a 12:30, con escuela | `paso` | `escudo` (−34, 104.9) | Alza el escudo, la bicicleta del pan espera y cruzan los oseznos. Cada 40 s; a la vuelta, regresan | El globero |
+| 12:30 a 14:00 | `siesta` | `trepa`, colgado de la ceiba | Duerme de cabeza; su hilo se mece con la hamaca | Los de hoy |
+| 14:00 a 16:00, lunes a viernes | `torres` | `trepa`, bajo la rama de la derecha | Cada minuto el cartero le da una carta para las torres del fondo; sube, se pierde entre las hojas y vuelve sin ella | La panadera |
+| 14:00 a 16:00, sábados | `poda` | `garras` (−32.4, 105.2) | Poda dos setos con forma de osito; a uno le falta una oreja | La maestra y la panadera |
+| 16:00 a 17:00, menos domingos | `trono` | `rey`, en su trono (−34, 102) | Llega andando, sube de espaldas y se sienta. Nadie se le acerca hasta que el osezno le lleva una flor; la huele, asiente y los dos oseznos se sientan a sus pies | La panadera y el cartero |
+| 17:00 a 17:30 | `rasgadura` | `hechicero`, flotando | Cada cinco minutos el mundo se descose en uno de tres sitios. El osezno se asusta; él baja y lo cose en trece puntadas | El músico y la maestra |
+| 17:30 a 18:00 | `faroles` | `visor` (−41.2, 101.2) y el farolero | El farolero prende los dos de la izquierda; él se toca la sien y enciende los otros cuatro con la mirada. Una sola ronda | La panadera, el globero y la abuela |
+| 18:00 a 20:00 | `martillo` | `martillo` (−23.4, 102.8) | Dejó el martillo parado de cabeza junto al comal. El osezno jala, no se mueve, se sacude y vuelve a probar, cada 14 s | La abuela y la osezna |
+| 20:00 a 22:00 | `fresca` | `escudo` (−27.4, 101.8) y `armadura` (−23.4, 103.4) | Descansan del oficio: uno con café, el otro alumbra con el pecho | El cartero y el globero |
+| Tardes de lluvia | `trueno` | `martillo` (−25.2, 104.6) | Al empezar alza el martillo, le cae un rayo y se suelta el agua. Él no la decide | El músico y el cartero |
+
+**Fuera de la plaza**, uno a la vez:
+
+| Hora | Oficio | Quién | Qué pasa |
+|---|---|---|---|
+| La primera vuelta del tren después de las 6:30 | `tren`, en el andén | `armadura` y el jefe de estación | La máquina llega con la chimenea torcida y humo negro. Él baja volando, la endereza de un empujón, aprieta el aro con la llave (tres chispas) y sale una bocanada blanca. Los dos despiden al tren |
+| 7:00 a 9:00, lunes a viernes | `taller`, en la hebilla | `trepa` | Colgado del palo del toldo, se cose el traje. Llega meciéndose en un hilo largo |
+| 20:00 a 22:00 | `palma`, en la mano abierta | `hechicero` | Le da vueltas al mundito hasta que se enciende un puntito: ahí se abre la rasgadura de mañana |
+
+- **Le dejan el paso a «Tú»**, que mide 7.6 m: cuando se acerca a 9 m se van, y si su saldo lo tiene ahí parado, no vienen.
+- **En diciembre** el techo del portal tapa a quien se para detrás: `aparta`, en cada rato, dice quién se corre y a dónde.
+- **Con «esenciales»** no hay círculos, rasgadura, rayos, llamas ni destellos; los gestos sí. **Con «ninguno»**, cada quien quieto en su sitio.
+- **Jueves y Viernes Santo y el 1 y 2 de noviembre** no sale ninguno de estos ratos.
+- **Se puede mejorar**: que cada día falle otra cosa del tren; que un farol se le resista al del visor; que cada semana el de los cuernos se disfrace de otro; que un día el escudo le dé el paso a una fila de patos;
+  que al escampar salga el arcoíris del martillo; que por la rasgadura se vea otro de los mundos.
+
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |
 |---|---|

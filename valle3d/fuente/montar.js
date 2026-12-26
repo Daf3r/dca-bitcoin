@@ -173,6 +173,7 @@ export async function montar(lienzo, op) {
   if (AHORRA) {
     // Y la playa, la isla y lo que va pegado al suelo (`rasa`) no dan sombra mientras se mira la portada: desde ahí no se distingue (`mueve`).
     for (const g of [pla.grupo, far.grupo]) g.traverse((o) => { if (o.castShadow) alFondo.push(o); });
+    enc.children[1].userData.rasa = true; // el hierro del camino
     e.traverse((o) => { if (o.userData.pesa) pesado.push(o); if (o.userData.rasa) alFondo.push(o); });
     sinEspejo(...[4, 5].map((i) => veg.children[i].children[0])); // las franjas de más a la izquierda, detrás del pueblo
     for (const g of [lejanias[2], ...veg.children.flatMap((q) => (q.isGroup ? q.children.slice(0, -1) : []))]) g.traverse((o) => { if (o.layers.mask !== 1) return; if (o.userData.seco) sinEspejo(o); else pesado.push(o); });
@@ -385,8 +386,10 @@ export async function montar(lienzo, op) {
   /** De qué sitio se va y a cuál: la canción de la rockola también cuenta. */
   const mirador1 = (m) => (m === 'rockola' ? miraRockola(roc.id, as < 1) : AFUERA[m]), afuera = (m) => { const v = mirador1(m); return typeof v === 'function' ? v() : v; };
   // (665) Quienes solo viven en un mundo se bajan con el valle ya pintado y asentado (aparte.js): mientras llegan manda lo de siempre, y entran caminando, como en cualquier cambio de turno.
-  let diez = hay('los-diez'), vienen = false;
-  if (diez) llegan(diez.visten);
+  let diez = hay('los-diez'), vienen = false, ofi = null;
+  /** (666) Los que trabajan fuera de la plaza: el tren, el taller y la palma. */
+  const empleos = () => { ofi = diez.oficios?.(tr); if (ofi) e.add(ofi.grupo); };
+  if (diez) { llegan(diez.visten); empleos(); }
   const losTrae = () => {
     if (diez || vienen || destruido || !losEspera(dia)) return;
     vienen = true;
@@ -396,6 +399,7 @@ export async function montar(lienzo, op) {
       llegan(m.visten);
       diez = m;
       mom?.suma(m);
+      empleos();
       ponDia({}, antes);
     }).catch(() => { vienen = false; }); // no llegó: se intenta otra vez cuando cambie la hora
   };
@@ -431,6 +435,7 @@ export async function montar(lienzo, op) {
     if (mom) {
       mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (/^(retrato|concurso)$/.test(momento) ? String(dia.anio ?? '') : momento === 'rockola' ? roc.id : momento === 'cumple' ? dia.sopla ?? '' : momento === 'obra' ? String(dia.obra ?? 0) : momento === 'cuentos' ? String(dia.cuento ?? 0) : momento === 'apagon' ? (dia.trasCuento ? 'cuento' : '') : momento === 'cine' ? dia.peli ?? '' : /^(cosecha|reparte)$/.test(momento) ? String(dia.huerto?.mes ?? 2) : dia.visita && /^(clases|pupusas|fresca)$/.test(momento) ? 'visita' : ''), dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
+      if (AHORRA) sinEspejo(osos.grupo, mom.grupo); // quien llega o se viste para este rato, tampoco en el agua
     }
     // Si se está mirando la plaza y el pueblo se va a otro lado (al prado, a la obra, a la escuela) o vuelve, la cámara lo sigue.
     const va = mirador1(momento), venia = miraba;
@@ -1367,6 +1372,7 @@ export async function montar(lienzo, op) {
     if (mundos?.grupo.visible) mundos.mueve(reloj);
     // (543) El tren se para cuando trae visitas; `ini`, a qué segundo del día.
     const rato = dia.visita?.anden ? ((op.doce ? op.doce() : (dia.doce ?? dia.visita.ini) + reloj) - dia.visita.ini + 43200) % 86400 - 43200 : null, y = tr.userData.para(reloj, rato, FOTO || !cuadro);
+    if (ofi?.mueve(reloj, { h: laHora(), dia, tu: yo.obj.position, deUna: FOTO || !cuadro || reposo.matches })) { sinEspejo(ofi.grupo); revisa = true; if (!FOTO) compila([ofi.grupo, tr]); }
     tr.userData.mueve(reloj);
     pla.mueve(reloj);
     if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) { sinEspejo(est.grupo); revisa = true; }
