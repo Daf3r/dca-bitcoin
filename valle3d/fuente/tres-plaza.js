@@ -99,6 +99,8 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
   });
   return {
     reparten: () => { const s = sombra(); return { ...s, estan: { ...s.estan, cartero: enLaCalle, maestra: enSuPuerta } }; },
+    /** (680) En el reino las cartas se reparten en la calle del castillo: en la plaza, lo de siempre, sin el cartero. */
+    arribaCartas: () => { const s = sombra(), { cartero: _, ...estan } = s.estan; return { ...s, estan, fuera: [...(s.fuera ?? []), 'cartero'] }; },
     comen: () => ({
       fuera: ['globero', 'osezno', 'osezna', 'abuela'],
       estan: {

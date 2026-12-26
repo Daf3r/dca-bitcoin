@@ -8,7 +8,7 @@ import { TOMA as V } from './gestos.js';
 import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
-import { ANDAN, ARRIBA, BAJADA, conCirco, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { ANDAN, ARRIBA, BAJADA, conCirco, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
@@ -18,7 +18,7 @@ const CUERPO = { guia: 'guiaPie', camisita: 'camisitaPie', chiquitin: 'andariego
 /** Al caer al hoyo, las dos manos juntas por encima de la cabeza: así caben. */
 const ZAMBULLE = { en: [13, 91, 9], dedos: [-0.2, 1, 0.05], palma: [-0.9, 0, 0.3], polo: [40, 62, 0] };
 /** Lo que no salta de un valor a otro: si a medio gesto toca hacer otra cosa, lo de antes se va y lo nuevo entra. */
-const SUAVES = ['saluda', 'baja', 'gira', 'ladea', 'mece', 'cielo'], MAS = ['sienta', 'patalea', 'rumbo', 'acuesta', 'vuelca'], NUMEROS = [...SUAVES, ...MAS];
+const SUAVES = ['saluda', 'baja', 'gira', 'ladea', 'mece', 'cielo'], MAS = ['sienta', 'patalea', 'rumbo', 'acuesta', 'vuelca', 'inclina'], NUMEROS = [...SUAVES, ...MAS];
 const corto = (a) => a - 2 * PI * Math.round(a / (2 * PI));
 const pone = (o, [x, y, z, ry = 0]) => { o.position.set(x, y, z); o.rotation.y = ry; return o; };
 /** Un gesto a medias: `k`, cuánto de él. */
@@ -86,6 +86,8 @@ export function tres({ alCambiar, viejos, vecino }) {
     }
     util = utiles((q) => todos.find((s) => s.quien === q), vecino);
     G.add(util.grupo);
+    // Quien anda con ellos a ratos y no es del pueblo (en el reino, el guardia de la ronda y el cartero).
+    for (const { quien, alto, hace } of CON_ELLOS) { const s = oso(quien, { alto, fase: 3.1 }); s.obj.visible = false; G.add(s.obj); c.con.push({ s, hace }); }
   }
   /** El torso, las patas y los brazos del chiquitín, como los ve la piel del guía: [hueso, dónde, radio], de dos en dos, en medidas de oso. */
   const PIEZAS = [[1, 8, 21], [1, 24, 22], [5, 0, 7.5], [13, -1, 8.5], [6, 0, 7.5], [14, -1, 8.5], [9, 0, 6], [11, 0, 7.5], [10, 0, 6], [12, 0, 7.5]], sitio1 = new T.Vector3();
@@ -134,6 +136,8 @@ export function tres({ alCambiar, viejos, vecino }) {
         // Saluda con la patita que le queda lejos de la cara: la del otro lado de hacia donde mira.
         if (r.en) H.brazo = p.ry > 0 ? -1 : 1;
         p.ry += H.rumbo ?? 0;
+        // Un rato en que se anda: dónde va y a qué paso lo dice el rato.
+        if (r.va) { const e = r.va(q, cc, g.dura); Object.assign(p, { x: e.x, z: e.z, y: pisoAbajo(e.x, e.z), ry: e.ry }); H.anda = e.anda; H.zanco = e.dist / (0.577 * L); }
         // Se voltea dando pasitos.
         if (h.rumbo !== undefined && !h.sienta) { const v = abs((hace(cc + 0.12).rumbo ?? 0) - (hace(cc - 0.12).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
         if (a) { const w = H.sienta ?? 0; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 && !h.acuesta ? 1 : 0); H.zanco = w * 1.5; }
@@ -340,6 +344,7 @@ export function tres({ alCambiar, viejos, vecino }) {
           H.saluda = 0;
         }
         o.anima(t, o.ultimo = { ...H, brazo: H.brazo ?? -1, mira });
+        if (H.inclina) o.huesos[1].rotation.x += H.inclina; // la reverencia, desde la cadera
         if (o.quien === 'chiquitin') marcaToque(o, H.monta ?? 0);
         o.nieve(x.nieve !== null, x.nieve ?? -1, L);
         // La sombra de los pies se queda en el suelo aunque brinque; quien cae al hoyo no la tiene.
@@ -349,7 +354,17 @@ export function tres({ alCambiar, viejos, vecino }) {
       // El lápiz, el paquete y lo que comen.
       const reparto = mandan ? plan.repartos.find((r) => seg > r.desde && seg < r.hasta) ?? null : null;
       util.mueve((q) => { if (!mandan) return null; const { g } = donde(plan, q, seg); return g.rato ? { rato: g.rato, c: seg - g.c0, dura: g.dura } : null; }, { seg, moja, carta: mandan ? plan.carta : null, reparto });
-      c.sueltas?.mueve(cosas);
+      for (const { s: o, hace } of c.con) {
+        const e = hace((r) => { const x = mandan ? plan.ratos[r] : null; return x ? { c: seg - x.c0, dura: x.dura } : null; }, t);
+        o.obj.visible = Boolean(e);
+        if (!e) continue;
+        const { h: H } = e, S = o.suave ??= {};
+        o.obj.position.set(e.x, e.y, e.z);
+        o.obj.rotation.set(0, e.ry, 0);
+        for (const q of SUAVES) H[q] = S[q] = (S[q] ?? 0) + ((H[q] ?? 0) - (S[q] ?? 0)) * (salta ? 1 : 1 - exp(-dt * 9));
+        o.anima(t, { ...H, mira });
+      }
+      c.sueltas?.mueve(cosas, (q) => todos.find((s) => s.quien === q));
     },
     /** Para las pruebas: dónde está cada uno, de qué tamaño y en qué anda (`dentro`: ya cayendo al hoyo o en lo oscuro de la bodega). */
     get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, montado: (d?.monta ?? -1) >= 0, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },

@@ -81,15 +81,15 @@ export function galaDelDia(f) {
 }
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 /** (670) Los tres hermanos andan por el valle. Mientras se construye, solo con `?hermanos=1`: sin eso, la cumbre y el pueblo salen como siempre. */
-const ANDAN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hermanos') === '1';
+const ANDAN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hermanos') === '1', MUNDO = globalThis.document?.documentElement.dataset.mundo ?? '';
 function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
-  const fiestas = md >= '12-25' || md <= '01-06', dePlaza = momentoEn(C, f, h, { turno, cumple, tiempo, carta }), ellos = ANDAN ? ratosDe(C, f, { cumple, carta }) : null, momento = ellos ? conEllos(dePlaza, ellos, h) : dePlaza;
+  const fiestas = md >= '12-25' || md <= '01-06', dePlaza = momentoEn(C, f, h, { turno, cumple, tiempo, carta }), ellos = ANDAN ? ratosDe(C, f, { cumple, carta }, MUNDO) : null, momento = ellos ? conEllos(dePlaza, ellos, h) : dePlaza;
   return {
     hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
-    animal: C.animalDelPueblo(f, h), gato: ellos ? gatoCon(dondeEstaElGato(f), ellos, h) : dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),
+    animal: C.animalDelPueblo(f, h), gato: ellos ? gatoCon(dondeEstaElGato(f), ellos, h, MUNDO) : dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),
     gala: galaDelDia(f),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
@@ -170,6 +170,7 @@ export function cartelDeEscuela() {
 export const MOMENTOS = {
   '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
+  arribaCartas: ['El cartero subió al castillo', 'Hoy le ayudan los tres de la cumbre, y uno quiere que lo carguen a él.'],
   reparten: ['Una carta por entregar', 'El cartero anda en la calle de atrás. Hoy le ayudan los tres de la cumbre, y uno quiere que lo carguen a él.'],
   comen: ['El almuerzo en la plaza', 'Los tres de la cumbre comen en la banca. La panadera les guardó pan.'],
   siestaTres: ['Una siesta con la abuela', 'El más pequeño de la cumbre se le durmió en el hombro. Los otros dos no tienen sueño.'],

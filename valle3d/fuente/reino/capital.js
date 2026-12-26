@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { prisma } from './camino.js';
 import { ARO, caraPlana, tallada } from './canteria.js';
-import { ANIL, BLANCA, farolon, FUEGOS, LIBRERIA, LIBROS, LIGERA, P, pano, PIEDRAS, REAL, S, TE, todos, torre, ventanita, VIDRIERA, VITRAL } from './taller.js';
+import { ANIL, BLANCA, farolon, FUEGOS, LIBRERIA, LIBROS, LIGERA, P, pano, PIEDRAS, PORTAL, REAL, S, TE, todos, torre, ventanita, VIDRIERA, VITRAL } from './taller.js';
 import { mezcla, semilla } from './util.js';
 /** El castillo: lo más alto y lo más claro. Nace de su peña, encima de la cascada: la fachada con su balcón entre dos agujas, la torre mayor atrás y las alas que bajan por la roca. */
 export function capital() {
@@ -34,13 +34,26 @@ export function capital() {
 export function libreria() {
   const [x, z] = LIBRERIA, y = 34.4; torre(x, z, y - 3, y + 9.6, 2.5, { techo: 5, n: 12, luces: 0, tono: 1 });
   todos({ x, y, z }, () => {
-    for (const a of [-1.05, -0.52, 0, 0.52, 1.05, 2.1, 3.14, 4.2]) P.en({ ry: a }, () => { S.en({ ry: a }, () => S.bloque(1, 4.6, 0.2, '#fbf4e2', { y: 6.2, z: 2.46, r: 0.06 })); ventanita(0, 6.2, 2.58, 0.64, 4); for (const h of [5.2, 6.2, 7.2]) P.bloque(0.7, 0.1, 0.1, '#e8d5a6', { y: h, z: 2.62, r: 0.02 }); });
-    S.pon(caraPlana(3.5, 2.7, 0.6, 12), '#f6edd8', { y: 3 }); for (let i = 0; i < 16; i++) { const a = (i / 16) * ARO; P.cil(0.06, 0.06, 0.8, '#e8b64a', { x: Math.sin(a) * 3.3, y: 3.7, z: Math.cos(a) * 3.3, n: 4 }); } P.torno([[3.22, 4.06], [3.4, 4.06], [3.4, 4.2], [3.22, 4.2], [3.22, 4.06]], '#e8b64a', { n: 20 });
-    P.bloque(1.8, 2.7, 0.3, '#fff7e8', { y: 1.3, z: 2.62, r: 0.05 }).bloque(1.3, 2.4, 0.4, '#7a4526', { y: 1.2, z: 2.66, r: 0.04 });
+    for (const a of [-1.62, 0.36, 0.88, 1.4, 2.35, 3.25, 4.15]) P.en({ ry: a }, () => { S.en({ ry: a }, () => S.bloque(1, 4.6, 0.2, '#fbf4e2', { y: 6.2, z: 2.46, r: 0.06 })); ventanita(0, 6.2, 2.58, 0.64, 4); for (const h of [5.2, 6.2, 7.2]) P.bloque(0.7, 0.1, 0.1, '#e8d5a6', { y: h, z: 2.62, r: 0.02 }); });
+    // La repisa con su baranda da la vuelta entera, menos por donde está la puerta.
+    const a0 = PORTAL.mira + 0.5, vuelta = ARO - 1; S.pon(tallada(new T.CylinderGeometry(3.5, 2.7, 0.6, 11, 1, false, a0, vuelta)), '#f6edd8', { y: 3 }); for (let i = 0; i < 14; i++) { const a = a0 + (i / 13) * vuelta; P.cil(0.06, 0.06, 0.8, '#e8b64a', { x: Math.sin(a) * 3.3, y: 3.7, z: Math.cos(a) * 3.3, n: 4 }); } P.tubo(Array.from({ length: 19 }, (_, i) => { const a = a0 + (i / 18) * vuelta; return [Math.sin(a) * 3.31, 4.13, Math.cos(a) * 3.31]; }), 0.09, '#e8b64a', { n: 5, tramos: 26 });
+    P.en({ ry: PORTAL.mira }, () => { S.en({ ry: PORTAL.mira }, () => S.bloque(1, 2, 0.2, '#fbf4e2', { y: 8.1, z: 2.46, r: 0.06 })); ventanita(0, 8.1, 2.58, 0.64, 1.5); });
   });
+  portal(x + Math.sin(PORTAL.mira) * PORTAL.lejos, z + Math.cos(PORTAL.mira) * PORTAL.lejos);
   const TAPAS = ['#b9482f', '#2f8a7c', '#d08a2c', '#8a3c62', '#2c4796', '#4f7a3a'], az = semilla(61);
   const NL = LIGERA() ? 8 : 12; for (let i = 0; i < NL; i++) { const t = i / NL, a = i * 2.4, r = mezcla(5.5, 4, t) + (az() - 0.5) * 0.6, h = mezcla(11, 16.2, t), k = mezcla(1.45, 1.02, az());
     LIBROS.push([new T.Matrix4().compose(new T.Vector3(x + Math.sin(a) * r, y + h, z + Math.cos(a) * r), new T.Quaternion().setFromEuler(new T.Euler(1 + (az() - 0.5) * 0.5, a + (az() - 0.5) * 0.7, (az() - 0.5) * 0.5, 'YXZ')), new T.Vector3(k, k, k)), TAPAS[i % 6], i / NL]); }
+}
+/** (680) La puerta de la torre, del alto de un vecino: un arco de piedra clara adosado al muro, con su umbral, su clave dorada y dos faroles. Las hojas las mueven los tres hermanos (tres.js). */
+function portal(x, z) {
+  const { mira, piso, arco: { w: W, h: H } } = PORTAL, az = semilla(83), c = () => ['#fbf4e2', '#f3e6c8', '#f8eed6'][(az() * 3) | 0];
+  todos({ x, y: piso, z, ry: mira }, () => {
+    for (const l of [-1, 1]) { for (let i = 0; i < 4; i++) S.bloque(0.72 + (i % 2) * 0.12, 0.7, 1.5, c(), { x: l * (W + 0.35), y: 0.3 + i * 0.68, z: -0.1, r: 0.06 }); P.bloque(0.98, 0.16, 1.66, '#e8b64a', { x: l * (W + 0.36), y: H - W + 0.06, z: -0.1, r: 0.03 }); }
+    for (let i = 0; i < 9; i++) { const a = ((i + 0.5) / 9) * Math.PI, k = i === 4; (k ? P : S).en({ x: Math.cos(a) * (W + 0.36), y: H - W + 0.1 + Math.sin(a) * (W + 0.36), z: -0.1, rz: a - Math.PI / 2 }, () => (k ? P : S).bloque(0.62, k ? 0.92 : 0.72, k ? 1.66 : 1.5, k ? '#e8b64a' : c(), { r: 0.06 })); }
+    const f = new T.Shape(); f.moveTo(-W - 0.1, -0.3); f.lineTo(W + 0.1, -0.3); f.lineTo(W + 0.1, H - W + 0.1); f.absarc(0, H - W + 0.1, W + 0.1, 0, Math.PI, false); P.pon(new T.ShapeGeometry(f, 12), '#0e1219', { z: -0.62 });
+    S.bloque(3.3, 1, 2.3, '#e6d6b4', { y: -0.5, z: 0.35, r: 0.08 });
+    for (const l of [-1, 1]) { P.bloque(0.1, 0.1, 0.5, '#5a4a40', { x: l * (W + 0.4), y: 3.35, z: 0.85 }); farolon(l * (W + 0.4), 3, 1.05, 0.2); }
+  });
 }
 /** Un libro abierto: dos tapas y sus hojas, que se levantan hacia el lomo. */
 export function libro(m, hojas, c) { for (const l of [-1, 1]) { if (hojas) for (let i = 0; i < 3; i++) m.caja(0.94 - i * 0.05, 0.09, 1.3, '#fff8e6', { x: l * 0.5, y: 0.1 + i * 0.075, rz: l * (0.2 + i * 0.05) }); else m.caja(1.06, 0.09, 1.5, c, { x: l * 0.53, y: 0.02, rz: l * 0.2 }); } if (!hojas) m.caja(0.22, 0.1, 1.5, c, { y: -0.08 }); }

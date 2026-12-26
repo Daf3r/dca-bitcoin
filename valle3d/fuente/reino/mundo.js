@@ -1,4 +1,5 @@
 // (651) La ficha del reino. Qué es cada cosa, en ../mundo.js.
+import { DE_PASO } from '../../../app/static/gato.js';
 import { trae } from './cocido.js';
 import { mezcla, paso } from './util.js';
 
@@ -31,6 +32,7 @@ export const GIRO = (L) => [[0, -0.12], [60, -0.16], [112, -0.24], [160, -0.4], 
 /** El gato: el andén del teleférico está más abajo, y su primera puerta es la de la casa de guardia. */
 export const GATO = {
   estacion: { en: [47.65, 12.75, 32, 0.35], baja: [[50.2, 12.75, 30.4], [52.8, 11.7, 27.3]], via: [] },
+  pozo: { en: DE_PASO.pozo.en, baja: [[5.7, 32.35, 4.7], [8.6, 31.55, 3.4], [11.1, 27.95, 3], [9.6, 27.62, 2.5]], via: [] }, // (680) del techito al toldo de la fruta, y detrás del mostrador
   cabana: { en: [-8.3, 12.46, 39.6, 0.1], via: [[-10.4, 39.8], [-14.2, 39], [-15.2, 36.4], [-15.2, 33]], llano: 12.42 },
 };
 /** El castillo con su vitral y la torre de los libros. */

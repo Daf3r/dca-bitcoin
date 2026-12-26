@@ -163,11 +163,11 @@ export const { ARRIBA, cuestaArriba, separa, saludar, rutaACamino } = alCamino({
 /** Para subirse a los hombros: dónde se para el guía, de espaldas, y dónde el chiquitín, detrás de él. `alto`: a qué parte de lo que mide el guía queda sentado; `atras`: cuántos metros detrás de su cuello. */
 export const HOMBROS = { guia: [21.6, 12.2, PI], chiquitin: [21.7, 15.65, PI], alto: 0.55, atras: 1.75 };
 
-const seno = (a, b, x) => (x <= a || x >= b ? 0 : sin((PI * (x - a)) / (b - a)) ** 2), entre = (a, b, c, d, x) => paso(a, b, x) * (1 - paso(c, d, x));
+export const seno = (a, b, x) => (x <= a || x >= b ? 0 : sin((PI * (x - a)) / (b - a)) ** 2), entre = (a, b, c, d, x) => paso(a, b, x) * (1 - paso(c, d, x));
 /** Las manos de una postura a otra, sin saltos: [[postura, cuánto]…]. */
-const capas = (...l) => { const c = l.filter(([, k]) => k > 0.001); return c.length ? { capas: c } : null; };
+export const capas = (...l) => { const c = l.filter(([, k]) => k > 0.001); return c.length ? { capas: c } : null; };
 /** En qué va lo que se repite cada `n` segundos: [cuánto lleva de esta vuelta, qué vuelta es]. No se empieza la que no cabe antes de `fin`. */
-const vuelta = (c, n, fin) => { const k = floor(c / n); return c < 0 || (k + 1) * n > fin ? [-1, -1] : [c - k * n, k]; };
+export const vuelta = (c, n, fin) => { const k = floor(c / n); return c < 0 || (k + 1) * n > fin ? [-1, -1] : [c - k * n, k]; };
 
 /** Hola: la patita se mece junto a la cabeza, separada de ella. La de `gestos.js` va más adentro y les cruzaba el ojo. Va de una postura a la otra. */
 export const HOLA = [{ en: [53, 68, 3], dedos: [0.42, 0.9, 0.05], palma: [-0.1, 0.05, 1], polo: [50, 38, -4] }, { en: [48, 71, 3], dedos: [-0.16, 1, 0.05], palma: [-0.1, 0.05, 1], polo: [48, 40, -4] }];

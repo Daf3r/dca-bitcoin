@@ -24,7 +24,7 @@ const OJOS = { 'atajo-arriba': [23, 55, 38, 21.4, 45.2, 10.4, 32], cerca: [24.6,
 const N = (k) => Number(o[k]), [H, M = 0, S = 0] = o.hora.split(':').map(Number), t0 = H * 3600 + M * 60 + S, ojo = OJOS[o.ojo] ?? (o.ojo ? o.ojo.split(',').map(Number) : null);
 const entrada = `import { montar } from './montar.js'; import * as T from 'three'; import { momentoEn } from '../../app/static/fechas-3d.js'; import { dondeEstaElGato } from '../../app/static/gato.js'; import { conEllos, gatoCon, ratosDe } from '../../app/static/hermanos-3d.js'; import { otroDia } from '../../app/static/dia-3d.js';
 /** Lo que hay en la plaza a esa hora, como lo pide la app: el calendario de ese día, con ellos o sin ellos. */
-const elDia = (op, s, s0 = s) => { const C = window.libroCielo, h = s / 3600, ratos = op.sin ? [] : ratosDe(C, op.dia); return { ...(op.entero ? otroDia(op.dia, h) : { hoy: op.dia, hora: h }), gato: gatoCon(dondeEstaElGato(op.dia), ratos, h), turno: op.turno || conEllos(momentoEn(C, op.dia, h), ratos, h), meta: op.meta && s0 > op.t0 + 2 && s0 < op.t0 + 2 + { intermedia: 6, campamento: 24 }[op.meta] ? op.meta : op.meta === 'principal' && s0 > op.t0 + 2 && s0 < op.t0 + 14 ? op.meta : '', ...(op.sin ? {} : { hermanos: { f: op.dia, ratos, circo: op.dia.slice(5) >= '01-08' && op.dia.slice(5) <= '01-12' } }) }; };
+const elDia = (op, s, s0 = s) => { const C = window.libroCielo, h = s / 3600, ratos = op.sin ? [] : ratosDe(C, op.dia, {}, op.mundo); return { ...(op.entero ? otroDia(op.dia, h) : { hoy: op.dia, hora: h }), gato: gatoCon(dondeEstaElGato(op.dia), ratos, h, op.mundo), turno: op.turno || conEllos(momentoEn(C, op.dia, h), ratos, h), meta: op.meta && s0 > op.t0 + 2 && s0 < op.t0 + 2 + { intermedia: 6, campamento: 24 }[op.meta] ? op.meta : op.meta === 'principal' && s0 > op.t0 + 2 && s0 < op.t0 + 14 ? op.meta : '', ...(op.sin ? {} : { hermanos: { f: op.dia, ratos, circo: op.dia.slice(5) >= '01-08' && op.dia.slice(5) <= '01-12' } }) }; };
 let v, turno = '', a, s, t = 100, c, blanco = null, de = 0;
 window.abre = async (an, al, op) => {
   c = document.createElement('canvas'); document.body.append(c); s = op.t0 - 4;
@@ -46,7 +46,7 @@ window.pinta = (op) => {
 /** Lo más cerca que pasa cada uno de cada quien: la distancia entre los dos, contada en lo que ocupan sus cuerpos. */
 window.roces = (n, d, op) => { const R = {}; for (let i = 0; i < n; i++) { avanza(d, op); const h = v.hermanos?.sitios ?? {}, l = [...Object.entries(h).filter(([, x]) => !x.montado && !x.dentro).map(([q, x]) => [q, x.p, x.alto, 1]), ...Object.entries(v.sitios).map(([q, p]) => [q, p, /^ose/.test(q) ? 2.6 : 3.5, 0]), ['tu', v.donde('tu'), 7.6, 0]]; for (const [a, p, m, si] of l) if (si) for (const [b, q, k] of l) { if (a === b || Math.abs(p[1] - q[1]) > 2) continue; const c = Math.hypot(p[0] - q[0], p[2] - q[2]) / (0.3 * (m + k)), e = a + ' y ' + b; if (!(R[e]?.[0] <= c)) R[e] = [c, s, h[a].rato]; } } return Object.entries(R).filter(([, x]) => x[0] < 1.5).sort((x, y) => x[1][0] - y[1][0]); };
 window.listo = true;`;
-const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(aqui, 'fuente') }, write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'warning' });
+const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(aqui, 'fuente') }, write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'error' });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), casa = await mkdtemp(join(tmpdir(), 'hermanos-'));
 try {
   const p = await b.newPage({ viewport: { width: N('an'), height: N('al') } });
@@ -55,7 +55,7 @@ try {
   await p.setContent('<style>body{margin:0}canvas{display:block}</style>');
   await p.addScriptTag({ path: join(aqui, '../app/static/cielo.js') });
   await p.addScriptTag({ content: outputFiles[0].text });
-  const op = { t0, ve: o.ve, dia: o.dia, luz: o.luz, turno: o.turno, altitud: N('altitud'), sube: Number(o.sube), meta: o.meta, sin: o.sin, entero: o.entero, ojo, sigue: o.sigue, ancho: N('ancho'), lado: N('lado'), alto: N('alto'), eje: N('eje'), an: N('an'), al: N('al') };
+  const op = { mundo: process.env.MUNDO ?? '', t0, ve: o.ve, dia: o.dia, luz: o.luz, turno: o.turno, altitud: N('altitud'), sube: Number(o.sube), meta: o.meta, sin: o.sin, entero: o.entero, ojo, sigue: o.sigue, ancho: N('ancho'), lado: N('lado'), alto: N('alto'), eje: N('eje'), an: N('an'), al: N('al') };
   await p.evaluate(([w, h, q]) => window.abre(w, h, q), [op.an, op.al, op]);
   if (o.roces) for (const [k, [c, t, r]] of await p.evaluate(([n, d, q]) => window.roces(n, d, q), [N('n'), N('cada'), op])) console.log(c.toFixed(2), k, new Date(t * 1000).toISOString().slice(11, 21), r);
   for (let i = 0; i < (o.roces ? 0 : N('n')); i++) {
