@@ -19,7 +19,7 @@ const NAVEGADOR = {
 };
 /** Las que solo hacen cuentas. */
 const CALCULOS = [
-  'calidad_sola', 'pueblo_crece', 'los_vecinos', 'escuela', 'pizarra', 'cofre', 'animales_sueltos', 'como_se_mueven', 'la_subida', 'tu_no_se_voltea', // (610, 634, 645, 652, 659) los cinco que arman el valle usan Three.js: npm ci --prefix valle3d
+  'calidad_sola', 'pueblo_crece', 'los_vecinos', 'escuela', 'pizarra', 'cofre', 'animales_sueltos', 'como_se_mueven', 'la_subida', 'tu_no_se_voltea', 'la_malla', // (610, 634, 645, 652, 659) los cinco que arman el valle usan Three.js: npm ci --prefix valle3d
   'test_lib', 'rumbo_del_libro', 'trajes_del_valle', 'catorce_ritmo', 'catorce_paseo', 'catorce_familia', 'catorce_calle', 'quince_calles', 'quince_planos',
   'quince_recados', 'quince_banco', 'quince_fuente', 'quince_juegos', 'quince_turnos', 'quince_ritmo', 'catorce_plazuela', 'catorce_relato',
   'catorce_navidad', 'catorce_oficios', 'catorce_pan', 'catorce_fachadas', 'quince_fachadas', 'catorce_recreo', 'catorce_semanas', 'catorce_taller',
