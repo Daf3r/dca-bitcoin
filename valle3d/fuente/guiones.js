@@ -66,7 +66,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
   const aplaude = (fase = 0) => (t) => ({ manos: [[V.junta, V.abre, 0.24 + 0.24 * sin(t * 7.2 + fase)], [V.junta, V.abre, 0.24 + 0.24 * sin(t * 7.2 + fase)]], mece: 0.6 * sin(t * 3.6 + fase), propio: true });
 
   // ── Las piscuchas: el hilo sale de la mano y la cola va detrás ──
-  const HX = -34.4, HZ = 103.6; // la hamaca
+  const HX = -34.4, HZ = 103.6, HY = 2.65; // la hamaca; (656) antes colgaba de 3.3 y le tapaba media cara a la abuela
   const VUELA = { osezna: [-24.5, 15.6, 92, 0], osezno: [-45.5, 18.2, 90, 2.4] }, A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), X = new T.Vector3(1, 0, 0), EJES = new T.Matrix4(), GIRO = new T.Quaternion();
   const vuela = (q, t) => {
     const [x, y, z, f] = VUELA[q], o = cosas.get(`piscucha ${q}`), h = cosas.get(`hilo ${q}`), X = x + 2.6 * sin(t * 0.43 + f) + 0.8 * sin(t * 1.13 + f), Yy = y + 1.3 * sin(t * 0.61 + f * 2) + 0.35 * sin(t * 1.9), g = 0.32 * cos(t * 0.43 + f) + 0.10 * sin(t * 2.3 + f);
@@ -160,13 +160,13 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
       fuera: ['musico'],
       estan: {
         // La abuela tapa a la osezna con su paraguas, y el osezno mira llover desde el kiosco.
-        osezna: [-36.75, 100.55, 0.2, (t, s) => { s.obj.position.x = -38.3 + 1.55 * s.crecio; return bajoElParaguas(t); }], // (570) crece: se arrima según su talla
+        osezna: [-35.0, 103.7, 0.05, (t, s) => { s.obj.position.x = -35.75 + 0.75 * s.crecio; return bajoElParaguas(t); }], // (570) crece: se arrima según su talla; (656) y con el palo en medio, sin tocarlo
         osezno: [-43.35, 97.45, 0.3, (t) => ({ manos: [null, [V.abre, V.senala, 0.25 + 0.2 * sin(t * 1.6)]], cielo: 0.35, mece: 0.4 * sin(t * 1.1 + 1) }), { y: PISO + 0.88 }],
-        abuela: [-38.3, 100.4, 0.5, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.1), gira: 0.2 * sin(t * 0.5) })],
-        maestra: [-30.9, 101.5, 0.1, (t) => ({ manos: [null, V.parasol], mece: 0.3 * sin(t * 1.1 + 2), baja: 0.1 })],
-        cartero: [-28.7, 103.5, 0.1, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.2), gira: 0.35 * sin(t * 0.4) })],
+        abuela: [-37.5, 103.5, 0.3, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.1), gira: 0.2 * sin(t * 0.5) })],
+        maestra: [-40.3, 100.4, 0.1, (t) => ({ manos: [null, V.parasol], mece: 0.3 * sin(t * 1.1 + 2), baja: 0.1 })],
+        cartero: [-30.3, 102.7, 0.1, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.2), gira: 0.35 * sin(t * 0.4) })],
         panadera: [-34.0, 96.3, 0.04, (t) => ({ mece: 0.3 * sin(t * 0.8), cielo: 0.3 * max(0, sin(t * 0.4)) }), { suyo: true }],
-        globero: [-24.9, 101.6, 0.05, (t) => ({ manos: mano(V.parasol), cielo: 0.5 * entre(ciclo(t, 11)[0], 3, 4, 7, 8), mece: 0.3 * sin(t) })],
+        globero: [-22.2, 102.6, 0.05, (t) => ({ manos: mano(V.parasol), cielo: 0.5 * entre(ciclo(t, 11)[0], 3, 4, 7, 8), mece: 0.3 * sin(t) })],
         pescador: [MUELLE.x, MUELLE.z, -0.35, () => ({ manos: [V.parasol, null] }), { casa: true, suyo: true }],
       },
       lleva: () => [paraguas('abuela', MORADO, '#f3e6ff'), paraguas('maestra', TEAL, CREMA), paraguas('cartero', ORO, '#ffe9ad'), paraguas('globero', ROJO, CREMA), paraguas('pescador', '#2f6fb0', '#8fc3ea', 0)],
@@ -607,11 +607,11 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     siesta: () => ({
       fuera: ['maestra'],
       estan: {
-        osezno: [HX, HZ, 0, enHamaca], abuela: [HX - 2.0, HZ - 1.7, 0.3, (t) => ({ manos: [[V.caja, V.calienta, 0.5 + 0.5 * sin(t * 1.15)], V.junta], baja: 0.5, mece: 0.4 * sin(t * 1.15) })],
+        osezno: [HX, HZ, 0, enHamaca], abuela: [HX - 2.4, HZ - 1.9, 0.3, (t) => ({ manos: [[V.caja, V.calienta, 0.5 + 0.5 * sin(t * 1.15)], V.junta], baja: 0.5, mece: 0.4 * sin(t * 1.15) })],
         cartero: [-28.8, 102.6, -0.3, (t) => { const u = ciclo(t, 7)[0], k = u < 5.4 ? u / 5.4 : max(0, 1 - (u - 5.4) * 5); return { manos: [V.junta, V.junta], duerme: u < 5.5 ? 1 : 0, baja: 1.5 * k * k, ladea: 0.16 * k, mece: 0.5 * sin(t * 0.7) }; }],
         musico: [-42.8, 102.2, 0.4, (t) => ({ toca: 1, mece: 0.5 * sin(t * 1.1) })], osezna: [-39.6, 107.4, -1.9, (t) => ({ manos: [V.junta, V.junta], baja: 0.35, mece: 0.4 * sin(t * 0.9) })],
       },
-      saca: () => [pieza('hamaca', hamaca, HX, PISO, HZ)],
+      saca: () => [pieza('hamaca', () => hamaca(8, HY), HX, PISO, HZ)],
     }),
     // De 14:00 a 18:00: los trompos.
     trompo: () => ({
@@ -722,7 +722,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     A.set(cos(0.2), sin(0.2), 0); B.set(-sin(0.2) * 0.86, cos(0.2) * 0.86, 0.5).normalize(); C.crossVectors(A, B);
     EJES.makeBasis(C, A, B); s.obj.quaternion.setFromRotationMatrix(EJES); GIRO.setFromAxisAngle(X, a); s.obj.quaternion.premultiply(GIRO);
     C.set(-1.5, -1.62, 0.04).applyQuaternion(GIRO);
-    s.obj.position.set(HX + C.x, PISO + 3.3 + C.y, HZ + C.z);
+    s.obj.position.set(HX + C.x, PISO + HY + C.y, HZ + C.z);
     return { manos: [V.junta, V.junta], duerme: 1, baja: 0.5 + 0.1 * sin(t * 1.1), propio: true };
   }
   /** Lee, pasa la página y levanta la vista con lo que encontró. */

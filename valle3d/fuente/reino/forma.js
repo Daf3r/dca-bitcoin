@@ -29,9 +29,11 @@ const pena = (t, x, y, z) => {
 // Los riscos que mandan: suben más que las murallas y entre ellos se mete el reino.
 const RISCOS = [pico(-5, -23, 46, [[-30, 1.7], [12, 2.1], [62, 1.9], [98, 1.6], [140, 1.32], [184, 1.12], [235, 1.2], [300, 1.35]]), pico(27.4, -21, 52.4, [[-20, 1.9], [20, 2.3], [70, 2.2], [120, 2.1], [165, 1.75], [215, 1.45], [262, 1.3], [310, 1.5]]), pico(13, -24, 46.4, [[-20, 1.4], [20, 1.9], [70, 2.2], [120, 2], [165, 1.6], [215, 1.3], [262, 1.2], [310, 1.3]]), pico(-15, -8, 38, [[-10, 1.9], [48, 2.1], [102, 1.8], [160, 1.45], [205, 1.2], [280, 1.4]]), pico(-23, 6, 25.5, [[-10, 1.4], [60, 1.7], [115, 1.5], [185, 1.2], [280, 1.3]]),
   pico(42, -30, 40, [[-8, 1.4], [58, 1.75], [118, 2.1], [190, 1.7], [270, 1.5]]), pico(66.5, -14, 38, [[-14, 1.35], [40, 1.6], [92, 2.1], [150, 2.2], [200, 1.9], [270, 1.5]]), pico(76, -3, 23.5, [[-10, 1.1], [70, 1.4], [130, 1.5], [200, 1.4], [280, 1.3]]),
-  // Un peñasco entre la calle y la rampa, y otro que rompe la muralla de abajo.
-  pico(40.4, 15.4, 23.6, [[-10, 2.4], [60, 2.6], [120, 2.3], [200, 2.2], [280, 2]]), pico(46.6, 25.4, 18.6, [[-20, 1.8], [50, 1.9], [110, 2.2], [190, 1.8], [280, 2.6]]), pico(-0.4, -4, 36.4, [[0, 2.4], [60, 2.6], [120, 2.4], [200, 1.8], [280, 1.6]])];
+  // Un peñasco que rompe la muralla de abajo. (656) El que había entre la calle y la rampa tapaba el mercado y la cascada.
+  pico(46.6, 25.4, 18.6, [[-20, 1.8], [50, 1.9], [110, 2.2], [190, 1.8], [280, 2.6]]), pico(-0.4, -4, 36.4, [[0, 2.4], [60, 2.6], [120, 2.4], [200, 1.8], [280, 1.6]])];
 export const cerro = (x, z) => { let h = -99; for (const p of RISCOS) h = max(h, p(x, z)); return h; };
+/** (656) Lo alto que queda la peña en ese punto, con sus pisos y sus picos: es lo que le hace sombra a la luz del faro. */
+export const tapa = (x, z) => { let h = cerro(x, z); for (const t of PENAS) { const dx = x - t.cx, dz = z - t.cz, r = hypot(dx, dz) || 1; if (r < llega(t, dx / r, dz / r)) h = max(h, t.piso(x)); } return h; };
 const risco = (x, y, z) => (y - cerro(x, z)) * 0.5 + ruido3(x, y, z, 0.12) * 2.6 + ruido3(x, y, z, 0.38) * 0.9 + (abs(ruido3(x, y * 0.3, z, 0.19)) - 0.11) * 7; // costillas de canto vivo que bajan del pico
 /** La primera cuadra: el hueco en la peña al que da la puerta grande. Adentro van dos casas, las gradas y su luz. */
 const cuadra = (x, y, z) => max(max(abs(x - 4.8) - 7.4 + (y - 13) * 0.12, 11.4 - z, z - 30, y - 23.8 + abs(x - 4.8) * 0.3) + ruido3(x, y, z, 0.3) * 0.7, PENAS[0].piso(x) + 0.06 - y);
@@ -55,12 +57,16 @@ const muro = (l, y0, medio, arcos = [], hondo = 0) => (x, y, z) => {
   let m = 99, yy = 0, lado = 0; for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], ex = b[0] - a[0], ez = b[1] - a[1], t = tope(((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez)), h = hypot(x - a[0] - ex * t, z - a[1] - ez * t); if (h < m) { m = h; yy = mezcla(a[2], b[2], t); lado = z > a[1] + ez * t ? h : -h; } }
   let q = max(m - medio - max(0, yy - 1 - y) * 0.045, y - yy + 0.25, y0 - y); for (const [c, w, k] of arcos) { const o = hypot(x - c, max(0, y - (yy - k - w))) - w; q = max(q, -(hondo ? max(o, medio - hondo - lado) : o)); } return q; };
 export const TERRAPLEN = [-7.4, 17.2, 4.5, 27.3], redondo = (x, y, z) => { const [a, b, r, h] = TERRAPLEN; return max(hypot(x - a, z - b) - r - max(0, h - 1 - y) * 0.05, y - h + 0.1, 11 - y); };
-const PUENTES = [muro([...rampa, [-3.6, 17.5, 27.3], [-7, 17, 27.4]], 12, 2.45, [[4.9, 7.4, 1.5], [15.2, 1.75, 1.5], [31.4, 1.5, 1.3], [35.4, 1.3, 1.2]]), redondo, muro([[33.6, -3.2, 39.05], ...sube3.slice(0, 5), [7, -6.4, 46.8]], 27.3, 2.45, [[25.8, 1.2, 0.9], [21.6, 1.5, 1.1], [17.2, 1.4, 1.2]], 1.2), muro(sube3.slice(5), 42, 2.45),
-  bajo([[36, -0.2, 31.3], [42, -0.4, 32.7], [47.6, -0.6, 34]], 19, 2.6, [[0.5, 3.4, 1.5]]), bajo([[48.6, -5, 36.3], [42, -5.2, 37.9], [36, -4, 39]], 22, 2.55, [[0.5, 3.6, 1.5]])];
+const VANOS = [[[36, -0.2, 31.3], [42, -0.4, 32.7], [47.6, -0.6, 34]], [[48.6, -5, 36.3], [42, -5.2, 37.9], [36, -4, 39]]];
+/** Los arcos de las subidas: [en qué x, medio ancho, cuánto baja la clave], y los dos puentes del castillo, con su camino. murallas.js les pone sus dovelas. */
+export const ARCOS = { abajo: [[4.9, 7.4, 1.5], [15.2, 1.75, 1.5], [31.4, 1.5, 1.3], [35.4, 1.3, 1.2]], arriba: [[25.8, 1.2, 0.9], [21.6, 1.5, 1.1], [17.2, 1.4, 1.2]], puentes: [[VANOS[0], [41.8, 3.4, 1.5]], [VANOS[1], [42.25, 3.6, 1.5]]] };
+const PUENTES = [muro([...rampa, [-3.6, 17.5, 27.3], [-7, 17, 27.4]], 12, 2.45, ARCOS.abajo), redondo, muro([[33.6, -3.2, 39.05], ...sube3.slice(0, 5), [7, -6.4, 46.8]], 27.3, 2.45, ARCOS.arriba, 1.2), muro(sube3.slice(5), 42, 2.45),
+  bajo(VANOS[0], 19, 2.6, [[0.5, 3.4, 1.5]]), bajo(VANOS[1], 22, 2.55, [[0.5, 3.6, 1.5]])];
 export const obra = (x, y, z) => { let d = 99; for (const f of PUENTES) d = min(d, f(x, y, z)); return d; };
 export const cuerpo = (x, y, z) => min(obra(x, y, z), monte(x, y, z));
 /** Dónde queda cada campamento: [x, z, radio, orla, largo]. Los de `PISO` van sobre la obra o la peña, a esa altura; los demás se posan en el suelo. */
-export const RELLANOS = { cabana: [-10.4, 36.4, 4, 2.2, 1.4], torre: [-7.4, 17.3, 2.6, 0.8, 1.3], cumbre: [23, -8.4, 3.2, 0.8, 1.3], osos: [57.6, 1.6, 3, 0.8, 1.4], poza: [26.2, 55.8, 3.2, 1.6, 1.2] };
+export const RELLANOS = { cabana: [-10.4, 36.4, 4, 2.2, 1.4], torre: [-7.4, 17.3, 2.6, 0.8, 1.3], cumbre: [23, -8.4, 3.2, 0.8, 1.3], osos: [57.6, 1.6, 3, 0.8, 1.4], poza: [28.2, 62.6, 3.2, 1.6, 1.2] };
 export const PISO = { torre: 27.4, cumbre: 51.5, osos: 35.8 };
-export const RIO_ALTO = [[30.4, 31.6], [29.6, 35], [28.4, 39.6], [27.2, 44.4], [26.6, 47.6], [26.4, 50.4]];
-export const RIO_BAJO = [[26.5, 58.4], [27.4, 60.6], [29.2, 62.6], [29.9, 67], [30.7, 71.1], [31.8, 75.4], [32.8, 80.4], [32.2, 85.8], [31.9, 91.1], [32.4, 93.7]];
+/** (656) El río sale por el arco de la muralla, cruza el llano y salta a la poza donde el cerro empieza a bajar: así la caída tapa la boca de la cueva. Va casi derecho hacia quien mira: de lado, en lo llano, la orilla tapaba el agua. */
+export const RIO_ALTO = [[36.6, 25.2], [36.6, 28.6], [35.9, 32.4], [34.7, 36.4], [33.1, 40.6], [31.3, 44.8], [29.7, 49], [28.6, 53.2], [27.9, 57]];
+export const RIO_BAJO = [[28.7, 65.2], [29.7, 67.4], [30.7, 71.1], [31.8, 75.4], [32.8, 80.4], [32.2, 85.8], [31.9, 91.1], [32.4, 93.7]];

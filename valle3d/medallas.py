@@ -9,7 +9,7 @@ import sys
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-DESTINO = os.path.join(AQUI, '..', 'app', 'static')
+DESTINO = os.environ.get('FOTOS_A', os.path.join(AQUI, '..', 'app', 'static'))
 de = sys.argv[1]
 # Con la primera medalla de cada cinta sale su dorso.
 DORSOS = {'c10': 'c1', 'c50': 'c2', 'c100': 'c3', 't6': 't1', 't12': 't2', 't36': 't3'}

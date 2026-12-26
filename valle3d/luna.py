@@ -4,7 +4,7 @@ import sys
 
 from PIL import Image, ImageOps
 
-APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static')
+APP = os.environ.get('FOTOS_A', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static'))
 
 
 def abre(nombre, ancho):

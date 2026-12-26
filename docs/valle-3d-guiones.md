@@ -238,8 +238,8 @@ Lo calcula `cielo.js` (el mismo de la escena dibujada) y llega por `fechas-3d.js
 nadie. El horno de la panadera arranca a las cuatro (los lunes descansa) y las cocinas echan humo al amanecer y a la hora de la cena.
 
 ### La lluvia · `lluvia`
-- **Quién**: los oseznos, bajo el kiosco: ella mira caer el agua, él saca la patita para coger gotas. La abuela, la maestra, el cartero, el globero y el pescador, con su paraguas. La panadera, en su puerta. El músico se guarda.
-- *Se puede mejorar*: que compartan un paraguas; barquitos de papel en la corriente.
+- **Quién**: el osezno, bajo el kiosco, saca la patita para coger gotas. La osezna comparte el paraguas de la abuela, con el palo entre las dos. La maestra, el cartero, el globero y el pescador, cada uno con el suyo, llevado hacia afuera para que no les cruce la cara [656]. La panadera, en su puerta. El músico se guarda.
+- *Se puede mejorar*: barquitos de papel en la corriente.
 
 ### Los charcos · `charcos`
 - **Quién**: los oseznos toman carrerita, caen en el charco y brincan tres veces con salpicadura. La maestra y la abuela señalan el arcoíris; los demás salen a verlo.

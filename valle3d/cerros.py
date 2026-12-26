@@ -7,7 +7,7 @@ import sys
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-APP = os.path.join(AQUI, '../app/static')
+APP = os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static'))
 # Alto del cerro y lo que la foto deja arriba y abajo, en metros (cerros.mjs), y el ancho final en puntos.
 FORMAS = {'loma-a': (7.5, 5.5, 460), 'loma-b': (8.5, 5.5, 460), 'cerro-a': (22, 1.5, 520), 'cerro-b': (21, 1.5, 520), 'pico-a': (38, 1.5, 640), 'pico-b': (38, 1.5, 640)}
 LUZ = {'dia': 1, 'tarde': 1.12, 'noche': 1.3}

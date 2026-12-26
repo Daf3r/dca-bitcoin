@@ -8,14 +8,14 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-APP = os.path.join(AQUI, '../app/static')
+APP = os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static'))
 LADO, K = 512, 2  # se arma al doble y se reduce
 CANTO, AIRE = 10, 7  # el canto blanco y lo que queda libre hasta la orilla
 TINTA, PAPEL = (15, 70, 84), (255, 253, 247)
 
 
 def letra(alto):
-    f = ImageFont.truetype(os.path.join(APP, 'fonts/fraunces.woff2'), alto)
+    f = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static/fonts/fraunces.woff2'), alto)
     f.set_variation_by_axes([700])
     return f
 

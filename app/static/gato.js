@@ -21,7 +21,7 @@ export const ESCONDITES = {
   barca: { nombre: 'En la barca', pista: 'Se mece despacio y no sabe nadar.', en: [-0.86, 0.02, 0, 0.25], sobre: 'barca' },
   milpa: { nombre: 'En la milpa', pista: 'Le hace compañía a alguien que nunca se mueve.', en: [14.9, 0.49, 102.35, 0.2] },
   estacion: { nombre: 'En la estación del teleférico', pista: 'Espera una cabina, pero nunca se sube.', en: [36.85, 21.84, 31.6, 0.35], techo: true },
-  cabana: { nombre: 'En la puerta de la cabaña', pista: 'Subió por el sendero hasta la primera puerta.', en: [-6.2, 10.1, 48.2, 0.1] },
+  cabana: { nombre: 'En la primera puerta', pista: 'Subió por el sendero y se quedó donde empieza la montaña.', en: [-6.2, 10.1, 48.2, 0.1] },
   rosada: { nombre: 'En un tejado del fondo', pista: 'Mira la plaza desde atrás, por encima de los techos.', en: [-22.2, 5.8, 68.6, 0.1] },
 };
 export const SITIOS = Object.keys(ESCONDITES);

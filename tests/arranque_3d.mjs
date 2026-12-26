@@ -32,7 +32,7 @@ try {
     await p.waitForSelector('.valle-3d', { state: 'attached' });
     const antes = await mira(p);
     assert.deepEqual({ ...antes, alto: 0 }, { espera: true, tresd: false, foto, dibujo: false, lienzo: true, alto: 0, motor: '' }, `${width}: la foto, y ni rastro del dibujo`);
-    const tapa = () => p.evaluate(async () => (await import(performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/paisaje-3d.js')))).pie());
+    const tapa = () => p.evaluate(async () => (await import(performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/rotulos-3d.js')))).pie());
     const barra = await tapa();
     assert.ok(barra > 60, `el valle se encuadra por encima de la barra desde que se monta (${barra})`);
     await captura(`arranque-${width}-foto`);

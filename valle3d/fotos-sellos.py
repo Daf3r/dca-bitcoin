@@ -8,7 +8,7 @@ import sys
 from PIL import Image, ImageEnhance
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-APP = os.path.join(AQUI, '../app/static')
+APP = os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static'))
 DE = sys.argv[1]
 DIAS = 'nuevo flor amistad santa madre pizza padre feria patria nino difuntos mercado cumple libro millon halving'.split()
 

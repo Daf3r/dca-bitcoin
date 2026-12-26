@@ -7,7 +7,7 @@
 // Una sola escena en el documento: la escena dibuja sus recortes y degradados con `url(#m-…)`, que el navegador busca en todo el
 // documento (la primera que encuentra). Mientras la película está abierta, la escena de la página se vacía (`pintar.js` no la redibuja:
 // `peliculaAbierta`) y al cerrar se vuelve a dibujar. Así tampoco hay nodos de más: la película no añade nada permanente a la escena.
-import { bosqueFamiliar, PELICULA_MS, altitud, satsEnAltitud, diaDeFecha, diaPelicula, entero, fechaLarga, hayAurora, hoyISO, mesesDelLibro, aniosDelLibro, peliculaAscenso, primeraCompra, textosPelicula } from './lib.js';
+import { bosqueFamiliar, PELICULA_MS, altitud, escalaMontana, satsEnAltitud, diaDeFecha, diaPelicula, entero, fechaLarga, hayAurora, hoyISO, mesesDelLibro, aniosDelLibro, peliculaAscenso, primeraCompra, textosPelicula } from './lib.js';
 import { dibujarMontana, escalaDe, fotograma } from './montana.js';
 import { $, R, S, reducido, vozLibro } from './estado.js';
 import { avisar } from './avisar.js';
@@ -18,6 +18,8 @@ const dlg = $('d-pelicula'), host = $('pe-montana'), rango = $('pe-rango'), bPla
 let abierta = false, jugando = false, raf = 0, ultimoT = null, desdeT = null, P = null, dia = 0, ultimoDia = -1, altVis = 0, esc = null, abridor = null, arranque = 0;
 /** El valle en 3D, si lleva la película (pelicula-3d.js), y por dónde va en milisegundos. @type {any} */
 let tres = null;
+/** (656) La foto del reino, donde no hay 3D (foto-fija.js). @type {any} */
+let foto = null, llega = false; // `llega`: la foto se está pidiendo, y mientras tanto no se dibuja nada
 let va = 0;
 let anchoDibujo = 0, altoDibujo = 0; // a qué tamaño se dibujó la montaña de la película (se redibuja si cambia: girar el teléfono)
 
@@ -63,6 +65,7 @@ function pintarDia(d, dt = null, como = {}) {
   altVis = dt == null ? objetivo : altVis + (objetivo - altVis) * (1 - Math.exp(-dt / 120));
   if (dt == null || Math.abs(objetivo - altVis) < 1e-4) altVis = objetivo;
   const satsVis = altVis <= 0 ? 0 : altVis === objetivo ? x.sats : satsEnAltitud(altVis, esc);
+  if (foto) { foto.pon(altVis, esc.campos.length, dt == null); return x; }
   fotograma(host, satsVis, { compras: x.compras, quieto: dt == null, rotulo: rotuloDe(x) });
   return x;
 }
@@ -118,8 +121,15 @@ function detener(aviso = false) {
 
 /** Dibuja la montaña de hoy en la película (al abrir y si cambia el tamaño) y pone a «Tú» en el día de ahora. */
 function dibujar() {
-  if (tres) return;
+  if (tres || llega) return;
   const caja = host.getBoundingClientRect();
+  if (foto) {
+    esc = escalaMontana(R.sats, 3);
+    foto.mide();
+    anchoDibujo = Math.round(caja.width); altoDibujo = Math.round(caja.height);
+    pintarDia(dia, null);
+    return;
+  }
   const techo = Math.max(0, $('pe-cap').getBoundingClientRect().bottom - caja.top);
   const pie = Number.parseFloat(getComputedStyle(host).getPropertyValue('--pie')) || 40;
   const x = diaPelicula(P, dia), hoy = diaVista(); // el valle, como el de la página (con `libro.dia` al probar)
@@ -164,8 +174,22 @@ export function abrirPelicula({ fecha = null, desde = null } = {}) {
     if (!fecha && !reducido()) arranque = setTimeout(jugar, 700); // un instante para ver el principio: la primera compra
   };
   if (document.documentElement.hasAttribute('data-tresd')) enTres().then((abre) => { if (abre) empieza(); });
+  else if (document.documentElement.hasAttribute('data-fija')) enFoto().then((abre) => { if (abre) empieza(); });
   else empieza();
   (bPlay.hidden ? rango : bPlay).focus();
+}
+/** (656) La película con la foto del reino: «Tú» sube por ella. Dice si sigue abierta. */
+async function enFoto() {
+  const esta = P, url = new URL('./foto-fija.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  llega = true;
+  dlg.dataset.tres = 'foto';
+  const m = await import(url.href).catch(() => null);
+  if (!abierta || P !== esta) return false;
+  llega = false;
+  foto = m?.fotoFija(host, { techo: () => Math.max(0, $('pe-cap').getBoundingClientRect().bottom - host.getBoundingClientRect().top) + 22 }) ?? null;
+  if (!foto) delete dlg.dataset.tres;
+  return true;
 }
 /** (484) La película con el valle en 3D: su módulo se pide la primera vez. Sin él, o si el valle no está, el dibujo. Dice si sigue abierta. */
 async function enTres() {
@@ -214,7 +238,9 @@ dlg.addEventListener('close', () => {
   abierta = false;
   esc = null;
   tres?.cierra();
-  tres = null;
+  foto?.quita();
+  tres = foto = null;
+  llega = false;
   delete dlg.dataset.tres;
   host.replaceChildren();
   pintarMontana(false); // la escena de la página vuelve, a la medida de ahora

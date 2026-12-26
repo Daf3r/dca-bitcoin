@@ -7,7 +7,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-APP = os.path.join(AQUI, '../app/static')
+APP = os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static'))
 # nombre: calidad, luz, color y recorte (x0, y0, x1, y1). El recorte de Constancia corre al oso para que la cámara y el lucero no lo tapen.
 FOTOS = {
     **{f'visita-{l}': (80, 1.1 if l in ('faro', 'nido') else 1, 1, None) for l in 'faro molino embarcadero garzas vado ninfas arco escalinata tren cristal nido cabina'.split()},

@@ -65,10 +65,10 @@ export function juntos({ cosas, lleva, extra }) {
     return { con, remata, fuente: F, manos };
   }
 
-  /** Bajo el paraguas de alguien: se le arrima, saca la patita a coger gotas y se las mira. */
+  /** Bajo el paraguas de alguien: se le arrima, saca la patita a coger gotas y se las mira. La otra, abajo: el palo queda entre las dos. */
   const bajoElParaguas = (t) => {
     const [u] = ciclo(t, 11), saca = entre(u, 2, 3, 6.6, 7.6), ve = entre(u, 7.2, 7.9, 9.4, 10.2);
-    return { propio: true, manos: [V.rodea, { capas: [[V.junta, 1], [V.recibe, saca], [V.bandeja, ve]] }], ladea: 0.12 * (1 - saca), cielo: 0.4 * saca, baja: 0.7 * ve, gira: 0.3 * saca + 0.12 * ve, mece: 0.5 * sin(t * 1.3), brinca: u > 5 && u < 5.6 ? (u - 5) / 0.6 : 0 };
+    return { propio: true, manos: [null, { capas: [[V.junta, 1], [V.recibe, saca], [V.bandeja, ve]] }], ladea: 0.12 * (1 - saca), cielo: 0.4 * saca, baja: 0.7 * ve, gira: 0.3 * saca + 0.12 * ve, mece: 0.5 * sin(t * 1.3), brinca: u > 5 && u < 5.6 ? (u - 5) / 0.6 : 0 };
   };
 
   // ── En ronda ──

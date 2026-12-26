@@ -21,6 +21,7 @@
 <script src="/cielo.js" defer blocking="render"></script>
 <script src="/errores.js"></script>
 <link rel="modulepreload" href="/estado.js">
+<link rel="modulepreload" href="/mapa.js">
 <link rel="modulepreload" href="/rumbo.js">
 <link rel="modulepreload" href="/movimiento.js">
 <link rel="modulepreload" href="/calculos-portada.js">
@@ -563,12 +564,12 @@
       <button type="button" id="const-estrella" aria-controls="dh-galeria" aria-label="Ver esta semana en Constelación">
           <i class="pz pz-estrella" aria-hidden="true"></i>
       </button>
-      <button type="button" id="const-postal" title="Guardar postal del mirador" aria-haspopup="dialog">
+      <button type="button" id="const-postal" title="Guardar postal del sendero" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/>
             <circle cx="12" cy="13" r="4"/><path d="M18 10h1"/>
           </svg>
-          <span class="sr">Guardar postal del mirador</span>
+          <span class="sr">Guardar postal del sendero</span>
       </button>
       <p class="rep-txt" id="const-txt" hidden></p>
       <div class="const-periodo">

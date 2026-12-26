@@ -15,6 +15,15 @@ import { cocidoDe, delMundo } from './mundos.mjs';
 const PENA = [0.16, 128], GENTE = [1.3, 8];
 const aqui = fileURLToPath(new URL('.', import.meta.url)), huellas = join(aqui, 'cocidos.json');
 
+/** (656) Sin los pedazos sueltos: al esculpir la peña quedaba alguno en el aire. */
+function sinSueltos(g) {
+  const de = Array.from({ length: g.P.length / 3 }, (_, i) => i), raiz = (i) => { while (de[i] !== i) i = de[i] = de[de[i]]; return i; }, son = new Map();
+  for (let i = 0; i < g.I.length; i += 3) { const a = raiz(g.I[i]); de[raiz(g.I[i + 1])] = a; de[raiz(g.I[i + 2])] = a; }
+  for (const i of g.I) son.set(raiz(i), (son.get(raiz(i)) ?? 0) + 1);
+  const mayor = Math.max(...son.values());
+  if (son.size > 1) console.log(`  pedazos de la peña: ${[...son.values()].map((n) => n / 3).sort((a, b) => b - a).join(', ')}`);
+  return { ...g, I: g.I.filter((_, i) => son.get(raiz(g.I[i])) === mayor) };
+}
 /** Se simplifica por la forma y el color, sin mirar normales: la luz de la peña la da la cara, y a un vecino de cuarenta puntos de alto no se le nota. Cómo se lee, en cuaja.js: `cocida`. */
 function guarda({ P, N, C, I: ix, filo }, [eps, fino]) {
   const g = simplifica({ pos: P, indice: ix, col: C }, eps);
@@ -52,7 +61,7 @@ export async function cuece(mundo, siempre = false) {
   try {
     await writeFile(join(dir, 'mundo.mjs'), codigo);
     const { esculpe, vecindad } = await import(pathToFileURL(join(dir, 'mundo.mjs')));
-    const l = [guarda(esculpe(), PENA), ...vecindad().map(([g, c]) => guarda({ P: g.attributes.position.array, N: g.attributes.normal.array, C: g.attributes.color.array, I: g.index.array, filo: new Set(c.index.array) }, GENTE))];
+    const l = [guarda(sinSueltos(esculpe()), PENA), ...vecindad().map(([g, c]) => guarda({ P: g.attributes.position.array, N: g.attributes.normal.array, C: g.attributes.color.array, I: g.index.array, filo: new Set(c.index.array) }, GENTE))];
     let de = 4 + l.length * 8;
     const todo = Buffer.concat([Buffer.from(new Uint32Array([l.length, ...l.flatMap((b) => { const q = [de, b.length]; de += b.length; return q; })]).buffer), ...l]);
     await writeFile(cocidoDe(mundo), todo);

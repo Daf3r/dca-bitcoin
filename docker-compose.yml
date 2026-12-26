@@ -26,6 +26,8 @@ services:
       CONFIAR_X_CLIENTE_IP: ${CONFIAR_X_CLIENTE_IP:-0}
       # 1 = modo solo lectura de emergencia: todo se ve, nada se puede escribir (ver README, «Modo solo lectura»).
       SOLO_LECTURA: ${SOLO_LECTURA:-0}
+      # El mapa del valle: «valle» o «reino» (campamento 656). Vacío: el que diga la versión.
+      MUNDO: ${MUNDO:-}
       LIMITE_ESCRITURAS: ${LIMITE_ESCRITURAS:-120}
       # El nodo de la casa (campamento 60, README «El nodo»): la base de su API, con /api. Vacío: sin «Pulso de la red» y sin comprobar TXID.
       MEMPOOL_URL: ${MEMPOOL_URL:-}

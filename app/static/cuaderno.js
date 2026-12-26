@@ -84,7 +84,7 @@ const paseo = $('fa-paseo'), seguir = $('fa-seguir');
 const pistas = [
   ['Unas luces cruzan el prado. Al fondo, el sendero sube junto al arroyo.', 'Seguir las luciérnagas'],
   ['Entre los pinos se asoma un tejado. Las ventanas están encendidas.', 'Encender el farol'],
-  ['Con el farol se ve la puerta de la cabaña. Alguien mira desde lo alto del tejado.', 'Mirar el tejado'],
+  ['Con el farol se ve la puerta. Alguien mira desde lo alto del tejado.', 'Mirar el tejado'],
   ['¡Un tecolote! Desde aquí vigila el camino de regreso al valle.', 'Volver al arroyo'],
 ];
 // Lo que se mueve encima de cada foto: las luciérnagas del prado y la luz del farol que lleva el osito.

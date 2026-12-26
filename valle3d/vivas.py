@@ -9,7 +9,7 @@ import sys
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-APP = os.path.join(AQUI, '../app/static')
+APP = os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static'))
 sys.path.insert(0, AQUI)
 from laminas import CANTO, CORTES, papel, sin_sueltos  # noqa: E402
 
@@ -26,8 +26,12 @@ def parte(im, corte):
     return papel(im.crop((x0, y0, x1, y1))), (x0 - M, y0 - M + (corte[0] if corte else 0))
 
 
+SUYAS = os.path.join(AQUI, f"vivas-{os.environ.get('MUNDO')}.json")
+SUYAS = json.load(open(SUYAS)) if os.path.exists(SUYAS) else {}  # (656) lo que en ese mapa ondea en otro sitio, o no
 for escena in json.load(open(os.path.join(AQUI, 'vivas.json'))):
-    for n, op in escena['capas'].items():
+    for n, op in {**escena['capas'], **SUYAS.get(escena['de'], {})}.items():
+        if not op:
+            continue
         nombre = f"{escena['de']}-{n}"
         cuadros = [Image.open(r).convert('RGBA') for r in sorted(glob.glob(os.path.join(sys.argv[1], f'viva-{nombre}-*.png')))]
         if not cuadros:

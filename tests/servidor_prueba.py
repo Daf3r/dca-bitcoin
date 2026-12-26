@@ -33,6 +33,7 @@ else:
 os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(), "libro.db")
 os.environ.setdefault("LIMITE_ESCRITURAS", "1000000")  # estas pruebas escriben a toda prisa; el límite (idea 151) se prueba aparte en test_api
 os.environ.setdefault("LOG_PETICIONES", "0")
+os.environ.setdefault("MUNDO", "valle")  # (656) las pruebas de siempre ven el valle de siempre; el reino, con MUNDO=reino (tests/el_reino.mjs)
 # «Hoy» como en producción (America/El_Salvador): si no, entre las 18:00 y las 24:00 allí el día UTC ya es el siguiente.
 os.environ["TZ"] = "America/El_Salvador"
 if hasattr(time, "tzset"):  # En Windows no existe. El cuadro de lectura también se prueba con NVDA.

@@ -5,7 +5,7 @@ export { prepara } from './cocido.js';
 export const CABLE_ARRIBA = [50, 32];
 /** Una sola torre: la línea es corta, y la segunda quedaba pegada a la estación de arriba y la tapaba. Así el cable sube siempre y libra la ladera como en el valle de siempre. */
 export const POSTES = [[0.42, 8]];
-export const ROTULOS = { c1M: [3.9, -2.5], cima: [-5.8, 5] };
+export const ROTULOS = { c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
 /** En un teléfono, los de los campamentos no caben a la izquierda: se corren adentro. */
 export const acomodaRotulo = (k, q, an) => {
   if (an >= 600 || !/^c/.test(k)) return q;
@@ -14,7 +14,7 @@ export const acomodaRotulo = (k, q, an) => {
 };
 export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], junto: [1.5, 2, 2.5, 3.1], aire: 1.42, cae: (d) => Math.max(0, d - 0.35) * 6,
   // (652) Casi siempre por el lado de adentro. Que cada uno pise firme, no toque nada y se vea entero lo comprueba tests/la_subida.mjs.
-  sobre: [[111.4, -2.1, 0.06], [118.4, -2.1, 0.03], [128.9, -1.7, 0.39], [138, -1.7, 0.37], [149.1, -1.7, 0.37], [159.8, 1.9, 0.03], [166.2, 1.7, 0.37], [172.5, -1.7, 0.37], [179.6, 1.7, 0.38],
+  sobre: [[111.4, -2.1, 0.06], [118.4, -2.1, 0.03], [128.9, 2.1, 0.05], [138, -1.7, 0.37], [149.1, -1.7, 0.37], [159.8, 1.9, 0.03], [166.2, 1.7, 0.37], [172.5, -1.7, 0.37], [179.6, 1.7, 0.38],
     [186.6, 1.9, 0.43], [192.9, 2.1, 0.14], [199.2, 2.1, 0.02], [205.5, 1.9, 0.43], [211.8, 2.1, 0.05], [218.1, 1.9, 0.44], [225.8, 2.1, -0.01], [232.1, 2.1, 0.22], [239.1, -1.7, 0.34],
     [251, -2.1, 0.03], [257.3, -2.1, 0.04], [269.9, -1.7, 0.39], [276.9, -1.9, 0.43], [283.8, -2.1, 0.09], [293.8, -2.1, 0.12], [300.1, -2.1, 0.28], [309.2, 1.7, 0.38], [315.5, 2.1, 0.14],
     [322.5, 1.7, 0.37], [330.9, 2.1, 0.23], [337.2, 2.1, 0.28], [343.5, 2.1, 0.18], [349.9, 2.1, 0.18], [356.1, -2.1, 0.1], [362.4, -2.1, 0.27], [370.1, 2.1, 0.44]],

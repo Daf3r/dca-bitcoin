@@ -6,7 +6,7 @@ import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static')
+APP = os.environ.get('FOTOS_A', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static'))
 CANTO = 6
 # Con -1, un actor que se corta por abajo. Qué parte del alto se usa (de arriba abajo, en píxeles de la toma, de 760) y cuánto se redondea arriba. La del fondo es la primera; las otras pueden redondearse
 # después de limpiarlas (el cuarto número) y acabar antes por la derecha (el quinto).

@@ -20,10 +20,10 @@ const TELAS = {
 // En la puerta grande está la bandera del campamento, que es naranja: ahí nunca va un paño naranja.
 /** Dónde va un paño: [x, y de arriba, z, hacia dónde mira, ancho, largo]. En las puertas, las torres y los muros; ninguno por delante del camino. */
 // Lo que hay que separar cada uno de su muro, que no es liso ni recto. Lo mide tests/la_subida.mjs: si la obra cambia, se vuelve a medir.
-const SEPARA = [0, 0, 0.2, 0.25, 0.47, 0.48, 0.89, 0, 0, 0.44, 0.38, 0.39, 0.25, 0.24, 0.24, 0.28, 0.93, 1.02, 0.25, 0.33];
+const SEPARA = [0, 0, 0.2, 0.25, 0.47, 0.48, 0.89, 0, 0, 0.44, 0.38, 0.39, 0.25, 0.27, 0.27, 0.28, 0.93, 1.02, 0.25, 0.33];
 const SOBRAN = [6, 10, 16, 17]; // en el 6, el 16 y el 17 hay algo delante; en el 10 cae la cifra del campamento y se leería mal
 /** Cuánto más sale la panza de una guirnalda para librar un contrafuerte: [tramo, metros]. En los de `NO`, no cabe. */
-const PANZAS = new Map([[2, 1.57], [4, 0.06], [5, 0.24], [8, 1.38], [11, 1.04], [17, 0.95], [27, 1.28], [31, 1.39], [33, 1.34], [35, 0.63], [36, 0.67], [39, 0.8], [40, 0.46], [41, 0.42], [46, 0.84], [47, 0.46]]), NO = [2, 10, 11, 14, 27, 31];
+const PANZAS = new Map([[2, 1.57], [4, 0.06], [5, 0.24], [8, 1.38], [11, 1.04], [17, 0.95], [27, 1.28], [31, 1.39], [35, 0.63], [36, 0.67], [39, 0.8], [40, 0.46], [41, 0.42], [43, 0.4], [46, 0.84], [47, 0.46], [48, 0.4], [49, 0.4]]), NO = [2, 10, 11, 13, 14, 27, 31, 33];
 export function sitiosDePano(todos) {
   const [px, pz, py, pr] = PUERTAS[0], c = Math.cos(pr), s = Math.sin(pr), L = [];
   for (const l of [-1, 1]) L.push([px + l * 4.75 * c + 2.06 * s, py + 7.8, pz - l * 4.75 * s + 2.06 * c, pr, 2, 6.2]); // las dos torres de la puerta grande
@@ -31,7 +31,7 @@ export function sitiosDePano(todos) {
   for (const l of [-1, 1]) L.push([35.5 + l * 2.3, 43.8, -9.14, 0, 1.05, 3]); // el balcón de la capital
   L.push([30.55, 44.6, -12.3, -0.2, 1.3, 5], [46.9, 43.4, -10.86, 0.3, 1.1, 4.4], [0.55, 41.6, -6.84, -0.4, 1.2, 4.6]); // la torre de la izquierda, la de la derecha y la atalaya
   for (const a of [-0.27, 0.43]) L.push([TERRAPLEN[0] + Math.sin(a) * 4.74, 26.2, TERRAPLEN[1] + Math.cos(a) * 4.74, a, 1.7, 7]); // el terraplén
-  if (todos) for (const [k, g, h] of [[0, 108.6, 3.6], [0, 101, 3.6], [0, 71, 3.4], [0, 63.6, 3.4], [0, 37, 3.6], [0, 28.6, 3.6], [1, 94, 3.2], [1, 82, 3.2], [1, 39.4, 3]]) { const [x, z] = en(k, g, 0.5), [a, b] = en(k, g, -0.5), q = Math.hypot(a - x, b - z), u = (a - x) / q, w = (b - z) / q; L.push([x + u * 0.56, PENAS[k].piso(x) - 0.1, z + w * 0.56, Math.atan2(u, w), 1.7, h]); }
+  if (todos) for (const [k, g, h] of [[0, 108.6, 3.6], [0, 101, 3.6], [0, 73, 2.8], [0, 54, 2.8], [0, 37, 3.6], [0, 28.6, 3.6], [1, 94, 3.2], [1, 82, 3.2], [1, 39.4, 3]]) { const [x, z] = en(k, g, 0.5), [a, b] = en(k, g, -0.5), q = Math.hypot(a - x, b - z), u = (a - x) / q, w = (b - z) / q; L.push([x + u * 0.56, PENAS[k].piso(x) - 0.1, z + w * 0.56, Math.atan2(u, w), 1.7, h]); }
   return L.map((q, i) => { const s = SEPARA[i] ?? 0; return [q[0] + Math.sin(q[3]) * s, q[1], q[2] + Math.cos(q[3]) * s, ...q.slice(3)]; }).filter((_, i) => !SOBRAN.includes(i));
 }
 /** Un paño que cuelga de su vara: el fondo, dos franjas y la punta en pico. Lo de abajo se mece. */

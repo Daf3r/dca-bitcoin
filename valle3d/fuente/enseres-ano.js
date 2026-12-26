@@ -26,16 +26,16 @@ export function lamina(m, nu, nv, f, color, grueso = 0.4) {
 
 // ── En la mano ──
 export const EN_MANO_ANO = {
-  /** El paraguas: el palo sube inclinado hacia la cabeza y la tela se abre encima. */
+  /** El paraguas: el palo sube por fuera de la mejilla y del ala del sombrero, y la tela se abre encima de todo. (656) Antes iba inclinado hacia la cabeza y les cruzaba la cara. */
   paraguas(a = ROJO, b = CREMA) {
     return (lado) => {
       const m = new Modelo(), N = 8;
-      m.en({ rz: 0.2 * lado, rx: -0.2 }, () => {
-        m.cil(1.1, 1.1, 92, MAD, { y: 32, n: 10 }).tubo([[0, -13, 0], [0, -18, 0], [-3.4, -21, 0], [-6.6, -17.6, 0]], 1.7, '#5f3517', { n: 8, tramos: 10 }).cil(1, 0.3, 7, ORO, { y: 80, n: 8 });
+      m.en({ rz: 0.15 * lado, rx: -0.1 }, () => {
+        m.cil(1.1, 1.1, 104, MAD, { y: 38, n: 10 }).tubo([[0, -13, 0], [0, -18, 0], [-3.4, -21, 0], [-6.6, -17.6, 0]], 1.7, '#5f3517', { n: 8, tramos: 10 }).cil(1, 0.3, 7, ORO, { y: 92, n: 8 });
         for (let i = 0; i < N; i++) {
           const a0 = (i * 2 * PI) / N, a1 = ((i + 1) * 2 * PI) / N;
-          lamina(m, 6, 8, (u, v) => { const an = mezcla(a0, a1, u), q = 1 - v, th = q * 1.2, r = 52 * sin(th) / sin(1.2) * (1 - 0.05 * sin(PI * u) * q), y = 78 - 27 * (1 - cos(th)) / (1 - cos(1.2)) + sin(PI * u) * 3.4 * q ** 3; return [cos(an) * r, y, -sin(an) * r]; }, i % 2 ? a : b, 0.5);
-          m.tubo([[0, 58, 0], [cos(a0) * 24, 70, -sin(a0) * 24]], 0.5, '#6b6f78', { n: 5, tramos: 1, tapas: false });
+          lamina(m, 6, 8, (u, v) => { const an = mezcla(a0, a1, u), q = 1 - v, th = q * 1.2, r = 57 * sin(th) / sin(1.2) * (1 - 0.05 * sin(PI * u) * q), y = 90 - 25 * (1 - cos(th)) / (1 - cos(1.2)) + sin(PI * u) * 3.4 * q ** 3; return [cos(an) * r, y, -sin(an) * r]; }, i % 2 ? a : b, 0.5);
+          m.tubo([[0, 70, 0], [cos(a0) * 26, 82.6, -sin(a0) * 26]], 0.5, '#6b6f78', { n: 5, tramos: 1, tapas: false });
         }
       });
       return enCapa(arma(m));

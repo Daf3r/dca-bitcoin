@@ -1604,6 +1604,11 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] 
 @media (min-width: 1100px) {
   .escena { height: 86vh; min-height: 620px; max-height: 880px; }
   .saldo { top: 110px; left: max(48px, calc(50% - var(--medio-ancho))); right: auto; width: min(52%, calc(var(--medio-ancho) * 1.2)); }
+  /* (656) El renglón de abajo se acaba antes de la montaña, que en los dos mapas empieza unos 90 px a la izquierda del centro: lo que no cabe baja entero. */
+  html:not([data-tv]) .saldo-d { max-width: calc(50vw - max(48px, 50vw - var(--medio-ancho)) - 116px); }
+  /* La cifra y su «sats», igual: en el reino, de 1100 a 1799 px, tapaban la bandera de la torre. */
+  @media (max-width: 1799px) { html[data-mapa="reino"]:not([data-tv]) .saldo { width: calc(50vw - max(48px, 50vw - var(--medio-ancho)) - 72px); } }
+  @media (max-width: 1239px) { html[data-mapa="reino"] .saldo #esc-datos button { padding-inline: 9px; } }
   /* Deja sitio a «sats» en la misma línea sin invadir la montaña. */
   .cifra-grande { font-size: clamp(1.25rem, min(max(2.25rem, 80cqi / (var(--n, 7) * 0.575)), var(--cg-cabe)), 8rem); }
   .cima { padding-inline: max(48px, calc(50vw - var(--medio-ancho))); }
@@ -2332,7 +2337,7 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
 #m-parada[data-al-pie] span { flex:none; gap:1px; width:max-content; max-width:none; pointer-events:none; }
 #m-parada[data-al-pie] b { font-size:min(.9375rem, 17px); line-height:1.05; }
 #m-parada[data-al-pie] small { font-size:min(.8125rem, 15px); line-height:1.05; }
-html[data-tresd] #m-parada[data-al-pie] .pz { position:absolute; }
+html:is([data-tresd], [data-fija]) #m-parada[data-al-pie] .pz { position:absolute; }
 @media(min-width:700px) { #m-parada[data-al-pie] b { font-size:1.125rem; } #m-parada[data-al-pie] small { font-size:.9375rem; } }
 #m-parada:focus-visible { outline:3px solid #fff1c5; outline-offset:2px; box-shadow:0 0 0 6px #102932; }
 @media(hover:hover) { #m-parada:hover b { text-decoration:underline 2px #ffb95d; text-underline-offset:4px; } }
@@ -14643,29 +14648,42 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
   }
 }
 /* 499 · Mientras el valle en 3D llega, su foto a la hora que es y con el mismo encuadre (valle3d/espera.json). El dibujo no se enseña. */
-html[data-espera3d] :is(#montana, .pt-llega), html[data-espera3d] #montana:empty { background: #63b9c4 url("foto-espera-alta-dia.webp") 50% 50% / cover no-repeat; }
-html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alta-alba.webp"); background-color: #e7b483; }
-html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alta-tarde.webp"); background-color: #8d4b77; }
-html[data-espera3d][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alta-noche.webp"); background-color: #1b2a58; }
+html[data-espera3d] :is(#montana, .pt-llega, [data-fija] .pe-montana), html[data-espera3d] #montana:empty { background: #63b9c4 url("foto-espera-alta-dia.webp") 50% 50% / cover no-repeat; }
+html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-alta-alba.webp"); background-color: #e7b483; }
+html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-alta-tarde.webp"); background-color: #8d4b77; }
+html[data-espera3d][data-cielo="noche"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-alta-noche.webp"); background-color: #1b2a58; }
 @media (min-aspect-ratio: 1/1) {
-  html[data-espera3d] :is(#montana, .pt-llega), html[data-espera3d] #montana:empty { background-image: url("foto-espera-dia.webp"); }
-  html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alba.webp"); }
-  html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-tarde.webp"); }
-  html[data-espera3d][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-noche.webp"); }
+  html[data-espera3d] :is(#montana, .pt-llega, [data-fija] .pe-montana), html[data-espera3d] #montana:empty { background-image: url("foto-espera-dia.webp"); }
+  html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-alba.webp"); }
+  html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-tarde.webp"); }
+  html[data-espera3d][data-cielo="noche"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-noche.webp"); }
 }
 /* 530 · De mediados de diciembre a mediados de mayo el zacate está dorado (cielo.js: `data-seca`), y su foto también (la misma lista). */
-html[data-espera3d][data-seca] :is(#montana, .pt-llega), html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-alta-dia.webp"); }
-html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alta-alba.webp"); }
-html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alta-tarde.webp"); }
-html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alta-noche.webp"); }
+html[data-espera3d][data-seca] :is(#montana, .pt-llega, [data-fija] .pe-montana), html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-alta-dia.webp"); }
+html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-alta-alba.webp"); }
+html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-alta-tarde.webp"); }
+html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-alta-noche.webp"); }
 @media (min-aspect-ratio: 1/1) {
-  html[data-espera3d][data-seca] :is(#montana, .pt-llega), html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-dia.webp"); }
-  html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alba.webp"); }
-  html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-tarde.webp"); }
-  html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-noche.webp"); }
+  html[data-espera3d][data-seca] :is(#montana, .pt-llega, [data-fija] .pe-montana), html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-dia.webp"); }
+  html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-alba.webp"); }
+  html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-tarde.webp"); }
+  html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-noche.webp"); }
 }
 html[data-espera3d] #montana:empty::before, html[data-espera3d] #montana:empty::after { content: none; }
-html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
+html[data-espera3d]:not([data-tresd]) :is(#montana > *, #m-fauna, #m-laguna, #m-agua, #am-prado), html[data-espera3d]:not([data-tresd], [data-fija]) :is(.m-bandera, #m-parada, #m-pueblo) { visibility: hidden; }
+/* 656 · Donde no hay 3D, el reino es su foto (foto-fija.js): encima van el camino encendido hasta «Tú», él mismo, las cifras y los botones. */
+.ff-luz, .ff-yo { position: absolute; pointer-events: none; }
+.ff-luz { background: url("foto-fija-alta-dia.webp") 0 0 / 100% 100% no-repeat; }
+html[data-cielo="amanecer"] .ff-luz { background-image: url("foto-fija-alta-alba.webp"); }
+html[data-cielo="atardecer"] .ff-luz { background-image: url("foto-fija-alta-tarde.webp"); }
+html[data-cielo="noche"] .ff-luz { background-image: url("foto-fija-alta-noche.webp"); }
+@media (min-aspect-ratio: 1/1) {
+  .ff-luz { background-image: url("foto-fija-dia.webp"); }
+  html[data-cielo="amanecer"] .ff-luz { background-image: url("foto-fija-alba.webp"); }
+  html[data-cielo="atardecer"] .ff-luz { background-image: url("foto-fija-tarde.webp"); }
+  html[data-cielo="noche"] .ff-luz { background-image: url("foto-fija-noche.webp"); }
+}
+.ff-yo { left: 0; top: 0; width: 100px; height: 100px; display: grid; justify-items: center; transform-origin: 0 0; }
 html[data-espera3d]:not([data-tresd]) #montana * { animation: none !important; }
 /* En 3D, el valle llega hasta el borde de la pantalla y la barra flota sobre el prado. */
 @media (min-height: 560px) {
@@ -16127,7 +16145,7 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .viva-muelle-2 { --n: 28; left: -8.13%; top: -2.38%; width: 108.5%; height: 102.38%; } .viva-muelle-2 > i { background-image: url("viva-muelle-2.webp"); }
 .viva-tren-2 { --n: 16; left: -0.92%; top: -2.42%; width: 100.92%; height: 102.42%; } .viva-tren-2 > i { background-image: url("viva-tren-2.webp"); }
 .viva-nocturno-0 { --n: 16; left: -3.99%; top: 0.0%; width: 103.99%; height: 100.0%; } .viva-nocturno-0 > i { background-image: url("viva-nocturno-0.webp"); }
-.viva-lluvia-2 { --n: 28; left: 0.0%; top: 0.0%; width: 100.77%; height: 100.0%; } .viva-lluvia-2 > i { background-image: url("viva-lluvia-2.webp"); }
+.viva-lluvia-2 { --n: 28; left: 0.0%; top: 0.0%; width: 110.5%; height: 100.0%; } .viva-lluvia-2 > i { background-image: url("viva-lluvia-2.webp"); }
 .viva-bosque-2 { --n: 28; left: -10.77%; top: -0.93%; width: 110.94%; height: 100.93%; } .viva-bosque-2 > i { background-image: url("viva-bosque-2.webp"); }
 .viva-carta-2 { --n: 28; left: -5.87%; top: -2.5%; width: 105.87%; height: 102.5%; } .viva-carta-2 > i { background-image: url("viva-carta-2.webp"); }
 .lamina-bosque-0 { aspect-ratio: 1240/497; background-image: url("lamina-bosque-0.webp"); }
@@ -16147,7 +16165,7 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lamina-cumbre-4 { aspect-ratio: 396/581; background-image: url("lamina-cumbre-4.webp"); }
 .lamina-lluvia-0 { aspect-ratio: 1240/462; background-image: url("lamina-lluvia-0.webp"); }
 .lamina-lluvia-1 { aspect-ratio: 1240/549; background-image: url("lamina-lluvia-1.webp"); }
-.lamina-lluvia-2 { aspect-ratio: 521/667; background-image: url("lamina-lluvia-2.webp"); }
+.lamina-lluvia-2 { aspect-ratio: 562/596; background-image: url("lamina-lluvia-2.webp"); }
 .lamina-muelle-0 { aspect-ratio: 1240/419; background-image: url("lamina-muelle-0.webp"); }
 .lamina-muelle-1 { aspect-ratio: 1240/448; background-image: url("lamina-muelle-1.webp"); }
 .lamina-muelle-2 { aspect-ratio: 541/629; background-image: url("lamina-muelle-2.webp"); }
@@ -16276,7 +16294,11 @@ html[data-cielo="noche"] .d-pelicula[data-tres] { background: #14213f; }
 .d-pelicula[data-tres] .pe-valle { display: block; }
 .d-pelicula[data-tres] .valle-3d { opacity: 1; transition: none; }
 .d-pelicula[data-tres] .v3-dice { position: absolute; left: 0; top: 0; pointer-events: none; }
-.d-pelicula[data-tres] .pe-montana { display: none; }
+.d-pelicula[data-tres=""] .pe-montana { display: none; }
+/* (656) Con la foto del reino, la misma película: la foto ocupa todo. */
+.d-pelicula[data-tres="foto"] .pe-escena { position: static; }
+.d-pelicula[data-tres="foto"] .pe-montana { position: absolute; inset: 0; z-index: -1; width: auto; height: auto; }
+.d-pelicula[data-tres="foto"] .pe-ctl { position: relative; }
 .d-pelicula[data-tres]:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 .d-pelicula[data-tres] .pe-escena { display: flex; background: none; overflow: visible; pointer-events: none; }
 .d-pelicula[data-tres] .pe-escena::before { content: ""; position: absolute; z-index: 0; left: 0; top: 0; width: min(100%, 68rem); height: min(100%, 30rem); background: radial-gradient(ellipse 100% 100% at 0 0, rgb(8 22 40 / .46), rgb(8 22 40 / .27) 34%, rgb(8 22 40 / .1) 64%, transparent 92%); }

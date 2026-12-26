@@ -6,14 +6,24 @@ import { ESCONDITES } from '../../app/static/gato.js';
 import { animal } from './animales.js';
 import { alCallejon, delCallejon, FONDO } from './mascotas.js';
 import { GATO } from './mundo.js';
-import { PISO } from './pueblo.js';
+import { PISO, TECHOS } from './pueblo.js';
 import { altura } from './terreno.js';
 import { paso } from './util.js';
 import { irse, llegar, vaiven } from './vaiven.js';
 
 const ALTO = 1.75, DURA = 1.9, salta = (p, alto = 0.5, aire = 0.6) => ({ brinca: [p], largo: 99, alto, aire, pausa: 0.05 }), anda = (v, ...via) => ({ anda: via, v }), suelo = ([x, z]) => [x, altura(x, z), z];
+/** (656) Los que son un tejado: de qué casa, y cuánto se pone por encima de su cumbrera y de su faldón. La altura sale del techo, que cambia de un mundo a otro. */
+const ENCIMA = { tejado: ['panaderia', 0.12, 0.284], rosada: ['rosada', 0.089, 0.26] };
 /** Su sitio: el de la app o, si en este mundo ese lugar queda en otra parte, el del mundo. */
-const sitioDe = (id) => (GATO[id] ? { ...ESCONDITES[id], en: GATO[id].en } : ESCONDITES[id]);
+const sitioDe = (id) => {
+  const s = ESCONDITES[id];
+  if (GATO[id]) return { ...s, en: GATO[id].en };
+  if (!ENCIMA[id]) return s;
+  const [casa, sube] = ENCIMA[id], [x, , z, ry] = s.en;
+  return { ...s, en: [x, TECHOS[casa].cumbre + sube, z, ry] };
+};
+/** El primer brinco desde un tejado: al alero de atrás, a dos metros de la cumbrera. */
+const alAlero = (id) => { const [casa, , sube] = ENCIMA[id], [x, , z] = ESCONDITES[id].en; return [x, TECHOS[casa].cumbre - 2 * TECHOS[casa].cuesta + sube, z - 2]; };
 /** El monte de este lado de la laguna. */
 const MONTE = [[22.4, 111.3], [25.6, 110.9]];
 /**
@@ -26,17 +36,20 @@ const SALE = {
   fuente: { baja: [[-44.7, PISO, 108.1]] },
   kiosco: { baja: [[-45.9, PISO, 99.6]] },
   toldo: { baja: [[-27.1, PISO, 97.3]] },
-  tejado: { baja: [[-30.35, 3.95, 89.6], [-30.35, 0.42, 87.6]], via: [] },
-  rosada: { baja: [[-22.2, 4.2, 66.6], [-22.2, 1.18, 64.6]], via: [] },
+  tejado: { baja: [null, [-30.35, 0.42, 87.6]], via: [] }, // el primero, al alero (alAlero)
+  rosada: { baja: [null, [-22.2, 1.18, 64.6]], via: [] },
   estacion: { baja: [[39.4, 21.84, 30], [42, 19.72, 26.9]], via: [] },
   cabana: { via: [[-4.6, 48], [-3.3, 46.6], [-3.3, 44], [-4.9, 42.6], [-7.2, 42.6]], llano: 10.12 },
   muelle: { via: [[46.6, 95.3], [48.4, 95.6], [51.6, 97.4], [55, 99.6], [59, 101]] },
   milpa: { via: [[17, 105.4], [19.6, 109.4], ...MONTE] },
   barca: { baja: [[30, 0.27, 98], [27.2, 0.37, 101]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], ...MONTE], v: 3.2 },
 };
+/** Los brincos con que baja de un escondite hasta donde ya se pisa. */
+export const brincosDe = (id) => ((GATO[id] ?? SALE[id]).baja ?? []).map((p) => p ?? alAlero(id));
 /** @param {{ barca: import('three').Object3D, gente?: () => number[][] }} donde lo que se mueve y lo lleva encima, y quién anda por la plaza */
 export function escondite({ barca, gente = () => [] }) {
-  const G = new T.Group(), hechos = new Map(), cabeza = new T.Vector3(), V = new T.Vector3(), casa = { x: 0, y: 0, z: 0, ry: 0, sienta: 1, vuela: 0 }, op = { zancada: 1.05, giro: 4.2 };
+  const G = new T.Group(); G.name = 'escondido';
+  const hechos = new Map(), cabeza = new T.Vector3(), V = new T.Vector3(), casa = { x: 0, y: 0, z: 0, ry: 0, sienta: 1, vuela: 0 }, op = { zancada: 1.05, giro: 4.2 };
   let id = 'banca', quiere = 'banca', toque = -99, se = false, salto = 0, golpe = true, va = null;
   const dame = (cual, alto = ALTO) => {
     if (!hechos.has(cual)) { const a = animal(cual, { alto, fase: 0.4 }); a.obj.visible = false; G.add(a.obj); hechos.set(cual, a); }
@@ -56,7 +69,7 @@ export function escondite({ barca, gente = () => [] }) {
     const s = sitioDe(id);
     if (!s?.en) { va = null; return; }
     const plan = () => {
-      const { baja = [], via, llano, v = 2.3 } = s.sobre && casa.x < 29.4 ? REMANSO : (GATO[id] ?? SALE[id]), c = [casa.x, casa.y, casa.z], pie = baja.at(-1) ?? c;
+      const enArena = s.sobre && casa.x < 29.4, { via, llano, v = 2.3 } = enArena ? REMANSO : (GATO[id] ?? SALE[id]), baja = enArena ? REMANSO.baja : brincosDe(id), c = [casa.x, casa.y, casa.z], pie = baja.at(-1) ?? c;
       const lejos = (p, i) => { const q = baja[i - 1] ?? c; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
       return { baja, via, llano, v, c, a: [pie[0], pie[2]], brincos: baja.map((p, i) => salta(p, i ? 0.35 : 0.5, 0.4 + 0.07 * lejos(p, i))) };
     };
@@ -115,6 +128,8 @@ export function escondite({ barca, gente = () => [] }) {
     get salto() { return salto; },
     /** Dónde tiene la cabeza, o nulo si ahora no se ve. */
     get cabeza() { return se ? cabeza : null; },
+    /** Dónde se sienta. */
+    get pies() { return [casa.x, casa.y, casa.z]; },
     get cual() { return id; },
     get quiere() { return quiere; },
     get modo() { return va?.modo ?? 'banca'; },
