@@ -1,5 +1,5 @@
 // (656) Cada cosa en su sitio, medido en las mallas de verdad, con el valle entero armado y sin pintar un píxel. En todos los mapas, el gato escondido se sienta encima
-// de las cosas y no dentro: sus trece sitios y los brincos con que baja. Y en el reino y en el mundo remendado, ninguna pieza queda en el aire ni ningún árbol metido en una pared (659, 663). Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
+// de las cosas y no dentro: sus trece sitios y los brincos con que baja. Y en el reino y en el mundo remendado, ninguna pieza queda en el aire ni ningún árbol metido en una pared (659, 663). Armar el mapa otra vez en la misma página da el mismo (656). Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { sinTarjeta } from './sin_tarjeta.mjs';
@@ -67,8 +67,15 @@ window.metidos = () => {
   }
   return { mirados, sale };
 };
+/** Una cifra por cada forma del valle: la suma de sus puntos, cada uno con su peso, y dónde está puesta. */
+const formas = () => {
+  const l = []; e.updateMatrixWorld(true);
+  e.traverse((o) => { const p = o.geometry?.attributes.position; if (!p) return; let s = 0; for (const [q, n] of [[p.array, p.array.length], [o.matrixWorld.elements, 16], ...(o.isInstancedMesh ? [[o.instanceMatrix.array, o.count * 16]] : [])]) for (let i = 0; i < n; i++) s += q[i] * (1 + (i % 97)); l.push(Math.round(s * 100) / 100); });
+  return l;
+};
+const arma = async () => { e = undefined; const c = document.createElement('canvas'); return montar(c, { gl: window.sinTarjeta(c), caja: () => [300, 200], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} }); };
 window.mide = async (flota) => {
-  const c = document.createElement('canvas'), v = await montar(c, { gl: window.sinTarjeta(c), caja: () => [300, 200], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} }), sale = {}, rayos = [];
+  const v = await arma(), una = formas(), sale = {}, rayos = [];
   const pide = ([x, y, z]) => rayos.push({ x, y, z, da: -9 }) - 1;
   for (const id of Object.keys(ESCONDITES)) {
     if (!ESCONDITES[id].en) continue;
@@ -96,8 +103,9 @@ window.mide = async (flota) => {
   });
   const sueltas = flota ? window.flota() : [], metidos = flota ? window.metidos() : null;
   v.destruye();
+  const w = await arma(), otra = formas(); w.destruye();
   const da = (i) => rayos[i].da;
-  return [sueltas, metidos, Object.fromEntries(Object.entries(sale).map(([id, s]) => [id, { en: s.en, bajo: da(s.bajo), patas: Math.max(...s.patas.map(da)), brincos: s.brincos.map(da) }]))];
+  return [{ piezas: una.length, cambian: una.length === otra.length ? una.filter((x, i) => x !== otra[i]).length : -1 }, sueltas, metidos, Object.fromEntries(Object.entries(sale).map(([id, s]) => [id, { en: s.en, bajo: da(s.bajo), patas: Math.max(...s.patas.map(da)), brincos: s.brincos.map(da) }]))];
 };`;
 const b = await chromium.launch();
 try {
@@ -112,7 +120,7 @@ try {
     await p.route('http://valle.prueba/**', (/** @type {any} */ r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
     await p.goto('http://valle.prueba/');
     await p.addScriptTag({ content: outputFiles[0].text });
-    const [sueltas, metidos, sitios] = await p.evaluate((/** @type {boolean} */ f) => /** @type {any} */ (window).mide(f), Boolean(mundo)), todos = Object.entries(sitios);
+    const [veces, sueltas, metidos, sitios] = await p.evaluate((/** @type {boolean} */ f) => /** @type {any} */ (window).mide(f), Boolean(mundo)), todos = Object.entries(sitios);
     if (process.env.VER) for (const q of sueltas) console.log(JSON.stringify(q));
     if (process.env.VER) for (const [id, s] of todos) console.log(nombre, id, s.en, s.bajo.toFixed(2), s.patas.toFixed(2), s.brincos.map((/** @type {number} */ q) => q.toFixed(2)).join(' '));
     const lejos = (/** @type {number} */ q, tope = 0.2) => Math.abs(q) > tope;
@@ -121,6 +129,7 @@ try {
     const caen = todos.filter(([, s]) => s.brincos.some((/** @type {number} */ q) => lejos(q, 0.25))).map(([id, s]) => `${id} (${s.brincos.map((/** @type {number} */ q) => q.toFixed(2)).join(', ')})`);
     cumple(todos.length === 13 && !hundidos.length, `en ${nombre}, el gato se sienta encima en sus ${todos.length} escondites, con las patas a la vista${hundidos.length ? `, menos en ${hundidos.join('; ')}` : ''}`);
     cumple(!caen.length, `en ${nombre}, cada brinco con que baja cae donde se pisa${caen.length ? `, menos en ${caen.join('; ')}` : ''}`);
+    cumple(veces.piezas > 150 && !veces.cambian, `en ${nombre}, armarlo otra vez da las mismas ${veces.piezas} piezas${veces.cambian ? `, menos ${veces.cambian}` : ''}`);
     if (mundo) {
       // La primera es el mundo entero. Los libros de la torre vuelan a propósito, la campana cuelga de su eje y la barca y dos piedras están en el agua; lo de menos de 20 triángulos es el recorte de la orilla.
       const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;
