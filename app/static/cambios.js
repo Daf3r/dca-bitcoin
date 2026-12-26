@@ -23,7 +23,7 @@ export const CAMBIOS = [
   {
     id: '2026-12-wi-todos-se-ven-en-la-plaza',
     items: [
-      'En la plaza nadie le tapa la cara a nadie: cada quien tiene su sitio.',
+      'En la plaza y en las fiestas, los vecinos se repartieron mejor y casi nadie tapa a nadie.',
       'Al llegar a una meta, la ronda gira a un lado, se para y vuelve.',
       'Con la lluvia, las gotas caen del borde de cada tejado y de cada toldo.',
       'La rana del vado ya está encima de su piedra.',
