@@ -14,9 +14,9 @@ const { PI, sin, cos, abs } = Math;
 /** De qué color va en cada etapa: la caña y la espiga, de abajo a arriba. */
 const TONO = {
   siembra: [['#4d9440', '#93c95a'], ['#4d9440', '#93c95a']],
-  jilote: [['#6da04a', '#b9c665'], ['#c4c25c', '#ecd98a']],
-  doblada: [['#c08f38', '#e2b450'], ['#dd9f36', '#ffd873']],
-  tapisca: [['#b98a3c', '#d9ad55'], ['#cf9636', '#f6cf70']],
+  jilote: [['#6f9f3c', '#cdbf46'], ['#d6a92c', '#ffd75a']],
+  doblada: [['#c98a22', '#efb236'], ['#e39a1c', '#ffcb3e']],
+  tapisca: [['#bd8628', '#e0aa40'], ['#d7921f', '#f9c548']],
 };
 const CANA = new T.ConeGeometry(0.02, 1, 3, 1, true).translate(0, 0.5, 0), GRANO = new T.OctahedronGeometry(1, 0);
 /** Una espiga: el grano, apretado, y las barbas que le salen por arriba. */

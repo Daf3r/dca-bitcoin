@@ -17,7 +17,7 @@ const VISTAS = [
   [338, 379, 985, 0.84, (m) => {
     lienzo(m, -46, 44, 14, 6); torre(m, -46, 11, 25, 15, 6); torre(m, 44, 10, 20, 13, 6); torre(m, -8, 15, 50, 24); torre(m, 14, 11, 38, 18); torre(m, -28, 9, 34, 16); torre(m, 29, 8, 28, 0);
     m.caja(24, 32, 12, MURO, { x: 3, y: 16, z: 2 }).pon(new T.ConeGeometry(17, 14, 4, 1).rotateY(PI / 4), TECHO, { x: 3, y: 39, z: 2, sz: 0.5 });
-    for (const [x, y, z] of [[-8, 36, 8], [14, 28, 6], [3, 20, 8.2]]) m.caja(1.7, 3, 0.4, LUZ, { x, y, z });
+    for (const [x, y, z] of [[-8, 36, 8.6], [-8, 25, 8.8], [14, 28, 7], [3, 20, 8.2], [-3, 21, 8.2], [8.6, 21, 8.2], [-46, 17, 12.4], [44, 13, 11.8], [-28, 25, 5.4], [29, 20, 4.8]]) m.caja(1.7, 2.8, 0.4, LUZ, { x, y, z });
   }],
   [96, 388, 985, 0.8, (m) => { torre(m, 0, 12, 40, 19); torre(m, 13, 8, 22, 0); lienzo(m, 0, 30, 10); m.caja(1.8, 3.2, 0.4, LUZ, { x: 0, y: 28, z: 6.6 }); }],
   [1726, 380, 985, 0.9, (m) => { torre(m, 0, 12, 46, 20); torre(m, -16, 9, 27, 13); lienzo(m, -44, 0, 12); torre(m, -44, 9, 20, 0); m.caja(1.8, 3.2, 0.4, LUZ, { x: 0, y: 32, z: 6.6 }); }],
@@ -28,7 +28,7 @@ export function confines() {
   const m = new Modelo('confines');
   for (const [px, py, d, s, hace] of VISTAS) { const q = rayo(px, py, d); m.en({ x: q.x, y: q.y, z: q.z, s }, () => hace(m)); }
   // Las ventanas son lo único tan claro de la malla: por eso saben encenderse.
-  const o = new T.Mesh(m.geometria(), mate({}, { seco: true, color: 'float ven = step(.97, diffuseColor.r); diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche)*(1. - ven));', brillo: 'outgoingLight = mix(outgoingLight, mix(outgoingLight*.8, vec3(1.5, 1.05, .5), uNoche), ven);' }));
+  const o = new T.Mesh(m.geometria(), mate({}, { seco: true, color: 'float ven = step(.97, diffuseColor.r); diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche)*(1. - ven));', brillo: 'outgoingLight = mix(outgoingLight, mix(outgoingLight*.8, vec3(2.1, 1.25, .42), uNoche), ven);' }));
   o.frustumCulled = false;
   return [o];
 }
