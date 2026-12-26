@@ -13,6 +13,9 @@ export const pinares = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAR
   const PINOS = (alto, bajo) => [['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 0.12, 0.60 + az() * 0.22).getStyle()', `${JSON.stringify(alto)}[Math.floor(az() * ${alto.length})]`], ['C.setHSL(0.41 + az() * 0.05, 0.24, 0.50 + az() * 0.22).getStyle()', `${JSON.stringify(bajo)}[Math.floor(az() * ${bajo.length})]`],
     // En la peña solo crecen los pinos viejos, que van aparte.
     ['if (y < 14 && az() < 0.24) arboles', 'if (y > 24) continue;\n    if (y < 14 && az() < 0.24) arboles'], ['if (y < 0.5 || (izq &&', 'if (y > 24 || y < 0.5 || (izq &&']];
+  // Los arces, las matas y el cafetal, con menos caras: se ven igual de lejos y dejan sitio para las fiestas y las paradas (de 3.48 a 3.2 millones).
+  const LIGERAS = [["{ n: 7, tramos: 5 });\n  follaje(m, 0, 2.05, 0, 0.98, ['#9aa79a', '#ffffff'], semi);\n  for (let i = 0; i < 4; i++) {\n    const a = i * 1.57 + az();", "{ n: 5, tramos: 3 });\n  follaje(m, 0, 2.05, 0, 0.98, ['#9aa79a', '#ffffff'], semi, true);\n  for (let i = 0; i < 3; i++) {\n    const a = i * 2.09 + az();"],
+    ["  follaje(m, 0.5, 0.2, 0.12, 0.44, ['#93a493', '#f4f4f0'], 2, true);\n  if (sola) return m.geometria();\n", "  if (sola) return m.geometria();\n"], ["m.esfera(0.062, '#ffd86b', { y: 0.47, n: 6, m: 4 });", "m.esfera(0.062, '#ffd86b', { y: 0.47, n: 5, m: 3 });"]];
   /** El suelo: musgo hondo, helecho claro y, bajo los pinos, la cama de agujas. */
   const MUSGO = ['      // Huerto: surcos de tierra y hojas.', `      { float bz = fbm(P.xz*.075 + 2.), bq = ruido(P.xz*.62 + 11.), bf = ruido(P.xz*2.3), bt = fbm(P.xz*.09 + 21.); vec3 hondo = vec3(.085,.205,.085), claro = vec3(.215,.355,.105), helecho = vec3(.36,.455,.135), aguja = vec3(.33,.205,.115);
         prado = mix(hondo, claro, smoothstep(.36, .62, bz + (bq - .5)*.22)); prado = mix(prado, helecho, smoothstep(.60, .74, bt*.7 + bf*.3)*.8); prado = mix(prado, aguja, smoothstep(.50, .62, ruido(P.xz*.16 + 5.)*.72 + bq*.28)*smoothstep(8., 14., P.y)*.75); prado *= .92 + .16*smoothstep(.3, .6, bf); }
@@ -28,7 +31,9 @@ export const pinares = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAR
   const base = (forma, cual, { color, piedra, cama, tele, bandera, granito = GRANITO, suelo = [], vege = [], pueblo = [] }) => con('pinar-solo', {
     'terreno.js': [terreno(forma)],
     'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { filos } from './terreno.js';"), piezas(cual, { cama, piedra, bandera }, (q) => tinta(`${lee('pinares-comun')}\n${lee('pinares-techo')}\n${q}`, color)), ...PROPIOS],
-    ...COMUN, 'vegetacion.js': [...COMUN['vegetacion.js'], ABETO(['#93a89c', '#ffffff']), ...vege], 'suelo.js': [roca(granito), ...TIERRA, (t) => cambia(t, 'nieve = 47', 'nieve = 99'), MUSGO, ...suelo], 'teleferico.js': [teleferico(tele), ...CABLE], 'faroles.js': FAROLES, 'lejania.js': conNubes,
+    // El farol de papel que alguien lleva en la mano se enciende de noche: la piel de los osos reconoce ese color.
+    'osos.js': [(t) => `${t}\n${lee('pinares-gente')}`, ["uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`", "uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));\n    outgoingLight = mix(outgoingLight, vec3(1.25, .82, .34)*(.86 + .24*max(normal.z, 0.)), (1. - smoothstep(.015, .045, distance(diffuseColor.rgb, vec3(1., .716, .254))))*uNoche);`"]],
+    ...COMUN, 'vegetacion.js': [...COMUN['vegetacion.js'], ABETO(['#93a89c', '#ffffff']), ...LIGERAS, ...vege], 'suelo.js': [roca(granito), ...TIERRA, (t) => cambia(t, 'nieve = 47', 'nieve = 99'), MUSGO, ...suelo], 'teleferico.js': [teleferico(tele), ...CABLE], 'faroles.js': FAROLES, 'lejania.js': conNubes,
     'pueblo.js': [(t) => fuera(t, 'export function tejado('), cose(CASAS), ...pueblo, (t) => `${t}\n${tinta(lee('pinares-pueblo'), color)}\n${tinta(lee('pinares-techo'), color).replace(/(const|function) (aro_|aguaCurva)/g, '$1 $2')}`],
     'util.js': [['  r = Math.min(r, w / 2, h / 2, d / 2);\n', '  r = Math.min(r, w / 2, h / 2, d / 2);\n  if (r < 0.04) return caja(w, h, d);\n']], 'tren.js': [['m.bloque(0.46, k === 6 ? 0.78 : 0.56, 0.16,', 'm.caja(0.46, k === 6 ? 0.78 : 0.56, 0.16,']],
   });
@@ -39,6 +44,8 @@ export const pinares = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAR
     vege: PINOS(['#2f6b52', '#3b7a58', '#28604d', '#4a8a5c', '#35735a'], ['#28604d', '#2f6b52', '#3b7a58', '#235646']), granito: { ...GRANITO, color: GRANITO.color.replace('vec3(.46,.36,.34), vec3(.72,.60,.52)', 'vec3(.50,.345,.34), vec3(.80,.625,.56)').replace('vec3(.70,.60,.52), (1. - muro)*.6', 'vec3(.74,.60,.53), (1. - muro)*.6') } });
   const mas = (n, o) => { for (const [f, l] of Object.entries(o)) V[n][f] = [...(V[n][f] ?? []), ...l]; };
   mas('m-pinares-b', tejados({ techo: ['#6a4a6e', '#5b3f61', '#79567b'], filo: '#3c2942' }, ['#a3342b', '#ec6a3d']));
+  // En la garganta el último puente pasa por encima de la aguja: el campamento se busca también por su altura, o «Tú» aparece arriba, en el pino.
+  mas('m-pinares-b', { 'terreno.js': [["const junto = ({ x, z }) => camino.reduce((m, n, i) => { const d = Math.hypot(n.p.x - x, n.p.z - z);", "const junto = ({ x, y, z }) => camino.reduce((m, n, i) => { const d = Math.hypot(n.p.x - x, n.p.y - y, n.p.z - z);"]] });
   mas('m-pinares-a', tejados(JADE, ['#c07d18', '#ffcf52']));
   for (const n of ['m-pinares-a', 'm-pinares-b']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
 };

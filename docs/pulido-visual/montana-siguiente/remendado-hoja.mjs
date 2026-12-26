@@ -12,6 +12,9 @@ const suya = process.env.VESTIDO ? (await import('./vestidos.mjs')).VESTIDOS[pro
 
 const aqui = dirname(fileURLToPath(import.meta.url)), valle = join(aqui, '../../../valle3d'), [, , que, salida, ...resto] = process.argv, { build } = await import(join(valle, 'node_modules/esbuild/lib/main.js'));
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/')('playwright');
+// Un mapa entero trae cambios con expresión regular o en todas partes, que `enchufe` (del remendado) no conoce: aquí se pasan a función.
+for (const [f, l] of Object.entries(process.env.VESTIDO ? suya : {})) suya[f] = l.map((c) => (typeof c === 'function' ? c : (t) => { const [de, a, todos] = c; if (typeof de === 'string' ? !t.includes(de) : !de.test(t)) throw new Error(`${f}: no encuentro «${String(de).slice(0, 80)}»`); return todos ? t.replaceAll(de, a) : t.replace(de, typeof a === 'string' && typeof de === 'string' ? () => a : a); }));
+if (process.env.VESTIDO) suya['retrato.js'] = [...(suya['retrato.js'] ?? []), (t) => t.replace('window.listo = true;', 'window.pesa = (q) => { let n = 0, d = 0; oso(q).obj.traverse((c) => { if (c.isMesh) { d++; n += c.geometry.index.count / 3; } }); return [n, d]; };\nwindow.listo = true;')];
 const { outputFiles } = await build({ plugins: [enchufe(suya)], entryPoints: [join(valle, 'fuente/retrato.js')], write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'warning' });
 const T = Number(process.env.TAM ?? 330), cara = Boolean(process.env.CARA), noche = Boolean(process.env.NOCHE), fondo = process.env.FONDO ?? (noche ? '#1d2f4a' : '#7fa26a');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

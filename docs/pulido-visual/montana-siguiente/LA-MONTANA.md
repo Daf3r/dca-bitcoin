@@ -12,7 +12,8 @@
 | Las islas del cielo | Cerradas como boceto | `m-puerto` | `f3b5e30f` | [§13](#13-las-islas-del-cielo) |
 | El volcán | Aprobado | `m-volcan-p` | `6788d450` | [§15](#15-el-volcán-y-el-pueblo-cafetalero) |
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
-| La ola | Escogida: la mezcla, con la A por delante. Portada hecha; falta su mundo | `m-ola-c` | en marcha | [§20](#20-la-ola) |
+| La ola | Escogida: la mezcla, con la A por delante. Portada hecha; falta su mundo | `m-ola-c` | `25a3bdb6` | [§20](#20-la-ola) |
+| Los pinares | Dos composiciones, falta escoger | `m-pinares-a` y `m-pinares-b` | ver el historial | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
 1. **Abrir esta rama** (`claude/bocetos-montana-siguiente`) **sin traerle `main`**. Cada vestido son parches de texto sobre `valle3d/fuente` tal como estaba el 25 de diciembre (`69fc506e`); con otra fuente dejan de encajar y el armado se detiene diciendo cuál no encontró.
@@ -2059,7 +2060,7 @@ Suben en las mismas seis partes de hoy, y se ven terminando en su mundo desde la
 - El barranco gris de la derecha, detrás del teleférico, es roca con hielo encima; tiene que ser hielo, como el de la izquierda.
 - El rótulo de 2,500 cae sobre la nieve de la cresta y se lee poco.
 
-**Sin probar**: en movimiento, por los doce lados, ni en un teléfono o una tele reales. Dentro de la app se vio a 1920 y a 390, de día.
+**Comprobado**: abre en la app a 1920 y a 390, de día; «Tú» se ve de cuerpo y de cara en todo el camino, en monitor y en teléfono (`medir-tu.mjs`). **Sin probar**: en movimiento, por los doce lados, de noche dentro de la app, ni en un teléfono o una tele reales.
 
 **Dos cosas que aprendí**: la app es más estricta que las fotos (una variable sin declarar la dejaba en el dibujo de respaldo), así que `bocetos.mjs` ahora arma en modo estricto y `en-la-app.mjs` avisa «NO ABRE EN 3D». Y el huerto solo sale dentro de la app.
 
@@ -2091,3 +2092,42 @@ Topes: 320 llamadas, 3.6 M y 120 KB. Las dos llevan la ballena y los peces dentr
 - **Recomiendo la B**, porque es la más acogedora y porque el año entero cabe en ella. De la A le pasaría dos cosas: el remolcador medio hundido en el lomo y una o dos casas de casco volteado.
 - **Un faro inclinado no**: sería el segundo del valle. En la A es un barco faro; en la B, la cofa encendida.
 - **Sin probar**: en un teléfono o una tele reales, en movimiento ni por los doce lados.
+
+## 21. Los pinares: dos composiciones para escoger
+**Bocetos. Nada de esto está en la app.** Solo la portada de día, de noche y en el teléfono; lo demás se hace con la que escoja el dueño. Lámina: `pagina/img/pinares-dos.webp`. Se sacan con `node bocetos.mjs postales m-pinares-a tomas/pinares.json /tmp/x` (o `m-pinares-b`).
+
+La idea de las dos: un pueblo que vive colgado de la peña. Abajo, el bosque; arriba, roca a plomo, pinos viejos torcidos por el viento y casas de tablas sobre puntales, unidas por puentes y gradas.
+
+| | A · Las agujas | B · La garganta |
+|---|---|---|
+| La montaña | Un grupo de agujas, con la más alta en medio | Dos paredes frente a frente, con una aguja suelta entre las dos y una cascada al fondo |
+| La subida | Gradas talladas y tres puentes colgantes | Cruza la garganta cuatro veces, cada vez más arriba |
+| 100 mil | La posada de dos techos | La posada larga, con su corredor |
+| 1 millón | La torre de tres techos, en su aguja | La casa de la aguja: solo se llega por los puentes |
+| 10 millones | El mirador, con su pino | **Un pino viejo caído de lado a lado: el último puente es el árbol** |
+| El pueblo | Techos jade, árbol dorado | Techos ciruela, árbol rojo |
+| Día | 232 llamadas, 3.45 M | 232 llamadas, 3.42 M |
+| Noche | 237 llamadas, 3.28 M | 237 llamadas, 3.24 M |
+| Teléfono | 199 llamadas, 2.96 M | 200 llamadas, 2.94 M |
+| Descarga | 22.2 KB más que la de hoy | 22.4 KB más |
+
+Topes: 320 llamadas, 3.6 M y 120 KB. **La herramienta de fotos suma 0.12 M de más** cuando se le ponen osos a mano: con cuatro vecinos de siempre da lo mismo. Con los turnos conectados, el día queda cerca de 3.33 y 3.29 M (es un cálculo). Para las fiestas y las paradas quedarían unos 0.3 M, menos que en la ola.
+
+**Quién vive ahí.** Cuatro de los diez, en el turno de cuatro vecinos (`montes/pinares-gente.js`, hoja `pagina/img/pinares-gente-1.webp`):
+- Quien hace faroles de papel: de noche, el que lleva en la varita se enciende.
+- Quien junta piñas y tuesta los piñones, con el canasto a la espalda y el cernidor en las manos.
+- Quien sube la carga por las gradas, con el armazón más alto que su cabeza.
+- Quien cuida los puentes, con el rollo de soga cruzado y el mazo en la faja.
+
+**Lo que les critico**
+- **A la A**: es la más parecida a otras montañas de agujas que ya se han visto. Entre tantas casas ninguna manda, y la cumbre es un mirador como cualquiera.
+- **A la B**: las casas de la derecha quedan cerca de la torre del teleférico. Desde el teléfono, el pueblo colgado se ve chico y el hueco se angosta. La cumbre queda unos cuatro metros a la izquierda de la de hoy.
+- **A las dos**: la escuela, el quiosco y la torre del reloj todavía son los de hoy con otro techo. El rótulo de los 100 mil pisa la esquina de su techo. Hay palmeras en la playa, y en un pinar de altura no pegan.
+
+**Recomiendo la B.** Se reconoce en negro, el hueco le da aire, y cruzar cuatro veces la garganta hasta llegar por el tronco de un árbol caído es una subida que ninguna otra tiene. De la A le pasaría la torre de tres techos, como casa del pueblo colgado.
+
+**Comprobado**: las dos abren en la app a 1920 y a 390, de día, con el saldo de prueba encima. «Tú» se ve de cuerpo y de cara en todo el camino, en monitor y en teléfono (`medir-tu.mjs`); el camino de la A mide 242 metros y el de la B, 320. Al pasar por delante de los tres osos les tapa una parte: 13 % en la A (en el teléfono) y 20 % en la B (en el monitor). En la escogida se corre su repisa. **Sin probar**: en movimiento, por los doce lados, de noche dentro de la app, ni en un teléfono o una tele reales.
+
+**Dos fallos que aparecieron al verlas dentro de la app**, y que sirven para todos los mapas:
+- El vestido viejo del pinar traía importaciones en círculo: las fotos salían bien y la app no abría en 3D.
+- La app busca en qué punto del camino queda un campamento **solo en planta, sin mirar la altura**. En la garganta, el puente del pino pasa encima de la aguja, y con el millón cumplido «Tú» aparecía casi en la cumbre. Donde un camino pase por encima de un campamento, hay que comparar también la altura (`terreno.js: junto`).
