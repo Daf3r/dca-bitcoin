@@ -11,19 +11,22 @@ const fuente = join(repo, 'valle3d/fuente'), NOMBRE = { valle: 'Valle', reino: '
 /** Archivo → pares [lo que hay, lo que queda]. Lo que ya trajeron los guardianes (las piezas con hueso propio) no se repite. */
 const CAMBIOS = {
   'osos.js': [
-    ["import { vistenPatria } from './ropa-patria.js';", "import { vistenPatria } from './ropa-patria.js';\nimport { deCamino, vistenTu } from './tu-mapa.js';"],
+    ["import { vistenPatria } from './ropa-patria.js';", "import { vistenPatria } from './ropa-patria.js';\nimport { deCamino, encimaTu, vistenTu } from './tu-mapa.js';"],
     ['    if (v >= 20) { reparteDeMas(', '    if (v >= 50) { si[i * 4] = v - 50 + (m.demas ? 41 : 18); sw[i * 4] = 255; continue; } // una pieza suelta, con su propio hueso (guardianes)\n    if (v >= 20) { reparteDeMas('],
     ['    if (vColor.r < -5.) outgoingLight', '    if (vColor.r < -20.) outgoingLight = vec3(vColor.r + 30., vColor.gb); else if (vColor.r < -5.) outgoingLight'], // lo que alumbra siempre
     ['demas: m.demas, regazo }]', 'demas: m.demas, regazo, piezas: m.piezas, mueve: m.mueve, holgura: m.holgura }]'],
     ['  else if (art.regazo) huesoDelRegazo(b);\n', '  else if (art.regazo) huesoDelRegazo(b);\n  for (const _ of art.piezas ?? []) { const h = new T.Bone(); b[0].add(h); b.push(h); }\n'],
     ['const anima = gestos(quien, b, puntos, art, { fase, giro, dy });', 'const suyos = gestos(quien, b, puntos, art, { fase, giro, dy }), anima = art.mueve?.(suyos, quien, b, art) ?? suyos;'],
-['VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);', 'VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);\nObject.assign(VESTIR, vistenTu({ ...COSE, PELO, ORO, tela, linea, pano, ala, visera })); // «Tú», con lo de este mapa'],
+['VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);', 'VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);\nObject.assign(VESTIR, vistenTu({ ...COSE, PELO, ORO, tela, linea, pano, ala, visera })); // «Tú», con lo de este mapa\nObject.assign(PRENDAS, encimaTu);'],
     ['    VESTIR[q](m);\n', '    (deCamino(q) ?? VESTIR[q])(m);\n'],
   ],
   'gestos.js': [
     ['return Object.assign(anima, { giroDe });', 'return Object.assign(anima, { giroDe, brazos, llega });'],
   ],
   'vida.js': [
+    // El capote, cuando llueve. No se quita el sombrero.
+    ["  let abrigo = null, puesto = 'tren',", "  let abrigo = null, capote = null, puesto = 'tren',"],
+    ['    grupo: G, todos,\n', '    grupo: G, todos,\n    /** «Tú» se pone el capote mientras llueve. */\n    llueve(si) { if (si) capote ??= yo.viste(\'capote\'); if (capote) capote.visible = si; },\n'],
     ["import { brillo, halos } from './camino.js';", "import { brillo, halos } from './camino.js';\nimport { alLlegar, luzTu } from './tu-mapa.js';"],
     ["sube = { anda: 0, zanco: 0 }, mira = volteador();", "sube = { anda: 0, zanco: 0 }, mira = volteador(), llegada = alLlegar();"],
     ['return sube.anda > 0.01 ? (c?.va ? { ...sube, ...c.va } : sube) : { ...de, ...c };', 'return llegada(t, sube, sube.anda > 0.01 ? (c?.va ? { ...sube, ...c.va } : sube) : { ...de, ...c }, c);'],
@@ -32,6 +35,7 @@ const CAMBIOS = {
   ],
   // En la orilla, lo mismo: al llegar de una compra hace su gesto, y de noche alumbra.
   'orilla.js': [
+    ['      const hace = yo.hace = para?.mueve(t, dt, op);\n', "      const hace = yo.hace = para?.mueve(t, dt, op);\n      // Con lluvia, el capote; no cuando se sienta o se acuesta a hacer algo.\n      if (yo.oso && op.llueve && !yo.capote) (yo.capote = yo.oso.viste('capote')).traverse((o) => o.layers.set(1));\n      if (yo.capote) yo.capote.visible = Boolean(op.llueve) && !para?.ocupado;\n"],
     ["import { sombras } from './vida.js';", "import { alLlegar, luzTu } from './tu-mapa.js';\nimport { sombras } from './vida.js';"],
     ["    yo.sombra = sombras(1);\n", "    yo.sombra = sombras(1);\n    if (luzTu) { const [h, p, ...c] = luzTu, s = yo.cual.endsWith('-suelta') || yo.cual.endsWith('-echado'); (yo.oso.huesos[s && h > 18 ? 17 : h]).add(halos([p.map((x, i) => (i < 3 ? x : x * 0.033))], ...c)); }\n"],
     ['yo.oso?.anima(t, yo.pose || hace ? { ...pasos, ...hace, ...(hace?.manos ? null : yo.pose?.(t)) } : pasos);', 'yo.oso?.anima(t, (yo.llegada ??= alLlegar())(t, pasos, yo.pose || hace ? { ...pasos, ...hace, ...(hace?.manos ? null : yo.pose?.(t)) } : pasos, hace && { manos: 1 }));'],
@@ -56,6 +60,8 @@ const CAMBIOS = {
   ],
   // Se voltea hacia donde va, y al llegar otra vez al frente, en casi medio segundo: antes eran dos décimas y se veía como un tirón.
   'montar.js': [
+    ['ori.mueve(reloj, dt, { hora: laHora(),', 'ori.mueve(reloj, dt, { hora: laHora(), llueve: tiempo.hoy.lluvia > 0.08,'],
+    ['    ri.userData.llueve?.(tiempo.hoy.lluvia);', '    ri.userData.llueve?.(tiempo.hoy.lluvia);\n    osos.llueve(tiempo.hoy.lluvia > 0.08);'],
     ['ponTu(paso(0, 0.08, u) * (1 - paso(0.92, 1, u)), sube.a < sube.de);', 'const v = Math.min(0.3, 0.5 / sube.dura); // medio segundo para voltearse, a la ida y al llegar\n      ponTu(paso(0, v, u) * (1 - paso(1 - v, 1, u)), sube.a < sube.de);'],
   ],
   // Los recuerdos de la mochila, de la app al osito: van donde iba el traje de la última parada.
@@ -100,7 +106,7 @@ for (const [archivo, pares] of Object.entries(CAMBIOS)) {
 // El traje del mapa ocupa el lugar de las siete ropas de las paradas; lo que cambia con el camino son los recuerdos de la mochila, que van en el nombre: `tu-lago.oro:descanso_casa_bosque` (tu-recuerdos.js).
 const mapa = (ids, de) => `// Quién es «Tú» en este mapa.
 ${ids.map((i) => `import { luz${NOMBRE[i]}, POSA_${i.toUpperCase()}, tu${NOMBRE[i]} } from '${de}tu-${i}.js';`).join('\n')}
-import { visteTu } from '${de}tu-comun.js';
+import { capote, visteTu } from '${de}tu-comun.js';
 import { leeRecuerdos } from '${de}tu-recuerdos.js';
 
 export { alLlegar } from '${de}tu-motor.js';
@@ -114,6 +120,8 @@ const haz = (q) => {
 export const vistenTu = (c) => { cose = c; return { tu: haz('tu'), caminante: haz('caminante') }; };
 /** Con qué ropa se arma, si es «Tú» y lo de su mochila cambió. */
 export const deCamino = (q) => (/^(tu|caminante)-/.test(q) ? haz(q) : null);
+/** Lo que se pone encima según el día: el capote cuando llueve. */
+export const encimaTu = { capote: (m) => capote(m, cose, TRAJES.${ids[0]}(cose).capote) };
 export const luzTu = luz${NOMBRE[ids[0]]}, posaTu = POSA_${ids[0].toUpperCase()};
 `;
 for (const f of ['tu-comun.js', 'tu-motor.js', 'tu-recuerdos.js', ...Object.keys(NOMBRE).map((i) => `tu-${i}.js`)]) copyFileSync(join(aqui, f), join(fuente, f));

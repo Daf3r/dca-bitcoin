@@ -87,6 +87,32 @@ export function mochila(m, { encima, rollo = ['#8fae5a', '#a9c474'] } = {}) {
   m.cil(6.2, 6.2, 47, rollo[0], { y: 55.4, z: -30, rz: Math.PI / 2, n: 20 }).sin(() => [-1, 1].forEach((l) => m.cil(4.2, 4.2, 0.6, rollo[1], { x: 23.6 * l, y: 55.4, z: -30, rz: Math.PI / 2, n: 18 }).cil(2.1, 2.1, 0.8, rollo[0], { x: 23.8 * l, y: 55.4, z: -30, rz: Math.PI / 2, n: 14 })));
   for (const x of [-11, 11]) m.torno([[6.2, -1.5], [7.1, 0], [6.2, 1.5]], CUERO, { x, y: 55.4, z: -30, rz: Math.PI / 2, n: 18 });
 }
+/** De arriba abajo, por dónde pasa la espalda del capote: [cuánto se ha bajado, alto y fondo en medio, alto y frente en la orilla, medio ancho]. Sube por encima de lo que va en la mochila y se abre detrás de los brazos. */
+const CAIDA = [[0, 50.6, -13, 50.8, 7, 13.5], [0.1, 58.5, -20, 50.4, 2, 19], [0.2, 64, -27, 49.5, -4.5, 27.5], [0.3, 63, -38.5, 47, -8.5, 30.5], [0.4, 54, -43, 41, -10, 31.5], [0.7, 30, -46, 24, -11, 34.5], [1, 9.5, -49, 10.5, -12, 39]];
+/**
+ * El capote de lluvia: va encima de la ropa y de la mochila, y deja libres los brazos. No trae capucha: el sombrero de cada mapa se queda, que para eso es uno solo.
+ * `sube`, cuánto más alto es lo que lleva sobre la mochila; `broche(m)`, lo que lo cierra en el cuello, mirando hacia +z; `pecho`, cuánto más afuera pasa por delante; `cose(m, { atras, frente })`, lo que lleva cosido.
+ */
+export function capote(m, { sabana, enRopa }, { tela, forro, orilla, sube = 0, pecho = 0, broche, cose }) {
+  const cae = (v, i) => { let k = 0; while (k < CAIDA.length - 2 && v > CAIDA[k + 1][0]) k++; const [a, b] = [CAIDA[k], CAIDA[k + 1]]; return mezcla(a[i], b[i], tope((v - a[0]) / (b[0] - a[0]))); };
+  const atras = (s, v) => {
+    const w = (s * Math.PI) / 2, p = mezcla(1, 0.62, tope(v * 2.4)), lado = Math.abs(s) ** 4.2, alza = sube * paso(0.02, 0.2, v) * (1 - paso(0.3, 0.55, v));
+    return [Math.sign(s) * Math.abs(Math.sin(w)) ** p * cae(v, 5), mezcla(cae(v, 1) + alza, cae(v, 3), lado), mezcla(cae(v, 4), cae(v, 2) - alza * 0.35, Math.cos(w) ** p) + 1.1 * v * Math.cos(s * 13)];
+  };
+  // Por delante, un paño que cae sobre el pecho y pasa por dentro de los brazos.
+  const frente = (s, v) => enRopa(s * mezcla(0.72, 1.02, v), mezcla(50.2, 20.5 + 3.5 * s * s, v), mezcla(1.4, 5.6, v ** 0.7) + pecho * paso(0, 0.2, v) * (1 - 0.6 * v) + 0.5 * v * Math.cos(s * 11));
+  const ruedo = (f, u0, u1, n) => Array.from({ length: n + 1 }, (_, i) => f(mezcla(u0, u1, i / n), 1)), canto = (f, s, n, al) => Array.from({ length: n }, (_, i) => f(s, al ? 1 - (i + 1) / n : i / n));
+  m.hueso = CUERPO;
+  telaDoble(m, sabana, 26, 12, (u, v) => atras(2 * u - 1, v), forro, tela, 1);
+  telaDoble(m, sabana, 14, 6, (u, v) => frente(1 - 2 * u, v), forro, tela, 1);
+  m.tubo([...canto(atras, -1, 8), ...ruedo(atras, -1, 1, 26), ...canto(atras, 1, 8, true)], 0.85, orilla, { n: 5, tramos: 54 });
+  m.tubo([...canto(frente, -1, 5), ...ruedo(frente, -1, 1, 14), ...canto(frente, 1, 5, true)], 0.85, orilla, { n: 5, tramos: 36 });
+  m.torno([[13.2, 47.6], [17.6, 47.8], [19, 50.2], [17.6, 52.8], [13.6, 53.4]], tela, { sz: 0.97, n: 30 });
+  // Dos broches más, por el pecho.
+  m.sin(() => { for (const v of [0.36, 0.68]) { const [x, y, z] = frente(0, v); m.esfera(1.5, orilla, { x, y, z: z + 1.5, sz: 0.5, n: 10 }); } });
+  cose?.(m, { atras, frente });
+  if (broche) m.en({ y: 48.6, z: 19.6, rx: -0.1 }, () => broche(m));
+}
 /** Lo que en `f` se pone en el hueso `de`, va en `a`: el sombrero que se resbala al recostarse. */
 function enOtroHueso(m, de, a, f) {
   let h = m.hueso;

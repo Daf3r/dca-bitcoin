@@ -1,6 +1,6 @@
 // «Tú» solo, en una tira de cuadros: el paso, la compra, el reposo y la noche, de cerca. Corre sobre una carpeta donde ya se puso con `pon.mjs`.
 //   MUNDO=<'', reino o remiendo> node tira.mjs <carpeta del repositorio> <lista.json> <salida> [nombre…]
-// Cada tira: { nombre, traje, n, cada (segundos), desde (a qué segundo), lados: [grados…] (una fila por cámara), anda: [de, a] (a qué segundos camina), vel (metros por segundo), cuesta, compra (cuándo llega), saluda (cuándo empieza), noche, ancho, alto, zoom, col, op (lo que se le pide de más), navidad }.
+// Cada tira: { nombre, traje, n, cada (segundos), desde (a qué segundo), lados: [grados…] (una fila por cámara), anda: [de, a] (a qué segundos camina), vel (metros por segundo), cuesta, compra (cuándo llega), saluda (cuándo empieza), noche, ancho, alto, zoom, col, op (lo que se le pide de más), navidad, prendas (lo que se pone encima: 'capote') }.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -16,7 +16,7 @@ window.hace = (q) => {
   E.add(new T.HemisphereLight(noche ? '#8fa6e0' : '#ffffff', noche ? '#3a4668' : '#b9a48a', noche ? 1.1 : 1.7)); const sol = new T.DirectionalLight(noche ? '#a9bcff' : '#fff2dc', noche ? 0.8 : 2.2); sol.position.set(6, 16, 12); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 12, bottom: -4 }); E.add(sol, sol.target);
   const o = oso(q.traje, { alto: 7.6, fase: q.fase ?? 0.4, cabeza: -0.05 }); E.add(o.obj); o.obj.rotation.y = 0;
   if (q.recuerda) o.cambia(q.recuerda);
-  if (q.navidad) o.viste('bufanda', '#d9382f', '#fff1dc');
+  if (q.navidad) o.viste('bufanda', '#d9382f', '#fff1dc'); for (const p of q.prendas ?? []) o.viste(p);
   if (noche && luzTu) { const [h, p, ...c] = luzTu, L = new T.Group(), b = o.huesos[h]; b.updateWorldMatrix(true, false); b.add(L); L.add(halos([p.map((x, i) => (i < 3 ? x : x * 0.076))], ...c)); if (h !== undefined) L.position.set(...(luzTu.casa ?? [0, 0, 0])); }
   const piso = new T.Mesh(new T.PlaneGeometry(60, 60, 1, 1), new T.MeshStandardMaterial({ color: noche ? '#4a5b7a' : '#cdb98d' })); piso.rotation.x = -Math.PI / 2 - Math.atan(q.cuesta ?? 0); piso.receiveShadow = true; E.add(piso);
   const rayas = new T.Group(); for (let i = -20; i < 60; i++) { const m = new T.Mesh(new T.BoxGeometry(7, 0.03, 0.12), new T.MeshStandardMaterial({ color: '#8f7d57' })); m.position.set(0, i * (q.cuesta ?? 0), i); rayas.add(m); } E.add(rayas);

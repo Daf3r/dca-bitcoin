@@ -7,6 +7,7 @@ const ROJO = '#d63f2e', ROJOO = '#a92c22', NAVY = '#27355c', AMARILLO = '#ffc42e
 export const tuValle = (c) => {
   const { prenda, enRopa, enTorso, anchoTorso, FONDO, visera } = c, SZ = FONDO + 0.02;
   return {
+    capote: { tela: '#f6c22f', forro: '#c98a12', orilla: '#2b3f73', pecho: 2.6, broche: (m) => m.esfera(2.6, '#2b3f73', { sz: 0.55, n: 12 }) },
     gesto,
     gira: 1.1, fuera: 7,
     base: { pantalon: NAVY, bota: '#7a4425', suela: '#2a1a14', calcetin: AMARILLO, canaMas: 7 }, mangas: [ROJO], puno: NAVY,

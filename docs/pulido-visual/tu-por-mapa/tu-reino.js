@@ -78,6 +78,7 @@ function mitad(m, l) {
 export const tuReino = (c) => {
   const { prenda, enRopa, anchoTorso, FONDO, sabana, ala } = c, SZ = FONDO + 0.02;
   return {
+    capote: { tela: '#2f7f86', forro: '#1d5560', orilla: OROO, sube: 9, broche: (m) => metal(m, () => m.esfera(2.9, '#fff', { sz: 0.5, n: 14 }), ['#a86c14', '#dda032', '#ffd877', '#fff4cf']) },
     gesto,
     base: { pantalon: '#3a2b63', bota: '#5a3826', suela: '#2a1a14', calcetin: ORO, canaMas: 6, orejas: 'ala' }, mangas: [VIO], puno: ORO,
     encima(m) {

@@ -15,6 +15,15 @@ const MUNDOS = [
 /** Puntadas a lo largo de una costura: `en(t)` da el punto y `al`, hacia dónde cruza cada una. */
 const hilvana = (m, n, en, r = 0.75) => m.sin(() => { for (let i = 0; i < n; i++) m.tubo(en((i + 0.5) / n), r, i % 2 ? HILO : HILOC, { n: 4, tramos: 2 }); });
 
+/** El capote también va remendado: dos retazos por detrás, y el ruedo de adelante, hilvanado. */
+function remienda(m, { sabana }, { atras, frente }) {
+  for (const [s0, s1, v0, v1, color] of [[-0.42, -0.08, 0.52, 0.76, '#2b8f93'], [-0.02, 0.36, 0.66, 0.9, '#cf4f33']]) {
+    const en = (u, v, mas = 1.8) => { const [x, y, z] = atras(mezcla(s0, s1, u), mezcla(v0, v1, v)); return [x, y, z - mas]; };
+    m.sin(() => m.pon(sabana(4, 3, (u, v) => en(1 - u, v)), color).pon(sabana(4, 3, (u, v) => en(u, v)), color));
+    hilvana(m, 12, (k) => { const l = Math.floor(k * 4), u = (k * 4) % 1, f = (w, d) => (l === 0 ? en(w, d, 2) : l === 1 ? en(1 - d / 2, w, 2) : l === 2 ? en(1 - w, 1 - d, 2) : en(d / 2, 1 - w, 2)); return [f(u, -0.09), f(u, 0.11)]; }, 0.65);
+  }
+  hilvana(m, 9, (k) => [-1, 1].map((l) => { const [x, y, z] = frente(1.8 * (k - 0.5) + 0.055 * l, 0.9); return [x * 1.02, y, z + 0.5]; }), 0.65);
+}
 /** La boina: siete gajos de otro color, inflados, cosidos con el hilo del camino; cae hacia su izquierda. */
 function boina(m, { sabana }) {
   m.hueso = CABEZA;
@@ -67,6 +76,7 @@ export const tuRemiendo = (c, cruzados = 2) => {
   /** Puntadas que cruzan una costura, de un punto de la ropa a otro. */
   const cose = (m, a0, y0, a1, y1, n, mas = 1.5) => m.sin(() => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, a = mezcla(a0, a1, t), y = mezcla(y0, y1, t), sube = Math.abs(y1 - y0) > 4, d = sube ? [0.085, 0.7] : [0.03, 1.7]; m.tubo([enRopa(a - d[0], y - d[1], mas), enRopa(a, y, mas + 0.35), enRopa(a + d[0], y + d[1], mas)], 0.62, i % 2 ? HILO : HILOC, { n: 4, tramos: 2 }); } });
   return {
+    capote: { tela: '#e2a72c', forro: '#a9741a', orilla: '#2f9e6b', sube: 6, cose: (m, q) => remienda(m, c, q), broche: (m) => m.cil(3.2, 3.2, 1.2, '#c8392f', { rx: Math.PI / 2, n: 14 }).sin(() => { for (const x of [-0.9, 0.9]) for (const y of [-0.9, 0.9]) m.cil(0.42, 0.42, 0.4, '#5c1510', { x, y, z: 0.7, rx: Math.PI / 2, n: 6 }); }) },
     gesto,
     base: { pantalon: '#47507a', bota: '#6b3f26', suela: '#2a1a14', calcetin: '#58c98f', canaMas: 6 }, mangas: [MOSTAZA, PETROL], puno: CREMA,
     encima(m) {
