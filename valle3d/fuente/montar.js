@@ -1338,6 +1338,7 @@ export async function montar(lienzo, op) {
     if (alFondo.length && !enOrilla && alFondo[0].castShadow === enCasa) for (const o of alFondo) o.castShadow = !enCasa;
     // (680) El letrero de la tele, y «Tú» que se voltea hacia la cámara que viene a verlo.
     if (tv.mueve(dt, { deUna: FOTO || !cuadro || reposo.matches, cerca: cual === 'compra' ? paso(0.55, 0.9, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.45, 0.85, tP) : 0 })) { if (!sube) ponTu(); }
+    if (tv.guarda.length) avisos.guarda(tv.guarda, cual === 'compra' ? paso(0.05, 0.4, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.6, 0.95, tP) : 0);
     // «Tú» es uno solo: a medio vuelo deja de estar en la montaña y está en la orilla.
     const estaAlla = enOrilla && (cual === 'orilla' ? tP > 0.5 || saleDe === 'orilla' : tP < 0.5);
     if (lejos !== estaAlla || (lejos && revisa)) deLejos(estaAlla);
@@ -1592,9 +1593,11 @@ export async function montar(lienzo, op) {
       get va() { return tP; },
       /** Los metros de camino que hay entre dos altitudes. */
       metros: (a, b) => Math.abs(enCamino(b, campos).s - enCamino(a, campos).s),
-      /** Ya está ahí: saluda, sin brincar. */
-      saluda() { yo.toque = yo.calmo = reloj; pide(); },
+      /** Ya está ahí: levanta la patita y saluda hasta que se le dice. */
+      saluda(si = true) { if (si) yo.hola = [reloj, Infinity]; else if (yo.hola) yo.hola[1] = reloj; pide(); },
       get gente() { return osos.todos; },
+      /** Los letreros del camino que se guardan mientras la cámara está con «Tú»: se verían a medias. Lo usan las pruebas. */
+      get guarda() { return tv.guarda; },
     },
     /** (622) La maqueta: `prepara` la arma y deja listos sus sombreadores, sin enseñarla; `sola`, a cuántos grados por segundo gira si nadie la toca. */
     maqueta: { prepara: () => maq.alista(compila), sola: (v) => { maq.gira(v); pide(); }, mueve: (...a) => { maq.empuja(...a); pide(); } },

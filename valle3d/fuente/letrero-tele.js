@@ -13,7 +13,7 @@ const { cos, max, min, PI, round, sin } = Math, BRICOLAGE = 'Bricolage, "Bricola
 /** En metros: a cuánto queda cada poste del centro, y de cada tabla su centro, su ancho, su altura y lo que mide de alto. Las dos de arriba son iguales: se cambian el lado. */
 const POSTE = 7.9, IZQUIERDA = [-3.88, 7.5, 3.2, 1.8], DERECHA = [3.88, 7.5, 3.2, 1.8], VUELTA = [0, 15.1, 1.27, 1.8];
 /** Los claros del prado donde cabe: el de siempre, a la derecha de la plaza; y el otro, para cuando el primero está ocupado (la fogata). */
-export const CLAROS = { a: [-0.9, 123.2], b: [11, 123.2] };
+export const CLAROS = { a: [-0.9, 128], b: [11, 128] };
 /** El gancho de la carta y el farolito que lo alumbra, a la izquierda. */
 export const GANCHO = [-POSTE - 1.12, 2.66, 0.12];
 const FAROL = [-POSTE - 1.12, 4.1, 0.12];

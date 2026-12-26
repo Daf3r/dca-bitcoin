@@ -199,8 +199,15 @@ export function vida() {
         if (w >= 0 && w < 2.6 && !quieto) {
           const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w));
           if (!h.toca && !h.manos && s.quien !== 'maestra' && s.quien !== 'panadera') h.saluda = Math.max(h.saluda ?? 0, k);
-          h.brinca = w < 1.1 && !h.anda && s.calmo !== s.toque ? (w % 0.55) / 0.55 : h.brinca; // de cerca, en la tele, saluda sin brincar: se saldría por arriba (681)
+          h.brinca = w < 1.1 && !h.anda ? (w % 0.55) / 0.55 : h.brinca;
           h.brazo ??= -1;
+        }
+        // (681) En la tele, cuando la cámara viene a verlo: la patita en alto y abierta todo el rato que se lee la cifra. La mece, la deja arriba un momento y la vuelve a mecer.
+        if (s.hola) {
+          const u = t - s.hola[0], k = paso(0, 0.6, u) * (1 - paso(0, 0.6, t - s.hola[1])), r = u % 3.1;
+          Object.assign(h, { saluda: Math.max(h.saluda ?? 0, k), brazo: -1, aparta: 1, brio: 0.15 + 0.85 * (paso(0.2, 0.6, r) - paso(1.9, 2.4, r)) });
+          s.abre(paso(0.15, 0.95, k));
+          if (t > s.hola[1] + 0.6) s.hola = null;
         }
         if (doce && !quieto) enFiesta(t, s, i, h);
         // El ratón se quedó quieto encima: levanta la vista hacia quien mira y saluda con la cabeza, dos veces.

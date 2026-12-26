@@ -6,7 +6,7 @@ import { mezcla } from './util.js';
 import { DE_PIE, haciaTu } from './vuelo-tele.js';
 
 /** Cuánto baja la mirada de la portada, en partes del alto de la pantalla: el letrero acaba así por encima del 5 % que recortan muchas teles. */
-const BAJA = 58 / 1080, FRENTE = 0.26;
+const BAJA = 82 / 1080, FRENTE = 0.26;
 
 /** @param {{ e: any, sinEspejo: (...l: any[]) => void, cosas: () => number[][], gorro: () => number }} valle `cosas`: los letreros del camino, que cambian con cada libro; `gorro`: lo que mide «Tú»
  * con lo que hoy lleva en la cabeza */
@@ -32,8 +32,10 @@ export function enLaTele({ e, sinEspejo, cosas, gorro }) {
     },
     /** La cámara de la compra, con «Tú» en ese punto del camino. */
     toma(tu, as) { lado = haciaTu(tu.p, tu.s, as, cosas(), gorro()); return lado; },
-    /** Dónde queda la cifra: `lado`, 1 si «Tú» está a la derecha; `cielo`, si detrás de ella no hay montaña. */
-    get donde() { return lado && { lado: lado.lado, cielo: lado.cielo }; },
+    /** Dónde queda la cifra: `lado`, 1 si «Tú» está a la derecha; `cielo`, si detrás de ella no hay montaña; `libre`, cuánto de la pantalla hay hasta él, de 0 a 1. */
+    get donde() { return lado && { lado: lado.lado, cielo: lado.cielo, libre: lado.libre }; },
+    /** Los letreros del camino que se guardan mientras tanto. */
+    get guarda() { return lado?.guarda ?? []; },
     /** `cerca`, de 0 a 1: cuánto ha llegado la cámara a «Tú». Devuelve si hay que volver a ponerlo. */
     mueve(dt, { deUna, cerca }) {
       letrero?.mueve(dt, deUna);

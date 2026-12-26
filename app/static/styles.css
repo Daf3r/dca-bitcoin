@@ -18310,12 +18310,15 @@ html[data-tv] {
   /* (681) La compra: «Tú» a un lado y la cifra al otro. */
   & .tv-vuelo:not([hidden]) { display: block; position: absolute; z-index: 5; inset: 0; pointer-events: none; opacity: 0; color: var(--tv-tinta); transition: opacity 1s ease; font-family: var(--sans); text-shadow: 0 0 calc(18 * var(--tu)) var(--cielo-sombra, transparent), 0 calc(1 * var(--tu)) calc(3 * var(--tu)) var(--cielo-sombra, transparent); }
   & .tv-vuelo.vis { opacity: 1; }
-  & .tv-vuelo::before { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgb(8 20 44 / 0.66), rgb(8 20 44 / 0.42) 34%, transparent 62%); }
+  /* Lo que sostiene la cifra cuando detrás no hay cielo: de día, niebla clara alrededor de ella, y el resto de la escena sigue a pleno sol; el velo oscuro, solo de noche. */
+  & .tv-vuelo::before { content: ""; position: absolute; inset: 0; opacity: 0; background: radial-gradient(56% 58% at 25% 26%, rgb(var(--tv-niebla) / 0.86), rgb(var(--tv-niebla) / 0.74) 46%, rgb(var(--tv-niebla) / 0.32) 74%, transparent); }
   & .tv-vuelo[data-lado="derecha"]::before { transform: scaleX(-1); }
-  &:is([data-cielo="noche"], [data-cielo="atardecer"], [data-tiempo="llovizna"], [data-tiempo="lluvia"], [data-tiempo="aguacero"]) .tv-vuelo, & .tv-vuelo[data-velo] {
-    color: #fff6e4; text-shadow: 0 0 calc(30 * var(--tu)) rgb(4 14 30 / 0.55), 0 calc(2 * var(--tu)) calc(5 * var(--tu)) rgb(4 14 30 / 0.45);
-    &::before { opacity: 1; }
-  }
+  & .tv-vuelo { --tv-niebla: 238 245 238; }
+  &[data-cielo="amanecer"] .tv-vuelo { --tv-niebla: 250 240 226; }
+  &:is([data-cielo="noche"], [data-cielo="atardecer"], [data-tiempo="llovizna"], [data-tiempo="lluvia"], [data-tiempo="aguacero"]) .tv-vuelo::before, & .tv-vuelo[data-velo]::before { opacity: 1; }
+  &:is([data-cielo="noche"], [data-cielo="atardecer"]) .tv-vuelo { color: #fff6e4; text-shadow: 0 0 calc(30 * var(--tu)) rgb(4 14 30 / 0.55), 0 calc(2 * var(--tu)) calc(5 * var(--tu)) rgb(4 14 30 / 0.45); }
+  &[data-cielo="noche"] .tv-vuelo::before { background: linear-gradient(90deg, rgb(8 20 44 / 0.66), rgb(8 20 44 / 0.42) 34%, transparent 62%); }
+  &[data-cielo="atardecer"] .tv-vuelo { --tv-niebla: 96 52 44; }
   & .tvv-txt { position: absolute; left: 7vw; top: 12vh; transition: transform 1.4s var(--t-suave); transform: translateY(calc(10 * var(--tu))); }
   & .tv-vuelo.vis .tvv-txt { transform: none; }
   & .tv-vuelo[data-lado="derecha"] .tvv-txt { left: auto; right: 7vw; text-align: right; }

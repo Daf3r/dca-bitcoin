@@ -80,14 +80,14 @@ export function entraCompra(/** @type {number} */ antes, /** @type {number} */ s
   const va = ahora - vuelo > OTRO_VUELO_MS && tele.compra?.({
     antes,
     alSalir() { vuelo = Date.now(); },
-    alLlegar({ lado, cielo }) {
+    alLlegar({ lado, cielo, libre }) {
       const caja = $('tv-vuelo'), txt = caja.firstElementChild, v = el('p', 'tvv-v', `+${entero(sats)}`, el('em', '', ` ${satsConUnidad(sats).split(' ').at(-1)}`));
       caja.dataset.lado = lado > 0 ? 'izquierda' : 'derecha';
       caja.toggleAttribute('data-velo', !cielo);
       txt.replaceChildren(el('p', 'tvv-k', 'Entró una compra'), v, el('p', 'tvv-p', `Ya son ${satsConUnidad(R.sats)}`));
       caja.hidden = false;
       v.style.removeProperty('font-size');
-      const k = (innerWidth * (innerWidth > innerHeight ? 0.5 : 0.86)) / v.scrollWidth;
+      const k = (innerWidth * (innerWidth / innerHeight > 1.2 ? libre - 0.085 : 0.86)) / v.scrollWidth; // desde el 7 % de la orilla hasta donde empieza «Tú»
       if (k < 1) v.style.fontSize = `${Math.floor(Number.parseFloat(getComputedStyle(v).fontSize) * k)}px`;
       void caja.offsetWidth;
       caja.classList.add('vis');

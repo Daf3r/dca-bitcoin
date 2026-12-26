@@ -1,8 +1,10 @@
 // (681) El vuelo de la compra, medido: en todo el camino de los tres mapas y con cada cosa que «Tú» puede llevar puesta, cabe entero en la pantalla, la cifra no le cae
-// encima ni a él ni a la cara de los tres de la cumbre, y el letrero del prado queda por encima de lo que recorta una tele. Sin pintar un píxel.
+// encima ni a él ni a la cara de los tres de la cumbre, ningún letrero del camino se queda medio escondido detrás de él, y el del prado queda por encima de lo que recorta una tele.
+// Todo con la patita en alto, que es como se le ve mientras se lee la cifra. Sin pintar un píxel.
 //   node tests/vuelo_tele.mjs            · MUNDO=reino, para uno solo
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { altitud, escalaMontana } from '../app/static/lib.js';
 import { sinTarjeta } from './sin_tarjeta.mjs';
 
 const { build } = await import('../valle3d/mundos.mjs');
@@ -23,7 +25,7 @@ const caja = (obj, cam) => {
   });
   return r;
 };
-window.mide = async (an, al) => {
+window.mide = async (an, al, libros) => {
   const c = document.createElement('canvas'); let a;
   const v = await montar(c, { gl: window.sinTarjeta(c), caja: () => [an, al], hora: 'dia', vista: 'portada', foto: true, fijo: true, dia: { hoy: '2027-06-10' }, alArmar: (x) => { a = x; } });
   const yo = a.osos.todos.find((s) => s.quien === 'tu'), tres = a.osos.todos.slice(0, 3), L = largos.at(-1), sale = [], w = new T.Vector3(), alto = [];
@@ -35,13 +37,26 @@ window.mide = async (an, al) => {
     const traje = ROPA[i % ROPA.length];
     v.ponDia({ traje }); v.sube(x); const d = v.tele.aTu(0, x); v.cuadro({ t: 40 });
     // También mientras saluda.
-    const tu = caja(yo.obj, a.cam); v.tele.saluda(); for (const t of [40.15, 40.3, 40.6, 41.2]) { v.cuadro({ t }); caja(yo.obj, a.cam).forEach((n, k) => { tu[k] = k === 0 || k === 3 ? Math.min(tu[k], n) : Math.max(tu[k], n); }); }
+    const tu = caja(yo.obj, a.cam); v.tele.saluda(); for (const t of [40.1, 40.2, 40.3, 40.4, 40.5, 40.6, 40.7, 41, 41.2, 41.4]) { v.cuadro({ t }); caja(yo.obj, a.cam).forEach((n, k) => { tu[k] = k === 0 || k === 3 ? Math.min(tu[k], n) : Math.max(tu[k], n); }); }
     const caras = tres.filter((s) => s.obj.visible).map((s) => { const p = a.osos.cabeza(s, 0.7).clone(), r = s.alto * 0.24, z = w.copy(p).applyMatrix4(a.cam.matrixWorldInverse).z, q = w.copy(p).project(a.cam); return z > -1 ? null : [q.x, q.y, r / (-z * Math.tan((a.cam.fov * Math.PI) / 360))]; }).filter(Boolean);
-    sale.push({ m: Math.round(m), traje, lado: d.lado, tu: tu.map((n) => +n.toFixed(3)), caras });
+    sale.push({ m: Math.round(m), traje, lado: d.lado, libre: d.libre, tu: tu.map((n) => +n.toFixed(3)), caras });
+  }
+  // Con cada etapa recién pasada, que es cuando su letrero le queda al lado: puntos suyos sobre la tabla de uno de atrás.
+  const medias = [];
+  for (const { s, alt, letreros } of libros) {
+    v.sube(alt); v.ponLetreros([]); v.ponLetreros(letreros); v.tele.aTu(0, alt); v.cuadro({ t: 50 }); v.tele.saluda(); v.cuadro({ t: 51 });
+    const ojo = a.cam.position, lejos = ojo.distanceTo(yo.obj.position), tablas = v.letreros.map((q, i) => { const p = new T.Vector3(q.x, q.y + 2.55, q.z), d = p.distanceTo(ojo), t = d * Math.tan((a.cam.fov * Math.PI) / 360); p.project(a.cam); return d > lejos && [i, p.x, p.y, 1.3 / t / (an / al), 0.55 / t]; }).filter((q) => q && !v.tele.guarda.includes(q[0]));
+    yo.obj.updateMatrixWorld(true);
+    yo.obj.traverseVisible((o) => { const p = o.isSkinnedMesh && o.geometry.attributes.position; if (p && tablas.length) for (let i = 0; i < p.count; i += 5) { w.fromBufferAttribute(p, i); o.applyBoneTransform(i, w); w.applyMatrix4(o.matrixWorld).project(a.cam); if (tablas.some(([, x, y, r, h]) => Math.abs(w.x - x) < r && Math.abs(w.y - y) < h)) { medias.push(s); return; } } });
   }
   v.destruye();
-  return { sale, letrero, alto };
+  return { sale, letrero, alto, medias: [...new Set(medias)] };
 };`;
+/** Libros que acaban de pasar una etapa, o un poco después. */
+const LIBROS = [101e3, 107e3, 115e3, 251e3, 262e3, 28e4, 5e5, 505e3, 52e4, 5756e2, 76e4, 8e5].map((s) => {
+  const esc = escalaMontana(s, 3);
+  return { s, alt: altitud(s, esc), letreros: [1e5, 25e4, 5e5, 75e4].filter((e) => e <= s).map((e) => ({ a: altitud(e, esc), cifra: '500k', dia: '9 dic 2026', rango: 2 })) };
+});
 const b = await chromium.launch();
 try {
   await Promise.all((UNO ? [UNO === 'valle' ? '' : UNO] : ['', 'reino', 'remiendo']).map(async (mundo) => {
@@ -50,13 +65,17 @@ try {
     const p = await b.newPage(); p.on('pageerror', (e) => { mal++; console.error(e.stack?.slice(0, 600)); }); p.setDefaultTimeout(160_000);
     await p.evaluate(sinTarjeta);
     await p.addScriptTag({ content: outputFiles[0].text });
-    const { sale, letrero, alto } = await p.evaluate(() => window.mide(1920, 1080)), n = mundo || 'valle';
+    const { sale, letrero, alto, medias } = await p.evaluate((l) => window.mide(1920, 1080, l), LIBROS), n = mundo || 'valle';
     if (process.env.DICE) console.log(n, JSON.stringify(alto), JSON.stringify(letrero.map((x) => +x.toFixed(3))), `\n${sale.map((q) => `${q.m} ${q.traje} lado ${q.lado} ${q.tu} | ${q.caras.map((f) => f.map((x) => x.toFixed(2)))}`).join('\n')}`);
     const corta = sale.filter((q) => q.tu[1] > 0.985 || q.tu[0] < -0.98 || q.tu[2] > 0.98);
     cumple(!corta.length, `${n}: «Tú» cabe entero en ${sale.length} puntos del camino, lleve lo que lleve${corta.length ? `: se corta en ${corta.map((q) => `${q.m} (${q.traje}, ${q.tu[1]})`)}` : ''}`);
     // La cifra ocupa, del lado contrario, de un 2.5 % de la orilla al centro, y de 0.86 a 0.18 de alto.
     const pisa = sale.filter((q) => q.caras.some(([x, y, r]) => r > 0.025 && -x * q.lado > -0.02 - r * 0.6 && -x * q.lado < 0.95 + r && y < 0.86 + r && y > 0.18 - r));
     cumple(!pisa.length, `${n}: la cifra no le cae en la cara a ninguno de los tres de la cumbre${pisa.length ? `: sí en ${pisa.map((q) => q.m)}` : ''}`);
+    // Y llega como mucho hasta donde empieza él, con la patita en alto; ahí tiene que caber.
+    const toca = sale.filter((q) => (1 + (q.lado > 0 ? q.tu[0] : -q.tu[2])) / 2 < q.libre || q.libre < 0.38);
+    cumple(!toca.length, `${n}: la cifra tiene sitio y no llega a la patita que saluda${toca.length ? `: sí en ${toca.map((q) => `${q.m} (${q.lado}, ${q.libre.toFixed(3)}, ${q.tu})`)}` : ''}`);
+    cumple(!medias.length, `${n}: ningún letrero del camino queda medio escondido detrás de «Tú» en ${LIBROS.length} libros${medias.length ? `: sí con ${medias}` : ''}`);
     // La tabla de abajo termina a 37 cm del suelo: de ahí para abajo solo quedan los postes y el pasto.
     const pie = letrero[3] - ((letrero[3] - letrero[1]) * 0.37) / 4.75;
     cumple(letrero[0] > 0.05 && letrero[2] < 0.95 && pie < 0.95, `${n}: lo que dice el letrero queda en la parte que ninguna tele recorta (acaba en ${(pie * 100).toFixed(1)} %)`);

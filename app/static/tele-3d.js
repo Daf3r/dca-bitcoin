@@ -107,14 +107,18 @@ function compra({ antes, alSalir, alLlegar, alVolver, alTerminar }) {
     // Sale a tiempo para llegar un poco antes que la cámara: se le ve subir de espaldas y, cuando ella llega, ya se volteó.
     if (!(await hasta(() => v.tele.va * VUELA >= VUELA - anda - 0.9, tanda))) return;
     v.sube(a, anda * 1000, 0.7 / anda);
-    if (!(await hasta(() => v.tele.va > 0.8, tanda))) return;
+    // La patita ya está en alto cuando sale la cifra, y ahí sigue hasta que la cámara se va.
+    if (!(await hasta(() => v.tele.va > 0.76, tanda))) return;
+    v.tele.saluda();
+    if (!(await hasta(() => v.tele.va > 0.89, tanda))) return;
     alLlegar(donde);
     if (!(await hasta(() => v.tele.va === 1, tanda))) return;
-    v.tele.saluda();
     if (!(await dura(QUEDA))) return;
     alVolver();
     if (!(await dura(0.7))) return;
     v.ve('portada', 1, VUELA);
+    if (!(await hasta(() => v.vista === 'portada' && v.tele.va > 0.16, tanda))) return;
+    v.tele.saluda(false);
     if (!(await hasta(() => v.vista === 'portada' && v.tele.va > 0.86, tanda))) return;
     lugar = 'portada';
     desde = ahora();
@@ -146,6 +150,7 @@ export function enTele(suyo) {
     clearInterval(reloj);
     raiz.removeAttribute('data-tv-pasea');
     cartel.remove();
+    suyo.tele.saluda(false);
     tele.estorbos = tele.ir = tele.letrero = tele.compra = null;
     raiz.removeAttribute('data-tv-vuela');
     if (lugar !== 'portada' || volando) suyo.ve('portada', 1.2);

@@ -7,7 +7,8 @@ El dueño sentía la tele muy llena: doce cosas a la vez, el precio y la hora en
 
 ## El letrero
 - Arriba, la hora y el precio. Abajo, una tabla larga que se da la vuelta para decir lo que toca. Del poste cuelga un farolito que se enciende con los del pueblo.
-- Mide un quinto del ancho y tiene la altura de un oso. La cámara de la tele mira 58 puntos más abajo, y así el letrero queda por encima del 5 % que recortan muchas teles.
+- Mide un quinto del ancho y tiene la altura de un oso. La cámara de la tele mira 82 puntos más abajo que la portada, y así el letrero queda por encima del 5 % que recortan muchas teles.
+- **Tiene dos claros en el prado** (`letrero-tele.js: CLAROS`), y no le tapa medio cuerpo a nadie: al del globo de diciembre se le ve entero, con prado de por medio.
 - Al entrar brota del prado, y al salir se hunde.
 - **Una piel por mapa** (`piel-letrero.js`): madera, zunchos y tejas en el valle; sillares, azul y oro en el reino.
 

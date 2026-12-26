@@ -4,7 +4,10 @@ Al entrar una compra con la tele puesta, la cámara va hasta «Tú», sale la ci
 
 ![El vuelo a cuatro alturas, en el valle y en el reino, de día y de noche](../pulido-visual/680/vuelo.webp)
 
-- **«Tú» anda lo que subió con esta compra.** Se le ve subir de espaldas mientras la cámara se acerca; un poco antes de que llegue se da la vuelta hacia ella. Saluda con la mano y sin brincar (con el saltito, el sombrero se salía por arriba), y no deja de mirarla hasta que ya va lejos.
+- **«Tú» anda lo que subió con esta compra.** Se le ve subir de espaldas mientras la cámara se acerca; un poco antes de que llegue se da la vuelta hacia ella. **Cuando sale la cifra ya tiene la patita arriba y abierta**, con los dedos separados y retirada de la cara, y la mece mientras se lee. No brinca (con el saltito, el sombrero se salía por arriba) y no deja de mirar hasta que la cámara va lejos.
+
+![El saludo, cada cuarto de segundo](../pulido-visual/680/saludo.webp)
+
 - **La tabla no cambia mientras la cámara sale**: se quedaría a medio girar a la vista. Cambia a espaldas de la cámara, y al volver dice la compra durante 40 segundos.
 - **Dos compras seguidas no repiten el vuelo**: tienen que pasar diez minutos. La segunda solo gira la tabla.
 - Con «Esenciales», «Ninguno» o sin 3D no hay vuelo: la tabla cambia y ya.
@@ -18,11 +21,12 @@ Al entrar una compra con la tele puesta, la cámara va hasta «Tú», sale la ci
 - **La cifra no cae sobre la cara de los tres de la cumbre**, estén o no ese rato.
 - De las que valen, gana la que más se parece a la que aprobó el dueño, con cielo detrás de la cifra y nada por delante. Cada fila guarda además otra toma desde otro lado, por si un letrero del camino, que cambia con cada libro, tapa la primera.
 - En el valle, del metro 9 al 11, la copa de un árbol roza la mejilla de «Tú» desde cualquier lado (hoy también pasa en la portada). Ahí se ve el 80 % de la cara.
+- **Un letrero del camino que caiga detrás de «Tú» se guarda en la tierra mientras dura la toma** (`letreros.js: guarda`) y vuelve a salir cuando la cámara se va: ni la patita lo pisa ni se queda a medias en el borde.
 - La altura del encuadre sale de lo que «Tú» lleva ese día en la cabeza: con la gorra de cabina o el sombrero de lluvia se salía por arriba.
 - `node tests/vuelo_tele.mjs` lo comprueba en los tres mapas, en 60 puntos del camino cada uno y con toda la ropa: «Tú» cabe entero, la cifra no pisa ninguna cara y el letrero queda dentro de lo que ninguna tele recorta. Tarda unos diez segundos.
 
 ## La cifra se lee
-Va al lado contrario de «Tú». De día, con cielo detrás, lleva la tinta del cielo. De noche, al atardecer, con lluvia o con una pared detrás, va en claro sobre un velo oscuro que entra desde ese borde.
+Va al lado contrario de «Tú» y su ancho sale del sitio que de verdad queda hasta la patita o el bastón (`libre`, que da `vuelo-tele.js`). De día va en tinta sobre una niebla clara, también con una pared o con lluvia detrás. De noche y al atardecer, en claro sobre un velo oscuro que entra desde ese borde.
 
 ## Dónde está
 `valle3d/fuente/vuelo-tele.js` (encuadra), `tele.js` (la vista `compra` y hacia dónde mira «Tú»), `app/static/tele-3d.js: compra` (los tiempos: espera a que la cámara llegue, no a que pasen los segundos) y `tv-letrero.js: entraCompra` (el texto).
