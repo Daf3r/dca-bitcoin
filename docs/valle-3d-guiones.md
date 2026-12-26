@@ -571,6 +571,14 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 | Gato, 15:00 | El pozo | Mira para otro lado | Lo ve y lo señala | Mira lejos | El gato, en el techito |
 | Atardecer, 17:00 | Lo alto, (23.4, −12) | Sentado | A hombros | Sentado | – |
 
+**En el mundo remendado** · [686](campamentos/686-los-tres-en-el-remendado.md). Lo demás es igual.
+
+| Rato | Dónde | El de la camisita | El chiquitín | El guía | Con quién |
+|---|---|---|---|---|---|
+| Telar, 8:30 | (9, 98.2), en el prado | Toma la lanzadera y la devuelve | Brinca en el pedal y mira cómo quedó | Tira la lanzadera | – |
+| Capitas, 10:00 | El lazo, junto a la escuela | Lo busca | Detrás de la grande, se asoma por un lado y por el otro | Se tapa la risa y señala para otro lado | – |
+| Gato, 15:00 | El telar | Se asoma detrás | Lo ve y lo señala | Mira lejos | El gato, en el carrete |
+
 - **Lo que hace la plaza con ellos**, en `tres-plaza.js`. Son cuatro momentos nuevos:
   - `reparten`, de 11:25 a 12:15: el cartero en la calle de atrás y la maestra ante su librería. Los demás, en lo de siempre.
   - `arribaCartas`, de 11:20 a 12:15, solo en el reino: el cartero no está en la plaza, porque reparte en la calle del castillo.

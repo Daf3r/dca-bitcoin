@@ -285,6 +285,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [681-ir-con-los-tres.md](campamentos/681-ir-con-los-tres.md): **cómo se va con ellos** desde «Cumbre», el Modo ambiental, las fotos y los clips, y qué lleva un rato nuevo.
 - [684-encendidos.md](campamentos/684-encendidos.md): encendidos para todos, qué hacen en la película y **qué se revisó en el segundo PR**.
 - [685-las-compras-grandes.md](campamentos/685-las-compras-grandes.md): qué hacen si entra una compra grande mientras saludan a «Tú».
+- [686-los-tres-en-el-remendado.md](campamentos/686-los-tres-en-el-remendado.md): **los tres hermanos en el mundo remendado**: la hombrera, el bolsillo, el telar y las capitas; cuánto pesan y qué se revisó en el tercer PR.
 - [690-la-sombra-ligera.md](campamentos/690-la-sombra-ligera.md): **la sombra ligera**: lo muy pequeño se ve igual pero no se dibuja otra vez para la sombra; cuánto ahorra en los tres mapas, qué conserva toda su sombra y por qué lo de detrás del cerro no hizo falta.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

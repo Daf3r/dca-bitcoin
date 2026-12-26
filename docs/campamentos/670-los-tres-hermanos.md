@@ -2,7 +2,7 @@
 
 Lote 22, PR A. Idea del dueño, aprobada el 26 dic 2026: que los tres osos de la cumbre anden por el mapa y convivan con el valle. Es el apartado 17 de `LA-MONTANA.md`.
 
-**Andan en el valle de siempre y en [el reino](680-los-tres-en-el-reino.md)**; en el mundo remendado, todavía no. Con `/?hermanos=0` se quedan en la cumbre, para comparar. [684](684-encendidos.md)
+**Andan en los tres mapas**: el valle de siempre, [el reino](680-los-tres-en-el-reino.md) y [el mundo remendado](686-los-tres-en-el-remendado.md). Con `/?hermanos=0` se quedan en la cumbre, para comparar. [684](684-encendidos.md)
 
 ![Bajan por el atajo](../pulido-visual/tres-hermanos/670-bajan-por-el-atajo.webp)
 
@@ -27,7 +27,7 @@ Lote 22, PR A. Idea del dueño, aprobada el 26 dic 2026: que los tres osos de la
 | Archivo | Qué |
 |---|---|
 | `app/static/hermanos-3d.js` | Qué ratos caben hoy |
-| `valle3d/fuente/tres-lugares.js` | Los sitios, los caminos y lo que hace cada uno. **Cada mapa trae el suyo**; el del remendado dice `ANDAN = false` |
+| `valle3d/fuente/tres-lugares.js` | Los sitios, los caminos y lo que hace cada uno. **Cada mapa trae el suyo** |
 | `tres-camino.js`, `tres-casa.js` | Cómo saludan a «Tú» en el camino, y su atajo |
 | `tres-plan.js` | A qué hora sale y llega cada quien. Solo cuentas |
 | `tres.js` | Mueve los cuerpos, las sombras y las puertas |
@@ -39,4 +39,4 @@ Lote 22, PR A. Idea del dueño, aprobada el 26 dic 2026: que los tres osos de la
 
 ## Lo demás
 - [680](680-los-tres-en-el-reino.md), el reino; [681](681-ir-con-los-tres.md), cómo se va con ellos; [684](684-encendidos.md), encendidos; [685](685-las-compras-grandes.md), las compras grandes.
-- **Falta el PR C**: el mundo remendado. Y con el lote 23, la tele.
+- **Falta la tele**, que se junta con el lote 23.

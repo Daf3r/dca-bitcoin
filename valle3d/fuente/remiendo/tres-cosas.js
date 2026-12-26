@@ -6,8 +6,8 @@ export * from '../tres-cosas.js';
 
 const { PI, abs, cos, sin } = Math;
 export const TELA = ['#c4423a', '#a93229', '#d9574c'], HEBRA = '#f7e8c2', LATON = '#e9b95a';
-/** Una puntada, a lo largo de `x`. */
-const puntada = (m, o, l = 0.3) => m.bloque(l, 0.07, 0.09, HEBRA, { r: 0.03, ...o });
+/** Una puntada, a lo largo de `x`: una caja sin redondear, que de tan delgada no se le nota y pesa mucho menos. */
+const puntada = (m, o, l = 0.3) => m.caja(l, 0.07, 0.09, HEBRA, o);
 /** Una fila de puntadas de `a` a `b`, [x, y, z]; `rz`, `ry`: cómo va cada una. */
 const hilera = (m, a, b, n, o) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; puntada(m, { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, z: a[2] + (b[2] - a[2]) * t, ...o }); } };
 /** Un botón de cuatro ojos, de cara a `z`. */
