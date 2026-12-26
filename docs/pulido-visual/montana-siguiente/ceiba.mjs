@@ -58,9 +58,9 @@ export const ceibas = (V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, 
     ["roca = ['#7d828c', '#92959b', '#6f747f', '#a09f9c']", "roca = ['#a59f92', '#b9b2a3', '#948d80', '#c6bfae']"],
   ]), (t) => `import { raizC_ } from './util.js';\n${t}\nconst COR_ = ['#6f5b46', '#b9a588', '#e6d9bf'].map((t) => new T.Color(t)), MUS_ = ['#5f8436', '#9db64e'].map((t) => new T.Color(t)), KC_ = new T.Color(), CB = new T.Color();\n${lee('ceiba-playa')}\n${lee('ceiba-playa-raices')}`],
   'tren.js': [pares([
-    ['f.moveTo(-3.0, -4).lineTo(-3.0, y0 + H + 1.15).lineTo(3.0, y0 + H + 1.15).lineTo(3.0, -4).lineTo(R, -4).lineTo(R, y0 + H - R).absarc(0, y0 + H - R, R, 0, Math.PI, false).lineTo(-R, -4).lineTo(-3.0, -4);', 'formaDeBoca(f, y0 + H + 1.15, R, y0 + H - R); m.en({ z: 0.2 }, () => lomoDeMusgo(m, y0 + H + 1.15, -3.2, -1));'],
+    ['f.moveTo(-3.0, -4).lineTo(-3.0, y0 + H + 1.15).lineTo(3.0, y0 + H + 1.15).lineTo(3.0, -4).lineTo(R, -4).lineTo(R, y0 + H - R).absarc(0, y0 + H - R, R, 0, Math.PI, false).lineTo(-R, -4).lineTo(-3.0, -4);', 'formaDeBoca(f, y0 + H + 1.15, R, y0 + H - R); m.en({ z: 0.2 }, () => { lomoDeMusgo(m, y0 + H + 1.15, -3.2, -1, PIE_BOCA); pieDeLaBoca(m); });'],
     ['    m.bloque(6.7, 0.42, 3.6, PC, { y: y0 + H + 1.3, z: -1.3, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.4, r: 0.1 });\n', ''],
-  ]), (t) => `import { formaDeBoca, lomoDeMusgo } from './playa.js';\n${t}`] });
+  ]), (t) => `import { roca } from './camino.js';\nimport { formaDeBoca, lomoDeMusgo } from './playa.js';\n${t}`] });
   mas(VIVE(cambia, lee)); mas(prado({ pares, lee })); if (!process.env.PUEBLO_DE_HOY) { mas(pueblo({ pares, lee })); mas({ 'teleferico.js': [(t) => entre(cambia(t, "import { mezcla, Modelo, paso } from './util.js';", "import { mezcla, Modelo, paso } from './util.js';\nimport { tejado } from './pueblo.js';"), '  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {\n    // Cinco hiladas', '  // La polea, con sus rayos', '  m.en({ y: H + 0.04, z: tz - 0.08, ry: Math.PI / 2 }, () => tejado(m, 4.1, 6.5, 1.86, { semi: 4 }));\n')] }); } // la estación, con techo de palma como el resto
   mas(SITIOS({ cambia, lee }));
   if (!process.env.FIESTAS_DE_HOY) mas(FIESTAS({ cambia, lee })); // las seis fiestas: ver ceiba-fiestas.mjs

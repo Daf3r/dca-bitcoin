@@ -38,3 +38,13 @@ function verdeDelArco(m, i, L, r, base) {
   if (i === 1 || i === 3 || i === 6) for (const l of [1]) { const X = L / 2 - 0.05, s = i % 2 ? 1 : -1; raizC_(m, [[X - s * 1.1, -1.4, 1.9 * l], [X - s * 0.55, 0.3, 1.5 * l], [X + s * 0.32, base - 1.6, 1.22 * l], [X - s * 0.3, base + 0.1, 1.22 * l], [X + s * 0.35, base + r * 0.7, 1.18 * l], [X + s * 0.1, VIA - 0.35, 1.36 * l]], (t) => 0.4 * (1 - 0.68 * t), { n: 9, tramos: 26, semi: i, musgo: 1 }); }
 }
 const abs_ = Math.abs;
+
+/** Al pie de la boca, el sillar terminaba en un filo contra la loma: las dos raíces que la abrazan bajan hasta el lago por delante de los pilares, y entre ellas hay piedras con musgo y helechos. En el marco de la boca: +z hacia fuera. */
+const PIE_BOCA = [[[3.15, 4.4, 0.42], [2.75, 3.1, 0.62], [2.05, 2.05, 1.0], [2.2, 0.9, 1.5], [3.1, -0.4, 2.1], [3.6, -1.9, 3.1]], [[-2.95, 4.6, 0.42], [-2.3, 3.2, 0.7], [-1.75, 1.9, 1.05], [-2.1, 0.5, 1.6], [-2.8, -1.6, 2.6]]];
+function pieDeLaBoca(m) {
+  raizC_(m, [[2.8, 3.3, 0.5], [3.5, 2.5, 0.75], [4.5, 1.7, 0.9], [5.4, 0.7, 1.5], [6.1, -0.9, 2.4]], (t) => 0.36 * (1 - 0.5 * t), { n: 8, tramos: 16, semi: 21 });
+  for (const [x, y, z, s, i] of [[1.35, 1.5, 0.75, 0.62, 0], [2.95, 1.75, 0.75, 0.7, 1], [3.9, 1.1, 1.15, 0.78, 2], [2.9, 0.15, 1.75, 0.6, 3], [4.7, 0.1, 1.9, 0.62, 4], [1.5, -0.1, 1.75, 0.66, 5], [-1.7, 0.6, 1.3, 0.66, 6], [-3.6, 0.5, 1.2, 0.72, 7]]) {
+    const q = { x, y, z, ry: i * 1.7, sx: s * 1.2, sy: s * 0.82, sz: s }; m.pon(roca(i), ['#a59f92', '#b9b2a3', '#948d80'][i % 3], q); if (i % 3 !== 2) m.pon(roca(i), ['#7fae4c', '#5f9a3f'][i % 2], { ...q, y: y + s * 0.2, sx: s * 1.02, sy: s * 0.72, sz: s * 0.88 });
+  }
+  for (const [x, y, z, s] of [[2.0, 2.75, 0.55, 0.8], [3.75, 2.05, 0.8, 0.95], [4.9, 1.45, 0.8, 0.8], [-3.5, 1.6, 0.7, 0.8]]) for (let i = 0; i < 7; i++) { const g = i * 0.898, c = Math.cos(g), e = Math.sin(g); m.tubo([[x, y, z], [x + c * 0.36 * s, y + 0.5 * s, z + e * 0.36 * s], [x + c * 0.86 * s, y + 0.3 * s, z + e * 0.86 * s]], (t) => 0.085 * s * (1 - 0.8 * t) * (t < 0.1 ? 0.5 : 1), i % 2 ? '#4f9a48' : '#6fb552', { n: 4, tramos: 4, tapas: false }); }
+}

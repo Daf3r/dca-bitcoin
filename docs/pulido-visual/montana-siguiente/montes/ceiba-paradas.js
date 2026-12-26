@@ -1,11 +1,11 @@
 // ── Las paradas propias de la ceiba: descanso, oficio y viaje. Este texto entra en lago.js, después de los pasos de remiendo-paradas.js (anda_, gira_, suela_, conTu) y de las manos de volcan-paradas.js (ruta_, toma_, enMano_, granos_, pieza_, estaca_). ──
 // Cada parada lleva `gesto(w, c)`: qué hace «Tú» a los `w` segundos de haber llegado. Las otras tres están en ceiba-paradas-b.js, y los dos hitos, en ceiba-hitos.js.
 const COR_ = ['#6f5b46', '#b9a588', '#e6d9bf'].map((t) => new T.Color(t)), MUS_ = ['#5f8436', '#9db64e'].map((t) => new T.Color(t)), ANIL_ = '#2f56a8', ACHO_ = '#e8644a', MAIZ_ = '#f4b63e', NATU_ = '#fff4de', KC_ = new T.Color();
-/** Una raíz de ceiba: un tubo con pliegues largos, corteza clara y musgo en lo que mira al cielo. `r(t)`: el grueso. */
-function raizC_(m, pts, r, { n = 30, tramos = 50, semi = 1, musgo = 1, surco = 0.2 } = {}) {
+/** Una raíz de ceiba: un tubo con pliegues largos, corteza clara y musgo en lo que mira al cielo. `r(t)`: el grueso. Ninguna punta queda cortada: las dos se cierran solas, redonda la de donde sale y afilada la otra (`punta`: en cuántos gruesos). Lo comprueba puntas.mjs. */
+function raizC_(m, pts, r, { n = 30, tramos = 50, semi = 1, musgo = 1, surco = 0.2, punta = [1.3, 3.4] } = {}) {
   const cr = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)), false, 'centripetal'), L = cr.getLength(), fr = cr.computeFrenetFrames(tramos), nn = n + 1, P0 = new Float32Array((tramos + 1) * nn * 3), C0 = new Float32Array(P0.length), ix = [], q = new T.Vector3(), GR = [];
   for (let i = 0; i <= tramos; i++) {
-    const t = i / tramos, R = typeof r === 'function' ? r(t) : r; cr.getPointAt(t, q);
+    const t = i / tramos, R0 = typeof r === 'function' ? r(t) : r, u = min(1, (t * L) / (punta[0] * R0)), v = min(1, ((1 - t) * L) / (punta[1] * R0)), R = R0 * (u * (2 - u)) ** 0.5 * (v * (2 - v)) ** 0.7; cr.getPointAt(t, q);
     for (let j = 0; j <= n; j++) {
       const a = (j / n) * 2 * PI, ca = cos(a), sa = sin(a), s = t * L, ve = ruido(ca * 1.7 + semi * 3.1, sa * 1.7 + s * 0.16), gi = a + (ruido(s * 0.22 + semi, 2) - 0.5) * 2.6, g = (0.5 + 0.5 * cos(gi * 5)) ** 0.6 * (0.75 + 0.25 * cos(gi * 3 + 1.3 + s * 0.2)), k = 1 + surco * (g - 0.55) * 1.2 + surco * (ve - 0.5) * 1.3, N = fr.normals[i], B = fr.binormals[i], o = (i * nn + j) * 3;
       P0[o] = q.x + (N.x * ca + B.x * sa) * R * k; P0[o + 1] = q.y + (N.y * ca + B.y * sa) * R * k; P0[o + 2] = q.z + (N.z * ca + B.z * sa) * R * k; GR.push([g, ve, s, ca, sa]);
@@ -13,8 +13,8 @@ function raizC_(m, pts, r, { n = 30, tramos = 50, semi = 1, musgo = 1, surco = 0
     }
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P0, 3)); g.setIndex(ix); g.computeVertexNormals(); const N0 = g.attributes.normal;
-  // ¿Quedó del revés? Se mira en el primer punto.
-  { cr.getPointAt(0, q); let d = 0; for (let j = 0; j < n; j++) d += (P0[j * 3] - q.x) * N0.getX(j) + (P0[j * 3 + 1] - q.y) * N0.getY(j) + (P0[j * 3 + 2] - q.z) * N0.getZ(j); if (d < 0) { for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.setIndex(ix); g.computeVertexNormals(); } }
+  // ¿Quedó del revés? Se mira en el aro de en medio, que no está cerrado.
+  { const i = tramos >> 1, o = i * nn; cr.getPointAt(i / tramos, q); let d = 0; for (let j = o; j < o + n; j++) d += (P0[j * 3] - q.x) * N0.getX(j) + (P0[j * 3 + 1] - q.y) * N0.getY(j) + (P0[j * 3 + 2] - q.z) * N0.getZ(j); if (d < 0) { for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.setIndex(ix); g.computeVertexNormals(); } }
   for (let i = 0; i <= tramos; i++) { const a = i * nn, b = a + n, x = N0.getX(a) + N0.getX(b), y = N0.getY(a) + N0.getY(b), z = N0.getZ(a) + N0.getZ(b), l = hypot(x, y, z) || 1; N0.setXYZ(a, x / l, y / l, z / l); N0.setXYZ(b, x / l, y / l, z / l); }
   GR.forEach(([g1, ve, s, ca, sa], i) => { const fi = ruido(ca * 5.2 + semi * 5, sa * 5.2 + s * 0.5); KC_.copy(COR_[0]).lerp(COR_[1], paso(0.22, 0.62, g1 * 0.72 + (fi - 0.5) * 0.5 + 0.1)).lerp(COR_[2], 0.75 * paso(0.52, 0.86, fi * 0.6 + g1 * 0.4)).multiplyScalar(0.86 + 0.24 * ve); const mu = musgo * paso(0.42, 0.72, N0.getY(i) + (ruido(ca * 2 + s * 0.6, sa * 2 + semi) - 0.5) * 0.7); if (mu > 0) KC_.lerp(CB.copy(MUS_[0]).lerp(MUS_[1], ruido(s * 1.7, ca * 3)), 0.9 * mu); KC_.toArray(C0, i * 3); });
   m.pon(g, C0); return cr;

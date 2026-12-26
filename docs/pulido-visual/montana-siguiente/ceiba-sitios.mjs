@@ -39,7 +39,24 @@ export const SITIOS = ({ cambia, lee }) => {
       ["i % 3 ? ['#b98d4a', '#e6c884'] : ['#a67c3c', '#d3ad68']", "i % 3 ? ['#6f8a62', '#b9cf9a'] : ['#7f8a52', '#cdc78a']"], ["i % 2 ? '#e2c27c' : '#cda664', { x: Math.cos(i * 0.52)", "i % 2 ? '#a9c290' : '#8fae84', { x: Math.cos(i * 0.52)"],
     ]), (t) => `import { brillo, halos } from './camino.js';\n${t}\n${lee('ceiba-anil')}`],
     // Y el sembrado grande, junto a la vía: matas de añil en surcos, con sus espigas.
-    'vegetacion.js': [pares([["['#4f9a50', '#62ab55', '#458c55'][Math.floor(az() * 3)]]);\n  }\n  // Matas sueltas", "['#5aa391', '#6fb8a0', '#4c9485'][Math.floor(az() * 3)]]);\n  }\n  // Matas sueltas"], ['siembra(cafeto.geometria(), ho, cafe,', 'siembra(mataDeAnil(), ho, cafe,']]), (t) => `${t}
+    'vegetacion.js': [pares([["['#4f9a50', '#62ab55', '#458c55'][Math.floor(az() * 3)]]);\n  }\n  // Matas sueltas", "['#5aa391', '#6fb8a0', '#4c9485'][Math.floor(az() * 3)]]);\n  }\n  // Matas sueltas"], ['siembra(cafeto.geometria(), ho, cafe,', 'siembra(mataDeAnil(), ho, cafe.filter((q) => q[2] < CERCA_A),'], ['  G.add(h, f, arbol, suelo', '  G.add(siembra(mataFina(), ho, cafe.filter((q) => q[2] >= CERCA_A).map(([x, y, z, s, c]) => [x, y, z, s * 1.12, c]), { ladeo: 0.3 }));\n  G.add(h, f, arbol, suelo']]), (t) => `${t}
+/** Desde qué surco se ve de cerca (los de adelante, hacia el pueblo): ahí va la mata fina; más allá, el bulto. */
+const CERCA_A = 48.4;
+/** La mata del añilar, de cerca: varas abiertas, hojita en pares y una espiga rosada en la punta. 220 triángulos, como la de la parcela pero sin tubos. */
+function mataFina() {
+  const p = [], n = [], c = [], ix = [], k = new T.Color(), A = new T.Color('#5f8f86'), B = new T.Color('#ffffff'), pon = (P, N, K) => { p.push(...P); n.push(...N); c.push(...K); return p.length / 3 - 1; };
+  for (let v = 0; v < 8; v++) {
+    const a = v * 2.4, ca = Math.cos(a), sa = Math.sin(a), ab = v ? 0.34 + (v % 3) * 0.17 : 0.04, H = 1.42 * (1 - ab * 0.42), en = (t) => [ca * ab * t ** 1.3, H * t, sa * ab * t ** 1.3], N = [ca * 0.42, 0.84, sa * 0.42];
+    for (let i = 0; i < 5; i++) for (const s of [-1, 1]) {
+      const t = 0.2 + i * 0.17, [x, y, z] = en(t), L = 0.4 * (1.16 - t * 0.55), g = a + s * (1.25 - t * 0.35) + i * 0.5, u = Math.cos(g), w = Math.sin(g), an = 0.075, tono = [k.copy(A).lerp(B, 0.1 + t * 0.7).r, k.g, k.b], luz = tono.map((q) => Math.min(1.12, q * 1.28));
+      const o = pon([x, y, z], N, tono); pon([x + u * L * 0.5 - w * an, y + 0.15 * L, z + w * L * 0.5 + u * an], N, tono); pon([x + u * L * 0.5 + w * an, y + 0.15 * L, z + w * L * 0.5 - u * an], N, luz); pon([x + u * L, y + 0.02, z + w * L], N, luz); ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
+    }
+    // La vara, que se ve entre las hojas, y su espiga: angosta y larga, no un pico.
+    { const [x, y, z] = en(1), o = pon([-sa * 0.02, 0, ca * 0.02], N, [0.62, 0.6, 0.42]); pon([sa * 0.02, 0, -ca * 0.02], N, [0.62, 0.6, 0.42]); pon([x, y, z], N, [0.75, 0.78, 0.55]); ix.push(o, o + 1, o + 2); }
+    if (v < 7) { const [x, y, z] = en(0.96), R = (h) => [x + ca * h * 0.22, y + h, z + sa * h * 0.22], r = 0.062, e = [0, 1, 2].map((j) => { const g = a + j * 2.094, q = R(0.1); return pon([q[0] + Math.cos(g) * r, q[1], q[2] + Math.sin(g) * r], [Math.cos(g) * 0.8, 0.5, Math.sin(g) * 0.8], v % 2 ? [3.5, 0.72, 1.62] : [2.8, 0.52, 1.36]); }), pie = pon(R(-0.02), N, [2.2, 0.5, 1.1]), punta = pon(R(0.42), [0, 1, 0], [4.4, 1.25, 2.3]); for (let j = 0; j < 3; j++) { const q = e[j], w = e[(j + 1) % 3]; ix.push(q, punta, w, q, w, pie); } }
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); return g;
+}
 /** La mata del añilar, de lejos: el mismo bulto redondo y siete espigas rosadas. */
 function mataDeAnil() {
   const m = new Modelo(); for (const [r, n, k, x, z, c] of [[0.74, 7, 3, 0, 0, '#ffffff'], [0.46, 5, 2, 0.52, 0.14, '#f4f4f0']]) { const g = new T.SphereGeometry(r, n, k, 0, 6.2832, 0, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const q = 0.86 + 0.28 * ruido(p.getX(i) * 3 + 4 + x, p.getZ(i) * 3 + p.getY(i)); p.setXYZ(i, p.getX(i) * q, p.getY(i) * q * 0.86 + r * 0.46, p.getZ(i) * q); } m.pon(g, ['#93a493', c], { x, z }); }
@@ -48,7 +65,7 @@ function mataDeAnil() {
   return m.geometria();
 }`],
     // ── La laguna: la raíz que baja a beber, las hojas de agua y la barca de vaina ──
-    'laguna.js': [pares([["import { AGUA } from './terreno.js';", "import { AGUA, altura } from './terreno.js';\nimport { hoja as hojaDe } from './animales.js';"], ['  // Tablas sueltas sobre dos largueros', '  orillaDeRaiz(m);\n  // Tablas sueltas sobre dos largueros'],
+    'laguna.js': [pares([["import { mezcla, Modelo, semilla } from './util.js';", "import { mezcla, Modelo, paso, semilla } from './util.js';"], ["import { AGUA } from './terreno.js';", "import { AGUA, altura } from './terreno.js';\nimport { hoja as hojaDe } from './animales.js';"], ['  // Tablas sueltas sobre dos largueros', '  orillaDeRaiz(m);\n  // Tablas sueltas sobre dos largueros'],
       ["casco(1, '#dd4a34');", "casco(1, (x, y, z) => { const v = 0.5 + 0.5 * Math.sin(Math.atan2(z * 1.6, y - 0.4) * 9 + x * 0.3); return v > 0.62 ? '#a97c46' : v > 0.25 ? '#8b6136' : '#704a28'; });"], ["m.pon(h, '#b9783f');", "m.pon(h, '#f3e6cd');"], ["'#c98f56', { y: -0.24", "'#fff6e6', { y: -0.24"], ["0.075, '#8a4a24', { cerrado", "0.085, '#c99a5a', { cerrado"], ["0.05, '#fff4dc', { cerrado", "0.05, '#7fa04a', { cerrado"], ["'#e0503a', { x: -1.35", "'#3f86c6', { x: -1.35"],
     ]), (t) => `${conRaiz}${t}\n${lee('ceiba-laguna')}`],
     // ── El tren del algodón y del añil ──

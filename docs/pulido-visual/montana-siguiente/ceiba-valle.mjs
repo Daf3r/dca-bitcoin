@@ -11,7 +11,9 @@ const SOMBRILLA = `export function pino(n = 9) { const m = new Modelo(), verde =
   return m.geometria(); }
 function pinoDeSiempre(n = 9) {`;
 export const prado = ({ pares, lee }) => ({
-  'suelo.js': [(t) => { const a = '      // Huerto: surcos de tierra y hojas.'; if (!t.includes(a)) throw new Error('no encuentro el huerto'); return t.replace(a, () => MOTAS); }],
+  'suelo.js': [(t) => { const a = '      // Huerto: surcos de tierra y hojas.'; if (!t.includes(a)) throw new Error('no encuentro el huerto'); return t.replace(a, () => MOTAS); },
+    // La arena de la orilla no sube por la ladera: donde el cerro cae derecho al lago, sus manchas se veían como un raspón.
+    pares([['float are = vZona.x*(1. - roca);', 'float are = vZona.x*(1. - roca)*(1. - smoothstep(.5, 1.3, P.y)*smoothstep(.07, .20, inc));']])],
   'vegetacion.js': [
     (t) => { const i = t.indexOf('export function pino(n = 9) {'), j = t.indexOf('function pinoDeSiempre(n = 9) {'); if (i < 0 || j < 0) throw new Error('no encuentro el pino'); return t.slice(0, i) + SOMBRILLA + t.slice(j + 'function pinoDeSiempre(n = 9) {'.length); },
     pares([["import { roca } from './camino.js';", "import { enRaiz, ESPALDA, PUNTOS_R, roca } from './camino.js';"], ['siembra(redondo(i * 2 + 1), copa, l)', 'siembra(redondo(i * 2 + 1).scale(1.2, 0.86, 1.2), copa, l)'], ['if (enClaro(x, z, r * s) ||', 'if ((alto > 2 && enRaiz(x, z, 0.5 * s)) || enClaro(x, z, r * s) ||'], ['  G.add(h, f, arbol, suelo);', '  G.add(h, f, arbol, suelo, bajoLaCeiba(nor), espaldaVerde([copa, monte, nor, pi]));']]),

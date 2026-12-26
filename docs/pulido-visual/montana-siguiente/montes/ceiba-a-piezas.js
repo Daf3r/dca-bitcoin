@@ -146,17 +146,17 @@ function propio(m, v, ha, b) {
 /** Cada raíz: por dónde va [x, z], y su grueso al salir. Nacen de una gamba, corren por el prado, se meten bajo el camino y el río, y se parten en dos. */
 const RAICES = [
   [[[2, 19], [4.6, 26], [1.4, 35], [3.6, 43], [-1.6, 51], [1.4, 60], [-1.2, 69]], 1.7], [[[1.8, 37], [7.6, 43], [8.4, 51], [6.4, 57]], 0.95],
-  [[[10.4, 14.6], [13.6, 23], [12.6, 32], [17, 39], [14.6, 47], [15.8, 55], [9.6, 62], [7.4, 70]], 1.5],
+  [[[8.2, 12.2], [13.6, 23], [12.6, 32], [17, 39], [14.6, 47], [15.8, 55], [9.6, 62], [7.4, 70]], 1.5],
   [[[40, 12], [37, 22], [40.4, 32], [36.8, 41], [42.4, 50], [40.4, 60], [45, 68], [43.4, 77]], 1.65], [[[37.6, 43], [46, 46], [50, 53], [49.6, 61]], 0.9],
   [[[45.6, 13], [50.6, 22], [58.4, 29], [57, 39], [64, 47], [63, 57], [67, 66]], 1.6], [[[54, 7], [65, 14], [73, 25], [84, 31], [89, 43]], 1.5],
   [[[-24, 12.6], [-32, 20], [-31.6, 30], [-37.6, 38], [-35.4, 48]], 1.6], [[[-13.8, 14.8], [-19.6, 23], [-19.4, 33], [-26, 41], [-24.6, 51]], 1.35],
   // Las de atrás bajan al lago y ahí se meten.
-  [[[45, -27], [48.6, -35], [46.4, -43], [50.6, -50], [47.6, -57], [51, -64], [49, -71]], 1.75], [[[47.6, -46], [42.6, -52], [44, -59], [39.8, -66], [41, -72]], 0.95], [[[4, -29], [-0.6, -37], [3.4, -45], [-2.4, -52], [0.6, -59], [-4, -66], [-2.6, -72]], 1.75], [[[1.6, -47], [8.4, -52], [8, -59], [12.4, -66], [11, -73]], 1.0],
-  [[[17, -29], [14, -37], [18.4, -45], [14.6, -52], [19, -58], [16.8, -65], [20.6, -73]], 1.35], [[[-13, -13], [-19.6, -20], [-17.6, -29], [-24, -36], [-21, -44], [-25, -52]], 1.5], [[[53, -13], [59.6, -20], [58, -29], [63.6, -37], [60.6, -46], [63, -54]], 1.5],
+  [[[45.2, -24.2], [48.6, -35], [46.4, -43], [50.6, -50], [47.6, -57], [51, -64], [49, -71]], 1.75], [[[47.6, -46], [42.6, -52], [44, -59], [39.8, -66], [41, -72]], 0.95], [[[10, -26], [3.6, -31], [-0.6, -37], [3.4, -45], [-2.4, -52], [0.6, -59], [-4, -66], [-2.6, -72]], 1.75], [[[1.6, -47], [8.4, -52], [8, -59], [12.4, -66], [11, -73]], 1.0],
+  [[[18.8, -27.2], [14, -37], [18.4, -45], [14.6, -52], [19, -58], [16.8, -65], [20.6, -73]], 1.35], [[[-11.4, -11.8], [-19.6, -20], [-17.6, -29], [-24, -36], [-21, -44], [-25, -52]], 1.5], [[[54, -9.4], [59.6, -20], [58, -29], [63.6, -37], [60.6, -46], [63, -54]], 1.5],
   // La ladera del túnel, que mira al lago (van al final: las de arriba se cuentan por su lugar).
   [[[-26, 5], [-31.6, 8.4], [-37, 7.4], [-41.6, 10.4], [-46.4, 9.4], [-50.6, 12]], 1.45], [[[-26, -4], [-32.4, -4.6], [-37.6, -1.8], [-43, -4.4], [-47.6, -2.6], [-52, -5]], 1.4],
   // Encima del túnel: bajan de la raíz de la casa y tapan el filo de la loma.
-  [[[-26.5, 13], [-30.4, 15.4], [-34, 15], [-37.4, 17.8], [-41, 17.4], [-45, 19.4]], 1.5], [[[-32.4, 15.4], [-35.4, 12.2], [-39.4, 13.4], [-43, 12.4], [-47, 15]], 1.05],
+  [[[-24.6, 13.1], [-30.4, 15.4], [-34, 15], [-37.4, 17.8], [-41, 17.4], [-45, 19.4]], 1.5], [[[-32.4, 15.4], [-35.4, 12.2], [-39.4, 13.4], [-43, 12.4], [-47, 15]], 1.05],
 ];
 export const PUNTOS_R = RAICES.map(([l, r]) => { const c = new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), n = Math.ceil(c.getLength() / 1.3); return Array.from({ length: n + 1 }, (_, i) => { const p = c.getPointAt(i / n), t = i / n; return [p.x + Math.sin(i * 0.9 + l[0][0]) * 0.22, p.z + Math.cos(i * 0.7 + l[0][1]) * 0.22, Math.max(0.16, r * (1 - t) ** 0.62)]; }); });
 /** ¿Pasa una raíz por aquí? Ahí no va un árbol. */
@@ -164,10 +164,11 @@ export const enRaiz = (x, z, r) => PUNTOS_R.some((l) => l.some(([a, b, q]) => (a
 /** Alta y angosta al nacer, como la gamba de donde sale; luego se echa, con lomos y nudos, y se va metiendo. */
 function raicesDelPrado() {
   return PUNTOS_R.map((l, j) => {
-    const N = 7, p = [], ix = [], n = l.length;
+    // Nace de una gamba si ahí hay madera; si no, sale de la tierra poco a poco. Ninguna empieza con un corte: lo comprueba puntas.mjs.
+    const N = 7, p = [], ix = [], n = l.length, [x0, z0, r0] = l[0], enMadera = cuerpo(x0, altura(x0, z0) + r0 * 0.7, z0) < -0.3;
     l.forEach(([x, z, r], i) => {
-      const t = i / (n - 1), [ax, az] = l[Math.max(0, i - 1)], [bx, bz] = l[Math.min(n - 1, i + 1)], L = Math.hypot(bx - ax, bz - az) || 1, wx = (bz - az) / L, wz = -(bx - ax) / L, lib = Math.min(paso(1.4, 3.4, lejosDelCamino(x, z)), paso(1.2, 2.8, lejosDelRio(x, z))), nace = j > 15 ? mezcla(-0.12, 1, paso(-0.5, 4.5, i)) : j === 1 || j === 4 || j === 10 || j === 12 ? mezcla(0.3, 1, paso(0, 4, i)) : 1; // las que se parten nacen adentro de la otra
-      const alto = nace * r * mezcla(2.1, 1.15, paso(0, 0.4, t)) * (0.9 + 0.17 * Math.sin(i * 0.46 + j * 1.9) + 0.06 * Math.sin(i * 1.7 + j)) * lib - r * 1.1 * (1 - lib) - 0.12 * paso(0.8, 1, t), ancho = nace * r * (1.0 + 0.14 * Math.sin(i * 1.3 + j * 2)), y0 = altura(x, z);
+      const t = i / (n - 1), [ax, az] = l[Math.max(0, i - 1)], [bx, bz] = l[Math.min(n - 1, i + 1)], L = Math.hypot(bx - ax, bz - az) || 1, wx = (bz - az) / L, wz = -(bx - ax) / L, lib = Math.min(paso(1.4, 3.4, lejosDelCamino(x, z)), paso(1.2, 2.8, lejosDelRio(x, z))), nace = enMadera ? 1 : mezcla(-0.12, 1, paso(-0.5, 4.5, i));
+      const alto = nace * r * mezcla(2.1, 1.15, paso(0, 0.4, t)) * (0.9 + 0.17 * Math.sin(i * 0.46 + j * 1.9) + 0.06 * Math.sin(i * 1.7 + j)) * lib - r * 1.1 * (1 - lib) - 0.44 * paso(0.8, 1, t), ancho = nace * r * (1.0 + 0.14 * Math.sin(i * 1.3 + j * 2)), y0 = altura(x, z);
       for (let k = 0; k <= N; k++) { const a = mezcla(-1.9, 1.9, k / N), u = Math.sin(a) * ancho * (Math.abs(a) > 1.57 ? 1.16 : 1), v = Math.cos(a), X = x + wx * u, Z = z + wz * u; p.push(X, v > 0 ? y0 + alto * v ** 0.8 : altura(X, Z) - 0.5, Z); }
       if (i) for (let k = 0; k < N; k++) { const a = (i - 1) * (N + 1) + k, b = a + N + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
     });
