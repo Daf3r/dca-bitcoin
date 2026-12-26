@@ -24,11 +24,17 @@ const OSOS = [
     ["    if (o.ojos === 'felices') {", "    if (o.ojos === 'no') continue;\n    if (o.ojos === 'felices') {"],
     // Unas piernas propias, para quien se sienta en una silla.
     ['  patas(m, o);\n  alza(', '  if (o.patas) o.patas(m); else patas(m, o);\n  alza('],
+    // Debajo de un traje entero no se ve el pelo: el torso va con menos lados y sin contorno. Con careta, tampoco la cabeza.
+    ["    m.torno(TORSO, PELO, { sz: FONDO, n: 30 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 18 });", "    if (o.traje) m.sin(() => m.torno(TORSO, o.traje === true ? PELO : o.traje, { sz: FONDO, n: 14 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 10 })); else m.torno(TORSO, PELO, { sz: FONDO, n: 30 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 18 });"],
+    ["  const g = new T.SphereGeometry(1, 32, 22), p = g.attributes.position;", "  const g = o.careta ? new T.SphereGeometry(1, 20, 12) : new T.SphereGeometry(1, 32, 22), p = g.attributes.position;"],
+    ["  g.computeVertexNormals();\n  m.pon(g, PELO);", "  g.computeVertexNormals();\n  if (o.careta) m.sin(() => m.pon(g, PELO)); else m.pon(g, PELO);"],
+    // Una luz que solo se enciende de noche: los ojos del rey.
+    ["borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`,", "borde*(.4 + .6*max(normal.y*.5 + .5, 0.));\n    if (vColor.r < -5.) outgoingLight = mix(vec3(vColor.r + 10., vColor.gb)*.07, vec3(vColor.r + 10., vColor.gb)*1.25, uNoche);`,"],
     // El guante: la patita entera, de su color y sin almohadillas.
-    ["  m.esfera(1, PELO, { y: 2.9 * gr, sx: 7.1 * gr", "  const PIEL_M = m.guante ?? PELO;\n  m.esfera(1, PIEL_M, { y: 2.9 * gr, sx: 7.1 * gr"],
+    ["  m.esfera(1, PELO, { y: 2.9 * gr, sx: 7.1 * gr", "  if (m.hierro) { manoHierro(m, l, gr, cierra); m.m = antes; return; }\n  const PIEL_M = m.guante ?? PELO;\n  m.esfera(1, PIEL_M, { y: 2.9 * gr, sx: 7.1 * gr"],
     ['(1 + 0.1 * Math.sin(Math.PI * u)), PELO, { n: 9, tramos: 5 });', '(1 + 0.1 * Math.sin(Math.PI * u)), PIEL_M, { n: 9, tramos: 5 });'],
     ['2.6 * gr, PELO, { n: 9, tramos: 5 });\n  if (cierra < 0.6) m.sin(', '2.6 * gr, PIEL_M, { n: 9, tramos: 5 });\n  m.palma?.(gr, cierra);\n  if (cierra < 0.6 && !m.guante) m.sin('],
-    ["  mano(m, l, F, Y, Z, cierra, gr);\n  const giro", "  m.guante = o.guante; m.palma = o.enPalma;\n  mano(m, l, F, Y, Z, cierra, gr);\n  m.guante = m.palma = null;\n  const giro"],
+    ["  mano(m, l, F, Y, Z, cierra, gr);\n  const giro", "  m.guante = o.guante; m.palma = o.enPalma; m.hierro = o.hierro;\n  mano(m, l, F, Y, Z, cierra, gr);\n  m.guante = m.palma = null;\n  const giro"],
     // Las piezas de una armadura: rígidas, cada una con su hueso, como las de verdad. `p(u, perfil, color, 'brazo' | 'codo' | 'mano')`: a qué altura del brazo y su contorno.
     ["  const corta = o.manga && largo < 0.5", "  o.placas?.((u, perfil, color, de = 'brazo', extra) => { const r = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), cur.getTangentAt(Math.min(1, u))), 'YXZ'), p = en(Math.min(1, u)), n = m.partes.length; m.en({ x: p[0], y: p[1], z: p[2], rx: r.x, ry: r.y, rz: r.z }, () => { m.torno(perfil.map(([a, b]) => [a > 0 ? piel(u) + a - 6 : 0, b]), color, { n: 18 }); extra?.(m, piel(u)); }); for (const g of m.partes.slice(n)) firmes.set(g, de === 'mano' ? (l < 0 ? MANO_I : MANO_D) : de === 'codo' ? HIJO[m.hueso] : m.hueso); }, l);\n  const corta = o.manga && largo < 0.5"],
     // Debajo de la manga, el brazo es del color del guante: si la muñeca se dobla, no asoma pelo.

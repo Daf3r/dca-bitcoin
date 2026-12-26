@@ -4,12 +4,14 @@
 class Metal { constructor(...t) { this.t = t.map((c) => new T.Color(c)); } }
 /** Una luz propia: el color pasa de uno, así que se ve encendida también de noche. */
 class Luz { constructor(c, k = 3) { this.c = new T.Color(c).multiplyScalar(k); } }
-const metal = (...t) => new Metal(...t), luz = (c, k) => new Luz(c, k);
+/** Una luz que de día casi no se nota y de noche se enciende (la prende `uNoche`, en el material de los osos: por eso su rojo va corrido diez). */
+class LuzN { constructor(c, k = 1) { this.c = new T.Color(c).multiplyScalar(k); this.c.r -= 10; } }
+const metal = (...t) => new Metal(...t), luz = (c, k) => new Luz(c, k), luzN = (c, k) => new LuzN(c, k);
 const PON_R = Modelo.prototype.pon, MIRA_R = new T.Vector3(-0.32, 0.84, 0.44).normalize(), NM_R = new T.Matrix3(), NV_R = new T.Vector3(), CO_R = new T.Color();
 Modelo.prototype.pon = function (geo, color, donde = {}) {
-  if (color instanceof Metal || color instanceof Luz) {
+  if (color instanceof Metal || color instanceof Luz || color instanceof LuzN) {
     const n = geo.attributes.normal, c = new Float32Array(n.count * 3);
-    if (color instanceof Luz) for (let i = 0; i < n.count; i++) color.c.toArray(c, i * 3);
+    if (!(color instanceof Metal)) for (let i = 0; i < n.count; i++) color.c.toArray(c, i * 3);
     else {
       const { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s } = donde, [som, med, cla, bri] = color.t;
       NM_R.getNormalMatrix(this.m.clone().multiply(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(sx, sy, sz))));
@@ -89,25 +91,25 @@ function careta({ g = 2.6, hocico = g, bulto = () => 0, liso = 3.4 } = {}) {
   return { en, sobre, malla, filo, pared, linea };
 }
 /** Un remache. */
-const remache = (m, p, r = 1.15, color = HIERRO) => m.esfera(r, color, { x: p[0], y: p[1], z: p[2], n: 5, m: 5 });
+const remache = (m, p, r = 1.15, color = HIERRO) => m.esfera(r, color, { x: p[0], y: p[1], z: p[2], n: 4, m: 3 });
 /** Una vuelta gruesa pegada al cuerpo, a la altura `y`: cinturones y fajas. */
 const faja = (m, y0, y1, mas, color, mas0 = 0.9) => m.torno([[anchoTorso(y0) + 1.7 + mas0, y0 - 0.2], [anchoTorso(y0) + 1.7 + mas, y0 + 0.6], [anchoTorso((y0 + y1) / 2) + 1.7 + mas, (y0 + y1) / 2], [anchoTorso(y1) + 1.7 + mas, y1 - 0.6], [anchoTorso(y1) + 1.7 + mas0, y1 + 0.2]], color, { sz: FONDO + 0.02, n: 36 });
 /**
  * Una capa que cae de los hombros por detrás, con su forro, sus pliegues y su orilla. `s` va de lado a lado (-1 a 1) y `v` de arriba abajo; los brazos quedan delante.
  * Lleva sus propios huesos (`CAPA`), y por eso se mece.
  */
-function capaR(m, color, forro, { W0 = 22, W1 = 42, y0 = 51, y1 = 4, z0 = -13.5, z1 = -29, borde = 0.55, pliegues = 5, onda = 1.9, filo = null, pico = 0, quieta = false } = {}) {
+function capaR(m, color, forro, { W0 = 22, W1 = 42, y0 = 51, y1 = 4, z0 = -13.5, z1 = -29, borde = 0.55, pliegues = 5, onda = 1.9, filo = null, pico = 0, quieta = false, abre = 0.75, cae = 2.4, nu = 32, nv = 8 } = {}) {
   const f = (s, v, k = 0) => {
-    const W = mezcla(W0, W1, v ** 0.75), a = Math.abs(s), fon = mezcla(z0, z1, paso(-0.5, 0.75, v) * 1.18 - 0.18 * (1 - v)), ori = mezcla(0, z1 * borde, v ** 0.6), plie = onda * v * Math.cos(s * Math.PI * pliegues) * (1 - 0.35 * a);
-    return [s * W * (1 - 0.06 * v * a * a), mezcla(y0 - 2.4 * a * a, y1 + pico * a * a, v), mezcla(fon, ori, a ** 2.6) + plie + k];
+    const W = mezcla(W0, W1, v ** abre), a = Math.abs(s), fon = mezcla(z0, z1, paso(-0.5, 0.75, v) * 1.18 - 0.18 * (1 - v)), ori = mezcla(0, z1 * borde, v ** 0.6), plie = onda * v * Math.cos(s * Math.PI * pliegues) * (1 - 0.35 * a);
+    return [s * W * (1 - 0.06 * v * a * a), mezcla(y0 - cae * a * a, y1 + pico * a * a, v), mezcla(fon, ori, a ** 2.6) + plie + k];
   };
   const antes = m.hueso, cose = (n0) => { if (!quieta) for (const g of m.partes.slice(n0)) { const h = g.attributes.hueso, p = g.attributes.position; for (let i = 0; i < p.count; i++) h.setX(i, (h.getX(i) >= 100 ? 100 : 0) + CAPA + 9.98 * tope((y0 - p.getY(i)) / (y0 - y1))); } };
   const n0 = m.partes.length;
   m.hueso = CUERPO;
-  m.pon(sabana(40, 10, (u, v) => f(1 - u * 2, v)), color).pon(sabana(40, 10, (u, v) => f(u * 2 - 1, v, 0.9)), forro);
+  m.pon(sabana(nu, nv, (u, v) => f(1 - u * 2, v)), color); m.sin(() => m.pon(sabana(nu, nv - 2, (u, v) => f(u * 2 - 1, v, 0.9)), forro));
   const c = filo ?? color;
   for (const s of [-1, 1]) m.tubo(Array.from({ length: 11 }, (_, i) => f(s, i / 10, 0.45)), 0.95, c, { n: 5, tramos: 12 });
-  m.tubo(Array.from({ length: 45 }, (_, i) => f((i / 44) * 2 - 1, 1, 0.45)), 0.95, c, { n: 5, tramos: 48 });
+  m.tubo(Array.from({ length: 33 }, (_, i) => f((i / 32) * 2 - 1, 1, 0.45)), 0.95, c, { n: 5, tramos: 34 });
   cose(n0);
   if (!quieta) m.demas = true;
   m.hueso = antes;
@@ -117,8 +119,8 @@ function grebas(m, color, oscuro, { H = 6 } = {}) {
   for (const l of [-1, 1]) {
     const x = 9.6 * l;
     m.hueso = l < 0 ? PIE_I : PIE_D;
-    for (const [y, r] of [[7.4, 8.9], [11.2, 8.6]]) m.torno([[r - 1.2, -1.5], [r + 0.5, -0.9], [r + 0.5, 0.9], [r - 1.2, 1.5]], color, { x, y, n: 22 });
-    m.torno([[6.6, -2], [9.4, -1.6], [10.2, 0.6], [9.8, 1.9], [7.8, 2.2]], color, { x, y: 7 + H + 2, n: 22 });
+    for (const [y, r] of [[7.4, 8.9], [11.2, 8.6]]) m.torno([[r - 1.2, -1.5], [r + 0.5, -0.9], [r + 0.5, 0.9], [r - 1.2, 1.5]], color, { x, y, n: 12 });
+    m.torno([[6.6, -2], [9.4, -1.6], [10.2, 0.6], [9.8, 1.9], [7.8, 2.2]], color, { x, y: 7 + H + 2, n: 12 });
     void oscuro;
   }
 }
@@ -132,17 +134,17 @@ function mascaraR(m) {
   const boca = (x, y) => { const c = 55.6 - 0.018 * x * x; return Math.max(Math.abs(x) - 9.4, Math.abs(y - c) - 3.5) - 0.5; };
   const K = careta({ g: 3.4, hocico: 2.5, bulto: (d, y) => { const x = Math.abs(d.x) * 30; return 2.6 * Math.exp(-(((y - (ceno(x) + 2.8)) / 3.8) ** 2)) * (1 - paso(17, 25, x)) * (d.z > 0 ? 1 : 0) + 1.1 * Math.exp(-((x / 3.4) ** 2)) * paso(62, 70, y) * (1 - paso(80, 90, y)); } });
   const hueco = (x, y) => Math.min(ojo(x, y), boca(x, y));
-  K.malla(m, HIERRO, { queda: (x, y, z) => (z < 6 ? -1 : -hueco(x, y)), nu: 48, nv: 36, el: [-1.12, 0.9], az: [-1.42, 1.42], corre: (a, e) => e + 0.4 * Math.min(Math.abs(Math.sin(a)), 0.7) * Math.exp(-(((e - 0.22) / 0.42) ** 2)) * (1 - paso(0.6, 0.9, e)) });
+  K.malla(m, HIERRO, { queda: (x, y, z) => (z < 6 ? -1 : -hueco(x, y)), nu: 42, nv: 30, el: [-0.98, 0.9], az: [-1.42, 1.42], corre: (a, e) => e + 0.4 * Math.min(Math.abs(Math.sin(a)), 0.7) * Math.exp(-(((e - 0.22) / 0.42) ** 2)) * (1 - paso(0.6, 0.9, e)) });
   m.sin(() => K.malla(m, HIERRO, { nu: 24, nv: 4, el: [0.9, 1.5], az: [-1.42, 1.42] }));
-  for (const l of [-1, 1]) { const f = K.filo((x, y) => ojo(x, y), 11.8 * l, 72.6); K.pared(m, f, 4.6, '#20252c'); m.sin(() => m.tubo(f.map(([x, y]) => K.sobre(x, y, 0.1)), 0.75, '#2a3038', { n: 5, tramos: 40 })); }
+  for (const l of [-1, 1]) { const f = K.filo((x, y) => ojo(x, y), 11.8 * l, 72.6); K.pared(m, f, 4.6, '#20252c'); m.sin(() => m.tubo(f.map(([x, y]) => K.sobre(x, y, 0.1)), 0.75, '#2a3038', { n: 5, tramos: 28 })); }
   // La sombra del hueco, y sobre ella el pelo que se le ve alrededor del ojo.
-  m.sin(() => { for (const l of [-1, 1]) ovalo(m, 11.8 * l, 73, 7.8, 7.6, caraZ, 0.35, '#3a4049'); });
+  m.sin(() => { for (const l of [-1, 1]) { ovalo(m, 11.8 * l, 73, 7.8, 7.6, caraZ, 0.35, '#3a4049'); ovalo(m, 11.4 * l, 73.2, 6.2, 7, caraZ, 0.5, luzN('#12e562', 0.95)); } });
   // La rejilla: el fondo oscuro y sus barras.
   const fb = K.filo((x, y) => boca(x, y), 0, 55, 44, 20);
   K.pared(m, fb, 3, '#1b2027');
   m.sin(() => m.pon(sabana(16, 3, (u, v) => { const x = mezcla(9.8, -9.8, u); return K.sobre(x, 55.6 - 0.018 * x * x + mezcla(-3.9, 3.9, v), -2.4); }), '#14181d'));
   for (const x of [-7.6, -3.8, 0, 3.8, 7.6]) K.linea(m, [-3.4, 0, 3.4].map((q) => [x, 55.6 - 0.018 * x * x + q]), 0.95, HIERRO, -0.5, { tramos: 4 });
-  m.tubo(fb.map(([x, y]) => K.sobre(x, y, 0.1)), 0.85, HIERRO_O, { n: 5, tramos: 48 });
+  m.tubo(fb.map(([x, y]) => K.sobre(x, y, 0.1)), 0.85, HIERRO_O, { n: 5, tramos: 34 });
   // La nariz, de hierro oscuro, y las líneas que bajan de ella.
   const n = K.sobre(0, 66.4);
   m.pon(new T.SphereGeometry(1, 18, 12), HIERRO_O, { x: 0, y: 66.6, z: n[2] - 0.4, sx: 6.2, sy: 4.3, sz: 3.6 });
@@ -153,6 +155,9 @@ function mascaraR(m) {
       K.linea(m, [[5.6 * l, 79.2], [6 * l, 84], [5 * l, 90]], 0.45, '#343b45', 0.05);
     }
   });
+  // La orilla de abajo: un canto que cierra la máscara por debajo de la quijada y le da la vuelta.
+  m.tubo(Array.from({ length: 25 }, (_, i) => { const a = mezcla(-1.5, 1.5, i / 24); return K.en(a, -0.98 + 0.2 * paso(0.9, 1.5, Math.abs(a)), -0.5); }), 1.7, HIERRO_O, { n: 6, tramos: 30 });
+  m.sin(() => m.pon(sabana(20, 2, (u, v) => { const p = K.en(mezcla(1.45, -1.45, u), -0.96, -0.6); return [p[0] * (1 - 0.6 * v), p[1] + 1.4 * v, mezcla(p[2], 2, 0.75 * v)]; }), '#20252b'));
   for (const l of [-1, 1]) for (const [x, y] of [[10.4, 86.2], [17.6, 84.6], [23.4, 78.4], [25, 70.4], [24.4, 62.4], [16.4, 62.6], [17.6, 54.6]]) remache(m, K.sobre(x * l, y, 0.1), 1.1);
   remache(m, K.sobre(0, 48.4, 0.2), 1.2);
 }
@@ -163,49 +168,68 @@ function capuchaR(m, color, dentro, filo) {
     return [(35.6 + pli + 1.8 * tope(b - 1.5)) * r * Math.sin(a), 71 + (31.4 + pico + pli) * r * Math.cos(a) - 3 * tope(b - 1.5), z - 1.4];
   };
   m.hueso = CABEZA;
-  m.pon(sabana(48, 13, (u, v) => f(u, mezcla(-35, orilla(u), v ** 1.5))), color).sin(() => m.pon(sabana(48, 6, (u, v) => f(1 - u, mezcla(-28, orilla(1 - u) - 0.2, v), 0.965)), dentro));
-  m.tubo(Array.from({ length: 33 }, (_, i) => f(i / 32, orilla(i / 32) + 0.3, 0.985)), 1.9, filo, { n: 7, tramos: 48 });
+  m.pon(sabana(38, 11, (u, v) => f(u, mezcla(-35, orilla(u), v ** 1.5))), color).sin(() => m.pon(sabana(28, 4, (u, v) => f(1 - u, mezcla(-28, orilla(1 - u) - 0.2, v), 0.965)), dentro));
+  m.tubo(Array.from({ length: 33 }, (_, i) => f(i / 32, orilla(i / 32) + 0.3, 0.985)), 1.9, filo, { n: 6, tramos: 38 });
   // Por donde salen las orejas: el ojal, cosido.
-  for (const l of [-1, 1]) m.en({ x: 21.6 * l, y: 90.6, z: -3, rz: -0.5 * l, ry: 0.12 * l }, () => m.torno([[7.4, -1.6], [9.6, -0.4], [9.2, 1.4], [7.6, 1.8]], filo, { sz: 0.8, n: 26 }));
+  for (const l of [-1, 1]) m.en({ x: 21.6 * l, y: 90.6, z: -3, rz: -0.5 * l, ry: 0.12 * l }, () => m.torno([[7.4, -1.6], [9.6, -0.4], [9.2, 1.4], [7.6, 1.8]], filo, { sz: 0.8, n: 13 }));
 }
 /** El disco de oro que sujeta la capa. */
-const disco = (m, a, y, r, R) => { m.en({ x: Math.sin(a) * R, y, z: Math.cos(a) * R * 0.95, ry: a, rx: -0.06 }, () => { m.torno([[0, 1.6], [r * 0.34, 1.7], [r * 0.42, 1], [r * 0.7, 0.9], [r * 0.78, 1.7], [r, 1.2], [r, -0.6], [0, -0.6]].reverse(), ORO_M, { rx: Math.PI / 2, n: 20 }); for (let i = 0; i < 8; i++) m.esfera(0.62, ORO_M, { x: Math.sin(i * 0.7854) * r * 0.56, y: Math.cos(i * 0.7854) * r * 0.56, z: 1.2, n: 4, m: 4 }); }); };
-/** Las mangas de armadura, con sus vueltas. */
+const disco = (m, a, y, r, R) => { m.en({ x: Math.sin(a) * R, y, z: Math.cos(a) * R * 0.95, ry: a, rx: -0.06 }, () => { m.torno([[0, 1.6], [r * 0.34, 1.7], [r * 0.42, 1], [r * 0.7, 0.9], [r * 0.78, 1.7], [r, 1.2], [r, -0.6], [0, -0.6]].reverse(), ORO_M, { rx: Math.PI / 2, n: 14 }); m.sin(() => { for (let i = 0; i < 8; i++) m.esfera(0.62, ORO_M, { x: Math.sin(i * 0.7854) * r * 0.56, y: Math.cos(i * 0.7854) * r * 0.56, z: 1.2, n: 4, m: 3 }); }); }); };
+/** Las mangas del rey: el paño de la capa sobre el hombro, la codera, el antebrazo liso y el puño acampanado. */
 const mangaR = (metalA = HIERRO_B, oscuro = HIERRO_O) => ({ manga: oscuro, largo: 0.96, guante: metalA, placas: (p) => {
-  p(0.2, [[8, 3.4], [9.6, 3.2], [10.2, 2.2], [9.4, -1], [7.2, -4], [4, -5.8], [0, -6.4]].reverse(), metalA);
-  p(0.36, [[7.2, -2.6], [8.7, -2.2], [9.3, 1.2], [9.1, 2.3], [7, 2.6]], metalA);
-  p(0.54, [[7, -2.4], [8.8, -1.5], [9.3, 0], [8.8, 1.5], [7, 2.4]], metalA, 'codo');
-  p(0.76, [[6.8, -3.2], [8.6, -2.8], [8.3, 0.6], [8.7, 2], [6.8, 2.4]], metalA, 'codo');
-  p(0.97, [[7.4, -4.6], [10.6, -4.8], [10.8, -4], [8.6, 0], [8.2, 1.8], [6, 2.2]], metalA, 'mano');
+  // El hombro va con el brazo: así la capa lo cubre también cuando lo levanta.
+  p(0.1, [[0, -10.4], [4.6, -9.6], [8.2, -6.4], [9.6, -2]].reverse(), VR, 'brazo', (m, r) => {
+    const f = tabla([[0, 9.4], [0.3, 10.9], [0.7, 12.1], [1, 13]]), en = (u, v, k = 0) => { const a = u * 6.2832, q = r + f(v) - 6 + 0.75 * v * Math.sin(a * 7) + k; return [Math.sin(a) * q, mezcla(-2.4, 9.4, v), Math.cos(a) * q]; };
+    m.pon(sabana(26, 4, (u, v) => en(1 - u, v)), VR); m.sin(() => m.pon(sabana(18, 2, (u, v) => en(u, v, -0.9)), VRO));
+    m.tubo(Array.from({ length: 27 }, (_, i) => en(i / 26, 1, -0.3)), 0.85, VRC, { n: 5, tramos: 28 });
+  });
+  p(0.55, [[6.6, -3.4], [8.4, -2.6], [9.6, 0], [8.4, 2.6], [6.6, 3.4]], metalA, 'codo');
+  p(0.73, [[6.6, -5], [8.2, -4.6], [7.7, 2], [7.4, 6]], metalA, 'codo');
+  p(0.97, [[6.6, 3.4], [7.9, 2.6], [8.1, 0.4], [9, -2.6], [11, -6.6], [13.2, -9.6], [13.4, -10.6], [12, -10.4], [8, -4]].reverse(), metalA, 'mano', (m, r) => { m.torno([[8.2, -0.9], [9.1, 0], [8.2, 0.9]].map(([a, b]) => [r + a - 6, b]), HIERRO_O, { y: 0.8, n: 12 }); for (let i = 0; i < 6; i++) { const a = i * 1.0472 + 0.5, q = r + 5.6; m.sin(() => m.esfera(0.8, HIERRO, { x: Math.sin(a) * q, y: -7.4, z: Math.cos(a) * q, n: 4, m: 3 })); } });
 } });
+/** Una mano de armadura: el lomo de dos placas y cada dedo con sus tres, que se doblan como los de verdad. */
+function manoHierro(m, l, gr, cierra, color = HIERRO_B, junta = '#2b3038') {
+  m.esfera(1, junta, { y: 2.6 * gr, z: 0.4 * gr, sx: 6.3 * gr, sy: 6 * gr, sz: 4.5 * gr, n: 7, m: 6 });
+  // El lomo: media vuelta de lámina, y encima otra más corta en los nudillos.
+  for (const [y0, y1, a, b, r] of [[-2.6, 3.4, 7, 7.7, 0], [2.6, 7.6, 7.9, 7, 0.5]]) m.pon(sabana(8, 2, (u, v) => { const t = mezcla(1.75, -1.75, u) + Math.PI, q = mezcla(a, b, v) * gr; return [Math.sin(t) * q, mezcla(y0, y1, v) * gr, Math.cos(t) * q * 0.66 - r * gr + 0.4]; }), color);
+  const placa = (a, b, r, n = 7) => { const A = v3(a), B = v3(b), L = A.distanceTo(B), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), B.clone().sub(A).normalize()), 'YXZ'); m.en({ x: a[0], y: a[1], z: a[2], rx: e.x, ry: e.y, rz: e.z }, () => m.torno([[0, -r * 0.5], [r * 0.86, -r * 0.42], [r * 1.12, 0.2], [r * 0.94, L * 0.62], [r * 0.7, L + r * 0.36], [0, L + r * 0.5]], color, { n })); };
+  const dedo = (p, dx, gira, largos, r, v = [0, 1, 0]) => { let a = 0, q = p; void v; for (const [i, L] of largos.entries()) { a += gira[i]; const s = [q[0] + dx * Math.cos(a) * L, q[1] + Math.cos(a) * L, q[2] + Math.sin(a) * L]; placa(q.map((k) => k * gr), s.map((k) => k * gr), r * gr * (1 - 0.1 * i), i ? 5 : 6); q = s; } };
+  const c = cierra;
+  for (const x of [-4.5, 0, 4.5]) dedo([x, 6.2 - Math.abs(x) * 0.26, -0.7], x * 0.06 * (1 - c), [0.1 + c * 0.95, 0.12 + c * 1, 0.1 + c * 0.95], [3.3 + c * 0.8, 2.9 + c * 0.5, 2.1], 2.45);
+  const k = -l, P = [[k * 5, 0.6, 0.6], [k * (8.6 - c * 1.8), 3 + c * 1.4, 2 + c * 2.2], [k * (10 - c * 5.4), 6.4 - c * 0.2, 2.8 + c * 4]].map((q) => q.map((v) => v * gr));
+  placa(P[0], P[1], 2.6 * gr, 6); placa(P[1], P[2], 2.3 * gr, 6);
+}
 /** Sentado en su trono: los muslos hacia delante, la rodillera, la canilla y la bota, todo de hierro. Las suelas quedan en y = -18. */
 function sienteR(m) {
   for (const l of [-1, 1]) {
     m.hueso = l < 0 ? PATA_I : PATA_D;
-    m.tubo([[10.5 * l, 12, 4], [12.6 * l, 12.6, 14], [13.4 * l, 12, 22]], (t) => 9.4 - 0.8 * t, HIERRO_O, { n: 14, tramos: 10 });
-    m.tubo([[13.4 * l, 12, 22], [13.6 * l, 4, 25], [13.8 * l, -8, 25.6]], (t) => 7.6 + 0.6 * t, HIERRO, { n: 14, tramos: 8 });
-    m.en({ x: 13.4 * l, y: 12.6, z: 24, rx: 0.75 }, () => m.torno([[0, 7.4], [4, 6.8], [7.6, 4], [9.2, 0], [8.8, -1.6], [6.6, -2]].reverse(), HIERRO, { n: 22 }));
-    for (const [y, r] of [[1.4, 8.4], [-4, 8.8]]) m.torno([[r - 1.4, -1.6], [r + 0.4, -1], [r + 0.4, 0.8], [r - 1.4, 1.6]], HIERRO, { x: 13.7 * l, y, z: 25.4, n: 22 });
+    m.tubo([[10.5 * l, 12, 4], [12.6 * l, 12.6, 14], [13.4 * l, 12, 22]], (t) => 9.4 - 0.8 * t, HIERRO_O, { n: 9, tramos: 5 });
+    m.tubo([[13.4 * l, 12, 22], [13.6 * l, 4, 25], [13.8 * l, -8, 25.6]], (t) => 7.6 + 0.6 * t, HIERRO, { n: 10, tramos: 5 });
+    m.en({ x: 13.4 * l, y: 12.6, z: 24, rx: 0.75 }, () => m.torno([[0, 7.4], [4, 6.8], [7.6, 4], [9.2, 0], [8.8, -1.6], [6.6, -2]].reverse(), HIERRO, { n: 12 }));
+    for (const [y, r] of [[1.4, 8.4], [-4, 8.8]]) m.torno([[r - 1.4, -1.6], [r + 0.4, -1], [r + 0.4, 0.8], [r - 1.4, 1.6]], HIERRO, { x: 13.7 * l, y, z: 25.4, n: 12 });
     m.hueso = l < 0 ? PIE_I : PIE_D;
-    m.pon(new T.SphereGeometry(1, 20, 12), HIERRO, { x: 14.2 * l, y: -11.6, z: 30, sx: 9.6, sy: 6.6, sz: 13 }).pon(new T.CylinderGeometry(1, 1, 1, 24), '#2b3038', { x: 14.2 * l, y: -16.2, z: 30, sx: 9.9, sy: 3.4, sz: 13.2 });
-    m.torno([[8, -1.4], [9.5, -0.8], [9.5, 0.8], [8, 1.4]], HIERRO, { x: 14.2 * l, y: -9.6, z: 30.6, rx: 0.5, sz: 1.2, n: 22 });
+    m.pon(new T.SphereGeometry(1, 16, 9), HIERRO, { x: 14.2 * l, y: -11.6, z: 30, sx: 9.6, sy: 6.6, sz: 13 }).pon(new T.CylinderGeometry(1, 1, 1, 16), '#2b3038', { x: 14.2 * l, y: -16.2, z: 30, sx: 9.9, sy: 3.4, sz: 13.2 });
+    m.torno([[8, -1.4], [9.5, -0.8], [9.5, 0.8], [8, 1.4]], HIERRO, { x: 14.2 * l, y: -9.6, z: 30.6, rx: 0.5, sz: 1.2, n: 12 });
   }
 }
 Object.assign(VESTIR, {
   /** El rey: gruñón y de la familia. De pie. */
   rey(m, trono = false) {
-    base(m, { sentado: trono, patas: trono ? sienteR : null, careta: true, capucha: undefined, orejas: 'capucha', cejas: false, cola: false, sinMechones: true, pantalon: HIERRO_O, bota: HIERRO, suela: '#2b3038', canaMas: 6, brazos: [{ ...mangaR(), codo: [-28, 33, 4], mano: [-25, 23.4, 13], cierra: 0.72 }, { ...mangaR(), codo: [28, 33, 4], mano: [25, 23.4, 13], cierra: 0.72 }] }, () => {
+    base(m, { sentado: trono, patas: trono ? sienteR : null, careta: true, capucha: undefined, orejas: 'capucha', cejas: false, cola: false, sinMechones: true, pantalon: HIERRO_O, bota: HIERRO, suela: '#2b3038', canaMas: 6, traje: true, brazos: [{ ...mangaR(), hierro: true, codo: [-28, 33, 4], mano: [-26, 22.6, 13], cierra: 0.3 }, { ...mangaR(), hierro: true, codo: [28, 33, 4], mano: [26, 22.6, 13], cierra: 0.66 }] }, () => {
       prenda(m, VR, 15);
       falda(m, VR, { y: 10.4, r: 26.6 });
-      m.torno([[26.3, 10], [27.5, 10.6], [27.2, 13], [25.8, 13.6]], VRO, { sz: 0.9, n: 40 });
+      m.torno([[26.3, 10], [27.5, 10.6], [27.2, 13], [25.8, 13.6]], VRO, { sz: 0.9, n: 22 });
       m.tubo([[0, 11, 24.4], [0, 16, 23.8], [0, 21, 22.8]], 0.9, VRO, { n: 6, tramos: 10 });
       faja(m, 21, 26.6, 1.5, CINTO);
       { const p = enRopa(0, 23.8, 2.2); m.bloque(8.4, 7.6, 1.8, ORO_M, { x: p[0], y: p[1], z: p[2], r: 0.8 }).bloque(4.6, 3.8, 2, CINTO, { x: p[0], y: p[1], z: p[2] + 0.2, r: 0.4 }); }
       for (const a of [-1.05, 1.05]) { const p = enRopa(a, 21.6, 2.6); m.en({ x: p[0], y: p[1], z: p[2], ry: a }, () => m.bloque(7.4, 8.4, 4.4, '#8a5630', { r: 1.2 }).bloque(7.8, 3.4, 4.8, '#6b3f22', { y: 2.7, r: 1 }).esfera(0.8, ORO_M, { y: 1.6, z: 2.6, n: 8 })); }
-      capaR(m, VR, VRO, trono ? { filo: VRC, y1: 13, W1: 34, z0: -14, z1: -22, borde: -0.1, onda: 1.1, quieta: true } : { filo: VRC });
-      // El cuello de la capa, cruzado sobre los hombros, y sus dos discos.
-      m.torno([[19, 39.6], [24.6, 40.2], [27.2, 43.6], [26.4, 48], [22, 52], [13, 54]], VRC, { sz: 0.95, n: 44 }).torno([[24.4, 39.4], [26, 40], [25.8, 41.8], [24.2, 42]], VRO, { sz: 0.95, n: 44 });
-      for (const l of [-1, 1]) disco(m, 0.64 * l, 41.4, 6.6, 27.4);
+      // La capa: sale de los hombros, cae por fuera de los brazos hasta los tobillos y se abre abajo. De frente se le ven las dos orillas.
+      capaR(m, VR, VRO, trono ? { filo: VRC, y1: 5, W0: 27, W1: 33, z0: -14, z1: -21, borde: -0.1, onda: 1, quieta: true } : { filo: VRC, W0: 29, W1: 50, abre: 0.6, y0: 53, cae: 5, y1: 3.4, pico: -1.4, z0: -14, z1: -31, borde: 0.34, onda: 2.2, pliegues: 6, nu: 40 });
+      // El cuello, cruzado sobre los hombros, sus dos discos y la cadena que los une.
+      m.torno([[19, 39.6], [24.6, 40.2], [27.2, 43.6], [26.4, 47.2], [22, 49.6], [13, 50.6]], VRC, { sz: 0.95, n: 26 }).torno([[24.4, 39.4], [26, 40], [25.8, 41.8], [24.2, 42]], VRO, { sz: 0.95, n: 26 });
+      for (const l of [-1, 1]) disco(m, 0.66 * l, 41.6, 6.6, 27.4);
+      const N = 9, caida = (t) => { const a = mezcla(-0.46, 0.46, t), q = 28.4 + 0.5 * Math.sin(Math.PI * t); return [Math.sin(a) * q, 40.6 - 5.6 * Math.sin(Math.PI * t) ** 0.8, Math.cos(a) * q * 0.95]; };
+      for (let i = 0; i < N; i++) { const p = caida((i + 0.5) / N), q = caida((i + 0.6) / N); m.en({ x: p[0], y: p[1], z: p[2], ry: Math.atan2(p[0], p[2]) * 1.05, rz: Math.atan2(q[1] - p[1], q[0] - p[0]) }, () => m.tubo(Array.from({ length: 6 }, (_, k) => [Math.cos(k * 1.0472) * 2.5, Math.sin(k * 1.0472) * (i % 2 ? 0.7 : 1.7), i % 2 ? 0.5 * Math.sin(k * 1.0472) : 0]), 0.62, ORO_M, { n: 4, tramos: 8, cerrado: true })); }
     });
     if (!trono) grebas(m, HIERRO, HIERRO_O);
     m.en({ y: trono ? -9 : 0 }, () => { mascaraR(m); capuchaR(m, VR, '#143620', VRC); });
@@ -464,7 +488,7 @@ Object.assign(VESTIR, {
     ojales(m, RJ_T, [19.4, 86.2, -1.4, 0.35], 8.4);
   },
 });
-// ── Los cuatro que faltaban: la hechicera, el de los cuernos, el de las garras y el del escudo ──
+// ── Los cuatro que faltaban: el hechicero, el de los cuernos, el de las garras y el del escudo ──
 const ALA_R = (m, c, W, N, w, t, color, nu = 20, nv = 14) => { // una hoja que sale en punta: `c(v)` por dónde va, `W` y `N` hacia dónde es ancha y hacia dónde es delgada
   const a = new T.Vector3(...W).normalize(), b = new T.Vector3(...N).normalize(), da = new T.Vector3().crossVectors(a, b).dot(new T.Vector3(...c(1)).sub(new T.Vector3(...c(0)))) < 0;
   m.pon(sabana(nu, nv, (u, v) => { const q = u * 6.2832 * (da ? 1 : -1), p = c(v), x = Math.cos(q), y = Math.sin(q), A = w(v) * x, B = t(v) * y; return [p[0] + a.x * A + b.x * B, p[1] + a.y * A + b.y * B, p[2] + a.z * A + b.z * B]; }), color);
@@ -483,15 +507,59 @@ function peloA(m) {
   m.sin(() => m.tubo(Array.from({ length: 22 }, (_, i) => { const q = i / 21, a = q * 9; return [Math.sin(a) * 9.2 * (1 - q), 107 + 6 * q, -5 + Math.cos(a) * 9.2 * (1 - q)]; }), 0.55, '#a59db1', { n: 5, tramos: 50 }));
   lentes(m, '#8a4a2a', 6.2);
 }
-const CAPA_H = '#b5202c', CAPA_HO = '#6f141d', AZ_H = '#27508c', AZ_HO = '#173459', ORO_H = metal('#8f5a14', '#d79a29', '#f6c64f', '#fff3b8');
+/**
+ * Las sienes blancas: nacen en la patilla, suben hacia atrás y se afinan hasta meterse en el pelo de color. Debajo, una sola pieza blanca con el borde peinado; encima,
+ * los mechones, que le dan el relieve. `filas`: [altura al nacer, altura al acabar, dónde nace, dónde acaba, grueso].
+ */
+function sienesR(m, K, color, filas, { a0 = 0.84, bajo = -0.16, alto = 0.6 } = {}) {
+  for (const l of [-1, 1]) {
+    const dentro = (x, y, z) => { const a = Math.atan2(x * l, z - 4), e = Math.asin(tope((y - 68) / Math.hypot(x, y - 68, z - 4), -1, 1)), q = tope((a - a0) / 0.72); return Math.max(a0 + 0.07 * Math.abs(Math.sin(e * 11 + 0.6)) - a, a - a0 - 0.72, e - mezcla(alto, 0.5, q) + 0.1 * (1 - q) ** 2, mezcla(bajo, 0.16, q ** 1.4) - e); };
+    m.sin(() => {
+      K.malla(m, color, { az: l > 0 ? [a0 - 0.04, a0 + 0.8] : [-a0 - 0.8, 0.04 - a0], el: [bajo - 0.06, alto + 0.06], nu: 18, nv: 14, queda: dentro, mas: 0.35 });
+      for (const [e0, e1, x0, x1, g] of filas) m.tubo(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return K.en(mezcla(x0, x1, t) * l, mezcla(e0, e1, t ** 0.85), 0.5 * g * Math.sin(Math.PI * Math.min(1, 0.14 + t * 0.8)) - 1.5 * t ** 4 - 0.25); }), tabla([[0, 0.2], [0.14, g * 0.7], [0.4, g], [0.72, g * 0.66], [1, 0.1]]), color, { n: 6, tramos: 12 });
+    });
+  }
+}
+/** Un mechón sobre la cabeza, de la frente a la nuca: `f`, cuánto va de lado; `t0` a `t1`, de la frente (0) a la nuca (3.1). */
+const hebra = (K, f, t0, t1, alto, tuerce = 0, n = 9) => Array.from({ length: n }, (_, i) => { const u = i / (n - 1), q = mezcla(t0, t1, u), h = f + tuerce * u, x = Math.sin(h), y = Math.cos(h) * Math.sin(q), z = Math.cos(h) * Math.cos(q); return K.en(Math.atan2(x, z), Math.asin(tope(y, -1, 1)), alto * Math.sin(Math.PI * (0.16 + 0.8 * u)) - 0.8 * u); });
+const CAPA_H = '#b5202c', CAPA_HO = '#6f141d', AZ_H = '#27508c', AZ_HO = '#173459', ORO_H = metal('#8f5a14', '#d79a29', '#f6c64f', '#fff3b8'), CAST_H = '#38241a', CAST_HO = '#24150e', AM_H = '#f2b533', AM_HO = '#c98a22';
+/** Su cara: el pelo hacia atrás con las sienes blancas, cejas en arco, bigote fino y la barba en punta. */
+function caraH(m) {
+  m.hueso = CABEZA;
+  const K = careta({ g: 2, hocico: null, bulto: (d) => { const a = Math.atan2(d.x, d.z), e = Math.asin(tope(d.y, -1, 1)); return 1.2 * paso(0.35, 1, e) + 0.5 * Math.sin(a * 14) * paso(1.7, 2.3, Math.abs(a)) * (1 - paso(0.4, 0.9, e)); } });
+  const nace = (x, y, z) => { const a = Math.atan2(x, z), b = Math.abs(a), l = b < 0.6 ? 90.6 - 2.6 * Math.exp(-((a / 0.13) ** 2)) + 1.6 * Math.exp(-(((b - 0.36) / 0.16) ** 2)) : b < 0.86 ? mezcla(91.6, 62, paso(0.6, 0.86, b) ** 1.1) : mezcla(62, 51.5, paso(1.2, 2.2, b)) + 2.2 * Math.abs(Math.sin(a * 6)) * paso(1.3, 1.9, b); return l - y; };
+  K.malla(m, CAST_H, { az: [-Math.PI, Math.PI], el: [-0.62, 1.5], nu: 58, nv: 18, queda: nace });
+  // Peinado hacia atrás: ondas anchas que se levantan en la frente y se juntan en la coronilla, con sus vetas.
+  m.sin(() => {
+    for (const [f, t0, alto, g, tu] of [[-0.56, 1.02, 1.1, 4.4, 0.16], [-0.3, 0.92, 2.2, 5.2, 0.1], [-0.02, 0.9, 2.9, 5.6, 0.02], [0.27, 0.92, 2.3, 5.2, -0.09], [0.54, 1.02, 1.1, 4.4, -0.16]]) m.tubo(hebra(K, f, t0, 2.6, alto, tu), tabla([[0, 0.5], [0.14, g * 0.66], [0.42, g], [0.8, g * 0.7], [1, 0.3]]), CAST_H, { n: 8, tramos: 13 });
+    for (const [f, tu, c] of [[-0.43, 0.12, CAST_HO], [-0.17, 0.05, '#5a3c2a'], [0.12, -0.03, CAST_HO], [0.4, -0.12, '#5a3c2a']]) m.tubo(hebra(K, f, 0.98, 2.3, 4.4, tu), (t) => 0.75 * Math.sin(Math.PI * (0.06 + 0.88 * t)), c, { n: 4, tramos: 14 });
+  });
+  sienesR(m, K, '#e3e6ec', [[0.33, 0.5, 0.99, 1.9, 2.1], [0.2, 0.39, 0.95, 2.2, 2.4], [0.07, 0.27, 0.94, 2.3, 2.4], [-0.05, 0.13, 0.96, 2.05, 2.1]], { a0: 0.95, bajo: -0.1, alto: 0.44 });
+  // Las cejas, en arco y con carácter; el bigote, fino, que baja a los lados; la mosca y la barba, en punta.
+  m.sin(() => {
+    for (const l of [-1, 1]) trazo(m, [[4.8 * l, 80.8], [9.6 * l, 84.2], [14 * l, 86.2], [19 * l, 82.6]], (t) => 0.55 + 1.25 * Math.sin(Math.PI * (0.12 + 0.7 * t)), caraZ, 0.35, CAST_HO);
+    trazo(m, [[-4.4, 57.2], [-1, 56.3], [2.6, 56.6], [6.2, 58.6]], 0.72, hocicoZ, 0.15, NARIZ);
+  });
+  for (const l of [-1, 1]) m.tubo([[0.6 * l, 62.4], [4.6 * l, 61.8], [8.8 * l, 59.6], [11.6 * l, 56.4], [13 * l, 53.4]].map(([x, y]) => [x, y, Math.max(hocicoZ(x, y), 24) + 0.35]), tabla([[0, 0.7], [0.3, 1.55], [0.7, 1.05], [1, 0.2]]), CAST_HO, { n: 6, tramos: 12 });
+  m.sin(() => ovalo(m, 0, 53.4, 2.2, 1.5, hocicoZ, 0.45, CAST_HO));
+  m.tubo([[0, 52.6, 27.4], [0, 48.6, 28.6], [0, 43.6, 29.4], [0, 37.4, 31.6]], tabla([[0, 2.6], [0.2, 5], [0.45, 4], [0.8, 1.6], [1, 0.15]]), CAST_HO, { n: 9, tramos: 14 });
+  for (const l of [-1, 1]) m.tubo([[6.8 * l, 51.6, 25.4], [5 * l, 48, 27], [2.2 * l, 42.4, 29.2]], tabla([[0, 0.3], [0.4, 2.3], [1, 0.3]]), CAST_HO, { n: 6, tramos: 7 });
+}
+/** El amuleto: un ojo de oro con su piedra verde. */
+function amuletoH(m) {
+  const almendra = (w, h) => { const f = new T.Shape(); f.moveTo(-w, 0); f.quadraticCurveTo(-w * 0.45, h * 1.12, 0, h); f.quadraticCurveTo(w * 0.45, h * 1.12, w, 0); f.quadraticCurveTo(w * 0.45, -h * 1.12, 0, -h); f.quadraticCurveTo(-w * 0.45, -h * 1.12, -w, 0); return f; };
+  m.placa(almendra(9.2, 6), 1.5, ORO_H, { bisel: 0.7 }); m.sin(() => m.placa(almendra(6.8, 4), 0.5, luz('#2fcf7c', 1.1), { z: 2.1, bisel: 0.2 }));
+  m.sin(() => m.esfera(2.5, '#0f5a35', { z: 2.6, sz: 0.5, n: 9 }).esfera(0.7, luz('#d8ffe6', 1.2), { x: -0.8, y: 0.9, z: 3.9, n: 5 }));
+  for (const [x, y] of [[0, 6.8], [0, -6.8], [-9.6, 0], [9.6, 0]]) m.esfera(1.35, ORO_H, { x, y, z: 0.8, n: 6 });
+}
 /** El cuello alto de la capa: se abre detrás de la cabeza y acaba en dos puntas. Va con el cuerpo y deja sitio para voltear. */
 function cuelloH(m) {
   const A0 = 0.86, f = (u, v, k = 0) => {
     const a = mezcla(A0, 6.2832 - A0, u), c = Math.abs(u - 0.5) * 2, alto = mezcla(22, 40, paso(0.25, 0.86, c) ** 1.3) * (1 - 0.9 * paso(0.9, 1, c)), y = 44 + (alto + 4) * v, r = mezcla(20.5, 43 + 1.4 * paso(0.4, 0.86, c), v ** 0.3) + k;
     return [Math.sin(a) * r, y, Math.cos(a) * r * 0.93 - 1.5];
   };
-  m.pon(sabana(44, 8, (u, v) => f(1 - u, v)), CAPA_H).pon(sabana(44, 8, (u, v) => f(u, v, -1.3)), '#d8433f');
-  m.tubo(Array.from({ length: 45 }, (_, i) => f(i / 44, 1, -0.65)), 1.15, '#f0b93a', { n: 6, tramos: 60 });
+  m.pon(sabana(38, 6, (u, v) => f(1 - u, v)), CAPA_H); m.sin(() => m.pon(sabana(38, 6, (u, v) => f(u, v, -1.3)), '#d8433f'));
+  m.tubo(Array.from({ length: 45 }, (_, i) => f(i / 44, 1, -0.65)), 1.15, '#f0b93a', { n: 5, tramos: 48 });
 }
 const CUERNO = metal('#7c4c0e', '#c58a22', '#f0bd45', '#fff1b4'), ESM = '#1f7a4d', ESM_O = '#0f3f2b', NEGRO_C = '#22252b';
 /** Los cuernos: salen de la frente, suben y se doblan hacia atrás. */
@@ -540,25 +608,28 @@ function capuchaE(m) {
   for (const l of [-1, 1]) { for (const [dy, L, w] of [[1.0, 22, 3.6], [0.62, 20, 3.4], [0.22, 15, 3]]) ALA_R(m, (v) => { const a = (1.12 + 0.022 * L * v * Math.cos(dy)) * l, e = 0.27 + 0.03 * L * v * Math.sin(dy); return K.en(a, e, 0.8 + 2.6 * v); }, [0, Math.cos(dy), -Math.sin(dy)], [Math.sin(1.4) * l, 0.2, 0.2], (v) => w * (0.55 + 0.9 * v) * (1 - v ** 3) ** 0.6 + 0.02, (v) => 1.1 * (1 - v ** 4) + 0.02, BL_E, 12, 10); }
 }
 Object.assign(VESTIR, {
-  /** La abuela hechicera: la que cose las costuras del mundo con hilo de luz. */
-  hechicera(m) {
-    const B = { manga: AZ_H, largo: 0.94, placas: (p) => { for (const y of [-4.4, -1.6, 1.2]) p(0.8, [[6.2, y - 1.3], [7.5, y - 0.8], [7.5, y + 0.8], [6.2, y + 1.3]], '#7a4a2a', 'codo'); } };
-    base(m, { cola: false, pestanas: true, cejas: false, sinMechones: true, bota: '#5b3a24', suela: '#2f1c10', brazos: [B, { ...B }] }, () => {
-      prenda(m, AZ_H, 24);
-      falda(m, AZ_H, { r: 28.6, capas: [[9, 1.5, AZ_HO]] });
-      // La túnica cruzada, con su orilla, el fajín y los cintos.
-      for (const l of [-1, 1]) cinta(m, [[0.86 * l, 47], [0.42 * l, 39], [-0.08 * l, 30], [-0.3 * l, 24.4]], 1.7, l > 0 ? '#3f6fae' : AZ_HO, l > 0 ? 0.75 : 0.5);
-      faja(m, 19.6, 26.4, 1.7, '#8a2f35');
-      for (const y of [21, 24.6]) faja(m, y, y + 1.7, 2.5, '#6b4224', 1.6);
-      enPecho(m, 0, 23.6, 3, () => m.bloque(7, 7, 2, ORO_H, { r: 1 }));
-      // El amuleto: un relicario redondo de oro, con su piedra verde.
-      m.sin(() => { for (const l of [-1, 1]) correa(m, [[0.05 * l, 39.6], [0.34 * l, 43.4], [0.62 * l, 47]], 0.55, '#c98a2a', 1); });
-      enPecho(m, 0, 36, 1.4, () => { redondel(m, 5.6, ORO_H, 1.6, 26); m.torno([[3.4, 1.4], [4.6, 1.9], [4.8, 1.2]], ORO_M, { rx: Math.PI / 2, n: 22 }); m.sin(() => m.pon(new T.SphereGeometry(1, 14, 10), luz('#3fd08a', 1.15), { sx: 2.6, sy: 3.1, sz: 1.6, z: 1.7 })); });
-      capaR(m, CAPA_H, CAPA_HO, { filo: '#f0b93a', W0: 23, W1: 46 });
+  /** El hechicero: cierra las rasgaduras del mundo con hilo de luz. Flota siempre un palmo (`vuela`), y la capa se mueve sola. */
+  hechicero(m) {
+    const B = { manga: AZ_H, largo: 0.94, guante: AM_H, placas: (p) => {
+      for (const y of [-3, 0]) p(0.62, [[6.2, y - 1.1], [7.5, y - 0.7], [7.5, y + 0.7], [6.2, y + 1.1]], AZ_HO, 'codo');
+      p(0.94, [[6.4, 3.6], [7.6, 2.8], [7.6, 0.6], [8.4, -2.4], [10.2, -6.6], [10.4, -7.4], [9, -7.2], [7, -2]].reverse(), AM_H, 'mano', (q, r) => q.torno([[9.4, -0.8], [10.7, 0], [9.4, 0.8]].map(([a, b]) => [r + a - 6, b]), AM_HO, { y: -7, n: 13 }));
+    } };
+    base(m, { cola: false, cejas: false, bigote: true, sinMechones: true, traje: true, pantalon: '#1b2f52', bota: '#4a2f1f', suela: '#26170e', canaMas: 6, calcetin: '#6b4224', brazos: [B, { ...B }] }, () => {
+      prenda(m, AZ_H, 15);
+      // El faldón, abierto al frente, y la túnica cruzada con sus dobleces.
+      const F = (u, v, k = 0) => { const a = mezcla(0.16 + 0.26 * v, 6.2832 - 0.16 - 0.26 * v, u); const R = mezcla(24.4, 28.4, v) + 0.7 * v * Math.sin(a * 9) + k; return [Math.sin(a) * R, mezcla(19, 7.4, v), Math.cos(a) * R * 0.9]; };
+      m.pon(sabana(38, 5, (u, v) => F(u, v)), AZ_H); m.sin(() => m.pon(sabana(26, 3, (u, v) => F(1 - u, v, -0.8)), AZ_HO)); m.tubo(Array.from({ length: 35 }, (_, i) => F(i / 34, 1)), 0.8, AZ_HO, { n: 5, tramos: 36 });
+      for (const l of [-1, 1]) cinta(m, [[0.86 * l, 47], [0.42 * l, 39], [-0.08 * l, 30], [-0.3 * l, 25.4]], 1.9, l > 0 ? '#3b6cae' : AZ_HO, l > 0 ? 0.75 : 0.5);
+      // El cinto ancho, de cuero, con sus dos correas y la hebilla.
+      faja(m, 17.6, 26, 2, '#7a4727', 1); for (const y of [18.4, 23.4]) faja(m, y, y + 1.9, 2.8, '#4d2c18', 1.8);
+      enPecho(m, 0, 21.8, 3.2, () => { m.bloque(9.6, 8, 2, ORO_H, { r: 1.2 }); m.sin(() => m.bloque(5.6, 4.2, 2.3, '#4d2c18', { r: 0.6 })); });
+      m.sin(() => { for (const l of [-1, 1]) m.tubo(Array.from({ length: 7 }, (_, i) => { const t = i / 6; return enRopa(mezcla(0.36, 0.66, t) * l, mezcla(36.4, 45, t), 1); }), 0.6, ORO_H, { n: 5, tramos: 10 }); });
+      enPecho(m, 0, 34.6, 1.3, () => amuletoH(m));
+      capaR(m, CAPA_H, CAPA_HO, { filo: '#f0b93a', W0: 23, W1: 48, y1: 3 });
       cuelloH(m);
-      for (const l of [-1, 1]) { m.tubo([[15.4 * l, 44, 18.6], [19.4 * l, 48.4, 12], [21 * l, 51, 1], [18.6 * l, 50.4, -12]], tabla([[0, 2.4], [0.3, 4], [1, 5]]), CAPA_H, { n: 9, tramos: 14 }); disco(m, 0.62 * l, 43.4, 4.2, 26.6); }
+      for (const l of [-1, 1]) { m.tubo([[15.4 * l, 44, 18.6], [19.4 * l, 48.4, 12], [21 * l, 51, 1], [18.6 * l, 50.4, -12]], tabla([[0, 2.4], [0.3, 4], [1, 5]]), CAPA_H, { n: 8, tramos: 9 }); disco(m, 0.62 * l, 43.4, 4.2, 26.6); }
     });
-    peloA(m);
+    caraH(m);
   },
   /** El de los cuernos: el bromista. Se disfraza de cualquiera, y siempre se le olvida algo. */
   cuernos(m) {

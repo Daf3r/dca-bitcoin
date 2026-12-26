@@ -24,31 +24,39 @@ const DEL_REMENDADO = {
   /** Un pedazo de suelo redondo, para que en el estudio nadie flote. */
   peanaR(r = 74, c = '#a9c78a', borde = '#7f9c66') { const m = new Modelo(); m.torno([[0, 0], [r - 2, 0], [r, -1.4], [r - 1, -7], [0, -7]].reverse(), (_x, y) => (y > -1 ? c : borde), { n: 72 }); return malla(m); },
   frascoR(c = '#e2a23a') { const m = new Modelo(); m.en({ y: -11 }, () => frascoR(m, c)); return malla(m); },
-  /** El trono del rey: piedra, oro y un cojín de retazos que le cosieron. Quien se sienta apoya las botas en y = -18, sobre la tarima; el piso queda en y = -25. */
+  /** El trono del rey: hierro oscuro y piedra, agujas detrás y luz verde en las ranuras. Y un cojín de retazos, que alguien le cosió. Quien se sienta apoya las botas en y = -18; el piso queda en y = -25. */
   tronoR() {
-    const m = new Modelo(), { metal } = Modelo, OR = metal('#8f5a14', '#d79a29', '#f6c64f', '#fff3b8'), V = '#24603a', P = [PIEDRA_RO, PIEDRA_R];
-    // La tarima y el asiento.
-    m.bloque(124, 7, 98, P, { y: -21.5, z: 2, r: 1.8 }).bloque(76, 18, 48, P, { y: -9, z: -4, r: 2 }).bloque(79, 2.6, 51, OR, { y: -1.4, z: -4, r: 1 });
-    // El cojín, de retazos, con su puntada.
-    for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) m.bloque(13.2, 5.4, 14.4, RETAZOS[(i * 3 + k * 2) % 7], { x: -19.5 + i * 13, y: 1.4 - 0.5 * ((i === 0 || i === 3) + (k !== 1)), z: -17 + k * 14, r: 2.2 });
-    for (let i = 0; i < 3; i++) m.tubo([[-13 + i * 13, 4, -22], [-13 + i * 13, 4.3, -3], [-13 + i * 13, 3.6, 17]], 0.5, '#f7edd4', { n: 5, tramos: 8 });
-    // El respaldo, echado hacia atrás: piedra, tapiz verde y marco de oro, con la montañita arriba.
-    m.en({ y: -18, z: -26, rx: -0.21 }, () => {
-      const orla = (w, h, k) => { const l = []; for (let i = 0; i <= 24; i++) { const a = Math.PI * (i / 24); l.push([Math.cos(a) * w, h + Math.sin(a) * w * k]); } return l; }, forma = (w, h, k) => { const f = new T.Shape(); f.moveTo(-w, 0); f.lineTo(w, 0); for (const [x, y] of orla(w, h, k)) f.lineTo(x, y); f.closePath(); return f; };
-      m.placa(forma(47, 104, 0.62), 7, PIEDRA_R, { bisel: 1.2, z: -8 }).placa(forma(38, 102, 0.6), 2.4, V, { bisel: 1.4, z: 0.4 });
-      const marco = (w, h, k, r, z) => m.tubo([[w, 2, z], [w, h * 0.5, z], ...orla(w, h, k).map(([x, y]) => [x, y, z]), [-w, h * 0.5, z], [-w, 2, z]], r, OR, { n: 8, tramos: 90 });
-      marco(47, 104, 0.62, 2.1, 1); marco(39.4, 102, 0.6, 1.3, 2.6);
-      for (let y = 30; y < 120; y += 15) for (let x = -30 + ((y / 15) % 2 > 1 ? 7.5 : 0); x <= 30; x += 15) if (Math.hypot(x, Math.max(0, y - 102) * 1.6) < 33) m.esfera(1.3, OR, { x, y, z: 3.6, n: 8 });
-      // La montañita, de oro, coronando el respaldo.
-      { const f = new T.Shape(); f.moveTo(-19, 0); for (const [x, y] of [[-5, 21], [3, 9], [8, 15], [20, 0]]) f.lineTo(x, y); f.closePath(); m.placa(f, 4, OR, { bisel: 1, y: 130, z: -6.6 }); }
-      for (const l of [-1, 1]) m.torno([[0, 0], [5.4, 0], [6, 3], [3.6, 5], [4.6, 9], [6.2, 13], [4.6, 17.6], [1.4, 20.6], [0, 26]], OR, { x: 47 * l, y: 102, z: -4, n: 18 });
+    const m = new Modelo(), { metal } = Modelo, FE = metal('#1d2227', '#343b42', '#4d5660', '#8b97a1'), FO = metal('#14181c', '#262c32', '#3a424a', '#6b7680'), P = ['#2f353c', '#4a525b'], luces = [], LU = (g, d) => luces.push([g, d]), ranura = (w, h) => { const f = new T.Shape(); f.moveTo(0, -h / 2); f.lineTo(w / 2, -h / 2 + w); f.lineTo(w / 2, h / 2 - w); f.lineTo(0, h / 2); f.lineTo(-w / 2, h / 2 - w); f.lineTo(-w / 2, -h / 2 + w); f.closePath(); return new T.ShapeGeometry(f); };
+    // Dos gradas de piedra y el asiento, de hierro.
+    m.bloque(132, 4.4, 104, P, { y: -22.8, z: 0, r: 1.2 }).bloque(118, 4, 90, ['#3a4149', '#59626c'], { y: -19.4, z: -1, r: 1.2 }).bloque(78, 17, 46, FO, { y: -9.4, z: -4, r: 1.6 }).bloque(82, 3, 50, FE, { y: -1.6, z: -4, r: 0.8 });
+    for (const x of [-24, 24]) m.torno([[0, 1.2], [2.2, 0.8], [2.6, 0]].reverse(), FE, { x, y: -9, z: 19.2, rx: Math.PI / 2, n: 8 });
+    LU(ranura(2.6, 34), { y: -9, z: 19.4, rz: Math.PI / 2 });
+    // El cojín: gordo, de retazos, con sus puntadas y una borla en cada esquina. Asoma por los dos lados.
+    const TELAS = ['#c94f4f', '#e2b04a', '#4f8fc0', '#8d6bb8', '#e6d8b0', '#5aa79a', '#d9824a'], nx = 5, nz = 3, an = 15.6, bulto = (x, z) => (1 - (Math.abs(x) / 42) ** 3) * (1 - (Math.abs(z) / 27) ** 3);
+    for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) { const x = (i - 2) * an, z = -1 + (k - 1) * 16.4; m.bloque(an + 0.7, 9.6, 17.2, TELAS[(i * 3 + k * 2) % 7], { x, y: 2.2 + 2.4 * bulto(x, z + 1), z, rz: -x * 0.005, rx: (k - 1) * 0.1, r: 3.4 }); }
+    for (const x of [-1.5, -0.5, 0.5, 1.5]) m.tubo([[x * an, 0.6, 25.6], [x * an, 6, 24], [x * an, 8, 15]], 0.62, '#fff3d6', { n: 4, tramos: 7 });
+    for (const l of [-1, 1]) for (const z of [24, -26]) m.en({ x: 38.4 * l, y: 1.4, z, rz: -0.4 * l, rx: z > 0 ? 0.6 : -0.6 }, () => m.esfera(2.4, '#a8353a', { n: 8 }).torno([[0, -8.6], [2.9, -8.2], [1.6, -2], [0, -1.4]].reverse(), '#a8353a', { n: 8 }));
+    // El respaldo: una losa que sube en punta, con el marco de hierro y las ranuras encendidas a los lados de la cabeza.
+    m.en({ y: -18, z: -27, rx: -0.13 }, () => {
+      const losa = (w, y1, y2, c = 0) => { const f = new T.Shape(); f.moveTo(-w + c, 0); f.lineTo(w - c, 0); f.lineTo(w, y1 * 0.42); f.lineTo(w * 0.86, y1); f.lineTo(0, y2); f.lineTo(-w * 0.86, y1); f.lineTo(-w, y1 * 0.42); f.closePath(); return f; };
+      m.placa(losa(54, 112, 150, 6), 8, FO, { bisel: 1.6, z: -9 }).placa(losa(45, 106, 138, 4), 3, P, { bisel: 1, z: 0.4 });
+      const l = [[-46, 1], [-49, 46], [-42.6, 108], [0, 143], [42.6, 108], [49, 46], [46, 1]]; for (let i = 0; i < 6; i++) m.tubo([[...l[i], 2.6], [...l[i + 1], 2.6]], 2.3, FE, { n: 5, tramos: 2 }); for (const [x, y] of l.slice(1, 6)) m.esfera(3.5, FE, { x, y, z: 2.8, n: 6, m: 4 });
+      for (const q of [-1, 1]) for (const [x, y, h, a] of [[42.6, 47, 24, -0.06], [40.6, 78, 30, 0.1], [15.6, 119, 22, 0.86]]) { LU(ranura(3.8, h), { x: q * x, y, z: 5.7, rz: q * a }); m.en({ x: q * x, y, z: 4.9, rz: q * a }, () => m.bloque(6, h + 3, 1, FO, { r: 0.4 })); }
+      LU(ranura(4.6, 27), { x: 0, y: 121, z: 5.7 }); m.bloque(7, 30, 1, FO, { y: 121, z: 4.9, r: 0.4 });
+      // Las agujas, altas y afiladas, en abanico detrás.
+      for (const [x, h, a, k] of [[0, 216, 0, 1.2], [-19, 194, 0.05, 1], [19, 194, -0.05, 1], [-37, 168, 0.1, 0.9], [37, 168, -0.1, 0.9], [-53, 136, 0.15, 0.8], [53, 136, -0.15, 0.8]]) m.en({ x: x * 0.93, y: -4, z: -13 - Math.abs(x) * 0.05, rz: a * 0.9 }, () => { m.torno([[0, 0], [5.4, 0], [5, h * 0.52], [3.5, h * 0.56], [5.6, h * 0.58], [4.4, h * 0.62], [0, h]].map(([r, y]) => [r * k, y]), FE, { n: 4, ry: Math.PI / 4 }); });
     });
-    // Los brazos, que acaban en bola.
+    // Los brazos: bloques de hierro, con su losa y un filo al frente donde descansan los guanteletes.
     for (const l of [-1, 1]) {
-      m.bloque(13, 37, 40, P, { x: 37 * l, y: 1, z: -7, r: 2 }).bloque(15, 4, 45, V, { x: 37 * l, y: 21, z: -6, r: 1.8 }).bloque(15.6, 1.6, 46, OR, { x: 37 * l, y: 18.6, z: -6, r: 0.7 });
-      m.esfera(6.6, OR, { x: 37 * l, y: 18.4, z: 17, n: 18 }).torno([[8, -1], [8.4, 0], [8, 1]], OR, { x: 37 * l, y: 18.4, z: 12, rx: Math.PI / 2, n: 20 });
+      m.bloque(11, 34, 42, FO, { x: 45 * l, y: 0, z: -6, r: 1.4 }).bloque(13.6, 4.4, 47, FE, { x: 44.4 * l, y: 19, z: -4.4, r: 1 });
+      m.en({ x: 45 * l, y: 8, z: 16.4 }, () => m.torno([[0, -22], [5.6, -20], [7.6, 6], [5.4, 9.4], [0, 9.6]], FE, { n: 4, ry: Math.PI / 4 }));
+      LU(ranura(3, 17), { x: 45 * l, y: 2, z: 22.6 });
+      m.torno([[0, 15], [2.6, 3], [3.4, 0], [0, -0.6]].reverse(), FE, { x: 45 * l, y: 20, z: -24, n: 4, ry: Math.PI / 4 });
     }
-    return malla(m);
+    const g = new T.Group(), v = new T.MeshBasicMaterial({ color: '#35e07c', fog: false, toneMapped: false });
+    g.add(malla(m));
+    for (const [q, { x = 0, y = 0, z = 0, rz = 0 }] of luces) { const h = new T.Mesh(q, v); h.position.set(x, y, z); h.rotation.z = rz; if (y > 24 || x === 0 && y > 24) { h.position.set(x, -18 + y * Math.cos(0.13) + z * Math.sin(0.13), -27 - y * Math.sin(0.13) + z * Math.cos(0.13)); h.rotation.set(-0.13, 0, rz); } g.add(h); }
+    return g;
   },
   /** El martillo: cabeza cuadrada de cantos matados y mango corto de cuero. Se agarra por el mango (el origen) y la cabeza queda arriba. */
   martilloR() {
@@ -105,7 +113,7 @@ const DEL_REMENDADO = {
     for (const y of [-7, 7]) m.tubo([[-9, y, -1.4], [-7, y, -5], [0, y, -6.6], [7, y, -5], [9, y, -1.4]], 1.3, '#6f4526', { n: 6, tramos: 14 });
     return malla(m);
   },
-  /** Los círculos de luz de la hechicera: dos vueltas, un cuadrado y sus marcas; miran a +z. `n`, cuánto han girado; `k`, cuánta fuerza. */
+  /** Los círculos de luz del hechicero: dos vueltas, un cuadrado y sus marcas; miran a +z. `n`, cuánto han girado; `k`, cuánta fuerza. */
   anilloR(r = 30, n = 0, k = 1) {
     const g = new T.Group(), hilo = (l, w, c, o, cerrado) => { const q = new T.TubeGeometry(new T.CatmullRomCurve3(l.map((p) => new T.Vector3(...p)), cerrado, 'catmullrom', 0), l.length * 2, w, 6, cerrado), m = new T.Mesh(q, LUCES(c, o * k)); m.renderOrder = 22; g.add(m); };
     const aro = (R, w, c, o) => { const q = new T.TorusGeometry(R, w, 6, 64), m = new T.Mesh(q, LUCES(c, o * k)); m.renderOrder = 22; g.add(m); };
