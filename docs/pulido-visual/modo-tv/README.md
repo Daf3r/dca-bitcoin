@@ -34,10 +34,11 @@ Están en `primera/`, tal como se enseñaron: **A**, casi nada (un bloque de tex
 
 En el cielo, solo el saldo. Lo demás lo dice un letrero plantado en el prado.
 
-- **El letrero** (`letrero-prado.js`): arriba, la hora y el precio, fijos; abajo, una tabla que se da la vuelta. Del alto de un oso y un quinto del ancho de la pantalla. Letra de 36 px a 1920.
+- **El letrero** (`letrero-prado.js`): arriba, la hora y el precio, fijos; abajo, una tabla que se da la vuelta. Del alto de un oso y un quinto del ancho de la pantalla. Letra de 36 px a 1920. Del poste cuelga un farolito que se enciende con los del pueblo y alumbra la tabla, la carta y la cara del cartero.
+- **La zona segura**: muchas teles recortan hasta un 5 % por lado (54 px a 1080). La cámara de la B mira 58 px más abajo (`valle-tv.mjs`, `window.__baja`), y así el letrero acaba cerca del 1015.
 - **Los turnos**: «hoy valen» vuelve cada minuto; la compra, lo que falta, el resultado (sin color), el bloque y la fecha, cada cinco. Al decir lo que falta se encienden en la montaña «1M» y «Vamos aquí».
 - **La piel**: madera y tejas en el valle; sillares, azul y oro en el reino. Todo lo que cambia está en `PIEL`: cuatro funciones y los colores del pasto y la flor. Un mapa nuevo escribe la suya.
-- **El cartero**: al entrar una compra, y una vez por hora. Sale de donde lo tenga su guion, cruza el prado, cuelga la carta en el gancho, la tabla gira y dice la compra, saluda, la lee y se va. De 44 a 54 s, a 2.1 m/s. Lo que lleve en las manos lo guarda mientras dura la visita.
+- **El cartero**: al entrar una compra, y una vez por hora. Sale de donde lo tenga su guion, cruza el prado, cuelga un sobre lacrado en el gancho, la tabla gira y dice la compra, saluda y la lee. Se va de tres cuartos por delante de la plaza hasta salir por la izquierda, el globero le dice adiós si tiene la patita libre, y vuelve a entrar por ese lado. Así no da la espalda ni tapa caras. Unos 80 s, a 2.1 m/s. Lo que lleve en las manos lo guarda mientras dura la visita.
 - **Un solo momento grande**: al llegar a una meta (`tomas/meta.json`). La compra ya la cuenta el cartero y la hora en punto, la campana.
 - **Dónde se planta**: `CLAROS.a`, bajo la plaza. Los viernes de fogata, en `CLAROS.b`, a la derecha. Si una fiesta ocupa los dos, no se planta y los datos suben al cielo, como en D. El circo usa la derecha: esos días se queda en `a`.
 - **Sin 3D** solo existe el mapa del valle: la foto de la misma pieza (`letrero-dia.webp` y `letrero-noche.webp`, de `pieza.mjs`) con las letras de la página encima. No hay cartero. Con «Ninguno», la tabla cambia sin moverse.
@@ -45,6 +46,7 @@ En el cielo, solo el saldo. Lo demás lo dice un letrero plantado en el prado.
 
 Al construirla hay que tener en cuenta:
 
+- La luz del farolito es `LAMPARAS[14]`, libre en la tele. En el prado de delante (`villa`, en `materiales.js`) solo alumbran nueve lámparas y la 14 no es una de ellas: el boceto la suma en `valle-tv.mjs` para `z > 112`.
 - El farolero sube de la barra de abajo, de 17:30 a 18:15, justo por donde está el letrero. `luces.js: ABAJO` tiene que pasar por su izquierda; el boceto lo hace en `valle-tv.mjs`. A esa hora el cartero no debe salir.
 - Las letras del letrero no se mueven, y eso marca una OLED. Calculado con un día entero (`quemado-letrero.py`): quieto, el punto peor está encendido el 100 % del tiempo; si la hora y el precio cambian de lado cada hora, el 92 %; si además se corren 4 puntos dentro de su tabla cada diez minutos, el 63 %. Hacen falta las dos cosas. No está en el boceto.
 

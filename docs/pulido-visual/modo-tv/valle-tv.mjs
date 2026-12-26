@@ -20,10 +20,19 @@ const conVista = { name: 'vista-tv', setup(b) {
     if (!t.includes(de)) throw new Error('luces.js cambió: no está el camino del farolero');
     return { contents: t.replace(de, 'ABAJO = [[-13.9, 127], [-13.7, 119], [-14, 113.5]]'), resolveDir: fuente, loader: 'js' };
   });
+  // En el prado de delante solo alumbran las lámparas de la plaza y la del momento: aquí también la 14, la del farolito del letrero.
+  b.onLoad({ filter: /fuente\/materiales\.js$/ }, async ({ path }) => {
+    const t = await readFile(path, 'utf8'), de = '? 11 : 16;\n';
+    if (t.split(de).length !== 2) throw new Error('materiales.js cambió: no está la novena lámpara de la villa');
+    return { contents: t.replace(de, `${de}  if (villa && vMundo.z > 112. && length(uLamp[14].xyz - vMundo)/uLamp[14].w < length(uLamp[nona].xyz - vMundo)/uLamp[nona].w) nona = 14;\n`), resolveDir: fuente, loader: 'js' };
+  });
   b.onLoad({ filter: /fuente\/montar\.js$/ }, async ({ path }) => {
     const t = await readFile(path, 'utf8'), ancla = '  const VISTAS = {\n';
     if (!t.includes(ancla)) throw new Error('montar.js cambió: no está la lista de vistas');
-    return { contents: t.replace(ancla, `${ancla}    get tv() { return globalThis.__tomaTV(portada()); },\n`), resolveDir: fuente, loader: 'js' };
+    // La B mira un poco más abajo: así el letrero sube a la zona que ninguna tele recorta (`__baja`: qué parte del alto de la pantalla).
+    const casa = '    if (!v) return ancha;\n';
+    if (!t.includes(casa)) throw new Error('montar.js cambió: no está el encuadre de la portada');
+    return { contents: t.replace(ancla, `${ancla}    get tv() { return globalThis.__tomaTV(portada()); },\n`).replace(casa, `    ancha.o.y -= 340 * Math.tan((ancha.fov * Math.PI) / 360) * (globalThis.__baja ?? 0);\n${casa}`), resolveDir: fuente, loader: 'js' };
   });
 } };
 export async function compila(carpeta) {

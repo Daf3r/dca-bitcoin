@@ -11,7 +11,7 @@ await t.p.evaluate(async ({ toma, desde, hasta, hora, dice }) => {
   const T = window.__T, v = window.__valle, V = (q) => new T.Vector3(...q), lienzo = document.querySelector('canvas.valle-3d'), luz = { atardecer: 'tarde' }[document.documentElement.dataset.cielo] ?? document.documentElement.dataset.cielo;
   document.getElementById('tv-marco').hidden = false; // con el cuadro de la historia puesto, el valle no se pinta solo
   await new Promise((f) => setTimeout(f, 300));
-  if (dice) { const [h, s, p, ...q] = dice.split('|'), l = window.__prado; l.fijo(h, s, p); l.dice(q.map((x) => (x.startsWith('*') ? [x.slice(1), 'n'] : [x])), false); }
+  if (dice) { window.__baja = 58 / 1080; const [h, s, p, ...q] = dice.split('|'), l = window.__prado; l.fijo(h, s, p); l.dice(q.map((x) => (x.startsWith('*') ? [x.slice(1), 'n'] : [x])), false); }
   // La torre y la agenda del pueblo van con el reloj de verdad (dia-3d.js: `desdeLasDoce`), y pintar un cuadro tarda más de un segundo: sin esto, a
   // media película la torre se adelanta varios minutos y «Tú» se va a otra cosa. Aquí los relojes marcan el segundo de la película.
   const p0 = performance.now(), d0 = Date.now(); let seg = 0;

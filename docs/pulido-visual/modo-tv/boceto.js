@@ -10,6 +10,8 @@ export async function pon(version, css) {
   const raiz = document.documentElement, escena = document.querySelector('.escena'), caja = Object.assign(document.createElement('div'), { id: 'boceto' });
   document.querySelector('#boceto')?.remove();
   raiz.dataset.boceto = version;
+  // La B baja un poco la mirada, para que el letrero no quede en el borde que muchas teles recortan (un 5 % por lado).
+  if (version === 'p' && window.__valle) { window.__baja = 58 / 1080; window.__tele?.ir?.('portada', 0.01); }
   escena.append(caja);
   const el = (tag, clase, ...que) => { const e = document.createElement(tag); if (clase) e.className = clase; e.append(...que); return e; };
   const b = (t) => el('b', 'mo', t), sats = (n) => L.entero(n), { h, m: min } = tv.horaReloj(), hora = L.textoReloj(h, min);

@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { hoja } from './animales.js';
 import { conGente, entre, gira as voltea, mapa, paseo, ruta, suelo } from './camina.js';
-import { sobre } from './letrero.js';
+import { brillo, halos } from './camino.js';
 import { LAMPARAS, mate } from './materiales.js';
 import { hojasMate } from './pueblo.js';
 import { altura } from './terreno.js';
@@ -14,8 +14,8 @@ const REINO = MUNDO_TV === 'reino', M = Math, BRICOLAGE = 'Bricolage, "Bricolage
 /** En metros: medio ancho entre postes, y de cada tabla su centro, su ancho, su altura y lo que mide de alto. */
 const POSTE = 7.9, HORA = [-4, 7.3, 3.2, 1.8], PRECIO = [3.75, 7.7, 3.2, 1.8], VUELTA = [0, 15.1, 1.27, 1.8];
 /** Los claros donde cabe: el de siempre, a la derecha de la plaza; y el otro, para los días en que el primero está ocupado (la fogata). */
-export const CLAROS = { a: [-2.5, 122.3], b: [10.4, 122.3] };
-const GANCHO = [-POSTE - 0.98, 2.62, 0.12], CARTA = [1.12, 0.78];
+export const CLAROS = { a: [-0.9, 123.2], b: [11, 123.2] };
+const GANCHO = [-POSTE - 1.12, 2.66, 0.12], CARTA = [1.36, 0.94], FAROL = [-POSTE - 1.12, 4.1, 0.12];
 const FIERRO = '#2f3540', CREMA = '#fff3dc', ORO = REINO ? '#e2ad45' : '#ffd27a';
 
 /** La piel de cada mapa. Un mapa nuevo solo escribe la suya: postes, remate, tabla fija y tabla que gira, en las medidas que le dan. */
@@ -51,10 +51,10 @@ const PIEL = REINO ? {
   },
   /** Un tejadillo de las mismas tejas del pueblo. */
   remate(m) {
-    const n = 29, w = (2 * POSTE + 1.3) / n, C = ['#d4603a', '#c9532f', '#dd6f45', '#c24c2c'];
-    m.bloque(2 * POSTE + 1, 0.14, 0.3, '#5b3621', { y: 4.2, r: 0.04 });
+    const n = 29, w = (2 * POSTE + 1) / n, C = ['#d4603a', '#c9532f', '#dd6f45', '#c24c2c'];
+    m.bloque(2 * POSTE + 0.8, 0.14, 0.3, '#5b3621', { y: 4.2, r: 0.04 });
     for (let i = 0; i < n; i++) for (const s of [-1, 1]) m.bloque(w * 0.96, 0.1, 0.5, C[(i * 7 + (s > 0 ? 1 : 3)) % 4], { x: (i - (n - 1) / 2) * w, y: 4.42, z: s * 0.2, rx: s * 0.52, r: 0.045 });
-    m.cil(0.09, 0.09, 2 * POSTE + 1.34, '#b9472a', { y: 4.57, rz: M.PI / 2, n: 10 });
+    m.cil(0.09, 0.09, 2 * POSTE + 1.04, '#b9472a', { y: 4.57, rz: M.PI / 2, n: 10 });
   },
   fija(m, [x, w, y, h]) {
     for (let i = 0; i < 3; i++) m.bloque(w - (i === 1 ? 0 : 0.06), h / 3 - 0.015, 0.24, ['#6a4128', '#5f3923', '#6a4128'][i], { x, y: y + h / 2 - (h / 3) * (i + 0.5), r: 0.05 });
@@ -103,6 +103,28 @@ function letras(w, h, px = 120) {
     },
   };
 }
+/** El sobre: el borde del color del mapa, la solapa con su pliegue marcado y el lacre. Tiene que entenderse de lejos y en treinta píxeles. */
+function sobre(w, h) {
+  const m = new Modelo(), pico = (a, y0, y1) => new T.Shape().moveTo(-a, y0).lineTo(a, y0).lineTo(0, y1), BORDE = REINO ? '#35539f' : '#d9752f', PLIEGUE = '#a9835c';
+  m.bloque(w, h, 0.1, BORDE, { r: 0.05 }).bloque(w - 0.13, h - 0.13, 0.13, '#fff6e2', { r: 0.03 });
+  // Los dobleces de abajo, finos; la solapa, encima y con sombra.
+  for (const l of [-1, 1]) m.bloque(0.62, 0.035, 0.02, '#dcc6a0', { x: l * w * 0.27, y: -h * 0.2, z: 0.065, rz: l * -0.62, r: 0.01 });
+  m.placa(pico(w / 2 - 0.06, h / 2 - 0.06, -h * 0.17), 0.03, PLIEGUE, { z: 0.06 }).placa(pico(w / 2 - 0.16, h / 2 - 0.06, -h * 0.06), 0.04, '#ffedc8', { z: 0.065 });
+  m.cil(0.17, 0.17, 0.06, '#b3261e', { y: -h * 0.1, z: 0.12, rx: M.PI / 2, n: 16 }).cil(0.1, 0.1, 0.07, '#d8463a', { y: -h * 0.1, z: 0.125, rx: M.PI / 2, n: 14 });
+  return m.geometria();
+}
+/** El farolito que cuelga sobre la carta: el vidrio aparte, que se enciende con los del pueblo. */
+function farolito() {
+  const m = new Modelo(), v = new Modelo(), [x, y, z] = FAROL, F = REINO ? '#8a6a2c' : FIERRO, c = y - 0.56;
+  m.cil(0.05, 0.05, 1.3, F, { x: x + 0.52, y, z, rz: M.PI / 2, n: 8 }).cil(0.04, 0.04, 0.72, F, { x: x + 0.78, y: y - 0.3, z, rz: -0.85, n: 6 }).cil(0.025, 0.025, 0.16, F, { x, y: y - 0.08, z, n: 6 });
+  m.cil(0.05, 0.36, 0.24, F, { x, y: c + 0.36, z, n: 6 }).cil(0.31, 0.26, 0.09, F, { x, y: c - 0.34, z, n: 6 });
+  for (let i = 0; i < 6; i++) m.cil(0.022, 0.022, 0.6, F, { x: x + 0.265 * M.cos((i * M.PI) / 3), y: c, z: z + 0.265 * M.sin((i * M.PI) / 3), n: 4 });
+  v.cil(0.245, 0.215, 0.58, '#ffe2a0', { x, y: c, z, n: 10 });
+  const marco = new T.Mesh(m.geometria(), mate()), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true, fuerza: 1.25 })), halo = halos([[x, c, z + 0.1, 4.4]], '#ffb04a', 0.7), G = new T.Group();
+  marco.castShadow = true;
+  G.add(marco, vidrio, halo);
+  return G;
+}
 /** Las matas de pasto y las florecitas que le crecieron al pie. */
 function alPie(x0, z0, y0) {
   const m = new Modelo(), az = semilla(41);
@@ -117,7 +139,7 @@ function alPie(x0, z0, y0) {
 }
 
 /** Con la patita de ese lado, por debajo de la carta: delante del pecho al andar, y al colgarla, a un lado. */
-const LLEVA = { en: [18, 28.5, 37], dedos: [-0.15, 0.25, 0.95], palma: [0, 1, 0.1], polo: [36, 20, 6] }, CUELGA = { en: [47, 49, 23], dedos: [0.45, 0.2, 0.85], palma: [0, 1, 0.05], polo: [40, 24, 0] };
+const LLEVA = { en: [18, 26, 37], dedos: [-0.15, 0.25, 0.95], palma: [0, 1, 0.1], polo: [36, 20, 6] }, CUELGA = { en: [47, 46, 23], dedos: [0.45, 0.2, 0.85], palma: [0, 1, 0.05], polo: [40, 24, 0] };
 
 /** Lo que tarda en darse la vuelta para irse, antes del primer paso. */
 const VUELVE = 1.05;
@@ -141,7 +163,7 @@ export function letreroDelPrado({ e, osos }) {
   hora.malla.position.set(HORA[0], HORA[2], REINO ? 0.19 : 0.14);
   precio.malla.position.set(PRECIO[0], PRECIO[2], REINO ? 0.19 : 0.14);
   for (const o of [marco, tm]) o.castShadow = o.receiveShadow = true;
-  G.add(marco, giro, hora.malla, precio.malla);
+  G.add(marco, giro, hora.malla, precio.malla, farolito());
   const carta = new T.Mesh(sobre(...CARTA), mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*uFaroles*.35;' }));
   carta.castShadow = true;
   carta.visible = false;
@@ -155,7 +177,7 @@ export function letreroDelPrado({ e, osos }) {
     G.position.set(x, y, z);
     if (pie) { G.remove(pie); pie.geometry.dispose(); }
     G.add((pie = alPie(x, z, y)));
-    LAMPARAS[14].set(x, y + 3.4, z + 2.4, 9);
+    LAMPARAS[14].set(x + FAROL[0] + 0.5, y + 3.3, z + 3.2, 16); // un poco adelante y hacia el centro: que alumbre la cara del cartero, las tablas y el pasto
   };
   planta();
   const gancho = () => new T.Vector3(en[0] + GANCHO[0], en[1] + GANCHO[1] - CARTA[1] / 2, en[2] + GANCHO[2] + 0.12);
@@ -171,13 +193,28 @@ export function letreroDelPrado({ e, osos }) {
     v.cuelga = v.llega + 1.35; // la suelta en el gancho
     v.va = v.cuelga + 9;
     const p = s.obj.position.clone(), r = s.obj.rotation.y;
-    // Dónde lo tendrá su guion cuando vuelva: allá va.
-    s.hace(v.va + VUELVE + ida.dura, s);
-    const a = [s.obj.position.x, s.obj.position.z];
+    // Se va por delante de la plaza, de lado, hasta salir de la pantalla por la izquierda; y entra por ese lado, otra vez de cara. Así nunca da la
+    // espalda ni le tapa la cara a nadie de la plaza. Va a donde lo tenga su guion cuando llegue.
+    const FRENTE = [S, [S[0] - 5, 122.6], [-46, 122.4], [-63, 119], [-66, 112]], ENTRA = [-63, 106];
+    v.vuelta = ida;
+    for (let k = 0; k < 2; k++) {
+      s.hace(v.va + VUELVE + v.vuelta.dura + 0.9, s);
+      v.vuelta = paseo([...FRENTE, ...ruta(conGente(mapa(), gente), ENTRA, [s.obj.position.x, s.obj.position.z])], 2.1);
+    }
     s.obj.position.copy(p);
     s.obj.rotation.y = r;
-    v.vuelta = paseo([S, ...prado.slice(0, 4).reverse(), ...ruta(conGente(mapa(), gente), PUERTA, a)], 2.1);
-    v.fin = v.va + VUELVE + v.vuelta.dura;
+    // El globero le contesta el saludo al pasar, si está en la plaza y tiene la patita libre: es algo que ya hace en su guion.
+    const g = osos.todos.find((q) => q.quien === 'globero');
+    if (g?.obj.visible && !g.suple && g.obj.position.z > 94 && g.hace(t, g)?.brazo) {
+      const T1 = v.va + VUELVE + 3;
+      v.adios = [T1, T1 + 3.4];
+      g.suple = (u, q) => {
+        const h = q.hace(u, q), k = paso(T1 - 0.6, T1, u) * (1 - paso(T1 + 3.4, T1 + 4.2, u));
+        if (u > T1 + 4.3) g.suple = undefined;
+        return { ...h, saluda: M.max(h.saluda ?? 0, k), gira: mezcla(h.gira ?? 0, 0.38, k), mece: (h.mece ?? 0) * (1 - k) + 0.6 * k * M.sin(u * 2.4) };
+      };
+    }
+    v.fin = v.va + VUELVE + v.vuelta.dura + 0.9; // llega, y ahí se acomoda
     v.suyo = s.suelto.scale.x;
     v.otras = [11, 12].flatMap((k) => s.huesos[k].children.filter((o) => o.isGroup && o !== ancla.parent)); // lo que su escena le tenga en las manos
     s.suple = visita;
@@ -197,11 +234,16 @@ export function letreroDelPrado({ e, osos }) {
       s.obj.rotation.set(0, mezcla(v.ida.en(v.ida.dura)[2], 0.34, mira) * (1 - 0.6 * hola) + 0.3 * lee, 0);
       h = { manos: [null, k2 < 1 ? carga : null], gira: 0.42 * mira + 0.5 * lee, baja: 0.12 * mira, cielo: 0.12 * hola, saluda: hola, brazo: -1, mece: 0.35 * M.sin(u * 1.7) * (1 - mira) };
     } else {
-      const w = u - v.va, k = paso(0, 1.25, w);
-      h = { ...camina(v.vuelta.en(w - VUELVE)), manos: [null, null], gira: -0.5 * paso(0, 0.35, w) * (1 - paso(0.5, 1.25, w)) };
-      if (k < 1) s.obj.rotation.y = voltea(0.34, s.obj.rotation.y, k, -1);
+      const w = u - v.va, k = paso(0, 1.25, w), q = w - VUELVE, hola = v.adios ? paso(v.adios[0] + 0.5, v.adios[0] + 1, u) * (1 - paso(v.adios[1] - 0.6, v.adios[1], u)) : 0;
+      h = { ...camina(v.vuelta.en(q)), manos: [null, null] };
+      // Mientras pasa por delante va de tres cuartos: el cuerpo un poco y la cara más, hacia quien mira.
+      const p = s.obj.position, deLado = p.z > 116 ? paso(-62, -50, p.x) : 0;
+      s.obj.rotation.y += 0.42 * deLado;
+      if (k < 1) s.obj.rotation.y = voltea(0.34, s.obj.rotation.y, k);
+      h.gira = 0.6 * paso(0.2, 1.2, w) * deLado;
+      if (hola) h.baja = 0.85 * hola * M.sin((u - v.adios[0]) * 3.4) ** 2; // contesta con la cabeza: de lado, la patita en alto le quedaría delante de la nariz
     }
-    if (u > v.fin - 0.7) va = 1 - paso(v.fin - 0.7, v.fin, u);
+    if (u > v.fin - 1.3) va = 1 - paso(v.fin - 1.3, v.fin, u);
     if (va < 1) { const p = s.obj.position, r = s.obj.rotation.y; p.lerpVectors(p0, p.clone(), va); s.obj.rotation.y = voltea(r0, r, va); h = entre(h0, h, va); }
     if (u >= v.cuelga && !v.colgo) { v.colgo = true; v.alColgar?.(); }
     return h;
