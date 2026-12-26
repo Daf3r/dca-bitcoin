@@ -1,22 +1,11 @@
-// (651) De una función de distancia a una malla. Esculpir la peña cuesta segundos: lo hace cuece.mjs una vez, y la app solo lee el resultado (`reino.bin`).
+// (651) De una función de distancia a una malla. Esculpir una montaña cuesta segundos: lo hace cuece.mjs una vez, y la app solo lee el resultado (`<mundo>.bin`, apretado: apretado.js).
 import * as T from 'three';
+import { desaprieta } from './apretado.js';
 import { mallas } from './cocido.js';
 import { camino, largos } from './terreno.js';
 import { mezcla, tope } from './util.js';
-/**
- * La malla ya esculpida número `k` (0, la peña; 1, quienes viven solo aquí; 2, los demás). El archivo empieza con cuántas son y dónde va cada una; cada una, con sus puntos,
- * sus triángulos, si trae color (uno más los que llevan contorno) y en cuántos pasos se parte un metro. Puntos y triángulos, por lo que cambian del anterior; normales y color,
- * en un octeto por cifra. Lo escribe cuece.mjs.
- */
-export function cocida(k) {
-  const l = mallas(), [de, largo] = new Uint32Array(l, 4 + k * 8, 2), b = new Uint8Array(l, de, largo), [n, m, color, fino] = new Uint32Array(l, de, 4), P = [], N = [], C = [], I = []; let i = 16, a = 0;
-  const lee = () => { let v = 0, s = 0, q; do { q = b[i++]; v += (q & 127) * 2 ** s; s += 7; } while (q & 128); return v % 2 ? -(v + 1) / 2 : v / 2; };
-  for (let e = 0; e < 3; e++) { a = 0; for (let j = 0; j < n; j++) P[j * 3 + e] = (a += lee()) / fino; }
-  for (let j = 0; j < n * 3; j++) N.push(((b[i++] << 24) >> 24) / 127);
-  if (color) for (let j = 0; j < n * 3; j++) C.push((b[i++] / 255) ** 2);
-  a = 0; for (let j = 0; j < m; j++) I.push((a += lee()));
-  return { P, N, C, I, borde: color - 1 };
-}
+/** La malla ya esculpida número `k` (en el reino: 0, la peña; 1, quienes viven solo aquí; 2, los demás). El archivo empieza con cuántas son y, de cada una, dónde empieza y cuánto mide; lo escribe cuece.mjs. */
+export function cocida(k) { const l = mallas(); return desaprieta(new Uint8Array(l, ...new Uint32Array(l, 4 + k * 8, 2))); }
 /** Cuaja una función de distancia en una malla: cubos de `h` metros, y solo cerca de la superficie. `flojo`: cuánto puede mentir la distancia. */
 export function cuaja(f, [x0, y0, z0, x1, y1, z1], h, flojo = 1.7) {
   const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, nz = Math.ceil((z1 - z0) / h) + 1, V = new Float32Array(nx * ny * nz).fill(9), B = 6, D = Math.sqrt(3) * (B / 2 + 1) * h * flojo, id = (i, j, k) => (k * ny + j) * nx + i;

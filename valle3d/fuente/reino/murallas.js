@@ -2,10 +2,10 @@
 import * as T from 'three';
 import { ARO, caraPlana } from './canteria.js';
 import { PORTON } from './casas.js';
-import { LOSA } from './sendero.js';
 import { ARCOS, cuerpo, en, PENAS, rampa, sube3, TERRAPLEN } from './forma.js';
 import { ANCLAS, ANIL, farolon, lejosDe, MUROS, P, PIEDRAS, S, TE, TECHOS_DE, todos, ventanita } from './taller.js';
 import { altura } from './terreno.js';
+import { LOSA } from './tramos.js';
 import { mezcla, semilla } from './util.js';
 /** La muralla del anillo `k`, de `g0` a `g1` grados: talud de piedra que sale de la peña, cordón, antepecho y almenas. */
 export function muralla(k, g0, g1, { baja = 3.6, sube = 1.25, entra = 0.5 } = {}) {

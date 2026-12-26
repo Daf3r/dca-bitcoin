@@ -15,6 +15,8 @@ const licencias = await Promise.all(['three', 'delaunator', 'robust-predicates']
   const l = await readFile(join(aqui, 'node_modules', n, 'LICENSE'), 'utf8').catch(() => 'Unlicense (dominio público)');
   return `${n} ${version}\n${l.trim()}`;
 }));
+/** (660) Las notas que van dentro de los sombreadores son texto, así que esbuild no las quita: aquí sí. En lo ya compilado no queda otra cosa que empiece así y acabe en su renglón. */
+const sinNotas = (t) => t.replace(/\/\*(?:[^"'`\\*\n]|\\["'`n])*\*\//g, '').replace(/[ \t]*\/\/(?:[^"'`\\\n]|\\["'`])*\\n/g, '\\n');
 if (process.argv.includes('--app')) {
   // Sin plantillas de texto: el recorte de comentarios que hace Flask al servir no toca así los sombreadores.
   for (const m of MUNDOS) await cuece(m);
@@ -24,7 +26,7 @@ if (process.argv.includes('--app')) {
       plugins: [delMundo(mundo, { cocido: 'aparte' })],
     });
     const destino = archivoDe(mundo);
-    await writeFile(destino, `;/*!\n${licencias.join('\n\n').replaceAll('*/', '* /')}\n*/\n${outputFiles[0].text}`);
+    await writeFile(destino, `;/*!\n${licencias.join('\n\n').replaceAll('*/', '* /')}\n*/\n${sinNotas(outputFiles[0].text)}`);
     console.log(`${destino} · ${((await stat(destino)).size / 1024).toFixed(0)} KB`);
   }));
   process.exit();

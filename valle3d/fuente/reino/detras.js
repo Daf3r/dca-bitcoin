@@ -1,7 +1,7 @@
 // (659) La espalda del reino, que solo se ve en la maqueta: una puerta de agua al pie de la montaña, con su muelle y su barca, y una escalera que sube hasta la atalaya. Antes solo había bosque.
 // Toma el lugar de ../detras.js.
 import * as T from 'three';
-import { chapitel, ORO, pendon, SILLAR, sillar, torreon } from './aldea.js';
+import { chapitel, ORO, pendon, SILLAR, sillar, torreon } from './pizarra.js';
 import { brillo, halos } from './camino.js';
 import { caraBola, piedra } from './canteria.js';
 import { mate } from './materiales.js';
