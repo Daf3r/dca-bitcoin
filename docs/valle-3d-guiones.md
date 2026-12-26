@@ -546,7 +546,7 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 - **Se puede mejorar**: que cada día falle otra cosa del tren; que un farol se le resista al del visor; que cada semana el de los cuernos se disfrace de otro; que un día el escudo le dé el paso a una fila de patos;
   que al escampar salga el arcoíris del martillo; que por la rasgadura se vea otro de los mundos.
 
-## Los tres hermanos (cada día, con `?hermanos=1`) · [670](campamentos/670-los-tres-hermanos.md)
+## Los tres hermanos (cada día) · [670](campamentos/670-los-tres-hermanos.md)
 
 | Rato | Dónde | El de la camisita | El chiquitín | El guía | Con quién |
 |---|---|---|---|---|---|
@@ -561,8 +561,19 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 | Atardecer, 17:00 | (−66, −60.5) | Sentado | A hombros | Sentado | – |
 | Noche, 18:45 | Su nieve | En la manta | En la manta | Lee el cuento | – |
 
-- **Lo que hace la plaza con ellos**, en `tres-plaza.js`. Son tres momentos nuevos:
+**En el reino** · [680](campamentos/680-los-tres-en-el-reino.md). Lo demás es igual.
+
+| Rato | Dónde | El de la camisita | El chiquitín | El guía | Con quién |
+|---|---|---|---|---|---|
+| Ronda, 8:30 | El prado del pozo, una vuelta cerrada | El tercero de la fila | Detrás del guardia, con su escoba | El último | El guardia: al pararse se voltea y se saludan |
+| Castillo, 10:00 | La puerta del castillo | Con la corona de papel, manda | De guardia, con la escoba | Le hace una reverencia | – |
+| Cartas, 11:30 | (25.6, 10), la calle | Toca la puerta | Espera al lado | Carga el paquete | El cartero, en (22.9, 9.6) |
+| Gato, 15:00 | El pozo | Mira para otro lado | Lo ve y lo señala | Mira lejos | El gato, en el techito |
+| Atardecer, 17:00 | Lo alto, (23.4, −12) | Sentado | A hombros | Sentado | – |
+
+- **Lo que hace la plaza con ellos**, en `tres-plaza.js`. Son cuatro momentos nuevos:
   - `reparten`, de 11:25 a 12:15: el cartero en la calle de atrás y la maestra ante su librería. Los demás, en lo de siempre.
+  - `arribaCartas`, de 11:20 a 12:15, solo en el reino: el cartero no está en la plaza, porque reparte en la calle del castillo.
   - `comen`, de 12:15 a 13:30: salen la mesa y la banca; el cartero come con ellos y la panadera les da su pan. Se van a almorzar a casa el globero, los oseznos y la abuela.
   - `siestaTres`, de 13:30 a 15:00: la abuela en su banca, el cartero con el guía y los oseznos con los trompos. Duermen en casa la maestra, el globero y el músico.
 - **Orden**: la meta cruzada, las fiestas, las visitas y las Gemínidas van antes que ellos. [674](campamentos/674-quien-manda.md)

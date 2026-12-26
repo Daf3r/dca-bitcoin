@@ -20,6 +20,8 @@ export const ANCLAS = { muros: [], filos: { abajo: [], arriba: [] }, puntas: [],
 export const ROCAS = new Modelo();
 /** El centro de la torre de los libros. */
 export const LIBRERIA = [53.5, -8];
+/** (680) La puerta de esa torre: hacia dónde mira, a cuántos metros del centro queda y a qué altura se pisa; `arco`, medio ancho, alto y a cuánto del marco giran sus hojas. Por ahí salen los tres hermanos a la calle. */
+export const PORTAL = { mira: -0.6, lejos: 3.05, piso: 36.05, arco: { w: 1.25, h: 3.95, sale: 0.5 } };
 // Los techos llevan cuánto falta para el alero (0) o la cumbrera (1): de ahí sale el borde del manto de nieve.
 TE.pon = function (g, c, o) { Modelo.prototype.pon.call(this, g, c, o); const q = this.partes.at(-1).attributes, p = q.position.array, h = q.hueso.array; let a = 1e9, b = -1e9; for (let i = 1; i < p.length; i += 3) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); } for (let i = 0; i < h.length; i++) h[i] = (p[i * 3 + 1] - a) / (b - a || 1); return this; };
 // Todo esto se ve de lejos: los bloques llevan bisel solo arriba (20 triángulos en vez de 108) y lo redondo, menos lados.

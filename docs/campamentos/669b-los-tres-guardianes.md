@@ -36,6 +36,7 @@ Todo en `valle3d/fuente/remiendo/`:
 - **Al irse o al llegar, uno podía dar un giro de golpe**, según la fase en que lo pillara la hora. El rumbo sale ahora de la curva por donde vuela.
 - **Si la fiesta de una meta acababa a medio gesto**, se cortaba. Ahora lo terminan.
 - **En el cruce de las 11:30**, en el teléfono el del escudo pisaba detrás del botón de «Anotar». Ahora está al otro lado del paso, detrás de los oseznos: se ve entero y no les tapa la cara.
+- **Por detrás de la montaña**, en la maqueta, los rayos y los hilos salían hacia atrás o le cruzaban el cuerpo a otro, porque el otro mundo queda pintado en el cielo del frente. Al dar la vuelta se apagan poco a poco, y los aros vuelven a los brazos (`guardianes.js: frente`).
 
 ## Que no estorben
 - «Tú» les pasa a 10 metros o más. El globo, las cabinas y los tres que trabajan fuera de la plaza quedan más lejos.
@@ -50,4 +51,13 @@ MAPA=remiendo node tests/los_rotulos.mjs      # letreros y caras, con «Tú» en
 Para una toma, `dia.guardia` dice en qué momento están: `{ seg, compra, meta, esta, fuera, descansa }`.
 
 ## Cuánto pesan
-PESO
+Son 51 mil triángulos y 7 llamadas de día; de noche, 18 mil y 3. Con ellos, la escena ya simplificada queda así (los topes son 3.6 millones y 320):
+
+| Qué día | Triángulos | Llamadas |
+|---|---|---|
+| Corriente, a 1920 | 1.50 M | 203 |
+| Las uvas de fin de año, con el pueblo lleno | 1.94 M | 248 |
+| La fiesta de una meta, con el pueblo lleno | 1.89 M | 210 |
+| Las uvas, en un teléfono de 390 | 1.18 M | 223 |
+
+La portada sigue en 107 KB sobre el valle de siempre: ellos llegan después. Aquí no hay tarjeta gráfica, así que los cuadros por segundo están sin medir.

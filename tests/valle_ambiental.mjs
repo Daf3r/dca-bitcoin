@@ -32,12 +32,12 @@ try {
   assert.deepEqual(alturas, [0.04, 0.04, 0.37, 0.7, 0.7]);
   assert.deepEqual(await p.evaluate(() => ['am-lente', 'am-lugar'].map((k) => document.getElementById(k).offsetWidth > 0)), [false, true], 'la lupa del dibujo deja su sitio a los lugares');
   assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('am-juegos')).display), 'none');
-  // Los lugares, uno tras otro, y el último se gira con la mano.
+  // Los lugares, uno tras otro, y el último se gira con la mano. (681) A esa hora los tres hermanos buscan al gato, y también se va con ellos.
   await pulsa('am-lugar');
   assert.match(await cartel(), /\S+[\s\S]+\.$/, 'la plaza cuenta lo que pasa');
   const titulos = [(await cartel()).split('\n')[0]];
-  for (let i = 0; i < 9; i++) { await pulsa('am-lugar'); titulos.push((await cartel()).split('\n')[0]); }
-  assert.deepEqual(titulos.slice(1), ['La escuela', 'El caminante', 'La cumbre', 'Desde la cumbre', 'La milpa', 'La laguna', 'La playa', 'El viaducto', 'Mira por donde quieras']);
+  for (let i = 0; i < 10; i++) { await pulsa('am-lugar'); titulos.push((await cartel()).split('\n')[0]); }
+  assert.deepEqual(titulos.slice(1), ['La escuela', 'El caminante', '¿Y el gato?', 'La cumbre', 'Desde la cumbre', 'La milpa', 'La laguna', 'La playa', 'El viaducto', 'Mira por donde quieras']);
   assert.ok(await p.evaluate(() => document.documentElement.hasAttribute('data-am-gira')));
   await pulsa('am-lugar'); // (622) después de girar, la maqueta, y de ahí al valle entero
   assert.match(await cartel(), /^La maqueta/);
@@ -80,5 +80,5 @@ try {
   await tele.p.waitForTimeout(1500);
   assert.equal(await tele.p.locator('.valle-3d').count(), 0);
   await tele.cerrar();
-  console.log('453 · Modo ambiental en 3D: diez lugares, pausa, luz y vuelta al dibujo, sin un dato del libro');
+  console.log('453 · Modo ambiental en 3D: once lugares, pausa, luz y vuelta al dibujo, sin un dato del libro');
 } finally { srv.parar(); await b.close(); }

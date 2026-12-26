@@ -15,15 +15,18 @@ const prestado = async (p) => {
 /** Las tarjetas que se ven y pisan algo, o se salen; y si el saldo queda a menos de 8 px de la montaña. */
 const TAPAN = () => {
   const E = document.querySelector('#montana').parentElement, base = E.getBoundingClientRect();
-  const { duros, sobre } = window.__tele.estorbos(base), malas = [];
+  const { duros, sobre } = window.__tele.estorbos(base), malas = []; let vistas = 0;
   const caja = (e) => { const r = e.getBoundingClientRect(); return { x: r.x - base.x, y: r.y - base.y, w: r.width, h: r.height }; };
   for (const id of ['tv-ultimo', 'tv-reloj', 'tv-sismo', 'tv-red']) {
     const e = document.getElementById(id), c = caja(e);
-    if (e.hidden || !c.w || !e.dataset.sitio) continue;
+    // Sin sitio (`0`) no se ve: en el reino, la traza y el último bloque se turnan uno (652), y la que espera no tapa nada.
+    if (e.hidden || !c.w || e.dataset.sitio !== '1') continue;
+    vistas++;
     if (c.x < 0 || c.y < 0 || c.x + c.w > base.width || c.y + c.h > base.height) malas.push(id + ' se sale');
     if (duros.some((d) => d.x < c.x + c.w && d.x + d.w > c.x && d.y < c.y + c.h && d.y + d.h > c.y)) malas.push(id + ' tapa');
   }
   for (const e of document.querySelectorAll('#s-sats, #s-unidad, #s-valor > *')) { const c = caja(e); if (c.w && sobre({ x: c.x - 8, y: c.y - 8, w: c.w + 16, h: c.h + 16 })) malas.push('el saldo toca la montaña'); }
+  if (vistas < 3) malas.push(`solo ${vistas} tarjetas`);
   return malas;
 };
 /** (649) Cuántas veces pinta el valle en cada cuadro de la pantalla: `window.__veces`, una cuenta por cuadro. */
@@ -31,7 +34,7 @@ const CUENTA = () => {
   const pide = window.requestAnimationFrame.bind(window); let cuadro = -1;
   /** @type {any} */ (window).__veces = [];
   window.requestAnimationFrame = (f) => {
-    const suyo = /valle-3d\.js/.test(new Error().stack ?? '');
+    const suyo = /valle-3d(-\w+)?\.js/.test(new Error().stack ?? '');
     return pide((t) => { if (suyo) { const l = /** @type {any} */ (window).__veces; if (t !== cuadro) { cuadro = t; l.push(0); } l[l.length - 1]++; } f(t); });
   };
 };
@@ -78,7 +81,9 @@ try {
   await p.waitForSelector('#tv-red[data-sitio]', { state: 'attached' });
   assert.equal(await p.locator('#tv-cartel').count(), 0);
   // La última hora sigue dibujada: junto a la montaña o en la propia tarjeta, cuando llega la lectura del nodo.
-  await p.waitForSelector('.tv-camino, #tvred-via:not([hidden])', { state: 'attached' });
+  // Con la foto del mapa (656) va como con el valle en 3D: en palabras, en su turno de la tarjeta.
+  if (await p.evaluate(() => document.documentElement.hasAttribute('data-fija'))) await p.waitForFunction(() => /en la última hora/.test(document.getElementById('tvred-f')?.innerText ?? ''), null, { timeout: 150000 });
+  else await p.waitForSelector('.tv-camino, #tvred-via:not([hidden])', { state: 'attached' });
   await cerrar();
   s.parar();
   console.log('tele_3d: bien');
