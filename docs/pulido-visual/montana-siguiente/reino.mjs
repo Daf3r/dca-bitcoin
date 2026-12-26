@@ -59,7 +59,7 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
   </tbody></table></div><p class="mut">Tiene entre 2 y 5 % más de triángulos que hoy. Falta verlo en movimiento y en un aparato de verdad.</p></div>
 </div></section>
 <section id="islas" class="campo"><div class="ancha">
-  <div class="pre"><h2>La segunda: las islas del cielo</h2>
+  <div class="pre"><h2>La tercera: las islas del cielo</h2>
   <p class="lead">Escogiste seguir con la primera de las dos versiones. La isla mayor es un barco, con su mástil y sus velas, y abajo está el puerto de donde salen los demás. Es un boceto: nadie lo construye hasta que tú lo digas.</p></div>
   <div class="reino-dia">${foto('puerto-app', 1600, 900, 'La portada de la app con las islas del cielo y su puerto, de día, en un monitor de 1920', 'De día, en tu monitor')}${foto('puerto-tel', 780, 1688, 'Las islas del cielo y su puerto, de día, en un teléfono', 'En el teléfono', 'tel')}</div>
   <div class="reino-dia">${foto('puerto-noche', 1600, 900, 'Las islas y el puerto de noche: faroles de barco, ventanas en el casco y las velas iluminadas', 'De noche')}${foto('puerto-tel-noche', 780, 1688, 'Las islas y el puerto de noche, en un teléfono', 'De noche, en el teléfono', 'tel')}</div>
@@ -91,7 +91,7 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
   <div class="critica"><article><h4>Lo que gana</h4><p>De lejos se entiende que se mueve con el viento, y en negro ya no parece un hongo.</p><p>La bandera del millón va sola en la popa, la cascada sale de un arroyo de la cubierta y dos globos suben al islote de los tres amigos.</p><p>Viven cinco vecinos arriba. En un día corriente pesa un poco menos que el valle de hoy, y en Nochebuena casi lo mismo: 264 dibujos contra 261, de 320.</p></article><article><h4>Lo que todavía no me convence</h4><p>En ventanas bajas, la tarjeta del saldo tapa el globo del barco. En el teléfono el barco no sale.</p><p>Faltan las casas de quienes llegan con las etapas. Y por comprobar: la fluidez, un iPhone y la tele.</p></article></div></div>
 </div></section>
 <section id="volcan" class="claro"><div class="ancha">
-  <div class="pre"><h2>La tercera: el volcán</h2>
+  <div class="pre"><h2>La cuarta: el volcán</h2>
   <p class="lead">Escogida: la versión C, el agua de la A con las flores de la B. Un volcán dormido, en tierra de café: la laguna baja de poza en poza y el camino sube por la pared de adentro. Son bocetos: no hay nada construido. El saldo de las fotos es de ejemplo.</p></div>
   <div class="reino-dia">${foto('v-c', 1920, 1080, 'De día en un monitor de 1920: el cráter abierto, con la laguna turquesa que baja en pozas, cinco árboles rosados en el borde y un río de flores en la ladera', 'De día, en tu monitor')}${foto('v-c-tel', 780, 1688, 'El volcán de día, en un teléfono', 'En el teléfono', 'tel')}</div>
   <div class="reino-dia">${foto('v-c-noche', 1920, 1080, 'De noche en un monitor de 1920: la laguna alumbra la pared y el camino está encendido', 'De noche')}${foto('v-c-tel-noche', 780, 1688, 'El volcán de noche, en un teléfono', 'De noche, en el teléfono', 'tel')}</div>
@@ -116,7 +116,7 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
 </div></section>
 ${hermanos(foto)}
 <section id="ceiba" class="claro"><div class="ancha">
-  <div class="pre"><h2>La cuarta: la ceiba</h2>
+  <div class="pre"><h2>La quinta: la ceiba</h2>
   <p class="lead">Aquí no hay cerro: la montaña es el árbol. Escogida: la versión A, la ceiba hueca. La retomo cuando termine el volcán. Son bocetos y solo está la montaña: el pueblo es el de hoy. El saldo de las fotos es de ejemplo.</p></div>
   ${[['a', 'A. La ceiba hueca', 'Las raíces son la falda. El camino sube por el lomo de una, sube tres rampas dentro del tronco, que está abierto por delante, sale a la rama grande y cruza la corteza hasta la copa.', 'una ceiba enorme con el tronco abierto: adentro suben tres rampas, y a los lados salen ramas con nidos colgantes', 'De cerca. Los tres nidos son el campamento del millón, y la flor de la copa, el de 10 millones'],
      ['b', 'B. La ceiba de los pisos', 'Tres ramas larguísimas, una encima de otra, como una escalera. El camino va de rama en rama y entre la primera y la segunda sube por dentro del tronco, de puerta a puerta.', 'una ceiba con el tronco a la derecha y tres ramas largas hacia la izquierda, una sobre otra', 'De cerca. El rancho de las hamacas es el campamento del millón, y el nido de arriba, el de 10 millones']]
@@ -132,9 +132,10 @@ ${hermanos(foto)}
   <div class="nueve"><h3>Lo primero que le cambio a la A</h3><p>La copa, más ancha y plana, como un paraguas.</p><p>El hueco, habitado también de día: puertas, repisas y alguien asomado.</p><p>La casa del algodón de la B, puesta en una raíz, para los 100 mil.</p><p>El prado de abajo, con raíces que salen de la tierra y sombra de hojas.</p></div>
 </div></section>
 <section id="siguen"><div class="ancha">
-  <div class="pre"><h2>Los mapas que siguen</h2><p class="lead">Este es el orden aprobado. Hacen falta diez para llegar a un bitcoin. Del cuarto en adelante todavía les falta lo que el reino ya tiene: pueblo, campamentos y vecinos propios.</p></div>
+  <div class="pre"><h2>Los mapas que siguen</h2><p class="lead">Este es el orden aprobado. Hacen falta diez para llegar a un bitcoin. Del quinto en adelante todavía les falta lo que el reino ya tiene: pueblo, campamentos y vecinos propios.</p></div>
   <ol class="mapas">${[
     ['r-b-dia', 'El reino', 'Construido.'],
+    ['m-dia', 'El mundo remendado', 'En construcción: es el de arriba de todo.'],
     ['puerto', 'Las islas del cielo', 'En boceto: es la de aquí arriba.'],
     ['v-c', 'El volcán y el pueblo de teja', 'Escogida la versión C. En boceto: es la de aquí arriba.'],
     ['c-a', 'La ceiba', 'Escogida la versión A. En pausa hasta terminar el volcán.'],
@@ -144,7 +145,7 @@ ${hermanos(foto)}
     ['p-luz', 'El corazón de luz', 'Una ciudad adentro de la montaña partida, que se llena de luz.'],
     ['m-arco', 'El acantilado', 'En reserva, si para entonces no hay una idea mejor.'],
     ['p-oso', 'El oso', 'El mapa del bitcoin entero: el gigante que siempre estuvo dormido.'],
-  ].map(([k, n, q]) => `<li><div class="foto"><img src="img/${/^([rivc]-|puerto)/.test(k) ? '' : 'mini/'}${k}.webp"${/^([rivc]-|puerto)/.test(k) ? '' : ` data-g="img/${k}.webp"`} width="960" height="540" loading="lazy" alt="${n}, en boceto"></div><h3>${n}</h3><p>${q}</p></li>`).join('')}</ol>
+  ].map(([k, n, q]) => `<li><div class="foto"><img src="img/${/^([rivc]-|puerto|m-dia)/.test(k) ? '' : 'mini/'}${k}.webp"${/^([rivc]-|puerto|m-dia)/.test(k) ? '' : ` data-g="img/${k}.webp"`} width="960" height="540" loading="lazy" alt="${n}, en boceto"></div><h3>${n}</h3><p>${q}</p></li>`).join('')}</ol>
   <p class="mut">Descartaría el río que sube, porque se ven piedras apiladas y su idea pasa a las islas, y el gran cuerno, que en negro es casi la montaña de hoy.</p>
 </div></section>`;
 let t = await readFile(P, 'utf8');
@@ -164,7 +165,9 @@ if (!t.includes(a)) t = t.replace('<!--primera-->', `${a}\n${b}\n\n<!--primera--
 @media(max-width:700px){.reino-dia,.dos-listas{grid-template-columns:minmax(0,1fr)}.reino-dia .foto{border-radius:0}.reino-dia .tel{width:min(74%,300px);margin-inline:auto}.reino-dia .tel .foto{border-radius:22px}.reino-dia figcaption,.dos-listas{padding-inline:16px}.camp{grid-template-columns:minmax(0,1fr)}.camp .foto,.entera .foto{border-radius:10px}.camp figcaption{padding-inline:0}.fichas.corta-f{font-size:14px}.fichas.corta-f th,.fichas.corta-f td{padding:11px 5px 11px 0}.ligeras{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mapas{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:16px;gap:24px 12px}#siguen .ancha>.mut{padding-inline:16px}.hoja.tres-f{padding-inline:16px}.hoja.tres-f .foto img,.hoja.tres-f figure:first-child .foto img{aspect-ratio:4/3;object-position:70% 50%}.hoja.seis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`);
 // Lo decidido, al día.
-if (!t.includes('<b>La tercera es el volcán,</b>')) t = t.replace(/(<li><b>La segunda son las islas del cielo,<\/b>[^\n]*\n)/, '$1    <li><b>La tercera es el volcán,</b> en la versión C (26 de diciembre).</li>\n    <li><b>La cuarta es la ceiba,</b> en la versión A, la hueca (26 de diciembre).</li>\n');
+// (26 dic) El mundo remendado entra de segundo y los demás se corren uno.
+if (!t.includes('<b>La segunda es el mundo remendado,</b>')) t = t.replace(/    <li><b>La segunda son las islas[^\n]*\n    <li><b>La tercera es el volcán[^\n]*\n    <li><b>La cuarta es la ceiba[^\n]*\n/, '    <li><b>La segunda es el mundo remendado,</b> ya en construcción (26 de diciembre).</li>\n    <li><b>La tercera son las islas del cielo,</b> en la versión de la isla que navega (25 de diciembre).</li>\n    <li><b>La cuarta es el volcán,</b> en la versión C (26 de diciembre).</li>\n    <li><b>La quinta es la ceiba,</b> en la versión A, la hueca (26 de diciembre).</li>\n');
+if (!t.includes('es el volcán,</b>')) t = t.replace(/(<li><b>La segunda son las islas del cielo,<\/b>[^\n]*\n)/, '$1    <li><b>La tercera es el volcán,</b> en la versión C (26 de diciembre).</li>\n    <li><b>La cuarta es la ceiba,</b> en la versión A, la hueca (26 de diciembre).</li>\n');
 // Los tres hermanos.
 if (!t.includes('.vinetas{')) t = t.replace('@media(max-width:1100px){.mapas{', `${CSS_HERMANOS}@media(max-width:1100px){.mapas{`);
 // Los once sitios, de dos en dos.
