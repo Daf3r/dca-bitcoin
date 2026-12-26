@@ -41,7 +41,7 @@ La barra de abajo tiene el farol encendido sobre la pestaña elegida y un osito 
 
 ## Pruebas
 
-`tests/valle_3d.mjs` arma cada momento, los 84 turnos y las caminatas, y mide las llamadas. No pinta ni un píxel: solo cuenta (pintando tardaba más de 15 minutos). En el CI va por mitades: `PARTE=vecinos` y `PARTE=app`. `tests/valle_ambiental.mjs`, el Modo ambiental. Con la tarjeta gráfica simulada de las pruebas la escena va a pocos cuadros por segundo: **la fluidez real solo se ve en el monitor y en el teléfono del dueño.**
+`tests/valle_3d.mjs` arma cada momento, los 84 turnos y las caminatas, y mide las llamadas. No pinta ni un píxel: solo cuenta (pintando tardaba más de 15 minutos). En el CI va por partes: `PARTE=vecinos`, `caminos`, `andan`, `orilla` y `app`. `tests/valle_ambiental.mjs`, el Modo ambiental. Con la tarjeta gráfica simulada de las pruebas la escena va a pocos cuadros por segundo: **la fluidez real solo se ve en el monitor y en el teléfono del dueño.**
 
 **La película del ascenso salía en blanco con el 3D encendido** (23 dic): la regla que esconde el dibujo de la escena decía `.montana`, y la montaña de la película lleva esa misma clase. Ahora dice `#montana`. Lo vigila `tests/pelicula_visible.mjs`.
 

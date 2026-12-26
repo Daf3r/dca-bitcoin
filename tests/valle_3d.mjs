@@ -105,18 +105,21 @@ async function sinPintar(b) {
   return { p, cerrar };
 }
 
-/** El calendario: cada turno del año con su momento, su cartel, su ficha y su sonido; lo que dibuja cada uno y el camino de ida y vuelta. */
+/** El calendario: cada turno del año con su momento, su cartel, su ficha y su sonido, y lo que dibuja cada uno. */
 async function losVecinos(b) {
   const { p, cerrar } = await sinPintar(b);
   // Todos los turnos de un año entero, cada media hora.
-  const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes, familia } = await p.evaluate(async () => {
-    const C = window.libroCielo, turnos = new Set(), malos = [];
+  const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes, familia, reloj } = await p.evaluate(async () => {
+    const C = window.libroCielo, turnos = new Set(), malos = [], /** @type {string[]} */ reloj = []; let va = performance.now();
+    const marca = (/** @type {string} */ que) => { reloj.push(`${que} ${((performance.now() - va) / 1000).toFixed(1)}`); va = performance.now(); };
     for (let i = 0; i < 365; i++) for (let h = 0; h < 24; h += 0.5) turnos.add(C.turno(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), h));
+    marca('el calendario');
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], toca = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
     document.body.append(lienzo);
     // Todo se mide con el pueblo que crece ya lleno (631): es lo más que va a pesar.
     const lleno = { n: 16, parte: null, nuevo: '', recien: '', obras: 6, lleva: 0, arbol: 12 };
     const v = await V.montar(lienzo, { caja: () => [320, 180], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { hoy: '2027-02-03', pueblo: lleno } });
+    marca('armar el valle');
     const uno = {};
     for (const [t, m] of Object.entries(sabe)) uno[m] ??= t; // un turno por cada momento
     for (const [m, turno] of [...Object.entries(uno), ...['fresco', 'abrigo', 'aire', 'plaza'].map((a) => [a, '']), ...['intermedia', 'campamento', 'millon'].map((a) => [`meta ${a}`, '']), ...['panadera', 'abuela', 'maestra', 'osezno', 'cartero', 'musico', 'globero', 'pescador'].map((q) => [`cumple ${q}`, 'cumple'])]) {
@@ -135,6 +138,7 @@ async function losVecinos(b) {
         if (v.suena.musica) toca.push(m);
       } catch (e) { malos.push(`${m}: ${e.message}`); }
     }
+    marca('cada momento');
     // (574) Con los ositos de la familia no se dibuja nada más: cambian la ropa y el color de las puertas. Y al dejarlos libres, todo vuelve.
     const familia = [];
     for (const f of [[], [{ quien: 'maestra', ropa: 'lila', casa: 'libreria' }, { quien: 'cartero', ropa: 'rojo', casa: 'libreria' }, { quien: 'osezna', ropa: 'suya', casa: 'rosada' }], []]) {
@@ -175,9 +179,10 @@ async function losVecinos(b) {
     // (465) Por dónde va el tren, para quien lo oye y quien lo mira: una vuelta entera, segundo a segundo.
     const trenes = [];
     for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
-    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes, familia };
+    marca('milpa, obra, huerto, circo y pueblo');
+    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes, familia, reloj };
   });
-  tramo('los momentos');
+  tramo(`los momentos (${reloj.join(' · ')})`);
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
   assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
   assert.deepEqual(familia[1], familia[0], 'los ositos de la familia no añaden nada que dibujar');
@@ -204,7 +209,13 @@ async function losVecinos(b) {
   assert.ok(campo.siembra > campo[''] && Object.values(campo).every((n) => n <= 320), JSON.stringify(campo));
   assert.ok(campo['pueblo los once'] - campo['pueblo solo uno'] < 8, `los once vecinos se dibujan cada uno por su lado: ${campo['pueblo solo uno']} y ${campo['pueblo los once']}`);
   if (process.env.PESA) console.log(JSON.stringify(campo));
-  // De la plaza de siempre a cada momento y de vuelta, caminando: a medio paso las manos llevan dos posturas a la vez y nada se rompe.
+  await cerrar();
+  console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
+}
+
+/** De la plaza de siempre a cada momento y de vuelta, caminando: a medio paso las manos llevan dos posturas a la vez y nada se rompe. */
+async function losCaminos(b) {
+  const { p, cerrar } = await sinPintar(b);
   const aCada = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = {}, uno = {};
     document.body.append(lienzo);
@@ -221,7 +232,7 @@ async function losVecinos(b) {
   tramo('a cada momento');
   assert.deepEqual(aCada, {}, 'camino de un momento, algo se rompe');
   await cerrar();
-  console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
+  console.log('Valle en 3D: el camino a cada momento y de vuelta, en orden.');
 }
 
 /** Cómo andan: los tres de la cumbre, un día entero de una escena a otra, los animales, los detalles vivos, el teléfono y los letreros. */
@@ -526,9 +537,9 @@ async function laApp(b) {
   console.log('Valle en 3D: la app, el recorrido y la entrada, en orden.');
 }
 
-// En el CI va por partes (PARTE=vecinos, PARTE=andan, PARTE=orilla y PARTE=app); sin PARTE, las cuatro. Cada una en un navegador limpio: sin tarjeta gráfica, una escena suelta tarda en irse.
+// En el CI va por partes (PARTE=vecinos, PARTE=caminos, PARTE=andan, PARTE=orilla y PARTE=app); sin PARTE, todas. Cada una en un navegador limpio: sin tarjeta gráfica, una escena suelta tarda en irse.
 try {
-  for (const [parte, corre] of [['vecinos', losVecinos], ['andan', comoAndan], ['orilla', laOrilla], ['app', laApp]]) {
+  for (const [parte, corre] of [['vecinos', losVecinos], ['caminos', losCaminos], ['andan', comoAndan], ['orilla', laOrilla], ['app', laApp]]) {
     if ((process.env.PARTE ?? parte) !== parte) continue;
     const b = await lanza();
     try { await corre(b); } finally { await b.close(); }
