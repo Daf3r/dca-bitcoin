@@ -15,7 +15,7 @@ export function casa(x, y, z, ry, w, n, az, tipo = 0, anillo = 0) {
   const i = CASAS++, de = (l, k) => l[(i * k) % l.length], c = de(PAREDES_DE[anillo], 2), p = de(PORTON, 3), t = de(TECHOS_DE[anillo], 1), H = 4.5 + (n - 1) * 3.6, d = tipo === 3 ? 3.4 : 4.1, alto = tipo === 3 ? 2.2 : tipo === 2 ? 2.7 : w * 0.82, Z = d / 2;
   todos({ x, y, z, ry }, () => {
     P.bloque(w, H + 1.4, d, c, { y: H / 2 - 0.7, r: 0.1 }); S.bloque(w + 0.24, 1.5, d + 0.24, PIEDRAS[1], { y: 0.05, r: 0.08 });
-    const lado = az() < 0.5 ? -1 : 1, X = tipo === 1 ? -(w * 0.5 - 1.6) : lado * (w * 0.5 - 1.6), viga = anillo ? '#6b4a33' : '#fff3dc';
+    const lado = az() < 0.5 ? -1 : 1, chica = w < 4.7, X = tipo === 1 ? -(w * 0.5 - 1.6) : lado * (w * 0.5 - (chica ? 1.12 : 1.6)), viga = anillo ? '#6b4a33' : '#fff3dc';
     if (tipo < 2) { // el techo de dos aguas, de frente
       const k = Math.atan2(alto, w / 2), L = Math.hypot(alto, w / 2) + 0.75; P.pon(prisma(w, alto - 0.35, d), c, { y: H }); for (const l of [-1, 1]) TE.bloque(L, 0.3, d + 1.1, t, { x: l * (w / 4 + 0.14), y: H + alto / 2 - 0.1, z: 0.1, rz: -l * k, r: 0.06 });
       ventanita(0, H + alto * 0.34, Z + 0.06, 0.7, 0.9); P.bloque(0.95, 1.15, 0.1, p, { y: H + alto * 0.34, z: Z + 0.01, r: 0.04 });
@@ -28,9 +28,11 @@ export function casa(x, y, z, ry, w, n, az, tipo = 0, anillo = 0) {
     P.bloque(2.1, 2.9, 0.16, '#fff7e8', { x: X, y: 1.45, z: Z + 0.03, r: 0.05 }).pon(new T.CylinderGeometry(1.05, 1.05, 0.16, 16), '#fff7e8', { x: X, y: 2.84, z: Z + 0.03, rx: Math.PI / 2 }); // el marco
     P.bloque(1.62, 2.8, 0.2, p, { x: X, y: 1.4, z: Z + 0.07, r: 0.04 }).pon(new T.CircleGeometry(0.81, 12, 0, Math.PI), p, { x: X, y: 2.78, z: Z + 0.18 }).esfera(0.1, '#ffce5a', { x: X + 0.5, y: 1.5, z: Z + 0.24, n: 6 });
     const v = (a, b, W = 1.15, A = 1.4) => { P.bloque(W + 0.34, A + 0.34, 0.15, p, { x: a, y: b, z: Z + 0.03, r: 0.04 }); ventanita(a, b, Z + 0.13, W, A); if (tipo !== 2 && az() < 0.7) for (let i = 0; i < 4; i++) P.esfera(0.2, ['#e84d6f', '#ffd35a', '#f58ab0', '#4f9a48'][i], { x: a - 0.45 + i * 0.3, y: b - A / 2 - 0.2, z: Z + 0.28, n: 6 }); };
-    v(-Math.sign(X) * (w * 0.5 - (tipo === 1 ? 2 : 1.35)), 2.1); for (let i = 1; i < n; i++) { v(-w * 0.24, 5.9 + (i - 1) * 3.6); v(tipo === 1 ? w * 0.1 : w * 0.24, 5.9 + (i - 1) * 3.6); }
+    // En una casa angosta, la puerta se arrima a su esquina y la ventana es menuda: si no, el marco de una pasa por encima de la otra.
+    if (chica) v(-lado * (w * 0.5 - 0.68), 2.2, 0.74, 1.3); else if (tipo === 1 && w < 5.5) v(w * 0.5 - 1.95, 2.1, 0.84); else v(-Math.sign(X) * (w * 0.5 - (tipo === 1 ? 2 : 1.35)), 2.1);
+    for (let i = 1; i < n; i++) { v(-w * 0.24, 5.9 + (i - 1) * 3.6); v(tipo === 1 ? w * 0.1 : w * 0.24, 5.9 + (i - 1) * 3.6); }
     if (tipo !== 1) S.bloque(0.8, 2.6, 0.8, PIEDRAS[1], { x: -lado * w * 0.28, y: H + alto * 0.8, z: -0.6, r: 0.06 });
-    { const q = X + Math.sign(X) * 1.35; P.bloque(0.09, 0.09, 0.5, '#3b3a40', { x: q, y: 3.12, z: Z + 0.2, r: 0.02 }); farolon(q, 2.9, Z + 0.4, 0.16); } // de su brazo: antes flotaba delante de la pared
+    { const q = chica ? X : X + Math.sign(X) * 1.35, y = chica ? 4.3 : 3.12; P.bloque(0.09, 0.09, 0.5, '#3b3a40', { x: q, y, z: Z + 0.2, r: 0.02 }); farolon(q, y - 0.22, Z + 0.4, 0.16); } // de su brazo: antes flotaba delante de la pared
   });
 }
 export function caserio() {

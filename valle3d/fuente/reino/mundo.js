@@ -10,7 +10,8 @@ export const ROTULOS = { c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
 export const acomodaRotulo = (k, q, an) => {
   if (an >= 600 || !/^c/.test(k)) return q;
   const x = k === 'cima' ? Math.min(141, Math.max(112, an * 0.362)) : 99;
-  return [Math.max(q[0], x), k === 'cima' && q[0] < x - 6 ? q[1] - 21 : q[1]];
+  // La del segundo, un poco más: con «10M», en los más bajitos llegaba a la gárgola de la torre (657).
+  return [Math.max(q[0] + (k === 'c1M' ? 5 : 0), x), k === 'cima' && q[0] < x - 6 ? q[1] - 21 : q[1]];
 };
 export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], junto: [1.5, 2, 2.5, 3.1], aire: 1.42, cae: (d) => Math.max(0, d - 0.35) * 6,
   // (652) Casi siempre por el lado de adentro. Que cada uno pise firme, no toque nada y se vea entero lo comprueba tests/la_subida.mjs.

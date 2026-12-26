@@ -8,7 +8,7 @@ import { ajuste, NIVELES } from './ajuste.js';
 import { barrio } from './barrio.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
-import { caminoEncendido, refugios, rio } from './ladera.js';
+import { caminoEncendido, caras, refugios, rio } from './ladera.js';
 import { acomodaRotulo, COPOS, CUMBRE, LUCE, prepara, PRISA, ROTULOS, SUELO } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
@@ -1173,6 +1173,7 @@ export async function montar(lienzo, op) {
   };
   /** La caja que ocupa un sitio: la plaza, la laguna, el claro de la visita o, en vertical, el pie del letrero (520). */
   const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
+  const CARAS = caras().map((c) => new T.Vector3(...c));
   /** La caja de un oso en la pantalla, esté donde esté. */
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
   /** (520) El pie del letrero en vertical: el sitio de la derecha, si ahí cabe entero en la pantalla. */
@@ -1600,7 +1601,7 @@ export async function montar(lienzo, op) {
     get juntoA() { return alla.hace && alla.hace !== 'saluda' ? ori.alcanzado?.m ?? null : paseo.d?.llegada ?? null; },
     /** Sube la escena de la orilla estos píxeles. */
     alza(px) { if (px === undefined) return alza.k * al; alza.a = px / al; pide(); return px; },
-    cajasOsos: () => [caja('osos')],
+    cajasOsos: () => [caja('osos'), ...CARAS.map((p) => [...enPantalla(p, -1.4, 1.3), ...enPantalla(p, 1.4, -1.3)])], // los de la cumbre, siempre los primeros
     /** (652) Lo que luce en este mapa y no se tapa, en la pantalla: [x, y, x, y] de cada cosa. */
     luce: () => LUCE.map(([a, b, c, d, z]) => [...enPantalla(new T.Vector3(a, d, z)), ...enPantalla(new T.Vector3(b, c, z))]),
     cajaTu: () => cajaDe(yo),

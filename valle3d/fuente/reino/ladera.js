@@ -18,6 +18,7 @@ import { mezcla, Modelo, semilla, tope } from './util.js';
 import { cauce, SALE_AGUA } from './cascada.js';
 
 export { rio } from './cascada.js';
+export { caras };
 
 /** Todo lo que se levanta: lo del camino va a `m`; lo demás, al taller. */
 function levanta(m) {

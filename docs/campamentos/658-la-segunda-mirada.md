@@ -20,5 +20,13 @@ Se vio el 12 y el 26 de diciembre a las 20:00: el cartero tapaba entero al globe
 - **Por qué no había salido**: las medidas miraban la plaza sin el portal. `caras.mjs` y `movimiento.mjs` tienen ahora `--diciembre`.
 - **Queda igual que antes**: en la fogata de diciembre, el gorro del osezno tapa media cara a la panadera unos segundos; y al repartir la cosecha, la abuela le pasa por delante seis segundos (el límite es cinco).
 
+## Ningún rótulo pisa una cara
+- La cifra del segundo campamento caía en la cara de la gárgola de la entrada. La gárgola está ahora en la torre de la bandera, con su pila abajo.
+- El letrero de «Tú» tapaba a dos vecinos del segundo barrio, en todos los tamaños. Esquiva a los nueve del reino igual que a los osos de la cumbre (`montar.js: cajasOsos`), y si no cabe a los lados ni bajo sus pies, se corre un poco a la derecha (`rotulos-3d.js: sitioTu`). Vale también para la foto de «sin 3D».
+
+## Las casas angostas
+La ventana atravesaba la puerta de la esquina en la casita verde de detrás de la entrada, y en otra del caserío. La puerta se arrima a su esquina, la ventana es más chica y el farol cuelga encima de la puerta (`reino/casas.js`).
+
 ## Cómo se comprueba
+- `node tests/los_rotulos.mjs`: ninguna cifra ni el letrero de «Tú» encima de una cara del reino, en once tamaños y con dos saldos.
 - `node tests/plaza_sin_taparse.mjs`: cada media hora de siete días (un miércoles, un sábado, un domingo y cuatro de diciembre), en los dos mapas y desde las cuatro cámaras de la app. Mide cuánta cara queda detrás de otro o del portal, **en la pantalla**, y falla si pasa de un tercio más de seis segundos seguidos.
