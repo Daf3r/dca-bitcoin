@@ -85,9 +85,28 @@ const CAMINOS = [
 ];
 /** (542) Mientras hay circo, la pista queda en medio del prado: a la laguna se va, y se vuelve, por delante. */
 const CON_CIRCO = [...CAMINOS.filter(([a, b]) => a !== 'milpa' && b !== 'milpa'), ['prado', 'pesca', [4.4, 108], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]]];
-let circo = false;
+/** (684) Del 1 de diciembre al 6 de enero, donde el guía espera al cartero está el portal: en la siesta se corren a la izquierda, y de ahí se van por el callejón y no a través de él. */
+const CON_PORTAL = CAMINOS.filter(([a, b]) => a !== 'paquete' && b !== 'paquete');
+let circo = false, portal = false;
 /** Si estos días hay circo en el prado. */
 export const conCirco = (si = circo) => (circo = Boolean(si));
+/** Si en la plaza está el portal. */
+export function conPortal(si = portal) {
+  if (Boolean(si) !== portal) {
+    portal = Boolean(si);
+    const S = RATOS.siesta, { junto, antes } = SIESTA.portal;
+    Object.assign(S, portal ? { estan: { ...S.estan, guia: junto }, desde: { comen: { directo: true, estan: { ...S.estan, guia: antes } } }, cruce: { ...S.cruce, guia: 'siesta' }, sale: { ...S.sale, guia: [[-31.6, 102.8]] }, va: seCorre }
+      : { estan: { ...S.estan, guia: antes }, desde: { comen: { directo: true } }, cruce: { ...S.cruce, guia: 'paquete' }, sale: { ...S.sale, guia: [] }, va: undefined });
+  }
+  return portal;
+}
+/** Con el portal puesto, el guía llega a donde siempre, porque a esa hora la panadera sigue junto a la mesa; en cuanto se va, camina hasta su sitio. A quien abre la página en esos segundos (`abrio`) los vecinos ya le salen colocados, y él también. */
+function seCorre(q, c, dura, abrio) {
+  if (q !== 'guia') return null;
+  if (abrio >= 0 && abrio <= c) c = max(c, SIESTA.portal.hasta + 1);
+  const { junto: [x1, z1, r1], antes: [x0, z0, r0], desde, hasta } = SIESTA.portal, n = hasta - desde, k = (t) => paso(desde, hasta, t), D = hypot(x1 - x0, z1 - z0), w = k(c), va = ((k(c + 0.05) - k(c - 0.05)) / 0.1) * D, v = entre(desde - 0.5, desde + 0.7, hasta - 0.8, hasta + 0.6, c);
+  return { x: mezcla(x0, x1, w), z: mezcla(z0, z1, w), ry: mezcla(mezcla(r0, r1, w), atan2(x1 - x0, z1 - z0), v), anda: min(1, max(va / ((1.5 * D) / n), 0.6 * (entre(desde - 0.5, desde, desde, desde + 0.7, c) + entre(hasta - 0.8, hasta, hasta, hasta + 0.6, c)))), dist: w * D + v * 0.4 };
+}
 const mide = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
 /** El camino más corto de un sitio a otro, por los cruces. */
 function porCruces(de, a) {
@@ -96,7 +115,7 @@ function porCruces(de, a) {
     const k = [...faltan].filter((x) => listo[x]).sort((x, y) => listo[x][0] - listo[y][0])[0], [n, P] = listo[k];
     if (k === a) return P;
     faltan.delete(k);
-    for (const [x, y, ...via] of circo ? CON_CIRCO : CAMINOS) for (const [p, q, l] of [[x, y, via], [y, x, [...via].reverse()]]) {
+    for (const [x, y, ...via] of circo ? CON_CIRCO : portal ? CON_PORTAL : CAMINOS) for (const [p, q, l] of [[x, y, via], [y, x, [...via].reverse()]]) {
       if (p !== k) continue;
       const Q = [...P, ...l, CRUCES[q]], largo = n + mide([CRUCES[p], ...l, CRUCES[q]]);
       if (!listo[q] || largo < listo[q][0]) listo[q] = [largo, Q];
@@ -211,7 +230,7 @@ export const PASA = { toma: { en: [39, 30, 27], dedos: [0.75, 0.05, 0.65], palma
 /** La mesa de la plaza (tres-plaza.js): dónde va, lo que mide, a qué altura quedan la tabla y la banca. */
 export const MESA = { x: -33.7, z: 104.95, largo: 6.4, tabla: PISO + 1.24, asiento: PISO + 0.765 };
 /** (677) La siesta: la banca, a qué hora se sienta la abuela, contado desde que llegan, y dónde bailan los trompos. La abuela se levanta cuando el chiquitín ya se fue (tres-plaza.js). */
-export const SIESTA = { banca: [-38.7, 102.1], largo: 4.6, abuela: [-39.6, 103.5, 0.12], sienta: 70, trompos: [-33, 108.4] };
+export const SIESTA = { banca: [-38.7, 102.1], largo: 4.6, abuela: [-39.6, 103.5, 0.12], sienta: 70, trompos: [-33, 108.4], portal: { antes: [-25.4, 104.2, 0.3], junto: [-29.3, 103.8, 0.3], desde: 8.8, hasta: 12.4 } };
 /** El pan de la panadera: cada `PAN.cada` segundos les trae uno. `da`, cuándo se lo pasa al guía; `muerde`, los mordiscos. */
 export const PAN = { cada: 26, da: 5, pasa: 0.55, muerde: [7.4, 9, 10.6, 12.2] };
 export const delPan = (c, dura) => { const [w] = vuelta(c, PAN.cada, dura); return { w, recibe: w < 0 ? 0 : entre(PAN.da - 1.3, PAN.da - 0.4, PAN.da + 0.9, PAN.da + 1.6, w), come: w < 0 ? 0 : entre(PAN.da + 1, PAN.da + 1.9, 12.6, 13.4, w) }; };
@@ -383,7 +402,7 @@ export const RATOS = {
     talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], llega: 'comen', cruce: { camisita: 'siesta', chiquitin: 'siesta', guia: 'paquete' }, desde: { comen: { directo: true } },
     entra: { camisita: [[-37.5, 100.9], [-38.7, 102.8], [-38.3, 105.4]], chiquitin: [[-37.4, 100.9], [-38, 102.3]], guia: [[-29.4, 100.2], [-26.4, 99.9], [-25.2, 101.7]] },
     sale: { camisita: [[-35.4, 104.9]], chiquitin: [[-35.6, 103.9]], guia: [] },
-    estan: { camisita: [-35.5, 107.6, 0.75], chiquitin: [-37.55, 103.5, 0], guia: [-25.4, 104.2, 0.3] }, asiento: { chiquitin: [-37.95, MESA.asiento, SIESTA.banca[1]] }, brinca: 0.55,
+    estan: { camisita: [-35.5, 107.6, 0.75], chiquitin: [-37.55, 103.5, 0], guia: SIESTA.portal.antes }, asiento: { chiquitin: [-37.95, MESA.asiento, SIESTA.banca[1]] }, brinca: 0.55,
     /** El paquete viene con el cartero: en qué segundo se lo pasa, y cuánto antes de irse se lo devuelve. */
     paquete: { trae: 'cartero', toma: 24, deja: 5 },
     hace: {

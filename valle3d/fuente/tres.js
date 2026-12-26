@@ -8,7 +8,7 @@ import { TOMA as V } from './gestos.js';
 import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
-import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
@@ -64,7 +64,7 @@ export function tres({ alCambiar, viejos, vecino }) {
   G.name = 'hermanos';
   /** Dónde toca el chiquitín al guía cuando va a hombros, y cuánto se marca (osos.js: `pielTocada`). */
   const toca = { value: Array.from({ length: 10 }, () => new T.Vector4()) }, pega = { value: 0 };
-  let hoy = null, plan = null, c = null, antes = -99, seg = 0, mandan = false, moja = 0;
+  let hoy = null, plan = null, c = null, antes = -99, abre = 0, seg = 0, mandan = false, moja = 0; // `abre`: el segundo del día en que se abrió la página
 
   function levanta() {
     const m = new Modelo(), v = new Modelo(), suelta = (f, ...x) => { const n = new Modelo(); f(n, ...x); return arma(n); };
@@ -137,7 +137,8 @@ export function tres({ alCambiar, viejos, vecino }) {
         if (r.en) H.brazo = p.ry > 0 ? -1 : 1;
         p.ry += H.rumbo ?? 0;
         // Un rato en que se anda: dónde va y a qué paso lo dice el rato.
-        if (r.va) { const e = r.va(q, cc, g.dura); Object.assign(p, { x: e.x, z: e.z, y: pisoAbajo(e.x, e.z), ry: e.ry }); H.anda = e.anda; H.zanco = e.dist / (0.577 * L); }
+        const e = r.va?.(q, cc, g.dura, abre - g.c0);
+        if (e) { Object.assign(p, { x: e.x, z: e.z, y: pisoAbajo(e.x, e.z), ry: e.ry }); H.anda = e.anda; H.zanco = e.dist / (0.577 * L); }
         // Se voltea dando pasitos.
         if (h.rumbo !== undefined && !h.sienta) { const v = abs((hace(cc + 0.12).rumbo ?? 0) - (hace(cc - 0.12).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
         if (a) { const w = H.sienta ?? 0; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 && !h.acuesta ? 1 : 0); H.zanco = w * 1.5; }
@@ -307,6 +308,7 @@ export function tres({ alCambiar, viejos, vecino }) {
       if (!hoy) prestan();
       hoy = dia;
       conCirco(dia.circo);
+      conPortal(dia.portal);
       replantea(planTu, planLejos);
       if (todos.length) return false;
       levanta();
@@ -322,8 +324,9 @@ export function tres({ alCambiar, viejos, vecino }) {
       else if (mandan) for (const o of viejos()) o.obj.visible = false;
       if (!plan) return;
       const dt = max(0, t - antes), salta = deUna || t < antes - 0.5 || dt > 1;
-      antes = t;
       seg = ((s % 86400) + 86400) % 86400;
+      if (deUna || antes < -90) abre = seg;
+      antes = t;
       sigueATu(tu, sube, salta ? 0 : dt, salta);
       moja = salta ? Number(llueve) : tope(moja + (llueve ? dt : -dt) / 2.4);
       // La trampilla se abre para que pasen y se cierra sola.

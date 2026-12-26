@@ -82,7 +82,7 @@ export function galaDelDia(f) {
 /** (665) Lo que decide qué toca en la plaza además del turno: hay mapas con ratos suyos (valle3d/fuente/guiones-mundo.js). @param {string} f @param {number} h */
 export const delCalendario = (f, h) => ({ hoy: f, hora: h, escuela: window.libroCielo.escuela(f), gala: galaDelDia(f) });
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
-const MUNDO = globalThis.document?.documentElement.dataset.mundo ?? '';
+const MUNDO = globalThis.document?.documentElement?.dataset.mundo ?? '';
 /** (670, 684) Los tres hermanos andan por el valle de siempre y por el reino. En el mundo remendado todavía no. Con `?hermanos=0` se quedan en la cumbre, para comparar. */
 const ANDAN = typeof location !== 'undefined' && MUNDO !== 'remiendo' && new URLSearchParams(location.search).get('hermanos') !== '0';
 function arma(f, h, marcas, cumple = false, carta = 0) {
@@ -104,7 +104,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
     circo: circoDelDia(f, h), circense: semanaDelCirco(f), // (542) la carpa del prado, y cuánto lleva subida; esa semana entera, los animales se corren hacia el pueblo
     visita: visitaDelDia(f, h), // (543) quienes llegaron en el tren, y si está en el andén
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
-    ...(ellos && { hermanos: { f, ratos: ellos, circo: semanaDelCirco(f) } }),
+    ...(ellos && { hermanos: { f, ratos: ellos, circo: semanaDelCirco(f), portal: navidad } }),
   };
 }
 

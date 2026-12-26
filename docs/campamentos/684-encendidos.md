@@ -11,6 +11,7 @@ Andan solos en el valle de siempre y en el reino. En el mundo remendado todavía
 |---|---|
 | Cada escena del reino al principio, en medio y al final | Nadie encima, nadie flotando. Se corrigió la corona, que al ponérsela le pasaba por los ojos, y la toma de la ronda, que tenía una columna delante |
 | Los viajes de cuatro días y varias compras, en los dos mapas (`tests/los_tres_hermanos.mjs`, con `MUNDO=reino` para el otro) | Nadie se roza, nadie brinca y nadie aparece a la vista |
+| Que a nadie de la plaza le tapen la cara (`tests/plaza_sin_taparse.mjs`) | En diciembre el portal tapaba al guía y al cartero en la siesta: se corrieron ([677](677-la-siesta-de-los-tres.md), «En diciembre») |
 | El cartel, de 320 a 2560 px, acostado, con letra muy grande, en oscuro y con alto contraste | Cabe y no se desliza |
 
 **Falta**: medir los cuadros por segundo en un aparato con tarjeta gráfica y mirarlo en el iPhone. Aquí no hay.
