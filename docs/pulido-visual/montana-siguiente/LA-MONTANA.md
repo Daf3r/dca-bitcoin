@@ -1347,7 +1347,7 @@ Se abrió la app con este mapa en Nochebuena, el 14 de septiembre y Pascua, a 19
 - **El ahorro del bisel** se quita de aquí cuando el lote 21 lo tenga en `main`. El farol delante del músico y el cartero delante del globero los arregla la app para todos los mapas: aquí no se tocan.
 - **La sombra de la nuca** en el atardecer sale del lote 22: la ceiba toma la suya.
 - **La película del cine** enseña la montaña de siempre: aquí, el árbol (`cine.js: MONTE`).
-- **Las raíces de la fogata** se ponen donde estaba el tronco. Falta ver que ningún camino de los vecinos las cruce esa noche.
+- **Las raíces de la fogata** están vacías: que dos vecinos se sienten ahí. Se ponen donde estaba el tronco. Falta ver que ningún camino de los vecinos las cruce esa noche.
 - **Los caminos de los hermanos** y lo de sus fiestas, arriba, en su apartado.
 - **La capa en las paradas con lluvia**, igual que en los demás mapas.
 
