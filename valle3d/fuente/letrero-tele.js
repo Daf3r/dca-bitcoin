@@ -56,6 +56,9 @@ function letras(w, h, px = 120) {
     malla, escribe,
     /** Otra vez lo mismo: la letra de verdad acaba de bajar. */
     repite() { if (puesto) escribe(puesto); },
+    get dice() { return puesto?.map((q) => q[0]).join(' ') ?? ''; },
+    /** ¿Ya se lee, sin cambiar? */
+    get quieta() { return !pide && k1 === 1; },
     /** Se va, cambia y vuelve. `corre`: dónde queda esta vez. */
     pasa(partes, corre) { pide = { partes, corre }; },
     mueve(dt, deUna) {
@@ -117,7 +120,7 @@ export function letreroTele() {
   document.fonts?.load?.('720 40px Bricolage').then(() => { for (const q of [hora, precio, ...caras]) q.repite(); }, () => { /* se queda la de reserva */ });
 
   const luz = LAMPARAS[14];
-  let cara = 0, viro = -1, sigue = null, corrida = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', muda = false, fijo = '';
+  let cara = 0, viro = -1, sigue = null, corrida = 0, corre = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', muda = false, fijo = '';
   /** Lo planta en un claro: el pasto le crece al pie, según el suelo que haya. */
   function planta(k) {
     const [x, z] = CLAROS[k], y = min(...[-1, 0, 1].map((s) => altura(x + s * POSTE, z)));
@@ -127,11 +130,15 @@ export function letreroTele() {
     G.add((pie = alPie(x, z, y)));
   }
   const color = ([x, n]) => [x, TAM * (n ? 1 : 0.84), n ? 720 : 540, n ? TONO.cifra : TONO.palabra];
-  function voltea(partes) {
-    caras[1 - cara].escribe(partes.map(color));
-    const [x, y] = CORRE[corrida], q = caras[1 - cara].malla.position;
+  /** Lo escribe en esa cara, un poco corrido. */
+  function pon(i, partes, k = corrida) {
+    const [x, y] = CORRE[(corre = k)], q = caras[i].malla.position;
+    caras[i].escribe(partes.map(color));
     q.x = x * 1.4;
-    q.y = y * (cara ? 1 : -1) * 0.6;
+    q.y = y * (i ? -1 : 1) * 0.6;
+  }
+  function voltea(partes) {
+    pon(1 - cara, partes);
     cara = 1 - cara;
     viro = 0;
   }
@@ -141,6 +148,14 @@ export function letreroTele() {
     get en() { return quiere && brote > 0.99 ? { claro, x: en[0], y: en[1], z: en[2] } : null; },
     /** ¿Se lee en él? También mientras pasa de un claro a otro. */
     get puesto() { return Boolean(quiere && (brote > 0.99 || muda)); },
+    /** ¿Asoma del prado? También mientras brota o se hunde. */
+    get asoma() { return Boolean(quiere || brote); },
+    /** ¿Nada se mueve ni cambia en él? */
+    get quieto() { return viro < 0 && !mudanza && brote === quiere && hora.quieta && precio.quieta; },
+    /** Cuánto se corrió lo que dice la tabla: para que otro letrero lo escriba justo ahí (687). */
+    get corre() { return corre; },
+    /** Todo lo que se lee en él ahora, y cuánto se corrió: lo miran las pruebas. */
+    get dicho() { return [fijo, caras[cara].dice, corre].join(' | '); },
     /** ¿La tabla se está dando la vuelta? */
     get gira() { return viro >= 0; },
     /** De qué a qué esquina, en el mundo: para saber qué hay debajo. */
@@ -154,9 +169,9 @@ export function letreroTele() {
       hora.pasa([[h, TAM, 720, TONO.cifra], [sufijo, TAM * 0.7, 560, TONO.cifra]], sitio(alla ? DERECHA : IZQUIERDA));
       precio.pasa(['moneda', [usd, TAM, 720, TONO.cifra]], sitio(alla ? IZQUIERDA : DERECHA));
     },
-    /** Lo que se turna: cada parte, [texto, si es la cifra]. La tabla da la vuelta; con `deUna`, o si aún no se ve, se cambia en el sitio. */
-    dice(partes, deUna = false) {
-      if (deUna || !brote) { sigue = null; caras[cara].escribe(partes.map(color)); } else if (viro >= 0) sigue = partes; else voltea(partes);
+    /** Lo que se turna: cada parte, [texto, si es la cifra]. La tabla da la vuelta; con `deUna`, o si aún no se ve, se cambia en el sitio. `k`: cuánto se corre, si no es lo de ahora. */
+    dice(partes, deUna = false, k = corrida) {
+      if (deUna || !brote) { sigue = null; pon(cara, partes, k); } else if (viro >= 0) sigue = partes; else voltea(partes);
     },
     /** Lo saca del prado en ese claro, o lo guarda (sin nada). Si estaba en otro, se guarda y brota donde toca. */
     ve(k, deUna = false) {
