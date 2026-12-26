@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wi-todos-se-ven-en-la-plaza',
+    items: [
+      'En la plaza nadie le tapa la cara a nadie: cada quien tiene su sitio.',
+      'Al llegar a una meta, la ronda gira a un lado, se para y vuelve.',
+      'Con la lluvia, las gotas caen del borde de cada tejado y de cada toldo.',
+      'La rana del vado ya está encima de su piedra.',
+    ],
+  },
+  {
     id: '2026-12-wh-todo-se-mueve-mejor',
     items: [
       'Cada ventana sale de donde tocas y vuelve ahí, sin hacerte esperar.',

@@ -27,6 +27,7 @@ Para abrirse en rueda bajan antes la patita con la que saludan: si no, la panade
 - **Las gotas cuelgan de los aleros.** Había una lista de sitios de cuando las casas eran otras, y algunas quedaban en el aire. Ahora salen del borde de cada tejado y de cada toldo. (`detalles.js: BORDES`)
 - **Quien cuida el árbol riega de verdad** (solo en el reino): se acerca a una maceta con un retoño, inclina la regadera, cae el agua y mira el árbol. Antes regaba el aire.
 - **El teleférico lleva una torre** (solo en el reino): con dos, una quedaba delante de la muralla. Las cabinas pasan a 0.3 m de lo más cercano; en el de hoy, a 0.4.
+- **La rana del vado** estaba dentro de su piedra y solo se le veían los ojos. Ahora está encima. (`lago.js`)
 - **Una dirección rara no rompe nada**: `?mundo=constructor` abre el valle de siempre.
 
 ## Cómo se comprueba
