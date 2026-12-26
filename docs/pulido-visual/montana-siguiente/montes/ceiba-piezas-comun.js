@@ -19,6 +19,7 @@ const ceibaMate = (otro = {}) => mate(otro, {
     c *= mix(vec3(.60,.58,.80), vec3(1.14,1.09,1.01), smoothstep(-.45, .75, nm.x*.62 + nm.z*.42 + nm.y*.25))*mix(.62, 1., vDato.w);
     // Musgo: en lo que mira al cielo y al pie, en lenguas; la corteza se sigue viendo hasta el suelo.
     float mu = smoothstep(.44, .66, nm.y + (hf - .5)*.5)*smoothstep(50., 44., P.y); mu = max(mu, smoothstep(15.5, 11.5, P.y + (hn - .5)*7.)*(.5 + .5*hf)); mu = max(mu, smoothstep(.62, .74, ruido(vec2(a1.x*.7 + 3., P.y*.05)))*smoothstep(33., 18., P.y)*.55*(1. - ac));
+    float suelta = smoothstep(1.4, 1.8, vDato.y); mu *= mix(1., .42, suelta); c = mix(c, c*vec3(.80,.73,.68), suelta); // las raíces del prado, con poco musgo: si no, se pierden en la grama
     c = mix(c, mix(vec3(.105,.235,.060), vec3(.310,.450,.120), hf), mu);
     // Por dentro, madera viva: anillos de miel.
     float an = ruido(vec2(atan(P.x - 28.4, P.z - 3.6)*5., P.y*.09 + hn*.3)), ra = smoothstep(.40, .60, an); vec3 miel = mix(vec3(.470,.245,.105), vec3(.700,.430,.200), ra)*(.86 + .2*hf); miel = mix(miel, mix(vec3(.10,.22,.06), vec3(.27,.38,.10), hf), smoothstep(.55, .8, nm.y)*smoothstep(17., 13., P.y));
@@ -30,12 +31,13 @@ const ceibaMate = (otro = {}) => mate(otro, {
 });
 const VERDE = ['#1f5a3a', '#358248', '#58a551', '#a5cf67'].map((c) => new T.Color(c));
 /** El árbol, en una malla; y sus hojas sueltas, que le hacen el borde a la copa, en otra. */
-function arbol(G, { quieta, caja, luz = () => 1, esDentro = () => 0, acostada, racimos = 2600 }) {
+function arbol(G, { quieta, caja, luz = () => 1, esDentro = () => 0, acostada, racimos = 2600, echa = [] }) {
   const q = cuaja(conRepisa(cuerpo, { quieta, medio: 1.6, grueso: 1.5 }), caja, 0.86), hoja = [], k = new T.Color();
-  const o = mallaCon(q, (x, y, z) => { const h = hojas(x, y, z) < madera(x, y, z) ? 1 : 0; hoja.push(h); return [h, acostada(x, y, z), h ? 0 : esDentro(x, y, z), luz(x, y, z)]; }, ceibaMate());
+  const o = mallaCon(q, (x, y, z) => { const h = hojas(x, y, z) < madera(x, y, z) ? 1 : 0; hoja.push(h); return [h, acostada(x, y, z), h ? 0 : esDentro(x, y, z), luz(x, y, z)]; }, ceibaMate(), echa);
   const C = o.geometry.attributes.color.array, { P, N } = q; // la copa, más clara arriba que por debajo
   const verde = (i, sube = 0) => { const u = tope(N[i + 1] * 0.55 + 0.42 + sube + (ruido(P[i] * 0.4, P[i + 2] * 0.4 + P[i + 1] * 0.3) - 0.5) * 0.3); return k.copy(VERDE[0]).lerp(VERDE[1], paso(0, 0.38, u)).lerp(VERDE[2], paso(0.34, 0.74, u)).lerp(VERDE[3], paso(0.8, 1.1, u) * 0.8); };
   hoja.forEach((h, i) => { if (h) verde(i * 3).toArray(C, i * 3); }); G.add(o);
+  if (!hoja.some(Boolean)) return; // la copa va aparte (ceiba-copa.js)
   const az = semilla(19), p = [], n = [], c = [], d = [], ix = [], suyas = hoja.map((h, i) => [h, i]).filter(([h, i]) => h && N[i * 3 + 2] > -0.45).map(([, i]) => i * 3), u = new T.Vector3(), v = new T.Vector3(), w = new T.Vector3(), nn = new T.Vector3(), dir = new T.Vector3(), ojo = new T.Vector3();
   for (let t = 0; t < racimos && suyas.length; t++) {
     const i = suyas[Math.floor(az() * suyas.length)], x = P[i], y = P[i + 1], z = P[i + 2]; nn.set(N[i], N[i + 1], N[i + 2]); ojo.set(-x, 24 - y, 220 - z).normalize();

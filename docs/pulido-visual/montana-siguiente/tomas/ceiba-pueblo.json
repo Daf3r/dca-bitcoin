@@ -1,0 +1,433 @@
+[
+ {
+  "nombre": "dia",
+  "an": 1920,
+  "al": 1080,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "tel",
+  "an": 780,
+  "al": 1688,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "cerca",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    24,
+    33,
+    112
+   ],
+   "o": [
+    24,
+    33.5,
+    0
+   ],
+   "fov": 36
+  }
+ },
+ {
+  "nombre": "casa",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    -13,
+    28,
+    44
+   ],
+   "o": [
+    -13,
+    24.5,
+    3
+   ],
+   "fov": 26
+  }
+ },
+ {
+  "nombre": "hueco",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    27,
+    26,
+    62
+   ],
+   "o": [
+    27,
+    27,
+    0
+   ],
+   "fov": 34
+  }
+ },
+ {
+  "nombre": "prado",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    2,
+    19,
+    112
+   ],
+   "o": [
+    14,
+    12.5,
+    40
+   ],
+   "fov": 34
+  }
+ },
+ {
+  "nombre": "plaza",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    -38,
+    8.5,
+    134
+   ],
+   "o": [
+    -37,
+    4.8,
+    108
+   ],
+   "fov": 40
+  }
+ },
+ {
+  "nombre": "telar",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    -20,
+    9,
+    96
+   ],
+   "o": [
+    -26,
+    5,
+    78
+   ],
+   "fov": 40
+  }
+ },
+ {
+  "nombre": "noche",
+  "an": 1920,
+  "al": 1080,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "tel-noche",
+  "an": 780,
+  "al": 1688,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "cerca-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    24,
+    33,
+    112
+   ],
+   "o": [
+    24,
+    33.5,
+    0
+   ],
+   "fov": 36
+  }
+ },
+ {
+  "nombre": "casa-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    -13,
+    28,
+    44
+   ],
+   "o": [
+    -13,
+    24.5,
+    3
+   ],
+   "fov": 26
+  }
+ },
+ {
+  "nombre": "hueco-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    27,
+    26,
+    62
+   ],
+   "o": [
+    27,
+    27,
+    0
+   ],
+   "fov": 34
+  }
+ },
+ {
+  "nombre": "prado-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    2,
+    19,
+    112
+   ],
+   "o": [
+    14,
+    12.5,
+    40
+   ],
+   "fov": 34
+  }
+ },
+ {
+  "nombre": "plaza-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    -38,
+    8.5,
+    134
+   ],
+   "o": [
+    -37,
+    4.8,
+    108
+   ],
+   "fov": 40
+  }
+ },
+ {
+  "nombre": "telar-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    -20,
+    9,
+    96
+   ],
+   "o": [
+    -26,
+    5,
+    78
+   ],
+   "fov": 40
+  }
+ },
+ {
+  "nombre": "hila",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    17,
+    38,
+    28
+   ],
+   "o": [
+    15.4,
+    37.2,
+    6
+   ],
+   "fov": 26
+  }
+ },
+ {
+  "nombre": "patio",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    -41,
+    5.2,
+    131
+   ],
+   "o": [
+    -42,
+    1.4,
+    117
+   ],
+   "fov": 34
+  }
+ },
+ {
+  "nombre": "escuela",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "p": [
+    10,
+    16,
+    104
+   ],
+   "o": [
+    14,
+    12,
+    74
+   ],
+   "fov": 36
+  }
+ }
+]

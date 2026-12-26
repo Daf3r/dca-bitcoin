@@ -1,7 +1,7 @@
 // ── La ceiba que es la montaña: lo común de sus composiciones. Se cose en terreno.js, detrás de cuerpo-comun.js y delante de FORMA. ──
 /** Una gamba: la raíz en tabla. Sale alta y delgada del tronco y baja en curva hasta meterse en el prado. `a`, hacia dónde (0, a quien mira; más, a la derecha). Su lomo se camina. */
-const gamba = (cx, cz, a, { L, alto, base = 11, ancho = 1.5, cae = 1.8, tuerce = 1, s = 1 }) => {
-  const sa = Math.sin(a), ca = Math.cos(a), lado = (u) => tuerce * (Math.sin(u * 0.13 + s) * 1.6 + Math.sin(u * 0.29 + s * 2.3) * 0.7) * tope((u - 8) / 14), alza = (u) => mezcla(base, alto, (1 - tope(u / L)) ** cae);
+const gamba = (cx, cz, a, { L, alto, base = 11, ancho = 1.5, cae = 1.8, tuerce = 1, s = 1, hunde = 0 }) => {
+  const sa = Math.sin(a), ca = Math.cos(a), lado = (u) => tuerce * (Math.sin(u * 0.13 + s) * 1.6 + Math.sin(u * 0.29 + s * 2.3) * 0.7) * tope((u - 8) / 14), alza = (u) => mezcla(base, alto, (1 - tope(u / L)) ** cae) - hunde * tope((u - L * 0.74) / (L * 0.26 + 5)) ** 2; // `hunde`: cuánto se mete en la tierra al final
   const f = (x, y, z) => {
     const dx = x - cx, dz = z - cz, u = dx * sa + dz * ca; if (u < -3 || u > L + 7) return 20;
     const w = Math.abs(dx * ca - dz * sa - lado(u)), t = tope(u / L), y1 = alza(u), g = w - ancho * (1 + 0.35 * t) - Math.max(0, y1 - y) * 0.13 + Math.max(0, u - L) * 0.6, h = (y - y1) * 0.66;

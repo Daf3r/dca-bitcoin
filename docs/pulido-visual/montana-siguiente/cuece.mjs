@@ -59,6 +59,6 @@ function aprieta({ P, N, I: ix }, eps, [fino, gira], k) {
   return `~${b.toString('base64')}`;
 }
 /** Cada malla: cuántos pasos por metro y en cuántos pasos va la normal. De lejos, cuatro centímetros no se ven; la cara se mira de cerca. */
-const APRETADAS = { 'remiendo-a': [[24, 31, 0.22], [48, 31, 0.08], [96, 63, 0.05], [48, 40, 0.06], [48, 40, 0.06]] };
+const APRETADAS = { 'remiendo-a': [[24, 31, 0.22], [48, 31, 0.08], [96, 63, 0.05], [48, 40, 0.06], [48, 40, 0.06]], 'ceiba-a': [[24, 31, 0.11]] };
 const l = [...q.map((x, k) => (APRETADAS[n] ? aprieta : guarda)(x, APRETADAS[n] && !aparta ? APRETADAS[n][k][2] : Number(aparta || 0.16) * Math.min(1, x.h / q[0].h), APRETADAS[n]?.[k] ?? 128, k)), ...vecinos.map((x) => guarda(x, Number(gente), 8))];
 await writeFile(new URL(`./montes/${n}.cocido`, import.meta.url), `${huellaDe(n)}\n${l.join(' ')}`);
