@@ -54,15 +54,6 @@ const velero = (m, v, ha, p, o, C, tela) => { varado(m, v, p, o, () => {
   farolDeBarco(m, v, ha, -2.9, 0.62, 0, 0.8, 1.5);
 }); agarra(m, p[0], p[1], { L: 6.2, B: 1.5, ry: o.ry, n: 9, s: 0.6, de: 3 + p[0] }); };
 const bote = (m, v, p, o, C) => { varado(m, v, p, o, () => { casco(m, { L: 4.2, B: 0.95, H: 0.8, sube: 0.45, C, n: 10, k: 4 }); for (const x of [-0.9, 0.5]) m.caja(0.32, 0.08, 1.6, PALO[1], { x, y: -0.12 }); m.tubo([[-1.4, 0.1, -0.6], [1.7, 0.25, 0.8]], 0.05, PALO[1], { n: 4, tramos: 1 }); }); agarra(m, p[0], p[1], { L: 4, B: 1.1, ry: o.ry, n: 7, s: 0.42, de: 5 + p[1] }); };
-/** La baranda de cabo a los dos lados y, donde el camino va en el aire, los pilotes que lo cargan hasta el hielo. */
-function pasarela(m) {
-  const N = camino.length, cada = 3, tope_ = 0.86;
-  for (const l of [-1, 1]) { let antes = null;
-    for (let i = 4; i < N - 3; i += cada) { const c = camino[i], d = orilla(i, l) + 0.06, x = c.p.x + c.w.x * d * l, z = c.p.z + c.w.z * d * l, y = c.p.y + c.k * d * l, s = Math.min(altura(x, z), y) - 0.45;
-      m.tubo([[x, s, z], [x, y + tope_, z]], 0.095, PALO[c.p.y > 15 ? 0 : 1], { n: 5, tramos: 1 }).esfera(0.13, CAL[0], { x, y: y + tope_, z, n: 6 });
-      if (antes) { const q = [x, y + tope_ - 0.1, z], me = [mezcla(antes[0], q[0], 0.5), mezcla(antes[1], q[1], 0.5) - 0.2, mezcla(antes[2], q[2], 0.5)]; m.tubo([antes, me, q], 0.045, SOGA, { n: 4, tramos: 4, tapas: false }); }
-      antes = [x, y + tope_ - 0.1, z]; } }
-}
 function llegada(m, v, ha, b, o) {
   llegadaDeOla(m, v, ha, b, o);
   pesquero(m, v, ha, rellanos.cabana); barcoFaro(m, v, ha, rellanos.torre);

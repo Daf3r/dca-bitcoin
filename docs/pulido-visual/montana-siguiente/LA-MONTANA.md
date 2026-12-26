@@ -1978,3 +1978,32 @@ Suben en las mismas seis partes de hoy, y se ven terminando en su mundo desde la
 - **Lo que le critico**: con todo hecho, la calle es muy llena y muy de colores; de noche se ve mejor que de día. La torre de la ciudad es la casa más alta de la calle y compite con el reloj de la plaza. El palomar, de lejos, puede parecer otro castillito.
 - **Los vecinos entre las casas**, un día entero segundo a segundo (`caras-calle.mjs`, a 1920 y a 390, con 16, 12 y 8 llegadas): **a nadie se le tapa la cara ni parece parado sobre otro.** Para eso hubo que mover a dos y achicar dos adornos: la torre de la ciudad le tapaba la cara a un gemelo cuatro horas al día (`vecindad.js`: los dos se juntan frente a su casa, en -37.8 y -35.7) y el techo de los caballitos, a la florista en el teléfono (medio paso a la derecha); la concha del resbaladero y las nubes de los caballitos son más chicas.
 - **La descarga**, comprimida: la ficha suma 119 KB sobre los 671 de hoy; las paradas y los hitos, 21 más; los campamentos, 3; la calle y las obras, 12. **Todo junto son 155 de más. Para volver a 120**, tres módulos se piden aparte, cuando tocan: la orilla con sus paradas (30 KB, al abrirla), las fiestas (4) y las obras (4.5, con la primera). La portada quedaría en unos 116 de más: es una resta de lo que pesa cada archivo, falta medirlo ya partido.
+
+## 20. La ola: dos composiciones para escoger
+
+**Bocetos. Nada de esto está en la app.** Solo la portada de día, de noche y en el teléfono; lo demás se hace con la que escoja el dueño. Lámina: `pagina/img/ola-dos.webp`. Se sacan con `node bocetos.mjs postales m-ola-a tomas/ola.json /tmp/x` (o `m-ola-b`).
+
+La idea de las dos: un puerto que se heló en plena tormenta y donde la gente se quedó a vivir. La forma de la ola no cambió; solo se angostó la cornisa de nieve, que queda por dentro. Comparado con `NEGRO=1`, lo que cambia en el contorno son los barcos, las casas y los postes.
+
+| | A · La flota detenida | B · El puerto bajo la ola |
+|---|---|---|
+| El suelo | El mar entero, helado en placas | Costa de brezo y musgo; solo la ola está helada |
+| El pueblo | Cascos volteados con ojos de buey y quilla de latón, plaza de tablones | Casas de tabla roja, mostaza y azul, de techo empinado |
+| El lomo | Remolcador, dos veleros, botes y boyas a distintas alturas | Cuatro casas sobre pilotes, con ropa tendida |
+| Bajo el labio | Vacío | Un barco grande en su cuna, con gente adentro, y tres casas subidas a la pared |
+| 100 mil | La barca de pesca, en su muelle | La popa de un navío, con dos hileras de ventanas |
+| 1 millón | El barco faro, ladeado | El palo mayor de un barco hundido en el hielo; la cofa es una casita |
+| 10 millones | El barco de la cresta | El mismo |
+| Día | 233 llamadas, 2.97 M | 233 llamadas, 3.36 M |
+| Noche | 237 llamadas, 2.80 M | 237 llamadas, 3.19 M |
+| Teléfono | 203 llamadas, 2.54 M | 201 llamadas, 2.84 M |
+| Descarga | 19.6 KB más que la de hoy | 19.8 KB más |
+
+Topes: 320 llamadas, 3.6 M y 120 KB. Las dos llevan la ballena y los peces dentro del hielo, y la aurora de noche.
+
+- **Lo que le critico a la A**: es la más rara y la que menos se parece a otro mapa, pero es fría. En diciembre se confunde con la nevada. La milpa, las flores y las golondrinas quedan sobre hielo, así que habría que inventarle una versión a cada una. El hueco de la ola sigue vacío.
+- **Lo que le critico a la B**: el pueblo es más conocido que el de cascos. Las patas de las casas del lomo todavía son altas. El barco y sus casas le quitan algo de protagonismo al hueco. Le quedan 0.24 M de margen para las fiestas y las paradas.
+- **En las dos**: el rótulo de los 100 mil cae encima de su barco, faltan los faroles dentro del hielo y el camino es del mismo color.
+- **Recomiendo la B**, porque es la más acogedora y porque el año entero cabe en ella. De la A le pasaría dos cosas: el remolcador medio hundido en el lomo y una o dos casas de casco volteado.
+- **Un faro inclinado no**: sería el segundo del valle. En la A es un barco faro; en la B, la cofa encendida.
+- **Sin probar**: en un teléfono o una tele reales, en movimiento ni por los doce lados.

@@ -86,3 +86,12 @@ function muelle(m, x, y, z, w, d, { ry = 0, baranda = false } = {}) {
   const c = Math.cos(ry), e = Math.sin(ry), k = Math.max(1, Math.round(w / 2.6));
   for (let i = 0; i <= k; i++) for (const s of [-1, 1]) { const u = (i / k - 0.5) * (w - 0.4), q = s * (d / 2 - 0.25), px = x + u * c + q * e, pz = z - u * e + q * c, b = Math.min(altura(px, pz), y) - 0.5; m.cil(0.16, 0.14, y - b + (baranda && s > 0 ? 1 : 0.25), PALO, { x: px, y: (y + b) / 2 + (baranda && s > 0 ? 0.5 : 0.12), z: pz, n: 6 }); }
 }
+/** La baranda de cabo a los dos lados y, donde el camino va en el aire, los pilotes que lo cargan hasta el hielo. */
+function pasarela(m, { poste = PALO, cabeza = CAL[0], soga = SOGA } = {}) {
+  const N = camino.length, cada = 3, tope_ = 0.86;
+  for (const l of [-1, 1]) { let antes = null;
+    for (let i = 4; i < N - 3; i += cada) { const c = camino[i], d = orilla(i, l) + 0.06, x = c.p.x + c.w.x * d * l, z = c.p.z + c.w.z * d * l, y = c.p.y + c.k * d * l, s = Math.min(altura(x, z), y) - 0.45;
+      m.tubo([[x, s, z], [x, y + tope_, z]], 0.095, poste[c.p.y > 15 ? 0 : 1], { n: 5, tramos: 1 }).esfera(0.13, cabeza, { x, y: y + tope_, z, n: 6 });
+      if (antes) { const q = [x, y + tope_ - 0.1, z], me = [mezcla(antes[0], q[0], 0.5), mezcla(antes[1], q[1], 0.5) - 0.2, mezcla(antes[2], q[2], 0.5)]; m.tubo([antes, me, q], 0.045, soga, { n: 4, tramos: 4, tapas: false }); }
+      antes = [x, y + tope_ - 0.1, z]; } }
+}
