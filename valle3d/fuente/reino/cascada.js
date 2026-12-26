@@ -10,7 +10,7 @@ import { mezcla, paso, semilla } from './util.js';
  * y sale por el arco de la muralla, que está a `SALE_AGUA` grados. Cada caída: [de, a, medio ancho arriba y abajo]. */
 export const SALE_AGUA = 64;
 const PUERTA = (() => { const [x, z] = en(0, SALE_AGUA, 0.2), [a, b] = en(0, SALE_AGUA, -1), L = Math.hypot(a - x, b - z), u = (a - x) / L, w = (b - z) / L; return { x, z, y: PENAS[0].piso(x), ry: Math.atan2(u, w), en: (d, y) => [x + u * d, y, z + w * d] }; })();
-const CAIDAS = [[[42.4, 32.4, -4], [42.1, 26.5, 1.2], 1.5, 1.75], [[40.3, 26.45, 4], [39.9, 21.5, 7.7], 1.15, 1.3], [[35.2, 19.6, 13.7], [35.6, 16.6, 15.7], 0.95, 1.1], [PUERTA.en(-0.5, 14.9), PUERTA.en(1.9, 12.85), 1.3, 1.5]];
+const CAIDAS = [[[42.4, 32.4, -4], [42.1, 26.5, 1.2], 1.5, 1.75], [[40.3, 26.45, 4], [39.9, 21.3, 6.3], 1.15, 1.2], [[35.2, 19.6, 13.7], [35.6, 16.6, 15.7], 0.95, 1.1], [PUERTA.en(-0.5, 14.9), PUERTA.en(1.9, 12.85), 1.3, 1.5]];
 /** Las pozas: dónde, medio ancho y medio hondo. */
 const POZAS = [[41.2, 26.5, 2.6, 1.9, 1.8], [35.8, 16.62, 16.7, 1.75, 1.15], [...PUERTA.en(2.6, 12.82), 2.2, 1.5]];
 /** Lo que labraron para el agua: el brocal de cada poza y el pretil donde pasa por debajo de la subida. */

@@ -10,6 +10,8 @@ const LUGARES = {
   pinar: { base: [72, 2.4, 76], ry: -0.45, t: 4, tala: [[62, 95, 9]] },
   estacion: { base: [-98, 2.2, 62], ry: -0.3, t: 62 },
 };
+// (656) En el reino, el del mirador caería entre la escuela y las ruinas: se asienta más arriba, en el prado que da a la cascada.
+if (process.env.MUNDO === 'reino') LUGARES.mirador = { base: [17.6, 13.9, 62.1], ry: 1.36, t: 4, tala: [[34, 66, 9], [27, 64, 8]] };
 /** El paisaje solo, para elegir el lugar en el editor. */
 const VISTAS = {
   mirador: { p: [14, 17, 70], o: [-40, 2, 48], fov: 40, t: 4 }, lago: { p: [36, 9, 126], o: [34, 1.5, 98], fov: 36, t: 4 },

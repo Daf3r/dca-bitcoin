@@ -7,6 +7,7 @@
 // otra con sus luces, con el nombre `<nombre>-<hora>[-navidad]`.
 // Con `tren: 'solo'` sale nada más el tren, y con `tren: 'sin'`, todo lo demás: en el libro va en su propia lámina, detrás del puente (604).
 // `pie` es lo que tapa la barra de abajo en la app: el encuadre se hace con lo de encima y el prado sigue por detrás.
+// Con `CARAS=1` dice además a quién le tapa la cara algo en cada foto, y cuánto: otro oso, el portal, un farol (656). Lo transparente, como las chispas, no cuenta: eso se mira.
 // O { todo, con: [actores], luces }: el cuadro entero con solo esos actores y las luces a la fuerza; de la diferencia sale cada capa con su
 // sombra (capas.py). Una lámina puede llevar su propia cámara (`p`, `o`, `fov`), también contada desde el centro del valle (`suelta`).
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -228,6 +229,38 @@ window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {
   cam.updateProjectionMatrix();
   return laminas;
 };
+/** (656) A quién se le tapa la cara en la foto que se acaba de tomar: [quién, cuánto, qué lo tapa]. Como caras.mjs, pero desde la cámara de la foto y con todo lo sólido de la escena. */
+const CARA = []; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 2; j++) { const g = i * 0.24, e = j * 0.21; CARA.push(new T.Vector3(30 * Math.sin(g) * Math.cos(e), 22 + 26.5 * Math.sin(e), 1 + 28 * Math.cos(g) * Math.cos(e))); }
+window.caras = (de) => {
+  const { e, r } = armado, cam = armado.cam.clone(), AL = Math.round(1200 / cam.aspect), RT = new T.WebGLRenderTarget(1200, AL), pix = new Uint8Array(1200 * AL * 4), q = new T.Vector3(), quita = [], sale = [];
+  const suyos = puestosDe.map((o) => [...hechos].find(([, x]) => x.obj === o)).filter(Boolean).map(([k, x]) => ({ quien: k, huesos: x.huesos, obj: x.obj })), osos = [...armado.osos.todos.filter((o) => o.obj.visible && o.obj.parent?.visible !== false), ...suyos].map((o) => {
+    const m = o.huesos[2].matrixWorld; return { quien: o.quien, m, k: new T.Vector3().setFromMatrixScale(m).x * 100, centro: new T.Vector3(0, 22, 1).applyMatrix4(m), frente: new T.Vector3(0, 0, 1).transformDirection(m) };
+  });
+  e.traverseVisible((o) => { const m = [o.material].flat()[0]; if (m && (m.transparent || m.blending === T.AdditiveBlending || o.isPoints || o.isSprite || o.isLine)) quita.push(o); });
+  for (const o of quita) o.visible = false;
+  const antes = [e.background, e.fog, r.getClearColor(new T.Color()), r.getClearAlpha(), r.shadowMap.autoUpdate], hondo = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide });
+  e.background = null; e.fog = null; e.overrideMaterial = hondo; r.shadowMap.autoUpdate = false; r.setClearColor('#ffffff', 1);
+  r.setRenderTarget(RT); r.clear(); r.render(e, cam); r.readRenderTargetPixels(RT, 0, 0, 1200, AL, pix); r.setRenderTarget(null);
+  e.overrideMaterial = null; [e.background, e.fog] = antes; r.setClearColor(antes[2], antes[3]); r.shadowMap.autoUpdate = antes[4];
+  for (const o of quita) o.visible = true;
+  for (const x of osos) {
+    const alla = cam.position.clone().sub(x.centro), lejos = alla.length(), ancho = (60 * x.k * 0.01) / lejos / (2 * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect);
+    if (alla.normalize().dot(x.frente) < 0.3 || ancho < 0.012) continue; // de espaldas, o más chico que un botón
+    let n = 0, tapan = 0, delante = 0;
+    for (const c of CARA) {
+      q.copy(c).applyMatrix4(x.m); const suyo = -q.clone().applyMatrix4(cam.matrixWorldInverse).z; q.project(cam);
+      const i = (Math.round((q.y * 0.5 + 0.5) * AL) * 1200 + Math.round((q.x * 0.5 + 0.5) * 1200)) * 4; if (Math.abs(q.x) >= 0.999 || Math.abs(q.y) >= 0.999 || Math.abs(q.z) > 1) continue;
+      n++; const z = (pix[i] / 255) * (255 / 256) + (pix[i + 1] / 255) * (255 / 65536) + (pix[i + 2] / 255) * (255 / 16777216), d = (cam.near * cam.far) / (cam.far - z * (cam.far - cam.near));
+      if (d < suyo - 0.24 * x.k) { tapan++; delante += d; }
+    }
+    if (!n || tapan / n < de) continue;
+    // El oso más pegado a la línea que va de la cámara a su cara, si está a la distancia de lo que la tapa.
+    const rayo = new T.Ray(cam.position.clone(), x.centro.clone().sub(cam.position).normalize()), otro = osos.filter((y) => y !== x && Math.abs(y.centro.distanceTo(cam.position) - delante / tapan) < 1.1 * y.k && rayo.distanceToPoint(y.centro) < y.k).sort((y, u) => rayo.distanceToPoint(y.centro) - rayo.distanceToPoint(u.centro))[0];
+    sale.push([x.quien, tapan / n, otro?.quien ?? 'algo a ' + Math.round(lejos - delante / tapan) + ' m delante']);
+  }
+  RT.dispose(); hondo.dispose();
+  return sale;
+};
 window.donde = (k) => v.donde(k);
 window.listo = true;`;
 const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(aqui, 'fuente') }, write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'warning' });
@@ -251,6 +284,7 @@ try {
     const url = await p.evaluate((q) => window.toma(q), foto), guarda = (n, u) => writeFile(resolve(carpeta, `${n}.png`), Buffer.from(u.split(',')[1], 'base64'));
     if (Array.isArray(url)) for (const [i, u] of url.entries()) await guarda(`${nombre}-${i}`, u);
     else await guarda(nombre, url);
+    if (process.env.CARAS) for (const [quien, cuanto, que] of await p.evaluate((x) => window.caras(x), Number(process.env.CARAS) < 1 ? Number(process.env.CARAS) : 0.2)) console.log(`  ${nombre}: a ${quien} le tapa el ${Math.round(cuanto * 100)} % de la cara ${que}`);
     if (traza) await writeFile(resolve(carpeta, `${nombre}.json`), JSON.stringify(await p.evaluate(([a, m, f]) => window.traza(a, m, f), [traza, [an, al], foto])));
     if (plano) await writeFile(resolve(carpeta, `${nombre}-plano.json`), JSON.stringify(await p.evaluate((a) => window.plano(a), [an, al])));
   }

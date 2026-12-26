@@ -1,5 +1,5 @@
 // (656) Cada cosa en su sitio, medido en las mallas de verdad, con el valle entero armado y sin pintar un píxel. En todos los mapas, el gato escondido se sienta encima
-// de las cosas y no dentro: sus trece sitios y los brincos con que baja. Y en el reino y en el mundo remendado, ninguna pieza queda en el aire ni ningún árbol metido en una pared (659, 663). Armar el mapa otra vez en la misma página da el mismo (656). Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
+// de las cosas y no dentro: sus trece sitios y los brincos con que baja; y nada cruza el camino a la altura de «Tú», que lo pisa por encima. En el reino y en el mundo remendado, ninguna pieza queda en el aire ni ningún árbol metido en una pared (659, 663). Armar el mapa otra vez en la misma página da el mismo (656). Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { sinTarjeta } from './sin_tarjeta.mjs';
@@ -10,7 +10,8 @@ const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { conso
 const entrada = `import * as T from 'three';
 import { montar } from './montar.js';
 import { brincosDe } from './escondite.js';
-import { altura } from './terreno.js';
+import { PISA } from './mundo.js';
+import { altura, enLargo, largos } from './terreno.js';
 import { ESCONDITES } from '../../app/static/gato.js';
 let e;
 const mete = T.Object3D.prototype.add; T.Object3D.prototype.add = function (...a) { if (this.isScene) e ??= this; return mete.apply(this, a); };
@@ -67,6 +68,44 @@ window.metidos = () => {
   }
   return { mirados, sale };
 };
+/** El camino, cada 25 cm y a cinco anchos: qué lo cruza entre un metro y tres sobre él, que es donde va el cuerpo de «Tú», y cuánto queda su pie sobre lo que pisa. Sin osos, sin lo que se transparenta y sin
+ * el rastrillo de la puerta del reino, que se recoge cuando él llega. */
+window.camino = () => {
+  const L = largos.at(-1), puntos = [], celdas = new Map(), t = [new T.Vector3(), new T.Vector3(), new T.Vector3()], M = new T.Matrix4();
+  for (let s = 0; s < L; s += 0.25) {
+    const { p } = enLargo(s), a = enLargo(Math.max(0, s - 0.3)).p, b = enLargo(Math.min(L, s + 0.3)).p, d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    for (const l of [-0.6, -0.3, 0, 0.3, 0.6]) {
+      const r = { s, x: p.x - ((b.z - a.z) / d) * l, y: p.y, z: p.z + ((b.x - a.x) / d) * l, piso: -9, topa: 9 }, k = Math.floor(r.x) + ',' + Math.floor(r.z);
+      puntos.push(r); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(r);
+    }
+  }
+  const mira = (o, m) => {
+    const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, dato = o.geometry.attributes.dato;
+    for (let i = 0; i < n; i += 3) {
+      if (dato && Math.abs(dato.getX(ix ? ix.getX(i) : i) - 7) < 0.1) continue;
+      for (let k = 0; k < 3; k++) t[k].fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(m);
+      const [A, B, C] = t, D = (B.z - C.z) * (A.x - C.x) + (C.x - B.x) * (A.z - C.z);
+      if (Math.min(A.y, B.y, C.y) > 70 || Math.abs(D) < 1e-9) continue;
+      for (let x = Math.floor(Math.min(A.x, B.x, C.x)); x <= Math.max(A.x, B.x, C.x); x++) for (let z = Math.floor(Math.min(A.z, B.z, C.z)); z <= Math.max(A.z, B.z, C.z); z++) for (const r of celdas.get(x + ',' + z) ?? []) {
+        const a = ((B.z - C.z) * (r.x - C.x) + (C.x - B.x) * (r.z - C.z)) / D, b = ((C.z - A.z) * (r.x - C.x) + (A.x - C.x) * (r.z - C.z)) / D; if (a < 0 || b < 0 || a + b > 1) continue;
+        const y = a * A.y + b * B.y + (1 - a - b) * C.y - r.y;
+        if (y > 1 && y < 3) r.topa = Math.min(r.topa, y); else if (y < 0.7) r.piso = Math.max(r.piso, y);
+      }
+    }
+  };
+  e.traverseVisible((o) => {
+    if (!o.isMesh || o.isSkinnedMesh || [o.material].flat()[0].transparent) return;
+    for (let p = o; p; p = p.parent) if (p.userData?.oso || p.name === 'escondido') return;
+    if (!o.isInstancedMesh) mira(o, o.matrixWorld);
+    else for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); if (Math.abs(M.determinant()) > 1e-6) mira(o, M.premultiply(o.matrixWorld)); }
+  });
+  // Una baranda o un cristal que asoma por la orilla (uno de los cinco anchos) no estorba, y los tres últimos metros ya son el suelo de la cumbre.
+  const cruza = new Map(); for (let i = 0; i < puntos.length - 60; i += 5) { const y = puntos.slice(i, i + 5).map((r) => r.topa).sort((a, b) => a - b), k = Math.round(puntos[i].s); if (y[1] < 9) cruza.set(k, Math.min(cruza.get(k) ?? 9, y[0])); }
+  // Entre dos tablas no hay piso: cuenta lo más alto de un paso. Y de los cinco anchos, el de en medio.
+  const hundido = []; let pasos = 0;
+  for (let i = 0; i + 15 <= puntos.length; i += 15) { const f = puntos.slice(i, i + 15), piso = [0, 1, 2, 3, 4].map((k) => Math.max(f[k].piso, f[k + 5].piso, f[k + 10].piso)).sort((a, b) => a - b)[2]; pasos++; if (0.22 + PISA(f[5].s) < piso - 0.08) hundido.push(f[5].s); }
+  return { largo: Math.round(L), cruza: [...cruza], hundido: hundido.length / pasos };
+};
 /** Una cifra por cada forma del valle: la suma de sus puntos, cada uno con su peso, y dónde está puesta. */
 const formas = () => {
   const l = []; e.updateMatrixWorld(true);
@@ -101,11 +140,11 @@ window.mide = async (flota) => {
     if (!o.isInstancedMesh) mira(o, o.matrixWorld);
     else for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); if (Math.abs(M.determinant()) > 1e-6) mira(o, M.premultiply(o.matrixWorld)); }
   });
-  const sueltas = flota ? window.flota() : [], metidos = flota ? window.metidos() : null;
+  const sueltas = flota ? window.flota() : [], metidos = flota ? window.metidos() : null, camino = window.camino();
   v.destruye();
   const w = await arma(), otra = formas(); w.destruye();
   const da = (i) => rayos[i].da;
-  return [{ piezas: una.length, cambian: una.length === otra.length ? una.filter((x, i) => x !== otra[i]).length : -1 }, sueltas, metidos, Object.fromEntries(Object.entries(sale).map(([id, s]) => [id, { en: s.en, bajo: da(s.bajo), patas: Math.max(...s.patas.map(da)), brincos: s.brincos.map(da) }]))];
+  return [{ camino, piezas: una.length, cambian: una.length === otra.length ? una.filter((x, i) => x !== otra[i]).length : -1 }, sueltas, metidos, Object.fromEntries(Object.entries(sale).map(([id, s]) => [id, { en: s.en, bajo: da(s.bajo), patas: Math.max(...s.patas.map(da)), brincos: s.brincos.map(da) }]))];
 };`;
 const b = await chromium.launch();
 try {
@@ -130,6 +169,10 @@ try {
     cumple(todos.length === 13 && !hundidos.length, `en ${nombre}, el gato se sienta encima en sus ${todos.length} escondites, con las patas a la vista${hundidos.length ? `, menos en ${hundidos.join('; ')}` : ''}`);
     cumple(!caen.length, `en ${nombre}, cada brinco con que baja cae donde se pisa${caen.length ? `, menos en ${caen.join('; ')}` : ''}`);
     cumple(veces.piezas > 150 && !veces.cambian, `en ${nombre}, armarlo otra vez da las mismas ${veces.piezas} piezas${veces.cambian ? `, menos ${veces.cambian}` : ''}`);
+    const { largo, cruza, hundido } = veces.camino;
+    if (process.env.VER) console.log(nombre, JSON.stringify(veces.camino));
+    cumple(largo > 150 && !cruza.length, `en ${nombre}, nada cruza los ${largo} m del camino a la altura de «Tú»${cruza.length ? `, menos en el metro ${cruza.map((/** @type {number[]} */ [s, y]) => `${s} (a ${y.toFixed(2)} m)`).join(', ')}` : ''}`);
+    cumple(hundido < 0.1, `en ${nombre}, «Tú» pisa encima del camino y no dentro (hundido en el ${Math.round(hundido * 100)} %)`);
     if (mundo) {
       // La primera es el mundo entero. Los libros de la torre vuelan a propósito, la campana cuelga de su eje y la barca y dos piedras están en el agua; lo de menos de 20 triángulos es el recorte de la orilla.
       const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;

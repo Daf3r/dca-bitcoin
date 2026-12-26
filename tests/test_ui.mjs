@@ -5318,7 +5318,7 @@ try {
         eq(m.map((g) => g.grupo), ['Apariencia', 'Este aparato', 'El libro y el pueblo', 'Seguridad y datos', 'La tele'], '441·cuenta: cinco grupos, en orden (y «Avisos», con su propia vista)');
         eq(m[2].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple', 'osito'], '20·cuenta: «El libro y el pueblo» reúne historia, pueblo, invitaciones, nombre de la montaña, cumpleaños y tu osito');
         ok(['tresd', 'ganancia', 'madrugada', 'valle'].every((x) => m[0].items.includes(x)) && ['pestanas', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `441·cuenta: «Apariencia» (${m[0].items.join(', ')}) y «Este aparato» (${m[1].items.join(', ')})`);
-        eq(await a.p.evaluate(() => [...document.querySelectorAll('#dc-sec-disp [data-ajuste]')].map((e) => e.dataset.ajuste)), ['tema', 'efectos', 'letra', 'contraste'], '441·cuenta: tema, efectos, letra y contraste, con sus opciones a la vista');
+        eq(await a.p.evaluate(() => [...document.querySelectorAll('#dc-sec-disp [data-ajuste]')].map((e) => e.dataset.ajuste)), ['mapa', 'tema', 'efectos', 'letra', 'contraste'], '441·cuenta: mapa, tema, efectos, letra y contraste, con sus opciones a la vista');
         eq(m[3].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir-todas'], '20·cuenta: «Seguridad y datos» («Salir» va al pie de la portada y «Cerrar», arriba)');
         eq(m[4].items, ['tv', 'ambiente', 'tv-duerme'], '441·cuenta: «La tele»');
         ok(await a.p.locator('#dc-menu [data-previa]').count() === 0, '20·cuenta: la vista previa ya no está en el menú');
@@ -9525,7 +9525,7 @@ try {
         await tocarAjuste(r.p, '#dc-sonido');
         await verAjuste(r.p, '#dc-tema');
         const una = await r.p.evaluate(() => [...document.querySelectorAll('#dc-lista .dc-op')].map((o) => o.querySelectorAll('[aria-pressed="true"]').length));
-        eq(una, [1, 1, 1, 1], '441 cada ajuste de varias opciones tiene una elegida');
+        eq(una, [1, 1, 1, 1, 1], '441 cada ajuste de varias opciones tiene una elegida: mapa, tema, efectos, letra y contraste');
         // 302 · el valor, en tinta (sin píldora) y en el renglón de su nombre
         const t = await r.p.evaluate(() => {
           const raiz = getComputedStyle(document.documentElement);

@@ -67,12 +67,12 @@ export function cerco(m, x, z, w, h) {
 // ── El tejado ──
 const VETAS = [['#ffffff', 0], ['#c9d2e6', 0.35], ['#8fc0c9', 0.4], ['#d3b8e0', 0.3]].map(([c, k]) => [new T.Color(c), k]);
 /** Un faldón de pizarra: cada laja es una cara apenas levantada, con su canto. Ocho triángulos donde la teja lleva veinticuatro. `veta`: a qué azul tira, de cuatro; así una
- * fila de casas no es una sola franja. Los tonos de la teja (`_tonos`) aquí no cuentan. `cuanto`: la parte ya puesta, del alero hacia arriba. */
-export function faldon(w, largo, alto, _tonos, az, cuanto = 1, veta = 0) {
+ * fila de casas no es una sola franja. Los tonos de la teja (`_tonos`) aquí no cuentan. `cuanto`: la parte ya puesta, del alero hacia arriba. `lajas`: cinco tonos, si no es añil. */
+export function faldon(w, largo, alto, _tonos, az, cuanto = 1, veta = 0, lajas = ANILES) {
   const lejos = obra.detalle < 1, L = hypot(largo, alto), cols = round(w / (lejos ? 0.8 : 0.54)), filas = max(3, round(L / (lejos ? 0.85 : 0.6))), ny = largo / L, nz = alto / L;
   const pos = [], col = [], c = new T.Color(), desde = filas - round(filas * cuanto);
   for (let f = 0; f < filas; f++) for (let k = -1; k < cols; k++) {
-    c.set(ANILES[floor(az() * 5)]).lerp(...VETAS[veta]).multiplyScalar(0.86 + az() * 0.26);
+    c.set(lajas[floor(az() * 5)]).lerp(...VETAS[veta]).multiplyScalar(0.86 + az() * 0.26);
     const u0 = f / filas, u1 = min(1 + 0.05 / filas, (f + 1.06) / filas), d = f % 2 ? 0.5 : 0, x0 = max(-w / 2, -w / 2 + ((k + d) * w) / cols + 0.012), x1 = min(w / 2, -w / 2 + ((k + 1 + d) * w) / cols - 0.012);
     if (x1 - x0 < 0.03 || f < desde) continue;
     const p = (x, u, q) => [x, alto * (1 - u) + ny * q, largo * u + nz * q], A = p(x0, u0, 0.02), B = p(x1, u0, 0.02), C = p(x1, u1, 0.1), D = p(x0, u1, 0.1), E = p(x0, u1, 0), F = p(x1, u1, 0);
@@ -87,19 +87,20 @@ export function faldon(w, largo, alto, _tonos, az, cuanto = 1, veta = 0) {
   g.computeVertexNormals();
   return { g, col };
 }
-/** El tejado: el mismo sitio y el mismo alero que el de teja, más empinado, con su cumbrera y dos remates dorados. */
-export function tejado(m, w, d, alto, { a = 0.42, semi = 1 } = {}) {
+/** El tejado: el mismo sitio y el mismo alero que el de teja, más empinado, con su cumbrera y dos remates dorados. `lajas` y `lomo`: los tonos de la pizarra y de la cumbrera, en el de «Mi
+ * casa», que se escoge (656). */
+export function tejado(m, w, d, alto, { a = 0.42, semi = 1, lajas, lomo = '#223873' } = {}) {
   alto *= EMPINA;
   const az = semilla(semi * 97 + 5), largo = d / 2 + a, H = alto * (largo / (d / 2)), baja = -(H - alto), W = w + a * 1.5, an = atan2(H, largo), L = hypot(largo, H);
   for (const s of [1, -1]) {
-    const { g, col } = faldon(W, largo, H, null, az, 1, semi % 4), ry = s > 0 ? 0 : PI;
+    const { g, col } = faldon(W, largo, H, null, az, 1, lajas ? 0 : semi % 4, lajas), ry = s > 0 ? 0 : PI;
     m.en({ y: baja + 0.06, ry }, () => m.pon(g, new Float32Array(col)));
     m.en({ y: baja, ry }, () => {
       m.caja(W, 0.12, L + 0.02, '#5a4636', { y: H / 2 - 0.02, z: largo / 2, rx: an });
       for (const x of [-1, 1]) m.bloque(0.2, 0.26, L + 0.16, VIGA, { x: (x * (W + 0.1)) / 2, y: H / 2 + 0.04, z: largo / 2, rx: an, r: 0.05 });
     });
   }
-  m.caja(W + 0.1, 0.2, 0.26, '#223873', { y: baja + H + 0.1 });
+  m.caja(W + 0.1, 0.2, 0.26, lomo, { y: baja + H + 0.1 });
   for (const s of [-1, 1]) m.pon(new T.ConeGeometry(0.13, 0.62, 6), ORO, { x: (s * W) / 2, y: baja + H + 0.5 }).esfera(0.13, ORO, { x: (s * W) / 2, y: baja + H + 0.2, n: 7 });
 }
 /** Cuánto más empinado que el de teja. */
