@@ -401,6 +401,7 @@ async function laOrilla(b) {
       let r = null;
       const lienzo = document.createElement('canvas');
       const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => caja, hora: 'noche', vista: 'orilla', t: 3, foto: true, fijo: true, ligero, altitud: 0.6, orilla: { lugares, tu: 9, traje: 'faro', banderines: [2] }, alArmar: (a) => { r = a.r; } });
+      while (!v.orilla.prepara()) await new Promise((s) => setTimeout(s, 50)); // (665) en el mundo remendado, los lugares vienen en su propio archivo
       const pasea = (navidad) => {
         for (const [i, q] of lugares.entries()) {
           const tu = q.x - q.ancho / 2 - 0.5;

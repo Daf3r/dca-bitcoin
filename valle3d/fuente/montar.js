@@ -359,7 +359,10 @@ export async function montar(lienzo, op) {
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
   let dia = {}, nav = null, mom = null, cielos = null, petalos = null;
   const fiesta = { value: 0 }, ancho = { value: new T.Vector2(-165, 130) };
-  const gal = engalana(); // (654) lo que se cuelga de la montaña en una fiesta grande, si este mundo lo tiene
+  /** (665) Los segundos desde las doce de la noche, negativos antes: los da la app; en una foto o en una herramienta, el día que se le ponga. */
+  const lasDoce = op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t);
+  // (654) Lo que se cuelga de la montaña en una fiesta grande, si este mundo lo tiene. (665) Si va en otro archivo, `baja` lo pide.
+  const gal = engalana({ compila: (l) => compila(l), calma: () => reposo.matches, vive: () => !destruido, pide: () => pide() });
   if (gal) e.add(gal.grupo);
   /**
    * Lo que toca hoy: `cohetes`, de 0 a 1, entra poco a poco; `turno`, el momento del pueblo (cielo.js); `tren` y `reyes`, lo que dura días;
@@ -424,7 +427,7 @@ export async function montar(lienzo, op) {
     const momento = momentoDe(dia);
     cofre.pon(dia.capsula, momento === 'capsula');
     if ((momento || dia.navidad) && !mom) {
-      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, s: segundo() }));
+      mom = momentos(osos, FOTO, lasDoce, () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, s: segundo() }));
       if (diez) mom.suma(diez);
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
@@ -460,7 +463,7 @@ export async function montar(lienzo, op) {
     if (!dia.meta && !dia.navidad) osos.festeja(false);
     osos.abriga(Boolean(dia.navidad));
     far.pon(Boolean(dia.navidad));
-    gal?.pon({ de: dia.gala ?? (dia.navidad ? 'navidad' : ''), meta: Boolean(dia.meta) }, FOTO || !cuadro || reposo.matches);
+    gal?.pon({ de: dia.gala ?? (dia.navidad ? 'navidad' : ''), meta: Boolean(dia.meta), hoy: dia.hoy, turno: dia.turno }, FOTO || !cuadro || reposo.matches);
     tiempo.pon(dia.tiempo, FOTO || !cuadro);
     // Las mañanas de faena, quien pesca está en la milpa.
     if (epo.enFaena) delMuelle.visible = true;
@@ -481,7 +484,7 @@ export async function montar(lienzo, op) {
     alla.abriga(dia.navidad);
     if (paseo.d && paseo.nav !== Boolean(dia.navidad)) ponOrilla(paseo.d);
     vis.ponLugar(undefined, Boolean(dia.circense));
-    if (sirve) losTrae();
+    if (sirve) { losTrae(); gal?.baja?.(); }
     vis.pon({ fauna: dia.fauna, animal: cabeAnimal(momento, dia.animal) ? dia.animal : '', solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
@@ -1385,7 +1388,7 @@ export async function montar(lienzo, op) {
     ult.mueve(reloj, { foto: FOTO, calma: reposo.matches, sola: FOTO && U.uNoche.value > 0.5 && !dia.teleferico }); // en una foto de noche, vacías
     eng.mueve(reloj, dt, { hoy: dia.globo, doce: op.doce ? op.doce() : dia.globo?.s === undefined ? laHora() * 3600 : (dia.globo.sale ?? 0) + dia.globo.s, seg: segundo(), alto: as, raton: suave, deUna: reposo.matches, ojo: tP === 1 && cual !== 'portada' && !libre ? cam.position : null }); // (562)
     roc.mueve(reloj, dt);
-    gal?.mueve(dt);
+    gal?.mueve(dt, lasDoce(reloj), yo.obj.position);
     ri.userData.llueve?.(tiempo.hoy.lluvia);
     gat.mueve(reloj, dt, { alto: as, llueve: tiempo.hoy.lluvia, deUna: reposo.matches, vigila: cual !== 'portada' });
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
@@ -1565,7 +1568,7 @@ export async function montar(lienzo, op) {
     pinta(performance.now());
     const sigue = () => {
       if (destruido) return;
-      if (!luego.length) { sirve = true; losTrae(); adelanta(); return; }
+      if (!luego.length) { sirve = true; losTrae(); gal?.baja?.(); adelanta(); return; }
       if (viva) prepara(luego.splice(0, 5));
       setTimeout(sigue, viva ? 60 : 1000);
     };

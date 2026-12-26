@@ -7,7 +7,7 @@ import { companero } from './companero.js';
 import { fuego } from './enseres-ano.js';
 import { arma } from './enseres.js';
 import { TOMA } from './gestos.js';
-import { CAMPO } from './lago.js';
+import { CAMPO } from './orilla-campo.js';
 import { oso } from './osos.js';
 import { carpa } from './parada.js';
 import { arranca, mezcla, Modelo, paso, rampa } from './util.js';

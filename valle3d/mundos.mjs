@@ -13,7 +13,7 @@ const aqui = dirname(fileURLToPath(import.meta.url)), fuente = join(aqui, 'fuent
 export const MUNDOS = ['reino', 'remiendo'];
 export const archivoDe = (mundo) => join(app, mundo ? `valle-3d-${mundo}.js` : 'valle-3d.js');
 /** (665) Lo que cada mundo baja después de pintar, cada cosa en su archivo: `fuente/<mundo>/<nombre>.js` es la entrada, y en la app, `valle-3d-<nombre>.js` (aparte.js). */
-export const APARTE = { remiendo: ['los-diez'] };
+export const APARTE = { remiendo: ['los-diez', 'fiestas-remiendo', 'orilla-remiendo'] };
 /** Las mallas ya esculpidas de un mundo (cuece.mjs). */
 export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);
 
