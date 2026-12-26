@@ -7,7 +7,7 @@ const QUIEN = [
 // [hora, con quién, el valle de siempre, el reino, el volcán]
 const DIA = [
   ['5:45', '', 'Despiertan en la nieve', 'En el balcón de los libros', 'En su cornisa'],
-  ['7:30', '«Tú»', 'Saludan desde el sitio más cercano a «Tú»', 'Lo mismo', 'Lo mismo'],
+  ['7:30', '«Tú»', 'Saludan en el camino, delante de «Tú»', 'Lo mismo', 'Lo mismo'],
   ['8:30', 'el pescador; el guardia', '<b>El muelle</b>', '<b>La ronda</b>', '<b>Las pozas</b>'],
   ['10:00', 'quien rastrilla, en el volcán', '<b>La escuela</b>', '<b>La puerta del castillo</b>', '<b>El patio del café</b>'],
   ['11:30', 'el cartero', 'Reparten las cartas', 'Reparten las cartas', 'Llevan el café al tren'],
@@ -20,7 +20,7 @@ const DIA = [
 ];
 const H = [
   ['despiertan', '5:45', 'Amanece. El guía se estira, el de la camisita ya brinca y el chiquitín no se quiere levantar.'],
-  ['saludan', '7:30', 'Salen a saludar a «Tú». El chiquitín va a hombros.'],
+  ['saludan', '7:30', 'Salen al camino a saludar a «Tú». El chiquitín va a hombros.'],
   ['escuela', '10:00', '¿Cuánto creció el chiquitín? El guía lo marca en la puerta.'],
   ['cartero', '11:30', 'Reparten las cartas. El guía carga lo que pesa.'],
   ['comen', '12:15', 'La panadera les guardó pan. Esta escena es la misma en todos los mapas.'],
@@ -39,7 +39,7 @@ const V = [
   ['atardecer', '17:20', 'En el borde del cráter.'],
 ];
 const R = [
-  ['saludan', '7:30', 'Junto a la casa de la guardia, cuando «Tú» va entrando al reino.'],
+  ['saludan', '7:30', 'En el camino, cuando «Tú» va entrando al reino.'],
   ['castillo', '10:00', 'Hoy manda el de la camisita, con su corona de papel.'],
   ['cartero', '11:30', 'El guía carga el paquete. El chiquitín pide que lo carguen a él.'],
   ['gato', '15:00', 'Está encima del pozo.'],
@@ -60,7 +60,7 @@ export const hermanos = (foto) => {
   ${clip('h-pesca', 'Clip de cuatro segundos: los tres están en el muelle con el pescador, un pescado salta de la cubeta y se va al agua', '<b>8:30.</b> En el muelle, el de la camisita cuenta de qué tamaño era. El pescado aprovecha y se va. Clip de 4 segundos, sin sonido')}
   ${vin('h', H)}</div>
   <div class="nueve"><h3>De grandes a chicos, sin que se note</h3><p>Arriba miden casi el doble que en la plaza. No se encogen por el camino: toman un atajo. Entran de su talla por una puerta y a los pocos segundos salen, ya chicos, por otra. Las dos tallas nunca van en el mismo cuadro.</p>
-  ${clip('h-atajo', 'Clip de nueve segundos: los tres brincan por una trampilla en la nieve de la cumbre y salen caminando de una bodega al pie de la cabaña', 'El atajo del valle de siempre: una trampilla en la nieve y la bodega de la cabaña. Clip de 9 segundos, sin sonido')}
+  ${clip('h-atajo', 'Clip de nueve segundos: los tres brincan por una trampilla en la nieve de la cumbre y salen caminando de una bodega al pie de la cabaña', 'El atajo del valle de siempre: una trampilla que se abre sola en la nieve y la bodega de la cabaña. Clip de 9 segundos, sin sonido')}
   ${foto('h-h-atajo-tira', 1938, 546, 'El atajo en ocho momentos: entran por la trampilla y salen por la bodega', 'Arriba entran; abajo salen', 'entera')}
   <p>En el reino es la escalera de adentro de la torre. En el volcán, un tubo de lava: se tiran sentados y salen al lado de la escuela.</p>
   ${clip('v-atajo', 'Clip de ocho segundos: los tres entran uno por uno en la boca de lava de arriba y salen sentados por la de abajo, junto a la escuela', 'El atajo del volcán. Clip de 8 segundos, sin sonido')}</div>
@@ -73,8 +73,12 @@ export const hermanos = (foto) => {
   <div class="tres-q"><article><h4>El botón «Cumbre»</h4><p>Sigue llevando a la cumbre. Si andan abajo, el cartel lo dice y un segundo toque lleva a donde están. Sentarse en la cumbre también se puede sin ellos.</p></article>
   <article><h4>Quién va primero</h4><p>La meta cruzada, las fiestas, la acampada y las Gemínidas. Ellos son vida diaria: si algo de eso empieza, vuelven por el atajo.</p></article>
   <article><h4>El saldo y la lluvia</h4><p>Si el saldo baja, su día sigue igual: depende del reloj. Con lluvia pasan la mañana en el portal y el cuento se lee más temprano, bajo techo.</p></article></div></div>
-  <div class="nueve"><div class="critica"><article><h4>Lo que les critico</h4><p>La trampilla se entiende cuando brincan. Sola, desde lejos, es un aro en la nieve.</p><p>Cuando saludan junto a la cabaña, el guía tapa la bandera.</p><p>En el muelle van cuatro osos en diez metros: caben, pero justo.</p><p>En el reino faltan las viñetas de despertar y de comer.</p></article>
-  <article><h4>Lo que no he comprobado</h4><p>En movimiento solo miré cinco escenas: las cinco de los clips.</p><p>Faltan los caminos entre una escena y otra, y los cruces con los demás vecinos.</p><p>La lluvia, la noche completa, el teléfono y la fluidez con tarjeta gráfica.</p><p>El volcán, con sus dos bocas de lava, se pasa del tope de peso. Hay que quitarle de otro lado antes de construirlo.</p></article></div></div>
+  <div class="nueve"><h3>Que pisen de verdad</h3><p>En el valle de siempre y en el reino había patas a 44 centímetros en el aire. Ahora todas tocan el suelo, medidas una por una; quien está en el aire es porque brinca. También medí por dónde caminan de una escena a la siguiente. El volcán está sin medir.</p>
+  <div class="tres-q"><article><h4>Llegan a tiempo</h4><p>El camino más largo son tres minutos, en el reino. Entre una escena y otra hay quince.</p></article>
+  <article><h4>De la nieve al camino</h4><p>No se podía pasar: había un lomo de roca. Ahora lo cruzan unas gradas de nieve, sin tocar la montaña.</p></article>
+  <article><h4>A la playa, en tren</h4><p>Queda detrás del viaducto. Salen a pie del pueblo y aparecen allá, igual que los vecinos.</p></article></div></div>
+  <div class="nueve"><div class="critica"><article><h4>Lo que les critico</h4><p>Las gradas de nieve, de frente, parecen postes. Se entienden mejor desde el camino.</p><p>Cuando saludan en el reino, el murete les tapa las patas.</p><p>En el muelle van cuatro osos en diez metros: caben, pero justo.</p><p>En el reino faltan las viñetas de despertar y de comer.</p></article>
+  <article><h4>Lo que no he comprobado</h4><p>Los caminos están medidos, pero todavía no los he visto caminarlos ni cruzarse con los vecinos.</p><p>En movimiento solo miré cinco escenas: las de los clips.</p><p>La lluvia, la noche completa, el teléfono y la fluidez con tarjeta gráfica.</p><p>El volcán se pasa del tope de peso cuando lleva sus dos bocas de lava.</p></article></div></div>
 </div></section>`;
 };
 export const CSS_HERMANOS = `.vinetas{display:grid;gap:22px 20px;grid-template-columns:repeat(2,minmax(0,1fr))}.vinetas .foto{border-radius:16px}.vinetas .foto img{width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;margin:0;transform:none}.tres-q{display:grid;gap:26px 34px;grid-template-columns:repeat(3,minmax(0,1fr))}.tres-q article{display:grid;gap:6px;align-content:start}.tres-q p,.tres-q h4{margin:0;max-width:60ch}.entera video{width:100%;height:auto;display:block}.horario th[scope=row]{white-space:nowrap}

@@ -7,6 +7,8 @@ const velos3 = (forma, z0, z1, n, mat, k) => {
   const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setIndex(I);
   const o = new T.Mesh(G, mat); o.scale.setScalar(k); o.renderOrder = 3; return o;
 };
+/** De la nieve de los tres al camino: tres gradas suben desde el camino, una corona el lomo y dos bajan al alero. */
+const GRADAS = [[-1.75, 0.05, -0.2], [-1.1, 1, -0.2], [-0.4, 2, -0.1], [0.4, 3, 0], [1.45, 2.5, 0], [2.5, 2, 0]];
 const pasoH = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** El molde de una huella: la palma y tres deditos, en el plano XY. */
 const huellita = (m, r, c, o = {}) => m.en(o, () => { m.cil(r * 0.52, r * 0.52, 0.05, c, { y: -r * 0.16, rx: PI / 2, n: 16 }); for (const [x, y, k] of [[-0.46, 0.36, 0.2], [0, 0.56, 0.22], [0.46, 0.36, 0.2]]) m.cil(r * k, r * k, 0.05, c, { x: x * r, y: y * r, rx: PI / 2, n: 12 }); });
@@ -97,20 +99,61 @@ const DE_LOS_TRES = {
     m.tubo(Array.from({ length: 23 }, (_, i) => { const [x, y, z] = en(0, i / 22); return [x, y + 0.05, z]; }), 0.13, '#fff6e2', { n: 7, tramos: 44 });
     return arma(m);
   },
+  /** La sombra de los pies: sin ella, quien está de pie parece colgado. Redonda y suave, siempre en el suelo, también cuando brinca. Con `x` y `z`, se acuesta sobre la ladera; sin ellos, es plana. */
+  sombraDePies(r = 1, x, z) {
+    const N = 26, R = [0, 0.3, 0.55, 0.78, 1], P = [], C = [], I = [], y0 = x === undefined ? 0 : altura(x, z);
+    R.forEach((k, j) => { for (let i = 0; i < N; i++) { const a = (i / N) * 2 * PI, u = cos(a) * r * k, v = sin(a) * r * k * 0.82; P.push(u, (x === undefined ? 0 : altura(x + u, z + v) - y0) + 0.045, v); C.push(0.07, 0.13, 0.2, [0.46, 0.4, 0.25, 0.09, 0][j]); if (j) { const q = (j - 1) * N + i, w = (j - 1) * N + ((i + 1) % N); I.push(q, w, q + N, w, w + N, q + N); } } });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 4)); g.setIndex(I);
+    return new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide }));
+  },
   /** La almohada, un poco hundida. */
   almohada(c = '#fff6e2') { const m = new Modelo(); m.esfera(1, c, { y: 0.24, sx: 1.05, sy: 0.27, sz: 1.35, n: 22 }).pon(new T.TorusGeometry(1, 0.05, 6, 30), '#d9573a', { y: 0.24, rx: PI / 2, sx: 1.05, sy: 1.35 }); return arma(m); },
-  /** La trampilla del valle de siempre: el atajo, en el rellano de los tres. Un aro de tablas en la nieve, lo oscuro adentro y la tapa recostada. `abierta`, de 0 a 1. */
-  trampilla(abierta = 1, r = 2.35) {
-    const m = new Modelo(), N = 22;
-    m.pon(new T.CircleGeometry(r, 34), '#101722', { y: 0.2, rx: -PI / 2 }).pon(new T.RingGeometry(r * 0.72, r, 34), '#24324a', { y: 0.206, rx: -PI / 2 });
-    for (let i = 0; i < N; i++) { const a = (i / N) * 2 * PI; m.en({ ry: a }, () => m.bloque((2 * PI * r) / N + 0.03, 0.34, 0.42, i % 2 ? '#b07842' : '#9c6735', { y: 0.2, z: r + 0.18, r: 0.06 })); }
-    for (let i = 0; i < 11; i++) { const a = (i / 11) * 2 * PI + 0.3; m.esfera(0.42 + 0.16 * sin(i * 2.3), i % 2 ? '#ffffff' : '#eaf2fa', { x: cos(a) * (r + 0.62), y: 0.06, z: sin(a) * (r + 0.62), sy: 0.42, n: 12 }); }
-    // La tapa: cuatro tablas redondeadas y su argolla de mecate.
-    m.en({ z: -r - 0.1, y: 0.2, rx: -mezcla(0, 1.68, abierta) }, () => {
-      const w = [1.5, 2.2, 2.2, 1.5];
-      w.forEach((h, i) => m.bloque(r * 0.5 - 0.04, 0.2, h * r * 0.88, i % 2 ? '#c98d4b' : '#b97c40', { x: (i - 1.5) * r * 0.5, y: 0.05, z: r, r: 0.06 }));
-      for (const z of [0.55, 1.45]) m.bloque(r * 1.86, 0.12, 0.34, '#7a4a2b', { y: 0.2, z: r * z, r: 0.04 });
-      m.pon(new T.TorusGeometry(0.3, 0.07, 8, 22), '#f3dcb4', { y: 0.3, z: r * 1.8, rx: PI / 2 });
+  /**
+   * El rellano de los tres, más ancho: un hombro de roca que baja hasta la ladera, con su nieve encima. El de hoy da para tres sentados (7.5 × 5 m), pero de pie se salían del borde. Es una pieza aparte:
+   * el terreno no se toca. Se pone en [22.9, 42.5, 12.6]; la nieve queda a 42.62. El arroyo, que nace en ese rellano, sale por una grieta al pie.
+   */
+  aleroDeNieve() {
+    const m = new Modelo(), az = semilla(90), N = 42, M = 14, A = 5.45, F = 4.5, bulto = Array.from({ length: N }, (_, i) => 1 + 0.045 * sin(i * 1.27) + 0.035 * sin(i * 0.61 + 2) + (az() - 0.5) * 0.05);
+    const borde = (i, k, y, dx = 0, dz = 0) => { const q = i % N, a = (q / N) * 2 * PI, c = cos(a), s = sin(a), e = Math.pow(Math.pow(Math.abs(c), 2.5) + Math.pow(Math.abs(s), 2.5), -1 / 2.5) * bulto[q] * k; return [c * e * A + dx, y, s * e * F + dz]; };
+    const piel = (R, liso, n = N) => { const P = [], I = []; for (const r of R) for (let i = 0; i < n; i++) P.push(...r(i * (N / n))); R.slice(1).forEach((_, j) => { for (let i = 0; i < n; i++) { const p = j * n + i, q = j * n + ((i + 1) % n); if ((i + j) % 2 || liso) I.push(p, q, p + n, q, q + n, p + n); else I.push(p, q, q + n, p, q + n, p + n); } }); let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); if (!liso) g = g.toNonIndexed(); g.computeVertexNormals(); if (!liso) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i)); return g; };
+    // La nieve de encima: plana donde pisan, y el borde cuelga más en unas partes que en otras.
+    const cuelga = Array.from({ length: N }, (_, i) => 0.55 + 0.35 * sin(i * 0.9 + 1) + az() * 0.5);
+    m.pon(piel([(i) => borde(i, 0.001, 0.13), (i) => borde(i, 0.55, 0.12), (i) => borde(i, 0.89, 0.1), (i) => borde(i, 0.965, 0.01), (i) => borde(i, 1, -0.22)], true), '#f4f8fd');
+    m.pon(piel([(i) => borde(i, 1, -0.22), (i) => borde(i, 1.005, -0.25 - cuelga[i % N])], false), '#eaf2fb');
+    // La roca: lascas grandes que bajan casi a plomo y se abren al pie. Lo que mira hacia arriba guarda nieve.
+    const roto = Array.from({ length: 6 }, () => Array.from({ length: N }, () => az() - 0.5)), capa = (n, k, y) => (i) => { const q = i % N, r = roto[n]; return borde(i, k + 0.15 * r[q], y + 1.5 * r[(q + 5) % N]); };
+    const roca = piel([(i) => borde(i, 0.985, -0.3 - cuelga[i % N] * 0.8), capa(0, 0.97, -2.6), capa(1, 1.05, -5.2), capa(2, 1.1, -8), capa(3, 1.2, -11.5)], false, M), n = roca.attributes.normal;
+    const TONO = ['#889fb0', '#7890a3', '#96acba', '#8098aa', '#a3b7c4'], caras = Array.from({ length: n.count / 3 }, (_, f) => (n.getY(f * 3) > 0.26 ? '#eef4fa' : TONO[(az() * 5) | 0]));
+    m.pon(roca, (x, y, z, v) => caras[(v / 3) | 0]);
+    // La grieta por donde sale el arroyo, con su hielo.
+    m.en({ x: -1.62, y: -5.6, z: F + 0.02, rx: -0.1 }, () => { const s = new T.Shape(); s.moveTo(-1.15, -1.6); s.lineTo(1.05, -1.6); s.lineTo(0.8, 0.3); s.lineTo(0.15, 1.35); s.lineTo(-0.5, 0.7); s.lineTo(-1, -0.2); m.pon(new T.ShapeGeometry(s), '#16283a', { z: 0.42 }); for (const [x, y, z, r] of [[-1.35, -1, 0.35, 0.62], [1.3, -0.9, 0.35, 0.7], [-0.95, 0.5, 0.3, 0.5], [0.85, 0.85, 0.28, 0.46], [0.1, 1.6, 0.25, 0.5]]) m.pon(new T.IcosahedronGeometry(r, 0), TONO[(az() * 5) | 0], { x, y, z, rx: az() * 3, ry: az() * 3 }); });
+    for (let i = 4; i < N / 2 - 3; i += 1) { const h = 0.35 + az() * 0.75, q = i, [x, , z] = borde(q, 0.985, 0); if (az() > 0.45) m.pon(new T.ConeGeometry(0.09 + h * 0.06, h, 6), '#d3e8f6', { x, y: -0.24 - cuelga[q] - h / 2 + 0.06, z, rx: PI }); }
+    return arma(m);
+  },
+  /** Las gradas de nieve: por aquí se pasa del alero al camino, por encima del lomo de roca. Van aparte y no tocan el terreno. `P`: cada grada, [x, y de arriba, z, giro], contado desde donde se ponen. */
+  gradasDeNieve() {
+    const m = new Modelo(), az = semilla(31), TONO = ['#889fb0', '#7890a3', '#96acba', '#a3b7c4'];
+    GRADAS.forEach(([x, y, z], i) => { const w = 1.3 + az() * 0.1, f = 2.5 + az() * 0.3; m.en({ x, y, z, ry: (az() - 0.5) * 0.1 }, () => {
+      m.bloque(w, 4.4, f, TONO[i % 4], { y: -2.3, r: 0.07 }).bloque(w + 0.1, 0.2, f + 0.1, '#f4f8fd', { y: -0.1, r: 0.09 });
+      for (const l of [-1, 1]) m.esfera(0.3 + az() * 0.16, '#ffffff', { x: (az() - 0.5) * 0.5, y: 0.02, z: l * (f / 2 - 0.12), sy: 0.55, n: 12 });
+    }); });
+    return arma(m);
+  },
+  /** La trampilla del valle de siempre: el atajo. Un marco de tablones, dos hojas con su argolla y la nieve barrida alrededor. `abierta`, de 0 a 1: solo se abre cuando la usan. */
+  trampilla(abierta = 0, r = 1.95) {
+    const m = new Modelo(), az = semilla(12), W = r + 0.22;
+    // La nieve pisada y lo que se barrió, en montoncitos.
+    m.pon(new T.CylinderGeometry(r * 1.62, r * 1.7, 0.05, 30), '#dfeaf4', { y: 0.01 });
+    for (const [a0, a1] of [[0.55, 1.15], [2, 2.75], [3.5, 4.2], [5, 5.9]]) for (let i = 0; i < 5; i++) { const a = mezcla(a0, a1, i / 4), d = r * 1.62 + az() * 0.18; m.esfera(0.34 + az() * 0.2, '#ffffff', { x: cos(a) * d, y: 0.05, z: sin(a) * d, sy: 0.5, n: 12 }); }
+    // El hoyo: lo oscuro, la pared de tablas que se alcanza a ver y la escalera.
+    if (abierta > 0.02) { m.bloque(r * 2, 0.03, r * 2, '#0e1522', { y: 0.05, r: 0.01 }); for (let i = 0; i < 7; i++) m.bloque((r * 2) / 7 - 0.05, 0.03, 0.62, i % 2 ? '#5b3a26' : '#4d3020', { x: (i - 3) * ((r * 2) / 7), y: 0.065, z: -r + 0.31, r: 0.01 }); for (const x of [-0.42, 0.42]) m.cil(0.07, 0.07, 0.5, '#c98d4b', { x, y: 0.16, z: -r + 0.24, n: 8 }); m.cil(0.055, 0.055, 0.9, '#d9a05e', { y: 0.26, z: -r + 0.24, rz: PI / 2, n: 8 }); }
+    for (const l of [-1, 1]) m.bloque(0.44, 0.36, W * 2 + 0.44, '#9c6735', { x: l * W, y: 0.12, r: 0.07 }).bloque(W * 2, 0.34, 0.44, '#ab733e', { y: 0.12, z: l * W, r: 0.07 });
+    for (const x of [-1, 1]) for (const z of [-1, 1]) m.cil(0.09, 0.09, 0.06, '#3b2a20', { x: x * W, y: 0.32, z: z * W, n: 10 });
+    // Las dos hojas: tres tablas cada una, dos travesaños y su argolla.
+    for (const l of [-1, 1]) m.en({ x: l * r, y: 0.27, rz: -l * 2.05 * abierta }, () => {
+      for (let i = 0; i < 3; i++) m.bloque(r / 3 - 0.035, 0.13, r * 2 - 0.04, i % 2 ? '#cf944f' : '#bd8042', { x: -l * (i + 0.5) * (r / 3), r: 0.045 });
+      for (const z of [-0.6, 0.6]) m.bloque(r - 0.16, 0.09, 0.3, '#7a4a2b', { x: -l * r * 0.5, y: 0.1, z: z * r, r: 0.03 });
+      m.bloque(0.3, 0.07, 0.5, '#3b4753', { x: -l * (r - 0.3), y: 0.09, r: 0.03 }).pon(new T.TorusGeometry(0.24, 0.055, 8, 22), '#4a5866', { x: -l * (r - 0.36), y: 0.15, rx: PI / 2 + 0.1 });
     });
     return arma(m);
   },

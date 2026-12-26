@@ -12,7 +12,7 @@ Los números son de ejemplo. Ninguno sale del libro de la familia.
 - **Las siguen las islas del cielo**, en la versión A, «la isla que navega» (`m-cielo-a`), apartado 13. La montaña está cerrada y el pueblo de abajo, el puerto del cielo (`m-puerto`), pulido, con su ropa, sus seis fiestas y su lluvia y su orilla: **cerrada como boceto**, con la lista de lo que le falta a su lote. La B (`m-cielo-b`) se guarda.
 - **Luego, el volcán, en la versión C** (`m-volcan-c`), con su pueblo de teja, sus once sitios, su orilla, sus seis fiestas y su espalda. **Cerrado como boceto**; le quedan por modelar sus seis paradas propias. La A y la B se guardan. Apartado 15.
 - **Y la ceiba, en la versión A** (`m-ceiba-a`), la que sigue. Solo la montaña, con cuatro correcciones anotadas. La B se guarda. Apartado 16.
-- **Un día de los tres hermanos**: es el lote que sigue al mundo remendado, para todos los mapas. Su ficha completa, en el apartado 17: horario, once escenas, atajo, archivos, orden y lo que falta medir. Dibujados, el valle de siempre, el reino y el volcán.
+- **Un día de los tres hermanos**: es el lote que sigue al mundo remendado, para todos los mapas. Su ficha completa, en el apartado 17: horario, once escenas, atajo, archivos, orden y lo que falta medir. Dibujados, el valle de siempre, el reino y el volcán. Las patas y los caminos, medidos con números en los dos primeros.
 - **El orden de los demás mapas**, en el apartado 12. Ninguno se abre hasta que el dueño lo diga.
 
 ## Lo que se propone
@@ -173,6 +173,8 @@ npm ci --prefix valle3d
 cd docs/pulido-visual/montana-siguiente
 node bocetos.mjs postales pinar tomas/valle-pinar.json /tmp/pinar
 MIDE=1 node bocetos.mjs postales hoy tomas/crece.json /tmp/crece   # dice también las llamadas de dibujo
+PIES=1 node bocetos.mjs postales h-siempre tomas/hermanos-hoy.json /tmp/h   # a cuántos centímetros del suelo queda cada pata
+node caminos-hermanos.mjs hoy   # por dónde caminan de una escena a otra: metros, tiempo, cuesta y lo que estorba
 ```
 - `app-vestida.mjs`: la app con otro valle. Necesita Python con Flask (`PYTHON=…`) y las fotos de `tomas/app-fotos.json` y `tomas/borde.json` en webp (`FOTOS=carpeta`). Con `TEMA=oscuro HORA=20` sale de noche, y con `TIRA=4`, la portada cada cinco segundos para escoger el momento.
 - `clip.mjs` y `clip.sh`: los dos clips, cuadro por cuadro. `node clip.mjs vecina /tmp/clip` y `node clip.mjs viaje /tmp/clip`, y después `bash clip.sh /tmp/clip pagina/img` (necesita ffmpeg). Los cuadros ya hechos no se repiten.

@@ -1159,7 +1159,9 @@ El cuerpo va cocido (`node cuece.mjs ceiba-a 0.08`): de 74 mil triángulos queda
 
 Idea del dueño (26 de diciembre), para todos los mapas: que los tres osos de la cumbre anden por el mapa y por el valle. **Aprobado ese mismo día, con el atajo incluido.** Es un lote aparte, después del mundo remendado, y vale para el valle de siempre, el reino, el remendado y los mapas que sigan. Las viñetas son bocetos: en la app no ha cambiado nada.
 
-**Dónde está.** `guion-hermanos.mjs`: cada escena es una función del tiempo, casi como las pide `momentos.js`. `hermanos.mjs`: los cuerpos de pie y los gestos nuevos. `montes/hermanos-cosas.js`: sus objetos. Tomas: `tomas/hermanos-hoy.json`, `-reino.json` y `-volcan.json`. Vestidos: `h-siempre` (el valle tal como está en la app), `h-reino` y `h-volcan`.
+**Segunda vuelta, el mismo día**: cinco arreglos y todo medido con números. Lo que cambió está en «Las cinco correcciones de la segunda vuelta»; las cuentas, en «Las patas, medidas» y «Los caminos, medidos».
+
+**Dónde está.** `guion-hermanos.mjs`: cada escena es una función del tiempo, casi como las pide `momentos.js`. `hermanos.mjs`: los cuerpos de pie y los gestos nuevos. `montes/hermanos-cosas.js`: sus objetos. `caminos-hermanos.mjs`: por dónde caminan de una escena a otra. Tomas: `tomas/hermanos-hoy.json`, `-reino.json` y `-volcan.json`. Vestidos: `h-siempre` (el valle tal como está en la app), `h-reino` y `h-volcan`.
 
 ### Quién es cada uno
 
@@ -1176,7 +1178,7 @@ Las horas y los gestos se escriben una vez. Cada mapa solo dice los lugares. Lo 
 | Hora | Hasta | El valle de siempre | El reino | El remendado | El volcán |
 |---|---|---|---|---|---|
 | 5:45 | 7:15 | Despiertan en la nieve | En el balcón de los libros | En el hombro del rey | En su cornisa |
-| 7:30 | 8:15 | Saludan a «Tú» | Junto a la casa de la guardia | En el puesto más cercano del hilo | En el puesto más cercano |
+| 7:30 | 8:15 | Saludan a «Tú», en el camino | Lo mismo | Lo mismo, sobre el hilo | En el puesto más cercano |
 | 8:30 | 9:45 | **El muelle**: se les va el pescado de la cubeta | **La ronda**, detrás del guardia | El telar | **Las pozas** |
 | 10:00 | 11:15 | **La escuela**: ¿cuánto creció el chiquitín? | La puerta del castillo | Las capitas tendidas | El patio del café |
 | 11:30 | 12:00 | Reparten las cartas | Reparten las cartas | Reparten las cartas | Llevan el café al tren |
@@ -1195,8 +1197,8 @@ La talla: **G**, de grandes (6.7, 5.4 y 4.5 m, la de la cumbre de hoy); **V**, l
 
 | Escena | Quién hace qué | Talla | Sitio en el valle de siempre |
 |---|---|---|---|
-| `despiertan` | El guía se estira; el de la camisita ya brinca; el chiquitín sigue acostado, con almohada y cobija | G | El rellano de los tres |
-| `saludan` | El chiquitín, a hombros. Los tres saludan a «Tú» desde su lado del camino | G | Junto a la cabaña, o donde quede cerca |
+| `despiertan` | El guía se estira; el de la camisita ya brinca; el chiquitín sigue acostado, con almohada y cobija | G | El alero de nieve, en su rellano |
+| `saludan` | El chiquitín, a hombros. Los tres saludan a «Tú» desde el camino | G | A 5 y a 10 metros delante de «Tú» |
 | `pesca` | El de la camisita cuenta de qué tamaño era; el pescado salta de la cubeta y se va; el chiquitín levanta los brazos | V | El muelle, con el pescador |
 | `escuela` | El chiquitín, contra la raya de la puerta; el guía marca con un lápiz; el otro se mide solo | V | La puerta de la escuela |
 | `cartero` | El guía carga el paquete, el de la camisita toca la puerta, el chiquitín pide que lo carguen | V | La calle de atrás, en la casa de la puerta morada |
@@ -1215,11 +1217,12 @@ Arriba miden casi el doble que abajo. **No se encogen a la vista**: entran de gr
 
 | Mapa | Por dónde entran | Por dónde salen |
 |---|---|---|
-| El valle de siempre | Una trampilla de tablas en su rellano: brincan de uno en uno | **La bodega de la cabaña**, un arco de piedra al pie de su terraza |
+| El valle de siempre | Una trampilla de tablas en su nieve, que se abre sola cuando llegan y se cierra detrás del último: brincan de uno en uno, por el lado de adelante | **La bodega de la cabaña**, un arco de piedra al pie de su terraza |
 | El reino | La escalera de adentro de la torre de los libros | La puerta de la misma torre, en la calle |
 | El remendado (propuesta) | Un bolsillo en el hombro de la capa | Otro bolsillo, en el barrio |
 | El volcán | El tubo de lava: se tiran sentados | Otra boca, **al lado de la escuela** |
 
+- **La regla de «Saludan»** (nueva): el de la camisita, a 5 metros de camino delante de «Tú»; el guía, con el chiquitín a hombros, a 10. Vale para cualquier saldo y para cualquier mapa: en el camino el suelo es parejo y nadie tapa una bandera. Con menos de 10 metros por delante (cerca de la cumbre), van detrás de él.
 - **La regla de la talla.** Junto a «Tú», en su rellano, en las pozas y en el borde del cráter, siempre G. Junto a un vecino, en la plaza, el prado, la playa, la calle del reino y el castillo, siempre V.
 - **Si «Tú» está cerca de la salida** (menos de 15 m: en el valle de siempre pasa con el saldo alrededor de los 100 mil), no la usan: aparecen caminando por detrás de las casas.
 - En las Gemínidas (532) hoy bajan achicándose por el camino. Con esto, bajarían también por el atajo.
@@ -1268,7 +1271,7 @@ Lo que ya hay y habrá que tocar:
 | `momentos.js: ARRIBA` | Hoy los aparta de la plaza. Pasa a preguntar si están arriba |
 | `montar.js: sitios` | Los cuenta cuando andan abajo, para que nadie les pase por encima |
 | `en-rueda.js`, `geminidas.js` | Solo si están arriba; las Gemínidas, por el atajo |
-| `camina.js` | Un ramal nuevo: de la bodega al prado |
+| `camina.js` | Cinco ramales nuevos; sus recodos los da `caminos-hermanos.mjs` |
 | `caras.mjs`, `movimiento.mjs` | Hoy los saltan. Que los midan |
 | `app/static/recorrido.js`, `arriba-3d.js`, `director-camara.js`, `ambiente-3d.js`, `tele-3d.js` | El cartel de «Cumbre», el segundo toque y a dónde va la cámara |
 
@@ -1276,7 +1279,7 @@ Lo que ya hay y habrá que tocar:
 
 - **Nuevos**: `sienta` (se sienta en un borde, con las patas al frente) y `patalea` (las mueve). Ojo: `sienta` guarda dónde estaba la pata la primera vez; si se suma en cada cuadro, se despega.
 - **Con lo que ya hay**: a hombros (`monta` y `sube`), alzar los brazos, señalar, asomarse, leer, barrer, cuadrarse y dormir (`duerme`).
-- **Cosas nuevas**: la manta, la cobija y la almohada, la tablita, las tazas, el oso de nieve, la trampilla, la bodega, el pescado, el lápiz, la mesa de pupusas, la banca, la corona de papel, la escoba y el libro grande.
+- **Cosas nuevas**: la manta, la cobija y la almohada, la tablita, las tazas, el oso de nieve, la trampilla, el alero y sus gradas, la sombra de las patas, la bodega, el pescado, el lápiz, la mesa de pupusas, la banca, la corona de papel, la escoba y el libro grande.
 
 ### Lo que cuesta
 
@@ -1284,7 +1287,7 @@ Los osos no cuestan más: son los mismos tres cuerpos de hoy, en otra parte. Lo 
 
 | | Triángulos |
 |---|---|
-| Lo que se queda arriba: manta, tazas, tablita, oso de nieve y trampilla | 24 mil |
+| Lo que se queda arriba: manta, tazas, tablita, oso de nieve, trampilla, alero y gradas (14 llamadas) | 57 mil; el alero y las gradas, 8 |
 | La bodega de la cabaña (3 llamadas) | 7 mil |
 | Cada boca de lava (2 llamadas) | 3 mil |
 | La cobija con que duerme el chiquitín | 10 mil; se puede dejar en la mitad |
@@ -1307,10 +1310,82 @@ Son conteos de las láminas a 1600 × 900. Todas caben en los 3.6 millones y las
 | La boca de abajo del atajo quedaba en un prado vacío | Al lado de la escuela, entre sus piedras |
 | El volcán tiene que soltar cien mil triángulos antes de recibirlos | Sigue pendiente: va con los arreglos del volcán |
 
+### Las cinco correcciones de la segunda vuelta
+
+| Qué estaba mal | Cómo quedó |
+|---|---|
+| En las fotos de arriba, el guía parecía parado en el aire | Los tres pisan un **alero**: una repisa de roca con su nieve, de 11 × 9 metros, pegada a la ladera. Es una pieza aparte: **el terreno y la forma de la montaña no cambian**. El arroyo sale de una grieta a su pie. Cada pata lleva su sombra (`sombraDePies`) |
+| En «Saludan», el de la camisita estaba suspendido delante de la loma | Están en el camino, delante de «Tú». Las patas, a 5 y a 11 cm dentro de las losas |
+| La trampilla sola parecía un aro | Cerrada, con sus dos hojas de tabla, su argolla y la nieve barrida alrededor. Solo se abre mientras pasan |
+| En «Saludan», el guía tapaba la bandera de la cabaña | Queda libre, entre los dos |
+| En la puerta del castillo, el guía parecía apoyado en un farol | Se corrió dos metros y el farol quedó aparte, en su sitio |
+
+En el reino, «Saludan» también pasó al camino, y ya no hace falta talar los pinos de la casa de la guardia.
+
+### Las patas, medidas
+
+`PIES=1 node bocetos.mjs postales h-siempre tomas/hermanos-hoy.json <carpeta>` baja un rayo desde cada pata y da los centímetros. **Con más de 6, vuela; con menos de −12, está hundida.** Antes había patas a 44 cm en el aire y a 105 bajo tierra.
+
+| Escena | El valle de siempre | El reino |
+|---|---|---|
+| `despiertan` | guía −5; el de la camisita, 15: está brincando, con su sombra en el suelo | sin dibujar |
+| `saludan` | guía −5; camisita −11 | guía −5; camisita −11 |
+| `pesca` / `ronda` | camisita −8; chiquitín 3; guía sentado, −6 | guía −5; camisita −8; chiquitín −7; guardia 7 |
+| `escuela` / `castillo` | guía −5; chiquitín −7 y −12; el de la camisita brinca bajito: −13 y 18 | guía agachado, −17; camisita −8; chiquitín −7 |
+| `cartero` | guía −1; chiquitín −8; el de la camisita brinca: −16 y −1 | guía caminando, −2 y −20; chiquitín −7; camisita 1 |
+| `comen` | sentados: de −5 a 1 | igual |
+| `siesta` | chiquitín −3; guía caminando, −6 y −15 | igual |
+| `gato` | guía 3; camisita, agachado en la cuesta, −7 y −15; chiquitín −17 y 5 | guía −6; camisita −9; chiquitín −7 |
+| `atardecer` | sentados: 1 y 1 | sentados: 0 y 0 |
+| `cuento` | sentados: de −2 a 1 | sentados: de 0 a 1 |
+
+**Dos reglas que salieron de aquí, y que ahorran el problema entero:**
+
+1. **En el camino, lo que se pisa está unos 40 cm por encima de `enLargo(s).p.y`** (la losa o el asfalto van encima de la línea). En el prado y la plaza, `suelo(x, z)` acierta a 1 o 2 cm.
+2. Una pata bien puesta queda entre −5 y −10: la suela se hunde un poco. Con 0 exacto ya parece que flota.
+
+### Los caminos, medidos
+
+`node caminos-hermanos.mjs hoy` (o `reino`): mira la escena de verdad, busca por dónde se pasa y vuelve a recorrerlo con rayos. Dice los metros, el tiempo, la cuesta, los escalones, lo que estorba y el techo; y los recodos, listos para `camina.js`. A 1.3 m por segundo los de abajo, que es el paso del chiquitín, y a 2.4 de grandes.
+
+| El valle de siempre | Metros | Tiempo | Cuesta mayor | Por dónde |
+|---|---|---|---|---|
+| Su nieve → «Tú», con 100 mil | 82 | 34 s | las gradas | Las gradas y el camino |
+| Su nieve → «Tú», recién salido | 146 | 1 min 01 s | las gradas | Lo mismo |
+| La bodega → el muelle | 112 | 1 min 26 s | 24° | **Ramal nuevo** hasta el prado; de ahí, el de siempre |
+| El muelle → la escuela | 73 | 56 s | 35° | Los de hoy, por el puentecito |
+| La escuela → las cartas | 61 | 47 s | 37° | **Ramal nuevo**, por detrás del pueblo |
+| Las cartas → la plaza | 37 | 28 s | 7° | **Ramal nuevo**, por el callejón |
+| La banca → la siesta | 5 | 4 s | 1° | La plaza |
+| La siesta → el mural | 74 | 57 s | 30° | Los de hoy |
+| El mural → la salida del tren | 63 | 48 s | 32° | **Ramal nuevo**, por detrás del pueblo |
+| La salida del tren → la bodega | 51 | 39 s | 21° | **Ramal nuevo** |
+
+| El reino, todo por la calle | Metros | Tiempo | Cuesta mayor | Techo más bajo |
+|---|---|---|---|---|
+| La torre → «Tú», en la entrada (grandes) | 179 | 1 min 14 s | 31° | 10.4 m: el guía mide 6.7 |
+| La torre → el pozo | 59 | 46 s | 20° | – |
+| El pozo → el castillo | 78 | 1 min | 20° | 11 m |
+| El castillo → las cartas | 56 | 43 s | 20° | 10.9 m |
+| Las cartas → la plaza | 251 | 3 min 13 s | 39° | 7.4 m |
+| La plaza → el pozo | 229 | 2 min 56 s | 40° | 7.4 m |
+| El pozo → lo alto | 125 | 1 min 37 s | 34° | 10.7 m |
+| Lo alto → la torre | 66 | 51 s | 34° | 10.7 m |
+
+Entre una escena y otra hay 15 minutos: **sobra tiempo en todas**. Que salgan justo para llegar, no al terminar la anterior. Con «Tú» recién salido, volver a su nieve y bajar por el atajo son dos minutos.
+
+**Lo que se encontró al medir:**
+
+- **De su nieve al camino no se podía pasar**: hay un lomo de roca de metro y medio. Ahora lo cruzan seis **gradas de nieve** (`gradasDeNieve`), también en pieza aparte. Cada una sube un metro, que para el guía es como un escalón de 25 centímetros para una persona.
+- **A la playa no se llega a pie**: está detrás del viaducto, al otro lado del agua. Se hace como los vecinos en los días de playa ([554](../../campamentos/554-un-dia-en-la-playa.md)): salen del pueblo caminando y, cuando ya nadie los ve, aparecen allá por el lado del túnel. El tren tarda 64 segundos en dar la vuelta. Para volver, al revés.
+- **En la calle del reino, un toldo del mercado se mete en el camino**, en el metro 175: pasa a 1.25 m de la calle, a la altura de la barriga. **«Tú» también pasa por ahí.** Está en el boceto y el código del mercado en `main` es el mismo (`reino/casas.js: mercado`): hay que mirarlo en la app. Con correr el tercer puesto unos metros basta.
+- **A la entrada del reino hay un escalón de unos 75 cm**, en el metro 94, donde el sendero del prado se vuelve calle. Pide dos gradas.
+- En los prados hay matas y flores de hasta 50 cm. No estorban, pero las patas de los chicos se esconden un momento.
+
 ### Lo que les critico
 
-- La trampilla se entiende cuando brincan. Sola, desde la portada, es un aro en la nieve.
-- En «Saludan» del valle de siempre, el guía tapa la bandera de la cabaña.
+- Las gradas de nieve, vistas de frente, parecen postes. Se leen mejor desde el camino.
+- En la foto de «Saludan» del reino, el murete les tapa las patas a los tres. Pisan bien (−5 y −11), pero no se ve.
 - En el muelle van cuatro osos en diez metros. Cabe, pero justo.
 - El reino sigue sin viñeta de despertar ni de comer.
 - En las cartas del reino, la cámara alta enseña más techo que calle.
@@ -1321,7 +1396,10 @@ En la foto no se notaba, y quedó corregido: el guía le tapaba la cara al de la
 
 ### Sin comprobar
 
-- Los caminos de una escena a otra y los cruces con los vecinos.
+- Los caminos están medidos, pero **nadie los ha visto caminarlos**: falta la tira de cada uno y los cruces con los vecinos.
+- Las gradas de nieve, en movimiento.
+- El volcán, ni las patas ni los caminos: se miden cuando le toque.
+- La sombra de las patas, de noche y con lluvia.
 - Las demás escenas en movimiento: en tira solo se miraron cinco (el muelle, los dos atajos, las pozas y la ronda).
 - La lluvia, la noche completa, el teléfono, y la fluidez con tarjeta gráfica.
 - El remendado: su columna es propuesta y no se ha dibujado.

@@ -58,7 +58,13 @@ ${foto('f-tamales', 1920, 1080, 'El 24 de diciembre de día: la capucha con ribe
 ${foto('f-cena', 1920, 1080, 'La Nochebuena: el camino y las costuras con foquitos de colores.', '<b>Nochebuena</b>Un foquito en cada puntada de la capa.')}
 ${foto('f-limpia', 1920, 1080, 'El 31 de diciembre de día: el pueblo limpia la plaza.', '<b>31 de diciembre, la limpieza</b>Uno junta las hojas con las garras.')}
 ${foto('f-doce', 1920, 1080, 'El 31 de diciembre a la medianoche, con cohetes.', '<b>A las doce</b>Las uvas llegan servidas en un escudo.')}
-</div><p>En las demás fechas la montaña ya tiene su adorno; la gente todavía es propuesta.</p>`)}
+${foto2('ro-fiesta-mananitas-plaza', 1110, 500, 'La plaza el 10 de mayo: el músico toca, la abuela llega y el de las garras le tiende una flor.', '<b>10 de mayo</b>El más gruñón le trajo una flor a la abuela.')}
+${foto2('ro-fiesta-silencio-plaza', 1110, 500, 'El Jueves Santo: una alfombra de aserrín en la plaza y los vecinos quietos a su lado.', '<b>Jueves Santo</b>Dejó el escudo en casa. Manos juntas y cabeza baja, junto a la alfombra.')}
+${foto2('ro-fiesta-baile-plaza', 1110, 500, 'Las fiestas de agosto, de noche: papel picado, músico y vecinos bailando; el rey mira.', '<b>Fiestas de agosto</b>El rey no baila, pero la bota lleva el compás.')}
+${foto2('ro-fiesta-desfile-plaza', 1110, 500, 'El 15 de septiembre: la banda desfila con la bandera y banderines azul y blanco.', '<b>15 de septiembre</b>Pasa la banda, y él saluda desde la orilla.')}
+${foto2('ro-fiesta-velitas-plaza', 1110, 500, 'El 2 de noviembre, de noche: una fila de velas en el suelo de la plaza.', '<b>2 de noviembre</b>El hechicero trae una vela de cera. Esa noche, nada de magia ni de música.')}
+${foto2('ro-fiesta-boda-plaza', 1110, 500, 'La boda: los novios bajo el arco de flores, y caen pétalos.', '<b>La boda</b>Con el hechicero, los pétalos caen más despacio.')}
+</div><p>En Semana Santa y en difuntos ninguno hace gracias. <a class="r-ir" href="remendado-osos.html">Ver cada gesto, cuadro por cuadro</a></p>`)}
 ${bloque('La portada, sola', 'Desde aquí, bocetos: así se pensó antes de construirla.', `<div class="r-dos">
 ${foto('dia', 1920, 1080, 'La portada de día: el pueblo a la izquierda y, a la derecha, el rey con su capa de mundos y el otro mundo en el cielo.', '<b>De día</b>Se lee de un vistazo. Lo que le critico: es el mapa más lleno, y el ojo tarda en encontrar a «Tú».')}
 ${foto('noche', 1920, 1080, 'La misma portada de noche.', '<b>De noche</b>Las costuras se encienden y el camino se sigue solo.')}

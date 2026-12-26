@@ -76,8 +76,8 @@ const VOLCAN = {
   // 12:15. Comen en la plaza, y la panadera les trae el pan que les guardó.
   comen: (t) => ({ horas: ['dia'], sin: ['panadera', 'cartero', 'globero', 'osezno', 'abuela'], p: [-33, 5, 113.4], o: [-32, 2.3, 103.4], fov: 38, osos: [
     sentado('camisita', ABAJO, [-36, 1.14, 103], 0.15, { pose: { saluda: 1, brazo: -1 } }),
-    sentado('chiquitin', ABAJO, [-33.7, 1.4, 103], 0, { manos: ['boca', 'boca'] }),
-    sentado('guia', ABAJO, [-31.3, 1.14, 103], 0.35, { manos: [null, 'recibe'], pose: { gira: 0.35 } }),
+    sentado('chiquitin', ABAJO, [-33.7, 1.2, 103], 0, { manos: ['boca', 'boca'] }),
+    sentado('guia', ABAJO, [-31.3, 1.28, 103], 0.35, { manos: [null, 'recibe'], pose: { gira: 0.35 } }),
     { quien: 'panadera', alto: 3.55, p: [-27.9, 0.4, 103.6], ry: -0.95, fase: 2, manos: ['bandeja', null], da: [[0, cosa('panDulce', undefined, { con: [1.2], p: [0, 4, 0] })]], pose: { baja: 0.2 } },
   ], cosas: [cosa('mesaDePupusas', [-33.7, 0.4, 104.5], { con: [6] }), cosa('bancaDeTabla', [-33.7, 0.4, 103], { con: [6.4, 0.7] })] }),
   // 13:30. Cada quien por su lado: el chiquitín se durmió con la abuela; el guía acompaña al cartero.
@@ -103,16 +103,16 @@ const VOLCAN = {
   // Mientras andan abajo: lo suyo se queda, y la tablita dice dónde están.
   vacia: (t) => ({ horas: ['dia'], p: [3, 34, 36], o: [5, 30.4, 8], fov: 28, osos: [], cosas: [ARRIBA_BOCA, cosa('mantaTres', [5, 27.62, 9.3], { con: [9, 3.1] }), cosa('tablita', [1.4, 27.6, 7.6], { r: [0, 0.1, 0] }), cosa('tazasTres', [6, 27.7, 9.8]), cosa('animal', [0.2, 32.35, 7.6], { con: ['torogoz', { alto: 2 }], r: [0, 0.5, 0] })] }),
 };
-/** La curva del pozo, en el reino: ahí no hay murete que tape los pies. Por metros de camino: [metro, x, y, z]. */
-const CALLE = [[231, -7.38, 27.63, 16.25], [236, -7.41, 27.68, 11.29], [238.6, -6.3, 27.7, 9.1], [241, -4.59, 27.72, 7.58], [243.5, -2.2, 27.72, 7.5], [246, 0.24, 27.72, 8.2], [251, 4.74, 27.73, 10.36], [256, 9.37, 27.86, 12.23], [261, 14.3, 28.51, 12.56]];
-const enCalle = (s) => { const i = max(0, min(CALLE.length - 2, CALLE.findIndex((q) => q[0] > s) - 1)), [a, ...A] = CALLE[i], [b, ...B] = CALLE[i + 1], k = (s - a) / (b - a); return A.map((v, j) => mezcla(v, B[j], k) + (j === 1 ? 0.18 : 0)); };
+/** La curva del pozo, en el reino: ahí no hay murete que tape los pies. Por metros de camino: [metro, x, y, z]. La altura es la de las losas, medida con un rayo (PIES=1). */
+const CALLE = [[231, -7.38, 27.8, 16.25], [236, -7.41, 27.84, 11.29], [238.6, -6.3, 27.86, 9.1], [241, -4.59, 27.88, 7.58], [243.5, -2.2, 27.88, 7.5], [246, 0.24, 27.88, 8.2], [251, 4.74, 27.87, 10.36], [256, 9.37, 28.01, 12.23], [261, 14.3, 28.66, 12.56]];
+const enCalle = (s) => { const i = max(0, min(CALLE.length - 2, CALLE.findIndex((q) => q[0] > s) - 1)), [a, ...A] = CALLE[i], [b, ...B] = CALLE[i + 1], k = (s - a) / (b - a); return A.map((v, j) => mezcla(v, B[j], k) + (j === 1 ? 0.04 : 0)); };
 const REINO = {
-  // 7:30. Salen por la casa de la guardia, y «Tú» viene entrando al reino.
-  saludan: (t) => ({ horas: ['dia'], altitud: 0.325, p: [5, 18.6, 71], o: [-1.6, 16.6, 38], fov: 30, osos: [
-    uno('guia', ARRIBA, [-7.4, 12.36, 40.4], 0.7, { manos: ['sube', 'sube'] }),
-    uno('chiquitin', ARRIBA, [-7.4, 12.36 + 6.7 * HOMBROS, 40.3], 0.7, { pose: { monta: 1, saluda: 1, brazo: 1 } }),
-    uno('camisita', ARRIBA, [-3, 12.5, 41], 0.9, { pose: { saluda: 1, brazo: 0, brinca: 0.3 } }),
-  ], extra: { tala: [[-7, 43, 5], [-3, 43, 4]] }, cosas: [] }),
+  // 7:30. En el camino, a 5 y a 10 metros delante de «Tú», que acaba de entrar al reino. La misma regla que en el valle de siempre.
+  saludan: (t) => ({ horas: ['dia'], altitud: 0.34, p: [19, 21.5, 60], o: [23.4, 17.6, 24], fov: 34, osos: [
+    uno('guia', ARRIBA, [28.6, 15.91, 22.1], -0.75, { manos: ['sube', 'sube'] }),
+    uno('chiquitin', ARRIBA, [28.67, 15.91 + 6.7 * HOMBROS, 22.03], -0.75, { pose: { monta: 1, saluda: 1, brazo: 1 } }),
+    uno('camisita', ARRIBA, [23.9, 15.5, 23.7], -0.85, { pose: { saluda: 1, brazo: 1 } }),
+  ], cosas: [] }),
   // 8:30. La ronda, detrás del guardia. Cuando él se voltea, los tres se cuadran.
   ronda: (t) => {
     const V = 1.5, d = V * min(t, 2.4), para = paso(2.3, 2.5, t), voltea = paso(2.6, 3.2, t), firme = paso(3.3, 3.6, t), va = (quien, s0, alto, o = {}) => { const s = s0 + d, [x, y, z] = enCalle(s), [a, , b] = enCalle(s + 0.6); return { quien, alto, p: [x, y, z], ry: Math.atan2(a - x, b - z), fase: s0, ...o, pose: { anda: 1 - para, zanco: s / (0.55 * alto), ...o.pose } }; };
@@ -126,77 +126,79 @@ const REINO = {
   },
   // 10:00. En la puerta del castillo: hoy manda el de la camisita.
   castillo: (t) => ({ horas: ['dia'], p: [33, 45, 18], o: [35.4, 41.6, -8], fov: 26, osos: [
-    uno('camisita', ABAJO, [35.5, 39.35, -7], 0, { manos: ['reposa', 'senala'], junto: [cosa('coronaDePapel', [0, 86, -1], { r: [-0.08, 0, 0.06] })], pose: { cielo: 0.2 } }),
-    uno('guia', ABAJO, [31.4, 39.4, -4.6], 0.9, { manos: ['cruza', null], pose: { baja: 0.9 }, rx: 0.22 }),
-    uno('chiquitin', ABAJO, [39.2, 39.4, -5], -0.6, { manos: ['vara', null], da: [[0, cosa('escobaDeRonda')]] }),
+    uno('camisita', ABAJO, [36.2, 39.31, -5], 0, { manos: ['reposa', 'senala'], junto: [cosa('coronaDePapel', [0, 86, -1], { r: [-0.08, 0, 0.06] })], pose: { cielo: 0.2 } }),
+    uno('guia', ABAJO, [33.5, 39.52, -4], 0.75, { manos: ['cruza', null], pose: { baja: 0.9 }, rx: 0.22 }),
+    uno('chiquitin', ABAJO, [39.3, 39, -4.6], -0.5, { manos: ['vara', null], da: [[0, cosa('escobaDeRonda')]] }),
   ], cosas: [] }),
   // 11:30. El guía ayuda al cartero; el chiquitín ya se cansó.
   cartero: (t) => { const en = (s, l = 0) => { const [x, y, z] = enCalle(s), [a, , b] = enCalle(s + 0.6), d = Math.hypot(a - x, b - z); return [x + (l * (b - z)) / d, y, z - (l * (a - x)) / d]; }; return { horas: ['dia'], altitud: 0.15, p: [10.4, 41.2, 31.8], o: [17.3, 30.4, 11.2], fov: 33, osos: [
-    { quien: 'cartero', alto: 3.55, p: [22.4, 29.55, 11.5], ry: 0.3, fase: 1, pose: { anda: 0.8, zanco: 0.2 + t, saluda: 1, brazo: -1 } },
+    { quien: 'cartero', alto: 3.55, p: [22.4, 29.89, 11.5], ry: 0.3, fase: 1, pose: { anda: 0.8, zanco: 0.2 + t, saluda: 1, brazo: -1 } },
     uno('guia', ABAJO, en(258.6, 0.5), 0.75, { manos: ['caja', 'caja'], da: [[1, cosa('caja', undefined, { con: ['#c98d4b', '#fff1dc'] })]], pose: { anda: 0.8, zanco: 0.7 + t } }),
     uno('chiquitin', ABAJO, en(254.6, 0.4), 0.35, { pose: { saluda: 1, brazo: 0 } }),
-    uno('camisita', ABAJO, [27.7, 30.3, 10.2], -0.6, { pose: { brinca: 0.4 }, manos: ['alas', 'alas'] }),
+    uno('camisita', ABAJO, [27.7, 30.38, 10.2], -0.6, { pose: { brinca: 0.4 }, manos: ['alas', 'alas'] }),
   ], cosas: [] }; },
   siesta: (t) => SIESTA(t),
   // 15:00. El gato, encima del pozo; ellos, por todos lados menos arriba.
   gato: (t) => ({ horas: ['dia'], altitud: 0.15, p: [6.6, 37, 33], o: [4.4, 30.5, 6], fov: 24, osos: [
-    uno('guia', ABAJO, [9.2, 27.8, 9.4], 0.7, { manos: [null, 'asombra'], pose: { gira: 0.3 } }),
-    uno('camisita', ABAJO, [5.9, 27.65, 7.4], 3.5, { pose: { baja: 1 }, manos: ['agarra', 'agarra'], rx: 0.12 }),
-    uno('chiquitin', ABAJO, [1.4, 27.6, 8.6], 0.7, { manos: ['boca', 'senala'], pose: { cielo: 0.6 } }),
+    uno('guia', ABAJO, [9.2, 27.72, 9.4], 0.7, { manos: [null, 'asombra'], pose: { gira: 0.3 } }),
+    uno('camisita', ABAJO, [5.9, 27.6, 7.4], 3.5, { pose: { baja: 1 }, manos: ['agarra', 'agarra'], rx: 0.12 }),
+    uno('chiquitin', ABAJO, [1.4, 27.9, 8.6], 0.7, { manos: ['boca', 'senala'], pose: { cielo: 0.6 } }),
   ], cosas: [cosa('animal', [4.4, 33.35, 5], { con: ['gato', { alto: 1.7 }], r: [0, 0.2, 0] })] }),
   // 17:20. En la cumbre, entre las puntas de la corona.
   atardecer: (t) => ({ horas: ['tarde'], altitud: 0.15, p: [20.6, 55.2, -1], o: [24.2, 53.9, -13], fov: 36, osos: [
-    sentado('guia', ABAJO, [23, 51.62, -10.4], PI, { pose: { ladea: 0.04 }, manos: ['sube', 'sube'] }),
-    uno('chiquitin', ABAJO, [23, 51.62 + 3.5 * (HOMBROS - 0.115), -10.35], PI, { pose: { monta: 1, ladea: 0.14 } }),
-    sentado('camisita', ABAJO, [25.3, 51.6, -10.5], PI, { pose: { ladea: 0.12 } }),
+    sentado('guia', ABAJO, [23, 51.78, -10.4], PI, { pose: { ladea: 0.04 }, manos: ['sube', 'sube'] }),
+    uno('chiquitin', ABAJO, [23, 51.78 + 3.5 * (HOMBROS - 0.115), -10.35], PI, { pose: { monta: 1, ladea: 0.14 } }),
+    sentado('camisita', ABAJO, [25.3, 51.67, -10.5], PI, { pose: { ladea: 0.12 } }),
   ], cosas: [] }),
   // 19:30. El cuento, en el balcón de la torre de los libros. El chiquitín no llegó al final.
   cuento: (t) => ({ horas: ['noche'], altitud: 0.3, p: [52.4, 42.4, 32], o: [57, 39.6, 0], fov: 27, osos: [
-    sentado('guia', ARRIBA, [57.4, 36, 0.2], -0.05, { manos: ['libroA', 'libroB'], junto: [cosa('libroGrande', [0, 40, 40], { r: [0.62, 0, 0], con: [0.95] })], pose: { baja: 0.7 } }),
-    sentado('camisita', ARRIBA, [54, 36, 1], 0.35, { manos: ['senala', null], pose: { cielo: 0.3, gira: 0.2 } }),
-    sentado('chiquitin', ARRIBA, [60.6, 36, 1], -0.1, { pose: { duerme: 1, ladea: 0.4 }, manos: ['panza', 'panza'], rz: 0.2 }),
+    sentado('guia', ARRIBA, [57.4, 36.05, 0.2], -0.05, { manos: ['libroA', 'libroB'], junto: [cosa('libroGrande', [0, 40, 40], { r: [0.62, 0, 0], con: [0.95] })], pose: { baja: 0.7 } }),
+    sentado('camisita', ARRIBA, [54, 35.84, 1], 0.35, { manos: ['senala', null], pose: { cielo: 0.3, gira: 0.2 } }),
+    sentado('chiquitin', ARRIBA, [60.6, 35.86, 1], -0.1, { pose: { duerme: 1, ladea: 0.4 }, manos: ['panza', 'panza'], rz: 0.2 }),
   ], cosas: [] }),
   vacia: (t) => ({ horas: ['dia'], p: [52.4, 46.4, 32], o: [57, 38.4, 0], fov: 27, osos: [], cosas: [cosa('mantaTres', [57.4, 35.84, 1.4], { con: [8.6, 3] }), cosa('tablita', [60.4, 35.8, -0.4], { r: [0, -0.2, 0], con: [[[-0.5, -0.4], [0, 0], [0.5, 0.3]], '#aab2bd'] }), cosa('tazasTres', [56.6, 35.92, 1.8])] }),
 };
-/** El valle de siempre. Los tres viven en el rellano de nieve, debajo del observatorio: ahí el suelo está a 42.5. */
-const NIDO = 42.5, B2 = [-11.3, 6.75, 51.5, -0.42], TRAMPA = [18.9, NIDO, 11.2], bodega = cosa('bodegaDeCabana', B2.slice(0, 3), { r: [0, B2[3], 0] });
-/** El atajo del valle de siempre: por la trampilla del rellano se entra de grandes, y por la bodega de la cabaña se sale de la talla de los vecinos, con nieve en la cabeza. De 0 a 7 segundos; hasta 3.7, arriba. */
+/** El valle de siempre. Los tres viven en el rellano de nieve, debajo del observatorio. El suelo está a 42.5 y ellos pisan el alero (`aleroDeNieve`), a 42.62. */
+const NIDO = 42.62, ALERO = cosa('aleroDeNieve', [22.9, 42.5, 12.6]), GRADAS = cosa('gradasDeNieve', [14.9, 40.75, 12.4]), B2 = [-11.3, 6.75, 51.5, -0.42], TRAMPA = [25.7, NIDO - 0.02, 11], CERRADA = cosa('trampilla', TRAMPA), bodega = cosa('bodegaDeCabana', B2.slice(0, 3), { r: [0, B2[3], 0] });
+/** El atajo del valle de siempre: por la trampilla del rellano se entra de grandes, y por la bodega de la cabaña se sale de la talla de los vecinos, con nieve en la cabeza. De 0 a 8.4 segundos; hasta 5, arriba. La trampilla se abre para que pasen y se cierra sola. */
 const ATAJO_HOY = (t) => {
-  const alta = t < 3.7, osos = [], T0 = TRAMPA;
+  const alta = t < 5, osos = [], T0 = TRAMPA, abierta = paso(0, 0.55, t) * (1 - paso(4.4, 4.8, t));
   if (alta) {
-    const cae = (quien, a, [x1, z1], mira, o = {}) => {
-      // Se arrima, brinca al centro y se va por el hoyo con los brazos arriba.
-      const L = ARRIBA[quien], [x0, z0] = o.antes ?? [x1, z1], q = o.antes ? paso(a - 0.75, a + 0.05, t) : 1, x = mezcla(x0, x1, q), z = mezcla(z0, z1, q), u = tope((t - a) / 1.15), va = paso(0, 0.45, u), baja = tope((u - 0.42) / 0.58), y = NIDO + (o.alza ?? 1.5) * 4 * baja * (1 - baja) * - (L + 1.4) * Math.pow(baja, 2.2);
+    // `va`: por dónde camina, [segundo, x, z]; en el último punto brinca de espaldas al hoyo, mirando a la cámara, y se va con los brazos arriba. Entra por el frente, donde no hay hoja.
+    const cae = (quien, va, mira, o = {}) => {
+      const L = ARRIBA[quien], a = va.at(-1)[0], i = max(1, va.findIndex((q) => q[0] > t)), [t0, x0, z0] = va[t >= a ? va.length - 1 : i - 1], [t1, x1, z1] = va[t >= a ? va.length - 1 : i], q = t1 > t0 ? paso(t0, t1, t) : 0, dx = x1 - x0, dz = z1 - z0, camina = Math.hypot(dx, dz) > 0.1 && q > 0 && q < 1;
+      const u = tope((t - a) / 1.2), entra = paso(0, 0.45, u), baja = tope((u - 0.4) / 0.6), x = mezcla(mezcla(x0, x1, q), T0[0], entra), z = mezcla(mezcla(z0, z1, q), T0[2], entra);
       if (u >= 1) return;
-      osos.push(uno(quien, ARRIBA, [mezcla(x, T0[0], va), y, mezcla(z, T0[2], va)], mezcla(mira, 0.15, paso(0, 0.4, u)), { pose: { anda: u > 0 && u < 0.42 ? 0.8 : 0.7 * sin(PI * q), zanco: t * 2, saluda: baja > 0 ? 1 : (o.saluda ?? 0), brazo: 0, brinca: u > 0 ? 0 : (o.brinca ? abs(sin(t * 5)) * 0.4 : 0) }, ...(u <= 0 && o.manos ? { manos: o.manos } : {}) }));
+      const rumbo = camina ? Math.atan2(dx, dz) : undefined, giro = rumbo === undefined ? mira : mezcla(mira, rumbo, sin(PI * min(1, q * 1.2) * 0.5) * (t1 === a ? 1 : 1 - paso(0.8, 1, q)));
+      osos.push(uno(quien, ARRIBA, [x, NIDO + (o.alza ?? 1.5) * 4 * entra * (1 - entra) - (L + 1.4) * Math.pow(baja, 2.2), z], u > 0 ? mezcla(va.length > 1 ? 1.2 : mira, 0.1, paso(0, 0.35, u)) : giro, { piso: u > 0.3 ? false : NIDO, pose: { anda: camina ? 0.75 * sin(PI * q) ** 0.5 : 0, zanco: (Math.hypot(x - va[0][1], z - va[0][2]) / (0.5 * L)) * PI, saluda: u > 0 ? 1 : (o.saluda ?? 0) * (camina ? 0 : 1), brazo: 0, brinca: u > 0 || camina ? 0 : (o.brinca ? abs(sin(t * 5)) * 0.4 : 0) }, ...(u <= 0 && !camina && o.manos ? { manos: o.manos } : {}) }));
     };
-    cae('camisita', 0.35, [22.4, 13.4], -0.7, { brinca: 1, manos: ['alas', 'alas'] });
-    cae('chiquitin', 1.35, [24.4, 12.6], -0.8, { antes: [27, 11.5], alza: 1.1, saluda: 1 });
-    cae('guia', 2.5, [22.8, 9.4], -0.6, { antes: [25.3, 8.5], alza: 0.8, manos: [null, 'senala'] });
+    cae('camisita', [[0, 22.5, 15.4], [0.5, 22.5, 15.4], [0.9, 24.4, 15.3]], 0.3, { brinca: 1, manos: ['sube', 'sube'] });
+    cae('chiquitin', [[0, 18.3, 14.2], [1.1, 18.3, 14.2], [1.95, 24.2, 15.3]], 0.7, { alza: 1.1, saluda: 1 });
+    cae('guia', [[0, 20.4, 9.7], [1.95, 20.4, 9.7], [2.65, 20.9, 14], [3.3, 24.2, 15.3]], 0.35, { alza: 0.9, manos: ['senala', null] });
   } else {
     const sale = (quien, a, [x, y, z], mira, o = {}) => {
       const u = paso(a, a + 1.1, t), L = ABAJO[quien], s = u > 0 && u < 1; if (t < a) return;
       const p = [mezcla(B2[0] - sin(B2[3]) * 0.9, x, u), mezcla(B2[1] + 0.1, y, u), mezcla(B2[2] - cos(B2[3]) * 0.9, z, u)], sacude = paso(a + 1.1, a + 1.3, t) * (1 - paso(a + 1.9, a + 2.2, t));
       osos.push(uno(quien, ABAJO, p, mezcla(B2[3], mira, paso(0.55, 1, u)), { ...(o.manos && u > 0.7 ? { manos: o.manos } : {}), pose: { anda: s ? 0.9 : 0, zanco: t * 3.2 / L, ladea: 0.16 * sacude * sin(t * 19), ...(o.saluda && u > 0.7 ? { saluda: 1, brazo: 0 } : {}) } }));
     };
-    sale('camisita', 3.8, [-16.8, 3.1, 54], 0.5, { saluda: 1 });
-    sale('chiquitin', 4.7, [-14.4, 3.65, 55.6], 0.3, { manos: ['abre', 'abre'] });
-    sale('guia', 5.6, [-12.8, 5.5, 53.4], -0.1, { manos: ['reposa', null] });
+    sale('camisita', 5.1, [-16.8, 3.1, 54], 0.5, { saluda: 1 });
+    sale('chiquitin', 6, [-14.4, 3.65, 55.6], 0.3, { manos: ['abre', 'abre'] });
+    sale('guia', 6.9, [-12.8, 5.5, 53.4], -0.1, { manos: ['reposa', null] });
   }
-  return { horas: ['dia'], altitud: 0.05, extra: { tala: [[-14, 55, 6.4], [-16, 50, 3.4], [-14, 61, 5]] }, p: alta ? [23, 55, 38] : [-20, 9.6, 77], o: alta ? [21.4, 45.2, 10.4] : [-12.6, 7.2, 52], fov: alta ? 32 : 26, osos, cosas: [alta ? cosa('trampilla', TRAMPA) : bodega] };
+  return { horas: ['dia'], altitud: 0.05, extra: { tala: [[-14, 55, 6.4], [-16, 50, 3.4], [-14, 61, 5]] }, p: alta ? [23, 55, 38] : [-20, 9.6, 77], o: alta ? [21.4, 45.2, 10.4] : [-12.6, 7.2, 52], fov: alta ? 32 : 26, osos, cosas: alta ? [ALERO, GRADAS, cosa('trampilla', TRAMPA, { con: [abierta] })] : [bodega] };
 };
 const HOY = {
   // 5:45. Amanece en la nieve.
   despiertan: (t) => ({ horas: ['amanecer'], p: [21.6, 48.6, 40], o: [22.2, 45.6, 9], fov: 27, osos: [
-    uno('guia', ARRIBA, [22, NIDO, 9.4], 0.02, { pose: { saluda: 1, brazo: 0, cielo: 0.4 } }),
-    uno('camisita', ARRIBA, [17.7, NIDO, 11], 0.3, { pose: { brinca: 0.38 }, manos: ['alas', 'alas'] }),
-    ...ARROPADO([24.5, NIDO, 12.2]).osos,
-  ], cosas: [cosa('mantaTres', [23.5, NIDO - 0.02, 11.9], { con: [8, 3.4] }), ...ARROPADO([24.5, NIDO, 12.2]).cosas] }),
-  // 7:30. Bajan a saludar a «Tú», del lado de la cabaña.
-  saludan: (t) => ({ horas: ['dia'], altitud: 0.42, p: [-4.4, 18.4, 84], o: [-1.4, 13.4, 48], fov: 30, osos: [
-    uno('guia', ARRIBA, [-2.8, 10.5, 50], 0.7, { manos: ['sube', 'sube'] }),
-    uno('chiquitin', ARRIBA, [-2.8, 10.5 + 6.7 * HOMBROS, 49.9], 0.7, { pose: { monta: 1, saluda: 1, brazo: 1 } }),
-    uno('camisita', ARRIBA, [1.6, null, 51.6], 0.9, { pose: { saluda: 1, brazo: 1 } }),
+    uno('guia', ARRIBA, [21.8, NIDO, 10.2], 0, { pose: { saluda: 1, brazo: 0, cielo: 0.4 } }),
+    uno('camisita', ARRIBA, [18.7, NIDO, 13], 0.2, { pose: { brinca: 0.38 }, manos: ['sube', 'sube'] }),
+    ...ARROPADO([23.6, NIDO, 14.9]).osos,
+  ], cosas: [ALERO, GRADAS, CERRADA, cosa('mantaTres', [23.2, NIDO - 0.02, 14.8], { con: [7, 3.2] }), ...ARROPADO([23.6, NIDO, 14.9]).cosas] }),
+  // 7:30. Bajan a saludar a «Tú»: en el camino, a 5 y a 10 metros delante de él. Vale para cualquier saldo, y en el camino el suelo siempre es parejo.
+  saludan: (t) => ({ horas: ['dia'], altitud: 0.332, p: [-3.4, 17.6, 88], o: [-3.4, 12, 52], fov: 30, osos: [
+    uno('guia', ARRIBA, [1.6, 10.13, 55.14], -0.75, { manos: ['sube', 'sube'] }),
+    uno('chiquitin', ARRIBA, [1.67, 10.08 + 6.7 * HOMBROS, 55.07], -0.75, { pose: { monta: 1, saluda: 1, brazo: 1 } }),
+    uno('camisita', ARRIBA, [-3.1, 9.04, 55.08], -0.85, { pose: { saluda: 1, brazo: 1 } }),
   ], cosas: [] }),
   // 8:30. El muelle: el de la camisita cuenta de qué tamaño era, y el pescado se les va de la cubeta.
   pesca: (t) => {
@@ -209,8 +211,8 @@ const HOY = {
   },
   // 10:00. La escuela: a ver cuánto creció el chiquitín.
   escuela: (t) => ({ horas: ['dia'], altitud: 0.05, p: [13.2, 9.8, 99], o: [15, 8.6, 77], fov: 23, osos: [
-    uno('chiquitin', ABAJO, [13.35, 6.8, 79.1], 0.06, { pose: { cielo: 0.15 }, manos: ['junta', 'junta'] }),
-    uno('guia', ABAJO, [15.1, 6.8, 79], -0.3, { manos: ['senala', null], da: [[0, cosa('lapizTres')]], pose: { baja: 0.25, gira: -0.3 } }),
+    uno('chiquitin', ABAJO, [13.35, 6.69, 79.1], 0.06, { pose: { cielo: 0.15 }, manos: ['junta', 'junta'] }),
+    uno('guia', ABAJO, [15.1, 6.78, 79], -0.3, { manos: ['senala', null], da: [[0, cosa('lapizTres')]], pose: { baja: 0.25, gira: -0.3 } }),
     uno('camisita', ABAJO, [18.3, null, 79.9], -0.5, { manos: [null, 'asombra'], pose: { brinca: 0.12 } }),
   ], cosas: [] }),
   // 11:30. Las cartas, en la calle de atrás: el de la camisita toca la puerta y el guía carga lo que pesa.
@@ -226,21 +228,21 @@ const HOY = {
   gato: (t) => ({ horas: ['dia'], altitud: 0.05, p: [24.6, 10.6, 95], o: [23.6, 8.9, 71], fov: 24, osos: [
     uno('guia', ABAJO, [20.2, null, 74.4], 0.5, { manos: [null, 'asombra'], pose: { gira: 0.3 } }),
     uno('camisita', ABAJO, [23.6, null, 72.6], 3.3, { pose: { baja: 1 }, manos: ['agarra', 'agarra'], rx: 0.12 }),
-    uno('chiquitin', ABAJO, [26.6, null, 74], -0.5, { manos: ['senala', 'boca'], pose: { cielo: 0.6 } }),
+    uno('chiquitin', ABAJO, [26.2, null, 73.4], -0.4, { manos: ['senala', 'boca'], pose: { cielo: 0.6 } }),
   ], cosas: [cosa('animal', [24.6, 9.95, 70], { con: ['gato', { alto: 1.7 }], r: [0, -0.1, 0] })] }),
   // 17:20. La playa: el sol se va detrás del lago.
   atardecer: (t) => ({ horas: ['tarde'], altitud: 0.05, p: [-56.6, 5.7, -55.2], o: [-67, 5, -61.8], fov: 36, osos: [
     sentado('guia', ABAJO, [-66.5, 3.1, -59.6], PI + 1, { pose: { ladea: 0.04 }, manos: ['sube', 'sube'] }),
     uno('chiquitin', ABAJO, [-66.45, 3.1 + 3.5 * (HOMBROS - 0.115), -59.8], PI + 1, { pose: { monta: 1, ladea: 0.14 } }),
-    sentado('camisita', ABAJO, [-65.5, 2.95, -61.5], PI + 1.02, { pose: { ladea: 0.12, cielo: 0.2 } }),
+    sentado('camisita', ABAJO, [-65.5, 2.88, -61.5], PI + 1.02, { pose: { ladea: 0.12, cielo: 0.2 } }),
   ], cosas: [cosa('mantaTres', [-66, 2.86, -60.5], { con: [4.4, 2.2], r: [0, 1.02, -0.06] })] }),
   // 19:30. El cuento, en la nieve, con el farol.
   cuento: (t) => ({ horas: ['noche'], altitud: 0.05, p: [21, 48.4, 40], o: [22.4, 46, 9], fov: 26, osos: [
-    sentado('guia', ARRIBA, [22.4, NIDO + 0.2, 10], -0.05, { manos: ['libroA', 'libroB'], junto: [cosa('libroGrande', [0, 40, 40], { r: [0.62, 0, 0], con: [0.95] })], pose: { baja: 0.7 } }),
-    sentado('camisita', ARRIBA, [18.9, NIDO + 0.2, 11], 0.35, { manos: ['senala', null], pose: { cielo: 0.3, gira: 0.2 } }),
-    sentado('chiquitin', ARRIBA, [25.7, NIDO + 0.2, 11], -0.1, { pose: { duerme: 1, ladea: 0.4 }, manos: ['panza', 'panza'], rz: 0.2 }),
-  ], cosas: [cosa('mantaTres', [22.4, NIDO, 11.4], { con: [9, 3.6] })] }),
-  vacia: (t) => ({ horas: ['dia'], altitud: 0.05, p: [21.6, 48.6, 40], o: [22.2, 45.2, 9], fov: 27, osos: [], cosas: [cosa('mantaTres', [22.4, NIDO, 11.8], { con: [8, 3.2] }), cosa('tablita', [18.8, NIDO, 9.6], { r: [0, 0.12, 0], con: [[[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], '#aab8c6'] }), cosa('tazasTres', [22, NIDO + 0.08, 11.8]), cosa('osoDeNieve', [25.9, NIDO, 10], { con: [1.15], r: [0, -0.2, 0] })] }),
+    sentado('guia', ARRIBA, [21.4, NIDO + 0.3, 13], 0.02, { manos: ['libroA', 'libroB'], junto: [cosa('libroGrande', [0, 40, 40], { r: [0.62, 0, 0], con: [0.95] })], pose: { baja: 0.7 } }),
+    sentado('camisita', ARRIBA, [18.5, NIDO + 0.1, 14], 0.35, { manos: ['senala', null], pose: { cielo: 0.3, gira: 0.2 } }),
+    sentado('chiquitin', ARRIBA, [24.3, NIDO + 0.13, 14.2], -0.1, { pose: { duerme: 1, ladea: 0.4 }, manos: ['panza', 'panza'], rz: 0.2 }),
+  ], cosas: [ALERO, GRADAS, CERRADA, cosa('mantaTres', [21.4, NIDO, 14.4], { con: [8.6, 3.6] })] }),
+  vacia: (t) => ({ horas: ['dia'], altitud: 0.05, p: [21.6, 48.6, 40], o: [22.2, 45.2, 9], fov: 27, osos: [], cosas: [ALERO, GRADAS, CERRADA, cosa('mantaTres', [21.8, NIDO, 14.6], { con: [7.4, 3.2] }), cosa('tablita', [18.6, NIDO, 11.8], { r: [0, 0.12, 0], con: [[[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], '#aab8c6'] }), cosa('tazasTres', [21.6, NIDO + 0.08, 14.6]), cosa('osoDeNieve', [21.7, NIDO, 10.6], { con: [1.15], r: [0, -0.2, 0] })] }),
 };
 export const GUION = { volcan: VOLCAN, reino: REINO, hoy: HOY };
 /** Lo que solo sale como tira. */
@@ -248,7 +250,9 @@ const TIRAS = { volcan: { atajo: ATAJO }, reino: {}, hoy: { atajo: ATAJO_HOY } }
 /** En qué segundo se toma la foto de las que se mueven. */
 const MOMENTO = { ronda: 3.7, pesca: 1.05, pozas: 1 };
 /** De una escena a su toma. */
-const toma = (nombre, { osos, cosas, horas, p, o, fov, altitud = 0.62, milpa, sin: otros = [], extra = {} }, t, an = 1600, al = 900) => ({ nombre, an, al, dia: milpa ? { temporada: { milpa: 'tapisca', brote: 1, faena: '', azacuanes: '' } } : {}, foto: { t: 5 + t, horas, altitud, p, o, fov, reparto: { sin: [...SIN, ...otros], ...extra, osos: osos.map((x) => ({ t: 5 + t, ...x })), cosas } } });
+/** La sombra de los pies de cada uno de los tres, si está parado: en el suelo aunque brinque o vaya cayendo (`piso`). */
+const sombras = (osos) => osos.filter((q) => Object.values(CUERPO).includes(q.quien) && !q.pose?.monta && !q.pose?.sienta && !q.pose?.duerme && q.piso !== false).map((q) => { const [x, y, z] = q.p, r = q.alto * 0.31; return y === null ? cosa('sombraDePies', [x, null, z], { con: [r, x, z] }) : cosa('sombraDePies', [x, q.piso ?? y, z], { con: [r] }); });
+const toma = (nombre, { osos, cosas, horas, p, o, fov, altitud = 0.62, milpa, sin: otros = [], extra = {} }, t, an = 1600, al = 900) => ({ nombre, an, al, dia: milpa ? { temporada: { milpa: 'tapisca', brote: 1, faena: '', azacuanes: '' } } : {}, foto: { t: 5 + t, horas, altitud, p, o, fov, reparto: { sin: [...SIN, ...otros], ...extra, osos: osos.map((x) => ({ t: 5 + t, ...x })), cosas: [...cosas, ...sombras(osos)] } } });
 if (process.argv[1]?.endsWith('guion-hermanos.mjs')) {
   const [, , mapa, cual, tiempos] = process.argv, E = GUION[mapa], T = { ...E, ...TIRAS[mapa] };
   const L = cual ? (tiempos ?? '0').split(',').flatMap((t) => cual.split(',').map((c) => toma(tiempos ? `${c}-${t}` : c, T[c](Number(t)), Number(t)))) : Object.entries(E).map(([n, f]) => toma(n, f(MOMENTO[n] ?? 0), MOMENTO[n] ?? 0));
