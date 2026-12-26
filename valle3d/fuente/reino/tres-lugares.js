@@ -62,7 +62,7 @@ export const dentroDe = (x, z) => { const [a, l] = porTorre(x, z); return (z < 6
 export const ATAJO = { ...VALLE.ATAJO, trampa: [PUESTOS.trampilla[0], PUESTOS.trampilla[2]], frente: [60.3, 0.2, 0.05], salen: {} };
 export const POR = { torre: { dentro: enTorre(-1.7), puerta: [enTorre(0.6), enTorre(1.8)], adentro: 16, deArriba: 3.2, via: [] } };
 export const porDetras = () => true;
-export const RODEOS = { camisita: [[55, 3], [57.2, 3.05], [59, 2.2]], guia: [] };
+export const RODEOS = { camisita: [[55, 3], [57.4, 3.2], [59.6, 2.6]], chiquitin: [[59.6, 2.5]], guia: [] };
 
 export const BAJADA = 302;
 export const { ARRIBA, cuestaArriba, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan });
@@ -96,8 +96,8 @@ const REPARTE = [22.9, 9.6, 0.25], VA_CARTERO = { antes: 75, luego: 26 };
 
 // ── Lo que hacen ──
 const hace = (r, q) => VALLE.RATOS[r].hace[q];
-/** Un rato en la calle: `metro`, dónde la deja cada quien; `desvio`, sus últimos pasos hasta su sitio. */
-const enLaCalle = (R, metro, desvio = {}) => ({ talla: 'abajo', por: 'torre', metro, desvio, ...R, entra: Object.fromEntries(Object.keys(metro).map((q) => [q, [...porCalle(306.6, metro[q]), ...(desvio[q] ?? [])]])), sale: Object.fromEntries(Object.keys(metro).map((q) => [q, [...(desvio[q] ?? [])].reverse().concat(porCalle(metro[q], 306.6))])) });
+/** Un rato en la calle: `metro`, dónde la deja cada quien; `desvio`, sus últimos pasos hasta su sitio; `lado`, quien no va por el centro, para no rozar a los que ya están. */
+const enLaCalle = (R, metro, desvio = {}) => ({ talla: 'abajo', por: 'torre', metro, desvio, ...R, entra: Object.fromEntries(Object.keys(metro).map((q) => [q, [...porCalle(306.6, metro[q], R.lado?.[q]), ...(desvio[q] ?? [])]])), sale: Object.fromEntries(Object.keys(metro).map((q) => [q, [...(desvio[q] ?? [])].reverse().concat(porCalle(metro[q], 306.6, R.lado?.[q]))])) });
 /** En qué va el juego del castillo: cada `n` segundos, el de la corona manda, uno se inclina, el otro se cuadra y los tres se ríen. */
 const MANDA = 27, manda = (c, dura) => { const [w, k] = vuelta(c - 5, MANDA, dura - 6); return { w, k, al: entre(0.6, 1.3, 3.2, 4, w), se: entre(2.2, 3.4, 8, 9.4, w), ch: entre(10.4, 11.1, 13, 13.8, w), firme: entre(11.6, 12.1, 16.8, 17.4, w), rie: entre(18.4, 19, 23.4, 24.4, w) }; };
 /** La corona de papel: `toma`, en qué segundo la levanta; `pone`, cuándo le queda en la cabeza. Antes de irse la deja donde estaba. */
@@ -156,8 +156,8 @@ export const RATOS = {
   }, { camisita: 321.6, guia: 325.4, chiquitin: 318.9 }),
   // 11:30, la calle del castillo: el guía ayuda al cartero, el de la camisita toca la puerta y el chiquitín ya se cansó.
   cartas: enLaCalle({
-    fila: ['guia', 'chiquitin', 'camisita'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [28.3, 9, 2.9], guia: [25.5, 10.6, -0.1], chiquitin: [27.4, 12, -0.5] },
-    paquete: { ...VALLE.RATOS.cartero.paquete, de: [25.35, 12.35, -0.1], a: [24.6, 11.9, 0.3] },
+    fila: ['guia', 'camisita', 'chiquitin'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [28.3, 9, 2.9], guia: [25.5, 10.6, -0.1], chiquitin: [27.4, 12, -0.5] },
+    lado: { guia: 0.6 }, paquete: { ...VALLE.RATOS.cartero.paquete, de: [25.35, 12.35, -0.1], a: [24.6, 11.9, 0.3] },
     hace: { camisita: hace('cartero', 'camisita'), guia: hace('cartero', 'guia'), chiquitin: hace('cartero', 'chiquitin') },
   }, { camisita: 275.8, guia: 272.6, chiquitin: 275 }),
   // 15:00, el pozo: buscan al gato por todos lados menos arriba, y él los mira desde el techito.
@@ -167,14 +167,14 @@ export const RATOS = {
   }, { camisita: 253.2, guia: 244.8, chiquitin: 251.6 }, { camisita: [[8, 8.3]] }),
   // 17:00, lo alto del castillo: entre las puntas de la corona se sientan a ver irse el sol. El chiquitín, a hombros; el de la camisita, por fin quieto.
   atardecer: enLaCalle({
-    fila: ['camisita', 'guia', 'chiquitin'], suben: ['chiquitin', 'guia', 'camisita'], estan: { guia: [22.6, -10.3, PI + 0.1], camisita: [25.2, -10.1, PI], chiquitin: [20.4, -9.6, PI + 0.3] }, asiento: { guia: [22.6, ALTO + 0.08, -10.7], camisita: [25.2, ALTO + 0.08, -10.5] }, brinca: 0, hombros: 'chiquitin',
+    fila: ['camisita', 'chiquitin', 'guia'], suben: ['chiquitin', 'guia', 'camisita'], estan: { guia: [22.6, -10.3, PI + 0.1], camisita: [25.2, -10.1, PI], chiquitin: [20, -10.1, PI + 0.3] }, asiento: { guia: [22.6, ALTO + 0.08, -10.7], camisita: [25.2, ALTO + 0.08, -10.5] }, brinca: 0, hombros: 'chiquitin',
     hace: VALLE.RATOS.atardecer.hace,
-  }, { camisita: 370.5, guia: 369.6, chiquitin: 368.6 }),
+  }, { camisita: 372, guia: 371.4, chiquitin: 369 }),
 };
 /** Por dónde va `q` de un sitio a otro: por la calle, si los dos están en ella; en la plaza, como siempre. */
 export function caminoDe(de, a, q) {
   const A = RATOS[de], B = RATOS[a];
-  return A?.metro && B?.metro ? [...[...(A.desvio[q] ?? [])].reverse(), ...porCalle(A.metro[q], B.metro[q]), ...(B.desvio[q] ?? [])] : VALLE.caminoDe(de, a, q);
+  return A?.metro && B?.metro ? [...[...(A.desvio[q] ?? [])].reverse(), ...porCalle(A.metro[q], B.metro[q], B.lado?.[q]), ...(B.desvio[q] ?? [])] : VALLE.caminoDe(de, a, q);
 }
 export const DIA = [['saludan', 7.5, 8.25], ['ronda', 8.5, 9.75], ['castillo', 10, 11.25], ['cartas', 11.5, 12], ['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75], ['gato', 15, 16.8], ['atardecer', 17, 18.4]];
 /** Entre qué metros de la calle andan en cada rato, contando desde la puerta de la torre: si ahí está «Tú», ese rato lo pasan en su balcón. */

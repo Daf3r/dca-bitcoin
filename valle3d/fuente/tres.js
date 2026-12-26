@@ -173,7 +173,7 @@ export function tres({ alCambiar, viejos, vecino }) {
     if (!g.rato && g.clase !== 'monta') return; // quien va de camino, sigue
     H.cielo = mezcla(H.cielo ?? 0, 0.4, k); H.baja = (H.baja ?? 0) * (1 - k); H.gira = (H.gira ?? 0) * (1 - k); H.saluda = (H.saluda ?? 0) * (1 - k); H.duerme = (H.duerme ?? 0) * (1 - k); H.ladea = (H.ladea ?? 0) * (1 - k); H.mece = (H.mece ?? 0) * (1 - k) + 0.45 * k * sin(t * 2.4 + i * 2);
     if (H.sienta) H.patalea = mezcla(H.patalea ?? 0, 1, k);
-    if (!carga && !(o.quien === 'guia' && cargando(plan, seg) > 0)) H.manos = H.manos.map((m, j) => ({ capas: [...(m?.capas ?? (m ? [[m, 1]] : [])).map(([p, w]) => [p, w * (1 - k)]), [V.sube, k * (0.8 + 0.2 * sin(t * 5.2 + j * 1.4 + i))]].filter(([, w]) => w > 0.01) }));
+    if (!carga && !(o.quien === 'guia' && cargando(plan, seg) > 0)) H.manos = H.manos.map((m, j) => m?.capas?.some(([p, w]) => p === V.vara && w > 0.05) ? m : ({ capas: [...(m?.capas ?? (m ? [[m, 1]] : [])).map(([p, w]) => [p, w * (1 - k)]), [V.sube, k * (0.8 + 0.2 * sin(t * 5.2 + j * 1.4 + i))]].filter(([, w]) => w > 0.01) }));
     // Brincos enteros: el que ya va en el aire cae, aunque la fiesta se acabe.
     if (H.sienta > 0.02 || H.monta || carga || H.anda > 0.05) { o.brinco = 0; return; }
     const n = (t - brincan - 0.5) * 1.6 + i * 0.31, u = n - Math.floor(n);

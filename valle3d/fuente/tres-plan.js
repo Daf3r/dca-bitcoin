@@ -131,7 +131,7 @@ export function viaje(de, a, tu, lejos) {
 function arma(clave, de, a, tu, lejos, esquiva) {
   const A = ratoEn(de, tu, lejos), B = a in RATOS && RATOS[a].desde ? llegada(de, a) : ratoEn(a, tu, lejos), v = { tramos: {}, dura: 0, puerta: null, portones: [], rutas: [] };
   /** Junta una etapa detrás de otra: entre una y otra cada quien se queda donde está. */
-  const etapa = (f, t0, talla) => { for (const q of TRES) { const l = v.tramos[q] ??= [], t = l.at(-1)?.t1 ?? 0, nuevos = corre(f.l[q], t0 + f.espera[q]), g = nuevos[0]; if (g.t0 > t && !g.asoma) l.push(quieto(q, t, g.t0, talla, g.clase === 'gira' ? [...(g.via ?? g.s).slice(0, 2), g.de] : g.de ?? ATAJO.frente, l.at(-1)?.a === ATAJO.salen[q] ? { sacude: t } : !l.length && A.altos ? { y: A.altos[q] } : {})); else if (g.t0 > t) l.push({ clase: 'fuera', t0: t, t1: g.t0 }); l.push(...nuevos); } v.dura = t0 + f.fin; };
+  const etapa = (f, t0, talla) => { for (const q of TRES) { const l = v.tramos[q] ??= [], t = l.at(-1)?.t1 ?? 0, nuevos = corre(f.l[q], t0 + f.espera[q]), g = nuevos[0]; if (g.t0 > t && !g.asoma) l.push(quieto(q, t, g.t0, talla, g.clase === 'gira' ? [...(g.via ?? g.s).slice(0, 2), g.de] : g.de ?? ATAJO.frente, ATAJO.salen[q] && l.at(-1)?.a === ATAJO.salen[q] ? { sacude: t } : !l.length && A.altos ? { y: A.altos[q] } : {})); else if (g.t0 > t) l.push({ clase: 'fuera', t0: t, t1: g.t0 }); l.push(...nuevos); } v.dura = t0 + f.fin; };
   const { frente, dentro, puerta, salen, hoyo, bajan, suben, saltan } = ATAJO, casa = RATOS.arriba.estan;
   /** A pie, abajo. */
   const pie = (d1, via, a1, op) => { const P = [d1.slice(0, 2), ...via, a1.slice(0, 2)]; v.rutas.push(P); return anda(0, 'abajo', d1, esquiva(P).slice(1, -1), a1, op); };
