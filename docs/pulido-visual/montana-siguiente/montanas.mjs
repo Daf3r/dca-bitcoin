@@ -11,6 +11,7 @@ import { barrioDelRemiendo } from './remiendo-barrio.mjs';
 import { llegadasDelRemiendo } from './remiendo-llegadas.mjs';
 import { paradasDelRemiendo } from './remiendo-paradas.mjs';
 import { paradasDelVolcan } from './volcan-paradas.mjs';
+import { paradasDeLaCeiba } from './ceiba-paradas.mjs';
 import { volcanes } from './volcan.mjs';
 
 /** Los guiones y los sitios de los vecinos tal como quedaron en la app con el lote 20: se leen de su commit, porque esta rama guarda el valle de antes, sobre el que se cosen los bocetos. */
@@ -526,6 +527,7 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
   remiendos(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, MAR, CUMULOS });
   paradasDelRemiendo(V, { lee, cambia }); llegadasDelRemiendo(V, { lee, cambia }); barrioDelRemiendo(V, { lee, cambia });
   ceibas(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
+  paradasDeLaCeiba(V, { lee, cambia });
   // ── El pueblo de abajo. «a»: el de hoy, con detalles del reino. «b»: vestido entero. Nadie se muda y no falta ningún lugar. ──
   const VALLE = readFileSync(new URL('./montes/reino-valle.js', import.meta.url), 'utf8'), [DETALLES, ENTERO] = VALLE.split('/*VESTIDO*/\n');
   const todosLos = (pares) => (t) => pares.reduce((q, [de, a]) => { if (!q.includes(de)) throw new Error(`reino: no encuentro «${de.slice(0, 80)}»`); return q.replaceAll(de, a); }, t);
