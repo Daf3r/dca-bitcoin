@@ -1,6 +1,7 @@
-// Por dónde caminan los tres hermanos de una escena a la siguiente, con números: `node caminos-hermanos.mjs hoy` (o `reino`).
+// Por dónde caminan los tres hermanos de una escena a la siguiente, con números: `node caminos-hermanos.mjs hoy` (o `reino`, o `ceiba`).
 // 1. El navegador mira la escena de verdad y apunta qué casillas estorban a la altura del cuerpo. 2. Se busca el camino que las rodea. 3. Se
 // recorre con rayos: a qué altura se pisa, qué queda enfrente y cuánto hay encima de la cabeza.
+import './lienzo.mjs';
 import { spawn } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -8,7 +9,7 @@ import { join } from 'node:path';
 import { monta } from './monta.mjs';
 import { VESTIDOS } from './vestidos.mjs';
 
-const { hypot, max, min, round, floor, ceil, abs, atan2, PI } = Math, mapa = process.argv[2] ?? 'hoy', VESTIDO = { hoy: 'h-siempre', reino: 'h-reino' }[mapa];
+const { hypot, max, min, round, floor, ceil, abs, atan2, PI } = Math, mapa = process.argv[2] ?? 'hoy', VESTIDO = { hoy: 'h-siempre', reino: 'h-reino', ceiba: 'h-ceiba' }[mapa];
 VESTIDOS[VESTIDO] ??= {};
 const v = await monta(VESTIDO, "export * as camina from './camina.js';"), { suelo, SALIDAS } = v.camina;
 /** A qué paso van, en metros por segundo: el del chiquitín, que es el que manda. De grandes, el doble, porque miden casi el doble. */
@@ -20,7 +21,7 @@ async function navegador(tomas, etiqueta) {
 }
 
 // ── El valle: por el prado y la plaza ──
-const C = 0.5, X0 = -72, Z0 = 44, NX = 268, NZ = 148, en = (i, j) => [X0 + i * C, Z0 + j * C], casilla = (x, z) => [round((x - X0) / C), round((z - Z0) / C)];
+const C = 0.5, X0 = -72, Z0 = mapa === 'ceiba' ? -10 : 44, NX = 268, NZ = mapa === 'ceiba' ? 290 : 148, en = (i, j) => [X0 + i * C, Z0 + j * C], casilla = (x, z) => [round((x - X0) / C), round((z - Z0) / C)];
 /** Lo que la app ya camina hoy (camina.js: PRADO, LOMA, PINTURA): por ahí no se busca nada nuevo. */
 const PRADO = [[-10, 106], [0, 105.4], [10, 104.9], [20, 105.4], [32, 104], [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7], [50.8, 101.7], [51.4, 98.8], [50.2, 95.4], [47.6, 95.2]], LOMA = [[0, 104.4], [5.4, 99], [7.6, 94], [11.4, 90], [14.2, 86], [14.9, 81]], MURAL = [[-10, 106], ...LOMA.slice(0, 5), [15.4, 87], [20, 84], [21, 79.8], [21.4, 75.4]];
 function busca(M, de, a) {
@@ -56,6 +57,24 @@ if (mapa === 'hoy') {
   // De grandes, por el camino: del rellano a cinco metros de «Tú», que esté donde esté.
   const L = v.largos.at(-1), N = 162, SALE = [[20, 42.62, 12.4], [17.35, 42.75, 12.4], [16.3, 43.25, 12.4], [15.3, 43.75, 12.3], [14.5, 42.75, 12.3], [13.8, 41.75, 12.3], [13.1, 40.8, 12.3], [11.6, 39.4, 12.3]], porCamino = (s0, s1) => { const n = ceil(abs(s1 - s0) / 0.5); return Array.from({ length: n + 1 }, (_, k) => v.enLargo(s0 + ((s1 - s0) * k) / n).p.toArray()); };
   for (const [q, alt] of [['«Tú», con 100 mil', 0.332], ['«Tú», recién salido', 0.02]]) { const s = v.enCamino(alt).s; tramos.push({ de: 'el rellano', a: q, talla: 'G', R: [], P: [...parejo(SALE), ...porCamino(N, s + 10)] }); }
+} else if (mapa === 'ceiba') {
+  // Del pie del hueco al camino y por el pueblo se busca; por el lomo de la raíz van por el camino del mapa.
+  const piso = []; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) piso.push(round(suelo(...en(i, j)) * 100) / 100);
+  const [E] = await navegador([con({ estorbos: { X0, Z0, NX, NZ, C, piso } })], 'ESTORBOS '), M = new Float32Array(NX * NZ).fill(1); console.error('estorbos listos', process.uptime() | 0);
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const [x, z] = en(i, j); let d = 9; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const p = i + a, q = j + b; if (p >= 0 && q >= 0 && p < NX && q < NZ && (E[p + q * NX] || piso[p + q * NX] < v.AGUA + 0.12)) d = min(d, hypot(a, b) * C); } if (d < CUERPO.V) M[i + j * NX] = 30; else if (d < 1.2) M[i + j * NX] = 1.6; if (v.enPueblo(x, z)) M[i + j * NX] *= 0.9; }
+  const L = v.largos.at(-1), enS = (s) => v.enLargo(s).p.toArray(), cerca = ([x, z], y) => { let m = [1e9, 0]; for (let s = 0; s <= L * 0.6; s += 0.25) { const p = enS(s), d = hypot(p[0] - x, p[2] - z, y === undefined ? 4 * (p[1] - suelo(p[0], p[2])) : 2 * (p[1] - y)); if (d < m[0]) m = [d, s]; } return m[1]; };
+  const por = (s0, s1) => { const n = ceil(abs(s1 - s0) / 0.5); return Array.from({ length: n + 1 }, (_, k) => enS(s0 + ((s1 - s0) * k) / n)); }, dos = (P) => P.map(([x, z]) => [x, suelo(x, z), z]), PUERTA = [28.8, -2.2], sSube = (() => { let u = 0; for (let s = 40; s <= 110; s += 0.5) { const p = enS(s); if (p[1] - suelo(p[0], p[2]) < 0.35) u = s; else break; } return u - 1; })(), sCasa = cerca([-9.6, 5.6], 24), xz = (s) => { const p = enS(s); return [p[0], p[2]]; };
+  console.log(`el camino mide ${L.toFixed(0)} m; se entra en el metro ${sSube.toFixed(0)} (${xz(sSube).map((x) => x.toFixed(1))}) y la casa del algodón queda en el ${sCasa.toFixed(0)} (${enS(sCasa).map((x) => x.toFixed(1))})`);
+  const tramea = () => [['la puerta roja', 'la casa del algodón', [busca(M, PUERTA, xz(sSube)), por(sSube, sCasa)]], ['la casa del algodón', 'el patio del añil', [por(sCasa, 0), busca(M, xz(0), [-35.4, 121.4])]], ['el patio del añil', 'las cartas', [busca(M, [-35.4, 121.4], [-41.4, 72.2])]], ['las cartas', 'la plaza', [busca(M, [-41.4, 72.2], [-29.6, 102.4])]], ['la siesta', 'el gato', [busca(M, [-34, 104.2], [-14.6, 77.6])]], ['el gato', 'el atardecer, al pie de la casa', [busca(M, [-14.6, 77.6], xz(sSube)), por(sSube, sCasa)]], ['el atardecer, al pie de la casa', 'la puerta roja', [por(sCasa, sSube), busca(M, xz(sSube), PUERTA)]]];
+  // Lo que los rayos encuentran (un estribo, un techo bajo) se marca y se busca otra vez, hasta que no estorbe nada.
+  const pasada = async (P) => (await navegador([con({ tramos: P.map((p) => ({ P: p.map((q) => q.map((x) => round(x * 100) / 100)), ancho: CUERPO.V * 0.8, alto: ALTO.V })) })], 'TRAMOS '))[0], arma = (partes) => partes.flatMap((p) => (p[0].length === 2 ? parejo(dos(parejo(p))) : p));
+  const marca = (x, z, r) => { for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const [a, b] = en(i, j), d = hypot(a - x, b - z); if (d < r) M[i + j * NX] = max(M[i + j * NX], 60); } };
+  let T = tramea(); for (let vez = 0; vez < 6; vez++) {
+    const H = await pasada(T.map(([, , p]) => arma(p))); let n = 0;
+    H.forEach((h, k) => { const partes = T[k][2]; for (const [x, , z] of h.choca) if (partes.some((p) => p[0].length === 2 && parejo(p).some(([a, b]) => hypot(a - x, b - z) < 1.2))) { marca(x, z, 0.9); n++; } const P = arma(partes); h.piso.forEach((y, i) => { if (i && abs(y - h.piso[i - 1]) > 0.6 && partes.some((p) => p[0].length === 2 && parejo(p).some(([a, b]) => hypot(a - P[i][0], b - P[i][2]) < 0.3))) { marca(P[i][0], P[i][2], 0.8); n++; } }); });
+    console.error(`pasada ${vez + 1}: ${n} estorbos`); if (!n) break; T = tramea();
+  }
+  for (const [de, a, partes] of T) tramos.push({ de, a, talla: 'V', R: partes.filter((p) => p[0].length === 2).flat(), P: partes.flatMap((p) => (p[0].length === 2 ? parejo(dos(parejo(p))) : p)) });
 } else {
   // En el reino todo pasa por la calle: basta con saber a cuántos metros queda cada sitio.
   const L = v.largos.at(-1), cerca = ([x, y, z]) => { let m = [1e9, 0]; for (let s = 0; s <= L; s += 0.25) { const p = v.enLargo(s).p, d = hypot(p.x - x, 2 * (p.y - y), p.z - z); if (d < m[0]) m = [d, s]; } return m; };

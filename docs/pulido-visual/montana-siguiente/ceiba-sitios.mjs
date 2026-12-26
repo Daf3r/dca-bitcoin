@@ -39,9 +39,9 @@ export const SITIOS = ({ cambia, lee }) => {
       ["i % 3 ? ['#b98d4a', '#e6c884'] : ['#a67c3c', '#d3ad68']", "i % 3 ? ['#6f8a62', '#b9cf9a'] : ['#7f8a52', '#cdc78a']"], ["i % 2 ? '#e2c27c' : '#cda664', { x: Math.cos(i * 0.52)", "i % 2 ? '#a9c290' : '#8fae84', { x: Math.cos(i * 0.52)"],
     ]), (t) => `import { brillo, halos } from './camino.js';\n${t}\n${lee('ceiba-anil')}`],
     // Y el sembrado grande, junto a la vía: matas de añil en surcos, con sus espigas.
-    'vegetacion.js': [pares([["['#4f9a50', '#62ab55', '#458c55'][Math.floor(az() * 3)]]);\n  }\n  // Matas sueltas", "['#5aa391', '#6fb8a0', '#4c9485'][Math.floor(az() * 3)]]);\n  }\n  // Matas sueltas"], ['siembra(cafeto.geometria(), ho, cafe,', 'siembra(mataDeAnil(), ho, cafe.filter((q) => q[2] < CERCA_A),'], ['  G.add(h, f, arbol, suelo', '  G.add(siembra(mataFina(), ho, cafe.filter((q) => q[2] >= CERCA_A).map(([x, y, z, s, c]) => [x, y, z, s * 1.12, c]), { ladeo: 0.3 }));\n  G.add(h, f, arbol, suelo']]), (t) => `${t}
+    'vegetacion.js': [pares([["['#4f9a50', '#62ab55', '#458c55'][Math.floor(az() * 3)]]);\n  }\n  // Matas sueltas", "['#5aa391', '#6fb8a0', '#4c9485'][Math.floor(az() * 3)]]);\n  }\n  // Matas sueltas"], ['siembra(cafeto.geometria(), ho, cafe,', 'siembra(mataDeAnil(), ho, cafe.filter((q) => q[2] < CERCA_A),'], ['  G.add(h, f, arbol, suelo', '  G.add(siembra(mataFina(), ho, cafe.filter((q) => q[2] >= CERCA_A).map(([x, y, z, s, c]) => [x, y, z, s * 1.12, c]), { ladeo: 0.3, sombra: false, capa: 1 }));\n  G.add(h, f, arbol, suelo']]), (t) => `${t}
 /** Desde qué surco se ve de cerca (los de adelante, hacia el pueblo): ahí va la mata fina; más allá, el bulto. */
-const CERCA_A = 48.4;
+const CERCA_A = 43.5;
 /** La mata del añilar, de cerca: varas abiertas, hojita en pares y una espiga rosada en la punta. 220 triángulos, como la de la parcela pero sin tubos. */
 function mataFina() {
   const p = [], n = [], c = [], ix = [], k = new T.Color(), A = new T.Color('#5f8f86'), B = new T.Color('#ffffff'), pon = (P, N, K) => { p.push(...P); n.push(...N); c.push(...K); return p.length / 3 - 1; };
