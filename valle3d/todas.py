@@ -2,7 +2,7 @@
 
 Pasa cada guion de revelado sobre una copia de app/static y guarda en app/static/<mundo>/ solo las fotos que de verdad cambian: las demás son la misma en los dos mapas y el
 servidor da la de siempre. Las láminas cuyo sitio sale de su propia foto (las del libro, «El pueblo» y el portón) dejan sus medidas en app/static/<mundo>/medidas.css.
-Con `--mira` no guarda nada: dice qué cambiaría."""
+Con `--mira` no guarda nada: dice qué cambiaría. Con `--solo fotos-sellos.py,capas.py` repite solo esos guiones sobre lo ya revelado."""
 import glob
 import json
 import os
@@ -17,9 +17,14 @@ from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(AQUI, '../app/static')
 MUNDO, DE, MIRA = os.environ['MUNDO'], os.path.abspath(sys.argv[1]), '--mira' in sys.argv
+SOLO = sys.argv[sys.argv.index('--solo') + 1].split(',') if '--solo' in sys.argv else None
 DEL_MUNDO, COPIA = os.path.join(STATIC, MUNDO), os.path.join(DE, 'app')
 GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.py', 'fechas'], ['porton.py'], ['laminas.py'], ['vivas.py'], ['medallas.py'], ['cerros.py'], ['luna.py'], ['reloj.py'],
            ['farolitos.py'], ['bordes.py'], ['piezas.py'], ['stickers.py'], ['fija.py'], ['capas.py']]
+# Lo que es lo mismo en los dos mapas aunque al repetirlo caiga un punto más allá: un oso de la familia, el pino, el trencito o un farol, solos. Se queda la de siempre.
+IGUALES = re.compile(r"""(?x)^(oso-(saludan|duermen|celebra|confundido|duerme|lee|sella|cobija|invita|farolero|carga|mochila|llega)(-.*)?|farolero|sticker-(ya-voy|abrazo|ji-ji|perdon|feliz-navidad)
+    |(lamina|viva)-(primera-3|campamento-[23]|cumbre-[234]|torre-[23]|sendero-2|tren-2|nocturno-0)|foto-(cuarto-sol|lugar-cristal-.*|visita-(cristal|nido)|firma-(jardin|mirador)-.*)
+    |foto-pueblo-(casa-(farolitos|flores|gato|guia|huerto|juguete|perro)|escuela-(aspas|lee)|mercado-(horno|mochila|vapor)|plaza-(camisita|chiquitin|guia|guia-gorro|halving|millon|pino|posada|tren.*)))$""")
 
 
 def distinta(a, b):
@@ -31,24 +36,31 @@ def distinta(a, b):
     return float((np.abs(x - y).max(-1) > 26).mean() * 100)
 
 
-shutil.rmtree(COPIA, ignore_errors=True)
-os.makedirs(COPIA)
-for f in glob.glob(os.path.join(STATIC, '*.webp')):
-    shutil.copy2(f, COPIA)  # con su fecha: lo que un guion escriba será más nuevo
-antes = {os.path.basename(f): os.path.getmtime(f) for f in glob.glob(os.path.join(COPIA, '*.webp'))}
-dicho = {}
+DICHO, dicho, antes = os.path.join(DE, 'dicho.json'), {}, {}
+if SOLO:
+    dicho, antes = json.load(open(DICHO))
+else:
+    shutil.rmtree(COPIA, ignore_errors=True)
+    os.makedirs(COPIA)
+    for f in glob.glob(os.path.join(STATIC, '*.webp')):
+        antes[os.path.basename(f)] = os.path.getmtime(shutil.copy2(f, COPIA))  # con su fecha: lo que un guion escriba será más nuevo
 for guion, *op in GUIONES:
+    if SOLO and guion not in SOLO:
+        continue
     orden = [sys.executable, os.path.join(AQUI, guion), *([os.path.join(DE, 'pueblo.json')] if guion == 'capas.py' else []), DE, *op]
     r = subprocess.run(orden, capture_output=True, text=True, env={**os.environ, 'FOTOS_A': COPIA})
     dicho[guion] = r.stdout
+    json.dump([dicho, antes], open(DICHO, 'w'))
     print('✓' if r.returncode == 0 else '✗', ' '.join([guion, *op]), '' if r.returncode == 0 else r.stderr.strip().splitlines()[-1])
 
 cambian, pesa = [], 0
 os.makedirs(DEL_MUNDO, exist_ok=True)
 for n in sorted(os.path.basename(f) for f in glob.glob(os.path.join(COPIA, '*.webp'))):
     ruta, suya = os.path.join(COPIA, n), os.path.join(DEL_MUNDO, n)
-    if antes.get(n) == os.path.getmtime(ruta):
-        continue  # nadie la ha tocado
+    if antes.get(n) == os.path.getmtime(ruta) or IGUALES.match(n[:-5]):
+        if not MIRA and os.path.exists(suya):
+            os.remove(suya)
+        continue  # nadie la ha tocado, o es la misma
     cuanto = 100 if n not in antes else distinta(Image.open(os.path.join(STATIC, n)), Image.open(ruta))
     if cuanto > 0.35:
         cambian.append((n, cuanto))

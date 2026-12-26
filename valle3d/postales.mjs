@@ -44,13 +44,13 @@ let v, lienzo, armado, puestos = [], puestosDe = [];
 let ancho = -9;
 const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36]].flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
 const hechos = new Map();
-/** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. */
-const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA, ...RED, ...SELLOS, ...GALERIA }[que](...con); return typeof o === 'function' ? o() : o; };
+/** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. «mano:paraguas»: el mismo que en la plaza (656). */
+const enMano = (que, con, lado) => { if (que.startsWith('mano:')) return EN_MANO_ANO[que.slice(5)](...con)(lado ? 1 : -1); const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA, ...RED, ...SELLOS, ...GALERIA }[que](...con); return typeof o === 'function' ? o() : o; };
 /** Luciérnagas quietas: cuántas, en qué instante, con qué tamaño y a lo ancho de cuánto. */
 const enjambre = (n, t, k, ancho) => { const g = luciernagas(n); g.userData.mueve(t, 0, 0, 0, k, ancho); return g; };
-const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
+const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }, lado = 1) => {
   const g = new T.Group();
-  g.add(CASITAS[que] ? CASITAS[que](...con) : PORTON[que] ? PORTON[que](...con) : CALLES[que] ? CALLES[que](...con) : que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'obra' ? obra(...con) : que === 'pano' ? pano(...con) : que === 'festejo' ? festejo(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
+  g.add(CASITAS[que] ? CASITAS[que](...con) : PORTON[que] ? PORTON[que](...con) : CALLES[que] ? CALLES[que](...con) : que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'obra' ? obra(...con) : que === 'pano' ? pano(...con) : que === 'festejo' ? festejo(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con, lado));
   g.position.set(...p);
   g.rotation.set(...r);
   g.scale.setScalar(s);
@@ -109,7 +109,7 @@ function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas =
     o.obj.rotation.y = q.ry ?? 0;
     if (q.guarda) o.guarda(true);
     for (const n of q.prendas ?? []) o.viste(...[n].flat());
-    for (const [l, c] of q.da ?? []) { const g = o.da(l, cosa(c), manos[l]); puestos.push(() => g.removeFromParent()); }
+    for (const [l, c] of q.da ?? []) { const g = o.da(l, cosa(c, l), manos[l]); puestos.push(() => g.removeFromParent()); }
     for (const c of q.junto ?? []) { const g = cosa(c); o.obj.add(g); puestos.push(() => g.removeFromParent()); }
     // (656) Primero a otra hora: a menos de dos décimas de la toma anterior, el mismo oso seguiría a medio gesto (gestos.js los enlaza).
     o.anima((q.t ?? 1) - 9);
@@ -129,7 +129,7 @@ window.abre = async (an, al, dia, capas, pie = 0, orilla = false) => {
   lienzo = document.createElement('canvas');
   document.body.append(lienzo);
   const gl = capas ? lienzo.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true }) : undefined;
-  v = await montar(lienzo, { caja: () => [an, al], pie: () => pie, hora: 'dia', vista: orilla ? 'orilla' : 'portada', orilla: orilla ? { lugares: LUGARES, tu: -99 } : undefined, t: 0, foto: true, fijo: true, dia, gl, alArmar: (a) => {
+  v = await montar(lienzo, { caja: () => [an, al], pie: () => pie, hora: 'dia', vista: orilla ? 'orilla' : 'portada', orilla: orilla ? { lugares: LUGARES, tu: -99 } : undefined, t: 0, foto: true, fijo: true, entero: capas, dia, gl, alArmar: (a) => {
     armado = a;
     // Con «vuelta», las banderas repiten justo cada 2.03 s (sus dos ondas llevan ritmos distintos): así una tira de cuadros cierra sin salto (604).
     a.e.traverse((o) => {

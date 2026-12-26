@@ -13,9 +13,11 @@ const TAREAS = {};
 const con = (guion, nombres) => { for (const n of nombres.split(' ')) TAREAS[n] = [guion, join(aqui, `${n}.json`), DE]; };
 con('postales.mjs', 'tomas orilla fondos fauna bosques meses fechas firmas galeria espera fija gato vistas casas casitas porton arranque libro red-tomas');
 con('retratos.mjs', 'barra bodega bordes caja cartero companeros correo cuartos cumbre farolitos galeria-objetos graficos icono luna marea ositos pesca piezas pinos recuerdos red-piezas red reloj ropas sala sellos stickers taller');
-TAREAS.lugares = ['lugares.mjs', DE];
-TAREAS['lugares-navidad'] = ['lugares.mjs', DE, { NAVIDAD: '1' }];
-TAREAS.visita = ['lugares.mjs', DE, { VISITA: '1' }];
+// (el faro y el molino de hoy están en la orilla, y salen de `orilla.json`: aquí, solo los otros cuatro, o se pisarían)
+const HORAS = 'amanecer,dia,atardecer,noche', DE_ANTES = 'tren,cristal,nido,cabina';
+TAREAS.lugares = ['lugares.mjs', DE, HORAS, DE_ANTES];
+TAREAS['lugares-navidad'] = ['lugares.mjs', DE, HORAS, DE_ANTES, { NAVIDAD: '1' }];
+TAREAS.visita = ['lugares.mjs', DE, HORAS, DE_ANTES, { VISITA: '1' }];
 for (const h of ['dia', 'noche']) TAREAS[`visita-${h}`] = ['lugares.mjs', DE, { VISITA: '1', HORA: h }]; // las del libro de firmas
 TAREAS.vivas = ['vivas.mjs', DE];
 TAREAS.medallas = ['medallas.mjs', DE];
