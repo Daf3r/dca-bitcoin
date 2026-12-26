@@ -18,10 +18,14 @@ El dueño probó el reino en su monitor: «se ven huecos y cosas mal colocadas e
 | La espalda | Manchas oscuras en la nieve que parecían huecos | La roca de arriba está escarchada |
 | Lo que flotaba | Tres faroles entre almenas, uno del árbol, los de las puertas, los banderines del primer barrio, el asta de 1M, una mata sobre el lago, un pedazo de peña y pinos dentro o fuera de la roca | Todo se apoya en algo |
 
+![El agua de la cima a la laguna, de día, de noche y con lluvia; abajo, dos caídas cada cuarto de segundo](../pulido-visual/657/el-agua.webp)
+
 La forma de la montaña es la misma, salvo el peñasco y el cauce del río (`forma.js`).
 
 ## La luz del faro
 El haz cruzaba la montaña y alumbraba por detrás. Ahora solo toca las caras que lo miran, y lo que queda detrás de la peña, del cerro o de la muralla está en sombra (`faro.js: sombra`, `materiales.js: TAPA`). Vale para los dos mapas.
+
+![Una vuelta del faro, un cuadro por segundo: arriba el valle, abajo el reino](../pulido-visual/657/el-faro.webp)
 
 ## El gato, en la cumbrera
 En el reino los tejados son más altos y el gato quedaba casi un metro metido en la panadería y en la casa rosada. La altura ya no es un número: sale del techo de esa casa (`pueblo.js: TECHOS`), y también el brinco con que baja. En el valle sale igual que antes.
@@ -37,6 +41,8 @@ Al repartir a los vecinos con sus paraguas (656), la cámara del gato pasaba al 
 
 ## Las fiestas, sobre lo nuevo
 Con los arcos de piedra, unas guirnaldas y dos paños chocaban con el muro. Los paños están ahora a los dos lados de la puerta del agua, y las guirnaldas libran las piedras (`engalana.js`). Lo mide `la_subida.mjs`.
+
+![Agosto, septiembre, Semana Santa y la noche de una meta](../pulido-visual/657/las-fiestas.webp)
 
 ## Cómo se comprueba
 - `node tests/nada_flota.mjs`: arma los dos mapas y mide las mallas. El gato pisa en sus trece sitios y en cada brinco, y en el reino ninguna pieza queda en el aire. Con la altura de antes, el gato falla.
