@@ -68,6 +68,10 @@ function caracol(m, x, z, y0, y1, R, a0) {
   for (let i = 0; i < n; i++) { const a = w(i), s = Math.sin(a), c = Math.cos(a); m.en({ x: x + s * R * 0.56, y: h(i), z: z + c * R * 0.56, ry: a }, () => m.pon(new T.CylinderGeometry(1, 1, 0.16, 4, 1, false, Math.PI / 4), TABLON.losa[i & 3], { sx: 0.86, sz: R * 0.7 })); P.push([x + s * R, h(i) + 1.25, z + c * R]); Q.push([x + s * R, h(i) - 0.02, z + c * R]); if (i % 2) m.cil(0.055, 0.055, 1.3, TABLON.poste, { x: x + s * R, y: h(i) + 0.6, z: z + c * R, n: 5, abierto: true }); }
   m.tubo(P, 0.075, TABLON.cuerda, { n: 5, tramos: n * 2 }).tubo(Q, 0.1, CASTANO[2], { n: 5, tramos: n * 2 }); return [x + Math.sin(w(n - 1)) * R, y1, z + Math.cos(w(n - 1)) * R];
 }
+/** Por dónde se pisa: lajas hundidas en la grama, de la puerta roja a la vuelta de la pila, por su orilla derecha. Asoman seis centímetros: nadie tropieza. */
+function lajasDeLaPuerta(m) {
+  const az = semilla(83); [[32.1, -5.25, 1.15], [30.9, -3.5, 0.95], [33.1, -3.1, 0.9], [34.5, -1.2, 0.95], [35.1, 1.0, 0.85], [35.3, 3.2, 0.9], [35.1, 5.4, 0.85], [34.4, 7.5, 1]].forEach(([x, z, r], i) => { const g = new T.CylinderGeometry(r * 0.94, r, 0.3, 9), q = g.attributes.position, o = Array.from({ length: 9 }, () => 0.86 + az() * 0.26); for (let k = 0; k < q.count; k++) { const a = Math.atan2(q.getX(k), q.getZ(k)), e = o[((Math.round((a / ARO) * 9) % 9) + 9) % 9]; q.setX(k, q.getX(k) * e); q.setZ(k, q.getZ(k) * e * 0.86); } g.computeVertexNormals(); m.pon(g, ['#cfc3a8', '#bdb094', '#d9cfb6'][i % 3], { x, y: altura(x, z) - 0.09, z, ry: az() * 3 }); });
+}
 /** Las repisas de los hilos: carretes de colores, frascos y un par de libros. */
 function repisas(m, p, w, filas) { m.en({ x: p.x, y: p.y, z: p.z + 0.5, ry: p.ry * 0.6 }, () => filas.forEach((l, j) => { const y = -j * 2.5; m.bloque(w, 0.22, 1.2, '#c98f52', { y, r: 0.06 }); for (const s of [-1, 1]) m.bloque(0.18, 0.7, 0.9, '#8a5230', { x: s * (w / 2 - 0.5), y: y - 0.42, r: 0.05 }); l.forEach((c, i) => { const x = (i - (l.length - 1) / 2) * (w / l.length); if (!c) return; m.cil(0.46, 0.46, 0.16, CREMA, { x, y: y + 0.2, n: 12 }).cil(0.46, 0.46, 0.16, CREMA, { x, y: y + 1.42, n: 12 }).torno([[0.3, 0.28], [0.5, 0.42], [0.54, 0.8], [0.5, 1.2], [0.3, 1.34]], c, { x, y, n: 12 }); }); })); }
 function vivienda(m, v, ha) {
@@ -80,7 +84,7 @@ function vivienda(m, v, ha) {
   // Adentro. A la izquierda, la escalera de caracol sube del manantial al descanso, y de ahí a una puerta.
   caracol(m, 18.6, 4.4, 12.9, 30.2, 2.05, 0.6); { const q = pared(20.2, 32.2, 1); m.bloque(4.4, 0.36, 7.6, '#b98246', { x: 19.9, y: 30.2, z: q.z + 4.2, r: 0.1 }); for (let i = 0; i < 8; i++) m.bloque(4.3, 0.16, 0.86, TABLON.losa[i & 3], { x: 19.9, y: 30.44, z: q.z + 0.9 + i * 0.95, r: 0.04 }); puerta(m, v, ha, { ...q, y: 32.4 }, 1.7, ['#2f8a72', '#24705c']); }
   // Al fondo: la puerta de abajo, junto al manantial, y ventanitas por la bóveda.
-  puerta(m, v, ha, { ...pared(33.4, 15.4, 2), y: 15.2 }, 1.9, ['#d9553b', '#b8402c'], { luz: false, sale: 0.7 }); ojoDeBuey(m, v, pared(26.4, 15.8, 2), 0.95, { alero: false, k: 1 }); ojoDeBuey(m, v, pared(26.8, 36.2, 1), 0.95, { flores: false }); ojoDeBuey(m, v, pared(33.2, 34.6, 1), 0.85, { flores: false, k: 1 });
+  puerta(m, v, ha, { ...pared(33.4, 15.4, 2), y: 15.2 }, 1.9, ['#d9553b', '#b8402c'], { luz: false, sale: 0.62, gira: -0.237 }); lajasDeLaPuerta(m); ojoDeBuey(m, v, pared(26.4, 15.8, 2), 0.95, { alero: false, k: 1 }); ojoDeBuey(m, v, pared(26.8, 36.2, 1), 0.95, { flores: false }); ojoDeBuey(m, v, pared(33.2, 34.6, 1), 0.85, { flores: false, k: 1 });
   repisas(m, pared(29.6, 32.6, 1), 5.2, [['#e8593f', '#f2b63a', '#2f8fb0', '#fff1df', '#4f9a48'], ['#8a5fb0', '#fff1df', '#f2774f', '#2f8a72']]);
   // El torno: una cuerda que baja de la bóveda con un canasto de algodón.
   m.tubo([[24.2, 40, 3.4], [24.2, 31, 3.4]], 0.06, TABLON.cuerda, { n: 4, tramos: 1 }); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.78; m.tubo([[24.2, 31.2, 3.4], [24.2 + Math.cos(a) * 0.9, 29.4, 3.4 + Math.sin(a) * 0.9]], 0.045, TABLON.cuerda, { n: 4, tramos: 1 }); } canasto(m, 24.2, 28.3, 3.4, 1.3, 1);
@@ -139,8 +143,21 @@ function propio(m, v, ha, b) {
   // El millón: los nidos, colgados de la rama grande.
   tablado(m, o, 2.7); nido(m, v, ha, 62.6, 34.6, 1.6, 0.4, 1.3, { gira: -0.1 }); nido(m, v, ha, 69.6, 35.4, 0.6, 2.6, 1.16, { gira: -0.25, C: ['#8f6a3c', '#c99a58'] }); nido(m, v, ha, 75.6, 34.6, -1.4, 0.4, 0.98, { gira: -0.35 });
   b.push([o.x + 4, o.y - 0.8, o.z - 0.8, 11.8, 1.25, '#f7931a']); ha.push([o.x, o.y + 1.6, o.z + 1, 3]);
-  asiento(m, rellanos.osos, { arriba: '#8fbf55', tapa: ['#a5cf67', '#86b955'], canto: ['#a98e6c', '#8a6f50', '#c0a684'], pie: ['#8a6f50', '#6f5a42', '#9c805e'], ancho: [5.2, 5] });
+  asientoDeHongo(m, rellanos.osos);
   for (const [x, y, z, L] of [[-13, 37, -3, 6], [-9.4, 37.6, -1, 4.2], [-5, 38.2, 0, 7], [40.6, 37, 3, 3.4], [79.4, 33.4, -2.4, 6], [83, 33.6, -3, 4], [2, 37.4, 1, 5]]) bejuco(m, x, y, z, L, az);
+}
+/** El sitio de los tres: un hongo de repisa enorme, prendido de la rama. Por arriba es plano, a la altura de siempre, con sus anillos de crecer; el borde es crema y grueso; por debajo, laminillas que se cierran contra la corteza. Tres más chicos le crecen al lado. Caben sentados y de pie. */
+function asientoDeHongo(m, o) {
+  const N = 56, A = [['#8f3f26', '#b9542c'], ['#c8642f', '#d9793a'], ['#e58b3f', '#efa04f'], ['#f2b35f', '#f8c67a']].map((q) => q.map((t) => new T.Color(t))), CR = new T.Color('#fff1d4'), CS = new T.Color('#ecd0a0'), L0 = new T.Color('#f0d6a8'), L1 = new T.Color('#b98652'), MU = new T.Color('#7fa54a'), K = new T.Color();
+  // [cuánto del borde, alto, hacia atrás, color(i)]: de en medio hacia el borde, y por debajo de vuelta hasta la rama.
+  const banda = (k, u) => () => A[k][u], lam = (a, b) => (i) => (i % 2 ? a : b), R = [[0.3, 0, 0, banda(0, 0)], [0.44, 0, 0, banda(0, 1)], [0.46, 0, 0, banda(1, 0)], [0.6, 0, 0, banda(1, 1)], [0.615, 0, 0, banda(2, 0)], [0.74, 0, 0, banda(2, 1)], [0.755, 0, 0, banda(3, 0)], [0.875, -0.01, 0, banda(3, 1)], [0.89, -0.015, 0, () => CR], [0.955, -0.08, 0, () => CR], [0.995, -0.27, 0, () => CR], [1, -0.46, 0, () => CS], [0.965, -0.66, 0, () => CS], [0.93, -0.72, -0.02, lam(L0, L1)], [0.7, -1.02, -0.25, lam(L0, L1)], [0.46, -1.65, -0.7, lam(L0, L1)], [0.3, -2.5, -1.3, lam(L1, MU)], [0.26, -3.8, -2, () => MU]];
+  // La planta: un abanico ancho con tres lóbulos, uno para cada quien.
+  const borde = Array.from({ length: N }, (_, i) => { const a = (i / N) * ARO, c = Math.cos(a), s = Math.sin(a), on = 1 + 0.035 * Math.sin(a * 6 + 0.9) + 0.02 * Math.sin(a * 11 + 2); return [Math.sign(c) * Math.abs(c) ** 0.8 * 5.55 * on, (s > 0 ? Math.abs(s) ** 0.72 * 2.2 : -(Math.abs(s) ** 0.8) * 3.3) * on]; });
+  const p = [o.x, o.y - 0.03, o.z - 0.3], c = [...A[0][0].toArray()], ix = [];
+  R.forEach(([r, y, dz, col], j) => borde.forEach(([x, z], i) => { const w = j < 9 ? 1 + 0.045 * Math.sin(i * 0.56 + j * 0.15) + 0.03 * Math.sin(i * 1.23 + 1) : 1, q = j < 9 ? Math.min(r * w, j < 8 ? 0.885 : 0.93) : r; p.push(o.x + x * q, o.y - 0.03 + y + (j > 9 ? 0.05 * Math.sin(i * 1.4 + j) : 0), o.z - 0.3 * (1 - r) + z * q + dz); K.copy(col(i)).multiplyScalar(0.97 + 0.06 * ruido(i * 0.7, j * 2.1)).toArray(c, c.length); }));
+  for (let i = 0; i < N; i++) { const a = 1 + i, b = 1 + ((i + 1) % N); ix.push(0, b, a); for (let j = 0; j < R.length - 1; j++) { const q = j * N; ix.push(a + q, b + q, a + q + N, b + q, b + q + N, a + q + N); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); m.pon(g, new Float32Array(c));
+  for (const [x, y, s, k] of [[-2.7, -2.5, 0.95, 0], [3.5, -2.1, 0.9, 1], [1.2, -3.5, 0.7, 0]]) { let z = 5; while (z > -4 && cuerpo(o.x + x, o.y + y, o.z + z) > -0.1) z -= 0.15; repisaDeHongo(m, o.x + x, o.y + y, o.z + z + 0.25, 0, s, k); } // cada uno, hasta tocar la corteza
 }
 // ── Las raíces que salen de la tierra: van en la misma malla del árbol, con su corteza. ──
 /** Cada raíz: por dónde va [x, z], y su grueso al salir. Nacen de una gamba, corren por el prado, se meten bajo el camino y el río, y se parten en dos. */

@@ -9,8 +9,8 @@ const sentado = (quien, talla, [x, y, z], ry, o = {}) => uno(quien, talla, [x, y
 const cosa = (que, p, o = {}) => ({ que, p, ...o });
 
 /** Su rama: el piso, a 45 metros. `NUDO`: la puerta alta del atajo, donde la rama sale del tronco. `ROJA`: la puerta del pie del hueco, por donde salen. */
-const RAMA = 45.02, NUDO = [5, 43.8, -2.4, -0.62], ROJA = [33.4, 15.2, 2, 0];
-const NUDO_ = cosa('nudoHueco', NUDO.slice(0, 3), { con: [0.82], r: [0, NUDO[3], 0] }), MANTA = cosa('mantaTres', [-3, RAMA, 1.6], { con: [6.2, 3.4] });
+const RAMA = 45.02, NUDO = [5, 43.8, -2.4, -0.62], ROJA = [33.4, 15.2, -6.615, -0.79];
+const NUDO_ = cosa('nudoHueco', NUDO.slice(0, 3), { con: [0.78], r: [0, NUDO[3], 0] }), NUDO_ABIERTO = cosa('nudoHueco', NUDO.slice(0, 3), { con: [0.78, 1], r: [0, NUDO[3], 0] }), MANTA = cosa('mantaTres', [-3, RAMA, 1.6], { con: [6.2, 3.4] });
 /** Por dónde baja la cuerda del algodón (montes/ceiba-pueblo.js: CUERDA), y dónde va su canasto número `i` a los `t` segundos. */
 const CUERDA = (t, b = 7.85) => [mezcla(-20, -21.9, t), mezcla(25.2, b, t) - 6 * t * (1 - t), mezcla(11.25, 78.4, t)];
 
@@ -52,12 +52,12 @@ const CEIBA = {
     uno('camisita', ABAJO, [-16.2, null, 75.2], 2.7, { manos: ['abre', 'abre'], pose: { baja: 0.8 } }),
     uno('chiquitin', ABAJO, [-12.6, null, 78.4], 0.35, { manos: ['boca', 'senala'], pose: { baja: 0.1 } }),
   ], cosas: [cosa('animal', [x, y - 0.95, z], { con: ['gato', { alto: 1.6 }], r: [0, 0.6, 0] })] }; },
-  // 17:20. Desde la casa del algodón suben por el lomo de la raíz, y ahí se sientan: el sol se va detrás del lago.
-  atardecer: (t) => ({ horas: ['tarde'], p: [-8.4, 31.4, 26], o: [-2.6, 30, 5], fov: 27, osos: [
-    sentado('guia', ABAJO, [-0.9, 28.92, 6], -0.12, { pose: { patalea: 0.5, ladea: 0.04 }, manos: ['sube', 'sube'] }),
-    uno('chiquitin', ABAJO, [-0.9, 28.92 + 3.5 * (HOMBROS - 0.115), 5.9], -0.12, { pose: { monta: 1, ladea: 0.14, gira: 0.3 } }),
-    sentado('camisita', ABAJO, [-3.9, 28.26, 6.1], 0.1, { pose: { patalea: 1, ladea: 0.1 } }),
-  ], cosas: [] }),
+  // 17:20. Desde la casa del algodón suben por el lomo de la raíz y se sientan en dos hongos, a ver cómo el sol se va detrás del lago. El chiquitín lo señala; la camisita voltea a verlo a él.
+  atardecer: (t) => ({ horas: ['tarde'], altitud: 0.3, p: [-7.7, 32.2, 16.5], o: [-4.1, 31.35, 4.5], fov: 29.5, osos: [
+    sentado('guia', ABAJO, [-1.4, 30, 4.6], PI + 0.12, { pose: { patalea: 0.4, ladea: 0.04, gira: 0.35 }, manos: ['sube', 'sube'] }),
+    uno('chiquitin', ABAJO, [-1.4, 30 + 3.5 * (HOMBROS - 0.115), 4.65], PI + 0.02, { manos: [null, 'senala'], pose: { monta: 1, ladea: 0.1 } }),
+    sentado('camisita', ABAJO, [-4.4, 29.05, 4.7], PI - 1.15, { pose: { patalea: 1, ladea: 0.08, gira: -0.7, cielo: 0.25 } }),
+  ], cosas: [cosa('hongoDeSentarse', [-1.4, 30, 4.6], { con: [1.12, 0.85, 0] }), cosa('hongoDeSentarse', [-4.4, 29.05, 4.7], { con: [0.95, 0.75, 1] })] }),
   // 19:30. El cuento, en su rama.
   cuento: (t) => ({ horas: ['noche'], altitud: 0.3, p: [-7, 49, 36], o: [-1.8, 47.7, 0], fov: 26, osos: [
     sentado('guia', ARRIBA, [-3, RAMA + 0.28, 0], 0, { manos: ['libroA', 'libroB'], junto: [cosa('libroGrande', [0, 40, 40], { r: [0.62, 0, 0], con: [0.95] })], pose: { baja: 0.7 } }),
@@ -72,18 +72,18 @@ const en = ([x, y, z, ry], de, lado = 0) => [x + sin(ry) * de + cos(ry) * lado, 
 const ATAJO = (t) => {
   const alta = t < 3.6, L = alta ? ARRIBA : ABAJO, osos = [];
   if (alta) {
-    const entra = (quien, a, dura, lejos, lado, o = {}) => { const k = tope((t - a) / dura), q = paso(0, 1, k), s = paso(0.42, 0.62, q); if (k >= 1) return; const p = en(NUDO, mezcla(lejos, -2.6, q), mezcla(lado, 0, paso(0, 0.42, q))); osos.push(uno(quien, L, [p[0], RAMA + 0.3 * s - 0.115 * L[quien] * s - 0.5 * paso(0.7, 1, q), p[2]], mezcla(o.mira ?? 0.2, NUDO[3] + PI, paso(0, 0.36, q)), { rx: -0.16 * s, ...(k <= 0 && o.manos ? { manos: o.manos } : {}), pose: { anda: k > 0 ? 1 - s : 0, zanco: t * (o.paso ?? 1.7), sienta: s, ...(s > 0 || (k <= 0 && !o.manos) ? { saluda: k > 0 ? s : 1, brazo: 0 } : {}) } })); };
+    const entra = (quien, a, dura, lejos, lado, o = {}) => { const k = tope((t - a) / dura), q = paso(0, 1, k), s = paso(0.42, 0.62, q); if (k >= 1) return; const p = en(NUDO, mezcla(lejos, -2.6, q), mezcla(lado, 0, paso(0, 0.42, q))); osos.push(uno(quien, L, [p[0], RAMA + 0.3 * s - 0.115 * L[quien] * s - 0.36 * L[quien] * paso(0.66, 1, q), p[2]], mezcla(o.mira ?? 0.2, NUDO[3] + PI, paso(0, 0.36, q)), { rx: -0.16 * s, ...(k <= 0 && o.manos ? { manos: o.manos } : {}), pose: { anda: k > 0 ? 1 - s : 0, zanco: t * (o.paso ?? 1.7), sienta: s, ...(s > 0 || (k <= 0 && !o.manos) ? { saluda: k > 0 ? s : 1, brazo: 0 } : {}) } })); };
     entra('camisita', 0.1, 1.1, 4.1, -1.7, { paso: 2.4 }); entra('chiquitin', 1.1, 1.2, 6.8, -2.8); entra('guia', 2.2, 1.4, 6.5, -6.4, { manos: [null, 'senala'], paso: 1.1 });
   } else {
-    // La puerta da a la pila: salen deslizándose hacia la grama, se levantan y dejan libre el paso al que sigue.
-    const A = [33.5, 13.42, 3], B = [35, 13.56, 6], sale = (quien, t0, [fx, fy, fz], o) => {
+    // La puerta da a la grama de atrás de la pila: salen deslizándose, se levantan y dejan libre el paso al que sigue.
+    const [ax, , az] = en(ROJA, 1.1), [bx, , bz] = en(ROJA, 4.3), A = [ax, 13.4, az], B = [bx, 13.52, bz], sale = (quien, t0, [fx, fy, fz], o) => {
       const c = paso(t0, t0 + 0.7, t), f = paso(t0 + 0.65, t0 + 1, t), w = paso(t0 + 1, t0 + 1.9, t); if (c <= 0) return;
       const rumbo = Math.atan2(fx - B[0], fz - B[2]), va = w > 0 && w < 1, h = c < 1 ? 0.3 * sin(PI * c) : 0;
-      osos.push(uno(quien, L, [mezcla(mezcla(A[0], B[0], c), fx, w), mezcla(mezcla(A[1], B[1], c) - 0.115 * L[quien] * (1 - f) + h, fy, w), mezcla(mezcla(A[2], B[2], c), fz, w)], w > 0 ? mezcla(rumbo * paso(0, 0.2, w), o.mira, paso(0.75, 1, w)) : mezcla(0.46, 0, f), { rx: -0.2 * (1 - f), pose: { sienta: 1 - f, anda: va ? 1 : 0, zanco: t * o.paso, ...(f < 0.5 || (w === 1 && o.saluda) ? { saluda: 1, brazo: 0 } : {}) }, ...(w === 1 && o.manos ? { manos: o.manos } : {}) }));
+      osos.push(uno(quien, L, [mezcla(mezcla(A[0], B[0], c), fx, w), mezcla(mezcla(A[1], B[1], c) - 0.115 * L[quien] * (1 - f) + h, fy, w), mezcla(mezcla(A[2], B[2], c), fz, w)], w > 0 ? mezcla(rumbo * paso(0, 0.2, w), o.mira, paso(0.75, 1, w)) : mezcla(ROJA[3], 0, f), { rx: -0.2 * (1 - f), pose: { sienta: 1 - f, anda: va ? 1 : 0, zanco: t * o.paso, ...(f < 0.5 || (w === 1 && o.saluda) ? { saluda: 1, brazo: 0 } : {}) }, ...(w === 1 && o.manos ? { manos: o.manos } : {}) }));
     };
-    sale('camisita', 3.7, [30.9, 13.52, 10.2], { mira: 0.5, paso: 2.2, manos: [null, 'recibe'] }); sale('chiquitin', 4.8, [33.4, 13.46, 10], { mira: 0.05, paso: 2, saluda: 1 }); sale('guia', 6, [35, 13.48, 8.2], { mira: -0.25, paso: 1.4, manos: ['recibe', null] });
+    sale('camisita', 3.7, [27.3, 13.52, -2.2], { mira: 0.45, paso: 2.2, manos: [null, 'recibe'] }); sale('chiquitin', 4.8, [33, 13.5, -1.5], { mira: -0.25, paso: 2, saluda: 1 }); sale('guia', 6.55, [30.2, 13.52, -2.4], { mira: 0, paso: 1.4, manos: ['recibe', null] });
   }
-  return { horas: ['dia'], altitud: 0.3, p: alta ? [-7, 49.5, 36] : [31.6, 18.4, 31], o: alta ? [-0.4, 47.9, 0] : [33.2, 15.1, 6], fov: alta ? 28 : 25, osos, cosas: [NUDO_, MANTA, cosa('puertaRojaAbierta', ROJA.slice(0, 3), { r: [0, ROJA[3], 0] })] };
+  return { horas: ['dia'], altitud: 0.3, p: alta ? [-7, 49.5, 36] : [27.6, 18.2, 19], o: alta ? [-0.4, 47.9, 0] : [30.6, 15.2, -3], fov: alta ? 28 : 24.5, osos, cosas: [NUDO_ABIERTO, MANTA, cosa('puertaRojaAbierta', ROJA.slice(0, 3), { r: [0, ROJA[3], 0] })] };
 };
 const MOMENTO = { algodon: 1.7, anil: 1 }, TIRAS = { ...CEIBA, atajo: ATAJO };
 const sombras = (osos) => osos.filter((q) => Object.values(CUERPO).includes(q.quien) && !q.pose?.monta && !q.pose?.sienta && !q.pose?.duerme && q.piso !== false).map((q) => { const [x, y, z] = q.p, r = q.alto * 0.31; return y === null ? cosa('sombraDePies', [x, null, z], { con: [r, x, z] }) : cosa('sombraDePies', [x, q.piso ?? y, z], { con: [r] }); });
