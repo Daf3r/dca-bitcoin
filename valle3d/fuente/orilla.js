@@ -222,6 +222,8 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     if (alRamal(p, lx, z) < 0.75 + r || (p.estorba ?? []).some(([a, b, k]) => hypot(lx - a, z - b) < k + r)) return false;
     return !(p.vista && r > 0.55 && z < 6 && abs(lx - p.vista[0]) < p.vista[1] + r * 0.5);
   }
+  /** Los faroles de un lugar, y dónde va su arbolito de Navidad. */
+  const faroles = (q) => q.p?.faroles ?? [[-q.w / 2 + 3, 5.7], [q.w / 2 - 3, 5.7]], navidad = (q) => q.p?.arbol ?? [faroles(q)[0][0] - 1.1, faroles(q)[0][1] - 1.6];
   function siembra(q, c) {
     const planta = Object.fromEntries(region(q.region).siembra.map(([cual]) => [cual, plantaDe(q.id, cual) ?? P[cual]]));
     const az = semilla(q.azar + 77), puesto = [], medio = q.w / 2, { p } = q;
@@ -236,7 +238,9 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
         const R = regiones(q.x + lx, z);
         if (R.length > 1 && R[0][1] < 0.5 + (az() - 0.5) * 0.5) continue;
         if (!libre(q, lx, z, r * s) || (r > 0.2 && puesto.some(([a, b, d]) => hypot(a - lx, b - z) < d + r * s))) continue;
-        planta[cual](cual === 'piedra' ? c.m : c.h, lx, y, z, s, az, tono);
+        // (664) Los árboles que pone cada mundo abren más que el pino: el que quedaría metido en el arbolito de Navidad, esos días no sale.
+        const [a, b] = navidad(q), topa = nav && !p?.sinArbol && plantaDe(q.id, cual) && hypot(a - lx, b - z) < 2.4;
+        planta[cual](topa ? new Modelo() : cual === 'piedra' ? c.m : c.h, lx, y, z, s, az, tono);
         if (r > 0.2) puesto.push([lx, z, r * s]);
         k++;
       }
@@ -249,7 +253,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   }
   /** Los faroles, a los lados, y en Navidad un arbolito de luces. */
   function alumbrado(q, c) {
-    const { m, v, h } = c, F = tela('farolDeOrilla', '#2b3f4c'), pts = q.p?.faroles ?? [[-q.w / 2 + 3, 5.7], [q.w / 2 - 3, 5.7]];
+    const { m, v, h } = c, F = tela('farolDeOrilla', '#2b3f4c'), pts = faroles(q);
     for (const [x, z] of pts) {
       const y = c.y(x, z);
       m.cil(0.13, 0.1, 0.18, F, { x, y: y + 0.06, z, n: 10 }).cil(0.055, 0.045, 2.1, F, { x, y: y + 1.05, z, n: 8 }).cil(0.13, 0.19, 0.05, F, { x, y: y + 2.12, z, n: 6 }); if (capucha) capucha(m, x, y, z); else m.cil(0.26, 0.06, 0.2, F, { x, y: y + 2.6, z, n: 6 }).esfera(0.055, '#ffce5a', { x, y: y + 2.74, z, n: 8 });
@@ -258,7 +262,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       c.lamp(x, y + 2.35, z + 0.3, 5.2);
     }
     if (!nav || q.p?.sinArbol) return;
-    const [x, z] = q.p?.arbol ?? [pts[0][0] - 1.1, pts[0][1] - 1.6], y = c.y(x, z);
+    const [x, z] = navidad(q), y = c.y(x, z);
     P.pino(h, x, y, z, 1.05, () => 0.5);
     c.en({ x, y, z, s: 1.05 }, () => {
       for (let i = 0; i < 40; i++) { const t = i / 40, a = i * 0.92, b = 0.72 + t * 3, r = mezcla(0.98, 0.2, t) * (0.9 + 0.12 * (1 - (((b - 0.55) / 0.72) % 1))); v.esfera(0.085, FOCOS[i % 5], { x: cos(a) * r, y: b, z: sin(a) * r, n: 7 }); }

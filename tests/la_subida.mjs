@@ -24,10 +24,17 @@ const v = await import(pathToFileURL(archivo).href), { T, G, CABINA, OCULTOS, PA
 await rm(casa, { recursive: true });
 const L = largos.at(-1), tapado = (/** @type {number} */ s) => OCULTOS.some((/** @type {number[]} */ [a, b]) => s > a && s < b), { hypot, abs, max } = Math;
 
+// ── (663) Se anda: el camino nunca baja, y donde no hay escalones ninguna cuesta pasa de 26 grados ──
+{
+  const { enLargo: en } = v, cuestas = Array.from({ length: Math.floor((L - 1) * 2) }, (_, i) => { const a = en(i / 2).p, b = en(i / 2 + 1).p; return [(Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)) * 180) / Math.PI, i / 2]; }).sort((a, b) => b[0] - a[0]);
+  cumple(cuestas.at(-1)[0] > -2.5, `el camino nunca baja (${Math.min(0, cuestas.at(-1)[0]).toFixed(1)}°)`);
+  if (process.env.MUNDO === 'remiendo') cumple(cuestas[0][0] < 26, `la cuesta más parada es de ${cuestas[0][0].toFixed(0)}° (en ${cuestas[0][1]} m)`);
+}
+
 // ── La regla de las puertas: esos metros se andan, pero no se cuentan ──
 for (const campos of [3, 2, 1]) {
-  const s = Array.from({ length: 1001 }, (_, i) => enCamino(i / 1000, campos).s), malos = s.filter(tapado), baja = s.findIndex((q, i) => i && q < s[i - 1]);
-  cumple(!malos.length && baja < 0, `con ${campos} campamento${campos > 1 ? 's' : ''}, de mil saldos ninguno queda detrás de una puerta (${malos.length}) ni camino abajo (${baja < 0 ? 0 : baja})`);
+  const s = Array.from({ length: 20001 }, (_, i) => enCamino(i / 20000, campos).s), malos = s.filter(tapado), baja = s.findIndex((q, i) => i && q < s[i - 1]);
+  cumple(!malos.length && baja < 0, `con ${campos} campamento${campos > 1 ? 's' : ''}, de veinte mil saldos ninguno queda detrás de una puerta (${malos.length}) ni camino abajo (${baja < 0 ? 0 : baja})`);
   const meta = PARADAS.slice(-campos).map((/** @type {number} */ p, /** @type {number} */ i) => abs(enCamino((i + 1) / campos, campos).s - p) + abs(enCamino((i + 1) / campos - 1e-7, campos).s - p));
   cumple(Math.max(...meta.map((/** @type {number} */ d, /** @type {number} */ i) => (i < campos - 1 ? d - 4.5 : d))) < 0.1, `con ${campos}, cada campamento cae en su altitud`);
 }
