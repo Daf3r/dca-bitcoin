@@ -73,15 +73,29 @@ const ESTUDIO = [(t) => cambia(t, 'cosa(c), manos[l])', 'cosa(c), toma(c.toma) ?
 
 /** En una toma del valle: `faroles`, cuánto hay encendido de cada uno de los seis de la plaza (en el orden de la ronda, luces.js); `tiempo`, la lluvia y el gris de ese cuadro; `destello`, el fogonazo. */
 const VALLE = pares([
-  ['      horaFoto = aguja ?? {', '      const { faroles: enc, tiempo: cl, destello = 0, sinBichos } = arguments[0]; globalThis.farolR = enc; globalThis.sinBichos = sinBichos;\n      if (cl) tiempo.pon(cl, true);\n      horaFoto = aguja ?? {'],
+  ['      horaFoto = aguja ?? {', '      const { faroles: enc, tiempo: cl, destello = 0, sinBichos, tren: tR } = arguments[0]; globalThis.farolR = enc; globalThis.trenR = tR; globalThis.sinBichos = sinBichos;\n      if (cl) tiempo.pon(cl, true);\n      horaFoto = aguja ?? {'],
   ['mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);\n      alumbra();', 'mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);\n      alumbra();\n      if (destello) { cen.intensity *= 1 + 1.5 * destello; rel.intensity *= 1 + 3 * destello; UC.uGris.value *= 1 - 0.4 * destello; }'],
 ]);
 /** `sinBichos`: el perro y el gato de la plaza, fuera de la toma. */
 const BICHOS = pares([["{ perro: toca !== 'perro' && solo, gato: enBanca,", "{ perro: toca !== 'perro' && solo && !globalThis.sinBichos, gato: enBanca && !globalThis.sinBichos, yaEsta: true,"], ['yaEsta: deGolpe, gatoYa }', 'gatoYa }']]);
 const LUCES = pares([['    RONDA.forEach(([i], k) => { LAMPARAS[i].w = alcance[k] * prende[k]; U.uFarol.value[k] = prende[k]; });', '    RONDA.forEach(([i], k) => { const f = globalThis.farolR?.[k] ?? prende[k]; LAMPARAS[i].w = Math.max(0.001, alcance[k] * f); U.uFarol.value[k] = f; });']]);
 
+/** El tren, a las órdenes de una toma: `tren: { s, cada, tumba, humo, brio, gris }`, listas de por dónde iba la máquina hace 0, `cada`, 2·`cada`… segundos, cuánto se tuerce la chimenea y cómo sale el humo. La chimenea va aparte, con un aro para la llave. */
+const TREN = pares([
+  ["  m.torno([[0.2, 0], [0.17, 0.5], [0.24, 0.62], [0.36, 0.82], [0.36, 0.92], [0.27, 0.92], [0.22, 0.7]], AO, { x: 1.35, y: 1.86, n: 18 });", "  { const c = new Modelo(); c.torno([[0.2, -0.06], [0.2, 0], [0.17, 0.5], [0.24, 0.62], [0.36, 0.82], [0.36, 0.92], [0.27, 0.92], [0.22, 0.7]], AO, { n: 18 }).torno([[0.17, 0.3], [0.235, 0.32], [0.235, 0.42], [0.17, 0.44]], O, { n: 18 }); for (let i = 0; i < 6; i++) c.cil(0.035, 0.035, 0.05, AO, { x: Math.cos(i * 1.047 + 0.3) * 0.24, y: 0.37, z: Math.sin(i * 1.047 + 0.3) * 0.24, rx: Math.PI / 2, ry: -i * 1.047 - 0.3 + Math.PI / 2, n: 6 }); m.chimenea = c; m.torno([[0.3, 0], [0.27, 0.09], [0.2, 0.1]], O, { x: 1.35, y: 1.9, n: 18 }); }"],
+  ["    g.add(a, b);\n    G.add(g);", "    g.add(a, b);\n    if (m.chimenea) { chimenea = new T.Mesh(m.chimenea.geometria(), mm); chimenea.position.set(1.35, 1.9, 0); chimenea.castShadow = true; g.add(chimenea); }\n    G.add(g);"],
+  ["  let atras = 0;\n  for (const [m, v, largo] of", "  let atras = 0, chimenea = null;\n  const gris = new T.Color();\n  for (const [m, v, largo] of"],
+  ["  const va = (t) => {\n", "  const va = (t) => {\n    const R = globalThis.trenR, en = R && ((l, e) => { const k = Math.min(l.length - 1.001, Math.max(0, e / R.cada)), i = Math.floor(k); return l[i] + (l[i + 1] - l[i]) * (k - i); });\n    if (R) return { s: R.s[0], antes: (e) => en(R.s, e), desde: 60 + t, y: -1, R, en };\n"],
+  ["    const { s, antes, desde } = va(t), corre", "    const { s, antes, desde, R, en: de } = va(t), corre"],
+  ["    piezas.forEach(([g, d]) => {\n      const q = s - d", "    chimenea.rotation.z = -(R?.tumba[0] ?? 0);\n    piezas.forEach(([g, d]) => {\n      const q = s - d"],
+  ["sc = antes(edad) + 1.35, brio = paso(0, 2.2, sc - antes(edad + 0.4) - 1.35);", "tu = R ? de(R.tumba, edad) : 0, sc = antes(edad) + 1.35 + 0.95 * Math.sin(tu), brio = R ? de(R.brio, edad) : paso(0, 2.2, sc - antes(edad + 0.4) - 1.35);\n      hg.setColorAt(i, gris.setScalar(R ? de(R.gris, edad) : 1));"],
+  ["(0.42 + 0.58 * brio); // parado, apenas resopla\n      M.makeScale(r, r * 0.92, r).setPosition(p.x - vida * 1.1 +", "(R ? 0.08 + 0.92 * brio : 0.42 + 0.58 * brio);\n      M.makeScale(r, r * 0.92, r).setPosition(p.x - vida * (R ? 3.4 : 1.1) - (R ? 0.95 * Math.sqrt(vida) : 0) +"],
+  ["VIA + 2.85 + Math.sqrt(vida) * 2.3", "VIA + 2.85 - 0.95 * (1 - Math.cos(tu)) + Math.sqrt(vida) * 2.3"],
+  ["    hg.instanceMatrix.needsUpdate = true;\n  };\n  return G;", "    hg.instanceMatrix.needsUpdate = true;\n    if (hg.instanceColor) hg.instanceColor.needsUpdate = true;\n  };\n  return G;"],
+  ["outgoingLight = mix(outgoingLight*.9, hu, .5 + .25*normal.y);' }", "\\n#ifdef USE_COLOR\\n hu *= vec3(vColor); outgoingLight *= vec3(vColor);\\n #endif\\n outgoingLight = mix(outgoingLight*.9, hu, .5 + .25*normal.y);' }"],
+]);
 /** El mismo mapa, con esta gente dentro. */
-export const conGente = (V) => ({ ...V, 'osos.js': [...(V['osos.js'] ?? []), ...OSOS], 'gestos.js': [...(V['gestos.js'] ?? []), ...GESTOS], 'utileria.js': [...(V['utileria.js'] ?? []), ...COSAS], 'retrato.js': [...(V['retrato.js'] ?? []), ...ESTUDIO], 'montar.js': [...(V['montar.js'] ?? []), VALLE], 'luces.js': [...(V['luces.js'] ?? []), LUCES], 'visitas.js': [...(V['visitas.js'] ?? []), BICHOS] });
+export const conGente = (V) => ({ ...V, 'osos.js': [...(V['osos.js'] ?? []), ...OSOS], 'gestos.js': [...(V['gestos.js'] ?? []), ...GESTOS], 'utileria.js': [...(V['utileria.js'] ?? []), ...COSAS], 'retrato.js': [...(V['retrato.js'] ?? []), ...ESTUDIO], 'montar.js': [...(V['montar.js'] ?? []), VALLE], 'luces.js': [...(V['luces.js'] ?? []), LUCES], 'visitas.js': [...(V['visitas.js'] ?? []), BICHOS], 'tren.js': [...(V['tren.js'] ?? []), TREN] });
 /** Para esbuild: cambia el texto de la fuente al vuelo. */
 export const enchufe = (cambios) => ({ name: 'gente', setup(b) { b.onLoad({ filter: /valle3d\/fuente\/[^/]+\.js$/ }, async ({ path }) => { const l = cambios[path.split('/').at(-1)]; if (!l) return; let t = await readFile(path, 'utf8'); for (const f of l) t = typeof f === 'function' ? f(t) : cambia(t, f[0], f[1]); return { contents: t, loader: 'js' }; }); } });
 

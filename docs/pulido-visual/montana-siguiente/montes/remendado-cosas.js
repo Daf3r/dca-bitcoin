@@ -3,6 +3,21 @@ const MADR = '#9a6234', MADO = '#6f4322', PIEDRA_R = '#6d7480', PIEDRA_RO = '#4f
 /** Los retazos con los que está cosido este mundo: salen en los cojines y en las colchas. */
 const RETAZOS = ['#2f7a48', '#c9862c', '#8c3b3b', '#3a6c96', '#7a5aa0', '#d8c79a', '#4d8f86'];
 const LUCES = (c, o, blending = T.AdditiveBlending) => new T.MeshBasicMaterial({ color: c, opacity: Math.min(1, o), transparent: true, blending, depthWrite: false, fog: false, toneMapped: false, side: T.DoubleSide });
+/** Todas las luces de una cosa, en una sola pieza: se suman, así que da igual el orden, y cada punto lleva su color y su fuerza. Se ve lo mismo y es un dibujo en vez de treinta y seis. Lo que no es luz se queda como está. */
+const unaLuz = (g) => {
+  const l = g.children.filter((m) => m.isMesh && m.material.blending === T.AdditiveBlending), P = [], C = [], I = [], v = new T.Vector3();
+  if (l.length < 2) return g;
+  for (const m of l) {
+    m.updateMatrix();
+    const { position: p } = m.geometry.attributes, x = m.geometry.index, n = P.length / 3, { color: c, opacity: o } = m.material;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrix); P.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b, o); }
+    for (let i = 0; i < (x?.count ?? p.count); i++) I.push(n + (x ? x.getX(i) : i));
+    m.removeFromParent(); m.geometry.dispose();
+  }
+  const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setAttribute('color', new T.Float32BufferAttribute(C, 4)); q.setIndex(I);
+  const m = new T.Mesh(q, LUCES('#ffffff', 1)); m.material.vertexColors = m.material.forceSinglePass = true; m.renderOrder = l[0].renderOrder; g.add(m);
+  return g;
+};
 const DEL_REMENDADO = {
   /** El estante de la panadería: seis tablas, más alto que nadie. `falta`: el frasco que ya no está. */
   estanteR(falta = -1) {
@@ -91,19 +106,27 @@ const DEL_REMENDADO = {
     s.scale.setScalar(2 * r); s.renderOrder = 23;
     return s;
   },
+  /** Una chispa de la llave: una estrella que también se ve de día. */
+  chispaR(r = 10, c = '#ff9a1f', k = 1) {
+    const l = document.createElement('canvas'), x = l.getContext('2d'), pinta = (R, color, q) => { x.fillStyle = color; x.beginPath(); for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8, w = i % 2 ? R * q : i % 4 ? R * 0.5 : R; x[i ? 'lineTo' : 'moveTo'](64 + Math.cos(a) * w, 64 + Math.sin(a) * w); } x.closePath(); x.fill(); };
+    l.width = l.height = 128; pinta(62, c, 0.24); pinta(44, '#ffe27a', 0.26); pinta(26, '#ffffff', 0.34);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(l), opacity: k, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.material.map.colorSpace = T.SRGBColorSpace;
+    s.scale.setScalar(2 * r); s.renderOrder = 24;
+    return s;
+  },
   /** El relámpago: baja quebrado hasta el origen, desde `alto`, con dos ramas. `n`, cuál de sus formas. */
   relampagoR(alto = 700, n = 0, k = 1) {
     const g = new T.Group(), z = (i) => Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453 % 1, quiebra = (a, b, q, e) => Array.from({ length: q + 1 }, (_, i) => { const u = i / q, f = i && i < q ? e : 0; return new T.Vector3(a[0] + (b[0] - a[0]) * u + z(i * 3 + q) * f, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u + z(i * 5 + q) * f * 0.4); });
     const tira = (l, r, c, o) => l.slice(1).forEach((b, i) => { const a = l[i], q = new T.CylinderGeometry(r * (1 - (0.6 * i) / l.length), r * (1 - (0.6 * (i + 1)) / l.length), a.distanceTo(b) + r * 0.6, 10, 1, true), m = new T.Mesh(q, LUCES(c, o * k)); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), a.clone().sub(b).normalize()); m.renderOrder = 22; g.add(m); });
     const T0 = quiebra([alto * 0.16, alto, -alto * 0.1], [0, 0, 0], 17, alto * 0.04), R1 = quiebra(T0[4].toArray(), [T0[4].x - alto * 0.2, T0[4].y - alto * 0.24, T0[4].z], 5, alto * 0.03), R2 = quiebra(T0[7].toArray(), [T0[7].x + alto * 0.13, T0[7].y - alto * 0.15, T0[7].z], 4, alto * 0.02);
     for (const [l, r] of [[T0, 3], [R1, 1.7], [R2, 1.4]]) { tira(l, r * 2.6, '#3f7dff', 0.22); tira(l, r * 1.5, '#7fb8ff', 0.5); tira(l, r * 0.8, '#ffffff', 1); }
-    return g;
+    return unaLuz(g);
   },
   /** El fuego de las botas y de las palmas: baja desde el origen. */
   llamaR(largo = 26, r = 5, k = 1) {
     const g = new T.Group(), capa = (a, h, c, o) => { const q = new T.LatheGeometry([[0.01, -h], [a * 0.3, -h * 0.72], [a * 0.75, -h * 0.34], [a, -h * 0.1], [a * 0.86, 0]].map(([x, y]) => new T.Vector2(x, y)), 18), m = new T.Mesh(q, LUCES(c, o * k)); m.renderOrder = 22; g.add(m); };
     capa(r, largo, '#3aa0ff', 0.45); capa(r * 0.72, largo * 0.72, '#8fdcff', 0.6); capa(r * 0.45, largo * 0.45, '#ffffff', 0.9);
-    return g;
+    return unaLuz(g);
   },
   /** El escudo: vueltas de rojo y blanco, el centro azul y la montañita. Mira a +z; se lleva con las correas de atrás. */
   escudoR(r = 27) {
@@ -123,22 +146,36 @@ const DEL_REMENDADO = {
     for (const a0 of lejos < 1 ? [n] : [n, n + Math.PI / 4]) { const l = Array.from({ length: 5 }, (_, i) => { const a = a0 + (i * Math.PI) / 2; return [Math.cos(a) * r * 0.84, Math.sin(a) * r * 0.84, 0]; }); for (let i = 0; i < 4; i++) { hilo([l[i], l[i + 1]], 0.95, '#ff7a12', 0.35); hilo([l[i], l[i + 1]], 0.36, '#ffdf9a', 1); } }
     for (let i = 0; i < (lejos < 1 ? 0 : 20); i++) { const a = -n * 1.4 + (i / 20) * 6.2832, b = i % 5 ? 0.9 : 0.86; hilo([[Math.cos(a) * r * b, Math.sin(a) * r * b, 0], [Math.cos(a) * r * 0.96, Math.sin(a) * r * 0.96, 0]], 0.42, '#ffc766', 1); }
     for (let i = 0; i < 26; i++) { const a = i * 2.4 + n * 3, R = r * (1.02 + 0.2 * ((i * 0.37 + n) % 1)), s = 0.5 + 0.7 * (1 - ((i * 0.37 + n) % 1)), m = new T.Mesh(new T.SphereGeometry(s, 5, 4), LUCES('#ffb040', k)); m.position.set(Math.cos(a) * R, Math.sin(a) * R, Math.sin(i * 5) * 3); m.renderOrder = 22; g.add(m); }
-    return g;
+    return unaLuz(g);
   },
   /** La sombra redonda de quien flota: va en el suelo, justo debajo, y es lo que cuenta que no pisa. `k`, cuánta; `tinte`, si la alumbra su propio fuego. */
   sombraR(r = 30, k = 0.5, tinte = '#1a1430') {
     const m = new T.Mesh(new T.CircleGeometry(r, 36), new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, uniforms: { c: { value: new T.Color(tinte) }, k: { value: k } }, vertexShader: 'varying vec2 p; void main(){ p = position.xy/%R%; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }'.replace('%R%', r.toFixed(2)), fragmentShader: 'varying vec2 p; uniform vec3 c; uniform float k; void main(){ float d = 1. - smoothstep(.25, 1., length(p)); gl_FragColor = vec4(c, k*d); }' })), g = new T.Group();
     m.rotation.x = -Math.PI / 2; m.renderOrder = 1; g.add(m); return g;
   },
-  /** Una rasgadura del mundo, de pie, que se cose de abajo hacia arriba: `hecho`, cuánto lleva (0 a 1). Mira a +z. */
-  costuraR(alto = 90, hecho = 0.5) {
-    const g = new T.Group(), N = 26, x0 = (y) => 5 * Math.sin(y * 0.09) + 2.4 * Math.sin(y * 0.23 + 1), abre = (u) => (u < hecho ? 0.25 : 1) * 9 * Math.sin(Math.PI * Math.min(1, u * 0.96 + 0.02)) * Math.min(1, Math.max(0.03, (u - hecho) * 5)) * (1 + 0.35 * Math.sin(u * 31)), f = new T.Shape(), borde = (l) => Array.from({ length: N + 1 }, (_, i) => { const u = i / N, y = u * alto; return [x0(y) + l * abre(u), y]; }), I = borde(-1), D = borde(1);
+  /** La flor de los oseznos, de cinco pétalos. Se agarra por el tallo (el origen) y mira un poco hacia delante. */
+  florR() {
+    const m = new Modelo(), V = '#3f8f4a';
+    m.tubo([[0, -9, 0], [0.4, 2, 0], [0, 13, 0.6], [0, 19, 1.6]], 0.85, V, { n: 7, tramos: 12 });
+    for (const [l, y] of [[1, 6], [-1, 9.6]]) m.esfera(1, '#58ad5c', { x: 4.4 * l, y, z: 0.4, sx: 4.4, sy: 1, sz: 2, rz: 0.5 * l, n: 10, m: 6 });
+    m.en({ y: 21, z: 2.4, rx: 0.95 }, () => { for (let i = 0; i < 5; i++) { const a = i * 1.2566; m.esfera(1, ['#e2548a', '#ff9cc0'], { x: Math.cos(a) * 5.6, y: 0.9, z: Math.sin(a) * 5.6, sx: 4.9, sy: 1.5, sz: 4.4, ry: -a, rz: 0.22, n: 14, m: 8 }); } m.esfera(3, ['#d98a1c', '#ffd45e'], { y: 1.8, sy: 0.75, n: 14, m: 8 }); });
+    return malla(m);
+  },
+  /** La hebra de luz con que se cose: va por +z, del origen a la puntada, y cuelga un poco. */
+  hebraR(largo = 50, k = 1) {
+    const g = new T.Group(), l = Array.from({ length: 9 }, (_, i) => { const u = i / 8; return new T.Vector3(0, -largo * 0.07 * Math.sin(Math.PI * u), largo * u); });
+    for (const [w, c, o] of [[1.6, '#ff8a1c', 0.35], [0.5, '#fff0c4', 1]]) { const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(l), 18, w, 6), LUCES(c, o * k)); m.renderOrder = 22; g.add(m); }
+    return unaLuz(g);
+  },
+  /** Una rasgadura del mundo, de pie, que se cose de abajo hacia arriba: `hecho`, cuánto lleva (0 a 1). Mira a +z. `ancho`, cuánto está abierta, y `luz`, cuánto brilla: así se abre y, ya cosida, se borra. */
+  costuraR(alto = 90, hecho = 0.5, ancho = 1, luz = 1) {
+    const g = new T.Group(), N = 26, x0 = (y) => 5 * Math.sin(y * 0.09) + 2.4 * Math.sin(y * 0.23 + 1), abre = (u) => (u < hecho ? 0.25 : 1) * 9 * Math.sin(Math.PI * Math.min(1, u * 0.96 + 0.02)) * Math.min(1, Math.max(0.03, (u - hecho) * 5)) * (1 + 0.35 * Math.sin(u * 31)) * ancho, f = new T.Shape(), borde = (l) => Array.from({ length: N + 1 }, (_, i) => { const u = i / N, y = u * alto; return [x0(y) + l * abre(u), y]; }), I = borde(-1), D = borde(1);
     I.forEach(([x, y], i) => f[i ? 'lineTo' : 'moveTo'](x, y)); [...D].reverse().forEach(([x, y]) => f.lineTo(x, y)); f.closePath();
-    const q = new T.Mesh(new T.ShapeGeometry(f), new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 p; float h(vec2 q){ return fract(sin(dot(q, vec2(12.9,78.2)))*43758.5); } void main(){ vec3 c = mix(vec3(.10,.03,.26), vec3(.42,.12,.62), .5+.5*sin(p.y*.11+p.x*.2)); vec2 g = floor(p*1.1); c += vec3(1.,.9,1.)*step(.965, h(g))*(1.-length(fract(p*1.1)-.5)*1.6); gl_FragColor = vec4(c,1.); }' })); g.add(q);
-    const hilo = (l, w, c, o) => { const t = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(l.map((p) => new T.Vector3(...p))), l.length * 3, w, 6), LUCES(c, o)); t.renderOrder = 22; g.add(t); };
+    const q = new T.Mesh(new T.ShapeGeometry(f), new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 p; float h(vec2 q){ return fract(sin(dot(q, vec2(12.9,78.2)))*43758.5); } void main(){ vec3 c = mix(vec3(.10,.03,.26), vec3(.42,.12,.62), .5+.5*sin(p.y*.11+p.x*.2)); vec2 g = floor(p*1.1); c += vec3(1.,.9,1.)*step(.965, h(g))*(1.-length(fract(p*1.1)-.5)*1.6); gl_FragColor = vec4(c,1.); }' })); if (ancho > 0.02 && hecho < 0.99) g.add(q);
+    const hilo = (l, w, c, o) => { const t = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(l.map((p) => new T.Vector3(...p))), l.length * 3, w, 6), LUCES(c, o * luz)); t.renderOrder = 22; g.add(t); };
     for (const l of [I, D]) { hilo(l.map(([x, y]) => [x, y, 0.4]), 1.5, '#b04cff', 0.4); hilo(l.map(([x, y]) => [x, y, 0.5]), 0.5, '#f0c8ff', 0.95); }
     for (let i = 0; i < 13; i++) { const u = (i + 0.7) / 13; if (u > hecho) break; const y = u * alto, x = x0(y), p = [[x - 5, y - 1.6, 0.8], [x, y, 2.4], [x + 5, y + 1.6, 0.8]]; hilo(p, 1.7, '#ff8a1c', 0.4); hilo(p, 0.62, '#ffe6ae', 1); }
-    return g;
+    return unaLuz(g);
   },
   /** La aguja de tejer de la abuela, con la punta encendida. Se agarra por el origen y apunta hacia arriba. */
   agujaR() { const m = new Modelo(), { luz } = Modelo; m.cil(0.95, 0.95, 34, '#e9dcc0', { y: 8, n: 10 }).esfera(2.3, '#c9862c', { y: -10, n: 12 }).torno([[0.95, 0], [0.7, 3], [0, 6]], luz('#ffc060', 2), { y: 25, n: 10 }); return malla(m); },
