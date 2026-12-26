@@ -2,6 +2,7 @@
 // (dos dibujos: la piel y el contorno), en las mismas medidas: 100 es lo que mide un adulto.
 import * as T from 'three';
 import { AZUL, AZULO, luzDeNoche, ORO, OROO, PIZARRA } from './costura.js';
+import { cuelga } from './cuelga.js';
 import { oso, pielYLinea } from './osos.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
 
@@ -135,7 +136,7 @@ export function hazCaracol({ alto = 3.4, fase = 0, riendas = false } = {}) {
   const anima = (t, { anda = 0, va = 0, mira = 0, sube = 0, esconde: e = 0 } = {}) => {
     const f = t + fase * 5, w = va * 3.3, res = sin(f * 1.3), q = 1 - anda;
     // La ola del pie: cada tramo se encoge y se alarga un poco después del de atrás.
-    for (const i of [1, 2, 3]) { const v = sin(w + 1.3 - i * 1.15); b[i].position.set(base[i].x, base[i].y + (0.7 * cos(w - i * 1.15)) * anda, base[i].z + v * 2.2 * anda + (i === 1 ? 9 * e : i === 3 ? -7 * e : 0)); b[i].scale.set(1 + 0.02 * v * anda, 1 - 0.035 * v * anda + 0.008 * res, 1); }
+    for (const i of [1, 2, 3]) { const v = sin(w + 1.3 - i * 1.15); b[i].position.set(base[i].x, base[i].y + (0.7 * cos(w - i * 1.15)) * anda, base[i].z + v * (i === 1 ? 2.2 : 1.2) * anda + (i === 1 ? 9 * e : i === 3 ? -7 * e : 0)); b[i].scale.set(1 + 0.02 * v * anda, 1 - 0.035 * v * anda + 0.008 * res, 1); }
     b[8].rotation.set(0.022 * sin(w - 0.6) * anda + 0.006 * res, 0, 0.018 * sin(w * 0.5) * anda);
     b[8].position.y = base[8].y - 1.6 * e;
     b[4].rotation.set(0.06 * sin(w * 0.5) * anda - 0.1 * sube + 0.02 * res + 0.1 * e, mira * 0.35, 0);
@@ -159,4 +160,5 @@ export function ronda({ alto = 3.4, fase = 0 } = {}) {
   anima(0);
   return { obj: c.obj, anima, caracol: c, jinete: e, quien: 'ronda' };
 }
-export const BICHOS = { caracol: hazCaracol, ronda };
+/** Lo que `oso()` no arma solo: los animales, y la aguadora con sus cubetas. */
+export const BICHOS = { caracol: hazCaracol, ronda, aguadora: (op) => cuelga(oso('aguadora', op)) };

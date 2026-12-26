@@ -1,7 +1,8 @@
 // Las láminas de los vecinos del reino. Desde `valle3d/`, con MUNDO=reino y `--import …/con-los-diez.mjs`:
 //   node …/laminas.mjs seis <hoja.png> quien[:alto[:lejos]]…      seis lados de cada quien, a su talla
 //   node …/laminas.mjs fila <hoja.png> quien[:alto[:giro[:ancho]]]…  todos juntos: a color, en negro y al tamaño del teléfono
-//   node …/laminas.mjs tira <hoja.png> quien[:alto[:giro[:gesto]]]…  ocho cuadros de cada quien: `anda` o `esconde`
+//   node …/laminas.mjs tira <hoja.png> quien[:alto[:giro[:gesto]]]…  ocho cuadros de cada quien: `anda`, `esconde` o `mira` (gira, ladea, ve al cielo, se inclina y saluda)
+//   node …/laminas.mjs roza -                                      cuánto le falta a la cabeza de la reina para tocar su cuello, al girarla
 //   node …/laminas.mjs pesa - quien…                               cuántos dibujos y triángulos lleva cada quien, con su contorno
 import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -17,19 +18,21 @@ try {
   await p.setContent('<!doctype html><body></body>');
   await p.addScriptTag({ content: outputFiles[0].text });
   await p.waitForFunction(() => window.listo);
-  if (que === 'pesa') { for (const q of quienes) { const [n, t] = await p.evaluate((q) => window.pesa(q), q); console.log(q.padEnd(16), String(n).padStart(3), 'dibujos', String(t).padStart(7), 'triángulos'); } }
-  const url = que !== 'pesa' && await p.evaluate(async ([que, l]) => {
+  if (que === 'roza') for (const pose of [{}, { gira: 0.7 }, { gira: -0.7 }, { gira: 0.45 }, { gira: -0.45 }, { ladea: 0.2, gira: 0.4 }, { ladea: -0.2, gira: -0.4 }, { ladea: 0.12 }, { cielo: 1 }, { cielo: 0.5, gira: 0.4 }, { baja: 2 }]) { const [, , d, q] = await p.evaluate((k) => window.roza(k), pose); console.log(d.toFixed(1).padStart(6), q.padEnd(16), JSON.stringify(pose)); }
+  if (que === 'pesa') { for (const q of quienes) { const [n, t, r, rotos] = await p.evaluate((q) => window.pesa(q), q); console.log(q.padEnd(16), String(n).padStart(3), 'dibujos', String(t).padStart(7), 'triángulos  llega a', (r ?? NaN).toFixed(2), 'm', rotos.length ? `PUNTOS ROTOS: ${rotos.length}\n  ${rotos.slice(0, 12).join('\n  ')}` : ''); } }
+  const url = !['pesa', 'roza'].includes(que) && await p.evaluate(async ([que, l]) => {
     const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), foto = async (q, v) => { const i = new Image(); i.src = window.retrata(q, v); await i.decode(); return i; };
     if (que === 'seis') {
       const A = 400, H = 440, LADOS = [0, 0.8, 1.571, 2.5, 3.1416, -1.571];
       c.width = A * 6; c.height = H * l.length; g.fillStyle = '#7fa26a'; g.fillRect(0, 0, c.width, c.height);
       for (const [y, [quien, s = 1, lejos = 1]] of l.entries()) for (const [x, ry] of LADOS.entries()) g.drawImage(await foto([{ quien, t: 1.4, ry, s: +s, fase: 0.0012 }], { an: A, al: H, x: 0, y: 62 * lejos, d: 470 * lejos, sube: 0.12, linea: 0.0017 }), x * A, y * H, A, H);
     } else if (que === 'tira') {
+      const POSES = [{ gira: 0.7 }, { gira: -0.7 }, { ladea: 0.2, gira: 0.4 }, { ladea: -0.2, gira: -0.4 }, { cielo: 1 }, { baja: 2 }, { saluda: 1, brazo: 1 }, { saluda: 1, brazo: -1 }];
       for (const [quien] of l) await foto([{ quien, fase: 0.0012 }], { an: 9, al: 9 }); // así ya está cosido, con lo que lleva
       const A = 300, H = 330;
       c.width = A * 8; c.height = H * l.length; g.fillStyle = '#7fa26a'; g.fillRect(0, 0, c.width, c.height);
       for (const [y, [quien, s = 1, giro = 0.6, gesto = 'anda']] of l.entries()) for (let i = 0; i < 8; i++) {
-        const u = i / 8, sube = Math.sin(Math.PI * Math.min(1, u * 1.3)), pose = gesto === 'esconde' ? { esconde: sube ** 0.6 } : { anda: 1, zanco: u, va: u * 1.904, manos: window.LLEVA[quien] };
+        const u = i / 8, sube = Math.sin(Math.PI * Math.min(1, u * 1.3)), pose = gesto === 'esconde' ? { esconde: sube ** 0.6 } : gesto === 'anda' ? { anda: 1, zanco: u, va: u * 1.904, manos: window.LLEVA[quien] } : { ...POSES[i], ...(!POSES[i].saluda && { manos: window.LLEVA[quien] }) };
         g.drawImage(await foto([{ quien, t: 1.4 + u * 1.2, ry: +giro, s: +s, fase: 0.0012, pose }], { an: A, al: H, x: 0, y: 60, d: 500, sube: 0.12, linea: 0.0017 }), i * A, y * H, A, H);
       }
     } else {

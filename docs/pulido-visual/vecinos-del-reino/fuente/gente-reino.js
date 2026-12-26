@@ -18,7 +18,7 @@ export function visten(c) {
     m.hueso = CUERPO;
     const A0 = 1.12, N = 13, f = (u, v, k = 0) => {
       const a = mezcla(A0, V - A0, u), q = paso(1.2, 2.5, PI - abs(a - PI)), onda = abs(sin(u * PI * N)), H = mezcla(49.5, 99, q) + 2.8 * onda * (0.4 + q) * v, R = mezcla(26, 60, q ** 0.72);
-      const r = mezcla(17.5, R, v ** 0.72) + k + 0.5 * onda * v;
+      const r = mezcla(17.5, R, v ** 0.72) + 3.6 * sin(PI * v ** 0.6) + k + 0.5 * onda * v;
       return [sin(a) * r, mezcla(44, H, v ** 1.15), cos(a) * r * 0.94 - 1];
     };
     tela(m, (u, v, k) => f(1 - u, v, k), VINO, CREMA, { nu: 78, nv: 7, filo: ORO, r: 0.75, grueso: 1.2 });
@@ -181,7 +181,7 @@ export function visten(c) {
         // El gabán, abierto al frente, con vuelo abajo y su doblez en el pecho.
         const f = (u, v, k = 0) => { const y = mezcla(48.6, 9.5, v), a0 = mezcla(0.16, 0.5, v), a = mezcla(a0, V - a0, u), q = tope((26 - y) / 17); const p = enRopa(a, max(y, 16), 1.3 + k); const r = mezcla(1, 1.2, q ** 1.3) * (y < 16 ? 26.6 / 21.7 : 1) + 0.02 * q * sin(a * 8); return [p[0] * r, y, p[2] * r]; };
         tela(m, f, VE, VEO, { nu: 48, nv: 10, filo: '#d7a24a', r: 0.75 });
-        for (const l of [-1, 1]) pano(m, 0.2 * l, 0.78 * l, (a) => 48.4 - 1.5 * abs(a), (a) => 47 - 17 * (1 - abs(abs(a) - 0.2) / 0.58) ** 0.7, 2.1, VEO, 10, 5);
+        for (const l of [-1, 1]) pano(m, 0.2 * l, 0.78 * l, (a) => 48.4 - 1.5 * abs(a), (a) => 47 - 17 * max(0, 1 - abs(abs(a) - 0.2) / 0.58) ** 0.7, 2.1, VEO, 10, 5);
         for (const y of [30, 25, 20]) { const p = enRopa(0.3, y, 1.6); m.esfera(1.4, ORO, { x: p[0], y, z: p[2] + 0.6, sz: 0.6, n: 9 }); }
         // Los bolsillos, con libros que asoman.
         for (const [a, y, w, tapa] of [[-0.95, 19.6, 11, VINO], [0.98, 19.6, 11, AZUL]]) { const p = enRopa(a, y, 3.4); m.en({ x: p[0], y: p[1], z: p[2], ry: a, rx: -0.1 }, () => { m.bloque(w, 9, 3.4, VE, { r: 1.2 }).bloque(w + 0.8, 2.4, 4, VEO, { y: 4.4, r: 0.8 }); m.en({ y: 7.6, rz: a > 0 ? -0.16 : 0.14, z: -0.2 }, () => m.bloque(8, 9, 2.6, tapa, { r: 0.5 }).bloque(7.2, 8.6, 1.7, '#fff4dc', { y: 0.6, r: 0.3 })); }); }
@@ -250,7 +250,7 @@ export function visten(c) {
         balancin(m);
       });
       panoleta(m, CO, '#fff1dc');
-      for (const l of [-1, 1]) { m.hueso = l < 0 ? MANO_I : MANO_D; cubeta(m, 43.4 * l, 0.4, 50); }
+      for (const l of [-1, 1]) { m.hueso = l < 0 ? 18 : 19; cubeta(m, 43.4 * l, -0.7, 50); } // cuelgan de sus propios huesos (cuelga.js)
     },
   });
 }
