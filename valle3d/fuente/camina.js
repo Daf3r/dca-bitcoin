@@ -44,7 +44,9 @@ const LAGUNA = { es: enAgua, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 5),
 const ARENA = { es: (x, z) => x > 33 && x < 50 && z < 90.6, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 11), [50.8, 92.4], [48.6, 87], [44, 85.4], [37, 85.6]] };
 export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
 /** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
-const RAMALES = [...(A_HUERTO ? [A_HUERTO] : []), PINTURA, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, ARENA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
+/** (675) A la calle de atrás se va por el callejón de la ceiba. */
+const CALLE = { es: (x, z) => x < -30 && z > 66 && z < 84, x: -36.7, z: 94.6, sigue: [[-36.65, 91.4], [-38.4, 88.4], [-41.6, 80], [-44.6, 75.4]] };
+const RAMALES = [...(A_HUERTO ? [A_HUERTO] : []), PINTURA, CALLE, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, ARENA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;

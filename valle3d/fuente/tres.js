@@ -6,8 +6,9 @@ import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
 import { alero, BISAGRA, bodega, hoja, HUECO, manta, NIEVE, nieveDeEscalera, osoDeNieve, penumbra, pescado, porton, salpicadura, tablita, tazas, trampilla } from './tres-cosas.js';
-import { ANDAN, dentroDe, ESCALERA, NIDO, PUESTOS, RATOS, TALA, TALLA } from './tres-lugares.js';
-import { abierta, donde, entornada, planDelDia, porVoltear, sola } from './tres-plan.js';
+import { ANDAN, dentroDe, ESCALERA, HOMBROS, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { abierta, aHombros, cargando, donde, entornada, planDelDia, porVoltear, ratoEn, sola } from './tres-plan.js';
+import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
 
 const { PI, abs, atan2, exp, max, min, sin } = Math;
@@ -50,9 +51,10 @@ function nieveEncima(s) {
   };
 }
 
-/** @param {{ alCambiar?: (o: T.Object3D) => void, viejos: () => any[] }} op `viejos`: los tres de siempre, que se esconden mientras andan estos */
-export function tres({ alCambiar, viejos }) {
+/** @param {{ alCambiar?: (o: T.Object3D) => void, viejos: () => any[], vecino: (q: string) => any }} op `viejos`: los tres de siempre, que se esconden mientras andan estos; `vecino`: uno del pueblo por su nombre */
+export function tres({ alCambiar, viejos, vecino }) {
   const G = new T.Group(), todos = [];
+  let util = null;
   G.visible = false;
   G.name = 'hermanos';
   let hoy = null, plan = null, c = null, antes = -99, seg = 0, mandan = false;
@@ -80,38 +82,82 @@ export function tres({ alCambiar, viejos }) {
       G.add(s.obj);
       todos.push(s);
     }
+    util = utiles((q) => todos.find((s) => s.quien === q), vecino);
+    G.add(util.grupo);
+  }
+  /** El guía, para quien va en sus hombros: dónde quedó y cuánto se mueve su cuello con lo que está haciendo. */
+  const cuello = new T.Vector3();
+  function enHombros(g, s0) {
+    const G1 = todos[0], p = G1.obj.position, L = G1.alto, d = aHombros(g, { x: p.x, y: p.y, z: p.z, ry: G1.obj.rotation.y }, s0), k = d.monta;
+    G1.obj.updateMatrixWorld(true);
+    G1.huesos[1].localToWorld(cuello.set(0, HOMBROS.alto * 100 - 12, 0));
+    d.x += (cuello.x - p.x) * k; d.y += (cuello.y - p.y - HOMBROS.alto * L) * k; d.z += (cuello.z - p.z) * k;
+    return d;
   }
   /** Lo que hace en este momento: { h: el gesto, x, y, z, ry }. */
   function gesto(s, s0, t) {
-    const q = s.quien, { g, d, u, queda, sig } = donde(plan, q, s0);
+    const q = s.quien, a1 = donde(plan, q, s0), { g, u, queda, sig } = a1, d = a1.d && (g.clase === 'monta' || g.clase === 'trepa') ? enHombros(g, s0) : a1.d;
     if (!d) return null;
     const H = { manos: [null, null] }, p = { x: d.x, y: d.y, z: d.z, ry: d.ry }, L = TALLA[g.talla][q];
-    if (g.clase === 'anda') {
+    if (d.monta !== undefined) Object.assign(H, { monta: d.monta, prepara: d.prepara ?? 0, manos: [0, 1].map(() => ({ capas: [[V.sube, (d.vuela ?? 0) * (1 - d.monta)], [V.agarra, d.monta]].filter(([, k]) => k > 0.01) })) });
+    if (g.clase === 'anda' || g.clase === 'gira') {
       Object.assign(H, { anda: d.anda, zanco: d.dist / (0.577 * L), gira: 0.26 * sin(s0 * 0.41 + FASE[q] * 2) * paso(0.4, 1, d.anda) });
       if (q === 'camisita') H.mece = 0.3 * sin(s0 * 2.4) * d.anda;
     } else if (g.clase === 'brinca') {
       H.prepara = d.prepara;
       H.manos = [0, 1].map(() => ({ capas: [[V.sube, d.vuela * (1 - d.hunde)], [ZAMBULLE, d.vuela * d.hunde]] }));
       H.cielo = 0.3 * d.vuela;
-    } else {
-      const r = RATOS[g.rato], k = min(g.t0 > 0 ? paso(0.1, 1.3, u) : 1, sig ? paso(0, 1.1, queda) : 1);
+    } else if (g.clase !== 'trepa') {
+      const r = g.rato && ratoEn(g.rato, planTu, planLejos), k = min(g.t0 > 0 ? paso(0.1, 1.3, u) : 1, sig ? paso(0, 1.1, queda) : 1);
       if (r) {
         const cc = s0 - g.c0, h = r.hace[q](cc, g.dura), a = r.asiento?.[q];
+        const M = H.manos;
         Object.assign(H, aMedias(h, k));
-        H.manos = H.manos ?? [null, null];
+        H.manos = [0, 1].map((i) => H.manos?.[i] ?? M[i]);
+        if (r.en && q !== 'chiquitin' && corrido) { const e = saludar(corrido.va, corrido.lejos), [x, z] = e.estan[q]; { p.x = x; p.z = z; p.y = e.altos[q]; H.anda = tope(abs(corrido.v) / 1.6); H.zanco = corrido.d / (0.577 * L); } }
         p.ry += H.rumbo ?? 0;
         // Se voltea dando pasitos.
         if (h.rumbo !== undefined && !h.sienta) { const v = abs((r.hace[q](cc + 0.12, g.dura).rumbo ?? 0) - (r.hace[q](cc - 0.12, g.dura).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
-        if (a) { const w = H.sienta ?? 0; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w); H.anda = 1.6 * w * (1 - w) * (w < 1 ? 1 : 0); H.zanco = w * 1.5; }
+        if (a) { const w = H.sienta ?? 0; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 ? 1 : 0); H.zanco = w * 1.5; }
       }
       // Recién salido del atajo se sacude la nieve, de la cabeza a los pies.
       if (g.sacude !== undefined) { const w = u, e = paso(0.1, 0.3, w) * (1 - paso(0.9, 1.25, w)); H.ladea = (H.ladea ?? 0) + 0.2 * e * sin(w * 21); H.mece = (H.mece ?? 0) + 1.5 * e * sin(w * 21 + 0.7); H.baja = 0.5 * e; H.manos = [0, 1].map(() => ({ capas: [[V.alas, 0.55 * e]] })); }
       // Antes de irse mira por dónde va.
       if (sig?.P) H.gira = (H.gira ?? 0) * paso(0, 1, queda) + tope(porVoltear(g, sig), -0.6, 0.6) * (1 - paso(0.1, 0.9, queda));
     }
+    if (q === 'guia') { const k = cargando(plan, s0); if (k > 0.01) H.manos = [0, 1].map((i) => ({ capas: [...(H.manos[i]?.capas ?? (H.manos[i] ? [[H.manos[i], 1]] : [])).map(([m, w]) => [m, w * (1 - k)]), [V.sube, k]].filter(([, w]) => w > 0.01) })); }
     // La nieve: la trae puesta al salir y se le cae al sacudirse.
     const nieve = g.sacude !== undefined ? u : g.talla === 'abajo' && g.clase === 'anda' && sig?.sacude !== undefined ? -1 : null;
     return { h: H, p, g, L, nieve };
+  }
+  // ── «Tú» se mueve ──
+  /** Con qué metro de «Tú» se hizo el plan de hoy. Si él sube con una compra mientras lo están saludando, van subiendo delante de él (`corrido`); si no, el plan se vuelve a hacer cuando nadie va de camino hacia él. */
+  let planTu = 0, planLejos, corrido = null, tuAntes = NaN, estrena = true;
+  /** El plan, con «Tú» en el metro `tu`. */
+  const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = null; plan = planDelDia(hoy.ratos, tu, lejos); };
+  function sigueATu(tu, dt, salta) {
+    const van = plan.viajes.find(([, , r]) => r === 'saludan'), vuelven = van && plan.viajes[plan.viajes.indexOf(van) + 1], ahi = van && seg >= van[1] && seg < (vuelven?.[0] ?? 0) - 1, ocupados = van && seg > van[0] - 2 && seg < (vuelven?.[1] ?? 0);
+    const para = abs(tu - tuAntes) < 1e-4;
+    tuAntes = tu;
+    // Al abrir la app, «Tú» puede venir llegando a su sitio.
+    if (salta || estrena) { if (tu !== planTu || corrido) replantea(tu); estrena = !para; return; }
+    if (abs(tu - planTu) < 0.05 && !corrido) return;
+    if (!ocupados) { if (para) replantea(tu); return; }
+    if (!ahi) return;
+    const antes = planLejos ?? separa(planTu);
+    if (!antes) return;
+    // Donde ya no caben sin taparse, siguen a la distancia que llevaban.
+    let lejos = separa(tu);
+    if (!lejos || lejos.guia * antes.guia < 0) lejos = antes;
+    corrido ??= { va: planTu, v: 0, d: 0, lejos: { ...antes } };
+    const v = tope((tu - corrido.va) * 4, -16, 16), sig = corrido.va + v * dt;
+    // Cada uno se acomoda, a su paso, a la distancia que toca más arriba.
+    let faltan = 0;
+    for (const q of ['camisita', 'guia']) { const f = lejos[q] - corrido.lejos[q]; corrido.lejos[q] += tope(f * 3, -2, 2) * dt; faltan = max(faltan, abs(f)); }
+    corrido.v += (v - corrido.v) * (1 - exp(-dt * 6));
+    corrido.va = sig;
+    corrido.d += abs(v) * dt;
+    if (para && faltan < 0.01 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
   }
   return {
     grupo: G, todos,
@@ -123,14 +169,14 @@ export function tres({ alCambiar, viejos }) {
     pon(dia) {
       if (!dia || !ANDAN) { if (hoy) { hoy = plan = null; G.visible = false; } return false; }
       hoy = dia;
-      plan = planDelDia(dia.ratos);
+      plan = planDelDia(dia.ratos, planTu, planLejos);
       if (todos.length) return false;
       levanta();
       alCambiar?.(G);
       return true;
     },
     /** @param {number} t el reloj de la escena @param {{ s: number, cede?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas) */
-    mueve(t, { s, cede = false, deUna, mira, quieto: calma, ojo }) {
+    mueve(t, { s, tu = 0, cede = false, deUna, mira, quieto: calma, ojo }) {
       const era = mandan;
       mandan = Boolean(plan) && !cede;
       G.visible = Boolean(plan);
@@ -140,6 +186,7 @@ export function tres({ alCambiar, viejos }) {
       const dt = t - antes, salta = deUna || dt < 0 || dt > 1;
       antes = t;
       seg = ((s % 86400) + 86400) % 86400;
+      sigueATu(tu, salta ? 0 : dt, salta);
       // La trampilla se abre para que pasen y se cierra sola; cuando ya no queda nadie, salen las tazas y el oso de nieve.
       const k = abierta(plan, seg), sola1 = sola(plan, seg);
       c.hojas.forEach((h, i) => { h.rotation.z = (i ? -1 : 1) * 2.05 * k; });
@@ -160,6 +207,7 @@ export function tres({ alCambiar, viejos }) {
         o.obj.scale.setScalar(L / 100);
         o.obj.position.set(p.x, p.y, p.z);
         o.obj.rotation.y = p.ry;
+        if (H.monta > 0) o.obj.rotation.y = p.ry;
         const w = t - o.toque, v = t - o.mirado;
         if (w >= 0 && w < 2.6 && !calma && !(H.anda > 0.3) && g.clase !== 'brinca') { const q = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w)); if (!(H.saluda > q)) { H.saluda = q; H.brazo = -1; } }
         if (ojo && v >= 0 && v < 4 && !calma && g.clase !== 'brinca') { const q = paso(0, 0.55, v) * (1 - paso(3.3, 4, v)), a = corto(atan2(ojo.x - p.x, ojo.z - p.z) - p.ry); H.gira = (H.gira ?? 0) * (1 - q) + tope(a, -1.05, 1.05) * q; H.cielo = mezcla(H.cielo ?? 0, 0.3, q); }
@@ -168,9 +216,12 @@ export function tres({ alCambiar, viejos }) {
         o.anima(t, { ...H, brazo: H.brazo ?? -1, mira });
         o.nieve(x.nieve !== null, x.nieve ?? -1, L);
         // La sombra de los pies se queda en el suelo aunque brinque; quien cae al hoyo no la tiene.
-        const alto = g.clase === 'brinca' ? NIDO : p.y + 0.115 * L * (H.sienta ?? 0), r = L * 0.78 * (g.clase === 'brinca' ? 1 - paso(0.2, 0.9, 1 - (p.z - PUESTOS.trampilla[2]) / 4.2) : 1);
+        const alto = g.clase === 'brinca' ? NIDO : p.y + 0.115 * L * (H.sienta ?? 0), r = (H.monta > 0.05 ? 0 : 1) * L * 0.78 * (g.clase === 'brinca' ? 1 - paso(0.2, 0.9, 1 - (p.z - PUESTOS.trampilla[2]) / 4.2) : 1);
         Object.assign(o.pisa, { x: p.x, y: alto + 0.04, z: p.z + L * 0.04, r: r > 0.02 ? r : 0 });
       }
+      // El lápiz, el paquete y lo que comen.
+      const reparto = plan.reparto;
+      util.mueve((q) => { if (!mandan) return null; const { g } = donde(plan, q, seg); return g.rato ? { rato: g.rato, c: seg - g.c0, dura: g.dura } : null; }, { seg, reparto: mandan && reparto && seg > reparto.desde && seg < reparto.hasta ? reparto : null });
       const pz = cosas?.pescado, sa = cosas?.salpica;
       c.pescado.visible = Boolean(pz);
       if (pz) { c.pescado.position.set(...pz.p); c.pescado.rotation.set(...pz.r); c.pescado.scale.setScalar(pz.s); }
@@ -178,7 +229,7 @@ export function tres({ alCambiar, viejos }) {
       c.salpica.mueve(sa?.k ?? 0);
     },
     /** Para las pruebas: dónde está cada uno, de qué tamaño y en qué anda (`dentro`: ya cayendo al hoyo o en lo oscuro de la bodega). */
-    get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },
+    get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, montado: (d?.monta ?? -1) >= 0, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },
     /** Los viajes de hoy: [cuándo sale el primero, cuándo llega el último, a qué]. */
     get viajes() { return plan?.viajes ?? []; },
   };

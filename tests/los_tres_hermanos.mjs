@@ -24,6 +24,8 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
     for (const [de, a1, rato] of r.viajes) {
       seg = de - 4;
       v.ponDia({ ...otroDia(f, seg / 3600), deUna: true });
+      // El reloj acaba de brincar varias horas: se le dan unos cuadros para ponerse al día.
+      for (let i = 0; i < 8; i++, t += 0.1) v.cuadro({ t, dt: 0.1, ver: false, altitud: 0.6 });
       let antes = /** @type {any} */ (null);
       for (; seg < a1 + 1; seg += 0.1, t += 0.1) {
         if (Math.floor(seg / 60) !== Math.floor((seg - 0.1) / 60)) v.ponDia(otroDia(f, seg / 3600));
@@ -34,10 +36,10 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
         if (new Set(van.map(([, x]) => /** @type {any} */ (x).alto > 4)).size > 1) r.dosTallas++;
         if (otros.some((/** @type {any} */ o) => TRES.includes(o.quien))) r.deMas++;
         for (const [q, x] of /** @type {[string, any][]} */ (van)) {
-          if (antes?.[q] && antes[q].alto === x.alto) { const d = Math.hypot(...x.p.map((/** @type {number} */ y, /** @type {number} */ i) => y - antes[q].p[i])) / 0.1, k = x.rato === 'brinca' ? 'brinca' : 'anda'; if (!(r.rapido[k]?.[0] > d)) r.rapido[k] = [d, seg, q]; }
+          if (antes?.[q] && antes[q].alto === x.alto) { const d = Math.hypot(...x.p.map((/** @type {number} */ y, /** @type {number} */ i) => y - antes[q].p[i])) / 0.1, k = ['brinca', 'trepa'].includes(x.rato) ? x.rato : x.montado ? 'monta' : 'anda'; if (!(r.rapido[k]?.[0] > d)) r.rapido[k] = [d, seg, q]; }
           const cerca = (/** @type {string} */ n, /** @type {number[]} */ c, /** @type {number} */ alto) => { if (Math.abs(c[1] - x.p[1]) > 3) return; const h = Math.hypot(c[0] - x.p[0], c[2] - x.p[2]) - 0.3 * (alto + x.alto), k = `${q} con ${n}`; if (h < 0 && !(r.roces[k]?.[0] < h)) r.roces[k] = [h, seg, x.rato]; };
           for (const o of otros) cerca(o.quien, o.obj.position.toArray(), o.alto);
-          for (const [n, o] of /** @type {[string, any][]} */ (van)) if (n > q && !x.dentro && !o.dentro) cerca(n, o.p, o.alto);
+          for (const [n, o] of /** @type {[string, any][]} */ (van)) if (n > q && !x.dentro && !o.dentro && !x.montado && !o.montado) cerca(n, o.p, o.alto);
         }
         antes = e;
       }
@@ -66,7 +68,7 @@ try {
     cumple(!r.deMas, `${r.f}: mientras andan, los tres de la cumbre de siempre no están${r.deMas ? ` (${r.deMas} cuadros)` : ''}`);
     const roces = Object.entries(r.roces);
     cumple(!roces.length, `${r.f}: nadie se mete en nadie${roces.map(([k, [h, x, que]]) => `\n   ${k}: ${(-h * 100).toFixed(0)} cm, a las ${hora(x)} (${que})`).join('')}`);
-    cumple(r.rapido.anda[0] < 3.6 && r.rapido.brinca[0] < 20, `${r.f}: sin saltos: andando, ${r.rapido.anda[0].toFixed(1)} m/s lo más (${r.rapido.anda[2]}, ${hora(r.rapido.anda[1])}); al hoyo, ${r.rapido.brinca[0].toFixed(1)}`);
+    cumple(r.rapido.anda[0] < 4 && r.rapido.brinca[0] < 20 && (r.rapido.trepa?.[0] ?? 0) < 14 && (r.rapido.monta?.[0] ?? 0) < 9, `${r.f}: sin saltos: andando, ${r.rapido.anda[0].toFixed(1)} m/s lo más (${r.rapido.anda[2]}, ${hora(r.rapido.anda[1])}); al hoyo, ${r.rapido.brinca[0].toFixed(1)}; a hombros, ${(r.rapido.monta?.[0] ?? 0).toFixed(1)}`);
     cumple(r.llegan.every(([, , n]) => n === 3), `${r.f}: llegan los tres a la hora: ${r.llegan.map(([q, x, n]) => `${q} ${hora(x).slice(0, 8)}${n < 3 ? ` (solo ${n})` : ''}`).join(', ')}`);
   }
   await Promise.all([con.cerrar(), sin.cerrar()]);

@@ -5,6 +5,7 @@ import { diaDePintar, mural, seMide, sePinta } from './escuela-3d.js';
 import { acampada, frente, invierno, laLuz, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 import { dondeEstaElGato } from './gato.js';
 import { globoDelDia } from './globo.js';
+import { conEllos, ratosDe } from './hermanos-3d.js';
 import { cuentoDe, TITULOS } from './noches-de-cuento.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
@@ -85,7 +86,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
-  const fiestas = md >= '12-25' || md <= '01-06', momento = momentoEn(C, f, h, { turno, cumple, tiempo, carta });
+  const fiestas = md >= '12-25' || md <= '01-06', dePlaza = momentoEn(C, f, h, { turno, cumple, tiempo, carta }), ellos = ANDAN && !fiestaHito ? ratosDe(C, f, { cumple, carta }) : null, momento = ellos ? conEllos(dePlaza, ellos, h) : dePlaza;
   return {
     hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
     animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),
@@ -101,7 +102,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
     circo: circoDelDia(f, h), circense: semanaDelCirco(f), // (542) la carpa del prado, y cuánto lleva subida; esa semana entera, los animales se corren hacia el pueblo
     visita: visitaDelDia(f, h), // (543) quienes llegaron en el tren, y si está en el andén
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
-    ...(ANDAN && { hermanos: {} }),
+    ...(ellos && { hermanos: { ratos: ellos } }),
   };
 }
 
@@ -169,6 +170,8 @@ export function cartelDeEscuela() {
 export const MOMENTOS = {
   '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
+  reparten: ['Una carta por entregar', 'El cartero anda en la calle de atrás. Hoy le ayudan los tres de la cumbre, y uno quiere que lo carguen a él.'],
+  comen: ['El almuerzo en la plaza', 'Los tres de la cumbre comen en la banca. La panadera les guardó pan.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
   mide: ['¡Cuánto crecieron!', 'La maestra mide a los oseznos y hace una rayita nueva en el marco de la puerta, junto a las de otros años.'],
   pinta: ['El mural de la escuela', 'Los oseznos pintan en la pared lo que pasó este mes en el pueblo. Cada quien tiene su bote.'],
