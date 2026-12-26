@@ -31,7 +31,7 @@ window.mide = async (an, al, libros) => {
   const yo = a.osos.todos.find((s) => s.quien === 'tu'), tres = a.osos.todos.slice(0, 3), L = largos.at(-1), sale = [], w = new T.Vector3(), alto = [];
   v.tele.pon(true); v.tele.letrero.ve('a', true); v.ve('portada', 0); v.cuadro({ t: 40 });
   const letrero = v.tele.caja.map((x, i) => x / (i % 2 ? al : an));
-  // (682) La meta: la montaña entera, con su bandera, y a la izquierda el cielo para la cifra (hasta la mitad del ancho y del 12 al 52 % de alto).
+  // (682) La meta: la montaña entera, con su bandera, y a la izquierda el cielo para la cifra (hasta la mitad del ancho y del 12 al 46 % de alto) y para el renglón de debajo (hasta el 40 % y el 52 %).
   const pisa = (/** @type {(q: { distance: number }) => boolean} */ cual, x0, y0, x1, y1, w, h) => {
     let n = 0;
     a.e.updateMatrixWorld(true);
@@ -40,7 +40,7 @@ window.mide = async (an, al, libros) => {
   };
   const rayo = new T.Raycaster(), cerca = (q) => q.distance < 1000;
   v.ve('meta', 0); v.cuadro({ t: 40 });
-  const alza = { pisa: pisa(cerca, 0.07 * an, 0.12 * al, 0.5 * an, 0.52 * al, an, al), cima: v.proyecta('cima').slice(0, 2).map((x, i) => x / (i ? al : an)), tu: caja(yo.obj, a.cam) };
+  const alza = { pisa: pisa(cerca, 0.07 * an, 0.12 * al, 0.5 * an, 0.46 * al, an, al) + pisa(cerca, 0.07 * an, 0.46 * al, 0.4 * an, 0.52 * al, an, al), cima: v.proyecta('cima').slice(0, 2).map((x, i) => x / (i ? al : an)), tu: caja(yo.obj, a.cam) };
   v.ve('portada', 0); v.cuadro({ t: 40 });
   // La columna del saldo (styles.css: a 5.6vw, de 36vw de ancho), con sus 8 px de aire y los 12 que se corre: rayos que tienen que irse al cielo, que queda a más de un kilómetro.
   const roca = [], pantalla = (w, h) => { ancho = w; alto2 = h; v.cuadro({ t: 40 }); };

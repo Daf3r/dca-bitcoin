@@ -9,8 +9,8 @@ import { sinTapar } from './tele_leida.mjs';
 /** De los módulos de la página, los que se tocan. @param {import('playwright').Page} p */
 const presta = (p) => p.evaluate(async () => {
   const mod = (/** @type {string} */ k) => import(`/${k}.js?${document.querySelector('link[href^="/estado.js"]')?.getAttribute('href')?.split('?')[1]}`);
-  const [tv, letrero, { S, R }] = await Promise.all(['tv', 'tv-letrero', 'estado'].map(mod));
-  Object.assign(window, { prueba: { tv, letrero, S, R } });
+  const [tv, letrero, { S, R }, { tele }] = await Promise.all(['tv', 'tv-letrero', 'estado', 'tresd'].map(mod));
+  Object.assign(window, { prueba: { tv, letrero, S, R, tele } });
 });
 /** Espera a que la montaña sea la de este tamaño y «Tú» esté en su sitio. @param {import('playwright').Page} p @param {number} width */
 const quieta = (p, width) => p.waitForFunction((w) => document.querySelector('#montana > svg[role="img"]')?.getAttribute('viewBox')?.split(' ')[2] === String(w) && !document.querySelector('#m-yo.anda') && document.querySelector('#tv-turno > *'), width);
@@ -67,6 +67,24 @@ try {
     tv.salirTV(); tv.entrarTV(); tv.metaTV({ meta: 1e6 }); lee(5); tv.fiestaTV(R.sats - 5, 5); lee(5);
     return l;
   }), ['Se llegó a 1M', 'Compra +N sats', 'Compra +N sats', 'Se llegó a 1M', 'Compra +N sats']);
+  // (683) El cartero, con un letrero de mentira: sale una vez por hora desde y veinte, y no de noche, ni a la hora del farolero, ni cuando se está leyendo otra cosa. La tabla gira al colgarla.
+  assert.deepEqual(await p.evaluate(() => {
+    const W = /** @type {any} */ (window), { tv, letrero, tele } = W.prueba, C = W.libroCielo, antes = C.hora, dicho = /** @type {string[]} */ ([]), sale = /** @type {number[]} */ ([]);
+    let h = 0, puede = true;
+    tv.salirTV(); tv.entrarTV();
+    Object.assign(tele, { letrero: { puesto: true, ve() {}, fijo() {}, dice: (/** @type {any[]} */ q) => dicho.push(q[0][0]) }, claro: () => 'a', reparte: (/** @type {() => void} */ f) => { if (puede) { sale.push(h); f(); } return puede; } });
+    const a = (/** @type {number} */ x) => { h = x; C.hora = () => x; letrero.pintaLetrero(); };
+    for (const x of [4.5, 10.1]) a(x);
+    puede = false; a(10.35); puede = true; // no podía: lo intenta otra vez
+    for (const x of [10.4, 10.6, 11.1]) a(x);
+    const gira = dicho.at(-1);
+    tv.salirTV(); tv.entrarTV(); // se acabó lo que se estaba leyendo
+    for (const x of [17.45, 18.2, 18.4]) a(x);
+    tv.salirTV(); tv.entrarTV();
+    a(22.5);
+    C.hora = antes; Object.assign(tele, { letrero: null, claro: null, reparte: null }); letrero.pintaLetrero(Date.now(), true);
+    return [sale, gira];
+  }), [[10.4, 18.4], 'compra']);
   await p.evaluate(() => /** @type {any} */ (window).prueba.tv.salirTV());
   assert.deepEqual(await p.evaluate(() => [document.querySelector('#tv-turno')?.childElementCount, /** @type {any} */ (window).prueba.letrero.compraReciente(), document.documentElement.hasAttribute('data-tv-datos')]), [0, false, false]);
   assert.ok(await p.isHidden('#tv-fija') && await p.isHidden('#tv-turno') && await p.isHidden('#tv-vuelo'));

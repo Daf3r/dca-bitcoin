@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wm-la-tele-despejada',
+    items: [
+      'La tele está más despejada: en el cielo queda solo el saldo, y lo demás lo dice un letrero de madera en el prado.',
+      'Al entrar una compra, la cámara vuela hasta «Tú», que saluda, y sale la cifra en grande.',
+      'Si con ella se llega a una meta, la cámara alza la mirada y se lee en el cielo.',
+      'Una vez por hora, el cartero cuelga un sobre en el letrero con la última compra.',
+    ],
+  },
+  {
     id: '2026-12-wj-cada-quien-escoge-su-mapa',
     items: [
       'Ya puedes escoger el mapa que se ve en este aparato: está en «Tu cuenta», en Apariencia.',
