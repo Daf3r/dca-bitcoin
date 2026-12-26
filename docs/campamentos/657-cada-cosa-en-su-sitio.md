@@ -37,7 +37,7 @@ Desde 1100 px, el renglón de «valen…», la ganancia y «ya realizaste…» s
 Al repartir a los vecinos con sus paraguas (656), la cámara del gato pasaba al final entre el cartero y el globero, y a uno le cortaba la cara hasta 3.4 segundos. El globero está ahora 1.2 m más a la derecha: en seis paseos medidos, un segundo como mucho.
 
 - `los_paseos.mjs` empieza cada paseo en su propio instante. Antes, lo que tardaba el gato en volver de uno movía el siguiente, y la prueba pasaba o fallaba según cayera.
-- **Queda anotado**: en un día corriente, con el gato en el tejado o en la banca, 5 de 26 paseos medidos cortan una cara entre 1.4 y 2.2 segundos. Ya pasaba antes de este lote. Apartar más la cámara no lo mejoró.
+- En un día corriente, algunos paseos aún cortaban una cara hasta 2.2 segundos, y apartar más la cámara no lo mejoró. Se arregló en el [659](659-el-paisaje-del-reino.md): el vecino se hace a un lado.
 
 ## Las fiestas, sobre lo nuevo
 Con los arcos de piedra, unas guirnaldas y dos paños chocaban con el muro. Los paños están ahora a los dos lados de la puerta del agua, y las guirnaldas libran las piedras (`engalana.js`). Lo mide `la_subida.mjs`.

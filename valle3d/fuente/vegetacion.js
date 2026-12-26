@@ -6,7 +6,8 @@ import { aLienzo, enPlano, F, OJO } from './encuadre.js';
 import { maguey } from './flora.js';
 import { mate } from './materiales.js';
 import { sinMatas } from './monte.js';
-import { ALMENDRO } from './mundo.js';
+import { cultivo, EN_SURCO, VERDES_DEL_SURCO } from './cultivo.js';
+import { ALMENDRO, enCampo } from './mundo.js';
 import { follaje, hoja, hojasMate, PUERTAS } from './pueblo.js';
 import { enEscuela, enLosas } from './escuela.js';
 import { estorba } from './teleferico.js';
@@ -133,11 +134,11 @@ function junco() {
 
 const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
 /** `lista`: [x, y, z, escala, color, alto]. */
-export function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05 } = {}) {
+export function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05, gira = 6.283 } = {}) {
   // Con los vértices iguales juntos, la gráfica calcula cada uno una vez: una mata de pasto, 80 en vez de 144. (490)
   const az = semilla(lista.length + 3), im = new T.InstancedMesh(mergeVertices(geo), mat, lista.length);
   lista.forEach(([x, y, z, s, c, alto = 1], i) => {
-    E.set((az() - 0.5) * ladeo, az() * 6.283, (az() - 0.5) * ladeo);
+    E.set((az() - 0.5) * ladeo, az() * gira, (az() - 0.5) * ladeo);
     im.setMatrixAt(i, M.compose(V.set(x, y, z), Q.setFromEuler(E), S.set(s, s * alto, s)));
     im.setColorAt(i, C.set(c || '#ffffff'));
   });
@@ -221,7 +222,7 @@ export function vegetacion(franjas = 1) {
   // Los cafetos, en surcos.
   for (let z = 40.5; z < 57; z += 2.17) for (let x = -112; x < -38; x += 1.55) {
     const a = x + (az() - 0.5) * 0.4, b = z + ruido(x * 0.12, 3) * 1.2;
-    if (az() < 0.94) cafe.push([a, altura(a, b) - 0.12, b, 0.9 + az() * 0.3, ['#4f9a50', '#62ab55', '#458c55'][Math.floor(az() * 3)]]);
+    if (az() < 0.94) cafe.push([a, altura(a, b) - 0.12, b, 0.9 + az() * 0.3, VERDES_DEL_SURCO[Math.floor(az() * 3)]]);
   }
   // Matas sueltas por la ladera y al pie de los árboles.
   for (let i = 0; i < 1500; i++) {
@@ -278,7 +279,7 @@ export function vegetacion(franjas = 1) {
     piedras[Math.round(px) % 3].push([p.x, altura(p.x, p.z) - 0.25, p.z, s, '#8d8fa6']);
   }
   // Nada alto bajo el cable del teleférico ni delante de sus estaciones, y nada en los claros donde se paran los animales.
-  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
+  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enCampo(x, z, r * s) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
   // Ni delante de la puerta de una casa.
@@ -287,7 +288,7 @@ export function vegetacion(franjas = 1) {
   cafe.splice(0, cafe.length, ...cafe.filter(([x, , z, s]) => !enEstacion(x, z, 0.7 * s)));
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
   const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = hojasMate({ seco: 0.34 }), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
-  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(mata(true), ho, cafe, { ladeo: 0.4 }), franjas), siembra(maguey(), nor, mag)];
+  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), nor, mag)];
   G.add(...menudo, enFranjas(junta(siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca)), franjas), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
   const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
   G.add(h, f, arbol, suelo);

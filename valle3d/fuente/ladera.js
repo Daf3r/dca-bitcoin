@@ -7,6 +7,8 @@ import { camino, rellanos } from './terreno.js';
 import { Modelo, paso } from './util.js';
 
 export { rio } from './camino.js';
+/** (657) Las caras de quienes viven en la montaña, que ningún rótulo debe pisar: en este mundo, solo los de la cumbre. @returns {number[][]} */
+export const caras = () => [];
 
 /** (622) Bajo la torre de la cumbre el camino sube casi de canto: visto de cerca en la maqueta parecía una cinta doblada. Ahí, y solo sobre la mesa (`uMesa`),
  * se ensancha un poco; desde la portada queda como siempre. Guarda en cada punto lo que se corre. */

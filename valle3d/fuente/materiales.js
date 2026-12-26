@@ -1,5 +1,6 @@
 // Un solo material de base para casi todo: luz suave, bruma por distancia y por altura, y viento donde hace falta.
 import * as T from 'three';
+import { LUMBRES } from './lumbres.js';
 
 /** Valores que comparten todos los sombreadores. Cambiar de hora es cambiar estos números. */
 export const U = {
@@ -47,7 +48,7 @@ if (uFaroles > .01) {
     int i = orilla ? k + 17 : villa ? (k < 8 ? k : nona) : k + 8;
     vec3 l = uLamp[i].xyz - vMundo; float d = length(l);
     if (d < uLamp[i].w) { float a = 1. - d/uLamp[i].w; suma += vec3(1., .56, .22)*a*a*(.35 + .65*max(dot(nl, l/d), 0.)); }
-  }
+  }${LUMBRES}
   outgoingLight += diffuseColor.rgb*suma*uFaroles*LUMBRE_F;
 }`;
 /** Lo que mira al cielo, mojado: más oscuro y con el brillo del cielo a ras. */

@@ -3,6 +3,7 @@
 // grupos por los barrancos, cada vez más chicos, y sueltos al llegar a la roca.
 import * as T from 'three';
 import { roca } from './camino.js';
+import { detras, enDetras } from './detras.js';
 import { mate } from './materiales.js';
 import { alBorde, BORDE } from './maqueta-corte.js';
 import { hojasMate } from './pueblo.js';
@@ -18,9 +19,10 @@ const TUNEL = [-30.5, -36.9];
 /** Las casas, la plaza y el camino que sale del pueblo por el poniente. */
 const enCasas = (x, z) => (x > -86 && x < -12 && z > 58 && z < 119) || (x <= -60 && z > 98 && z < 111);
 
-/** @param {{ x: number, z: number, r: number }[]} ya lo que ya está plantado @param {(x: number, z: number, r: number) => boolean} estorba dónde pasa algo
+/** @param {{ x: number, z: number, r: number }[]} ya lo que ya está plantado @param {(x: number, z: number, r: number) => boolean} pasa dónde pasa algo
  * @param {number[][]} loma los pinos de la loma del túnel: [x, y, z, talla] */
-export function bosqueDeAtras(ya, estorba, loma = []) {
+export function bosqueDeAtras(ya, pasa, loma = []) {
+  const estorba = (x, z, r) => pasa(x, z, r) || enDetras(x, z, r);
   const az = semilla(621), pinos = [], arboles = [], matas = [], piedras = [], C = new T.Color(), rej = new Map(), L = 4;
   const cabe = (x, z, r) => {
     const a = Math.floor(x / L), b = Math.floor(z / L);
@@ -69,6 +71,7 @@ export function bosqueDeAtras(ya, estorba, loma = []) {
   for (const [x, y, z, s] of loma) pinta(x, y, z, s);
   const G = new T.Group();
   G.add(siembra(pino(7), hojasMate(), pinos), siembra(redondo(3), hojasMate({ seco: 0.34 }), arboles), siembra(mata(true), hojasMate({ seco: 0.62 }), matas, { sombra: false }), siembra(roca(2), mate(), piedras, { ladeo: 0.6 }));
+  for (const o of detras()) G.add(o);
   G.userData.troncos = [...pinos, ...arboles];
   return G;
 }

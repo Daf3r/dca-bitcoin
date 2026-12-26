@@ -6,6 +6,7 @@
 //      node movimiento.mjs --reales 1/4   (los pasos que de verdad se dan en dos años de calendario, cada uno desde su escena; una parte de cuatro) [645]
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas rueda playa   (lo que no es un momento de la plaza: `SUELTOS`)
 //      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
+//      node movimiento.mjs --diciembre --seguidos 24 posada fresca posada   (lo mismo, con el portal puesto) [657]
 //      --solo cabeza   solo lo que diga eso (en la orilla, las patitas que saludan llenan la lista)
 //      --talla 2035-09-15 lo mide con los oseznos de ese día, que crecen (570): una escena nueva se mira con la de hoy y con esa.
 //      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
@@ -18,6 +19,7 @@ import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : Number(arg.splice(i, 2)[1]); };
 const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), REALES = arg.includes('--reales') ? arg.splice(arg.indexOf('--reales'), 2)[1].split('/').map(Number) : null, llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
+const DICIEMBRE = arg.includes('--diciembre') && Boolean(arg.splice(arg.indexOf('--diciembre'), 1)); // con el portal puesto: el de los globos tiene otro sitio (657)
 const SOLO = arg.includes('--solo') ? arg.splice(arg.indexOf('--solo'), 2)[1] : '';
 const TALLA = arg.includes('--talla') ? arg.splice(arg.indexOf('--talla'), 2)[1] : '2026-12-24';
 /** Lo que se perdona: metros de salto en un cuadro (en un adulto), cuánto se estira un brazo (el motor llega a 1.3) y grados que gira de golpe una patita.
@@ -123,7 +125,7 @@ const SUELTOS = {
     const m = momentos(g, false, (t) => 36000 + t), L = luces(g, () => m.estorbos ?? []);
     U.uFaroles.value = 1;
     const [k = '', con = ''] = (dato ?? '').split(':'); // `ronda=apagon:cuento`, con lo que ese momento necesita saber
-    m.pon(k, true, con);
+    m.pon(k, true, con, DICIEMBRE);
     return (u, t, dt) => { m.mueve(t); L.mueve(dt, t, { sale: true, apagon: k === 'apagon' ? 0.01 : 0, faroles: 1 }, {}); };
   } },
   rueda: { dura: 12, quienes: (q) => TRES.includes(q), arma: (g) => { const c = enRueda(g, { visible: false }); return (u, t, dt) => c.mueve(dt, u > 2 && u < 7); } },
@@ -262,13 +264,13 @@ function seguidos(lista, solo2 = false) {
   const gente = deTalla(vida()), k0 = lista.map((x) => x.split('=')), m = momentos(gente, false, (t) => (DE_DOCE[k0.find(([k]) => DE_DOCE[k])?.[0]] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), malos = [];
   let t = 40, antes = {};
   hayCirco(false);
-  m.pon('', true, '');
+  m.pon('', true, '', DICIEMBRE);
   for (const [i, [k, dato = '']] of k0.entries()) {
     const nom = k === 'nada' ? '' : k;
     hayCirco(DE_CIRCO.test(k) || (k === 'nada' && DE_CIRCO.test(k0[i - 1]?.[0] ?? '')));
     const deUna = solo2 ? i % 2 === 0 : !i, mira = !deUna || !solo2, dura = solo2 ? (deUna ? 8 : 60) : SEGUIDOS;
     let llego = 0; // en los pasos reales, hasta dos segundos después de que llegue el último
-    m.pon(nom, deUna, dato);
+    m.pon(nom, deUna, dato, DICIEMBRE);
     if (deUna) antes = {};
     for (let n = 0; n < dura * 10 && (!solo2 || deUna || llego < 20); n++, t += 0.1) {
       llego = m.deCamino ? 0 : llego + 1;

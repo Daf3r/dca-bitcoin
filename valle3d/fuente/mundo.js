@@ -42,5 +42,7 @@ export const ALMENDRO = { en: [-15.4, 95.6], pericos: [[-15.2, 7.95, 96.9], [-16
 export const COPOS = true;
 /** (654) Por dónde suben los farolitos de una meta: el `i`, en el segundo `t`, cuando va por `w` (de 0 a 1). */
 export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, 2 + i * 3.4, w ** 1.25) + 1.3 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 47 + (i % 3) * 4, w), mezcla(101, 30, w)];
+/** (659) Si ahí hay algo levantado en el prado, y no se siembra encima: `(x, z, r) → ¿estorba?`. */
+export const enCampo = (_x, _z, _r) => false;
 /** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */
 export const SUELO = {};

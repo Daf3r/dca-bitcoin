@@ -76,7 +76,7 @@ export function voceador({ pieza, lleva }, PISO) {
   const LEEN = ['abuela', 'cartero', 'maestra'];
   return () => ({
     estan: {
-      osezno: [-33.4, 105.2, 0.05, anuncia], abuela: [-39.4, 102.4, 0.5, lee(0)], cartero: [-28.4, 102.6, -0.35, lee(1)], maestra: [-41.8, 104.4, 0.8, lee(2)],
+      osezno: [-33.4, 105.2, 0.05, anuncia], abuela: [-38.6, 102.0, 0.5, lee(0)], cartero: [-29.3, 102.8, -0.35, lee(1)], maestra: [-42.2, 104.2, 0.8, lee(2)],
       // La osezna viene por el de su casa: lo pide con la patita en alto.
       osezna: [-36.4, 106.6, 1.75, (t) => { const u = ciclo(t + 3, VUELTA), p = entre(u, 1, 1.6, 4.4, 5.2); return { manos: [V.junta, [V.junta, V.brindis, p]], cielo: 0.2, brinca: u > 1.4 && u < 2 ? (u - 1.4) / 0.6 : 0, mece: 0.4 * sin(t * 1.7) }; }],
     },

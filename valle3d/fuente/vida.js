@@ -3,6 +3,7 @@ import * as T from 'three';
 import { LLEVA, talla } from '../../app/static/escuela-3d.js';
 import { antesDeIr } from './camina.js';
 import { brillo, halos } from './camino.js';
+import { corre, descorre } from './cede.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
 import { enCampamento } from './gestos-mundo.js';
@@ -11,8 +12,8 @@ import { mate, U } from './materiales.js';
 import { FAROLITO } from './mundo.js';
 import { oso } from './osos.js';
 import { PISO } from './pueblo.js';
-import { rellanos } from './terreno.js';
-import { Modelo, paso, tope } from './util.js';
+import { rellanos, rumbo } from './terreno.js';
+import { Modelo, paso, tope, volteador } from './util.js';
 
 const NOMBRE = { farolero: 'El farolero', forastera: 'La maestra de visita', sombrerero: 'El sombrerero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
 const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
@@ -74,7 +75,7 @@ export function vida() {
   pon('camisita', o.x - 3.05, o.y, o.z + 0.35, { alto: 5.4, ry: 0.12 }, conNieve('camisita', 1, saludo(17, 7)));
   pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, conNieve('chiquitin', 0, saludo(17, 12.5, 1)));
   // «Tú», donde acaba lo recorrido.
-  const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 };
+  const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 }, mira = volteador();
   const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : { ...quieto(t), ...enCampamento(U.uTu.value, t) }));
   // El pueblo.
   const A = 3.55, N = talla('2026-12-24');
@@ -176,13 +177,12 @@ export function vida() {
     /** Un invitado: solo está en su momento (momentos.js). El que ya vino es el mismo. */
     suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, LLEVA[quien] ? { ...op, alto: talla(deHoy) * LLEVA[quien] } : op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
-    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o subiendo de lado. */
-    ponTu({ p, s, t: d }, anda = 0) {
+    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo. */
+    ponTu({ p, s }, anda = 0, baja = false) {
       yo.obj.position.set(p.x, p.y + 0.22, p.z);
-      const r = Math.atan2(d.x, d.z);
-      yo.obj.rotation.y = 0.26 * (1 - anda) + (r > 1.9 ? 1.9 : r < -1.9 ? -1.9 : r) * anda;
+      yo.obj.rotation.y = mira(rumbo(s) + (baja ? Math.PI : 0), anda, 0.26);
       sube.anda = anda;
-      sube.zanco = s / 4.2;
+      sube.zanco = (baja ? -s : s) / 4.2;
     },
     /** El traje de la última parada. */
     vistelo(traje) { if (traje && traje !== puesto) yo.cambia(`tu-${puesto = traje}`); },
@@ -191,8 +191,10 @@ export function vida() {
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
         if (!s.obj.visible) { S.setMatrixAt(i, NADA); s.alla = false; return; }
+        descorre(s);
         const h = (s.suple ?? s.hace)(t, s), w = t - s.toque; // `suple`: lo que hace mientras juega con alguien (pesca.js)
         voltea(s, t);
+        corre(s, t, h);
         // Si alguien lo toca, deja lo que hace y saluda.
         if (w >= 0 && w < 2.6 && !quieto) {
           const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w));

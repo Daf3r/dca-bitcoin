@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { LEJOS } from './geometria.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
+import { confines } from './confines.js';
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
 import { OTRA_DETRAS } from './mundo.js';
@@ -53,6 +54,7 @@ export function lejania() {
   im.frustumCulled = false;
   G.add(im);
   if (OTRA_DETRAS) G.add(segunda());
+  for (const o of confines()) G.add(o);
   return G;
 }
 /** La montaña nevada de detrás, a la derecha. */

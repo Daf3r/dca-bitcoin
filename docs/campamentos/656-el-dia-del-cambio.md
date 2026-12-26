@@ -78,7 +78,7 @@ De la revisión del 655: a cuatro vecinos **el palo del paraguas les cruzaba la 
 - **`caras.mjs` no lo había visto** porque escondía lo que llevan en la mano y en la cabeza, que se dibuja junto en una pieza aparte. Ya cuenta.
 
 ## La hamaca de la siesta
-Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 cm más abajo y ella se paró un poco más atrás: el osezno, al levantarse, ya no la roza. Lo que queda anotado es *la abuela que reparte*, que pasa seis segundos delante de la panadera.
+Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 cm más abajo y ella se paró un poco más atrás: el osezno, al levantarse, ya no la roza.
 
 ## Cómo se comprueba
 - `node tests/la_foto_fija.mjs`: sin 3D, cada tamaño ve la foto de su hora; ni el dibujo ni un byte del 3D; «Tú» sube con el saldo; la tele y la película van con ella.

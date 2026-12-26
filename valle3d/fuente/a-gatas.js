@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { animal } from './animales.js';
 import { conGente, FIJOS, largoDe, mapa, ruta } from './camina.js';
+import { corrido, pideCeder, VA } from './cede.js';
 import { alCallejon, FONDO } from './mascotas.js';
 import { PISO } from './pueblo.js';
 import { mezcla, paso, tope } from './util.js';
@@ -70,18 +71,18 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   // ── Quién anda por la plaza ──
   const antes = new Map();
   /** Los de ahora: { x, z, r, vx, vz }. A qué paso van sale de dónde estaban en el cuadro anterior. */
-  let gente = [], corren = -99, hoy = [];
+  let gente = [], corren = -99, hoy = [], reloj = 0;
   function mira(dt, t) {
-    gente = [];
+    gente = []; reloj = t;
     const uno = (id, x, y, z, r, oso) => {
       if (y > PISO + 2 || z < 84 || z > 122 || x < -72 || x > -8) { antes.delete(id); return; }
-      const p = antes.get(id) ?? { x, z, vx: 0, vz: 0 }, k = 1 - exp(-dt * 8);
+      const [cx, cz] = oso ? corrido(oso) : [0, 0], bx = x - cx, bz = z - cz, p = antes.get(id) ?? { x: bx, z: bz, vx: 0, vz: 0 }, k = 1 - exp(-dt * 8); // a qué paso va, sin contar lo que se hizo a un lado (cede.js)
       if (dt > 0) {
-        const vx = (x - p.x) / dt, vz = (z - p.z) / dt, salta = hypot(vx, vz) > 9, de = atan2(p.vx, p.vz), iba = hypot(p.vx, p.vz);
+        const vx = (bx - p.x) / dt, vz = (bz - p.z) / dt, salta = hypot(vx, vz) > 9, de = atan2(p.vx, p.vz), iba = hypot(p.vx, p.vz);
         p.vx += ((salta ? 0 : vx) - p.vx) * k; p.vz += ((salta ? 0 : vz) - p.vz) * k;
         p.w = (p.w ?? 0) + ((iba > 0.4 ? tope(cerca(atan2(p.vx, p.vz), de) / dt, -2, 2) : 0) - (p.w ?? 0)) * k * 0.5; // cuánto dobla: quien corre en redondo sigue en redondo
       }
-      p.x = x; p.z = z;
+      p.x = bx; p.z = bz;
       antes.set(id, p);
       const v = hypot(p.vx, p.vz), h = atan2(p.vx, p.vz), w = p.w ?? 0;
       gente.push({ x, z, r, oso, cy: oso ? y + 0.87 * oso.alto * (oso.crece ?? 1) : 0, vx: p.vx, vz: p.vz, v, en: v < 0.25 ? () => [x, z] : (s) => [x + sin(h + (w * s) / 2) * v * s, z + cos(h + (w * s) / 2) * v * s] });
@@ -288,16 +289,17 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   function ladea(x, z, d, delante) {
     // Con el gato sentado la imagen se queda quieta un buen rato: ahí se cuida también a los de más lejos.
     const quieto = a.sienta > 0.5 && a.v < 0.2, cerca1 = gente.filter((q) => q.oso && hypot(q.x - cam.x, q.z - cam.z) < (quieto ? 8.5 : 5.5));
+    const base1 = alto1 < 1 ? 60 : 52, ve = [], luego = [];
     let mejor = [0, 0], c0 = 1e9;
     if (cerca1.length) {
-      const base1 = alto1 < 1 ? 60 : 52, va = hypot(cam.vx, cam.vz), ve = [];
+      const va = hypot(cam.vx, cam.vz);
       // La cámara va por donde él pisó: de la huella que le queda más cerca, en adelante.
       let n = 0, d1 = 1e9;
       for (let i = huellas.length - 1; i >= 0; i--) { const e = hypot(huellas[i][0] - cam.x, huellas[i][1] - cam.z); if (e < d1) [n, d1] = [i, e]; }
       const sigue1 = !cam.sitio && va > 0.4 && d1 < 1.6 && n < huellas.length - 4;
       let px = cam.x, pz = cam.z, m = cam.mira - cam.lado, gira1 = cam.dobla;
       // Los próximos segundos, paso a paso: a dónde irá la cámara, a dónde el gato y hacia dónde estará mirando.
-      for (let w = 0.15; w < 1.9; w += 0.15) {
+      for (let w = 0.15; w < 2.9; w += 0.15) {
         if (sigue1) { const [hx, hz] = huellas[min(huellas.length - 1, n + Math.round((va * w) / 0.13))]; px = hx + (cam.x - huellas[n][0]) * (1 - w * 0.4); pz = hz + (cam.z - huellas[n][1]) * (1 - w * 0.4); }
         else if (cam.sitio) { const q = hypot(cam.sitio[0] - cam.x, cam.sitio[1] - cam.z) || 1, f = min(1, (max(0.4, va) * w) / q) * 0.9; px = mezcla(cam.x, cam.sitio[0], f); pz = mezcla(cam.z, cam.sitio[1], f); }
         else { px += cam.vx * 0.15; pz += cam.vz * 0.15; }
@@ -305,7 +307,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
         gira1 += tope((tope(cerca(atan2(ax - px, az - pz), m) * 3.4, -0.8, 0.8) - gira1) * 5, -2.6, 2.6) * 0.15;
         m += gira1 * 0.15;
         const sube = atan2(PISO + 1.75 + min(D, 5) * 0.09 - y, D);
-        ve.push({ px, pz, y, m, sube, w, quieto, peso: 1.12 - w * 0.5, caras: cerca1.map((q) => { const s = q.oso, alto = s.alto * (s.crece ?? 1), [qx, qz] = q.en(w), sale = 0.2 * alto; return [qx + sin(s.obj.rotation.y) * sale, q.cy, qz + cos(s.obj.rotation.y) * sale, 0.2 * alto, s.obj.rotation.y, qx, qz]; }) });
+        (w < 1.9 ? ve : luego).push({ px, pz, gx: vx, gz: vz, y, m, sube, w, quieto, peso: 1.12 - w * 0.5, caras: cerca1.map((q) => { const s = q.oso, alto = s.alto * (s.crece ?? 1), [qx, qz] = q.en(w), sale = 0.2 * alto; return [qx + sin(s.obj.rotation.y) * sale, q.cy, qz + cos(s.obj.rotation.y) * sale, 0.2 * alto, s.obj.rotation.y, qx, qz]; }) });
       }
       const cabe1 = (w, abre) => abs(w) + atan2(0.42, d) < Math.atan(Math.tan(((base1 + abre) * PI) / 360) * alto1) * (alto1 < 1 ? 0.95 : 0.74);
       for (const abre of ABRE) for (let i = -8; i <= 8; i++) {
@@ -318,12 +320,53 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
       }
     }
     [cam.quiere, cam.abrira] = mejor;
+    // Con el gato quieto es la cámara la que busca dónde ponerse: que nadie le cambie la cuenta. Quien ya se corrió, espera ahí.
+    if (a.v > 0.2 && !cam.sitio) hazSitio(cerca1, [...ve, ...luego], base1); else for (const { oso: s } of cerca1) if (s.cede?.hasta > reloj - 0.2) s.cede.hasta = reloj + 0.6;
     // Si ni así cabe, además se aparta de quien se quedó a medias.
     cam.huye = null;
     for (const q of c0 > 0.8 && c0 < 1e9 ? cerca1 : []) {
       const e = hypot(cam.x - q.x, cam.z - q.z) || 1, s = q.oso, alto = s.alto * (s.crece ?? 1), base1 = alto1 < 1 ? 60 : 52;
       if (e < 3.6 && enOrilla({ px: cam.x, pz: cam.z, y: cam.y, m: cam.mira, sube: atan2(PISO + 1.75 + min(cam.d, 5) * 0.09 - cam.y, cam.d), caras: [[q.x + sin(s.obj.rotation.y) * 0.2 * alto, q.cy, q.z + cos(s.obj.rotation.y) * 0.2 * alto, 0.2 * alto, s.obj.rotation.y, q.x, q.z]] }, 0, Math.tan(((base1 + cam.abre) * PI) / 360), (cam.abre * PI) / 360)) { cam.huye = [(cam.x - q.x) / e, (cam.z - q.z) / e]; break; }
     }
+  }
+  /**
+   * (659) Si ni corriendo ni abriendo la mirada cabe la cara de quien está parado, es él quien se hace a un lado (cede.js): lo justo para que se le vea
+   * entera o no se le vea. Y vuelve a su sitio en cuanto desde ahí ya no se le corta.
+   */
+  function hazSitio(cerca1, ve, base1) {
+    cerca1.forEach((q, i) => {
+      const s = q.oso, [cx, cz] = corrido(s);
+      if (!s.suelto1 || q.v > 0.25) return;
+      const X = q.x - cx, Z = q.z - cz, r = q.r;
+      /** Lo que se le cortaría en los próximos segundos si se fuera a (ox, oz) de su sitio. */
+      const corta = (ox, oz) => {
+        const l = hypot(ox - cx, oz - cz) || 1;
+        let n = 0;
+        for (const v of ve) {
+          const f = min(1, (VA * max(0, v.w - 0.2)) / l), mx = (ox - cx) * f, mz = (oz - cz) * f, c = v.caras[i], w = cam.lado + tope(cam.quiere - cam.lado, -0.75 * v.w, 0.75 * v.w), ab = cam.abre + tope(cam.abrira - cam.abre, -12 * v.w, 12 * v.w);
+          if (enOrilla({ ...v, caras: [[c[0] + mx, c[1], c[2] + mz, c[3], c[4], c[5] + mx, c[6] + mz]] }, w, Math.tan(((base1 + ab) * PI) / 360), (ab * PI) / 360)) n += hypot(c[0] + mx - v.px, c[2] + mz - v.pz) < 3.2 && cos(atan2(v.px - c[5] - mx, v.pz - c[6] - mz) - c[4]) > -0.2 ? 1 : 0.3;
+        }
+        return n;
+      };
+      const aqui = corta(0, 0), alla = s.cede ? corta(s.cede.ax, s.cede.az) : 99;
+      if (aqui < 1.2) return;
+      if (s.cede && alla < 2) { s.cede.hasta = reloj + 1.6; return; } // a donde va sirve: ahí se queda
+      const lejos = (x, z, e) => (e.length === 4 ? hypot(x - tope(x, e[0], e[1]), z - tope(z, e[2], e[3])) : hypot(x - e[0], z - e[1]) - e[2]);
+      const va = Array.from({ length: 7 }, (_, k) => enVia(por + k * 0.6)), fijas = [...GRUESOS, ...FINOS, ...hoy].filter((e) => lejos(X, Z, e) < 3), otros = gente.filter((o) => o !== q && hypot(o.x - X, o.z - Z) < 7);
+      const hayCampo = (x, z) => hypot(x - cam.x, z - cam.z) > r + 0.55 && z > 94.6 && fijas.every((e) => lejos(x, z, e) > min(r * 0.9, lejos(X, Z, e) - 0.05)) && va.every(([u, v]) => hypot(u - x, v - z) > min(r + 0.45, hypot(u - X, v - Z) - 0.02))
+        && otros.every((o) => (o.v < 0.25 ? [0] : [0, 0.6, 1.2, 1.8, 2.4, 3]).every((w) => { const [u, v] = o.en(w); return hypot(u - x, v - z) > min(r + o.r + 0.12, hypot(u - X, v - Z) - 0.02); }));
+      /** Lo cerca que le queda, desde ahí, el camino de la cámara y lo que ella mira: apartarse no es ponérsele delante. */
+      const estorba = (x, z) => ve.reduce((n, v) => { const ux = v.gx - v.px, uz = v.gz - v.pz, k = tope(((x - v.px) * ux + (z - v.pz) * uz) / (ux * ux + uz * uz || 1)); return min(n, hypot(x - v.px, z - v.pz) - 0.6, hypot(x - v.px - ux * k, z - v.pz - uz * k)); }, 9), yaEstorba = estorba(X, Z);
+      let pone = null, k0 = aqui * 3;
+      for (let j = 0; j < 12; j++) for (const l of [0.4, 0.7, 1, 1.35]) {
+        const ox = sin((j / 12) * 2 * PI) * l, oz = cos((j / 12) * 2 * PI) * l, k = l + (s.cede ? hypot(ox - s.cede.ax, oz - s.cede.az) * 0.6 : 0);
+        if (k >= k0 || !hayCampo(X + ox, Z + oz) || estorba(X + ox, Z + oz) < min(r + 0.7, yaEstorba)) continue;
+        const queda = corta(ox, oz), n = k + queda * 3;
+        if (queda <= min(aqui, alla) * 0.6 && n < k0) // por tan poco no se molesta a nadie, ni cambia de idea quien ya va
+          [pone, k0] = [[ox, oz], n];
+      }
+      if (pone) pideCeder(s, ...pone, reloj + 1.6); else if (s.cede && alla < aqui) s.cede.hasta = reloj + 0.6;
+    });
   }
   /** A cuántos se les corta la cara desde `v`, con la mirada corrida `w`. */
   function enOrilla({ px, pz, y, m, sube: s0, caras: lista, quieto }, w, alto, alza = 0) {

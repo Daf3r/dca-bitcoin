@@ -61,15 +61,16 @@ export function rotulero(capa, elValle, mas = []) {
     if (etapa && altitud(etapa, esc) - altitud(R.sats, esc) > 0.035) capa.append(Object.assign(rotulo('etapa', nombreHito(etapa), 'v3-etapa'), { value: altitud(etapa, esc) }));
     capa.append(...mas);
   }
-  /** El letrero de «Tú»: a su derecha (0), a su izquierda (1) o bajo sus pies (2). Cerca de la cumbre, a la derecha taparía a los osos. */
+  /** El letrero de «Tú»: a su derecha (0), a su izquierda (1), bajo sus pies (2) o ahí mismo, más a la derecha (3). Cerca de la cumbre, a la derecha taparía a los osos; en
+   * el reino, a los vecinos. */
   function sitioTu(i) {
     const [x, y] = valle.proyecta('tu'), [ox, oy] = valle.proyecta('punto');
-    return i ? i > 1 ? [[ox, oy + 17], '-50%'] : [[2 * ox - x, y], '-100%'] : [[x, y], '0%'];
+    return i ? i > 1 ? [[ox, oy + 17], i > 2 ? '-20%' : '-50%'] : [[2 * ox - x, y], '-100%'] : [[x, y], '0%'];
   }
   function ladoTu() {
     const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos();
     for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 4, y - n.offsetHeight / 2, x + 4, y + n.offsetHeight / 2]); }
-    b.lado = Math.max(0, [0, 1, 2].findIndex((i) => {
+    b.lado = Math.max(0, [0, 1, 2, 3].findIndex((i) => {
       const [[x, y], ax] = sitioTu(i), x0 = x + (w * Number.parseInt(ax, 10)) / 100;
       return x0 > 6 && x0 + w < W - 6 && !tapan.some(([a, c, d, e]) => x0 < d && x0 + w > a && y - h < e && y + h > c);
     }));

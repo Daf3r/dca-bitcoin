@@ -1,5 +1,5 @@
 // (656) Cada cosa en su sitio, medido en las mallas de verdad, con el valle entero armado y sin pintar un píxel. En los dos mapas, el gato escondido se sienta encima
-// de las cosas y no dentro: sus trece sitios y los brincos con que baja. Y en el reino ninguna pieza queda en el aire. Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
+// de las cosas y no dentro: sus trece sitios y los brincos con que baja. Y en el reino ninguna pieza queda en el aire ni ningún árbol metido en una pared (659). Con VER=1 enseña lo medido. Necesita npm ci --prefix valle3d.
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { sinTarjeta } from './sin_tarjeta.mjs';
@@ -10,6 +10,7 @@ const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { conso
 const entrada = `import * as T from 'three';
 import { montar } from './montar.js';
 import { brincosDe } from './escondite.js';
+import { altura } from './terreno.js';
 import { ESCONDITES } from '../../app/static/gato.js';
 let e;
 const mete = T.Object3D.prototype.add; T.Object3D.prototype.add = function (...a) { if (this.isScene) e ??= this; return mete.apply(this, a); };
@@ -40,6 +41,32 @@ window.flota = () => {
   const g = new Map(); info.forEach((f, i) => { const r = raiz(i); let e = g.get(r); if (!e) g.set(r, e = { b: new T.Box3(), n: 0, k: 0, o: new Set() }); e.b.union(f.b); e.n += f.n; e.k++; e.o.add(f.o + (f.inst ? 'i' : '')); });
   return [...g.values()].sort((a, b) => b.n - a.n).map((e) => ({ de: e.b.min.toArray().map((x) => Math.round(x * 10) / 10), a: e.b.max.toArray().map((x) => Math.round(x * 10) / 10), n: e.n, k: e.k, o: [...e.o].slice(0, 6) }));
 };
+/** Los árboles y las matas del pueblo y sus campos que quedan metidos en algo levantado: de su eje salen rayos a los lados, a tres alturas, hasta dos tercios de lo que abren. */
+window.metidos = () => {
+  const celdas = new Map(), siembras = [], M = new T.Matrix4(), t = [new T.Vector3(), new T.Vector3(), new T.Vector3()], R = new T.Ray(), da = new T.Vector3(), sale = [];
+  e.traverseVisible((o) => {
+    if (o.isInstancedMesh) { siembras.push(o); return; }
+    if (!o.isMesh || o.isSkinnedMesh || [o.material].flat()[0].transparent || [o.material].flat()[0].isShaderMaterial) return;
+    const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count;
+    for (let i = 0; i < n; i += 3) {
+      for (let k = 0; k < 3; k++) t[k].fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(o.matrixWorld);
+      const X = t.map((q) => q.x), Z = t.map((q) => q.z), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z);
+      if (z1 < 40 || z0 > 125 || x1 < -100 || x0 > 70 || x1 - x0 > 12 || z1 - z0 > 12 || t.every((q) => Math.abs(q.y - altura(q.x, q.z)) < 0.4)) continue; // (el suelo no cuenta)
+      const c = t.map((q) => q.clone()); for (let x = Math.floor(x0 / 2); x <= Math.floor(x1 / 2); x++) for (let z = Math.floor(z0 / 2); z <= Math.floor(z1 / 2); z++) { const k = x + ',' + z; if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(c); }
+    }
+  });
+  const topa = (largo) => { for (const s of [0, 1, 2, 3]) if (s <= largo + 1) for (const c of celdas.get(Math.floor((R.origin.x + R.direction.x * Math.min(s, largo)) / 2) + ',' + Math.floor((R.origin.z + R.direction.z * Math.min(s, largo)) / 2)) ?? []) if (R.intersectTriangle(...c, false, da) && da.distanceTo(R.origin) <= largo) return true; return false; };
+  let mirados = 0;
+  for (const o of siembras) for (let i = 0; i < o.count; i++) {
+    o.getMatrixAt(i, M); M.premultiply(o.matrixWorld);
+    const c = (o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).clone().applyMatrix4(M), x = M.elements[12], z = M.elements[14], alto = c.max.y - c.min.y, abre = (c.max.x - c.min.x + c.max.z - c.min.z) / 4;
+    if (z < 42 || z > 122 || x < -98 || x > 68 || alto < 0.9 || alto > 14 || abre < 0.8) continue;
+    let dan = 0; mirados++;
+    for (const f of [0.35, 0.6, 0.8]) for (let k = 0; k < 8; k++) { R.origin.set(x, c.min.y + alto * f, z); R.direction.set(Math.cos(k * Math.PI / 4), 0, Math.sin(k * Math.PI / 4)); if (topa(abre * 0.62)) dan++; }
+    if (dan > 5) sale.push([x, z].map((q) => q.toFixed(1)).join(', '));
+  }
+  return { mirados, sale };
+};
 window.mide = async (flota) => {
   const c = document.createElement('canvas'), v = await montar(c, { gl: window.sinTarjeta(c), caja: () => [300, 200], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} }), sale = {}, rayos = [];
   const pide = ([x, y, z]) => rayos.push({ x, y, z, da: -9 }) - 1;
@@ -67,10 +94,10 @@ window.mide = async (flota) => {
     if (!o.isInstancedMesh) mira(o, o.matrixWorld);
     else for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); if (Math.abs(M.determinant()) > 1e-6) mira(o, M.premultiply(o.matrixWorld)); }
   });
-  const sueltas = flota ? window.flota() : [];
+  const sueltas = flota ? window.flota() : [], metidos = flota ? window.metidos() : null;
   v.destruye();
   const da = (i) => rayos[i].da;
-  return [sueltas, Object.fromEntries(Object.entries(sale).map(([id, s]) => [id, { en: s.en, bajo: da(s.bajo), patas: Math.max(...s.patas.map(da)), brincos: s.brincos.map(da) }]))];
+  return [sueltas, metidos, Object.fromEntries(Object.entries(sale).map(([id, s]) => [id, { en: s.en, bajo: da(s.bajo), patas: Math.max(...s.patas.map(da)), brincos: s.brincos.map(da) }]))];
 };`;
 const b = await chromium.launch();
 try {
@@ -85,7 +112,7 @@ try {
     await p.route('http://valle.prueba/**', (/** @type {any} */ r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
     await p.goto('http://valle.prueba/');
     await p.addScriptTag({ content: outputFiles[0].text });
-    const [sueltas, sitios] = await p.evaluate((/** @type {boolean} */ f) => /** @type {any} */ (window).mide(f), Boolean(mundo)), todos = Object.entries(sitios);
+    const [sueltas, metidos, sitios] = await p.evaluate((/** @type {boolean} */ f) => /** @type {any} */ (window).mide(f), Boolean(mundo)), todos = Object.entries(sitios);
     if (process.env.VER) for (const q of sueltas) console.log(JSON.stringify(q));
     if (process.env.VER) for (const [id, s] of todos) console.log(nombre, id, s.en, s.bajo.toFixed(2), s.patas.toFixed(2), s.brincos.map((/** @type {number} */ q) => q.toFixed(2)).join(' '));
     const lejos = (/** @type {number} */ q, tope = 0.2) => Math.abs(q) > tope;
@@ -99,6 +126,7 @@ try {
       const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;
       const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q));
       cumple(sueltas[0]?.n > 5e5 && !aire.length, `en ${nombre}, ninguna pieza queda en el aire${aire.length ? `, menos ${aire.map((/** @type {any} */ q) => `${q.n} triángulos de [${q.de}] a [${q.a}]`).join('; ')}` : ''}`);
+      cumple(metidos.mirados > 60 && !metidos.sale.length, `en ${nombre}, ningún árbol ni mata de los ${metidos.mirados} del pueblo quedó metido en una pared${metidos.sale.length ? `, menos en ${metidos.sale.join('; ')}` : ''}`);
     }
     await p.close();
   }
