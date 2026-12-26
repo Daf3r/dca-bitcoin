@@ -10,6 +10,7 @@ import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, caras, refugios, rio } from './ladera.js';
 import { acomodaRotulo, AHORRA, COPOS, CUMBRE, ENCUADRE, LUCE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
+import { avanzaLlegadas } from './llegadas.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -1346,6 +1347,7 @@ export async function montar(lienzo, op) {
       for (const o of pesado) o.layers[enOrilla ? 'enable' : 'disable'](0);
       if (AHORRA) lag.children[0].layers[enOrilla ? 'disable' : 'enable'](0); // la obra del muelle, al revés: solo se refleja de este lado
       lluviaE.layers.set(enOrilla ? 1 : 0); // desde allá no se reflejan en el lago: con la acampada en Navidad se pasaba de 320 llamadas
+    avanzaLlegadas(tu.s, dt, { foto: FOTO, hace: dia.llegaHace, deUna: reposo.matches || !dt || Boolean(guia?.deprisa) }); // (668) lo que se enciende en cada campamento
       abarca(enOrilla ? 'orilla' : 'valle');
       alumbra();
     }

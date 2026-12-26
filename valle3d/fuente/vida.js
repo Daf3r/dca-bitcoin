@@ -76,7 +76,11 @@ export function vida() {
   pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, conNieve('chiquitin', 0, saludo(17, 12.5, 1)));
   // «Tú», donde acaba lo recorrido.
   const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 }, mira = volteador();
-  const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : { ...quieto(t), ...enCampamento(U.uTu.value, t) }));
+  const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t, q) => {
+    // En algún mundo, parado en un campamento hace algo suyo; `va`, lo que le queda de eso al echar a andar.
+    const de = quieto(t), c = enCampamento(U.uTu.value, t, q, sube.anda, de);
+    return sube.anda > 0.01 ? (c?.va ? { ...sube, ...c.va } : sube) : { ...de, ...c };
+  });
   // El pueblo.
   const A = 3.55, N = talla('2026-12-24');
   pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));
