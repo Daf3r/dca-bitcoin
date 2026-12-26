@@ -21,5 +21,5 @@ export function ratoMundo({ turno = '', hora: h = 12, hoy = '2026-12-24', animo 
     default: return turno; // siesta y fresca: el guion de siempre, con uno o dos más
   }
 }
-/** De noche descansan: de 22:00 a 4:00 no hace falta bajarlos. */
-export const losEspera = ({ hora: h = 12 }) => h >= 4 && h < 22;
+/** De noche descansan: de 22:00 a 4:00 no hace falta bajarlos, salvo que haya fiesta. */
+export const losEspera = ({ hora: h = 12, meta = '', turno = '' }) => Boolean(meta) || /^f31-/.test(turno) || (h >= 4 && h < 22);

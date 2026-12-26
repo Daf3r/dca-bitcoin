@@ -42,7 +42,7 @@ const diez = hay('los-diez');
 if (diez) llegan(diez.visten);
 
 const PARTES = { cabeza: 2, 'patita izq.': 11, 'patita der.': 12, 'pie izq.': 13, 'pie der.': 14 }, V = () => new T.Vector3(), Q = () => new T.Quaternion(), q1 = Q(), pos = V(), esc = V();
-const DE_DOCE = { finde: -400, doce: -100 }, DE_CIRCO = /^(carpa|ensayo|funcion)$/;
+const DE_DOCE = { finde: -400, doce: -100 }, /* (669) las escenas en las que cambia quién va según la fecha */ DE_FECHA = { limpia: '2026-12-31', patria: '2027-09-15', difuntos: '2026-11-01', velitas: '2026-11-02' }, DE_CIRCO = /^(carpa|ensayo|funcion)$/;
 /** Los oseznos, de la talla de ese día. @param {any} g */
 const deTalla = (g) => { g.crecen(TALLA); return g; };
 /** Pone un momento, lo deja correr y apunta lo peor de cada quien y de cada cosa. */
@@ -50,7 +50,7 @@ function mide(k, dato) {
   if (k === 'anden') return mide2(dato);
   if (SUELTOS[k]) return mide3(SUELTOS[k], dato);
   if (k === 'orilla') return mideOrilla(dato);
-  const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
+  const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: DE_FECHA[k] ?? TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
   if (diez) m.suma(diez);
   raiz.add(gente.grupo, m.grupo);

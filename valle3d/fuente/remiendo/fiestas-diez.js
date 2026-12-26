@@ -48,6 +48,8 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     a.position.set(-46, 66, 46); a.rotation.set(-0.1, -0.3, 0); a.userData.pon(0.4 + t * 1.5, v);
     b.position.set(53, 72, 26); b.rotation.set(-0.1, -0.2, 0); b.userData.pon(1.1 - t * 1.9, v);
   };
+  // Sale por un lado, lejos de su cara, y sube por fuera de las ramas del árbol.
+  const SUBE_A_LA_ESTRELLA = [[-10.7, 3.3, 96.6], [-11.7, 6.4, 95.5], [-12.1, 8.6, 93.9]];
   const conRuedas = { ...volando, va(s, k, h, t) { const r = volando.va(s, k, h, t); conAros(t, paso(0.8, 1, k)); return r; } };
   /** En el aire, a un metro del suelo: sube y baja despacio. */
   const flota = (s, t, y) => { s.obj.position.y = y + 0.07 * sin(t * 1.6); return { vuela: 1, viento: 0.45 + 0.05 * sin(t * 1.1), aire: 0.3 * tope((y - PISO) / 5), suelo: PISO, propio: true }; };
@@ -55,7 +57,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   const enSuHilo = (L, hace) => [L.x, L.z, L.ry, (u, s, t) => { baja(); const { a = 0.035 * sin(t * 1.3), ...h } = hace(t, s, u); cuelga(s, L, 1, a); return { ...DEL_HILO, ...h }; }, { ...SUYO, y: L.y, aire: porSuHilo(L) }];
   /** De pie es más alto que colgado: así salen las dos fotos aprobadas. */
   const mide = (alto) => { de.trepa.alto = alto; de.trepa.obj.scale.setScalar(alto / 100); }, dePie = () => { mide(3.3); foquitos(false); pega('trepa', 'hilo').visible = false; return []; };
-  const CERCA = { ...RAMA.torres, y: 5.3 };
+  const CERCA = { ...RAMA.torres, y: 6.6 };
   /** Los foquitos van en el sitio del hilo, y el hilo se guarda. */
   const foquitos = (si) => { const h = pega('trepa', 'hilo', () => COSAS.hiloR(62), [0, -20, 25]), f = pega('trepa', 'foquitos', () => { const o = COSAS.foquitosR(62); o.scale.y = 1; return o; }, [0, -20, 25]); h.visible = !si; f.visible = si; f.scale.y = h.scale.y; };
   /** Alguien pasa cerca de `x`, `z`: de 0 a 1, con la fila de este cuadro. */
@@ -71,9 +73,10 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   con('tamales', (_g, f) => {
     if (f !== '12-24') return null;
     ven('cuernos', 'inventor');
-    const YO = { p: [-8.6, suelo(-8.6, 97.6), 97.6], ry: -0.5, alto: 3.4 }, ESTRELLA = brazo(0, YO, [-12.5, 9.5, 92.6], [[-8.2, 4.6, 97], [-9.4, 7.6, 96], [-11, 9.2, 94.4]], [-0.7, 0.6, -0.2], [-0.5, 0.3, -0.8]), C = 15;
+    const YO = { p: [-8.6, suelo(-8.6, 97.6), 97.6], ry: -0.5, alto: 3.4 }, ESTRELLA = brazo(0, YO, [-12.5, 9.5, 92.6], SUBE_A_LA_ESTRELLA, [-0.7, 0.6, -0.2], [-0.5, 0.3, -0.8]), C = 15;
     // Los oseznos usan los cuernos de árbol y él se deja: agacha la cabeza cuando le cuelgan otra.
     return {
+      fuera: ['globero'], // esos días está con sus globos donde el inventor se para
       estan: {
         cuernos: [-42.2, 102.7, 0.3, (t) => { const u = mod(t, C), k = entre(u, 2.4, 3.4, 7.4, 8.6), r = entre(u, 9.4, 10, 11.6, 12.4); return { manos: [P.cae, [P.enPanza, P.cae, 0.5 * r]], gira: 0.22 * k - 0.2 * r + 0.06 * sin(t * 0.4), baja: 0.34 * k + 0.1 * r, ladea: 0.07 * r, cielo: 0.25 * r, mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, SUYO],
         osezno: [-39.6, 103.2, -1.15, (t) => { const u = mod(t, C), k = entre(u, 1.6, 3.2, 7.2, 8.6), j = entre(u, 10, 10.5, 12.6, 13.2); return { manos: [[P.llevaBola, P.cuelgaBola, k], [V.junta, V.abre, j * (0.3 + 0.25 * sin(t * 6))]], cielo: 0.25 + 0.35 * k, brinca: j > 0.6 ? mod(u - 10.6, 0.65) / 0.65 : 0, prepara: 0.2 * entre(u, 3.4, 4, 6.6, 7.2), mece: 0.35 * sin(t * 1.4) * (1 - k) }; }],
@@ -110,19 +113,19 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     ven('garras');
     if (ano) { ven('armadura'); conFuego('armadura'); }
     // Junta las hojas con las garras mientras barren la panadera y el cartero.
-    const garras = [-31.2, 105.8, -0.5, (t) => { const u = mod(t, 9), k = entre(u, 0, 0.6, 6.6, 7.4), w = t * 3.1; P.rastrea.en[1] = 22 + 3 * sin(w) * k; P.rastrea.en[2] = 34 + 5 * cos(w) * k; P.rastrea2.en[1] = 26 - 3 * sin(w) * k; P.rastrea2.en[2] = 32 - 5 * cos(w) * k; return { manos: [[P.cae, P.rastrea, 0.35 + 0.65 * k], [P.cae, P.rastrea2, 0.35 + 0.65 * k]], baja: 0.2 + 0.6 * k, cielo: 0.1 * (1 - k), gira: 0.12 * sin(w * 0.5) * k + 0.35 * entre(u, 7, 7.5, 8.3, 8.9), mece: 0.5 * sin(w) * k }; }, SUYO];
+    const garras = [-32, 105.9, -0.5, (t) => { const u = mod(t, 9), k = entre(u, 0, 0.6, 6.6, 7.4), w = t * 3.1; P.rastrea.en[1] = 22 + 3 * sin(w) * k; P.rastrea.en[2] = 34 + 5 * cos(w) * k; P.rastrea2.en[1] = 26 - 3 * sin(w) * k; P.rastrea2.en[2] = 32 - 5 * cos(w) * k; return { manos: [[P.cae, P.rastrea, 0.35 + 0.65 * k], [P.cae, P.rastrea2, 0.35 + 0.65 * k]], baja: 0.2 + 0.6 * k, cielo: 0.1 * (1 - k), gira: 0.12 * sin(w * 0.5) * k + 0.35 * entre(u, 7, 7.5, 8.3, 8.9), mece: 0.5 * sin(w) * k }; }, SUYO];
     const LIMPIO = [-18.1, 104.6, -0.85];
     return {
       estan: {
         garras,
         ...(ano && {
           osezno: [-42.2, 106.2, 0.5, (t) => { const u = mod(t, 9), k = entre(u, 2, 2.5, 4.4, 5); return { manos: [V.junta, [V.junta, P.senala, k]], cielo: 0.4 * k, gira: 0.3 * k + 0.2 * sin(t * 0.5) * (1 - k), mece: 0.4 * sin(t * 1.3) }; }],
-          osezna: [-28.2, 107.2, -1.1, (t) => { const u = mod(t, 9), k = entre(u, 6.8, 7.3, 8.4, 8.9), p = aplaude(1)(t); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), baja: 0.15 * (1 - k), brinca: k > 0.7 ? mod(u - 7.4, 0.7) / 0.7 : 0, mece: 0.4 * sin(t * 1.5) }; }],
+          osezna: [-27, 107.6, -1.1, (t) => { const u = mod(t, 9), k = entre(u, 6.8, 7.3, 8.4, 8.9), p = aplaude(1)(t); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), baja: 0.15 * (1 - k), brinca: k > 0.7 ? mod(u - 7.4, 0.7) / 0.7 : 0, mece: 0.4 * sin(t * 1.5) }; }],
           // Le saca brillo al farol, en el aire.
           armadura: [...LIMPIO, (t, s) => { const u = mod(t, 11), k = entre(u, 0.4, 1.2, 7.4, 8.4), w = t * 4.4; P.frota.en[0] = 22 + 5 * cos(w) * k; P.frota.en[1] = 50 + 5 * sin(w) * k; const h = flota(s, t, 3.05); s.fuego(t, 1); s.pecho(t, 0.6); return { ...h, manos: [P.vuela, P.frota], gira: 0.08 * cos(w) * k, cielo: 0.02 + 0.12 * (1 - k), ladea: 0.12 * (1 - k), mece: 0.25 * sin(w) * k }; }, { ...SUYO, y: 3.05, aire: { ...volando, pisa: false } }],
         }),
       },
-      saca: () => [pieza('monton', () => { const o = COSAS.montonR(); o.scale.setScalar(0.034); return o; }, -33.2, PISO + 0.02, 107.4)],
+      saca: () => [pieza('monton', () => { const o = COSAS.montonR(); o.scale.setScalar(0.034); return o; }, -34, PISO + 0.02, 107.4)],
       lleva: () => (ano ? [enMano('armadura', 'trapo', 1, () => { const g = COSAS.trapoR('#ffe9b8'); g.geometry.translate(0, 1.6, 5.6); return g; }, P.frota, 1.25)] : []),
     };
   });
@@ -135,7 +138,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
       estan: {
         escudo: [-30, 109.7, -0.3, (t) => { const c = mod(t, 14), i = entre(c, 1, 2, 4.6, 5.6), d = entre(c, 7, 8, 10.6, 11.6); return { manos: [P.bandeja, P.bandeja], gira: 0.34 * i - 0.34 * d, baja: 0.14 * (i + d), cielo: 0.25 * ya(), mece: 0.15 * sin(t * 0.9), brinca: 0 }; }, SUYO],
         martillo: [-50.6, 102.8, 0.55, (t) => ({ manos: [P.puno, [P.llevaMartillo, P.alto, ya(0.6)]], cielo: 0.12 + 0.4 * ya(0.6), viento: 0.12 + 0.12 * ya(0.6), baja: 0.02 + 0.05 * sin(t * 0.7), gira: 0.15 * sin(t * 0.31), mece: 0.16 * sin(t * 0.8) }), SUYO],
-        hechicero: [-21.5, 102.4, -0.35, (t, s) => { const h = flota(s, t, 0.9); conAros(t, 0.25 + 0.75 * ya(1)); return { ...h, manos: [P.plan2, P.guia2], cielo: 0.15 + 0.25 * ya(1), gira: 0.12 * sin(t * 0.37) }; }, { ...SUYO, y: 0.9, aire: conRuedas }],
+        hechicero: [-21.5, 102.4, -0.35, (t, s) => { const h = flota(s, t, 1.6); conAros(t, 0.25 + 0.75 * ya(1)); return { ...h, manos: [P.plan2, P.guia2], cielo: 0.15 + 0.25 * ya(1), gira: 0.12 * sin(t * 0.37) }; }, { ...SUYO, y: 1.6, aire: conRuedas }],
       },
       lleva: () => [alFrente('escudo', 'bandeja', () => COSAS.bandejaR(), 38, 43, 0.3), enMano('martillo', 'martillo', 1, () => COSAS.martilloR(), P.alto)],
       mueve: (t) => { u = reloj(t); },
@@ -148,7 +151,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   });
   con('guarda', () => {
     ven('inventor');
-    const YO = { p: [-8.6, suelo(-8.6, 97.6), 97.6], ry: -0.5, alto: 3.4 }, ESTRELLA = brazo(0, YO, [-12.5, 9.5, 92.6], [[-8.2, 4.6, 97], [-9.4, 7.6, 96], [-11, 9.2, 94.4]], [-0.7, 0.6, -0.2], [-0.5, 0.3, -0.8]);
+    const YO = { p: [-8.6, suelo(-8.6, 97.6), 97.6], ry: -0.5, alto: 3.4 }, ESTRELLA = brazo(0, YO, [-12.5, 9.5, 92.6], SUBE_A_LA_ESTRELLA, [-0.7, 0.6, -0.2], [-0.5, 0.3, -0.8]);
     // Baja la estrella sin escalera: llega, la suelta con cuidado, y mira cómo va quedando el árbol.
     return { estan: { inventor: [-8.6, 97.6, -0.5, (t) => { const u = mod(t, 17), k = paso(1, 4.6, u) * (1 - paso(9, 12.4, u)); return { alarga: { ...ESTRELLA, k }, manos: [P.cae, [P.cae, P.ofrece, 0.5 * entre(u, 12.4, 13.2, 15, 16)]], cielo: 0.08 + 0.34 * k, ladea: 0.06 * sin(u * 1.3) * k, mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, { ...SUYO, y: YO.p[1] }] } };
   });
@@ -190,19 +193,19 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   con('ramos', () => {
     ven('trepa');
     // Ese día no se cuelga: acompaña de pie, con su palma.
-    return { estan: { trepa: [-28.4, 103.4, -0.5, (t) => ({ manos: [P.cae, V.vara], mece: 0.5 * sin(t * 1.5 + 0.8), baja: 0.12 + 0.08 * sin(t * 0.4 + 2), gira: 0.1 * sin(t * 0.3) }), SUYO] }, lleva: () => [...dePie(), enMano('trepa', 'palma', 1, M.palma(), V.vara)] };
+    return { estan: { trepa: [-28.4, 103.4, -0.5, (t) => ({ manos: [P.cae, V.vara], mece: 0.5 * sin(t * 1.5 + 0.8), baja: 0.12 + 0.08 * sin(t * 0.4 + 2), gira: 0.1 * sin(t * 0.3) }), SUYO] }, lleva: () => [...dePie(), enMano('trepa', 'palma', 1, M.palma, V.vara)] };
   });
   // Jueves y Viernes Santo: sin escudo, las manos juntas y la cabeza baja. Solo respira.
   con('silencio', () => { ven('escudo'); return { estan: { escudo: [-23.4, 104, -0.5, (t) => ({ manos: [V.junta, V.junta], baja: 0.6 + 0.02 * sin(t * 0.75), mece: 0.05 * sin(t * 0.55) }), SUYO] } }; });
   con('lectura', () => {
     ven('hechicero');
     // Lee flotando. Las hojas se le pasan solas: él sigue el renglón con la vista.
-    return { estan: { hechicero: [-22.2, 103.6, -0.5, (t, s) => { const u = mod(t, 9), h = flota(s, t, 0.9); return { ...h, manos: [V.libroA, V.libroB], baja: 0.33 + 0.03 * sin(t * 0.9) - 0.2 * entre(u, 7.4, 7.8, 8.2, 8.7), gira: mezcla(-0.14, 0.14, mod(t, 3) / 3) * (1 - paso(2.7, 3, mod(t, 3))) - 0.14 * paso(2.7, 3, mod(t, 3)) }; }, { ...SUYO, y: 0.9, aire: volando }] }, lleva: () => [enMano('hechicero', 'libro', 1, M.libro(), V.libroB)] };
+    return { estan: { hechicero: [-22.2, 103.6, -0.5, (t, s) => { const u = mod(t, 9), h = flota(s, t, 0.9); return { ...h, manos: [V.libroA, V.libroB], baja: 0.33 + 0.03 * sin(t * 0.9) - 0.2 * entre(u, 7.4, 7.8, 8.2, 8.7), gira: mezcla(-0.14, 0.14, mod(t, 3) / 3) * (1 - paso(2.7, 3, mod(t, 3))) - 0.14 * paso(2.7, 3, mod(t, 3)) }; }, { ...SUYO, y: 0.9, aire: volando }] }, lleva: () => [enMano('hechicero', 'libro', 1, M.libro, V.libroB)] };
   });
   con('cruz', () => {
     ven('martillo');
     // Trae un mango para la cruz y espera a que la abuela le diga dónde.
-    return { estan: { martillo: [-21.8, 103.6, -0.6, (t) => { const u = mod(t, 15), k = entre(u, 4, 5, 8, 9), b = entre(u, 10, 10.8, 12.4, 13.4); return { manos: [P.cae, [V.vaso, V.brindis, 0.3 * k]], gira: -0.28 * k + 0.1 * sin(t * 0.33) * (1 - k), baja: 0.06 + 0.24 * b, cielo: 0.06 * k, mece: 0.16 * sin(t * 0.8), viento: 0.1 }; }, SUYO] }, lleva: () => [enMano('martillo', 'mango', 1, M.mango(), V.vaso)] };
+    return { estan: { martillo: [-21.8, 103.6, -0.6, (t) => { const u = mod(t, 15), k = entre(u, 4, 5, 8, 9), b = entre(u, 10, 10.8, 12.4, 13.4); return { manos: [P.cae, [V.vaso, V.brindis, 0.3 * k]], gira: -0.28 * k + 0.1 * sin(t * 0.33) * (1 - k), baja: 0.06 + 0.24 * b, cielo: 0.06 * k, mece: 0.16 * sin(t * 0.8), viento: 0.1 }; }, SUYO] }, lleva: () => [enMano('martillo', 'mango', 1, M.mango, V.vaso)] };
   });
   con('mananitas', (g) => {
     ven('garras');
@@ -231,10 +234,10 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
       mueve(u, t) { llego = t - u; }, remata(_w, t) { const u = clip(t), f = K.el.children[0], h = K.ella.children[0], n = 1 - paso(FIN + 0.7, FIN + 1.3, u); f.visible = u < T || trae(u) > 0.01; f.scale.setScalar(u < T ? 1 : max(0.01, trae(u))); h.visible = u >= T && n > 0.01; h.scale.setScalar(max(0.01, n)); },
     };
   });
-  con('pizza', () => {
+  con('pizza', (g) => {
     ven('cuernos');
     // Mira la última porción. Cuando la panadera voltea, él mira al cielo.
-    return { estan: { cuernos: [-26.6, 103.4, -0.95, (t) => { const u = mod(t, 14), k = entre(u, 7, 7.5, 10, 10.8); return { manos: [V.junta, V.junta], baja: 0.22 * (1 - k), gira: -0.3 * (1 - k) + 0.35 * k, cielo: 0.4 * k, ladea: 0.08 * k, mece: 0.3 * sin(t * 1.1) + 0.4 * k * sin(t * 3) }; }, SUYO] } };
+    return { estan: { musico: [-43.3, 101.2, 0.5, ...g.estan.musico.slice(3)], cuernos: [-26.6, 103.4, -0.7, (t) => { const u = mod(t, 14), k = entre(u, 7, 7.5, 10, 10.8); return { manos: [V.junta, V.junta], baja: 0.22 * (1 - k), gira: -0.24 * (1 - k) + 0.35 * k, cielo: 0.4 * k, ladea: 0.08 * k, mece: 0.3 * sin(t * 1.1) + 0.4 * k * sin(t * 3) }; }, SUYO] } };
   });
 
   // ── De junio a noviembre ──
@@ -255,11 +258,11 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   con('maestro', () => {
     ven('inventor');
     // Vino a devolverle un libro a su colega, y no se estira: hay gente en medio.
-    return { estan: { inventor: [-22.4, 103.6, -0.7, (t) => { const u = mod(t, 16), k = entre(u, 6, 7, 10, 11.2); return { manos: [V.libroA, V.libroB], baja: 0.26 * (1 - k) + 0.03 * sin(t * 0.8), gira: -0.22 * k, cielo: 0.08 * k, mece: 0.18 * sin(t * 0.9) }; }, SUYO] }, lleva: () => [enMano('inventor', 'libro', 1, M.libro(), V.libroB)] };
+    return { estan: { inventor: [-22.4, 103.6, -0.7, (t) => { const u = mod(t, 16), k = entre(u, 6, 7, 10, 11.2); return { manos: [V.libroA, V.libroB], baja: 0.26 * (1 - k) + 0.03 * sin(t * 0.8), gira: -0.22 * k, cielo: 0.08 * k, mece: 0.18 * sin(t * 0.9) }; }, SUYO] }, lleva: () => [enMano('inventor', 'libro', 1, M.libro, V.libroB)] };
   });
   con('adorna', () => {
     ven('trepa');
-    const D = 16, L = { ...RAMA.torres, y: 5.9, ry: 0.25 }, K = {};
+    const D = 16, L = { ...RAMA.torres, x: -36.8, z: 96.4, rama: 7.35, y: 6.6, ry: 0.25 }, K = {};
     // La tira de papel picado, entre él y el cartero: los dos la jalan, se tensa, él la amarra y la prueba.
     const jala = (u) => paso(2.2, 4.6, u) * (1 - paso(14.8, 16, u)), prueba = (u) => entre(u, 10.9, 11.3, 11.5, 12.1);
     return {
@@ -279,30 +282,30 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     return {
       estan: {
         rey: [-44.8, 108.8, 0.6, (_w, _s, t) => { const u = mod(t, D), visto = entre(u, 7.4, 7.9, 12.6, 13.4), c = max(0, sin(t * 5.2)) ** 0.8 * (1 - visto); return { manos: [P.cae, P.cae], bota: c, mece: 0.12 * sin(t * 2.6) * (1 - visto), gira: 0.08 - 0.65 * entre(u, 7.7, 8.5, 12, 13.2), baja: 0.02 + 0.06 * c, viento: 0.05 }; }, SUYO],
-        osezno: [-41.6, 107.4, 0.35, (w, s, t) => { const u = mod(t, D), k = entre(u, 6.6, 7.9, 12, 13.2), h = come(w, s, t), risa = entre(u, 13.6, 14, 15.4, 16); s.obj.rotation.y = 0.35 - 1.1 * k; return { ...h, gira: -0.55 * k + (h.gira ?? 0) * (1 - k), anda: 0.4 * (entre(u, 6.6, 6.9, 7.6, 7.9) + entre(u, 12, 12.3, 12.9, 13.2)), zanco: 0.9 * k, cielo: 0.3 * k, brinca: risa > 0.02 ? mod(u - 13.6, 0.6) / 0.6 : 0 }; }],
+        osezno: [-41.6, 107.4, 0.35, (w, s, t) => { const u = mod(t, D), k = entre(u, 6.6, 7.9, 12, 13.2), h = come(w, s, t), risa = entre(u, 13.6, 14, 15.4, 16); s.obj.rotation.y = 0.35 - 1.1 * k; return { ...h, gira: -0.55 * k + (h.gira ?? 0) * (1 - k), anda: 0.4 * (entre(u, 6.6, 6.9, 7.6, 7.9) + entre(u, 12, 12.3, 12.9, 13.2)), zanco: 0.9 * k, cielo: 0.3 * k, manos: risa > 0 ? h.manos?.map((m) => (Array.isArray(m) ? [m[0], m[1], (m[2] ?? 0) * (1 - risa)] : m)) : h.manos, brinca: u > 13.8 && u < 15.6 ? mod(u - 13.8, 0.6) / 0.6 : 0 }; }],
       },
     };
   });
   con('moneda', () => {
     ven('escudo');
     // Pone el escudo junto a la moneda: igual de redondos.
-    return { estan: { escudo: [-21.6, 102.4, -0.7, (t) => { const u = mod(t, 13), k = entre(u, 3, 4, 7, 8); return { manos: [P.sostiene, P.sostiene], gira: -0.24 * k + 0.08 * sin(t * 0.3), baja: 0.14 * entre(u, 8.6, 9.4, 11, 12), ladea: 0.08 * k, mece: 0.18 * sin(t * 0.9) }; }, SUYO] }, lleva: () => [alFrente('escudo', 'escudo al frente', () => COSAS.escudoR(), 42, 39, -0.12)] };
+    return { fuera: ['globero'], estan: { escudo: [-25.6, 102.8, -0.45, (t) => { const u = mod(t, 13), k = entre(u, 3, 4, 7, 8); return { manos: [P.sostiene, P.sostiene], gira: -0.24 * k + 0.08 * sin(t * 0.3), baja: 0.14 * entre(u, 8.6, 9.4, 11, 12), ladea: 0.08 * k, mece: 0.18 * sin(t * 0.9) }; }, SUYO] }, lleva: () => [alFrente('escudo', 'escudo al frente', () => COSAS.escudoR(), 38.5, 40, -0.2)] };
   });
   const farol = (q) => enMano(q, 'farolito', 0, () => EN_MANO.farolito('#2f6fc0', -1), V.vara);
   con('ahuachapan', () => {
     ven('visor-quieto');
     // Esa noche no se prende ningún poste, y él lleva el visor apagado.
-    return { estan: { 'visor-quieto': [-25, 106.4, -0.5, (t) => { const u = mod(t, 15), k = entre(u, 4, 5.2, 8.6, 10); return { manos: [[V.vara, P.alumbra, 0.35 * k], P.cae], baja: 0.08 + 0.1 * (1 - k), cielo: 0.12 * k, gira: -0.2 * k + 0.1 * sin(t * 0.3), mece: 0.2 * sin(t * 1.1) }; }, SUYO] }, lleva: () => [farol('visor-quieto')] };
+    return { estan: { 'visor-quieto': [-26.8, 106.2, -0.5, (t) => { const u = mod(t, 15), k = entre(u, 4, 5.2, 8.6, 10); return { manos: [[V.vara, P.alumbra, 0.35 * k], P.cae], baja: 0.08 + 0.1 * (1 - k), cielo: 0.12 * k, gira: -0.2 * k + 0.1 * sin(t * 0.3), mece: 0.2 * sin(t * 1.1) }; }, SUYO] }, lleva: () => [farol('visor-quieto')] };
   });
   con('antorcha', () => {
     ven('armadura'); conFuego('armadura');
     // Podría volar, y mira correr: aplaude cuando el relevo le pasa cerca.
-    return { estan: { armadura: [-29.8, 98.8, 0, (t, s) => { const k = 0.3 + 0.7 * pasan(['osezna', 'osezno', 'maestra', 'cartero', 'panadera'], -29.8, 98.8, 6, 10), p = aplaude(2)(t); s.pecho(t, 0.4 + 0.3 * k); s.fuego(t, 0); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), mece: 0.4 * sin(t * 1.8), gira: 0.3 * sin(t * 0.3), baja: 0.04, propio: true }; }, { ...SUYO, aire: volando }] } };
+    return { estan: { armadura: [-29.8, 97.8, 0, (t, s) => { const k = 0.3 + 0.7 * pasan(['osezna', 'osezno', 'maestra', 'cartero', 'panadera'], -29.8, 97.8, 6, 10), p = aplaude(2)(t); s.pecho(t, 0.4 + 0.3 * k); s.fuego(t, 0); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), mece: 0.4 * sin(t * 1.8), gira: 0.3 * sin(t * 0.3), baja: 0.04, propio: true }; }, { ...SUYO, aire: volando }] } };
   });
   con('farolitos', () => {
     ven('visor');
     // Sube el farolito para alumbrarles la esquina y lo baja cuando pasó el último.
-    return { estan: { visor: [-20.8, 103, -0.75, (t) => { const k = pasan(['maestra', 'osezna', 'osezno', 'cartero', 'panadera'], -20.8, 103, 4.4, 7.6); return { manos: [[V.vara, P.alumbra, k], P.cae], baja: 0.05 + 0.1 * k, gira: 0.12 * sin(t * 0.4) * (1 - k), mece: 0.2 * sin(t * 1.2) }; }, SUYO] }, lleva: () => [farol('visor')] };
+    return { fuera: ['globero'], estan: { visor: [-20.8, 103, -0.75, (t) => { const k = pasan(['maestra', 'osezna', 'osezno', 'cartero', 'panadera'], -20.8, 103, 4.4, 7.6); return { manos: [[V.vara, P.alumbra, k], P.cae], baja: 0.05 + 0.1 * k, gira: 0.12 * sin(t * 0.4) * (1 - k), mece: 0.2 * sin(t * 1.2) }; }, SUYO] }, lleva: () => [farol('visor')] };
   });
   con('desfile', (g) => {
     ven('escudo');
@@ -317,9 +320,9 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   });
   con('cuelga', () => {
     ven('inventor');
-    const YO = { p: [-40, PISO, 103.4], ry: 0.6, alto: 3.4 }, NUDO = brazo(1, YO, [-33.9, 6.1, 102.5], [[-39, 3.6, 103.9], [-37.6, 5.4, 103.7], [-35.4, 6.2, 103]], [0.9, 0.2, -0.2], [0.1, -0.9, 0.3]), en = [...NUDO.en];
-    // Estira el brazo y amarra la piñata sin escalera.
-    return { estan: { inventor: [-40, 103.4, 0.6, (t) => { const u = mod(t, 18), k = paso(1, 4.4, u) * (1 - paso(11, 14, u)), a = entre(u, 5, 5.8, 9.6, 10.4); NUDO.en[0] = en[0] + 2.2 * cos(t * 5) * a; NUDO.en[1] = en[1] + 2.2 * sin(t * 5) * a; return { alarga: { ...NUDO, k }, manos: [[P.cae, P.ofrece, 0.5 * entre(u, 14, 14.8, 16, 17)], P.cae], cielo: 0.08 + 0.34 * k, gira: 0.1 * k, mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, SUYO] } };
+    const YO = { p: [-40, PISO, 103.4], ry: 0.6, alto: 3.4 }, NUDO = brazo(1, YO, [-33.9, 6.1, 102.5], [[-38.1, 2.4, 102.9], [-37.3, 4.7, 102.8], [-35.8, 6.4, 102.7]], [0.9, 0.2, -0.2], [0.1, -0.9, 0.3]), en = [...NUDO.en];
+    // Estira el brazo y amarra la piñata sin escalera. La abuela lo mira desde el otro lado: donde está siempre, el brazo le pasaba por la cara.
+    return { estan: { abuela: [-43.2, 100.6, 0.72, (t) => ({ manos: [V.junta, V.junta], cielo: 0.3, gira: 0.12 * sin(t * 0.4), mece: 0.3 * sin(t * 0.9), propio: true })], inventor: [-40, 103.4, 0.6, (t) => { const u = mod(t, 18), k = paso(1, 4.4, u) * (1 - paso(11, 14, u)), a = entre(u, 5, 5.8, 9.6, 10.4); NUDO.en[0] = en[0] + 2.2 * cos(t * 5) * a; NUDO.en[1] = en[1] + 2.2 * sin(t * 5) * a; return { alarga: { ...NUDO, k }, manos: [[P.cae, P.ofrece, 0.5 * entre(u, 14, 14.8, 16, 17)], P.cae], cielo: 0.08 + 0.34 * k, gira: 0.1 * k, mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, SUYO] } };
   });
   con('pinata', () => {
     ven('martillo');
@@ -372,7 +375,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     return {
       estan: {
         martillo: [-50.6, 102.8, 0.55, (u, _s, t) => { const k = paso(0.6, 2, u) * (0.86 + 0.14 * sin(t * 2.4)); return { manos: [P.puno, [P.llevaMartillo, P.alto, k]], cielo: 0.5 * paso(0.4, 1.6, u), viento: 0.2, mece: 0.4 * sin(t * 2.4), gira: 0.1 * sin(t * 0.4) }; }, SUYO],
-        hechicero: [-44.6, 108.6, 0.5, (u, s, t) => { const h = flota(s, t, 0.9); conAros(t, paso(0.4, 1.6, u)); return { ...h, manos: [P.plan2, P.guia2], cielo: 0.4, gira: 0.16 * sin(t * 0.5) }; }, { ...SUYO, y: 0.9, aire: conRuedas }],
+        hechicero: [-44, 109, 0.5, (u, s, t) => { const h = flota(s, t, 0.9); conAros(t, paso(0.4, 1.6, u)); return { ...h, manos: [P.plan2, P.guia2], cielo: 0.4, gira: 0.16 * sin(t * 0.5) }; }, { ...SUYO, y: 0.9, aire: conRuedas }],
       },
       lleva: () => [enMano('martillo', 'martillo', 1, () => COSAS.martilloR(), P.alto)],
     };

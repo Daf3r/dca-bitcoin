@@ -41,7 +41,7 @@ const C = ctx.libroCielo, { momentoEn } = await import('../app/static/fechas-3d.
 const piezas = async (mundo) => {
   process.env.MUNDO = mundo; // mundos.mjs lo lee al empezar
   const { outputFiles } = await build({
-    stdin: { contents: "export { vida } from './vida.js'; export { hay } from './aparte.js'; export { llegan } from './osos.js'; export * from './guiones-mundo.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { camino } from './terreno.js'; export { tren } from './tren.js';", resolveDir: new URL('../valle3d/fuente', import.meta.url).pathname },
+    stdin: { contents: "export { vida } from './vida.js'; export { hay } from './aparte.js'; export { llegan } from './osos.js'; export * from './guiones-mundo.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { camino } from './terreno.js'; export { tren } from './tren.js'; export { aire } from './camina.js';", resolveDir: new URL('../valle3d/fuente', import.meta.url).pathname },
     write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
@@ -169,6 +169,56 @@ const RATOS = Object.keys(R.MOMENTO_MUNDO), lista = (/** @type {any[]} */ l) => 
     if (s.y < 4.5) { cerca = Math.min(cerca, l); assert.ok(l >= 3, `${k}: ${s.quien} está a ${l.toFixed(1)} m del centro de la fuente`); }
   }
   ok(`ninguno lleva dos cosas en la cabeza y el que más se acerca a la fuente queda a ${cerca.toFixed(1)} m`);
+}
+
+// 9. (669) Las fechas del pueblo: quién va a cada una, sin rozarse con nadie en dos minutos, con un solo sombrero y lejos de la fuente; y si su archivo llega con la fiesta empezada, entran sin que nadie salte.
+{
+  /** Quién va a cada fiesta, como lo aprobó el dueño. `en`, el turno y el día: hay fechas que comparten escena y no gente. */
+  const VAN = /** @type {[string, string, string, string][]} */ ([
+    ['posada', 'posada', '2026-12-09', 'trepa'], ['tamales', 'nb-tamales', '2026-12-24', 'cuernos inventor'], ['cena', 'nb-cena', '2026-12-24', 'rey trepa'], ['estrena', 'n25-estrena', '2026-12-25', 'armadura'], ['limpia', 'f31-limpia', '2026-12-31', 'armadura garras'],
+    ['limpia', 'e1-barre', '2027-01-01', 'garras'], ['finde', 'f31-doce', '2026-12-31', 'escudo hechicero martillo'], ['genesis', 'genesis', '2027-01-03', 'visor'], ['guarda', 'e6-guarda', '2027-01-06', 'inventor'], ['abuelos', 'abuelos', '2027-01-17', 'escudo'],
+    ['amistad', 'amistad', '2027-02-14', 'cuernos'], ['boda', 'vi-boda', '2027-02-27', 'hechicero'], ['ramos', 'sr-ramos', '2027-03-21', 'trepa'], ['silencio', 'ss-silencio', '2027-03-26', 'escudo'], ['lectura', 'lectura', '2027-04-23', 'hechicero'], ['cruz', 'cruz', '2027-05-03', 'martillo'],
+    ['mananitas', 'm10-flores', '2027-05-10', 'garras'], ['pizza', 'pizza', '2027-05-22', 'cuernos'], ['padre', 'p17-hombros', '2027-06-17', 'martillo'], ['arbol', 'arbol', '2027-06-21', 'trepa'], ['maestro', 'maestro', '2027-06-22', 'inventor'], ['adorna', 'ag-adorna', '2027-08-05', 'trepa'],
+    ['baile', 'ag-plaza', '2027-08-05', 'rey'], ['moneda', 'moneda', '2027-09-07', 'escudo'], ['ahuachapan', 'ahuachapan', '2027-09-07', 'visor'], ['antorcha', 'p14-antorcha', '2027-09-14', 'armadura'], ['farolitos', 'p14-farolitos', '2027-09-14', 'visor'], ['desfile', 'desfile', '2027-09-15', 'escudo'],
+    ['patria', 'p15-plaza', '2027-09-15', 'escudo'], ['cuelga', 'n1-cuelga', '2027-10-01', 'inventor'], ['pinata', 'n1-pinata', '2027-10-01', 'martillo'], ['dulces', 'n1-dulces', '2027-10-01', 'cuernos'], ['cartas', 'cartas', '2027-10-09', 'trepa'], ['difuntos', 'd-flores', '2026-11-01', 'rey'],
+    ['velitas', 'd-velitas', '2026-11-02', 'hechicero'], ['musicos', 'musicos', '2026-11-22', 'martillo'], ['cumple', 'cumple', '2027-04-12', 'visor'], ['meta', '', '2027-06-08', 'hechicero martillo'],
+  ]), LOS = [...DIEZ, 'cuernos', 'visor-quieto'], NOMBRE = { 'visor-quieto': 'visor', 'rey-trono': 'rey' }, fecha = new Set(VAN.map(([k]) => k)), ADORNO = /** @type {Record<string, string>} */ ({ tamales: 'cuernos', cena: 'rey' }); // (las esferas en los cuernos y el ribete de la corona no son otro sombrero)
+  let peor = Infinity, salto = 0, tarde = 0;
+  for (const [k, turno, hoy, quienes] of VAN) {
+    if (turno) assert.equal(R.MOMENTO[turno], k, `«${turno}» ya no es «${k}»`);
+    const hace = (/** @type {boolean} */ despues) => {
+      const g1 = R.vida(); g1.crecen(hoy); R.llegan(diez.visten);
+      // (la medianoche del 31 va con su cuenta: se mira un minuto antes de las doce)
+      const m1 = R.momentos(g1, false, (/** @type {number} */ t) => (k === 'finde' ? -60 : 36000) + t, () => ({ hoy, hora: 10, s: undefined })), antes = new Map(), dice = `${hoy} ${k}`;
+      if (!despues) m1.suma(diez);
+      m1.pon(k, true, k === 'meta' ? 'etapa' : '', epoca(hoy));
+      let van = '';
+      for (let n = 0, dt = despues ? 1 / 30 : 0.1; n * dt < (despues ? 45 : 120); n++) {
+        const t = n * dt;
+        if (despues && n === 150) m1.suma(diez);
+        m1.mueve(t); g1.anima(t, [0, 0], false, null); m1.remata(t);
+        const ven = g1.todos.filter((/** @type {any} */ s) => s.obj.visible && !NO_CUENTAN.includes(s.quien)), suyos = ven.filter((/** @type {any} */ s) => LOS.includes(s.quien));
+        van = [...new Set(suyos.map((/** @type {any} */ s) => NOMBRE[/** @type {keyof typeof NOMBRE} */ (s.quien)] ?? s.quien))].sort().join(' ');
+        if (despues) {
+          // Nadie salta al llegar ellos: ni los vecinos que ya estaban ni ellos, que entran andando, volando o por su hilo.
+          for (const s of ven) { const p = s.obj.position.toArray(), l = antes.get(s) ?? []; if (l.length === 2 && n > 148 && n < 1300 && p[2] > 95) { const d = Math.hypot(...p.map((/** @type {number} */ v, /** @type {number} */ i) => v - 2 * l[1][i] + l[0][i])); if (d > salto) salto = d; assert.ok(d < 0.3, `${dice}: al llegar tarde, ${s.quien} salta ${d.toFixed(2)} m a los ${(t - 5).toFixed(2)} s`); } antes.set(s, [...l, p].slice(-2)); }
+          for (const s of antes.keys()) if (!ven.includes(s)) antes.delete(s);
+          continue;
+        }
+        if (!n) for (const s of suyos) { const l = s.huesos[CABEZA].children.filter((/** @type {any} */ o) => !o.isBone && o.visible).length; assert.ok(l <= (ADORNO[k] === s.quien ? 1 : 0), `${dice}: ${s.quien} lleva ${l} cosas en la cabeza`); }
+        for (const s of suyos) {
+          const { x, y, z } = s.obj.position; if (y < 4.5) assert.ok(Math.hypot(x + 45.6, z - 104.2) >= 3, `${dice}: ${s.quien} se mete en la fuente`);
+          for (const o of ven) if (o !== s && Math.abs(o.obj.position.y - y) < 2.4) { const falta = Math.hypot(x - o.obj.position.x, z - o.obj.position.z) - R.aire(s, o); if (falta < peor) peor = falta; assert.ok(falta > -0.2, `${dice}: ${s.quien} y ${o.quien} se rozan a los ${t.toFixed(0)} s (${falta.toFixed(2)} m)`); }
+        }
+      }
+      return van;
+    };
+    assert.equal(hace(false), quienes, `${hoy} ${k}`);
+    assert.equal(hace(true), quienes, `${hoy} ${k}: su archivo llega tarde y no entran`); tarde++;
+  }
+  // Ninguno en la misa, las doce, la calabiuza, la playa ni el concurso; y en los dos días de difuntos, sin músico donde van ellos.
+  for (const k of new Set(Object.values(R.MOMENTO))) if (!fecha.has(k)) for (const nav of [false, true]) assert.ok(!enPlaza(k, nav).some((/** @type {any} */ s) => LOS.includes(s.quien)) || ['inaugura', 'siesta', 'fresca'].includes(k), `«${k}»: ${lista(enPlaza(k, nav))}`);
+  ok(`en ${VAN.length} fechas va quien se aprobó, nadie se roza (lo más justo, ${peor.toFixed(2)} m de aire de sobra) y si llegan tarde a ${tarde} entran sin que nadie salte (lo peor, ${(salto * 100).toFixed(0)} cm)`);
 }
 
 // 7 y 8. En los otros mapas no existe nada de esto, y ningún nombre nuevo tapa uno de siempre.

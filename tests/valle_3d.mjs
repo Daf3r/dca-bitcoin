@@ -461,7 +461,7 @@ async function laApp(b) {
   // Recorrer el valle (446): el lienzo pasa a la ventana, el cartel cuenta lo que pasa y al salir todo vuelve a su sitio.
   await q.evaluate(() => { const b = document.getElementById('m-pueblo'); b.focus(); b.click(); });
   await q.waitForSelector('#d-recorrido[open] > canvas');
-  assert.match(await q.innerText('.rv-cartel'), /Llueve en el valle[\s\S]*Entrar a las casas/);
+  assert.match(await q.innerText('.rv-cartel'), /(Llueve|Truena) en el valle[\s\S]*Entrar a las casas/);
   for (const [k, dice] of [['tu', /Aquí vas\s+[\d,]+ sats/], ['cumbre', /La cumbre/], ['milpa', /La milpa\s+El maíz apenas asoma/], ['laguna', /salta un pez/], ['gira', /Arrastra/]]) {
     await q.evaluate((k) => document.querySelector(`[data-lugar=${k}]`).click(), k);
     assert.match(await q.innerText('.rv-cartel'), dice);

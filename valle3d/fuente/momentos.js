@@ -337,7 +337,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
    * segundo `t`, y nada cambia hasta entonces. Devuelve cómo empezar. `urge()` dice si ya es la hora: entonces vale el primer plan que haya.
    */
   function* sal(k, t, urge, suman = false) {
-    const vieja = ahora ?? { guion: { estan: {} }, cosas: [], manos: [], nace: t }, chispas = [...brasas], nueva = arma(k), suyas = brasas.splice(0, brasas.length, ...chispas), prisa = k === 'meta', papeles = new Map(), siguen = [];
+    const vieja = ahora ?? { guion: { estan: {} }, cosas: [], manos: [], nace: t }, chispas = [...brasas], nueva = arma(k), suyas = brasas.splice(0, brasas.length, ...chispas), prisa = k === 'meta' && !suman, papeles = new Map(), siguen = [];
     for (const o of [...nueva.cosas, ...nueva.manos]) if (!vieja.cosas.includes(o) && !vieja.manos.includes(o)) { if (o.userData.sitio) crece(o, 1); o.visible = false; } // aún no se ve, pero ya se sabe lo que ocupa
     yield;
     nueva.nace = foto ? 0 : suman ? vieja.nace : t;
@@ -713,7 +713,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
     },
     /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. */
-    suma({ guiones, invitan, prenden = [] }) { for (const k of prenden) conFaroles.add(k); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto] && puesto !== 'meta') suman = puesto; },
+    suma({ guiones, invitan, prenden = [] }) { for (const k of prenden) conFaroles.add(k); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto]) suman = puesto; },
     /** (666) Si en lo que toca los faroles los prende alguien de la plaza: cuánto alumbra cada uno, en el orden de la ronda (luces.js). */
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */

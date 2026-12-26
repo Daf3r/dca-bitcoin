@@ -30,7 +30,7 @@ window.arma = async (an, al) => {
 const pasa = window.pasa = (s, dt = 1 / 20) => { for (let n = Math.round(s / dt); n-- > 0; ) { t += dt; v.cuadro({ t, dt, ver: false, horas: ['dia'], altitud: 0.6 }); } };
 window.escena = (k) => {
   LUGAR = k === 'playa' ? 'playa' : 'plaza';
-  const dia = { hoy: VISITA ? '2027-02-03' : '2026-12-24', ...(VISITA && { pueblo: { n: 16, parte: null, nuevo: '', recien: VISITA, obras: 6, lleva: 0, arbol: 12 } }), hora: VISITA ? 11 : 12, turno: DE[k] ?? '', navidad: ${DICIEMBRE} || k === 'posada' || k === 'navidad' || /^(nb|n25|f31|e1|e6)-/.test(DE[k] ?? ''), obra: /^(obra|inaugura)$/.test(k) ? 10 : 0, ...(k === 'meta' && { meta: 'campamento' }) }, que = { siembra: [5, 'siembra', 0], cosecha: [10, 'guisquil', 1], reparte: [10, 'guisquil', 2] }[k];
+  const dia = { hoy: VISITA ? '2027-02-03' : '2026-12-24', ...(VISITA && { pueblo: { n: 16, parte: null, nuevo: '', recien: VISITA, obras: 6, lleva: 0, arbol: 12 } }), hora: VISITA ? 11 : 12, turno: DE[k] ?? '', navidad: ${DICIEMBRE} || k === 'posada' || k === 'navidad' || /^(nb|n25|f31|e1|e6)-/.test(DE[k] ?? ''), obra: /^(obra|inaugura)$/.test(k) ? 10 : 0, meta: k === 'meta' ? 'campamento' : '' }, que = { siembra: [5, 'siembra', 0], cosecha: [10, 'guisquil', 1], reparte: [10, 'guisquil', 2] }[k];
   if (que) dia.huerto = { mes: que[0], que: que[1], fase: que[2] };
   if (/^(finde|doce)$/.test(k)) dia.doce = -100;
   v.ponDia({ ...dia, deUna: true }); pasa(1);
