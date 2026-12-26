@@ -1255,6 +1255,47 @@ En los otros mapas son una tabla. Aquí **las piezas ya están cambiadas en su s
 - **Para el lote:** la película del cine enseña la montaña de siempre; aquí tendría que ser el árbol (`cine.js: MONTE`).
 - **Lo que les critico**: las bandas tejidas son las mismas en las ocho y solo cambian de color. El cumpleaños, el mercado y la fogata no estrenan nada propio. Por detrás, en Navidad, el tronco solo tiene sus ventanas y las luces que se alcanzan a ver.
 
+### Los tres hermanos en la ceiba
+Las horas, las tallas y los gestos son los del apartado 17, que no se tocó. Aquí van los lugares de este mapa, su escena propia y su atajo. Guion en `guion-hermanos-ceiba.mjs`, cosas en `montes/hermanos-ceiba.js`, vestido `h-ceiba` (`ceiba-hermanos.mjs`), tomas en `tomas/hermanos-ceiba.json`.
+
+![Despiertan, saludan, el algodón, las huellas, el gato, el atardecer, el cuento y la rama vacía](pagina/img/c-hoja-hermanos.webp)
+
+| Hora | Dónde andan | Qué pasa | Talla |
+|---|---|---|---|
+| 5:45 | Su rama | Despiertan. El chiquitín no se quiere levantar | G |
+| 7:30 | La rampa, a 5 y a 10 metros delante de «Tú» | Lo saludan | G |
+| 8:30 | **La casa del algodón** | Buscan al chiquitín: está en un canasto, con las orejas de fuera. Sale de golpe y vuela el algodón | V |
+| 10:00 | El patio del añil | Cada uno deja su huella en un lienzo. La del chiquitín queda arriba de todas, porque lo cargan | V |
+| 11:30 | La calle de atrás | Reparten las cartas, igual que en los otros mapas | V |
+| 12:15 y 13:30 | La plaza | Comen y duermen la siesta, igual | V |
+| 15:00 | El prado, junto al rancho del telar | Buscan al gato, que les pasa por encima en un canasto de la cuerda | V |
+| Una hora antes de que se vaya el sol | El lomo de la raíz grande, junto a la casa del algodón | Se sientan a ver el sol sobre el lago | V |
+| 19:30 | Su rama | El cuento, con el farol | G |
+| Mientras no están | Su rama | La manta, las tazas y la tablita, con el árbol pintado | |
+
+**El atajo.** Entran por un nudo hueco que hay en su rama, bajan por dentro del tronco y salen por la puerta roja del pie, ya de la talla de los vecinos. El nudo se queda siempre: en la portada parece parte del árbol y no tapa ni a «Tú» ni una bandera.
+
+![Los tres se dejan ir por el nudo de su rama y salen por la puerta roja del pie](pagina/img/c-hoja-atajo.webp)
+
+- **La puerta roja da a la pila del manantial.** Salen hacia la derecha, por la grama, y la rodean. No pisan el agua.
+- **Patas medidas**: de pie, entre 15 cm hundidas y 5 en el aire, salvo cuando brincan; el tope es de 12 y 6. Se pasan por poco la siesta y las cartas, que son las escenas comunes.
+- **Peso**: las escenas, 200 llamadas y 2.74 millones como mucho. La portada con su rama vacía, 256 y 3.47.
+- **Lo que les critico**: el canasto tapa casi todo al chiquitín hasta que sale, y a esa distancia las orejas se notan apenas. En el atardecer dan la espalda al sol: se ven sus caras, pero no que lo miren. Las cartas, la comida y la siesta no tienen nada de la ceiba más que el pueblo.
+- **Sin comprobar**: los caminos entre una escena y otra, que no se midieron con rayos como en el valle de siempre y el reino. La escalera colgada, que es angosta. Las fiestas y la lluvia con los tres fuera de su rama.
+
+### Lo que baja
+Comprimido, contra el valle de hoy (672 KB). El tope es de 120 KB más.
+
+| Qué | KB de más |
+|---|---|
+| El mapa y su pueblo, con los once sitios | 69.9 |
+| Las ocho paradas y la orilla | 29.7 |
+| Las fiestas | 13.0 |
+| Los tres hermanos, casi todo común a todos los mapas | 9.9 |
+| **Todo junto** | **122.5** |
+
+Todo junto se pasa por 2.5 KB. Con la cuenta del remendado, que deja fuera las fiestas y a los hermanos porque se piden aparte, son **99.6**. **Para el lote:** pedir las fiestas en su día, como ya se hace con lo que se usa poco.
+
 ### Las fiestas dentro de la app
 Se abrió la app con este mapa en Nochebuena, el 14 de septiembre y Pascua, a 1920 y a 390, y en Nochebuena también con el teléfono acostado. El saldo no toca el árbol.
 
@@ -1263,7 +1304,7 @@ Se abrió la app con este mapa en Nochebuena, el 14 de septiembre y Pascua, a 19
 - **Lo que queda**: con una cifra muy larga y el teléfono acostado, la punta de la ganancia toca la bandera de los 100 mil.
 
 ### Dónde quedó
-- **Hecho**: el mapa, el pueblo, las seis paradas y los dos hitos, los once sitios, las seis fiestas y las medianas.
+- **Hecho**: el mapa, el pueblo, las seis paradas y los dos hitos, los once sitios, las seis fiestas, las medianas y los tres hermanos.
 - **Sin comprobar**: que vaya fluido en un aparato con tarjeta gráfica, el iPhone, la tele, y las paradas con lluvia o en Navidad.
 
 ### Las cuatro notas, hechas
