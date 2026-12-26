@@ -74,7 +74,7 @@ export const LUGARES = ({ cambia, entre, lee }) => {
     ]), (t) => `import { mata } from './pueblo.js';\n${cambia(t, 'import { obra, semilla }', 'import { mezcla, obra, paso, semilla }')}\n${lee('volcan-muros')}\n${lee('volcan-escuela')}`],
     // ── La plaza: adoquín de lava con junta de cal, un maquilishuat en flor y el kiosco de teja ──
     'pueblo.js': [pares([
-      ['[-37.5, 111.7, 3.0]', '[-37.5, 113, 3.0]'],
+      ['[-37.5, 111.7, 3.0]', '[-40.2, 113, 3.0]'],
       ['pos = [], col = [], ix = [], c = new T.Color(), n = 5;', 'pos = [], col = [], ix = [], c = new T.Color(), n = 4;'],
       ["k.fillStyle = '#c79560';", "k.fillStyle = '#d9cab0';"], ["['#e4b57f', '#dcab74', '#e9bf8b', '#d8a56c', '#e6ba84', '#cf9d68']", "['#a4969a', '#998a90', '#b0a3a5', '#8f8088', '#a89ba0', '#94868c']"], ["'rgba(255,240,210,.22)'", "'rgba(255,240,225,.20)'"],
       // Los pétalos que caen debajo del árbol.
@@ -84,11 +84,11 @@ export const LUGARES = ({ cambia, entre, lee }) => {
     ])],
     // Quien toca se corre dos metros hacia la torre, y la osezna se para en otro punto de la fuente: ya no le tapan la guitarra ni se tapan entre ellos. La banca de delante va pegada a la orilla, detrás de por donde pasa el cartero.
     'vida.js': [pares([["pon('musico', -52.4, PISO, 101.2,", "pon('musico', -54.6, PISO, 102,"], ['brinca: true, delante: 5.2', 'brinca: true, delante: 9']])],
-    'camina.js': [pares([['[-37.5, 111.7, 0.9]', '[-37.5, 113, 0.9]']])], 'a-gatas.js': [pares([['[-37.5, 111.7]', '[-37.5, 113]']])], 'paseo.js': [pares([['[-37.5, 111.7, 1.4]', '[-37.5, 113, 1.4]']])],
+    'camina.js': [pares([['[-37.5, 111.7, 0.9]', '[-40.2, 113, 0.9]']])], 'a-gatas.js': [pares([['[-37.5, 111.7]', '[-40.2, 113]']])], 'paseo.js': [pares([['[-37.5, 111.7, 1.4]', '[-40.2, 113, 1.4]']])],
     // El río baja con el color de la laguna.
     'montar.js': [pares([
       // «Plaza»: un poco más atrás y con más lente. Los osos salen igual de grandes, y el patio del café entra entero, con quien lo rastrilla.
-      ['{ p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }', '{ p: [-37.4, 12, 140], o: [-39.2, 2.7, 100], fov: 30.5 }'],
+      ['{ p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }', '{ p: [-37.4, 14.4, 141], o: [-39.2, 1.9, 100], fov: 34 }'],
       // «Cumbre»: los tres sentados en su repisa, la laguna al lado y la bandera arriba. Con la cámara de hoy no salían.
       ['return { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 };', 'return { p: [-6, 31, 41], o: [9.4, 41, -4], fov: 46 };'],["['uEspuma', 'espuma']]) UA[k].value.copy(h[v]);", "['uEspuma', 'espuma']]) UA[k].value.copy(h[v]);\n    for (const k of ['uRio', 'uRioBajo']) { const c = UA[k].value; c.setRGB(c.r * 0.8, Math.max(c.g, c.b * 0.94), c.b * 0.84); }"]])],
     // ── La maqueta: el corte enseña de qué está hecha la tierra. Zacate, ceniza, tierra de café, una capa de pómez, basalto en columnas y, abajo, una veta de lava que alumbra poquito ──

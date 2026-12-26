@@ -23,6 +23,6 @@ export const conHermanos = (V) => {
     V[m] ??= {};
     V[h] = { ...V[m] };
     for (const [f, l] of Object.entries(TRES)) V[h][f] = [...(V[m][f] ?? []), ...l];
-    V[h]['enseres-ano.js'] = [...(V[m]['enseres-ano.js'] ?? []), (t) => cambia(t, 'export const EN_MANO_ANO = {', `${lee('hermanos-cosas')}\nexport const EN_MANO_ANO = {\n  ...DE_LOS_TRES,`)];
+    V[h]['enseres-ano.js'] = [...(V[m]['enseres-ano.js'] ?? []), (t) => cambia(t, 'export const EN_MANO_ANO = {', `${lee('hermanos-cosas')}\n${h === 'h-volcan' ? lee('hermanos-playa') : ''}\nexport const EN_MANO_ANO = {\n  ...DE_LOS_TRES,${h === 'h-volcan' ? ' ...DE_LA_PLAYA,' : ''}`)];
   }
 };

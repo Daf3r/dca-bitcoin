@@ -88,6 +88,12 @@ const VOLCAN = {
     uno('camisita', ABAJO, [12.2, null, 101.6], 3.1, { manos: ['abre', 'abre'], pose: { baja: 0.8 } }),
     uno('chiquitin', ABAJO, [15.4, null, 103.6], 0.75, { manos: ['boca', 'senala'], pose: { baja: 0.1 } }),
   ], cosas: [cosa('bancaDeTabla', [18.6, null, 108.6], { con: [2, 0.7], r: [0, 0.3, 0] }), cosa('animal', [18.6, null, 108.6], { con: ['gato', { alto: 1.75 }], r: [0, 0.4, 0], sube: 0.77 })] }),
+  // 11:30. Bajan del tren del café en la playa negra y hacen su volcán de arena: el guía le da forma, el chiquitín le echa el agua y, cuando rebosa, el de la camisita salta.
+  playa: (t) => { const c = [-64.6, 0.02, -43.4]; return { horas: ['dia'], p: [-61.6, 5.6, -19.5], o: [-64.7, 1.95, -44], fov: 24, osos: [
+    sentado('guia', ABAJO, [-66.95, 0.06, -43.5], 1.05, { pose: { baja: 0.75 }, manos: ['agarra', 'agarra'] }),
+    uno('camisita', ABAJO, [-59.9, 0.24, -44.7], -0.45, { pose: { brinca: 0.3, mece: 0.2 * sin(t * 3) }, manos: ['alas', 'alas'] }),
+    uno('chiquitin', ABAJO, [-61.9, -0.18, -41.2], -0.95, { pose: { baja: 0.5 }, manos: ['caja', 'caja'], da: [[1, cosa('cubetaTres')]] }),
+  ], cosas: [cosa('volcanDeArena', c, { con: [1] }), cosa('huellas', [0, 0, 0], { con: [[[-62.6, -0.3, -39.9, 0.4], [-63.2, -0.33, -39.5, 0.5], [-61.4, -0.25, -40.4, 0.3], [-60.6, -0.1, -41.4, 0.3], [-60.3, 0, -42.5, 0.2]]] })] }; },
   // 17:20. Suben al mirador a ver irse el sol. El chiquitín, a hombros; el de la camisita, por fin quieto.
   atardecer: (t) => ({ horas: ['tarde'], altitud: 0.3, p: [6.6, 60.6, 6], o: [8.6, 57.4, -18], fov: 32, osos: [
     sentado('guia', ARRIBA, [7.6, 54.5, -17.4], PI + 0.02, { pose: { ladea: 0.04 }, manos: ['sube', 'sube'] }),
