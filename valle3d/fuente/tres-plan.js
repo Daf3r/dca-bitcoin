@@ -256,7 +256,7 @@ export function donde(p, q, s) {
 }
 /** El chiquitín, a hombros de quien está en `G`; mientras se trepa o se baja, de un brinco por la espalda. `monta`: cuánto va ya montado. */
 export function aHombros(g, G, s, talla = 'arriba') {
-  const L = TALLA[talla].guia, e = L / TALLA.arriba.guia, atras = HOMBROS.atras * e, x = G.x - sin(G.ry) * atras, z = G.z - Math.cos(G.ry) * atras, y = G.y + HOMBROS.alto * L;
+  const L = TALLA[talla].guia, e = L / TALLA.arriba.guia, atras = HOMBROS.atras * e, x = G.x - sin(G.ry) * atras, z = G.z - Math.cos(G.ry) * atras, y = G.y + (HOMBROS.alto + (talla === 'abajo' ? 0.045 : 0)) * L; // en la playa se les mira de frente: un poco más arriba, para que se le vea la boca
   if (g.clase === 'monta') return { x, y, z, ry: G.ry, anda: 0, dist: 0, monta: 1 };
   const u = (s - g.t0) / (g.t1 - g.t0), w = g.vuelve ? 1 - u : u, v = tope((w - 0.36) / 0.64), [a, b, r] = g.de;
   return { x: mezcla(a, x, v), y: mezcla(g.piso ?? NIDO, y, v) + 4 * 1.5 * e * v * (1 - v), z: mezcla(b, z, v), ry: r, anda: 0, dist: 0, monta: paso(0.45, 0.95, v), vuela: paso(0, 0.25, v), prepara: sin(PI * tope(w / 0.4)) ** 2 };

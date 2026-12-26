@@ -83,6 +83,20 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
   const conTrompo = (f) => (t) => { const u = (((t + f) % 12) + 12) % 12, k = entre(0.4, 1.2, 1.5, 2.4, u), mira = entre(2.8, 3.6, 8.4, 9.2, u), b = u > 9.4 && u < 10.64; return { manos: [capas([V.junta, 1 - 0.4 * k]), capas([V.junta, 1 - k], [V.brindis, k])], baja: 0.25 * k + 0.6 * mira, prepara: 0.45 * mira, brinca: b ? ((u - 9.4) % 0.62) / 0.62 : 0, mece: 0.4 * sin(t * 1.5) * (1 - mira) }; };
   const laBanca = () => pieza('banca de la siesta', () => banca(SIESTA.largo), SIESTA.banca[0], PISO, SIESTA.banca[1]);
   let bailan = null, suPaquete = null;
+  const enLaSiesta = () => ({
+    fuera: ['maestra', 'globero', 'musico'],
+    // Los tres llegan antes: quien viene los rodea.
+    rodean: () => Object.entries(RATOS.siesta.estan).map(([q, [x, z]]) => [x, z, q === 'guia' ? 1.9 : 1.6]),
+    estan: { abuela: enSuBanca, cartero: conSuPaquete, osezno: [-33.1, 106, 0.05, conTrompo(0)], osezna: [-30.5, 107.6, -0.75, conTrompo(6)] },
+    saca: () => [laBanca(), bailan = pieza('trompos de los tres', trompos, SIESTA.trompos[0], PISO, SIESTA.trompos[1])],
+    lleva: () => [suPaquete = lleva('cartero', 'paquete de la siesta', 1, () => EN_MANO.caja('#c98d4b', '#fff1dc'), V.caja)],
+    // Mientras lo tiene el guía, o va de uno a otro, lo dibuja tres-utiles.js.
+    mueve(t) {
+      bailan?.userData.gira(t);
+      const c = seg(t) - (hoy().ratos?.siesta?.c0 ?? 0), q = (hoy().ratos?.siesta?.dura ?? 0) - c, { toma, deja } = RATOS.siesta.paquete;
+      if (suPaquete) { suPaquete.visible = c < toma || q < deja - 0.8; de.cartero.paquete = suPaquete; }
+    },
+  });
   return {
     reparten: () => { const s = sombra(); return { ...s, estan: { ...s.estan, cartero: enLaCalle, maestra: enSuPuerta } }; },
     comen: () => ({
@@ -97,20 +111,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
       },
       saca: servida,
     }),
-    siestaTres: () => ({
-      fuera: ['maestra', 'globero', 'musico'],
-      // Los tres llegan antes: quien viene los rodea.
-      rodean: () => Object.entries(RATOS.siesta.estan).map(([q, [x, z]]) => [x, z, q === 'guia' ? 1.9 : 1.6]),
-      estan: { abuela: enSuBanca, cartero: conSuPaquete, osezno: [-33.1, 106, 0.05, conTrompo(0)], osezna: [-30.5, 107.6, -0.75, conTrompo(6)] },
-      saca: () => [laBanca(), bailan = pieza('trompos de los tres', trompos, SIESTA.trompos[0], PISO, SIESTA.trompos[1])],
-      lleva: () => [suPaquete = lleva('cartero', 'paquete de la siesta', 1, () => EN_MANO.caja('#c98d4b', '#fff1dc'), V.caja)],
-      // Mientras lo tiene el guía, o va de uno a otro, lo dibuja tres-utiles.js.
-      mueve(t) {
-        bailan?.userData.gira(t);
-        const c = seg(t) - (hoy().ratos?.siesta?.c0 ?? 0), q = (hoy().ratos?.siesta?.dura ?? 0) - c, { toma, deja } = RATOS.siesta.paquete;
-        if (suPaquete) { suPaquete.visible = c < toma || q < deja - 0.8; de.cartero.paquete = suPaquete; }
-      },
-    }),
+    siestaTres: enLaSiesta,
     /**
      * La fiesta de una meta (de 6 a 24 segundos) cuando ellos andan entre las casas: nadie desaparece. Si reparten, el cartero y la maestra la celebran con ellos, cada uno donde está, y los demás hacen la rueda. Si comen, la
      * mesa se queda y el pueblo llega a los lados: así se les ve la cara a los tres.
@@ -118,6 +119,14 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     meta(cual) {
       const g = meta(cual), con = hoy().turno;
       if (con === 'reparten') return { ...g, estan: { ...g.estan, cartero: [...enLaCalle.slice(0, 3), festeja(0.4, null, true), enLaCalle[4]], maestra: [...enSuPuerta.slice(0, 3), festeja(0.2, enSuPuerta[3], true), enSuPuerta[4]] } };
+      // En la siesta cada quien se queda donde estaba, con lo suyo, y lo celebra ahí; los que dormían en su casa y la panadera llegan a los lados y al fondo.
+      if (con === 'siestaTres') {
+        const en = ([x, z, ry, hace], f, suyo) => [x, z, ry, festeja(f, suyo ? hace : null, suyo)];
+        return { ...g, rodean: enLaSiesta().rodean, estan: {
+          abuela: en(enSuBanca, 0.1, true), cartero: en(conSuPaquete, 0.4, true), osezno: [-33.1, 106, 0.05, festeja(0.5)], osezna: [-30.5, 107.6, -0.4, festeja(0.3)],
+          musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-29.2, 101.6, -0.05, festeja(0)], maestra: [-44.8, 103.6, 0.2, festeja(0.2)], globero: [-18.6, 105.4, -0.45, festeja(0.35)], pescador: [-33.2, 101.4, 0, g.estan.pescador[3]],
+        }, saca: () => [...g.saca(), laBanca()] };
+      }
       if (con !== 'comen') return g;
       const { pescador } = g.estan;
       return { ...g, estan: { cartero: [-40, 101, 0.3, festeja(0.4)], abuela: [-42.9, 102.3, 0.24, festeja(0.1)], osezna: [-39.9, 105.4, 0.2, festeja(0.3)], musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-27.75, 103.35, -0.3, festeja(0)], osezno: [-26, 106, -0.15, festeja(0.5)], maestra: [-24.5, 101.3, -0.2, festeja(0.2, null, true)], globero: [-21.4, 101.9, -0.35, festeja(0.35)], pescador }, saca: () => [...g.saca(), ...servida()] };
