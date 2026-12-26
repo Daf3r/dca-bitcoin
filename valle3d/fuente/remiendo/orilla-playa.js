@@ -30,8 +30,8 @@ export function orilla(m, v, { ATRAS, arena, aVia, orillaEn }) {
   const az = semilla(515);
   // El dobladillo: la orilla de atrás es la orilla de la tela, enrollada.
   const H = Array.from({ length: 44 }, (_, i) => { const x = mezcla(-93, -21, i / 43), z = ATRAS(x) + 2.6 + 0.5 * sin(x * 0.5); return [x, max(arena(x, z), AGUA + 0.1) + 0.12, z]; });
-  m.tubo(H, (t) => 0.3 + 0.07 * sin(t * 60), '#f6e7c4', { n: 7, tramos: 110 });
-  for (let i = 1; i < 43; i += 2) { const [x, y, z] = H[i]; m.tubo([[x - 0.5, y - 0.25, z + 1.3], [x - 0.15, y + 0.42, z + 0.5], [x + 0.15, y + 0.42, z - 0.4], [x + 0.5, y - 0.5, z - 1.3]], 0.17, i % 4 === 1 ? '#c79a5e' : '#b58650', { n: 6, tramos: 7 }); }
+  m.tubo(H, (t) => 0.3 + 0.07 * sin(t * 60), '#f6e7c4', { n: 6, tramos: 84 });
+  for (let i = 1; i < 43; i += 2) { const [x, y, z] = H[i]; m.tubo([[x - 0.5, y - 0.25, z + 1.3], [x - 0.15, y + 0.42, z + 0.5], [x + 0.15, y + 0.42, z - 0.4], [x + 0.5, y - 0.5, z - 1.3]], 0.17, i % 4 === 1 ? '#c79a5e' : '#b58650', { n: 5, tramos: 6 }); }
   for (let i = 0; i < 42; i++) { const [x, y, z] = H[floor(az() * 43)], l = 1.2 + az() * 2.6, d = (az() - 0.5) * 1.4; m.tubo([[x + d, y, z - 0.2], [x + d * 1.3, y - 0.3, z - l * 0.5], [x + d * 1.7, y - 0.55, z - l]], (t) => 0.09 * (1 - t * 0.7), ['#f6e7c4', '#e6cf9c', '#7ee8b8'][i % 3], { n: 4, tramos: 5 }); }
   // Las argollas: poste de hierro, aro y tres vueltas de cuerda, calzado con piedras.
   for (const [x, z] of ARGOLLAS) {

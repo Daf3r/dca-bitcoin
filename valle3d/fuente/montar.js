@@ -28,6 +28,7 @@ import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { enRueda } from './en-rueda.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
+import { alMedir } from './acomoda.js';
 import { aLaVista, encaja } from './encaja.js';
 import { engalana } from './engalana.js';
 import { esFranja, franja, marco } from './franjas.js';
@@ -69,7 +70,7 @@ import { circo, MIRADOR_CIRCO } from './circo.js';
 import { huerto, MIRADOR_HUERTO } from './huerto.js';
 import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
-import { calidad } from './osos.js';
+import { calidad, pielYLinea } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { enUna } from './una-pieza.js';
@@ -164,11 +165,19 @@ export async function montar(lienzo, op) {
   sinEspejo(pue, osos.grupo, gat.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   // (661) Un mapa que pesa más (AHORRA) quita del espejo del agua lo que desde el valle no se nota en él (`pesado`: vuelve al mirarlo desde la otra orilla,
   // donde sí se ve entero) y las sombras de lo menudo.
-  const pesado = [];
+  const pesado = [], alFondo = [];
   if (AHORRA) {
-    e.traverse((o) => { if (o.userData.pesa) pesado.push(o); });
-    for (const g of [via, tr, pla.grupo, lejanias[2], linternas, ref.malla, ...veg.children.flatMap((q) => (q.isGroup ? q.children.slice(0, -1) : []))]) g.traverse((o) => { if (o.layers.mask === 1) pesado.push(o); });
+    // Y la playa, la isla y lo que va pegado al suelo (`rasa`) no dan sombra mientras se mira la portada: desde ahí no se distingue (`mueve`).
+    for (const g of [pla.grupo, far.grupo]) g.traverse((o) => { if (o.castShadow) alFondo.push(o); });
+    e.traverse((o) => { if (o.userData.pesa) pesado.push(o); if (o.userData.rasa) alFondo.push(o); });
+    sinEspejo(...[4, 5].map((i) => veg.children[i].children[0])); // las franjas de más a la izquierda, detrás del pueblo
+    for (const g of [lejanias[2], ...veg.children.flatMap((q) => (q.isGroup ? q.children.slice(0, -1) : []))]) g.traverse((o) => { if (o.layers.mask !== 1) return; if (o.userData.seco) sinEspejo(o); else pesado.push(o); });
     sinEspejo(...pesado);
+    // Esto, desde ninguna de las dos orillas: el puente y la playa quedan detrás del pueblo, y lo del camino, en el agua, son manchas (664).
+    for (const g of [via, tr, pla.grupo, linternas, ref.malla]) g.traverse((o) => { if (o.layers.mask === 1) sinEspejo(o); });
+    // Y desde la otra orilla no se ven (`deLejos`) ni el contorno de quien va en las cabinas ni las matas de más a la derecha, detrás del bosque.
+    tel.traverse((o) => { if (o.material === pielYLinea()[1]) o.userData.fina = true; });
+    veg.children[1].children.at(-1).userData.fina = true;
     for (const o of [veg.children[1], linternas, via]) o.traverse((h) => { h.castShadow = false; });
   }
   const lago = agua(16, 16);
@@ -1222,6 +1231,11 @@ export async function montar(lienzo, op) {
     vis.ponLugar(as < 1.07);
     if (caminata) { midesCaminata(); if (caminata.t <= 0) paseaA(caminata.c0); } else if (paseo.d) { paseo.fijo = null; paseaA(centro()); }
     colocaMundos();
+    if (alMedir) {
+      const c = cam.clone(), v = portada(), q = new T.Vector3();
+      c.fov = v.fov; c.setViewOffset(an, al - pie, 0, 0, an, al); c.updateProjectionMatrix(); c.position.copy(v.p); c.lookAt(v.o); c.updateMatrixWorld();
+      alMedir({ an, al, abajo: Math.max(0, (op.margen?.()?.[0] ?? 0) - 34), en: (x, y, z) => { q.set(x, y, z).project(c); return [(q.x * 0.5 + 0.5) * an, (0.5 - q.y * 0.5) * al]; } });
+    }
     nitidez();
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
     cam.setViewOffset(an, al - pie, 0, 0, an, al);
@@ -1308,10 +1322,13 @@ export async function montar(lienzo, op) {
       ori.grupo.visible = enOrilla;
       far.refleja(!enOrilla);
       for (const o of pesado) o.layers[enOrilla ? 'enable' : 'disable'](0);
+      if (AHORRA) lag.children[0].layers[enOrilla ? 'disable' : 'enable'](0); // la obra del muelle, al revés: solo se refleja de este lado
       lluviaE.layers.set(enOrilla ? 1 : 0); // desde allá no se reflejan en el lago: con la acampada en Navidad se pasaba de 320 llamadas
       abarca(enOrilla ? 'orilla' : 'valle');
       alumbra();
     }
+    const enCasa = cual === 'portada' && tP >= 1 && !guia && !libre && !maq.dentro;
+    if (alFondo.length && !enOrilla && alFondo[0].castShadow === enCasa) for (const o of alFondo) o.castShadow = !enCasa;
     // «Tú» es uno solo: a medio vuelo deja de estar en la montaña y está en la orilla.
     const estaAlla = enOrilla && (cual === 'orilla' ? tP > 0.5 || saleDe === 'orilla' : tP < 0.5);
     if (lejos !== estaAlla || (lejos && revisa)) deLejos(estaAlla);

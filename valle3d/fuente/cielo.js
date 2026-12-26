@@ -3,7 +3,7 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { RUIDO, U } from './materiales.js';
-import { CUMULOS } from './mundo.js';
+import { AHORRA, CUMULOS } from './mundo.js';
 import { semilla } from './util.js';
 
 export const UC = {
@@ -105,7 +105,7 @@ export function nubes() {
       return [...p.toArray(), r, c.y, s, (t - 0.5) * 2, az()];
     }));
   });
-  const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, 4).deleteAttribute('uv').deleteAttribute('normal'));
+  const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, AHORRA ? 3 : 4).deleteAttribute('uv').deleteAttribute('normal'));
   g.index = b.index;
   g.setAttribute('position', b.attributes.position);
   g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(0, 4))), 4));

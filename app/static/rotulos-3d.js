@@ -67,9 +67,11 @@ export function rotulero(capa, elValle, mas = []) {
     const [x, y] = valle.proyecta('tu'), [ox, oy] = valle.proyecta('punto');
     return i ? i > 1 ? [[ox, oy + 17], i > 2 ? '-20%' : '-50%'] : [[2 * ox - x, y], '-100%'] : [[x, y], '0%'];
   }
+  /** Dónde va una cifra, `[x, y, corrida]`: en casi todos los mapas acaba en `x`; el que la quiera centrada o que empiece ahí lo dice (662). Y de qué a qué píxel llega. */
+  const deLado = (q) => q[2] ?? '-100%', tramo = (q, n) => { const x = q[0] + (n.offsetWidth * Number.parseInt(deLado(q), 10)) / 100; return [x, x + n.offsetWidth]; };
   function ladoTu() {
     const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos();
-    for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 4, y - n.offsetHeight / 2, x + 4, y + n.offsetHeight / 2]); }
+    for (const c of campos) { const q = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`), [x0, x1] = tramo(q, n); tapan.push([x0 - 4, q[1] - n.offsetHeight / 2, x1 + 4, q[1] + n.offsetHeight / 2]); }
     b.lado = Math.max(0, [0, 1, 2, 3].findIndex((i) => {
       const [[x, y], ax] = sitioTu(i), x0 = x + (w * Number.parseInt(ax, 10)) / 100;
       return x0 > 6 && x0 + w < W - 6 && !tapan.some(([a, c, d, e]) => x0 < d && x0 + w > a && y - h < e && y + h > c);
@@ -82,7 +84,7 @@ export function rotulero(capa, elValle, mas = []) {
     b.hidden = false;
     const w = b.offsetWidth, h = b.offsetHeight, [ox, oy] = valle.proyecta('punto'), k = valle.proyecta('tu')[0] - ox, aqui = host.getBoundingClientRect(), t = capa.querySelector('.v3-tu').getBoundingClientRect();
     const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [t.left - aqui.left - 4, t.top - aqui.top - 3, t.right - aqui.left + 4, t.bottom - aqui.top + 3]];
-    for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 6, y - n.offsetHeight / 2 - 3, x + k * 1.8, y + n.offsetHeight / 2 + 3]); }
+    for (const c of campos) { const q = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`), [x0, x1] = tramo(q, n); tapan.push([x0 - 6, q[1] - n.offsetHeight / 2 - 3, (q[2] ? x1 : q[0]) + k * (q[2] ? 0.3 : 1.8), q[1] + n.offsetHeight / 2 + 3]); }
     tapan.push(...valle.cajasOsos());
     b.lado = [1, -1].find((s) => {
       const [x, y] = valle.enAltitud(b.value, s * 2.1, 0.6), x0 = s > 0 ? x : x - w;
@@ -159,7 +161,7 @@ export function rotulero(capa, elValle, mas = []) {
     for (const b of capa.children) {
       if (mas.includes(b) || b.dataset.k === 'etapa') continue;
       if (b.dataset.k === 'tu') lleva(b, ...sitioTu(b.lado ?? 0));
-      else lleva(b, valle.proyecta(b.dataset.k), '-100%');
+      else { const q = valle.proyecta(b.dataset.k); lleva(b, q, deLado(q)); }
     }
     if (toca) botones();
     const etapa = capa.querySelector('.v3-etapa');

@@ -4,7 +4,7 @@ import { cortina, juntas } from './caidas.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { HILADO } from './lumbres.js';
 import { altura, largos } from './terreno.js';
-import { mezcla, Modelo, semilla } from './util.js';
+import { mezcla, Modelo, semilla, tope } from './util.js';
 
 // ── El otro mundo, que viene hacia acá, y los pedazos que faltan por coser. Se cose en camino.js y sale por `nubesPropias`. ──
 /** Dónde está y cuánto mide al pie y en la cumbre. A la derecha del rey, encima de la palma, visto de ancho y de pie. */
@@ -88,12 +88,26 @@ function pedazo(m, x, y, z, r, tapa, pena, s = 1, k = 1) {
 }
 /** Los cinco que faltan, ya cerca de la orilla. Cada uno deja caer su agua, y un hilo de luz lo trae. */
 const EN_CAMINO = [[-166, 21, -350, 25, 'selva', 1.25], [-118, 27, -430, 27, 'volcan', 1.1], [-66, 15, -335, 21, 'reino', 1.3], [-24, 33, -470, 23, 'nieve', 1.1], [150, 22, -330, 24, 'mar', 1.3]];
+/** Lo que baja cada uno, en metros. El panel del saldo mide lo mismo en cualquier pantalla y el paisaje no: con un tope fijo, en una más baja les tapaba la copa a la ceiba y
+ * la boca al volcán. Lo de cada pedazo baja entero, y su hilo, desde nada en la estaca hasta todo en la isla. */
+const uBajan = { value: [0, 0, 0, 0, 0] }, BAJA = { cabezaV: 'attribute vec2 aIsla; uniform float uBajan[5];', vertice: 'transformed.y -= uBajan[int(aIsla.x + .5)]*aIsla.y;' };
+/** De qué pedazo es cada vértice y cuánto lo sigue. `cortes`: dónde acaba cada uno, en vértices. */
+const deCual = (g, cortes) => { const p = g.attributes.position, A = new Float32Array(p.count * 2); let k = 0; for (let i = 0; i < p.count; i++) { while (i >= cortes[k]) k++; const [, , z, r] = EN_CAMINO[k], a = AMARRES[k][2], b = z + r * 0.8; A.set([k, tope((a - p.getZ(i)) / (a - b))], i * 2); } g.setAttribute('aIsla', new T.BufferAttribute(A, 2)); return g; };
+/** Lo más alto de cada uno, su base y lo ancho que es, sobre su sitio. */
+const ALTOS = [[32, -20, 33], [22, -24, 22], [36, -20, 24]];
+/** (montar.js: `mide`) `abajo`: hasta qué píxel llega el panel del saldo, y `derecha`, hasta cuál a lo ancho; `en`: un punto del mundo, en la portada. */
+export function bajaPedazos({ an, al, abajo, derecha, en }) {
+  ALTOS.forEach(([h, b, w], i) => {
+    const [x, y, z] = EN_CAMINO[i], [, arriba] = en(x, y + h, z), [, pie] = en(x, y + b, z), [izq] = en(x - w, y, z), m = (pie - arriba) / (h - b);
+    uBajan.value[i] = abajo > 0 && an >= 900 && izq < derecha ? Math.min(Math.max(0, abajo + 8 - arriba), Math.max(0, al * 0.66 - pie)) / m : 0;
+  });
+}
 /** Una copa de varias bolas aplastadas. */
 const copaDe = (m, x, y, z, r, C, az, n = 6) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + az(), u = i ? r * 0.62 : 0; m.pon(new T.IcosahedronGeometry(r * (i ? 0.52 + az() * 0.14 : 0.74), 1).scale(1, 0.72, 1), C, { x: x + Math.cos(a) * u, y: y + (i ? -r * 0.1 : r * 0.26), z: z + Math.sin(a) * u, ry: a }); } };
 /** Una torre redonda de castillo: almenas, techo con vuelo, bandera y ventanas. */
 const torreon = (m, l, x, y, z, q, h, P, Z, tope1 = true) => { m.cil(q, q * 1.12, h, [P, '#cdbf9f'], { x, y: y + h / 2, z, n: 14 }).cil(q * 1.24, q * 1.02, q * 0.55, P, { x, y: y + h + q * 0.2, z, n: 14 }); for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; m.caja(q * 0.4, q * 0.45, q * 0.4, P, { x: x + Math.cos(a) * q * 1.12, y: y + h + q * 0.68, z: z + Math.sin(a) * q * 1.12, ry: -a }); } if (tope1) m.torno([[q * 1.28, 0], [q * 1.02, q * 0.5], [q * 0.62, q * 1.5], [q * 0.26, q * 2.5], [0.02, q * 3.4]], Z, { x, y: y + h + q * 0.62, z, n: 14 }).cil(0.07, 0.07, q * 1.3, '#e9b95a', { x, y: y + h + q * 4.4, z, n: 5 }).caja(q * 0.9, q * 0.5, 0.06, '#e9b95a', { x: x + q * 0.48, y: y + h + q * 4.7, z }); for (let i = 0; i < Math.floor(h / 4); i++) l.bloque(q * 0.34, q * 0.62, 0.3, '#ffd489', { x: x + (i % 2 ? 0.3 : -0.3) * q, y: y + 2.6 + i * 3.8, z: z + q * 1.02, r: 0.1 }); };
 export function pedazosPorLlegar() {
-  const m = new Modelo(), l = new Modelo(), G = new T.Group(), aguas = [], az = semilla(77), PENA = ['#6d5a66', '#8d7a80', '#5b4c5b', '#a08c90', '#75636c'];
+  const m = new Modelo(), l = new Modelo(), G = new T.Group(), aguas = [], cm = [], cl = [], az = semilla(77), PENA = ['#6d5a66', '#8d7a80', '#5b4c5b', '#a08c90', '#75636c'];
   EN_CAMINO.forEach(([x, y, z, r, que, k], i) => {
     const T0 = { selva: ['#2f7d46', '#3b9150', '#256b3c'], volcan: ['#4a4048', '#584a50', '#3b343c'], reino: ['#7fa64a', '#8fb04c', '#6f9843'], nieve: ['#eef4fa', '#dbe7f2', '#ffffff'], mar: ['#f0dba4', '#e6cd90', '#f7e7bd'] }[que], Y = y + r * 0.05; pedazo(m, x, y, z, r, T0, PENA, i + 1, k);
     if (que === 'selva') {
@@ -116,13 +130,15 @@ export function pedazosPorLlegar() {
     const q = que === 'mar' ? 5 : 2.6, ax = x + (que === 'reino' ? 13 : que === 'volcan' ? -14 : que === 'mar' ? 6 : 9); aguas.push(cortina([ax, y + 0.5, z + r * 0.8], [ax, y - r * 1.5, z + r * 0.8 + 5], q, q * 1.5, 1, { hebras: false, espuma: false }));
     const o = [...AMARRES[i]]; if (!o[1]) { const y0 = altura(o[0], o[2]); o[1] = y0 + 3; m.cil(0.3, 0.46, 3.2, ['#33443f', '#5d6f69'], { x: o[0], y: y0 + 1.2, z: o[2], n: 8 }).pon(new T.TorusGeometry(0.6, 0.13, 6, 16), '#e9b95a', { x: o[0], y: o[1], z: o[2] }); } for (const f of [0, Math.PI]) { const n = 46, H = Array.from({ length: n + 1 }, (_, j) => { const t = j / n, c = (a, b, d) => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * d; return [c(x, mezcla(x, o[0], 0.5), o[0]) + Math.cos(t * 60 + f) * 0.3, c(y + 0.6, mezcla(y, o[1], 0.5) - 10, o[1]) + Math.sin(t * 60 + f) * 0.3, c(z + r * 0.86, mezcla(z, o[2], 0.5), o[2])]; }); l.tubo(H, 0.24, f ? '#b8ffd9' : '#3fe39a', { n: 4, tramos: 70 }); }
     for (let j = 0; j < 11; j++) { const t = 0.06 + az() * 0.55, s = 0.6 + az() ** 2 * 2.8; m.pon(new T.IcosahedronGeometry(s, 1).scale(1.2, 0.8, 1), [PENA[j % 5], '#c9b9b4'], { x: mezcla(x, o[0], t) + (az() - 0.5) * 22, y: mezcla(y, o[1], t) - 3 + (az() - 0.5) * 10, z: mezcla(z, o[2], t), ry: az() * 6 }); }
+    for (const [q, c] of [[m, cm], [l, cl]]) c.push(q.partes.reduce((a, g) => a + g.attributes.position.count, 0));
   });
-  G.add(new T.Mesh(m.geometria(), mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*vec3(.10,.17,.20)*uNoche;' })), new T.Mesh(l.geometria(), mate({}, { cabeza: `${RUIDO}\n${HILADO}`, brillo: 'outgoingLight = hilado(diffuseColor.rgb, vMundo.y*.13, vMundo.y)*(.80 + .5*uNoche);' })), new T.Mesh(juntas(aguas), deLejos())); return G;
+  const agua = juntas(aguas), porIsla = agua.attributes.position.count / EN_CAMINO.length;
+  G.add(new T.Mesh(deCual(m.geometria(), cm), mate({ uniforms: { uBajan } }, { ...BAJA, brillo: 'outgoingLight += diffuseColor.rgb*vec3(.10,.17,.20)*uNoche;' })), new T.Mesh(deCual(l.geometria(), cl), mate({ uniforms: { uBajan } }, { ...BAJA, cabeza: `${RUIDO}\n${HILADO}`, brillo: 'outgoingLight = hilado(diffuseColor.rgb, vMundo.y*.13, vMundo.y)*(.80 + .5*uNoche);' })), new T.Mesh(deCual(agua, EN_CAMINO.map((_, i) => porIsla * (i + 1))), deLejos())); for (const o of G.children) o.userData.seco = true; return G; // desde la otra orilla, su reflejo lo tapa el prado (montar.js)
 }
 /** Dónde se amarra cada hilo: tres en las argollas de la playa (remiendo-playa.js); los otros dos, en una estaca de la espalda. */
 const AMARRES = [[-88, 3.4, -57.6], [-70, 3.4, -63.4], [-49.5, 3.4, -60.6], [-6, 0, -52], [66, 0, -38]];
 /** El agua que cae al vacío: blanca arriba, y abajo se deshace. */
-const deLejos = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uTiempo: U.uTiempo, uNoche: U.uNoche, uHiloA: U.uHiloA, uHiloB: U.uHiloB, uHiloC: U.uHiloC }, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
+const deLejos = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uTiempo: U.uTiempo, uNoche: U.uNoche, uHiloA: U.uHiloA, uHiloB: U.uHiloB, uHiloC: U.uHiloC, uBajan }, vertexShader: `varying vec2 vU; ${BAJA.cabezaV} void main(){ vU = uv; vec3 transformed = position; ${BAJA.vertice} gl_Position = projectionMatrix*modelViewMatrix*vec4(transformed, 1.); }`,
   fragmentShader: `varying vec2 vU; uniform float uTiempo, uNoche; ${RUIDO}\n${HILADO} void main(){ float h = vU.y, r = ruido(vec2(vU.x*4.2, h*.30 - uTiempo*.5)); vec3 c = mix(vec3(.34,.74,.84), vec3(.97,1.,1.), smoothstep(.36, .62, r)); c *= mix(vec3(1.), vec3(.42,.54,.80), uNoche); gl_FragColor = vec4(c, smoothstep(1.02, .7, abs(vU.x))*smoothstep(26., 6., h)*.95);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

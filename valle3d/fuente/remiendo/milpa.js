@@ -1,9 +1,11 @@
 // (663) La milpa del mundo remendado es un retazo de tierra cosido al prado: el doblez, las puntadas y un botón en cada esquina. El maíz y el calendario son los de siempre.
 // Toma el lugar de ../milpa.js.
+import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as comun from '../milpa.js';
 import { BOTONES, boton } from './costurero.js';
 import { aqui, MILPA } from './milpa-plano.js';
+import { HUERTO } from './mundo.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo } from './util.js';
 
@@ -22,11 +24,22 @@ export function doblez(m, W, D, en, cada = 1.15) {
     boton(m, 0.55, BOTONES[[0, 1, 2, 4][i]], { x, y, z, rx: 0.12 });
   });
 }
+/** El huerto de la abuela va en otro retazo de tierra, cosido al lado: un paño que asoma alrededor de lo sembrado, con su doblez. */
+function retazoDelHuerto(m) {
+  const co = Math.cos(HUERTO.ry), se = Math.sin(HUERTO.ry), W = HUERTO.an / 2 + 0.85, D = HUERTO.al / 2 + 0.8, N = 16, en = (u, v, h = 0) => { const x = HUERTO.x + u * co + v * se, z = HUERTO.z - u * se + v * co; return [x, altura(x, z) + h, z]; };
+  const P = [], I = [];
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) P.push(...en((i / N) * 2 * W - W, (j / N) * 2 * D - D, 0.035));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+  m.pon(g, (_x, _y, _z, i) => ['#9a7148', '#a47b50', '#8f6741'][(i * 5 + (i >> 2)) % 3]);
+  doblez(m, W, D, en, 0.95);
+}
 let orla = null;
 export function tierra(etapa) {
   if (!orla) {
     const m = new Modelo();
     doblez(m, MILPA.an / 2 + 0.75, MILPA.al / 2 + 0.7, (u, v, h = 0) => { const [x, z] = aqui(u, v); return [x, altura(x, z) + h, z]; });
+    retazoDelHuerto(m);
     orla = m.geometria();
   }
   return mergeGeometries([comun.tierra(etapa), orla]);

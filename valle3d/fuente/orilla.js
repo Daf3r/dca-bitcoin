@@ -11,6 +11,7 @@ import { banderin, cartel } from './carteles.js';
 import { CAMPO, LUGARES } from './lago.js';
 import { FOCOS, luces, ponNavidad, senda as sendero } from './lugares.js';
 import { LAMPARAS, mate, NIEBLA, RUIDO, U } from './materiales.js';
+import { AHORRA } from './mundo.js';
 import { oso } from './osos.js';
 import { GRUESO, P } from './plantas.js';
 import { aguaViva, hojasMate } from './pueblo.js';
@@ -297,7 +298,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   }
   /** El suelo y su agua. Va por tiras, para no detener la pantalla. */
   function* tierra(q, O) {
-    const { p, w } = q, nx = Math.round((w / 0.16) * fino), nz = Math.round(((ZB - ZA) / 0.17) * fino), n1 = nx + 3, dx = w / nx, dz = (ZB - ZA) / nz, cols = Array.from({ length: n1 }, (_, i) => columna(q.x - w / 2 + (i - 1) * dx));
+    const { p, w } = q, fi = fino * (AHORRA && !ligero ? 0.8 : 1), nx = Math.round((w / 0.16) * fi), nz = Math.round(((ZB - ZA) / 0.17) * fi), n1 = nx + 3, dx = w / nx, dz = (ZB - ZA) / nz, cols = Array.from({ length: n1 }, (_, i) => columna(q.x - w / 2 + (i - 1) * dx));
     // En el borde, la columna es del lugar de al lado si su `x` ya cae en él: así las dos orillas coinciden.
     const A = new Float32Array(n1 * (nz + 3)), h = (i, j) => A[(j + 1) * n1 + i + 1];
     for (let j = -1; j <= nz + 1; j++) {
