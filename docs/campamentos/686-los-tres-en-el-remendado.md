@@ -57,6 +57,7 @@ Corriendo como en la app, el peor cuadro medido fue de 307 llamadas y 3.41 M. Co
 
 ## Qué se revisó
 - Cada rato al principio, en medio y al final, de cerca, por varios lados y desde la portada, a 1920 × 1080 y en teléfono, de día y de noche.
+- En tiras: [el telar](../pulido-visual/tres-hermanos/686-tira-el-telar.webp), [las capitas](../pulido-visual/tres-hermanos/686-tira-las-capitas.webp), [salen del bolsillo](../pulido-visual/tres-hermanos/686-tira-salen-del-bolsillo.webp) y [cruzan la calle](../pulido-visual/tres-hermanos/686-tira-cruzan-la-calle.webp).
 - `los_tres_hermanos` en los tres mapas, `plaza_sin_taparse`, `los_diez`, `nada_flota`, `la_subida` y `la_malla`.
 - Los diez vecinos de este mapa: en los ratos de afuera, ninguno pasa a menos de 17 m.
 
