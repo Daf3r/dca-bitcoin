@@ -1,0 +1,72 @@
+// La gente del mundo remendado, para verla sin tocar la app ni los otros mapas. Arma los vestidos `g-hoy` (el valle de siempre) y `g-reino` con ella dentro.
+//   node remendado-osos.mjs postales g-hoy tomas/remendado-osos.json /tmp/x     como `bocetos.mjs`: fotos del valle (`retratos`, los del estudio)
+//   node remendado-hoja.mjs hoja /tmp/rey.png rey inventor                      seis lados, el contorno en negro y a 90 px, cada quien en su renglón
+// Otra sesión que quiera a esta gente en su mapa: `import { conGente } from './remendado-osos.mjs'` y `V['mi-mapa'] = conGente(V['mi-mapa'])`.
+import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+const lee = (n) => readFileSync(new URL(`./montes/${n}.js`, import.meta.url), 'utf8');
+const cambia = (t, de, a) => { if (!t.includes(de)) throw new Error(`remendado: no encuentro «${de.slice(0, 90)}»`); return t.replace(de, () => a); };
+const pares = (l) => (t) => l.reduce((q, [de, a]) => cambia(q, de, a), t);
+
+/** Lo que el motor de los osos aprende para esta gente. Nadie más lo nota: sin esas opciones, cada oso sale igual que antes. */
+const OSOS = [
+  pares([
+    // Las orejas que salen de una capucha, de una melena o de un casco.
+    ["ala: [24.5, 95, -2, 8.6, 0.4] }", "ala: [24.5, 95, -2, 8.6, 0.4], capucha: [25.4, 97.4, -3, 9.4, 0.5], melena: [25, 95.5, -1, 9.2, 0.5], casco: [25, 97, -2, 8.8, 0.46] }"],
+    ["const [ox, oy, oz, or, giro] = {", "if (o.orejas === 'no') { (m.orejas ??= [])[l < 0 ? 0 : 1] = [20 * l, 88, 0]; m.hueso = CABEZA; if (!o.careta) m.sin(() => ovalo(m, 19.6 * l, 62, 5.2, 3.9, caraZ, 0.55, RUBOR)); continue; }\n    const [ox, oy, oz, or, giro] = {"],
+    // Con careta no hace falta lo que ella tapa.
+    ['if (!o.capucha) for (const [x, y, a, k, z] of', 'if (!o.capucha && !o.careta && !o.sinMechones) for (const [x, y, a, k, z] of'],
+    ['m.sin(() => ovalo(m, 19.6 * l, 62, 5.2, 3.9, caraZ, 0.55, RUBOR));\n    if (o.cejas', 'if (!o.careta) m.sin(() => ovalo(m, 19.6 * l, 62, 5.2, 3.9, caraZ, 0.55, RUBOR));\n    if (o.cejas'],
+    ["  m.pon(new T.SphereGeometry(1, 22, 14), HOCICO,", "  if (!o.careta) m.pon(new T.SphereGeometry(1, 22, 14), HOCICO,"],
+    ["  m.sin(() => {\n    m.pon(new T.SphereGeometry(1, 18, 12), NARIZ", "  if (!o.careta) m.sin(() => {\n    m.pon(new T.SphereGeometry(1, 18, 12), NARIZ"],
+    ["    if (o.ojos === 'felices') {", "    if (o.ojos === 'no') continue;\n    if (o.ojos === 'felices') {"],
+    // El guante: la patita entera, de su color y sin almohadillas.
+    ["  m.esfera(1, PELO, { y: 2.9 * gr, sx: 7.1 * gr", "  const PIEL_M = m.guante ?? PELO;\n  m.esfera(1, PIEL_M, { y: 2.9 * gr, sx: 7.1 * gr"],
+    ['(1 + 0.1 * Math.sin(Math.PI * u)), PELO, { n: 9, tramos: 5 });', '(1 + 0.1 * Math.sin(Math.PI * u)), PIEL_M, { n: 9, tramos: 5 });'],
+    ['2.6 * gr, PELO, { n: 9, tramos: 5 });\n  if (cierra < 0.6) m.sin(', '2.6 * gr, PIEL_M, { n: 9, tramos: 5 });\n  m.palma?.(gr, cierra);\n  if (cierra < 0.6 && !m.guante) m.sin('],
+    ["  mano(m, l, F, Y, Z, cierra, gr);\n  const giro", "  m.guante = o.guante; m.palma = o.enPalma;\n  mano(m, l, F, Y, Z, cierra, gr);\n  m.guante = m.palma = null;\n  const giro"],
+    // Las piezas de una armadura: rígidas, cada una con su hueso, como las de verdad. `p(u, perfil, color, 'brazo' | 'codo' | 'mano')`: a qué altura del brazo y su contorno.
+    ["  const corta = o.manga && largo < 0.5", "  o.placas?.((u, perfil, color, de = 'brazo', extra) => { const r = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), cur.getTangentAt(Math.min(1, u))), 'YXZ'), p = en(Math.min(1, u)), n = m.partes.length; m.en({ x: p[0], y: p[1], z: p[2], rx: r.x, ry: r.y, rz: r.z }, () => { m.torno(perfil.map(([a, b]) => [a > 0 ? piel(u) + a - 6 : 0, b]), color, { n: 26 }); extra?.(m, piel(u)); }); for (const g of m.partes.slice(n)) firmes.set(g, de === 'mano' ? (l < 0 ? MANO_I : MANO_D) : de === 'codo' ? HIJO[m.hueso] : m.hueso); }, l);\n  const corta = o.manga && largo < 0.5"],
+    // Un brazo que se estira lleva más vueltas y sus propios huesos (remendado-motor.js).
+    ['N = 14, boca = (u)', 'KE = o.elastico ? 40 : K, N = 14, boca = (u)'],
+    // Su hombro va con el cuerpo y su puño con la patita: si no, se estirarían con la manga. Y debajo no lleva pelo, que no se ve.
+    ["  anillos.set(m.partes.at(-1), 13);\n", "  anillos.set(m.partes.at(-1), 13);\n  if (o.elastico) m.partes.length = n0;\n  const firmes = new Map();\n"],
+    ["z: h.z, n: 14 });\n    if (o.puno) {", "z: h.z, n: 14 });\n    if (o.elastico) firmes.set(m.partes.at(-1), m.hueso);\n    if (o.puno) {"],
+    ["      anillos.set(m.partes.at(-1), 17);", "      anillos.set(m.partes.at(-1), 17);\n      if (o.elastico) firmes.set(m.partes.at(-1), l < 0 ? MANO_I : MANO_D);"],
+    ["    if (corta.includes(g)) continue;", "    if (corta.includes(g)) continue;\n    if (firmes.has(g)) { const w = g.attributes.hueso; for (let i = 0; i < w.count; i++) w.setX(i, firmes.get(g)); continue; }"],
+    ["{ n: N, tramos: K, tapas: false });\n    anillos.set(m.partes.at(-1), N + 1);", "{ n: N, tramos: KE, tapas: false });\n    anillos.set(m.partes.at(-1), N + 1);"],
+    ['w.setX(i, e >= 0.995 ? HIJO[B] : B + e);', 'w.setX(i, o.elastico ? (l < 0 ? 20 : 30) + 9.98 * u : e >= 0.995 ? HIJO[B] : B + e);'],
+    ['{ h, c, f: F, giro, fija: o.fija };', '{ h, c, f: F, giro, fija: o.fija, elastico: o.elastico };\n  if (o.elastico) m.demas = true;'],
+    ['const v = h.getX(i) % 100, a = Math.floor(v + 1e-4)', 'const v = h.getX(i) % 100;\n    if (v >= 20) { reparteDeMas(v, si, sw, i * 4); continue; }\n    const a = Math.floor(v + 1e-4)'],
+    ['{ brazos: m.brazos, orejas: m.orejas, sentado: m.sentado }', '{ brazos: m.brazos, orejas: m.orejas, sentado: m.sentado, demas: m.demas }'],
+    ['  const obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, PIEL)', '  if (art.demas) huesosDeMas(b, art, dy);\n  const obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, PIEL)'],
+    ["import { AGARRE, gestos } from './gestos.js';", "import { AGARRE, gestos } from './gestos.js';\nimport { huesosDeMas, reparteDeMas } from './gestos.js';"],
+    ['const SUELTOS = { globero:', 'const SUELTOS = { ...SUELTOS_R, globero:'],
+    ['const SENTADOS = new Set([', `${lee('remendado-gente')}\nconst SENTADOS = new Set([`],
+  ]),
+];
+const GESTOS = [
+  pares([
+    ['monta = 0 } = {}) => {', 'monta = 0, sienta = 0, viento = 0, alarga = null, vuela: flota = 0 } = {}) => {'],
+    ['      // En una sola pata: el peso se va a la otra.', "      if (sienta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * sienta, 0, 0.2 * l * sienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * sienta, 0, 0); }\n      if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }\n      // En una sola pata: el peso se va a la otra."],
+    ['      rodea(a.meta);\n      llega(a);', '      rodea(a.meta);\n      if (a.tiras) a.tiras.alarga(alarga && alarga.lado === (a.l < 0 ? 0 : 1) ? alarga : null, a, dy);\n      llega(a);\n      a.tiras?.sigue(a, E, W, dy);'],
+    ['  const [zurdo, diestro] = brazos;', '  const [zurdo, diestro] = brazos;\n  if (art.demas) for (const a of brazos) if (art.brazos[a.l < 0 ? 0 : 1].elastico) { a.giro0 = art.brazos[a.l < 0 ? 0 : 1].giro; a.tiras = brazoLargo(a, b, dy); }\n  const capa = art.demas ? capaQueCuelga(b) : null;'],
+    ['    ca.position.y = base[2].y + res * 0.35', '    capa?.(t + fase, { anda, viento, gira: cu.rotation.y, cae: sal });\n    ca.position.y = base[2].y + res * 0.35'],
+  ]),
+  (t) => `${t}\n${lee('remendado-motor')}`,
+];
+const COSAS = [(t) => cambia(t, 'export const UTILERIA = {', `${lee('remendado-cosas')}\nexport const UTILERIA = {\n  ...DEL_REMENDADO,`)];
+
+/** El mismo mapa, con esta gente dentro. */
+export const conGente = (V) => ({ ...V, 'osos.js': [...(V['osos.js'] ?? []), ...OSOS], 'gestos.js': [...(V['gestos.js'] ?? []), ...GESTOS], 'utileria.js': [...(V['utileria.js'] ?? []), ...COSAS] });
+/** Para esbuild: cambia el texto de la fuente al vuelo. */
+export const enchufe = (cambios) => ({ name: 'gente', setup(b) { b.onLoad({ filter: /valle3d\/fuente\/[^/]+\.js$/ }, async ({ path }) => { const l = cambios[path.split('/').at(-1)]; if (!l) return; let t = await readFile(path, 'utf8'); for (const f of l) t = typeof f === 'function' ? f(t) : cambia(t, f[0], f[1]); return { contents: t, loader: 'js' }; }); } });
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { VESTIDOS } = await import('./vestidos.mjs');
+  VESTIDOS['g-hoy'] = conGente(VESTIDOS.hoy ?? {});
+  VESTIDOS['g-reino'] = conGente(VESTIDOS['m-reino-b']);
+  await import('./bocetos.mjs');
+}
