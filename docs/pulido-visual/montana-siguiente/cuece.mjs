@@ -16,7 +16,7 @@ await build({ stdin: { contents: "export { refugios, rio } from './camino.js';",
   for (const c of l) { if (typeof c === 'function') { t = c(t); continue; } const [de, a, todos] = c; t = todos ? t.replaceAll(de, a) : t.replace(de, typeof a === 'string' && typeof de === 'string' ? () => a : a); }
   return { contents: t, loader: 'js' };
 }); } }] });
-let q = null, vecinos = []; globalThis.CUAJADO = ({ P, N, I }) => { q ??= { P: [...P], N: [...N], I: [...I] }; };
+const q = []; let vecinos = []; globalThis.CUAJADO = ({ P, N, I }, k = 0, h = 0.6) => { q[k] ??= { P: P.slice(), N: N.slice(), I: I.slice(), h }; };
 globalThis.VECINDAD = (l) => { vecinos = l.map(([g, c]) => ({ P: g.attributes.position.array, N: g.attributes.normal.array, C: g.attributes.color?.array, I: g.index.array, filo: new Set(c.index.array) })); };
 const v = await import(pathToFileURL(sale)); v.refugios(); v.rio(); await rm(sale);
 /** Se simplifica por la forma y el color, sin mirar normales: la luz de la peña la da la cara, y a un vecino de cuarenta puntos de alto no se le nota. */
@@ -32,5 +32,5 @@ function guarda({ P, N, C, I: ix, filo }, eps, fino) {
   const b = Buffer.concat([Buffer.from(new Uint32Array([O.length, I.length, C ? 1 + borde : 0, fino]).buffer), Buffer.from(B)]);
   console.log(`${n}: ${Math.round(ix.length / 3)} triángulos → ${I.length / 3}; ${O.length} puntos; ${(b.length / 1024).toFixed(0)} KB, ${(gzipSync(b).length / 1024).toFixed(0)} KB comprimido`); return b.toString('base64');
 }
-const l = [guarda(q, Number(aparta), 128), ...vecinos.map((x) => guarda(x, Number(gente), 8))];
+const l = [...q.map((x) => guarda(x, Number(aparta) * Math.min(1, x.h / q[0].h), 128)), ...vecinos.map((x) => guarda(x, Number(gente), 8))];
 await writeFile(new URL(`./montes/${n}.cocido`, import.meta.url), `${huellaDe(n)}\n${l.join(' ')}`);

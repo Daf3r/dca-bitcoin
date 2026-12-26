@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { CONTORNOS } from './contornos.mjs';
 import { orillaDelPuerto } from './puerto-orilla.mjs';
 import { ceibas } from './ceiba.mjs';
+import { remiendos } from './remiendo.mjs';
 import { volcanes } from './volcan.mjs';
 
 /** Los guiones y los sitios de los vecinos tal como quedaron en la app con el lote 20: se leen de su commit, porque esta rama guarda el valle de antes, sobre el que se cosen los bocetos. */
@@ -515,6 +516,7 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
       ...(k === 'a' ? [...IZADA, ['  repisa(c, 5.7, 3.9);\n', ''], ['  repisa(t, 3.7, 2.7);\n', ''], (t) => cambia(t, "import { SUYO } from './terreno.js';", "import { SUYO } from './terreno.js';\nimport { estatuaLigera, pielYLinea } from './osos.js';\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';")] : [])],
     'lejania.js': [conNubes[0], [/G\.add\(im, segunda\(\)\);/, 'G.add(im); G.add(nubesPropias()); void segunda;'], ...MAR] });
   volcanes(V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
+  remiendos(V, { con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, MAR, CUMULOS });
   ceibas(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
   // ── El pueblo de abajo. «a»: el de hoy, con detalles del reino. «b»: vestido entero. Nadie se muda y no falta ningún lugar. ──
   const VALLE = readFileSync(new URL('./montes/reino-valle.js', import.meta.url), 'utf8'), [DETALLES, ENTERO] = VALLE.split('/*VESTIDO*/\n');
