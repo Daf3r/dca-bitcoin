@@ -266,5 +266,15 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [662-el-pueblo-remendado.md](campamentos/662-el-pueblo-remendado.md): **el pueblo del mundo remendado**: una casa de cada mundo en la misma planta, los siete pisos de la plaza, su cámara, y por qué la máscara cuenta como una cara para los letreros.
 - [663-los-lugares-remendados.md](campamentos/663-los-lugares-remendados.md): **los once lugares y la montaña que ya viene hecha**: milpa, laguna, playa y cueva cosidas; qué se cocina y con cuánta holgura; cómo lo sembrado junto al río deja de flotar (`posa.js`); y dónde va cada letrero cuando el camino es un puente.
 - [664-la-orilla-remendada.md](campamentos/664-la-orilla-remendada.md): **la orilla del mundo remendado**: los ocho lugares, el arco de arenisca, un árbol de cada mundo, la luz propia de noche y las sombras que vuelven al salir.
+- [670-los-tres-hermanos.md](campamentos/670-los-tres-hermanos.md): **los tres osos de la cumbre andan por el valle**, con `?hermanos=1`: su día hora por hora, de qué archivo es cada cosa y cómo se mira.
+- [671-de-pie-y-de-dos-tallas.md](campamentos/671-de-pie-y-de-dos-tallas.md): sus cuerpos de pie, las dos tallas, los gestos `sienta` y `patalea`, y el abrigo de Navidad.
+- [672-el-atajo-y-los-caminos.md](campamentos/672-el-atajo-y-los-caminos.md): **por dónde bajan y suben**: la trampilla, la bodega y la puerta del mar; cómo rodean a «Tú» y al circo.
+- [673-saludan-a-tu.md](campamentos/673-saludan-a-tu.md): saludan a «Tú» en el camino, qué hacen si entra una compra y lo pendiente con la tele.
+- [674-quien-manda.md](campamentos/674-quien-manda.md): **qué pasa con ellos en una fiesta**, una meta cruzada, Semana Santa, las Gemínidas o con lluvia.
+- [675-con-los-vecinos.md](campamentos/675-con-los-vecinos.md): el muelle, la escuela, las cartas y la comida en la plaza.
+- [676-la-noche-de-los-tres.md](campamentos/676-la-noche-de-los-tres.md): los descansos en la manta, el cuento, cómo se duermen y cómo se despiertan.
+- [677-la-siesta-de-los-tres.md](campamentos/677-la-siesta-de-los-tres.md): la siesta con la abuela, los trompos y el paquete del cartero.
+- [678-buscan-al-gato.md](campamentos/678-buscan-al-gato.md): buscan al gato, que está encima del mural.
+- [679-el-atardecer.md](campamentos/679-el-atardecer.md): el atardecer en la playa de atrás, y **qué se revisó en todo el lote**.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).
