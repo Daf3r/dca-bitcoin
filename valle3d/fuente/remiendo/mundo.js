@@ -19,7 +19,16 @@ export const acomodaRotulo = (k, q, an, en) => {
 };
 /** La máscara y los tres: ahí no va la cifra de la próxima etapa. */
 export const NO_TAPA = Array.from({ length: 120 }, (_, i) => [12 + (i % 12) * 2, 39 + Math.floor(i / 12) * 1.6, 8]);
-export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], junto: [1.5, 2, 2.5, 3.1], aire: 1.42, cae: (d) => Math.max(0, d - 0.35) * 6, sobre: [] };
+export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], junto: [1.5, 2, 2.5, 3.1], aire: 1.42, cae: (d) => Math.max(0, d - 0.35) * 6,
+  // (663) Desde los 72 m el camino va sobre la tela o un puente: cada letrero tiene ahí su sitio. Que pise firme, se vea entero y no tape a nadie lo comprueba tests/la_subida.mjs.
+  cuida: true, raiz: 0.3, // la pata llega solo hasta lo que pisa: por debajo de una pasarela se vería colgando
+  sobre: [
+    [71.2, -3.3, -0.91], [77.5, 1.6, 0.22], [83.1, 1.5, 0.25], [85.9, -1.6, 0.11], [90.1, 1.7, 0.13], [92.9, -2.1, -1.08], [99.9, -1.8, -0.34], [104.8, 3.3, 0.51], [107.6, -2.8, 0.14],
+    [123.7, -2.8, 0.01], [133.5, -3.3, -0.13], [138.1, -1.45, 0.12], [150, -1.5, 0.24], [158.4, -1.8, 0.09], [167.1, -2.8, 0.19], [170.3, -2.8, -0.13], [174.8, -1.5, 0.29], [184.3, -1.7, 0.03], [187.1, 1.5, 0.12], [198.3, -1.5, 0.24],
+    [201.8, 1.6, -0.12], [208.8, 1.5, 0.09], [213.7, -1.8, -0.01], [251.1, -1.9, -0.17], [257.4, -1.45, 0.12], [265.5, -1.4, 0.11], [271.4, -1.4, 0.11], [277, -2.4, 0.78], [280.2, 1.5, 0.12], [286.5, -1.6, 0.3], [293.8, 1.9, -0.26], [306.5, 2.1, 0.02], [312.4, 1.5, -0.23], [315.6, -1.9, 0],
+    [319.4, -1.5, 0.13], [322.9, -1.5, -0.26],
+  ],
+};
 export const FAROLITO = 1.12, PATAS_CUELGAN = true;
 /** Los tres están abajo de la capucha: se miran desde el frente, con la bandera arriba y la máscara al lado. */
 /** El rey pesa: del espejo del agua se quita lo que apenas se nota en él. */

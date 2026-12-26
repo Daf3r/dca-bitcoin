@@ -21,6 +21,8 @@ Todas caben en la misma planta, con la puerta, el alero y el vecino donde estaba
 - **El túnel del tren** es un aro de luz: entra en un mundo y sale en otro (`tunel.js`).
 - **La ciudad de la falda** no se mete en la calle ni en la vuelta del globo: bajo su canasta, ninguna torre pasa de 13.4 m.
 
+- **Lo que se escoge en «Tu casa» se ve también aquí**: los tres tejados (azul el de siempre, café y pino) y las cuatro paredes salen distintos. Se miró en foto; la prueba para todos los mapas la trae el lote 20.
+
 ## La cámara de la plaza
 Es nueva (`mundo.js: VISTAS`), y se corrió 2.7 m a la izquierda: en la misa, la maestra le tapaba más de media cara al osezno durante toda la escena. Con esa, `plaza_sin_taparse` pasa a toda hora y en diciembre.
 

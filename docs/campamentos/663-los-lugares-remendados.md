@@ -31,6 +31,16 @@ Junto al río, la malla del suelo corta la curva de la orilla y queda hasta medi
 
 El gato tiene aquí sus propios sitios en el tejado, la estación, la barca y la cabaña (`mundo.js: GATO`).
 
+## Los letreros de las etapas
+![Letreros junto al camino](../pulido-visual/663/letreros.webp)
+
+Desde los 72 m el camino va sobre la tela o un puente, y ahí la app solo pone un letrero en los sitios de una lista (`mundo.js: LETREROS.sobre`), que en este mapa estaba vacía: de 100k en adelante no salía ninguno, y al recorrerlos la cámara se iba bajo tierra. Ahora tiene treinta y seis sitios, buscados con los mismos rayos de la prueba.
+- `raiz`: la pata llega solo hasta lo que pisa, y el letrero que está brotando tampoco asoma por debajo de la pasarela.
+- `cuida`: ninguno queda delante de «Tú» ni a su espalda, y van en el orden de sus etapas.
+
+El valle y el reino no llevan ninguna de las dos: sus letreros siguen exactamente donde estaban, con doce saldos distintos.
+
 ## Cómo se comprueba
+- `MUNDO=remiendo node tests/la_subida.mjs`: cada sitio pisa firme, se ve entero y no tapa a nadie, y ningún metro del camino se queda sin uno cerca. `MUNDO=remiendo PARTE=andan node tests/valle_3d.mjs`: con veintiocho etapas, ninguno pegado a otro.
 - `tests/nada_flota.mjs` mide los tres mapas: el gato, las piezas en el aire, los árboles metidos en una pared y que armarlo dos veces dé lo mismo.
 - `tests/sombras_vuelven.mjs`: al salir de la orilla o de la playa, las sombras quedan como estaban, también si se vuelve a medio viaje. En los tres mapas.
