@@ -126,11 +126,12 @@
   // ambiental o a la tele; con `?mundo=valle` se vuelve. Cada mapa es otro archivo y solo se baja el que toca.
   const MAPAS = { reino: { valle: 'valle-3d-reino', mallas: '/reino.bin' } };
   const mapa = (() => {
-    const pedido = new URLSearchParams(location.search).get('mundo');
+    let cual = new URLSearchParams(location.search).get('mundo');
     try {
-      if (pedido) sessionStorage.setItem('libro.mundo', pedido);
-      return MAPAS[pedido ?? sessionStorage.getItem('libro.mundo')];
-    } catch { return MAPAS[pedido]; }
+      if (cual) sessionStorage.setItem('libro.mundo', cual);
+      cual ??= sessionStorage.getItem('libro.mundo');
+    } catch { /* sin memoria, lo que diga la dirección */ }
+    return Object.hasOwn(MAPAS, cual ?? '') ? MAPAS[cual] : undefined;
   })();
   /** El módulo del valle en 3D (`montar`), con la versión de quien lo pide. @param {string} de su `import.meta.url` */
   function moduloDelValle(de) {

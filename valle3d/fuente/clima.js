@@ -177,7 +177,7 @@ export function clima() {
     U.uLluvia.value = hoy.lluvia; U.uMojado.value = Math.max(hoy.lluvia, hoy.charcos * 0.55); U.uViento.value = hoy.viento; U.uMar.value = hoy.mar; U.uNeblina.value = hoy.neblina; UC.uGris.value = hoy.gris;
     for (const k of ['charcos', 'arco', 'doble']) u[k].value = hoy[k];
     // Los tejados siguen goteando mientras quedan charcos, cada vez menos.
-    u.gotea.value = Math.max(hoy.lluvia, hoy.charcos * 0.6); go.visible = u.gotea.value > 0.02;
+    u.gotea.value = Math.max(hoy.lluvia, hoy.charcos * 0.6); go.visible = u.gotea.value > 0.02; if (go.visible) go.cuelga();
     fr.userData.va(hoy.frente, hoy.cortina);
     u.vapor.value = hoy.vapor; va.visible = hoy.vapor > 0.01;
     llueve.visible = hoy.lluvia > 0.01; ch.visible = hoy.charcos > 0.01; arco.visible = hoy.arco > 0.01; hj.visible = hoy.viento > 0.1;

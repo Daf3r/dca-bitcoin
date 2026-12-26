@@ -162,6 +162,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       remata: f.remata,
     }),
     recalentado: (_d, f = pasaFuente('abuela', 'panadera', 'cartero')) => ({
+      aparta: { globero: [-39.4, 100.0] },
       estan: { abuela: [-36.7, 103.0, 0.1, f.con('abuela', brinda(0.5))], panadera: [-34.6, 102.8, 0.02, f.con('panadera', brinda(0.2))], cartero: [-32.5, 102.9, -0.08, f.con('cartero', brinda(0))], pescador: [-29.2, 104.7, -0.85, brinda(0.6)] },
       saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1]), f.fuente],
       lleva: () => [...copas('abuela', 'panadera', 'cartero', 'pescador'), ...f.manos],
@@ -189,9 +190,10 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       lleva: () => [chispa('osezno'), chispa('pescador')],
     }),
     tamales: () => ({
+      aparta: { globero: [-28.0, 102.2] },
       estan: {
         abuela: [-37.6, 103.4, 0.85, (t) => ({ manos: [null, [V.vaso, V.vara, 0.5 + 0.5 * Math.sin(t * 1.4)]], baja: 0.35 })], panadera: [-33.5, 103.4, -0.8, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t * 1.2), baja: 0.2 * Math.max(0, Math.sin(t * 0.6)) })],
-        cartero: [-29.4, 103.0, -0.5, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t) })],
+        cartero: [-30.8, 103.2, -0.5, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t) })],
       },
       saca: () => [pieza('olla', olla, -35.6, PISO, 104.6)],
       lleva: () => [lleva('cartero', 'caja', 1, () => EN_MANO.caja(ROJO, ORO), V.caja), lleva('panadera', 'caja', 1, () => EN_MANO.caja('#4f9a56', '#d9c27a'), V.caja)],
@@ -202,10 +204,12 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       lleva: () => [lleva('maestra', 'caja', 1, () => EN_MANO.caja(AZUL, '#fff1dc'), V.caja)],
     }),
     limpia: () => ({
+      aparta: { globero: [-32.4, 102.6] },
       estan: { panadera: [-35.4, 103.6, 0.35, barre], cartero: [-29.4, 106.4, -0.4, barre] },
       lleva: () => [lleva('panadera', 'escoba', 1, EN_MANO.escoba, V.escobaA), lleva('cartero', 'escoba', 1, EN_MANO.escoba, V.escobaA)],
     }),
     estrena: () => ({
+      aparta: { globero: [-41.2, 106.4] },
       estan: {
         osezna: [-36.8, 103.8, 0.95, (t) => pasa(t, 0)], osezno: [-29.6, 104.2, -0.95, (t) => pasa(t, 1)],
         abuela: [-39.4, 99.8, 0.35, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t) })], cartero: [-29.4, 100.4, -0.3, brinda(0)],
@@ -260,9 +264,13 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const guion = k ? GUION[k](dato) : { estan: {} }, todo = [...new Set([...(guion.saca?.() ?? []), ...decorado(k, pieza), ...(guion.lleva?.() ?? [])])];
     return { guion, nace: null, cosas: todo.filter((o) => !dueno(o)), manos: todo.filter(dueno) };
   }
+  /** (655) Mientras está el portal, el de los globos se corre a la izquierda: desde la portada, el techo de palma le tapaba el cuerpo. Si ahí lo tapa otro, el guion
+   * dice en `aparta` adónde se corre ese rato: sigue con lo suyo, en otro sitio. */
+  const EN_NAVIDAD = { globero: new T.Vector3(-28.8, PISO, 101.2) };
   /** El papel de alguien en ese momento: `hace` lo deja en su sitio y dice qué hace. Nulo si ese rato no está. */
   function papel(s, esc) {
-    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube } = e?.[4] ?? {}, p = !e || casa ? s.casa?.p : null;
+    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube } = e?.[4] ?? {}, lado = esc.guion.aparta?.[s.quien];
+    const p = e && !casa ? null : lado ? new T.Vector3(lado[0], PISO, lado[1]) : (enNavidad && EN_NAVIDAD[s.quien]) || s.casa?.p;
     if ((!e && !s.casa) || esc.guion.fuera?.includes(s.quien)) return null;
     // Quien lleva `casa` hace lo de siempre con algo más encima; `y`, a qué altura pisa; `ancho`, metros de más para quien abre los brazos; `suyo`, que no suelta lo que lleva siempre; `sube`, el
     // pie de la escalera por la que llega a su puesto y se baja de él (540).
@@ -657,8 +665,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     /** El momento que toca. Con la página abierta, cada quien va andando de lo que hacía a lo que le toca. */
     pon(turno, deUna, con = '', navidad = false) {
       const k = GUION[turno] ? turno : MOMENTO[turno] ?? '';
+      const mueve = navidad !== enNavidad && !k && !puesto; // de un día al otro, con la plaza vacía o recién abierta
       enNavidad = navidad;
-      if (k === puesto && con === dato) return;
+      if (k === puesto && con === dato && !mueve) return;
       dato = con;
       if (deUna || (!k && !puesto)) coloca(k);
       else {

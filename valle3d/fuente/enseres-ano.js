@@ -305,7 +305,7 @@ export function banderines(tonos, tiras, { picado = false, corazon = false } = {
 /** Dónde cuelgan: de farol a farol, por encima de la gente, y dos que cruzan la plaza hacia delante. */
 const Y = PISO + 4.55;
 export const TIRAS = [
-  [[-55.6, Y, 107.5], [-47.6, Y, 95.6], 0.55], [[-47.6, Y, 95.6], [-36.9, Y, 95.7], 0.5], [[-36.9, Y, 95.7], [-29.1, Y, 95.6], 0.45], [[-29.1, Y, 95.6], [-22.4, Y, 97.3], 0.4], [[-22.4, Y, 97.3], [-19.2, Y, 105.4], 0.45],
+  [[-58.4, Y, 107.5], [-47.6, Y, 95.6], 0.55], [[-47.6, Y, 95.6], [-36.9, Y, 95.7], 0.5], [[-36.9, Y, 95.7], [-29.1, Y, 95.6], 0.45], [[-29.1, Y, 95.6], [-22.4, Y, 97.3], 0.4], [[-22.4, Y, 97.3], [-19.2, Y, 105.4], 0.45],
 ];
 
 /** La piscucha: rombo de papel de dos colores, con su cola de lacitos. */

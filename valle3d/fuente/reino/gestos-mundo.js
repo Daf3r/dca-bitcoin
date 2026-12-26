@@ -3,6 +3,8 @@ import { PARADAS } from './terreno.js';
 import { paso } from './util.js';
 
 const { sin, PI } = Math;
+/** Cuánto inclina la regadera, de 0 a 1: el agua sale con esto (gente.js). */
+export const riega = (t) => { const u = (((t - 3) % 17) + 17) % 17; return paso(1, 2, u) * (1 - paso(5, 6, u)); };
 /** Quien guarda la puerta alza el farol y recorre el camino con la mirada; quien hierra sopesa el martillo; quien ordena los libros se asoma a la pila, y quien cuida
  * el árbol riega y luego lo mira. */
 export const oficiosMundo = ({ cada, mueve, inclina, zurdo, diestro, su, casa }) => ({
@@ -24,14 +26,15 @@ export const oficiosMundo = ({ cada, mueve, inclina, zurdo, diestro, su, casa })
     return [g * k * 0.24, 0, g * k * 0.1 * sin(u * 1.6)];
   },
   jardinera(t, k) {
-    const [g, u] = cada(t, 17, 3, 5, 0.9), [m] = cada(t, 17, 9.4, 4.6, 0.9), a = g * k, b = m * k;
-    mueve(diestro, -a * 7, a * 9, a * 10);
-    inclina(diestro, a * (0.5 + 0.07 * sin(u * 3)));
+    // La acerca a la maceta y, ya encima, la inclina; al acabar la endereza antes de bajarla, y levanta la vista al árbol.
+    const [g, u] = cada(t, 17, 3, 7, 1.2), [m] = cada(t, 17, 11.6, 4.2, 0.9), a = g * k, b = m * k, v = riega(t) * k;
+    mueve(diestro, -a * 3, a * 8, a * 15);
+    inclina(diestro, v * (0.72 + 0.03 * sin(u * 2.6)));
     mueve(zurdo, a * 3, a * 2, a * 3);
-    return [a * 0.2 - b * 0.3, a * 0.16 - b * 0.55, b * 0.06];
+    return [a * 0.16 + v * 0.08 - b * 0.3, a * 0.34 - b * 0.8, a * 0.05 + b * 0.06];
   },
 });
-export const sueltosMundo = (mano) => ({ guarda: [mano, [33, 42, 18]], herrera: [mano, [32, 44, 18]], jardinera: [mano, [37, 25.4, 13]] });
+export const sueltosMundo = (mano) => ({ guarda: [mano, [33, 42, 18]], herrera: [mano, [32, 44, 18]], jardinera: [mano, [36, 36.4, 14]] });
 
 /** Cada 13 segundos, como saluda siempre. */
 const VUELTA = 13, pasa = (t, desde, dura) => { const u = (((t - desde) % VUELTA) + VUELTA) % VUELTA; return paso(0, 0.8, u) * (1 - paso(dura - 0.8, dura, u)); };

@@ -181,7 +181,7 @@ const vado = {
     // Las cinco piedras del paso, planas y con musgo; en el centro de cada una, una lucecita.
     for (let i = 0; i < 5; i++) { const x = -2.28 + i * 1.14, z = c.senda(x) + (i % 2 ? 0.24 : -0.2), r = 0.56 + (i % 2) * 0.07; m.torno([[0, -0.9], [r * 0.9, -0.9], [r * 1.06, -0.12], [r, 0.06], [r * 0.82, 0.13], [0, 0.15]], ['#7d868c', '#cfd0c3'], { x, z, ry: i, sz: 0.92, n: 11 }); m.torno([[r * 1.0, 0.02], [r * 0.94, 0.09], [r * 0.72, 0.145]], '#7faf5a', { x, z, ry: i * 2, sz: 0.92, n: 11 }); v.cil(0.2, 0.2, 0.03, '#ffb84a', { x, y: 0.155, z, n: 14 }); m.pon(new T.TorusGeometry(0.21, 0.035, 6, 18), '#6d767c', { x, y: 0.155, z, rx: PI / 2 }); }
     c.hal(-1.6, 0.4, 8.6, 1.3); c.hal(1.6, 0.4, 8.6, 1.3); c.lamp(0, 1.4, 9.4, 4.6); c.lamp(0, 1.6, -1.4, 4.4);
-    c.animal('rana', 3.0, 5.9, { alto: 0.95, ry: -0.5, y: c.y(3.0, 5.9) }); c.animal('rana', -3.1, 1.5, { alto: 0.8, ry: 0.6, y: 0.55 });
+    c.animal('rana', 3.0, 5.9, { alto: 0.95, ry: -0.5, y: c.y(3.0, 5.9) }); c.animal('rana', -3.12, 1.5, { alto: 0.8, ry: 0.6, y: 1.06 }); // encima de su piedra
     // Quien cruza por el agua, y quien lo espera al otro lado.
     c.oso('osezna', 1.7, 1.2, { y: -0.62, alto: 1.95, ry: -0.35, guarda: true, pose: { saluda: 1, brazo: 0 }, t: 1.6 }); c.oso('globero', 4.4, 5.2, { alto: 2.45, ry: -0.6, guarda: true, t: 2.4 });
   },

@@ -28,7 +28,7 @@ try {
   await foto('reino-390');
   assert.deepEqual(await abre('/'), REINO, 'sigue en el reino al volver a entrar');
   assert.deepEqual(await abre('/?mundo=valle'), VALLE, 'y se vuelve al de siempre');
-  assert.deepEqual(await abre('/?mundo=otro'), VALLE, 'uno que no existe es el de siempre');
+  for (const raro of ['otro', 'constructor', '__proto__']) assert.deepEqual(await abre(`/?mundo=${raro}`), VALLE, `«${raro}» no es un mapa: el de siempre`);
   // La peña no llega: ni valle a medias ni app rota.
   await p.route('**/reino.bin*', (r) => r.fulfill({ status: 503, body: '' }));
   await p.goto(`${s.url}/?mundo=reino`);
@@ -37,5 +37,17 @@ try {
   assert.equal(queda.dibujo, 'visible', 'queda el dibujo');
   assert.equal(queda.lienzo, 0, 'sin un lienzo vacío encima');
   await cerrar();
+  // Con «Esenciales» y «Ninguno» no hay 3D: aunque se pida el reino, se ve el dibujo entero y no se baja nada suyo.
+  for (const efectos of ['esenciales', 'ninguno']) {
+    const q = await pagina(b, s.url, { width: 390, height: 844, hora: 10, efectos }), baja = /** @type {string[]} */ ([]);
+    q.p.on('request', (r) => { if (/\/(valle-3d|reino\.bin)/.test(r.url())) baja.push(r.url()); });
+    await q.p.goto(`${s.url}/?mundo=reino`);
+    await q.p.waitForSelector('html:not([data-espera3d]):not([data-tresd])', { state: 'attached' });
+    await q.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats')?.innerText ?? ''));
+    assert.equal(await q.p.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('#montana > :first-child'))).visibility), 'visible', `${efectos}: el dibujo`);
+    assert.deepEqual(baja, [], `${efectos}: ni un byte del valle en 3D`);
+    await q.foto(`reino-${efectos}`);
+    await q.cerrar();
+  }
   console.log('Los mapas: cada uno se baja solo cuando toca, sigue al recargar, y sin la peña queda el dibujo.');
 } finally { await b.close(); s.parar(); }

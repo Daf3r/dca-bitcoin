@@ -7,8 +7,8 @@ import { mezcla } from './util.js';
 export const prepara = async () => {};
 /** El teleférico: dónde queda su estación de arriba. */
 export const CABLE_ARRIBA = [39.2, 31.6];
-/** Cuánto levantan el cable sus dos torres. */
-export const TORRES_ALTO = [7.7, 9.2];
+/** Sus torres: cuánto del recorrido (0 abajo, 1 arriba) y cuánto levantan el cable. */
+export const POSTES = [[0.41, 7.7], [0.73, 9.2]];
 /** Los rótulos de la escena: metros a la derecha de la pantalla y hacia arriba, desde su campamento. */
 export const ROTULOS = { c1M: [-2.9, 4.3], cima: [-4.4, 5.4] };
 /** Dónde queda un rótulo, si en este mundo hay que correrlo: [x, y] en la pantalla de `an` de ancho. */

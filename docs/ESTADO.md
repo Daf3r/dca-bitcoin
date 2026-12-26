@@ -93,7 +93,7 @@ Los de ese reparto ya están todos hechos. Faltan la orilla, que va por regiones
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 20 | El reino de la montaña | 56, la primera | En marcha desde el 25 dic 2026, en tres PR. **El primero, en `main`** (#264): el interruptor y la montaña (650, 651, 652). **El segundo, listo en su rama**: el pueblo, la orilla y las fiestas (653, 654). Los dos solo se ven con `/?mundo=reino`; el valle de siempre sale idéntico. Falta que el dueño lo pruebe en su monitor y en su iPhone, y después, el día del cambio. Campamentos 650 a 659 |
+| 20 | El reino de la montaña | 56, la primera | En marcha desde el 25 dic 2026, en tres PR. **El primero, en `main`** (#264): el interruptor y la montaña (650, 651, 652). **El segundo, en `main`** (#265): el pueblo, la orilla y las fiestas (653, 654). Los dos solo se ven con `/?mundo=reino`; el valle de siempre sale idéntico. **Lo que dejó su revisión, en su rama**: la plaza sin taparse, en los dos mapas (655). Falta que el dueño pruebe el reino en su monitor y en su iPhone, y después, el día del cambio. Campamentos 650 a 659 |
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
@@ -101,6 +101,8 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
   plan de siete campamentos. Se lee otra vez antes de empezar una región, porque el dueño la sigue ampliando. En su carpeta `modelos/` van los 20 modelos nuevos; son bocetos y hay que pasarlos a
   `valle3d/fuente`, con la revisión de [LEEME](../valle3d/LEEME.md).
 - **Cómo se añade una región**: sus lugares van en un archivo como `valle3d/fuente/lago.js`, con la ficha y las medidas de [517](campamentos/517-la-franja-en-el-valle.md) y [518](campamentos/518-el-lago.md). Las seis van en el orden de la página.
+- **Antes de añadir la primera, el nombre de lo ya caminado**: `orilla.js: lugarDeParada` elige el lugar con `turno % 36`, el largo de la lista. Si la lista crece, a quien ya pasó del turno 36 le cambian
+  de nombre lugares por los que ya pasó. Hoy no pasa nada. La salida: cada lista nueva cuenta desde el turno en que se llegó a ella.
 - **Después, una región cada tres meses**, con las fechas que da la página: el bosque antes del 22 mar 2027, el cafetal antes del 5 jul, los talleres antes del 27 sep, el cañón antes del 27 dic y el
   cerro del viento antes de abril de 2028. Cada una se intercala entre los demás lotes.
 - **Lo que choca**: la isla del faro (64) con el faro del lago, y la montaña siguiente (56), que también está al otro lado del agua. Se acomodan antes de hacer esas ideas. El globo (33) y la pesca (46)

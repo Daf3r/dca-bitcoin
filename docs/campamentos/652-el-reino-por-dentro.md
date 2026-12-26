@@ -5,7 +5,7 @@ Todo lo que ya vivía en la montaña de siempre, puesto en el reino: faroles, le
 ![El paseo, cada dos segundos, en el monitor y en el teléfono](../pulido-visual/652/el-paseo.webp)
 
 ## Quien cuida el árbol
-El arco del millón no tenía a nadie. **Propuesta**: una osa con sombrero de paja y una flor del árbol en la cinta, peto verde con los tirantes cruzados por detrás, y una regadera de cobre. Está junto al arco, del lado del pozo. Riega un momento, baja la regadera y levanta la vista al árbol.
+El arco del millón no tenía a nadie. **Propuesta**: una osa con sombrero de paja y una flor del árbol en la cinta, peto verde con los tirantes cruzados por detrás, y una regadera de cobre. Está junto al arco, del lado del pozo. Se acerca a una maceta con un retoño del mismo árbol, inclina la regadera, cae el agua, se endereza y levanta la vista al árbol.
 
 ![Por seis lados, su gesto y en su sitio](../pulido-visual/652/quien-cuida-el-arbol.webp)
 
@@ -25,7 +25,7 @@ Los vecinos de cerca eran estatuas; ahora son los osos de verdad, y cuestan los 
 
 ## Lo que cambió al ponerlo ahí
 - **Los letreros de las etapas** van también sobre el muro: en el reino casi no hay ladera donde clavarlos. Hay 35 sitios revisados; ninguno flota ni le tapa la cara a nadie. (`mundo.js: LETREROS.sobre`)
-- **El teleférico**: la segunda torre mide 6.3 m y no 9.2. Con la altura de la foto, el cable pasaba de largo la estación de arriba, bajaba en picada y la cámara daba un tirón. Es lo único que se aparta de la foto aprobada.
+- **El teleférico**: lleva una torre de 8 m, donde la foto aprobada tenía dos. La segunda quedaba delante de la muralla y, con su altura, el cable pasaba de largo la estación de arriba. Es lo único que se aparta de la foto. Las torres de cada mapa están en `mundo.js: POSTES`. [655]
 - **El último viaje de las 22:00** sale un segundo antes, en los dos mapas: así quien se baja primero no se alcanza con quien viene detrás.
 - **Los faroles** se encienden con los metros andados, no con la altura: en el reino el camino a veces baja.
 - **La tele**: ninguna tarjeta tapa la capital ni la torre de los libros. Como la peña es ancha arriba, bajo el precio ya no cabe nada: la traza del precio y el último bloque se turnan el sitio de la izquierda, cuarenta segundos cada uno y con un fundido. (`mundo.js: LUCE`, `tv.js: colocarTarjetas`)
@@ -51,7 +51,7 @@ Triángulos en Nochebuena con el pueblo lleno: de 4.49 a 4.63 millones en el mon
 ## Queda para después
 - **PR 2**: el pueblo vestido, las fiestas del reino y los copos, que junto a la bandera se ven como puntos sueltos.
 - **PR 3**: las fotos, el respaldo sin 3D y los textos.
-- **Lo que aquí no se puede medir**: la fluidez en una tarjeta gráfica, el iPhone y la tele de verdad.
+- **La fluidez, medida por el dueño** (25 dic 2026, con la primera parte): 100 cuadros por segundo en su monitor y 60 en su iPhone. Falta la tele.
 
 ## Cómo se comprueba
 - `node tests/la_subida.mjs`: se ven los 76 faroles; los letreros y el gato pisan firme y se ven; el globo pasa a 6 m de la peña y las cabinas no la rozan; ningún vecino da tirones y lo que llevan no se despega de la mano.

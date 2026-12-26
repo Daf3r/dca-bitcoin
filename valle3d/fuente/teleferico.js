@@ -4,7 +4,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
 import { mate } from './materiales.js';
-import { CABLE_ARRIBA as ARRIBA, TORRES_ALTO } from './mundo.js';
+import { CABLE_ARRIBA as ARRIBA, POSTES } from './mundo.js';
 import { estatua, pielYLinea } from './osos.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo, paso } from './util.js';
@@ -27,9 +27,9 @@ const LADO = 1.62, CAE = 3.9, PISO_A = altura(...ABAJO) + 2.6 /* más bajo, la r
  * Los apoyos del cable: [cuánto del recorrido, altura]. En cada estación va parejo un trecho (561): si no, la cabina llegaba por debajo del
  * andén de arriba y lo atravesaba, y a la de abajo llegaba flotando. TORRES dice cuáles llevan torre y PORTICOS, cuáles un pórtico: ahí la cabina pasa por en medio.
  */
-const TORRES = [2, 3], PORTICOS = [1, 4], APOYOS = [[0, PISO_A + CAE + 0.1], [2.7 / LARGO, PISO_A + CAE + 0.45], ...[0.41, 0.73].map((u, i) => [u, altura(...enLinea(u)) + TORRES_ALTO[i]]), [1 - 5.6 / LARGO, PISO_B + CAE + 0.1], [1, PISO_B + CAE + 0.1]];
+const TORRES = POSTES.map((_, i) => i + 2), PORTICOS = [1, POSTES.length + 2], APOYOS = [[0, PISO_A + CAE + 0.1], [2.7 / LARGO, PISO_A + CAE + 0.45], ...POSTES.map(([u, alto]) => [u, altura(...enLinea(u)) + alto]), [1 - 5.6 / LARGO, PISO_B + CAE + 0.1], [1, PISO_B + CAE + 0.1]];
 /** (561) En las torres los cables van más abiertos que en las poleas: con lo ancho de las estaciones, la cabina rozaba las patas. */
-const ABRE = [1, 1, 1.42, 1.42, 1, 1];
+const ABIERTO = 1.42, ABRE = [1, 1, ...POSTES.map(() => ABIERTO), 1, 1];
 function cable(u, l, p = new T.Vector3()) {
   let i = 1;
   while (i < APOYOS.length - 1 && APOYOS[i][0] < u) i++;
@@ -121,11 +121,11 @@ export function torre(m, y) {
     for (const s of [-1, 1]) m.bloque(w + 0.1, 0.1, 0.1, C, { y: h, z: (d / 2) * s, r: 0.02 }).bloque(0.1, 0.1, d + 0.1, C, { x: (w / 2) * s, y: h, r: 0.02 });
     if (i < 6) for (const s of [-1, 1]) m.tubo([[-w / 2, h, (d / 2) * s], [w * 0.4, h + (y + 1.2) / 6.4, (d / 2) * 0.84 * s]], 0.05, '#a8432e', { n: 6, tramos: 2 });
   }
-  m.bloque(LADO * 2 * ABRE[2] + 0.9, 0.3, 0.4, C, { y: y + 0.62, r: 0.06 }).cil(0.2, 0.02, 0.5, '#f0b94e', { y: y + 1.0, n: 12 });
+  m.bloque(LADO * 2 * ABIERTO + 0.9, 0.3, 0.4, C, { y: y + 0.62, r: 0.06 }).cil(0.2, 0.02, 0.5, '#f0b94e', { y: y + 1.0, n: 12 });
   for (const s of [-1, 1]) {
-    m.bloque(0.12, 0.5, 0.12, FIERRO, { x: s * (LADO * ABRE[2] + 0.24), y: y + 0.32, r: 0.03 });
-    for (const z of [-0.3, 0.3]) m.cil(0.17, 0.17, 0.12, FIERRO, { x: s * (LADO * ABRE[2] + 0.12), y: y - 0.02, z, rz: Math.PI / 2, n: 16 });
-    m.bloque(0.08, 0.1, 0.8, '#4b6472', { x: s * (LADO * ABRE[2] + 0.2), y: y + 0.06, r: 0.02 });
+    m.bloque(0.12, 0.5, 0.12, FIERRO, { x: s * (LADO * ABIERTO + 0.24), y: y + 0.32, r: 0.03 });
+    for (const z of [-0.3, 0.3]) m.cil(0.17, 0.17, 0.12, FIERRO, { x: s * (LADO * ABIERTO + 0.12), y: y - 0.02, z, rz: Math.PI / 2, n: 16 });
+    m.bloque(0.08, 0.1, 0.8, '#4b6472', { x: s * (LADO * ABIERTO + 0.2), y: y + 0.06, r: 0.02 });
   }
   m.bloque(2.5, 1.2, 2.6, '#aab3ae', { y: -0.72, r: 0.14 });
 }

@@ -3,8 +3,8 @@ import { mezcla } from './util.js';
 
 export { prepara } from './cocido.js';
 export const CABLE_ARRIBA = [50, 32];
-/** La estación de arriba queda más baja: con las torres de siempre, el cable la pasaba de largo y bajaba en picada. */
-export const TORRES_ALTO = [7.7, 6.3];
+/** Una sola torre: la línea es corta, y la segunda quedaba pegada a la estación de arriba y la tapaba. Así el cable sube siempre y libra la ladera como en el valle de siempre. */
+export const POSTES = [[0.42, 8]];
 export const ROTULOS = { c1M: [3.9, -2.5], cima: [-5.8, 5] };
 /** En un teléfono, los de los campamentos no caben a la izquierda: se corren adentro. */
 export const acomodaRotulo = (k, q, an) => {
