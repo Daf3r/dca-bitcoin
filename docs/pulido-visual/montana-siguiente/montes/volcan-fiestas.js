@@ -136,6 +136,8 @@ const ARMA = {
   meta(m, _lu, x, { de }) { if (de) { x.grupo.push(loQueBaja_('meta')); return; } const G = ['#ffcf6a', '#fff0b8', '#ff9a4a']; porLosArcos((a, b, c, i, k) => foco(m, a, b, c, 0.2, G[i % 3], k + 1)); POZ.forEach((_, k) => porElLabio(k, 1.05, (a, b, c, i) => foco(m, a, b, c, 0.2, G[i % 3], TOCA[k]))); enLosPilares(m, [[X, NAR, OROV], [OROV, X, NAR]]); x.grupo.push(petalos(240)); },
 };
 let loQueBaja_ = null;
+/** De febrero a abril florece de verdad el maquilishuat, y caen tres veces más pétalos que el resto del año. */
+const FLOREAN = (dia) => ['02', '03', '04'].includes((dia.hoy ?? '').slice(5, 7));
 export function fiestasDelVolcan() {
   const G = new T.Group(); let puesta = null, nuevo = '', de = '', desde = null, bajan = [];
   const tela = mate({ side: T.DoubleSide, uniforms: { uCalla: CALLA, uDoce: DOCE } }, { cabezaV: 'attribute float hueso; varying float vH, vEn; uniform float uReloj, uCalla, uDoce;',
@@ -152,7 +154,7 @@ export function fiestasDelVolcan() {
   };
   return Object.assign(G, {
     pon(dia) {
-      const q = fiestaDeIslas(dia), clave = `${q.de}|${q.meta}|${q.calla}|${Boolean(q.nuevo)}`; nuevo = q.nuevo; if (clave === puesta) return; puesta = clave; suelta(); de = q.meta ? 'meta' : q.de; desde = null; CALLA.value = q.calla ? 1 : 0; if (q.de) G.add(arma(q.de, q)); if (q.meta) G.add(arma('meta', q));
+      const q = fiestaDeIslas(dia), clave = `${q.de}|${q.meta}|${q.calla}|${Boolean(q.nuevo)}|${FLOREAN(dia)}`; nuevo = q.nuevo; if (clave === puesta) return; puesta = clave; suelta(); de = q.meta ? 'meta' : q.de; desde = null; CALLA.value = q.calla ? 1 : 0; if (q.de) G.add(arma(q.de, q)); if (q.meta) G.add(arma('meta', q)); else if (FLOREAN(dia)) G.add(petalos(260, 1.7));
     },
     /** `doce`, los segundos desde las doce de la noche del 31, negativos antes: una campanada cada tres segundos. */
     mueve(reloj, doce) {

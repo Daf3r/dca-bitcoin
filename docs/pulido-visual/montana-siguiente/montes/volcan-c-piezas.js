@@ -176,8 +176,8 @@ function propio(m, v, ha, b) {
   puenteDeArcos(m, tramosDe('puente')[0]);
 }
 /** Los pétalos que se lleva el viento: salen de las copas, cruzan el cielo despacio y se posan. */
-function petalos(n = 70) {
-  const g = new T.InstancedBufferGeometry(), b = new T.CircleGeometry(0.2, 5).scale(1, 0.62, 1), az = semilla(3); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(Array.from({ length: n * 4 }, () => az())), 4)); g.instanceCount = n;
+function petalos(n = 70, talla = 1) {
+  const g = new T.InstancedBufferGeometry(), b = new T.CircleGeometry(0.2 * talla, 5).scale(1, 0.62, 1), az = semilla(3); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(Array.from({ length: n * 4 }, () => az())), 4)); g.instanceCount = n;
   const m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U }, vertexShader: `attribute vec4 en; varying vec3 vMundo; varying float vL; uniform float uReloj; void main(){ float t = fract(uReloj/40. + en.x), s = uReloj*(1.1 + en.y) + en.z*6.28; vec3 c = vec3(mix(24., 58., en.y) + t*30., mix(54., 36., en.y) + en.w*3. - t*t*22., mix(-24., -6., en.z)) + vec3(sin(s)*.9, sin(s*.7)*.5, 0.); vec3 p = position*smoothstep(0., .06, t)*smoothstep(1., .92, t); float a = s, q = sin(s*.8); p = vec3(p.x*cos(a) - p.y*sin(a)*q, p.x*sin(a) + p.y*cos(a)*q, p.y*sqrt(1. - q*q)); vL = .8 + .2*q; vMundo = c + p; gl_Position = projectionMatrix*viewMatrix*vec4(vMundo, 1.); }`,
     fragmentShader: `varying vec3 vMundo; varying float vL; ${NIEBLA} void main(){ gl_FragColor = vec4(conNiebla(vec3(1.,.55,.76)*vL*mix(1., .42, uNoche), vMundo), 1.);
       #include <tonemapping_fragment>

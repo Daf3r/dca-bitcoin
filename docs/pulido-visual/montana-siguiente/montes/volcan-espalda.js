@@ -2,7 +2,7 @@
 /** Todo lo de atrás va en un grupo que solo se dibuja cuando la cámara pasó para ese lado: desde el valle lo tapa el cerro, y no pesa. */
 function laEspalda() {
   const az = semilla(733), G = new T.LOD(), C0 = [27, -4], col = [], cafe = [], sombra = [];
-  G.update = (cam) => { const e = cam.matrixWorld.elements, ve = e[14] < 34; for (const o of G.children) o.visible = ve; };
+  G.update = (cam) => { const e = cam.matrixWorld.elements, ve = e[14] < 34 || e[12] < -48; for (const o of G.children) o.visible = ve; };
   // ── Las columnas. Van donde la falda se corta de golpe; cada una sube hasta el nivel del prado de arriba, o se quedó quebrada a media altura. ──
   const TB = ['#4d4650', '#5a525c', '#433d47', '#665d67', '#544b55'], R = 0.94, DX = R * 1.74, DZ = R * 1.52;
   for (let j = 0; j < 62; j++) for (let i = 0; i < 90; i++) {
