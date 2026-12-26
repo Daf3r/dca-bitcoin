@@ -176,7 +176,8 @@ export function tres({ alCambiar, viejos, vecino }) {
   let planTu = 0, planLejos, corrido = null, tuAntes = NaN, estrena = true, corte = null;
   /** El plan, con «Tú» en el metro `tu`. */
   const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = null; plan = planDelDia(corte?.de === JSON.stringify(hoy.ratos) ? corte.ratos : hoy.ratos, tu, lejos); };
-  function sigueATu(tu, dt, salta) {
+  const ADELANTE = 5;
+  function sigueATu(tu, sube, dt, salta) {
     const van = plan.viajes.find(([, , r]) => r === 'saludan'), vuelven = van && plan.viajes[plan.viajes.indexOf(van) + 1], ahi = van && seg >= van[1] && seg < (vuelven?.[0] ?? 0) - 1, ocupados = van && seg > van[0] - 2 && seg < (vuelven?.[1] ?? 0);
     const para = abs(tu - tuAntes) < 1e-4;
     tuAntes = tu;
@@ -189,17 +190,19 @@ export function tres({ alCambiar, viejos, vecino }) {
     const antes = planLejos ?? separa(planTu);
     if (!antes) return;
     // Va a pasar de su escalera, y más arriba no caben los cuatro: suben corriendo delante de él, se meten por ella y lo saludan desde su nieve.
-    const huyen = corrido?.lejos.casa || (antes.guia > 0 && !separa(tu) && tu + antes.guia > BAJADA - 4);
+    const huyen = corrido?.lejos.casa || (antes.guia > 0 && !separa(sube) && sube + antes.guia > BAJADA - 4);
     // Donde ya no caben sin taparse, siguen a la distancia que llevaban.
-    let lejos = separa(tu);
+    let lejos = separa(sube);
     if (huyen || !lejos || lejos.guia * antes.guia < 0) lejos = antes;
-    corrido ??= { va: planTu, lejos: { ...antes }, pasos: { camisita: { v: 0, d: 0, va: 0 }, guia: { v: 0, d: 0, va: 0 } } };
+    corrido ??= { va: planTu, v: 0, lejos: { ...antes }, pasos: { camisita: { v: 0, d: 0, va: 0 }, guia: { v: 0, d: 0, va: 0 } } };
     if (huyen) corrido.lejos.casa = 3;
-    const va = tope((tu - corrido.va) * 9, -24, 24);
+    // Van un poco adelante de él mientras sube, para que nunca los alcance.
+    const quiere = tope((tu + tope(sube - tu, -ADELANTE, ADELANTE) - corrido.va) * 8, -70, 70), va = corrido.v += tope(quiere - corrido.v, -90 * dt, 90 * dt);
     corrido.va += va * dt;
     // Cada uno se acomoda, a su paso, a la distancia que toca más arriba: arranca y frena poco a poco.
     let faltan = 0;
     for (const q of ['camisita', 'guia']) {
+      if (huyen) corrido.lejos[q] = min(corrido.lejos[q], ARRIBA() - (q === 'guia' ? 0 : 3) - corrido.va);
       const f = lejos[q] - corrido.lejos[q], e = corrido.pasos[q], suave = 1 - exp(-dt * 5);
       e.va += (tope(f * 1.6, -2.6, 2.6) - e.va) * suave;
       corrido.lejos[q] += e.va * dt;
@@ -208,7 +211,7 @@ export function tres({ alCambiar, viejos, vecino }) {
       faltan = max(faltan, abs(f), abs(e.v) * 0.3);
     }
     if (huyen) {
-      if ((para && abs(tu - corrido.va) < 0.3) || corrido.va + corrido.lejos.guia > ARRIBA()) { corte = { de: JSON.stringify(hoy.ratos), ratos: alaCasa(hoy.ratos, seg) }; replantea(corrido.va, { ...corrido.lejos, guia: min(corrido.lejos.guia, ARRIBA() - corrido.va) }); }
+      if ((para && abs(tu - corrido.va) < 0.3) || corrido.va + corrido.lejos.camisita > ARRIBA() - 3.1) { corte = { de: JSON.stringify(hoy.ratos), ratos: alaCasa(hoy.ratos, seg) }; replantea(corrido.va, { ...corrido.lejos }); }
     } else if (para && faltan < 0.02 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
   }
   return {
@@ -227,8 +230,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       alCambiar?.(G);
       return true;
     },
-    /** @param {number} t el reloj de la escena @param {{ s: number, fiesta?: boolean, cede?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas) */
-    mueve(t, { s, tu = 0, fiesta = false, cede = false, deUna, mira, quieto: calma, ojo }) {
+    /** @param {number} t el reloj de la escena @param {{ s: number, tu?: number, sube?: number, fiesta?: boolean, cede?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `tu`, por qué metro va «Tú», y `sube`, hasta cuál va a subir; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas) */
+    mueve(t, { s, tu = 0, sube = tu, fiesta = false, cede = false, deUna, mira, quieto: calma, ojo }) {
       const era = mandan;
       mandan = Boolean(plan) && !cede;
       G.visible = Boolean(plan);
@@ -238,7 +241,7 @@ export function tres({ alCambiar, viejos, vecino }) {
       const dt = max(0, t - antes), salta = deUna || t < antes - 0.5 || dt > 1;
       antes = t;
       seg = ((s % 86400) + 86400) % 86400;
-      sigueATu(tu, salta ? 0 : dt, salta);
+      sigueATu(tu, sube, salta ? 0 : dt, salta);
       // La trampilla se abre para que pasen y se cierra sola.
       const k = abierta(plan, seg);
       c.hojas.forEach((h, i) => { h.rotation.z = (i ? -1 : 1) * 2.05 * k; });

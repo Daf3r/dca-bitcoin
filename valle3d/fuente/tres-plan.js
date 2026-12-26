@@ -32,8 +32,9 @@ function andaCamino(t0, sitio, s, fin, vuelve, prisa) {
   for (let i = 0, j = 0; i <= n; i++) { const [x, z] = P.punto((i / n) * P.largo), d = (k) => hypot(l[k][0] - x, l[k][1] - z); for (let k = j; k < min(l.length, j + 9); k++) if (d(k) < d(j)) j = k; H.push(l[j][2]); }
   // Los escalones se suben como una cuesta corta.
   const alto = (d) => { let y = 0; for (let k = -4; k <= 4; k++) { const u = tope(d / P.largo + (k * 0.12) / P.largo) * n, i = min(n - 1, Math.floor(u)); y += mezcla(H[i], H[i + 1], u - i) / 9; } return y; }, a = vuelve ? [...sitio.slice(0, 2), fin] : [l.at(-1)[0], l.at(-1)[1], fin], de = vuelve ? [l[0][0], l[0][1], fin] : sitio;
-  const antes = prisa ? 0.25 : GIRA;
-  return { clase: 'anda', t0, t1: t0 + antes + GIRA + P.dura, talla: 'arriba', de, a, P, antes, luego: GIRA, piso: (_x, _z, d) => alto(d) };
+  // Con alguien a hombros se voltea más despacio, también en la esquina de la escalera con el camino.
+  const luego = 1.1, antes = prisa ? 0.25 : luego, ancho = (u) => { const [x, z, , d, v] = P.en(u), p = P.punto(d - 1.2), q = P.punto(d + 1.2); return [x, z, Math.atan2(q[0] - p[0], q[1] - p[1]), d, v]; };
+  return { clase: 'anda', t0, t1: t0 + antes + luego + P.dura, talla: 'arriba', de, a, P: { ...P, en: ancho }, antes, luego, piso: (_x, _z, d) => alto(d) };
 }
 /** Se tira al hoyo (o, con `vuelve`, sale de él de un brinco). */
 const tira = (q, t0, vuelve = false) => ({ clase: 'brinca', t0, t1: t0 + BRINCO.coge + BRINCO.dura * finDe(TALLA.arriba[q]) + (vuelve ? 0.3 : 0), talla: 'arriba', quien: q, vuelve });
