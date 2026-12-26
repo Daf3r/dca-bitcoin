@@ -5,6 +5,7 @@ import * as teja from '../aldea.js';
 import { casaDeAdobe, casaDelPuerto, casaDeNieve, casaDeRama, torreDeCiudad } from './casas.js';
 import { casa as casaDePizarra } from './pizarra.js';
 import { follaje, PISO } from './pueblo.js';
+import { nieveDelBordillo } from './suelo-plaza.js';
 import { altura } from './terreno.js';
 import { traduce, viste } from './tinta.js';
 import { mezcla } from './util.js';
@@ -85,4 +86,4 @@ function ramaAlta(m, hojas) {
   m.tubo([[-38.8, PISO + 4.5, 91.7], [-37.8, PISO + 6.2, 93.4], [-36.6, PISO + 7.2, 95.6], [-35.5, PISO + 7.5, 97.4]], (t) => 0.38 - 0.24 * t, '#8f7760', { n: 8, tramos: 12 });
   for (const [x, y, z, r, s] of [[-35.5, 7.7, 97.5, 0.95, 1], [-36.3, 7.9, 96.3, 1.15, 2], [-34.9, 7.9, 96.7, 0.8, 3], [-37.2, 8.1, 95, 1.3, 4]]) follaje(hojas, x, PISO + y, z, r, ['#3d7f3f', '#7fb552'], s);
 }
-export const adornaPlaza = (m, v, _hal, hojas) => { cosidas(m, v); capitas(m); ramaAlta(m, hojas); }, adornaEscuela = (_m, _W, _D) => {};
+export const adornaPlaza = (m, v, _hal, hojas) => { cosidas(m, v); nieveDelBordillo(m); capitas(m); ramaAlta(m, hojas); }, adornaEscuela = (_m, _W, _D) => {};
