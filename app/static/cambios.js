@@ -12,7 +12,7 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wn-los-tres-hermanos',
+    id: '2026-12-wl-los-tres-hermanos',
     items: [
       'Los tres osos de la cumbre ya no se quedan siempre arriba: bajan por su atajo y andan por el valle.',
       'Pescan, reparten cartas, almuerzan en la plaza y buscan al gato. De noche vuelven a dormir a su nieve.',

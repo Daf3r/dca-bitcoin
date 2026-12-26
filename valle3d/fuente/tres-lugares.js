@@ -452,7 +452,7 @@ export const RATOS = {
   // 17:00, la playa de atrás: se sientan en lo alto de la arena a ver irse el sol, con el faro enfrente. El chiquitín, a hombros; el de la camisita, por fin quieto.
   atardecer: {
     talla: 'abajo', por: 'mar', fila: ['guia', 'camisita', 'chiquitin'], entra: { guia: [], camisita: [], chiquitin: [] }, sale: { guia: [], camisita: [], chiquitin: [] },
-    estan: { guia: [-66.1, -59.2, PI + 1], camisita: [-65.1, -61.1, PI + 1.02], chiquitin: [-63.9, -58.4, PI + 1] }, asiento: { guia: [-66.5, 3.1, -59.6], camisita: [-65.5, 2.88, -61.5] }, brinca: 0, hombros: 'chiquitin',
+    estan: { guia: [-66.1, -59.2, PI + 1], camisita: [-65.1, -61.1, PI + 1.02], chiquitin: [-63.9, -58.4, PI + 1] }, asiento: { guia: [-66.5, 3.1, -59.6], camisita: [-65.5, 2.6, -61.5] }, brinca: 0, hombros: 'chiquitin',
     hace: {
       guia(c, dura) {
         const q = dura - c, s = paso(1.6, 3, c) * paso(3, 4.4, q), carga = paso(15.2, 16, c) * paso(11.6, 12.4, q);

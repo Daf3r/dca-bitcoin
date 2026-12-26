@@ -28,6 +28,8 @@ La trampilla está detrás del balcón. Salen, ya chicos, por **la puerta nueva 
 ## Qué no poner en su camino
 El prado del pozo es la vuelta de la ronda (`reino/tres-lugares.js: RUTA`). El tercer puesto del mercado, el verde, iba a quedar en medio: está contra la peña, a la izquierda. Algo nuevo ahí se mira con `hermanos.mjs … --hora 09:00:05`, desde arriba.
 
+En la calle del castillo, el pretil tapa hasta el pecho a quien se para junto a él: el chiquitín espera del lado de las casas. En el pozo, el guía busca a la derecha del guardia para no taparlo.
+
 ## La corona y la escoba
 Son las únicas cosas que llevan. La corona espera en un banquito y la escoba, recostada en un barril; al irse, cada quien deja la suya donde estaba. Hay una escoba en el pozo y otra en el castillo. La corona pasa por encima de la frente, no por delante de los ojos.
 

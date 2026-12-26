@@ -111,7 +111,7 @@ const AL_BANQUITO = { ...BUSCA, en: [45, 36, 0] };
 
 /** (681) Desde dónde se les mira en la calle del castillo; en la plaza, desde donde siempre. */
 export const MIRAS = {
-  ...VALLE.MIRAS, ronda: [[22, 46, 22], [0.5, 28.6, 6], 22], castillo: [[36, 43.5, 13], [36, 41.2, -6], 24], cartas: [[27, 47, 27], [25.6, 31.4, 10], 27], gato: [[13, 40, 30], [3.6, 30.8, 6.4], 27], atardecer: [[20.6, 55.2, -1], [23.4, 53.6, -12], 36],
+  ...VALLE.MIRAS, ronda: [[22, 46, 22], [0.5, 28.6, 6], 22], castillo: [[36, 43.5, 13], [36, 41.2, -6], 24], cartas: [[27, 47, 27], [25.6, 31.4, 10], 27], gato: [[14.6, 40, 30], [3.4, 30.8, 6.4], 27], atardecer: [[20.6, 55.2, -1], [23.4, 53.6, -12], 36],
 };
 export const A_UN_LADO = { chiquitin: [0, 60.2, 2.9, -0.62], camisita: [0.35, 55.4, 2.9, -0.55], guia: [0.8, 57.4, -1.4, -0.45] };
 
@@ -163,15 +163,15 @@ export const RATOS = {
   // 11:30, la calle del castillo: el guía ayuda al cartero, el de la camisita toca la puerta y el chiquitín ya se cansó.
   cartas: enLaCalle({
     // `filaPuerta`: si salen de la torre, el de la camisita va al final, para que nadie le pase rozando en la puerta del vecino.
-    fila: ['guia', 'camisita', 'chiquitin'], filaPuerta: ['guia', 'chiquitin', 'camisita'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [28.3, 9, 2.9], guia: [25.5, 10.6, -0.1], chiquitin: [27.4, 12, -0.5] },
-    lado: { guia: 0.6 }, paquete: { ...VALLE.RATOS.cartero.paquete, de: [25.35, 12.35, -0.1], a: [24.6, 11.9, 0.3] },
+    fila: ['guia', 'camisita', 'chiquitin'], filaPuerta: ['guia', 'chiquitin', 'camisita'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [28.3, 9, 2.9], guia: [25.5, 10.6, -0.1], chiquitin: [27.65, 10.75, -0.4] },
+    lado: { guia: 0.6, camisita: 0.5, chiquitin: -0.7 }, paquete: { ...VALLE.RATOS.cartero.paquete, de: [25.35, 12.35, -0.1], a: [24.6, 11.9, 0.3] },
     hace: { camisita: hace('cartero', 'camisita'), guia: hace('cartero', 'guia'), chiquitin: hace('cartero', 'chiquitin') },
-  }, { camisita: 275.8, guia: 272.6, chiquitin: 275 }),
+  }, { camisita: 276.6, guia: 272.6, chiquitin: 275 }),
   // 15:00, el pozo: buscan al gato por todos lados menos arriba, y él los mira desde el techito.
   gato: enLaCalle({
-    fila: ['guia', 'chiquitin', 'camisita'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [7.55, 5.3, -2.5], chiquitin: [4.9, 8.6, -0.15], guia: [-1.3, 6.8, 0.5] },
+    fila: ['guia', 'chiquitin', 'camisita'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [7.55, 5.3, -2.5], chiquitin: [4.9, 8.6, -0.15], guia: [1.1, 7.1, 0.4] },
     hace: { camisita: hace('gato', 'camisita'), guia: hace('gato', 'guia'), chiquitin: hace('gato', 'chiquitin') },
-  }, { camisita: 253.2, guia: 244.8, chiquitin: 251.6 }, { camisita: [[8, 8.3]] }),
+  }, { camisita: 253.2, guia: 247.3, chiquitin: 251.6 }, { camisita: [[8, 8.3]] }),
   // 17:00, lo alto del castillo: entre las puntas de la corona se sientan a ver irse el sol. El chiquitín, a hombros; el de la camisita, por fin quieto.
   atardecer: enLaCalle({
     fila: ['camisita', 'chiquitin', 'guia'], suben: ['chiquitin', 'guia', 'camisita'], estan: { guia: [22.6, -10.3, PI + 0.1], camisita: [25.2, -10.1, PI], chiquitin: [20, -10.1, PI + 0.3] }, asiento: { guia: [22.6, ALTO + 0.08, -10.7], camisita: [25.2, ALTO + 0.08, -10.5] }, brinca: 0, hombros: 'chiquitin',
