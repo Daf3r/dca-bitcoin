@@ -284,9 +284,9 @@ for k in [f'{k}-{h}' for k in 'loco maq piedra bronce vacia llena'.split() for h
 
 # (461) Las cabeceras de los meses en Movimientos: un detalle de la fiesta de cada mes, en una sola tira. Sale de las fotos ya hechas
 # (las de fiestas y las de estaciones); x, y y ancho, sobre un cuadro de 540 px.
-MESES = [('fiesta-nuevo', 300, 4, 236), ('fiesta-amistad', 168, 146, 206), ('fiesta-flor', 236, 92, 230), ('fiesta-santa', 16, 146, 190),
+MESES = [('fiesta-nuevo', 130, 80, 330), ('fiesta-amistad', 168, 146, 206), ('fiesta-flor', 236, 92, 230), ('fiesta-santa', 16, 146, 190),
          ('fiesta-madre', 196, 170, 250), ('fiesta-padre', 126, 168, 250), ('estacion-lluvia', 245, 134, 268), ('fiesta-feria', 120, 160, 226),
-         ('fiesta-patria', 120, 146, 250), ('fiesta-nino', 98, 150, 244), ('fiesta-difuntos', 110, 176, 206), ('estacion-diciembre', 232, 146, 272)]
+         ('fiesta-patria', 120, 146, 250), ('fiesta-nino', 172, 140, 268), ('fiesta-difuntos', 110, 176, 206), ('estacion-diciembre', 232, 146, 272)]
 tira = Image.new('RGB', (12 * 256, 115))
 for n, (k, x, y, w) in enumerate(MESES):
     foto = Image.open(os.path.join(APP, f'foto-{k}.webp')).convert('RGB')
@@ -368,6 +368,13 @@ if os.path.exists(os.path.join(sys.argv[1], 'canoa-00.png')):
         x += c - a + 6
     tira.save(os.path.join(APP, 'foto-canoas.webp'), quality=82, alpha_quality=92, method=6)
     print('canoas', tira.size, json.dumps(tabla))
+for k in 'camara cielo piedra ovillo canoa musica'.split():
+    ruta = os.path.join(sys.argv[1], f'oso-gal-{k}.png')
+    if os.path.exists(ruta):
+        foto = Image.open(ruta).convert('RGBA')
+        foto = foto.crop(foto.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
+        foto.resize((round(300 * foto.width / foto.height), 300), Image.LANCZOS).save(os.path.join(APP, f'oso-gal-{k}.webp'), quality=82, alpha_quality=90, method=6)
+        print('oso de la galería', k, foto.size)
 # El árbol de las estaciones, por partes: la copa, el tronco y el osito de la cámara, con la luz de cada estación, y aparte el fruto (`arte-taller.js`).
 LUCES = {'flor': (1, .96, .93), 'lluvia': (.84, .9, .9), 'viento': (.86, .7, .74), 'diciembre': (.46, .56, .78)}
 if os.path.exists(os.path.join(sys.argv[1], 'arbol-tronco.png')):
@@ -393,13 +400,6 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'mini-{k}.png')) for k in MINIS
         tira.paste(foto, (i * 132 + (132 - foto.width) // 2, (132 - foto.height) // 2))
     tira.save(os.path.join(APP, 'foto-minis.webp'), quality=84, alpha_quality=92, method=6)
     print('minis')
-for k in 'camara cielo piedra ovillo canoa musica'.split():
-    ruta = os.path.join(sys.argv[1], f'oso-gal-{k}.png')
-    if os.path.exists(ruta):
-        foto = Image.open(ruta).convert('RGBA')
-        foto = foto.crop(foto.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
-        foto.resize((round(300 * foto.width / foto.height), 300), Image.LANCZOS).save(os.path.join(APP, f'oso-gal-{k}.webp'), quality=82, alpha_quality=90, method=6)
-        print('oso de la galería', k, foto.size)
 # (500) Los doce cuartos de los refugios, con la ventana transparente, y el rótulo de la montaña (cuartos.json, con `retratos.mjs`).
 for t in json.load(open(os.path.join(AQUI, 'cuartos.json'), encoding='utf-8')):
     ruta = os.path.join(sys.argv[1], f"{t['nombre']}.png")

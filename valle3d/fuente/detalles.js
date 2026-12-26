@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { brillo } from './camino.js';
 import { mate, U } from './materiales.js';
+import { PISA } from './mundo.js';
 import { ALEROS, PISO } from './pueblo.js';
 import { rellanos } from './terreno.js';
 import { mezcla, Modelo, paso, semilla } from './util.js';
@@ -145,7 +146,7 @@ export function huellas(camino) {
       if (up.y < 0) up.negate();
       ade.addScaledVector(up, -ade.dot(up)).normalize();
       w.crossVectors(ade, up).normalize();
-      q.copy(donde.p).addScaledVector(w, 0.36 * lado).addScaledVector(up, 0.2);
+      q.copy(donde.p).addScaledVector(w, 0.36 * lado).addScaledVector(up, 0.2 + PISA(donde.s));
       P.setXYZ(i, q.x, q.y, q.z);
       LX.setXYZ(i, w.x * 0.62, w.y * 0.62, w.z * 0.62);
       LY.setXYZ(i, ade.x * 0.95, ade.y * 0.95, ade.z * 0.95);

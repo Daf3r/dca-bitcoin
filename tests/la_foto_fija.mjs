@@ -1,0 +1,113 @@
+// (656) El día que la app vive en el reino (`MUNDO=reino` en el servidor): donde hay valle en 3D se baja el reino sin pedirlo, y donde no lo hay («Esenciales»,
+// «Ninguno», sin tarjeta gráfica) se ve su foto, con «Tú» en su sitio del camino, las cifras y los botones. El dibujo es de otra montaña: ni se asoma.
+import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { pagina, raiz, servidor } from './segunda_base.mjs';
+
+const abiertos = /** @type {any[]} */ ([]);
+/** Un libro servido en el reino. Lo sabe solo el servidor: la prueba no cambia lo que se pide (segunda_base.mjs lo haría con `MUNDO` puesto). */
+const libro = async (/** @type {string} */ que) => { process.env.MUNDO = 'reino'; const s = await servidor(que); delete process.env.MUNDO; abiertos.push(s); return s.url; };
+const b = await chromium.launch(), url = await libro('anio');
+/** Qué se ve en la portada. */
+const mira = (/** @type {import('playwright').Page} */ p) => p.evaluate(() => {
+  const caja = (/** @type {Element | null} */ e) => { const r = /** @type {Element} */ (e).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, pie: r.bottom }; };
+  const montana = /** @type {HTMLElement} */ (document.getElementById('montana')), foto = /url\("([^"]+)"\)/.exec(getComputedStyle(montana).backgroundImage)?.[1] ?? '';
+  return {
+    foto: new URL(foto, location.href).pathname, corre: getComputedStyle(montana).backgroundPosition, dibujo: [...montana.children].filter((n) => getComputedStyle(n).visibility !== 'hidden').length,
+    tu: caja(document.querySelector('.ff-yo > *')), saldo: caja(document.getElementById('s-sats')), hoja: caja(montana), sobra: document.documentElement.scrollWidth - innerWidth,
+    cifras: [...document.querySelectorAll('.v3-rotulos > b')].filter((n) => n.getBoundingClientRect().width).map((n) => [n.textContent, caja(n)]),
+    luz: getComputedStyle(/** @type {Element} */ (document.querySelector('.ff-luz'))).clipPath.split(',').length,
+  };
+});
+const abre = async (/** @type {string} */ donde, /** @type {any} */ op, ruta = '/') => {
+  const q = await pagina(b, donde, op), baja = /** @type {string[]} */ ([]);
+  q.p.on('request', (r) => { const n = /\/((?:valle-3d|reino\.bin|pixi-valle|foto-(?:fija|espera))[\w.-]*)/.exec(r.url())?.[1]; if (n) baja.push(n); });
+  await q.p.goto(`${donde}${ruta}`, { waitUntil: 'domcontentloaded' });
+  await q.p.waitForSelector('html[data-fija] .ff-yo img, html[data-fija] .ff-yo svg, html[data-fija] .ff-yo i', { state: 'attached' });
+  await q.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats')?.innerText ?? '') && document.querySelectorAll('.v3-rotulos > b').length > 0);
+  await q.p.evaluate(() => document.fonts.ready.then(() => new Promise((ya) => { requestAnimationFrame(() => requestAnimationFrame(ya)); })));
+  // Al abrir, sube hasta su sitio: se mide cuando ya se quedó quieto.
+  await q.p.waitForFunction(() => { const w = /** @type {any} */ (window), t = /** @type {HTMLElement} */ (document.querySelector('.ff-yo')).style.transform; if (t !== w.__t) { w.__t = t; w.__d = performance.now(); } return performance.now() - w.__d > 500; });
+  return { ...q, baja };
+};
+try {
+  // ── La portada, en cada forma de pantalla y a cada hora ──
+  for (const [width, height, hora, efectos, espera] of /** @type {[number, number, number, string, RegExp][]} */ ([
+    [390, 844, 10, 'esenciales', /foto-espera-(seca-)?alta-dia/], [1920, 1080, 20, 'ninguno', /foto-espera-(seca-)?noche/], [844, 390, 17.8, 'esenciales', /foto-espera-(seca-)?tarde/],
+    [320, 640, 5.6, 'ninguno', /foto-espera-(seca-)?alta-alba/], [768, 1024, 12, 'todos', /foto-espera-(seca-)?alta-dia/],
+  ])) {
+    const donde = `${width}×${height} ${efectos}`, q = await abre(url, { width, height, hora, efectos }), v = await mira(q.p);
+    assert.match(v.foto, espera, `${donde}: la foto de su hora`);
+    assert.equal(v.dibujo, 0, `${donde}: el dibujo no se ve`);
+    assert.ok(q.baja.every((n) => n.startsWith('foto-')), `${donde}: ni un byte del 3D ni del motor (${q.baja})`);
+    assert.ok(v.tu.x > 0 && v.tu.x + v.tu.w < width && v.tu.y > 0 && v.tu.pie < height, `${donde}: «Tú» se ve entero`);
+    assert.ok(v.saldo.x > v.tu.x + v.tu.w || v.saldo.x + v.saldo.w < v.tu.x || v.saldo.pie < v.tu.y, `${donde}: el saldo no lo tapa`);
+    assert.ok(v.luz > 20, `${donde}: el camino, encendido hasta él`);
+    assert.deepEqual(['100k', '1M', '10M'].filter((c) => !v.cifras.some(([t]) => t === c)), [], `${donde}: las cifras de los campamentos`);
+    assert.ok(v.sobra <= 0, `${donde}: nada se sale`);
+    await q.foto(`fija-${width}-${efectos}`);
+    await q.cerrar();
+  }
+  const pesa = Number((await fetch(`${url}/foto-espera-dia.webp`)).headers.get('content-length'));
+  assert.equal(pesa, statSync(`${raiz}/app/static/reino/foto-espera-dia.webp`).size, 'la foto es la del reino');
+
+  // ── «Tú» sube con el saldo ──
+  const altura = /** @type {Record<string, number>} */ ({});
+  for (const que of ['vacio', 'anio', 'mil']) {
+    const q = await abre(await libro(que), { width: 1920, height: 1080, hora: 11, efectos: 'esenciales' }).catch((e) => { throw new Error(`${que}: ${e.message}`); });
+    altura[que] = (await mira(q.p)).tu.pie;
+    await q.foto(`fija-${que}`);
+    await q.cerrar();
+  }
+  assert.ok(altura.vacio > altura.anio + 100 && altura.anio > altura.mil + 100 && altura.mil > 0, `sube con el saldo ${JSON.stringify(altura)}`);
+
+  // ── La tele: el saldo no toca la montaña y ninguna tarjeta tapa lo suyo ──
+  for (const [width, height] of [[1920, 1080], [1366, 768]]) {
+    const q = await abre(url, { width, height, hora: 11, efectos: 'esenciales' }, '/#tv');
+    await q.p.waitForSelector('#tv-reloj[data-sitio]:not([data-sitio="0"])', { state: 'attached' });
+    const malas = await q.p.evaluate(async () => {
+      const v = document.querySelector('link[href*="/tresd.js"], link[href*="/estado.js"]')?.getAttribute('href')?.split('?')[1], { tele } = await import(`/tresd.js?${v}`);
+      const base = /** @type {Element} */ (document.querySelector('.escena')).getBoundingClientRect(), { duros, sobre } = tele.estorbos(base), l = [];
+      for (const id of ['tv-reloj', 'tv-ultimo', 'tv-red']) {
+        const e = document.getElementById(id), r = e?.getBoundingClientRect();
+        if (r?.width && e?.dataset.sitio !== '0' && duros.some((/** @type {any} */ d) => d.x < r.right - base.x && d.x + d.w > r.x - base.x && d.y < r.bottom - base.y && d.y + d.h > r.y - base.y)) l.push(id);
+      }
+      const s = /** @type {Element} */ (document.getElementById('s-sats')).getBoundingClientRect();
+      if (sobre({ x: s.x - base.x - 8, y: s.y - base.y - 8, w: s.width + 16, h: s.height + 16 })) l.push('saldo');
+      return l;
+    });
+    assert.deepEqual(malas, [], `la tele a ${width}: nada tapado`);
+    await q.foto(`fija-tele-${width}`);
+    await q.cerrar();
+  }
+
+  // ── La película: la misma foto, y él camina por ella ──
+  {
+    const q = await abre(url, { width: 1440, height: 900, hora: 11, efectos: 'esenciales' });
+    await q.p.evaluate(() => /** @type {HTMLElement} */ (document.getElementById('dh-peli-ver')).click());
+    const pie = () => q.p.evaluate(() => document.querySelector('#d-pelicula .ff-yo')?.getBoundingClientRect().bottom ?? 0);
+    await q.p.waitForSelector('#d-pelicula[open][data-tres="foto"] .ff-yo', { state: 'attached' });
+    const abajo = await pie();
+    assert.equal(await q.p.locator('#d-pelicula svg.montana-svg, #pe-montana svg').count(), 0, 'sin el dibujo');
+    await q.p.evaluate(() => { const r = /** @type {HTMLInputElement} */ (document.getElementById('pe-rango')); r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); });
+    await q.p.waitForFunction((y) => (document.querySelector('#d-pelicula .ff-yo')?.getBoundingClientRect().bottom ?? y) < y - 80, abajo);
+    await q.foto('fija-pelicula');
+    await q.p.keyboard.press('Escape');
+    await q.p.waitForFunction(() => !document.querySelector('#d-pelicula[open]') && document.querySelectorAll('.ff-yo').length === 1);
+    await q.cerrar();
+  }
+
+  // ── El Modo ambiental, y pedir el dibujo ──
+  {
+    const q = await pagina(b, url, { width: 1440, height: 900, hora: 20, efectos: 'esenciales' });
+    await q.p.goto(`${url}/ambiente`);
+    await q.p.waitForSelector('html[data-fija]', { state: 'attached' });
+    assert.match(await q.p.evaluate(() => getComputedStyle(/** @type {Element} */ (document.getElementById('montana'))).backgroundImage), /foto-espera-(seca-)?noche/);
+    await q.foto('fija-ambiente');
+    await q.abrir('/?motor=svg');
+    assert.deepEqual(await q.p.evaluate(() => [document.documentElement.hasAttribute('data-fija'), getComputedStyle(/** @type {Element} */ (document.querySelector('#montana > :first-child'))).visibility]), [false, 'visible'], 'con `?motor=svg`, el dibujo');
+    await q.cerrar();
+  }
+  console.log('La foto fija: a su hora y en cada pantalla, sin 3D ni dibujo; «Tú» sube con el saldo, y la tele y la película van con ella.');
+} finally { await b.close(); for (const s of abiertos) s.parar(); }
