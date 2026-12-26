@@ -111,7 +111,7 @@ const AL_BANQUITO = { ...BUSCA, en: [45, 36, 0] };
 
 /** (681) Desde dónde se les mira en la calle del castillo; en la plaza, desde donde siempre. */
 export const MIRAS = {
-  ...VALLE.MIRAS, ronda: [[14, 38, 24], [-0.5, 29, 6.8], 24], castillo: [[36, 43.5, 13], [36, 41.2, -6], 24], cartas: [[27, 47, 27], [25.6, 31.4, 10], 27], gato: [[13, 40, 30], [3.6, 30.8, 6.4], 27], atardecer: [[20.6, 55.2, -1], [23.4, 53.6, -12], 36],
+  ...VALLE.MIRAS, ronda: [[22, 46, 22], [0.5, 28.6, 6], 22], castillo: [[36, 43.5, 13], [36, 41.2, -6], 24], cartas: [[27, 47, 27], [25.6, 31.4, 10], 27], gato: [[13, 40, 30], [3.6, 30.8, 6.4], 27], atardecer: [[20.6, 55.2, -1], [23.4, 53.6, -12], 36],
 };
 export const A_UN_LADO = { chiquitin: [0, 60.2, 2.9, -0.62], camisita: [0.35, 55.4, 2.9, -0.55], guia: [0.8, 57.4, -1.4, -0.45] };
 

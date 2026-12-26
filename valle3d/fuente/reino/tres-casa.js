@@ -94,6 +94,7 @@ export function cosasDeRato(suelta) {
         P.add(E.set(cos(w) * 18, -5 + 14 * c.vuelta, sin(w) * 18).multiplyScalar(k).applyEuler(E1.set(0, ry, 0)));
         papel.position.lerp(P, c.mano); papel.quaternion.slerp(Q.setFromEuler(E1.set(0, ry - w, 0)), c.mano); papel.scale.setScalar(k);
         if (c.puesta > 0) hacia(papel, ancla('cabeza', () => { const a = new T.Object3D(); a.position.set(0, 37, -1); a.rotation.set(-0.08, 0, 0.06); s.huesos[2].add(a); return a; }), c.puesta);
+        papel.position.y += 15 * k * sin(PI * c.puesta); // por encima de la frente, no por delante de los ojos
       }
     },
   };

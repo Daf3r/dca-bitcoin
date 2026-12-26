@@ -82,7 +82,7 @@ async function laCumbre(p) {
   await lugar('tres');
   assert.match(await cartel(), /^¿Cuánto creció\?[\s\S]*Volver a la cumbre$/);
   assert.equal(await p.getAttribute('[data-lugar=cumbre]', 'aria-pressed'), 'true', 'con ellos, en la barra sigue la cumbre');
-  await p.focus('[data-paso=cumbre]');
+  await p.focus('[data-paso=cima]');
   await p.keyboard.press('Enter');
   await lugar('cumbre');
   // A las siete de la noche ya están en su manta, y el cartel vuelve a ser el de siempre.

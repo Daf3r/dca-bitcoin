@@ -150,22 +150,22 @@ function cuenta() {
     b.addEventListener('click', () => { calla(); aLaCasa(); });
     texto.append(b);
   }
-  // (681) Si los tres andan fuera, desde la cumbre se va con ellos; y de ahí, a la cumbre.
-  if (lugar === ELLOS || (lugar[0] === 'cumbre' && valle.hermanos?.mira)) {
-    const aqui = lugar === ELLOS, lleva = (/** @type {string} */ que, /** @type {string} */ k) => {
+  // (553) A sentarse arriba y de vuelta. (681) Si los tres andan fuera, desde la cumbre también se va con ellos.
+  if (lugar === ELLOS || lugar === ARRIBA || lugar[0] === 'cumbre') {
+    const fila = document.createElement('div'), lleva = (/** @type {string} */ que, /** @type {string} */ paso, /** @type {string} */ k) => {
       const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: que });
-      b.dataset.paso = k;
+      b.dataset.paso = paso;
       b.addEventListener('click', () => ir(k));
-      return b;
-    }, fila = document.createElement('div');
+      fila.append(b);
+    }, { estrellas, cumbre } = valle.suena, fuera = valle.hermanos?.mira;
     fila.className = 'rv-pie';
-    fila.append(...(aqui ? [lleva('Volver a la cumbre', 'cumbre')] : [lleva('Ir con ellos', 'tres'), lleva('Sentarse aquí', 'arriba')]));
+    if (lugar === ELLOS) lleva('Volver a la cumbre', 'cima', 'cumbre');
+    else if (lugar === ARRIBA) lleva('Verla de frente', 'cima', 'cumbre');
+    else {
+      if (fuera) lleva('Ir con ellos', 'tres', 'tres');
+      lleva(estrellas ? 'Subir a mirar' : cumbre ? 'Ver la que sigue' : fuera ? 'Sentarse aquí' : 'Sentarse con ellos', 'cima', 'arriba');
+    }
     texto.append(fila);
-  } else if (lugar[0] === 'cumbre' || lugar === ARRIBA) {
-    const a = lugar === ARRIBA, b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: a ? 'Verla de frente' : valle.suena.estrellas ? 'Subir a mirar' : valle.suena.cumbre ? 'Ver la que sigue' : 'Sentarse con ellos' });
-    b.dataset.paso = 'cima';
-    b.addEventListener('click', () => ir(a ? 'cumbre' : 'arriba'));
-    texto.append(b);
   }
   if (lugar[0] !== 'plaza') {
     const pie = document.createElement('div'), van = [...(pescar ? [pescar] : []), ...paseos.botones(lugar[0])];
