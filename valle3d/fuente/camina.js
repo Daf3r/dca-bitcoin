@@ -14,6 +14,8 @@ export const FIJOS = [
   [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-58.4, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-24.3, 98.3, 0.85], [-39.5, 94.9, 0.4],
   [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [-42.8, -40.4, 97.9, 98.9],
 ];
+/** (669) Los postes, con sitio para que una capa no se enrede en ellos. */
+export const POSTES = FIJOS.filter((e) => e[2] === 0.15).map(([x, z]) => [x, z, 1.75]);
 /**
  * Por dónde se sale del pueblo cuando a uno no le toca estar: por detrás de la iglesia o por el callejón de la ceiba. `x`, `z`: hasta dónde se
  * busca camino; `sigue`: lo que falta para quedar tapado por las casas.

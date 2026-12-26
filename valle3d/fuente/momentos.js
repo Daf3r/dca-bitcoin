@@ -3,7 +3,7 @@
 // estos ratos, cada osito vuelve a lo suyo.
 import * as T from 'three';
 import { ALTO_AGUA } from './enseres-ano.js';
-import { aire, antesDeIr, conGente, entre, gira, largoDe, mapa, paseo, rodea, ruta, SALIDAS, suelo, porElMedio } from './camina.js';
+import { aire, antesDeIr, conGente, entre, gira, largoDe, mapa, paseo, POSTES, rodea, ruta, SALIDAS, suelo, porElMedio } from './camina.js';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
 import { finDeAno } from './fin-de-ano.js';
 import { capsula } from './cofre.js';
@@ -253,7 +253,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   }
 
   /** (666) Los momentos en que los faroles no los prende solo el farolero (luces.js). */
-  const conFaroles = new Set(), APAGADOS = [0, 0, 0, 0, 0, 0];
+  const conFaroles = new Set(), conCapa = new Set(), APAGADOS = [0, 0, 0, 0, 0, 0];
   let ahora = null, puesto = '', suman = '', viaje = null, tren = null, mags = null, dato = '', reloj0 = 0, enNavidad = false;
   const dueno = (o) => duenos.get(o) ?? gente.todos.find((s) => s.obj === o.parent), nombreDe = (o) => { for (const [k, v] of cosas) if (v === o) return k; return ''; };
   /** Prepara un momento sin enseñarlo: el guion, lo que se saca a la plaza y lo que lleva cada quien en la mano. */
@@ -407,7 +407,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       let sitio = '', N = null;
       const camino = (de, al, por) => {
         const c = `${sitio}|${de}|${al}|${por ? (por.sale ?? por.entra).x : ''}`;
-        if (!caminos.has(c)) caminos.set(c, ruta(N ??= conGente(M, [...otros, ...esquiva]), de, al, por));
+        if (!caminos.has(c)) caminos.set(c, ruta(N ??= conGente(M, [...otros, ...esquiva, ...(conCapa.has(v.s.quien) ? POSTES : [])]), de, al, por));
         return caminos.get(c).map((q) => [...q]);
       };
       const esquiva = [], enFila = !v.a || !v.b, vueltas = prisa ? 2 : enFila || otra ? 18 : 8;
@@ -713,7 +713,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
     },
     /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. */
-    suma({ guiones, invitan, prenden = [] }) { for (const k of prenden) conFaroles.add(k); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto]) suman = puesto; },
+    suma({ guiones, invitan, prenden = [], capas = [] }) { for (const k of prenden) conFaroles.add(k); for (const q of capas) conCapa.add(q); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto]) suman = puesto; },
     /** (666) Si en lo que toca los faroles los prende alguien de la plaza: cuánto alumbra cada uno, en el orden de la ronda (luces.js). */
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */

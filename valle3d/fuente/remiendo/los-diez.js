@@ -2,4 +2,4 @@
 export { COSAS } from './cosas-diez.js';
 export { visten } from './gente-diez.js';
 export { CEDE, oficioDe, oficios, TRABAJO } from './oficios-diez.js';
-export { guiones, invitan, prenden } from './guiones-diez.js';
+export { capas, guiones, invitan, prenden } from './guiones-diez.js';

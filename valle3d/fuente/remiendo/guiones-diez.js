@@ -53,7 +53,7 @@ const aplaude = (f = 0, mas = {}) => (t) => { const k = 0.24 + 0.24 * sin(t * 7.
 const juntas = (t, f = 0, mas = {}) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t * 1.1 + f), ...mas });
 const brinco = (u, a, b) => (u > a && u < b ? ((u - a) % 0.6) / 0.6 : 0);
 /** De lo que hacía a otra cosa, con `k`: las posturas de los que ya traen las suyas mezcladas. */
-const capas = (m, k) => (m?.capas ? m.capas.map(([p, w]) => [p, w * k]) : m ? [[m, k]] : []);
+const enCapas = (m, k) => (m?.capas ? m.capas.map(([p, w]) => [p, w * k]) : m ? [[m, k]] : []);
 const SUYO = { suyo: true };
 
 /** Los que se suman a los de siempre en cada rato, y su talla en metros. */
@@ -62,6 +62,8 @@ const van = (...qs) => qs.map((q) => [q, { alto: TALLA[q] }]);
 export const invitan = { primercafe: van('garras'), ciencias: van('inventor'), travesura: van('disfraz'), paso: van('escudo'), siesta: van('trepa'), torres: van('trepa'), poda: van('garras'), trono: van('rey', 'rey-trono'), rasgadura: van('hechicero'), faroles: van('visor', 'farolero'), martillo: van('martillo'), fresca: van('escudo', 'armadura'), trueno: van('martillo') };
 /** Los ratos en que los faroles los prende alguien de la plaza (momentos.js: `prende`). */
 export const prenden = ['faroles'];
+/** Los de capa: caminando le dan más vuelta a los postes (camina.js: `POSTES`). */
+export const capas = ['hechicero', 'martillo', 'cuernos', 'rey'];
 
 /** @param {any} c las manos del motor (momentos.js: `suma`) */
 export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUION, prestado, extra, foto, hoy, luz, reloj: delDia }) {
@@ -84,7 +86,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
       s.obj.rotation.set(0.2 * sin(PI * e), mezcla(0.12, ry, paso(0.35, 0.95, k)), 0);
       const alza = p.y - suelo(p.x, p.z), vuela = max(h.vuela ?? 0, 1 - ya);
       s.fuego?.(t, vuela * paso(0, 0.05, k));
-      return { ...h, propio: true, brinca: 0, saluda: (h.saluda ?? 0) * ya, vuela, viento: mezcla(0.9, h.viento ?? 0, ya), aire: tope((alza - 0.4) / 9), suelo: PISO, manos: [0, 1].map((i) => ({ capas: [[P.vuela, 1 - (h.manos?.[i] ? 0 : ya)], ...capas(h.manos?.[i], ya)] })) };
+      return { ...h, propio: true, brinca: 0, saluda: (h.saluda ?? 0) * ya, vuela, viento: mezcla(0.9, h.viento ?? 0, ya), aire: tope((alza - 0.4) / 9), suelo: PISO, manos: [0, 1].map((i) => ({ capas: [[P.vuela, 1 - (h.manos?.[i] ? 0 : ya)], ...enCapas(h.manos?.[i], ya)] })) };
     },
   };
   /** El fuego de la armadura: bajo cada bota. Se apaga al posarse. */
@@ -153,7 +155,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
   /** Los que miran: se asustan, no le quitan los ojos de encima y al final aplauden. `l`, hacia qué lado les queda. */
   const mirando = (l, f, mas) => (t, s, r) => {
     const [u] = rasga(t), k = vivas(u), a = susto(u), m = mas?.(t, s, r) ?? { manos: [V.junta, V.junta] }, p = aplaude(f)(t);
-    return { ...m, manos: k > 0.01 && !m.toma ? [0, 1].map((i) => ({ capas: [...capas(m.manos?.[i] ?? V.junta, 1), [p.manos[i], k]] })) : m.manos, gira: 0.5 * l * asombro(u) + (m.gira ?? 0) * (1 - asombro(u)), baja: 0.7 * a, cielo: 0.3 * asombro(u) * (1 - a), mece: (m.mece ?? 0.3 * sin(t * 1.1 + f)) * (1 - a), brinca: 0 };
+    return { ...m, manos: k > 0.01 && !m.toma ? [0, 1].map((i) => ({ capas: [...enCapas(m.manos?.[i] ?? V.junta, 1), [p.manos[i], k]] })) : m.manos, gira: 0.5 * l * asombro(u) + (m.gira ?? 0) * (1 - asombro(u)), baja: 0.7 * a, cielo: 0.3 * asombro(u) * (1 - a), mece: (m.mece ?? 0.3 * sin(t * 1.1 + f)) * (1 - a), brinca: 0 };
   };
 
   // ── Los faroles: el farolero prende los dos de la izquierda y el del visor, los otros cuatro. ──
@@ -172,7 +174,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
       estan: {
         panadera: amanece.estan.panadera, cartero: amanece.estan.cartero, abuela: amanece.estan.abuela, osezno: amanece.estan.osezno,
         // Cada 19 segundos lo saluda; él alza la taza dos dedos.
-        osezna: [...amanece.estan.osezna.slice(0, 3), (t, s, r) => { const h = amanece.estan.osezna[3](t, s, r), k = entre(ciclo(t, 19)[0], 1, 1.6, 3.6, 4.2); return { ...h, saluda: k, brazo: -1, gira: -0.75 * k, manos: [null, k > 0.02 ? { capas: [...capas(h.manos[1], 1), [V.vaso, k]] } : h.manos[1]] }; }],
+        osezna: [...amanece.estan.osezna.slice(0, 3), (t, s, r) => { const h = amanece.estan.osezna[3](t, s, r), k = entre(ciclo(t, 19)[0], 1, 1.6, 3.6, 4.2); return { ...h, saluda: k, brazo: -1, gira: -0.75 * k, manos: [null, k > 0.02 ? { capas: [...enCapas(h.manos[1], 1), [V.vaso, k]] } : h.manos[1]] }; }],
         garras: [-40, 103.6, 0.5, (t) => { const k = entre(ciclo(t, 19)[0], 1.9, 2.5, 3.7, 4.5), [m, b] = bebe(t, 9.5, 2), m2 = b > 0.02 ? m : [P.taza, P.tazaAlta, k]; return { manos: [P.cae, m2], gira: 0.42 * k + 0.3 * sin(t * 0.37) * (1 - k), baja: 0.14 * b + 0.1 * (1 - k), mece: 0.14 * sin(t * 0.8) }; }, SUYO],
       },
       lleva: () => [...amanece.lleva(), taza('garras')],
@@ -281,7 +283,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
         fuera: ['panadera', 'cartero'],
         estan: {
           rey: [PIE[0], PIE[1], TRONO.ry, (u, s) => { const w = C.w(u); return seSienta(s, tope(max(0, w) / SIENTA)); }, SUYO],
-          'rey-trono': [-34, 102, TRONO.ry, rey, { ...SUYO, y: TRONO.p[1], aire: { dura: 0.02, va: (_s, _k, h) => h }, relevo: { quien: 'rey', dura: 0.6, alza: (_s, k, h) => ({ ...h, sienta: max(h.sienta, paso(0.05, 1, 1 - k)), manos: [{ capas: [...capas(h.manos[0], 1), [P.apoya, 1 - k]] }, { capas: [...capas(h.manos[1], 1), [P.tazaBaja, 1 - k]] }] }), hace(t, s) { sale ??= t; return seSienta(s, 1 - tope((t - sale) / 2.6)); } } }],
+          'rey-trono': [-34, 102, TRONO.ry, rey, { ...SUYO, y: TRONO.p[1], aire: { dura: 0.02, va: (_s, _k, h) => h }, relevo: { quien: 'rey', dura: 0.6, alza: (_s, k, h) => ({ ...h, sienta: max(h.sienta, paso(0.05, 1, 1 - k)), manos: [{ capas: [...enCapas(h.manos[0], 1), [P.apoya, 1 - k]] }, { capas: [...enCapas(h.manos[1], 1), [P.tazaBaja, 1 - k]] }] }), hace(t, s) { sale ??= t; return seSienta(s, 1 - tope((t - sale) / 2.6)); } } }],
           osezno: [...LLEGA, 1.2, osezno], osezna: [...VIENE, -1.35, osezna],
           maestra: [-27.2, 102.8, -0.5, (t) => juntas(t, 1, { gira: -0.2 })], abuela: [-41.6, 102, 0.5, (t) => ({ mece: 0.25 * sin(t * 0.8), gira: 0.25 }), SUYO], globero: [-22.8, 103.6, -0.6, (t) => ({ mece: 0.3 * sin(t * 0.9), gira: -0.15 }), SUYO],
         },
