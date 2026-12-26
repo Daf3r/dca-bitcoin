@@ -71,7 +71,8 @@ export async function paraLaApp(mundo) {
     const [{ text: listo }] = (await esbuild.build({ ...entrada, format: 'cjs', plugins: [pide('cjs'), delMundo(mundo, { cocido: 'aparte' })] })).outputFiles;
     salen[n] = `export default (require, module = {}) => {${listo}return module.exports;};\n`;
   }
-  const l = [...presta].sort(([a], [b]) => (a < b ? -1 : 1)).map(([f, van], i) => ({ de: JSON.stringify(f), k: JSON.stringify(clave(f)), van: [...van].sort().map((x) => [x, `p${i}_${x}`]) }));
+  // Por su nombre y no por su carpeta: así sale igual en cualquier máquina.
+  const l = [...presta].sort(([a], [b]) => (clave(a) + a < clave(b) + b ? -1 : 1)).map(([f, van], i) => ({ de: JSON.stringify(f), k: JSON.stringify(clave(f)), van: [...van].sort().map((x) => [x, `p${i}_${x}`]) }));
   const contents = `${l.map(({ de, van }) => `import { ${van.map(([x, y]) => `${x} as ${y}`).join(', ')} } from ${de};`).join('\n')}\nexport const PRESTA = { ${l.map(({ k, van }) => `${k}: { ${van.map(([x, y]) => `${x}: ${y}`).join(', ')} }`).join(', ')} };`;
   return { valle: (await valle([{ name: 'apunta', setup(b) { b.onLoad({ filter: /\/fuente\/presta\.js$/ }, () => ({ contents, loader: 'js', resolveDir: fuente })); } }])).outputFiles[0].text, aparte: salen };
 }
