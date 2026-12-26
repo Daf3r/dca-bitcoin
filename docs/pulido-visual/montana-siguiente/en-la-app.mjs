@@ -18,7 +18,7 @@ const plugin = (cambios) => ({ name: 'vestido', setup(b) { b.onLoad({ filter: /v
 }); } });
 const compila = async (cambios) => (await build({ entryPoints: [join(valle, 'fuente/montar.js')], write: false, bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', supported: { 'template-literal': false }, plugins: [plugin(cambios)] })).outputFiles[0].text;
 // Sin tarjeta gráfica la cámara tarda minutos en cruzar el lago: para la foto de la orilla llega de una vez.
-const cambios = VESTIDOS[vestido], DEUNA = { ...cambios, 'montar.js': [...(cambios['montar.js'] ?? []), ['tP = Math.min(1, tP + dt / dura);', 'tP = 1;']] };
+const cambios = VESTIDOS[vestido], DEUNA = { ...cambios, 'montar.js': [...(cambios['montar.js'] ?? []), ['tP = Math.min(1, tP + dt / dura);', 'tP = 1;']], ...(process.env.LUGAR ? { 'lago.js': [...(cambios['lago.js'] ?? []), (t) => `${t}\nfor (const k of Object.keys(LUGARES)) LUGARES[k] = LUGARES['${process.env.LUGAR}'];`] } : {}) };
 const js = await compila(process.env.ORILLA ? DEUNA : cambios), base = await compila({}), kb = (t) => gzipSync(t, { level: 6 }).length / 1024;
 console.log(`${vestido}: la escena baja ${kb(js).toFixed(0)} KB; ${(kb(js) - kb(base)).toFixed(1)} KB más que la de hoy sola`);
 if (process.env.SOLO_PESO) process.exit();
@@ -32,7 +32,7 @@ try {
     await v.abrir('/?valle=3d');
     await v.p.waitForFunction(() => document.querySelector('canvas')?.isConnected && document.documentElement.innerHTML.includes('canvas'), null, { timeout: 60000 }).catch(() => console.log('sin lienzo'));
     await v.p.waitForTimeout(6000);
-    // `ORILLA=1` va a la orilla, como quien toca el letrero del prado; `ORILLA=3`, además, pasa dos lugares con la flecha.
+    // `ORILLA=1` va a la orilla, como quien toca el letrero del prado; `ORILLA=3`, además, pasa dos lugares con la flecha. Con `LUGAR=semilla`, el lugar que toca es ese, aunque la app no lo conozca.
     if (process.env.ORILLA) {
       await v.p.evaluate(async () => { const u = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /\/tresd\.js/.test(n)); await (await import(u)).irALaOrilla(); });
       await v.p.waitForTimeout(an > 1000 ? 45000 : 15000);
