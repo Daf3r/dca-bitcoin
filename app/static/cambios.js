@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wm2-la-tele-mas-lejos',
+    items: [
+      'La tele mira de más lejos: caben la montaña con su bandera, un poco de cielo encima y el pueblo entero.',
+      'En el paseo se ve la plaza completa, y el cartel que cuenta qué pasa va abajo, sin taparle la cara a nadie.',
+      'Ya no aparece un letrero flotando en el cielo al atardecer y de noche.',
+      'Al entrar en la tele y al salir, la cámara va de un sitio al otro sin brincar.',
+    ],
+  },
+  {
     id: '2026-12-wm-la-tele-despejada',
     items: [
       'La tele está más despejada: en el cielo queda solo el saldo; lo demás, en un letrero del prado.',

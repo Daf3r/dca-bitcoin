@@ -10,6 +10,8 @@ export const CABLE_ARRIBA = [50, 32];
 export const POSTES = [[0.42, 8]];
 export { AHORRA, AIRE, ALTO_ABAJO, ALTO_ANDEN, CUMULOS, ENCUADRE, MAR, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
+/** Desde el balcón, la bandera quedaba detrás del saldo: se mira más a la izquierda. */
+export const TELE = { alto: 1048, paseo: { cumbre: [1.18, 0, -6.5] } };
 /** En un teléfono, los de los campamentos no caben a la izquierda: se corren adentro. */
 export const acomodaRotulo = (k, q, an) => {
   if (an >= 600 || !/^c/.test(k)) return q;

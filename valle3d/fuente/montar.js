@@ -770,7 +770,7 @@ export async function montar(lienzo, op) {
   }
   function portada() {
     // A lo ancho, el encuadre de la app.
-    const H = as >= 1.6 ? Math.max(1710 / as, ENCUADRE) : 1069 * (1.6 / as) ** 0.35, cy = 872 + Math.max(0, H - 1069) * 0.42 - H / 2;
+    const H = Math.max(as >= 1.6 ? Math.max(1710 / as, ENCUADRE) : 1069 * (1.6 / as) ** 0.35, tv.alto), cy = 872 + Math.max(0, H - 1069) * 0.42 - H / 2;
     const ancha = { p: OJO.clone(), o: new T.Vector3((-85 / F) * 170, OJO.y + ((HORIZONTE - cy) / F) * 170, 50), fov: grados(H / 2 / F), aire: 1 }, v = paso(1.3, 0.85, as);
     ancha.o.y -= 340 * Math.tan((ancha.fov * Math.PI) / 360) * tv.baja; // (680) la mirada baja un poco: el letrero sube a donde ninguna tele recorta
     if (!v) return ancha;
@@ -1029,7 +1029,10 @@ export async function montar(lienzo, op) {
     if (k === 'calle') return { p: new T.Vector3(...v.p), o: new T.Vector3(...v.o), fov: v.fov, aire: 0.3 };
     if (!v) return franja(k, laFranja(), tu.p, afuera(momentoDe(dia)), k === 'historia' ? quepan.ajuste : undefined) ?? portada(); // (563)
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' || k === 'tres' ? 1.5 : 1.05) / as);
-    const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho));
+    const [abre, sube, lado] = tv.abre(k === 'cumbre' && cieloAbierto.abajo ? 'estrellas' : k, momentoDe(dia), as); // (710)
+    const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho * abre));
+    if (lado) o.add(new T.Vector3(p.z - o.z, 0, o.x - p.x).setLength(1).multiplyScalar(lado));
+    o.y += sube;
     // En vertical sobra alto: se sube la mirada para que haya más cielo (ahí va el cartel) y menos prado.
     if (as < 1) o.y += p.distanceTo(o) * 2 * Math.tan((fov * Math.PI) / 360) * 0.13;
     return { p, o, fov, aire: 0.3 };
@@ -1664,7 +1667,19 @@ export async function montar(lienzo, op) {
     /** (680) La tele: su letrero, y el vuelo hasta «Tú» cuando entra una compra (tele.js). */
     tele: {
       /** Se entra o se sale. */
-      pon(si) { const cambia = tv.pon(si); if (cambia) veg.userData.sinMaguey(si); if (cambia && cual === 'portada' && tP === 1 && !guia) { pose = portada(); espejo = 0; } pide(); },
+      pon(si) {
+        if (tv.pon(si)) {
+          veg.userData.sinMaguey(si);
+          // (710) La cámara va de un encuadre al otro: también al abrir en la tele, que la foto de la espera es la de la portada. Si la montaña crece (`op.t`), ya está ahí: debajo de su foto no puede moverse.
+          if (cual === 'portada' && !guia && !libre) {
+            if (tP === 1 && cuadro > (op.t ? 60 : 0) && !FOTO && !reposo.matches) [saleDe, deP, tP, dura] = ['portada', pose, 0, 1.6];
+            aP = portada();
+            if (tP === 1) pose = aP;
+            espejo = 0;
+          }
+        }
+        pide();
+      },
       get letrero() { return tv.letrero; },
       /** (684) En qué claro cabe ahora el letrero sin taparle el cuerpo a nadie, o null si no hay: la fogata y los de las Gemínidas usan el de siempre, y el circo, el otro. */
       get claro() { const tarde = momentoDe(dia) === 'fogata' || cieloAbierto.abajo; return dia.circense ? (tarde ? null : 'c') : tarde ? 'b' : 'a'; },
