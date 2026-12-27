@@ -9,20 +9,23 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const apunta = (p) => {
   const visto = { valles: new Set(), versiones: new Set(), fotos: 0 };
   p.on('request', (/** @type {any} */ r) => {
-    const u = new URL(r.url()), n = /^\/(valle-3d(?:-\w+)?\.js|\w+\.bin)$/.exec(u.pathname)?.[1];
+    const u = new URL(r.url()), n = /^\/(valle-3d(?:-[\w-]+)?\.js|\w+\.bin)$/.exec(u.pathname)?.[1];
     if (n) visto.valles.add(n);
     if (/^\/(foto|tvf|cuenta|barra|porton)-.*\.webp$/.test(u.pathname)) { visto.fotos++; visto.versiones.add(u.searchParams.get('v')); }
   });
   return visto;
 };
 const SUYO = /** @type {Record<string, string[]>} */ ({ valle: ['valle-3d.js'], reino: ['reino.bin', 'valle-3d-reino.js'], remiendo: ['remiendo.bin', 'valle-3d-remiendo.js'] });
+/** (761) De qué mapa es cada archivo. Además de los dos suyos, cada mapa pide después los de su gente: Puppy y el más chico, los diez, los guardianes, las fiestas. @param {string} n */
+const DE = (n) => (n.includes('reino') ? 'reino' : /remiendo|los-(diez|guardianes)\.js/.test(n) ? 'remiendo' : 'valle');
 /** @param {any} p @param {any} visto @param {string} mapa @param {string} donde */
 async function eseMapa(p, visto, mapa, donde) {
   await p.waitForSelector('canvas.valle-3d', { state: 'attached' });
   const v = await p.evaluate(() => ({ mundo: document.documentElement.dataset.mundo ?? 'valle', version: new URL(/** @type {HTMLScriptElement} */ (document.querySelector('script[src*="/efectos.js"]')).src).searchParams.get('v') }));
   await p.waitForFunction((/** @type {string[]} */ l) => l.every((n) => performance.getEntriesByType('resource').some((e) => e.name.includes(`/${n}`))), SUYO[mapa]);
   assert.equal(v.mundo, mapa, `${donde}: la página es de «${mapa}»`);
-  assert.deepEqual([...visto.valles].toSorted(), SUYO[mapa], `${donde}: solo se baja su 3D`);
+  assert.deepEqual(SUYO[mapa].filter((n) => !visto.valles.has(n)), [], `${donde}: se baja su 3D`);
+  assert.deepEqual([...visto.valles].filter((n) => DE(n) !== mapa), [], `${donde}: solo se baja su 3D`);
   assert.ok(visto.fotos > 0 && [...visto.versiones].every((x) => x === v.version), `${donde}: todas sus fotos son de ese mapa (${visto.fotos}, ${[...visto.versiones]} y la página ${v.version})`);
   return v.version;
 }

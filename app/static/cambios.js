@@ -14,9 +14,9 @@ export const CAMBIOS = [
   {
     id: '2026-12-ws-el-mas-chico',
     items: [
-      'Llegó un hermano a la cumbre: el más chico. Tiene su propio tablado, delante de los otros tres, y copia todo lo que hacen.',
-      'A las 12:20 almuerzan juntos en la plaza. Puppy les sirve las pupusas y se sienta a comer con ellos.',
-      'Los hermanos estrenan ropa: el guía, su overol con tirantes y una florecita; el de la camisita, un camisón celeste.',
+      'Llegó otro hermano a la cumbre: el más chico. Copia todo lo que hacen los otros tres.',
+      'A las 12:20, Puppy les sirve el almuerzo en la plaza y come con ellos.',
+      'Dos estrenan ropa: un overol con tirantes y un camisón celeste.',
       'Está en los tres mapas.',
     ],
   },
