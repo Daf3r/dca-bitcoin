@@ -16,10 +16,12 @@ import { PISO } from './pueblo.js';
 import { rellanos, rumbo } from './terreno.js';
 import { Modelo, paso, tope, volteador } from './util.js';
 
-const NOMBRE = { farolero: 'El farolero', rey: 'El rey', 'rey-trono': 'El rey', inventor: 'El inventor', visor: 'El del visor', martillo: 'El del martillo', armadura: 'El de la armadura', trepa: 'El que trepa', hechicero: 'El hechicero', disfraz: '¿La panadera?', garras: 'El de las garras', escudo: 'El del escudo', cuernos: 'El de los cuernos', forastera: 'La maestra de visita', sombrerero: 'El sombrerero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
+const NOMBRE = { peluche: 'Puppy', farolero: 'El farolero', rey: 'El rey', 'rey-trono': 'El rey', inventor: 'El inventor', visor: 'El del visor', martillo: 'El del martillo', armadura: 'El de la armadura', trepa: 'El que trepa', hechicero: 'El hechicero', disfraz: '¿La panadera?', garras: 'El de las garras', escudo: 'El del escudo', cuernos: 'El de los cuernos', forastera: 'La maestra de visita', sombrerero: 'El sombrerero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
 const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 const RUTA_CARTERO = vuelta([[-22.2, 104.8], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.4], [-28.4, 108.0], [-24.0, 107.0]]);
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
+/** (733) Los ratos en que los oseznos corren por la fuente, y el cachorrito con ellos. */
+export const CORREN = new Set(['', 'recalentado', 'tamales', 'compras', 'limpia', 'reparte', 'anden', 'fresco', 'sombra', 'reparten', 'arribaCartas']);
 
 /** Lo que dura una mirada, en segundos. */
 const MIRADA = 4;
@@ -39,7 +41,7 @@ export function sombras(n) {
 export function vida() {
   const G = new T.Group(), todos = [], o = rellanos.osos;
   /** Cuántos caben a la vez: los de siempre y los invitados (María y José en la posada, y los novios). */
-  const CABEN = SE_SIENTAN.length ? 48 : 22; // (666) en el mundo remendado, además, los diez
+  const CABEN = SE_SIENTAN.length ? 49 : 23; // (666) en el mundo remendado, además, los diez
   const pon = (quien, x, y, z, op, hace) => {
     const s = oso(quien, { fase: todos.length * 1.37 + 0.4, ...op });
     s.obj.position.set(x, y, z);
@@ -112,6 +114,8 @@ export function vida() {
     };
     // Por dónde va, sin moverlo: para el perro que lo sigue (mascotas.js).
     hace.vuelta = ciclo * paradas;
+    /** En qué va: la carrera `k`, sus segundos `u`, y de ellos, los que `anda`; lo demás es la `pausa`. (733) */
+    hace.en = (t) => { const v = t + desde, k = Math.floor(v / ciclo); return { k, u: v - k * ciclo, anda, pausa, ciclo }; };
     hace.donde = (t) => {
       const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = (f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 0.92 - ((1 - f) ** 2) / 0.16 : f - 0.04) / 0.92, q = ((((k + e + para) * tramo + delante) / L % 1) + 1) % 1;
       const p = ruta.getPointAt(q), d = ruta.getTangentAt(q);
@@ -122,8 +126,6 @@ export function vida() {
   const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4, sacude: true, para: 0.59 }));
   pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.9, desde: 8.6, brinca: true, delante: 5.2 }));
   pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.95, desde: 7.9 }));
-  // El cachorrito de felpa los persigue: es más chico, así que da más pasos.
-  pon('peluche', 0, 0, 0, { alto: N * 0.84 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.6, desde: 7.6, brinca: true, delante: -2.5 }));
 
   // De noche, «Tú» lleva su luz, en el hueso de lo que alumbra: la del casco, la del libro o la del hilo.
   if (luzTu) { const [h, p, ...c] = luzTu; yo.huesos[h].add(halos([p.map((x, i) => (i < 3 ? x : x * 0.076))], ...c)); }
@@ -195,6 +197,8 @@ export function vida() {
     },
     /** Por dónde va el cartero en su paseo, y cada cuánto da la vuelta. */
     cartero: { cartero: reparto.casa.hace.donde, vuelta: reparto.casa.hace.vuelta },
+    /** Otro que corra con los oseznos alrededor de la fuente (peluche-juega.js). */
+    ronda: (op) => paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, ...op }),
     /** Un invitado: solo está en su momento (momentos.js). El que ya vino es el mismo. */
     suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, LLEVA[quien] ? { ...op, alto: talla(deHoy) * LLEVA[quien] } : op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],

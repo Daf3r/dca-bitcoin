@@ -5,7 +5,7 @@ import { diaDePintar, mural, seMide, sePinta } from './escuela-3d.js';
 import { acampada, frente, invierno, laLuz, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 import { dondeEstaElGato } from './gato.js';
 import { globoDelDia } from './globo.js';
-import { conEllos, gatoCon, ratosDe } from './hermanos-3d.js';
+import { cocinaDesde, conEllos, gatoCon, ratosDe } from './hermanos-3d.js';
 import { cuentoDe, TITULOS } from './noches-de-cuento.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
@@ -95,7 +95,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
     animal: C.animalDelPueblo(f, h), gato: ellos ? gatoCon(dondeEstaElGato(f), ellos, h, MUNDO) : dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f), playaHasta: momento === 'playa' ? finDePlaya(f, h, cumple, carta) : 0,
+    turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f), cocina: momento === 'cocina' && ellos ? cocinaDesde((x) => conEllos(momentoEn(C, f, x, { cumple, carta }), ellos, x)) : 0, playaHasta: momento === 'playa' ? finDePlaya(f, h, cumple, carta) : 0,
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
@@ -196,6 +196,7 @@ export const MOMENTOS = {
   apagon: ['Se fue la luz', 'Salieron las candelas y se ven más estrellas que nunca. El farolero ya va de poste en poste.'],
   heroe: ['El héroe de la noche', 'Volvió la luz y le aplauden al farolero, que dice que no fue para tanto.'],
   noche: ['La ronda de la noche', 'Casi todos duermen. El cartero da la vuelta con su farolito.'],
+  cocina: ['Cocina Puppy', 'El cachorrito de peluche revuelve la sopa en su carrito y les llena el tazón a los oseznos y a la abuela. Al rato les sube la cena a los tres hermanos.'],
   pupusas: ['Pupusas al comal', 'La panadera palmea la masa y el comal humea. Todos esperan con su vaso.'],
   cuentos: ['Noche de cuento', 'La maestra lee entre velitas y nadie hace ruido.'],
   mejenga: ['La mejenga del domingo', 'Partido con la pelota nueva. Los mayores animan desde la orilla.'],

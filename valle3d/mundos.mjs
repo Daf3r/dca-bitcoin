@@ -12,8 +12,12 @@ const aqui = dirname(fileURLToPath(import.meta.url)), fuente = join(aqui, 'fuent
 /** Los mundos con su propio archivo en la app. El de siempre es `valle-3d.js`. */
 export const MUNDOS = ['reino', 'remiendo'];
 export const archivoDe = (mundo) => join(app, mundo ? `valle-3d-${mundo}.js` : 'valle-3d.js');
-/** (665) Lo que cada mundo baja después de pintar, cada cosa en su archivo: `fuente/<mundo>/<nombre>.js` es la entrada, y en la app, `valle-3d-<nombre>.js` (aparte.js). */
-export const APARTE = { remiendo: ['los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo'] };
+/** (665) Lo que cada mundo baja después de pintar, cada cosa en su archivo: `fuente/<mundo>/<nombre>.js` es la entrada, y en la app, `valle-3d-<nombre>.js` (aparte.js).
+ * (730) Lo que tienen todos los mapas, como el peluche, tiene su entrada en `fuente/<nombre>.js`, y en la app hay uno por mapa: `valle-3d-peluche.js`, `valle-3d-peluche-reino.js`… */
+export const APARTE = { '': ['peluche'], reino: ['peluche'], remiendo: ['los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo', 'peluche'] };
+/** Dónde está la entrada de `n`, y cómo se llama su archivo en la app. */
+const entradaDe = (mundo, n) => { const suya = join(fuente, mundo, `${n}.js`); return mundo && existsSync(suya) ? suya : join(fuente, `${n}.js`); };
+const salidaDe = (mundo, n) => (mundo && !existsSync(join(fuente, mundo, `${n}.js`)) ? `${n}-${mundo}` : n);
 /** Las mallas ya esculpidas de un mundo (cuece.mjs). */
 export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);
 
@@ -23,6 +27,9 @@ export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);
  */
 export const delMundo = (mundo = process.env.MUNDO ?? '', { cocido = 'dentro', puestos = new Set() } = {}) => ({
   name: 'mundo', setup(b) {
+    // Lo que en la app se baja después, en una herramienta ya viene.
+    const l = APARTE[mundo] ?? [];
+    if (cocido !== 'aparte') b.onLoad({ filter: /\/fuente\/aparte\.js$/ }, () => ({ contents: `${l.map((n, i) => `import * as a${i} from './${relative(fuente, entradaDe(mundo, n))}';`).join('')} const l = { ${l.map((n, i) => `'${n}': a${i}`).join(', ')} }; export const hay = (n) => l[n] ?? null; export const trae = async (n) => hay(n);`, loader: 'js', resolveDir: fuente }));
     if (!mundo) return;
     const suya = join(fuente, mundo);
     if (!existsSync(suya)) throw new Error(`No existe el mundo «${mundo}» en ${fuente}`);
@@ -34,9 +41,6 @@ export const delMundo = (mundo = process.env.MUNDO ?? '', { cocido = 'dentro', p
       if (basename(importer) !== n) return { errors: [{ text: `${mundo}/${basename(importer)} pide «${path}», pero este mundo tiene el suyo: usa «./${n}»` }] };
     });
     if (cocido === 'aparte') return;
-    // Lo que en la app se baja después, aquí ya viene.
-    const l = APARTE[mundo] ?? [];
-    b.onLoad({ filter: /\/fuente\/aparte\.js$/ }, () => ({ contents: `${l.map((n, i) => `import * as a${i} from './${mundo}/${n}.js';`).join('')} const l = { ${l.map((n, i) => `'${n}': a${i}`).join(', ')} }; export const hay = (n) => l[n] ?? null; export const trae = async (n) => hay(n);`, loader: 'js', resolveDir: fuente }));
     // `cocido.js` (el que las baja) cede su lugar a uno que ya las trae.
     b.onLoad({ filter: /\/cocido\.js$/ }, () => ({ contents: `${cocido === 'crudo' ? 'const l = null;' : `import b from 'mallas:${mundo}'; const l = b.buffer;`} export const trae = async () => {}; export const mallas = () => l;`, loader: 'js', resolveDir: fuente }));
     b.onResolve({ filter: /^mallas:/ }, ({ path }) => ({ path, namespace: 'mallas' }));
@@ -61,7 +65,7 @@ export async function paraLaApp(mundo) {
     });
   } }), clave = (f) => (f.includes('node_modules') ? 'three' : relative(fuente, f));
   for (const n of nombres) {
-    const entrada = { ...op, entryPoints: [join(fuente, mundo, `${n}.js`)], plugins: undefined };
+    const entrada = { ...op, entryPoints: [entradaDe(mundo, n)], plugins: undefined };
     // Primero, sin apretar, para leer qué nombres pide de cada módulo prestado.
     const [{ text }] = (await esbuild.build({ ...entrada, format: 'esm', minify: false, plugins: [pide('esm'), delMundo(mundo, { cocido: 'aparte' })] })).outputFiles;
     for (const [, que, de] of text.matchAll(/^import ([^;"]+?) from "([^"]+)";/gm)) {
@@ -69,11 +73,11 @@ export async function paraLaApp(mundo) {
       for (const x of todo ? [...text.matchAll(new RegExp(`\\b${todo.replaceAll('$', '\\$')}\\.(\\w+)`, 'g'))].map((m) => m[1]) : que.replace(/[{}]/g, '').split(',').map((q) => q.trim().split(' as ')[0])) if (x) van.add(x);
     }
     const [{ text: listo }] = (await esbuild.build({ ...entrada, format: 'cjs', plugins: [pide('cjs'), delMundo(mundo, { cocido: 'aparte' })] })).outputFiles;
-    salen[n] = `export default (require, module = {}) => {${listo}return module.exports;};\n`;
+    salen[salidaDe(mundo, n)] = `export default (require, module = {}) => {${listo}return module.exports;};\n`;
   }
   // Por su nombre y no por su carpeta: así sale igual en cualquier máquina.
   const l = [...presta].sort(([a], [b]) => (clave(a) + a < clave(b) + b ? -1 : 1)).map(([f, van], i) => ({ de: JSON.stringify(f), k: JSON.stringify(clave(f)), van: [...van].sort().map((x) => [x, `p${i}_${x}`]) }));
-  const contents = `${l.map(({ de, van }) => `import { ${van.map(([x, y]) => `${x} as ${y}`).join(', ')} } from ${de};`).join('\n')}\nexport const PRESTA = { ${l.map(({ k, van }) => `${k}: { ${van.map(([x, y]) => `${x}: ${y}`).join(', ')} }`).join(', ')} };`;
+  const contents = `${l.map(({ de, van }) => `import { ${van.map(([x, y]) => `${x} as ${y}`).join(', ')} } from ${de};`).join('\n')}\nexport const PRESTA = { ${l.map(({ k, van }) => `${k}: { ${van.map(([x, y]) => `${x}: ${y}`).join(', ')} }`).join(', ')} };\nexport const COMO = ${JSON.stringify(Object.fromEntries(nombres.map((n) => [n, salidaDe(mundo, n)]).filter(([a, b]) => a !== b)))};`;
   return { valle: (await valle([{ name: 'apunta', setup(b) { b.onLoad({ filter: /\/fuente\/presta\.js$/ }, () => ({ contents, loader: 'js', resolveDir: fuente })); } }])).outputFiles[0].text, aparte: salen };
 }
 /** El `build` de esbuild para las herramientas: el valle del mundo que diga `MUNDO`, con sus mallas dentro. */

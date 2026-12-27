@@ -5,10 +5,11 @@ Aprobado por el dueño el 26 dic 2026 (hora de El Salvador). Su lote se abre des
 Un cachorrito celeste de peluche que vive en la plaza, juega con los oseznos y cocina. Es siempre el mismo; lo que cambia de un mapa a otro es su uniforme, su cocina y su comida. La hoja está en `hoja.webp`.
 
 ## Lo que ya está modelado
-- `valle3d/fuente/peluche.js`: el cachorrito de pie (`peluche`) y sentado (`pelucheSentado`), con el mismo esqueleto de los osos: camina, se sienta, parpadea, duerme y mueve la cola. También sus tres gorros, sus tres mandiles y el cucharón.
-- `valle3d/fuente/chef.js`: las tres cocinas y lo que lleva al subir (charolas y tazones).
-- `valle3d/chefs.mjs` pone actores a mano en la escena, con las tomas de `escenas.json`:
-  `MUNDO=reino node chefs.mjs hoja.jpg --hora 8:21 --an 960 --al 600 --n 1 --ojo=-30.4,6.2,118.6,-30.2,2,103,27 --luz dia --pon ../docs/pulido-visual/el-peluche/escenas.json --toma reino-plaza --fuera globero,cartero,osezno,osezna,abuela,peluche,maestra,perro,panadera`
+- `valle3d/fuente/peluche.js` es la entrada de su archivo aparte, `app/static/valle-3d-peluche.js` (y uno por mapa: `-reino`, `-remiendo`). Se pide solo cuando va a salir.
+- `peluche-ropa.js`: el cachorrito y sus uniformes, con el mismo esqueleto de los osos: camina, se sienta, parpadea, duerme y mueve la cola.
+- `chef.js`, y el de cada mapa en `reino/` y `remiendo/`: su uniforme, su cocina, su charola y sus tazones. Lo que comparten, en `chef-comun.js`.
+- `peluche-juega.js`, su rato en la plaza; `peluche-cocina.js`, la cocina; `peluche-cena.js`, la cena arriba; `peluche-manos.js`, cómo pasan los tazones de una patita a otra, y `peluche-lugares.js`, dónde va cada cosa.
+- `escenas.json`: los sitios del boceto, con los que se hizo `hoja.webp`.
 
 | Mapa | Gorro | Mandil | Cocina | Comida |
 |---|---|---|---|---|
@@ -33,12 +34,12 @@ En todos, el mandil es de cintura: el bordado del pecho no se tapa.
 2. **Cocina** en la plaza, en [-31, 103.6]: revuelve la olla y sirve; la osezna, el osezno y la abuela comen al lado.
 3. **Lleva la cena** a los tres hermanos, de 18:50 a 19:20, antes del cuento de las 19:30. En la manta caben los cuatro sin taparse la cara.
 
-## Para el lote
-- Falta el camino: que suba con la charola y baje después, y que los tazones pasen de la charola a las patitas de cada hermano. Hoy es una escena quieta con respiración.
-- `chefs.mjs` pone a los hermanos a mano; en la app son los de `tres.js`, y ahí va el momento nuevo («cenan»).
-- Un archivo aparte (`valle-3d-peluche.js`), pedido solo cuando sale: el del reino ya está en 168.7 KB y su tope es 168.
-- Peso en triángulos: el cachorrito, 34 mil; el uniforme, 9 mil en el valle, 10 mil en el reino y 23 mil en el remendado; la cocina, entre 7 y 13 mil. El uniforme remendado se puede bajar quitando puntadas de atrás.
+## Primera entrega: el valle
+- La cena en `cena.webp`, la cocina en `cocina.webp` y su rato en la plaza en `plaza.webp`, a la hora real. Las medidas, en `medidas.txt`.
+- Cocina de 17:45 a 18:45; en época de lluvia, desde las 18:30. La cena es de 18:50 a 19:20. De 7:00 a 17:30 juega con los oseznos, sin uniforme.
+
+## Lo que falta
+- El reino y el remendado con sus sitios. Allá, de 18:00 a 20:00, manda el martillo: hay que ver cómo caben la cocina y el rato de los faroles.
+- El uniforme remendado pesa 23 mil triángulos y debe bajar a 12 mil: se le pueden quitar las puntadas de atrás.
 - Un solo sombrero: en una fiesta con gorro propio, sin el de chef.
-- Su salto por cuadro al correr es de 0.17 m en la medida fina, por ser más bajito que los oseznos (0.14) y correr a su paso; en metros reales es el mismo. En la medida normal pasa.
-- Los oseznos comen sin su rehilete y la abuela sin su bastón (`guarda`).
-- Por mirar todavía: teléfono, tele, lluvia, Navidad y movimiento reducido.
+- Teléfono, tele, lluvia, Navidad y movimiento reducido; su retrato y su nombre donde se presentan los vecinos; el paseo del Modo ambiental; pruebas y documentos.

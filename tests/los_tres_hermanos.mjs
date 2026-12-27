@@ -39,7 +39,7 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
         if (otros.some((/** @type {any} */ o) => TRES.includes(o.quien))) r.deMas++;
         for (const [q, x] of /** @type {[string, any][]} */ (van)) {
           if (antes?.[q] && antes[q].alto === x.alto) { const d = Math.hypot(...x.p.map((/** @type {number} */ y, /** @type {number} */ i) => y - antes[q].p[i])) / 0.1, k = ['brinca', 'trepa'].includes(x.rato) ? x.rato : x.montado ? 'monta' : 'anda'; if (!(r.rapido[k]?.[0] > d)) r.rapido[k] = [d, seg, q]; }
-          const cerca = (/** @type {string} */ n, /** @type {number[]} */ c, /** @type {number} */ alto) => { if (Math.abs(c[1] - x.p[1]) > 3) return; const h = Math.hypot(c[0] - x.p[0], c[2] - x.p[2]) - 0.3 * (alto + x.alto), k = `${q} con ${n}`; if (h < 0 && !(r.roces[k]?.[0] < h)) r.roces[k] = [h, seg, x.rato]; }, enLaManta = (/** @type {any} */ y) => /^(descansan|cuento|duermen|despiertan)$/.test(y.rato); // ahí se sientan hombro con hombro
+          const cerca = (/** @type {string} */ n, /** @type {number[]} */ c, /** @type {number} */ alto) => { if (Math.abs(c[1] - x.p[1]) > 3) return; const h = Math.hypot(c[0] - x.p[0], c[2] - x.p[2]) - 0.3 * (alto + x.alto), k = `${q} con ${n}`; if (h < 0 && !(r.roces[k]?.[0] < h)) r.roces[k] = [h, seg, x.rato]; }, enLaManta = (/** @type {any} */ y) => /^(descansan|cenan|cuento|duermen|despiertan)$/.test(y.rato); // ahí se sientan hombro con hombro
           for (const o of otros) cerca(o.quien, o.obj.position.toArray(), o.quien === 'tu' ? 7.6 : o.alto);
           for (const [n, o] of /** @type {[string, any][]} */ (van)) if (n > q && !x.dentro && !o.dentro && !x.montado && !o.montado && !enLaManta(x) && !enLaManta(o)) cerca(n, o.p, o.alto);
         }

@@ -6,6 +6,7 @@
 //   … --meta principal     a los dos segundos se celebra una meta (intermedia, 6 s; principal, 12; campamento, 24)
 //   … --turno siesta             otra cosa en la plaza, y no lo de ese día y esa hora                     --sin              sin ellos: la cumbre y el pueblo de siempre
 //   … --entero                  todo lo de ese día, como en la app: la lluvia, la Navidad, el gato, el circo
+//   … --t 131              la plaza cuenta sus vueltas desde que se abre la escena: que lleve ya tantos segundos
 //   … --roces --n 900 --cada .4  sin dibujar: a cuánto pasan de los vecinos y entre ellos en ese rato, lo más cerca primero (1 = se tocan)
 // Con `MUNDO=reino`, en el reino. Necesita Playwright (o PLAYWRIGHT) y, para la tira, ffmpeg.
 import { spawnSync } from 'node:child_process';
@@ -18,16 +19,16 @@ import { parseArgs } from 'node:util';
 import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright'), s = { type: /** @type {const} */ ('string') };
-const { values: o, positionals: [sale = 'hermanos.png'] } = parseArgs({ allowPositionals: true, options: { ve: { ...s, default: '' }, hora: { ...s, default: '8:40' }, cada: { ...s, default: '0.5' }, n: { ...s, default: '12' }, ojo: { ...s, default: '' }, sigue: { ...s, default: '' }, ancho: { ...s, default: '9' }, an: { ...s, default: '480' }, al: { ...s, default: '320' }, col: { ...s, default: '4' }, dia: { ...s, default: '2026-11-18' }, luz: { ...s, default: 'dia' }, turno: { ...s, default: '' }, altitud: { ...s, default: '0.6' }, entero: { type: 'boolean', default: false }, sin: { type: 'boolean', default: false }, roces: { type: 'boolean', default: false }, lado: { ...s, default: '0.5' }, vuelta: { type: 'boolean', default: false }, alto: { ...s, default: '0.22' }, eje: { ...s, default: '1.4' }, sube: { ...s, default: '' }, meta: { ...s, default: '' } } });
+const { values: o, positionals: [sale = 'hermanos.png'] } = parseArgs({ allowPositionals: true, options: { ve: { ...s, default: '' }, t: { ...s, default: '100' }, hora: { ...s, default: '8:40' }, cada: { ...s, default: '0.5' }, n: { ...s, default: '12' }, ojo: { ...s, default: '' }, sigue: { ...s, default: '' }, ancho: { ...s, default: '9' }, an: { ...s, default: '480' }, al: { ...s, default: '320' }, col: { ...s, default: '4' }, dia: { ...s, default: '2026-11-18' }, luz: { ...s, default: 'dia' }, turno: { ...s, default: '' }, altitud: { ...s, default: '0.6' }, entero: { type: 'boolean', default: false }, sin: { type: 'boolean', default: false }, roces: { type: 'boolean', default: false }, lado: { ...s, default: '0.5' }, vuelta: { type: 'boolean', default: false }, alto: { ...s, default: '0.22' }, eje: { ...s, default: '1.4' }, sube: { ...s, default: '' }, meta: { ...s, default: '' } } });
 /** Las cámaras con las que se miran (LA-MONTANA §17). */
 const OJOS = { 'atajo-arriba': [23, 55, 38, 21.4, 45.2, 10.4, 32], cerca: [24.6, 49.5, 27, 24.4, 44.6, 12, 34], 'atajo-abajo': [-20, 9.6, 77, -12.6, 7.2, 52, 26], puerta: [-13.6, 9.4, 67, -13.4, 7.6, 53.5, 32], pesca: [40, 6.6, 114, 42.7, 2.5, 95.4, 27], vacia: [21.6, 48.6, 40, 22.2, 45.2, 9, 27], escalera: [10, 48, 30, 16, 41, 13.5, 36] };
 const N = (k) => Number(o[k]), [H, M = 0, S = 0] = o.hora.split(':').map(Number), t0 = H * 3600 + M * 60 + S, ojo = OJOS[o.ojo] ?? (o.ojo ? o.ojo.split(',').map(Number) : null);
-const entrada = `import { montar } from './montar.js'; import * as T from 'three'; import { momentoEn } from '../../app/static/fechas-3d.js'; import { dondeEstaElGato } from '../../app/static/gato.js'; import { conEllos, gatoCon, ratosDe } from '../../app/static/hermanos-3d.js'; import { otroDia } from '../../app/static/dia-3d.js';
+const entrada = `import { montar } from './montar.js'; import * as T from 'three'; import { momentoEn } from '../../app/static/fechas-3d.js'; import { dondeEstaElGato } from '../../app/static/gato.js'; import { cocinaDesde, conEllos, gatoCon, ratosDe } from '../../app/static/hermanos-3d.js'; import { otroDia } from '../../app/static/dia-3d.js';
 /** Lo que hay en la plaza a esa hora, como lo pide la app: el calendario de ese día, con ellos o sin ellos. */
-const elDia = (op, s, s0 = s) => { const C = window.libroCielo, h = s / 3600, ratos = op.sin ? [] : ratosDe(C, op.dia, {}, op.mundo); return { ...(op.entero ? otroDia(op.dia, h) : { hoy: op.dia, hora: h }), gato: gatoCon(dondeEstaElGato(op.dia), ratos, h, op.mundo), turno: op.turno || conEllos(momentoEn(C, op.dia, h), ratos, h), meta: op.meta && s0 > op.t0 + 2 && s0 < op.t0 + 2 + { intermedia: 6, campamento: 24 }[op.meta] ? op.meta : op.meta === 'principal' && s0 > op.t0 + 2 && s0 < op.t0 + 14 ? op.meta : '', ...(op.sin ? { hermanos: undefined } : { hermanos: { f: op.dia, ratos, circo: op.dia.slice(5) >= '01-08' && op.dia.slice(5) <= '01-12', portal: op.dia.slice(5) >= '12-01' || op.dia.slice(5) <= '01-06' } }) }; };
+const elDia = (op, s, s0 = s) => { const C = window.libroCielo, h = s / 3600, ratos = op.sin ? [] : ratosDe(C, op.dia, {}, op.mundo); return { ...(op.entero ? otroDia(op.dia, h) : { hoy: op.dia, hora: h }), gato: gatoCon(dondeEstaElGato(op.dia), ratos, h, op.mundo), turno: op.turno || conEllos(momentoEn(C, op.dia, h), ratos, h), cocina: cocinaDesde((x) => conEllos(momentoEn(C, op.dia, x), ratos, x)), meta: op.meta && s0 > op.t0 + 2 && s0 < op.t0 + 2 + { intermedia: 6, campamento: 24 }[op.meta] ? op.meta : op.meta === 'principal' && s0 > op.t0 + 2 && s0 < op.t0 + 14 ? op.meta : '', ...(op.sin ? { hermanos: undefined } : { hermanos: { f: op.dia, ratos, circo: op.dia.slice(5) >= '01-08' && op.dia.slice(5) <= '01-12', portal: op.dia.slice(5) >= '12-01' || op.dia.slice(5) <= '01-06' } }) }; };
 let v, turno = '', a, s, t = 100, c, blanco = null, de = 0;
 window.abre = async (an, al, op) => {
-  c = document.createElement('canvas'); document.body.append(c); s = op.t0 - 4;
+  c = document.createElement('canvas'); document.body.append(c); s = op.t0 - 4; t = op.t;
   v = await montar(c, { caja: () => [an, al], hora: 'dia', altitud: op.altitud, fijo: true, foto: false, doce: () => s, dia: elDia(op, s), alArmar: (x) => { a = x; } });
   avanza(4, op);
 };
@@ -55,7 +56,7 @@ try {
   await p.setContent('<style>body{margin:0}canvas{display:block}</style>');
   await p.addScriptTag({ path: join(aqui, '../app/static/cielo.js') });
   await p.addScriptTag({ content: outputFiles[0].text });
-  const op = { mundo: process.env.MUNDO ?? '', t0, ve: o.ve, dia: o.dia, luz: o.luz, turno: o.turno, altitud: N('altitud'), sube: Number(o.sube), meta: o.meta, sin: o.sin, entero: o.entero, ojo, sigue: o.sigue, ancho: N('ancho'), lado: N('lado'), alto: N('alto'), eje: N('eje'), an: N('an'), al: N('al') };
+  const op = { mundo: process.env.MUNDO ?? '', t0, ve: o.ve, t: N('t'), dia: o.dia, luz: o.luz, turno: o.turno, altitud: N('altitud'), sube: Number(o.sube), meta: o.meta, sin: o.sin, entero: o.entero, ojo, sigue: o.sigue, ancho: N('ancho'), lado: N('lado'), alto: N('alto'), eje: N('eje'), an: N('an'), al: N('al') };
   await p.evaluate(([w, h, q]) => window.abre(w, h, q), [op.an, op.al, op]);
   if (o.roces) for (const [k, [c, t, r]] of await p.evaluate(([n, d, q]) => window.roces(n, d, q), [N('n'), N('cada'), op])) console.log(c.toFixed(2), k, new Date(t * 1000).toISOString().slice(11, 21), r);
   for (let i = 0; i < (o.roces ? 0 : N('n')); i++) {

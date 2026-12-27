@@ -7,7 +7,7 @@ const RATO = { portada: 45, plaza: 45, tu: 26, cumbre: 30, arriba: 52, laguna: 3
 const VECINO = { tu: ['cumbre'], cumbre: ['tu'], laguna: ['milpa'], milpa: ['laguna'], tren: ['playa'] };
 /** Los momentos en que la plaza es lo que hay que ver. */
 export const FIESTA = new Set(['posada', 'cena', 'misa', 'finde', 'retrato', 'aniversario', 'doce', 'recalentado', 'ramos', 'mananitas', 'almuerzo', 'elotes', 'baile', 'plaza', 'antorcha', 'farolitos', 'desfile', 'pinata', 'dulces', 'velitas', 'boda', 'cine', 'telescopio', 'musicos',
-  'cumple', 'calabiuza', 'pizza', 'moneda', 'ahuachapan', 'genesis', 'amistad', 'fogata', 'inaugura', 'funcion', 'anden', 'sombreros', 'pupusas', 'mejenga', 'meta', 'luna', 'apagon', 'heroe', 'concurso', 'palmas']);
+  'cumple', 'calabiuza', 'pizza', 'moneda', 'ahuachapan', 'genesis', 'amistad', 'fogata', 'inaugura', 'funcion', 'anden', 'sombreros', 'pupusas', 'cocina', 'mejenga', 'meta', 'luna', 'apagon', 'heroe', 'concurso', 'palmas']);
 /** (534, 554) Los momentos en que la gente no está en la plaza: adónde se fue y cuánto merece verse. @type {Record<string, [string, number]>} */
 const SE_FUERON = { gloria: ['laguna', 4], canicula: ['laguna', 2.4], playa: ['playa', 4] };
 /** Los momentos que pasan en el patio de la escuela. */

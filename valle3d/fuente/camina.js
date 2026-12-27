@@ -235,7 +235,9 @@ export function entre(a, b, k) {
     const p = a.manos?.[i], q = b.manos?.[i];
     if (p === q) return p ?? null;
     // Lo que hacía se suelta solo si después no hace nada con esa mano; si lo hace, la postura nueva va encima.
-    return { capas: [...(p ? p.capas ?? [[p, 1]] : []).map(([m, g]) => [m, q ? g : g * (1 - k)]), ...(q ? q.capas ?? [[q, 1]] : []).map(([m, g]) => [m, g * k])] };
+    // (731) Y si la nueva no la ocupa del todo, la de antes se va soltando al final: si no, al terminar daría un brinquito.
+    const l = q ? q.capas ?? [[q, 1]] : [], queda = q ? (l.reduce((r, [, g]) => r * (1 - g), 1) > 0.001 ? 1 - paso(0.5, 1, k) : 1) : 1 - k;
+    return { capas: [...(p ? p.capas ?? [[p, 1]] : []).map(([m, g]) => [m, g * queda]), ...l.map(([m, g]) => [m, g * k])] };
   });
   return h;
 }
