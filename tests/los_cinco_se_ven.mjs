@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 const MAPA = process.env.MAPA ?? '', CINCO = 'guia,camisita,chiquitin,peque,peluche';
 /** Qué se mira, de cuándo a cuándo y cada cuántos segundos; quiénes; y cuánta cara tapada ya es demasiado (quien pasa por delante un momento no cuenta). */
 const RATOS = [{ que: 'el almuerzo', hora: '12:21:20', hasta: '13:22', cada: 121, solo: `${CINCO},panadera,cartero`, tope: 0.08 },
-  // (764) Arriba, los tres en la manta y los dos amigos en el tablado. El tope es más alto: entre los tres se arriman al platicar y al oír el cuento, y desde el teléfono se ven muy de lado.
-  { que: 'la cena', hora: '18:51:30', hasta: '19:18', cada: 317, solo: CINCO, tope: 0.4, en: 'cumbre' }, { que: 'el cuento', hora: '19:33', hasta: '20:28', cada: 660, solo: CINCO, tope: 0.4, en: 'cumbre' }];
+  // (764) Arriba, los tres en la manta y los dos amigos en el tablado. El tope es más alto: entre los tres se arriman al platicar y al oír el cuento, y desde el teléfono se ven muy de lado. La última medida cae `cada` segundos después de `hasta`.
+  { que: 'la cena', hora: '18:51:30', hasta: '19:09', cada: 250, solo: CINCO, tope: 0.4, en: 'cumbre' }, { que: 'el cuento', hora: '19:33', hasta: '20:17', cada: 660, solo: CINCO, tope: 0.4, en: 'cumbre' }];
 /** @param {typeof RATOS[number] & { en?: string }} r @returns {Promise<string>} */
 const mide = (r) => new Promise((listo) => execFile(process.execPath, [...process.execArgv, fileURLToPath(new URL('../valle3d/caras-tres.mjs', import.meta.url)), ...['hora', 'hasta', 'cada', 'solo', 'tope', 'en'].flatMap((k) => { const v = /** @type {any} */ (r)[k]; return v === undefined ? [] : [`--${k}`, String(v)]; })], { env: { ...process.env, MUNDO: MAPA }, maxBuffer: 1e8 }, (_e, out, err) => listo(out + err)));
 for (const r of RATOS) {
