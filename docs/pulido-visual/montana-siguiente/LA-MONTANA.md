@@ -2,6 +2,49 @@
 
 24 dic 2026. El dueño, por la sesión del lote 7: «Si apruebo todo pero siento que la montaña se podría hacer mejor primero dile que analice bien antes de prototipar». Empezó como **solo análisis**; desde el 25 dic la de hoy, los pinares, el volcán y la tortuga ya están modeladas (apartado 5 y la página). Las cifras salen de `node medir-montana.mjs`, de otras mediciones sueltas de hoy y de leer el código. Lo que es estimación mía lo dice.
 
+## Dónde se quedó (27 dic 2026)
+**El dueño puso en pausa los bocetos de las montañas** (por la sesión del lote 7). Se retoman cuando él lo diga. Nada de esto está en la app.
+
+**Aprobado como boceto**
+- **La ola, completa** ([§20](#20-la-ola)).
+- **Los pinares, partes 1 y 2** ([§21](#21-los-pinares-dos-composiciones-para-escoger)): la portada, los diez con su gesto, los vecinos vestidos, el día, su «Tú» y sus animales.
+- De antes: las islas, el volcán y la ceiba, sin sus diez habitantes.
+
+**Lo que falta de cada mapa**, en el orden acordado
+
+| Mapa | Falta |
+|---|---|
+| Los pinares | Las seis paradas, los dos hitos con sus recuerdos, lo que enciende cada campamento, los once sitios, las fiestas en una lámina y los tres hermanos |
+| La tortuga | Las dos composiciones para que el dueño escoja. La primera quedó **a medias** (abajo) |
+| La geoda | Todo: dos composiciones para escoger |
+| Las islas, el volcán y la ceiba | Los diez habitantes de cada uno, y lo que dice la tabla «Lo que le falta a cada uno» |
+
+**Hasta dónde llega un boceto** (el dueño, 27 dic 2026): enseña cómo se ve y qué hace cada quien. Afinar movimientos, medir cruces entre escenas y bajar triángulos le toca al lote, y se apunta en «Para el lote».
+
+**La tortuga, sin terminar.** `m-tortuga-a`, «la caminante». La idea: una tortuga de tierra de pie, con las placas en punta de colores de coral, casas y huertos entre placa y placa, y la cabeza baja, a la derecha. Hay una sola foto de día, [tortuga-a-sin-terminar.webp](pagina/img/tortuga-a-sin-terminar.webp), sin revisar. Está en `tortugas.mjs`, `montes/caminante.js`, `caminante-piezas.js` y `tortuga-comun.js`.
+- **Lo que está mal en esa foto**: las placas de los lados salen rayadas, con huecos por donde se ve la ladera; hay picos sueltos donde el camino las corta; las lomas de arriba tienen nieve; falta el ala junto a la pata de adelante; y la cabeza queda detrás de los pinos.
+- **No tiene** casas, huertos, campamentos propios, pueblo ni habitantes. Pesa 235 llamadas y 3.61 M así como está.
+- **La segunda no se empezó**: una tortuga marina que sale de la laguna con un arrecife encima. Se sube por la aleta, con el agua corriendo por las juntas.
+- La tortuga vieja, `m-tortuga`, sigue igual y es la que hay que rehacer.
+
+**Cómo se vuelven a sacar las láminas.** Desde esta carpeta, con `npm ci --prefix ../../../valle3d` hecho. Primero las fotos, con `node bocetos.mjs postales <vestido> <tomas> <carpeta>`; después, `python3 laminas.py <lámina> <carpeta>`, que pide Pillow.
+
+| Lámina | Vestido | Fotos |
+|---|---|---|
+| `ola-paradas` | `m-ola-p` | `tomas/ola-paradas.json` |
+| `ola-sitios` | `m-ola-p` | `tomas/ola-sitios.json`, y la foto `dia` de `tomas/ola-c.json` en la misma carpeta |
+| `ola-fiestas`, `ola-plazas`, `ola-medianas` | `m-ola-p` | `tomas/ola-fiestas.json` |
+| `ola-hermanos` | `h-ola` | `tomas/hermanos-ola.json` |
+| `ola-dia` | | `node ola-dia.mjs <carpeta>` |
+| `pinares-dia` | | `node pinares-dia.mjs <carpeta>` |
+| `pinares-gente-2` | | `node pinares-gestos.mjs <carpeta>` |
+| `pinares-tu` | `m-pinares-b` | `tomas/pinares-tu.json` |
+| Portadas `pinares-mundo-{dia,noche,tel}` | `m-pinares-b` | `tomas/pinares-mundo.json`; se guardan en webp tal cual |
+| Portadas `m-ola-c-{dia,noche,tel}` | `m-ola-p` | `tomas/ola-c.json`; igual |
+| Las de «app» | El de cada una | `node en-la-app.mjs <vestido> <carpeta>` |
+
+**Para seguir**: esta tabla de lo que falta, de arriba abajo. La rama va sola: no se le trae `main` (abajo dice por qué).
+
 ## Primero: qué está decidido y cómo se retoma
 **26 de diciembre de 2026, el dueño** (por la sesión del lote 7): por ahora la app se queda con **tres mapas: el valle, el reino y el remendado**. Los bocetos siguen, para tener la base lista, pero **ninguna montaña nueva pasa a lote hasta que él diga que se retoman**.
 
@@ -12,8 +55,9 @@
 | Las islas del cielo | Cerradas como boceto | `m-puerto` | `f3b5e30f` | [§13](#13-las-islas-del-cielo) |
 | El volcán | Aprobado | `m-volcan-p` | `6788d450` | [§15](#15-el-volcán-y-el-pueblo-cafetalero) |
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
-| La ola | **Cerrada, a la espera del visto bueno del dueño.** El mundo completo: pueblo, gente, animales, once sitios, seis paradas y dos hitos, tres campamentos, quince fiestas, los tres hermanos y su «Tú» | `m-ola-p` (con hermanos, `h-ola`) | `7bc42cbd` y lo que sigue | [§20](#20-la-ola) |
-| Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Hechos la portada, su gente, su día y su «Tú»; faltan las paradas, los sitios y las fiestas | `m-pinares-b` | en curso | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
+| La ola | **Aprobada como boceto.** El mundo completo: pueblo, gente, animales, once sitios, seis paradas y dos hitos, tres campamentos, quince fiestas, los tres hermanos y su «Tú» | `m-ola-p` (con hermanos, `h-ola`) | `7bc42cbd` y lo que sigue | [§20](#20-la-ola) |
+| Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Hechos la portada, su gente, su día y su «Tú»; faltan las paradas, los sitios y las fiestas | `m-pinares-b` | `0d35eb59`, partes 1 y 2 | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
+| La tortuga | **Sin terminar.** La primera composición, a medias; la segunda, sin empezar | `m-tortuga-a` | en pausa | [Dónde se quedó](#dónde-se-quedó-27-dic-2026) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
 1. **Abrir esta rama** (`claude/bocetos-montana-siguiente`) **sin traerle `main`**. Cada vestido son parches de texto sobre `valle3d/fuente` tal como estaba el 25 de diciembre (`69fc506e`); con otra fuente dejan de encajar y el armado se detiene diciendo cuál no encontró.
@@ -2371,6 +2415,8 @@ Láminas en `pagina/img/`: `pinares-gente-2.webp` (los diez, con su gesto), `pin
 **Pesa** 261 llamadas y **3.71 M** de día, 267 y 3.39 M de noche, 223 y 3.24 M en el teléfono; baja 59.5 KB más que la de hoy. Abre en la app a 1920 de día y a 390 de noche.
 
 **Para el lote**
+- **El papalote** se ve pegado a la patita: tiene que volar con hilo.
+- **La carpintera** sostiene el serrucho pegado a la cara mientras revisa el cepillo: que lo deje en la banca.
 - De día pasa 0.11 M del tope de 3.6 M, sin contar fiestas ni paradas. En la parte 1 eran 3.41: lo que subió es la gente nueva, las cosas de cada rato y los estanques.
 - Los turnos de los diez no están conectados al reloj de la app: ahí todavía se ven los vecinos de siempre, ya vestidos.
 - Medir los cruces entre escenas y el movimiento cuadro por cuadro. En la parte 1 se cruzaban dos: en (24, 90) y en (−14, 98).

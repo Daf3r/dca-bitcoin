@@ -8,6 +8,7 @@ import { orillaDelPuerto } from './puerto-orilla.mjs';
 import { ceibas } from './ceiba.mjs';
 import { olas } from './ola.mjs';
 import { paradasDeLaOla } from './ola-paradas.mjs';
+import { tortugas } from './tortugas.mjs';
 import { pinares } from './pinares.mjs';
 import { remiendos } from './remiendo.mjs';
 import { barrioDelRemiendo } from './remiendo-barrio.mjs';
@@ -530,6 +531,7 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
   remiendos(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, MAR, CUMULOS });
   paradasDelRemiendo(V, { lee, cambia }); llegadasDelRemiendo(V, { lee, cambia }); barrioDelRemiendo(V, { lee, cambia });
   pinares(V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, GRANITO, conNubes, teleferico, cambia, entre });
+  tortugas(V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
   olas(V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, OLEAJE, FRANJAS, LASCAS_DE });
   paradasDeLaOla(V, { lee, cambia });
   ceibas(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
