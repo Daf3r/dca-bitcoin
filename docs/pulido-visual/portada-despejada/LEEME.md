@@ -41,9 +41,24 @@ En el teléfono, el costo promedio, la racha y las compras ya no salen hoy en la
 ## Recomendación: B
 Es la que más limpia el cielo y la única que lleva los datos al paisaje, como la tele. No la copia: es un poste de camino con dos tablas fijas, sin tejado y sin turnos, donde ya estaba el poste de hoy. Cada tabla se toca: la del precio abre su ventana; la de la parada, el lago.
 
+## La B, pulida, y una variante
+![La B pulida y la variante con el precio arriba](b-pulida.webp)
+
+Retocada después de ver las primeras láminas:
+- **El letrero mide un 30 % más a 1920** y crece con la pantalla: el precio pasa de 20 a 26 px, y a 2560 llega a 35.
+- **Se separa del menú y se le ve el poste**, clavado en la hierba. El farolito cuelga a un lado, para que el pescador se vea entero.
+- **En el teléfono es más angosto** (129 px en vez de 154), se le ve el poste y no roza el «+».
+- **Lo que vale el saldo es más grande en el monitor**: la cifra pasa de 26 a 32 px.
+
+**La variante** deja el precio arriba a la derecha también en el monitor, sin tarjeta, y el letrero lleva solo la parada. En el teléfono las dos son iguales. A su favor: el precio queda en el mismo sitio en los dos aparatos y el letrero tapa menos lago. En contra: vuelve a haber dos cosas en el cielo, y en el remendado el precio cae sobre el planeta, donde no se lee bien ni claro ni oscuro. **Por eso sigo con la B de dos tablas.**
+
+Con el letrero en su sitio nuevo, los ratos del año en que tapa a alguien más de un tercio son 5 en el valle, 5 en el reino y 4 en el remendado a 1920; en el teléfono, 5, 5 y 72 (hoy, 5, 5 y 104). Son los de antes más los dos días del circo de enero.
+
+**Un fallo de las primeras láminas:** en el remendado, de día y con el teléfono acostado, el precio de A y de B sale oscuro sobre el planeta y no se lee. Con letra clara ya se lee; hay que resolverlo al programar.
+
 ## Lo flojo de cada una
 - **A.** En el teléfono acostado, el tercer renglón cae sobre los pinos y cuesta leerlo. Sigue siendo texto sobre el cielo: se ve más limpio, pero se parece a lo de hoy.
-- **B.** El precio queda lejos del saldo, y para verlo hay que mirar abajo a la derecha. En el teléfono, el letrero tapa un pedazo de la plaza, y a 320 px roza el botón de anotar. Es la que más trabajo lleva: hay que repartirles el sitio a los vecinos.
+- **B.** El precio queda lejos del saldo, y para verlo hay que mirar abajo a la derecha. En el teléfono, el letrero tapa un pedazo de la plaza, y a 320 px rozaba el botón de anotar (pulida, falta volver a mirarla a 320). Es la que más trabajo lleva: hay que repartirles el sitio a los vecinos.
 - **C.** Deja el prado libre, pero el menú pesa más y vuelve a parecer un tablero. En el teléfono la repisa tapa vecinos y parte de la fuente, y con saldos enormes roza el farolito del osito en el monitor.
 
 ## Lo que se miró

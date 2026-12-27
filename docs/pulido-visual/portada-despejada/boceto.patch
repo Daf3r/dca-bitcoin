@@ -20,7 +20,7 @@ index 436a9bb..62fab7b 100644
      farol = escuchaFaroles(globo, lienzo, () => valle);
      raiz.toggleAttribute('data-tresd', true);
 diff --git a/valle3d/fuente/montar.js b/valle3d/fuente/montar.js
-index eab7938..b344f79 100644
+index eab7938..4cc12fc 100644
 --- a/valle3d/fuente/montar.js
 +++ b/valle3d/fuente/montar.js
 @@ -51,7 +51,7 @@ import { resorte } from './resorte.js';
@@ -37,7 +37,7 @@ index eab7938..b344f79 100644
      // Con la cámara en otro lado no se sabe qué hay en ese punto: se planta al volver (`enPortada`).
      if (cual !== 'portada' || tP < 1 || libre || guia) return;
 -    const donde = op.poste?.() ?? null, firma = donde ? [...donde, an, al, pie].map(Math.round).join() : '';
-+    const donde = op.poste?.() ?? null, firma = donde ? [...donde.slice(0, 3), ...(donde[3]?.tablas.flat() ?? []), an, al, pie].map(Math.round).join() : '';
++    const donde = op.poste?.() ?? null, firma = donde ? [...donde.slice(0, 3), ...(donde[3] ? [...donde[3].tablas.flat(), ...donde[3].farol, donde[3].alto] : []), an, al, pie].map(Math.round).join() : '';
      if (firma === (letreroPrado?.firma ?? '')) return;
      if (letreroPrado) {
        e.remove(letreroPrado.malla);
@@ -46,12 +46,12 @@ index eab7938..b344f79 100644
      let paso1 = 1;
      for (let k = 0; k < 400 && paso1 > 0.01; k++) { q.addScaledVector(va, paso1); if (altura(q.x, q.z) > q.y) { q.addScaledVector(va, -paso1); paso1 /= 4; } }
 -    const s = alto / 100 / Math.max(0.1, enPantalla(q)[1] - enPantalla(q, 0, 1)[1]), malla = poste({ x: q.x, y: q.y - 1.5 * s, z: q.z }, s, Math.atan2(cam.position.x - q.x, cam.position.z - q.z));
-+    const s = alto / 100 / Math.max(0.1, enPantalla(q)[1] - enPantalla(q, 0, 1)[1]), giro = Math.atan2(cam.position.x - q.x, cam.position.z - q.z), mira = new T.Euler().setFromQuaternion(cam.quaternion, 'YXZ'), malla = donde[3] ? posteDeTablas({ x: q.x, y: q.y - 0.02, z: q.z }, (100 * s) / alto, mira.y, donde[3], mira.x) : poste({ x: q.x, y: q.y - 1.5 * s, z: q.z }, s, giro);
++    const s = alto / 100 / Math.max(0.1, enPantalla(q)[1] - enPantalla(q, 0, 1)[1]), giro = Math.atan2(cam.position.x - q.x, cam.position.z - q.z), mira = new T.Euler().setFromQuaternion(cam.quaternion, 'YXZ'), malla = donde[3] ? posteDeTablas({ x: q.x, y: q.y - 0.02, z: q.z }, (100 * s) / alto, mira.y, donde[3], mira.x, q.clone().sub(cam.position).applyAxisAngle(new T.Vector3(0, 1, 0), -mira.y)) : poste({ x: q.x, y: q.y - 1.5 * s, z: q.z }, s, giro);
      e.add(malla);
      letreroPrado = { malla, firma, en: [q.x, q.z, s] };
      luzPoste.set(q.x, q.y + 70 * s, q.z + 34 * s, 110 * s);
 diff --git a/valle3d/fuente/poste.js b/valle3d/fuente/poste.js
-index 9e6ceb5..3c61905 100644
+index 9e6ceb5..1a9c157 100644
 --- a/valle3d/fuente/poste.js
 +++ b/valle3d/fuente/poste.js
 @@ -3,6 +3,7 @@
@@ -62,37 +62,43 @@ index 9e6ceb5..3c61905 100644
  import { Modelo } from './util.js';
  
  const MADO = '#6b3f27', VIDRIO = '#ffd98a', FIERRO = '#2f4450';
-@@ -45,3 +46,24 @@ export function poste({ x, y, z }, s, giro) {
+@@ -45,3 +46,30 @@ export function poste({ x, y, z }, s, giro) {
    G.add(a, b, halos([[x, y + 87 * s, z + 6 * s, 44 * s]], '#ffb04a', 0.55));
    return G;
  }
 +
-+/** BOCETO del lote 24: el poste de la portada con sus tablas, con la piel de cada mapa. `tablas`: [x, y, ancho, alto] en píxeles desde el pie; `k`, píxeles por metro de la piel. */
-+export function posteDeTablas({ x, y, z }, s, giro, { k, tablas }, inclina) {
-+  const G = new T.Group(), m = new Modelo(), luz = new Modelo(), F = TONO.farol;
-+  palo(m, 0.001);
-+  for (const [cx, cy, w, h] of tablas) m.en({ z: 0.34 }, () => fija(m, [cx / k || 0.001, w / k, cy / k, h / k]));
-+  // El farolito de arriba.
-+  m.en({ y: 4.5 }, () => {
++/** BOCETO del lote 24: el poste de la portada con sus tablas, con la piel de cada mapa. Todo en píxeles desde el pie: `tablas`, [x, y, ancho, alto]; `alto`, el poste;
++ * `farol`, [x, y, brazo]: con `brazo` (dónde empieza) cuelga de un hierro; si no, va encima. `k`, píxeles por metro de la piel. */
++export function posteDeTablas({ x, y, z }, s, giro, { k, tablas, alto, farol }, inclina, ojo) {
++  const G = new T.Group(), m = new Modelo(), luz = new Modelo(), F = TONO.farol, [fx, fy] = farol.map((q) => q / k), cuelga = farol.length > 2;
++  m.en({ sy: alto / k / 4.35 }, () => palo(m, 0.001));
++  // Las letras van en la página y la cara de la tabla queda `D` metros delante del pie: se corre lo que eso la mueve en la pantalla.
++  const e = s * k, c = Math.cos(inclina), D = 0.58;
++  for (const [cx, cy, w, h] of tablas) m.en({ x: (D * (ojo.x / e + cx / k)) / (ojo.z / e), y: (D * (ojo.y / e + cy / k)) / (ojo.z / e), z: 0.42 }, () => fija(m, [cx / k || 0.001, w / k, cy / k, h / k]));
++  const fz = cuelga ? 0.36 : 0;
++  m.en({ x: fx, y: fy, z: fz }, () => {
 +    m.cil(0.3, 0.34, 0.1, F, { y: 0.05, n: 8 }).cil(0.06, 0.4, 0.26, F, { y: 0.86, n: 8 }).esfera(0.07, F, { y: 1.02, n: 8 });
 +    for (let i = 0; i < 4; i++) { const a = (i + 0.5) * 1.571; m.cil(0.03, 0.03, 0.66, F, { x: Math.cos(a) * 0.27, y: 0.42, z: Math.sin(a) * 0.27, n: 5 }); }
-+    luz.cil(0.25, 0.22, 0.6, VIDRIO, { y: 4.92, n: 10 });
++    if (cuelga) m.cil(0.025, 0.025, 0.2, TONO.fierro, { y: 1.1, n: 6 });
 +  });
-+  for (const [px, pz, r, c] of [[-0.5, 0.42, 0.3, '#a7a49a'], [0.46, 0.5, 0.23, '#8e9096'], [0.6, 0.1, 0.18, '#b7b2a4']]) m.esfera(r, c, { x: px, y: r * 0.3, z: pz, sy: 0.7, n: 9 });
-+  for (let i = 0; i < 9; i++) for (const q of [-0.3, 0, 0.32]) m.cil(0, 0.05, 0.5 - Math.abs(q) * 0.4, TONO.pasto[i % 3], { x: -0.9 + i * 0.22 + q * 0.3, y: 0.18, z: 0.55 + ((i * 7) % 4) * 0.09, rz: -q, n: 4 });
-+  const a = new T.Mesh(m.geometria(), mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .72, .42)*uFaroles*.55;' })), b = new T.Mesh(luz.geometria(), brillo({ vertexColors: true, fuerza: 1.25 })), e = s * k;
++  luz.cil(0.25, 0.22, 0.6, VIDRIO, { x: fx, y: fy + 0.42, z: fz, n: 10 });
++  if (cuelga) { const de = farol[2] / k - 0.15, a = fx + 0.14; m.cil(0.055, 0.055, a - de, TONO.fierro, { x: (a + de) / 2, y: fy + 1.2, z: fz, rz: Math.PI / 2, n: 8 }).esfera(0.09, TONO.oro, { x: a, y: fy + 1.2, z: fz, n: 8 }); }
++  for (const [px, pz, r, c] of [[-0.62, 0.3, 0.34, '#a7a49a'], [0.56, 0.42, 0.26, '#8e9096'], [0.86, 0.12, 0.19, '#b7b2a4'], [-0.94, 0.05, 0.2, '#8e9096']]) m.esfera(r, c, { x: px, y: r * 0.3, z: pz, sy: 0.7, n: 9 });
++  for (let i = 0; i < 13; i++) { if (Math.abs(i - 6) < 2) continue; for (const q of [-0.3, 0, 0.32]) m.cil(0, 0.05, 0.42 - Math.abs(q) * 0.4, TONO.pasto[i % 3], { x: -1.3 + i * 0.22 + q * 0.3, y: 0.14, z: 0.4 + ((i * 7) % 4) * 0.09, rz: -q, n: 4 }); }
++  for (const [px, c] of [[-1.12, TONO.flor], [1.14, TONO.oro]]) m.cil(0.02, 0.025, 0.4, TONO.pasto[1], { x: px, y: 0.18, z: 0.5, n: 4 }).esfera(0.08, c, { x: px, y: 0.4, z: 0.5, n: 7 });
++  const a = new T.Mesh(m.geometria(), mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .72, .42)*uFaroles*.55;' })), b = new T.Mesh(luz.geometria(), brillo({ vertexColors: true, fuerza: 1.25 }));
 +  a.castShadow = a.receiveShadow = true;
 +  b.layers.set(1);
-+  for (const q of [a, b]) { q.position.set(x, y, z); q.rotation.y = giro; q.scale.set(e * Math.cos(inclina), e, e); }
-+  G.add(a, b, halos([[x, y + 4.9 * e, z + 0.3 * e, 2.1 * e]], '#ffb04a', 0.55));
++  for (const q of [a, b]) { q.position.set(x, y, z); q.rotation.y = giro; q.scale.set(e * c, e, e); }
++  G.add(a, b, halos([[x + fx * e * c * Math.cos(giro), y + (fy + 0.42) * e, z - fx * e * c * Math.sin(giro) + 0.5 * e, 2.1 * e]], '#ffb04a', 0.55));
 +  return G;
 +}
 diff --git a/boceto/boceto.js b/boceto/boceto.js
 new file mode 100644
-index 0000000..e0e644b
+index 0000000..7de32fc
 --- /dev/null
 +++ b/boceto/boceto.js
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,70 @@
 +// v: hoy | a (guardado) | b (el poste) | c (la barra)
 +const $=(i)=>document.getElementById(i), raiz=document.documentElement;
 +document.querySelectorAll('.bo').forEach(n=>n.remove());
@@ -120,37 +126,40 @@ index 0000000..e0e644b
 +const pr=()=>h('button','bo-precio',`${moneda}<span>1 BTC</span> <b>${hayPrecio?precio:'sin precio'}</b>`);
 +const tel=innerWidth<700, echado=innerHeight<520, escena=document.querySelector('.escena');
 +window.bocetoPoste=null;
-+// El letrero del prado: en el monitor, dos tablas (b) o una (a); en el teléfono, siempre una.
++// El letrero del prado: con `dos`, el precio y la parada; si no, solo la parada.
 +function letrero(dos){
 +  if(!nom&&!dos) return;
 +  const L=h('div','bo-letrero'), q=h('button','bo-t bo-t-parada',`<span><b>${nom}</b><small>faltan ${falta} sats</small></span>${chev}`), z=dos&&h('button','bo-t bo-t-precio',`${moneda}<b>${hayPrecio?precio:'sin precio'}</b>`);
 +  if(z) L.append(z); if(nom) L.append(q); escena.append(L);
 +  const coloca=()=>{
-+    const echado=innerHeight<520;
-+    const R=escena.getBoundingClientRect(), W=R.width, H=R.height, barra=$('barra').getBoundingClientRect(), dock=$('pestanas').getBoundingClientRect(), pie=getComputedStyle($('barra')).position==='sticky'||dock.top<H-20;
-+    const ancho=W>=1100&&!echado, k=ancho?28:echado?14:17;
-+    const wq=Math.ceil(q.firstChild.getBoundingClientRect().width+(ancho?62:46)), hq=ancho?56:48, hz=48, wz=z?Math.ceil(z.scrollWidth):0;
-+    q.style.width=wq+'px'; q.style.height=hq+'px'; if(z) z.style.height=hz+'px';
++    const R=escena.getBoundingClientRect(), W=R.width, H=R.height, barra=$('barra').getBoundingClientRect(), dock=$('pestanas').getBoundingClientRect(), echado=innerHeight<520, ancho=W>=1100&&!echado;
++    const e=ancho?Math.min(2.2,Math.max(1.08,1.3*Math.min(W/1920,H/925))):1, k=ancho?28*e:echado?12:15;
++    L.classList.toggle('bo-chico',!ancho); L.style.setProperty('--e',e);
++    const wq=Math.ceil(q.firstChild.getBoundingClientRect().width+(ancho?50*e:22)), hq=ancho?Math.round(52*e):echado?40:44, hz=Math.max(48,Math.round(42*e)), hueco=Math.round(6*e), pie=ancho?Math.round(27*e):echado?13:17;
++    if(z){ z.style.width='max-content'; z.style.height=hz+'px'; z.style.width=Math.ceil(z.getBoundingClientRect().width)+'px'; }
++    q.style.width=wq+'px'; q.style.height=hq+'px';
 +    let x,y;
-+    if(ancho){ const l=barra.right-R.left+18, r=W-14; x=Math.min(l+wq/2+44,(l+r)/2); y=H-12; }
-+    else if(echado){ x=W-wq/2-14; y=H-10; }
-+    else { x=W-wq/2-12; y=dock.top-R.top-3; }
-+    const base=ancho?14:echado?6:4, px=z&&nom?-Math.round((wq-(z.offsetWidth))/2)+Math.round(k*.35):0;
-+    q.style.left=(x-wq/2)+'px'; q.style.top=(y-base-hq)+'px';
-+    const T=nom?[[0,base+hq/2,wq,hq]]:[];
-+    if(z){ z.style.left=(x+px-z.offsetWidth/2)+'px'; z.style.top=(y-base-hq-6-hz)+'px'; T.push([px,base+hq+6+hz/2,z.offsetWidth,hz]); }
-+    window.bocetoPoste=()=>[x,y,Math.round(k*5.5),{k,tablas:T}];
++    if(ancho){ const l=barra.right-R.left, wT=Math.max(wq,z?z.offsetWidth+44*e:0); x=l+Math.max(28,(W-l-wT)*.25)+wT/2; y=H-11*e; }
++    else if(echado){ x=W-wq/2-26; y=H-9; }
++    else { x=W-wq/2-16; y=dock.top-R.top-4; }
++    const T=[]; let alto=pie, farol;
++    if(nom){ q.style.left=(x-wq/2)+'px'; q.style.top=(y-pie-hq)+'px'; T.push([0,pie+hq/2,wq,hq]); alto+=hq; }
++    if(z){ const w=z.offsetWidth, px=nom?-(wq-w)/2+4*e:0, by=alto+(nom?hueco:0); z.style.left=(x+px-w/2)+'px'; z.style.top=(y-by-hz)+'px'; T.push([px,by+hz/2,w,hz]); alto=by+hz;
++      farol=nom?[px+w/2+(wq/2-px-w/2)/2+1*e,by+3*e,px+w/2]:[0,alto+10*e]; }
++    else farol=[0,alto+Math.round(ancho?9*e:7)];
++    window.bocetoPoste=()=>[x,y,Math.round(k*5.5),{k,tablas:T,alto:farol.length>2?alto-6:farol[1],farol}];
 +  };
 +  coloca(); window.bocetoColoca=coloca;
 +}
 +window.bocetoColoca=()=>{};
-+const arriba=()=>{const p=pr();p.classList.add('bo-arriba');document.querySelector('.escena > .cima').append(p);};
++const arriba=()=>{const p=pr();p.classList.add('bo-arriba');const c=document.querySelector('.escena > .cima'); c.append(p); p.style.setProperty('--bo-d',getComputedStyle(c).paddingRight); if(/remiendo/.test(location.search)) p.classList.add('bo-claro');};
 +if(ed==='a'){
 +  const art=/^(El|La|Los|Las) /.test(nom)?nom[0].toLowerCase()+nom.slice(1):`el ${nom}`;
 +  const l2=h('p','bo-l2'); if(tel||echado) arriba(); else l2.append(pr());
 +  if(nom) l2.append(h('button','bo-falta',`Faltan <b>${falta}</b> sats para ${art} ${chev}`)); l1.after(l2);
 +}
 +if(ed==='b'){ if(tel||echado) arriba(); letrero(!(tel||echado)); }
++if(ed==='d'){ arriba(); letrero(false); }
 +if(ed==='c'){
 +  const q=h('div','bo-repisa',`<button class="bo-r-p">${moneda}<span>1 BTC</span><b>${precio}</b></button>`+(tel||echado?'':tres.slice(0,2).map(([k,x])=>`<button class="bo-r-x"><span>${k}</span><b>${x}</b></button>`).join(''))+(!nom?'':`<button class="bo-r-m">`).slice(0,0)+(nom?`<button class="bo-r-m"><span>${nom}</span><b>faltan ${falta}</b></button>`:''));
 +  $('pestanas').before(q);
@@ -158,14 +167,14 @@ index 0000000..e0e644b
 +  window.bocetoPoste=()=>null;
 +}
 +window.dispatchEvent(new Event('resize'));
-+const col=window.bocetoColoca;window.bocetoColoca=()=>{const V=window.bocetoValle;V?.mide();col();const q=window.bocetoPoste;if(ed==='b'){window.bocetoPoste=()=>null;V?.plantaPoste();window.bocetoPoste=q;}V?.plantaPoste();};
++const col=window.bocetoColoca;window.bocetoColoca=()=>{const V=window.bocetoValle;V?.mide();col();const q=window.bocetoPoste;if(ed==='b'||ed==='d'){window.bocetoPoste=()=>null;V?.plantaPoste();window.bocetoPoste=q;}V?.plantaPoste();};
 +return {val:valTx,nom,falta,tres,real:leo(real)};
 diff --git a/boceto/boceto.css b/boceto/boceto.css
 new file mode 100644
-index 0000000..a678f66
+index 0000000..9b4cccd
 --- /dev/null
 +++ b/boceto/boceto.css
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,55 @@
 +html[data-boceto]:not([data-boceto="hoy"]) :is(#saludo, #s-valor, #prox, #esc-datos, .cotizacion){ display:none !important; }
 +html[data-boceto]:not([data-boceto="hoy"]) .v3-rotulos > b:not(.v3-cima,.v3-tu){ visibility:hidden; }
 +.bo b{ font-weight:720; font-variant-numeric:tabular-nums; }
@@ -179,8 +188,8 @@ index 0000000..a678f66
 +.bo-precio b{ color:var(--cielo-txt); }
 +.bo-mon{ --pz:22px; width:22px; height:22px; flex:none; }
 +
-+html[data-boceto="b"] #m-parada, html[data-boceto="c"] #m-parada{ visibility:hidden; pointer-events:none; }
-+html[data-boceto="b"] #m-parada .pz, html[data-boceto="c"] #m-parada .pz{ display:none; }
++html:is([data-boceto="b"],[data-boceto="c"],[data-boceto="d"]) #m-parada{ visibility:hidden; pointer-events:none; }
++html:is([data-boceto="b"],[data-boceto="c"],[data-boceto="d"]) #m-parada .pz{ display:none; }
 +html[data-boceto="a"] #m-parada span{ visibility:hidden; }
 +.bo-falta{ display:inline-flex; align-items:center; gap:5px; min-height:48px; white-space:nowrap; }
 +.bo-falta b{ color:var(--cielo-txt); } .bo-falta .bo-ch{ transform:rotate(-90deg); }
@@ -188,12 +197,16 @@ index 0000000..a678f66
 +.bo-anota{ font-size:.875rem; color:var(--cielo-txt2); margin-left:2px; order:3; }
 +.bo-letrero{ position:absolute; inset:0; pointer-events:none; z-index:3; }
 +.bo-letrero .bo-t{ position:absolute; display:flex; align-items:center; justify-content:center; gap:8px; pointer-events:auto; color:#fff3dc; white-space:nowrap; text-shadow:0 1px 2px #1b0d05b3; }
-+.bo-t .bo-ch{ transform:rotate(-90deg); width:16px; height:16px; color:#ffd27a; }
-+.bo-t-parada span{ display:grid; gap:1px; text-align:center; }
-+.bo-t-parada b{ font:700 1.125rem/1.12 var(--serif); }
-+.bo-t-parada small{ font:620 .9375rem/1.15 var(--sans); font-variant-numeric:tabular-nums; color:#ffe2ab; }
-+.bo-t-precio{ padding:0 22px !important; }
-+.bo-t-precio b{ font:720 1.25rem/1 var(--sans); letter-spacing:-.02em; }
++.bo-letrero .bo-t{ gap:calc(7px*var(--e)); }
++.bo-t .bo-ch{ transform:rotate(-90deg); width:calc(15px*var(--e)); height:calc(15px*var(--e)); color:#ffd27a; }
++.bo-t-parada span{ display:grid; padding-top:calc(1.5px*var(--e)); gap:calc(1px*var(--e)); text-align:center; }
++.bo-t-parada b{ font:700 calc(18px*var(--e))/1.12 var(--serif); }
++.bo-t-parada small{ font:620 calc(15px*var(--e))/1.15 var(--sans); font-variant-numeric:tabular-nums; color:#ffe2ab; }
++.bo-t-precio{ padding:0 calc(15px*var(--e)) !important; }
++.bo-t-precio b{ font:720 calc(20px*var(--e))/1 var(--sans); letter-spacing:-.02em; }
++.bo-t-precio .bo-mon{ --pz:calc(22px*var(--e)); width:calc(22px*var(--e)); height:calc(22px*var(--e)); }
++.bo-chico .bo-ch{ display:none; }
++.bo-chico .bo-t-parada b{ font-size:15px; } .bo-chico .bo-t-parada small{ font-size:13px; }
 +.bo-arriba{ margin-left:auto; font-size:1rem; color:var(--cielo-txt2); }
 +#barra > .bo-repisa.bo{ position:absolute !important; inset:auto 22px calc(100% - 4px) auto !important; width:max-content !important; max-width:none !important; overflow:visible !important; margin:0 !important; display:flex !important; height:48px !important; padding:0 6px; border-radius:16px 16px 0 0; background:linear-gradient(#14474f,#0a2f3d); box-shadow:inset 0 1px 0 #d7fffc80, inset 1px 0 0 #82e1d850, inset -1px 0 0 #82e1d850; color:#fff9e8; z-index:-1; align-items:center; }
 +.bo-repisa button{ background:none !important; border:0 !important; box-shadow:none !important; width:auto !important; display:flex; align-items:baseline; gap:7px; height:48px; padding:0 13px !important; align-items:center; white-space:nowrap; position:relative; }
@@ -204,10 +217,16 @@ index 0000000..a678f66
 +  #barra > .bo-repisa.bo{ position:fixed !important; inset:auto 12px auto auto !important; border-radius:14px; z-index:8 !important; }
 +  .bo-repisa button{ padding:0 12px !important; } .bo-repisa .bo-r-p span{ display:none; } .bo-repisa .bo-r-m{ display:grid !important; gap:0 !important; align-content:center; } .bo-repisa .bo-r-m span{ font-size:.8125rem; } .bo-repisa b{ font-size:.9375rem; }
 +  .bo-l1{ font-size:1rem; margin-top:6px; gap:0 12px; } .bo-l1 > b{ font-size:1.375rem; margin-left:-6px; } .bo-gan{ font-size:1rem; }
-+  .bo-t-parada b{ font-size:.9375rem; } .bo-t-parada small{ font-size:.8125rem; } .bo-letrero .bo-t{ gap:3px; } .bo-t .bo-ch{ width:13px; height:13px; }
-+  .bo-precio span{ display:none; } .bo-precio b{ font-size:1.0625rem; }
++  
++  .bo-arriba{ transform:translateY(5px); } .bo-precio span{ display:none; } .bo-precio b{ font-size:1.0625rem; }
 +}
 +@media(max-height:519px){ .bo-l1{ font-size:.875rem; margin-top:3px; } .bo-l1 > b{ font-size:1.125rem; } .bo-gan{ font-size:.9375rem; }
-+  .bo-t-parada b{ font-size:.875rem; } .bo-t-parada small{ font-size:.75rem; } .bo-letrero .bo-t{ gap:3px; } .bo-t .bo-ch{ width:13px; height:13px; }
++  .bo-chico .bo-t-parada b{ font-size:14px; } .bo-chico .bo-t-parada small{ font-size:12px; }
 +  .bo-l2{ font-size:.875rem; margin:-9px 0 0; text-shadow:0 0 5px var(--cielo-sombra,#fff7de),0 0 8px #fff7dea0; }
 +  #barra > .bo-repisa.bo{ position:fixed !important; inset:auto 40px auto auto !important; border-radius:14px; z-index:8 !important; } }
++
++@media(min-width:1100px) and (min-height:520px){
++  .bo-l1{ font-size:clamp(1.25rem,1.12vw,1.8rem); margin-top:12px; } .bo-l1 > b{ font-size:1.5em; } .bo-gan{ font-size:1em; }
++  .bo-arriba{ position:absolute; right:var(--bo-d,60px); top:15px; font-size:clamp(1.125rem,1.05vw,1.6rem); } .bo-arriba b{ font-size:1.3em; } .bo-arriba .bo-mon{ --pz:1.5em; width:1.5em; height:1.5em; }
++}
++@media(min-width:700px){ .bo-claro, .bo-claro b{ color:#fff3dc !important; text-shadow:0 1px 3px #0a1a2acc; } }
