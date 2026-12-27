@@ -35,11 +35,12 @@ const APUNTA = () => {
   };
   mira();
 };
-/** Desde que se abre: si los renglones de debajo del saldo llegaron a leerse y si alguna vez se vieron a la vez que el letrero. */
+/** Desde que se abre: si los renglones de debajo del saldo llegaron a leerse y si alguna vez se vieron a la vez que el letrero. Se desvanecen con 0.4 s de retraso, como en un aparato cargado. */
 const NI_DOS_VECES = () => {
   const w = /** @type {any} */ (window), mira = () => {
     requestAnimationFrame(mira);
     const f = document.querySelector('#tv-fija > *') && document.querySelector('#tv-fija'), ve = f ? Number(getComputedStyle(f).opacity) : 0;
+    if (f) /** @type {HTMLElement} */ (f).style.transitionDelay = '0.4s';
     if (ve > 0.9) w.__leidos = true;
     if (ve > 0.03 && w.__valle?.tele.letrero?.grupo.visible) w.__doble = ve;
   };
