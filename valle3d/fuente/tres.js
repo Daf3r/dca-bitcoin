@@ -304,8 +304,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       abrigo.forEach((p) => { p.visible = Boolean(si); });
       return nuevo;
     },
-    /** Si hoy mandan ellos: entonces los tres de siempre no se ven. */
-    get activo() { return mandan; },
+    /** Si hoy mandan ellos: entonces los tres de siempre no se ven. Al entrar en la película se quedan sin plan antes de que llegue el cuadro siguiente. */
+    get activo() { return mandan && Boolean(plan); },
     /** Lo sembrado que estorba. */
     estorba: (x, z, r) => Boolean(hoy) && TALA.some(([a, b, k]) => (x - a) ** 2 + (z - b) ** 2 < (k + r * 0.4) ** 2),
     /** Lo de hoy (dia-3d.js: `hermanos`: la fecha y sus ratos), o nada. Devuelve si hay algo nuevo que vestir. */
