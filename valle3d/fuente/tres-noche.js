@@ -41,16 +41,19 @@ const SUENA = {
 /** @param {{ estan: any, asiento: any, cama: number[] }} op su sitio de pie, [x, z, hacia dónde mira]; el de sentado, [x, y, z]; y `cama`, dónde quedan los pies del chiquitín acostado, con la cabeza hacia la derecha */
 export function deNoche({ estan, asiento, cama: lecho }) {
   const juntos = { talla: 'arriba', juntos: true, estan, asiento, cama: lecho };
-  return {
-    // A media mañana o a media tarde, cuando no salen: sentados en la manta, viendo el valle.
-    descansan: {
-      ...juntos,
-      hace: {
-        guia(c, dura) { const [w] = vuelta(c, 23, dura), a = w < 0 ? 0 : entre(2, 3, 7, 8, w), b = w < 0 ? 0 : entre(11, 12, 16, 17, w), rie = w < 0 ? 0 : entre(12.5, 13.2, 15, 15.8, w); return { sienta: 1, patalea: 0.1, gira: 0.5 * b - 0.5 * a + 0.08 * sin(c * 0.3), baja: 0.16 * (a + b), mece: 0.2 * sin(c * 0.6) + 0.5 * rie * sin(c * 7), manos: [capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie]), capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie])] }; },
-        camisita(c, dura) { const [w] = vuelta(c + 4, 19, dura + 4), k = w < 0 ? 0 : entre(1, 1.7, 5.4, 6.2, w), s = w < 0 ? 0 : entre(9, 9.8, 13, 13.8, w); return { sienta: 1, patalea: 0.6 + 0.3 * k, saluda: k, brazo: -1, gira: -0.25 * s + 0.4 * entre(14.4, 15.2, 17.4, 18.2, w), cielo: 0.25 * s + 0.1 * k, mece: 0.3 * sin(c * 0.9), manos: [capas([V.reposa, 0.85 * (1 - k)]), capas([V.reposa, 0.85])] }; },
-        chiquitin(c, dura) { const [w] = vuelta(c + 9, 17, dura + 9), k = w < 0 ? 0 : entre(1, 1.6, 6, 6.8, w), s = w < 0 ? 0 : entre(9.4, 10, 13, 13.8, w); return { sienta: 1, patalea: 0.85, saluda: k, brazo: 1, gira: -0.4 * s + 0.15 * sin(c * 0.43), cielo: 0.12 * k + 0.2 * s, ladea: 0.06 * sin(c * 0.8), mece: 0.35 * sin(c * 1.1), manos: [capas([V.reposa, 0.85 * (1 - s)], [V.sube, s]), capas([V.reposa, 0.85 * (1 - k) * (1 - s)], [V.sube, s])] }; },
-      },
+  // A media mañana o a media tarde, cuando no salen: sentados en la manta, viendo el valle.
+  const descansan = {
+    ...juntos,
+    hace: {
+      guia(c, dura) { const [w] = vuelta(c, 23, dura), a = w < 0 ? 0 : entre(2, 3, 7, 8, w), b = w < 0 ? 0 : entre(11, 12, 16, 17, w), rie = w < 0 ? 0 : entre(12.5, 13.2, 15, 15.8, w); return { sienta: 1, patalea: 0.1, gira: 0.5 * b - 0.5 * a + 0.08 * sin(c * 0.3), baja: 0.16 * (a + b), mece: 0.2 * sin(c * 0.6) + 0.5 * rie * sin(c * 7), manos: [capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie]), capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie])] }; },
+      camisita(c, dura) { const [w] = vuelta(c + 4, 19, dura + 4), k = w < 0 ? 0 : entre(1, 1.7, 5.4, 6.2, w), s = w < 0 ? 0 : entre(9, 9.8, 13, 13.8, w); return { sienta: 1, patalea: 0.6 + 0.3 * k, saluda: k, brazo: -1, gira: -0.25 * s + 0.4 * entre(14.4, 15.2, 17.4, 18.2, w), cielo: 0.25 * s + 0.1 * k, mece: 0.3 * sin(c * 0.9), manos: [capas([V.reposa, 0.85 * (1 - k)]), capas([V.reposa, 0.85])] }; },
+      chiquitin(c, dura) { const [w] = vuelta(c + 9, 17, dura + 9), k = w < 0 ? 0 : entre(1, 1.6, 6, 6.8, w), s = w < 0 ? 0 : entre(9.4, 10, 13, 13.8, w); return { sienta: 1, patalea: 0.85, saluda: k, brazo: 1, gira: -0.4 * s + 0.15 * sin(c * 0.43), cielo: 0.12 * k + 0.2 * s, ladea: 0.06 * sin(c * 0.8), mece: 0.35 * sin(c * 1.1), manos: [capas([V.reposa, 0.85 * (1 - s)], [V.sube, s]), capas([V.reposa, 0.85 * (1 - k) * (1 - s)], [V.sube, s])] }; },
     },
+  };
+  return {
+    descansan,
+    // (731) La cena. Lo que hacen lo dice el archivo del cachorrito (peluche-cena.js); mientras no baje, descansan.
+    cenan: { ...descansan },
     // El cuento: el guía lee, les enseña el dibujo y pasa la hoja. El chiquitín no llega al final.
     cuento: {
       ...juntos,

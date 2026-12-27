@@ -5,6 +5,7 @@ import { avisar } from './avisar.js';
 import { edicion } from './edicion.js';
 import { REINO } from './mapa.js';
 import { CASAS, OSITOS, ROPAS, tonoDe } from './ositos-familia.js';
+import { osito } from './ositos.js';
 
 const VECINOS = Object.keys(OSITOS), COLORES = Object.keys(ROPAS), mayus = (t) => t[0].toUpperCase() + t.slice(1);
 const ventana = document.createElement('dialog');
@@ -19,6 +20,7 @@ ventana.innerHTML = `<form id="f-osito" novalidate>
     <p class="om-familia" id="om-familia" hidden></p></div>
   <div class="om-lista">
     <fieldset class="om-g om-g-quien"><legend>Quién eres</legend>${VECINOS.map((k) => una('quien', k, '<i aria-hidden="true"></i>', mayus(OSITOS[k]))).join('')}</fieldset>
+    <p class="om-puppy">${osito('puppy', { tam: 84 })}<span><b>Puppy</b> también vive aquí. Es el cachorrito de peluche de la familia: cocina en la plaza y les sube la cena a los tres hermanos.</span></p>
     <fieldset class="om-g om-g-ropa"><legend>Su ropa</legend>${COLORES.map((k) => una('ropa', k, '<i aria-hidden="true"></i>', ROPAS[k][0])).join('')}</fieldset>
     <fieldset class="om-g om-g-casa"><legend>Dónde vive</legend>${Object.keys(CASAS).map((k) => una('casa', k, '<i aria-hidden="true"></i>', mayus(CASAS[k].replace(/^en (la )?/, '')))).join('')}</fieldset>
   </div>

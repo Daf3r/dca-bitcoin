@@ -241,6 +241,8 @@ for nombre in [t['nombre'] for t in json.load(open(os.path.join(AQUI, 'ositos.js
     caja = foto.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox()
     base = SUELO.setdefault('-'.join(nombre.split('-')[:2]), caja)
     caja = (min(caja[0], base[0]), min(caja[1], base[1]), max(caja[2], base[2]), base[3])
+    if nombre == 'oso-puppy':
+        caja = (246, 30, 610, 592)  # (735) su gorro cambia de un mapa a otro: la misma caja en todos, y así mide lo mismo
     foto = foto.crop(caja)
     foto.resize((round(360 * foto.width / foto.height), 360), Image.LANCZOS).save(os.path.join(APP, f'{nombre}.webp'), quality=80, method=6, alpha_quality=85)
     print(nombre)

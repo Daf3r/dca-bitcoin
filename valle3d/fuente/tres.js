@@ -60,7 +60,7 @@ function nieveEncima(s) {
 /** @param {{ alCambiar?: (o: T.Object3D) => void, viejos: () => any[], vecino: (q: string) => any }} op `viejos`: los tres de siempre, que se esconden mientras andan estos; `vecino`: uno del pueblo por su nombre */
 export function tres({ alCambiar, viejos, vecino }) {
   const G = new T.Group(), todos = [];
-  let util = null;
+  let util = null, visita = null;
   G.visible = false;
   G.name = 'hermanos';
   /** Dónde toca el chiquitín al guía cuando va a hombros, y cuánto se marca (osos.js: `pielTocada`). */
@@ -146,6 +146,7 @@ export function tres({ alCambiar, viejos, vecino }) {
         // Se voltea dando pasitos.
         if (h.rumbo !== undefined && !h.sienta) { const v = abs((hace(cc + 0.12).rumbo ?? 0) - (hace(cc - 0.12).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
         if (a) { const w = H.sienta ?? 0; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 && !h.acuesta ? 1 : 0); H.zanco = w * 1.5; }
+        if (h.corre) { p.x += h.corre[0]; p.y += h.corre[1]; p.z += h.corre[2]; p.ry += h.corre[3]; } // se arrima en su sitio
         // Se trepa a los hombros del guía ya sentado, y se baja antes de que se levante.
         if (r.hombros === q && h.hombros > 0) {
           const e = enHombros({ clase: h.hombros < 1 ? 'trepa' : 'monta', talla: g.talla, t0: 0, t1: 1, de: [p.x, p.z, p.ry], piso: p.y }, h.hombros), M = H.manos;
@@ -186,7 +187,7 @@ export function tres({ alCambiar, viejos, vecino }) {
   /** Cuánto celebran, de 0 a 1, y desde cuándo. La fiesta dura de 6 a 24 segundos: no les da tiempo de volver a su nieve, y la celebran donde estén. */
   let alegria = 0, brincan = -1;
   function celebra(o, H, g, t, sigue) {
-    const k = paso(0, 1, alegria), i = todos.indexOf(o), carga = H.manos.some((m) => m?.capas?.some(([p, w]) => (p === V.caja || p === LLEVA) && w > 0.05));
+    const k = paso(0, 1, alegria), i = todos.indexOf(o), carga = H.carga || H.manos.some((m) => m?.capas?.some(([p, w]) => (p === V.caja || p === LLEVA) && w > 0.05));
     if (!g.rato && g.clase !== 'monta') return; // quien va de camino, sigue
     H.cielo = mezcla(H.cielo ?? 0, 0.4, k); H.baja = (H.baja ?? 0) * (1 - k); H.gira = (H.gira ?? 0) * (1 - k); H.saluda = (H.saluda ?? 0) * (1 - k); H.duerme = (H.duerme ?? 0) * (1 - k); H.ladea = (H.ladea ?? 0) * (1 - k); H.mece = (H.mece ?? 0) * (1 - k) + 0.45 * k * sin(t * 2.4 + i * 2);
     if (H.sienta) H.patalea = mezcla(H.patalea ?? 0, 1, k);
@@ -394,11 +395,11 @@ export function tres({ alCambiar, viejos, vecino }) {
       sigueATu(tu, sube, salta ? 0 : dt, salta);
       moja = salta ? Number(llueve) : tope(moja + (llueve ? dt : -dt) / 2.4);
       // La trampilla se abre para que pasen y se cierra sola.
-      const k = abierta(plan, seg);
+      const k = max(abierta(plan, seg), visita?.abre(plan, seg, 'trampilla') ?? 0);
       c.hojas.forEach((h, i) => { h.rotation.z = (i ? -1 : 1) * 2.05 * k; });
       // Las dos puertas de la bodega, igual: cerradas mientras no pasa nadie. La del mar no se dibuja desde el pueblo, que la montaña la tapa.
       for (const p of c.puertas) {
-        const e = entornada(plan, seg, p.cual);
+        const e = max(entornada(plan, seg, p.cual), visita?.abre(plan, seg, p.cual) ?? 0);
         p.oscuro.visible = e > 0;
         p.quicio.visible = !p.lejos || !ojo || ojo.z < 60;
         p.hojas.forEach((h, i) => { h.rotation.y = (i ? 1 : -1) * 1.95 * e; });
@@ -455,7 +456,11 @@ export function tres({ alCambiar, viejos, vecino }) {
         o.anima(t, { ...H, mira });
       }
       c.sueltas?.mueve(cosas, (q) => todos.find((s) => s.quien === q));
+      visita?.mueve(t, { plan: mandan ? plan : null, seg, tu, tres: todos });
     },
+    /** (731) Alguien que los visita con su propia cuenta del reloj (peluche-cena.js): `abre`, cuánto abre cada puerta; `mueve`, lo que hace en cada cuadro, ya con los tres en su sitio. */
+    suma(v) { visita = v; G.add(v.grupo); alCambiar?.(v.grupo); },
+    get visita() { return visita; },
     /** Para las pruebas: dónde está cada uno, de qué tamaño y en qué anda (`dentro`: ya cayendo al hoyo o en lo oscuro de la bodega). */
     get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, montado: (d?.monta ?? -1) >= 0, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },
     /** (673) Lo que ocupan junto a «Tú» mientras lo saludan, desde que salen hacia él: [dónde se paran, cuánto miden]. Sus letreros no les caen encima. */

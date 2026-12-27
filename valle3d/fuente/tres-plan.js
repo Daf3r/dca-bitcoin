@@ -20,7 +20,7 @@ export const aire = (a, b, talla) => (talla === 'arriba' ? 0.35 : 0.45) * (TALLA
 
 const quieto = (q, t0, t1, talla, s, mas = {}) => ({ clase: 'quieto', t0, t1, talla, s, ...mas });
 /** A pie de un sitio a otro, [x, z, hacia dónde mira]: se voltea, camina y se vuelve a voltear. `piso`: a qué altura se pisa. */
-function anda(t0, talla, de, via, a, { vel = VEL[talla], piso, sin1 = false, sin2 = false } = {}) {
+export function anda(t0, talla, de, via, a, { vel = VEL[talla], piso, sin1 = false, sin2 = false } = {}) {
   const P = paseo([[de[0], de[1]], ...via, [a[0], a[1]]].map(([x, z]) => [x, z]), vel);
   return { clase: 'anda', t0, t1: t0 + (sin1 ? 0 : GIRA) + P.dura + (sin2 ? 0 : GIRA), talla, de, a, P, antes: sin1 ? 0 : GIRA, luego: sin2 ? 0 : GIRA, piso };
 }
@@ -42,7 +42,7 @@ function andaCamino(t0, sitio, s, fin, vuelve, prisa) {
 const tira = (q, t0, vuelve = false) => ({ clase: 'brinca', t0, t1: t0 + BRINCO.coge + BRINCO.dura * finDe(TALLA.arriba[q]) + (vuelve ? 0.3 : 0), talla: 'arriba', quien: q, vuelve });
 
 /** Dónde deja un tramo a su dueño en el segundo `t`: { x, y, z, ry, anda, dist, prepara, vuela }, o nada si no se ve. */
-function enTramo(g, t) {
+export function enTramo(g, t) {
   if (g.clase === 'quieto') return { x: g.s[0], y: g.y ?? (g.talla === 'arriba' ? NIDO : pisoAbajo(g.s[0], g.s[1])), z: g.s[1], ry: g.s[2], anda: 0, dist: 0 };
   if (g.clase === 'gira') {
     const w = tope((t - g.t0) / (g.t1 - g.t0)), k = paso(0, 1, w), a = abs(gira(0, g.s[2] - g.de, 1)), [x0, z0] = g.via ?? g.s, l = hypot(g.s[0] - x0, g.s[1] - z0);

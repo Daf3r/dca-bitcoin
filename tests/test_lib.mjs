@@ -2294,7 +2294,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
 // Campamentos 26 y 452 · Los osos en la interfaz: los sueltos son retratos en 3D (`ositos.js`) dentro de un SVG decorativo; en plano quedan los que viven dentro de otro dibujo.
 {
   const { NOMBRES_OSITOS, osito } = await import('../app/static/ositos.js');
-  ok(NOMBRES_OSITOS.join() === 'lee,mochila,sobre,saludan,confundido,duerme,duermen,celebra,sella,cobija,farolero,invita', `ositos: los doce, en el orden de la guía (${NOMBRES_OSITOS})`);
+  ok(NOMBRES_OSITOS.join() === 'lee,mochila,sobre,saludan,confundido,duerme,duermen,celebra,sella,cobija,farolero,invita,puppy', `ositos: los trece, en el orden de la guía (${NOMBRES_OSITOS})`);
   /** El ancho y el alto de un webp con transparencia (VP8X). */
   const medida = (archivo) => { const b = fs.readFileSync(new URL(`../app/static/${archivo}`, import.meta.url)); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1, b.length]; };
   const usados = new Set();

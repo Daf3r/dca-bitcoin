@@ -33,7 +33,11 @@ async function pesa([an, al], ligero) {
     const franja = (h) => (h >= 19 || h < 5 ? 'noche' : h < 7 ? 'amanecer' : h < 16.5 ? 'dia' : 'atardecer'); // como en cielo.js
     document.body.append(lienzo);
     const v = await montar(lienzo, { gl: /** @type {any} */ (window).sinTarjeta(lienzo), caja: () => [an, al], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, ligero, altitud: 0.6, dia: { hoy: DIAS[0], pueblo } });
-    for (const f of DIAS) for (let h = 0.75 * PASO; h < 24; h += PASO) {
+    // (731) El cachorrito llega en su propio archivo: se espera a que baje, o el año se contaría sin él. A las siete se mira también la cena de los tres.
+    v.ponDia({ ...otroDia('2027-02-03', 18), deUna: true, pueblo });
+    for (let i = 0; i < 200 && !v.cabezaDe('Puppy'); i++) { v.cuadro({ t: 150, horas: [HORA.atardecer], aguja: 18 }); await new Promise((r) => setTimeout(r, 50)); }
+    if (!v.cabezaDe('Puppy')) throw new Error('el archivo del cachorrito no llegó');
+    for (const f of DIAS) for (const h of [...Array.from({ length: Math.round(24 / PASO) }, (_, i) => (i + 0.75) * PASO), 19]) {
       const d = otroDia(f, h);
       v.ponDia({ ...d, deUna: true, pueblo });
       v.cuadro({ t: 150, horas: [HORA[franja(h)]], aguja: h });

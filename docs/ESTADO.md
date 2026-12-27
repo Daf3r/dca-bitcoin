@@ -84,6 +84,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - En el iPhone, abrir la maqueta («Recorrer el valle» → Maqueta), girarla con el dedo y acercarse con dos, y ver si va pareja. [622, 623]
 - En el iPhone, pasar de una pestaña a otra y ver si la cámara va pareja y no hace esperar; y subir al teleférico y al globo. [561, 562, 563]
 - Mirar en el iPhone y en el monitor que el valle sigue igual de fluido con el lote 19 («Medir este aparato»; antes, 59 y unos 200 cuadros por segundo), y que abrir ventanas y cambiar de pestaña va parejo. [649]
+- Abrir la app en el iPhone a las 17:45 y a las 18:50, tocar a Puppy en la plaza y en la cumbre, y ver si va fluido; y en la tele, a las 18:50, que el paseo suba a ver la cena. [732, 731, 735]
 - Mandar un sticker y un clip desde el iPhone, y ver si WhatsApp los toma bien. [602, 605]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
@@ -99,8 +100,9 @@ Los de ese reparto ya están todos hechos. Faltan la orilla, que va por regiones
 | 22 | Los tres hermanos | – | En marcha desde el 26 dic 2026: los tres osos de la cumbre andan por el mapa según la hora. En tres PR: **A**, en `main` (#274), el valle de siempre; **B**, en `main` (#278): el reino (680), cómo se va con ellos desde «Cumbre», el Modo ambiental, las fotos y los clips (681), encenderlo para todos en esos dos mapas (684) y las compras grandes (685); **C**, en `main` (#279): el mundo remendado (686), y la otra orilla más ligera en los tres mapas. La tele se junta con el lote 23. Con `/?hermanos=0` se quedan en la cumbre. El encargo, en `LA-MONTANA.md`, apartado 17. Campamentos 670 a 686 |
 | 23 | La tele, despejada | – | En `main` (#277), en un solo PR y encendido desde el principio: en el cielo solo el saldo, un letrero en el prado con lo demás, y la cámara vuela hasta «Tú» al entrar una compra. El dueño vio la primera parte el 26 dic 2026 y le gustó. **Falta verlo en la tele de la sala**: que el vuelo vaya fluido y que el letrero se lea desde el sillón. Campamentos 680 a 687 |
 | 24 | La portada, despejada | – | En `main` (#284), en un solo PR y encendido desde el principio: arriba solo el saldo y lo que vale; el precio y la próxima parada, en un letrero del prado (en el teléfono, el precio arriba a la derecha); lo demás, a un toque. El dueño escogió la propuesta B el 26 dic 2026. **Falta verlo en el iPhone y en el monitor.** Campamentos 695 a 699 |
+| 27 | Puppy, el chef de peluche | – | Hecho, en su rama; falta entrar a `main`, después del 24 y del 21. El cachorrito de peluche de la familia vive en los tres mapas: juega con los oseznos, cocina en la plaza y a las 18:50 les sube la cena a los tres hermanos. Va en su propio archivo (19 KB) y la portada no lo espera. Campamentos 730 a 736. **Falta verlo en el iPhone y en la tele de la sala** |
 
-**En qué orden siguen** (27 dic 2026): el D2 del remendado, que ya lleva dentro la portada nueva.
+**En qué orden siguen** (27 dic 2026): el D2 del remendado, que ya lleva dentro la portada nueva, y Puppy (27), que ya lleva dentro los dos.
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.

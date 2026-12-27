@@ -16,7 +16,7 @@ export const CANCIONES = {
 export const duraCancion = (id) => { const c = CANCIONES[id]; return c ? (c.compases * c.por * 60) / c.bpm : 0; };
 
 /** Los ratos de la plaza que ceden el paso al baile. En los demás (una misa, una boda, la fiesta de una meta) la plaza ya tiene lo suyo. */
-export const DE_DIARIO = new Set(['', 'rockola', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'voceador', 'mejenga', 'atolada', 'pupusas', 'charcos', 'fresco', 'abrigo', 'aire', 'plaza', 'compras', 'tamales', 'estrena', 'recalentado',
+export const DE_DIARIO = new Set(['', 'rockola', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'voceador', 'mejenga', 'atolada', 'pupusas', 'cocina', 'charcos', 'fresco', 'abrigo', 'aire', 'plaza', 'compras', 'tamales', 'estrena', 'recalentado',
   'limpia', 'guarda', 'almuerzo', 'adorna', 'elotes', 'baile', 'patria', 'mangos', 'paletero', 'globos', 'genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'musicos',
   'primercafe', 'ciencias', 'travesura', 'paso', 'torres', 'poda', 'trono', 'rasgadura', 'faroles', 'martillo', 'trueno']); // los del mundo remendado [666]
 /** Por qué no puede sonar ahora, o vacío si puede. @param {{ momento?: string, h: number, santo?: boolean, lluvia?: number }} d */

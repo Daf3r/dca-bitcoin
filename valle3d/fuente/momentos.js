@@ -258,28 +258,30 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   const ANCHO = {}, ancho = (s) => ANCHO[s.quien] ?? 0;
   /** (666) Los momentos en que los faroles no los prende solo el farolero (luces.js). */
   const conFaroles = new Set(), APAGADOS = [0, 0, 0, 0, 0, 0];
-  let ahora = null, puesto = '', suman = '', viaje = null, tren = null, mags = null, dato = '', reloj0 = 0, enNavidad = false;
+  let ahora = null, puesto = '', suman = null, viaje = null, tren = null, mags = null, dato = '', reloj0 = 0, enNavidad = false, juegan = true;
   const dueno = (o) => duenos.get(o) ?? gente.todos.find((s) => s.obj === o.parent), nombreDe = (o) => { for (const [k, v] of cosas) if (v === o) return k; return ''; };
   /** Prepara un momento sin enseñarlo: el guion, lo que se saca a la plaza y lo que lleva cada quien en la mano. */
   function arma(k) {
     brasas.length = 0;
     for (const [q, op] of (k && INVITA[k]) || []) invita(q, op);
     const guion = k ? GUION[k](dato) : { estan: {} }, todo = [...new Set([...(guion.saca?.() ?? []), ...decorado(k, pieza), ...(guion.lleva?.() ?? [])])];
-    return { guion, nace: null, cosas: todo.filter((o) => !dueno(o)), manos: todo.filter(dueno) };
+    return { k, guion, nace: null, cosas: todo.filter((o) => !dueno(o)), manos: todo.filter(dueno) };
   }
   /** (655, 657) Mientras está el portal, el de los globos se pone del otro lado del camino, a la derecha del árbol: en su sitio de siempre lo tapaba el techo de palma y, a la
    * izquierda, el cartero. Ahí no tapa el árbol, no estorba a quien sube y el farolero hace su ronda sin toparse con él (659). Si ahí estorba, el guion dice en `aparta` adónde se corre ese rato: sigue con lo suyo, en otro sitio. */
   const EN_NAVIDAD = { globero: new T.Vector3(-8.8, suelo(-8.8, 101.8), 101.8) };
   /** El papel de alguien en ese momento: `hace` lo deja en su sitio y dice qué hace. Nulo si ese rato no está. */
   function papel(s, esc) {
-    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube, aire: vuela, relevo } = e?.[4] ?? {}, lado = enNavidad && esc.guion.aparta?.[s.quien];
+    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube, suya, aire: vuela, relevo } = e?.[4] ?? {}, lado = enNavidad && esc.guion.aparta?.[s.quien];
     const p = lado ? new T.Vector3(lado[0], PISO, lado[1]) : e && !casa ? null : (enNavidad && EN_NAVIDAD[s.quien]) || s.casa?.p;
-    if ((!e && !s.casa) || lado === null || esc.guion.fuera?.includes(s.quien)) return null; // (666) `aparta: { quien: null }`, en diciembre ese descansa
+    if ((!e && (!s.casa || (s.juega && !(juegan && s.juega.has(esc.k))))) || lado === null || esc.guion.fuera?.includes(s.quien)) return null; // (666) `aparta: { quien: null }`, en diciembre ese descansa
+    // (733) `juega`: los ratos en que ese invitado hace lo de siempre en la plaza, y solo mientras `juegan`.
     // Quien lleva `casa` hace lo de siempre con algo más encima; `y`, a qué altura pisa; `ancho`, metros de más para quien abre los brazos; `suyo`, que no suelta lo que lleva siempre; `sube`, el
     // pie de la escalera por la que llega a su puesto y se baja de él (540).
     // (666) `aire`: no llega a pie (volando, por un hilo): { dura, va(s, k, h, t) } lo lleva de fuera (0) a su sitio (1). `relevo`: quien se levanta y se va andando en su lugar.
+    // (732) `suya`: la cocina es suya. Ya está puesta cuando llega y espera a que se baje; lo que traiga en brazos se lo lleva hasta perderse de vista.
     return {
-      vuela, relevo, sube: sube && { pie: sube, y, largo: Math.hypot(sube[0] - e[0], sube[1] - e[1]) }, deSiempre: !e, guarda: Boolean(e) && !suyo,
+      vuela, relevo, suya, sube: sube && { pie: sube, y, largo: Math.hypot(sube[0] - e[0], sube[1] - e[1]) }, deSiempre: !e, guarda: Boolean(e) && !suyo,
       hace(t, q) {
         const u = t - (esc.nace ?? t);
         s.fiesta = e;
@@ -506,8 +508,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     }
     // (645) Quien cambia de tarea sin moverse de su sitio espera a que se aparte el que tiene pegado: si no, al voltear le metía la cara.
     for (const v of van) if (!v.via && v.de) for (const w of van) if (w.via && w.de && v.t0 < w.t0 + 1 && Math.hypot(w.de[0] - v.de[0], w.de[1] - v.de[1]) < aire(v.s, w.s)) v.t0 = v.T = w.t0 + 1;
-    const actuan = van.filter((v) => v.b && !v.b.deSiempre).map((v) => v.T).sort((p, q) => p - q), llegan = Math.min(t + 15, actuan.at(-1) ?? t), pronto = Math.max(t + 0.6, (actuan[Math.floor(actuan.length * 0.35)] ?? t) - 0.9), libre = (o, desde) => { const h = huella(o); let l = desde; if (h) for (const v of van) for (let u = desde; u < v.T - 0.2; u += 0.25) if (v.via && u > v.t0 - 0.5 ? dentro(h, pisa(v, u), 0.2) : v.de && u < v.t0 && dentro(h, v.de, 0.2)) l = Math.max(l, u + 0.35); return l; };
-    const guardan = Math.max(t + 0.3, ...van.filter((v) => v.a && !v.a.deSiempre).map((v) => v.t0 + 0.3)), estorba = (o) => { const h = huella(o); let l = guardan; if (h) for (const v of van) for (let u = v.t0 + 1; v.via && u < v.T; u += 0.25) if (!dentro(h, v.de ?? [0, 0]) && dentro(h, pisa(v, u))) { l = Math.min(l, u - 0.8); break; } return Math.max(t + 0.1, l); };
+    const actuan = van.filter((v) => v.b && !v.b.deSiempre).map((v) => v.T).sort((p, q) => p - q), llegan = Math.min(t + 15, actuan.at(-1) ?? t), pronto = Math.max(t + 0.6, (actuan[Math.floor(actuan.length * 0.35)] ?? t) - 0.9, ...van.filter((v) => v.a?.suya).map((v) => v.t0 + 1.5)), libre = (o, desde) => { const h = huella(o); let l = desde; if (h) for (const v of van) if (!v.b?.suya) for (let u = desde; u < v.T - 0.2; u += 0.25) if (v.via && u > v.t0 - 0.5 ? dentro(h, pisa(v, u), 0.2) : v.de && u < v.t0 && dentro(h, v.de, 0.2)) l = Math.max(l, u + 0.35); return l; };
+    const guardan = Math.max(t + 0.3, ...van.filter((v) => v.a && !v.a.deSiempre).map((v) => v.t0 + (v.a.suya ? 1 : 0.3))), estorba = (o) => { const h = huella(o); let l = guardan; if (h) for (const v of van) for (let u = v.t0 + 1; v.via && u < v.T; u += 0.25) if (!dentro(h, v.de ?? [0, 0]) && dentro(h, pisa(v, u))) { l = Math.min(l, u - 0.8); break; } return Math.max(t + 0.1, l); };
     // (666) Los que no van a pie salen y entran por lo suyo, sin rozar a nadie: primero se va lo que hacía y después llega lo nuevo.
     for (const v of vuelan) { v.t1 = v.a ? v.t0 + v.a.vuela.dura : v.t0; v.t2 = v.b ? Math.max(v.t1, t + 1.2, v.b.vuela.pisa ? Math.max(t, ...van.map((w) => w.T)) - 0.55 * v.b.vuela.dura : t) : v.t1; v.T = v.b ? v.t2 + v.b.vuela.dura : v.t1; }
     const seVan = [], salen = [];
@@ -628,7 +630,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     if (a && t < t0 - 0.4) return sale ? { ...h0, gira: (h0.gira ?? 0) + sale.gira, prepara: sale.prepara } : h0;
     const [x, z, rumbo, d, brio] = pisa(v, t), dx = 0.4 * Math.sin(rumbo), dz = 0.4 * Math.cos(rumbo), piso = (suelo(x - dx, z - dz) + suelo(x, z) + suelo(x + dx, z + dz)) / 3, y = porEscalera(v, d, piso), gA = a ? paso(t0 - 0.25, t0 + 0.6, t) : 1, gB = b ? paso(T - 0.5, T + 0.4, t) : 0;
     // De camino lleva en la mano lo que va a usar.
-    const cargan = v.lleva.length && b ? (v.postura ??= postura(v)) : null, giro = (gA < 1 ? Math.sin(Math.PI * gA) : 0) + (gB > 0 && gB < 1 ? Math.sin(Math.PI * gB) : 0);
+    if (v.postura === undefined && ((v.lleva.length && b) || (a?.suya && !b))) v.postura = postura(v);
+    const cargan = v.postura ?? null, giro = (gA < 1 ? Math.sin(Math.PI * gA) : 0) + (gB > 0 && gB < 1 ? Math.sin(Math.PI * gB) : 0);
     let h = { anda: Math.max(brio, 0.4 * giro), zanco: metros(v, t) / v.zancada + 0.5 * gA + 0.5 * gB, toca: h0?.toca, propio: true, ...(cargan && { manos: cargan }) };
     for (const { t: c, con, pegados } of v.saludos) {
       // (645) Levanta la patita cuando lo ve venir y ya la bajó al cruzarse: si no, se la pasaba por la cara.
@@ -664,7 +667,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   }
   /** Las manos con que se carga algo por el camino: las del puesto al que va, pero quietas. */
   function postura(v) {
-    const o = v.s.obj, a = o.position.clone(), r = o.rotation.clone(), m = v.b.hace(v.T, v.s).manos;
+    const o = v.s.obj, a = o.position.clone(), r = o.rotation.clone(), h = v.b ? v.b.hace(v.T, v.s) : v.a.hace(v.t0, v.s), m = v.b || h.consigo ? h.manos : null;
     o.position.copy(a);
     o.rotation.copy(r);
     return m?.map((x) => (Array.isArray(x) ? x[0] : x)) ?? null;
@@ -679,7 +682,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     }
     for (const v of van) {
       v.s.obj.visible = v.desde ? t >= v.desde && (Boolean(v.b) || t < v.T) : v.a ? Boolean(v.b) || t < v.T : t > v.t0;
-      for (const o of v.deja) if (!v.lleva.includes(o)) crece(o, 1 - paso(v.t0 - 0.45, v.t0 - 0.05, t));
+      for (const o of v.deja) if (!v.lleva.includes(o)) { const c = v.a?.suya && !v.b ? v.T : v.t0; crece(o, 1 - paso(c - 0.45, c - 0.05, t)); }
       for (const o of v.lleva) crece(o, v.deja.includes(o) ? 1 : paso(v.t0, v.t0 + 0.45, t));
       const g0 = v.a?.guarda ? 0 : 1, g1 = v.b?.guarda ? 0 : 1;
       if (v.b) v.s.suelta(v.a ? mezcla(g0, g1, paso(v.t0 - 0.3, v.t0 + 0.35, t)) : g1);
@@ -704,10 +707,11 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   return {
     grupo: G, luz, alto: [chis.userData.alto, ALTO_AGUA],
     /** El momento que toca. Con la página abierta, cada quien va andando de lo que hacía a lo que le toca. */
-    pon(turno, deUna, con = '', navidad = false) {
+    pon(turno, deUna, con = '', navidad = false, juega = true) {
       const k = GUION[turno] ? turno : MOMENTO[turno] ?? '';
       const mueve = navidad !== enNavidad && !k && !puesto; // de un día al otro, con la plaza vacía o recién abierta
       enNavidad = navidad;
+      if (juega !== juegan) { juegan = juega; if (k === puesto && con === dato && !mueve && ahora) { if (deUna) coloca(k); else suman = k; } } // (733) los demás siguen en lo suyo
       if (k === puesto && con === dato && !mueve) return;
       dato = con;
       if (deUna || (!k && !puesto)) coloca(k);
@@ -719,7 +723,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
     },
     /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. `deUna`: con el movimiento reducido no hay cuadros en los que llegar, y aparecen en su sitio. */
-    suma({ guiones, invitan, prenden = [], anchos = {} }, deUna) { for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto]) { if (deUna) coloca(puesto); else suman = puesto; } },
+    suma({ guiones, invitan, prenden = [], anchos = {}, juegan: ratos }, deUna) { if (ratos?.has(puesto) && !ahora) coloca(puesto); for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, ronda: gente.ronda, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && (mas[puesto] || ratos?.has(puesto))) { if (deUna) coloca(puesto); else suman = puesto; } },
     /** (666) Si en lo que toca los faroles los prende alguien de la plaza: cuánto alumbra cada uno, en el orden de la ronda (luces.js). */
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */
@@ -760,7 +764,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     mueve(t) {
       reloj0 = t;
       // (669) Los que llegaron tarde a una escena ya puesta: entran en cuanto nadie va de camino.
-      if (suman && !viaje && !piensa && ahora?.nace != null) { if (suman === puesto) piensa = { sale: t + SALEN, plan: sal(puesto, t + SALEN, () => !globalThis.DE_CORRIDO && reloj0 >= t + SALEN - 0.8, true), listo: null }; suman = ''; }
+      if (suman !== null && !viaje && !piensa && ahora?.nace != null) { if (suman === puesto) piensa = { sale: t + SALEN, plan: sal(puesto, t + SALEN, () => !globalThis.DE_CORRIDO && reloj0 >= t + SALEN - 0.8, true), listo: null }; suman = null; }
       if (piensa) sigue(t); // antes que nadie: para mirar dónde estará cada quien, los mueve
       // Un rato que ya iba en marcha cuando se abrió la app no empieza de cero (verano.js: los clavados).
       if (ahora) ahora.nace ??= (foto ? 0 : t) - (ahora.guion.corre ?? 0);
@@ -772,6 +776,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     /** Las chispas salen de la punta de cada varita: va después de mover a los osos. */
     remata(t) {
       ahora?.guion.remata?.(t - (ahora.nace ?? t), t);
+      viaje?.vieja.guion.guarda?.(t - viaje.vieja.nace, t); // (732) lo que se acaba, mientras se guarda
       chis.visible = brasas.length > 0 && !viaje;
       if (chis.visible) chis.userData.sigue(brasas);
     },

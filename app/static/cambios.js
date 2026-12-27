@@ -9,8 +9,18 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // acostado caben cuatro de dos renglones: `dieciocho_ruta`). La tarjeta enseña solo la primera
 // (`CAMBIOS[0]`): si salen varias casi a la vez, la nueva las resume (quien no abrió la app esos días solo vería la última). Lo guardado
 // por persona es el `id` de la última que vio (`usuarios.cambios_visto`); una cuenta nueva no ve nada «que haya cambiado» y se marca sin
-// avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
+// avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
+  {
+    id: '2026-12-wq-el-puppy-chef',
+    oso: 'puppy',
+    items: [
+      'Llegó Puppy, el cachorrito de peluche de la familia. Corre con los oseznos alrededor de la fuente.',
+      'Por la tarde se pone el gorro y cocina en la plaza. Los oseznos y la abuela llegan por su tazón.',
+      'A diez para las siete les sube la cena a los tres hermanos y se queda a comer con ellos.',
+      'En cada mapa tiene su uniforme, su cocina y su comida. Tócalo y te dice su nombre.',
+    ],
+  },
   {
     id: '2026-12-wp-el-mundo-remendado',
     items: [
@@ -1002,7 +1012,7 @@ export function mostrarCambios() {
     return ul;
   }));
   const cabina = $('cam-cabina');
-  if (!cabina.firstElementChild) cabina.innerHTML = osito('saludan', { tam: 120 });
+  if (!cabina.firstElementChild) cabina.innerHTML = osito(ULTIMO.oso ?? 'saludan', { tam: 120 });
   pintarOirCam();
   dCam.showModal();
   $('cam-cuerpo').scrollTop = 0;

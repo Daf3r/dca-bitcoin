@@ -22,7 +22,7 @@ globalThis.DE_CORRIDO = true;
 const VISITA = globalThis.VISITA = '${VISITA}', aqui = () => [...a.osos.todos, ...(VISITA ? a.vec.todos.filter((o) => o.obj.position.x > -62 && o.obj.position.z > 90) : [])].filter((o) => o.obj.visible && !LEJOS.has(o.quien));
 let v, a, t = 100;
 const DE = Object.fromEntries(Object.entries({ ...DIARIO, ...MOMENTO, ...MOMENTO_MUNDO }).reverse().map(([turno, k]) => [k, turno]));
-window.escenas = () => [...Object.keys(DE), 'meta', 'navidad']; // la fiesta de una meta y un día corriente de diciembre no tienen turno: se piden aparte
+window.escenas = () => [...Object.keys(DE), 'meta', 'navidad', 'cocina']; // la cocina del cachorrito llega en su archivo (732); la fiesta de una meta y un día corriente de diciembre no tienen turno: se piden aparte
 window.arma = async (an, al) => {
   const c = document.createElement('canvas'); document.body.append(c);
   v = await montar(c, { caja: () => [an, al], hora: 'dia', altitud: 0.6, fijo: true, foto: false, doce: VISITA ? () => 40000 + t : undefined, dia: { hoy: '2026-12-24' }, alArmar: (x) => { a = x; } });
@@ -30,7 +30,7 @@ window.arma = async (an, al) => {
 const pasa = window.pasa = (s, dt = 1 / 20) => { for (let n = Math.round(s / dt); n-- > 0; ) { t += dt; v.cuadro({ t, dt, ver: false, horas: ['dia'], altitud: 0.6 }); } };
 window.escena = (k) => {
   LUGAR = k === 'playa' ? 'playa' : 'plaza';
-  const dia = { hoy: VISITA ? '2027-02-03' : '2026-12-24', ...(VISITA && { pueblo: { n: 16, parte: null, nuevo: '', recien: VISITA, obras: 6, lleva: 0, arbol: 12 } }), hora: VISITA ? 11 : 12, turno: DE[k] ?? '', navidad: ${DICIEMBRE} || k === 'posada' || k === 'navidad' || /^(nb|n25|f31|e1|e6)-/.test(DE[k] ?? ''), obra: /^(obra|inaugura)$/.test(k) ? 10 : 0, meta: k === 'meta' ? 'campamento' : '' }, que = { siembra: [5, 'siembra', 0], cosecha: [10, 'guisquil', 1], reparte: [10, 'guisquil', 2] }[k];
+  const dia = { hoy: VISITA ? '2027-02-03' : '2026-12-24', ...(VISITA && { pueblo: { n: 16, parte: null, nuevo: '', recien: VISITA, obras: 6, lleva: 0, arbol: 12 } }), hora: VISITA ? 11 : 12, turno: DE[k] ?? (k === 'cocina' ? k : ''), navidad: ${DICIEMBRE} || k === 'posada' || k === 'navidad' || /^(nb|n25|f31|e1|e6)-/.test(DE[k] ?? ''), obra: /^(obra|inaugura)$/.test(k) ? 10 : 0, meta: k === 'meta' ? 'campamento' : '' }, que = { siembra: [5, 'siembra', 0], cosecha: [10, 'guisquil', 1], reparte: [10, 'guisquil', 2] }[k];
   if (que) dia.huerto = { mes: que[0], que: que[1], fase: que[2] };
   if (/^(finde|doce)$/.test(k)) dia.doce = -100;
   v.ponDia({ ...dia, deUna: true }); pasa(1);

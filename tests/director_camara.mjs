@@ -61,6 +61,12 @@ for (const k of ['un día cualquiera', 'la noche']) {
   assert.ok(n > 0.04 && n < 0.3 && l.every((p, i) => p.lugar !== 'arriba' || l[i - 1].lugar === 'portada' && [undefined, 'portada'].includes(l[i + 1]?.lugar)), `${k}: ${n}`);
 }
 assert.ok(parte(cima('la noche'), 'arriba') > parte(cima('un día cualquiera'), 'arriba') && !dia.some((p) => p.lugar === 'arriba'));
+// (731, 732) La cena de los tres se va a ver a la cumbre, aunque en la plaza haya pupusas; cuando Puppy cocina, a la plaza. Igual en la tele que en el Modo ambiental.
+for (const op of [{ orilla: true }, { cima: true }]) {
+  const cena = paseo({ h: 19, momento: 'pupusas', cena: true, ...op }, 30), sin = paseo({ h: 19, momento: 'pupusas', ...op }, 30);
+  assert.ok(parte(cena, 'cumbre') > 0.2 && parte(cena, 'plaza') > 0.1 && parte(sin, 'cumbre') < 0.1, `la cena: ${parte(cena, 'cumbre')} y ${parte(sin, 'cumbre')}`);
+  assert.ok(parte(paseo({ h: 18, momento: 'cocina', ...op }), 'plaza') > 0.33, 'la cocina de Puppy, en la plaza');
+}
 // Elegir un lugar a mano: se queda lo que le tocó y el paseo sigue desde ahí.
 assert.equal(planoSiguiente({ h: 10, tren: null, falta: 8 }, { antes: ['portada', 'cumbre'], lleva: 119, toca: 120 }), null);
 assert.equal(planoSiguiente({ h: 10, tren: null, falta: 30 }, { antes: ['portada', 'gira'], lleva: 120, toca: 120 }).lugar, 'portada');

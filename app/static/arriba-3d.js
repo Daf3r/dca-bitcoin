@@ -19,9 +19,11 @@ const ANDAN = {
   capitas: ['andan entre las capitas tendidas', 'Cu-cú', 'El chiquitín se escondió detrás de la capa más grande, pero se le ven los pies. El guía ya lo sabe.', 'escuela'],
   cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
 };
-/** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string } | null | undefined} Tres en qué andan ahora (montar.js: `hermanos`) */
-/** Lo que se dice en la cumbre cuando no están; vacío si están. @param {Tres} q */
-export const cumbreSola = (q) => (!q?.mira ? '' : q.van ? (q.fuera ? 'Los tres van de camino y dejaron la manta tendida.' : 'La manta está tendida: los tres ya vienen de regreso.') : `Los tres ${ANDAN[q.rato][0]} y dejaron la manta tendida.`);
+/** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string, cena?: boolean } | null | undefined} Tres en qué andan ahora y si Puppy está arriba con la cena (montar.js: `hermanos`) */
+/** (731) El cartel de la cumbre mientras cenan. @type {[string, string]} */
+export const CENA = ['La cena en la cumbre', 'Puppy les subió la cena: un tazón para cada uno, y él se queda a comer con ellos.'];
+/** Lo que se dice en la cumbre cuando no están, o cuando cenan; vacío si están como siempre. @param {Tres} q */
+export const cumbreSola = (q) => (q?.cena ? CENA[1] : !q?.mira ? '' : q.van ? (q.fuera ? 'Los tres van de camino y dejaron la manta tendida.' : 'La manta está tendida: los tres ya vienen de regreso.') : `Los tres ${ANDAN[q.rato][0]} y dejaron la manta tendida.`);
 /** El cartel de donde andan los tres. @param {Tres} q @returns {[string, string]} */
 export function cartelDeLosTres(q) {
   if (!q?.mira) return ['De vuelta en la cumbre', 'Los tres ya están en su manta.'];
@@ -40,6 +42,7 @@ export function seOyeDesde(q) {
 export function cartelDeArriba({ h = window.libroCielo.hora(), estrellas = false, cumbre = false, tres = null } = {}) {
   if (cumbre) return ['La montaña que sigue', 'Hoy se llegó a la cumbre y se abrieron las nubes: ahí está, más alta que esta. Su camino todavía no tiene ni un farol.'];
   const linea = estrellas ? 'Esta noche los tres bajaron al prado a contar estrellas y dejaron el sitio libre.'
+    : tres?.cena ? 'Puppy subió con la cena, y mientras comen el pueblo enciende sus luces.'
     : tres?.mira ? cumbreSola(tres).replace('la manta tendida', 'el sitio libre')
     : h >= 22 || h < 4.5 ? 'El pueblo duerme. Al otro lado del lago, el último tren y la montaña que sigue.'
     : h < 7 ? 'Amanece sobre el pueblo, el cafetal y el lago.'

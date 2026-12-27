@@ -2,6 +2,7 @@
 // ver un lugar y vuelve. Lejos de la portada se quedan el saldo, la hora y el precio, y un cartel cuenta qué se mira. Lo pide paisaje-3d.js.
 import { $, R, vozLibro } from './estado.js';
 import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
+import { CENA } from './arriba-3d.js';
 import { cartelConCine } from './cine-del-valle.js';
 import { cartelDePlaya } from './playa-3d.js';
 import { planoSiguiente } from './director-camara.js';
@@ -42,7 +43,7 @@ cartel.setAttribute('aria-hidden', 'true');
 export const tapada = () => raiz.hasAttribute('data-tv') && (raiz.dataset.tvDuerme === '1' || !$('tv-marco').hidden);
 
 function cuenta() {
-  const [titulo, linea] = lugar === 'plaza' ? cartelConCine(valle) : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento).map((l) => l.replace(/ y, si tocas el agua.*/, '.')) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : CARTELES[lugar]?.() ?? ['', ''];
+  const [titulo, linea] = lugar === 'plaza' ? cartelConCine(valle) : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento).map((l) => l.replace(/ y, si tocas el agua.*/, '.')) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'cumbre' && valle.hermanos?.cena ? CENA : CARTELES[lugar]?.() ?? ['', ''];
   dicho = valle.momento;
   cartel.dataset.lugar = lugar;
   cartel.toggleAttribute('data-reyes', lugar === 'plaza' && valle.tele.reyes.length > 0); // (711) vienen por donde va el cartel
@@ -79,7 +80,7 @@ function paso() {
     donde = aqui;
   }
   if (lugar === 'portada' && lleva < EN_CASA / 2) return; // ni el tren la saca antes: es la pantalla del libro
-  const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: temporada.milpa, faena: temporada.faena, azacuanes: temporada.azacuanes, lluvia: tiempo.lluvia, arco: tiempo.arco, orilla: valle.hayOrilla, estrellas: valle.suena.estrellas }, { antes, lleva, toca });
+  const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: temporada.milpa, faena: temporada.faena, azacuanes: temporada.azacuanes, lluvia: tiempo.lluvia, arco: tiempo.arco, orilla: valle.hayOrilla, estrellas: valle.suena.estrellas, cena: valle.hermanos?.cena }, { antes, lleva, toca });
   if (p) ve(p.lugar, p.calma, p.lugar === 'portada' ? EN_CASA : p.segundos);
 }
 

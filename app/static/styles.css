@@ -13799,7 +13799,7 @@ html[data-cielo=noche] #bp-pueblo { background-image:url("foto-prado-noche.webp"
 }
 #cam-t { line-height:1.08; font-size:1.52rem; letter-spacing:-.025em; text-wrap:balance; }
 #cam-cabina { display:grid; place-items:center; }
-#cam-cabina .oso-ilu { width:100%; height:auto; max-width:190px; }
+#cam-cabina .oso-ilu { width:100%; height:auto; max-width:190px; max-height:118px; }
 #d-cambios #cam-lista { display:block; padding:0; margin:4px 0; list-style:none; }
 #cam-lista li {
   display:grid; grid-template-columns:auto 1fr; align-items:center;
@@ -13903,6 +13903,8 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .escena :is(.v3-rot
 }
 .v3-dice { padding: 0.5em 0.85em; border-radius: 14px; background: #fff8e8; color: #22181c; font: 650 0.9375rem/1.2 var(--sans); box-shadow: 0 6px 18px rgb(16 24 44 / 0.3); opacity: 0; transition: opacity 0.2s; }
 .v3-dice[data-ver] { opacity: 1; }
+/* (732) El cachorrito es bajito: su nombre va más arriba, para no taparle la cara. */
+.v3-dice[data-ver="Puppy"] { margin-top: -1.35em; }
 /* (509) El globito de un farol: de qué semana es y qué se compró. */
 .v3-farol { display: grid; gap: 0.2em; justify-items: center; pointer-events: none; z-index: 2; }
 .v3-farol small { font-size: 0.8125rem; font-weight: 600; color: #6b5146; }
@@ -17438,6 +17440,11 @@ html[data-cielo="noche"] .om-foto { filter: brightness(.86) saturate(.95); }
 .om-casa { --n: 0; } .om-casa[data-k="plaza"] { --n: 1; } .om-casa[data-k="libreria"] { --n: 2; } .om-casa[data-k="amarilla"] { --n: 3; } .om-casa[data-k="blanca"] { --n: 4; }
 .om-casa[data-k="menta"] { --n: 5; } .om-casa[data-k="celeste"] { --n: 6; } .om-casa[data-k="rosada"] { --n: 7; }
 .om-familia { color: var(--txt2); }
+/* (735) Puppy, el cachorrito de peluche: vive ahí, pero no se escoge. Solo donde el valle está en 3D, que es donde sale. */
+.om-puppy { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--s2); font-size: 1rem; line-height: 1.45; color: var(--txt2); }
+.om-puppy b { font: 620 1.0625rem/1.25 var(--serif); color: var(--txt); }
+html:not([data-tresd]) .om-puppy { display: none; }
+@media (max-width: 759px) { html[data-letra="muy-grande"] .om-puppy { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
 .d-osito .hoja-error { margin: 0; padding: 0 18px; }
 .d-osito .d-bot { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin: 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--s1); border-top: 1px solid var(--linea); }
 .d-osito #om-quitar { grid-column: 1 / -1; border: 0; background: none; color: var(--txt2); text-decoration: underline; text-underline-offset: 4px; min-height: 40px; }
@@ -17456,7 +17463,9 @@ html[data-cielo="noche"] .om-foto { filter: brightness(.86) saturate(.95); }
   .d-osito #om-cancelar { grid-column: 3; }
   .d-osito #om-guardar { grid-column: 4; min-width: 9rem; }
 }
-@media (max-width: 359px) { .om-g-ropa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 389px) { .om-g-ropa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 429px) { html[data-letra="grande"] .om-g-ropa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 390px) and (max-width: 429px) { .om-ropa { gap: 5px !important; padding: 6px 4px 6px 6px !important; } .om-ropa i { width: 22px; height: 22px; } } /* «La de siempre» no se sale de su píldora */
 @media (max-width: 759px) { html[data-letra="muy-grande"] :is(.om-g-quien, .om-g-ropa) { grid-template-columns: repeat(2, minmax(0, 1fr)); } html[data-letra="muy-grande"] .om-g-casa { grid-template-columns: minmax(0, 1fr); } }
 html[data-contraste="alto"] .om-g label:not(:has(:checked)) { box-shadow: inset 0 0 0 1.5px var(--txt2); }
 @media (forced-colors: active) { .om-g label:has(:checked) { outline: 3px solid Highlight; } .om-ropa i { forced-color-adjust: none; } }

@@ -7,6 +7,7 @@ const RETRATOS = {
   duerme: { ancho: 333, navidad: 315, cumple: 297 }, duermen: { ancho: 368, navidad: 368, cumple: 368 },
   celebra: { ancho: 315, navidad: 280, cumple: 257 }, sella: { ancho: 309, navidad: 271, cumple: 249 },
   cobija: { ancho: 279, navidad: 245 }, farolero: { ancho: 280, navidad: 248 }, invita: { ancho: 287, navidad: 253 },
+  puppy: { ancho: 233 }, // (735) el cachorrito, con el uniforme de su mapa
 };
 /** Los nombres, en el orden de la guía. */
 export const NOMBRES_OSITOS = Object.keys(RETRATOS);

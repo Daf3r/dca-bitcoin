@@ -38,7 +38,7 @@ const DE_TURNO = {
 const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'retrato', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'aniversario', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'ahuachapan', 'cruz', 'mercado', 'gloria', 'inaugura', 'carpa', 'ensayo', 'funcion', 'bienvenida', 'sombreros', 'concurso', 'palmas']);
 /** Los ratos en que hay música aunque nadie diga si el músico está (en el valle dibujado no siempre se le ve). */
 const CON_MUSICA = new Set([...ALEGRE, 'misa', 'domingo', 'ramos', 'velitas', 'fresca', 'cuentos', 'fogata', 'luna', 'apagon', 'heroe', 'martillo']);
-const CON_FUEGO = { pupusas: 1, martillo: 1, tamales: 0.8, elotes: 1, abrigo: 1, calabiuza: 1, atolada: 0.8, fresco: 0.4, fogata: 1 };
+const CON_FUEGO = { pupusas: 1, cocina: 1, martillo: 1, tamales: 0.8, elotes: 1, abrigo: 1, calabiuza: 1, atolada: 0.8, fresco: 0.4, fogata: 1 };
 const CON_TAMBOR = new Set(['desfile', 'meta', 'musicos', 'funcion']);
 /** Cómo repica: llamando a misa o de fiesta. */
 const CON_CAMPANA = { misa: 'misa', domingo: 'misa', ramos: 'misa', boda: 'fiesta', doce: 'fiesta', meta: 'fiesta', inaugura: 'fiesta', palmas: 'fiesta' };
