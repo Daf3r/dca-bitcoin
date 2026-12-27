@@ -130,3 +130,5 @@ export const luzTu = [HUESOS + 2, [...palo(76), 34], '#4fe6a0', 0.7];
 export const posaTu = [40, 94.5, 25.4];
 /** Lo que ocupa el sombrero más allá del cuerpo, en metros: [medio ancho, desde qué altura, hasta cuál]. Quien se le para detrás no puede quedar tapado (tres-camino.js). */
 export const GORRO_TU = [[3.2, 5.8, 8.2]];
+/** De frente, saludando o con el gesto de una compra, en metros desde sus pies: hasta dónde llega a la izquierda y a la derecha, y su silueta en cajas, [de, a, abajo, arriba]. Con esto se encuadra en la tele (vuelo-tele.js). */
+export const CONTORNO = [-4.1, 4.9, [[-2.7, 2.7, -0.7, 4], [-3.1, 3.1, 3.6, 8.4], [-4, -2, 3, 6.4], [1.6, 3.7, -0.4, 8]]];

@@ -212,7 +212,7 @@ export async function montar(lienzo, op) {
   /** Cómo arranca y frena «Tú» al subir. */
   const suaveSube = (u) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
   let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
-  const tv = enLaTele({ e, sinEspejo, osos, vecinas: caras().filter((c) => c[3]), hermanos: (s) => her.caras(s), plaza: {
+  const tv = enLaTele({ e, sinEspejo, osos, vecinas: caras().filter((c) => c[3]), hermanos: (s) => [...her.caras(s), ...(gua?.caras() ?? []).map(({ x, y, z }) => [x, y, z, 2.4])], plaza: {
     estorbos: () => mom?.estorbos ?? [], quietos: () => !mom?.deCamino,
     otros: (u) => [...Object.values({ ...vis.mascotas(u), ...vis.familia(u) }).map(({ x, z }) => ({ x, z, r: 1.35 })), ...vec.todos.filter((o) => o.obj.visible).map((o) => ({ x: o.obj.position.x, z: o.obj.position.z, r: 2.15 }))],
   }, cosas: () => avisos.sitios.slice(0, avisos.van).map((q) => [q.x, q.y, q.z, 1.3, 3.4]), gorro: () => { yo.obj.traverse((o) => { if (o.isSkinnedMesh) o.boundingBox = null; }); return new T.Box3().setFromObject(yo.obj).max.y - yo.obj.position.y; },

@@ -184,7 +184,7 @@ export function vida() {
     acompana(quienes) {
       const { position: o, rotation: { y } } = yo.obj;
       acompanado = arrima = false;
-      for (const { p: [x, , z] } of quienes) { const a = x - o.x, b = z - o.z, d = Math.hypot(a, b); if (d < 11) acompanado = true; if (d < 11 && a * Math.cos(y) - b * Math.sin(y) > 0) arrima = true; }
+      for (const { p: [x, , z] } of quienes) { const a = x - o.x, b = z - o.z, d = Math.hypot(a, b); if (d < 21) acompanado = true; if (d < 11 && a * Math.cos(y) - b * Math.sin(y) > 0) arrima = true; }
     },
     /** (570) Los oseznos, de la talla que tienen ese día; María y José, también. */
     crecen(f) {

@@ -45,6 +45,8 @@ Donde el paisaje es el dibujo, siguen los siete trajes de antes: ahí la ropa s�
 - **Los hermanos, si entra una compra**: van delante de él a 55 metros por segundo como mucho (`tres.js: DELANTE`). A 60, en las curvas cerradas del reino, el chiquitín daba un tirón en los hombros del guía.
 - **Su base, en la última rampa del reino**: es la más empinada y media base quedaba dentro de ella. Ahí «Tú» se alza hasta 34 centímetros, poco a poco (`reino/mundo.js: ALZA`). Solo él: los hermanos y el compañero no llevan base.
 - **El del sol, en el remendado**: al apartarse sube 4.3 m, y ya no parece parado en la bandera.
+- **En la tele, al entrar una compra**: la cámara encuadra con el contorno de cada uno (`tu-traje.js: CONTORNO`), que dice hasta dónde llegan la patita, la vara y el libro. Si cambias lo que lleva, mide el contorno de nuevo y corre `vuelo_tele.mjs` y `hermanos_tele.mjs`. La toma también cuida las caras de los guardianes: el del sol salía parado en la boina.
+- **El libro del mago** sube sobre el sombrero mientras los hermanos estén a menos de 21 metros. Con 11, a veces le tapaba la cara al de la camisita.
 - **Las cifras de los campamentos** se corren si les cae encima el sombrero (`rotulos-3d.js: cifra`).
 
 ## Las fotos
@@ -69,4 +71,5 @@ Las fotos del equipo son 280 a 330 KB por mapa y 150 KB los recuerdos; se piden 
 ## Cómo se prueba
 - `tests/los_recuerdos.mjs`: ocho años de compras, y siempre hay sitio.
 - `tests/orilla_viva.mjs PARTE=tresd`: la ventana «Equipo».
+- `tests/vuelo_tele.mjs` y `hermanos_tele.mjs`: en la tele cabe entero y no le tapa la cara a nadie.
 - `tests/los_guardianes.mjs`, `los_tres_hermanos.mjs`, `los_rotulos.mjs`: nadie toca a nadie y los letreros se apartan.
