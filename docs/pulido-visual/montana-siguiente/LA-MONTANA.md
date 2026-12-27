@@ -13,7 +13,7 @@
 | El volcán | Aprobado | `m-volcan-p` | `6788d450` | [§15](#15-el-volcán-y-el-pueblo-cafetalero) |
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
 | La ola | **Cerrada, a la espera del visto bueno del dueño.** El mundo completo: pueblo, gente, animales, once sitios, seis paradas y dos hitos, tres campamentos, quince fiestas, los tres hermanos y su «Tú» | `m-ola-p` (con hermanos, `h-ola`) | `7bc42cbd` y lo que sigue | [§20](#20-la-ola) |
-| Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Falta su mundo completo | `m-pinares-b` | `da437696` | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
+| Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Hecha la portada de su mundo; siguen la gente, las paradas, los sitios y las fiestas | `m-pinares-b` | en curso | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
 1. **Abrir esta rama** (`claude/bocetos-montana-siguiente`) **sin traerle `main`**. Cada vestido son parches de texto sobre `valle3d/fuente` tal como estaba el 25 de diciembre (`69fc506e`); con otra fuente dejan de encajar y el armado se detiene diciendo cuál no encontró.
@@ -2291,6 +2291,22 @@ Topes: 320 llamadas, 3.6 M y 120 KB. Las dos llevan la ballena y los peces dentr
 3. **La escuela y las tiendas**: paredes de madera oscura y papel, no azul con blanco.
 4. **La montaña del fondo**: lejana y con bruma, para que no compita con esta.
 5. «Tú» no tapa a los tres osos al pasar.
+
+### 21.1 La portada de su mundo (parte 1, hecha)
+Día, noche, teléfono y dentro de la app: `pagina/img/pinares-mundo-{dia,noche,tel,app}.webp`; las tomas, en `tomas/pinares-mundo.json`. El vestido sigue siendo `m-pinares-b`; lo de este mapa se cose desde `pinares-mundo.mjs`.
+
+| Punto | Cómo quedó | Archivo |
+|---|---|---|
+| El suelo | Diez terrazas con muro de piedra seca y musgo. A la izquierda, espejos de agua que caen de una a otra por troncos huecos; a la derecha, té en setos. Escalera de piedra con faroles hasta la escuela, bambusal en la loma y niebla baja entre los pinos | `pinares-terrazas.js` (el terreno), `pinares-bancales.js` (lo demás) |
+| La plaza | Laja gris con musgo en las juntas y dos gradas al prado. La fuente se llena por un tronco hueco; el quiosco es de seis postes de laca; el reloj, una torre de dos techos con la campana arriba. Faroles de papel, pinitos de maceta, el armazón de carga en vez de la bicicleta | `pinares-plaza.js`, `pinares-reloj.js` |
+| Escuela y tiendas | Tablas oscuras, paño claro y ventanas de papel en todo el pueblo; cortinilla de tela en cada negocio. La escuela, con su campana en una casita | `pinares-mundo.mjs` |
+| La montaña del fondo | Con un velo de bruma, más espeso abajo | `pinares-mundo.mjs`: `velo()` |
+| Los tres osos | Su repisa subió 3.4 metros: «Tú» pasa por debajo. Se le ve de cuerpo y de cara en todo el camino, en monitor y en teléfono (`medir-tu.mjs`) | `garganta.js` |
+| El millón | La torre de tres techos, sobre la aguja, entre los dos puentes | `garganta-piezas.js`: `torreDeFaroles` |
+
+Sin magueyes ni palmeras: helechos grandes y pinos torcidos. **Pesa** 242 llamadas y 3.41 M de día, 247 y 3.25 M de noche, 206 y 2.97 M en el teléfono; baja 30.8 KB más que la de hoy. Para que quepa se aligeró lo que de lejos no se nota: quienes van en la cabina (128 mil triángulos entre los tres), el viaducto, el faro, la playa y la montaña del fondo; y las losas del camino ya no hacen sombra.
+
+**Lo que todavía es de hoy** y va en la parte 2: la milpa tapa el pie de la escalera y el huerto cae sobre el camino. Los vecinos llevan la ropa de siempre.
 
 La idea de las dos: un pueblo que vive colgado de la peña. Abajo, el bosque; arriba, roca a plomo, pinos viejos torcidos por el viento y casas de tablas sobre puntales, unidas por puentes y gradas.
 
