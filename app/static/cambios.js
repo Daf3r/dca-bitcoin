@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wp-el-mundo-remendado',
+    items: [
+      'Hay un mapa nuevo: el mundo remendado, cosido con un hilo de luz.',
+      'Se escoge en «Tu cuenta», Apariencia, «Mapa». Cada aparato recuerda el suyo.',
+      'Tiene sus vecinos, sus fiestas y otro camino a la cima.',
+      'Las cuentas y las compras son las mismas en los tres.',
+    ],
+  },
+  {
     id: '2026-12-wo-la-portada-despejada',
     items: [
       'La portada está más despejada: arriba quedan solo tu saldo y lo que vale.',

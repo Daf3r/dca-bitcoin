@@ -82,7 +82,7 @@ export function luciernagas(N = 11) {
 /** @param {any} osos el pueblo (vida.js) @param {{ barca: any }} lleva lo que se mueve y puede llevar al gato encima */
 export function visitas(osos, lleva) {
   const G = new T.Group(), claros = new Map(), S = sombras(14), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map(), prados = new Map();
-  let encuadre = '', lugar = CLAROS.ancho, toca = '', cede = false, brillan = 0, solo = true, ahora = 0, deGolpe = true, conCirco = false, pasea = false, gatoYa = false, pisa = null, turna = false;
+  let encuadre = '', lugar = CLAROS.ancho, toca = '', cede = false, brillan = 0, solo = true, ahora = 0, deGolpe = true, conCirco = false, pasea = false, gatoYa = false, pisa = null, turna = false, posan = /** @type {any} */ (null);
   const dame = (k, alto, fase) => {
     const c = `${k},${alto.toFixed(3)},${fase}`;
     if (!hechos.has(c)) { const a = animal(k, { alto, fase }); a.obj.visible = false; G.add(a.obj); hechos.set(c, a); }
@@ -121,17 +121,17 @@ export function visitas(osos, lleva) {
       toca = fauna;
       oculto.pon(gato, yaEsta);
       // En una foto o con todo quieto, cada uno está ya a lo suyo (`venada`: los segundos que lleva; `andan`: como en la app).
-      const foto = quieta && !andan ? { venada } : null;
+      const foto = posan = quieta && !andan ? { venada } : null, ya = yaEsta || Boolean(foto); // (692) quien posa no se va andando: el siguiente ocupa su sitio de una vez
       // (697) En vertical, el gallo, el garrobo y los zanates andan por el mismo césped: ese rato el claro es suyo.
       turna = ['gallo', 'garrobo', 'zanates'].includes(a);
-      visita.pon(fuera() ? '' : toca, ahora, yaEsta, foto);
-      marca.pon(a, ahora, yaEsta, foto);
+      visita.pon(fuera() ? '' : toca, ahora, ya, foto);
+      marca.pon(a, ahora, ya, foto);
       deGolpe ||= yaEsta || quieta;
       if (yaEsta) brillan = toca === 'luciernagas' && !cedido() ? 1 : 0;
       solo = solos;
     },
     /** (532) El claro es de otros por un rato: la visita se va y después vuelve. */
-    cede(si) { if (si !== cede) { cede = si; visita.pon(fuera() ? '' : toca, ahora); } },
+    cede(si) { if (Boolean(si) !== cede) { cede = Boolean(si); visita.pon(fuera() ? '' : toca, ahora, Boolean(posan), posan); } }, // (692) quien posa, sigue posando
     get cedido() { return cedido(); },
     /** (560) El gato sale de paseo con quien mira desde su altura (a-gatas.js), o ya volvió: mientras, no está en ningún otro sitio. */
     gatoFuera(si) { pasea = si; gatoYa = false; pisa = null; if (toca === 'gato') visita.pon(fuera() ? '' : toca, ahora); },

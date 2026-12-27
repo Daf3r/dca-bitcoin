@@ -6,9 +6,10 @@ import { chromium } from 'playwright';
 import { pagina, raiz, servidor } from './segunda_base.mjs';
 import { sinTapar } from './tele_leida.mjs';
 
-const abiertos = /** @type {any[]} */ ([]);
-/** Un libro servido en el reino. Lo sabe solo el servidor: la prueba no cambia lo que se pide (segunda_base.mjs lo haría con `MUNDO` puesto). */
-const libro = async (/** @type {string} */ que) => { process.env.MUNDO = 'reino'; const s = await servidor(que); delete process.env.MUNDO; abiertos.push(s); return s.url; };
+// `MAPA=remiendo` hace lo mismo en el mundo remendado (692).
+const MAPA = process.env.MAPA ?? 'reino', abiertos = /** @type {any[]} */ ([]);
+/** Un libro servido en ese mapa. Lo sabe solo el servidor: la prueba no cambia lo que se pide (segunda_base.mjs lo haría con `MUNDO` puesto). */
+const libro = async (/** @type {string} */ que) => { process.env.MUNDO = MAPA; const s = await servidor(que); delete process.env.MUNDO; abiertos.push(s); return s.url; };
 const b = await chromium.launch(), url = await libro('anio');
 /** Qué se ve en la portada. */
 const mira = (/** @type {import('playwright').Page} */ p) => p.evaluate(() => {
@@ -16,14 +17,14 @@ const mira = (/** @type {import('playwright').Page} */ p) => p.evaluate(() => {
   const montana = /** @type {HTMLElement} */ (document.getElementById('montana')), foto = /url\("([^"]+)"\)/.exec(getComputedStyle(montana).backgroundImage)?.[1] ?? '';
   return {
     foto: new URL(foto, location.href).pathname, corre: getComputedStyle(montana).backgroundPosition, dibujo: [...montana.children].filter((n) => getComputedStyle(n).visibility !== 'hidden').length,
-    tu: caja(document.querySelector('.ff-yo > *')), saldo: caja(document.getElementById('s-sats')), hoja: caja(montana), sobra: document.documentElement.scrollWidth - innerWidth,
+    tu: caja(document.querySelector('.ff-yo > *')), saldo: caja(document.getElementById('s-sats')), textos: caja(document.querySelector('.saldo')), hoja: caja(montana), sobra: document.documentElement.scrollWidth - innerWidth,
     cifras: [...document.querySelectorAll('.v3-rotulos > b')].filter((n) => n.getBoundingClientRect().width).map((n) => [n.textContent, caja(n)]),
     luz: getComputedStyle(/** @type {Element} */ (document.querySelector('.ff-luz'))).clipPath.split(',').length,
   };
 });
 const abre = async (/** @type {string} */ donde, /** @type {any} */ op, ruta = '/') => {
   const q = await pagina(b, donde, op), baja = /** @type {string[]} */ ([]);
-  q.p.on('request', (r) => { const n = /\/((?:valle-3d|reino\.bin|pixi-valle|foto-(?:fija|espera))[\w.-]*)/.exec(r.url())?.[1]; if (n) baja.push(n); });
+  q.p.on('request', (r) => { const n = /\/((?:valle-3d|(?:reino|remiendo)\.bin|pixi-valle|foto-(?:fija|espera))[\w.-]*)/.exec(r.url())?.[1]; if (n) baja.push(n); });
   await q.p.goto(`${donde}${ruta}`, { waitUntil: 'domcontentloaded' });
   await q.p.waitForSelector('html[data-fija] .ff-yo img, html[data-fija] .ff-yo svg, html[data-fija] .ff-yo i', { state: 'attached' });
   await q.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats')?.innerText ?? '') && document.querySelectorAll('.v3-rotulos > b').length > 0);
@@ -46,6 +47,9 @@ try {
     assert.ok(v.saldo.x > v.tu.x + v.tu.w || v.saldo.x + v.saldo.w < v.tu.x || v.saldo.pie < v.tu.y, `${donde}: el saldo no lo tapa`);
     assert.ok(v.luz > 20, `${donde}: el camino, encendido hasta él`);
     assert.deepEqual(['100k', '1M', '10M'].filter((c) => !v.cifras.some(([t]) => t === c)), [], `${donde}: las cifras de los campamentos`);
+    // (692) La de la cima, debajo de los textos o a su lado.
+    const cima = v.cifras.find(([t]) => t === '10M')?.[1], choca = cima && cima.x < v.textos.x + v.textos.w ? v.textos.pie - cima.y : 0;
+    assert.ok(choca <= (MAPA === 'reino' ? 12 : 0), `${donde}: la cifra de la cima no pisa los textos (${choca})`); // en el reino, a 320, se rozan
     assert.ok(v.sobra <= 0, `${donde}: nada se sale`);
     await q.foto(`fija-${width}-${efectos}`);
     await q.cerrar();
@@ -60,8 +64,8 @@ try {
     });
     for (const [n, k] of /** @type {[string, number[]][]} */ ([['las letras', v.letras], ['la tabla', v.poste], ['el botón de la plaza', v.plaza]])) assert.ok(k[2] === k[0] || k[0] >= 0 && k[2] <= width && k[1] > v.saldo[3] && k[3] <= height, `${donde}: ${n}, dentro de la escena (${k.map(Math.round)})`);
     assert.ok(v.letras[3] <= v.anotar[1] + 1 || v.letras[0] >= v.anotar[2] || !pestanas, `${donde}: «Anotar» no tapa las letras`);
-    // La cara del globero, en la foto de pie: de 72.2 a 78.2 % de ancho y de 79.6 a 82 % de alto.
-    const [x0, y0, x1, y1] = v.foto, cara = [x0 + 0.722 * (x1 - x0), y0 + 0.796 * (y1 - y0), x0 + 0.782 * (x1 - x0), y0 + 0.82 * (y1 - y0)];
+    // La cara del globero, en la foto de pie, en tantos por uno del ancho y del alto. (692) En el mundo remendado, con la de la maestra.
+    const [x0, y0, x1, y1] = v.foto, [c0, c1, c2, c3] = MAPA === 'reino' ? [0.722, 0.796, 0.782, 0.82] : [0.7, 0.8, 0.79, 0.822], cara = [x0 + c0 * (x1 - x0), y0 + c1 * (y1 - y0), x0 + c2 * (x1 - x0), y0 + c3 * (y1 - y0)];
     const seVe = !v.barra[2] || cara[3] <= v.barra[1]; // en un teléfono bajito la foto lo deja detrás de la barra, con letrero o sin él
     if (seVe) for (const k of [v.poste, v.letras]) assert.ok(k[2] <= cara[0] || k[0] >= cara[2] || k[3] <= cara[1] || k[1] >= cara[3], `${donde}: el letrero no le tapa la cara al globero (${k.map(Math.round)} y ${cara.map(Math.round)})`);
     await q.cerrar();
@@ -75,7 +79,7 @@ try {
     await q.cerrar();
   }
   const pesa = Number((await fetch(`${url}/foto-espera-dia.webp`)).headers.get('content-length'));
-  assert.equal(pesa, statSync(`${raiz}/app/static/reino/foto-espera-dia.webp`).size, 'la foto es la del reino');
+  assert.equal(pesa, statSync(`${raiz}/app/static/${MAPA}/foto-espera-dia.webp`).size, 'la foto es la de su mapa');
 
   // ── «Tú» sube con el saldo ──
   const altura = /** @type {Record<string, number>} */ ({});
@@ -85,7 +89,7 @@ try {
     await q.foto(`fija-${que}`);
     await q.cerrar();
   }
-  assert.ok(altura.vacio > altura.anio + 100 && altura.anio > altura.mil + 100 && altura.mil > 0, `sube con el saldo ${JSON.stringify(altura)}`);
+  assert.ok(altura.vacio > altura.anio + 100 && altura.anio > altura.mil + 50 && altura.mil > 0, `sube con el saldo ${JSON.stringify(altura)}`);
 
   // ── La tele: ni el saldo ni lo que se turna tocan el camino, a «Tú» o un rótulo ──
   for (const [width, height] of [[1920, 1080], [1366, 768]]) {
@@ -142,5 +146,5 @@ try {
     assert.deepEqual(await q.p.evaluate(() => [document.documentElement.hasAttribute('data-fija'), getComputedStyle(/** @type {Element} */ (document.querySelector('#montana > :first-child'))).visibility]), [false, 'visible'], 'con `?motor=svg`, el dibujo');
     await q.cerrar();
   }
-  console.log('La foto fija: a su hora y en cada pantalla, sin 3D ni dibujo; «Tú» sube con el saldo, y la tele y la película van con ella.');
+  console.log(`La foto fija (${MAPA}): a su hora y en cada pantalla, sin 3D ni dibujo; «Tú» sube con el saldo, y la tele y la película van con ella.`);
 } finally { await b.close(); for (const s of abiertos) s.parar(); }

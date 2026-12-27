@@ -188,7 +188,7 @@ export async function montar(lienzo, op) {
     for (const g of [lejanias[2], ...veg.children.flatMap((q) => (q.isGroup ? q.children.slice(0, -1) : []))]) g.traverse((o) => { if (o.layers.mask !== 1) return; if (o.userData.seco) sinEspejo(o); else pesado.push(o); });
     sinEspejo(...pesado);
     // Esto, desde ninguna de las dos orillas: el puente y la playa quedan detrás del pueblo, y lo del camino, en el agua, son manchas (664).
-    for (const g of [via, tr, pla.grupo, linternas, ref.malla]) g.traverse((o) => { if (o.layers.mask === 1) sinEspejo(o); });
+    for (const g of [via, tr, pla.grupo, linternas, ref.malla, ref.banderas, ri]) g.traverse((o) => { if (o.layers.mask === 1) sinEspejo(o); });
     // Y desde la otra orilla no se ven (`deLejos`) ni el contorno de quien va en las cabinas ni las matas de más a la derecha, detrás del bosque.
     tel.traverse((o) => { if (o.material === pielYLinea()[1]) o.userData.fina = true; });
     veg.children[1].children.at(-1).userData.fina = true;
@@ -515,6 +515,7 @@ export async function montar(lienzo, op) {
     // Las mañanas de faena, quien pesca está en la milpa.
     if (epo.enFaena) delMuelle.visible = true;
     epo.pon(dia.temporada, Boolean(dia.circo));
+    if (AHORRA) sinEspejo(epo.grupo); // la milpa, desde ninguna de las dos orillas se ve en el agua
     if (epo.enFaena) delMuelle.visible = false;
     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
@@ -1252,7 +1253,7 @@ export async function montar(lienzo, op) {
   const radio = (o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return g.boundingSphere.radius; };
   /** Una mecha, una llamita, una copa: hasta setenta centímetros, unos seis puntos de pantalla. Su resplandor sí se queda. Lo que empieza a crecer no cuenta: aún no se sabe cuánto medirá. */
   const chispa = (o) => { const k = o.matrixWorld.getMaxScaleOnAxis(); return k > 0.02 && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.material.isShaderMaterial && Boolean(o.geometry.attributes.position) && radio(o) * k < 0.36; };
-  let lejos = false, revisa = false, ibaAlgo = false, sinSombra = [], sinReflejo = [], sinLinea = [];
+  let lejos = false, aplaza = false, revisa = false, ibaAlgo = false, sinSombra = [], sinReflejo = [], sinLinea = [];
   function deLejos(si) {
     lejos = si;
     juntas?.para(true); // cada pieza por su lado mientras se le quita o se le devuelve lo suyo
@@ -1264,7 +1265,7 @@ export async function montar(lienzo, op) {
     sinSombra = [];
     sinReflejo = [];
     sinLinea = [];
-    if (!si) { juntas?.para(false); return; }
+    if (!si) { juntas?.para(false); aplaza = tP < 1 && !FOTO; return; } // las sombras, en el cuadro que sigue: en este ya va todo suelto
     ori.grupo.removeFromParent();
     e.updateMatrixWorld(); // lo recién salido a la plaza aún no sabe cuánto mide
     e.traverse((o) => {
@@ -1352,7 +1353,7 @@ export async function montar(lienzo, op) {
     espejo = 0;
     pide();
   }
-  let conAhorro = true, espejo = 0, cuadro = 0, repica = 0, horaFoto = op.aguja ?? 10.17, pregunta = 0, hAhora = 10.17, inv = {};
+  let conAhorro = true, mirado = 1, espejo = 0, cuadro = 0, repica = 0, horaFoto = op.aguja ?? 10.17, pregunta = 0, hAhora = 10.17, inv = {};
   const frio = { nevada: 0, nieva: 0, frio: 0 };
   /** La hora del reloj de la torre: la de la app o, sin ella, la de El Salvador. En una foto, una que vaya con su luz. */
   const laHora = () => horaDelDia ?? (FOTO ? horaFoto : guia && pasa !== null ? pasa : op.doce ? (op.doce() / 3600 + 24) % 24 : globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
@@ -1371,8 +1372,13 @@ export async function montar(lienzo, op) {
     return hAhora;
   }
   const refleja = lago.onBeforeRender;
+  let salto = 0, saltos = 0;
   lago.onBeforeRender = (...a) => {
-    if (espejo <= 0) refleja.apply(lago, a);
+    if (espejo > 0) return;
+    // Al salir o llegar de la otra orilla hay que hacer todas las sombras: en esos cuadros, dos como mucho, el agua se queda con el reflejo de hace un instante.
+    if (salto === mirado) return;
+    if (salto !== mirado - 1) saltos = 0;
+    if (tP < 1 && sombras?.toda && saltos < 2) { salto = mirado; saltos++; } else refleja.apply(lago, a);
   };
 
   // ── El bucle ──
@@ -1405,6 +1411,7 @@ export async function montar(lienzo, op) {
     visto = s;
   }
   function mueve(dt = 0) {
+    mirado++;
     if (sube) {
       sube.t = Math.min(1, sube.t + dt / sube.dura);
       const u = sube.t, k = suaveSube(u);
@@ -1424,7 +1431,6 @@ export async function montar(lienzo, op) {
     if (ori.grupo.visible !== enOrilla) {
       ori.grupo.visible = enOrilla;
       far.refleja(!enOrilla);
-      for (const o of pesado) o.layers[enOrilla ? 'enable' : 'disable'](0);
       if (AHORRA) lag.children[0].layers[enOrilla ? 'disable' : 'enable'](0); // la obra del muelle, al revés: solo se refleja de este lado
       lluviaE.layers.set(enOrilla ? 1 : 0); // desde allá no se reflejan en el lago: con la acampada en Navidad se pasaba de 320 llamadas
       abarca(enOrilla ? 'orilla' : 'valle');
@@ -1438,6 +1444,8 @@ export async function montar(lienzo, op) {
     if (tv.guarda.length) avisos.guarda(tv.guarda, cual === 'compra' ? paso(0.05, 0.4, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.6, 0.95, tP) : 0);
     // «Tú» es uno solo: a medio vuelo deja de estar en la montaña y está en la orilla.
     const estaAlla = enOrilla && (cual === 'orilla' ? tP > 0.5 || saleDe === 'orilla' : tP < 0.5);
+    // Lo pesado se refleja al pasar por la mitad del lago, no desde que se sale: hasta ahí se mira todavía desde el valle.
+    if (lejos !== estaAlla) for (const o of pesado) o.layers[estaAlla ? 'enable' : 'disable'](0);
     if (lejos !== estaAlla || (lejos && revisa)) deLejos(estaAlla);
     // (530) El suelo cambia con la época; si se viaja a otro mes, en un par de segundos.
     const seca = (dia.seca ?? 0) - U.uSeca.value;
@@ -1489,7 +1497,7 @@ export async function montar(lienzo, op) {
     }
     // (667) Lo que «Tú» hace donde se detiene: empieza con la cámara ya ahí y lo deja si anda, saluda o acampa.
     const sinQuehacer = !caminata && ['', 'saluda'].includes(alla.hace);
-    ori.mueve(reloj, dt, { acompanado: alla.tres.length > 0, hora: laHora(), llueve: tiempo.hoy.lluvia > 0.08, sigue: sinQuehacer, puede: sinQuehacer && cual === 'orilla' && tP === 1 && !reposo.matches });
+    ori.mueve(reloj, dt, { luz: actual.luzDe.x, acompanado: alla.tres.length > 0, hora: laHora(), llueve: tiempo.hoy.lluvia > 0.08, sigue: sinQuehacer, puede: sinQuehacer && cual === 'orilla' && tP === 1 && !reposo.matches });
     // Con la acampada en la orilla, los tres están en otra cosa.
     const estrellas = (inv.geminidas ?? dia.geminidas ?? 0) > 0;
     gem += ((estrellas ? 1 - tiempo.hoy.gris : 0) - gem) * (deGolpe ? 1 : Math.min(1, dt * 0.8));
@@ -1577,7 +1585,8 @@ export async function montar(lienzo, op) {
     const cada = Math.max(CALIDAD[ritmo.nivel][1], conAhorro ? Math.round(fps / 45) : 0);
     cuadro++;
     // Las sombras y el espejo se turnan: nunca caen en el mismo cuadro.
-    r.shadowMap.needsUpdate = quieto || cuadro % cada === 0;
+    r.shadowMap.needsUpdate = !aplaza && (quieto || cuadro % cada === 0);
+    aplaza = false;
     espejo = quieto || cuadro % (tP < 1 || guia ? Math.max(1, conAhorro ? Math.round(fps / 90) : 1) : cada) === 1 % cada ? 0 : 1;
     r.info.reset();
     r.render(e, cam);
@@ -1884,7 +1893,8 @@ export async function montar(lienzo, op) {
       mueve(dt);
       if (!p && (VIVAS[cual]?.pose.boca || (tP < 1 && deP?.boca))) encuadra(0);
       if (!ver) return; // un paso de algo que no se puede saltar (606), sin pintarlo
-      r.shadowMap.needsUpdate = sombras;
+      r.shadowMap.needsUpdate = sombras && !aplaza;
+      aplaza = false;
       espejo = 0;
       if (ligera) fino?.mira(al * r.getPixelRatio(), true);
       r.info.reset();

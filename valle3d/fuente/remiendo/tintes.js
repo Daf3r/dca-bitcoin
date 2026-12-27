@@ -7,6 +7,11 @@ export const TINTES = {
   kiosco: { '#1c9c9c': VERDE, '#157d80': VERDEO },
   toldo: { '#dd4a34': LILA },
   letreros: { '#c13f2c': LILA },
+  // El portón de la entrada (692): tejas verdes, y cada tabla de las hojas, de un retazo; la tapia, de pizarra azul.
+  porton: {
+    '#d4573a': '#2a7a58', '#c84a32': '#236b4c', '#dd6a48': '#338a66', '#b9422e': '#1d5c41', '#e07b56': '#3d9a74', '#2f8f92': LILA, '#2a8488': '#2f8fa8', '#38999a': VERDE, '#2d8a8a': '#5b4aa8', '#23777b': MORADA, '#277f83': LILAO,
+  },
+  tapia: { '#d4573a': '#3d62b4', '#c84a32': '#35539f', '#dd6a48': '#4a72c4', '#b9422e': '#2c4796', '#e07b56': '#5a82d0' },
   escuela: { '#3f86c6': LILA, '#2c649e': LILAO, '#e2a63c': ORO, '#1f5f8f': '#3c2f78', '#d4573a': '#5b4aa8', '#c84a32': LILA, '#dd6a48': LILAO },
   // La calle de quienes llegan (668): la heladería es de la nieve; los juegos, del mar, y el ruedo de los caballitos, de las islas.
   mostrador: { '#8fd9c8': '#a9dcf0' },

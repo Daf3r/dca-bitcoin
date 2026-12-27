@@ -51,7 +51,7 @@ export const puntada = {
     { const x = -12.0, z = 0.4, y = c.y(x, z); m.cil(0.1, 0.075, 4.6, HIERRO[1], { x, y: y + 2.3, z, n: 9 }).esfera(0.16, ORO, { x, y: y + 4.7, z, n: 10 }); lamina(m, 12, 6, (u, w) => [x + 0.06 + u * 1.9 - 0.3 * (1 - abs(w - 0.5) * 2) * paso(0.6, 1, u), y + 4.5 - w * 1.1 - u * 0.1, z + sin(u * 6 + x) * 0.16 * u], '#ff8420', 0.03); }
     luces(c, [[-12.0, c.y(-12.0, 0.4) + 4.3, 0.5]], 0.5, 0.36);
     P.arbol(h, -14.6, c.y(-14.6, -3.6), -3.6, 1.6, az); P.arbol(h, 14.6, c.y(14.6, -2.6), -2.6, 1.4, az);
-    c.oso('musico', -9.6, 3.6, { alto: 2.55, ry: 0.5, t: 1.7 }); c.oso('osezna', 4.2, 6.3, { alto: 1.95, ry: -2.4, guarda: true, t: 1.1, pose: { saluda: 1, brazo: 0 } }); c.oso('abuela', 10.6, 5.2, { alto: 2.35, ry: -0.7, t: 1.6 });
+    c.oso('musico', -9.6, 3.6, { alto: 2.55, ry: 0.5, t: 1.7 }); c.oso('osezna', 4.4, 4.7, { y: c.y(4.4, 4.7) + 0.7, alto: 1.95, ry: -0.6, guarda: true, t: 1.1, pose: { saluda: 1, brazo: 0 } }); c.oso('abuela', 10.6, 5.2, { alto: 2.35, ry: -0.7, t: 1.6 });
   },
 };
 /** Las dos manos en la cuerda, una delante de la otra, a la altura del pecho; y por dónde pasa la cuerda, en las medidas del oso. */

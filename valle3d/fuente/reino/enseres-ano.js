@@ -18,7 +18,7 @@ export const brasero = () => deLadrillo((m, v) => {
   for (let i = 0; i < 12; i++) v.pon(new T.DodecahedronGeometry(0.12 + (i % 3) * 0.03, 0), i % 2 ? '#ff7a2c' : '#ffc04a', { x: sin(i * 2.4) * 0.13 * i ** 0.6, y: 0.56, z: cos(i * 2.4) * 0.13 * i ** 0.6 });
 });
 /** El puesto de pupusas, bajo el toldo de feria. */
-export const comal = () => deRayas((m) => toldo(m, { alto: 3.75, cumbre: 4.6 }));
+export const comal = () => deRayas((m) => toldo(m, { alto: 4.75, cumbre: 5.6 }));
 
 /** El arco de flores sobre dos pedestales de piedra. El hueco es el de siempre: caben los dos sin taparlo. */
 export function arco() {

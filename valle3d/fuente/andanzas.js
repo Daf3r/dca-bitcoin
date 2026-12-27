@@ -171,7 +171,7 @@ function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 
       Object.assign(q, { x, y, z, ry, v: p.cielo ? v : 0 });
       continue;
     }
-    const via = rodea(p.anda ?? p.brinca), P = [[q.x, q.y, q.z], ...via.map((w) => (w.length === 3 ? w : [w[0], suelo(w[0], w[1]), w[1]]))];
+    const via = rodea(p.anda ?? p.brinca), P = [[q.x, q.y, q.z], ...via.map((w) => (w.length === 3 ? w : [w[0], p.llano ?? suelo(w[0], w[1]), w[1]]))];
     const l = linea(P);
     q.v = 0;
     if (p.anda) {

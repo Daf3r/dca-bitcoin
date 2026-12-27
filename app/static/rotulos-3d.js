@@ -78,6 +78,7 @@ export function rotulero(capa, elValle, mas = []) {
   }
   /** (673) Se cambia de lado sin brincar: se va, y aparece en el otro. */
   function alLado(b, lado) {
+    b.va = lado;
     const va = lado !== undefined, estaba = b.lado !== undefined && !b.hidden, pon = () => { b.lado = lado; b.hidden = !va; };
     if (lado === b.lado || !estaba || sinMovimiento()) { pon(); return; }
     if (b.sale) return;
@@ -101,8 +102,8 @@ export function rotulero(capa, elValle, mas = []) {
     if (!b) return;
     const oculta = b.hidden;
     b.hidden = false;
-    const w = b.offsetWidth, h = b.offsetHeight, [ox, oy] = valle.proyecta('punto'), k = valle.proyecta('tu')[0] - ox, aqui = host.getBoundingClientRect(), t = capa.querySelector('.v3-tu').getBoundingClientRect();
-    const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [t.left - aqui.left - 4, t.top - aqui.top - 3, t.right - aqui.left + 4, t.bottom - aqui.top + 3]];
+    const w = b.offsetWidth, h = b.offsetHeight, [ox, oy] = valle.proyecta('punto'), k = valle.proyecta('tu')[0] - ox, tu = capa.querySelector('.v3-tu'), [[tx, ty], corre] = sitioTu(tu.va ?? 0), ta = tx + (tu.offsetWidth * Number.parseInt(corre, 10)) / 100, th = tu.offsetHeight / 2; // donde va a quedar su letrero, aunque todavía se esté cambiando de lado
+    const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [ta - 4, ty - th - 3, ta + tu.offsetWidth + 4, ty + th + 3]];
     for (const c of campos) { const n = capa.querySelector(`[data-k="${c.k}"]`), q = cifra(c.k, n), [x0, x1] = tramo(q, n); tapan.push([x0 - 6, q[1] - n.offsetHeight / 2 - 3, (q[2] ? x1 : q[0]) + k * (q[2] ? 0.3 : 1.8), q[1] + n.offsetHeight / 2 + 3]); }
     tapan.push(...valle.cajasOsos());
     b.hidden = oculta;

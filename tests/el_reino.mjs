@@ -1,8 +1,9 @@
 // (650) Los mapas en la app: sin pedir nada se baja el valle de siempre y ni un byte de los demás; con `?mundo=reino` o `?mundo=remiendo`, ese mapa y su malla, y el de siempre no.
-// Sigue al recargar, se vuelve con `?mundo=valle`, y si la malla no llega o no hay 3D, en el reino queda su foto con «Tú», y en el que aún está en obra, el dibujo: nunca un valle sin su montaña. [656]
+// Sigue al recargar, se vuelve con `?mundo=valle`, y si la malla no llega o no hay 3D, en los dos queda su foto con «Tú»: nunca un valle sin su montaña. [656, 692]
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, raiz, servidor } from './segunda_base.mjs';
 
 delete process.env.MUNDO; // aquí el mapa se pide como lo pide una persona
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await servidor('anio');
@@ -34,14 +35,15 @@ try {
   await foto('remiendo-390');
   assert.deepEqual(await abre('/?mundo=valle'), VALLE, 'y se vuelve al de siempre');
   for (const raro of ['otro', 'constructor', '__proto__']) assert.deepEqual(await abre(`/?mundo=${raro}`), VALLE, `«${raro}» no es un mapa: el de siempre`);
-  // La malla no llega: ni valle a medias ni app rota. En el reino queda su foto con «Tú» en su sitio; en el que aún está en obra, que no tiene la suya, el dibujo.
+  // La malla no llega: ni valle a medias ni app rota. Queda la foto de ese mapa, con «Tú» en su sitio.
   await p.route('**/re*.bin*', (r) => r.fulfill({ status: 503, body: '' }));
-  for (const [mundo, espera] of [['reino', 'html[data-fija]:not([data-tresd]) .ff-yo'], ['remiendo', 'html:not([data-fija]):not([data-espera3d]):not([data-tresd])']]) {
+  for (const mundo of ['reino', 'remiendo']) {
     await p.goto(`${s.url}/?mundo=${mundo}`);
-    await p.waitForSelector(espera, { state: 'attached' });
-    const queda = await p.evaluate(() => { const m = /** @type {Element} */ (document.getElementById('montana')); return { foto: getComputedStyle(m).backgroundImage, dibujo: getComputedStyle(/** @type {Element} */ (m.firstElementChild)).visibility, lienzo: document.querySelectorAll('.escena > .valle-3d').length }; });
-    if (mundo === 'reino') assert.match(queda.foto, /\/foto-espera-[\w-]+\.webp/, 'queda su foto');
-    else assert.equal(queda.dibujo, 'visible', 'queda el dibujo');
+    await p.waitForSelector('html[data-fija]:not([data-tresd]) .ff-yo', { state: 'attached' });
+    const queda = await p.evaluate(() => { const m = /** @type {Element} */ (document.getElementById('montana')); return { foto: getComputedStyle(m).backgroundImage, lienzo: document.querySelectorAll('.escena > .valle-3d').length }; });
+    const suya = /\/(foto-espera-[\w-]+\.webp)\?v=\w+/.exec(queda.foto);
+    assert.ok(suya, `${mundo}: queda su foto (${queda.foto})`);
+    assert.equal(Number((await p.request.get(new URL(suya[0], s.url).href)).headers()['content-length']), statSync(`${raiz}/app/static/${mundo}/${suya[1]}`).size, `${mundo}: y es la de su carpeta`);
     assert.equal(queda.lienzo, 0, 'sin un lienzo vacío encima');
     await p.waitForFunction(() => /\d/.test(document.getElementById('s-sats')?.innerText ?? '')); // y el saldo se ve
   }

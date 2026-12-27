@@ -1,13 +1,16 @@
-// (656) El reino donde no hay valle en 3D («Esenciales», «Ninguno», ahorro de datos o sin tarjeta gráfica): su foto a la hora que es, que es la misma con
+// (656) Un mapa que no es el de siempre, donde no hay valle en 3D («Esenciales», «Ninguno», ahorro de datos o sin tarjeta gráfica): su foto a la hora que es, que es la misma con
 // la que se espera al 3D, y encima lo que es de cada libro: «Tú» en su sitio del camino, el camino encendido hasta él, las cifras y los botones. El valle de
-// siempre se queda con su dibujo. Se enciende con `html[data-fija]` (efectos.js y tresd.js); las medidas de la foto, en foto-camino.js.
+// siempre se queda con su dibujo. Se enciende con `html[data-fija]` (efectos.js y tresd.js); las medidas de la foto, en foto-camino.js, que cada mapa tiene la suya.
 import { $, R, S } from './estado.js';
 import { altitud, escalaMontana } from './lib.js';
 import { osito } from './ositos.js';
 import { CAMINO } from './foto-camino.js';
+import { MAPA } from './mapa.js';
 import { margen, rotulero } from './rotulos-3d.js';
 
 const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 107/100)'), PASO = 4;
+/** De dónde a dónde va la cara de quien atiende el puesto y de quien está a su lado, en la foto de pie, donde el letrero se la taparía. (692) */
+const CARAS = { remiendo: [0.8, 0.822] };
 /** El punto que queda entre dos, según `k`. */
 const entre = (a, b, k) => a.map((n, i) => n + (b[i] - n) * k);
 
@@ -34,7 +37,14 @@ export function fotoFija(host, { techo }) {
     const k = Math.max(W / cual.an, H / cual.al), w = cual.an * k, h = cual.al * k;
     // La cima, justo debajo de los textos; y nunca se ve el borde de la foto, ni arriba ni abajo. En lo más angosto, algo más pegada: abajo, el letrero le tapaba la cara a un vecino. (698)
     const cima = (cual.puntos.bcima[1] / 1000) * h;
-    caja = [(W - w) / 2, Math.max(H - h, Math.min(0, techo() - cima) - (W < 360 ? 18 : 0)), w, h];
+    const cara = W < 600 && cual === CAMINO.alta ? CARAS[MAPA.id] : null;
+    let y = Math.max(H - h, Math.min(0, techo() - cima) - (W < 360 && !cara ? 18 : 0));
+    if (cara) {
+      // Si su cara queda a la altura del letrero, la foto sube un poco; y si no basta, que es en un teléfono bajito, donde la plaza ya no se ve, baja hasta dejarlos detrás de la barra.
+      const barra = H - (raiz.hasAttribute('data-pestanas') ? innerHeight - $('pestanas').getBoundingClientRect().top : W < 360 ? 70 : 80) - 3, sobra = y + cara[1] * h - (barra - 49);
+      if (sobra > 0 && y + cara[0] * h < barra) y = sobra < 8 ? Math.max(H - h, y - sobra) : Math.min(0, barra - cara[0] * h);
+    }
+    caja = [(W - w) / 2, y, w, h];
     const pos = `${caja[0].toFixed(1)}px ${caja[1].toFixed(1)}px`, talla = `${w.toFixed(1)}px ${h.toFixed(1)}px`;
     Object.assign(host.style, { backgroundPosition: pos, backgroundSize: talla });
     Object.assign(luz.style, { left: `${caja[0].toFixed(1)}px`, top: `${caja[1].toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
@@ -66,10 +76,10 @@ export function fotoFija(host, { techo }) {
   /** Lo mismo que sabe decir el valle en 3D, para rotulos-3d.js. */
   const valle = {
     enPortada: true, suelto: true, plantaPoste() {},
-    proyecta: (q) => { if (q !== 'tu' && q !== 'punto') return px(cual.puntos[q]); const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]); return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b]; },
+    proyecta: (q) => { if (q !== 'tu' && q !== 'punto') { const c = cual.puntos[q]; return [...px(c), ...c.slice(2)]; } // el tercero, de qué lado va la cifra (662)
+      const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]); return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b]; },
     enAltitud: (q, dx = 0, dy = 0) => { const [x, y, k] = enMetro(metro(q)), [a, b] = px([x, y]); return [a + ancho(k) * dx, b - ancho(k) * dy]; },
-    // El globero, de la gorra a la barbilla, en la foto de pie: el letrero no le va encima (la_foto_fija.mjs lo mide).
-    caja: (q) => { const c = q === 'osos' ? cual.osos[0] : q === 'globero' ? [722, 788, 782, 822] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
+    caja: (q) => { const c = q === 'osos' ? cual.osos[0] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
     cajasOsos: () => cual.osos.map((c) => [...px(c.slice(0, 2)), ...px(c.slice(2))]),
   };
   mide();
@@ -97,15 +107,21 @@ function pinta({ detail: desde } = { detail: R.sats }) {
   }
   rot.rotulos(esc);
   cancelAnimationFrame(camina);
-  const coloca = (a) => { foto.pon(a, esc.campos.length, a === va); rot.otraVez(); rot.coloca(); };
+  camina = 0;
+  // El rótulo de «Tú» busca su lado una vez, donde va a llegar, y sube con él ya puesto ahí: buscándolo en cada cuadro del camino, parpadeaba hasta arriba.
+  const coloca = (a, llego = true) => { foto.pon(a, esc.campos.length, llego); if (llego) rot.otraVez(); rot.coloca(llego); };
   const de = altitud(desde ?? R.sats, esc);
   if (de === va || raiz.dataset.efectos === 'ninguno' || document.hidden) { coloca(va); return; }
+  coloca(va);
+  foto.pon(de, esc.campos.length);
+  rot.coloca(false);
   let t0 = 0;
-  const paso = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / 1600); coloca(k === 1 ? va : de + (va - de) * (k * k * (3 - 2 * k))); if (k < 1) camina = requestAnimationFrame(paso); };
+  const paso = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / 1600); coloca(k === 1 ? va : de + (va - de) * (k * k * (3 - 2 * k)), k === 1); camina = k < 1 ? requestAnimationFrame(paso) : 0; };
   camina = requestAnimationFrame(paso);
 }
 function quita() {
   cancelAnimationFrame(camina);
+  camina = 0;
   foto.quita();
   capa.remove();
   foto = null;
@@ -113,7 +129,7 @@ function quita() {
 document.addEventListener('libro:montana', pinta);
 new MutationObserver(() => pinta()).observe(raiz, { attributeFilter: ['data-fija'] });
 // La barra, el saldo y sus letras terminan de acomodarse después: lo que se mide con ellos, otra vez.
-const acomoda = () => { if (foto) { foto.mide(); rot.otraVez(); rot.coloca(); } }, mira = new ResizeObserver(acomoda);
+const acomoda = () => { if (foto) { foto.mide(); rot.otraVez(); rot.coloca(!camina); } }, mira = new ResizeObserver(acomoda);
 for (const n of [host, $('pestanas'), host.parentElement.querySelector(':scope > .saldo')]) mira.observe(n);
 document.fonts.ready.then(acomoda);
 pinta();
