@@ -12,6 +12,7 @@ import { vistenForasteros } from './ropa-forasteros.js';
 import { vistenCuento } from './ropa-cuento.js';
 import { sueltosMundo } from './gestos-mundo.js';
 import { vistenMundo } from './ropa-mundo.js';
+import { prendasPeluche, vistenPeluche } from './peluche.js';
 import { vistenPatria } from './ropa-patria.js';
 import { mochila } from './tu-comun.js';
 import { deCamino, encimaTu, vistenTu } from './tu-mapa.js';
@@ -1057,11 +1058,12 @@ const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, co
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 Object.assign(VESTIR, vistenVecinos({ ...COSE, PELO, pano, tela, saco, SUELTO, MANO_D, ala, rayada, peto, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte, PIEZAS })); // (633)
 Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala, FALDA }, PIEZAS)); // (650)
-const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
+const SENTADOS = new Set(['guia', 'camisita', 'chiquitin', 'pelucheSentado']);
+Object.assign(VESTIR, vistenPeluche({ ...COSE, ovalo, trazo, PATA_I, PATA_D }));
 Object.assign(VESTIR, vistenTu({ ...COSE, PELO, ORO, tela, linea, pano, ala, visera })); // «Tú», con lo de este mapa
-Object.assign(PRENDAS, encimaTu);
+Object.assign(PRENDAS, encimaTu, prendasPeluche(COSE));
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
-const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], cartero: [MANO_D, [22.5, 37.4, 27.4]], farolero: [MANO_D, [40, 60, 19]], ...sueltosMundo(MANO_D) };
+const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], cartero: [MANO_D, [22.5, 37.4, 27.4]], farolero: [MANO_D, [40, 60, 19]], peluche: [CUERPO, [0, 15, -17]], pelucheSentado: [CUERPO, [0, 15, -17]], ...sueltosMundo(MANO_D) };
 
 /**
  * Un oso listo para vivir: `obj` va a la escena y `anima(t, …)` lo mueve (gestos.js). `fase` evita que todos hagan lo mismo a la vez. `con`: las prendas

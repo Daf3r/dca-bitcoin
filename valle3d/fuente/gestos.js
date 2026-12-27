@@ -467,6 +467,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       else su.quaternion.multiply(Q2.setFromAxisAngle(EJE.z, (quien === 'farolero' ? -s * 0.1 : sin(f * 1.1) * 0.012) - aUnLado * 0.7)).multiply(Q2.setFromAxisAngle(EJE.x, atras * 0.7));
     }
     if (quien === 'osezno') su.rotation.z = -t * 3.2 - zanco * 2;
+    // El cachorrito menea la cola: a ratos, y con ganas cuando camina, saluda o brinca.
+    if (quien.startsWith('peluche')) { const ganas = max(0.25 + 0.55 * paso(0.35, 0.75, 0.5 + 0.5 * sin(f * 0.47)), anda, min(1, salto * 3)), m = sin(t * 11) * 0.62 * ganas; su.rotation.set(-0.12 * ganas, m * 0.5, m); }
   };
   return Object.assign(anima, { giroDe, brazos, llega });
 }
