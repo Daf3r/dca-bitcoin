@@ -10,7 +10,7 @@ import { Modelo, paso } from './util.js';
 
 const { max, sin } = Math, entre = (a, b, c, d, u) => paso(a, b, u) * (1 - paso(c, d, u)), CALLE = [-47.35, 71.95], capas = (...l) => ({ capas: l.filter(([, k]) => k > 0.01) });
 
-/** La mesa de dos tablas con el almuerzo: pupusas, curtido y fruta. */
+/** La mesa de dos tablas con el almuerzo: pupusas, curtido y fruta. El plato de la cabecera es el del más chico. */
 function mesa() {
   const m = new Modelo(), w = MESA.largo, Y = MESA.tabla - 0.4;
   for (const x of [-w / 2 + 0.4, w / 2 - 0.4]) for (const z of [-0.45, 0.45]) m.cil(0.08, 0.1, Y, '#7a4a2b', { x, y: Y / 2, z, n: 8 });
@@ -20,15 +20,24 @@ function mesa() {
   plato(-2.3, -0.24, 2);
   plato(0, -0.24, 3);
   plato(2.45, -0.24, 1);
+  plato(3.42, 0.08, 1);
   m.en({ x: -1.15, y: Y + 0.09, z: 0.22 }, () => m.torno([[0, 0], [0.2, 0], [0.26, 0.42], [0.21, 0.42], [0.18, 0.06], [0, 0.06]], '#cfe8ea', { n: 18 }).cil(0.2, 0.18, 0.3, '#c2352f', { y: 0.2, n: 18 }));
   m.en({ x: 1.2, y: Y + 0.09, z: 0.2 }, () => { m.torno([[0, 0], [0.22, 0], [0.42, 0.18], [0.38, 0.2], [0.2, 0.05], [0, 0.05]], '#a8673c', { n: 20 }); for (const [x, y, z, c, r] of [[-0.14, 0.2, 0, '#f0a23a', 0.15], [0.13, 0.2, 0.07, '#d9452f', 0.14], [0.02, 0.21, -0.14, '#8fbf4a', 0.14], [0.02, 0.35, 0.02, '#f3c94a', 0.13]]) m.esfera(r, c, { x, y, z, n: 12 }); });
   return arma(m);
 }
 /** La banca, sin respaldo. */
-function banca(w = MESA.largo + 0.5) {
+function banca(w = 6.9) {
   const m = new Modelo(), y = MESA.asiento - 0.465, n = 2;
   for (let i = 0; i < n; i++) m.bloque(w, 0.13, 0.42, i % 2 ? '#c48a4e' : '#b97d43', { y, z: (i - 0.5) * 0.45, r: 0.05 });
   for (const x of [-w / 2 + 0.4, 0, w / 2 - 0.4]) m.bloque(0.14, y, 0.78, '#8a5230', { x, y: y / 2, r: 0.04 });
+  return arma(m);
+}
+/** (761) Un banquito redondo, para las cabeceras de la mesa. */
+function banquito(c) {
+  const m = new Modelo(), y = MESA.asiento - 0.4;
+  m.torno([[0, y - 0.13], [0.36, y - 0.13], [0.42, y - 0.09], [0.42, y - 0.03], [0.37, y], [0, y]], '#c48a4e', { n: 24 }).torno([[0.3, y], [0.37, y + 0.01], [0.33, y + 0.035], [0, y + 0.045]], c, { n: 24 });
+  for (let i = 0; i < 4; i++) { const a = 0.785 + i * 1.571; m.tubo([[0.2 * Math.cos(a), y - 0.1, 0.2 * sin(a)], [0.36 * Math.cos(a), 0, 0.36 * sin(a)]], 0.05, '#8a5230', { n: 6, tramos: 1 }); }
+  m.torno([[0.24, 0.24], [0.3, 0.24], [0.3, 0.3], [0.24, 0.3]], '#b97d43', { n: 20 });
   return arma(m);
 }
 
@@ -44,7 +53,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     return { manos: [null, capas([CARTERO.da, da], [CARTERO.busca, busca])], saluda: k, brazo: -1, baja: 0.55 * lee + 0.3 * busca, gira: 0.55 * max(k, 1 - libre) * (1 - busca) + 0.2 * sin(t * 0.4) * (1 - lee) * libre, mece: 0.3 * sin(t * 0.9) };
   }, { suyo: true, y: suelo(...CALLE) }];
   /** Ya acabó su ruta: mientras comen, les hace compañía. Hojea la correspondencia de mañana, les cuenta algo y se ríe con ellos. */
-  const alMediodia = [-40.2, 101, 0.5, (t) => {
+  const alMediodia = [-41, 100.9, 0.5, (t) => {
     const u = seg(t) % 31, cuenta = entre(1, 1.9, 6.4, 7.3, u), rie = entre(6.6, 7.3, 9.6, 10.5, u), hojea = entre(13, 14, 24, 25, u);
     return { manos: [capas([V.abre, cuenta * (0.7 + 0.3 * sin(t * 2.6))], [V.panza, rie]), capas([CARTERO.busca, hojea], [V.panza, rie])], saluda: 0, gira: 0.3 * (cuenta + rie) - 0.1 * hojea, baja: 0.42 * hojea, mece: 0.25 * sin(t * 0.8) * (1 - rie) + 0.5 * rie * sin(t * 6.6) };
   }];
@@ -57,8 +66,8 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     // Lee, levanta la vista para verlos y sigue; al final se ríen los cuatro.
     return { manos: [null, capas([PASA.toma, toma], [HOJEA, l.saca], [LEE, mano * (1 - toma)])], saluda: 0, gira: v * (0.45 - 0.3 * lee), baja: 0.36 * lee + 0.24 * l.saca, cielo: 0.05 * v, mece: 0.25 * sin(t * 0.9) + 0.5 * l.rien * sin(t * 6), ladea: 0.05 * lee * sin(t * 1.9) + 0.08 * l.piden };
   }, { suyo: true }];
-  /** La mesa con su banca. */
-  const servida = () => [pieza('mesa de los tres', mesa, MESA.x, PISO, MESA.z), pieza('banca de los tres', banca, MESA.x, PISO, MESA.z - 1.95)];
+  /** La mesa con su banca y sus dos banquitos. */
+  const servida = () => [pieza('mesa de los tres', mesa, MESA.x, PISO, MESA.z), pieza('banca de los tres', banca, MESA.x, PISO, MESA.z - 1.95), ...Object.entries(MESA.bancos).map(([q, [x, z]]) => pieza(`banquito ${q}`, () => banquito(q === 'peque' ? '#2fb3bb' : '#d9573a'), x, PISO, z))];
   /** Festeja sin moverse de su sitio, encima de lo que estuviera haciendo: los brazos arriba y brincos enteros. `f`, para que no brinquen todos a la vez; `trae`, si lleva algo en las manos. */
   const festeja = (f, hace, trae = false) => (t, s) => {
     const h = hace?.(t, s) ?? {}, k = paso(0.5 + f, 1.3 + f, t), p = (t - 1.2 - f) * 1.6;
@@ -133,7 +142,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
       }
       if (con !== 'comen') return g;
       const { pescador } = g.estan;
-      return { ...g, estan: { cartero: [-40, 101, 0.3, festeja(0.4)], abuela: [-42.9, 102.3, 0.24, festeja(0.1)], osezna: [-39.9, 105.4, 0.2, festeja(0.3)], musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-27.75, 103.35, -0.3, festeja(0)], osezno: [-26, 106, -0.15, festeja(0.5)], maestra: [-24.5, 101.3, -0.2, festeja(0.2, null, true)], globero: [-21.4, 101.9, -0.35, festeja(0.35)], pescador }, saca: () => [...g.saca(), ...servida()] };
+      return { ...g, estan: { cartero: [-40, 101, 0.3, festeja(0.4)], abuela: [-42.9, 102.3, 0.24, festeja(0.1)], osezna: [-41.4, 105.6, 0.2, festeja(0.3)], musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-27.75, 103.35, -0.3, festeja(0)], osezno: [-26, 106, -0.15, festeja(0.5)], maestra: [-24.5, 101.3, -0.2, festeja(0.2, null, true)], globero: [-21.4, 101.9, -0.35, festeja(0.35)], pescador }, saca: () => [...g.saca(), ...servida()] };
     },
   };
 }

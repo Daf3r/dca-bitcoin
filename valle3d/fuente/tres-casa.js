@@ -1,7 +1,7 @@
 // (680) Lo que los tres hermanos tienen siempre en su sitio, en el valle de siempre: su nieve, la manta, la tablita, la trampilla y las dos puertas de la bodega. Otro mapa trae lo suyo (`<mundo>/tres-casa.js`), con
 // los mismos nombres. Cómo es cada pieza, en `tres-cosas.js`; dónde va, en `tres-lugares.js`; aquí solo se junta.
-import { alero, almohada, bodega, manta, nieveDeEscalera, osoDeNieve, pescado, salpicadura, tablita, trampilla } from './tres-cosas.js';
-import { ESCALERA, PUESTOS } from './tres-lugares.js';
+import { alero, almohada, bodega, manta, nieveDeEscalera, osoDeNieve, pescado, salpicadura, tablado, tablita, trampilla } from './tres-cosas.js';
+import { ESCALERA, PUESTOS, TABLADO } from './tres-lugares.js';
 
 /** Las puertas de abajo: dónde va cada una; `lejos`, si del pueblo no se ve. */
 export const PUERTAS = { bodega: { sitio: PUESTOS.bodega }, postigo: { sitio: PUESTOS.postigo, lejos: true } };
@@ -13,6 +13,7 @@ export function casa(m, v) {
   en(PUESTOS.trampilla, () => trampilla(m));
   en(PUESTOS.manta, () => manta(m));
   en(PUESTOS.almohada, () => almohada(m));
+  en([TABLADO.x, PUESTOS.manta[1] + 0.01 - TABLADO.baja, TABLADO.z, 0], () => tablado(m, TABLADO));
   en(PUESTOS.tablita, () => tablita(m));
   en(PUESTOS.osoDeNieve, () => osoDeNieve(m));
   for (const [cual, mar] of [['bodega', false], ['postigo', true]]) { const [x, y, z, ry] = PUESTOS[cual]; m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => bodega(m, v, mar))); }

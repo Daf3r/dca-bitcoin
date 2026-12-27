@@ -24,6 +24,8 @@ export const NIDO = 42.62;
 /** Dónde va lo suyo, [x, y, z, hacia dónde mira]. */
 export const PUESTOS = { alero: [22.9, 42.5, 12.6, 0], trampilla: [25.7, NIDO - 0.02, 11, 0], manta: [22.2, NIDO - 0.01, 14.9, 0], tablita: [18.05, NIDO - 0.1, 11.5, 0.28], bandeja: [19, NIDO + 0.03, 12.35, 0.28], libro: [19.86, NIDO + 0.62, 11.72, 0.5], almohada: [26.7, NIDO - 0.03, 14.4, 0], paraguas: [20.9, NIDO, 11.3, 0], osoDeNieve: [21.9, NIDO, 8.9, -0.1], bodega: [-11.42, 6.69, 51.77, -0.42], postigo: [-27.2, 2.62, -44.6, -2.5] };
 export const ESCALERA = escalera([[18.2, 14], [16.9, 14.9], [15, 15.3], [13.8, 14.9], [13.2, 14.55]], NIDO, 39.55, 5, [1.6, 0.45]);
+/** (762) El tablado, que alarga su sitio hacia el valle: el medio de su orilla de atrás, `x` y `z`; cuánto queda debajo del piso, `baja`, para que quien se sienta ahí no le tape la cara a nadie; lo que mide, a lo `ancho` y al `fondo`; a qué lado del medio van sus gradas; y dónde se apoya cada puntal: a cuánto del medio, qué tan abajo y qué tan atrás. */
+export const TABLADO = { x: 22.3, z: 16.95, baja: 1.6, ancho: 7.4, fondo: 2.9, grada: 2.6, pata: [2.95, -3, -0.25] };
 /** Los árboles que se quitan para que la bodega se vea y se pueda salir: [x, z, a cuántos metros]. */
 export const TALA = [[-14, 55, 6.4], [-16, 50, 3.4], [-14, 61, 5], [-44.2, 72.3, 1.2]];
 
@@ -231,8 +233,8 @@ const SUBE_LAPIZ = { en: [28, 62, 38], dedos: [0.1, 0.7, 0.6], palma: [-0.7, -0.
 export const MUERDE = { en: [10, 47.5, 38], dedos: [-0.6, 0.25, 0.75], palma: [-0.25, 0.8, -0.55], polo: [42, 28, 6] };
 /** El pan pasa de una mano a la otra a la altura del pecho, y no delante de la boca de nadie. */
 export const PASA = { toma: { en: [39, 30, 27], dedos: [0.75, 0.05, 0.65], palma: [0, 1, 0], polo: [36, 16, 2] }, da: { en: [40, 40, 25], dedos: [0.85, 0, 0.5], palma: [0, 1, 0], polo: [38, 22, 0] } };
-/** La mesa de la plaza (tres-plaza.js): dónde va, lo que mide, a qué altura quedan la tabla y la banca. */
-export const MESA = { x: -33.7, z: 104.95, largo: 6.4, tabla: PISO + 1.24, asiento: PISO + 0.765 };
+/** La mesa de la plaza (tres-plaza.js): dónde va, lo que mide, a qué altura quedan la tabla y la banca; y (761) los dos banquitos de las cabeceras, [x, z], el del más chico y el del cachorrito. */
+export const MESA = { x: -33.7, z: 104.95, largo: 7.8, tabla: PISO + 1.24, asiento: PISO + 0.765, bancos: { peluche: [-38.25, 104.9], peque: [-29.1, 105] } };
 /** (677) La siesta: la banca, a qué hora se sienta la abuela, contado desde que llegan, y dónde bailan los trompos. La abuela se levanta cuando el chiquitín ya se fue (tres-plaza.js). */
 export const SIESTA = { banca: [-38.7, 102.1], largo: 4.6, abuela: [-39.6, 103.5, 0.12], sienta: 70, trompos: [-33, 108.4], portal: { antes: [-25.4, 104.2, 0.3], junto: [-29.9, 103.9, 0.3], desde: 8.8, hasta: 12.4 } };
 /** El pan de la panadera: cada `PAN.cada` segundos les trae uno. `da`, cuándo se lo pasa al guía; `muerde`, los mordiscos. */
@@ -404,7 +406,7 @@ export const RATOS = {
   // 13:30, la siesta: el chiquitín se sube a la banca de la abuela y se queda dormido; el guía le carga un paquete al cartero y el de la camisita baila trompos con los oseznos.
   siesta: {
     talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], llega: 'comen', cruce: { camisita: 'siesta', chiquitin: 'siesta', guia: 'paquete' }, desde: { comen: { directo: true } },
-    entra: { camisita: [[-37.5, 100.9], [-38.7, 102.8], [-38.3, 105.4]], chiquitin: [[-37.4, 100.9], [-38, 102.3]], guia: [[-29.4, 100.2], [-26.4, 99.9], [-25.2, 101.7]] },
+    entra: { camisita: [[-37.6, 100.9], [-39.7, 102.7], [-39.9, 105.1], [-38, 107.3]], chiquitin: [[-37.4, 100.9], [-38, 102.3]], guia: [[-29.4, 100.2], [-26.4, 99.9], [-25.2, 101.7]] },
     sale: { camisita: [[-35.4, 104.9]], chiquitin: [[-35.6, 103.9]], guia: [] },
     estan: { camisita: [-35.5, 107.6, 0.75], chiquitin: [-37.55, 103.5, 0], guia: SIESTA.portal.antes }, asiento: { chiquitin: [-37.95, MESA.asiento, SIESTA.banca[1]] }, brinca: 0.55,
     /** El paquete viene con el cartero: en qué segundo se lo pasa, y cuánto antes de irse se lo devuelve. */

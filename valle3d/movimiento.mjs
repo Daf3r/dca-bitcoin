@@ -8,6 +8,7 @@
 //      --desde 47.3   en qué segundo del reloj empieza (40): quien anda en su rato sale de otro punto, y el paso cambia. [722]
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas rueda playa   (lo que no es un momento de la plaza: `SUELTOS`)
 //      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
+//      node movimiento.mjs --fino almuerzo tablado   (el almuerzo de los cinco, y el más chico en su tablado) [761]
 //      node movimiento.mjs --fino cena   (la cena de los tres hermanos, de que él sale con la charola a que guarda; `cena=2027-02-07`, otro día) [731]
 //      node movimiento.mjs --diciembre --seguidos 24 posada fresca posada   (lo mismo, con el portal puesto) [657]
 //      --solo cabeza   solo lo que diga eso (en la orilla, las patitas que saludan llenan la lista)
@@ -58,6 +59,8 @@ function mide(k, dato) {
   if (SUELTOS[k]) return mide3(SUELTOS[k], dato);
   if (k === 'orilla') return mideOrilla(dato);
   if (k === 'cena') return mideCena(dato);
+  if (k === 'almuerzo') return mideAlmuerzo(dato);
+  if (k === 'tablado') return mideTablado(dato);
   const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: DE_FECHA[k] ?? TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
   if (diez) m.suma(diez);
@@ -239,18 +242,23 @@ function calendario() {
  * (731) La cena de los tres hermanos: de que el cachorrito sale con la charola a que guarda, y un rato de comer. Se miran los cuatro y cada tazón, cada cuchara y la charola: que nada salte, que nadie se encime, que ningún tazón se meta
  * en nadie y que cada cuchara la lleve su patita.
  */
-function mideCena(dia = '') {
-  const f = dia || '2026-11-18', C = calendario(), malo = new Map(), her = tres({ viejos: () => [], vecino: () => null }), cena = peluche.cena(), H = 3600;
+const mideCena = (dia) => mideCon(dia, 'cenan', () => peluche.cena(), (a, b) => [[a - 45, a + 62], [a + 500, a + 545], [b - 40, b + 9]]);
+/** (761) El almuerzo de los cinco: que el más chico se tira por la trampilla, que llegan los dos, que Puppy les sirve y se sienta; que se va por más y vuelve; y que se van. */
+const mideAlmuerzo = (dia) => mideCon(dia, 'comen', () => peluche.compania(), (a, b) => [[a - 6, a + 64], [a + 345, a + 440], [b - 52, b - 6]]).filter(([q]) => /peque|peluche|charola/.test(q)); // (lo que ya hacían los otros tres se mide aparte)
+/** (762) El más chico en su tablado: solo, cuando se despiertan, en la cena y al dormirse. */
+const mideTablado = (dia) => mideCon(dia, 'cenan', () => peluche.compania(), (a, b) => [[7.4 * 3600, 7.4 * 3600 + 40], [a - 8, a + 42], [b - 14, b + 12], [21.98 * 3600, 21.98 * 3600 + 110]]).filter(([q]) => q.startsWith('peque'));
+function mideCon(dia, rato, hace, tramos) {
+  const f = dia || '2026-11-18', C = calendario(), malo = new Map(), her = tres({ viejos: () => [], vecino: () => null }), cena = hace(), ratos = ratosDe(C, f, {}, process.env.MUNDO ?? ''), [, a, b] = ratos.find(([r]) => r === rato).map((x) => x * 3600);
   her.suma(cena);
-  her.pon({ f, ratos: ratosDe(C, f, {}, process.env.MUNDO ?? ''), circo: false, portal: false });
-  const apunta = (c, d, u, tope) => { const x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = u; } x.tope = tope; malo.set(c, x); }, a = 18 * H + 50 * 60, b = a + 1800;
-  for (const [de, hasta] of [[a - 45, a + 62], [a + 500, a + 545], [b - 40, b + 9]]) {
+  her.pon({ f, ratos, circo: false, portal: false });
+  const apunta = (c, d, u, tope) => { const x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = u; } x.tope = tope; malo.set(c, x); };
+  for (const [de, hasta] of tramos(a, b)) {
     const antes = new Map();
     for (let n = 0; n < (hasta - de) / PASO; n++) {
       const s = de + n * PASO, u = s - a, t = 100 + s;
       her.mueve(t, { s, tu: 60, deUna: !n, mira: [0, 0], quieto: false });
       her.grupo.updateMatrixWorld(true);
-      const cenan = her.sitios, ellos = [...her.todos, ...cena.todos].filter((o) => o.obj.visible && (o.quien === 'peluche' || u > 0) && cenan[o.quien]?.rato !== 'arriba' && (cena.grupo.visible || o.quien !== 'peluche')), vistas = new Set();
+      const cenan = her.sitios, ellos = [...her.todos, ...cena.todos].filter((o) => o.obj.visible && (cena.todos.includes(o) || u > 0) && cenan[o.quien]?.rato !== 'arriba' && (cena.grupo.visible || !cena.todos.includes(o))), vistas = new Set();
       const salta = (c, p, e, tope) => { const l = antes.get(c) ?? []; vistas.add(c); if (MIRA && Math.abs(u - MIRA) < 0.2 && c === globalThis.process.env.QUIEN) console.log('     ', u.toFixed(3), p.map((y) => y.toFixed(3)).join(' ')); if (l.length === 2) apunta(`${c} da un salto (m)`, Math.hypot(...[0, 1, 2].map((j) => p[j] - 2 * l[1][j] + l[0][j])) / e, u, tope); antes.set(c, [...l, p].slice(-2)); };
       for (const o of ellos) {
         const e = o.alto / 3.55;
@@ -265,7 +273,7 @@ function mideCena(dia = '') {
         if (n % 45 === 20) { const [h, donde] = pico(o); apunta(`${o.quien} · un pico en la malla: ${donde} (centésimas)`, h, u, TOPE.pico); }
       }
       if (!(n % 3)) for (const [q, que, h] of encima(ellos)) apunta(`${q} · ${que} (m)`, h / 1.2, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce); // (son más grandes que los vecinos)
-      if (cena.grupo.visible && !(n % 3)) hocico(cena.todos[0], u, apunta);
+      if (cena.grupo.visible && !(n % 3)) for (const o of cena.todos) if (o.obj.visible) hocico(o, u, apunta);
       if (cena.grupo.visible) for (const x of cena.revisa()) { salta(x.que, x.p.toArray(), 1, TOPE.salto); loza(x, ellos, u, apunta); }
       for (const c of [...antes.keys()]) if (!vistas.has(c)) antes.delete(c);
     }
@@ -273,14 +281,14 @@ function mideCena(dia = '') {
   return [...malo].filter(([, x]) => x.n).sort((p, q) => q[1].peor / q[1].tope - p[1].peor / p[1].tope);
 }
 /** (730) El hocico del cachorrito sale mucho más que el de un oso, y sus manoplas pasan cerca al revolver y al comer: cuánto se le mete cada una. */
-const HOCICO = [[0, 64.4, 18], [19.4, 16.4, 21]], MANOPLA = [[0, 5.4, 0], [8, 9.7, 6.3]], ALREDEDOR = Array.from({ length: 60 }, (_, i) => { const y = 1 - (2 * i + 1) / 60, a = i * 2.39996, r = Math.sqrt(1 - y * y); return [r * Math.cos(a), y, r * Math.sin(a)]; }), manoplas = new WeakMap();
+const HOCICOS = { peluche: [[0, 64.4, 18], [19.4, 16.4, 21]], peque: [[0, 60, 19.4], [17.8, 12, 17]] }, MANOPLA = [[0, 5.4, 0], [8, 9.7, 6.3]], ALREDEDOR = Array.from({ length: 60 }, (_, i) => { const y = 1 - (2 * i + 1) / 60, a = i * 2.39996, r = Math.sqrt(1 - y * y); return [r * Math.cos(a), y, r * Math.sin(a)]; }), manoplas = new WeakMap();
 function hocico(yo, u, apunta) {
   if (!manoplas.has(yo)) { let piel = null; yo.obj.traverse((o) => { if (o.isSkinnedMesh) piel ??= o.skeleton; }); manoplas.set(yo, { cabeza: piel.boneInverses[piel.bones.indexOf(yo.huesos[2])], l: [0, 1].map((i) => yo.da(i, new T.Object3D(), { dedos: [0, 1, 0], palma: [0, 0, 1] })) }); }
-  const { cabeza, l } = manoplas.get(yo), m = M4().multiplyMatrices(yo.huesos[2].matrixWorld, cabeza).invert();
+  const HOCICO = HOCICOS[yo.quien], { cabeza, l } = manoplas.get(yo), m = M4().multiplyMatrices(yo.huesos[2].matrixWorld, cabeza).invert();
   l.forEach((g, i) => {
     g.updateWorldMatrix(true, false);
     const hondo = Math.max(...ALREDEDOR.map((d) => { v1.set(...d.map((x, j) => MANOPLA[0][j] + x * MANOPLA[1][j])).applyMatrix4(g.matrixWorld).applyMatrix4(m); return 1 - Math.hypot(...v1.toArray().map((x, j) => (x - HOCICO[0][j]) / HOCICO[1][j])); })) * 19 * (yo.alto / 100);
-    apunta(`peluche · la patita ${i ? 'der.' : 'izq.'} se le mete en el hocico (m)`, hondo, u, 0.02);
+    apunta(`${yo.quien} · la patita ${i ? 'der.' : 'izq.'} se le mete en el hocico (m)`, hondo, u, 0.02);
   });
 }
 /** (731) Lo que lleva la loza del cachorrito: que ningún tazón esté dentro de nadie y que nadie suelte su cuchara. */

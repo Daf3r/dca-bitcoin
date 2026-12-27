@@ -3,6 +3,7 @@
 import { prendasPeluche, vistenPeluche } from './peluche-ropa.js';
 import { vistenPeque } from './peque-ropa.js';
 
+export { compania } from './compania.js';
 export { cena } from './peluche-cena.js';
 export { guiones, juegan, revisa } from './peluche-cocina.js';
 export { MIRA } from './peluche-lugares.js';
