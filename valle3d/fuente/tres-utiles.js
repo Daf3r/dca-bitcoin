@@ -181,7 +181,7 @@ export function utiles(quien, vecino) {
           mano(p, 0, D);
           mano(quien('guia'), 1, A);
           pan.position.lerpVectors(D, A, pasa);
-          pan.position.y += 0.06 + 0.16 * sin(PI * pasa);
+          pan.position.y += 0.06 + 0.55 * sin(PI * pasa);
           pan.rotation.set(0, mezcla(p.obj.rotation.y, quien('guia').obj.rotation.y, pasa), 0);
           pan.scale.setScalar(max(0.01, sale * mezcla(0.4, 1, queda)));
         }

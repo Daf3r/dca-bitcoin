@@ -72,7 +72,7 @@ export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], gu
 /** Los cruces y las puertas de cada sitio, y los caminos entre unos y otros, medidos para rodear lo que hay. Al revés, los mismos. */
 /** (679) Detrás de las casas del fondo, donde nadie los ve: si «Tú» está junto a la bodega no usan su puerta, que ahí les saldría encima. */
 export const DETRAS = [-33.6, 87];
-const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], milpa: [20, 105.4], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], arranque: [-18.4, 103.2], puestoFruta: [-27.2, 100.4] };
+const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], milpa: [20, 105.4], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
 const CAMINOS = [
   ['bodega', 'prado', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.5, 97], [2.6, 103.4]],
   ['prado', 'milpa', [10, 104.9]], ['prado', 'loma', [5.4, 99]], ['milpa', 'loma'],
@@ -82,7 +82,7 @@ const CAMINOS = [
   ['escuela', 'patio', [11.4, 80.6], [8.6, 80.95], [6.4, 80.7], [1, 80]], ['patio', 'bodega', [-10, 72.5], [-11.5, 66.5]], ['patio', 'callejon', [-17, 85], [-33.6, 87]],
   ['patio', 'calle', [-18, 78.5], [-18.5, 78], [-20, 78.5], [-20.5, 79], [-21.5, 78], [-23, 75]], ['calle', 'cartero', [-40.6, 72.9]],
   ['cartero', 'callejon'], ['callejon', 'calle', [-38.5, 82]], ['callejon', 'comen', [-37.7, 88.6], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
-  ['comen', 'arranque', [-35.4, 100.8], [-32, 103.6], [-26.5, 104.7], [-21.8, 104.2]], ['comen', 'siesta', [-35.4, 100.8]], ['siesta', 'paquete', [-30.6, 104.9]], ['paquete', 'arranque', [-22.4, 106.9], [-20, 106.3]], ['puestoFruta', 'arranque', [-23.6, 103], [-20.6, 103.7]],
+  ['comen', 'arranque', [-35.4, 100.8], [-32, 103.6], [-26.5, 104.7], [-21.8, 104.2]], ['comen', 'siesta', [-35.4, 100.8]], ['siesta', 'paquete', [-30.6, 104.9]], ['paquete', 'arranque', [-22.4, 106.9], [-20, 106.3]], ['puestoFruta', 'arranque', [-25.1, 99.7], [-23.9, 101.2], [-23.2, 103.2], [-20.6, 103.7]],
   ['callejon', 'bodega', [-33.6, 87], [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'bodega', [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'callejon'], ['detras', 'patio', [-17, 85]], ['detras', 'comen', [-36, 88.4], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
 ];
 /** (686) Para que otro mapa ponga los suyos encima. */
@@ -232,13 +232,15 @@ const SUBE_LAPIZ = { en: [28, 62, 38], dedos: [0.1, 0.7, 0.6], palma: [-0.7, -0.
 /** Lo que se come con una patita: en la palma, justo bajo la boca. */
 export const MUERDE = { en: [10, 47.5, 38], dedos: [-0.6, 0.25, 0.75], palma: [-0.25, 0.8, -0.55], polo: [42, 28, 6] };
 /** El pan pasa de una mano a la otra a la altura del pecho, y no delante de la boca de nadie. */
-export const PASA = { toma: { en: [39, 30, 27], dedos: [0.75, 0.05, 0.65], palma: [0, 1, 0], polo: [36, 16, 2] }, da: { en: [40, 40, 25], dedos: [0.85, 0, 0.5], palma: [0, 1, 0], polo: [38, 22, 0] } };
+export const PASA = { toma: { en: [39, 30, 27], dedos: [0.75, 0.05, 0.65], palma: [0, 1, 0], polo: [36, 16, 2] }, da: { en: [40, 40, 25], dedos: [0.85, 0, 0.5], palma: [0, 1, 0], polo: [38, 22, 0] },
+  // (763) Lo mismo de lejos, por encima de quien esté en medio: ella lo echa y él lo ataja.
+  echa: { en: [45, 53, 16], dedos: [0.8, 0.5, 0.35], palma: [-0.2, 0.9, 0.2], polo: [46, 36, -4] }, ataja: { en: [36, 47, 27], dedos: [0.55, 0.6, 0.6], palma: [0.2, 0.9, 0.1], polo: [42, 28, -2] } };
 /** La mesa de la plaza (tres-plaza.js): dónde va, lo que mide, a qué altura quedan la tabla y la banca; y (761) los dos banquitos de las cabeceras, [x, z], el del más chico y el del cachorrito. */
 export const MESA = { x: -33.7, z: 104.95, largo: 7.8, tabla: PISO + 1.24, asiento: PISO + 0.765, bancos: { peluche: [-38.25, 104.9], peque: [-29.1, 105] } };
 /** (677) La siesta: la banca, a qué hora se sienta la abuela, contado desde que llegan, y dónde bailan los trompos. La abuela se levanta cuando el chiquitín ya se fue (tres-plaza.js). */
-export const SIESTA = { banca: [-38.7, 102.1], largo: 4.6, abuela: [-39.6, 103.5, 0.12], sienta: 70, trompos: [-33, 108.4], portal: { antes: [-25.4, 104.2, 0.3], junto: [-29.9, 103.9, 0.3], desde: 8.8, hasta: 12.4 } };
+export const SIESTA = { banca: [-38.7, 102.1], largo: 4.6, abuela: [-39.6, 103.5, 0.12], sienta: 70, trompos: [-33, 108.4], portal: { antes: [-24.6, 104.6, 0.3], junto: [-29.9, 103.9, 0.3], desde: 8.8, hasta: 12.4 } };
 /** El pan de la panadera: cada `PAN.cada` segundos les trae uno. `da`, cuándo se lo pasa al guía; `muerde`, los mordiscos. */
-export const PAN = { cada: 26, da: 5, pasa: 0.55, muerde: [7.4, 9, 10.6, 12.2] };
+export const PAN = { cada: 26, da: 5, pasa: 0.75, muerde: [7.4, 9, 10.6, 12.2] };
 export const delPan = (c, dura) => { const [w] = vuelta(c, PAN.cada, dura); return { w, recibe: w < 0 ? 0 : entre(PAN.da - 1.3, PAN.da - 0.4, PAN.da + 0.9, PAN.da + 1.6, w), come: w < 0 ? 0 : entre(PAN.da + 1, PAN.da + 1.9, 12.6, 13.4, w) }; };
 /** Una pupusa cada `n` segundos: `k`, con las patitas en la boca; `queda`, cuánta queda; `sube`, de 0 a 1, del plato a la mano. */
 export const bocado = (c, dura, n) => { const [w] = vuelta(c, n, dura), k = w < 0 ? 0 : entre(1.6, 2.5, 7.4, 8.2, w); return { w, k, come: k, sube: w < 0 ? 0 : paso(1.2, 2.3, w), queda: w < 0 ? 0 : paso(0.6, 1.1, w) * (1 - (paso(3, 3.15, w) + paso(4.6, 4.75, w) + paso(6.4, 6.6, w)) / 3) }; };
@@ -391,7 +393,7 @@ export const RATOS = {
     hace: {
       guia(c, dura) {
         const { recibe, come, w } = delPan(c, dura), ve = w < 0 ? 0 : entre(15, 16, 19.5, 20.5, w);
-        return { sienta: 1, patalea: 0.12, gira: 0.62 * max(recibe, entre(1, 1.8, 5.4, 6.2, w)) - 0.5 * ve + 0.1 * sin(c * 0.3) * (1 - recibe), baja: 0.12 * come + 0.18 * ve, mece: 0.2 * sin(c * 0.6), manos: [capas([V.reposa, 0.8]), capas([V.reposa, 0.8 * (1 - max(recibe, come))], [PASA.toma, recibe], [MUERDE, come])] };
+        return { sienta: 1, patalea: 0.12, gira: 0.62 * max(recibe, entre(1, 1.8, 5.4, 6.2, w)) - 0.5 * ve + 0.1 * sin(c * 0.3) * (1 - recibe), baja: 0.12 * come + 0.18 * ve, mece: 0.2 * sin(c * 0.6), manos: [capas([V.reposa, 0.8]), capas([V.reposa, 0.8 * (1 - max(recibe, come))], [PASA.ataja, recibe], [MUERDE, come])] };
       },
       chiquitin(c, dura) {
         const { k, come } = bocado(c + 6, dura + 6, 17);
@@ -406,7 +408,7 @@ export const RATOS = {
   // 13:30, la siesta: el chiquitín se sube a la banca de la abuela y se queda dormido; el guía le carga un paquete al cartero y el de la camisita baila trompos con los oseznos.
   siesta: {
     talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], llega: 'comen', cruce: { camisita: 'siesta', chiquitin: 'siesta', guia: 'paquete' }, desde: { comen: { directo: true } },
-    entra: { camisita: [[-37.6, 100.9], [-39.7, 102.7], [-39.9, 105.1], [-38, 107.3]], chiquitin: [[-37.4, 100.9], [-38, 102.3]], guia: [[-29.4, 100.2], [-26.4, 99.9], [-25.2, 101.7]] },
+    entra: { camisita: [[-37.6, 100.9], [-39.7, 102.7], [-39.9, 105.1], [-38, 107.3]], chiquitin: [[-37.4, 100.9], [-38, 102.3]], guia: [[-29.4, 100], [-27, 99.7], [-25.1, 99.7], [-23.9, 101.2], [-23.7, 103.2]] },
     sale: { camisita: [[-35.4, 104.9]], chiquitin: [[-35.6, 103.9]], guia: [] },
     estan: { camisita: [-35.5, 107.6, 0.75], chiquitin: [-37.55, 103.5, 0], guia: SIESTA.portal.antes }, asiento: { chiquitin: [-37.95, MESA.asiento, SIESTA.banca[1]] }, brinca: 0.55,
     /** El paquete viene con el cartero: en qué segundo se lo pasa, y cuánto antes de irse se lo devuelve. */

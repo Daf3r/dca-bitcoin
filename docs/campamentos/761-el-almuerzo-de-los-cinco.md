@@ -18,7 +18,7 @@ El más chico no come hasta que le sirven. Mientras, mira a Puppy.
 ## La mesa para cinco
 - La mesa mide 7.8 m en vez de 6.4, con dos banquitos redondos en las cabeceras (`tres-lugares.js: MESA.bancos`). Nadie queda de espaldas a la cámara.
 - **Puppy va a la izquierda**: del otro lado, su gorro le tapaba la cara a la panadera.
-- La panadera y el cartero se corrieron menos de un metro, solo a esa hora.
+- La panadera y el cartero se corrieron, solo a esa hora: dónde y por qué, en el [763](763-las-caras-de-los-cinco.md).
 
 ## Dónde está cada cosa
 | Archivo (`valle3d/fuente/`) | Qué tiene |

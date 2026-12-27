@@ -17,7 +17,7 @@ export const SIENTAN = { peluche: [...MESA.bancos.peluche, 0.95], peque: [...MES
 const alLado = ([x, z, r], l) => [x + l * Math.cos(r) * 0.98, z - l * sin(r) * 0.98, r];
 export const DE_PIE = { peluche: alLado(SIENTAN.peluche, -1), peque: alLado(SIENTAN.peque, 1) };
 /** De detrás de las casas a la cabecera derecha: por el callejón, por detrás de la banca y de la panadera. De ahí él sigue por delante de la mesa. */
-export const CALLEJON = [[-36, 88.4], [-36.65, 91.4], [-36.2, 94.2], [-35.6, 96.4], [-34, 98.2], [-30.5, 98.9], [-26.4, 99.6], [-25, 102], [-25.4, 104.9]];
+export const CALLEJON = [[-36, 88.4], [-36.65, 91.4], [-36.2, 94.2], [-35.6, 96.4], [-34, 98.2], [-30.5, 98.9], [-26.8, 99.4], [-24.3, 101.1], [-23.9, 103.6], [-25, 105.7]];
 /** Dónde se para a servir, [x, z, hacia dónde mira], y a quién desde ahí. Entre uno y otro, para no taparle la cara a nadie. */
 const PARADAS = [{ en: [-30.2, 106.75, -PI / 2], a: ['guia', 'peque'] }, { en: [-32.5, 106.75, -PI / 2], a: ['chiquitin'] }, { en: [-34.9, 106.75, -PI / 2], a: ['camisita'] }];
 const SIGUE = [[-26.6, 106.6], [-28.6, 106.75]], AL_BANCO = [[-36.4, 106.75], [-37.6, 106.9], [-38.6, 106.5]], POR_MAS = [[-39.6, 103.8], [-38.6, 101.4], [-36.9, 98.6], ...CALLEJON.slice(0, 3).reverse()];

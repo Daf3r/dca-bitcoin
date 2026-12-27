@@ -18,7 +18,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | Los tres osos de la cumbre cuando andan por el valle | [670](docs/campamentos/670-los-tres-hermanos.md) a [686](docs/campamentos/686-los-tres-en-el-remendado.md) |
 | Los diez vecinos del reino, sus ratos, su fiesta de meta o el portal de diciembre | [720](docs/campamentos/720-los-diez-del-reino.md) a [727](docs/campamentos/727-lo-que-se-midio-de-los-diez.md) |
 | Puppy, el cachorrito de peluche que cocina, la cena de los tres o su cocina | [730](docs/campamentos/730-puppy-en-su-archivo.md) a [736](docs/campamentos/736-lo-que-se-midio-de-puppy.md) |
-| La ropa de los hermanos, el hermano más chico, el almuerzo o el tablado de la cumbre | [760](docs/campamentos/760-la-ropa-de-verdad-y-el-mas-chico.md) a [762](docs/campamentos/762-el-tablado-del-mas-chico.md) |
+| La ropa de los hermanos, el hermano más chico, el almuerzo o el tablado de la cumbre | [760](docs/campamentos/760-la-ropa-de-verdad-y-el-mas-chico.md) a [763](docs/campamentos/763-las-caras-de-los-cinco.md) |
 | La maqueta, o lo que se ve por detrás de la montaña y de las casas | [620](docs/campamentos/620-el-valle-por-los-doce-lados.md) a [623](docs/campamentos/623-la-maqueta-ligera.md) |
 | El sonido del valle, el valle a solas o la cámara del Modo ambiental | [465](docs/campamentos/465-el-valle-suena.md), [87](docs/campamentos/87-ambiente.md) |
 | Un paseo (gato, teleférico o globo), la franja de cada pestaña o cómo viaja la cámara | [560](docs/campamentos/560-a-la-altura-del-gato.md) a [563](docs/campamentos/563-las-pestanas-son-lugares.md) |

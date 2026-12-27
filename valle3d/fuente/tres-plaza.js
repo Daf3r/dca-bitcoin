@@ -53,7 +53,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     return { manos: [null, capas([CARTERO.da, da], [CARTERO.busca, busca])], saluda: k, brazo: -1, baja: 0.55 * lee + 0.3 * busca, gira: 0.55 * max(k, 1 - libre) * (1 - busca) + 0.2 * sin(t * 0.4) * (1 - lee) * libre, mece: 0.3 * sin(t * 0.9) };
   }, { suyo: true, y: suelo(...CALLE) }];
   /** Ya acabó su ruta: mientras comen, les hace compañía. Hojea la correspondencia de mañana, les cuenta algo y se ríe con ellos. */
-  const alMediodia = [-41, 100.9, 0.5, (t) => {
+  const alMediodia = [-42.2, 100.5, 0.5, (t) => {
     const u = seg(t) % 31, cuenta = entre(1, 1.9, 6.4, 7.3, u), rie = entre(6.6, 7.3, 9.6, 10.5, u), hojea = entre(13, 14, 24, 25, u);
     return { manos: [capas([V.abre, cuenta * (0.7 + 0.3 * sin(t * 2.6))], [V.panza, rie]), capas([CARTERO.busca, hojea], [V.panza, rie])], saluda: 0, gira: 0.3 * (cuenta + rie) - 0.1 * hojea, baja: 0.42 * hojea, mece: 0.25 * sin(t * 0.8) * (1 - rie) + 0.5 * rie * sin(t * 6.6) };
   }];
@@ -83,7 +83,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
       manos: [capas([V.reposa, 0.85 * k * (1 - con)], [V.panza, con]), capas([V.reposa, k * (1 - con) * (1 - llama) * 0.85], [ARRULLA.llama, llama * (0.8 + 0.2 * sin(t * 6))], [ARRULLA.abraza, con])] };
   }];
   /** El cartero: le pasa el paquete al guía para que le ayude; le dice que no lo sacuda, y se ríen. */
-  const conSuPaquete = [-22.6, 104.2, -0.4, (t, s) => {
+  const conSuPaquete = [-21.8, 104.6, -0.4, (t, s) => {
     const { c0, dura } = hoy().ratos?.siesta ?? { c0: 0, dura: 0 }, { toma, deja } = RATOS.siesta.paquete, z = seg(t) - c0, q = dura - z, trae = max(1 - paso(toma + 0.4, toma + 1.2, z), 1 - paso(deja - 1.2, deja - 0.4, q)), da = max(entre(toma - 1.6, toma - 0.6, toma + 0.8, toma + 1.7, z), entre(deja - 1.8, deja - 0.8, deja + 0.7, deja + 1.6, q)), c = z - toma - 3, u = ((c % 26) + 26) % 26, si = c > 0 && q > deja + 5, ve = si ? entre(1.4, 2.4, 14, 15, u) : 0, no = si ? entre(8.6, 9.4, 13, 13.8, u) : 0, rie = si ? entre(16.2, 16.8, 19.6, 20.4, u) : 0, hola = si ? entre(21, 21.7, 24.4, 25.2, u) : 0;
     s.obj.rotation.y -= 0.7 * da;
     return { manos: [capas([V.caja, trae], [V.abre, 0.75 * no], [V.panza, rie]), capas([V.caja, trae], [V.panza, rie])], saluda: hola, brazo: 1, gira: -0.3 * da - 0.6 * ve + 0.4 * no * sin(t * 5.2) - 0.3 * rie, mece: 0.25 * sin(t * 0.8) * (1 - rie) + 0.7 * rie * sin(t * 7.4), baja: 0.12 * ve };
@@ -116,10 +116,10 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
       fuera: ['globero', 'osezno', 'osezna', 'abuela'],
       estan: {
         cartero: alMediodia,
-        // Saca un pan de la canasta, se lo da al guía y los mira comer.
-        panadera: [-27.75, 103.35, -1.05, (t) => {
+        // Saca un pan de la canasta, se lo echa al guía y los mira comer. (763) Un paso a la derecha y atrás: junto a la mesa, el más chico le tapaba la boca y su canasta le rozaba la colita.
+        panadera: [-26.55, 102.05, -0.8, (t) => {
           const { c0, dura } = hoy().ratos?.comen ?? { c0: 0, dura: 0 }, { w } = delPan(seg(t) - c0, dura), saca = w < 0 ? 0 : entre(0.2, 0.9, 1.5, 2.2, w), da = w < 0 ? 0 : entre(1.7, PAN.da - 0.9, PAN.da + 0.6, PAN.da + 1.5, w), rie = entre(9, 9.8, 13, 14, w);
-          return { manos: [{ capas: [[V.junta, max(0.02, 1 - da) * (1 - saca)], [V.vaso, saca * (1 - da)], [PASA.da, da]].filter(([, k]) => k > 0.01) }, null], baja: 0.45 * saca + 0.12 * da, gira: 0.1 * sin(t * 0.4) * (1 - da), ladea: 0.08 * rie, mece: 0.25 * sin(t * 1.1) + 0.3 * rie * sin(t * 5), saluda: 0 };
+          return { manos: [{ capas: [[V.junta, max(0.02, 1 - da) * (1 - saca)], [V.vaso, saca * (1 - da)], [PASA.echa, da]].filter(([, k]) => k > 0.01) }, null], baja: 0.45 * saca, cielo: 0.12 * da, gira: 0.1 * sin(t * 0.4) * (1 - da) - 0.5 * da - 0.15 * rie, ladea: 0.08 * rie, mece: 0.25 * sin(t * 1.1) + 0.3 * rie * sin(t * 5), saluda: 0 };
         }, { suyo: true }],
       },
       saca: servida,
@@ -142,7 +142,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
       }
       if (con !== 'comen') return g;
       const { pescador } = g.estan;
-      return { ...g, estan: { cartero: [-40, 101, 0.3, festeja(0.4)], abuela: [-42.9, 102.3, 0.24, festeja(0.1)], osezna: [-41.4, 105.6, 0.2, festeja(0.3)], musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-27.75, 103.35, -0.3, festeja(0)], osezno: [-26, 106, -0.15, festeja(0.5)], maestra: [-24.5, 101.3, -0.2, festeja(0.2, null, true)], globero: [-21.4, 101.9, -0.35, festeja(0.35)], pescador }, saca: () => [...g.saca(), ...servida()] };
+      return { ...g, estan: { cartero: [-42.2, 100.5, 0.3, festeja(0.4)], abuela: [-39, 99.4, 0.24, festeja(0.1)], osezna: [-41.4, 105.6, 0.2, festeja(0.3)], musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-26.55, 102.05, -0.3, festeja(0)], osezno: [-23.8, 105.4, -0.15, festeja(0.5)], maestra: [-23.4, 100.9, -0.2, festeja(0.2, null, true)], globero: [-20.6, 102, -0.35, festeja(0.35)], pescador }, saca: () => [...g.saca(), ...servida()] };
     },
   };
 }

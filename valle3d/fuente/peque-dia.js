@@ -61,7 +61,7 @@ const enAlto = (k) => [[V.sube, k], [AFUERA, 3.4 * k * (1 - k)]];
 function solo(c) {
   const u = c % 34, busca = entre(1, 2, 9.5, 10.5, u), grita = entre(12, 13.4, 17, 18.4, u), pies = entre(21, 22, 29, 30, u);
   return { sienta: 1, patalea: 0.8 - 0.4 * busca, gira: 0.5 * busca * sin((u - 1) * 0.75) + 0.12 * sin(c * 0.31) * (1 - busca), baja: 0.22 * busca + 0.3 * pies, cielo: 0.12 * grita, ladea: 0.07 * sin(c * 0.7) + 0.08 * pies, mece: 0.25 * sin(c * 0.8) + 0.55 * grita * sin(c * 5.2),
-    manos: [capas([V.reposa, 0.85 * (1 - grita)], ...enAlto(grita * (0.8 + 0.2 * sin(c * 6)))), capas([V.reposa, 0.85 * (1 - busca) * (1 - grita)], [V.asombra, busca], ...enAlto(grita * (0.8 + 0.2 * sin(c * 6 + 1))))] };
+    manos: [capas([V.reposa, 0.85 * (1 - grita)], ...enAlto(grita * (0.8 + 0.2 * sin(c * 6)))), capas([V.reposa, 0.85 * (1 - busca) * (1 - grita)], [V.asombra, busca], [AFUERA, 3.4 * busca * (1 - busca)], ...enAlto(grita * (0.8 + 0.2 * sin(c * 6 + 1))))] };
 }
 /** Dormido: de ladito, con las patitas juntas. */
 const suena = (c) => ({ sienta: 0.2, acuesta: 1, duerme: 1, baja: 0.12 + 0.04 * sin(c * 1.35), mece: 0.04 * sin(c * 1.35), manos: [capas([JUNTAS, 1]), capas([JUNTAS, 1])] });
@@ -69,7 +69,7 @@ const suena = (c) => ({ sienta: 0.2, acuesta: 1, duerme: 1, baja: 0.12 + 0.04 * 
 const ACUESTA = [13, 15.6], FLOJO = 420;
 /** Con ellos arriba: lo mismo que el chiquitín, un compás después. */
 const CON_ELLOS = {
-  cenan: (c, dura) => { const e = bocado(c - 24, dura - 34, 17), h = solo(c * 0.6); return { ...h, baja: 0.14 * e.k, gira: h.gira * (1 - e.k), manos: h.manos.map((_, i) => capas([V.reposa, 0.85 * (1 - e.k)], [A_LA_BOCA, e.k, i])), come: { c: c - 24, dura: dura - 34, n: 17 } }; },
+  cenan: (c) => solo(c * 0.6), // (763) los mira comer: sin su tazón, no se lleva las manos a la boca
   duermen: (c, dura) => { const k = paso(...ACUESTA, c), h = RATOS.cuento.hace.chiquitin(601.5 + c * 0.01, 9e9); return k >= 1 ? suena(c) : { ...h, ...(k > 0 && { ...suena(c), sienta: mezcla(1, 0.2, k), acuesta: k }), duerme: max(k, entre(5, 6, 7.4, 8.4, c), 0.3), vuelca: 0, dura }; },
   despiertan(c, dura) {
     const s = c - (dura - FLOJO);
