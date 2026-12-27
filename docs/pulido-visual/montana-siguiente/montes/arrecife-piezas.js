@@ -40,7 +40,7 @@ function aletaDeMar(m, A, cara = [0, 1, 0]) {
   for (let i = 0; i < 15; i++) for (const l of [-1, 1]) { const t = 0.07 + i * 0.063, e = eje(t), w = W(t), u = 0.66 * l, k = w * 0.24, q = e.q.addScaledVector(e.l, u * w).addScaledVector(e.n, w * 0.4 * Math.sqrt(1 - u * u)), M4 = new T.Matrix4().makeBasis(e.l, e.n, e.d.clone().negate()).setPosition(q), b = new T.SphereGeometry(1, 7, 5); b.scale(k, 0.18, k * 1.15); b.rotateZ(-0.4 * l); b.applyMatrix4(M4); m.pon(b, i % 3 ? '#34497f' : '#f0dca6'); }
 }
 /** La cabeza: baja, casi de frente, con los ojos grandes. Trae una estrella de mar pegada en la frente. */
-const CAB_B = { x: 3, y: 14.4, z: 36.4, ry: -0.2, rx: -0.1, s: 1.12 };
+const CAB_B = { x: 7.6, y: 14.4, z: 36.4, ry: -0.22, rx: -0.1, s: 1.12 };
 function caraB(m) {
   const A = [[0, 0.3, -9, 4.6, 4, 4.6], [0, 0.8, -5.6, 5.7, 5, 5], [0, 1, -2.4, 6.7, 5.7, 5.2], [0, 0.8, 0.8, 6.8, 5.6, 5], [0, 0.2, 3.8, 6, 4.8, 4.5], [0, -0.3, 5.8, 4.7, 3.7, 3.7], [0, -0.7, 7.2, 3.1, 2.4, 2.6], [0, -1, 8, 1.6, 1.3, 1.5], [0, -1.2, 8.3, 0.05, 0.05, 0.05]];
   anillado(m, A, (_x, y, z, _i, s) => (s < -0.3 && y < -1.6 ? PANZA_B : z > 7 ? '#f0d79b' : PIEL_B[1]), { n: 42, e: 0.95 });
@@ -55,7 +55,7 @@ function caraB(m) {
 function estrella(m, c = '#ff7f9c') { for (let i = 0; i < 5; i++) { const a = (i / 5) * ARO; m.tubo([[0, 0.1, 0], [Math.sin(a) * 0.7, 0.16, Math.cos(a) * 0.7], [Math.sin(a) * 1.35, 0.02, Math.cos(a) * 1.35]], (t) => 0.46 * (1 - t * 0.72), c, { n: 7, tramos: 5 }); } m.esfera(0.42, '#ffd9a8', { y: 0.32, sy: 0.4, n: 8 }); }
 function laMarina() {
   const m = new Modelo(); m.detalle = 1;
-  m.tubo([[3, 14.4, 4], [3, 15, 16], [3.2, 14.6, 26], [3.2, 14.4, 33]], (t) => mezcla(9.4, 6, t) * (1 + 0.035 * Math.sin(t * 40)), (_x, y) => (y < 11.4 ? PANZA_B : PIEL_B[0]), { n: 32, tramos: 44 });
+  m.tubo([[3, 14.4, 4], [4, 15, 16], [6.4, 14.6, 26], [7.8, 14.4, 33]], (t) => mezcla(9.4, 6, t) * (1 + 0.035 * Math.sin(t * 40)), (_x, y) => (y < 11.4 ? PANZA_B : PIEL_B[0]), { n: 32, tramos: 44 });
   m.en(CAB_B, () => caraB(m)); aletaDeMar(m, ALETAS[0]); aletaDeMar(m, ALETAS[1], [-0.1, 0.55, 0.84]);
   // Atrás, las dos chicas, que hacen de timón, y la colita.
   for (const l of [-1, 1]) aletaDeMar(m, [[3 + 30 * l, -50, 0.6, 1.8], [3 + 27 * l, -44, 2.4, 4.2], [3 + 21 * l, -36, 5.4, 5], [3 + 14 * l, -26, 8, 5]]);
