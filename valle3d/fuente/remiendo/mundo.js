@@ -66,7 +66,7 @@ export const GATO = {
   estacion: { en: [71.31, 14.28, 27.93, 0.3], baja: [[72.2, 14.28, 26.5], [71.2, 12.05, 24]], via: [] }, // al fondo, donde no llegan las cabinas
   barca: { en: [-0.86, 0.02, 0, 0.25], baja: [[30, 0.27, 98], [26.9, 0.24, 101.6]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], [22.4, 111.3], [25.6, 110.9]], v: 3.2 },
   carrete: { en: DE_PASO.carrete.en, baja: [[10.6, 3.4, 96.7], [11.2, 1.5, 95.8]], via: [] }, // (686) el de arriba del telar, mientras los tres lo buscan
-  cabana: { en: [25.4, 29.2, 6.05, 0.08], baja: [[24.9, 28.5, 4.5], [24.9, 26, 2.5]], via: [] }, // (692) encima de la hebilla; se va por detrás del cinturón
+  cabana: { en: [25.4, 29.2, 6.05, 0.08], baja: [[24.7, 28.5, 4.9]], via: [[22.4, 4.4], [20.6, 3.7], [19.1, 2.9], [17.7, 1.8], [16.4, 0.7], [14.6, 0.2]], llano: 28.5, v: 3 }, // (692) encima de la hebilla; se va por arriba del cinturón y dobla detrás de la mano
 };
 export { ALMENDRO, enCampo } from '../mundo.js';
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;

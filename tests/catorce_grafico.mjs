@@ -84,7 +84,7 @@ try{
   }
   // Un día ausente en cada periodo conserva la escala temporal, separa
   // los dos trazos y las áreas sombreadas y mantiene la fecha del extremo.
-  const huecos=await pagina(b,s.url,{width:390,height:844,muestra:true,dia:hoy,efectos:'ninguno',tema:'oscuro'});
+  const huecos=await pagina(b,s.url,{diaReal:true,width:390,height:844,muestra:true,dia:hoy,efectos:'ninguno',tema:'oscuro'});
   const p=huecos.p;
   p.setDefaultTimeout(40000);
   try{

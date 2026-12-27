@@ -31,7 +31,7 @@ Lote 21, PR D2. El tercer mapa ya se escoge en «Tu cuenta» → Apariencia, con
 | La orilla | Algunos letreros quedaban delante de una cara | Los letreros se corrieron. En el mirador, los dos están de frente y separados |
 | La plaza, con la visita del rey | Los globos salían cortados | El globero y la maestra cambian de sitio |
 | Los animales del prado, en los tres mapas | No salían en las fotos ni con el movimiento reducido; y, si cambiaba la hora, se quedaba el de antes | Salen, y cada uno a su hora (`visitas.js`). Las fotos del valle y el reino no se repitieron |
-| El gato escondido, el día de «la primera puerta» | Estaba a la orilla de la calle, donde nada decía qué lugar era | Encima del taller de costura, que es el campamento de 100k. Se ve desde la portada, su pista habla de los carretes (`gato.js: DE_MAPA`) y se va por detrás del cinturón |
+| El gato escondido, el día de «la primera puerta» | Estaba a la orilla de la calle, donde nada decía qué lugar era | Encima del taller de costura, que es el campamento de 100k. Se ve desde la portada, su pista habla de los carretes (`gato.js: DE_MAPA`) y se va caminando por arriba del cinturón, hasta perderse detrás del camino. El largo de un paseo con `llano` se mide ahora a esa altura y no por el suelo de abajo (`andanzas.js`): sin eso iba nueve veces más despacio |
 | Víspera y día de Reyes | El perro salía pegado al tercer rey | En este mapa no sale en esas dos fotos. En los otros dos sigue |
 | El hilo, después de una fiesta | Al cambiar de fecha en la misma página, guardaba el color de la fiesta | Vuelve al suyo (`engalana.js`) |
 | El portón de la entrada | Las hojas eran las del valle | Verdes, azules y moradas, con su costura (`porton.js`) |
