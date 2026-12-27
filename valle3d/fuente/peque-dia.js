@@ -14,7 +14,7 @@ export const TALLA = { arriba: 3.92, abajo: 2.05 };
 /** Cuánto después que ellos hace las cosas. */
 const COMPAS = 1.3;
 const CASA = SILLA.peque.casa, SALE = [...GRADAS].reverse();
-/** (764) Lo que pone la cena (peluche-cena.js): qué hace él mientras cenan; su cuerpo, para que le llegue el tazón a las patitas; y `amigo`, cuánto voltea a ver a Puppy cuando llega de noche o se va, y cuánto le dice adiós. */
+/** (764) Lo que pone la cena (peluche-cena.js): qué hace él mientras cenan; su cuerpo, para que le llegue el tazón a las patitas; y `amigo`, cuánto voltea a ver a quien le toca (Puppy, que llega o se va; uno de sus hermanos, que se asoma), cuánto le saluda y hacia dónde queda. */
 export const EN_LA_CENA = { hace: null, oso: null, amigo: null };
 /** De las casas a su banquito va detrás de Puppy, por donde él. */
 const DETRAS_DE_EL = 1.75, VEL = 1.5;
@@ -87,8 +87,8 @@ function mientras(g, s) {
   if (!g?.rato || g.talla !== 'arriba' || g.clase !== 'quieto') return solo(s);
   const c = min(s - g.c0, g.dura), como = CON_ELLOS[g.rato];
   if (como) return como(c, g.dura);
-  const h = RATOS[g.rato].hace.chiquitin(max(0, c - COMPAS), g.dura), porFuera = (m) => { const w = m?.capas?.reduce((n, [q, k]) => (q === V.sube ? max(n, k) : n), 0); return w ? { capas: [...m.capas, [AFUERA, 3.4 * w * (1 - w)]] } : m; };
-  return { ...h, manos: h.manos?.map(porFuera), sienta: 1, prepara: 0, brinca: 0, rumbo: 0 };
+  const { chiquitin } = RATOS[g.rato].hace, h = chiquitin(max(0, c - COMPAS), g.dura), saluda = ((h.saluda ?? 0) + (chiquitin(max(0, c - COMPAS - 0.4), g.dura).saluda ?? 0)) / 2, porFuera = (m) => { const w = m?.capas?.reduce((n, [q, k]) => (q === V.sube ? max(n, k) : n), 0); return w ? { capas: [...m.capas, [AFUERA, 3.4 * w * (1 - w)]] } : m; };
+  return { ...h, saluda, manos: h.manos?.map(porFuera), sienta: 1, prepara: 0, brinca: 0, rumbo: 0 };
 }
 /** De lo que hacía a lo que hace, sin saltos. `hace`: lo de Puppy, si es él (peluche-noche.js). */
 export function arriba(plan, s, hace = mientras) {
@@ -116,10 +116,10 @@ export function donde(p, plan, s, dentro) {
   if (g.clase === 'quieto') {
     const u = s - g.t0, q = g.t1 - s, k = min(g.t0 > 0 ? paso(0.15, 1.15, u) : 1, paso(0.15, 1.15, q)), h = g.en === 'mesa' ? enLaMesa(p.L, s - g.c0, g.dura) : arriba(plan, s), w = (h.sienta ?? 1) * k;
     for (const n of NUMEROS) if (h[n]) H[n] = h[n] * k;
-    const [ve, adios] = (g.en !== 'mesa' && EN_LA_CENA.amigo?.(s)) || [0, 0];
-    if (ve > 0) { H.gira = mezcla(H.gira ?? 0, 0.85, ve); H.cielo = mezcla(H.cielo ?? 0, 0.12, ve); H.duerme = (H.duerme ?? 0) * (1 - ve); H.mece = (H.mece ?? 0) + 0.5 * ve * sin(s * 6.6); H.saluda = max(H.saluda ?? 0, adios); }
+    const [ve, adios, lado] = (g.en !== 'mesa' && EN_LA_CENA.amigo?.(s, plan)) || [0];
+    if (ve > 0) { H.gira = mezcla(H.gira ?? 0, lado, ve); H.cielo = mezcla(H.cielo ?? 0, 0.22, ve); H.duerme = (H.duerme ?? 0) * (1 - ve); H.mece = (H.mece ?? 0) + 0.5 * ve * sin(s * 6.6); H.saluda = max(H.saluda ?? 0, adios); }
     H.sienta = w; H.prepara = 0.6 * (entre(0, 0.15, 0.2, 0.5, u) * (g.t0 > 0 ? 1 : 0) + entre(0, 0.15, 0.2, 0.5, q));
-    H.manos = (h.manos ?? [null, null]).map((m) => m && { capas: m.capas.map(([a, n]) => [a, n * k]) });
+    H.manos = (h.manos ?? [null, null]).map((m) => m && { capas: m.capas.map(([a, n]) => [a, n * k * (a === V.reposa ? 1 : 1 - ve)]) }); // si voltea a ver a alguien, primero baja las manos
     if (g.en === 'mesa') return { p: alBanco('peque', k, L), L, H, g, come: yaServido(p.L, s - g.c0) && { c: s - g.c0 + RITMO[1], dura: g.dura + RITMO[1], n: RITMO[0] } };
     const e = h.acuesta ?? 0, rz = -(PI / 2 - 0.2) * e, p1 = seSienta('peque', k, L, e, w);
     p1[1] -= 0.215 * L * sin(rz);

@@ -1,5 +1,7 @@
 # 731 · La cena de los tres hermanos
 
+> **Desde el [764](764-la-cumbre-para-cinco.md)** cenan cinco: Puppy sirve de pie, baja al tablado y come con el más chico. La tabla y las fotos de aquí son de cuando eran cuatro; sigue valiendo lo demás.
+
 Todos los días de **18:50 a 19:20**, antes del cuento, Puppy les sube la cena a los tres osos de la cumbre. Los que no, en el [734](734-cuando-sale-puppy.md).
 
 ![La cena en el valle](../pulido-visual/el-peluche/cena.webp)

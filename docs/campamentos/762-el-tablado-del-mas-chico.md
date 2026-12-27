@@ -1,5 +1,7 @@
 # 762 · El tablado del más chico
 
+> Desde el [764](764-la-cumbre-para-cinco.md) lo comparte con Puppy, de noche y a la hora de la cena.
+
 Lote 28. El dueño, el 27 dic 2026: «hay un nuevo hermano pero los espacios donde se sientan estan muy chiquitos».
 
 La manta de la cumbre estaba llena con tres. El más chico tiene ahora su lugar delante: un tablado de madera, metro y medio más abajo, con sus dos gradas, sus postes y su mecate. Como queda más abajo, no le tapa la cara a nadie.

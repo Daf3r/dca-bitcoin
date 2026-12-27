@@ -16,8 +16,8 @@ export const CAMBIOS = [
     items: [
       'Llegó un hermano a la cumbre: el más chico. Tiene su propio tablado, delante de los otros tres, y copia todo lo que hacen.',
       'A las 12:20 almuerzan juntos en la plaza. Puppy les sirve las pupusas y se sienta a comer con ellos.',
+      'De noche, Puppy cena al lado del más chico, oye el cuento y se queda a dormir en la cumbre.',
       'Los hermanos estrenan ropa: el guía, su overol con tirantes y una florecita; el de la camisita, un camisón celeste.',
-      'Está en los tres mapas.',
     ],
   },
   {
