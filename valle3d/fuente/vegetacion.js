@@ -288,10 +288,10 @@ export function vegetacion(franjas = 1) {
   cafe.splice(0, cafe.length, ...cafe.filter(([x, , z, s]) => !enEstacion(x, z, 0.7 * s)));
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
   const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = hojasMate({ seco: 0.34 }), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
-  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), nor, mag)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), cual = mag.findIndex(([x, , z]) => Math.hypot(x - suyo.x, z - suyo.z) < 0.5), entero = new T.Matrix4();
-  if (cual >= 0) magueyes.getMatrixAt(cual, entero);
-  /** (683) En la tele, el maguey que queda justo detrás de quien cuelga la carta no se planta: le asomaba por encima de la gorra. */
-  G.userData.sinMaguey = (si) => { if (cual >= 0) { magueyes.setMatrixAt(cual, si ? M.makeScale(0, 0, 0) : entero); magueyes.instanceMatrix.needsUpdate = true; } };
+  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), nor, mag)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), alFrente = [40, 8, -120].map((px, i) => enPlano(px, [856, 838, 850][i], 0.3)), cuales = [[suyo], alFrente].map((l) => mag.flatMap(([x, , z], i) => (l.some((q) => Math.hypot(x - q.x, z - q.z) < 0.5) ? [i] : []))), enteros = mag.map((_, i) => { const m = new T.Matrix4(); magueyes.getMatrixAt(i, m); return m; }), chico = new T.Matrix4();
+  /** (683, 711) En la tele no se ven, del todo o en parte (de 0 a 1), el maguey que queda justo detrás de quien cuelga la carta, que le asomaba por encima de la gorra, ni los del frente de la plaza, si
+   * por ahí vienen los Reyes. */
+  G.userData.sinMagueyes = (...cuanto) => { cuales.forEach((l, j) => { for (const i of l) magueyes.setMatrixAt(i, chico.copy(enteros[i]).scale(V.setScalar(1 - cuanto[j]))); }); magueyes.instanceMatrix.needsUpdate = true; };
   G.add(...menudo, enFranjas(junta(siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca)), franjas), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
   const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
   G.add(h, f, arbol, suelo);

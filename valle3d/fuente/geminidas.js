@@ -178,8 +178,8 @@ export function mirador(osos) {
   return {
     grupo: G,
     get abajo() { return u.some((v) => v > 0); },
-    /** El centro de la manta, para la cámara. */
-    get sitio() { return [x0, z0, talla, gira]; },
+    /** (711) El centro de la manta, para la cámara, con la pantalla así de `alto`. No es donde está ahora: al girar el teléfono la cámara se acomoda antes que la manta. */
+    sitio: (alto) => (alto ? CIELO.alto : CIELO.ancho),
     /** `si`: esta noche y a esta hora toca; `s`: los segundos de la hora; `yo`: los metros de camino de «Tú»; `alto`: en vertical; `va`: en una foto, por dónde van. */
     mueve(t, dt, si, { s, yo, alto, deUna, va: foto = 1 }) {
       son = s;
