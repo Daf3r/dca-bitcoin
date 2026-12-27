@@ -12,7 +12,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(resolve(carpeta), { recursive: true });
   const p = [-24, null, 107], l = (pide.length ? pide : Object.keys(HACEN)).flatMap((quien) => Array.from({ length: 10 }, (_, i) => {
     const [de, dura] = HACEN[quien], paso = process.env.PASO ? Number(process.env.PASO) : dura / 9;
-    return { nombre: `${quien}-${i}`, an: 300, al: 340, dia: {}, foto: { t: 5, horas: ['dia'], altitud: 1, sinBichos: true, p: [p[0], 2.6, p[2] + 9], o: [p[0], 1.75, p[2]], fov: 25, cerca: 1, reparto: { sin: 'todos', osos: [{ quien, p, ry: Number(process.env.RY ?? 0.35), alto: quien === 'papalote' ? 2.5 : 3.3, fase: 0, t: de + i * paso }] } } };
+    return { nombre: `${quien}-${i}`, an: 300, al: 340, dia: {}, foto: { t: 5, horas: ['dia'], altitud: 1, sinBichos: true, p: [p[0], 2.6, p[2] + 9], o: [p[0], 2, p[2]], fov: 31, cerca: 1, reparto: { sin: 'todos', osos: [{ quien, p, ry: Number(process.env.RY ?? 0.35), alto: quien === 'papalote' ? 2.5 : 3.3, fase: 0, t: de + i * paso }] } } };
   }));
   await writeFile(join(carpeta, 'tomas.json'), JSON.stringify(l));
   const h = spawn(process.execPath, [join(aqui, 'bocetos.mjs'), 'postales', 'm-pinares-b', join(carpeta, 'tomas.json'), carpeta], { stdio: 'inherit' });

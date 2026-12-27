@@ -12,7 +12,7 @@
     },
     porteador(t, k) { // descansa la carga en el bastón y se seca la frente
       const [g, u] = cada(t, 13, 4, 3.8, 0.75);
-      lleva(zurdo, g * k, -25 + 4 * sin(u * 2.1), 80.5, 27 + 2.6 * sin(u * 2.1), zurdo.baja, { arco: 12, polo: [-46, 46, 10] });
+      lleva(zurdo, g * k, -35.5 + 1.6 * sin(u * 2.1), 83.5 + 2.4 * cos(u * 2.1), 19, zurdo.baja, { arco: 12, polo: [-46, 46, 10] });
       return [0.06 * g * k, -0.1 * g * k, 0.07 * g * k];
     },
     puentera(t, k) { // le da dos jalones a la soga, para saber si aguanta, y luego mira los puentes con la patita de visera

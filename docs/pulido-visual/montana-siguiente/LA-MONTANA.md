@@ -13,7 +13,7 @@
 | El volcán | Aprobado | `m-volcan-p` | `6788d450` | [§15](#15-el-volcán-y-el-pueblo-cafetalero) |
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
 | La ola | **Cerrada, a la espera del visto bueno del dueño.** El mundo completo: pueblo, gente, animales, once sitios, seis paradas y dos hitos, tres campamentos, quince fiestas, los tres hermanos y su «Tú» | `m-ola-p` (con hermanos, `h-ola`) | `7bc42cbd` y lo que sigue | [§20](#20-la-ola) |
-| Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Hecha la portada de su mundo; siguen la gente, las paradas, los sitios y las fiestas | `m-pinares-b` | en curso | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
+| Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Hechos la portada, su gente, su día y su «Tú»; faltan las paradas, los sitios y las fiestas | `m-pinares-b` | en curso | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
 1. **Abrir esta rama** (`claude/bocetos-montana-siguiente`) **sin traerle `main`**. Cada vestido son parches de texto sobre `valle3d/fuente` tal como estaba el 25 de diciembre (`69fc506e`); con otra fuente dejan de encajar y el armado se detiene diciendo cuál no encontró.
@@ -2332,7 +2332,50 @@ Día, noche, teléfono y dentro de la app: `pagina/img/pinares-mundo-{dia,noche,
 
 Sin magueyes ni palmeras: helechos grandes y pinos torcidos. **Pesa** 242 llamadas y 3.41 M de día, 247 y 3.25 M de noche, 206 y 2.97 M en el teléfono; baja 30.8 KB más que la de hoy. Para que quepa se aligeró lo que de lejos no se nota: quienes van en la cabina (128 mil triángulos entre los tres), el viaducto, el faro, la playa y la montaña del fondo; y las losas del camino ya no hacen sombra.
 
-**Lo que todavía es de hoy** y va en la parte 2: la milpa tapa el pie de la escalera y el huerto cae sobre el camino. Los vecinos llevan la ropa de siempre.
+La milpa y el huerto ya tienen su sitio: 21.2.
+
+### 21.2 Su gente, su día y su «Tú» (parte 2, hecha)
+Láminas en `pagina/img/`: `pinares-gente-2.webp` (los diez, con su gesto), `pinares-dia.webp` (doce ratos del día), `pinares-tu.webp` («Tú», los animales y el mueble de música) y las portadas `pinares-mundo-{dia,noche,tel,app}.webp`, repetidas.
+
+**Los seis puntos del lote 7**
+
+| Punto | Cómo quedó | Archivo |
+|---|---|---|
+| La cascada nacía en el aire | Sale de un labio de piedra, cae pegada a la pared del fondo y se pierde en la niebla. De noche baja de tono | `garganta-piezas.js` |
+| El agua de las terrazas parecía tubos | Estanques de verdad, más anchos hacia el fondo, con el cielo reflejado y sus brotes | `pinares-bancales.js`, `pinares-arroz.js` |
+| Las caras en el teléfono | El farol se corrió, y nadie se tapa junto a la fuente. `pinares-dia.mjs` lo revisa desde el monitor y desde el teléfono en los trece ratos | `farol-aparte.mjs`, `pinares-dia.mjs` |
+| Los techos, todos morados | Pizarra, índigo y musgo viejo, repartidos | `pinares-techo.js`: `TONOS_P` |
+| «Tú» iba de azul en la portada y de amarillo en la app | No era el clima: la app le pone la ropa de la última parada, y la foto, la de fábrica. Ahora lleva la suya en los dos lados | `tu-pinares.js` |
+| La milpa y el huerto | La milpa es arroz, en los estanques; el huerto, la terraza de más abajo, con cerca de caña | `pinares-mundo.mjs` |
+
+**El arroz por el año**, con las fechas de la milpa de hoy: en mayo se siembra, en julio está alto y verde, a mediados de agosto se dora, en noviembre se corta y quedan las gavillas, y de diciembre a abril hay agua quieta con rebrotes.
+
+**Los diez**, cada uno con su gesto (`pinares-gente.js`, `pinares-gente-2.js`, `pinares-oficios.js`): quien hace faroles, quien junta piñones, quien sube la carga, quien cuida los puentes, quien siembra arroz, quien sirve el té, quien hace papel, quien trabaja la madera, quien toca el tambor y el chiquitín del papalote. Los nueve vecinos de siempre siguen con su oficio, vestidos de aquí (`pinares-vecinos.js`): la panadera lleva panes al vapor, el globero globos de papel y el músico un laúd cuadrado de tres cuerdas.
+
+**El día** (`node pinares-dia.mjs <carpeta>`): trece ratos con ocho en la plaza, tres de ellos de los diez; se turnan, no se suman. Las cosas de cada rato, en `pinares-cosas.js`.
+
+**«Tú»** sube a encender la torre: chaqueta azul acolchada con puntadas, faja roja, sombrero bajo de laca, polainas de paja y una caña doblada de la que cuelga un farol, que de noche alumbra. Al llegar de una compra alza la caña; parado, mira arriba y hace señas. Usa lo común de `docs/pulido-visual/tu-por-mapa`.
+
+**Sus animales** (`pinares-animales.js`): la grulla de los estanques y el tejoncito, que toma el lugar del garrobo y del cusuco. Las ranas, los venados, las gallinas y lo demás también viven en un pinar y se quedan. **El mueble de música** (`pinares-musica.js`) está en el sitio de la rockola y hace lo mismo.
+
+**Lo que se recortó para que quepa**
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Quienes van en la cabina del teleférico | 128 mil triángulos entre los tres | A la mitad de detalle (`estatuaLigera(tono, 0.5)`). Vale para los tres mapas de la app |
+| El viaducto y la playa | Detalle entero | 0.5 y 0.55 |
+| El faro | Detalle entero | 0.6 |
+| El plano de la lejanía | 190 × 118 tramos | 126 × 78 |
+| Las losas del camino | Hacían sombra | Ya no |
+
+**Pesa** 261 llamadas y **3.71 M** de día, 267 y 3.39 M de noche, 223 y 3.24 M en el teléfono; baja 59.5 KB más que la de hoy. Abre en la app a 1920 de día y a 390 de noche.
+
+**Para el lote**
+- De día pasa 0.11 M del tope de 3.6 M, sin contar fiestas ni paradas. En la parte 1 eran 3.41: lo que subió es la gente nueva, las cosas de cada rato y los estanques.
+- Los turnos de los diez no están conectados al reloj de la app: ahí todavía se ven los vecinos de siempre, ya vestidos.
+- Medir los cruces entre escenas y el movimiento cuadro por cuadro. En la parte 1 se cruzaban dos: en (24, 90) y en (−14, 98).
+- La grulla no tiene ruta: está puesta a mano en dos estanques. El escondite del gato y el suelo de los pájaros en la milpa siguen donde estaba la de antes.
+- **Falta por diseñar**: las seis paradas, los dos hitos con sus recuerdos, lo que enciende cada campamento, los once sitios, las fiestas y los tres hermanos en este mapa.
 
 La idea de las dos: un pueblo que vive colgado de la peña. Abajo, el bosque; arriba, roca a plomo, pinos viejos torcidos por el viento y casas de tablas sobre puntales, unidas por puentes y gradas.
 

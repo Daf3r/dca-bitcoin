@@ -1,6 +1,7 @@
 // (Boceto 56) Los pinares: su suelo, su plaza, sus casas y su escuela. «Cada valle debe tener su propia ilustración»: aquí se cambia lo que en `m-pinares-b` seguía siendo del valle de siempre. Lo llama pinares.mjs.
 const LIGERA = (t) => `${t}\nexport function estatuaLigera(quien, k = 0.26) { const d = calidad.detalle, de = moldes.get(quien); calidad.detalle = k; moldes.delete(quien); const r = estatua(quien); calidad.detalle = d; de ? moldes.set(quien, de) : moldes.delete(quien); return r; }`;
 import { FAROL_APARTE } from './farol-aparte.mjs';
+import { conTuDe } from './tu-en-mapa.mjs';
 export function mundoDePinares(mas, { lee, pares, cambia, V }) {
   const quita = (t, de, hasta) => { const i = t.indexOf(de); if (i < 0) throw new Error(`no encuentro ${de}`); const j = t.indexOf(hasta, i); if (j < 0) throw new Error(`no encuentro el final de ${de}`); return t.slice(0, i) + t.slice(j + hasta.length); };
   mas('m-pinares-b', {
@@ -123,5 +124,20 @@ function velo() {
     if (mono) mono.visible = true;${t.slice(j + "    if (mono) mono.visible = cual !== 'rastrojo';".length)}`.replace('function siembra(cual, brote) {', 'function siembra(cual, brote) {'); },
       (t) => `${t}\n${lee('pinares-arroz')}`],
   });
+  // El mueble de música, en el sitio de la rockola; y sus animales: la grulla de los estanques, y el tejoncito en lugar del garrobo y del cusuco. Lo demás (gallinas, ranas, venados, conejos, ardillas) también vive en un pinar.
+  mas('m-pinares-b', {
+    'rockola.js': [(t) => { const i = t.indexOf('function mueble() {'), j = t.indexOf('\n}\n', i) + 3; if (i < 0) throw new Error('no encuentro el mueble'); return `${t.slice(0, i)}${lee('pinares-musica')}${t.slice(j)}`; }, pares([['vQ = position.xy - vec2(0., 1.98)', 'vQ = position.xy - vec2(0., 1.42)']]),
+      // En la luna de papel gira una flor recortada, en sombra, con la luz por detrás.
+      (t) => { const i = t.indexOf('        float r = length(vQ), a = atan(vQ.y, vQ.x);'), j = t.indexOf('      } else {', i); if (i < 0 || j < 0) throw new Error('no encuentro el disco'); return `${t.slice(0, i)}        float r = length(vQ), a = atan(vQ.y, vQ.x) + uGira*.6, h = .30 + .045*sin(a*3.) + .03*sin(a*7. + 1.), q = .22 + .05*sin(a*5. + 2.);
+        c = mix(vec3(1.,.90,.66), vec3(1.,.70,.32), smoothstep(0., .5, r))*(.86 + .22*uSuena + .20*noche);
+        c = mix(c, vec3(.80,.42,.24), smoothstep(h - .006, h + .006, r)*.62); c = mix(c, vec3(.36,.17,.15), smoothstep(h + .07, h + .082, r + .05*sin(a*11.)));
+        c = mix(c, vec3(.85,.24,.14), smoothstep(.105, .098, r));
+${t.slice(j)}`; }],
+    'animales.js': [["const HACER = {", `${lee('pinares-animales')}\nconst HACER = {\n  grulla: grullaDeAqui, tejon: tejonDeAqui,`],
+      [/ {2}cusuco\(\{ obj, pieza \}\) \{/, '  cusuco: tejonDeAqui,\n  cusucoDeTierra({ obj, pieza }) {'], [/ {2}garrobo\(\{ obj, pieza \}\) \{/, '  garrobo: tejonDeAqui,\n  garroboDeTierra({ obj, pieza }) {']],
+    'rutas.js': [['corre = (...via) => ({ anda: via, v: 3.2 })', 'corre = (...via) => ({ anda: via, v: 2.2 })'], ["[['garrobo', 2.6]]", "[['garrobo', 2.2]]"], ["[['cusuco', 2.9]]", "[['cusuco', 2.3]]"]],
+  });
   mas('m-pinares-b', FAROL_APARTE);
+  // «Tú», vestido de los pinares (montes/tu-pinares.js), con lo común de docs/pulido-visual/tu-por-mapa.
+  V['m-pinares-b'] = conTuDe(V['m-pinares-b'], { id: 'pinares', Nombre: 'Pinares', texto: lee('tu-pinares') });
 }
