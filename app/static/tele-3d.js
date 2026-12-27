@@ -1,7 +1,7 @@
 // (495) El modo TV con el valle en 3D: el vuelo de la compra (681) y el paseo de la cámara, que cada poco va a
 // ver un lugar y vuelve. Lejos de la portada se quedan el saldo, la hora y el precio, y un cartel cuenta qué se mira. Lo pide paisaje-3d.js.
 import { $, R, vozLibro } from './estado.js';
-import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
+import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
 import { cartelConCine } from './cine-del-valle.js';
 import { cartelDePlaya } from './playa-3d.js';
 import { planoSiguiente } from './director-camara.js';
@@ -18,6 +18,7 @@ const CARTELES = {
   tu: () => [vozLibro() ? 'Aquí vamos' : 'Aquí vas', `${entero(R.sats)} sats en el camino.`],
   cumbre: () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.'],
   milpa: cartelDeMilpa,
+  escuela: cartelDeEscuela, // (710) la cámara iba y no decía a dónde
   orilla: cartelDeOrilla,
   playa: () => cartelDePlaya(valle.momento),
   tren: () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.'],
@@ -43,6 +44,7 @@ export const tapada = () => raiz.hasAttribute('data-tv') && (raiz.dataset.tvDuer
 function cuenta() {
   const [titulo, linea] = lugar === 'plaza' ? cartelConCine(valle) : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento).map((l) => l.replace(/ y, si tocas el agua.*/, '.')) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : CARTELES[lugar]?.() ?? ['', ''];
   dicho = valle.momento;
+  cartel.dataset.lugar = lugar;
   const caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   h.textContent = titulo;
   p.textContent = linea;

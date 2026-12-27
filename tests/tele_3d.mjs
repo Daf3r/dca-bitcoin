@@ -25,6 +25,12 @@ const MAL = () => {
   if (!document.querySelector('#tv-turno > :last-child')?.textContent) mal.push('la tabla está en blanco');
   return mal;
 };
+/** (710) Los dibujos que lleva detrás el saldo a cada hora. La regla del letrero de noche pisaba también la placa del paseo, y salía un letrero entero flotando en el cielo. */
+const DETRAS = () => {
+  const raiz = document.documentElement, de = raiz.dataset.cielo, l = ['dia', 'atardecer', 'noche'].map((c) => { raiz.dataset.cielo = c; return getComputedStyle(document.querySelector('.escena > .saldo'), '::before').backgroundImage.match(/[\w-]+\.webp/)?.[0] ?? ''; });
+  raiz.dataset.cielo = de;
+  return l;
+};
 /** (649) Cuántas veces pinta el valle en cada cuadro de la pantalla: `window.__veces`, una cuenta por cuadro. */
 const CUENTA = () => {
   const pide = window.requestAnimationFrame.bind(window); let cuadro = -1;
@@ -41,6 +47,7 @@ try {
     p.setDefaultTimeout(120000);
     if (!pinta) for (const f of [sinTarjeta, appSinTarjeta]) await p.addInitScript(f);
     await p.addInitScript(CUENTA);
+    await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;') }); });
     await abrir('/#tv');
     await p.waitForSelector('html[data-tv][data-tresd]', { state: 'attached' });
     await prestado(p);
@@ -58,15 +65,22 @@ try {
       await p.evaluate(() => window.__tele.ir('plaza', 0.01));
       await p.waitForSelector('#tv-cartel h2');
       await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 1 && +getComputedStyle(document.querySelector('#tv-turno')).opacity === 0 && +getComputedStyle(document.querySelector('.saldo'), '::before').opacity === 1);
-      const [saldo, cartel] = await p.evaluate(() => ['#tv-fija', '#tv-cartel'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.top, r.bottom]; }));
-      assert.ok(cartel[0] >= saldo[1], 'el cartel va debajo de la hora y el precio');
+      assert.deepEqual(await p.evaluate(DETRAS), ['', '', ''], 'en el paseo, detrás del saldo va su placa y ningún letrero');
+      // (710) El cartel, abajo: en medio de la izquierda le tapaba la cara a media plaza. Y dentro de lo que ninguna tele recorta.
+      const [saldo, cartel] = await p.evaluate(() => ['#tv-fija', '#tv-cartel > div'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.top / innerHeight, r.bottom / innerHeight]; }));
+      assert.ok(saldo[1] < 0.35 && cartel[0] > 0.65 && cartel[1] <= 0.951, `la placa arriba y el cartel abajo (${saldo}, ${cartel})`);
       await p.evaluate(() => window.__tele.ir('portada', 0.01));
       await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea') && !document.querySelector('#tv-cartel').childElementCount);
       await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 0);
       assert.deepEqual(await p.evaluate(MAL), [], 'al volver, todo está en su sitio');
-      // Fuera de la tele, el valle recupera su cámara.
-      await p.evaluate(() => { location.hash = ''; });
-      await p.waitForFunction(() => !document.querySelector('#tv-cartel'));
+      // Fuera de la tele, el valle recupera su cámara. (710) Va de un encuadre al otro: no cambia de golpe.
+      const [de, sale] = await p.evaluate(() => new Promise((ya) => {
+        const cima = () => /** @type {any} */ (window).__valle.proyecta('bcima')[0], antes = cima(), mira = () => (document.querySelector('#tv-cartel') ? requestAnimationFrame(mira) : ya([antes, cima()]));
+        location.hash = '';
+        mira();
+      }));
+      assert.ok(Math.abs(sale - de) < 15, `al salir de la tele la cumbre no brinca (de ${de} a ${sale})`);
+      await p.waitForFunction((x) => /** @type {any} */ (window).__valle.proyecta('bcima')[0] - x > 20, de);
       assert.deepEqual(await p.evaluate(() => [window.__tele.letrero, window.__tele.compra, document.documentElement.hasAttribute('data-tv-datos')]), [null, null, false]);
     }
     // (649) Una sola vez por cuadro: quedaban dos bucles y la tele, que pasa horas encendida, trabajaba el doble.
@@ -80,6 +94,7 @@ try {
   await abrir('/#tv');
   await p.waitForSelector('html[data-tv-datos="foto"] #tv-turno > *');
   assert.equal(await p.locator('#tv-cartel').count(), 0);
+  assert.deepEqual(await p.evaluate(DETRAS), ['letrero-dia.webp', 'letrero-noche.webp', 'letrero-noche.webp'], 'sin 3D, el letrero es su foto: la de día y la de noche');
   const r = await sinTapar(p, true);
   assert.deepEqual([r.fallos, r.vistas], [[], ['saldo', 'fija', 'turno']], r.txt);
   await cerrar();

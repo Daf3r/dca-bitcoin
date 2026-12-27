@@ -3,11 +3,17 @@
 import { carteroTele } from './cartero-tele.js';
 import { letreroTele } from './letrero-tele.js';
 import { U } from './materiales.js';
+import { TELE } from './mundo.js';
 import { mezcla } from './util.js';
 import { DE_PIE, haciaTu } from './vuelo-tele.js';
 
 /** Cuánto baja la mirada de la portada, en partes del alto de la pantalla: el letrero acaba así por encima del 5 % que recortan muchas teles. */
 const BAJA = 82 / 1080, FRENTE = 0.26;
+/** (710) El paseo se mira de más lejos que el Modo ambiental, que tiene la pantalla para él solo: aquí la placa del saldo va arriba y el cartel abajo, los dos a la izquierda, y quien
+ * importa queda en medio o al otro lado. [cuántas veces más abarca, metros que sube la mirada, metros que va a la derecha]; cada mapa corre las suyas (mundo.js: `TELE`). @type {Record<string, number[]>} */
+const PASEO = { plaza: [1.18, 0.5, 0], cumbre: [1.18, 0, 0], tu: [1.18, 0, 0], laguna: [1.18, 0, 0], milpa: [1.18, 0, 0], escuela: [1.35, -0.4, -4.5], playa: [1.18, 0, 0], tren: [1.18, 0, 0], estrellas: [1.18, 0.6, -5] };
+/** Los ratos de la plaza que se miran desde otro sitio y piden otra cosa: al que se mide lo acompaña la abuela, a la izquierda; y la pantalla del cine empieza donde acaba la placa. @type {Record<string, number[]>} */
+const RATO = { mide: [1.35, 0, -3.2], cine: [1.18, -0.8, -2] }, IGUAL = [1, 0, 0];
 
 /** @param {{ e: any, sinEspejo: (...l: any[]) => void, osos: any, vecinas: number[][], hermanos: (s: number) => number[][], plaza: any, cosas: () => number[][], gorro: () => number, globo: () => any[] }} valle `vecinas`: las caras de quienes viven quietos en la montaña; `hermanos`: las de los tres, con «Tú» en ese metro (tres.js: `caras`); `plaza`: lo que el cartero mira para no toparse con nada (cartero-tele.js); `cosas`: los letreros del camino, que cambian con cada libro; `gorro`: lo que mide «Tú»; `globo`: dónde estará en cada uno de los segundos que siguen, si anda en el aire
  * con lo que hoy lleva en la cabeza */
@@ -19,6 +25,10 @@ export function enLaTele({ e, sinEspejo, osos, vecinas, hermanos, plaza, cosas, 
     meta: undefined,
     /** Cuánto baja la mirada. */
     get baja() { return si ? BAJA : 0; },
+    /** (710) Lo menos que abarca la portada. */
+    get alto() { return si ? TELE.alto : 0; },
+    /** (710) Cómo se abre la vista `k` en el paseo, en el rato `m`. De pie, como en todas partes: el cartel va arriba. */
+    abre: (k, m, as) => (!si || as < 1.2 ? IGUAL : (k === 'plaza' && RATO[m]) || TELE.paseo[k] || PASEO[k] || IGUAL),
     /** Hacia dónde se queda mirando «Tú»: a la plaza o, cuando la cámara viene a verlo, a ella. */
     get frente() { return frente; },
     get letrero() { return letrero; },
