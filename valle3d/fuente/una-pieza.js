@@ -8,10 +8,12 @@ import { sombraLigera } from './util.js';
 
 /** Lo que tiene más triángulos que esto va aparte: suele estar quieto, y lo quieto tiene su sombra guardada (sombras.js). */
 const GRANDE = 12000;
-/** De lo que ya lleva huesos solo se juntan las prendas sueltas (el gorro de Navidad, un moño): los osos, cada uno por su cuenta, con su detalle. */
+/** De lo que ya lleva huesos solo se juntan las prendas sueltas (el gorro de Navidad, un moño), con su contorno: los osos, cada uno por su cuenta, con su detalle. */
 const PRENDA = 5000;
 /** Cada cuántos cuadros se mira si hay piezas nuevas, y con cuántas sueltas merece la pena volver a juntar. */
 const CADA = 30, SUELTAS = 3;
+/** Una o dos que siguen sueltas después de tantas vueltas (unos tres segundos) ya no se van a ir: entran con las demás. */
+const PACIENCIA = 5;
 /** Las capas de verdad: por encima van las que usa sombras.js para lo suyo. */
 const CAPAS = 0xfffff;
 
@@ -26,12 +28,12 @@ const seVe = (o) => { for (let p = o; p; p = p.parent) { if (!p.visible) return 
  * `compila` deja listo lo nuevo antes de usarlo, para que nada se trabe; `deUna`, en una foto: siempre al día y sin esperar
  */
 export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna = false } = {}) {
-  const M = new T.Matrix4(), C = new T.Vector3(), caja = new T.Box3(), NADA = new T.Matrix4().makeScale(0, 0, 0), pieles = new Map(), cambia = new WeakMap(), juntas = new Map();
+  const M = new T.Matrix4(), C = new T.Vector3(), caja = new T.Box3(), NADA = new T.Matrix4().makeScale(0, 0, 0), pieles = new Map(), cambia = new WeakMap(), juntas = new Map(), esperan = new Map();
   let turno = 0, parada = false;
 
   const sirve = (o, bicho) => {
     const { material: m, geometry: g } = o;
-    return o.isMesh && !o.isInstancedMesh && (!o.isSkinnedMesh || (o.bindMode === T.AttachedBindMode && m.side !== T.BackSide)) && m?.isMaterial && !m.isShaderMaterial && !m.transparent && g?.attributes?.position && o.layers.mask & CAPAS && !o.renderOrder && !o.customDepthMaterial
+    return o.isMesh && !o.isInstancedMesh && (!o.isSkinnedMesh || o.bindMode === T.AttachedBindMode) && m?.isMaterial && !m.isShaderMaterial && !m.transparent && g?.attributes?.position && o.layers.mask & CAPAS && !o.renderOrder && !o.customDepthMaterial
       && o.onBeforeRender === T.Object3D.prototype.onBeforeRender && (cambia.get(o) ?? 0) < 4 && !g.groups.length && !g.drawRange.start && caras(forma(o)) <= (o.isSkinnedMesh && !bicho ? PRENDA : GRANDE) && (!bicho || o.isSkinnedMesh);
   };
   const clave = (o, bicho) => `${bicho ? 'bicho ' : ''}${o.material.id} ${Boolean(o.isSkinnedMesh)} ${o.layers.mask & CAPAS} ${o.castShadow} ${o.receiveShadow} ${firma(forma(o))}`;
@@ -44,11 +46,13 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
   /** El mismo material para una forma con huesos. Es otro objeto porque la gráfica guarda un programa para cada caso; las luces y la hora las comparten. */
   const piel = ({ material: m, isSkinnedMesh: ya }) => {
     let p = pieles.get(m);
-    if (!p && ya) pieles.set(m, p = { mat: m, lista: true });
+    const linea = m.side === T.BackSide; // el contorno (osos.js): su grueso va con el tamaño de cada quien, y en la junta lo dice el largo de la normal
+    if (!p && ya && !linea) pieles.set(m, p = { mat: m, lista: true });
     else if (!p) {
       const mat = m.clone();
       mat.onBeforeCompile = m.onBeforeCompile;
       mat.customProgramCacheKey = m.customProgramCacheKey;
+      if (linea) mat.defines = { ...m.defines, JUNTA: '' };
       pieles.set(m, p = { mat, lista: deUna || !compila });
     }
     return p;
@@ -78,7 +82,7 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
         for (let j = 0; j < n; j++) { si[j * 4] = van.length; sw[j * 4] = 255; }
         van.push({ o, h: o, inv: new T.Matrix4().makeScale(1 / k, 1 / k, 1 / k) });
       }
-      for (const [q, x] of Object.entries(de.attributes)) if (!/^skin/.test(q)) a.setAttribute(q, q === 'position' ? x.clone().applyMatrix4(M.makeScale(k, k, k)) : x);
+      for (const [q, x] of Object.entries(de.attributes)) if (!/^skin/.test(q)) a.setAttribute(q, q === 'position' ? x.clone().applyMatrix4(M.makeScale(k, k, k)) : q === 'normal' && o.material.side === T.BackSide ? new T.BufferAttribute(Float32Array.from({ length: n * 3 }, (_x, j) => k * x.getComponent((j / 3) | 0, j % 3)), 3) : x);
       a.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
       a.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true)); // en bytes, como los de los osos
       // Una pieza del revés, como el guante de la otra mano, se recorre al revés.
@@ -149,6 +153,7 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
   }
   function arma(k) {
     suelta(k);
+    esperan.delete(k);
     for (const r of [...raices(), ...bichos()]) r.updateWorldMatrix(true, true);
     const l = montones().get(k), m = l?.length > 1 ? piel(l[0]) : null;
     if (!m) return;
@@ -173,7 +178,9 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
     for (const [k, { length: n, 0: o }] of montones()) {
       const p = piel(o);
       if (p.espera && !p.lista) continue;
-      if (juntas.has(k) ? n >= (deUna ? 1 : SUELTAS) : n > 1) l.push(k);
+      const van = juntas.has(k) ? (esperan.get(k) ?? 0) + 1 : 0;
+      if (van) esperan.set(k, van);
+      if (van ? n >= (deUna || van > PACIENCIA ? 1 : SUELTAS) : n > 1) l.push(k);
     }
     return l;
   }
