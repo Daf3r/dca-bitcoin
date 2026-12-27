@@ -16240,7 +16240,16 @@ html[data-tv][data-tresd] .escena > .saldo::before {
 html[data-tv][data-tresd][data-tv-pasea] .escena > .saldo::before { opacity: 1; }
 html[data-tv][data-tresd][data-tv-pasea] .escena > .saldo, html[data-tv][data-tresd][data-tv-pasea] .escena > .saldo * { color: var(--tv-papel); text-shadow: none; }
 body:not(.pag-ambiente) > .escena > .rv-cartel { display: none; }
-html[data-tv][data-tresd] .escena > .rv-cartel { display: block; z-index: 3; top: 31%; left: max(5.4vw, env(safe-area-inset-left)); width: clamp(18rem, calc(var(--tv-placa, 24rem) + 17px + 1.4rem), calc(100vw - 48px)); }
+html[data-tv][data-tresd] .escena > .rv-cartel { display: block; z-index: 3; top: 31%; left: max(5.4vw, env(safe-area-inset-left)); width: clamp(15rem, calc(var(--tv-placa, 24rem) + 17px + 1.4rem), calc(100vw - 48px)); }
+/* (710) A lo ancho va abajo, como en el Modo ambiental y a filo con la placa: debajo del saldo le tapaba la cara a media plaza. Por encima de los botones, que salen al mover el ratón. En la orilla no: ahí
+   abajo a la izquierda va «Tú», y detrás del saldo solo hay cielo. */
+@media (min-aspect-ratio: 6/5) {
+  html[data-tv][data-tresd] .escena > .rv-cartel { left: calc(max(5.6vw, env(safe-area-inset-left) + 18px) + var(--tv-dx, 0px) - 17px); }
+  html[data-tv][data-tresd] .escena > .rv-cartel:not([data-lugar="orilla"]) { top: auto; bottom: max(5%, calc(var(--tv-base) + var(--toque) + 12px)); }
+  html[data-tv][data-tresd] .escena > .rv-cartel[data-lugar="orilla"] { top: max(31%, 17.6vw); }
+}
+/* Muchas teles dicen medir 960 px: con la letra de siempre, el cartel subía hasta las caras. */
+@media (min-aspect-ratio: 6/5) and (max-width: 1100px) { html[data-tv][data-tresd] .escena > .rv-cartel { & > div { padding: 11px 16px 12px; border-radius: 18px; } & h2 { font-size: 1.0625rem; } & p { margin-top: 3px; font-size: 0.8125rem; line-height: 1.32; } } }
 html[data-tv] .rv-cartel > div {
   color: var(--tv-papel); background: linear-gradient(125deg, rgb(25 64 72 / 96%), rgb(8 34 44 / 95%));
   box-shadow: inset 0 1px 0 rgb(235 249 237 / 25%), inset 0 0 0 1px rgb(192 231 231 / 11%), 0 10px 30px rgb(3 29 41 / 24%);
@@ -17994,7 +18003,8 @@ html[data-tv] {
     --lx: calc((908 + var(--tv-lx, 0)) * var(--tu)); --ly: calc(min(100vh - 54 * var(--tu), 95vh) - 153 * var(--tu)); --lw: calc(490 * var(--tu)); --lh: calc(153 * var(--tu));
     &::before { content: ""; position: fixed; z-index: -1; left: var(--lx); top: var(--ly); width: var(--lw); height: var(--lh); opacity: 0; background: url("/letrero-dia.webp") 0 0 / 100% 100% no-repeat; pointer-events: none; transition: opacity 0.7s ease; }
   }
-  &:is([data-cielo="noche"], [data-cielo="atardecer"]) .escena > .saldo::before { background-image: url("/letrero-noche.webp"); }
+  /* (710) Solo sin 3D: con el valle puesto, eso mismo es la placa del saldo en el paseo. */
+  &:is([data-cielo="noche"], [data-cielo="atardecer"]):not([data-tresd]) .escena > .saldo::before { background-image: url("/letrero-noche.webp"); }
   &[data-tv-datos="foto"] {
     & .escena > .saldo::before { opacity: 1; }
     & :is(.tv-fija, .tv-turno) { position: fixed; margin: 0; font-size: calc(30 * var(--tu)); font-weight: 540; letter-spacing: -0.012em; line-height: 1; color: #f0dcb8; text-shadow: none; justify-items: center; align-items: center; & small { font-size: 0.8em; color: inherit; } & b { font-weight: 700; color: #fff3dc; } }

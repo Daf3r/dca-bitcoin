@@ -39,6 +39,8 @@ export const AHORRA = true;
 export const RUTA_GLOBO = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 65], [-41, 54], [-29, 50], [-16, 52], [-5, 62], [3, 75], [3, 90], [-3, 98.6]];
 /** El rey es más alto que la montaña de siempre: un poco más de cielo, para que su bandera no quede cortada (en 1920 × 1080, con la barra de abajo). */
 export const ENCUADRE = 924;
+/** Y en la tele, más: la estrella, la bandera y el guardián dorado llegan más alto que ninguna otra montaña. En la cumbre los tres están a la izquierda, entre la placa del saldo y el cartel. */
+export const TELE = { alto: 1116, paseo: { cumbre: [1.3, -0.6, -0.8], escuela: [1.42, 0, 2.2] } };
 /** (666) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 331 m, contra 178 del valle. */
 export const BAJADA = 1.86;
 export const CUMBRE = { p: [21.7, 51.5, 76], o: [23.3, 51.3, 8], fov: 27 };

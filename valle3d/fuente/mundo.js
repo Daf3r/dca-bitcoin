@@ -43,6 +43,9 @@ export const AHORRA = false;
 export const RUTA_GLOBO = null;
 /** (661) Lo menos que abarca de alto la portada en una pantalla ancha, en las medidas del dibujo de la app: que la bandera de la cumbre quepa entera. */
 export const ENCUADRE = 890;
+/** (710) La tele, que mira más abajo para enseñar su letrero (tele.js). `alto`: lo menos que abarca su portada, en esas mismas medidas: lo más alto de la montaña queda con cielo encima en cualquier pantalla
+ * ancha. `paseo`: las vistas que aquí se abren de otro modo que en los demás mapas (tele.js: `PASEO`). @type {{ alto: number, paseo: Record<string, number[]> }} */
+export const TELE = { alto: 1048, paseo: { cumbre: [1.18, 0, -1.2] } };
 /** La película: por qué lado de «Tú» va la cámara a cada metro (radianes; a la izquierda, menos), en un camino de `L` metros. Al llegar a la cabaña y a la torre se
  * pone a la derecha y, al pasar, a la izquierda: así él las tapa lo menos posible. Y cuánto aprieta el paso: con un camino más largo, más. */
 export const GIRO = (L) => [[0, -0.12], [24, 0.06], [48, 0.32], [59, 0.33], [81, -0.1], [92, 0], [110, 0.24], [133, -0.1], [152, -0.06], [L, -0.12]], PRISA = 1;
