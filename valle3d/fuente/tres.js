@@ -9,7 +9,7 @@ import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
 import { largos } from './terreno.js';
-import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, metroDe, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
@@ -130,8 +130,11 @@ export function tres({ alCambiar, viejos, vecino }) {
         H.manos = [0, 1].map((i) => H.manos?.[i] ?? M[i]);
         if (r.en && q !== 'chiquitin' && corrido) {
           // Va subiendo con «Tú»: si es un paso o dos, sin dejar de mirarlo; si es más, se voltea y camina.
-          const e = saludar(corrido.va, corrido.lejos), [x, z] = e.estan[q], { v, d: anduvo } = corrido.pasos[q], va = paso(0.5, 1.5, abs(v));
-          Object.assign(p, { x, y: e.altos[q], z, ry: gira(e.estan[q][2], cuestaArriba(e.en[q], corrido.lejos.casa) + (v < 0 ? PI : 0), va) });
+          const { v, d: anduvo } = corrido.pasos[q], va = paso(0.5, 1.5, abs(v)), [dx, dy, dz] = corrido.resto?.[q] ?? [0, 0, 0], e = junto1(q), P = corrido.pasos[q];
+          // Se voltea poco a poco, también si cambia de idea a medio paso.
+          P.giro = (P.giro ?? p.ry) + corto(e.ry - (P.giro ?? p.ry)) * (1 - exp(-min(0.1, abs(t - (P.t ?? t))) * 10));
+          P.t = t;
+          Object.assign(p, { x: e.x + dx, y: e.y + dy, z: e.z + dz, ry: P.giro });
           Object.assign(H, { anda: tope(abs(v) / 1.6), zanco: anduvo / (0.577 * L), saluda: (H.saluda ?? 0) * (1 - va), brinca: va > 0.02 ? 0 : H.brinca, prepara: (H.prepara ?? 0) * (1 - va) });
         }
         // Saluda con la patita que le queda lejos de la cara: la del otro lado de hacia donde mira.
@@ -200,20 +203,49 @@ export function tres({ alCambiar, viejos, vecino }) {
   /** Con qué metro de «Tú» se hizo el plan de hoy. Si él sube con una compra mientras lo están saludando, van subiendo delante de él (`corrido`); si no, el plan se vuelve a hacer cuando nadie va de camino hacia él. */
   let planTu = 0, planLejos, corrido = null, tuAntes = NaN, estrena = true, corte = null;
   /** El plan, con «Tú» en el metro `tu`. */
-  const delDia = (tu, lejos) => planDelDia(corte?.f === hoy.f ? corte.ratos : hoy.ratos, tu, lejos);
+  const ratosDeHoy = () => (corte?.f === hoy.f ? corte.ratos : hoy.ratos), delDia = (tu, lejos) => planDelDia(ratosDeHoy(), tu, lejos);
   let otro = null;
   const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = otro = null; plan = delDia(tu, lejos); };
   /** (686) ¿Con «Tú» en el metro `tu` estarían ahora mismo donde ya están? Donde estaba no cabían y donde paró sí: a media hora de saludar aparecerían de golpe a su lado. */
-  const daIgual = (tu) => { if (otro?.tu !== tu) otro = { tu, plan: delDia(tu) }; return Object.keys(plan.tramos).every((q) => { const a = donde(plan, q, seg).d, b = donde(otro.plan, q, seg).d; return !a || !b ? a === b : (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 < 0.1; }); };
+  const daIgual = (tu) => { if (otro?.tu !== tu) otro = { tu, plan: delDia(tu) }; return Object.keys(plan.tramos).every((q) => { const a = donde(plan, q, seg).d, b = donde(otro.plan, q, seg).d; return !a || !b ? a === b : (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 < 0.1 && abs(corto(a.ry - b.ry)) < 0.3; }); };
+  /** Dónde va cada uno mientras siguen a «Tú» (`corrido`), y hacia dónde mira: a él o, si anda, por donde va. */
+  const junto1 = (q) => { const { va, lejos, pasos } = corrido, e = saludar(va, lejos), [x, z, r] = e.estan[q], { v } = pasos[q]; return { x, y: e.altos[q], z, ry: gira(r, cuestaArriba(e.en[q], lejos.casa) + (v < 0 ? PI : 0), paso(0.5, 1.5, abs(v))) }; };
   const ADELANTE = 5;
   /** Corriendo a su casa: a cuánto van, a cuánto llegan a la escalera y a cuánto la suben, en metros por segundo; y lo que se separan para no rozarse en ella. */
   const CORREN = { va: 16, llega: 2.4, casa: 6, aparte: 5.4 };
   /** (685) A cuánto corren si les faltan `falta` metros: en un camino largo, más de prisa. Y lo más que corre «Tú» con ellos delante, para que no los alcance. */
   const corren = (falta) => max(CORREN.va, falta / 7), DELANTE = 55;
-  /** ¿«Tú» va a pasar de su escalera mientras lo saludan? Más arriba no caben los cuatro. (686) Tampoco si allá solo caben detrás de él y por delante se les acaba el camino. */
-  const pasaDeLargo = (antes, sube) => { if (antes.guia < 0) return false; const alla = separa(sube); return alla ? alla.guia < 0 && sube + antes.guia > largos.at(-1) : sube + antes.guia > BAJADA - 4; };
+  /** ¿«Tú» va a pasar de su escalera mientras lo saludan? Más arriba no caben los cuatro y, para volver a su nieve, tendrían que pasarle por encima. (693) */
+  const pasaDeLargo = (antes, sube) => antes.guia > 0 && sube + antes.guia > BAJADA - 4;
   /** Cuánto les falta para meterse por su escalera, si «Tú» va por el metro `tu`. */
   const faltaParaCasa = (tu, lejos) => ARRIBA() - CORREN.aparte - tu - lejos.camisita;
+  /**
+   * (693) Una compra mientras vienen a saludarlo o ya se van: ¿«Tú», al subir hasta el metro `sube`, se cruzaría con ellos? Antes seguían su camino como si nada y les pasaba por encima. Dice por qué metro va cada uno dentro de `w`
+   * segundos, si van de vuelta y a cuánto se ponen de él. `metros` es nulo mientras alguno ande todavía por su nieve.
+   */
+  function cruce(sube, w = 0) {
+    const i = plan.viajes.findIndex(([, , r]) => r === 'saludan'), van = plan.viajes[i], sigue = plan.viajes[i + 1], s = seg + w, antes = van && !corrido && planLejos?.casa !== CORREN.casa && (planLejos ?? separa(planTu)); // los que ya entran corriendo, que sigan
+    if (!antes) return null;
+    const vuelta = s >= (sigue?.[0] ?? Infinity) - 1, lado = Math.sign(antes.guia);
+    if (vuelta ? s > sigue[1] || lado < 0 : s < van[0] || s >= van[1]) return null;
+    // Con el chiquitín ya a hombros. Su escalera cuenta como camino, para los que van delante de él.
+    const casa = lado > 0, { g: h } = donde(plan, 'chiquitin', s), [c, g] = ['camisita', 'guia'].map((q) => { const { d } = donde(plan, q, s); return d && metroDe([d.x, d.y, d.z], casa); });
+    // De ida importa dónde se van a parar; de vuelta, por dónde va el último.
+    if (lado * (sube - planTu) <= 0 || (lado * ((vuelta ? c ?? BAJADA : planTu + antes.camisita) - sube) >= (vuelta ? 5 : abs((separa(sube) ?? antes).camisita) - 0.3) && !pasaDeLargo(antes, sube))) return null;
+    return { antes, vuelta, casa, ultimo: c ?? BAJADA, metros: c !== null && g !== null && (h.rato === 'saludan' || h.clase === 'monta') ? { camisita: c, guia: g } : null };
+  }
+  /** Dejan lo que iban haciendo y, desde donde van, siguen a «Tú» como si ya lo estuvieran saludando: suben delante de él o, si iban de vuelta, corren a su casa. */
+  function atiende(tu, { antes, vuelta, casa, metros: m }) {
+    const ya = seg / 3600, era = {}, pasos = {}, lado = Math.sign(antes.guia);
+    for (const q of ['camisita', 'guia']) { const { d } = era[q] = donde(plan, q, seg), v = (vuelta ? 2.4 : -2.4) * lado * d.anda; pasos[q] = { v, va: v, d: d.dist, giro: d.ry }; }
+    corte = { f: hoy.f, ratos: ratosDeHoy().map(([r, a, b]) => (r !== 'saludan' ? [r, a, b] : vuelta ? [r, a, ya + 0.05] : [r, ya, b])) };
+    const lejos = { camisita: m.camisita - tu, guia: m.guia - tu, ...(casa && { casa: 2.4 }) };
+    replantea(tu, lejos);
+    corrido = { va: tu, v: vuelta ? pasos.camisita.v : 0, antes, huye: vuelta, lejos: { ...lejos }, pasos };
+    corrido.resto = Object.fromEntries(['camisita', 'guia'].map((q) => { const { d } = era[q], e = junto1(q); return [q, [d.x - e.x, d.y - e.y, d.z - e.z]]; }));
+  }
+  /** Su rato con «Tú» dura por lo menos `s` segundos más. */
+  const seQuedan = (s) => { corte = { f: hoy.f, ratos: ratosDeHoy().map(([r, a, b]) => [r, a, r === 'saludan' ? max(b, (seg + s) / 3600) : b]) }; };
   function sigueATu(tu, sube, dt, salta) {
     const van = plan.viajes.find(([, , r]) => r === 'saludan'), vuelven = van && plan.viajes[plan.viajes.indexOf(van) + 1], ahi = van && seg >= van[1] && seg < (vuelven?.[0] ?? 0) - 1, ocupados = van && seg > van[0] - 2 && seg < (vuelven?.[1] ?? 0);
     const para = abs(tu - tuAntes) < 1e-4, brinco = abs(tu - tuAntes) > 12, suyo = brinco || !dt ? 0 : tu - (tuAntes || tu);
@@ -224,47 +256,67 @@ export function tres({ alCambiar, viejos, vecino }) {
     if (abs(tu - planTu) < 0.05 && !corrido) return;
     // Quien ya va de camino termina de llegar: cambiarle la ruta a medio paso sería un salto.
     if (!ocupados) { if (para && !plan.viajes.some(([a, b]) => seg > a - 1 && seg < b + 1) && daIgual(tu)) replantea(tu); return; }
-    if (!ahi) return;
-    const antes = planLejos ?? separa(planTu);
+    if (!ahi) {
+      // Si todavía no sale nadie, salen ya hacia donde él va a quedar.
+      if (!corrido && seg < van[0] + 1 && daIgual(sube)) { replantea(sube); return; }
+      const c1 = cruce(sube);
+      if (!c1?.metros) return;
+      atiende(tu, c1);
+    }
+    // (693) Mientras se mueven con él no les da la hora de irse: se van cuando acaben.
+    else if (corrido && seg > vuelven[0] - 2.5) { seQuedan(6); plan = delDia(planTu, planLejos); }
+    const antes = corrido?.antes ?? planLejos ?? separa(planTu);
     if (!antes) return;
     // Va a pasar de su escalera: suben corriendo delante de él, se meten por ella y lo saludan desde su nieve.
-    const huyen = corrido?.lejos.casa || pasaDeLargo(antes, sube);
+    const huyen = corrido?.huye || pasaDeLargo(antes, sube);
     // Donde ya no caben sin taparse, siguen a la distancia que llevaban.
     let lejos = separa(sube);
     if (!lejos || lejos.guia * antes.guia < 0) lejos = antes;
     corrido ??= { va: planTu, v: 0, lejos: { ...antes }, pasos: { camisita: { v: 0, d: 0, va: 0 }, guia: { v: 0, d: 0, va: 0 } } };
+    for (const q in corrido.resto) corrido.resto[q] = corrido.resto[q].map((n) => n * exp(-dt * 5));
     if (huyen) {
+      if (!corrido.huye && corrido.resto) corrido.v = corrido.pasos.camisita.v;
+      corrido.huye = true;
       // A su paso, sin esperar a que «Tú» los alcance, y frenando al llegar.
       corrido.lejos.casa = CORREN.casa;
       const falta = faltaParaCasa(corrido.va, corrido.lejos), v = min(corrido.corre ??= corren(falta), Math.sqrt(CORREN.llega ** 2 + 44 * max(0, falta))), e = corrido.pasos;
       corrido.v += tope(v - corrido.v, -90 * dt, 26 * dt);
-      const anduvo = min(max(corrido.v * dt, tu - corrido.va), max(0, falta)), antes1 = corrido.lejos.guia;
+      const anduvo = min(max(corrido.v * dt, tu + antes.camisita - corrido.va - corrido.lejos.camisita), max(0, falta)), antes1 = corrido.lejos.guia;
       corrido.va += anduvo;
       // El guía entra primero, y el de la camisita llega ya detrás de él aunque saliera de más lejos.
       corrido.de ??= { falta: max(0.1, falta), hueco: antes1 - corrido.lejos.camisita };
       const w = tope((falta - anduvo) / corrido.de.falta);
-      corrido.lejos.guia = corrido.lejos.camisita + mezcla(CORREN.aparte, corrido.de.hueco, w) + 2.2 * sin(PI * w); // en las curvas se juntan: ahí le saca más
+      corrido.lejos.guia = corrido.lejos.camisita + mezcla(CORREN.aparte, corrido.de.hueco, w) + 2.8 * paso(0, 6, corrido.de.falta - falta + anduvo) * paso(0, 4.2, falta - anduvo); // en las curvas se juntan: hasta llegar le saca más
       if (dt) { e.camisita.v = anduvo / dt; e.guia.v = max(0, anduvo + corrido.lejos.guia - antes1) / dt; }
       for (const q of ['camisita', 'guia']) e[q].d += e[q].v * dt;
-      if (falta < 0.05) { corte = { f: hoy.f, ratos: alaCasa(hoy.ratos, seg) }; replantea(corrido.va, { ...corrido.lejos }); }
+      if (falta < 0.05) { corte = { f: hoy.f, ratos: alaCasa(ratosDeHoy(), seg) }; replantea(corrido.va, { ...corrido.lejos }); }
       return;
     }
     // Van un poco adelante de él mientras sube, para que nunca los alcance.
     // (685) A su mismo paso, más lo que haga falta para acercarse a su sitio, que se va acabando al llegar: así ni se quedan atrás ni se pasan.
     // (686) Si van detrás, al revés: subiendo no se le acercan, y bajando le sacan ventaja.
-    const paso1 = dt ? suyo / dt : 0, saca = ADELANTE + min(8, abs(paso1) * 0.12), falta = tu + (lejos.camisita > 0 ? tope(sube - tu, -ADELANTE, saca) : tope(sube - tu, -saca, 0)) - corrido.va - suyo, quiere = Math.sign(falta) * min(abs(falta) * 8, Math.sqrt(120 * abs(falta))), acerca = corrido.v += tope(quiere - corrido.v, -90 * dt, 90 * dt), va = paso1 + acerca;
+    const paso1 = dt ? suyo / dt : 0, saca = ADELANTE + min(8, abs(paso1) * 0.12), falta = tu + (lejos.camisita > 0 ? tope(sube - tu, -ADELANTE, saca) : tope(sube - tu, -saca, 0)) - corrido.va - suyo, quiere = Math.sign(falta) * min(abs(falta) * 8, Math.sqrt(120 * abs(falta)), max(CORREN.va, abs(falta) / 2.5)), acerca = corrido.v += tope(quiere - corrido.v, -90 * dt, 90 * dt), va = paso1 + acerca;
     corrido.va += suyo + acerca * dt;
+    // (693) Si todavía les falta para llegar a él, lo esperan: lo que él sube se descuenta de lo que les faltaba, y al tenerlo cerca arrancan.
+    const avanza = va * Math.sign(lejos.guia);
+    const quita = avanza > 0 ? Math.sign(lejos.camisita) * avanza * tope((abs(corrido.lejos.camisita) - abs(lejos.camisita)) / 6) : 0;
     // Cada uno se acomoda, a su paso, a la distancia que toca más arriba: arranca y frena poco a poco.
     let faltan = 0;
     for (const q of ['camisita', 'guia']) {
-      const f = lejos[q] - corrido.lejos[q], e = corrido.pasos[q], suave = 1 - exp(-dt * 5);
-      e.va += (tope(f * 1.6, -2.6, 2.6) - e.va) * suave;
+      const e = corrido.pasos[q], suave = 1 - exp(-dt * 5);
+      corrido.lejos[q] -= quita * dt;
+      let f = lejos[q] - corrido.lejos[q];
+      // (693) El guía va detrás del otro: andando le deja más aire, que en las vueltas del camino se juntan, y al parar lo recupera. Si vienen acercándose, lo deja adelantarse; no se hace para atrás.
+      if (q === 'camisita' && lejos.camisita < 0) f -= 2.2 * tope(abs(paso1) / 4); // y si va detrás de «Tú», también a él
+      if (q === 'guia') { const l = Math.sign(lejos.guia), c1 = corrido.pasos.camisita, hueco = l * (lejos.guia - lejos.camisita); f = l * (max(l * lejos.guia, l * corrido.lejos.camisita + hueco) + 2.2 * tope(abs(c1.v) / 2) + 2.4 * tope(abs(va) / 16) - l * corrido.lejos.guia); if (l * c1.va < -0.05) f = l * min(0, l * f); }
+      const aprisa = 2.6 + 0.2 * abs(va);
+      e.va += (tope(f * 1.6, -aprisa, aprisa) - e.va) * suave;
       corrido.lejos[q] += e.va * dt;
-      e.v += (va + e.va - e.v) * suave;
-      e.d += abs(va + e.va) * dt;
+      e.v += (va - quita + e.va - e.v) * suave;
+      e.d += abs(va - quita + e.va) * dt;
       faltan = max(faltan, abs(f), abs(e.v) * 0.3);
     }
-    if (para && faltan < 0.02 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
+    if (para && faltan < 0.02 && abs(tu - corrido.va) < 0.02) { seQuedan(3); replantea(tu, lejos === antes ? antes : undefined); }
   }
   /** Los de siempre, que son de una pieza y están sentados, los relevan para lo que ya sabían hacer: bajar al prado la noche de las Gemínidas. Salen de donde estos están sentados en la manta y con el gesto en que quedaron, para que el cambio no se note. */
   const eran = new Map();
@@ -286,15 +338,21 @@ export function tres({ alCambiar, viejos, vecino }) {
      * `metro(u)`: por qué metro va cuando ha pasado la parte `u` de ese tiempo (en un camino largo no sube parejo).
      */
     alMenos(de, a, metro) {
-      const van = plan?.viajes.find(([, , r]) => r === 'saludan'), vuelven = van && plan.viajes[plan.viajes.indexOf(van) + 1], lejos = mandan && van && seg >= van[1] && seg < (vuelven?.[0] ?? 0) - 1 ? planLejos ?? separa(planTu) : null;
+      const van = plan?.viajes.find(([, , r]) => r === 'saludan'), vuelven = van && plan.viajes[plan.viajes.indexOf(van) + 1];
+      let lejos = mandan && van && seg >= van[1] && seg < (vuelven?.[0] ?? 0) - 1 ? planLejos ?? separa(planTu) : null;
+      // (693) Si vienen o se van y se cruzaría con ellos: cuánto falta para que los dos vayan ya por el camino, o el último esté en su casa, y por qué metro irá ese entonces.
+      let espera = 0, c1 = null;
+      if (!lejos && mandan && van) { for (; espera < 12; espera += 0.25) { const c2 = cruce(a, espera); if (!c2) break; c1 = c2; if (c2.metros) break; } if (!c1) return 0; }
+      if (c1) lejos = c1.metros ? { camisita: c1.metros.camisita - de, guia: c1.metros.guia - de } : c1.antes;
       if (!lejos) return 0;
-      let u = 0, corre = 0;
-      const casa = pasaDeLargo(lejos, a);
+      let u = 0, corre = 0, cabe = 0;
+      const casa = c1 ? c1.vuelta || pasaDeLargo(c1.antes, a) : pasaDeLargo(lejos, a);
+      if (c1 && espera) { for (let i = 1; i <= 60 && metro(i / 60) < c1.ultimo - 5; i++) cabe = i / 60; cabe = min(14, espera / max(0.05, cabe)); if (!c1.metros) return cabe; }
       for (let i = 1, antes = de; i <= 60; i++) { const s = metro(i / 60); if (casa && s >= BAJADA - 6) break; u = i / 60; corre = max(corre, (s - antes) * 60); antes = s; }
-      if (!casa) return lejos.guia > 0 ? min(8, corre / DELANTE) : 0;
+      if (!casa) return lejos.guia > 0 ? max(cabe, min(8, corre / DELANTE)) : 0;
       // Lo que corren, lo que frenan y la escalera; y a qué parte de su camino va él cuando le quedan seis metros para llegar a ella.
       const falta = max(0, faltaParaCasa(de, lejos));
-      return min(14, (1.1 + falta / corren(falta) + 1.7) / max(0.05, u));
+      return min(14, max(cabe, (espera + 1.1 + falta / corren(falta) + 1.7) / max(0.05, u)));
     },
     /** La ropa de Navidad, la misma que llevan los de siempre (vida.js: `abriga`). Devuelve si hay algo nuevo que vestir. */
     abriga(si) {

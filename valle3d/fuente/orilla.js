@@ -647,6 +647,9 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       for (const q of vivos.keys()) {
         q.O.visible = lejosDe(q, foco) < alcance;
         if (!q.O.visible) continue;
+        // El que ya no entra en el cuadro deja su sombra solo si la luz la trae hacia adentro.
+        const sombra = lejosDe(q, foco) < alcance - 4 || !op.luz || (q.x - foco) * op.luz > 0;
+        if (q.sombra !== sombra) { q.sombra = sombra; q.O.traverse((o) => { if (o.castShadow || o.userData.apagada) { o.castShadow = sombra; o.userData.apagada = !sombra; } }); }
         // Quien queda fuera del cuadro no se dibuja, y su sombra tampoco.
         for (const s of q.osos) s.obj.visible = abs(q.x + s.obj.position.x - foco) < cuadro(s.obj.position.z);
         for (const f of q.vive) f(t, dt);

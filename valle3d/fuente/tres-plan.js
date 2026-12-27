@@ -250,7 +250,7 @@ export function planDelDia(todos = DIA, tu = 0, lejos = undefined) {
   return p;
 }
 /** Los ratos de ese día si lo que hacen se corta en el segundo `s`: se van a su nieve por donde siempre, y salen a lo que siga. */
-export const alaCasa = (ratos, s) => ratos.flatMap(([r, a, b]) => (a * H <= s && b * H > s ? [[r, a, s / H], ['arriba', null, null]] : [[r, a, b]]));
+export const alaCasa = (ratos, s) => { const i = ratos.findLastIndex(([, a]) => a !== null && a * H <= s); return ratos.flatMap((x, j) => (j === i ? [[x[0], x[1], s / H], ['arriba', null, null]] : [x])); }; // (693) también cuando ya acabó su rato y siguen ahí, haciendo tiempo para el que viene
 /** Dónde está `q` en el segundo `s` del día, y qué sigue: { g, d: { x, y, z, ry, … }, u: lo que lleva ahí, queda: lo que falta para irse, sig: el tramo que sigue }. */
 export function donde(p, q, s) {
   const l = p.tramos[q], i = max(0, l.findIndex((g) => s < g.t1)), g = l[i];

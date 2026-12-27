@@ -13,7 +13,7 @@ export function guardaSombras(r, sol) {
   const nativa = r.shadowMap.render, camara = sol.shadow.camera, capas = camara.layers.mask, nada = () => {};
   /** Lo último que se supo de cada pieza: sus versiones, dónde estaba, cuántas veces seguidas lleva igual y cuántas se le piden. */
   const sabe = new WeakMap(), luz = new Float64Array(6), antes = new Float64Array(6);
-  let copia = null, vale = false, quietas = 0, rehechas = 0, usa = true;
+  let copia = null, vale = false, quietas = 0, rehechas = 0, usa = true, toda = false;
 
   /** Marca a cada quien y dice si lo guardado sigue valiendo. */
   function repasa(escena) {
@@ -47,12 +47,14 @@ export function guardaSombras(r, sol) {
 
   r.shadowMap.render = (...a) => {
     const [luces, escena] = a, mapa = r.shadowMap;
+    toda = false;
     if (mapa.enabled && !mapa.autoUpdate && !mapa.needsUpdate) return;
     if (!usa || luces.length !== 1 || luces[0] !== sol) { nativa.apply(mapa, a); return; }
     luz.set([...sol.matrixWorld.elements.slice(12, 15), ...sol.target.matrixWorld.elements.slice(12, 15)]);
     const lado = sol.shadow.mapSize.x, movida = luz.some((x, i) => x !== antes[i]);
     antes.set(luz);
     if (!repasa(escena) || movida || !copia || copia.width !== lado || !sol.shadow.map) vale = false;
+    if (!vale) toda = true;
     if (!vale && (movida || !quietas)) { nativa.apply(mapa, a); return; } // con la luz en marcha no hay nada que guardar
     if (!vale) {
       if (copia?.width !== lado) {
@@ -75,6 +77,8 @@ export function guardaSombras(r, sol) {
     /** (517) Lo que cuelga de `o` se acaba de mover de una vez (o se va a tirar): se vuelve a mirar desde cero, sin hacerlo esperar. */
     olvida(o) { o.traverse((q) => { const s = sabe.get(q); if (s) { if (s.fija) vale = false; sabe.delete(q); } }); },
     vacia() { vale = false; copia?.dispose(); copia?.depthTexture?.dispose(); copia = null; },
+    /** ¿En este cuadro se dibujaron todas, no solo las de quien se mueve? */
+    get toda() { return toda; },
     /** Cuántas veces hubo que rehacer lo guardado, y cuántas piezas hay en ello. Lo usan las pruebas. */
     get cuenta() { return { rehechas, quietas }; },
   };

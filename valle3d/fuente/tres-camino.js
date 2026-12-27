@@ -35,6 +35,14 @@ export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro, fijos = [] }
   const enSubida = (s, casa) => { if (!casa || s <= BAJADA) return enCamino(s); const { c, L, piso } = ESCALERA, pasa = s - BAJADA - L; if (dentro && pasa > 0) { const k = tope(pasa / ADENTRO); return [mezcla(SALE.x, dentro[0], k), mezcla(SALE.z, dentro[1], k), mezcla(piso(0), NIDO, tope(pasa))]; } const d = max(0, L - (s - BAJADA)), p = c.getPointAt(d / L), k = tope((s - BAJADA) / 0.8), e = enCamino(BAJADA); return [mezcla(e[0], p.x, k), mezcla(e[1], p.z, k), mezcla(e[2], piso(d), k)]; };
   /** Hacia dónde se sube en el metro `s`. */
   const cuestaArriba = (s, casa) => { const a = enSubida(s - 0.4, casa), b = enSubida(s + 0.4, casa); return atan2(b[0] - a[0], b[1] - a[1]); };
+  /** (693) Por qué metro va quien está en [x, y, z]; con `casa`, su escalera cuenta como más camino. Nulo si anda por su nieve. */
+  function metroDe([x, y, z], casa) {
+    let s = 0, d = Infinity;
+    const fin = casa ? ARRIBA() : CIMA, busca = (a, b, cada) => { for (let q = max(0, a); q <= min(b, fin); q += cada) { const [u, w, v] = enSubida(q, casa), e = hypot(u - x, w - z, (v - y) / 2); if (e < d) [s, d] = [q, e]; } };
+    busca(0, fin, 0.5);
+    busca(s - 0.5, s + 0.5, 0.02);
+    return d < 0.5 ? s : null;
+  }
   let sabe = NaN, sabido = null;
   /**
    * A cuántos metros de camino de «Tú» se paran, si va por el metro `tu`: lo más cerca que se pueda sin que nadie le tape la cara a otro, tampoco con el ala del sombrero. El de la camisita, el más cercano; el guía, con el chiquitín a hombros, detrás de él.
@@ -86,5 +94,5 @@ export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro, fijos = [] }
     for (let i = 0; i <= k; i++) l.push(enCamino(mezcla(a, s, i / k)));
     return l;
   }
-  return { ARRIBA, cuestaArriba, separa, saludar, rutaACamino };
+  return { ARRIBA, cuestaArriba, metroDe, separa, saludar, rutaACamino };
 }
