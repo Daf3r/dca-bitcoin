@@ -254,7 +254,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     almuerzo: () => {
       const g = GUION.comen(), estan = {
         cartero: g.estan.cartero, panadera: g.estan.panadera,
-        juglar: de10('juglar', -24.4, 105.9, -0.75, 6), aguadora: de10('aguadora', -50.8, 102.1, 0.6, 3), colmenera: de10('colmenera', -41.9, 104.6, 0.9, 5),
+        juglar: de10('juglar', -22.6, 102.5, -0.6, 6), aguadora: de10('aguadora', -50.8, 102.1, 0.6, 3), colmenera: de10('colmenera', -41.9, 104.6, 0.9, 5),
       };
       return { ...g, estan, fuera: fuera(estan) };
     },
@@ -273,11 +273,11 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     malabares: () => {
       const C = 24, atento = (l, f) => (t) => { const [u] = ciclo(t, C), k = entre(u, 2, 3, 17, 18.4), a = entre(u, 18.8, 19.4, 22.4, 23.2), p = aplaude(t, f, a); return { manos: [p, p], cielo: 0.42 * k * (0.85 + 0.15 * sin(t * 6.8)), gira: l * k, mece: 0.35 * sin(t * 1.4 + f), brinca: a > 0.6 && Math.abs(l) > 0.1 ? brinco(u, 19.6, 21.4) : 0 }; };
       const estan = {
-        juglar: de10('juglar', -34, 104.2, 0, 0), osezna: [-37.8, 107, 0.9, atento(0.12, 0)], osezno: [-29, 106.4, -1.1, atento(-0.12, 1.4)], abuela: [-29.6, 101.2, -0.5, atento(-0.05, 2.2)],
+        juglar: de10('juglar', -34, 104.2, 0, 0), osezna: [-37.8, 107, 0.9, atento(0.12, 0)], osezno: [-30.8, 106.4, -0.95, atento(-0.12, 1.4)], abuela: [-29.9, 102.1, -0.5, atento(-0.05, 2.2)],
         reina: [-36.8, 102.2, 0.6, (t) => { const [u] = ciclo(t, C), k = entre(u, 2, 3, 17, 18.4), a = entre(u, 19, 19.8, 22, 22.8); return { manos: [null, va(P.pecho, 0.9 * k + 0 * a)], cielo: 0.3 * k, baja: 0.6 * a, mece: 0.2 * sin(t) }; }, SUYO],
-        colmenera: de10('colmenera', -41.1, 101.8, 0.5, 1), vidriera: de10('vidriera', -26.6, 102.6, -0.6, 4), cantero: de10('cantero', -23.8, 104.9, -0.7, 2),
+        colmenera: de10('colmenera', -41.1, 101.8, 0.5, 1), vidriera: de10('vidriera', -26.1, 102.3, -0.6, 4), cantero: de10('cantero', -23.5, 105, -0.7, 2),
       };
-      return { estan, fuera: fuera(estan), aparta: { cantero: [-20, 102.8], vidriera: [-26.4, 102.4] } };
+      return { estan, fuera: fuera(estan), aparta: { cantero: [-20, 102.8], vidriera: [-26, 102.3] } };
     },
     // Los fines de semana de 14:00 a 16:00, y a las cinco: el halcón sube, da la vuelta a la plaza y vuelve al guante.
     vuelo: () => {
@@ -314,7 +314,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         panadera, musico, osezno, cantero: [-34.9, 104.6, 0.8, (t) => { const h = H.cantero(t, 0), [u] = ciclo(t, 9), k = entre(u, 3, 3.8, 6, 7); return { gira: 0.12, baja: 0.7 * k, mece: h.mece, ladea: 0.05 * k }; }, SUYO], aguadora: de10('aguadora', -26.4, 102.6, -0.45, 2),
         juglar: de10('juglar', -24.0, 105.2, -0.7, 2), colmenera: de10('colmenera', -38.3, 105.0, 0.5, 1),
       };
-      return { ...g, estan, fuera: fuera(estan), lleva: () => [] };
+      return { ...g, estan, fuera: fuera(estan), lleva: () => [], aparta: { ...g.aparta, juglar: [-20.4, 102.9] } };
     },
     // De 20:00 a 22:00: el fresco, con las ventanitas del caracol encendidas y el vitral alumbrando la espalda de quien lo hizo.
     velada: () => {

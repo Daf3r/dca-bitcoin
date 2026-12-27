@@ -3,7 +3,7 @@ import { hay } from './aparte.js';
 /** En las herramientas y en las pruebas ya están desde el principio; en la app, vacío. */
 export const MOMENTO_MUNDO = hay('los-diez')?.MOMENTO_MUNDO ?? {};
 export const ratoMundo = (d) => hay('los-diez')?.ratoMundo(d) ?? '';
-/** De noche descansan: de 22:00 a 4:00 no hace falta bajarlos, salvo que haya fiesta. */
-export const losEspera = ({ hora: h = 12, meta, turno }) => Boolean(meta) || /^nb-/.test(turno) || (h >= 4 && h < 22);
+/** A cualquier hora, con el valle ya pintado: de noche la plaza descansa, pero si se cruza una meta la fiesta también es de ellos. */
+export const losEspera = (_d) => true;
 /** En el reino nadie vigila la montaña a toda hora: es lo del mundo remendado (montar.js lo pide desde los guardianes). */
 export const VIGILAN = '';

@@ -100,11 +100,11 @@ const caracol = (riendas) => (m) => {
 let VENTANAS = null;
 const ventanas = () => {
   if (VENTANAS) return VENTANAS;
-  const p = [], c = [], A = new T.Color('#ffd98a'), B = new T.Color('#ffb648'), V3 = new T.Vector3(), tri = (M, l) => { for (const [x, y, z, col, a] of l) { p.push(...V3.set(x, y, z).applyMatrix4(M)); c.push(col.r * 1.15, col.g * 1.15, col.b * 1.15, a); } };
+  const p = [], c = [], A = new T.Color('#ffe38f'), B = new T.Color('#ff9a1f'), V3 = new T.Vector3(), tri = (M, l) => { for (const [x, y, z, col, a] of l) { p.push(...V3.set(x, y, z).applyMatrix4(M)); c.push(col.r * 1.15, col.g * 1.15, col.b * 1.15, a); } };
   const una = (M, w, y0, y1, k) => {
-    const o = [[-w, y0], [w, y0], ...serie(7, (t) => [w * cos(PI * t), y1 + w * sin(PI * t)])], cy = (y0 + y1) / 2, R = [w * 3.1, (y1 - y0) / 2 + w * 3.1];
-    for (let i = 0; i < 14; i++) { const [a, b] = [i, i + 1].map((j) => (j / 14) * V), q = (e) => [R[0] * cos(e), cy + R[1] * sin(e), 1 * k, B, 0]; tri(M, [[0, cy, 1 * k, B, 0.75], q(a), q(b)]); }
-    o.forEach((a, i) => { const b = o[(i + 1) % o.length]; tri(M, [[0, cy, 1.25 * k, A, 1], [...a, 1.25 * k, A, 1], [...b, 1.25 * k, A, 1]]); });
+    const o = [[-w, y0], [w, y0], ...serie(7, (t) => [w * cos(PI * t), y1 + w * sin(PI * t)])], cy = (y0 + y1) / 2, R = [w * 6, (y1 - y0) / 2 + w * 5.4];
+    for (let i = 0; i < 14; i++) { const [a, b] = [i, i + 1].map((j) => (j / 14) * V), q = (e) => [R[0] * cos(e), cy + R[1] * sin(e), 2 * k, B, 0]; tri(M, [[0, cy, 2 * k, B, 0.95], q(a), q(b)]); }
+    o.forEach((a, i) => { const b = o[(i + 1) % o.length]; tri(M, [[0, cy, 2.2 * k, A, 1], [...a, 2.2 * k, A, 1], [...b, 2.2 * k, A, 1]]); });
   };
   for (const t of [0.085, 0.165, 0.245, 0.325, 0.41, 0.5]) for (const l of [-1, 1]) una(enVentana(t, l).scale(new T.Vector3().setScalar(0.42 + 0.58 * espiral(t).r / 16.4)), 2.2, -3.2, 1.6, 1);
   VENTANAS = new T.BufferGeometry();

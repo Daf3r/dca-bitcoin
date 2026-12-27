@@ -18,27 +18,27 @@ const C = -20.3; // el sitio del caracol, a la entrada del camino
  * En diciembre el árbol tapa la puerta de la derecha y el portal ocupa ese lado: ahí todos llegan por la iglesia y se ponen delante de la fuente (`DIC`, o lo que diga `nav`; nulo, ese no viene: no llegaría a tiempo).
  */
 export const CAMBIA = {
-  abrepuertas: { nav: { reina: [-42.4, 109] }, se: ['cartero', 'aguadora'], por: 'izq', en: [['reina', -29, 102.8, 0], ['ronda', -25.8, 107.8, -1.1], ['juglar', C + 0.3, 101.7, -0.4]] },
+  abrepuertas: { nav: { reina: [-42.4, 109] }, se: ['cartero', 'aguadora'], por: 'izq', en: [['reina', -29, 102.8, 0], ['ronda', -25.8, 107.8, -1.3], ['juglar', C + 0.3, 101.7, -0.4]] },
   leccion: { nav: { juglar: null, halconera: [-45.5, 108.5] }, se: ['pescalibros', 'maestra'], en: [['heraldo', ...HER], ['halconera', -27.4, 102.4, -0.25], ['juglar', -34.4, 103, 0], ['ronda', -47.4, 109.2, 0.8, 'izq']], mira: { osezna: 0.15, osezno: -0.1 } },
   vidrio: { nav: { reina: [-44.5, 109], halconera: [-50, 109] }, se: ['cantero'], por: 'izq', en: [['reina', -37, 102.9, 0.1], ['halconera', -30, 102.6, -0.15], ['juglar', C + 0.6, 101.7, -0.4]], mira: { heraldo: 0.3 } },
   anuncio: { nav: { halconera: [-42.6, 109.2], juglar: [-48, 109.2] }, en: [['halconera', -23.2, 102.2, -0.35], ['juglar', C, 104.4, -0.5]], mira: { osezna: 0.2 } },
   feria: { se: ['maestra'], en: [['heraldo', ...HER], ['ronda', -47.8, 109.2, 0.8, 'izq']] },
-  domingo: { se: ['panadera', 'pescalibros'], en: [['heraldo', ...HER], ['juglar', -23.6, 102.8, -0.35], ['ronda', C + 0.4, 104.6, -1.15]], para: ['aguadora'] },
+  domingo: { se: ['panadera', 'pescalibros'], en: [['heraldo', ...HER], ['juglar', -23.6, 102.8, -0.35], ['ronda', C + 0.4, 104.6, -1.3]], para: ['aguadora'] },
   guardia: { se: ['vidriera'], en: [['halconera', C + 0.8, 103.4, -0.5], ['reina', -39, 102, 0.1], ['juglar', -24, 104.8, -0.4]], dic: { se: [], en: [['reina', -55.3, 105.7, 0.5, 'izq']] } },
-  almuerzo: { nav: { reina: [-45.6, 109.2], halconera: null, ronda: null }, pasa: { colmenera: [-39.9, 108.2] }, en: [['heraldo', ...HER], ['reina', -43.6, 108, 0.3, 'izq'], ['ronda', -47.8, 109.4, 1.1, 'izq'], ['halconera', C + 0.9, 103.2, -0.5]], rodea: [[-33.7, 104, 3.6]] },
+  almuerzo: { nav: { reina: [-45.6, 109.2], halconera: null, ronda: null }, pasa: { colmenera: [-39.9, 108.2], juglar: [-24.2, 104] }, en: [['heraldo', ...HER], ['reina', -43.6, 108, 0.3, 'izq'], ['ronda', -47.8, 109.4, 1.1, 'izq'], ['halconera', C + 0.9, 103.2, -0.5]], rodea: [[-33.7, 104, 3.6]] },
   siestareal: { nav: { juglar: null, reina: [-45, 109.2] }, se: ['cantero'], en: [['heraldo', ...HER], ['reina', -30.6, 104.2, 0], ['juglar', -22.6, 103.6, -0.4]] },
-  sobremesa: { nav: { reina: [-50.2, 109.2], juglar: [-33, 102], ronda: null }, se: ['cantero'], en: [['juglar', -30.4, 101.9, -0.05], ['reina', -19.8, 101.8, -0.5], ['ronda', -46.6, 109, 1.1, 'izq']] },
-  malabares: { se: ['cantero', 'vidriera'], pasa: { reina: [-37.9, 102.5] }, en: [['heraldo', ...HER], ['halconera', -26.2, 102.6, -0.3], ['ronda', C, 104.4, -1.1]] },
-  vuelo: { nav: { reina: [-50.3, 109.2], juglar: null }, en: [['reina', -37.3, 102.2, 0.1], ['juglar', -20.2, 102.5, -0.45]] },
+  sobremesa: { nav: { reina: [-49.7, 109], juglar: [-33, 102], ronda: null }, se: ['cantero'], pasa: { heraldo: [-29.8, 107.9] }, en: [['juglar', -30.4, 101.9, -0.05], ['reina', -19.8, 101.8, -0.5], ['ronda', -46.6, 109, 1.1, 'izq']] },
+  malabares: { se: ['cantero', 'vidriera'], pasa: { reina: [-37.9, 102.5] }, en: [['heraldo', ...HER], ['halconera', -26.2, 102.6, -0.3], ['ronda', C, 104.4, -1.3]] },
+  vuelo: { nav: { reina: [-45.4, 109], juglar: null }, en: [['reina', -37.3, 102.2, 0.1], ['juglar', -20.2, 102.5, -0.45]] },
   aguacero: { nav: { halconera: [-50, 109], juglar: null, reina: [-43.5, 109.5] }, se: ['panadera', 'colmenera', 'pescalibros'], en: [['reina', -32, 103, 0], ['halconera', -24, 101.8, -0.35], ['juglar', C, 104.6, -0.5]] },
-  libros: { nav: { juglar: null, ronda: [-45, 109.5], halconera: [-50, 109] }, se: ['cartero', 'aguadora'], por: 'izq', en: [['juglar', -25.6, 104.6, -0.3], ['ronda', -22.2, 107, -1.15], ['halconera', C + 0.9, 101.9, -0.4]], mira: { heraldo: 0.3 } },
-  comal: { se: ['aguadora', 'musico'], en: [['heraldo', ...HER], ['reina', -41.2, 101.9, 0.2, 'izq'], ['halconera', -27.5, 102, -0.3], ['ronda', C, 104.4, -1.1]] },
+  libros: { nav: { juglar: null, ronda: [-45, 109.5], halconera: [-50, 109] }, se: ['cartero', 'aguadora'], por: 'izq', en: [['juglar', -25.6, 104.6, -0.3], ['ronda', -22.2, 107, -1.3], ['halconera', C + 0.9, 101.9, -0.4]], mira: { heraldo: 0.3 } },
+  comal: { se: ['aguadora', 'musico'], pasa: { juglar: [-24.6, 105.1] }, en: [['heraldo', ...HER], ['reina', -41.2, 101.9, 0.2, 'izq'], ['halconera', -27.5, 102, -0.3], ['ronda', C, 104.4, -1.3]] },
   velada: { nav: { juglar: null, halconera: [-47.8, 109.3] }, se: ['pescalibros'], en: [['heraldo', ...HER], ['juglar', -29.2, 102.8, 0], ['halconera', C, 101.4, -0.4]] },
-  villancico: { se: ['cantero', 'abuela'], en: [['halconera', -26.6, 102, -0.3], ['juglar', -42.4, 103.2, 0.4], ['ronda', -20.4, 103.8, -1.1]] },
+  villancico: { se: ['cantero', 'abuela'], en: [['halconera', -26.6, 102, -0.3], ['juglar', -42.4, 103.2, 0.4], ['ronda', -20.4, 103.8, -1.3]] },
   cenareal: {}, misareal: {}, docereal: {},
 };
 /** Con la plaza vacía, de noche: llegan todos. */
-const TODOS = [['heraldo', ...HER], ['reina', -35.6, 103.6, 0.1], ['juglar', -31.2, 102.4, -0.05], ['halconera', -26.8, 102.2, -0.25], ['ronda', C, 104.2, -1.1], ['aguadora', -50.9, 102.1, 0.5, 'izq']], CON_ELLOS = { musico: [-40.8, 101.6, 0.25], osezna: [-32, 107, 0.05], osezno: [-28.8, 107.2, -0.2] };
+const TODOS = [['heraldo', ...HER], ['reina', -35.6, 103.6, 0.1], ['juglar', -31.2, 102.4, -0.05], ['halconera', -26.8, 102.2, -0.25], ['ronda', C, 104.2, -1.3], ['aguadora', -50.9, 102.1, 0.5, 'izq']], CON_ELLOS = { musico: [-40.8, 101.6, 0.25], osezna: [-32, 107, 0.05], osezno: [-28.8, 107.2, -0.2] };
 /** De noche los oseznos duermen: los acompañan la abuela y el músico, cada quien cerca de donde estaba. */
 const DE_NOCHE = { abuela: [-43, 109, 0.3], musico: [-30.1, 100.4, -0.05] }, CAMBIAN = { reina: [-40.4, 102, 0.2], juglar: [-35.4, 103.2, 0] };
 /** Las escenas de siempre en que la fiesta también es de ellos: se quedan dos o tres, los demás se van. En las otras hay gente en el camino del castillo o muy junta, y se darían al irse: ahí la fiesta es la de siempre. */
@@ -112,7 +112,7 @@ export function fiesta({ GUION, G, cosas, de, enRonda, rondando, hoy }) {
     // Los que se quedan. A los que cuidan de los tres hermanos (tres-plaza.js) no se les toca lo suyo.
     Object.entries(base.estan).forEach(([q, e], i) => {
       if (se.includes(q) || lado(q) === undefined || (dic && base.aparta?.[q] === null)) return;
-      const suyo = (k === 'almuerzo' || k === 'sobremesa') && g.estan[q] && PUEBLO.includes(q) ? g.estan[q] : null, o = de[q]?.obj, [x, z] = para.includes(q) && o?.visible ? [o.position.x, o.position.z] : pasa[q] ?? lado(q) ?? e, ry = para.includes(q) && o?.visible ? o.rotation.y : mira[q] ?? (anchos[q] && q !== 'ronda' ? tope(e[2], -0.3, 0.3) : e[2]); // los del reino, de cara a la familia
+      const suyo = (k === 'almuerzo' || k === 'sobremesa') && g.estan[q] && PUEBLO.includes(q) ? g.estan[q] : null, o = de[q]?.obj, [x, z] = para.includes(q) && o?.visible ? [o.position.x, o.position.z] : (dic && lado(q)) || pasa[q] || lado(q) || e, ry = para.includes(q) && o?.visible ? o.rotation.y : mira[q] ?? (anchos[q] && q !== 'ronda' ? tope(e[2], -0.3, 0.3) : e[2]); // los del reino, de cara a la familia
       if (q === 'ronda' && k === 'guardia') { // sigue su vuelta a la fuente, ya con las ventanas encendidas
         let a = 0, d0 = 1e9; for (let u = 0; o?.visible && u < 60; u += 0.25) { const r = enRonda(u), d = hypot(r.x - o.position.x, r.z - o.position.z); if (d < d0) [a, d0] = [u, d]; }
         const [, , , f, op] = rondando((t) => ({ luces: tope((t - a - 0.4) / 2.6), apaga: suave((t - a - D + 1.1) / 1) })), r = enRonda(a);

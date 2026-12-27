@@ -22,9 +22,11 @@ Lo que necesita el lote está en [FICHA.md](FICHA.md).
 | **El juglar** | La plaza | Gorro de dos puntas | Tres pelotas en el aire, las recoge y saluda |
 | **La halconera** | La peña | El brazo en alto, con el halcón | El halcón sale del guante, da una vuelta y vuelve |
 
+**La fiesta de una meta también es suya:** el heraldo abre con la trompeta, la reina sale a saludar, el juglar lanza las pelotas, el halcón da su vuelta y el caracol enciende sus ventanas una por una. Con ellos, dos o tres de siempre.
+
 **El gesto de dos:** la vidriera pone el vidrio en su hueco, y el cantero lo asienta con tres toques de mazo.
 
-**Los animales que solo viven aquí:** el caracol de la muralla (de noche se le encienden las ventanas) y el halcón.
+**Los animales que solo viven aquí:** el caracol de la muralla (de noche y en las fiestas se le encienden las ventanas) y el halcón.
 
 ## El día
 
@@ -40,7 +42,7 @@ De 22:00 a 4:30 la plaza descansa, como siempre. En cada rato hay más vecinos d
 | 10:30 a 11:30 | El heraldo anuncia a la reina, y no para | heraldo, reina, ronda, pesca libros, colmenera | abuela, osezna |
 | 11:20 a 12:15 | La ronda le da la vuelta a la fuente | ronda, heraldo, cantero, vidriera | panadera y los dos oseznos |
 | 12:15 a 13:30 | Los tres hermanos comen en la plaza y el juglar les pone el espectáculo | juglar, aguadora, colmenera | cartero, panadera |
-| 13:30 a 15:00 | Los tres hermanos duermen aquí la siesta. Al trompo juega también el heraldo | heraldo, colmenera, halconera, cantero | abuela, cartero, osezno |
+| 13:30 a 15:00 | Los tres hermanos duermen aquí la siesta. Al trompo juega también el heraldo | heraldo, colmenera, halconera, cantero | abuela, cartero, osezno (en diciembre, sin él) |
 | 15:00 a 16:00 | Tres pelotas en el aire | juglar, reina, colmenera, vidriera, cantero | abuela y los dos oseznos |
 | 16:00 a 17:00 | Los libros vuelven a su torre. Todos menos uno | pesca libros, reina, heraldo, aguadora, vidriera | maestra, cartero, osezno |
 | 17:00 a 18:00 | El vuelo del halcón | halconera, heraldo, aguadora, ronda | maestra y los dos oseznos |
@@ -66,6 +68,7 @@ Jueves y Viernes Santo, y 1 y 2 de noviembre, queda lo de siempre. También el �
 | Archivo | Qué enseña |
 |---|---|
 | `el-dia.webp` | Los 16 ratos del día en la plaza, con su hora |
+| `meta.webp` | **La fiesta de una meta**, en tira: de día, de noche, en diciembre y en el teléfono |
 | `navidad.webp` | Los cuatro de diciembre |
 | `gestos.webp` | El gesto de cada quien, en siete cuadros. Salen con lo de diciembre puesto |
 | `seis-lados.webp` | Los diez, el caracol solo y el halcón, por seis lados |
@@ -80,17 +83,19 @@ En las láminas de la plaza, el reloj de la torre marca la hora fija de cada luz
 
 ## Lo que falla
 
-1. **Hay pasos muy justos.** Al cambiar de rato o al dar la ronda, alguno pasa a menos de medio metro de otro o de un mueble. Nadie atraviesa a nadie en el día seguido que se midió. La ronda, al llegar para el vidrio, roza por 2 cm la medida de un mueble de la orilla oeste, fuera del cuadro de la plaza. Los demás justos son la ronda junto al quiosco, el cantero con el músico (0.17 m), el cantero junto a la banca de la izquierda, la reina con la osezna (0.19 m) y la aguadora con los oseznos al llegar al almuerzo (0.13 m, fuera del cuadro).
-2. **La fiesta de una meta la hacen los de siempre.** Los diez se van y llegan la abuela, el globero y los demás, como hoy. Mientras los hermanos comen, el juglar se va por delante de su mesa y los tapa un momento.
-3. **Un cruce sin resolver:** si a mitad de la tarde deja de llover, el juglar que entra se topa con la halconera que sale, detrás de las casas.
-4. **El tablado se llena.** Con ocho osos, los más grandes quedan hombro con hombro en la feria.
-5. **Al comal lo tapa su toldo** en el teléfono: la cara de la panadera queda detrás. Ya pasa hoy con las pupusas; no lo arreglé.
+1. **Quedan pasos justos.** De los 83 cambios de un año corriente, 80 pasan a 0.4 m o más y tres se quedan en 0.30 o 0.32: el cantero con la vidriera en Nochebuena, y el cantero junto a la banca de la izquierda al salir del mercado. En las fechas sueltas quedan más: 24 de 166 pasan por debajo de 0.4 m. El más justo, 0.08: la reina y el músico cuando se va la luz.
+2. **En la fiesta, al irse o al llegar, alguno pasa a un par de centímetros de otro**: la halconera y el músico de noche, la reina y la panadera en la ronda de mediodía. No se atraviesan. De noche, el cartero y el músico arrancan pegados: es su ronda de hoy, sin fiesta. Y mientras llegan, alguno pasa un momento por delante de otro: a los 6 segundos, de noche, el juglar cruza delante del músico (se ve en `meta.webp`).
+3. **La fiesta es la de siempre en algunos casos**: en diciembre si la plaza tenía una escena de siempre, en las escenas con el camino lleno y si los diez aún no han bajado. Con una meta intermedia (6 segundos) nadie llega: celebran los que están.
+4. **El tablado se llena.** Con ocho o nueve osos, los más grandes quedan hombro con hombro en la feria y en la fiesta.
+5. **Al comal lo tapa su toldo** en el teléfono: la cara de la panadera queda detrás. Ya pasa hoy con las pupusas; lo arregla el lote.
 6. **La ronda y la halconera pesan doble en dibujos** (cuatro en vez de dos), porque llevan un animal.
 7. **Los objetos van cosidos a la mano.** La aguadora no vuelca el agua en la fuente; solo la lleva y la vigila.
 8. **La reina en negro** pierde la cabeza dentro del cuello. La salvan la corona y la falda.
 9. **En el camino no hay nadie nuevo.** Los diez están en la plaza, y los vecinos de la montaña siguen siendo los de hoy.
-10. **En diciembre, en la siesta de los hermanos hay empate**: tres del reino y tres de siempre. El cantero no cabe, porque el guía se corre junto al puesto.
-11. **Avisos que ya estaban:** al medir el movimiento salen brincos de los oseznos, la abuela y la panadera en el comal, el fresco, la feria, la lluvia, la clase, la siesta y las doce. Son de sus guiones de hoy.
+10. **De día, las ventanas del caracol se notan poco** desde la portada. De cerca y de noche, sí.
+11. **Si empieza a llover a la hora de la siesta**, la halconera y la aguadora corren más de la cuenta un instante, detrás de las casas.
+12. **En la siesta de diciembre**, la trompeta del heraldo le tapa el pecho al mayor de los hermanos. La cara queda libre.
+13. **Avisos que ya estaban:** al medir el movimiento salen brincos de los oseznos, la abuela y la panadera en el comal, el fresco, la feria, la lluvia, la clase, la siesta y las doce. Son de sus guiones de hoy.
 
 **Sin revisar:** un teléfono real, un aparato con tarjeta gráfica (aquí no hay, así que no sé a cuántos cuadros corre) y las pruebas del repositorio.
 
@@ -101,9 +106,10 @@ En las láminas de la plaza, el reloj de la torre marca la hora fija de cada luz
 ```bash
 B=../docs/pulido-visual/vecinos-del-reino
 export MUNDO=reino
-node --import $B/con-los-diez.mjs movimiento.mjs --fino --segundos 60 vidrio anuncio
+node --import $B/con-los-diez.mjs movimiento.mjs --fino --talla 2027-02-03 --segundos 60 vidrio anuncio   # sin --talla mide el 24 de diciembre, con el árbol en su puerta
 node --import $B/con-los-diez.mjs caras.mjs --diciembre docereal
 node --import $B/con-los-diez.mjs $B/laminas.mjs seis hoja.png reina ronda       # seis lados; también fila, tira, cerca, roza y pesa
-VIVO=1 RATOS=anuncio DIA=rato PANTALLA=1 node --import $B/con-los-diez.mjs peso-mundo.mjs reino
+METAS=principal node --import $B/con-los-diez.mjs caras.mjs meta-malabares      # la fiesta de una meta que los encuentra en ese rato
+VIVO=1 RATOS=anuncio,meta-anuncio DIA=rato PANTALLA=1 node --import $B/con-los-diez.mjs peso-mundo.mjs reino
 python3 $B/tomas.py tomas && node --import $B/con-los-diez.mjs postales.mjs tomas/anuncio.json fotos
 ```
