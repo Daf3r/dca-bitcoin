@@ -40,3 +40,4 @@ Todo está hecho en los tres mapas de hoy. Cómo está armado y qué escribe un 
 - `hoja.webp`, lo que aprobó el dueño.
 - `cena.webp` y `cocina.webp`, en el valle; con `-reino` y `-remiendo`, en los otros. `plaza.webp`, su rato con los oseznos.
 - `manos-valle.webp`, `manos-reino.webp` y `manos-remiendo.webp`, las patitas de cerca.
+- `en-la-app.webp`: la tele, el teléfono, las novedades, «Mi osito» y sus retratos.
