@@ -798,7 +798,7 @@
   "dia": {
    "turno": "funcion",
    "hoy": "2026-01-11",
-   "circo": true
+   "circo": true, "circense": true
   },
   "foto": {
    "t": 5,
