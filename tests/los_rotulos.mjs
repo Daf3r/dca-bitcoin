@@ -1,5 +1,5 @@
-// (657) En el reino, ninguna cifra ni el letrero de «Tú» pisa la cara de nadie: ni la de los vecinos, ni la de los osos de la cumbre, ni las de piedra. En once tamaños de
-// pantalla y con dos saldos, con la app de verdad y una tarjeta gráfica de mentira. Necesita npm ci --prefix valle3d.
+// (657) En el reino, ninguna cifra ni el letrero de «Tú» pisa la cara de nadie: ni la de los vecinos, ni la de los osos de la cumbre, ni las de piedra. En el mundo remendado (669), tampoco la de un
+// guardián, vaya «Tú» por donde vaya. En once tamaños de pantalla y con dos saldos, con la app de verdad y una tarjeta gráfica de mentira. Necesita npm ci --prefix valle3d.
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -30,6 +30,8 @@ assert.ok(!REINO || CARAS.length === v.caras().length + 2 && v.caras().length > 
 delete process.env.MUNDO; // de aquí en adelante, el mapa se pide como lo pide una persona
 
 const TALLAS = [[320, 640], [360, 640], [375, 667], [390, 844], [768, 1024], [844, 390], [1100, 700], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]], malos = [];
+/** (669) En las pantallas más justas, además, «Tú» en las partes del camino donde menos sitio tiene su letrero. @type {Record<number, (number | null)[]>} */
+const JUSTAS = [null, 0.52, 0.56, 0.84, 1], ALTURAS = { 320: JUSTAS, 360: JUSTAS, 390: JUSTAS, 844: JUSTAS };
 const b = await chromium.launch();
 try {
   for (const saldo of ['anio', 'mil']) {
@@ -42,14 +44,28 @@ try {
       await p.route('**/paisaje-3d.js*', async (r) => { const q = await r.fetch(), t = await q.text(); assert.ok(t.includes('valle = v;'), 'dónde se guarda el valle'); await r.fulfill({ response: q, body: t.replace('valle = v;', 'valle = globalThis.EL_VALLE = v;') }); });
       await p.goto(`${s.url}/?mundo=${MAPA}`);
       await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE && [...document.querySelectorAll('.v3-rotulos > [data-k]')].length > 3);
+      const alturas = ALTURAS[saldo === 'anio' && !REINO ? width : 0] ?? [null];
+      if (alturas.length > 1) await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE.guardia === 3); // los tres guardianes, ya en su puesto
       await p.waitForTimeout(700); // llegan a su sitio en los primeros cuadros
-      const pisan = await p.evaluate((caras) => {
+      const pisan = await p.evaluate(async ({ caras, alturas }) => {
         const valle = /** @type {any} */ (globalThis).EL_VALLE, ojo = valle.ojo(), aqui = /** @type {HTMLElement} */ (document.querySelector('.v3-rotulos')).getBoundingClientRect(), W = ojo.v().constructor, malas = [];
-        const ven = [...caras.map(([n, x, y, z, m]) => { const [a, c, , r] = ojo.en(new W(x, y, z), m); return [n, a - r, c - r, a + r, c + r]; }), ...valle.cajasOsos().map((/** @type {number[]} */ q, /** @type {number} */ i) => [`oso de la cumbre ${i + 1}`, ...q])];
-        const letras = [...document.querySelectorAll('.v3-rotulos > [data-k]')].map((n) => ({ n: `«${n.textContent}»`, r: n.getBoundingClientRect() })).filter((q) => q.r.width);
-        for (const { n, r } of letras) for (const [quien, a, c, d, e] of ven) if (r.left - aqui.left < d && r.right - aqui.left > a && r.top - aqui.top < e && r.bottom - aqui.top > c) malas.push(`${n} encima de ${quien}`);
+        let letras = [];
+        const mide = (/** @type {number | null} */ alto) => {
+          const ven = [...caras.map(([n, x, y, z, m]) => { const [a, c, , r] = ojo.en(new W(x, y, z), m); return [n, a - r, c - r, a + r, c + r]; }), ...valle.cajasOsos().map((/** @type {number[]} */ q, /** @type {number} */ i) => [`oso de la cumbre ${i + 1}`, ...q])], hay = [];
+          letras = [...document.querySelectorAll('.v3-rotulos > [data-k]')].map((n) => ({ n: `«${n.textContent}»`, r: n.getBoundingClientRect() })).filter((q) => q.r.width);
+          for (const { n, r } of letras) for (const [quien, a, c, d, e] of ven) if (r.left - aqui.left < d && r.right - aqui.left > a && r.top - aqui.top < e && r.bottom - aqui.top > c) hay.push(`${n} encima de ${quien}${alto === null ? '' : `, con «Tú» a ${alto} del camino`}`);
+          return hay;
+        };
+        for (const alto of alturas) {
+          if (alto === null) { malas.push(...mide(null)); continue; }
+          // Los letreros buscan sitio cada 45 cuadros, y un guardián se aparta mientras «Tú» pasa: cuenta lo que se queda así.
+          valle.sube(alto, 0);
+          let hay = [];
+          for (let n = 0; n < 5; n++) { for (let i = 0; i < 60; i++) await new Promise((r) => requestAnimationFrame(r)); hay = mide(alto); if (n && !hay.length) break; }
+          malas.push(...hay);
+        }
         return { malas, letras: letras.length };
-      }, CARAS);
+      }, { caras: CARAS, alturas });
       assert.ok(pisan.letras > 3, `${width}×${height}: se leen las cifras`);
       malos.push(...pisan.malas.map((m) => `${saldo}, ${width}×${height}: ${m}`));
       await cerrar();

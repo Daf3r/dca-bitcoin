@@ -205,7 +205,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
     paso: () => ({
       fuera: ['globero'],
       estan: {
-        escudo: [-34.6, 104.9, 0.62, (t) => { const [u, n] = ciclo(t, PASO), k = entre(u, ALZA - 0.9, ALZA + 0.1, 13.6, 14.8), v = entre(u, 15, 15.5, 16.4, 17.1), m = tope((u - SALEN - 0.4) / 8), l = ((n % 2) + 2) % 2 ? 1 - m : m; return { manos: [[P.cae, P.para, k], [P.escudoBajo, P.escudo, k]], gira: k * mezcla(0.35, -0.85, l) - 0.2 * (1 - k), baja: 1.1 * v, mece: 0.2 * (1 - k) * sin(t * 0.9) }; }, SUYO],
+        escudo: [-34.6, 99.4, 0.62, (t) => { const [u, n] = ciclo(t, PASO), k = entre(u, ALZA - 0.9, ALZA + 0.1, 13.6, 14.8), v = entre(u, 15, 15.5, 16.4, 17.1), m = tope((u - SALEN - 0.4) / 8), l = ((n % 2) + 2) % 2 ? 1 - m : m; return { manos: [[P.cae, P.para, k], [P.escudoBajo, P.escudo, k]], gira: k * mezcla(0.35, -0.85, l) - 0.2 * (1 - k), baja: 1.1 * v, mece: 0.2 * (1 - k) * sin(t * 0.9) }; }, SUYO],
         osezna: [-28.6, 101.6, -0.55, cruza('osezna', 0)], osezno: [-31, 101.9, -0.55, cruza('osezno', 0.25)],
         panadera: [-22.7, 104.3, -0.75, (t) => { const [u] = ciclo(t, PASO), k = entre(u, 6, 7, 12, 13); return { manos: [P.manubrio, P.manubrio], gira: -0.25 - 0.2 * k, baja: 0.6 * entre(u, 15.4, 15.9, 16.6, 17.2), mece: 0.2 * sin(t * 0.8) }; }],
         maestra: [-44.2, 101.4, 0.8, (t) => { const [u, n] = ciclo(t, PASO), k = entre(u, 3, 3.6, 12.4, 13.2); return { manos: [P.cae, [P.cae, V.junta, 1 - k]], saluda: k, brazo: 1, gira: ((n % 2) + 2) % 2 ? 0.1 : 0.25, mece: 0.25 * sin(t * 1.1) }; }],

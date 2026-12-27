@@ -5,3 +5,5 @@ export const ratoMundo = (_d) => '';
 export const MOMENTO_MUNDO = {};
 /** Si a esa hora ya conviene tener aquí a quienes los hacen (aparte.js). */
 export const losEspera = (_d) => false;
+/** El archivo de quienes están a toda hora en la montaña, si en este mundo hay. */
+export const VIGILAN = '';

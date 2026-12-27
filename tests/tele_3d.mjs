@@ -44,6 +44,8 @@ try {
     await abrir('/#tv');
     await p.waitForSelector('html[data-tv][data-tresd]', { state: 'attached' });
     await prestado(p);
+    // Brotar le toma 22 cuadros o más, y pintado sin tarjeta cada uno puede pasar de cinco segundos: ahí se planta de una vez. En las otras dos brota solo.
+    if (pinta) await p.evaluate(() => window.__tele.letrero.ve(window.__tele.claro(), true));
     await p.waitForFunction(() => window.__tele.letrero?.en);
     // La tele cuenta segundos de verdad: en una máquina lenta la cámara ya salió sola de paseo, y volver cuadro a cuadro toma minutos. Se le pide que vuelva.
     await p.evaluate(() => window.__tele.ir('portada', 0.01));

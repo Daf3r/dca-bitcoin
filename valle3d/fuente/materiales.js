@@ -92,8 +92,9 @@ vec3 conNiebla(vec3 c, vec3 p){
   if (uMar > .01) f = min(f + uMar*exp(-max(p.y - 1., 0.)*.13)*smoothstep(78., 190., d)*(.50 + .14*sin(p.x*.05 + uTiempo*.11) + .10*sin(p.z*.09 - uTiempo*.07)), .94);
   // La neblina: entre las casas, a la altura de las puertas, con claros que se mueven. Los tejados asoman, y al levantarse se va adelgazando desde arriba.
   if (uNeblina > .01) {
-    float h = max(p.y - 1.5*uNeblina, 0.), o = sin(p.x*.11 + uTiempo*.10 + sin(p.z*.17)*1.3)*.5 + sin(p.z*.16 - uTiempo*.07 + p.x*.05)*.5;
-    f = max(f, uNeblina*exp(-h*.34)*(.60*smoothstep(8., 60., d) + .10*smoothstep(90., 170., d))*(1. + .22*o));
+    // (669) De la plaza hacia la cámara es un velo a ras del suelo: con la de las casas, a los osos no se les veía el cuerpo.
+    float aqui = smoothstep(91.5, 95., p.z), h = max(p.y - mix(1.5*uNeblina, .4, aqui), 0.), o = sin(p.x*.11 + uTiempo*.10 + sin(p.z*.17)*1.3)*.5 + sin(p.z*.16 - uTiempo*.07 + p.x*.05)*.5;
+    f = max(f, uNeblina*exp(-h*mix(.34, .85, aqui))*(mix(.60, .46, aqui)*smoothstep(8., 60., d) + .10*smoothstep(90., 170., d))*(1. + .22*o));
   }
   vec3 n = mix(uNiebla, uNieblaSol, pow(max(dot(v, uSolVista), 0.), 6.)*.75);
   return mix(c, n, f);
