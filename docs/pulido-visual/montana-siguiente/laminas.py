@@ -1,4 +1,4 @@
-"""Arma las láminas de la ola y de los pinares con las fotos sueltas.
+"""Arma las láminas de la ola, los pinares y la tortuga con las fotos sueltas.
 python3 laminas.py <lámina> <carpeta de las fotos> [carpeta de salida; si no, pagina/img]
 Cómo se saca cada carpeta de fotos, en LA-MONTANA.md, «Dónde se quedó». Sin argumentos, dice las láminas que hay."""
 import os
@@ -38,6 +38,23 @@ DIEZ = [('farolera', 'Alza el farol'), ('pinonero', 'Cierne los piñones'), ('po
         ('tetera', 'Sirve el té'), ('papelera', 'Levanta la hoja al sol'), ('carpintera', 'Revisa el filo del cepillo'), ('tamborero', 'Toca el tambor'), ('papalote', 'Suelta hilo')]
 
 
+def tortuga(letra, titulo, carpeta, salida):
+    """Una composición en una hoja: día y noche a la izquierda, el teléfono al lado, y abajo por detrás y el camino."""
+    from os.path import join
+    foto = lambda n, w, h: recorta(join(carpeta, f'{letra}-{n}.png'), w, h)
+    G, W, T = 8, 1200, 44
+    o = Image.new('RGB', (W + G + 630, T + 675 * 2 + G * 2 + 520), '#ffffff')
+    for n, x, y, w, h in [('dia', 0, T, W, 675), ('noche', 0, T + 675 + G, W, 675), ('tel', W + G, T, 630, 675 * 2 + G), ('atras', 0, T + 675 * 2 + G * 2, 915, 520), ('camino', 923, T + 675 * 2 + G * 2, 915, 520)]:
+        o.paste(foto(n, w, h), (x, y))
+    ImageDraw.Draw(o).text((4, 8), titulo, fill='#17303a', font=ImageFont.truetype(LETRA, 24))
+    ruta = join(salida, f'tortuga-{letra}.webp')
+    o.save(ruta, quality=82, method=6)
+    print(ruta, o.size, os.path.getsize(ruta) // 1024, 'KB')
+
+
+TORTUGAS = {'tortuga-a': ('a', 'Boceto · Tortuga A · La caminante'), 'tortuga-b': ('b', 'Boceto · Tortuga B · La del arrecife')}
+
+
 def recorta(ruta, w, h):
     i = Image.open(ruta).convert('RGB')
     k = max(w / i.width, h / i.height)
@@ -75,6 +92,11 @@ def arma(nombre, fotos, salida):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 3 or sys.argv[1] not in [*LAMINAS, 'pinares-gente-2']:
-        sys.exit(f'{__doc__}\nLáminas: {", ".join([*LAMINAS, "pinares-gente-2"])}')
-    arma(sys.argv[1], sys.argv[2].rstrip('/'), sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pagina/img'))
+    TODAS = [*LAMINAS, 'pinares-gente-2', *TORTUGAS]
+    if len(sys.argv) < 3 or sys.argv[1] not in TODAS:
+        sys.exit(f'{__doc__}\nLáminas: {", ".join(TODAS)}')
+    nombre, fotos, salida = sys.argv[1], sys.argv[2].rstrip('/'), sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pagina/img')
+    if nombre in TORTUGAS:
+        tortuga(*TORTUGAS[nombre], fotos, salida)
+    else:
+        arma(nombre, fotos, salida)

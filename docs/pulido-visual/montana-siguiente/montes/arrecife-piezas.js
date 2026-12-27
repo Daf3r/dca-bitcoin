@@ -57,9 +57,9 @@ function laMarina() {
   const m = new Modelo(); m.detalle = 1;
   m.tubo([[3, 14.4, 4], [4, 15, 16], [6.4, 14.6, 26], [7.8, 14.4, 33]], (t) => mezcla(9.4, 6, t) * (1 + 0.035 * Math.sin(t * 40)), (_x, y) => (y < 11.4 ? PANZA_B : PIEL_B[0]), { n: 32, tramos: 44 });
   m.en(CAB_B, () => caraB(m)); aletaDeMar(m, ALETAS[0]); aletaDeMar(m, ALETAS[1], [-0.1, 0.55, 0.84]);
-  // Atrás, las dos chicas, que hacen de timón, y la colita.
-  for (const l of [-1, 1]) aletaDeMar(m, [[3 + 30 * l, -50, 0.6, 1.8], [3 + 27 * l, -44, 2.4, 4.2], [3 + 21 * l, -36, 5.4, 5], [3 + 14 * l, -26, 8, 5]]);
-  m.tubo([[3, 8, -40], [3, 6, -48], [3, 3, -54]], (t) => mezcla(3.4, 0.3, t), PIEL_B[0], { n: 14, tramos: 10 });
+  // Atrás, las dos chicas, que hacen de timón, y la colita. La izquierda va más cerrada, para no tapar el túnel del tren.
+  for (const l of [-1, 1]) aletaDeMar(m, l > 0 ? [[40, -57, 1, 1.8], [35, -53, 2, 4.4], [28, -45, 4.6, 5.4], [18, -34, 8, 5.4]] : [[-17, -66, 1, 1.8], [-16.4, -60, 2, 4.4], [-14, -51, 4.6, 5.4], [-9, -38, 8, 5.4]]);
+  m.tubo([[3, 9, -42], [3, 6, -52], [3, 1.6, -60]], (t) => mezcla(3.4, 0.3, t), PIEL_B[0], { n: 14, tramos: 10 });
   const g = m.geometria(); g.deleteAttribute('hueso'); const a = new T.Mesh(g, pielDeTortuga('vec3(.26,.28,.32)', 'mix(diffuseColor.rgb, vec3(.70,.78,.80), .30)', '.62')); a.castShadow = a.receiveShadow = true; return a;
 }
 /** Una mesa de coral: un tallo que se abre en un plato ancho, con el filo claro. Encima caben una casa o un mirador. */
@@ -112,7 +112,7 @@ function propio(m, v, ha) {
   let n = 0; for (const [x, z, s, k] of [[-4.6, -1.4, 1.05, 'naranja'], [19, 5.4, 1, 'rosa'], [-17.6, -5.4, 1.1, 'amarillo'], [33.6, -6, 1.1, 'menta'], [13.4, 8.6, 0.8, 'lila'], [-9.6, 8.2, 0.85, 'rojo'], [-29, 2, 0.9, 'rosa'], [16, -12, 1.2, 'lila'], [-2, -14, 1.2, 'rosa']]) si(x, z, 1.2, (y) => cuernos(m, x, y, z, s * 1.4, K[k], ++n));
   for (const [x, z, r, k] of [[-0.6, 9.6, 1.7, 'menta'], [24, 6.4, 1.8, 'amarillo'], [-15, 6.8, 1.5, 'lila'], [9.6, 2, 1.2, 'rosa'], [-24, -2, 1.6, 'menta'], [22.4, -6, 1.6, 'naranja'], [17, 9, 1.9, 'rosa'], [-6, 6.4, 1.3, 'amarillo'], [30, 4, 1.7, 'lila']]) si(x, z, r + 0.9, (y) => cerebro(m, x, y, z, r * 1.25, K[k]));
   // Luces del arrecife: puntitos turquesa que solo se notan de noche.
-  const az = semilla(417); for (let i = 0; i < 150; i++) { const a = az() * 180, r = 0.2 + az() * 0.42, [x, , z] = enCareyB(a, r); if (!libre(x, z, 1.2)) continue; const y = en(x, z); v.esfera(0.1 + az() * 0.1, ['#8ff5e0', '#b9a2ff', '#ffb3cf'][i % 3], { x, y: y + 0.12, z, n: 6, m: 5 }); }
+  const az = semilla(417); for (let i = 0; i < 150; i++) { const a = az() * 180, r = 0.2 + az() * 0.42, [x, , z] = enCareyB(a, r); if (!libre(x, z, 1.2)) continue; const y = en(x, z); v.esfera(0.15 + az() * 0.15, ['#8ff5e0', '#b9a2ff', '#ffb3cf'][i % 3], { x, y: y + 0.12, z, n: 6, m: 5 }); }
   asiento(m, rellanos.osos, { arriba: '#ffc0a6', tapa: ['#ffd2bd', '#ffb79a'], canto: ['#ff8f7a', '#f7767a', '#ffa36e'], pie: ['#c9566a', '#d4685c', '#b84a68'], ancho: [5.4, 5.2] });
 }
 /** El agua que todavía le escurre: del borde al arroyo, al mar y entre placa y placa. */

@@ -1,0 +1,12 @@
+[
+{"nombre": "a-dia", "an": 1920, "al": 1080, "dia": {}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55}},
+{"nombre": "a-tel", "an": 780, "al": 1688, "dia": {}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55}},
+{"nombre": "a-noche", "an": 1920, "al": 1080, "dia": {}, "foto": {"t": 5, "horas": ["noche"], "altitud": 0.55}},
+{"nombre": "a-atras", "an": 1200, "al": 750, "dia": {"turno": "manana"}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55, "reparto": {}, "p": [-70, 46, -125], "o": [6, 24, 10], "fov": 36}},
+{"nombre": "a-camino", "an": 1200, "al": 750, "dia": {"turno": "manana"}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55, "reparto": {}, "p": [-66, 27, 92], "o": [-17, 22, 26], "fov": 40}},
+{"nombre": "b-dia", "an": 1920, "al": 1080, "dia": {}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55}},
+{"nombre": "b-tel", "an": 780, "al": 1688, "dia": {}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55}},
+{"nombre": "b-noche", "an": 1920, "al": 1080, "dia": {}, "foto": {"t": 5, "horas": ["noche"], "altitud": 0.55}},
+{"nombre": "b-atras", "an": 1200, "al": 750, "dia": {"turno": "manana"}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55, "reparto": {}, "p": [-70, 46, -125], "o": [6, 24, 10], "fov": 36}},
+{"nombre": "b-camino", "an": 1200, "al": 750, "dia": {"turno": "manana"}, "foto": {"t": 5, "horas": ["dia"], "altitud": 0.55, "reparto": {}, "p": [-58, 31, 90], "o": [-15, 21, 24], "fov": 42}}
+]

@@ -1,6 +1,6 @@
 # La montaña siguiente: análisis y bocetos
 
-**27 dic 2026: los bocetos de las montañas están en pausa**, hasta que el dueño diga. Qué está aprobado, qué falta y cómo se vuelven a sacar las láminas: [LA-MONTANA.md, «Dónde se quedó»](LA-MONTANA.md#dónde-se-quedó-27-dic-2026).
+**27 dic 2026: los bocetos de las montañas siguen.** Ahora hay dos tortugas para escoger ([§22](LA-MONTANA.md#22-la-tortuga-dos-composiciones-para-escoger)). Qué está aprobado, qué falta y cómo se vuelven a sacar las láminas: [LA-MONTANA.md, «Dónde se quedó»](LA-MONTANA.md#dónde-se-quedó-27-dic-2026).
 
 Idea 56 de [las cien](../../proxima-version.md). El 24 dic 2026 el dueño pidió analizarla a fondo, con bocetos, antes de decidir. **Aquí no se construyó nada de la app**: son imágenes y una propuesta. Parte del diseño del [555](../../campamentos/555-la-montana-que-sigue.md) y cambia dos de sus tres propuestas.
 

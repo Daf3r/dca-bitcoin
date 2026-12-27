@@ -28,11 +28,11 @@ export const tortugas = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FA
   const { 'calles.js': _c, 'osos.js': _o, 'pueblo.js': P, ...playa } = V.costa; V['tortuga-playa'] = { ...playa, 'pueblo.js': [...P.slice(0, 5), (t) => P[6](t).replace("import { propiosEn } from './calles.js';\n", '')] };
   const CORAL_B = {
     musgo: '0.', talla: '0.', cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); }',
-    donde: 'max(step(elipse(P.xz, vec2(3., -8.), vec2(43., P.z < -8. ? 42. : 36.)), 1.)*smoothstep(.0, .8, P.y - 8.4), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2))',
+    donde: 'max(step(elipse(P.xz, vec2(3., -8.), vec2(43., P.z < -8. ? 44. : 36.)), 1.)*smoothstep(.0, .8, P.y - (P.z < -12. ? .4 : 8.4)), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2))',
     color: `      float an = ruido(vec2(P.x*.5 + P.z*.32, P.y*.62 - P.z*.3)), bn = ruido(vec2(P.x*1.7 + P.z*.9, P.y*1.9 - P.z*.8)), cn = ruido(P.xz*.21 + P.y*.12);
       vec3 piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
       // De la arena para arriba: la piel en sombra bajo el borde, la junta clara y, desde los 31, la roca del arrecife en franjas.
-      float al = step(elipse(P.xz, vec2(3., -8.), vec2(43., P.z < -8. ? 42. : 36.)), 1.), cu = al*smoothstep(8.4, 9., P.y), ar = al*smoothstep(30.5, 32., P.y + an*2.);
+      float al = step(elipse(P.xz, vec2(3., -8.), vec2(43., P.z < -8. ? 44. : 36.)), 1.), cu = al*smoothstep(.0, .6, P.y - (P.z < -12. ? .4 : 8.4)), ar = al*smoothstep(30.5, 32., P.y + an*2.);
       piedra = mix(piedra, mix(vec3(.045,.12,.16), vec3(.09,.20,.25), bn), cu); piedra = mix(piedra, mix(vec3(.040,.150,.175), vec3(.080,.245,.250), bn), al*smoothstep(14.6, 15.6, P.y));
       vec3 co = mix(vec3(.70,.24,.27), vec3(.86,.42,.30), smoothstep(.35, .65, cn)); co = mix(co, vec3(.52,.28,.60), smoothstep(.55, .75, ruido(P.xz*.16 + 21.))); co = mix(co, vec3(.95,.70,.52), smoothstep(.62, .8, bn)*.2); float es = fract((P.y - 31.6)/3.9); co *= mix(.72, 1.06, smoothstep(.0, .5, es)); co = mix(co, vec3(.97,.80,.66), smoothstep(.74, .86, es)*smoothstep(1., .93, es)*.7); piedra = mix(piedra, co*(.86 + .22*an), ar);
 `,

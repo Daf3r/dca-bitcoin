@@ -3,7 +3,7 @@
 24 dic 2026. El dueño, por la sesión del lote 7: «Si apruebo todo pero siento que la montaña se podría hacer mejor primero dile que analice bien antes de prototipar». Empezó como **solo análisis**; desde el 25 dic la de hoy, los pinares, el volcán y la tortuga ya están modeladas (apartado 5 y la página). Las cifras salen de `node medir-montana.mjs`, de otras mediciones sueltas de hoy y de leer el código. Lo que es estimación mía lo dice.
 
 ## Dónde se quedó (27 dic 2026)
-**El dueño puso en pausa los bocetos de las montañas** (por la sesión del lote 7). Se retoman cuando él lo diga. Nada de esto está en la app.
+**Retomados el 27 dic**, después de una pausa. Se entrega de uno en uno y se espera respuesta: ahora toca que el dueño escoja entre las dos tortugas ([§22](#22-la-tortuga-dos-composiciones-para-escoger)). Nada de esto está en la app.
 
 **Aprobado como boceto**
 - **La ola, completa** ([§20](#20-la-ola)).
@@ -15,17 +15,13 @@
 | Mapa | Falta |
 |---|---|
 | Los pinares | Las seis paradas, los dos hitos con sus recuerdos, lo que enciende cada campamento, los once sitios, las fiestas en una lámina y los tres hermanos |
-| La tortuga | Las dos composiciones para que el dueño escoja. La primera quedó **a medias** (abajo) |
+| La tortuga | Que el dueño escoja entre las dos ([§22](#22-la-tortuga-dos-composiciones-para-escoger)); después, sus diez habitantes y el resto del mundo |
 | La geoda | Todo: dos composiciones para escoger |
 | Las islas, el volcán y la ceiba | Los diez habitantes de cada uno, y lo que dice la tabla «Lo que le falta a cada uno» |
 
 **Hasta dónde llega un boceto** (el dueño, 27 dic 2026): enseña cómo se ve y qué hace cada quien. Afinar movimientos, medir cruces entre escenas y bajar triángulos le toca al lote, y se apunta en «Para el lote».
 
-**La tortuga, sin terminar.** `m-tortuga-a`, «la caminante». La idea: una tortuga de tierra de pie, con las placas en punta de colores de coral, casas y huertos entre placa y placa, y la cabeza baja, a la derecha. Hay una sola foto de día, [tortuga-a-sin-terminar.webp](pagina/img/tortuga-a-sin-terminar.webp), sin revisar. Está en `tortugas.mjs`, `montes/caminante.js`, `caminante-piezas.js` y `tortuga-comun.js`.
-- **Lo que está mal en esa foto**: las placas de los lados salen rayadas, con huecos por donde se ve la ladera; hay picos sueltos donde el camino las corta; las lomas de arriba tienen nieve; falta el ala junto a la pata de adelante; y la cabeza queda detrás de los pinos.
-- **No tiene** casas, huertos, campamentos propios, pueblo ni habitantes. Pesa 235 llamadas y 3.61 M así como está.
-- **La segunda no se empezó**: una tortuga marina que sale de la laguna con un arrecife encima. Se sube por la aleta, con el agua corriendo por las juntas.
-- La tortuga vieja, `m-tortuga`, sigue igual y es la que hay que rehacer.
+**La tortuga.** Las dos composiciones están listas para escoger: `m-tortuga-a` y `m-tortuga-b`. Todavía sin habitantes. Todo en el [§22](#22-la-tortuga-dos-composiciones-para-escoger).
 
 **Cómo se vuelven a sacar las láminas.** Desde esta carpeta, con `npm ci --prefix ../../../valle3d` hecho. Primero las fotos, con `node bocetos.mjs postales <vestido> <tomas> <carpeta>`; después, `python3 laminas.py <lámina> <carpeta>`, que pide Pillow.
 
@@ -57,7 +53,7 @@
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
 | La ola | **Aprobada como boceto.** El mundo completo: pueblo, gente, animales, once sitios, seis paradas y dos hitos, tres campamentos, quince fiestas, los tres hermanos y su «Tú» | `m-ola-p` (con hermanos, `h-ola`) | `7bc42cbd` y lo que sigue | [§20](#20-la-ola) |
 | Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Hechos la portada, su gente, su día y su «Tú»; faltan las paradas, los sitios y las fiestas | `m-pinares-b` | `0d35eb59`, partes 1 y 2 | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
-| La tortuga | **Sin terminar.** La primera composición, a medias; la segunda, sin empezar | `m-tortuga-a` | en pausa | [Dónde se quedó](#dónde-se-quedó-27-dic-2026) |
+| La tortuga | Dos composiciones para escoger; sin habitantes | `m-tortuga-a`, `m-tortuga-b` | espera al dueño | [§22](#22-la-tortuga-dos-composiciones-para-escoger) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
 1. **Abrir esta rama** (`claude/bocetos-montana-siguiente`) **sin traerle `main`**. Cada vestido son parches de texto sobre `valle3d/fuente` tal como estaba el 25 de diciembre (`69fc506e`); con otra fuente dejan de encajar y el armado se detiene diciendo cuál no encontró.
@@ -2458,3 +2454,33 @@ Topes: 320 llamadas, 3.6 M y 120 KB. **La herramienta de fotos suma 0.12 M de m�
 **Dos fallos que aparecieron al verlas dentro de la app**, y que sirven para todos los mapas:
 - El vestido viejo del pinar traía importaciones en círculo: las fotos salían bien y la app no abría en 3D.
 - La app busca en qué punto del camino queda un campamento **solo en planta, sin mirar la altura**. En la garganta, el puente del pino pasa encima de la aguja, y con el millón cumplido «Tú» aparecía casi en la cumbre. Donde un camino pase por encima de un campamento, hay que comparar también la altura (`terreno.js: junto`).
+
+## 22. La tortuga: dos composiciones para escoger
+27 dic 2026. Solo cómo se ve: sin habitantes, y el pueblo de abajo es el de siempre. Archivos: `tortugas.mjs`, `montes/tortuga-comun.js`, `montes/caminante*.js` (A) y `montes/arrecife*.js` (B).
+
+| | A · La caminante | B · La del arrecife |
+|---|---|---|
+| Lámina | [tortuga-a.webp](pagina/img/tortuga-a.webp) | [tortuga-b.webp](pagina/img/tortuga-b.webp) |
+| Quién es | De tierra, de pie y de perfil; baja a beber al nacimiento | Marina, de frente, recién salida del agua; saluda con una aleta |
+| La montaña | El caparazón: placas en punta, con sus anillos, y huertos en las juntas | El caparazón de carey azul y, encima, un arrecife en gradas |
+| La subida | Por la cola; dos vueltas entre las hileras de placas, y la cumbre | Por la aleta izquierda; dos vueltas por el caparazón y tres por el arrecife |
+| Los 100 mil | Casa redonda con techo de placa, junto a la pata | Casa caracola en la arena, junto a la aleta |
+| El millón | Una garita con campana, sobre el cuello | Una almeja abierta con su perla |
+| Casas de muestra | Tres en el borde y dos en el lomo | Dos en mesas de coral y una en la ladera |
+| En el teléfono | La cabeza y las dos patas de adelante | La cabeza y las dos aletas de adelante |
+| Peso de día a 1920 | 235 llamadas, 3.58 M | 235 llamadas, **4.18 M** (el tope es 3.6) |
+
+**Recomendación: la B.** Es la que más se distingue de las demás montañas: la aleta en alto se reconoce antes que el caparazón, la cara queda de frente y el arrecife da sitio para un pueblo distinto a todos. La A se lee igual de rápido y pesa menos, pero su monte verde con terrazas se acerca más a lo que ya hay.
+
+**Lo que no me convence**
+- A: las placas se ven algo duras de lejos y apagadas de noche; la cola se funde con el prado sin un final claro; detrás de la cola, el caparazón queda verde y liso.
+- B: a media subida, «Tú» pasa justo detrás de la cabeza; las mesas de coral se ven de canto desde la portada; el brillo del arrecife de noche es tímido.
+
+**Para el lote**
+- A: la muesca del borde donde entra el camino.
+- B: bajar unos 0.6 M de triángulos; decidir si la aleta se queda en alto o si es un saludo a ciertas horas.
+- Las dos: ojos cerrados cuando el valle descansa, dónde se posan los animales y el pueblo de abajo con su propia cara.
+
+**Sin comprobar:** dentro de la app con el saldo encima, los doce lados, la lluvia, las fiestas, los cruces y un teléfono real.
+
+**Cómo se sacan:** `node bocetos.mjs postales m-tortuga-a <tomas> <carpeta>`, con las cinco tomas `a-…` de `tomas/tortuga-dos.json` (las `b-…`, con `m-tortuga-b`), y `python3 laminas.py tortuga-a <carpeta>`.
