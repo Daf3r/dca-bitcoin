@@ -19,6 +19,9 @@ Los avisos del monitor salen abajo a la derecha, justo donde ahora está el letr
 - **El saludo del día** («Noche de Leónidas») sale en el cielo, a la derecha, en dos renglones como mucho para no llegar a la bandera. Donde no hay letrero debajo sigue colgando del borde del paisaje, como dice el [434](434-pulido-del-monitor.md).
 - **Un aviso del libro** («Compra guardada») sube por encima de las dos tablas. Se decide al llegar, no al desplazar la página: así no brinca.
 
+## La ventana del precio cabe siempre
+Desde el letrero se abre hacia arriba: si no cabe debajo de la tabla, se apoya en el pie de la pantalla (`precio.js: colocar`). Se mide con la línea ya dibujada; antes de eso medía menos y a 1920 × 1080 se salía.
+
 ## En movimiento
 - Las letras y la madera se mecen juntas: en un minuto de vaivén, que llega a 10 px a 1920, la esquina que más se despega se separa 1 px; en el teléfono, 0.3.
 - Al ir a la orilla y al volver, la tabla no se queda vacía en ningún cuadro.

@@ -120,10 +120,12 @@ export function refrescar() {
 }
 
 function colocar() {
-  // Nace de la etiqueta del precio: su misma esquina, sin salirse de la pantalla (en el teléfono es una hoja y manda el CSS). La del letrero está abajo (697): de ahí se abre hacia arriba.
-  const r = $('cotizacion').getBoundingClientRect(), ancho = panel.offsetWidth || 432, { clientWidth: w, clientHeight: h } = document.documentElement;
+  // Nace de la etiqueta del precio: su misma esquina, sin salirse de la pantalla (en el teléfono es una hoja y manda el CSS). La del letrero está abajo (697): si no cabe
+  // hacia abajo, se apoya en el pie de la pantalla y crece hacia arriba, aunque al cambiar de periodo tenga un renglón más.
+  const r = $('cotizacion').getBoundingClientRect(), ancho = panel.offsetWidth || 432, { clientWidth: w, clientHeight: h } = document.documentElement, y = Math.max(12, r.top - 6), cabe = y + panel.offsetHeight + 40 <= h;
   panel.style.setProperty('--dpr-x', `${Math.round(Math.max(16, Math.min(r.left - 6, w - ancho - 16)))}px`);
-  panel.style.setProperty('--dpr-y', `${Math.round(Math.max(12, Math.min(r.top - 6, h - panel.offsetHeight - 16)))}px`);
+  panel.style.setProperty('--dpr-y', cabe ? `${Math.round(y)}px` : 'auto');
+  panel.style.setProperty('--dpr-b', cabe ? 'auto' : '16px');
 }
 
 export function abrir() {
@@ -131,8 +133,8 @@ export function abrir() {
   if (!dolares.value && !sats.value) { manda = 'usd'; dolares.value = '20'; }
   cifras();
   panel.showModal();
-  colocar();
   dibujar(true); cambiar();
+  colocar();
 }
 
 rangos.addEventListener('click', (e) => {
