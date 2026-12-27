@@ -1,5 +1,6 @@
 // (681) El vuelo de la compra, medido: en todo el camino de los tres mapas y con cada cosa que «Tú» puede llevar puesta, cabe entero en la pantalla, la cifra no le cae
 // encima ni a él ni a la cara de los tres de la cumbre, a ninguno de ellos lo parte el borde, la toma cuida las caras de los tres hermanos cuando andan a su lado (con sus cuerpos de verdad, en `hermanos_tele.mjs`), ningún letrero del camino se queda medio escondido detrás de él, y el del prado queda por encima de lo que recorta una tele.
+// (710) Y la portada de la tele: el pueblo entero a la izquierda y, encima de lo más alto de la montaña, un 6 % de cielo, en pantallas de todas las formas.
 // Todo con la patita en alto, que es como se le ve mientras se lee la cifra. Sin pintar un píxel.
 //   node tests/vuelo_tele.mjs            · MUNDO=reino, para uno solo
 import { fileURLToPath } from 'node:url';
@@ -46,10 +47,18 @@ window.mide = async (an, al, libros) => {
   const alza = { pisa: pisa(cerca, 0.07 * an, 0.12 * al, 0.5 * an, 0.46 * al, an, al) + pisa(cerca, 0.07 * an, 0.46 * al, 0.4 * an, 0.52 * al, an, al), cima: v.proyecta('cima').slice(0, 2).map((x, i) => x / (i ? al : an)), tu: caja(yo.obj, a.cam) };
   v.ve('portada', 0); v.cuadro({ t: 40 });
   // La columna del saldo (styles.css: a 5.6vw, de 36vw de ancho), con sus 8 px de aire y los 12 que se corre: rayos que tienen que irse al cielo, que queda a más de un kilómetro.
-  const roca = [], pantalla = (w, h) => { ancho = w; alto2 = h; v.cuadro({ t: 40 }); };
+  const roca = [], pantalla = (w, h) => { ancho = w; alto2 = h; v.mide(); v.cuadro({ t: 40 }); };
   for (const [w, h] of [[an, al], [1366, 768], [1440, 900], [1024, 768], [2560, 1080]]) {
     pantalla(w, h);
     if (pisa(cerca, 0.056 * w - 20, 0.0333 * w - 20, 0.416 * w + 20, 0.1156 * w + 20, w, h)) roca.push(w + '×' + h);
+  }
+  // (710) El borde de arriba: rayos a lo largo de toda la pantalla, a un 6 % del borde, que tienen que irse al cielo; ahí tampoco llega «Tú» en la cumbre. Y la iglesia, que es lo primero del pueblo, entera.
+  const techo = [];
+  for (const [w, h] of [[an, al], [1909, 937], [1366, 768], [1440, 900], [2560, 1080]]) {
+    v.sube(0.6); pantalla(w, h); a.e.updateMatrixWorld(true);
+    for (let x = 0.5; x < 240; x++) { rayo.setFromCamera(new T.Vector2(x / 120 - 1, 0.88), a.cam); const q = rayo.intersectObject(a.e, true).find((o) => cerca(o) && o.object.visible); if (q) techo.push(w + '×' + h + ' a un ' + (x / 2.4).toFixed(0) + ' % del ancho'); }
+    const [x] = new T.Vector3(-56, 4, 95).project(a.cam).toArray(); if (x < -1) techo.push(w + '×' + h + ', la iglesia');
+    for (const k of [0.97, 1]) { v.sube(k); v.cuadro({ t: 40 }); if (caja(yo.obj, a.cam)[1] > 0.88) techo.push(w + '×' + h + ', «Tú» arriba'); }
   }
   pantalla(an, al);
   for (const traje of ROPA) { v.ponDia({ traje }); v.cuadro({ t: 40 }); const b = new T.Box3().setFromObject(yo.obj); alto.push([traje, +(b.max.y - yo.obj.position.y).toFixed(2)]); }
@@ -93,7 +102,7 @@ window.mide = async (an, al, libros) => {
     if (tapa > 3) tras.push(s + ' s, altitud ' + alt.toFixed(2));
   }
   v.destruye();
-  return { tras, ellos, alza, roca, sale, letrero, alto, medias: [...new Set(medias)] };
+  return { tras, ellos, alza, roca, techo, sale, letrero, alto, medias: [...new Set(medias)] };
 };`;
 /** Libros que acaban de pasar una etapa, o un poco después. */
 const LIBROS = [101e3, 107e3, 115e3, 251e3, 262e3, 28e4, 5e5, 505e3, 52e4, 5756e2, 76e4, 8e5].map((s) => {
@@ -108,9 +117,10 @@ try {
     const p = await b.newPage(); p.on('pageerror', (e) => { mal++; console.error(e.stack?.slice(0, 600)); }); p.setDefaultTimeout(160_000);
     await p.evaluate(sinTarjeta);
     await p.addScriptTag({ content: outputFiles[0].text });
-    const { tras, ellos, alza, roca, sale, letrero, alto, medias } = await p.evaluate((l) => window.mide(1920, 1080, l), LIBROS), n = mundo || 'valle';
+    const { tras, ellos, alza, roca, techo, sale, letrero, alto, medias } = await p.evaluate((l) => window.mide(1920, 1080, l), LIBROS), n = mundo || 'valle';
     if (process.env.DICE) console.log(n, JSON.stringify(alto), JSON.stringify(letrero.map((x) => +x.toFixed(3))), `\n${sale.map((q) => `${q.m} ${q.traje} lado ${q.lado} ${q.tu} | ${q.caras.map((f) => f.map((x) => x.toFixed(2)))} | ${q.fov} ${q.cuerpos.join(' ')}`).join('\n')}`);
     cumple(!roca.length, `${n}: detrás del saldo, con su aire y corrido adonde se corre, solo hay cielo${roca.length ? `: a ${roca} no` : ''}`);
+    cumple(!techo.length, `${n}: en la portada de la tele cabe el pueblo entero, y arriba de lo más alto queda al menos un 6 % de cielo${techo.length ? `: no en ${techo}` : ''}`);
     cumple(!alza.pisa && alza.cima[1] > 0.08 && alza.cima[1] < 0.5 && alza.tu[3] > -0.6, `${n}: al llegar a una meta se ven la cumbre y «Tú», y la cifra tiene solo cielo detrás${process.env.DICE || alza.pisa ? `: ${JSON.stringify(alza)}` : ''}`);
     const pierde = (/** @type {number} */ k) => ellos.reduce((/** @type {number} */ suma, /** @type {number[]} */ q) => suma + q[k], 0) / ellos.length;
     cumple(ellos.length > 90 && pierde(0) < 1.1 && pierde(0) < pierde(1) * 0.6, `${n}: con los tres hermanos a su lado, la toma cuida sus caras: se pierde ${pierde(0).toFixed(2)} de tres (con la primera de la lista, ${pierde(1).toFixed(2)})`);
