@@ -25,6 +25,7 @@ Movido **tal cual** de `CLAUDE.md` el 22 dic 2026. Es historia de noviembre: lo 
   - En la orilla, los letreros tapan alguna cara en el embarcadero, las garzas, el vado, las ninfas y la escalinata. [693](campamentos/693-una-compra-de-camino.md)
   - En las fotos `foto-fauna-*` del valle y del reino, la abeja sale metida en la flor.
   - El perro de los Reyes. Y detrás del tren, los cristales, el nido y la cabina se ven unos cerros nevados que son los de siempre, no los del reino.
+  - Seis cambios de rato, de 259, en los que dos osos se rozan un instante según quién llegó antes; tres, en la esquina de la última casa. La lista, en [727](campamentos/727-lo-que-se-midio-de-los-diez.md).
   - Una meta que cae durante la cocina de Puppy (17:45 a 18:45) se celebra con la fiesta de siempre. [723](campamentos/723-la-fiesta-de-una-meta.md)
 - **Las demás montañas, en pausa** (26 dic 2026): el dueño decidió quedarse por ahora con tres mapas (el valle de siempre, el reino y el mundo remendado). Las islas del cielo, el volcán, la ceiba, la ola y las que siguen se quedan en bocetos hasta que él diga.
 - **Lo que solo puede hacer el dueño** (aquí no se puede probar ni tocar; de la §10 de la auditoría final):
