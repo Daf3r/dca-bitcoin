@@ -35,7 +35,6 @@ export function medidasValle(host) {
 export function opcionesValle({ techo, pie }, inicio, plantar, traje, datos = S) {
   const { compras, fiesta, familia, mensajes, firmas, cumples } = datos;
   const libro = vozLibro(), dia = diaVista(), ruta = rutaCercana();
-  const cercana = ruta.paradas[0];
   return {
     techo, pie, inicio, plantar, libro, tocable: true,
     // En el dibujo, el letrero va a la izquierda del animal que visita; con el valle en 3D o su foto, donde siempre (letrero.js).
