@@ -7095,7 +7095,7 @@ try {
     // caben, los tres; si no, la pareja o el grande; si no, ninguno. Nunca tocan nada.
     // 240 · El rótulo se apoya bajo la repisa. En horizontal caben
     // los dos peluches del libro grande sin tocar la marca ni el sendero.
-    const MATRIZ = { anio: [[390, 844, 3], [430, 873, 3], [390, 664, 3], [320, 568, 3], [844, 390, 1], [768, 1024, 3], [1440, 900, 3], [2560, 1440, 3]], mil: [[390, 844, 3], [1440, 900, 3], [320, 568, 1]], ballena: [[390, 844, 3], [1440, 900, 3], [844, 390, 2]], hoy: [[390, 844, 3], [844, 390, 2]] };
+    const MATRIZ = { anio: [[390, 844, 3], [430, 873, 3], [390, 664, 3], [320, 568, 3], [844, 390, 1], [768, 1024, 3], [1440, 900, 3], [2560, 1440, 3]], mil: [[390, 844, 3], [1440, 900, 3], [320, 568, 3]], ballena: [[390, 844, 3], [1440, 900, 3], [844, 390, 2]], hoy: [[390, 844, 3], [844, 390, 2]] };
     for (const [esc, tams] of Object.entries(MATRIZ)) {
       // Los datos del escenario se fijan a un miércoles: a 320×568 que quepa o no el oso depende de la cifra del saldo, que cambia con el día de la semana (un jueves salía 0).
       const srv = await servidor(esc, { FECHA_PRUEBA: '2026-11-18' });
@@ -7106,9 +7106,6 @@ try {
           const o = await osos(t.p);
           ok(o.n === esperados && o.fallos.length === 0, `25·sitio ${esc} ${w}×${h}: ${esperados} oso${esperados === 1 ? '' : 's'} y nada tocado (${resumen(o)})`);
           if (o.n) ok(!o.toque, `25·sitio ${esc} ${w}×${h}: no se tocan (un toque pasa a la escena)`);
-          if (esc === 'mil' && w === 320 && h === 568) {
-            eq([...o.quienes], ['grande'], '25·sitio · el rótulo a la derecha deja sitio para el vigía del libro largo');
-          }
           if (esc === 'anio' && w === 320 && h === 568) {
             const seVen = await t.p.evaluate(() => {
               const caras = [...document.querySelectorAll('#m-osos > .oso')].map(o =>

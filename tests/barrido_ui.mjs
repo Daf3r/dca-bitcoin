@@ -76,6 +76,12 @@ const medir = () => {
   for (const el of document.querySelectorAll('button, summary, a.f-tx, a.enlace, label.enlace, input[type=checkbox]')) {
     if (!visible(el) || el.closest('dialog:not([open])') || el.closest('.sr')) continue;
     const r = el.getBoundingClientRect();
+    // (697) Una tabla más baja que su zona de toque la alarga con un `::before`, como el letrero del prado: se mide lo que de verdad recibe el dedo, arriba y abajo.
+    const z = getComputedStyle(el, '::before'), alto = z.content !== 'none' && z.position === 'absolute' ? parseFloat(z.height) : 0;
+    if (r.height < 47.5 && r.width >= 47.5 && alto >= 47.5) {
+      const x = r.left + r.width / 2, y = r.top + r.height / 2, llega = (d) => { const q = document.elementFromPoint(x, y + d); return !q || el.contains(q) || document.querySelector('dialog[open]'); }; // con una hoja abierta, lo de debajo no recibe toques
+      if (llega(-23) && llega(23)) continue;
+    }
     if (Math.min(r.width, r.height) < 47.5) out.toque.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''} ${Math.round(r.width)}×${Math.round(r.height)}`);
   }
   return out;

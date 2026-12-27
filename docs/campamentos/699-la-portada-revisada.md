@@ -31,6 +31,7 @@ Desde el letrero se abre hacia arriba: si no cabe debajo de la tabla, se apoya e
 - `tests/letrero.mjs`: con el nombre más largo y en diez pantallas, las letras y la cifra caben en su tabla, el letrero no se cruza con la barra, «Anotar», la plaza ni el botón del animal, y su zona de toque llega a 48 px.
 - `tests/animales_sueltos.mjs`: los animales del teléfono, en su sitio nuevo.
 - `tests/diecinueve_pulido.mjs`: de 1100 a 2560 px, ni el saludo del día ni un aviso tapan el letrero.
+- `tests/barrido_ui.mjs`: un botón con la zona de toque más alta que su tabla se mide con el puntero, arriba y abajo, y no por la caja que se ve.
 - `tests/test_ui.mjs`: con el tabulador se llega a la parada antes que al pueblo y al animal, que quedan más abajo.
 
 ## Lo que no se pudo probar aquí

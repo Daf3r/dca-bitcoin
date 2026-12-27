@@ -15,6 +15,7 @@ No es el de la [tele](680-la-tele-despejada.md): aquel tiene tejado y se turna; 
 | Teléfono de pie | la parada | encima de la barra, a la derecha de «Anotar»; el poste baja por detrás de la barra |
 | Teléfono acostado | la parada | abajo a la derecha, al borde de la laguna |
 | «Todo junto» | la parada | abajo a la derecha; no hay barra que la acompañe |
+| Paisaje dibujado, por debajo de 1100 px | la parada | si taparía la laguna, o el teléfono está acostado, en la otra orilla: la laguna y el comienzo del camino quedan libres y se pueden tocar |
 
 - El tamaño lo da la pantalla: a 1920 el precio mide 26 px y a 2560, 35. Con la letra grande la tabla crece hasta donde hay sitio, y nunca queda con la letra más chica que sin ella.
 - Un nombre largo se achica un poco para caber en un renglón, hasta 13 px. Si aun así no cabe, va en dos, y la tabla se ciñe al más largo.
@@ -49,9 +50,9 @@ Medido en Nochebuena con `peso-mundo.mjs`, con el letrero y sin él (`SIN_LETRER
 
 | | El valle | El reino | El remendado |
 |---|---|---|---|
-| 1920 | 276 | 271 | 286 |
-| 390 | 276 | 268 | 277 |
-| Acostado | 308 | 299 | 307 |
+| 1920 | 277 | 272 | 287 |
+| 390 | 277 | 269 | 278 |
+| Acostado | 309 | 300 | 308 |
 
 `peso-mundo.mjs` lo lleva puesto desde ahora.
 

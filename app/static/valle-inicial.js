@@ -38,9 +38,10 @@ export function opcionesValle({ techo, pie }, inicio, plantar, traje, datos = S)
   return {
     techo, pie, inicio, plantar, libro, tocable: true,
     // En el dibujo, el letrero va a la izquierda del animal que visita; con el valle en 3D o su foto, donde siempre (letrero.js).
-    letrero: (W, H, fauna) => {
-      const dibujo = !document.documentElement.matches('[data-tresd], [data-espera3d], [data-fija]'), l = colocaLetrero(W, H, dibujo && W >= 700 ? { x: fauna.x - 10 } : null);
-      return dibujo && l && W < 700 ? { ...fauna, x: Math.min(fauna.x, l.caja[0] - 8 - fauna.lado) } : fauna;
+    letrero: (W, H, fauna, lago) => {
+      const dibujo = !document.documentElement.matches('[data-tresd], [data-espera3d], [data-fija]'), toque = Math.min(lago.cy - 24, (fauna.alLado ? H : fauna.y - 1) - 48);
+      const l = colocaLetrero(W, H, dibujo && W >= 700 ? { x: fauna.x - 10 } : null, dibujo && W < 1100 ? { x0: lago.cx - lago.rx, x1: lago.cx + lago.rx, y0: Math.min(toque, lago.cy - lago.ry), y1: toque + 48 } : null);
+      return dibujo && l && W < 700 && l.caja[3] > fauna.y ? { ...fauna, x: Math.min(fauna.x, l.caja[0] - 8 - fauna.lado) } : fauna;
     },
     sats: R.sats, meta: R.meta, etapa: R.etapa, compras: R.nCompras, ventas: R.nVentas,
     fechas: Object.fromEntries(R.camino.map(h => [h.m, h.fecha])),
