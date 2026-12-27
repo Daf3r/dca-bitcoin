@@ -32,7 +32,7 @@ export const LETREROS = { entre: 9, cerca: 6, lejos: 6, lados: [1.5, 1.9, 2.4], 
 };
 export const FAROLITO = 1.12, PATAS_CUELGAN = true;
 /** Los tres están abajo de la capucha: se miran desde el frente, con la bandera arriba y la máscara al lado. */
-export { PISA } from '../mundo.js';
+export { ALZA, PISA } from '../mundo.js';
 /** El rey pesa: del espejo del agua se quita lo que apenas se nota en él. */
 export const AHORRA = true;
 /** La ciudad de la falda sube hasta 23 m: el globo pasa por delante de ella, sobre el lago y las colinas. */

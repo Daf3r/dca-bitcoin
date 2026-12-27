@@ -71,6 +71,8 @@ export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, 2 + i * 3.4, w ** 1.25)
 export const enCampo = (_x, _z, _r) => false;
 /** (656) Cuánto más alto que el sendero se pisa a `s` metros de camino, donde va sobre losas más gruesas. */
 export const PISA = (_s) => 0;
+/** (691) Lo que se alza «Tú» con su base donde la cuesta se la taparía. Solo él: los demás no llevan base. */
+export const ALZA = (_s) => 0;
 /** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */
 export const SUELO = {};
 /** (668) Dónde se paran unos vecinos de los que llegan, si las casas de este mundo los taparían: los gemelos, a lo ancho del valle; la florista, desde el medio de su puesto (vecindad.js). */

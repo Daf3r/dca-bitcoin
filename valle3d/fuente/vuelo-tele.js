@@ -2,6 +2,7 @@
 // se mira en cada metro de camino está medido de antemano (`vuelo-plano.js`, que escribe vuelos.mjs); aquí se escoge y se encuadra.
 import * as T from 'three';
 import { OJO } from './encuadre.js';
+import { CONTORNO } from './tu-traje.js';
 import { tope } from './util.js';
 import { PLANO } from './vuelo-plano.js';
 
@@ -9,7 +10,7 @@ const { abs, atan, atan2, cos, hypot, max, min, PI, sin, tan } = Math;
 /** La toma que aprobó el dueño, con «Tú» en 500k: a la altura de sus ojos y casi de frente. Las demás se le parecen lo más que deja la montaña. */
 export const DE_PIE = { giro: 0.08, lejos: 19.55, alto: 1.4 };
 /** La abertura, y dónde queda el centro de «Tú» en la pantalla, de −1 a 1. */
-const FOV = 37, A_UN_LADO = 0.354, ARRIBA = 0.21, MEDIO = 4.2, GORRO = 8.7, TECHO = 0.9;
+const FOV = 37, A_UN_LADO = 0.354, ARRIBA = 0.21, MEDIO = 4.2, GORRO = 8.7, TECHO = 0.87;
 /** Lo que se puede mover la mirada para que quien ande cerca salga entero o no salga: cuánto se abre, cuánto se corre él y cuánto se alza o se baja. La cámara no se mueve de donde está medido. */
 const ABERTURAS = [37, 40, 34, 43, 46, 49, 52], CORRE = [A_UN_LADO, 0.28, 0.42, 0.2, 0.5, 0.13], ALZA = [0, 0.1, -0.1, 0.2, -0.2, 0.35], CABE = 0.385, APRIETA = 0.325, PASOS = [0.05, -0.05, 0.1, -0.1];
 
@@ -27,8 +28,8 @@ function tapa(p, q, cosas) {
     return k > 0.08 && k < 1.12 && lejos < medio + 2.1 * (1 - k) + 0.5 && y + alto > a - 3.4 * (1 - k) - 0.6;
   });
 }
-/** Lo que ocupa «Tú» de frente, con la patita en alto, en metros desde sus pies: [de, a, abajo, arriba]. */
-const SILUETA = [[-2.7, 2.7, -0.7, 4], [-3, 3, 3.6, 8.4], [-4.9, -2, 2.8, 6.7], [1.6, 3.1, -0.4, 6.2]];
+/** Lo que ocupa «Tú» de frente, con la patita en alto y lo que lleva en su mapa. */
+const [IZQ, DER, SILUETA] = CONTORNO;
 /** ¿Cuáles de los letreros de atrás quedan medio escondidos detrás de él? Que no le tape a ninguno ni la cifra ni el día. */
 export function pisados(p, { p: o }, cosas) {
   const d = new T.Vector3(p.x, p.y + 3.8, p.z).sub(o), l = d.length(), x = new T.Vector3(-d.z, 0, d.x).normalize(), y = new T.Vector3().crossVectors(x, d).normalize(), v = new T.Vector3();
@@ -70,15 +71,19 @@ export function cortados({ p: o, o: mira, fov }, as, caras) {
     return suma + min(1, (ry / 0.09) ** 2) * (1 + 1.6 * ve * (1 - ve));
   }, 0);
 }
+/** (691) Dónde cae en la pantalla, de −1 a 1, lo que «Tú» tiene a `u` metros a un lado. Lo que lleva va por delante de él, más cerca de la cámara: por eso se ve más afuera. */
+function alBorde(p, { p: o, o: mira, fov }, as, u) {
+  const f = mira.clone().sub(o).normalize(), d = new T.Vector3(o.x - p.x, 0, o.z - p.z).normalize(), v = new T.Vector3(p.x + d.z * u + d.x * 2.6, p.y + 7, p.z - d.x * u + d.z * 2.6).sub(o);
+  return v.dot(new T.Vector3(-f.z, 0, f.x).normalize()) / v.dot(f) / tan((fov * PI) / 360) / as;
+}
 /** ¿«Tú» cabe entero, de la patita al bastón y del gorro, con el brinquito de cuando saluda, a los pies? */
-function cabeYo(p, gorro, { p: o, o: mira, fov }, as) {
-  const f = mira.clone().sub(o).normalize(), x = new T.Vector3(-f.z, 0, f.x).normalize(), y = new T.Vector3().crossVectors(x, f), t = tan((fov * PI) / 360), v = new T.Vector3(p.x, p.y, p.z).sub(o), l = v.dot(f), k = v.dot(x);
-  return (k - 4.5) / l / t / as > -0.96 && (k + 3.5) / l / t / as < 0.96 && (v.dot(y) - 0.7) / l / t > -0.95 && (v.dot(y) + gorro + 0.5) / l / t < 0.95;
+function cabeYo(p, gorro, q, as) {
+  const { p: o, o: mira, fov } = q, f = mira.clone().sub(o).normalize(), x = new T.Vector3(-f.z, 0, f.x).normalize(), y = new T.Vector3().crossVectors(x, f), t = tan((fov * PI) / 360), v = new T.Vector3(p.x, p.y, p.z).sub(o), l = v.dot(f);
+  return alBorde(p, q, as, IZQ) > -0.96 && alBorde(p, q, as, DER) < 0.96 && (v.dot(y) - 0.7) / l / t > -0.95 && (v.dot(y) + (gorro + 0.2) * y.y) / (l + (gorro + 0.2) * f.y - 0.6) / t < 0.94; // la punta se le va medio metro adelante
 }
 /** Hasta dónde queda libre el lado de la cifra, en partes del ancho: de una orilla a la patita en alto o, si él está a la izquierda, al bastón. Si antes hay otra cara y la cifra cabe en lo que queda, hasta ella. */
-function libreDe(p, { p: o, o: mira, fov, lado }, as, caras) {
-  const f = mira.clone().sub(o).normalize(), x = new T.Vector3(-f.z, 0, f.x).normalize(), y = new T.Vector3().crossVectors(x, f), t = tan((fov * PI) / 360), v = new T.Vector3(p.x, p.y + 4.6, p.z).sub(o);
-  const suyo = 0.5 + (lado * (v.dot(x) - (lado > 0 ? 4.8 : -3.9))) / v.dot(f) / t / as / 2;
+function libreDe(p, q, as, caras) {
+  const { p: o, o: mira, fov, lado } = q, f = mira.clone().sub(o).normalize(), x = new T.Vector3(-f.z, 0, f.x).normalize(), y = new T.Vector3().crossVectors(x, f), t = tan((fov * PI) / 360), v = new T.Vector3(), suyo = 0.496 + (lado * alBorde(p, q, as, lado > 0 ? IZQ : DER)) / 2;
   return caras.reduce((hasta, [a, b, c, r]) => {
     v.set(a, b, c).sub(o);
     const l = v.dot(f), py = v.dot(y) / l / t, ry = r / l / t, px = v.dot(x) / l / t / as, orilla = 0.5 + (lado * px - (ry / as) * 1.35) / 2;
@@ -107,7 +112,8 @@ export function haciaTu(p, s, as, cosas = [], gorro = GORRO, caras = [], globo =
   const [, ...tomas] = PLANO.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), g = min(10.4, max(GORRO, gorro + 0.32));
   // La primera del plano que valga y, si parte o tapa a alguien, la misma con la mirada un poco más abierta, más a un lado o más alta.
   let toma = null, peor = Infinity;
-  const solo = !caras.length || as < 1.2, bultos = [...cosas, ...caras.map(([x, y, z, r]) => [x, y - r * 2.2, z, r, r * 3.2])], casi = [];
+  // (691) Aunque no haya nadie cerca, él tiene que caber con lo que lleva: `solo`, nada más en una pantalla de pie.
+  const solo = as < 1.2, bultos = [...cosas, ...caras.map(([x, y, z, r]) => [x, y - r * 2.2, z, r, r * 3.2])], casi = [];
   const prueba = ([giro, lejos, alto, lado, cielo], fija, mas, tope, caras) => {
     const { fov = FOV, corre = A_UN_LADO, alza = 0, paso = 0 } = mas, ya = fija + abs(fov - FOV) * 0.4 + abs(corre - A_UN_LADO) * 7 + abs(alza) * 5 + abs(paso) * 12;
     if (ya >= tope) return ya;
@@ -115,7 +121,7 @@ export function haciaTu(p, s, as, cosas = [], gorro = GORRO, caras = [], globo =
     // De lo que menos cuesta calcular a lo que más: la que ya va peor se deja ahí, para que el vuelo no arranque con un tirón.
     let nota = ya + (solo || cabeYo(p, g, q, as) ? 0 : 400);
     if (nota < tope) q.libre = libreDe(p, q, as, solo ? [] : caras);
-    if (nota < tope && !solo) nota += q.libre < APRIETA ? 200 : q.libre < CABE ? 7 + (CABE - q.libre) * 160 : 0;
+    if (nota < tope && !solo) nota += q.libre < APRIETA ? 200 : q.libre < CABE ? 7 + (CABE - q.libre) * 260 : 0;
     if (nota < tope && !solo) nota += cortados(q, as, caras) * 32;
     if (nota < tope) nota += malVistos(p, q, as, caras) * 28;
     if (nota < tope) nota += pisados(p, q, cosas).length ? 5 : 0;

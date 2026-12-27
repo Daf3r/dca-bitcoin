@@ -11,8 +11,10 @@ import { vistenAeronauta } from './ropa-aeronauta.js';
 import { vistenForasteros } from './ropa-forasteros.js';
 import { vistenCuento } from './ropa-cuento.js';
 import { sueltosMundo } from './gestos-mundo.js';
-import { vara as vara_, vistenMundo } from './ropa-mundo.js';
+import { vistenMundo } from './ropa-mundo.js';
 import { vistenPatria } from './ropa-patria.js';
+import { mochila } from './tu-comun.js';
+import { deCamino, encimaTu, vistenTu } from './tu-mapa.js';
 import { vistenVecinos } from './ropa-vecinos.js';
 import { tela as deAqui, tintura, traduce } from './tinta.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
@@ -441,144 +443,13 @@ function panuelo(m, color, nudo = ORO) {
 }
 /** Una florecita de cinco pétalos que mira hacia +z. */
 const flor = (m, r, petalo, centro) => { for (let i = 0; i < 5; i++) { const a = i * 1.2566; m.esfera(1, petalo, { x: Math.sin(a) * r, y: Math.cos(a) * r, sx: r * 0.72, sy: r * 0.72, sz: r * 0.34, n: 12 }); } m.esfera(r * 0.52, centro, { z: r * 0.22, sz: 0.7, n: 12 }); };
-/** Lo que se gana el guía en cada parada del camino. En la app, los mismos siete nombres (arte-osos.js: CORTE). */
-const ATUENDO = {
-  tren: {
-    tela: NAVY, puno: '#e9eef2',
-    ropa(m) { prenda(m, NAVY, 16.5); cinturon(m); panuelo(m, ROJO); },
-    gorro(m) {
-      gorra(m, { copa: '#1f5a86', banda: ROJO, vis: '#174769' });
-      m.en({ y: 97, z: 24.5, rx: -0.36 }, () => m.bloque(9, 9, 1.6, NARANJA, { rz: Math.PI / 4, r: 0.6 }).bloque(5, 5, 2, '#ffd9a0', { rz: Math.PI / 4, r: 0.4 }));
-    },
-  },
-  /** De camino: camisa de lana, tirantes de cuero y sombrero de fieltro. */
-  senda: {
-    tela: '#e2743a', puno: '#ffe3bd', orejas: 'ala',
-    ropa(m) {
-      prenda(m, '#e2743a', 16.5);
-      cinturon(m);
-      m.sin(() => { tela(m, [-1.7, 0, 1.7], () => 45, () => 26.4, enTorso(), 0.35, '#c95f2b'); for (const y of [30, 35, 40]) boton(m, 0, y, 1.15, '#ffe3bd', 0.5); });
-      panuelo(m, '#2b7f86', '#ffe3bd');
-    },
-    gorro: (m) => sombrero(m, { ala: '#b87a45', copa: '#c58850', cinta: '#6b3a2c', r1: 41, alto: 21, punta: 0.78, alza: (a, v) => v * v * 5.5 * Math.sin(a) ** 2 - v * v * 1.6 }),
-  },
-  /** Del faro: impermeable amarillo hasta la rodilla y sueste, con el ala larga por detrás. */
-  faro: {
-    tela: '#ffc93c', puno: '#145078',
-    ropa(m) {
-      const A = '#ffc93c', N = '#145078';
-      falda(m, A, { y: 10, r: 26.4 });
-      prenda(m, A, 18);
-      m.torno([[26, 9.6], [27.2, 10.2], [27.1, 12.6], [26, 13.2]], N, { sz: 0.9, n: 40 });
-      m.tubo([[0, 11, 24.9], [0, 18, 23.2], [0, 27, 22.8], [0, 35, 21.4], [0, 43, 17.4]], 1.25, '#e9ad22', { n: 7, tramos: 24 });
-      for (const y of [18, 26, 34]) for (const l of [-1, 1]) boton(m, 5.4 * l, y, 1.75, N, y < 20 ? 2.2 : 0.4);
-      m.torno([[13, 44.6], [19.6, 45.6], [20.4, 48.6], [17, 52], [12, 53]], N, { sz: 0.95, n: 30 });
-    },
-    gorro(m) {
-      m.hueso = CABEZA;
-      m.en({ y: 84, z: -0.6, rx: -0.05 }, () => {
-        ala(m, '#ffc93c', { r0: 25, r1: 40, sz: 0.94, grueso: 2.2, alza: (a, v) => -v * (3.2 + 8.5 * ((1 - Math.cos(a)) / 2) ** 1.4) });
-        m.torno([[27.4, -1.4], [28.6, 0.4], [28.3, 7], [26.6, 13], [22.4, 18.6], [16.4, 22.4], [8.6, 24.6], [0, 25.2]], '#ffc93c', { sz: 0.93, n: 34 });
-        m.torno([[28.4, 0.6], [29.5, 1.4], [29.3, 5], [28.2, 5.8]], '#145078', { sz: 0.93, n: 34 });
-        for (const a of [0, 1.05, 2.1, 3.14, 4.19, 5.24]) m.tubo([6.2, 11, 16, 20, 23.4].map((y, i) => { const R = [28.5, 27.4, 25.2, 20.6, 11.4][i]; return [Math.sin(a + 0.52) * R, y, Math.cos(a + 0.52) * R * 0.93]; }), 0.62, '#e9ad22', { n: 6, tramos: 12 });
-        m.esfera(2.3, '#145078', { y: 25.2, sy: 0.7, n: 12 });
-      });
-    },
-  },
-  /** Del molino: camisa azul, delantal de harina y pañuelo rojo de lunares anudado a un lado. */
-  molino: {
-    tela: '#2b6f8a', puno: '#dff0f2',
-    ropa(m) {
-      const D = '#fff3df';
-      prenda(m, '#2b6f8a', 15);
-      pano(m, -1.3, 1.3, (a) => mezcla(44.5, 29.6, paso(0.46, 0.72, Math.abs(a))), (a) => 15 + 4 * tope((Math.abs(a) - 0.8) / 0.5) ** 2, 1.7, D, 40, 9);
-      m.tubo(Array.from({ length: 25 }, (_, i) => { const a = mezcla(-1.3, 1.3, i / 24); return enRopa(a, 15 + 4 * tope((Math.abs(a) - 0.8) / 0.5) ** 2, 1.6); }), 0.85, '#f1dfc0', { n: 7, tramos: 60 });
-      correa(m, [[-3.05, 29.4], [-2, 29.2], [-1, 29.2], [0, 29], [1, 29.2], [2, 29.2], [3.05, 29.4]], 1.5, '#e65b3a', 1.6);
-      for (const l of [-1, 1]) correa(m, [[0.46 * l, 43.6], [0.6 * l, 47.4], [1.4 * l, 50.8], [2.4 * l, 50.6]], 1.4, '#e65b3a', 0.8);
-      m.sin(() => { const B = (x, y) => enTorso(2)(x, y); tela(m, [-8, -7, -4, 0, 4, 7, 8], () => 26.2, (x) => (Math.abs(x) > 7.5 ? 19.4 : 17.8), B, 0.5, '#ffe0ae'); tela(m, [-8, -4, 0, 4, 8], () => 26.4, () => 24.7, B, 0.8, '#e65b3a', 2); });
-    },
-    gorro(m) {
-      m.hueso = CABEZA;
-      // Una sola tela ceñida: por delante deja la frente y por detrás baja a la nuca.
-      const en = (u, v, k = 1) => { const a = u * 6.2832, orilla = 0.98 + 0.62 * ((1 - Math.cos(a)) / 2), t = v * orilla, R = Math.sin(t) * k; return [Math.sin(a) * R * 31.3, 71 + Math.cos(t) * 28.4 * k, Math.cos(a) * R * 28.4 - 0.4]; };
-      m.pon(sabana(48, 14, (u, v) => en(u, v)), '#e65b3a');
-      m.tubo(Array.from({ length: 49 }, (_, i) => en(i / 48, 1)), 1.5, '#c9482a', { n: 8, tramos: 96 });
-      m.sin(() => { for (const [f, n] of [[0.2, 1], [0.48, 6], [0.76, 10]]) for (let i = 0; i < n; i++) { const u = (i + (n === 6 ? 0.5 : 0)) / n, p = new T.Vector3(...en(u, f, 1.004)), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), p.clone().sub(new T.Vector3(0, 71, 0)).normalize()), 'YXZ'); m.en({ x: p.x, y: p.y, z: p.z, rx: e.x, ry: e.y, rz: e.z }, () => m.esfera(1, '#fff3df', { sx: 2.2, sy: 2.2, sz: 0.5, n: 12 })); } });
-      // El nudo, junto a la oreja, con sus dos puntas.
-      m.en({ x: -26.5, y: 84.5, z: 14.5, ry: -1.05, rz: 0.25 }, () => {
-        m.esfera(3.5, '#d64f30', { sz: 0.8, n: 14 });
-        for (const [rz, k] of [[0.9, 1], [2.05, 1.12]]) m.en({ rz, s: k }, () => m.torno([[0, 0], [2.2, 2], [4.4, 7.4], [4.9, 10.6], [3, 12.2], [0, 12.6]], '#e65b3a', { sz: 0.34, n: 16 }));
-      });
-    },
-  },
-  /** Del jardín: peto verde sobre camisa clara y sombrero de paja con una flor. */
-  cristal: {
-    tela: '#f8cdbf', puno: '#d9707d', orejas: 'ala',
-    ropa(m) {
-      prenda(m, '#f8cdbf', 20);
-      peto(m, '#5fa65a', { alto: 41 });
-      m.sin(() => tela(m, [-6, -5, 0, 5, 6], () => 36.6, (x) => (Math.abs(x) > 5.5 ? 31.4 : 30), (x, y) => enTorso(1.1)(x, y), 0.6, '#4b8d49'));
-      m.torno([[12, 46.6], [17.6, 47.6], [17.4, 49.6], [13, 51.6]], '#d9707d', { sz: 0.95, n: 28 });
-    },
-    gorro(m) {
-      sombrero(m, { ala: '#edc56e', copa: '#f4d07c', cinta: '#c24a5c', r1: 43, alto: 19, alza: (a, v) => -v * v * 2.4 + Math.sin(a * 3) * 0.8 * v });
-      m.en({ x: 15.5, y: 92.5, z: 17.5, ry: 0.72, rx: -0.12, s: 1 }, () => flor(m, 4.6, '#ff8fa8', '#ffd45a'));
-      m.en({ x: 8.4, y: 90.8, z: 20.8, ry: 0.4, rx: -0.12 }, () => flor(m, 2.9, '#fff6ea', '#ffb648'));
-    },
-  },
-  /** Del mirador: chaleco de lana, boina ladeada con su pluma y los binoculares al cuello. */
-  nido: {
-    tela: '#fbe9cf', puno: '#98432d',
-    ropa(m) {
-      prenda(m, '#fbe9cf', 17);
-      saco(m, '#98432d', { abre: 0.3, y0: 22, escote: 33, filo: '#ffbf49' });
-      m.torno([[12, 46.4], [17, 47.6], [16.8, 49.8], [12.6, 52]], '#fbe9cf', { sz: 0.95, n: 26 });
-      for (const l of [-1, 1]) m.tubo([[14.6 * l, 49, 7], [11 * l, 44, 15.5], [7 * l, 38.5, 21.6], [5.4 * l, 35.6, 24]], 0.8, '#3a2a2a', { n: 6, tramos: 14 });
-      for (const l of [-1, 1]) m.en({ x: 4.5 * l, y: 32.4, z: 25, rx: 0.1 }, () => m.cil(3.5, 4.2, 8.6, '#33404a', { n: 18 }).cil(4.5, 4.5, 1.8, '#ffbf49', { y: -4, n: 18 }).cil(2.9, 3.4, 2, '#20292f', { y: 5, n: 16 }));
-      m.bloque(4.4, 3.6, 3, '#33404a', { y: 32.6, z: 25, r: 1 });
-    },
-    gorro(m) {
-      m.hueso = CABEZA;
-      m.en({ y: 84.5, z: -1, rx: -0.1, rz: 0.16 }, () => {
-        m.torno([[26.4, -1.6], [28.4, -0.6], [28.6, 2.6], [27.4, 3.6], [27.2, 6], [26.4, 8.4]], '#7d3423', { sz: 0.92, n: 36 });
-        m.en({ x: -2.2, y: 3.4 }, () => m.torno([[26, -0.6], [29.6, 2], [30.8, 5.4], [29.6, 9], [25, 12], [17, 14.2], [8, 15.2], [0, 15.4]], '#a34a33', { sz: 0.92, n: 38 }).cil(1.2, 1.5, 3.4, '#7d3423', { y: 16.4, n: 10 }));
-      });
-      // La pluma, prendida en la banda.
-      m.en({ x: 22.4, y: 87.5, z: 17, ry: 0.86, rz: -0.36, rx: -0.2 }, () => {
-        m.torno([[0, 0], [1.6, 3], [3.4, 9], [3.6, 14], [2.4, 19], [0, 23]], '#ffbf49', { sz: 0.26, n: 14 });
-        m.sin(() => m.tubo([[0, -2, 0.8], [0, 10, 1.2], [0, 21, 0.6]], 0.42, '#b5722a', { n: 5, tramos: 8 }));
-        m.esfera(2, '#7d3423', { y: -0.6, sz: 0.7, n: 12 });
-      });
-    },
-  },
-  /** Del teleférico: parka con peluche, gorro de lana y las gafas de nieve subidas a la frente. */
-  cabina: {
-    tela: '#358bcc', puno: '#fff4e6',
-    ropa(m) {
-      const A = '#358bcc', P = '#fff4e6', rizo = (y, R, r, f = 0.92) => m.tubo(Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * 6.2832; return [Math.sin(a) * R, y, Math.cos(a) * R * f]; }), (q) => r + 0.36 * Math.sin(q * 6.2832 * 17), P, { n: 10, tramos: 120 });
-      falda(m, A, { y: 13, r: 25.6 });
-      prenda(m, A, 18);
-      rizo(13.6, 25, 2.7, 0.9);
-      m.tubo([[0, 15, 24.6], [0, 22, 23.4], [0, 30, 22.6], [0, 38, 20.2], [0, 43, 17.6]], 1.1, '#203458', { n: 7, tramos: 24 });
-      m.sin(() => { for (const l of [-1, 1]) tela(m, [5.4, 9.6, 13.8].map((x) => x * l).sort((a, b) => a - b), () => 27.4, () => 25.4, enTorso(), 0.6, '#203458', 2); });
-      rizo(48.6, 17.4, 4.2, 0.95);
-    },
-    gorro(m) {
-      const G = '#203458', P = '#fff4e6';
-      m.hueso = CABEZA;
-      m.en({ y: 82.5, z: -0.6, rx: -0.07 }, () => {
-        const S = 0.92, R = 29.6;
-        m.torno([[26.4, 0], [28.4, 1], [28.4, 7], [27, 13.6], [23.4, 19.4], [17, 23.8], [9, 26.2], [0, 27]], '#2f7fc0', { sz: S, n: 40 });
-        m.torno([[27, -2], [29.4, -1], [29.6, 1.6], [28, 2.6]], G, { sz: S, n: 36 });
-        m.esfera(6, P, { y: 29.4, n: 18 });
-        m.torno([[28, 4.4], [29.5, 5], [29.3, 10], [27.6, 10.6]], G, { sz: S, n: 40 });
-        // La lente: una sola pieza curva, con su marco.
-        const W = 0.82, borde = (i, n) => { const q = (i / n) * 6.2832, c = Math.cos(q), s = Math.sin(q); return [W * Math.sign(c) * Math.abs(c) ** 0.55, 7.4 + 5.6 * Math.sign(s) * Math.abs(s) ** 0.62]; };
-        const en = (a, y, k) => [Math.sin(a) * (R + k), y, Math.cos(a) * (R + k) * S];
-        m.sin(() => m.pon(sabana(26, 8, (u, v) => { const a = mezcla(W, -W, u), t = Math.sqrt(Math.max(0, 1 - Math.abs(a / W) ** 3.6)); return en(a, 7.4 + mezcla(-5.4, 5.4, v) * t ** 0.62, 1.5); }), ['#f08a2c', '#ffd98a']));
-        m.tubo(Array.from({ length: 57 }, (_, i) => en(...borde(i, 56), 1.3)), 1.55, P, { n: 9, tramos: 112 });
-      });
-    },
+/** El traje de quien maneja la locomotora. */
+const DEL_TREN = {
+  tela: NAVY, puno: '#e9eef2',
+  ropa(m) { prenda(m, NAVY, 16.5); cinturon(m); panuelo(m, ROJO); },
+  gorro(m) {
+    gorra(m, { copa: '#1f5a86', banda: ROJO, vis: '#174769' });
+    m.en({ y: 97, z: 24.5, rx: -0.36 }, () => m.bloque(9, 9, 1.6, NARANJA, { rz: Math.PI / 4, r: 0.6 }).bloque(5, 5, 2, '#ffd9a0', { rz: Math.PI / 4, r: 0.4 }));
   },
 };
 
@@ -653,26 +524,16 @@ const VESTIR = {
   },
   /** (561) El mismo chiquitín, de pie: para cuando tiene que caminar. */
   andariego(m) { this.chiquitin(m, false); },
-  /** Sin la peana de ficha, para las fotos en que se le ven los pies. */
-  caminante(m) { this.tu(m, false); },
-  /** Quien maneja la locomotora de «Pulso de la red»: el traje del tren, sin la vara. */
-  maquinista(m) { this.tu(m, false, { ...ATUENDO.tren, vara: false }); },
-  tu(m, peana = true, { tela, puno, orejas = 'lado', ropa, gorro, vara = true } = ATUENDO.tren) {
+  /** Quien maneja la locomotora de «Pulso de la red» y el tren del valle. */
+  maquinista(m) {
+    const { tela, puno, ropa, gorro } = DEL_TREN;
     m.hueso = FIJO;
-    if (peana) m.cil(24.5, 25.5, 6.4, NARANJA, { y: -4.2, z: 2, n: 56 }).torno([[23.2, -1], [26.4, -1.4], [26.6, 0.2], [25.6, 1], [23.4, 0.8]], BLANCO, { z: 2, n: 56 }).cil(23.6, 23.6, 1.4, NARANJA, { y: -0.5, z: 2, n: 56 });
-    base(m, { orejas, cejas: false, pantalon: '#28375a', bota: '#8a4a24', calcetin: ROJO, canaMas: 6, brazos: [{ manga: tela, puno }, { manga: tela, puno, codo: [26.5, 34, 6], agarra: { p: [28.2, 32.6, 18.6], eje: [13.1, 64, 8] }, fija: true }] }, () => {
+    base(m, { orejas: 'lado', cejas: false, pantalon: '#28375a', bota: '#8a4a24', calcetin: ROJO, canaMas: 6, brazos: [{ manga: tela, puno }, { manga: tela, puno, codo: [26.5, 34, 6], agarra: { p: [28.2, 32.6, 18.6], eje: [13.1, 64, 8] }, fija: true }] }, () => {
       ropa(m);
       for (const l of [-1, 1]) correa(m, [[1.18 * l, 28], [0.9 * l, 34], [0.8 * l, 42], [0.98 * l, 48.6], [1.6 * l, 50.8], [2.3 * l, 48.6], [2.6 * l, 44]], 1.8, '#c4622a', 0.9);
-      // La mochila, pegada a la espalda, con su bolsillo, sus correas y el saco enrollado encima.
-      m.bloque(43, 37, 17, '#e8812f', { y: 30.5, z: -27, r: 6 }).bloque(29, 15, 5, '#f4964a', { y: 23, z: -36.4, r: 2.2 }).bloque(43.6, 11, 17.8, '#f08c3a', { y: 45, z: -27.2, r: 4.6 });
-      for (const x of [-11, 11]) m.bloque(3, 19, 1.4, CUERO, { x, y: 41.5, z: -36.4, r: 0.6 }).bloque(4.2, 3.4, 1.8, ORO, { x, y: 34, z: -36.7, r: 0.7 });
-      m.cil(6.2, 6.2, 47, '#8fae5a', { y: 55.4, z: -30, rz: Math.PI / 2, n: 20 }).sin(() => [-1, 1].forEach((l) => m.cil(4.2, 4.2, 0.6, '#a9c474', { x: 23.6 * l, y: 55.4, z: -30, rz: Math.PI / 2, n: 18 }).cil(2.1, 2.1, 0.8, '#8fae5a', { x: 23.8 * l, y: 55.4, z: -30, rz: Math.PI / 2, n: 14 })));
-      for (const x of [-11, 11]) m.torno([[6.2, -1.5], [7.1, 0], [6.2, 1.5]], CUERO, { x, y: 55.4, z: -30, rz: Math.PI / 2, n: 18 });
+      mochila(m);
     });
     gorro(m);
-    if (!vara) return;
-    m.hueso = FIJO;
-    vara_(m);
   },
   panadera(m) {
     base(m, { orejas: 'lado', cejas: false, pestanas: true, boca: 'abierta', pantalon: '#28375a', bota: '#7a3b26', brazos: [-1, 1].map((l) => ({ manga: '#178489', largo: 0.45, codo: [28 * l, 32, 8], mano: [24.5 * l, 21.5, 16], dedos: [-0.35 * l, -0.1, 0.93], palma: [-0.9 * l, 0.45, 0], cierra: 0.42 })) }, () => {
@@ -1065,7 +926,7 @@ export function bolsillo(m) {
   m.bloque(1.6, 13, 13, '#f4964a', { x: -11.6, y: 25, r: 0.7 }).bloque(1.4, 11, 2.6, CUERO, { x: -12.4, y: 34, r: 0.5 }).bloque(1.6, 3.2, 3.8, ORO, { x: -12.8, y: 29.6, r: 0.6 });
 }
 /** Lo que se ponen encima según la época; va en el mismo esqueleto. `dy` baja la prenda en los que están sentados. */
-const PRENDAS = {
+export const PRENDAS = {
   /** Del pescador: se la quita cuando va a una fiesta. */
   cana(m) {
     m.hueso = MANO_D;
@@ -1152,7 +1013,8 @@ function molde(quien, prenda, ...tonos) {
   else {
     const [q, ropa] = quien.split('~');
     m.tinte = ropa ? tinte(q, ropa) : tintura(q); // (574) la que eligió la familia, o (653) la de siempre con los tonos de este mapa
-    VESTIR[q](m);
+    const suya = deCamino(q);
+    if (suya) suya(m); else VESTIR[q](m);
     m.tinte = null;
   }
   for (const k of con ?? []) PRENDAS[k](m, baja);
@@ -1167,7 +1029,7 @@ function molde(quien, prenda, ...tonos) {
   const si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     const v = h.getX(i) % 100;
-    if (v >= 50) { si[i * 4] = v - 9; sw[i * 4] = 255; continue; } // una pieza suelta, con su propio hueso (guardianes)
+    if (v >= 50) { si[i * 4] = v - 50 + (m.demas ? 41 : 18); sw[i * 4] = 255; continue; } // una pieza suelta, con su propio hueso (guardianes)
     if (v >= 20) { reparteDeMas(v, si, sw, i * 4); continue; }
     const a = Math.floor(v + 1e-4), r = Math.max(0, v - a);
     si[i * 4] = a;
@@ -1194,9 +1056,10 @@ Object.assign(VESTIR, vistenAeronauta({ base, prenda, bufanda, boton, correa, en
 const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D };
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 Object.assign(VESTIR, vistenVecinos({ ...COSE, PELO, pano, tela, saco, SUELTO, MANO_D, ala, rayada, peto, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte, PIEZAS })); // (633)
-Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala, FALDA, ATUENDO, VESTIR }, PIEZAS)); // (650)
+Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala, FALDA }, PIEZAS)); // (650)
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
-for (const t of Object.keys(ATUENDO)) for (const [q, peana] of [['tu', true], ['caminante', false]]) VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);
+Object.assign(VESTIR, vistenTu({ ...COSE, PELO, ORO, tela, linea, pano, ala, visera })); // «Tú», con lo de este mapa
+Object.assign(PRENDAS, encimaTu);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
 const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], cartero: [MANO_D, [22.5, 37.4, 27.4]], farolero: [MANO_D, [40, 60, 19]], ...sueltosMundo(MANO_D) };
 

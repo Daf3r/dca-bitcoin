@@ -181,14 +181,14 @@ export function guardianes() {
     // En el monitor «Tú» cruza el puente justo por debajo del que lleva el sol: le da paso, se corre hacia el otro mundo mientras pasa y vuelve. Depende de por dónde va «Tú», no de la hora.
     // En la maqueta se les ve también por detrás, y ahí el otro mundo les queda a la espalda: la fuerza se apaga y los aros vuelven a los brazos.
     const deFrente = 1 - paso(1.1, 1.55, Math.abs(atan2(ojo.x - 27, ojo.z + 5))); frente = deUna || !dt ? deFrente : frente + (deFrente - frente) * (1 - Math.exp(-dt * 4));
-    const R = otro(ojo, pie), s = U.uTu.value / LARGO_T, quiereCeder = paso(0.882, 0.898, s) * (1 - paso(0.925, 0.945, s)) * (1 - pie);
+    const R = otro(ojo, pie), s = U.uTu.value / LARGO_T, quiereCeder = paso(0.868, 0.884, s) * (1 - paso(0.925, 0.945, s)) * (1 - pie);
     cedido = deUna ? quiereCeder : cedido + tope(quiereCeder - cedido, -dt / 2.6, dt / 2.6); const cede = paso(0, 1, cedido);
     ellos.forEach((o, i) => {
       FU.setComponent(i, 0);
       if (!o.obj.visible) { o.gira = o.vira = undefined; return; }
       const f = o.fase, ya = o.puesto, vuelo = 1 - ya, quieta = 1 - 0.85 * cal, e = empuje(t, f) * (0.75 + 0.25 * carga) * (1 - o.desc) * vivo, q = P[o.quien], j = o.obj, ry = mezcla(o.ry[0], o.ry[1], pie);
       // Su puesto; los que flotan suben y bajan un palmo, sin prisa. Al llegar o al irse, por su curva.
-      const casa = o.p.map((v, n) => mezcla(v, o.tel[n], pie)); if (i) casa[1] += sin(t * 0.62 + f) * 0.22 * quieta; if (i === 2) { casa[0] += 10 * cede; casa[1] += 2.2 * cede; }
+      const casa = o.p.map((v, n) => mezcla(v, o.tel[n], pie)); if (i) casa[1] += sin(t * 0.62 + f) * 0.22 * quieta; if (i === 2) { casa[0] += 10 * cede; casa[1] += 4.3 * cede; }
       const u = suave(o.k), l = [...o.llega, casa], p = o.k < 1 ? curva(l, u) : casa;
       j.position.set(...p);
       // Mira hacia donde va, se inclina un poco y, al llegar, se vuelve hacia el otro mundo.

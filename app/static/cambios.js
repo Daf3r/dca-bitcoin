@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wn-ropa-para-cada-mapa',
+    items: [
+      'El osito que sube estrena ropa en cada mapa: montañista en el valle y aprendiz de mago en el reino.',
+      'Cada parada le deja un recuerdo en la mochila. Los seis de una región se vuelven una cuenta de su color.',
+      'En la orilla, tócalo y enseña lo que lleva. De noche alumbra su camino, y si llueve se pone un capote.',
+      'Los tres hermanos ya no aparecen de golpe a su lado después de una compra.',
+    ],
+  },
+  {
     id: '2026-12-wm2-la-tele-mas-lejos',
     items: [
       'La tele mira de más lejos: caben la montaña con su bandera, un poco de cielo encima y el pueblo entero.',

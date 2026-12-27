@@ -3,13 +3,14 @@ import * as T from 'three';
 import { LLEVA, talla } from '../../app/static/escuela-3d.js';
 import { antesDeIr } from './camina.js';
 import { brillo, halos } from './camino.js';
+import { alLlegar, conCapote, luzTu } from './tu-mapa.js';
 import { corre, descorre } from './cede.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
 import { enCampamento } from './gestos-mundo.js';
 import { MUELLE } from './laguna.js';
 import { mate, U } from './materiales.js';
-import { FAROLITO, PISA, SE_SIENTAN } from './mundo.js';
+import { ALZA, FAROLITO, PISA, SE_SIENTAN } from './mundo.js';
 import { oso } from './osos.js';
 import { PISO } from './pueblo.js';
 import { rellanos, rumbo } from './terreno.js';
@@ -75,11 +76,11 @@ export function vida() {
   pon('camisita', o.x - 3.05, o.y, o.z + 0.35, { alto: 5.4, ry: 0.12 }, conNieve('camisita', 1, saludo(17, 7)));
   pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, conNieve('chiquitin', 0, saludo(17, 12.5, 1)));
   // «Tú», donde acaba lo recorrido.
-  const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 }, mira = volteador();
+  const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 }, mira = volteador(), llegada = alLlegar();
   const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t, q) => {
     // En algún mundo, parado en un campamento hace algo suyo; `va`, lo que le queda de eso al echar a andar.
     const de = quieto(t), c = enCampamento(U.uTu.value, t, q, sube.anda, de);
-    return sube.anda > 0.01 ? (c?.va ? { ...sube, ...c.va } : sube) : { ...de, ...c };
+    return Object.assign(llegada(t, sube, sube.anda > 0.01 ? { ...sube, ...c?.va } : { ...de, ...c }, c), { acompanado, arrima, cubre });
   });
   // El pueblo.
   const A = 3.55, N = talla('2026-12-24');
@@ -122,6 +123,8 @@ export function vida() {
   pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.9, desde: 8.6, brinca: true, delante: 5.2 }));
   pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.95, desde: 7.9 }));
 
+  // De noche, «Tú» lleva su luz, en el hueso de lo que alumbra: la del casco, la del libro o la del hilo.
+  if (luzTu) { const [h, p, ...c] = luzTu; yo.huesos[h].add(halos([p.map((x, i) => (i < 3 ? x : x * 0.076))], ...c)); }
   // El farolito de la cumbre y una sombra de contacto bajo cada uno.
   const m = new Modelo(), v = new Modelo(), fx = o.x - 0.9, fz = o.z + FAROLITO;
   m.cil(0.34, 0.34, 0.14, '#22323f', { x: fx, y: o.y + 0.07, z: fz, n: 10 }).cil(0.36, 0.12, 0.26, '#22323f', { x: fx, y: o.y + 0.86, z: fz, n: 10 }).tubo([[fx - 0.24, o.y + 0.9, fz], [fx, o.y + 1.32, fz], [fx + 0.24, o.y + 0.9, fz]], 0.035, '#22323f', { n: 5 });
@@ -160,7 +163,7 @@ export function vida() {
     g.sale = s.obj.rotation.y = sale;
     s.alla = true;
   }
-  let abrigo = null, puesto = 'tren', deHoy = '2026-12-24';
+  let abrigo = null, capote = null, mojado = false, cubre = 0, acompanado = false, arrima = false, lleva = '', puesto = 'tren', deHoy = '2026-12-24';
   return {
     festeja(si) { doce = si; },
     /** La ropa de Navidad: gorro para dos y bufanda para casi todos. */
@@ -171,6 +174,18 @@ export function vida() {
       abrigo.forEach((p) => { p.visible = true; });
     },
     grupo: G, todos,
+    /** «Tú» se pone el capote mientras llueve. */
+    llueve(si, dt = 1, deUna = false) {
+      capote ??= conCapote((k) => yo.viste('capote', k));
+      const ya = (cubre = capote(si, dt, deUna)) === 1;
+      if (ya !== mojado) { mojado = ya; this.vistelo(); }
+    },
+    /** Quiénes andan cerca de «Tú»: con alguien junto, lo que flota se aparta y la vara no apunta a quien tiene a la izquierda. */
+    acompana(quienes) {
+      const { position: o, rotation: { y } } = yo.obj;
+      acompanado = arrima = false;
+      for (const { p: [x, , z] } of quienes) { const a = x - o.x, b = z - o.z, d = Math.hypot(a, b); if (d < 21) acompanado = true; if (d < 11 && a * Math.cos(y) - b * Math.sin(y) > 0) arrima = true; }
+    },
     /** (570) Los oseznos, de la talla que tienen ese día; María y José, también. */
     crecen(f) {
       deHoy = f;
@@ -183,13 +198,14 @@ export function vida() {
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
     /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo; `frente`, hacia dónde se queda mirando. */
     ponTu({ p, s }, anda = 0, baja = false, frente = 0.26) {
-      yo.obj.position.set(p.x, p.y + 0.22 + PISA(s), p.z);
+      yo.obj.position.set(p.x, p.y + 0.22 + PISA(s) + ALZA(s), p.z);
       yo.obj.rotation.y = yo.ve = mira(rumbo(s) + (baja ? Math.PI : 0), anda, frente); // `ve`: hacia dónde va a quedar; `voltea` lo alcanza poco a poco, y sin esto se quedaba a medias al llegar
       sube.anda = anda;
+      sube.baja = baja;
       sube.zanco = (baja ? -s : s) / 4.2;
     },
     /** El traje de la última parada. */
-    vistelo(traje) { if (traje && traje !== puesto) yo.cambia(`tu-${puesto = traje}`); },
+    vistelo(traje) { if (traje) lleva = traje; const q = mojado ? ':' : lleva; if (q && q !== puesto) yo.cambia(`tu-${puesto = q}`); },
     /** El centro de la cabeza, para tocarlo o rotularlo. */
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto, ojo) {

@@ -8,13 +8,13 @@ import {ASOMA, CAMBIA, VA, conAmbiente, sinMovimiento} from './movimiento.js';
 
 // `suelo` es el color impreso en la página, bajo las láminas. Cada lámina: su número, dónde va a lo ancho y a lo hondo de la página (de 0 a 1) y qué parte del ancho ocupa. De atrás adelante.
 const ESCENAS = {
-  primera: {suelo: '#9cc873', dice: 'Tú saludas al pie de la montaña, con todo el camino por delante.', laminas: [[0, .5, .04, .92], [1, .5, .26, .95], [2, .5, .5, .97], [3, .6, .74, .2, 1]]},
-  campamento: {suelo: '#8fbd6d', dice: 'El caminante y el de la camisita saludan frente a la cabaña del campamento.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .3, .66, .2, 1], [3, .69, .74, .165, 1]]},
+  primera: {suelo: '#9cc873', dice: 'Tú saludas al pie de la montaña, con todo el camino por delante.', laminas: [[0, .5, .04, .92], [1, .5, .26, .95], [2, .5, .5, .97], [3, .6, .74, .685, 'tu']]},
+  campamento: {suelo: '#8fbd6d', dice: 'El caminante y el de la camisita saludan frente a la cabaña del campamento.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .3, .66, .455, 'tu'], [3, .69, .74, .165, 1]]},
   torre: {suelo: '#a9bcc4', dice: 'El guía y el chiquitín saludan junto a la torre del vigía.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .27, .68, .185, 1], [3, .72, .74, .15, 1]]},
   cumbre: {suelo: '#d5e4ec', dice: 'Los tres amigos se sientan en la nieve, bajo la bandera de la cumbre.', laminas: [[0, .5, .04, .92], [1, .52, .34, .97], [3, .5, .6, .2, 1], [2, .29, .72, .17, 1], [4, .7, .74, .15, 1]]},
-  sendero: {suelo: '#7cc3c8', dice: 'El caminante mira la laguna desde el mirador.', laminas: [[0, .5, .04, .92], [1, .5, .4, .97], [2, .47, .66, .2, 1]]},
+  sendero: {suelo: '#7cc3c8', dice: 'El caminante mira la laguna desde el mirador.', laminas: [[0, .5, .04, .92], [1, .5, .4, .97], [2, .47, .66, .488, 'tu']]},
   muelle: {suelo: '#a3cb76', dice: 'El pescador espera junto al muelle, con la caña lista.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .62, .7, .23, 1]]},
-  tren: {suelo: '#58b2b1', dice: 'El tren cruza el viaducto y el caminante lo saluda.', laminas: [[0, .5, .04, .92], [3, .5, .35, .97], [1, .5, .36, .97], [2, .66, .7, .2, 1]]},
+  tren: {suelo: '#58b2b1', dice: 'El tren cruza el viaducto y el caminante lo saluda.', laminas: [[0, .5, .04, .92], [3, .5, .35, .97], [1, .5, .36, .97], [2, .66, .7, .453, 'tu']]},
   racha: {suelo: '#3a5480', dice: 'El guía lleva su farolito, y el sendero brilla de noche hasta la cumbre.', laminas: [[0, .5, .04, .92], [1, .5, .4, .97], ['nocturno-0', .6, .7, .21, 1]]},
   lluvia: {suelo: '#c7ab8d', dice: 'La abuela y la osezna comparten el paraguas en la plaza.', lluvia: true, laminas: [[0, .5, .04, .92], [1, .5, .38, .97], [2, .5, .7, .29, 1]]},
   bosque: {suelo: '#83b467', dice: 'Los oseznos juegan con un rehilete entre los pinos.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .36, .7, .28, 1]]},
@@ -43,8 +43,10 @@ export function paginaAbierta(cual) {
 
 function colocar(caja, cual) {
   const pies = [...caja.querySelectorAll('.lb-pie')];
-  ESCENAS[cual].laminas.forEach(([, x, z, an], i) => {
+  ESCENAS[cual].laminas.forEach(([, x, z, mide, actor], i) => {
     const pie = /** @type {HTMLElement} */ (pies[i]), sombra = pie.previousElementSibling;
+    // (691) «Tú» mide lo mismo en todos los mapas, lleve lo que lleve: de él se dice cuánto ocupan mil puntos de su foto.
+    const an = actor === 'tu' ? (Number(mide) * Number.parseFloat(getComputedStyle(/** @type {Element} */ (pie.firstChild)).aspectRatio)) / 1000 : mide;
     for (const e of sombra?.classList.contains('lb-sombra') ? [pie, /** @type {HTMLElement} */ (sombra)] : [pie]) {
       e.style.setProperty('--x', String(x));
       e.style.setProperty('--z', String(z));

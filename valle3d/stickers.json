@@ -1,5 +1,5 @@
 [
-{"nombre":"buenos-dias","frase":"¡Buenos días!","osos":[{"quien":"caminante","t":1,"fase":0,"ry":0.1,"pose":{"saluda":1,"brazo":-1}}],"vista":{"an":240,"al":240,"x":0,"y":62,"d":560,"sube":0.07,"k":5,"linea":0.0019}},
+{"nombre":"buenos-dias","frase":"¡Buenos días!","osos":[{"quien":"caminante","t":1,"fase":0,"ry":0.1,"pose":{"saluda":1,"brazo":-1,"guarda":1}}],"vista":{"an":240,"al":240,"x":0,"y":62,"d":560,"sube":0.07,"k":5,"linea":0.0019}},
 {"nombre":"buenas-noches","frase":"Buenas noches","osos":[{"quien":"farolero","t":1,"fase":0,"ry":0.05,"pose":{"saluda":1,"brazo":-1}}],"vista":{"an":240,"al":240,"x":0,"y":62,"d":560,"sube":0.07,"k":5,"linea":0.0019}},
 {"nombre":"te-quiero","frase":"¡Te quiero!","osos":[{"quien":"osezna","t":1,"fase":0,"ry":0,"manos":["caja","caja"],"da":[[1,{"que":"mano:tarjeta","con":["#e2384d"],"x":-14.6,"y":-8,"z":1,"s":1.3}]],"pose":{"ladea":0.1}}],"vista":{"an":240,"al":240,"x":0,"y":62,"d":560,"sube":0.07,"k":5,"linea":0.0019}},
 {"nombre":"yo-tambien","frase":"¡Yo también!","osos":[{"quien":"osezno","t":1,"fase":0,"ry":0,"guarda":true,"pose":{"saluda":1,"brazo":0,"brinca":0.5}}],"vista":{"an":240,"al":240,"x":0,"y":62,"d":560,"sube":0.07,"k":5,"linea":0.0019}},
