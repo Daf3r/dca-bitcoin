@@ -1,7 +1,10 @@
 // ── El techo curvo de los pinares (boceto 56). Se cose en camino.js y en pueblo.js: cada archivo lleva su copia. ──
 const aro_ = (a, b) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); if (b) g.setIndex(b); g.computeVertexNormals(); return g; };
+/** Tres tonos de teja, para que cada casa se distinga de la de al lado: pizarra, índigo y musgo viejo. La escuela entera va de índigo; las demás, según dónde estén. */
+const TONOS_P = [{ techo: ['#526577', '#465867', '#617688'], filo: '#2b3843' }, { techo: ['#455178', '#394467', '#546089'], filo: '#262d48' }, { techo: ['#6f7447', '#5e633b', '#7f8555'], filo: '#3c4026' }];
+const tonoDe = (m) => { const x = m.m.elements[12], z = m.m.elements[14]; return TONOS_P[x > 5 && z > 45 ? 1 : (((Math.round(x / 6.2) + Math.round(z / 9)) % 3) + 3) % 3]; };
 /** El techo curvo: dos aguas que se acuestan al bajar y levantan las puntas. Va en listones de teja; por debajo, madera. `y` 0 es donde se apoya. */
-function aguaCurva(m, w, d, h, { a = 0.75, C = TECHO_P, filo = FILO_P, punta = 0.42, nx = 10, nz = 4, cumbrera = true } = {}) {
+function aguaCurva(m, w, d, h, { a = 0.75, tono = tonoDe(m), C = tono.techo, filo = tono.filo, punta = 0.42, nx = 10, nz = 4, cumbrera = true } = {}) {
   const D = d / 2 + a, W = w / 2 + a * 0.9, p = (s, X, u) => { const e = Math.abs(X) ** 3; return [X * W * (1 + 0.05 * u), h * (1 - u) ** 1.45 - 0.16 * h + punta * e * (0.35 + 0.65 * u), s * u * D]; };
   for (const s of [1, -1]) {
     for (let i = 0; i < nx; i++) { // cada listón, su tono: así se lee la teja sin dibujarla

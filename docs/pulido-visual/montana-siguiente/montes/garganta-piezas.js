@@ -34,7 +34,7 @@ function torreDeFaroles(m, v, ha, t) {
   ambos(m, v, { x: t.x, y: t.y + 0.1, z: t.z - 1.2, s: 1.12 }, () => {
     m.pon(new T.CylinderGeometry(3.25, 3.05, 0.26, 6), TABLON[0], { y: 0, ry: Math.PI / 6 }).pon(new T.CylinderGeometry(3.34, 3.34, 0.14, 6), MADERO[1], { y: -0.12, ry: Math.PI / 6 });
     for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 + Math.PI / 6, b = a + Math.PI / 3, R = 3.1; if (i !== 5) baranda(m, [Math.sin(a) * R, 0.12, Math.cos(a) * R], [Math.sin(b) * R, 0.12, Math.cos(b) * R]); m.tubo([[Math.sin(a) * 2.9, -0.2, Math.cos(a) * 2.9], [Math.sin(a) * 1.7, -3.6, Math.cos(a) * 1.7]], 0.17, MADERO[1], { n: 5, tramos: 1 }); }
-    let y = 0.14; for (const [R, h, ro, H, u] of [[1.9, 2.3, 3, 0.85, 0], [1.5, 1.9, 2.5, 0.8, 0], [1.15, 1.6, 2.1, 1.6, 1]]) { m.en({ y }, () => v.en({ y }, () => cuartoHex(m, v, R, h))); y += h; m.en({ y }, () => techoHex(m, ro, H, { remate: !!u, r0: u ? 0 : 0.36, punta: 0.42 })); for (const a of u ? [0, 1] : [5, 0, 1, 2]) papel(m, v, ha, Math.sin((a * Math.PI) / 3 - Math.PI / 6) * ro * 0.93, y - 0.3, Math.cos((a * Math.PI) / 3 - Math.PI / 6) * ro * 0.93, 0.2, 0, 0.1); y += u ? 0 : 0.36; }
+    let y = 0.14; for (const [R, h, ro, H, u] of [[1.9, 2.3, 3, 0.85, 0], [1.5, 1.9, 2.5, 0.8, 0], [1.15, 1.6, 2.1, 1.6, 1]]) { m.en({ y }, () => v.en({ y }, () => cuartoHex(m, v, R, h))); y += h; m.en({ y }, () => techoHex(m, ro, H, { remate: !!u, r0: u ? 0 : 0.36, punta: 0.42, C: TONOS_P[1].techo, filo: TONOS_P[1].filo })); for (const a of u ? [0, 1] : [5, 0, 1, 2]) papel(m, v, ha, Math.sin((a * Math.PI) / 3 - Math.PI / 6) * ro * 0.93, y - 0.3, Math.cos((a * Math.PI) / 3 - Math.PI / 6) * ro * 0.93, 0.2, 0, 0.1); y += u ? 0 : 0.36; }
     ha.push([...enMundo(m, 0, 1.6, 2.6), 5.4], [...enMundo(m, 0, 4.2, 2.2), 4.4], [...enMundo(m, 0, 6.3, 1.8), 3.4]);
   });
 }
@@ -52,7 +52,7 @@ function propio(m, v, ha) {
   const [q0, q1, q2, q3, q4] = tramosDe('puente');
   puenteTroncos(m, q0, [MADERO[0], TABLON[1], TABLON[2]]); for (const q of [q1, q2, q3]) puenteDeFaroles(m, v, ha, q, { grande: q === q1 ? 0.75 : 0.5, halo: q === q1 ? 7 : 4.6 }); pinoPuente(m, v, ha, q4);
   posada(m, v, ha, rellanos.cabana); torreDeFaroles(m, v, ha, rellanos.torre);
-  escalera(m, v, ha); te(m); helechos(m); canos(m); muritos(m); bambusal(m);
+  escalera(m, v, ha); te(m); helechos(m); canos(m); bordos(m); labioDeAgua(m); bambusal(m);
   // La posada grande, colgada del muro de la derecha: tres casas, sus pasarelas y las tiras de farolitos.
   const A = colgada(m, v, ha, 48.6, 31, { w: 5.2, d: 3.2, h: 2.2, pisos: 2, techo: 1.8, farol: 2, halo: 5 }), B = colgada(m, v, ha, 56.4, 28.8, { w: 4.4, farol: 2 }), C = colgada(m, v, ha, 63, 31.4, { w: 3.6, d: 2.6, h: 2.1 });
   pasarela(m, [51.4, 31], [54.2, 28.8]); pasarela(m, [58.9, 28.8], [61, 31.4]); tira(m, v, ha, [51.2, 33.4, A.frente], [54.4, 31.2, B.frente], { n: 5 }); tira(m, v, ha, [58.6, 31.2, B.frente], [61.2, 33.4, C.frente], { n: 5 });
@@ -63,5 +63,5 @@ function propio(m, v, ha) {
   filosYPeñas(m, [[-10, 20], [42, 68]], (x) => x < 22 || x > 42);
   asiento(m, rellanos.osos, { arriba: '#b9a594', tapa: ['#cbb8a6', '#b9a594'], canto: ['#a08c80', '#b7a496', '#8d7a72'], pie: ['#8a776f', '#9d8a80', '#78675f'], ancho: [5.2, 5] });
 }
-function agüita(G, m) { const f = (g) => G.add(new T.Mesh(g, m)); f(cortina([40.3, 36.6, -2.2], [39.4, 20.2, 2.6], 0.95, 1.7, 1.1, { espuma: false })); agüitaDeTerrazas(G, m); G.add(espejos(), nieblaBaja(NIEBLAS)); }
-const nubesPropias = () => marDe([[-46, -15, 19.5, 6, 7, 4.2, 9], [-40, -12, 24, -8, 6, 3.4, 7], [72, 100, 21, 6, 8, 4.2, 8], [70, 100, 27, -8, 6, 3.6, 7], [22, 44, 20.5, 11, 3, 2.7, 7], [22, 44, 24.5, -9, 3, 3.4, 6], [-60, 110, 23, -34, 9, 5, 26]]);
+function agüita(G, m) { const f = (g) => G.add(new T.Mesh(g, m)); f(cortina(SALTO_G[0], SALTO_G[1], 0.72, 0.86, 0.5, { hebras: false })); f(cortina(SALTO_G[2], SALTO_G[3], 0.8, 1.15, 0.5, { espuma: false })); agüitaDeTerrazas(G, m); G.add(espejos(), nieblaBaja(NIEBLAS)); }
+const nubesPropias = () => marDe([[-46, -15, 19.5, 6, 7, 4.2, 9], [-40, -12, 24, -8, 6, 3.4, 7], [72, 100, 21, 6, 8, 4.2, 8], [70, 100, 27, -8, 6, 3.6, 7], [22, 44, 20.5, 11, 3, 2.7, 7], [22, 44, 24.5, -9, 3, 3.4, 6], [38.6, 44.4, 21.9, 5, 2, 2.5, 4], [-60, 110, 23, -34, 9, 5, 26]]);

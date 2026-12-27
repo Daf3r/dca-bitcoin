@@ -24,7 +24,8 @@ export function mundoDePinares(mas, { lee, pares, cambia, V }) {
     ])],
     // Las ventanas de todo el pueblo: papel y celosía. De día son claras; de noche se encienden como las de siempre.
     // Las losas del camino van en su propia malla, sin sombra: pegadas al suelo no se les nota, y es lo que más pesa.
-    'camino.js': [(t) => { const i = t.indexOf('export function refugios() {'), a = t.indexOf('  empedrado(', i), j = t.indexOf('\n', a), k = t.indexOf('  malla.castShadow = malla.receiveShadow = true;\n', j), fila = t.slice(a, j); if (i < 0 || a < 0 || k < 0 || !/, m\);$/.test(fila)) throw new Error('no encuentro el empedrado'); return `${t.slice(0, a)}  const losas_ = new Modelo();\n${fila.replace(/, m\);$/, ', losas_);')}${t.slice(j, k)}  { const l = new T.Mesh(losas_.geometria(), malla.material); l.receiveShadow = true; malla.add(l); }\n${t.slice(k)}`; },
+    // La caída de la garganta queda entre paredes en sombra: de noche no brilla como la de la quebrada.
+    'camino.js': [['gl_FragColor = vec4(conNiebla(c, vMundo), 1.);', 'c *= mix(vec3(1.), vec3(.36,.42,.60), uNoche*smoothstep(17., 19., vMundo.y)*step(25., vMundo.x)); gl_FragColor = vec4(conNiebla(c, vMundo), 1.);'], (t) => { const i = t.indexOf('export function refugios() {'), a = t.indexOf('  empedrado(', i), j = t.indexOf('\n', a), k = t.indexOf('  malla.castShadow = malla.receiveShadow = true;\n', j), fila = t.slice(a, j); if (i < 0 || a < 0 || k < 0 || !/, m\);$/.test(fila)) throw new Error('no encuentro el empedrado'); return `${t.slice(0, a)}  const losas_ = new Modelo();\n${fila.replace(/, m\);$/, ', losas_);')}${t.slice(j, k)}  { const l = new T.Mesh(losas_.geometria(), malla.material); l.receiveShadow = true; malla.add(l); }\n${t.slice(k)}`; },
       (t) => { const i = t.indexOf('export function ventana(m, v, x, y, z, w, h, marco, o = {}) {'), j = t.indexOf('\n}\n', i); if (i < 0) throw new Error('no encuentro la ventana'); return `${t.slice(0, i)}export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
   void marco; const M = '#3f281f'; m.en({ x, y, z, ry: o.ry || 0 }, () => {
     for (const s of [-1, 1]) m.caja(w + 0.26, 0.12, 0.16, M, { y: (s * h) / 2 }).caja(0.12, h, 0.14, M, { x: (s * w) / 2 }); for (const k of [-0.25, 0.25]) m.caja(0.045, h, 0.09, M, { x: k * w }); for (const k of [-0.17, 0.17]) m.caja(w, 0.045, 0.09, M, { y: k * h });
@@ -46,8 +47,8 @@ ${t.slice(j + 3)}`; }],
         ["arcoP: i % 2 === 1, pc: i % 3 === 1 ? TEAL : i % 3 ? '#7d3a4c' : MAD, postigos: i % 2 ? null : '#fff4de'", "pc: i % 3 === 1 ? '#8a5a38' : i % 3 ? '#6b3f2a' : '#7a4a2c'"],
         ["0.72, '#c9714c'", "0.72, '#8f8d84'"], ["0.92, '#8f4530'", "0.92, '#7c7b74'"], ["'#5d2f22', { x: chimenea", "'#55544e', { x: chimenea"], ["m.bloque(1.25, 0.28, 0.36, '#a8512f'", "m.bloque(1.25, 0.28, 0.36, '#5a3a2b'"],
         ["flores = ['#f2584e', '#ffd05e', '#f58db0']", "flores = ['#f2a13c', '#fff1d8', '#c9485e']"], ["i % 2 ? '#3f8f4c' : '#57a855'", "i % 2 ? '#2f6f45' : '#5f9a4a'"],
-        ["pan, '#c13f2c', '#f0b94e', true);", "pan, '#3f281f', '#c4472c', true); cortinilla(m, 0, 2.22, d / 2 + 0.34, 1.5, '#c4472c');"], ["maceta(m, 2.45, 0, d / 2 + 0.55, 0.95, az);", "maceta(m, 2.45, 0, d / 2 + 0.55, 0.95, az); cortinilla(m, 0, 2.2, d / 2 + 0.34, 1.4, '#4a5f8f');"], ["}, '#1b7f78', '#f0b94e', false);", "}, '#3f281f', '#6a4a6e', false);"],
-        ["m.bloque(2.7, 1.5, 0.14, '#1d7f80'", "m.bloque(2.7, 1.5, 0.14, '#4b3026'"], ["v.caja(2.4, 1.15, 0.06, '#2f6470'", "v.caja(2.4, 1.15, 0.06, '#ffe3a6'"], ["2.9, 1.0, [TEAL, '#fff4de']);", "2.9, 1.0, ['#6a4a6e', '#f2e3c4']);"],
+        ["pan, '#c13f2c', '#f0b94e', true);", "pan, '#3f281f', '#c4472c', true); cortinilla(m, 0, 2.22, d / 2 + 0.34, 1.5, '#c4472c');"], ["maceta(m, 2.45, 0, d / 2 + 0.55, 0.95, az);", "maceta(m, 2.45, 0, d / 2 + 0.55, 0.95, az); cortinilla(m, 0, 2.2, d / 2 + 0.34, 1.4, '#4a5f8f');"], ["}, '#1b7f78', '#f0b94e', false);", "}, '#3f281f', '#5e633b', false);"],
+        ["m.bloque(2.7, 1.5, 0.14, '#1d7f80'", "m.bloque(2.7, 1.5, 0.14, '#4b3026'"], ["v.caja(2.4, 1.15, 0.06, '#2f6470'", "v.caja(2.4, 1.15, 0.06, '#ffe3a6'"], ["2.9, 1.0, [TEAL, '#fff4de']);", "2.9, 1.0, ['#40508c', '#f2e3c4']);"],
         // Las guirnaldas: farolitos de papel, menos y más grandes.
         ['[-36.9, Y + 3.9, 95.7], 0.55, 9)', '[-36.9, Y + 3.9, 95.7], 0.55, 6)'], ['[-29.1, Y + 3.9, 95.6], 0.75, 12)', '[-29.1, Y + 3.9, 95.6], 0.75, 8)'], ['[-22.4, Y + 3.9, 97.3], 0.65, 11)', '[-22.4, Y + 3.9, 97.3], 0.65, 7)'], ['[-47.6, Y + 3.9, 95.6], 0.2, 4)', '[-47.6, Y + 3.9, 95.6], 0.2, 2)'],
         ["bm.esfera(0.1, BC[i % 4], { x, y, z, sy: 1.3, n: 7, m: 6 })", "bm.esfera(0.17, BC[i % 4], { x, y: y - 0.06, z, sy: 1.12, n: 9, m: 6 })"], ["const BC = ['#ffd27a', '#ff9e6b', '#fff0c0', '#ffb84d']", "const BC = ['#ffd991', '#ff9468', '#fff0c8', '#ffb84d']"],
@@ -102,6 +103,22 @@ function velo() {
   m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, a.z); m.scale.set(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1); m.renderOrder = 1; return m;
 }`, pares([["import { mate, RUIDO } from './materiales.js';", "import { mate, NIEBLA, RUIDO, U } from './materiales.js';"], ['G.add(nubesPropias());', 'G.add(nubesPropias(), velo());']])],
     'camina.js': [pares([['[5.4, 99], [7.6, 94], [11.4, 90], [14.2, 86], [14.9, 81]] };', '[5.4, 99.6], [8.7, 95.4], [14.6, 83.7], [14.9, 81]] };'], ['[...LOMA.sigue.slice(0, 5), [15.4, 87], [20, 84], [21, 79.8], [21.4, 75.4]]', '[...LOMA.sigue.slice(0, -1), [15, 82.2], [17, 80.9], [20, 80.2], [21.2, 78.4], [21.4, 75.4]]']])],
+    // El huerto de la abuela es la terraza de más abajo, delante de los estanques: en su sitio de siempre lo cruzaría el sendero. La cerca, de caña.
+    'huerto.js': [pares([['HUERTO = { x: -2.1, z: 80.5, ry: 0.04, an: 6, al: 4.8 }', 'HUERTO = { x: -1.6, z: 96.3, ry: 0.02, an: 6, al: 4.8 }'], ['{ p: [3.6, 9.4, 103.5], o: [-2.3, 2.5, 81], fov: 27 }', '{ p: [3.4, 9.2, 119.4], o: [-1.8, 2, 96.8], fov: 27 }'],
+      ["m.bloque(0.17, 0.95, 0.07, i % 2 ? '#fff4de' : '#f3e4c4', { y: 0.42 + (i % 3) * 0.03, ry: Math.abs(u) > W / 2 - 0.01 && v > -D / 2 ? PI / 2 : 0, r: 0.03 })", "m.cil(0.055, 0.06, 0.95, i % 2 ? '#b9a452' : '#8f9a48', { y: 0.42 + (i % 3) * 0.04, n: 6 })"]])],
+    'camina.js': [pares([['[[-14.9, 99.2], [-12, 95.6], [-10.2, 92.6], [-9.6, 89.8]]', '[[-15.6, 101.1], [-13.2, 99], [-10.6, 96.4], [-11.6, 93.4], [-9.8, 89.8]]'], ['const RAMALES = [', "const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3.4 && z > 92.6 && z < 102, x: -16, z: 105.9, sigue: [[-10, 106], [-4.4, 104.8], [0.6, 103]] };\nconst RAMALES = [A_HUERTO, "]])],
+    // La milpa de este mapa es arroz: las mismas fechas, en los estanques. El espantapájaros se queda, con los pies en el agua.
+    'temporada.js': [pares([
+      ["import { AGUA, altura } from './terreno.js';", "import { AGUA, altura, bordeDe, enBordo, enClaroDeAgua, enTerraza, ESTANQUES, NIVEL, orillaDe } from './terreno.js';"], ["import { Modelo, paso, semilla } from './util.js';", "import { mezcla, Modelo, paso, semilla } from './util.js';"],
+      ['MILPA = { x: 13.2, z: 98.6, ry: -0.12, an: 9.6, al: 5 }', 'MILPA = { x: 5.4, z: 90.8, ry: 0, an: 9.6, al: 5 }'],
+      ['const [x, z] = aqui(-MILPA.an / 2 - 1.1, 1.2);', 'const [x, z] = [7.6, 88.4];'], ['const [x, z] = aqui(-MILPA.an / 2 - 0.1, MILPA.al / 2 + 0.7);', 'const [x, z] = [5.4, 93.4];'], ['peon.obj.rotation.y = 0.75;', 'peon.obj.rotation.y = -0.25;'],
+    ]), (t) => { const i = t.indexOf('    campo.add(suelo = pinta(tierra(cual)));'), j = t.indexOf("    if (mono) mono.visible = cual !== 'rastrojo';", i); if (i < 0 || j < 0) throw new Error('no encuentro la siembra'); return `${t.slice(0, i)}    { const g = secadero(cual); if (g) campo.add(suelo = pinta(g)); }
+    const l = matasDeArroz(cual); matas = new T.InstancedMesh(mataDeArroz(cual), mate({ side: T.DoubleSide }), l.length);
+    l.forEach(([x, y, z, k, , g], i) => { const s = k * (cual === 'siembra' ? 0.6 + 0.6 * brote : 1); matas.setMatrixAt(i, M.compose(V.set(x, y, z), Q.setFromEuler(E.set(0, g, 0)), W.set(k, s, k))); });
+    matas.receiveShadow = true; matas.frustumCulled = false; campo.add(matas);
+    mono ??= (() => { const o = pinta(espanta()), [x, z] = aqui(0.4, -0.6); o.position.set(x, altura(x, z) - 0.1, z); o.rotation.y = -0.1; o.scale.setScalar(1.24); campo.add(o); return o; })();
+    if (mono) mono.visible = true;${t.slice(j + "    if (mono) mono.visible = cual !== 'rastrojo';".length)}`.replace('function siembra(cual, brote) {', 'function siembra(cual, brote) {'); },
+      (t) => `${t}\n${lee('pinares-arroz')}`],
   });
   mas('m-pinares-b', FAROL_APARTE);
 }

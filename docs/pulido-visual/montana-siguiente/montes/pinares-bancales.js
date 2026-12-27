@@ -1,7 +1,5 @@
 // ── Lo que viste las terrazas de los pinares (boceto 56): la escalera, el té, los helechos, los faroles de piedra, el agua que baja de una a otra y la niebla baja. Se cose en camino.js. ──
-const PIEDRA_T = ['#8f8d84', '#a3a095', '#7c7b74', '#b3ae9f'], EN_AGUA = 7.7, ORILLA_T = { 4: 4.4, 5: 7.7, 6: 7.9, 7: 7.7, 8: 7.4 };
-/** Cuánto le falta al agua de la terraza `i` para acabarse: arriba, en un murito; abajo, contra la escalera. */
-const hastaAgua = (i, x, z) => { if (i > 3) return ORILLA_T[i] - x; const { a, b, ancho } = ESCALERA, dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); return Math.min(-((x - a[0]) * dz - (z - a[1]) * dx) / L - ancho - 0.5, i < 2 ? 7 - x : 9); };
+const PIEDRA_T = ['#8f8d84', '#a3a095', '#7c7b74', '#b3ae9f'], EN_AGUA = 8.3;
 /** Un farol de piedra, con su musgo: pie, copa, cuarto de luz y sombrero. */
 function farolDePiedra(m, v, ha, x, y, z, { s = 1, halo = 3 } = {}) {
   ambos(m, v, { x, y, z, s, ry: 0.3 }, () => {
@@ -28,7 +26,7 @@ function seto(m, l, { dentro = 0.95, az } = {}) {
 }
 const cantos = (i, x, libre) => { let k = null; for (let z = 95; z > 50 && !k; z -= 0.4) { const e = enTerraza(x, z); if (e && e.i >= i && e.m > 0.7) k = z; } return k === null ? [] : cantoDe(i, x, k, { libre }); };
 /** Los bancales de té: del patio de la escuela al río, detrás de ella y del otro lado del agua. */
-const enTe = (x, z) => { const e = enTerraza(x, z); return !!e && e.m > 0.8 && x > EN_AGUA + 1.2; };
+const enTe = (x, z) => { const e = enTerraza(x, z); return !!e && e.m > 0.8 && (e.i > 4 || orillaDe(x, z) < -1.2); };
 function te(m) {
   const az = semilla(43);
   for (const [i, x, dentro] of [[1, 11.2, 0.95], [2, 22, 0.95], [3, 21, 0.95], [5, 18, 0.95], [5, 18, 2.5], [6, 18, 0.95], [6, 18, 2.4], [7, 14, 0.95], [8, 12, 0.95], [2, 40, 0.95], [2, 40, 2.6], [3, 40, 0.95], [4, 40, 0.95], [5, 40, 0.95], [6, 40, 0.95], [7, 40, 0.95]]) {
@@ -47,11 +45,23 @@ function helechos(m) {
   const az = semilla(91);
   for (let i = 1; i < 9; i++) for (const x of [3, 18, 40]) cantos(i, x).forEach(([a, b, c, d], k) => { if ((k * 3 + i * 5 + x) % 11 > 1 || a < 8.6 && i < 5 && az() < 0.5 || az() < 0.3) return; const e = enTerraza(a + c * 0.3, b + d * 0.3); if (!e || cercaDeEscalera(a, b)) return; const u = az(); helecho(m, a - c * 0.22, e.y - 0.25 - u * 0.7, b - d * 0.22, 0.6 + az() * 0.5, Math.atan2(-c, -d), { n: 5, cuelga: 1 }); });
 }
-/** Los caños: medio tronco hueco que saca el agua de una terraza y la deja caer en la de abajo. Devuelve dónde. */
-const CANOS = () => [[8, 0.35], [7, 0.62], [6, 0.34], [5, 0.62], [4, 0.36], [3, 0.6], [2, 0.42], [1, 0.62]].flatMap(([i, t]) => { const l = cantos(i, 3).filter((p) => p[0] < EN_AGUA - 0.8 && enTerraza(p[0], p[1])?.m > 0.7); if (l.length < 6) return []; const [x, z, c, d] = l[Math.floor(l.length * t)], y = enTerraza(x + c * 0.8, z + d * 0.8)?.y ?? 0, e = enTerraza(x - c * 1, z - d * 1); return e ? [{ i, x, z, c, d, y, abajo: e.y }] : []; });
-/** Donde se acaba el agua, un murito de piedra de lado a lado. */
-function muritos(m) {
-  const az = semilla(67); for (const i of [4, 5, 6, 7, 8]) { const x = ORILLA_T[i] + 0.1; for (let z = 52; z < 84; z += 0.42) { const e = enTerraza(x, z); if (e && e.i === i && e.f > 0.2 && e.d > 0.1 && e.m > 0.5) m.bloque(0.46, 0.5, 0.46, PIEDRA_T[Math.floor(az() * 4)], { x: x + (az() - 0.5) * 0.08, y: NIVEL_T[i] + 0.1, z, ry: (az() - 0.5) * 0.3, r: 0.09 }); } }
+/** Los caños: medio tronco hueco que saca el agua de un estanque y la deja caer en el de abajo; el primero, del ojo de agua. Devuelve dónde. */
+const CANOS = () => [[4, 0.62], [3, 0.3], [2, 0.7], [1, 0.34]].flatMap(([i, t]) => { const l = bordeDe(i); if (l.length < 6) return []; const [x, z, c, d] = l[Math.floor(l.length * t)], e = i > 1 ? NIVEL_T[i - 1] : altura(x - c * 1.1, z - d * 1.1); return [{ i, x, z, c, d, y: NIVEL_T[i], abajo: e }]; });
+/** El salto de la garganta, en dos: del labio a la repisa y de la repisa a la niebla. */
+const SALTO_G = [[41.25, 36.62, -3.75], [41.2, 29.2, -2.95], [41.15, 29.1, -2.75], [41, 19.4, -1.9]];
+/** El labio de piedra de donde sale el agua, y la repisa donde pega: peñas mojadas a los dos lados y una losa que vuela un poco. */
+function labioDeAgua(m) {
+  const P = [['#5f5450', '#a8978c'], ['#6b5f59', '#b5a497'], ['#554b49', '#94857c']], peña = (x, y, z, r, k, o = {}) => m.pon(new T.DodecahedronGeometry(r, 1), P[k], { x, y, z, sy: 0.72, ry: x * 3 + k, rz: (k - 1) * 0.2, ...o });
+  m.bloque(2.5, 0.5, 2.2, P[2], { x: 41.25, y: 36.05, z: -4.6, r: 0.12, rx: 0.06 }).bloque(2.9, 0.55, 1.7, P[2], { x: 41.2, y: 28.7, z: -3.6, r: 0.14, rx: 0.1 });
+  for (const [x, y, z, r, k] of [[39.95, 36.7, -4.2, 0.72, 0], [42.6, 36.75, -4.3, 0.8, 1], [40.5, 37.5, -6, 0.7, 2], [42.1, 37.6, -6.2, 0.8, 0], [39.8, 29.1, -3.2, 0.62, 1], [42.6, 29.2, -3.3, 0.74, 2], [42.1, 28.4, -2.9, 0.5, 0], [40.1, 28.3, -2.8, 0.44, 1]]) peña(x, y, z, r, k);
+  for (const [x, y, z, s] of [[39.7, 37.2, -3.9, 0.8], [43, 37.3, -4, 0.9], [39.5, 29.6, -2.9, 0.7], [43, 29.7, -3, 0.75]]) helecho(m, x, y, z, s, 0, { n: 6, cuelga: 0.5 });
+}
+/** Los bordos: tierra con zacate que parte el agua, el murito de la orilla de la escuela y las piedras del canto del huerto. */
+function bordos(m) {
+  const az = semilla(67), V = [['#4b3a26', '#6f9a3a'], ['#46371f', '#83ad45']];
+  for (const i of [1, 2, 3]) { const l = []; for (let z = 94; z > 60; z -= 0.45) { const x = bordoEn(i, z), e = enTerraza(x, z); if (e?.i === i && e.f > 0.1 && e.d > 0.12) l.push([x, NIVEL_T[i] - 0.16, z]); } if (l.length > 3) m.tubo(l, (u) => 0.46 + 0.05 * Math.sin(u * 17), V[i % 2], { n: 7, tramos: l.length }); }
+  for (const i of ESTANQUES) for (let z = 92; z > 56; z -= 0.44) { let x = -9; while (x < 14 && orillaDe(x, z) > 0) x += 0.2; const e = enTerraza(x, z); if (e?.i === i && e.f > 0.2 && e.d > 0.1 && e.m > 0.5) m.bloque(0.5, 0.52, 0.48, PIEDRA_T[Math.floor(az() * 4)], { x: x + (az() - 0.5) * 0.1, y: NIVEL_T[i] + 0.1, z, ry: (az() - 0.5) * 0.3, r: 0.09 }); }
+  const { x: X, z: Z, an, al, y } = BANCAL; for (let k = 0; k < 40; k++) { const a = -0.35 + (k / 39) * (Math.PI + 0.7), c = Math.cos(a), s = Math.sin(a), r = (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** -0.2, x = X + c * r * (an / 2), z = Z + s * r * (al / 2); m.bloque(0.56 + az() * 0.16, 0.5, 0.42, PIEDRA_T[Math.floor(az() * 4)], { x, y: y - 0.14 + az() * 0.05, z, ry: Math.atan2(-s * Math.abs(s) ** 3, c * Math.abs(c) ** 3) + Math.PI / 2 + (az() - 0.5) * 0.2, r: 0.1 }); }
 }
 function canos(m) {
   for (const { x, z, c, d, y } of CANOS()) m.en({ x: x - c * 0.05, y: y + 0.1, z: z - d * 0.05, ry: Math.atan2(-c, -d), rx: 0.1 }, () => { m.pon(new T.CylinderGeometry(0.24, 0.24, 1.5, 9, 1, true, Math.PI / 2, Math.PI).rotateX(Math.PI / 2), '#7a4e2e', { z: 0.1, rz: Math.PI }).pon(new T.CylinderGeometry(0.2, 0.2, 1.5, 9, 1, true, Math.PI / 2, Math.PI).scale(-1, 1, 1).rotateX(Math.PI / 2), '#b98a5a', { z: 0.1, rz: Math.PI }); for (const s of [-1, 1]) m.bloque(0.34, 0.4, 0.5, PIEDRA_T[s > 0 ? 1 : 3], { x: s * 0.42, y: -0.02, z: -0.2, r: 0.08 }); });
@@ -59,21 +69,24 @@ function canos(m) {
 function agüitaDeTerrazas(G, m) {
   for (const { x, z, c, d, y, abajo } of CANOS()) { const p = [], uv = [], t = [], ix = [], n = 7; for (let i = 0; i <= n; i++) { const u = i / n, s = 0.7 + 0.42 * Math.min(1, u * 1.6), h = y + 0.13 - Math.max(0, u - 0.16) ** 1.5 * 1.31 * (y - abajo); for (const l of [-1, 0, 1]) { p.push(x - c * (s - 1.35 * (1 - Math.min(1, u * 5))) - d * l * 0.17, h, z - d * (s - 1.35 * (1 - Math.min(1, u * 5))) + c * l * 0.17); uv.push(l * 0.8, u * (y - abajo) * 0.9); t.push(1); } if (i < n) for (const k of [0, 1]) { const b = i * 3 + k; ix.push(b, b + 3, b + 1, b + 1, b + 3, b + 4); } } G.add(new T.Mesh(deAgua(p, uv, t, ix), m)); const e = new T.IcosahedronGeometry(1, 1).scale(0.42, 0.16, 0.42).translate(x - c * 1.12, abajo + 0.12, z - d * 1.12); G.add(new T.Mesh(deAgua([...e.attributes.position.array], [...e.attributes.uv.array], Array(e.attributes.position.count).fill(2), [...Array(e.attributes.position.count).keys()]), m)); }
 }
-/** Los espejos: el agua quieta de las terrazas de la izquierda. Una sola malla; el dibujo se recorta en el canto y al pie del muro. */
+/** Los espejos: el agua quieta de los estanques. Una sola malla; el dibujo se recorta en el canto y al pie del muro. */
 function espejos() {
-  const p = [], q = [], ix = [], P = 0.7, X0 = -9, Z0 = 51, W = 34, H = 64, k = new Map();
-  const en = (i, a, b) => { const c = `${i}|${a}|${b}`; if (k.has(c)) return k.get(c); const x = X0 + a * P, z = Z0 + b * P, e = enTerraza(x, z); let f = -3, d = -3; if (e) { if (e.i === i) [f, d] = [e.f, e.d]; else if (e.i === i + 1) [f, d] = [3, -Math.min(3, e.f)]; else if (e.i === i - 1) [f, d] = [-Math.min(3, e.d), 3]; } const n = p.length / 3; p.push(x, NIVEL_T[i] + 0.1, z); q.push(f, d, e?.m ?? 0, hastaAgua(i, x, z)); k.set(c, n); return n; };
-  for (let i = 1; i < 9; i++) for (let a = 0; a < W - 1; a++) for (let b = 0; b < H; b++) { const v = [[a, b], [a + 1, b], [a, b + 1], [a + 1, b + 1]]; if (hastaAgua(i, X0 + a * P, Z0 + b * P) < -0.9 || !v.some(([u, w]) => enTerraza(X0 + u * P, Z0 + w * P)?.i === i)) continue; const [r, s, t, u] = v.map(([c, d]) => en(i, c, d)); ix.push(r, t, s, s, t, u); }
+  const p = [], q = [], ix = [], P = 0.6, X0 = -11, Z0 = 55, W = 44, H = 66, k = new Map();
+  const en = (i, a, b) => { const c = `${i}|${a}|${b}`; if (k.has(c)) return k.get(c); const x = X0 + a * P, z = Z0 + b * P, e = enTerraza(x, z); let f = -3, d = -3; if (e) { if (e.i === i) [f, d] = [e.f, e.d]; else if (e.i === i + 1) [f, d] = [3, -Math.min(3, e.f)]; else if (e.i === i - 1) [f, d] = [-Math.min(3, e.d), 3]; } const n = p.length / 3; p.push(x, NIVEL_T[i] + 0.1, z); q.push(f, d, e?.m ?? 0, orillaDe(x, z)); k.set(c, n); return n; };
+  for (const i of ESTANQUES) for (let a = 0; a < W - 1; a++) for (let b = 0; b < H; b++) { const v = [[a, b], [a + 1, b], [a, b + 1], [a + 1, b + 1]]; if (orillaDe(X0 + a * P, Z0 + b * P) < -0.9 || !v.some(([u, w]) => enTerraza(X0 + u * P, Z0 + w * P)?.i === i)) continue; const [r, s, t, u] = v.map(([c, d]) => en(i, c, d)); ix.push(r, t, s, s, t, u); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('q', new T.Float32BufferAttribute(q, 4)); g.setIndex(ix);
   return new T.Mesh(g, new T.ShaderMaterial({ uniforms: { ...U, ...UA }, vertexShader: 'attribute vec4 q; varying vec4 vQ; varying vec3 vMundo; void main(){ vQ = q; vMundo = (modelMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vMundo,1.); }',
+    // El cielo se ve al revés: cerca de quien mira, lo alto; al fondo, el horizonte; y al pie del muro, la sombra del muro.
     fragmentShader: `varying vec4 vQ; varying vec3 vMundo; uniform vec3 uBrillo, uLuz; ${NIEBLA} ${RUIDO}
-      void main(){ vec3 P = vMundo; float on = (ruido(P.xz*1.7 + uTiempo*.12) - .5), o = min(min(vQ.x - .50, vQ.y - .36), min(vQ.w, (vQ.z - .62)*3.)); if (o < 0.) discard;
-      vec3 v = normalize(P - cameraPosition); float fr = pow(1. - max(-v.y, 0.), 2.2);
-      vec3 cielo = mix(vec3(.30,.66,.80), vec3(.74,.86,.80), smoothstep(-.1, .7, on + .3)); cielo = mix(cielo, uNiebla*1.2, .30); cielo = mix(cielo, vec3(.10,.17,.34), uNoche*.75);
-      vec3 hondo = mix(vec3(.05,.19,.16), vec3(.02,.05,.10), uNoche), muro = mix(vec3(.17,.23,.14), vec3(.03,.05,.09), uNoche);
-      vec3 c = mix(hondo, cielo, .30 + .62*fr); c = mix(c, muro, smoothstep(1.5 + on*.8, .3, vQ.y)*.62);
-      float ra = ruido(vec2(P.x*1.1 + uTiempo*.16, P.z*7. - uTiempo*.08)); c += uBrillo*smoothstep(.76, .9, ra)*.20;
-      c = mix(c, vec3(.86,.95,.92)*mix(1., .3, uNoche), smoothstep(.10, .02, o)*.5);
+      void main(){ vec3 P = vMundo; float on = ruido(vec2(P.x*.9 + uTiempo*.10, P.z*3.4 - uTiempo*.07)) - .5, o = min(min(vQ.x - .44, vQ.y - .30), min(vQ.w, (vQ.z - .62)*3.)); if (o < 0.) discard;
+      float lejos = clamp((vQ.x + on*1.1)/6.4, 0., 1.);
+      vec3 alto = vec3(.055,.27,.36), medio = vec3(.20,.52,.56), bajo = vec3(.78,.66,.40);
+      vec3 cielo = mix(mix(alto, medio, smoothstep(0., .45, lejos)), bajo, smoothstep(.45, 1., lejos));
+      float nube = smoothstep(.52, .74, fbm(vec2(P.x*.20 + 3., P.z*.52 - uTiempo*.004))); cielo = mix(cielo, vec3(.86,.84,.74), nube*.5);
+      cielo = mix(cielo, uNiebla*1.15, .18); vec3 noche = mix(vec3(.045,.10,.24), vec3(.16,.22,.40), lejos); cielo = mix(cielo, noche + vec3(.10,.10,.12)*nube, uNoche);
+      vec3 muro = mix(vec3(.10,.17,.10), vec3(.018,.03,.06), uNoche); float pie = smoothstep(1.55 + on*1.1, .5, vQ.y); vec3 c = mix(cielo, muro, pie*.72);
+      c = mix(c, mix(vec3(.17,.20,.09), vec3(.02,.03,.05), uNoche), smoothstep(.34, .0, o)*.78);
+      float ra = ruido(vec2(P.x*1.3 + uTiempo*.14, P.z*8. - uTiempo*.09)); c += uBrillo*smoothstep(.80, .92, ra)*.16*(1. - pie);
       gl_FragColor = vec4(conNiebla(c, P), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -90,7 +103,7 @@ function nieblaBaja(l, fuerza = 0.62) {
       #include <colorspace_fragment>
       }` })); m.renderOrder = 6; return m;
 }
-const NIEBLAS = [[-12, 17.4, 38, 30, 5.4], [-22, 14.6, 40, 22, 5], [-4, 21.4, 29, 30, 5.6], [-16, 11.4, 48, 14, 4.6], [-30, 9.4, 42, 26, 5.4], [-20, 18, 32, 24, 5], [16, 20.6, 26, 34, 5], [46, 20, 28, 26, 5], [68, 14, 36, 30, 6], [60, 9.6, 49, 26, 5], [76, 9, 48, 28, 6], [70, 5.4, 63, 26, 5]];
+const NIEBLAS = [[41, 20.6, -0.6, 9, 6], [-12, 17.4, 38, 30, 5.4], [-22, 14.6, 40, 22, 5], [-4, 21.4, 29, 30, 5.6], [-16, 11.4, 48, 14, 4.6], [-30, 9.4, 42, 26, 5.4], [-20, 18, 32, 24, 5], [16, 20.6, 26, 34, 5], [46, 20, 28, 26, 5], [68, 14, 36, 30, 6], [60, 9.6, 49, 26, 5], [76, 9, 48, 28, 6], [70, 5.4, 63, 26, 5]];
 
 /** El bambusal de la loma, detrás del pueblo: macollas de cañas que se abren arriba, con la hoja en penachos. */
 function bambusal(m) {

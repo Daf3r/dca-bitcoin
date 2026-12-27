@@ -7,6 +7,23 @@ let HAY_T = 0, CAMPO_T = null, LADO_T = null;
 export const ESCALERA = { a: [8.7, 95.4], b: [14.6, 83.7], ya: 0.62, yb: 6.72, ancho: 1.35 };
 const enEscalera = (x, z) => { const { a, b } = ESCALERA, dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), t = ((x - a[0]) * dx + (z - a[1]) * dz) / (L * L); return { t, l: Math.abs((x - a[0]) * dz - (z - a[1]) * dx) / L }; };
 const cajaT = (x, z, x0, x1, z0, z1, m) => paso(-m, 0, x - x0) * paso(m, 0, x - x1) * paso(-m, 0, z - z0) * paso(m, 0, z - z1);
+/** (Parte 2) Los estanques: del sendero a la escalera la ladera va casi llana y se empina arriba, para que el agua sea ancha hacia el fondo y se vea el cielo en ella. [fondo → alto]: por dónde pasa el canto de cada nivel. */
+const PERFIL_T = tabla([[46, 17.4], [51, 15.5], [52.7, 13.6], [54.4, 11.6], [56.4, 9.6], [61, 7.66], [67.4, 5.835], [75.6, 4.125], [83.4, 2.525], [91, 1.075], [95, 0.55], [99, 0.35]]);
+export const ESTANQUES = [1, 2, 3, 4];
+/** Hasta dónde llega el agua por la derecha: la escalera y, más arriba, el patio de la escuela. Metros que faltan. */
+export const orillaDe = (x, z) => { const { a, b, ancho } = ESCALERA, p = a[0] + ((a[1] - z) * (b[0] - a[0])) / (a[1] - b[1]) - ancho - 0.75; return mezcla(8.3, p, paso(80.5, 84.5, z)) - x; };
+const comba = (x, z) => 1.15 * Math.cos((x - 3.4) * 0.3) + 0.42 * Math.sin(x * 0.85 + z * 0.4);
+/** El huerto de la abuela: la terraza de más abajo, delante de los estanques. */
+export const BANCAL = { x: -1.5, z: 96.7, an: 8.6, al: 7, y: 0.86 };
+/** Los claros: por donde el agua queda sin sembrar. */
+const CLARO_T = { 1: [[8.2, 87.4, 3.7], [1.2, 89.8, 2.1]], 2: [[0.4, 79.6, 3.7], [8.2, 81.6, 2]], 3: [[5.4, 72, 3.9], [-3.8, 71.4, 1.8]], 4: [[1.8, 64.6, 4]] };
+export const enClaroDeAgua = (i, x, z) => CLARO_T[i].some(([a, b, r]) => Math.hypot((x - a) / 1.25, z - b) < r + 0.35 * Math.sin(x * 2.1 + z * 1.3));
+/** El bordo que parte cada estanque en dos, de su canto al muro. */
+export const BORDO_T = { 1: 3.8, 2: 4.2, 3: 0.4 };
+export const bordoEn = (i, z) => { const zc = { 1: 87.4, 2: 79.6, 3: 71.6 }[i], s = i === 2 ? -1 : 1; return BORDO_T[i] + s * ((zc - z) * 0.62 + 0.35 * Math.sin((z - zc) * 0.7)); };
+export const enBordo = (i, x, z) => BORDO_T[i] !== undefined && Math.abs(x - bordoEn(i, z)) < 0.72;
+const BORDES = new Map();
+export const bordeDe = (i, cada = 0.5) => { const k = `${i} ${cada}`; if (!BORDES.has(k)) BORDES.set(k, cantoDe(i, 3.4, { 1: 91, 2: 83.4, 3: 75.6, 4: 67.4 }[i], { cada, libre: (a, b) => mascaraT(a, b) > 0.4 && orillaDe(a, b) > 0 })); return BORDES.get(k); };
 /** Dónde hay terrazas, de 0 a 1: entre el sendero y el río, y un trozo del otro lado. Junto al camino, al agua, a la poza y a la estación manda la loma. */
 function mascaraT(x, z) {
   if (x < -9 || x > 53 || z < 50 || z > 96) return 0;
@@ -18,7 +35,9 @@ function mascaraT(x, z) {
 function curvaT(x, z) {
   const X0 = -12, Z0 = 46, W = 70, H = 54;
   if (!CAMPO_T) {
-    let q = new Float32Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const a = X0 + i, b = Z0 + j, k = Math.max(cajaT(a, b, 10, 20.6, 69, 83.4, 3.4), cajaT(a, b, 19, 28, 68.4, 74.4, 3)); q[j * W + i] = mezcla(base0(a, b), 6.95, k); }
+    let q = new Float32Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const a = X0 + i, b = Z0 + j, k = Math.max(cajaT(a, b, 10, 20.6, 69, 83.4, 3.4), cajaT(a, b, 19, 28, 68.4, 74.4, 3)); let g = mezcla(base0(a, b), 6.95, k);
+      // Entre el sendero y la escalera, el perfil de los estanques; junto al sendero vuelve a la loma.
+      const v = b - comba(a, b); g = mezcla(g, PERFIL_T(v), paso(0, 1.7, orillaDe(a, b) + 1.5) * paso(2.2, 6.4, caminoCerca(a, b)?.d ?? 9) * paso(99, 96, b)); q[j * W + i] = g; }
     for (let v = 0; v < 3; v++) { const n = q.slice(); for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const c = j * W + i; n[c] = (q[c] * 4 + (q[c - 1] + q[c + 1] + q[c - W] + q[c + W]) * 2 + q[c - W - 1] + q[c - W + 1] + q[c + W - 1] + q[c + W + 1]) / 16; } q = n; }
     CAMPO_T = q;
   }
@@ -34,6 +53,7 @@ export function enTerraza(x, z) {
 }
 function terraza(x, z, h) {
   const e = enEscalera(x, z), T0 = enTerraza(x, z); let y = h;
+  { const { an, al } = BANCAL, a = Math.abs(x - BANCAL.x) / (an / 2), b = Math.abs(z - BANCAL.z) / (al / 2), d = (1 - (a ** 5 + b ** 5) ** 0.2) * (al / 2); if (d > -0.6) h = y = mezcla(h, BANCAL.y, paso(-0.16, 0.2, d)); }
   if (T0) { const { i, f, d, m } = T0; y = NIVEL[i] + (i ? 0.17 * paso(0, 0.08, f) * paso(0.56, 0.44, f) : 0); if (d < MURO_T) y = mezcla(NIVEL[i + 1], y, paso(0, MURO_T, d)); y = mezcla(h, y, m); }
   if (e.t > -0.12 && e.t < 1.06 && e.l < 1.8) y = mezcla(mezcla(ESCALERA.ya, ESCALERA.yb, tope(e.t)) - 0.14, y, Math.max(paso(ESCALERA.ancho - 0.1, ESCALERA.ancho + 0.3, e.l), paso(-0.02, -0.12, e.t), paso(1, 1.06, e.t)));
   return y;

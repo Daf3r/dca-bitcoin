@@ -7,8 +7,8 @@ const FORMA = (() => {
     losa(16.6, 5.4, 6.2, 5, 45, { s: 14 }), losa(7, 6.6, 6, 4.4, 40.6, { s: 17 }), losa(-2.6, 7, 6, 4.6, 36.6, { s: 29 }), losa(13.8, 11, 9, 4.4, 34, { n: 9, s: 21, tuerce: 0.1 }), losa(2, 12, 8, 4, 31.6, { n: 9, s: 33, tuerce: 0.1 }), losa(-10, 5, 3.6, 4, 29.6, { s: 35 }),
     // La aguja: sola en medio del vacío.
     losa(33, 3.6, 3.7, 3.9, 40.6, { n: 9, s: 61, b: 0.4, tuerce: 0.1, w: 11 }), losa(33.6, 4, 4.5, 4.6, 33, { n: 8, s: 63, w: 7 }), losa(33.2, 5, 5.6, 5.4, 26.6, { n: 8, s: 65, w: 6 }),
-    // De donde nace el agua: la peña del fondo, más baja que los puentes.
-    losa(40.6, -6.6, 5, 4.4, 37, { s: 66 }), losa(26.6, -9, 4, 3.6, 31, { s: 68 }),
+    // De donde nace el agua: la pared del fondo, más baja que los puentes, con una canal entre dos hombros. El agua sale del labio de en medio y baja pegada a la piedra.
+    losa(41.4, -12, 6.6, 4, 39.8, { s: 66 }), losa(37.2, -6.6, 3, 3.8, 38.8, { n: 7, s: 67 }), losa(45.3, -6.6, 2.9, 3.8, 38, { n: 7, s: 69 }), losa(41.3, -7.8, 2.5, 3.4, 36, { n: 7, s: 71 }), losa(26.6, -9, 4, 3.6, 31, { s: 68 }),
     // El muro de la derecha.
     losa(49.6, -4.4, 7, 6, 51.8, { n: 8, s: 37 }), losa(58, -3.6, 5.6, 5.6, 53.6, { s: 41, cae: [0.2, 0] }), losa(64.6, -2, 4.6, 5, 46, { s: 43 }), losa(70.4, -4, 4, 4.4, 37.6, { s: 47 }),
     losa(48.4, 4, 6, 4.6, 43.6, { n: 8, s: 45 }), losa(57, 4, 6.4, 5, 47, { n: 8, s: 49 }), losa(64, 5.4, 4.4, 4.4, 38, { s: 51 }), losa(50, 9.6, 7, 4.2, 38.6, { n: 9, s: 53, tuerce: 0.12 }), losa(59.4, 10.2, 5.4, 4, 35.4, { n: 8, s: 55, tuerce: 0.12 }), losa(69.6, 4, 3.6, 3.8, 29, { s: 57 }),
