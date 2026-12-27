@@ -13,7 +13,7 @@
 | El volcán | Aprobado | `m-volcan-p` | `6788d450` | [§15](#15-el-volcán-y-el-pueblo-cafetalero) |
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
 | La ola | Escogida: la mezcla, con la A por delante. Portada, habitantes, animales y el día hechos; faltan campamentos, paradas, sitios, fiestas, hermanos y «Tú» | `m-ola-c` | `25a3bdb6` | [§20](#20-la-ola) |
-| Los pinares | Dos composiciones, falta escoger | `m-pinares-a` y `m-pinares-b` | ver el historial | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
+| Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Falta su mundo completo | `m-pinares-b` | `da437696` | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
 1. **Abrir esta rama** (`claude/bocetos-montana-siguiente`) **sin traerle `main`**. Cada vestido son parches de texto sobre `valle3d/fuente` tal como estaba el 25 de diciembre (`69fc506e`); con otra fuente dejan de encajar y el armado se detiene diciendo cuál no encontró.
@@ -382,7 +382,14 @@ Pedido por el dueño el 25 dic 2026. Para esto levantó la regla de no tocar la 
 - **Se turnan con los vecinos, no se suman.** En la plaza hay tantos osos a la vez como hoy, así que no cambia el peso ni se rompe la historia de los vecinos que llegan con las etapas.
 - **La vida del día sale del lugar**: qué se cosecha, qué se fabrica, qué se come, a qué se juega y qué suena. Las fiestas, igual.
 - Osos blancos, un solo sombrero por oso, sin nombres ni personajes de nadie.
-- El valle de siempre, el reino y el remendado no se tocan desde aquí. La ola, los pinares, la tortuga y la geoda nacen ya con esta regla. **Las islas, el volcán y la ceiba la cumplen después**, cuando esas cuatro estén.
+- **Cada valle, su propia ilustración** (el dueño, 26 dic 2026: «Cada valle debe tener su propia ilustración, bien pro»). El suelo, la plaza, las casas, la escuela, la orilla y la gente son de ese mapa. No vale el valle de siempre con otro techo.
+- **Los hermanos no cambian; los vecinos sí** (el dueño, 26 dic 2026: «los hermanos se mantienen como están, son especiales; los vecinos sí diferentes, basados en lo que es cada valle»):
+  - Los tres hermanos llevan en todos los mapas la misma cara, la misma ropa y el mismo carácter. Cambia solo a dónde van y con qué juegan.
+  - A cualquier hora, la mayoría de quienes se ven en la plaza y en el camino son de ahí. Los de oficio (quien reparte las cartas, hornea, toca o enseña) siguen haciendo lo suyo, pero vestidos y equipados según el mapa.
+  - «Tú» también cambia con cada mapa.
+  - Vale para la ola, el reino, los pinares, la tortuga, la geoda, las islas, el volcán y la ceiba. El valle original no se toca.
+- **Orden y reparto** (26 dic 2026): mundo de la ola → mundo de los pinares → dos composiciones de la tortuga → geoda → los diez de las islas, el volcán y la ceiba. Los diez del reino los hace otra sesión.
+- El reino y el remendado no se tocan desde aquí. La ola, los pinares, la tortuga y la geoda nacen ya con esta regla. **Las islas, el volcán y la ceiba la cumplen después**, cuando esas cuatro estén.
 
 **0b. Los campamentos se diseñan, no se colocan** (el dueño: «veo que los campamentos solo los está acomodando nada más»). Es cierto: la cabaña roja y la torre verde son la misma pieza en todas las montañas, y la cúpula azul se repite en los borradores. En cada mapa: 1) nacen de la montaña, con su material y su forma de sostenerse; 2) crecen con la altura y se reconocen de lejos por su silueta; 3) pasa algo ahí, con quien lo cuida y un gesto de «Tú» al llegar; 4) se nota si ya se llegó: antes, apagado o a medio armar; después, encendido; sale de la altura de «Tú», sin guardar nada; 5) caben «Tú», su compañero y quien lo cuida, y el camino entra y sale por él; 6) la bandera es la misma y el único símbolo. Lo mismo vale para la cumbre y para las estaciones del teleférico. En los otros tres borradores basta un croquis del campamento del medio, sin pulir.
 
@@ -2153,6 +2160,13 @@ Topes: 320 llamadas, 3.6 M y 120 KB. Las dos llevan la ballena y los peces dentr
 
 ## 21. Los pinares: dos composiciones para escoger
 **Bocetos. Nada de esto está en la app.** Solo la portada de día, de noche y en el teléfono; lo demás se hace con la que escoja el dueño. Lámina: `pagina/img/pinares-dos.webp`. Se sacan con `node bocetos.mjs postales m-pinares-a tomas/pinares.json /tmp/x` (o `m-pinares-b`).
+
+**Decidido por el dueño (26 dic 2026): la B, la garganta, con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Al hacer su mundo completo, estos cinco puntos (crítica del lote 7: «de la mitad para abajo es el valle de siempre con otro techo»):
+1. **El suelo**: terrazas con muros de piedra y musgo, agua que baja de una a otra y niebla baja entre los pinos, en vez de la loma lisa.
+2. **La plaza**: laja gris y gradas, no ladrillo. La fuente, el quiosco y el reloj, propios. Fuera magueyes y palmeras.
+3. **La escuela y las tiendas**: paredes de madera oscura y papel, no azul con blanco.
+4. **La montaña del fondo**: lejana y con bruma, para que no compita con esta.
+5. «Tú» no tapa a los tres osos al pasar.
 
 La idea de las dos: un pueblo que vive colgado de la peña. Abajo, el bosque; arriba, roca a plomo, pinos viejos torcidos por el viento y casas de tablas sobre puntales, unidas por puentes y gradas.
 
