@@ -20,9 +20,19 @@ Lote 21, PR D2. El tercer mapa ya se escoge en «Tu cuenta» → Apariencia, con
 
 - **Los encuadres propios** están en `valle3d/tomas-remiendo.json`; los once lugares y las paradas de este mapa, en `orilla-remiendo.json`.
 - **Sus lugares tienen foto suya** en el álbum y en la hoja de anotar. Antes se veía la del prado (`orilla.js: conFoto`).
-- **Falta**: las tres portadas con la interfaz encima. Se repiten cuando la portada nueva (lote 24) esté en `main`.
 
 ![Las láminas de «Tu libro»](../pulido-visual/692/el-libro.webp)
+
+## La portada, ya con su letrero
+Con la portada nueva del [lote 24](695-la-portada-despejada.md): arriba, el saldo; en el prado, el letrero de pizarra y madera de este mapa.
+
+| De día, a 1920 × 1080 | De noche | En el teléfono |
+|---|---|---|
+| ![](../pulido-visual/692/1-portada-dia.webp) | ![](../pulido-visual/692/2-portada-noche.webp) | ![](../pulido-visual/692/8-telefono-dia.webp) |
+
+![El valle, el reino y el mundo remendado, a 1920 y a 390](../pulido-visual/692/los-tres-mapas.webp)
+
+Las de día son de las 12:24 de un domingo: todos separados y los tres hermanos sentados a la mesa.
 
 ## Lo que cambió para que salieran bien
 | Dónde | Qué pasaba | Ahora |
@@ -43,11 +53,12 @@ Se ve su foto a la hora que es, con «Tú», el camino encendido y las cifras en
 ![La portada, la tele, los teléfonos y la película, sin 3D](../pulido-visual/692/sin-3d.webp)
 
 - **La foto de los teléfonos** se tomó desde más lejos: con la de antes, «10M» se montaba sobre «Faltan… sats». La cumbre queda ahora a la misma altura que en el 3D.
+- **El letrero, sin taparle la cara a nadie.** En un teléfono bajito quedaba delante de quien atiende el puesto y de quien está a su lado. Ahí la foto sube hasta 8 px o, si no basta, baja hasta dejarlos detrás de la barra (`foto-fija.js: CARAS`). Medido de 320 × 568 a 430 × 932, con barra y en «Todo junto».
 - **El mapa de «Tus metas»** enciende el camino de cada mapa (`arte-ruta.js: SENDEROS`).
 - **Los textos de «Tu libro»** nombran lo que se ve aquí: el taller de costura, la mano de plata, la capucha verde (`libro-abierto.js: OTROS`).
 
 ## Cuánto pesa
-Nochebuena a las 20:00, a 1920 × 1080, con los guardianes y los tres hermanos: la portada, 284 llamadas y 3.41 millones de triángulos; la orilla, desde la escalinata, 274 y 3.55. El tope es 320 y 3.6. En la portada baja 114 KB más que el valle de siempre (tope, 120).
+Nochebuena a las 20:00, a 1920 × 1080, con los guardianes y los tres hermanos: la portada, 284 llamadas y 3.41 millones de triángulos; la orilla, desde la escalinata, 274 y 3.55. El tope es 320 y 3.6. El letrero del prado suma en la portada 5 llamadas y unos diez mil triángulos ([697](697-el-letrero-del-prado.md)). Con el teléfono acostado, 302 llamadas en la portada, más las 5 del letrero, y 305 en la orilla. En la portada baja 114 KB más que el valle de siempre (tope, 120).
 
 ## Cómo se comprueba
 ```bash

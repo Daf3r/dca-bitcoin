@@ -14,9 +14,12 @@ const vistaValle = typeof IntersectionObserver === 'function' ? new Intersection
 // En «Todo junto» el botón vive en su propia columna y la barra está
 // oculta. Al desplazar la página puede pasar por debajo de un aviso.
 export const avisoAncho = matchMedia('(min-width: 1100px)');
+const LETRERO = ['m-parada', 'cotizacion'], enElCielo = (/** @type {string} */ id) => id === 'cotizacion' && !$(id).hasAttribute('data-tabla');
+let conLetrero = false; // el aviso llegó con el letrero a la vista
 function situarAviso() {
   const caja = $('aviso');
   if (!caja || caja.hidden || !avisoAncho.matches) return;
+  caja.removeAttribute('data-en-cielo');
   const { left, right, height } = caja.getBoundingClientRect();
   // 434 · El saludo del calendario cuelga del borde del paisaje y se desplaza con él (el CSS lo pone `absolute`). Fijo abajo a la derecha
   // caía sobre «Anotar un traslado» a 1920 px, y a 2560 lejos de la montaña de la que habla.
@@ -26,6 +29,12 @@ function situarAviso() {
       const r = $(id)?.getBoundingClientRect();
       if (r?.height && r.right > left && r.left < right && r.top < pie + 12 && r.bottom > pie - height) pie = r.top - 12;
     }
+    // (699) En el monitor ahí está el letrero del prado: si lo taparía, el saludo va en el cielo, a la derecha, que está libre; y debajo del precio, si está arriba.
+    if (LETRERO.some((id) => { const r = $(id).getBoundingClientRect(); return r.width && r.right > left && r.left < right && r.top < pie + 8 && r.bottom > pie - height - 8 && !enElCielo(id); })) {
+      const cielo = $('montana').getBoundingClientRect().top + 22;
+      pie = height + (enElCielo('cotizacion') ? Math.max(cielo, $('cotizacion').getBoundingClientRect().bottom + 10) : cielo);
+      caja.setAttribute('data-en-cielo', '');
+    }
     caja.style.setProperty('--aviso-arriba', `${Math.round(pie - height + scrollY)}px`);
     return;
   }
@@ -34,6 +43,11 @@ function situarAviso() {
     const r = $(id)?.getBoundingClientRect();
     if (!r?.height || r.right <= left || r.left >= right || r.top >= innerHeight) continue;
     if (r.bottom > innerHeight - abajo - height - 14) abajo = Math.max(abajo, innerHeight - r.top + 14);
+  }
+  // (699) Y por encima del letrero del prado. Cuenta dónde está con la página arriba: si no, al bajar se iría con él y luego caería de golpe.
+  if (conLetrero) for (const id of LETRERO) {
+    const r = $(id).getBoundingClientRect(), y = r.top + scrollY;
+    if (r.width && !enElCielo(id) && r.right > left && r.left < right && y < innerHeight && y + r.height > innerHeight - abajo - height - 14) abajo = Math.max(abajo, innerHeight - y + 10);
   }
   const margen = Math.max(0, Math.min(abajo, innerHeight - height - 12));
   caja.style.setProperty('--aviso-abajo', `${Math.ceil(margen)}px`);
@@ -118,6 +132,7 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   // Uno que reemplaza a otro también se nota: el cartel no cambia de letra en seco.
   if (texto && !llega && !interfazQuieta()) caja.animate([{ opacity: 0.35, translate: '0 5px', offset: 0 }], { duration: CORTO, easing: 'ease-out' });
   if (texto) {
+    conLetrero = scrollY < 90;
     situarAviso();
     window.addEventListener('resize', situarAviso);
     if (efemeride) window.removeEventListener('scroll', situarAviso); // ya va con la página

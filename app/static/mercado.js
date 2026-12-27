@@ -601,22 +601,8 @@ $('vistas').addEventListener('click', (e) => {
   if (!b) return;
   seleccionarVista(b.dataset.vista);
 });
-// Elegir la curva antes de abrir la pestaña evita dibujar primero Precio.
-// La visita no modifica la preferencia. Una elección explícita sí se conserva.
-let eleccion = 0;
-export function visitarCosto() {
-  const anterior = vista, alEntrar = eleccion;
-  vista = 'costo';
-  pendiente = true;
-  return () => {
-    if (eleccion !== alEntrar || vista === anterior) return;
-    vista = anterior;
-    actualizarGraficos();
-  };
-}
 export function seleccionarVista(nombre, animar = true) {
   if (!disponibles()[nombre]) return;
-  eleccion++;
   vista = nombre;
   guardar(CLAVE_VISTA, vista === 'precio' ? '' : vista);
   const pintar = () => { pintarVistas(); pintarCurvasVisibles(); };

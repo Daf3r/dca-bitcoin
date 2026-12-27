@@ -34,7 +34,7 @@ try{
       const q=await p.evaluate(async ()=>{
         const caja=s=>document.querySelector(s).getBoundingClientRect(), a=caja('#aviso-titular');
         const toca=b=>b.width && b.height && b.left<a.right+1 && a.left<b.right+1 && b.top<a.bottom+1 && a.top<b.bottom+1;
-        const cruces=[...document.querySelectorAll('.marca,#cuenta-btn,#cotizacion,#t-saldo,#s-ocultar svg,#s-sats,.saldo-v em,#s-valor,.prox,.yo-anillo,.eti-yo,.campo-txt,.v-pueblo,.campo,.eco-txt,#m-parada:not([hidden]),#anotar')].filter(e=>toca(e.getBoundingClientRect())).map(e=>e.getAttribute('class')||e.id);
+        const cruces=[...document.querySelectorAll('.marca,#cuenta-btn,#cotizacion,#t-saldo,#s-ocultar svg,#s-sats,.saldo-v em,#s-valor,.yo-anillo,.eti-yo,.campo-txt,.v-pueblo,.campo,.eco-txt,#m-parada:not([hidden]),#anotar')].filter(e=>toca(e.getBoundingClientRect())).map(e=>e.getAttribute('class')||e.id);
         const cot=caja('#cotizacion');
         for(const n of document.querySelectorAll('.campo-txt,.campo-ico,.cima-mastil')){
           const q=n.getBoundingClientRect();

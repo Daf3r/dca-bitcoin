@@ -28,6 +28,7 @@ La lista sale de abrir las cuatro pestañas, todas las ventanas y las páginas s
 - [x] Historia: pinos, cámara, cuadro, diploma, libro abierto y pasaporte.
 - [x] Brújula de las metas, sello de la incursión y cabecera del Diario.
 - [x] Movimientos y Gráficos sin compras: la escena de «Aún no hay nada».
+- **El letrero de la portada**, con el precio y la próxima parada, está plantado en el prado; donde no hay 3D, es su foto. [697, 698]
 - **«Resultado»**, en Gráficos, es un lago con su poste y su barca, en fotos del valle. [515]
 
 ## 4. Pulso de la red y Observatorio (497)

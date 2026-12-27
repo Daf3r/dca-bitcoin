@@ -43,7 +43,6 @@ try {
       });
       await abrir();
       assert.equal(await estrella.count(),1,'hay un acceso de noche');
-      if(width===1440)await p.locator('#esc-datos [data-salto="racha"]').press('Enter');
       await ficha.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       await p.waitForSelector('#const-mirador .cs-cara',{state:'attached'});
       if(grande)await estrella.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
@@ -62,13 +61,13 @@ try {
         const luz=el.firstElementChild.getBoundingClientRect();
         if(luz.bottom>cara.top && luz.left<cara.right)return false;
         return r.height>=48 && r.width>=48 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) &&
-          ['const-postal','const-racha','t-constancia','salto-volver'].every(id=>{
+          ['const-postal','const-racha','t-constancia'].every(id=>{
             const otro=document.getElementById(id);
             if(!otro)return true;
             const q=otro.getBoundingClientRect();
             return r.top>=q.bottom || r.left>=q.right || r.right<=q.left || r.bottom<=q.top;
           });
-      }),'estrella alcanzable sin tapar la cámara, la racha ni el regreso');
+      }),'estrella alcanzable sin tapar la cámara ni la racha');
       if(lector||junto)assert.equal(await estrella.evaluate(e=>e.getAnimations({subtree:true}).length),grande?1:0);
       await hora(12);
       assert.ok(await estrella.isHidden());
@@ -142,10 +141,11 @@ try {
       }
       if(grande)assert.match(detalle,/Semana del/);
       else if(marcada.includes('1 compra '))assert.ok(detalle.includes(marcada.match(/\+[\d,]+ sats/)[0]),detalle+' / '+marcada);
-      assert.ok(await volver.evaluate(el=>{
-        const q=el.getBoundingClientRect();
+      // El foco llega en el mismo toque y el desplazamiento, un cuadro después: a 2560 en una máquina cargada ese cuadro tarda.
+      await p.waitForFunction(()=>{
+        const el=document.getElementById('dh-volver-constancia'),q=el.getBoundingClientRect();
         return q.top>=0 && q.bottom<=innerHeight && el.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2));
-      }),'se ve el regreso completo');
+      }).catch(e=>{throw new Error('se ve el regreso completo: '+e.message);});
       await foto(galeria,'galeria');
       if(width===1440||junto){
         // El foco pasa a la lista en el mismo toque. Un cuadro después se lo quitaba a quien ya estaba en «Volver», y su tecla se perdía.
@@ -176,10 +176,6 @@ try {
       else assert.equal(await semanas.getAttribute('aria-valuetext'),marcada);
       assert.ok(await volver.isHidden());
       await mismaPosicion(origen);
-      if(width===1440){
-        await p.locator('#salto-volver').press('Enter');
-        await p.waitForFunction(()=>document.activeElement?.dataset.salto==='racha');
-      }
       if(!junto)await p.click('#pestanas [data-pestana="historia"]');
       assert.equal(await vista(),width===2560?'estratos':'manta');
       console.log('OK · Estrella guía',width,grande?'por semana':'por compra',junto?'continuo':'pestañas');

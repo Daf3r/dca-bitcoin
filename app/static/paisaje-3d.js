@@ -4,7 +4,8 @@ import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
 import { claveRecuerdos } from './orilla.js';
 import { irAPestana } from './pestanas.js';
-import { lleva, marcas, margen, pie, rotulero, sueltaLetrero } from './rotulos-3d.js';
+import { alCambiar, sitioLetrero, sueltaLetrero } from './letrero.js';
+import { lleva, marcas, margen, pie, rotulero } from './rotulos-3d.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { dfHoy } from './calculos-portada.js';
 import { verCartas } from './capsulas.js';
@@ -63,6 +64,7 @@ function coloca() {
   farol?.coloca();
   orilla3d.pinta?.();
   if (fuera) return;
+  sigueAlLetrero();
   capa.hidden = !valle.enPortada && !raiz.dataset.franja;
   if (alVolver && valle.enPortada) { alVolver(); alVolver = null; rot.otraVez(); }
   if (raiz.dataset.franja) return; // (563) en la franja de una pestaña no hay cifras ni botones que seguir
@@ -80,23 +82,30 @@ function sigueLaVisita() {
   const W = host.clientWidth, H = host.clientHeight, aqui = host.getBoundingClientRect();
   const sitio = ([a, c, d, e]) => { const w = Math.min(160, Math.max(48, d - a)), h = Math.min(160, Math.max(48, e - c)); return [(a + d - w) / 2, (c + e - h) / 2, w, h]; };
   const tapa = ([x, y, w, h]) => [...escena.querySelectorAll('.saldo, .m-bandera, #m-parada')].map((n) => n.getBoundingClientRect()).some((r) => r.width && x < r.right - aqui.left && x + w > r.left - aqui.left && y < r.bottom - aqui.top && y + h > r.top - aqui.top);
-  let q = sitio(ella);
-  if (q[0] + q[2] / 2 < 0 || q[0] + q[2] / 2 > W || q[1] < 0 || q[1] + q[3] / 2 > H || tapa(q)) q = sitio(valle.caja('claro'));
-  const alPie = rot.alPie();
-  if (alPie && tapa(q)) q = [alPie.poste[1] + q[2] + 2 < W ? Math.max(q[0], alPie.poste[1] + 2) : Math.min(q[0], alPie.poste[0] - q[2] - 2), alPie.letras - q[3], q[2], q[3]];
+  // (697) Lo que pisa del letrero lo cede por donde menos se mueva: hacia arriba o hacia la izquierda.
+  const l = sitioLetrero()?.caja, cede = ([x, y, w, h]) => { if (!l || x + w <= l[0] - 1 || x >= l[2] + 1 || y + h <= l[1] - 1) return [x, y, w, h]; const sube = y + h - l[1] + 2, corre = x + w - l[0] + 2; return sube <= corre ? [x, y - sube, w, h] : [x - corre, y, w, h]; };
+  let q = cede(sitio(ella));
+  if (q[0] + q[2] / 2 < 0 || q[0] + q[2] / 2 > W || q[1] < 0 || q[1] + q[3] / 2 > H || tapa(q)) q = cede(sitio(valle.caja('claro')));
   const [x, y, w, h] = q;
   // De tamaño cambia solo si se nota; de sitio, con `transform`, que no obliga a recolocar la página.
   if (Math.abs(b.offsetWidth - w) > 7 || Math.abs(b.offsetHeight - h) > 7) Object.assign(b.style, { width: `${w.toFixed(0)}px`, height: `${h.toFixed(0)}px` });
   b.style.left = b.style.top = '0';
   b.style.transform = `translate(${Math.min(Math.max(x, 0), W - w).toFixed(0)}px, ${Math.min(Math.max(y, 0), H - h).toFixed(0)}px)`;
 }
-/** Dónde se planta el poste, en píxeles de la escena: el centro del pie y lo que mide de alto. */
+/** Dónde y cómo se planta el letrero del prado (letrero.js), en píxeles de la escena. */
 const sitioPoste = () => {
-  const b = $('m-parada'), i = b.lastElementChild;
-  if (fuera || raiz.hasAttribute('data-tv') || b.hidden || !i) return null;
-  const aqui = host.getBoundingClientRect(), r = i.getBoundingClientRect();
-  return r.width ? [r.left + r.width / 2 - aqui.left, r.bottom - aqui.top - 3, r.height - 4] : null;
+  const l = fuera || raiz.hasAttribute('data-tv') ? null : sitioLetrero();
+  return l && [l.x, l.y, l.forma];
 };
+/** (697) Sus letras son de la página: siguen al letrero en el vaivén de la cámara y se van si ella se va (allá lejos el valle pone las suyas). */
+function sigueAlLetrero() {
+  const [x, y] = valle.correPoste(), va = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`, lejos = !(valle.enPortada && valle.llego);
+  for (const n of [$('m-parada'), $('cotizacion')]) {
+    if (n.id === 'cotizacion' && !n.hasAttribute('data-tabla')) continue;
+    if (n.style.transform !== va) n.style.transform = va;
+    if (n.hasAttribute('data-lejos') !== lejos) n.toggleAttribute('data-lejos', lejos);
+  }
+}
 async function encender() {
   if (lienzo || fallos > 1 || !permitido() || !S.cargado) return;
   if (!sigueLaTarjeta()) { fallos = 2; avisa(false); return; }
@@ -309,6 +318,7 @@ for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libr
 window.addEventListener('libro:dia', () => valle?.ponSemanas(listaDeFaroles())); // el lunes empieza otro farol
 window.addEventListener('libro:companero', ({ detail }) => valle?.ponCompanero(detail));
 document.addEventListener('libro:bloque', () => valle?.destello()); // (551) red.js: llegó un bloque
+alCambiar.avisa = () => rot?.otraVez(); // (697) llegó el precio y su tabla mide otra cosa: se planta en el cuadro que sigue
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { rot?.otraVez(); valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {

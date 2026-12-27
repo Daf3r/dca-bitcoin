@@ -32,7 +32,11 @@ try {
       assert.equal(await p.locator('#m-refugio-bajo.abierto').count(),n>=10000 ? 1 : 0);
       if (n===9999) await foto('111-tramo');
     }
-    assert.equal(new Set(posiciones.slice(0,5)).size,5,JSON.stringify(posiciones));
+    // De 9,999 a 10,000 hay un sat: es el mismo punto del sendero. Antes cambiaba porque «Faltan …» crecía arriba y movía la montaña (695).
+    // Lo que importa: los cuatro primeros son sitios distintos y cada uno más arriba, y con 10,000 no baja.
+    assert.equal(new Set(posiciones.slice(0,4)).size,4,JSON.stringify(posiciones));
+    const alturas=posiciones.slice(0,5).map(t=>Number(t.match(/translate\([-\d.]+[ ,]+([-\d.]+)/)[1]));
+    assert.ok(alturas.every((y,i)=>!i || y<=alturas[i-1]) && alturas[3]<alturas[0],JSON.stringify(posiciones));
     assert.equal(posiciones[0],posiciones[5]);
     for (const n of [1e5,1e6,1e7,1e8]) {
       await pintar(n-1);

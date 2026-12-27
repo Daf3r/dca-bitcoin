@@ -86,6 +86,7 @@
 <link rel="modulepreload" href="/arte-fauna.js">
 <link rel="modulepreload" href="/orilla.js">
 <link rel="modulepreload" href="/arte-paradas.js">
+<link rel="modulepreload" href="/letrero.js">
 <link rel="modulepreload" href="/casa.js">
 <link rel="modulepreload" href="/valle-inicial.js">
 <link rel="modulepreload" href="/comprobante.js">
@@ -302,57 +303,32 @@
     <div class="cima-izq">
       <p class="marca"><svg class="marca-ico" viewBox="0 0 30 24" aria-hidden="true"><path pathLength="1" d="M2 16 10 4 17 14 21 9 28 17M2 20Q10 18 15 22Q21 18 28 21M7 9 10 10 12 7"/><circle cx="21" cy="5" r="3" fill="currentColor" stroke="none"/></svg>Libro <b>DCA</b></p>
       <button type="button" class="cuenta-btn" id="cuenta-btn" hidden></button>
-      <p class="saludo" id="saludo"></p>
+      <p class="saludo" id="saludo" hidden></p>
     </div>
     <p class="cotizacion" id="cotizacion" data-estado="cargando">
       <i class="cot-moneda pz pz-bitcoin" aria-hidden="true"></i>
       <span class="cot-k">1 BTC</span> <b class="cot-v" id="precio">—</b>
-      <span class="cot-24" id="precio-24" hidden></span>
-      <span class="cot-meta" id="precio-meta">consultando…</span>
+      <span class="cot-meta" id="precio-meta" hidden></span>
       <button type="button" class="cot-abrir" id="precio-abrir" aria-haspopup="dialog" aria-controls="d-precio"><span class="sr">Ver el precio de Bitcoin</span></button>
     </p>
   </header>
   <div class="saldo">
-    <div class="saldo-cab"><h1 class="saldo-k" id="t-saldo" data-libro="Saldo del libro">Tu saldo</h1><button type="button" id="s-ocultar" aria-label="Ocultar importes" title="Ocultar importes" aria-haspopup="dialog" aria-controls="d-privado"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg></button><span class="bonito" id="s-bonito" hidden></span><span id="aviso-titular" aria-hidden="true"></span></div>
+    <div class="saldo-cab"><h1 class="saldo-k" id="t-saldo" data-libro="Saldo del libro">Tu saldo</h1><button type="button" id="s-ocultar" aria-label="Ocultar importes" title="Ocultar importes" aria-haspopup="dialog" aria-controls="d-privado"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg></button><span class="saldo-anota" id="s-anota" hidden></span><span class="bonito" id="s-bonito" hidden></span><span id="aviso-titular" aria-hidden="true"></span></div>
     <p class="saldo-v" id="s-saldo-v" inert role="button" tabindex="0" aria-describedby="s-saldo-ayuda"><span class="cifra-grande" id="s-sats"><span class="sk sk-grande" aria-hidden="true"></span></span><em id="s-unidad"></em></p>
     <span class="sr" id="s-saldo-ayuda"></span>
     <p class="saldo-d" id="s-valor"><span class="sk sk-linea" aria-hidden="true"></span><span class="sr" data-libro="Abriendo el libro…">Abriendo tu libro…</span></p>
-    <p class="prox" id="prox"></p>
     <!-- (680) La tele: la hora, el precio y lo que se turna. Se leen en el letrero del prado; aquí, solo si no está. -->
     <p class="tv-fija" id="tv-fija"></p>
     <p class="tv-turno" id="tv-turno"></p>
-    <!-- Conservar los controles y su foco al refrescar la cotización. -->
-    <div class="esc-datos" id="esc-datos" role="group" aria-label="Atajos del saldo" hidden inert>
-      <button type="button" data-salto="costo">
-        <span class="esc-nombre">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20V4m0 16h20M5 14l5-5 4 4 7-8m-6 0h6v6"/></svg>
-          Costo promedio
-        </span>
-        <span class="esc-valor" id="esc-prom"></span>
-      </button>
-      <button type="button" data-salto="racha">
-        <span class="esc-nombre">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10Q14 6 11 2c6 2 9 7 9 12a8 8 0 1 1-16 0q0-4 3-8 0 3 2 4Z"/><path d="M9 21q-2-4 3-8 5 4 3 8"/></svg>
-          Racha
-        </span>
-        <span class="esc-valor" id="esc-racha"></span>
-      </button>
-      <button type="button" data-salto="compras">
-        <span class="esc-nombre">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6m-6 5h4"/></svg>
-          Compras
-        </span>
-        <span class="esc-valor" id="esc-compras"></span>
-      </button>
-    </div>
   </div>
   <!-- Banderas tocables de la montaña y su tarjeta (montana.js): van aquí, después del saldo, para que el orden de tabulación siga el visual. -->
   <div class="m-banderas" id="m-banderas"></div>
   <button id="m-agua" type="button" aria-label="Hacer saltar un pez en el lago" title="Tocar el agua" hidden></button>
   <span class="sr" id="m-salto" role="status"></span>
+  <div id="letrero" aria-hidden="true"></div>
+  <button id="m-parada" type="button" aria-haspopup="dialog" hidden></button>
   <button id="m-pueblo" type="button" aria-label="Pasear por el pueblo" title="Pasear por el pueblo" aria-haspopup="dialog" hidden></button>
   <button id="m-fauna" type="button" aria-label="Abrir el cuaderno de campo" aria-haspopup="dialog" hidden></button>
-  <button id="m-parada" type="button" aria-haspopup="dialog" hidden></button>
   <!-- (681) La cifra de la compra que acaba de entrar, mientras la cámara está con «Tú». -->
   <div class="tv-vuelo" id="tv-vuelo" hidden aria-live="polite"><div class="tvv-txt"></div></div>
   <!-- El marco de la historia (idea 32): cada 10 minutos, 40 segundos, uno de los dibujos de «Tu historia» a toda la pantalla. -->
@@ -1134,6 +1110,7 @@
     <div class="sec-cab">
       <!-- El mismo nombre que la pestaña. Exportar e importar CSV ya no van aquí arriba: están en «Tu cuenta → Tus datos» (campamento 17). -->
       <h2 id="t-compras" tabindex="-1">Movimientos</h2>
+      <span class="l-cuantas" id="l-cuantas" hidden></span>
       <div class="csv">
         <label id="l-periodo" hidden>
           <span id="l-periodo-t" aria-hidden="true">Mes</span>
@@ -2014,6 +1991,7 @@
     <div>
       <h2 id="dpr-t">1 BTC</h2>
       <p class="dpr-v" id="dpr-v">—</p>
+      <p class="dpr-ayer" id="dpr-ayer" hidden></p>
       <p class="dpr-fuente" id="dpr-fuente"></p>
     </div>
     <button type="button" class="cerrar dpr-cerrar" id="dpr-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg></button>

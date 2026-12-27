@@ -14,6 +14,12 @@ export function poste(m, x) {
   m.bloque(0.86, 0.18, 0.86, PIEDRA[2], { x, y: 4.3, r: 0.05 }).bloque(0.9, 0.3, 0.9, PIEDRA[1], { x, y: 0.02, r: 0.07 });
   for (const [a, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m.bloque(0.26, 0.24, 0.26, PIEDRA[0], { x: x + a * 0.29, y: 4.48, z: c * 0.29, r: 0.04 });
 }
+/** (697) La punta de un poste solo: la piedra que une la columna con sus almenas y, con `solo`, la que levanta el farolito entre ellas. */
+export function cabeza(m, solo) {
+  m.bloque(0.66, 0.26, 0.66, PIEDRA[3], { x: 0.001, y: 4.14, r: 0.05 });
+  if (solo) m.bloque(0.5, 0.2, 0.5, PIEDRA[2], { x: 0.001, y: 4.46, r: 0.05 });
+  return 4.55;
+}
 export const remate = (m, P) => m.bloque(2 * P - 0.5, 0.2, 0.44, PIEDRA[1], { y: 4.22, r: 0.05 });
 export function fija(m, [x, w, y, h]) {
   m.bloque(w, h, 0.3, '#d3c8ac', { x, y, r: 0.09 }).bloque(w - 0.24, h - 0.24, 0.34, '#2c4180', { x, y, r: 0.05 });

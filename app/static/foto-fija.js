@@ -8,9 +8,9 @@ import { CAMINO } from './foto-camino.js';
 import { MAPA } from './mapa.js';
 import { margen, rotulero } from './rotulos-3d.js';
 
-const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 1/1)'), PASO = 4;
-// El globero, de la gorra a la barbilla, en la foto de pie de cada mapa: el letrero no le va encima (rotulos-3d.js: letreroAlPie). (692) En el mundo remendado, con la maestra, que está a su lado.
-const GLOBERO = { reino: [722, 788, 782, 822], remiendo: [700, 797, 792, 824] };
+const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 107/100)'), PASO = 4;
+/** De dónde a dónde va la cara de quien atiende el puesto y de quien está a su lado, en la foto de pie, donde el letrero se la taparía. (692) */
+const CARAS = { remiendo: [0.8, 0.822] };
 /** El punto que queda entre dos, según `k`. */
 const entre = (a, b, k) => a.map((n, i) => n + (b[i] - n) * k);
 
@@ -35,9 +35,16 @@ export function fotoFija(host, { techo }) {
     const W = host.clientWidth, H = host.clientHeight;
     cual = ANCHA.matches ? CAMINO.ancha : CAMINO.alta;
     const k = Math.max(W / cual.an, H / cual.al), w = cual.an * k, h = cual.al * k;
-    // La cima, justo debajo de los textos; y nunca se ve el borde de la foto, ni arriba ni abajo.
+    // La cima, justo debajo de los textos; y nunca se ve el borde de la foto, ni arriba ni abajo. En lo más angosto, algo más pegada: abajo, el letrero le tapaba la cara a un vecino. (698)
     const cima = (cual.puntos.bcima[1] / 1000) * h;
-    caja = [(W - w) / 2, Math.max(H - h, Math.min(0, techo() - cima)), w, h];
+    const cara = W < 600 && cual === CAMINO.alta ? CARAS[MAPA.id] : null;
+    let y = Math.max(H - h, Math.min(0, techo() - cima) - (W < 360 && !cara ? 18 : 0));
+    if (cara) {
+      // Si su cara queda a la altura del letrero, la foto sube un poco; y si no basta, que es en un teléfono bajito, donde la plaza ya no se ve, baja hasta dejarlos detrás de la barra.
+      const barra = H - (raiz.hasAttribute('data-pestanas') ? innerHeight - $('pestanas').getBoundingClientRect().top : W < 360 ? 70 : 80) - 3, sobra = y + cara[1] * h - (barra - 49);
+      if (sobra > 0 && y + cara[0] * h < barra) y = sobra < 8 ? Math.max(H - h, y - sobra) : Math.min(0, barra - cara[0] * h);
+    }
+    caja = [(W - w) / 2, y, w, h];
     const pos = `${caja[0].toFixed(1)}px ${caja[1].toFixed(1)}px`, talla = `${w.toFixed(1)}px ${h.toFixed(1)}px`;
     Object.assign(host.style, { backgroundPosition: pos, backgroundSize: talla });
     Object.assign(luz.style, { left: `${caja[0].toFixed(1)}px`, top: `${caja[1].toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
@@ -72,7 +79,7 @@ export function fotoFija(host, { techo }) {
     proyecta: (q) => { if (q !== 'tu' && q !== 'punto') { const c = cual.puntos[q]; return [...px(c), ...c.slice(2)]; } // el tercero, de qué lado va la cifra (662)
       const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]); return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b]; },
     enAltitud: (q, dx = 0, dy = 0) => { const [x, y, k] = enMetro(metro(q)), [a, b] = px([x, y]); return [a + ancho(k) * dx, b - ancho(k) * dy]; },
-    caja: (q) => { const c = q === 'osos' ? cual.osos[0] : q === 'globero' ? GLOBERO[MAPA.id] ?? GLOBERO.reino : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
+    caja: (q) => { const c = q === 'osos' ? cual.osos[0] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
     cajasOsos: () => cual.osos.map((c) => [...px(c.slice(0, 2)), ...px(c.slice(2))]),
   };
   mide();

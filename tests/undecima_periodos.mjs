@@ -21,20 +21,19 @@ try {
       await p.clock.setFixedTime(new Date('2026-12-13T18:00:00Z'));
       await abrir();
       if(!lector){
-        assert.match(await p.innerText('#prox'),/5,731 sats para 1,217,500/);
         await p.locator('#t-intercambiar').press('Enter');
         assert.match(await p.textContent('#t-falta'),/38,231/,'La etapa de montaña conserva su distancia');
         assert.match(await p.textContent('#t-meta'),/1\.25M/);
         await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
         await foto('meta-'+width);
-        await p.click('#prox button');
-        assert.equal(await p.evaluate(()=>document.activeElement.id),'t-ritmo');
+        await p.locator('#t-intercambiar').press('Enter');
+        await p.locator('#t-ritmo').press('Enter');
         assert.ok(await p.locator('#t-progreso').evaluate(el=>el.open));
-        assert.match(await p.textContent('#t-meta'),/1,217,500/,'El acceso devuelve a la parada del saldo');
+        assert.match(await p.textContent('#t-meta'),/1,217,500/,'de vuelta en la parada del saldo');
         assert.match(await p.textContent('#t-altura'),/1\.25M/);
         assert.match(await p.innerText('#t-recibo'),/Última compra/);
         assert.doesNotMatch(await p.innerText('#toca'),/undefined|NaN/);
-      }else assert.match(await p.innerText('#prox'),/Lo anota/);
+      }else assert.match(await p.innerText('#s-anota'),/^lo anota /);
       await p.locator('#semanas').press('Home');
       const sem=p.locator('#sem-abrir');
       await sem.press('Enter');
