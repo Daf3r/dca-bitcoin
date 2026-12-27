@@ -20,10 +20,10 @@ MUNDO, DE, MIRA = os.environ['MUNDO'], os.path.abspath(sys.argv[1]), '--mira' in
 SOLO = sys.argv[sys.argv.index('--solo') + 1].split(',') if '--solo' in sys.argv else None
 DEL_MUNDO, COPIA = os.path.join(STATIC, MUNDO), os.path.join(DE, 'app')
 GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.py', 'fechas'], ['porton.py'], ['laminas.py'], ['vivas.py'], ['medallas.py'], ['cerros.py'], ['letrero.py'], ['letrero-prado.py'], ['luna.py'], ['reloj.py'],
-           ['farolitos.py'], ['bordes.py'], ['piezas.py'], ['stickers.py'], ['fija.py'], ['capas.py']]
+           ['farolitos.py'], ['bordes.py'], ['piezas.py'], ['stickers.py'], ['fija.py'], ['equipo.py'], ['capas.py']]
 # Lo que es lo mismo en los dos mapas aunque al repetirlo caiga un punto más allá: un oso de la familia, el pino, el trencito o un farol, solos. Se queda la de siempre.
-IGUALES = re.compile(r"""(?x)^(oso-(saludan|duermen|celebra|confundido|duerme|lee|sella|cobija|invita|farolero|carga|mochila|llega)(-.*)?|farolero|sticker-(ya-voy|abrazo|ji-ji|perdon|feliz-navidad)
-    |(lamina|viva)-(primera-3|campamento-[23]|cumbre-[234]|torre-[23]|sendero-2|tren-2|nocturno-0)|foto-(cuarto-sol|visita-nido)
+IGUALES = re.compile(r"""(?x)^(oso-(saludan|duermen|celebra|confundido|duerme|lee|sella|cobija|invita|farolero|carga|llega)(-.*)?|farolero|sticker-(ya-voy|abrazo|ji-ji|perdon|feliz-navidad)
+    |(lamina|viva)-(campamento-3|cumbre-[234]|torre-[23]|nocturno-0)|foto-cuarto-sol
     |foto-pueblo-(casa-(farolitos|flores|gato|guia|huerto|juguete|perro)|escuela-(aspas|lee)|mercado-(horno|mochila|vapor)|plaza-(camisita|chiquitin|guia|guia-gorro|halving|millon|pino|posada|tren.*)))$""")
 
 

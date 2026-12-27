@@ -67,6 +67,15 @@ export function rotulero(capa, elValle, mas = []) {
   }
   /** Dónde va una cifra, `[x, y, corrida]`: en casi todos los mapas acaba en `x`; el que la quiera centrada o que empiece ahí lo dice (662). Y de qué a qué píxel llega. */
   const deLado = (q) => q[2] ?? '-100%', tramo = (q, n) => { const x = q[0] + (n.offsetWidth * Number.parseInt(deLado(q), 10)) / 100; return [x, x + n.offsetWidth]; };
+  /**
+   * (691) Dónde va la cifra de un campamento. Si ahí caen la cara o el sombrero de «Tú», queda por encima de él, o por debajo si está más cerca. `mide`, lo que ocupa, se toma de vez en cuando (`coloca`).
+   */
+  function cifra(k, n) {
+    n.mide ??= [n.offsetWidth, n.offsetHeight];
+    const q = valle.proyecta(k), [w, h] = n.mide, x0 = q[0] + (w * Number.parseInt(deLado(q), 10)) / 100;
+    const topa = (valle.cabezaTu?.() ?? []).filter(([a, , d]) => x0 < d + 4 && x0 + w > a - 4), arriba = Math.min(...topa.map((c) => c[1])) - 3 - h / 2, abajo = Math.max(...topa.map((c) => c[3])) + 3 + h / 2;
+    return topa.length && q[1] > arriba && q[1] < abajo ? [q[0], q[1] - arriba < abajo - q[1] || k === 'cima' ? arriba : abajo, ...q.slice(2)] : q;
+  }
   /** (673) Se cambia de lado sin brincar: se va, y aparece en el otro. */
   function alLado(b, lado) {
     const va = lado !== undefined, estaba = b.lado !== undefined && !b.hidden, pon = () => { b.lado = lado; b.hidden = !va; };
@@ -77,7 +86,7 @@ export function rotulero(capa, elValle, mas = []) {
   }
   function ladoTu() {
     const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos();
-    for (const c of campos) { const q = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`), [x0, x1] = tramo(q, n); tapan.push([x0 - 4, q[1] - n.offsetHeight / 2, x1 + 4, q[1] + n.offsetHeight / 2]); }
+    for (const c of campos) { const n = capa.querySelector(`[data-k="${c.k}"]`), q = cifra(c.k, n), [x0, x1] = tramo(q, n); tapan.push([x0 - 4, q[1] - n.offsetHeight / 2, x1 + 4, q[1] + n.offsetHeight / 2]); }
     // El primer sitio libre; si no hay ninguno, el que menos tape de una cara o de una cifra (669).
     const pisa = [0, 1, 2, 3, 4, 5].map((i) => {
       const [[x, y], ax] = sitioTu(i), x0 = x + (w * Number.parseInt(ax, 10)) / 100;
@@ -94,7 +103,7 @@ export function rotulero(capa, elValle, mas = []) {
     b.hidden = false;
     const w = b.offsetWidth, h = b.offsetHeight, [ox, oy] = valle.proyecta('punto'), k = valle.proyecta('tu')[0] - ox, aqui = host.getBoundingClientRect(), t = capa.querySelector('.v3-tu').getBoundingClientRect();
     const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [t.left - aqui.left - 4, t.top - aqui.top - 3, t.right - aqui.left + 4, t.bottom - aqui.top + 3]];
-    for (const c of campos) { const q = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`), [x0, x1] = tramo(q, n); tapan.push([x0 - 6, q[1] - n.offsetHeight / 2 - 3, (q[2] ? x1 : q[0]) + k * (q[2] ? 0.3 : 1.8), q[1] + n.offsetHeight / 2 + 3]); }
+    for (const c of campos) { const n = capa.querySelector(`[data-k="${c.k}"]`), q = cifra(c.k, n), [x0, x1] = tramo(q, n); tapan.push([x0 - 6, q[1] - n.offsetHeight / 2 - 3, (q[2] ? x1 : q[0]) + k * (q[2] ? 0.3 : 1.8), q[1] + n.offsetHeight / 2 + 3]); }
     tapan.push(...valle.cajasOsos());
     b.hidden = oculta;
     alLado(b, [1, -1].find((s) => {
@@ -130,7 +139,13 @@ export function rotulero(capa, elValle, mas = []) {
     for (const b of capa.children) {
       if (mas.includes(b) || b.dataset.k === 'etapa') continue;
       if (b.dataset.k === 'tu') lleva(b, ...sitioTu(b.lado ?? 0));
-      else { const q = valle.proyecta(b.dataset.k); lleva(b, q, deLado(q)); }
+      else {
+        if (toca) b.mide = null;
+        const q = cifra(b.dataset.k, b), falta = q[1] - valle.proyecta(b.dataset.k)[1];
+        // Se aparta poco a poco, y vuelve igual.
+        b.aparta = b.aparta === undefined || sinMovimiento() ? falta : b.aparta + (falta - b.aparta) * 0.14;
+        lleva(b, [q[0], q[1] - falta + b.aparta], deLado(q));
+      }
     }
     if (toca) botones();
     const etapa = capa.querySelector('.v3-etapa');

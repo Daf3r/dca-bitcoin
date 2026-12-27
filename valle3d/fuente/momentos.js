@@ -742,6 +742,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       });
       alumbra();
     },
+    /** (711) Los tres Reyes, si van camino del portal: dónde está cada uno. */
+    get reyes() { return mags?.[0].visible ? mags.map((o) => o.position) : []; },
     /** Si hay gente bañándose en la laguna: los patos se arriman al río (laguna.js). */
     get nada() { return Boolean(ahora?.guion.nada); },
     /** Cuántos clavados van, para quien los oye; −1 si no hay nadie en el muelle. */

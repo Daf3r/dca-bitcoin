@@ -26,12 +26,14 @@ try {
       let G = /** @type {any} */ (null); a.e.traverse((/** @type {any} */ o) => { if (o.name === 'hermanos') G = o; });
       const P = a.cam.position.constructor, q = new P(), sale = [];
       /** Lo que ocupa en la pantalla, de -1 a 1: [izquierda, arriba, derecha, abajo]. */
-      const caja = (/** @type {any} */ obj) => {
+      const caja = (/** @type {any} */ obj, /** @type {(hueso: number) => boolean} */ cuenta = () => true) => {
         const r = [9, -9, -9, 9];
         obj.updateMatrixWorld(true);
         obj.traverseVisible((/** @type {any} */ o) => {
-          const g = o.isMesh && o.geometry.attributes.position; if (!g) return;
+          const g = o.isMesh && !(o.material.transparent && !o.isSkinnedMesh) && o.geometry.attributes.position; if (!g) return;
+          const h = o.isSkinnedMesh && o.geometry.attributes.skinIndex, nada = h && o.skeleton.bones.map((/** @type {any} */ b) => b.matrixWorld.getMaxScaleOnAxis() < 0.002); // (691) ni el resplandor de lo que lleva ni lo guardado, encogido a nada, cuentan
           for (let i = 0; i < g.count; i += 7) {
+            if (nada && (nada[h.getX(i)] || !cuenta(h.getX(i)))) continue;
             q.fromBufferAttribute(g, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, q);
             q.applyMatrix4(o.matrixWorld).applyMatrix4(a.cam.matrixWorldInverse); if (q.z > -0.5) continue;
             q.applyMatrix4(a.cam.projectionMatrix); r[0] = Math.min(r[0], q.x); r[1] = Math.max(r[1], q.y); r[2] = Math.max(r[2], q.x); r[3] = Math.min(r[3], q.y);
@@ -39,6 +41,8 @@ try {
         });
         return r.map((x) => +x.toFixed(3));
       };
+      /** «Tú»: con su patita y su vara, y aparte el libro que flota a su lado en el reino (sus tres huesos). */
+      const yo = (/** @type {any} */ o) => { const suelto = (/** @type {number} */ k) => w.location.search.includes('reino') && k > 17 && k < 21; return { tu: caja(o, (k) => !suelto(k)), libro: caja(o, suelto) }; };
       const donde = () => /** @type {[string, any][]} */ (Object.entries(v.hermanos?.sitios ?? {}));
       for (let i = 0; i < N + Math.round(N / 3); i++) {
         const n = i % N, h = i < N ? 7.7 : 7.2; // saludando, y en su nieve
@@ -59,7 +63,7 @@ try {
             if (o) van.push({ quien, parado: Math.hypot(...x.p.map((/** @type {number} */ y, /** @type {number} */ i) => y - antes[quien][i])) < 0.25, z: caja(o) });
           }
         }
-        sale.push({ en: `${hasta.toFixed(3)}${i < N ? '' : ', en su nieve,'}`, lado: d.lado, libre: d.libre, fov: a.cam.fov, tu: caja(a.osos.todos.find((/** @type {any} */ x) => x.quien === 'tu').obj), van });
+        sale.push({ en: `${hasta.toFixed(3)}${i < N ? '' : ', en su nieve,'}`, lado: d.lado, libre: d.libre, fov: a.cam.fov, ...yo(a.osos.todos.find((/** @type {any} */ x) => x.quien === 'tu').obj), van });
       }
       return sale;
     }, N);
@@ -75,8 +79,9 @@ try {
     const bajo = seVe.filter(({ z, q }) => { const { x, y, r } = cara(z), u = x * q.lado; return u - r < 2 * q.libre - 1 && u + r > -0.95 && y > 0.18 - r && y < 0.86 + r; });
     cumple(!bajo.length, `${n}: la cifra no le cae en la cara a ninguno${di(bajo)}`);
     // Detrás de «Tú», o del todo o nada: que la patita no le tape la cara a nadie, ni asome uno por encima del sombrero como si estuviera parado en él. (De su ancho, la quinta parte es la patita y un poco menos el bastón, que apenas estorba.)
-    const tapados = seVe.filter(({ z, q: { tu } }) => {
-      const { x, y } = cara(z), an = tu[2] - tu[0];
+    const tapados = seVe.filter(({ z, q: { tu, libro } }) => {
+      const { x, y, r } = cara(z), an = tu[2] - tu[0];
+      if (x + r / 2 > libro[0] && x - r / 2 < libro[2] && y + r / 2 > libro[3] && y - r / 2 < libro[1]) return true;
       if (z[0] > tu[0] + an * 0.17 && z[2] < tu[2] + 0.01 && z[1] < tu[1] && z[3] > tu[3]) return false; // no se le ve
       return x > tu[0] + 0.02 && x < tu[2] - an * 0.15 && y > tu[3] && (x > tu[0] + an * 0.2 ? z[3] < tu[1] + 0.02 : y < tu[1] - 0.2 && y > tu[1] - 0.75);
     });

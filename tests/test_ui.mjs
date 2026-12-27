@@ -3693,6 +3693,8 @@ try {
       eq([await p.textContent('#cap-error'), await p.getAttribute('#cap-fecha','aria-invalid')], ['', null], '15A escribir: al cambiar a etapa se retira el aviso de fecha');
       await p.click('#cap-sellar'); await p.waitForTimeout(800);
       ok(await p.locator('#d-capsula[open]').count() === 0 && await p.locator('#cap-lista .cap-item.sellada').count() === 1, '15A escribir: la carta queda sellada');
+      // (711) El texto se borra cuando la ventana termina de irse, y con la máquina ocupada eso pasa de los 800 ms: se espera a que ocurra, y si no ocurre, falla abajo.
+      await p.waitForFunction(() => /** @type {HTMLTextAreaElement} */ (document.getElementById('cap-texto')).value === '', null, { timeout: 8000 }).catch(() => {});
       eq(await p.inputValue('#cap-texto'), '', '410 · el editor deja de guardar una copia tras sellar la carta');
       ok(/^Se abre al llegar a /.test((await p.locator('#cap-lista .sellada small').first().textContent()).trim()), `15A escribir: dice a qué etapa se abre (${await p.locator('#cap-lista .sellada small').first().textContent()})`);
       ok(/Carta sellada/.test(await p.textContent('#aviso-txt')) && await p.isVisible('#aviso-btn'), '15A escribir: avisa y deja «Deshacer»');

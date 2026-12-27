@@ -468,5 +468,5 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     }
     if (quien === 'osezno') su.rotation.z = -t * 3.2 - zanco * 2;
   };
-  return Object.assign(anima, { giroDe });
+  return Object.assign(anima, { giroDe, brazos, llega });
 }

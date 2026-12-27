@@ -38,12 +38,20 @@
 .viva-muelle-2 { --n: 28; left: -7.39%; top: -2.38%; width: 107.76%; height: 102.38%; } .viva-muelle-2 > i { }
 .viva-bosque-2 { --n: 28; left: -11.26%; top: -0.74%; width: 111.26%; height: 100.74%; } .viva-bosque-2 > i { }
 .viva-carta-2 { --n: 28; left: -6.28%; top: -2.77%; width: 106.28%; height: 102.77%; } .viva-carta-2 > i { }
+.viva-primera-3 { --n: 16; left: 0.0%; top: -2.31%; width: 100.0%; height: 102.31%; } .viva-primera-3 > i { }
+.viva-campamento-2 { --n: 16; left: -1.15%; top: -2.56%; width: 101.15%; height: 102.56%; } .viva-campamento-2 > i { }
+.viva-sendero-2 { --n: 28; left: -2.47%; top: -1.5%; width: 102.47%; height: 101.5%; } .viva-sendero-2 > i { }
+.viva-tren-2 { --n: 16; left: -1.15%; top: -2.39%; width: 101.15%; height: 102.39%; } .viva-tren-2 > i { }
 .lamina-bosque-2 { aspect-ratio: 586/538; }
 .lamina-campamento-1 { aspect-ratio: 1240/547; }
+.lamina-campamento-2 { aspect-ratio: 523/585; }
 .lamina-carta-2 { aspect-ratio: 494/649; }
 .lamina-cumbre-1 { aspect-ratio: 1240/673; }
 .lamina-muelle-1 { aspect-ratio: 1240/501; }
 .lamina-primera-1 { aspect-ratio: 1240/401; }
 .lamina-primera-2 { aspect-ratio: 1240/470; }
+.lamina-primera-3 { aspect-ratio: 344/389; }
+.lamina-sendero-2 { aspect-ratio: 446/534; }
 .lamina-torre-1 { aspect-ratio: 1232/654; }
 .lamina-tren-1 { aspect-ratio: 1240/292; }
+.lamina-tren-2 { aspect-ratio: 524/585; }

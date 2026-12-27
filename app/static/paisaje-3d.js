@@ -2,7 +2,7 @@
 // dibujo de siempre: si aquí no se puede (sin tarjeta gráfica, con ahorro de datos, sin efectos, en la tele), se queda el dibujo.
 import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
-import { trajeActual } from './equipo.js';
+import { claveRecuerdos } from './orilla.js';
 import { irAPestana } from './pestanas.js';
 import { alCambiar, sitioLetrero, sueltaLetrero } from './letrero.js';
 import { lleva, marcas, margen, pie, rotulero } from './rotulos-3d.js';
@@ -31,7 +31,7 @@ const miraLlegadas = () => { llegadas = [rutaCercana().ultima?.fecha, ...(R.cami
  * flota encima de lo demás y la ve cualquiera). */
 export const hoyDelValle = () => {
   miraLlegadas();
-  return { ...diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: () => llegadas, cumbres: () => (R.camino ?? []).filter((q) => q.fecha && rangoEtapa(q.m) === 'campamento').map((q) => q.fecha), familia: S.ositos, sopla: quienSopla(S.ositos, cumpleHoy(S.cumples, window.libroCielo.dia())) },
+  return { ...diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: claveRecuerdos(rutaCercana()), cumple: cumpleDeHoy(), llegadas: () => llegadas, cumbres: () => (R.camino ?? []).filter((q) => q.fecha && rangoEtapa(q.m) === 'campamento').map((q) => q.fecha), familia: S.ositos, sopla: quienSopla(S.ositos, cumpleHoy(S.cumples, window.libroCielo.dia())) },
     fuera?.ventana ? undefined : cofre(S.capsulas, window.libroCielo.dia(), window.libroCielo.hora(), (ms) => dfHoy.format(ms), cumpleDeHoy())), peli: peliculaDeHoy(raiz.dataset.turno), pueblo: fuera?.ventana ? undefined : elPueblo() };
 };
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene

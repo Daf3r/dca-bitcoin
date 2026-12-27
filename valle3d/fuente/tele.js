@@ -1,10 +1,11 @@
 // (680) Lo que el valle pone de más cuando es la tele de la sala: el letrero del prado (letrero-tele.js), el cartero que le cuelga la carta (cartero-tele.js) y el vuelo hasta «Tú» al entrar una compra (vuelo-tele.js).
 // Nada de esto existe hasta que se entra en ella: la portada, el Modo ambiental y las visitas no lo ven ni les pesa.
+import * as T from 'three';
 import { carteroTele } from './cartero-tele.js';
 import { letreroTele } from './letrero-tele.js';
 import { U } from './materiales.js';
 import { TELE } from './mundo.js';
-import { mezcla } from './util.js';
+import { mezcla, paso } from './util.js';
 import { DE_PIE, haciaTu } from './vuelo-tele.js';
 
 /** Cuánto baja la mirada de la portada, en partes del alto de la pantalla: el letrero acaba así por encima del 5 % que recortan muchas teles. */
@@ -15,11 +16,22 @@ const PASEO = { plaza: [1.18, 0.5, 0], cumbre: [1.18, 0, 0], tu: [1.18, 0, 0], l
 /** Los ratos de la plaza que se miran desde otro sitio y piden otra cosa: al que se mide lo acompaña la abuela, a la izquierda; y la pantalla del cine empieza donde acaba la placa. @type {Record<string, number[]>} */
 const RATO = { mide: [1.35, 0, -3.2], cine: [1.18, -0.8, -2] }, IGUAL = [1, 0, 0];
 
+/** (711) Cómo se acomoda la mirada para que nadie salga cortado por el borde: [cuántas veces más abarca, metros a la derecha], primero lo que menos se nota. */
+const CABIDAS = [1, 1.05, 1.1, 1.16, 1.22, 1.3, 1.38, 1.46].flatMap((k) => [0, 0.6, 1.2, 1.8, 2.4, -0.6, -1.2, -1.8].map((lado) => [k, lado])).sort((a, b) => (a[0] - b[0]) * 12 + Math.abs(a[1]) - Math.abs(b[1]));
+/** De Navidad al 6 de enero los Reyes vienen por el frente de la plaza, desde la izquierda, un trecho cada día (momentos.js). En la vista desde `p` hacia `o`, con `tan` de media abertura a lo ancho,
+ * cada uno sale entero o no sale. Con su capa y su regalo, no llegan a metro y medio a cada lado. @param {{ x: number, y: number, z: number }[]} gente */
+export const cabida = (p, o, tan, gente) => CABIDAS.find(([k, lado]) => {
+  const F = o.clone().sub(p), R = new T.Vector3(-F.z, 0, F.x).normalize(), q = new T.Vector3();
+  F.addScaledVector(R, lado).normalize();
+  R.set(-F.z, 0, F.x).normalize();
+  return gente.every((g) => { q.set(g.x, g.y + 1.1, g.z).sub(p); const c = q.dot(R), borde = q.dot(F) * tan * k; return c + 1.25 < -borde || c - 1.25 > -borde; });
+}) ?? CABIDAS[0];
+
 /** @param {{ e: any, sinEspejo: (...l: any[]) => void, osos: any, vecinas: number[][], hermanos: (s: number) => number[][], plaza: any, cosas: () => number[][], gorro: () => number, globo: () => any[] }} valle `vecinas`: las caras de quienes viven quietos en la montaña; `hermanos`: las de los tres, con «Tú» en ese metro (tres.js: `caras`); `plaza`: lo que el cartero mira para no toparse con nada (cartero-tele.js); `cosas`: los letreros del camino, que cambian con cada libro; `gorro`: lo que mide «Tú»; `globo`: dónde estará en cada uno de los segundos que siguen, si anda en el aire
  * con lo que hoy lleva en la cabeza */
 export function enLaTele({ e, sinEspejo, osos, vecinas, hermanos, plaza, cosas, gorro, globo }) {
   /** @type {any} */
-  let letrero = null, cartero = null, lado = null, frente = FRENTE, si = false;
+  let letrero = null, cartero = null, lado = null, frente = FRENTE, si = false, encoge = [0, 0];
   return {
     /** A qué altitud va «Tú» con esta compra. @type {number | undefined} */
     meta: undefined,
@@ -29,6 +41,13 @@ export function enLaTele({ e, sinEspejo, osos, vecinas, hermanos, plaza, cosas, 
     get alto() { return si ? TELE.alto : 0; },
     /** (710) Cómo se abre la vista `k` en el paseo, en el rato `m`. De pie, como en todas partes: el cartel va arriba. */
     abre: (k, m, as) => (!si || as < 1.2 ? IGUAL : (k === 'plaza' && RATO[m]) || TELE.paseo[k] || PASEO[k] || IGUAL),
+    /** (711) Los magueyes que estorban se encogen al entrar y vuelven a crecer al salir (vegetacion.js: `sinMagueyes`). `reyes`: si vienen por el frente de la plaza. */
+    despeja(dt, deUna, reyes, pon) {
+      const va = [si, si && reyes].map(Number);
+      if (va.every((v, i) => v === encoge[i])) return;
+      encoge = encoge.map((v, i) => (deUna ? va[i] : v + Math.sign(va[i] - v) * Math.min(dt / 0.7, Math.abs(va[i] - v))));
+      pon(...encoge.map((v) => paso(0, 1, v)));
+    },
     /** Hacia dónde se queda mirando «Tú»: a la plaza o, cuando la cámara viene a verlo, a ella. */
     get frente() { return frente; },
     get letrero() { return letrero; },

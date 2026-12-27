@@ -38,9 +38,16 @@ const enPrado = () => Boolean(tele.crece || tele.letrero?.puesto);
 let mirado = '', cabe = false, otra = 0, empieza = 0;
 /** Lo último que se leyó. Mientras se pasa de una montaña a otra se queda igual, para que los dos letreros digan lo mismo (687). @type {{ t: { hora: string, sufijo: string }, h: number, m: number, precio: string, turno: import('./tv-datos.js').Turno, corre?: number } | null} */
 let ultimo = null;
-/** Hasta cuándo se están yendo los renglones del cielo: el letrero no brota antes. */
+/** Hasta cuándo, como poco, se están yendo los renglones del cielo: el letrero no brota antes. */
 let seVan = 0, veces = 0;
 const SE_VAN_MS = 750;
+/** (687) Un aparato cargado empieza tarde a desvanecerlos: pasado ese rato se mira si ya no se leen, y en dos segundos más se deja de esperar. */
+function yendose() {
+  const pasaron = Date.now() - seVan;
+  if (pasaron < 0 || (pasaron < 2000 && Number(getComputedStyle($('tv-fija')).opacity) > 0.02)) return true;
+  seVan = 0;
+  return false;
+}
 /** Aún no se sabe: se mira enseguida otra vez. Mientras, nada (dos renglones que salen y se van estorban), pero sin quedarse esperando: a los seis segundos se dice en el cielo. */
 function aunNo() {
   empieza ||= Date.now();
@@ -90,7 +97,7 @@ function encoge(/** @type {HTMLElement} */ tabla, /** @type {HTMLElement} */ fra
 export function pintaLetrero(ahora = Date.now(), deUna = false) {
   if (!S.cargado || !R.items || !raiz.hasAttribute('data-tv')) return;
   planta();
-  const letrero = tele.letrero, prado = enPrado(), pasa = !prado && Boolean(letrero?.asoma || (letrero && Date.now() < seVan)), foto = pasa ? null : !prado && enFoto(), donde = prado ? 'prado' : foto ? 'foto' : foto === null ? '' : 'cielo';
+  const letrero = tele.letrero, prado = enPrado(), pasa = !prado && Boolean(letrero?.asoma || (letrero && yendose())), foto = pasa ? null : !prado && enFoto(), donde = prado ? 'prado' : foto ? 'foto' : foto === null ? '' : 'cielo';
   const quieta = tele.quieta && ultimo, manda = mandado(ahora), { h, m } = quieta || horaReloj(ahora), t = textoReloj(h, m), precio = quieta ? quieta.precio : S.precio ? usd0(S.precio) : '—';
   seLee(donde);
   // Mientras el letrero brota o se hunde, o los renglones se van, no se lee en ningún lado: se vuelve a mirar enseguida, sin esperar al pulso.
@@ -134,7 +141,7 @@ function planta(deUna = false) {
   if (!letrero) return;
   const k = ANCHA() ? tele.claro?.() ?? null : null;
   if (k && !deUna && (enCielo === 'cielo' || enCielo === 'foto')) { seLee(''); seVan = Date.now() + SE_VAN_MS; }
-  letrero.ve(deUna || Date.now() >= seVan ? k : null, deUna);
+  letrero.ve(deUna || !yendose() ? k : null, deUna);
 }
 
 /** Escribe en el cielo lo grande: qué es, la cifra (con su unidad en `em`) y un renglón debajo. `libre`: hasta dónde llega, en partes del ancho. */

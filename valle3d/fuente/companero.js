@@ -4,6 +4,7 @@ import * as T from 'three';
 import { animal } from './animales.js';
 import { PISA } from './mundo.js';
 import { altura, enLargo, rumbo } from './terreno.js';
+import { posaTu } from './tu-mapa.js';
 import { mezcla, paso, tope, volteador } from './util.js';
 import { sombras } from './vida.js';
 
@@ -31,7 +32,7 @@ export function companero(yo, { k: talla0 = 1, senda = enSenda } = {}) {
     if (cual === 'perro') piezas = { sentado: nuevo('perro', { alto: ALTO, pelo: PELO.perro }), anda: nuevo('perroAnda', { alto: ALTO, pelo: PELO.perro }), duerme: nuevo('perroDuerme', { alto: ALTO, pelo: PELO.perro }) };
     if (cual === 'gato') piezas = { mochila: nuevo('gatoAsoma', { alto: 45, pelo: PELO.gato }), duerme: nuevo('gatoDuerme', { alto: ALTO * 0.82, pelo: PELO.gato }) };
     if (cual === 'buho') piezas = { posado: nuevo('buho', { alto: 27 }) };
-    for (const [k, a] of Object.entries(piezas)) (k === 'mochila' ? yo.huesos[1] : k === 'posado' ? yo.huesos[0] : G).add(a.obj);
+    for (const [k, a] of Object.entries(piezas)) (k === 'mochila' ? yo.huesos[1] : k === 'posado' ? yo.huesos[yo.anima.cargando >= 0 ? 18 + yo.anima.cargando : 17] : G).add(a.obj);
     if (cual === 'gato') { if (alforja) alforja.visible = true; else alforja = yo.viste('alforja'); }
   }
   function quita() {
@@ -72,7 +73,7 @@ export function companero(yo, { k: talla0 = 1, senda = enSenda } = {}) {
         if (!a) return;
         // Llega volando desde arriba y se posa.
         const k = paso(0, 1, asoma);
-        a.obj.position.set(35.2 + 60 * (1 - k), 69.5 + 90 * (1 - k) + brinca * 6, 22.9 - 30 * (1 - k));
+        a.obj.position.set(posaTu[0] + 60 * (1 - k), posaTu[1] + 90 * (1 - k) + brinca * 6, posaTu[2] - 30 * (1 - k));
         a.obj.scale.setScalar(0.27 * mezcla(0.5, 1, k));
         a.obj.rotation.y = -0.22;
         a.anima(t);

@@ -4,6 +4,7 @@
 // tarjeta lo cuenta. Mientras anda, el botón del centro dice «Saltar». Este módulo se pide al ir.
 import { $, R, reducido, vozLibro } from './estado.js';
 import { abrirEquipo } from './equipo.js';
+import * as mochila from './mochila.js';
 import { escribirCarta } from './capsulas.js';
 import { entero, escalaMontana, nombreHito } from './lib.js';
 import { alLugar, conArticulo, conFoto, enFila } from './orilla.js';
@@ -270,7 +271,7 @@ letrero.addEventListener('click', () => voltea(!cara));
 antes.addEventListener('click', () => paso(-1));
 despues.addEventListener('click', () => paso(1));
 volver.addEventListener('click', () => ventana.close());
-tu.addEventListener('click', () => abrirEquipo(tu));
+tu.addEventListener('click', () => abrirEquipo(tu, mochila));
 buzon.addEventListener('click', () => escribirCarta(puntos[aqui()].lugar.m));
 cima.addEventListener('click', () => abrirRuta(escalaMontana(R.sats, 3).campos.at(-1), cima));
 ventana.addEventListener('keydown', (e) => {

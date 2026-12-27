@@ -1,5 +1,7 @@
 # Campamento 48 · «Tú» con más gestos (25 nov 2026)
 
+> Esto es el dibujo. En 3D, «Tú» va vestido de su mapa y lleva recuerdos en la mochila: [691](691-tu-de-cada-mapa.md).
+
 Ideas 191–197, 40 y 41 del plan («La vida del valle», [39-50-la-vida-del-valle-plan.md](39-50-la-vida-del-valle-plan.md); texto en `docs/pulido-visual/vida-del-valle/ideas_v4.py`), aprobadas por el dueño. La **198** (el chucho) sigue «después». Apilado sobre el 47 (rama `claude/vida-48` sobre `claude/vida-47`). Antes de tocar a «Tú», lee también [31-tu-sube-como-oso.md](31-tu-sube-como-oso.md) y [38b-pulido-integral.md](38b-pulido-integral.md).
 
 ## Lo hecho, por idea

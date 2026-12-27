@@ -71,7 +71,7 @@ function ve(f) {
   rango.setAttribute('aria-valuetext', fechaLarga(cual));
   // Al arrastrar, un solo retrato por cuadro: el último día al que se llegó.
   cancelAnimationFrame(pide);
-  pide = requestAnimationFrame(() => { if (valle) toma(cual); });
+  pide = requestAnimationFrame(() => { pide = 0; if (valle) toma(cual); });
 }
 function para() {
   clearInterval(corriendo);
@@ -94,6 +94,8 @@ de('.fd-guarda').addEventListener('click', () => {
   para();
   const f = cual;
   if (viva) aquieta();
+  // (711) Si se acaba de pasar la hoja, la foto de ese día todavía no está tomada: se guardaría la anterior con esta fecha.
+  if (pide) { cancelAnimationFrame(pide); pide = 0; toma(f); }
   papeles[arriba].toBlob((b) => {
     if (!b) { avisar('No se pudo guardar la foto.', null, true); return; }
     const url = URL.createObjectURL(b), a = Object.assign(document.createElement('a'), { href: url, download: `foto-del-dia-${f}.jpg` });

@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { mezcla, paso } from '../util.js';
 import { gira, suela } from './pasos.js';
+import { COMPRA } from '../tu-motor.js';
 
 const { abs, atan2, hypot, max, min, PI, sign, sin } = Math, M = new T.Matrix4(), M2 = new T.Matrix4(), ESCALA = new T.Vector3(1, 1, 1);
 /** Por dónde toma la aguja, en las medidas del oso, y la altura del hueso del que va (osos.js: FALDA). */
@@ -79,7 +80,7 @@ export function detenido({ yo, vivos, foto, en, senda, vuelve }) {
   function ponVara() {
     const b = yo.oso.huesos, h = b[AGUJA], y = (h.userData.y ??= h.position.y + b[1].position.y), k = max(1e-4, paso(0, 1, vara)), n = 1 - k;
     b[1].updateMatrix();
-    M.copy(b[1].matrix).invert().multiply(M2.makeTranslation(AGARRE[0] * n, AGARRE[1] * n + y * k, AGARRE[2] * n)).decompose(h.position, h.quaternion, ESCALA);
+    M.copy(b[1].matrix).invert().multiply(yo.oso.anima.vara).multiply(M2.makeTranslation(AGARRE[0] * n, AGARRE[1] * n + y * k, AGARRE[2] * n)).decompose(h.position, h.quaternion, ESCALA);
     h.scale.setScalar(k);
   }
   return {
@@ -107,7 +108,7 @@ export function detenido({ yo, vivos, foto, en, senda, vuelve }) {
         return g.pose;
       }
       if (!q) {
-        if (!o || !puede || yo.anda || yo.pose) { if (espera < ESPERA) espera = ESPERA; return paseando(); }
+        if (!o || !puede || yo.anda || yo.pose) { espera = Math.max(espera, yo.anda ? COMPRA + 0.3 : ESPERA); return paseando(); }
         if ((espera -= dt) > 0) return null;
         empieza(o); quiere = 1;
       }

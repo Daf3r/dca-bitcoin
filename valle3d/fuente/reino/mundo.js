@@ -12,6 +12,8 @@ export { AHORRA, AIRE, ALTO_ABAJO, ALTO_ANDEN, CUMULOS, ENCUADRE, MAR, NO_TAPA, 
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
 /** Desde el balcón, la bandera quedaba detrás del saldo: se mira más a la izquierda. */
 export const TELE = { alto: 1048, paseo: { cumbre: [1.18, 0, -6.5] } };
+/** (711) La del velero de la maqueta: al naciente el cerro llega casi al borde, así que navega por detrás, donde el agua es ancha. */
+export const VUELTA_VELERO = [83, -62, 13, 18];
 /** En un teléfono, los de los campamentos no caben a la izquierda: se corren adentro. */
 export const acomodaRotulo = (k, q, an) => {
   if (an >= 600 || !/^c/.test(k)) return q;
@@ -54,6 +56,8 @@ export const COPOS = false;
 export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, -39 + i * 3.1, w ** 1.25) + 0.9 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 30 + (i % 3) * 2.6, w), mezcla(101, 30, w)];
 /** (656) Las losas de la calle son más gruesas que las del prado: se sube por las gradas de la puerta grande (ladera.js), y en la plazoleta de la segunda puerta vuelven a ser delgadas. */
 export const PISA = (s) => 0.28 * paso(91.6, 93, s) - 0.14 * paso(226.6, 229, s) * (1 - paso(232.8, 234.2, s));
+/** (691) La rampa que llega a la terraza es la más empinada: a ras del suelo, media base quedaba dentro de ella. */
+export const ALZA = (s) => 0.34 * paso(355, 360, s) * (1 - 0.5 * paso(370, 372, s));
 /** Al pie de la peña la hierba se vuelve tierra pisada, y la roca del suelo no se ve: la de verdad es la peña. La ermita (campo-plano.js: `RUINA`) lleva alrededor tierra y su sombra. */
 export const SUELO = {
   roca: '0.',
