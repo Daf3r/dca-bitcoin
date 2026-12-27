@@ -1,0 +1,382 @@
+[
+ {
+  "nombre": "o-s-plaza-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 12,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "plaza",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-escuela-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "escuela",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-tu-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "tu",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-cumbre-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "cumbre",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-milpa-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {
+   "temporada": {
+    "milpa": "tapisca",
+    "brote": 1,
+    "faena": "tapisca",
+    "azacuanes": ""
+   }
+  },
+  "foto": {
+   "t": 7,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "milpa",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-laguna-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "laguna",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-playa-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "playa",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-tren-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 63.5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "tren",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-cueva-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "cueva": 16
+  }
+ },
+ {
+  "nombre": "o-s-gira-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "p": [
+    104,
+    46,
+    176
+   ],
+   "o": [
+    14,
+    17,
+    34
+   ],
+   "fov": 30
+  }
+ },
+ {
+  "nombre": "o-s-maqueta-dia",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "mesa": true
+  }
+ },
+ {
+  "nombre": "o-s-plaza-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 12,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "plaza",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-escuela-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "escuela",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-tu-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "tu",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-cumbre-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "cumbre",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-milpa-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {
+   "temporada": {
+    "milpa": "tapisca",
+    "brote": 1,
+    "faena": "",
+    "azacuanes": ""
+   }
+  },
+  "foto": {
+   "t": 7,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "milpa",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-laguna-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "laguna",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-playa-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "playa",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-tren-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 63.5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "ve": "tren",
+   "lleva": 5
+  }
+ },
+ {
+  "nombre": "o-s-cueva-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "cueva": 16
+  }
+ },
+ {
+  "nombre": "o-s-gira-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "p": [
+    104,
+    46,
+    176
+   ],
+   "o": [
+    14,
+    17,
+    34
+   ],
+   "fov": 30
+  }
+ },
+ {
+  "nombre": "o-s-maqueta-noche",
+  "an": 1600,
+  "al": 900,
+  "dia": {},
+  "foto": {
+   "t": 7,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.62,
+   "reparto": {},
+   "mesa": true
+  }
+ }
+]

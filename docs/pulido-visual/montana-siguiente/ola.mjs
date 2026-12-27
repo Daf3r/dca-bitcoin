@@ -1,6 +1,7 @@
 // (Boceto 56) «La ola»: dos composiciones del puerto que se heló. `m-ola-a`, la flota detenida; `m-ola-b`, el puerto bajo la ola. El contorno es el de `m-ola` y no se toca.
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
 import { CABLE } from './volcan.mjs';
+import { mundoDeOla } from './ola-mundo.mjs';
 /** El hielo de este mapa es turquesa, no azul: así no se cruza con las islas ni con la nieve de diciembre. */
 const TURQUESA = [['vec3(.10,.38,.62)', 'vec3(.05,.41,.52)'], ['vec3(.20,.56,.76)', 'vec3(.12,.58,.66)'], ['vec3(.42,.76,.87)', 'vec3(.40,.80,.81)'], ['vec3(.05,.27,.50)', 'vec3(.02,.28,.40)']];
 export const olas = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, OLEAJE, FRANJAS, LASCAS_DE }) => {
@@ -187,5 +188,6 @@ ${FIN}`;
   // El monte donde se meten los animales es aquí un bote volteado; las matas, las de la B.
   'prado.js': [...V['m-ola-b']['prado.js'].slice(-2), ['/** El monte y las matas de un encuadre', `${lee('ola-escondite')}\n/** El monte y las matas de un encuadre`], ['matorral(m, q, 3 + i)', 'esconditeDeBote(m, q, 3 + i)']], 'anden.js': V['m-ola-a']['anden.js'].slice(-2),
   'playa.js': [["A = tinta('#2f7d4a'), B = tinta('#8cc455')", "A = tinta('#6faeb2'), B = tinta('#eefaf7')"], ["'#9fb35a'", "'#d5eeee'"], ['for (const p of PALMERAS) palmera(h, ...p, az);', "for (const [x, z, alto] of PALMERAS) { const y = altura(x, z), H = alto * 0.9; h.cil(0.09, 0.15, H, '#7c5334', { x, y: y + H / 2, z, n: 6 }).cil(0.05, 0.05, 2.6, '#6b4630', { x, y: y + H * 0.7, z, rz: Math.PI / 2, n: 4 }).esfera(0.17, '#e6b04a', { x, y: y + H, z, n: 6 }); void palmera; void az; }"]] });
+  mundoDeOla(mas, { lee, pares, cambia, V });
   for (const n of ['m-ola-a', 'm-ola-b', 'm-ola-c']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
 };
