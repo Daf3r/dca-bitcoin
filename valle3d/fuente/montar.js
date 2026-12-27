@@ -88,7 +88,7 @@ import { tres } from './tres.js';
 import { MIRAS } from './tres-lugares.js';
 import { visitas } from './visitas.js';
 import { letreros } from './letreros.js';
-import { enLaTele } from './tele.js';
+import { cabida, enLaTele } from './tele.js';
 import { ALCANCE_MAQUETA, maqueta, mirada } from './maqueta.js';
 import { orilla, X0, Z0 } from './orilla.js';
 
@@ -785,7 +785,7 @@ export async function montar(lienzo, op) {
     // (532) La noche de las Gemínidas los tres están en el prado: se mira por encima de ellos, hacia el cielo.
     get cumbre() {
       if (!cieloAbierto.abajo) return CUMBRE ?? { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 };
-      const [x, z, , g] = cieloAbierto.sitio, en = (a, b) => [x + a * Math.cos(g) + b * Math.sin(g), z + b * Math.cos(g) - a * Math.sin(g)], [px, pz] = en(-1.2, 16.5), [ox, oz] = en(0.4, -14);
+      const [x, z, , g] = cieloAbierto.sitio(as < 1.07), en = (a, b) => [x + a * Math.cos(g) + b * Math.sin(g), z + b * Math.cos(g) - a * Math.sin(g)], [px, pz] = en(-1.2, 16.5), [ox, oz] = en(0.4, -14);
       return { p: [px, altura(x, z) + 3.1, pz], o: [ox, altura(x, z) + 5.6, oz], fov: 38 };
     },
     get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
@@ -1031,8 +1031,10 @@ export async function montar(lienzo, op) {
     if (!v) return franja(k, laFranja(), tu.p, afuera(momentoDe(dia)), k === 'historia' ? quepan.ajuste : undefined) ?? portada(); // (563)
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' || k === 'tres' ? 1.5 : 1.05) / as);
     const [abre, sube, lado] = tv.abre(k === 'cumbre' && cieloAbierto.abajo ? 'estrellas' : k, momentoDe(dia), as); // (710)
-    const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho * abre));
-    if (lado) o.add(new T.Vector3(p.z - o.z, 0, o.x - p.x).setLength(1).multiplyScalar(lado));
+    let fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho * abre));
+    const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), alLado = (/** @type {number} */ m) => o.add(new T.Vector3(p.z - o.z, 0, o.x - p.x).setLength(1).multiplyScalar(m));
+    if (lado) alLado(lado);
+    if (k === 'plaza' && abre > 1 && mom?.reyes.length) { const t = Math.tan((fov * Math.PI) / 360), [mas, corre] = cabida(p, o, t * as, mom.reyes); if (corre) alLado(corre); fov = grados(t * mas); } // (711)
     o.y += sube;
     // En vertical sobra alto: se sube la mirada para que haya más cielo (ahí va el cartel) y menos prado.
     if (as < 1) o.y += p.distanceTo(o) * 2 * Math.tan((fov * Math.PI) / 360) * 0.13;
@@ -1414,6 +1416,7 @@ export async function montar(lienzo, op) {
     if (alFondo.length && !enOrilla && alFondo[0].castShadow === enCasa) for (const o of alFondo) o.castShadow = !enCasa;
     // (680) El letrero de la tele, y «Tú» que se voltea hacia la cámara que viene a verlo.
     if (tv.mueve(dt, { deUna: FOTO || !cuadro || reposo.matches, cerca: cual === 'compra' ? paso(0.55, 0.9, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.45, 0.85, tP) : 0 })) { if (!sube) ponTu(); }
+    tv.despeja(dt, FOTO || !cuadro || reposo.matches, Boolean(mom?.reyes.length), veg.userData.sinMagueyes);
     if (tv.guarda.length) avisos.guarda(tv.guarda, cual === 'compra' ? paso(0.05, 0.4, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.6, 0.95, tP) : 0);
     // «Tú» es uno solo: a medio vuelo deja de estar en la montaña y está en la orilla.
     const estaAlla = enOrilla && (cual === 'orilla' ? tP > 0.5 || saleDe === 'orilla' : tP < 0.5);
@@ -1574,8 +1577,8 @@ export async function montar(lienzo, op) {
         ventana = n60 = 0;
       }
     }
-    // En reposo no hay más cuadros que los pedidos: al llegar a la cascada con la cueva ya lista hace falta uno más para entrar.
-    if (!quieto || tHora < 1 || tP < 1 || sube || (cual === 'cueva' && gru.lista && !gru.dentro)) pide();
+    // En reposo no hay más cuadros que los pedidos: al llegar a la cascada con la cueva ya lista hace falta uno más para entrar, y la pesca (711) es un juego con reloj.
+    if (!quieto || tHora < 1 || tP < 1 || sube || pes.grupo.visible || (cual === 'cueva' && gru.lista && !gru.dentro)) pide();
   }
   // Tocar un osito: saluda y dice quién es.
   const quien = (x, y, holgura = 0) => {
@@ -1675,7 +1678,6 @@ export async function montar(lienzo, op) {
       /** Se entra o se sale. */
       pon(si) {
         if (tv.pon(si)) {
-          veg.userData.sinMaguey(si);
           // (710) La cámara va de un encuadre al otro: también al abrir en la tele, que la foto de la espera es la de la portada. Si la montaña crece (`op.t`), ya está ahí: debajo de su foto no puede moverse.
           if (cual === 'portada' && !guia && !libre) {
             if (tP === 1 && cuadro > (op.t ? 60 : 0) && !FOTO && !reposo.matches) [saleDe, deP, tP, dura] = ['portada', pose, 0, 1.6];
@@ -1687,6 +1689,8 @@ export async function montar(lienzo, op) {
         pide();
       },
       get letrero() { return tv.letrero; },
+      /** (711) Los Reyes que vienen por el frente de la plaza, cada uno con su [izquierda, arriba, derecha, abajo] en la pantalla: el cartel del paseo les deja ese lado. */
+      get reyes() { return (mom?.reyes ?? []).map((p) => [...enPantalla(p, -1, 2.6), ...enPantalla(p, 1)]); },
       /** (684) En qué claro cabe ahora el letrero sin taparle el cuerpo a nadie, o null si no hay: la fogata y los de las Gemínidas usan el de siempre, y el circo, el otro. */
       get claro() { const tarde = momentoDe(dia) === 'fogata' || cieloAbierto.abajo; return dia.circense ? (tarde ? null : 'c') : tarde ? 'b' : 'a'; },
       /** (683) El cartero sale a colgar su carta, si puede: en un rato de fiesta, con lluvia o si el pueblo va de un lado a otro, no. Devuelve si salió. */

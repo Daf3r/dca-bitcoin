@@ -16247,6 +16247,8 @@ html[data-tv][data-tresd] .escena > .rv-cartel { display: block; z-index: 3; top
   html[data-tv][data-tresd] .escena > .rv-cartel { left: calc(max(5.6vw, env(safe-area-inset-left) + 18px) + var(--tv-dx, 0px) - 17px); }
   html[data-tv][data-tresd] .escena > .rv-cartel:not([data-lugar="orilla"]) { top: auto; bottom: max(5%, calc(var(--tv-base) + var(--toque) + 12px)); }
   html[data-tv][data-tresd] .escena > .rv-cartel[data-lugar="orilla"] { top: max(31%, 17.6vw); }
+  /* (711) De Navidad al 6 de enero los Reyes vienen por el frente de la plaza, justo por ahí: el cartel va arriba, al otro lado de la placa y a su altura. */
+  html[data-tv][data-tresd] .escena > .rv-cartel[data-reyes] { top: calc(var(--tv-arriba, 5.9vh) - .9rem); bottom: auto; left: auto; right: max(5.4vw, env(safe-area-inset-right)); }
 }
 /* Muchas teles dicen medir 960 px: con la letra de siempre, el cartel subía hasta las caras. */
 @media (min-aspect-ratio: 6/5) and (max-width: 1100px) { html[data-tv][data-tresd] .escena > .rv-cartel { & > div { padding: 11px 16px 12px; border-radius: 18px; } & h2 { font-size: 1.0625rem; } & p { margin-top: 3px; font-size: 0.8125rem; line-height: 1.32; } } }

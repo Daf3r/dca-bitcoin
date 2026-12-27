@@ -18,7 +18,7 @@ El 26 dic 2026, al ver en su monitor lo del [680](680-la-tele-despejada.md), el 
 ![La plaza en el paseo, antes y después](../pulido-visual/710/plaza.webp)
 
 - **Los lugares se miran un 18 % más abiertos, solo en la tele** (`tele.js: PASEO`): allí el saldo ocupa la esquina de arriba y el cartel la de abajo, y en el Modo ambiental no. Los que lo pedían llevan lo suyo: la escuela, la cumbre de cada mapa, el día que se miden los oseznos, el cine y la noche de las Gemínidas.
-- **El cartel va abajo a la izquierda**, a filo con el saldo y del mismo ancho. Estaba debajo del saldo, a media pantalla: a la gente de la izquierda de la plaza le tapaba la cara. En la orilla se queda arriba, porque abajo a la izquierda va «Tú».
+- **El cartel va abajo a la izquierda**, a filo con el saldo y del mismo ancho. Estaba debajo del saldo, a media pantalla: a la gente de la izquierda de la plaza le tapaba la cara. En la orilla se queda arriba, porque abajo a la izquierda va «Tú»; y del 25 de diciembre al 6 de enero, en la plaza va arriba a la derecha, porque por ahí vienen los Reyes [711](711-cinco-arreglos.md).
 - Muchas teles dicen medir 960 × 540. Ahí la letra del cartel es más pequeña; con la de siempre, el cartel subía hasta las caras.
 - De pie todo sigue igual: el cartel va debajo del saldo, y sobra cielo.
 - La escuela también tiene su cartel. La cámara ya iba, pero no decía a dónde.

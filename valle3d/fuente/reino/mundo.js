@@ -12,6 +12,8 @@ export { AHORRA, AIRE, ALTO_ABAJO, ALTO_ANDEN, CUMULOS, ENCUADRE, MAR, NO_TAPA, 
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
 /** Desde el balcón, la bandera quedaba detrás del saldo: se mira más a la izquierda. */
 export const TELE = { alto: 1048, paseo: { cumbre: [1.18, 0, -6.5] } };
+/** (711) La del velero de la maqueta: al naciente el cerro llega casi al borde, así que navega por detrás, donde el agua es ancha. */
+export const VUELTA_VELERO = [83, -62, 13, 18];
 /** En un teléfono, los de los campamentos no caben a la izquierda: se corren adentro. */
 export const acomodaRotulo = (k, q, an) => {
   if (an >= 600 || !/^c/.test(k)) return q;

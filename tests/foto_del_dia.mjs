@@ -67,6 +67,19 @@ try {
       await cuadro(p);
       const [baja] = await Promise.all([p.waitForEvent('download'), p.locator('.fd-guarda').click()]), dato = await readFile(await baja.path());
       assert.deepEqual([baja.suggestedFilename(), dato[0], dato[1]], ['foto-del-dia-2025-12-31.jpg', 0xff, 0xd8]);
+      // (711) Guardar en el mismo instante en que se pasa la hoja: la foto de ese día se toma ahí mismo, y no se guarda la de antes con esta fecha.
+      const deUna = await p.evaluate(async () => {
+        const q = (/** @type {string} */ s) => /** @type {any} */ (document.querySelector(`#d-foto-dia ${s}`)), de = HTMLCanvasElement.prototype.toBlob, antes = q('.fd-papel canvas[data-ver]'), r = {};
+        HTMLCanvasElement.prototype.toBlob = function (...a) { Object.assign(r, { otra: this !== antes, sale: this.hasAttribute('data-ver'), pie: q('#fd-cuando').textContent.replace(/\s+/g, ' ').split(',')[0], fecha: q('.fd-fecha').value }); return de.apply(this, a); };
+        q('.ant').click();
+        q('.fd-guarda').click();
+        HTMLCanvasElement.prototype.toBlob = de;
+        // Y no se vuelve a tomar en el cuadro siguiente.
+        const hoja = q('.fd-papel canvas[data-ver]');
+        await new Promise((ya) => requestAnimationFrame(() => requestAnimationFrame(ya)));
+        return { ...r, quieta: hoja === q('.fd-papel canvas[data-ver]') };
+      });
+      assert.deepEqual(deUna, { otra: true, sale: true, pie: '30 dic 2025', fecha: '2025-12-30', quieta: true }, 'la foto que se guarda es la de su fecha');
       // Al cerrar, el valle vuelve a la montaña y no quedan fotos guardadas.
       await p.locator('#d-foto-dia .cerrar').click();
       await p.waitForFunction(() => document.querySelector('#hero-escena canvas.valle-3d, .escena canvas.valle-3d, #montana canvas.valle-3d') || !document.querySelector('#d-foto-dia canvas.valle-3d'));
