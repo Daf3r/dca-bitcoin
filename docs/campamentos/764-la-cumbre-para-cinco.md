@@ -50,12 +50,13 @@ El dueño pidió más movilidad para los cuatro hermanos y Puppy. Lo grande va e
 ![Sube y baja, en el valle y en el remendado](../pulido-visual/lote-28/visita.webp)
 
 ## Las fotos
-`postales.mjs` sienta ahora a los cinco donde antes salían los tres: el más chico siempre, y Puppy de noche y al amanecer, que es cuando está. De día no sale, porque anda en la plaza. Una toma puede pedir a los tres solos con `hermanos: null`. Se rehicieron la espera, la portada fija, el portón, los fondos y las demás en que se ve la manta, en los tres mapas.
+`postales.mjs` sienta ahora a los cinco donde antes salían los tres: el más chico siempre, y Puppy de noche y al amanecer, que es cuando está. De día no sale, porque anda en la plaza. Una toma puede pedir a los tres solos con `hermanos: null`. Se rehicieron la espera, la portada fija, el portón, los fondos y las demás en que se ve la manta, en los tres mapas. En el remendado salen ahora también el telar del prado y la puerta roja del atajo, que son de los hermanos y están siempre: antes faltaban en la foto y aparecían de golpe al llegar el 3D.
 
 ## Lo que se midió
 - `node valle3d/movimiento.mjs --fino cena tablado`, en los tres mapas: parejo, nadie dentro de nadie, ni una patita en el hocico. También se miden tres de las veces que el más chico sube: él solo, con ellos de pie y con ellos sentados. La cena mide ahora a los cinco (antes, al más chico no lo miraba). Lo corre `tests/el_puppy_chef.mjs`.
 - `tests/los_cinco_se_ven.mjs` mira también la cena y el cuento, desde la portada, el teléfono y la vista de la cumbre.
 - El archivo de Puppy pesa 73.7 KB en el valle, 74.1 en el reino y 75.3 en el remendado, sin comprimir. Su tope subió de 72 a 76. Lo común no creció: 162.3 KB de 168 en el reino y 114.8 de 120 en el remendado.
+- **Menos dibujos por cuadro.** La franja de Historia a 1920 × 1080 llegó a 322, con un tope de 320. `una-pieza.js` junta ahora también los contornos de los pájaros y de la ropa, y las piezas que llegan de una en una entran a los tres segundos: 308, con todo lo de esta entrega. Se ve igual: `tests/un_dibujo.mjs` compara la imagen junta con la suelta.
 
 ## Lo que se sabe
 - Desde el teléfono, la portada mira muy de lado: el de la camisita le tapa a ratos un tercio de la cara al guía cuando se arriman al libro, y dormido, Puppy le tapa parte de la cara al chiquitín.
