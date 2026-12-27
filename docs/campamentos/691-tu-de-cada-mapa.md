@@ -27,6 +27,8 @@ Donde el paisaje es el dibujo, siguen los siete trajes de antes: ahí la ropa s�
 
 ![En el monitor y en el teléfono](../pulido-visual/691/equipo.webp)
 
+En el teléfono, los botones de abajo se ven siempre enteros. A 390 × 844, 360 × 640 y 320 × 640 cabe todo sin deslizar, también con las cuentas: cede la foto. Con letra grande en un teléfono de 640 de alto sí se desliza, y lo de arriba pasa por debajo de los botones. Al tocar un recuerdo, la ventana no cambia de alto.
+
 ## De qué archivo es cada cosa
 | Archivo | Qué |
 |---|---|

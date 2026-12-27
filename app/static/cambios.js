@@ -16,8 +16,8 @@ export const CAMBIOS = [
     items: [
       'El osito que sube estrena ropa en cada mapa: montañista en el valle y aprendiz de mago en el reino.',
       'Cada parada le deja un recuerdo en la mochila. Los seis de una región se vuelven una cuenta de su color.',
-      'En la orilla del lago, tócalo: se da la vuelta y enseña lo que lleva.',
-      'De noche alumbra su camino, y cuando llueve se pone un capote.',
+      'En la orilla, tócalo y enseña lo que lleva. De noche alumbra su camino, y si llueve se pone un capote.',
+      'Los tres hermanos ya no aparecen de golpe a su lado después de una compra.',
     ],
   },
   {

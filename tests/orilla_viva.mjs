@@ -109,6 +109,12 @@ async function conTresD() {
     const vuelto = await mochila();
     assert.ok(vuelto.vuelto === 'si' && vuelto.mira === 1 && vuelto.pulsados === 1 && vuelto.dice !== antes.dice, JSON.stringify(vuelto));
     await foto('691-mochila');
+    // En el teléfono cabe sin deslizar y los botones salen enteros, también en el más pequeño.
+    for (const [an, al] of [[320, 640], [390, 844]]) {
+      await p.setViewportSize({ width: an, height: al });
+      const m = await p.waitForFunction((w) => { const t = document.querySelector('#eq-taller'), v = document.querySelector('#d-equipo').getBoundingClientRect(); return innerWidth === w && v.width <= w && { sobra: t.scrollHeight - t.clientHeight, cortados: [...t.querySelectorAll('button, label')].filter((e) => e.offsetParent && e.getBoundingClientRect().bottom > Math.min(v.bottom, innerHeight)).map((e) => e.textContent) }; }, an).then((r) => r.jsonValue());
+      assert.ok(m.sobra <= 1 && !m.cortados.length, `«Equipo» a ${an} × ${al}: ${JSON.stringify(m)}`);
+    }
     await p.locator('#eq-perchas button').first().click();
     assert.deepEqual(await mochila(), { ...antes, vuelto: 'no' });
     await p.keyboard.press('Escape');
