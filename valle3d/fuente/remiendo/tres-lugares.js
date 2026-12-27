@@ -12,7 +12,7 @@ import { mezcla, paso, tope } from './util.js';
 export * from '../tres-lugares.js';
 
 const { abs, atan2, cos, hypot, max, sin, PI } = Math;
-const { capas, entre, seno, vuelta } = VALLE;
+const { capas, entre, porEscalones, seno, vuelta } = VALLE;
 export const ANDAN = true;
 /** El piso de la hombrera. */
 export const NIDO = 42.05;
@@ -92,7 +92,7 @@ const cucu = (c, dura) => { const [w, k] = vuelta(c - 2, 24, dura - 4), a = w < 
 export const RATOS = {
   ...VALLE.RATOS,
   arriba: { ...VALLE.RATOS.arriba, estan: todos(VALLE.RATOS.arriba.estan, alHombro) },
-  ...deNoche({ estan: todos(VALLE.RATOS.cuento.estan, alHombro), asiento: todos(VALLE.RATOS.cuento.asiento, sentado), cama: sentado(VALLE.RATOS.cuento.cama) }),
+  ...deNoche({ estan: todos(VALLE.RATOS.cuento.estan, alHombro), asiento: todos(VALLE.RATOS.cuento.asiento, sentado), cama: sentado(VALLE.RATOS.cuento.cama), ronda: { camisita: [[4.9, 1.45, 0.35]], chiquitin: [[14.8, -0.3], [14.9, -1.2, 1.1]] }, piso: porEscalones(ESCALERA, NIDO) }),
   // 8:30, el telar: el de la camisita y el guía se pasan la lanzadera, y el chiquitín brinca en el pedal para que baje el peine.
   telar: {
     talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], cruce: 'frente', llega: 'frente', entra: { camisita: [[9.6, 103], [6.4, 102.4]], chiquitin: [[9.6, 103]], guia: [] }, sale: { camisita: [[6.4, 102.4], [9.6, 103]], chiquitin: [[9.6, 103]] },

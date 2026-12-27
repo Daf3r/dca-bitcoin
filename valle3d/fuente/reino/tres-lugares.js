@@ -13,7 +13,7 @@ import { mezcla, paso, tope } from './util.js';
 export * from '../tres-lugares.js';
 
 const { abs, atan2, cos, floor, hypot, max, min, round, sin, PI } = Math;
-const { capas, entre, seno, vuelta } = VALLE;
+const { capas, entre, porEscalones, seno, vuelta } = VALLE;
 export const ANDAN = true;
 /** El piso del balcón. */
 export const NIDO = 35.8;
@@ -119,8 +119,8 @@ export const A_UN_LADO = { chiquitin: [0, 60.2, 2.9, -0.62], camisita: [0.35, 55
 
 export const RATOS = {
   ...VALLE.RATOS,
-  arriba: { ...VALLE.RATOS.arriba, estan: { camisita: [53.4, 2.25, 0.2], chiquitin: [60.4, 2.3, -0.1], guia: [56.4, -0.6, 0.02] } },
-  ...deNoche({ estan: { guia: [56.75, 0.2, 0], camisita: [53.4, 2.15, 0.12], chiquitin: [60.15, 2, -0.1] }, asiento: { guia: [57, NIDO + 0.1, -0.1], camisita: [53.75, NIDO + 0.1, 1.8], chiquitin: [60, NIDO + 0.1, 1.7] }, cama: [58.55, NIDO + 0.1, 1.5] }),
+  arriba: { ...VALLE.RATOS.arriba, estan: { camisita: [53, 1.5, 0.2], chiquitin: [60.4, 2.3, -0.1], guia: [56.4, -0.6, 0.02] } },
+  ...deNoche({ estan: { guia: [56.75, 0.2, 0], camisita: [53.05, 1.55, 0.12], chiquitin: [60.15, 2, -0.1] }, asiento: { guia: [57, NIDO + 0.1, -0.1], camisita: [53.45, NIDO + 0.1, 1.4], chiquitin: [60, NIDO + 0.1, 1.7] }, cama: [58.55, NIDO + 0.1, 1.5], ronda: { camisita: [[51.7, 0.25, 0.2]], chiquitin: [[61.5, 0.6], [61.6, -0.2, 1.1]] }, piso: porEscalones(ESCALERA, NIDO) }),
   // 8:30, la curva del pozo: hacen la ronda detrás del guardia. Cuando él se voltea, los tres se cuadran.
   ronda: enLaCalle({
     fila: ['chiquitin', 'camisita', 'guia'], suben: ['guia', 'camisita', 'chiquitin'], estan: { camisita: enFilaDe('camisita'), chiquitin: enFilaDe('chiquitin'), guia: enFilaDe('guia') }, va: vaDeRonda,

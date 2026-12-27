@@ -143,10 +143,10 @@ export function tres({ alCambiar, viejos, vecino }) {
         p.ry += H.rumbo ?? 0;
         // Un rato en que se anda: dónde va y a qué paso lo dice el rato.
         const e = r.va?.(q, cc, g.dura, abre - g.c0);
-        if (e) { Object.assign(p, { x: e.x, z: e.z, y: pisoAbajo(e.x, e.z), ry: e.ry }); H.anda = e.anda; H.zanco = e.dist / (0.577 * L); }
+        if (e) { Object.assign(p, { x: e.x, z: e.z, y: e.y ?? pisoAbajo(e.x, e.z), ry: e.ry }); H.anda = e.anda; H.zanco = e.dist / (0.577 * L); }
         // Se voltea dando pasitos.
         if (h.rumbo !== undefined && !h.sienta) { const v = abs((hace(cc + 0.12).rumbo ?? 0) - (hace(cc - 0.12).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
-        if (a) { const w = H.sienta ?? 0; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 && !h.acuesta ? 1 : 0); H.zanco = w * 1.5; }
+        if (a && H.sienta) { const w = H.sienta; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 && !h.acuesta ? 1 : 0); H.zanco = w * 1.5; }
         if (h.corre) { p.x += h.corre[0]; p.y += h.corre[1]; p.z += h.corre[2]; p.ry += h.corre[3]; } // se arrima en su sitio
         // Se trepa a los hombros del guía ya sentado, y se baja antes de que se levante.
         if (r.hombros === q && h.hombros > 0) {

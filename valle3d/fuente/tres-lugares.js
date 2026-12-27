@@ -257,10 +257,15 @@ export const MIRAS = {
 /** (681) Cuando alguien sube a sentarse con ellos, en la manta se corren de un brinquito para que se vean los tres: [cuándo despega, dónde cae (x, z), hacia dónde mira]. @type {Record<string, [number, number, number, number]>} */
 export const A_UN_LADO = { chiquitin: [0, 25.5, 16.1, -0.62], camisita: [0.35, 20.4, 15.9, -0.55], guia: [0.8, 21.9, 11.7, -0.45] };
 
+/** (765) Por dónde pasean arriba (tres-noche.js: `paseos`): el de la camisita baja un escalón y mira el pueblo; el chiquitín va a la otra orilla y mira el lago. */
+const RONDA = { camisita: [[15.9, 15.15, 0.35]], chiquitin: [[25.8, 13.4], [25.9, 12.5, 1.1]] };
+/** A qué altura se pisa por ahí: la nieve y, del lado de la escalera, sus escalones. */
+export function porEscalones({ c, L, piso }, alto) { const l = Array.from({ length: 41 }, (_, i) => { const d = (i / 40) * Math.min(L, 4), p = c.getPointAt(d / L); return [p.x, p.z, d]; }); return (x, z) => { const [a, b, d] = l.reduce((m, p) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(m[0] - x, m[1] - z) ? p : m)); return Math.hypot(a - x, b - z) < 0.9 ? piso(d) : alto; }; }
+
 export const RATOS = {
   // Arriba, en su nieve: el guía atrás y los chicos delante.
   arriba: {
-    talla: 'arriba', estan: { camisita: [18.5, 15.15, 0.2], chiquitin: [24.4, 15.5, -0.1], guia: [21.6, 12.2, 0.02] },
+    talla: 'arriba', estan: { camisita: [18.1, 14.35, 0.2], chiquitin: [24.4, 15.5, -0.1], guia: [21.6, 12.2, 0.02] },
     hace: {
       // Se voltea, recoge la bandeja del té de debajo de la tablita, se la acerca a uno y a otro, y antes de irse la deja donde estaba.
       guia: (c, dura) => { const q = dura - c, k = conBandeja(c, dura), [w] = vuelta(c - 3, 17, dura - 6), a = entre(1, 1.9, 5, 5.9, w), b = entre(8, 8.9, 12, 12.9, w), corto = dura < 9 ? 0 : 1, baja = (seno(TE.toma - 0.7, TE.toma + 0.9, c) + seno(TE.deja - 1.5, TE.deja + 0.4, q)) * corto, v = (entre(0.1, TE.toma - 0.2, TE.toma + 0.7, TE.toma + 2.1, c) + entre(0.2, TE.deja - 0.9, TE.deja, TE.deja + 1.4, q)) * corto; return { manos: [capas([V.caja, k]), capas([V.caja, k])], rumbo: -1.5 * v, prepara: 0.8 * baja, baja: 0.5 * baja + 0.12 * (a + b), gira: 0.34 * (b - a), mece: 0.2 * sin(c * 0.5) }; },
@@ -270,7 +275,7 @@ export const RATOS = {
   },
   // Sentados en la manta: descansan, el cuento y la noche (tres-noche.js). El chiquitín duerme con la cabeza en su almohada.
   ...deNoche({
-    estan: { guia: [21.75, 13.2, 0], camisita: [18.4, 15.15, 0.12], chiquitin: [25.15, 15, -0.1] }, asiento: { guia: [22, NIDO + 0.1, 12.9], camisita: [18.75, NIDO + 0.1, 14.8], chiquitin: [25, NIDO + 0.1, 14.7] }, cama: [23.55, NIDO + 0.1, 14.5],
+    estan: { guia: [21.75, 13.2, 0], camisita: [18.1, 14.5, 0.12], chiquitin: [25.15, 15, -0.1] }, asiento: { guia: [22, NIDO + 0.1, 12.9], camisita: [18.45, NIDO + 0.1, 14.4], chiquitin: [25, NIDO + 0.1, 14.7] }, cama: [23.55, NIDO + 0.1, 14.5], ronda: RONDA, piso: porEscalones(ESCALERA, NIDO),
   }),
   // 7:30, el camino: los tres saludan a «Tú», con el chiquitín a hombros. Dónde se paran lo dice `saludar`.
   saludan: {
