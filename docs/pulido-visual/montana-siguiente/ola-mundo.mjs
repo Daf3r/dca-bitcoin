@@ -7,7 +7,7 @@ export function mundoDeOla(mas, { lee, pares, cambia, V }) {
     (t) => { const i = t.indexOf('  // La buganvilla que trepa en la esquina.'), j = t.indexOf('\n}\n', i); return `${t.slice(0, i)}  redDePared(m, X - 3.45, y, Z + 0.42);${t.slice(j)}`; },
     // El puesto de frutas y las bancas.
     (t) => { const a = '  m.en({ x: -29.4, y: PISO, z: 97.4, ry: 0.06 }, () => {', i = t.indexOf(a), b = '  for (const [x, z, ry] of [[-41.6, 98.4, 0]', j = t.indexOf(b, i), k = t.indexOf('\n  });\n', j), fila = t.slice(j, t.indexOf('() => {', j)); if (i < 0 || j < 0) throw new Error('no encuentro el puesto'); return `${t.slice(0, i)}  m.en({ x: -29.4, y: PISO, z: 97.4, ry: 0.06 }, () => puesto(m));\n${fila}() => banco(m));\n${t.slice(k + 7)}`; },
-    pares([['  bici(m, -24.1, 97.0, 0.12);', '  trineoDePatada(m, -24.1, 97.0, 0.12);'],
+    pares([['  bici(m, -24.1, 97.0, 0.12);', '  trineoDePatada(m, -24.1, 97.0, 0.12);'], ['  const deEscuela = escuela(m, v, hal', '  abrigoDeVidrios(m, v);\n  const deEscuela = escuela(m, v, hal'],
       // El quiosco: palos de barco con aros de latón, cabos en vez de reja y una veleta de pez.
       ["m.cil(R + 0.25, R + 0.2, 0.75, '#e8cfa0', { y: 0.37, n }).cil(R + 0.36, R + 0.36, 0.16, '#fff1d6', { y: 0.8, n });", "m.cil(R + 0.25, R + 0.2, 0.75, '#9a6238', { y: 0.37, n }).cil(R + 0.36, R + 0.36, 0.16, '#d8a566', { y: 0.8, n }).cil(R + 0.3, R + 0.27, 0.09, LAT, { y: 0.55, n });"],
       ["m.cil(0.62, 0.62, 0.5, '#e8cfa0', { y: 0.2,", "m.cil(0.62, 0.62, 0.5, '#b5834f', { y: 0.2,"], ["m.cil(0.12, 0.1, 2.75, '#fffaf0', { x, y: 2.25, z, n: 10 }).cil(0.18, 0.18, 0.16, AZ,", "m.cil(0.12, 0.1, 2.75, PALO, { x, y: 2.25, z, n: 10 }).cil(0.18, 0.18, 0.16, LAT,"], ["cil(0.13, 0.2, 0.2, AZ, { x, y: 3.55,", "cil(0.13, 0.2, 0.2, LAT, { x, y: 3.55,"],
@@ -19,7 +19,30 @@ export function mundoDeOla(mas, { lee, pares, cambia, V }) {
       ['const [x, y, z] = en(1 - (1 - u) ** 1.35, k + r), abajo = l ? r === 1 : r === 0', 'const abajo = l ? r === 1 : r === 0, [x, y, z] = en(1 - (1 - u) ** 1.35, abajo ? k + r : l ? Math.max(K, k - 0.34) : Math.min(K, k + 1.34))']]),
     (t) => `${t}\n${lee('ola-plaza')}`],
   // Los esquineros de la escuela se salían por el techo y mordían las contraventanas.
-  'escuela.js': [["m.caja(0.28, H - 0.95, 0.28, '#f6ead0', { x: (a * (W - 0.1)) / 2, y: 0.95 + (H - 0.95) / 2, z: (b * (D - 0.1)) / 2 });", "m.caja(0.2, H - 1.35, 0.2, '#f6ead0', { x: a * (W / 2 + 0.02), y: 0.95 + (H - 1.35) / 2, z: b * (D / 2 - 0.09) });"]],
+  // El sitio del huerto y el paso para llegar, los mismos de la app; a la biblioteca se sale del sendero por donde la baranda se abre.
+  'huerto.js': [pares([['HUERTO = { x: -2.1, z: 80.5, ry: 0.04, an: 6, al: 4.8 }', 'HUERTO = { x: -2.2, z: 97.2, ry: 0.04, an: 6, al: 4.8 }'], ['{ p: [3.6, 9.4, 103.5], o: [-2.3, 2.5, 81], fov: 27 }', '{ p: [3, 9, 120], o: [-2.4, 2, 98], fov: 27 }'], ['a * se + b * co < D / 2 + 2.6 + r', 'a * se + b * co < D / 2 + 4 + r']])],
+  'camina.js': [pares([['[[-14.9, 99.2], [-12, 95.6], [-10.2, 92.6], [-9.6, 89.8]]', '[[-15.6, 101.1], [-13.2, 99], [-10.6, 96.4], [-11.6, 93.4], [-9.8, 89.8]]'], ['const RAMALES = [', "const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3 && z > 93 && z < 102, x: -16, z: 105.9, sigue: [[-10, 106], [-4.4, 104.8], [-0.1, 103.2]] };\nconst RAMALES = [A_HUERTO, "]])],
+  'anden.js': [(t) => { const f = [["    for (const l of [-1, 1]) for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) {", "    m.cil(0.13, 0.13, a + 0.42, '#a83f26'", "    m.en({ x: tx, y: Y + 2.56, z: tm }, () => tejado(m, a, medio * 2 - 0.5, 1.0, { semi: 1 }));"], ["    for (const l of [-1, 1]) m.placa(new T.Shape([[-medio + 0.5, 0]", '\n', ''], ["      m.placa(new T.Shape([[-D / 2, 0], [0, 0.86], [D / 2, 0]]", '\n', ''], ["      for (const l of [-1, 1]) for (let i = 0; i < 11; i++) for (let j = 0; j < 4; j++) {", "      m.cil(0.13, 0.13, W + 0.5, '#a83f26'", "      m.en({ y: H + 0.06 }, () => tejado(m, W, D, 1.15, { semi: 4 }));"]];
+      for (const [de, hasta, por] of f) { const i = t.indexOf(de), j = t.indexOf(hasta, i); if (i < 0 || j < 0) throw new Error(`no encuentro ${de}`); const k = hasta === '\n' ? j + 1 : t.indexOf('\n', j); t = t.slice(0, i) + por + t.slice(k); } return `import { tejado } from './pueblo.js';\n${t}`; }],
+  'cueva.js': [pares([
+      ["TONOS = ['#5a668c', '#626f96', '#525c82', '#6b7197', '#4c5679'], VETA = '#7d7fa8'", "TONOS = ['#3a9fb2', '#54b9c4', '#2c8ba2', '#74cdd2', '#257a93'], VETA = '#a9e2e4'"],
+      ["(enPoza(x, z) < 1 ? '#3b4a68' : alCamino(x, z) < 1.1 ? ['#8b8aa6', '#8482a0'][(az() * 2) | 0] : ['#626b8d', '#5b6486', '#697293'][(az() * 3) | 0])", "(enPoza(x, z) < 1 ? '#1d6478' : ['#a9d3da', '#bfe0e4', '#96c6d0'][(az() * 3) | 0])"],
+      ["m.pon(plana(new T.CylinderGeometry(0.52 + az() * 0.1, 0.6, 0.12, 7)), ['#a9a5bb', '#9b98b2', '#b3adc0'][(az() * 3) | 0], { x: x + (az() - 0.5) * 0.16, y: 0.0, z, ry: g + az() * 6, sx: 1.25, sy: 1, sz: 0.82 });", "m.bloque(1.5 + az() * 0.16, 0.12, 0.4, ['#b0764a', '#9a5f38', '#c08a58'][(az() * 3) | 0], { x: x + (az() - 0.5) * 0.1, y: 0.0, z, ry: g + (az() - 0.5) * 0.12, r: 0.03 });"],
+      ["m.pon(plana(new T.CylinderGeometry(1.15, 1.3, 0.14, 9)), '#aba6bd', { x: ANDA.at(-1)[0], y: 0.0, z: ANDA.at(-1)[1] + 0.1, ry: 0.3 });", "for (let i = 0; i < 6; i++) m.bloque(2.5 - abs(i - 2.5) * 0.16, 0.14, 0.4, ['#b0764a', '#9a5f38', '#c08a58'][i % 3], { x: ANDA.at(-1)[0], y: 0.0, z: ANDA.at(-1)[1] - 0.95 + i * 0.42, ry: 0.03, r: 0.03 });"],
+      ['  // Las lajas del camino.', '  bodega(m);\n  // Las lajas del camino.'],
+      ['  G.add(new T.Mesh(m.geometria(), piedra));', '  G.add(new T.Mesh(m.geometria(), piedra), farolesDeBodega());'],
+      // De día la luz entra por el agua; de noche mandan los faroles de latón.
+      ['const ADENTRO = {', 'const FUERA_N = { value: 0 };\nconst ADENTRO = {'], ['const antes = {}, faro = U.uFaro.value.w;', 'const antes = {}, faro = U.uFaro.value.w; FUERA_N.value = U.uNoche.value;'],
+      ['multiplyScalar(1.15);', 'multiplyScalar(mezcla(2.2, 0.5, FUERA_N.value));'], ['contra.intensity = 1.7;', 'contra.intensity = mezcla(2.6, 0.9, FUERA_N.value); ambiente.intensity = mezcla(1.15, 0.5, FUERA_N.value);'],
+      ['c = vec3(.012, .045, .085)*(.7 + .8*ruido(p*.9 + w*2.));', 'c = vec3(.006, .13, .16)*(.7 + .8*ruido(p*.9 + w*2.));'],
+      ['      float lj = length(uLint.xyz - vMundo)', `      { ${'${lucesDeFarol().map((l) => `{ vec3 lh = ${l} - vMundo; float dh = dot(lh, lh); sc += vec3(1.5, .80, .28)*(.3 + .7*max(dot(nc, lh/sqrt(dh)), 0.))*4.2/(1.2 + dh*(.6 + dh*.05)); }`).join(" ")}'} }
+      float lj = length(uLint.xyz - vMundo)`],
+      ["new T.HemisphereLight('#8796d8', '#2d2745', 0.62)", "new T.HemisphereLight('#a6d6dc', '#2a4a58', 0.62)"],
+    ]), (t) => `${t}\n${lee('ola-cueva')}`],
+  'escuela.js': [["[[-D / 2, 0], [D / 2, 0], [0, 1.8]].map((p) => new T.Vector2(...p)))", "[[-D / 2 + 0.5, 0], [D / 2 - 0.5, 0], [0, 1.0]].map((p) => new T.Vector2(...p)))"], ['.caja(W, H, D, CAL, { y: H / 2 })', '.caja(W, H - 0.25, D, CAL, { y: H / 2 - 0.125 })'],
+    // El mural: tablas y una soga con sus flotadores, en vez de la hilera de teja.
+    (t) => { const i = t.indexOf("    for (let i = 0; i < n; i++) m.cil(w * 0.52, w * 0.56, 0.72, ['#d4573a'"), j = t.indexOf('\n', i); if (i < 0) throw new Error('no encuentro la teja del mural'); return `${t.slice(0, i)}    m.bloque(an + 1.2, 0.2, 0.6, '#a56c3e', { y: al + 0.9, r: 0.05 }).tubo(Array.from({ length: n }, (_, i) => [-(an + 1.0) / 2 + (i / (n - 1)) * (an + 1.0), al + 0.86 - 0.16 * Math.abs(Math.sin((i / (n - 1)) * PI * 4)), 0.36]), 0.045, '#e3c48c', { n: 5, tramos: 48 }); for (let i = 0; i <= 4; i++) m.esfera(0.15, ['#e2725b', '#fff1d8', '#2f8580'][i % 3], { x: ((i - 2) / 4) * (an + 1.0), y: al + 0.86, z: 0.38, n: 12 }); void w;${t.slice(j)}`; },
+    ["m.caja(0.28, H - 0.95, 0.28, '#f6ead0', { x: (a * (W - 0.1)) / 2, y: 0.95 + (H - 0.95) / 2, z: (b * (D - 0.1)) / 2 });", "m.caja(0.2, H - 1.35, 0.2, '#f6ead0', { x: a * (W / 2 + 0.02), y: 0.95 + (H - 1.35) / 2, z: b * (D / 2 - 0.09) });"]],
   // En primer plano, matas grandes de brezo en vez de magueyes.
   'vegetacion.js': [(t) => { const i = t.indexOf('function maguey() {'), j = t.indexOf('\n}\n', i); return `${t.slice(0, i)}function maguey() { const m = new Modelo(), az = semilla(14);
   for (const [x, z, s] of [[0, 0, 0.62], [0.5, 0.2, 0.46], [-0.46, 0.16, 0.5], [0.05, -0.42, 0.44]]) m.pon(new T.IcosahedronGeometry(s, 1), ['#4d5f3a', '#8a9a54'], { x, y: 0.2, z, sy: 0.72, ry: x * 5 });
@@ -28,9 +51,9 @@ export function mundoDeOla(mas, { lee, pares, cambia, V }) {
 }
 ${t.slice(j + 3)}`; },
     // El bosque de la loma: abedules dorados. El tronco se queda blanco porque el tono de cada árbol es casi blanco.
-    (t) => { const i = t.indexOf('export function pino(n = 9) {'), j = t.indexOf('\nfunction pinoDeSiempre', i); if (i < 0 || j < 0) throw new Error('no encuentro el pino'); return `${t.slice(0, i)}export function pino(n = 9) { const m = new Modelo(); void n; m.tubo([[0, -0.2, 0], [0.05, 1.7, 0.03], [-0.06, 4.1, 0]], (q) => 0.17 - 0.11 * q, '#f3eee2', { n: 6, tramos: 4, tapas: false });
-  for (const [y, a] of [[0.5, 0.4], [0.95, 2.9], [1.35, 1.6], [1.75, 4.6]]) m.caja(0.16, 0.055, 0.05, '#4a4348', { x: Math.sin(a) * 0.13 + 0.03, y, z: Math.cos(a) * 0.13, ry: a });
-  for (const [x, y, z, s, d] of [[0.5, 2.35, 0.2, 0.78, 1], [-0.52, 2.7, -0.12, 0.82, 1], [0.12, 3.35, -0.34, 0.84, 1], [-0.1, 3.05, 0.45, 0.72, 1], [0.1, 4.2, 0.05, 0.68, 1]]) m.pon(new T.IcosahedronGeometry(s, d), ['#9c5f1a', '#f2b640'], { x, y, z, ry: y * 3, sy: 0.88 });
+    (t) => { const i = t.indexOf('export function pino(n = 9) {'), j = t.indexOf('\nfunction pinoDeSiempre', i); if (i < 0 || j < 0) throw new Error('no encuentro el pino'); return `${t.slice(0, i)}export function pino(n = 9) { const m = new Modelo(); void n; m.tubo([[0, -0.2, 0], [0.05, 1.7, 0.03], [-0.06, 4.1, 0]], (q) => 0.17 - 0.11 * q, '#f3eee2', { n: 5, tramos: 2, tapas: false });
+  for (const [y, a] of [[0.7, 0.4], [1.4, 2.6]]) m.caja(0.16, 0.055, 0.05, '#4a4348', { x: Math.sin(a) * 0.13 + 0.03, y, z: Math.cos(a) * 0.13, ry: a });
+  for (const [x, y, z, s, d] of [[0.5, 2.4, 0.22, 0.86, 1], [-0.52, 2.8, -0.1, 0.92, 1], [0.12, 3.45, 0.12, 0.9, 1], [0.04, 4.3, 0.0, 0.7, 1]]) m.pon(new T.IcosahedronGeometry(s, d), ['#9c5f1a', '#f2b640'], { x, y, z, ry: y * 3, sy: 0.88 });
   return m.geometria(); }${t.slice(j)}`; },
     pares([["['#3f7d78', '#4d8d80', '#336a6c', '#5a9a88', '#c98a3a'][Math.floor(az() * 5)]", "['#ffffff', '#fff0d2', '#ffe2b8', '#ffd2a0', '#f4f0c8'][Math.floor(az() * 5)]"], ["['#336a6c', '#3f7d78', '#4d8d80', '#2c5c61'][Math.floor(az() * 4)]", "['#ffffff', '#fff0d2', '#ffdcb0', '#f0ecc4'][Math.floor(az() * 4)]"]])],
   // El brezo: manchas largas y suaves, con el grano fino; antes eran parches con borde y parecían camuflaje. La orilla de la laguna, de guijarros.
@@ -49,6 +72,6 @@ ${t.slice(j + 3)}`; },
       ["m.esfera(0.24, '#8a5a2c', {", "m.esfera(0.3, ['#3fb0b4', '#e8f8f6'], {"], ["['#7fae5a', '#9cc466', '#6a9f58']", "['#8a5578', '#a86a94', '#9c8a3e']"], ["import { P } from './plantas.js';", "import { P } from './plantas.js';\nimport { tejado } from './pueblo.js';"]]),
     // El techo de la ramada, de casco; y la caseta y los témpanos, con lo que se queda en la arena.
     (t) => { const i = t.indexOf('    for (const l of [-1, 1]) for (let f = 0; f < 4; f++) {\n'), b = "    m.cil(0.16, 0.16, W + 0.5, '#a07a3c'", j = t.indexOf(b, i), k = t.indexOf('\n', j); if (i < 0 || j < 0) throw new Error('no encuentro la ramada'); return `${t.slice(0, i)}    void D; m.en({ x: X, y: y + 3.02 }, () => tejado(m, W, 2.3, 1.15, { semi: 1 }));${t.slice(k)}`; },
-    ['  // Una lancha varada, de colores.\n', '  caseta(m, v); tempanos(m);\n  // Una lancha varada, de colores.\n']],
+    ['  // Una lancha varada, de colores.\n', '  caseta(m, v); pozaDelBano(m); tempanos(m);\n  // Una lancha varada, de colores.\n']],
   'plantas.js': [["m.pon(hoja(), i % 3 ? ['#2f8f7a', '#7fc7ac'] : ['#3f9f86', '#b4e0c4'], {", "m.pon(hoja(), i % 3 ? ['#8a4f9e', '#d79be6'] : ['#7c8a4a', '#c3c070'], {"], ["'#7fae58', { n: 4, tramos: 3", "'#b98d3c', { n: 4, tramos: 3"], ["i % 2 ? '#6fa84f' : '#8dbb5c'", "i % 2 ? '#c79a3e' : '#dcb760'"]] });
 }

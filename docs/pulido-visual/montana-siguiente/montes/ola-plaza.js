@@ -83,3 +83,12 @@ function puesto(m) {
   for (let i = 0; i < 6; i++) { const c = [['#7d97a8', '#e8f2f5'], ['#e2725b', '#ffd9cc'], ['#4f8fa8', '#dff1f4']][i % 3], x = -1.1 + (i % 3) * 0.55, z = i < 3 ? 0.22 : -0.14; m.en({ x, y: 1.12, z, ry: 0.35, rz: 0.04 }, () => { m.esfera(0.21, c, { sx: 1.05, sy: 0.42, sz: 0.5, n: 9 }).pon(new T.ConeGeometry(0.11, 0.17, 4), c[0], { x: -0.26, rz: -Math.PI / 2, sy: 1, sz: 0.4 }).esfera(0.022, '#22304a', { x: 0.14, y: 0.05, z: 0.07, n: 5 }); }); }
   for (const [x, c] of [[0.6, '#f0a03a'], [1.06, '#c4384a']]) { m.bloque(0.42, 0.16, 0.9, '#a56c3e', { x, y: 1.05, z: 0.04, r: 0.03 }); for (let i = 0; i < 10; i++) m.esfera(0.105, c, { x: x + ((i % 2) - 0.5) * 0.19, y: 1.15 + (i > 7 ? 0.1 : 0), z: -0.27 + (Math.floor(i / 2) % 4) * 0.2, n: 7, m: 6 }); }
 }
+/** El abrigo del huerto de la abuela: una pared de ventanas de barco que lo guarda del viento. De noche queda su farol. */
+function abrigoDeVidrios(m, v) {
+  const X = -2.2, Z = 97.2, W = 6.5, zf = -2.95, y0 = altura(X, Z + zf) - 0.1, M = '#a56c3e', MC = '#f3e4c4', cu = 5, w = W / cu;
+  m.en({ x: X, y: y0, z: Z, ry: 0.04 }, () => v.en({ x: X, y: y0, z: Z, ry: 0.04 }, () => {
+    m.caja(W + 0.2, 0.9, 0.26, '#2f8580', { y: 0.25, z: zf }).caja(W + 0.3, 0.1, 0.36, MC, { y: 0.72, z: zf }).caja(W + 0.3, 0.14, 0.3, M, { y: 2.86, z: zf });
+    for (let i = 0; i <= cu; i++) m.cil(0.09, 0.1, 3.1, M, { x: -W / 2 + i * w, y: 1.4, z: zf, n: 8 }).esfera(0.12, '#dba23a', { x: -W / 2 + i * w, y: 3.02, z: zf, n: 8 });
+    for (let i = 0; i < cu; i++) { const x = -W / 2 + (i + 0.5) * w; if (i % 2) { v.caja(w - 0.2, 1.9, 0.05, '#ffe3ae', { x, y: 1.8, z: zf }); m.caja(0.05, 1.9, 0.08, MC, { x, y: 1.8, z: zf }).caja(w - 0.2, 0.05, 0.08, MC, { x, y: 1.8, z: zf }); } else { m.caja(w - 0.18, 2.0, 0.09, i % 4 ? '#dba23a' : '#b5402f', { x, y: 1.8, z: zf }).pon(new T.TorusGeometry(0.42, 0.085, 6, 20), '#e0a83e', { x, y: 1.86, z: zf + 0.05 }).pon(new T.TorusGeometry(0.42, 0.085, 6, 20), '#e0a83e', { x, y: 1.86, z: zf - 0.05 }); v.cil(0.38, 0.38, 0.13, '#ffe3ae', { x, y: 1.86, z: zf, rx: Math.PI / 2, n: 18 }); } }
+  }));
+}

@@ -32,3 +32,10 @@ function tempanos(m) {
     m.en({ x, y: AGUA - 0.32, z, ry: az() * 6, rx: (az() - 0.5) * 0.06, rz: (az() - 0.5) * 0.06 }, () => m.pon(f(1, 0.56), ['#1f8f9c', '#9fe4e4']).pon(f(0.9, 0.12), '#f7fbfb', { y: 0.56 }));
   }
 }
+/** La poza del baño: un agujero en el hielo, con su orilla de nieve y su baranda de cabo. */
+function pozaDelBano(m) {
+  const co = cos(0.34), se = sin(0.34), u = 1.25, w = 5.5, x = -73.4 + u * co + w * se, z = -46.4 - u * se + w * co, y = max(altura(x, z), arena(x, z)), az = semilla(97), N = 18, r = (i) => 1.75 + 0.22 * sin(i * 1.9) + 0.12 * sin(i * 3.1), s = new T.Shape();
+  for (let i = 0; i <= N; i++) { const a = (i / N) * 2 * PI; (i ? s.lineTo : s.moveTo).call(s, cos(a) * r(i % N), sin(a) * r(i % N) * 0.82); }
+  m.pon(new T.ShapeGeometry(s).rotateX(-PI / 2), '#0d6f80', { x, y: y + 0.05, z });
+  for (let i = 0; i < N; i++) { const a = (i / N) * 2 * PI; if (sin(a) < -0.72) continue; const k = 0.3 + az() * 0.14; m.pon(new T.IcosahedronGeometry(k, 1), i % 3 ? '#f7fbfb' : '#bfeaec', { x: x + cos(a) * (r(i) + 0.16), y: y + 0.03, z: z + sin(a) * (r(i) + 0.16) * 0.82, sy: 0.5, ry: a }); }
+}

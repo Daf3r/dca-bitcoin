@@ -56,7 +56,7 @@ function trineo(m, v, ha, x, z, o = {}) {
 /** Lo que quedó metido en el hielo del suelo, a ras: peces acostados y faroles que siguen encendidos. `P`: [x, z, giro, largo, color]. */
 function bajoElHielo(m, v, ha) {
   const hondo = (c) => '#' + new T.Color(c).lerp(new T.Color('#1d7f92'), 0.42).getHexString(), llano = (x, z) => { const e = 0.6; return { y: altura(x, z) + 0.035, rx: Math.atan2(altura(x, z + e) - altura(x, z - e), 2 * e) * -1, rz: Math.atan2(altura(x + e, z) - altura(x - e, z), 2 * e) }; };
-  for (const [x, z, ry, L, c, o = 0.62] of [[-2.2, 98.4, 0.25, 2.7, '#e8604a'], [-2.2, 111.4, -0.1, 2.5, '#f0b544'], [-11, 109.6, -0.2, 2.9, '#e8604a'], [-10.4, 86.4, 0.3, 2.6, '#f0b544'], [-41, 34.6, 0.1, 3, '#e8604a', 0.34], [-44.6, 34, -0.15, 2.5, '#f0b544', 0.34], [-38, 33.8, 0.2, 2.2, '#fff1d8', 0.34], [-78, 34, 0.1, 2.8, '#f0b544', 0.34]]) {
+  for (const [x, z, ry, L, c, o = 0.62] of [[4.4, 107.4, 0.25, 2.7, '#e8604a'], [-2.2, 111.4, -0.1, 2.5, '#f0b544'], [-7.6, 114.4, -0.2, 2.9, '#e8604a'], [-10.4, 86.4, 0.3, 2.6, '#f0b544'], [-41, 34.6, 0.1, 3, '#e8604a', 0.34], [-44.6, 34, -0.15, 2.5, '#f0b544', 0.34], [-38, 33.8, 0.2, 2.2, '#fff1d8', 0.34], [-78, 34, 0.1, 2.8, '#f0b544', 0.34]]) {
     const q = llano(x, z), s = new T.Shape(), A = L * o; s.moveTo(L * 0.5, 0).quadraticCurveTo(L * 0.2, A * 1.2, -L * 0.28, A * 0.16).lineTo(-L * 0.54, A * 0.7).lineTo(-L * 0.42, 0).lineTo(-L * 0.54, -A * 0.7).lineTo(-L * 0.28, -A * 0.16).quadraticCurveTo(L * 0.2, -A * 1.2, L * 0.5, 0);
     m.en({ x, z, ...q }, () => m.en({ ry }, () => m.pon(new T.ShapeGeometry(s, 5), hondo(c), { rx: -Math.PI / 2 }).cil(L * 0.035, L * 0.035, 0.02, '#17323c', { x: L * 0.32, y: 0.01, z: -L * 0.04, n: 7 })));
   }
@@ -84,10 +84,10 @@ function llegada(m, v, ha, b, o) {
   camarote(m, v, ha, uno.x, uno.y, uno.z, { ry: uno.ry, cual: 'mostaza', w: 4.2, techo: [ALQ, ALQ, ALQ, CAL], ropaA: 1 }); camarote(m, v, ha, dos.x, dos.y, dos.z, { ry: dos.ry, cual: 'crema', w: 3.8, techo: [ALQ, ROJA, ROJA, CAL] }); camarote(m, v, ha, tres.x, tres.y, tres.z, { ry: tres.ry, cual: 'roja', w: 4.1, techo: [ALQ, VERDE, VERDE, CAL], ropaA: 3 });
   escala(m, deCamarote(uno, 1.6, 0.1, 2.2), deCamarote(dos, 0.4, 0, 2.5)); escala(m, deCamarote(dos, 1.5, 0.1, 2.2), deCamarote(tres, 0.4, 0, 2.5));
   // La cala: donde la bahía entra entre el pueblo y la escuela.
-  casetaDePesca(m, v, ha, -10.2, 105.2, { ry: 0.3, s: 0.95, sola: true, puerta: true }); hoyo(m, -4.94, 108.3, [2.5, -0.9], [-1.5, 0.35]); hoyo(m, -29.6, 115.2, [2.3, 0.4], [-1.5, 0.4]); casetaDePesca(m, v, ha, -18.6, 73, { ry: -0.2, s: 1.05, pared: ROJA[0], techo: ALQ }); trineo(m, v, ha, 0.4, 101.4, { ry: 0.5, s: 1.25 }); bajoElHielo(m, v, ha);
+  casetaDePesca(m, v, ha, -8.6, 100.4, { ry: 0.3, s: 0.95, sola: true, puerta: true }); hoyo(m, -4.94, 111.1, [2.5, -0.9], [-1.5, 0.35]); hoyo(m, -29.6, 115.2, [2.3, 0.4], [-1.5, 0.4]); casetaDePesca(m, v, ha, -18.6, 73, { ry: -0.2, s: 1.05, pared: ROJA[0], techo: ALQ }); trineo(m, v, ha, -13.2, 111.6, { ry: 0.5, s: 1.25 }); bajoElHielo(m, v, ha);
 }
 const ESPALDA = [];
-function propio(m) { propioDeOla(m); pasarela(m); void A_; }
+function propio(m) { propioDeOla(m); pasarela(m, { abre: (x, z) => z > 90 && Math.hypot(x + 11.2, z - 94.2) < 1.95 }); void A_; }
 function agüita(G) {
   G.add(laOla(), aurora());
   const d = new Modelo(); ballena(d);
