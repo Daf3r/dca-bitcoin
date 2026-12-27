@@ -18,7 +18,10 @@ import { LUNA } from './luna.js';
 import { MOSTRADOR } from './mostrador.js';
 import { MUELLE } from './muelle.js';
 import { NUBES } from './nubarron.js';
-import { calidad, grosor, oso, PRENDAS, QUIENES } from './osos.js';
+import { calidad, grosor, llegan, oso, PRENDAS, QUIENES } from './osos.js';
+import { visten } from './peluche.js';
+import { hecho } from './peluche-manos.js';
+import { cuchara, sopa, tazon } from './chef.js';
 import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
 import { PIEZAS as SUELTAS } from './piezas.js';
@@ -57,6 +60,9 @@ U.uNoche.value = 0;
 // Un borde que no se ve: tapa lo que quede detrás y deja pasar las patitas que se apoyan encima.
 const borde = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ colorWrite: false }));
 borde.renderOrder = -9;
+// (735) El cachorrito y su vajilla, los de este mapa: en la app llegan en su propio archivo.
+llegan(visten);
+const DEL_CHEF = { tazon: (r) => hecho((m) => { tazon(m, r); }), sopa: (r) => hecho(sopa, r), cuchara: (l) => hecho(cuchara, l) };
 const hechos = new Map(), RECUERDO = { recuerdo };
 /** (691) Un recuerdo de la mochila de «Tú», aparte y en su sitio: `prendas: [["recuerdo", "descanso_faro_lago"]]`. Con `solo`, el oso no se ve, pero tapa. */
 PRENDAS.recuerdo = (m, _baja, [clave]) => { m.hueso = 1; suelto(m, clave); };
@@ -108,7 +114,7 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
   const g = new T.Group();
   // `mano:ramo`: lo que un vecino lleva en la patita en sus fiestas (605).
   if (que.startsWith('mano:')) g.add(EN_MANO_ANO[que.slice(5)](...con)(1));
-  else g.add((SUYA[window.lista]?.[que] ?? UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? LUNA[que] ?? RELOJ[que] ?? FAROLITOS[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? NUBES[que] ?? BORDES[que])(...con));
+  else g.add((SUYA[window.lista]?.[que] ?? DEL_CHEF[que] ?? UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? LUNA[que] ?? RELOJ[que] ?? FAROLITOS[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? NUBES[que] ?? BORDES[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);

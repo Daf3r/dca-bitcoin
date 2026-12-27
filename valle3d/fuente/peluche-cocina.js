@@ -213,6 +213,7 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
           peluche: [CX, CZ, 0, chef, { y: CY, suya: true }], ...Object.fromEntries(QUIENES.map((q) => [q, [P[q].x, P[q].z, P[q].ry, comensal(q)]])),
           ...Object.fromEntries(Object.entries(COCINA.quedan).map(([q, [x, z, r]]) => [q, [x, z, r, ...estan[q].slice(3)]])), ...Object.fromEntries(vienen.map((q) => [q, estan[q]])), globero: [...COCINA.globero, (t) => ({ mece: 0.6 * sin(t * 1.8) }), { suyo: true }], panadera: [...COCINA.panadera, (_u, s, t) => s.casa.hace(t, s), { suyo: true }],
         },
+        aparta: COCINA.enDiciembre,
         saca: () => [carrito()],
         lleva: () => [...copas('cartero', ...vienen), ...QUIENES.map((q) => marca(q)), marca('peluche', 'su olla')],
         /** Cuándo llega él. Si fue tarde (su archivo no había bajado), lo que ya le tocaba a alguien se queda para la siguiente. */

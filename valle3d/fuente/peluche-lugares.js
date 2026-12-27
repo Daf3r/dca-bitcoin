@@ -27,6 +27,8 @@ export const COCINA = {
   panadera: [-34.5, 97.6, 0.06],
   /** El de los globos sigue con lo suyo, corrido a un lado: ahí ni lo tapa la abuela ni le estorba. */
   globero: [-20.8, 104, -0.7],
+  /** En diciembre, ahí está el portal: se queda en su sitio de diciembre (momentos.js). */
+  enDiciembre: { globero: [-8.8, 101.8] },
 };
 /** (733) Donde juega: la vuelta de los oseznos (vida.js), [x, z, a lo ancho, a lo hondo]; la orilla donde se sienta, [x, a qué altura, z, hacia dónde mira]; desde dónde brinca, y en cuál de sus carreras se para ahí enfrente. */
 export const JUEGA = { fuente: [-45.7, 104.2, 4.7, 4.1], orilla: [-43.26, 1.37, 104.8, 1], pie: [-42.29, 105.05], toca: 1 };

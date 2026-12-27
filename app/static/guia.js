@@ -116,7 +116,7 @@ function pintarIconos() {
 
 // --- Los ositos de la interfaz (campamentos 26, 69 y 452): cada uno en su tarjeta, con su nombre, y la huella
 const NOMBRE_OSITO = { lee: 'Lee', mochila: 'Con su mochila', saludan: 'Los tres saludan', sobre: 'El cartero, con un sobre', confundido: 'Confundido', duerme: 'Duerme', duermen: 'Los tres duermen',
-  celebra: 'Celebra', sella: 'Anota una compra', cobija: 'Sin señal, con su cobija', farolero: 'El farolero', invita: 'El farolero, con el farol en alto' };
+  celebra: 'Celebra', sella: 'Anota una compra', cobija: 'Sin señal, con su cobija', farolero: 'El farolero', invita: 'El farolero, con el farol en alto', puppy: 'Puppy, el chef' };
 function pintarOsos() {
   const ul = $('guia-osos');
   for (const [svg, nombre] of [...NOMBRES_OSITOS.map((n) => [osito(n, { tam: 88 }), NOMBRE_OSITO[n] ?? n]), [huella({ tam: 40 }), 'La huella']]) {

@@ -13979,7 +13979,7 @@ html[data-cielo=noche] #bp-pueblo { background-image:url("foto-prado-noche.webp"
 }
 #cam-t { line-height:1.08; font-size:1.52rem; letter-spacing:-.025em; text-wrap:balance; }
 #cam-cabina { display:grid; place-items:center; }
-#cam-cabina .oso-ilu { width:100%; height:auto; max-width:190px; }
+#cam-cabina .oso-ilu { width:100%; height:auto; max-width:190px; max-height:118px; }
 #d-cambios #cam-lista { display:block; padding:0; margin:4px 0; list-style:none; }
 #cam-lista li {
   display:grid; grid-template-columns:auto 1fr; align-items:center;
@@ -17617,6 +17617,11 @@ html[data-cielo="noche"] .om-foto { filter: brightness(.86) saturate(.95); }
 .om-casa { --n: 0; } .om-casa[data-k="plaza"] { --n: 1; } .om-casa[data-k="libreria"] { --n: 2; } .om-casa[data-k="amarilla"] { --n: 3; } .om-casa[data-k="blanca"] { --n: 4; }
 .om-casa[data-k="menta"] { --n: 5; } .om-casa[data-k="celeste"] { --n: 6; } .om-casa[data-k="rosada"] { --n: 7; }
 .om-familia { color: var(--txt2); }
+/* (735) Puppy, el cachorrito de peluche: vive ahí, pero no se escoge. Solo donde el valle está en 3D, que es donde sale. */
+.om-puppy { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--s2); font-size: 1rem; line-height: 1.45; color: var(--txt2); }
+.om-puppy b { font: 620 1.0625rem/1.25 var(--serif); color: var(--txt); }
+html:not([data-tresd]) .om-puppy { display: none; }
+@media (max-width: 759px) { html[data-letra="muy-grande"] .om-puppy { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
 .d-osito .hoja-error { margin: 0; padding: 0 18px; }
 .d-osito .d-bot { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin: 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--s1); border-top: 1px solid var(--linea); }
 .d-osito #om-quitar { grid-column: 1 / -1; border: 0; background: none; color: var(--txt2); text-decoration: underline; text-underline-offset: 4px; min-height: 40px; }
