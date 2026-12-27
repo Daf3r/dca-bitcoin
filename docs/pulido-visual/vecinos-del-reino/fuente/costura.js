@@ -8,7 +8,7 @@ export const BRAZO_I = 3, BRAZO_D = 4, MANO_I = 11, MANO_D = 12;
 
 /** Lo que solo sabe quien cose en `osos.js`: se guarda al llegar. */
 export function costurero(c) {
-  const { sabana, enRopa, anchoTorso, FONDO, CABEZA } = c;
+  const { sabana, enRopa, anchoTorso, trazo, caraZ, PELO, FONDO, CABEZA } = c, { sin, PI } = Math;
   /** Un paño cosido alrededor del torso, de un ángulo a otro. */
   const pano = (m, a0, a1, arriba, abajo, mas, color, nu = 28, nv = 8) => m.pon(sabana(nu, nv, (u, v) => { const a = mezcla(a0, a1, u); return enRopa(a, mezcla(arriba(a), abajo(a), v), typeof mas === 'function' ? mas(a, v) : mas); }), color);
   /** Una tela con su revés y su orilla: `f(u, v, k)` da el punto, y `k`, cuánto se separa hacia fuera. */
@@ -31,7 +31,17 @@ export function costurero(c) {
     g.computeVertexNormals();
     m.pon(g, color, { y, sz });
   };
-  return { pano, tela, cinto, ala, enCabeza: (m, donde, f) => { m.hueso = CABEZA; m.en(donde, () => f(m)); } };
+  /** Las orejas, donde las deja el sombrero: `giro`, cuánto caen. Van en su hueso, como las de todos; y las cejas, que sin orejas de fábrica no salen. */
+  function orejas(m, { x = 33, y = 80, z = -2, r = 9, giro = 1.05, cejas = '#a9826c' } = {}) {
+    for (const l of [-1, 1]) {
+      m.hueso = l < 0 ? 15 : 16;
+      m.en({ x: x * l, y, z, rz: -giro * l, ry: 0.12 * l }, () => { m.esfera(r, PELO, { sz: 0.62, n: 18 }); m.sin(() => m.esfera(r * 0.66, '#f3b195', { z: r * 0.4, y: -0.6, sz: 0.42, n: 14 })); });
+      m.orejas[l < 0 ? 0 : 1] = [x * 0.84 * l, y - 1, z];
+      m.hueso = CABEZA;
+      if (cejas) m.sin(() => trazo(m, [[6.6 * l, 82.6], [11 * l, 84.9], [15.6 * l, 82.9]], (t) => 0.7 + 0.75 * sin(PI * t), caraZ, 0.3, cejas));
+    }
+  }
+  return { pano, tela, cinto, ala, orejas, enCabeza: (m, donde, f) => { m.hueso = CABEZA; m.en(donde, () => f(m)); } };
 }
 /** Una luz que de día casi no se nota y de noche se enciende: el material de los osos la prende con `uNoche` (por eso su rojo va corrido diez). */
 export const luzDeNoche = (color, fuerza = 1) => { const c = new T.Color(color).multiplyScalar(fuerza); return (geo) => { const n = geo.attributes.position.count, l = new Float32Array(n * 3); for (let i = 0; i < n; i++) { l[i * 3] = c.r - 10; l[i * 3 + 1] = c.g; l[i * 3 + 2] = c.b; } return l; }; };

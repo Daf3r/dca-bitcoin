@@ -1,53 +1,13 @@
-// Los dos animales que solo viven en el reino: el caracol de la muralla y el halcón de las torres. Cada uno es una sola malla con sus huesos, como un oso
-// (dos dibujos: la piel y el contorno), en las mismas medidas: 100 es lo que mide un adulto.
+// El caracol de la muralla y su escudera, y la lista de quienes no son solo un oso.
 import * as T from 'three';
 import { AZUL, AZULO, luzDeNoche, ORO, OROO, PIZARRA } from './costura.js';
-import { cuelga } from './cuelga.js';
-import { oso, pielYLinea } from './osos.js';
-import { mezcla, Modelo, paso, tabla, tope } from './util.js';
+import { armado, sabana } from './criatura.js';
+import { abejas, banderin, conHalcon, cubetas, malabares } from './cuelga.js';
+import { hazHalcon } from './halcon.js';
+import { oso } from './osos.js';
+import { mezcla, paso, tabla, tope } from './util.js';
 
-const { PI, sin, cos, abs, max, hypot, floor } = Math, V = 2 * PI, serie = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
-/** Una malla abierta: `en(u, v)` da el punto. */
-export function sabana(nu, nv, en) {
-  const p = [], ix = [];
-  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(...en(i / nu, j / nv));
-  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = i * (nv + 1) + j, s = q + nv + 1; ix.push(q, q + 1, s, s, q + 1, s + 1); }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
-  return g;
-}
-const CABE = new T.Sphere(new T.Vector3(0, 50, 0), 130), moldes = new Map();
-/** De un `Modelo` a una piel con huesos. En `hueso`, la parte entera es el suyo y el decimal, cuánto obedece también al siguiente; de cien en adelante, sin contorno. */
-function piel(clave, haz) {
-  if (moldes.has(clave)) return moldes.get(clave);
-  const m = new Modelo();
-  m.detalle = 0.8;
-  haz(m);
-  const g = m.geometria(17), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), ix = g.index.array, l = [];
-  for (let i = 0; i < n; i++) { const v = h.getX(i) % 100, a = floor(v + 1e-4), r = max(0, v - a); si[i * 4] = a; si[i * 4 + 1] = a + 1; sw[i * 4 + 1] = Math.round(r * 255); sw[i * 4] = 255 - sw[i * 4 + 1]; }
-  for (let i = 0; i < ix.length; i += 3) if (h.getX(ix[i]) < 100) l.push(ix[i], ix[i + 1], ix[i + 2]);
-  g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true)); g.deleteAttribute('hueso');
-  const c = new T.BufferGeometry();
-  for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) c.setAttribute(k, g.attributes[k]);
-  c.setIndex(l);
-  moldes.set(clave, [g, c]);
-  return moldes.get(clave);
-}
-/** Lo pone de pie: `huesos` = [[padre, x, y, z]…], en sus medidas. */
-function armado(clave, haz, huesos, alto) {
-  const [g, c] = piel(clave, haz), [P, L] = pielYLinea(), b = huesos.map(() => new T.Bone()), obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, P), linea = new T.SkinnedMesh(c, L);
-  huesos.forEach(([p, ...en], i) => { b[i].position.set(...en.map((v, k) => v - (p < 0 ? 0 : huesos[p][k + 1]))); if (p >= 0) b[p].add(b[i]); });
-  obj.add(b[0], cuerpo, linea);
-  obj.updateMatrixWorld(true);
-  const e = new T.Skeleton(b);
-  cuerpo.bind(e, new T.Matrix4()); linea.bind(e, new T.Matrix4());
-  cuerpo.castShadow = cuerpo.receiveShadow = true;
-  cuerpo.boundingSphere = linea.boundingSphere = CABE;
-  linea.layers.set(1);
-  obj.scale.setScalar(alto / 100);
-  return { obj, b, base: b.map((h) => h.position.clone()) };
-}
-
+const { PI, sin, cos, abs, max, hypot } = Math, V = 2 * PI, serie = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
 // ── El caracol de la muralla ──
 const CARA = '#d9cdf0', CARAO = '#b7a5dd', LOMO = '#c6b6e6', SILLAR = '#ecdfc4', SILLARO = '#cdbb98';
 /** El lomo, de la cola a la cara: [z, y del eje, medio ancho, medio alto]. */
@@ -163,5 +123,6 @@ export function ronda({ alto = 3.4, fase = 0 } = {}) {
   anima(0);
   return { obj: c.obj, anima, caracol: c, jinete: e, quien: 'ronda' };
 }
-/** Lo que `oso()` no arma solo: los animales, y la aguadora con sus cubetas. */
-export const BICHOS = { caracol: hazCaracol, ronda, aguadora: (op) => cuelga(oso('aguadora', op)) };
+/** Lo que `oso()` no arma solo: los animales, y quienes llevan algo que se mueve por su cuenta. */
+const con = (quien, f) => (op) => f(oso(quien, op), op);
+export const BICHOS = { caracol: hazCaracol, halcon: hazHalcon, ronda, aguadora: con('aguadora', cubetas), heraldo: con('heraldo', banderin), colmenera: con('colmenera', abejas), juglar: con('juglar', malabares), halconera: con('halconera', conHalcon) };

@@ -1,7 +1,7 @@
 // Los diez que solo viven en el reino: los mismos osos blancos, con el traje de su oficio. Un solo gorro cada quien, sin capas ni emblemas. Lo que llevan
 // siempre en la patita va cosido a su hueso: no cuesta un dibujo más.
 import * as T from 'three';
-import { AZUL, AZULO, barraDePan, COBRE, COBREO, costurero, CREMA, CUERO, CUEROO, enPie, libroCerrado, MADERA, MANO_D, MANO_I, ORO, OROO, VINO, VINOO } from './costura.js';
+import { AZUL, AZULO, barraDePan, COBRE, COBREO, costurero, CREMA, CUERO, CUEROO, enPie, MADERA, MANO_D, MANO_I, ORO, OROO, VINO, VINOO } from './costura.js';
 import { mezcla, paso, tabla, tope } from './util.js';
 
 const { PI, sin, cos, abs } = Math, V = 2 * PI, serie = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
@@ -10,7 +10,7 @@ const { PI, sin, cos, abs } = Math, V = 2 * PI, serie = (n, f) => Array.from({ l
 export const LLEVA = {};
 const carga = (quien, brazos) => { LLEVA[quien] = brazos.map(enPie); return brazos; };
 export function visten(c) {
-  const { base, prenda, falda, correa, sabana, enRopa, anchoTorso, trazo, caraZ, PELO, FONDO, CUERPO, CABEZA, VESTIR } = c, { pano, tela, cinto, enCabeza } = costurero(c);
+  const { base, prenda, falda, correa, sabana, enRopa, CUERPO, CABEZA, VESTIR } = c, { pano, tela, cinto, enCabeza, orejas } = costurero(c);
 
   // ── La reina que hace fila ──
   /** El cuello de abanico: nace en los hombros y se abre por detrás de la cabeza. Baja a los lados, para que de perfil se le vea la cara. */
@@ -68,17 +68,6 @@ export function visten(c) {
   }
   /** Una hombrera abullonada, que gira con el brazo. */
   const bombacho = (m, l, color, raya) => { m.hueso = l < 0 ? 3 : 4; m.en({ x: 19.6 * l, y: 42.4, z: 1.2, rz: 0.72 * l }, () => { m.pon(new T.SphereGeometry(1, 18, 12), color, { sx: 9.6, sy: 10.4, sz: 9.8 }); m.sin(() => { for (let i = 0; i < 6; i++) { const a = (i / 6) * V; m.tubo(serie(5, (t) => { const e = mezcla(-0.95, 0.95, t); return [sin(a) * cos(e) * 9.9, sin(e) * 10.5, cos(a) * cos(e) * 10.1]; }), (t) => 0.9 * sin(PI * t) + 0.15, raya, { n: 4, tramos: 7 }); } }); }); };
-
-  /** Las orejas, donde las deja el sombrero: `giro`, cuánto caen. Van en su hueso, como las de todos; y las cejas, que sin orejas de fábrica no salen. */
-  function orejas(m, { x = 33, y = 80, z = -2, r = 9, giro = 1.05, cejas = '#a9826c' } = {}) {
-    for (const l of [-1, 1]) {
-      m.hueso = l < 0 ? 15 : 16;
-      m.en({ x: x * l, y, z, rz: -giro * l, ry: 0.12 * l }, () => { m.esfera(r, PELO, { sz: 0.62, n: 18 }); m.sin(() => m.esfera(r * 0.66, '#f3b195', { z: r * 0.4, y: -0.6, sz: 0.42, n: 14 })); });
-      m.orejas[l < 0 ? 0 : 1] = [x * 0.84 * l, y - 1, z];
-      m.hueso = CABEZA;
-      if (cejas) m.sin(() => trazo(m, [[6.6 * l, 82.6], [11 * l, 84.9], [15.6 * l, 82.9]], (t) => 0.7 + 0.75 * sin(PI * t), caraZ, 0.3, cejas));
-    }
-  }
 
   // ── El pescalibros ──
   /** Un libro abierto boca abajo sobre la cabeza: hace de techo. */
