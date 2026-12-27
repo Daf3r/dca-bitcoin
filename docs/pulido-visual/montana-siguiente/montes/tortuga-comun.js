@@ -9,10 +9,10 @@ function anillado(m, A, color, { n = 28, e = 0.86 } = {}) {
   m.pon(...g);
 }
 /** Su piel: escamas chicas, pliegues y manchas; de día, un borde claro; de noche, la luna por un lado y el pueblo por abajo. */
-const pielDeTortuga = (claro = 'vec3(.30,.27,.2)') => mate({}, {
+const pielDeTortuga = (claro = 'vec3(.30,.27,.2)', orla = 'diffuseColor.rgb*vec3(.72,.76,.74)') => mate({}, {
   cabezaV: 'varying vec3 vObj;', vertice: 'vObj = position;', cabeza: `varying vec3 vObj;\n${RUIDO}\nvec2 celda(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = vec2(ruido((i + g)*7.31), ruido((i + g)*5.17 + 40.)); float d = length(g + o - f); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return vec2(a, b - a); }`,
   color: `vec3 O = vObj; vec2 uv = nm.y > .75 ? O.xz : abs(nm.x) > abs(nm.z) ? O.zy : O.xy; float n1 = ruido(uv*.42 + 3.), n2 = ruido(uv*1.7); vec2 ce = celda(uv*1.35); float vie = smoothstep(.62, .74, diffuseColor.r)*smoothstep(.45, .6, diffuseColor.g), osc = step(diffuseColor.r + diffuseColor.g, .09);
-    diffuseColor.rgb *= mix(1., .84 + .30*n1, 1. - osc); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.72,.76,.74), smoothstep(.13, .03, ce.y)*(1. - vie)*(1. - osc)*.85); diffuseColor.rgb *= 1. + .16*smoothstep(.35, .05, ce.x)*(1. - vie)*(1. - osc); diffuseColor.rgb *= 1. - .10*smoothstep(.62, .78, n2)*(1. - osc);`,
+    diffuseColor.rgb *= mix(1., .84 + .30*n1, 1. - osc); diffuseColor.rgb = mix(diffuseColor.rgb, ${orla}, smoothstep(.13, .03, ce.y)*(1. - vie)*(1. - osc)*.85); diffuseColor.rgb *= 1. + .16*smoothstep(.35, .05, ce.x)*(1. - vie)*(1. - osc); diffuseColor.rgb *= 1. - .10*smoothstep(.62, .78, n2)*(1. - osc);`,
   brillo: `float borde = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6); vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz);
     outgoingLight = max(outgoingLight, diffuseColor.rgb*vec3(.46,.47,.50)*(1. - uNoche)); outgoingLight += diffuseColor.rgb*${claro}*borde*(.4 + .6*max(nw.y*.5 + .5, 0.))*(1. - uNoche);
     float lu = smoothstep(-.10, .95, dot(nw, normalize(vec3(.80, .52, .30)))), ba = smoothstep(.1, 1., dot(nw, normalize(vec3(-.50, -.40, .70))))*smoothstep(30., 10., vMundo.y);

@@ -24,5 +24,20 @@ export const tortugas = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FA
   };
   V['m-tortuga-a'] = base('tortuga-campo', 'caminante', 'caminante-piezas', { cama: '#6b4a34', bandera: [-2.5, -1.6, 9.6], tele: [64, 24], suelo: JUNTAS_A,
     piedra: { losa: ['#f0dfbd', '#e2cba2', '#f8ecd2', '#d5b98d'], grada: ['#f4e3bf', '#e0c79b'], muro: ['#c98f6a', '#b87c5a', '#dba57e', '#a96d50'], canto: { tonos: ['#e8c9a0', '#d2a67c', '#f3e0c2', '#b98a64'], cubre: 0.45, alto: 0.24 }, fin: 3, musgo: ['#6fa04a', '#88b457', '#5a8b40'], mata: ['#5c8f45', '#7dab55', '#4a7c3c'], hastaMata: 60 } });
+  // ── B · La del arrecife. La playa de la costa, sin su molino ni su busito; ella acaba de salir del agua. ──
+  const { 'calles.js': _c, 'osos.js': _o, 'pueblo.js': P, ...playa } = V.costa; V['tortuga-playa'] = { ...playa, 'pueblo.js': [...P.slice(0, 5), (t) => P[6](t).replace("import { propiosEn } from './calles.js';\n", '')] };
+  const CORAL_B = {
+    musgo: '0.', talla: '0.', cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); }',
+    donde: 'max(step(elipse(P.xz, vec2(3., -8.), vec2(43., P.z < -8. ? 42. : 36.)), 1.)*smoothstep(.0, .8, P.y - 8.4), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2))',
+    color: `      float an = ruido(vec2(P.x*.5 + P.z*.32, P.y*.62 - P.z*.3)), bn = ruido(vec2(P.x*1.7 + P.z*.9, P.y*1.9 - P.z*.8)), cn = ruido(P.xz*.21 + P.y*.12);
+      vec3 piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
+      // De la arena para arriba: la piel en sombra bajo el borde, la junta clara y, desde los 31, la roca del arrecife en franjas.
+      float al = step(elipse(P.xz, vec2(3., -8.), vec2(43., P.z < -8. ? 42. : 36.)), 1.), cu = al*smoothstep(8.4, 9., P.y), ar = al*smoothstep(30.5, 32., P.y + an*2.);
+      piedra = mix(piedra, mix(vec3(.045,.12,.16), vec3(.09,.20,.25), bn), cu); piedra = mix(piedra, mix(vec3(.80,.62,.36), vec3(.90,.76,.50), bn), al*smoothstep(14.6, 15.6, P.y));
+      vec3 co = mix(vec3(.70,.24,.27), vec3(.86,.42,.30), smoothstep(.35, .65, cn)); co = mix(co, vec3(.52,.28,.60), smoothstep(.55, .75, ruido(P.xz*.16 + 21.))); co = mix(co, vec3(.95,.70,.52), smoothstep(.62, .8, bn)*.55); piedra = mix(piedra, co*(.86 + .22*an), ar);
+`,
+  };
+  V['m-tortuga-b'] = base('tortuga-playa', 'arrecife', 'arrecife-piezas', { cama: '#e9cf9c', bandera: [-2.5, -1.6, 9.6], tele: [66, 26], suelo: CORAL_B,
+    piedra: { arena: true, losa: ['#fff0d6', '#f3dcb8', '#fff8e8', '#e8cba0'], grada: ['#fbe3bf', '#efcf9f'], muro: ['#f7b9a0', '#f0a58e', '#ffd0b8', '#e6957f'], canto: { tonos: ['#fff4e4', '#ffd3bd', '#f7e6cc', '#f0b9a6'], cubre: 0.45, alto: 0.22 }, fin: 3, concha: ['#fff4e4', '#f6b9a2', '#ffd9b8', '#f3e0f0'], mata: ['#57a84c', '#86c25a', '#3f8f45'], hastaMata: 12 } });
   for (const n of ['m-tortuga-a']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
 };
