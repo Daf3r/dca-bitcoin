@@ -1,12 +1,12 @@
 // La cubierta y el cambio de unidad deben funcionar desde la primera cifra.
 import './privacidad.js';
-import { textoMeta, btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, fechaLarga, haceCuanto, hoyISO, hora, pct, serieValor, usd, usd0, usdSigno, usdSignoCorto, importeVisible, variacionDelDia } from './calculos-portada.js';
-import { avisar, cancelarVista, esperarVista } from './avisar.js';
+import { btc, enPupusas, numeroBonito, TEXTO_BONITO, entero, etapaAnterior, hora, pct, usd, usd0, usdSigno, usdSignoCorto, importeVisible } from './calculos-portada.js';
+import { avisar, cancelarVista } from './avisar.js';
 import { ico } from './iconos.js';
-import { dual, miniLinea } from './cifras.js';
+import { dual } from './cifras.js';
 import { pintarToca } from './cadencia.js';
 import { pintarOdometro } from './odometro.js';
-import { $, R, S, ajustarRol, esAdmin, avisoPrecio, precioVigente, adelantarResumen, quienAnota, vozLibro, rutaCercana } from './estado.js';
+import { $, R, S, ajustarRol, avisoPrecio, adelantarResumen, quienAnota, vozLibro } from './estado.js';
 import { dejarPintar, modoCalle, tallerCalle } from './movimiento.js';
 import { adelantarDetalles, adelantarHistorico, primerasLecturas } from './apertura.js';
 
@@ -69,43 +69,14 @@ export function pintarPrecio() {
     const cifra = S.precio ? usd0(S.precio) : '—';
     if (cambio || precio.textContent !== cifra) precio.textContent = cifra;
   }
-  if (estado === 'vivo') {
-    if (cambio || !meta.querySelector('.cot-hace')) {
-      const fuente = document.createElement('span'), sep = document.createElement('span'), hace = document.createElement('span');
-      fuente.className = 'cot-fuente';
-      sep.className = 'cot-sep'; sep.textContent = ' · ';
-      hace.className = 'cot-hace';
-      meta.replaceChildren(fuente, sep, hace);
-    }
-    const tiempo = haceCuanto(S.precioTs);
-    if (meta.firstChild.textContent !== S.fuente) meta.firstChild.textContent = S.fuente;
-    if (meta.lastChild.textContent !== tiempo) meta.lastChild.textContent = tiempo;
-  } else {
-    const texto = estado === 'viejo' ? (aviso === 'Sin actualizar' ? `sin actualizar desde las ${hora(S.precioTs)}` : `${aviso} · ${hora(S.precioTs)}`) :
-      estado === 'error' ? 'El mensajero no ha llegado' : 'consultando…';
-    if (meta.textContent !== texto) meta.textContent = texto;
-  }
+  // (695) De quién es el precio, hace cuánto llegó y cuánto cambió desde ayer se leen al tocarlo (precio.js). Aquí, solo si no es el de ahora.
+  const texto = estado === 'viejo' ? (aviso === 'Sin actualizar' ? `sin actualizar desde las ${hora(S.precioTs)}` : `${aviso} · ${hora(S.precioTs)}`) : estado === 'error' ? 'El mensajero no ha llegado' : '';
+  if (meta.textContent !== texto) meta.textContent = texto;
+  if (meta.hidden === Boolean(texto)) meta.hidden = !texto;
   // El reloj de la cabecera avanza aunque no haya cambiado el precio.
   // El indicador de dólares debe seguir también las pérdidas de conexión.
   if (cambio && unidadPintada === 'usd') etiquetaUnidad();
   if (cambio && S.cargado) pintarMinicab();
-  const v = estado === 'vivo' ? variacionDelDia(S.historico, S.precio) : null;
-  const el24 = $('precio-24');
-  if (!v) {
-    if (!el24.hidden) {
-      el24.hidden = true;
-      el24.replaceChildren();
-      delete el24.dataset.tono;
-    }
-    return;
-  }
-  const tono = Math.abs(v.pct) < 0.05 ? '' : v.pct > 0 ? 'sube' : 'baja';
-  const texto = ` ${pct(v.pct)} vs ayer`;
-  if (!el24.hidden && el24.dataset.tono === tono && el24.lastChild?.textContent === texto) return;
-  el24.hidden = false;
-  el24.dataset.tono = tono;
-  el24.innerHTML = tono ? `${ico(tono)}<span class="sr">${tono}</span>` : '•';
-  el24.append(texto);
 }
 
 /**
@@ -207,8 +178,7 @@ export function pintarSaldo(desde) {
   if ($('s-saldo-v').inert) $('s-saldo-v').inert = false;
   pintarBonito();
   pintarLinea();
-  pintarProx();
-  pintarDatosEscena();
+  pintarAnota();
 }
 /**
  * (Campamento 24) Una marca en la línea de tiempo de la página cuando el saldo ya está pintado con su cifra real (el conteo del odómetro
@@ -229,7 +199,8 @@ function pintarBonito() {
   document.querySelector('.saldo').toggleAttribute('data-bonito', Boolean(razon));
 }
 
-/** La línea bajo el saldo: lo que valen tus sats (con su propio odómetro) y la ganancia, con formas cortas en pantallas muy pequeñas. */
+/** (695) La línea bajo el saldo: lo que valen tus sats (con su propio odómetro) y la ganancia, y nada más. Lo ya realizado y el camino del valor
+ * están en Gráficos. En pantallas muy pequeñas la ganancia va en su forma corta. */
 let resumenMostrado;
 export function pintarLinea() {
   const linea = $('s-valor');
@@ -242,22 +213,11 @@ export function pintarLinea() {
     linea.textContent = `${otra} · ${R.nVentas ? 'inversión neta' : libro ? 'se invirtieron' : 'invertiste'} ${usd(R.inv)}`;
     return;
   }
-  // (Campamento 20) El renglón va en piezas que no se parten por dentro: «valen $X», «· píldora» y «· ya realizaste $Y». El CSS
-  // (`.saldo-d:has(> .sd-v)`) las acomoda en una fila que se envuelve y esconde el «·» de la pieza que empieza un renglón: nada queda
-  // colgando y el monto nunca se separa de su texto. El `textContent` de `#s-valor` es el mismo de siempre.
-  // El histórico puede llegar después de la cotización y cambiar la
-  // gráfica aunque ni un dígito de la ganancia haya cambiado.
-  const clave = [unidadVista(), R.sats, R.valor, R.gan, R.pct, R.nVentas, R.realizada, libro].join('/');
-  const anterior = linea.querySelector('.sd-gan');
-  if (anterior && clave === resumenMostrado) {
-    actualizarMini(anterior, libro);
-    return;
-  }
+  const clave = [unidadVista(), R.sats, R.valor, R.gan, R.pct].join('/');
+  if (linea.querySelector('.sd-gan') && clave === resumenMostrado) return;
   resumenMostrado = clave;
   const pieza = (clase) => { const e = document.createElement('span'); e.className = clase; return e; };
-  const sep = () => { const i = document.createElement('i'); i.className = 'sd-sep'; i.textContent = ' · '; return i; };
-  const v = pieza('sd-v');
-  const b = document.createElement('b');
+  const v = pieza('sd-v'), b = document.createElement('b');
   if (unidadVista() === 'usd') {
     b.textContent = `${entero(R.sats)} sats`; // el saldo grande ya dice cuánto vale: aquí, cuántos sats son
     v.append(b);
@@ -265,49 +225,14 @@ export function pintarLinea() {
     pintarOdometro(b, valorMostrado != null && valorMostrado !== R.valor ? valorMostrado : null, R.valor, usd, { ms: 900 });
     v.append('valen ', b);
   }
-  linea.replaceChildren(v);
   valorMostrado = R.valor;
-  const gan = document.createElement('span');
-  const visible = importeVisible(R.gan);
+  // Tinta neutra (campamento 17): la flechita y el signo dicen si va arriba o abajo; el color es opcional («Tu cuenta»).
+  const gan = pieza('sd-gan'), visible = importeVisible(R.gan);
   gan.dataset.tono = !visible ? '' : visible > 0 ? 'sube' : 'baja';
   dual(gan, usdSigno(visible), usdSignoCorto(visible));
   if (R.pct != null) gan.append(` (${pct(R.pct)})`);
-  // Tinta neutra (campamento 17): la flechita y el signo dicen si va arriba o abajo; el color es opcional («Tu cuenta»).
   if (visible) gan.insertAdjacentHTML('afterbegin', ico(gan.dataset.tono));
-  // La ganancia y su mini línea van juntas en una píldora (`.sd-gan`); en el teléfono bajan a su propia línea (el «·» se esconde).
-  const grupo = pieza('sd-gan');
-  grupo.append(gan);
-  const g = pieza('sd-g');
-  g.append(sep(), grupo);
-  linea.append(g);
-  // Lo realizado solo se enseña si pesa algo: una comisión de red de unos sats (un «gasto») deja −$0.01 y eso en la cabecera solo confunde.
-  // La tarjeta «Ganancia» y el Historial siguen diciendo la cifra exacta.
-  if (R.nVentas && Math.abs(R.realizada) >= 1) {
-    const real = document.createElement('span');
-    real.dataset.tono = R.realizada >= 0 ? 'sube' : 'baja';
-    dual(real, usdSigno(R.realizada), usdSignoCorto(R.realizada));
-    const t = pieza('sd-rt'); // «ya realizaste −$0.01»: el monto va siempre pegado a su texto
-    t.append(libro ? 'ya se realizaron ' : 'ya realizaste ', real);
-    const r = pieza('sd-r');
-    r.append(sep(), t);
-    linea.append(r);
-  }
-  actualizarMini(grupo, libro);
-}
-
-function actualizarMini(grupo, libro) {
-  const anterior = grupo.querySelector('.mini');
-  // Mini línea del valor de tu saldo en los últimos 30 días (solo con histórico; en pantallas muy pequeñas se oculta).
-  if (R.nCompras >= 3 && S.histEstado === 'ok' && S.precio) {
-    const serie = serieValor(R.items, S.historico, precioVigente(), hoyISO()).slice(-30);
-    const mini = miniLinea(serie.map((d) => d.valor), serie.length ? `Valor ${libro ? 'del saldo' : 'de tu saldo'} en los últimos ${serie.length} registros, hasta el ${fechaLarga(serie.at(-1).fecha)}: de ${usd0(serie[0].valor)} a ${usd0(serie.at(-1).valor)}` : '');
-    if (mini) {
-      if (!anterior) grupo.append(mini);
-      else if (!anterior.isEqualNode(mini)) anterior.replaceWith(mini);
-      return;
-    }
-  }
-  anterior?.remove();
+  linea.replaceChildren(v, ' ', gan);
 }
 
 // WebKit puede conservar una precarga fallida tras location.reload().
@@ -400,60 +325,11 @@ function vigilarApertura(app) {
   return marcarFallo;
 }
 
-// La primera cifra puede aparecer antes de que se dibujen las paradas.
-// Solo observar el detalle si se pidió durante ese intervalo.
-function solicitarMeta() {
-  if (archivosPendientes) { ofrecerRecarga(); return; }
-  const tramo = $('tramo');
-  const abrirMeta = () => tramo.dispatchEvent(new Event('libro:abrir-meta'));
-  if (!tramo.hidden) { abrirMeta(); return; }
-  esperarVista('la meta', signal => new Promise(fin => {
-    const observador = new MutationObserver(() => fin());
-    observador.observe(tramo, { attributes:true, attributeFilter:['hidden'] });
-    signal.addEventListener('abort', () => observador.disconnect());
-  }), () => {
-    if (!S.errorCarga && esAdmin() && $('prox').firstElementChild && !tramo.hidden) abrirMeta();
-  });
-}
-
-// 201 · El siguiente tramo cabe en el mismo renglón. El botón se conserva
-// durante las actualizaciones para no perder el foco al cambiar el precio.
-function pintarProx() {
-  const el = $('prox');
-  if (S.rol && vozLibro()) {
-    el.textContent = R.n ? `Lo anota ${quienAnota() ?? 'quien lleva el libro'}` : '';
-    return;
-  }
-  const parada=rutaCercana().paradas[0];
-  const hasta=parada?.m ?? R.etapa, desde=parada?.desde ?? R.etapaPrev;
-  const faltan=hasta-R.sats;
-  if (!esAdmin() || !R.nCompras || !(faltan > 0)) { el.textContent = ''; return; }
-  let boton = el.querySelector('button');
-  if (!boton) {
-    boton = document.createElement('button');
-    boton.type = 'button';
-    boton.setAttribute('aria-controls','t-progreso');
-    boton.addEventListener('click', solicitarMeta);
-    el.replaceChildren(boton);
-  }
-  const txt = `${faltan === 1 ? 'Falta' : 'Faltan'} ${entero(faltan)} ${faltan === 1 ? 'sat' : 'sats'} para ${textoMeta(hasta,false)}`;
-  if (boton.textContent !== txt) boton.textContent = txt;
-  const tramo = (R.sats-desde)/(hasta-desde);
-  boton.style.setProperty('--tramo', String(Math.max(0, Math.min(1, tramo))));
-}
-
-/**
- * Bajo el saldo, en pantallas anchas (el CSS los oculta en las demás): tu costo promedio, tu racha y cuántas compras llevas.
- * Solo datos que ya están en los reportes, para que esa zona del cielo no quede vacía. Desde 3 compras.
- */
-function pintarDatosEscena() {
-  const atajos = $('esc-datos');
-  if (!S.cargado || !(R.nCompras >= 3)) { atajos.hidden = true; return; }
-  $('esc-prom').parentElement.hidden = !(R.promedio > 0);
-  $('esc-prom').textContent = R.promedio > 0 ? usd0(R.promedio) : '';
-  $('esc-racha').textContent = `${entero(R.racha)} ${R.paso === 2 ? (R.racha === 1 ? 'quincena' : 'quincenas') : R.racha === 1 ? 'semana' : 'semanas'}`;
-  $('esc-compras').textContent = entero(R.nCompras);
-  atajos.hidden = false;
+/** A quien solo mira se le dice quién lleva el libro, junto a «Saldo del libro». */
+function pintarAnota() {
+  const el = $('s-anota'), texto = S.rol && vozLibro() && R.n ? `lo anota ${quienAnota() ?? 'quien lleva el libro'}` : '';
+  if (el.textContent !== texto) el.textContent = texto;
+  el.hidden = !texto;
 }
 
 // El resto de la interfaz es la misma página, con las mismas URL versionadas.

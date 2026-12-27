@@ -35,9 +35,9 @@ try {
     pintarSaldo();
     ver('s-saldo-v').click();
     ver('s-saldo-v').click();
-    const cambio=ver('precio-24'),etiqueta=ver('s-unidad');
-    const pulso=()=>[etiqueta.dataset.vivo,ver('s-saldo-ayuda').textContent,cambio.hidden,cambio.textContent];
-    const gan=()=>document.querySelector('.sd-gan span');
+    const meta=ver('precio-meta'),etiqueta=ver('s-unidad');
+    const pulso=()=>[etiqueta.dataset.vivo,ver('s-saldo-ayuda').textContent,meta.hidden,meta.textContent];
+    const gan=()=>document.querySelector('.sd-gan');
     const antiguo=pulso(), cero=[gan().dataset.tono,gan().innerText,gan().querySelectorAll('svg').length];
     Object.assign(S,{viejo:false,errorPrecio:true});
     pintarPrecio();
@@ -46,37 +46,28 @@ try {
     Object.assign(R,{gan:-.02,pct:-.002});
     pintarPrecio();
     pintarSaldo();
-    const hueco=pulso(), centavos=[gan().dataset.tono,gan().innerText];
+    const centavos=[gan().dataset.tono,gan().innerText];
     S.historico=cierres;
     pintarPrecio();
-    const vivo=pulso(), flecha=cambio.firstElementChild;
-    pintarPrecio();
-    const misma=flecha===cambio.firstElementChild;
-    S.precio=79999;
-    pintarPrecio();
-    const plano=cambio.innerText;
+    const vivo=pulso();
     S.errorPrecio=true;
     pintarPrecio();
-    return {antiguo,corte,cero,hueco,centavos,vivo,misma,plano,sinRed:pulso()};
+    return {antiguo,corte,cero,centavos,vivo,sinRed:pulso()};
   });
   for(const [marca,ayuda,oculto,texto] of [resultado.antiguo,resultado.corte,resultado.sinRed]){
     assert.equal(marca,'');
     assert.match(ayuda,/último precio/);
-    assert.ok(oculto && !texto);
+    assert.ok(!oculto && texto,'un precio que no es el de ahora lo dice junto a la cifra');
   }
   assert.equal(resultado.cero[0],'');
   assert.doesNotMatch(resultado.cero[1],/[−+-]/);
   assert.equal(resultado.cero[2],0);
-  assert.ok(resultado.hueco[2],'el cierre de anteayer no sirve para comparar con ayer');
   assert.equal(resultado.centavos[0],'baja');
   assert.match(resultado.centavos[1],/−\$0\.02/);
   assert.doesNotMatch(resultado.centavos[1],/−0\.0%/);
   assert.equal(resultado.vivo[0],'1');
   assert.match(resultado.vivo[1],/en vivo/);
-  assert.equal(resultado.vivo[2],false);
-  assert.match(resultado.vivo[3],/\+0\.6% vs ayer/);
-  assert.ok(resultado.misma);
-  assert.equal(resultado.plano.trim(),'• 0.0% vs ayer');
+  assert.deepEqual(resultado.vivo.slice(2),[true,''],'con el precio de ahora no hace falta decir nada más');
 
   const tapar=p.locator('#s-ocultar');
   await tapar.press('Enter');

@@ -16,7 +16,7 @@ const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequi
 const arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, hay = (k) => { const i = arg.indexOf(k); return i >= 0 && Boolean(arg.splice(i, 1)); };
 const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), VISTAS = hay('--vistas'), VISITA = lee('--visita', ''), DICIEMBRE = hay('--diciembre'), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
 /** Los que se tapan a propósito: se abrazan, bailan pegados, van en fila o llevan a otro en brazos. */
-const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ pupusas: ['panadera'] /* en el teléfono, desde arriba, la tapa el toldo de su puesto */ };
+const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ };
 const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { MOMENTO_MUNDO } from './guiones-mundo.js'; import { PISO } from './pueblo.js';
 globalThis.DE_CORRIDO = true;
 const VISITA = globalThis.VISITA = '${VISITA}', aqui = () => [...a.osos.todos, ...(VISITA ? a.vec.todos.filter((o) => o.obj.position.x > -62 && o.obj.position.z > 90) : [])].filter((o) => o.obj.visible && !LEJOS.has(o.quien));

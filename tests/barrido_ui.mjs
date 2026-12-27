@@ -76,6 +76,13 @@ const medir = () => {
   for (const el of document.querySelectorAll('button, summary, a.f-tx, a.enlace, label.enlace, input[type=checkbox]')) {
     if (!visible(el) || el.closest('dialog:not([open])') || el.closest('.sr')) continue;
     const r = el.getBoundingClientRect();
+    // (697) Una tabla más baja que su zona de toque la alarga con un `::before`, como el letrero del prado: se mide lo que de verdad recibe el dedo, arriba y abajo.
+    const z = getComputedStyle(el, '::before'), alto = z.content !== 'none' && z.position === 'absolute' ? parseFloat(z.height) : 0;
+    if (r.height < 47.5 && r.width >= 47.5 && alto >= 47.5) {
+      const x = r.left + r.width / 2, y = r.top + r.height / 2, llega = (d) => { const q = document.elementFromPoint(x, y + d); return !q || el.contains(q); };
+      // Si ni el centro recibe el toque (cargando, con una hoja abierta, a mitad del paso de una pestaña a otra), vale la zona declarada. Que nada tape el letrero lo mira letrero.mjs.
+      if (!llega(0) || (llega(-23) && llega(23))) continue;
+    }
     if (Math.min(r.width, r.height) < 47.5) out.toque.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''} ${Math.round(r.width)}×${Math.round(r.height)}`);
   }
   return out;
@@ -108,6 +115,7 @@ try {
           await p.waitForTimeout(3000);
           for (const tab of TABS) {
             if (tab) { await p.click(`#pestanas [data-pestana="${tab}"]`); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(600); } // arriba del todo, como en «todo junto»: la mini-cabecera (44 px a propósito) solo sale al bajar
+            if (tab) await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); // con la máquina cargada, la app baja a la pestaña después de haber subido
             const m = await p.evaluate(medir);
             const etiqueta = `${esc} ${w}×${h} ${esquema}${variante}${tab ? ` [${tab}]` : ''}`;
             const problemas = [];

@@ -73,12 +73,15 @@ async function saludo() {
         // El animal de la hora vive en la escena: el saludo puede rozar su caja, pero deja pasar el toque (se comprueba abajo).
         return !caja.contains(e) && !e.closest('.escena') && e.checkVisibility({visibilityProperty:true}) && r.width && r.left<a.right && r.right>a.left && r.top<a.bottom && r.bottom>a.top;
       }).map(e=>e.id||e.textContent.trim());
-      return {toca,arriba:a.top+scrollY,pie:a.bottom,borde:document.getElementById('montana').getBoundingClientRect().bottom,alto:innerHeight,ancho:document.documentElement.scrollWidth-innerWidth,derecha:a.right<=innerWidth,pasa:getComputedStyle(caja).pointerEvents==='none'};
+      const letrero=['m-parada','cotizacion'].filter(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.width && r.left<a.right && r.right>a.left && r.top<a.bottom && r.bottom>a.top;});
+      return {toca,letrero,cielo:caja.hasAttribute('data-en-cielo'),arriba:a.top+scrollY,pie:a.bottom,borde:document.getElementById('montana').getBoundingClientRect().bottom,alto:innerHeight,ancho:document.documentElement.scrollWidth-innerWidth,derecha:a.right<=innerWidth,pasa:getComputedStyle(caja).pointerEvents==='none'};
     });
     const uno=await ver(), donde=width+'×'+height+' '+JSON.stringify(uno);
     assert.deepEqual(uno.toca,[],donde);
     assert.ok(uno.pie<=uno.alto && uno.derecha && uno.pasa && uno.ancho<=0,donde);
-    assert.ok(Math.abs(uno.pie-uno.borde)<40,'cuelga del paisaje · '+donde);
+    // (699) Si ahí está el letrero del prado, sale en el cielo, a la derecha.
+    assert.deepEqual(uno.letrero,[],'no tapa el letrero · '+donde);
+    assert.ok(uno.cielo ? uno.arriba<90 : Math.abs(uno.pie-uno.borde)<40,'cuelga del paisaje, o del cielo · '+donde);
     await foto('434-saludo-'+width+'x'+height);
     await p.evaluate(()=>scrollTo({top:160,behavior:'instant'}));
     const dos=await ver();
@@ -87,9 +90,12 @@ async function saludo() {
     // Un aviso del libro sigue fijo abajo, a la vista, aunque llegue encima del saludo.
     await p.evaluate(`(async()=>{const {avisar}=await (${modulo})('avisar');avisar('Movimiento corregido.',null,true,{ms:20000});})()`);
     assert.equal(await p.evaluate(()=>getComputedStyle(document.getElementById('aviso')).position),'fixed');
+    await p.evaluate(`(async()=>{const {avisar}=await (${modulo})('avisar');avisar('');scrollTo({top:0,behavior:'instant'});avisar('Compra guardada: 5,731 sats.',()=>{},true,{ms:20000,etiqueta:'Deshacer'});})()`);
+    const tres=await ver();
+    assert.deepEqual([tres.letrero,tres.toca],[[],[]],'el aviso de una compra no tapa el letrero ni la barra · '+donde);
     await cerrar();
   }
-  console.log('434 · el saludo del día no tapa ningún botón, de 1100 a 2560 px');
+  console.log('434 · el saludo del día y los avisos no tapan ningún botón ni el letrero, de 1100 a 2560 px');
 }
 
 async function tinta() {

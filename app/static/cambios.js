@@ -22,6 +22,24 @@ export const CAMBIOS = [
     ],
   },
   {
+    id: '2026-12-wp-el-mundo-remendado',
+    items: [
+      'Hay un mapa nuevo: el mundo remendado, cosido con un hilo de luz.',
+      'Se escoge en «Tu cuenta», Apariencia, «Mapa». Cada aparato recuerda el suyo.',
+      'Tiene sus vecinos, sus fiestas y otro camino a la cima.',
+      'Las cuentas y las compras son las mismas en los tres.',
+    ],
+  },
+  {
+    id: '2026-12-wo-la-portada-despejada',
+    items: [
+      'La portada está más despejada: arriba quedan solo tu saldo y lo que vale.',
+      'En el prado hay un letrero con la próxima parada; en la computadora, también con el precio. Se tocan.',
+      'Al tocar el precio se ve cuánto cambió desde ayer. El total de compras está en Movimientos.',
+      'Los números de las banderas salen al pasar por encima o al tocar una.',
+    ],
+  },
+  {
     id: '2026-12-wn-ropa-para-cada-mapa',
     items: [
       'El osito que sube estrena ropa en cada mapa: montañista en el valle y aprendiz de mago en el reino.',

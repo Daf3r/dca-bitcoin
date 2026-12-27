@@ -8,9 +8,10 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static'))
+PROPIOS = 'alfiletero telar relojes gata cierre jardin dedal puntada'  # (692) los que solo tiene el mundo remendado (`orilla-remiendo.json`)
 # nombre: calidad, luz, color y recorte (x0, y0, x1, y1). El recorte de Constancia corre al oso para que la cámara y el lucero no lo tapen.
 FOTOS = {
-    **{f'visita-{l}': (80, 1.1 if l in ('faro', 'nido') else 1, 1, None) for l in 'faro molino embarcadero garzas vado ninfas arco escalinata tren cristal nido cabina'.split()},
+    **{f'visita-{l}': (80, 1.1 if l in ('faro', 'nido') else 1, 1, None) for l in ('faro molino embarcadero garzas vado ninfas arco escalinata tren cristal nido cabina ' + PROPIOS).split()},
     'constancia-dia': (72, 1, 1, (50, 12, 1000, 487)), 'constancia-noche': (72, 1.12, 1.02, (50, 12, 1000, 487)),
     'diario': (74, 1, 1.02, (0, 0, 920, 572)), 'observatorio': (72, 1.16, 1.05, None), 'mercado': (72, 1, 1, None), 'pelicula': (72, 1, 1, None),
     'anotar-dia': (74, 1, 1.02, (40, 0, 1000, 460)), 'anotar-noche': (74, 1.12, 1.02, (40, 0, 1000, 460)),
@@ -128,7 +129,7 @@ for hora in ('dia', 'tarde', 'noche'):
     print('sendero', hora)
 
 # Los lugares del paseo: los del lago salen del valle (`postales.mjs orilla.json`, 518) y los de antes, de su franja (`lugares.mjs`).
-for lugar in 'faro molino embarcadero garzas vado ninfas prado arco escalinata tren cristal nido cabina'.split():
+for lugar in ('faro molino embarcadero garzas vado ninfas prado arco escalinata tren cristal nido cabina ' + PROPIOS).split():
     for hora in (h + x for h in 'amanecer dia atardecer noche'.split() for x in ('', '-navidad')):
         ruta = os.path.join(sys.argv[1], f'foto-lugar-{lugar}-{hora}.png')
         if os.path.exists(ruta):

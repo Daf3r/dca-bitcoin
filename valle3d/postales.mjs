@@ -166,14 +166,14 @@ window.plano = ([an, al]) => {
   return {
     camino: Array.from({ length: Math.ceil(largos.at(-1) / 4) + 1 }, (_, i) => { const { p } = enLargo(i * 4), q = en(p); return [...mil(q), Math.round(((en(p.clone().add(lado))[0] - q[0]) / an) * 1e5) / 100]; }),
     metros: [3, 2, 1].map((c) => Array.from({ length: 61 }, (_, i) => Math.round(enCamino(i / 60, c).s * 10) / 10)),
-    puntos: Object.fromEntries(['c100k', 'c1M', 'cima', 'b100k', 'b1M', 'bcima'].map((k) => [k, mil(v.proyecta(k))])), plaza: caja(v.caja('plaza')), letrero: caja(v.caja('letrero')), osos: v.cajasOsos().map(caja),
+    puntos: Object.fromEntries(['c100k', 'c1M', 'cima', 'b100k', 'b1M', 'bcima'].map((k) => { const q = v.proyecta(k); return [k, [...mil(q), ...q.slice(2)]]; })), plaza: caja(v.caja('plaza')), osos: v.cajasOsos().map(caja),
   };
 };
 window.toma = ({ junto, lugar, brasa, tu, reparto = {}, ...q }) => {
   q.altitud ??= 1; // (656) si no dice cuánto se ha subido, todo: antes heredaba lo de la toma anterior
   if (lugar) {
-    // (667) «Tú» no sale, salvo en las paradas donde hace algo: ahí «t» son los segundos desde que llegó. «tu»: a cuántos metros del centro va, y con qué ropa.
-    const { x } = LUGARES.find((l) => l.id === lugar), { gesto, alPaso } = DE_LA_ORILLA[lugar] ?? {}, mueve = ([a, y, z]) => [a + X0, y, z + Z0];
+    // (667) «Tú» no sale, salvo en las paradas donde hace algo: ahí «t» son los segundos desde que llegó. «tu»: a cuántos metros del centro va, y con qué ropa; con null, tampoco ahí (692).
+    const { x } = LUGARES.find((l) => l.id === lugar), { gesto, alPaso } = tu === null ? {} : DE_LA_ORILLA[lugar] ?? {}, mueve = ([a, y, z]) => [a + X0, y, z + Z0];
     v.orilla.recorre(null);
     v.orilla.tu.en = gesto || alPaso ? x + (tu?.x ?? 0) : -99;
     v.orilla.ponTu(gesto || alPaso ? v.orilla.tu.en : brasa ? x + brasa : -99, tu?.anda ?? 0);

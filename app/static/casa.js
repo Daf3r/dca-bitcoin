@@ -1,9 +1,9 @@
 // La fachada elegida también pinta el primer paisaje si el paseo tarda.
 import { $ } from './estado.js';
-import { MAPA, REINO } from './mapa.js';
+import { MAPA } from './mapa.js';
 
-// La clave es la misma en todos los mapas; en estos dos, el tejado de siempre es azul. (669) Un mapa en obra enseña las fotos del valle: ahí, de barro.
-const AZUL = REINO || (MAPA.id === 'remiendo' && !MAPA.obra);
+// La clave es la misma en todos los mapas; en el reino y en el mundo remendado, el tejado de siempre es azul (669).
+const AZUL = MAPA.id !== 'valle';
 
 export const temas = {
   pared: ['Fachada', { mango: 'Mango', jade: 'Jade', coral: 'Coral', lago: 'Lago' }],

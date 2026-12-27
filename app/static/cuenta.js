@@ -189,11 +189,11 @@ export async function cargarYo() {
   } catch { /* el 401 ya redirige; si falla la red, la app sigue en solo lectura */ }
 }
 /**
- * «Buenas noches, Daf3r»: según la hora de El Salvador (cielo.js). Se renueva cada 5 minutos y al volver a la pestaña.
- * El día de tu cumpleaños, «Feliz cumpleaños» (campamento 15B). (Campamento 23) Un día como hoy en que el libro llegó a un campamento o
- * a una etapa, hace uno o más años, el saludo lo recuerda («Daf3r, hoy hace un año llegaste a 1M sats»): uno por día, el más grande
- * (`lib.talDiaComoHoy`). El cumpleaños gana; el día de la primera compra ya tiene su aviso (`pintarDelDia`). `pintar()` lo llama al
- * llegar las compras con `forzar: false`: así no mide nada en cada repintado del precio si el saludo no cambió.
+ * (695) El saludo solo sale el día que dice algo; tu nombre ya está al lado, en el botón de la cuenta. El día de tu cumpleaños, «Feliz cumpleaños»
+ * (campamento 15B). (Campamento 23) Un día como hoy en que el libro llegó a un campamento o a una etapa, hace uno o más años, lo recuerda («Daf3r, hoy
+ * hace un año llegaste a 1M sats»): uno por día, el más grande (`lib.talDiaComoHoy`). El cumpleaños gana; el día de la primera compra ya tiene su aviso
+ * (`pintarDelDia`). Se mira cada 5 minutos y al volver a la pestaña. `pintar()` lo llama al llegar las compras con `forzar: false`: así no mide nada en
+ * cada repintado del precio si el saludo no cambió.
  */
 let nombreSaludo = '', formasSaludo = [], claveSaludo = '', primeraMedida = 'ResizeObserver' in window;
 export function pintarSaludo(nombre = nombreSaludo, { forzar = true } = {}) {
@@ -204,11 +204,16 @@ export function pintarSaludo(nombre = nombreSaludo, { forzar = true } = {}) {
   const cumple = S.cumple && cumpleHoy([{ nombre, cumple: S.cumple }], dia).length;
   const tal = !cumple && S.cargado && R?.camino ? talDiaComoHoy(R.camino, dia, primeraCompra(S.compras)) : null;
   const formas = cumple ? [textoCumple(nombre)]
-    : tal ? saludoTalDia(tal, nombre, vozLibro()) : [`${cielo.saludo(cielo.hora())}, ${nombre}`];
+    : tal ? saludoTalDia(tal, nombre, vozLibro()) : [];
   const clave = formas.join('|');
   if (!forzar && clave === claveSaludo) return;
   claveSaludo = clave;
   formasSaludo = formas;
+  if (!formas.length) {
+    $('saludo').hidden = true;
+    $('saludo').textContent = '';
+    return;
+  }
   // Antes de la primera medida, el observador de la cabecera ya va a
   // comprobar el encaje. Escribir el saludo no requiere forzar todo el
   // diseño del libro entre la cabecera y el resto de la cuenta.
@@ -235,11 +240,10 @@ function encajarSaludo() {
     const r = s.getBoundingClientRect();
     if (r.height <= lh * 1.5 && s.scrollWidth <= s.clientWidth + 1 && r.bottom <= k.getBoundingClientRect().top + 2) return;
   }
-  const corto = formasSaludo.at(-1) ?? '';
+  const corto = formasSaludo.at(-1);
   if (s.textContent !== corto) s.textContent = corto;
   // En horizontal el saludo cede espacio a la cuenta sin pasar a otra línea.
-  if (s.textContent && (s.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2 ||
-      s.scrollWidth > s.clientWidth + 1)) s.hidden = true;
+  if (s.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2 || s.scrollWidth > s.clientWidth + 1) s.hidden = true;
 }
 // Mostrar u ocultar el saludo cambia la altura de la misma cabecera
 // observada. Dejar el ajuste para el cuadro siguiente evita que WebKit
@@ -248,7 +252,7 @@ let ajusteSaludo = 0;
 if ('ResizeObserver' in window) {
   const espacio = new ResizeObserver(() => {
     primeraMedida = false;
-    if (!formasSaludo.length || ajusteSaludo) return;
+    if (!formasSaludo.length || ajusteSaludo) return; // casi todos los días no hay saludo y no se mide nada
     ajusteSaludo = requestAnimationFrame(() => {
       ajusteSaludo = 0;
       encajarSaludo();

@@ -54,4 +54,4 @@ node tests/rumbo_del_libro.mjs                                  # que lo ya cami
 MUNDO=remiendo node valle3d/postales.mjs lista.json salida/     # con "lugar": "gata" y "t": los segundos desde que llegó
 UNO=1 node valle3d/peso-mundo.mjs remiendo                      # cada lugar, uno por uno
 ```
-**Las fotos de estos lugares** (las del álbum y las de la hoja) aún no existen: hasta el PR D se ve la del prado (`orilla.js: conFoto`).
+**Las fotos de estos lugares** (las del álbum y las de la hoja) llegaron con el [692](692-el-remendado-encendido.md).

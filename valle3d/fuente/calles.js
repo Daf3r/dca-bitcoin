@@ -277,7 +277,7 @@ export function escuela() {
   const X = -5.6, Z = -3.6, D = 4.6, F = Z + D / 2, W = 9.2;
   m.en({ x: X, z: Z }, () => {
     cuerpo(m, W, 4.6, D, 2.5, '#ffe59d', '#c9562f');
-    m.en({ y: 4.58 }, () => tejado(m, W, D, 2.5, { a: 0.5, semi: 7 }));
+    m.en({ y: 4.58 }, () => tejado(m, W, D, 2.5, { a: 0.5, semi: 7, de: 'escuela' }));
   });
   puerta(m, X, F, 1.7, 3.0, TEAL, { enArco: true });
   for (const s of [-1, 1]) balcon(m, v, X + s * 2.95, 2.5, F + 0.02, 1.7, 1.5, CREMA, az);

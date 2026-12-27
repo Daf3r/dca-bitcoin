@@ -2,13 +2,15 @@
 // tocarlo maúlla, y su foto queda en el cuaderno.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { dondeEstaElGato, ESCONDITES, SITIOS } from '../app/static/gato.js';
+import { DE_MAPA, dondeEstaElGato, ESCONDITES, SITIOS } from '../app/static/gato.js';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 // Dos años seguidos: nunca repite el de ayer, y en cada vuelta de catorce días pasa por los catorce.
 const DIA = 864e5, f = (n) => new Date(n * DIA).toISOString().slice(0, 10), d0 = Math.ceil(Date.parse('2026-12-20') / DIA / SITIOS.length) * SITIOS.length;
 for (let v = 0; v < 52; v++) assert.equal(new Set(SITIOS.map((_, i) => dondeEstaElGato(f(d0 + v * SITIOS.length + i)))).size, SITIOS.length);
+// (692) Lo que en otro mapa se dice distinto es de un escondite que existe, y trae las dos cosas.
+for (const suyos of Object.values(DE_MAPA)) for (const [id, s] of Object.entries(suyos)) assert.ok(SITIOS.includes(id) && s.nombre && s.pista, id);
 for (let i = 1; i < 730; i++) assert.notEqual(dondeEstaElGato(f(d0 + i)), dondeEstaElGato(f(d0 + i - 1)), `Repite el ${f(d0 + i)}`);
 
 const srv = await servidor('hoy'), b = await chromium.launch();

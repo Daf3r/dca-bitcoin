@@ -58,6 +58,8 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 
 **Las tarjetas de «Mapa» y las nubes del cambio** (656): `node postales.mjs mapas.json <carpeta>/valle`, lo mismo con `MUNDO=reino` en `<carpeta>/reino` y con `MUNDO=remiendo` en `<carpeta>/remiendo`, `node retratos.mjs nubes.json <carpeta>` y `python3 mapas.py <carpeta>`.
 
+**El letrero de la portada** ([698](../docs/campamentos/698-el-letrero-en-foto.md)): `node letrero-prado.mjs <carpeta>` y `python3 letrero-prado.py <carpeta>`. Su modelo es `fuente/letrero-prado.js` y la piel de cada mapa, `piel-letrero.js`, que comparte con el de la tele.
+
 `utileria.js`, `retrato.js`, `nubarron.js`, `bosque.js`, `cerros.js`, `cumbres.js`, `calles.js`, `galeria.js`, `mostrador.js`, `luna.js`, `reloj.js`, `farolitos-lago.js` y `porton.js` son solo para fotos: no entran en `valle-3d.js`.
 
 ## Revisión de un modelo

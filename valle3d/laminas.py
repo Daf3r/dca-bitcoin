@@ -24,6 +24,9 @@ CORTES = {
     'bosque': [(0, 560, 150), (24, 500, 0, 90), None],
     'carta': [(0, 520, 150), (0, 740, 0), None],
 }
+# (692) En el mundo remendado, el taller empieza justo encima de su bandera: más arriba asoma un pedazo del cinturón.
+if os.environ.get('MUNDO') == 'remiendo':
+    CORTES['campamento'][1] = (150, 760, 0)
 
 
 def sin_sueltos(im):

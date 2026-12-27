@@ -65,7 +65,7 @@ export const porDetras = () => true;
 export const RODEOS = { camisita: [[55, 3], [57.4, 3.2], [59.6, 2.6]], chiquitin: [[59.6, 2.5]], guia: [] };
 
 export const BAJADA = 302;
-export const { ARRIBA, cuestaArriba, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan, dentro: [58.8, -1.8] });
+export const { ARRIBA, cuestaArriba, metroDe, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan, dentro: [58.8, -1.8] });
 export const HOMBROS = { ...VALLE.HOMBROS, guia: [56.4, -0.6, PI], chiquitin: [56.5, 2.85, PI] };
 
 // ── La ronda ── Una vuelta cerrada: del puesto del guardia, por el prado y alrededor de las piedras, a la calle, y por ella de regreso.

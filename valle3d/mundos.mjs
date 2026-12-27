@@ -86,6 +86,6 @@ export const build = (op) => esbuild.build({ target: 'es2022', ...op, plugins: [
 /** (656) Lo que en otro mapa se retrata distinto: `tomas-<mundo>.json`, por el nombre de la toma o por cómo empieza. */
 const suyas = process.env.MUNDO && existsSync(join(aqui, `tomas-${process.env.MUNDO}.json`)) ? Object.entries(JSON.parse(readFileSync(join(aqui, `tomas-${process.env.MUNDO}.json`), 'utf8'))).sort((a, b) => a[0].length - b[0].length) : [];
 /** Una toma, como se retrata en el mapa que diga `MUNDO`. */
-export const alModo = (t) => suyas.filter(([k]) => t.nombre === k || t.nombre?.startsWith(`${k}-`)).reduce((q, [, { reparto, capas, ...f }]) => ({
-  ...q, foto: { ...q.foto, ...f, ...(reparto && { reparto: { ...q.foto.reparto, ...reparto } }), ...(capas && { capas: q.foto.capas.map((c, i) => ({ ...c, ...capas[i] })) }) },
+export const alModo = (t) => suyas.filter(([k]) => t.nombre === k || t.nombre?.startsWith(`${k}-`)).reduce((q, [, { reparto, capas, dia, ...f }]) => ({
+  ...q, dia: { ...q.dia, ...dia }, foto: { ...q.foto, ...f, ...(reparto && { reparto: { ...q.foto.reparto, ...reparto } }), ...(capas && { capas: q.foto.capas.map((c, i) => ({ ...c, ...capas[i] })) }) },
 }), t);

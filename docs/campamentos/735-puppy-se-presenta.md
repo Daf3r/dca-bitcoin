@@ -9,6 +9,10 @@ Su nombre es **Puppy**, y así se le dice en toda la app.
 - **La guía** y **las novedades** llevan su retrato. Una novedad puede escoger quién la cuenta con `oso` (`cambios.js`).
 - **Un retrato por mapa**, con su uniforme de ahí: `oso-puppy.webp`, en `static/`, `static/reino/` y `static/remiendo/`. Se hacen con `node valle3d/retratos.mjs` y `valle3d/fotos.py`, con su toma en `ositos.json`.
 
+**Con el letrero del prado** ([697](697-el-letrero-del-prado.md)): ni en el monitor ni en el teléfono llega a la plaza o a la cumbre. Se miró en los tres mapas.
+
+![La cocina y la cena en la portada de los tres mapas, con el letrero puesto](../pulido-visual/el-peluche/con-el-letrero.webp)
+
 ## La tele y el Modo ambiental
 - **La cena va primero**: mientras dura, la cumbre es el lugar al que más vuelve la cámara del paseo, salvo que haya fiesta en la plaza, y se queda 75 segundos (`director-camara.js`). El cartel dice «La cena en la cumbre».
 - **La cocina** sale en la visita a la plaza, con «Cocina Puppy».

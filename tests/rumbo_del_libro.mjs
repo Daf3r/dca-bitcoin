@@ -374,7 +374,7 @@ console.log('OK · la orilla: 20,000 sats son 3.8 metros, 400,000 pasan tres lug
   assert.equal(new Set(mia.slice(0,6).map(l=>l.clase)).size,6,'Una de cada clase');
   mia.forEach((l,i)=>assert.notEqual(l.clase,mia[(i+1)%12].clase,'Dos seguidas de la misma clase: '+l.nombre));
   assert.ok(mia.every(l=>estaHecho(l.id)));
-  assert.deepEqual(mia.filter(l=>conFoto(l.id)).map(l=>l.id),['faro','molino','embarcadero','garzas','vado','ninfas'],'Sin su foto, la del prado');
+  assert.ok(mia.every(l=>conFoto(l.id)),'(692) Cada una con su foto');
   assert.equal(propios('valle'),undefined);
   // Dos paradas de antes, la etapa de 4 millones ya en este mapa y lo que viene. `orden` y `etapas` son los de siguientes().
   const p=(orden,etapas,m,mas={})=>({orden,etapas,m,desde:m-1,permanente:false,...mas});

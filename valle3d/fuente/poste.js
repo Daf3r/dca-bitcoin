@@ -1,8 +1,5 @@
-// (520) El letrero del prado: un poste de madera con dos flechas hacia el lago y un farolito arriba. Es la puerta de la orilla: el nombre de la parada
-// y lo que falta van al lado, con la letra de la app (#m-parada). También es una pieza de `piezas.webp`, para la portada dibujada.
+// (520) El poste de dos flechas con su farolito, como pieza de `piezas.webp`. En el prado está ahora el letrero de letrero-prado.js (697).
 import * as T from 'three';
-import { brillo, halos } from './camino.js';
-import { mate } from './materiales.js';
 import { Modelo } from './util.js';
 
 const MADO = '#6b3f27', VIDRIO = '#ffd98a', FIERRO = '#2f4450';
@@ -35,13 +32,4 @@ export function formaPoste() {
   for (const [x, z, s, c] of [[-8, 5, 6.4, '#a7a49a'], [6.6, 7, 5, '#8e9096'], [8.6, -2, 4, '#b7b2a4']]) m.esfera(s, c, { x, y: s * 0.42, z, sy: 0.74, n: 9 });
   for (const [x, z, r] of [[-12.6, 9, 0.3], [-3, 11.6, -0.1], [12, 6, -0.35]]) for (const q of [-0.3, 0, 0.32]) m.cil(0, 1.1, 11 - Math.abs(q) * 9, '#6fa04f', { x: x + q * 9, y: 4.6, z, rz: -q - r * 0.3, n: 5 });
   return { obra: m, luz };
-}
-/** Plantado en el valle. `s`: cuántos metros mide cada unidad. */
-export function poste({ x, y, z }, s, giro) {
-  const G = new T.Group(), { obra, luz } = formaPoste(), a = new T.Mesh(obra.geometria(), mate()), b = new T.Mesh(luz.geometria(), brillo({ vertexColors: true }));
-  a.castShadow = a.receiveShadow = true;
-  b.layers.set(1);
-  for (const q of [a, b]) { q.position.set(x, y, z); q.rotation.y = giro; q.scale.setScalar(s); }
-  G.add(a, b, halos([[x, y + 87 * s, z + 6 * s, 44 * s]], '#ffb04a', 0.55));
-  return G;
 }

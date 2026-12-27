@@ -1,6 +1,7 @@
 // (656) Todas las fotos de un mapa, de una vez: `MUNDO=reino node todas.mjs <carpeta> [--de tomas,libro…] [--a-la-vez 2]` saca los PNG de cada lista con su
 // herramienta; el revelado es aparte: `MUNDO=reino python3 todas.py <carpeta>`, que guarda en app/static/<mundo>/ solo lo que de verdad cambia. Se miran una por una.
 import { spawn, spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,7 @@ await mkdir(DE, { recursive: true });
 const TAREAS = {};
 const con = (guion, nombres) => { for (const n of nombres.split(' ')) TAREAS[n] = [guion, join(aqui, `${n}.json`), DE]; };
 con('postales.mjs', 'tomas orilla fondos fauna bosques meses fechas firmas galeria espera fija gato vistas casas casitas porton arranque libro red-tomas');
+if (existsSync(join(aqui, `orilla-${process.env.MUNDO}.json`))) con('postales.mjs', `orilla-${process.env.MUNDO}`); // (692) los lugares que solo tiene ese mapa
 con('retratos.mjs', 'barra bodega bordes caja cartero companeros correo cuartos cumbre farolitos galeria-objetos graficos icono luna marea ositos pesca piezas pinos recuerdos red-piezas red reloj ropas sala sellos stickers taller');
 // (el faro y el molino de hoy están en la orilla, y salen de `orilla.json`: aquí, solo los otros cuatro, o se pisarían)
 const HORAS = 'amanecer,dia,atardecer,noche', DE_ANTES = 'tren,cristal,nido,cabina';
@@ -23,6 +25,7 @@ TAREAS.vivas = ['vivas.mjs', DE];
 TAREAS.medallas = ['medallas.mjs', DE];
 TAREAS.cerros = ['cerros.mjs', DE];
 TAREAS.letrero = ['letrero.mjs', DE]; // el de la tele sin 3D (686)
+TAREAS['letrero-prado'] = ['letrero-prado.mjs', DE]; // el de la portada (698)
 for (const n of ['cumbres', 'pueblo']) TAREAS[n] = async () => { const r = join(DE, `${n}.json`); await writeFile(r, spawnSync('node', [join(aqui, `${n}.mjs`), ...(n === 'pueblo' ? ['tomas'] : [])], { maxBuffer: 1e9 }).stdout); return ['postales.mjs', r, DE]; };
 TAREAS.equipo = async () => { const r = join(DE, 'equipo.json'); await writeFile(r, spawnSync('node', [join(aqui, 'equipo.mjs')], { maxBuffer: 1e9 }).stdout); return ['retratos.mjs', r, DE]; }; // «Tú», vestido de su mapa (691)
 const cola = Object.keys(TAREAS).filter((k) => !solo || solo.includes(k));

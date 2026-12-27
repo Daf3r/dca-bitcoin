@@ -1,7 +1,7 @@
 // (Campamento 442) El panel del precio: al tocar «1 BTC», su camino por periodos, frente a tu costo promedio, y un cambio de dólares a
 // sats. Solo informa. Usa los cierres diarios que el libro ya tiene y el precio en vivo: no pide nada nuevo. Se descarga al abrirlo.
 import { $, R, S, avisoPrecio, vozLibro } from './estado.js';
-import { btc, entero, fechaCorta, fechaLarga, haceCuanto, hora, hoyISO, pct, serieGrafico, sumarDias, usd, usd0 } from './lib.js';
+import { btc, entero, fechaCorta, fechaLarga, haceCuanto, hora, hoyISO, pct, serieGrafico, sumarDias, usd, usd0, variacionDelDia } from './lib.js';
 import { ico } from './iconos.js';
 import { irAPestana } from './pestanas.js';
 
@@ -96,6 +96,12 @@ function cifras() {
   $('dpr-v').textContent = hay ? usd0(S.precio) : '—';
   $('dpr-fuente').textContent = !hay ? 'El precio no ha llegado' : aviso ? `${aviso} · ${hora(S.precioTs)}` : `${S.fuente} · ${haceCuanto(S.precioTs).replaceAll(' ', '\u00a0')}`;
   panel.toggleAttribute('data-vivo', hay && !aviso);
+  // (695) Cuánto cambió desde ayer: antes iba en la portada, junto al precio.
+  const v = hay && !aviso ? variacionDelDia(S.historico, S.precio) : null, tono = !v || Math.abs(v.pct) < 0.05 ? '' : v.pct > 0 ? 'sube' : 'baja', ayer = $('dpr-ayer');
+  ayer.hidden = !v;
+  ayer.dataset.tono = tono;
+  ayer.innerHTML = tono ? ico(tono) : '';
+  if (v) ayer.append(tono ? `${pct(v.pct)} desde ayer` : 'Igual que ayer');
   $('dpr-tu').hidden = !(hay && costo > 0);
   if (hay && costo > 0) {
     const c = (S.precio / costo - 1) * 100;
@@ -114,10 +120,12 @@ export function refrescar() {
 }
 
 function colocar() {
-  // Nace de la etiqueta del precio: su misma esquina, sin salirse de la pantalla (en el teléfono es una hoja y manda el CSS).
-  const r = $('cotizacion').getBoundingClientRect(), ancho = panel.offsetWidth || 432;
-  panel.style.setProperty('--dpr-x', `${Math.round(Math.max(16, Math.min(r.left - 6, document.documentElement.clientWidth - ancho - 16)))}px`);
-  panel.style.setProperty('--dpr-y', `${Math.round(Math.max(12, r.top - 6))}px`);
+  // Nace de la etiqueta del precio: su misma esquina, sin salirse de la pantalla (en el teléfono es una hoja y manda el CSS). La del letrero está abajo (697): si no cabe
+  // hacia abajo, se apoya en el pie de la pantalla y crece hacia arriba, aunque al cambiar de periodo tenga un renglón más.
+  const r = $('cotizacion').getBoundingClientRect(), ancho = panel.offsetWidth || 432, { clientWidth: w, clientHeight: h } = document.documentElement, y = Math.max(12, r.top - 6), cabe = y + panel.offsetHeight + 40 <= h;
+  panel.style.setProperty('--dpr-x', `${Math.round(Math.max(16, Math.min(r.left - 6, w - ancho - 16)))}px`);
+  panel.style.setProperty('--dpr-y', cabe ? `${Math.round(y)}px` : 'auto');
+  panel.style.setProperty('--dpr-b', cabe ? 'auto' : '16px');
 }
 
 export function abrir() {
@@ -125,8 +133,8 @@ export function abrir() {
   if (!dolares.value && !sats.value) { manda = 'usd'; dolares.value = '20'; }
   cifras();
   panel.showModal();
-  colocar();
   dibujar(true); cambiar();
+  colocar();
 }
 
 rangos.addEventListener('click', (e) => {

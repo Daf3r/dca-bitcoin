@@ -1521,7 +1521,10 @@ def _texto_servido(nombre: str, patron: re.Pattern[str] | None, mapa: str = MUND
     clave = (version_de(mapa), nombre)
     if clave not in _TEXTO_CACHE:
         fuente = "styles.css" if nombre in ("inicio.css", "entrada.css") else nombre
-        with open(os.path.join(ESTATICOS, fuente), encoding="utf-8") as f:
+        ruta = os.path.join(ESTATICOS, fuente)
+        if nombre == "foto-camino.js" and os.path.isfile(os.path.join(ESTATICOS, mapa, nombre)):  # (692) por dónde va el camino en la foto de cada mapa
+            ruta = os.path.join(ESTATICOS, mapa, nombre)
+        with open(ruta, encoding="utf-8") as f:
             texto = f.read()
         medidas = os.path.join(ESTATICOS, mapa, "medidas.css")  # (656) lo que en ese mapa mide otra cosa, porque sale de su foto
         if fuente == "styles.css" and os.path.isfile(medidas):

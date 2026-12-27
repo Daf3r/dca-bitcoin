@@ -370,24 +370,15 @@ html[data-tinta="oscura"] .campo-txt.campo-cumbre { stroke: #e3f4e9; fill: #102e
 .marca-ico { width: 1.15em; height: 0.9em; margin-right: 0.4em; vertical-align: -0.05em; fill: none; stroke: var(--cielo-marca, var(--naranja-txt)); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .cima, .saldo, .campo-cumbre { text-shadow: 0 0 10px var(--cielo-sombra, transparent); }
 .marca b { font-weight: 650; color: var(--cielo-marca, var(--naranja-txt)); }
-.cotizacion { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: end; column-gap: 6px; line-height: 1.25; text-align: right;
-  padding: 6px 10px 7px; margin: -6px -10px 0 0; border-radius: 14px; background: color-mix(in srgb, var(--c0) 46%, transparent); }
-.cotizacion > .cot-24, .cotizacion > .cot-meta { grid-column: 1 / -1; justify-self: end; }
-@media (min-width: 360px) { .cot-meta { white-space: nowrap; } } /* en 320 px la línea se parte: si no, la píldora empuja el saludo sobre «Tu saldo» */
-/* En el teléfono la píldora no pasa de 10 rem: la marca y tu nombre caben siempre en su línea (si no, el saludo bajaría sobre «Tu saldo»). */
-@media (max-width: 699px) { .cotizacion { max-width: 10rem; } }
-/* En 320 px el precio va en su columna estrecha de siempre (una cosa por línea) para no empujar la marca ni el saludo. */
-@media (max-width: 399px) { .cotizacion { grid-template-columns: auto; justify-items: end; padding: 4px 8px 5px; margin: -4px -8px 0 0; } }
-@media (max-width: 359px) { .cotizacion { padding: 0; margin: 0; background: none; } }
-/* (Campamento 20) En < 360 px la fuente («Coinbase») queda solo para los lectores de pantalla y la hora va sola: la cotización ocupa un
-   renglón menos y no baja hasta el renglón del saldo (con 1,000 BTC, «sats» chocaba con «ahora»). El texto es el mismo. */
-@media (max-width: 359px) { .cot-sep { display: none; } .cot-fuente { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-.cot-k { font-size: 0.75rem; color: var(--cielo-txt2); white-space: nowrap; }
-.cot-v { font: 600 1.25rem var(--sans); letter-spacing: -0.01em; }
-.cot-meta { font-size: 0.75rem; color: var(--cielo-txt2); }
-.cot-24 { font-size: 0.75rem; font-weight: 600; color: var(--cielo-txt2); white-space: nowrap; }
-html[data-ganancia="color"] .cot-24[data-tono="sube"] { color: var(--cielo-sube, var(--sube)); }
-html[data-ganancia="color"] .cot-24[data-tono="baja"] { color: var(--cielo-baja, var(--baja)); }
+/* (695) El precio, sin tarjeta: la moneda y la cifra, en la tinta del cielo. De quién es, hace cuánto llegó y cuánto cambió desde ayer se leen al
+   tocarlo (precio.js). Su segundo renglón sale solo si el precio no es el de ahora. */
+.cotizacion { position: relative; flex: none; align-self: flex-start; display: grid; grid-template-columns: 1fr auto auto; align-items: center; column-gap: 6px; min-height: var(--toque); line-height: 1.2; }
+.cot-moneda { --pz: 20px; width: 20px; height: 20px; justify-self: end; }
+.cot-k { font-size: 0.875rem; color: var(--cielo-txt2); white-space: nowrap; }
+.cot-v { grid-column: 3; font: 720 1.0625rem/1.2 var(--sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cot-meta { grid-column: 1 / -1; justify-self: end; max-width: 9.5rem; margin-top: -10px; font-size: 0.75rem; color: var(--cielo-txt2); text-align: right; text-wrap: balance; overflow-wrap: anywhere; }
+.cotizacion[data-estado="cargando"] .cot-v { min-width: 3.77em; }
+@media (max-width: 699px) { .cotizacion { grid-template-columns: 1fr auto; } .cot-k { display: none; } .cot-v { grid-column: 2; } .cot-meta { max-width: 7rem; } }
 /* Cifras secundarias con forma corta (cifras.js): en teléfonos de menos de 360 px se ve la corta. */
 .c-c { display: none; }
 .nw, .c-l, .c-c { white-space: nowrap; } /* una cifra pegada a su unidad (cifras.js: pegado, pegarHtml; campamento 20) */
@@ -396,7 +387,6 @@ html[data-ganancia="color"] .cot-24[data-tono="baja"] { color: var(--cielo-baja,
 .saldo-v em[data-vivo="1"]::before { content: ""; display: inline-block; width: 0.32em; height: 0.32em; margin-right: 0.3em; border-radius: 50%; background: var(--cielo-sube, var(--sube)); vertical-align: 0.12em; }
 html[data-efectos="todos"] .saldo-v em[data-vivo="1"]::before { animation: latido 2.4s ease-in-out infinite; }
 @keyframes latido { 50% { opacity: 0.3; } }
-.cotizacion[data-estado="viejo"] .cot-meta, .cotizacion[data-estado="error"] .cot-meta { color: var(--cielo-baja, var(--baja)); } /* el rojo de la tinta del cielo: se lee sobre cualquier hora */
 
 /* La caja del saldo se coloca con left/right y nunca con un relleno que crezca con la ventana:
    así su ancho útil no puede llegar a 0 (era la causa del saldo invisible con zoom pequeño). */
@@ -408,16 +398,17 @@ html[data-efectos="todos"] .saldo-v em[data-vivo="1"]::before { animation: latid
   --u-tam: clamp(1.3rem, 5vw, 2.1rem); /* el tamaño de la unidad («sats», «BTC», «USD»): la cifra le deja sitio en su renglón */
 }
 /* En escritorio la montaña pasa por detrás del encabezado. El espacio
-   libre a la derecha de los importes y la próxima compra deja tocar
-   las banderas. Cada control conserva su propia superficie. */
+   libre a la derecha de los importes deja tocar las banderas. Cada
+   control conserva su propia superficie. */
 @media (min-width:700px) {
   header.cima, .saldo { pointer-events:none; }
   header.cima > * { pointer-events:auto; }
-  .saldo :is(button, a, [role="button"]), .saldo-cab > *, .saldo-d > *, .saldo .esc-datos { pointer-events:auto; }
-  .saldo .prox { width:fit-content; pointer-events:auto; }
+  .saldo :is(button, [role="button"]), .saldo-cab > *, .saldo-d > * { pointer-events:auto; }
+  .saldo-v { width: fit-content; } /* (695) solo la cifra recibe el toque: a lo ancho le tapaba una bandera a la foto del reino */
 }
 .saldo-k { font: 400 1rem var(--serif); color: var(--cielo-txt2); }
 .saldo-cab { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.saldo-anota { font-size: 0.875rem; color: var(--cielo-txt2); }
 /* «Número bonito» (idea 41): una etiqueta discreta junto a «Tu saldo» y, con efectos, un brillo dorado breve en la cifra. */
 .bonito { padding: 1px 9px 2px; border-radius: 999px; font: 600 0.75rem var(--serif); color: var(--cielo-txt); background: color-mix(in srgb, var(--c0) 46%, transparent); border: 1px solid color-mix(in srgb, #e8b04a 75%, transparent); }
 @keyframes bonito-brillo { 0% { text-shadow: 0 0 0 transparent; } 30% { text-shadow: 0 0 22px #e8b04a, 0 0 6px #ffe2a0; } 100% { text-shadow: 0 0 0 transparent; } }
@@ -455,47 +446,30 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .saldo[data-bonito]
 /* Indicador del precio frente a tu costo promedio: la marca de arriba es tu costo; el punto, el precio de hoy. Neutro: es información. */
 /* Cada etiqueta lleva su marca de la barra: la raya es el costo y el punto, el precio de hoy. */
 .saldo-v em { font: italic 400 var(--u-tam, 1.3rem) var(--serif); color: var(--cielo-txt2); white-space: nowrap; }
-.saldo-d { margin-top: 8px; font-size: 1.0625rem; color: var(--cielo-txt2); }
-/* Última compra y cuánto falta para la próxima (solo admin). La altura se reserva siempre para que nada se mueva al aparecer. */
-.esc-datos { display: none; }
-html[data-tv] .esc-datos { display: none !important; }
-.prox { min-height: 1.35rem; margin-top: 2px; font-size: 0.875rem; line-height: 1.35rem; color: var(--cielo-txt2); }
+.saldo-d { margin-top: 8px; font-size: 1rem; color: var(--cielo-txt2); }
 .mini { display: inline-block; width: 58px; height: 18px; margin-left: 8px; vertical-align: -3px; overflow: visible; }
 .mini polyline { fill: none; stroke: var(--cielo-txt2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .mini circle { fill: var(--naranja); }
-@media (max-width: 359px) { .mini { display: none; } }
 .curiosas { display: grid; gap: 10px; margin-top: 10px; }
 .curiosas li { color: var(--txt2); }
 .curiosas b { font: 400 1.5rem/1.1 var(--serif); color: var(--txt); margin-right: 2px; white-space: nowrap; }
 .rep-curiosas { background: var(--s1); align-self: start; }
 .saldo-d b, .saldo-d span { white-space: nowrap; }
-/* (Rediseño Fable) La ganancia con su mini línea: una píldora del color del cielo, como la cotización. En el teléfono va en su
-   propia línea bajo «valen $…» (antes la mini línea quedaba sola, huérfana, en un renglón). */
-.sd-sep { font-style: normal; }
-.sd-gan { display: inline-flex; align-items: center; gap: 2px; padding: 1px 10px 1px 9px; border-radius: 999px; background: color-mix(in srgb, var(--cielo-sombra, transparent) 62%, transparent); vertical-align: baseline; } /* el velo es del color contrario a la tinta: sube el contraste de la cifra, nunca lo baja */
-.sd-gan .mini { margin-left: 6px; vertical-align: 0; }
+.saldo-d:has(> .sd-v) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.sd-v b { font-size: 1.375em; font-weight: 720; letter-spacing: -0.025em; }
+.sd-gan { font-variant-numeric: tabular-nums; }
 @media (max-width: 699px) {
-  /* El renglón de la ganancia tiene su sitio desde antes de que llegue el precio: si el precio tarda más que las compras, la
-     montaña ya se dibujó midiendo dónde acaba el saldo (`techo`) y, al aparecer la píldora, la cumbre quedaba bajo el texto. */
-  html:not([data-tv]) .saldo-d { min-height: calc(3em + 11px); }
-  .sd-gan { margin: 5px 0 0; padding-block: 3px; }
+  /* El renglón de lo que vale tiene su sitio desde antes de que llegue el precio: si el precio tarda más que las compras, la
+     montaña ya se dibujó midiendo dónde acaba el saldo (`techo`) y, al aparecer, la cumbre quedaba bajo el texto. */
+  html:not([data-tv]) .saldo-d { min-height: 2em; }
 }
-/* (Campamento 20) El renglón bajo el saldo va en piezas (pintar.js: pintarLinea): «valen $X», «· píldora» y «· ya realizaste $Y», en una
-   fila que se envuelve. Ninguna pieza se parte por dentro (el monto va siempre pegado a su texto) y la que empieza un renglón pierde su «·»:
-   cae en una franja de la izquierda que se recorta (margen negativo + `clip-path`, sin medir nada en JS). En el teléfono la píldora baja a su
-   renglón y «ya realizaste» se queda a su lado si cabe; si no, baja entera al siguiente. */
-.saldo-d:has(> .sd-v) { --sd-s: 1.1em; display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 4px; margin-left: calc(-1 * var(--sd-s)); clip-path: inset(-3em -3em -3em calc(var(--sd-s) - 0.35em)); }
-.saldo-d > .sd-v { margin-left: var(--sd-s); white-space: nowrap; }
-.saldo-d > :is(.sd-g, .sd-r) { display: inline-flex; align-items: baseline; white-space: nowrap; }
-.saldo-d .sd-sep { flex: none; width: var(--sd-s); text-align: center; }
-@media (max-width: 699px) { .saldo-d > .sd-v { flex: 0 0 calc(100% - var(--sd-s)); } }
 .saldo-d b { color: var(--cielo-txt); font-weight: 650; }
 .saldo-d [data-tono] { color: var(--cielo-txt); } /* tinta del cielo, plena: el signo y la flecha dicen si sube o baja */
 html[data-ganancia="color"] .saldo-d [data-tono="sube"] { color: var(--cielo-sube, var(--sube)); }
 html[data-ganancia="color"] .saldo-d [data-tono="baja"] { color: var(--cielo-baja, var(--baja)); }
 .saldo-d [data-tono] > .ico { width: 0.62em; height: 0.62em; margin-right: 0.32em; vertical-align: 0.06em; opacity: 0.8; }
-/* Saludo según la hora, en una línea bajo la marca: discreto, no compite con la cifra. Su altura se reserva siempre para que no mueva nada al aparecer. */
-.saludo { flex-basis: 100%; min-height: 1.25rem; margin-top: -8px; font-size: 0.8125rem; line-height: 1.25rem; color: var(--cielo-txt2); }
+/* El saludo del día que dice algo (tu cumpleaños, «un día como hoy»), en una línea bajo la marca. (695) */
+.saludo { flex-basis: 100%; margin-top: -8px; font-size: 0.8125rem; line-height: 1.25rem; color: var(--cielo-txt2); }
 
 /* ------------------------------------------------------------- cuerpo */
 .col-principal, .col-lateral { display: contents; }
@@ -982,7 +956,6 @@ html[data-cielo=noche] .cs-nubes { opacity:.14; }
   top:calc(-1 * var(--tarjeta-relleno) - 2.1rem); bottom:0;
   mask-image:linear-gradient(90deg,transparent 0%,#0001 20%,#000 55%);
 }
-#salto-volver ~ .const-cab #const-mirador { top:calc(-2.1rem - var(--tarjeta-relleno) - var(--toque) - 14px); }
 #const-mirador svg { display:block; width:100%; height:100%; overflow:visible; }
 html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) #const-mirador { --cs-cielo:#8375a2; --cs-bruma:#ffba84; }
 html[data-cielo="noche"] #const-mirador { --cs-cielo:#293c6a; --cs-bruma:#877ba5; }
@@ -1553,7 +1526,6 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] 
   .saldo { --u-tam: 1.25rem; }
   .cifra-grande { font-size: clamp(1.25rem, min(max(2.25rem, 94cqi / (var(--n, 7) * 0.575)), var(--cg-cabe)), 4.4rem); }
   .saldo-d { margin-top: 4px; font-size: 0.9375rem; }
-  .prox { font-size: 0.8125rem; }
 }
 
 /* ------------------------------------------------------------------ tablet */
@@ -1579,7 +1551,6 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] 
   .saldo { --u-tam: 1.25rem; }
   .cifra-grande { font-size: clamp(1.25rem, min(max(2.25rem, 40cqi / (var(--n, 7) * 0.575)), var(--cg-cabe)), 4.6rem); }
   .saldo-d { margin-top: 4px; font-size: 0.9375rem; }
-  .prox { font-size: 0.8125rem; }
   .anotar { left: max(24px, env(safe-area-inset-left)); translate: none; bottom: max(14px, env(safe-area-inset-bottom)); min-height: var(--toque); padding: 0 24px; }
   .cuerpo { padding-inline: max(24px, env(safe-area-inset-left)); }
 }
@@ -1594,7 +1565,11 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] 
   .saldo { left:max(24px,env(safe-area-inset-left)); right:auto; width:min(46%,22rem); min-width:0; }
   .saldo-k { font-size:.875rem; }
   .saldo-d { margin-top:4px; font-size:.9375rem; }
-  .prox { font-size:.8125rem; }
+  .escena > .cima { padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right)); } /* (695) la marca, sobre el saldo */
+}
+/* (695) En una tableta acostada la montaña queda al lado: el saldo se queda en su columna y no le va encima a la cumbre. */
+@media (min-width: 700px) and (max-width: 1099px) and (min-height: 521px) and (min-aspect-ratio: 107/100) {
+  .saldo { right: auto; width: calc(50vw - 82px); }
 }
 /* -------------------------------------------------------------- escritorio */
 @media (min-width: 1100px) {
@@ -1604,7 +1579,6 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] 
   html:not([data-tv]) .saldo-d { max-width: calc(50vw - max(48px, 50vw - var(--medio-ancho)) - 116px); }
   /* La cifra y su «sats», igual: en el reino, de 1100 a 1799 px, tapaban la bandera de la torre. */
   @media (max-width: 1799px) { html[data-mapa="reino"]:not([data-tv]) .saldo { width: calc(50vw - max(48px, 50vw - var(--medio-ancho)) - 72px); } }
-  @media (max-width: 1239px) { html[data-mapa="reino"] .saldo #esc-datos button { padding-inline: 9px; } }
   /* Deja sitio a «sats» en la misma línea sin invadir la montaña. */
   .cifra-grande { font-size: clamp(1.25rem, min(max(2.25rem, 80cqi / (var(--n, 7) * 0.575)), var(--cg-cabe)), 8rem); }
   .cima { padding-inline: max(48px, calc(50vw - var(--medio-ancho))); }
@@ -1618,6 +1592,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] 
   .anotar { position: sticky; top: 16px; left: auto; bottom: auto; translate: none; justify-self: start; z-index: 2; }
   .aviso { left: auto; right: 32px; transform: none; bottom: var(--aviso-abajo, 32px); } /* (69) `--aviso-abajo`: por encima de la barra si está abajo (avisar.js) */
   #aviso[data-efemeride] { position: absolute; top: var(--aviso-arriba, 32px); bottom: auto; } /* 434 · en el borde del paisaje */
+  #aviso[data-en-cielo] { max-width: 330px; } /* (699) en dos renglones, para no llegar a la bandera de la cumbre */
 }
 
 /* ------------------------------------------------------------ celebración en la montaña */
@@ -2316,29 +2291,48 @@ html[data-efectos="todos"] .campo.alcanzado:nth-of-type(2n) .humo { animation-de
 @keyframes planta { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } to { transform: scale(1); opacity: 1; } }
 html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transform-origin: 50% 100%; animation: planta calc(var(--t-gesto) * 0.9375) 0.8s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
 /* Zonas de toque de las banderas (fuera del SVG, que es una imagen) y su tarjeta. */
-/* (520) El letrero del prado: el nombre de la próxima parada y lo que falta, junto a su poste. Lleva a la orilla (orilla-viva.js). En la portada
-   dibujada el poste es una pieza; con el valle en 3D está plantado en el prado y aquí queda su hueco. */
-#m-parada {
-  position:absolute; display:flex; align-items:center; justify-content:flex-end; gap:2px; min-width:48px; padding:0; border:0; border-radius:12px;
-  background:none; color:#fff8e8; text-align:right; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent;
+/* (697) El letrero del prado: las letras de sus tablas, que se tocan. La de la parada lleva a la orilla (orilla-viva.js); la del precio, solo en el monitor, es la misma etiqueta de
+   la cabecera. Dónde van, cuánto miden y el tamaño de la letra (`--lt-…`) lo pone letrero.js; la madera es del valle en 3D o, donde no lo hay, de su foto. */
+#m-parada, html:not([data-tv]) .cotizacion[data-tabla] {
+  position:absolute; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:8px; background:none; box-shadow:none;
+  color:#fff3dc; text-shadow:0 1px 2px #1b0d05cc, 0 0 5px #1b0d0580; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent;
 }
-#m-parada[hidden] { display:none; }
-#m-parada span { display:grid; gap:2px; max-width:7.6rem; text-shadow:0 0 2px #10202c, 0 1px 3px #10202c, 0 0 12px #10202cb3; }
-#m-parada b { font:700 1.0625rem/1.08 var(--serif); text-wrap:balance; }
-#m-parada small { font:680 .9375rem/1.1 var(--sans); font-variant-numeric:tabular-nums; color:#ffe2ab; white-space:nowrap; }
-#m-parada .pz { --pz:auto; width:auto; height:100%; }
-#m-parada[data-corto] span { display:none; }
-/* En vertical, con el valle en 3D: las letras al pie del poste, sobre el zacate. Si el nombre no cabe junto a «Anotar», sobresale por la izquierda. */
-#m-parada[data-al-pie] { align-items:flex-end; justify-content:flex-end; min-height:48px; text-align:center; }
-#m-parada[data-al-pie] span { flex:none; gap:1px; width:max-content; max-width:none; pointer-events:none; }
-#m-parada[data-al-pie] b { font-size:min(.9375rem, 17px); line-height:1.05; }
-#m-parada[data-al-pie] small { font-size:min(.8125rem, 15px); line-height:1.05; }
-html:is([data-tresd], [data-fija]) #m-parada[data-al-pie] .pz { position:absolute; }
-@media(min-width:700px) { #m-parada[data-al-pie] b { font-size:1.125rem; } #m-parada[data-al-pie] small { font-size:.9375rem; } }
-#m-parada:focus-visible { outline:3px solid #fff1c5; outline-offset:2px; box-shadow:0 0 0 6px #102932; }
-@media(hover:hover) { #m-parada:hover b { text-decoration:underline 2px #ffb95d; text-underline-offset:4px; } }
-@media(min-width:1345px) { #m-parada span { max-width:9rem; } #m-parada b { font-size:1.25rem; } #m-parada small { font-size:1.0625rem; } }
-html[data-tv] #m-parada { display:none; }
+/* (698) Donde no hay 3D, y mientras llega, el letrero son sus fotos: el pie, el poste, las tablas y el farolito, de una sola lámina (letrero.js: arma). Al llegar el valle queda debajo el suyo, en el mismo sitio. */
+#letrero { display:none; position:absolute; width:0; height:0; pointer-events:none; }
+#letrero i { position:absolute; background:url("/letrero-prado-dia.webp") no-repeat; }
+#letrero i[hidden] { display:none; }
+html[data-cielo="atardecer"] #letrero i { background-image:url("/letrero-prado-tarde.webp"); }
+html[data-cielo="noche"] #letrero i { background-image:url("/letrero-prado-noche.webp"); }
+html[data-cielo="noche"] #letrero::before { content:""; position:absolute; z-index:1; left:var(--fx); top:var(--fy); width:calc(var(--fr) * 2); height:calc(var(--fr) * 2); margin:calc(var(--fr) * -1) 0 0 calc(var(--fr) * -1); background:radial-gradient(circle closest-side, #ffb04a94, #ff9a3a33 52%, #ff9a3a00); }
+html[data-tresd] #letrero { opacity:0; }
+html[data-tv] #letrero { display:none !important; }
+#m-parada { gap:calc(var(--lt-n) * .5); }
+#m-parada[hidden], html[data-tv] #m-parada { display:none; }
+#m-parada span { display:grid; gap:1px; width:max-content; max-width:var(--lt-a); padding-top:.06em; text-align:center; pointer-events:none; }
+#m-parada b { font:700 var(--lt-n)/1.1 var(--serif); text-wrap:balance; }
+#m-parada small { font:640 var(--lt-s)/1.15 var(--sans); font-variant-numeric:tabular-nums; color:#ffe2ab; white-space:nowrap; }
+@media (max-width:359px) { #m-parada span { gap:0; padding-top:0; } #m-parada b { line-height:1; } #m-parada small { line-height:1.08; } } /* con un nombre de dos renglones, la tabla no llega a los pies de la plaza */
+#m-parada::before { content:""; position:absolute; inset:50% 0 auto; height:max(100%, var(--toque)); transform:translateY(-50%); } /* la zona de toque, aunque la tabla sea más baja */
+@media (min-width:1260px) and (min-height:560px) {
+  html[data-pestanas] #m-parada::after { content:""; flex:none; width:calc(var(--lt-n) * .4); height:calc(var(--lt-n) * .4); margin-right:calc(var(--lt-n) * .1); border:solid #ffd27a; border-width:2px 2px 0 0; transform:rotate(45deg); transition:transform .18s ease-out; }
+}
+html:not([data-tv]) .cotizacion[data-tabla] { display:grid; grid-template-columns:auto auto; place-content:center; gap:0 calc(var(--lt-p) * .35); min-height:0; padding:0 calc(var(--lt-p) * .75); }
+.cotizacion[data-tabla] .cot-k { display:none; }
+.cotizacion[data-tabla] .cot-moneda { --pz:calc(var(--lt-p) * 1.1); width:calc(var(--lt-p) * 1.1); height:calc(var(--lt-p) * 1.1); }
+.cotizacion[data-tabla] .cot-v { grid-column:2; justify-self:start; font:720 var(--lt-p)/1.1 var(--sans); }
+.cotizacion[data-tabla] .cot-meta { justify-self:center; max-width:var(--lt-m); margin:0 0 4px; color:#ffe2ab; line-height:1.15; text-align:center; }
+.cotizacion[data-tabla] .cot-v svg { color:#fff3dc; }
+#m-parada:focus-visible, .cotizacion[data-tabla] .cot-abrir:focus-visible { outline:3px solid #fff1c5; outline-offset:2px; box-shadow:0 0 0 6px #102932; }
+@media(hover:hover) {
+  #m-parada:hover b, html:not([data-tv]) .cotizacion[data-tabla]:hover .cot-v { text-decoration:underline 2px #ffb95d; text-underline-offset:4px; }
+  html:not([data-efectos="ninguno"]) #m-parada:hover::after { transform:translateX(3px) rotate(45deg); }
+}
+html:not([data-efectos="ninguno"]) :is(#m-parada, .cotizacion[data-tabla]) { transition:opacity .18s ease-out; }
+/* En el mundo remendado, a lo ancho, el precio de arriba cae sobre el otro mundo, que es de noche a toda hora. */
+@media (min-aspect-ratio:107/100) { html[data-mundo="remiendo"][data-tresd]:not([data-tv]) .cotizacion:not([data-tabla]) :is(.cot-k, .cot-v, .cot-meta) { color:#fff3dc; text-shadow:0 1px 2px #061126d9, 0 0 7px #061126b3; } }
+html:not([data-efectos="ninguno"]) #letrero { transition:opacity .35s ease-out; }
+:is(#m-parada, .cotizacion[data-tabla])[data-lejos] { opacity:0; pointer-events:none; }
+html[data-contraste="alto"] :is(#m-parada, .cotizacion[data-tabla]) :is(b, small, .cot-meta) { color:#fff; text-shadow:0 0 3px #000, 0 1px 3px #000, 0 0 8px #000; }
 .m-banderas { position: absolute; inset: 0; pointer-events: none; }
 .m-bandera { position: absolute; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 .m-bandera:focus-visible { outline: 3px solid var(--naranja); outline-offset: 0; }
@@ -2450,7 +2444,6 @@ html[data-acento="oro"][data-tinta="oscura"] .marca-ico { stroke: #7a5600; }
 .ico { width: 1.05em; height: 1.05em; flex: none; vertical-align: -0.17em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .f-sats .ico { width: 0.9em; height: 0.9em; margin-right: 2px; opacity: 0.75; }
 .f-extra .ico { width: 0.85em; height: 0.85em; margin-right: 1px; vertical-align: -0.1em; }
-.cot-24 .ico, #precio-24 .ico { width: 0.7em; height: 0.7em; vertical-align: -0.02em; }
 .f-copiar, .f-nota-b { display: inline-flex; align-items: center; gap: 5px; }
 
 /* Color y avatar por persona: 36 tonos (salen del nombre) con luminosidad baja, para que la inicial blanca llegue a 4.5:1. */
@@ -2541,7 +2534,7 @@ html[data-tv] { overflow: hidden; font-size: 130%; --tv-lado: 16px; --tv-base: m
 html[data-tv] body { overflow: hidden; }
 /* Los dos SVG de tamaño cero alimentan los iconos y la luz de toda la escena. */
 html[data-tv] body > :not(.escena):not(dialog):not(script):not(link):not(style):not(.sprite):not(#m-tintas) { display: none !important; }
-html[data-tv] :is(#cuenta-btn, #saludo, #prox, .m-banderas, #aviso, .recarga) { display: none !important; }
+html[data-tv] :is(#cuenta-btn, #saludo, .m-banderas, #aviso, .recarga) { display: none !important; }
 html[data-tv] .escena { height: 100vh; height: 100svh; min-height: 0; max-height: none; }
 
 html[data-tv] .tv-salir { position: fixed; z-index: 14; bottom: var(--tv-base); right: max(var(--tv-lado), env(safe-area-inset-right)); display: block; min-height: var(--toque); padding: 0 20px; border: 1.5px solid var(--s3); border-radius: 999px; background: var(--s1); color: var(--txt); font: 600 0.875rem var(--sans); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
@@ -6865,17 +6858,8 @@ html[data-cielo="noche"] .gan-atras { background-image:url("foto-marea-atras-noc
 .marca-ico { stroke-width: 2.2; }
 .cifra-grande { font-weight: 560; letter-spacing: -0.046em; }
 .saldo-k { font-weight: 650; }
-.cotizacion {
-  background: color-mix(in srgb, var(--s1) 86%, transparent);
-  box-shadow: inset 0 0 0 1px var(--filo), 0 5px 18px -10px #082b38aa;
-  text-shadow: none; color: var(--txt);
-}
-.cot-k, .cot-meta, .cot-24 { color: var(--txt2); }
-html[data-ganancia="color"] .cot-24[data-tono="sube"] { color: var(--sube); }
-html[data-ganancia="color"] .cot-24[data-tono="baja"] { color: var(--baja); }
 @media (min-width: 1100px) {
   .cima .marca { font-size: 1.55rem; }
-  .cotizacion { padding: 10px 16px; border-radius: 18px; }
 }
 html[data-pestanas]:not([data-tv]) .pestanas {
   --pe-activa: #23525a; --pe-filo: #9fdbcf36;
@@ -7003,12 +6987,6 @@ html[data-efectos="todos"]:not([data-cielo="noche"], [data-fiesta-hito]) .v-espi
 }
 @media (min-width: 1100px) and (max-width: 1240px) {
   html:not([data-tv]) .cifra-grande { font-size: min(9vw, var(--cg-cabe)); }
-}
-@media (max-width: 399px) {
-  .cotizacion { align-self: flex-start; }
-}
-@media (max-width: 359px) {
-  .cotizacion { margin-right: -10px; padding: 4px 6px; }
 }
 @media (min-width: 1100px) {
   html[data-tinta="clara"] body:not(.pag-login) .escena::before {
@@ -8947,7 +8925,7 @@ html[data-tv] #m-pueblo { display: none; }
 html[data-mundo="reino"] [data-teja="barro"] { --pu-teja: #5a80b4; }
 html[data-mundo="reino"] [data-teja="cafe"] { --pu-teja: #8a5a3c; }
 html[data-mundo="reino"] [data-teja="pino"] { --pu-teja: #2f6e48; }
-html[data-mundo="remiendo"]:not([data-obra]) [data-teja="barro"] { --pu-teja: #3d62b4; }
+html[data-mundo="remiendo"] [data-teja="barro"] { --pu-teja: #3d62b4; }
 #montana[data-pared] .v-hogar { fill: color-mix(in oklab, var(--pu-pared) var(--v-luz), var(--monte)); }
 #montana[data-teja] .v-hogar-cubierta { fill: color-mix(in oklab, var(--pu-teja) var(--v-luz), var(--monte)); }
 /* 231 · La visita ocurre en primer plano. El SVG de la montaña conserva
@@ -9550,30 +9528,11 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 /* 218 · El cielo sigue siendo el fondo del saldo. La cotización y los
    indicadores comparten el acabado de la bitácora, con una sola superficie
    por grupo. En la tele se conserva el encuadre a distancia. */
-.cot-moneda { display:none; }
-html:not([data-tv]) .cotizacion {
-  align-self:flex-start; align-items:center; margin-top:-4px; padding:7px 10px;
-  flex:none; width:max-content;
-  border-radius:16px; column-gap:5px;
-  background:linear-gradient(125deg,#17414aef,#0a2634f7); color:#fff9e9;
-  box-shadow:inset 0 0 0 1px #ffefc529,0 5px 15px -8px #0c304090;
-}
 /* Mientras llega el libro, reservar una línea de odómetro. La unidad real
    depende de las preferencias y de si hay precio para mostrar dólares. */
 html:not([data-tv]) .saldo-v[inert] .cifra-grande { --a:3.25; }
 html:not([data-tv]) .sk-grande { height:.63em; margin-block:.16em; }
 html:not([data-tv]) .saldo-v em:empty { display:none; }
-html:not([data-tv]) .cotizacion[data-estado=cargando] .cot-v { min-width:3.5em; }
-html:not([data-tv]) .cot-moneda { display:block; height:17px; width:17px; align-self:center; }
-html:not([data-tv]) .cot-k { color:#ffe3a6; font-weight:650; }
-html:not([data-tv]) .cot-meta { color:#c5dce0; }
-/* 425 · La cotización conserva el fondo marino tanto en el valle como en TV. */
-html .cotizacion .cot-24 { color:#f4fbf9; }
-html[data-ganancia=color] .cotizacion .cot-24[data-tono=sube] { color:#94ebc1; }
-html[data-ganancia=color] .cotizacion .cot-24[data-tono=baja] { color:#ffb49e; }
-html:not([data-tv]) .cotizacion:is([data-estado=error],[data-estado=viejo]) .cot-meta { color:#ffdb93; white-space:normal; text-wrap:balance; }
-html:not([data-tv]) .cot-v { font-weight:720; letter-spacing:-.035em; }
-html:not([data-tv]) .cot-v .ico { color:#ffdb93; }
 html:not([data-tv]) .cima-izq { min-width:0; }
 /* Si la cuenta baja a la segunda fila, aprovechar el espacio libre
    alrededor de la marca. El nombre conserva su propio botón completo
@@ -9608,24 +9567,10 @@ html:not([data-tv]) .saldo-v em[data-vivo="1"]::before { margin-right:0; }
 }
 @media (max-width:359px) {
   html:not([data-tv]) .saldo-v { --u-tam:.82rem; }
-  html:not([data-tv]) .cotizacion { margin-right:-8px; }
   html:not([data-tv]) .cima-izq .marca { font-size:min(.99rem,4.75vw); }
-  /* Hacer sitio al aniversario en su renglón, sin encoger la letra
-     ni los botones de la cuenta y de privacidad. */
   html[data-letra="muy-grande"]:not([data-tv]) .escena .cima {
     padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right)); gap:5px;
   }
-  html[data-letra="muy-grande"]:not([data-tv]) .cotizacion { margin-right:-8px; padding-inline:6px; }
-}
-html:not([data-tv]) .sd-v b { letter-spacing:-.025em; font-size:1.14em; font-weight:720; }
-html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cielo-txt) 14%,transparent); }
-@media (min-width:400px) {
-  html:not([data-tv]) .cotizacion { grid-template-columns:auto auto auto; }
-}
-@media (max-width:399px) {
-  html:not([data-tv]) .cotizacion { grid-template-columns:1fr auto; justify-items:end; padding:5px 8px; }
-  html:not([data-tv]) .cot-v { grid-column:1/-1; }
-  html:not([data-tv]) .cot-moneda { width:14px; height:14px; }
 }
 @media (max-width:699px) {
   html[data-letra]:not([data-tv]) .cima-izq { row-gap:0; }
@@ -9634,27 +9579,15 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
   html:not([data-tv]) .cima-izq .marca:has(+ .cuenta-btn:not([hidden])) { line-height:1; }
   html:not([data-tv]) .cifra-grande { font-size:min(19vw,var(--cg-cabe)); }
   html:not([data-tv]) .cima { gap:7px; }
-  html:not([data-tv]) .cot-v { font-size:1.14rem; }
-  html:not([data-tv]) .cotizacion { margin-right:-6px; max-width:9rem; }
-  html:not([data-tv]) .cotizacion:is([data-estado=viejo],[data-estado=error]) { max-width:min(8.1rem,47vw); }
-  html:not([data-tv]) .cot-meta { overflow-wrap:anywhere; }
-  html:not([data-tv]) .cot-24 { white-space:normal; text-wrap:balance; }
 }
 /* El saldo no debe ocupar la repisa de los osos en teléfonos bajos.
-   Reservar los dos renglones del valor antes de que llegue el precio. */
+   El renglón del valor ya reserva su sitio antes de que llegue el precio. */
 @media (max-height:680px) and (max-width:699px) {
   html:not([data-tv]) .cima-izq { row-gap:0; }
   html:not([data-tv]) .saldo-v { padding-top:3px; }
   html:not([data-tv]) .cifra-grande { font-size:min(17.8vw, 4.2rem, var(--cg-cabe)); }
-  html:not([data-tv]) .saldo-d { min-height:4em; line-height:1.35; row-gap:4px; }
-  html:not([data-tv]) .sd-gan { margin-top:2px; padding-block:2px; }
-  html:not([data-tv]) .prox button { vertical-align:top; }
 }
-/* En vertical muy corto el cambio de valor acompaña a la cifra si
-   caben juntos. Con importes largos baja entero a su renglón. */
 @media (max-height:600px) and (max-width:420px) and (orientation:portrait) {
-  html:not([data-tv]) .saldo-d { min-height:1.9em; }
-  html:not([data-tv]) .saldo-d > .sd-v { flex-basis:auto; }
 }
 /* En horizontal la barra comparte la columna del saldo. Reservar el ancho
    completo de la unidad, incluidos el borde y la flecha, aun con letra grande. */
@@ -9664,10 +9597,8 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
     --cg-cabe:calc((100cqi - var(--u-tam) * (var(--u-em,3.4) + 1.7) - 12px) / (var(--a,4.4) * 1.085));
     font-size:min(14vh, max(2.25rem, 40cqi / (var(--n,7) * .575)), var(--cg-cabe));
   }
-  html:not([data-tv]) .saldo-d { min-height:0; line-height:1.22; row-gap:3px; --sd-s:.85em; font-size:.875rem; }
-  html:not([data-tv]) .saldo-d > .sd-v { flex-basis:auto; }
-  html:not([data-tv]) .sd-gan { margin-top:0; padding:2px 6px; }
-  html:not([data-tv]) .sd-gan .mini { width:clamp(30px,6vw,48px); }
+  html:not([data-tv]) .saldo-d { min-height:0; font-size:.875rem; }
+  .sd-v b { font-size:1.286em; }
 }
 @media (max-height:460px) and (max-width:1099px) and (min-aspect-ratio:3/2) {
   /* Al girar, la cabecera debe caber incluso en el primer cuadro, antes
@@ -9678,63 +9609,23 @@ html:not([data-tv]) .sd-gan { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(-
   html:not([data-tv]) #saludo {
     flex:1 1 0; margin-top:0;
   }
-  /* La cotización deja libre el mástil. Con letra grande se puede
-     seguir bajando hasta los adoquines. */
   html:not([data-tv]) .escena .cima { padding-top:4px; align-items:flex-start; }
-  html:not([data-tv]) .cotizacion { grid-template-columns:auto auto auto; font-size:.72rem; margin-top:4px; padding:3px 8px; line-height:1.12; max-width:11rem; }
   html:not([data-tv]) .saldo { top:calc(var(--toque) + 10px); }
-  html:not([data-tv]) .cot-v { font-size:1.02rem; }
   html[data-pestanas]:not([data-tv]) .escena { min-height:min(65vw,17rem); }
   html:not([data-tv]) .saldo-cab { width:max-content; max-width:calc(100vw - 212px); align-items:center; }
   html:not([data-tv]) .saldo-v { padding-top:7px; }
-  html:not([data-tv]) .saldo-d { row-gap:1px; margin-top:2px; }
-  html:not([data-tv]) .saldo .prox { margin-top:3px; }
-}
-/* Aprovechar el cielo a la izquierda del oso para mantener juntos el
-   valor y la ganancia. Los importes más largos siguen pudiendo bajar. */
-@container paisaje (max-height:374px) and (min-aspect-ratio:3/2) {
-  html:not([data-tv]) .saldo-d:has(.sd-v) { width:min(calc(100% + var(--sd-s) + 5.5em),calc(58vw + var(--sd-s))); }
-}
-@container paisaje (max-width:619px) and (max-height:374px) and (min-aspect-ratio:3/2) {
-  html:not([data-tv]) .saldo-d:has(.sd-v) { --sd-s:.72em; }
-  html:not([data-tv]) .sd-gan { padding-inline:4px; }
-  html:not([data-tv]) .sd-gan .mini { width:26px; margin-left:3px; }
+  html:not([data-tv]) .saldo-d { margin-top:2px; }
 }
 @container paisaje (max-height:310px) and (min-aspect-ratio:3/2) {
   html:not([data-tv]) .saldo-v { padding-top:3px; }
-  html:not([data-tv]) .sd-gan { padding-block:0; }
 }
 @media (min-width:1100px) {
-  html:not([data-tv]) .escena .cima { justify-content:flex-start; align-items:flex-start; }
+  html:not([data-tv]) .escena .cima { align-items:flex-start; }
   html:not([data-tv]) .cima-izq { flex:0 0 max(15rem,clamp(280px,27vw,350px)); }
-  html:not([data-tv]) .cotizacion { margin:0; column-gap:8px; padding:8px 15px 9px 12px; }
-  html:not([data-tv]) .cot-moneda { height:34px; width:34px; grid-row:1/4; margin-right:1px; }
-  html:not([data-tv]) .cotizacion :is(.cot-24,.cot-meta) { grid-column:2/-1; }
-  html:not([data-tv]) .cot-v { font-size:1.36rem; }
   html:not([data-tv]) .cifra-grande { font-size:min(7.35vw,6.55rem,var(--cg-cabe)); }
   html:not([data-tv]) .saldo-v { padding-top:6px; }
-  html:not([data-tv]) .sd-v b { font-size:1.24em; }
-  html:not([data-tv]) .sd-gan { padding:3px 11px; }
-  html:not([data-tv]) .saldo-d { margin-top:6px; }
-  html:not([data-tv]) .saldo .prox { margin-top:9px; }
-  #esc-datos:not([hidden]) {
-    display:flex; flex-wrap:wrap; width:fit-content; max-width:100%; padding:5px; gap:0;
-    margin-top:22px; background:linear-gradient(118deg,#133944ef,#092532f5);
-    border-radius:20px; box-shadow:inset 0 0 0 1px #e2feff42,0 8px 19px -12px #062c39b3;
-  }
-  /* El título y el importe viven en el mismo botón, también para el foco y el toque. */
-  #esc-datos button {
-    display:flex; flex-direction:column; gap:3px; text-align:left; text-shadow:none;
-    position:relative; flex:auto; max-width:100%; min-height:var(--toque);
-    padding:10px clamp(14px,1.7vw,26px); border:0; border-radius:16px; background:none; cursor:pointer;
-  }
-  #esc-datos button:not([hidden]) ~ button::before { content:""; position:absolute; left:0; inset-block:11px; width:1px; background:#c0d6db45; }
-  .esc-nombre { display:flex; gap:6px; align-items:center; font-size:.84rem; color:#d1e5e7; }
-  .esc-valor { color:#fff9e8; font:700 1.25rem/1.25 var(--sans); letter-spacing:-.025em; }
-  .esc-nombre svg { width:17px; height:17px; flex:none; fill:none; stroke:#ffbc66; stroke-linejoin:round; stroke-linecap:round; stroke-width:1.9; }
-  #esc-datos button:focus-visible { outline:2px solid #ffca79; outline-offset:-1px; }
-  #esc-datos button:is(:hover,:focus-visible) { background:#97dad41e; }
-  #esc-datos button:active { background:#97dad438; }
+  html:not([data-tv]) .saldo-d { margin-top:12px; font-size:clamp(1.25rem,1.12vw,1.8rem); }
+  .sd-v b { font-size:1.5em; }
 }
 /* @fin-apertura */
 
@@ -10566,6 +10457,8 @@ html[data-contraste="alto"] :is(#t-ruta,#t-recibo) { border-color: currentColor;
 
 /* 122 · Cambiar de mes sin abrir el panel avanzado. */
 .compras > .sec-cab { align-items: center; margin-bottom:10px; }
+/* (696) Cuántas compras van, junto al título: antes salía en la portada. */
+.l-cuantas { margin-right: auto; font-size: 0.9375rem; color: var(--txt2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .compras .csv { align-items: center; flex-wrap: wrap; gap: 6px 16px; }
 /* En WebKit, contener el texto nativo de «Todos los meses» dentro del botón «Mes». */
 #l-periodo {
@@ -10640,7 +10533,14 @@ html[data-contraste="alto"] :is(#t-ruta,#t-recibo) { border-color: currentColor;
 @media (max-width:699px) {
   #t-compras { --medida-insignia:34px; }
   .compras > .sec-cab { column-gap:8px; margin-bottom:8px; }
+  /* (696) En el teléfono no caben en un renglón el título, el total y «Mes»: el total va debajo del título. */
+  .compras > .sec-cab:has(.l-cuantas:not([hidden])) {
+    display:grid; grid-template-columns:auto 1fr; row-gap:0; margin-bottom:6px;
+    & .l-cuantas { grid-area:2 / 1; margin:-5px 0 0 42px; font-size:.8125rem; line-height:1.2; }
+    & .csv { grid-area:1 / 2 / span 2; justify-self:end; }
+  }
 }
+@media (max-width:379px) { html[data-letra] .compras > .sec-cab:has(.l-cuantas:not([hidden])) { display:flex; } }
 @container movimientos (max-width:42rem) {
   #lista .mes-cab summary { padding:7px 76px 7px 25px; display:grid; justify-content:start; row-gap:2px; min-height:60px; }
   #lista .mes-cab h3 small { line-height:1.2; }
@@ -11778,62 +11678,19 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
   #hoja .hoja-bot { padding-top: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 }
 
-/* 201, 202 y 207 · Dos entradas al libro desde el paisaje y el calendario. */
 /* @apertura */
-.prox button {
-  position:relative; font:inherit; font-weight:650; color:var(--cielo-txt); background:none; border:0;
-  text-align:start; margin:0; padding:0 1.1em 0 0; border-radius:5px; cursor:pointer; max-width:100%;
-}
-.prox button {
-  /* El área táctil crece fuera del renglón, incluso si la meta ocupa dos líneas. */
-  --aire-meta:max(5px, (var(--toque) - 1lh) / 2);
-  display:inline-flex; align-items:center; vertical-align:top; gap:8px; text-wrap:balance;
-  min-height:var(--toque); padding-block:var(--aire-meta); margin-block:calc(-1 * var(--aire-meta));
-}
-@media (max-width:359px) { .prox button { font-size:.91em; } }
-/* 433 · Al girar, la cifra puede caer sobre la sierra y la siguiente
-   meta sobre los pinos. Mantener el área táctil completa, con el fondo
-   solo en el interior. Los 8 px extra dejan el aro en el eje del saldo. */
+/* 433 · Al girar, lo que vale puede caer sobre la sierra: lleva el halo de su cielo. Un aviso entero (el libro vacío), su placa. */
 @container paisaje (max-height:520px) and (min-aspect-ratio:3/2) {
-  html:not([data-tv]) .saldo {
-    --fondo-meta:linear-gradient(165deg,#123846ef,#082133d6);
-    --halo-valor:#09223bd9;
+  html:not([data-tv]) .saldo { --halo-valor:#09223bd9; }
+  html[data-tinta=oscura]:not([data-tv]) .saldo { --halo-valor:#fff7dec9; }
+  html:not([data-tv]) .saldo-d { text-shadow:0 0 1.5px var(--halo-valor),0 0 5px var(--halo-valor),0 0 10px var(--halo-valor); }
+  html:not([data-tv]) .saldo-d:not(:empty):not(:has(> *)) {
+    width:fit-content; max-width:100%; margin-left:-8px; padding:3px 8px; border-radius:6px;
+    background:linear-gradient(165deg,#123846ef,#082133d6); color:var(--cielo-txt); text-shadow:none; overflow-wrap:anywhere;
   }
-  html[data-tinta=oscura]:not([data-tv]) .saldo {
-    --fondo-meta:linear-gradient(165deg,#fffadcfa,#ffedd1d4);
-    --halo-valor:#fff7dec9;
-  }
-  html:not([data-tv]) .saldo .prox { line-height:1.16; }
-  html:not([data-tv]) .saldo .prox button {
-    width:max-content; max-width:calc(100% + 8px);
-    /* No sumar a la altura que guía la vía todo el margen de toque. */
-    margin:-2px 0 calc(-1 * var(--aire-meta)) -8px; padding:0 1.6em 0 8px;
-    border-block:4px solid transparent; border-block-end-width:10px; border-radius:19px / 50%;
-    background:var(--fondo-meta) padding-box; text-shadow:none;
-  }
-  html:not([data-tv]) .saldo .prox button::after { right:.65em; }
-  html:not([data-tv]) .saldo-d .sd-v {
-    text-shadow:0 0 1.5px var(--halo-valor),0 0 5px var(--halo-valor),0 0 10px var(--halo-valor);
-  }
-  /* Avisos de texto y nombre de quien lleva el libro, sin acción. */
-  html:not([data-tv]) .saldo :is(.prox,.saldo-d):not(:empty):not(:has(> *)) {
-    width:fit-content; max-width:100%; margin-left:-8px; padding:3px 8px;
-    border-radius:6px; background:var(--fondo-meta); color:var(--cielo-txt);
-    text-shadow:none; overflow-wrap:anywhere;
-  }
+  html[data-tinta=oscura]:not([data-tv]) .saldo-d:not(:empty):not(:has(> *)) { background:linear-gradient(165deg,#fffadcfa,#ffedd1d4); }
 }
-.prox button::after { content:""; width:.45em; height:.45em; position:absolute; right:.25em; top:calc(50% - .35em); border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
-.prox button::before {
-  content:""; flex:none; width:1.12em; height:1.12em; border-radius:50%;
-  background:conic-gradient(var(--cielo-marca,var(--naranja)) calc(var(--tramo,0)*1turn),color-mix(in srgb,var(--cielo-txt) 21%,transparent) 0);
-  mask:radial-gradient(closest-side,transparent 57%,#000 61%);
-}
-.prox button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 /* @fin-apertura */
-#salto-volver { margin-bottom:10px; font-size:.92rem; border-color:var(--s3); padding-inline:14px 18px; }
-#salto-volver svg { flex:none; color:var(--naranja-txt); }
-.rep-const #salto-volver { position:relative; z-index:1; max-width:calc(100% - 84px); }
-#salto-volver, #periodo-volver { align-self:start; min-height:var(--toque); justify-self:start; text-align:left; }
 .anio dl div:has(button) { position:relative; background:var(--s2); padding-right:22px; }
 .anio button[data-periodo] { display:block; font:inherit; padding:0; color:var(--txt); border:none; background:none; text-align:left; cursor:pointer; }
 .anio button[data-periodo]::before { content:""; position:absolute; inset:0; border-radius:10px; }
@@ -11842,7 +11699,6 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 .anio button[data-periodo]:focus-visible::before { outline:2px solid var(--naranja-txt); outline-offset:1px; }
 @media(hover:hover) {
   .anio button[data-periodo]:hover::before { background:color-mix(in srgb,var(--naranja) 10%,transparent); }
-  .prox button:hover { text-decoration:underline; text-underline-offset:3px; }
 }
 
 /* 208 · Dos mitades y cuatro luces. Las capas terminan con la fiesta. */
@@ -12890,55 +12746,19 @@ html[data-tinta="clara"]:not([data-tv],[data-contraste="alto"]) .escena[aria-lab
     background: radial-gradient(ellipse 57% 61% at 8% 14%,#051b34b0,#001b346b 48%,transparent 86%);
   }
 }
-html:not([data-tv]) .cotizacion {
-  position: relative;
-  background: radial-gradient(ellipse at top left,#1e6665a8,transparent 75%),linear-gradient(145deg,#0d3946fa,#061e2dfc);
-  box-shadow: inset 0 1px 0 #d7fffcb3, inset 0 0 0 1px #82e1d892,
-    inset 0 -7px 14px -11px #2cdfceae, 0 6px 11px -6px #00142391;
-}
-html:not([data-tv]) .cotizacion:is([data-estado=viejo],[data-estado=error]) {
-  box-shadow: inset 0 0 0 1px #ffcb78c9, inset 0 -6px 16px -13px #ffc56a,0 6px 11px -6px #00142391;
-}
-html:not([data-tv]) .cot-k { color:#ffcf76; font-weight:735; }
-html:not([data-tv]) .cot-v { font-variant-numeric: tabular-nums; }
-html:not([data-tv]) .cot-meta { color:#d2eae8; }
 html:not([data-tv]) .saldo-v em {
   border-color: color-mix(in srgb,currentColor 49%,transparent);
   background: color-mix(in srgb,var(--c0) 60%,transparent);
   box-shadow: inset 0 1px 0 #fff2,0 3px 8px -6px #081525af;
 }
-html:not([data-tv]) .sd-gan {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--cielo-txt) 28%,transparent),0 3px 9px -7px #0815259c;
-}
 html[data-tinta=clara]:not([data-tv]) .cifra-grande {
   color: #fff4d9; text-shadow: 0 2px 0 #29142d59,0 3px 12px #160f2b6e;
 }
-html[data-tinta=clara]:not([data-tv]) .sd-gan { background-color:#140f27a6; }
-html[data-tinta=oscura]:not([data-tv]) .sd-gan { background-color:#fff8df8c; }
 html[data-tinta=clara]:not([data-tv]) .saldo-v em { background-color:#13192f83; }
 html[data-tinta=oscura]:not([data-tv]) .saldo-v em { background-color:#fff7da87; }
-html:not([data-tv]) .prox button::before { box-shadow:0 0 0 2px #ffffff29,0 1px 4px #07102263; }
-@media (min-width: 1100px) {
-  #esc-datos:not([hidden]) {
-    background: radial-gradient(ellipse at top left,#206461bd,transparent 79%),linear-gradient(145deg,#0b3944f2,#062636fa);
-    box-shadow: inset 0 0 0 1px #88e0d576,inset 0 1px 0 #dcfff66e,0 9px 19px -12px #081e30;
-  }
-  #esc-datos button:not([hidden]) ~ button::before {
-    background:linear-gradient(transparent,#8cd4d1aa 22% 78%,transparent);
-  }
-  .esc-nombre svg { stroke:#ffd07a; }
-}
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-tv],[data-ligero],[data-discreto]) .cotizacion[data-estado=vivo] .cot-moneda {
-    animation: cot-acunar .8s var(--t-sale) both;
-  }
   html[data-efectos=todos]:not([data-tv]) .saldo-v em { transition: transform .18s ease, background-color .25s ease; }
   html[data-efectos=todos]:not([data-tv]) .saldo-v:active em { transform: scale(.93); }
-}
-@keyframes cot-acunar {
-  0% { transform: rotate(-32deg) scale(.84); }
-  68% { transform: rotate(8deg) scale(1.04); }
-  100% { transform: none; }
 }
 /* @fin-apertura */
 
@@ -14063,7 +13883,7 @@ html[data-tresd] :is(#montana, #m-laguna) * { animation-play-state: paused !impo
 html[data-tresd] #m-agua, html[data-tresd] #m-fauna > *, html[data-tresd] #m-fauna::after { display: none; }
 .v3-rotulos { pointer-events: none; overflow: hidden; }
 /* (648) Llegan fundiéndose con el valle, y también al volver de un viaje: antes aparecían de golpe sobre la foto. */
-html:not([data-efectos="ninguno"]) .v3-rotulos, html[data-tresd]:not([data-efectos="ninguno"]) #m-parada { animation: v3-asoma 0.9s ease-out backwards; }
+html:not([data-efectos="ninguno"]) .v3-rotulos { animation: v3-asoma 0.9s ease-out backwards; }
 @keyframes v3-asoma { from { opacity: 0; } }
 .v3-rotulos > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .v3-rotulos b { font: 700 1.125rem/1 var(--serif); color: #fff8e8; text-shadow: var(--v3-filo); }
@@ -14071,6 +13891,9 @@ html:not([data-efectos="ninguno"]) .v3-rotulos, html[data-tresd]:not([data-efect
 .v3-rotulos .v3-etapa { font-size: 0.9375rem; }
 .v3-rotulos .v3-tu { padding: 0.34em 0.68em; border-radius: 99px; background: var(--naranja); color: #1d1308; font: 700 0.9375rem/1 var(--sans); text-shadow: none; box-shadow: 0 0 0 2px #fff4dc, 0 4px 12px rgb(16 24 44 / 0.35); }
 .v3-rotulos .v3-tu, .v3-rotulos .v3-cima { z-index: 1; }
+/* (695) A la vista quedan «Tú» y la meta de la cumbre. Las otras alturas salen todas juntas al pasar por una bandera, llegar a ella con el teclado o tocarla. */
+html:not([data-tv]) .escena:not(:has(> .m-banderas > .m-bandera:is(:hover, :focus-visible, [aria-expanded="true"]))) :is(.v3-rotulos > b:not(.v3-cima, .v3-tu), #m-etiquetas > .campo-txt:not(.campo-cumbre)) { opacity: 0; visibility: hidden; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .escena :is(.v3-rotulos > b, #m-etiquetas > .campo-txt) { transition: opacity 0.22s, visibility 0.22s; }
 /* Con la montaña chica (teléfono angosto o acostado), los rótulos también. */
 @media (max-width: 359px), (max-height: 459px) {
   .v3-rotulos b { font-size: 0.9375rem; }
@@ -14078,8 +13901,6 @@ html:not([data-efectos="ninguno"]) .v3-rotulos, html[data-tresd]:not([data-efect
   .v3-rotulos .v3-etapa { font-size: 0.8125rem; }
   .v3-rotulos .v3-tu { padding: 0.24em 0.55em; font-size: 0.8125rem; }
 }
-html[data-tresd] #m-parada .pz { width: 46px; background: none; }
-@media (min-width: 1100px) { html[data-tresd] #m-parada .pz { width: 54px; } }
 .v3-dice { padding: 0.5em 0.85em; border-radius: 14px; background: #fff8e8; color: #22181c; font: 650 0.9375rem/1.2 var(--sans); box-shadow: 0 6px 18px rgb(16 24 44 / 0.3); opacity: 0; transition: opacity 0.2s; }
 .v3-dice[data-ver] { opacity: 1; }
 /* (732) El cachorrito es bajito: su nombre va más arriba, para no taparle la cara. */
@@ -14239,12 +14060,12 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
     box-shadow: inset 0 1.5px 0 #ffe3a6c9, inset 0 0 0 1px #ffd48a45;
   }
 }
-/* 499 · Mientras el valle en 3D llega, su foto a la hora que es y con el mismo encuadre (valle3d/espera.json). El dibujo no se enseña. */
+/* 499 · Mientras el valle en 3D llega, su foto a la hora que es y con el mismo encuadre (valle3d/espera.json): el ancho empieza donde lo empieza la cámara, en 1.07 (montar.js). El dibujo no se enseña. */
 html[data-espera3d] :is(#montana, .pt-llega, [data-fija] .pe-montana), html[data-espera3d] #montana:empty { background: #63b9c4 url("foto-espera-alta-dia.webp") 50% 50% / cover no-repeat; }
 html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-alta-alba.webp"); background-color: #e7b483; }
 html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-alta-tarde.webp"); background-color: #8d4b77; }
 html[data-espera3d][data-cielo="noche"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-alta-noche.webp"); background-color: #1b2a58; }
-@media (min-aspect-ratio: 1/1) {
+@media (min-aspect-ratio: 107/100) {
   html[data-espera3d] :is(#montana, .pt-llega, [data-fija] .pe-montana), html[data-espera3d] #montana:empty { background-image: url("foto-espera-dia.webp"); }
   html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-alba.webp"); }
   html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-tarde.webp"); }
@@ -14255,21 +14076,21 @@ html[data-espera3d][data-seca] :is(#montana, .pt-llega, [data-fija] .pe-montana)
 html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-alta-alba.webp"); }
 html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-alta-tarde.webp"); }
 html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-alta-noche.webp"); }
-@media (min-aspect-ratio: 1/1) {
+@media (min-aspect-ratio: 107/100) {
   html[data-espera3d][data-seca] :is(#montana, .pt-llega, [data-fija] .pe-montana), html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-dia.webp"); }
   html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-alba.webp"); }
   html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-tarde.webp"); }
   html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega, [data-fija] .pe-montana) { background-image: url("foto-espera-seca-noche.webp"); }
 }
 html[data-espera3d] #montana:empty::before, html[data-espera3d] #montana:empty::after { content: none; }
-html[data-espera3d]:not([data-tresd]) :is(#montana > *, #m-fauna, #m-laguna, #m-agua, #am-prado), html[data-espera3d]:not([data-tresd], [data-fija]) :is(.m-bandera, #m-parada, #m-pueblo) { visibility: hidden; }
+html[data-espera3d]:not([data-tresd]) :is(#montana > *, #m-fauna, #m-laguna, #m-agua, #am-prado), html[data-espera3d]:not([data-tresd], [data-fija]) :is(.m-bandera, #m-pueblo) { visibility: hidden; }
 /* 656 · Donde no hay 3D, el reino es su foto (foto-fija.js): encima van el camino encendido hasta «Tú», él mismo, las cifras y los botones. */
 .ff-luz, .ff-yo { position: absolute; pointer-events: none; }
 .ff-luz { background: url("foto-fija-alta-dia.webp") 0 0 / 100% 100% no-repeat; }
 html[data-cielo="amanecer"] .ff-luz { background-image: url("foto-fija-alta-alba.webp"); }
 html[data-cielo="atardecer"] .ff-luz { background-image: url("foto-fija-alta-tarde.webp"); }
 html[data-cielo="noche"] .ff-luz { background-image: url("foto-fija-alta-noche.webp"); }
-@media (min-aspect-ratio: 1/1) {
+@media (min-aspect-ratio: 107/100) {
   .ff-luz { background-image: url("foto-fija-dia.webp"); }
   html[data-cielo="amanecer"] .ff-luz { background-image: url("foto-fija-alba.webp"); }
   html[data-cielo="atardecer"] .ff-luz { background-image: url("foto-fija-tarde.webp"); }
@@ -14446,10 +14267,10 @@ html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: 
 .dc-op-tema [aria-pressed="true"] span { background: var(--txt); color: var(--fondo); }
 .dc-op-tema [aria-pressed="true"] i { outline: 3px solid var(--txt); outline-offset: 2px; }
 .d-cuenta .dc-op-tema button:focus-visible { outline-offset: 5px; }
-/* (656) El mapa: dos tarjetas por renglón, con su nombre entero. */
-.dc-op-mapa > div { grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr)); align-items: start; }
+/* (656, 692) El mapa: tres tarjetas por renglón desde 360 px, y dos en lo más angosto o con letra muy grande; cada una, con su nombre entero. */
+.dc-op-mapa > div { grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr)); align-items: start; }
 .dc-op-mapa i { background-position: 50% 40%; }
-.dc-op-mapa button span { max-width: 100%; border-radius: 14px; text-align: center; text-wrap: balance; }
+.dc-op-mapa button span { max-width: 100%; padding-inline: 6px; border-radius: 14px; text-align: center; text-wrap: balance; }
 html:not([data-efectos="ninguno"]) .dc-op-mapa i { transition: transform var(--m-medio) var(--m-llega); }
 @media (hover: hover) { html:not([data-efectos="ninguno"]) .dc-op-mapa button:not([aria-pressed="true"]):hover i { transform: translateY(-3px); } }
 /* Con letra muy grande, las cuatro opciones van de dos en dos (ninguna cae sola) y las dos píldoras del pie siguen en un renglón. */
@@ -14494,13 +14315,12 @@ html[data-contraste="alto"] #dc-quien::before { background: linear-gradient(8deg
 
 /* 442 · El panel del precio: nace de la etiqueta «1 BTC» y deja la montaña a la vista; en el teléfono, una hoja. El naranja es lo tuyo (tus
    compras y tu costo); la línea del precio va en oro. */
-.cotizacion { position: relative; }
 .cot-abrir { position: absolute; inset: 0; min-width: var(--toque); min-height: var(--toque); padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .cot-abrir:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
-@media (hover: hover) { html:not([data-tv]) .cotizacion:has(.cot-abrir:hover) { box-shadow: inset 0 0 0 1.5px #ffe3a6a6, 0 8px 20px -8px #0c3040; } }
+@media (hover: hover) { html:not([data-tv]) .cotizacion:not([data-tabla]):has(.cot-abrir:hover) { box-shadow: inset 0 0 0 1.5px #ffe3a6a6, 0 8px 20px -8px #0c3040; } }
 #d-precio {
   --dpr-oro: #ffd27a; --dpr-alto: #2f6f86; --dpr-bajo: #0b2c3a; --dpr-cielo: linear-gradient(#16324f, #2b5b6b 62%, #3f7770); --dpr-letra: #fff6e2;
-  width: min(27rem, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: var(--dpr-y, 16px) auto auto var(--dpr-x, 16px);
+  width: min(27rem, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 28px); margin: var(--dpr-y, 16px) auto var(--dpr-b, auto) var(--dpr-x, 16px);
   padding: 18px 20px 20px; border-radius: 28px; background: var(--fondo); overscroll-behavior: contain; scrollbar-width: thin;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--txt) 13%, transparent), 0 30px 80px -20px #000a;
 }
@@ -14511,6 +14331,10 @@ html[data-tema="claro"] #d-precio { --dpr-oro: #a4430f; --dpr-alto: #6fa7a0; --d
 .dpr-moneda { width: 56px; height: 56px; }
 .dpr-cab h2 { color: var(--txt2); font: 650 0.875rem/1.2 var(--sans); letter-spacing: 0; }
 .dpr-v { margin: 0; color: var(--txt); font: 700 2.125rem/1.08 var(--sans); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.dpr-ayer { margin: 4px 0 0; color: var(--txt); font-size: 0.9375rem; font-variant-numeric: tabular-nums; } /* tinta neutra: la flecha y el signo dicen si sube o baja */
+.dpr-ayer .ico { width: 0.62em; height: 0.62em; margin-right: 0.35em; vertical-align: 0.06em; opacity: 0.8; }
+html[data-ganancia="color"] .dpr-ayer[data-tono="sube"] { color: var(--sube); }
+html[data-ganancia="color"] .dpr-ayer[data-tono="baja"] { color: var(--baja); }
 .dpr-fuente { margin: 2px 0 0; color: var(--txt2); font-size: 0.8125rem; }
 #d-precio[data-vivo] .dpr-fuente::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--sube); }
 .dpr-cerrar { align-self: start; display: grid; place-items: center; width: var(--toque); padding: 0; }
@@ -17429,10 +17253,9 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-via
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-orilla[open] { animation: or-aparece 0.32s ease-out; }
 @keyframes or-aparece { from { opacity: 0; } }
 /* De la portada quedan el saldo y lo que falta; el saldo sube a donde estaba el nombre de la app. */
-html[data-en-orilla] :is(.barra, .anotar, #minicab, .escena > .cima, .escena > :not(.valle-3d, #montana, .saldo), .saldo > :not(.saldo-cab, .saldo-v, .prox), #s-ocultar) { visibility: hidden; }
+html[data-en-orilla] :is(.barra, .anotar, #minicab, .escena > .cima, .escena > :not(.valle-3d, #montana, .saldo), .saldo > :not(.saldo-cab, .saldo-v), #s-ocultar) { visibility: hidden; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .escena > .saldo { transition: transform 0.6s var(--m-llega); }
 html[data-en-orilla] .escena > .saldo { transform: translateY(calc(-1 * var(--or-sube, 0px))); }
-html[data-en-orilla] #prox { transform: translateY(calc(-1 * var(--or-prox, 0px))); }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.escena > .saldo, #prox) { transition: transform 0.6s var(--m-llega); }
 html[data-en-orilla="3d"]:is([data-pestanas], *) .escena { height: 100vh; height: 100svh; max-height: none; }
 html[data-en-orilla] body::after { opacity: 0 !important; }
 html[data-en-orilla] .aviso[data-efemeride] { visibility: hidden; }
@@ -17908,7 +17731,7 @@ html #d-cuento button.cn-cerrar { position: absolute; right: 12px; top: 12px; z-
 /* 563 · Las pestañas son lugares: bajo la mini-cabecera asoma una franja de la escena con el sitio de cada pestaña. Ahí no va el velo que la
    funde al bajar, ni las cifras y los botones de la portada, que son de otra vista (vuelven al subir). */
 html[data-franja] .escena-velo, html[data-franja] .v3-rotulos > b { display: none; }
-html[data-franja] .escena > :is(button, .m-bandera, #m-pueblo, #m-parada, #m-fauna) { opacity: 0; pointer-events: none; }
+html[data-franja] .escena > :is(button, .m-bandera, #m-pueblo, #m-parada, #m-fauna, #letrero) { opacity: 0; pointer-events: none; }
 /* La página termina arriba como una hoja, con las esquinas redondas, y no con un corte recto sobre el paisaje. */
 html[data-franja] .escena::after { content: ""; position: absolute; inset: auto 0 -1px; z-index: 3; height: 18px; border-radius: 18px 18px 0 0; background: var(--fondo); pointer-events: none; }
 
@@ -17973,7 +17796,7 @@ html[data-tv] {
   &[data-cielo="atardecer"] { --tv-tinta: #fff6e4; --tv-tinta2: #e9e2cf; }
   &[data-cielo="amanecer"] { --tv-tinta: #082c35; --tv-tinta2: #163b40; }
   @media (max-aspect-ratio: 6/5) { --tu: calc(100vw / 900); }
-  & .escena > .cima, & .saldo > :is(.saldo-d, .prox), & #s-ocultar { display: none !important; }
+  & .escena > .cima, & .saldo > .saldo-d, & #s-ocultar { display: none !important; }
   & .saldo-cab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   & .escena > .saldo {
     --tv-tope: calc(158 * var(--tu)); isolation: isolate; container-type: normal; left: calc(max(5.6vw, env(safe-area-inset-left) + 18px) + var(--tv-dx, 0px)); top: calc(max(64 * var(--tu), env(safe-area-inset-top) + 14px) + var(--tv-dy, 0px)); right: auto; width: 36vw; min-width: 0; margin: 0; color: var(--tv-tinta); translate: none;
@@ -18021,7 +17844,8 @@ html[data-tv] {
     & :is(.tv-fija, .tv-turno) { position: fixed; margin: 0; font-size: calc(30 * var(--tu)); font-weight: 540; letter-spacing: -0.012em; line-height: 1; color: #f0dcb8; text-shadow: none; justify-items: center; align-items: center; & small { font-size: 0.8em; color: inherit; } & b { font-weight: 700; color: #fff3dc; } }
     & .tv-fija { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--lw) * 0.018); left: calc(var(--lx) + var(--lw) * 0.194); top: calc(var(--ly) + var(--lh) * 0.293); width: calc(var(--lw) * 0.737); height: calc(var(--lh) * 0.28); & > i { display: none; } & > span { gap: calc(8 * var(--tu)); } }
     & .tv-fija[data-alla] > span:first-child { order: 2; }
-    & .tv-turno { left: calc(var(--lx) + var(--lw) * 0.2); top: calc(var(--ly) + var(--lh) * 0.602); width: calc(var(--lw) * 0.724); height: calc(var(--lh) * 0.28); font-size: calc(32 * var(--tu)); }
+    /* La columna es la tabla: la frase que se va, si es más larga, la ensanchaba y la que llega salía corrida hasta que ella se quitaba. */
+    & .tv-turno { grid-template-columns: 100%; left: calc(var(--lx) + var(--lw) * 0.2); top: calc(var(--ly) + var(--lh) * 0.602); width: calc(var(--lw) * 0.724); height: calc(var(--lh) * 0.28); font-size: calc(32 * var(--tu)); }
   }
   /* «Tu historia» se sienta junto a «Modo visitas»: en medio de abajo está el letrero. */
   @media (min-width: 1000px) and (min-aspect-ratio: 6/5) { &:not([data-sala]) #tv-album { left: calc(max(var(--tv-lado), env(safe-area-inset-left)) + 9.2em); transform: none; } }

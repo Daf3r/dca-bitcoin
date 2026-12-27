@@ -55,7 +55,7 @@ Los diez son más anchos que un vecino: llevan capa, escudo, martillo o cuernos.
 - **Los arcos del viaducto** gastaban 108 triángulos en cada piedra, que se ve del tamaño de una uña. Ahora son 12 y desde la portada no se nota (`tren.js`).
 - **Los cantos de menos de cuatro centímetros** van de caja en los tres mapas (`util.js: Modelo.bloque`), menos en la plaza, que se mira de cerca (`fino`). Mientras el valle se arma son de 90 a 160 mil triángulos menos y 3 MB menos de memoria; ya simplificado, en marcha, pesa lo mismo.
 - **La tarjeta de «Mapa»** ya tiene su foto (`mapa-remiendo.webp`), con su propio encuadre en `valle3d/tomas-remiendo.json`: con el de los otros mapas se cortaba la rasgadura.
-- **En «Tu casa»**, el tejado de siempre se llamará «Azul», como en el reino. Mientras el mapa lleve `obra: true` se ven las fotos del valle y sigue diciendo «Barro».
+- **En «Tu casa»**, el tejado de siempre se llama «Azul», como en el reino.
 
 ## Cuánto pesa una fiesta
 Llamadas y millones de triángulos a 1920, al abrir, **con los diez** y con la sombra ligera ([690](690-la-sombra-ligera.md)). «Lleno»: con todos los que van a llegar y las seis obras.

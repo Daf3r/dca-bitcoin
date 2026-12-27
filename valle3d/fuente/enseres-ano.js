@@ -430,8 +430,8 @@ export function comal(techo = null) {
   // El toldo de rayas, en cuatro varas.
   if (techo) techo(m);
   else {
-    for (const x of [-1.8, 1.8]) for (const z of [-0.8, 0.8]) m.cil(0.07, 0.07, 3.5, '#fffaf0', { x, y: 1.75, z, n: 9 });
-    for (let i = 0; i < 10; i++) { const c = i % 2 ? CREMA : ROJO, x0 = -2.05 + i * 0.41; for (const k of [-1, 1]) lamina(m, 2, 5, (u, w) => [x0 + u * 0.41, 4.15 - w * 0.62 - 0.08 * sin(PI * w), k * w * 1.05], c, 0.03); lamina(m, 4, 3, (u, w) => [x0 + u * 0.41, 3.54 - w * (0.3 + 0.07 * sin(PI * u)), 1.06], c, 0.03); }
+    for (const x of [-1.8, 1.8]) for (const z of [-0.8, 0.8]) m.cil(0.07, 0.07, 4.5, '#fffaf0', { x, y: 2.25, z, n: 9 }); // (692) alto, para que se le vea la cara a quien cocina
+    for (let i = 0; i < 10; i++) { const c = i % 2 ? CREMA : ROJO, x0 = -2.05 + i * 0.41; for (const k of [-1, 1]) lamina(m, 2, 5, (u, w) => [x0 + u * 0.41, 5.15 - w * 0.62 - 0.08 * sin(PI * w), k * w * 1.05], c, 0.03); lamina(m, 4, 3, (u, w) => [x0 + u * 0.41, 4.54 - w * (0.3 + 0.07 * sin(PI * u)), 1.06], c, 0.03); }
   }
   const G = arma(m, v);
   G.add(halos([[-0.86, 1.3, 0.5, 1.8]], '#ff8a3a', 0.4), vapor(-0.86, 1.4, 0.1, 9));

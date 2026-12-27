@@ -1,8 +1,9 @@
 // (650) Los mapas en la app: sin pedir nada se baja el valle de siempre y ni un byte de los demás; con `?mundo=reino` o `?mundo=remiendo`, ese mapa y su malla, y el de siempre no.
-// Sigue al recargar, se vuelve con `?mundo=valle`, y si la malla no llega o no hay 3D, en el reino queda su foto con «Tú», y en el que aún está en obra, el dibujo: nunca un valle sin su montaña. [656]
+// Sigue al recargar, se vuelve con `?mundo=valle`, y si la malla no llega o no hay 3D, en los dos queda su foto con «Tú»: nunca un valle sin su montaña. [656, 692]
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, raiz, servidor } from './segunda_base.mjs';
 
 delete process.env.MUNDO; // aquí el mapa se pide como lo pide una persona
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await servidor('anio');
@@ -34,14 +35,15 @@ try {
   await foto('remiendo-390');
   assert.deepEqual(await abre('/?mundo=valle'), VALLE, 'y se vuelve al de siempre');
   for (const raro of ['otro', 'constructor', '__proto__']) assert.deepEqual(await abre(`/?mundo=${raro}`), VALLE, `«${raro}» no es un mapa: el de siempre`);
-  // La malla no llega: ni valle a medias ni app rota. En el reino queda su foto con «Tú» en su sitio; en el que aún está en obra, que no tiene la suya, el dibujo.
+  // La malla no llega: ni valle a medias ni app rota. Queda la foto de ese mapa, con «Tú» en su sitio.
   await p.route('**/re*.bin*', (r) => r.fulfill({ status: 503, body: '' }));
-  for (const [mundo, espera] of [['reino', 'html[data-fija]:not([data-tresd]) .ff-yo'], ['remiendo', 'html:not([data-fija]):not([data-espera3d]):not([data-tresd])']]) {
+  for (const mundo of ['reino', 'remiendo']) {
     await p.goto(`${s.url}/?mundo=${mundo}`);
-    await p.waitForSelector(espera, { state: 'attached' });
-    const queda = await p.evaluate(() => { const m = /** @type {Element} */ (document.getElementById('montana')); return { foto: getComputedStyle(m).backgroundImage, dibujo: getComputedStyle(/** @type {Element} */ (m.firstElementChild)).visibility, lienzo: document.querySelectorAll('.escena > .valle-3d').length }; });
-    if (mundo === 'reino') assert.match(queda.foto, /\/foto-espera-[\w-]+\.webp/, 'queda su foto');
-    else assert.equal(queda.dibujo, 'visible', 'queda el dibujo');
+    await p.waitForSelector('html[data-fija]:not([data-tresd]) .ff-yo', { state: 'attached' });
+    const queda = await p.evaluate(() => { const m = /** @type {Element} */ (document.getElementById('montana')); return { foto: getComputedStyle(m).backgroundImage, lienzo: document.querySelectorAll('.escena > .valle-3d').length }; });
+    const suya = /\/(foto-espera-[\w-]+\.webp)\?v=\w+/.exec(queda.foto);
+    assert.ok(suya, `${mundo}: queda su foto (${queda.foto})`);
+    assert.equal(Number((await p.request.get(new URL(suya[0], s.url).href)).headers()['content-length']), statSync(`${raiz}/app/static/${mundo}/${suya[1]}`).size, `${mundo}: y es la de su carpeta`);
     assert.equal(queda.lienzo, 0, 'sin un lienzo vacío encima');
     await p.waitForFunction(() => /\d/.test(document.getElementById('s-sats')?.innerText ?? '')); // y el saldo se ve
   }
@@ -51,14 +53,14 @@ try {
   for (const mundo of ['valle', 'reino', 'remiendo']) for (const width of [1100, 1366, 1440, 1600, 1920, 2560]) {
     const q = await pagina(b, mil.url, { width, height: Math.round(width * 0.5625), hora: 10 });
     await q.p.goto(`${mil.url}/?mundo=${mundo}`);
-    await q.p.waitForFunction(() => document.querySelector('.sd-gan') && document.querySelector('.sd-rt'));
-    for (const [v, g, r] of [['$925', '+$31 (+3.5%)', '+$12'], ['$88,420.15', '+$12,310.40 (+16.2%)', '+$1,204.10'], ['$108,234,567.89', '+$42,310,400.12 (+166.2%)', '+$1,204,100.55']]) {
-      const m = await q.p.evaluate(([v, g, r]) => {
+    await q.p.waitForFunction(() => document.querySelector('.sd-gan'));
+    for (const [v, g] of [['$925', '+$31 (+3.5%)'], ['$88,420.15', '+$12,310.40 (+16.2%)'], ['$108,234,567.89', '+$42,310,400.12 (+166.2%)']]) {
+      const m = await q.p.evaluate(([v, g]) => {
         const de = (/** @type {string} */ k) => /** @type {HTMLElement} */ (document.querySelector(k)), pon = (/** @type {Element} */ e, /** @type {string} */ t) => { const n = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let u = null; while (n.nextNode()) if (/\d/.test(n.currentNode.nodeValue ?? '')) u = n.currentNode; if (u) u.nodeValue = t; };
-        pon(de('.sd-v'), v); pon(de('.sd-gan'), g); pon(de('.sd-rt'), r);
+        de('.sd-v b').textContent = v; pon(de('.sd-gan > .c-l'), g.split(' ')[0]); pon(de('.sd-gan'), ` ${g.split(' ')[1]}`);
         const der = (/** @type {string} */ k) => Math.max(...[...document.querySelectorAll(k)].map((e) => e.getBoundingClientRect().right));
         return { linea: der('.saldo-d > :not([hidden])'), sats: der('.saldo-v *'), centro: innerWidth / 2 };
-      }, [v, g, r]);
+      }, [v, g]);
       assert.ok(m.linea <= m.centro - 90, `${mundo} a ${width}, con ${v}: el renglón acaba en ${m.linea} y la montaña empieza en ${m.centro - 90}`);
       if (mundo === 'reino' && width < 1800) assert.ok(m.sats <= m.centro - 60, `${mundo} a ${width}: «sats» acaba en ${m.sats}, encima de la bandera (${m.centro - 60})`);
     }

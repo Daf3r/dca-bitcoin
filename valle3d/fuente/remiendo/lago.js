@@ -3,6 +3,7 @@
 // botones. El arco y la escalinata van aparte. Toma el lugar de ../lago.js.
 import * as T from 'three';
 import { roca } from '../camino.js';
+import { TOMA } from '../gestos.js';
 import { CAMPO, embarcadero, molino, ninfas } from '../lago.js';
 import { mirador } from '../mirador-faro.js';
 import { caida, espuma, ovalo } from '../obra-orilla.js';
@@ -26,6 +27,9 @@ export { CAMPO };
 const { abs, cos, hypot, max, min, PI, sin } = Math, CB = new T.Color();
 /** Lo que se le suma a un lugar, después de armarlo como siempre; `k`, sus colores (tintes.js). */
 const con = (p, k, mas) => ({ ...p, haz(c) { viste(k, [c.m, c.v, c.h], () => p.haz(c)); mas?.(c); } });
+/** Quién está en el mirador: junto al catalejo y de frente, cada uno en su lado. `sube`, lo que cambia su piso: sin la caja. */
+const MIRAN = { osezno: [-1.45, -3.55, { sube: -0.35, ry: 0.35, pose: { cielo: 0.2, manos: [null, TOMA.senala] } }], farolero: [2.0, -2.0, { ry: -0.3 }] };
+const alMirador = { ...mirador, haz: (c) => mirador.haz(Object.assign(Object.create(c), { oso(q, _x, _z, o) { const [x, z, { sube = 0, ...suyo }] = MIRAN[q]; return c.oso(q, x, z, { ...o, ...suyo, y: o.y + sube }); } })) };
 /** El aro del embarcadero: hierro y oro, y por dentro la luz de otro mundo. */
 function aroDelLago(c, x, y, z, R, ry) {
   c.en({ x, y, z, ry }, () => {
@@ -72,5 +76,5 @@ const vado = {
   },
 };
 
-export const LUGARES = { faro: con(mirador, 'mirador'), molino, embarcadero: con(embarcadero, 'embarcadero', (c) => aroDelLago(c, 0.9, 2.5, -7.6, 3.7, -0.62)), garzas, vado, ninfas, arco, escalinata,
+export const LUGARES = { faro: con(alMirador, 'mirador'), molino, embarcadero: con(embarcadero, 'embarcadero', (c) => aroDelLago(c, 0.9, 2.5, -7.6, 3.7, -0.62)), garzas, vado, ninfas, arco, escalinata,
   alfiletero, telar, relojes, gata, cierre, jardin, dedal, puntada }; // (667) las propias

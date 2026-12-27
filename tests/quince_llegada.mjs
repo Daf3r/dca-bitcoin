@@ -33,7 +33,7 @@ try {
           const {x,y,width:w,height:h}=t.getBBox();
           const q=new DOMRect(x+d.x,y+d.y-26,w,h+34);
           if(x<0||x+w>d.width||y-26<0||y+h+8>d.height)cruces.push([delta,'borde']);
-          const vistos='#m-yo .yo-anillo,#m-osos:not([visibility=hidden]) .oso,#m-etiquetas text,#m-parada,.saldo-v,.saldo-d,#prox';
+          const vistos='#m-yo .yo-anillo,#m-osos:not([visibility=hidden]) .oso,#m-etiquetas text,#m-parada,.saldo-v,.saldo-d';
           for(const n of document.querySelectorAll(vistos)){
             const r=n.getBoundingClientRect();
             if(r.width && q.left<r.right && q.right>r.left && q.top<r.bottom && q.bottom>r.top)

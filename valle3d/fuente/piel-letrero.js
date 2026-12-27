@@ -17,6 +17,11 @@ export function poste(m, x) {
   m.bloque(0.5, 4.5, 0.5, [OSCURA, '#7a4b2f'], { x, y: 2.05, r: 0.08 }).bloque(0.66, 0.5, 0.66, '#5b3621', { x, y: 0.08, r: 0.1 });
   for (const y of [0.42, 2.24, 4.02]) m.caja(0.56, 0.1, 0.56, FIERRO, { x, y });
 }
+/** (697) La punta de un poste solo, el del prado; con `solo`, la tapa donde asienta su farolito. Devuelve a qué altura. */
+export function cabeza(m, solo) {
+  if (solo) m.bloque(0.7, 0.2, 0.7, '#5b3621', { x: 0.001, y: 4.32, r: 0.05 });
+  return 4.42;
+}
 /** Lo que va arriba, de poste a poste; `P`, a cuánto queda cada uno del centro. */
 export function remate(m, P) {
   const n = 29, w = (2 * P + 1) / n, C = ['#d4603a', '#c9532f', '#dd6f45', '#c24c2c'];
