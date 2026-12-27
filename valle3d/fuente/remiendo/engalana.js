@@ -33,6 +33,7 @@ function toca(cual, { doce: s, vispera, calma }) {
 function hilo() {
   const A = U.uHiloA.value, B = U.uHiloB.value, C = U.uHiloC.value;
   let va = '', vel = 0, t = 1e9, de = null;
+  A.w = B.w = 0; C.w = 999; // (692) los colores son de todo el archivo: un valle que se arma otra vez no hereda la fiesta del anterior
   return {
     pon(cual, deUna) {
       // El 31, `nuevo` empieza con los mismos colores de Navidad, y el jueves santo sigue con los del miércoles: ahí no hay nada que cambiar.

@@ -18,9 +18,9 @@ const BARRIO = { 2: casaDeAdobe, 3: casaDelPuerto, 5: casaDelPuerto, 6: casaDeNi
 
 /** Lo que se ponga dentro de `f` toma, además del color que ya le toque, el de `de`. */
 const conColor = (m, de, f) => { const antes = m.tinte, t = traduce((c) => de[c] ?? c); m.tinte = antes ? (c) => antes(t(c)) : t; f(); m.tinte = antes; };
-/** El tejado de siempre, de teja verde con la orilla dorada; el de la escuela (semilla 57), morado. */
+/** El tejado de siempre, de teja verde con la orilla dorada; el de la escuela (semilla 57, y la de «Los vecinos»), morado. */
 export function tejado(m, w, d, alto, o = {}) {
-  const lila = o.semi === 57;
+  const lila = o.semi === 57 || o.de === 'escuela';
   conColor(m, { '#8c4a33': lila ? '#3c2f78' : '#3b5a4b' }, () => teja.tejado(m, w, d, alto, { ...o, tonos: lila ? MORADAS : (o.tonos ?? VERDES), orilla: lila ? '#3c2f78' : (o.orilla ?? '#e9b95a') }));
 }
 export const casa = (m, v, o) => (BARRIO[o.semi] ?? casaDePizarra)(m, v, { ...o, extra: o.extra && ((q) => viste('letreros', [m], () => o.extra(q))) });

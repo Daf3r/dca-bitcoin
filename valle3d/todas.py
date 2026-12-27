@@ -87,6 +87,12 @@ for r in reglas:
     if corta in hoja or not any(n[:-5].replace('foto-pueblo-', '').replace('viva-', '').replace('lamina-', '') in r for n in suyas):
         continue
     nuevas.append(re.sub(r' background-image: url\([^)]*\);', '', r))
+# (692) Los lugares que solo tiene este mapa: el valle no conoce esas fotos, así que sus reglas (las mismas ocho de `.foto-lugar-…`) van con las suyas.
+propios = os.path.join(AQUI, f'orilla-{MUNDO}.json')
+for n in (t['nombre'] for t in json.load(open(propios)) if 'cada' in t) if os.path.exists(propios) else ():
+    for hora, si in (('dia', ''), ('amanecer', '[data-cielo="amanecer"]'), ('atardecer', '[data-cielo="atardecer"]'), ('noche', '[data-cielo="noche"]')):
+        for luces, y in (('', ''), ('-navidad', '[data-navidad]')):
+            nuevas.append(f'{f"html{y}{si} " if y + si else ""}.{n} {{ background-image: url("{n}-{hora}{luces}.webp"); }}')
 if not MIRA:
     with open(os.path.join(DEL_MUNDO, 'medidas.css'), 'w', encoding='utf-8') as f:
         f.write(f'/* (656) Lo que en este mapa mide otra cosa, porque sale de su foto. Lo escribe valle3d/todas.py; el servidor lo pone al final de styles.css. */\n' + '\n'.join(nuevas) + '\n')

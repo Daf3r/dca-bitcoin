@@ -32,8 +32,8 @@ const HITOS = {
 };
 /** Los que ya se hicieron. De los demás se enseña el prado con su letrero hasta que llegue su región. */
 const HECHOS = new Set(['faro', 'molino', 'embarcadero', 'garzas', 'vado', 'ninfas', 'arco', 'escalinata']);
-/** (667) Los propios también están hechos, pero aún sin fotos: mientras tanto se ve la del prado. */
-const SIN_FOTO = new Set(Object.values(PROPIAS).flatMap((l) => [...l.lugares, ...l.hitos].map(([id]) => id)));
+/** (667, 692) Los propios de un mapa también están hechos. Sus fotos van solo en la carpeta de ese mapa, el único que los nombra. */
+const SUYOS = new Set(Object.values(PROPIAS).flatMap((l) => [...l.lugares, ...l.hitos].map(([id]) => id)));
 const TODOS = REGIONES.flatMap((r) => r.lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: r.id })));
 /** Los de un mapa con paradas propias, en su orden. @param {string} mapa */
 export const propios = (mapa) => PROPIAS[mapa] && [...PROPIAS[mapa].lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: 'costura' })), ...TODOS.slice(0, 6)];
@@ -55,9 +55,9 @@ function deSiempre(p) {
   const [id, nombre] = lugares[p.orden % lugares.length];
   return { id, nombre };
 }
-export const estaHecho = (id) => HECHOS.has(id) || SIN_FOTO.has(id);
+export const estaHecho = (id) => HECHOS.has(id) || SUYOS.has(id);
 /** Si tiene su foto: los hechos y los cuatro de antes del paseo. */
-export const conFoto = (id) => HECHOS.has(id) || lugares.some(([l]) => l === id);
+export const conFoto = (id) => estaHecho(id) || lugares.some(([l]) => l === id);
 
 /** Si ya se llegó a ese lugar alguna vez. La parada donde arranca el paseo cuenta también por el lugar que tenía antes: su traje no se pierde. */
 export const visitado = (ruta, id) => ruta.pasadas.some((p) => lugarDeParada(p).id === id || (p.turno === 0 && deSiempre(p).id === id));

@@ -82,7 +82,7 @@ export function luciernagas(N = 11) {
 /** @param {any} osos el pueblo (vida.js) @param {{ barca: any }} lleva lo que se mueve y puede llevar al gato encima */
 export function visitas(osos, lleva) {
   const G = new T.Group(), claros = new Map(), S = sombras(14), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map(), prados = new Map();
-  let encuadre = '', lugar = CLAROS.ancho, toca = '', cede = false, brillan = 0, solo = true, ahora = 0, deGolpe = true, conCirco = false, pasea = false, gatoYa = false, pisa = null;
+  let encuadre = '', lugar = CLAROS.ancho, toca = '', cede = false, brillan = 0, solo = true, ahora = 0, deGolpe = true, conCirco = false, pasea = false, gatoYa = false, pisa = null, posan = /** @type {any} */ (null);
   const dame = (k, alto, fase) => {
     const c = `${k},${alto.toFixed(3)},${fase}`;
     if (!hechos.has(c)) { const a = animal(k, { alto, fase }); a.obj.visible = false; G.add(a.obj); hechos.set(c, a); }
@@ -119,7 +119,7 @@ export function visitas(osos, lleva) {
       toca = fauna;
       oculto.pon(gato, yaEsta);
       // En una foto o con todo quieto, cada uno está ya a lo suyo (`venada`: los segundos que lleva; `andan`: como en la app).
-      const foto = quieta && !andan ? { venada } : null;
+      const foto = posan = quieta && !andan ? { venada } : null;
       visita.pon(cede || (pasea && toca === 'gato') ? '' : toca, ahora, yaEsta, foto);
       marca.pon(a, ahora, yaEsta, foto);
       deGolpe ||= yaEsta || quieta;
@@ -127,7 +127,7 @@ export function visitas(osos, lleva) {
       solo = solos;
     },
     /** (532) El claro es de otros por un rato: la visita se va y después vuelve. */
-    cede(si) { if (si !== cede) { cede = si; visita.pon(si ? '' : toca, ahora); } },
+    cede(si) { if (Boolean(si) !== cede) { cede = Boolean(si); visita.pon(si ? '' : toca, ahora, Boolean(posan), posan); } }, // (692) quien posa, sigue posando
     get cedido() { return cede; },
     /** (560) El gato sale de paseo con quien mira desde su altura (a-gatas.js), o ya volvió: mientras, no está en ningún otro sitio. */
     gatoFuera(si) { pasea = si; gatoYa = false; pisa = null; if (toca === 'gato') visita.pon(si || cede ? '' : toca, ahora); },

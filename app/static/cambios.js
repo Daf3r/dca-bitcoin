@@ -12,6 +12,16 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wp-el-mundo-remendado',
+    items: [
+      'Hay un mapa nuevo: el mundo remendado, hecho de pedazos de muchos lugares cosidos con un hilo de luz.',
+      'Se escoge en «Tu cuenta», Apariencia, «Mapa». Ahí mismo se vuelve al valle o al reino, cuando se quiera.',
+      'Cada aparato recuerda el suyo: si nadie lo cambia, todo sigue como estaba.',
+      'Lleva sus propios vecinos, sus fiestas, ocho lugares junto al lago y su montaña, con otro camino.',
+      'Las cuentas y las compras son las mismas en los tres.',
+    ],
+  },
+  {
     id: '2026-12-wn-ropa-para-cada-mapa',
     items: [
       'El osito que sube estrena ropa en cada mapa: montañista en el valle y aprendiz de mago en el reino.',

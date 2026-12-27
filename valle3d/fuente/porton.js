@@ -5,6 +5,7 @@ import { tejado } from './aldea.js';
 import { brillo } from './camino.js';
 import { mate } from './materiales.js';
 import { maceta, mata } from './pueblo.js';
+import { tela } from './tinta.js';
 import { Modelo, semilla } from './util.js';
 
 const { PI, cos, sin } = Math, MAD = '#a8683a', MADO = '#7a4a2e', MADC = '#d39a5b', HIERRO = '#2c3b40', CAL = '#fff2da', CAL2 = '#f1dcb6', ORO = '#ffc24a';
@@ -61,7 +62,7 @@ export const PORTON = {
       const w = 14, cx = s * (X + 0.7 + w / 2);
       m.bloque(w, 2.0, 0.62, CAL, { x: cx, y: 1.0, r: 0.08 });
       for (let i = 0; i < 44; i++) m.bloque(0.42 + az() * 0.12, 0.3 + az() * 0.08, 0.18, PIEDRA[(az() * 5) | 0], { x: s * (X + 0.95 + (i % 22) * 0.62 + (i > 21 ? 0.3 : 0)), y: 0.16 + (i > 21 ? 0.33 : 0), z: 0.34, r: 0.07, rz: (az() - 0.5) * 0.08 });
-      m.en({ x: cx, y: 2.0 }, () => tejado(m, w + 0.1, 1.15, 0.42, { a: 0.3, tonos: TEJAS, semi: 5 + s }));
+      m.en({ x: cx, y: 2.0 }, () => tejado(m, w + 0.1, 1.15, 0.42, { a: 0.3, tonos: TEJAS.map((c) => tela('tapia', c)), semi: 5 + s }));
       // El pilar: base de piedra, cuerpo encalado, moldura y su remate de tejas.
       const x = s * X;
       m.bloque(1.72, 0.3, 1.72, '#a89880', { x, y: 0.12, r: 0.08 });
@@ -79,7 +80,7 @@ export const PORTON = {
     // La viga con su tejado, a dos aguas hacia el frente y el fondo.
     m.bloque(2 * X + 1.9, 0.42, 0.5, MAD, { y: 5.18, z: 0.42, r: 0.07 }).bloque(2 * X + 1.9, 0.42, 0.5, MADO, { y: 5.18, z: -0.42, r: 0.07 });
     for (let i = 0; i < 11; i++) m.bloque(0.2, 0.2, 2.5, i % 2 ? MADO : MAD, { x: -X - 0.5 + (i * (2 * X + 1)) / 10, y: 5.46, r: 0.04 });
-    m.en({ y: 5.55 }, () => tejado(m, 2 * X + 2.3, 2.5, 0.95, { a: 0.42, tonos: TEJAS, semi: 4 }));
+    m.en({ y: 5.55 }, () => tejado(m, 2 * X + 2.3, 2.5, 0.95, { a: 0.42, tonos: TEJAS.map((c) => tela('porton', c)), semi: 4 }));
     for (const s of [-1, 1]) m.tubo([[s * (V + 0.02), 4.0, 0.42], [s * (V - 0.45), 4.55, 0.42], [s * (V - 1.05), 5.02, 0.42]], 0.12, MADO, { n: 8 });
     // El letrero que cuelga: la montaña con su sol.
     for (const s of [-1, 1]) m.tubo([[s * 0.75, 5.02, 0.5], [s * 0.75, 4.72, 0.5]], 0.028, HIERRO, { n: 6, tramos: 1 });
@@ -91,7 +92,7 @@ export const PORTON = {
   },
   /** Las dos hojas, cerradas: tablas, travesaños, herrajes y argolla. Por arriba bajan hacia el centro y dejan ver la montaña. */
   hojas() {
-    const m = new Modelo(), az = semilla(12), N = 8, W = V - 0.06, B = ['#2f8f92', '#2a8488', '#38999a', '#2d8a8a'];
+    const m = new Modelo('porton'), az = semilla(12), N = 8, W = V - 0.06, B = ['#2f8f92', '#2a8488', '#38999a', '#2d8a8a'];
     const cima = (u) => 3.62 - 0.8 * sin((Math.min(u, 1) * PI) / 2); // de la bisagra (0) al centro (1)
     for (const s of [-1, 1]) {
       const de = (u) => s * (V - 0.02 - u * W);

@@ -4252,12 +4252,17 @@ check(_v["css"].endswith(":root{--fin-estilos:1}") or "--fin-estilos" in _v["css
 check("--fin-estilos" in _r["css"][-60:], "(656) también con las medidas del reino")
 _suyas = sorted(os.path.basename(f) for f in _glob0.glob(os.path.join(APP, "static", "reino", "*")))
 check(all(n == "medidas.css" or os.path.isfile(os.path.join(APP, "static", n)) or n.startswith("foto-fija-") for n in _suyas), "(656) en la carpeta del reino solo hay fotos que también tiene el valle, y las suyas de la foto fija")
+_suyas = sorted(os.path.basename(f) for f in _glob0.glob(os.path.join(APP, "static", "remiendo", "*")))
+_lugares = set(re.findall(r"\['([a-z]+)', '", open(os.path.join(APP, "static", "orilla.js"), encoding="utf-8").read().split("  remiendo: {", 1)[1].split("\n  },", 1)[0]))
+_de_mas = [n for n in _suyas if not (n in ("medidas.css", "foto-camino.js") or os.path.isfile(os.path.join(APP, "static", n)) or n.startswith("foto-fija-"))]
+check(len(_suyas) > 600 and len(_lugares) == 8, f"(692) el mundo remendado tiene sus fotos y sus ocho lugares {len(_suyas)} {_lugares}")
+check(all((m := re.fullmatch(r"foto-(?:lugar|visita)-([a-z]+)(?:-.+)?\.webp", n)) and m.group(1) in _lugares for n in _de_mas), f"(692) y de más, solo las de esos lugares {_de_mas[:4]}")
 
 # --- (656) Cada aparato elige su mapa: la cookie solo guarda el nombre, no da permisos, y cada mapa tiene sus direcciones
 def _html_de(c, ruta="/login"):
     r = c.get(ruta)
     t = r.get_data(as_text=True)
-    return ("reino" if 'data-mundo="reino"' in t.split("<head")[0] else "valle"), re.search(r"\?v=([0-9a-f]{12})", t).group(1), r
+    return re.search(r'data-mundo="([a-z]+)"', t.split("<head")[0] + 'data-mundo="valle"').group(1), re.search(r"\?v=([0-9a-f]{12})", t).group(1), r
 
 
 def _sin_sesion():
@@ -4322,6 +4327,9 @@ check([n for n, _ in _nombres] == list(server.MAPAS), f"(656) una sola lista: el
 check("valle" in server.LISTOS, "(656) el valle de siempre está siempre en la lista")
 check(_sin_sesion().get("/reino.bin").status_code == 200 and _ana.get("/valle.bin").status_code == 404 and _ana.get("/otro.bin").status_code == 404, "(656) la montaña de cada mapa, por su nombre")
 check(all(os.path.isfile(os.path.join(APP, "static", f"mapa-{n}.webp")) for n in server.LISTOS), "(656) cada mapa que se escoge tiene su foto")
-check("remiendo" in server.MAPAS and "remiendo" not in server.LISTOS and "data-obra" in _ana.get("/?mundo=remiendo").get_data(as_text=True).split("<head")[0], "(661) el mundo remendado se prueba con su dirección y no se escoge")
+check(server.LISTOS == ("valle", "reino", "remiendo") and "data-obra" not in _ana.get("/?mundo=remiendo").get_data(as_text=True).split("<head")[0], "(692) los tres mapas se escogen, y el primero sigue siendo el valle de siempre")
+_r = _ana.post("/api/mapa", json={"mapa": "remiendo"})
+check(_r.status_code == 200 and _html_de(_ana, "/")[0] == "remiendo" and _html_de(_sin_sesion(), "/login")[0] == "valle", "(692) escogerlo cambia solo ese aparato")
+check(_ana.post("/api/mapa", json={"mapa": "valle"}).status_code == 200, "(692) y se vuelve")
 
 print("OK", ok, "comprobaciones")

@@ -6,9 +6,10 @@ import { chromium } from 'playwright';
 import { pagina, raiz, servidor } from './segunda_base.mjs';
 import { sinTapar } from './tele_leida.mjs';
 
-const abiertos = /** @type {any[]} */ ([]);
-/** Un libro servido en el reino. Lo sabe solo el servidor: la prueba no cambia lo que se pide (segunda_base.mjs lo haría con `MUNDO` puesto). */
-const libro = async (/** @type {string} */ que) => { process.env.MUNDO = 'reino'; const s = await servidor(que); delete process.env.MUNDO; abiertos.push(s); return s.url; };
+// `MAPA=remiendo` hace lo mismo en el mundo remendado (692).
+const MAPA = process.env.MAPA ?? 'reino', abiertos = /** @type {any[]} */ ([]);
+/** Un libro servido en ese mapa. Lo sabe solo el servidor: la prueba no cambia lo que se pide (segunda_base.mjs lo haría con `MUNDO` puesto). */
+const libro = async (/** @type {string} */ que) => { process.env.MUNDO = MAPA; const s = await servidor(que); delete process.env.MUNDO; abiertos.push(s); return s.url; };
 const b = await chromium.launch(), url = await libro('anio');
 /** Qué se ve en la portada. */
 const mira = (/** @type {import('playwright').Page} */ p) => p.evaluate(() => {
@@ -23,7 +24,7 @@ const mira = (/** @type {import('playwright').Page} */ p) => p.evaluate(() => {
 });
 const abre = async (/** @type {string} */ donde, /** @type {any} */ op, ruta = '/') => {
   const q = await pagina(b, donde, op), baja = /** @type {string[]} */ ([]);
-  q.p.on('request', (r) => { const n = /\/((?:valle-3d|reino\.bin|pixi-valle|foto-(?:fija|espera))[\w.-]*)/.exec(r.url())?.[1]; if (n) baja.push(n); });
+  q.p.on('request', (r) => { const n = /\/((?:valle-3d|(?:reino|remiendo)\.bin|pixi-valle|foto-(?:fija|espera))[\w.-]*)/.exec(r.url())?.[1]; if (n) baja.push(n); });
   await q.p.goto(`${donde}${ruta}`, { waitUntil: 'domcontentloaded' });
   await q.p.waitForSelector('html[data-fija] .ff-yo img, html[data-fija] .ff-yo svg, html[data-fija] .ff-yo i', { state: 'attached' });
   await q.p.waitForFunction(() => /\d/.test(document.getElementById('s-sats')?.innerText ?? '') && document.querySelectorAll('.v3-rotulos > b').length > 0);
@@ -74,7 +75,7 @@ try {
     await q.cerrar();
   }
   const pesa = Number((await fetch(`${url}/foto-espera-dia.webp`)).headers.get('content-length'));
-  assert.equal(pesa, statSync(`${raiz}/app/static/reino/foto-espera-dia.webp`).size, 'la foto es la del reino');
+  assert.equal(pesa, statSync(`${raiz}/app/static/${MAPA}/foto-espera-dia.webp`).size, 'la foto es la de su mapa');
 
   // ── «Tú» sube con el saldo ──
   const altura = /** @type {Record<string, number>} */ ({});
@@ -133,5 +134,5 @@ try {
     assert.deepEqual(await q.p.evaluate(() => [document.documentElement.hasAttribute('data-fija'), getComputedStyle(/** @type {Element} */ (document.querySelector('#montana > :first-child'))).visibility]), [false, 'visible'], 'con `?motor=svg`, el dibujo');
     await q.cerrar();
   }
-  console.log('La foto fija: a su hora y en cada pantalla, sin 3D ni dibujo; «Tú» sube con el saldo, y la tele y la película van con ella.');
+  console.log(`La foto fija (${MAPA}): a su hora y en cada pantalla, sin 3D ni dibujo; «Tú» sube con el saldo, y la tele y la película van con ella.`);
 } finally { await b.close(); for (const s of abiertos) s.parar(); }
