@@ -40,9 +40,9 @@ export function fotoFija(host, { techo }) {
     Object.assign(luz.style, { left: `${caja[0].toFixed(1)}px`, top: `${caja[1].toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
     pon();
   }
-  /** «Tú» y el camino encendido hasta sus pies; `enciende`, ya mismo. Una pieza por tramo, todas giradas hacia el mismo lado: donde se solapan, suman (como en arte-ruta.js). */
+  /** «Tú» (8.2 metros de la punta del sombrero al suelo, como en 3D) y el camino encendido hasta sus pies; `enciende`, ya mismo. Una pieza por tramo, todas giradas hacia el mismo lado: donde se solapan, suman (como en arte-ruta.js). */
   function pon(enciende = true) {
-    const s = metro(alt), [x, y, k] = enMetro(s), [a, b] = px([x, y]), alto = ancho(k) * 6.8, piezas = [], P = ([u, v]) => `${(u / 10).toFixed(1)}% ${(v / 10).toFixed(1)}%`, al = cual.an / cual.al;
+    const s = metro(alt), [x, y, k] = enMetro(s), [a, b] = px([x, y]), alto = ancho(k) * 8.2, piezas = [], P = ([u, v]) => `${(u / 10).toFixed(1)}% ${(v / 10).toFixed(1)}%`, al = cual.an / cual.al;
     yo.style.transform = `translate(${(a - alto / 2).toFixed(1)}px, ${(b - alto * 0.97).toFixed(1)}px) scale(${(alto / 100).toFixed(3)})`;
     // Andando, las luces se van encendiendo a su paso: unas pocas veces por segundo.
     if (!enciende && performance.now() - prendio < 240) return;

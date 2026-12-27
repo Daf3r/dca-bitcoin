@@ -21,6 +21,7 @@ import { capucha, plantaDe } from './orilla-mundo.js';
 import { SENDA } from './ribera.js';
 import { tela, viste as conTintes } from './tinta.js';
 import { fbm, mezcla, Modelo, paso, rampa, ruido, semilla, tabla, tope } from './util.js';
+import { alLlegar, conCapote, luzTu } from './tu-mapa.js';
 import { sombras } from './vida.js';
 
 const { abs, cos, hypot, max, min, PI, sin } = Math;
@@ -501,6 +502,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     if (yo.oso) { yo.oso.cambia(cual); return; }
     yo.oso = oso(cual, { alto: 3.3, fase: 0.4 });
     yo.sombra = sombras(1);
+    if (luzTu) { const [h, p, ...c] = luzTu, s = yo.cual.endsWith('-suelta') || yo.cual.endsWith('-echado'); (yo.oso.huesos[s && h > 18 ? 17 : h]).add(halos([p.map((x, i) => (i < 3 ? x : x * 0.033))], ...c)); }
     yo.oso.obj.traverse((o) => o.layers.set(1));
     G.add(yo.oso.obj, yo.sombra);
     ponTu(yo.x, yo.anda);
@@ -638,7 +640,9 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       creceBuzon(dt);
       brotaBanderin(dt);
       const hace = yo.hace = para?.mueve(t, dt, op);
-      yo.oso?.anima(t, yo.pose || hace ? { ...pasos, ...hace, ...(hace?.manos ? null : yo.pose?.(t)) } : pasos);
+      // Con lluvia, el capote; no cuando se sienta o se acuesta a hacer algo.
+      if (yo.oso) { const deUna = foto || !yo.capote; yo.cubre = (yo.capote ??= conCapote((k) => yo.oso.viste('capote', k)))(Boolean(op.llueve) && !para?.ocupado, dt, deUna); }
+      yo.oso?.anima(t, (yo.llegada ??= alLlegar())(t, pasos, { ...pasos, ...(yo.pose || hace ? { ...hace, ...(hace?.manos ? null : yo.pose?.(t)) } : null), acompanado: op.acompanado, cubre: yo.cubre }, hace && { manos: 1 }));
       if (para && yo.oso) { para.arregla(dt); yo.libre = para.libre; }
       for (const q of vivos.keys()) {
         q.O.visible = lejosDe(q, foco) < alcance;

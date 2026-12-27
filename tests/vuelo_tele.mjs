@@ -22,8 +22,10 @@ const caja = (obj, cam) => {
   const v = new T.Vector3(), r = [9, -9, -9, 9];
   obj.updateMatrixWorld(true);
   obj.traverseVisible((o) => {
-    const p = o.isMesh && o.geometry.attributes.position; if (!p) return;
-    for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse); if (v.z > -0.5) continue; v.applyMatrix4(cam.projectionMatrix); r[0] = Math.min(r[0], v.x); r[1] = Math.max(r[1], v.y); r[2] = Math.max(r[2], v.x); r[3] = Math.min(r[3], v.y); }
+    const p = o.isMesh && !(o.material.transparent && !o.isSkinnedMesh) && o.geometry.attributes.position; if (!p) return;
+    // (691) Lo que está guardado, encogido a nada, no cuenta; el resplandor de lo que lleva, tampoco.
+    const h = o.isSkinnedMesh && o.geometry.attributes.skinIndex, nada = h && o.skeleton.bones.map((b) => b.matrixWorld.getMaxScaleOnAxis() < 0.002);
+    for (let i = 0; i < p.count; i += 3) { if (nada && nada[h.getX(i)]) continue; v.fromBufferAttribute(p, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse); if (v.z > -0.5) continue; v.applyMatrix4(cam.projectionMatrix); r[0] = Math.min(r[0], v.x); r[1] = Math.max(r[1], v.y); r[2] = Math.max(r[2], v.x); r[3] = Math.min(r[3], v.y); }
   });
   return r;
 };

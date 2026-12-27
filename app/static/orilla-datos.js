@@ -1,9 +1,8 @@
 // (519) Lo que dice la orilla: del libro a los letreros. Lo leen el valle en 3D (paisaje-3d.js), sus mandos (orilla-viva.js) y la tele: el mismo
 // paseo en los tres, y ninguna cuenta aparte.
 import { R, S, precioVigente, rutaCercana, vozLibro } from './estado.js';
-import { trajeActual } from './equipo.js';
 import { distanciaMeta, entero, fechaCorta, hoyISO, usd } from './lib.js';
-import { metros, paseo } from './orilla.js';
+import { claveRecuerdos, metros, paseo } from './orilla.js';
 import { explicarRitmo, plazoHablado } from './rumbo.js';
 
 /** Los banderines de las últimas compras: con más, el sendero sería una cerca. */
@@ -46,7 +45,7 @@ export function datosOrilla() {
     if (tipo !== 'venta' && satsAcum < R.sats && ![...marcas].some((q) => Math.abs(q - x) < 0.9)) marcas.add(x);
   }
   return { lugares: lista.map((p) => ({ m: p.m, id: p.id, region: p.region, ancho: p.ancho, x: p.x, orden: p.orden, fecha: p.fecha ?? '', permanente: p.permanente, ...letrero(p, ruta) })),
-    tu: metros(lista, R.sats, true), traje: trajeActual(ruta), banderines: [...marcas].sort((a, b) => a - b), sigue: ruta.paradas[0].m, llegada: lista.some((p) => p.m === llegada) ? llegada : null };
+    tu: metros(lista, R.sats, true), traje: claveRecuerdos(ruta), banderines: [...marcas].sort((a, b) => a - b), sigue: ruta.paradas[0].m, llegada: lista.some((p) => p.m === llegada) ? llegada : null };
 }
 /** Si ya hay una carta esperando en esa meta: el buzón la enseña. */
 export const conCarta = (m) => S.capsulas.some((c) => c.abre_sats === m && !c.abierta);

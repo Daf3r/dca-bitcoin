@@ -1,5 +1,6 @@
 // (667) Lo que hace «Tú» parado en un campamento de este mundo: jala el hilo del carrete en el taller y mira el otro mundo desde la palma. Toma el lugar de ../gestos-mundo.js.
 import { campoDe, enFoto, HILO } from './llegadas.js';
+import { COMPRA } from './tu-motor.js';
 import { mezcla, paso } from './util.js';
 
 const { floor, max, min, PI, sin } = Math;
@@ -9,7 +10,7 @@ const TOMA0 = { en: [3, 41, 33], dedos: [-0.55, 0.1, 0.8], palma: [-0.5, 0.1, -0
 /** Cada cuánto vuelve a hacerlo, y hacia dónde mira de frente (vida.js: `ponTu`). */
 const VUELTA = 34, FRENTE = 0.26;
 /** En qué campamento está y desde cuándo; cuánto manda el gesto; si lo está soltando (al echar a andar, en medio segundo), y a qué hora se miró. */
-let en = -1, desde = 0, manda = 0, suelta = true, antes = 0;
+let en = -1, aPie = false, desde = 0, manda = 0, suelta = true, antes = 0;
 /** Lo que hace en ese rato: su postura, cuánto se voltea y el hilo. `u`, los segundos que lleva; `f`, cuánto manda. */
 const GESTOS = [
   (u, f) => {
@@ -30,11 +31,11 @@ const GESTOS = [
 export function enCampamento(s, t, q, anda = 0, reposa = {}) {
   const i = campoDe(s), dt = max(0, min(0.1, t - antes));
   antes = t;
-  if (anda > 0.01) suelta = true;
+  if (anda > 0.01) suelta = aPie = true;
   if (suelta) manda = max(0, manda - dt / 0.5);
-  if (anda <= 0.01 && (i !== en || (suelta && !manda))) { en = i; desde = t; manda = 1; suelta = false; } // si no llegó a pie, no hay nada que soltar
+  if (anda <= 0.01 && (i !== en || (suelta && !manda))) { en = i; desde = t + (aPie ? COMPRA : 0); manda = 1; suelta = aPie = false; } // si no llegó a pie, no hay nada que soltar
   HILO.k = 0;
-  const g = GESTOS[en]?.(enFoto ?? (t - desde) % VUELTA, paso(0, 1, manda));
+  const g = GESTOS[en]?.(enFoto ?? max(0, t - desde) % VUELTA, paso(0, 1, manda));
   if (HILO.malla) { HILO.quien = q; HILO.malla.visible = HILO.k > 0.02 || !HILO.malla.userData.vista; }
   if (!g || !q) return null;
   if (anda > 0.01) { if (g.k > 0) q.obj.rotation.y += g.voltea; return g.k > 0 ? { va: g.pose } : null; }

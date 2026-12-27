@@ -4,7 +4,7 @@ import { $, rutaCercana } from './estado.js';
 import { patronDeTraje } from './arte-osos.js';
 import { lugarDeParada, trajeDeRuta } from './arte-paradas.js';
 import { lugares } from './rumbo.js';
-import { visitado as yaVisitado } from './orilla.js';
+import { claveRecuerdos, visitado as yaVisitado } from './orilla.js';
 import { abrirLente } from './movimiento.js';
 import { companero, fijarCompanero, irALaOrilla, tresD } from './tresd.js';
 import { alIrse } from './ventanas.js';
@@ -18,6 +18,9 @@ const lugar=id=>catalogo.find(([t])=>t===id)[1];
 const disponible=(ruta,id)=>id==='senda' || yaVisitado(ruta,id);
 const ventana=$('d-equipo'), perchas=$('eq-perchas'), retrato=$('eq-retrato');
 let eleccion=null, prueba='';
+/** (691) Con el valle en 3D, o con su foto, no hay siete trajes: «Tú» va vestido de su mapa y las perchas son los recuerdos de su mochila. */
+let recuerdos=null, llevaba='';
+const dibujado=()=>!document.documentElement.matches('[data-tresd],[data-espera3d],[data-fija]');
 
 export function trajeActual(ruta) {
   if (eleccion) {
@@ -33,14 +36,14 @@ export function trajeActual(ruta) {
 const miniatura=traje=>`<i class="guia-mini" data-traje="${traje}" aria-hidden="true"></i>`;
 
 export function vestirViajero(lectura) {
-  const viajero=$('t-viajero'), traje=trajeActual(lectura);
+  const viajero=$('t-viajero'), traje=trajeActual(lectura), lleva=claveRecuerdos(lectura);
   if (viajero.dataset.traje!==traje) {
     viajero.dataset.traje=traje;
     viajero.innerHTML=miniatura(traje);
     $('t-tramo').dataset.traje=traje; // (502) el guía junto a «Próxima parada» lleva lo mismo (el CSS lo viste)
-    // El osito del valle en 3D se cambia a la vez.
-    window.dispatchEvent(new Event('libro:traje'));
   }
+  // (691) Al osito del valle en 3D se le cuelga lo que dejó la última parada.
+  if (lleva!==llevaba) { llevaba=lleva; window.dispatchEvent(new Event('libro:traje')); }
   if (ventana.open) probar(prueba);
 }
 
@@ -68,6 +71,7 @@ function aplicar(traje) {
 }
 
 function probar(traje) {
+  if (recuerdos) { prueba='mochila'; return recuerdos.cuelga(perchas,retrato); }
   const ruta=rutaCercana(), actual=trajeActual(ruta);
   const puesto=traje===actual, visitado=disponible(ruta,traje);
   const proximo=ruta.paradas.some(p=>lugarDeParada(p).id===traje);
@@ -116,17 +120,25 @@ suben.addEventListener('change',e=>{ fijarCompanero(e.target.value); conCompaner
 /** Quién lo abrió: ahí vuelve el foco. */
 let deDonde=null;
 /** (522) Se abre tocando a «Tú» en la orilla. */
-export function abrirEquipo(origen) {
+/** @param {HTMLElement} origen @param {typeof import('./mochila.js')} mochila lo de cuando no es el dibujo (691); lo trae la orilla */
+export function abrirEquipo(origen, mochila) {
   if (ventana.open) return;
   // Si se vuelve a abrir enseguida, el turno anterior queda recogido antes.
   recogerEquipo();
   deDonde=origen;
   conCompanero();
   perchas.replaceChildren();
-  for (const [traje] of catalogo) {
-    const b=document.createElement('button');
-    b.type='button'; b.value=traje; b.innerHTML=miniatura(traje);
-    perchas.append(b);
+  recuerdos=dibujado()?null:mochila;
+  retrato.toggleAttribute('data-mapa',!!recuerdos);
+  if (recuerdos) retratar('mapa');
+  else {
+    perchas.setAttribute('aria-label','Probar trajes');
+    $('eq-auto').textContent='Automático';
+    for (const [traje] of catalogo) {
+      const b=document.createElement('button');
+      b.type='button'; b.value=traje; b.innerHTML=miniatura(traje);
+      perchas.append(b);
+    }
   }
   probar(trajeActual(rutaCercana()));
   ventana.showModal();
@@ -134,7 +146,9 @@ export function abrirEquipo(origen) {
 }
 perchas.addEventListener('click',e=>{
   const b=e.target.closest('button');
-  if (b) probar(b.value);
+  if (!b) return;
+  recuerdos?.elige(b.value);
+  probar(b.value);
 });
 perchas.addEventListener('keydown',e=>{
   const total=perchas.children.length;
@@ -145,9 +159,16 @@ perchas.addEventListener('keydown',e=>{
   e.preventDefault();
   const b=perchas.children[siguiente];
   b.focus();
+  recuerdos?.elige(b.value);
   probar(b.value);
 });
 $('eq-pista').addEventListener('click',()=>{
+  if (recuerdos) {
+    const m=recuerdos.cuelga(perchas,retrato);
+    ventana.close();
+    if (m) irALaOrilla(null,{ m });
+    return;
+  }
   const ruta=rutaCercana();
   if (prueba===trajeActual(ruta)) { ventana.close(); return; }
   const parada=ruta.paradas.find(p=>lugarDeParada(p).id===prueba);
@@ -159,12 +180,19 @@ $('eq-pista').addEventListener('click',()=>{
 $('eq-usar').addEventListener('click',()=>aplicar(prueba));
 $('eq-prendas').addEventListener('click',e=>abrirLente(e.currentTarget,{zona:'monte',iniciar:'armario'}));
 $('eq-familia').addEventListener('click',e=>abrirLente(e.currentTarget,{zona:'monte',iniciar:'familia'}));
-$('eq-auto').addEventListener('click',()=>aplicar(null));
+$('eq-auto').addEventListener('click',()=>{
+  if (!recuerdos) { aplicar(null); return; }
+  const b=perchas.querySelector('[aria-pressed="true"]');
+  recuerdos.elige(b.value);
+  probar('');
+  b.focus({preventScroll:true}); // este botón se acaba de ir
+});
 $('eq-cerrar').addEventListener('click',()=>ventana.close());
 function recogerEquipo(){
   if (!prueba) return;
   perchas.replaceChildren();
   retrato.replaceChildren();
+  recuerdos?.descuelga(retrato);
   dejarCima();
   prueba='';
 }

@@ -99,6 +99,26 @@ async function conTresD() {
     const cajas = await p.evaluate(() => Object.fromEntries(['.or-letrero', '.or-tu', '.or-cima'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, [r.left, r.top, r.right, r.bottom].map(Math.round)]; })));
     const [w, h] = [390, 844], dentro = ([a, c, e, f]) => a >= -20 && e <= w + 20 && c > 0 && f < h;
     assert.ok(Object.values(cajas).every(dentro) && cajas['.or-tu'][2] < cajas['.or-letrero'][2] && cajas['.or-cima'][3] < cajas['.or-letrero'][1], JSON.stringify(cajas));
+    // (691) Tocar a «Tú» abre su mochila: va vestido de su mapa y cada percha es un recuerdo. Al tocar uno se da la vuelta y se ve en su sitio; otra vez, y vuelve a mirar.
+    await p.locator('.or-tu').click();
+    await p.locator('#d-equipo[open]').waitFor();
+    const mochila = () => p.evaluate(() => { const r = document.querySelector('#eq-retrato'), q = (n) => document.querySelectorAll(n).length; return { traje: r.querySelector('.eq-guia').dataset.traje, vuelto: r.dataset.vuelto, mira: q('.mo-cosa[data-mira]'), puestos: q('.mo-espalda .mo-cosa'), lugares: q('#eq-perchas button:not(.mo-cuentas)'), tiene: q('#eq-perchas [data-visitado]'), cuelgan: q('.mo-espalda .mo-cosa:not([data-falta])'), pulsados: q('#eq-perchas [aria-pressed="true"]'), dice: document.querySelector('#eq-nombre').textContent, usar: document.querySelector('#eq-usar').hidden }; });
+    const antes = await mochila();
+    assert.ok(antes.traje === 'mapa' && antes.usar && antes.lugares === 6 && antes.puestos === 6 && antes.tiene === antes.cuelgan && !antes.vuelto && !antes.pulsados, JSON.stringify(antes));
+    await p.locator('#eq-perchas button').first().click();
+    const vuelto = await mochila();
+    assert.ok(vuelto.vuelto === 'si' && vuelto.mira === 1 && vuelto.pulsados === 1 && vuelto.dice !== antes.dice, JSON.stringify(vuelto));
+    await foto('691-mochila');
+    // En el teléfono cabe sin deslizar y los botones salen enteros, también en el más pequeño.
+    for (const [an, al] of [[320, 640], [390, 844]]) {
+      await p.setViewportSize({ width: an, height: al });
+      const m = await p.waitForFunction((w) => { const t = document.querySelector('#eq-taller'), v = document.querySelector('#d-equipo').getBoundingClientRect(); return innerWidth === w && v.width <= w && { sobra: t.scrollHeight - t.clientHeight, cortados: [...t.querySelectorAll('button, label')].filter((e) => e.offsetParent && e.getBoundingClientRect().bottom > Math.min(v.bottom, innerHeight)).map((e) => e.textContent) }; }, an).then((r) => r.jsonValue());
+      assert.ok(m.sobra <= 1 && !m.cortados.length, `«Equipo» a ${an} × ${al}: ${JSON.stringify(m)}`);
+    }
+    await p.locator('#eq-perchas button').first().click();
+    assert.deepEqual(await mochila(), { ...antes, vuelto: 'no' });
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => !document.querySelector('#d-equipo').open);
     await p.locator('.or-cima').click();
     await p.locator('#d-ruta[open]').waitFor();
     assert.equal(await p.inputValue('#ru-destino'), await p.evaluate(async () => String((await import(document.querySelector('link[href^="/estado.js"]').href)).R.meta)), '(522) la bandera abre las metas en esa cumbre');

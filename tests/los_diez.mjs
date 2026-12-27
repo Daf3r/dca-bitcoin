@@ -232,12 +232,14 @@ const RATOS = Object.keys(R.MOMENTO_MUNDO), lista = (/** @type {any[]} */ l) => 
 
 // 7 y 8. En los otros mapas no existe nada de esto, y ningún nombre nuevo tapa uno de siempre.
 for (const k of RATOS) assert.ok(!(k in V.MOMENTO) && !Object.values({ ...V.MOMENTO, ...V.DIARIO }).includes(k), `«${k}» ya era un momento`);
+const /** @type {Record<string, number>} */ SUYAS = { valle: 1, reino: 8 };
 for (const [n, W] of Object.entries({ valle: V, reino: O })) {
   assert.deepEqual(Object.keys(W.MOMENTO_MUNDO), [], n); assert.equal(W.hay('los-diez'), null);
   for (const f of ['2026-12-09', '2027-03-09', '2027-03-13', '2027-08-05']) for (const h of HORAS) assert.equal(W.ratoMundo(datos(f, h)), '', `${n} ${f} ${h}`);
-  const gente = W.vida(); for (const s of gente.todos) assert.equal(s.huesos.length, 18, `${n}: ${s.quien}`);
+  // (691) «Tú» lleva aparte, además, lo de su traje: la vara en el valle; en el reino, la vara, el libro (dos tapas y una hoja) y sus cuatro chispas.
+  const gente = W.vida(); for (const s of gente.todos) assert.equal(s.huesos.length, s.quien === 'tu' ? 18 + SUYAS[n] : 18, `${n}: ${s.quien}`);
 }
-ok('en el valle y en el reino no hay ratos de los diez, y todos los osos siguen con 18 huesos');
+ok('en el valle y en el reino no hay ratos de los diez, y todos los osos siguen con 18 huesos, menos «Tú», que lleva aparte lo de su traje');
 
 // 10. El valle le presta a su archivo todo lo que pide.
 {

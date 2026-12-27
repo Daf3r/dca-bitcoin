@@ -209,7 +209,7 @@ export function tres({ alCambiar, viejos, vecino }) {
   /** Corriendo a su casa: a cuánto van, a cuánto llegan a la escalera y a cuánto la suben, en metros por segundo; y lo que se separan para no rozarse en ella. */
   const CORREN = { va: 16, llega: 2.4, casa: 6, aparte: 5.4 };
   /** (685) A cuánto corren si les faltan `falta` metros: en un camino largo, más de prisa. Y lo más que corre «Tú» con ellos delante, para que no los alcance. */
-  const corren = (falta) => max(CORREN.va, falta / 7), DELANTE = 60;
+  const corren = (falta) => max(CORREN.va, falta / 7), DELANTE = 55;
   /** ¿«Tú» va a pasar de su escalera mientras lo saludan? Más arriba no caben los cuatro. (686) Tampoco si allá solo caben detrás de él y por delante se les acaba el camino. */
   const pasaDeLargo = (antes, sube) => { if (antes.guia < 0) return false; const alla = separa(sube); return alla ? alla.guia < 0 && sube + antes.guia > largos.at(-1) : sube + antes.guia > BAJADA - 4; };
   /** Cuánto les falta para meterse por su escalera, si «Tú» va por el metro `tu`. */
@@ -304,8 +304,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       abrigo.forEach((p) => { p.visible = Boolean(si); });
       return nuevo;
     },
-    /** Si hoy mandan ellos: entonces los tres de siempre no se ven. */
-    get activo() { return mandan; },
+    /** Si hoy mandan ellos: entonces los tres de siempre no se ven. Al entrar en la película se quedan sin plan antes de que llegue el cuadro siguiente. */
+    get activo() { return mandan && Boolean(plan); },
     /** Lo sembrado que estorba. */
     estorba: (x, z, r) => Boolean(hoy) && TALA.some(([a, b, k]) => (x - a) ** 2 + (z - b) ** 2 < (k + r * 0.4) ** 2),
     /** Lo de hoy (dia-3d.js: `hermanos`: la fecha y sus ratos), o nada. Devuelve si hay algo nuevo que vestir. */

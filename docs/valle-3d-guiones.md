@@ -55,7 +55,7 @@ la **maestra**, el **músico**, el **cartero**, el **pescador**, la **osezna** y
 | Quién | Dónde | Qué hace |
 |---|---|---|
 | Guía · camisita · chiquitín | La cumbre | Saludan por turnos cada 17 s. El guía enseña el valle con la patita; el de la camisita aplaude; el chiquitín juega con sus pies. En diciembre y enero, estos dos se tiran bolas de nieve cada 34 s, sin levantarse, y el guía las mira pasar |
-| «Tú» | Donde va el saldo | Se acomoda la visera y mira a lo lejos; saluda cada 13 s; camina al subir el saldo y deja huellas que se borran en dos minutos y medio |
+| «Tú» | Donde va el saldo | Vestido de su mapa ([691](campamentos/691-tu-de-cada-mapa.md)). Se acomoda el sombrero y mira a lo lejos; saluda cada 13 s; camina al subir el saldo y deja huellas que se borran en dos minutos y medio |
 | Panadera | Puerta de la panadería | Ofrece la canasta y da brincos cada 15 s |
 | Abuela | Junto a la ceiba | Se arropa con el chal; saluda cada 19 s. De 11:30 a 12:30 se pasa a la sombra (`sombra`) |
 | Globero · maestra | A la derecha de la plaza | Él ofrece los globos; ella pasa la página y levanta la vista. Cada 27 s se acomoda los lentes, solo si tiene libre la mano |
