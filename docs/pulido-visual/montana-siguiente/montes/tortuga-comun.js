@@ -34,29 +34,29 @@ function placaDeAnios(m, P, pol, { alto = 4, R = 4, tonos, sem = 1, rayos = 12, 
   const M = per.length, V = (k, h, i) => {
     const q = per[((i % M) + M) % M], s = mezcla(c0[0], q[0], k), f = mezcla(c0[1], q[1], k), p = new T.Vector3(...P(s, f)), a = new T.Vector3(...P(s + 0.4, f)), b = new T.Vector3(...P(s, f + 0.4)), N = new T.Vector3().crossVectors(b.sub(p), a.sub(p)).normalize();
     if (N.y < 0) N.negate(); N.y += hacia; N.normalize();
-    const d = DESPEJA(p.x, p.y, p.z), r = p.clone().addScaledVector(N, h * d - (1 - d) * 0.7);
-    if (d < 0.98) r.y = Math.min(r.y, altura(r.x, r.z) - 0.25 + Math.max(0, h) * d + d * 1.2);
-    return r;
+    // Junto al camino se aplana y se mete en la ladera: ahí manda el terreno.
+    const d = DESPEJA(p.x, p.y, p.z), r = p.clone().addScaledVector(N, h * d - (1 - d) * 1.1); if (d < 0.98) r.y = Math.min(r.y, altura(p.x, p.z) + h * d + d * 1.5 - 0.3);
+    r.N = N; return r;
   };
   // Cada anillo: su cantito y su descanso. El de más arriba, chato.
-  const nivel = []; for (let i = 0; i < R; i++) { const k0 = orilla * (1 - (i / R) * 0.84), k1 = orilla * (1 - ((i + 0.82) / R) * 0.84), h0 = alto * (i / R) ** 0.85, h1 = alto * ((i + 0.62) / R) ** 0.85; nivel.push([k0, i ? h0 : -0.9, k0 - 0.022, h1, i, 1], [k0 - 0.022, h1, k1, alto * ((i + 1) / R) ** 0.85 - 0.1, i, 0]); }
+  const nivel = []; for (let i = 0; i < R; i++) { const k0 = orilla * (1 - (i / R) * 0.84), k1 = orilla * (1 - ((i + 1) / R) * 0.84), h0 = alto * (i / R) ** 0.85, h1 = alto * ((i + 0.62) / R) ** 0.85; nivel.push([k0, i ? h0 : -0.9, k0 - 0.022, h1, i, 1], [k0 - 0.022, h1, k1, alto * ((i + 1) / R) ** 0.85 - 0.1, i, 0]); }
   const u = nivel.at(-1), tapaK = u[2], tapaH = u[3];
   for (const [ka, ha, kb, hb, i, canto] of nivel) {
     const g = manta(2, M, (j, l) => {
       const k = l ? kb : ka, h = l ? hb : ha, v = V(k, h, j), t = 1 - k / orilla, e = Math.abs(((j / M) * rayos) % 1 - 0.5) * 2, ray = paso(0.55, 0.9, e) * paso(0.02, 0.3, t);
       C.copy(K[0]).lerp(K[1], paso(0, 0.3, t)).lerp(K[2], paso(0.25, 0.62, t)).lerp(K[3], paso(0.6, 0.9, t)).lerp(K[4], ray * 0.55); C.multiplyScalar((canto ? 0.72 : 1) * (0.95 + az() * 0.08) * (i % 2 ? 0.95 : 1)); return [v.x, v.y, v.z, `#${C.getHexString()}`];
     });
-    alDerecho(g[0]); m.pon(...g);
+    alDerecho(g[0], V(0, 0, 0).N); m.pon(...g);
   }
   // La tapa.
   const cen = V(0, tapaH + 0.12, 0), p = [], col = []; for (let j = 0; j < M; j++) for (const v of [cen, V(tapaK, tapaH, j), V(tapaK, tapaH, j + 1)]) { p.push(v.x, v.y, v.z); K[3].toArray(col, col.length); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); alDerecho(g); m.pon(g, new Float32Array(col));
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); alDerecho(g, V(0, 0, 0).N); m.pon(g, new Float32Array(col));
 }
-/** Las caras, hacia afuera (lo que da al cielo o a quien mira). */
-function alDerecho(g) {
-  const p = g.attributes.position.array, N = g.attributes.normal; let s = 0; for (let i = 0; i < p.length; i += 3) s += N.array[i] * (p[i] - 11) * 0.4 + N.array[i + 1] * 26 + N.array[i + 2] * (p[i + 2] + 4);
+/** Las caras, hacia afuera: hacia `N`, o hacia donde diga `N(i)` en cada punto. */
+function alDerecho(g, N) {
+  const p = g.attributes.position.array, n = g.attributes.normal; let s = 0; for (let i = 0; i < n.count; i++) { const v = typeof N === 'function' ? N(i) : N; if (v) s += n.getX(i) * v.x + n.getY(i) * v.y + n.getZ(i) * v.z; }
   if (s >= 0) return; if (g.index) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; } else for (let i = 0; i < p.length; i += 9) for (let k = 0; k < 3; k++) [p[i + 3 + k], p[i + 6 + k]] = [p[i + 6 + k], p[i + 3 + k]];
-  for (let i = 0; i < N.array.length; i++) N.array[i] *= -1;
+  for (let i = 0; i < n.array.length; i++) n.array[i] *= -1;
 }
 /** El ojo: su bola oscura con dos brillos, el párpado caído y la línea de abajo. Mira a +z; `ab`, cuánto abre. */
 function ojoDeTortuga(m, o, { piel, ab = 0.62, iris = '#7a4a2a' } = {}) {

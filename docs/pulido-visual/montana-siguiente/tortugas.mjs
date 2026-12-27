@@ -7,20 +7,22 @@ export const tortugas = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FA
   const IMPORTA = (t) => cambia(cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';"), "from './util.js';\nimport { UA }", "from './util.js';\nimport { ruido } from './util.js';\nimport { UA }");
   const base = (de, forma, cual, { cama, piedra, bandera, tele, suelo, tierra = [] }) => con(de, {
     'terreno.js': [terreno(forma)], 'camino.js': [IMPORTA, piezas(cual, { cama, piedra, bandera }, (q) => `${lee('tortuga-comun')}\n${q}`), ...PROPIOS],
-    ...COMUN, 'suelo.js': [roca(suelo), ...TIERRA, ...tierra], 'teleferico.js': [teleferico(tele), ...CABLE], 'faroles.js': FAROLES, 'lejania.js': conNubes,
+    ...COMUN, 'suelo.js': [roca(suelo), ...TIERRA, (t) => t.replace(/nieve = [\d.]+/, 'nieve = 99'), ...tierra], 'teleferico.js': [teleferico(tele), ...CABLE], 'faroles.js': FAROLES, 'lejania.js': conNubes,
     'util.js': [['  r = Math.min(r, w / 2, h / 2, d / 2);\n', '  r = Math.min(r, w / 2, h / 2, d / 2);\n  if (r < 0.04) return caja(w, h, d);\n']], 'tren.js': [['m.bloque(0.46, k === 6 ? 0.78 : 0.56, 0.16,', 'm.caja(0.46, k === 6 ? 0.78 : 0.56, 0.16,']],
   });
   // Dos suelos: el prado del valle y la playa. Sin la calle de negocios nuevos, que importa en círculo y no abre dentro de la app.
   V['tortuga-campo'] = { 'geometria.js': V.orillas['geometria.js'], 'suelo.js': V.orillas['suelo.js'], 'lejania.js': V.pinar['lejania.js'] };
   // ── A · La caminante. Entre placa y placa hay tierra negra y huerto; por debajo del ala, su piel. ──
   const JUNTAS_A = {
-    musgo: '0.', talla: '0.',
-    donde: 'step(length((P.xz - vec2(11., -4.))/vec2(P.x < 11. ? 45. : 33., 33.)), 1.06)*smoothstep(12.6, 14., P.y)*step(length((P.xz - vec2(11., -4.))/vec2(P.x < 11. ? 47. : 35., 35.)), 1.)',
+    musgo: '0.', talla: '0.', cabeza: 'float tramo(vec2 p, vec2 a, vec2 b){ vec2 e = b - a; return length(p - a - e*clamp(dot(p - a, e)/dot(e, e), 0., 1.)); }\nfloat laCola(vec2 p){ return min(min(tramo(p, vec2(-20., 40.), vec2(-31., 32.4)) - 3.7, tramo(p, vec2(-31., 32.4), vec2(-36., 24.)) - 4.9), min(tramo(p, vec2(-36., 24.), vec2(-36., 15.6)) - 5.8, tramo(p, vec2(-36., 15.6), vec2(-30., 9.)) - 6.8)); }',
+    donde: 'max(step(length((P.xz - vec2(9., -4.))/vec2(P.x < 9. ? 45. : 29., 35.)), 1.02)*smoothstep(8.4, 9.2, P.y), smoothstep(.5, .0, laCola(P.xz)))',
     color: `      float an = ruido(P.xz*.55 + P.y*.3), bn = ruido(P.xz*1.9 + P.y*1.1); vec3 piedra = mix(vec3(.10,.17,.06), vec3(.22,.34,.10), smoothstep(.35, .7, an*.6 + bn*.4)); piedra = mix(piedra, vec3(.20,.12,.075), smoothstep(.55, .75, ruido(P.xz*.33 + 9.)*.7 + bn*.3)*.8);
-      float cu = smoothstep(19.4, 18.4, P.y); piedra = mix(piedra, mix(vec3(.10,.23,.215), vec3(.17,.34,.31), bn)*mix(.45, 1., smoothstep(19., 13., P.y)), cu);
+      float cu = smoothstep(19.4, 18.4, P.y), co = smoothstep(.5, .0, laCola(P.xz)); piedra = mix(piedra, mix(vec3(.030,.075,.075), vec3(.06,.13,.12), bn)*mix(.6, 1.2, smoothstep(17., 9., P.y)), cu*(1. - co));
+      // La cola: la misma piel, con sus anillos.
+      vec2 ec = floor(P.xz*1.5 + P.y*.7); piedra = mix(piedra, mix(vec3(.105,.315,.285), vec3(.215,.455,.385), smoothstep(.2, .8, ruido(ec*3.7)*.6 + bn*.5))*(1. - .22*smoothstep(.40, .5, abs(fract(length(P.xz - vec2(-18., 6.))*.42) - .5))), co);
 `,
   };
-  V['m-tortuga-a'] = base('tortuga-campo', 'caminante', 'caminante-piezas', { cama: '#6b4a34', bandera: [-2.5, -1.6, 9.6], tele: [62, 26], suelo: JUNTAS_A,
+  V['m-tortuga-a'] = base('tortuga-campo', 'caminante', 'caminante-piezas', { cama: '#6b4a34', bandera: [-2.5, -1.6, 9.6], tele: [64, 24], suelo: JUNTAS_A,
     piedra: { losa: ['#f0dfbd', '#e2cba2', '#f8ecd2', '#d5b98d'], grada: ['#f4e3bf', '#e0c79b'], muro: ['#c98f6a', '#b87c5a', '#dba57e', '#a96d50'], canto: { tonos: ['#e8c9a0', '#d2a67c', '#f3e0c2', '#b98a64'], cubre: 0.45, alto: 0.24 }, fin: 3, musgo: ['#6fa04a', '#88b457', '#5a8b40'], mata: ['#5c8f45', '#7dab55', '#4a7c3c'], hastaMata: 60 } });
   for (const n of ['m-tortuga-a']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
 };
