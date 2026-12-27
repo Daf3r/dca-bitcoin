@@ -1812,7 +1812,7 @@ export async function montar(lienzo, op) {
     cajasOsos: () => [caja('osos'), ...CARAS.map((p) => [...enPantalla(p, -1.4, 1.3), ...enPantalla(p, 1.4, -1.3)]), ...her.junto.map(([p, m]) => [...enPantalla(p, -2.2, m), ...enPantalla(p, 2.2)]), ...(gua?.caras() ?? []).map((p) => [...enPantalla(p, -1.9, 1.9), ...enPantalla(p, 1.9, -1.9)])], // los de la cumbre, siempre los primeros
     cajaTu: () => cajaDe(yo),
     /** (673) Dónde anda cada uno de los tres hermanos y en qué. Lo usan las pruebas. */
-    get hermanos() { return her.activo ? { sitios: her.sitios, viajes: her.viajes, ...her.anda } : null; },
+    get hermanos() { return her.activo ? { sitios: her.sitios, viajes: her.viajes, ...her.anda, cena: Boolean(her.visita?.grupo.visible) } : null; },
     /** Dónde está cada vecino del pueblo que se ve: { quien: [x, y, z, hacia dónde mira] }. Lo usan las pruebas. */
     get sitios() { return Object.fromEntries(osos.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, [s.obj.position.x, s.obj.position.y, s.obj.position.z, s.obj.rotation.y]])); },
     /** Lo que pasaría en la plaza con ese turno. Con esto se arma la agenda de un día (viaje.js). */

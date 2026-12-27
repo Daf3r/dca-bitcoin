@@ -14082,6 +14082,8 @@ html[data-tresd] #m-parada .pz { width: 46px; background: none; }
 @media (min-width: 1100px) { html[data-tresd] #m-parada .pz { width: 54px; } }
 .v3-dice { padding: 0.5em 0.85em; border-radius: 14px; background: #fff8e8; color: #22181c; font: 650 0.9375rem/1.2 var(--sans); box-shadow: 0 6px 18px rgb(16 24 44 / 0.3); opacity: 0; transition: opacity 0.2s; }
 .v3-dice[data-ver] { opacity: 1; }
+/* (732) El cachorrito es bajito: su nombre va más arriba, para no taparle la cara. */
+.v3-dice[data-ver="Puppy"] { margin-top: -1.35em; }
 /* (509) El globito de un farol: de qué semana es y qué se compró. */
 .v3-farol { display: grid; gap: 0.2em; justify-items: center; pointer-events: none; z-index: 2; }
 .v3-farol small { font-size: 0.8125rem; font-weight: 600; color: #6b5146; }
