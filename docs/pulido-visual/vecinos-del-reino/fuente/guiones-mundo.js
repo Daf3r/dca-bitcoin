@@ -34,3 +34,5 @@ export function ratoMundo({ turno = '', hora: h = 12, hoy = '2026-12-24', animo 
 }
 /** De noche descansan: de 22:00 a 4:00 no hace falta bajarlos, salvo que haya fiesta. */
 export const losEspera = ({ hora: h = 12, meta = '', turno = '' }) => Boolean(meta) || /^nb-/.test(turno) || (h >= 4 && h < 22);
+/** En el reino nadie vigila la montaña a toda hora: es lo del mundo remendado (montar.js lo pide desde los guardianes). */
+export const VIGILAN = '';

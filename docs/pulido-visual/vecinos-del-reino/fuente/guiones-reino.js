@@ -101,7 +101,7 @@ const mirar = (s, p, k = 1) => { const o = s.obj.position, d = atan2(p[0] - o.x,
 const vienen = (...qs) => qs.map((q) => [q, { alto: TALLA[q], arma: (_q, op) => BICHOS[q](op) }]);
 export const invitan = {
   abrepuertas: vienen('heraldo', 'aguadora', 'cantero', 'halconera', 'colmenera'), leccion: vienen('pescalibros', 'reina', 'cantero', 'colmenera'), vidrio: vienen('vidriera', 'cantero', 'heraldo', 'ronda', 'aguadora'), anuncio: vienen('heraldo', 'reina', 'ronda', 'pescalibros', 'colmenera'),
-  feria: vienen('reina', 'colmenera', 'cantero', 'halconera', 'juglar'), domingo: vienen('reina', 'aguadora', 'colmenera', 'halconera', 'pescalibros'), guardia: vienen('ronda', 'heraldo', 'colmenera', 'cantero', 'vidriera'), almuerzo: vienen('juglar', 'aguadora', 'colmenera'), sobremesa: vienen('heraldo', 'colmenera', 'halconera'), siestareal: vienen('cantero', 'colmenera', 'halconera', 'ronda'),
+  feria: vienen('reina', 'colmenera', 'cantero', 'halconera', 'juglar'), domingo: vienen('reina', 'aguadora', 'colmenera', 'halconera', 'pescalibros'), guardia: vienen('ronda', 'heraldo', 'colmenera', 'cantero', 'vidriera'), almuerzo: vienen('juglar', 'aguadora', 'colmenera'), sobremesa: vienen('heraldo', 'colmenera', 'halconera', 'cantero'), siestareal: vienen('cantero', 'colmenera', 'halconera', 'ronda'),
   malabares: vienen('juglar', 'reina', 'colmenera', 'vidriera', 'cantero'), vuelo: vienen('halconera', 'heraldo', 'aguadora', 'ronda'), aguacero: vienen('ronda', 'aguadora', 'pescalibros', 'colmenera', 'heraldo'), libros: vienen('pescalibros', 'reina', 'heraldo', 'aguadora', 'vidriera'),
   comal: vienen('cantero', 'aguadora', 'reina', 'juglar', 'colmenera'), velada: vienen('reina', 'vidriera', 'pescalibros', 'ronda'), villancico: vienen('heraldo', 'reina', 'colmenera', 'vidriera', 'cantero'),
   cenareal: vienen('reina', 'juglar', 'colmenera', 'cantero', 'heraldo'), misareal: vienen('reina', 'cantero', 'colmenera', 'vidriera', 'aguadora'), docereal: vienen('heraldo', 'juglar', 'vidriera', 'cantero', 'reina'),
@@ -261,8 +261,10 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         ...suyos,
         heraldo: [-30.4, 107.7, -0.75, (t) => { const u = ciclo(t + 6, 12)[0], k = entre(u, 0.4, 1.2, 1.5, 2.4), mira = entre(u, 2.8, 3.6, 8.4, 9.2); return { manos: [va(V.brindis, k), null], baja: 0.25 * k + 0.6 * mira, prepara: 0.45 * mira, brinca: u > 9.4 && u < 11.2 ? ((u - 9.4) % 0.9) / 0.9 : 0, mece: 0.4 * sin(t * 1.5) * (1 - mira) }; }, SUYO],
         colmenera: [-42, 105.2, 0.55, (t) => ({ ...dormido(5, 8.4)(t), abejas: 0 }), SUYO], halconera: [-50.9, 102.1, 0.5, (t) => ({ ...dormido(1.6, 10)(t), halcon: { come: 0.5, mira: 0 } }), SUYO],
+        cantero: [-30.6, 101.9, -0.1, dormido(3.4, 9.2), SUYO],
       };
-      return { ...g, estan, fuera: fuera(estan) };
+      // En diciembre el guía se corre junto al puesto, y el cantero quedaría detrás: duerme la suya en casa.
+      return { ...g, estan, fuera: fuera(estan), aparta: { ...g.aparta, cantero: null } };
     },
     // De 14:00 a 16:00: tres pelotas en el aire y la plaza mirando hacia arriba.
     malabares: () => {
@@ -292,7 +294,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         pescalibros: [-22.6, 101.8, -0.35, (t) => ({ cielo: 0.3 * max(0, sin(t * 0.4)), gira: 0.25 * sin(t * 0.33), manos: [va(P.posa, 0.9 * entre(ciclo(t, 12)[0], 3, 4, 7, 8)), null], mece: 0.2 * sin(t) }), SUYO],
         colmenera: [-31.8, 102.7, -0.1, (t) => ({ ...H.colmenera(t, 0), abejas: 0, cielo: 0.2 * max(0, sin(t * 0.5)) }), SUYO], heraldo: [-45.8, 97.2, 0.4, (t) => ({ gira: 0.3 * sin(t * 0.5), cielo: 0.2, mece: 0.3 * sin(t * 1.2) }), { ...SUYO, y: PISO + 0.88 }],
       };
-      return { ...g, estan, fuera: fuera(estan), lleva: () => g.lleva().filter((o) => !o.userData.fuera), aparta: { ronda: [-28.6, 106.8] } };
+      return { ...g, estan, fuera: fuera(estan), lleva: () => g.lleva().filter((o) => !o.userData.fuera), aparta: { ronda: [-28.6, 106.8], colmenera: [-33, 102.5] } };
     },
     // De 16:00 a 17:00: los libros vuelven a su torre. Todos menos uno.
     libros: () => {
@@ -324,7 +326,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
       const canta = (f) => (t) => ({ mece: 0.7 * sin(t * 1.6 + f * 0.3), cielo: 0.12 + 0.1 * sin(t * 0.5 + f), gira: 0.14 * sin(t * 0.4 + f) });
       const estan = {
         musico: [-34.4, 101.6, 0.05, (t) => ({ toca: 1, mece: 0.8 * sin(t * 1.6) })], abuela: [-30.6, 102, -0.25, (t) => ({ ...canta(1)(t), manos: [null, V.vela] })], osezna: [-31.6, 106.2, -0.3, (t) => ({ ...canta(2)(t), manos: [V.junta, V.junta] })],
-        heraldo: [-37.7, 104.2, 0.35, (t) => { const [u] = ciclo(t, 20), h = tocando(u, 4, 9, t); return { ...canta(3)(t), ...h, mece: 0.5 * sin(t * 1.6) }; }, SUYO], reina: [-38.9, 101.2, 0.3, (t) => ({ ...canta(0)(t), manos: [null, va(P.pecho, 0.9)] }), SUYO], colmenera: [-35.6, 106.7, 0.1, (t) => ({ ...canta(4)(t), abejas: 0 }), SUYO],
+        heraldo: [-37.7, 104.2, 0.35, (t) => { const [u] = ciclo(t, 20), h = tocando(u, 4, 9, t); return { ...canta(3)(t), ...h, mece: 0.5 * sin(t * 1.6) }; }, SUYO], reina: [-38.9, 101.2, 0.3, (t) => ({ ...canta(0)(t), manos: [null, va(P.pecho, 0.9)] }), SUYO], colmenera: [-34.9, 107, 0.05, (t) => ({ ...canta(4)(t), abejas: 0 }), SUYO],
         vidriera: [-42.5, 101.3, 0.45, (t) => ({ ...H.vidriera(t, 2), mece: 0.6 * sin(t * 1.6) }), SUYO], cantero: [-25.9, 101.2, -0.4, canta(5), SUYO],
       };
       return { estan, fuera: fuera(estan), luz: [-34.4, 3.2, 104, 11], lleva: () => [lleva('abuela', 'vela', 1, EN_MANO.vela, V.vela)] };

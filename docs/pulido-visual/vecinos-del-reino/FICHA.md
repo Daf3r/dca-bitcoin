@@ -15,7 +15,7 @@ Van de `fuente/` (aquí) a `valle3d/fuente/reino/`, con el mismo nombre. Las imp
 | `cuelga.js` | Lo que cuelga y se mece: cubetas, abejas y pelotas | Después |
 | `costura.js` | Los tonos y las piezas de tela que comparten | Después |
 | `cosas-reino.js` | La ventana del vidrio, el libro vivo, el acebo y los foquitos | Después |
-| `guiones-reino.js` | Los 18 ratos: quién está, dónde y qué hace; los sitios y las tallas | Después |
+| `guiones-reino.js` | Los 20 ratos: quién está, dónde y qué hace; los sitios y las tallas | Después |
 
 `con-los-diez.mjs`, `laminas.mjs` y `tomas.py` son de los bocetos: no van.
 
@@ -24,14 +24,15 @@ Van de `fuente/` (aquí) a `valle3d/fuente/reino/`, con el mismo nombre. Las imp
 No los toqué. El primero es el único que bloquea.
 
 1. **El nombre del archivo aparte.** `valle-3d-los-diez.js` ya es el del mundo remendado, y los dos mapas se pisarían. Hace falta uno por mapa, por ejemplo `los-diez-reino`. Hoy lo piden por su nombre fijo:
-   - `fuente/montar.js`, líneas 408 y 415.
+   - `fuente/montar.js`, líneas 408 y 420 en el `main` de hoy (`fb93afe5`).
    - `movimiento.mjs:41`, `holgura.mjs:23` y `peso.mjs:27`.
    - En `mundos.mjs:16`, `APARTE` necesita la entrada del reino.
-2. **`fuente/vida.js:43`**: `oso(quien, …)` pasa a `(op.arma ?? oso)(quien, …)`. La ronda, la halconera, la aguadora, la colmenera y el juglar se arman con lo suyo.
+2. **`fuente/vida.js:43`**: `oso(quien, …)` pasa a `(op.arma ?? oso)(quien, …)`. Los diez se arman con `BICHOS`.
 3. **`fuente/vida.js:41`**: caben 48 sombras también en el reino. Hoy son 22 fuera del mundo remendado.
 4. **`fuente/vida.js:18`**: los nombres para el lector de pantalla. Propuesta: «La reina», «El que pesca libros», «La escudera y su caracol», «La aguadora», «La vidriera», «El cantero», «La colmenera», «El heraldo», «El juglar» y «La halconera».
-5. **`tests/los_diez.mjs:232-240`** comprueba que en el reino no hay ratos propios. Al entrar estos, esa prueba falla y hay que cambiarla.
-6. **`docs/valle-3d-guiones.md`**: la ficha de cada uno de los 18 ratos.
+5. **`tests/los_diez.mjs:236`** comprueba que en el reino no hay ratos propios. Al entrar estos, esa prueba falla y hay que cambiarla.
+6. **El tope del reino en `tests/la_malla.mjs`**: con los diez quedan 0.2 KB. O sube un poco, o se recorta algo.
+7. **`docs/valle-3d-guiones.md`**: la ficha de cada uno de los 20 ratos.
 
 ## Las tallas y el sitio que ocupan
 
@@ -53,25 +54,52 @@ La talla va en metros. «Llega a» es lo más lejos que alcanza desde su centro,
 | *El globero, de siempre* | | 2.73 m | 2 | 67,490 |
 
 Los sitios están en `guiones-reino.js`, medidos uno por uno. **Moverlos medio metro suele romper algo**: que alguien tape una cara o que dos se rocen al entrar.
-Los anchos (`TALLA`, `anchos`) van con la medida de arriba: la reina, la ronda y la aguadora entran siempre por el oeste.
+Los anchos (`TALLA`, `anchos`) van con la medida de arriba. Los diez llevan ancho propio, así que entran y salen siempre por el oeste.
+
+## Los tres hermanos
+
+De 11:20 a 15:00, los días normales, sus ratos mandan en la plaza (`app/static/hermanos-3d.js`, `PLAZA`) y el turno llega con otro nombre. `ratoMundo` ya los conoce:
+
+| Turno que llega | Rato del reino | Cómo |
+|---|---|---|
+| `arribaCartas` | `guardia` | El mismo de siempre; el cartero está en el castillo con ellos |
+| `comen` | `almuerzo` | Llama a `GUION.comen()` y cambia solo a los vecinos libres |
+| `siestaTres` | `sobremesa` | Igual, con `GUION.siestaTres()`. La osezna del trompo es ahora el heraldo |
+
+No toqué sus archivos. Si el lote de los hermanos cambia `comen` o `siestaTres`, estos dos lo siguen; hay que volver a mirar que nadie los tape.
 
 ## Lo que pesan
 
 | | Medido | Tope |
 |---|---|---|
-| El archivo aparte, armado como para la app | 34.0 KB comprimido (83.6 KB sin comprimir) | |
-| Lo que crece `valle-3d-reino.js` | 1.4 KB: el reino pasa de 163.6 a 165.0 KB de más | 168 |
+| El archivo aparte, armado como para la app | 34.3 KB comprimido | |
+| El reino, con la cuenta de `tests/la_malla.mjs` | Hoy 166.3 KB de más; con los diez, **167.8 KB** | 168 |
 
-@PESO@
+**Lo que se dibuja, como corre en la app** (`VIVO=1`, el peor cuadro de cada día; topes, 320 llamadas y 3.6 M de triángulos):
+
+| | Teléfono, sin los diez | Teléfono, con los diez | 1920 × 1080, sin | 1920 × 1080, con |
+|---|---|---|---|---|
+| Nochebuena | 197 · 1.16 M | 200 · 1.15 M | 219 · 1.93 M | 219 · 1.85 M |
+| Nochebuena, pueblo lleno | 214 · 1.61 M | 211 · 1.60 M | 231 · 2.20 M | 228 · 2.39 M |
+| Las doce uvas, pueblo lleno | 211 · 1.60 M | 213 · 1.59 M | 229 · 2.17 M | |
+| Una meta, pueblo lleno | 174 · 1.52 M | 172 · 1.51 M | 186 · 1.90 M | |
+| Agosto, pueblo lleno | 171 · 1.52 M | 169 · 1.51 M | 189 · 2.23 M | |
+| El anuncio, pueblo lleno | | 175 · 1.51 M | | @A |
+| La feria, pueblo lleno | | 177 · 1.53 M | | @F |
+| El fresco, pueblo lleno | | 189 · 1.54 M | | @V |
+
+**El reino en Nochebuena no pasa de 3.6 M en el teléfono.** Los 3.89 M de antes salieron con todo el detalle puesto, que la app no usa ahí. Los diez casi no lo mueven.
 
 ## Lo que se midió
 
 | Control | Resultado |
 |---|---|
-| Caras tapadas (`caras.mjs`), los 18 ratos, de día, en diciembre y con un vecino nuevo de visita | Ninguna, salvo la panadera detrás del toldo del comal en el teléfono, que ya pasa hoy |
+| Caras tapadas (`caras.mjs`), los ratos de día, los de diciembre y con un vecino nuevo de visita | Ninguna, salvo la panadera detrás del toldo del comal en el teléfono, que ya pasa hoy |
 | Movimiento (`movimiento.mjs --fino`, 60 s) | Los diez, parejos en todos los ratos. Los avisos que quedan son de la abuela, la panadera y los oseznos |
 | El día seguido (`--seguidos 26`), de las puertas al fresco | «Nadie se encima ni salta» |
 | Al entrar (`--llega`) | Pies y manos rápidos en los giros, igual que los vecinos de hoy |
+| Con los tres hermanos, con el reloj corriendo (`hermanos.mjs --roces`), de 11:19 a 15:01 | Ninguno de los diez los roza, tampoco al llegar ni al irse |
+| Encima del `main` de hoy (`fb93afe5`), en una copia aparte | Compila. Las caras, el día seguido y los hermanos dan lo mismo que en mi base (`e7a47f2e`) |
 | Aire al pasar (`holgura.mjs`, medio metro) | Varios por debajo. Los que hay que mirar, en LEEME.md |
 | El cuello de la reina (`laminas.mjs roza`) | No toca cabeza, orejas ni corona en once posturas |
 

@@ -38,9 +38,10 @@ De 22:00 a 4:30 la plaza descansa, como siempre. En cada rato hay más vecinos d
 | Sábado, el mercado | Lo de siempre, con miel de lavanda y pelotas | reina, colmenera, cantero, halconera, juglar | abuela, maestra, osezna |
 | 9:00 a 10:30 | El vidrio y su hueco | vidriera, cantero, heraldo, ronda, aguadora | abuela, cartero |
 | 10:30 a 11:30 | El heraldo anuncia a la reina, y no para | heraldo, reina, ronda, pesca libros, colmenera | abuela, osezna |
-| 11:30 a 12:30 | La ronda le da la vuelta a la fuente | ronda, heraldo, colmenera, cantero, vidriera | panadera y los dos oseznos |
-| 12:30 a 14:00 | La siesta, también la del caracol | cantero, colmenera, halconera, ronda | abuela, músico, osezno |
-| 14:00 a 16:00 | Tres pelotas en el aire | juglar, reina, colmenera, vidriera, cantero | abuela y los dos oseznos |
+| 11:20 a 12:15 | La ronda le da la vuelta a la fuente | ronda, heraldo, colmenera, cantero, vidriera | panadera y los dos oseznos |
+| 12:15 a 13:30 | Los tres hermanos comen en la plaza y el juglar les pone el espectáculo | juglar, aguadora, colmenera | cartero, panadera |
+| 13:30 a 15:00 | Los tres hermanos duermen aquí la siesta. Al trompo juega también el heraldo | heraldo, colmenera, halconera, cantero | abuela, cartero, osezno |
+| 15:00 a 16:00 | Tres pelotas en el aire | juglar, reina, colmenera, vidriera, cantero | abuela y los dos oseznos |
 | 16:00 a 17:00 | Los libros vuelven a su torre. Todos menos uno | pesca libros, reina, heraldo, aguadora, vidriera | maestra, cartero, osezno |
 | 17:00 a 18:00 | El vuelo del halcón | halconera, heraldo, aguadora, ronda | maestra y los dos oseznos |
 | 18:00 a 20:00 | El comal | cantero, aguadora, reina, juglar, colmenera | panadera, músico, osezno |
@@ -51,7 +52,10 @@ De 22:00 a 4:30 la plaza descansa, como siempre. En cada rato hay más vecinos d
 | La misa del gallo | Con el portón a la vista | reina, cantero, colmenera, vidriera, aguadora | abuela, músico y los dos oseznos |
 | Las doce | Trompeta, pelotas y todos mirando al cielo | heraldo, juglar, vidriera, cantero, reina | abuela, músico y los dos oseznos |
 
-El fin de semana se cambian la tarde: el halcón, de 14:00 a 16:00, y las pelotas, de 17:00 a 18:00.
+**Con los tres hermanos:** lo que hacen, la mesa, la banca y el paquete son los de su guion de hoy, sin tocar. Los del reino solo ocupan el sitio de los vecinos libres.
+Los días en que ellos no bajan a la plaza, la ronda va de 11:30 a 12:30, la siesta del caracol (cantero, colmenera, halconera y ronda, con la abuela, el músico y el osezno) de 12:30 a 14:00, y las pelotas empiezan a las 14:00.
+
+El fin de semana se cambian la tarde: primero el halcón y, de 17:00 a 18:00, las pelotas.
 El pan, la música, las cartas y la escuela siguen con quien las hace hoy.
 Jueves y Viernes Santo, y 1 y 2 de noviembre, queda lo de siempre. También el ánimo del precio y las fiestas con turno propio.
 
@@ -61,7 +65,7 @@ Jueves y Viernes Santo, y 1 y 2 de noviembre, queda lo de siempre. También el �
 
 | Archivo | Qué enseña |
 |---|---|
-| `el-dia.webp` | Los 14 ratos del día en la plaza, con su hora |
+| `el-dia.webp` | Los 16 ratos del día en la plaza, con su hora |
 | `navidad.webp` | Los cuatro de diciembre |
 | `gestos.webp` | El gesto de cada quien, en siete cuadros. Salen con lo de diciembre puesto |
 | `seis-lados.webp` | Los diez, el caracol solo y el halcón, por seis lados |
@@ -76,15 +80,17 @@ En las láminas de la plaza, el reloj de la torre marca la hora fija de cada luz
 
 ## Lo que falla
 
-1. **Hay pasos muy justos.** Al cambiar de rato o al dar la ronda, alguno pasa a menos de medio metro de otro o de un mueble. Nadie atraviesa a nadie en el día seguido que se midió. Los más justos son la ronda junto al quiosco, el cantero junto a la banca de la izquierda y la reina con la osezna (0.19 m).
-2. **Un cruce sin resolver:** si a mitad de la tarde deja de llover, el juglar que entra se topa con la halconera que sale, detrás de las casas.
-3. **El tablado se llena.** Con ocho osos, los más grandes quedan hombro con hombro en la feria y en la ronda de mediodía.
-4. **Al comal lo tapa su toldo** en el teléfono: la cara de la panadera queda detrás. Ya pasa hoy con las pupusas; no lo arreglé.
-5. **La ronda y la halconera pesan doble en dibujos** (cuatro en vez de dos), porque llevan un animal.
-6. **Los objetos van cosidos a la mano.** La aguadora no vuelca el agua en la fuente; solo la lleva y la vigila.
-7. **La reina en negro** pierde la cabeza dentro del cuello. La salvan la corona y la falda.
-8. **En el camino no hay nadie nuevo.** Los diez están en la plaza, y los vecinos de la montaña siguen siendo los de hoy.
-9. **Avisos que ya estaban:** al medir el movimiento salen brincos de los oseznos, la abuela y la panadera en el comal, el fresco, la feria, la lluvia, la clase y las doce. Son de sus guiones de hoy.
+1. **Hay pasos muy justos.** Al cambiar de rato o al dar la ronda, alguno pasa a menos de medio metro de otro o de un mueble. Nadie atraviesa a nadie en el día seguido que se midió. Los más justos son la ronda junto al quiosco, el cantero junto a la banca de la izquierda, la reina con la osezna (0.19 m) y la aguadora con los oseznos al llegar al almuerzo (0.13 m, fuera del cuadro).
+2. **La fiesta de una meta la hacen los de siempre.** Los diez se van y llegan la abuela, el globero y los demás, como hoy. Mientras los hermanos comen, el juglar se va por delante de su mesa y los tapa un momento.
+3. **Un cruce sin resolver:** si a mitad de la tarde deja de llover, el juglar que entra se topa con la halconera que sale, detrás de las casas.
+4. **El tablado se llena.** Con ocho osos, los más grandes quedan hombro con hombro en la feria y en la ronda de mediodía.
+5. **Al comal lo tapa su toldo** en el teléfono: la cara de la panadera queda detrás. Ya pasa hoy con las pupusas; no lo arreglé.
+6. **La ronda y la halconera pesan doble en dibujos** (cuatro en vez de dos), porque llevan un animal.
+7. **Los objetos van cosidos a la mano.** La aguadora no vuelca el agua en la fuente; solo la lleva y la vigila.
+8. **La reina en negro** pierde la cabeza dentro del cuello. La salvan la corona y la falda.
+9. **En el camino no hay nadie nuevo.** Los diez están en la plaza, y los vecinos de la montaña siguen siendo los de hoy.
+10. **En diciembre, en la siesta de los hermanos hay empate**: tres del reino y tres de siempre. El cantero no cabe, porque el guía se corre junto al puesto.
+11. **Avisos que ya estaban:** al medir el movimiento salen brincos de los oseznos, la abuela y la panadera en el comal, el fresco, la feria, la lluvia, la clase, la siesta y las doce. Son de sus guiones de hoy.
 
 **Sin revisar:** un teléfono real, un aparato con tarjeta gráfica (aquí no hay, así que no sé a cuántos cuadros corre) y las pruebas del repositorio.
 
