@@ -27,6 +27,8 @@ const asoma = (s, c, dura, plan) => { const v = s % CADA; return [FILA[Math.floo
 const haciaEl = (q, yo) => (RATOS.descansan.asiento[q][0] > SILLA[yo].orilla[0] ? 0.8 : -0.8);
 /** El brinquito del chiquitín para hacer campo; `dePie`, sin irse para atrás. */
 const aUnLado = (k, dePie) => [-0.95 * k, 0.9 * k * (1 - k), dePie ? 0 : CENA.cede[1] * k, 0];
+/** (765) Cuánto llevan echadas las cobijitas de los dos (tres-cosas.js: `cobijita`): salen del cojín antes de que el más chico se acueste, y vuelven a él cuando ya se despertaron. */
+const TAPA = { duermen: (c) => paso(9.6, 12, c) + paso(16.4, 19.6, c), despiertan: (c, dura) => { const s = c - (dura - FLOJO); return 2 - paso(1, 3, s) - paso(3.2, 5.4, s); } };
 /** Los ratos en que los tres están sentados arriba: si él pasa, el chiquitín se corre de un brinquito. `reloj`: [el segundo del día, desde cuándo está el archivo, el plan de los tres]. */
 export function conCampo(reloj) {
   EN_LA_CENA.amigo = (s, plan) => {
@@ -35,6 +37,7 @@ export function conCampo(reloj) {
     if (ve > 0 || g?.rato !== 'descansan') return [ve, suma((t, va) => (va ? entre(t + 1.8, t + 2.8, t + PIE - 0.4, t + PIE + 0.6, s) : 0)), 0.85];
     return [k, q === 'camisita' ? k : 0, haciaEl(q, 'peque')];
   };
+  for (const r in TAPA) RATOS[r].abajo = (c, dura) => { const w = reloj(); return w ? TAPA[r](c, dura) * (w[1] ? paso(34, 38, w[0] - w[1]) : 1) : 0; };
   for (const r of ['descansan', 'cuento', 'arriba']) RATOS[r].hace = Object.fromEntries(Object.entries(RATOS[r].hace).map(([q, hace]) => [q, (c, dura) => {
     const h = hace(c, dura), w = reloj(), k = w && q === 'chiquitin' && r !== 'arriba' ? campo(...w) : 0, [quien, v] = w && r === 'descansan' && !k ? asoma(w[0], c, dura, w[2]) : [], [hola, sitio] = w && r !== 'cuento' ? deVisita(w[2], w[0]) : [0, 0];
     if (hola > 0 || sitio > 0) return { ...h, gira: mezcla(h.gira ?? 0, q === 'chiquitin' ? 0.85 : 0.6, hola), cielo: (h.cielo ?? 0) * (1 - hola), ...(q === 'chiquitin' && { saluda: max(h.saluda ?? 0, hola), corre: aUnLado(sitio, r !== 'descansan') }) };

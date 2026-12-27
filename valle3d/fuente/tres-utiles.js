@@ -4,11 +4,14 @@ import * as T from 'three';
 import { arma, EN_MANO } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { bandeja, cobija, libroGrande, paraguas } from './tres-cosas.js';
-import { bocado, CARTA, conBandeja, delPan, lectura, MESA, MUERDE, PAN, pisoAbajo, PUESTOS, RATOS } from './tres-lugares.js';
+import { bocado, CARTA, conBandeja, delPan, lectura, MESA, MUERDE, PAN, pisoAbajo, PUESTOS, RATOS, TABLADO } from './tres-lugares.js';
 import { cama, libro } from './tres-noche.js';
 import { mezcla, Modelo, paso } from './util.js';
 
-const { PI, max, sin } = Math, P1 = new T.Vector3(), Q1 = new T.Quaternion(), S1 = new T.Vector3(), M1 = new T.Matrix4(), ARRIBA = new T.Vector3(0, 1, 0);
+const { PI } = Math;
+/** (765) Las cobijitas de los dos de abajo: dónde empiezan, contado desde su cama, y lo que tapan. */
+const SUELO1 = PUESTOS.manta[1] + 0.01 - TABLADO.baja, ABAJO = [{ q: 'peque', bajo: 0.72, dx: -0.7, z: 0.9, da: PI / 2, largo: 2.25, alto: 2.02, ancho: 1.42, colores: ['#2fb3bb', '#fff1dc'] }, { q: 'peluche', dx: 0, z: -0.5, da: PI, largo: 0.85, alto: 1.05, ancho: 1.5, colores: ['#d9573a', '#fff1dc'] }];
+const { max, sin } = Math, P1 = new T.Vector3(), Q1 = new T.Quaternion(), S1 = new T.Vector3(), M1 = new T.Matrix4(), ARRIBA = new T.Vector3(0, 1, 0);
 const hecho = (f) => { const m = new Modelo(); f(m); return arma(m); };
 /** El lápiz con que se marca la altura, en medidas de oso: la punta mira hacia el marco de la puerta. */
 const lapiz = (m) => m.en({ rz: 1.2, rx: 0.2 }, () => m.cil(2.2, 2.2, 26, '#e0493c', { y: 4, n: 6 }).pon(new T.ConeGeometry(2.2, 6, 6), '#f0d9a8', { y: 20 }).pon(new T.ConeGeometry(0.8, 2.2, 6), '#23262b', { y: 22 }).cil(2.3, 2.3, 3, '#f3b8b0', { y: -10, n: 8 }));
@@ -45,7 +48,7 @@ export function utiles(quien, vecino) {
   te.scale.setScalar(0.92);
   G.add(te);
   // ── La noche ── El libro, la cobija y, si llueve, el paraguas.
-  const cuento = libroGrande(), sombrilla = paraguas(), [ax, ay, az] = PUESTOS.almohada, manto = cobija(te.children[0].material, { doblada: [ax, ay + 0.5, az], echada: [RATOS.duermen.cama[0] + 0.42, ay + 0.02, RATOS.duermen.cama[2]], largo: 2.2, alto: 2.2, ancho: 1.3 });
+  const cuento = libroGrande(), sombrilla = paraguas(), [ax, ay, az] = PUESTOS.almohada, manto = cobija(te.children[0].material, { doblada: [ax, ay + 0.5, az], echada: [RATOS.duermen.cama[0] + 0.42, ay + 0.02, RATOS.duermen.cama[2]], largo: 2.2, alto: 2.2, ancho: 1.3, chicas: ABAJO.map(({ q, dx, z, ...m }) => ({ ...m, cojin: [TABLADO.x + TABLADO.lugar[q], SUELO1 + 0.09, TABLADO.z + TABLADO.fondo - 0.72], pies: [TABLADO.x + TABLADO.cama[q] + dx, SUELO1, TABLADO.z + TABLADO.fondo - z] })) });
   cuento.grupo.scale.setScalar(0.054);
   sombrilla.grupo.position.set(...PUESTOS.paraguas.slice(0, 3));
   G.add(cuento.grupo, manto.malla, sombrilla.grupo);
@@ -159,7 +162,7 @@ export function utiles(quien, vecino) {
       }
       mueveCarta(c, seg);
       mueveLibro(g ? libro(g.rato, g.c, g.dura) : libro('', 0, 0));
-      manto.mueve(k ? cama(k.rato, k.c, k.dura).tapa : 0);
+      manto.mueve(k ? cama(k.rato, k.c, k.dura).tapa : 0, k ? RATOS[k.rato].abajo?.(k.c, k.dura) : 0);
       sombrilla.mueve(moja);
       // El té: debajo de la tablita y, en casa, en las manos del guía.
       const lleva = g?.rato === 'arriba' ? conBandeja(g.c, g.dura) : 0, [bx, by, bz, br] = PUESTOS.bandeja;

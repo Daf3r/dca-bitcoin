@@ -348,9 +348,29 @@ export function libroGrande() {
 }
 /** Las rayas de la cobija, y sus tres maneras de estar: doblada sobre la almohada (0), extendida en el aire detrás de él (1) y encima del chiquitín (2). `mueve(k)`, de 0 a 2. Es una sola malla que se mueve. */
 const RAYAS = ['#2f7f8c', '#f3dcb4', '#c2453a', '#f3dcb4', '#f0a23a', '#f3dcb4', '#7a4a6a', '#f3dcb4', '#2f7f8c'];
-/** @param {T.Material} material @param {{ doblada: number[], echada: number[], largo: number, alto: number, ancho: number }} op dónde queda, [x, y, z], y lo que tapa: de los pies al pecho, hasta qué altura y a cuánto de cada lado */
-export function cobija(material, { doblada, echada: [ex, ey, ez], largo, alto, ancho }) {
-  const A = 36, B = 40, n = (A + 1) * (B + 1), P = new Float32Array(n * 6), C = new Float32Array(n * 6), I = [], c = new T.Color();
+/** (765) Las del más chico y la de Puppy, que van en la misma malla: de día están enrolladas dentro de su cojín; salen, ruedan hasta las patitas y se desenrollan hacia arriba. `pies`, dónde empieza, y `da`, hacia dónde sube, en radianes. */
+const LARGAS = 35, ANCHAS = 20, PLIEGUES = (LARGAS + 1) * (ANCHAS + 1);
+function cobijita({ cojin: [cx, cy, cz], pies: [px, py, pz], da, largo, alto, ancho, bajo = 0.1, colores }, n0, P, C, I) {
+  const c = new T.Color(), s = sin(da), o = Math.cos(da), pon = (i, x, y, z) => { for (const k of [i, i + PLIEGUES]) { P[(n0 + k) * 3] = x; P[(n0 + k) * 3 + 1] = y; P[(n0 + k) * 3 + 2] = z; } };
+  for (let i = 0; i <= LARGAS; i++) for (let j = 0; j <= ANCHAS; j++) {
+    const k = n0 + i * (ANCHAS + 1) + j, b = k + ANCHAS + 1, m = PLIEGUES;
+    c.set(i > LARGAS - 2 ? '#fff6e2' : colores[Math.floor(i / 5) % colores.length]).toArray(C, k * 3); c.toArray(C, (m + k) * 3);
+    if (i < LARGAS && j < ANCHAS) I.push(k, b, k + 1, k + 1, b, b + 1, m + k, m + k + 1, m + b, m + k + 1, m + b + 1, m + b);
+  }
+  return (k) => {
+    const sale = paso(0, 1, k), sube = paso(1, 2, k);
+    for (let i = 0; i <= LARGAS; i++) for (let j = 0; j <= ANCHAS; j++) {
+      const u = i / LARGAS, v = (j / ANCHAS - 0.5) * 2, w = min(u, sube), r = 0.13 * paso(0, 0.12, u - w), g = (u - w) * largo * 6, h = mezcla(bajo, 1, paso(0, 0.42, w)), a = min(1, abs(v) / 0.72);
+      // `x`, a lo ancho; `y`, hacia arriba; `d`, desde los pies: lo que ya se echó sigue el bulto, y lo que falta va en rollo por delante.
+      const x = v * ancho * mezcla(0.82, 1, h), y = 0.04 + (1 - a ** 3) ** 0.6 * alto * h + r * (1 - Math.cos(g)) + 0.02 * sin(u * 19 + v * 5) * a, d = w * largo + r * sin(g);
+      const X = px + s * d + o * x, Y = py + y, Z = pz + o * d - s * x;
+      pon(i * (ANCHAS + 1) + j, mezcla(cx + (X - px) * 0.3, X, sale), mezcla(cy, Y, sale) + 0.35 * sin(PI * sale), mezcla(cz + (Z - pz) * 0.3, Z, sale));
+    }
+  };
+}
+/** @param {T.Material} material @param {{ doblada: number[], echada: number[], largo: number, alto: number, ancho: number, chicas?: any[] }} op dónde queda, [x, y, z], y lo que tapa: de los pies al pecho, hasta qué altura y a cuánto de cada lado */
+export function cobija(material, { doblada, echada: [ex, ey, ez], largo, alto, ancho, chicas = [] }) {
+  const A = 36, B = 40, n = (A + 1) * (B + 1), nn = 2 * (n + chicas.length * PLIEGUES), P = new Float32Array(nn * 3), C = new Float32Array(nn * 3), I = [], c = new T.Color();
   // Doblada: siete capas, una encima de otra.
   const plegada = (u, v) => { const K = 7, w = v * K, i = min(K - 1, Math.floor(w)), f = w - i, lado = i % 2 ? 1 - f : f, vira = 1 - (2 * abs(f - 0.5)) ** 6; return [doblada[0] + (u - 0.5) * 1.5, doblada[1] + 0.05 + i * 0.075 + 0.075 * f * (1 - vira), doblada[2] + (lado - 0.5) * 0.95 * (1 + 0.02 * i)]; };
   // Encima: sigue el bulto del cuerpo, cae a los lados hasta el suelo y por las patitas se cierra.
@@ -367,18 +387,21 @@ export function cobija(material, { doblada, echada: [ex, ey, ez], largo, alto, a
     c.set(i === A ? '#fff6e2' : RAYAS[min(RAYAS.length - 1, Math.floor(u * RAYAS.length))]).toArray(C, k * 3); c.toArray(C, (n + k) * 3);
     if (i < A && j < B) { const b = k + B + 1; I.push(k, k + 1, b, k + 1, b + 1, b, n + k, n + b, n + k + 1, n + k + 1, n + b, n + b + 1); }
   }
-  const g = new T.BufferGeometry(), p = new T.BufferAttribute(P, 3);
+  const saca = chicas.map((q, i) => cobijita(q, 2 * (n + i * PLIEGUES), P, C, I)), g = new T.BufferGeometry(), p = new T.BufferAttribute(P, 3);
+  for (const f of saca) f(0);
   g.setAttribute('position', p); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setIndex(I);
   g.addGroup(0, Infinity, 0); // cambia mientras se dobla: nadie la junta con otras
   const o = new T.Mesh(g, material);
   o.castShadow = o.receiveShadow = true;
   o.frustumCulled = false;
-  let va = -1;
+  let va = -1, va2 = 0;
   return {
     malla: o,
-    mueve(k) {
-      if (abs(k - va) < 1e-4) return;
-      va = k;
+    /** `k2`: las de los dos de abajo, de 0 (dentro de su cojín) a 2 (tapados). */
+    mueve(k, k2 = 0) {
+      if (abs(k - va) < 1e-4 && abs(k2 - va2) < 1e-4) return;
+      if (k2 !== va2) for (const f of saca) f(k2);
+      va = k; va2 = k2;
       const echa = k > 1, e = paso(0, 1, echa ? k - 1 : k);
       for (let i = 0; i < n; i++) {
         const v = (i % (B + 1)) / B, a = echa ? F[i] : D[i], b = echa ? E[i] : F[i];
