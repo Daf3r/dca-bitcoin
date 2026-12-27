@@ -99,6 +99,7 @@ function mide(k, dato) {
     if (!(n % 3)) for (const [q, que, h] of encima(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien) && !(s.obj.position.z < 92 && s.obj.position.x < -17)))) // (detrás de las casas nadie los ve)
       apunta(q, `${que} (m)`, h, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce);
     if (n % 45 === 20) for (const s of gente.todos) if (s.obj.visible) { const [h, donde] = pico(s); apunta(s.quien, `un pico en la malla: ${donde} (centésimas)`, h, u, TOPE.pico); }
+    if (k === 'cocina' && !(n % 3)) hocico(gente.todos.find((s) => s.quien === 'peluche'), u, (c, d, w, tope) => apunta('cocina', c, d, w, tope));
     if (k === 'cocina') for (const x of peluche.revisa()) { salta(x.que, 'pieza', x.p.toArray(), 1, u, TOPE.salto); loza(x, gente.todos.filter((s) => s.obj.visible), u, (c, d, w, tope) => apunta('cocina', c, d, w, tope)); }
     // Lo que rueda, vuela o se lleva en la mano. Lo que son muchas cosas chiquitas (papelillos, chispas) se mira a ojo.
     if (!llega) m.grupo.traverseVisible((o) => { // (al llegar, las cosas crecen en su sitio)
@@ -262,11 +263,23 @@ function mideCena(dia = '') {
         if (n % 45 === 20) { const [h, donde] = pico(o); apunta(`${o.quien} · un pico en la malla: ${donde} (centésimas)`, h, u, TOPE.pico); }
       }
       if (!(n % 3)) for (const [q, que, h] of encima(ellos)) apunta(`${q} · ${que} (m)`, h / 1.2, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce); // (son más grandes que los vecinos)
+      if (cena.grupo.visible && !(n % 3)) hocico(cena.todos[0], u, apunta);
       if (cena.grupo.visible) for (const x of cena.revisa()) { salta(x.que, x.p.toArray(), 1, TOPE.salto); loza(x, ellos, u, apunta); }
       for (const c of [...antes.keys()]) if (!vistas.has(c)) antes.delete(c);
     }
   }
   return [...malo].filter(([, x]) => x.n).sort((p, q) => q[1].peor / q[1].tope - p[1].peor / p[1].tope);
+}
+/** (730) El hocico del cachorrito sale mucho más que el de un oso, y sus manoplas pasan cerca al revolver y al comer: cuánto se le mete cada una. */
+const HOCICO = [[0, 64.4, 18], [19.4, 16.4, 21]], MANOPLA = [[0, 5.4, 0], [8, 9.7, 6.3]], ALREDEDOR = Array.from({ length: 60 }, (_, i) => { const y = 1 - (2 * i + 1) / 60, a = i * 2.39996, r = Math.sqrt(1 - y * y); return [r * Math.cos(a), y, r * Math.sin(a)]; }), manoplas = new WeakMap();
+function hocico(yo, u, apunta) {
+  if (!manoplas.has(yo)) { let piel = null; yo.obj.traverse((o) => { if (o.isSkinnedMesh) piel ??= o.skeleton; }); manoplas.set(yo, { cabeza: piel.boneInverses[piel.bones.indexOf(yo.huesos[2])], l: [0, 1].map((i) => yo.da(i, new T.Object3D(), { dedos: [0, 1, 0], palma: [0, 0, 1] })) }); }
+  const { cabeza, l } = manoplas.get(yo), m = M4().multiplyMatrices(yo.huesos[2].matrixWorld, cabeza).invert();
+  l.forEach((g, i) => {
+    g.updateWorldMatrix(true, false);
+    const hondo = Math.max(...ALREDEDOR.map((d) => { v1.set(...d.map((x, j) => MANOPLA[0][j] + x * MANOPLA[1][j])).applyMatrix4(g.matrixWorld).applyMatrix4(m); return 1 - Math.hypot(...v1.toArray().map((x, j) => (x - HOCICO[0][j]) / HOCICO[1][j])); })) * 19 * (yo.alto / 100);
+    apunta(`peluche · la patita ${i ? 'der.' : 'izq.'} se le mete en el hocico (m)`, hondo, u, 0.02);
+  });
 }
 /** (731) Lo que lleva la loza del cachorrito: que ningún tazón esté dentro de nadie y que nadie suelte su cuchara. */
 function loza({ que, p, r, de: dueno, mide }, ellos, u, apunta) {

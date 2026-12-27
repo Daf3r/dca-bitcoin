@@ -15,7 +15,7 @@ export function ratoMundo({ turno = '', hora: h = 12, hoy = '2026-12-24', animo 
     case 'mananaLibre': return h < 10.5 ? '' : 'travesura';
     case 'tortillas': case 'salida': return escuela ? 'paso' : '';
     case 'tarde': return dia === 0 ? '' : dia === 6 ? 'poda' : 'torres';
-    case 'vuelta': return h < 17 ? 'trono' : h < 17.5 || navidad ? 'rasgadura' : 'faroles';
+    case 'vuelta': return h < 16.5 ? 'trono' : h < 17.5 || navidad ? 'rasgadura' : 'faroles'; // (732) de 17:00 a 17:45, los días de cena, la cocina del cachorrito
     case 'pupusas': return h < 18 && dia !== 0 ? 'faroles' : 'martillo';
     case 'tp-lluvia': return 'trueno';
     default: return turno; // siesta y fresca: el guion de siempre, con uno o dos más

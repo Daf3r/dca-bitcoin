@@ -37,8 +37,10 @@ export function charola(m) {
   m.torno([[0, 1.6], [5, 1.6], [7.4, 2.6], [7.2, 3], [0, 2.2]], BLANCO, { x: 0, z: 6.4, n: 24 });
   for (const [x, y, z, ry] of [[-2.2, 2.4, 6.2, 0.2], [2.4, 2.5, 6.8, 1.4], [0.1, 3.9, 6.4, 2.6]]) pupusa(m, 4.4, { x, y, z, ry });
 }
+/** Dónde se sube a cocinar, desde el centro de su cocina. En metros. */
+export const SUBIDO = [-0.28, 0.72, -1.13];
 /** Su olla, que él trae y se lleva: dónde va en la cocina, a qué altura está la sopa, lo ancha que es por dentro y de asa a asa, y lo alta. En metros. */
-export const OLLA = { en: [-0.62, 1.09, -0.16], sopa: 0.35, r: 0.37, asas: 0.5, alto: 0.46 };
+export const OLLA = { en: [-0.62, 1.09, -0.16], sopa: 0.35, r: 0.37, boca: 0.465, asas: 0.5, alto: 0.46 };
 export function olla(m) {
   m.torno([[0, 0], [0.34, 0], [0.4, 0.05], [0.42, 0.4], [0.45, 0.44], [0.39, 0.44], [0.37, 0.34], [0, 0.34]], '#3f7fb0', { n: 28 }).cil(0.37, 0.37, 0.02, SOPA, { y: 0.35, n: 24 });
   m.sin(() => { m.torno([[0.395, 0.43], [0.465, 0.445], [0.4, 0.465]], BLANCO, { n: 28 }); for (let i = 0; i < 7; i++) m.esfera(0.05, i % 2 ? VERDE : '#f6d36b', { x: 0.24 * sin(i * 2.3), y: 0.365, z: 0.24 * cos(i * 2.3), sy: 0.5, n: 8 }); });

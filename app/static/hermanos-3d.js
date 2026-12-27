@@ -57,11 +57,13 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
  * y la mesa están listos cuando ellos llegan, y siguen ahí hasta que se van.
  */
 const PLAZA = [['siestaTres', 'siesta', 13.5, 15], ['comen', 'comen', 12.25, 13.5], ['reparten', 'cartero', 11 + 5 / 12, 12.25], ['arribaCartas', 'cartas', 11 + 1 / 3, 12.25]];
-/** Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h */
-export const conEllos = (momento, ratos, h) => PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? (momento === 'pupusas' && h > COCINA[0] - 0.001 && h < COCINA[1] - 0.001 && ratos.some(([q]) => q === 'cenan') ? 'cocina' : momento);
-/** (732) La hora en que el cachorrito cocina en la plaza la cena que luego les sube: donde irían las pupusas, y solo si hay cena. */
-const COCINA = [17.75, 18.75];
-/** Desde qué hora está hoy la cocina: a las seis menos cuarto o, si antes hubo charcos, cuando se secaron. Cero si no hay. @param {(h: number) => string} ve lo que hay en la plaza a esa hora */
-export const cocinaDesde = (ve) => { for (let i = 0; i < 12; i++) if (ve(COCINA[0] + i / 12) === 'cocina') return COCINA[0] + i / 12; return 0; };
+/** Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
+export const conEllos = (momento, ratos, h, mundo = '') => PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? (cocinan(momento, h, COCINA[mundo] ?? COCINA['']) && ratos.some(([q]) => q === 'cenan') ? 'cocina' : momento);
+/** (732) La hora en que el cachorrito cocina en la plaza la cena que luego les sube, y en lugar de qué: de las pupusas; en el remendado, donde a esa hora mandan los faroles y el martillo, un rato antes. Solo si hay cena.
+ * @type {Record<string, [number, number, string]>} */
+const COCINA = { '': [17.75, 18.75, 'pupusas'], remiendo: [17, 17.75, 'vuelta'] };
+const cocinan = (/** @type {string} */ momento, /** @type {number} */ h, /** @type {[number, number, string]} */ [a, b, en]) => momento === en && h > a - 0.001 && h < b - 0.001;
+/** Desde qué hora está hoy la cocina: a las seis menos cuarto o, si antes hubo charcos, cuando se secaron. Cero si no hay. @param {(h: number) => string} ve lo que hay en la plaza a esa hora @param {string} [mundo] */
+export const cocinaDesde = (ve, mundo = '') => { const [a] = COCINA[mundo] ?? COCINA['']; for (let i = 0; i < 12; i++) if (ve(a + i / 12) === 'cocina') return a + i / 12; return 0; };
 /** Dónde está el gato: en el escondite del día o, mientras los tres lo buscan, encima del mural (en el reino, del techito del pozo; en el remendado, del carrete del telar). Sube antes de que lleguen y se baja cuando ya se fueron. @param {string} suyo @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
 export const gatoCon = (suyo, ratos, h, mundo = '') => (h > 14.832 && h < 16.999 && ratos.some(([q]) => q === 'gato') ? (GATO_EN[mundo] ?? 'mural') : suyo);

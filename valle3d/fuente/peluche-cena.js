@@ -7,20 +7,20 @@ import { charola, SITIOS } from './chef.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
 import { CENA, MIDE, SALE } from './peluche-lugares.js';
-import { ABRAZA, agarra, alComer, BASE, capas, conCuchara, cucharada, desdeEl, entre, hacia, hecho, nivel, seno, vajilla } from './peluche-manos.js';
+import { ABRAZA, agarra, alComer, BASE, capas, conCuchara, cucharada, desdeEl, entre, hacia, hecho, nivel, seno, TROMPA, vajilla } from './peluche-manos.js';
 import { caminoDe, dentroDe, enPuerta, porDetras, RATOS, rodea, TALLA } from './tres-lugares.js';
 import { anda, enTramo } from './tres-plan.js';
-import { mezcla, paso } from './util.js';
+import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, cos, hypot, max, sin } = Math, FUERA = 1e9;
 
 // ── Los tiempos, en segundos desde que empieza ──
-/** Se arriman, uno detrás de otro; se abre la trampilla; sube; se para en la almohada; se sienta. */
-const ARRIMA = { camisita: 1.6, guia: 1.95, chiquitin: 2.3 }, ABRE = [3.2, 3.9, 9.6, 10.3], SUBE = [3.9, 7.7], PISA = [7.7, 9.4], SIENTA = [10.4, 11.6], SUYO = [23.6, 24.6];
+/** Se arriman, uno detrás de otro; se abre la trampilla; sube; se para en la almohada; se sienta. `MAS`: lo que tarda de más donde la trampilla queda más lejos. */
+const ARRIMA = { camisita: 1.6, guia: 1.95, chiquitin: 2.3 }, LARGO = hypot(CENA.puff[0] - CENA.sube[2][0], CENA.puff[2] - CENA.sube[2][2]), MAS = 0.75 * max(0, LARGO - 2.1), ABRE = [3.2, 3.9, 9.6 + MAS, 10.3 + MAS], SUBE = [3.9, 7.7], PISA = [7.7, 9.4 + MAS], SIENTA = [10.4 + MAS, 11.6 + MAS], SUYO = [23.6 + MAS, 24.6 + MAS];
 /** Cuándo suelta el cachorrito cada tazón, y cuánto lo tiene cada uno antes de pasarlo. */
-const DA = { camisita: 13.6, guia: 17.2, chiquitin: 20.8 }, PASO = 2.6, FILA = ['chiquitin', 'guia', 'camisita'];
+const DA = { camisita: 13.6 + MAS, guia: 17.2 + MAS, chiquitin: 20.8 + MAS }, PASO = 2.6, FILA = ['chiquitin', 'guia', 'camisita'];
 /** Desde cuándo comen; y lo menos que debe quedar de cena para que valga la pena subir. */
-const COMEN = 27.4, POCO = 90;
+const COMEN = 27.4 + MAS, POCO = 90;
 /** Lo que mide cada tazón, en metros de radio, ya en sus manos. En la charola van más chicos: crecen un poquito cada vez que cambian de patita. */
 const TAZON = { guia: 0.5, camisita: 0.42, chiquitin: 0.37, peluche: 0.33 };
 /** En qué momentos recibe y pasa cada quien, y de quién es ese tazón. */
@@ -46,7 +46,7 @@ const COGE = Object.fromEntries(FILA.map((q) => {
   const [x, y, z, r] = SITIOS[q], k = CHAROLA.s, [, ty, tz] = CHAROLA.regazo, R = r * k, g = [-x * k + 0.85 * R, ty + y * k + 0.42 * R, tz + z * k];
   return [q, { coge: agarra(g, [-0.5, 0, 0.85], [-1, 0.1, -0.5], [40, 26, 0]), alza: agarra([g[0] + 5, g[1] + 9, g[2] + 3], [-0.35, 0.05, 0.9], [-0.9, 0.45, -0.2], [42, 24, 0]) }];
 }));
-for (const q in PARADO) Object.assign(POSES[q] ??= {}, conCuchara(TAZON[q], PARADO[q].L));
+for (const q in PARADO) Object.assign(POSES[q] ??= {}, conCuchara(TAZON[q], PARADO[q].L, q === 'peluche' ? TROMPA : 0));
 
 // ── Comer ──
 /** Cada quien a su paso: cada cuánto se lleva una cucharada, y desde cuándo. */
@@ -56,7 +56,7 @@ export function cena({ tarde = false } = {}) {
   const G = new T.Group(), R = RATOS.cenan, antes = RATOS.descansan.hace, ORDEN = ['peluche', ...FILA];
   G.name = 'cena';
   const s = oso('peluche', { alto: MIDE.arriba, fase: 2.2 });
-  s.quien = 'peluche'; s.nombre = 'Puppy';
+  Object.assign(s, { quien: 'peluche', nombre: 'Puppy', toque: -9, mirado: -9 });
   const ropa = [s.viste('chef-mandil'), s.viste('chef-gorro')];
   const bandeja = hecho(charola), loza = vajilla(G, ORDEN), { va: lleva, enLaPatita, enElCuerpo } = loza;
   G.add(s.obj, bandeja);
@@ -89,7 +89,7 @@ export function cena({ tarde = false } = {}) {
   const hace = (q) => (c, dura) => {
     const v = va(c, dura), d = antes[q](c, dura);
     if (!v) return d;
-    const { u } = v, e = come(q, v), a = paso(ARRIMA[q], ARRIMA[q] + 0.55, u), sube = entre(3.4, 4.2, 11, 12.2, u), i = FILA.indexOf(q), ojos = atento(q, u), R0 = RATOS.cenan, [x, z, r] = CENA.sitio[q], A = R0.asiento[q], LADO = [0.72, 0.62, 0.7][i];
+    const { u } = v, e = come(q, v), a = paso(ARRIMA[q], ARRIMA[q] + 0.55, u), sube = entre(3.4, 4.2, 11 + MAS, 12.2 + MAS, u), i = FILA.indexOf(q), ojos = atento(q, u), R0 = RATOS.cenan, [x, z, r] = CENA.sitio[q], A = R0.asiento[q], LADO = [0.72, 0.62, 0.7][i];
     const platica = v.come > 0 && v.queda > 0 ? platican(q, v.come) : { gira: 0, rie: 0 }, adios = v.fin ? entre(2.4, 3.6, 8.2, 9.4, u) : 0, comiendo = e.w1;
     const mira = sube * (v.fin ? 0.75 : 0.62) * (1 - abs(ojos)) + (ojos < 0 ? 0.7 * LADO : q === 'chiquitin' ? 0.42 : 0.6) * ojos;
     const h = {
@@ -118,9 +118,9 @@ export function cena({ tarde = false } = {}) {
     if (u < SUBE[0]) return null;
     if (u < SUBE[1]) { const k = (u - SUBE[0]) / (SUBE[1] - SUBE[0]), q = k * (1.6 - 0.6 * k); p = [...porLasGradas(gradas, q), r0]; H.anda = 0.75 * (1 - paso(0.9, 1, k) * 0.3); H.zanco = (q * 5.2) / (0.577 * L); }
     else if (u < PISA[1]) {
-      const k = (u - PISA[0]) / (PISA[1] - PISA[0]), q = paso(0, 1, k), a = gradas[2], sube = paso(0.25, 0.8, k);
+      const k = (u - PISA[0]) / (PISA[1] - PISA[0]), q = paso(0, 1, k), a = gradas[2], sube = paso(-1.28, -0.34, u - PISA[1]);
       p = [mezcla(a[0], px, q), mezcla(a[1], py, sube) + 0.12 * sin(PI * k), mezcla(a[2], pz, q), fin ? mezcla(PI, pr, paso(0.45, 1, k)) : mezcla(r0, pr, q)];
-      H.anda = 0.7 * paso(0, 0.12, k) * (1 - paso(0.8, 1, k)) + 0.5 * (1 - paso(0, 0.12, k)); H.zanco = (5.2 + q * 2.3) / (0.577 * L);
+      H.anda = 0.7 * paso(0, 0.12, k) * (1 - paso(0.8, 1, k)) + 0.5 * (1 - paso(0, 0.12, k)); H.zanco = (5.2 + q * (LARGO + 0.3)) / (0.577 * L);
     } else p = [px, py, pz, pr];
     const w = paso(SIENTA[0], SIENTA[1], u), e = come('peluche', v), suyo = paso(SUYO[0], SUYO[1], u), platica = v.come > 0 && v.queda > 0 ? platican('peluche', v.come) : { gira: 0, rie: 0 };
     p[1] -= 0.115 * L * w;
@@ -137,7 +137,7 @@ export function cena({ tarde = false } = {}) {
     alComer(I, D, POSES.peluche, e);
     H.manos = [capas(...I), capas(...D)];
     Object.assign(H, {
-      cola: max(entre(9, 9.6, 21, 24, u), platica.rie, entre(24, 25, 30, 34, u)), gira: -0.5 * lado - 0.18 * abajo + platica.gira * (1 - e.e) * e.w1, baja: 0.5 * abajo + 0.2 * lado + e.w1 * 0.3 * (1 - e.e) * (1 - abs(platica.gira)),
+      cola: max(entre(9 + MAS, 9.6 + MAS, 21 + MAS, 24 + MAS, u), platica.rie, entre(24 + MAS, 25 + MAS, 30 + MAS, 34 + MAS, u)), gira: -0.5 * lado - 0.18 * abajo + (platica.gira - 0.22) * (1 - paso(0, 0.6, e.e)) * e.w1, baja: 0.5 * abajo + 0.2 * lado + e.w1 * 0.08 * (1 - e.e), // (con el hocico que tiene, si agacha más la cara topa con su patita)
       ladea: 0.06 * sin(t * 0.7) + 0.05 * e.mastica * sin(t * 5.4), mece: 0.15 * sin(t * 0.9) + 0.45 * platica.rie * sin(t * 7.6), cielo: 0.1 * e.mastica,
     });
     return { p, H, L, regazo: w };
@@ -153,7 +153,9 @@ export function cena({ tarde = false } = {}) {
   function abajo(c0, dura, tu, seg) {
     const v = camino(c0, dura, tu, seg), g = v.oculto || desde !== 0 ? null : seg > v.ida.t0 && seg < v.ida.t1 ? v.ida : seg > v.vuelta.t0 && seg < v.vuelta.t1 ? v.vuelta : null, d = g && enTramo(g, seg);
     if (!d || dentroDe(d.x, d.z)) return null;
-    return { p: [d.x, d.y, d.z, d.ry], L: MIDE.abajo, regazo: 0, H: { anda: d.anda, zanco: d.dist / (0.577 * MIDE.abajo), cola: 1, manos: [capas([BORDE, 1]), capas([BORDE, 1])] } };
+    // Tiene las patitas cortas: una grada o un bordillo lo sube en un paso, y no de golpe.
+    const alto = [-0.15, -0.075, 0.075, 0.15].reduce((y, e) => y + (enTramo(g, tope(seg + e, g.t0 + 0.01, g.t1 - 0.01))?.y ?? d.y), d.y) / 5;
+    return { p: [d.x, alto, d.z, d.ry], L: MIDE.abajo, regazo: 0, H: { anda: d.anda, zanco: d.dist / (0.577 * MIDE.abajo), cola: 1, manos: [capas([BORDE, 1]), capas([BORDE, 1])] } };
   }
 
   // ── Las cosas ──
@@ -186,12 +188,14 @@ export function cena({ tarde = false } = {}) {
       const r = plan?.ratos.cenan, c = r ? seg - r.c0 : 0;
       if (r && desde === null && seg > 0) desde = max(0, c + 0.6);
       const v = r ? va(c, r.dura) : null, x = !r ? null : v ? arriba(v, t) ?? abajo(r.c0, r.dura, tu, seg) : abajo(r.c0, r.dura, tu, seg);
-      G.visible = Boolean(x);
+      G.visible = s.obj.visible = Boolean(x);
       if (!x) return;
       const { p, H, L } = x, e = L / 100;
       s.alto = L;
       s.obj.scale.setScalar(e); s.obj.position.set(p[0], p[1], p[2]); s.obj.rotation.y = p[3];
-      s.anima(t, { ...H, mira: [0, 0] });
+      // Si alguien lo toca o le deja el ratón encima, levanta la vista y mueve la cola: tiene las patitas ocupadas.
+      const w1 = t - max(s.toque, s.mirado), hola = paso(0, 0.35, w1) * (1 - paso(2.2, 2.8, w1));
+      s.anima(t, { ...H, cola: max(H.cola ?? 0, hola), cielo: (H.cielo ?? 0) + 0.32 * hola, ladea: (H.ladea ?? 0) + 0.12 * hola * sin(t * 5), mira: [0, 0] });
       const de = { peluche: s, ...Object.fromEntries(tres.map((o) => [o.quien, o])) };
       for (const o of Object.values(de)) o.obj.updateMatrixWorld(true);
       const w = paso(SIENTA[0], SIENTA[1], v?.u ?? 0);

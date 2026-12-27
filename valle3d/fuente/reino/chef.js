@@ -34,8 +34,10 @@ export function charola(m) {
   for (const l of [-1, 1]) m.tubo([[23 * l, 2.4, -5], [27.4 * l, 5, -3], [27.4 * l, 5, 3], [23 * l, 2.4, 5]], 1.1, '#c4922c', { n: 7, tramos: 14 });
   m.en({ y: 1.6, z: 5.6 }, () => { m.torno([[0, 0], [5.4, 0], [6.6, 3], [7, 3.4], [5.8, 4.4], [3, 5.6], [0, 6]], ['#b86a2c', '#f0b566'], { n: 24 }); m.sin(() => { for (let i = 0; i < 10; i++) m.esfera(0.95, '#e9a552', { x: 6.5 * sin(i * 0.628), y: 3.7, z: 6.5 * cos(i * 0.628), n: 8 }); }); });
 }
+/** Dónde se sube a cocinar, desde el centro de su cocina. En metros. */
+export const SUBIDO = [-0.18, 0.72, -1.08];
 /** Su olla, que él trae y se lleva: dónde va en la cocina, a qué altura está la sopa, lo ancha que es por dentro y de asa a asa, y lo alta. En metros. */
-export const OLLA = { en: [-0.32, 0.8, -0.02], sopa: 0.53, r: 0.36, asas: 0.54, alto: 0.63 };
+export const OLLA = { en: [-0.32, 0.8, -0.02], sopa: 0.53, r: 0.36, boca: 0.485, asas: 0.54, alto: 0.63 };
 export const olla = (m) => m.en({ s: 0.92 }, () => {
   m.torno([[0, 0], [0.26, 0.02], [0.44, 0.16], [0.5, 0.36], [0.46, 0.54], [0.42, 0.6], [0.5, 0.65], [0.46, 0.68], [0.38, 0.6], [0, 0.56]], '#c7703a', { n: 30 }).cil(0.4, 0.4, 0.02, '#c9853a', { y: 0.575, n: 26 });
   m.sin(() => { for (let i = 0; i < 9; i++) m.esfera(0.055, ['#e8603c', VERDE, '#f6d36b'][i % 3], { x: 0.27 * sin(i * 2.4) * (0.4 + (i % 3) * 0.3), y: 0.595, z: 0.27 * cos(i * 2.4) * (0.4 + (i % 3) * 0.3), sy: 0.5, n: 8 }); m.torno([[0.485, 0.27], [0.525, 0.31], [0.49, 0.35]], ORO, { n: 30 }); });

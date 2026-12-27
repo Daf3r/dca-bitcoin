@@ -18,8 +18,8 @@ const { PI, abs, atan2, cos, hypot, max, min, sin } = Math, QUIENES = ['osezno',
 const PRIMERO = 40, SEGUIDO = 23, CADA = 62, ULTIMO = 110, ACABAN = 14;
 /** Una vuelta: va, da su tazón, espera a que se lo llenen, lo recibe, regresa y come. */
 const IDA = 3.9, DA = 4.8, ECHA = 7, CUCHARON = 2.1, RECIBE = 12.9, VUELVE = 14.6, COME = 19.4;
-/** A qué hora acaba, y cuánto dura si no se sabe desde cuándo es (para mirarla suelta). */
-const FIN = 18.75, SUELTA = 1200;
+/** A qué hora acaba, según a cuál empezó (hermanos-3d.js: `COCINA`), y cuánto dura si no se sabe (para mirarla suelta). */
+const acaba = (desde) => (desde < 17.6 ? 17.75 : 18.75), SUELTA = 1200;
 /** Cada quien a su paso: cada cuánto se lleva una cucharada, y desde cuándo. */
 const RITMO = { osezno: [4.9, 0.2], osezna: [5.7, 1.1], abuela: [7.1, 0.5] };
 /** A quién le toca, y en qué segundo de los `D` que dura la cocina. */
@@ -33,7 +33,7 @@ const AGARRA0 = agarra([0, 0, 0], CUCHARON_V.dedos, CUCHARON_V.palma, CUCHARON_V
 /** Lo que mide el cucharón de la patita a la punta, en medidas de oso; en `chef-comun.js` mide 39. */
 const VARA = 31;
 /** La olla en brazos, pegada a la barriga, y donde va: qué tan lejos y a qué altura le queda su base. `RO`, hacia dónde se voltea para asentarla; `CHUECA`, lo que la gira para que el cucharón no le dé en la cara. */
-const EN_OLLA = [COCINA.carro[0] + OLLA.en[0], COCINA.piso + OLLA.en[1], COCINA.carro[1] + OLLA.en[2]], u100 = 100 / L, RO = atan2(EN_OLLA[0] - CX, EN_OLLA[2] - CZ), PANZA = (OLLA.r + 0.05) * u100, CERCA = 15.5 + PANZA, LEJOS = hypot(EN_OLLA[0] - CX, EN_OLLA[2] - CZ) * u100, MESA = (EN_OLLA[1] - CY) * u100, ALZA = 3, CHUECA = -1.1;
+const EN_OLLA = [COCINA.carro[0] + OLLA.en[0], COCINA.piso + OLLA.en[1], COCINA.carro[1] + OLLA.en[2]], u100 = 100 / L, RO = atan2(EN_OLLA[0] - CX, EN_OLLA[2] - CZ), PANZA = (OLLA.r + 0.05) * u100, CERCA = 15.5 + (OLLA.boca - 0.015) * u100, LEJOS = hypot(EN_OLLA[0] - CX, EN_OLLA[2] - CZ) * u100, MESA = (EN_OLLA[1] - CY) * u100, ALZA = 3, CHUECA = -1.1;
 const CARGA = { en: [0, 0, 0], dedos: [0.5, 0.05, 0.85], palma: [-0.86, 0.1, 0.5], polo: [40, 18, 0] }, CARGA0 = agarra([0, 0, 0], CARGA.dedos, CARGA.palma, CARGA.polo).en;
 
 /** Los puestos de cada quien: dónde come, dónde pide y por dónde pasa el tazón. */
@@ -116,7 +116,7 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
     TIP.set(ox + m * sin(g), oy + OLLA.sopa - 0.11 + 0.56 * alza - 0.05 * seno(1.2, 1.7, echa), oz + m * cos(g) - 0.06 * alza);
     // Encima del tazón, que está en la otra patita.
     if (cruza > 0) TIP.lerp(A.set(CX + 0.15 * L, CY + 0.46 * L, CZ + 0.355 * L), cruza);
-    const [gx, gy, gz] = desdeEl([CX, CY, CZ, 0], L, TIP.toArray()), G0 = [mezcla(-15 + 0.28 * (gx + 16.6), -13, cruza), mezcla(50 + 2 * alza, 48, cruza), mezcla(28 + 0.3 * (gz - 47), 27, cruza)], n = VARA / hypot(gx - G0[0], gy - G0[1], gz - G0[2]);
+    const [gx, gy, gz] = desdeEl([CX, CY, CZ, 0], L, TIP.toArray()), G0 = [mezcla(-26 + 0.28 * (gx + 16.6), -19, cruza), mezcla(50 + 2 * alza, 45, cruza), mezcla(30 + 0.3 * (gz - 47), 35, cruza)], n = VARA / hypot(gx - G0[0], gy - G0[1], gz - G0[2]);
     // La patita, a lo que mide el mango: si la punta se acerca, va más atrás.
     CUCHARON_V.en = [0, 1, 2].map((k) => { const q = [gx, gy, gz][k], h = mezcla(G0[k], q - (q - G0[k]) * n, 0.5); return (k ? h : -h) + AGARRA0[k]; });
     vara = { mano, llena: echa < 0 ? 0 : paso(0.4, 0.6, echa) * (1 - paso(1.4, 1.68, echa)), voltea: echa < 0 ? 0 : 1.25 * entre(1.3, 1.6, 1.7, 1.95, echa), G0: CUCHARON_V.en };
@@ -130,7 +130,7 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
     const gx1 = echa >= 0 ? 1 : 0, vuelta = 4 * voltea * (1 - voltea);
     return {
       propio: true, consigo: puesta < 0.01, manos: [capas(...I), capas(...Dd)], anda: 0.42 * vuelta, zanco: 0.9 * voltea, cola: max(0.35, voltea),
-      gira: (0.05 * sin(g) - 0.16) * revuelve * (1 - voltea) + gx1 * mezcla(-0.12, 0.16, cruza), baja: mezcla(0.42 * (1 - voltea) * (1 - 0.25 * revuelve) - 0.06 * voltea, 0.3 * puesta, tiene), ladea: 0.05 * sin(c * 0.9) * (1 - voltea), mece: 0.12 * revuelve * sin(g) + 0.3 * voltea * sin(c * 5), cielo: 0,
+      gira: (0.05 * sin(g) - 0.16) * revuelve * (1 - voltea) + gx1 * mezcla(-0.12, 0.16, cruza), baja: mezcla(0.2 * (1 - voltea) - 0.06 * voltea, 0.3 * puesta, tiene), ladea: 0.05 * sin(c * 0.9) * (1 - voltea), mece: 0.12 * revuelve * sin(g) + 0.3 * voltea * sin(c * 5), cielo: 0.5 * voltea,
     };
   }
 
@@ -182,7 +182,7 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
   const marca = (q, que = 'su tazón') => cinne(q, que, 1, () => new T.Group());
   const arma = (dato) => {
     P = puestos(de); llega = -Infinity;
-    desde = parseFloat(dato) || 0; D = desde ? (FIN - desde) * 3600 : SUELTA; l = turnos(D);
+    desde = parseFloat(dato) || 0; D = desde ? (acaba(desde) - desde) * 3600 : SUELTA; l = turnos(D);
     if (!G) {
       G = new T.Group(); loza = vajilla(G, QUIENES); palo = hecho(cucharon); G.add(palo);
       trago = hecho((m) => m.sin(() => { sopa(m, 5.4); })); trago.position.set(0, 39.6, 3.4); trago.rotation.x = PI / 2; palo.add(trago);
@@ -211,7 +211,7 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
         luz: [COCINA.carro[0] + 0.2, 3, COCINA.carro[1] - 0.2, 7],
         estan: {
           peluche: [CX, CZ, 0, chef, { y: CY, suya: true }], ...Object.fromEntries(QUIENES.map((q) => [q, [P[q].x, P[q].z, P[q].ry, comensal(q)]])),
-          ...Object.fromEntries(Object.entries(COCINA.quedan).map(([q, [x, z, r]]) => [q, [x, z, r, ...estan[q].slice(3)]])), ...Object.fromEntries(vienen.map((q) => [q, estan[q]])), globero: [...COCINA.globero, (t) => ({ mece: 0.6 * sin(t * 1.8) }), { suyo: true }],
+          ...Object.fromEntries(Object.entries(COCINA.quedan).map(([q, [x, z, r]]) => [q, [x, z, r, ...estan[q].slice(3)]])), ...Object.fromEntries(vienen.map((q) => [q, estan[q]])), globero: [...COCINA.globero, (t) => ({ mece: 0.6 * sin(t * 1.8) }), { suyo: true }], panadera: [...COCINA.panadera, (_u, s, t) => s.casa.hace(t, s), { suyo: true }],
         },
         saca: () => [carrito()],
         lleva: () => [...copas('cartero', ...vienen), ...QUIENES.map((q) => marca(q)), marca('peluche', 'su olla')],

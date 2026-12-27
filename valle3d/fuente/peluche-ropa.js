@@ -2,6 +2,7 @@
 // hocico grande con su pinza, las orejas largas caídas (de un azul más fuerte por delante), dos botones por ojos, el lazo plateado y el bordado del pecho.
 import * as T from 'three';
 import { gorro, TRAJE } from './chef.js';
+import { puntada } from './chef-comun.js';
 import { mezcla, paso, tabla, tope } from './util.js';
 
 const FELPA = '#9bd0ea', CLARA = '#b0dbf0', AZUL = '#4a9dc8', HILO = '#64a5c3', PLATA = '#dfe8ee', PLATA_O = '#a9bac6', BOTON = '#120f12';
@@ -170,8 +171,8 @@ export function prendasPeluche({ sabana, CUERPO, CABEZA }) {
       m.sin(() => {
         m.tubo(Array.from({ length: 29 }, (_, i) => { const u = i / 28; return en(mezcla(-A, A, u), orilla(u) + 1.5, 0.25); }), 0.6, TRAJE.filo, { n: 5, tramos: 56 });
         if (TRAJE.puntadas) {
-          for (const u of [0.2, 0.4, 0.6, 0.8]) for (let k = 0; k < 6; k++) { const a = mezcla(-A, A, u), y = 9 + k * 2.2; m.tubo([en(a - 0.035, y, 0.3), en(a, y + 0.1, 0.5), en(a + 0.035, y, 0.3)], 0.32, '#fbf1d8', { n: 4, tramos: 2 }); }
-          for (let k = 0; k < 14; k++) { const a = mezcla(-A * 0.92, A * 0.92, k / 13), y = 14.6; m.tubo([en(a, y - 0.8, 0.3), en(a, y, 0.5), en(a, y + 0.8, 0.3)], 0.32, '#fbf1d8', { n: 4, tramos: 2 }); }
+          for (const u of [0.2, 0.4, 0.6, 0.8]) for (let k = 0; k < 6; k++) { const a = mezcla(-A, A, u), y = 9 + k * 2.2; puntada(m, en(a - 0.035, y, 0.3), en(a, y + 0.1, 0.5), en(a + 0.035, y, 0.3), 0.32, '#fbf1d8'); }
+          for (let k = 0; k < 14; k++) { const a = mezcla(-A * 0.92, A * 0.92, k / 13), y = 14.6; puntada(m, en(a, y - 0.8, 0.3), en(a, y, 0.5), en(a, y + 0.8, 0.3), 0.32, '#fbf1d8'); }
         }
       });
       m.tubo(Array.from({ length: 33 }, (_, i) => en((i / 32) * 2 * PI - PI, alto, 0.1)), 1.25, TRAJE.cinta, { n: 7, tramos: 64 });
