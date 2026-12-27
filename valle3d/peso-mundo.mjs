@@ -15,7 +15,7 @@ import { delMundo, MUNDOS } from './mundos.mjs';
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const quienes = process.argv.length > 2 ? process.argv.slice(2).map((m) => (m === 'valle' ? '' : m)) : ['', ...MUNDOS];
 const VIVO = process.env.VIVO ? await readFile(join(aqui, '../app/static/detalle-3d.js'), 'utf8') : '';
-const PANTALLAS = [[1920, 1080, false], [390, 844, true], [844, 390, true]].slice(0, VIVO ? 2 : 3);
+const PANTALLAS = [[1920, 1080, false], [390, 844, true], [844, 390, true]].slice(0, VIVO ? 2 : 3).filter((_, i) => !process.env.PANTALLA || Number(process.env.PANTALLA) === i); // PANTALLA=0, solo el monitor; 1, solo el teléfono
 const lleno = { n: 16, parte: null, nuevo: '', recien: '', obras: 6, lleva: 0, arbol: 12 };
 const DIAS = {
   corriente: { hora: 'dia', dia: { hoy: '2027-06-10', turno: '' } },
@@ -30,6 +30,8 @@ const DIAS = {
   'pueblo lleno y lluvia': { hora: 'dia', dia: { hoy: '2027-06-10', turno: '', pueblo: lleno, tiempo: { lluvia: 1, gris: 1, charcos: 0.5 } } },
 };
 if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'agosto, pueblo lleno', 'las doce uvas, pueblo lleno', 'una meta, pueblo lleno'].includes(k)) delete DIAS[k];
+// (720) RATOS=comereal,sobremesa node peso-mundo.mjs reino: además, esos ratos de los diez, con su hora; los tres hermanos llegan en los suyos.
+for (const k of process.env.RATOS?.split(',') ?? []) DIAS[k] = { hora: /comal|velada|villancico|real$/.test(k) && !/^(domingo|come|siesta)real$/.test(k) ? 'noche' : 'dia', dia: { hoy: '2027-06-10', turno: k, pueblo: lleno, hora: { comereal: 12.75, sobremesa: 13.95 }[k] ?? 10 } };
 if (process.env.DIA) for (const k of Object.keys(DIAS)) if (!process.env.DIA.split(',').some((q) => k.includes(q))) delete DIAS[k];
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};

@@ -3,6 +3,7 @@
 //   node tiras.mjs clip.mp4 posada --quien jose --desde 26 --dura 6               un clip corto
 //   … --contra <carpeta fuente>     lo mismo con el código de antes, encima (o a la izquierda en un clip)
 // `--solo` quita a los demás y las cosas; `--pies` baja la cámara a las patas; `--de otro` llega andando desde otro momento; `--lado` pone la cámara a un lado del que anda; `--ancho 8`, metros que se ven.
+// (720) Con MUNDO=reino o MUNDO=remiendo salen también los de su archivo aparte. `--diciembre`, con el portal puesto; `--dia 2027-02-03`, otro día; con `--de`, `--antes 8`, cuánto llevaba en lo anterior.
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -13,10 +14,10 @@ import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, hay = (k) => { const i = arg.indexOf(k); return i >= 0 && Boolean(arg.splice(i, 1)); };
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
-const op = { quien: lee('--quien', ''), desde: Number(lee('--desde', 2)), ancho: Number(lee('--ancho', 7)), de: lee('--de', ''), lado: hay('--lado'), fijo: hay('--fijo'), solo: hay('--solo'), pies: hay('--pies') }, contra = lee('--contra', ''), dura = Number(lee('--dura', 0)), FPS = 30;
+const op = { quien: lee('--quien', ''), desde: Number(lee('--desde', 2)), ancho: Number(lee('--ancho', 7)), de: lee('--de', ''), lado: hay('--lado'), fijo: hay('--fijo'), solo: hay('--solo'), pies: hay('--pies'), dia: lee('--dia', '2026-12-24'), portal: hay('--diciembre'), antes: Number(lee('--antes', 0.5)) }, contra = lee('--contra', ''), dura = Number(lee('--dura', 0)), FPS = 30;
 const cada = dura ? 1 / FPS : Number(lee('--cada', 0.1)), n = dura ? Math.round(dura * FPS) : Number(lee('--n', 12)), AN = Number(lee('--an', dura ? 640 : 300)), AL = Number(lee('--al', dura ? 480 : 300)), [sale, momento] = arg;
 const entrada = `import * as T from 'three';
-import { U } from './materiales.js'; import { vida } from './vida.js'; import { momentos } from './momentos.js'; import { hayCirco } from './camina.js';
+import { U } from './materiales.js'; import { vida } from './vida.js'; import { momentos } from './momentos.js'; import { hayCirco } from './camina.js'; import { hay } from './aparte.js'; import { llegan } from './osos.js';
 const PASO = 1 / 60;
 let g, m, t, r, e, c, blanco = new T.Vector3(), rumbo = 0;
 window.abre = (k, dato, op, an, al) => {
@@ -24,10 +25,10 @@ window.abre = (k, dato, op, an, al) => {
   U.uNieblaD.value = 0; U.uLuz.value.set('#fff'); hayCirco(/^(carpa|ensayo|funcion)$/.test(k));
   e = new T.Scene(); e.background = new T.Color('#dfe9e4'); e.add(new T.HemisphereLight('#ffffff', '#b9a98f', 2.1)); const sol = new T.DirectionalLight('#fff3dd', 2.2); sol.position.set(20, 40, 30); e.add(sol);
   c = new T.PerspectiveCamera(24, an / al, 0.5, 400); c.layers.enable(1);
-  globalThis.DE_CORRIDO = true; g = vida(); m = momentos(g, false, (x) => ({ finde: -400, doce: -100 }[k] ?? 36000) + x, () => ({ hoy: '2026-12-24', hora: 12 })); e.add(g.grupo); if (m.grupo) e.add(m.grupo);
+  globalThis.DE_CORRIDO = true; const van = ['los-diez', 'peluche'].map(hay).filter(Boolean); for (const x of van) llegan(x.visten); g = vida(); g.crecen?.(op.dia); m = momentos(g, false, (x) => ({ finde: -400, doce: -100 }[k] ?? 36000) + x, () => ({ hoy: op.dia, hora: 12 })); for (const x of van) m.suma(x, true); e.add(g.grupo); if (m.grupo) e.add(m.grupo);
   const piso = new T.Mesh(new T.PlaneGeometry(120, 80), new T.MeshLambertMaterial({ color: '#e9dcc4' })); piso.rotation.x = -Math.PI / 2; piso.position.set(-34, op.piso ?? 0.4, 104); piso.receiveShadow = true; e.add(piso);
   const raya = new T.GridHelper(80, 80, '#b59f7c', '#cdb996'); raya.position.set(-34, (op.piso ?? 0.4) + 0.004, 104); e.add(raya);
-  t = 100; if (op.de) { m.pon(op.de === 'nada' ? '' : op.de, true, ''); avanza(0.5); m.pon(k, false, dato); } else m.pon(k === 'nada' ? '' : k, true, dato); avanza(op.desde);
+  t = 100; if (op.de) { m.pon(op.de === 'nada' ? '' : op.de, true, '', op.portal); avanza(op.antes); m.pon(k, false, dato, op.portal); } else m.pon(k === 'nada' ? '' : k, true, dato, op.portal); avanza(op.desde);
   return g.todos.filter((s) => s.obj.visible).map((s) => s.quien);
 };
 const avanza = window.avanza = (s) => { for (let i = 0; i < Math.round(s / PASO); i++) { t += PASO; m.mueve(t); g.anima(t, [0, 0], false, null); m.remata(t); U.uTiempo.value = t; } };

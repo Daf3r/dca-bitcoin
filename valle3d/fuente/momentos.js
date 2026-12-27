@@ -492,8 +492,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const limpios = van.map((v) => ({ ...v }));
     for (const orden of prisa ? [van] : [van, [...van].reverse(), [...van].sort((p, q) => (p.hacia?.[0] ?? 0) - (q.hacia?.[0] ?? 0)), [...van].sort((p, q) => (q.hacia?.[0] ?? 0) - (p.hacia?.[0] ?? 0))]) {
       const n = yield* acomoda(orden);
-      if (n < queda - 0.3) { queda = n; mejores = van.map((v) => ({ ...v })); }
-      if (queda < 0.6 || urge()) break;
+      if (n < queda - (fino ? 0.02 : 0.3)) { queda = n; mejores = van.map((v) => ({ ...v })); }
+      if (queda < (fino ? 0.05 : 0.6) || urge()) break; // (722) con el paso fino no basta con que casi quepan: se prueban los otros órdenes
       van.forEach((v, i) => { for (const k in v) delete v[k]; Object.assign(v, limpios[i]); });
     }
     van.forEach((v, i) => Object.assign(v, mejores[i]));

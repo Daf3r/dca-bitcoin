@@ -547,6 +547,43 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 - **Se puede mejorar**: que cada día falle otra cosa del tren; que un farol se le resista al del visor; que cada semana el de los cuernos se disfrace de otro; que un día el escudo le dé el paso a una fila de patos;
   que al escampar salga el arcoíris del martillo; que por la rasgadura se vea otro de los mundos.
 
+## Los diez del reino (solo en ese mapa) · [720](campamentos/720-los-diez-del-reino.md)
+
+Diez vecinos con el oficio que les da el mapa. Toman el turno de los de siempre: no se suman. Los nombres del código son `reina`, `pescalibros`, `ronda` (la escudera y su caracol), `aguadora`, `vidriera`,
+`cantero`, `colmenera`, `heraldo`, `juglar` y `halconera`. Qué hace cada uno está en `valle3d/fuente/reino/guiones-reino.js`, con su sitio; a qué hora sale cada rato, en `horas-reino.js: ratoMundo`; la fiesta
+de una meta, en `fiesta-reino.js`. **Reglas**, que mide `tests/los_diez_reino.mjs`: hasta nueve osos en la plaza (o los que ya había); la fiesta, la meta, el ánimo del precio y la cocina de Puppy van primero; y
+Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
+
+| Cuándo | Momento | Qué pasa | Del reino | De siempre |
+|---|---|---|---|---|
+| 4:30 a 7:00 | `abrepuertas` | El heraldo toca, la halconera suelta al halcón y ya huele a pan | heraldo, aguadora, cantero, halconera, colmenera | panadera, abuela, cartero |
+| 7:00 a 9:00, con escuela | `leccion` | Un libro se mete a la clase y lo siguen con la red | pescalibros, reina, cantero, colmenera | maestra y los dos oseznos |
+| Hasta las 9:00 sin escuela, y la hora de misa | `domingoreal` | Nadie trabaja: se saludan. Puppy, sentado en la fuente | reina, aguadora, colmenera, halconera, pescalibros | panadera, globero, músico |
+| Sábado | `feria` | El mercado, con miel de lavanda y pelotas | reina, colmenera, cantero, halconera, juglar | abuela, maestra, osezna |
+| 9:00 a 10:30 | `vidrio` | Ella pone el vidrio en su hueco y él lo asienta con tres toques de mazo | vidriera, cantero, heraldo, ronda, aguadora | abuela, cartero |
+| 10:30 a 11:30 | `anuncio` | El heraldo anuncia a la reina, y la vuelve a anunciar. Ella reparte el pan | heraldo, reina, ronda, pescalibros, colmenera | abuela, osezna |
+| 11:20 a 12:15 (sin los hermanos en la plaza, 11:30 a 12:30) | `guardia` | El caracol le da la vuelta a la fuente y se esconde si oye la trompeta. Puppy, sentado en la orilla | ronda, heraldo, cantero, vidriera | panadera y los dos oseznos |
+| 12:15 a 13:30 | `comereal` | Los tres hermanos comen aquí; el juglar los entretiene | juglar, aguadora, colmenera | cartero, panadera |
+| 12:30 a 14:00, sin los hermanos | `siestareal` | Duermen en la hamaca y sobre el caracol | cantero, colmenera, halconera, ronda | abuela, músico, osezno |
+| 13:30 a 15:00 | `sobremesa` | Los hermanos duermen la siesta aquí. Al trompo juega también el heraldo | heraldo, colmenera, halconera, cantero | abuela, cartero, osezno (no en diciembre) |
+| 15:00 a 16:00 (sin los hermanos, desde las 14:00; sábado y domingo, 17:00 a 18:00) | `malabares` | Tres pelotas en el aire, las recoge y saluda | juglar, reina, colmenera, vidriera, cantero | abuela y los dos oseznos |
+| 16:00 a 17:00 | `libros` | Los libros vuelven a su torre. Todos menos uno | pescalibros, reina, heraldo, aguadora, vidriera | maestra, cartero, osezno |
+| 17:00 a 18:00 (sábado y domingo, 15:00 a 16:00) | `vuelo` | El halcón sale del guante, da la vuelta a la plaza y vuelve | halconera, heraldo, aguadora, ronda | maestra y los dos oseznos |
+| 18:00 a 20:00 (con cocina, desde las 18:45) | `comal` | Las pupusas, con el toldo más alto | cantero, aguadora, juglar, colmenera | panadera, músico, osezno |
+| 20:00 a 22:00 | `velada` | El fresco, con guitarra y luciérnagas | reina, vidriera, pescalibros, ronda | músico y los dos oseznos |
+| Tardes de lluvia | `aguacero` | El caracol, feliz; las cubetas se llenan solas | ronda, aguadora, pescalibros, colmenera, heraldo | panadera, abuela y los dos oseznos |
+| Tardes de diciembre | `villancico` | Cantan junto al portal | heraldo, reina, colmenera, vidriera, cantero | abuela, músico, osezna |
+| 24 dic, la cena | `cenareal` | La mesa de siempre, con más manos | reina, juglar, colmenera, cantero, heraldo | panadera, abuela, maestra, cartero |
+| 24 dic, la misa del gallo | `misareal` | El portón abierto; llegan despacio | reina, cantero, colmenera, vidriera, aguadora | abuela, músico y los dos oseznos |
+| 24 dic, las doce | `docereal` | Trompeta, pelotas y todos mirando al cielo | heraldo, juglar, vidriera, cantero, reina | abuela, músico y los dos oseznos |
+| Una meta cruzada | `meta` | El heraldo abre, la reina sale a saludar, el juglar lanza las pelotas, el halcón da su vuelta y el caracol enciende sus ventanas una por una. En la misa del gallo, sin el heraldo | De cinco a ocho | Dos o tres |
+
+- **La fiesta es la de siempre** si la encuentra la cocina de Puppy, una escena con el camino lleno, una de siempre en diciembre, o si los diez aún no han bajado. Con una meta intermedia nadie llega: celebran los que están.
+- **En diciembre** cada rato dice en `aparta` quién se corre para que el portal no lo tape. [726](campamentos/726-el-portal-y-el-cartero.md)
+- **En Navidad** llevan bufanda, acebo o foquitos, nunca gorro: ya tienen algo en la cabeza.
+- **La canasta y las cubetas van cosidas a la mano**: nadie vuelca el agua, solo la vigilan.
+- **Por mejorar**: que la escudera cepille la muralla de verdad; que el pescador atrape un día el libro que falta; que la aguadora llene la fuente.
+
 ## Los tres hermanos (cada día) · [670](campamentos/670-los-tres-hermanos.md)
 
 | Rato | Dónde | El de la camisita | El chiquitín | El guía | Con quién |

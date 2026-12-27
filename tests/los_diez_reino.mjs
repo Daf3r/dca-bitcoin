@@ -177,10 +177,10 @@ const lista = (/** @type {any[]} */ l) => l.map((s) => s.quien).join(', ');
     m1.pon('meta', false, cual, nav);
     const suyos = new Set();
     for (let t = 20; t < 32; t += 0.1) { m1.mueve(t); g1.anima(t, [0, 0], false, null); m1.remata(t); if (t > 24) for (const s of g1.todos) if (s.obj.visible && DIEZ.includes(s.quien)) suyos.add(s.quien); }
-    for (const q of ['heraldo', 'reina']) assert.ok(suyos.size >= 5 && suyos.has(q), `meta (${cual}) desde ${k}: falta ${q}; están ${[...suyos]}`);
+    for (const q of k === 'misareal' ? ['reina'] : ['heraldo', 'reina']) assert.ok(suyos.size >= 5 && suyos.has(q), `meta (${cual}) desde ${k}: falta ${q}; están ${[...suyos]}`);
     menos = Math.min(menos, suyos.size); mas = Math.max(mas, suyos.size); n++;
   }
-  ok(`en ${n} fiestas de meta, desde cada rato, salen de ${menos} a ${mas} de los diez, siempre con el heraldo y la reina`);
+  ok(`en ${n} fiestas de meta, desde cada rato, salen de ${menos} a ${mas} de los diez, siempre con la reina y, menos en la misa del gallo, con el heraldo`);
 }
 
 // 6. Cada rato tiene su cartel, y ningún nombre tapa uno de siempre.

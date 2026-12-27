@@ -306,6 +306,14 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [699-la-portada-revisada.md](campamentos/699-la-portada-revisada.md): **qué se revisó en todo el lote**, el cielo sobre la cumbre y qué falta mirar en un aparato de verdad.
 - [710-la-tele-de-mas-lejos.md](campamentos/710-la-tele-de-mas-lejos.md): **la tele, de más lejos**: cuánto abarca la portada en cada mapa, cómo se abre cada lugar del paseo, dónde va el cartel y el letrero que flotaba detrás del saldo.
 - [711-cinco-arreglos.md](campamentos/711-cinco-arreglos.md): **cinco arreglos sueltos**: la pesca con el movimiento reducido, la vuelta del velero de la maqueta en cada mapa, las Gemínidas al girar el teléfono, la fecha de la foto del día y una prueba de las cartas. También, los tres Reyes enteros en el paseo de la tele y el cartel que les deja el sitio.
+- [720-los-diez-del-reino.md](campamentos/720-los-diez-del-reino.md): **los diez vecinos del reino**: qué archivo tiene qué, qué no romper y cómo se miran. Sus ratos, en [los guiones](valle-3d-guiones.md).
+- [721-las-galas-aparte.md](campamentos/721-las-galas-aparte.md): las galas del reino en su propio archivo, que se pide solo el día de fiesta, y por qué.
+- [722-el-paso-fino.md](campamentos/722-el-paso-fino.md): **cómo caminan los diez sin rozarse**, y la prueba de que los otros dos mapas caminan igual que antes.
+- [723-la-fiesta-de-una-meta.md](campamentos/723-la-fiesta-de-una-meta.md): **la fiesta de una meta en el reino**, hecha por ellos, y cuándo es la de siempre.
+- [724-puppy-y-los-diez.md](campamentos/724-puppy-y-los-diez.md): Puppy y los diez en la misma plaza: quién va primero y dónde se sienta él.
+- [725-el-toldo-del-comal.md](campamentos/725-el-toldo-del-comal.md): el toldo del comal en el reino, que tapaba a la panadera.
+- [726-el-portal-y-el-cartero.md](campamentos/726-el-portal-y-el-cartero.md): **el portal de diciembre, medido como es**, y el camino de noche del cartero, en los tres mapas.
+- [727-lo-que-se-midio-de-los-diez.md](campamentos/727-lo-que-se-midio-de-los-diez.md): **lo que pesan y lo que se probó**, los pasos justos que quedan y lo que falta ver en aparatos.
 - [730-puppy-en-su-archivo.md](campamentos/730-puppy-en-su-archivo.md): **Puppy, el cachorrito de peluche que cocina**: su archivo aparte, que se pide cuando va a salir; de qué archivo es cada cosa; cómo pasa un tazón de una patita a otra, y qué escribe un mapa nuevo.
 - [731-la-cena-de-los-tres.md](campamentos/731-la-cena-de-los-tres.md): **la cena de los tres hermanos**, de 18:50 a 19:20: cómo sube, cómo reparte y cómo recoge, segundo a segundo, en los tres mapas.
 - [732-la-cocina-de-puppy.md](campamentos/732-la-cocina-de-puppy.md): **la cocina en la plaza**: a qué hora en cada mapa y en lugar de qué, las rondas de sopa, quién se corre un paso y los faroles del remendado, que la esperan.
