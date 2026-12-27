@@ -3,7 +3,7 @@
 24 dic 2026. El dueño, por la sesión del lote 7: «Si apruebo todo pero siento que la montaña se podría hacer mejor primero dile que analice bien antes de prototipar». Empezó como **solo análisis**; desde el 25 dic la de hoy, los pinares, el volcán y la tortuga ya están modeladas (apartado 5 y la página). Las cifras salen de `node medir-montana.mjs`, de otras mediciones sueltas de hoy y de leer el código. Lo que es estimación mía lo dice.
 
 ## Dónde se quedó (27 dic 2026)
-**Retomados el 27 dic**, después de una pausa. Se entrega de uno en uno y se espera respuesta: ahora toca que el dueño escoja entre las dos tortugas ([§22](#22-la-tortuga-dos-composiciones-para-escoger)). Nada de esto está en la app.
+**Otra vez en pausa desde el 27 dic por la tarde**: el dueño le dio prioridad a los hermanos y a Puppy. Se retoman cuando avise la sesión del lote 7, empezando por la tortuga B, la escogida ([§22](#22-la-tortuga-dos-composiciones-para-escoger)). Nada de esto está en la app.
 
 **Aprobado como boceto**
 - **La ola, completa** ([§20](#20-la-ola)).
@@ -15,13 +15,13 @@
 | Mapa | Falta |
 |---|---|
 | Los pinares | Las seis paradas, los dos hitos con sus recuerdos, lo que enciende cada campamento, los once sitios, las fiestas en una lámina y los tres hermanos |
-| La tortuga | Que el dueño escoja entre las dos ([§22](#22-la-tortuga-dos-composiciones-para-escoger)); después, sus diez habitantes y el resto del mundo |
+| La tortuga | Los seis arreglos de la B ([§22](#22-la-tortuga-dos-composiciones-para-escoger)); después, sus diez habitantes y el resto del mundo |
 | La geoda | Todo: dos composiciones para escoger |
 | Las islas, el volcán y la ceiba | Los diez habitantes de cada uno, y lo que dice la tabla «Lo que le falta a cada uno» |
 
 **Hasta dónde llega un boceto** (el dueño, 27 dic 2026): enseña cómo se ve y qué hace cada quien. Afinar movimientos, medir cruces entre escenas y bajar triángulos le toca al lote, y se apunta en «Para el lote».
 
-**La tortuga.** Las dos composiciones están listas para escoger: `m-tortuga-a` y `m-tortuga-b`. Todavía sin habitantes. Todo en el [§22](#22-la-tortuga-dos-composiciones-para-escoger).
+**La tortuga.** Escogida la B, `m-tortuga-b`; la A, `m-tortuga-a`, queda archivada como está. Todavía sin habitantes. Todo en el [§22](#22-la-tortuga-dos-composiciones-para-escoger).
 
 **Cómo se vuelven a sacar las láminas.** Desde esta carpeta, con `npm ci --prefix ../../../valle3d` hecho. Primero las fotos, con `node bocetos.mjs postales <vestido> <tomas> <carpeta>`; después, `python3 laminas.py <lámina> <carpeta>`, que pide Pillow.
 
@@ -53,7 +53,7 @@
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
 | La ola | **Aprobada como boceto.** El mundo completo: pueblo, gente, animales, once sitios, seis paradas y dos hitos, tres campamentos, quince fiestas, los tres hermanos y su «Tú» | `m-ola-p` (con hermanos, `h-ola`) | `7bc42cbd` y lo que sigue | [§20](#20-la-ola) |
 | Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Hechos la portada, su gente, su día y su «Tú»; faltan las paradas, los sitios y las fiestas | `m-pinares-b` | `0d35eb59`, partes 1 y 2 | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
-| La tortuga | Dos composiciones para escoger; sin habitantes | `m-tortuga-a`, `m-tortuga-b` | espera al dueño | [§22](#22-la-tortuga-dos-composiciones-para-escoger) |
+| La tortuga | Escogida la B; seis arreglos pendientes y sin habitantes | `m-tortuga-b` (la A, archivada) | en pausa | [§22](#22-la-tortuga-dos-composiciones-para-escoger) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
 1. **Abrir esta rama** (`claude/bocetos-montana-siguiente`) **sin traerle `main`**. Cada vestido son parches de texto sobre `valle3d/fuente` tal como estaba el 25 de diciembre (`69fc506e`); con otra fuente dejan de encajar y el armado se detiene diciendo cuál no encontró.
@@ -2456,6 +2456,18 @@ Topes: 320 llamadas, 3.6 M y 120 KB. **La herramienta de fotos suma 0.12 M de m�
 - La app busca en qué punto del camino queda un campamento **solo en planta, sin mirar la altura**. En la garganta, el puente del pino pasa encima de la aguja, y con el millón cumplido «Tú» aparecía casi en la cumbre. Donde un camino pase por encima de un campamento, hay que comparar también la altura (`terreno.js: junto`).
 
 ## 22. La tortuga: dos composiciones para escoger
+**Escogida la B el 27 dic 2026**, por el dueño en el chat del lote 7. La A se archiva como está.
+
+**Los arreglos de la B: hechos, ninguno; faltan los seis**, que pidió el lote 7:
+1. La mirada: párpados abiertos y horizontales, brillo más arriba; amable y sabia en las cinco tomas.
+2. Por detrás: las aletas nacen del cuerpo, con su muslo, y abajo se ve la panza o arena, no una pared oscura.
+3. El camino: «Tú» entero en toda la subida, comprobado al 10, 30, 50, 70 y 90 %.
+4. El peso: de 4.18 M a 3.6 M o menos. Ya medido: el valle de la costa sin tortuga pesa 4.55 M y el del prado 3.85 M. Los 0.7 M de más vienen de esa base, no del arrecife; lo primero que hay que mirar son los tres grupos de unas 130 palmeras, de 75 mil cada uno con su sombra.
+5. De noche, el arrecife brilla un poco más, sin tapar los faroles.
+6. Las mesas de coral, inclinadas hacia la cámara.
+
+**Para todas las montañas:** en la cumbre serán cinco (los tres hermanos, uno más pequeño que llega en otro lote, y Puppy). La repisa debe caber para cinco en dos filas, con las cinco caras a la vista.
+
 27 dic 2026. Solo cómo se ve: sin habitantes, y el pueblo de abajo es el de siempre. Archivos: `tortugas.mjs`, `montes/tortuga-comun.js`, `montes/caminante*.js` (A) y `montes/arrecife*.js` (B).
 
 | | A · La caminante | B · La del arrecife |
