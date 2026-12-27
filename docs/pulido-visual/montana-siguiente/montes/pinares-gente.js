@@ -20,7 +20,7 @@ Object.assign(VESTIR, {
     const B = { manga: GP.ciruela, puno: GP.papel };
     base(m, { orejas: 'lado', pestanas: true, boca: 'abierta', cejas: '#d2ab8c', pantalon: GP.ciruela2, bota: GP.laca2, brazos: [B, { ...B, codo: [28, 36, 6], agarra: { p: [29, 41, 25], eje: [0.1, 0.86, 0.5] } }] }, () => {
       chaqueta(m, GP.ciruela, GP.papel, GP.laca);
-      m.hueso = MANO_D; m.tubo([[27.6, 30, 18.6], [29, 41, 25], [33, 56, 32], [36, 62, 37], [38, 62.6, 41]], 1.25, GP.madera, { n: 7, tramos: 20 });
+      m.hueso = enManoP(MANO_D); m.tubo([[27.6, 30, 18.6], [29, 41, 25], [33, 56, 32], [36, 62, 37], [38, 62.6, 41]], 1.25, GP.madera, { n: 7, tramos: 20 });
       m.sin(() => m.tubo([[38, 62.4, 41], [38, 55, 41]], 0.4, GP.cuero2, { n: 4, tramos: 2 })); m.en({ x: 38, y: 43.6, z: 41 }, () => farolDePapel(m, 10.6)); m.hueso = CUERPO;
     });
     // El pañuelo, atado arriba con dos puntas, y el pincel del engrudo metido en el nudo.
@@ -45,7 +45,7 @@ Object.assign(VESTIR, {
   /** Quien sube la carga por las gradas: el armazón de madera a la espalda, más alto que quien lo lleva, cinta en la frente y bastón. */
   porteador(m) {
     const B = { manga: GP.indigo, puno: GP.crema };
-    base(m, { orejas: 'lado', cejas: '#6b4a3a', boca: 'abierta', pantalon: GP.indigo2, bota: GP.cuero, brazos: [B, { ...B, codo: [28, 36, 6], agarra: { p: [29, 41, 25], eje: [0, 1, 0.05] } }] }, () => {
+    base(m, { orejas: 'lado', cejas: '#6b4a3a', boca: 'abierta', pantalon: GP.indigo2, bota: GP.cuero, brazos: [B, { ...B, codo: [28, 36, 6], agarra: { p: [29, 41, 25], eje: [0, 1, 0.05] }, fija: true }] }, () => {
       chaqueta(m, GP.indigo, GP.crema, GP.paja2);
       for (const l of [-1, 1]) m.tubo([[13 * l, 48, -14], [16 * l, 50, 0], [16 * l, 43, 15], [17.6 * l, 32, 18.4], [21 * l, 24, 8]], 2.1, GP.cuero, { n: 7, tramos: 24 });
       // El armazón, con lo que hoy va para arriba: un fardo de lona, una caja, un cajón de té y una olla.
@@ -58,7 +58,7 @@ Object.assign(VESTIR, {
         m.cil(8.4, 8.4, 50, GP.papel2, { y: 109, z: 1, rz: Math.PI / 2, n: 20 }); for (const x of [-15, 15]) m.cil(8.9, 8.9, 3, GP.laca, { x, y: 109, z: 1, rz: Math.PI / 2, n: 20 }); for (const l of [-1, 1]) for (const r of [6, 3.2]) m.sin(() => m.torno([[r - 0.5, 0], [r, 0.5], [r + 0.5, 0]], GP.madera, { x: 25.2 * l, y: 109, z: 1, rz: Math.PI / 2, n: 16 }));
         for (const l of [-1, 1]) m.tubo([[15 * l, 100, 4], [12 * l, 97, -8], [10 * l, 84, -15.4], [12 * l, 62, -17.4], [15 * l, 36, -16], [15 * l, 18, 2]], 0.9, GP.soga, { n: 5, tramos: 26 });
       });
-      m.hueso = MANO_D; m.tubo([[29.6, -1, 25], [29, 41, 25], [28.4, 70, 27], [30, 76, 27.4]], (t) => 1.9 - 0.3 * t, GP.cuero, { n: 8, tramos: 18 }).torno([[1.9, -3], [2.7, -2], [2.7, 2], [1.9, 3]], GP.soga, { x: 28.6, y: 60, z: 26.2, n: 12 }); m.hueso = CUERPO;
+      m.hueso = enManoP(MANO_D); m.tubo([[29.6, -1, 25], [29, 41, 25], [28.4, 70, 27], [30, 76, 27.4]], (t) => 1.9 - 0.3 * t, GP.cuero, { n: 8, tramos: 18 }).torno([[1.9, -3], [2.7, -2], [2.7, 2], [1.9, 3]], GP.soga, { x: 28.6, y: 60, z: 26.2, n: 12 }); m.hueso = CUERPO;
     });
     polainas(m, GP.crema);
     // La cinta de la frente, con el nudo atrás.

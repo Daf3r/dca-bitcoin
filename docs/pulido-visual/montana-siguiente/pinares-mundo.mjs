@@ -24,6 +24,9 @@ export function mundoDePinares(mas, { lee, pares, cambia, V }) {
     ])],
     // Las ventanas de todo el pueblo: papel y celosía. De día son claras; de noche se encienden como las de siempre.
     // Las losas del camino van en su propia malla, sin sombra: pegadas al suelo no se les nota, y es lo que más pesa.
+    // El oficio de cada quien, junto a los de los vecinos. Quien lleva algo con las dos patitas no mueve los brazos al respirar.
+    'gestos.js': [['  const OFICIO = {\n', `  const OFICIO = {\n${lee('pinares-oficios')}`], ["['panadera', 'maestra', 'musico'].includes(quien), bajo", "['panadera', 'maestra', 'musico', 'pinonero', 'papelera'].includes(quien), bajo"]],
+    'utileria.js': [['export const UTILERIA = {', `${lee('pinares-cosas')}\nexport const UTILERIA = {\n  ...DE_LOS_PINARES,`]],
     // La caída de la garganta queda entre paredes en sombra: de noche no brilla como la de la quebrada.
     'camino.js': [['gl_FragColor = vec4(conNiebla(c, vMundo), 1.);', 'c *= mix(vec3(1.), vec3(.36,.42,.60), uNoche*smoothstep(17., 19., vMundo.y)*step(25., vMundo.x)); gl_FragColor = vec4(conNiebla(c, vMundo), 1.);'], (t) => { const i = t.indexOf('export function refugios() {'), a = t.indexOf('  empedrado(', i), j = t.indexOf('\n', a), k = t.indexOf('  malla.castShadow = malla.receiveShadow = true;\n', j), fila = t.slice(a, j); if (i < 0 || a < 0 || k < 0 || !/, m\);$/.test(fila)) throw new Error('no encuentro el empedrado'); return `${t.slice(0, a)}  const losas_ = new Modelo();\n${fila.replace(/, m\);$/, ', losas_);')}${t.slice(j, k)}  { const l = new T.Mesh(losas_.geometria(), malla.material); l.receiveShadow = true; malla.add(l); }\n${t.slice(k)}`; },
       (t) => { const i = t.indexOf('export function ventana(m, v, x, y, z, w, h, marco, o = {}) {'), j = t.indexOf('\n}\n', i); if (i < 0) throw new Error('no encuentro la ventana'); return `${t.slice(0, i)}export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
