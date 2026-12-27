@@ -17,7 +17,8 @@
   "foto-fija": {"altitud": 1, "banderas": [1, 1]},
   "gato-tejado": {"p": [-29.4, 8.6, 97.4], "o": [-33.3, 6.93, 92.1]},
   "gato-estacion": {"p": [70.3, 15.5, 34.9], "o": [71.3, 15.2, 27.9]},
-  "gato-cabana": {"p": [0.4, 3.4, 75.4], "o": [-4.7, 2.57, 70.5]},
+  "gato-cabana": {"p": [26.7, 29.6, 17.6], "o": [25.85, 28.8, 6], "fov": 26},
+  "gato-rosada": {"p": [-25.2, 9.1, 80], "o": [-22.4, 6.6, 68.6], "fov": 21},
   "casa-plaza": {"reparto": {"quita": [[-24.3, 98.3, 1.5]]}},
   "lugar-estacion": {"reparto": {"sin": "todos", "tala": [[-98, 68, 6]]}},
   "foto-gal-cielo": {"p": [4, 4.6, 190], "o": [2, 40, 70], "fov": 52, "reparto": {"osos": [{"quien": "astronomo", "alto": 6.3, "p": [-6.2, null, 150], "ry": 0.3, "t": 1, "pose": {"cielo": 0.9}, "manos": [null, {"en": [24, 58, 22], "dedos": [-0.2, 0.6, 0.75], "palma": [0.2, -0.6, 0.8], "polo": [38, 30, 0]}], "junto": [{"que": "telescopio", "p": [5, 1, 27], "r": [0, -0.32, 0]}]}]}},
@@ -35,5 +36,8 @@
   "fecha-reyes": {"dia": {"fauna": "perro"}},
   "lamina-bosque": {"reparto": {"osos": [{"quien": "osezno", "alto": 2.4, "p": [3.4, 2.6, -2.7], "ry": -0.35, "t": 3.4}, {"quien": "osezna", "alto": 2.4, "p": [1.6, 2.6, -2.9], "ry": -0.2, "t": 2.4}]}},
   "lamina-campamento": {"capas": [{}, {"de": 8, "a": 21, "p": [-3.4, 5.6, 16.5], "o": [1.0, 4.6, -1], "fov": 36}]},
-  "lamina-torre": {"capas": [{}, {"de": 12, "a": 35, "p": [-6.6, 6.4, 26], "o": [1.2, 6.6, -1], "fov": 33}]}
+  "lamina-torre": {"capas": [{}, {"de": 12, "a": 35, "p": [-6.6, 6.4, 26], "o": [1.2, 6.6, -1], "fov": 33}]},
+  "foto-espera-alta": {"o": [-11.82, 45.56, 55.89], "fov": 46.67},
+  "foto-espera-seca-alta": {"o": [-11.82, 45.56, 55.89], "fov": 46.67},
+  "foto-fija-alta": {"o": [-11.82, 45.56, 55.89], "fov": 46.67}
 }

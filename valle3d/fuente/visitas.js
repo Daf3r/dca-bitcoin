@@ -119,9 +119,9 @@ export function visitas(osos, lleva) {
       toca = fauna;
       oculto.pon(gato, yaEsta);
       // En una foto o con todo quieto, cada uno está ya a lo suyo (`venada`: los segundos que lleva; `andan`: como en la app).
-      const foto = posan = quieta && !andan ? { venada } : null;
-      visita.pon(cede || (pasea && toca === 'gato') ? '' : toca, ahora, yaEsta, foto);
-      marca.pon(a, ahora, yaEsta, foto);
+      const foto = posan = quieta && !andan ? { venada } : null, ya = yaEsta || Boolean(foto); // (692) quien posa no se va andando: el siguiente ocupa su sitio de una vez
+      visita.pon(cede || (pasea && toca === 'gato') ? '' : toca, ahora, ya, foto);
+      marca.pon(a, ahora, ya, foto);
       deGolpe ||= yaEsta || quieta;
       if (yaEsta) brillan = toca === 'luciernagas' && !cede ? 1 : 0;
       solo = solos;

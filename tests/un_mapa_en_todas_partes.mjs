@@ -15,20 +15,20 @@ const apunta = (p) => {
   });
   return visto;
 };
-const VALLE = ['valle-3d.js'], REINO = ['reino.bin', 'valle-3d-reino.js'];
+const SUYO = /** @type {Record<string, string[]>} */ ({ valle: ['valle-3d.js'], reino: ['reino.bin', 'valle-3d-reino.js'], remiendo: ['remiendo.bin', 'valle-3d-remiendo.js'] });
 /** @param {any} p @param {any} visto @param {string} mapa @param {string} donde */
 async function eseMapa(p, visto, mapa, donde) {
   await p.waitForSelector('canvas.valle-3d', { state: 'attached' });
   const v = await p.evaluate(() => ({ mundo: document.documentElement.dataset.mundo ?? 'valle', version: new URL(/** @type {HTMLScriptElement} */ (document.querySelector('script[src*="/efectos.js"]')).src).searchParams.get('v') }));
-  await p.waitForFunction((/** @type {string[]} */ l) => l.every((n) => performance.getEntriesByType('resource').some((e) => e.name.includes(`/${n}`))), mapa === 'reino' ? REINO : VALLE);
+  await p.waitForFunction((/** @type {string[]} */ l) => l.every((n) => performance.getEntriesByType('resource').some((e) => e.name.includes(`/${n}`))), SUYO[mapa]);
   assert.equal(v.mundo, mapa, `${donde}: la página es de «${mapa}»`);
-  assert.deepEqual([...visto.valles].toSorted(), mapa === 'reino' ? REINO : VALLE, `${donde}: solo se baja su 3D`);
+  assert.deepEqual([...visto.valles].toSorted(), SUYO[mapa], `${donde}: solo se baja su 3D`);
   assert.ok(visto.fotos > 0 && [...visto.versiones].every((x) => x === v.version), `${donde}: todas sus fotos son de ese mapa (${visto.fotos}, ${[...visto.versiones]} y la página ${v.version})`);
   return v.version;
 }
 try {
   // Cada quien escogió el que no es el de su familia.
-  for (const [familia, mapa, rutas] of /** @type {[string, string, [string, string][]][]} */ ([['valle', 'reino', [['/#tv', 'la tele'], ['/ambiente', 'el Modo ambiental'], ['/ambiente/tv', 'su pantalla']]], ['reino', 'valle', [['/#tv', 'la tele']]]])) {
+  for (const [familia, mapa, rutas] of /** @type {[string, string, [string, string][]][]} */ ([['valle', 'reino', [['/#tv', 'la tele'], ['/ambiente', 'el Modo ambiental'], ['/ambiente/tv', 'su pantalla']]], ['reino', 'remiendo', [['/#tv', 'la tele']]]])) {
     const s = await servidor('anio', undefined, undefined, familia), { p, cerrar } = await pagina(b, s.url, { width: 1280, height: 720, hora: 10, config: { tresd: '3d' } });
     await p.goto(`${s.url}/login?motor=svg`);
     assert.equal(await p.evaluate(async (/** @type {string} */ m) => (await fetch('/api/mapa', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ mapa: m }) })).status, mapa), 200);

@@ -14444,10 +14444,10 @@ html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: 
 .dc-op-tema [aria-pressed="true"] span { background: var(--txt); color: var(--fondo); }
 .dc-op-tema [aria-pressed="true"] i { outline: 3px solid var(--txt); outline-offset: 2px; }
 .d-cuenta .dc-op-tema button:focus-visible { outline-offset: 5px; }
-/* (656) El mapa: dos tarjetas por renglón, con su nombre entero. */
-.dc-op-mapa > div { grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr)); align-items: start; }
+/* (656, 692) El mapa: tres tarjetas por renglón desde 360 px, y dos en lo más angosto o con letra muy grande; cada una, con su nombre entero. */
+.dc-op-mapa > div { grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr)); align-items: start; }
 .dc-op-mapa i { background-position: 50% 40%; }
-.dc-op-mapa button span { max-width: 100%; border-radius: 14px; text-align: center; text-wrap: balance; }
+.dc-op-mapa button span { max-width: 100%; padding-inline: 6px; border-radius: 14px; text-align: center; text-wrap: balance; }
 html:not([data-efectos="ninguno"]) .dc-op-mapa i { transition: transform var(--m-medio) var(--m-llega); }
 @media (hover: hover) { html:not([data-efectos="ninguno"]) .dc-op-mapa button:not([aria-pressed="true"]):hover i { transform: translateY(-3px); } }
 /* Con letra muy grande, las cuatro opciones van de dos en dos (ninguna cae sola) y las dos píldoras del pie siguen en un renglón. */

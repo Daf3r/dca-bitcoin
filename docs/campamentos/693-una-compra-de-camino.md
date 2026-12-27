@@ -50,3 +50,26 @@ Cuando el letrero de «Tú» cambiaba de lado, la cifra de la próxima etapa mir
   - Dos roces de menos de un metro en el valle: al anular una compra muy grande, y en la vuelta cerrada de la cueva a las 8:28.
   - Tres pasos de 5 a 7 metros en un cuadro (dos en el reino, uno en el remendado), al anular una compra muy grande justo cuando ellos vienen.
 - **Falta** verlo con tarjeta gráfica, en un iPhone y en la tele.
+
+## Para el lote del reino: letreros que tapan una cara
+Se midieron todos los lugares de la orilla del reino, parando a «Tú» cada metro y medio y mirando también desde el lugar de al lado. Sale lo que tapa un tercio de la cara o más. Los del mundo remendado ya se corrigieron ([692](692-el-remendado-encendido.md)).
+
+| Lugar | A quién (su sitio: x, z) | A 1920 × 1080 | A 390 × 844 | En cuántas paradas, a 1920 |
+|---|---|---|---|---|
+| Vado | La osezna (1.7, 1.2) | hasta 83 % | hasta 62 % | 10 de 34 |
+| Embarcadero | La osezna (0.6, 0.8) | hasta 56 % | 32 % | 8 de 34 |
+| Ninfas | La panadera (6.1, 5.4) | hasta 54 % | 41 % | 11 de 34 |
+| Vado | El globero (4.4, 5.2) | hasta 49 % | 37 % | 11 de 34 |
+| Escalinata | La forastera (6.3, 5.3) | hasta 49 % | 36 % | 5 de 39 |
+| Garzas | El osezno (3.9, 4.1) | hasta 43 % | 32 % | 12 de 34 |
+| Escalinata | La osezna (-3.6, 4.7) | hasta 35 % | – | 4 de 41 |
+| Embarcadero | El pescador (-1.4, 0.8) | 35 % | – | 3 de 34 |
+| Embarcadero | La maestra (3.5, 4.6) | hasta 34 % | – | 12 de 34 |
+
+- **En el valle no pasa**, con los mismos lugares y los mismos osos (`lago.js`): lo distinto es el letrero del reino. En el remendado se arregló corriendo el oso o el letrero en la ficha de cada lugar (`remiendo/lago.js`).
+- **Y uno sin 3D**: en la foto del reino, a 320 px, «10M» se monta 7 px sobre «Faltan… sats». En el remendado se quitó tomando la foto desde más lejos (`tomas-remiendo.json: foto-fija-alta`).
+
+## Pendiente en las fotos
+- **Los tres mapas**: en las fotos de la cabina, el tren, el nido y el cristal, la montaña del fondo es una cualquiera, no la de cada mapa.
+- **El valle y el reino** (con el lote del reino): las `foto-fauna-*` y las demás con animales se hicieron cuando estos no salían en su claro ([692](692-el-remendado-encendido.md)); hay que mirarlas y repetir las que hagan falta. La abeja sale metida en la flor roja. Y en la víspera y el día de Reyes, el perro sale pegado al tercer rey.
+- **Los tres mapas**, en un teléfono y con el movimiento reducido: el conejo posa en la orilla de la pantalla y sale a medias.
