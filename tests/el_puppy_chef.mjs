@@ -175,7 +175,7 @@ async function conLaApp() {
     anda(40);
     const espera = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)), falta = !v.cabezaDe('Puppy');
     if (solo1) { for (let i = 0; i < 100 && !pide('valle-3d-peluche'); i++) await espera(100); await espera(600); anda(1); } else { for (let i = 0; i < 100 && !v.cabezaDe('Puppy'); i++) { await espera(100); anda(2); } anda(200); }
-    const en = v.cabezaDe('Puppy'), r = { falta, en: en && [...en].slice(0, 2), dice: en && v.toca(en[0], en[1] + 12), momento: v.momento, cenan: v.hermanos?.cena, juntos: ['El de la camisita', 'El guía', 'El chiquitín', 'Puppy'].map((n) => v.cabezaDe(n)).filter(Boolean).map((q) => [...q].slice(0, 2)) };
+    const en = v.cabezaDe('Puppy'), r = { falta, en: en && [...en].slice(0, 2), dice: en && v.toca(en[0], en[1] + 12), momento: v.momento, cenan: v.hermanos?.cena, chico: v.cabezaDe('El más chico')?.slice(0, 2), juntos: ['El de la camisita', 'El guía', 'El chiquitín', 'Puppy'].map((n) => v.cabezaDe(n)).filter(Boolean).map((q) => [...q].slice(0, 2)) };
     v.destruye();
     return r;
   }, [h, vista, solo1]);
@@ -190,16 +190,21 @@ async function conLaApp() {
       // (735) La vista de la cumbre se acerca mientras cenan: los cuatro dentro del cuadro, y de un lado al otro ocupan al menos una sexta parte (en el remendado, de lejos, era menos).
       const xs = cena.juntos.map((/** @type {number[]} */ q) => q[0] / 1280), ancho = Math.max(...xs) - Math.min(...xs);
       assert.ok(xs.length === 4 && Math.min(...xs) > 0.05 && Math.max(...xs) < 0.95 && ancho > 1 / 6, `${NOMBRE(mapa)}: en la cena se ven ${xs.length}, a lo ancho en ${xs.map((x) => x.toFixed(2))}`);
+      // (761) En el almuerzo están los cinco, uno a cada lado de los tres.
+      const mesa = await toca(p, 12.6, 'plaza'), xm = mesa.juntos.map((/** @type {number[]} */ q) => q[0]);
+      assert.ok(xm.length === 4 && mesa.chico && mesa.dice === 'Puppy' && xm[3] < Math.min(...xm.slice(0, 3)) && mesa.chico[0] > Math.max(...xm), `${NOMBRE(mapa)}: en el almuerzo, ${JSON.stringify(mesa)}`);
       assert.deepEqual(mal, [], `${NOMBRE(mapa)}: la app se queja`);
+      ok(`${NOMBRE(mapa)}: a las 12:36 comen los cinco, Puppy en una cabecera y el más chico en la otra`);
       ok(`${NOMBRE(mapa)}: su archivo se pide una vez, y al tocarlo dice «Puppy» en la cocina y en la cena, donde los cuatro ocupan el ${Math.round(ancho * 100)} % del ancho`);
       await cierra();
     }
     const { p, mal, cierra, pidio } = await abre('', 18.95, { cae: true });
     for (let i = 0; i < 100 && !pidio(); i++) await p.waitForTimeout(100);
-    const cena = await toca(p, 18.95, 'cumbre'), plaza = await toca(p, 18.2, 'plaza');
+    const cena = await toca(p, 18.95, 'cumbre'), plaza = await toca(p, 18.2, 'plaza'), mesa = await toca(p, 12.6, 'plaza');
+    assert.ok(!mesa.en && !mesa.chico && mesa.juntos.length === 3, `sin su archivo, en el almuerzo: ${JSON.stringify(mesa)}`);
     assert.ok(pidio() && !cena.en && !cena.cenan && plaza.momento === 'pupusas', `sin su archivo: ${JSON.stringify([pidio(), cena, plaza])}`);
     assert.deepEqual(mal, [], 'sin su archivo, la app se queja');
-    ok('si su archivo no baja, en la plaza hay pupusas, los tres están en su manta y nadie se queja');
+    ok('si su archivo no baja, los tres almuerzan y cenan como siempre, en la plaza hay pupusas y nadie se queja');
     await cierra();
     const lento = await abre('', 21, { calma: true }), tarde = await toca(lento.p, 18.95, 'cumbre', true);
     assert.ok(tarde.falta && tarde.dice === 'Puppy', `con el movimiento reducido y la red lenta: ${JSON.stringify(tarde)}`);

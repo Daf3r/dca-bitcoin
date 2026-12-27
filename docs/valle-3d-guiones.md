@@ -632,12 +632,16 @@ Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 | Rato | Dónde | Qué hace | Con quién | En qué mapas |
 |---|---|---|---|---|
 | Juega, 7:00 a 17:30 | Alrededor de la fuente; se sienta en su orilla, (−43.3, 104.8) | Corre el último de la fila. Cada tres carreras se sienta a verlos y los saluda. Va sin uniforme | Los oseznos | Todos |
+| Almuerzo, 12:20 a 13:24 ([761](campamentos/761-el-almuerzo-de-los-cinco.md)) | De detrás de las casas, por delante de la mesa, a su banquito (−38.25, 104.9) | Les tira una pupusa a cada uno, se sienta y come. Cada siete minutos va por más. Con uniforme | Los tres en su banca y el más chico en el banquito de la derecha (−29.1, 105). El cartero (−41, 100.9) y la panadera (−27.75, 103.35), en lo suyo | Todos |
 | Cocina, 17:45 a 18:45 (remendado, 17:00 a 17:45) | (−31, 103.6), subido en su cajón | Revuelve, sirve con el cucharón y devuelve el tazón en la patita. Al final se lleva la olla en brazos | El osezno (−34.3, 104.5), la osezna (−26.3, 104.9) y la abuela (−23.8, 103.2). El cartero, la maestra (−39.6, 104.2) y el músico, en lo suyo. Con el portal, la osezna (−36.9, 103.9), la abuela (−28.3, 100.9) y el cartero (−21.9, 100.4) | Cada uno con su cocina y su comida |
 | Sube la cena, 18:50 a 19:20 | De detrás de las casas a la bodega, la trampilla y la almohada del chiquitín | Reparte cuatro tazones, come con ellos, recoge y baja | Los tres hermanos | Todos |
 
 - **La cocina solo sale si esa noche hay cena**; y no hay cena si llueve a esa hora ni en las Gemínidas. [734](campamentos/734-cuando-sale-puppy.md)
 - **Sin uniforme en la plaza; con el de cada mapa, al cocinar y en la cena.** Lleva un solo gorro, también en Navidad.
 - **Por mejorar**: que un día la abuela le enseñe una receta.
+
+## El más chico (cada día) · [762](campamentos/762-el-tablado-del-mas-chico.md)
+Vive en su tablado, delante de los otros tres, y copia al chiquitín 1.3 segundos después. Baja a almorzar con ellos y vuelve a subir. Los demás ratos de abajo están por hacer.
 
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |

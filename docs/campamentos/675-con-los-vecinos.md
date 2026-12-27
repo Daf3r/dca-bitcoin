@@ -5,7 +5,7 @@
 | **El muelle** | El de la camisita cuenta de qué tamaño era el pescado, el guía no le cree, y el pescado salta de la cubeta y se va |
 | **La escuela** | El chiquitín, contra la raya de la puerta; el guía marca con el lápiz y el otro se mide solo |
 | **Las cartas** | El guía carga el paquete, el de la camisita toca la puerta. La última es para la maestra, que se las lee delante de su librería |
-| **La comida** | Los tres en la banca, con pupusas; el cartero se sienta con ellos y la panadera les da el pan que les guardó |
+| **La comida** (desde el lote 28 son cinco: [761](761-el-almuerzo-de-los-cinco.md)) | Los tres en la banca, con pupusas; el cartero se sienta con ellos y la panadera les da el pan que les guardó |
 
 ![La escuela](../pulido-visual/tres-hermanos/675-la-escuela.webp)
 ![Las cartas](../pulido-visual/tres-hermanos/675-las-cartas.webp)

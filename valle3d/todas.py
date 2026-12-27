@@ -66,6 +66,8 @@ if UNAS:
         propia = not MUNDO or de_siempre is None or distinta(de_siempre, Image.open(ruta)) > 0.35
         if propia and os.path.exists(suya) and distinta(Image.open(suya), Image.open(ruta)) <= 0.35:
             continue  # sigue igual
+        if not propia and not os.path.exists(suya):
+            continue  # nunca tuvo la suya
         van.append(n if propia else f'{n} (ya es la de siempre)')
         if MIRA:
             continue
