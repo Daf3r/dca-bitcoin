@@ -11,9 +11,9 @@ const DE_CLASE = { descanso: 'Una taza', oficio: 'Un martillo', viaje: 'Un bolet
 /** El renglón de cada región en la hoja de recuerdos; en el último, las cuentas, en el mismo orden y con la de oro al final. */
 const RENGLON = ['lago', 'bosque', 'cafetal', 'talleres', 'canon', 'cerro', 'costura', 'oro'];
 /** Dónde cuelga cada clase y dónde va cada cuenta del cordón, en % de la foto de espaldas. */
-const DONDE = { descanso: [38.5, 71.9], oficio: [48.9, 71.9], viaje: [59.4, 71.7], animales: [43.2, 81.7], cruce: [49.1, 81.7], naturaleza: [55.1, 81.5] };
-const SITIOS = [[42.3, 67], [45, 67.6], [47.6, 68], [50.2, 68.2], [52.9, 68.3], [55.5, 68.2], [58.1, 67.9], [60.6, 67.5], [63.1, 66.9],
-  [42.3, 69.9], [45, 70.4], [47.6, 70.8], [50.2, 71.1], [52.8, 71.2], [55.4, 71], [58, 70.7], [60.6, 70.3], [63.1, 69.7]];
+const DONDE = { descanso: [38.5, 69.9], oficio: [48.9, 69.9], viaje: [59.4, 69.7], animales: [43.2, 79.4], cruce: [49.1, 79.4], naturaleza: [55.1, 79.2] };
+const SITIOS = [[42.3, 65.2], [45, 65.7], [47.6, 66.1], [50.2, 66.4], [52.9, 66.4], [55.5, 66.3], [58.1, 66], [60.6, 65.6], [63.1, 65.1],
+  [42.3, 67.9], [45, 68.5], [47.6, 68.8], [50.2, 69.1], [52.8, 69.2], [55.4, 69], [58, 68.8], [60.6, 68.3], [63.1, 67.8]];
 
 const hecha = (etiqueta, clase, ...dentro) => { const n = document.createElement(etiqueta); n.className = clase; n.append(...dentro); return n; };
 /** Un recuerdo de la hoja. */

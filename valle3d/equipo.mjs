@@ -3,7 +3,8 @@
 // cada recuerdo, el cordón y sus cuentas, solos: así caen en su sitio encima de ella. Los recuerdos son los mismos en todos los mapas: van con el de siempre.
 import { propios, REGIONES } from '../app/static/orilla.js';
 
-const vista = { an: 600, al: 490, x: 0, y: 68.6, d: 408, sube: 0.05, k: 2, linea: 0.0019 }, FRENTE = 0.14, tomas = [], REPOSO = 1.6;
+// Catorce puntos de más abajo, para la punta de la vara; los de arriba los quita equipo.py.
+const vista = { an: 600, al: 518, x: 0, y: 68.6, d: 408, sube: 0.05, k: 2, linea: 0.0019, lente: 21.118 }, FRENTE = 0.14, tomas = [], REPOSO = 1.6;
 const pon = (nombre, oso, v = {}) => tomas.push({ nombre: `equipo-${nombre}`, osos: [{ quien: 'caminante', t: REPOSO, ry: FRENTE, fase: 0, ...oso }], vista: { ...vista, ...v } });
 // De frente: los ojos se cierran a los 3.49 s (gestos.js). La patita va y viene en 2π / 8.4 s: seis cuadros por vuelta.
 pon('0');

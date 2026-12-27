@@ -14936,7 +14936,7 @@ html[data-cielo="noche"] .eq-guia { filter: brightness(.8) saturate(.92) hue-rot
 /* (691) Donde el paisaje no es el dibujo, el guía va vestido de su mapa: la tira trae además cuatro cuadros de la media vuelta. De espaldas es otra foto, más
    grande, porque la vista se acerca a la mochila; encima cuelga lo que lleva, con las medidas de mochila.js. */
 .eq-lugar { --eq-k: .915; } /* en el teléfono, un poco más chico: el sombrero más alto cabe entero */
-.eq-guia[data-traje="mapa"], .mo-espalda { left: calc(51.8% - 35.5% * var(--eq-k)); bottom: 10.9%; width: calc(71% * var(--eq-k)); aspect-ratio: 600 / 490; }
+.eq-guia[data-traje="mapa"], .mo-espalda { left: calc(51.8% - 35.5% * var(--eq-k)); bottom: 10.9%; width: calc(71% * var(--eq-k)); aspect-ratio: 600 / 504; margin-bottom: calc(-1.66% * var(--eq-k)); }
 .eq-guia[data-traje="mapa"] { --eq-cuadro: 7.6923%; }
 .eq-guia[data-traje="mapa"] > b { width: 1300%; background-image: url("guia-mapa.webp"); }
 .mo-espalda { position: absolute; visibility: hidden; background: url("guia-espalda.webp") 0 0 / 100% 100% no-repeat; }
@@ -14954,8 +14954,8 @@ html[data-cielo="noche"] .mo-espalda { filter: brightness(.8) saturate(.92) hue-
 .mo-espalda > i { position: absolute; }
 .mo-espalda > .mo-cosa { width: 7.61%; }
 .mo-espalda > .mo-cuenta { width: 3.61%; translate: -50% -50%; }
-.mo-espalda > .mo-cordon { left: 40.64%; top: 66.22%; width: 24%; height: 2.5%; }
-.mo-espalda > .mo-vuelta-1 { top: 68.98%; background-position-x: 100%; }
+.mo-espalda > .mo-cordon { left: 40.64%; top: 64.38%; width: 24%; height: 2.42%; }
+.mo-espalda > .mo-vuelta-1 { top: 67.06%; background-position-x: 100%; }
 /* Lo que falta se ve apenas, y solo si se pregunta por ello. */
 .mo-espalda > [data-falta] { opacity: 0; }
 .mo-espalda > [data-falta][data-mira] { opacity: .5; }
@@ -14964,6 +14964,11 @@ html[data-cielo="noche"] .mo-espalda { filter: brightness(.8) saturate(.92) hue-
 #eq-retrato[data-mapa] ~ #eq-perchas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 #eq-retrato[data-mapa] ~ #eq-perchas button { width: auto; min-width: 0; }
 #eq-perchas .mo-cosa { width: min(48px, 100%); }
+@media (max-width: 609px) { /* con las cuentas y los compañeros, que quepa entera en un teléfono de hoy */
+  #eq-retrato[data-mapa] ~ #eq-companero { margin-top: 12px; }
+  #eq-retrato[data-mapa] ~ #eq-companero #eq-compa-nota { min-height: 0; margin-top: 0; }
+  #eq-retrato[data-mapa] ~ .eq-opciones button { margin-top: 10px; }
+}
 #eq-perchas button:not([data-visitado]):not([aria-pressed="true"]) .mo-cosa { filter: saturate(.3); opacity: .6; }
 #eq-perchas .mo-cuentas { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; min-height: var(--toque); padding: 6px 12px; color: var(--txt); font-weight: 650; }
 #eq-perchas .mo-cuentas[aria-pressed="true"] { color: var(--fondo); }

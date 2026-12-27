@@ -14,11 +14,12 @@ from PIL import Image
 
 DE, MUNDO = sys.argv[1], os.environ.get('MUNDO', '')
 APP = os.environ.get('FOTOS_A', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static', '' if MUNDO in ('', 'valle') else MUNDO))
-AN, AL, CELDA = 600, 490, 128
+AN, AL, SOBRA, CELDA = 600, 504, 14, 128
 
 
 def abre(nombre):
-    return Image.open(os.path.join(DE, f'equipo-{nombre}.png')).convert('RGBA')
+    im = Image.open(os.path.join(DE, f'equipo-{nombre}.png')).convert('RGBA')
+    return im.crop((0, round(im.height * SOBRA / (AL + SOBRA)), im.width, im.height))
 
 
 def guarda(im, nombre, calidad=84):
