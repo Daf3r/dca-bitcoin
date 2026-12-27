@@ -285,7 +285,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
           rey: [PIE[0], PIE[1], TRONO.ry, (u, s) => { const w = C.w(u); return seSienta(s, tope(max(0, w) / SIENTA)); }, SUYO],
           'rey-trono': [-34, 102, TRONO.ry, rey, { ...SUYO, y: TRONO.p[1], aire: { dura: 0.02, va: (_s, _k, h) => h }, relevo: { quien: 'rey', dura: 3.6, alza: (_s, k, h) => ({ ...h, asienta: max(h.asienta, paso(0.05, 1, 1 - k)), manos: [{ capas: [...enCapas(h.manos[0], 1), [P.apoya, 1 - k]] }, { capas: [...enCapas(h.manos[1], 1), [P.tazaBaja, 1 - k]] }] }), hace(t, s) { sale ??= t; return seSienta(s, 1 - tope((t - sale) / 2.6)); } } }],
           osezno: [...LLEGA, 1.2, osezno], osezna: [...VIENE, -1.35, osezna],
-          maestra: [-27.2, 102.8, -0.5, (t) => juntas(t, 1, { gira: -0.2 })], abuela: [-41.6, 102, 0.5, (t) => ({ mece: 0.25 * sin(t * 0.8), gira: 0.25 }), SUYO], globero: [-23.4, 103.6, -0.6, (t) => ({ mece: 0.3 * sin(t * 0.9), gira: -0.15 }), SUYO],
+          maestra: [-23.2, 103.4, -0.6, (t) => juntas(t, 1, { gira: -0.2 })], abuela: [-41.6, 102, 0.5, (t) => ({ mece: 0.25 * sin(t * 0.8), gira: 0.25 }), SUYO], globero: [-27.5, 102.7, -0.45, (t) => ({ mece: 0.3 * sin(t * 0.9), gira: -0.15 }), SUYO],
         },
         aparta: { globero: [-20.6, 103.4], maestra: [-28, 102.6] },
         saca: () => [pieza('trono', () => { const g = COSAS.tronoR(); g.scale.setScalar(EU); return g; }, ...TRONO.p, TRONO.ry)],
