@@ -1,5 +1,7 @@
 # El peluche de la familia, chef del pueblo (boceto)
 
+Aprobado por el dueño el 26 dic 2026 (hora de El Salvador). Su lote se abre después del de los diez vecinos del reino.
+
 Un cachorrito celeste de peluche que vive en la plaza, juega con los oseznos y cocina. Es siempre el mismo; lo que cambia de un mapa a otro es su uniforme, su cocina y su comida. La hoja está en `hoja.webp`.
 
 ## Lo que ya está modelado
