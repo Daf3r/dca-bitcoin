@@ -937,8 +937,8 @@ const materialContorno = () => {
   const m = new T.MeshBasicMaterial({ color: '#5b382e', side: T.BackSide, fog: false });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { ...U, uGrosor: grosor });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGrosor;\nvarying float vDeFrente;\nvarying vec3 vMundo;')
-      .replace('#include <project_vertex>', '#ifndef USE_SKINNING\nvec3 objectNormal = normal;\n#endif\nfloat lejos = length((modelViewMatrix*vec4(transformed, 1.)).xyz); transformed += normalize(objectNormal)*min(lejos*uGrosor/length(modelMatrix[0].xyz), 2.6);\n#include <project_vertex>\nvDeFrente = dot(normalize(normalMatrix*objectNormal), normalize(-mvPosition.xyz));\nvMundo = (modelMatrix*vec4(transformed, 1.)).xyz;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n#ifdef JUNTA\n#define HASTA 2.6*length(objectNormal)\n#else\n#define HASTA 2.6\n#endif\nuniform float uGrosor;\nvarying float vDeFrente;\nvarying vec3 vMundo;')
+      .replace('#include <project_vertex>', '#ifndef USE_SKINNING\nvec3 objectNormal = normal;\n#endif\nfloat lejos = length((modelViewMatrix*vec4(transformed, 1.)).xyz); transformed += normalize(objectNormal)*min(lejos*uGrosor/length(modelMatrix[0].xyz), HASTA);\n#include <project_vertex>\nvDeFrente = dot(normalize(normalMatrix*objectNormal), normalize(-mvPosition.xyz));\nvMundo = (modelMatrix*vec4(transformed, 1.)).xyz;');
     // En el pliegue de un codo la piel se da la vuelta y su revés parecería contorno: una línea nunca mira de frente.
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vDeFrente;\nvarying vec3 vMundo;\n${NIEBLA}`).replace('#include <opaque_fragment>', 'if (vDeFrente > .2) discard;\noutgoingLight *= mix(1., .42, uNoche);\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);');
   };
