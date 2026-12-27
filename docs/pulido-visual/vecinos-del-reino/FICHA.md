@@ -147,7 +147,7 @@ El almuerzo y la siesta con los tres hermanos no se midieron así, tampoco con l
 
 ## Para el lote: los pasos que quedan justos
 
-Ninguno se atraviesa. Son los que pasan por debajo de 0.4 m, de mano a mano o de lo que llevan, y no de cuerpo a cuerpo. No hace falta otra ronda: se anotan para que nadie los tome por nuevos.
+Ninguno se atraviesa. Son los que pasan por debajo de 0.4 m. Entre dos osos se mide lo que más sobresale (la mano, la cabeza o lo que llevan); junto a un mueble bajo, el cuerpo. No hace falta otra ronda: se anotan para que nadie los tome por nuevos.
 
 **En un año corriente (3 de 83):**
 
