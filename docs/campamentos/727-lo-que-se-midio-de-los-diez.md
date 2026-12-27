@@ -6,7 +6,7 @@ Topes: 320 llamadas y 3.6 M de triángulos, **como corre en la app**, con las pi
 | Rato | Pantalla | Llamadas | Triángulos |
 |---|---|---|---|
 | Almuerzo con los tres hermanos | 1920 × 1080 | 186 | 2.06 M |
-| Fiesta de meta desde el rato más pesado | 1920 × 1080 | VIVO3 |
+| Fiesta de meta desde el rato más pesado | 1920 × 1080 | 194 | 2.52 M |
 | Fiesta de meta desde el rato más pesado | 390 × 844 | 168 | 1.52 M |
 
 - **Con todo el detalle**, sin aligerar nada, los días corrientes pesan lo mismo que antes del lote. El almuerzo, la sobremesa y los malabares llegan a 4.0–4.2 M en el monitor (4.3 M en la tele) y no pasan de 299 llamadas;
@@ -36,7 +36,7 @@ Con `gzip -9`, contra `main` antes del lote.
   Se arreglaron dos que se atravesaban siempre: `inaugura` → `siestareal`, en la biblioteca, y `comal` → `fogata` en diciembre.
 - **Quedan seis roces de un instante**, que dependen de quién llegó antes por cuál puerta y no se repiten solos. Tres son en la esquina de la última casa, por donde se entra y se sale: `abrepuertas` → `leccion`, `malabares` → `comal` (0.6 s cada uno)
   y `malabares` → `libros` (un cuadro). Otro, en la plaza: `domingoreal` → `gloria` (un cuadro). Los otros dos son de la fogata, que ya los tenía: `dulces` → `fogata` y `villancico` → `fogata` (un cuadro).
-- En diciembre no cuenta lo que pasa detrás del árbol grande, por donde entran y salen: con un oso puesto ahí, la portada y la plaza se ven igual que sin él.
+- En diciembre no cuenta lo que pasa detrás del árbol grande, por donde entran y salen: con un oso puesto ahí, la portada se ve igual que sin él, y desde la plaza solo asoma una rendija en el borde derecho.
 
 ## Lo que se miró en imagen
 - Los 17 ratos de un año corriente, los cuatro de diciembre y la cocina de Puppy, a 1920 y a 390.
