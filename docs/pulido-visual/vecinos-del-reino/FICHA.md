@@ -84,11 +84,12 @@ No toqué sus archivos. Si el lote de los hermanos cambia `comen` o `siestaTres`
 | Las doce uvas, pueblo lleno | 211 · 1.60 M | 213 · 1.59 M | 229 · 2.17 M | |
 | Una meta, pueblo lleno | 174 · 1.52 M | 172 · 1.51 M | 186 · 1.90 M | |
 | Agosto, pueblo lleno | 171 · 1.52 M | 169 · 1.51 M | 189 · 2.23 M | |
-| El anuncio, pueblo lleno | | 175 · 1.51 M | | @A |
-| La feria, pueblo lleno | | 177 · 1.53 M | | @F |
-| El fresco, pueblo lleno | | 189 · 1.54 M | | @V |
+| El anuncio, pueblo lleno | | 175 · 1.51 M | | 198 · 2.24 M |
+| La feria, pueblo lleno | | 177 · 1.53 M | | 195 · 2.25 M |
+| El fresco, pueblo lleno | | 189 · 1.54 M | | 207 · 2.30 M |
 
 **El reino en Nochebuena no pasa de 3.6 M en el teléfono.** Los 3.89 M de antes salieron con todo el detalle puesto, que la app no usa ahí. Los diez casi no lo mueven.
+El almuerzo y la siesta con los tres hermanos no se midieron así; con todo el detalle puesto, la siesta da 235 llamadas y 3.09 M a 1280 × 720.
 
 ## Lo que se midió
 
