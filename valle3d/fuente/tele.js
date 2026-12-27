@@ -35,7 +35,7 @@ export function enLaTele({ e, sinEspejo, osos, vecinas, hermanos, plaza, cosas, 
     /** La cámara de la compra, con «Tú» en ese punto del camino. */
     toma(tu, as) {
       const caras = osos.todos.filter((s) => s.quien !== 'tu' && s.obj.visible && s.obj.position.distanceTo(tu.p) < 260).map((s) => [...osos.cabeza(s, 0.76).toArray(), s.alto * 0.33, 3.3, 2.5]);
-      lado = haciaTu(tu.p, tu.s, as, cosas(), gorro(), [...caras, ...[...vecinas, ...hermanos(tu.s)].filter(([x, y, z]) => Math.hypot(x - tu.p.x, y - tu.p.y, z - tu.p.z) < 70)], globo());
+      lado = haciaTu(tu.p, tu.s, as, cosas(), gorro(), [...caras, ...hermanos(tu.s), ...vecinas.filter(([x, y, z]) => Math.hypot(x - tu.p.x, y - tu.p.y, z - tu.p.z) < 70)], globo());
       return lado;
     },
     /** Dónde queda la cifra: `lado`, 1 si «Tú» está a la derecha; `cielo`, si detrás de ella no hay montaña; `libre`, cuánto de la pantalla hay hasta él, de 0 a 1. */

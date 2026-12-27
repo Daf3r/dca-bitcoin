@@ -1230,7 +1230,7 @@ export async function montar(lienzo, op) {
   let lejos = false, revisa = false, ibaAlgo = false, sinSombra = [], sinReflejo = [], sinLinea = [];
   function deLejos(si) {
     lejos = si;
-    juntas?.para(si);
+    juntas?.para(true); // cada pieza por su lado mientras se le quita o se le devuelve lo suyo
     revisa = false;
     pla.grupo.visible = enPlaya.grupo.visible = yo.obj.visible = compa.grupo.visible = vah.visible = hue.visible = !si;
     for (const o of sinSombra) o.castShadow = true;
@@ -1239,7 +1239,7 @@ export async function montar(lienzo, op) {
     sinSombra = [];
     sinReflejo = [];
     sinLinea = [];
-    if (!si) return;
+    if (!si) { juntas?.para(false); return; }
     ori.grupo.removeFromParent();
     e.updateMatrixWorld(); // lo recién salido a la plaza aún no sabe cuánto mide
     e.traverse((o) => {
@@ -1512,6 +1512,7 @@ export async function montar(lienzo, op) {
     mom?.remata(reloj);
     if (!cabi.luz(LAMPARAS[11])) { if (ult.luz) LAMPARAS[11].set(...ult.luz); else LAMPARAS[11].copy(FAROL_DEL_TREN); } // ese farol queda al otro lado de la montaña: desde la cabina, o con el último viaje, no se ve
     if (maq.dentro) maq.mueve(reloj);
+    if (lejos && tP === 1 && conAhorro) juntas?.para(false); // (686) ya en la otra orilla, también allá se dibujan de una vez
     juntas?.mueve(cam.position);
   }
   function pinta(ahora) {
@@ -1949,7 +1950,7 @@ export async function montar(lienzo, op) {
     /** Si va con el dibujo ligero del teléfono. */
     ligero: LIGERO,
     /** Con `false`, el valle dibuja todo cada vez, como antes del 490: para comparar. */
-    ahorra(si) { conAhorro = si; juntas?.para(!si || lejos); sombras?.usa(si); fino?.usa(si); },
+    ahorra(si) { conAhorro = si; juntas?.para(!si); sombras?.usa(si); fino?.usa(si); },
     /** Lo que se ahorra: triángulos que no se dibujan, piezas por calcular, y las sombras guardadas. */
     get ahorro() { return { ...fino?.cuenta, ...sombras?.cuenta, juntas: juntas?.cuenta }; },
     destruye() {

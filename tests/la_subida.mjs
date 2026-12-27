@@ -122,7 +122,7 @@ if (v.LETREROS.sobre.length) {
   const cams = [new T.Vector3(0, 23.82, 220), new T.Vector3(-102, 45, 200)], W = new T.Vector3();
   // (600) Los escondites del gato que en este mundo quedan en otra parte.
   for (const [id, { en: [x, y, z] }] of Object.entries(v.GATO)) {
-    if (process.env.MUNDO === 'remiendo' && ['tejado', 'barca'].includes(id)) continue; // en el pueblo y en la laguna, que aquí no están armados: los mide nada_flota.mjs
+    if (process.env.MUNDO === 'remiendo' && ['tejado', 'barca', 'carrete'].includes(id)) continue; // en el pueblo, en la laguna y en el telar (686), que aquí no están armados: los mide nada_flota.mjs
     const piso = id === 'estacion' ? y - v.ESTACION.y - 0.06 /* las tablas del andén */ : toca([x, y + 1, z], [0, -1, 0], 3) - 1, ve = cams.map((o) => [0.5, 0.9, 1.3].flatMap((h) => [-0.35, 0, 0.35].map((a) => libre(o, W.set(x + a, y + h, z).clone()))).filter(Boolean).length);
     cumple(abs(piso) < 0.2 && ve[0] > 5, `el gato, en «${id}», pisa firme (${piso.toFixed(2)} m) y se ve (${ve.join(' y ')} de 9)`);
   }

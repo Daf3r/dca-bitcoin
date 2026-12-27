@@ -1,0 +1,73 @@
+// (686) Lo que los tres hermanos tienen en el mundo remendado: la hombrera del rey con su manta, su tablita y el bolsillo por donde se tiran; las cobijas dobladas por las que bajan al camino; los dos bolsillos de abajo; el
+// paso de cebra; y el telar, donde el pueblo remienda el mundo.
+import * as T from 'three';
+import { sobre } from './capa.js';
+import { carrete } from './costurero.js';
+import { altura, enLargo } from './terreno.js';
+import { ALERO, almohada, boca, bolsillo, cobijas, HEBRA, hombrera, LATON, manta, tablita } from './tres-cosas.js';
+import { CEBRA, ESCALERA, pisoAbajo, PUESTOS, TELAR } from './tres-lugares.js';
+
+const { PI, atan2, cos, hypot, sin } = Math, TINTES = ['#2a8a60', '#1f7350', LATON];
+export const PUERTAS = { bodega: { sitio: PUESTOS.bodega, tintes: TINTES }, postigo: { sitio: PUESTOS.postigo, lejos: true, tintes: TINTES } };
+
+/** El telar: dos postes, el rodillo de la tela, el de arriba y la urdimbre. Contado desde el pie, de cara a `z`. */
+function telar(m) {
+  const { ancho: W, y: Y } = TELAR, M = ['#a8673c', '#8a5230', '#c98d4b'], A = W / 2;
+  for (const l of [-1, 1]) {
+    m.bloque(0.34, 4.1, 0.34, M[0], { x: l * A, y: 2.05, r: 0.05 }).bloque(0.4, 0.26, 1.7, M[1], { x: l * A, y: 0.13, r: 0.06 }).bloque(0.16, 1.1, 0.16, M[1], { x: l * A, y: 0.62, z: 0.36, rx: -0.62, r: 0.04 });
+    m.esfera(0.24, LATON, { x: l * A, y: 4.2, n: 12 });
+  }
+  m.bloque(W + 0.7, 0.3, 0.5, M[1], { y: 3.86, r: 0.07 });
+  carrete(m, '#e8612c', { y: 4, s: 0.66 });
+  // Arriba, el hilo que falta; abajo, lo que ya está tejido.
+  m.cil(0.2, 0.2, W - 0.2, '#f3dcb4', { y: 3.42, rz: PI / 2, n: 14 }).cil(0.27, 0.27, W - 0.2, '#7a55b0', { y: 0.52, rz: PI / 2, n: 14 });
+  for (const l of [-1, 1]) for (const y of [3.42, 0.52]) m.cil(0.32, 0.32, 0.1, M[2], { x: l * (A - 0.22), y, rz: PI / 2, n: 14 });
+  const C = ['#c4423a', '#f3dcb4', '#2f7f8c', '#f0a23a', '#7a55b0', '#3d62b4', '#2a8a60'], filas = 7, col = 13, dx = (W - 0.75) / col, dy = (Y - 0.72) / filas;
+  for (let j = 0; j < filas; j++) for (let i = 0; i < col; i++) { const pico = Math.abs(i - 6) + j < 6; m.caja(dx + 0.004, dy + 0.004, 0.05, pico ? (j > 2 ? '#fff6e2' : '#2a8a60') : C[(j % 2 ? 3 : 1) + ((i + j) % 7 === 0 ? 1 : 0)], { x: (i - 6) * dx, y: 0.7 + (j + 0.5) * dy }); }
+  for (let i = 0; i < 35; i++) m.caja(0.028, 3.42 - Y, 0.028, i % 2 ? '#fff4de' : '#ead7ac', { x: (i / 34 - 0.5) * (W - 0.8), y: (3.42 + Y) / 2, z: i % 2 ? 0.05 : -0.05 });
+  // Los ovillos que esperan turno.
+  for (const [x, z, r, c] of [[0.9, 1.1, 0.36, '#3fe39a'], [1.5, 0.95, 0.28, '#7a55b0'], [1.2, 1.6, 0.25, '#f0a23a']]) m.esfera(r, c, { x, y: r, z, n: 14 }).pon(new T.TorusGeometry(r * 0.98, r * 0.09, 5, 18), c, { x, y: r, z, rx: 0.9, ry: x }).pon(new T.TorusGeometry(r * 0.98, r * 0.09, 5, 18), c, { x, y: r, z, rx: -0.5, ry: z });
+  // El pedal, con su mecate.
+  m.bloque(1.5, 0.12, 0.9, M[2], { x: -1.75, y: 0.12, z: 2.4, rx: 0.06, r: 0.05 }).tubo([[-1.75, 0.2, 1.95], [-1.75, 0.5, 0.9], [-1.75, 0.95, 0.2]], 0.035, HEBRA, { n: 4, tramos: 6 });
+}
+/** El peine, con sus dientes: baja cuando el chiquitín brinca. */
+const peine = (m) => { const W = TELAR.ancho - 0.5; m.bloque(W, 0.16, 0.2, '#8a5230', { y: 0.36, r: 0.05 }).bloque(W, 0.12, 0.18, '#8a5230', { r: 0.04 }); for (let i = 0; i < 32; i++) m.caja(0.04, 0.3, 0.05, '#e9c98a', { x: (i / 31 - 0.5) * (W - 0.2), y: 0.18 }); };
+/** La lanzadera, con su canilla de hilo verde. */
+const lanzadera = (m) => m.torno([[0, -0.62], [0.06, -0.55], [0.17, -0.2], [0.19, 0], [0.17, 0.2], [0.06, 0.55], [0, 0.62]], '#f0a23a', { rz: PI / 2, n: 14 }).cil(0.14, 0.14, 0.5, '#3fe39a', { y: 0.1, rz: PI / 2, n: 12 });
+
+/** El paso de cebra: las rayas en la calle y, en cada cordón, una rampa. */
+function cebra(m) {
+  const [[x0, z0], [x1, z1]] = CEBRA, L = hypot(x1 - x0, z1 - z0), ry = atan2(x1 - x0, z1 - z0), en = (d) => [x0 + ((x1 - x0) * d) / L, z0 + ((z1 - z0) * d) / L];
+  let [a, b] = [L, 0];
+  for (let d = 0; d < L; d += 0.05) { const [x, z] = en(d); if (Array.from({ length: 41 }, (_, i) => enLargo(30 + i * 0.25).p).some((q) => hypot(x - q.x, z - q.z) < 1.6)) { a = Math.min(a, d); b = Math.max(b, d); } }
+  for (let i = 0; i < 6; i++) { const [x, z] = en(a + ((i + 0.5) * (b - a)) / 6); m.caja(2.3, 0.03, 0.3, '#fbf3dd', { x, y: pisoAbajo(x, z) + 0.012, z, ry }); }
+}
+
+/** Lo que no se mueve (../tres-casa.js: `casa`). */
+export function casa(m, v) {
+  const en = ([x, y, z, ry], f) => m.en({ x, y, z, ry }, f);
+  en(PUESTOS.alero, () => hombrera(m, ALERO));
+  cobijas(m, ESCALERA, (x, z) => sobre(x, z, 44));
+  en(PUESTOS.trampilla, () => boca(m));
+  en(PUESTOS.manta, () => manta(m));
+  en(PUESTOS.almohada, () => almohada(m));
+  en(PUESTOS.tablita, () => tablita(m, [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], '#2a8a60'));
+  for (const [cual, solo] of [['bodega', false], ['postigo', true]]) { const [x, y, z, ry] = PUESTOS[cual]; m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => bolsillo(m, v, solo))); }
+  m.en({ x: TELAR.x, y: altura(TELAR.x, TELAR.z) - 0.02, z: TELAR.z }, () => telar(m));
+  cebra(m);
+  return [PUESTOS.bodega, PUESTOS.postigo].map(([x, y, z, r]) => [x + cos(r) * 2.9 + sin(r) * 0.78, y + 3.3, z - sin(r) * 2.9 + cos(r) * 0.78, 2.4]);
+}
+/** Quienes andan con ellos a ratos y no son del pueblo: aquí, nadie. */
+export const CON_ELLOS = [];
+/** Lo que se mueve en el telar: la lanzadera, que va y viene, y el peine, que baja y sube. */
+export function cosasDeRato(suelta) {
+  const va = suelta(lanzadera), baja = suelta(peine), Y = altura(TELAR.x, TELAR.z);
+  return {
+    piezas: [va, baja],
+    mueve(cosas) {
+      const { va: u = 0, golpe = 0 } = cosas?.teje ?? {};
+      va.position.set(TELAR.x + (u - 0.5) * 2 * TELAR.corre, Y + TELAR.y + 0.12 + 0.1 * sin(PI * u), TELAR.z + 0.3);
+      baja.position.set(TELAR.x, Y + TELAR.y + 0.95 - 0.8 * golpe, TELAR.z + 0.02);
+    },
+  };
+}

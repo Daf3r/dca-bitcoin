@@ -6,7 +6,7 @@ import { HILADO } from './lumbres.js';
 import { altura } from './terreno.js';
 
 /** Los portales de la escuela: tres aros que flotan, y en cada uno se ve el otro lado: un desierto al atardecer, una playa y una noche de nieve. Suben y bajan despacio. Una llamada. */
-const PORTALES = [[5.4, 83.6, 2.5, 1.7, 0.42, 0], [1.2, 79.4, 5.7, 1.9, 0.30, 1], [6.2, 74.6, 8.6, 2.1, 0.16, 2]];
+const PORTALES = [[5.4, 83.6, 2.5, 1.7, 0.42, 0], [3.2, 79.4, 5.7, 1.9, 0.30, 1], [6.2, 74.6, 8.6, 2.1, 0.16, 2]];
 export function portales() {
   const P = [], N = [], L = [], C = [], I = [], pon = (g, [x, z, h, , ry, k], aro) => { const b = P.length / 3, p = g.attributes.position, q = g.attributes.normal, y = altura(x, z) + h, c = Math.cos(ry), s = Math.sin(ry), r = PORTALES[k][3]; for (let i = 0; i < p.count; i++) { const a = p.getX(i), d = p.getZ(i); P.push(x + a * c + d * s, y + p.getY(i), z - a * s + d * c); N.push(q.getX(i) * c + q.getZ(i) * s, q.getY(i), q.getZ(i) * c - q.getX(i) * s); L.push(a / r, p.getY(i) / r); C.push(k, aro); } for (const i of g.index.array) I.push(i + b); };
   for (const q of PORTALES) { pon(new T.CircleGeometry(q[3] * 0.97, 40), q, 0); pon(new T.TorusGeometry(q[3], 0.2, 8, 44), q, 1); for (let i = 0; i < 6; i++) { const a = (i / 6) * ARO + 0.26, g = new T.BoxGeometry(0.62, 0.34, 0.5); g.rotateZ(a); g.translate(Math.cos(a) * q[3], Math.sin(a) * q[3], 0); pon(g, q, 2); } }
