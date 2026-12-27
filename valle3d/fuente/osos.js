@@ -77,6 +77,35 @@ function montanita(m, x, y, k, sup, dz, color, nieve) {
 /** Trazo pegado a una superficie. */
 const trazo = (m, l, r, sup, dz, color, o = {}) => m.tubo(l.map(([x, y]) => [x, y, sup(x, y) + dz]), r, color, { n: 6, tramos: l.length * 3, ...o });
 
+/** Una bolita de pelo largo, de una sola malla: la orilla sube y baja en mechones suaves, cada uno de su ancho y de su largo, y por dentro queda lisa. */
+const MECHONES = [[-2.15, 0.62, 0.55], [-1.5, 0.78, 0.95], [-0.72, 0.62, 0.7], [-0.12, 0.84, 1.15], [0.72, 0.6, 0.75], [1.32, 0.8, 1], [2.1, 0.6, 0.55]];
+function pelusa(m, r, color, { alza = 0.24, sz = 0.6, ...o } = {}) {
+  const g = new T.SphereGeometry(1, 80, 22), p = g.attributes.position;
+  g.rotateX(Math.PI / 2);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(x, y), borde = Math.hypot(x, y) ** 7;
+    let onda = 0;
+    // Cada mechón cae un poco hacia afuera: su lado de arriba baja despacio y el de abajo, más rápido.
+    for (const [c, w, h] of MECHONES) { const u = (a - c) / w, v = Math.max(0, 1 - Math.abs(u * (u * Math.sign(c || 1) > 0 ? 1.5 : 0.95)) ** 1.35); onda = Math.max(onda, h * v * v * (3 - 2 * v)); }
+    const k = r * (1 + alza * onda * borde);
+    p.setXYZ(i, x * k, y * k, z * r * sz);
+  }
+  g.computeVertexNormals();
+  m.pon(g, color, o);
+}
+/** El hocico del más chico: grande y redondo como el de su peluche, con la nariz de botón y la sonrisa cosida, un poco de lado. */
+const felpaZ = elipse(0, 60, 19.4, 17.8, 12, 17);
+function hocicoDeFelpa(m) {
+  m.pon(new T.SphereGeometry(1, 28, 18), '#fff6e8', { y: 60, z: 19.4, sx: 17.8, sy: 12, sz: 17 });
+  m.sin(() => {
+    const H = '#22304f';
+    m.pon(new T.SphereGeometry(1, 20, 14), '#1b1518', { y: 67.6, z: 32.6, sx: 5.9, sy: 4.8, sz: 4.4 }).pon(new T.SphereGeometry(1, 10, 8), '#d9d3dc', { x: -1.8, y: 70, z: 35.7, sx: 2.1, sy: 1.1, sz: 0.8, rx: -0.5 });
+    trazo(m, [[0, 63.4], [0, 60]], 0.6, felpaZ, 0.12, H);
+    // La sonrisa sube más de un lado, como en el de verdad, y cierra con su hoyuelo.
+    trazo(m, [[-6.8, 60], [-5, 57.6], [-2.4, 57.3], [0, 60], [2.4, 56.9], [5.8, 56.4], [8.8, 58.6], [10, 61.6]], 0.64, felpaZ, 0.12, H);
+    trazo(m, [[8.7, 62], [10.1, 61.9], [11.3, 61.2]], 0.5, felpaZ, 0.12, H);
+  });
+}
 function cabeza(m, o) {
   m.hueso = CABEZA;
   // La forma: redonda, con los mofletes un poco más anchos que la frente.
@@ -91,19 +120,20 @@ function cabeza(m, o) {
     // Mechones de la mejilla.
     if (!o.capucha && !o.careta && !o.sinMechones) for (const [x, y, a, k, z] of [[24.4, 63.4, 2.1, 1.02, 3], [21.2, 57.6, 2.42, 1.06, 0.5], [16.6, 52.6, 2.72, 0.92, -2]]) m.torno([[0, -5], [4.6, -1], [4.6, 2.2], [3.4, 5.6], [1.5, 8.4], [0, 9.6]], PELO, { x: x * l, y, z, rx: 0.42, rz: -a * l, s: k, sz: 1.3 * k, n: 14 });
     if (o.orejas === 'no') { (m.orejas ??= [])[l < 0 ? 0 : 1] = [20 * l, 88, 0]; m.hueso = CABEZA; if (!o.careta) m.sin(() => ovalo(m, 19.6 * l, 62, 5.2, 3.9, caraZ, 0.55, RUBOR)); continue; }
-    const [ox, oy, oz, or, giro] = { arriba: [21, 91, -1, 9.8, 0.35], lado: [30.5, 85.5, -2, 9, 0.75], ala: [24.5, 95, -2, 8.6, 0.4], capucha: [25.4, 97.4, -3, 9.4, 0.5], melena: [25, 95.5, -1, 9.2, 0.5], casco: [25, 97, -2, 8.8, 0.46] }[o.orejas ?? 'arriba'];
+    const [ox, oy, oz, or, giro] = { arriba: [21, 91, -1, 9.8, 0.35], lado: [30.5, 85.5, -2, 9, 0.75], ala: [24.5, 95, -2, 8.6, 0.4], capucha: [25.4, 97.4, -3, 9.4, 0.5], melena: [25, 95.5, -1, 9.2, 0.5], casco: [25, 97, -2, 8.8, 0.46], bajas: [28.6, 83.5, -4, 8.4, 0.86] }[o.orejas ?? 'arriba'];
     m.hueso = l < 0 ? OREJA_I : OREJA_D;
     m.en({ x: ox * l, y: oy, z: oz, rz: -giro * l, ry: 0.12 * l }, () => {
+      if (o.felpa) { pelusa(m, or, PELO, {}); m.sin(() => m.esfera(or * 0.6, '#fbdccb', { z: or * 0.4, y: -0.8, sz: 0.42, n: 18 })); return; }
       m.esfera(or, o.capucha ?? PELO, { sz: o.capucha ? 0.74 : 0.62, s: o.capucha ? 1.1 : 1, n: 18 });
       if (!o.capucha) m.sin(() => m.esfera(or * 0.66, OREJA, { z: or * 0.4, y: -0.6, sz: 0.42, n: 14 }));
     });
     m.hueso = CABEZA;
     (m.orejas ??= [])[l < 0 ? 0 : 1] = [ox * 0.82 * l, oy - 5, oz];
-    if (!o.careta) m.sin(() => ovalo(m, 19.6 * l, 62, 5.2, 3.9, caraZ, 0.55, RUBOR));
+    if (!o.careta) m.sin(() => ovalo(m, (o.felpa ? 21.2 : 19.6) * l, o.felpa ? 65 : 62, o.felpa ? 4.6 : 5.2, o.felpa ? 3.5 : 3.9, caraZ, 0.55, RUBOR));
     if (o.cejas !== false) m.sin(() => trazo(m, [[6.6 * l, 82.6], [11 * l, 84.9], [15.6 * l, 82.9]], (t) => 0.7 + 0.75 * Math.sin(Math.PI * t), caraZ, 0.3, o.cejas ?? CEJA));
   }
-  if (!o.careta) m.pon(new T.SphereGeometry(1, 22, 14), HOCICO, { y: 60, z: 19, sx: 15.5, sy: 11, sz: 14 });
-  if (!o.careta) m.sin(() => {
+  if (o.felpa) { hocicoDeFelpa(m); } else if (!o.careta) m.pon(new T.SphereGeometry(1, 22, 14), HOCICO, { y: 60, z: 19, sx: 15.5, sy: 11, sz: 14 });
+  if (!o.careta && !o.felpa) m.sin(() => {
     m.pon(new T.SphereGeometry(1, 18, 12), NARIZ, { y: 67.2, z: 30.6, sx: 6.6, sy: 4.7, sz: 4.3 }).pon(new T.SphereGeometry(1, 10, 8), '#a58a86', { x: -1.9, y: 69.7, z: 33.6, sx: 2.1, sy: 1, sz: 0.8, rx: -0.5 });
     const L = NARIZ;
     if (!o.bigote) trazo(m, [[0, 63.4], [0, 60.2]], 0.75, hocicoZ, 0.1, L);
@@ -129,7 +159,7 @@ function cabeza(m, o) {
     m.sin(() => m.tubo([[-4.3, 0.5], [-2.4, -1.5], [0, -2.2], [2.4, -1.5], [4.3, 0.5]].map(([u, v]) => [x + u, y - v, 2 * OJO_Z - caraZ(x + u, y + v) - 0.45]), 0.92, '#24110f', { n: 6, tramos: 10 }));
     m.sin(() => {
       m.en({ x, y, z: z - 0.3, ry: 0.4 * l, rx: -0.06 }, () => {
-        m.pon(new T.SphereGeometry(1, 18, 14), '#24110f', { sx: 4.25, sy: 5.3, sz: 1.9 });
+        m.pon(new T.SphereGeometry(1, 18, 14), o.felpa ? '#1b2540' : '#24110f', { sx: o.felpa ? 3.7 : 4.25, sy: o.felpa ? 4.7 : 5.3, sz: 1.9 });
         m.pon(new T.SphereGeometry(1, 10, 8), BLANCO, { x: -1.3, y: 1.9, z: 1.55, sx: 1.55, sy: 1.8, sz: 0.7 }).pon(new T.SphereGeometry(1, 8, 6), '#ffe9dd', { x: 1.4, y: -2.2, z: 1.5, sx: 0.75, sy: 0.85, sz: 0.5 });
       });
       if (o.pestanas) for (const [a, b] of [[3.2, 3.6], [4.3, 1.6]]) m.tubo([[x + a * l, y + b, caraZ(x + a * l, y + b) + 0.4], [x + (a + 1.6) * l, y + b + 0.8, caraZ(x + a * l, y + b) + 0.9], [x + (a + 2.7) * l, y + b + 2.3, caraZ(x + a * l, y + b) + 0.8]], (t) => 0.75 - 0.5 * t, NARIZ, { n: 5, tramos: 5 });
@@ -251,6 +281,8 @@ const almohadillas = (m, k = 1) => {
   m.esfera(1, ALMOHADA, { y: -2.6 * k, z: 4.7 * k, sx: 5.2 * k, sy: 4 * k, sz: 1.5 * k, n: 14 });
   for (const [x, y] of DEDOS) m.esfera(1, ALMOHADA, { x: x * 1.1 * k, y: (y * 1.3 + 1.2) * k, z: 4.2 * k, sx: 2.1 * k, sy: 2.2 * k, sz: 1.3 * k, n: 10 });
 };
+/** Una puntada larga de hilo, como las que lleva cosidas en los pies. */
+const puntadas = (m, l) => m.tubo(l, 0.5, '#22304f', { n: 5, tramos: 10 });
 function patas(m, o) {
   for (const l of [-1, 1]) {
     m.hueso = l < 0 ? PATA_I : PATA_D;
@@ -260,9 +292,8 @@ function patas(m, o) {
       m.hueso = l < 0 ? PIE_I : PIE_D;
       m.en({ x: 19.6 * l, y: 9.6, z: 22, rz: -0.22 * l, ry: 0.2 * l, rx: -0.12 }, () => {
         if (!o.bota) {
-          m.esfera(1, PELO, { sx: 9.6, sy: 9.6, sz: 5.2, n: 18 });
-          for (const [x, y] of DEDOS) m.esfera(1, PELO, { x: x * 1.12, y: y * 1.34 + 1.4, z: 0.8, sx: 3.5, sy: 3.7, sz: 4.2, n: 12 });
-          m.sin(() => almohadillas(m, 1));
+          if (o.felpa) m.esfera(1, PELO, { y: 0.6, sx: 9.8, sy: 10.6, sz: 6.4, n: 22 }); else { m.esfera(1, PELO, { sx: 9.6, sy: 9.6, sz: 5.2, n: 18 }); for (const [x, y] of DEDOS) m.esfera(1, PELO, { x: x * 1.12, y: y * 1.34 + 1.4, z: 0.8, sx: 3.5, sy: 3.7, sz: 4.2, n: 12 }); }
+          if (o.felpa) m.sin(() => { m.esfera(1, '#2b2a33', { y: -2.4, z: 5.2, sx: 5.4, sy: 4, sz: 1.5, n: 18 }); for (const d of [-1, 1]) puntadas(m, [[2.6 * d, 4.4, 6.1], [3 * d, 6.8, 5.4], [3.1 * d, 9, 4.1]]); }); else m.sin(() => almohadillas(m, 1));
         } else {
           m.pon(new T.SphereGeometry(1, 18, 12), o.bota, { y: 0.8, z: -1, sx: 9.6, sy: 11, sz: 6.4 }).pon(new T.CylinderGeometry(1, 1, 1, 22), '#4d2a17', { z: 4, rx: Math.PI / 2, sx: 9, sy: 3, sz: 10.4 });
           m.sin(() => {
@@ -282,8 +313,9 @@ function patas(m, o) {
       m.cil(7.6, 8.2, 5 + H, o.bota, { x, y: 5.5 + H / 2, n: 16 }).pon(new T.SphereGeometry(1, 18, 12, 0, 6.2832, 0, 1.75), o.bota, { x: x + 0.6 * l, y: 1.8, z: 4.2, sx: 8.7, sy: 7.4, sz: 11.4 }).pon(new T.CylinderGeometry(1, 1, 1, 22), o.suela ?? '#3b2015', { x: x + 0.6 * l, y: 1.1, z: 4.2, sx: 9, sy: 2.2, sz: 11.8 });
       if (o.calcetin) m.cil(8.7, 8.9, 2.6, o.calcetin, { x, y: 9 + H, n: 16 });
     } else {
-      m.esfera(1, PELO, { x: x + 0.6 * l, y: 4.4, z: 3.4, sx: 8.4, sy: 5.6, sz: 10.4, n: 16 });
-      for (const d of [-1, 0, 1]) m.esfera(1, PELO, { x: x + (0.6 + d * 5) * l, y: 3.5, z: 12.4 - Math.abs(d) * 1.7, sx: 3.1, sy: 3.1, sz: 3.6, n: 11 });
+      m.esfera(1, PELO, { x: x + 0.6 * l, y: o.felpa ? 4.9 : 4.4, z: o.felpa ? 4 : 3.4, sx: o.felpa ? 9 : 8.4, sy: o.felpa ? 6.6 : 5.6, sz: o.felpa ? 11.6 : 10.4, n: 18 });
+      if (!o.felpa) for (const d of [-1, 0, 1]) m.esfera(1, PELO, { x: x + (0.6 + d * 5) * l, y: 3.5, z: 12.4 - Math.abs(d) * 1.7, sx: 3.1, sy: 3.1, sz: 3.6, n: 11 });
+      if (o.felpa) m.sin(() => { for (const d of [-1, 1]) puntadas(m, [[x + 0.6 * l + 2.7 * d, 9.6, 11.4], [x + 0.6 * l + 3 * d, 7.6, 13.9], [x + 0.6 * l + 3 * d, 4.8, 15.1]]); });
     }
   }
 }
@@ -527,6 +559,8 @@ const PIEZAS = {
     },
   },
 };
+/** El cuerpo del más chico: más bajito de pecho y con más panza. */
+const PANZA = (() => { const f = tabla([[9.4, 12], [11.4, 17.6], [14.5, 21.4], [21, 24.8], [27.5, 25.2], [34.5, 22.8], [42, 18.4], [48.5, 13]]); return [[0, 8.8], [7, 8.9], ...Array.from({ length: 21 }, (_, i) => { const y = mezcla(9.4, 48.5, (i / 20) ** 1.25); return [f(y), y]; }), [0, 54]]; })();
 /** Cada vecino: qué se pone y qué lleva. */
 const VESTIR = {
   // (670) Los mismos tres, de pie: la misma ropa y la misma cara. El chiquitín de pie es `andariego`.
@@ -549,6 +583,20 @@ const VESTIR = {
       ovalo(m, 0, 24.5, 1.3, 1.5, torsoZ(), 0.7, '#e9bfa6');
     }));
   },
+  /** El hermano más chico, el que llegó de último: pelo crema, orejas bajas y peludas, hocico grande, la sonrisa cosida y su redondel rojo en el pecho. */
+  peque(m, sentado = true) {
+    base(m, { sentado, felpa: true, torso: PANZA, orejas: 'bajas', cejas: false, sinMechones: true, cola: false, brazos: [-1, 1].map((l) => (sentado ? { codo: [25.5 * l, 33, 5], mano: [18 * l, 25, 15.5], dedos: [-0.72 * l, -0.2, 0.62], palma: [0, -0.8, -0.5], cierra: 0.3 } : {})) }, () => {
+      m.en({ y: 17.4, z: -23.2, rz: Math.PI, rx: 0.32 }, () => pelusa(m, 6.4, PELO, { sz: 0.85, alza: 0.3 }));
+      const A = 0.5, y = 37, R = tabla(PANZA.slice(2, -1).map(([a, b]) => [b, a]))(y) + 0.35, q = [Math.sin(A) * R, y, Math.cos(A) * R * (FONDO + 0.05)];
+      m.sin(() => m.en({ x: q[0], y: q[1], z: q[2], ry: A, rx: -0.44 }, () => {
+        const disco = (r, z, c, y = 0) => m.pon(new T.CylinderGeometry(r, r, 0.9, 28), c, { y, z, rx: Math.PI / 2 });
+        disco(5.4, 0.4, '#d8322f');
+        m.pon(new T.TorusGeometry(6.5, 1.15, 8, 22, 1.9), '#2fb3bb', { z: 0.5, rz: (Math.PI - 1.9) / 2, sz: 0.55 });
+        montanita(m, -0.2, -0.3, 0.4, () => 0.86, 0.12, '#fffaf0', '#fffaf0');
+      }));
+    });
+  },
+  pequePie(m) { this.peque(m, false); },
   /** (561) El mismo chiquitín, de pie: para cuando tiene que caminar. */
   andariego(m) { this.chiquitin(m, false); },
   /** Quien maneja la locomotora de «Pulso de la red» y el tren del valle. */
@@ -893,7 +941,7 @@ function base(m, o, ropa) {
   if (o.patas) o.patas(m); else patas(m, o);
   alza(() => {
     m.hueso = CUERPO;
-    if (o.traje) m.sin(() => m.torno(TORSO, o.traje === true ? PELO : o.traje, { sz: FONDO, n: 14 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 10 })); else m.torno(TORSO, PELO, { sz: FONDO, n: 30 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 18 });
+    if (o.traje) m.sin(() => m.torno(TORSO, o.traje === true ? PELO : o.traje, { sz: FONDO, n: 14 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 10 })); else m.torno(o.torso ?? TORSO, PELO, { sz: FONDO + (o.torso ? 0.05 : 0), n: 34 }).cil(12.5, 12.5, 8, PELO, { y: 48, n: 18 });
     if (o.cola !== false) m.esfera(5.6, PELO, { y: 18, z: -21, n: 12 });
     if (o.pantalon && !o.sentado) m.torno([[0, 7.5], [9, 7.6], [17, 9.4], [21.6, 13.5], [23.2, 18], [22, 22], [0, 23]], o.pantalon, { sz: FONDO + 0.02, n: 30 });
     ropa?.();
@@ -1084,7 +1132,7 @@ const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, co
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 Object.assign(VESTIR, vistenVecinos({ ...COSE, PELO, pano, tela, saco, SUELTO, MANO_D, ala, rayada, peto, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte, PIEZAS })); // (633)
 Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala, FALDA }, PIEZAS)); // (650)
-const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
+const SENTADOS = new Set(['guia', 'camisita', 'chiquitin', 'peque']);
 Object.assign(VESTIR, vistenTu({ ...COSE, PELO, ORO, tela, linea, pano, ala, visera })); // «Tú», con lo de este mapa
 Object.assign(PRENDAS, encimaTu);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
