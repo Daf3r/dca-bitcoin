@@ -10,7 +10,7 @@ import { TOMA } from './gestos.js';
 import { enCampamento } from './gestos-mundo.js';
 import { MUELLE } from './laguna.js';
 import { mate, U } from './materiales.js';
-import { FAROLITO, PISA, SE_SIENTAN } from './mundo.js';
+import { ALZA, FAROLITO, PISA, SE_SIENTAN } from './mundo.js';
 import { oso } from './osos.js';
 import { PISO } from './pueblo.js';
 import { rellanos, rumbo } from './terreno.js';
@@ -198,7 +198,7 @@ export function vida() {
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
     /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo; `frente`, hacia dónde se queda mirando. */
     ponTu({ p, s }, anda = 0, baja = false, frente = 0.26) {
-      yo.obj.position.set(p.x, p.y + 0.22 + PISA(s), p.z);
+      yo.obj.position.set(p.x, p.y + 0.22 + PISA(s) + ALZA(s), p.z);
       yo.obj.rotation.y = yo.ve = mira(rumbo(s) + (baja ? Math.PI : 0), anda, frente); // `ve`: hacia dónde va a quedar; `voltea` lo alcanza poco a poco, y sin esto se quedaba a medias al llegar
       sube.anda = anda;
       sube.baja = baja;

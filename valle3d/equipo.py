@@ -1,6 +1,6 @@
 """(691) El equipo de «Tú» (app/static/equipo.js), de los PNG de `equipo.mjs` y `retratos.mjs` a los webp de la app:
 
-    [MUNDO=reino] node equipo.mjs > lista.json && [MUNDO=reino] node retratos.mjs lista.json <carpeta> && [MUNDO=reino] python3 equipo.py <carpeta>
+    [MUNDO=reino] node equipo.mjs > lista.json && [MUNDO=reino] node retratos.mjs lista.json <carpeta> && [MUNDO=reino] python3 equipo.py <carpeta> lista.json
 
 `guia-mapa.webp`, los nueve cuadros de frente y los cuatro de la media vuelta; `guia-espalda.webp`, de espaldas y más grande, porque la cámara se acerca; y
 `guia-mini.webp`, el retrato chiquito. Con el mapa de siempre, además, `guia-recuerdos.webp`: los 42 recuerdos, una región por renglón, y abajo las cuentas

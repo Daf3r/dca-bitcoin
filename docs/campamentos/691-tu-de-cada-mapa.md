@@ -42,6 +42,8 @@ Donde el paisaje es el dibujo, siguen los siete trajes de antes: ahí la ropa s�
 ## Con quién se cruza
 - **Los hermanos, a las 7:30**: con alguien cerca recoge el brazo y gira la vara. Lo más cerca que pasa una patita es un metro, también si entra una compra corriente en ese momento.
 - **El guía, junto a la cascada del reino**: se para medio paso más afuera, para que el ala del sombrero no le tape la cara (`tres-camino.js`).
+- **Los hermanos, si entra una compra**: van delante de él a 55 metros por segundo como mucho (`tres.js: DELANTE`). A 60, en las curvas cerradas del reino, el chiquitín daba un tirón en los hombros del guía.
+- **Su base, en la última rampa del reino**: es la más empinada y media base quedaba dentro de ella. Ahí «Tú» se alza hasta 34 centímetros, poco a poco (`reino/mundo.js: ALZA`). Solo él: los hermanos y el compañero no llevan base.
 - **El del sol, en el remendado**: al apartarse sube 4.3 m, y ya no parece parado en la bandera.
 - **Las cifras de los campamentos** se corren si les cae encima el sombrero (`rotulos-3d.js: cifra`).
 
@@ -49,10 +51,20 @@ Donde el paisaje es el dibujo, siguen los siete trajes de antes: ahí la ropa s�
 Se repitieron las que enseñan a «Tú», en el valle y en el reino: visitas, firmas, constancia, ruta, mirador, cumbres del año, el cuarto, el osito de la mochila, su sticker y sus cuatro láminas. En las de grupo, los tres quedaron un poco más separados: el piolet le rozaba la cara al chiquitín.
 
 - `acompanado: 1` en la pose sube el libro del mago sobre el sombrero; `guarda: 1` lo cierra detrás de la mochila. Los recortes llevan `guarda`: un libro suelto en el aire no se entiende.
-- En las láminas del libro, de «Tú» se dice **el alto**, no el ancho, porque lo que lleva en la mano mide distinto en cada mapa.
+- En las láminas del libro, de «Tú» se dice **cuánto ocupan mil puntos de su foto**, no el ancho: lo que lleva en la mano y en la cabeza mide distinto en cada mapa (`libro-abierto.js: colocar`).
+- En la foto fija del reino mide 8.2 metros, con su sombrero (`foto-fija.js`).
 
 ## Lo que pesa
-PESOS
+| | Valle | Reino | Remendado |
+|---|---|---|---|
+| Triángulos de «Tú» | 47,684 | 47,260 | 48,356 |
+| Con la mochila llena | 51,488 | 51,064 | 52,160 |
+| Y con lluvia, en la orilla | 54,248 | 53,884 | 55,124 |
+
+El tope es de 52,636; lo de la lluvia en la orilla se aceptó hasta 55,260. No añade llamadas: la vara, la mochila y los recuerdos van en su misma malla.
+
+En la portada, el reino queda en 167.7 KB sobre el valle de siempre (tope 168) y el remendado en 114.3, ya con los hermanos (tope 120). **Lo próximo que se añada al reino va en un archivo aparte.**
+Las fotos del equipo son 280 a 330 KB por mapa y 150 KB los recuerdos; se piden al abrir la ventana.
 
 ## Cómo se prueba
 - `tests/los_recuerdos.mjs`: ocho años de compras, y siempre hay sitio.

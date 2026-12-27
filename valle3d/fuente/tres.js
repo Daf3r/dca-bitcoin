@@ -209,7 +209,7 @@ export function tres({ alCambiar, viejos, vecino }) {
   /** Corriendo a su casa: a cuánto van, a cuánto llegan a la escalera y a cuánto la suben, en metros por segundo; y lo que se separan para no rozarse en ella. */
   const CORREN = { va: 16, llega: 2.4, casa: 6, aparte: 5.4 };
   /** (685) A cuánto corren si les faltan `falta` metros: en un camino largo, más de prisa. Y lo más que corre «Tú» con ellos delante, para que no los alcance. */
-  const corren = (falta) => max(CORREN.va, falta / 7), DELANTE = 60;
+  const corren = (falta) => max(CORREN.va, falta / 7), DELANTE = 55;
   /** ¿«Tú» va a pasar de su escalera mientras lo saludan? Más arriba no caben los cuatro. (686) Tampoco si allá solo caben detrás de él y por delante se les acaba el camino. */
   const pasaDeLargo = (antes, sube) => { if (antes.guia < 0) return false; const alla = separa(sube); return alla ? alla.guia < 0 && sube + antes.guia > largos.at(-1) : sube + antes.guia > BAJADA - 4; };
   /** Cuánto les falta para meterse por su escalera, si «Tú» va por el metro `tu`. */
