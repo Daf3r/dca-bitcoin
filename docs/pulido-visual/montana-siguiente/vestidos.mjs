@@ -2,6 +2,7 @@
 // «hoy» es el valle de siempre. Nada de esto entra en la app: son bocetos para decidir.
 import { hermanosEnLaCeiba } from './ceiba-hermanos.mjs';
 import { conHermanos } from './hermanos.mjs';
+import { hermanosEnLaOla } from './ola-hermanos.mjs';
 import { conSombraLigera } from './sombra-ligera.mjs';
 import { readFileSync } from 'node:fs';
 import { montanas } from './montanas.mjs';
@@ -197,5 +198,6 @@ montanas(VESTIDOS);
 // Los tres de la cumbre, para que anden por el valle.
 conHermanos(VESTIDOS);
 hermanosEnLaCeiba(VESTIDOS);
+hermanosEnLaOla(VESTIDOS);
 // La sombra ligera en otros mapas, para comparar.
 conSombraLigera(VESTIDOS);

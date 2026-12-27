@@ -1,0 +1,25 @@
+/** El asiento de los tres, aquí: una barca de salvamento que se quedó asomada en el labio cuando se heló el mar. La popa va metida en el hielo y la proa mira al lago. Cubierta corrida a la altura de siempre; por delante no lleva borda, para que cuelguen las patas. */
+function barcaDeLosTres(m, o) {
+  const XI = -6.8, XF = 7.1, L = XF - XI, C = -0.95, B = 2.95, az = semilla(63), ap = (a, b, x) => paso(a, b, x);
+  const media = (u) => B * Math.max(0, 1 - Math.max(0, (u - 0.46) / 0.54) ** 2.5) ** 0.72 * (0.86 + 0.14 * ap(0, 0.3, u)), hondo = (u) => 2.35 - 1.25 * Math.max(0, (u - 0.55) / 0.45) ** 2, sube = (u) => 1.75 * Math.max(0, (u - 0.6) / 0.4) ** 1.9;
+  const borda = (u, l) => (l > 0 ? 0.1 + (0.62 + sube(u)) * ap(0.79, 0.93, u) + 0.0 : 0.72 + sube(u)); // l: 1 adelante, -1 atrás
+  const p = (u, v) => { const l = v < 0 ? -1 : 1, e = Math.abs(v), t = borda(u, l), w = media(u); return [XI + L * u + 0.55 * ap(0.86, 1, u) * e ** 2, t - (t + hondo(u)) * (1 - e ** 2.5), C + l * w * e ** 0.5]; };
+  const N = 40, K = 22, P = [], I = [], col = [], c = new T.Color();
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= K; j++) { const u = i / N, v = (j / K) * 2 - 1, [x, y, z] = p(u, v), t = borda(u, v < 0 ? -1 : 1); P.push(o.x + x, o.y + y, o.z + z); c.set(y > t - 0.34 ? '#fff3dc' : y > -1.02 ? '#e3a22f' : y > -1.2 ? '#fff3dc' : '#b8402c').multiplyScalar(j % 2 ? 0.95 : 1.03).toArray(col, col.length); if (i < N && j < K) { const a = i * (K + 1) + j, b = a + K + 1; I.push(a, b, a + 1, a + 1, b, b + 1); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); m.pon(g, new Float32Array(col));
+  m.en({ x: o.x, y: o.y, z: o.z }, () => {
+    // Por dentro de la borda de atrás y de la proa, y la cubierta, de tablas a lo largo.
+    for (const l of [-1, 1]) { const q = [], ix = []; for (let i = 0; i <= 26; i++) { const u = l < 0 ? (i / 26) * 0.965 : 0.79 + (i / 26) * 0.175, [x, y, z] = p(u, l); q.push(x, y, z - l * 0.09, x, -0.1, z - l * 0.16); if (i < 26) { const a = i * 2; l < 0 ? ix.push(a, a + 1, a + 2, a + 2, a + 1, a + 3) : ix.push(a, a + 2, a + 1, a + 2, a + 3, a + 1); } } const h = new T.BufferGeometry(); h.setAttribute('position', new T.Float32BufferAttribute(q, 3)); h.setIndex(ix); h.computeVertexNormals(); m.pon(h, '#ecca98'); }
+    for (let i = 0; i < 9; i++) { const z = C - B + (i + 0.5) * ((2 * B) / 9), e = Math.max(Math.abs(z - C - B / 9), Math.abs(z - C + B / 9)); let u = 1; while (u > 0.3 && media(u) < e - 0.05) u -= 0.01; const l = L * u - 0.1; m.caja(l, 0.09, (2 * B) / 9 - 0.03, ['#c8955a', '#d6a76c', '#bd8950'][i % 3], { x: XI + l / 2, y: -0.045, z }); }
+    for (const l of [-1, 1]) m.tubo(Array.from({ length: 21 }, (_, i) => { const u = i / 20, [x, y, z] = p(u, l); return [x, y + 0.03, z]; }), 0.13, '#8a5230', { n: 7, tramos: 44 });
+    for (const v of [0.62, 0.78]) m.tubo(Array.from({ length: 15 }, (_, i) => { const [x, y, z] = p(0.3 + (i / 14) * 0.68, v); return [x, y, z + 0.03]; }), 0.035, '#8f5a24', { n: 4, tramos: 24 });
+    // En la amura, sus tres huellas: la grande, la celeste y la chiquita.
+    for (const [u, s, k] of [[0.735, 1.02, '#24427e'], [0.812, 0.84, '#4f97dc'], [0.876, 0.68, '#d9553b']]) { const v = 0.76, a = new T.Vector3(...p(u, v)), X = new T.Vector3(...p(u + 0.02, v)).sub(a).normalize(), Z = new T.Vector3().crossVectors(X, new T.Vector3(...p(u, v + 0.03)).sub(a)).normalize(), e = new T.Euler().setFromRotationMatrix(new T.Matrix4().makeBasis(X, new T.Vector3().crossVectors(Z, X), Z), 'YXZ'); m.en({ x: a.x, y: a.y, z: a.z, rx: e.x, ry: e.y, rz: e.z, s }, () => { m.pon(new T.CylinderGeometry(0.5, 0.5, 0.12, 24), '#fff3dc', { rx: Math.PI / 2 }).pon(new T.CylinderGeometry(0.2, 0.2, 0.05, 14), k, { y: -0.1, z: 0.07, rx: Math.PI / 2, sz: 0.85 }); for (const g of [-0.62, 0, 0.62]) m.pon(new T.CylinderGeometry(0.085, 0.085, 0.05, 9), k, { x: Math.sin(g) * 0.31, y: -0.1 + Math.cos(g) * 0.31, z: 0.07, rx: Math.PI / 2 }); }); }
+    // El hielo que la agarró: lenguas al pie de la borda y carámbanos bajo la quilla.
+    // La popa no se ve: el ventisquero la tapa y baja hasta el hielo del labio.
+    for (const [x, y, z, a, b, d] of [[-5.3, -0.75, 0.5, 1.9, 1.05, 1.35], [-4.15, -0.95, 0.75, 1.25, 0.85, 0.85], [-6.1, -0.2, -0.6, 1.9, 1.0, 1.7], [-3.35, -1.3, 0.55, 0.8, 0.6, 0.6]]) m.pon(new T.IcosahedronGeometry(1, 3), (_x, q) => (q > -0.2 ? '#fbfdff' : '#d3e9f2'), { x, y, z, sx: a, sy: b, sz: d });
+    for (let i = 0; i < 15; i++) { const u = 0.32 + (i / 14) * 0.58, [x, y, z] = p(u, 0.3 + (i % 4) * 0.1), H = 0.35 + az() * 1.1; m.cil(0.01, 0.1 + az() * 0.07, H, '#d6f0f6', { x, y: y - H / 2 + 0.05, z: z - 0.05, n: 6 }); }
+    for (let i = 0; i < 9; i++) { const [x, y, z] = p(0.1 + i * 0.1, -1); m.pon(new T.IcosahedronGeometry(1, 1), '#ffffff', { x, y: y + 0.12, z, sx: 0.62, sy: 0.17, sz: 0.24 }); } // la nieve, sobre la borda de atrás
+    m.pon(new T.TorusGeometry(0.2, 0.05, 6, 14), '#dba544', { x: XF + 0.42, y: 2.28, z: C, ry: 0.4 });
+  });
+}
