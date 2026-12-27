@@ -61,6 +61,32 @@ export const conFoto = (id) => HECHOS.has(id) || lugares.some(([l]) => l === id)
 
 /** Si ya se llegó a ese lugar alguna vez. La parada donde arranca el paseo cuenta también por el lugar que tenía antes: su traje no se pierde. */
 export const visitado = (ruta, id) => ruta.pasadas.some((p) => lugarDeParada(p).id === id || (p.turno === 0 && deSiempre(p).id === id));
+/** Lo que «Tú» lleva en la mochila (691): una cuenta por región completa o por etapa, y las paradas de la región donde va. Las de antes del paseo no dejan. */
+export function mochila(ruta) {
+  /** @type {{ de: string, m: number, fecha?: string, nombre?: string }[]} */
+  const cuentas = [];
+  /** @type {any[]} */
+  let van = [];
+  let donde = null;
+  const junta = () => { if (van.length) cuentas.push({ de: donde, m: van.at(-1).m, fecha: van.at(-1).fecha }); van = []; };
+  for (const p of ruta.pasadas) {
+    if (p.turno == null) continue;
+    const { id, nombre, clase, region } = lugarDeParada(p);
+    if (clase === 'hito') { cuentas.push({ de: 'oro', m: p.m, fecha: p.fecha, nombre }); continue; }
+    if (region !== donde) { junta(); donde = region; }
+    van.push({ ...p, id, nombre, clase, region });
+    if (van.length === 6) junta();
+  }
+  return { cuentas: cuentas.slice(-18), van };
+}
+/** Lo mismo en una palabra, que es como lo recibe el valle en 3D (tu-recuerdos.js). */
+export function claveRecuerdos(ruta) {
+  const { cuentas, van } = mochila(ruta);
+  return `${cuentas.map((c) => c.de).join('.')}:${van.map((p) => `${p.clase}_${p.id}_${p.region}`).join('.')}`;
+}
+/** Una región con su nombre y sus seis lugares, en el orden en que se caminan. */
+export const regionDe = (id) => (id === 'costura' ? { nombre: 'La costura', lugares: (propios('remiendo') ?? []).slice(0, 6) }
+  : { nombre: REGIONES.find((r) => r.id === id)?.nombre ?? '', lugares: TODOS.filter((l) => l.region === id) });
 /** La última llegada a cada lugar, de la más antigua a la más reciente. */
 export function album(ruta) {
   const de = new Map();

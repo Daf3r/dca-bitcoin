@@ -60,6 +60,7 @@ import { enGlobo } from './en-globo.js';
 import { globo } from './globo.js';
 import { temporada } from './temporada.js';
 import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
+import { GORRO_TU } from './tu-traje.js';
 import { estacion, MIRADOR_ANDEN } from './forasteros.js';
 import { MIRADOR_BARQUITOS } from './barquitos.js';
 import { playa } from './playa.js';
@@ -1262,6 +1263,8 @@ export async function montar(lienzo, op) {
     const [p, dx, dy] = ANCLAS[k];
     return acomodaRotulo(k, enPantalla(p ?? tu.p, dx, dy), an, (u, w) => enPantalla(p ?? tu.p, u, w));
   };
+  /** (691) Lo que ocupan en la pantalla la cara y el sombrero de «Tú»: `[x0, y0, x1, y1]` cada uno. */
+  const cabezaTu = () => [[2.4, 3.2, 6], ...GORRO_TU].map(([a, y0, y1]) => [...enPantalla(tu.p, -a, y1), ...enPantalla(tu.p, a, y0)]);
   /** (661) Dónde cabe la cifra de la próxima etapa sin pisar el camino ni lo que diga el mundo (`NO_TAPA`): al lado, arriba o abajo. Se busca una vez por altura y por ancho de pantalla. */
   const LUGAR = new Map();
   function lugarDeEtapa(a, dx, dy) {
@@ -1385,7 +1388,8 @@ export async function montar(lienzo, op) {
       altitud = mezcla(sube.de, sube.a, k);
       const desde = tu.s;
       tu = enLargo(mezcla(sube.s, sube.hasta, k)); // (669) por metros de camino y no por altitud: ahí, pasar un campamento son 4.5 m de golpe, y una puerta, veinte
-      ponTu(paso(0, sube.gira, u) * (1 - paso(1 - sube.gira, 1, u)), sube.a < sube.de);
+      const v = sube.gira || Math.min(0.3, 0.5 / sube.dura); // (691) medio segundo para voltearse, a la ida y al llegar
+      ponTu(paso(0, v, u) * (1 - paso(1 - v, 1, u)), sube.a < sube.de);
       pisadas(desde, tu.s, sube.a < sube.de);
       if (u === 1) sube = null;
     }
@@ -1444,6 +1448,7 @@ export async function montar(lienzo, op) {
     roc.mueve(reloj, dt);
     gal?.mueve(dt, lasDoce(reloj), yo.obj.position);
     ri.userData.llueve?.(tiempo.hoy.lluvia);
+    osos.llueve(tiempo.hoy.lluvia > 0.08, dt, FOTO || !cuadro || reposo.matches);
     gat.mueve(reloj, dt, { alto: as, llueve: tiempo.hoy.lluvia, deUna: reposo.matches, vigila: cual !== 'portada' });
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
     const h = elFrio(dt, !cuadro || reposo.matches);
@@ -1460,7 +1465,7 @@ export async function montar(lienzo, op) {
     }
     // (667) Lo que «Tú» hace donde se detiene: empieza con la cámara ya ahí y lo deja si anda, saluda o acampa.
     const sinQuehacer = !caminata && ['', 'saluda'].includes(alla.hace);
-    ori.mueve(reloj, dt, { hora: laHora(), sigue: sinQuehacer, puede: sinQuehacer && cual === 'orilla' && tP === 1 && !reposo.matches });
+    ori.mueve(reloj, dt, { acompanado: alla.tres.length > 0, hora: laHora(), llueve: tiempo.hoy.lluvia > 0.08, sigue: sinQuehacer, puede: sinQuehacer && cual === 'orilla' && tP === 1 && !reposo.matches });
     // Con la acampada en la orilla, los tres están en otra cosa.
     const estrellas = (inv.geminidas ?? dia.geminidas ?? 0) > 0;
     gem += ((estrellas ? 1 - tiempo.hoy.gris : 0) - gem) * (deGolpe ? 1 : Math.min(1, dt * 0.8));
@@ -1497,6 +1502,7 @@ export async function montar(lienzo, op) {
     repica = FOTO ? suena : repica + (suena - repica) * Math.min(1, dt * 0.6);
     pue.userData.campana.rotation.x = mom?.golpe ?? da ?? repica * 0.62 * Math.sin(reloj * 3.1);
     pes.mueve(reloj, dt);
+    osos.acompana(her.activo ? Object.values(her.sitios) : []);
     her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta), sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
@@ -1688,7 +1694,7 @@ export async function montar(lienzo, op) {
     },
     /** (622) La maqueta: `prepara` la arma y deja listos sus sombreadores, sin enseñarla; `sola`, a cuántos grados por segundo gira si nadie la toca. */
     maqueta: { prepara: () => maq.alista(compila), sola: (v) => { maq.gira(v); pide(); }, mueve: (...a) => { maq.empuja(...a); pide(); } },
-    rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
+    rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, cabezaTu, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, ...(NO_TAPA && dx ? lugarDeEtapa(a, dx, dy) : [dx, dy])),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
@@ -1697,7 +1703,7 @@ export async function montar(lienzo, op) {
     /** Dónde está la cabeza del osito que acaba de saludar. */
     cabezaDe: (nombre) => { if (gru.dentro) return gru.tocado && enPantalla(v4.copy(gru.tocado)); if (nombre === 'El gato escondido') { const c = gat.cabeza ?? vis.oculto.cabeza; return c ? enPantalla(v4.copy(c), 0, 1.1) : undefined; } if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre) ?? vec.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
-    sube(a, ms = 0, gira = 0.08) {
+    sube(a, ms = 0, gira = 0) {
       const hasta = enCamino(a, campos).s;
       if (ms > 0 && a > altitud) gua?.compra(reloj); // los guardianes empujan con él
       if (ms > 0 && !reposo.matches) sube = { de: altitud, a, s: tu.s, hasta, t: 0, dura: Math.max(ms / 1000, her.alMenos(tu.s, hasta, (u) => mezcla(tu.s, hasta, suaveSube(u)))), gira }; // (673) si los tres lo saludan y va a pasar de su casa, les da tiempo de entrar

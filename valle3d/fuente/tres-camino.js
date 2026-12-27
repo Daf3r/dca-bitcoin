@@ -2,6 +2,7 @@
 // (`tres-lugares.js`); lo demás es la misma cuenta, vista desde la portada.
 import { PISA } from './mundo.js';
 import { enLargo, largos } from './terreno.js';
+import { GORRO_TU } from './tu-traje.js';
 import { mezcla, tope } from './util.js';
 
 const { abs, atan2, floor, hypot, max, min } = Math;
@@ -14,9 +15,14 @@ export const enCamino = (s) => { const { x, y, z } = enLargo(tope(s, 0, CIMA)).p
 const CAJA = { tu: [3.1, 7.9, 3.2], camisita: [1.95, 5.5, 2.3], guia: [2.4, 9.7, 2.9] };
 /** Cuánto camino tiene que verse entre los zapatos de quien queda más arriba y la cabeza de quien queda debajo, para que no parezca parado encima. */
 const CLARO = 2.4;
-const vista = (q, s) => { const [x, z, y] = enCamino(s), k = 200 / (220 - z), X = (x - 0.9) * k, Y = (y - 24) * k, [a, h, c] = CAJA[q]; return { z, x0: X - a * k, x1: X + a * k, y0: Y, y1: Y + h * k, cara: Y + c * k }; };
+const vista = (q, s) => { const [x, z, y] = enCamino(s), k = 200 / (220 - z), X = (x - 0.9) * k, Y = (y - 24) * k, [a, h, c] = CAJA[q]; return { z, X, k, Y, x0: X - a * k, x1: X + a * k, y0: Y, y1: Y + h * k, cara: Y + c * k }; };
 /** Cuánto le tapa el de delante al de detrás: la cara y, con `cuerpo`, todo lo demás. */
 const tapa = (a, b, cuerpo = false) => { const [f, t] = a.z > b.z ? [a, b] : [b, a]; return max(0, min(min(f.x1, t.x1) - max(f.x0, t.x0), min(f.y1 + (cuerpo ? CLARO : 0), t.y1) - max(f.y0, cuerpo ? t.y0 : t.cara))); };
+
+/** (691) La cara sola, sin los brazos, para medirla con el sombrero de «Tú», que en el reino es ancho y de punta (tu-traje.js: GORRO_TU). */
+const CARA = { camisita: 1.75, guia: 2.1 };
+/** Cuánto de la cara de `t` queda detrás de ese sombrero. */
+const bajoElAla = (T, t, q) => (T.z < t.z ? 0 : max(0, ...GORRO_TU.map(([a, y0, y1]) => min(min(T.X + a * T.k, t.X + CARA[q] * t.k) - max(T.X - a * T.k, t.X - CARA[q] * t.k), min(T.Y + y1 * T.k, t.y1) - max(T.Y + y0 * T.k, t.cara)))));
 
 /** @param {{ BAJADA: number, ESCALERA: any, NIDO: number, saludan: () => any, dentro?: [number, number] }} op en qué metro del camino acaba su escalera; la escalera (tres-cosas.js); a qué altura están arriba; lo que hacen
  * al saludar; y, si la escalera es corta, hasta dónde siguen ya arriba para que «Tú» pase sin rozarlos (685) */
@@ -30,7 +36,7 @@ export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro }) {
   const cuestaArriba = (s, casa) => { const a = enSubida(s - 0.4, casa), b = enSubida(s + 0.4, casa); return atan2(b[0] - a[0], b[1] - a[1]); };
   let sabe = NaN, sabido = null;
   /**
-   * A cuántos metros de camino de «Tú» se paran, si va por el metro `tu`: lo más cerca que se pueda sin que nadie le tape la cara a otro. El de la camisita, el más cercano; el guía, con el chiquitín a hombros, detrás de él.
+   * A cuántos metros de camino de «Tú» se paran, si va por el metro `tu`: lo más cerca que se pueda sin que nadie le tape la cara a otro, tampoco con el ala del sombrero. El de la camisita, el más cercano; el guía, con el chiquitín a hombros, detrás de él.
    * Van delante; cerca de la cumbre no caben, y van detrás. Nulo donde su escalera llega al camino, que no hay por dónde pasarle al lado, y donde todo sitio taparía a alguien: ahí lo saludan desde su nieve.
    */
   function separa(tu) {
@@ -41,12 +47,12 @@ export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro }) {
     let mejor = Infinity;
     for (const lado of [1, -1]) {
       for (let i = 5.5; i <= 20; i += 0.5) {
-        const A = vista('camisita', tu + lado * i), a = tapa(T, A), a2 = tapa(T, A, true);
+        const A = vista('camisita', tu + lado * i), a = tapa(T, A), a2 = tapa(T, A, true), h = bajoElAla(T, A, 'camisita');
         if (a > 0.4 || a2 > 1.6) continue;
         for (let j = i + 5; j <= i + 22; j += 0.5) {
           if (lado > 0 ? tu + j > BAJADA - 3 : tu - j < BAJADA + 2) break;
-          const G = vista('guia', tu + lado * j), g2 = tapa(T, G, true), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (a2 + tapa(A, G, true)) * 1.6 + g2 * 9 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35;
-          if (t < 0.4 && g2 < 0.35 && tapa(A, G, true) < 1.2 && n < mejor) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
+          const G = vista('guia', tu + lado * j), ala = h + bajoElAla(T, G, 'guia'), g2 = tapa(T, G, true), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (a2 + tapa(A, G, true)) * 1.6 + g2 * 9 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35 + ala * 24;
+          if (t < 0.4 && ala < 0.3 && g2 < 0.35 && tapa(A, G, true) < 1.2 && n < mejor) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
         }
       }
     }

@@ -86,7 +86,7 @@ try {
   await p.setContent('<!doctype html><body></body>');
   await p.addScriptTag({ content: outputFiles[0].text });
   await p.waitForFunction(() => window.listo);
-  const grupo = (x, alto = 3.2, gira = 0, z = 10, t = 2.2) => (l) => { const s = alto / 3; return [[`caminante-${l}`, x, z, alto, gira - 0.12, t, { saluda: 1 }], ['camisita', x - 2.05 * s, z + 0.35, 2.7 * s, gira + 0.2, t, {}], ['chiquitin', x + 1.9 * s, z + 0.45, 2.2 * s, gira - 0.32, 3.1, { saluda: 1 }]]; };
+  const grupo = (x, alto = 3.2, gira = 0, z = 10, t = 2.2) => (l) => { const s = alto / 3; return [[`caminante-${l}`, x, z, alto, gira - 0.12, t, { saluda: 1, acompanado: 1 }], ['camisita', x - 2.2 * s, z + 0.35, 2.7 * s, gira + 0.2, t, {}], ['chiquitin', x + 2.5 * s, z + 0.45, 2.2 * s, gira - 0.32, 3.1, { saluda: 1 }]]; };
   // Dónde empieza y cuánto abarca la vista (1 = un tramo de la franja), a qué hora y dónde se paran los tres.
   const VISITA = {
     faro: ['noche', -0.12, 1.34, grupo(6.6, 3.9)], molino: ['dia', -0.08, 1.12, grupo(-4.6, 3.4, 0.1)], tren: ['amanecer', -0.1, 1.2, grupo(-5.5, 3.6, 0.1)],

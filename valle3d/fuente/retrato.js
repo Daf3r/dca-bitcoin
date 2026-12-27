@@ -18,7 +18,7 @@ import { LUNA } from './luna.js';
 import { MOSTRADOR } from './mostrador.js';
 import { MUELLE } from './muelle.js';
 import { NUBES } from './nubarron.js';
-import { calidad, grosor, oso, QUIENES } from './osos.js';
+import { calidad, grosor, oso, PRENDAS, QUIENES } from './osos.js';
 import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
 import { PIEZAS as SUELTAS } from './piezas.js';
@@ -26,6 +26,7 @@ import { RED } from './piezas-red.js';
 import { recuerdo } from './recuerdos.js';
 import { RELOJ } from './reloj.js';
 import { SELLOS } from './piezas-sellos.js';
+import { suelto } from './tu-recuerdos.js';
 import { UTILERIA } from './utileria.js';
 
 // La bruma del valle cuenta metros: aquí los osos miden lo mismo que allí y la cámara se acerca en proporción.
@@ -57,6 +58,9 @@ U.uNoche.value = 0;
 const borde = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ colorWrite: false }));
 borde.renderOrder = -9;
 const hechos = new Map(), RECUERDO = { recuerdo };
+/** (691) Un recuerdo de la mochila de «Tú», aparte y en su sitio: `prendas: [["recuerdo", "descanso_faro_lago"]]`. Con `solo`, el oso no se ve, pero tapa. */
+PRENDAS.recuerdo = (m, _baja, [clave]) => { m.hueso = 1; suelto(m, clave); };
+const NADA = new T.MeshBasicMaterial({ colorWrite: false });
 /** Un pino de «Dos años en el valle» (`bosque:0` a `bosque:4`), con el trato de un oso. */
 const arbol = (k) => { const obj = pinoDelMes(k); obj.scale.setScalar(K); return { obj, anima() {} }; };
 /** Una pieza de los gráficos (`cabina`, `locomotora`, `piedra`…), a la escala de un oso de 100. */
@@ -141,6 +145,7 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
     const o = dame(q.quien, q.fase ?? 0, q.prendas);
     // `hueco`: no se pinta, pero tapa lo que tiene detrás. Así una misma escena sale en dos piezas que encajan.
     o.obj.traverse((c) => { if (c.isMesh && (q.hueco || c.userData.hueco)) { c.userData.hueco = !!q.hueco; c.material.colorWrite = !q.hueco; c.renderOrder = q.hueco ? -9 : 0; } });
+    if (q.solo) o.obj.children.filter((c) => c.isMesh).forEach((c, i) => { c.material = NADA; c.renderOrder = -9; c.visible = !i; c.castShadow = false; });
     // `corta`: lo que quede más abajo no sale (el maquinista, asomado al borde de su ventana).
     if (q.corta) o.obj.traverse((c) => { if (c.isMesh) { c.material.clipShadows = true; c.material.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), -q.corta * K)]; } });
     o.obj.position.set(q.x ?? 0, q.y ?? 0, q.z ?? 0).multiplyScalar(K);
