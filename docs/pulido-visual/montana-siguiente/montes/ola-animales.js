@@ -1,7 +1,7 @@
 // ── Los animales del puerto helado. Este texto entra en animales.js, antes de HACER: medidas en centésimas de su alto, el frente hacia +z y los pies en y = 0. ──
 /** La foca: gris de hielo, con la panza clara y sus pecas. Está echada, mira, y a ratos aplaude con las aletas. Anda a panzazos. */
-function focaDeAqui({ obj, pieza }) {
-  const G = '#8da7b6', O = '#6c8799', P = '#f6ecd8', PIEL_ = (_x, y, z) => mezclaColor(G, P, paso(-4, 4, z < -8 ? 9 - y : 9 - y + (z + 8) * 1.32));
+function focaDeAqui({ obj, pieza }, { cria = false } = {}) {
+  const G = cria ? '#eef1ee' : '#8da7b6', O = cria ? '#a9b9c2' : '#6c8799', P = cria ? '#fffdf6' : '#f6ecd8', PIEL_ = (_x, y, z) => mezclaColor(G, P, paso(-4, 4, z < -8 ? 9 - y : 9 - y + (z + 8) * 1.32));
   const cola = pieza(obj, [0, 20, -52], (m) => {
     m.tubo([[0, 22, -44], [0, 17, -72], [0, 13, -96], [0, 14, -110]], (t) => mezcla(19, 6.5, t ** 0.8), PIEL_, { n: 26, tramos: 26 });
     bola(m, G, 0, 22, -44, 19.6, 19.6, 19.6); bola(m, G, 0, 14, -110, 7.2, 7.2, 7.6);
@@ -11,7 +11,7 @@ function focaDeAqui({ obj, pieza }) {
     m.tubo([[0, 23, -56], [0, 26, -34], [0, 29, -8], [0, 38, 13], [0, 53, 22]], tabla([[0, 21], [0.3, 27], [0.6, 30], [0.84, 25], [1, 19]]), PIEL_, { n: 44, tramos: 44 });
     bola(m, G, 0, 23, -55, 21.9, 21.9, 23.5, { n: 28, k: 20 }); bola(m, P, 0, 53, 22.6, 19.3, 18, 19);
     // Las pecas del lomo, hundidas en la piel.
-    m.sin(() => { for (const [x, y, z, r] of [[-15, 48, -30, 5], [12, 51, -22, 6], [-6, 55.4, -12, 4], [19, 45, -40, 4], [-21, 46, -8, 4.6], [4, 50.6, -40, 5], [20, 50, -4, 3.6], [-9, 49, -46, 3.4]]) bola(m, O, x * 0.97, y - 1.5, z, r, 1.7, r * 1.1, { rz: -x * 0.03, n: 14, k: 9 }); });
+    if (!cria) m.sin(() => { for (const [x, y, z, r] of [[-15, 48, -30, 5], [12, 51, -22, 6], [-6, 55.4, -12, 4], [19, 45, -40, 4], [-21, 46, -8, 4.6], [4, 50.6, -40, 5], [20, 50, -4, 3.6], [-9, 49, -46, 3.4]]) bola(m, O, x * 0.97, y - 1.5, z, r, 1.7, r * 1.1, { rz: -x * 0.03, n: 14, k: 9 }); });
   });
   const cabeza = pieza(cuerpo, [0, 56, 22], (m) => {
     const cara = enBola(0, 74, 27, 27, 24.6, 25);
@@ -29,9 +29,10 @@ function focaDeAqui({ obj, pieza }) {
   });
   const ojos = pieza(cabeza, [0, 79, 48], (m) => { for (const l of [-1, 1]) ojo(m, 11.4 * l, 79, enBola(0, 74, 27, 27, 24.6, 25)(11.4, 79) - 0.4, 5.2, 0.42 * l); });
   const aletas = [-1, 1].map((l) => pieza(cuerpo, [22 * l, 32, 12], (m) => m.en({ x: 21 * l, y: 31, z: 12, rz: (Math.PI - 0.78) * -l, rx: -0.35 }, () => hoja(m, 37, [[0, 6], [0.24, 10], [0.62, 10.6], [0.9, 6], [1, 0]], 3.6, O, { n: 14 }))));
-  return (t, f, { anda = 0, zanco = 0 } = {}) => {
-    const r = rato(t, f, 11, 3.4), k = paso(0, 0.18, r) * (1 - paso(0.82, 1, r)) * (1 - anda), w = zanco * 2 * Math.PI, s = Math.sin(w), palma = Math.abs(Math.sin(t * 7.4));
-    cuerpo.rotation.x = -0.2 * k - 0.1 * anda * (0.5 + 0.5 * s);
+  /** `anda` y `zanco`: a panzazos; `salto`: cada brinco de la cría; `calla`: 0 cuando llama y aplaude; `escarba`: se rasca con las aletas. */
+  return (t, f, { anda = 0, zanco = 0, salto = 0, calla = 1, escarba = 0 } = {}) => {
+    const r = rato(t, f, 11, 3.4), k = Math.max(cria ? 0 : paso(0, 0.18, r) * (1 - paso(0.82, 1, r)) * (1 - anda), 1 - calla, 0.7 * escarba), w = zanco * 2 * Math.PI, s = Math.sin(w), palma = Math.abs(Math.sin(t * 7.4)), i = salto ? Math.sin(2 * Math.PI * salto) : 0;
+    cuerpo.rotation.x = -0.2 * k - 0.1 * anda * (0.5 + 0.5 * s) - 0.3 * i;
     cuerpo.scale.y = 1 + 0.016 * Math.sin(t * 1.7 + f);
     cola.rotation.x = 0.16 * anda * (0.5 + 0.5 * Math.sin(w - 1.5));
     cola.rotation.y = 0.16 * Math.sin(t * 1.1 + f) * (1 - anda);

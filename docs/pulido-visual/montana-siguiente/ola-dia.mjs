@@ -43,6 +43,8 @@ export const RATOS = [
     osos: [el('boyera', -22, 104.6, -0.2, 5), el('timonel', -44.4, 109.2, -0.3, 5.4), EN_EL_HOYO], cosas: [pon('boyaOla', -24.4, 107.2, 0.2, 1, [1])] },
   { id: 'mercado', turno: 'mercado', horas: ['dia'], sin: ['abuela', 'cartero', 'musico'], que: 'Sábado de pescado fresco sobre hielo.',
     osos: [el('hoyero', -47.6, 108, 0.05, 3, { guarda: true, manos: [CAJA, CAJA] }), el('trineera', -43, 110.4, -0.5, 5.6), el('hielera', -27, 103.4, 0.1, 3.2)], cosas: [pon('pescadosOla', -47.2, 110.5, 0.05, 1.5)] },
+  { id: 'misa', turno: 'misa', hoy: '2026-11-15', horas: ['dia'], sin: ['panadera', 'globero', 'musico'], que: 'Domingo: van llegando a la iglesia, y nadie trae trabajo.',
+    osos: [el('timonel', -34.8, 102.6, -0.8, 1, { manos: [JUNTA, JUNTA] }), el('caldera', -30.8, 104.4, -0.7, 1, { guarda: true, manos: [JUNTA, JUNTA] }), el('velera', -26.4, 103, -0.6, 0.2, { guarda: true, manos: [JUNTA, JUNTA] })], cosas: [] },
   { id: 'calla', turno: 'tarde', hoy: '2027-03-26', horas: ['dia'], sin: ['cartero', 'globero', 'maestra'], que: 'Jueves y Viernes Santo, y 1 y 2 de noviembre: tres de pie, sin cosas ni gestos.',
     osos: [el('timonel', -27.3, 102.6, 0, 1, { manos: [JUNTA, JUNTA], pose: { baja: 0.3 } }), el('velera', -21, 102.8, -0.3, 0.2, { guarda: true, manos: [JUNTA, JUNTA], pose: { baja: 0.3 } }), el('gaviera', -24.1, 103, -0.15, 1, { manos: [JUNTA, JUNTA], pose: { baja: 0.3 } })], cosas: [] },
 ];
@@ -88,7 +90,7 @@ const revisa = (nombre, sitios) => {
 
 // ── Los descansos: que ninguno de los ocho falte más de dos ratos seguidos ──
 const OCHO = ['panadera', 'abuela', 'cartero', 'maestra', 'globero', 'musico', 'osezna', 'osezno'], EN_CASA = { siesta: ['maestra'], lluvia: ['musico'] };
-const DIAS = { 'De lunes a viernes': 'caldo-alba hielo velas carrera siesta bote boyas caldo cuentos', Sábado: 'caldo-alba mercado velas siesta bote boyas caldo cuentos', 'Con lluvia': 'caldo-alba hielo velas carrera siesta lluvia caldo cuentos' };
+const DIAS = { 'De lunes a viernes': 'caldo-alba hielo velas carrera siesta bote boyas caldo cuentos', Domingo: 'caldo-alba misa velas siesta bote boyas caldo cuentos', Sábado: 'caldo-alba mercado velas siesta bote boyas caldo cuentos', 'Con lluvia': 'caldo-alba hielo velas carrera siesta lluvia caldo cuentos' };
 const faltan = (id) => { const r = RATOS.find((q) => q.id === id); return OCHO.filter((q) => ((r.sin ?? []).includes(q) || EN_CASA[id]?.includes(q)) && !r.osos.some((o) => o.quien === q)); };
 const descansos = () => {
   let mal = 0;

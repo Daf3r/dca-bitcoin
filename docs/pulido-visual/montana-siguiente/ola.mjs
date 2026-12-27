@@ -162,12 +162,24 @@ ${FIN}`;
     (t) => { const q = t.match(/ceiba\(m, h, (-?[\d.]+), (-?[\d.]+)\)/); if (!q) throw new Error('no encuentro la ceiba de la plaza'); return t.replace('[CEIBA_,', `[[${q[1]}, ${q[2]}, 2.5],`); }, deTabla],
   // El oficio de cada quien, junto a los de los vecinos. Las que llevan algo con las dos patitas no mueven los brazos al respirar.
   'gestos.js': [['  const OFICIO = {\n', `  const OFICIO = {\n${lee('ola-oficios')}`], ["['panadera', 'maestra', 'musico'].includes(quien), bajo", "['panadera', 'maestra', 'musico', 'velera', 'hielera'].includes(quien), bajo"]],
-  // Sus animales: la gallina y el gallo son aquí frailecillos; los zanates, gaviotas; el garrobo y el cusuco, la foca; y el perro del pueblo tira del trineo (gris, de orejas paradas y arnés rojo).
+  // Sus animales: la gallina y el gallo son aquí frailecillos; los zanates y los pericos, gaviotas; el garrobo y el cusuco, la foca; la rana, su cría, que sale de un hoyo del hielo; el venado y los suyos, renos;
+  // el conejo, una liebre gris de orejas negras; el búho, un búho nival; el torogoz, una golondrina de mar; la ardilla, la gris del pinar; y el perro del pueblo tira del trineo (gris, de orejas paradas y arnés rojo).
   'animales.js': [["const HACER = {", `${lee('ola-animales')}\nconst HACER = {\n  foca: focaDeAqui, frailecillo: frailecilloDeAqui,`],
     [/  gallina: \(a\) => corral\(.*/, '  gallina: frailecilloDeAqui,'], [/  gallo: \(a\) => corral\(.*/, '  gallo: frailecilloDeAqui,'],
+    [/ {2}cusuco\(\{ obj, pieza \}\) \{/, '  cusuco: focaDeAqui,\n  cusucoDeTierra({ obj, pieza }) {'], [/ {2}garrobo\(\{ obj, pieza \}\) \{/, '  garrobo: focaDeAqui,\n  garroboDeTierra({ obj, pieza }) {'], [/ {2}rana\(\{ obj, pieza \}\) \{/, '  rana: (a) => focaDeAqui(a, { cria: true }),\n  ranaDeCharca({ obj, pieza }) {'],
+    ["const C = '#c0733c', L = '#ffe9c6'", "const C = '#8c7d78', L = '#fff4e2'", true], ["O = '#6a3f2c'", "O = '#474650'", true], ["A = '#a88258'", "A = '#e0cba6'", true],
+    // El reno: melena crema, sin motas y con astas también ella; su cría, sin astas.
+    ["m.tubo([[0, 43, 9], [0, 52, 14], [0, 63 - b, 20]], (t) => mezcla(11, 7, t ** 0.8), C,", "m.tubo([[0, 43, 9], [0, 52, 14], [0, 63 - b, 20]], (t) => mezcla(cria ? 11 : 12.6, 7.4, t ** 0.9), L, { n: 18, tramos: 12 }).tubo([[0, 43, 9], [0, 52, 14], [0, 63 - b, 20]], (t) => mezcla(11, 7, t ** 0.8), C,"], ["bola(m, C, 0, 43, 9, 11.4, 11.4, 10.4);", "bola(m, cria ? C : L, 0, 43, cria ? 9 : 10.4, 11.4, cria ? 11.4 : 13, 10.8);"],
+    ["(t) => mezcla(2, 0.9, t), A", "(t) => mezcla(2.7, 1.3, t), A"], ["(t) => mezcla(1.5, 0.8, t), A", "(t) => mezcla(2, 1.1, t), A"], ["(t) => mezcla(1.4, 0.8, t), A", "(t) => mezcla(2, 1.1, t), A"], ["{ astas: false, cria }", "{ astas: !cria, cria }"], ["for (const [x, y, z] of motas) m.sin(() => bola(m, L,", "for (const [x, y, z] of cria ? motas : []) m.sin(() => bola(m, L,"],
+    ["const P = '#e6c3a0';", "const P = '#bcc9d1';"], ["const R = '#c9552c', P = '#e8793a', L = '#ffdca8';", "const R = '#46566a', P = '#7489a0', L = '#fff0d8';"],
+    ["const P = '#9a5f3c', O = '#6d3c2a', L = '#ffe6bd';", "const P = '#f4f3ee', O = '#d3dde3', L = '#ffffff';"], ["'#b97b4c'", "'#8b9aa8'"], ["'#a96b45'", "'#8b9aa8'"],
+    ["const V = '#1fae8b', T0 = '#25d3c8', C = '#e8873c', A = '#0f6f9c', N = '#1d2440';", "const V = '#a9c3d3', T0 = '#ffffff', C = '#fffaf0', A = '#6f93ab', N = '#1d2440';"],
+    ["const V = '#6fbf3f', O = '#2f8f4c', L = '#e4f08c', AZUL = '#2f7fe0', CLARO = '#7cc0ff';", "const V = '#fffaf0', O = '#dfe8ec', L = '#ffffff', AZUL = '#52667a', CLARO = '#9fb4c2';"],
     [/  zanate: \(a\) => corral\(.*/, "  zanate: (a) => corral(a, { cuerpo: '#fffaf0', ala: '#9fb4c2', cola: ['#fffaf0', '#dfe8ec'], cuello: '#fffaf0', arco: 0, sin: true }),"], ["const patas = sin ? '#3a3f55'", "const patas = sin ? '#f0a23a'"], ["sin ? '#3a3f55' : '#f5a62e'", "sin ? '#f0a23a' : '#f5a62e'"],
     ["'#b8703c'", "'#7f8f9d'", true], ["'#7c4326'", "'#4d5c69'", true], ["collar(m, 55, 17.8, 17.4, -5, '#d8432f', ORO);", "collar(m, 55, 17.8, 17.4, -5, '#d8432f', ORO); for (const l of [-1, 1]) bola(m, CREMA, 10.6 * l, 66, 14, 10.4, 10, 10);"],
     (t) => t.replace(/const orejas = \[-1, 1\]\.map\(\(l\) => pieza\(cabeza, \[18 \* l, 90, 1\][\s\S]*?\)\)\);\n/, "const orejas = [-1, 1].map((l) => pieza(cabeza, [15 * l, 91, 0], (m) => oreja(m, l, 14.6, 88, 0, 27, 10.4, C, '#f4b5a0', 0.26)));\n")],
+  // La foca anda a panzazos: más despacio que el garrobo y el cusuco, y de su alto.
+  'rutas.js': [["corre = (...via) => ({ anda: via, v: 3.2 })", "corre = (...via) => ({ anda: via, v: 1.25 })"], ["[['garrobo', 2.6]]", "[['garrobo', 2.1]]"], ["huyeAlMonte(4.2, op)", "huyeAlMonte(2, op)"], ["[['cusuco', 2.9]]", "[['cusuco', 2.1]]"], ["trota = (...via) => ({ anda: via, v: 1.55 * e })", "trota = (...via) => ({ anda: via, v: 1.2 * e })"], ["[['rana', 1.75]]", "[['rana', 1.35]]"]],
   // Sus cosas, en la utilería.
   'utileria.js': [['export const UTILERIA = {', `${lee('ola-cosas')}\nexport const UTILERIA = {\n  ...DE_LA_OLA,`]],
   // El farol de latón que alguien lleva en la mano se enciende de noche: la piel de los osos reconoce ese color.
