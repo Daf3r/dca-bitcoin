@@ -5,16 +5,18 @@ import { BICHOS } from './bichos.js';
 import { paseo } from './camina.js';
 import { acebo, foquitosDeConcha, HUECO, libroVivo, ventana } from './cosas-reino.js';
 import { EN_MANO } from './enseres.js';
+import { fiesta } from './fiesta-reino.js';
+import { abrePuerta } from './pasos-reino.js';
 import { LLEVA } from './gente-reino.js';
 import { TOMA as V } from './gestos.js';
 import { PISO } from './pueblo.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { PI, atan2, cos, floor, hypot, max, min, sin } = Math;
-const ciclo = (t, c) => { const k = floor(t / c); return [t - k * c, k]; }, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), par = (n) => ((n % 2) + 2) % 2;
-const suave = (k) => { const v = tope(k); return min(1, v * v * v * (v * (v * 6 - 15) + 10)); };
+export const ciclo = (t, c) => { const k = floor(t / c); return [t - k * c, k]; }, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), par = (n) => ((n % 2) + 2) % 2;
+export const suave = (k) => { const v = tope(k); return min(1, v * v * v * (v * (v * 6 - 15) + 10)); };
 /** Un punto del oso, puesto en el valle; y al revés, un punto del valle en las medidas del oso. */
-const enMundo = ([x, y, z], { p, ry, alto }) => { const s = alto / 100, c = cos(ry), n = sin(ry); return [p[0] + (x * c + z * n) * s, p[1] + y * s, p[2] + (z * c - x * n) * s]; };
+export const enMundo = ([x, y, z], { p, ry, alto }) => { const s = alto / 100, c = cos(ry), n = sin(ry); return [p[0] + (x * c + z * n) * s, p[1] + y * s, p[2] + (z * c - x * n) * s]; };
 const aMedidas = ([x, y, z], { p, ry, alto }) => { const s = alto / 100, a = (x - p[0]) / s, b = (z - p[2]) / s, c = cos(ry), n = sin(ry); return [a * c - b * n, (y - p[1]) / s, a * n + b * c]; };
 /** Brincos seguidos, entre `a` y `b`. */
 const brinco = (u, a, b) => (u > a && u < a + 0.78 * floor((b - a) / 0.78) ? ((u - a) % 0.78) / 0.78 : 0);
@@ -29,7 +31,7 @@ const QV = (a) => new T.Vector3(...a).normalize(), conPalo = (quien, i, en, de, 
 /** Se calcula la primera vez que se pide: `LLEVA` se llena al armar el oso. */
 const HECHAS = {}, una = (k, hace) => (HECHAS[k] ??= hace());
 const RED = [0.2, 0.7, -0.66], MAZO = [0.24, 1, 0.16], SENUELO = [0, 1, 0.2];
-const P = {
+export const P = {
   real: { en: [37, 64, 19], dedos: [0.18, 0.97, 0.12], palma: [-0.15, -0.1, 0.98], polo: [48, 34, 0] }, real2: { en: [39, 63, 19], dedos: [0.42, 0.9, 0.1], palma: [-0.1, 0, 0.99], polo: [48, 34, 0] },
   calla: { en: [6, 44.5, 38], dedos: [-0.22, 0.97, -0.05], palma: [-0.94, -0.2, -0.3], polo: [40, 26, 8] }, pecho: { en: [8, 33, 30], dedos: [-0.85, 0.25, 0.35], palma: [-0.25, 0, -0.97], polo: [40, 22, 6] },
   alSol: { en: [25, 61, 27], dedos: [-0.1, 0.95, 0.3], palma: [-0.95, -0.05, 0.1], polo: [46, 36, 4] },
@@ -43,10 +45,10 @@ const P = {
   posa: { en: [23, 35, 31], dedos: [-0.1, 0.05, 1], palma: [0, 1, 0], polo: [42, 24, 2] }, vela: { en: [16, 36, 30], dedos: [-0.25, 0.5, 0.8], palma: [-1, 0, -0.2], polo: [36, 24, 8] },
 };
 /** Una patita, de lo suyo a otra postura. */
-const va = (toma, k) => ({ capas: [[toma, k]] });
+export const va = (toma, k) => ({ capas: [[toma, k]] });
 
 // ── Lo que hace cada quien cuando no pasa nada más: su oficio en un gesto. ──
-const H = {
+export const H = {
   /** Saluda de lejos, con la muñeca, y asiente. */
   reina: (t, f = 0) => { const [u] = ciclo(t + f, 17), k = entre(u, 2, 2.9, 5.8, 6.7), w = 0.5 + 0.5 * sin(t * 3.4), a = entre(u, 10, 10.6, 11, 11.8); return { manos: [null, { capas: [[P.real, k], [P.real2, k * w * 0.8]] }], gira: 0.22 * sin(t * 0.31 + f) * (1 - k), baja: 0.5 * a, ladea: 0.05 * k, mece: 0.18 * sin(t * 0.8) }; },
   /** Prueba el vidrio contra la luz. */
@@ -64,21 +66,21 @@ const H = {
   ronda: (t, f = 0) => { const [u] = ciclo(t + f, 16), k = entre(u, 5, 5.7, 7.6, 8.4); return { saluda: k, gira: 0.3 * sin(t * 0.4 + f), mece: 0.3 * sin(t * 1.1) }; },
   pescalibros: (t, f = 0) => { const [u] = ciclo(t + f, 13), k = entre(u, 2, 3, 6, 7); return { gira: 0.3 * k * sin(t * 0.9) - 0.12, cielo: 0.55 * k, mece: 0.2 * sin(t * 0.9) }; },
 };
-const SUYO = { suyo: true };
+export const SUYO = { suyo: true };
 /** Dónde va cada quien: lo suyo, con algo más encima si hace falta. */
 const de10 = (q, x, z, ry, f = 0, mas) => [x, z, ry, (t, s, r) => { const h = H[q](t, f); return mas ? { ...h, ...mas(t, s, r, h) } : h; }, SUYO];
 const juntas = (t, f = 0, mas = {}) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t * 1.1 + f), ...mas });
-const aplaude = (t, f, k = 1) => { const w = 0.24 + 0.24 * sin(t * 7.2 + f), p = [V.junta, V.abre, w]; return { capas: [[V.junta, 1], [p, k]] }; };
+export const aplaude = (t, f, k = 1) => { const w = 0.24 + 0.24 * sin(t * 7.2 + f), p = [V.junta, V.abre, w]; return { capas: [[V.junta, 1], [p, k]] }; };
 /** Los de siempre que ese rato descansan: todos los que no se nombran. */
 const PUEBLO = ['panadera', 'abuela', 'globero', 'maestra', 'musico', 'cartero', 'osezna', 'osezno'], fuera = (estan, ...quedan) => PUEBLO.filter((q) => !estan[q] && !quedan.includes(q));
 
 // ── El toque de trompeta ── `k`, cuánto la tiene en la boca. Suenan tres notas largas; el cuerpo acompaña.
-const toque = (u, a, b) => suave((u - a) / 1.1) * (1 - suave((u - b) / 1.1)), suena = (u, a, b) => entre(u, a + 1.1, a + 1.3, b - 0.1, b);
-const tocando = (u, a, b, t) => { const k = toque(u, a, b), s = suena(u, a, b); return { manos: [null, va(P.toca, k)], gira: 0.62 * k, cielo: 0.1 * k, baja: -0.12 * s * (0.6 + 0.4 * sin(t * 5)), mece: 0.12 * sin(t * 1.4) * (1 - k), saluda: 0 }; };
+export const toque = (u, a, b) => suave((u - a) / 1.1) * (1 - suave((u - b) / 1.1)), suena = (u, a, b) => entre(u, a + 1.1, a + 1.3, b - 0.1, b);
+export const tocando = (u, a, b, t) => { const k = toque(u, a, b), s = suena(u, a, b); return { manos: [null, va(P.toca, k)], gira: 0.62 * k, cielo: 0.1 * k, baja: -0.12 * s * (0.6 + 0.4 * sin(t * 5)), mece: 0.12 * sin(t * 1.4) * (1 - k), saluda: 0 }; };
 
 // ── El vuelo del halcón ── Sale del guante, da una vuelta alta sobre la plaza y vuelve por detrás, para posarse mirando a donde miraba.
-const vuelo = (dona, vueltas) => {
-  const F = enMundo([-49, 56, 14], dona), n = (dx, dy, dz) => [F[0] + dx, F[1] + dy, F[2] + dz], C = new T.CatmullRomCurve3([F, n(-0.6, 0.5, 1.6), n(-1.4, 2.2, 4), ...vueltas, n(-3.8, 2.6, -4.2), n(-2, 1.5, -2), n(-0.8, 0.72, -0.6), F].map((p) => new T.Vector3(...p)), false, 'centripetal'), L = C.getLength(), SALE = 1.1, LLEGA = 2.6, vel = 5.6, dura = L / vel + (SALE + LLEGA) / 2;
+export const vuelo = (dona, vueltas, vel = 5.6, sube = null) => {
+  const F = enMundo([-49, 56, 14], dona), n = (dx, dy, dz) => [F[0] + dx, F[1] + dy, F[2] + dz], C = new T.CatmullRomCurve3([...(sube ?? [F, n(-0.6, 0.5, 1.6), n(-1.4, 2.2, 4)]), ...vueltas, n(-3.8, 2.6, -4.2), n(-2, 1.5, -2), n(-0.8, 0.72, -0.6), F].map((p) => new T.Vector3(...p)), false, 'centripetal'), L = C.getLength(), SALE = 1.1, LLEGA = 2.6, dura = L / vel + (SALE + LLEGA) / 2;
   // Arranca y frena parejo: los metros que lleva a los `u` segundos.
   const lleva = (u) => (u < SALE ? (vel * u * u) / (2 * SALE) : u > dura - LLEGA ? L - (vel * (dura - u) ** 2) / (2 * LLEGA) : vel * (u - SALE / 2)), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
   const en = (u, v) => C.getPointAt(tope(lleva(tope(u, 0, dura)) / L), v), yaw = (u) => { en(u - 0.12, a); en(u + 0.12, b); return atan2(b.x - a.x, b.z - a.z); };
@@ -105,6 +107,7 @@ export const invitan = {
   malabares: vienen('juglar', 'reina', 'colmenera', 'vidriera', 'cantero'), vuelo: vienen('halconera', 'heraldo', 'aguadora', 'ronda'), aguacero: vienen('ronda', 'aguadora', 'pescalibros', 'colmenera', 'heraldo'), libros: vienen('pescalibros', 'reina', 'heraldo', 'aguadora', 'vidriera'),
   comal: vienen('cantero', 'aguadora', 'juglar', 'colmenera'), velada: vienen('reina', 'vidriera', 'pescalibros', 'ronda'), villancico: vienen('heraldo', 'reina', 'colmenera', 'vidriera', 'cantero'),
   cenareal: vienen('reina', 'juglar', 'colmenera', 'cantero', 'heraldo'), misareal: vienen('reina', 'cantero', 'colmenera', 'vidriera', 'aguadora'), docereal: vienen('heraldo', 'juglar', 'vidriera', 'cantero', 'reina'),
+  meta: vienen('heraldo', 'reina', 'juglar', 'halconera', 'ronda', 'aguadora'),
 };
 export const prenden = [];
 /** Lo que cada uno abre al caminar, en metros de más a cada lado. */
@@ -144,7 +147,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
   const quieta = (q, x, z, ry, f, mas) => [x, z, ry, (t) => juntas(t, f, mas?.(t))];
 
   // ── La ronda ── Una vuelta larga a la fuente, por detrás de la banca y sin arrimarse a nadie.
-  const R0 = 3.1, X0 = -51.1, X1 = -39.7, Z0 = 100.35, Z1 = 108.1, orilla = (() => { const l = [], arco = (x, z, a) => { for (let i = 0; i <= 8; i++) { const b = a + (i / 8) * (PI / 2); l.push([x + R0 * sin(b), z + R0 * cos(b)]); } }; arco(X1 - R0, Z1 - R0, 0); arco(X1 - R0, Z0 + R0, PI / 2); arco(X0 + R0, Z0 + R0, PI); arco(X0 + R0, Z1 - R0, 1.5 * PI); return new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal'); })(), LR = orilla.getLength(), VR = 0.78, PARA = 7, DR = LR / VR + PARA;
+  const R0 = 3.1, X0 = -51.1, X1 = -39.7, Z0 = 100.35, Z1 = 108.4, orilla = (() => { const l = [], arco = (x, z, a) => { for (let i = 0; i <= 8; i++) { const b = a + (i / 8) * (PI / 2); l.push([x + R0 * sin(b), z + R0 * cos(b)]); } }; arco(X1 - R0, Z1 - R0, 0); arco(X1 - R0, Z0 + R0, PI / 2); arco(X0 + R0, Z0 + R0, PI); arco(X0 + R0, Z1 - R0, 1.5 * PI); return new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal'); })(), LR = orilla.getLength(), VR = 0.78, PARA = 7, DR = LR / VR + PARA;
   /** Los metros de la vuelta: se para una vez, arrancando y frenando despacio. `a`: en qué parte de la vuelta. */
   const enRonda = (t, a = 0.8) => {
     const [u, n] = ciclo(t, DR), T1 = LR / VR, ac = 1.4, v = LR / (T1 - ac), d = u < ac ? (v * u * u) / (2 * ac) : u > T1 - ac && u < T1 ? LR - (v * (T1 - u) ** 2) / (2 * ac) : u >= T1 ? LR : v * (u - ac / 2), q = (((a + d / LR) % 1) + 1) % 1, p = orilla.getPointAt(1 - q), g = orilla.getTangentAt(1 - q);
@@ -263,8 +266,8 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         colmenera: [-42, 105.2, 0.55, (t) => ({ ...dormido(5, 8.4)(t), abejas: 0 }), SUYO], halconera: [-50.9, 102.1, 0.5, (t) => ({ ...dormido(1.6, 10)(t), halcon: { come: 0.5, mira: 0 } }), SUYO],
         cantero: [-30.6, 101.9, -0.1, dormido(3.4, 9.2), SUYO],
       };
-      // En diciembre el guía se corre junto al puesto, y el cantero quedaría detrás: duerme la suya en casa.
-      return { ...g, estan, fuera: fuera(estan), aparta: { ...g.aparta, cantero: null } };
+      // En diciembre el guía se corre junto al puesto y el osezno duerme la suya en casa: el cantero se corre a donde se le vea.
+      return { ...g, estan, fuera: fuera(estan), aparta: { ...g.aparta, cantero: [-33.2, 103.6], osezno: null } };
     },
     // De 14:00 a 16:00: tres pelotas en el aire y la plaza mirando hacia arriba.
     malabares: () => {
@@ -372,16 +375,19 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     ronda: () => { const o = foquitosDeConcha(); de.ronda.caracol.concha.add(o); return o; },
   };
   const abriga = (quienes) => { const d = String(hoy().hoy).slice(5), si = d >= '12-01' || d <= '01-06'; for (const q of quienes) if (PONEN[q] && de[q]) { if (si && !abrigos.has(q)) abrigos.set(q, PONEN[q]()); const o = abrigos.get(q); if (o) o.visible = si; } };
-  for (const [k, hace] of Object.entries(G)) G[k] = (dato) => { const g = hace(dato), suyo = g.lleva; return Object.assign(g, { lleva: () => { abriga(Object.keys(g.estan)); return suyo?.call(g) ?? []; } }); };
+  const conAbrigo = (hace) => (dato) => { const g = hace(dato), suyo = g.lleva, d = String(hoy().hoy).slice(5); abrePuerta(d >= '12-01' || d <= '01-06'); return Object.assign(g, { lleva: () => { abriga(Object.keys(g.estan)); return suyo?.call(g) ?? []; } }); };
+  // La fiesta de una meta parte del rato que se esté viendo (fiesta-reino.js).
+  const laFiesta = fiesta({ GUION, G: { ...G }, cosas, de, enRonda, rondando, hoy });
+  for (const [k, hace] of Object.entries(G)) G[k] = laFiesta.apunta(k, conAbrigo(hace));
+  G.meta = conAbrigo(laFiesta.meta);
   return G;
-
-  /** Quien vuela el halcón: lo mira, lo suelta hacia delante, le da vueltas al señuelo y lo recibe con el brazo en alto. */
-  function halconea(A, W, C, SALE = 6) {
-    return [...A, (t, s) => {
-      const [w] = ciclo(t, C), u = w - SALE, h = W.en(u, s), v = u > 0 && u < W.dura ? 1 : 0, m = v ? mirar(s, W.donde(u)) : { gira: 0, cielo: 0 }, k = v ? paso(0.2, 1.2, u) * (1 - paso(W.dura - 1.1, W.dura + 0, u)) : 0, lanza = entre(u, -1, -0.1, 0.5, 1.6), recibe = entre(u, W.dura - 3, W.dura - 1.8, W.dura + 0.2, W.dura + 1.6), llama = entre(u, W.dura - 8.4, W.dura - 7.4, W.dura - 3.4, W.dura - 2.4), g = 0.5 + 0.5 * sin(u * 6.2), ve = entre(w, 1.6, 2.4, 4.4, 5.2) + entre(u, W.dura + 1.6, W.dura + 2.4, W.dura + 5, W.dura + 6);
-      return { halcon: h, manos: [{ capas: [[P.lanza, lanza], [P.espera, recibe]] }, { capas: [[P.senuelo, llama], [P.senuelo2, llama * g]] }], gira: m.gira * k * (1 - 0.6 * recibe) - 0.24 * ve, cielo: max(0, m.cielo) * k + 0.06 * ve, prepara: 0.5 * entre(u, -0.9, -0.4, -0.2, 0.1), mece: 0.14 * sin(t * 0.8) * (1 - k) };
-    }, SUYO];
-  }
+}
+/** Quien vuela el halcón: lo mira, lo suelta hacia delante, le da vueltas al señuelo y lo recibe con el brazo en alto. */
+export function halconea(A, W, C, SALE = 6) {
+  return [...A, (t, s) => {
+    const [w] = ciclo(t, C), u = w - SALE, h = W.en(u, s), v = u > 0 && u < W.dura ? 1 : 0, m = v ? mirar(s, W.donde(u)) : { gira: 0, cielo: 0 }, k = v ? paso(0.2, 1.2, u) * (1 - paso(W.dura - 1.1, W.dura + 0, u)) : 0, lanza = entre(u, -1, -0.1, 0.5, 1.6), recibe = entre(u, W.dura - 3, W.dura - 1.8, W.dura + 0.2, W.dura + 1.6), llama = entre(u, W.dura - 8.4, W.dura - 7.4, W.dura - 3.4, W.dura - 2.4), g = 0.5 + 0.5 * sin(u * 6.2), ve = entre(w, 1.6, 2.4, 4.4, 5.2) + entre(u, W.dura + 1.6, W.dura + 2.4, W.dura + 5, W.dura + 6);
+    return { halcon: h, manos: [{ capas: [[P.lanza, lanza], [P.espera, recibe]] }, { capas: [[P.senuelo, llama], [P.senuelo2, llama * g]] }], gira: m.gira * k * (1 - 0.6 * recibe) - 0.24 * ve, cielo: max(0, m.cielo) * k + 0.06 * ve, prepara: 0.5 * entre(u, -0.9, -0.4, -0.2, 0.1), mece: 0.14 * sin(t * 0.8) * (1 - k) };
+  }, SUYO];
 }
 /** Por dónde pasa el halcón: alto, por encima de los faroles y lejos de la ceiba. */
 function VUELTA(i) { return [[[-37.4, PISO + 7.2, 109.8], [-43.6, PISO + 9.2, 107], [-44.8, PISO + 9.8, 102.6], [-38.6, PISO + 9.6, 100.4], [-30, PISO + 9.4, 100.6], [-23.4, PISO + 8.6, 103.4], [-23, PISO + 7.6, 107.8], [-29.4, PISO + 7, 110], [-37.2, PISO + 6.6, 108.6], [-40.6, PISO + 5.4, 104.2]], [[-26, PISO + 7.6, 109.6], [-34, PISO + 9, 109.4], [-41.6, PISO + 9.8, 106.4], [-42, PISO + 9.8, 102], [-35, PISO + 9.2, 100.6], [-29, PISO + 7, 100.4]]][i]; }

@@ -8,6 +8,29 @@ import { createRequire, registerHooks } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+/**
+ * Lo que cambiaría en `momentos.js`, el director de escenas, y que iría con el lote. Solo vale para un mapa que mande `fino` (el reino); los demás se quedan igual.
+ * · `fino.turnos`: de un rato a otro, quién espera unos segundos antes de echar a andar y a quién se le deja más sitio.
+ * · Lo demás: la ronda, que da la vuelta a la pila, llega ya en la dirección en que va; entre dos que llevan algo ancho se cuenta lo de los dos, no lo del más ancho; al buscar camino no se conforma con «casi no se tocan»; y al pasar junto a un mueble también se hace a un lado.
+ */
+const DIRECTOR = [
+  ['ancho = (s) => ANCHO[s.quien] ?? 0;', 'ancho = (s) => ANCHO[s.quien] ?? 0;\n  let fino = null;\n  const losDos = (a, b) => (fino ? ancho(a) + ancho(b) : Math.max(ancho(a), ancho(b))), basta = (s) => (fino && ancho(s) ? 0.05 : 0.3);'],
+  ['      van.push({ s, a, b, t0: t, T: t, saludos: [],', '      van.push({ s, a, b, t0: t, T: t, espera: turnos.salen?.[s.quien], saludos: [],'],
+  ['    return { guion, nace: null,', '    return { k, guion, nace: null,'],
+  ['    yield;\n    nueva.nace = foto', '    const turnos = fino?.turnos(vieja.k, k, enNavidad) ?? {}, suyo = nueva.guion.estan; for (const [q, w] of Object.entries(turnos.ancho ?? {})) if (suyo[q]) { suyo[q] = [...suyo[q]]; suyo[q][4] = { ...suyo[q][4], ancho: w }; }\n    yield;\n    nueva.nace = foto'],
+  ['Math.max(ancho(s), ancho(yo))', 'losDos(s, yo)'], ['Math.max(ancho(h.s), ancho(w.s))', 'losDos(h.s, w.s)'],
+  ['topa < mejor.topa - 0.3)', 'topa < mejor.topa - basta(v.s))'], ['if (topa < 0.3) break;', 'if (topa < basta(v.s)) break;'], ['if (!v.via || v.topa < 0.3) return;', 'if (!v.via || v.topa < basta(v.s)) return;'],
+  ['...(ancho(v.s) ? holgados(', '...(ancho(v.s) ? (fino?.holgados ?? holgados)('], ['          rodea(P, otros);', '          if (w.b && !w.b.sube) fino?.alPaso(v.s, P, w.hacia, sitioEn(v.s, v.b, llega + 0.5));\n          rodea(P, otros);'],
+  ['yield* apartan([...van, ...rondan, ...quedan]);', 'yield* apartan([...van, ...rondan, ...quedan], ocupan);'], ['  function* apartan(van) {', `  function* delMueble(v, ocupan) {
+    if (!fino || !v.via || !ancho(v.s)) return;
+    for (const p of fino.alMueble((u) => anduvo(v, u), v.t0 + 0.4, v.T - 0.4, ancho(v.s), ocupan)) (v.aparta ??= []).push(p);
+    yield;
+  }
+  function* apartan(van, ocupan) {`],
+  ['      const p = van[i], q = van[j], ini =', '      if (!j) yield* delMueble(van[i], ocupan);\n      if (i === 1) yield* delMueble(van[0], ocupan);\n      const p = van[i], q = van[j], ini ='],
+  ['const cabe = aire(p.s, q.s);', 'const cabe = aire(p.s, q.s) + (fino ? losDos(p.s, q.s) : 0);'],
+  ['anchos = {} }, deUna) {', 'anchos = {}, fino: f = null }, deUna) { fino = f;'],
+];
 const aqui = dirname(fileURLToPath(import.meta.url)), valle = resolve(aqui, '../../../valle3d'), mia = join(aqui, 'fuente'), comun = join(valle, 'fuente'), reino = join(comun, 'reino');
 const mios = new Set(readdirSync(mia).filter((n) => n.endsWith('.js')));
 
@@ -26,6 +49,13 @@ export const complemento = () => ({
     b.onResolve({ filter: /^three/ }, ({ path, importer, kind }) => (dirname(importer) !== mia ? undefined : b.resolve(path, { resolveDir: comun, kind, pluginData: 'ya' })));
     // Dos cambios de una línea en `vida.js`, que irían con el lote: un invitado puede traer quién lo arma (`arma`), y caben más sombras.
     b.onLoad({ filter: /\/fuente\/vida\.js$/ }, ({ path }) => ({ contents: readFileSync(path, 'utf8').replace('const s = oso(quien, {', 'const s = (op.arma ?? oso)(quien, {').replace('SE_SIENTAN.length ? 48 : 22', '48'), loader: 'js', resolveDir: comun }));
+    b.onLoad({ filter: /\/fuente\/momentos\.js$/ }, ({ path }) => { let c = readFileSync(path, 'utf8'); for (const [a, z] of DIRECTOR) { if (!c.includes(a)) throw new Error(`momentos.js ya no dice: ${a}`); c = c.replace(a, z); } return { contents: c, loader: 'js', resolveDir: dirname(path) }; });
+    // METAS=principal (o campamento, intermedia): cada rato con su fiesta, con un nombre que las herramientas pueden pedir (`meta-malabares`; `meta-`, con la plaza vacía).
+    const { METAS } = process.env;
+    if (METAS) {
+      b.onLoad({ filter: /vecinos-del-reino\/fuente\/guiones-reino\.js$/ }, ({ path }) => ({ contents: `${readFileSync(path, 'utf8').replace('  G.meta = conAbrigo(laFiesta.meta);', `  G.meta = conAbrigo(laFiesta.meta); for (const k of ['', ...Object.keys(CAMBIA)]) G['meta-' + k] = conAbrigo(() => laFiesta.meta('${METAS}', k));`)}\nimport { CAMBIA } from './fiesta-reino.js';\nfor (const k of ['', ...Object.keys(CAMBIA)]) invitan['meta-' + k] = [...new Map([...(invitan[k] ?? []), ...invitan.meta].map((x) => [x[0], x])).values()];`, loader: 'js', resolveDir: mia }));
+      b.onLoad({ filter: /vecinos-del-reino\/fuente\/horas-reino\.js$/ }, ({ path }) => ({ contents: readFileSync(path, 'utf8').replace(/const RATOS = \[(.*?)\];/, (_, l) => `const RATOS = [${l}, 'meta-', ${l.replaceAll("'", '').split(', ').map((k) => `'meta-${k}'`).join(', ')}];`), loader: 'js', resolveDir: mia }));
+    }
     // El estudio de retratos no espera a nadie: ahí ya están desde el principio, con sus animales.
     b.onLoad({ filter: /\/fuente\/retrato\.js$/ }, ({ path }) => ({
       contents: `import { llegan, oso as deLosOsos } from './osos.js';\nimport { visten } from './reino/los-diez.js';\nimport { BICHOS, LLEVA } from './reino/los-diez.js';\nwindow.LLEVA = LLEVA;\n${readFileSync(path, 'utf8').replace("quien.startsWith('grafico:')", "BICHOS[quien] ? BICHOS[quien]({ alto: 100 * K, fase }) : quien.startsWith('grafico:')")}\nllegan(visten);

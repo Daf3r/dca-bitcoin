@@ -16,6 +16,11 @@ const EJE = [[-86, 1.5, 1.3, 1.3], [-76, 2.6, 3.8, 2.6], [-62, 5, 8, 5], [-42, 8
 /** La espiral: dónde va el centro del tubo y cuánto mide, según lo que lleva girado. */
 const CONCHA = [0, 42.4, -15], VUELTAS = 2.35, espiral = (t) => { const a = t * VUELTAS * V, k = Math.exp(-0.118 * a), R = 23.5 * k; return { a: -0.62 + a, R, r: 16.4 * k, w: 17.6 * k ** 0.62 }; };
 export const enConcha = (t, q, mas = 0) => { const { a, R, r, w } = espiral(t), d = R + (r + mas) * cos(q); return [CONCHA[0] + (w + mas) * sin(q), CONCHA[1] + sin(a) * d, CONCHA[2] + cos(a) * d]; };
+/** Dónde va cada ventana: a `t` de la espiral, de un lado (`l`) o del otro, mirando hacia fuera. */
+const enVentana = (t, l) => {
+  const { a } = espiral(t), p = enConcha(t, 1.02 * l, 0.1), q = enConcha(t, 1.02 * l, 3), n = new T.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]).normalize(), X = new T.Vector3().crossVectors(new T.Vector3(0, sin(a), cos(a)), n).normalize();
+  return new T.Matrix4().makeBasis(X, new T.Vector3().crossVectors(n, X), n).setPosition(...p);
+};
 const caracol = (riendas) => (m) => {
   // El cuerpo: anillos perpendiculares al eje, planos por debajo. La orilla del pie, con su olita.
   const P = EJE.length - 1, eje = new T.CatmullRomCurve3(EJE.map(([z, y]) => new T.Vector3(0, y, z)), false, 'centripetal'), wa = tabla(EJE.map((e, i) => [i / P, e[2]])), ha = tabla(EJE.map((e, i) => [i / P, e[3]]));
@@ -66,8 +71,8 @@ const caracol = (riendas) => (m) => {
   // Las ventanitas, que de noche se encienden.
   const luz = luzDeNoche('#ffc76a', 1.5);
   for (const t of [0.085, 0.165, 0.245, 0.325, 0.41, 0.5]) for (const l of [-1, 1]) {
-    const { a, r } = espiral(t), k = r / 16.4, p = enConcha(t, 1.02 * l, 0.1), q = enConcha(t, 1.02 * l, 3), n = new T.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]).normalize(), arriba = new T.Vector3(0, sin(a), cos(a)), X = new T.Vector3().crossVectors(arriba, n).normalize(), Y = new T.Vector3().crossVectors(n, X), M = new T.Matrix4().makeBasis(X, Y, n).setPosition(...p), antes = m.m;
-    m.m = antes.clone().multiply(M);
+    const k = espiral(t).r / 16.4, antes = m.m;
+    m.m = antes.clone().multiply(enVentana(t, l));
     const arco = (w, y0, y1) => { const f = new T.Shape(); f.moveTo(-w, y0); f.lineTo(w, y0); f.lineTo(w, y1); f.absarc(0, y1, w, 0, PI, false); f.lineTo(-w, y0); return f; };
     m.en({ s: 0.42 + 0.58 * k }, () => { m.placa(arco(3.3, -4.2, 1.6), 0.7, '#fbf3df', { curva: 5, z: -0.2 }); m.sin(() => { const g2 = new T.ExtrudeGeometry(arco(2.2, -3.2, 1.6), { depth: 0.5, bevelEnabled: false, curveSegments: 5 }); m.pon(g2, luz(g2), { z: 0.25 }); }); });
     m.m = antes;
@@ -91,13 +96,37 @@ const caracol = (riendas) => (m) => {
   for (const l of [-1, 1]) m.tubo([[14 * l, 34, 60], [12.6 * l, 38, 52], [4 * l - 5, 43.4, 44]], 0.8, AZULO, { n: 5, tramos: 12 });
   m.tubo(serie(20, (t) => { const a = t * V; return [sin(a) * 14.9, 33.4 + cos(a) * 12.6, 59 - cos(a) * 2.6]; }), 0.95, AZULO, { n: 5, tramos: 34 });
 };
+/** Las ventanas encendidas, de la boca de la concha a la torrecita: el vidrio y su resplandor. Van aparte para prenderlas una por una (`setDrawRange`). */
+let VENTANAS = null;
+const ventanas = () => {
+  if (VENTANAS) return VENTANAS;
+  const p = [], c = [], A = new T.Color('#ffd98a'), B = new T.Color('#ffb648'), V3 = new T.Vector3(), tri = (M, l) => { for (const [x, y, z, col, a] of l) { p.push(...V3.set(x, y, z).applyMatrix4(M)); c.push(col.r * 1.15, col.g * 1.15, col.b * 1.15, a); } };
+  const una = (M, w, y0, y1, k) => {
+    const o = [[-w, y0], [w, y0], ...serie(7, (t) => [w * cos(PI * t), y1 + w * sin(PI * t)])], cy = (y0 + y1) / 2, R = [w * 3.1, (y1 - y0) / 2 + w * 3.1];
+    for (let i = 0; i < 14; i++) { const [a, b] = [i, i + 1].map((j) => (j / 14) * V), q = (e) => [R[0] * cos(e), cy + R[1] * sin(e), 1 * k, B, 0]; tri(M, [[0, cy, 1 * k, B, 0.75], q(a), q(b)]); }
+    o.forEach((a, i) => { const b = o[(i + 1) % o.length]; tri(M, [[0, cy, 1.25 * k, A, 1], [...a, 1.25 * k, A, 1], [...b, 1.25 * k, A, 1]]); });
+  };
+  for (const t of [0.085, 0.165, 0.245, 0.325, 0.41, 0.5]) for (const l of [-1, 1]) una(enVentana(t, l).scale(new T.Vector3().setScalar(0.42 + 0.58 * espiral(t).r / 16.4)), 2.2, -3.2, 1.6, 1);
+  VENTANAS = new T.BufferGeometry();
+  VENTANAS.setAttribute('position', new T.Float32BufferAttribute(p, 3)); VENTANAS.setAttribute('color', new T.Float32BufferAttribute(c, 4));
+  VENTANAS.userData.una = p.length / 3 / 12;
+  return VENTANAS;
+};
 const HUESOS_C = [[-1, 0, 0, 0], [0, 0, 6, -46], [0, 0, 8, -14], [0, 0, 10, 14], [3, 0, 17, 42], [4, 0, 29, 58], [5, -6.6, 42, 66.4], [5, 6.6, 42, 66.4], [2, 0, 14, -15]];
 /** `anda`, de 0 a 1; `va`, los metros que lleva andados; `mira`, hacia dónde; `esconde`, cuánto se mete en la concha del susto; `encima`: lo que lleva en la silla. */
 export function hazCaracol({ alto = 3.4, fase = 0, riendas = false } = {}) {
   const { obj, b, base } = armado(`caracol${riendas}`, caracol(riendas), HUESOS_C, alto), silla = new T.Group();
   silla.position.set(0, 21, 12);
   b[3].add(silla);
-  const anima = (t, { anda = 0, va = 0, mira = 0, sube = 0, esconde: e = 0 } = {}) => {
+  // Las ventanas, cuando las enciende (`luces`: cuántas, de 0 a 1; `apaga`: cuánto se han ido).
+  let luz = null;
+  const prende = (k, va) => {
+    if (!luz) { if (!k) return; luz = new T.Mesh(ventanas(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false })); luz.position.set(0, -14, 15); b[8].add(luz); }
+    const n = Math.round(6 * k), o = luz.material;
+    luz.visible = n > 0 && va < 1; o.opacity = 1 - va; luz.geometry.setDrawRange(0, n * 2 * luz.geometry.userData.una);
+  };
+  const anima = (t, { anda = 0, va = 0, mira = 0, sube = 0, esconde: e = 0, luces = 0, apaga = 0 } = {}) => {
+    prende(luces, apaga);
     const f = t + fase * 5, w = va * 3.3, res = sin(f * 1.3), q = 1 - anda;
     // La ola del pie: cada tramo se encoge y se alarga un poco después del de atrás.
     for (const i of [1, 2, 3]) { const v = sin(w + 1.3 - i * 1.15); b[i].position.set(base[i].x, base[i].y + (0.7 * cos(w - i * 1.15)) * anda, base[i].z + v * (i === 1 ? 2.2 : 1.2) * anda + (i === 1 ? 9 * e : i === 3 ? -7 * e : 0)); b[i].scale.set(1 + 0.02 * v * anda, 1 - 0.035 * v * anda + 0.008 * res, 1); }
