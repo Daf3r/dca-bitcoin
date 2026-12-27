@@ -435,7 +435,7 @@ export async function montar(lienzo, op) {
       pel = m;
       llegan(m.visten);
       mom?.suma(m, alInstante());
-      conCena(seEnsena);
+      conCena(!alInstante()); // con el movimiento reducido no hay cuadros en los que llegar
       ponDia({}, antes);
     }).catch(() => { viene = false; });
   };
