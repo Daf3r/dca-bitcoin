@@ -4,7 +4,7 @@ import * as T from 'three';
 import { hazHalcon } from './halcon.js';
 import { mezcla, paso, tope } from './util.js';
 
-const ARRIBA = new T.Vector3(0, 1, 0), { sin, cos, PI, atan2, floor, hypot, max } = Math, CU = [0, 12, 0], MANO = { [-1]: [3, 9, 11], 1: [4, 10, 12] };
+const ARRIBA = new T.Vector3(0, 1, 0), { sin, cos, PI, atan2, floor, hypot, max, min } = Math, CU = [0, 12, 0], MANO = { [-1]: [3, 9, 11], 1: [4, 10, 12] };
 const q = new T.Quaternion(), va = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), P = new T.Vector3(), M = new T.Matrix4();
 /** Un giro por el lado corto. */
 const vuelta = (a) => a - 2 * PI * Math.round(a / (2 * PI));
@@ -72,13 +72,20 @@ const TAU = 0.6, TIENE = 0.5, VUELA = 3 * TAU - TIENE, SUBE = 88, DENTRO = 27, F
 const patita = (l, t) => { const w = mod((t - (l < 0 ? 0 : TAU)) / (2 * TAU), 1), c = 1 - TIENE / (2 * TAU), va1 = w < c, k = va1 ? w / c : (w - c) / (1 - c), s = 0.5 - 0.5 * cos(PI * k); return [mezcla(va1 ? DENTRO : FUERA, va1 ? FUERA : DENTRO, s), 33 + (va1 ? 2.4 : -3.6) * sin(PI * k), 22.5]; };
 export function malabares(o) {
   const l = [...masHuesos(o, PELOTAS.slice(0, 2)), o.huesos[8]], suya = [-1, 1, 1], inv = o.obj.children.find((h) => h.isSkinnedMesh).skeleton.boneInverses, mueve = o.anima;
+  // Cada pelota empieza y termina en la palma, nunca por el aire: `en1[i]`, cuánto anda ya en el juego. Las patitas esperan a la última.
+  const en1 = [0, 0, 0]; let antes = -1e9;
   // Las patitas van antes que el oso: por eso no basta con `despues`.
   o.anima = (t, h = {}, ...mas) => {
-    const k = h.malabar ?? 0;
-    if (k > 0.001) { for (const i of [0, 1]) LISTA[i].en = patita(i ? 1 : -1, t); h = { ...h, manos: [0, 1].map((i) => { const m = h.manos?.[i]; return { capas: [...(m?.capas ?? (m ? [[m, 1]] : [])), [LISTA[i], suave(k)]] }; }) }; }
-    const sale = mueve(t, h, ...mas), s = suave(k);
+    const pide = h.malabar ?? 0, dt = t - antes, salta = dt < 0 || dt > 0.6; antes = t;
+    for (const i of [0, 1, 2]) {
+      const w = mod(t - i * TAU, 3 * TAU) - VUELA, va1 = pide > 0.5 ? 1 : 0; // recién caída en la mano, y aún le queda medio segundo ahí
+      if (salta) en1[i] = va1; else if ((en1[i] > 0 && en1[i] < 1) || (w >= 0 && w < 0.12)) en1[i] = min(1, max(0, en1[i] + (va1 ? dt : -dt) / 0.3));
+    }
+    const k = max(pide, ...en1.map(suave));
+    if (k > 0.001) { for (const i of [0, 1]) LISTA[i].en = patita(i ? 1 : -1, t); h = { ...h, manos: [0, 1].map((i) => { const m = h.manos?.[i]; return { capas: [...(m?.capas ?? (m ? [[m, 1]] : [])), [LISTA[i], k === pide ? suave(k) : max(suave(pide), k)]] }; }) }; }
+    const sale = mueve(t, h, ...mas);
     for (const [i, b] of l.entries()) {
-      const r = inv[MANO[suya[i]][2]].elements, L = v.set(PELOTAS[i][0] + r[12], PELOTAS[i][1] + r[13], PELOTAS[i][2] + r[14]).applyMatrix4(deMano(o, suya[i])).toArray().map((n, j) => n + CU[j]);
+      const s = suave(en1[i]), r = inv[MANO[suya[i]][2]].elements, L = v.set(PELOTAS[i][0] + r[12], PELOTAS[i][1] + r[13], PELOTAS[i][2] + r[14]).applyMatrix4(deMano(o, suya[i])).toArray().map((n, j) => n + CU[j]);
       if (s > 0) {
         const u = t - i * TAU, n = i + 3 * floor(u / (3 * TAU)), w = mod(u, 3 * TAU), a = n % 2 ? 1 : -1, en = ([x, y, z], lado) => [x * lado, y + 9.4, z + 5.6];
         let J;

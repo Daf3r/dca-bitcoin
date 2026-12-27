@@ -5,7 +5,7 @@ import { BICHOS } from './bichos.js';
 import { paseo } from './camina.js';
 import { acebo, foquitosDeConcha, HUECO, libroVivo, ventana } from './cosas-reino.js';
 import { EN_MANO } from './enseres.js';
-import { fiesta } from './fiesta-reino.js';
+import { fiesta, OTRAS } from './fiesta-reino.js';
 import { abrePuerta } from './pasos-reino.js';
 import { LLEVA } from './gente-reino.js';
 import { TOMA as V } from './gestos.js';
@@ -218,7 +218,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         ronda: [-25.4, 107.3, -1.1, (t) => { const [u] = ciclo(t, C), e = susto(u); return { ...H.ronda(t, 0), saluda: 0, esconde: e, gira: -0.2 * e, jinete: { baja: 0.8 * e, gira: -0.3 * (1 - e) } }; }, SUYO],
         pescalibros: de10('pescalibros', -28.5, 102.0, -0.4, 3), colmenera: de10('colmenera', -41.6, 103.7, 0.8, 2), osezna: [-37.4, 107.2, 2.7, (t) => { const [u] = ciclo(t, C), k = entre(u, 14.4, 15, 19.6, 20.4), p = aplaude(t, 0, k); return { manos: [p, p], cielo: 0.3, mece: 0.4 * sin(t * 1.5), brinca: k > 0.6 ? brinco(u, 15.4, 17.8) : 0 }; }], abuela: [-39.2, 102, 0.4, (t) => { const [u] = ciclo(t, C), p = aplaude(t, 2, entre(u, 14.6, 15.2, 19, 19.8)); return { manos: [p, p], gira: 0.2, mece: 0.25 * sin(t * 0.9) }; }],
       };
-      return { estan, fuera: fuera(estan), aparta: { ronda: [-20.6, 105.8], pescalibros: null } };
+      return { estan, fuera: fuera(estan), aparta: { ronda: [-20.4, 103.1], pescalibros: null } };
     },
     // Los sábados por la mañana: el mercado de siempre, con miel de lavanda, un sillar a medio labrar y pelotas al aire.
     feria: () => {
@@ -273,7 +273,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     malabares: () => {
       const C = 24, atento = (l, f) => (t) => { const [u] = ciclo(t, C), k = entre(u, 2, 3, 17, 18.4), a = entre(u, 18.8, 19.4, 22.4, 23.2), p = aplaude(t, f, a); return { manos: [p, p], cielo: 0.42 * k * (0.85 + 0.15 * sin(t * 6.8)), gira: l * k, mece: 0.35 * sin(t * 1.4 + f), brinca: a > 0.6 && Math.abs(l) > 0.1 ? brinco(u, 19.6, 21.4) : 0 }; };
       const estan = {
-        juglar: de10('juglar', -34, 104.2, 0, 0), osezna: [-37.8, 107, 0.9, atento(0.12, 0)], osezno: [-29, 106.4, -1.1, atento(-0.12, 1.4)], abuela: [-30, 101.4, -0.5, atento(-0.05, 2.2)],
+        juglar: de10('juglar', -34, 104.2, 0, 0), osezna: [-37.8, 107, 0.9, atento(0.12, 0)], osezno: [-29, 106.4, -1.1, atento(-0.12, 1.4)], abuela: [-29.6, 101.2, -0.5, atento(-0.05, 2.2)],
         reina: [-36.8, 102.2, 0.6, (t) => { const [u] = ciclo(t, C), k = entre(u, 2, 3, 17, 18.4), a = entre(u, 19, 19.8, 22, 22.8); return { manos: [null, va(P.pecho, 0.9 * k + 0 * a)], cielo: 0.3 * k, baja: 0.6 * a, mece: 0.2 * sin(t) }; }, SUYO],
         colmenera: de10('colmenera', -41.1, 101.8, 0.5, 1), vidriera: de10('vidriera', -26.6, 102.6, -0.6, 4), cantero: de10('cantero', -23.8, 104.9, -0.7, 2),
       };
@@ -322,7 +322,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         musico, osezna, osezno, reina: [-38.9, 102, 0.4, (t) => { const h = H.reina(t, 5); return { ...h, gira: 0.3 * sin(t * 0.3) }; }, SUYO], vidriera: [-33.4, 102.1, -0.15, (t) => { const h = H.vidriera(t, 0); return { ...h, mece: 0.6 * sin(t * 1.6) }; }, SUYO],
         pescalibros: de10('pescalibros', -29.4, 102.3, 0.1, 2), ronda: [-23.8, 103.6, -1.1, (t) => ({ ...H.ronda(t, 3), mece: 0.5 * sin(t * 1.6) }), SUYO],
       };
-      return { ...g, estan, fuera: fuera(estan), lleva: () => [], aparta: { ronda: [-20, 104.4] } };
+      return { ...g, estan, fuera: fuera(estan), lleva: () => [], aparta: { ronda: [-20.6, 103.8], musico: [-33.8, 101.7], vidriera: [-42.5, 101.3] } };
     },
     // Las tardes de diciembre sin posada: villancicos junto al portal.
     villancico: () => {
@@ -379,6 +379,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
   // La fiesta de una meta parte del rato que se esté viendo (fiesta-reino.js).
   const laFiesta = fiesta({ GUION, G: { ...G }, cosas, de, enRonda, rondando, hoy });
   for (const [k, hace] of Object.entries(G)) G[k] = laFiesta.apunta(k, conAbrigo(hace));
+  for (const k of OTRAS) if (GUION[k]) G[k] = laFiesta.apunta(k, GUION[k]);
   G.meta = conAbrigo(laFiesta.meta);
   return G;
 }
