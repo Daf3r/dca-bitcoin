@@ -60,7 +60,7 @@ const H = {
   heraldo: (t, f = 0) => { const [u] = ciclo(t + f, 9), a = entre(u, 4, 4.4, 5.2, 5.8); return { gira: 0.3 * sin(t * 0.6 + f), saluda: a, brazo: -1, mece: 0.35 * sin(t * 1.4 + f) }; },
   /** Lanza las pelotas un buen rato, las recoge y saluda con la cabeza. */
   juglar: (t, f = 0) => { const [u] = ciclo(t + f, 24), k = suave((u - 1.4) / 1.4) * (1 - suave((u - 17.4) / 1.4)), a = entre(u, 19.4, 20, 20.8, 21.6); return { malabar: k, cielo: 0.42 * k, baja: 1.1 * a, mece: 0.3 * sin(t * 1.6) * (1 - 0.6 * k), gira: 0.18 * sin(t * 0.5) * (1 - k) }; },
-  halconera: (t, f = 0) => { const [u] = ciclo(t + f, 13), k = entre(u, 3, 3.8, 6.4, 7.2); return { gira: -0.5 * k + 0.16 * sin(t * 0.4 + f) * (1 - k), cielo: 0.14 * k, mece: 0.16 * sin(t * 0.8) }; },
+  halconera: (t, f = 0) => { const [u] = ciclo(t + f, 13), k = entre(u, 3, 3.8, 6.4, 7.2); return { gira: -0.24 * k + 0.12 * sin(t * 0.4 + f) * (1 - k), cielo: 0.06 * k, baja: 0.12 * k, mece: 0.16 * sin(t * 0.8) }; },
   ronda: (t, f = 0) => { const [u] = ciclo(t + f, 16), k = entre(u, 5, 5.7, 7.6, 8.4); return { saluda: k, gira: 0.3 * sin(t * 0.4 + f), mece: 0.3 * sin(t * 1.1) }; },
   pescalibros: (t, f = 0) => { const [u] = ciclo(t + f, 13), k = entre(u, 2, 3, 6, 7); return { gira: 0.3 * k * sin(t * 0.9) - 0.12, cielo: 0.55 * k, mece: 0.2 * sin(t * 0.9) }; },
 };
@@ -78,7 +78,7 @@ const tocando = (u, a, b, t) => { const k = toque(u, a, b), s = suena(u, a, b); 
 
 // ── El vuelo del halcón ── Sale del guante, da una vuelta alta sobre la plaza y vuelve por detrás, para posarse mirando a donde miraba.
 const vuelo = (dona, vueltas) => {
-  const F = enMundo([-49, 56, 14], dona), n = (dx, dy, dz) => [F[0] + dx, F[1] + dy, F[2] + dz], C = new T.CatmullRomCurve3([F, n(-0.6, 0.5, 1.6), n(-1.4, 2.2, 4), ...vueltas, n(-4.6, 2.6, -3.4), n(-2.1, 0.9, -1.8), n(-0.7, 0.35, -0.7), F].map((p) => new T.Vector3(...p)), false, 'centripetal'), L = C.getLength(), SALE = 1.1, LLEGA = 2.6, vel = 5.6, dura = L / vel + (SALE + LLEGA) / 2;
+  const F = enMundo([-49, 56, 14], dona), n = (dx, dy, dz) => [F[0] + dx, F[1] + dy, F[2] + dz], C = new T.CatmullRomCurve3([F, n(-0.6, 0.5, 1.6), n(-1.4, 2.2, 4), ...vueltas, n(-3.8, 2.6, -4.2), n(-2, 1.5, -2), n(-0.8, 0.72, -0.6), F].map((p) => new T.Vector3(...p)), false, 'centripetal'), L = C.getLength(), SALE = 1.1, LLEGA = 2.6, vel = 5.6, dura = L / vel + (SALE + LLEGA) / 2;
   // Arranca y frena parejo: los metros que lleva a los `u` segundos.
   const lleva = (u) => (u < SALE ? (vel * u * u) / (2 * SALE) : u > dura - LLEGA ? L - (vel * (dura - u) ** 2) / (2 * LLEGA) : vel * (u - SALE / 2)), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
   const en = (u, v) => C.getPointAt(tope(lleva(tope(u, 0, dura)) / L), v), yaw = (u) => { en(u - 0.12, a); en(u + 0.12, b); return atan2(b.x - a.x, b.z - a.z); };
@@ -87,7 +87,7 @@ const vuelo = (dona, vueltas) => {
     /** A los `u` segundos de haber salido; fuera de ahí, en el puño. */
     en(u, s) {
       if (u <= 0 || u >= dura) return undefined;
-      const p = en(u, c), y = yaw(u), y0 = yaw(u - 0.35), y1 = yaw(u + 0.35), g = atan2(sin(y1 - y0), cos(y1 - y0)), sube = (b.y - a.y) / max(0.2, hypot(b.x - a.x, b.y - a.y, b.z - a.z)), ry = s.obj.rotation.y, k = paso(0, 0.5, u) * (1 - paso(dura - 0.6, dura, u)), alas = paso(0, 0.45, u) * (1 - paso(dura - 0.4, dura, u));
+      const p = en(u, c), y = yaw(u), y0 = yaw(u - 0.35), y1 = yaw(u + 0.35), g = atan2(sin(y1 - y0), cos(y1 - y0)), sube = (b.y - a.y) / max(0.2, hypot(b.x - a.x, b.y - a.y, b.z - a.z)), ry = s.obj.rotation.y, k = paso(0, 0.5, u) * (1 - paso(dura - 0.6, dura, u)), alas = paso(0, 0.45, u) * (1 - paso(dura - 0.95, dura - 0.2, u));
       const bate = max(1 - paso(2.4, 3.6, u), paso(dura - 2.6, dura - 1.6, u), entre(ciclo(u, 5.2)[0], 3.4, 3.8, 4.8, 5.2) * 0.8, 0.12);
       return { p: aMedidas(p.toArray(), { p: s.obj.position.toArray(), ry, alto: s.alto }), k, ry: y - ry, rx: -0.5 * sube + 0.5 * paso(dura - 1.3, dura - 0.5, u) * (1 - paso(dura - 0.4, dura, u)), rz: tope(-g * 0.9, -0.6, 0.6), vuela: alas * bate, abre: alas, mundo: p.toArray() };
     },
@@ -100,7 +100,7 @@ const mirar = (s, p, k = 1) => { const o = s.obj.position, d = atan2(p[0] - o.x,
 /** Los que llegan en cada rato, con su talla y quién los arma (vida.js: `arma`). */
 const vienen = (...qs) => qs.map((q) => [q, { alto: TALLA[q], arma: (_q, op) => BICHOS[q](op) }]);
 export const invitan = {
-  abrepuertas: vienen('heraldo', 'aguadora', 'cantero', 'halconera', 'colmenera'), leccion: vienen('pescalibros', 'reina', 'aguadora', 'colmenera'), vidrio: vienen('vidriera', 'cantero', 'heraldo', 'ronda', 'aguadora'), anuncio: vienen('heraldo', 'reina', 'ronda', 'pescalibros', 'colmenera'),
+  abrepuertas: vienen('heraldo', 'aguadora', 'cantero', 'halconera', 'colmenera'), leccion: vienen('pescalibros', 'reina', 'cantero', 'colmenera'), vidrio: vienen('vidriera', 'cantero', 'heraldo', 'ronda', 'aguadora'), anuncio: vienen('heraldo', 'reina', 'ronda', 'pescalibros', 'colmenera'),
   feria: vienen('reina', 'colmenera', 'aguadora', 'halconera', 'juglar'), domingo: vienen('reina', 'aguadora', 'colmenera', 'halconera', 'pescalibros'), guardia: vienen('ronda', 'heraldo', 'colmenera', 'cantero', 'vidriera'), siestareal: vienen('cantero', 'juglar', 'colmenera', 'halconera', 'ronda'),
   malabares: vienen('juglar', 'reina', 'colmenera', 'vidriera', 'cantero'), vuelo: vienen('halconera', 'heraldo', 'aguadora', 'ronda'), aguacero: vienen('ronda', 'aguadora', 'pescalibros', 'colmenera', 'heraldo'), libros: vienen('pescalibros', 'reina', 'heraldo', 'aguadora', 'vidriera'),
   comal: vienen('cantero', 'aguadora', 'reina', 'juglar', 'colmenera'), velada: vienen('reina', 'vidriera', 'pescalibros', 'ronda'), villancico: vienen('heraldo', 'reina', 'colmenera', 'vidriera', 'cantero'),
@@ -169,19 +169,19 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
   const amanece = GUION.amanece(), clases = GUION.clases(), G = {
     // De 4:30 a 7:00. El heraldo despierta al reino, el halcón sale a estirar las alas y ya huele a pan.
     abrepuertas: () => {
-      const A = [-23.8, 101.8, -0.35], W = vuelo({ p: [A[0], PISO, A[1]], ry: A[2], alto: TALLA.halconera }, VUELTA(1)), C = 44;
+      const A = [-23.9, 103, -0.35], W = vuelo({ p: [A[0], PISO, A[1]], ry: A[2], alto: TALLA.halconera }, VUELTA(1)), C = 44;
       const estan = {
         panadera: amanece.estan.panadera, cartero: amanece.estan.cartero, abuela: amanece.estan.abuela,
-        heraldo: [-37.4, 106.4, 0.25, (t) => { const [u] = ciclo(t, 26), a = entre(u, 9.6, 10.2, 11, 11.8); const h = tocando(u, 1.4, 7.6, t); return { ...h, baja: h.baja + 1.2 * a, mece: h.mece + 0.3 * sin(t * 1.3) * (u > 12 ? 1 : 0) }; }, SUYO],
-        halconera: halconea(A, W, C), aguadora: AGUA, cantero: de10('cantero', -27.5, 107, -0.5, 5), colmenera: de10('colmenera', -33.8, 106.2, -0.1, 1),
+        heraldo: [-37.6, 105.6, 0.25, (t) => { const [u] = ciclo(t, 26), a = entre(u, 9.6, 10.2, 11, 11.8); const h = tocando(u, 1.4, 7.6, t); return { ...h, baja: h.baja + 1.2 * a, mece: h.mece + 0.3 * sin(t * 1.3) * (u > 12 ? 1 : 0) }; }, SUYO],
+        halconera: halconea(A, W, C), aguadora: AGUA, cantero: de10('cantero', -50.8, 102.1, 0.5, 5), colmenera: de10('colmenera', -33.9, 106.5, -0.1, 1),
       };
-      return { ...amanece, estan, fuera: fuera(estan), aparta: { cantero: [-28, 106.4] }, lleva: () => amanece.lleva().filter((o) => !['maestra', 'osezna', 'osezno'].some((q) => o.userData.de === q)) };
+      return { ...amanece, estan, fuera: fuera(estan), lleva: () => amanece.lleva().filter((o) => !['maestra', 'osezna', 'osezno'].some((q) => o.userData.de === q)) };
     },
     // De 7:00 a 9:00, los días de escuela: a la clase de la maestra llega un libro volando.
     leccion: () => {
       const L = conLibro([-27.6, 102.8, 0.12]), estan = {
         maestra: clases.estan.maestra, osezno: clases.estan.osezno, osezna: clases.estan.osezna, pescalibros: L.papel,
-        reina: de10('reina', -22.9, 104.2, -0.45, 3), aguadora: LLENA, colmenera: de10('colmenera', -41.4, 105.4, 0.6, 2),
+        reina: de10('reina', -23.0, 102.9, -0.45, 3), cantero: de10('cantero', -50.8, 102.1, 0.5, 5), colmenera: de10('colmenera', -41.4, 106.2, 0.6, 2),
       };
       return { ...clases, estan, fuera: fuera(estan), saca: () => [...clases.saca(), ...L.saca()], mueve: L.mueve };
     },
@@ -200,7 +200,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         vidriera: [...ELLA, (t) => { const [u] = ciclo(t, C), sol = suave((u - 1) / 1.5) * (1 - suave((u - 4) / 1.7)), k = suave((u - 4.2) / 1.7) * (1 - suave((u - 11.6) / 1.7)), ve = entre(u, 13.4, 14.2, 17.4, 18.2), si = entre(u, 14.8, 15.1, 15.5, 16); return { manos: [{ capas: [[P.alSol, sol], [hueco(), k]] }, va(P.pecho, 0.9 * ve)], gira: -0.42 * sol + 0.1 * k + 0.12 * ve, cielo: 0.42 * sol + 0.06 * k, baja: 0.7 * si, ladea: 0.1 * k * sin((u - 6) * 1.1), mece: 0.15 * sin(t * 0.9) }; }, SUYO],
         // Espera a que el vidrio esté en su sitio y da tres golpecitos en la repisa.
         cantero: [...EL, (t) => { const [u] = ciclo(t, C), alza = entre(u, 6.2, 7, 10.2, 11), G3 = [7.5, 8.5, 9.5], da = G3.reduce((m, g) => max(m, u < g ? paso(g - 0.16, g, u) : 1 - paso(g + 0.06, g + 0.5, u)), 0), ve = entre(u, 13.2, 14, 17, 17.8), no = entre(u, 13.8, 14.1, 15, 15.4); return { manos: [null, { capas: [[P.mazoAlto, alza], [P.mazoBaja, alza * da]] }], gira: 0.06 * alza - 0.14 * ve + 0.2 * no * sin((u - 13.8) * 8), baja: 0.35 * alza + 0.2 * da, ladea: -0.07 * ve, mece: 0.14 * sin(t * 0.7) * (1 - alza) }; }, SUYO],
-        heraldo: de10('heraldo', -28.7, 107.6, -0.9, 2), ronda: de10('ronda', -23.9, 107, -1.05, 4), aguadora: LLENA,
+        heraldo: de10('heraldo', -39.8, 106.6, -0.9, 2), ronda: de10('ronda', -23.9, 105.0, -1.05, 4), aguadora: LLENA,
         abuela: [-41.4, 102, 0.75, (t) => juntas(t, 1, { gira: 0.2 })], cartero: [-26.4, 101.6, -0.75, (t) => juntas(t, 2, { gira: -0.15 })],
       };
       return { estan, fuera: fuera(estan), aparta: { ronda: [-20, 103], cartero: [-28, 101] }, saca: () => [pieza('ventana', ventana, X[0], PISO, X[1])] };
@@ -209,30 +209,30 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     anuncio: () => {
       const C = 25, NOTAS = [[1.4, 6.6]], ANTES = 6.2, susto = (u) => suave((u - 2.5) / 0.7) * (1 - suave((u - 10.4) / 2.6));
       const estan = {
-        heraldo: [-31.4, 102.6, 0, (t) => { const [u] = ciclo(t, C), k = NOTAS.map(([a, b]) => tocando(u, a, b + 1.6, t))[0], pena = entre(u, 9.6, 10.2, 12.4, 13.2), a = entre(u, 16.4, 17, 17.8, 18.6); return { ...k, gira: k.gira - 0.5 * pena, baja: k.baja + 0.45 * pena + 1.2 * a, ladea: 0.1 * pena, mece: k.mece + 0.25 * sin(t * 1.3) * (u > 13 ? 1 : 0) }; }, SUYO],
+        heraldo: [-30.8, 104.1, 0, (t) => { const [u] = ciclo(t, C), k = NOTAS.map(([a, b]) => tocando(u, a, b + 1.6, t))[0], pena = entre(u, 9.6, 10.2, 12.4, 13.2), a = entre(u, 16.4, 17, 17.8, 18.6); return { ...k, gira: k.gira - 0.5 * pena, baja: k.baja + 0.45 * pena + 1.2 * a, ladea: 0.1 * pena, mece: k.mece + 0.25 * sin(t * 1.3) * (u > 13 ? 1 : 0) }; }, SUYO],
         // Le pide silencio con la patita en los labios, y luego saluda a todos.
-        reina: [-35.6, 102.4, 0.05, (t) => { const [u] = ciclo(t, C), s = suave((u - ANTES) / 1.1) * (1 - suave((u - 10.2) / 1.1)), k = entre(u, 13.4, 14.3, 20.4, 21.4), w = 0.5 + 0.5 * sin(t * 3.4); return { manos: [null, { capas: [[P.calla, s], [P.real, k], [P.real2, k * w * 0.8]] }], gira: 0.6 * entre(u, 4.8, 5.8, 10.6, 11.6) + 0.3 * k * sin((u - 14) * 0.8), baja: 0.25 * s, ladea: 0.05 * s, mece: 0.14 * sin(t * 0.8) }; }, SUYO],
-        ronda: [-24.4, 105.6, -1.1, (t) => { const [u] = ciclo(t, C), e = susto(u); return { ...H.ronda(t, 0), saluda: 0, esconde: e, gira: -0.2 * e, jinete: { baja: 0.8 * e, gira: -0.3 * (1 - e) } }; }, SUYO],
-        pescalibros: de10('pescalibros', -26.2, 101.4, -0.4, 3), colmenera: de10('colmenera', -42.4, 102, 0.8, 2), osezna: [-37.4, 107.2, 2.7, (t) => { const [u] = ciclo(t, C), k = entre(u, 14.4, 15, 19.6, 20.4), p = aplaude(t, 0, k); return { manos: [p, p], cielo: 0.3, mece: 0.4 * sin(t * 1.5), brinca: k > 0.6 ? brinco(u, 15.4, 17.8) : 0 }; }], abuela: [-39.2, 102, 0.4, (t) => { const [u] = ciclo(t, C), p = aplaude(t, 2, entre(u, 14.6, 15.2, 19, 19.8)); return { manos: [p, p], gira: 0.2, mece: 0.25 * sin(t * 0.9) }; }],
+        reina: [-34.4, 102.4, 0.05, (t) => { const [u] = ciclo(t, C), s = suave((u - ANTES) / 1.1) * (1 - suave((u - 10.2) / 1.1)), k = entre(u, 13.4, 14.3, 20.4, 21.4), w = 0.5 + 0.5 * sin(t * 3.4); return { manos: [null, { capas: [[P.calla, s], [P.real, k], [P.real2, k * w * 0.8]] }], gira: 0.6 * entre(u, 4.8, 5.8, 10.6, 11.6) + 0.3 * k * sin((u - 14) * 0.8), baja: 0.25 * s, ladea: 0.05 * s, mece: 0.14 * sin(t * 0.8) }; }, SUYO],
+        ronda: [-25.4, 107.3, -1.1, (t) => { const [u] = ciclo(t, C), e = susto(u); return { ...H.ronda(t, 0), saluda: 0, esconde: e, gira: -0.2 * e, jinete: { baja: 0.8 * e, gira: -0.3 * (1 - e) } }; }, SUYO],
+        pescalibros: de10('pescalibros', -28.5, 102.0, -0.4, 3), colmenera: de10('colmenera', -41.6, 103.7, 0.8, 2), osezna: [-37.4, 107.2, 2.7, (t) => { const [u] = ciclo(t, C), k = entre(u, 14.4, 15, 19.6, 20.4), p = aplaude(t, 0, k); return { manos: [p, p], cielo: 0.3, mece: 0.4 * sin(t * 1.5), brinca: k > 0.6 ? brinco(u, 15.4, 17.8) : 0 }; }], abuela: [-39.2, 102, 0.4, (t) => { const [u] = ciclo(t, C), p = aplaude(t, 2, entre(u, 14.6, 15.2, 19, 19.8)); return { manos: [p, p], gira: 0.2, mece: 0.25 * sin(t * 0.9) }; }],
       };
       return { estan, fuera: fuera(estan), aparta: { ronda: [-20.6, 105.8], pescalibros: null } };
     },
     // Los sábados por la mañana: el mercado de siempre, con miel de lavanda y agua fresca.
     feria: () => {
-      const g = GUION.mercado(), { osezno: _o, globero: _g, panadera: _p, ...siguen } = g.estan, estan = { ...siguen, reina: de10('reina', -29.2, 107, -0.45, 4), colmenera: de10('colmenera', -40.2, 101.6, 0.5, 1), aguadora: LLENA, halconera: de10('halconera', -23, 101.8, -0.45, 2), juglar: de10('juglar', -24.8, 106.6, -0.55, 3) };
+      const g = GUION.mercado(), { osezno: _o, globero: _g, panadera: _p, ...siguen } = g.estan, estan = { ...siguen, reina: de10('reina', -30.3, 106.9, -0.45, 4), colmenera: de10('colmenera', -41.6, 102.0, 0.5, 1), aguadora: LLENA, halconera: de10('halconera', -22.0, 101.2, -0.45, 2), juglar: de10('juglar', -24.5, 106.1, -0.55, 3) };
       return { ...g, estan, fuera: fuera(estan), aparta: { juglar: [-19.6, 105.6], halconera: [-19.6, 101.2] } };
     },
     // Los domingos temprano, y las mañanas sin escuela: nadie trabaja. Se saludan.
     domingo: () => {
-      const estan = { reina: de10('reina', -36, 103.2, 0.1, 0), aguadora: AGUA, colmenera: de10('colmenera', -31.1, 105.4, -0.1, 1), halconera: de10('halconera', -27, 106.2, -0.4, 5), pescalibros: de10('pescalibros', -22.4, 104.2, -0.5, 2) };
+      const estan = { reina: de10('reina', -37, 106.3, 0.1, 0), aguadora: AGUA, colmenera: de10('colmenera', -33.2, 105.4, -0.1, 1), halconera: de10('halconera', -29.5, 106.6, -0.4, 5), pescalibros: de10('pescalibros', -22.9, 103.0, -0.5, 2) };
       return { estan, fuera: fuera(estan, 'panadera', 'globero', 'musico'), aparta: { globero: null } };
     },
-    // De 11:30 a 12:30: la ronda de mediodía. A las doce campanadas del heraldo, el caracol se esconde y sale despacio.
+    // De 11:30 a 12:30: la ronda de mediodía. El caracol le da la vuelta a la fuente mientras el heraldo anuncia las doce.
     guardia: () => {
       const C = 60, estan = {
-        ronda: rondando((t) => { const [u] = ciclo(t, C), e = 0 * u; return { esconde: e }; }),
-        heraldo: [-35.3, 104.3, -0.1, (t) => { const [u] = ciclo(t, C), h = tocando(u, 20, 27, t); return { ...h, mece: h.mece + 0.2 * sin(t * 1.2), gira: h.gira - 0.35 * sin(t * 0.5) * (1 - toque(u, 20, 27)) }; }, SUYO],
-        colmenera: de10('colmenera', -28.4, 107, -0.5, 1), cantero: de10('cantero', -25.2, 102.6, -0.4, 6), vidriera: de10('vidriera', -23.8, 106.2, -0.6, 3),
+        ronda: rondando(() => ({ esconde: 0 })),
+        heraldo: [-35.9, 104.6, -0.1, (t) => { const [u] = ciclo(t, C), h = tocando(u, 20, 27, t); return { ...h, mece: h.mece + 0.2 * sin(t * 1.2), gira: h.gira - 0.35 * sin(t * 0.5) * (1 - toque(u, 20, 27)) }; }, SUYO],
+        colmenera: de10('colmenera', -26.1, 103.5, -0.5, 1), cantero: de10('cantero', -29.7, 105.0, -0.4, 6), vidriera: de10('vidriera', -23.9, 105.6, -0.6, 3),
         osezna: [-33.6, 107.2, -0.4, (t) => juntas(t, 0, { gira: -0.5, mece: 0.4 * sin(t * 1.4) })], osezno: [-32.4, 103, -0.5, (t) => ({ saluda: entre(ciclo(t, 13)[0], 4, 4.5, 6.6, 7.2), brazo: 1, manos: [V.junta, V.junta], gira: -0.4, mece: 0.4 * sin(t * 1.6) })],
       };
       return { estan, fuera: fuera(estan, 'panadera'), aparta: { vidriera: [-19.4, 101.8] } };
@@ -242,8 +242,8 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
       const g = GUION.siesta(), dormido = (f, d = 7.5) => (t) => { const [u] = ciclo(t + f, d), k = u < d - 1.6 ? u / (d - 1.6) : max(0, 1 - (u - d + 1.6) * 3.4); return { duerme: u < d - 1.5 ? 1 : 0, baja: 1.3 * k * k, ladea: 0.12 * k, mece: 0.4 * sin(t * 0.7 + f) }; };
       const estan = {
         osezno: g.estan.osezno, abuela: g.estan.abuela, musico: g.estan.musico,
-        cantero: [-27.3, 103.3, -0.3, dormido(0), SUYO], juglar: [-28.1, 107.6, -0.4, dormido(3, 9), SUYO], colmenera: [-32.4, 107.3, -0.1, (t) => ({ ...dormido(5, 8.4)(t), abejas: 0 }), SUYO], halconera: [-22.2, 101.6, -0.45, (t) => ({ ...dormido(1.6, 10)(t), halcon: { come: 0.5, mira: 0 } }), SUYO],
-        ronda: [-23.3, 105.7, -1.1, (t) => ({ ...dormido(2, 9)(t), esconde: 1, gira: 0 }), SUYO],
+        cantero: [-51.1, 101.4, -0.3, dormido(0), SUYO], juglar: [-28.4, 107.6, -0.4, dormido(3, 9), SUYO], colmenera: [-32.0, 106.4, -0.1, (t) => ({ ...dormido(5, 8.4)(t), abejas: 0 }), SUYO], halconera: [-22.2, 101.3, -0.45, (t) => ({ ...dormido(1.6, 10)(t), halcon: { come: 0.5, mira: 0 } }), SUYO],
+        ronda: [-24.7, 105.9, -1.1, (t) => ({ ...dormido(2, 9)(t), esconde: 1, gira: 0 }), SUYO],
       };
       return { ...g, estan, fuera: fuera(estan), aparta: { juglar: [-28, 107.8], ronda: [-20, 103], halconera: null } };
     },
@@ -252,8 +252,8 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
       const C = 24, atento = (l, f) => (t) => { const [u] = ciclo(t, C), k = entre(u, 2, 3, 17, 18.4), a = entre(u, 18.8, 19.4, 22.4, 23.2), p = aplaude(t, f, a); return { manos: [p, p], cielo: 0.42 * k * (0.85 + 0.15 * sin(t * 6.8)), gira: l * k, mece: 0.35 * sin(t * 1.4 + f), brinca: a > 0.6 && Math.abs(l) > 0.1 ? brinco(u, 19.6, 21.4) : 0 }; };
       const estan = {
         juglar: de10('juglar', -34, 104.2, 0, 0), osezna: [-37.8, 107, 0.9, atento(0.12, 0)], osezno: [-29, 106.4, -1.1, atento(-0.12, 1.4)], abuela: [-30, 101.4, -0.5, atento(-0.05, 2.2)],
-        reina: [-38.6, 102.2, 0.6, (t) => { const [u] = ciclo(t, C), k = entre(u, 2, 3, 17, 18.4), a = entre(u, 19, 19.8, 22, 22.8); return { manos: [null, va(P.pecho, 0.9 * k + 0 * a)], cielo: 0.3 * k, baja: 0.6 * a, mece: 0.2 * sin(t) }; }, SUYO],
-        colmenera: de10('colmenera', -41.7, 102.9, 0.5, 1), vidriera: de10('vidriera', -26.4, 101.6, -0.6, 4), cantero: de10('cantero', -24.2, 107.4, -0.7, 2),
+        reina: [-36.8, 102.1, 0.6, (t) => { const [u] = ciclo(t, C), k = entre(u, 2, 3, 17, 18.4), a = entre(u, 19, 19.8, 22, 22.8); return { manos: [null, va(P.pecho, 0.9 * k + 0 * a)], cielo: 0.3 * k, baja: 0.6 * a, mece: 0.2 * sin(t) }; }, SUYO],
+        colmenera: de10('colmenera', -41.5, 102.0, 0.5, 1), vidriera: de10('vidriera', -26.5, 101.8, -0.6, 4), cantero: de10('cantero', -23.8, 104.9, -0.7, 2),
       };
       return { estan, fuera: fuera(estan), aparta: { cantero: [-20, 102.8], vidriera: [-26.4, 102.4] } };
     },
@@ -262,7 +262,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
       const A = [-33.6, 104, 0.05], W = vuelo({ p: [A[0], PISO, A[1]], ry: A[2], alto: TALLA.halconera }, VUELTA(0)), C = 40, SALE = 6, sigue = (f, mas) => (t, s) => { const u = ciclo(t, C)[0] - SALE, v = u > 0 && u < W.dura, k = v ? paso(0.4, 1.4, u) * (1 - paso(W.dura - 1.6, W.dura - 0.4, u)) : 0, m = v ? mirar(s, W.donde(u), k) : { gira: 0, cielo: 0 }; return { mece: 0.3 * sin(t * 1.2 + f) * (1 - k), ...mas?.(t, k, u), gira: m.gira, cielo: max(0, m.cielo) }; };
       const estan = {
         halconera: halconea(A, W, C, SALE), osezna: [-37.8, 107, 0.5, sigue(0, (t, k, u) => ({ manos: [V.junta, V.junta], brinca: k > 0.8 ? brinco(u, 3, 4.8) : 0 }))], osezno: [-30.8, 107.2, -0.4, sigue(1.2, (t, k) => ({ manos: [V.junta, [V.junta, V.senala, 0.8 * k]] }))], maestra: [-41.4, 102, 0.5, sigue(2, () => ({ manos: [V.junta, V.junta] }))],
-        heraldo: [-27.8, 102.8, -0.2, sigue(1), SUYO], aguadora: [-50.7, 102, 0.5, sigue(2.6), SUYO], ronda: [-24.4, 105, -1.1, sigue(1.8, (_t, k) => ({ sube: 0.8 * k })), SUYO],
+        heraldo: [-29.2, 103.4, -0.2, sigue(1), SUYO], aguadora: [-51.2, 102.6, 0.5, sigue(2.6), SUYO], ronda: [-24.2, 105.5, -1.1, sigue(1.8, (_t, k) => ({ sube: 0.8 * k })), SUYO],
       };
       return { estan, fuera: fuera(estan), aparta: { ronda: [-20.6, 103.8] } };
     },
@@ -270,10 +270,10 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     aguacero: () => {
       const g = GUION.lluvia(), estan = {
         osezna: g.estan.osezna, abuela: g.estan.abuela, osezno: g.estan.osezno, panadera: g.estan.panadera,
-        ronda: [-28, 107, -1.15, (t) => ({ sube: 0.6 + 0.3 * sin(t * 0.7), gira: 0.35 * sin(t * 0.5), cielo: 0.4 + 0.2 * sin(t * 0.6), mece: 0.5 * sin(t * 1.3), jinete: { cielo: 0.5 } }), SUYO],
+        ronda: [-28.1, 107.5, -1.15, (t) => ({ sube: 0.6 + 0.3 * sin(t * 0.7), gira: 0.35 * sin(t * 0.5), cielo: 0.4 + 0.2 * sin(t * 0.6), mece: 0.5 * sin(t * 1.3), jinete: { cielo: 0.5 } }), SUYO],
         aguadora: [-50.8, 102.1, 0.45, (t) => { const h = H.aguadora(t, 0); return { ...h, cielo: 0.5 * entre(ciclo(t, 14)[0], 9, 9.8, 12.6, 13.4) }; }, SUYO],
-        pescalibros: [-24.4, 102.4, -0.35, (t) => ({ cielo: 0.3 * max(0, sin(t * 0.4)), gira: 0.25 * sin(t * 0.33), manos: [va(P.posa, 0.9 * entre(ciclo(t, 12)[0], 3, 4, 7, 8)), null], mece: 0.2 * sin(t) }), SUYO],
-        colmenera: [-30.8, 103.2, -0.1, (t) => ({ ...H.colmenera(t, 0), abejas: 0, cielo: 0.2 * max(0, sin(t * 0.5)) }), SUYO], heraldo: [-45.8, 97.2, 0.4, (t) => ({ gira: 0.3 * sin(t * 0.5), cielo: 0.2, mece: 0.3 * sin(t * 1.2) }), { ...SUYO, y: PISO + 0.88 }],
+        pescalibros: [-22.6, 101.8, -0.35, (t) => ({ cielo: 0.3 * max(0, sin(t * 0.4)), gira: 0.25 * sin(t * 0.33), manos: [va(P.posa, 0.9 * entre(ciclo(t, 12)[0], 3, 4, 7, 8)), null], mece: 0.2 * sin(t) }), SUYO],
+        colmenera: [-31.8, 102.7, -0.1, (t) => ({ ...H.colmenera(t, 0), abejas: 0, cielo: 0.2 * max(0, sin(t * 0.5)) }), SUYO], heraldo: [-45.8, 97.2, 0.4, (t) => ({ gira: 0.3 * sin(t * 0.5), cielo: 0.2, mece: 0.3 * sin(t * 1.2) }), { ...SUYO, y: PISO + 0.88 }],
       };
       return { ...g, estan, fuera: fuera(estan), lleva: () => g.lleva().filter((o) => !o.userData.fuera), aparta: { ronda: [-28.6, 106.8] } };
     },
@@ -282,23 +282,23 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
       const L = conLibro([-33.6, 103.8, 0.15]), ve = (f, mas) => (t, s) => { const [u] = ciclo(t, LIBRO), k = 1 - 0.6 * entre(u, 14, 15.4, 21, 22), m = mirar(s, L.mira(t), k); return { mece: 0.3 * sin(t * 1.1 + f), ...mas?.(t, u), gira: m.gira, cielo: max(0, m.cielo) }; };
       const estan = {
         pescalibros: L.papel, maestra: [-29, 101.8, -0.5, ve(1, () => ({ manos: [V.junta, V.junta] }))], osezno: [-31, 107.2, -0.9, ve(0, (t, u) => ({ manos: [V.junta, [V.junta, V.senala, 0.8 * entre(u, 2, 2.8, 11, 12)]], brinca: brinco(u, 13, 14.2) }))], cartero: [-24.6, 104.2, -0.7, ve(2, () => ({ manos: [V.junta, V.junta] }))],
-        heraldo: [-36.8, 107, 0.8, ve(0.6), SUYO], reina: [-39.2, 102, 0.55, ve(1.4), SUYO], aguadora: LLENA, vidriera: de10('vidriera', -43, 101.6, 0.5, 2),
+        heraldo: [-35.5, 107.6, 0.8, ve(0.6), SUYO], reina: [-36.8, 101.3, 0.55, ve(1.4), SUYO], aguadora: LLENA, vidriera: de10('vidriera', -41.6, 104.8, 0.5, 2),
       };
       return { estan, fuera: fuera(estan), aparta: { cartero: [-26.2, 103.6] }, saca: L.saca, mueve: L.mueve };
     },
     // De 18:00 a 20:00: el comal, y quien trabajó con piedra es quien más espera.
     comal: () => {
       const g = GUION.pupusas(), { panadera, musico, osezno } = g.estan, estan = {
-        panadera, musico, osezno, cantero: [-35, 104.6, 0.8, (t) => { const h = H.cantero(t, 0), [u] = ciclo(t, 9), k = entre(u, 3, 3.8, 6, 7); return { gira: 0.12, baja: 0.7 * k, mece: h.mece, ladea: 0.05 * k }; }, SUYO], aguadora: de10('aguadora', -26, 101.6, -0.45, 2),
-        reina: de10('reina', -37.8, 100.9, 0.35, 3), juglar: de10('juglar', -24, 105.6, -0.7, 2), colmenera: de10('colmenera', -41.5, 105.4, 0.7, 1),
+        panadera, musico, osezno, cantero: [-34.1, 105.0, 0.8, (t) => { const h = H.cantero(t, 0), [u] = ciclo(t, 9), k = entre(u, 3, 3.8, 6, 7); return { gira: 0.12, baja: 0.7 * k, mece: h.mece, ladea: 0.05 * k }; }, SUYO], aguadora: de10('aguadora', -27.1, 101.4, -0.45, 2),
+        reina: de10('reina', -37.8, 102.1, 0.35, 3), juglar: de10('juglar', -24, 105.6, -0.7, 2), colmenera: de10('colmenera', -41.8, 105.6, 0.7, 1),
       };
       return { ...g, estan, fuera: fuera(estan), lleva: () => [] };
     },
     // De 20:00 a 22:00: el fresco, con las ventanitas del caracol encendidas y el vitral alumbrando la espalda de quien lo hizo.
     velada: () => {
       const g = GUION.fresca(), { musico, osezna, osezno } = g.estan, estan = {
-        musico, osezna, osezno, reina: [-38.9, 102, 0.4, (t) => { const h = H.reina(t, 5); return { ...h, gira: 0.3 * sin(t * 0.3) }; }, SUYO], vidriera: [-34.8, 101.6, -0.15, (t) => { const h = H.vidriera(t, 0); return { ...h, mece: 0.6 * sin(t * 1.6) }; }, SUYO],
-        pescalibros: de10('pescalibros', -28.4, 102, 0.1, 2), ronda: [-24, 105.4, -1.1, (t) => ({ ...H.ronda(t, 3), mece: 0.5 * sin(t * 1.6) }), SUYO],
+        musico, osezna, osezno, reina: [-38.9, 102, 0.4, (t) => { const h = H.reina(t, 5); return { ...h, gira: 0.3 * sin(t * 0.3) }; }, SUYO], vidriera: [-33.4, 102.1, -0.15, (t) => { const h = H.vidriera(t, 0); return { ...h, mece: 0.6 * sin(t * 1.6) }; }, SUYO],
+        pescalibros: de10('pescalibros', -29.4, 102.3, 0.1, 2), ronda: [-23.8, 103.6, -1.1, (t) => ({ ...H.ronda(t, 3), mece: 0.5 * sin(t * 1.6) }), SUYO],
       };
       return { ...g, estan, fuera: fuera(estan), lleva: () => [], aparta: { ronda: [-20, 104.4] } };
     },
@@ -316,7 +316,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     cenareal: () => {
       const g = GUION.cena(), { abuela, panadera, cartero, maestra } = g.estan, estan = {
         abuela, panadera, cartero, maestra, reina: [-26.8, 105, -0.8, (t) => ({ ...H.reina(t, 0), gira: -0.1 }), SUYO], juglar: [-41.6, 104.6, 0.8, (t) => ({ ...H.juglar(t, 0) }), SUYO], colmenera: [-39.4, 107.4, 0.6, (t) => ({ ...H.colmenera(t, 0), abejas: 0 }), SUYO],
-        cantero: [-42.8, 101.4, 0.5, (t) => ({ ...H.cantero(t, 4) }), SUYO], heraldo: [-30, 107.4, -0.6, (t) => { const [u] = ciclo(t, 30), h = tocando(u, 5, 10, t); return { ...h, mece: 0.4 * sin(t * 1.6) }; }, SUYO],
+        cantero: [-50.8, 102.2, 0.5, (t) => ({ ...H.cantero(t, 4) }), SUYO], heraldo: [-30, 107.4, -0.6, (t) => { const [u] = ciclo(t, 30), h = tocando(u, 5, 10, t); return { ...h, mece: 0.4 * sin(t * 1.6) }; }, SUYO],
       }, suyas = new Set(['globero', 'pescador', 'osezna', 'osezno']);
       return { ...g, estan, fuera: [...fuera(estan), 'pescador'], lleva: () => g.lleva().filter((o) => !suyas.has(o.userData.quien)) };
     },
@@ -330,8 +330,8 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     // Las doce: trompeta, pelotas al aire y todos mirando al cielo.
     docereal: () => {
       const g = GUION.doce(), mira = (f, mas) => (t) => ({ cielo: 0.75 + 0.15 * sin(t * 0.6 + f), mece: 0.8 * sin(t * 1.9 + f), propio: true, ...mas?.(t) }), { abuela, osezna, osezno, musico } = g.estan, estan = {
-        abuela, osezna, osezno, musico, heraldo: [-33.9, 101.4, 0, (t) => { const [u] = ciclo(t, 13), h = tocando(u, 1, 8, t); return { ...h, cielo: max(h.cielo, 0.5 * (1 - toque(u, 1, 8))), propio: true }; }, SUYO], juglar: [-29.6, 101.2, -0.2, mira(1, () => ({ malabar: 1, cielo: 0.42 })), SUYO],
-        vidriera: [-24.8, 103, -0.4, mira(2, (t) => ({ manos: [va(P.alSol, 0.9 + 0.1 * sin(t)), null] })), SUYO], cantero: [-46.8, 109.2, 0.5, mira(3), SUYO], reina: [-37.4, 105, 0.15, mira(4, (t) => ({ manos: [null, { capas: [[P.real, 1], [P.real2, 0.4 + 0.4 * sin(t * 3.4)]] }] })), SUYO],
+        abuela, osezna, osezno, musico, heraldo: [-34.5, 102.3, 0, (t) => { const [u] = ciclo(t, 13), h = tocando(u, 1, 8, t); return { ...h, cielo: max(h.cielo, 0.5 * (1 - toque(u, 1, 8))), propio: true }; }, SUYO], juglar: [-29.6, 101.3, -0.2, mira(1, () => ({ malabar: 1, cielo: 0.42 })), SUYO],
+        vidriera: [-25.9, 103.5, -0.4, mira(2, (t) => ({ manos: [va(P.alSol, 0.9 + 0.1 * sin(t)), null] })), SUYO], cantero: [-43.0, 107.4, 0.5, mira(3), SUYO], reina: [-39.5, 107.6, 0.15, mira(4, (t) => ({ manos: [null, { capas: [[P.real, 1], [P.real2, 0.4 + 0.4 * sin(t * 3.4)]] }] })), SUYO],
       };
       return { ...g, estan, fuera: [...fuera(estan), 'pescador'] };
     },
@@ -348,8 +348,8 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     return o;
   };
   const PONEN = {
-    cantero: () => de.cantero.viste('bufanda', '#d9382f', '#fff1dc'), aguadora: () => de.aguadora.viste('bufanda', '#2f8f5b', '#fff1dc'), heraldo: () => de.heraldo.viste('bufanda', '#d9382f', '#fff1dc'), vidriera: () => de.vidriera.viste('bufanda', '#2f8f5b', '#fff1dc'),
-    reina: ramito('reina', 11, [-39, 14, 29.6], 0.95, -0.1), colmenera: ramito('colmenera', 1, [0, 20, 34], 0.8), pescalibros: ramito('pescalibros', 1, [-12.5, 37, 20.4], 0.5, -0.35, -0.45), halconera: ramito('halconera', 1, [12.5, 38, 20], 0.5, -0.35, 0.45), juglar: ramito('juglar', 1, [0, 37.6, 22.8], 0.5, -0.35),
+    cantero: ramito('cantero', 2, [13, 88.4, 18.6], 0.72, -0.1, 0.12), aguadora: () => de.aguadora.viste('bufanda', '#2f8f5b', '#fff1dc'), heraldo: () => de.heraldo.viste('bufanda', '#d9382f', '#fff1dc'), vidriera: () => de.vidriera.viste('bufanda', '#2f8f5b', '#fff1dc'),
+    reina: ramito('reina', 11, [-39, 14, 29.6], 0.95, -0.1), colmenera: ramito('colmenera', 2, [-20.5, 90.5, 17], 0.62, -0.1, -0.85), pescalibros: ramito('pescalibros', 1, [13.5, 35.5, 21.6], 0.55, -0.3, 0.5), halconera: ramito('halconera', 1, [12.5, 38, 20], 0.5, -0.35, 0.45), juglar: ramito('juglar', 1, [0, 37.6, 22.8], 0.5, -0.35),
     ronda: () => { const o = foquitosDeConcha(); de.ronda.caracol.concha.add(o); return o; },
   };
   const abriga = (quienes) => { const d = String(hoy().hoy).slice(5), si = d >= '12-01' || d <= '01-06'; for (const q of quienes) if (PONEN[q] && de[q]) { if (si && !abrigos.has(q)) abrigos.set(q, PONEN[q]()); const o = abrigos.get(q); if (o) o.visible = si; } };
@@ -360,7 +360,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
   function halconea(A, W, C, SALE = 6) {
     return [...A, (t, s) => {
       const [w] = ciclo(t, C), u = w - SALE, h = W.en(u, s), v = u > 0 && u < W.dura ? 1 : 0, m = v ? mirar(s, W.donde(u)) : { gira: 0, cielo: 0 }, k = v ? paso(0.2, 1.2, u) * (1 - paso(W.dura - 1.1, W.dura + 0, u)) : 0, lanza = entre(u, -1, -0.1, 0.5, 1.6), recibe = entre(u, W.dura - 3, W.dura - 1.8, W.dura + 0.2, W.dura + 1.6), llama = entre(u, W.dura - 8.4, W.dura - 7.4, W.dura - 3.4, W.dura - 2.4), g = 0.5 + 0.5 * sin(u * 6.2), ve = entre(w, 1.6, 2.4, 4.4, 5.2) + entre(u, W.dura + 1.6, W.dura + 2.4, W.dura + 5, W.dura + 6);
-      return { halcon: h, manos: [{ capas: [[P.lanza, lanza], [P.espera, recibe]] }, { capas: [[P.senuelo, llama], [P.senuelo2, llama * g]] }], gira: m.gira * k - 0.5 * ve, cielo: max(0, m.cielo) * k + 0.14 * ve, prepara: 0.5 * entre(u, -0.9, -0.4, -0.2, 0.1), mece: 0.14 * sin(t * 0.8) * (1 - k) };
+      return { halcon: h, manos: [{ capas: [[P.lanza, lanza], [P.espera, recibe]] }, { capas: [[P.senuelo, llama], [P.senuelo2, llama * g]] }], gira: m.gira * k * (1 - 0.6 * recibe) - 0.24 * ve, cielo: max(0, m.cielo) * k + 0.06 * ve, prepara: 0.5 * entre(u, -0.9, -0.4, -0.2, 0.1), mece: 0.14 * sin(t * 0.8) * (1 - k) };
     }, SUYO];
   }
 }

@@ -114,7 +114,7 @@ export function hazCaracol({ alto = 3.4, fase = 0, riendas = false } = {}) {
   return { obj, anima, huesos: b, silla, concha: b[8], quien: 'caracol' };
 }
 /** Montada: las riendas en una patita y el cepillo, en alto, en la otra. */
-export const RIENDAS = [{ en: [8, 37, 25], dedos: [-0.35, -0.05, 0.95], palma: [-0.8, 0, -0.3], polo: [34, 28, 6] }, { en: [33, 41, 15], dedos: [-0.9, 0.42, 0.2], palma: [0, 0.15, -1], polo: [44, 28, 0] }];
+export const RIENDAS = [{ en: [8, 37, 25], dedos: [-0.35, -0.05, 0.95], palma: [-0.8, 0, -0.3], polo: [34, 28, 6] }, { en: [34, 37, 21], dedos: [-0.9, 0.43, -0.18], palma: [0, -0.65, -0.77], polo: [47, 28, 0] }];
 /** El cepillo, bien arriba: así saluda. */
 const CEPILLO = { en: [38, 62, 14], dedos: [-0.85, 0.5, 0.2], palma: [0, 0.2, -1], polo: [50, 42, -2] };
 /** La ronda: la escudera montada en su caracol. */
