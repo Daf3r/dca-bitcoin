@@ -51,14 +51,14 @@ try {
   for (const mundo of ['valle', 'reino', 'remiendo']) for (const width of [1100, 1366, 1440, 1600, 1920, 2560]) {
     const q = await pagina(b, mil.url, { width, height: Math.round(width * 0.5625), hora: 10 });
     await q.p.goto(`${mil.url}/?mundo=${mundo}`);
-    await q.p.waitForFunction(() => document.querySelector('.sd-gan') && document.querySelector('.sd-rt'));
-    for (const [v, g, r] of [['$925', '+$31 (+3.5%)', '+$12'], ['$88,420.15', '+$12,310.40 (+16.2%)', '+$1,204.10'], ['$108,234,567.89', '+$42,310,400.12 (+166.2%)', '+$1,204,100.55']]) {
-      const m = await q.p.evaluate(([v, g, r]) => {
+    await q.p.waitForFunction(() => document.querySelector('.sd-gan'));
+    for (const [v, g] of [['$925', '+$31 (+3.5%)'], ['$88,420.15', '+$12,310.40 (+16.2%)'], ['$108,234,567.89', '+$42,310,400.12 (+166.2%)']]) {
+      const m = await q.p.evaluate(([v, g]) => {
         const de = (/** @type {string} */ k) => /** @type {HTMLElement} */ (document.querySelector(k)), pon = (/** @type {Element} */ e, /** @type {string} */ t) => { const n = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let u = null; while (n.nextNode()) if (/\d/.test(n.currentNode.nodeValue ?? '')) u = n.currentNode; if (u) u.nodeValue = t; };
-        pon(de('.sd-v'), v); pon(de('.sd-gan'), g); pon(de('.sd-rt'), r);
+        de('.sd-v b').textContent = v; pon(de('.sd-gan > .c-l'), g.split(' ')[0]); pon(de('.sd-gan'), ` ${g.split(' ')[1]}`);
         const der = (/** @type {string} */ k) => Math.max(...[...document.querySelectorAll(k)].map((e) => e.getBoundingClientRect().right));
         return { linea: der('.saldo-d > :not([hidden])'), sats: der('.saldo-v *'), centro: innerWidth / 2 };
-      }, [v, g, r]);
+      }, [v, g]);
       assert.ok(m.linea <= m.centro - 90, `${mundo} a ${width}, con ${v}: el renglón acaba en ${m.linea} y la montaña empieza en ${m.centro - 90}`);
       if (mundo === 'reino' && width < 1800) assert.ok(m.sats <= m.centro - 60, `${mundo} a ${width}: «sats» acaba en ${m.sats}, encima de la bandera (${m.centro - 60})`);
     }

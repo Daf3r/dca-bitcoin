@@ -107,7 +107,7 @@ export function paseoDelGato() {
 }
 
 // (610) Por dónde se van y vuelven: el perro, por el monte de los magueyes; el gato, por el callejón de la ceiba.
-const MONTE = [[-20.6, 116.4], [-18.2, 117.6]], CALLEJON = { x: -36.7, z: 94.6, sigue: [[-36.65, 91.4], [-36, 88.4]] }, AL_PIE = [-41.95, 99.75];
+const MONTE = [[-21.4, 112.2], [-18.2, 117.6]], CALLEJON = { x: -36.7, z: 94.6, sigue: [[-36.65, 91.4], [-36, 88.4]] }, AL_PIE = [-41.95, 99.75];
 /** Del suelo, o de lo alto de la banca, al callejón. Lo usan también los escondites de la plaza. */
 export const alCallejon = (de, gente) => ({ anda: porLaPlaza(de, null, gente, CALLEJON), v: 2.1 });
 export const delCallejon = (a, gente) => ({ anda: [CALLEJON.sigue[0], ...porLaPlaza(a, null, gente, CALLEJON).slice(0, -2).reverse(), a], v: 1.7 });

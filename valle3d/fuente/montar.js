@@ -51,7 +51,7 @@ import { resorte } from './resorte.js';
 import { miraRockola, ROCKOLA, rockola } from './rockola.js';
 import { rockolaCalla } from '../../app/static/rockola.js';
 import { materialSuelo } from './suelo.js';
-import { poste } from './poste.js';
+import { letreroPrado } from './letrero-prado.js';
 import { guardaSombras } from './sombras.js';
 import { ESTACION, teleferico } from './teleferico.js';
 import { enCabina } from './en-cabina.js';
@@ -82,7 +82,6 @@ import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { enUna } from './una-pieza.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
-import { POSTES } from './paseo.js';
 import { cabeEnLaPlaza, vecindad } from './vecindad.js';
 import { tres } from './tres.js';
 import { MIRAS } from './tres-lugares.js';
@@ -327,38 +326,56 @@ export async function montar(lienzo, op) {
       pasaElDia(null);
       pose = vista(cual);
     }
-    if (letreroPrado) letreroPrado.malla.visible = !g;
+    if (cartel) cartel.grupo.visible = !g;
     pide();
   }
 
-  // ── (520) El letrero del prado ──
-  /** El poste, plantado en el prado que se ve en ese punto de la portada. @type {any} */
-  let letreroPrado = null;
+  // ── (520, 697) El letrero del prado ──
+  /** El que está plantado: `en`, su pie en el valle; `cara`, un punto de sus tablas, y `ahi`, dónde se veía al plantarlo. @type {any} */
+  let cartel = null, lejosHasta = 0;
   const luzPoste = LAMPARAS[14];
+  /** Dónde va y cómo es lo dice la app (letrero.js), en píxeles de la portada. Devuelve si pudo. */
   function plantaPoste() {
     // Con la cámara en otro lado no se sabe qué hay en ese punto: se planta al volver (`enPortada`).
-    if (cual !== 'portada' || tP < 1 || libre || guia) return;
-    const donde = op.poste?.() ?? null, firma = donde ? [...donde, an, al, pie].map(Math.round).join() : '';
-    if (firma === (letreroPrado?.firma ?? '')) return;
-    if (letreroPrado) {
-      e.remove(letreroPrado.malla);
-      letreroPrado.malla.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
-      letreroPrado = null;
+    if (cual !== 'portada' || tP < 1 || libre || guia) return false;
+    const donde = op.poste?.() ?? null, firma = donde ? JSON.stringify([donde, an, al, pie, pose.fov, ...pose.p, ...pose.o]) : '';
+    if (firma === (cartel?.firma ?? '')) return true;
+    if (cartel) {
+      e.remove(cartel.grupo);
+      cartel.quita();
+      cartel = null;
     }
     luzPoste.set(0, -99, 0, 1);
     espejo = 0;
-    if (!donde) return;
-    encuadra(0);
+    if (!donde) return true;
+    // Se mide con la cámara en su sitio, sin el vaivén: en todos los aparatos queda en el mismo lugar.
+    cam.fov = pose.fov;
+    cam.updateProjectionMatrix();
+    cam.position.copy(pose.p);
+    cam.lookAt(pose.o);
     cam.updateMatrixWorld();
     // El rayo de ese punto hasta el suelo.
-    const [x, y, alto] = donde, va = new T.Vector3((x / an) * 2 - 1, 1 - (y / al) * 2, 0.5).unproject(cam).sub(cam.position).normalize(), q = cam.position.clone();
+    const [x, y, forma] = donde, va = new T.Vector3((x / an) * 2 - 1, 1 - (y / al) * 2, 0.5).unproject(cam).sub(cam.position).normalize(), q = cam.position.clone();
     let paso1 = 1;
     for (let k = 0; k < 400 && paso1 > 0.01; k++) { q.addScaledVector(va, paso1); if (altura(q.x, q.z) > q.y) { q.addScaledVector(va, -paso1); paso1 /= 4; } }
-    const s = alto / 100 / Math.max(0.1, enPantalla(q)[1] - enPantalla(q, 0, 1)[1]), malla = poste({ x: q.x, y: q.y - 1.5 * s, z: q.z }, s, Math.atan2(cam.position.x - q.x, cam.position.z - q.z));
-    e.add(malla);
-    letreroPrado = { malla, firma, en: [q.x, q.z, s] };
-    luzPoste.set(q.x, q.y + 70 * s, q.z + 34 * s, 110 * s);
+    const s = 1 / Math.max(0.1, enPantalla(q)[1] - enPantalla(q, 0, 1)[1]), mira = new T.Euler().setFromQuaternion(cam.quaternion, 'YXZ'), cara = q.clone();
+    cara.y += (s * forma.alto) / 2;
+    cartel = { ...letreroPrado({ x: q.x, y: q.y - 0.02, z: q.z }, s, mira, q.clone().sub(cam.position).applyAxisAngle(new T.Vector3(0, 1, 0), -mira.y), forma), firma, en: [q.x, q.z, s], cara, ahi: enPantalla(cara) };
+    e.add(cartel.grupo);
+    const [fx, fy] = forma.farol;
+    luzPoste.set(q.x + fx * s, q.y + fy * s, q.z + 30 * s, 110 * s);
+    encuadra(0);
+    cam.updateMatrixWorld();
     pide();
+    return true;
+  }
+  /** Lo que el vaivén de la cámara lo ha corrido en la pantalla: con eso lo siguen las letras de la página. */
+  const correPoste = () => { if (!cartel) return [0, 0]; const [x, y] = enPantalla(cartel.cara); return [x - cartel.ahi[0], y - cartel.ahi[1]]; };
+  /** Las letras de lejos: con la cámara en otro lado o en una foto. Al volver se quedan un momento, hasta que llegan las de la página. */
+  function letrasDelPoste(foto = false) {
+    if (!cartel) return;
+    if (cual !== 'portada' || tP < 1 || libre) lejosHasta = reloj + 0.4;
+    cartel.letras.visible = foto || reloj < lejosHasta;
   }
 
   /** (512) La noche en la parada: 'visita', 'duerme' o vacío. */
@@ -637,6 +654,7 @@ export async function montar(lienzo, op) {
     helado = false;
     try {
       alTamano(ancho, alto, w, h);
+      letrasDelPoste(true);
       for (let i = 0; i < cuadros; i++) {
         const u = i / Math.max(1, cuadros - 1), k = 1 - acerca * u * u * (3 - 2 * u);
         reloj += dt;
@@ -664,8 +682,10 @@ export async function montar(lienzo, op) {
     cam.setViewOffset(an, al - pie, x, y, w, h);
     espejo = 0;
     r.shadowMap.needsUpdate = true;
+    letrasDelPoste(true);
     r.render(e, cam);
     const foto = toma(r.domElement);
+    letrasDelPoste();
     mide();
     r.shadowMap.needsUpdate = true;
     r.render(e, cam);
@@ -732,7 +752,7 @@ export async function montar(lienzo, op) {
     tu = donde;
     ponTu();
     [1, 2].forEach((i) => ponBandera(i - 1, hoy || tu.s >= PARADAS[i] - 1 ? 1 : 0));
-    if (letreroPrado) letreroPrado.malla.visible = hoy;
+    if (cartel) cartel.grupo.visible = hoy;
     hue.visible = hoy; // las huellas son de ahora
     encuadra(0);
     mueve(0);
@@ -1086,7 +1106,7 @@ export async function montar(lienzo, op) {
     const alSalir = cambia && VIVAS[cual]?.acaba(vista(k).p, tarda(vista(k).p)), alEntrar = VIVAS[k]?.empieza(reloj, sale.p, tarda(vista(k).p));
     saleDe = tP < 1 && saleDe === 'orilla' ? saleDe : cual;
     // (563) El letrero del prado y su luz se van con su texto: en vertical está plantado justo enfrente de la plaza.
-    if (letreroPrado && (esFranja(k) || esFranja(cual))) { letreroPrado.malla.visible = !esFranja(k); luzPoste.w = esFranja(k) ? 1 : 110 * letreroPrado.en[2]; }
+    if (cartel && (esFranja(k) || esFranja(cual))) { cartel.grupo.visible = !esFranja(k); luzPoste.w = esFranja(k) ? 1 : 110 * cartel.en[2]; }
     cual = k;
     vira = null;
     deP = sale;
@@ -1281,16 +1301,14 @@ export async function montar(lienzo, op) {
     }
     return LUGAR.get(k);
   }
-  /** La caja que ocupa un sitio: la plaza, los osos de la cumbre, el claro de la visita o, en vertical, el pie del letrero (520). */
+  /** La caja que ocupa un sitio: la plaza, los osos de la cumbre, o el claro de la visita. */
   const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]] };
   const CARAS = caras().map((c) => new T.Vector3(...c));
   /** La caja de un oso en la pantalla, esté donde esté. */
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
-  /** (520) El pie del letrero en vertical: el sitio de la derecha, si ahí cabe entero en la pantalla. */
-  const pieDelPoste = () => { const l = POSTES.map(([x, z]) => [x, altura(x, z), z]); return enPantalla(new T.Vector3(...l[0]))[0] < an - 30 ? l[0] : l[1]; };
   const caja = (k) => {
     if (k === 'visita' && vis.cedido) return null; // (532) el claro es de otros por un rato
-    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : k === 'letrero' ? [pieDelPoste()] : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
+    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
 
@@ -1549,6 +1567,7 @@ export async function montar(lienzo, op) {
     if (guia) subePelicula(seguido);
     chi.va(dt);
     encuadra(dt, seguido);
+    letrasDelPoste();
     const arriba = cual === 'arriba' || Boolean(rodea && tP < 1);
     if (!FOTO) otra.ve(arriba, arriba || enAire());
     otra.mueve(reloj, dt, { sube: altitud, llega: enCumbre, deUna: reposo.matches });
@@ -1658,7 +1677,7 @@ export async function montar(lienzo, op) {
     veLetrero(i, calma) { cualAviso = i; ve('letrero', calma); },
     get hayOrilla() { return Boolean(paseo.d); },
     /** (520) Dónde está plantado el letrero del prado: [x, z, cuánto mide su pie]. Lo usan las pruebas. */
-    get posteEn() { return letreroPrado?.en ?? null; },
+    get posteEn() { return cartel?.en ?? null; }, get poste() { return cartel?.grupo ?? null; }, correPoste,
     ponOrilla, orilla: ori, paseaA, miraA, volteaLetrero,
     /** (519) Lo que se toca en la orilla, en la pantalla: [izquierda, arriba, derecha, abajo], o null si no está. */
     cajaOrilla(k, m) {
