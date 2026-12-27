@@ -44,7 +44,7 @@ function placaDeAnios(m, P, pol, { alto = 4, R = 4, tonos, sem = 1, rayos = 12, 
   for (const [ka, ha, kb, hb, i, canto] of nivel) {
     const g = manta(2, M, (j, l) => {
       const k = l ? kb : ka, h = l ? hb : ha, v = V(k, h, j), t = 1 - k / orilla, e = Math.abs(((j / M) * rayos) % 1 - 0.5) * 2, ray = paso(0.55, 0.9, e) * paso(0.02, 0.3, t);
-      C.copy(K[0]).lerp(K[1], paso(0, 0.3, t)).lerp(K[2], paso(0.25, 0.62, t)).lerp(K[3], paso(0.6, 0.9, t)).lerp(K[4], ray * 0.55); C.multiplyScalar((canto ? 0.72 : 1) * (0.95 + az() * 0.08) * (i % 2 ? 0.95 : 1)); return [v.x, v.y, v.z, `#${C.getHexString()}`];
+      C.copy(K[0]).lerp(K[1], paso(0, 0.3, t)).lerp(K[2], paso(0.25, 0.62, t)).lerp(K[3], paso(0.6, 0.9, t)).lerp(K[4], ray * 0.32); C.multiplyScalar((canto ? 0.72 : 1) * (0.95 + az() * 0.08) * (i % 2 ? 0.95 : 1)); return [v.x, v.y, v.z, `#${C.getHexString()}`];
     });
     alDerecho(g[0], V(0, 0, 0).N); m.pon(...g);
   }

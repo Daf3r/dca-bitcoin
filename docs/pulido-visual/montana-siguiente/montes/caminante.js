@@ -24,7 +24,7 @@ const FORMA = (() => {
   return {
     suyo: { en, S1, S2, LOMAS, COLA, CX, CZ, LI, LD, LZ, Y0 },
     losas: LOMAS.map((l) => ({ ...planta(hexa({ ...l, r: l.r * 0.5 }), l.y, 1.5), b: 0.1, c: [l.x, l.z] })), talud: 0.6,
-    claros: [[6, 24, 17, 2.7], [42, 34, 14], [-30, 26, 15], [-3, -4, 40, 1.15]],
+    claros: [[6, 24, 17, 2.7], [38, 42, 16], [55, 38, 13], [-30, 26, 15], [-3, -4, 40, 1.15]],
     suelo(x, z, hoy) {
       // El prado de adelante baja hacia ella: así se le ven las patas enteras.
       const prado = -suave(-hoy, -mezcla(8, 12.2, paso(41, 56, z)), 2.4), h = max(prado, 6.5 * paso(34, -10, z) * paso(-60, -30, x));

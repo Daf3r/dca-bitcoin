@@ -15,9 +15,9 @@ export const tortugas = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FA
   // ── A · La caminante. Entre placa y placa hay tierra negra y huerto; por debajo del ala, su piel. ──
   const JUNTAS_A = {
     musgo: '0.', talla: '0.', cabeza: 'float tramo(vec2 p, vec2 a, vec2 b){ vec2 e = b - a; return length(p - a - e*clamp(dot(p - a, e)/dot(e, e), 0., 1.)); }\nfloat laCola(vec2 p){ return min(min(tramo(p, vec2(-20., 40.), vec2(-31., 32.4)) - 3.7, tramo(p, vec2(-31., 32.4), vec2(-36., 24.)) - 4.9), min(tramo(p, vec2(-36., 24.), vec2(-36., 15.6)) - 5.8, tramo(p, vec2(-36., 15.6), vec2(-30., 9.)) - 6.8)); }',
-    donde: 'max(step(length((P.xz - vec2(9., -4.))/vec2(P.x < 9. ? 45. : 29., 35.)), 1.02)*smoothstep(8.4, 9.2, P.y), smoothstep(.5, .0, laCola(P.xz)))',
-    color: `      float an = ruido(P.xz*.55 + P.y*.3), bn = ruido(P.xz*1.9 + P.y*1.1); vec3 piedra = mix(vec3(.10,.17,.06), vec3(.22,.34,.10), smoothstep(.35, .7, an*.6 + bn*.4)); piedra = mix(piedra, vec3(.20,.12,.075), smoothstep(.55, .75, ruido(P.xz*.33 + 9.)*.7 + bn*.3)*.8);
-      float cu = smoothstep(19.4, 18.4, P.y), co = smoothstep(.5, .0, laCola(P.xz)); piedra = mix(piedra, mix(vec3(.030,.075,.075), vec3(.06,.13,.12), bn)*mix(.6, 1.2, smoothstep(17., 9., P.y)), cu*(1. - co));
+    donde: 'max(step(length((P.xz - vec2(9., -4.))/vec2(P.x < 9. ? 45. : 29., 35.)), P.z < -12. ? 1.16 : 1.02)*smoothstep(.0, .8, P.y - (P.z < -12. ? 6.9 : 8.4)), smoothstep(.5, .0, laCola(P.xz))*smoothstep(22., 21., P.y))',
+    color: `      float an = ruido(vec2(P.x*.5 + P.z*.32, P.y*.62 - P.z*.3)), bn = ruido(vec2(P.x*1.7 + P.z*.9, P.y*1.9 - P.z*.8)); vec3 piedra = mix(vec3(.10,.17,.06), vec3(.22,.34,.10), smoothstep(.35, .7, an*.6 + bn*.4)); piedra = mix(piedra, vec3(.20,.12,.075), smoothstep(.55, .75, ruido(P.xz*.33 + 9.)*.7 + bn*.3)*.8);
+      float cu = smoothstep(19.4, 18.4, P.y), co = smoothstep(.5, .0, laCola(P.xz))*smoothstep(22., 21., P.y); piedra = mix(piedra, mix(vec3(.030,.075,.075), vec3(.06,.13,.12), bn)*mix(.6, 1.2, smoothstep(17., 9., P.y)), cu*(1. - co));
       // La cola: la misma piel, con sus anillos.
       vec2 ec = floor(P.xz*1.5 + P.y*.7); piedra = mix(piedra, mix(vec3(.105,.315,.285), vec3(.215,.455,.385), smoothstep(.2, .8, ruido(ec*3.7)*.6 + bn*.5))*(1. - .22*smoothstep(.40, .5, abs(fract(length(P.xz - vec2(-18., 6.))*.42) - .5))), co);
 `,

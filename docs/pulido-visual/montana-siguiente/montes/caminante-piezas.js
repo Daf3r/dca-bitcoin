@@ -6,8 +6,8 @@ function placasDeLado(m) {
   const { S1, S2 } = SUYO; let k = 0;
   // `a` y `b`: lo alto y lo bajo de la hilera, en grados. Los lados salen un poco en medio, y la placa queda de seis puntas.
   const fila = (cortes, a, b, alto) => { for (let i = 0; i < cortes.length - 1; i++) { const s0 = cortes[i] + 0.7, s1 = cortes[i + 1] - 0.7, sm = (s0 + s1) / 2, me = (s) => (a(s) + b(s)) / 2; placaDeAnios(m, enConcha, [[s0 + 1.4, b(s0)], [s0, me(s0)], [s0 + 1.4, a(s0)], [sm, a(sm) - 0.7], [s1 - 1.4, a(s1)], [s1, me(s1)], [s1 - 1.4, b(s1)]], { alto: alto[i], tonos: TONOS_A[(k * 2 + (k > 5 ? 1 : 0)) % 3], sem: ++k, n: 5, rayos: 14 }); } };
-  fila([-22, -3, 14], (s) => S1(s) + 4, () => 84, [1.8, 2.8]); fila([37, 54], (s) => S1(s) + 4, () => 84, [3.4]);
-  fila([-60, -37, -14, 9, 31, 49], (s) => (s < -44 ? 26 : S2(s) + 3.6), (s) => S1(s) - 5, [4.2, 4.8, 4.6, 3.8, 2.2]);
+  fila([-6, 14], (s) => S1(s) + 4, () => 84, [2.6]); fila([37, 54], (s) => S1(s) + 4, () => 84, [3.4]);
+  fila([-60, -37, -14, 9, 33], (s) => (s < -44 ? 26 : S2(s) + 3.6), (s) => S1(s) - 5, [4.2, 4.8, 4.6, 4]);
   fila([-19, 3, 25, 46], () => 21, (s) => S2(s) - 5, [2.2, 3.2, 3.6]);
   placaDeAnios(m, enConcha, [[60.5, 83], [60.5, 28], [69, 21], [82, 30], [82, 83]], { alto: 3.4, tonos: TONOS_A[0], sem: ++k, n: 5, rayos: 14 }); placaDeAnios(m, enConcha, [[-61.5, 72], [-61.5, 30], [-68, 22], [-81, 30], [-81, 74]], { alto: 3.4, tonos: TONOS_A[1], sem: ++k, n: 5, rayos: 14 });
   for (const s of [-60, -30, 0, 30, 60]) placaDeAnios(m, enConcha, [[s - 14.6, -80.5], [s - 14.6, -54.6], [s, -47.4], [s + 14.6, -54.6], [s + 14.6, -80.5]], { alto: 4.3, tonos: TONOS_A[k % 3], sem: ++k, n: 6, rayos: 15 });
@@ -18,7 +18,7 @@ function lomasDeArriba(m) {
   LOMAS_A.forEach((l, i) => {
     const P = (a, r) => { const x = l.x + Math.cos(a) * r, z = l.z + Math.sin(a) * r; return [x, z]; }, R = 4, tonos = TONOS_A[(i + 1) % 3].map((t) => new T.Color(t)), C = new T.Color(), M = 36, r1 = l.r * 1.62, r0 = l.r * 0.62;
     const hex = (a) => Math.cos(Math.PI / 6) / Math.cos((((a % (ARO / 6)) + ARO / 6) % (ARO / 6)) - Math.PI / 6);
-    const V = (t, h, j) => { const a = (j / M) * ARO, r = mezcla(r1, r0, t) * hex(a), [x, z] = P(a, r), y = l.y - (1 - t) ** 0.86 * (r1 - r0) * 0.92 + h, d = DESPEJA(x, y, z, 1.4, 2.6), s = altura(x, z); return [x, d > 0.98 ? Math.max(y, s - 1.4) : Math.min(y, s - 0.3 + d * 1.6), z]; };
+    const V = (t, h, j) => { const a = (j / M) * ARO, r = mezcla(r1, r0, t) * hex(a), [x, z] = P(a, r), y = l.y - (1 - t) ** 0.86 * (r1 - r0) * 0.92 + h, d = DESPEJA(x, y, z, 1.4, 2.6), s = altura(x, z); return [x, d > 0.98 ? Math.min(Math.max(y, s - 1.4), s + 0.5 + t * 6 + h) : Math.min(y, s - 0.3 + d * 1.6), z]; };
     for (let k = 0; k < R; k++) for (const canto of [1, 0]) {
       const t0 = k / R, t1 = canto ? t0 + 0.03 : (k + 1) / R, h0 = canto ? -0.5 : 0.35, h1 = canto ? 0.35 : -0.35;
       const g = manta(2, M, (j, u) => { const t = u ? t1 : t0, v = V(t, u ? h1 : h0, j), e = Math.abs(((j / M) * 12) % 1 - 0.5) * 2; C.copy(tonos[0]).lerp(tonos[1], paso(0, 0.3, t)).lerp(tonos[2], paso(0.3, 0.7, t)).lerp(tonos[3], paso(0.7, 1, t)).lerp(tonos[4], paso(0.55, 0.9, e) * 0.5).multiplyScalar(canto ? 0.72 : 1); return [...v, `#${C.getHexString()}`]; });
@@ -47,10 +47,10 @@ function pataDe(m, x, z, y1, { r = 5, ry = 0, dz = 3 } = {}) {
   m.pon(new T.SphereGeometry(r * 0.98, 26, 12), PIEL_A[0], { x: X, y: y0 + 0.5, z: Z, sy: 0.34 });
   for (let i = 0; i < 5; i++) { const a = ry + (i - 2) * 0.42; m.esfera(1, '#f6ecd2', { x: X + Math.sin(a) * r * 0.93, y: y0 + 1.5, z: Z + Math.cos(a) * r * 0.93, sx: 0.98, sy: 1.2, sz: 0.62, ry: a, rx: -0.15, n: 12 }); }
   // Las escamas grandes de la rodilla, como tejitas.
-  for (let i = 0; i < 11; i++) { const f = Math.floor(i / 4), a = ry + ((i % 4) - 1.5 + (f % 2) * 0.5) * 0.44, y = y0 + 3.6 + f * h * 0.17, k = 1 - (y - y0) / h, rr = r * (0.84 + 0.05 * f); m.esfera(1, i % 3 ? '#e2c48a' : '#d99a6a', { x: mezcla(x, X, 0.55 + 0.4 * k) + Math.sin(a) * rr, y, z: mezcla(z, Z, 0.55 + 0.4 * k) + Math.cos(a) * rr, sx: 0.92, sy: 0.78, sz: 0.3, ry: a, n: 7, m: 6 }); }
+  for (let i = 0; i < 11; i++) { const f = Math.floor(i / 4), a = ry + ((i % 4) - 1.5 + (f % 2) * 0.5) * 0.44, y = y0 + 3.6 + f * h * 0.17, k = 1 - (y - y0) / h, rr = r * (0.84 + 0.05 * f); m.esfera(1, i % 3 ? '#8cc0aa' : '#a9cfae', { x: mezcla(x, X, 0.55 + 0.4 * k) + Math.sin(a) * rr, y, z: mezcla(z, Z, 0.55 + 0.4 * k) + Math.cos(a) * rr, sx: 1.15, sy: 1, sz: 0.34, ry: a, n: 7, m: 6 }); }
 }
-/** La cabeza: baja y adelantada, en tres cuartos, mordisqueando una flor. No mira a quien abre la app: mira su prado. */
-const CAB_A = { x: 43, y: 15.6, z: 33, ry: 0.42, rx: 0.1, s: 1.06 };
+/** La cabeza: baja y adelantada, en tres cuartos, al lado del nacimiento: viene a beber. No mira a quien abre la app: mira su prado. */
+const CAB_A = { x: 34.8, y: 16.6, z: 36.8, ry: 0.2, rx: 0.1, s: 1.1 };
 function caraA(m) {
   const A = [[0, 0.5, -8, 4.4, 4.2, 4.6], [0, 0.8, -5, 5.5, 5, 4.9], [0, 0.9, -2, 6.2, 5.5, 5], [0, 0.6, 1.2, 6, 5.2, 4.7], [0, 0, 4, 5.1, 4.3, 4.1], [0, -0.6, 6.4, 3.9, 3.3, 3.4], [0, -1.1, 8.2, 2.6, 2.3, 2.6], [0, -1.5, 9.1, 1.2, 1.2, 1.6], [0, -1.7, 9.35, 0.05, 0.05, 0.05]];
   anillado(m, A, (_x, y, z, _i, s) => (s < -0.32 && y < -1.8 ? PANZA_A : z > 7 ? '#e6d09a' : PIEL_A[1]), { n: 40, e: 0.94 });
@@ -58,21 +58,19 @@ function caraA(m) {
   for (const [x, y, z, a, b, d, c] of [[0, 5.9, -0.2, 2.2, 0.6, 2.1, '#e8b568'], [-2.7, 5.4, -2.2, 1.6, 0.55, 1.7, '#df9a5e'], [2.7, 5.4, -2.2, 1.6, 0.55, 1.7, '#df9a5e'], [0, 5.9, -4.4, 1.9, 0.5, 1.8, '#df9a5e'], [0, 4.5, 3.5, 1.5, 0.5, 1.4, '#efc983']]) m.esfera(1, c, { x, y, z, sx: a, sy: b, sz: d, rx: 0.1 + z * 0.06, n: 7, m: 6 });
   for (const l of [-1, 1]) {
     // La ceja, un bulto redondo: el ojo queda debajo, grande y tranquilo.
-    m.esfera(1, PIEL_A[1], { x: 4.1 * l, y: 3.6, z: 3.5, sx: 2, sy: 1.5, sz: 2, n: 20 });
-    ojoDeTortuga(m, { x: 4.5 * l, y: 2.1, z: 4.2, ry: 0.72 * l, rx: -0.05, rz: -0.06 * l, s: 1.62 }, { piel: PIEL_A[1], ab: 0.78 });
+    m.esfera(1, PIEL_A[1], { x: 3.7 * l, y: 3.5, z: 3.2, sx: 1.9, sy: 1.3, sz: 2, n: 20 });
+    ojoDeTortuga(m, { x: 4.1 * l, y: 2, z: 4.1, ry: 0.62 * l, rx: -0.05, rz: -0.06 * l, s: 1.62 }, { piel: PIEL_A[1], ab: 0.78 });
     m.esfera(1, '#f49a88', { x: 5 * l, y: -1.1, z: 3.6, sx: 0.5, sy: 0.85, sz: 1.3, ry: -0.5 * l, n: 12 }).esfera(0.26, TINTA_T, { x: 0.8 * l, y: 0.1, z: 8.75, n: 8 });
     // La boca: una línea que sube al final.
     m.tubo([[0.05 * l, -2.2, 9.25], [1.4 * l, -2.5, 8.55], [2.9 * l, -2.65, 7.1], [4.2 * l, -2.35, 5.3], [5.1 * l, -1.6, 3.5], [5.55 * l, -0.7, 2.3]], 0.22, TINTA_T, { n: 6, tramos: 26 });
   }
-  // La flor que mastica.
-  m.tubo([[-1.6, -2.6, 8.2], [-2.5, -2.5, 9.6], [-3.2, -1.7, 10.8]], 0.18, '#5c9a45', { n: 5, tramos: 8 }); for (let i = 0; i < 6; i++) { const a = (i / 6) * ARO; m.esfera(0.9, '#ff7fa6', { x: -3.3 + Math.cos(a) * 1, y: -1.5 + Math.sin(a) * 1, z: 11.1, sz: 0.4, n: 9 }); } m.esfera(0.62, '#ffd35a', { x: -3.3, y: -1.5, z: 11.4, n: 9 });
 }
 function laCaminante() {
   const m = new Modelo(); m.detalle = 1;
   // El cuello: sale de debajo del ala, por el arco, y se adelanta; con los pliegues de quien lleva siglos estirándolo.
-  m.tubo([[26, 17.6, 8], [32.6, 16.4, 16.4], [38, 15.2, 23.4], [41.4, 15.4, 29]], (t) => mezcla(7.4, 5.1, t) * (1 + 0.04 * Math.sin(t * 46)), (_x, y) => (y < 12 ? PANZA_A : PIEL_A[0]), { n: 30, tramos: 46 });
+  m.tubo([[25, 17.8, 9], [29.6, 16.8, 18], [32.8, 16, 26], [34.2, 16.4, 32]], (t) => mezcla(7.4, 5.1, t) * (1 + 0.04 * Math.sin(t * 46)), (_x, y) => (y < 12 ? PANZA_A : PIEL_A[0]), { n: 30, tramos: 46 });
   m.en(CAB_A, () => caraA(m));
-  pataDe(m, 21, 25.6, 18.6, { r: 5.3, ry: 0.12, dz: 5 }); pataDe(m, -14.6, 23.4, 18.6, { r: 5.2, ry: -0.12, dz: 5.4 }); pataDe(m, 26, -24, 18.6, { r: 5.4, ry: 2.8 }); pataDe(m, -15, -26, 18.6, { r: 5.3, ry: 3.3 });
+  pataDe(m, 21, 25.6, 18.6, { r: 5.3, ry: 0.12, dz: 5 }); pataDe(m, -14.6, 23.4, 18.6, { r: 5.2, ry: -0.12, dz: 5.4 }); pataDe(m, 24, -30, 18, { r: 5, ry: 2.9, dz: 7.6 }); pataDe(m, -12, -30.6, 18, { r: 5, ry: 3.3, dz: 8 });
   // La panza: una bóveda clara que baja un poco entre las patas.
   m.pon(new T.SphereGeometry(1, 40, 16), (_x, y) => (y < -0.2 ? '#b99a6a' : '#3c6863'), { x: 6, y: 17.4, z: -4, sx: 32, sy: 3.6, sz: 30 });
   const g = m.geometria(); g.deleteAttribute('hueso'); const a = new T.Mesh(g, pielDeTortuga()); a.castShadow = a.receiveShadow = true; return a;
@@ -124,4 +122,4 @@ function propio(m, v, ha) {
   asiento(m, rellanos.osos, { arriba: '#f0b184', tapa: ['#f6c59a', '#eca978'], canto: ['#d9604c', '#cf5560', '#dd7a45'], pie: ['#a8444a', '#b5503c', '#96383f'], ancho: [5.2, 5] });
 }
 function agüita(G, m) { G.add(laCaminante()); void m; }
-const nubesPropias = () => algodon([[-30, 21, -40, 4], [92, 20, -40, 5]]);
+const nubesPropias = () => algodon([[92, 20, -40, 5]]);
