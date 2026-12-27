@@ -1,4 +1,5 @@
 // (Boceto 56) «La ola»: dos composiciones del puerto que se heló. `m-ola-a`, la flota detenida; `m-ola-b`, el puerto bajo la ola. El contorno es el de `m-ola` y no se toca.
+import { conTuDe } from './tu-en-mapa.mjs';
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
 import { CABLE } from './volcan.mjs';
 import { mundoDeOla } from './ola-mundo.mjs';
@@ -190,4 +191,6 @@ ${FIN}`;
   'playa.js': [["A = tinta('#2f7d4a'), B = tinta('#8cc455')", "A = tinta('#6faeb2'), B = tinta('#eefaf7')"], ["'#9fb35a'", "'#d5eeee'"]] });
   mundoDeOla(mas, { lee, pares, cambia, V });
   for (const n of ['m-ola-a', 'm-ola-b', 'm-ola-c']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
+  // «Tú», vestido del puerto (montes/tu-ola.js), con lo común de docs/pulido-visual/tu-por-mapa.
+  V['m-ola-c'] = conTuDe(V['m-ola-c'], { id: 'ola', Nombre: 'Ola', texto: lee('tu-ola') });
 };

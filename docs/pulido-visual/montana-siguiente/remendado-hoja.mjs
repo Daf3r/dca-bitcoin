@@ -1,7 +1,7 @@
 // La hoja de revisión de esta gente. `node remendado-hoja.mjs hoja <hoja.png> <quien…>`: por seis lados, el contorno en negro y a 90 px. `TAM=420` agranda cada cuadro; `CARA=1` acerca a la cabeza;
 // `laminas <lista.json> <carpeta> [nombre…]`: las imágenes de la página, en webp. `pesa - <quien…>`: triángulos y dibujos de cada uno.
 // `node remendado-hoja.mjs ficha <ficha.png> <quien|json>`: la hoja de uno solo.
-// `FONDO=#…`, `NOCHE=1`. `node remendado-hoja.mjs tira <tira.png> <lista.json>`: una lista de tomas del estudio (retratos.mjs), cada una en su casilla, para ver un gesto por cuadros.
+// `DETALLE=0.74`: con los cortes que usa la app (pesa). `FONDO=#…`, `NOCHE=1`. `node remendado-hoja.mjs tira <tira.png> <lista.json>`: una lista de tomas del estudio (retratos.mjs), cada una en su casilla, para ver un gesto por cuadros.
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -14,7 +14,7 @@ const aqui = dirname(fileURLToPath(import.meta.url)), valle = join(aqui, '../../
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/')('playwright');
 // Un mapa entero trae cambios con expresión regular o en todas partes, que `enchufe` (del remendado) no conoce: aquí se pasan a función.
 for (const [f, l] of Object.entries(process.env.VESTIDO ? suya : {})) suya[f] = l.map((c) => (typeof c === 'function' ? c : (t) => { const [de, a, todos] = c; if (typeof de === 'string' ? !t.includes(de) : !de.test(t)) throw new Error(`${f}: no encuentro «${String(de).slice(0, 80)}»`); return todos ? t.replaceAll(de, a) : t.replace(de, typeof a === 'string' && typeof de === 'string' ? () => a : a); }));
-if (process.env.VESTIDO) suya['retrato.js'] = [...(suya['retrato.js'] ?? []), (t) => t.replace('window.listo = true;', 'window.pesa = (q) => { let n = 0, d = 0; oso(q).obj.traverse((c) => { if (c.isMesh) { d++; n += c.geometry.index.count / 3; } }); return [n, d]; };\nwindow.listo = true;')];
+if (process.env.VESTIDO) suya['retrato.js'] = [...(suya['retrato.js'] ?? []), (t) => t.replace('calidad.detalle = 1.5', `calidad.detalle = ${Number(process.env.DETALLE ?? 1.5)}`).replace('window.listo = true;', 'window.pesa = (q) => { let n = 0, d = 0; oso(q).obj.traverse((c) => { if (c.isMesh) { d++; n += c.geometry.index.count / 3; } }); return [n, d]; };\nwindow.listo = true;')];
 const { outputFiles } = await build({ plugins: [enchufe(suya)], entryPoints: [join(valle, 'fuente/retrato.js')], write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'warning' });
 const T = Number(process.env.TAM ?? 330), cara = Boolean(process.env.CARA), noche = Boolean(process.env.NOCHE), fondo = process.env.FONDO ?? (noche ? '#1d2f4a' : '#7fa26a');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
