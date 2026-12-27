@@ -23,7 +23,7 @@ El dueño los aprobó en boceto el 26 dic 2026. Toman el turno de los de siempre
 - **Nunca más de nueve osos**, o los que ya hubiera. Quien más falta es el globero, que solo sale los domingos y a la hora de misa.
 - **Un solo sombrero.** Los diez ya llevan algo en la cabeza: en Navidad se ponen bufanda, acebo o foquitos.
 - **Las sombras van en una sola malla con sitio para 49** en el reino y en el remendado; en el valle, 23, como antes (`momentos.js: SOMBRAS`).
-- **Los nombres** que dice el lector de pantalla, y la app al tocarlos, están en `osos.js: NOMBRE`; el cartel de cada rato, en `dia-3d.js: MOMENTOS`.
+- **Los nombres** que dice el lector de pantalla, y la app al tocarlos, están en `vida.js: NOMBRE`; el cartel de cada rato, en `dia-3d.js: MOMENTOS`.
 
 ## Cómo se mira
 ```bash

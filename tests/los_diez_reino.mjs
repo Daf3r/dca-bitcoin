@@ -44,7 +44,7 @@ if (process.env.CAIDA) {
         v.ve(vista, 0);
         for (const [turno, quienes] of RATO) {
           v.ponDia({ ...otroDia(f, 11), turno, deUna: true }); anda(60);
-          for (const n of quienes) { const en = v.cabezaDe(n); sale.push([vista, turno, n, en ? v.toca(en[0], en[1] + (vista === 'plaza' ? 14 : 4)) : 'no está']); }
+          for (const n of quienes) { const en = v.cabezaDe(n), baja = vista === 'plaza' ? 40 : 10; sale.push([vista, turno, n, en ? v.toca(en[0], en[1] + baja) : 'no está']); /* en plena cara */ }
         }
       }
       v.destruye();
