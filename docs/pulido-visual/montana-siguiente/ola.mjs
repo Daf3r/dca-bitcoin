@@ -196,6 +196,30 @@ ${FIN}`;
   mundoDeOla(mas, { lee, pares, cambia, V });
   if (!process.env.FIESTAS_DE_HOY) mas('m-ola-c', FIESTAS_OLA({ cambia, lee })); // las seis fiestas: ver ola-fiestas.mjs
   for (const n of ['m-ola-a', 'm-ola-b', 'm-ola-c']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
+  // En las curvas cerradas, los tablones van en abanico: cada uno va de una orilla a la otra, ancho por fuera y angosto por dentro. Así no se montan ni dejan huecos.
+  // `FILO`: las dos orillas del camino. Donde la de adentro se cruzaría consigo misma, se recoge hacia el centro.
+  mas('m-ola-c', { 'camino.js': [["  for (const [de, a] of tramosDe(undefined)) {\n    // Las juntas", `  const FILO = {}; for (const l of [-1, 1]) {
+    // Se recoge poco a poco hasta que cada punto quede delante del anterior, y se empareja.
+    let d = camino.map((_c, i) => orilla(i, l) - 0.03); const en = (i) => { const q = dan(i, l, d[i]); return [q.x, q.y, q.z]; };
+    for (let vez = 0; vez < 60; vez++) { let mal = 0; for (let i = 0; i < d.length - 1; i++) { const A = en(i), B = en(i + 1); if ((B[0] - A[0]) * camino[i].t.x + (B[2] - A[2]) * camino[i].t.z < 0.1) { d[i] *= 0.95; d[i + 1] *= 0.95; mal++; } } d = d.map((x, i) => Math.min(x, ((d[i - 1] ?? x) + 2 * x + (d[i + 1] ?? x)) / 4)); if (!mal) break; }
+    FILO[l] = d.map((_x, i) => en(i));
+  }
+  for (const [de, a] of tramosDe(undefined)) {
+    // Las juntas`], ["      if (P.arena && cu < 0.5) continue;\n", `      if (P.arena && cu < 0.5) continue;
+      if (P.tablas && i < a && ORILLAS[i].curva >= 0.1) {
+        const grada = cu > 0.3, k = grada ? Math.max(1, Math.round(Math.abs(n.p.y - c.p.y) / 0.36)) : 2, borde = (l, t) => { const A = FILO[l][i], B = FILO[l][i + 1]; return A.map((x, e) => mezcla(x, B[e], t)); };
+        for (let j = 0; j < k; j++) {
+          const t0 = j / k + 0.012, t1 = (j + 1) / k - 0.012, Q = [borde(-1, t0), borde(1, t0), borde(1, t1), borde(-1, t1)], y = mezcla(c.p.y, n.p.y, (j + 0.5) / k) + 0.06;
+          for (const [p, q] of [[0, 3], [1, 2]]) if ((Q[q][0] - Q[p][0]) * c.t.x + (Q[q][2] - Q[p][2]) * c.t.z < 0.03) { const me = Q[p].map((x, e) => (x + Q[q][e]) / 2); Q[p] = me; Q[q] = [me[0] + c.t.x * 0.03, me[1], me[2] + c.t.z * 0.03]; }
+          const T_ = Q.map(([x, b, z]) => [x, grada ? y : b + 0.16, z]), B_ = T_.map(([x, b, z]) => [x, b - (grada ? 0.62 : 0.2), z]), pos = [], cara = (...q) => { for (const e of [0, 1, 2, 0, 2, 3]) pos.push(...q[e]); };
+          cara(...T_); for (let e = 0; e < 4; e++) { const f = (e + 1) % 4; cara(B_[e], B_[f], T_[f], T_[e]); }
+          let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+          if (g.attributes.normal.getY(0) < 0) { for (let e = 0; e < pos.length; e += 9) for (let f = 0; f < 3; f++) [pos[e + 3 + f], pos[e + 6 + f]] = [pos[e + 6 + f], pos[e + 3 + f]]; g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); }
+          m.hueso = LOSA(s + (j / k) * dl); m.pon(g, grada ? tonoDe(P.grada, y) : ['#c08a54', '#a8733f', '#cf9d66'][Math.floor(az() * 3)]);
+        }
+        continue;
+      }
+`]] });
   // «Tú», vestido del puerto (montes/tu-ola.js), con lo común de docs/pulido-visual/tu-por-mapa.
   V['m-ola-c'] = conTuDe(V['m-ola-c'], { id: 'ola', Nombre: 'Ola', texto: lee('tu-ola') });
 };

@@ -12,7 +12,7 @@
 | Las islas del cielo | Cerradas como boceto | `m-puerto` | `f3b5e30f` | [§13](#13-las-islas-del-cielo) |
 | El volcán | Aprobado | `m-volcan-p` | `6788d450` | [§15](#15-el-volcán-y-el-pueblo-cafetalero) |
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
-| La ola | Escogida: la mezcla, con la A por delante. Portada, habitantes, animales y el día hechos; faltan campamentos, paradas, sitios, fiestas, hermanos y «Tú» | `m-ola-c` | `25a3bdb6` | [§20](#20-la-ola) |
+| La ola | **Cerrada, a la espera del visto bueno del dueño.** El mundo completo: pueblo, gente, animales, once sitios, seis paradas y dos hitos, tres campamentos, quince fiestas, los tres hermanos y su «Tú» | `m-ola-p` (con hermanos, `h-ola`) | `7bc42cbd` y lo que sigue | [§20](#20-la-ola) |
 | Los pinares | **Escogida: la B (la garganta), con la torre de tres techos de la A en el millón.** No se vuelve a preguntar. Falta su mundo completo | `m-pinares-b` | `da437696` | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
@@ -2063,7 +2063,7 @@ Suben en las mismas seis partes de hoy, y se ven terminando en su mundo desde la
 
 **Lo que le critico**: el rótulo de 2,500 cae sobre la nieve de la cresta y se lee poco de día.
 
-**Comprobado**: abre en la app a 1920 y a 390, de día y de noche; «Tú» se ve de cuerpo y de cara en todo el camino, en monitor y en teléfono (`medir-tu.mjs`). **Sin probar**: por los doce lados, ni en un teléfono o una tele reales.
+**Este cuadro es el de la portada sola.** Con todo lo demás del mundo, los números están en «Lo que pesa», más abajo.
 
 **Dos cosas que aprendí**: la app es más estricta que las fotos (una variable sin declarar la dejaba en el dibujo de respaldo), así que `bocetos.mjs` ahora arma en modo estricto y `en-la-app.mjs` avisa «NO ABRE EN 3D». Y el huerto solo sale dentro de la app.
 
@@ -2128,6 +2128,130 @@ Láminas: `pagina/img/ola-gente-1.webp`, `ola-gente-2.webp` (los diez, por seis 
 | Descarga | | 42.3 KB más que la de hoy |
 
 **Sin probar**: a pie de un rato a otro (cómo entran y salen de la plaza) y el rato dentro de la app, porque `en-la-app.mjs` no pone los turnos. El colibrí, la abeja y la mariposa son los de hoy: viven en el brezal, que es tierra.
+
+### La plaza y sus vecinos
+- **Los de oficio son los de siempre, vestidos del puerto** (`montes/ola-vecinos.js`): panadera, abuela, globero, maestra, músico, pescador, cartero y los dos niños. La cara y el trabajo no cambian; la ropa y lo que usan, sí. Sus manos no se movieron de sitio, así que los gestos de la app siguen valiendo.
+- **Los tres hermanos no se visten**: son los mismos en todos los mapas.
+- **La plaza es de tablas** (`montes/ola-plaza.js`): la fuente es un tonel con un cabrestante y tres peces de latón, los faroles son palos con su linterna, el quiosco lleva techo de lona y ya no hay magueyes. Cada pieza ocupa el sitio y la altura de la de hoy.
+- **La loma** tiene abedules, un huerto en botes viejos y una laguna de guijarros con agua tibia. El huerto y sus caminos se revisan con `node cruces.mjs m-ola-c`; en este mapa el huerto va en otro sitio, porque el de siempre quedaba sobre el camino.
+- **El árbol redondo** crece al otro lado del arroyo, en `[36.2, 84.4]`. Donde estaba tapaba el de Navidad.
+
+### «Tú» en el puerto
+Buzo de un mar que se congeló: lona encerada, peto de latón con su linterna, cinturón de plomos, gorro de lana gruesa, un bichero en la mano y la escafandra sobre la mochila. Está en `montes/tu-ola.js`, con el formato común de `docs/pulido-visual/tu-por-mapa`, y `tu-en-mapa.mjs` lo pone en su mapa. Junta seis recuerdos, uno por parada: la taza, la brocha, la vela, el pescado, el cristal y el carámbano.
+
+### Los once sitios
+![Plaza, escuela, «Tú», cumbre, huerto, laguna, playa, tren, cueva, la gira, la maqueta y la portada](pagina/img/ola-sitios.webp)
+
+Tomas en `tomas/ola-sitios.json`, de día y de noche. La cueva es el casco de un barco que quedó dentro del hielo; el tren pasa sobre el lago helado; en la playa, la caseta de pescar y el andén llevan un bote por techo.
+
+### Los tres campamentos
+Cuando llega «Tú», cada uno iza lo suyo (`montes/ola-c-piezas.js`). Es una sola malla y no pesa cuando está recogido.
+
+| Campamento | Qué es | Qué se iza |
+|---|---|---|
+| 100 mil | La popa encendida | Dos cuerdas de banderas de señales, de la punta del asta a las esquinas del balcón |
+| 1 millón | El palo mayor con su cofa | La vela roja con la montaña cosida, y la de arriba |
+| 10 millones | El galeón de la cresta | Todas las velas, con la luz de sus faroles |
+
+**Si el saldo baja**, «Tú» baja por la pasarela y las velas de ese campamento se recogen. Nada se rompe ni se apaga de golpe.
+
+### Las seis paradas y los dos hitos
+![El camarote, la brocha, el trineo de vela, la foca, los témpanos, el órgano de hielo, la ballena y la botadura](pagina/img/ola-paradas.webp)
+
+| Parada | De qué es | Qué hace «Tú» |
+|---|---|---|
+| El camarote de popa (`camarote`) | Descanso | Se sienta en el borde, con los pies colgando, y se toma algo caliente |
+| La mano de pintura (`brocha`) | Oficio | Pinta el casco, brochazo a brochazo, de la popa a la proa |
+| El trineo de vela (`velero`) | Viaje | Se sienta, la vela se hincha y le da la vuelta a la boya |
+| Los hoyos de la foca (`foca`) | Animales | Le lanza un pescado y la foca lo agarra en el aire |
+| El paso de témpanos (`tempano`) | Cruce | Pasa de losa en losa y engancha la última con el bichero |
+| El órgano de hielo (`carambano`) | Naturaleza | Toca los carámbanos con un macito y se encienden |
+| **La ballena amiga** (`ballena`), hito | | Toca la campana, ella sube, el chorro lo levanta y la cola lo deja en la otra orilla |
+| **La botadura** (`botadura`), hito | | Suelta la cuña con el mazo y el barco entra al agua y larga la vela |
+
+Archivos: `montes/ola-paradas.js`, `ola-paradas-b.js` y `ola-hitos.js`; los cose `ola-paradas.mjs`, y la orilla es de `ola-orilla.mjs`. Tomas en `tomas/ola-paradas.json`.
+
+### Las fiestas
+![Nochebuena, Año Nuevo, Semana Santa, Pascua, agosto, septiembre, difuntos, la meta y Navidad de día](pagina/img/ola-fiestas.webp)
+
+| Fiesta | Lo grande, que aquí es suyo |
+|---|---|
+| Navidad | Cada palo del barco es un pino de luces. En la plaza, el árbol se arma con nasas apiladas, boyas y soga de pino, como en los puertos de langosteros |
+| Año Nuevo | Doce franjas de la ola se encienden, una por campanada |
+| Semana Santa | Lienzos morados y blancos en las vergas, la cofa y el labio. Jueves y Viernes Santo, todo quieto |
+| Pascua | Al filo del hielo le salen flores de escarcha, y el barco tiende velas blancas y rosas |
+| Agosto | La ola entera es una minuta, con su jarabe por dentro, y la flota va empavesada |
+| Septiembre | Del 7 al 15, el barco amanece cada día con una vela azul y blanca más |
+| Difuntos | Cada luz de adentro del hielo recuerda a alguien. Faroles de hielo por el camino, cempasúchil en las bordas y barquitos con vela por el arroyo |
+| La meta | La luz sube franja por franja y la ola «rompe» en gotas de oro |
+
+![Boda, cruz de mayo, cumpleaños, mercado, fogata, circo y cine](pagina/img/ola-medianas.webp)
+
+**Las medianas llevan piezas de barco**: el arco de la boda son dos remos cruzados; la cruz de mayo, un palo con su verga; el mantel del cumpleaños, una vela; el mercado, tinas de medio tonel; la fogata arde en un brasero de hierro sobre una tarima, nunca sobre el hielo; la carpa del circo y la pantalla del cine son de lona de vela. Archivos: `montes/ola-fiestas.js`, `ola-medianas.js` y `ola-fiestas.mjs`; tomas en `tomas/ola-fiestas.json`, también en el teléfono.
+
+### Los tres hermanos en la ola
+Las horas, las tallas y los gestos son los del apartado 17, que no se tocó. Guion en `guion-hermanos-ola.mjs`, cosas en `montes/hermanos-ola.js` y `ola-barca.js`, vestido `h-ola` (`ola-hermanos.mjs`), tomas en `tomas/hermanos-ola.json`.
+
+![Despiertan, saludan, la bajada, la foca, las cartas, la comida, la siesta, el gato, el atardecer, el cuento y la barca vacía](pagina/img/ola-hermanos.webp)
+
+| Hora | Dónde andan | Qué pasa | Talla |
+|---|---|---|---|
+| 5:45 | Su barca, trabada en la cresta | Despiertan. El chiquitín no se quiere levantar | G |
+| 7:30 | La pasarela, delante de «Tú» | Lo saludan | G |
+| 8:30 | **El lomo de la ola** | Se dejan ir en un bote por la nieve, hasta el hielo de abajo | V |
+| 10:00 | La bahía | El chiquitín le da un pescadito a la cría de la foca | V |
+| 11:30, 12:15 y 13:30 | La calle de atrás y la plaza | Las cartas, la comida y la siesta, igual que en los otros mapas | V |
+| 15:00 | El bote volteado | Buscan al gato, que los mira desde la boca del bote | V |
+| Al atardecer | La verga del palo mayor | Se sientan a ver cómo se va el sol; el chiquitín lo señala | V |
+| 19:30 | Su barca | El cuento, con el farol | G |
+| Mientras no están | Su barca | La manta, las tazas y la tablita | |
+
+**El atajo**: entran por la escotilla roja de la proa y salen por la de la popa, ya de la talla de los vecinos y en su bote. Las dos escotillas y la lengua de nieve se quedan siempre.
+
+**Los caminos, medidos** con `node caminos-hermanos.mjs ola`. Nada estorba y no hay techos bajos; van al paso del chiquitín.
+
+| De | A | Metros | Tiempo | Cuesta mayor |
+|---|---|---|---|---|
+| Donde frena el bote | La foca | 70 | 54 s | 37° |
+| La foca | Las cartas | 59 | 45 s | 12° |
+| Las cartas | La plaza | 55 | 43 s | 12° |
+| La siesta | El gato | 32 | 25 s | 10° |
+| El gato | El palo mayor | 210 | 2 min 41 s | 53°, por escalones |
+| El palo mayor | La cumbre | 36 | 28 s | 55°, por escalones |
+
+### El verano de un mundo helado
+- **El deshielo es el verano**: de febrero a abril la nieve del suelo se encoge y deja charcos de luz; en mayo vuelve. El hielo no se va nunca.
+- **Las golondrinas que cruzan en abril y octubre son golondrinas de mar** (`montes/ola-golondrina.js`).
+- **Las flores crecen solo en tierra**: el árbol rosado de febrero, el rojo de abril y el huerto de julio están en la loma.
+- **En la canícula los niños se bañan en la laguna**, que es de agua tibia y no se hiela.
+- **No se confunde con la nevada de diciembre**: el hielo es turquesa y transparente, con cosas adentro; la nieve es blanca y va encima.
+
+### Lo que pesa
+| | Llamadas | Triángulos |
+|---|---|---|
+| Portada de día | 227 | 3.38 M |
+| Portada de noche | 232 | 3.20 M |
+| Teléfono | 196 | 2.77 M |
+| Portada con el atajo de los hermanos | 240 | 3.42 M |
+| La fiesta con más llamadas, Año Nuevo | 258 | 3.29 M |
+| La que más triángulos lleva, Navidad de día | 245 | 3.60 M, justo en el tope |
+| Fiestas medianas | 176 a 202 | 2.5 a 2.8 M |
+| Medianas en el teléfono | 192 a 213 | 2.3 a 2.9 M |
+| Tope | 320 | 3.6 M |
+
+**Descarga**: 104.4 KB más que la de hoy; el tope es 120.
+
+### Comprobado y sin comprobar
+- **Comprobado**: los doce lados de día y seis de noche; los once sitios de día, y de noche los seis más oscuros (escuela, «Tú», cumbre, tren, cueva y la gira); las quince fiestas a 1920 y las medianas también en el teléfono; los caminos de los tres hermanos y los de los vecinos. Abre en la app a 1920 y a 390 con todo puesto.
+- **Lo que destapó medir los caminos, ya arreglado**: un ancla atravesaba la pasarela, y en las curvas cerradas los tablones se montaban unos en otros. Ahora van en abanico.
+- **Sin comprobar**: las fiestas medianas dentro de la app, Año Nuevo y Pascua en el teléfono, los campamentos desde los doce lados, cómo entran y salen de la plaza de un rato a otro, y un teléfono o una tele de verdad. Los hermanos son tomas quietas: en la app todavía no caminan.
+- **Lo que le critico**: el rótulo de 2,500 se lee poco de día; de cerca, las matas de brezo tienen púas gruesas; el colibrí, la abeja y la mariposa son los de hoy.
+
+### Para retomarla
+1. `m-ola-c` es el mundo, `m-ola-p` le suma la orilla con sus paradas y `h-ola`, los tres hermanos. Los tres se arman en `ola.mjs`, `ola-paradas.mjs` y `ola-hermanos.mjs`, y se piden desde `vestidos.mjs`.
+2. Para verla: `MIDE=1 node bocetos.mjs postales m-ola-p tomas/ola-c.json <carpeta>`. Para verla en la app: `node en-la-app.mjs m-ola-p <carpeta>`.
+3. Lo primero que hay que quitar al pasarla a la app es lo que ya traiga `main`: la sombra ligera, el ahorro del bisel, el farol delante del músico y el cartero delante del globero.
+4. Navidad de día está en el tope: antes de sumarle algo hay que quitarle algo.
 
 ### Las dos composiciones que se le enseñaron
 

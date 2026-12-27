@@ -78,7 +78,7 @@ function llegada(m, v, ha, b, o) {
   velero(m, v, ha, [-0.6, 17.4], { y: 0.3, ry: 0.5, rz: 0.36, s: 0.95 }, [ALQ, VERDE, VERDE, CAL], [MOST[0], MOST[2]]);
   bote(m, v, [21.2, -1.4], { y: 0.3, ry: 0.4, rz: 0.36, s: 1.05 }, [MOST, CAL, MOST, CAL]); bote(m, v, [13.4, 27.6], { y: 0.25, ry: -0.3, rz: 0.2, rx: 0.3 }, [ROJA, CAL, ROJA, CAL]);
   for (const [x, z, s, rz] of [[11.6, 21.4, 0.92, -0.35], [-13.4, 14.6, 1.05, 0.24], [24.4, 1.6, 0.6, -0.3]]) varado(m, v, [x, z], { y: 0.5 * s, rz, rx: 0.14 }, () => boya(m, v, ha, s));
-  varado(m, v, [2.2, 31.2], { y: -0.3, rz: 0.5, ry: 0.4 }, () => ancla(m, 1.5));
+  varado(m, v, [-0.4, 33.6], { y: -0.3, rz: 0.5, ry: 0.4 }, () => ancla(m, 1.5));
   // Bajo el labio: el barco en su cuna, el muelle y los camarotes trepados a la pared.
   navio(m, v, ha, 53, 12, { ry: -0.1, s: 0.9, tiende: 6.6 }); rueda(m, 53, 12); muelle(m, 53, altura(53, 21) + 1.1, 19.4, 13, 2.6);
   const uno = enLaPared(17.4, 7, 4.2), dos = enLaPared(22.2, 2.4, 3.8), tres = enLaPared(27, -2.6, 4.1);
