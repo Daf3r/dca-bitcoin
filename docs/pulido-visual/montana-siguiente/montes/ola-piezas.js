@@ -3,11 +3,11 @@ const tallaDe = (z) => (z > -2 ? 1 - tope((z + 2) / 37) ** 1.3 : z < -14 ? 1 - t
 /** Cuánto labio queda en cada corte: entero al fondo, y se recoge hacia adelante hasta quedar en el filo. */
 const labioDe = (z) => (z > -4 ? 1 - paso(-4, 17, z) : z < -17 ? 1 - paso(-17, -31, z) : 1);
 const curvaDe = (l) => new T.CatmullRomCurve3(l.map(([x, y]) => new T.Vector3(x, y, 0)), false, 'centripetal');
-const FUERA = curvaDe([[34, 57.8], [38, 59.4], [43.6, 59.7], [50.4, 57.8], [57.6, 53.4], [63.6, 46.4], [67, 37.4]]), DENTRO = curvaDe([[39.6, 40.6], [43.4, 46], [49.4, 49], [55.4, 48.2], [60.8, 44.4], [65, 38.6], [67, 37.4]]), PARED = curvaDe([[39.6, 40.6], [37.8, 33], [38.2, 25.4], [41.6, 19.2], [48, 15.2], [57, 12.8], [68, 10.4]]);
+const FUERA = curvaDe([[34, 57.8], [38, 59.4], [43.6, 59.7], [50.4, 57.8], [57.6, 53.4], [63.6, 46.4], [67, 37.4]]), DENTRO = curvaDe([[39.6, 40.6], [43.4, 46], [49.4, 49], [55.4, 48.2], [60.8, 44.4], [65, 38.6], [67, 37.4]]), PARED = curvaDe([[39.6, 40.6], [37.8, 33], [38.2, 25.4], [41.6, 19.2], [46.6, 14.6], [52, 10.6], [58, 5]]);
 const enCorte = ([x, y], z) => { const k = tallaDe(z); return [6 + (x - 6) * k, 12 + (y - 12) * k, z]; };
 const HIELO_OLA = { cabezaV: 'attribute float hueso; varying float vFr; varying vec3 vNo;', vertice: 'vFr = hueso; vNo = -normalize(mat3(modelMatrix)*objectNormal);', cabeza: `varying float vFr; varying vec3 vNo; ${RUIDO}\n/*FRANJAS*/`, color: `
   diffuseColor.rgb = franjas(vMundo, vFr, normalize(vNo).y);`, brillo: `
-  { vec3 vv = normalize(vViewPosition); float no = normalize(vNo).y, fino = smoothstep(46., 68., vMundo.x)*smoothstep(30., 44., vMundo.y), v = vuelta(vFr), rz = 1. - abs(dot(vv, normal)), fz = pow(rz, 3.)*smoothstep(1., .78, rz), sp = pow(max(dot(normalize(vv + uSolVista), normal), 0.), 46.), hondo = step(no, .5);
+  { vec3 vv = normalize(vViewPosition); float no = normalize(vNo).y, fino = smoothstep(46., 68., vMundo.x)*smoothstep(30., 44., vMundo.y), v = vuelta(vFr), rz = 1. - abs(dot(vv, normal)), fz = pow(rz, 3.)*smoothstep(1., .78, rz), sp = pow(max(dot(normalize(vv + uSolVista), normal), 0.), 46.), hondo = smoothstep(.78, .22, no);
     // De día, el sol lo atraviesa por lo delgado; de noche, la luz que guarda sale de adentro. Los reflejos lo hacen hielo y no pintura.
     outgoingLight += (vec3(.05,.24,.25)*fino + vec3(.30,.40,.44)*fz*.55 + vec3(.9,.92,.85)*sp*.5*smoothstep(-.05, .3, no) + vec3(.10,.22,.24)*v*hondo)*(1. - uNoche*.85);
     outgoingLight += diffuseColor.rgb*vec3(.35,1.05,1.15)*uNoche*(.20 + .62*v + .26*fino)*hondo; }` };
