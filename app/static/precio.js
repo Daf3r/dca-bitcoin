@@ -1,7 +1,7 @@
 // (Campamento 442) El panel del precio: al tocar «1 BTC», su camino por periodos, frente a tu costo promedio, y un cambio de dólares a
 // sats. Solo informa. Usa los cierres diarios que el libro ya tiene y el precio en vivo: no pide nada nuevo. Se descarga al abrirlo.
 import { $, R, S, avisoPrecio, vozLibro } from './estado.js';
-import { btc, entero, fechaCorta, fechaLarga, haceCuanto, hora, hoyISO, pct, serieGrafico, sumarDias, usd, usd0 } from './lib.js';
+import { btc, entero, fechaCorta, fechaLarga, haceCuanto, hora, hoyISO, pct, serieGrafico, sumarDias, usd, usd0, variacionDelDia } from './lib.js';
 import { ico } from './iconos.js';
 import { irAPestana } from './pestanas.js';
 
@@ -96,6 +96,12 @@ function cifras() {
   $('dpr-v').textContent = hay ? usd0(S.precio) : '—';
   $('dpr-fuente').textContent = !hay ? 'El precio no ha llegado' : aviso ? `${aviso} · ${hora(S.precioTs)}` : `${S.fuente} · ${haceCuanto(S.precioTs).replaceAll(' ', '\u00a0')}`;
   panel.toggleAttribute('data-vivo', hay && !aviso);
+  // (695) Cuánto cambió desde ayer: antes iba en la portada, junto al precio.
+  const v = hay && !aviso ? variacionDelDia(S.historico, S.precio) : null, tono = !v || Math.abs(v.pct) < 0.05 ? '' : v.pct > 0 ? 'sube' : 'baja', ayer = $('dpr-ayer');
+  ayer.hidden = !v;
+  ayer.dataset.tono = tono;
+  ayer.innerHTML = tono ? ico(tono) : '';
+  if (v) ayer.append(tono ? `${pct(v.pct)} desde ayer` : 'Igual que ayer');
   $('dpr-tu').hidden = !(hay && costo > 0);
   if (hay && costo > 0) {
     const c = (S.precio / costo - 1) * 100;

@@ -1,6 +1,8 @@
 # La portada, despejada: tres propuestas
 
-El dueño aprobó la [tele despejada](../../campamentos/680-la-tele-despejada.md) y pidió lo mismo para la portada, que «se mira muy cargada». Aquí hay tres maneras de hacerlo. **Son bocetos: la app no ha cambiado.** Están hechos sobre la app de verdad, con un libro de prueba.
+> **Decidido el 26 dic 2026: la B, el letrero, con dos tablas y sin la variante. No se vuelve a preguntar.** El código está en los campamentos 695 a 699.
+
+El dueño aprobó la [tele despejada](../../campamentos/680-la-tele-despejada.md) y pidió lo mismo para la portada, que «se mira muy cargada». Aquí hay tres maneras de hacerlo. Son los bocetos con los que se decidió, hechos sobre la app de verdad, con un libro de prueba.
 
 ![Hoy y las tres propuestas, en el monitor](1-antes-y-despues.webp)
 ![Hoy y las tres propuestas, en el teléfono](2-antes-y-despues-telefono.webp)

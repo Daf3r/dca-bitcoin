@@ -73,7 +73,6 @@ try {
         && !!(l.compareDocumentPosition(l.parentElement.querySelector('svg.frente')) & Node.DOCUMENT_POSITION_FOLLOWING)),
       'el lienzo se coloca ya pintado detrás del sendero');
       assert.equal(await p.locator('#principal').evaluate(e=>e.inert),true,'los interiores siguen cargando');
-      assert.equal(await p.locator('#esc-datos').evaluate(e=>e.inert),true);
       assert.equal(await p.locator('#m-parada').evaluate(e=>e.inert),true);
       soltar();
       await p.waitForFunction(()=>document.getElementById('sk-cards').hidden);

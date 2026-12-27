@@ -11,7 +11,7 @@ const enfocado = (p) => p.evaluate(() => document.activeElement?.className || do
 // (520) Por su puerta: el letrero del prado, con el teclado.
 const abre = async (p) => { await p.locator('#m-parada').press('Enter'); await p.locator('#d-orilla[open]').waitFor(); };
 /** Lo que se ve de la portada mientras se está en la orilla. */
-const visibles = (p) => p.evaluate(() => ['.escena .marca', '#minicab', '#barra', '#s-valor', '#s-saldo-v', '#prox'].filter((s) => { const e = document.querySelector(s); return e && getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().height > 0; }));
+const visibles = (p) => p.evaluate(() => ['.escena .marca', '#minicab', '#barra', '#s-valor', '#s-saldo-v'].filter((s) => { const e = document.querySelector(s); return e && getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().height > 0; }));
 
 /** El recorrido entero con el teclado. @param {any} p @param {(p: any) => Promise<any>} quieta espera a que la cámara llegue */
 async function conTeclado(p, quieta, admin = true) {
@@ -19,7 +19,7 @@ async function conTeclado(p, quieta, admin = true) {
   await quieta(p);
   assert.match(await dice(p), /^Próxima parada: .+, [\d,]+ sats\. Faltan [\d,]+ sats\. Lugar \d+ de \d+\.$/, 'al llegar se dice adónde y cuánto falta');
   assert.match(await enfocado(p), /or-letrero/, 'el foco llega al letrero');
-  assert.deepEqual(await visibles(p), ['#s-saldo-v', '#prox'], 'quedan el saldo y lo que falta');
+  assert.deepEqual(await visibles(p), ['#s-saldo-v'], 'queda el saldo');
   assert.equal(await p.evaluate(() => scrollY), 0);
   const frente = await letrero(p);
   assert.match(frente, /^Letrero: .+ sats\. Ver en dólares, en bitcoin y en tiempo$/);

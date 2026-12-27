@@ -152,7 +152,7 @@ function aparta([a, y0, b, y1]) {
 const mira = () => { alto = true; puestos = ''; valle?.pide(); };
 new MutationObserver(() => { if (ventana.open) mira(); }).observe(aviso, { attributeFilter: ['hidden'] });
 new MutationObserver(mira).observe(tarjeta, { attributeFilter: ['hidden'] });
-addEventListener('resize', mira);
+addEventListener('resize', () => { if (ventana.open) subeElSaldo(); mira(); });
 /** Mientras «Tú» anda, lo único que se puede hacer es saltarlo. */
 function enCamino(si) {
   anda = si;
@@ -202,6 +202,15 @@ function refresca() {
 }
 const vigila = new MutationObserver(refresca);
 
+/** El saldo sube a donde está el nombre de la app: la montaña respira. Se mide sin contar lo que ya se movió (al volver a entrar enseguida, aún va
+ * bajando) y otra vez al girar el teléfono. */
+function subeElSaldo() {
+  const caja = (/** @type {any} */ e) => { let x = 0, y = 0; const { offsetWidth: w, offsetHeight: h } = e; for (; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { top: y, bottom: y + h, right: x + w }; };
+  const [saldo, marca, cifra] = ['.escena > .saldo', '.escena .marca', '#s-saldo-v'].map((s) => caja(document.querySelector(s))), sube = Math.max(0, saldo.top - marca.top);
+  techo = [cifra.bottom - sube, cifra.right];
+  for (const [k, n] of Object.entries({ sube, saldo: techo[0], lado: techo[1] })) raiz.style.setProperty(`--or-${k}`, `${Math.max(0, n).toFixed(0)}px`);
+}
+
 /** @param {HTMLElement | null} desde quien la abrió: al volver, el foco regresa ahí. @param {{ m?: number, compra?: any }} [op] otro lugar para empezar, o la compra que
  * se acaba de guardar (paisaje-3d.js) */
 export function abrirOrilla(desde = null, { m, compra: nueva = null } = {}) {
@@ -218,13 +227,7 @@ export function abrirOrilla(desde = null, { m, compra: nueva = null } = {}) {
   subido = nueva ? 0 : scrollY;
   if (nueva && ($('principal').dataset.pestana ?? 'resumen') !== 'resumen') irAPestana('resumen', { desplazar: false }); // se anota desde cualquier pestaña
   scrollTo({ top: 0, behavior: 'instant' });
-  // El saldo sube a donde está el nombre de la app, y lo que falta, a su lado: la montaña respira. Se mide sin contar lo que ya se movió:
-  // al volver a entrar enseguida, aún va bajando.
-  const caja = (/** @type {any} */ e) => { let x = 0, y = 0; const { offsetWidth: w, offsetHeight: h } = e; for (; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { top: y, bottom: y + h, right: x + w }; };
-  const [saldo, marca, cifra, falta] = ['.escena > .saldo', '.escena .marca', '#s-saldo-v', '#prox'].map((s) => caja(document.querySelector(s)));
-  const sube = Math.max(0, saldo.top - marca.top), junta = Math.max(0, falta.top - cifra.bottom - 8);
-  for (const [k, n] of Object.entries({ sube, prox: junta, saldo: falta.bottom - sube - junta, lado: Math.max(cifra.right, falta.right) })) raiz.style.setProperty(`--or-${k}`, `${Math.max(0, n).toFixed(0)}px`);
-  techo = [falta.bottom - sube - junta, Math.max(cifra.right, falta.right)];
+  subeElSaldo();
   conValle(valle);
   orilla3d.seFue = sinTresD;
   escribe(!nueva);

@@ -50,8 +50,7 @@ try{
         await abrir();
         await p.waitForFunction(()=>!document.querySelector('#red').hidden && !document.querySelector('#m-yo.anda'));
         assert.equal(await p.locator('#red-motor svg').count(),0);
-        const boton=caso==='atajo'?'#esc-datos [data-salto="costo"]':'#pestanas [data-pestana="graficos"]';
-        const grafico=caso==='atajo'?'#c-lienzo svg':'#lienzo svg';
+        const boton='#pestanas [data-pestana="graficos"]', grafico='#lienzo svg';
         await p.evaluate(({boton,grafico})=>{
           const tiempo=(nombre)=>performance.measure('g-'+nombre,{start:'primer-toque'});
           document.querySelector(boton).addEventListener('click',()=>{

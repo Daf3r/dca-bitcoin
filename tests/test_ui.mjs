@@ -391,9 +391,9 @@ try {
         let s = await saldo(p);
         eq(s.txt, entero(sats), `saldo real a ${w} px`);
         ok(s.w > 0 && s.h > 0, `saldo visible a ${w} px`);
-        // El saludo y «Tu saldo» no se pisan (en pantallas bajas el saldo sube y es fácil que choquen).
-        const cajas = await p.evaluate(() => ({ saludoAbajo: document.getElementById('saludo').getBoundingClientRect().bottom, saldoArriba: document.getElementById('t-saldo').getBoundingClientRect().top }));
-        ok(cajas.saludoAbajo <= cajas.saldoArriba + 1, `el saludo no pisa «Tu saldo» a ${w}×${h} (${cajas.saludoAbajo.toFixed(0)} ≤ ${cajas.saldoArriba.toFixed(0)})`);
+        // La marca y «Tu saldo» no se pisan (en pantallas bajas el saldo sube y es fácil que choquen).
+        const cajas = await p.evaluate(() => ({ saludoAbajo: document.querySelector('.escena .marca').getBoundingClientRect().bottom, saldoArriba: document.getElementById('t-saldo').getBoundingClientRect().top }));
+        ok(cajas.saludoAbajo <= cajas.saldoArriba + 1, `la marca no pisa «Tu saldo» a ${w}×${h} (${cajas.saludoAbajo.toFixed(0)} ≤ ${cajas.saldoArriba.toFixed(0)})`);
         await p.click('#s-saldo-v');
         await p.waitForTimeout(150);
         s = await saldo(p);
@@ -426,8 +426,8 @@ try {
         ok(await p.locator('#mercado').isVisible() && !(await p.locator('#valor').isVisible()), 'la vista «Precio» es la de siempre');
         ok(await p.locator('#toca').isVisible(), 'sale «te toca comprar»');
         ok(/^Para estar en cero, BTC debe subir/.test((await p.textContent('#g-equilibrio')).trim()), 'línea del equilibrio');
-        ok(/^Coinbase · (ahora|hace \d+ s)$/.test((await p.textContent('#precio-meta')).trim()), 'precio con «hace X s»');
-        // Tarjetas: anillo de la etapa, indicador del costo, mini línea, cifras curiosas, línea de próxima compra y anillo de constancia.
+        ok(await p.locator('#precio-meta').isHidden() && await p.textContent('#precio-meta') === '', '695: con el precio de ahora no se dice nada más; de quién es y hace cuánto se leen al tocarlo');
+        // Tarjetas: anillo de la etapa, indicador del costo, cifras curiosas y anillo de constancia.
         {
           const compras = await datos(p, '/api/compras');
           const pcTramo = await p.evaluate(() => ({ txt: document.getElementById('t-pct').textContent, label: document.getElementById('t-anillo').getAttribute('aria-label'),
@@ -436,21 +436,14 @@ try {
           const ind = await p.evaluate(() => ({ vis: !document.getElementById('pm-hoy-t').hidden, t: document.getElementById('pm-hoy-t').textContent, lee: document.getElementById('pm-lectura').textContent,
             linea: document.querySelectorAll('#pm-lamina .pm-linea').length, hoy: document.querySelectorAll('#pm-lamina .pm-hoy').length }));
           ok(ind.vis && /^BTC hoy · \$[\d,]+ \([+−]\d+\.\d%\)$/.test(ind.t) && /^Tu promedio, con [\d,]+ compras, es \$[\d,]+/.test(ind.lee) && ind.linea >= 1 && ind.hoy === 1, `503·promedio: la línea y el precio de hoy (${ind.t} · ${ind.lee})`);
-          ok(await p.locator('#s-valor svg.mini polyline').count() === 1 && (await p.getAttribute('#s-valor svg.mini', 'aria-label')).startsWith('Valor de tu saldo en los últimos'), 'mini línea del valor junto a la ganancia');
           const dias = Math.round((Date.parse(`${hoySV()}T00:00:00Z`) - Date.parse(`${compras[0].fecha}T00:00:00Z`)) / 864e5);
           const cur = (await p.innerText('#curiosas')).replace(/\s+/g, ' ');
           ok(cur.includes(`${dias.toLocaleString('en-US')} días desde tu primera compra`) && /Tu saldo suma en promedio [\d,]+ sats por día/.test(cur), `cifras curiosas: «${cur.slice(0, 80)}»`);
-          const prox = (await p.textContent('#prox')).trim();
-          ok(/^Falta(n)? [\d,]+ sats? para /.test(prox), `distancia a la próxima etapa: «${prox}»`);
           ok(/^\s*Última compra/.test(await p.innerText('#t-recibo')), 'última compra junto a la constancia');
-          const altoProx = await p.evaluate(() => document.getElementById('prox').getBoundingClientRect().height);
-          ok(altoProx < 26, `la línea de próxima compra cabe en una línea (${altoProx.toFixed(0)} px)`);
           const an = await p.evaluate(() => ({ n: document.querySelectorAll('#semanas i.con').length, de: document.querySelectorAll('#semanas i').length, label: document.getElementById('semanas').getAttribute('aria-label') }));
           eq(an.label, `Semana. ${an.n} de ${an.de} con compra habitual`, 'la cifra de Constancia coincide con las huellas');
         }
-        // Variación desde ayer junto al precio, y la tarjeta de sats por dólar con su línea del mes.
-        const var24 = (await p.innerText('#precio-24')).trim(); // la flecha es un icono SVG (sin texto): queda «−0.2% vs ayer» o «• +0.0% vs ayer»
-        ok(await p.locator('#precio-24').isVisible() && /^(• |(sube|baja)\s*)?[+−]?\d+\.\d% vs ayer$/.test(var24) && (var24.startsWith('•') || await p.locator('#precio-24 .ico').count() === 1), `variación desde ayer: «${var24}»`);
+        // La tarjeta de sats por dólar con su línea del mes. (695) El cambio desde ayer va en la ventana del precio: portada_despejada.mjs.
         const precioVivo = (await datos(p, '/api/precio')).precio;
         ok(await p.locator('#spd').isVisible(), 'sale la tarjeta de sats por dólar');
         eq((await p.textContent('#spd-v')).trim(), entero(1e8 / precioVivo), 'sats por dólar = 100,000,000 ÷ precio');
@@ -630,7 +623,7 @@ try {
         await p.waitForTimeout(400);
         ok(!(await p.locator('#anotar').isVisible()), 'el lector no ve «Anotar compra»');
         ok(!(await p.locator('#toca').isVisible()), 'el lector no ve «te toca comprar»');
-        eq((await p.textContent('#prox')).trim(), 'Lo anota Daf3r', 'el lector no ve la línea de última y próxima compra: en su sitio se dice quién lleva el libro (campamento 17)');
+        eq((await p.textContent('#s-anota')).trim(), 'lo anota Daf3r', 'al lector se le dice quién lleva el libro, junto a «Saldo del libro» (17, 695)');
         ok(await p.locator('#t-anillo').isVisible() && await p.locator('#pm-hoy-t').isVisible() && await p.locator('#rep-curiosas').isVisible(), 'el lector sí ve el anillo, el indicador del costo y las cifras curiosas');
         await verVista(p, 'valor');
         ok(await p.locator('#valor').isVisible(), 'el lector sí ve el gráfico de valor');
@@ -1116,18 +1109,18 @@ try {
   await bloque(async () => {
     const srv = await servidor('anio');
     try {
-      const FRANJAS = [[2, 'noche', 'Buenas noches', 'clara'], [6, 'amanecer', 'Buenos días', 'oscura'], [12, 'dia', 'Buenas tardes', 'oscura'], [17.5, 'atardecer', 'Buenas tardes', 'clara']];
-      for (const [hora, franja, saludo, tinta] of FRANJAS) {
+      const FRANJAS = [[2, 'noche', 'clara'], [6, 'amanecer', 'oscura'], [12, 'dia', 'oscura'], [17.5, 'atardecer', 'clara']];
+      for (const [hora, franja, tinta] of FRANJAS) {
         const r = await entrar(navegador, srv, ADMIN, { hora, viewport: { width: 390, height: 844 }, isMobile: false, hasTouch: false });
         const est = await r.p.evaluate(() => {
           const cs = (sel) => getComputedStyle(document.querySelector(sel));
           const vis = (sel) => cs(sel).display !== 'none';
-          return { franja: document.documentElement.dataset.cielo, tinta: document.documentElement.dataset.tinta, saludo: document.getElementById('saludo').textContent,
+          return { franja: document.documentElement.dataset.cielo, tinta: document.documentElement.dataset.tinta, saludo: document.getElementById('saludo').hidden,
             sol: vis('.sol'), luna: vis('.luna'), fondo: cs('.cielo-0').fill, texto: cs('#t-saldo').color, estrellas: Number(cs('.estrella').opacity),
             brillo: !!document.querySelector('.brillo-cima'), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
         });
         eq([est.franja, est.tinta], [franja, tinta], `cielo ${hora} h: franja y tinta`);
-        eq(est.saludo, `${saludo}, Daf3r`, `cielo ${hora} h: saludo`);
+        eq(est.saludo, true, `cielo ${hora} h: sin saludo, que hoy no dice nada (695)`);
         eq([est.sol, est.luna], franja === 'noche' ? [false, true] : [true, false], `cielo ${hora} h: ${franja === 'noche' ? 'luna' : 'sol'}`);
         ok(franja === 'noche' ? est.estrellas > 0.5 : franja === 'atardecer' ? est.estrellas > 0 && est.estrellas < 0.5 : est.estrellas === 0, `cielo ${hora} h: estrellas ${est.estrellas}`);
         ok(est.brillo, `cielo ${hora} h: brillo detrás de la cumbre meta`);
@@ -2780,16 +2773,16 @@ try {
         await r.p.waitForSelector('#m-yo:not(.anda) ~ #m-etiquetas .yo-txt');
         const m = await r.p.evaluate(() => {
           const b = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
-          const esc = b('.escena'), saldo = b('.saldo'), yo = b('.yo'), btn = b('.anotar'), saludo = b('#saludo'), k = b('.saldo-k'), prox = b('#prox');
+          const esc = b('.escena'), saldo = b('.saldo'), yo = b('.yo'), btn = b('.anotar'), marca = b('.escena .marca'), k = b('.saldo-k'), valor = b('#s-valor');
           return { alto: innerHeight, esc: esc.height, pie: b('#montana').bottom, pueblo: b('.v-pueblo')?.width, saldoR: saldo.right, saldoB: saldo.bottom, yoX: yo ? yo.left : null, btnT: btn.top, btnL: btn.left, btnR: btn.right,
-            saludoB: saludo.bottom, kT: k.top, proxB: prox.bottom, scrollX: document.documentElement.scrollWidth > innerWidth };
+            marcaB: marca.bottom, kT: k.top, valorB: valor.bottom, scrollX: document.documentElement.scrollWidth > innerWidth };
         });
         ok(Math.abs(m.esc - m.alto) <= 2, `${w}×${h} acostado: la escena mide la pantalla (${m.esc} de ${m.alto})`);
         ok(m.yoX > m.saldoR, `${w}×${h}: «Tú» (x=${Math.round(m.yoX)}) queda a la derecha del saldo (${Math.round(m.saldoR)})`);
         ok(m.btnL < 60 && m.btnR < w * 0.5, `${w}×${h}: «Anotar» baja a la esquina izquierda`);
         ok(m.pueblo>0 && m.pie+3<=m.btnT, `${w}×${h}: la plaza sigue a la vista encima de Anotar`);
-        ok(m.proxB <= m.btnT + 2, `${w}×${h}: el saldo no pisa el botón (${Math.round(m.proxB)} ≤ ${Math.round(m.btnT)})`);
-        ok(m.kT >= m.saludoB - 4, `${w}×${h}: el saludo no pisa «Tu saldo»`);
+        ok(m.valorB <= m.btnT + 2, `${w}×${h}: el saldo no pisa el botón (${Math.round(m.valorB)} ≤ ${Math.round(m.btnT)})`);
+        ok(m.kT >= m.marcaB - 4, `${w}×${h}: la marca no pisa «Tu saldo»`);
         ok(!m.scrollX, `${w}×${h} acostado: sin scroll horizontal`);
         eq(r.consola, [], `consola limpia acostado ${w}×${h}: ${r.consola.join(' | ')}`);
         await r.ctx.close();
@@ -3862,7 +3855,7 @@ try {
       const a2 = await ent(sLargo, ADMIN);
       eq(await a2.p.locator('#montana .farol-cumple').count(), 1, '15B cumpleaños: el dueño también ve el farol de Ana');
       // (Campamento 23) Con `largo` (300 semanas) algún día del año cae «un día como hoy» de una etapa y el saludo lo recuerda: también vale.
-      ok(/^(Buenas noches, Daf3r|Daf3r, hoy hace .+|Hoy hace .+)$/.test((await a2.p.textContent('#saludo')).trim()), '15B cumpleaños: y su saludo es el de siempre (o el de un día como hoy), no el de Ana');
+      ok(/^(|Daf3r, hoy hace .+|Hoy hace .+)$/.test((await a2.p.textContent('#saludo')).trim()), '15B cumpleaños: y no lee el saludo de Ana (si acaso, el suyo de un día como hoy)');
       await a2.ctx.close();
       const l3 = await ent(sLargo, LECTOR);
       await l3.p.click('#cuenta-btn'); await l3.p.waitForTimeout(300);
@@ -4101,7 +4094,7 @@ try {
         escena.querySelector('#cuenta-btn')?.remove(); // «(tu cuenta)»: esa sí es suya
         const pil = document.querySelector('#montana .eti-yo')?.getBoundingClientRect();
         return {
-          saldo: t('#t-saldo'), prox: t('#prox'), punto: t('#montana .yo-txt'), desc: t('#m-desc'), ayuda: t('#s-saldo-ayuda'), marca: document.documentElement.dataset.voz,
+          saldo: t('#t-saldo'), anota: t('#s-anota'), punto: t('#montana .yo-txt'), desc: t('#m-desc'), ayuda: t('#s-saldo-ayuda'), marca: document.documentElement.dataset.voz,
           banderas: [...document.querySelectorAll('.m-bandera')].map((b) => b.getAttribute('aria-label')).join(' | '),
           todo: `${escena.textContent} ${document.title} ${t('#minicab')}`, historia: t('#t-historia'), pildora: pil ? [Math.round(pil.left), Math.round(pil.right)] : null, ancho: innerWidth,
         };
@@ -4111,7 +4104,7 @@ try {
         const l = await ent(s17, LECTOR, { viewport: { width: 390, height: 844 }, ...fijo });
         const v = await voz(l.p);
         eq([v.saldo, v.punto, v.marca], ['Saldo del libro', 'Vamos aquí', 'libro'], '17·2 lectora: «Saldo del libro» y «Vamos aquí»');
-        eq(v.prox, 'Lo anota Daf3r', '17·2 lectora: dice quién lleva el libro (el nombre ya venía en la carta sembrada)');
+        eq(v.anota, 'lo anota Daf3r', '17·2 lectora: dice quién lleva el libro (el nombre ya venía en la carta sembrada)');
         // (El saldo del escenario cambia con el día real: desde el 19 nov 2026 a las 0:00 de El Salvador ya no es 1,211,769; también en main.)
         ok(/^El libro está a [\d,]+ sats de altitud/.test(v.desc) && /Ya pasó 2 de 3 campamentos/.test(v.desc) && /Al pie crece el bosque del libro/.test(v.desc), `17·2 lectora: la descripción de la montaña habla del libro («${v.desc.slice(0, 70)}…»)`);
         ok(v.ayuda.startsWith('Saldo del libro.') && /Se alcanzó el /.test(v.banderas) && /Faltan [\d,]+ sats para la cumbre\. El libro va al \d+%\./.test(v.banderas), `17·2 lectora: ayuda del saldo y banderas («${v.banderas.slice(0, 90)}»)`);
@@ -4160,21 +4153,6 @@ try {
         await l.ctx.close();
       }
       {
-        // El saludo nunca cae sobre el rótulo del saldo: si la marca y la cuenta no caben en un renglón (360 px, letra grande), no se enseña.
-        const saludo = (p) => p.evaluate(() => { const sl = document.getElementById('saludo'), k = document.getElementById('t-saldo'); return { oculto: sl.hidden, pisa: !sl.hidden && sl.getBoundingClientRect().bottom > k.getBoundingClientRect().top + 2, txt: sl.textContent }; });
-        const grande = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.letra', 'grande'); } catch { /* sin almacenamiento */ } };
-        for (const [cuenta, w, h, init, nombre] of [[ADMIN, 360, 740, sinAviso, 'dueño 360×740'], [LECTOR, 390, 844, grande, 'lectora con letra grande'], [LECTOR, 320, 568, sinAviso, 'lectora 320×568']]) {
-          const x = await ent(s17, cuenta, { viewport: { width: w, height: h }, ...fijo }, init);
-          const sl = await saludo(x.p);
-          ok(!sl.pisa && sl.txt.length > 8, `17·2 ${nombre}: el saludo no pisa el rótulo del saldo (${sl.oculto ? 'no se enseña' : 'cabe'})`);
-          await x.ctx.close();
-        }
-        const x = await ent(s17, LECTOR, { viewport: { width: 390, height: 844 }, ...fijo });
-        const sl = await saludo(x.p);
-        ok(!sl.oculto && !sl.pisa && /, Ana$/.test(sl.txt), `17·2 lectora 390×844: el saludo se ve («${sl.txt}»)`);
-        await x.ctx.close();
-      }
-      {
         // En modo pantalla grande (una tele con cuenta de lectora) también.
         const t = await ent(s17, LECTOR, { viewport: { width: 1920, height: 1080 }, ...fijo });
         await t.p.evaluate(() => { location.hash = '#tv'; }); await t.p.reload({ waitUntil: 'networkidle' });
@@ -4188,7 +4166,7 @@ try {
         const a = await ent(s17, ADMIN, { viewport: { width: 390, height: 844 }, ...fijo });
         const v = await voz(a.p);
         eq([v.saldo, v.punto, v.marca, v.historia], ['Tu saldo', 'Tú', 'yo', 'Tu historia'], '17·2 dueño: «Tu saldo» y «Tú», como siempre');
-        ok(v.prox.startsWith('Falta') && v.desc.startsWith('Estás a ') && v.ayuda.startsWith('Tu saldo.'), '17·2 dueño: sus textos no cambian');
+        ok(v.anota === '' && v.desc.startsWith('Estás a ') && v.ayuda.startsWith('Tu saldo.'), '17·2 dueño: sus textos no cambian');
         await a.ctx.close();
       }
     } finally {
@@ -4198,7 +4176,7 @@ try {
     const s17h = await servidor('hoy');
     try {
       const l = await ent(s17h, LECTOR, { viewport: { width: 390, height: 844 }, isMobile: false, hasTouch: false });
-      eq(await l.p.locator('#prox').textContent(), 'Lo anota quien lleva el libro', '17·2 lectora sin el dato: «quien lleva el libro»');
+      eq(await l.p.locator('#s-anota').textContent(), 'lo anota quien lleva el libro', '17·2 lectora sin el dato: «quien lleva el libro»');
       eq(await l.p.locator('#t-saldo').textContent(), 'Saldo del libro', '17·2 lectora con una sola compra: «Saldo del libro»');
       await l.ctx.close();
     } finally {
@@ -4211,7 +4189,7 @@ try {
         const c = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).color : null; };
         const fila = document.querySelector('#lista .fila[data-tipo="compra"] .f-var');
         return {
-          marca: document.documentElement.dataset.ganancia ?? '', gan: c('#s-valor .sd-gan [data-tono]'), tintaCielo: c('#s-valor b'), flechaGan: document.querySelectorAll('#s-valor .sd-gan [data-tono] > .ico').length,
+          marca: document.documentElement.dataset.ganancia ?? '', gan: c('#s-valor .sd-gan'), tintaCielo: c('#s-valor b'), flechaGan: document.querySelectorAll('#s-valor .sd-gan[data-tono] > .ico').length,
           fila: fila ? getComputedStyle(fila).color : null, tinta: c('#lista .f-sats'), flechaFila: fila?.querySelectorAll('.ico').length, filaTxt: fila?.textContent.replace(/\s+/g, ' ').trim(), tono: fila?.dataset.tono,
           col: (() => { const e = document.getElementById('l-col'); return e.hidden ? null : e.textContent; })(), colOculto: document.getElementById('l-col').getAttribute('aria-hidden'),
           tarjeta: [...document.querySelectorAll('#rep-ganancia [data-tono]')].map((e) => getComputedStyle(e).color), tintaTarjeta: c('#rep-ganancia'),
@@ -4406,7 +4384,7 @@ try {
     const s17v = await servidor('vacio');
     try {
       const l = await ent(s17v, LECTOR, { viewport: { width: 390, height: 844 }, isMobile: false, hasTouch: false });
-      eq([await l.p.locator('#s-valor').textContent(), await l.p.locator('#prox').textContent()], ['La montaña espera: el libro aún no tiene compras.', ''], '17·2 lectora con el libro vacío');
+      eq([await l.p.locator('#s-valor').textContent(), await l.p.locator('#s-anota').textContent()], ['La montaña espera: el libro aún no tiene compras.', ''], '17·2 lectora con el libro vacío');
       await l.ctx.close();
     } finally {
       s17v.parar();
@@ -5349,36 +5327,19 @@ try {
       await a.ctx.close();
     } finally { sMb.parar(); }
 
-    // ---- 8/9 · El renglón de la ganancia: «ya realizaste $Y» nunca queda con el monto solo en otro renglón ni con el «·» colgando
+    // ---- 8/9 · El renglón de la ganancia. (695) Dice lo que vale y cuánto va arriba o abajo, y nada más: lo realizado está en Gráficos.
     const renglon = (p) => p.evaluate(() => {
-      const v = document.getElementById('s-valor'), sv = v.querySelector('.sd-v'), g = v.querySelector('.sd-g'), r = v.querySelector('.sd-r');
-      if (!r) return null;
-      const lineas = (e) => new Set([...e.getClientRects()].filter((q) => q.width > 0.5).map((q) => Math.round(q.top / 4))).size;
-      const izq = sv.getBoundingClientRect().left; // donde empieza cada renglón
-      const sepVisible = (pieza) => { const s = pieza.querySelector('.sd-sep').getBoundingClientRect(); return s.left + s.width / 2 > izq; };
-      const rr = r.getBoundingClientRect(), gg = g.getBoundingClientRect();
-      const empiezaRenglon = Math.abs(rr.top - gg.top) > 6 && rr.top > gg.top;
-      return { texto: v.textContent, rtUna: lineas(r.querySelector('.sd-rt')) === 1, empiezaRenglon, sepR: sepVisible(r), dentro: rr.right <= v.closest('.saldo').getBoundingClientRect().right + 1 };
+      const v = document.getElementById('s-valor'), una = (e) => new Set([...e.getClientRects()].filter((q) => q.width > 0.5).map((q) => Math.round(q.top / 4))).size === 1;
+      return { texto: v.textContent, una: [...v.children].every(una), dentro: Math.max(...[...v.children].map((e) => e.getBoundingClientRect().right)) <= v.closest('.saldo').getBoundingClientRect().right + 1 };
     });
     const sMil = await servidor('mil');
     const sBal = await servidor('ballena');
     try {
-      // La ballena no vende: se le anota un gasto pequeño (−$0.01 de ganancia realizada). Lo realizado de centavos NO sale en la cabecera
-      // (solo confundía: es la comisión de red de un traslado); con una venta que pesa, sí.
-      {
-        const a = await ent(sBal, ADMIN);
-        await a.p.evaluate(async () => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date(Date.now() - 864e5).toISOString().slice(0, 10), monto: 0.77, sats: 1000, tipo: 'venta' }) }); });
-        await a.p.reload(); await a.p.waitForFunction(() => document.querySelector('#s-valor .sd-g'));
-        ok(await a.p.evaluate(() => !document.querySelector('#s-valor .sd-r') && !/realizaste/.test(document.getElementById('s-valor').textContent)), '20·ganancia ballena: con una realizada de centavos la cabecera no dice «ya realizaste»');
-        await a.p.evaluate(async () => { await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Date(Date.now() - 864e5).toISOString().slice(0, 10), monto: 1, sats: 5000000, tipo: 'venta' }) }); });
-        await a.ctx.close();
-      }
       for (const [srv, esc] of [[sMil, 'mil'], [sBal, 'ballena']]) {
         for (const [w, letra] of [[320, ''], [360, ''], [390, ''], [393, ''], [412, ''], [768, ''], [1440, ''], [390, 'grande'], [390, 'muy-grande'], [320, 'muy-grande']]) {
           const a = await ent(srv, ADMIN, { viewport: { width: w, height: 844 }, ...fijo }, conLocal(letra ? [['libro.letra', letra]] : []));
           const m = await renglon(a.p);
-          ok(m?.rtUna && m.dentro && (m.empiezaRenglon ? !m.sepR : m.sepR), `20·ganancia ${esc} ${w}${letra ? ` ${letra}` : ''}: «ya realizaste» con su monto, ${m?.empiezaRenglon ? 'en su renglón y sin «·»' : 'junto a la píldora, con su «·»'}`);
-          ok(/^valen .+ · .+ · ya realizaste [+−-]?\$[\d,.]+/.test(m?.texto ?? ''), `20·ganancia ${esc} ${w}${letra ? ` ${letra}` : ''}: el texto de la línea es el de siempre`);
+          ok(m.una && m.dentro && /^valen \$[\d,.]+/.test(m.texto) && /\([+−][\d,.]+%\)$/.test(m.texto) && !/realiz/.test(m.texto), `20·ganancia ${esc} ${w}${letra ? ` ${letra}` : ''}: cada pieza en un renglón y dentro del saldo («${m.texto}»)`);
           await a.ctx.close();
         }
       }
@@ -6140,13 +6101,13 @@ try {
         return t;
       };
       let { ctx, p, consola } = await tele(12);
-      // Los rótulos de la montaña a 26 px o más y sin «Coinbase · hace…» ni la mini línea (el precio sigue)
+      // Los rótulos de la montaña a 26 px o más y sin «Coinbase · hace…» (el precio sigue)
       const v = await p.evaluate(() => {
         const vis = (e) => Boolean(e?.getClientRects().length && getComputedStyle(e).display !== 'none');
-        return { eco: Boolean(document.querySelector('#m-etiquetas .eco-txt')), tam: [...document.querySelectorAll('#m-etiquetas text')].map((t) => Number.parseFloat(getComputedStyle(t).fontSize)), meta: vis(document.getElementById('precio-meta')), estado: document.getElementById('cotizacion').dataset.estado, mini: [...document.querySelectorAll('#s-valor .mini')].some(vis), precio: vis(document.getElementById('tv-fija')) && /\$[\d,]+$/.test(document.getElementById('tv-fija').textContent), pueblo: getComputedStyle(document.getElementById('montana')).getPropertyValue('--pueblo-k').trim() };
+        return { eco: Boolean(document.querySelector('#m-etiquetas .eco-txt')), tam: [...document.querySelectorAll('#m-etiquetas text')].map((t) => Number.parseFloat(getComputedStyle(t).fontSize)), meta: vis(document.getElementById('precio-meta')), estado: document.getElementById('cotizacion').dataset.estado, precio: vis(document.getElementById('tv-fija')) && /\$[\d,]+$/.test(document.getElementById('tv-fija').textContent), pueblo: getComputedStyle(document.getElementById('montana')).getPropertyValue('--pueblo-k').trim() };
       });
       ok(v.tam.length >= 5 && v.tam.every((t) => t >= 26) && v.eco, `D: en la tele a 1080p los rótulos de la montaña (también el del eco) miden 26 px o más (${v.tam})`);
-      ok(v.estado === 'vivo' && !v.meta && !v.mini && v.precio, `D: dos datos menos (sin «Coinbase · hace…» ni la mini línea) y el precio a la vista (${JSON.stringify(v)})`);
+      ok(v.estado === 'vivo' && !v.meta && v.precio, `D: sin «Coinbase · hace…» y con el precio a la vista (${JSON.stringify(v)})`);
       eq(v.pueblo, '1.35', 'D: el pueblo, más grande en la tele');
       // La deriva contra el quemado, en sus cuatro esquinas (hasta 12 px a los lados y hacia abajo): el saldo sigue sin tocar la montaña
       for (const [dx, dy] of [[12, 12], [-12, 12], [-12, 0], [12, 0]]) {
@@ -6760,7 +6721,7 @@ try {
             const u = els.map((e) => e.getBoundingClientRect()).reduce((x, q) => ({ x: Math.min(x.x, q.x), y: Math.min(x.y, q.y), r: Math.max(x.r, q.right), b: Math.max(x.b, q.bottom) }), { x: 1e9, y: 1e9, r: -1e9, b: -1e9 });
             const d = parseFloat(getComputedStyle(document.getElementById('montana')).getPropertyValue('--v-peri-d'));
             const viaje = h === 12 ? { x: u.x - 43, y: u.y - 15, r: u.r + 43, b: u.b + 8 } : { x: u.x - d, y: u.y - 2, r: u.r, b: u.b + 11 };
-            const textos = ['#cotizacion', '.saldo', '#esc-datos'].map((s) => document.querySelector(s)).filter((e) => e?.getClientRects().length).map((e) => e.getBoundingClientRect());
+            const textos = ['#cotizacion', '.saldo'].map((s) => document.querySelector(s)).filter((e) => e?.getClientRects().length).map((e) => e.getBoundingClientRect());
             const choca = textos.some((q) => viaje.x < q.right && viaje.r > q.left && viaje.y < q.bottom && viaje.b > q.top);
             const monte = document.querySelector('#montana path.monte');
             const asoman = h === 12 ? 0 : els.flatMap((e) => [...e.getAttribute('d').matchAll(/M([\d.]+) ([\d.]+)/g)]).filter(([, x, y]) => !monte.isPointInFill(new DOMPoint(Number(x) - d, Number(y) + 9)) && Number(x) - d > 0).length;
@@ -6866,7 +6827,7 @@ try {
     const sTal = await servidor('taldia');
     try {
       // ---- 41 · Tal día como hoy: hace un año el libro llegó al campamento 1M (y hace dos, a 250k: gana el campamento)
-      const FORMAS = { 320: 'Hoy hace un año: 1M sats', 390: 'Hoy hace un año llegaste a 1M sats', 768: 'Daf3r, hoy hace un año llegaste a 1M sats', 1440: 'Daf3r, hoy hace un año llegaste a 1M sats' };
+      const FORMAS = { 320: 'Hoy hace un año: 1M sats', 390: 'Daf3r, hoy hace un año llegaste a 1M sats', 768: 'Daf3r, hoy hace un año llegaste a 1M sats', 1440: 'Daf3r, hoy hace un año llegaste a 1M sats' };
       for (const [w, h] of [[320, 568], [390, 844], [768, 1024], [1440, 900]]) {
         const x = await ent(sTal, ADMIN, { viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 1100 });
         const s = await saludo(x.p);
@@ -6886,7 +6847,7 @@ try {
           const cot = document.getElementById('cotizacion');
           Object.assign(cot.style, { height: '97px', minWidth: '0', flexShrink: '0' });
         });
-        for (const w of [92, 116, 92]) {
+        for (const w of [80, 116, 80]) {
           await x.p.locator('#cotizacion').evaluate((e, ancho) => { e.style.width = ancho + 'px'; }, w);
           await x.p.waitForFunction((oculto) => document.getElementById('saludo').hidden === oculto, w === 116);
           const ajustado = await saludo(x.p);
@@ -6915,11 +6876,11 @@ try {
         await x.p.evaluate(() => fetch('/api/yo/cumple', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ cumple: null }) }));
         await x.ctx.close();
       }
-      // Otro día (mañana, con `libro.dia`) el saludo es el de siempre.
+      // Otro día (mañana, con `libro.dia`) no hay saludo.
       {
         const manana = new Date(Date.parse(`${hoySV()}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
         const x = await ent(sTal, ADMIN, { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, { 'libro.dia': manana });
-        eq((await saludo(x.p)).txt, 'Buenas tardes, Daf3r', '23·41 otro día, el saludo de siempre');
+        eq([(await saludo(x.p)).txt, (await saludo(x.p)).oculto], ['', true], '23·41 otro día, sin saludo (695)');
         await x.ctx.close();
       }
     } finally {
@@ -8993,7 +8954,7 @@ try {
       ['svg.v-actor-cruza', 'vo-cruza', '40s'], ['svg.v-actor-palmea', 'vo-palmea', '1s'], ['svg.v-capa-campana', 'vo-campana', '2s'], ['svg.v-actor-hamaca', 'vo-hamaca', '3s'], ['svg.v-actor-mece', 'vo-mece', '4s'], // (42) la piñata del Día del Niño
       ['svg.v-ronda', 'vo-ronda-barre', '7.2s'], ['svg.v-ronda', 'vo-ronda-pelota', '9s'], ['svg.v-amb-estrellitas', 'vo-titila', '12s'], ['svg.v-capa-camina', 'vo-camina', '3.2s'],
       // (646) Las llegadas largas de adorno: no llevan un tempo, solo su curva (`--t-sale`).
-      ['.an-bosque i:not(.an-vacio)::before', 'an-crece', '1.4s'], ['.cotizacion[data-estado', 'cot-acunar', '0.8s'],
+      ['.an-bosque i:not(.an-vacio)::before', 'an-crece', '1.4s'],
       ['#cam-cabin', 'cam-llegada', '0.95s'], ['.med-moneda', 'med-subir', '1.5s'], ['.sa-sala', 'sa-entra', '0.7s'],
     ];
     // Lo que no se alarga: la interfaz, que responde a tu dedo, y el paso de «Tú» al anotar (decisión del dueño: la subida sigue en 1.4 s).

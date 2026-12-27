@@ -43,7 +43,6 @@ try {
       });
       await abrir();
       assert.equal(await estrella.count(),1,'hay un acceso de noche');
-      if(width===1440)await p.locator('#esc-datos [data-salto="racha"]').press('Enter');
       await ficha.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       await p.waitForSelector('#const-mirador .cs-cara',{state:'attached'});
       if(grande)await estrella.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
@@ -62,13 +61,13 @@ try {
         const luz=el.firstElementChild.getBoundingClientRect();
         if(luz.bottom>cara.top && luz.left<cara.right)return false;
         return r.height>=48 && r.width>=48 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) &&
-          ['const-postal','const-racha','t-constancia','salto-volver'].every(id=>{
+          ['const-postal','const-racha','t-constancia'].every(id=>{
             const otro=document.getElementById(id);
             if(!otro)return true;
             const q=otro.getBoundingClientRect();
             return r.top>=q.bottom || r.left>=q.right || r.right<=q.left || r.bottom<=q.top;
           });
-      }),'estrella alcanzable sin tapar la cámara, la racha ni el regreso');
+      }),'estrella alcanzable sin tapar la cámara ni la racha');
       if(lector||junto)assert.equal(await estrella.evaluate(e=>e.getAnimations({subtree:true}).length),grande?1:0);
       await hora(12);
       assert.ok(await estrella.isHidden());
@@ -176,10 +175,6 @@ try {
       else assert.equal(await semanas.getAttribute('aria-valuetext'),marcada);
       assert.ok(await volver.isHidden());
       await mismaPosicion(origen);
-      if(width===1440){
-        await p.locator('#salto-volver').press('Enter');
-        await p.waitForFunction(()=>document.activeElement?.dataset.salto==='racha');
-      }
       if(!junto)await p.click('#pestanas [data-pestana="historia"]');
       assert.equal(await vista(),width===2560?'estratos':'manta');
       console.log('OK · Estrella guía',width,grande?'por semana':'por compra',junto?'continuo':'pestañas');

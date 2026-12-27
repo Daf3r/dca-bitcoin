@@ -203,7 +203,7 @@ async function senal(p) {
   await vuelveElFoco(p,'#m-parada');
 }
 
-async function sendero(p,lector) {
+async function sendero(p) {
   const actual=async()=>p.evaluate(()=>['t-meta','t-pct','t-desde','t-pct-total'].map(id=>document.getElementById(id).textContent));
   const cercanas=p.locator('#t-paradas button');
   const cambiar=p.locator('#t-intercambiar');
@@ -212,7 +212,6 @@ async function sendero(p,lector) {
   await pintar();
   await senal(p);
   assert.deepEqual(await actual(),['3.15M sats','37%','Desde 3,000,000 sats','97%']);
-  if(!lector)assert.match(await p.innerText('#prox'),/94,393 sats para 3.15M/);
   assert.match(await p.innerText('#t-ritmo'),/2 semanas/);
   assert.match(await p.innerText('#t-pasos-t'),/Molino del río/);
   // (502) La parada va en la foto grande del sendero, con su medallón, y las dos que siguen llevan su miniatura.
@@ -246,12 +245,7 @@ async function sendero(p,lector) {
   assert.equal(await p.locator('#t-esc i').count(),5);
   await mostrar(p,{precio:61000});
   assert.deepEqual(await actual(),['3.5M sats','11%','Desde 3,000,000 sats','87%']);
-  if(!lector) {
-    await p.click('#prox button');
-    assert.equal(await p.evaluate(()=>document.activeElement.id),'t-ritmo');
-    assert.equal(await p.locator('#t-progreso').evaluate(e=>e.open),true);
-    await p.locator('#t-ritmo').press('Enter');
-  } else await cambiar.press('Enter');
+  await cambiar.press('Enter');
   assert.equal(await p.innerText('#t-meta'),'3.15M sats');
   await pintar([{...habitual[0],sats:3600}]);
   assert.equal(await p.innerText('#t-meta'),'10k sats');
@@ -460,7 +454,7 @@ try{
       p.on('request',r=>{if (r.method()!=='GET')peticiones.push(r.method())});
       const {sats}=await mostrar(p,{compras:libro,traslados:[],precio:65000,viejo:false,errorPrecio:false});
       assert.equal(sats,2972307);
-      await sendero(p,lector);
+      await sendero(p);
       await lejos(p,lector);
       await visitar(p);
       await simular(p);

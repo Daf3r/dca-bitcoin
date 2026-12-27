@@ -45,11 +45,12 @@ try {
   const cssInicial=await p.evaluate(()=>[...document.getElementById('estilos-inicio').sheet.cssRules]
     .filter(r=>!r.selectorText?.includes('data-espera3d')) // (499) la foto mientras llega el 3D sí va con lo primero
     .map(r=>r.cssText).join(' ').match(/#pv-postal|#vv-accion|\.pt-astilla|insignias\.svg/g));
-  const medirMeta=()=>p.locator('#prox button').evaluate(b=>({
-    alto:b.getBoundingClientRect().height, estilo:getComputedStyle(b).display,
-    rueda:getComputedStyle(b,'::before').content, letra:getComputedStyle(b).fontSize,
+  // (695) Lo que vale el saldo y el precio llevan su letra definitiva desde la primera hoja.
+  const medirCabecera=()=>p.evaluate(()=>['#s-valor','#cotizacion','#precio','#s-ocultar'].map(s=>{
+    const e=document.querySelector(s),c=getComputedStyle(e);
+    return [s,c.display,c.fontSize,c.minHeight];
   }));
-  const metaInicial=await medirMeta();
+  const cabeceraInicial=await medirCabecera();
   // El degradado de la barra y el plano que recibirá el valle
   // deben estar en su posición definitiva antes de cargar el paisaje.
   const medirSuelo=()=>p.evaluate(()=>{
@@ -161,13 +162,12 @@ try {
       }
       return rect.call(this);
     };
-    window.cabeceraTemprana=['#precio','#s-unidad','#s-valor .sd-gan [data-tono]','#s-valor .sd-v b','#toca-txt']
+    window.cabeceraTemprana=['#precio','#s-unidad','#s-valor .sd-gan','#s-valor .sd-v b','#toca-txt']
       .map(s=>[s,document.querySelector(s)?.firstChild]);
   });
   soltar();
   await completa;
-  assert.deepEqual(metaInicial,await medirMeta(),'la meta se reconoce y se puede tocar desde el primer saldo');
-  assert.ok(metaInicial.alto>=47.5);
+  assert.deepEqual(cabeceraInicial,await medirCabecera(),'la cabecera es la misma desde el primer saldo');
   assert.deepEqual(await medirSuelo(),sueloInicial,'al llegar el libro no cambia el fundido sobre la barra');
   assert.ok(suelo.width>0 && suelo.height>0);
   assert.deepEqual(dibujo,{...suelo,soporte:true,libre:true},'la sierra cubre el plano inicial sin bloquear los gestos');

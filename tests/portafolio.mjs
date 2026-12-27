@@ -126,7 +126,7 @@ try {
           ancho: document.documentElement.scrollWidth,
           dialogo: !d || d.scrollWidth <= d.clientWidth + 1,
           datos: /daf3r|clave-de-prueba|lectora-de-prueba|@|https?:\/\/|\b[a-f0-9]{64}\b/i.test(document.body.innerText),
-          sesion: /Luna/.test(document.querySelector('#saludo').textContent),
+          sesion: /Luna/.test(document.querySelector('#cuenta-btn').textContent),
           carga: !!document.querySelector('#aviso:not([hidden]):not(:empty)')?.checkVisibility(),
         };
       });

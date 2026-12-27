@@ -313,6 +313,8 @@ export function pintarLista() {
   const hay = S.cargado && R.n > 0;
   $('csv-out').hidden = !hay;
   $('l-tabla').hidden = !hay;
+  $('l-cuantas').hidden = !hay || !R.nCompras; // (695) el total que antes iba en la portada
+  $('l-cuantas').textContent = R.nCompras ? `${entero(R.nCompras)} ${R.nCompras === 1 ? 'compra' : 'compras'}` : '';
   if (!hay || R.items.length + S.traslados.length <= INICIAL) $('l-periodo').hidden = true;
   document.documentElement.toggleAttribute('data-carga', !S.cargado); // (69 · 4) mientras carga, el farolero del dock da pasitos
   if (host.querySelector('.f-notaed')) return; // se está editando una nota: no se la quitamos de debajo del dedo

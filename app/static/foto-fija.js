@@ -7,7 +7,7 @@ import { osito } from './ositos.js';
 import { CAMINO } from './foto-camino.js';
 import { margen, rotulero } from './rotulos-3d.js';
 
-const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 1/1)'), PASO = 4;
+const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 107/100)'), PASO = 4;
 /** El punto que queda entre dos, según `k`. */
 const entre = (a, b, k) => a.map((n, i) => n + (b[i] - n) * k);
 

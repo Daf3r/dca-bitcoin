@@ -931,9 +931,6 @@ eq(ubicacionSats([tr(600)], 1000).partes, [{ id: 0, nombre: 'Mi wallet', sats: 6
   ok(cerca(C.faseLunar(new Date('2025-11-28T00:00:00Z')), 0.25, 0.04), 'cuarto creciente hacia el 28 nov 2025');
   const f = C.faseLunar(new Date('2030-03-15T12:00:00Z'));
   ok(f >= 0 && f < 1, 'la fase siempre está entre 0 y 1');
-  // Saludo
-  eq([4, 5, 11.9, 12, 18.9, 19, 23].map((h) => C.saludo(h)),
-    ['Buenas noches', 'Buenos días', 'Buenos días', 'Buenas tardes', 'Buenas tardes', 'Buenas noches', 'Buenas noches'], 'saludo según la hora');
 }
 
 // Variación desde ayer, sats por dólar y formas compactas
