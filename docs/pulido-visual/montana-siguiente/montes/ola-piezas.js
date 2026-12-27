@@ -70,7 +70,7 @@ function atrapado(m, L, alto, media) {
 function barco(m, v, ha) {
   const L = 13.4, B = 2.35, W = ['#8a5232', '#9c6240', '#7a4529'], N = 26, K = 12;
   const alto = (u) => 0.55 + 1.5 * Math.max(0, u * 2 - 1.15) ** 1.6 * 2 + 1.1 * Math.max(0, 0.42 - u) ** 1.4 * 3, media = (u) => B * Math.min(1, 1 - Math.max(0, (u - 0.42) / 0.58) ** 2.5) * (0.8 + 0.2 * paso(0, 0.3, u)), hondo = (u) => 2.7 * (1 - 0.75 * Math.max(0, (u - 0.6) / 0.4) ** 2);
-  m.en({ x: 41.6, y: 60.2, z: -8.4, ry: -0.36, rz: 0.12, rx: 0.17, s: 1.26 }, () => {
+  const AQUI = { x: 41.6, y: 60.2, z: -8.4, ry: -0.36, rz: 0.12, rx: 0.17, s: 1.26 }; m.en(AQUI, () => v.en(AQUI, () => {
     atrapado(m, L, alto, media);
     m.pon(...manta(K * 2 + 1, N, (i, j) => { const u = i / N, a = ((j - K) / K) * Math.PI * 0.5, s = Math.sin(a), c = Math.cos(a), y = alto(u) - hondo(u) * c ** 0.75, z = media(u) * Math.sign(s) * Math.abs(s) ** 0.7, f = Math.abs(j - K) / K; return [(u - 0.5) * L, y, z, Math.abs(j - K) >= K - 1 ? '#f3dfb6' : Math.abs(j - K) === K - 2 ? '#2f8a80' : W[(Math.abs(j - K) + (i % 7 === 0 ? 1 : 0)) % 3]]; }));
     // La popa, la cubierta y la borda.
@@ -93,8 +93,8 @@ function barco(m, v, ha) {
     m.cil(0.07, 0.07, 1.4, '#2c2a33', { x: -6.8, y: 2.1, n: 6 }).pon(new T.ConeGeometry(0.42, 0.34, 6), '#2c2a33', { x: -6.8, y: 3.35 }); v.cil(0.26, 0.2, 0.5, '#ffd98a', { x: -6.8, y: 2.95, n: 8 });
     // La nieve que se le juntó en la cubierta.
     for (const [x, z, s] of [[1.2, 1.2, 1], [-1.8, -1.1, 0.8], [5, 0.3, 0.9]]) m.esfera(s, ['#dcecf5', '#ffffff'], { x, y: 0.35, z, sy: 0.35, n: 10 });
-  });
-  ha.push([35.4, 64.2, -10.6, 4], [38, 63.4, -6.8, 3]);
+    for (const [x, y, z, r] of [[-6.8, 2.95, 0.4, 3.4], [-4.4, 1.7, 1.9, 2.6]]) ha.push([...new T.Vector3(x, y, z).applyMatrix4(m.m).toArray(), r]);
+  }));
 }
 function llegada(m, v, ha, b, o) {
   barco(m, v, ha);
