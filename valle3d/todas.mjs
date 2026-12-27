@@ -23,6 +23,7 @@ TAREAS.vivas = ['vivas.mjs', DE];
 TAREAS.medallas = ['medallas.mjs', DE];
 TAREAS.cerros = ['cerros.mjs', DE];
 TAREAS.letrero = ['letrero.mjs', DE]; // el de la tele sin 3D (686)
+TAREAS['letrero-prado'] = ['letrero-prado.mjs', DE]; // el de la portada (698)
 for (const n of ['cumbres', 'pueblo']) TAREAS[n] = async () => { const r = join(DE, `${n}.json`); await writeFile(r, spawnSync('node', [join(aqui, `${n}.mjs`), ...(n === 'pueblo' ? ['tomas'] : [])], { maxBuffer: 1e9 }).stdout); return ['postales.mjs', r, DE]; };
 const cola = Object.keys(TAREAS).filter((k) => !solo || solo.includes(k));
 async function trabaja() {

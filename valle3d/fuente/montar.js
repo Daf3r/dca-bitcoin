@@ -1665,7 +1665,7 @@ export async function montar(lienzo, op) {
     veLetrero(i, calma) { cualAviso = i; ve('letrero', calma); },
     get hayOrilla() { return Boolean(paseo.d); },
     /** (520) Dónde está plantado el letrero del prado: [x, z, cuánto mide su pie]. Lo usan las pruebas. */
-    get posteEn() { return cartel?.en ?? null; }, correPoste,
+    get posteEn() { return cartel?.en ?? null; }, get poste() { return cartel?.grupo ?? null; }, correPoste,
     ponOrilla, orilla: ori, paseaA, miraA, volteaLetrero,
     /** (519) Lo que se toca en la orilla, en la pantalla: [izquierda, arriba, derecha, abajo], o null si no está. */
     cajaOrilla(k, m) {

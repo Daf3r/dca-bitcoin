@@ -9,7 +9,7 @@ const acota = (/** @type {number} */ a, /** @type {number} */ b, /** @type {numb
 /** Lo que miden las cosas del poste en píxeles, para la escala 1: `k`, lo que ocupa un metro de su piel; `pie`, el poste que se ve por debajo; `letras`, el nombre, lo que falta y el precio. */
 const MONITOR = { k: 28, pie: 17, hueco: 6, tabla: 51, precio: 40, aire: 28, letras: [18, 15, 20] };
 const TELEFONO = { k: 15, pie: 3, hueco: 0, tabla: 44, precio: 0, aire: 22, letras: [15, 13, 0] };
-const ACOSTADO = { ...TELEFONO, k: 12, pie: 11, tabla: 40, letras: [14, 13, 0] };
+const ACOSTADO = { ...TELEFONO, k: 12, pie: 11, tabla: 40, aire: 18, letras: [14, 13, 0] };
 
 /** @typedef {{ x: number, y: number, caja: number[], forma: { k: number, tablas: number[][], alto: number, farol: number[], dice: any[][] } }} Sitio */
 /** Lo último que se puso. @type {{ clave: string, sitio: Sitio | null }} */
@@ -29,13 +29,46 @@ function renglones(/** @type {HTMLElement} */ n, /** @type {number} */ x0, /** @
     const b = r.getBoundingClientRect(), u = l.at(-1);
     if (u && Math.abs(u.b.top - b.top) < 4) { u.t += ` ${t}`; u.b = new DOMRect(u.b.left, u.b.top, b.right - u.b.left, u.b.height); } else l.push({ t, b });
   }
-  return l.map(({ t, b }) => [t, round(b.left + b.width / 2 - x0), round(y0 - b.top - b.height / 2), round(Number.parseFloat(letra.fontSize) * 10) / 10, letra.fontFamily]);
+  return l.map(({ t, b }) => [t, round(b.left + b.width / 2 - x0), round(y0 - b.top - b.height / 2), round(Number.parseFloat(letra.fontSize) * 10) / 10, letra.fontFamily, b.width]);
+}
+/** Lo que ocupa el texto de `n`, sin lo que le sobra a su caja. */
+const ancho1 = (/** @type {HTMLElement} */ n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().width; };
+
+// ── (698) Sin 3D, y mientras llega: el mismo letrero, armado con sus fotos ──
+/** La lámina `letrero-prado-<luz>.webp` y sus piezas: [x, y, ancho, alto] en ella y, desde el pie del poste, su orilla izquierda y la de abajo. La hace valle3d/letrero-prado.py. */
+const LAMINA = { an: 432, al: 398, pie: [0, 352, 184, 46, -92, -8], palo: [188, 352, 52, 18, -26, 42], remate: [188, 374, 52, 16, -26, 269], cuelga: [316, 115, 76, 92, 95, 188], encima: [376, 207, 48, 75, -24, 215] };
+/** Las tablas: su sitio en la lámina, lo que les sobra alrededor (abajo y arriba; a los lados, 6), y de dónde a dónde se estiran sin que se note. */
+const TABLAS = { parada: [0, 0, 432, 111, 3, 6, 44, 150], precio: [0, 115, 312, 88, 3, 5, 44, 120], sola: [0, 207, 372, 141, 3, 6, 44, 140] };
+function arma(/** @type {Sitio} */ { x, y, forma: { k, tablas, farol } }, /** @type {boolean} */ dos) {
+  const caja = $('letrero'), G = k / 56, C = k / 45, /** @type {number[][]} */ l = []; // las del monitor se retrataron a 56 px por metro; las del teléfono, a 45
+  const pon = (/** @type {number[]} */ [sx, sy, sw, sh], /** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ w, /** @type {number} */ h) => l.push([a, -b - h, w, h, (LAMINA.an * w) / sw, (LAMINA.al * h) / sh, (-sx * w) / sw, (-sy * h) / sh]);
+  const suelta = (/** @type {number[]} */ q, /** @type {number} */ e, dx = 0, dy = 0) => pon(q, q[4] * e + dx, q[5] * e + dy, q[2] * e, q[3] * e);
+  const tope = max(...tablas.map(([, b, , h]) => b + h / 2)), cuelga = farol.length > 2;
+  pon(LAMINA.palo, -26 * G, 34 * G, 52 * G, tope - 38 * G);
+  suelta(LAMINA.pie, G);
+  if (dos) suelta(LAMINA.remate, G, 0, tope - 268 * G);
+  tablas.forEach(([a, b, w, h], i) => {
+    const [sx, sy, sw, sh, baja, sube, punta, hasta] = !dos ? TABLAS.sola : i || !cuelga && $('m-parada').hidden ? TABLAS.precio : TABLAS.parada, e = dos ? G : C, v = h / (sh - baja - sube), izq = a - w / 2 - 6 * e, c = round(punta * e), al = sh * v, de = b - h / 2 - baja * v, medio = w + 12 * e - 2 * c;
+    pon([sx, sy, punta, sh], izq, de, c, al);
+    pon([sx + punta, sy, hasta - punta, sh], izq + c, de, medio, al);
+    pon([sx + sw - punta, sy, punta, sh], izq + c + medio, de, c, al);
+  });
+  if (cuelga) suelta(LAMINA.cuelga, G, farol[0] - 140 * G, farol[1] - 200 * G); else suelta(LAMINA.encima, C, farol[0], farol[1] - 230 * C);
+  while (caja.children.length < l.length) caja.append(document.createElement('i'));
+  [...caja.children].forEach((n, i) => {
+    const q = l[i], [a, b, w, h, an, al, u, v] = (q ?? []).map((m) => `${m.toFixed(2)}px`);
+    /** @type {HTMLElement} */ (n).hidden = !q;
+    if (q) Object.assign(/** @type {HTMLElement} */ (n).style, { left: a, top: b, width: w, height: h, backgroundSize: `${an} ${al}`, backgroundPosition: `${u} ${v}` });
+  });
+  Object.assign(caja.style, { left: `${x}px`, top: `${y}px`, display: 'block' });
+  for (const [q, v] of [['--fx', farol[0]], ['--fy', -farol[1] - 0.42 * k], ['--fr', 1.7 * k]]) caja.style.setProperty(String(q), `${Number(v).toFixed(1)}px`);
 }
 
 /** Lo quita: la tele, o un libro que aún no tiene parada en un teléfono. */
 export function sueltaLetrero() {
   for (const n of [$('m-parada'), $('cotizacion')]) for (const q of ['left', 'top', 'width', 'height', 'transform', '--lt-n', '--lt-s', '--lt-p', '--lt-a']) n.style.removeProperty(q);
   $('cotizacion').removeAttribute('data-tabla');
+  $('letrero').style.display = '';
   for (const n of [$('m-parada'), $('cotizacion')]) n.removeAttribute('data-lejos');
   puesto = { clave: '', sitio: null };
 }
@@ -48,18 +81,18 @@ export function colocaLetrero(W, H, prado = null) {
   const b = $('m-parada'), z = $('cotizacion');
   ponerLetrero(b, rutaCercana().paradas[0], R.sats);
   if (raiz.hasAttribute('data-tv')) { sueltaLetrero(); return null; }
-  const dos = W >= 1100 && ALTA.matches, echado = !dos && H < 520, arriba = $('montana').getBoundingClientRect().top, dock = $('pestanas').getBoundingClientRect(), barra = $('barra').getBoundingClientRect(), anotar = $('anotar').getBoundingClientRect(), letra = Number.parseFloat(getComputedStyle(raiz).fontSize) / 16;
+  const dos = W >= 1100 && ALTA.matches, echado = !dos && H < 520 && W > H, arriba = $('montana').getBoundingClientRect().top, dock = $('pestanas').getBoundingClientRect(), barra = $('barra').getBoundingClientRect(), anotar = $('anotar').getBoundingClientRect(), letra = Number.parseFloat(getComputedStyle(raiz).fontSize) / 16;
   const precio = $('precio').textContent ?? '', meta = $('precio-meta').hidden ? '' : $('precio-meta').textContent;
-  const clave = [W, H, prado?.x, dos, arriba, dock.top, dock.width, barra.right, anotar.top, letra, document.fonts.status, b.hidden, b.textContent, dos && `${precio.replace(/\d/g, '0')}${meta}`].join('|');
+  const clave = [W, H, prado?.x, dos, arriba, dock.top, dock.right, barra.right, anotar.top, letra, document.fonts.status, b.hidden, b.textContent, dos && `${precio.replace(/\d/g, '0')}${meta}`].join('|');
   if (clave === puesto.clave) return puesto.sitio;
-  const M = dos ? MONITOR : echado ? ACOSTADO : TELEFONO, cabe = !b.hidden, techo = raiz.hasAttribute('data-pestanas') ? (dock.width ? dock.top - arriba : 1e4) : !dos && W < H * 1.07 ? min(H - 80, anotar.width ? anotar.top - arriba : 1e4) : 1e4; // en «Todo junto», de pie, lo que flota es «Anotar»
+  const M = dos ? MONITOR : echado ? ACOSTADO : TELEFONO, cabe = !b.hidden, techo = raiz.hasAttribute('data-pestanas') ? (dock.width ? dock.top - arriba : 1e4) : !dos && W < H * 1.07 ? min(H - (W < 360 ? 70 : 80), anotar.width ? anotar.top - arriba : 1e4) : 1e4; // en «Todo junto», de pie, lo que flota es «Anotar»
   // La barra flota sobre el prado con el valle en 3D y en su foto; en el dibujo queda debajo de la escena.
-  const flota = techo < H - 4, derecha = W - barra.right, junto = dos && flota && derecha >= 200, sitio = junto ? derecha - 28 : dos ? 300 : min(W * (W < 700 && !echado ? 0.46 : 0.3), 230);
+  const flota = techo < H - 4, fin = barra.width ? barra.right : dock.right, derecha = W - fin, junto = flota && dock.width > 0 && derecha >= 200, borde = dos ? 26 : echado ? 20 : W < 360 ? 4 : 8, hasta = !dos && dock.width && flota ? anotar.right - 5 : 0, sitio = junto ? derecha - 28 : dos ? 300 : echado ? 148 : W < 700 ? min(W * 0.4, W - borde - hasta) : 230;
   const grande = min(letra, dos ? 1.25 : 1.2);
-  let e = dos ? acota(1.3 * min(W / 1920, H / 925), 0.94, 2.2) : W >= 700 && !echado ? 1.3 : W < 360 ? 0.94 : 1, wq = 0, wz = 0, hq = 0, hz = 0;
+  let e = dos ? acota(1.3 * min(W / 1920, H / 925), 0.94, 2.2) : W >= 700 && !echado ? (junto ? 1.3 : 1.15) : W < 360 ? 0.94 : 1, wq = 0, wz = 0, hq = 0, hz = 0;
   z.toggleAttribute('data-tabla', dos);
   if (!dos) for (const q of ['left', 'top', 'width', 'height', 'transform']) z.style.removeProperty(q);
-  const orla = () => (M.aire + (dos ? 22 : 0)) * e; // lo que la tabla pone a los lados de las letras
+  const orla = () => ((W < 360 ? 14 : M.aire) + (dos ? 22 : 0)) * e; // lo que la tabla pone a los lados de las letras
   const letras = (/** @type {number} */ chica) => { const [n, q, p] = M.letras.map((v) => v * e * grande); for (const o of [b, z]) for (const [k, v] of [['--lt-n', n * chica], ['--lt-s', max(13, q)], ['--lt-p', p]]) o.style.setProperty(String(k), `${Number(v).toFixed(1)}px`); };
   const mide = () => {
     b.style.width = b.style.height = '';
@@ -67,9 +100,13 @@ export function colocaLetrero(W, H, prado = null) {
     letras(1);
     if (cabe) {
       // El nombre, en un renglón: si no cabe por poco, con la letra algo más chica; si no, en dos.
-      const t = /** @type {HTMLElement} */ (b.children[0]), libre = sitio - orla(), k = libre / t.offsetWidth;
-      if (k < 1) letras(max(0.88, k));
-      if (k < 0.88) b.style.setProperty('--lt-a', `${Math.floor(libre)}px`);
+      const t = /** @type {HTMLElement} */ (b.children[0]), n = /** @type {HTMLElement} */ (t.querySelector('b')), falta = /** @type {HTMLElement} */ (t.querySelector('small')), libre = max(sitio - orla(), ancho1(falta)), k = libre / ancho1(n);
+      if (k < 1) letras(max(0.88, min(1, 13.2 / (M.letras[0] * e * grande)), k));
+      if (k < 0.88) {
+        // En dos, la tabla se ciñe al renglón más largo: lo que sobra a los lados taparía el prado.
+        b.style.setProperty('--lt-a', `${Math.floor(libre)}px`);
+        b.style.setProperty('--lt-a', `${ceil(max(ancho1(falta), ...renglones(n, 0, 0).map((l) => l[5]))) + 1}px`);
+      }
       const r = t.getBoundingClientRect();
       wq = ceil(r.width + orla());
       hq = round(max(M.tabla * e, r.height + (dos ? 10 : 5) * e));
@@ -81,8 +118,9 @@ export function colocaLetrero(W, H, prado = null) {
   if (junto && ancho > sitio && e > 0.94) { e = max(0.94, e * (sitio / ancho)); ancho = mide(); }
   if (!cabe && !dos) { sueltaLetrero(); puesto.clave = clave; return null; }
   // Al lado de la barra si cabe; si no, encima de ella, a la derecha.
-  const borde = dos || echado ? 26 : 8, x = round(junto ? barra.right + max(16, (derecha - ancho) * 0.3) + ancho / 2 : prado ? prado.x - ancho / 2 : W - ancho / 2 - borde);
-  const y = round(junto || !flota ? H - (dos ? 6 * e : 7) : techo - (dos ? 4 : 2)), pie = round(M.pie * e);
+  const x = round(junto ? fin + max(16, (derecha - ancho) * 0.3) + ancho / 2 : prado ? prado.x - ancho / 2 : W - ancho / 2 - borde);
+  // De pie va por encima de la barra, y el poste baja por detrás de ella hasta el borde de la pantalla: así queda delante de todo y nadie se le cruza.
+  const y = round(H - (dos ? 6 * e : 7)), pie = junto || !flota ? round((junto && !dos ? 14 : M.pie) * e) : round(y - (x - ancho / 2 < hasta ? min(techo, anotar.top - arriba + 1) : techo) + 3); // si no cabe entre «Anotar» y el borde, más arriba
   /** @type {number[][]} */
   const tablas = [], dice = [];
   let alto = pie, /** @type {number[]} */ farol;
@@ -92,6 +130,7 @@ export function colocaLetrero(W, H, prado = null) {
     alto += h;
   };
   if (cabe) pon(b, 0, wq, hq);
+  let tope = alto; // hasta dónde llegan las tablas: lo que se toca; el farolito, encima, no estorba a nadie
   farol = [0, alto + round((dos ? 9 : 7) * e)];
   if (dos) {
     // La del precio se corre a la izquierda, y del lado que deja cuelga el farolito.
@@ -99,6 +138,7 @@ export function colocaLetrero(W, H, prado = null) {
     if (cabe) alto += round(M.hueco * e);
     const de = alto;
     pon(z, cx, wz, hz);
+    tope = alto;
     farol = cabe ? [round(orilla + (ancho / 2 - orilla) / 2 + e), round(de + 3 * e), round(orilla)] : [0, alto + round(9 * e)];
   }
   const aqui = $('montana').getBoundingClientRect(), x0 = aqui.left + x, y0 = aqui.top + y;
@@ -108,7 +148,8 @@ export function colocaLetrero(W, H, prado = null) {
     if (/\d/.test(precio)) dice.push(['moneda', round(m.left + m.width / 2 - x0), round(y0 - m.top - m.height / 2), round(m.width), getComputedStyle(z).fontFamily], ...renglones($('precio'), x0, y0));
   }
   const X = tablas.flatMap(([a, , w]) => [x + a - w / 2, x + a + w / 2]);
-  puesto = { clave, sitio: { x, y, caja: [min(...X), y - max(alto, farol[1]), max(...X), y], forma: { k: M.k * e, tablas, alto: farol.length > 2 ? alto - 6 : farol[1], farol, dice } } };
+  puesto = { clave, sitio: { x, y, caja: [min(...X), y - tope - 2, max(...X), y], forma: { k: M.k * e, tablas, alto: farol.length > 2 ? alto - 6 : farol[1], farol, dice } } };
+  arma(puesto.sitio, dos);
   pide = [W, H, prado];
   return puesto.sitio;
 }

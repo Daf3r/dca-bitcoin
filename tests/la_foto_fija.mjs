@@ -56,13 +56,14 @@ try {
     const donde = `${width}×${height} ${pestanas}`, q = await abre(url, { width, height, hora: 12, config: pestanas ? { pestanas } : {} });
     const v = await q.p.evaluate(() => {
       const caja = (/** @type {Element} */ e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, letrero = /** @type {HTMLElement} */ (document.getElementById('m-parada'));
-      return { letras: caja(letrero.children[0]), poste: caja(letrero.children[1]), plaza: caja(/** @type {Element} */ (document.getElementById('m-pueblo'))), saldo: caja(/** @type {Element} */ (document.getElementById('s-valor'))), anotar: caja(/** @type {Element} */ (document.getElementById('anotar'))), foto: caja(/** @type {Element} */ (document.querySelector('.ff-luz'))) };
+      return { letras: caja(letrero.children[0]), poste: caja(letrero), plaza: caja(/** @type {Element} */ (document.getElementById('m-pueblo'))), saldo: caja(/** @type {Element} */ (document.getElementById('s-valor'))), anotar: caja(/** @type {Element} */ (document.getElementById('anotar'))), foto: caja(/** @type {Element} */ (document.querySelector('.ff-luz'))), barra: caja(/** @type {Element} */ (document.getElementById('pestanas'))) };
     });
-    for (const [n, k] of /** @type {[string, number[]][]} */ ([['las letras', v.letras], ['el poste', v.poste], ['el botón de la plaza', v.plaza]])) assert.ok(k[2] === k[0] || k[0] >= 0 && k[2] <= width && k[1] > v.saldo[3] && k[3] <= height, `${donde}: ${n}, dentro de la escena (${k.map(Math.round)})`);
+    for (const [n, k] of /** @type {[string, number[]][]} */ ([['las letras', v.letras], ['la tabla', v.poste], ['el botón de la plaza', v.plaza]])) assert.ok(k[2] === k[0] || k[0] >= 0 && k[2] <= width && k[1] > v.saldo[3] && k[3] <= height, `${donde}: ${n}, dentro de la escena (${k.map(Math.round)})`);
     assert.ok(v.letras[3] <= v.anotar[1] + 1 || v.letras[0] >= v.anotar[2] || !pestanas, `${donde}: «Anotar» no tapa las letras`);
     // La cara del globero, en la foto de pie: de 72.2 a 78.2 % de ancho y de 79.6 a 82 % de alto.
     const [x0, y0, x1, y1] = v.foto, cara = [x0 + 0.722 * (x1 - x0), y0 + 0.796 * (y1 - y0), x0 + 0.782 * (x1 - x0), y0 + 0.82 * (y1 - y0)];
-    for (const k of [v.poste, v.letras]) assert.ok(k[2] <= cara[0] || k[0] >= cara[2] || k[3] <= cara[1] || k[1] >= cara[3], `${donde}: el letrero no le tapa la cara al globero (${k.map(Math.round)} y ${cara.map(Math.round)})`);
+    const seVe = !v.barra[2] || cara[3] <= v.barra[1]; // en un teléfono bajito la foto lo deja detrás de la barra, con letrero o sin él
+    if (seVe) for (const k of [v.poste, v.letras]) assert.ok(k[2] <= cara[0] || k[0] >= cara[2] || k[3] <= cara[1] || k[1] >= cara[3], `${donde}: el letrero no le tapa la cara al globero (${k.map(Math.round)} y ${cara.map(Math.round)})`);
     await q.cerrar();
   }
   // ── Una lectura que tarda: la foto está lista antes que el libro, y «Tú» sale igual (al llegar el resto nadie lo avisaba) ──

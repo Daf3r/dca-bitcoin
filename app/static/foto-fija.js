@@ -32,9 +32,9 @@ export function fotoFija(host, { techo }) {
     const W = host.clientWidth, H = host.clientHeight;
     cual = ANCHA.matches ? CAMINO.ancha : CAMINO.alta;
     const k = Math.max(W / cual.an, H / cual.al), w = cual.an * k, h = cual.al * k;
-    // La cima, justo debajo de los textos; y nunca se ve el borde de la foto, ni arriba ni abajo.
+    // La cima, justo debajo de los textos; y nunca se ve el borde de la foto, ni arriba ni abajo. En lo más angosto, algo más pegada: abajo, el letrero le tapaba la cara a un vecino. (698)
     const cima = (cual.puntos.bcima[1] / 1000) * h;
-    caja = [(W - w) / 2, Math.max(H - h, Math.min(0, techo() - cima)), w, h];
+    caja = [(W - w) / 2, Math.max(H - h, Math.min(0, techo() - cima) - (W < 360 ? 18 : 0)), w, h];
     const pos = `${caja[0].toFixed(1)}px ${caja[1].toFixed(1)}px`, talla = `${w.toFixed(1)}px ${h.toFixed(1)}px`;
     Object.assign(host.style, { backgroundPosition: pos, backgroundSize: talla });
     Object.assign(luz.style, { left: `${caja[0].toFixed(1)}px`, top: `${caja[1].toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
@@ -68,7 +68,7 @@ export function fotoFija(host, { techo }) {
     enPortada: true, suelto: true, plantaPoste() {},
     proyecta: (q) => { if (q !== 'tu' && q !== 'punto') return px(cual.puntos[q]); const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]); return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b]; },
     enAltitud: (q, dx = 0, dy = 0) => { const [x, y, k] = enMetro(metro(q)), [a, b] = px([x, y]); return [a + ancho(k) * dx, b - ancho(k) * dy]; },
-    // El globero, de la gorra a la barbilla, en la foto de pie: el letrero no le va encima (rotulos-3d.js: letreroAlPie).
+    // El globero, de la gorra a la barbilla, en la foto de pie: el letrero no le va encima (la_foto_fija.mjs lo mide).
     caja: (q) => { const c = q === 'osos' ? cual.osos[0] : q === 'globero' ? [722, 788, 782, 822] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
     cajasOsos: () => cual.osos.map((c) => [...px(c.slice(0, 2)), ...px(c.slice(2))]),
   };

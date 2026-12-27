@@ -19,7 +19,7 @@ STATIC = os.path.join(AQUI, '../app/static')
 MUNDO, DE, MIRA = os.environ['MUNDO'], os.path.abspath(sys.argv[1]), '--mira' in sys.argv
 SOLO = sys.argv[sys.argv.index('--solo') + 1].split(',') if '--solo' in sys.argv else None
 DEL_MUNDO, COPIA = os.path.join(STATIC, MUNDO), os.path.join(DE, 'app')
-GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.py', 'fechas'], ['porton.py'], ['laminas.py'], ['vivas.py'], ['medallas.py'], ['cerros.py'], ['letrero.py'], ['luna.py'], ['reloj.py'],
+GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.py', 'fechas'], ['porton.py'], ['laminas.py'], ['vivas.py'], ['medallas.py'], ['cerros.py'], ['letrero.py'], ['letrero-prado.py'], ['luna.py'], ['reloj.py'],
            ['farolitos.py'], ['bordes.py'], ['piezas.py'], ['stickers.py'], ['fija.py'], ['capas.py']]
 # Lo que es lo mismo en los dos mapas aunque al repetirlo caiga un punto más allá: un oso de la familia, el pino, el trencito o un farol, solos. Se queda la de siempre.
 IGUALES = re.compile(r"""(?x)^(oso-(saludan|duermen|celebra|confundido|duerme|lee|sella|cobija|invita|farolero|carga|mochila|llega)(-.*)?|farolero|sticker-(ya-voy|abrazo|ji-ji|perdon|feliz-navidad)

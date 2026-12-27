@@ -2296,6 +2296,15 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
   position:absolute; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:8px; background:none; box-shadow:none;
   color:#fff3dc; text-shadow:0 1px 2px #1b0d05cc, 0 0 5px #1b0d0580; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent;
 }
+/* (698) Donde no hay 3D, y mientras llega, el letrero son sus fotos: el pie, el poste, las tablas y el farolito, de una sola lámina (letrero.js: arma). Al llegar el valle queda debajo el suyo, en el mismo sitio. */
+#letrero { display:none; position:absolute; width:0; height:0; pointer-events:none; }
+#letrero i { position:absolute; background:url("/letrero-prado-dia.webp") no-repeat; }
+#letrero i[hidden] { display:none; }
+html[data-cielo="atardecer"] #letrero i { background-image:url("/letrero-prado-tarde.webp"); }
+html[data-cielo="noche"] #letrero i { background-image:url("/letrero-prado-noche.webp"); }
+html[data-cielo="noche"] #letrero::before { content:""; position:absolute; z-index:1; left:var(--fx); top:var(--fy); width:calc(var(--fr) * 2); height:calc(var(--fr) * 2); margin:calc(var(--fr) * -1) 0 0 calc(var(--fr) * -1); background:radial-gradient(circle closest-side, #ffb04a94, #ff9a3a33 52%, #ff9a3a00); }
+html[data-tresd] #letrero { opacity:0; }
+html[data-tv] #letrero { display:none !important; }
 #m-parada { gap:calc(var(--lt-n) * .5); }
 #m-parada[hidden], html[data-tv] #m-parada { display:none; }
 #m-parada span { display:grid; gap:1px; width:max-content; max-width:var(--lt-a); padding-top:.06em; text-align:center; pointer-events:none; }
@@ -2316,6 +2325,7 @@ html:not([data-tv]) .cotizacion[data-tabla] { flex-wrap:wrap; align-content:cent
   html:not([data-efectos="ninguno"]) #m-parada:hover::after { transform:translateX(3px) rotate(45deg); }
 }
 html:not([data-efectos="ninguno"]) :is(#m-parada, .cotizacion[data-tabla]) { transition:opacity .18s ease-out; }
+html:not([data-efectos="ninguno"]) #letrero { transition:opacity .35s ease-out; }
 :is(#m-parada, .cotizacion[data-tabla])[data-lejos] { opacity:0; pointer-events:none; }
 html[data-contraste="alto"] :is(#m-parada, .cotizacion[data-tabla]) :is(b, small, .cot-meta) { color:#fff; text-shadow:0 0 3px #000, 0 1px 3px #000, 0 0 8px #000; }
 .m-banderas { position: absolute; inset: 0; pointer-events: none; }
@@ -17584,7 +17594,7 @@ html #d-cuento button.cn-cerrar { position: absolute; right: 12px; top: 12px; z-
 /* 563 · Las pestañas son lugares: bajo la mini-cabecera asoma una franja de la escena con el sitio de cada pestaña. Ahí no va el velo que la
    funde al bajar, ni las cifras y los botones de la portada, que son de otra vista (vuelven al subir). */
 html[data-franja] .escena-velo, html[data-franja] .v3-rotulos > b { display: none; }
-html[data-franja] .escena > :is(button, .m-bandera, #m-pueblo, #m-parada, #m-fauna) { opacity: 0; pointer-events: none; }
+html[data-franja] .escena > :is(button, .m-bandera, #m-pueblo, #m-parada, #m-fauna, #letrero) { opacity: 0; pointer-events: none; }
 /* La página termina arriba como una hoja, con las esquinas redondas, y no con un corte recto sobre el paisaje. */
 html[data-franja] .escena::after { content: ""; position: absolute; inset: auto 0 -1px; z-index: 3; height: 18px; border-radius: 18px 18px 0 0; background: var(--fondo); pointer-events: none; }
 

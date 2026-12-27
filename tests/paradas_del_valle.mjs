@@ -186,14 +186,14 @@ async function senal(p) {
     const cruce=[...document.querySelectorAll('.cima,.saldo,.m-bandera,#m-etiquetas text,#m-osos .oso,#m-yo .oso-tu')]
       .find(el=>pisa(el.getBoundingClientRect()));
     if (cruce) return cruce.getAttribute('class');
-    if (r.width<44||r.height<44||r.left<0||r.right>innerWidth) return 'tamaño de la señal';
+    if (r.width<48||r.height<38||Number.parseFloat(getComputedStyle(e,'::before').height)<48||r.left<0||r.right>innerWidth) return 'tamaño de la señal';
     if (!e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))) return 'tapada';
     return null;
   });
   assert.equal(problema,null);
   assert.match(await b.getAttribute('aria-label'),/Molino del río/);
   // (520) El letrero del prado dice adónde y cuánto falta, y no abre ningún menú: lleva a la orilla.
-  if (await b.locator('b').isVisible()) assert.match(await b.innerText(),/^Molino\s+del río\s+faltan 94,393$/);
+  if (await b.locator('b').isVisible()) assert.match(await b.innerText(),/^Molino\s+del río\s+faltan 94,393 sats$/);
   assert.match(await b.getAttribute('aria-label'),/faltan 94,393 sats para llegar a 3,150,000 sats\. Próxima parada: ir a la orilla$/);
   await b.click();
   await p.waitForSelector('#d-orilla[open]');
