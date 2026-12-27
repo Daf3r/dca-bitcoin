@@ -40,6 +40,8 @@ if (process.env.CAIDA) {
       const v = await V.montar(l, { gl: w.sinTarjeta(l), caja: () => [1920, 1080], hora: 'dia', vista: 'plaza', t: 0, fijo: true, altitud: 0.6, doce: () => 39600 + t, dia: otroDia(f, 11) }), anda = (/** @type {number} */ n) => { for (let i = 0; i < n; i++, t += 0.1) v.cuadro({ t, dt: 0.1, ver: false, altitud: 0.6 }); };
       anda(20); v.ponDia({ ...otroDia(f, 11), turno: 'anuncio', deUna: true });
       for (let i = 0; i < 400 && !v.cabezaDe('La reina'); i++) { await new Promise((r) => setTimeout(r, 100)); anda(2); }
+      // Su archivo baja con el rato empezado y entran andando (el heraldo llega unos 7 s después que la reina y pasa por delante de ella). Aquí se mide a cada quien en su puesto: se cambia de rato, y al volver ya están colocados.
+      v.ponDia({ ...otroDia(f, 11), turno: 'vuelo', deUna: true }); anda(2);
       for (const vista of ['plaza', 'portada']) {
         v.ve(vista, 0);
         for (const [turno, quienes] of RATO) {
