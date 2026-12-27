@@ -10,7 +10,7 @@ await mkdir(dir, { recursive: true });
 /** Las formas que se retratan, con las medidas de app/static/letrero.js en grande: `k` píxeles por metro. La lámina se recorta con estos mismos números (letrero-prado.py). */
 const FORMAS = [
   { k: 56, alto: 262, tablas: [[0, 125, 420, 102], [-60, 228, 300, 80]], farol: [140, 200, 90], dice: [] }, // el del monitor: la parada, el precio y el farolito que cuelga
-  { k: 45, alto: 230, tablas: [[0, 144, 360, 132]], farol: [0, 230], dice: [] }, // el del teléfono, con el farolito encima
+  { k: 45, alto: 351, tablas: [[0, 265, 360, 132]], farol: [0, 351], dice: [] }, // el del teléfono, con el farolito encima
 ];
 const entrada = `import * as T from 'three';
 import { montar } from './montar.js';

@@ -30,6 +30,11 @@ export function poste(m, x) {
   for (const q of [-1, 1]) m.cil(0.03, 0.045, 0.34, CUERDA, { x: x + s * 0.08 + q * 0.09, y: 2.17, z: 0.42, rz: q * 0.35, n: 6 });
 }
 
+/** (697) La punta de un poste solo; con `solo`, la tapa de madera donde asienta su farolito, amarrada como lo demás. */
+export function cabeza(m, solo) {
+  if (solo) m.bloque(0.76, 0.3, 0.76, MADERA[1], { x: 0.001, y: 4.2, r: 0.06 }).bloque(0.8, 0.08, 0.8, CUERDA, { x: 0.001, y: 4.2, r: 0.03 });
+  return 4.35;
+}
 /** Un pedazo de cada techo: teja, pizarra, lámina, hoja y nieve. */
 export function remate(m, P) {
   const T = [['#2a7a58', '#338a66'], ['#4a5688', '#3d4874'], ['#d9a441', '#c8913a'], ['#6d5abb', '#5b4aa8'], ['#c9684a', '#b85a3e']], n = 30, w = (2 * P + 1) / n, X = (i) => (i - (n - 1) / 2) * w;

@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { brillo, halos } from './camino.js';
 import { mate } from './materiales.js';
-import { fija, HONDO, poste, TONO } from './piel-letrero.js';
+import { cabeza, fija, HONDO, poste, TONO } from './piel-letrero.js';
 import { Modelo } from './util.js';
 
 const { ceil, cos, max, min, PI, sin } = Math, VIDRIO = '#ffd98a', GRIS = ['#a7a49a', '#8e9096', '#b7b2a4'];
@@ -15,7 +15,7 @@ const CARA = 0.58, CENTRO = 0.42;
 function farolito(m, luz, x, y, z, cuelga) {
   const F = TONO.farol;
   m.en({ x, y, z }, () => {
-    m.cil(0.3, 0.34, 0.1, F, { y: 0.05, n: 8 }).cil(0.06, 0.4, 0.26, F, { y: 0.86, n: 8 }).esfera(0.07, F, { y: 1.02, n: 8 });
+    m.cil(0.34, 0.3, 0.1, F, { y: 0.05, n: 8 }).cil(0.42, 0.06, 0.26, F, { y: 0.86, n: 8 }).esfera(0.07, F, { y: 1.02, n: 8 });
     for (let i = 0; i < 4; i++) { const a = (i + 0.5) * (PI / 2); m.cil(0.03, 0.03, 0.66, F, { x: cos(a) * 0.27, y: 0.42, z: sin(a) * 0.27, n: 5 }); }
     if (cuelga !== undefined) m.cil(0.025, 0.025, 0.2, TONO.fierro, { y: 1.1, n: 6 });
   });
@@ -29,7 +29,7 @@ function alPie(m) {
   for (const [x, z, r, c] of [[-0.62, 0.3, 0.34, 0], [0.56, 0.42, 0.26, 1], [0.86, 0.12, 0.19, 2], [-0.94, 0.05, 0.2, 1]]) m.esfera(r, GRIS[c], { x, y: r * 0.3, z, sy: 0.7, n: 9 });
   for (let i = 0; i < 13; i++) {
     if (Math.abs(i - 6) < 2) continue; // delante del poste no crece
-    for (const q of [-0.3, 0, 0.32]) m.cil(0, 0.05, 0.42 - Math.abs(q) * 0.4, TONO.pasto[i % 3], { x: -1.3 + i * 0.22 + q * 0.3, y: 0.14, z: 0.4 + ((i * 7) % 4) * 0.09, rz: -q, n: 4 });
+    for (const q of [-0.3, 0, 0.32]) m.cil(0.05, 0, 0.42 - Math.abs(q) * 0.4, TONO.pasto[i % 3], { x: -1.3 + i * 0.22 + q * 0.3, y: 0.14, z: 0.4 + ((i * 7) % 4) * 0.09, rz: -q, n: 4 });
   }
   for (const [x, c] of [[-1.12, TONO.flor], [1.14, TONO.oro]]) m.cil(0.02, 0.025, 0.4, TONO.pasto[1], { x, y: 0.18, z: 0.5, n: 4 }).esfera(0.08, c, { x, y: 0.4, z: 0.5, n: 7 });
 }
@@ -71,10 +71,11 @@ function letras(tablas, dice, k, z, corre) {
  * [x, y, de dónde sale el hierro]; `k`, cuántos píxeles mide un metro de la piel
  */
 export function letreroPrado({ x, y, z }, s, mira, ojo, { k, tablas, alto, farol, dice }) {
-  const G = new T.Group(), O = new T.Group(), m = new Modelo(), luz = new Modelo(), e = s * k, aplana = cos(mira.x), [fx, fy, brazo] = farol.map((q) => q / k), fz = farol.length > 2 ? 0.36 : 0;
+  const G = new T.Group(), O = new T.Group(), m = new Modelo(), luz = new Modelo(), e = s * k, aplana = cos(mira.x), [fx, fy0, brazo] = farol.map((q) => q / k), fz = farol.length > 2 ? 0.36 : 0, estira = alto / k / 4.35;
   // Las letras van en la página: la cara de cada tabla se corre lo que su distancia al poste la mueve en la pantalla.
   const corre = (cx, cy) => [(CARA * (ojo.x / e + cx / k)) / (ojo.z / e), (CARA * (ojo.y / e + cy / k)) / (ojo.z / e)];
-  m.en({ sy: alto / k / 4.35 }, () => poste(m, 0.001));
+  let fy = fy0;
+  m.en({ sy: estira }, () => { poste(m, 0.001); const asiento = cabeza(m, brazo === undefined); if (brazo === undefined) fy = asiento * estira; }); // el farolito, sobre la punta del poste, que en cada mapa llega a otra altura
   for (const [cx, cy, w, h] of tablas) { const [dx, dy] = corre(cx, cy); m.en({ x: dx, y: dy, z: CENTRO }, () => fija(m, [cx / k || 0.001, w / k, cy / k, h / k])); }
   farolito(m, luz, fx, fy, fz, brazo);
   alPie(m);

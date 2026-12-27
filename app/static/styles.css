@@ -2310,21 +2310,25 @@ html[data-tv] #letrero { display:none !important; }
 #m-parada span { display:grid; gap:1px; width:max-content; max-width:var(--lt-a); padding-top:.06em; text-align:center; pointer-events:none; }
 #m-parada b { font:700 var(--lt-n)/1.1 var(--serif); text-wrap:balance; }
 #m-parada small { font:640 var(--lt-s)/1.15 var(--sans); font-variant-numeric:tabular-nums; color:#ffe2ab; white-space:nowrap; }
+@media (max-width:359px) { #m-parada span { gap:0; padding-top:0; } #m-parada b { line-height:1; } #m-parada small { line-height:1.08; } } /* con un nombre de dos renglones, la tabla no llega a los pies de la plaza */
 #m-parada::before { content:""; position:absolute; inset:50% 0 auto; height:max(100%, var(--toque)); transform:translateY(-50%); } /* la zona de toque, aunque la tabla sea más baja */
-@media (min-width:1100px) and (min-height:560px) {
-  #m-parada::after { content:""; flex:none; width:calc(var(--lt-n) * .4); height:calc(var(--lt-n) * .4); margin-right:calc(var(--lt-n) * .1); border:solid #ffd27a; border-width:2px 2px 0 0; transform:rotate(45deg); transition:transform .18s ease-out; }
+@media (min-width:1260px) and (min-height:560px) {
+  html[data-pestanas] #m-parada::after { content:""; flex:none; width:calc(var(--lt-n) * .4); height:calc(var(--lt-n) * .4); margin-right:calc(var(--lt-n) * .1); border:solid #ffd27a; border-width:2px 2px 0 0; transform:rotate(45deg); transition:transform .18s ease-out; }
 }
-html:not([data-tv]) .cotizacion[data-tabla] { flex-wrap:wrap; align-content:center; gap:0 calc(var(--lt-p) * .35); min-height:0; padding:0 calc(var(--lt-p) * .75); }
+html:not([data-tv]) .cotizacion[data-tabla] { display:grid; grid-template-columns:auto auto; place-content:center; gap:0 calc(var(--lt-p) * .35); min-height:0; padding:0 calc(var(--lt-p) * .75); }
 .cotizacion[data-tabla] .cot-k { display:none; }
 .cotizacion[data-tabla] .cot-moneda { --pz:calc(var(--lt-p) * 1.1); width:calc(var(--lt-p) * 1.1); height:calc(var(--lt-p) * 1.1); }
-.cotizacion[data-tabla] .cot-v { font:720 var(--lt-p)/1.1 var(--sans); }
-.cotizacion[data-tabla] .cot-meta { flex:0 0 100%; max-width:none; margin:0 0 4px; color:#ffe2ab; text-align:center; }
+.cotizacion[data-tabla] .cot-v { grid-column:2; justify-self:start; font:720 var(--lt-p)/1.1 var(--sans); }
+.cotizacion[data-tabla] .cot-meta { justify-self:center; max-width:var(--lt-m); margin:0 0 4px; color:#ffe2ab; line-height:1.15; text-align:center; }
+.cotizacion[data-tabla] .cot-v svg { color:#fff3dc; }
 #m-parada:focus-visible, .cotizacion[data-tabla] .cot-abrir:focus-visible { outline:3px solid #fff1c5; outline-offset:2px; box-shadow:0 0 0 6px #102932; }
 @media(hover:hover) {
   #m-parada:hover b, html:not([data-tv]) .cotizacion[data-tabla]:hover .cot-v { text-decoration:underline 2px #ffb95d; text-underline-offset:4px; }
   html:not([data-efectos="ninguno"]) #m-parada:hover::after { transform:translateX(3px) rotate(45deg); }
 }
 html:not([data-efectos="ninguno"]) :is(#m-parada, .cotizacion[data-tabla]) { transition:opacity .18s ease-out; }
+/* En el mundo remendado, a lo ancho, el precio de arriba cae sobre el otro mundo, que es de noche a toda hora. */
+@media (min-aspect-ratio:107/100) { html[data-mundo="remiendo"][data-tresd]:not([data-tv]) .cotizacion:not([data-tabla]) :is(.cot-k, .cot-v, .cot-meta) { color:#fff3dc; text-shadow:0 1px 2px #061126d9, 0 0 7px #061126b3; } }
 html:not([data-efectos="ninguno"]) #letrero { transition:opacity .35s ease-out; }
 :is(#m-parada, .cotizacion[data-tabla])[data-lejos] { opacity:0; pointer-events:none; }
 html[data-contraste="alto"] :is(#m-parada, .cotizacion[data-tabla]) :is(b, small, .cot-meta) { color:#fff; text-shadow:0 0 3px #000, 0 1px 3px #000, 0 0 8px #000; }

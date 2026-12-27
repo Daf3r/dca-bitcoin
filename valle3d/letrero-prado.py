@@ -12,12 +12,12 @@ APP = os.environ.get('FOTOS_A') or os.path.join(os.path.dirname(os.path.abspath(
 PIEZAS = {
     'parada': (0, [-216, 71, 216, 182], (0, 0)),
     'precio': (0, [-216, 185, 96, 273], (0, 115)),
-    'sola': (1, [-186, 75, 186, 216], (0, 207)),
+    'sola': (1, [-186, 196, 186, 337], (0, 207)),
     'pie': (0, [-92, -8, 92, 38], (0, 352)),
     'palo': (0, [-26, 42, 26, 60], (188, 352)),
     'remate': (0, [-26, 269, 26, 285], (188, 374)),
     'cuelga': (0, [95, 188, 171, 280], (316, 115)),
-    'encima': (1, [-24, 215, 24, 290], (376, 207)),
+    'encima': (1, [-24, 336, 24, 421], (376, 207)),
 }
 tam = [max(x + q[2] - q[0] for _, q, (x, _y) in PIEZAS.values()), max(y + q[3] - q[1] for _, q, (_x, y) in PIEZAS.values())]
 for luz in ('dia', 'tarde', 'noche'):
