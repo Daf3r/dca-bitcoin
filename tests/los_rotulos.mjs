@@ -34,7 +34,7 @@ const TALLAS = [[320, 640], [360, 640], [375, 667], [390, 844], [768, 1024], [84
 const JUSTAS = [null, 0.52, 0.56, 0.84, 1], ALTURAS = { 320: JUSTAS, 360: JUSTAS, 390: JUSTAS, 844: JUSTAS };
 const b = await chromium.launch();
 try {
-  for (const saldo of ['anio', 'mil']) {
+  for (const saldo of process.env.SALDO ? [process.env.SALDO] : ['anio', 'mil']) { // (692) con SALDO, uno solo: el remendado va en dos partes
     const s = await servidor(saldo);
     for (const [width, height] of TALLAS) {
       const { p, cerrar } = await pagina(b, s.url, { width, height, hora: 10, config: { tresd: '3d' } });
@@ -74,4 +74,4 @@ try {
   }
 } finally { await b.close(); }
 assert.deepEqual(malos, [], 'ningún rótulo pisa una cara');
-console.log(`Los rótulos: en ${TALLAS.length} tamaños y con dos saldos, ninguno pisa una cara (${CARAS.length} en la montaña, y las de la cumbre).`);
+console.log(`Los rótulos: en ${TALLAS.length} tamaños y ${process.env.SALDO ? 'con un saldo' : 'con dos saldos'}, ninguno pisa una cara (${CARAS.length} en la montaña, y las de la cumbre).`);
