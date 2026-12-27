@@ -30,8 +30,9 @@ const DIAS = {
   'pueblo lleno y lluvia': { hora: 'dia', dia: { hoy: '2027-06-10', turno: '', pueblo: lleno, tiempo: { lluvia: 1, gris: 1, charcos: 0.5 } } },
 };
 if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'agosto, pueblo lleno', 'las doce uvas, pueblo lleno', 'una meta, pueblo lleno'].includes(k)) delete DIAS[k];
-// (720) RATOS=comereal,sobremesa node peso-mundo.mjs reino: además, esos ratos de los diez, con su hora; los tres hermanos llegan en los suyos.
-for (const k of process.env.RATOS?.split(',') ?? []) DIAS[k] = { hora: /comal|velada|villancico|cenareal|misareal|docereal/.test(k) ? 'noche' : 'dia', dia: { hoy: '2027-01-07', turno: k, pueblo: lleno, hora: { comereal: 12.75, sobremesa: 13.95 }[k] ?? 10, hermanos: { f: '2027-01-07', ratos: [['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75]], circo: false, portal: false } } };
+// (720) RATOS=comereal,sobremesa,malabares+meta node peso-mundo.mjs reino: además, esos ratos de los diez, con su hora (con VIVO, solo esos); los tres hermanos llegan en los suyos. `+meta`, en plena fiesta.
+if (VIVO && process.env.RATOS) for (const k of Object.keys(DIAS)) delete DIAS[k];
+for (const [n, k, meta] of (process.env.RATOS?.split(',') ?? []).map((x) => [x, ...x.split('+')])) DIAS[n] = { hora: /comal|velada|villancico|cenareal|misareal|docereal/.test(k) ? 'noche' : 'dia', dia: { hoy: '2027-01-07', turno: k, ...(meta && { meta: 'campamento' }), pueblo: lleno, hora: { comereal: 12.75, sobremesa: 13.95 }[k] ?? 10, hermanos: { f: '2027-01-07', ratos: [['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75]], circo: false, portal: false } } };
 if (process.env.DIA) for (const k of Object.keys(DIAS)) if (!process.env.DIA.split(',').some((q) => k.includes(q))) delete DIAS[k];
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};

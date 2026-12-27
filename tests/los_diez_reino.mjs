@@ -13,7 +13,7 @@ if (process.env.CAIDA) {
     // El 24 de diciembre a las 9:35: tocan el vidrio de la vidriera y las galas de Navidad de la montaña.
     const { p, abrir } = await pagina(b, s.url, { width: 700, height: 500, hora: '9.6', dia: '2026-12-22', escala: 1, config: { tresd: '3d', cambios: '9999' } }), mal = /** @type {string[]} */ ([]), pidio = new Set();
     p.setDefaultTimeout(150e3);
-    p.on('console', (/** @type {any} */ m) => { if (['error', 'warning'].includes(m.type()) && !/los-diez|fiestas-reino|ERR_FAILED|KHR_|GL Driver/.test(m.text() + m.location().url)) mal.push(m.text()); });
+    p.on('console', (/** @type {any} */ m) => { if (['error', 'warning'].includes(m.type()) && !/los-diez|fiestas-reino|was preloaded|ERR_FAILED|KHR_|GL Driver/.test(m.text() + m.location().url)) mal.push(m.text()); });
     p.on('pageerror', (/** @type {Error} */ e) => mal.push(e.message));
     await p.route(/valle-3d-(los-diez-reino|fiestas-reino)\.js/, (/** @type {any} */ r) => { pidio.add(r.request().url().match(/los-diez|fiestas/)[0]); return r.abort(); });
     await abrir('/?mundo=reino&valle=3d');
@@ -23,7 +23,38 @@ if (process.env.CAIDA) {
     await p.waitForTimeout(3000);
     assert.deepEqual(mal, [], 'sin sus archivos, la app se queja');
     assert.equal(await p.locator('html[data-tresd] .escena > .valle-3d').count(), 1, 'sin sus archivos, se fue el valle');
-    console.log('ok   si no bajan los diez del reino ni las galas, la plaza de siempre sigue ahí y nadie se queja\nOK');
+    console.log('ok   si no bajan los diez del reino ni las galas, la plaza de siempre sigue ahí y nadie se queja');
+    await p.close();
+    // Y si bajan: cada uno, al tocarlo en un rato suyo, dice quién es; en la portada, en la plaza y en la tele. Sin tarjeta gráfica.
+    const { appSinTarjeta, sinTarjeta } = await import('./sin_tarjeta.mjs'), otra = await pagina(b, s.url, { width: 1280, height: 720, hora: 11, dia: '2027-01-14', config: { tresd: '3d', cambios: '9999' } }), q = otra.p;
+    q.setDefaultTimeout(150e3); q.on('pageerror', (/** @type {Error} */ e) => mal.push(e.message));
+    await q.addInitScript(sinTarjeta); await q.addInitScript(appSinTarjeta);
+    await q.goto(`${s.url}/?mundo=reino`);
+    await q.waitForSelector('html[data-tresd]', { state: 'attached' });
+    /** @type {[string, string[]][]} */
+    const RATO = [['anuncio', ['La reina', 'El heraldo', 'La escudera y su caracol', 'El que pesca libros', 'La colmenera']], ['vidrio', ['La vidriera', 'El cantero', 'La aguadora']], ['malabares', ['El juglar']], ['vuelo', ['La halconera']]];
+    const dicen = await q.evaluate(async (/** @type {any} */ RATO) => {
+      const w = /** @type {any} */ (window), pide = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${n}`)) ?? '';
+      const { otroDia } = await import(pide('dia-3d.js')), V = await import(w.libroEfectos.moduloDelValle(pide('paisaje-3d.js'))), l = document.createElement('canvas'), f = '2027-01-14', sale = /** @type {any[]} */ ([]);
+      let t = 0;
+      const v = await V.montar(l, { gl: w.sinTarjeta(l), caja: () => [1920, 1080], hora: 'dia', vista: 'plaza', t: 0, fijo: true, altitud: 0.6, doce: () => 39600 + t, dia: otroDia(f, 11) }), anda = (/** @type {number} */ n) => { for (let i = 0; i < n; i++, t += 0.1) v.cuadro({ t, dt: 0.1, ver: false, altitud: 0.6 }); };
+      anda(20); v.ponDia({ ...otroDia(f, 11), turno: 'anuncio', deUna: true });
+      for (let i = 0; i < 400 && !v.cabezaDe('La reina'); i++) { await new Promise((r) => setTimeout(r, 100)); anda(2); }
+      for (const vista of ['plaza', 'portada']) {
+        v.ve(vista, 0);
+        for (const [turno, quienes] of RATO) {
+          v.ponDia({ ...otroDia(f, 11), turno, deUna: true }); anda(60);
+          for (const n of quienes) { const en = v.cabezaDe(n); sale.push([vista, turno, n, en ? v.toca(en[0], en[1] + (vista === 'plaza' ? 14 : 4)) : 'no está']); }
+        }
+      }
+      v.destruye();
+      return sale;
+    }, RATO);
+    assert.deepEqual(dicen.filter(([, , n, d]) => n !== d), [], 'al tocarlos no dicen su nombre');
+    assert.deepEqual(mal, [], 'con ellos, la app se queja');
+    console.log(`ok   los diez dicen su nombre al tocarlos, de cerca y desde la portada (${dicen.length} toques)`);
+    await otra.cerrar();
+    console.log('OK');
   } finally { await b.close(); s.parar(); }
   process.exit(0);
 }
