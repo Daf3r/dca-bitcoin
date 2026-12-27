@@ -25,7 +25,7 @@ export function conTuDe(base, { id, Nombre, texto }) {
   const juntos = modulo('tu-comun.js', comun).replace('\nreturn {', () => `\nconst TU_REC = (() => {\n${rec}\nreturn { leeRecuerdos, ponRecuerdos, PROPIO, COLOR };\n})(), { ponRecuerdos } = TU_REC;\nreturn { TU_REC, mezcla, paso, tope,`);
   const mapa = `const TU_M = { './util.js': { mezcla, paso, tabla, tope } };\n${modulo('tu-motor.js', git('tu-motor.js'))}${juntos}TU_M['./tu-recuerdos.js'] = TU_M['./tu-comun.js'].TU_REC;\n${modulo(`tu-${id}.js`, texto)}
 export const { conCapote } = TU_M['./tu-comun.js'], { alLlegar, COMPRA } = TU_M['./tu-motor.js'], luzTu = TU_M['./tu-${id}.js'].luz${Nombre}, posaTu = TU_M['./tu-${id}.js'].POSA_${G};
-const trajeTu = TU_M['./tu-${id}.js'].tu${Nombre}, hazTu = (q) => { const [, quien, resto, como] = /^(tu|caminante)(?:-(.*?))?(-suelta|-echado)?$/.exec(q); return (m) => TU_M['./tu-comun.js'].visteTu(m, COSE, trajeTu(COSE), quien === 'tu', { suelta: Boolean(como), echado: como === '-echado', recuerdos: TU_M['./tu-recuerdos.js'].leeRecuerdos(resto) }); };
+const trajeTu = TU_M['./tu-${id}.js'].tu${Nombre}, hazTu = (q) => { const [, quien, resto, como] = /^(tu|caminante)(?:-(?!(?:suelta|echado)$)(.*?))?(-suelta|-echado)?$/.exec(q); return (m) => TU_M['./tu-comun.js'].visteTu(m, COSE, trajeTu(COSE), quien === 'tu', { suelta: Boolean(como), echado: como === '-echado', recuerdos: TU_M['./tu-recuerdos.js'].leeRecuerdos(resto) }); };
 const deCamino = (q) => (/^(tu|caminante)(-|$)/.test(q) ? hazTu(q) : null);
 PRENDAS.capote = (m, _baja, [cayo] = [1]) => TU_M['./tu-comun.js'].capote(m, COSE, trajeTu(COSE).capote, cayo);
 `;

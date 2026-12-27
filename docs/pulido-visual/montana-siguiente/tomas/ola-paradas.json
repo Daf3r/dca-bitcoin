@@ -1,0 +1,898 @@
+[
+{
+"nombre": "o-p-camarote-dia",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "camarote",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-camarote-tel-dia",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "camarote",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-camarote-noche",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "camarote",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-camarote-tel-noche",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "camarote",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-brocha-dia",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "brocha",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-brocha-tel-dia",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "brocha",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-brocha-noche",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "brocha",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-brocha-tel-noche",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "brocha",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-velero-dia",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "velero",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-velero-tel-dia",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "velero",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-velero-noche",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "velero",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-velero-tel-noche",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "velero",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-foca-dia",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "foca",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-foca-tel-dia",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "foca",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-foca-noche",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "foca",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-foca-tel-noche",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "foca",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-tempano-dia",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "tempano",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-tempano-tel-dia",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "tempano",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-tempano-noche",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "tempano",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-tempano-tel-noche",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "tempano",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-carambano-dia",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "carambano",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-carambano-tel-dia",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "carambano",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-carambano-noche",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "carambano",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+9,
+40
+],
+"o": [
+0,
+3.6,
+1.5
+],
+"fov": 19
+}
+},
+{
+"nombre": "o-p-carambano-tel-noche",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "carambano",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+12,
+40
+],
+"o": [
+0,
+3.9,
+1
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-ballena-dia",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "ballena",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+11,
+60
+],
+"o": [
+0,
+7.2,
+-2
+],
+"fov": 21
+}
+},
+{
+"nombre": "o-p-ballena-tel-dia",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "ballena",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+13,
+56
+],
+"o": [
+0,
+7.4,
+-2
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-ballena-noche",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "ballena",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+11,
+60
+],
+"o": [
+0,
+7.2,
+-2
+],
+"fov": 21
+}
+},
+{
+"nombre": "o-p-ballena-tel-noche",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "ballena",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+13,
+56
+],
+"o": [
+0,
+7.4,
+-2
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-botadura-dia",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "botadura",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+11,
+60
+],
+"o": [
+0,
+7.2,
+-2
+],
+"fov": 21
+}
+},
+{
+"nombre": "o-p-botadura-tel-dia",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "botadura",
+"cerca": 0.5,
+"horas": [
+"dia"
+],
+"p": [
+0,
+13,
+56
+],
+"o": [
+0,
+7.4,
+-2
+],
+"fov": 46
+}
+},
+{
+"nombre": "o-p-botadura-noche",
+"an": 1920,
+"al": 980,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "botadura",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+11,
+60
+],
+"o": [
+0,
+7.2,
+-2
+],
+"fov": 21
+}
+},
+{
+"nombre": "o-p-botadura-tel-noche",
+"an": 780,
+"al": 1688,
+"dia": {
+"hoy": "2026-07-01"
+},
+"foto": {
+"t": 9.0,
+"altitud": 0.55,
+"lugar": "botadura",
+"cerca": 0.5,
+"horas": [
+"noche"
+],
+"p": [
+0,
+13,
+56
+],
+"o": [
+0,
+7.4,
+-2
+],
+"fov": 46
+}
+}
+]
