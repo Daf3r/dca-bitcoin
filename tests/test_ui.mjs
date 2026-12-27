@@ -11689,15 +11689,15 @@ try {
       await usarSVG();
       eq(await p.locator('#montana .monte').isVisible(), true, 'el SVG recupera la montaña al reducir los efectos');
       eq(await geometria(), original, 'el respaldo mantiene la geometría de la misma cuenta');
-      // El precio puede llegar después del primer dibujo y desplazar el
-      // límite inferior del saldo exactamente 4 px en un teléfono de 390.
+      // Lo de arriba puede crecer después del primer dibujo. Con la portada despejada (695) sobra cielo encima de la cumbre: el sendero se
+      // mueve cuando el saldo pasa de ese margen.
       const margenSaldo = await p.locator('.saldo').evaluate((el) => {
         const anterior = el.style.paddingBottom;
-        el.style.paddingBottom = `${parseFloat(getComputedStyle(el).paddingBottom) + 4}px`;
+        el.style.paddingBottom = `${parseFloat(getComputedStyle(el).paddingBottom) + 90}px`;
         return anterior;
       });
       await p.waitForFunction((d) => document.querySelector('#m-sendero').getAttribute('d') !== d, original[1]);
-      ok((await geometria())[1] !== original[1], 'el sendero se recoloca cuando el saldo crece cuatro píxeles');
+      ok((await geometria())[1] !== original[1], 'el sendero se recoloca cuando el saldo crece');
       await p.locator('.saldo').evaluate((el, valor) => { el.style.paddingBottom = valor; }, margenSaldo);
       await p.waitForFunction((d) => document.querySelector('#m-sendero').getAttribute('d') === d, original[1]);
       eq(await geometria(), original, 'al recuperar la altura original del saldo, el valle vuelve al mismo punto');

@@ -13,6 +13,12 @@ El fallo de la tele [710](710-la-tele-de-mas-lejos.md), la bandera cortada arrib
 ## El precio sobre el planeta
 En el remendado, a lo ancho, el precio de arriba a la derecha cae sobre el otro mundo, que es oscuro a toda hora. Ahí va con letra clara también de día. En el monitor no pasa: el precio está en el letrero.
 
+## Los avisos no tapan el letrero
+Los avisos del monitor salen abajo a la derecha, justo donde ahora está el letrero (`avisar.js: situarAviso`).
+
+- **El saludo del día** («Noche de Leónidas») sale en el cielo, a la derecha, en dos renglones como mucho para no llegar a la bandera. Donde no hay letrero debajo sigue colgando del borde del paisaje, como dice el [434](434-pulido-del-monitor.md).
+- **Un aviso del libro** («Compra guardada») sube por encima de las dos tablas. Se decide al llegar, no al desplazar la página: así no brinca.
+
 ## En movimiento
 - Las letras y la madera se mecen juntas: en un minuto de vaivén, que llega a 10 px a 1920, la esquina que más se despega se separa 1 px; en el teléfono, 0.3.
 - Al ir a la orilla y al volver, la tabla no se queda vacía en ningún cuadro.
@@ -21,6 +27,8 @@ En el remendado, a lo ancho, el precio de arriba a la derecha cae sobre el otro 
 - `tests/portada_despejada.mjs`: qué se lee arriba y qué no, el cambio desde ayer, el total de compras, el saludo, los números de las banderas y los dos fallos corregidos.
 - `tests/letrero.mjs`: con el nombre más largo y en diez pantallas, las letras y la cifra caben en su tabla, el letrero no se cruza con la barra, «Anotar», la plaza ni el botón del animal, y su zona de toque llega a 48 px.
 - `tests/animales_sueltos.mjs`: los animales del teléfono, en su sitio nuevo.
+- `tests/diecinueve_pulido.mjs`: de 1100 a 2560 px, ni el saludo del día ni un aviso tapan el letrero.
+- `tests/test_ui.mjs`: con el tabulador se llega a la parada antes que al pueblo y al animal, que quedan más abajo.
 
 ## Lo que no se pudo probar aquí
 Un iPhone y un monitor con tarjeta gráfica. Hay que mirar en el teléfono que se lea la tabla con sol y que el dedo no toque «Movimientos» al ir por el letrero.

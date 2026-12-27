@@ -1592,6 +1592,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] 
   .anotar { position: sticky; top: 16px; left: auto; bottom: auto; translate: none; justify-self: start; z-index: 2; }
   .aviso { left: auto; right: 32px; transform: none; bottom: var(--aviso-abajo, 32px); } /* (69) `--aviso-abajo`: por encima de la barra si está abajo (avisar.js) */
   #aviso[data-efemeride] { position: absolute; top: var(--aviso-arriba, 32px); bottom: auto; } /* 434 · en el borde del paisaje */
+  #aviso[data-en-cielo] { max-width: 330px; } /* (699) en dos renglones, para no llegar a la bandera de la cumbre */
 }
 
 /* ------------------------------------------------------------ celebración en la montaña */
