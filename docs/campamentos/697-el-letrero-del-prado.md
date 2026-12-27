@@ -5,6 +5,8 @@ No es el de la [tele](680-la-tele-despejada.md): aquel tiene tejado y se turna; 
 
 ![El letrero en los tres mapas, de día y de noche](../pulido-visual/697/mapas.webp)
 
+![En el teléfono, de pie y acostado](../pulido-visual/697/telefono.webp)
+
 ## Dónde va en cada pantalla
 
 | Pantalla | Tablas | Dónde |

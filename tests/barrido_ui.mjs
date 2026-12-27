@@ -79,8 +79,10 @@ const medir = () => {
     // (697) Una tabla más baja que su zona de toque la alarga con un `::before`, como el letrero del prado: se mide lo que de verdad recibe el dedo, arriba y abajo.
     const z = getComputedStyle(el, '::before'), alto = z.content !== 'none' && z.position === 'absolute' ? parseFloat(z.height) : 0;
     if (r.height < 47.5 && r.width >= 47.5 && alto >= 47.5) {
-      const x = r.left + r.width / 2, y = r.top + r.height / 2, llega = (d) => { const q = document.elementFromPoint(x, y + d); return !q || el.contains(q) || document.querySelector('dialog[open]'); }; // con una hoja abierta, lo de debajo no recibe toques
-      if (llega(-23) && llega(23)) continue;
+      const x = r.left + r.width / 2, y = r.top + r.height / 2, llega = (d) => { const q = document.elementFromPoint(x, y + d); return !q || el.contains(q); };
+      // Cargando, con una hoja abierta o al pasar de una pestaña a otra no recibe toques: ahí vale la zona declarada.
+      const quieto = el.closest('[inert]') || document.querySelector('dialog[open]') || getComputedStyle(el).pointerEvents === 'none';
+      if (quieto || (llega(-23) && llega(23))) continue;
     }
     if (Math.min(r.width, r.height) < 47.5) out.toque.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''} ${Math.round(r.width)}×${Math.round(r.height)}`);
   }

@@ -5,6 +5,7 @@ Qué se miró del lote de la portada, del [695](695-la-portada-despejada.md) al 
 ## Pantallas y ajustes
 - Los tres mapas, de día y de noche, a 320 × 568, 320 × 640, 360 × 640, 375 × 667, 390 × 844, 768 × 1024, 844 × 390, 1024 × 768, 1100 × 700, 1280 × 720, 1366 × 768, 1440 × 800, 1920 × 925 y 2560.
 - Tema oscuro, letra grande, alto contraste, los tres niveles de efectos, sin 3D y «Todo junto».
+- Las capturas de esos ajustes, en [ajustes.webp](../pulido-visual/697/ajustes.webp).
 - Un libro vacío, uno sin precio, uno de más de 400 BTC y la voz de quien solo mira.
 
 ## Sobre la cumbre queda cielo

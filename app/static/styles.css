@@ -10533,7 +10533,14 @@ html[data-contraste="alto"] :is(#t-ruta,#t-recibo) { border-color: currentColor;
 @media (max-width:699px) {
   #t-compras { --medida-insignia:34px; }
   .compras > .sec-cab { column-gap:8px; margin-bottom:8px; }
+  /* (696) En el teléfono no caben en un renglón el título, el total y «Mes»: el total va debajo del título. */
+  .compras > .sec-cab:has(.l-cuantas:not([hidden])) {
+    display:grid; grid-template-columns:auto 1fr; row-gap:0; margin-bottom:6px;
+    & .l-cuantas { grid-area:2 / 1; margin:-5px 0 0 42px; font-size:.8125rem; line-height:1.2; }
+    & .csv { grid-area:1 / 2 / span 2; justify-self:end; }
+  }
 }
+@media (max-width:379px) { html[data-letra] .compras > .sec-cab:has(.l-cuantas:not([hidden])) { display:flex; } }
 @container movimientos (max-width:42rem) {
   #lista .mes-cab summary { padding:7px 76px 7px 25px; display:grid; justify-content:start; row-gap:2px; min-height:60px; }
   #lista .mes-cab h3 small { line-height:1.2; }
