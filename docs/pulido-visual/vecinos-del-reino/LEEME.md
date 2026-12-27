@@ -68,7 +68,7 @@ Jueves y Viernes Santo, y 1 y 2 de noviembre, queda lo de siempre. También el �
 | Archivo | Qué enseña |
 |---|---|
 | `el-dia.webp` | Los 16 ratos del día en la plaza, con su hora |
-| `meta.webp` | **La fiesta de una meta**, en tira: de día, de noche, en diciembre y en el teléfono |
+| `meta.webp` | **La fiesta de una meta**, en dos tiras de principio a fin, de día y de noche. Y una foto del almuerzo, la siesta, diciembre y el teléfono |
 | `navidad.webp` | Los cuatro de diciembre |
 | `gestos.webp` | El gesto de cada quien, en siete cuadros. Salen con lo de diciembre puesto |
 | `seis-lados.webp` | Los diez, el caracol solo y el halcón, por seis lados |
@@ -83,7 +83,7 @@ En las láminas de la plaza, el reloj de la torre marca la hora fija de cada luz
 
 ## Lo que falla
 
-1. **Quedan pasos justos.** De los 83 cambios de un año corriente, 80 pasan a 0.4 m o más y tres se quedan en 0.30 o 0.32: el cantero con la vidriera en Nochebuena, y el cantero junto a la banca de la izquierda al salir del mercado. En las fechas sueltas quedan más: 24 de 166 pasan por debajo de 0.4 m. El más justo, 0.08: la reina y el músico cuando se va la luz.
+1. **Quedan pasos justos.** De los 83 cambios de un año corriente, 80 pasan a 0.4 m o más y tres se quedan en 0.30 o 0.32: el cantero con la vidriera en Nochebuena, y el cantero junto a la banca de la izquierda al salir del mercado. En las fechas sueltas quedan más: 24 de 166 pasan por debajo de 0.4 m. El más justo, 0.08: la reina y el músico cuando se va la luz. La lista completa, en la ficha.
 2. **En la fiesta, al irse o al llegar, alguno pasa a un par de centímetros de otro**: la halconera y el músico de noche, la reina y la panadera en la ronda de mediodía. No se atraviesan. De noche, el cartero y el músico arrancan pegados: es su ronda de hoy, sin fiesta. Y mientras llegan, alguno pasa un momento por delante de otro: a los 6 segundos, de noche, el juglar cruza delante del músico (se ve en `meta.webp`).
 3. **La fiesta es la de siempre en algunos casos**: en diciembre si la plaza tenía una escena de siempre, en las escenas con el camino lleno y si los diez aún no han bajado. Con una meta intermedia (6 segundos) nadie llega: celebran los que están.
 4. **El tablado se llena.** Con ocho o nueve osos, los más grandes quedan hombro con hombro en la feria y en la fiesta.

@@ -83,7 +83,7 @@ Lo que se mira en la app: `meta.webp`. En `G.meta`, el reino pone su propia fies
 
 | Cuándo | Quién la hace |
 |---|---|
-| En los ratos del reino | Los que ya están, y llegan los que falten del heraldo, la reina, el juglar, la halconera y la ronda. Nueve al final, con dos o tres de siempre |
+| En los ratos del reino | Los que ya están, y llegan los que falten del heraldo, la reina, el juglar, la halconera y la ronda. Nueve al final, con dos o tres de siempre. Los tres hermanos, si están en la plaza, se quedan aparte de esa cuenta |
 | De noche y en otras 21 escenas de siempre (`OTRAS`) | Los seis del reino, con dos o tres de los que estaban |
 | Meta intermedia (6 s) | Los que están: no da tiempo de llegar |
 | Diciembre, en los ratos del reino | Igual, pero entran por la iglesia. No vienen todos: al almuerzo faltan la halconera y la ronda; a la siesta, la ronda |
@@ -104,8 +104,8 @@ Los diez se bajan ahora a cualquier hora (`losEspera`). Antes no se pedían de 2
 **El tope de 168 KB no se sube** (decidido el 27 de diciembre de 2026): lo que haga falta en el arranque va al archivo aparte.
 De los diez ya no hay qué sacar: en la portada quedan una línea, los reemplazos del director y la lista de lo que el valle presta al archivo aparte, que se escribe sola. Con el `main` de hoy se pasan por 1.1 KB.
 
-**Lo que se saca: las galas de las fiestas.** `fuente/reino/engalana.js` libera **hasta 7.3 KB** (menos lo poco que pese quien las pida) y solo hace falta en las seis fiestas grandes. El mundo remendado ya lo hace: `remiendo/engalana.js` se queda en la portada y pide `fiestas-remiendo.js` con el valle pintado. En el reino sería `fiestas-reino.js`.
-Si no alcanza el tiempo, la cueva (`cueva-obra.js`) libera 3.1 KB, pero nadie la baja aparte todavía.
+**Lo que se saca: las galas de las fiestas.** Aceptado el 27 de diciembre; lo hace el lote. `fuente/reino/engalana.js` libera **hasta 7.3 KB** (menos lo poco que pese quien las pida) y solo hace falta en las seis fiestas grandes. El mundo remendado ya lo hace: `remiendo/engalana.js` se queda en la portada y pide `fiestas-remiendo.js` con el valle pintado. En el reino sería `fiestas-reino.js`.
+Si hiciera falta más, la cueva (`cueva-obra.js`) libera 3.1 KB, pero nadie la baja aparte todavía.
 
 **Lo que se dibuja, como corre en la app** (`VIVO=1`, el peor cuadro de cada día; topes, 320 llamadas y 3.6 M de triángulos):
 
@@ -126,7 +126,7 @@ Si no alcanza el tiempo, la cueva (`cueva-obra.js`) libera 3.1 KB, pero nadie la
 En la fiesta, el peor cuadro es el de quienes acaban de llegar, antes de que se aligeren; después baja: en el teléfono, a unas 180 llamadas y 1.55 M; en la computadora, a unas 198 y 2.27 M.
 
 **El reino en Nochebuena no pasa de 3.6 M en el teléfono.** Los 3.89 M de antes salieron con todo el detalle puesto, que la app no usa ahí. Los diez casi no lo mueven.
-El almuerzo y la siesta con los tres hermanos no se midieron así; con todo el detalle puesto, la siesta da 235 llamadas y 3.09 M a 1280 × 720.
+El almuerzo y la siesta con los tres hermanos no se midieron así, tampoco con la fiesta de una meta, que es cuando más gente hay (doce); con todo el detalle puesto, la siesta da 235 llamadas y 3.09 M a 1280 × 720.
 
 ## Lo que se midió
 
@@ -139,11 +139,52 @@ El almuerzo y la siesta con los tres hermanos no se midieron así; con todo el d
 | Con los tres hermanos, con el reloj corriendo (`hermanos.mjs --roces`), de 11:19 a 15:01 | Ninguno de los diez los roza, tampoco al llegar ni al irse. La abuela sí roza al chiquitín a las 13:31, igual que hoy sin los diez |
 | Encima del `main` de hoy (`3476c4c0`), en una copia aparte | Compila. Las caras y los pasos dan lo mismo que en mi base (`e7a47f2e`) |
 | Aire al pasar, en los 83 cambios de un año corriente | 80 pasan a 0.4 m o más; los otros tres, a 0.30 y 0.32 |
-| Aire al pasar, en los 166 cambios de fechas sueltas | 142 pasan a 0.4 m o más. Los más justos: del fresco al apagón (0.08 m), del reparto al villancico (0.12, con el quiosco) y del mercado a la ronda en diciembre (0.19, detrás del árbol) |
+| Aire al pasar, en los 166 cambios de fechas sueltas | 142 pasan a 0.4 m o más. La lista, abajo |
 | Los mismos 83, empezando en otros dos segundos y en junio de 2027 y abril de 2028 (los oseznos crecen) | Ninguno por debajo de 0.15 m, salvo uno: en 2028, la colmenera y la osezna a 0.12 al ir del comal al fresco |
-| La fiesta de una meta: los 20 ratos y las 22 escenas de siempre, con 6, 12 y 24 s, en diciembre y después | Nunca más de nueve osos al final, y todos llegan a tiempo |
+| La fiesta de una meta: los 20 ratos y las 22 escenas de siempre, con 6, 12 y 24 s, en diciembre y después | Nunca más de nueve osos al final (y los tres hermanos, si están en la plaza), y todos llegan a tiempo |
 | Las caras en la fiesta: los 16 ratos del día, el villancico, la noche y el café | Ninguna tapada |
 | El cuello de la reina (`laminas.mjs roza`) | No toca cabeza, orejas ni corona en once posturas |
+
+## Para el lote: los pasos que quedan justos
+
+Ninguno se atraviesa. Son los que pasan por debajo de 0.4 m, de mano a mano o de lo que llevan, y no de cuerpo a cuerpo. No hace falta otra ronda: se anotan para que nadie los tome por nuevos.
+
+**En un año corriente (3 de 83):**
+
+| Cambio | Quiénes | Aire |
+|---|---|---|
+| La misa del gallo → las doce (`misareal` → `docereal`) | Cantero y vidriera | 0.30 m |
+| El mercado → la ronda de mediodía (`feria` → `guardia`, dos: con los hermanos arriba y sin ellos) | Cantero y el estorbo de la esquina izquierda (−52.2, 112.6) | 0.32 m |
+
+**En fechas sueltas (24 de 166):**
+
+| Cambio | Quiénes | Aire |
+|---|---|---|
+| El fresco → el apagón (`velada` → `apagon`) | Reina y músico | 0.08 m |
+| El reparto de la cosecha → villancicos (`reparte` → `villancico`) | Vidriera y el quiosco | 0.12 m |
+| El mercado → la ronda, en diciembre (`feria` → `guardia`, dos) | Juglar y vidriera, detrás del árbol | 0.19 m |
+| El primer bloque → la ronda, con el portal puesto (`genesis` → `guardia`) | Cantero y el portal | 0.20 m |
+| Las pelotas → villancicos (`malabares` → `villancico`) | Reina y vidriera | 0.23 m |
+| La siesta de los hermanos → el Día del Padre (`sobremesa` → `padre`) | Heraldo y cartero | 0.26 m |
+| La pizarra → villancicos (`pizarra` → `villancico`) | Vidriera y el quiosco | 0.27 m |
+| La siesta de los hermanos → el ensayo del circo (`sobremesa` → `ensayo`) | Heraldo y cartero | 0.30 m |
+| Las compras → la ronda, en diciembre (`compras` → `guardia`) | Cantero y la esquina izquierda | 0.33 m |
+| El domingo → la ronda, en diciembre (`domingo` → `guardia`) | Reina y la esquina izquierda | 0.33 m |
+| El domingo → la laguna de Pascua (`domingo` → `gloria`) | Halconera y panadera | 0.35 m |
+| La siesta de los hermanos → Flores y Palmas (`sobremesa` → `palmas`) | Heraldo y cartero | 0.35 m |
+| El telescopio → el fresco (`telescopio` → `velada`) | Vidriera y osezna | 0.35 m |
+| La siesta de los hermanos → la playa (`sobremesa` → `playa`) | Halconera y músico | 0.36 m |
+| La siesta del caracol → el sombrerero (`siestareal` → `sombreros`) | Halconera y osezna | 0.36 m |
+| La siesta de los hermanos → el concurso de piscuchas (`sobremesa` → `concurso`) | Colmenera y osezno | 0.37 m |
+| El aniversario → la ronda (`aniversario` → `guardia`) | La escudera con su caracol y la fuente | 0.37 m |
+| Se abren las puertas → el aniversario (`abrepuertas` → `aniversario`) | Halconera y el portal | 0.38 m |
+| Las mañanitas → la ronda (`mananitas` → `guardia`) | La escudera con su caracol y la banca izquierda | 0.38 m |
+| El vidrio → el mural de la escuela, en diciembre (`vidrio` → `pinta`) | Vidriera y cartero | 0.38 m |
+| La plaza vacía → villancicos (`villancico`) | Reina y la esquina izquierda | 0.38 m |
+| La amistad → el fresco (`amistad` → `velada`) | Reina y osezna | 0.39 m |
+| La plaza vacía → la lluvia (`aguacero`) | Heraldo y músico | 0.39 m |
+
+En abril de 2028, con los oseznos más grandes, uno más: del comal al fresco, la colmenera y la osezna, a 0.12 m.
 
 ## Las pruebas que hacen falta
 
