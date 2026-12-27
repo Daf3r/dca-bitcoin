@@ -1,7 +1,7 @@
 // ── Lo que viste las terrazas de los pinares (boceto 56): la escalera, el té, los helechos, los faroles de piedra, el agua que baja de una a otra y la niebla baja. Se cose en camino.js. ──
 const PIEDRA_T = ['#8f8d84', '#a3a095', '#7c7b74', '#b3ae9f'], EN_AGUA = 7.7, ORILLA_T = { 4: 4.4, 5: 7.7, 6: 7.9, 7: 7.7, 8: 7.4 };
 /** Cuánto le falta al agua de la terraza `i` para acabarse: arriba, en un murito; abajo, contra la escalera. */
-const hastaAgua = (i, x, z) => { if (i > 3) return ORILLA_T[i] - x; const { a, b, ancho } = ESCALERA, dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); return -((x - a[0]) * dz - (z - a[1]) * dx) / L - ancho - 0.5; };
+const hastaAgua = (i, x, z) => { if (i > 3) return ORILLA_T[i] - x; const { a, b, ancho } = ESCALERA, dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); return Math.min(-((x - a[0]) * dz - (z - a[1]) * dx) / L - ancho - 0.5, i < 2 ? 7 - x : 9); };
 /** Un farol de piedra, con su musgo: pie, copa, cuarto de luz y sombrero. */
 function farolDePiedra(m, v, ha, x, y, z, { s = 1, halo = 3 } = {}) {
   ambos(m, v, { x, y, z, s, ry: 0.3 }, () => {
@@ -18,11 +18,12 @@ function escalera(m, v, ha) {
   for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const [x, y, z] = en((i + 0.5) / 9, s * (ancho + 0.14)); m.bloque(0.42, 0.62, L / 9 + 0.05, PIEDRA_T[(i * 5 + (s > 0 ? 1 : 0)) % 4], { x, y: y + 0.12, z, ry, rx: Math.atan2(yb - ya, L), r: 0.07 }); }
   for (const t of [0, 0.5, 0.98]) for (const s of [-1, 1]) { const [x, y, z] = en(t, s * (ancho + 0.62)); farolDePiedra(m, v, ha, x, Math.min(y - 0.05, altura(x, z) + 0.05), z, { s: 1.12, halo: 3.4 }); }
 }
-/** Una hilera de té: matas redondas, una pegada a la otra, más claras arriba. */
-const MATA_T = [new T.IcosahedronGeometry(1, 1), new T.IcosahedronGeometry(1, 1).rotateY(1).rotateX(0.6)];
+/** Una hilera de té: un seto podado, con el lomo redondo y parejo y un surco entre mata y mata. */
+const MATA_T = [0, 1].map((k) => { const g = new T.IcosahedronGeometry(1, 1).rotateY(k * 0.7).rotateX(k * 0.5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setY(i, y > 0.5 ? 0.5 + (y - 0.5) * 0.45 : y); } g.computeVertexNormals(); return g; });
 function seto(m, l, { dentro = 0.95, az } = {}) {
   let L = 9; l.forEach(([x, z, a, b], i) => {
-    if (i) L += Math.hypot(x - l[i - 1][0], z - l[i - 1][1]); if (L < 0.98) return; L = 0; const X = x + a * dentro, Z = z + b * dentro, s = 0.62 + az() * 0.13; m.pon(MATA_T[i % 2], i % 3 ? ['#173f20', '#6fa03c'] : ['#1b4a25', '#83b046'], { x: X, y: altura(X, Z) + s * 0.42, z: Z, sx: s * 1.06, sy: s * 0.86, sz: s, ry: az() * 6 });
+    const q = l[Math.min(i + 1, l.length - 1)], r = l[Math.max(i - 1, 0)];
+    if (i) L += Math.hypot(x - l[i - 1][0], z - l[i - 1][1]); if (L < 0.98) return; L = 0; const X = x + a * dentro, Z = z + b * dentro, s = 0.66 + az() * 0.07; m.pon(MATA_T[i % 2], i % 3 ? ['#12351b', '#5f9436'] : ['#153d1e', '#6fa33c'], { x: X, y: altura(X, Z) + s * 0.5, z: Z, sx: 0.86, sy: s * 1.12, sz: s * 1.02, ry: Math.atan2(-(q[1] - r[1]), q[0] - r[0]) });
   });
 }
 const cantos = (i, x, libre) => { let k = null; for (let z = 95; z > 50 && !k; z -= 0.4) { const e = enTerraza(x, z); if (e && e.i >= i && e.m > 0.7) k = z; } return k === null ? [] : cantoDe(i, x, k, { libre }); };
@@ -89,4 +90,20 @@ function nieblaBaja(l, fuerza = 0.62) {
       #include <colorspace_fragment>
       }` })); m.renderOrder = 6; return m;
 }
-const NIEBLAS = [[-13, 15.6, 40, 30, 5], [-24, 11, 45, 26, 5.4], [-4, 20.4, 30, 30, 5.6], [-18, 8.2, 54, 18, 4.6], [-32, 8.6, 50, 24, 5.4], [-20, 17, 34, 24, 5], [16, 20.6, 26, 34, 5], [46, 20, 28, 26, 5], [68, 14, 36, 30, 6], [60, 9.6, 49, 26, 5], [76, 9, 48, 28, 6], [70, 5.4, 63, 26, 5]];
+const NIEBLAS = [[-12, 17.4, 38, 30, 5.4], [-22, 14.6, 40, 22, 5], [-4, 21.4, 29, 30, 5.6], [-16, 11.4, 48, 14, 4.6], [-30, 9.4, 42, 26, 5.4], [-20, 18, 32, 24, 5], [16, 20.6, 26, 34, 5], [46, 20, 28, 26, 5], [68, 14, 36, 30, 6], [60, 9.6, 49, 26, 5], [76, 9, 48, 28, 6], [70, 5.4, 63, 26, 5]];
+
+/** El bambusal de la loma, detrás del pueblo: macollas de cañas que se abren arriba, con la hoja en penachos. */
+function bambusal(m) {
+  const az = semilla(83), sitios = [];
+  for (let k = 0; k < 900 && sitios.length < 34; k++) {
+    const x = mezcla(-49, -20.5, az()), z = mezcla(41, 58, az()), y = altura(x, z); if (y < 3.4 || y > 11.8 || camino.some((q) => Math.hypot(q.p.x - x, q.p.z - z) < 4.2) || sitios.some(([a, b]) => Math.hypot(a - x, b - z) < 2.5)) continue; sitios.push([x, z, y]);
+  }
+  for (const [x, z, y] of sitios) {
+    const n = 5 + Math.floor(az() * 3), H = 4.6 + az() * 1.8;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283 + az(), h = H * (0.72 + az() * 0.34), abre = 0.5 + az() * 0.75, c = Math.cos(a), s = Math.sin(a), eje = (u) => [x + c * (0.2 + abre * u * u), y - 0.2 + h * u - abre * 0.5 * u ** 4, z + s * (0.2 + abre * u * u)];
+      m.tubo([0, 0.35, 0.7, 1].map(eje), (u) => 0.075 - 0.045 * u, ['#7f9a3e', '#a9bd58', '#93ad4a'][i % 3], { n: 4, tramos: 3 });
+      for (const [u, L] of [[0.52, 0.85], [0.72, 1.05], [0.88, 1.0], [1, 0.8]]) { const [p, q, r] = eje(u); for (let j = 0; j < 3; j++) { const g = a + (j - 1) * 1.5 + az() * 0.8, w = 0.19, C = Math.cos(g), D = Math.sin(g), pt = (l, k, b) => [p + C * l - D * k, q + b, r + D * l + C * k]; m.pon(aro_([...pt(0, 0, 0.04), ...pt(L * 0.45, w, 0.12), ...pt(L * 0.45, -w, 0.12), ...pt(L, 0, -0.34)], [0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3]).toNonIndexed(), (i + j) % 2 ? ['#4f8438', '#a3c65a'] : ['#3f7334', '#86b04c']); } }
+    }
+  }
+}

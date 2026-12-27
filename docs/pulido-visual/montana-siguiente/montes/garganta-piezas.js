@@ -52,7 +52,7 @@ function propio(m, v, ha) {
   const [q0, q1, q2, q3, q4] = tramosDe('puente');
   puenteTroncos(m, q0, [MADERO[0], TABLON[1], TABLON[2]]); for (const q of [q1, q2, q3]) puenteDeFaroles(m, v, ha, q, { grande: q === q1 ? 0.75 : 0.5, halo: q === q1 ? 7 : 4.6 }); pinoPuente(m, v, ha, q4);
   posada(m, v, ha, rellanos.cabana); torreDeFaroles(m, v, ha, rellanos.torre);
-  escalera(m, v, ha); te(m); helechos(m); canos(m); muritos(m);
+  escalera(m, v, ha); te(m); helechos(m); canos(m); muritos(m); bambusal(m);
   // La posada grande, colgada del muro de la derecha: tres casas, sus pasarelas y las tiras de farolitos.
   const A = colgada(m, v, ha, 48.6, 31, { w: 5.2, d: 3.2, h: 2.2, pisos: 2, techo: 1.8, farol: 2, halo: 5 }), B = colgada(m, v, ha, 56.4, 28.8, { w: 4.4, farol: 2 }), C = colgada(m, v, ha, 63, 31.4, { w: 3.6, d: 2.6, h: 2.1 });
   pasarela(m, [51.4, 31], [54.2, 28.8]); pasarela(m, [58.9, 28.8], [61, 31.4]); tira(m, v, ha, [51.2, 33.4, A.frente], [54.4, 31.2, B.frente], { n: 5 }); tira(m, v, ha, [58.6, 31.2, B.frente], [61.2, 33.4, C.frente], { n: 5 });

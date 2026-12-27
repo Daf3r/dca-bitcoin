@@ -1,4 +1,5 @@
 // (Boceto 56) Los pinares: su suelo, su plaza, sus casas y su escuela. «Cada valle debe tener su propia ilustración»: aquí se cambia lo que en `m-pinares-b` seguía siendo del valle de siempre. Lo llama pinares.mjs.
+const LIGERA = (t) => `${t}\nexport function estatuaLigera(quien, k = 0.26) { const d = calidad.detalle, de = moldes.get(quien); calidad.detalle = k; moldes.delete(quien); const r = estatua(quien); calidad.detalle = d; de ? moldes.set(quien, de) : moldes.delete(quien); return r; }`;
 export function mundoDePinares(mas, { lee, pares, cambia, V }) {
   const quita = (t, de, hasta) => { const i = t.indexOf(de); if (i < 0) throw new Error(`no encuentro ${de}`); const j = t.indexOf(hasta, i); if (j < 0) throw new Error(`no encuentro el final de ${de}`); return t.slice(0, i) + t.slice(j + hasta.length); };
   mas('m-pinares-b', {
@@ -8,7 +9,7 @@ export function mundoDePinares(mas, { lee, pares, cambia, V }) {
       ['// La laguna y su playa, en planta.', 'HAY_T = 1;\n// La laguna y su playa, en planta.'],
       ['  let alli = 0; // la altura', '  puntosDeTerrazas(pone, libre);\n  let alli = 0; // la altura'],
       ['zona.set([arena, senda - mojada, huerto, farol], i * 4);', 'zona.set([arena, senda - mojada, huerto - mascaraT(x, z), farol], i * 4);'],
-      ['(FORMA.claros ?? []).some(([a, b, r, L = 1]) => Math.hypot((x - a) / L, z - b) < r)', '(HAY_T && mascaraT(x, z) > 0.2) || (FORMA.claros ?? []).some(([a, b, r, L = 1]) => Math.hypot((x - a) / L, z - b) < r)'],
+      ['(FORMA.claros ?? []).some(([a, b, r, L = 1]) => Math.hypot((x - a) / L, z - b) < r)', '(HAY_T && mascaraT(x, z) > 0.2) || Math.hypot(x - 4.6, z - 99) < 6.4 || (FORMA.claros ?? []).some(([a, b, r, L = 1]) => Math.hypot((x - a) / L, z - b) < r)'],
     ])],
     'suelo.js': [pares([
       ['vZona.z*.85);', 'max(vZona.z, 0.)*.85);\n      float ter = smoothstep(.12, .3, -vZona.z);'],
@@ -21,7 +22,9 @@ export function mundoDePinares(mas, { lee, pares, cambia, V }) {
       float are = vZona.x*(1. - roca);`],
     ])],
     // Las ventanas de todo el pueblo: papel y celosía. De día son claras; de noche se encienden como las de siempre.
-    'camino.js': [(t) => { const i = t.indexOf('export function ventana(m, v, x, y, z, w, h, marco, o = {}) {'), j = t.indexOf('\n}\n', i); if (i < 0) throw new Error('no encuentro la ventana'); return `${t.slice(0, i)}export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
+    // Las losas del camino van en su propia malla, sin sombra: pegadas al suelo no se les nota, y es lo que más pesa.
+    'camino.js': [(t) => { const i = t.indexOf('export function refugios() {'), a = t.indexOf('  empedrado(', i), j = t.indexOf('\n', a), k = t.indexOf('  malla.castShadow = malla.receiveShadow = true;\n', j), fila = t.slice(a, j); if (i < 0 || a < 0 || k < 0 || !/, m\);$/.test(fila)) throw new Error('no encuentro el empedrado'); return `${t.slice(0, a)}  const losas_ = new Modelo();\n${fila.replace(/, m\);$/, ', losas_);')}${t.slice(j, k)}  { const l = new T.Mesh(losas_.geometria(), malla.material); l.receiveShadow = true; malla.add(l); }\n${t.slice(k)}`; },
+      (t) => { const i = t.indexOf('export function ventana(m, v, x, y, z, w, h, marco, o = {}) {'), j = t.indexOf('\n}\n', i); if (i < 0) throw new Error('no encuentro la ventana'); return `${t.slice(0, i)}export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
   void marco; const M = '#3f281f'; m.en({ x, y, z, ry: o.ry || 0 }, () => {
     for (const s of [-1, 1]) m.caja(w + 0.26, 0.12, 0.16, M, { y: (s * h) / 2 }).caja(0.12, h, 0.14, M, { x: (s * w) / 2 }); for (const k of [-0.25, 0.25]) m.caja(0.045, h, 0.09, M, { x: k * w }); for (const k of [-0.17, 0.17]) m.caja(w, 0.045, 0.09, M, { y: k * h });
   });
@@ -67,23 +70,28 @@ ${t.slice(j + 3)}`; }],
 ${t.slice(j)}`; },
       (t) => { const i = t.indexOf("    for (let i = 0; i < n; i++) m.cil(w * 0.52, w * 0.56, 0.72, ['#d4573a'"), j = t.indexOf('\n', i); if (i < 0) throw new Error('no encuentro la teja del mural'); return `${t.slice(0, i)}    void n; void w; m.en({ y: al + 0.86 }, () => tejado(m, an + 0.7, 0.5, 0.62, { a: 0.4 }));${t.slice(j)}`; }],
     // En primer plano, helechos grandes con sus hongos en vez de magueyes; el árbol de la plaza, un pino de nubes que florece igual que el de siempre.
-    'vegetacion.js': [(t) => { const i = t.indexOf('function maguey() {'), j = t.indexOf('\n}\n', i); if (i < 0) throw new Error('no encuentro el maguey'); return `${t.slice(0, i)}function maguey() { const m = new Modelo();
+    'vegetacion.js': [pares([['[-17.2, 92.4, 1.05, 0]', '[-17.2, 92.4, 1.05, 3]'], ['c === 3 ? OTONO[0] : VERDES[c]', "c === 3 ? (z > 90 ? '#e9b04a' : OTONO[0]) : VERDES[c]"]]), (t) => { const i = t.indexOf('function maguey() {'), j = t.indexOf('\n}\n', i); if (i < 0) throw new Error('no encuentro el maguey'); return `${t.slice(0, i)}function maguey() { const m = new Modelo();
   for (const [n, L, a0, sube] of [[9, 1.25, 0, 0.62], [7, 0.95, 0.4, 0.95]]) for (let i = 0; i < n; i++) { const a = a0 + (i / n) * 6.283, c = Math.sin(a), d = Math.cos(a), p = [], ix = [], k = L * (0.86 + ((i * 37) % 10) * 0.03);
     for (const [u, h, w] of [[0.03, 0, 0.04], [0.3, 0.62, 0.17], [0.62, 0.86, 0.19], [0.88, 0.74, 0.12], [1.05, 0.5, 0.01]]) for (const l of [-1, 0, 1]) p.push((c * u + d * w * l) * k, (h * sube - Math.abs(l) * 0.05) * k, (d * u - c * w * l) * k);
     for (let j = 0; j < 4; j++) for (const q of [0, 1]) { const b = j * 3 + q; ix.push(b, b + 3, b + 1, b + 1, b + 3, b + 4, b, b + 1, b + 3, b + 1, b + 4, b + 3); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const N = g.attributes.normal; for (let e = 0; e < N.count; e++) N.setXYZ(e, N.getX(e) * 0.35, 0.85, N.getZ(e) * 0.35); m.pon(g, i % 2 ? ['#1f5226', '#7fb04a'] : ['#276030', '#93bd55']); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const N = g.attributes.normal; for (let e = 0; e < N.count; e++) N.setXYZ(e, N.getX(e) * 0.35, 0.85, N.getZ(e) * 0.35); m.pon(g, i % 2 ? ['#173f22', '#5f9640'] : ['#1f4d2a', '#74a548']); }
   for (const [x, z, s] of [[0.5, 0.52, 1], [0.74, 0.34, 0.66], [0.3, 0.72, 0.56]]) { m.cil(0.05 * s, 0.07 * s, 0.26 * s, '#f0e2c6', { x, y: 0.13 * s, z, n: 7 }).pon(new T.SphereGeometry(0.17 * s, 10, 5, 0, 6.283, 0, 1.7), '#c4472c', { x, y: 0.24 * s, z, sy: 0.72 }); }
   return m.geometria();
 }
 ${t.slice(j + 3)}`; },
       (t) => { const i = t.indexOf('export function florido() {'), j = t.indexOf('\n}\n', i); if (i < 0) throw new Error('no encuentro el árbol de la plaza'); return `${t.slice(0, i)}export function florido() { const m = new Modelo(), T1 = '#6b4a38';
   m.tubo([[0, -0.2, 0], [0.16, 0.5, 0], [-0.14, 1.05, 0.05], [0.12, 1.55, 0], [0.02, 2.0, 0]], (u) => 0.21 - 0.12 * u, T1, { n: 7, tramos: 12 }).tubo([[-0.1, 0.95, 0.04], [-0.62, 1.22, 0.1], [-0.92, 1.3, 0.12]], (u) => 0.1 - 0.05 * u, T1, { n: 5, tramos: 4 }).tubo([[0.06, 1.35, 0], [0.6, 1.5, -0.04], [0.86, 1.62, -0.06]], (u) => 0.09 - 0.05 * u, T1, { n: 5, tramos: 4 });
-  for (const [x, y, z, r, k] of [[-0.86, 1.42, 0.12, 0.5, 0], [0.84, 1.72, -0.06, 0.52, 1], [0.0, 2.14, 0.02, 0.66, 2], [-0.36, 1.78, -0.24, 0.4, 3], [0.3, 1.32, 0.3, 0.3, 4]]) follaje(m, x, y, z, r, ['#8fa092', '#ffffff'], k, true);
+  for (const [x, y, z, r, k] of [[-0.94, 1.36, 0.12, 0.62, 0], [0.92, 1.68, -0.06, 0.64, 1], [0.0, 2.16, 0.02, 0.8, 2], [-0.4, 1.8, -0.26, 0.5, 3], [0.36, 1.2, 0.32, 0.4, 4]]) m.en({ x, y, z, sy: 0.5 }, () => follaje(m, 0, 0, 0, r, ['#7f9184', '#ffffff'], k, true));
   return m.geometria();
 }
 ${t.slice(j + 3)}`; }],
     // La montaña del fondo, lejana: un velo de bruma del color del horizonte, más espeso abajo.
-    'lejania.js': [(t) => `${t}
+    // La orilla del lago y la isla: pinos torcidos por el viento donde había palmeras.
+    'playa.js': [(t) => `${quita(t, 'export function palmera(m, x, z, alto, cae, hacia, az) {', '\n}\n')}\n${lee('pinares-playa')}`, ['  const G = new T.Group(), m = new Modelo(), h = new Modelo(), az = semilla(554);\n', '  const G = new T.Group(), m = new Modelo(), h = new Modelo(), az = semilla(554); m.detalle = 0.55;\n']],
+    // Lo que de lejos no se nota va con menos cortes: quienes van sentados en la cabina, el viaducto y el faro. Con eso caben las fiestas.
+    'osos.js': [LIGERA], 'teleferico.js': [["import { estatua, pielYLinea }", "import { estatua, estatuaLigera, pielYLinea }"], ["const [p, c] = typeof tono === 'string' ? estatua(tono) : estatua('chiquitin', ['bufanda', ...tono])", "const [p, c] = typeof tono === 'string' ? (hueca ? estatua(tono) : estatuaLigera(tono, 0.5)) : estatua('chiquitin', ['bufanda', ...tono])"]],
+    'tren.js': [(t) => t.replace(/(export function viaducto\(\) \{\n  const m = new Modelo\(\)[^\n]*)/, (q) => `${q} m.detalle = 0.5;`)], 'lugares.js': [['export function faro(m, v) {', 'export function faro(m, v) {\n  m.detalle = Math.min(m.detalle, 0.6);']],
+    'lejania.js': [['new T.PlaneGeometry(190, 118, 190, 118)', 'new T.PlaneGeometry(190, 118, 126, 78)'], (t) => `${t}
 function velo() {
   const g = new T.PlaneGeometry(1, 1), a = rayo(-330, 700, 560), b = rayo(1180, 60, 560), m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U }, vertexShader: 'varying vec2 vU; varying vec3 vMundo; void main(){ vU = uv; vMundo = (modelMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vMundo,1.); }',
     fragmentShader: \`varying vec2 vU; varying vec3 vMundo; \${NIEBLA} void main(){ float x = smoothstep(0., .2, vU.x)*smoothstep(1., .72, vU.x), a = x*mix(.66, .30, smoothstep(.12, .62, vU.y))*smoothstep(1., .72, vU.y)*smoothstep(.0, .07, vU.y); vec3 c = mix(mix(vec3(.70,.86,.84), vec3(.93,.90,.78), smoothstep(.2, .75, vU.y)), uNiebla*.9, uNoche); gl_FragColor = vec4(c, a*mix(1., .75, uNoche));

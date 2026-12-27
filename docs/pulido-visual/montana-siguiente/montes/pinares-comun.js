@@ -79,6 +79,6 @@ function filosYPeñas(m, caidas, libreDe = () => true) {
 const marDe = (B) => { const az = semilla(19), l = []; for (const [x0, x1, y, z, f, r, n] of B) for (let i = 0; i < n; i++) { const t = (i + az() * 0.7) / n; l.push([mezcla(x0, x1, t), y + Math.sin(i * 1.1) * r * 0.22 + (az() - 0.5) * r * 0.3, z - az() * f, r * (0.72 + az() * 0.5)]); } return nubesLigeras(l); };
 function nubesLigeras(l) {
   const m = new Modelo(), az = semilla(61);
-  for (const [x, y, z, r] of l) for (let i = 0; i < 4; i++) { const a = az() * ARO, q = i ? 0.8 + az() * 0.4 : 0, s = r * (i ? 0.5 + az() * 0.28 : 1); m.esfera(s, ['#bcd4dd', '#ffffff'], { x: x + Math.cos(a) * r * q * 1.6, y: y + (i ? -r * 0.14 : 0), z: z + Math.sin(a) * r * q * 0.7, sy: 0.55, n: 11 }); }
+  for (const [x, y, z, r] of l) for (let i = 0; i < 4; i++) { const a = az() * ARO, q = i ? 0.8 + az() * 0.4 : 0, s = r * (i ? 0.5 + az() * 0.28 : 1); m.esfera(s, ['#bcd4dd', '#ffffff'], { x: x + Math.cos(a) * r * q * 1.6, y: y + (i ? -r * 0.14 : 0), z: z + Math.sin(a) * r * q * 0.7, sy: 0.55, n: i ? 8 : 10 }); }
   const o = new T.Mesh(m.geometria(), mate({}, { brillo: 'outgoingLight = mix(outgoingLight, vec3(.96,.99,1.)*mix(1., .35, uNoche), .5);' })); return o;
 }
