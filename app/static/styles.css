@@ -15680,14 +15680,14 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lamina-campamento-0 { aspect-ratio: 1240/613; background-image: url("lamina-campamento-0.webp"); }
 .lamina-campamento-1 { aspect-ratio: 1240/568; background-image: url("lamina-campamento-1.webp"); }
 .lamina-campamento-2 { aspect-ratio: 516/531; background-image: url("lamina-campamento-2.webp"); }
-.lamina-campamento-3 { aspect-ratio: 518/565; background-image: url("lamina-campamento-3.webp"); }
+.lamina-campamento-3 { aspect-ratio: 523/565; background-image: url("lamina-campamento-3.webp"); }
 .lamina-carta-0 { aspect-ratio: 1240/462; background-image: url("lamina-carta-0.webp"); }
 .lamina-carta-1 { aspect-ratio: 1240/537; background-image: url("lamina-carta-1.webp"); }
 .lamina-carta-2 { aspect-ratio: 494/641; background-image: url("lamina-carta-2.webp"); }
 .lamina-cumbre-0 { aspect-ratio: 1240/497; background-image: url("lamina-cumbre-0.webp"); }
 .lamina-cumbre-1 { aspect-ratio: 1240/629; background-image: url("lamina-cumbre-1.webp"); }
 .lamina-cumbre-2 { aspect-ratio: 409/576; background-image: url("lamina-cumbre-2.webp"); }
-.lamina-cumbre-3 { aspect-ratio: 411/610; background-image: url("lamina-cumbre-3.webp"); }
+.lamina-cumbre-3 { aspect-ratio: 399/599; background-image: url("lamina-cumbre-3.webp"); }
 .lamina-cumbre-4 { aspect-ratio: 396/581; background-image: url("lamina-cumbre-4.webp"); }
 .lamina-lluvia-0 { aspect-ratio: 1240/462; background-image: url("lamina-lluvia-0.webp"); }
 .lamina-lluvia-1 { aspect-ratio: 1240/549; background-image: url("lamina-lluvia-1.webp"); }
@@ -15695,7 +15695,7 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lamina-muelle-0 { aspect-ratio: 1240/419; background-image: url("lamina-muelle-0.webp"); }
 .lamina-muelle-1 { aspect-ratio: 1240/448; background-image: url("lamina-muelle-1.webp"); }
 .lamina-muelle-2 { aspect-ratio: 541/629; background-image: url("lamina-muelle-2.webp"); }
-.lamina-nocturno-0 { aspect-ratio: 602/608; background-image: url("lamina-nocturno-0.webp"); }
+.lamina-nocturno-0 { aspect-ratio: 602/597; background-image: url("lamina-nocturno-0.webp"); }
 .lamina-primera-0 { aspect-ratio: 1240/506; background-image: url("lamina-primera-0.webp"); }
 .lamina-primera-1 { aspect-ratio: 1240/335; background-image: url("lamina-primera-1.webp"); }
 .lamina-primera-2 { aspect-ratio: 1240/500; background-image: url("lamina-primera-2.webp"); }
@@ -15707,7 +15707,7 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lamina-sendero-2 { aspect-ratio: 480/541; background-image: url("lamina-sendero-2.webp"); }
 .lamina-torre-0 { aspect-ratio: 1240/595; background-image: url("lamina-torre-0.webp"); }
 .lamina-torre-1 { aspect-ratio: 1232/648; background-image: url("lamina-torre-1.webp"); }
-.lamina-torre-2 { aspect-ratio: 491/590; background-image: url("lamina-torre-2.webp"); }
+.lamina-torre-2 { aspect-ratio: 481/580; background-image: url("lamina-torre-2.webp"); }
 .lamina-torre-3 { aspect-ratio: 474/576; background-image: url("lamina-torre-3.webp"); }
 .lamina-tren-0 { aspect-ratio: 1240/497; background-image: url("lamina-tren-0.webp"); }
 .lamina-tren-1 { aspect-ratio: 1240/222; background-image: url("lamina-tren-1.webp"); }

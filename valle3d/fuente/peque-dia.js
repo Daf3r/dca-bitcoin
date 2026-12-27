@@ -53,7 +53,7 @@ export const abierta = (p, s) => p.abre.reduce((k, [a, b]) => max(k, entre(a, a 
 
 /** Su hocico sale más que el de un oso: al dormir, las patitas juntas van más abajo y más adelante; y al subirlas y bajarlas dan la vuelta por fuera. */
 const JUNTAS = { en: [6.6, 30, 38], dedos: [-0.1, 0.75, 0.6], palma: [-1, 0, 0], polo: [34, 22, 6] };
-export const AFUERA = { en: [43, 56, 17], dedos: [0.6, 0.65, 0.3], palma: [-0.35, 0.5, 0.5], polo: [47, 40, -3] };
+export const AFUERA = { en: [39, 54, 17], dedos: [0.6, 0.65, 0.3], palma: [-0.35, 0.5, 0.5], polo: [47, 40, -3] };
 const enAlto = (k) => [[V.sube, k], [AFUERA, 3.4 * k * (1 - k)]];
 
 // ── En su tablado ──

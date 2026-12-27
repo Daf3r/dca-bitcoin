@@ -12,10 +12,10 @@ if (process.env.APP) { await conLaApp(); process.exit(0); }
 
 // ── Cómo se mueve ── con la misma herramienta con que se revisa: ni saltos, ni nadie encima de nadie, ni una patita dentro del hocico, ni un tazón dentro de alguien.
 /** @param {string} mapa @returns {Promise<string>} */
-const mide = (mapa) => new Promise((listo) => execFile(process.execPath, [fileURLToPath(new URL('../valle3d/movimiento.mjs', import.meta.url)), '--fino', 'cena', 'cocina', 'almuerzo'], { maxBuffer: 1e8, env: { ...process.env, MUNDO: mapa } }, (_e, out, err) => listo(out + err)));
+const mide = (mapa) => new Promise((listo) => execFile(process.execPath, [fileURLToPath(new URL('../valle3d/movimiento.mjs', import.meta.url)), '--fino', 'cena', 'cocina', 'almuerzo', 'tablado'], { maxBuffer: 1e8, env: { ...process.env, MUNDO: mapa } }, (_e, out, err) => listo(out + err)));
 for (const [i, s] of (await Promise.all(MAPAS.map(mide))).entries()) {
-  assert.ok(/^✓ cena$/m.test(s) && /^✓ cocina$/m.test(s) && /^✓ almuerzo$/m.test(s), `${NOMBRE(MAPAS[i])}: la cena, la cocina o el almuerzo no se mueven bien\n${s}`);
-  ok(`${NOMBRE(MAPAS[i])}: la cena, la cocina y el almuerzo de los cinco se mueven parejo, de principio a fin`);
+  assert.ok(/^✓ cena$/m.test(s) && /^✓ cocina$/m.test(s) && /^✓ almuerzo$/m.test(s) && /^✓ tablado$/m.test(s), `${NOMBRE(MAPAS[i])}: la cena, la cocina, el almuerzo o el más chico en su tablado no se mueven bien\n${s}`);
+  ok(`${NOMBRE(MAPAS[i])}: la cena, la cocina, el almuerzo de los cinco y el más chico en su tablado se mueven parejo, de principio a fin`);
 }
 
 // ── El valle, sin navegador ──
