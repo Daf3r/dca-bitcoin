@@ -1,6 +1,7 @@
 // (658) Nadie le tapa la cara a otro en la plaza: cada media hora de un miércoles, un sábado y un domingo corrientes y de cuatro días de diciembre, en cada mapa y desde las cuatro cámaras de la
 // app. Se mide en la pantalla: cuánto de cada cara queda detrás de otro vecino o del portal, y cuántos segundos seguidos. Sin pintar un píxel: con una tarjeta gráfica de mentira.
 //   node tests/plaza_sin_taparse.mjs --todo   dice también lo que queda por debajo del tope
+//   MAPA=reino MOMENTO='vuelta|fresca' node tests/plaza_sin_taparse.mjs   solo esos turnos, en un mapa
 // `valle3d/caras.mjs` mide lo mismo con las mallas de verdad (y todas las fiestas), pero tarda minutos por escena.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -22,7 +23,7 @@ try {
     await p.addInitScript(appSinTarjeta);
     await p.goto(`${s.url}/?mundo=${mundo}`);
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
-    const r = await p.evaluate(async ({ DIAS, HORAS, PARTE, DURA, ratos }) => {
+    const r = await p.evaluate(async ({ DIAS, HORAS, PARTE, DURA, ratos, SOLO }) => {
       const w = /** @type {any} */ (window), pide = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${n}`)) ?? '';
       const { otroDia } = await import(pide('dia-3d.js')), V = await import(w.libroEfectos.moduloDelValle(pide('paisaje-3d.js')));
       const monta = async (/** @type {number} */ an, /** @type {number} */ al) => {
@@ -44,6 +45,7 @@ try {
       for (const f of DIAS) for (const h of HORAS) { const d = otroDia(f, h), k = `${d.turno}|${d.navidad ? 'n' : ''}${ratos && ['manana', 'mananaLibre', 'tarde', 'vuelta', 'pupusas'].includes(d.turno) ? `|${new Date(`${f}T12:00:00Z`).getUTCDay() % 6 ? '' : f}|${[9, 10.5, 17, 17.5, 18].filter((c) => h >= c).length}` : ''}`; if (!momentos.has(k)) momentos.set(k, { f, h, turno: d.turno, navidad: Boolean(d.navidad), escuela: d.escuela, cuando: `${f}, ${h}` }); }
       const tapan = [], FAROLES = [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-58.4, 107.5], [-19.2, 105.4]], PISO = 0.4; // pueblo.js: `farol`
       for (const [, m] of momentos) {
+        if (SOLO && !new RegExp(`^(${SOLO})$`).test(m.turno)) continue;
         const [v, a] = await monta(960, 540);
         v.ponDia({ hoy: m.f, hora: ratos ? m.h : 12, turno: m.turno, navidad: m.navidad, escuela: m.escuela, deUna: true });
         const va = new Map(), peor = new Map(), P = a.cam.position.constructor;
@@ -73,7 +75,8 @@ try {
                 const lado = Math.hypot(q[0] - o.c.x, q[2] - o.c.z) / o.k, alto = (q[1] - o.c.y) / o.k; // la cabeza con sus orejas o su gorro, y debajo el cuerpo
                 return (lado / 33) ** 2 + (alto / (alto > 0 ? 38 : 29)) ** 2 < 1 || (alto < -14 && q[1] > o.y && lado < 27);
               });
-              const portal = m.navidad && (() => { const q = pasa(-23.6, 107.6); return q && Math.hypot(q[0] + 23.6, q[2] - 107.6) < 2.05 && q[1] < yo.y + 3.25; })();
+              // (726) El portal, medido pieza por pieza: 2.25 m a cada lado y un techo a dos aguas, hondo abajo y con la cumbrera a 3.25 m. La vista lo cruza por su fondo, por en medio o por delante.
+              const portal = m.navidad && [-1.6, -0.8, 0, 0.8, 1.6].some((dz) => { const q = pasa(-23.6, 107.6 + dz); return q && Math.abs(q[0] + 23.6) < 2.25 && q[1] - PISO < 3.25 - 0.62 * Math.abs(dz); });
               if (de || portal) { tapados++; const n = de?.n ?? 'el portal'; quien.set(n, (quien.get(n) ?? 0) + 1); }
             }
             // (669) El fanal de un farol es angosto: nunca tapa un tercio de la cara, pero en medio de ella o de lo que lleva en las manos también estorba. Solo de quien sale en pantalla.
@@ -93,7 +96,7 @@ try {
         v.destruye();
       }
       return { momentos: momentos.size, tapan };
-    }, { DIAS, HORAS, PARTE, DURA, ratos: mundo === 'remiendo' });
+    }, { DIAS, HORAS, PARTE, DURA, ratos: mundo !== 'valle', SOLO: process.env.MOMENTO ?? '' });
     assert.ok(r.momentos > 15, `${mundo}: ${r.momentos} momentos`);
     for (const x of r.tapan.sort((p, q) => q.s - p.s)) {
       const dice = `${mundo}, ${x.m} (${x.cuando}): ${x.de} le tapa a ${x.n} ${x.de === 'un farol' ? 'la cara o las manos' : `el ${Math.round(x.parte * 100)} % de la cara`} ${x.s} s seguidos, desde la ${x.cam}`;

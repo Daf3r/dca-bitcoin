@@ -15,7 +15,7 @@ const GUARDA = process.argv.includes('--guarda'), DONDE = new URL('caminan_igual
 /** @type {any} */
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
-const antes = GUARDA ? {} : JSON.parse(readFileSync(DONDE, 'utf8')), /** @type {Record<string, any>} */ ahora = {};
+const antes = GUARDA ? {} : JSON.parse(readFileSync(DONDE, 'utf8')), /** @type {Record<string, any>} */ ahora = {}, malos = /** @type {string[]} */ ([]);
 for (const mundo of ['', 'remiendo']) {
   process.env.MUNDO = mundo;
   const { outputFiles } = await build({
@@ -39,18 +39,19 @@ for (const mundo of ['', 'remiendo']) {
       if (!n) m.pon(b, false, b === 'meta' ? 'principal' : '', navidad);
       m.mueve(t); g.anima(t, [0, 0], false, null); m.remata(t);
       if (n * PASO < i * CADA) continue;
-      for (const s of g.todos) if (s.obj.visible && s.obj.position.y < 12) (l[s.quien] ??= []).push(i, Math.round(s.obj.position.x * 100), Math.round(s.obj.position.z * 100), Math.round(Math.atan2(Math.sin(s.obj.rotation.y), Math.cos(s.obj.rotation.y)) * 100));
+      for (const s of g.todos) if (s.obj.visible && s.obj.position.y < 12) { l[s.quien] ??= []; l[s.quien].push(i, Math.round(s.obj.position.x * 100), Math.round(s.obj.position.z * 100), Math.round(Math.atan2(Math.sin(s.obj.rotation.y), Math.cos(s.obj.rotation.y)) * 100)); }
       i++;
     }
     const k = `${mundo || 'valle'}: ${x}`; ahora[k] = l;
     if (GUARDA) continue;
-    assert.deepEqual(Object.keys(l).sort(), Object.keys(antes[k]).sort(), `${k}: no están los mismos`);
+    if (Object.keys(l).sort().join() !== Object.keys(antes[k]).sort().join()) { malos.push(`${k}: no están los mismos`); continue; }
     for (const [q, v] of Object.entries(l)) {
-      const w = antes[k][q]; assert.equal(v.length, w.length, `${k}: ${q} no está a la vista los mismos ratos`);
-      for (let i = 0; i < v.length; i++) { const d = Math.abs(v[i] - w[i]), gira = i % 4 === 3 ? Math.min(d, 628 - d) : d; assert.ok(gira <= TOPE, `${k}: a los ${v[i - (i % 4)] * CADA} s, ${q} va por otro lado (${v.slice(i - (i % 4), i - (i % 4) + 4)}; antes, ${w.slice(i - (i % 4), i - (i % 4) + 4)})`); }
+      const w = antes[k][q]; if (v.length !== w.length) { malos.push(`${k}: ${q} no está a la vista los mismos ratos`); continue; }
+      for (let i = 0; i < v.length; i++) { const d = Math.abs(v[i] - w[i]), gira = i % 4 === 3 ? Math.min(d, 628 - d) : d; if (gira > TOPE) { malos.push(`${k}: a los ${v[i - (i % 4)] * CADA} s, ${q} va por otro lado (${v.slice(i - (i % 4), i - (i % 4) + 4)}; antes, ${w.slice(i - (i % 4), i - (i % 4) + 4)})`); break; } }
     }
   }
-  console.log(`ok   ${mundo || 'el valle'}: ${PASOS.length + (mundo ? SUYOS.length : 0)} cambios de escena, y todos van por donde iban`);
+  console.log(`${mundo || 'el valle'}: ${PASOS.length + (mundo ? SUYOS.length : 0)} cambios de escena mirados`);
 }
 if (GUARDA) writeFileSync(DONDE, `{\n${Object.entries(ahora).map(([k, l]) => `${JSON.stringify(k)}: ${JSON.stringify(l)}`).join(',\n')}\n}\n`);
+assert.deepEqual(malos, [], 'todos van por donde iban');
 console.log('OK');

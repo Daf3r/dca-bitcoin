@@ -72,7 +72,7 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
   const yo = de.peluche, ropa = [yo.viste('chef-mandil'), yo.viste('chef-gorro')], conRopa = (si) => { for (const r of ropa) r.visible = si; }, libre = juega(ronda, de.osezno);
   conRopa(false);
   enSeco(yo.obj);
-  Object.assign(yo, { juega: CORREN, casa: { p: new T.Vector3(CX, COCINA.piso, CZ), ry: 0, hace: Object.assign((t, s) => { conRopa(false); return libre(t, s); }, { donde: libre.donde }) } });
+  Object.assign(yo, { juega: CORREN, sinRopa: () => conRopa(false), casa: { p: new T.Vector3(CX, COCINA.piso, CZ), ry: 0, hace: Object.assign((t, s) => { conRopa(false); return libre(t, s); }, { donde: libre.donde }) } });
 
   // ── Los que comen ──
   const comensal = (q) => (u, s, t) => {

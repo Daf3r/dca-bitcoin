@@ -88,7 +88,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     // Los tres llegan antes: quien viene los rodea.
     rodean: () => Object.entries(RATOS.siesta.estan).map(([q, [x, z]]) => [x, z, q === 'guia' ? 1.9 : 1.6]),
     // (684) En diciembre, donde se ponían está el portal: se corren al lado de los trompos. La panadera, que quedaría detrás de ellos, también se va a dormir la siesta.
-    aparta: { cartero: [-26.5, 103.8], panadera: null },
+    aparta: { cartero: [-27.3, 104.3], panadera: null }, // (726) un metro más a la izquierda: el techo del portal, medido como es, le tapaba más de media cara
     estan: { abuela: enSuBanca, cartero: conSuPaquete, osezno: [-33.1, 106, 0.05, conTrompo(0)], osezna: [-30.5, 107.6, -0.75, conTrompo(6)] },
     saca: () => [laBanca(), bailan = pieza('trompos de los tres', trompos, SIESTA.trompos[0], PISO, SIESTA.trompos[1])],
     lleva: () => [suPaquete = lleva('cartero', 'paquete de la siesta', 1, () => EN_MANO.caja('#c98d4b', '#fff1dc'), V.caja)],

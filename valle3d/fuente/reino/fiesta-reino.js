@@ -92,6 +92,8 @@ export function fiesta({ GUION, G, cosas, de, enRonda, rondando, hoy }) {
       vidriera: (t) => { const a = arriba(t), h = goza('vidriera')(t); return { ...h, manos: [va(P.alSol, 0.95 * a), h.manos?.[1] ?? null], gira: (h.gira ?? 0) * (1 - a) }; },
       ronda: (t) => { const u = hace('ronda', t), a = arriba(t) * llega('ronda', t); return { sube: 0.75 * max(entre(u, 0.3, 1.2, 3.4, 4.4), a), luces: tope((u - 0.4) / 2.6), apaga: suave((t - D + 1.1) / 1), saluda: max(a, entre(u, 0.4, 1, 2.8, 3.6)), mece: 0.5 * sin(t * 2.4) * llega('ronda', t), jinete: { cielo: 0.4 * a }, propio: true }; },
       musico: (t) => ({ toca: 1, mece: sin(t * 3), propio: true }),
+      // (724) El cachorrito lo celebra desde la orilla de la fuente, sin bajarse.
+      peluche: (t) => { de.peluche.sinRopa(); const a = arriba(t); return { sienta: 1, patalea: 1, cola: 1, saluda: max(a, entre(ciclo(t, 4)[0], 0.8, 1.3, 2.6, 3.1)), brazo: 1, cielo: 0.12 + 0.4 * a, mece: 0.4 * sin(t * 2.4), propio: true }; },
     };
     /** El halcón: la vuelta más larga que quepa antes de que acabe; si no cabe ninguna, abre las alas en el puño. */
     const conElHalcon = (x, z, ry, alto) => {
@@ -129,7 +131,7 @@ export function fiesta({ GUION, G, cosas, de, enRonda, rondando, hoy }) {
     if (!k || otra) for (const [q, [x, z, ry]] of Object.entries(ellos)) estan[q] = [x, z, ry, HACEN[q] ?? festeja(q === 'osezno' ? 0.5 : 0)], estorban.push([x, z, q === 'musico' ? 3 : 2.6]);
     const quedan = [...estorban];
     // Los que llegan. Con la página abierta vienen corriendo, uno detrás de otro por cada puerta; quien ya estaba en la plaza, andando desde donde esté.
-    const turno = { der: 0, izq: 0 }, portal = dic ? [[-23.6, 107.6, 2.1]] : [], M0 = mapa(portal), M = mapa([[-36, -21, 94, 98.6], ...portal]);
+    const turno = { der: 0, izq: 0 }, portal = dic ? [[-23.6, 107.6, 2.3]] : [], M0 = mapa(portal), M = mapa([[-36, -21, 94, 98.6], ...portal]);
     en.forEach(([q, x0, z0, ry, puerta = 'der'], i) => {
       const [x, z] = [x0, z0], viene = !de[q]?.obj.visible, P1 = viene ? ruta(conGente(M, [...estorban, ...(q === 'ronda' ? [[-20.4, 108.8, 2.2], [-19.2, 105.4, 1.8]] : [])].map(([a, b, r]) => [a, b, r + (anchos[q] ?? 0) * 0.6])), null, [x, z], { entra: PUERTA[puerta] }) : null, espera = viene ? turno[puerta]++ * 0.75 : 0, alto = viene && q === 'halconera' ? desdeAtras(P1, x, z, ry, 1.2 + espera) : null, v = viene ? corre(P1, 6.4, espera, ry, alto ? { mas: (t, s) => ({ halcon: alto.W.en(t - alto.ini - alto.t0, s) }) } : {}) : undefined;
       estan[q] = [x, z, ry, suPapel(q, x, z, ry, i, alto), { ...SUYO, aire: v }];

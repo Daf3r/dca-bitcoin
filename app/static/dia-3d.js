@@ -292,6 +292,27 @@ export const MOMENTOS = {
   faroles: ['Hora de los faroles', 'El farolero prende dos con su vara y el del visor, los otros cuatro con la mirada.'],
   martillo: ['Nadie lo levanta', 'El osezno tira del mango con todas sus fuerzas. El dueño lo mira y se toma su café.'],
   trueno: ['Truena en el valle', 'El del martillo lo alza y le cae un rayo. El agua ya venía: él solo le puso ruido.'],
+  // (720) Los ratos del reino, con sus diez vecinos.
+  abrepuertas: ['Se abren las puertas', 'El heraldo toca y empieza el día. La aguadora trae el agua y el pan ya está caliente.'],
+  leccion: ['Un libro llegó tarde', 'Entró volando a media clase. Quien pesca libros lo persigue con la red, y la maestra espera.'],
+  vidrio: ['Un vidrio para el castillo', 'La vidriera lo pone en su hueco y el cantero lo asienta: tres toques de mazo, ni uno más.'],
+  anuncio: ['Atención, atención', 'El heraldo anuncia a la reina, y la vuelve a anunciar. Ella ya repartió medio canasto de pan.'],
+  feria: ['Día de mercado', 'Hay miel de lavanda, fruta y tres pelotas en el aire. La reina hace fila como todos.'],
+  domingoreal: ['Hoy nadie trabaja', 'Se saludan, estrenan sombrero y suena la guitarra.'],
+  guardia: ['La ronda de la muralla', 'La escudera le da la vuelta a la fuente en su caracol. Tarda, pero no se salta ni una almena.'],
+  comereal: ['Almuerzo con función', 'Los tres hermanos comen en la plaza y el juglar les lanza tres pelotas. Ninguna cae en la sopa.'],
+  siestareal: ['La siesta del caracol', 'El caracol se metió en su concha y el pueblo habla bajito.'],
+  sobremesa: ['Tres hermanos dormidos', 'Los del reino siguen en lo suyo, de puntillas. El halcón también cierra los ojos.'],
+  malabares: ['Tres pelotas en el aire', 'El juglar las lanza, las recoge y saluda. Los oseznos piden otra vez.'],
+  vuelo: ['El vuelo del halcón', 'Sale del guante, da una vuelta sobre la plaza y regresa. Todos lo siguen con la mirada.'],
+  aguacero: ['Agua para todos', 'A la aguadora se le llenan solas las cubetas. El caracol no puede estar más contento.'],
+  libros: ['Vuelven a su torre', 'Los libros regresan en fila a la biblioteca. Todos menos uno, el de siempre.'],
+  comal: ['Pupusas en el reino', 'La panadera palmea y el cantero espera la suya con la paciencia de una piedra.'],
+  velada: ['Velada en la plaza', 'Guitarra, faroles y el castillo encendido. La reina marca el compás con el pie.'],
+  villancico: ['Villancicos en el portal', 'El heraldo da la nota y el coro entra casi a tiempo.'],
+  cenareal: ['Nochebuena en el reino', 'La mesa de siempre, con más manos y más sillas. La reina pasa el pan.'],
+  misareal: ['Misa del gallo', 'El pueblo entero frente al portón, con la campana y las estrellas.'],
+  docereal: ['Las doce', 'Suena la trompeta, suben las pelotas y todos miran al cielo.'],
 };
 
 /** (490) El hilo que prepara, para cada pieza del valle, los triángulos que se ven desde lejos: así la escena no pierde un cuadro. */
