@@ -247,14 +247,16 @@ const LOS_DOS = () => [peluche.compania(), peluche.cena()];
 const mideCena = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b) => [[a - 45, a + 62], [a + 500, a + 545], [b - 40, b + 9]]);
 /** (761) El almuerzo de los cinco: que el más chico se tira por la trampilla, que llegan los dos, que Puppy les sirve y se sienta; que se va por más y vuelve; y que se van. */
 const mideAlmuerzo = (dia) => mideCon(dia, 'comen', () => peluche.compania(), (a, b) => [[a - 6, a + 64], [a + 345, a + 440], [b - 52, b - 6]]).filter(([q]) => /peque|peluche|charola/.test(q)); // (lo que ya hacían los otros tres se mide aparte)
-/** (762) El más chico en su tablado: solo, cuando se despiertan, en la cena y al dormirse. (764) Y Puppy con él: cuando vuelve, cuando se duermen los dos, cuando despiertan y cuando se va. */
-const mideTablado = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b) => [[7.4 * 3600, 7.4 * 3600 + 40], [a - 8, a + 42], [b - 14, b + 12], [19.52 * 3600 - 2, 19.52 * 3600 + 34], [20.5 * 3600 - 3, 20.5 * 3600 + 34], [7.05 * 3600 - 524, 7.05 * 3600 - 480], [7.05 * 3600 - 430, 7.05 * 3600 - 396], [7.05 * 3600 - 3, 7.05 * 3600 + 12], [7.05 * 3600 + 60, 7.05 * 3600 + 96], [7.68 * 3600 - 4, 7.68 * 3600 + 20]]).filter(([q]) => /peque|peluche/.test(q));
+/** (762) El más chico en su tablado: solo, cuando se despiertan, en la cena y al dormirse. (764) Y Puppy con él: cuando vuelve, cuando se duermen los dos, cuando despiertan y cuando se va. Y tres de las veces que el más chico sube a la manta: él solo, con ellos de pie y con ellos sentados. */
+const mideTablado = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b, [{ visitas }]) => [...[visitas[0], visitas.findLast((t) => t < a), visitas.at(-1)].map((t) => [t - 3, t + 46]), [7.4 * 3600, 7.4 * 3600 + 40], [a - 8, a + 42], [b - 14, b + 12], [19.52 * 3600 - 2, 19.52 * 3600 + 34], [20.5 * 3600 - 3, 20.5 * 3600 + 34], [7.05 * 3600 - 524, 7.05 * 3600 - 480], [7.05 * 3600 - 430, 7.05 * 3600 - 396], [7.05 * 3600 - 3, 7.05 * 3600 + 12], [7.05 * 3600 + 60, 7.05 * 3600 + 96], [7.68 * 3600 - 4, 7.68 * 3600 + 20]]).filter(([q]) => /peque|peluche/.test(q));
 function mideCon(dia, rato, hace, tramos) {
   const f = dia || '2026-11-18', C = calendario(), malo = new Map(), her = tres({ viejos: () => [], vecino: () => null }), con = [hace()].flat(), cena = { todos: con.flatMap((v) => v.todos), grupo: { get visible() { return con.some((v) => v.grupo.visible); } }, revisa: () => con.flatMap((v) => (v.grupo.visible ? v.revisa?.() ?? [] : [])) }, ratos = ratosDe(C, f, {}, process.env.MUNDO ?? ''), [, a, b] = ratos.find(([r]) => r === rato).map((x) => x * 3600);
   con.forEach((v, i) => her.suma(v, i ? 'cena' : 'compania'));
   her.pon({ f, ratos, circo: false, portal: false });
   const apunta = (c, d, u, tope) => { const x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = u; } x.tope = tope; malo.set(c, x); };
-  for (const [de, hasta] of tramos(a, b)) {
+  her.mueve(100, { s: 8 * 3600, tu: 60, deUna: true, mira: [0, 0], quieto: false });
+  if (process.env.VISITAS) console.log(con[0].visitas?.map((t) => `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(Math.round(t % 60)).padStart(2, '0')}`).join(' '));
+  for (const [de, hasta] of tramos(a, b, con)) {
     const antes = new Map();
     for (let n = 0; n < (hasta - de) / PASO; n++) {
       const s = de + n * PASO, u = s - a, t = 100 + s;

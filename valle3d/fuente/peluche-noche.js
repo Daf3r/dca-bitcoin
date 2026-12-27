@@ -4,7 +4,7 @@ import { TOMA as V } from './gestos.js';
 import { CENA, MIDE } from './peluche-lugares.js';
 import { capas, entre } from './peluche-manos.js';
 import { enEscalera, enPaso, ESCALA, seSienta, SILLA, SUELO, TRAMOS } from './peluche-paso.js';
-import { arriba, EN_LA_CENA, FLOJO } from './peque-dia.js';
+import { arriba, deVisita, EN_LA_CENA, FLOJO, fuera } from './peque-dia.js';
 import { RATOS } from './tres-lugares.js';
 import { pagina } from './tres-noche.js';
 import { mezcla, paso, tope } from './util.js';
@@ -20,22 +20,25 @@ const pasos = (s, desde) => { const e = entra(s, desde); return s < VUELVE - 5 ?
 export const abreDeNoche = (s, desde) => pasos(s, desde).reduce((k, [t, va]) => max(k, va ? entre(t + PIE - 1.2, t + PIE - 0.5, t + CAMINO, t + CAMINO + 0.7, s) : entre(t - 0.7, t, t + ESCALA + 1, t + ESCALA + 1.7, s)), 0);
 /** Cuánto se hace a un lado el chiquitín para que pase. */
 const campo = (s, desde) => pasos(s, desde).reduce((k, [t, va]) => { const a = va ? t + 1 : t + ESCALA - 0.6, b = va ? t + PIE - 0.4 : t + CAMINO - 1.4; return max(k, entre(a - 0.9, a, b, b + 0.9, s)); }, 0);
-/** Mientras descansan, cada tanto uno de los tres se asoma a ver a los dos de abajo, y ellos voltean hacia arriba: [quién, cuánto]. `c` y `dura`, los del rato: solo si cabe entero. */
+/** Mientras descansan, cada tanto uno de los tres se asoma a ver a los dos de abajo, y ellos voltean hacia arriba: [quién, cuánto]. `c` y `dura`, los del rato: solo si cabe entero y el más chico está en su sitio. */
 const FILA = ['chiquitin', 'guia', 'camisita'], CADA = 41;
-const asoma = (s, c, dura) => { const v = s % CADA; return [FILA[Math.floor(s / CADA) % 3], c - v < -21 || c - v > dura - 30 ? 0 : entre(22, 23.4, 28, 29.6, v)]; };
+const asoma = (s, c, dura, plan) => { const v = s % CADA; return [FILA[Math.floor(s / CADA) % 3], c - v < -21 || c - v > dura - 30 || fuera(plan, s - v + 21, s - v + 31) ? 0 : entre(22, 23.4, 28, 29.6, v)]; };
 /** Hacia dónde queda uno de los de arriba, visto desde uno de abajo. */
 const haciaEl = (q, yo) => (RATOS.descansan.asiento[q][0] > SILLA[yo].orilla[0] ? 0.8 : -0.8);
-/** Los ratos en que los tres están sentados arriba: si él pasa, el chiquitín se corre de un brinquito. `reloj`: [el segundo del día, desde cuándo está el archivo]. */
+/** El brinquito del chiquitín para hacer campo; `dePie`, sin irse para atrás. */
+const aUnLado = (k, dePie) => [-0.95 * k, 0.9 * k * (1 - k), dePie ? 0 : CENA.cede[1] * k, 0];
+/** Los ratos en que los tres están sentados arriba: si él pasa, el chiquitín se corre de un brinquito. `reloj`: [el segundo del día, desde cuándo está el archivo, el plan de los tres]. */
 export function conCampo(reloj) {
   EN_LA_CENA.amigo = (s, plan) => {
     const w = reloj(), l = w ? pasos(s, w[1]) : [], suma = (f) => l.reduce((k, [t, va]) => max(k, f(t, va)), 0), g = plan.tramos.guia.find((x) => s < x.t1);
-    const ve = suma((t, va) => (va ? entre(t - 0.3, t + 0.9, t + PIE + 1, t + PIE + 2.4, s) : entre(t + 1, t + 2.4, t + CAMINO, t + CAMINO + 1.4, s))), [q, k] = asoma(s, s - (g?.c0 ?? 0), g?.dura ?? 0);
+    const ve = suma((t, va) => (va ? entre(t - 0.3, t + 0.9, t + PIE + 1, t + PIE + 2.4, s) : entre(t + 1, t + 2.4, t + CAMINO, t + CAMINO + 1.4, s))), [q, k] = asoma(s, s - (g?.c0 ?? 0), g?.dura ?? 0, plan);
     if (ve > 0 || g?.rato !== 'descansan') return [ve, suma((t, va) => (va ? entre(t + 1.8, t + 2.8, t + PIE - 0.4, t + PIE + 0.6, s) : 0)), 0.85];
     return [k, q === 'camisita' ? k : 0, haciaEl(q, 'peque')];
   };
-  for (const r of ['descansan', 'cuento']) RATOS[r].hace = Object.fromEntries(Object.entries(RATOS[r].hace).map(([q, hace]) => [q, (c, dura) => {
-    const h = hace(c, dura), w = reloj(), k = w && q === 'chiquitin' ? campo(...w) : 0, [quien, v] = w && r === 'descansan' && !k ? asoma(w[0], c, dura) : [];
-    if (k > 0) return { ...h, gira: mezcla(h.gira ?? 0, 0.45, k), ladea: mezcla(h.ladea ?? 0, 0.1, k), corre: [-0.95 * k, 0.9 * k * (1 - k), CENA.cede[1] * k, 0] };
+  for (const r of ['descansan', 'cuento', 'arriba']) RATOS[r].hace = Object.fromEntries(Object.entries(RATOS[r].hace).map(([q, hace]) => [q, (c, dura) => {
+    const h = hace(c, dura), w = reloj(), k = w && q === 'chiquitin' && r !== 'arriba' ? campo(...w) : 0, [quien, v] = w && r === 'descansan' && !k ? asoma(w[0], c, dura, w[2]) : [], [hola, sitio] = w && r !== 'cuento' ? deVisita(w[2], w[0]) : [0, 0];
+    if (hola > 0 || sitio > 0) return { ...h, gira: mezcla(h.gira ?? 0, q === 'chiquitin' ? 0.85 : 0.6, hola), cielo: (h.cielo ?? 0) * (1 - hola), ...(q === 'chiquitin' && { saluda: max(h.saluda ?? 0, hola), corre: aUnLado(sitio, r !== 'descansan') }) };
+    if (k > 0) return { ...h, gira: mezcla(h.gira ?? 0, 0.45, k), ladea: mezcla(h.ladea ?? 0, 0.1, k), corre: aUnLado(k) };
     return quien === q && v > 0 ? { ...h, gira: mezcla(h.gira ?? 0, tope(0.13 * (SILLA.peque.orilla[0] + 1.3 - RATOS[r].asiento[q][0]), -0.5, 0.5), v), baja: mezcla(h.baja ?? 0, 0.36, v), cielo: (h.cielo ?? 0) * (1 - v) } : h;
   }]));
 }
@@ -77,9 +80,9 @@ function junta(a, b, k) {
   return h;
 }
 /** Lo que hace mientras el guía está en ese tramo de su plan. */
-function conEllos(g, s) {
+function conEllos(g, s, plan) {
   if (g?.rato && g.talla === 'arriba' && g.clase === 'quieto' && COMO[g.rato]) return COMO[g.rato](min(s - g.c0, g.dura), g.dura);
-  const h = acompana(s), [q, k] = g?.rato === 'descansan' ? asoma(s, s - g.c0, g.dura) : ['', 0];
+  const h = acompana(s), [q, k] = g?.rato === 'descansan' ? asoma(s, s - g.c0, g.dura, plan) : ['', 0];
   return k > 0 ? { ...h, gira: mezcla(h.gira, haciaEl(q, 'peluche'), k), cielo: mezcla(h.cielo, 0.24, k), baja: h.baja * (1 - k), cola: max(h.cola, k) } : h;
 }
 

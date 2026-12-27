@@ -642,7 +642,7 @@ Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 - **Por mejorar**: que un día la abuela le enseñe una receta.
 
 ## El más chico (cada día) · [762](campamentos/762-el-tablado-del-mas-chico.md)
-Vive en su tablado, delante de los otros tres, y copia al chiquitín 1.3 segundos después. Baja a almorzar con ellos y vuelve a subir. Cena, oye el cuento y duerme con Puppy a su lado. Los demás ratos de abajo están por hacer.
+Vive en su tablado, delante de los otros tres, y copia al chiquitín 1.3 segundos después. Baja a almorzar con ellos y vuelve a subir. De 7:49 a 19:24, cada seis minutos sube las gradas a estar con los de arriba, o a buscarlos si andan abajo ([764](campamentos/764-la-cumbre-para-cinco.md)). Cena, oye el cuento y duerme con Puppy a su lado. Los demás ratos de abajo están por hacer.
 
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |

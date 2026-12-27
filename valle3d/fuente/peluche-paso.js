@@ -26,6 +26,8 @@ const ARRIBA = [PIE[0], PIE[2], 0.1], ABAJO = SILLA.peluche.casa;
 /** Los tres tramos a pie: a donde sirve, de ahí al tablado, y todo de corrido. `ve`, hacia el tablado; `viene`, de regreso. */
 export const TRAMOS = { sirve: ida(ARRIBA, POR, SIRVE, PI), baja: ida(SIRVE, [...DELANTE, GRADAS[1]], ABAJO), todo: ida(ARRIBA, [...POR, [SIRVE[0], SIRVE[1] - 0.2], ...DELANTE, GRADAS[1]], ABAJO, PI) };
 for (const g of Object.values(TRAMOS)) g.dura = g.ve.t1;
+/** El más chico, cuando sube a ver a los de arriba: se para donde Puppy sirve la cena, junto al chiquitín. */
+export const VISITA = ida(SIRVE, [...DELANTE, GRADAS[1]], SILLA.peque.casa);
 /** En las escaleras de la trampilla: `k`, de 0 (adentro) a 1 (arriba). Devuelve su punto y lo que lleva andado; de bajada va de espaldas a quien mira. */
 export function enEscalera(k, vuelve) {
   const [a, b, c] = vuelve ? CENA.baja : CENA.sube, q = k * (1.6 - 0.6 * k), i = 1 - q;

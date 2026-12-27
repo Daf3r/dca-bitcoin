@@ -4,7 +4,7 @@ import * as T from 'three';
 import { charola } from './chef.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
-import { abierta, AFUERA, donde, EN_LA_CENA, planDe, RITMO as RITMO_PEQUE, TALLA } from './peque-dia.js';
+import { abierta, AFUERA, donde, EN_LA_CENA, planDe, RITMO as RITMO_PEQUE, TALLA, visitas } from './peque-dia.js';
 import { A_LA_BOCA, enElPlato, leSirven, PLATOS, puppy, RITMO, TIRO } from './peluche-almuerzo.js';
 import { MIDE } from './peluche-lugares.js';
 import { capas, entre, hecho } from './peluche-manos.js';
@@ -35,7 +35,7 @@ export function compania({ tarde = false } = {}) {
   const bandeja = hecho(charola), una = () => { const o = hecho(pupusa); o.visible = false; G.add(o); return o; }, reparte = Object.fromEntries(Object.keys(PLATOS).map((q) => [q, una()])), muerden = { peque: una(), peluche: una(), guia: una() };
   G.add(bandeja, S);
   bandeja.visible = false;
-  let desde = tarde ? null : 0, plan1 = null, abrigo = null, ahora = 0;
+  let desde = tarde ? null : 0, plan1 = null, plan0 = null, abrigo = null, ahora = 0;
 
   /** Entre las dos patitas de `s`, o en una sola (`i`). */
   const palma = (s, i, toma) => { const k = `${s.quien} ${i} ${toma === MUERDE ? 1 : 0}`; if (!palmas.has(k)) palmas.set(k, s.da(i, new T.Object3D(), toma)); return palmas.get(k); };
@@ -78,10 +78,12 @@ export function compania({ tarde = false } = {}) {
   /** La pupusa del guía: con la otra patita, en el rato en que no le están dando pan. */
   const mordida = (c, dura) => { const [cada, sale] = COMEN.guia, n = floor((c + sale) / cada), c0 = n * cada - sale; return c0 < 0 || c0 + 12 > dura || !plan1.L.some((v) => v.sirve.guia + TIRO.cae < c0) ? null : bocado(c - c0, cada, cada - 1); };
 
-  conCampo(() => (desde === null ? null : [ahora, desde]));
+  conCampo(() => (desde === null || !plan0 ? null : [ahora, desde, plan0]));
 
   return {
     grupo: G, todos,
+    /** A qué segundos del día sube el más chico con los de arriba. Lo usan las pruebas. */
+    get visitas() { return plan0 ? visitas(plan0) : []; },
     /** Cuánto abre cada puerta, de 0 a 1. */
     abre: (plan, s, cual) => (cual === 'trampilla' ? max(abierta(plan1 = planDe(plan, desde ??= max(1, s)), s), abreDeNoche(s, desde)) : 0),
     /** El gorro y la bufanda de Navidad del más chico. Devuelve si hay algo nuevo que vestir. */
@@ -96,7 +98,7 @@ export function compania({ tarde = false } = {}) {
       G.visible = Boolean(plan);
       if (!plan) return;
       plan1 = planDe(plan, desde ??= max(1, seg));
-      ahora = seg;
+      ahora = seg; plan0 = plan;
       const r = plan1.comen, c = r ? seg - r.c0 : -1e6, L = plan1.L, k = donde(plan1, plan, seg, dentroDe), y = L.length ? puppy(L, c, dentroDe) : null, de = Object.fromEntries(tres.map((o) => [o.quien, o])), n = y ? null : deNoche(plan, seg, desde);
       for (const o of uniforme) o.visible = !n; // de noche ya se lo quitó
       for (const [i, s, x] of [[0, p1, y ?? n], [1, k1, k]]) if (!x) { s.obj.visible = s.antes = false; S.setMatrixAt(i, NADA); }

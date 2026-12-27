@@ -40,14 +40,24 @@ Si esa noche no hay cena, también llega: lo dice la hora, no la cena.
 
 ![La noche, en los tres mapas](../pulido-visual/lote-28/noche.webp)
 
+## El más chico no se queda clavado
+El dueño pidió más movilidad para los cuatro hermanos y Puppy. Lo grande va en la tercera entrega (ir en grupo y jugar por el valle); aquí, lo que cabe en la cumbre. **De 7:49 a 19:24, cada seis minutos, el más chico sube las gradas del tablado** (`peque-dia.js: visitas`):
+
+- **Con ellos arriba**, el chiquitín le hace campo de un brinquito y lo saluda. Mira a lo lejos con la patita en la frente, brinca con los dos bracitos en alto y se baja.
+- **Si andan abajo**, sube igual y los busca desde la orilla.
+- Tarda unos 34 segundos. No sube en la cena, en el cuento ni dormidos, ni cuando no le alcanza el tiempo para volver.
+
+![Sube y baja, en el valle y en el remendado](../pulido-visual/lote-28/visita.webp)
+
 ## Las fotos
 `postales.mjs` sienta ahora a los cinco donde antes salían los tres: el más chico siempre, y Puppy de noche y al amanecer, que es cuando está. De día no sale, porque anda en la plaza. Una toma puede pedir a los tres solos con `hermanos: null`. Se rehicieron la espera, la portada fija, el portón, los fondos y las demás en que se ve la manta, en los tres mapas.
 
 ## Lo que se midió
-- `node valle3d/movimiento.mjs --fino cena tablado`, en los tres mapas: parejo, nadie dentro de nadie, ni una patita en el hocico. La cena mide ahora a los cinco (antes, al más chico no lo miraba). Lo corre `tests/el_puppy_chef.mjs`.
+- `node valle3d/movimiento.mjs --fino cena tablado`, en los tres mapas: parejo, nadie dentro de nadie, ni una patita en el hocico. También se miden tres de las veces que el más chico sube: él solo, con ellos de pie y con ellos sentados. La cena mide ahora a los cinco (antes, al más chico no lo miraba). Lo corre `tests/el_puppy_chef.mjs`.
 - `tests/los_cinco_se_ven.mjs` mira también la cena y el cuento, desde la portada, el teléfono y la vista de la cumbre.
-- El archivo de Puppy pesa 72 KB en el valle y 74 en el remendado sin comprimir (32 KB comprimido). Su tope subió de 72 a 76. Lo común no creció: 162.3 KB de 168 en el reino y 114.8 de 120 en el remendado.
+- El archivo de Puppy pesa 73.7 KB en el valle, 74.1 en el reino y 75.3 en el remendado, sin comprimir. Su tope subió de 72 a 76. Lo común no creció: 162.3 KB de 168 en el reino y 114.8 de 120 en el remendado.
 
 ## Lo que se sabe
 - Desde el teléfono, la portada mira muy de lado: el de la camisita le tapa a ratos un tercio de la cara al guía cuando se arriman al libro, y dormido, Puppy le tapa parte de la cara al chiquitín.
+- Los tres de arriba siguen en su sitio mientras descansan: solo se mueve el más chico. Y Puppy no sube con él, porque de día está en la plaza.
 - En el remendado, desde la portada, el medallón tapa la mitad del chiquitín cuando está acostado.

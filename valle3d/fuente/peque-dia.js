@@ -3,7 +3,7 @@
 import { TOMA as V } from './gestos.js';
 import { A_LA_BOCA, alBanco, CALLEJON, DE_PIE, leSirven, tandas, TIRO } from './peluche-almuerzo.js';
 import { capas, entre } from './peluche-manos.js';
-import { GRADAS, RAMPA, seSienta, SILLA, SUELO } from './peluche-paso.js';
+import { GRADAS, RAMPA, seSienta, SILLA, SUELO, VISITA } from './peluche-paso.js';
 import { ATAJO, bocado, DETRAS, NIDO, RATOS } from './tres-lugares.js';
 import { anda, enTramo, tira } from './tres-plan.js';
 import { mezcla, paso } from './util.js';
@@ -16,6 +16,17 @@ const COMPAS = 1.3;
 const CASA = SILLA.peque.casa, SALE = [...GRADAS].reverse();
 /** (764) Lo que pone la cena (peluche-cena.js): qué hace él mientras cenan; su cuerpo, para que le llegue el tazón a las patitas; y `amigo`, cuánto voltea a ver a quien le toca (Puppy, que llega o se va; uno de sus hermanos, que se asoma), cuánto le saluda y hacia dónde queda. */
 export const EN_LA_CENA = { hace: null, oso: null, amigo: null };
+/** No se queda clavado: cada seis minutos sube las gradas, se está un rato con ellos (o los busca, si andan abajo) y vuelve a bajar. Solo cuando Puppy no está, con el tablado para él, y nunca mientras alguien usa la trampilla. */
+const CADA = 360, ESTA = 19.6, SUBE = VISITA.viene.t1, VA = [7.72 * 3600, 19.4 * 3600], NO = new Set(['cenan', 'cuento', 'duermen', 'despiertan']);
+/** Cuándo sube, en segundos del día. */
+export const visitas = (plan) => plan.visitas ??= plan.tramos.guia.filter((g) => g.clase === 'quieto' && g.rato && !NO.has(g.rato)).flatMap(({ c0, dura }) => { const l = []; for (let t = c0 + 60; t + 2 * SUBE + ESTA + 40 < c0 + dura; t += CADA) if (t > VA[0] && t < VA[1]) l.push(t); return l; });
+/** [Cuánto lo voltean a ver los de arriba, al llegar y cuando se despide; cuánto campo le hace el chiquitín]. */
+export function deVisita(plan, s) {
+  const u = s - visitas(plan).findLast((x) => x <= s);
+  return u < 2 * SUBE + ESTA ? [max(entre(SUBE - 1.6, SUBE - 0.4, SUBE + 4.4, SUBE + 5.8, u), entre(SUBE + ESTA - 4, SUBE + ESTA - 2.8, SUBE + ESTA + 1.2, SUBE + ESTA + 2.6, u)), entre(SUBE - 4.4, SUBE - 3.5, SUBE + ESTA + 3, SUBE + ESTA + 3.9, u)] : [0, 0];
+}
+/** ¿Anda de visita en algún momento de `a` a `b`? */
+export const fuera = (plan, a, b) => visitas(plan).some((t) => t < b && t + 2 * SUBE + ESTA > a);
 /** De las casas a su banquito va detrás de Puppy, por donde él. */
 const DETRAS_DE_EL = 1.75, VEL = 1.5;
 
@@ -26,7 +37,13 @@ const planes = new WeakMap();
 export function planDe(plan, desde = 0) {
   const ya = planes.get(plan);
   if (ya?.desde === desde) return ya;
-  const l = [], abre = [], r = plan.ratos.comen, L = r ? tandas(r.dura, desde > r.c0 - 14 ? max(0, desde - r.c0) : 0) : [], casa = (t0, t1) => l.push(quieto(t0, t1, 'arriba', 'casa'));
+  const l = [], abre = [], r = plan.ratos.comen, L = r ? tandas(r.dura, desde > r.c0 - 14 ? max(0, desde - r.c0) : 0) : [], casa = (t0, t1) => {
+    for (const v of visitas(plan)) {
+      if (v < t0 + 4 || v + 2 * SUBE + ESTA > t1 - 4) continue;
+      l.push(quieto(t0, v, 'arriba', 'casa'), { ...VISITA.viene, t0: v, t1: v + SUBE }, quieto(v + SUBE, v + SUBE + ESTA, 'arriba', 'visita'), { ...VISITA.ve, t0: v + SUBE + ESTA, t1: t0 = v + 2 * SUBE + ESTA });
+    }
+    l.push(quieto(t0, t1, 'arriba', 'casa'));
+  };
   /** Sale de la trampilla y se va a su sitio. */
   const vuelve = (t) => { const b = tira('chiquitin', t, true), g = anda(b.t1, 'arriba', ATAJO.frente, [...SALE].reverse(), CASA, { vel: 2, piso: RAMPA }); abre.push([t - 0.75, b.t1 + 0.2]); l.push({ ...b, asoma: true }, g); return g.t1; };
   let t = 0;
@@ -92,7 +109,7 @@ function mientras(g, s) {
 }
 /** De lo que hacía a lo que hace, sin saltos. `hace`: lo de Puppy, si es él (peluche-noche.js). */
 export function arriba(plan, s, hace = mientras) {
-  const T = plan.tramos.guia, de = (i) => { const k = paso(0, 1.4, s - T[i].t0), h = hace(T[i], s); return k < 1 && i ? pasa(de(i - 1), h, k) : h; };
+  const T = plan.tramos.guia, de = (i) => { const k = paso(0, 1.4, s - T[i].t0), h = hace(T[i], s, plan); return k < 1 && i ? pasa(de(i - 1), h, k) : h; };
   return de(max(0, T.findIndex((x) => s < x.t1)));
 }
 
@@ -108,12 +125,20 @@ function enLaMesa(L, c, dura) {
     manos: [0, 1].map((i) => capas([V.reposa, 0.85 * libre * (1 - hola)], ...enAlto((i ? 0.45 : 1) * max(hola * (0.75 + 0.25 * sin(c * 6 + i)), pide * (1 - 0.6 * e.k))), [A_LA_BOCA, e.k])) };
 }
 
+/** Con los de arriba, de pie: mira a lo lejos con la patita en la frente y después brinca con los dos bracitos en alto. */
+function arribaConEllos(u, q, L) {
+  const k = min(paso(0, 0.8, u), paso(0, 0.8, q)), h = solo(u), alza = entre(12, 13.4, 17, 18.4, u), [x, z, ry] = VISITA.viene.a, H = { sienta: 0, manos: h.manos.map((m) => ({ capas: m.capas.filter(([a]) => a !== V.reposa).map(([a, n]) => [a, n * k]) })) };
+  for (const n of ['gira', 'baja', 'cielo', 'ladea', 'mece']) H[n] = h[n] * k;
+  return { p: [x, NIDO + 0.2 * alza * (1 - Math.cos((2 * PI * u) / 0.62)), z, ry], L, H, piso: NIDO };
+}
+
 /** Dónde está y qué hace en el segundo `s`: { p: [x, y, z, ry], rz, L, H, come, casa }. Nada si no se ve. */
 export function donde(p, plan, s, dentro) {
   const g = p.l.find((x) => s < x.t1);
   if (!g || s < g.t0) return null;
   const L = TALLA[g.talla], H = { manos: [null, null] };
   if (g.clase === 'quieto') {
+    if (g.en === 'visita') return arribaConEllos(s - g.t0, g.t1 - s, L);
     const u = s - g.t0, q = g.t1 - s, k = min(g.t0 > 0 ? paso(0.15, 1.15, u) : 1, paso(0.15, 1.15, q)), h = g.en === 'mesa' ? enLaMesa(p.L, s - g.c0, g.dura) : arriba(plan, s), w = (h.sienta ?? 1) * k;
     for (const n of NUMEROS) if (h[n]) H[n] = h[n] * k;
     const [ve, adios, lado] = (g.en !== 'mesa' && EN_LA_CENA.amigo?.(s, plan)) || [0];
