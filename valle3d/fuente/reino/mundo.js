@@ -65,4 +65,4 @@ export const SUELO = {
   claro: '.7*pis',
 };
 /** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
-export const SE_SIENTAN = [];
+export const SE_SIENTAN = [], SOMBRAS = 49;

@@ -256,6 +256,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
 
   /** (669) Metros de más que deja a cada lado quien lleva capa, martillo o escudo (guiones-diez.js: `anchos`). */
   const ANCHO = {}, ancho = (s) => ANCHO[s.quien] ?? 0;
+  /** (722) El paso fino que trae un archivo aparte (reino/pasos-reino.js): quién espera antes de echar a andar, cuánto aire va entre dos y cómo se libra un mueble. Sin él, los demás mapas caminan como siempre (tests/caminan_igual.mjs). */
+  let fino = null;
+  const losDos = (a, b) => (fino ? ancho(a) + ancho(b) : Math.max(ancho(a), ancho(b))), basta = (s) => (fino && ancho(s) ? 0.05 : 0.3);
   /** (666) Los momentos en que los faroles no los prende solo el farolero (luces.js). */
   const conFaroles = new Set(), APAGADOS = [0, 0, 0, 0, 0, 0];
   let ahora = null, puesto = '', suman = null, viaje = null, tren = null, mags = null, dato = '', reloj0 = 0, enNavidad = false, juegan = true;
@@ -346,6 +349,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const vieja = ahora ?? { guion: { estan: {} }, cosas: [], manos: [], nace: t }, chispas = [...brasas], nueva = arma(k), suyas = brasas.splice(0, brasas.length, ...chispas), prisa = k === 'meta' && !suman, papeles = new Map(), siguen = [];
     for (const o of [...nueva.cosas, ...nueva.manos]) if (!vieja.cosas.includes(o) && !vieja.manos.includes(o)) { if (o.userData.sitio) crece(o, 1); o.visible = false; } // aún no se ve, pero ya se sabe lo que ocupa
     yield;
+    const turnos = fino?.turnos(vieja.k, k, enNavidad) ?? {}, suyo = nueva.guion.estan;
+    for (const [q, w] of Object.entries(turnos.ancho ?? {})) if (suyo[q]) { suyo[q] = [...suyo[q]]; suyo[q][4] = { ...suyo[q][4], ancho: w }; }
     nueva.nace = foto ? 0 : suman ? vieja.nace : t;
     /** (669) Si a la misma escena llega gente nueva, los que estaban siguen con lo suyo, en el mismo segundo; solo se mueve quien cambia de sitio. */
     const sigueIgual = (q) => { const e = vieja.guion.estan[q], n = nueva.guion.estan[q]; return suman && (e && n ? [0, 1, 2].every((i) => e[i] === n[i]) : !e && !n && !nueva.guion.fuera?.includes(q)); };
@@ -377,12 +382,12 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         siguen.push([s, b.hace]);
         continue;
       }
-      van.push({ s, a, b, t0: t, T: t, saludos: [], lleva: nueva.manos.filter((o) => dueno(o) === s), deja: vieja.manos.filter((o) => dueno(o) === s) });
+      van.push({ s, a, b, t0: t, T: t, espera: turnos.salen?.[s.quien], saludos: [], lleva: nueva.manos.filter((o) => dueno(o) === s), deja: vieja.manos.filter((o) => dueno(o) === s) });
     }
     for (const v of van) { v.de = v.a && sitioEn(v.s, v.a, t + 1); v.hacia = v.b && sitioEn(v.s, v.b, t + 7); }
     // Los de más cerca eligen primero; los demás se acomodan a ellos.
     const lejos = (v) => (v.de && v.hacia ? Math.hypot(v.de[0] - v.hacia[0], v.de[1] - v.hacia[1]) : 30), hechos = rondan.map((v) => ({ ...v, siempre: true, pasos: Array.from({ length: 96 }, (_, m) => pasoDe(v, t + m / 4)) }));
-    const junto = (s, p, yo) => [p[0], p[1], aire(s, yo) + (nueva.guion.estan[s.quien]?.[4]?.ancho ?? 0) + Math.max(ancho(s), ancho(yo))];
+    const junto = (s, p, yo) => [p[0], p[1], aire(s, yo) + (nueva.guion.estan[s.quien]?.[4]?.ancho ?? 0) + losDos(s, yo)];
     /** Con quién se toparía `w` por ese camino: se mira cada cuarto de segundo. `con`, con quién más. */
     const choca = (w) => {
       // Si lo suyo se mueve y no se da con él a tiempo, lo que falte se correría en los últimos pasos: mejor salir en otro momento.
@@ -397,7 +402,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         // (669) A quien ya llegó se le sigue mirando mientras dure este camino: el pescador tarda cuarenta segundos en irse, y la fila de la posada ya iba por donde él pasaba.
         for (const h of hechos) {
           if (h.s === w.s || (suyo && (h.siempre || enLoSuyo(h, u) === suyo)) || (!h.b && u > h.T - 0.9) || (!h.a && u < h.t0 + 0.9)) continue;
-          const l = (h.pasos[m] ??= pasoDe(h, u)), falta = aire(h.s, w.s) + 0.1 + Math.max(ancho(h.s), ancho(w.s)) - Math.hypot(x - l[0], z - l[1]);
+          const l = (h.pasos[m] ??= pasoDe(h, u)), falta = aire(h.s, w.s) + 0.1 + losDos(h.s, w.s) - Math.hypot(x - l[0], z - l[1]);
           topa += Math.max(0, falta);
           if (falta > peor) { peor = falta; donde = junto(h.s, l, w.s); con = h; }
         }
@@ -415,7 +420,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       let sitio = '', N = null;
       const camino = (de, al, por) => {
         const c = `${sitio}|${de}|${al}|${por ? (por.sale ?? por.entra).x : ''}`;
-        if (!caminos.has(c)) caminos.set(c, ruta(N ??= conGente(M, [...otros, ...esquiva, ...(ancho(v.s) ? holgados(ancho(v.s) + 0.8, ocupan) : [])]), de, al, por));
+        if (!caminos.has(c)) caminos.set(c, ruta(N ??= conGente(M, [...otros, ...esquiva, ...(ancho(v.s) ? (fino?.holgados ?? holgados)(ancho(v.s) + 0.8, ocupan) : [])]), de, al, por));
         return caminos.get(c).map((q) => [...q]);
       };
       const esquiva = [], enFila = !v.a || !v.b, vueltas = prisa ? 2 : enFila || otra ? 18 : 8;
@@ -434,6 +439,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
           if (k2 && (!w.hacia || Math.hypot(antes[0] - w.hacia[0], antes[1] - w.hacia[1]) < 0.02)) break;
           const de = w.a?.sube?.pie ?? w.de ?? [0, 0], al = w.b?.sube?.pie ?? w.hacia ?? [0, 0];
           const P = w.a && w.b ? camino(de, al) : (ancho(v.s) ? ANCHA : SALIDAS).map((x) => camino(de, al, w.a ? { sale: x } : { entra: x })).sort((p, q) => largoDe(p) - largoDe(q))[n > 9 && n % 3 === 0 && !ancho(v.s) ? 1 : 0]; // y si hay mucha fila, por la otra salida
+          if (w.b && !w.b.sube) fino?.alPaso(v.s, P, w.hacia, sitioEn(v.s, v.b, llega + 0.5));
           rodea(P, otros);
           if (w.a?.sube) P.unshift(w.de);
           if (w.b?.sube) P.push(w.hacia);
@@ -446,8 +452,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         yield;
         const { topa, donde } = choca(w);
         yield;
-        if (!mejor || topa < mejor.topa - 0.3) { mejor = w; mejor.topa = topa; }
-        if (topa < 0.3) break;
+        if (!mejor || topa < mejor.topa - basta(v.s)) { mejor = w; mejor.topa = topa; }
+        if (topa < basta(v.s)) break;
         if (donde && Math.hypot(donde[0] - (w.hacia ?? donde)[0], donde[1] - (w.hacia ?? donde)[1]) > 1.6 && (n < 4 || n % 4 === 0)) esquiva.push(donde);
         if (esquiva.length > 3) esquiva.shift();
       }
@@ -460,7 +466,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     };
     const repiensa = function* (v) {
       v.topa = choca(v).topa;
-      if (!v.via || v.topa < 0.3) return;
+      if (!v.via || v.topa < basta(v.s)) return;
       hechos.splice(hechos.indexOf(v), 1);
       yield* planea(v, van.indexOf(v), true);
     };
@@ -489,7 +495,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       van.forEach((v, i) => { for (const k in v) delete v[k]; Object.assign(v, limpios[i]); });
     }
     van.forEach((v, i) => Object.assign(v, mejores[i]));
-    yield* apartan([...van, ...rondan, ...quedan]); // (los que se quedan quietos también cuentan: al hacerse a un lado, se les metían encima)
+    yield* apartan([...van, ...rondan, ...quedan], ocupan); // (los que se quedan quietos también cuentan: al hacerse a un lado, se les metían encima)
     // Los que se cruzan de frente se saludan.
     for (let i = 0; i < van.length; i++) for (let j = i + 1; j < van.length; j++) {
       yield;
@@ -571,12 +577,20 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     for (const { t: c, x, z } of v.aparta ?? []) { const k = paso(c - 1.7, c - 0.1, u) * (1 - paso(c + 0.1, c + 1.7, u)) * paso(v.t0, v.t0 + 0.8, u) * (1 - paso(v.T - 0.8, v.T, u)); l[0] += x * k; l[1] += z * k; }
     return porElMedio(l);
   };
+  /** (722) Junto a un mueble, con las manos ocupadas: el mismo paso a un lado que se le da a otro oso. */
+  function* delMueble(v, ocupan) {
+    if (!fino || !v.via || !ancho(v.s)) return;
+    for (const p of fino.alMueble((u) => anduvo(v, u), v.t0 + 0.4, v.T - 0.4, ancho(v.s), ocupan)) (v.aparta ??= []).push(p);
+    yield;
+  }
   /** Si aun así dos se topan, el que anda da un paso a un lado; si andan los dos, la mitad cada uno. */
-  function* apartan(van) {
+  function* apartan(van, ocupan) {
     for (let vuelta = 0; vuelta < 6; vuelta++) for (let i = 0; i < van.length; i++) for (let j = 0; j < i; j++) {
       yield;
+      if (!j) yield* delMueble(van[i], ocupan);
+      if (i === 1) yield* delMueble(van[0], ocupan);
       const p = van[i], q = van[j], ini = Math.min(p.via ? p.t0 : 1e9, q.via ? q.t0 : 1e9), fin = Math.max(p.via ? p.T : 0, q.via ? q.T : 0);
-      const cabe = aire(p.s, q.s);
+      const cabe = aire(p.s, q.s) + (fino ? losDos(p.s, q.s) : 0);
       let d0 = cabe - 0.08, c = 0, l = null;
       for (let u = ini; u < fin; u += 0.12) {
         const a = anduvo(p, u), b = anduvo(q, u), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -723,7 +737,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
     },
     /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. `deUna`: con el movimiento reducido no hay cuadros en los que llegar, y aparecen en su sitio. */
-    suma({ guiones, invitan, prenden = [], anchos = {}, juegan: ratos }, deUna) { if (ratos?.has(puesto) && !ahora) coloca(puesto); for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, ronda: gente.ronda, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && (mas[puesto] || ratos?.has(puesto))) { if (deUna) coloca(puesto); else suman = puesto; } },
+    suma({ guiones, invitan, prenden = [], anchos = {}, juegan: ratos, fino: f }, deUna) { if (f) fino = f; if (ratos?.has(puesto) && !ahora) coloca(puesto); for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, ronda: gente.ronda, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && (mas[puesto] || ratos?.has(puesto))) { if (deUna) coloca(puesto); else suman = puesto; } },
     /** (666) Si en lo que toca los faroles los prende alguien de la plaza: cuánto alumbra cada uno, en el orden de la ronda (luces.js). */
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */

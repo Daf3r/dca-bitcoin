@@ -14,10 +14,12 @@ export const MUNDOS = ['reino', 'remiendo'];
 export const archivoDe = (mundo) => join(app, mundo ? `valle-3d-${mundo}.js` : 'valle-3d.js');
 /** (665) Lo que cada mundo baja después de pintar, cada cosa en su archivo: `fuente/<mundo>/<nombre>.js` es la entrada, y en la app, `valle-3d-<nombre>.js` (aparte.js).
  * (730) Lo que tienen todos los mapas, como el peluche, tiene su entrada en `fuente/<nombre>.js`, y en la app hay uno por mapa: `valle-3d-peluche.js`, `valle-3d-peluche-reino.js`… */
-export const APARTE = { '': ['peluche'], reino: ['peluche'], remiendo: ['los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo', 'peluche'] };
+export const APARTE = { '': ['peluche'], reino: ['los-diez', 'fiestas-reino', 'peluche'], remiendo: ['los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo', 'peluche'] };
 /** Dónde está la entrada de `n`, y cómo se llama su archivo en la app. */
 const entradaDe = (mundo, n) => { const suya = join(fuente, mundo, `${n}.js`); return mundo && existsSync(suya) ? suya : join(fuente, `${n}.js`); };
-const salidaDe = (mundo, n) => (mundo && !existsSync(join(fuente, mundo, `${n}.js`)) ? `${n}-${mundo}` : n);
+/** (720) El remendado tuvo primero a los suyos y se quedó con el nombre; los de otro mapa llevan el del mapa. */
+const REPITE = { reino: ['los-diez'] };
+const salidaDe = (mundo, n) => (mundo && (REPITE[mundo]?.includes(n) || !existsSync(join(fuente, mundo, `${n}.js`))) ? `${n}-${mundo}` : n);
 /** Las mallas ya esculpidas de un mundo (cuece.mjs). */
 export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);
 

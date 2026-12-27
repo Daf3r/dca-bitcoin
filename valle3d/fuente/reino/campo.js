@@ -149,7 +149,7 @@ function ermita(m, az) {
 function vereda(m, az) {
   for (const [x, z, ry, s] of pasos(VEREDA, 0.86)) m.pon(CANTO[floor(s * 3) % 4], ['#d8ccb0', '#c6b999', '#e2d8c0'][floor(az() * 3)], { x: x + (az() - 0.5) * 0.16, y: altura(x, z) + 0.02, z: z + (az() - 0.5) * 0.12, sx: 0.46, sy: 0.12, sz: 0.36, ry: ry + az() - 0.5 });
 }
-/** Donde en las fiestas cuelga algo del muro (engalana.js), sin peñascos delante. */
+/** Donde en las fiestas cuelga algo del muro (fiestas-reino.js), sin peñascos delante. */
 const CUELGA = [[11, 27.4], [15.3, 29.2], [31.5, 25.6], [42.3, 22.6], [51, 16.6], [-7.8, 23.4]];
 const baja = (x, z) => min(1, max(0, (min(...CUELGA.map(([a, b]) => hypot(a - x, b - z))) - 1.5) / 1.6));
 /** El pie de la muralla: la tierra que se le amontona, y encima peñascos en grupos, hierba alta y alguna mata. Se abre en la puerta y donde sale el agua. */
