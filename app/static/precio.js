@@ -120,10 +120,10 @@ export function refrescar() {
 }
 
 function colocar() {
-  // Nace de la etiqueta del precio: su misma esquina, sin salirse de la pantalla (en el teléfono es una hoja y manda el CSS).
-  const r = $('cotizacion').getBoundingClientRect(), ancho = panel.offsetWidth || 432;
-  panel.style.setProperty('--dpr-x', `${Math.round(Math.max(16, Math.min(r.left - 6, document.documentElement.clientWidth - ancho - 16)))}px`);
-  panel.style.setProperty('--dpr-y', `${Math.round(Math.max(12, r.top - 6))}px`);
+  // Nace de la etiqueta del precio: su misma esquina, sin salirse de la pantalla (en el teléfono es una hoja y manda el CSS). La del letrero está abajo (697): de ahí se abre hacia arriba.
+  const r = $('cotizacion').getBoundingClientRect(), ancho = panel.offsetWidth || 432, { clientWidth: w, clientHeight: h } = document.documentElement;
+  panel.style.setProperty('--dpr-x', `${Math.round(Math.max(16, Math.min(r.left - 6, w - ancho - 16)))}px`);
+  panel.style.setProperty('--dpr-y', `${Math.round(Math.max(12, Math.min(r.top - 6, h - panel.offsetHeight - 16)))}px`);
 }
 
 export function abrir() {

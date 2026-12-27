@@ -1849,7 +1849,7 @@ function* componerMontana(host, { sats, meta, letrero = null, etapa = meta, inic
     if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
     if ((tocable || ambiente) && !pelicula) {
       const bordePlaza = Math.max(pb.xFin, pb.x0 + 48);
-      const cartel = tocable ? letrero?.(host.parentElement?.querySelector('#m-parada'), W, H, sitioFauna(W, H, lg, bordePlaza)) : null, sitio = cartel ?? sitioFauna(W, H, lg, bordePlaza);
+      const cartel = tocable ? letrero?.(W, H, sitioFauna(W, H, lg, bordePlaza)) : null, sitio = cartel ?? sitioFauna(W, H, lg, bordePlaza);
       dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1, estado.papel);
       visitaFauna(host, sitio);
       if (tocable) {

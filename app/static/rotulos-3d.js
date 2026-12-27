@@ -1,8 +1,8 @@
 // (438, 656) Lo que va encima del valle en la portada: las cifras de los campamentos, «Tú», la etapa que sigue, y dónde quedan los botones (las banderas,
 // la plaza y el letrero del prado). Con el valle en 3D los coloca paisaje-3d.js en cada cuadro; con la foto del reino, foto-fija.js, una vez.
-import { $, R, rutaCercana, vozLibro } from './estado.js';
+import { $, R, vozLibro } from './estado.js';
 import { enDock } from './pestanas.js';
-import { ponerLetrero } from './arte-paradas.js';
+import { colocaLetrero } from './letrero.js';
 import { altitud, nombreHito } from './lib.js';
 import { CORTO, MEDIO, sinMovimiento } from './movimiento.js';
 
@@ -19,18 +19,12 @@ const caja = (n, [a, b, c, d], minimo = 48) => {
   const w = Math.max(minimo, c - a), h = Math.max(minimo, d - b), x = (a + c - w) / 2, y = (b + d - h) / 2;
   Object.assign(n.style, { left: `${x.toFixed(0)}px`, top: `${y.toFixed(0)}px`, width: `${w.toFixed(0)}px`, height: `${h.toFixed(0)}px` });
 };
-/** Lo que queda de la zona de la plaza sin la del letrero: a la izquierda del poste y por encima de las letras, o por encima de los dos. */
+/** Lo que queda de la zona de la plaza sin la del letrero: a su izquierda o por encima, lo que deje más. */
 function sinElLetrero([x0, y0, x1, y1], l) {
-  if (!l) return [x0, y0, x1, y1];
-  const abajo = Math.min(y1, l.letras), lado = Math.min(x1, l.poste[0] - 2), encima = Math.min(y1, l.alto - 2);
-  const [a, b] = (lado - x0) * (abajo - y0) >= (x1 - x0) * (encima - y0) ? [lado, abajo] : [x1, encima];
+  if (!l || l[0] >= x1 || l[1] >= y1) return [x0, y0, x1, y1];
+  const lado = l[0] - 2, encima = l[1] - 2;
+  const [a, b] = (lado - x0) * (y1 - y0) >= (x1 - x0) * (encima - y0) ? [lado, y1] : [x1, encima];
   return [x0, Math.min(y0, b - 48), a, b];
-}
-/** Vuelve a ser el del paisaje dibujado, que lo coloca montana.js. */
-export function sueltaLetrero() {
-  const b = $('m-parada');
-  for (const n of [b, ...b.children]) n.removeAttribute('style');
-  b.removeAttribute('data-al-pie');
 }
 const ALTA = matchMedia('(min-height: 560px)'); // lo mismo que pide el CSS para que la escena llegue abajo
 /** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. También mientras se espera (499): la escena ya mide lo mismo
@@ -121,55 +115,9 @@ export function rotulero(capa, elValle, mas = []) {
     }
     const plaza = $('m-pueblo'), [x0, y0, x1, y1] = valle.caja('plaza');
     plaza.hidden = x1 < 60 || y0 > H - pie();
-    alPie = letrero(W, H);
-    caja(plaza, sinElLetrero([Math.max(0, x0), y0, Math.min(W, x1), Math.min(H, y1)], alPie));
-    valle.plantaPoste();
+    caja(plaza, sinElLetrero([Math.max(0, x0), y0, Math.min(W, x1), Math.min(H, y1)], colocaLetrero(W, H)?.caja));
+    if (valle.plantaPoste() === false) cuadro = 0; // en cuanto se pueda
     ladoEtapa();
-  }
-  /** Lo que ocupa el letrero en vertical (`letreroAlPie`), o nada. @type {{ poste: number[], alto: number, letras: number } | null} */
-  let alPie = null;
-  /** (520) El letrero del prado: abajo a la derecha. El poste está plantado en el valle (`plantaPoste`), en el hueco que le deja el botón; el nombre y
-   * lo que falta van a su izquierda. Al lado de la barra si cabe, que ahí no tapa el claro donde está el animal que visita; si no, encima de ella. En
-   * vertical, lo de `letreroAlPie`. */
-  function letrero(W, H) {
-    const b = $('m-parada'), parada = rutaCercana().paradas[0];
-    ponerLetrero(b, parada, R.sats);
-    b.removeAttribute('data-corto');
-    b.toggleAttribute('data-al-pie', W < H * 1.07);
-    if (W < H * 1.07) return b.hidden ? null : letreroAlPie(b, W);
-    for (const n of b.children) n.removeAttribute('style');
-    const ancho = W >= 1100 && ALTA.matches, alto = ancho ? Math.round(Math.min(112, H * 0.105)) : W >= 700 ? 78 : 60, barra = $('barra').getBoundingClientRect(), dock = $('pestanas').getBoundingClientRect(), arriba = host.getBoundingClientRect().top;
-    Object.assign(b.style, { left: '', width: '', right: '18px', top: '', height: `${alto}px` });
-    const libre = W - barra.right - 22, alLado = ancho && pie() && libre >= b.offsetWidth;
-    if (alLado) b.style.right = `${Math.round(libre - b.offsetWidth + 6)}px`;
-    else if (ancho && pie()) b.style.right = `${Math.round(W - barra.right + 6)}px`;
-    b.style.top = `${Math.round((alLado ? dock.bottom - arriba : pie() ? dock.top - arriba - (ancho ? 10 : 15) : H - 10) - alto)}px`;
-    return null;
-  }
-  /** (520) En vertical, el poste va en uno de sus dos sitios del prado (`paseo.js: POSTES`), que los animales rodean, y las letras debajo, entre el
-   * poste y la barra: ahí no tapan la fuente ni a nadie. Devuelve lo que ocupan el poste y las letras. */
-  function letreroAlPie(b, W) {
-    const [texto, poste] = b.children, [x0, y] = valle.caja('letrero'), arriba = host.getBoundingClientRect().top, mas = $('anotar').getBoundingClientRect();
-    let techo = juntoDePie() ? Math.min(host.clientHeight - 80, mas.width ? mas.top - arriba - 4 : 1e4) : $('pestanas').getBoundingClientRect().top - arriba - 2;
-    const alto = W >= 700 ? 78 : W < 360 ? 48 : 60, medio = alto * 0.385;
-    // En la foto (656) el poste no está plantado: si el prado queda bajo la barra, sube hasta que quepan las letras, y ellas no pisan al globero.
-    const cara = valle.suelto ? valle.caja('globero') : null;
-    if (cara && techo > cara[1] && techo - texto.offsetHeight < cara[3]) techo = cara[1] - 3;
-    const hasta = () => Math.min(y + 3, valle.suelto ? techo - texto.offsetHeight - 3 : techo);
-    Object.assign(b.style, { left: '0', right: '', width: '', height: '' });
-    // El nombre, en un renglón a la derecha de «Anotar». Si se pasa por poco, ese renglón le va por encima al círculo; si no, en dos.
-    const orilla = W - 12, desde = mas.top - arriba < techo && mas.width ? mas.right + 4 : 12, cabe = Math.floor(orilla - desde);
-    texto.style.maxWidth = '';
-    const largo = texto.offsetWidth, encima = largo > cabe && largo < cabe + 46 && Math.min(hasta() + texto.offsetHeight, techo) - texto.lastElementChild.offsetHeight <= mas.top - arriba + 1;
-    if (largo > cabe && !encima) texto.style.maxWidth = `${cabe}px`;
-    const pie = hasta(), plaza = valle.caja('plaza');
-    // Si en la foto el poste sube hasta la plaza, va al claro de la derecha: en su sitio de siempre le tapaba la cara al globero.
-    const x = x0 + (valle.suelto && pie < y && pie > plaza[1] ? (plaza[2] - plaza[0]) * 0.128 : 0);
-    const w = Math.min(cabe, Math.max(48, texto.offsetWidth)), h = Math.max(48, texto.offsetHeight), izq = Math.round(Math.max(desde, Math.min(x - w / 2, orilla - w))), sube = Math.round(Math.min(pie + texto.offsetHeight, techo) - h);
-    b.style.width = `${w}px`;
-    Object.assign(b.style, { left: `${izq}px`, top: `${sube}px` });
-    Object.assign(poste.style, { left: `${Math.round(x - medio - izq)}px`, top: `${Math.round(pie - alto - sube)}px`, width: `${Math.round(2 * medio)}px`, height: `${alto}px` });
-    return { poste: [x - medio, x + medio], alto: pie - alto, letras: sube };
   }
   /** Los pone en su sitio; `llego` dice si la cámara está quieta. Los botones, que no se ven moverse, de vez en cuando. Devuelve si tocó medirlos. */
   function coloca(llego = true) {
@@ -189,5 +137,5 @@ export function rotulero(capa, elValle, mas = []) {
     if (etapa?.lado) lleva(etapa, valle.enAltitud(etapa.value, etapa.lado * 2.1, 0.6), etapa.lado > 0 ? '0%' : '-100%');
     return toca;
   }
-  return { rotulos, coloca, otraVez: () => { cuadro = 0; }, alPie: () => alPie };
+  return { rotulos, coloca, otraVez: () => { cuadro = 0; } };
 }

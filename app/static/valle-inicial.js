@@ -3,7 +3,8 @@
 import { $, R, S, esAdmin, reducido, rutaCercana, vozLibro } from './estado.js';
 import './casa.js';
 import { abrirMontana, subir } from './montana.js';
-import { ponerLetrero, sitioLetrero, trajeDeRuta } from './arte-paradas.js';
+import { trajeDeRuta } from './arte-paradas.js';
+import { colocaLetrero } from './letrero.js';
 import {
   aniosDelLibro, aniversario, bosqueFamiliar, chocolateDelHito, cumpleHoy, eco, farolDeLaRed,
   farolDelHito, fiestaPorVer, hayAurora, hoyISO, llevaTu, lluviaEstrellas, mesesDelLibro, primeraCompra,
@@ -37,13 +38,10 @@ export function opcionesValle({ techo, pie }, inicio, plantar, traje, datos = S)
   const cercana = ruta.paradas[0];
   return {
     techo, pie, inicio, plantar, libro, tocable: true,
-    letrero: (b, W, H, fauna) => {
-      ponerLetrero(b, cercana, R.sats);
-      if (!b || !cercana) return fauna;
-      const { corto, x, y, alto, fauna: suya } = sitioLetrero(W, H, fauna);
-      b.toggleAttribute('data-corto', corto);
-      Object.assign(b.style, { left: '', right: `${Math.round(W - x)}px`, top: `${Math.round(y)}px`, height: `${alto}px`, width: '' });
-      return suya;
+    // En el dibujo, el letrero va a la izquierda del animal que visita; con el valle en 3D o su foto, donde siempre (letrero.js).
+    letrero: (W, H, fauna) => {
+      const dibujo = !document.documentElement.matches('[data-tresd], [data-espera3d], [data-fija]'), l = colocaLetrero(W, H, dibujo && W >= 700 ? { x: fauna.x - 10 } : null);
+      return dibujo && l && W < 700 ? { ...fauna, x: Math.min(fauna.x, l.caja[0] - 8 - fauna.lado) } : fauna;
     },
     sats: R.sats, meta: R.meta, etapa: R.etapa, compras: R.nCompras, ventas: R.nVentas,
     fechas: Object.fromEntries(R.camino.map(h => [h.m, h.fecha])),
