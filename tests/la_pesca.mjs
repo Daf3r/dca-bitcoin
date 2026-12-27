@@ -84,6 +84,30 @@ try {
   });
   assert.deepEqual({ ...m, saco: m.saco > 3, llamadas: m.llamadas < 320 }, { libre: true, sin: false, toca: 'La pesca', lanza: 'lanza', vista: 'pesca', saco: true, fin: 'fin', llamadas: true, otra: true, vuelve: 'laguna', lloviendo: false });
 
+  // (711) Con el movimiento reducido el valle solo pinta los cuadros que se le piden: la partida corre igual, y al dejarla no se queda pintando.
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  const q = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), P = await import('/pesca.js'), lienzo = document.createElement('canvas'), pasos = [];
+    let cuadros = 0;
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [300, 200], hora: 'dia', vista: 'laguna', t: 0, dia: {}, alPintar: () => { cuadros++; } });
+    const espera = (si) => new Promise((ya) => { const t0 = performance.now(), mira = () => (si() || performance.now() - t0 > 12000 ? ya(si()) : setTimeout(mira, 30)); mira(); });
+    const quieto = () => new Promise((ya) => { const de = cuadros; setTimeout(() => ya(cuadros - de), 600); });
+    await espera(() => cuadros > 2);
+    const j = P.partida({ azar: () => 0.5, alCambiar: (f) => pasos.push(f) });
+    v.pesca(j);
+    j.toca();
+    const pica = await espera(() => j.fase === 'muerde');
+    j.toca();
+    const sale = await espera(() => j.fase === 'lista');
+    j.acaba();
+    v.pesca(null);
+    const sigue = await new Promise((ya) => setTimeout(() => ya(quieto()), 1500));
+    v.destruye();
+    return { pica, sale, pasos, sigue };
+  });
+  assert.deepEqual(q, { pica: true, sale: true, pasos: ['lanza', 'espera', 'tantea', 'muerde', 'sale', 'lista', 'fin'], sigue: 0 });
+  await p.emulateMedia({ reducedMotion: null });
+
   // Ya en la app: del cuaderno a la laguna, y un minuto con el botón.
   await p.waitForSelector('html[data-tresd] .escena > .valle-3d', { state: 'attached' });
   const cuaderno = async () => { await p.evaluate(() => document.getElementById('m-fauna').click()); await p.waitForFunction(() => /\d+ de 10/.test(document.getElementById('fa-pesca').innerText)); };

@@ -45,6 +45,7 @@ function cuenta() {
   const [titulo, linea] = lugar === 'plaza' ? cartelConCine(valle) : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento).map((l) => l.replace(/ y, si tocas el agua.*/, '.')) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : CARTELES[lugar]?.() ?? ['', ''];
   dicho = valle.momento;
   cartel.dataset.lugar = lugar;
+  cartel.toggleAttribute('data-reyes', lugar === 'plaza' && valle.tele.reyes.length > 0); // (711) vienen por donde va el cartel
   const caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   h.textContent = titulo;
   p.textContent = linea;
@@ -59,8 +60,9 @@ function ve(k, calma, segundos) {
   porContar = k !== 'portada';
   donde = null;
   // La placa del saldo mide lo que miden sus dos renglones, que cambian con la cifra.
-  const saldo = $('t-saldo').closest('.saldo'), x0 = saldo.getBoundingClientRect().left;
+  const saldo = $('t-saldo').closest('.saldo'), { left: x0, top } = saldo.getBoundingClientRect();
   $('montana').parentElement.style.setProperty('--tv-placa', `${Math.ceil(Math.max(...[...saldo.querySelectorAll('#s-saldo-v > *, #tv-fija')].map((e) => e.getBoundingClientRect().right)) - x0)}px`);
+  cartel.style.setProperty('--tv-arriba', `${Math.round(top)}px`);
   cartel.replaceChildren();
   raiz.toggleAttribute('data-tv-pasea', true); // al volver, se quita cuando la cámara se para
   valle.ve(k, calma);

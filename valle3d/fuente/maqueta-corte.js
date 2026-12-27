@@ -3,9 +3,10 @@
 // matas, sillares) se queda lo que cabe entero, así que nada sale cortado por la mitad.
 import * as T from 'three';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
+import { VUELTA_VELERO } from './mundo.js';
 import { AGUA, altura } from './terreno.js';
 
-const { abs, cos, hypot, max, min, PI, sign, sin } = Math;
+const { abs, atan2, cos, hypot, max, min, PI, sign, sin } = Math;
 /** El borde: un rectángulo de esquinas redondas. Al poniente quedan enteras la plaza y la playa; al frente, el prado; atrás, la orilla de la montaña. */
 export const BORDE = { x0: -101, x1: 103, z0: -86, z1: 134, r: 11 };
 /** Hasta dónde baja la tierra: ahí empieza la madera. */
@@ -18,6 +19,13 @@ export function alBorde(x, z) {
   const a = abs(x - CX) - MX + BORDE.r, b = abs(z - CZ) - MZ + BORDE.r;
   return BORDE.r - hypot(max(a, 0), max(b, 0)) - min(max(a, b), 0);
 }
+/** (711) Por dónde va el velero en el segundo `t`: [x, z, hacia dónde mira]. Va por el agua de su mapa (mundo.js), y en todos igual de rápido. */
+export function velero(t) {
+  const [x, z, rx, rz] = VUELTA_VELERO, u = (t * 1.18) / rz;
+  return [x + cos(u) * rx, z + sin(u) * rz, atan2(-cos(u) * rz, -sin(u) * rx)];
+}
+/** Cuánto más grande que en el lago. */
+export const TALLA_VELERO = 1.3;
 /** El contorno, `mas` metros más afuera: puntos [x, z] en orden, sin repetir el primero. `B`: el de otra pieza, como la del faro. */
 export function contorno(mas = 0, n = 9, B = BORDE) {
   const l = [], r = B.r + mas, CX = (B.x0 + B.x1) / 2, CZ = (B.z0 + B.z1) / 2, MX = (B.x1 - B.x0) / 2, MZ = (B.z1 - B.z0) / 2;

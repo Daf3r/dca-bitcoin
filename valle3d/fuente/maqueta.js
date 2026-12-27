@@ -13,7 +13,7 @@ import { bosqueDeAtras } from './espalda.js';
 import { fondos } from './fondos.js';
 import { enHuerto } from './huerto.js';
 import { aguacero, algodon } from './maqueta-cielo.js';
-import { alBorde, BORDE, cabe, canto, CENTRO, contorno, fondoDeAtras, HONDO, materialCanto, parte, resina, soloDonde } from './maqueta-corte.js';
+import { alBorde, BORDE, cabe, canto, CENTRO, contorno, fondoDeAtras, HONDO, materialCanto, parte, resina, soloDonde, TALLA_VELERO, velero } from './maqueta-corte.js';
 import { BORDE_FARO, cantoDelFaro, mudaElFaro } from './maqueta-faro.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { enSolar } from './obra.js';
@@ -347,11 +347,9 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
       const { piezas, humo } = tren.userData.taller, a = humo.instanceMatrix.array;
       for (const [g] of piezas) if (g.position.x < ADENTRO) g.visible = false;
       for (let i = 0; i < humo.count; i++) if (a[i * 16 + 12] < BOCA - 0.4) a[i * 16] = a[i * 16 + 5] = a[i * 16 + 10] = 0;
-      // El velero da vueltas por el agua del naciente.
-      const u = t * 0.031, [rx, rz] = [6.5, 38], ve1 = laguna.userData.velero;
-      ve1.position.set(90 + cos(u) * rx, ve1.position.y, -34 + sin(u) * rz);
-      ve1.rotation.y = atan2(-cos(u) * rz, -sin(u) * rx);
-      ve1.scale.setScalar(1.3);
+      const ve1 = laguna.userData.velero;
+      [ve1.position.x, ve1.position.z, ve1.rotation.y] = velero(t);
+      ve1.scale.setScalar(TALLA_VELERO);
       llueve.visible = U.uLluvia.value > 0.01;
       nubes.va(t, cam);
     },
