@@ -14,10 +14,9 @@ export const CAMBIOS = [
   {
     id: '2026-12-wp-el-mundo-remendado',
     items: [
-      'Hay un mapa nuevo: el mundo remendado, hecho de pedazos de muchos lugares cosidos con un hilo de luz.',
-      'Se escoge en «Tu cuenta», Apariencia, «Mapa». Ahí mismo se vuelve al valle o al reino, cuando se quiera.',
-      'Cada aparato recuerda el suyo: si nadie lo cambia, todo sigue como estaba.',
-      'Lleva sus propios vecinos, sus fiestas, ocho lugares junto al lago y su montaña, con otro camino.',
+      'Hay un mapa nuevo: el mundo remendado, cosido con un hilo de luz.',
+      'Se escoge en «Tu cuenta», Apariencia, «Mapa». Cada aparato recuerda el suyo.',
+      'Tiene sus vecinos, sus fiestas y otro camino a la cima.',
       'Las cuentas y las compras son las mismas en los tres.',
     ],
   },
