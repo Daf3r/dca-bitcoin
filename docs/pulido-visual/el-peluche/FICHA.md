@@ -1,6 +1,6 @@
-# El peluche de la familia, chef del pueblo (boceto)
+# Puppy, el peluche de la familia y chef del pueblo
 
-Aprobado por el dueño el 26 dic 2026 (hora de El Salvador). Su lote se abre después del de los diez vecinos del reino.
+Aprobado por el dueño el 26 dic 2026 (hora de El Salvador). Lo construyó el lote 27.
 
 Un cachorrito celeste de peluche que vive en la plaza, juega con los oseznos y cocina. Es siempre el mismo; lo que cambia de un mapa a otro es su uniforme, su cocina y su comida. La hoja está en `hoja.webp`.
 
@@ -30,16 +30,13 @@ Un cachorrito celeste de peluche que vive en la plaza, juega con los oseznos y c
 En todos, el mandil es de cintura: el bordado del pecho no se tapa.
 
 ## Sus tres momentos
-1. **Juega**, sin uniforme: corre alrededor de la fuente detrás de los oseznos (ya está en `vida.js`, a prueba).
-2. **Cocina** en la plaza, en [-31, 103.6]: revuelve la olla y sirve; la osezna, el osezno y la abuela comen al lado.
-3. **Lleva la cena** a los tres hermanos, de 18:50 a 19:20, antes del cuento de las 19:30. En la manta caben los cuatro sin taparse la cara.
+1. **Juega** con los oseznos, sin uniforme, de 7:00 a 17:30. [733](../../campamentos/733-puppy-juega.md)
+2. **Cocina** en la plaza. [732](../../campamentos/732-la-cocina-de-puppy.md)
+3. **Lleva la cena** a los tres hermanos, de 18:50 a 19:20. [731](../../campamentos/731-la-cena-de-los-tres.md)
 
-## Primera entrega: el valle
-- La cena en `cena.webp`, la cocina en `cocina.webp` y su rato en la plaza en `plaza.webp`, a la hora real. Las medidas, en `medidas.txt`.
-- Cocina de 17:45 a 18:45; en época de lluvia, desde las 18:30. La cena es de 18:50 a 19:20. De 7:00 a 17:30 juega con los oseznos, sin uniforme.
+Todo está hecho en los tres mapas de hoy. Cómo está armado y qué escribe un mapa nuevo, en el [730](../../campamentos/730-puppy-en-su-archivo.md).
 
-## Lo que falta
-- El reino y el remendado con sus sitios. Allá, de 18:00 a 20:00, manda el martillo: hay que ver cómo caben la cocina y el rato de los faroles.
-- El uniforme remendado pesa 23 mil triángulos y debe bajar a 12 mil: se le pueden quitar las puntadas de atrás.
-- Un solo sombrero: en una fiesta con gorro propio, sin el de chef.
-- Teléfono, tele, lluvia, Navidad y movimiento reducido; su retrato y su nombre donde se presentan los vecinos; el paseo del Modo ambiental; pruebas y documentos.
+## Las láminas
+- `hoja.webp`, lo que aprobó el dueño.
+- `cena.webp` y `cocina.webp`, en el valle; con `-reino` y `-remiendo`, en los otros. `plaza.webp`, su rato con los oseznos.
+- `manos-valle.webp`, `manos-reino.webp` y `manos-remiendo.webp`, las patitas de cerca.

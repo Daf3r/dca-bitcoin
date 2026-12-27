@@ -271,7 +271,8 @@ Van después del ánimo del precio (`DIARIO` en `guiones.js`). Los domingos por 
 | `sombra` | 11:30 a 12:30 | La abuela se pasa a la sombra de la ceiba y se echa aire con su soplador de palma, once segundos sí y cuatro no. Los demás, en lo suyo; el perro y el gato también | que alguien le lleve agua de tamarindo |
 | `siesta` | 12:30 a 14:00 | El osezno duerme en la hamaca y la abuela lo mece; el cartero cabecea de pie | que la osezna le ponga una mantita |
 | `trompo` | 14:00 a 18:00 (si no llueve) | Dos trompos que bailan y cabecean; los oseznos tiran de la pita | capirucho y chibolas otros días |
-| `pupusas` | 18:00 a 20:00 | La panadera palmea la masa; el comal humea y todos esperan con su vaso | que coman |
+| `cocina` | 17:45 a 18:45 (en el remendado, 17:00 a 17:45), los días en que hay cena | Puppy, el cachorrito de peluche, revuelve la olla y les llena el tazón al osezno, a la osezna y a la abuela ([732](campamentos/732-la-cocina-de-puppy.md)) | – |
+| `pupusas` | 17:45 o 18:45 a 20:00 | La panadera palmea la masa; el comal humea y todos esperan con su vaso | que coman |
 | `fresca` | 20:00 a 22:00 | Chocolate, plática y música; los oseznos persiguen luciérnagas y no alcanzan ninguna | sillas en las puertas |
 | `cuentos` | los martes de 20:00 a 21:30 y las noches de luna llena desde las 20:00 | La maestra lee entre velitas, las luciérnagas dibujan al personaje del cuento de esa noche y el Cipitío se asoma dos veces detrás de la ceiba ([584](campamentos/584-noches-de-cuento.md)) | sombras de manos en la pared |
 | `luna` | la noche más llena del mes, 22:00 a 23:30 | El músico no se va a dormir: toca despacio y la abuela, la maestra y el cartero se quedan a oírlo mirando la luna. El lago está de plata ([531](campamentos/531-luna-llena.md)) | que alguien baile solo; un tecolote que conteste |
@@ -478,9 +479,9 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 | 12:30 a 14:00 | `siesta` | `trepa`, colgado de la ceiba | Duerme de cabeza; su hilo se mece con la hamaca | Los de hoy |
 | 14:00 a 16:00, lunes a viernes | `torres` | `trepa`, bajo la rama de la derecha | Cada minuto el cartero le da una carta para las torres del fondo; sube, se pierde entre las hojas y vuelve sin ella | La panadera |
 | 14:00 a 16:00, sábados | `poda` | `garras` (−32.4, 105.2) | Poda dos setos con forma de osito; a uno le falta una oreja | La maestra y la panadera |
-| 16:00 a 17:00, menos domingos | `trono` | `rey`, en su trono (−34, 102) | Llega andando, sube de espaldas y se sienta. Nadie se le acerca hasta que el osezno le lleva una flor; la huele, asiente y los dos oseznos se sientan a sus pies | La panadera y el cartero |
-| 17:00 a 17:30 | `rasgadura` | `hechicero`, flotando | Cada cinco minutos el mundo se descose en uno de tres sitios. El osezno se asusta; él baja y lo cose en trece puntadas | El músico y la maestra |
-| 17:30 a 18:00 | `faroles` | `visor` (−41.2, 101.2) y el farolero | El farolero prende los dos de la izquierda; él se toca la sien y enciende los otros cuatro con la mirada. Una sola ronda | La panadera, el globero y la abuela |
+| 16:00 a 16:30, menos domingos | `trono` | `rey`, en su trono (−34, 102) | Llega andando, sube de espaldas y se sienta. Nadie se le acerca hasta que el osezno le lleva una flor; la huele, asiente y los dos oseznos se sientan a sus pies | La panadera y el cartero |
+| 16:30 a 17:00; los días sin cocina, hasta las 17:30 | `rasgadura` | `hechicero`, flotando | Cada cinco minutos el mundo se descose en uno de tres sitios. El osezno se asusta; él baja y lo cose en trece puntadas | El músico y la maestra |
+| 17:45 a 18:00, menos domingos; los días sin cocina, desde las 17:30 | `faroles` | `visor` (−41.2, 101.2) y el farolero | El farolero prende los dos de la izquierda; él se toca la sien y enciende los otros cuatro con la mirada. Una sola ronda | La panadera, el globero y la abuela |
 | 18:00 a 20:00 | `martillo` | `martillo` (−23.4, 102.8) | Dejó el martillo parado de cabeza junto al comal. El osezno jala, no se mueve, se sacude y vuelve a probar, cada 14 s | La abuela y la osezna |
 | 20:00 a 22:00 | `fresca` | `escudo` (−27.4, 101.8) y `armadura` (−23.4, 103.4) | Descansan del oficio: uno con café, el otro alumbra con el pecho | El cartero y el globero |
 | Tardes de lluvia | `trueno` | `martillo` (−25.2, 104.6) | Al empezar alza el martillo, le cae un rayo y se suelta el agua. Él no la decide | El músico y el cartero |
@@ -588,6 +589,18 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 - **La fiesta de una meta** mientras reparten, comen o duermen la siesta tiene su propio reparto de sitios (`tres-plaza.js: meta`).
 - **Al probar con el lote 23**: la cámara de la tele volará hasta «Tú» con cada compra. Nadie debe quedar delante de ella ni bajo la cifra, que sale a la izquierda.
 - **Por mejorar**: una mañana de lluvia en el portal.
+
+## Puppy, el cachorrito de peluche (cada día) · [730](campamentos/730-puppy-en-su-archivo.md)
+
+| Rato | Dónde | Qué hace | Con quién | En qué mapas |
+|---|---|---|---|---|
+| Juega, 7:00 a 17:30 | Alrededor de la fuente; se sienta en su orilla, (−43.3, 104.8) | Corre el último de la fila. Cada tres carreras se sienta a verlos y los saluda. Va sin uniforme | Los oseznos | Todos |
+| Cocina, 17:45 a 18:45 (remendado, 17:00 a 17:45) | (−31, 103.6), subido en su cajón | Revuelve, sirve con el cucharón y devuelve el tazón en la patita. Al final se lleva la olla en brazos | El osezno (−34.3, 104.5), la osezna (−26.3, 104.9) y la abuela (−23.8, 103.2). El cartero, la maestra y el músico, en lo suyo | Cada uno con su cocina y su comida |
+| Sube la cena, 18:50 a 19:20 | De detrás de las casas a la bodega, la trampilla y la almohada del chiquitín | Reparte cuatro tazones, come con ellos, recoge y baja | Los tres hermanos | Todos |
+
+- **La cocina solo sale si esa noche hay cena**; y no hay cena si llueve a esa hora ni en las Gemínidas. [734](campamentos/734-cuando-sale-puppy.md)
+- **Sin uniforme en la plaza; con el de cada mapa, al cocinar y en la cena.** Lleva un solo gorro, también en Navidad.
+- **Por mejorar**: que un día la abuela le enseñe una receta.
 
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |

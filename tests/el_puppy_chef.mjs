@@ -30,7 +30,7 @@ const C = ctx.libroCielo, { build } = await import('../valle3d/mundos.mjs'), { m
 const piezas = async (mundo) => {
   process.env.MUNDO = mundo; // mundos.mjs lo lee al empezar
   const { outputFiles } = await build({
-    stdin: { contents: "export { vida } from './vida.js'; export { llegan } from './osos.js'; export { tres } from './tres.js'; export { momentos } from './momentos.js'; export { NIDO } from './tres-lugares.js'; export * as peluche from './peluche.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+    stdin: { contents: "export { vida } from './vida.js'; export { llegan } from './osos.js'; export { tres } from './tres.js'; export { momentos } from './momentos.js'; export { NIDO } from './tres-lugares.js'; export * as peluche from './peluche.js'; export { luces } from './luces.js'; export { U } from './materiales.js'; export { hay } from './aparte.js'; export { esperan, ratoMundo } from './guiones-mundo.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
     write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
@@ -110,6 +110,32 @@ for (const [i, { tres, peluche, llegan, vida, momentos, NIDO }] of DE.entries())
   assert.ok(pelon, `${mapa}: en la plaza no anda, o lleva algo en la cabeza`);
   assert.ok(talla('osezno') > antes[1] && talla('peluche') === antes[0], `${mapa}: el cachorrito creció (${antes[0]} a ${talla('peluche')})`);
   ok(`${mapa}: llega sin aparecer de golpe, un solo gorro y no crece`);
+}
+
+// ── Los faroles del remendado ── allá los prenden entre dos osos cuando acaba la cocina: el farolero no puede haberlos prendido antes.
+{
+  const { llegan, vida, momentos, luces, U, hay, esperan, ratoMundo } = DE[2], diez = hay('los-diez'), g = vida(), DESDE = 17.45 * 3600, HASTA = 17.8 * 3600, dt = 0.2;
+  llegan(diez.visten);
+  const m = momentos(g, false, (/** @type {number} */ t) => t, () => ({ hoy: F, hora: 17.5, s: 0 })), L = luces(g, () => m.estorbos ?? []);
+  for (const x of [diez, DE[2].peluche]) m.suma(x);
+  U.uFaroles.value = 1;
+  let antes = null, hoy = '', prendidos = 0, apagan = 0;
+  for (let s = DESDE; s < HASTA; s += dt) {
+    const h = s / 3600, turno = h < 17.75 ? 'cocina' : 'pupusas', dia = { turno, hora: h, hoy: F, navidad: false }, k = turno === 'cocina' ? turno : ratoMundo(dia);
+    if (k !== hoy) { m.pon(k, !hoy); hoy = k; }
+    m.mueve(s);
+    L.mueve(dt, s, { sale: h >= 17.5, faroles: h >= 17.5 ? 1 : 0 }, { deUna: !antes, puede: !m.deCamino, prendidos: m.prende ?? esperan(dia) });
+    const v = [...U.uFarol.value];
+    if (turno === 'cocina' && h > 17.5) prendidos = Math.max(prendidos, ...v);
+    if (antes && h > 17.5) apagan += v.filter((x, i) => x < antes[i] - 0.01).length;
+    antes = v;
+  }
+  assert.equal(hoy, 'faroles');
+  assert.equal(prendidos, 0, 'remiendo: con la cocina puesta ya hay faroles prendidos');
+  assert.equal(apagan, 0, 'remiendo: un farol se apaga y se vuelve a prender');
+  assert.ok(antes?.every((x) => x > 0.99), `remiendo: quedan faroles sin prender: ${antes}`);
+  assert.equal(esperan({ turno: 'cocina', hora: 17.6, hoy: '2027-12-27', navidad: true }), null);
+  ok('remiendo: los faroles se prenden una sola vez, cuando acaba la cocina');
 }
 
 // ── Va aparte ── nada suyo en el archivo que abre la portada.

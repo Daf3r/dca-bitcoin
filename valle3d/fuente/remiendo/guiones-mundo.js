@@ -21,6 +21,9 @@ export function ratoMundo({ turno = '', hora: h = 12, hoy = '2026-12-24', animo 
     default: return turno; // siesta y fresca: el guion de siempre, con uno o dos más
   }
 }
+/** (732) Los días de cocina, los faroles se prenden cuando ella acaba, a las 17:45: hasta entonces el farolero no sale, que si no se prenderían dos veces. */
+export const esperan = (d) => (d.turno === 'cocina' && !d.navidad && ratoMundo({ ...d, turno: 'pupusas', hora: 17.75 }) === 'faroles' ? APAGADOS : null);
+const APAGADOS = [0, 0, 0, 0, 0, 0];
 /** De noche descansan: de 22:00 a 4:00 no hace falta bajarlos, salvo que haya fiesta. */
 export const losEspera = ({ hora: h = 12, meta = '', turno = '' }) => Boolean(meta) || /^f31-/.test(turno) || (h >= 4 && h < 22);
 /** Quienes están a toda hora, en su propio archivo: tres guardianes sostienen el otro mundo (los-guardianes.js). */
