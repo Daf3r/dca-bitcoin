@@ -4,8 +4,8 @@ import * as T from 'three';
 import { sobre } from './capa.js';
 import { carrete } from './costurero.js';
 import { altura, enLargo } from './terreno.js';
-import { ALERO, almohada, boca, bolsillo, cobijas, HEBRA, hombrera, LATON, manta, tablita } from './tres-cosas.js';
-import { CEBRA, ESCALERA, pisoAbajo, PUESTOS, TELAR } from './tres-lugares.js';
+import { ALERO, almohada, boca, bolsillo, cobijas, HEBRA, hombrera, LATON, manta, tablado, tablita } from './tres-cosas.js';
+import { CEBRA, ESCALERA, pisoAbajo, PUESTOS, TABLADO, TELAR } from './tres-lugares.js';
 
 const { PI, atan2, cos, hypot, sin } = Math, TINTES = ['#2a8a60', '#1f7350', LATON];
 export const PUERTAS = { bodega: { sitio: PUESTOS.bodega, tintes: TINTES }, postigo: { sitio: PUESTOS.postigo, lejos: true, tintes: TINTES } };
@@ -51,6 +51,7 @@ export function casa(m, v) {
   en(PUESTOS.trampilla, () => boca(m));
   en(PUESTOS.manta, () => manta(m));
   en(PUESTOS.almohada, () => almohada(m));
+  en([TABLADO.x, PUESTOS.manta[1] + 0.01 - TABLADO.baja, TABLADO.z, 0], () => tablado(m, TABLADO));
   en(PUESTOS.tablita, () => tablita(m, [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], '#2a8a60'));
   for (const [cual, solo] of [['bodega', false], ['postigo', true]]) { const [x, y, z, ry] = PUESTOS[cual]; m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => bolsillo(m, v, solo))); }
   m.en({ x: TELAR.x, y: altura(TELAR.x, TELAR.z) - 0.02, z: TELAR.z }, () => telar(m));

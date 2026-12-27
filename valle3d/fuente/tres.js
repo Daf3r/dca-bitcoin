@@ -60,7 +60,8 @@ function nieveEncima(s) {
 /** @param {{ alCambiar?: (o: T.Object3D) => void, viejos: () => any[], vecino: (q: string) => any }} op `viejos`: los tres de siempre, que se esconden mientras andan estos; `vecino`: uno del pueblo por su nombre */
 export function tres({ alCambiar, viejos, vecino }) {
   const G = new T.Group(), todos = [];
-  let util = null, visita = null;
+  let util = null;
+  const visitas = {}, abren = (cual) => Object.values(visitas).reduce((k, v) => max(k, v.abre(plan, seg, cual)), 0);
   G.visible = false;
   G.name = 'hermanos';
   /** Dónde toca el chiquitín al guía cuando va a hombros, y cuánto se marca (osos.js: `pielTocada`). */
@@ -395,11 +396,11 @@ export function tres({ alCambiar, viejos, vecino }) {
       sigueATu(tu, sube, salta ? 0 : dt, salta);
       moja = salta ? Number(llueve) : tope(moja + (llueve ? dt : -dt) / 2.4);
       // La trampilla se abre para que pasen y se cierra sola.
-      const k = max(abierta(plan, seg), visita?.abre(plan, seg, 'trampilla') ?? 0);
+      const k = max(abierta(plan, seg), abren('trampilla'));
       c.hojas.forEach((h, i) => { h.rotation.z = (i ? -1 : 1) * 2.05 * k; });
       // Las dos puertas de la bodega, igual: cerradas mientras no pasa nadie. La del mar no se dibuja desde el pueblo, que la montaña la tapa.
       for (const p of c.puertas) {
-        const e = max(entornada(plan, seg, p.cual), visita?.abre(plan, seg, p.cual) ?? 0);
+        const e = max(entornada(plan, seg, p.cual), abren(p.cual));
         p.oscuro.visible = e > 0;
         p.quicio.visible = !p.lejos || !ojo || ojo.z < 60;
         p.hojas.forEach((h, i) => { h.rotation.y = (i ? 1 : -1) * 1.95 * e; });
@@ -456,11 +457,11 @@ export function tres({ alCambiar, viejos, vecino }) {
         o.anima(t, { ...H, mira });
       }
       c.sueltas?.mueve(cosas, (q) => todos.find((s) => s.quien === q));
-      visita?.mueve(t, { plan: mandan ? plan : null, seg, tu, tres: todos });
+      for (const v of Object.values(visitas)) v.mueve(t, { plan: mandan ? plan : null, seg, tu, tres: todos, dt, salta, alegria, ojo, quieto: calma });
     },
-    /** (731) Alguien que los visita con su propia cuenta del reloj (peluche-cena.js): `abre`, cuánto abre cada puerta; `mueve`, lo que hace en cada cuadro, ya con los tres en su sitio. */
-    suma(v) { visita = v; G.add(v.grupo); alCambiar?.(v.grupo); },
-    get visita() { return visita; },
+    /** (731) Quienes los acompañan con su propia cuenta del reloj (peluche-cena.js; 761: compania.js), cada uno con su nombre: `abre`, cuánto abre cada puerta; `mueve`, lo que hace en cada cuadro, ya con los tres en su sitio. */
+    suma(v, cual = 'cena') { visitas[cual] = v; G.add(v.grupo); alCambiar?.(v.grupo); },
+    visitas,
     /** Para las pruebas: dónde está cada uno, de qué tamaño y en qué anda (`dentro`: ya cayendo al hoyo o en lo oscuro de la bodega). */
     get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, montado: (d?.monta ?? -1) >= 0, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },
     /** (673) Lo que ocupan junto a «Tú» mientras lo saludan, desde que salen hacia él: [dónde se paran, cuánto miden]. Sus letreros no les caen encima. */

@@ -275,7 +275,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     comereal: () => {
       const g = GUION.comen(), estan = {
         cartero: g.estan.cartero, panadera: g.estan.panadera,
-        juglar: de10('juglar', -22.6, 102.5, -0.6, 6), aguadora: de10('aguadora', -50.8, 102.1, 0.6, 3), colmenera: de10('colmenera', -41.9, 104.6, 0.9, 5),
+        juglar: de10('juglar', -21.2, 102.6, -0.6, 6), aguadora: de10('aguadora', -50.8, 102.1, 0.6, 3), colmenera: de10('colmenera', -41.9, 104.6, 0.9, 5),
       };
       return { ...g, estan, fuera: fuera(estan) };
     },

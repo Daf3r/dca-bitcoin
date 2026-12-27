@@ -436,8 +436,9 @@ export async function montar(lienzo, op) {
   if (pel) llegan(pel.visten);
   /** (733) A qué horas anda suelto por la plaza: antes de cocinar se va a poner el uniforme. */
   const juegan = (h = dia.hora ?? 12) => h >= 7 && h < 17.5;
-  const cenan = (d = dia) => d.hermanos?.ratos?.some(([r, a, b]) => r === 'cenan' && (d.hora ?? 12) > a - 0.17 && (d.hora ?? 12) < b + 0.05), conCena = (tarde) => { if (her.visita || !cenan()) return; her.suma(pel.cena({ tarde })); sinEspejo(her.grupo); };
-  const leToca = (d) => cenan(d) || d.turno === 'cocina' || (juegan(d.hora) && CORREN.has(loSuyo(d)));
+  const cenan = (d = dia) => d.hermanos?.ratos?.some(([r, a, b]) => r === 'cenan' && (d.hora ?? 12) > a - 0.17 && (d.hora ?? 12) < b + 0.05), con = { cena: () => cenan(), compania: () => Boolean(dia.hermanos) }, conCena = (tarde) => { for (const q in con) if (!her.visitas[q] && con[q]()) { her.suma(pel[q]({ tarde }), q); her.visitas[q].abriga?.(Boolean(dia.navidad)); sinEspejo(her.grupo); } };
+  /** (761) Con los tres hermanos anda también el más chico, a cualquier hora. */
+  const leToca = (d) => Boolean(d.hermanos) || d.turno === 'cocina' || (juegan(d.hora) && CORREN.has(loSuyo(d)));
   // Si al abrir ya le toca, se pide mientras se arma el valle: llega antes de que se enseñe, y ya está en lo suyo. Si tarda, viene caminando.
   let seEnsena = false;
   const alInstante = () => FOTO || !cuadro || !seEnsena || reposo.matches;
@@ -552,6 +553,7 @@ export async function montar(lienzo, op) {
     if (her.pon(dia.hermanos)) { sinEspejo(her.grupo); veg.userData.despeja(estorba); }
     peluche();
     if (her.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
+    if (her.visitas.compania?.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
     hayCirco(Boolean(dia.circo));
     revisa = true; // si se está en la orilla, lo que acaba de llegar al pueblo también se ve de lejos
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
@@ -829,7 +831,7 @@ export async function montar(lienzo, op) {
   const cu = rellanos.cumbre;
   let cualAviso = 0;
   /** (735) Desde dónde se mira la cena mientras dura, en el mapa donde la cumbre se ve de lejos. */
-  const deCena = () => (her.visita?.grupo.visible && pel?.MIRA) || null;
+  const deCena = () => (her.visitas.cena?.grupo.visible && pel?.MIRA) || null;
   const VISTAS = {
     compra: {}, // (681) hasta «Tú», al entrar una compra: su toma la da tele.js
     // (532) La noche de las Gemínidas los tres están en el prado: se mira por encima de ellos, hacia el cielo.
@@ -1639,7 +1641,7 @@ export async function montar(lienzo, op) {
     if (!quieto || tHora < 1 || tP < 1 || sube || pes.grupo.visible || (cual === 'cueva' && gru.lista && !gru.dentro)) pide();
   }
   // Tocar un osito: saluda y dice quién es.
-  const aLaMano = () => [...osos.todos, ...vec.todos, ...her.todos, ...(her.visita?.todos ?? [])].filter((s) => s.obj.visible); // quien ya se fue a casa no se toca donde estuvo
+  const aLaMano = () => [...osos.todos, ...vec.todos, ...her.todos, ...Object.values(her.visitas).flatMap((v) => v.todos)].filter((s) => s.obj.visible); // quien ya se fue a casa no se toca donde estuvo
   const quien = (x, y, holgura = 0) => {
     let mejor = null, d0 = 1e9;
     for (const s of aLaMano()) {
@@ -1843,7 +1845,7 @@ export async function montar(lienzo, op) {
     cajasOsos: () => [caja('osos'), ...CARAS.map((p) => [...enPantalla(p, -1.4, 1.3), ...enPantalla(p, 1.4, -1.3)]), ...her.junto.map(([p, m]) => [...enPantalla(p, -2.2, m), ...enPantalla(p, 2.2)]), ...(gua?.caras() ?? []).map((p) => [...enPantalla(p, -1.9, 1.9), ...enPantalla(p, 1.9, -1.9)])], // los de la cumbre, siempre los primeros
     cajaTu: () => cajaDe(yo),
     /** (673) Dónde anda cada uno de los tres hermanos y en qué. Lo usan las pruebas. */
-    get hermanos() { return her.activo ? { sitios: her.sitios, viajes: her.viajes, ...her.anda, cena: Boolean(her.visita?.grupo.visible) } : null; },
+    get hermanos() { return her.activo ? { sitios: her.sitios, viajes: her.viajes, ...her.anda, cena: Boolean(her.visitas.cena?.grupo.visible), con: her.visitas.compania?.sitios ?? {} } : null; },
     /** Dónde está cada vecino del pueblo que se ve: { quien: [x, y, z, hacia dónde mira] }. Lo usan las pruebas. */
     get sitios() { return Object.fromEntries(osos.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, [s.obj.position.x, s.obj.position.y, s.obj.position.z, s.obj.rotation.y]])); },
     /** Lo que pasaría en la plaza con ese turno. Con esto se arma la agenda de un día (viaje.js). */

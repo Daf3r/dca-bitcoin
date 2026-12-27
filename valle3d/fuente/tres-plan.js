@@ -39,7 +39,7 @@ function andaCamino(t0, sitio, s, fin, vuelve, prisa) {
   return { clase: 'anda', t0, t1: t0 + antes + luego + P.dura, talla: 'arriba', de, a, P: { ...P, en: ancho }, antes, luego, piso: (_x, _z, d) => alto(d) };
 }
 /** Se tira al hoyo (o, con `vuelve`, sale de él de un brinco). */
-const tira = (q, t0, vuelve = false) => ({ clase: 'brinca', t0, t1: t0 + BRINCO.coge + BRINCO.dura * finDe(TALLA.arriba[q]) + (vuelve ? 0.3 : 0), talla: 'arriba', quien: q, vuelve });
+export const tira = (q, t0, vuelve = false) => ({ clase: 'brinca', t0, t1: t0 + BRINCO.coge + BRINCO.dura * finDe(TALLA.arriba[q]) + (vuelve ? 0.3 : 0), talla: 'arriba', quien: q, vuelve });
 
 /** Dónde deja un tramo a su dueño en el segundo `t`: { x, y, z, ry, anda, dist, prepara, vuela }, o nada si no se ve. */
 export function enTramo(g, t) {

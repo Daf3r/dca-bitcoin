@@ -2328,7 +2328,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const deRed = fs.readdirSync(new URL('../app/static/', import.meta.url)).filter((f) => /^(foto-)?red-.*\.webp$/.test(f));
   ok(deRed.length === 18 && deRed.every((f) => usos.includes(`"${f}"`) || usos.includes(`'${f.slice(0, -5)}'`)), `red: cada foto se usa (${deRed.length})`);
   ok(deRed.every((f) => fs.statSync(new URL(`../app/static/${f}`, import.meta.url)).size <= (f.startsWith('foto-') ? 62_000 : 35_000)), 'red: ninguna foto pesa de más');
-  ok(/ x="70" y="0" width="60" height="90"/.test(osito('lee', { tam: 90, pie: [100, 90] })), 'ositos: con `pie`, el osito se para en ese punto del dibujo');
+  ok(/ x="69.5" y="0" width="61" height="90"/.test(osito('lee', { tam: 90, pie: [100, 90] })), 'ositos: con `pie`, el osito se para en ese punto del dibujo');
 
   const P = await import('../app/static/arte-osos-poses.js');
   const { PARTES } = await import('../app/static/arte-osos.js');

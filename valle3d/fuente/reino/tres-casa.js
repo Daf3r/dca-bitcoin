@@ -3,8 +3,8 @@
 import * as T from 'three';
 import { paseo } from './camina.js';
 import { TOMA as V } from './gestos.js';
-import { almohada, manta, tablita, trampilla } from './tres-cosas.js';
-import { carteroArriba, ESCALERA, guardia, pisoAbajo, PUESTOS, TALLA_GUARDIA } from './tres-lugares.js';
+import { almohada, manta, tablado, tablita, trampilla } from './tres-cosas.js';
+import { carteroArriba, ESCALERA, guardia, pisoAbajo, PUESTOS, TABLADO, TALLA_GUARDIA } from './tres-lugares.js';
 import { PORTAL } from './taller.js';
 import { semilla } from './util.js';
 
@@ -54,6 +54,7 @@ export function casa(m) {
   en(PUESTOS.trampilla, () => trampilla(m));
   en(PUESTOS.manta, () => manta(m));
   en(PUESTOS.almohada, () => almohada(m));
+  en([TABLADO.x, PUESTOS.manta[1] + 0.01 - TABLADO.baja, TABLADO.z, 0], () => tablado(m, TABLADO));
   en(PUESTOS.tablita, () => tablita(m, [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], '#cbb68c'));
   en(PUESTOS.arcon, () => arcon(m));
   // Las gradas: una losa por escalón, atravesada en el camino.

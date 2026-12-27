@@ -9,7 +9,7 @@ const ANDAN = {
   escuela: ['andan en la escuela', '¿Cuánto creció?', 'El guía marca al chiquitín en la puerta de la escuela. El de la camisita se mide solo.', 'escuela'],
   cartero: ['andan entregando cartas', 'Una carta por entregar', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'plaza'],
   libreria: ['andan entregando la última carta', 'La última carta', 'Era para la maestra, que se la lee a los tres delante de su librería.', 'plaza'],
-  comen: ['están almorzando en la plaza', 'El almuerzo en la plaza', 'Hay pupusas, y la panadera les guardó pan.', 'plaza'],
+  comen: ['están almorzando en la plaza', 'El almuerzo en la plaza', 'Puppy les sirve pupusas y se sienta con ellos.', 'plaza'],
   siesta: ['están en la plaza con la abuela', 'Una siesta con la abuela', 'El chiquitín se le durmió encima. Los otros dos no tienen sueño.', 'plaza'],
   gato: ['andan buscando al gato', '¿Y el gato?', 'Lo buscan por todos lados menos arriba. El chiquitín ya lo vio, y nadie le hace caso.', 'escuela'],
   atardecer: ['se fueron a ver el atardecer', 'El atardecer', 'Se sentaron a ver cómo se va el sol, con el chiquitín en hombros del guía.', 'playa'],

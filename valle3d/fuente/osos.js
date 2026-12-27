@@ -375,6 +375,43 @@ function peto(m, color, { y0 = 12, y1 = 28, alto = 40, w = 0.62, hebilla = ORO }
     m.sin(() => { const q = enRopa(s * (w - 0.13), alto - 3.2, 1.6); m.esfera(1, hebilla, { x: q[0], y: q[1], z: q[2], sx: 1.8, sy: 1.8, sz: 1, n: 10 }); });
   }
 }
+/** La mezclilla del overol del guía. */
+const MEZCLILLA = '#2b3a72';
+/** El overol del guía: derecho a media panza, con dos tirantes que pasan por los hombros y se cruzan atrás, su parche y una florecita donde nace un tirante. */
+function overol(m, color, tirante, { y0 = 12, y1 = 33.5 } = {}) {
+  const l = [[0, y0], [anchoTorso(y0) + 1.6, y0 + 0.4]], D = 0.62;
+  for (const y of [16, 20, 24, 28, y1 - 1]) l.push([anchoTorso(y) + 2.5, y]);
+  l.push([anchoTorso(y1) + 2.8, y1], [anchoTorso(y1) + 1, y1 + 0.9]);
+  m.torno(l, color, { sz: FONDO + 0.02, n: 40 });
+  for (const s of [-1, 1]) correa(m, [[s * D, y1 - 2], [s * D, y1 + 4], [s * (D + 0.06), 44], [s * 1.02, 50], [s * 1.9, 49.6], [s * 2.62, 44], [s * 3.1, 38], [s * 3.55, y1 - 1.5]], 1.9, tirante, 0.35);
+  m.sin(() => {
+    // El pespunte de arriba, el parche con su montaña y los dos botones.
+    m.tubo(Array.from({ length: 49 }, (_, i) => enRopa((i / 48) * 6.2832, y1 - 2.6, 1)), 0.32, '#5d6fae', { n: 5, tramos: 90 });
+    ovalo(m, 1.6, 26.2, 7.6, 3.7, enTorso(), 1.15, NARANJA);
+    montanita(m, 1.6, 26, 0.34, enTorso(), 1.6, '#fff3dc', '#fff3dc');
+    const q = enRopa(D, y1 - 1.9, 1.7); m.esfera(1, ORO, { x: q[0], y: q[1], z: q[2], sx: 1.7, sy: 1.7, sz: 1, n: 10 });
+  });
+  const f = enRopa(-D, y1 - 0.6, 2.4); m.en({ x: f[0], y: f[1], z: f[2], ry: -D, rx: -0.08 }, () => flor(m, 4.3, '#fffaf0', '#f4c63d'));
+}
+/** El camisón del de la camisita: una camisa larga y suelta, sin botones, con la orilla del cuello y la de abajo, y una montañita cerca del ruedo. Sentado, le cae sobre las piernas. */
+function camison(m, color, orilla, sentado) {
+  const y0 = sentado ? 10.4 : 9.4, r = sentado ? 26.2 : 25.8, sz = FONDO + 0.02, R = [[r, y0 + 1.2], [r - 0.2, y0 + 5], [r - 0.5, y0 + 9], [25.4, 23], [25.1, 27], [anchoTorso(31) + 2.1, 31]];
+  if (!sentado) { m.falda = y0 - 1; m.vuelo = r; }
+  for (const y of [35, 40, 44, 48]) R.push([anchoTorso(y) + 1.7, y]);
+  m.torno([[0, y0 + 1.4], [r - 1.4, y0], ...R, [10.5, 51.5], [0, 53]], color, { sz, n: 40 });
+  m.torno([[13, 47.4], [17.2, 48.4], [17, 50.4], [12, 51.6]], orilla, { sz: 0.95, n: 26 });
+  m.torno([[r - 0.4, y0 - 0.5], [r + 0.9, y0 + 0.5], [r + 0.7, y0 + 2.6], [r - 0.3, y0 + 3.2]], orilla, { sz, n: 40 });
+  const en = tabla(R.map(([a, y]) => [y, a]));
+  m.sin(() => montanita(m, 4.6, y0 + (sentado ? 9.6 : 8), 0.46, (x, y) => sz * Math.sqrt(Math.max(0, (en(y) + 0.15) ** 2 - x * x)), 0.4, '#3f86b8', '#e8f5fa'));
+}
+/** La orilla de abajo de cada pierna, sobre el pie descalzo. */
+function valencianas(m, sentado, color, r) {
+  for (const l of [-1, 1]) {
+    m.hueso = l < 0 ? PATA_I : PATA_D;
+    if (sentado) m.pon(new T.TorusGeometry(8.5, r, 8, 26), color, { x: 18.7 * l, y: 9.1, z: 17.2, ry: 0.28 * l, rx: 0.08 }); else m.torno([[8.1, 6.2], [9.1, 6.6], [9, 8.6], [7.8, 9]], color, { x: 9.6 * l, n: 22 });
+  }
+  m.hueso = CUERPO;
+}
 const boton = (m, x, y, r, c, mas) => m.esfera(1, c, { x, y, z: enTorso(mas)(x, y) + 0.2, sx: r, sy: r, sz: r * 0.5, n: 10 });
 /** Una camisa de rayas parejas: cada raya es su propia vuelta de tela, con el borde limpio. */
 function rayada(m, [a, b], ancho) {
@@ -496,25 +533,15 @@ const VESTIR = {
   guiaPie(m) { this.guia(m, false); },
   camisitaPie(m) { this.camisita(m, false); },
   guia(m, sentado = true) {
-    base(m, { sentado, bota: '#6f3f24', pantalon: '#b98b54', copete: true, brazos: [-1, 1].map((l) => (!sentado ? { manga: NAVY, puno: NARANJA } : { manga: NAVY, puno: NARANJA, codo: [26 * l, 33, 5], mano: [22 * l, 23.5, 14], dedos: [-0.35 * l, -0.42, 0.84], palma: [0, -1, -0.3], cierra: 0.34 })) }, () => {
-      if (sentado) m.esfera(1, '#b98b54', { y: 16, z: 1, sx: 24, sy: 10, sz: 20, n: 22 });
-      prenda(m, NAVY, 19, { borde: NARANJA });
-      correa(m, [[-1.1, 50.4], [-0.6, 48.4], [0, 43], [0.46, 35], [0.98, 26.5], [1.7, 25], [2.5, 31], [3.2, 39], [4, 46.5], [4.7, 50.4], [5.18, 50.4]], 3, ROJO, -0.6);
-      m.sin(() => montanita(m, -8.5, 32, 0.78, enTorso(), 0.45, NARANJA, '#ffe9c8'));
-      m.torno([[12, 47.5], [16.8, 48.5], [16.6, 50.6], [12, 52]], '#153a56', { sz: 0.95, n: 24 });
+    base(m, { sentado, pantalon: MEZCLILLA, copete: true, brazos: [-1, 1].map((l) => (!sentado ? {} : { codo: [26 * l, 33, 5], mano: [22 * l, 23.5, 14], dedos: [-0.35 * l, -0.42, 0.84], palma: [0, -1, -0.3], cierra: 0.34 })) }, () => {
+      if (sentado) m.esfera(1, MEZCLILLA, { y: 16, z: 1, sx: 24, sy: 10, sz: 20, n: 22 });
+      overol(m, MEZCLILLA, ROJO);
     });
+    valencianas(m, sentado, MEZCLILLA, 1.1);
   },
   camisita(m, sentado = true) {
-    base(m, { sentado, boca: 'abierta', brazos: [-1, 1].map((l) => (!sentado ? { manga: '#79c4e8', puno: BLANCO, largo: 0.4 } : { manga: '#79c4e8', puno: BLANCO, largo: 0.4, codo: [26 * l, 33, 5], mano: [20 * l, 24, 15], dedos: [-0.6 * l, -0.3, 0.7], palma: [0, -0.9, -0.4], cierra: 0.3 })) }, () => {
-      prenda(m, '#79c4e8', 21, { borde: '#5fb0d8' });
-      m.sin(() => {
-        tela(m, [-7, -3.5, 0, 3.5, 7], () => 35.5, (x) => 25 + 0.03 * x * x, enTorso(), 0.45, BLANCO);
-        montanita(m, 0, 30, 0.5, enTorso(), 0.8, NARANJA);
-        boton(m, 0, 44.6, 1.3, '#2f7fae');
-        boton(m, 0, 39.8, 1.3, '#2f7fae');
-      });
-      for (const l of [-1, 1]) m.torno([[0, -1.3], [4.4, -0.6], [4.4, 0.6], [0, 1.3]], BLANCO, { x: 5 * l, y: 49.4, z: 13.6, rx: 1.15, rz: 0.5 * l, sz: 0.62, n: 12 });
-    });
+    const tela1 = '#9ed0e2', orilla = '#62b4dc';
+    base(m, { sentado, boca: 'abierta', cola: false, brazos: [-1, 1].map((l) => (!sentado ? { manga: tela1, puno: orilla, largo: 0.52 } : { manga: tela1, puno: orilla, largo: 0.52, codo: [26 * l, 33, 5], mano: [20 * l, 24, 15], dedos: [-0.6 * l, -0.3, 0.7], palma: [0, -0.9, -0.4], cierra: 0.3 })) }, () => camison(m, tela1, orilla, sentado));
   },
   chiquitin(m, sentado = true) {
     base(m, { sentado, boca: 'diente', copete: 'rizo', cejas: '#d2ab8c', brazos: [-1, 1].map((l) => (sentado ? { codo: [25.5 * l, 33, 5], mano: [18 * l, 25, 15.5], dedos: [-0.72 * l, -0.2, 0.62], palma: [0, -0.8, -0.5], cierra: 0.3 } : {})) }, () => m.sin(() => {
@@ -910,8 +937,8 @@ const materialContorno = () => {
   const m = new T.MeshBasicMaterial({ color: '#5b382e', side: T.BackSide, fog: false });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { ...U, uGrosor: grosor });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGrosor;\nvarying float vDeFrente;\nvarying vec3 vMundo;')
-      .replace('#include <project_vertex>', '#ifndef USE_SKINNING\nvec3 objectNormal = normal;\n#endif\nfloat lejos = length((modelViewMatrix*vec4(transformed, 1.)).xyz); transformed += normalize(objectNormal)*min(lejos*uGrosor/length(modelMatrix[0].xyz), 2.6);\n#include <project_vertex>\nvDeFrente = dot(normalize(normalMatrix*objectNormal), normalize(-mvPosition.xyz));\nvMundo = (modelMatrix*vec4(transformed, 1.)).xyz;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n#ifdef JUNTA\n#define HASTA 2.6*length(objectNormal)\n#else\n#define HASTA 2.6\n#endif\nuniform float uGrosor;\nvarying float vDeFrente;\nvarying vec3 vMundo;')
+      .replace('#include <project_vertex>', '#ifndef USE_SKINNING\nvec3 objectNormal = normal;\n#endif\nfloat lejos = length((modelViewMatrix*vec4(transformed, 1.)).xyz); transformed += normalize(objectNormal)*min(lejos*uGrosor/length(modelMatrix[0].xyz), HASTA);\n#include <project_vertex>\nvDeFrente = dot(normalize(normalMatrix*objectNormal), normalize(-mvPosition.xyz));\nvMundo = (modelMatrix*vec4(transformed, 1.)).xyz;');
     // En el pliegue de un codo la piel se da la vuelta y su revés parecería contorno: una línea nunca mira de frente.
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vDeFrente;\nvarying vec3 vMundo;\n${NIEBLA}`).replace('#include <opaque_fragment>', 'if (vDeFrente > .2) discard;\noutgoingLight *= mix(1., .42, uNoche);\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);');
   };

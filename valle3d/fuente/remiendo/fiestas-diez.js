@@ -371,12 +371,13 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     // La luz del visor baja cuando soplan las velas y sube cuando aplauden.
     return { estan: { visor: [-44.6, 108.6, 0.6, (t) => { const u = mod(t, 18), sopla = entre(u, 7.6, 8.4, 9.6, 10.2), a = entre(u, 9.8, 10.4, 15.6, 16.4), p = aplaude(3)(t), ojo = pega('visor', 'ojo', () => destello('#ff2a14', 30, 0), [0, 77.5, 32]), v = brilla() ? 0.34 * (1 - sopla) + 0.26 * a : 0; ojo.userData.pon(22 + 10 * a, v); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, 0.25 + 0.75 * a]] })), baja: 0.06 + 0.24 * sopla, cielo: 0.12 * a, gira: 0.1, mece: 0.4 * sin(t * 1.9), propio: true }; }, SUYO] } };
   });
-  con('meta', () => {
+  con('meta', (g) => {
     ven('martillo', 'hechicero');
-    // Saludan a los cohetes mientras sube el hilo de oro.
+    // Saludan a los cohetes mientras sube el hilo de oro. (763) Si el músico ya está en su sitio, porque los tres hermanos comen o duermen en la plaza, se pone a su lado.
+    const M = g.estan.musico, ahi = M && Math.hypot(M[0] + 50.6, M[1] - 102.8) < 2.6;
     return {
       estan: {
-        martillo: [-50.6, 102.8, 0.55, (u, _s, t) => { const k = paso(0.6, 2, u) * (0.86 + 0.14 * sin(t * 2.4)); return { manos: [P.puno, [P.llevaMartillo, P.alto, k]], cielo: 0.5 * paso(0.4, 1.6, u), viento: 0.2, mece: 0.4 * sin(t * 2.4), gira: 0.1 * sin(t * 0.4) }; }, SUYO],
+        martillo: [...(ahi ? [-54.4, 101.6] : [-50.6, 102.8]), 0.55, (u, _s, t) => { const k = paso(0.6, 2, u) * (0.86 + 0.14 * sin(t * 2.4)); return { manos: [P.puno, [P.llevaMartillo, P.alto, k]], cielo: 0.5 * paso(0.4, 1.6, u), viento: 0.2, mece: 0.4 * sin(t * 2.4), gira: 0.1 * sin(t * 0.4) }; }, SUYO],
         hechicero: [-44, 109, 0.5, (u, s, t) => { const h = flota(s, t, 0.9); conAros(t, paso(0.4, 1.6, u)); return { ...h, manos: [P.plan2, P.guia2], cielo: 0.4, gira: 0.16 * sin(t * 0.5) }; }, { ...SUYO, y: 0.9, aire: conRuedas }],
       },
       lleva: () => [enMano('martillo', 'martillo', 1, () => COSAS.martilloR(), P.alto)],

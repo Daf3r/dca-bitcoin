@@ -2,11 +2,11 @@
 // un <svg> con su foto, así entra igual en una tarjeta que dentro de otro dibujo. Salen de `valle3d/retratos.mjs` (docs/campamentos/452).
 // El ancho de cada retrato para 360 de alto; después, los de sus variantes. El ancho cambia porque el gorro cuenta en el alto.
 const RETRATOS = {
-  lee: { ancho: 239, navidad: 206, cumple: 190, sueno: 330 }, mochila: { ancho: 316 }, sobre: { ancho: 256 },
-  saludan: { ancho: 582, navidad: 513, cumple: 471 }, confundido: { ancho: 311, navidad: 311, cumple: 293 },
-  duerme: { ancho: 333, navidad: 315, cumple: 297 }, duermen: { ancho: 368, navidad: 368, cumple: 368 },
-  celebra: { ancho: 315, navidad: 280, cumple: 257 }, sella: { ancho: 309, navidad: 271, cumple: 249 },
-  cobija: { ancho: 279, navidad: 245 }, farolero: { ancho: 280, navidad: 248 }, invita: { ancho: 287, navidad: 253 },
+  lee: { ancho: 243, navidad: 209, cumple: 192, sueno: 335 }, mochila: { ancho: 316 }, sobre: { ancho: 256 },
+  saludan: { ancho: 582, navidad: 513, cumple: 471 }, confundido: { ancho: 315, navidad: 315, cumple: 296 },
+  duerme: { ancho: 337, navidad: 319, cumple: 300 }, duermen: { ancho: 374, navidad: 374, cumple: 374 },
+  celebra: { ancho: 321, navidad: 284, cumple: 261 }, sella: { ancho: 311, navidad: 273, cumple: 250 },
+  cobija: { ancho: 283, navidad: 248 }, farolero: { ancho: 280, navidad: 248 }, invita: { ancho: 287, navidad: 253 },
   puppy: { ancho: 233 }, // (735) el cachorrito, con el uniforme de su mapa
 };
 /** Los nombres, en el orden de la guía. */

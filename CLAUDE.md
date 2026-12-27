@@ -18,6 +18,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | Los tres osos de la cumbre cuando andan por el valle | [670](docs/campamentos/670-los-tres-hermanos.md) a [686](docs/campamentos/686-los-tres-en-el-remendado.md) |
 | Los diez vecinos del reino, sus ratos, su fiesta de meta o el portal de diciembre | [720](docs/campamentos/720-los-diez-del-reino.md) a [727](docs/campamentos/727-lo-que-se-midio-de-los-diez.md) |
 | Puppy, el cachorrito de peluche que cocina, la cena de los tres o su cocina | [730](docs/campamentos/730-puppy-en-su-archivo.md) a [736](docs/campamentos/736-lo-que-se-midio-de-puppy.md) |
+| La ropa de los hermanos, el hermano más chico, el almuerzo o el tablado de la cumbre | [760](docs/campamentos/760-la-ropa-de-verdad-y-el-mas-chico.md) a [763](docs/campamentos/763-las-caras-de-los-cinco.md) |
 | La maqueta, o lo que se ve por detrás de la montaña y de las casas | [620](docs/campamentos/620-el-valle-por-los-doce-lados.md) a [623](docs/campamentos/623-la-maqueta-ligera.md) |
 | El sonido del valle, el valle a solas o la cámara del Modo ambiental | [465](docs/campamentos/465-el-valle-suena.md), [87](docs/campamentos/87-ambiente.md) |
 | Un paseo (gato, teleférico o globo), la franja de cada pestaña o cómo viaja la cámara | [560](docs/campamentos/560-a-la-altura-del-gato.md) a [563](docs/campamentos/563-las-pestanas-son-lugares.md) |
@@ -126,7 +127,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 
 **El valle en 3D y sus fotos** [438, 441, 496, 500]
 - **Nada nuevo se dibuja en SVG** (lo pidió el dueño: toda la app en 3D). Un lugar o una escena es una foto del valle; un osito, un retrato (`osito()`); un objeto pequeño, una pieza (`<i class="pz pz-…">`). En SVG quedan los iconos de un trazo, las líneas de los gráficos y el respaldo. La lista está en [docs/todo-en-3d.md](docs/todo-en-3d.md).
-- **Todos los osos son blancos**; el de la izquierda lleva solo su camisita y el chiquitín va sin ropa. La ropa y los objetos van con lo que pasa y se miran por todos los lados: nada que parezca pegado encima.
+- **Todos los osos son blancos.** El guía lleva overol azul marino, dos tirantes rojos cruzados atrás, una florecita y su parche, descalzo; el de la camisita, **solo un camisón celeste, sin botones ni nada abajo**; el chiquitín y el más chico van sin ropa. [760] La ropa y los objetos van con lo que pasa y se miran por todos los lados: nada que parezca pegado encima.
 - Quién manda en la plaza: la meta cruzada, el turno del calendario, el ánimo del precio, la vida diaria. El precio nunca afea el valle. De 22:00 a 4:30 la plaza descansa.
 - **Todo sale del reloj**: a la misma hora, todos los aparatos ven lo mismo y no se guarda nada. `cielo.js: hora()` cambia cada minuto; los segundos los da `dia-3d.js: desdeLasDoce`. [468]
 - **El sonido empieza siempre apagado** y no se recuerda. Jueves y Viernes Santo, sin campana ni música. Un momento nuevo que suene va en `escenas-sonoras.js` y, si es fiesta, en `FIESTA` de `director-camara.js`. [465]

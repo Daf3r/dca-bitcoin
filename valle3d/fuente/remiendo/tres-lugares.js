@@ -24,6 +24,8 @@ export const PUESTOS = { ...todos(VALLE.PUESTOS, ([x, y, z, r]) => [...sentado([
 /** De la hombrera al camino: doce pilas de cobijas dobladas. */
 export const ESCALERA = escalera(GRADAS, NIDO, 34.62, 12, [2.2, 0.6]);
 export const BAJADA = 213.4;
+/** (762) El tablado, delante de la hombrera (../tres-lugares.js). */
+export const TABLADO = { ...VALLE.TABLADO, x: 8, z: 3.3, ancho: 5.4, grada: -0.55, pata: [2, -3, -0.25] }; // (763) a 45 cm del medallón
 
 // ── El bolsillo del barrio y el camino, que aquí es una calle con su cordón ──
 const [BX, BY, BZ, BR] = PUESTOS.bodega;

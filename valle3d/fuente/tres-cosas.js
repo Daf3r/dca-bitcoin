@@ -40,6 +40,23 @@ export function manta(m, a = 7.9, f = 3.4) {
   for (const l of [-1, 1]) for (let i = 0; i < 30; i++) m.tubo([[l * a * 0.5, 0.06, ((i + 0.5) / 30 - 0.5) * f], [l * (a * 0.5 + 0.24), 0.03, ((i + 0.5) / 30 - 0.5) * f + 0.05 * sin(i * 2.3)]], 0.03, '#f3dcb4', { n: 4, tramos: 1, tapas: false });
 }
 
+/**
+ * (762) El tablado que les alarga el sitio: tablas de lado a lado sobre dos vigas, sus puntales clavados abajo y dos gradas por donde se baja. Contado desde el medio de su orilla de atrás, a la altura de las tablas; `sube`, cuánto queda
+ * arriba el piso de donde se baja. Sin baranda: por delante se sientan con las patitas al aire.
+ */
+export function tablado(m, { baja: sube, ancho: W, fondo: F, grada, pata: [px, py, pz] }, [A, B, C] = ['#c98d4b', '#b97d43', '#8a5230']) {
+  const n = 6, f = F / n;
+  for (let i = 0; i < n; i++) m.bloque(W + (i % 2 ? 0.12 : -0.06), 0.16, f - 0.05, i % 2 ? A : B, { x: 0.05 * sin(i * 4.1), y: -0.08, z: (i + 0.5) * f, r: 0.045 });
+  for (const l of [-1, 1]) {
+    const x = l * px;
+    m.bloque(0.26, 0.3, F + 0.1, C, { x, y: -0.31, z: F / 2 - 0.1, r: 0.05 }).tubo([[x, -0.36, F - 0.35], [x, py, pz]], 0.13, C, { n: 7, tramos: 1 });
+    // Los postes de la orilla, con su mecate.
+    for (const z of [0.25, F - 0.3]) m.cil(0.09, 0.11, 1, C, { x: l * (W / 2 - 0.12), y: 0.4, z, n: 7 }).esfera(0.13, NARANJA, { x: l * (W / 2 - 0.12), y: 0.94, z, n: 9 });
+    m.tubo(Array.from({ length: 7 }, (_, i) => [l * (W / 2 - 0.12), 0.76 - 0.22 * sin((PI * i) / 6), mezcla(0.25, F - 0.3, i / 6)]), 0.045, '#e9d3a4', { n: 5, tramos: 8 });
+  }
+  for (let i = 1; i < 3; i++) m.bloque(1.7, (sube * i) / 3, 0.44, i % 2 ? B : A, { x: grada, y: (sube * i) / 6, z: (2.5 - i) * 0.44 - 0.2, r: 0.05 });
+}
+
 /** La tablita de «¿dónde andamos?»: el valle pintado y una ficha con su huella para cada uno. `f`: dónde cuelga cada ficha, [x, y] de -1 a 1. */
 export function tablita(m, f = [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], monte = '#aab8c6') {
   const W = 4.4, H = 2.9, Y = 3.1;

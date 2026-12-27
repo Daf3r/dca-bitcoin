@@ -36,7 +36,7 @@ const avanza = window.avanza = (d, op) => { for (let n = Math.max(1, Math.round(
 window.pinta = (op) => {
   let q = {};
   if (op.sigue) {
-    const o = v.hermanos?.sitios[op.sigue]?.p; if (o) { const p = new T.Vector3(...o); if (!blanco || blanco.distanceTo(p) > 12) blanco = p; else blanco.lerp(p, 0.6); }
+    const o = (v.hermanos?.sitios[op.sigue] ?? v.hermanos?.con[op.sigue])?.p; if (o) { const p = new T.Vector3(...o); if (!blanco || blanco.distanceTo(p) > 12) blanco = p; else blanco.lerp(p, 0.6); }
     const d = op.ancho / 2 / Math.tan(0.26) / Math.max(1, op.an / op.al * 0.75);
     if (blanco) q = { p: [blanco.x + Math.sin(op.lado) * d, blanco.y + d * op.alto + op.eje, blanco.z + Math.cos(op.lado) * d], o: [blanco.x, blanco.y + op.eje, blanco.z], fov: 30 };
   } else if (op.ojo) q = { p: op.ojo.slice(0, 3), o: op.ojo.slice(3, 6), fov: op.ojo[6] };
@@ -45,7 +45,7 @@ window.pinta = (op) => {
   return { url: c.toDataURL('image/jpeg', 0.93), calls, triangles, s, estan: v.hermanos?.sitios };
 };
 /** Lo más cerca que pasa cada uno de cada quien: la distancia entre los dos, contada en lo que ocupan sus cuerpos. */
-window.roces = (n, d, op) => { const R = {}; for (let i = 0; i < n; i++) { avanza(d, op); const h = v.hermanos?.sitios ?? {}, l = [...Object.entries(h).filter(([, x]) => !x.montado && !x.dentro).map(([q, x]) => [q, x.p, x.alto, 1]), ...Object.entries(v.sitios).map(([q, p]) => [q, p, /^ose/.test(q) ? 2.6 : 3.5, 0]), ['tu', v.donde('tu'), 7.6, 0]]; for (const [a, p, m, si] of l) if (si) for (const [b, q, k] of l) { if (a === b || Math.abs(p[1] - q[1]) > 2) continue; const c = Math.hypot(p[0] - q[0], p[2] - q[2]) / (0.3 * (m + k)), e = a + ' y ' + b; if (!(R[e]?.[0] <= c)) R[e] = [c, s, h[a].rato]; } } return Object.entries(R).filter(([, x]) => x[0] < 1.5).sort((x, y) => x[1][0] - y[1][0]); };
+window.roces = (n, d, op) => { const R = {}; for (let i = 0; i < n; i++) { avanza(d, op); const h = { ...v.hermanos?.sitios, ...v.hermanos?.con }, l = [...Object.entries(h).filter(([, x]) => !x.montado && !x.dentro).map(([q, x]) => [q, x.p, x.alto, 1]), ...Object.entries(v.sitios).map(([q, p]) => [q, p, /^ose/.test(q) ? 2.6 : 3.5, 0]), ['tu', v.donde('tu'), 7.6, 0]]; for (const [a, p, m, si] of l) if (si) for (const [b, q, k] of l) { if (a === b || Math.abs(p[1] - q[1]) > 2) continue; const c = Math.hypot(p[0] - q[0], p[2] - q[2]) / (0.3 * (m + k)), e = a + ' y ' + b; if (!(R[e]?.[0] <= c)) R[e] = [c, s, h[a].rato]; } } return Object.entries(R).filter(([, x]) => x[0] < 1.5).sort((x, y) => x[1][0] - y[1][0]); };
 window.listo = true;`;
 const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(aqui, 'fuente') }, write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'error' });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), casa = await mkdtemp(join(tmpdir(), 'hermanos-'));
