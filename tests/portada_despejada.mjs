@@ -61,11 +61,27 @@ try {
   const reino = await libro('anio', 'reino');
   for (const [donde, base, ruta] of [['el valle dibujado', url, '/?motor=svg'], ['la foto del reino', reino, '/']]) {
     const q = await pagina(b, base, { width: 1440, height: 800, hora: 12, dia: '2026-12-12' });
+    // Mientras «Tú» sube, su rótulo va con él: ni se apaga ni cambia de lado.
+    await q.p.addInitScript(() => {
+      let antes = ''; const w = /** @type {any} */ (window); w.rotuloTu = [];
+      const mira = () => {
+        const t = /** @type {any} */ (document.querySelector('.v3-tu')), va = t ? `${Number(getComputedStyle(t).opacity) > 0.98 && !t.hidden ? 'se ve' : 'se apaga'} (${t.lado})` : antes;
+        if (va !== antes) w.rotuloTu.push(va);
+        antes = va;
+        requestAnimationFrame(mira);
+      };
+      requestAnimationFrame(mira);
+    });
     await q.abrir(ruta);
     const alturas = () => q.p.evaluate(() => [...document.querySelectorAll('.v3-rotulos > b, #m-etiquetas > .campo-txt, #m-etiquetas > .yo-txt')].filter((n) => n.getBoundingClientRect().width && getComputedStyle(n).visibility === 'visible' && Number(getComputedStyle(n).opacity) > 0.98).map((n) => (n.textContent ?? '').replace(' sats', '')).sort().join(' '));
-    const espera = async (/** @type {RegExp} */ que, /** @type {string} */ cuando) => { for (let i = 0; i < 60 && !que.test(await alturas()); i++) await q.p.waitForTimeout(50); assert.match(await alturas(), que, `${donde}: ${cuando}`); };
+    const espera = async (/** @type {RegExp} */ que, /** @type {string} */ cuando) => { let ve = await alturas(); for (let i = 0; i < 60 && !que.test(ve); i++) { await q.p.waitForTimeout(50); ve = await alturas(); } assert.match(ve, que, `${donde}: ${cuando}`); };
     await q.p.mouse.move(5, 5);
     await espera(/^10M Tú$/, 'quieto, solo la meta y «Tú»');
+    if (ruta === '/') {
+      await q.p.waitForFunction(() => { const w = /** @type {any} */ (window), t = /** @type {HTMLElement} */ (document.querySelector('.ff-yo')).style.transform; if (t !== w.__t) { w.__t = t; w.__d = performance.now(); } return performance.now() - w.__d > 500; });
+      const rotulo = await q.p.evaluate(() => /** @type {any} */ (window).rotuloTu);
+      assert.equal(rotulo.length, 1, `el rótulo de «Tú» parpadea al subir: ${rotulo.join(', ')}`);
+    }
     const bandera = q.p.locator('.m-bandera[data-m="100000"]');
     await bandera.hover();
     await espera(/100k.*10M.*1M.*Tú/, 'al pasar por encima, todas');

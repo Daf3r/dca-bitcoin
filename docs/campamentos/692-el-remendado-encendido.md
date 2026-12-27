@@ -54,6 +54,7 @@ Se ve su foto a la hora que es, con «Tú», el camino encendido y las cifras en
 
 - **La foto de los teléfonos** se tomó desde más lejos: con la de antes, «10M» se montaba sobre «Faltan… sats». La cumbre queda ahora a la misma altura que en el 3D.
 - **El letrero, sin taparle la cara a nadie.** En un teléfono bajito quedaba delante de quien atiende el puesto y de quien está a su lado. Ahí la foto sube hasta 8 px o, si no basta, baja hasta dejarlos detrás de la barra (`foto-fija.js: CARAS`). Medido de 320 × 568 a 430 × 932, con barra y en «Todo junto».
+- **El rótulo de «Tú» ya no parpadea al abrir**, tampoco en el reino. Mientras «Tú» subía, buscaba lado en cada cuadro y se apagaba y encendía hasta arriba. Ahora lo busca una vez, donde va a llegar, y sube con él puesto ahí (`foto-fija.js: pinta`). Lo vigila `portada_despejada.mjs`.
 - **El mapa de «Tus metas»** enciende el camino de cada mapa (`arte-ruta.js: SENDEROS`).
 - **Los textos de «Tu libro»** nombran lo que se ve aquí: el taller de costura, la mano de plata, la capucha verde (`libro-abierto.js: OTROS`).
 
