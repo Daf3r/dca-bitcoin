@@ -25,7 +25,7 @@ export const PUESTOS = { ...todos(VALLE.PUESTOS, ([x, y, z, r]) => [...sentado([
 export const ESCALERA = escalera(GRADAS, NIDO, 34.62, 12, [2.2, 0.6]);
 export const BAJADA = 213.4;
 /** (762) El tablado, delante de la hombrera (../tres-lugares.js). */
-export const TABLADO = { ...VALLE.TABLADO, x: 8, z: 3.3, ancho: 5.4, grada: -0.55, pata: [2, -3, -0.25] }; // (763) a 45 cm del medallón
+export const TABLADO = { ...VALLE.TABLADO, x: 7.8, z: 3.3, baja: 1.6, ancho: 6, grada: 2.15, pata: [2.2, -3, -0.25], lugar: { peque: -2.05, peluche: 0.45 }, cama: { peque: -2.9, peluche: 2.05 }, punta: [0, 2] }; // (763) a más de 35 cm del medallón
 
 // ── El bolsillo del barrio y el camino, que aquí es una calle con su cordón ──
 const [BX, BY, BZ, BR] = PUESTOS.bodega;

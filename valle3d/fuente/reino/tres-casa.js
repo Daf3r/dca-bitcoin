@@ -52,7 +52,7 @@ export function casa(m) {
   // La basa de la trampilla: una roseta de piedra, que del lado del barranco sobresale de la peña.
   m.cil(3.35, 3.1, 0.34, PIEDRA[2], { x: px, y: py - 0.17, z: pz, n: 12 }).cil(3, 1.7, 2.6, PIEDRA[1], { x: px, y: py - 1.6, z: pz, n: 12 });
   en(PUESTOS.trampilla, () => trampilla(m));
-  en(PUESTOS.manta, () => manta(m));
+  en(PUESTOS.manta, () => manta(m, TABLADO, TABLADO.z - PUESTOS.manta[2]));
   en(PUESTOS.almohada, () => almohada(m));
   en([TABLADO.x, PUESTOS.manta[1] + 0.01 - TABLADO.baja, TABLADO.z, 0], () => tablado(m, TABLADO));
   en(PUESTOS.tablita, () => tablita(m, [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], '#cbb68c'));

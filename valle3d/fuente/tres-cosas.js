@@ -33,18 +33,23 @@ const huellita = (m, r, c, o) => m.en(o, () => {
   for (const [x, y, k] of [[-0.46, 0.36, 0.2], [0, 0.56, 0.22], [0.46, 0.36, 0.2]]) m.cil(r * k, r * k, 0.05, c, { x: x * r, y: y * r, rx: PI / 2, n: 12 });
 });
 
-/** La manta: tejida a rayas, con sus flecos. `a` × `f`, lo que mide. */
-export function manta(m, a = 7.9, f = 3.4) {
+/** La manta: tejida a rayas, con sus flecos. `a` × `f`, lo que mide. (764) Una de sus puntas cae al tablado: las rayas de `punta`, la primera y la última, siguen por el borde, a `orilla` metros, hasta las tablas. */
+export function manta(m, { baja, punta: [i0, i1] }, orilla, a = 7.9, f = 3.4) {
   const C = ['#c2453a', '#f3dcb4', '#2f7f8c', '#f0a23a', '#f3dcb4', '#c2453a', '#7a4a6a', '#f3dcb4', '#2f7f8c', '#f0a23a', '#c2453a'], n = C.length;
   C.forEach((c, i) => m.pon(echada(a / n + 0.004, f, (x, z) => 0.05 + 0.035 * sin(z * 2.1 + i * 0.7) * cos(x * 3 + i)), c, { x: ((i + 0.5) / n - 0.5) * a }));
   for (const l of [-1, 1]) for (let i = 0; i < 30; i++) m.tubo([[l * a * 0.5, 0.06, ((i + 0.5) / 30 - 0.5) * f], [l * (a * 0.5 + 0.24), 0.03, ((i + 0.5) / 30 - 0.5) * f + 0.05 * sin(i * 2.3)]], 0.03, '#f3dcb4', { n: 4, tramos: 1, tapas: false });
+  const w = a / n, x0 = i0 * w - a / 2, x1 = (i1 + 1) * w - a / 2, cae = new T.CatmullRomCurve3([[f / 2 - 0.04, 0.07], [orilla - 0.1, 0.09], [orilla + 0.1, -0.12], [orilla + 0.17, -0.5 * baja], [orilla + 0.23, 0.24 - baja], [orilla + 0.44, 0.07 - baja], [orilla + 1.7, 0.05 - baja]].map(([z, y]) => new T.Vector3(0, y, z)), false, 'centripetal'), L = cae.getLength();
+  /** Un punto de la punta: `k`, de la manta (0) a su orilla (1), que va de sesgo. */
+  const en = (x, k) => { const q = (x - x0) / (x1 - x0), p = cae.getPointAt((k * (L - 1.15 * (1 - q) ** 1.3)) / L); return [x + 0.05 * k * sin(k * 7 + x), p.y + 0.02 * sin(k * 11 + x * 4), p.z + 0.05 * sin(x * 5 + 1) * paso(0.2, 0.6, k)]; };
+  for (let i = i0; i <= i1; i++) m.pon(lamina(2, 26, (u, v) => en(i * w - a / 2 + u * w, 1 - v)), C[i]);
+  for (let i = 0; i < 11; i++) { const x = mezcla(x0, x1, (i + 0.5) / 11), p = en(x, 0.995); m.tubo([p, [p[0] - 0.1, p[1] - 0.01, p[2] + 0.2]], 0.028, '#f3dcb4', { n: 4, tramos: 1, tapas: false }); }
 }
 
 /**
  * (762) El tablado que les alarga el sitio: tablas de lado a lado sobre dos vigas, sus puntales clavados abajo y dos gradas por donde se baja. Contado desde el medio de su orilla de atrás, a la altura de las tablas; `sube`, cuánto queda
  * arriba el piso de donde se baja. Sin baranda: por delante se sientan con las patitas al aire.
  */
-export function tablado(m, { baja: sube, ancho: W, fondo: F, grada, pata: [px, py, pz] }, [A, B, C] = ['#c98d4b', '#b97d43', '#8a5230']) {
+export function tablado(m, { baja: sube, ancho: W, fondo: F, grada, pata: [px, py, pz], lugar }, [A, B, C] = ['#c98d4b', '#b97d43', '#8a5230']) {
   const n = 6, f = F / n;
   for (let i = 0; i < n; i++) m.bloque(W + (i % 2 ? 0.12 : -0.06), 0.16, f - 0.05, i % 2 ? A : B, { x: 0.05 * sin(i * 4.1), y: -0.08, z: (i + 0.5) * f, r: 0.045 });
   for (const l of [-1, 1]) {
@@ -54,6 +59,8 @@ export function tablado(m, { baja: sube, ancho: W, fondo: F, grada, pata: [px, p
     for (const z of [0.25, F - 0.3]) m.cil(0.09, 0.11, 1, C, { x: l * (W / 2 - 0.12), y: 0.4, z, n: 7 }).esfera(0.13, NARANJA, { x: l * (W / 2 - 0.12), y: 0.94, z, n: 9 });
     m.tubo(Array.from({ length: 7 }, (_, i) => [l * (W / 2 - 0.12), 0.76 - 0.22 * sin((PI * i) / 6), mezcla(0.25, F - 0.3, i / 6)]), 0.045, '#e9d3a4', { n: 5, tramos: 8 });
   }
+  // (764) Un cojín para cada uno, con su botón.
+  for (const [q, c] of [['peque', '#2fb3bb'], ['peluche', '#d9573a']]) m.en({ x: lugar[q], z: F - 0.72 }, () => m.pon(new T.SphereGeometry(1, 22, 10), c, { y: 0.1, sx: 0.98, sy: 0.13, sz: 0.74 }).pon(new T.TorusGeometry(1, 0.04, 5, 30), '#fff1dc', { y: 0.1, rx: PI / 2, sx: 0.98, sy: 0.74 }));
   for (let i = 1; i < 3; i++) m.bloque(1.7, (sube * i) / 3, 0.44, i % 2 ? B : A, { x: grada, y: (sube * i) / 6, z: (2.5 - i) * 0.44 - 0.2, r: 0.05 });
 }
 

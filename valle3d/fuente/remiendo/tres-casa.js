@@ -49,7 +49,7 @@ export function casa(m, v) {
   en(PUESTOS.alero, () => hombrera(m, ALERO));
   cobijas(m, ESCALERA, (x, z) => sobre(x, z, 44));
   en(PUESTOS.trampilla, () => boca(m));
-  en(PUESTOS.manta, () => manta(m));
+  en(PUESTOS.manta, () => manta(m, TABLADO, TABLADO.z - PUESTOS.manta[2]));
   en(PUESTOS.almohada, () => almohada(m));
   en([TABLADO.x, PUESTOS.manta[1] + 0.01 - TABLADO.baja, TABLADO.z, 0], () => tablado(m, TABLADO));
   en(PUESTOS.tablita, () => tablita(m, [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], '#2a8a60'));

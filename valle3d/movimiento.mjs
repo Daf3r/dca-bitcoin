@@ -238,18 +238,20 @@ function calendario() {
   runInNewContext(readFileSync(join(aqui, '../app/static/cielo.js'), 'utf8'), ctx);
   return ctx.libroCielo;
 }
+/** (764) Los que cenan abajo van en dos partes: el más chico en compania.js y Puppy en peluche-cena.js. */
+const LOS_DOS = () => [peluche.compania(), peluche.cena()];
 /**
- * (731) La cena de los tres hermanos: de que el cachorrito sale con la charola a que guarda, y un rato de comer. Se miran los cuatro y cada tazón, cada cuchara y la charola: que nada salte, que nadie se encime, que ningún tazón se meta
+ * (731) La cena de los tres hermanos: de que el cachorrito sale con la charola a que guarda, y un rato de comer. Se miran los cinco y cada tazón, cada cuchara y la charola: que nada salte, que nadie se encime, que ningún tazón se meta
  * en nadie y que cada cuchara la lleve su patita.
  */
-const mideCena = (dia) => mideCon(dia, 'cenan', () => peluche.cena(), (a, b) => [[a - 45, a + 62], [a + 500, a + 545], [b - 40, b + 9]]);
+const mideCena = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b) => [[a - 45, a + 62], [a + 500, a + 545], [b - 40, b + 9]]);
 /** (761) El almuerzo de los cinco: que el más chico se tira por la trampilla, que llegan los dos, que Puppy les sirve y se sienta; que se va por más y vuelve; y que se van. */
 const mideAlmuerzo = (dia) => mideCon(dia, 'comen', () => peluche.compania(), (a, b) => [[a - 6, a + 64], [a + 345, a + 440], [b - 52, b - 6]]).filter(([q]) => /peque|peluche|charola/.test(q)); // (lo que ya hacían los otros tres se mide aparte)
-/** (762) El más chico en su tablado: solo, cuando se despiertan, en la cena y al dormirse. */
-const mideTablado = (dia) => mideCon(dia, 'cenan', () => peluche.compania(), (a, b) => [[7.4 * 3600, 7.4 * 3600 + 40], [a - 8, a + 42], [b - 14, b + 12], [21.98 * 3600, 21.98 * 3600 + 110]]).filter(([q]) => q.startsWith('peque'));
+/** (762) El más chico en su tablado: solo, cuando se despiertan, en la cena y al dormirse. (764) Y Puppy con él: cuando vuelve, cuando se duermen los dos, cuando despiertan y cuando se va. */
+const mideTablado = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b) => [[7.4 * 3600, 7.4 * 3600 + 40], [a - 8, a + 42], [b - 14, b + 12], [19.52 * 3600 - 2, 19.52 * 3600 + 34], [20.5 * 3600 - 3, 20.5 * 3600 + 34], [7.05 * 3600 - 524, 7.05 * 3600 - 480], [7.05 * 3600 - 430, 7.05 * 3600 - 396], [7.05 * 3600 - 3, 7.05 * 3600 + 12], [7.68 * 3600 - 4, 7.68 * 3600 + 20]]).filter(([q]) => /peque|peluche/.test(q));
 function mideCon(dia, rato, hace, tramos) {
-  const f = dia || '2026-11-18', C = calendario(), malo = new Map(), her = tres({ viejos: () => [], vecino: () => null }), cena = hace(), ratos = ratosDe(C, f, {}, process.env.MUNDO ?? ''), [, a, b] = ratos.find(([r]) => r === rato).map((x) => x * 3600);
-  her.suma(cena);
+  const f = dia || '2026-11-18', C = calendario(), malo = new Map(), her = tres({ viejos: () => [], vecino: () => null }), con = [hace()].flat(), cena = { todos: con.flatMap((v) => v.todos), grupo: { get visible() { return con.some((v) => v.grupo.visible); } }, revisa: () => con.flatMap((v) => (v.grupo.visible ? v.revisa?.() ?? [] : [])) }, ratos = ratosDe(C, f, {}, process.env.MUNDO ?? ''), [, a, b] = ratos.find(([r]) => r === rato).map((x) => x * 3600);
+  con.forEach((v, i) => her.suma(v, i ? 'cena' : 'compania'));
   her.pon({ f, ratos, circo: false, portal: false });
   const apunta = (c, d, u, tope) => { const x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = u; } x.tope = tope; malo.set(c, x); };
   for (const [de, hasta] of tramos(a, b)) {
