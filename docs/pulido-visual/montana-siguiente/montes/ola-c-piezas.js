@@ -108,7 +108,15 @@ function izadas() {
   const o = new T.Mesh(g, mate({ side: T.DoubleSide }, { cabezaV: 'attribute vec3 quita; attribute vec4 dato; attribute float luz; varying float vLuz; uniform float uTu, uReloj;', cabeza: 'varying float vLuz;', brillo: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb*vec3(1.,.80,.50)*1.35, vLuz*uNoche);', vertice: 'float izA = smoothstep(dato.x - 2.4 + dato.y, dato.x - .4 + dato.y, uTu + 1.6); vLuz = luz*izA; transformed += quita*(1. - izA) + normal*dato.z*izA*sin(uReloj*1.47 + dato.w);' })); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; return o;
 }
 const ESPALDA = [];
-function propio(m) { propioDeOla(m); pasarela(m, { abre: (x, z) => z > 90 && Math.hypot(x + 11.2, z - 94.2) < 1.95 }); void A_; }
+/** La banquisa del borde del lago, la que se ve enfrente desde las paradas: placas montadas unas sobre otras, y cada tanto un bloque que quedó de pie. */
+function banquisa(m) {
+  const az = semilla(191), C = [['#6fc0cf', '#f4fbfb'], ['#8fd0da', '#ffffff'], ['#57b3c6', '#e6f4f5']], losa_ = (x, y, z, r, h, o = {}) => { const g = new T.CylinderGeometry(r * (h > 1.4 ? 0.62 : 0.92), r, h, h > 1.4 ? 5 : 6 + ((az() * 3) | 0), 1).toNonIndexed(), p = g.attributes.position; if (h > 1.4) for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setY(i, p.getY(i) + 0.55 * p.getX(i) - 0.2 * p.getZ(i)); g.computeVertexNormals(); m.pon(g, C[(az() * 3) | 0], { x, y, z, ry: az() * 6, ...o }); };
+  for (let x = -74; x < 96; x += 3.1 + az() * 2.6) {
+    const g = az(), r = 1.3 + az() * 1.5; losa_(x, 0.12, 190.7 - az() * 0.9, r, 0.75 + az() * 0.3, { sx: 1.35, rx: (az() - 0.5) * 0.12 }); if (g > 0.45) losa_(x + 1.2, 0.72, 188.6 - az() * 1.6, r * 0.8, 0.42, { sx: 1.3, rx: -0.1 - az() * 0.2, rz: (az() - 0.5) * 0.3 });
+    if (g > 0.8) { losa_(x + 0.6, 1.2, 186.6, 1.15, 2.6 + az() * 1.4, { rz: (az() - 0.5) * 0.24, sx: 0.8 }); losa_(x + 2, 0.8, 187.4, 0.8, 1.6, { rz: 0.2, sx: 0.8 }); } else if (g < 0.3) losa_(x + 2, 0.36, 176 - az() * 16, 1.7, 0.3, { sx: 1.5 });
+  }
+}
+function propio(m) { propioDeOla(m); banquisa(m); pasarela(m, { abre: (x, z) => z > 90 && Math.hypot(x + 11.2, z - 94.2) < 1.95 }); void A_; }
 function agüita(G) {
   G.add(laOla(), aurora(), izadas());
   const d = new Modelo(); ballena(d);
