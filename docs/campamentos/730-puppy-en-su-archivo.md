@@ -14,7 +14,7 @@ Lote 27. El cachorrito celeste de peluche de la familia vive en el valle y es su
 | Las pruebas y lo que pesa | [736](736-lo-que-se-midio-de-puppy.md) |
 
 ## Un archivo que se pide cuando va a salir
-Todo lo suyo va en `app/static/valle-3d-peluche.js`, y en los otros mapas, `valle-3d-peluche-reino.js` y `-remiendo.js`: unos 19 KB cada uno. La portada no lo espera: de noche ni se pide. Sigue el camino que abrieron [los diez del remendado](665-los-diez-llegan-despues.md), con una diferencia: **la entrada es la misma para todos los mapas** (`fuente/peluche.js`) y el compilador saca un archivo por mapa (`mundos.mjs: APARTE`).
+Todo lo suyo va en `app/static/valle-3d-peluche.js`, y en los otros mapas, `valle-3d-peluche-reino.js` y `-remiendo.js`: unos 19 KB cada uno (28 desde el lote 28, que trae también al hermano más chico, [760](760-la-ropa-de-verdad-y-el-mas-chico.md)). La portada no lo espera. Sigue el camino que abrieron [los diez del remendado](665-los-diez-llegan-despues.md), con una diferencia: **la entrada es la misma para todos los mapas** (`fuente/peluche.js`) y el compilador saca un archivo por mapa (`mundos.mjs: APARTE`).
 
 - **Cuándo se baja** (`montar.js: leToca`): si a esa hora juega, cocina o sube la cena. Si al abrir la app ya le toca, se pide mientras se arma el valle y suele llegar antes de que se enseñe.
 - **Si tarda**, no aparece de golpe: viene caminando, o sube por la trampilla. Si no llega nunca, en la plaza hay pupusas, los tres están en su manta y nadie se queja.

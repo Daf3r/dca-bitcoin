@@ -2,6 +2,7 @@
 
 Pasa cada guion de revelado sobre una copia de app/static y guarda en app/static/<mundo>/ solo las fotos que de verdad cambian: las demás son la misma en los dos mapas y el
 servidor da la de siempre. Las láminas cuyo sitio sale de su propia foto (las del libro, «El pueblo» y el portón) dejan sus medidas en app/static/<mundo>/medidas.css.
+Con `--unas` revela solo los PNG que haya en la carpeta y no toca las demás fotos; sirve también para el valle de siempre, con `MUNDO=` vacío (760).
 Con `--mira` no guarda nada: dice qué cambiaría. Con `--solo fotos-sellos.py,capas.py` repite solo esos guiones sobre lo ya revelado."""
 import glob
 import json
@@ -16,7 +17,7 @@ from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(AQUI, '../app/static')
-MUNDO, DE, MIRA = os.environ['MUNDO'], os.path.abspath(sys.argv[1]), '--mira' in sys.argv
+MUNDO, DE, MIRA, UNAS = os.environ['MUNDO'], os.path.abspath(sys.argv[1]), '--mira' in sys.argv, '--unas' in sys.argv
 SOLO = sys.argv[sys.argv.index('--solo') + 1].split(',') if '--solo' in sys.argv else None
 DEL_MUNDO, COPIA = os.path.join(STATIC, MUNDO), os.path.join(DE, 'app')
 GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.py', 'fechas'], ['porton.py'], ['laminas.py'], ['vivas.py'], ['medallas.py'], ['cerros.py'], ['letrero.py'], ['letrero-prado.py'], ['luna.py'], ['reloj.py'],
@@ -51,7 +52,29 @@ for guion, *op in GUIONES:
     r = subprocess.run(orden, capture_output=True, text=True, env={**os.environ, 'FOTOS_A': COPIA})
     dicho[guion] = r.stdout
     json.dump([dicho, antes], open(DICHO, 'w'))
-    print('✓' if r.returncode == 0 else '✗', ' '.join([guion, *op]), '' if r.returncode == 0 else r.stderr.strip().splitlines()[-1])
+    falta = r.returncode and r.stderr.strip().splitlines()[-1]
+    if not (UNAS and falta and 'FileNotFoundError' in falta):  # con `--unas`, a un guion le pueden faltar todas las suyas
+        print('✗' if falta else '✓', ' '.join([guion, *op]), falta or '')
+
+if UNAS:
+    van = []
+    for n in sorted(os.path.basename(f) for f in glob.glob(os.path.join(COPIA, '*.webp'))):
+        ruta, suya = os.path.join(COPIA, n), os.path.join(DEL_MUNDO, n)
+        if antes.get(n) == os.path.getmtime(ruta) or (MUNDO and IGUALES.match(n[:-5])):
+            continue
+        de_siempre = Image.open(os.path.join(STATIC, n)) if n in antes else None
+        propia = not MUNDO or de_siempre is None or distinta(de_siempre, Image.open(ruta)) > 0.35
+        if propia and os.path.exists(suya) and distinta(Image.open(suya), Image.open(ruta)) <= 0.35:
+            continue  # sigue igual
+        van.append(n if propia else f'{n} (ya es la de siempre)')
+        if MIRA:
+            continue
+        if propia:
+            shutil.copyfile(ruta, suya)
+        elif os.path.exists(suya):
+            os.remove(suya)
+    print(f'{len(van)} fotos:', ', '.join(van))
+    sys.exit()
 
 cambian, pesa = [], 0
 os.makedirs(DEL_MUNDO, exist_ok=True)

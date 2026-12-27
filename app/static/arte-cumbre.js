@@ -1,24 +1,25 @@
 // Los cuatro de la montaña con el dibujo de los del valle (campamento 436): el guía, el de la camisita celeste y el chiquitín, en la
 // cumbre, y «Tú», en el sendero. Aquí solo está el dibujo, como SVG en texto: `cumbre-viva.js` lo arma y le da la postura del momento.
-// Los pies van en (0, 0) y el guía mide unos 104 de alto. Los cuatro son blancos: el de la camisita no lleva nada más, ni copete, y el
+// Los pies van en (0, 0) y el guía mide unos 104 de alto. Los cuatro son blancos: el de la camisita lleva solo su camisón, sin copete, y el
 // chiquitín no lleva ropa.
 import { oso, el, pa, li, bor, os, cl, B } from './arte-oso.js';
 import { FAROL, abrigo } from './vestuario-oso.js'; // y, de paso, la capucha de la lluvia
 
-const NAR = '#ff8f2e', ROJ = '#d8432f', MAR = '#1c4d70', CEL = '#79c4e8', ORO = '#ffce5a', BLA = '#fffaf2', SOM = '#d6c5b9', PIEL = '#f0a98e', CAQ = '#b98b54';
+const NAR = '#ff8f2e', ROJ = '#d8432f', MAR = '#1c4d70', CEL = '#79c4e8', ORO = '#ffce5a', BLA = '#fffaf2', SOM = '#d6c5b9', PIEL = '#f0a98e', MEZ = '#2b3a72', ORI = '#4f9fce';
 
 // ------------------------------------------------------------------------------------------------ piezas
-/** Sentado con pantalón: el bajo de la pernera y la suela de la bota, con su dibujo. */
-const suela=(x,s,q,b)=>`<g transform="translate(${x} -6.5) rotate(${s*15})">${pa('M-10.5-3C-11-13-5-15 0-15 6-15 11-12 10.5-2L9 5H-9Z',q,bor(q,1.2))}${pa('M-10.5-3C-11-13-5-15 0-15-6-11-7-4-5.5 5H-9Z',os(q,.2))}${pa('M-9.5-3C-9.5-12.5 9.5-12.5 9.5-3 9.5 .5 7.8 1.5 7.7 4 7.5 9.3-7.5 9.3-7.7 4-7.8 1.5-9.5 .5-9.5-3Z',b,bor(b,1.2))}${pa('M-6.7-3.2C-6.7-9.6 6.7-9.6 6.7-3.2 6.7-1.2 5.5-.3 5.3 .7H-5.3C-5.5-.3-6.7-1.2-6.7-3.2Z','#e9c793')}${pa('M-5 3H5C5 6.8-5 6.8-5 3Z','#e9c793')}${li('M-4-5.2q4 1.8 8 0M-4.5-2.3q4.5 1.8 9 0','#b98b54',1.3)}</g>`;
-const botas=(q,b)=>suela(-18.5,-1,q,b)+suela(19,1,q,b);
 /** La planta de una pata descalza, con sus almohadillas. */
 const planta=(x,g)=>`<g transform="translate(${x} -5) rotate(${g})">${el(0,0,9.6,9.2,BLA,bor(SOM,1.2))}${el(.3,2.3,4.9,3.9,PIEL)}${[[-5.3,-2.7],[0,-4.9],[5.3,-2.7]].map(([a,b])=>el(a,b,1.9,2,PIEL)).join('')}</g>`;
 const patas=planta(-19,-12)+planta(19.5,12);
-/** La montaña bordada: el emblema del guía y el de la camisita. */
+/** La montañita: la del parche del guía y la del camisón. */
 const pico=(x,y,k,a,b)=>`<g transform="translate(${x} ${y}) scale(${k})">${pa('M-9 6-2-7 2-1 4.5-4.5 10 6Z',a,bor(a,1))}${pa('M-4.5-2.3-2-7 .5-3.3-1.2-1.7-2.7-3Z',b)}</g>`;
 const bufanda=pa('M-21-52C-10-45 14-44 26-53L27-45C14-35-10-35-22-43Z',ROJ,bor('#8f2620'))+pa('M-21-52C-14-47.5-8-46-2-45.7L-3-37.5C-11-37.7-18-40-22-43Z',os(ROJ,.2))+pa('M9-43 6-21 16-19.5 19-43Z',ROJ,bor('#8f2620'))+li('M7.5-33 17.5-32M6.8-27 16.8-25.5','#ffe3b0',2.2)+li('M7-20.5v4M11-20v4M15-19.5v4',ROJ,1.6);
 /** Sentados de espaldas: la cadera redonda y los talones que asoman. */
 const cadera=(q,s)=>el(-19,-1.5,8,3.6,q,bor(s,1.1))+el(19.5,-1.5,8,3.6,q,bor(s,1.1))+pa('M-22-19C-31-12-28 0-15 .5H16C29 0 32-12 23-19Q0-12-22-19Z',q,bor(s,1.2))+pa('M-22-19C-31-12-28 0-15 .5H-6C-17-3-18-11-12-16.3Z',s,'opacity=".5"');
+/** La florecita blanca del guía. */
+const margarita=(x,y)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<g transform="rotate(${a})">${el(0,-3.1,2.2,2.7,'#fffaf0',bor('#c9b8a6',.8))}</g>`).join('')}${el(0,0,1.9,1.9,'#f4c63d')}</g>`;
+/** El camisón: de los hombros a media pierna, con su orilla. */
+const camison=(pies)=>{const y=pies?-7:-10,d=`M-20-40Q-27-24-26 ${y}Q1 ${y+7} 27 ${y}Q28-24 21-40Z`;return pa(d,CEL)+li(`M-20-40Q-27-24-26 ${y}M21-40Q28-24 27 ${y}`,os(CEL,.3),1.1)+pa(`M-20-40Q-27-24-26 ${y}Q-19 ${y+2.6}-12 ${y+3.6}Q-15-22-11-40Z`,os(CEL,.12))+li(`M-26 ${y}Q1 ${y+7} 27 ${y}`,ORI,3);};
 const BASTON=`${li('M1 24V-44','#5a3018',4.6)}${li('M1.3 22V-43','#a4663a',2)}${el(1,-47,4.3,5,'#6f3f20',bor('#432311'))}${el(2.2,-49,1.3,1.6,'#b97a48')}${li('M3-41q9 3 3 13',NAR,2)}`;
 /** De lado, un bastón corto: el alto le cruzaría la cara. */
 const BORDON=`${li('M1 26V-17','#5a3018',4.6)}${li('M1.3 24V-16','#a4663a',2)}${el(1,-19,4.3,4.6,'#6f3f20',bor('#432311'))}${li('M3-14q8 3 3 12',NAR,2)}`;
@@ -67,14 +68,14 @@ const CAPOTE={ropa:'#f8c534',puno:'#f8c534',pant:'#2a5f87',bota:'#c23a2b',media:
 // ------------------------------------------------------------------------------------------------ los cuatro
 const con=(base,{frio,pies,...o})=>oso({...base,...o,bi:{...base.bi,...o.bi},bd:{...base.bd,...o.bd},cab:{...base.cab,...o.cab},frente:(o.v==='espalda'||pies?'':base.frente||'')+(frio?bufanda:'')+(o.frente||'')});
 const FIGURAS={
- /** El guía: túnica marina, bandolera roja y la montaña bordada. En marzo y abril, su sombrero de palma; de fiesta, un moño. */
- grande:({cumple,palma,gala,...o})=>con({w:1.13,piel:'blanco',ropa:MAR,puno:NAR,pant:CAQ,sentado:true,bi:{a:26,b:-34},bd:{a:-24,b:30},frente:botas(CAQ,'#6f3f24'),
-  cuerpo:pa('M-16-53 -6-53 23-23 20-14Z',ROJ,bor('#8f2620',1.1))+li('M-10-52 22-20','#ff8d70',1.3)+pico(-9,-29,.82,NAR,'#ffe9c8')+li('M-24-19Q0-11 24.5-19',NAR,3.6)+li('M-24-21.5Q0-13.5 24.5-21.5','#ffd9a0',1)+pa('M-14-52.5Q2-43 17-52.5L15-46.5 5-41.5 2-45-1-41.5-12-46Z',BLA,bor('#c9b8a6',1)),
-  espalda:cadera(CAQ,'#7d5a30')+pa('M16-53 6-53 -23-23 -20-14Z',ROJ,bor('#8f2620',1.1))+li('M-24-19Q0-11 24.5-19',NAR,3.6),cab:{gorro:cumple?'fiesta':palma?'palma':'',cejas:'#b98a66',cejaW:3.2,boca:'son',k:1.05,w:1.05,nariz:1.14,grande:1}},{...o,frente:gala?MONO:''}),
- /** El de la camisita celeste: lo demás es pelaje blanco. */
- mameluco:({cumple,palma,gala,...o})=>con({k:.79,piel:'blanco',ropa:CEL,puno:B,pant:BLA,sentado:true,bi:{a:26,b:-30},bd:{a:-22,b:26},frente:patas,
-  cuerpo:pa('M-24-21Q0-13 25-21C26-16 23-12.5 20-12Q0-7-20-12C-23-12.5-25-16-24-21Z',BLA,bor(SOM,1.1))+pa('M-24-21Q-17-18.5-10-17.5L-9-10.3-20-12C-23-12.5-25-16-24-21Z',SOM,'opacity=".55"')+li('M-24-21.5Q0-13.5 25-21.5',B,3)+li('M2-51V-18','#3f8fb8',1.5)+[-45,-38].map(y=>el(2,y,2.1,2.1,B,bor('#7fb3cc',.9))).join('')+pa('M-7-33.5H11V-25.5Q10-20.5 2-20.5-6-20.5-7-25.5Z',B,bor('#a9c7d6',1.1))+pico(2,-25.5,.5,NAR,'#ffe9c8')+li('M-12-50Q2-42 15-50.5',B,3),
-  espalda:cadera(BLA,SOM)+li('M-23-20Q0-13 24-20',B,3)+li('M2-51V-17','#3f8fb8',1.5),cab:{liso:true,k:1.19,grande:1.24,sep:.8,cejas:'#c79a78',boca:'risa'}},o),
+ /** El guía (760): overol azul marino con dos tirantes rojos que se cruzan atrás, una florecita donde nace uno, el parche de la montañita y los pies descalzos. En marzo y abril, su sombrero de palma; de fiesta, un moño. */
+ grande:({cumple,palma,gala,...o})=>con({w:1.13,piel:'blanco',ropa:BLA,puno:'no',pant:MEZ,sentado:true,bi:{a:26,b:-34},bd:{a:-24,b:30},frente:patas,
+  cuerpo:pa('M-24-32Q1-27 25-32C26-25 25-19 24-14Q0-7-23-14C-25-19-25-25-24-32Z',MEZ,bor('#17214a',1.1))+pa('M-24-32Q-18-30.500-11-29.700L-9-10-23-14C-25-19-25-25-24-32Z',os(MEZ,.18))+li('M-23-29.500Q1-24.500 24-29.500','#5d6fae',1)+tirantes(ROJ,'#8f2620').replaceAll('-27C','-29C').replaceAll('L18-27','L18-29')+el(2,-20,8.6,4.6,NAR,bor('#a8500f',1))+pico(1.8,-20,.42,'#fff3dc','#fff3dc')+el(19,-29.500,2,2,ORO,bor('#a87416',.9))+margarita(-18,-30),
+  espalda:cadera(MEZ,'#17214a')+pa('M-24-32Q1-27 25-32C26-25 25-19 24-14Q0-7-23-14C-25-19-25-25-24-32Z',MEZ,bor('#17214a',1.1))+li('M-16-52 15-29M17-52-14-29','#8f2620',6.4)+li('M-16-52 15-29M17-52-14-29',ROJ,4.6),cab:{gorro:cumple?'fiesta':palma?'palma':'',cejas:'#b98a66',cejaW:3.2,boca:'son',k:1.05,w:1.05,nariz:1.14,grande:1}},{...o,frente:gala?MONO:''}),
+ /** El de la camisita (760): un camisón celeste de una pieza, sin botones ni nada abajo. Sentado, le cae sobre las piernas. */
+ mameluco:({cumple,palma,gala,pies,...o})=>con({k:.79,piel:'blanco',ropa:CEL,puno:'no',pant:BLA,sentado:true,bi:{a:26,b:-30},bd:{a:-22,b:26},frente:patas,
+  cuerpo:camison(pies)+pico(8,pies?-15:-14,.42,'#3f86b8','#e8f5fa')+li('M-12-50Q2-42 15-50.5',ORI,3),
+  espalda:(pies?'':cadera(BLA,SOM))+camison(pies)+li('M-12-51Q2-48 15-51',ORI,3),cab:{liso:true,k:1.19,grande:1.24,sep:.8,cejas:'#c79a78',boca:'risa'}},{...o,pies}),
  /** El chiquitín: todo pelaje blanco, sin ropa. */
  chico:({cumple,palma,gala,...o})=>con({k:.64,piel:'blanco',ropa:BLA,puno:'no',pant:BLA,sentado:true,bi:{a:26,b:-26},bd:{a:-24,b:24},frente:patas,
   cuerpo:pa('M-13-36C-15-24-11-14 2-14 15-14 19-24 16-36 12-45-9-45-13-36Z','#fff0e2')+li('M2-22.5q-2 1.5-.5 3',SOM,1.5),espalda:cadera(BLA,SOM),cab:{k:1.26,gorro:'mechon',grande:1.36,sep:1.7,nariz:.86,cejas:'#d3b08f',boca:'diente'}},o),
@@ -89,7 +90,7 @@ const FIGURAS={
 export const TALLAS={grande:1,mameluco:.79,chico:.64,tu:1.16};
 /** De pie, para cuando bajan a jugar a la plaza (`osos-calle.js`): sin el bastón y con una mano delante, para lo que lleven. */
 const DE_PIE={
- guia:['tu',{}],grande:['grande',{bota:'#6f3f24',alta:true,media:NAR}],mameluco:['mameluco',{bota:BLA}],chico:['chico',{bota:BLA}],
+ guia:['tu',{}],grande:['grande',{bota:BLA}],mameluco:['mameluco',{bota:BLA}],chico:['chico',{bota:BLA}],
 };
 export const deLaFamilia=(tipo)=>tipo in DE_PIE;
 export function enLaPlaza(tipo,o={}){
