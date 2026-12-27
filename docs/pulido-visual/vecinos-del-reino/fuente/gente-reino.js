@@ -57,7 +57,7 @@ export function visten(c) {
   /** El vestido: campana de crema bordada, y encima la bata de vino, abierta al frente. */
   function campana(m) {
     falda(m, CREMA, { r: 37, y: 5.4, capas: [[7.4, 2.2, ORO], [12, 1.2, OROO]] });
-    const en = tabla([[5.4, 37], [13.4, 34.6], [22.4, 31], [33, 24], [36, 21]]), A = (v) => mezcla(0.62, 0.3, 1 - v) * 1, f = (u, v, k = 0) => { const y = mezcla(37, 7.2, v), a0 = A(v), a = mezcla(a0, V - a0, u), r = en(y) + 1.5 + 0.9 * v * sin(a * 13) + k; return [sin(a) * r, y, cos(a) * r * 0.9]; };
+    const en = tabla([[5.4, 37], [13.4, 34.6], [22.4, 31], [33, 24], [36, 21]]), A = (v) => mezcla(0.62, 0.3, 1 - v) * 1, f = (u, v, k = 0) => { const y = mezcla(37, 7.2, v), a0 = A(v), a = mezcla(a0, V - a0, u), r = en(y) + 1.5 + 0.95 * v * (1.2 + sin(a * 13)) + k; return [sin(a) * r, y, cos(a) * r * 0.9]; };
     m.hueso = CUERPO;
     m.pon(sabana(66, 8, (u, v) => f(u, v)), VINO);
     m.sin(() => m.pon(sabana(40, 3, (u, v) => f(1 - u, mezcla(0.5, 1, v), -1)), VINOO));
@@ -234,7 +234,7 @@ export function visten(c) {
         m.pon(sabana(64, 8, (u, v) => f(u, v)), AG); m.sin(() => m.pon(sabana(40, 2, (u, v) => f(1 - u, mezcla(0.7, 1, v), -1)), AGO));
         m.tubo(serie(64, (t) => f(t, 1, 0.1)), 1.1, '#e8f7f8', { n: 5, tramos: 90 });
         m.sin(() => m.tubo(serie(64, (t) => { const p = f(t, 0.86, 0.35); return [p[0], p[1] + 0.9 * sin(t * V * 9 + 1.4), p[2]]; }), 0.6, '#bfe8ec', { n: 4, tramos: 90 }));
-        for (const l of [-1, 1]) correa(m, [[0.5 * l, 42.6], [0.66 * l, 46.6], [1.4 * l, 50.6], [2.3 * l, 47], [2.62 * l, 42.6]], 2, AG, 0.6);
+        for (const l of [-1, 1]) correa(m, [[0.5 * l, 42.6], [0.66 * l, 46.6], [1.4 * l, 50.6], [2.3 * l, 47.4], [2.6 * l, 44.4]], 2, AG, 0.2);
         cinto(m, 25.4, 4, CO, { mas: 1.9, hebilla: null }); { const p = enRopa(-0.7, 25.4, 2.4); m.en({ x: p[0], y: p[1], z: p[2], ry: -0.7 }, () => { m.esfera(3, CO, { sz: 0.7, n: 10 }); for (const l of [-1, 1]) m.tubo([[0.6 * l, -1, 0], [2.6 * l, -6, 0.8], [3 * l, -12, 0.2]], tabla([[0, 1.2], [0.6, 2.2], [1, 1.4]]), CO, { n: 6, tramos: 7 }); }); }
         // La almohadilla de los hombros, donde descansa el palo.
         m.torno([[13, 46], [19.4, 46.6], [20.2, 49], [18, 51.2], [12, 52.6]], '#f7ecd2', { sz: 0.98, n: 28 });

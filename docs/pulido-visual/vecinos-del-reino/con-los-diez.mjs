@@ -66,8 +66,8 @@ const conBichos = (stdin) => {
 export const build = (op) => de.build({ ...op, stdin: conBichos(op.stdin), plugins: [complemento(), ...(op.plugins ?? [])] });
 registerHooks({
   load(url, contexto, sigue) {
-    // El peso «como corre» mide también la Nochebuena con el pueblo lleno, que allá solo se mide con todo el detalle. PANTALLA=1, solo el teléfono; 0, solo la computadora.
-    if (url === pathToFileURL(join(valle, 'peso-mundo.mjs')).href) return { format: 'module', shortCircuit: true, source: readFileSync(new URL(url), 'utf8').replace("'Nochebuena', 'agosto", "'Nochebuena', 'Nochebuena, pueblo lleno', 'agosto").replace('.slice(0, VIVO ? 2 : 3)', process.env.PANTALLA ? `.slice(${+process.env.PANTALLA}, ${+process.env.PANTALLA + 1})` : '.slice(0, VIVO ? 2 : 3)') };
+    // El peso «como corre» mide también la Nochebuena con el pueblo lleno, que allá solo se mide con todo el detalle. PANTALLA=1, solo el teléfono; 0, solo la computadora. RATOS=anuncio,velada: además, esos ratos de los diez.
+    if (url === pathToFileURL(join(valle, 'peso-mundo.mjs')).href) return { format: 'module', shortCircuit: true, source: readFileSync(new URL(url), 'utf8').replace("'Nochebuena', 'agosto", "'Nochebuena', 'Nochebuena, pueblo lleno', 'agosto").replace('const DIAS = {', `const DIAS = { ${(process.env.RATOS ?? '').split(',').filter(Boolean).map((k) => `'rato ${k}, pueblo lleno': { hora: '${/^(comal|velada)$/.test(k) ? 'noche' : 'dia'}', dia: { hoy: '2027-06-10', hora: 11, turno: '${k}', pueblo: lleno } },`).join(' ')}`).replace("if (!['corriente'", "if (!k.startsWith('rato ') && !['corriente'").replace('.slice(0, VIVO ? 2 : 3)', process.env.PANTALLA ? `.slice(${+process.env.PANTALLA}, ${+process.env.PANTALLA + 1})` : '.slice(0, VIVO ? 2 : 3)') };
     if (process.env.MUNDO !== 'reino' || url !== pathToFileURL(join(valle, 'mundos.mjs')).href) return sigue(url, contexto);
     const texto = readFileSync(new URL(url), 'utf8').replace("from 'esbuild'", `from '${import.meta.url}'`).replace('APARTE = {', "APARTE = { reino: ['los-diez'],");
     return { format: 'module', source: texto, shortCircuit: true };

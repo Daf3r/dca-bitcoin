@@ -209,7 +209,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     anuncio: () => {
       const C = 25, NOTAS = [[1.4, 6.6]], ANTES = 6.2, susto = (u) => suave((u - 2.5) / 0.7) * (1 - suave((u - 10.4) / 2.6));
       const estan = {
-        heraldo: [-30.8, 104.1, 0, (t) => { const [u] = ciclo(t, C), k = NOTAS.map(([a, b]) => tocando(u, a, b + 1.6, t))[0], pena = entre(u, 9.6, 10.2, 12.4, 13.2), a = entre(u, 16.4, 17, 17.8, 18.6); return { ...k, gira: k.gira - 0.5 * pena, baja: k.baja + 0.45 * pena + 1.2 * a, ladea: 0.1 * pena, mece: k.mece + 0.25 * sin(t * 1.3) * (u > 13 ? 1 : 0) }; }, SUYO],
+        heraldo: [-30.8, 104.1, -0.45, (t) => { const [u] = ciclo(t, C), k = NOTAS.map(([a, b]) => tocando(u, a, b + 1.6, t))[0], pena = entre(u, 9.6, 10.2, 12.4, 13.2), a = entre(u, 16.4, 17, 17.8, 18.6); return { ...k, gira: k.gira - 0.5 * pena, baja: k.baja + 0.45 * pena + 1.2 * a, ladea: 0.1 * pena, mece: k.mece + 0.25 * sin(t * 1.3) * (u > 13 ? 1 : 0) }; }, SUYO],
         // Le pide silencio con la patita en los labios, y luego saluda a todos.
         reina: [-34.4, 102.4, 0.05, (t) => { const [u] = ciclo(t, C), s = suave((u - ANTES) / 1.1) * (1 - suave((u - 10.2) / 1.1)), k = entre(u, 13.4, 14.3, 20.4, 21.4), w = 0.5 + 0.5 * sin(t * 3.4); return { manos: [null, { capas: [[P.calla, s], [P.real, k], [P.real2, k * w * 0.8]] }], gira: 0.6 * entre(u, 4.8, 5.8, 10.6, 11.6) + 0.3 * k * sin((u - 14) * 0.8), baja: 0.25 * s, ladea: 0.05 * s, mece: 0.14 * sin(t * 0.8) }; }, SUYO],
         ronda: [-25.4, 107.3, -1.1, (t) => { const [u] = ciclo(t, C), e = susto(u); return { ...H.ronda(t, 0), saluda: 0, esconde: e, gira: -0.2 * e, jinete: { baja: 0.8 * e, gira: -0.3 * (1 - e) } }; }, SUYO],
@@ -231,8 +231,8 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     guardia: () => {
       const C = 60, estan = {
         ronda: rondando(() => ({ esconde: 0 })),
-        heraldo: [-35.9, 104.6, -0.1, (t) => { const [u] = ciclo(t, C), h = tocando(u, 20, 27, t); return { ...h, mece: h.mece + 0.2 * sin(t * 1.2), gira: h.gira - 0.35 * sin(t * 0.5) * (1 - toque(u, 20, 27)) }; }, SUYO],
-        colmenera: de10('colmenera', -26.1, 103.5, -0.5, 1), cantero: de10('cantero', -29.7, 105.0, -0.4, 6), vidriera: de10('vidriera', -23.9, 105.6, -0.6, 3),
+        heraldo: [-37.0, 106.1, -0.1, (t) => { const [u] = ciclo(t, C), h = tocando(u, 20, 27, t); return { ...h, mece: h.mece + 0.2 * sin(t * 1.2), gira: h.gira - 0.35 * sin(t * 0.5) * (1 - toque(u, 20, 27)) }; }, SUYO],
+        colmenera: de10('colmenera', -26.2, 103.4, -0.5, 1), cantero: de10('cantero', -29.7, 105.0, -0.4, 6), vidriera: de10('vidriera', -23.9, 105.6, -0.6, 3),
         osezna: [-33.6, 107.2, -0.4, (t) => juntas(t, 0, { gira: -0.5, mece: 0.4 * sin(t * 1.4) })], osezno: [-32.4, 103, -0.5, (t) => ({ saluda: entre(ciclo(t, 13)[0], 4, 4.5, 6.6, 7.2), brazo: 1, manos: [V.junta, V.junta], gira: -0.4, mece: 0.4 * sin(t * 1.6) })],
       };
       return { estan, fuera: fuera(estan, 'panadera'), aparta: { vidriera: [-19.4, 101.8] } };
@@ -242,10 +242,10 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
       const g = GUION.siesta(), dormido = (f, d = 7.5) => (t) => { const [u] = ciclo(t + f, d), k = u < d - 1.6 ? u / (d - 1.6) : max(0, 1 - (u - d + 1.6) * 3.4); return { duerme: u < d - 1.5 ? 1 : 0, baja: 1.3 * k * k, ladea: 0.12 * k, mece: 0.4 * sin(t * 0.7 + f) }; };
       const estan = {
         osezno: g.estan.osezno, abuela: g.estan.abuela, musico: g.estan.musico,
-        cantero: [-51.1, 101.4, -0.3, dormido(0), SUYO], colmenera: [-32.0, 106.4, -0.1, (t) => ({ ...dormido(5, 8.4)(t), abejas: 0 }), SUYO], halconera: [-22.2, 101.3, -0.45, (t) => ({ ...dormido(1.6, 10)(t), halcon: { come: 0.5, mira: 0 } }), SUYO],
-        ronda: [-24.7, 105.9, -1.1, (t) => ({ ...dormido(2, 9)(t), esconde: 1, gira: 0 }), SUYO],
+        cantero: [-29.7, 105, -0.3, dormido(0), SUYO], colmenera: [-24.6, 101.6, -0.1, (t) => ({ ...dormido(5, 8.4)(t), abejas: 0 }), SUYO], halconera: [-50.9, 102.1, 0.5, (t) => ({ ...dormido(1.6, 10)(t), halcon: { come: 0.5, mira: 0 } }), SUYO],
+        ronda: [-26.2, 109.2, -1.1, (t) => ({ ...dormido(2, 9)(t), esconde: 1, gira: 0 }), SUYO],
       };
-      return { ...g, estan, fuera: fuera(estan), aparta: { ronda: [-20, 103], halconera: null } };
+      return { ...g, estan, fuera: fuera(estan), aparta: { ronda: [-20, 103], halconera: [-50.9, 102.1] } };
     },
     // De 14:00 a 16:00: tres pelotas en el aire y la plaza mirando hacia arriba.
     malabares: () => {
@@ -262,7 +262,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
       const A = [-33.6, 104, 0.05], W = vuelo({ p: [A[0], PISO, A[1]], ry: A[2], alto: TALLA.halconera }, VUELTA(0)), C = 40, SALE = 6, sigue = (f, mas) => (t, s) => { const u = ciclo(t, C)[0] - SALE, v = u > 0 && u < W.dura, k = v ? paso(0.4, 1.4, u) * (1 - paso(W.dura - 1.6, W.dura - 0.4, u)) : 0, m = v ? mirar(s, W.donde(u), k) : { gira: 0, cielo: 0 }; return { mece: 0.3 * sin(t * 1.2 + f) * (1 - k), ...mas?.(t, k, u), gira: m.gira, cielo: max(0, m.cielo) }; };
       const estan = {
         halconera: halconea(A, W, C, SALE), osezna: [-37.8, 107, 0.5, sigue(0, (t, k, u) => ({ manos: [V.junta, V.junta], brinca: k > 0.8 ? brinco(u, 3, 4.8) : 0 }))], osezno: [-30.8, 107.2, -0.4, sigue(1.2, (t, k) => ({ manos: [V.junta, [V.junta, V.senala, 0.8 * k]] }))], maestra: [-41.4, 102, 0.5, sigue(2, () => ({ manos: [V.junta, V.junta] }))],
-        heraldo: [-29.2, 103.4, -0.2, sigue(1), SUYO], aguadora: [-51.2, 102.6, 0.5, sigue(2.6), SUYO], ronda: [-24.2, 105.5, -1.1, sigue(1.8, (_t, k) => ({ sube: 0.8 * k })), SUYO],
+        heraldo: [-28.6, 102.6, -0.2, sigue(1), SUYO], aguadora: [-51.2, 102.6, 0.5, sigue(2.6), SUYO], ronda: [-24.2, 105.5, -1.1, sigue(1.8, (_t, k) => ({ sube: 0.8 * k })), SUYO],
       };
       return { estan, fuera: fuera(estan), aparta: { ronda: [-20.6, 103.8] } };
     },
@@ -330,7 +330,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     // Las doce: trompeta, pelotas al aire y todos mirando al cielo.
     docereal: () => {
       const g = GUION.doce(), mira = (f, mas) => (t) => ({ cielo: 0.75 + 0.15 * sin(t * 0.6 + f), mece: 0.8 * sin(t * 1.9 + f), propio: true, ...mas?.(t) }), { abuela, osezna, osezno, musico } = g.estan, estan = {
-        abuela, osezna, osezno, musico, heraldo: [-35.0, 106.7, 0, (t) => { const [u] = ciclo(t, 13), h = tocando(u, 1, 8, t); return { ...h, cielo: max(h.cielo, 0.5 * (1 - toque(u, 1, 8))), propio: true }; }, SUYO], juglar: [-29.6, 101.3, -0.2, mira(1, () => ({ malabar: 1, cielo: 0.42 })), SUYO],
+        abuela, osezna, osezno, musico, heraldo: [-28.9, 106.8, 0, (t) => { const [u] = ciclo(t, 13), h = tocando(u, 1, 8, t); return { ...h, cielo: max(h.cielo, 0.5 * (1 - toque(u, 1, 8))), propio: true }; }, SUYO], juglar: [-29.6, 101.3, -0.2, mira(1, () => ({ malabar: 1, cielo: 0.42 })), SUYO],
         vidriera: [-25.5, 103.3, -0.4, mira(2, (t) => ({ manos: [va(P.alSol, 0.9 + 0.1 * sin(t)), null] })), SUYO], cantero: [-50.8, 102.1, 0.5, mira(3), SUYO], reina: [-34.5, 102.4, 0.15, mira(4, (t) => ({ manos: [null, { capas: [[P.real, 1], [P.real2, 0.4 + 0.4 * sin(t * 3.4)]] }] })), SUYO],
       };
       return { ...g, estan, fuera: [...fuera(estan), 'pescador'] };

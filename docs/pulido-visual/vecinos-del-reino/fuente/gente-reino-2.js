@@ -115,7 +115,9 @@ export function visten2(c) {
         const R = tabla([[8, 27.6], [13, 28], [17, 28.8], [23, 29.8], [30, 28.6], [37, 25.2], [43, 21.6]]), en = (a, y, k = 0) => [sin(a) * (R(y) + k), y, cos(a) * (R(y) + k) * 0.93], f = (u, v, k = 0) => { const y = mezcla(42.6, 8.6, v), A = mezcla(0.6, 1.36, paso(41, 28, y)), a = mezcla(-A, A, u); return en(a, y, k); };
         tela(m, f, CUERO, CUEROO, { nu: 26, nv: 8, filo: CUEROO, r: 0.75 });
         m.torno([[28.6, 25.2], [30.8, 25.8], [30.8, 29], [28.4, 29.6]], CUEROO, { sz: 0.93, n: 34 }); { const p = en(0, 27.4, 2); m.bloque(6, 5.6, 1.4, ORO, { x: 0, y: 27.4, z: p[2], r: 0.7 }); }
-        for (const l of [-1, 1]) m.tubo(serie(8, (t) => { const a = mezcla(0.6, 2.5, t) * l, y = 42 + 8.4 * sin(PI * t * 0.9); return [sin(a) * mezcla(21.6, 17, sin(PI * t)), y, cos(a) * mezcla(21.6, 17, sin(PI * t)) * 0.93]; }), 1.5, CUEROO, { n: 6, tramos: 18 });
+        // Los tirantes: suben por el hombro, se cruzan en la espalda y bajan hasta el cinto.
+        const hombro = tabla([[24, 30.4], [30, 29.2], [37, 25.4], [43, 21.4], [47.6, 18], [50.6, 14.2]]);
+        for (const l of [-1, 1]) m.tubo(new T.CatmullRomCurve3([[0.52, 41.6], [0.7, 45.6], [1.45, 49.6], [2.2, 47.6], [2.62, 43], [3.05, 36], [3.5, 27.6]].map(([a, y]) => new T.Vector3(a * l, y * 0.05, 0)), false, 'centripetal').getPoints(36).map((q) => { const y = q.y / 0.05, r = hombro(y) + 0.5; return [sin(q.x) * r, y, cos(q.x) * r * 0.93]; }), 1.7, CUEROO, { n: 7, tramos: 60 });
         // Los cinceles, en la bolsa del mandil.
         { const p = en(0.5, 19, 0.9); m.en({ x: p[0], y: p[1], z: p[2], ry: 0.5, rx: 0.05 }, () => { m.bloque(15, 9, 2.6, CUEROO, { r: 1 }); for (const [x, c2] of [[-4.4, ACERO], [0, '#8b96aa'], [4.2, ACERO]]) m.cil(1.05, 1.05, 14, c2, { x, y: 5, n: 7 }).cil(1.5, 1.7, 2.2, '#6d7789', { x, y: 12.4, n: 7 }); }); }
       });
@@ -252,11 +254,13 @@ export function visten2(c) {
         tela(m, f, TE, TEO, { nu: 60, nv: 8, filo: '#e8c98c', r: 0.75, lados: false });
         pano(m, -0.2, 0.2, () => 46.8, (a) => 32 + 26 * abs(a), 2, CREMA, 8, 5);
         m.sin(() => { for (let i = 0; i < 3; i++) { const y = 36.4 + i * 3.8; m.tubo([enRopa(-0.2, y, 2.6), enRopa(0, y + 1.4, 2.7), enRopa(0.2, y + 2.8, 2.6)], 0.5, CUEROO, { n: 4, tramos: 4 }).tubo([enRopa(0.2, y, 2.6), enRopa(0, y + 1.4, 2.8), enRopa(-0.2, y + 2.8, 2.6)], 0.5, CUEROO, { n: 4, tramos: 4 }); } });
-        cinto(m, 26, 4.2, CUEROO, { mas: 2 });
+        cinto(m, 28, 4.2, CUEROO, { mas: 2.3 });
         { const p = enRopa(-0.85, 21, 4); m.en({ x: p[0], y: p[1], z: p[2], ry: -0.85 }, () => m.bloque(11, 10, 5, CUERO, { r: 2 }).bloque(11.8, 4.6, 5.8, CUEROO, { y: 3.4, r: 1.6 }).esfera(1.2, ORO, { y: 1.4, z: 3, n: 7 })); }
         // La muceta: un cuello ancho con su capucha caída a la espalda.
         m.torno([[12, 41.4], [22.4, 41], [23.4, 42.4], [22, 46], [19, 49.6], [15.4, 52.4], [11.4, 53]], TEO, { sz: 0.96, n: 32 }); m.sin(() => m.torno([[22.6, 40.6], [23.8, 41.6], [23.2, 43]], '#e8c98c', { sz: 0.96, n: 32 }));
-        m.torno([[0, -9], [6, -7], [9.6, 0], [10.4, 5], [8, 6.6], [6, 5]], TEO, { y: 46, z: -20, rx: -0.42, sz: 0.7, n: 18 });
+        const cuello = tabla([[24, 27], [32, 25.6], [41, 24.4], [46, 22.6], [50, 19]]), capucha = (u, v, k = 0) => { const w = u * 2 - 1, q = 1 - abs(w) ** 2.2, y = mezcla(50.2 - 1.6 * abs(w), 47.4 - 19 * q, v), r = cuello(y) + (1.2 + 5.6 * sin(PI * v ** 0.7) ** 0.8) * q ** 0.5 + k, a = PI + 0.98 * w * (1 - 0.18 * v); return [sin(a) * r, y, cos(a) * r * 0.96]; };
+        m.pon(sabana(26, 10, (u, v) => capucha(u, v)), TEO).tubo(serie(22, (t) => capucha(t, 0, 0.6)), (t) => 1 + 1.3 * sin(PI * t), TE, { n: 7, tramos: 26 });
+        m.sin(() => m.tubo(serie(10, (t) => capucha(0.5, 0.06 + 0.92 * t, 0.15)), 0.4, '#e8c98c', { n: 4, tramos: 16 }));
       });
       orejas(m, { x: 32.4, y: 77, giro: 1.25, r: 8.8, cejas: '#7a5a48' });
       // El bicoquete: la punta al frente, la vuelta de atrás en alto y una pluma larga.
