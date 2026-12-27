@@ -41,7 +41,11 @@ export function opcionesValle({ techo, pie }, inicio, plantar, traje, datos = S)
     letrero: (W, H, fauna, lago) => {
       const dibujo = !document.documentElement.matches('[data-tresd], [data-espera3d], [data-fija]'), toque = Math.min(lago.cy - 24, (fauna.alLado ? H : fauna.y - 1) - 48);
       const l = colocaLetrero(W, H, dibujo && W >= 700 ? { x: fauna.x - 10 } : null, dibujo && W < 1100 ? { x0: lago.cx - lago.rx, x1: lago.cx + lago.rx, y0: Math.min(toque, lago.cy - lago.ry), y1: Math.max(toque + 48, lago.cy + lago.ry * 0.8) } : null);
-      return dibujo && l && W < 700 && l.caja[3] > fauna.y ? { ...fauna, x: Math.min(fauna.x, l.caja[0] - 8 - fauna.lado) } : fauna;
+      const x = dibujo && l && W < 700 && l.caja[3] > fauna.y ? Math.min(fauna.x, l.caja[0] - 8 - fauna.lado) : fauna.x;
+      // Hasta dónde llega la zona de la calle: ni el animal ni el letrero quedan debajo.
+      // Si el letrero se queda delante de la laguna, el agua se toca hasta donde empieza la tabla. Y en el dibujo, ningún rótulo se le encima.
+      const moja = dibujo && l && l.caja[0] < lago.cx + lago.rx && l.caja[2] > lago.cx - lago.rx && l.caja[3] > toque && l.caja[1] < toque + 48;
+      return { ...fauna, x, agua: moja ? Math.max(l.caja[1], toque + 36) : Infinity, caja: dibujo && l ? l.caja : null, calle: (y) => dibujo && l && l.caja[1] < y + 48 && l.caja[3] > y ? Math.min(x, l.caja[0]) : x };
     },
     sats: R.sats, meta: R.meta, etapa: R.etapa, compras: R.nCompras, ventas: R.nVentas,
     fechas: Object.fromEntries(R.camino.map(h => [h.m, h.fecha])),

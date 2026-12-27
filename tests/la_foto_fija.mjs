@@ -101,9 +101,17 @@ try {
       f.textContent = 'Faltan 98,788,231 para 100M y un poco más';
       const antes = f.offsetWidth - p.clientWidth;
       document.fonts.dispatchEvent(new Event('loadingdone'));
-      return [antes > 0, f.offsetWidth <= p.clientWidth];
+      const cabe = f.offsetWidth <= p.clientWidth;
+      // La que se va, a su tamaño de siempre, no corre a la que llega.
+      const va = document.createElement('span');
+      va.className = 'tvt-va';
+      va.textContent = 'Faltan 98,788,231 para 100M y un poco más';
+      p.prepend(va);
+      const c = p.getBoundingClientRect(), q = f.getBoundingClientRect(), centro = Math.abs((q.left + q.right) / 2 - (c.left + c.right) / 2);
+      va.remove();
+      return [antes > 0, cabe, centro < 1];
     });
-    assert.deepEqual(sobra, [true, true], `la tele a ${width}: con la letra que llega tarde, la frase cabe en su tabla`);
+    assert.deepEqual(sobra, [true, true, true], `la tele a ${width}: con la letra que llega tarde, la frase cabe en su tabla, y centrada mientras se va la otra`);
     await q.cerrar();
   }
 

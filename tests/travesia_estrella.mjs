@@ -141,10 +141,11 @@ try {
       }
       if(grande)assert.match(detalle,/Semana del/);
       else if(marcada.includes('1 compra '))assert.ok(detalle.includes(marcada.match(/\+[\d,]+ sats/)[0]),detalle+' / '+marcada);
-      assert.ok(await volver.evaluate(el=>{
-        const q=el.getBoundingClientRect();
+      // El foco llega en el mismo toque y el desplazamiento, un cuadro después: a 2560 en una máquina cargada ese cuadro tarda.
+      await p.waitForFunction(()=>{
+        const el=document.getElementById('dh-volver-constancia'),q=el.getBoundingClientRect();
         return q.top>=0 && q.bottom<=innerHeight && el.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2));
-      }),'se ve el regreso completo');
+      }).catch(e=>{throw new Error('se ve el regreso completo: '+e.message);});
       await foto(galeria,'galeria');
       if(width===1440||junto){
         // El foco pasa a la lista en el mismo toque. Un cuadro después se lo quitaba a quien ya estaba en «Volver», y su tecla se perdía.

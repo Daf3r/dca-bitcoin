@@ -45,14 +45,15 @@ try {
       const cartel=q('#m-parada b');
       return {
         separacion:Math.min(distancia(placa,oso),distancia(placa,poste),distancia(placa,cima),distancia(oso,poste),distancia(oso,cima),distancia(poste,cima)),
-        toque:Math.min(poste.width,poste.height),desborde:cartel.scrollWidth-cartel.clientWidth,dentro:poste.left>=0&&poste.right<=innerWidth,
+        toque:Math.min(poste.width,Math.max(poste.height,Number.parseFloat(getComputedStyle(q('#m-parada'),'::before').height))), // (697) la tabla puede ser más baja que lo que recibe el dedo
+        recibe:[-1,1].every(d=>q('#m-parada').contains(document.elementFromPoint(poste.left+poste.width/2,(poste.top+poste.bottom)/2+d*23))),desborde:cartel.scrollWidth-cartel.clientWidth,dentro:poste.left>=0&&poste.right<=innerWidth,
         cartel:cartel.textContent,ayuda:q('#m-parada').getAttribute('aria-label'),cumbre:q('.campo-cumbre').textContent,
         contraste:Math.min(...halos,nombre)
       };
     });
     const detalle=width+' · '+JSON.stringify(datos);
     assert.ok(datos.separacion>=3 && datos.contraste>=4.5,detalle);
-    assert.ok(datos.toque>=48 && datos.desborde<=0 && datos.dentro,detalle);
+    assert.ok(datos.toque>=48 && datos.recibe && datos.desborde<=0 && datos.dentro,detalle);
     assert.equal(datos.cartel,'El arco de las campanas',detalle);
     assert.ok(datos.ayuda.includes('4,000,000 sats'),detalle);
     assert.equal(datos.cumbre,'10M sats',detalle);

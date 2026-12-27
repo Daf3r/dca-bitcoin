@@ -571,6 +571,7 @@ export function fueraDeTemporada(d, C = globalThis.window?.libroCielo) {
     lluviosa ? '.v-q-hilo' : '.v-q-llena',
     fl !== 'maquilishuat' && '.v-flores-maqui', fl !== 'fuego' && '.v-flores-fuego',
     md !== '05-03' && '.v-cruz-mayo', // (34) el Día de la Cruz
+    ![6, 30].some((h) => C.lunaLlena(C.faseLunar(new Date(Date.parse(`${d}T00:00:00Z`) + h * 3600e3)))) && '.v-grabado', // (697) el grabado de la luna llena: solo los días en que la hay, al empezar o al acabar
     !(C.banistas?.(d)) && '.lo-banistas', // (50, 206) los bañistas del lago: solo el Sábado de Gloria y el Domingo de Pascua
     md !== '12-24' && md !== '12-25' && '.c-regalo', // (41) los regalos de la cumbre
     !(C.historiaDelDia?.(d)?.cap === 'cumbre') && '.c-globo', // (53C, 242) el globo que llegó a la cumbre
@@ -1850,10 +1851,12 @@ function* componerMontana(host, { sats, meta, letrero = null, etapa = meta, inic
     if ((tocable || ambiente) && !pelicula) {
       const bordePlaza = Math.max(pb.xFin, pb.x0 + 48);
       const cartel = tocable ? letrero?.(W, H, sitioFauna(W, H, lg, bordePlaza), lg) : null, sitio = cartel ?? sitioFauna(W, H, lg, bordePlaza);
-      dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1, estado.papel);
+      dibujarLaguna(host, lg, W, Math.min(sitio.alLado ? H : sitio.y - 1, cartel?.agua ?? Infinity), estado.papel);
+      estado.cartel = cartel?.caja ?? null;
       visitaFauna(host, sitio);
-      // (697) En el teléfono el letrero manda al animal a la izquierda: la zona de la plaza acaba donde empieza la suya.
-      if (cartel && plaza && Number.parseFloat(plaza.style.width) > sitio.x - pb.x0 - 1) plaza.style.width = `${Math.max(48, sitio.x - pb.x0 - 1)}px`;
+      // (697) El letrero, y el animal que él manda a la izquierda en el teléfono, no comparten sitio con la zona de la plaza.
+      const calle = cartel && plaza ? cartel.calle(Number.parseFloat(plaza.style.top)) - pb.x0 - 1 : Infinity;
+      if (cartel && plaza && Number.parseFloat(plaza.style.width) > calle) plaza.style.width = `${Math.max(48, calle)}px`;
       if (tocable) {
         estado.orillas = {
           W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
@@ -1948,6 +1951,7 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   // Los rótulos que ya están puestos (y «Tú»): los osos los esquivan, con 3 px de aire. El ancho de un rótulo es el que le da `etiquetar`
   // (8.2 px por letra, y algo más), no el medido: si la letra todavía no llegó, el texto mide menos y luego crecería sobre los osos.
   if (placa) textos.push([placa.x - 3, placa.y - 3, placa.x + placa.w + 3, placa.y + placa.h + 3]);
+  if (estado.cartel) textos.push(estado.cartel.map((v, i) => v + (i < 2 ? -3 : 3))); // (697) el letrero del prado
   for (const t of host.querySelectorAll('#m-etiquetas > text, #m-yo .yo-anillo')) {
     const q = t.getBBox();
     if (!q.width) continue;
@@ -2949,6 +2953,7 @@ function etiquetar(yo, sats = estado.sats) {
   const e = estado.ec || 1;
   const cajas = campos.map(campo => cajaCampamento(campo, e));
   if (estado.franjaTren) cajas.push({ ...estado.franjaTren, w: estado.franjaTren.w + 3 });
+  if (estado.cartel) { const [x, y, x1, y1] = estado.cartel; cajas.push({ x, y, w: x1 - x, h: y1 - y }); } // (697) el letrero del prado
   if (W < 1100 && estado.techo && !estado.c.lago) {
     cajas.push({ x: 0, y: estado.techo, w: 174, h: estado.H < 625 ? 30 : 40 });
   }

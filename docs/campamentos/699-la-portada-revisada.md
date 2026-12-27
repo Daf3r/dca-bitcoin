@@ -6,6 +6,7 @@ Qué se miró del lote de la portada, del [695](695-la-portada-despejada.md) al 
 - Los tres mapas, de día y de noche, a 320 × 568, 320 × 640, 360 × 640, 375 × 667, 390 × 844, 768 × 1024, 844 × 390, 1024 × 768, 1100 × 700, 1280 × 720, 1366 × 768, 1440 × 800, 1920 × 925 y 2560.
 - Tema oscuro, letra grande, alto contraste, los tres niveles de efectos, sin 3D y «Todo junto».
 - Las capturas de esos ajustes, en [ajustes.webp](../pulido-visual/697/ajustes.webp).
+- «Movimientos» a 390, los tres osos a 320 y la tele del reino sin 3D, en [arreglos.webp](../pulido-visual/697/arreglos.webp).
 - Un libro vacío, uno sin precio, uno de más de 400 BTC y la voz de quien solo mira.
 
 ## Sobre la cumbre queda cielo
@@ -29,11 +30,14 @@ Desde el letrero se abre hacia arriba: si no cabe debajo de la tabla, se apoya e
 
 ## Las pruebas
 - `tests/portada_despejada.mjs`: qué se lee arriba y qué no, el cambio desde ayer, el total de compras, el saludo, los números de las banderas y los dos fallos corregidos.
-- `tests/letrero.mjs`: con el nombre más largo y en diez pantallas, las letras y la cifra caben en su tabla, el letrero no se cruza con la barra, «Anotar», la plaza ni el botón del animal, y su zona de toque llega a 48 px.
+- `tests/letrero.mjs`: con el nombre más largo y en diez pantallas, las letras y la cifra caben en su tabla, el letrero no se cruza con la barra, «Anotar», la plaza ni el botón del animal, y su zona de toque llega a 48 px. En el dibujo, además, no pisa la laguna, una bandera, un rótulo, a un oso ni el saldo, también con la letra un poco más ancha.
 - `tests/animales_sueltos.mjs`: los animales del teléfono, en su sitio nuevo.
 - `tests/diecinueve_pulido.mjs`: de 1100 a 2560 px, ni el saludo del día ni un aviso tapan el letrero.
 - `tests/barrido_ui.mjs`: un botón con la zona de toque más alta que su tabla se mide con el puntero, arriba y abajo, y no por la caja que se ve.
 - `tests/test_ui.mjs`: con el tabulador se llega a la parada antes que al pueblo y al animal, que quedan más abajo.
+
+- `tests/la_foto_fija.mjs`: en la tele sin 3D, la frase que llega sale centrada en su tabla aunque la que se va sea más larga. Antes salía corrida casi un segundo y después saltaba a su sitio.
+- `tests/travesia_estrella.mjs` espera a que la página termine de desplazarse antes de mirar el botón de volver.
 
 ## Lo que no se pudo probar aquí
 Un iPhone y un monitor con tarjeta gráfica. Hay que mirar en el teléfono que se lea la tabla con sol y que el dedo no toque «Movimientos» al ir por el letrero.

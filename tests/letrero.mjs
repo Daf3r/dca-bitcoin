@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-const srv = await servidor('hoy'), b = await chromium.launch(), LARGO = 'El arco de las campanas';
+const srv = await servidor('hoy'), /** @type {Record<string, typeof srv>} */ libros = { hoy: srv, anio: await servidor('anio'), ballena: await servidor('ballena') }, b = await chromium.launch(), LARGO = 'El arco de las campanas';
 try {
   for (const [width, height, letra] of [[320, 568, 'grande'], [375, 553, ''], [390, 844, ''], [390, 844, 'muy-grande'], [768, 1024, 'grande'], [844, 390, ''], [1100, 700, ''], [1280, 720, 'muy-grande'], [1366, 768, 'grande'], [1920, 925, '']]) {
     const { p, abrir, foto, cerrar } = await pagina(b, srv.url, { width, height, hora: '10', config: { tresd: '3d', letra } });
@@ -19,7 +19,7 @@ try {
       const c = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, l = document.getElementById('m-parada'), z = document.getElementById('cotizacion'), t = document.createRange();
       const letras = [...l.querySelectorAll('b, small')].map((n) => { t.selectNodeContents(n); return c(t); });
       return { nombre: l.querySelector('b').textContent, tabla: c(l), toque: Number.parseFloat(getComputedStyle(l, '::before').height), letras, precio: z.hasAttribute('data-tabla') ? c(z) : null, cifra: [...z.querySelectorAll('.cot-moneda, .cot-v')].map(c),
-        otros: Object.fromEntries(['m-pueblo', 'm-fauna', 'pestanas', 'anotar'].map((k) => [k, document.getElementById(k)]).filter(([, e]) => e.offsetWidth && getComputedStyle(e).visibility === 'visible').map(([k, e]) => [k, c(e)])) };
+        otros: Object.fromEntries(['m-pueblo', 'm-fauna', 'm-agua', 'pestanas', 'anotar'].map((k) => [k, document.getElementById(k)]).filter(([, e]) => e.offsetWidth && getComputedStyle(e).visibility === 'visible').map(([k, e]) => [k, c(e)])) };
     });
     const caso = `${width} × ${height}, letra «${letra}»`, cruza = (a, q) => a[0] < q[2] - 1 && a[2] > q[0] + 1 && a[1] < q[3] - 1 && a[3] > q[1] + 1, R = (q) => q.map(Math.round);
     assert.equal(m.nombre, LARGO);
@@ -36,5 +36,28 @@ try {
     await foto(`letrero-${width}${letra && `-${letra}`}`);
     await cerrar();
   }
+  // ── En el dibujo, el letrero tampoco tapa la laguna ni lo que se toca de un campamento, y el tabulador va de arriba abajo. Con cada pantalla, también la letra un poco más ancha: no mide igual en todos los aparatos. ──
+  for (const [width, height, pestanas, letra, libro = 'hoy'] of /** @type {[number, number, string, string, string?][]} */ ([[320, 568, '', ''], [320, 568, 'todo', ''], [320, 685, '', 'muy-grande'], [360, 640, '', ''], [390, 664, 'todo', ''], [390, 844, '', ''], [390, 844, 'todo', 'grande'], [430, 932, '', ''], [667, 375, '', ''], [844, 390, 'todo', ''], [768, 1024, '', ''], [960, 730, '', ''], [1024, 768, '', ''],
+    [320, 568, 'todo', '', 'ballena'], [390, 664, 'todo', '', 'ballena'], [667, 375, '', 'muy-grande', 'ballena'], [320, 568, '', 'muy-grande', 'ballena'], [320, 640, '', 'muy-grande', 'anio'], [320, 568, '', 'muy-grande', 'anio']])) {
+    const { p, abrir, foto, cerrar } = await pagina(b, libros[libro].url, { width, height, hora: '10', config: { letra, ...(pestanas ? { pestanas } : {}) } });
+    await abrir('/?motor=svg');
+    for (const ancha of [false, true]) {
+      if (ancha) await p.evaluate(() => { const h = new CSSStyleSheet(); h.replaceSync('#m-parada :is(b, small) { letter-spacing: .2px; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, h]; });
+      await p.setViewportSize({ width, height: height + (ancha ? 2 : 0) }); // se vuelve a colocar
+      await p.waitForFunction(() => { const w = /** @type {any} */ (window), t = document.getElementById('m-parada')?.getBoundingClientRect(), c = JSON.stringify(t); if (c !== w.__c) { w.__c = c; w.__d = performance.now(); } return t?.width && document.fonts.status === 'loaded' && performance.now() - w.__d > 500; });
+      const caso = `dibujo, ${libro}, ${width} × ${height} ${pestanas} ${letra}${ancha ? ', letra más ancha' : ''}`, m = await p.evaluate(() => {
+        const c = (/** @type {Element} */ e) => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, l = /** @type {Element} */ (document.getElementById('m-parada')), a = /** @type {Element} */ (document.getElementById('m-agua')), [x0, y0, x1, y1] = c(a);
+        return { tabla: c(l), agua: c(a), toca: document.elementFromPoint((x0 + x1) / 2, (y0 + y1) / 2)?.id, antes: Boolean(a.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING), banderas: [...document.querySelectorAll('.m-bandera, .cima, .saldo, #m-etiquetas text, #m-osos:not([visibility=hidden]) .oso, #m-yo .oso-tu')].map(c).filter((q) => q[2] > q[0]), otros: ['m-pueblo', 'm-fauna'].map((k) => c(/** @type {Element} */ (document.getElementById(k)))) };
+      }), t = m.tabla, cruza = (/** @type {number[]} */ q) => t[0] < q[2] - 1 && t[2] > q[0] + 1 && t[1] < q[3] - 1 && t[3] > q[1] + 1;
+      assert.ok(t[0] >= 4 && t[2] <= width - 4, `${caso}: se sale de la pantalla: ${t.map(Math.round)}`);
+      assert.equal(m.toca, 'm-agua', `${caso}: el centro de la laguna no se puede tocar`);
+      assert.ok(!cruza(m.agua), `${caso}: el letrero pisa la laguna: ${t.map(Math.round)} y ${m.agua.map(Math.round)}`);
+      for (const q of m.banderas) assert.ok(!cruza(q), `${caso}: el letrero pisa una bandera, un rótulo, a un oso o el saldo: ${t.map(Math.round)} y ${q.map(Math.round)}`);
+      for (const q of m.otros) assert.ok(!cruza(q), `${caso}: el letrero se cruza con la plaza o el animal: ${t.map(Math.round)} y ${q.map(Math.round)}`);
+      assert.equal(m.antes, m.agua[1] <= t[1], `${caso}: el tabulador no va de arriba abajo`);
+    }
+    await foto(`letrero-dibujo-${libro}-${width}x${height}${pestanas}${letra}`);
+    await cerrar();
+  }
   console.log('OK 697 · las letras caben en su tabla y el letrero no se cruza con nada');
-} finally { srv.parar(); await b.close(); }
+} finally { for (const s of Object.values(libros)) s.parar(); await b.close(); }

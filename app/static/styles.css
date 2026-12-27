@@ -17835,7 +17835,8 @@ html[data-tv] {
     & :is(.tv-fija, .tv-turno) { position: fixed; margin: 0; font-size: calc(30 * var(--tu)); font-weight: 540; letter-spacing: -0.012em; line-height: 1; color: #f0dcb8; text-shadow: none; justify-items: center; align-items: center; & small { font-size: 0.8em; color: inherit; } & b { font-weight: 700; color: #fff3dc; } }
     & .tv-fija { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--lw) * 0.018); left: calc(var(--lx) + var(--lw) * 0.194); top: calc(var(--ly) + var(--lh) * 0.293); width: calc(var(--lw) * 0.737); height: calc(var(--lh) * 0.28); & > i { display: none; } & > span { gap: calc(8 * var(--tu)); } }
     & .tv-fija[data-alla] > span:first-child { order: 2; }
-    & .tv-turno { left: calc(var(--lx) + var(--lw) * 0.2); top: calc(var(--ly) + var(--lh) * 0.602); width: calc(var(--lw) * 0.724); height: calc(var(--lh) * 0.28); font-size: calc(32 * var(--tu)); }
+    /* La columna es la tabla: la frase que se va, si es más larga, la ensanchaba y la que llega salía corrida hasta que ella se quitaba. */
+    & .tv-turno { grid-template-columns: 100%; left: calc(var(--lx) + var(--lw) * 0.2); top: calc(var(--ly) + var(--lh) * 0.602); width: calc(var(--lw) * 0.724); height: calc(var(--lh) * 0.28); font-size: calc(32 * var(--tu)); }
   }
   /* «Tu historia» se sienta junto a «Modo visitas»: en medio de abajo está el letrero. */
   @media (min-width: 1000px) and (min-aspect-ratio: 6/5) { &:not([data-sala]) #tv-album { left: calc(max(var(--tv-lado), env(safe-area-inset-left)) + 9.2em); transform: none; } }

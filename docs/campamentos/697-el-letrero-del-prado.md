@@ -17,7 +17,7 @@ No es el de la [tele](680-la-tele-despejada.md): aquel tiene tejado y se turna; 
 | Teléfono de pie | la parada | encima de la barra, a la derecha de «Anotar»; el poste baja por detrás de la barra |
 | Teléfono acostado | la parada | abajo a la derecha, al borde de la laguna |
 | «Todo junto» | la parada | abajo a la derecha; no hay barra que la acompañe |
-| Paisaje dibujado, por debajo de 1100 px | la parada | si taparía la laguna, o el teléfono está acostado, en la otra orilla: la laguna y el comienzo del camino quedan libres y se pueden tocar |
+| Paisaje dibujado, por debajo de 1100 px | la parada | si taparía la laguna, o el teléfono está acostado, en la otra orilla: la laguna y el comienzo del camino quedan libres y se pueden tocar (abajo, «En el paisaje dibujado») |
 
 - El tamaño lo da la pantalla: a 1920 el precio mide 26 px y a 2560, 35. Con la letra grande la tabla crece hasta donde hay sitio, y nunca queda con la letra más chica que sin ella.
 - Un nombre largo se achica un poco para caber en un renglón, hasta 13 px. Si aun así no cabe, va en dos, y la tabla se ciñe al más largo.
@@ -30,6 +30,17 @@ No es el de la [tele](680-la-tele-despejada.md): aquel tiene tejado y se turna; 
 - **Las letras siguen a la tabla en cada cuadro** (`correPoste`), porque la cámara se mece. Cuando la cámara se va a otro lado, las letras de la página se apagan y el letrero enseña las suyas, sin cuánto falta: una foto se comparte.
 - El farolito se enciende con los del pueblo.
 - **`#m-parada` mide 48 px de alto para el dedo** aunque la tabla sea más baja.
+
+## En el paisaje dibujado
+Ahí la montaña, los rótulos y los osos se acomodan solos, y el letrero es uno más (`letrero.js: colocaLetrero`, `montana.js: estado.cartel`):
+
+- **En la otra orilla no pisa una bandera.** Si hay una, se pega al borde de la pantalla. Con el teléfono acostado, sube por encima de ella con el poste más largo. De pie, si no cabe, se queda delante de la laguna, y el agua se toca hasta donde empieza la tabla.
+- **El rótulo de «Tú» y los osos de la cumbre lo esquivan**, como a cualquier rótulo.
+- **La zona de tocar la plaza acaba donde él empieza.**
+- **El tabulador va de arriba abajo**: la laguna, detrás del letrero cuando él está en la otra orilla.
+- Con la montaña más alta cabe en el teléfono una raya de etapa más (dos nodos), y el grabado de la roca se dibuja solo en luna llena, que es cuando se ve (tres nodos).
+
+Se miró con ocho libros, de 36 mil sats a más de 1,000 BTC, en 16 pantallas, con y sin pestañas y con la letra muy grande: 384 casos sin un cruce. Tres saldos, a 320 y a 390 px, en [dibujo.webp](../pulido-visual/697/dibujo.webp).
 
 ## A quién tapa
 Se midió el calendario de un año entero: los 179 ratos distintos del pueblo, y en cuántos el letrero le tapa a alguien más de un tercio del cuerpo.
