@@ -1,6 +1,6 @@
 // ── Las cosas de la gente del puerto. Este texto entra en utileria.js: todo en medidas de oso (100 = su altura), apoyado en y = 0. ──
 const PH = { tabla: '#a9743f', tabla2: '#7c5230', brea: '#2f3138', crema: '#fbeed3', roja: '#c4472f', roja2: '#8f2f22', mostaza: '#dba23a', verde: '#2c7f7a', verde2: '#1f5f5c', laton: '#e6b04a', hierro: '#4b5560', hielo: '#7fd8d6', hielo2: '#d6fbf6', hielo3: '#4fb4b8', lona: '#f3e6c6', cobre: '#c07445', cobre2: '#8a4a2a', plata: '#a9c3cf' };
-/** Lo que alumbra de una cosa: su vidrio o su brasa, y el halo. */
+/** Lo que alumbra de una cosa: su vidrio o su brasa, y el halo (su tamaño va en metros: no se achica con la cosa). */
 const luzDe = (g, haz, lista, c = '#ffb04a', k = 0.45, noche = '#ffc765') => { const v = new Modelo(); haz(v); g.add(new T.Mesh(v.geometria(), brillo({ vertexColors: true, noche })), halos(lista, c, k)); return g; };
 /** Un pescado acostado, de `l` de largo. */
 const pescado = (m, l, c, o) => m.en(o, () => { m.tubo([[-l * 0.5, 0, 0], [-l * 0.2, 0, 0], [l * 0.2, 0, 0], [l * 0.42, 0, 0]], (t) => l * (0.05 + 0.13 * sin(PI * Math.min(1, t * 1.06)) ** 0.8), c, { n: 12, tramos: 12 }); for (const s of [-1, 1]) m.tubo([[-l * 0.46, 0, 0], [-l * 0.64, l * 0.02, l * 0.15 * s]], (t) => l * (0.05 - 0.02 * t), c, { n: 6, tramos: 3 }); m.sin(() => m.esfera(l * 0.028, PH.brea, { x: l * 0.3, y: l * 0.07, z: l * 0.07, n: 7 })); });
@@ -16,7 +16,7 @@ const DE_LA_OLA = {
     // La mesita, con los tazones.
     m.en({ x: 58, z: 4 }, () => { m.cil(17, 17, 3.4, PH.tabla, { y: 34, n: 22 }).cil(3.4, 4.4, 33, PH.tabla2, { y: 16.6, n: 10 }).cil(11, 13, 3, PH.tabla2, { y: 1.5, n: 16 }); for (const [x, z, c] of [[-6, -6, PH.verde], [7, -3, PH.mostaza], [-1, 8, PH.roja]]) m.torno([[0, 36], [3.4, 36], [6.4, 40.4], [6.8, 43], [5.8, 43], [5, 40.6], [0, 40]], c, { x, z, n: 16 }); });
     const g = malla(m);
-    return luzDe(g, (v) => { for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 4 + (i % 3) * 7; v.esfera(4.4, i % 2 ? '#ff8a3a' : '#ffb24a', { x: cos(a) * r, y: 16, z: sin(a) * r, sy: 0.6, n: 8 }); } }, [[0, 20, 6, 46]], '#ff8a3a', 0.5);
+    return luzDe(g, (v) => { for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 4 + (i % 3) * 7; v.esfera(4.4, i % 2 ? '#ff8a3a' : '#ffb24a', { x: cos(a) * r, y: 16, z: sin(a) * r, sy: 0.6, n: 8 }); } }, [[0, 20, 6, 1.6]], '#ff8a3a', 0.5);
   },
   /** El bote que se calafatea: boca abajo sobre dos tacos bajos, para trabajarlo desde arriba, con sus costuras negras, un cabo de estopa que sale de la costura y el balde de brea. */
   boteOla() {
@@ -54,7 +54,7 @@ const DE_LA_OLA = {
     for (const l of [-1, 1]) m.tubo([[-58, 24, 13 * l], [-66, 48, 12 * l], [-64, 62, 9 * l]], 2.2, PH.tabla2, { n: 8, tramos: 10 }); m.cil(2.3, 2.3, 24, PH.crema, { x: -64, y: 62, rx: PI / 2, n: 10 });
     m.tubo([[55, 32, 0], [72, 14, 2], [88, 1.6, 4], [104, 1.6, -4], [112, 1.6, 3]], 1.1, PH.crema, { n: 6, tramos: 26 }); for (const [x, y] of [[-36, 47.4], [-32, 47.4]]) m.sin(() => m.bloque(3, 1, 27, PH.crema, { x, y, r: 0.3 }));
     m.en({ x: -60, y: 66, z: 18 }, () => { m.cil(0.9, 0.9, 10, PH.hierro, { y: -2, z: -5, rx: PI / 2, n: 6 }).cil(1.4, 5.6, 4.4, PH.laton, { y: -5, n: 12 }).cil(5.8, 5.8, 2, PH.laton, { y: -18.6, n: 12 }); });
-    return luzDe(malla(m), (v) => v.cil(4.4, 4.8, 10.6, '#ffe3a0', { x: -60, y: 54.4, z: 18, n: 12 }), [[-60, 54, 18, 26]], '#ffb04a', 0.4);
+    return luzDe(malla(m), (v) => v.cil(4.4, 4.8, 10.6, '#ffe3a0', { x: -60, y: 54.4, z: 18, n: 12 }), [[-60, 54, 18, 0.9]], '#ffb04a', 0.4);
   },
   /** Una boya en su cama de tablas, lista para salir: listada, con su jaula y la lámpara encima. `luz`: 1 encendida, 0 sin prender. */
   boyaOla(luz = 1) {
@@ -64,7 +64,7 @@ const DE_LA_OLA = {
     m.torno([[27.6, 26], [30, 28], [27.6, 30]], PH.brea, { n: 34 }).cil(9, 9, 2.6, PH.laton, { y: 77, n: 18 });
     for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.4; m.tubo([[cos(a) * 7.8, 78, sin(a) * 7.8], [cos(a) * 8.4, 88, sin(a) * 8.4], [cos(a) * 3, 97.4, sin(a) * 3]], 0.9, PH.laton, { n: 6, tramos: 8 }); } m.torno([[0, 101], [2.4, 98], [5, 95.6], [0, 95.6]], PH.laton, { n: 12 });
     if (!luz) { m.esfera(6.2, '#8fa9b0', { y: 86, sy: 1.15, n: 14 }); return malla(m); }
-    return luzDe(malla(m), (v) => v.esfera(6.2, '#ffe3a0', { y: 86, sy: 1.15, n: 14 }), [[0, 86, 4, 30]], '#ffb04a', 0.34);
+    return luzDe(malla(m), (v) => v.esfera(6.2, '#ffe3a0', { y: 86, sy: 1.15, n: 14 }), [[0, 86, 4, 1.1]], '#ffb04a', 0.34);
   },
   /** El mostrador del pescado: una mesa con hielo picado, tres pescados y la balanza de latón. */
   pescadosOla() {
