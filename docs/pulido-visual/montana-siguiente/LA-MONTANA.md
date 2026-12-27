@@ -2171,6 +2171,10 @@ Cuando llega «Tú», cada uno iza lo suyo (`montes/ola-c-piezas.js`). Es una so
 
 Archivos: `montes/ola-paradas.js`, `ola-paradas-b.js` y `ola-hitos.js`; los cose `ola-paradas.mjs`, y la orilla es de `ola-orilla.mjs`. Tomas en `tomas/ola-paradas.json`.
 
+- **La orilla de enfrente es banquisa**: nieve en placas con grietas turquesa, un canto de hielo y unos bloques de pie. Es suelo pintado (`ola-mundo.mjs`) más una sola malla (`banquisa`, en `montes/ola-c-piezas.js`).
+- **El salto de la ballena**: «Tú» sale del bloque de nieve a los 8.8 s y cae en su cabeza a los 9.65 s. El chorro lo sube a los 10.5 s y la cola lo tira a la otra orilla a los 16.5 s. La lámina es del segundo 11.6, ya sobre el chorro.
+- **Los hitos en el teléfono** piden la cámara más abierta: 57° en vez de 46° y mirando más arriba (`"o": [0, 13.2, -2]`). Así «Tú» cabe entero en las dos puntas.
+
 ### Las fiestas
 ![Nochebuena, Año Nuevo, Semana Santa, Pascua, agosto, septiembre, difuntos, la meta y Navidad de día](pagina/img/ola-fiestas.webp)
 
@@ -2188,6 +2192,17 @@ Archivos: `montes/ola-paradas.js`, `ola-paradas-b.js` y `ola-hitos.js`; los cose
 ![Boda, cruz de mayo, cumpleaños, mercado, fogata, circo y cine](pagina/img/ola-medianas.webp)
 
 **Las medianas llevan piezas de barco**: el arco de la boda son dos remos cruzados; la cruz de mayo, un palo con su verga; el mantel del cumpleaños, una vela; el mercado, tinas de medio tonel; la fogata arde en un brasero de hierro sobre una tarima, nunca sobre el hielo; la carpa del circo y la pantalla del cine son de lona de vela. Archivos: `montes/ola-fiestas.js`, `ola-medianas.js` y `ola-fiestas.mjs`; tomas en `tomas/ola-fiestas.json`, también en el teléfono.
+
+**Las fiestas las hace la gente del puerto.** En cada una, por lo menos la mitad de quienes están en la plaza son de los diez.
+
+![Las ocho grandes, vistas desde la plaza](pagina/img/ola-plazas.webp)
+
+- **Cómo funciona**: la tabla `PAPELES` (`montes/ola-papeles.js`) dice, fiesta por fiesta, quién del puerto hace el papel de cada vecino. El guion de la app no cambia: el sitio, las manos y los tiempos son los mismos; cambia el cuerpo. No se suma nadie.
+- **Con las manos libres**: en la fiesta, lo de su oficio (la aguja, el hacha, el trineo) se queda en casa. En Pascua no, porque es un día de trabajo tranquilo.
+- **Nadie le tapa la cara a nadie**, ni en el monitor ni en el teléfono: se corrieron de lugar quien toca (Nochebuena, cruz y cumpleaños), quien cuida los globos (Nochebuena, boda, cumpleaños y mercado) y dos de la fila de la boda.
+- **La rockola es aquí un organillo de barco** (`montes/ola-organillo.js`): mueble de caoba, un ojo de buey con su disco de latón que gira, manivela y bocina. Está en el mismo sitio y hace lo mismo.
+- **El farol de la izquierda se corrió tres pasos** (`farol-aparte.mjs`): desde el teléfono le cruzaba la cara a quien toca la guitarra. Se mueve en los seis archivos que repiten su lugar. En los pinares también.
+- **De tarde y junto a los faroles, el pelo sigue blanco**: tibio, nunca rosado (`ola.mjs`, entrada `osos.js`).
 
 ### Los tres hermanos en la ola
 Las horas, las tallas y los gestos son los del apartado 17, que no se tocó. Guion en `guion-hermanos-ola.mjs`, cosas en `montes/hermanos-ola.js` y `ola-barca.js`, vestido `h-ola` (`ola-hermanos.mjs`), tomas en `tomas/hermanos-ola.json`.
@@ -2229,22 +2244,33 @@ Las horas, las tallas y los gestos son los del apartado 17, que no se tocó. Gui
 ### Lo que pesa
 | | Llamadas | Triángulos |
 |---|---|---|
-| Portada de día | 227 | 3.38 M |
-| Portada de noche | 232 | 3.20 M |
-| Teléfono | 196 | 2.77 M |
+| Portada de día | 227 | 3.39 M |
+| Portada de noche | 232 | 3.21 M |
+| Teléfono | 196 | 2.78 M |
 | Portada con el atajo de los hermanos | 240 | 3.42 M |
-| La fiesta con más llamadas, Año Nuevo | 258 | 3.29 M |
-| La que más triángulos lleva, Navidad de día | 245 | 3.60 M, justo en el tope |
-| Fiestas medianas | 176 a 202 | 2.5 a 2.8 M |
-| Medianas en el teléfono | 192 a 213 | 2.3 a 2.9 M |
+| Año Nuevo | 262 | 3.45 M |
+| Nochebuena | 258 | 3.45 M |
+| **Nochebuena con lluvia, la más pesada** | 272 | **3.63 M, pasa el tope** |
+| **Navidad de día** | 245 | **3.60 M, en el tope** |
+| Las demás grandes | 217 a 245 | 3.1 a 3.5 M |
+| Fiestas medianas | 181 a 206 | 2.6 a 2.9 M |
+| Nochebuena en el teléfono | 239 | 3.16 M |
+| «Tú» con la mochila llena | igual | 8 mil más |
 | Tope | 320 | 3.6 M |
 
-**Descarga**: 104.4 KB más que la de hoy; el tope es 120.
+**Descarga**: 105.9 KB más que la de hoy, con la orilla; el tope es 120.
+
+### Para el lote
+- **La Navidad hay que bajarla antes de entrar a la app**: la de día, de 3.60 a 3.45 M; la noche con lluvia, de 3.63 a 3.45 M. Lo primero que miraría son las luces de los palos del barco y el árbol de nasas.
+- **El rótulo de 2,500** cae sobre la nieve de la cresta y de día casi no se lee: necesita otro sitio en este mapa.
+- **El cambio de cuerpo se hace de golpe** al empezar la fiesta. En la app hay que esconderlo: quien cede sale por detrás de las casas y quien lo releva entra por el mismo lugar.
+- **Los cuerpos se guardan por valle**, no para siempre: si se arma otro mapa, nadie llega con lo que tenía en la mano. Fue una falla de verdad, ya arreglada.
+- **En el menú de la rockola** la palabra debe ser «organillo» en este mapa.
 
 ### Comprobado y sin comprobar
 - **Comprobado**: los doce lados de día y seis de noche; los once sitios de día, y de noche los seis más oscuros (escuela, «Tú», cumbre, tren, cueva y la gira); las quince fiestas a 1920 y las medianas también en el teléfono; los caminos de los tres hermanos y los de los vecinos. Abre en la app a 1920 y a 390 con todo puesto.
 - **Lo que destapó medir los caminos, ya arreglado**: un ancla atravesaba la pasarela, y en las curvas cerradas los tablones se montaban unos en otros. Ahora van en abanico.
-- **Sin comprobar**: las fiestas medianas dentro de la app, Año Nuevo y Pascua en el teléfono, los campamentos desde los doce lados, cómo entran y salen de la plaza de un rato a otro, y un teléfono o una tele de verdad. Los hermanos son tomas quietas: en la app todavía no caminan.
+- **Sin comprobar**: las fiestas medianas dentro de la app, Año Nuevo y Pascua en el teléfono, las fiestas dentro de la app con la gente nueva, los campamentos desde los doce lados, cómo entran y salen de la plaza de un rato a otro, y un teléfono o una tele de verdad. Los hermanos son tomas quietas: en la app todavía no caminan.
 - **Lo que le critico**: el rótulo de 2,500 se lee poco de día; de cerca, las matas de brezo tienen púas gruesas; el colibrí, la abeja y la mariposa son los de hoy.
 
 ### Para retomarla

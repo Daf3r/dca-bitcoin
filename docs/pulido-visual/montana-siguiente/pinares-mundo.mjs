@@ -1,5 +1,6 @@
 // (Boceto 56) Los pinares: su suelo, su plaza, sus casas y su escuela. «Cada valle debe tener su propia ilustración»: aquí se cambia lo que en `m-pinares-b` seguía siendo del valle de siempre. Lo llama pinares.mjs.
 const LIGERA = (t) => `${t}\nexport function estatuaLigera(quien, k = 0.26) { const d = calidad.detalle, de = moldes.get(quien); calidad.detalle = k; moldes.delete(quien); const r = estatua(quien); calidad.detalle = d; de ? moldes.set(quien, de) : moldes.delete(quien); return r; }`;
+import { FAROL_APARTE } from './farol-aparte.mjs';
 export function mundoDePinares(mas, { lee, pares, cambia, V }) {
   const quita = (t, de, hasta) => { const i = t.indexOf(de); if (i < 0) throw new Error(`no encuentro ${de}`); const j = t.indexOf(hasta, i); if (j < 0) throw new Error(`no encuentro el final de ${de}`); return t.slice(0, i) + t.slice(j + hasta.length); };
   mas('m-pinares-b', {
@@ -102,4 +103,5 @@ function velo() {
 }`, pares([["import { mate, RUIDO } from './materiales.js';", "import { mate, NIEBLA, RUIDO, U } from './materiales.js';"], ['G.add(nubesPropias());', 'G.add(nubesPropias(), velo());']])],
     'camina.js': [pares([['[5.4, 99], [7.6, 94], [11.4, 90], [14.2, 86], [14.9, 81]] };', '[5.4, 99.6], [8.7, 95.4], [14.6, 83.7], [14.9, 81]] };'], ['[...LOMA.sigue.slice(0, 5), [15.4, 87], [20, 84], [21, 79.8], [21.4, 75.4]]', '[...LOMA.sigue.slice(0, -1), [15, 82.2], [17, 80.9], [20, 80.2], [21.2, 78.4], [21.4, 75.4]]']])],
   });
+  mas('m-pinares-b', FAROL_APARTE);
 }

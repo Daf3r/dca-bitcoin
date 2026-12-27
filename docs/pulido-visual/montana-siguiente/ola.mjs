@@ -1,4 +1,5 @@
 // (Boceto 56) «La ola»: dos composiciones del puerto que se heló. `m-ola-a`, la flota detenida; `m-ola-b`, el puerto bajo la ola. El contorno es el de `m-ola` y no se toca.
+import { FAROL_APARTE } from './farol-aparte.mjs';
 import { FIESTAS_OLA } from './ola-fiestas.mjs';
 import { conTuDe } from './tu-en-mapa.mjs';
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
@@ -189,7 +190,7 @@ ${FIN}`;
   // Sus cosas, en la utilería.
   'utileria.js': [['export const UTILERIA = {', `${lee('ola-cosas')}\nexport const UTILERIA = {\n  ...DE_LA_OLA,`]],
   // El farol de latón que alguien lleva en la mano se enciende de noche: la piel de los osos reconoce ese color.
-  'osos.js': [(t) => `${t}\n${lee('ola-gente')}\n${lee('ola-gente-2')}\n${lee('ola-vecinos')}`, ['    if (ropa) m.tinte = tinte(q, ropa);', "    LIBRE_.si = ropa === 'libre'; if (ropa && !LIBRE_.si) m.tinte = tinte(q, ropa);"], ['const SUELTOS = { ', 'const SUELTOS = { hoyero: [MANO_D, [21.5, 30, 24]], '], ["uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`", "uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));\n    { float at = 4.*uNoche*(1. - uNoche)*smoothstep(.72, .9, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))); outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.30,.52,.18))*vec3(1.12, 1.02, .90), .72*at); } // al atardecer el pelo sigue blanco, tibio\n    outgoingLight = mix(outgoingLight, vec3(1.25, .82, .34)*(.86 + .24*max(normal.z, 0.)), (1. - smoothstep(.015, .045, distance(diffuseColor.rgb, vec3(1., .716, .254))))*uNoche);`"]],
+  'osos.js': [(t) => `${t}\n${lee('ola-gente')}\n${lee('ola-gente-2')}\n${lee('ola-vecinos')}`, ['    if (ropa) m.tinte = tinte(q, ropa);', "    LIBRE_.si = ropa === 'libre'; if (ropa && !LIBRE_.si) m.tinte = tinte(q, ropa);"], ['const SUELTOS = { ', 'const SUELTOS = { hoyero: [MANO_D, [21.5, 30, 24]], '], ["uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`", "uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));\n    { float bl = smoothstep(.72, .9, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))), ro = smoothstep(.12, .5, (outgoingLight.r - outgoingLight.b)/max(outgoingLight.r, .02)), kb = bl*max(.72*4.*uNoche*(1. - uNoche), uNoche*mix(.32, .94, ro)); outgoingLight = mix(outgoingLight, min(dot(outgoingLight, vec3(.30,.52,.18)), 1.05)*mix(vec3(.96, 1., 1.10), vec3(1.10, 1.0, .84), ro), kb); } // de tarde y junto a los faroles el pelo sigue blanco: tibio, nunca rosado\n    outgoingLight = mix(outgoingLight, vec3(1.25, .82, .34)*(.86 + .24*max(normal.z, 0.)), (1. - smoothstep(.015, .045, distance(diffuseColor.rgb, vec3(1., .716, .254))))*uNoche);`"]],
   // El monte donde se meten los animales es aquí un bote volteado; las matas, las de la B.
   'prado.js': [...V['m-ola-b']['prado.js'].slice(-2), ['/** El monte y las matas de un encuadre', `${lee('ola-escondite')}\n/** El monte y las matas de un encuadre`], ['matorral(m, q, 3 + i)', 'esconditeDeBote(m, q, 3 + i)']], 'anden.js': V['m-ola-a']['anden.js'].slice(-2),
   'playa.js': [["A = tinta('#2f7d4a'), B = tinta('#8cc455')", "A = tinta('#6faeb2'), B = tinta('#eefaf7')"], ["'#9fb35a'", "'#d5eeee'"]] });
@@ -203,9 +204,11 @@ ${FIN}`;
   if (!process.env.FIESTAS_DE_HOY) mas('m-ola-c', { 'vida.js': [(t) => `${t}\n${lee('ola-papeles')}`],
     'navidad.js': [(t) => `${t}\nexport { fiestaDeIslas };\n`],
     // Nadie le tapa la cara a otro: en la boda, quien reparte cartas y la maestra se corren a la derecha; en el cumpleaños, quien vende globos se arrima a la mesa y la música, al árbol.
-    'guiones.js': [pares([['cartero: [-26.5, 105.3, -0.7, aplaude(2)], musico: [-42.2, 102.6, 0.6, musica[3]],\n        osezna: [-37.6, 106.4, 0.4, lanza(0)], osezno: [-30.2, 106.6, -0.4, lanza(1.2)], maestra: [-23.6, 105.4, -0.9, aplaude(0.5)],', 'globero: [-26.4, 101.8, -0.5, aplaude(3)], cartero: [-24, 103.5, -0.75, aplaude(2)], musico: [-42.2, 102.6, 0.6, musica[3]],\n        osezna: [-37.6, 106.4, 0.4, lanza(0)], osezno: [-30.2, 106.6, -0.4, lanza(1.2)], maestra: [-21.5, 104.8, -0.9, aplaude(0.5)],'],
-      ['globero: [-41.3, 103.0, 0.6, canta1(4)],', 'globero: [-39.3, 102.6, 0.42, canta1(4)],'], ['musico: [-44.2, 101.4, 0.5, musica[3]],\n      };\n      const quien = sopla', 'musico: [-42.6, 101.2, 0.45, musica[3]],\n      };\n      const quien = sopla']])],
-    'momentos.js': [pares([["const c = `${quien} ${k} ${lado}`;", "const c = `${quien} ${de[quien].cuerpo ?? ''} ${k} ${lado}`;"], ["musico: [-41.7, 101.6, 0.4, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],", "musico: [-43, 101.3, 0.45, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],"], ["const c = `${quien} ${k}`;", "const c = `${quien} ${de[quien].cuerpo ?? ''} ${k}`;"]])],
+    'guiones.js': [pares([['cartero: [-26.5, 105.3, -0.7, aplaude(2)], musico: [-42.2, 102.6, 0.6, musica[3]],\n        osezna: [-37.6, 106.4, 0.4, lanza(0)], osezno: [-30.2, 106.6, -0.4, lanza(1.2)], maestra: [-23.6, 105.4, -0.9, aplaude(0.5)],', 'globero: [-26.5, 101, -0.45, aplaude(3)], cartero: [-24.8, 102.2, -0.7, aplaude(2)], musico: [-42.2, 102.6, 0.6, musica[3]],\n        osezna: [-37.6, 106.4, 0.4, lanza(0)], osezno: [-30.2, 106.6, -0.4, lanza(1.2)], maestra: [-23.6, 105.6, -0.85, aplaude(0.5)],'],
+      ['globero: [-41.3, 103.0, 0.6, canta1(4)],', 'globero: [-39.3, 102.6, 0.42, canta1(4)],'], ['musico: [-44.2, 101.4, 0.5, musica[3]],\n      };\n      const quien = sopla', 'musico: [-42.6, 101.2, 0.45, musica[3]],\n      };\n      const quien = sopla'],
+      ['musico: [-43.6, 103.4, 0.8, (t) => ({ toca: 1, mece: 0.6', 'musico: [-25.2, 104.6, -0.95, (t) => ({ toca: 1, mece: 0.6']])],
+    'regateo.js': [['globero: [-44.0, 100.7, 0.55', 'globero: [-41.2, 100.3, 0.45']], // ninguna cara detrás de la fuente, tampoco desde el teléfono
+    'momentos.js': [pares([['globero: [-39.5, 104.6, 0.85, brinda(0.7)], pesc', 'globero: [-40.9, 103.8, 0.95, brinda(0.7)], pesc'], ["const c = `${quien} ${k} ${lado}`;", "const c = `${quien} ${de[quien].cuerpo ?? ''} ${k} ${lado}`;"], ["musico: [-41.7, 101.6, 0.4, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],", "musico: [-50.2, 101.6, 0.5, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],"], ["const c = `${quien} ${k}`;", "const c = `${quien} ${de[quien].cuerpo ?? ''} ${k}`;"]])],
     'montar.js': [(t) => t.replace(/import \{([^}]*)\} from '\.\/vida\.js';/, (q, l) => `import {${l.trimEnd().replace(/,$/, '')}, PAPELES, papelesDe } from './vida.js';`), pares([["    const momento = momentoDe(dia);\n    cofre.pon", "    const momento = momentoDe(dia);\n    papelesDe(osos, PAPELES[momento] ? momento : fiestaDeIslas(dia).de === 'pascua' ? 'pascua' : '');\n    cofre.pon"], ["import { ARBOL, cohetes, fiestasDeLaOla,", "import { ARBOL, cohetes, fiestaDeIslas, fiestasDeLaOla,"]])] });
   for (const n of ['m-ola-a', 'm-ola-b', 'm-ola-c']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
   // En las curvas cerradas, los tablones van en abanico: cada uno va de una orilla a la otra, ancho por fuera y angosto por dentro. Así no se montan ni dejan huecos.
@@ -232,6 +235,7 @@ ${FIN}`;
         continue;
       }
 `]] });
+  mas('m-ola-c', FAROL_APARTE);
   // «Tú», vestido del puerto (montes/tu-ola.js), con lo común de docs/pulido-visual/tu-por-mapa.
   V['m-ola-c'] = conTuDe(V['m-ola-c'], { id: 'ola', Nombre: 'Ola', texto: lee('tu-ola') });
 };

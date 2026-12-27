@@ -17,10 +17,11 @@ export const PAPELES = {
   funcion: { panadera: 'trineera', abuela: 'timonel', cartero: 'gaviera', maestra: 'boyera' },
   cine: { panadera: 'caldera', abuela: 'timonel', cartero: 'hoyero', maestra: 'velera', globero: 'gaviera' },
 };
-const TALLA_P = { timonel: 3.5, gaviera: 3.35, hoyero: 3.4, trineera: 3.35, velera: 3.35, calafate: 3.45, boyera: 3.35, hielera: 3.45, caldera: 3.35 }, CUERPOS_P = new Map(), DEL_CUERPO = ['anima', 'viste', 'guarda', 'suelta', 'da', 'cambia', 'suelto', 'huesos', 'alto'];
+const TALLA_P = { timonel: 3.5, gaviera: 3.35, hoyero: 3.4, trineera: 3.35, velera: 3.35, calafate: 3.45, boyera: 3.35, hielera: 3.45, caldera: 3.35 }, CUERPOS_DE = new WeakMap(), DEL_CUERPO = ['anima', 'viste', 'guarda', 'suelta', 'da', 'cambia', 'suelto', 'huesos', 'alto'];
 /** Reparte los papeles de un momento. El puesto (`s`) es el mismo; se le cambia el cuerpo, que se cose la primera vez que hace falta. */
 export function papelesDe(gente, momento) {
-  const T_ = PAPELES[momento] ?? {};
+  if (!CUERPOS_DE.has(gente)) CUERPOS_DE.set(gente, new Map()); // de cada valle: si se arma otro, nadie llega con lo que tenía en la mano
+  const T_ = PAPELES[momento] ?? {}, CUERPOS_P = CUERPOS_DE.get(gente);
   gente.todos.forEach((s, i) => {
     const quien = T_[s.quien], va = quien ? quien + (momento === 'pascua' ? '' : '~libre') : s.quien, era = s.cuerpo ?? s.quien;
     if (va === era) return;
