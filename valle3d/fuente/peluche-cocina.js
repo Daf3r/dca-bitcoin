@@ -36,10 +36,12 @@ const VARA = 31;
 const EN_OLLA = [COCINA.carro[0] + OLLA.en[0], COCINA.piso + OLLA.en[1], COCINA.carro[1] + OLLA.en[2]], u100 = 100 / L, RO = atan2(EN_OLLA[0] - CX, EN_OLLA[2] - CZ), PANZA = (OLLA.r + 0.05) * u100, CERCA = 15.5 + (OLLA.boca - 0.015) * u100, LEJOS = hypot(EN_OLLA[0] - CX, EN_OLLA[2] - CZ) * u100, MESA = (EN_OLLA[1] - CY) * u100, ALZA = 3, CHUECA = -1.1;
 const CARGA = { en: [0, 0, 0], dedos: [0.5, 0.05, 0.85], palma: [-0.86, 0.1, 0.5], polo: [40, 18, 0] }, CARGA0 = agarra([0, 0, 0], CARGA.dedos, CARGA.palma, CARGA.polo).en;
 
+/** Dónde come, dónde pide o dónde se queda `q`: en diciembre, algunos en otro lado. */
+const sitio = (que, q, nav) => (nav && COCINA.diciembre[que][q]) || COCINA[que][q];
 /** Los puestos de cada quien: dónde come, dónde pide y por dónde pasa el tazón. */
-function puestos(de) {
+function puestos(de, nav) {
   return Object.fromEntries(QUIENES.map((q) => {
-    const [x, z, r] = COCINA.comen[q], [px, pz, lado, sobre] = COCINA.piden[q], alto = de[q].alto, cx = CX + (lado > 0 ? COCINA.corre : 0), rc = lado * GIRO, dx = px - cx, dz = pz - CZ, n = hypot(dx, dz), d = [dx / n, dz / n], rd = atan2(-dx, -dz), mano = 1;
+    const [x, z, r] = sitio('comen', q, nav), [px, pz, lado, sobre] = sitio('piden', q, nav), alto = de[q].alto, cx = CX + (lado > 0 ? COCINA.corre : 0), rc = lado * GIRO, dx = px - cx, dz = pz - CZ, n = hypot(dx, dz), d = [dx / n, dz / n], rd = atan2(-dx, -dz), mano = 1;
     const M = [cx + d[0] * 0.4 * L, sobre, CZ + d[1] * 0.4 * L], junto = 0.026 * (L + alto), r0 = 0.081 * alto;
     const pone = (p, l, i, sig) => agarra(desdeEl(p, l, [M[0] + sig * d[0] * junto, M[1] + 0.012 * l, M[2] + sig * d[1] * junto], i ? 1 : -1), hacia(p[3], [-sig * d[0], -sig * d[1]], i ? 1 : -1), [0, 1, 0.12], [40, 18, 4]);
     const largo = hypot(px - x, pz - z);
@@ -180,8 +182,8 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
   const giroDelPalo = new T.Quaternion();
   /** Lo que trae cada quien crece y se guarda con él: lo lleva momentos.js en una marca vacía. */
   const marca = (q, que = 'su tazón') => cinne(q, que, 1, () => new T.Group());
-  const arma = (dato) => {
-    P = puestos(de); llega = -Infinity;
+  const arma = (dato, nav) => {
+    P = puestos(de, nav); llega = -Infinity;
     desde = parseFloat(dato) || 0; D = desde ? (acaba(desde) - desde) * 3600 : SUELTA; l = turnos(D);
     if (!G) {
       G = new T.Group(); loza = vajilla(G, QUIENES); palo = hecho(cucharon); G.add(palo);
@@ -195,7 +197,8 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
   };
   return {
     cocina(dato) {
-      arma(dato);
+      const nav = /diciembre/.test(dato);
+      arma(dato, nav);
       const { estan } = GUION.pupusas(/visita/.test(dato) ? 'visita' : ''), vienen = ['forastera', 'sombrerero'].filter((q) => estan[q]); // (543) quienes esos días andan de visita, donde en las pupusas
       const carrito = () => pieza('su cocina', () => enSeco(cocina()), COCINA.carro[0], COCINA.piso, COCINA.carro[1]);
       pieza('su loza', () => G, 0, 0, 0); // no la saca momentos.js: se ve mientras alguien tenga su tazón
@@ -211,7 +214,7 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
         luz: [COCINA.carro[0] + 0.2, 3, COCINA.carro[1] - 0.2, 7],
         estan: {
           peluche: [CX, CZ, 0, chef, { y: CY, suya: true }], ...Object.fromEntries(QUIENES.map((q) => [q, [P[q].x, P[q].z, P[q].ry, comensal(q)]])),
-          ...Object.fromEntries(Object.entries(COCINA.quedan).map(([q, [x, z, r]]) => [q, [x, z, r, ...estan[q].slice(3)]])), ...Object.fromEntries(vienen.map((q) => [q, estan[q]])), globero: [...COCINA.globero, (t) => ({ mece: 0.6 * sin(t * 1.8) }), { suyo: true }], panadera: [...COCINA.panadera, (_u, s, t) => s.casa.hace(t, s), { suyo: true }],
+          ...Object.fromEntries(Object.keys(COCINA.quedan).map((q) => [q, [...sitio('quedan', q, nav), ...estan[q].slice(3)]])), ...Object.fromEntries(vienen.map((q) => [q, estan[q]])), globero: [...COCINA.globero, (t) => ({ mece: 0.6 * sin(t * 1.8) }), { suyo: true }], panadera: [...COCINA.panadera, (_u, s, t) => s.casa.hace(t, s), { suyo: true }],
         },
         aparta: COCINA.enDiciembre,
         saca: () => [carrito()],

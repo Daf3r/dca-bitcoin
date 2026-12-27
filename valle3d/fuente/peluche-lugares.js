@@ -22,15 +22,19 @@ export const COCINA = {
   carro: CARRO, piso: PISO, chef: [CARRO[0] + SUBIDO[0], PISO + SUBIDO[1], CARRO[1] + SUBIDO[2]], corre: 0.5,
   comen: { osezno: [-34.3, 104.5, 0.55], osezna: [-26.3, 104.9, -0.6], abuela: [-23.8, 103.2, -0.5] },
   piden: { osezno: [-33.1, 102.75, -1, PISO + OLLA.en[1] + OLLA.alto + 0.09], osezna: [-28.95, 102.75, 1, 1.7], abuela: [-28.65, 102.65, 1, 1.76] },
-  quedan: { cartero: [-37, 103.1, 0.75], maestra: [-38.8, 105, 0.85], musico: [-42.4, 102.4, 0.55] },
+  quedan: { cartero: [-37, 103.1, 0.75], maestra: [-39.6, 104.2, 0.85], musico: [-42.4, 102.4, 0.55] },
   /** La panadera, un paso a la izquierda de su puerta: detrás del gorro no se le veía bien la cara. */
   panadera: [-34.5, 97.6, 0.06],
   /** El de los globos sigue con lo suyo, corrido a un lado: ahí ni lo tapa la abuela ni le estorba. */
   globero: [-20.8, 104, -0.7],
   /** En diciembre, ahí está el portal: se queda en su sitio de diciembre (momentos.js). */
   enDiciembre: { globero: [-8.8, 101.8] },
+  /** Y quien quedaba detrás del portal, visto desde la portada, se cambia de sitio: la osezna come y pide del lado de su hermano, la abuela se arrima al carrito y el cartero se va al otro lado. */
+  diciembre: { comen: { osezna: [-36.9, 103.9, 0.6], abuela: [-28.3, 100.9, -0.35] }, piden: { osezna: [-33.1, 102.75, -1, PISO + OLLA.en[1] + OLLA.alto + 0.09] }, quedan: { cartero: [-21.9, 100.4, -0.5] } },
 };
 /** (733) Donde juega: la vuelta de los oseznos (vida.js), [x, z, a lo ancho, a lo hondo]; la orilla donde se sienta, [x, a qué altura, z, hacia dónde mira]; desde dónde brinca, y en cuál de sus carreras se para ahí enfrente. */
 export const JUEGA = { fuente: [-45.7, 104.2, 4.7, 4.1], orilla: [-43.26, 1.37, 104.8, 1], pie: [-42.29, 105.05], toca: 1 };
+/** (735) Desde dónde se mira la cena, { p, o, fov }, si la vista de la cumbre queda lejos. */
+export const MIRA = null;
 /** De detrás de las casas a la puerta de la bodega, que da a la trampilla. */
 export const SALE = { de: DETRAS, entra: [[...ATAJO.puerta].reverse(), ATAJO.dentro], cruce: ['detras', 'bodega'], puerta: 'bodega' };

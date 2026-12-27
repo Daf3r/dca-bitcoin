@@ -492,7 +492,7 @@ export async function montar(lienzo, op) {
     }
     enPlaya.pon(momento === 'playa');
     if (mom) {
-      mom.pon(momento, d.apie ? false : d.deUna || alInstante(), dia.meta || (/^(retrato|concurso)$/.test(momento) ? String(dia.anio ?? '') : momento === 'rockola' ? roc.id : momento === 'cumple' ? dia.sopla ?? '' : momento === 'obra' ? String(dia.obra ?? 0) : momento === 'cuentos' ? String(dia.cuento ?? 0) : momento === 'apagon' ? (dia.trasCuento ? 'cuento' : '') : momento === 'cine' ? dia.peli ?? '' : /^(cosecha|reparte)$/.test(momento) ? String(dia.huerto?.mes ?? 2) : momento === 'cocina' ? `${dia.cocina ?? ''}${dia.visita ? ' visita' : ''}` : dia.visita && /^(clases|pupusas|fresca)$/.test(momento) ? 'visita' : ''), dia.navidad, juegan()); // `apie`: también en una foto (los videos)
+      mom.pon(momento, d.apie ? false : d.deUna || alInstante(), dia.meta || (/^(retrato|concurso)$/.test(momento) ? String(dia.anio ?? '') : momento === 'rockola' ? roc.id : momento === 'cumple' ? dia.sopla ?? '' : momento === 'obra' ? String(dia.obra ?? 0) : momento === 'cuentos' ? String(dia.cuento ?? 0) : momento === 'apagon' ? (dia.trasCuento ? 'cuento' : '') : momento === 'cine' ? dia.peli ?? '' : /^(cosecha|reparte)$/.test(momento) ? String(dia.huerto?.mes ?? 2) : momento === 'cocina' ? `${dia.cocina ?? ''}${dia.visita ? ' visita' : ''}${dia.navidad ? ' diciembre' : ''}` : dia.visita && /^(clases|pupusas|fresca)$/.test(momento) ? 'visita' : ''), dia.navidad, juegan()); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
       if (AHORRA) sinEspejo(osos.grupo, mom.grupo); // quien llega o se viste para este rato, tampoco en el agua
     }
@@ -807,11 +807,13 @@ export async function montar(lienzo, op) {
   }
   const cu = rellanos.cumbre;
   let cualAviso = 0;
+  /** (735) Desde dónde se mira la cena mientras dura, en el mapa donde la cumbre se ve de lejos. */
+  const deCena = () => (her.visita?.grupo.visible && pel?.MIRA) || null;
   const VISTAS = {
     compra: {}, // (681) hasta «Tú», al entrar una compra: su toma la da tele.js
     // (532) La noche de las Gemínidas los tres están en el prado: se mira por encima de ellos, hacia el cielo.
     get cumbre() {
-      if (!cieloAbierto.abajo) return CUMBRE ?? { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 };
+      if (!cieloAbierto.abajo) return deCena() ?? CUMBRE ?? { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 };
       const [x, z, , g] = cieloAbierto.sitio(as < 1.07), en = (a, b) => [x + a * Math.cos(g) + b * Math.sin(g), z + b * Math.cos(g) - a * Math.sin(g)], [px, pz] = en(-1.2, 16.5), [ox, oz] = en(0.4, -14);
       return { p: [px, altura(x, z) + 3.1, pz], o: [ox, altura(x, z) + 5.6, oz], fov: 38 };
     },
@@ -1057,7 +1059,7 @@ export async function montar(lienzo, op) {
     if (k === 'calle') return { p: new T.Vector3(...v.p), o: new T.Vector3(...v.o), fov: v.fov, aire: 0.3 };
     if (!v) return franja(k, laFranja(), tu.p, afuera(momentoDe(dia)), k === 'historia' ? quepan.ajuste : undefined) ?? portada(); // (563)
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' || k === 'tres' ? 1.5 : 1.05) / as);
-    const [abre, sube, lado] = tv.abre(k === 'cumbre' && cieloAbierto.abajo ? 'estrellas' : k, momentoDe(dia), as); // (710)
+    const [abre, sube, lado] = tv.abre(k !== 'cumbre' ? k : cieloAbierto.abajo ? 'estrellas' : deCena() ? 'cena' : k, momentoDe(dia), as); // (710)
     let fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho * abre));
     const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), alLado = (/** @type {number} */ m) => o.add(new T.Vector3(p.z - o.z, 0, o.x - p.x).setLength(1).multiplyScalar(m));
     if (lado) alLado(lado);
@@ -1069,7 +1071,7 @@ export async function montar(lienzo, op) {
   };
   /** Las vistas que se mueven solas: la cámara va con alguien. `empieza` y `acaba` los llama `ve`. */
   const VIVAS = { gato: gat, teleferico: cabi, globo: eng };
-  let conLosTres = ''; // (681) el rato que se mira: si se van a otro, la cámara los sigue
+  let conLosTres = '', cenaban = null; // (681) el rato que se mira: si se van a otro, la cámara los sigue; (735) y se acerca o se aleja con la cena
   let nadan = 0, rodea = false, porSoltar = false; // `rodea`: la cámara va o viene de la cumbre, dándole la vuelta (553); `porSoltar`: al llegar abajo queda libre
   let saleDe = '', cual = VISTAS[op.vista] && !VIVAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
@@ -1121,6 +1123,7 @@ export async function montar(lienzo, op) {
     letra.k = 0;
     if (k === 'historia') acomoda(0, true);
     if (k === 'tres') conLosTres = her.anda?.mira ?? '';
+    cenaban = deCena();
     aP = vista(k);
     // (563) Entre las pestañas y la portada la lleva un resorte: se puede cambiar de idea a medio camino.
     if (calma > 0.1 && !reposo.matches && [k, saleDe].every((q) => q === 'portada' || esFranja(q))) tira.empieza(pose, calma); else tira.deja();
@@ -1504,7 +1507,7 @@ export async function montar(lienzo, op) {
     gem += ((estrellas ? 1 - tiempo.hoy.gris : 0) - gem) * (deGolpe ? 1 : Math.min(1, dt * 0.8));
     lluviaE.mueve(segundo(), gem * paso(0.75, 1, U.uNoche.value), cam);
     ronda.guarda(FOTO ? enFoto : cual === 'arriba' ? paso(0, 1, tP) : rodea ? 1 - paso(0, 1, tP) : 0, lejos);
-    if (cual === 'tres' && tP === 1 && !libre && (her.anda?.mira ?? '') !== conLosTres) ve('tres', 2.4);
+    if (tP === 1 && !libre && ((cual === 'tres' && (her.anda?.mira ?? '') !== conLosTres) || ((cual === 'tres' || cual === 'cumbre') && deCena() !== cenaban))) ve(cual, 2.4);
     ronda.mueve(dt, cual === 'arriba' && !estrellas && !acampa, { deUna: deGolpe, ...(FOTO && { u: Math.min(1, enFoto * 1.35) }) }); // (553) le hacen sitio a quien sube
     cieloAbierto.mueve(reloj, dt, estrellas && !acampa && !alla.abajo, { s: segundo(), yo: tu.s, alto: as < 1.07, deUna: deGolpe, va: FOTO ? dia.geminidas : 1 });
     vis.cede(as < 1.07 && cieloAbierto.abajo || tv.letrero?.puesto && (tv.letrero.en?.claro === 'b' || dia.circense)); // (684) y en la tele, si el letrero está plantado delante de ellos

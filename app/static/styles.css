@@ -17640,7 +17640,9 @@ html:not([data-tresd]) .om-puppy { display: none; }
   .d-osito #om-cancelar { grid-column: 3; }
   .d-osito #om-guardar { grid-column: 4; min-width: 9rem; }
 }
-@media (max-width: 359px) { .om-g-ropa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 389px) { .om-g-ropa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 429px) { html[data-letra="grande"] .om-g-ropa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 390px) and (max-width: 429px) { .om-ropa { gap: 5px !important; padding: 6px 4px 6px 6px !important; } .om-ropa i { width: 22px; height: 22px; } } /* «La de siempre» no se sale de su píldora */
 @media (max-width: 759px) { html[data-letra="muy-grande"] :is(.om-g-quien, .om-g-ropa) { grid-template-columns: repeat(2, minmax(0, 1fr)); } html[data-letra="muy-grande"] .om-g-casa { grid-template-columns: minmax(0, 1fr); } }
 html[data-contraste="alto"] .om-g label:not(:has(:checked)) { box-shadow: inset 0 0 0 1.5px var(--txt2); }
 @media (forced-colors: active) { .om-g label:has(:checked) { outline: 3px solid Highlight; } .om-ropa i { forced-color-adjust: none; } }

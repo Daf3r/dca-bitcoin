@@ -17,7 +17,7 @@ export const CAMBIOS = [
     items: [
       'Llegó Puppy, el cachorrito de peluche de la familia. Corre con los oseznos alrededor de la fuente.',
       'Por la tarde se pone el gorro y cocina en la plaza. Los oseznos y la abuela llegan por su tazón.',
-      'A las siete menos diez les sube la cena a los tres hermanos y se queda a comer con ellos.',
+      'A diez para las siete les sube la cena a los tres hermanos y se queda a comer con ellos.',
       'En cada mapa tiene su uniforme, su cocina y su comida. Tócalo y te dice su nombre.',
     ],
   },

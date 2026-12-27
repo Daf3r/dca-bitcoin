@@ -18,9 +18,18 @@ Es el momento `cocina` de la plaza, y lo decide `hermanos-3d.js: conEllos`: solo
 4. **Al acabar** recoge la olla y se la lleva en brazos hasta perderse de vista. La cocina se guarda cuando ya no se la mira.
 
 - **Todo sale del reloj**: a la misma hora le toca al mismo, y quien abra la app a la mitad los encuentra a la mitad. Los turnos, en `peluche-cocina.js: turnos`.
-- **Los que esa tarde ya andaban por ahí siguen con lo suyo**: el cartero, la maestra y el músico. Al de los globos se le corre un poco para que la abuela no lo tape, y en diciembre se queda en su sitio de diciembre, porque en el otro está el portal (`enDiciembre`).
+- **Los que esa tarde ya andaban por ahí siguen con lo suyo**: el cartero, la maestra y el músico. Al de los globos se le corre un poco para que la abuela no lo tape, y en diciembre se queda en su sitio de diciembre, porque en el otro está el portal (`enDiciembre`). La maestra, un paso a la izquierda: desde el teléfono le tapaba la cara al cartero.
 - **La panadera**, un paso a la izquierda de su puerta: detrás del gorro no se le veía la cara. Desde la cámara de la app, en teléfono y en monitor, el gorro le tapa menos del 15 %.
 - **La osezna pide desde un lado**, para que se vea la entrega a la abuela.
+
+## En diciembre
+Del 1 de diciembre al 6 de enero solo el remendado tiene cocina: en el valle y en el reino, a esa hora la plaza está en otra cosa. El portal le tapaba la cara a la abuela y a la osezna, vistas desde la portada en el monitor. Por eso, con el portal puesto (`peluche-lugares.js: COCINA.diciembre`):
+
+- la **osezna** come y pide del lado de su hermano;
+- la **abuela** se arrima al carrito, en el hueco que queda antes del portal;
+- el **cartero** se va al otro lado del portal, donde no lo tapan ni él ni los faroles.
+
+![La cocina de diciembre desde la portada, en el monitor y en el teléfono](../pulido-visual/el-peluche/cocina-diciembre.webp)
 
 | Reino | Mundo remendado |
 |---|---|
@@ -37,5 +46,6 @@ Allá los prenden entre dos osos, y empiezan cuando la cocina acaba. Mientras ta
 ## Cómo se mira
 ```bash
 node valle3d/movimiento.mjs --fino cocina
+MUNDO=remiendo node valle3d/movimiento.mjs --diciembre --fino cocina=diciembre   # con el portal puesto
 node valle3d/caras.mjs --todo cocina          # y con --diciembre
 ```

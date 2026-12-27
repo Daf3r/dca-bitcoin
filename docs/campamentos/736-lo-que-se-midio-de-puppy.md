@@ -18,8 +18,9 @@ Con `gzip -9`, contra `main` antes del lote.
 | Prueba | Qué mira | Tarda |
 |---|---|---|
 | `tests/el_puppy_chef.mjs` | En los tres mapas: que la cena y la cocina se muevan parejo, cuadro por cuadro; los trece meses de calendario; que al llegar tarde suba por la trampilla y no aparezca; un solo gorro; que no crezca con los oseznos; que los faroles del remendado se prendan una sola vez; que su uniforme no esté en el archivo de la portada y que el suyo pese menos de 50 KB | 16 s, sin navegador |
-| `APP=1` | En la app: cuándo se pide su archivo, su nombre al tocarlo, qué se ve si no baja y el movimiento reducido con la red lenta | 1 min |
+| `APP=1` | En la app: cuándo se pide su archivo, su nombre al tocarlo, qué se ve si no baja, que en la vista de la cumbre los cuatro quepan y ocupen al menos una sexta parte del ancho, y el movimiento reducido con la red lenta | 1 min |
 | `tests/un_dibujo.mjs` | El conteo del año ya lo incluye, también a las 19:00 | – |
+| `tests/plaza_sin_taparse.mjs` | Que en la cocina nadie le tape la cara a otro, en los tres mapas y también con el portal de diciembre | 1 min por mapa |
 | `tests/director_camara.mjs` | Que el paseo vaya a la cena | – |
 
 Todas cuentan cuadros, no segundos: dan lo mismo en una máquina ocupada.

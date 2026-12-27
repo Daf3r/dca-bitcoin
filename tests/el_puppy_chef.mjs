@@ -175,7 +175,7 @@ async function conLaApp() {
     anda(40);
     const espera = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)), falta = !v.cabezaDe('Puppy');
     if (solo1) { for (let i = 0; i < 100 && !pide('valle-3d-peluche'); i++) await espera(100); await espera(600); anda(1); } else { for (let i = 0; i < 100 && !v.cabezaDe('Puppy'); i++) { await espera(100); anda(2); } anda(200); }
-    const en = v.cabezaDe('Puppy'), r = { falta, en: en && [...en].slice(0, 2), dice: en && v.toca(en[0], en[1] + 12), momento: v.momento, cenan: v.hermanos?.cena };
+    const en = v.cabezaDe('Puppy'), r = { falta, en: en && [...en].slice(0, 2), dice: en && v.toca(en[0], en[1] + 12), momento: v.momento, cenan: v.hermanos?.cena, juntos: ['El de la camisita', 'El guía', 'El chiquitín', 'Puppy'].map((n) => v.cabezaDe(n)).filter(Boolean).map((q) => [...q].slice(0, 2)) };
     v.destruye();
     return r;
   }, [h, vista, solo1]);
@@ -187,8 +187,11 @@ async function conLaApp() {
       const cocina = await toca(p, mapa === 'remiendo' ? 17.4 : 18.2, 'plaza'), cena = await toca(p, 18.95, 'cumbre');
       assert.ok(cocina.momento === 'cocina' && cocina.dice === 'Puppy', `${NOMBRE(mapa)}: al tocarlo en la cocina, ${JSON.stringify(cocina)}`);
       assert.ok(cena.cenan && cena.dice === 'Puppy', `${NOMBRE(mapa)}: al tocarlo en la cena, ${JSON.stringify(cena)}`);
+      // (735) La vista de la cumbre se acerca mientras cenan: los cuatro dentro del cuadro, y de un lado al otro ocupan al menos una sexta parte (en el remendado, de lejos, era menos).
+      const xs = cena.juntos.map((/** @type {number[]} */ q) => q[0] / 1280), ancho = Math.max(...xs) - Math.min(...xs);
+      assert.ok(xs.length === 4 && Math.min(...xs) > 0.05 && Math.max(...xs) < 0.95 && ancho > 1 / 6, `${NOMBRE(mapa)}: en la cena se ven ${xs.length}, a lo ancho en ${xs.map((x) => x.toFixed(2))}`);
       assert.deepEqual(mal, [], `${NOMBRE(mapa)}: la app se queja`);
-      ok(`${NOMBRE(mapa)}: su archivo se pide solo cuando va a salir, y al tocarlo dice «Puppy» en la cocina y en la cena`);
+      ok(`${NOMBRE(mapa)}: su archivo se pide solo cuando va a salir, y al tocarlo dice «Puppy» en la cocina y en la cena, donde los cuatro ocupan el ${Math.round(ancho * 100)} % del ancho`);
       await cierra();
     }
     const { p, mal, cierra, pidio } = await abre('', 18.95, { cae: true });

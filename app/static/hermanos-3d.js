@@ -63,7 +63,7 @@ export const conEllos = (momento, ratos, h, mundo = '') => PLAZA.find(([, r, a, 
  * @type {Record<string, [number, number, string]>} */
 const COCINA = { '': [17.75, 18.75, 'pupusas'], remiendo: [17, 17.75, 'vuelta'] };
 const cocinan = (/** @type {string} */ momento, /** @type {number} */ h, /** @type {[number, number, string]} */ [a, b, en]) => momento === en && h > a - 0.001 && h < b - 0.001;
-/** Desde qué hora está hoy la cocina: a las seis menos cuarto o, si antes hubo charcos, cuando se secaron. Cero si no hay. @param {(h: number) => string} ve lo que hay en la plaza a esa hora @param {string} [mundo] */
+/** Desde qué hora está hoy la cocina: a las 17:45 o, si antes hubo charcos, cuando se secaron. Cero si no hay. @param {(h: number) => string} ve lo que hay en la plaza a esa hora @param {string} [mundo] */
 export const cocinaDesde = (ve, mundo = '') => { const [a] = COCINA[mundo] ?? COCINA['']; for (let i = 0; i < 12; i++) if (ve(a + i / 12) === 'cocina') return a + i / 12; return 0; };
 /** Dónde está el gato: en el escondite del día o, mientras los tres lo buscan, encima del mural (en el reino, del techito del pozo; en el remendado, del carrete del telar). Sube antes de que lleguen y se baja cuando ya se fueron. @param {string} suyo @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
 export const gatoCon = (suyo, ratos, h, mundo = '') => (h > 14.832 && h < 16.999 && ratos.some(([q]) => q === 'gato') ? (GATO_EN[mundo] ?? 'mural') : suyo);

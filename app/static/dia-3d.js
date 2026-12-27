@@ -196,7 +196,7 @@ export const MOMENTOS = {
   apagon: ['Se fue la luz', 'Salieron las candelas y se ven más estrellas que nunca. El farolero ya va de poste en poste.'],
   heroe: ['El héroe de la noche', 'Volvió la luz y le aplauden al farolero, que dice que no fue para tanto.'],
   noche: ['La ronda de la noche', 'Casi todos duermen. El cartero da la vuelta con su farolito.'],
-  cocina: ['Cocina Puppy', 'El cachorrito de peluche revuelve la olla y les llena el tazón a los oseznos y a la abuela. Al rato les sube la cena a los tres hermanos.'],
+  cocina: ['Cocina Puppy', 'Puppy revuelve la olla y llena los tazones. Al rato les sube la cena a los tres hermanos.'],
   pupusas: ['Pupusas al comal', 'La panadera palmea la masa y el comal humea. Todos esperan con su vaso.'],
   cuentos: ['Noche de cuento', 'La maestra lee entre velitas y nadie hace ruido.'],
   mejenga: ['La mejenga del domingo', 'Partido con la pelota nueva. Los mayores animan desde la orilla.'],

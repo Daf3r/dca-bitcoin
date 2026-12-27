@@ -595,7 +595,7 @@ rato, en `guiones-mundo.js: ratoMundo`; los del tren y la montaña, en `oficios-
 | Rato | Dónde | Qué hace | Con quién | En qué mapas |
 |---|---|---|---|---|
 | Juega, 7:00 a 17:30 | Alrededor de la fuente; se sienta en su orilla, (−43.3, 104.8) | Corre el último de la fila. Cada tres carreras se sienta a verlos y los saluda. Va sin uniforme | Los oseznos | Todos |
-| Cocina, 17:45 a 18:45 (remendado, 17:00 a 17:45) | (−31, 103.6), subido en su cajón | Revuelve, sirve con el cucharón y devuelve el tazón en la patita. Al final se lleva la olla en brazos | El osezno (−34.3, 104.5), la osezna (−26.3, 104.9) y la abuela (−23.8, 103.2). El cartero, la maestra y el músico, en lo suyo | Cada uno con su cocina y su comida |
+| Cocina, 17:45 a 18:45 (remendado, 17:00 a 17:45) | (−31, 103.6), subido en su cajón | Revuelve, sirve con el cucharón y devuelve el tazón en la patita. Al final se lleva la olla en brazos | El osezno (−34.3, 104.5), la osezna (−26.3, 104.9) y la abuela (−23.8, 103.2). El cartero, la maestra (−39.6, 104.2) y el músico, en lo suyo. Con el portal, la osezna (−36.9, 103.9), la abuela (−28.3, 100.9) y el cartero (−21.9, 100.4) | Cada uno con su cocina y su comida |
 | Sube la cena, 18:50 a 19:20 | De detrás de las casas a la bodega, la trampilla y la almohada del chiquitín | Reparte cuatro tazones, come con ellos, recoge y baja | Los tres hermanos | Todos |
 
 - **La cocina solo sale si esa noche hay cena**; y no hay cena si llueve a esa hora ni en las Gemínidas. [734](campamentos/734-cuando-sale-puppy.md)

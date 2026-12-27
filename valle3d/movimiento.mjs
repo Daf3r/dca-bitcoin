@@ -69,7 +69,7 @@ function mide(k, dato) {
     if (MIRA && Math.abs(t - MIRA) < 0.17 && globalThis.process.env.QUIEN === c) console.log('     ', c, t.toFixed(3), p.map((x) => x.toFixed(3)).join(' '));
   };
   if (llega) { m.pon('', true, ''); m.mueve(t0 - PASO); gente.anima(t0 - PASO, [0, 0], false, null); }
-  m.pon(k, !llega, dato);
+  m.pon(k, !llega, dato, DICIEMBRE);
   for (let n = 0; n < DURA / PASO; n++) {
     const t = t0 + n * PASO, u = n * PASO;
     m.mueve(t);
