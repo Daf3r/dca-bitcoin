@@ -101,7 +101,7 @@ const mirar = (s, p, k = 1) => { const o = s.obj.position, d = atan2(p[0] - o.x,
 const vienen = (...qs) => qs.map((q) => [q, { alto: TALLA[q], arma: (_q, op) => BICHOS[q](op) }]);
 export const invitan = {
   abrepuertas: vienen('heraldo', 'aguadora', 'cantero', 'halconera', 'colmenera'), leccion: vienen('pescalibros', 'reina', 'cantero', 'colmenera'), vidrio: vienen('vidriera', 'cantero', 'heraldo', 'ronda', 'aguadora'), anuncio: vienen('heraldo', 'reina', 'ronda', 'pescalibros', 'colmenera'),
-  feria: vienen('reina', 'colmenera', 'cantero', 'halconera', 'juglar'), domingo: vienen('reina', 'aguadora', 'colmenera', 'halconera', 'pescalibros'), guardia: vienen('ronda', 'heraldo', 'colmenera', 'cantero', 'vidriera'), siestareal: vienen('cantero', 'colmenera', 'halconera', 'ronda'),
+  feria: vienen('reina', 'colmenera', 'cantero', 'halconera', 'juglar'), domingo: vienen('reina', 'aguadora', 'colmenera', 'halconera', 'pescalibros'), guardia: vienen('ronda', 'heraldo', 'colmenera', 'cantero', 'vidriera'), almuerzo: vienen('juglar', 'aguadora', 'colmenera'), sobremesa: vienen('heraldo', 'colmenera', 'halconera'), siestareal: vienen('cantero', 'colmenera', 'halconera', 'ronda'),
   malabares: vienen('juglar', 'reina', 'colmenera', 'vidriera', 'cantero'), vuelo: vienen('halconera', 'heraldo', 'aguadora', 'ronda'), aguacero: vienen('ronda', 'aguadora', 'pescalibros', 'colmenera', 'heraldo'), libros: vienen('pescalibros', 'reina', 'heraldo', 'aguadora', 'vidriera'),
   comal: vienen('cantero', 'aguadora', 'reina', 'juglar', 'colmenera'), velada: vienen('reina', 'vidriera', 'pescalibros', 'ronda'), villancico: vienen('heraldo', 'reina', 'colmenera', 'vidriera', 'cantero'),
   cenareal: vienen('reina', 'juglar', 'colmenera', 'cantero', 'heraldo'), misareal: vienen('reina', 'cantero', 'colmenera', 'vidriera', 'aguadora'), docereal: vienen('heraldo', 'juglar', 'vidriera', 'cantero', 'reina'),
@@ -246,6 +246,23 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         ronda: [-26.2, 109.2, -1.1, (t) => ({ ...dormido(2, 9)(t), esconde: 1, gira: 0 }), SUYO],
       };
       return { ...g, estan, fuera: fuera(estan), aparta: { ronda: [-20, 103], halconera: [-50.9, 102.1] } };
+    },
+    // De 12:15 a 13:30, cuando los tres hermanos comen en la plaza: la mesa, el cartero y la panadera son los de su guion (tres-plaza.js). El juglar les pone el espectáculo y nadie se sienta con ellos.
+    almuerzo: () => {
+      const g = GUION.comen(), estan = {
+        cartero: g.estan.cartero, panadera: g.estan.panadera,
+        juglar: de10('juglar', -24.4, 105.9, -0.75, 6), aguadora: de10('aguadora', -50.8, 102.1, 0.6, 3), colmenera: de10('colmenera', -41.9, 104.6, 0.9, 5),
+      };
+      return { ...g, estan, fuera: fuera(estan) };
+    },
+    // De 13:30 a 15:00, los días que ellos duermen aquí la siesta. La abuela, el cartero y el osezno siguen con los tres; al otro trompo juega el heraldo, con la mano que no lleva la trompeta.
+    sobremesa: () => {
+      const g = GUION.siestaTres(), { osezna: _o, ...suyos } = g.estan, dormido = (f, d) => (t) => { const [u] = ciclo(t + f, d), k = u < d - 1.6 ? u / (d - 1.6) : max(0, 1 - (u - d + 1.6) * 3.4); return { duerme: u < d - 1.5 ? 1 : 0, baja: 1.3 * k * k, ladea: 0.12 * k, mece: 0.4 * sin(t * 0.9 + f) }; }, estan = {
+        ...suyos,
+        heraldo: [-30.4, 107.7, -0.75, (t) => { const u = ciclo(t + 6, 12)[0], k = entre(u, 0.4, 1.2, 1.5, 2.4), mira = entre(u, 2.8, 3.6, 8.4, 9.2); return { manos: [va(V.brindis, k), null], baja: 0.25 * k + 0.6 * mira, prepara: 0.45 * mira, brinca: u > 9.4 && u < 11.2 ? ((u - 9.4) % 0.9) / 0.9 : 0, mece: 0.4 * sin(t * 1.5) * (1 - mira) }; }, SUYO],
+        colmenera: [-42, 105.2, 0.55, (t) => ({ ...dormido(5, 8.4)(t), abejas: 0 }), SUYO], halconera: [-50.9, 102.1, 0.5, (t) => ({ ...dormido(1.6, 10)(t), halcon: { come: 0.5, mira: 0 } }), SUYO],
+      };
+      return { ...g, estan, fuera: fuera(estan) };
     },
     // De 14:00 a 16:00: tres pelotas en el aire y la plaza mirando hacia arriba.
     malabares: () => {

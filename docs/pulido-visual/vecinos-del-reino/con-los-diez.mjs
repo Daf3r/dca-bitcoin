@@ -23,7 +23,7 @@ export const complemento = () => ({
       if (mios.has(n) && [comun, reino].includes(dirname(p)) && basename(importer) !== n) return { path: join(mia, n) };
     });
     // Las librerías son las de `valle3d/`, que es donde están instaladas.
-    b.onResolve({ filter: /^three/ }, ({ path, importer, kind, pluginData }) => (pluginData === 'ya' || dirname(importer) !== mia ? undefined : b.resolve(path, { resolveDir: comun, kind, pluginData: 'ya' })));
+    b.onResolve({ filter: /^three/ }, ({ path, importer, kind }) => (dirname(importer) !== mia ? undefined : b.resolve(path, { resolveDir: comun, kind, pluginData: 'ya' })));
     // Dos cambios de una línea en `vida.js`, que irían con el lote: un invitado puede traer quién lo arma (`arma`), y caben más sombras.
     b.onLoad({ filter: /\/fuente\/vida\.js$/ }, ({ path }) => ({ contents: readFileSync(path, 'utf8').replace('const s = oso(quien, {', 'const s = (op.arma ?? oso)(quien, {').replace('SE_SIENTAN.length ? 48 : 22', '48'), loader: 'js', resolveDir: comun }));
     // El estudio de retratos no espera a nadie: ahí ya están desde el principio, con sus animales.
@@ -63,7 +63,9 @@ const conBichos = (stdin) => {
   if (c.includes('m = momentos(g, false,') && c.includes('window.pinta')) c = `import * as DIEZ from './reino/los-diez.js'; import { llegan } from './osos.js'; llegan(DIEZ.visten);\n${c.replace('e.add(g.grupo);', 'm.suma(DIEZ); e.add(g.grupo);')}`;
   return { ...stdin, contents: c };
 };
-export const build = (op) => de.build({ ...op, stdin: conBichos(op.stdin), plugins: [complemento(), ...(op.plugins ?? [])] });
+/** La entrada del archivo aparte también es la de aquí. */
+const entra = (l) => (Array.isArray(l) ? l.map((p) => (dirname(p) === reino && !existsSync(p) && mios.has(basename(p)) ? join(mia, basename(p)) : p)) : l);
+export const build = (op) => de.build({ ...op, ...(op.entryPoints && { entryPoints: entra(op.entryPoints) }), stdin: conBichos(op.stdin), plugins: [...(op.plugins ?? []).filter((p) => p.name === 'presta'), complemento(), ...(op.plugins ?? []).filter((p) => p.name !== 'presta')] });
 registerHooks({
   load(url, contexto, sigue) {
     // El peso «como corre» mide también la Nochebuena con el pueblo lleno, que allá solo se mide con todo el detalle. PANTALLA=1, solo el teléfono; 0, solo la computadora. RATOS=anuncio,velada: además, esos ratos de los diez.

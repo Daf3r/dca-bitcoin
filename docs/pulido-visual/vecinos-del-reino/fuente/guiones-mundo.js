@@ -1,6 +1,6 @@
 // Los ratos de los diez del reino: a qué hora sale cada uno. Va en la portada (el archivo de los diez baja después). La app vuelve a mirar cada media hora y al cambiar de turno: todos
 // los límites caen en punto o a la media, y una fiesta, una visita o una fecha llegan con otro nombre de turno y ganan solas.
-const RATOS = ['abrepuertas', 'leccion', 'vidrio', 'anuncio', 'feria', 'domingo', 'guardia', 'siestareal', 'malabares', 'vuelo', 'aguacero', 'libros', 'comal', 'velada', 'villancico', 'cenareal', 'misareal', 'docereal'];
+const RATOS = ['abrepuertas', 'leccion', 'vidrio', 'anuncio', 'feria', 'domingo', 'guardia', 'almuerzo', 'siestareal', 'sobremesa', 'malabares', 'vuelo', 'aguacero', 'libros', 'comal', 'velada', 'villancico', 'cenareal', 'misareal', 'docereal'];
 export const MOMENTO_MUNDO = Object.fromEntries(RATOS.map((k) => [k, k]));
 const MANDAN = new Set(['pupusas', 'tp-lluvia', 'posada', 'nb-cena', 'nb-misa', 'nb-doce']); // también le ganan al ánimo del precio, como siempre
 export function ratoMundo({ turno = '', hora: h = 12, hoy = '2026-12-24', animo = '', escuela = true, gala = '' }) {
@@ -16,6 +16,10 @@ export function ratoMundo({ turno = '', hora: h = 12, hoy = '2026-12-24', animo 
     case 'misa': return 'domingo';
     case 'tortillas': case 'salida': return 'guardia';
     case 'siesta': return 'siestareal';
+    // Cuando los tres hermanos andan por la plaza (tres-plaza.js), el turno llega con su nombre: ellos hacen lo suyo y los del reino los acompañan.
+    case 'arribaCartas': return 'guardia';
+    case 'comen': return 'almuerzo';
+    case 'siestaTres': return 'sobremesa';
     case 'tarde': return finde ? 'vuelo' : 'malabares';
     case 'tp-lluvia': return 'aguacero';
     case 'vuelta': return h < 17 ? 'libros' : finde ? 'malabares' : 'vuelo';
