@@ -25,13 +25,17 @@ function pinoPuente(m, v, ha, t) {
   for (const [u, dy, dz, r] of [[0.34, 1.5, -2.6, 1.5], [0.66, 1.9, -2.8, 1.7]]) { const [x, y, q] = P(u, 0, 0); m.tubo([[x, y - 1, q], [x - 0.5, y + dy, q + dz]], 0.16, T1[0], { n: 5, tramos: 1 }); mesaDe(m, x - 0.6, y + dy + 0.2, q + dz, r, C, u * 9); }
   papel(m, v, ha, X - 6.6, Y + 3.1, Z - 1.9, 0.5, 5, 0.9);
 }
-/** El millón: la casa de la aguja. Es más ancha que la peña que la sostiene. */
-function casaDeLaAguja(m, v, ha, t) {
-  ambos(m, v, { x: t.x, y: t.y + 0.1, z: t.z - 1.1 }, () => {
-    m.caja(7.6, 0.26, 5.8, TABLON[0], { y: 0 }).caja(7.8, 0.3, 0.22, MADERO[1], { y: -0.06, z: 2.95 }); for (const s of [-1, 1]) { baranda(m, [s * 3.7, 0.1, -2.6], [s * 3.7, 0.1, 2.8]); for (const z of [-1.6, 1.8]) m.tubo([[s * 3.5, -0.2, z], [s * 1.9, -4.2, z * 0.8]], 0.19, MADERO[1], { n: 5, tramos: 1 }); }
-    m.en({ y: 0.12 }, () => v.en({ y: 0.12 }, () => { cuerpoDe(m, v, 5.2, 3.6, 2.5, { n: 4 }); }));
-    m.en({ y: 2.62 }, () => aguaCurva(m, 5.2, 3.6, 1.15, { a: 1, cumbrera: false })); m.en({ y: 3.1 }, () => v.en({ y: 3.1 }, () => cuerpoDe(m, v, 3.7, 2.5, 1.9, { n: 3, puerta: -1 }))); m.en({ y: 5 }, () => aguaCurva(m, 3.7, 2.5, 1.9, { a: 0.85, punta: 0.55 }));
-    for (const s of [-1, 1]) papel(m, v, ha, s * 3.1, 2.05, 2.5, 0.34, 2.6); ha.push([...enMundo(m, 0, 1.6, 2.6), 5], [...enMundo(m, 0, 4, 2), 3.6]);
+/** El millón: la torre de los faroles, de la primera composición. Tres cuartos de seis lados, uno sobre otro, en la punta de la aguja, con su corredor volado. */
+function cuartoHex(m, v, R, h) {
+  m.pon(new T.CylinderGeometry(R, R, h, 6), MADERO[0], { y: h / 2, ry: Math.PI / 6 }).pon(new T.CylinderGeometry(R + 0.07, R + 0.07, 0.14, 6), LACA, { y: h * 0.26, ry: Math.PI / 6 }).pon(new T.CylinderGeometry(R + 0.07, R + 0.07, 0.12, 6), MADERO[2], { y: h - 0.06, ry: Math.PI / 6 });
+  for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3, D = R * Math.cos(Math.PI / 6); ambos(m, v, { x: Math.sin(a) * D, z: Math.cos(a) * D, ry: a }, () => { v.caja(R * 0.66, h * 0.44, 0.07, PAPEL, { y: h * 0.6 }); m.caja(0.05, h * 0.44, 0.05, MADERO[2], { y: h * 0.6, z: 0.05 }).caja(R * 0.66, 0.05, 0.05, MADERO[2], { y: h * 0.62, z: 0.05 }); }); const b = a + Math.PI / 6; m.cil(0.1, 0.1, h, MADERO[2], { x: Math.sin(b) * R, y: h / 2, z: Math.cos(b) * R, n: 5 }); }
+}
+function torreDeFaroles(m, v, ha, t) {
+  ambos(m, v, { x: t.x, y: t.y + 0.1, z: t.z - 1.2, s: 1.12 }, () => {
+    m.pon(new T.CylinderGeometry(3.25, 3.05, 0.26, 6), TABLON[0], { y: 0, ry: Math.PI / 6 }).pon(new T.CylinderGeometry(3.34, 3.34, 0.14, 6), MADERO[1], { y: -0.12, ry: Math.PI / 6 });
+    for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 + Math.PI / 6, b = a + Math.PI / 3, R = 3.1; if (i !== 5) baranda(m, [Math.sin(a) * R, 0.12, Math.cos(a) * R], [Math.sin(b) * R, 0.12, Math.cos(b) * R]); m.tubo([[Math.sin(a) * 2.9, -0.2, Math.cos(a) * 2.9], [Math.sin(a) * 1.7, -3.6, Math.cos(a) * 1.7]], 0.17, MADERO[1], { n: 5, tramos: 1 }); }
+    let y = 0.14; for (const [R, h, ro, H, u] of [[1.9, 2.3, 3, 0.85, 0], [1.5, 1.9, 2.5, 0.8, 0], [1.15, 1.6, 2.1, 1.6, 1]]) { m.en({ y }, () => v.en({ y }, () => cuartoHex(m, v, R, h))); y += h; m.en({ y }, () => techoHex(m, ro, H, { remate: !!u, r0: u ? 0 : 0.36, punta: 0.42 })); for (const a of u ? [0, 1] : [5, 0, 1, 2]) papel(m, v, ha, Math.sin((a * Math.PI) / 3 - Math.PI / 6) * ro * 0.93, y - 0.3, Math.cos((a * Math.PI) / 3 - Math.PI / 6) * ro * 0.93, 0.2, 0, 0.1); y += u ? 0 : 0.36; }
+    ha.push([...enMundo(m, 0, 1.6, 2.6), 5.4], [...enMundo(m, 0, 4.2, 2.2), 4.4], [...enMundo(m, 0, 6.3, 1.8), 3.4]);
   });
 }
 /** Los 100 mil: la posada del pie, dos alas en escuadra con su corredor y el farol grande a la entrada. */
@@ -47,7 +51,8 @@ function posada(m, v, ha, c) {
 function propio(m, v, ha) {
   const [q0, q1, q2, q3, q4] = tramosDe('puente');
   puenteTroncos(m, q0, [MADERO[0], TABLON[1], TABLON[2]]); for (const q of [q1, q2, q3]) puenteDeFaroles(m, v, ha, q, { grande: q === q1 ? 0.75 : 0.5, halo: q === q1 ? 7 : 4.6 }); pinoPuente(m, v, ha, q4);
-  posada(m, v, ha, rellanos.cabana); casaDeLaAguja(m, v, ha, rellanos.torre);
+  posada(m, v, ha, rellanos.cabana); torreDeFaroles(m, v, ha, rellanos.torre);
+  escalera(m, v, ha); te(m); helechos(m); canos(m); muritos(m);
   // La posada grande, colgada del muro de la derecha: tres casas, sus pasarelas y las tiras de farolitos.
   const A = colgada(m, v, ha, 48.6, 31, { w: 5.2, d: 3.2, h: 2.2, pisos: 2, techo: 1.8, farol: 2, halo: 5 }), B = colgada(m, v, ha, 56.4, 28.8, { w: 4.4, farol: 2 }), C = colgada(m, v, ha, 63, 31.4, { w: 3.6, d: 2.6, h: 2.1 });
   pasarela(m, [51.4, 31], [54.2, 28.8]); pasarela(m, [58.9, 28.8], [61, 31.4]); tira(m, v, ha, [51.2, 33.4, A.frente], [54.4, 31.2, B.frente], { n: 5 }); tira(m, v, ha, [58.6, 31.2, B.frente], [61.2, 33.4, C.frente], { n: 5 });
@@ -58,5 +63,5 @@ function propio(m, v, ha) {
   filosYPeñas(m, [[-10, 20], [42, 68]], (x) => x < 22 || x > 42);
   asiento(m, rellanos.osos, { arriba: '#b9a594', tapa: ['#cbb8a6', '#b9a594'], canto: ['#a08c80', '#b7a496', '#8d7a72'], pie: ['#8a776f', '#9d8a80', '#78675f'], ancho: [5.2, 5] });
 }
-function agüita(G, m) { const f = (g) => G.add(new T.Mesh(g, m)); f(cortina([40.3, 36.6, -2.2], [39.4, 20.2, 2.6], 0.95, 1.7, 1.1, { espuma: false })); }
+function agüita(G, m) { const f = (g) => G.add(new T.Mesh(g, m)); f(cortina([40.3, 36.6, -2.2], [39.4, 20.2, 2.6], 0.95, 1.7, 1.1, { espuma: false })); agüitaDeTerrazas(G, m); G.add(espejos(), nieblaBaja(NIEBLAS)); }
 const nubesPropias = () => marDe([[-46, -15, 19.5, 6, 7, 4.2, 9], [-40, -12, 24, -8, 6, 3.4, 7], [72, 100, 21, 6, 8, 4.2, 8], [70, 100, 27, -8, 6, 3.6, 7], [22, 44, 20.5, 11, 3, 2.7, 7], [22, 44, 24.5, -9, 3, 3.4, 6], [-60, 110, 23, -34, 9, 5, 26]]);

@@ -1,6 +1,7 @@
 // (Boceto 56) «Los pinares»: dos composiciones. `m-pinares-a`, la aldea colgada, con la montaña de `m-pinar`; `m-pinares-b`, la garganta, con montaña nueva (montes/garganta.js).
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
 import { CABLE } from './volcan.mjs';
+import { mundoDePinares } from './pinares-mundo.mjs';
 export const pinares = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, GRANITO, conNubes, teleferico, cambia, entre }) => {
   const pares = (l) => (t) => l.reduce((q, [de, a, todos]) => (todos ? q.replaceAll(de, a) : cambia(q, de, a)), t);
   const fuera = (t, de) => { const i = t.indexOf(de); if (i < 0) throw new Error(`no encuentro ${de}`); const j = t.indexOf('\n}\n', i); return t.slice(0, i) + t.slice(j + 3); };
@@ -30,7 +31,7 @@ export const pinares = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAR
   { const { 'osos.js': _o, 'calles.js': _c, 'pueblo.js': p, ...resto } = V.pinar, ult = p.at(-1); V['pinar-solo'] = { ...resto, 'pueblo.js': [...p.slice(0, -2), (t) => ult(t).replace("import { propiosEn } from './calles.js';\n", '')] }; }
   const base = (forma, cual, { color, piedra, cama, tele, bandera, granito = GRANITO, suelo = [], vege = [], pueblo = [] }) => con('pinar-solo', {
     'terreno.js': [terreno(forma)],
-    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { filos } from './terreno.js';"), piezas(cual, { cama, piedra, bandera }, (q) => tinta(`${lee('pinares-comun')}\n${lee('pinares-techo')}\n${q}`, color)), ...PROPIOS],
+    'camino.js': [(t) => cambia(t, "from './terreno.js';", `from './terreno.js';\nimport { ${cual === 'garganta-piezas' ? 'filos, cantoDe, enTerraza, ESCALERA, NIVEL as NIVEL_T' : 'filos'} } from './terreno.js';`), piezas(cual, { cama, piedra, bandera }, (q) => tinta(`${lee('pinares-comun')}\n${lee('pinares-techo')}\n${cual === 'garganta-piezas' ? lee('pinares-bancales') : ''}\n${q}`, color)), ...PROPIOS],
     // El farol de papel que alguien lleva en la mano se enciende de noche: la piel de los osos reconoce ese color.
     'osos.js': [(t) => `${t}\n${lee('pinares-gente')}`, ["uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`", "uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));\n    outgoingLight = mix(outgoingLight, vec3(1.25, .82, .34)*(.86 + .24*max(normal.z, 0.)), (1. - smoothstep(.015, .045, distance(diffuseColor.rgb, vec3(1., .716, .254))))*uNoche);`"]],
     ...COMUN, 'vegetacion.js': [...COMUN['vegetacion.js'], ABETO(['#93a89c', '#ffffff']), ...LIGERAS, ...vege], 'suelo.js': [roca(granito), ...TIERRA, (t) => cambia(t, 'nieve = 47', 'nieve = 99'), MUSGO, ...suelo], 'teleferico.js': [teleferico(tele), ...CABLE], 'faroles.js': FAROLES, 'lejania.js': conNubes,
@@ -46,6 +47,7 @@ export const pinares = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAR
   mas('m-pinares-b', tejados({ techo: ['#6a4a6e', '#5b3f61', '#79567b'], filo: '#3c2942' }, ['#a3342b', '#ec6a3d']));
   // En la garganta el último puente pasa por encima de la aguja: el campamento se busca también por su altura, o «Tú» aparece arriba, en el pino.
   mas('m-pinares-b', { 'terreno.js': [["const junto = ({ x, z }) => camino.reduce((m, n, i) => { const d = Math.hypot(n.p.x - x, n.p.z - z);", "const junto = ({ x, y, z }) => camino.reduce((m, n, i) => { const d = Math.hypot(n.p.x - x, n.p.y - y, n.p.z - z);"]] });
+  mundoDePinares(mas, { lee, pares, cambia, V });
   mas('m-pinares-a', tejados(JADE, ['#c07d18', '#ffcf52']));
   for (const n of ['m-pinares-a', 'm-pinares-b']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
 };
