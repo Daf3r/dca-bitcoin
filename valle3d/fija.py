@@ -1,6 +1,6 @@
-"""(656) El reino en una foto, para donde no hay valle en 3D (app/static/foto-fija.js). Con los PNG de `espera.json` (el camino apagado) y de `fija.json`
+"""(656) Un mapa en una foto, para donde no hay valle en 3D (app/static/foto-fija.js). Con los PNG de `espera.json` (el camino apagado) y de `fija.json`
 (encendido, con las banderas izadas) saca de cada pareja solo la luz: `foto-fija-….webp`, transparente donde las dos son iguales. Y de `foto-fija-dia-plano.json` y
-`foto-fija-alta-dia-plano.json` escribe app/static/foto-camino.js, por dónde va el camino en cada foto. `todas.py` lo llama. Necesita Pillow y numpy.
+`foto-fija-alta-dia-plano.json` escribe foto-camino.js, por dónde va el camino en cada foto. `todas.py` lo llama. Necesita Pillow y numpy.
 
     MUNDO=reino python3 fija.py CARPETA"""
 import json
@@ -11,7 +11,8 @@ import numpy as np
 from PIL import Image
 
 APP = os.environ.get('FOTOS_A', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static'))
-MODULO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static/foto-camino.js')
+MUNDO = os.environ['MUNDO']
+MODULO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static', '' if MUNDO == 'reino' else MUNDO, 'foto-camino.js')  # el de otro mapa, en su carpeta: el servidor da el suyo a cada uno (692)
 DE = sys.argv[1]
 
 
@@ -69,10 +70,10 @@ def escribe(q, sangra=2):
                 lineas.append('')
             lineas[-1] += f'{p}, '
         return '[\n' + ''.join(f"{' ' * sangra}{x.rstrip()}\n" for x in lineas) + ' ' * (sangra - 2) + ']'
-    return json.dumps(q)
+    return json.dumps(q, ensure_ascii=False).replace('"', "'")
 
 
 with open(MODULO, 'w', encoding='utf-8') as f:
-    f.write('// (656) Por dónde va el camino en la foto del reino, apaisada y de pie, en milésimas de su ancho y de su alto. Lo escribe valle3d/fija.py: no se toca a mano.\n'
+    f.write('// (656) Por dónde va el camino en la foto de este mapa, apaisada y de pie, en milésimas de su ancho y de su alto. Lo escribe valle3d/fija.py: no se toca a mano.\n'
             '// `camino`: un punto cada cuatro metros y lo que mide ahí un metro. `metros`: a qué metro va cada sesentavo de altitud, con tres, dos y un campamento.\n'
             f'export const CAMINO = {escribe(planos)};\n')

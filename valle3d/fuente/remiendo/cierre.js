@@ -46,7 +46,7 @@ export const cierre = {
     for (const x of [-5.65, 5.65]) { v.esfera(0.12, '#fff3d0', { x, y: c.y(x, B.z + 1.75) + 1.7, z: B.z + 1.75, n: 10 }); c.hal(x, c.y(x, B.z + 1.75) + 1.7, B.z + 1.85, 1.3); c.lamp(x * 0.8, 2.0, B.z + 2.6, 5.5); } c.lamp(0, 2.6, B.z + 2.4, 6);
     for (const [x, z, s] of [[-6.2, 2.2, 1.1], [6.3, 1.4, 1.0], [-4.6, -5.2, 1.1], [4.4, -5.6, 1.0], [-5.4, 13.6, 0.8]]) P.junco(h, x, max(-0.5, c.y(x, z)), z, s, az);
     for (const [x, z, r] of [[-2.7, 3.4, 0.62], [-1.5, 4.6, 0.48], [2.9, 2.6, 0.66], [1.8, 0.6, 0.5]]) { m.cil(r, r * 0.96, 0.05, ['#2f7a4a', '#7cc98a'], { x, y: -0.27, z, n: 18 }); loto(m, x + 0.1, -0.2, z, r * 0.62); }
-    { const q = animal('rana', { alto: 0.85, fase: 1 }); q.obj.position.set(-2.6, -0.24, 3.5); q.obj.rotation.y = 0.5; q.obj.traverse((o) => { o.castShadow = false; }); c.G.add(q.obj); c.vive((t) => q.anima(t)); } c.oso('osezna', 8.3, 12.6, { alto: 1.95, ry: -1.0, guarda: true, t: 1.4, pose: { saluda: 1, brazo: 0 } });
+    { const q = animal('rana', { alto: 0.85, fase: 1 }); q.obj.position.set(-2.6, -0.24, 3.5); q.obj.rotation.y = 0.5; q.obj.traverse((o) => { o.castShadow = false; }); c.G.add(q.obj); c.vive((t) => q.anima(t)); } c.oso('osezna', 9.5, 4.4, { alto: 1.95, ry: -0.7, guarda: true, t: 1.4, pose: { saluda: 1, brazo: 0 } });
   },
 };
 const loto = (m, x, y, z, s) => { for (const [n, a, l] of [[8, 1.05, 0.6], [6, 0.6, 0.55]]) for (let i = 0; i < n; i++) m.en({ x, y, z, ry: (i / n) * 2 * PI + n, s }, () => m.en({ rx: a }, () => m.pon(new T.SphereGeometry(1, 6, 4), ['#ffe4f0', '#ff8fbe'], { y: l * 0.56, sx: 0.2, sy: l * 0.56, sz: 0.07 }))); };

@@ -365,7 +365,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
       luz: [-30.8, 3, 103.4, 7],
       estan: {
         // Palmea la masa y la pasa de una mano a otra.
-        panadera: [-30.6, 101.2, 0.02, (t) => { const p = 0.5 + 0.5 * sin(t * 6.4), k = ciclo(t, 6)[0] < 4.4 ? 1 : 0; return { manos: [[V.junta, V.palillo, k * p * 0.8], [V.junta, V.palillo, k * (1 - p) * 0.8]], baja: 0.24, mece: 0.3 * sin(t * 1.6) }; }],
+        panadera: [-30.6, 101.5, 0.02, (t) => { const p = 0.5 + 0.5 * sin(t * 6.4), k = ciclo(t, 6)[0] < 4.4 ? 1 : 0; return { manos: [[V.junta, V.palillo, k * p * 0.8], [V.junta, V.palillo, k * (1 - p) * 0.8]], baja: 0.24, mece: 0.3 * sin(t * 1.6) }; }],
         cartero: [-35.3, 104.2, 0.75, brinda(0)], maestra: [-38.0, 104.6, 0.85, (t) => ({ mece: 0.3 * sin(t * 0.8) }), { suyo: true }], osezna: [-39.4, 107.0, 0.8, (t) => ({ brinca: ciclo(t, 6)[0] < 1.2 ? (ciclo(t, 6)[0] % 0.6) / 0.6 : 0, mece: 0.5 * sin(t * 1.4) })],
         abuela: [-23.9, 103.1, -0.5, brinda(0.6)], musico: [-40.8, 100.3, 0.35, musica[3]], osezno: [-28.6, 106.7, -0.75, (t) => ({ brinca: ciclo(t + 3, 6)[0] < 1.2 ? (ciclo(t + 3, 6)[0] % 0.6) / 0.6 : 0, mece: 0.5 * sin(t * 1.4 + 1) })],
       },

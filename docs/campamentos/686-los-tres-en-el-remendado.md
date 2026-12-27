@@ -79,7 +79,7 @@ Corriendo como en la app, el peor cuadro medido fue de 307 llamadas y 3.41 M. Co
 
 No se apagó nada y la imagen sale idéntica, punto por punto. Las piezas que comparten material se dibujan de una vez en la portada ([631](631-las-casas-y-la-calle-nueva.md)), pero al llegar a la orilla se separaban y así se quedaban. Ahora se vuelven a juntar cuando la cámara llega (`montar.js: deLejos`). Vale para los tres mapas. Lo cuidan `sombras_vuelven` y `un_dibujo`.
 
-**Queda pendiente, para el D2 del lote 21** (donde se mide este mapa antes de encenderlo). Ya pasaba en `main` sin ellos:
+**Hecho en el D2 del lote 21**; cómo quedó, en [693](693-una-compra-de-camino.md). Así estaba antes. Ya pasaba en `main` sin ellos:
 
 | Qué | Dónde y cuándo | Sin ellos | Con ellos |
 |---|---|---|---|

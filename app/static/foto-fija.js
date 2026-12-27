@@ -1,6 +1,6 @@
-// (656) El reino donde no hay valle en 3D («Esenciales», «Ninguno», ahorro de datos o sin tarjeta gráfica): su foto a la hora que es, que es la misma con
+// (656) Un mapa que no es el de siempre, donde no hay valle en 3D («Esenciales», «Ninguno», ahorro de datos o sin tarjeta gráfica): su foto a la hora que es, que es la misma con
 // la que se espera al 3D, y encima lo que es de cada libro: «Tú» en su sitio del camino, el camino encendido hasta él, las cifras y los botones. El valle de
-// siempre se queda con su dibujo. Se enciende con `html[data-fija]` (efectos.js y tresd.js); las medidas de la foto, en foto-camino.js.
+// siempre se queda con su dibujo. Se enciende con `html[data-fija]` (efectos.js y tresd.js); las medidas de la foto, en foto-camino.js, que cada mapa tiene la suya.
 import { $, R, S } from './estado.js';
 import { altitud, escalaMontana } from './lib.js';
 import { osito } from './ositos.js';
@@ -66,7 +66,8 @@ export function fotoFija(host, { techo }) {
   /** Lo mismo que sabe decir el valle en 3D, para rotulos-3d.js. */
   const valle = {
     enPortada: true, suelto: true, plantaPoste() {},
-    proyecta: (q) => { if (q !== 'tu' && q !== 'punto') return px(cual.puntos[q]); const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]); return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b]; },
+    proyecta: (q) => { if (q !== 'tu' && q !== 'punto') { const c = cual.puntos[q]; return [...px(c), ...c.slice(2)]; } // el tercero, de qué lado va la cifra (662)
+      const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]); return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b]; },
     enAltitud: (q, dx = 0, dy = 0) => { const [x, y, k] = enMetro(metro(q)), [a, b] = px([x, y]); return [a + ancho(k) * dx, b - ancho(k) * dy]; },
     // El globero, de la gorra a la barbilla, en la foto de pie: el letrero no le va encima (rotulos-3d.js: letreroAlPie).
     caja: (q) => { const c = q === 'osos' ? cual.osos[0] : q === 'globero' ? [722, 788, 782, 822] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },

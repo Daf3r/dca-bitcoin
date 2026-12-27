@@ -1,4 +1,4 @@
-// (656) Por dónde va el camino en la foto del reino, apaisada y de pie, en milésimas de su ancho y de su alto. Lo escribe valle3d/fija.py: no se toca a mano.
+// (656) Por dónde va el camino en la foto de este mapa, apaisada y de pie, en milésimas de su ancho y de su alto. Lo escribe valle3d/fija.py: no se toca a mano.
 // `camino`: un punto cada cuatro metros y lo que mide ahí un metro. `metros`: a qué metro va cada sesentavo de altitud, con tres, dos y un campamento.
 export const CAMINO = {
   ancha: {
