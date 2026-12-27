@@ -104,7 +104,10 @@ export const tierra = (x, z) => { const s = 7.2 + 1.4 * Math.sin(z * 0.16 + 0.5)
         prado = mix(vec3(.012,.215,.285), vec3(.045,.375,.435), smoothstep(.15, .85, pl.x)); prado = mix(prado, vec3(.17,.565,.60), smoothstep(.46, .66, veta)*.75);
         prado = mix(prado, vec3(.34,.70,.71), smoothstep(.52, .70, loma)*.55); prado += vec3(.05,.10,.10)*smoothstep(.72, .80, ruido(P.xz*3.1 + 4.))*smoothstep(.45, .60, veta);
         float gc = fwidth(pc.z), gl = fwidth(pl.z); prado = mix(prado, vec3(.55,.86,.86), smoothstep(.030 + gc*1.5, .008, pc.z)*.40/(1. + gc*45.)); prado = mix(prado, vec3(.88,.97,.96), smoothstep(.040 + gl, .012, pl.z + (hf - .5)*.016)*.85/(1. + gl*14.));
-        prado = mix(prado, vec3(.93,.965,.975), smoothstep(.655, .70, nv)*.96); }\n`;
+        float dsh = smoothstep(.55, 1., uSeca)*.085, nevd = smoothstep(.655 + dsh, .70 + dsh, nv);
+        // El verano de aquí es el deshielo: de febrero a abril la nieve se recoge y deja charcos claros donde estaba. En mayo vuelve.
+        prado = mix(prado, vec3(.30,.78,.80), smoothstep(.640, .668, nv)*(1. - nevd)*step(.001, dsh)*.72); prado = mix(prado, vec3(.86,.985,.985), smoothstep(.022, .006, abs(nv - .655))*step(.001, dsh)*.5);
+        prado = mix(prado, vec3(.93,.965,.975), nevd*.96); }\n`;
   const COSTA = `      { ${TIERRA_GL} float tn = ti + (ruido(P.xz*.9 + 3.) - .5)*1.1 + (ruido(P.xz*2.6) - .5)*.3; vec3 hielo; vec3 vivo;
 ${HIELO_C}        hielo = prado;
 ${cuerpo(BREZAL)}        vivo = prado;

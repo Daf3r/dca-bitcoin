@@ -62,7 +62,7 @@ ${t.slice(j + 3)}`; },
   // La playa queda al nivel del agua, como hoy: el zócalo de hielo la había enterrado.
   'terreno.js': [pares([['paso(96, 66, x)), o = ola(x, z);', 'paso(96, 66, x) * (1 - pl)), o = ola(x, z) * (1 - pl);'], ['      const tapa = 14.2', '      const pl = paso(-27, -34, x) * paso(3, -8, z), tapa = 14.2']])],
   // La huerta de botes, en vez de la milpa; quien espanta las gaviotas va de hule.
-  'temporada.js': [(t) => { for (const f of ['function maiz(etapa) {', 'function tierra(etapa) {']) t = quita(t, f, '\n}\n'); return `${t}\n${lee('ola-huerta')}`; },
+  'temporada.js': [(t) => { for (const f of ['function maiz(etapa) {', 'function tierra(etapa) {', 'function azacuan() {']) t = quita(t, f, '\n}\n'); return `${t}\n${lee('ola-huerta')}\n${lee('ola-golondrina')}`; },
     pares([["const u = (i - (MATAS - 1) / 2) * 0.94 + (az() - 0.5) * 0.16, v = (s + 0.5 - SURCOS / 2) * (al / SURCOS) + (az() - 0.5) * 0.1, k = 0.88 + az() * 0.24, g = az() * 6.28, falta = az();", 'const [u, v, deCual] = enBote(s, i), k = 0.92 + az() * 0.2, g = az() * 6.28, falta = az(); void al;'], ["if (Math.hypot(u - 0.4, v + 0.6) < 0.75 || (cual === 'tapisca' && falta < 0.3)) continue;", "if (cual === 'tapisca' && falta < 0.3) continue;"], ['l.push([x, altura(x, z) + 0.16, z,', 'l.push([x, pisoDe(deCual) + TIERRA_DE - 0.04, z,'], ["cual === 'doblada' || cual === 'tapisca' ? (g / 6.28 - 0.5) * 1.5 : g]", 'g]'],
       ['[x, z] = aqui(0.4, -0.6);', '[x, z] = aqui(0, -0.02);'], ["'#c8513c'", "'#e6ad3c'", true], ["'#f2c14e', { x: 0.13, y: 1.62", "'#2f8580', { x: 0.13, y: 1.62"], ["['#d3a548', '#f0cf7c'], { y: 2.56", "['#bd8424', '#e6ad3c'], { y: 2.56"], ["'#2f7f86', { y: 2.56", "'#98331f', { y: 2.56"]]),
     // Lo cosechado: un canasto de coles.
