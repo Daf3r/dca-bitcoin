@@ -13,7 +13,7 @@ export const LIGERA = () => new Modelo().detalle < 1;
 export const REJA = new Modelo(), FLOR = new Modelo(), VITRAL = new Modelo(), VIDRIERA = new T.Vector3(), FUEGOS = [];
 /** Lo que se va juntando: `S`, de sillares; `P`, pintado; `TE`, los techos. Las ventanas, las lámparas y los libros llevan lo suyo. */
 export const S = new Modelo(), MUROS = [0, 1, 2].map(() => new Modelo()), P = new Modelo(), TE = new Modelo(), VENTANAS = [], LAMPARAS = [], LIBROS = [];
-/** De dónde se cuelga lo de una fiesta (engalana.js) y por dónde escupe la muralla cuando llueve: el filo de cada muro y de las dos subidas, las puntas y los techos de las torres,
+/** De dónde se cuelga lo de una fiesta (fiestas-reino.js) y por dónde escupe la muralla cuando llueve: el filo de cada muro y de las dos subidas, las puntas y los techos de las torres,
  * unos pinos, las caras que nada puede tapar y las gárgolas. Lo apunta cada cosa al levantarse. */
 export const ANCLAS = { muros: [], filos: { abajo: [], arriba: [] }, puntas: [], ventanas: VENTANAS, pinos: [], techos: [], caras: [], gargolas: [] };
 /** Las piedras sueltas del pie. */

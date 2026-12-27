@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wr-los-vecinos-del-reino',
+    items: [
+      'El reino tiene diez vecinos propios: la reina, el heraldo, el juglar, la halconera, la escudera con su caracol y cinco más.',
+      'Cada quien tiene su oficio y su hora. Si esperas, los ves llegar y ponerse a lo suyo.',
+      'Al llegar a una meta, la fiesta del reino la hacen ellos.',
+      'Se ven con el mapa del reino. Tócalos y te dicen quiénes son.',
+    ],
+  },
+  {
     id: '2026-12-wq-el-puppy-chef',
     oso: 'puppy',
     items: [

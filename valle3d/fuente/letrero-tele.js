@@ -73,7 +73,7 @@ function letras(w, h, px = 120) {
 function farolito() {
   const m = new Modelo(), v = new Modelo(), [x, y, z] = FAROL, F = TONO.farol, c = y - 0.56;
   m.cil(0.05, 0.05, 1.3, F, { x: x + 0.52, y, z, rz: PI / 2, n: 8 }).cil(0.04, 0.04, 0.72, F, { x: x + 0.78, y: y - 0.3, z, rz: -0.85, n: 6 }).cil(0.025, 0.025, 0.16, F, { x, y: y - 0.08, z, n: 6 });
-  m.cil(0.05, 0.36, 0.24, F, { x, y: c + 0.36, z, n: 6 }).cil(0.31, 0.26, 0.09, F, { x, y: c - 0.34, z, n: 6 });
+  m.cil(0.36, 0.05, 0.24, F, { x, y: c + 0.36, z, n: 6 }).cil(0.31, 0.26, 0.09, F, { x, y: c - 0.34, z, n: 6 });
   for (let i = 0; i < 6; i++) m.cil(0.022, 0.022, 0.6, F, { x: x + 0.265 * cos((i * PI) / 3), y: c, z: z + 0.265 * sin((i * PI) / 3), n: 4 });
   v.cil(0.245, 0.215, 0.58, '#ffe2a0', { x, y: c, z, n: 10 });
   const marco = new T.Mesh(m.geometria(), mate()), G = new T.Group();

@@ -52,6 +52,8 @@ window.saldria = (d, claro = 'a') => { v.tele.letrero.ve(claro, true); v.ponDia(
 const RATOS = [['', 7.4], ['amanece', 5.4], ['clases', 9.4], ['mercado', 10.4], ['sombra', 12.4], ['siesta', 13.4], ['trompo', 16.4], ['fresca', 19.4]];
 /** Los ratos de los diez, en el mundo remendado: si el cartero está en la plaza, va; si le cedió el sitio a otro, la carta espera. En la rasgadura (de 5 a 5:30) no hay por dónde pasar. @type {[string, number][]} */
 const DE_LOS_DIEZ = [['primercafe', 5.4], ['ciencias', 9.4], ['travesura', 11.4], ['paso', 12.4], ['torres', 15.4], ['poda', 15.4], ['trono', 16.4], ['martillo', 18.6]];
+/** Y los del reino. (720) @type {[string, number][]} */
+const DEL_REINO = [['abrepuertas', 5.4], ['vidrio', 9.4], ['anuncio', 11.4], ['guardia', 12.1], ['comereal', 13.4], ['sobremesa', 14.4], ['malabares', 15.4], ['libros', 16.4], ['vuelo', 17.4], ['comal', 19.4], ['velada', 20.4]];
 const b = await chromium.launch();
 try {
   await Promise.all((UNO ? [UNO === 'valle' ? '' : UNO] : ['', 'reino', 'remiendo']).map(async (mundo) => {
@@ -61,7 +63,7 @@ try {
     await p.evaluate(sinTarjeta);
     await p.addScriptTag({ content: outputFiles[0].text });
     await p.evaluate(() => /** @type {any} */ (window).arma());
-    for (const [animo, h] of mundo === 'remiendo' ? [...RATOS, ...DE_LOS_DIEZ] : mundo ? RATOS.slice(3, 5) : RATOS) {
+    for (const [animo, h] of mundo === 'remiendo' ? [...RATOS, ...DE_LOS_DIEZ] : mundo ? [...RATOS.slice(3, 5), ...DEL_REINO] : RATOS) {
       const r = await p.evaluate(([a, q]) => /** @type {any} */ (window).visita(a, q), /** @type {[string, number]} */ ([animo, h])), fallas = [];
       if (!r.salio && !r.esta) { console.log(`· ${n}, ${animo}: ese rato el cartero no está en la plaza, y se queda la carta de antes`); continue; }
       if (!r.salio) fallas.push('no salió');

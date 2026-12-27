@@ -31,7 +31,7 @@ export const MOMENTO_ANO = {
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', tortillas: 'sombra', salida: 'sombra', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
 /** (612) Con quién comparte la plaza el animal que marca la hora: su orilla queda libre mientras los vecinos hacen lo de todos los días. En una fiesta, con lluvia o en Semana Santa no baja. */
-const COMPARTE = { amanece: 'gallo', primercafe: 'gallo', martillo: 'zanates', torres: 'zanates', siesta: 'garrobo', pupusas: 'zanates', cocina: 'zanates', trompo: 'zanates', noche: 'tecolote' };
+const COMPARTE = { amanece: 'gallo', primercafe: 'gallo', martillo: 'zanates', torres: 'zanates', siesta: 'garrobo', pupusas: 'zanates', cocina: 'zanates', trompo: 'zanates', noche: 'tecolote', abrepuertas: 'gallo', siestareal: 'garrobo', comal: 'zanates', malabares: 'zanates', vuelo: 'zanates' };
 export const cabeAnimal = (momento, cual) => !momento || momento === 'sombra' || COMPARTE[momento] === cual;
 /** La época también se ve en lo que cuelga de los faroles. */
 const COLOR = { amor: [ROJO, ROSA, '#ffd9e4'], boda: [BLANCO, '#ffd9e4'], aniversario: ['#d8345a', '#fff0e4', ORO], agosto: [NARANJA, TEAL, ORO, ROSA, VERDE, MORADO], patria: [AZUL, BLANCO], nino: [ROJO, ORO, TEAL, ROSA], meta: [NARANJA, ORO, CREMA] };
@@ -39,7 +39,7 @@ const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 const entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), { sin, cos, max, min, floor } = Math;
 
 /** @param {any} c las manos del motor (momentos.js): `pieza`, `lleva`, `brinda`… */
-export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas, mano, brinda, canta, pasa, barre, cosas, de, RUTA, LARGO, MESA, puertaDeLaIglesia, extra }) {
+export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas, mano, brinda, canta, pasa, barre, cosas, de, RUTA, LARGO, DE_NOCHE, MESA, puertaDeLaIglesia, extra }) {
   const paraguas = (q, a, b, lado = 1) => lleva(q, 'paraguas', lado, M.paraguas(a, b), V.parasol);
   const adorna = (k) => pieza(`banderines ${k}`, () => banderines(COLOR[k], TIRAS, { picado: k === 'agosto', corazon: k === 'amor' }), 0, 0, 0);
   /** Por donde pasa un desfile, el globero se hace a un lado y saluda desde ahí. */
@@ -54,8 +54,8 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     return { anda: 0.42, zanco: a * 1.05, manos: [V.pareja, V.pareja], mece: sin(t * 3.4) * 0.9, propio: true };
   };
   /** Da la vuelta a la plaza en fila: `i`, su lugar; `v`, a qué paso; `sep`, cuánto deja delante. */
-  const enFila = (i, v = 1.35, sep = 2.3, zancada = 1.95) => (t, s) => {
-    const d = (((t * v - i * sep) % LARGO) + LARGO) % LARGO, p = RUTA.getPointAt(d / LARGO), q = RUTA.getTangentAt(d / LARGO);
+  const enFila = (i, v = 1.35, sep = 2.3, zancada = 1.95, R = RUTA, L = LARGO) => (t, s) => {
+    const d = (((t * v - i * sep) % L) + L) % L, p = R.getPointAt(d / L), q = R.getTangentAt(d / L);
     s.obj.position.set(p.x, PISO, p.z);
     s.obj.rotation.y = Math.atan2(q.x, q.z);
     return { anda: 1, zanco: (t * v - i * sep) / zancada }; // sin volver a cero al cerrar la vuelta: si no, cambia de pie de golpe
@@ -674,11 +674,13 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     }),
     noche: () => ({
       fuera: ['osezna', 'osezno', 'panadera', 'globero'],
-      estan: { abuela: [-38.6, 100.6, 0.35, brinda(0.5)], maestra: [-35.4, 100.8, -0.4, (t) => ({ mece: 0.25 * sin(t * 0.7) }), { suyo: true }], cartero: [0, 0, 0, (t, s) => { const h = enFila(0, 0.95, 0, 1.9)(t, s); return { ...h, manos: mano(V.vara) }; }], musico: [-29.8, 100.2, -0.15, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.3) })] },
+      estan: { abuela: [-38.6, 100.6, 0.35, brinda(0.5)], maestra: [-35.4, 100.8, -0.4, (t) => ({ mece: 0.25 * sin(t * 0.7) }), { suyo: true }], cartero: [0, 0, 0, conSuFarol], musico: [-29.8, 100.2, -0.15, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.3) })] },
       lleva: () => [...copas('abuela'), farolito('cartero', '#ffb066')],
     }),
   };
 
+  /** (726) De noche el cartero da la vuelta con su farolito, por su propio camino: por el de los desfiles rozaba a la abuela y a la maestra y, en diciembre, el portal le tapaba la cara ocho segundos. */
+  function conSuFarol(t, s) { return { ...enFila(0, 0.95, 0, 1.9, DE_NOCHE, DE_NOCHE.getLength())(t, s), manos: mano(V.vara) }; }
   /** (533) Lo que dura la alegría de un farol recién prendido, de 0 a 1. */
   function viva() { return entre(RECIEN.t, 0.1, 0.5, 2.2, 3); }
   /** Con su candela, mirando el cielo a ratos. */

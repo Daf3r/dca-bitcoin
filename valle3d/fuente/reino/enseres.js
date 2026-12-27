@@ -76,8 +76,8 @@ tabla.velas = VELAS.map(([x, z]) => [x, 2.24, z + 0.05, 1.25]);
 export const mesa = (fiesta = true) => deSiempre(fiesta, tabla);
 
 /** El techo de un toldo de feria, con sus postes: a dos aguas, a rayas y con ondas. Debajo cabe cualquier puesto de hoy. */
-export function toldo(m, { alto: H = 3.5, cumbre: C = 4.4 } = {}) {
-  const W = 2.05, D = 1.05;
+export function toldo(m, { alto: H = 3.5, cumbre: C = 4.4, ancho: W = 2.05 } = {}) {
+  const D = 1.05;
   for (const x of [-W, W]) for (const z of [-D, D]) poste(m, x, z, H, 0.08);
   for (let i = 0; i < 10; i++) for (const l of [-1, 1]) telaDe(m, 1, 5, (u, t) => [-W + ((i + u) / 10) * W * 2, mezcla(C, H, t) - 0.14 * sin(PI * t), l * D * t], i % 2 ? R.crema : R.azul);
   for (const x of [-W, W]) telaDe(m, 4, 1, (u, t) => { const z = (u - 0.5) * 2 * D; return [x, mezcla(mezcla(C, H, abs(z) / D) - 0.14 * sin((PI * abs(z)) / D), H, t), z]; }, R.crema);

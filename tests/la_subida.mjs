@@ -12,7 +12,7 @@ const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { conso
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 // Lo que solo tiene un mundo se mira si lo trae: cada archivo de su carpeta, con lo que se toma de él.
-const FUENTE = fileURLToPath(new URL('../valle3d/fuente', import.meta.url)), SUYO = { 'gente.js': 'deVerdad', 'engalana.js': process.env.MUNDO === 'reino' ? 'colgaderos, engalana, sitiosDePano' : 'engalana', 'taller.js': 'ANCLAS', 'decorado.js': 'PUESTA', 'gestos-mundo.js': 'contesta' };
+const FUENTE = fileURLToPath(new URL('../valle3d/fuente', import.meta.url)), SUYO = { 'gente.js': 'deVerdad', 'engalana.js': 'engalana', 'fiestas-reino.js': 'colgaderos, sitiosDePano', 'taller.js': 'ANCLAS', 'decorado.js': 'PUESTA', 'gestos-mundo.js': 'contesta' };
 const LO_SUYO = process.env.MUNDO ? `${Object.entries(SUYO).filter(([de, que]) => existsSync(join(FUENTE, String(process.env.MUNDO), de)) && readFileSync(join(FUENTE, String(process.env.MUNDO), de), 'utf8').includes(que.split(',')[0])).map(([de, que]) => `export { ${que} } from './${process.env.MUNDO}/${de}'; `).join('')}export { momentos } from './momentos.js'; export { vida } from './vida.js'; export { FIJOS } from './camina.js'; export { HUERTO } from './mundo.js'; ` : '';
 const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({
   stdin: { contents: LO_SUYO + "export { GATO, LETREROS } from './mundo.js'; export * from './terreno.js'; export { OCULTOS } from './monte.js'; export { refugios, caminoEncendido, rio, caras } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: FUENTE },
@@ -146,7 +146,7 @@ if (v.LETREROS.sobre.length) {
   cumple(!lejos.length, `y ningún metro del camino queda sin sitio cerca${lejos.length ? `, menos ${lejos.join(', ')}` : ''}`);
 }
 
-// ── (654) Lo que se cuelga en las fiestas grandes: ni metido en la piedra ni en el aire. Si la obra cambia de sitio, aquí salen los números nuevos (engalana.js: `SEPARA` y `PANZAS`) ──
+// ── (654) Lo que se cuelga en las fiestas grandes: ni metido en la piedra ni en el aire. Si la obra cambia de sitio, aquí salen los números nuevos (fiestas-reino.js: `SEPARA` y `PANZAS`) ──
 if (v.sitiosDePano) {
   /** Cuánto aire hay detrás de un punto, hacia adentro del muro; negativo, metido. */
   const aire = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ nx, /** @type {number} */ nz) => toca([x + nx * 3, y, z + nz * 3], [-nx, 0, -nz], 12) - 3;

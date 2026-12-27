@@ -15,7 +15,7 @@ import { delMundo, MUNDOS } from './mundos.mjs';
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const quienes = process.argv.length > 2 ? process.argv.slice(2).map((m) => (m === 'valle' ? '' : m)) : ['', ...MUNDOS];
 const VIVO = process.env.VIVO ? await readFile(join(aqui, '../app/static/detalle-3d.js'), 'utf8') : '';
-const PANTALLAS = [[1920, 1080, false], [390, 844, true], [844, 390, true]].slice(0, VIVO ? 2 : 3);
+const PANTALLAS = [[1920, 1080, false], [390, 844, true], [844, 390, true]].slice(0, VIVO ? 2 : 3).filter((_, i) => !process.env.PANTALLA || Number(process.env.PANTALLA) === i); // PANTALLA=0, solo el monitor; 1, solo el teléfono
 const lleno = { n: 16, parte: null, nuevo: '', recien: '', obras: 6, lleva: 0, arbol: 12 };
 const DIAS = {
   corriente: { hora: 'dia', dia: { hoy: '2027-06-10', turno: '' } },
@@ -30,6 +30,9 @@ const DIAS = {
   'pueblo lleno y lluvia': { hora: 'dia', dia: { hoy: '2027-06-10', turno: '', pueblo: lleno, tiempo: { lluvia: 1, gris: 1, charcos: 0.5 } } },
 };
 if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'agosto, pueblo lleno', 'las doce uvas, pueblo lleno', 'una meta, pueblo lleno'].includes(k)) delete DIAS[k];
+// (720) RATOS=comereal,sobremesa,malabares+meta node peso-mundo.mjs reino: además, esos ratos de los diez, con su hora (con VIVO, solo esos); los tres hermanos llegan en los suyos. `+meta`, en plena fiesta.
+if (VIVO && process.env.RATOS) for (const k of Object.keys(DIAS)) delete DIAS[k];
+for (const [n, k, meta] of (process.env.RATOS?.split(',') ?? []).map((x) => [x, ...x.split('+')])) DIAS[n] = { hora: /comal|velada|villancico|cenareal|misareal|docereal/.test(k) ? 'noche' : 'dia', dia: { hoy: '2027-01-07', turno: k, ...(meta && { meta: 'campamento' }), pueblo: lleno, hora: { comereal: 12.75, sobremesa: 13.95 }[k] ?? 10, hermanos: { f: '2027-01-07', ratos: [['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75]], circo: false, portal: false } } };
 if (process.env.DIA) for (const k of Object.keys(DIAS)) if (!process.env.DIA.split(',').some((q) => k.includes(q))) delete DIAS[k];
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
@@ -77,7 +80,7 @@ window.vivo = async (an, al, ligero, op, hilo) => {
   // Las llamadas y los triángulos los cuenta Three: sin tarjeta gráfica, pintar cada cuadro solo haría esperar.
   for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
   const c = document.createElement('canvas'), n = []; let t = 6; document.body.replaceChildren(c); c.style.cssText = 'width:' + an + 'px;height:' + al + 'px';
-  const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, doce: () => 39600 + t, hilo: () => new Worker(URL.createObjectURL(new Blob([hilo], { type: 'text/javascript' })), { type: 'module' }), ...op });
+  const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, doce: () => (op.dia?.hora ?? 11) * 3600 + t, hilo: () => new Worker(URL.createObjectURL(new Blob([hilo], { type: 'text/javascript' })), { type: 'module' }), ...op });
   const da = (k, mesa, f) => { for (let i = 0; i < k; i++) { t += 0.1; v.cuadro({ t, dt: 0.1, mesa }); f?.(); } };
   const mide = async (mesa) => {
     n.length = 0;

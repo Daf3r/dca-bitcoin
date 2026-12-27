@@ -79,3 +79,5 @@ export const SUELO = {};
 export const VECINDAD = { gemelo: -39.6, gemela: -36.2, florista: 0.05 };
 /** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
 export const SE_SIENTAN = [];
+/** Cuántas sombras de contacto hacen falta: los de siempre y los invitados. Donde viven los diez, además, las suyas (720). */
+export const SOMBRAS = 23;

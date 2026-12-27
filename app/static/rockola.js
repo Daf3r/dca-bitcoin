@@ -18,7 +18,8 @@ export const duraCancion = (id) => { const c = CANCIONES[id]; return c ? (c.comp
 /** Los ratos de la plaza que ceden el paso al baile. En los demás (una misa, una boda, la fiesta de una meta) la plaza ya tiene lo suyo. */
 export const DE_DIARIO = new Set(['', 'rockola', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'voceador', 'mejenga', 'atolada', 'pupusas', 'cocina', 'charcos', 'fresco', 'abrigo', 'aire', 'plaza', 'compras', 'tamales', 'estrena', 'recalentado',
   'limpia', 'guarda', 'almuerzo', 'adorna', 'elotes', 'baile', 'patria', 'mangos', 'paletero', 'globos', 'genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'musicos',
-  'primercafe', 'ciencias', 'travesura', 'paso', 'torres', 'poda', 'trono', 'rasgadura', 'faroles', 'martillo', 'trueno']); // los del mundo remendado [666]
+  'primercafe', 'ciencias', 'travesura', 'paso', 'torres', 'poda', 'trono', 'rasgadura', 'faroles', 'martillo', 'trueno', // los del mundo remendado [666]
+  'abrepuertas', 'leccion', 'vidrio', 'anuncio', 'feria', 'domingoreal', 'guardia', 'comereal', 'siestareal', 'sobremesa', 'malabares', 'vuelo', 'aguacero', 'libros', 'comal', 'velada']); // y los del reino [720]
 /** Por qué no puede sonar ahora, o vacío si puede. @param {{ momento?: string, h: number, santo?: boolean, lluvia?: number }} d */
 export function rockolaCalla({ momento = '', h, santo = false, lluvia = 0 }) {
   if (santo) return 'Hoy la rockola guarda silencio. El sábado vuelve a sonar.';

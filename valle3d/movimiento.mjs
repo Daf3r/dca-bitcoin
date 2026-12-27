@@ -4,6 +4,8 @@
 // Uso: node movimiento.mjs [--segundos 60] [--fino] [--llega] [--parte 1/4] ensayo funcion obra=10 cosecha=5   (sin nombres, todos)
 //      node movimiento.mjs --seguidos 24 nada obra=15 nada reparte=5 nada   (uno tras otro, a pie: nadie se encima ni salta; `nada` es la plaza de siempre)
 //      node movimiento.mjs --reales 1/4   (los pasos que de verdad se dan en dos años de calendario, cada uno desde su escena; una parte de cuatro) [645]
+//      node movimiento.mjs --pares malabares comal inaugura siestareal   (esos pasos sueltos, de dos en dos, medidos como los reales) [722]
+//      --desde 47.3   en qué segundo del reloj empieza (40): quien anda en su rato sale de otro punto, y el paso cambia. [722]
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas rueda playa   (lo que no es un momento de la plaza: `SUELTOS`)
 //      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
 //      node movimiento.mjs --fino cena   (la cena de los tres hermanos, de que él sale con la charola a que guarda; `cena=2027-02-07`, otro día) [731]
@@ -21,7 +23,7 @@ import { runInNewContext } from 'node:vm';
 import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : Number(arg.splice(i, 2)[1]); };
-const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), REALES = arg.includes('--reales') ? arg.splice(arg.indexOf('--reales'), 2)[1].split('/').map(Number) : null, llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
+const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), DESDE = lee('--desde', 40), PARES = arg.includes('--pares') && Boolean(arg.splice(arg.indexOf('--pares'), 1)), REALES = arg.includes('--reales') ? arg.splice(arg.indexOf('--reales'), 2)[1].split('/').map(Number) : null, llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
 const DICIEMBRE = arg.includes('--diciembre') && Boolean(arg.splice(arg.indexOf('--diciembre'), 1)); // con el portal puesto: el de los globos tiene otro sitio (657)
 const SOLO = arg.includes('--solo') ? arg.splice(arg.indexOf('--solo'), 2)[1] : '';
 const TALLA = arg.includes('--talla') ? arg.splice(arg.indexOf('--talla'), 2)[1] : '2026-12-24';
@@ -339,7 +341,7 @@ const AIRE = new Set(['armadura', 'hechicero', 'trepa']);
 /** Un momento tras otro, caminando de uno al siguiente: nadie salta ni pisa el sitio de otro. Con `solo2`, solo se mira el segundo: el primero ya estaba. */
 function seguidos(lista, solo2 = false) {
   const gente = deTalla(vida()), k0 = lista.map((x) => x.split('=')), m = momentos(gente, false, (t) => (DE_DOCE[k0.find(([k]) => DE_DOCE[k])?.[0]] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), malos = [];
-  let t = 40, antes = {};
+  let t = DESDE, sale = t, antes = {};
   if (diez) m.suma(diez);
   if (peluche) m.suma(peluche);
   hayCirco(false);
@@ -348,6 +350,7 @@ function seguidos(lista, solo2 = false) {
     const nom = k === 'nada' ? '' : k;
     hayCirco(DE_CIRCO.test(k) || (k === 'nada' && DE_CIRCO.test(k0[i - 1]?.[0] ?? '')));
     const deUna = solo2 ? i % 2 === 0 : !i, mira = !deUna || !solo2, dura = solo2 ? (deUna ? 8 : 60) : SEGUIDOS;
+    if (deUna) sale = t;
     let llego = 0; // en los pasos reales, hasta dos segundos después de que llegue el último
     m.pon(nom, deUna, dato, DICIEMBRE);
     if (deUna) antes = {};
@@ -355,20 +358,21 @@ function seguidos(lista, solo2 = false) {
       llego = m.deCamino ? 0 : llego + 1;
       try { m.mueve(t); gente.anima(t, [0, 0], false, null); } catch (e) { console.log(`se cae en ${k0[i - 1]?.[0]}>${k} a los ${(n / 10).toFixed(1)} s`); throw e; }
       m.remata(t);
-      const S = Object.fromEntries(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, s.obj.position.toArray()])), Q = Object.keys(S), di = (que) => mira && (!i || n > 24) && malos.push(`${i} ${solo2 ? `${k0[i - 1][0]}>${k}` : k} a los ${(n / 10).toFixed(1)} s: ${que}`);
+      const S = Object.fromEntries(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, s.obj.position.toArray()])), Q = Object.keys(S), di = (que) => mira && (!i || n > 24) && malos.push(`${i} ${solo2 ? `${k0[i - 1][0]}>${k} (--desde ${sale.toFixed(1)})` : k} a los ${(n / 10).toFixed(1)} s: ${que}`);
       for (const q of Q) {
         const [x, y, z] = S[q], w = antes[q];
         if (w && !(x > 36 && x < 46 && z > 94 && z < 101) && min(y, w[1]) > -1.9 && ( /* (en la laguna se echan clavados) */ Math.hypot(x - w[0], z - w[2]) > (AIRE.has(q) ? 1.2 : 0.6) || Math.abs(y - w[1]) > (AIRE.has(q) ? 1.2 : max(y, w[1]) < 0.75 ? 0.25 : 0.5))) di(`${q} salta de ${w.map((v) => v.toFixed(1))} a ${S[q].map((v) => v.toFixed(1))}`);
       }
       if (!mira) { antes = S; continue; }
-      gente.grupo.updateMatrixWorld(true); // (detrás de las casas nadie los ve)
-      for (const [q, que, h] of encima(gente.todos.filter((s) => S[s.quien] && !(S[s.quien][2] < 92 && S[s.quien][0] < -17)))) if (/ de /.test(que) && h > (/^patita/.test(que) ? TOPE.mano : TOPE.roce)) di(`${q}: ${que} (${h.toFixed(2)} m) en ${S[q][0].toFixed(1)}, ${S[q][2].toFixed(1)}`);
+      gente.grupo.updateMatrixWorld(true); // (detrás de las casas nadie los ve; en el diciembre del reino, tampoco detrás del árbol grande)
+      for (const [q, que, h] of encima(gente.todos.filter((s) => S[s.quien] && !(S[s.quien][2] < 92 && S[s.quien][0] < -17) && !(DICIEMBRE && S[s.quien][2] < 88.5 && S[s.quien][0] < -11 && CON_ARBOL)))) if (/ de /.test(que) && h > (/^patita/.test(que) ? TOPE.mano : TOPE.roce)) di(`${q}: ${que} (${h.toFixed(2)} m) en ${S[q][0].toFixed(1)}, ${S[q][2].toFixed(1)}`);
       antes = S;
     }
   }
   console.log(malos.length ? malos.slice(0, 4000).join('\n') : 'nadie se encima ni salta');
   process.exit(malos.length ? 1 : 0);
 }
+const CON_ARBOL = process.env.MUNDO === 'reino';
 /** Los pasos de una escena a otra que da el calendario en dos años, sin repetir. */
 async function reales() {
   const { momentoEn } = await import('../app/static/fechas-3d.js'), C = calendario(), hay = new Set();
@@ -382,6 +386,7 @@ async function reales() {
   return [...hay].sort();
 }
 if (REALES) { const pasos = (await reales()).filter((x) => !lista.length || !arg.length || arg.some((k) => x.startsWith(`${k} `) || x.endsWith(` ${k}`))); seguidos(pasos.filter((_, i) => i % REALES[1] === REALES[0] - 1).flatMap((x) => x.split(' ')), true); }
+if (PARES) seguidos(lista, true);
 if (SEGUIDOS) seguidos(lista);
 for (const x of lista) {
   const [k, dato = ''] = x.split('='), l = mide(k, dato).filter(([que]) => que.includes(SOLO));
