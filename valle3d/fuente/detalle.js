@@ -51,7 +51,7 @@ export function detalles(e, cam, abre) {
   let hilo = null, roto = !abre, id = 0, alto = 0, k = 0, fov = 0, toca = 0, solo = null, viva = true, busca = 0, ocio = 0, activa = true, suelto = 1;
 
   /** Cuánto se puede apartar una pieza ahora mismo; a los ositos se les afloja menos, que son lo que más se mira. */
-  const cede = (q) => (q.oso ? HOLGURA_OSO * Math.min(1.5, suelto) : HOLGURA * suelto);
+  const cede = (q) => (q.oso ? (q.o.userData.holgura ?? HOLGURA_OSO) * Math.min(1.5, suelto) : HOLGURA * suelto);
   /** `l` ya es la de lejos de `q`; y de quien tenga la misma forma, que un traje se quita y se vuelve a poner. */
   const usa = (q, l, eps) => { q.l = l; q.eps = eps; guardadas.set(q.g, [l, eps]); ojo.x = 1e9; };
   const pon = (q, I) => {

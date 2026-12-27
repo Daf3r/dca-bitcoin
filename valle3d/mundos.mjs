@@ -13,7 +13,7 @@ const aqui = dirname(fileURLToPath(import.meta.url)), fuente = join(aqui, 'fuent
 export const MUNDOS = ['reino', 'remiendo'];
 export const archivoDe = (mundo) => join(app, mundo ? `valle-3d-${mundo}.js` : 'valle-3d.js');
 /** (665) Lo que cada mundo baja después de pintar, cada cosa en su archivo: `fuente/<mundo>/<nombre>.js` es la entrada, y en la app, `valle-3d-<nombre>.js` (aparte.js). */
-export const APARTE = { remiendo: ['los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo'] };
+export const APARTE = { remiendo: ['los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo'] };
 /** Las mallas ya esculpidas de un mundo (cuece.mjs). */
 export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);
 
@@ -71,7 +71,8 @@ export async function paraLaApp(mundo) {
     const [{ text: listo }] = (await esbuild.build({ ...entrada, format: 'cjs', plugins: [pide('cjs'), delMundo(mundo, { cocido: 'aparte' })] })).outputFiles;
     salen[n] = `export default (require, module = {}) => {${listo}return module.exports;};\n`;
   }
-  const l = [...presta].sort(([a], [b]) => (a < b ? -1 : 1)).map(([f, van], i) => ({ de: JSON.stringify(f), k: JSON.stringify(clave(f)), van: [...van].sort().map((x) => [x, `p${i}_${x}`]) }));
+  // Por su nombre y no por su carpeta: así sale igual en cualquier máquina.
+  const l = [...presta].sort(([a], [b]) => (clave(a) + a < clave(b) + b ? -1 : 1)).map(([f, van], i) => ({ de: JSON.stringify(f), k: JSON.stringify(clave(f)), van: [...van].sort().map((x) => [x, `p${i}_${x}`]) }));
   const contents = `${l.map(({ de, van }) => `import { ${van.map(([x, y]) => `${x} as ${y}`).join(', ')} } from ${de};`).join('\n')}\nexport const PRESTA = { ${l.map(({ k, van }) => `${k}: { ${van.map(([x, y]) => `${x}: ${y}`).join(', ')} }`).join(', ')} };`;
   return { valle: (await valle([{ name: 'apunta', setup(b) { b.onLoad({ filter: /\/fuente\/presta\.js$/ }, () => ({ contents, loader: 'js', resolveDir: fuente })); } }])).outputFiles[0].text, aparte: salen };
 }

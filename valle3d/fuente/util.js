@@ -118,6 +118,7 @@ export class Modelo {
     this.chica = 0.4; // lo que mide menos no hace sombra: está en `geometria`
     this.m = new T.Matrix4();
     this.hueso = 0;
+    this.fino = false; // `true`: conserva hasta los cantos más pequeños
     this.detalle = obra.detalle; // menos de 1 quita cortes a todo lo redondo
   }
   /** Todo lo que se ponga dentro de `f` queda movido, girado y a escala. */
@@ -174,7 +175,9 @@ export class Modelo {
   }
   /** Caja con los cantos redondeados: la luz dibuja el borde. */
   bloque(w, h, d, color, o = {}) {
-    return this.pon(bloque(w, h, d, o.r ?? Math.min(w, h, d) * 0.16), color, o);
+    // (669) Un canto de menos de cuatro centímetros no se ve y gasta nueve veces más: va de caja, salvo en lo que se mira de cerca (`fino`).
+    const r = o.r ?? Math.min(w, h, d) * 0.16;
+    return this.pon(r < 0.04 && !this.fino ? caja(w, h, d) : bloque(w, h, d, r), color, o);
   }
   cil(r0, r1, h, color, o = {}) {
     return this.pon(cilindro(r1, r0, h, this.redondo(o.n ?? 16), o.abierto ?? false), color, o);

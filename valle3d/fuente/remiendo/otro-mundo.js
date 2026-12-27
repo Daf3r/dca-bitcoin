@@ -8,13 +8,18 @@ import { mezcla, Modelo, semilla, tope } from './util.js';
 
 // ── El otro mundo, que viene hacia acá, y los pedazos que faltan por coser. Se cose en camino.js y sale por `nubesPropias`. ──
 /** Dónde está y cuánto mide al pie y en la cumbre. A la derecha del rey, encima de la palma, visto de ancho y de pie. */
-const OTRO = { x: 73, y: 63, z: -36, de: 13, a: 26 };
+export const OTRO = { x: 73, y: 63, z: -36, de: 13, a: 26 };
+/** Los guardianes: por dónde toca cada uno, sus palmas (las dos del sol, la de los aros y la del metal), cuánto empuja cada quien y sus dos gestos: la onda de una compra y la vuelta de oro de una meta, de 0 a 1. */
+export const GUARDA = { uToca: { value: [0, 1, 2].map(() => new T.Vector3(0, -99, 0)) }, uPalma: { value: [0, 1, 2, 3].map(() => new T.Vector3(0, -99, 0)) }, uFuerza: { value: new T.Vector3() }, uGesto: { value: new T.Vector2() } };
+export const LARGO_T = largos.at(-1);
+/** Lo mismo que hace el sombreador del otro mundo para saber dónde está: su centro, su derecha, su arriba y cuánto mide. */
+export const EN_OTRO = /* glsl */ `void otro(out vec3 C, out vec3 r, out vec3 u, out float R, out float vTel, out float vCre){ vTel = smoothstep(1.05, .8, projectionMatrix[1][1]/projectionMatrix[0][0]); C = vec3(${OTRO.x}., ${OTRO.y}., ${OTRO.z}.); vec2 M = vec2(27., -5.), q = cameraPosition.xz - M; float az = atan(q.x, q.y), gi = (az - .6*sin(az) - .2*sin(2.*az))*smoothstep(40., 90., length(q)), cg = cos(gi), sg = sin(gi); q = C.xz - M; C.xz = M + vec2(q.x*cg + q.y*sg, q.y*cg - q.x*sg); vec3 f = normalize(C - cameraPosition); r = normalize(cross(f, vec3(0.,1.,0.))); u = cross(r, f); vCre = smoothstep(0., ${LARGO_T.toFixed(1)}, uTu); R = mix(${OTRO.de}., ${OTRO.a}., vCre)*mix(1., .84, vTel); C += (r*.42 - u*.50)*R*vTel; }`;
 /** La rasgadura: nuestro cielo se rompió y detrás hay otro, siempre de noche, con el mundo que viene. Un planeta de verdad: mares, continentes con relieve, media cara en sombra con sus ciudades prendidas, y cordilleras de luz donde se cose un mundo con otro. Crece con «Tú». Una sola llamada: un cuadrado que siempre mira a la cámara. */
 export function otroMundo() {
   const g = new T.PlaneGeometry(5, 5), S = ['.15,.36,.80', '-.62,.20,.70', '.58,-.10,.76', '-.05,-.62,.72', '-.80,-.42,.30', '.70,.62,.22', '-.20,.88,.35', '.35,-.90,.10', '-.93,.35,-.05', '.95,-.35,.05', '-.4,-.1,-.9', '.4,.2,-.9'];
-  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTiempo: U.uTiempo, uNoche: U.uNoche, uHiloA: U.uHiloA, uHiloB: U.uHiloB, uHiloC: U.uHiloC, uTu: U.uTu, uNiebla: U.uNiebla },
-    vertexShader: `varying vec2 vL; varying float vCre, vTel; uniform float uTu; void main(){ vL = position.xy; vTel = smoothstep(1.05, .8, projectionMatrix[1][1]/projectionMatrix[0][0]); vec3 C = vec3(${OTRO.x}., ${OTRO.y}., ${OTRO.z}.); vec2 M = vec2(27., -5.), q = cameraPosition.xz - M; /* de frente se queda quieto; si alguien le da la vuelta al valle, gira con él y nunca tapa la montaña */ float az = atan(q.x, q.y), gi = (az - .6*sin(az) - .2*sin(2.*az))*smoothstep(40., 90., length(q)), cg = cos(gi), sg = sin(gi); q = C.xz - M; C.xz = M + vec2(q.x*cg + q.y*sg, q.y*cg - q.x*sg); vec3 f = normalize(C - cameraPosition), r = normalize(cross(f, vec3(0.,1.,0.))), u = cross(r, f); vCre = smoothstep(0., ${largos.at(-1).toFixed(1)}, uTu); float R = mix(${OTRO.de}., ${OTRO.a}., vCre)*mix(1., .84, vTel); C += (r*.42 - u*.50)*R*vTel; /* en una pantalla alta el saldo va encima: el hueco baja y se corre a la derecha */ gl_Position = projectionMatrix*viewMatrix*vec4(C + (r*vL.x + u*vL.y)*R, 1.); }`,
-    fragmentShader: `varying vec2 vL; varying float vCre, vTel; uniform float uTiempo, uNoche; uniform vec3 uNiebla; ${RUIDO}\n${HILADO}
+  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTiempo: U.uTiempo, uNoche: U.uNoche, uHiloA: U.uHiloA, uHiloB: U.uHiloB, uHiloC: U.uHiloC, uTu: U.uTu, uNiebla: U.uNiebla, ...GUARDA },
+    vertexShader: `varying vec2 vL; varying float vCre, vTel; uniform float uTu; uniform vec3 uToca[3]; flat varying vec2 vG[3]; void main(){ vL = position.xy; vTel = smoothstep(1.05, .8, projectionMatrix[1][1]/projectionMatrix[0][0]); vec3 C = vec3(${OTRO.x}., ${OTRO.y}., ${OTRO.z}.); vec2 M = vec2(27., -5.), q = cameraPosition.xz - M; /* de frente se queda quieto; si alguien le da la vuelta al valle, gira con él y nunca tapa la montaña */ float az = atan(q.x, q.y), gi = (az - .6*sin(az) - .2*sin(2.*az))*smoothstep(40., 90., length(q)), cg = cos(gi), sg = sin(gi); q = C.xz - M; C.xz = M + vec2(q.x*cg + q.y*sg, q.y*cg - q.x*sg); vec3 f = normalize(C - cameraPosition), r = normalize(cross(f, vec3(0.,1.,0.))), u = cross(r, f); vCre = smoothstep(0., ${largos.at(-1).toFixed(1)}, uTu); float R = mix(${OTRO.de}., ${OTRO.a}., vCre)*mix(1., .84, vTel); C += (r*.42 - u*.50)*R*vTel; /* en una pantalla alta el saldo va encima: el hueco baja y se corre a la derecha */ for (int i = 0; i < 3; i++) { vec3 w = uToca[i] - cameraPosition; w = cameraPosition + w*dot(C - cameraPosition, f)/dot(w, f) - C; vG[i] = vec2(dot(w, r), dot(w, u))/R; } gl_Position = projectionMatrix*viewMatrix*vec4(C + (r*vL.x + u*vL.y)*R, 1.); }`,
+    fragmentShader: `varying vec2 vL; flat varying vec2 vG[3]; uniform vec3 uFuerza; uniform vec2 uGesto; varying float vCre, vTel; uniform float uTiempo, uNoche; uniform vec3 uNiebla; ${RUIDO}\n${HILADO}
       const vec3 S[${S.length}] = vec3[${S.length}](${S.map((q) => `normalize(vec3(${q}))`).join(', ')});
       float az3(vec3 p){ p = fract(p*.3183099 + .13)*17.; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
       float r3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(mix(az3(i), az3(i + vec3(1,0,0)), f.x), mix(az3(i + vec3(0,1,0)), az3(i + vec3(1,1,0)), f.x), f.y), mix(mix(az3(i + vec3(0,0,1)), az3(i + vec3(1,0,1)), f.x), mix(az3(i + vec3(0,1,1)), az3(i + vec3(1,1,1)), f.x), f.y), f.z); }
@@ -29,6 +34,15 @@ export function otroMundo() {
         float hc = an*190. + e*9.*(ruido(d*9.) - .3), hi = floor(hc), hl = azar1(vec2(hi, 3.)); hl = .004 + .15*pow(hl, 5.); float he = smoothstep(.20, .08, abs(fract(hc) - .5)/(1.05 - clamp(-e/hl, 0., 1.)))*step(-e, hl);
         float den = smoothstep(px, -px, e)*(1. - he), af = 0.; vec3 c = vec3(0.), fu = vec3(0.);
         if (e < .02) {
+          // Donde lo sostienen, el borde cede, se le pega un filo de luz y le corren ondas (quietas si nadie empuja). Con una compra, una onda grande; con una meta, una vuelta de oro por todo el borde.
+          vec2 l0 = l; float r0 = r, cede = 0.; vec3 toca = vec3(0.);
+          for (int i = 0; i < 3; i++) {
+            vec2 g = normalize(vG[i]); float co = dot(d, g), F = uFuerza[i], ab = exp((co - 1.)*(i == 1 ? 7. : i == 2 ? 11. : 15.)), D = length(l - vG[i]*min(1., 1.02/length(vG[i]))), viva = smoothstep(.25, .6, F); vec3 K = i == 0 ? vec3(1.,.66,.18) : i == 1 ? vec3(.72,.42,1.) : vec3(1.,.80,.40);
+            cede += .042*F*ab*smoothstep(.55, 1., r); toca += K*F*(exp(-pow((r - .985)*42., 2.))*ab*(i == 2 ? .95 : .70) + smoothstep(.45, 1., sin(D*(i == 0 ? 40. : 30.) - t*2.2))*exp(-D*(i == 2 ? 5. : 5.2))*.32*viva*step(r, 1.) + exp(-D*D*(i == 2 ? 9. : 13.))*(i == 2 ? .24 : .10));
+            toca += K*min(F, 1.3)*exp(-pow((D - uGesto.x*1.7)*8., 2.))*.55*uGesto.x*(1. - uGesto.x)*4.*step(r, 1.);
+          }
+          float vu = fract(.25 - atan(l.y, l.x)/6.28318 - uGesto.y*1.6 + 1.6), cola = pow(1. - vu, 5.)*smoothstep(0., .07, vu)*1.25*smoothstep(0., .08, uGesto.y)*smoothstep(1., .8, uGesto.y); toca += vec3(1., .78, .32)*cola*(exp(-pow((r - .985)*30., 2.))*1.5 + exp(-max(1. - r, 0.)*9.)*.35*step(r, 1.));
+          l *= 1. + cede; r *= 1. + cede;
           // El cielo de allá: hondo, de estrellas apretadas y un río de polvo de luz.
           float y = clamp(l.y*.33 + .5, 0., 1.); vec3 dia = mix(vec3(.040,.150,.215), vec3(.040,.050,.170), y), noc = mix(vec3(.018,.052,.070), vec3(.040,.020,.092), y); c = mix(dia, noc, uNoche);
           float ri = dot(l, normalize(vec2(.86,.5))) + .75, pol = exp(-ri*ri*3.2)*fbm(l*2.3 + 5.) + .55*exp(-pow(ri - 1.9, 2.)*3.)*fbm(l*2.1 + 1.); c += mix(vec3(.10,.26,.27), vec3(.17,.10,.30), smoothstep(-.6, .9, l.y))*pol*1.05;
@@ -61,6 +75,7 @@ export function otroMundo() {
             float fr = pow(1. - n.z, 3.6), fl = smoothstep(-.28, .55, di); cp = mix(cp, vec3(.42,.78,.86)*(.05 + 1.05*fl), clamp(fr*.86, 0., 1.)); cp += vec3(.50,.92,1.)*pow(1. - n.z, 9.)*fl*.5;
             cp *= mix(1., .70, uNoche*smoothstep(-.1, .4, di)); cp = mix(cp, c, .07); c = mix(c, cp, smoothstep(1., 1. - px*1.5, r));
           }
+          l = l0; r = r0; c += toca*smoothstep(.0, -.08, e);
           c *= 1. - .62*smoothstep(-.17, .0, e);
         }
         // Lo de afuera: el doblez de la tela. (Aquí había nubes jaladas hacia el hueco: en el teléfono parecían humo.)
