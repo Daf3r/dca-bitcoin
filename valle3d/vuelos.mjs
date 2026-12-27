@@ -1,7 +1,8 @@
 // (681) Desde dónde se mira a «Tú» cuando entra una compra, en cualquier punto del camino. La cámara no lo decide en la tele: se mide aquí, contra todo lo que hay
 // levantado en el mapa, y queda escrito en `vuelo-plano.js` (cada mundo, el suyo). Cada dos metros de camino se prueban unos cientos de sitios y se queda el que lo deja
 // ver entero, con cielo detrás de la cifra, sin nada pegado a la cámara y con el vuelo libre desde la portada.
-//   node vuelos.mjs [--mira] [carpeta]     · MUNDO=reino|remiendo; con `--mira` no escribe, solo dice; con carpeta, una hoja de fotos
+//   node vuelos.mjs [--mira] [--todo] [carpeta]     · MUNDO=reino|remiendo; con `--mira` no escribe, solo dice; con carpeta, una hoja de fotos
+// (686) El tramo cuyas tomas siguen valiendo se queda como está: solo se busca de nuevo donde algo se puso en medio. Con `--todo`, el plano entero.
 import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -9,13 +10,13 @@ import { fileURLToPath } from 'node:url';
 import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
-const arg = process.argv.slice(2), MIRA = arg.includes('--mira'), FOTOS = arg.find((a) => !a.startsWith('--')), MUNDO = process.env.MUNDO ?? '', CADA = 2, [DESDE, HASTA] = (process.env.METROS ?? '1-9999').split('-').map(Number);
-const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { enLargo, largos, PARADAS, altura } from './terreno.js'; import { OCULTOS } from './monte.js'; import { OJO } from './encuadre.js'; import { DE_PIE, encuadre } from './vuelo-tele.js';
+const arg = process.argv.slice(2), MIRA = arg.includes('--mira'), TODO = arg.includes('--todo'), FOTOS = arg.find((a) => !a.startsWith('--')), MUNDO = process.env.MUNDO ?? '', CADA = 2, [DESDE, HASTA] = (process.env.METROS ?? '1-9999').split('-').map(Number);
+const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { enLargo, largos, PARADAS, altura } from './terreno.js'; import { OCULTOS } from './monte.js'; import { OJO } from './encuadre.js'; import { DE_PIE, encuadre } from './vuelo-tele.js'; import { PLANO } from './vuelo-plano.js';
 const M = Math, L = largos.at(-1), LADO = 3; let v, a, casillas, tri;
 window.largo = L; window.paradas = PARADAS;
 window.arma = async () => {
   const c = document.createElement('canvas'); document.body.append(c);
-  v = await montar(c, { caja: () => [960, 540], hora: 'dia', altitud: 0.6, fijo: true, foto: true, dia: { hoy: '2026-12-12' }, alArmar: (x) => { a = x; } });
+  v = await montar(c, { caja: () => [960, 540], hora: 'dia', altitud: 0.6, fijo: true, foto: true, dia: { hoy: '2026-12-12', hermanos: { f: '2026-12-12', ratos: [] } }, alArmar: (x) => { a = x; } });
   a.e.updateMatrixWorld(true);
   // Todo lo que se levanta y no se mueve, triángulo a triángulo. Lo transparente (halos, humo, agua) no tapa; a los vecinos y a los tres se les cuenta aparte.
   const caja = new T.Box3().setFromPoints(Array.from({ length: M.floor(L) }, (_, i) => enLargo(i).p)).expandByScalar(42), pos = [], V = [0, 1, 2].map(() => new T.Vector3()), mm = new T.Matrix4();
@@ -117,6 +118,12 @@ function nota(p, toma, dice = {}, justo = 0.95) {
 const GIROS = [0, 0.08, -0.15, 0.3, -0.35, 0.55, -0.55, 0.8, -0.8, 1.05, -1.05], LEJOS = [19.5, 17, 22.5, 14.5], ALTOS = [1.4, 0, 3.2, 5.2, 7.6, 10];
 const arma = (G, L, A) => [1, -1].flatMap((lado) => G.flatMap((giro) => L.flatMap((lejos) => A.map((alto) => ({ giro, lejos, alto, lado })))));
 const TOMAS = arma(GIROS, LEJOS, ALTOS), MAS = arma([0.08, -0.15, 0.2, 0.42, -0.45, 0.68, -0.68, 0.92, -0.92, 1.2, -1.2], [12.5, 26, 19.5, 15.5], [2.2, 4.2, 6.4, 8.8, 12, 15]);
+/** Las tomas de ahora en el metro \`s\`, si todas siguen valiendo ahí, un paso antes y uno después, y hacia los lados que dicen. */
+window.sigue = (s, cada) => {
+  const fila = PLANO.find((x) => M.abs(x[0] - s) < 0.06), ps = [s, M.max(0.2, s - cada / 2), M.min(L, s + cada / 2)].map((x) => enLargo(x).p);
+  const vale = ([giro, lejos, alto, lado, , pasos, sinCara = 0]) => ps.every((p) => nota(p, { giro, lejos, alto, lado }, {}, sinCara ? 1 - sinCara - 0.03 : 0.95)) && [0.1, -0.1].every((g, i) => !(pasos & (1 + i)) || [g, g / 2].every((k) => ps.every((p) => nota(p, { giro: giro + k, lejos, alto, lado }))));
+  return fila && fila.slice(1).every(vale) ? fila : null;
+};
 /** Las mejores en el metro \`s\`: tienen que valer también un paso antes y uno después. */
 window.busca = (s, cada) => {
   window.dice = {};
@@ -163,11 +170,16 @@ try {
   await p.addScriptTag({ content: outputFiles[0].text });
   const [n, c, L] = await p.evaluate(() => window.arma());
   console.log(`${MUNDO || 'valle'}: ${(n / 1e3).toFixed(0)} mil triángulos en ${c} casillas; ${L.toFixed(0)} m de camino`);
-  const plan = [];
-  for (let s = DESDE; s < Math.min(HASTA, L + CADA / 2); s += CADA) plan.push([Math.min(s, L - 0.2), await p.evaluate(([s, c]) => window.busca(s, c), [Math.min(s, L - 0.2), CADA]), await p.evaluate(() => JSON.stringify(window.dice))]);
-  for (const [s, l, dice] of plan) console.log(`${s.toFixed(1).padStart(6)}  ${l.length ? l.map((t) => `${t.nota.toFixed(2)} [giro ${t.giro} lejos ${t.lejos} alto ${t.alto} lado ${t.lado}] cara ${(t.cara * 100).toFixed(0)} cuerpo ${(t.cuerpo * 100).toFixed(0)} cielo ${(t.cielo * 100).toFixed(0)} delante ${(t.delante * 100).toFixed(0)}`).join('  ·  ') : `— ${dice}`}`);
+  const plan = [], igual = {};
+  for (let s = DESDE; s < Math.min(HASTA, L + CADA / 2); s += CADA) {
+    const m = Math.min(s, L - 0.2), fila = TODO ? null : await p.evaluate(([s, c]) => window.sigue(s, c), [m, CADA]);
+    if (fila) { igual[m] = fila; plan.push([m, fila.slice(1).map(([giro, lejos, alto, lado]) => ({ giro, lejos, alto, lado })), '']); continue; }
+    plan.push([Math.min(s, L - 0.2), await p.evaluate(([s, c]) => window.busca(s, c), [Math.min(s, L - 0.2), CADA]), await p.evaluate(() => JSON.stringify(window.dice))]);
+  }
+  console.log(`${Object.keys(igual).length} tramos siguen valiendo; ${plan.length - Object.keys(igual).length} se buscan de nuevo: ${plan.filter(([s]) => !igual[s]).map(([s]) => s.toFixed(0)).join(', ')}`);
+  for (const [s, l, dice] of plan) if (!igual[s]) console.log(`${s.toFixed(1).padStart(6)}  ${l.length ? l.map((t) => `${t.nota.toFixed(2)} [giro ${t.giro} lejos ${t.lejos} alto ${t.alto} lado ${t.lado}] cara ${(t.cara * 100).toFixed(0)} cuerpo ${(t.cuerpo * 100).toFixed(0)} cielo ${(t.cielo * 100).toFixed(0)} delante ${(t.delante * 100).toFixed(0)}`).join('  ·  ') : `— ${dice}`}`);
   if (!MIRA) {
-    const filas = plan.filter(([, l]) => l.length).map(([s, l]) => `  [${+s.toFixed(1)}, ${l.map((t) => `[${t.giro}, ${t.lejos}, ${t.alto}, ${t.lado}, ${t.cielo > 0.84 ? 1 : 0}, ${t.pasos}${t.cara < 0.95 ? `, ${+(1 - t.cara).toFixed(2)}` : ''}]`).join(', ')}],`);
+    const filas = plan.filter(([, l]) => l.length).map(([s, l]) => igual[s] ? `  ${JSON.stringify(igual[s]).replaceAll(',', ', ')},` : `  [${+s.toFixed(1)}, ${l.map((t) => `[${t.giro}, ${t.lejos}, ${t.alto}, ${t.lado}, ${t.cielo > 0.84 ? 1 : 0}, ${t.pasos}${t.cara < 0.95 ? `, ${+(1 - t.cara).toFixed(2)}` : ''}]`).join(', ')}],`);
     await writeFile(join(aqui, 'fuente', MUNDO, 'vuelo-plano.js'), `// (681) Lo escribe \`${MUNDO ? `MUNDO=${MUNDO} ` : ''}node vuelos.mjs\`: no se edita a mano. Desde dónde se mira a «Tú» en cada tramo del camino: [metro, toma, otras…], y cada toma,\n// [por qué lado, a cuántos metros, cuánto más alto, de qué lado de la pantalla queda él, si detrás de la cifra hay cielo, hacia qué lados se puede dar un paso, cuánto de su cara tapa un árbol]. Cómo se usa, en vuelo-tele.js.\nexport const PLANO = [\n${filas.join('\n')}\n];\n`);
   }
   // `TOMA=giro,lejos,alto,lado`: esa, para mirar un sitio que no salió.

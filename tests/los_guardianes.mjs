@@ -34,9 +34,10 @@ const piezas = async (mundo, que) => {
   const { outputFiles } = await build({ stdin: { contents: que, resolveDir: new URL('../valle3d/fuente', import.meta.url).pathname }, write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error' });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
 };
-const R = await piezas('remiendo', "export * as T from 'three'; export { guardianes, visten } from './remiendo/los-guardianes.js'; export { deGuardia, PUESTOS } from './remiendo/guardianes.js'; export { TRABAJO } from './remiendo/oficios-diez.js'; export { llegan } from './osos.js'; export { enCamino } from './terreno.js'; export { VIGILAN } from './guiones-mundo.js';");
+const R = await piezas('remiendo', "export * as T from 'three'; export { guardianes, visten } from './remiendo/los-guardianes.js'; export { deGuardia, PUESTOS } from './remiendo/guardianes.js'; export { GUARDIAS } from './remiendo/tres-plano.js'; export { TRABAJO } from './remiendo/oficios-diez.js'; export { llegan } from './osos.js'; export { enCamino } from './terreno.js'; export { VIGILAN } from './guiones-mundo.js';");
 for (const m of ['', 'reino']) assert.equal((await piezas(m, "export { VIGILAN } from './guiones-mundo.js';")).VIGILAN, '', 'los guardianes son solo de un mapa');
 assert.equal(R.VIGILAN, 'los-guardianes');
+assert.deepEqual(R.GUARDIAS, R.PUESTOS.map((/** @type {any} */ { p: [x, y, z] }) => [x, z, y]), 'tres-plano.js: los tres hermanos los esquivan donde ya no están');
 ok('solo existen en el mundo remendado');
 
 R.llegan(R.visten);

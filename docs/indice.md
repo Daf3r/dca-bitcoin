@@ -286,6 +286,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [681-ir-con-los-tres.md](campamentos/681-ir-con-los-tres.md): **cómo se va con ellos** desde «Cumbre», el Modo ambiental, las fotos y los clips, y qué lleva un rato nuevo.
 - [684-encendidos.md](campamentos/684-encendidos.md): encendidos para todos, qué hacen en la película y **qué se revisó en el segundo PR**.
 - [685-las-compras-grandes.md](campamentos/685-las-compras-grandes.md): qué hacen si entra una compra grande mientras saludan a «Tú».
+- [686-los-tres-en-el-remendado.md](campamentos/686-los-tres-en-el-remendado.md): **los tres hermanos en el mundo remendado**: la hombrera, el bolsillo, el telar y las capitas; cuánto pesan y qué se revisó en el tercer PR.
 - [680-la-tele-despejada.md](campamentos/680-la-tele-despejada.md): **la tele, despejada**: en el cielo solo el saldo y un letrero en el prado que se turna para decir lo demás; qué dice y cuándo, qué pasa cuando falta un dato y cómo no se marca la pantalla.
 - [681-el-vuelo-de-la-compra.md](campamentos/681-el-vuelo-de-la-compra.md): **la cámara vuela hasta «Tú» cuando entra una compra**: los tiempos, desde dónde se le mira en cada metro del camino y cuándo se vuelve a medir (`vuelos.mjs`).
 - [682-al-llegar-a-una-meta.md](campamentos/682-al-llegar-a-una-meta.md): **al llegar a una meta, la cámara alza la mirada** y sale en el cielo; cómo espera la fiesta del hito y qué se ve sin 3D.

@@ -16,8 +16,11 @@ const RATOS = [
   ['gato', 15, 16.8, CORRIENTE],
   ['atardecer', 17, 18.4, [...CORRIENTE, 'pupusas', 'ss-silencio']],
 ];
-/** (680) En el reino, lo de afuera del pueblo se hace en la calle del castillo: con otro nombre, a la misma hora. La última carta la entrega el cartero. @type {Record<string, Record<string, string>>} */
-const EN_EL_MAPA = { reino: { pesca: 'ronda', escuela: 'castillo', cartero: 'cartas', libreria: '' } };
+/** (680) En el reino, lo de afuera del pueblo se hace en la calle del castillo: con otro nombre, a la misma hora. La última carta la entrega el cartero. En el remendado, el telar y las capitas tendidas (686).
+ * @type {Record<string, Record<string, string>>} */
+const EN_EL_MAPA = { reino: { pesca: 'ronda', escuela: 'castillo', cartero: 'cartas', libreria: '' }, remiendo: { pesca: 'telar', escuela: 'capitas' } };
+/** Arriba de qué está el gato mientras lo buscan. @type {Record<string, string>} */
+const GATO_EN = { reino: 'pozo', remiendo: 'carrete' };
 /** Los que son la segunda mitad de otro: la última carta es de las que repartieron, y la siesta es la de después de comer. Si ese día no hubo lo primero, los vecinos están en medio y no hay a qué ir. @type {Record<string, string>} */
 const SIGUE_A = { libreria: 'cartero', siesta: 'comen' };
 const MOJA = /^(llovizna|lluvia|aguacero)$/;
@@ -55,5 +58,5 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
 const PLAZA = [['siestaTres', 'siesta', 13.5, 15], ['comen', 'comen', 12.25, 13.5], ['reparten', 'cartero', 11 + 5 / 12, 12.25], ['arribaCartas', 'cartas', 11 + 1 / 3, 12.25]];
 /** Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h */
 export const conEllos = (momento, ratos, h) => PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? momento;
-/** Dónde está el gato: en el escondite del día o, mientras los tres lo buscan, encima del mural o, en el reino, del techito del pozo. Sube antes de que lleguen y se baja cuando ya se fueron. @param {string} suyo @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
-export const gatoCon = (suyo, ratos, h, mundo = '') => (h > 14.832 && h < 16.999 && ratos.some(([q]) => q === 'gato') ? (mundo === 'reino' ? 'pozo' : 'mural') : suyo);
+/** Dónde está el gato: en el escondite del día o, mientras los tres lo buscan, encima del mural (en el reino, del techito del pozo; en el remendado, del carrete del telar). Sube antes de que lleguen y se baja cuando ya se fueron. @param {string} suyo @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
+export const gatoCon = (suyo, ratos, h, mundo = '') => (h > 14.832 && h < 16.999 && ratos.some(([q]) => q === 'gato') ? (GATO_EN[mundo] ?? 'mural') : suyo);
