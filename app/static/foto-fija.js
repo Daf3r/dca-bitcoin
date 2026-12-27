@@ -107,15 +107,21 @@ function pinta({ detail: desde } = { detail: R.sats }) {
   }
   rot.rotulos(esc);
   cancelAnimationFrame(camina);
-  const coloca = (a) => { foto.pon(a, esc.campos.length, a === va); rot.otraVez(); rot.coloca(); };
+  camina = 0;
+  // El rótulo de «Tú» busca su lado una vez, donde va a llegar, y sube con él ya puesto ahí: buscándolo en cada cuadro del camino, parpadeaba hasta arriba.
+  const coloca = (a, llego = true) => { foto.pon(a, esc.campos.length, llego); if (llego) rot.otraVez(); rot.coloca(llego); };
   const de = altitud(desde ?? R.sats, esc);
   if (de === va || raiz.dataset.efectos === 'ninguno' || document.hidden) { coloca(va); return; }
+  coloca(va);
+  foto.pon(de, esc.campos.length);
+  rot.coloca(false);
   let t0 = 0;
-  const paso = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / 1600); coloca(k === 1 ? va : de + (va - de) * (k * k * (3 - 2 * k))); if (k < 1) camina = requestAnimationFrame(paso); };
+  const paso = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / 1600); coloca(k === 1 ? va : de + (va - de) * (k * k * (3 - 2 * k)), k === 1); camina = k < 1 ? requestAnimationFrame(paso) : 0; };
   camina = requestAnimationFrame(paso);
 }
 function quita() {
   cancelAnimationFrame(camina);
+  camina = 0;
   foto.quita();
   capa.remove();
   foto = null;
@@ -123,7 +129,7 @@ function quita() {
 document.addEventListener('libro:montana', pinta);
 new MutationObserver(() => pinta()).observe(raiz, { attributeFilter: ['data-fija'] });
 // La barra, el saldo y sus letras terminan de acomodarse después: lo que se mide con ellos, otra vez.
-const acomoda = () => { if (foto) { foto.mide(); rot.otraVez(); rot.coloca(); } }, mira = new ResizeObserver(acomoda);
+const acomoda = () => { if (foto) { foto.mide(); rot.otraVez(); rot.coloca(!camina); } }, mira = new ResizeObserver(acomoda);
 for (const n of [host, $('pestanas'), host.parentElement.querySelector(':scope > .saldo')]) mira.observe(n);
 document.fonts.ready.then(acomoda);
 pinta();
