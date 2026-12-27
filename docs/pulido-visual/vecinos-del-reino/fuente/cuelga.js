@@ -5,7 +5,9 @@ import { hazHalcon } from './halcon.js';
 import { mezcla, paso, tope } from './util.js';
 
 const ARRIBA = new T.Vector3(0, 1, 0), { sin, cos, PI, atan2, floor, hypot, max } = Math, CU = [0, 12, 0], MANO = { [-1]: [3, 9, 11], 1: [4, 10, 12] };
-const q = new T.Quaternion(), va = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), M = new T.Matrix4();
+const q = new T.Quaternion(), va = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), P = new T.Vector3(), M = new T.Matrix4();
+/** Un giro por el lado corto. */
+const vuelta = (a) => a - 2 * PI * Math.round(a / (2 * PI));
 const suave = (k) => { const u = tope(k); return u * u * (3 - 2 * u); }, mod = (a, b) => ((a % b) + b) % b;
 
 /** Le da a un oso ya hecho los huesos de más: `puntos` = [[x, y, z, padre]…], en sus medidas. Devuelve [los huesos]. */
@@ -64,9 +66,10 @@ export function abejas(o) {
 }
 /** El juglar. `malabar`, de 0 (las tiene en las palmas) a 1 (las lanza): tres pelotas, una mano y la otra, sin que dos se crucen. */
 export const PELOTAS = [[-18, 41, 31], [23.4, 41, 30], [13.6, 42, 33]];
-const TAU = 0.46, TIENE = 0.42, VUELA = 3 * TAU - TIENE, SUBE = 44, LISTA = [-1, 1].map(() => ({ en: [18, 32, 24], dedos: [0.05, 0.08, 1], palma: [-0.1, 1, 0], polo: [34, 18, 4] }));
+// Suben por fuera de la cara y se cruzan por encima del gorro: así nunca le tapan los ojos. Sale por dentro y se recibe por fuera, que es lo que impide que dos se topen.
+const TAU = 0.6, TIENE = 0.5, VUELA = 3 * TAU - TIENE, SUBE = 88, DENTRO = 27, FUERA = 35, LISTA = [-1, 1].map(() => ({ en: [31, 32, 23], dedos: [0.12, 0.08, 1], palma: [-0.06, 1, 0], polo: [45, 20, 0] }));
 /** Por dónde anda cada patita: lanza hacia dentro y recibe hacia fuera. */
-const patita = (l, t) => { const w = mod((t - (l < 0 ? 0 : TAU)) / (2 * TAU), 1), c = 1 - TIENE / (2 * TAU), va1 = w < c, k = va1 ? w / c : (w - c) / (1 - c), s = 0.5 - 0.5 * cos(PI * k); return [mezcla(va1 ? 13 : 25, va1 ? 25 : 13, s), 33 + (va1 ? 2.4 : -3.6) * sin(PI * k), 24]; };
+const patita = (l, t) => { const w = mod((t - (l < 0 ? 0 : TAU)) / (2 * TAU), 1), c = 1 - TIENE / (2 * TAU), va1 = w < c, k = va1 ? w / c : (w - c) / (1 - c), s = 0.5 - 0.5 * cos(PI * k); return [mezcla(va1 ? DENTRO : FUERA, va1 ? FUERA : DENTRO, s), 33 + (va1 ? 2.4 : -3.6) * sin(PI * k), 22.5]; };
 export function malabares(o) {
   const l = [...masHuesos(o, PELOTAS.slice(0, 2)), o.huesos[8]], suya = [-1, 1, 1], inv = o.obj.children.find((h) => h.isSkinnedMesh).skeleton.boneInverses, mueve = o.anima;
   // Las patitas van antes que el oso: por eso no basta con `despues`.
@@ -75,21 +78,21 @@ export function malabares(o) {
     if (k > 0.001) { for (const i of [0, 1]) LISTA[i].en = patita(i ? 1 : -1, t); h = { ...h, manos: [0, 1].map((i) => { const m = h.manos?.[i]; return { capas: [...(m?.capas ?? (m ? [[m, 1]] : [])), [LISTA[i], suave(k)]] }; }) }; }
     const sale = mueve(t, h, ...mas), s = suave(k);
     for (const [i, b] of l.entries()) {
-      const r = inv[MANO[suya[i]][2]].elements, P = v.set(PELOTAS[i][0] + r[12], PELOTAS[i][1] + r[13], PELOTAS[i][2] + r[14]).applyMatrix4(deMano(o, suya[i])).toArray().map((n, j) => n + CU[j]);
+      const r = inv[MANO[suya[i]][2]].elements, L = v.set(PELOTAS[i][0] + r[12], PELOTAS[i][1] + r[13], PELOTAS[i][2] + r[14]).applyMatrix4(deMano(o, suya[i])).toArray().map((n, j) => n + CU[j]);
       if (s > 0) {
         const u = t - i * TAU, n = i + 3 * floor(u / (3 * TAU)), w = mod(u, 3 * TAU), a = n % 2 ? 1 : -1, en = ([x, y, z], lado) => [x * lado, y + 9.4, z + 5.6];
         let J;
         if (w < VUELA) { const f = w / VUELA, A = en(patita(a, t - w), a), B = en(patita(-a, t - w + VUELA), -a); J = [mezcla(A[0], B[0], f), mezcla(A[1], B[1], f) + SUBE * 4 * f * (1 - f), mezcla(A[2], B[2], f) + 7 * sin(PI * f)]; } else J = en(patita(-a, t), -a);
-        for (let j = 0; j < 3; j++) P[j] = mezcla(P[j], J[j], s);
+        for (let j = 0; j < 3; j++) L[j] = mezcla(L[j], J[j], s);
       }
-      pon(b, P, PELOTAS[i], i < 2 ? PELOTAS[i] : CU);
+      pon(b, L, PELOTAS[i], i < 2 ? PELOTAS[i] : CU);
     }
     return sale;
   };
   o.anima(0);
   return o;
 }
-/** El halcón, en el puño de quien lo vuela. `halcon`: nada, posado; `false`, no está; o `{ p, ry, rx, vuela, abre… }`, por el aire, en las medidas de su dueña. */
+/** El halcón, en el puño de quien lo vuela. `halcon`: nada, posado; `false`, no está; o `{ p, k, ry, rx, rz, vuela, abre… }`, por el aire, en las medidas de su dueña: `k`, de 0 (en el puño) a 1 (en `p`). */
 export function conHalcon(o, op) {
   const hal = hazHalcon({ alto: 100, fase: (op?.fase ?? 0) + 0.4 });
   o.obj.add(hal.obj);
@@ -98,14 +101,16 @@ export function conHalcon(o, op) {
     const d = h.halcon, g = hal.obj;
     g.visible = d !== false;
     if (!g.visible) return;
-    if (d?.p) { g.position.set(...d.p); g.rotation.set(d.rx ?? 0, d.ry ?? 0, d.rz ?? 0, 'YXZ'); hal.anima(t, d); return; }
     // Posado: sobre el puño, siempre derecho.
     deMano(o, -1);
     v.set(0, 3.4, 0).applyMatrix4(M); // un poco hacia los dedos
     const cu = o.huesos[1];
     v.multiply(cu.scale).applyQuaternion(cu.quaternion).add(cu.position);
-    g.position.set(v.x, v.y + 5.4, v.z);
-    g.rotation.set(0, 0.42, 0);
-    hal.anima(t, { posado: 1, anda: h.anda ?? 0, zanco: h.zanco ?? 0, ...(d ?? {}) });
+    v.y += 5.4;
+    const k = d?.p ? d.k ?? 1 : 0;
+    g.position.copy(v);
+    if (k) g.position.lerp(P.set(...d.p), k);
+    g.rotation.set((d?.rx ?? 0) * k, 0.42 + k * vuelta((d?.ry ?? 0) - 0.42), (d?.rz ?? 0) * k, 'YXZ');
+    hal.anima(t, { anda: (h.anda ?? 0) * (1 - k), zanco: h.zanco ?? 0, ...(d ?? {}) });
   });
 }

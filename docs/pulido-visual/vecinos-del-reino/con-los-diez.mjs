@@ -24,6 +24,8 @@ export const complemento = () => ({
     });
     // Las librerías son las de `valle3d/`, que es donde están instaladas.
     b.onResolve({ filter: /^three/ }, ({ path, importer, kind, pluginData }) => (pluginData === 'ya' || dirname(importer) !== mia ? undefined : b.resolve(path, { resolveDir: comun, kind, pluginData: 'ya' })));
+    // Dos cambios de una línea en `vida.js`, que irían con el lote: un invitado puede traer quién lo arma (`arma`), y caben más sombras.
+    b.onLoad({ filter: /\/fuente\/vida\.js$/ }, ({ path }) => ({ contents: readFileSync(path, 'utf8').replace('const s = oso(quien, {', 'const s = (op.arma ?? oso)(quien, {').replace('SE_SIENTAN.length ? 48 : 22', '48'), loader: 'js', resolveDir: comun }));
     // El estudio de retratos no espera a nadie: ahí ya están desde el principio, con sus animales.
     b.onLoad({ filter: /\/fuente\/retrato\.js$/ }, ({ path }) => ({
       contents: `import { llegan, oso as deLosOsos } from './osos.js';\nimport { visten } from './reino/los-diez.js';\nimport { BICHOS, LLEVA } from './reino/los-diez.js';\nwindow.LLEVA = LLEVA;\n${readFileSync(path, 'utf8').replace("quien.startsWith('grafico:')", "BICHOS[quien] ? BICHOS[quien]({ alto: 100 * K, fase }) : quien.startsWith('grafico:')")}\nllegan(visten);
@@ -53,7 +55,14 @@ export const complemento = () => ({
 // `mundos.mjs` se lee con dos cambios, sin escribirlos: pide el `build` de aquí y sabe que el reino también baja a sus diez.
 const de = createRequire(join(valle, 'mundos.mjs'))('esbuild');
 /** En las fotos del valle, `quien` también puede ser uno de sus animales (`caracol`, `ronda`, `halcon`). */
-const conBichos = (stdin) => stdin && { ...stdin, contents: stdin.contents.includes('oso(q.quien') ? `import { BICHOS } from './reino/los-diez.js';\n${stdin.contents.replaceAll('oso(q.quien', '((c, o) => (BICHOS[c] ?? ((a) => oso(c, a)))(o))(q.quien')}` : stdin.contents };
+const conBichos = (stdin) => {
+  if (!stdin) return stdin;
+  let { contents: c } = stdin;
+  if (c.includes('oso(q.quien')) c = `import { BICHOS } from './reino/los-diez.js';\n${c.replaceAll('oso(q.quien', '((c, o) => (BICHOS[c] ?? ((a) => oso(c, a)))(o))(q.quien')}`;
+  // Las tiras de cuadros (tiras.mjs) arman la plaza sin el valle: ahí hay que presentarlos.
+  if (c.includes('m = momentos(g, false,') && c.includes('window.pinta')) c = `import * as DIEZ from './reino/los-diez.js'; import { llegan } from './osos.js'; llegan(DIEZ.visten);\n${c.replace('e.add(g.grupo);', 'm.suma(DIEZ); e.add(g.grupo);')}`;
+  return { ...stdin, contents: c };
+};
 export const build = (op) => de.build({ ...op, stdin: conBichos(op.stdin), plugins: [complemento(), ...(op.plugins ?? [])] });
 registerHooks({
   load(url, contexto, sigue) {

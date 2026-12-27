@@ -107,7 +107,7 @@ export function visten2(c) {
       const B = { manga: '#8ea3bf', largo: 0.46, grueso: 1.16 }, CAMISA = '#8ea3bf', BARBA = '#d6cfdc';
       base(m, { orejas: 'no', bigote: true, cola: false, pantalon: '#75684f', bota: '#5a4030', brazos: carga('cantero', [
         { ...B, codo: [-33, 31, 4], mano: [-46, 42.5, 6], dedos: [-0.3, 0.05, 0.95], palma: [0, 1, 0], cierra: 0.12 },
-        { ...B, codo: [32, 34, 3], agarra: { p: [36, 27, 13], eje: [0.06, 1, 0.12] }, dedos: [-0.1, -0.2, 1], palma: [-1, 0, 0] },
+        { ...B, codo: [32, 34, 3], agarra: { p: [36, 25, 14], eje: [0.24, 1, 0.16] }, dedos: [-0.1, -0.2, 1], palma: [-1, 0, 0] },
       ]) }, () => {
         prenda(m, CAMISA, 14);
         // La panza, y encima el mandil de cuero largo, atado atrás.
@@ -134,7 +134,7 @@ export function visten2(c) {
       });
       // El sillar, en la palma y contra el hombro; en la otra, el mazo.
       m.hueso = MANO_I; m.en({ x: -49, y: 58.6, z: 9, ry: 0.1, rz: 0.03 }, () => sillar(m, 25, 19, 22));
-      m.hueso = MANO_D; m.en({ x: 36, y: 27, z: 13, rz: -0.06, rx: 0.12 }, () => { m.cil(1.7, 1.9, 34, MADERA, { y: -2, n: 9 }).torno([[0, -9], [7.6, -8.6], [8.6, -7.4], [7.2, 6.6], [6.2, 7.6], [0, 8]], '#b9793f', { y: -14, n: 18 }).torno([[7.9, -1.4], [8.7, -0.6], [8.6, 1.2], [7.6, 2]], '#7a4b2a', { y: -14, n: 18 }); });
+      m.hueso = MANO_D; m.en({ x: 36, y: 25, z: 14, rz: -0.23, rx: 0.155 }, () => m.en({ rz: PI }, () => { m.cil(1.7, 1.9, 34, MADERA, { y: -2, n: 9 }).torno([[0, -9], [7.6, -8.6], [8.6, -7.4], [7.2, 6.6], [6.2, 7.6], [0, 8]], '#b9793f', { y: -14, n: 18 }).torno([[7.9, -1.4], [8.7, -0.6], [8.6, 1.2], [7.6, 2]], '#7a4b2a', { y: -14, n: 18 }); }));
     },
     /** Quien cuida las abejas de la lavanda: de mucha edad y muy poca altura, casi toda sombrero. */
     colmenera(m) {

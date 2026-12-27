@@ -3,18 +3,19 @@ import * as T from 'three';
 import { AZUL, AZULO, luzDeNoche, ORO, OROO, PIZARRA } from './costura.js';
 import { armado, sabana } from './criatura.js';
 import { abejas, banderin, conHalcon, cubetas, malabares } from './cuelga.js';
+import { LLEVA } from './gente-reino.js';
 import { hazHalcon } from './halcon.js';
 import { oso } from './osos.js';
 import { mezcla, paso, tabla, tope } from './util.js';
 
-const { PI, sin, cos, abs, max, hypot } = Math, V = 2 * PI, serie = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
+const { PI, sin, cos, abs, max, min, hypot } = Math, V = 2 * PI, serie = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
 // ── El caracol de la muralla ──
 const CARA = '#d9cdf0', CARAO = '#b7a5dd', LOMO = '#c6b6e6', SILLAR = '#ecdfc4', SILLARO = '#cdbb98';
 /** El lomo, de la cola a la cara: [z, y del eje, medio ancho, medio alto]. */
 const EJE = [[-86, 1.5, 1.3, 1.3], [-76, 2.6, 3.8, 2.6], [-62, 5, 8, 5], [-42, 8.4, 14, 8.4], [-16, 10.4, 19.4, 10.6], [10, 11.4, 19.6, 11.4], [30, 13, 17.4, 12.4], [44, 17.4, 14.6, 12.6], [54, 25, 13, 12.2], [62, 33.6, 12.6, 11.4]];
 /** La espiral: dónde va el centro del tubo y cuánto mide, según lo que lleva girado. */
 const CONCHA = [0, 42.4, -15], VUELTAS = 2.35, espiral = (t) => { const a = t * VUELTAS * V, k = Math.exp(-0.118 * a), R = 23.5 * k; return { a: -0.62 + a, R, r: 16.4 * k, w: 17.6 * k ** 0.62 }; };
-const enConcha = (t, q, mas = 0) => { const { a, R, r, w } = espiral(t), d = R + (r + mas) * cos(q); return [CONCHA[0] + (w + mas) * sin(q), CONCHA[1] + sin(a) * d, CONCHA[2] + cos(a) * d]; };
+export const enConcha = (t, q, mas = 0) => { const { a, R, r, w } = espiral(t), d = R + (r + mas) * cos(q); return [CONCHA[0] + (w + mas) * sin(q), CONCHA[1] + sin(a) * d, CONCHA[2] + cos(a) * d]; };
 const caracol = (riendas) => (m) => {
   // El cuerpo: anillos perpendiculares al eje, planos por debajo. La orilla del pie, con su olita.
   const P = EJE.length - 1, eje = new T.CatmullRomCurve3(EJE.map(([z, y]) => new T.Vector3(0, y, z)), false, 'centripetal'), wa = tabla(EJE.map((e, i) => [i / P, e[2]])), ha = tabla(EJE.map((e, i) => [i / P, e[3]]));
@@ -110,19 +111,42 @@ export function hazCaracol({ alto = 3.4, fase = 0, riendas = false } = {}) {
     for (const [i, l] of [[6, -1], [7, 1]]) { const u = (((f * 0.8 + (l > 0 ? 3.1 : 0)) % 7) + 7) % 7, g = u < 1.4 ? sin((PI * u) / 1.4) ** 2 : 0, k = 1 - 0.3 * g * (1 - e) - 0.72 * e; b[i].rotation.set(0.12 * sin(f * 0.9 + l) + 0.1 * anda + 0.25 * sin(f * 0.31 + l * 2) * q, 0, -l * (0.06 + 0.12 * sin(f * 0.7 + l * 1.7))); b[i].scale.set(1, k, 1); }
   };
   anima(0);
-  return { obj, anima, huesos: b, silla, quien: 'caracol' };
+  return { obj, anima, huesos: b, silla, concha: b[8], quien: 'caracol' };
 }
 /** Montada: las riendas en una patita y el cepillo, en alto, en la otra. */
 export const RIENDAS = [{ en: [8, 37, 25], dedos: [-0.35, -0.05, 0.95], palma: [-0.8, 0, -0.3], polo: [34, 28, 6] }, { en: [33, 41, 15], dedos: [-0.9, 0.42, 0.2], palma: [0, 0.15, -1], polo: [44, 28, 0] }];
+/** El cepillo, bien arriba: así saluda. */
+const CEPILLO = { en: [38, 62, 14], dedos: [-0.85, 0.5, 0.2], palma: [0, 0.2, -1], polo: [50, 42, -2] };
 /** La ronda: la escudera montada en su caracol. */
 export function ronda({ alto = 3.4, fase = 0 } = {}) {
   const c = hazCaracol({ alto, fase, riendas: true }), e = oso('escudera', { alto: alto * 0.7, fase: fase + 0.3 });
   e.obj.scale.setScalar(0.7);
   c.silla.add(e.obj);
-  const anima = (t, o = {}) => { c.anima(t, o); e.obj.position.set(0, -5, 14); e.anima(t, { monta: 1, abierto: 0.75, manos: RIENDAS, gira: (o.mira ?? 0) * 0.5, ...(o.jinete ?? {}) }); };
+  // Lo que se le pide a cualquiera (andar, voltear, saludar) lo reparten entre los dos: el caracol lleva los pasos y la escudera, la cara y la patita del cepillo.
+  const anima = (t, o = {}) => {
+    const { anda = 0, zanco = 0, gira = 0, saluda = 0, baja = 0, cielo = 0, duerme = 0, mece = 0 } = o, sal = saluda * (0.85 + 0.15 * sin(t * 5));
+    c.anima(t, { ...o, anda: min(1, anda), va: o.va ?? zanco * 1.9, mira: o.mirada ?? tope(gira * 0.9, -1, 1) });
+    e.obj.position.set(0, -5, 14);
+    e.anima(t, { monta: 1, abierto: 0.75, manos: saluda ? [RIENDAS[0], [RIENDAS[1], CEPILLO, sal]] : RIENDAS, gira, baja, cielo, duerme, mece: mece * 0.6, ...(o.jinete ?? {}) });
+  };
   anima(0);
-  return { obj: c.obj, anima, caracol: c, jinete: e, quien: 'ronda' };
+  return { ...e, obj: c.obj, anima, alto, caracol: c, jinete: e, quien: 'ronda' };
 }
-/** Lo que `oso()` no arma solo: los animales, y quienes llevan algo que se mueve por su cuenta. */
-const con = (quien, f) => (op) => f(oso(quien, op), op);
-export const BICHOS = { caracol: hazCaracol, halcon: hazHalcon, ronda, aguadora: con('aguadora', cubetas), heraldo: con('heraldo', banderin), colmenera: con('colmenera', abejas), juglar: con('juglar', malabares), halconera: con('halconera', conHalcon) };
+/** Con qué patita puede saludar cada quien; a quien no está, no le queda ninguna: saluda con la cabeza. */
+const LIBRE = { reina: 1, pescalibros: -1, vidriera: 1, heraldo: -1 }, CARGA = { reina: [1, 0], pescalibros: [0, 1], aguadora: [1, 1], vidriera: [1, 0], cantero: [1, 1], colmenera: [1, 1], heraldo: [0, 1], juglar: [1, 1], halconera: [1, 1] };
+/** Nadie suelta lo suyo: andando, la patita que carga no bracea; y al cruzarse con alguien saluda la otra. */
+const carga = (o, quien) => {
+  const mueve = o.anima, L = LLEVA[quien], C = CARGA[quien], libre = LIBRE[quien], quieto = !libre;
+  o.anima = (t, h = {}, ...mas) => {
+    let { saluda = 0, brazo, baja = 0, brinca = 0, manos } = h; const { anda = 0 } = h, k = min(1, max(anda * 2.5, saluda));
+    if (saluda) { if (libre) brazo = libre; else { baja += 0.9 * saluda; saluda = 0; } }
+    if (quieto) brinca = 0;
+    if (k > 0 || manos) manos = [0, 1].map((i) => manos?.[i] ?? (C[i] ? { capas: [[L[i], k]] } : null));
+    return mueve(t, { ...h, saluda, brazo, baja, brinca, manos }, ...mas);
+  };
+  o.anima(0);
+  return o;
+};
+/** Lo que `oso()` no arma solo: los animales, y los diez, que llevan algo o que se mueve por su cuenta. */
+const con = (quien, f = (o) => o) => (op) => carga(f(oso(quien, op), op), quien);
+export const BICHOS = { caracol: hazCaracol, halcon: hazHalcon, ronda, reina: con('reina'), pescalibros: con('pescalibros'), vidriera: con('vidriera'), cantero: con('cantero'), aguadora: con('aguadora', cubetas), heraldo: con('heraldo', banderin), colmenera: con('colmenera', abejas), juglar: con('juglar', malabares), halconera: con('halconera', conHalcon) };
