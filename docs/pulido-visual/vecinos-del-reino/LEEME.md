@@ -3,7 +3,7 @@
 Diez habitantes que solo viven en el reino, con el oficio que les da el mapa. Toman el turno de los vecinos de siempre: **no se suman osos**.
 Todos son blancos, de diseño propio y modelados por todos los lados. No tocan a los tres hermanos ni a «Tú».
 
-**Estado:** los diez y sus dos animales, hechos y con el día entero en la plaza. **El dueño todavía no los ha aprobado.** Nada de esto está en la app.
+**Aprobados por el dueño el 26 de diciembre de 2026.** Los diez y sus dos animales están hechos, con el día entero en la plaza. Nada de esto está en la app todavía.
 
 Lo que necesita el lote está en [FICHA.md](FICHA.md).
 
@@ -38,13 +38,13 @@ De 22:00 a 4:30 la plaza descansa, como siempre. En cada rato hay más vecinos d
 | Sábado, el mercado | Lo de siempre, con miel de lavanda y pelotas | reina, colmenera, cantero, halconera, juglar | abuela, maestra, osezna |
 | 9:00 a 10:30 | El vidrio y su hueco | vidriera, cantero, heraldo, ronda, aguadora | abuela, cartero |
 | 10:30 a 11:30 | El heraldo anuncia a la reina, y no para | heraldo, reina, ronda, pesca libros, colmenera | abuela, osezna |
-| 11:20 a 12:15 | La ronda le da la vuelta a la fuente | ronda, heraldo, colmenera, cantero, vidriera | panadera y los dos oseznos |
+| 11:20 a 12:15 | La ronda le da la vuelta a la fuente | ronda, heraldo, cantero, vidriera | panadera y los dos oseznos |
 | 12:15 a 13:30 | Los tres hermanos comen en la plaza y el juglar les pone el espectáculo | juglar, aguadora, colmenera | cartero, panadera |
 | 13:30 a 15:00 | Los tres hermanos duermen aquí la siesta. Al trompo juega también el heraldo | heraldo, colmenera, halconera, cantero | abuela, cartero, osezno |
 | 15:00 a 16:00 | Tres pelotas en el aire | juglar, reina, colmenera, vidriera, cantero | abuela y los dos oseznos |
 | 16:00 a 17:00 | Los libros vuelven a su torre. Todos menos uno | pesca libros, reina, heraldo, aguadora, vidriera | maestra, cartero, osezno |
 | 17:00 a 18:00 | El vuelo del halcón | halconera, heraldo, aguadora, ronda | maestra y los dos oseznos |
-| 18:00 a 20:00 | El comal | cantero, aguadora, reina, juglar, colmenera | panadera, músico, osezno |
+| 18:00 a 20:00 | El comal | cantero, aguadora, juglar, colmenera | panadera, músico, osezno |
 | 20:00 a 22:00 | El fresco, con música | reina, vidriera, pesca libros, ronda | músico y los dos oseznos |
 | Cuando llueve | El caracol, feliz; las cubetas se llenan solas | ronda, aguadora, pesca libros, colmenera, heraldo | panadera, abuela y los dos oseznos |
 | Tardes de diciembre | Villancicos junto al portal | heraldo, reina, colmenera, vidriera, cantero | abuela, músico, osezna |
@@ -80,10 +80,10 @@ En las láminas de la plaza, el reloj de la torre marca la hora fija de cada luz
 
 ## Lo que falla
 
-1. **Hay pasos muy justos.** Al cambiar de rato o al dar la ronda, alguno pasa a menos de medio metro de otro o de un mueble. Nadie atraviesa a nadie en el día seguido que se midió. Los más justos son la ronda junto al quiosco, el cantero junto a la banca de la izquierda, la reina con la osezna (0.19 m) y la aguadora con los oseznos al llegar al almuerzo (0.13 m, fuera del cuadro).
+1. **Hay pasos muy justos.** Al cambiar de rato o al dar la ronda, alguno pasa a menos de medio metro de otro o de un mueble. Nadie atraviesa a nadie en el día seguido que se midió. La ronda, al llegar para el vidrio, roza por 2 cm la medida de un mueble de la orilla oeste, fuera del cuadro de la plaza. Los demás justos son la ronda junto al quiosco, el cantero con el músico (0.17 m), el cantero junto a la banca de la izquierda, la reina con la osezna (0.19 m) y la aguadora con los oseznos al llegar al almuerzo (0.13 m, fuera del cuadro).
 2. **La fiesta de una meta la hacen los de siempre.** Los diez se van y llegan la abuela, el globero y los demás, como hoy. Mientras los hermanos comen, el juglar se va por delante de su mesa y los tapa un momento.
 3. **Un cruce sin resolver:** si a mitad de la tarde deja de llover, el juglar que entra se topa con la halconera que sale, detrás de las casas.
-4. **El tablado se llena.** Con ocho osos, los más grandes quedan hombro con hombro en la feria y en la ronda de mediodía.
+4. **El tablado se llena.** Con ocho osos, los más grandes quedan hombro con hombro en la feria.
 5. **Al comal lo tapa su toldo** en el teléfono: la cara de la panadera queda detrás. Ya pasa hoy con las pupusas; no lo arreglé.
 6. **La ronda y la halconera pesan doble en dibujos** (cuatro en vez de dos), porque llevan un animal.
 7. **Los objetos van cosidos a la mano.** La aguadora no vuelca el agua en la fuente; solo la lleva y la vigila.

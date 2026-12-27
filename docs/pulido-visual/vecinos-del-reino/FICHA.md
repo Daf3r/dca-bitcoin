@@ -1,6 +1,6 @@
 # Ficha para el lote: los vecinos propios del reino
 
-Lo que hace falta para llevarlos a la app. **Espera el visto bueno del dueño.** Qué son y qué hacen, en [LEEME.md](LEEME.md).
+Lo que hace falta para llevarlos a la app. **Aprobados por el dueño el 26 de diciembre de 2026.** Qué son y qué hacen, en [LEEME.md](LEEME.md).
 
 ## Los archivos
 
@@ -8,7 +8,8 @@ Van de `fuente/` (aquí) a `valle3d/fuente/reino/`, con el mismo nombre. Las imp
 
 | Archivo | Qué lleva | Baja |
 |---|---|---|
-| `guiones-mundo.js` | A qué hora sale cada rato (`ratoMundo`), y cuándo hacen falta (`losEspera`) | Con la portada |
+| `guiones-mundo.js` | Solo cuándo pedirlos (`losEspera`); lo demás se lo pregunta a los diez | Con la portada. Es el único |
+| `horas-reino.js` | A qué hora sale cada rato (`ratoMundo`) | Después |
 | `los-diez.js` | La entrada del archivo aparte | Después de pintar |
 | `gente-reino.js`, `gente-reino-2.js` | La ropa, el objeto y cómo carga lo suyo cada quien | Después |
 | `bichos.js`, `halcon.js`, `criatura.js` | El caracol, el halcón, la ronda, y quién arma a cada uno (`BICHOS`) | Después |
@@ -24,14 +25,15 @@ Van de `fuente/` (aquí) a `valle3d/fuente/reino/`, con el mismo nombre. Las imp
 No los toqué. El primero es el único que bloquea.
 
 1. **El nombre del archivo aparte.** `valle-3d-los-diez.js` ya es el del mundo remendado, y los dos mapas se pisarían. Hace falta uno por mapa, por ejemplo `los-diez-reino`. Hoy lo piden por su nombre fijo:
-   - `fuente/montar.js`, líneas 408 y 420 en el `main` de hoy (`fb93afe5`).
+   - `fuente/montar.js`, líneas 408 y 420 en el `main` de hoy (`fb93afe5`); 409 y 421 con el PR 282.
    - `movimiento.mjs:41`, `holgura.mjs:23` y `peso.mjs:27`.
    - En `mundos.mjs:16`, `APARTE` necesita la entrada del reino.
+   - Mi `guiones-mundo.js` también lo pide como `los-diez`: cámbialo ahí.
 2. **`fuente/vida.js:43`**: `oso(quien, …)` pasa a `(op.arma ?? oso)(quien, …)`. Los diez se arman con `BICHOS`.
 3. **`fuente/vida.js:41`**: caben 48 sombras también en el reino. Hoy son 22 fuera del mundo remendado.
 4. **`fuente/vida.js:18`**: los nombres para el lector de pantalla. Propuesta: «La reina», «El que pesca libros», «La escudera y su caracol», «La aguadora», «La vidriera», «El cantero», «La colmenera», «El heraldo», «El juglar» y «La halconera».
 5. **`tests/los_diez.mjs:236`** comprueba que en el reino no hay ratos propios. Al entrar estos, esa prueba falla y hay que cambiarla.
-6. **El tope del reino en `tests/la_malla.mjs`**: con los diez quedan 0.2 KB. O sube un poco, o se recorta algo.
+6. **El peso del reino**: no cabe sin sacar algo antes. Ver «Cómo caber en 168 KB».
 7. **`docs/valle-3d-guiones.md`**: la ficha de cada uno de los 20 ratos.
 
 ## Las tallas y el sitio que ocupan
@@ -72,8 +74,16 @@ No toqué sus archivos. Si el lote de los hermanos cambia `comen` o `siestaTres`
 
 | | Medido | Tope |
 |---|---|---|
-| El archivo aparte, armado como para la app | 34.3 KB comprimido | |
-| El reino, con la cuenta de `tests/la_malla.mjs` | Hoy 166.3 KB de más; con los diez, **167.8 KB** | 168 |
+| El archivo aparte, armado como para la app | 34.8 KB comprimido | |
+| El reino con el `main` de hoy (`fb93afe5`) | 166.2 KB de más; con los diez, 167.3 | 168 |
+| El reino con el PR 282 (`2362ee62`) | 167.7 KB de más; con los diez, **168.7** | 168 |
+
+### Cómo caber en 168 KB
+
+Con el PR 282 los diez se pasan por 0.7 KB. De lo mío ya no hay qué sacar: en la portada quedan dos líneas y la lista de lo que el valle presta al archivo aparte (0.3 KB), que se escribe sola.
+
+**Propuesta: bajar aparte las galas de las fiestas.** `fuente/reino/engalana.js` libera **hasta 7.3 KB** (menos lo poco que pese quien las pida) y solo hace falta en las seis fiestas grandes. El mundo remendado ya lo hace: `remiendo/engalana.js` se queda en la portada y pide `fiestas-remiendo.js` con el valle pintado. En el reino sería `fiestas-reino.js`.
+Si no alcanza el tiempo, la cueva (`cueva-obra.js`) libera 3.1 KB, pero nadie la baja aparte todavía.
 
 **Lo que se dibuja, como corre en la app** (`VIVO=1`, el peor cuadro de cada día; topes, 320 llamadas y 3.6 M de triángulos):
 
@@ -97,12 +107,21 @@ El almuerzo y la siesta con los tres hermanos no se midieron así; con todo el d
 |---|---|
 | Caras tapadas (`caras.mjs`), los ratos de día, los de diciembre y con un vecino nuevo de visita | Ninguna, salvo la panadera detrás del toldo del comal en el teléfono, que ya pasa hoy |
 | Movimiento (`movimiento.mjs --fino`, 60 s) | Los diez, parejos en todos los ratos. Los avisos que quedan son de la abuela, la panadera y los oseznos |
-| El día seguido (`--seguidos 26`), de las puertas al fresco | «Nadie se encima ni salta» |
+| El día seguido (`--seguidos 60`), de las puertas al fresco | «Nadie se encima ni salta» |
 | Al entrar (`--llega`) | Pies y manos rápidos en los giros, igual que los vecinos de hoy |
 | Con los tres hermanos, con el reloj corriendo (`hermanos.mjs --roces`), de 11:19 a 15:01 | Ninguno de los diez los roza, tampoco al llegar ni al irse |
-| Encima del `main` de hoy (`fb93afe5`), en una copia aparte | Compila. Las caras, el día seguido y los hermanos dan lo mismo que en mi base (`e7a47f2e`) |
+| Encima del `main` de hoy (`fb93afe5`) y del PR 282 (`2362ee62`), en una copia aparte | Compilan. Las caras, los ratos seguidos y los hermanos dan lo mismo que en mi base (`e7a47f2e`) |
 | Aire al pasar (`holgura.mjs`, medio metro) | Varios por debajo. Los que hay que mirar, en LEEME.md |
 | El cuello de la reina (`laminas.mjs roza`) | No toca cabeza, orejas ni corona en once posturas |
+
+## Las pruebas que hacen falta
+
+- **`tests/los_diez.mjs`**: lo que hoy exige al remendado, también en el reino. Cada rato, a su hora; las fiestas, las visitas y el ánimo del precio ganan; nadie se suma; de 22:00 a 4:00 no se piden.
+- **El archivo aparte no llega**: queda lo de siempre y se vuelve a intentar. Ya existe para el remendado, por el nombre del archivo.
+- **`caras.mjs`, `movimiento.mjs --seguidos 60` y `holgura.mjs`** con `MUNDO=reino`. Con menos de 60 segundos por rato salen choques que en la app no pasan, porque la gente todavía va llegando.
+- **Con los tres hermanos**: `hermanos.mjs --roces` de 11:19 a 15:01.
+- **`tests/la_malla.mjs`**, con el peso, y si las galas bajan aparte, una fiesta del reino con el archivo cortado.
+- **`tests/el_gato.mjs`, `la_rockola.mjs` y `valle_3d.mjs`** leen `TURNOS`: en la app, los ratos del reino no salen en esa lista hasta que bajan los diez.
 
 ## Lo que falta revisar
 
