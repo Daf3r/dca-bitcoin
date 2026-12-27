@@ -1852,6 +1852,8 @@ function* componerMontana(host, { sats, meta, letrero = null, etapa = meta, inic
       const cartel = tocable ? letrero?.(W, H, sitioFauna(W, H, lg, bordePlaza)) : null, sitio = cartel ?? sitioFauna(W, H, lg, bordePlaza);
       dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1, estado.papel);
       visitaFauna(host, sitio);
+      // (697) En el teléfono el letrero manda al animal a la izquierda: la zona de la plaza acaba donde empieza la suya.
+      if (cartel && plaza && Number.parseFloat(plaza.style.width) > sitio.x - pb.x0 - 1) plaza.style.width = `${Math.max(48, sitio.x - pb.x0 - 1)}px`;
       if (tocable) {
         estado.orillas = {
           W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
