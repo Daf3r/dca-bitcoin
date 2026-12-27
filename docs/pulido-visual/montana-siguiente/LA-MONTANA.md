@@ -2462,7 +2462,7 @@ Topes: 320 llamadas, 3.6 M y 120 KB. **La herramienta de fotos suma 0.12 M de m�
 1. La mirada: párpados abiertos y horizontales, brillo más arriba; amable y sabia en las cinco tomas.
 2. Por detrás: las aletas nacen del cuerpo, con su muslo, y abajo se ve la panza o arena, no una pared oscura.
 3. El camino: «Tú» entero en toda la subida, comprobado al 10, 30, 50, 70 y 90 %.
-4. El peso: de 4.18 M a 3.6 M o menos. Ya medido: el valle de la costa sin tortuga pesa 4.55 M y el del prado 3.85 M. Los 0.7 M de más vienen de esa base, no del arrecife; lo primero que hay que mirar son los tres grupos de unas 130 palmeras, de 75 mil cada uno con su sombra.
+4. El peso: de 4.18 M a 3.6 M o menos. Ya medido: el valle de la costa sin tortuga pesa 4.55 M y el del prado 3.85 M. Los 0.7 M de más vienen de esa base, no del arrecife; lo primero que hay que mirar son tres mallas de unas 130 copias, de 75 mil cada una con su sombra: por el sitio y el número parecen las palmeras, sin comprobar.
 5. De noche, el arrecife brilla un poco más, sin tapar los faroles.
 6. Las mesas de coral, inclinadas hacia la cámara.
 
