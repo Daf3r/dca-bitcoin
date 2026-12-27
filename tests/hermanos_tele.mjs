@@ -1,15 +1,16 @@
-// (681) Los tres hermanos saludan a «Tú» justo cuando entra una compra, en el valle y en el reino (en el mundo remendado todavía no andan): en medio centenar de puntos del camino, con el vuelo de verdad y sin pintar un píxel, se miden sus cuerpos enteros,
+// (681) Los tres hermanos saludan a «Tú» justo cuando entra una compra, en los tres mapas: en medio centenar de puntos del camino, con el vuelo de verdad y sin pintar un píxel, se miden sus cuerpos enteros,
 // con brazos, orejas y pies. Quien está parado cabe completo en la pantalla, con su aire, o no sale; la cifra no le cae en la cara, y «Tú» no se la tapa. Quien va caminando sí puede cruzar el borde o pasar por detrás.
-//   node tests/hermanos_tele.mjs [cuántos]        · DICE=1, para ver cada punto
+// Y en el primer tercio del camino, también con ellos sentados en su nieve, antes de salir: de lejos se les ve por el borde de arriba.
+//   node tests/hermanos_tele.mjs [cuántos]        · DICE=1, para ver cada punto; MUNDO=remiendo, uno solo
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-const N = Number(process.argv[2] ?? 48), s = await servidor('hoy'), b = await chromium.launch();
+const MUNDOS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo'] : [process.env.MUNDO], N = Number(process.argv[2] ?? 48), s = await servidor('hoy'), b = await chromium.launch();
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
 try {
-  for (const mundo of ['', 'reino']) {
+  for (const mundo of MUNDOS) {
     const n = mundo || 'valle', { p } = await pagina(b, s.url, { width: 390, height: 844, hora: '10', config: { tresd: '3d' } });
     p.setDefaultTimeout(160_000);
     p.on('pageerror', (e) => { mal++; console.error(e.message); });
@@ -39,9 +40,12 @@ try {
         return r.map((x) => +x.toFixed(3));
       };
       const donde = () => /** @type {[string, any][]} */ (Object.entries(v.hermanos?.sitios ?? {}));
-      for (let n = 0; n < N; n++) {
+      for (let i = 0; i < N + Math.round(N / 3); i++) {
+        const n = i % N, h = i < N ? 7.7 : 7.2; // saludando, y en su nieve
         const de = 0.03 + (0.9 * n) / N, hasta = de + 0.02;
-        v.ve('portada', 0); seg = 7.7 * 3600; v.sube(de); v.ponDia({ ...otroDia(`2026-11-${16 + (n % 10)}`, 7.7), globo: null, deUna: true }); // el globo, en vuelo_tele
+        v.ve('portada', 0); seg = h * 3600;
+        v.sube(de > 0.5 ? de - 0.3 : de + 0.3); anda(0.1); v.sube(de); // de lejos, como al abrir la app: si solo se corre un poco, los tres siguen donde estaban
+        v.ponDia({ ...otroDia(`2026-11-${16 + (n % 10)}`, h), globo: null, deUna: true }); // el globo, en vuelo_tele
         anda(1.5);
         // Lo mismo que hace la tele con una compra (tele-3d.js): cuánto tarda, cuándo sube él y cuándo saluda.
         const dura = Math.max(v.tele.alMenos(de, hasta), Math.min(3.6, Math.max(1.6, v.tele.metros(de, hasta) / 3))), va = Math.max(5, dura + 0.9), d = v.tele.aTu(va, hasta);
@@ -55,7 +59,7 @@ try {
             if (o) van.push({ quien, parado: Math.hypot(...x.p.map((/** @type {number} */ y, /** @type {number} */ i) => y - antes[quien][i])) < 0.25, z: caja(o) });
           }
         }
-        sale.push({ en: hasta.toFixed(3), lado: d.lado, libre: d.libre, fov: a.cam.fov, tu: caja(a.osos.todos.find((/** @type {any} */ x) => x.quien === 'tu').obj), van });
+        sale.push({ en: `${hasta.toFixed(3)}${i < N ? '' : ', en su nieve,'}`, lado: d.lado, libre: d.libre, fov: a.cam.fov, tu: caja(a.osos.todos.find((/** @type {any} */ x) => x.quien === 'tu').obj), van });
       }
       return sale;
     }, N);

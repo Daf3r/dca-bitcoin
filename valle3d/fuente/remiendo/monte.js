@@ -4,11 +4,12 @@ import { monteEn as deSiempre } from '../monte.js';
 import { cintaPlanta } from './cintas.js';
 import { capa, CLAROS, PARA, pie, PISO, radio, RELLANOS, RIO_ALTO, RIO_BAJO, ruta, solido } from './forma.js';
 import { mundoEn } from './tela.js';
+import { llano } from './tres-plano.js';
 import { mezcla, paso, tope } from './util.js';
 
 export { conDetalle, PICO } from '../monte.js';
 /** El suelo solo lleva el ruedo de la capa y lo que queda debajo, hasta once metros: de ahí para arriba es la tela (capa.js). */
-export const monteEn = (x, z) => pie(x, z, deSiempre(x, z));
+export const monteEn = (x, z) => llano(x, z, pie(x, z, deSiempre(x, z))); // (686) y parejo delante del bolsillo de los tres hermanos
 export const finura = (h) => (h > 15 ? 1.12 : 0);
 /** Lo alto que queda el rey en ese punto, para la sombra del faro: se baja desde arriba hasta tocarlo. */
 export const encima = (x, z) => { if (radio(x, z) > 60) return -99; let y = 66; for (let i = 0; i < 60 && y > 2; i++) { const d = solido(x, y, z); if (d < 0.3) return y; y -= Math.max(0.5, d * 0.7); } return -99; };
