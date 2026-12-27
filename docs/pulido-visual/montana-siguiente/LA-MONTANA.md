@@ -12,7 +12,7 @@
 | Las islas del cielo | Cerradas como boceto | `m-puerto` | `f3b5e30f` | [§13](#13-las-islas-del-cielo) |
 | El volcán | Aprobado | `m-volcan-p` | `6788d450` | [§15](#15-el-volcán-y-el-pueblo-cafetalero) |
 | La ceiba | Aprobada | `m-ceiba-p`; con los hermanos, `h-ceiba` | `98cc790f` | [§16](#16-la-ceiba) |
-| La ola | Escogida: la mezcla, con la A por delante. Portada hecha; falta su mundo | `m-ola-c` | `25a3bdb6` | [§20](#20-la-ola) |
+| La ola | Escogida: la mezcla, con la A por delante. Portada, habitantes, animales y el día hechos; faltan campamentos, paradas, sitios, fiestas, hermanos y «Tú» | `m-ola-c` | `25a3bdb6` | [§20](#20-la-ola) |
 | Los pinares | Dos composiciones, falta escoger | `m-pinares-a` y `m-pinares-b` | ver el historial | [§21](#21-los-pinares-dos-composiciones-para-escoger) |
 
 ### Retomar un mapa cerrado, sin nadie que lo recuerde
@@ -2045,7 +2045,7 @@ Suben en las mismas seis partes de hoy, y se ven terminando en su mundo desde la
 | Dentro del hielo | Las dos y nuevo | La ballena y los peces de la ola; en el suelo, peces y faroles que siguen encendidos |
 
 - **Ninguna planta queda sobre hielo**: el suelo y la siembra preguntan lo mismo, `tierra(x, z)`, en metros hasta la orilla. Los dos árboles de la plaza crecen en medios toneles con tierra.
-- **Ya viven ahí cuatro de los diez**: quien lleva el timón, quien trepa a las vergas, quien pesca por el hoyo y quien reparte en trineo (`montes/ola-gente.js`). En las fotos ocupan el turno de cuatro vecinos: hay los mismos osos que hoy.
+- **Tiene sus diez habitantes** y sus animales: más abajo, «Quién vive en el puerto».
 
 | | Llamadas | Triángulos | Tope |
 |---|---|---|---|
@@ -2054,15 +2054,73 @@ Suben en las mismas seis partes de hoy, y se ven terminando en su mundo desde la
 | Teléfono | 199 | 2.51 M | |
 | Descarga | | 26.9 KB más que la de hoy | 120 KB |
 
-**Lo que le critico**
-- En el teléfono, de los cuatro solo se ven los dos del barco: la cala queda fuera del cuadro. La plaza todavía es de los vecinos de siempre.
-- La escuela y las tiendas siguen con las paredes de hoy.
-- El barranco gris de la derecha, detrás del teleférico, es roca con hielo encima; tiene que ser hielo, como el de la izquierda.
-- El rótulo de 2,500 cae sobre la nieve de la cresta y se lee poco.
+**Lo que le critico**: el rótulo de 2,500 cae sobre la nieve de la cresta y se lee poco de día.
 
-**Comprobado**: abre en la app a 1920 y a 390, de día; «Tú» se ve de cuerpo y de cara en todo el camino, en monitor y en teléfono (`medir-tu.mjs`). **Sin probar**: en movimiento, por los doce lados, de noche dentro de la app, ni en un teléfono o una tele reales.
+**Comprobado**: abre en la app a 1920 y a 390, de día y de noche; «Tú» se ve de cuerpo y de cara en todo el camino, en monitor y en teléfono (`medir-tu.mjs`). **Sin probar**: por los doce lados, ni en un teléfono o una tele reales.
 
 **Dos cosas que aprendí**: la app es más estricta que las fotos (una variable sin declarar la dejaba en el dibujo de respaldo), así que `bocetos.mjs` ahora arma en modo estricto y `en-la-app.mjs` avisa «NO ABRE EN 3D». Y el huerto solo sale dentro de la app.
+
+### Quién vive en el puerto
+Láminas: `pagina/img/ola-gente-1.webp`, `ola-gente-2.webp` (los diez, por seis lados), `ola-dia.webp` (el día) y `ola-animales.webp`. Modelos en `montes/ola-gente.js` y `ola-gente-2.js`; gestos en `montes/ola-oficios.js`, que se ven en tira con `node ola-gestos.mjs <carpeta> [quien…]`.
+
+| Quién (`id`) | Oficio | Cuándo se le ve |
+|---|---|---|
+| Quien lleva el timón (`timonel`) | Capitanea y cuenta cuentos | Casi todo el día |
+| Quien trepa a las vergas (`gaviera`) | Mira lejos y señala | Media mañana y al atardecer |
+| Quien pesca por el hoyo (`hoyero`) | Caña corta, delante de la plaza | Al alba, al mediodía, con lluvia y el sábado |
+| Quien reparte en trineo (`trineera`) | Lleva y trae | Temprano y al mediodía |
+| Quien cose velas (`velera`) | Aguja y lona | Mañana, siesta y noche |
+| Quien calafatea (`calafate`) | Hierro, mazo y estopa | La tarde |
+| Quien cuida las boyas (`boyera`) | Las enciende | Al oscurecer y con lluvia |
+| Quien corta el hielo (`hielera`) | Lo apila y lo entrega | Temprano y al anochecer |
+| Quien hace el caldo (`caldera`) | La olla grande | Alba, siesta y cena |
+| El grumete (`grumete`) | Aprende de todos | Casi todo el día |
+
+**El día**, en `ola-dia.mjs` (`RATOS`): trece ratos, cada uno con quién descansa, quién entra, dónde se pone y qué cosas trae.
+
+| Turno de la app | Rato | Qué pasa |
+|---|---|---|
+| `amanece` | `caldo-alba` | El primer caldo; en el hoyo ya se pesca |
+| `manana` | `hielo` | Llega el hielo mientras empieza la escuela |
+| `mananaLibre` | `velas` | Se remienda la vela mayor |
+| `salida`, `tortillas` | `carrera` | Velitas de correr en el hielo |
+| `siesta` | `siesta` | Se cose, se remueve la olla y se pesca |
+| `tarde` | `bote` | Se calafatea un bote |
+| `vuelta` | `boyas` | Se encienden las boyas |
+| `pupusas` | `caldo` | Caldo para todo el puerto |
+| `fresca` | `cuentos` | De cuando se heló el puerto |
+| `tp-lluvia` | `lluvia` | Sale quien trae hule |
+| `mercado` (sábado) | `mercado` | Pescado fresco sobre hielo |
+| `misa` (domingo) | `misa` | Camino a la iglesia, sin trabajo en las manos |
+| Jueves y Viernes Santo, 1 y 2 de noviembre | `calla` | Tres de pie, sin cosas ni gestos |
+
+- **Se turnan, no se suman**: ocho en la plaza, como hoy. Ningún vecino falta más de dos ratos seguidos, ni entre semana, ni el sábado, ni el domingo, ni con lluvia.
+- **En el teléfono se ven tres de los diez en cada rato.** La herramienta lo cuenta, y además revisa las distancias, los choques con las cosas y que nadie le tape la cara a otro, desde el monitor y desde el teléfono. `node ola-dia.mjs <carpeta>` da «todo en su sitio».
+- **De 22:00 a 4:30** la plaza descansa, igual que hoy.
+- **Una fiesta gana sola**: llega con otro nombre de turno.
+
+**Los animales** (`montes/ola-animales.js` y la entrada `animales.js` de `ola.mjs`) usan los mismos caminos y horarios que los de hoy:
+
+| Hoy | En el puerto |
+|---|---|
+| Garrobo, cusuco | Foca, que anda a panzazos y aplaude; va más despacio |
+| Rana | La cría blanca, que sale del agua tibia de la laguna |
+| Gallo, gallina | Frailecillos |
+| Zanates, pericos | Gaviotas |
+| Venado, venada y cría | Renos: melena crema, y ella también con astas |
+| Conejo, ardilla | Liebre gris y ardilla gris |
+| Búho | Búho nival |
+| Torogoz | Golondrina de mar |
+| Perro | Perro de trineo |
+| Matorral donde se meten | Un bote viejo volteado, con su boca redonda y paja (`montes/ola-escondite.js`) |
+
+| Con sus cosas y sus animales | Llamadas | Triángulos |
+|---|---|---|
+| Monitor, el rato más cargado | 243 (lluvia) | 3.07 M (`carrera`) |
+| Teléfono | 217 | 2.80 M |
+| Descarga | | 42.3 KB más que la de hoy |
+
+**Sin probar**: a pie de un rato a otro (cómo entran y salen de la plaza) y el rato dentro de la app, porque `en-la-app.mjs` no pone los turnos. El colibrí, la abeja y la mariposa son los de hoy: viven en el brezal, que es tierra.
 
 ### Las dos composiciones que se le enseñaron
 
