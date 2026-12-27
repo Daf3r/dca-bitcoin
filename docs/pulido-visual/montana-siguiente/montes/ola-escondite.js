@@ -10,7 +10,7 @@ function esconditeDeBote(m, [x, z, k], semi) {
     for (let i = 0; i <= N; i++) for (let j = 0; j <= K; j++) P.push(...p(i / N, j / K));
     for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * (K + 1) + j, b = a + K + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); m.pon(g, roja ? '#b5402f' : '#2c7f7a');
-    const raya = (v, r, c, fuera = 0) => m.tubo(Array.from({ length: 23 }, (_, i) => { const [a, b, d] = p(0.004 + (i / 22) * 0.992, v); return [a, b + fuera, d * (1 + fuera)]; }), r, c, { n: 7, tramos: 44 });
+    const raya = (v, r, c, fuera = 0, [n, tramos] = r < 0.05 ? [4, 24] : [6, 30]) => m.tubo(Array.from({ length: 23 }, (_, i) => { const [a, b, d] = p(0.004 + (i / 22) * 0.992, v); return [a, b + fuera, d * (1 + fuera)]; }), r, c, { n, tramos });
     raya(0.99, 0.1, crema); raya(0.01, 0.1, crema); raya(0.5, 0.1, crema, 0.03); for (const v of [0.14, 0.25, 0.37, 0.63, 0.75, 0.86]) raya(v, 0.024, roja ? '#7f281c' : '#1b5653', 0.012);
     // La boca, al frente: un cuello corto de latón que sale del casco, con su paja; y un ojo de buey encendido.
     const ojo = (u, v, r, hondo, cara, aro) => { const [a, b, d] = p(u, v); m.en({ x: a, y: b, z: d - 0.16 }, () => m.cil(r, r * 1.04, hondo, aro, { z: hondo / 2, rx: Math.PI / 2, n: 24 }).pon(new T.TorusGeometry(r, 0.07, 8, 26), laton, { z: hondo }).cil(r * 0.93, r * 0.93, 0.03, cara, { z: hondo + 0.02, rx: Math.PI / 2, n: 24 })); };

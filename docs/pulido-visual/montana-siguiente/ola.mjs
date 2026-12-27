@@ -1,4 +1,5 @@
 // (Boceto 56) «La ola»: dos composiciones del puerto que se heló. `m-ola-a`, la flota detenida; `m-ola-b`, el puerto bajo la ola. El contorno es el de `m-ola` y no se toca.
+import { FIESTAS_OLA } from './ola-fiestas.mjs';
 import { conTuDe } from './tu-en-mapa.mjs';
 import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
 import { CABLE } from './volcan.mjs';
@@ -39,7 +40,7 @@ export const olas = (V, { con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLE
     vege: [['if (y < 14 && az() < 0.24) arboles', 'if (az() < 0.6 || (x > 12 && x < 47 && z < 52)) continue;\n    if (y < 14 && az() < 0.24) arboles'], ['    if (az() < 0.3) arboles[i % 2].push(', '    if (az() < 0.5) continue;\n    if (az() < 0.3) arboles[i % 2].push('], ['export function pino(n = 9) {', `export function pino(n = 9) { const m = new Modelo(); void n;
   m.cil(0.085, 0.15, 5.2, '#7c5334', { y: 2.4, n: 5, abierto: true }).pon(new T.OctahedronGeometry(0.16, 0), '#e6b04a', { y: 5.05 });
   for (const l of [1, -1]) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(l > 0 ? [0, 4.95, 0, 0, 4.3, 0, 1.25, 4.6, 0.1] : [0, 4.95, 0, 1.25, 4.6, 0.1, 0, 4.3, 0], 3)); g.computeVertexNormals(); m.pon(g, '#ffffff'); }
-  for (const [y, w, r] of [[3.9, 1.9, 0.24], [2.6, 2.6, 0.33]]) { m.cil(0.05, 0.05, w, '#6b4630', { y, rz: Math.PI / 2, n: 4, abierto: true }); m.tubo([[-w * 0.46, y - 0.12, 0.07], [0, y - 0.26, 0.1], [w * 0.46, y - 0.12, 0.07]], (t) => r * (0.55 + 0.45 * Math.sin(Math.PI * t)), ['#d8c9b0', '#ffffff'], { n: 5, tramos: 6, tapas: false }); }
+  for (const [y, w, r] of [[3.9, 1.9, 0.24], [2.6, 2.6, 0.33]]) { m.cil(0.05, 0.05, w, '#6b4630', { y, rz: Math.PI / 2, n: 4, abierto: true }); m.tubo([[-w * 0.46, y - 0.12, 0.07], [0, y - 0.26, 0.1], [w * 0.46, y - 0.12, 0.07]], (t) => r * (0.55 + 0.45 * Math.sin(Math.PI * t)), ['#d8c9b0', '#ffffff'], { n: 4, tramos: 4, tapas: false }); }
   for (const l of [-1, 1]) m.tubo([[l * 0.62, -0.1, 0.2], [0, 4.4, 0]], 0.02, '#d9c79c', { n: 3, tramos: 1, tapas: false });
   m.pon(new T.OctahedronGeometry(0.62, 0), ['#a8d8dc', '#ffffff'], { y: -0.05, sy: 0.5, ry: 0.6 }); return m.geometria(); }\nfunction pinoDeSiempre(n = 9) {`],
       ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 0.12, 0.60 + az() * 0.22).getStyle()', "['#ffffff', '#ffe9c4', '#f3c06a', '#e98268', '#fff4dc'][Math.floor(az() * 5)]"], ['C.setHSL(0.41 + az() * 0.05, 0.24, 0.50 + az() * 0.22).getStyle()', "['#ffffff', '#ffe9c4', '#f3c06a', '#e98268', '#fff4dc'][Math.floor(az() * 5)]"],
@@ -120,7 +121,7 @@ ${FIN}`;
   const MASTIL = `function mastil() { const m = new Modelo();
   m.cil(0.085, 0.15, 5.2, '#7c5334', { y: 2.4, n: 5, abierto: true }).pon(new T.OctahedronGeometry(0.16, 0), '#e6b04a', { y: 5.05 });
   for (const l of [1, -1]) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(l > 0 ? [0, 4.95, 0, 0, 4.3, 0, 1.25, 4.6, 0.1] : [0, 4.95, 0, 1.25, 4.6, 0.1, 0, 4.3, 0], 3)); g.computeVertexNormals(); m.pon(g, '#e2543c'); }
-  for (const [y, w, r] of [[3.9, 1.9, 0.24], [2.6, 2.6, 0.33]]) { m.cil(0.05, 0.05, w, '#6b4630', { y, rz: Math.PI / 2, n: 4, abierto: true }); m.tubo([[-w * 0.46, y - 0.12, 0.07], [0, y - 0.26, 0.1], [w * 0.46, y - 0.12, 0.07]], (t) => r * (0.55 + 0.45 * Math.sin(Math.PI * t)), ['#d8c9b0', '#ffffff'], { n: 5, tramos: 6, tapas: false }); }
+  for (const [y, w, r] of [[3.9, 1.9, 0.24], [2.6, 2.6, 0.33]]) { m.cil(0.05, 0.05, w, '#6b4630', { y, rz: Math.PI / 2, n: 4, abierto: true }); m.tubo([[-w * 0.46, y - 0.12, 0.07], [0, y - 0.26, 0.1], [w * 0.46, y - 0.12, 0.07]], (t) => r * (0.55 + 0.45 * Math.sin(Math.PI * t)), ['#d8c9b0', '#ffffff'], { n: 4, tramos: 4, tapas: false }); }
   for (const l of [-1, 1]) m.tubo([[l * 0.62, -0.1, 0.2], [0, 4.4, 0]], 0.02, '#d9c79c', { n: 3, tramos: 1, tapas: false });
   m.pon(new T.OctahedronGeometry(0.62, 0), ['#a8d8dc', '#ffffff'], { y: -0.05, sy: 0.5, ry: 0.6 }); return m.geometria(); }`;
   const BOYA = `const m = new Modelo(); m.m.makeRotationZ(-0.26);
@@ -159,9 +160,9 @@ ${FIN}`;
   mas('m-ola-c', { 'escuela.js': [["CAL = '#fdf3dd', AZUL = '#3f86c6', AZULO = '#2c649e'", "CAL = '#dba23a', AZUL = '#2c7f7a', AZULO = '#1f5f5c'"], ['.caja(W + 0.08, 0.95, D + 0.08, AZUL, { y: 0.47 })', `.caja(W + 0.08, 0.95, D + 0.08, '${BREA}', { y: 0.47 })`], ["'#1f5f8f'", "'#22384f'"],
     ['{ y: 0.3, z: FRENTE, r: 0.03 });', `{ y: 0.3, z: FRENTE, r: 0.03 });\n    for (let i = 0; i < 7; i++) m.caja(W + 0.05, 0.04, D + 0.05, '#a5741f', { y: 1.3 + i * 0.36 }); for (const a of [-1, 1]) for (const b of [-1, 1]) m.caja(0.28, H - 0.95, 0.28, '${ESQ}', { x: (a * (W - 0.1)) / 2, y: 0.95 + (H - 0.95) / 2, z: (b * (D - 0.1)) / 2 });`]] });
   mas('m-ola-c', { 'pueblo.js': [...V['m-ola-a']['pueblo.js'].slice(deCasa), ["['#5e8f86', '#d9efe6']", "['#a8512a', '#eda03f']", true].slice(0, 2), (t) => t.replaceAll("['#5e8f86', '#d9efe6']", "['#a8512a', '#eda03f']"),
-    // Los dos árboles de la plaza crecen en medios toneles con tierra: debajo hay tablas y mar.
-    ['  const deEscuela = escuela(', "  for (const [x, z, r] of [CEIBA_, [-15.4, 95.6, 1.5]]) { const y = Math.max(PISO - 0.05, altura(x, z)) + 0.02; m.cil(r, r * 0.92, 0.9, '#8a5a38', { x, y: y + 0.4, z, n: 18 }).cil(r + 0.05, r + 0.03, 0.14, '#e6b04a', { x, y: y + 0.68, z, n: 18 }).cil(r * 0.98, r * 0.95, 0.12, '#e6b04a', { x, y: y + 0.22, z, n: 18 }).cil(r * 0.92, r * 0.92, 0.08, '#4a3524', { x, y: y + 0.84, z, n: 18 }); }\n  const deEscuela = escuela("],
-    (t) => { const q = t.match(/ceiba\(m, h, (-?[\d.]+), (-?[\d.]+)\)/); if (!q) throw new Error('no encuentro la ceiba de la plaza'); return t.replace('[CEIBA_,', `[[${q[1]}, ${q[2]}, 2.5],`); }, deTabla],
+    // El árbol grande de la plaza crece en medio tonel con tierra: debajo hay tablas y mar. (El redondo pasó a la orilla: ola-fiestas.mjs.)
+    ['  const deEscuela = escuela(', "  for (const [x, z, r] of [CEIBA_]) { const y = Math.max(PISO - 0.05, altura(x, z)) + 0.02; m.cil(r, r * 0.92, 0.9, '#8a5a38', { x, y: y + 0.4, z, n: 18 }).cil(r + 0.05, r + 0.03, 0.14, '#e6b04a', { x, y: y + 0.68, z, n: 18 }).cil(r * 0.98, r * 0.95, 0.12, '#e6b04a', { x, y: y + 0.22, z, n: 18 }).cil(r * 0.92, r * 0.92, 0.08, '#4a3524', { x, y: y + 0.84, z, n: 18 }); }\n  const deEscuela = escuela("],
+    (t) => { const q = t.match(/ceiba\(m, h, (-?[\d.]+), (-?[\d.]+)\)/); if (!q) throw new Error('no encuentro la ceiba de la plaza'); return t.replace('[CEIBA_]', `[[${q[1]}, ${q[2]}, 2.5]]`); }, deTabla],
   // El oficio de cada quien, junto a los de los vecinos. Las que llevan algo con las dos patitas no mueven los brazos al respirar.
   'gestos.js': [['  const OFICIO = {\n', `  const OFICIO = {\n${lee('ola-oficios')}`], ["['panadera', 'maestra', 'musico'].includes(quien), bajo", "['panadera', 'maestra', 'musico', 'velera', 'hielera'].includes(quien), bajo"]],
   // Sus animales: la gallina y el gallo son aquí frailecillos; los zanates y los pericos, gaviotas; el garrobo y el cusuco, la foca; la rana, su cría, que sale de un hoyo del hielo; el venado y los suyos, renos;
@@ -190,6 +191,7 @@ ${FIN}`;
   'prado.js': [...V['m-ola-b']['prado.js'].slice(-2), ['/** El monte y las matas de un encuadre', `${lee('ola-escondite')}\n/** El monte y las matas de un encuadre`], ['matorral(m, q, 3 + i)', 'esconditeDeBote(m, q, 3 + i)']], 'anden.js': V['m-ola-a']['anden.js'].slice(-2),
   'playa.js': [["A = tinta('#2f7d4a'), B = tinta('#8cc455')", "A = tinta('#6faeb2'), B = tinta('#eefaf7')"], ["'#9fb35a'", "'#d5eeee'"]] });
   mundoDeOla(mas, { lee, pares, cambia, V });
+  if (!process.env.FIESTAS_DE_HOY) mas('m-ola-c', FIESTAS_OLA({ cambia, lee })); // las seis fiestas: ver ola-fiestas.mjs
   for (const n of ['m-ola-a', 'm-ola-b', 'm-ola-c']) { const { 'pueblo.js': _teja, ...ligera } = SOMBRA_LIGERA; mas(n, ligera); }
   // «Tú», vestido del puerto (montes/tu-ola.js), con lo común de docs/pulido-visual/tu-por-mapa.
   V['m-ola-c'] = conTuDe(V['m-ola-c'], { id: 'ola', Nombre: 'Ola', texto: lee('tu-ola') });

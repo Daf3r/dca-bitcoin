@@ -1,6 +1,6 @@
 // Las fiestas de la ceiba (montes/ceiba-fiestas.js), cosidas en navidad.js. Las piezas menudas son las de las islas; lo grande es de aquí.
 /** De un archivo de piezas, solo las que se piden: cada una va del principio de su renglón al de la siguiente. */
-const trae = (t, nombres) => { const L = t.split('\n'), R = []; for (const n of nombres) { const i = L.findIndex((l) => new RegExp(`^(const|function) ${n}\\b`).test(l)); if (i < 0) throw new Error(`No está la pieza ${n}`); let j = i + 1; while (j < L.length && !/^(const|function|\/\/|\/\*\*|let|export)/.test(L[j])) j++; R.push(...L.slice(i, j)); } return R.join('\n'); };
+export const trae = (t, nombres) => { const L = t.split('\n'), R = []; for (const n of nombres) { const i = L.findIndex((l) => new RegExp(`^(const|function) ${n}\\b`).test(l)); if (i < 0) throw new Error(`No está la pieza ${n}`); let j = i + 1; while (j < L.length && !/^(const|function|\/\/|\/\*\*|let|export)/.test(L[j])) j++; R.push(...L.slice(i, j)); } return R.join('\n'); };
 /** El árbol redondo de la plaza le tapaba el de Navidad: pasa al otro lado de la curva, con sus pericos. */
 const ARBOL_EN = [2.8, 97.6];
 /** Dónde hay algodón en la copa: por manchones, en lo que mira al cielo. La usan el dibujo de los cojines y el de las hojas, que ahí se recogen: con hojas blancas de punta, de día parecía hielo. */

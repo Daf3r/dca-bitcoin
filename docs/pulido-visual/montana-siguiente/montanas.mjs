@@ -112,7 +112,7 @@ const piezas = (cuales, { cama, piedra, bandera }, retoca = (q) => q) => (t) => 
   t = entre(t, '  // El mirador del otro lado del río', '  const malla = new T.Mesh(m.geometria(), mate()), vidrio', '');
   t = enLaMalla({ cama, piedra })(t);
   // Las terrazas de los refugios, de la piedra del valle y más ceñidas.
-  t = t.replaceAll("'#b9b7a4'", `'${piedra.losa[1]}'`).replaceAll("'#9aa6a8' : '#84959c'", `'${piedra.muro[1]}' : '${piedra.muro[3]}'`);
+  t = t.replaceAll("'#b9b7a4'", `'${piedra.losa[1]}'`).replaceAll("'#9aa6a8' : '#84959c'", `'${piedra.muro[1]}' : '${piedra.muro[3] ?? piedra.muro[0]}'`);
   t = cambia(t, 'repisa(t, 5, 3.3);', 'repisa(t, 3.7, 2.7);');
   if (bandera) t = cambia(t, 'b.push([t.x + 2.7, t.y, t.z - 0.9, 8.8,', `b.push([t.x + ${bandera[0]}, t.y, t.z + ${bandera[1]}, ${bandera[2]},`);
   t = cambia(t, "function puente(m, a, b) {", "export function puente(m, a, b) {");
