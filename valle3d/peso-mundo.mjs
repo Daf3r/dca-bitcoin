@@ -31,7 +31,7 @@ const DIAS = {
 };
 if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'agosto, pueblo lleno', 'las doce uvas, pueblo lleno', 'una meta, pueblo lleno'].includes(k)) delete DIAS[k];
 // (720) RATOS=comereal,sobremesa node peso-mundo.mjs reino: además, esos ratos de los diez, con su hora; los tres hermanos llegan en los suyos.
-for (const k of process.env.RATOS?.split(',') ?? []) DIAS[k] = { hora: /comal|velada|villancico|real$/.test(k) && !/^(domingo|come|siesta)real$/.test(k) ? 'noche' : 'dia', dia: { hoy: '2027-06-10', turno: k, pueblo: lleno, hora: { comereal: 12.75, sobremesa: 13.95 }[k] ?? 10 } };
+for (const k of process.env.RATOS?.split(',') ?? []) DIAS[k] = { hora: /comal|velada|villancico|cenareal|misareal|docereal/.test(k) ? 'noche' : 'dia', dia: { hoy: '2027-01-07', turno: k, pueblo: lleno, hora: { comereal: 12.75, sobremesa: 13.95 }[k] ?? 10, hermanos: { f: '2027-01-07', ratos: [['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75]], circo: false, portal: false } } };
 if (process.env.DIA) for (const k of Object.keys(DIAS)) if (!process.env.DIA.split(',').some((q) => k.includes(q))) delete DIAS[k];
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
@@ -79,7 +79,7 @@ window.vivo = async (an, al, ligero, op, hilo) => {
   // Las llamadas y los triángulos los cuenta Three: sin tarjeta gráfica, pintar cada cuadro solo haría esperar.
   for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
   const c = document.createElement('canvas'), n = []; let t = 6; document.body.replaceChildren(c); c.style.cssText = 'width:' + an + 'px;height:' + al + 'px';
-  const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, doce: () => 39600 + t, hilo: () => new Worker(URL.createObjectURL(new Blob([hilo], { type: 'text/javascript' })), { type: 'module' }), ...op });
+  const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, doce: () => (op.dia?.hora ?? 11) * 3600 + t, hilo: () => new Worker(URL.createObjectURL(new Blob([hilo], { type: 'text/javascript' })), { type: 'module' }), ...op });
   const da = (k, mesa, f) => { for (let i = 0; i < k; i++) { t += 0.1; v.cuadro({ t, dt: 0.1, mesa }); f?.(); } };
   const mide = async (mesa) => {
     n.length = 0;
