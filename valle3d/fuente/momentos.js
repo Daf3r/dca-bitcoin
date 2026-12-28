@@ -343,7 +343,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const vieja = ahora ?? { guion: { estan: {} }, cosas: [], manos: [], nace: t }, chispas = [...brasas], nueva = arma(k), suyas = brasas.splice(0, brasas.length, ...chispas), prisa = k === 'meta' && !suman, papeles = new Map(), siguen = [];
     for (const o of [...nueva.cosas, ...nueva.manos]) if (!vieja.cosas.includes(o) && !vieja.manos.includes(o)) { if (o.userData.sitio) crece(o, 1); o.visible = false; } // aún no se ve, pero ya se sabe lo que ocupa
     yield;
-    const turnos = fino?.turnos(vieja.k, k, enNavidad) ?? {}, suyo = nueva.guion.estan;
+    // (787) El cartero deja pasar primero al globero al terminar la regata.
+    const regata = vieja.k === 'barquitos' && k === 'pizza';
+    const turnos = fino?.turnos(vieja.k, k, enNavidad) ?? (regata ? { salen: { cartero: 1 } } : {}), suyo = nueva.guion.estan;
     for (const [q, w] of Object.entries(turnos.ancho ?? {})) if (suyo[q]) { suyo[q] = [...suyo[q]]; suyo[q][4] = { ...suyo[q][4], ancho: w }; }
     // (778) Primero se reúnen. Mientras se trazan las llegadas, el destino es
     // la postura de partida y no un punto a mitad del salto o la carrera.
@@ -386,7 +388,12 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     // Los de más cerca eligen primero; los demás se acomodan a ellos.
     const lejos = (v) => (v.de && v.hacia ? Math.hypot(v.de[0] - v.hacia[0], v.de[1] - v.hacia[1]) : 30), hechos = rondan.map((v) => ({ ...v, siempre: true, pasos: Array.from({ length: 96 }, (_, m) => pasoDe(v, t + m / 4)) }));
     // Al llevar los globos la mano queda justo a la altura de los oseznos.
-    const distancia = (a, b) => aire(a, b) + (tranquilo && ((a.quien === 'globero' && b.alto < 3) || (b.quien === 'globero' && a.alto < 3)) ? 0.48 : 0);
+    // (787) El paso de la fogata se estrecha al doblar. En diciembre el globero
+    // lleva la mano a la altura de la cara del osezno al salir del cumpleaños.
+    const posada = vieja.k === 'posada' && k === 'fogata', cumple = enNavidad && vieja.k === 'cumple' && k === 'aniversario';
+    const juntoAlChico = posada ? 'osezna' : cumple ? 'globero' : '';
+    const margen = (a, b) => juntoAlChico && ((a === 'osezno' && b === juntoAlChico) || (b === 'osezno' && a === juntoAlChico)) ? 0.25 : 0;
+    const distancia = (a, b) => aire(a, b) + margen(a.quien, b.quien) + (tranquilo && ((a.quien === 'globero' && b.alto < 3) || (b.quien === 'globero' && a.alto < 3)) ? 0.48 : 0);
     const junto = (s, p, yo) => [p[0], p[1], distancia(s, yo) + (nueva.guion.estan[s.quien]?.[4]?.ancho ?? 0) + losDos(s, yo)];
     /** Con quién se toparía `w` por ese camino: se mira cada cuarto de segundo. `con`, con quién más. */
     const choca = (w) => {
