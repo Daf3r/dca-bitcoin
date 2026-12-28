@@ -1,7 +1,7 @@
 import { archivo } from './arte-archivo.js';
 import { $, S, api } from './estado.js';
 import { avisar } from './avisar.js';
-import { entero, walletNetoDe } from './lib.js';
+import { entero, trasladosEfectivos, walletNetoDe } from './lib.js';
 import { pintar } from './pintar.js';
 
 // «Tus wallets» (idea 156, solo admin, dentro de «Tus datos»): las wallets además de la principal, con lo que tiene cada una y un botón para
@@ -10,6 +10,8 @@ import { pintar } from './pintar.js';
 let editando = null; // el id de la wallet cuyo nombre se está editando
 export function pintarWallets() {
   const activas = S.wallets.filter((w) => !w.archivada);
+  // Igual que en Movimientos, también cuentan las compras y ventas directas en cada wallet.
+  const efectivos = S.cargado && !S.errorCarga && S.lecturaIntegra ? trasladosEfectivos(S.traslados, S.compras) : null;
   const ul = $('dd-wallets-lista');
   ul.replaceChildren(...activas.map((w) => {
     const li = document.createElement('li');
@@ -42,17 +44,18 @@ export function pintarWallets() {
       queueMicrotask(() => { campo.focus(); campo.select(); });
       return li;
     }
-    const sats = Math.max(0, walletNetoDe(S.traslados, w.id));
+    const sats = efectivos ? Math.max(0, walletNetoDe(efectivos, w.id)) : null;
     const cuerpo = document.createElement('span');
     const nombre = document.createElement('b');
     nombre.textContent = w.nombre; // siempre como texto
     const det = document.createElement('small');
-    det.textContent = sats ? `Tiene ${entero(sats)} sats. Para archivarla, anota un traslado al exchange o a otra wallet.` : 'Vacía: se puede archivar.';
+    det.textContent = sats === null ? 'Falta comprobar el saldo. Vuelve a Tus datos cuando se actualice el libro.'
+      : sats ? `Tiene ${entero(sats)} sats. Para archivarla, anota un traslado al exchange o a otra wallet.` : 'Vacía: se puede archivar.';
     cuerpo.append(nombre, document.createElement('br'), det);
     const ren = Object.assign(document.createElement('button'), { type: 'button', className: 'ses-cerrar', textContent: 'Renombrar' });
     ren.setAttribute('aria-label', `Cambiar el nombre de la wallet ${w.nombre}`);
     ren.addEventListener('click', () => { editando = w.id; pintarWallets(); });
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ses-cerrar', textContent: 'Archivar', disabled: sats > 0 });
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ses-cerrar', textContent: 'Archivar', disabled: sats !== 0 });
     b.setAttribute('aria-label', `Archivar la wallet ${w.nombre}`);
     b.addEventListener('click', async () => {
       b.disabled = true;

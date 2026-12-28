@@ -121,6 +121,63 @@ async function teleLector({ p }) {
   await tocarAjuste(p, '#dc-tv');
   await mando(p, true);
 }
+async function carteras({ p, foto }) {
+  const datos = async () => {
+    await p.click('#cuenta-btn');
+    await tocarAjuste(p, '#dc-datos-btn');
+    await p.waitForSelector('#dd-wallets');
+  };
+  const roja = 'Caja roja', azul = 'Caja azul';
+  await datos();
+  for (const nombre of [roja, azul]) {
+    await p.fill('#dd-wallet-nueva', nombre);
+    const alta = p.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith('/api/wallets'));
+    await p.click('#dd-wallet-crear');
+    assert.equal((await alta).status(), 201);
+  }
+  await p.click('#dc-cerrar');
+  for (const [tipo, cartera, sats] of [['compra', roja, 10000], ['traslado', azul, 5000], ['venta', azul, 5000]]) {
+    await p.click('#anotar');
+    await p.click('#h-tipo [data-tipo="' + tipo + '"]');
+    await p.fill('#h-sats', String(sats));
+    if (tipo !== 'traslado') await p.fill('#h-usd', String(sats / 1250));
+    await p.locator((tipo === 'traslado' ? '#h-a' : '#h-destino') + ' [role="radio"]').filter({ hasText: cartera }).click();
+    const alta = p.waitForResponse(r => r.request().method() === 'POST' && /\/api\/(traslados|compras)$/.test(r.url()));
+    await p.click('#guardar');
+    assert.equal((await alta).status(), 201);
+    await p.waitForSelector('#hoja', { state: 'hidden' });
+    for (let i = 0; i < 3; i++) await p.keyboard.press('Escape');
+  }
+  await p.click('[data-pestana="movimientos"]');
+  const donde = nombre => p.locator('#ubicacion .ub-extra').filter({ hasText: nombre }).locator('dd');
+  assert.match(await donde(roja).textContent(), /^10,000 sats/);
+  assert.match(await donde(azul).textContent(), /^0 sats/);
+  await datos();
+  const fila = nombre => p.locator('#dd-wallets-lista li').filter({ hasText: nombre });
+  const archivar = nombre => fila(nombre).getByRole('button', { name: 'Archivar la wallet ' + nombre });
+  assert.match(await fila(roja).textContent(), /Tiene 10,000 sats/);
+  assert.match(await fila(azul).textContent(), /Vacía/);
+  assert.ok(await archivar(roja).isDisabled());
+  assert.ok(await archivar(azul).isEnabled());
+  await fila(azul).scrollIntoViewIfNeeded();
+  await foto('saldos-wallets');
+  const archivo = p.waitForResponse(r => r.request().method() === 'DELETE' && r.url().includes('/api/wallets/'));
+  await archivar(azul).click();
+  assert.equal((await archivo).status(), 204);
+  await fila(azul).waitFor({ state: 'detached' });
+  assert.ok(await archivar(roja).isDisabled());
+  await p.route('**/api/traslados', r => r.fulfill({ status: 503, json: { error: 'Sin traslados de prueba' } }));
+  await p.reload({ waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => document.querySelector('#m-yo') && document.querySelector('#sk-cards').hidden);
+  await datos();
+  assert.match(await fila(roja).textContent(), /Falta comprobar el saldo/);
+  assert.ok(await archivar(roja).isDisabled());
+}
+async function comprobarCarteras() {
+  const hoy = await servidor('hoy');
+  try { await ensayo(tele, carteras, '/?motor=svg', hoy); }
+  finally { hoy.parar(); }
+}
 const tele = { width: 1440, height: 900 };
 try {
   await ensayo({ lector: true, efectos: 'esenciales' }, cambios, '/');
@@ -128,5 +185,7 @@ try {
   await ensayo({ lector: true }, titulos);
   await ensayo(tele, teleAutor, '/?mundo=reino#tv');
   await ensayo({ ...tele, lector: true }, teleLector, '/?mundo=remiendo#tv');
+  await comprobarCarteras();
+  console.log('OK 770 · Las wallets y Movimientos coinciden al archivar.');
   console.log('OK 770 · Cubierta y mapa, títulos entre pestañas y atajos de la tele.');
 } finally { await b.close(); anio.parar(); }
