@@ -40,7 +40,7 @@ Al salir del correo, los cinco usan el mismo paso entre la tienda y la ceiba. Ta
 
 Las entradas de la calle y del callejón comparten ahora la curva de la panadería. La fila dobla por el lado del quiosco al llegar al farol y la cuerda va sujeta al remate de metal. Los farolitos de septiembre cuelgan de ese mismo tendido.
 
-El tronco nace 1,45 m más cerca de la iglesia y se inclina al subir hasta alcanzar su copa. La base queda girada para que la calle pase entre dos contrafuertes. Las ramas nacen a la altura del nuevo eje. La que mira a la plaza se arquea al principio y conserva los dos puntos del extremo donde se posa el tecolote. El plano que usan los vecinos a pie conoce también el nuevo sitio de la raíz.
+Al llegar a la horqueta, el degradado de la corteza alcanza el tono de las ramas. El tronco nace 1,45 m más cerca de la iglesia y se inclina al subir hasta alcanzar su copa. La base queda girada para que la calle pase entre dos contrafuertes. Las ramas nacen a la altura del nuevo eje. La que mira a la plaza se arquea al principio y conserva los dos puntos del extremo donde se posa el tecolote. El plano que usan los vecinos a pie conoce también el nuevo sitio de la raíz.
 
 ## Comprobaciones
 
