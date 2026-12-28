@@ -43,7 +43,7 @@ function banquito(c) {
 
 /** Con la patita de ese lado: palmaditas en la banca para que suba, y el abrazo al que se le duerme encima. */
 const ARRULLA = { llama: { en: [47, 24, 8], dedos: [0.7, -0.35, 0.5], palma: [0, -1, 0.1], polo: [46, 34, -16] }, abraza: { en: [45, 40, 16], dedos: [0.75, 0.1, 0.6], palma: [-0.2, 0.2, -1], polo: [48, 40, -20] } };
-/** @param {{ pieza: any, lleva: any, de: any, reloj: (t: number) => number, hoy: () => any, sombra: () => any, meta: (cual: string) => any }} con `hoy().carta`, a qué hora pasa la última carta de una mano a otra (tres-plan.js); `sombra`, lo que hace el pueblo a esa hora cualquier otro día; `meta`, la fiesta de una meta */
+/** @param {{ pieza: any, lleva: any, de: any, reloj: (t: number) => number, hoy: () => any, sombra: () => any, meta: (cual: string, cocina?: any) => any }} con `hoy().carta`, a qué hora pasa la última carta de una mano a otra (tres-plan.js); `sombra`, lo que hace el pueblo a esa hora cualquier otro día; `meta`, la fiesta de una meta */
 export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO) {
   const seg = (t) => ((reloj(t) % 86400) + 86400) % 86400;
   /** El cartero, junto al buzón: reparte lo que le queda y, de vez en cuando, los saluda. A la hora de la última carta se la da al de la camisita y saca otra de su bolsón. */
@@ -129,8 +129,9 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
      * La fiesta de una meta (de 6 a 24 segundos) cuando ellos andan entre las casas: nadie desaparece. Si reparten, el cartero y la maestra la celebran con ellos, cada uno donde está, y los demás hacen la rueda. Si comen, la
      * mesa se queda y el pueblo llega a los lados: así se les ve la cara a los tres.
      */
-    meta(cual) {
-      const g = meta(cual), con = hoy().turno;
+    meta(cual, cocina) {
+      const g = meta(cual, cocina), con = hoy().turno;
+      if (cocina) return g;
       if (con === 'reparten') return { ...g, estan: { ...g.estan, cartero: [...enElBuzon.slice(0, 3), festeja(0.4, null, true), enElBuzon[4]], maestra: [...enSuPuerta.slice(0, 3), festeja(0.2, enSuPuerta[3], true), enSuPuerta[4]] } };
       // En la siesta cada quien se queda donde estaba, con lo suyo, y lo celebra ahí; los que dormían en su casa y la panadera llegan a los lados y al fondo.
       if (con === 'siestaTres') {

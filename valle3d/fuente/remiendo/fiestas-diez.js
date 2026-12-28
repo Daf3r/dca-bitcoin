@@ -23,8 +23,8 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   const con = (k, mas) => {
     const antes = GUION[k];
     if (!antes) return;
-    F[k] = (dato) => {
-      const g = antes(dato), m = mas(g, dia(), dato);
+    F[k] = (dato, cocina) => {
+      const g = antes(dato, cocina), m = mas(g, dia(), dato);
       if (!m) return g;
       const une = (n) => (m[n] ? (...a) => { g[n]?.(...a); m[n](...a); } : g[n]), junta = (n) => () => [...(g[n]?.() ?? []), ...(m[n]?.() ?? [])];
       const van = { ...g.estan, ...m.estan };

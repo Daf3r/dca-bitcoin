@@ -225,16 +225,18 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
 
     // ─────────────────────────────── La meta ───────────────────────────────
     // Anuncio con campana, rueda alrededor de la música, brazos arriba con cohetes y papelillos, y chocolate.
-    meta: (cual) => {
+    meta: (cual, cocina) => {
       meta = cual || 'principal';
       fuerza ??= { value: 0 };
       let u = 0;
       const grande = (DURA[meta] ?? 12) > 6;
       return {
+        // (789) Ya hay una olla servida. La campana, los cohetes y los papelillos acompañan la cena.
+        ...(cocina && { cocina, remata: cocina.remata, guarda: cocina.guarda, aparta: cocina.aparta }),
         luz: [-34, 5, 104, 13], campana: () => (u < 5 ? 1 : 0), cohetes: () => (grande ? fases(u)[2] : 0),
-        estan: { ...Object.fromEntries(CORRO.map((q) => [q, [FILAS[q][0], FILAS[q][1], FILAS[q][2], festeja(q)]])), musico: [...DEL_MUSICO, tocaEnMedio], pescador: [-22.8, 103.6, -0.4, (t) => ({ manos: redobla(t), mece: 0.5 * sin(t * 2.7), propio: true })] },
-        saca: () => [adorna('meta'), pieza('papelillos', () => papelillos(fuerza), 0, 0, 0), pieza('voladores', () => voladores(7), 0, 0, 0), conTambor('pescador')],
-        lleva: () => copas('abuela', 'panadera', 'cartero', 'maestra', 'globero'),
+        estan: cocina?.estan ?? { ...Object.fromEntries(CORRO.map((q) => [q, [FILAS[q][0], FILAS[q][1], FILAS[q][2], festeja(q)]])), musico: [...DEL_MUSICO, tocaEnMedio], pescador: [-22.8, 103.6, -0.4, (t) => ({ manos: redobla(t), mece: 0.5 * sin(t * 2.7), propio: true })] },
+        saca: () => [adorna('meta'), pieza('papelillos', () => papelillos(fuerza), 0, 0, 0), pieza('voladores', () => voladores(7), 0, 0, 0), ...(cocina ? cocina.saca() : [conTambor('pescador')])],
+        lleva: cocina?.lleva ?? (() => copas('abuela', 'panadera', 'cartero', 'maestra', 'globero')),
         mueve(t) {
           u = t;
           const [sale, , arriba, tibio] = fases(t), v = cosas.get('voladores'), n = grande ? (DURA[meta] === 24 ? 7 : 3) : 1, desde = grande ? (DURA[meta] === 24 ? 5 : 2.5) : 1.5, dura = grande ? 15 : 4.5;
@@ -243,7 +245,8 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
             const k = i < n ? (t - desde - i * 0.9) / dura : -1, w = tope(k);
             v.userData.sube(i, ...SUBEN(i, w, t), k > 0 ? paso(0, 0.06, w) * (1 - paso(0.86, 1, w)) : 0);
           }
-          // Las tazas aparecen con el chocolate.
+          // Las tazas aparecen con el chocolate, nunca sobre un tazón de sopa.
+          if (cocina) return;
           for (const q of ['abuela', 'panadera', 'cartero', 'maestra', 'globero']) lleva(q, 'copa', 1, EN_MANO.copa, V.vaso).visible = tibio > 0.3;
         },
       };

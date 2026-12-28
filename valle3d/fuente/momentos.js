@@ -261,7 +261,13 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   function arma(k) {
     brasas.length = 0;
     for (const [q, op] of (k && INVITA[k]) || []) invita(q, op);
-    const guion = k ? GUION[k](dato) : { estan: {} }, todo = [...new Set([...(guion.saca?.() ?? []), ...decorado(k, pieza), ...(guion.lleva?.() ?? [])])];
+    // (789) Con una meta entre cucharadas se conserva el turno entero, incluso si llega otra meta a continuación.
+    const antes = ahora?.k === 'cocina' ? ahora.guion : ahora?.guion.cocina;
+    const cocina = antes && antes.dia === hoy().hoy ? antes : null;
+    const guion = k === 'meta' && cocina ? GUION.meta(dato, cocina)
+      : k === 'cocina' && cocina && cocina.servicio === dato ? cocina
+      : k ? GUION[k](dato) : { estan: {} };
+    const todo = [...new Set([...(guion.saca?.() ?? []), ...decorado(k, pieza), ...(guion.lleva?.() ?? [])])];
     return { k, guion, nace: null, cosas: todo.filter((o) => !dueno(o)), manos: todo.filter(dueno) };
   }
   /** (655, 657) Mientras está el portal, el de los globos se pone del otro lado del camino, a la derecha del árbol: en su sitio de siempre lo tapaba el techo de palma y, a la
@@ -353,7 +359,11 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const tranquilo = !prisa && (alJuntarse || vieja.guion.alJuntarse);
     nueva.nace = foto ? 0 : suman ? vieja.nace : alJuntarse ? Infinity : t;
     /** (669) Si a la misma escena llega gente nueva, los que estaban siguen con lo suyo, en el mismo segundo; solo se mueve quien cambia de sitio. */
-    const sigueIgual = (q) => { const e = vieja.guion.estan[q], n = nueva.guion.estan[q]; return suman && (e && n ? [0, 1, 2].every((i) => e[i] === n[i]) : !e && !n && !nueva.guion.fuera?.includes(q)); };
+    const sigueIgual = (q) => {
+      const e = vieja.guion.estan[q], n = nueva.guion.estan[q];
+      if (e && e === n && (vieja.guion.cocina || nueva.guion.cocina)) return true; // siguen con su mismo tazón
+      return suman && (e && n ? [0, 1, 2].every((i) => e[i] === n[i]) : !e && !n && !nueva.guion.fuera?.includes(q));
+    };
     const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || (!suman && SUELTAS.test(nombreDe(o)))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean);
     // (666) Donde se posa o despega quien vuela no pasa nadie.
     for (const s of gente.todos) for (const e of [vieja, nueva]) if (e.guion.estan[s.quien]?.[4]?.aire?.pisa) { const [x, z] = (enNavidad && e.guion.aparta?.[s.quien]) || e.guion.estan[s.quien]; pisan.push([x, z, 1.5]); }

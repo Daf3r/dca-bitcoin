@@ -403,7 +403,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     ronda: () => { const o = foquitosDeConcha(); de.ronda.caracol.concha.add(o); return o; },
   };
   const abriga = (quienes) => { const si = conPortal(); for (const q of quienes) if (PONEN[q] && de[q]) { if (si && !abrigos.has(q)) abrigos.set(q, PONEN[q]()); const o = abrigos.get(q); if (o) o.visible = si; } };
-  const conAbrigo = (hace) => (dato) => { const g = hace(dato), suyo = g.lleva; abrePuerta(conPortal()); return Object.assign(g, { lleva: () => { abriga(Object.keys(g.estan)); return suyo?.call(g) ?? []; } }); };
+  const conAbrigo = (hace) => (...args) => { const g = hace(...args), suyo = g.lleva; abrePuerta(conPortal()); return Object.assign(g, { lleva: () => { abriga(Object.keys(g.estan)); return suyo?.call(g) ?? []; } }); };
   // La fiesta de una meta parte del rato que se esté viendo (fiesta-reino.js).
   const laFiesta = fiesta({ GUION, G: { ...G }, cosas, de, enRonda, rondando, hoy });
   for (const [k, hace] of Object.entries(G)) G[k] = laFiesta.apunta(k, conAbrigo(hace));
