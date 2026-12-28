@@ -331,6 +331,10 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   prepararFicha(c, tipo);
   abrirCambia();
   if (hoja.hidden) { // si todavía se estaba yendo, vuelve desde donde va
+    // #principal[inert] es la pantalla de carga. Deja quieto su contenido sin ocultar el libro de fondo.
+    for (const el of document.querySelectorAll('body > :is(a,nav,button,section), #principal > *, #aviso-btn')) {
+      if (el instanceof HTMLElement && !el.inert) { el.inert = true; detras.push(el); }
+    }
     hoja.hidden = false;
     if (!desdeAbajo.matches) hoja.style.setProperty('--h-de', desdeElToque(hoja.querySelector('.hoja-panel')));
   }
@@ -457,6 +461,7 @@ function sugerirEtiquetas() {
 }
 const desdeAbajo = matchMedia('(max-width: 699px)');
 const panel = /** @type {HTMLElement} */ (hoja.querySelector('.hoja-panel')), fondo = /** @type {HTMLElement} */ (hoja.querySelector('.hoja-fondo'));
+const detras = [], pie = hoja.querySelector('.hoja-bot');
 function cerrarHoja() {
   dejarConsulta();
   reintento = null;
@@ -467,6 +472,7 @@ function cerrarHoja() {
   // Dura lo que su transición (styles.css): antes se borraba a medio camino.
   cierre = setTimeout(() => {
     hoja.hidden = true;
+    for (const el of detras.splice(0)) el.inert = false;
     hoja.style.removeProperty('--kb');
     for (const e of [panel, fondo]) for (const k of ['transform', 'transition', 'opacity']) e.style.removeProperty(k);
     H.origen?.focus?.({ preventScroll: true });
@@ -475,9 +481,29 @@ function cerrarHoja() {
 // En iPhone el teclado tapa lo de abajo sin cambiar el viewport de maquetación: se sube la hoja la altura del teclado.
 function ajustarTeclado() {
   const vv = window.visualViewport;
-  if (!vv || hoja.hidden) return;
-  hoja.style.setProperty('--kb', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
+  if (hoja.hidden) return;
+  if (vv) hoja.style.setProperty('--kb', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
+  mantenerCampo();
 }
+// Tras girar, el teclado o el pie pueden tapar el campo activo. Mover solo el panel y sin perder el punto de escritura.
+let ajuste = 0;
+function mantenerCampo() {
+  if (ajuste || !hoja.classList.contains('abierta')) return;
+  ajuste = requestAnimationFrame(() => {
+    ajuste = 0;
+    const e = document.activeElement;
+    if (cierre || !panel.contains(e) || pie.contains(e) || !e.getClientRects().length) return;
+    const vv = window.visualViewport, y = vv?.offsetTop || 0;
+    const p = panel.getBoundingClientRect(), r = e.getBoundingClientRect();
+    const arriba = Math.max(y, p.top) + 6, abajo = Math.min(y + (vv?.height || innerHeight), p.bottom, pie.getBoundingClientRect().top) - 6;
+    if (abajo <= arriba) return;
+    if (r.height > abajo - arriba) panel.scrollTop += (r.top + r.bottom - arriba - abajo) / 2;
+    else if (r.top < arriba) panel.scrollTop += r.top - arriba;
+    else if (r.bottom > abajo) panel.scrollTop += r.bottom - abajo;
+  });
+}
+panel.addEventListener('focusin', mantenerCampo);
+window.addEventListener('resize', ajustarTeclado);
 window.visualViewport?.addEventListener('resize', ajustarTeclado);
 window.visualViewport?.addEventListener('scroll', ajustarTeclado);
 
@@ -1574,9 +1600,23 @@ $('h-dia').addEventListener('click', (e) => {
   limpiarError();
   pintarHoja();
 });
+// La confirmación de Anular es otra ventana. Mientras esté encima recibe sus propias teclas.
+document.addEventListener('keydown', (e) => {
+  if (hoja.hidden || cierre || e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape') { e.preventDefault(); cerrarHoja(); }
+  if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
+  // Guardar y las secciones desplegables cambian los extremos de la vuelta.
+  const focos = [...panel.querySelectorAll('button,input,summary,a[href],[tabindex]')].filter(t =>
+    t.tabIndex >= 0 && !t.matches(':disabled') && !t.closest('[inert], details:not([open]) > :not(summary)') &&
+    t.getClientRects().length && getComputedStyle(t).visibility === 'visible');
+  const primero = focos[0], ultimo = focos.at(-1);
+  if (!panel.contains(document.activeElement) || document.activeElement === (e.shiftKey ? primero : ultimo)) {
+    e.preventDefault();
+    (e.shiftKey ? ultimo : primero)?.focus();
+  }
+});
 hoja.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') return cerrarHoja();
-  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'date' && e.target.type !== 'checkbox') { e.preventDefault(); $('guardar').click(); }
+  if (!e.isComposing && e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'date' && e.target.type !== 'checkbox') { e.preventDefault(); $('guardar').click(); }
 });
 $('anotar').addEventListener('click', () => abrirHoja());
 $('h-borrador-no').addEventListener('click', () => { borrarBorrador(); prepararFicha(null, H.tipo); $('h-sats').focus(); });

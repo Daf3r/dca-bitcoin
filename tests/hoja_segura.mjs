@@ -61,6 +61,7 @@ const mesa = { width: 1440, height: 900, efectos: 'ninguno' };
 async function comprobarLinea() {
   await ensayo('vacio', mesa, async ({ p, altas, foto }) => {
     await anotar(p);
+    await controles(p);
     await p.fill('#h-linea', '20000 sats');
     await p.waitForFunction(() => !document.getElementById('guardar').disabled);
     await errorEnLinea(p, '50000 satss', altas);
@@ -121,7 +122,108 @@ async function comprobarLinea() {
     await p.waitForFunction(() => ['7,000', '29,578'].every(n => document.getElementById('ubicacion').textContent.includes(n)));
   }, '/?mundo=reino');
 }
+// Una vuelta en cada sentido debe llegar a Cerrar. Guardar solo entra al tener algo que enviar.
+async function vuelta(p, tecla, habilitado) {
+  await p.focus('#h-sats');
+  const pasos = [];
+  do {
+    await p.keyboard.press(tecla);
+    const foco = await p.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      const e = document.activeElement, r = e.getBoundingClientRect();
+      return { id: e.id || e.localName, dentro: !!e.closest('#hoja'), visible: e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) };
+    });
+    assert.ok(foco.dentro && foco.visible, JSON.stringify({ tecla, pasos, foco }));
+    pasos.push(foco.id);
+  } while (pasos.at(-1) !== 'h-sats' && pasos.length < 40);
+  assert.equal(pasos.at(-1), 'h-sats', JSON.stringify({ tecla, pasos }));
+  assert.ok(pasos.includes('hoja-cerrar'));
+  assert.equal(pasos.includes('guardar'), habilitado);
+}
+async function controles(p) {
+  for (const habilitado of [false, true]) {
+    await p.fill('#h-sats', habilitado ? '15000' : '');
+    assert.equal(await p.isEnabled('#guardar'), habilitado);
+    for (const tecla of ['Shift+Tab', 'Tab']) await vuelta(p, tecla, habilitado);
+  }
+}
+async function pie({ p, altas, foto }) {
+  await p.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await anotar(p);
+  await p.fill('#h-sats', '15000');
+  await p.fill('#h-nota', 'Nota de prueba');
+  for (const contraste of ['alto', 'normal']) {
+    await p.evaluate(c => window.libroAcc.fijarContraste(c), contraste);
+    const cubierto = await p.evaluate(() => {
+      const pie = document.querySelector('.hoja-bot'), boton = document.getElementById('guardar');
+      const t = document.getElementById('h-av-t'), panel = document.querySelector('.hoja-panel');
+      const r = document.createRange();
+      r.setStart(t.firstChild, 0);
+      r.setEnd(t.firstChild, 12);
+      const centro = e => { const b = e.getBoundingClientRect(); return b.y + b.height / 2; };
+      panel.scrollTop += centro(r) - centro(boton);
+      return {
+        forzado: matchMedia('(forced-colors: active)').matches, fondo: getComputedStyle(pie).backgroundColor,
+        bajo: document.elementFromPoint(r.getBoundingClientRect().left + 28, centro(r)) === boton,
+      };
+    });
+    assert.ok(cubierto.forzado && cubierto.bajo, JSON.stringify(cubierto));
+    assert.match(cubierto.fondo, /^rgb\(/, 'El pie que cubre el texto tiene fondo opaco');
+    await foto('pie-forzado-' + contraste);
+    await p.locator('#h-av-t').evaluate(t => t.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const punto = await p.evaluate(() => {
+      const r = document.createRange();
+      r.setStart(document.getElementById('h-av-t').firstChild, 4);
+      r.setEnd(document.getElementById('h-av-t').firstChild, 12);
+      const b = r.getBoundingClientRect();
+      return [b.x + b.width / 2, b.y + b.height / 2];
+    });
+    await p.touchscreen.tap(...punto);
+    assert.ok(await p.isVisible('#h-avanzado[open]'));
+    await foto('detalles-forzado-' + contraste);
+    assert.equal(altas.length, 0);
+    await p.click('#h-av-t');
+  }
+  await controles(p);
+}
+async function giros({ p, foto }) {
+  await anotar(p);
+  for (const habilitado of [true, false]) {
+    await p.fill('#h-sats', habilitado ? '19000' : '');
+    await p.fill('#h-usd', '12,30');
+    await p.fill('#h-nota', 'Nota al girar');
+    for (const [width, height] of [[844, 390], [390, 844]]) {
+      await p.setViewportSize({ width, height });
+      await p.waitForFunction(() => {
+        const t = document.getElementById('h-nota'), r = t.getBoundingClientRect();
+        return document.activeElement === t && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === t;
+      });
+      assert.equal(await p.inputValue('#h-nota'), 'Nota al girar');
+      assert.equal(await p.isEnabled('#guardar'), habilitado);
+      await foto(`giro-${width}-${habilitado}`);
+    }
+  }
+  for (const [width, height] of [[390, 844], [844, 390]]) {
+    await p.setViewportSize({ width, height });
+    await controles(p);
+  }
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#hoja', { state: 'hidden' });
+  await p.click('[data-pestana="movimientos"]');
+  await p.locator('.fila[data-tipo="compra"]').first().click();
+  await p.click('#cp-editar');
+  await p.click('#h-borrar');
+  await p.waitForSelector('#d-borrar[open]');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#d-borrar', { state: 'hidden' });
+  assert.ok(await p.isVisible('#hoja.abierta'));
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#hoja', { state: 'hidden' });
+}
 try {
+  await ensayo('eco', { width: 320, height: 568, efectos: 'ninguno', tema: 'oscuro', config: { letra: 'muy-grande', contraste: 'alto' } }, pie, '/?mundo=remiendo');
+  await ensayo('anio', { efectos: 'ninguno' }, giros);
+  console.log('OK 770 · El teclado y la nota quedan dentro de Anotar. Guardar no transparenta los detalles.');
   frases();
   await comprobarLinea();
   console.log('OK 770 · La frase, las fechas, la nota y el sentido del traslado coinciden con el libro.');

@@ -13347,7 +13347,7 @@ html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { bo
   #hoja .h-rapidas .ico { display:none; }
 }
 #hoja .hoja-bot {
-  background:linear-gradient(var(--s1),var(--fondo));
+  background:var(--s1) linear-gradient(var(--s1),var(--fondo));
   border-color:var(--vidrio-medio);
 }
 #hoja #guardar:not([data-falta="1"],:disabled) { background:var(--amanecer); color:#2d1909; box-shadow:var(--metal); }
@@ -13369,6 +13369,9 @@ html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { bo
 @keyframes h-alba { from { opacity:.4; transform:translateY(5px); } }
 @keyframes h-elegida { from { scale:.97; } }
 @media (forced-colors:active) {
+  /* El sistema puede quitar los degradados. Ningún texto de detrás debe asomar bajo Guardar. */
+  #hoja .hoja-bot { background: Canvas; border-color: CanvasText; }
+  #hoja #guardar:not([data-falta="1"],:disabled), #hoja #guardar[data-falta="1"] { background: ButtonFace; border: 2px solid ButtonText; }
   #hoja .h-cordal::after { visibility:hidden; }
   #hoja :is(.h-tipo [aria-pressed=true],.h-ficha[aria-checked=true]) { outline:2px solid Highlight; outline-offset:-4px; }
 }
