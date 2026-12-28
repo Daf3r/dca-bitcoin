@@ -109,7 +109,7 @@ export function vida() {
       if (r > Math.PI) r -= 2 * Math.PI;
       s.obj.rotation.y = r * (1 - parado) + -0.12 * parado;
       // Se voltea dando pasitos, no como en una peana.
-      const pasitos = 4 * parado * (1 - parado) * Math.min(1, Math.abs(r + 0.12) / 1.4), andando = Math.max(u < anda ? Math.min(1, f * 14, (1 - f) * 14) : 0, 0.45 * pasitos), sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
+      const pasitos = 4 * parado * (1 - parado) * Math.min(1, Math.abs(r + 0.12) / 1.4), avance = Math.min(1, f * 14, (1 - f) * 14), andando = avance + (1 - avance) * 0.45 * pasitos, sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
       // Mira hacia donde sigue y se encoge un poco antes de salir; y al llegar, la cara se vuelve antes que el cuerpo.
       const n = u < 0.8 ? -u : ciclo - u, { gira } = antesDeIr(r + 0.12, n - 0.35), { prepara } = antesDeIr(0, n), llega = paso(anda - 0.55, anda - 0.15, u) * (1 - paso(anda + 0.1, anda + 0.6, u));
       return { gira: gira - Math.max(-0.7, Math.min(0.7, r + 0.12)) * llega, prepara, anda: andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
@@ -126,8 +126,8 @@ export function vida() {
     return hace;
   };
   const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4, sacude: true, para: 0.59 }));
-  pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.9, desde: 8.6, brinca: true, delante: 5.2 }));
-  pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.95, desde: 7.9 }));
+  pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 2.1, desde: 8.6, brinca: true, delante: 5.2 }));
+  pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 2.1, desde: 7.9 }));
 
   // De noche, «Tú» lleva su luz, en el hueso de lo que alumbra: la del casco, la del libro o la del hilo.
   if (luzTu) { const [h, p, ...c] = luzTu; yo.huesos[h].add(halos([p.map((x, i) => (i < 3 ? x : x * 0.076))], ...c)); }

@@ -889,6 +889,7 @@ function sombrero(m, { ala: a, copa, cinta, r1, alto, alza, punta = 0.8 }) {
 }
 function base(m, o, ropa) {
   m.sentado = Boolean(o.sentado);
+  m.pisada = o.patas ? null : o.bota ? 'bota' : 'pata';
   const alza = (f) => (o.sentado ? m.en({ y: -9 }, f) : f());
   if (o.patas) o.patas(m); else patas(m, o);
   alza(() => {
@@ -1073,7 +1074,7 @@ function molde(quien, prenda, ...tonos) {
   const c = new T.BufferGeometry();
   for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) c.setAttribute(k, g.attributes[k]);
   c.setIndex(fuera);
-  moldes.set(clave, [g, c, { brazos: m.brazos, orejas: m.orejas, sentado: m.sentado, demas: m.demas, regazo, piezas: m.piezas, mueve: m.mueve, holgura: m.holgura }]);
+  moldes.set(clave, [g, c, { brazos: m.brazos, orejas: m.orejas, sentado: m.sentado, pisada: m.pisada, demas: m.demas, regazo, piezas: m.piezas, mueve: m.mueve, holgura: m.holgura }]);
   return moldes.get(clave);
 }
 /** (517) Lo que ocupa un oso haga lo que haga, en sus medidas: con esto, a quien queda fuera del cuadro no se lo dibuja. */
