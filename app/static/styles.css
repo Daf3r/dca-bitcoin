@@ -16890,6 +16890,10 @@ html .dia-noticias #caida-txt::before { content: "Mercado. "; display: inline; w
 .dolar:not(:has(> :is(section, details):not([hidden]))), .prom[hidden], [data-cerrada], .puerta[hidden] { display: none !important; }
 #rep-anios, #aportes, #red { scroll-margin-top: 84px; }
 :is(#rep-anios, #aportes, #red):focus { outline: none; }
+:is(#t-anios, #t-aportes, #t-red):focus-visible,
+:is(#rep-anios, #aportes, #red):focus-visible :is(#t-anios, #t-aportes, #t-red) {
+  outline: 3px solid var(--naranja-txt); outline-offset: 3px; border-radius: 4px;
+}
 .g-panel { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* En el teléfono el gráfico va sin tarjeta: cada píxel de ancho es suyo. */
 @media (max-width: 479px) { .graf-r > .g-panel { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } }
@@ -17110,6 +17114,10 @@ html[data-cielo="noche"] .pu-red { background-color: #1d2f5c; background-image: 
 button.dh-pico { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .dh-pico:focus-visible { outline: 3px solid var(--cs-tinta); outline-offset: -4px; border-radius: 14px; }
 .dh-pico small { width: auto; }
+/* Si el título va en dos líneas, reservarle cielo propio, también al recorrer los años con Tab. */
+@container historia (max-width: 25rem) {
+  .dh-cordillera { padding-top: 2.8rem; height: calc(max(268px, 16.75rem) + 2.8rem); }
+}
 /* Con más años de los que caben a 48 px, la sierra se desliza de lado y el año elegido queda a la vista (historia.js). */
 @container historia (max-width: 20rem) { .dh-cordillera:has(> :nth-child(6)) { overflow: auto hidden; scrollbar-width: none; > .dh-pico { flex: 1 0 var(--toque); } } }
 @container historia (max-width: 24rem) { .dh-cordillera:has(> :nth-child(7)) { overflow: auto hidden; scrollbar-width: none; > .dh-pico { flex: 1 0 var(--toque); } } }
