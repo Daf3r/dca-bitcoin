@@ -6,6 +6,7 @@ import { HILADO } from './lumbres.js';
 import { TELA } from './tela.js';
 
 export const ARBOLES_LIBRERIA = null;
+export const SEPARA_RAICES = [[25.16, 83.654, -3, -1], [40.154, 80.242, 5, 11], [26.296, 82.758, 2, 5], [136.969, 24.734, 3, 0]];
 export const prepara = () => trae('remiendo');
 /** A un lado de la peña de lava: más adentro, media estación quedaba metida en ella. */
 export const CABLE_ARRIBA = [72.8, 29.8];

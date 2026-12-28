@@ -7,7 +7,7 @@ import { maguey } from './flora.js';
 import { mate } from './materiales.js';
 import { sinMatas } from './monte.js';
 import { cultivo, EN_SURCO, VERDES_DEL_SURCO } from './cultivo.js';
-import { ALMENDRO, ARBOLES_LIBRERIA, enCampo } from './mundo.js';
+import { ALMENDRO, ARBOLES_LIBRERIA, SEPARA_RAICES, enCampo } from './mundo.js';
 import { follaje, hoja, hojasMate, PUERTAS } from './pueblo.js';
 import { enEscuela, enLosas } from './escuela.js';
 import { estorba } from './teleferico.js';
@@ -300,14 +300,24 @@ export function vegetacion(franjas = 1) {
     traslada(pinos, -16.349, 90.637, ARBOLES_LIBRERIA[0], 0.12);
     traslada(arboles[0], -17.2, 92.4, ARBOLES_LIBRERIA[1], 0.05);
   }
+  for (const [a, b, dx, dz] of SEPARA_RAICES) {
+    for (const l of [hierbas, flores, ...arboles]) {
+      const pie = l.find(([x, , z]) => Math.abs(x - a) + Math.abs(z - b) < 0.002);
+      if (pie) { pie[0] += dx / 100; pie[2] += dz / 100; break; }
+    }
+  }
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
   const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = hojasMate({ seco: 0.34 }), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
   const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), nor, mag)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), alFrente = [40, 8, -120].map((px, i) => enPlano(px, [856, 838, 850][i], 0.3)), cuales = [[suyo], alFrente].map((l) => mag.flatMap(([x, , z], i) => (l.some((q) => Math.hypot(x - q.x, z - q.z) < 0.5) ? [i] : []))), enteros = mag.map((_, i) => { const m = new T.Matrix4(); magueyes.getMatrixAt(i, m); return m; }), chico = new T.Matrix4();
   /** (683, 711) En la tele no se ven, del todo o en parte (de 0 a 1), el maguey que queda justo detrás de quien cuelga la carta, que le asomaba por encima de la gorra, ni los del frente de la plaza, si
    * por ahí vienen los Reyes. */
   G.userData.sinMagueyes = (...cuanto) => { cuales.forEach((l, j) => { for (const i of l) magueyes.setMatrixAt(i, chico.copy(enteros[i]).scale(V.setScalar(1 - cuanto[j]))); }); magueyes.instanceMatrix.needsUpdate = true; };
-  G.add(...menudo, enFranjas(junta(siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca)), franjas), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
+  const agua = siembra(junco(), nor, juncos, { capa: 0 });
+  agua.userData.flota = suelo.userData.flota = true; // los juncos siguen el agua y los pétalos se dibujan sobre el piso
+  G.add(...menudo, enFranjas(junta(siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca)), franjas), ...copas, agua, ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
   const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
+  // El pasto y las flores tienen el tallo corto. Basta con enterrar 12 mm de raíz.
+  for (const planta of [h, f]) planta.traverse(o => { o.userData.raizCorta = true; });
   G.add(h, f, arbol, suelo);
   let florea = '';
   /** Febrero en rosa y abril en rojo: el maquilishuat de la plaza y casi la mitad de los árboles redondos del valle. */
