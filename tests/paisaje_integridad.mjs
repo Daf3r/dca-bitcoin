@@ -1,9 +1,10 @@
 // (773) Mallas reales de los tres mundos. Lienzo simulado solamente para las texturas.
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { Worker } from 'node:worker_threads';
 import { build } from '../valle3d/mundos.mjs';
 
@@ -202,8 +203,66 @@ async function ciclos(v) {
   assert.deepEqual(fino.cuenta, { piezas: 0, faltan: 0, ahorra: 0 });
 }
 
+async function calendario(mundo) {
+  const marca = {}, c = {
+    localStorage: { getItem: k => marca[k] ?? null },
+    document: {
+      ...document, querySelectorAll: () => [], addEventListener() {},
+      documentElement: { style: { setProperty() {} }, dataset: { mundo }, toggleAttribute() {}, hasAttribute: () => false },
+    },
+  };
+  c.window = c;
+  runInNewContext(await readFile(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), c);
+  globalThis.document = c.document;
+  globalThis.window = c;
+  const dia = await import(`../app/static/dia-3d.js?mapa=${mundo}`);
+  return {
+    ...dia, cielo: c.libroCielo,
+    en(f, h) {
+      marca['libro.dia'] = f;
+      marca['libro.hora'] = String(h);
+      return dia.otroDia(f, h);
+    },
+  };
+}
+
+function cultivo(v, mapa, dia) {
+  const trigo = mapa === 'reino', campo = v.temporada();
+  const revisar = (md, h, etapa, faena, carpa = false) => {
+    const d = dia.en(`2026-${md}`, h), [titulo, texto] = dia.cartelDeMilpa();
+    assert.equal(d.temporada.milpa, etapa);
+    assert.equal(d.temporada.faena, faena);
+    assert.equal(Boolean(d.circo), carpa);
+    campo.pon(d.temporada, carpa);
+    assert.equal(campo.grupo.children[0].visible, !trigo || !carpa);
+    assert.equal(campo.enFaena, Boolean(faena));
+    assert.equal(titulo, !trigo ? 'La milpa' : carpa ? 'El circo en el trigal' : 'El trigal');
+    assert.ok(texto);
+    if (trigo) assert.doesNotMatch(texto, /milpa|tapisca|mazorca|maíz|jilote/i);
+    if (faena) assert.match(dia.cartelDeLaguna()[1], trigo ? /trigal/ : /milpa/);
+    return texto;
+  };
+  for (const [md, etapa, frase] of [
+    ['05-01', 'siembra', /brotes/], ['07-01', 'jilote', /espigas/], ['08-15', 'doblada', /doradas/],
+    ['11-01', 'tapisca', /siega/], ['12-01', 'rastrojo', /gavillas/],
+  ]) {
+    const texto = revisar(md, 12, etapa, '');
+    if (trigo) assert.match(texto, frase);
+    else if (etapa === 'siembra') assert.match(texto, /maíz/);
+  }
+  for (const [md, etapa, faena] of [['05-06', 'siembra', 'siembra'], ['08-18', 'doblada', 'dobla'], ['11-05', 'tapisca', 'tapisca']]) revisar(md, 7, etapa, faena);
+  const temporada = dia.cielo.focos.find(x => x.id === 'temporada');
+  for (const md of ['05-01', '08-15', '11-03']) assert.match(temporada.frase(`2026-${md}`), trigo ? /trigo|trigal/ : /milpa/);
+  for (const [md, h, circo] of [
+    ['01-08', 13.99, false], ['01-08', 14, true], ['01-10', 12, true], ['01-10', 16, true],
+    ['01-10', 19, true], ['01-14', 17.79, true], ['01-14', 17.8, false],
+  ]) revisar(md, h, 'rastrojo', '', circo);
+}
+
 for (const mapa of ['valle', 'reino', 'remiendo']) {
   const v = await cargar(mapa);
+  const dia = await calendario(mapa);
+  cultivo(v, mapa, dia);
   const arbol = v.vegetacion(3).children[12];
   await acercar(v, arbol, 3798);
   if (mapa === 'valle') await acercar(v, v.pueblo().children[1], 4044);

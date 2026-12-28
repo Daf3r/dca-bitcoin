@@ -26,7 +26,7 @@ export const ESCONDITES = {
 };
 export const SITIOS = Object.keys(ESCONDITES);
 /** (692) Cómo se dice en otro mapa lo que ahí es otra cosa. @type {Record<string, Record<string, { nombre: string, pista: string }>>} */
-export const DE_MAPA = { remiendo: { cabana: { nombre: 'En el taller de costura', pista: 'Encontró un taller lleno de carretes. Dice que no ha jugado con ninguno.' } } };
+export const DE_MAPA = { reino: { milpa: { nombre: 'En el trigal', pista: 'Le gusta ver la plaza desde el sembrado.' } }, remiendo: { cabana: { nombre: 'En el taller de costura', pista: 'Encontró un taller lleno de carretes. Dice que no ha jugado con ninguno.' } } };
 /** (678) Donde pasa un rato y vuelve al suyo: no es un escondite del cuaderno. Encima del mural (en el reino, del pozo; en el remendado, del telar), mientras los tres de la cumbre lo buscan por todos lados menos arriba. @type {Record<string, { en: number[] }>} */
 export const DE_PASO = { mural: { en: [24.6, 9.9, 70, 0.1] }, pozo: { en: [4.4, 33.35, 5, 0.1] }, carrete: { en: [9, 5.52, 98.2, 0.1] } };
 

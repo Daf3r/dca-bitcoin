@@ -462,6 +462,11 @@
   function fraseTemporada(f) {
     const md = f.slice(5);
     if (md === '03-01' && mangos(f)) return 'Es temporada de mangos: los días sin escuela, un osezno los baja con su vara en la plaza.';
+    if (raiz.dataset.mundo === 'reino' && faenaDelDia(f)) {
+      if (md === '05-01') return 'Empieza la siembra del trigo. El pescador prepara los surcos por las mañanas.';
+      if (md === '08-15') return 'Se doran las espigas. Estas mañanas hay gente en el trigal.';
+      if (md === '11-03') return 'Es tiempo de siega. Estas mañanas se atan las gavillas de trigo.';
+    }
     if (md === '05-01' && faenaDelDia(f)) return 'Empieza la siembra: estas mañanas siembran la milpa del valle.';
     if (md === '08-15' && faenaDelDia(f)) return 'Es tiempo de doblar la milpa: estas mañanas hay gente en ella.';
     if (md === '11-03' && faenaDelDia(f)) return 'Es la tapisca: estas mañanas cosechan la milpa del valle.';

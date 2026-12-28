@@ -1,6 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { circoDelDia, huertoDelDia, obraDelDia, semanaDelCirco, visitaDelDia } from './en-el-pueblo.js';
+import { circoDelDia, huertoDelDia, obraDelDia, semanaDelCirco, turnoDelCirco, visitaDelDia } from './en-el-pueblo.js';
 import { diaDePintar, mural, seMide, sePinta } from './escuela-3d.js';
 import { acampada, frente, invierno, laLuz, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 import { dondeEstaElGato } from './gato.js';
@@ -128,7 +128,7 @@ export function cartelDeLaguna(pesca = true, momento = '') {
   const C = window.libroCielo;
   if (momento === 'gloria') return ['Todos al agua', 'Hay clavados, sandía y un flotador al que siguen los patitos. El pescador dice que así no pica nada.'];
   if (momento === 'canicula') return ['Canícula en la laguna', 'Los oseznos se bañan toda la tarde y la panadera llevó sandía. El pescador ya se quejó del ruido.'];
-  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
+  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', MUNDO === 'reino' ? 'Hoy el muelle está solo. El pescador anda en el trigal y los patos aprovechan.' : 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
   if (!pesca) return ['La laguna', 'Ahora el muelle está solo. Los patos aprovechan y, si tocas el agua, salta un pez.'];
   return ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
 }
@@ -136,9 +136,33 @@ export function cartelDeLaguna(pesca = true, momento = '') {
 export const GEMINIDAS = ['Las Gemínidas', 'Los tres bajaron de la cumbre a contar estrellas fugaces. El chiquitín dice que van cien.'];
 /** Qué se ve en la milpa este mes, y quién la trabaja. @returns {[string, string]} */
 export function cartelDeMilpa() {
-  const C = window.libroCielo, faena = C.temporadaDelPueblo(C.dia(), C.hora()).milpa;
+  const C = window.libroCielo, f = C.dia(), h = C.hora(), faena = C.temporadaDelPueblo(f, h).milpa;
+  // En el reino la carpa ocupa el trigal entero. En los otros dos se ve también la milpa.
+  if (MUNDO === 'reino') {
+    if (circoDelDia(f, h)) {
+      const turno = turnoDelCirco(f, h);
+      return ['El circo en el trigal', {
+        carpa: 'La panadera y los vecinos se reparten las cuerdas y las estacas de la carpa.',
+        ensayo: 'Los artistas del circo ensayan sus números antes de que llegue el público.',
+        funcion: 'Se encendieron las luces de la carpa. Desde la plaza se oyen los aplausos.',
+        '': 'La carpa del circo ocupa el prado donde crecía el trigo.',
+      }[turno]];
+    }
+    if (faena) return ['El trigal', {
+      siembra: 'El pescador abre un surco y deja caer los granos de trigo.',
+      dobla: 'El pescador revisa las espigas que se van dorando al sol.',
+      tapisca: 'Es tiempo de siega. El pescador reúne los tallos en gavillas.',
+    }[faena]];
+    return ['El trigal', {
+      siembra: 'Asoman los primeros brotes de trigo. El espantapájaros ya tiene trabajo.',
+      jilote: 'Las espigas verdes se asoman por encima del muro de piedra.',
+      doblada: 'Las espigas ya están doradas y se inclinan con el peso del grano.',
+      tapisca: 'Avanza la siega y ya hay gavillas junto al muro de piedra.',
+      rastrojo: 'Terminó la siega. Quedan gavillas de trigo en el rastrojo.',
+    }[C.milpa(f)]];
+  }
   if (faena) return ['La milpa', { siembra: 'Hoy se siembra: el pescador abre la tierra con el chuzo y cuenta los granos.', dobla: 'El pescador vino temprano a doblar la caña, para que la lluvia no entre en la mazorca.', tapisca: 'Es la tapisca: el canasto ya va por la mitad y sobran ayotes.' }[faena]];
-  return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(C.dia())]];
+  return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(f)]];
 }
 
 /** (572) El módulo de la pizarra, que se pide el domingo por la tarde y nunca antes. @type {typeof import('./semana-3d.js') | null} */
