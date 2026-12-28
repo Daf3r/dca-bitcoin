@@ -548,7 +548,7 @@ export async function montar(lienzo, op) {
     if (!dia.meta && !dia.navidad) osos.festeja(false);
     osos.abriga(Boolean(dia.navidad));
     far.pon(Boolean(dia.navidad));
-    gal?.pon({ de: dia.gala ?? (dia.navidad ? 'navidad' : ''), meta: Boolean(dia.meta), hoy: dia.hoy, turno: dia.turno }, FOTO || !cuadro || reposo.matches);
+    gal?.pon({ de: dia.gala ?? (dia.navidad ? 'navidad' : ''), meta: Boolean(dia.meta), hoy: dia.hoy, turno: dia.turno }, FOTO || !cuadro || reposo.matches || !!d.deUna);
     tiempo.pon(dia.tiempo, FOTO || !cuadro);
     // Las mañanas de faena, quien pesca está en la milpa.
     if (epo.enFaena) delMuelle.visible = true;

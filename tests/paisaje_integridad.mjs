@@ -17,6 +17,7 @@ async function cargar(mapa) {
   const { outputFiles } = await build({
     stdin: { resolveDir: fuente, contents: `
       export * as T from 'three';
+      export { rodar } from '../../app/static/pelicula-3d.js';
       export * as mundo from './mundo.js';
       export { OJO, F } from './encuadre.js';
       export { detalles } from './detalle.js';
@@ -29,6 +30,11 @@ async function cargar(mapa) {
       export { huerto } from './huerto.js';
       export { pueblo } from './pueblo.js';
       export { vegetacion } from './vegetacion.js';` },
+    // La película y las fechas son las de la app. Se sustituyen solo el acceso al libro y el traslado del lienzo.
+    plugins: [{ name: 'libro-ficticio', setup(b) {
+      b.onLoad({ filter: /\/app\/static\/estado\.js$/ }, () => ({ contents: 'export const R = { sats: 250000, items: [] }, $ = () => null, rutaCercana = () => null;' }));
+      b.onLoad({ filter: /\/app\/static\/paisaje-3d\.js$/ }, () => ({ contents: 'export const hoyDelValle = () => window.actual, mudar = op => window.traslada(op);' }));
+    } }],
     write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error',
   });
   const carpeta = await mkdtemp(join(tmpdir(), 'paisaje-'));
@@ -296,9 +302,52 @@ function corriente({ LAMPARAS, U, luces, ARBOL, NACE }, dia) {
   }
 }
 
+function pelicula(v, dia) {
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  for (const [hoy, desde] of [
+    ['2026-12-27', '2026-07-15'], ['2026-07-15', '2025-12-15'],
+    ['2026-04-02', '2026-02-03'], ['2026-11-01', '2026-04-02'],
+    ['2027-03-12', '2027-01-10'], ['2027-01-10', '2026-12-15'],
+    ['2027-04-20', '2027-04-03'], ['2026-07-30', '2026-07-15'],
+  ]) {
+    window.actual = dia.en(hoy, 13);
+    let puesta = { ...window.actual, hermanos: { f: hoy } }, cerrada = false;
+    const motor = { rueda() {}, ponDia(d) { puesta = { ...puesta, ...d }; } };
+    window.traslada = op => {
+      if (!op) { cerrada = true; return null; }
+      motor.ponDia(op.dia());
+      return motor;
+    };
+    const datos = d => [d.hoy, d.gala, d.navidad, d.temporada.milpa, d.obra, d.circo, d.huerto, d.turno];
+    const dias = Math.round((Date.parse(hoy) - Date.parse(desde)) / 864e5);
+    const p = v.rodar({ P: { desde, dias }, marco: {} });
+    const inicio = datos(dia.otroDia(desde, 9));
+    assert.deepEqual(datos(puesta), inicio, 'la plaza y las galas corresponden al primer día, incluso sin obra o carpa');
+    assert.equal(puesta.hermanos, null);
+    p.pon(2000, { fecha: desde, sats: 250000 });
+    assert.deepEqual(datos(puesta), inicio);
+    if (desde === '2026-07-15' && hoy === '2026-12-27') {
+      for (const fecha of ['2026-09-15', '2026-09-16', '2026-09-15', '2026-09-16']) {
+        p.pon(15000, { fecha, sats: 250000 }, { prisa: true });
+        assert.equal(puesta.gala, dia.galaDelDia(fecha));
+        assert.equal(puesta.tiempo.lluvia, 0);
+        assert.equal(puesta.tiempo.viento, 0.08);
+      }
+    }
+    p.pon(p.ms, { fecha: hoy, sats: 250000 });
+    assert.deepEqual(datos(puesta), datos(window.actual));
+    p.pon(0, { fecha: desde, sats: 0 }, { prisa: true });
+    assert.deepEqual(datos(puesta), inicio);
+    p.cierra();
+    assert.ok(cerrada);
+    assert.deepEqual(datos(puesta), datos(window.actual));
+  }
+}
+
 for (const mapa of ['valle', 'reino', 'remiendo']) {
-  const v = await cargar(mapa);
   const dia = await calendario(mapa);
+  const v = await cargar(mapa);
+  pelicula(v, dia);
   cultivo(v, mapa, dia);
   corriente(v, dia);
   const arbol = v.vegetacion(3).children[12];
