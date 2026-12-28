@@ -41,6 +41,7 @@ const alPaso = (s, P, [x, z], [x2, z2]) => {
 };
 /** De un rato a otro, `salen`: quién espera, y cuántos segundos, antes de echar a andar; `ancho`: a quién se le dejan más metros. Con `-dic`, lo de diciembre. */
 export const TURNOS = {
+  'aguacero>charcos': { salen: { osezno: 6 } },
   '>villancico-dic': { salen: { vidriera: 2 }, ancho: { heraldo: 0.4 } },
   'abuelos>guardia': { salen: { vidriera: 3 } },
   'aguacero>malabares': { salen: { osezna: 0.5, reina: 2.5, ronda: 3.5 } },

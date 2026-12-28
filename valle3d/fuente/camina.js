@@ -1,6 +1,7 @@
 // A pie de un sitio a otro del pueblo. La plaza es una cuadrícula de medio metro: lo que estorba (la fuente, las bancas, las casas, la mesa de
 // hoy, quien está parado) cuesta caro, y el camino más barato la rodea solo. Cada paseo es una función del tiempo: se puede preguntar dónde
 // irá alguien dentro de seis segundos, y con eso nadie se topa con nadie y los que se cruzan se saludan.
+import { BANCA } from './quiosco.js';
 import { MUELLE, PUENTE } from './laguna.js';
 import { A_HUERTO } from './mundo.js';
 import { PISO, PLAZA } from './pueblo.js';
@@ -12,7 +13,7 @@ const C = 0.5, X0 = -64, Z0 = 84, NX = 98, NZ = 66, CUERPO = 0.8, { hypot, max, 
 export const FIJOS = [
   [-45.6, 104.2, 2.75], [-44.2, 96.6, 2.45], [-39.2, 91.2, 2], [-51.6, 110.2, 0.9], [-37.5, 111.7, 0.9], [-29.6, 111.4, 0.9], [-17.4, 97.1, 1.5], [-24.1, 97, 0.7], [-52.2, 112.6, 1.4], [-57.5, 114.2, 1.6],
   [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-58.4, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-24.3, 98.3, 0.85], [-39.5, 94.9, 0.4],
-  [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [-42.8, -40.4, 97.9, 98.9],
+  [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [BANCA - 1.2, BANCA + 1.2, 97.9, 98.9],
 ];
 /** (669) Los muebles y lo que saque la escena, con `mas` metros de más: para quien lleva capa, martillo o escudo. A las dos bancas de delante, menos: así cruza por el centro y no por el césped. */
 export const holgados = (mas, estorbos = []) => [...FIJOS, ...estorbos].filter((e) => e.length === 3).map(([x, z, r]) => [x, z, r + CUERPO + (r === 0.9 && z > 111 ? mas - 0.7 : mas)]);
@@ -229,7 +230,7 @@ export function paseo(P, vel) {
 export const antesDeIr = (falta, n) => ({ gira: tope(falta - 2 * PI * Math.round(falta / (2 * PI)), -0.7, 0.7) * paso(0.75, 0.35, n) * paso(-0.35, 0.05, n), prepara: paso(0.6, 0.2, n) * paso(-0.22, 0.08, n) });
 /** Gira de un ángulo a otro por el lado corto. Con `lado` (1 o -1), si es media vuelta sigue por donde empezó y no cambia de idea a medio giro. */
 export const gira = (a, b, k, lado = 0) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; if (lado && d * lado < -2) d += lado * 2 * PI; return a + d * k; };
-const NUMEROS = ['mece', 'baja', 'gira', 'ladea', 'cielo', 'saluda', 'duerme', 'barre', 'anda', 'prepara', 'sienta', 'patalea'];
+const NUMEROS = ['mece', 'baja', 'gira', 'ladea', 'cielo', 'saluda', 'duerme', 'barre', 'anda', 'prepara', 'sienta', 'patalea', 'esconde', 'sube', 'golpea', 'malabar', 'resguarda'];
 /** De lo que hacía a lo que va a hacer, sin saltos: las posturas de las manos se funden una con otra (gestos.js: `capas`). */
 export function entre(a, b, k) {
   if (k <= 0) return a;
@@ -238,6 +239,10 @@ export function entre(a, b, k) {
   for (const n of NUMEROS) h[n] = mezcla(a[n] ?? 0, b[n] ?? 0, k);
   h.brazo = (a.saluda ?? 0) > (b.saluda ?? 0) ? a.brazo : b.brazo;
   h.brinca = 0;
+  if (Boolean(a.vueltaAgua) !== Boolean(b.vueltaAgua)) {
+    const v = a.vueltaAgua ?? b.vueltaAgua;
+    h.vueltaAgua = { ...v, k: v.k * (a.vueltaAgua ? 1 - k : k) };
+  }
   const la = a.alarga, lb = b.alarga; // (666) el brazo que se estira se recoge o sale; de golpe, no
   if (la || lb) h.alarga = la && lb ? h.alarga : { ...(la ?? lb), k: (la ?? lb).k * (la ? 1 - k : k) };
   if (a.manos || b.manos) h.manos = [0, 1].map((i) => {

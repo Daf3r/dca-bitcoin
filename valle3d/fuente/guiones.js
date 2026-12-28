@@ -1,6 +1,7 @@
 // Los guiones del resto del año: qué hacen los vecinos con la lluvia, cuando el precio los junta o los saca a la plaza, en la fiesta de una
 // meta, en cada fecha del pueblo y a cada hora de un día cualquiera. Cada uno dice quién está, dónde, qué hace y qué se saca a la plaza.
 // Lo cuenta, con sus porqués, docs/valle-3d-guiones.md.
+import { alAbrigo, PUESTOS } from './quiosco.js';
 import * as T from 'three';
 import { suelo } from './camina.js';
 import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
@@ -162,7 +163,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
       estan: {
         // La abuela tapa a la osezna con su paraguas, y el osezno mira llover desde el kiosco.
         osezna: [-35.0, 103.7, 0.05, (t, s) => { s.obj.position.x = -35.75 + 0.75 * s.crecio; return bajoElParaguas(t); }], // (570) crece: se arrima según su talla; (656) y con el palo en medio, sin tocarlo
-        osezno: [-43.35, 97.45, 0.3, (t) => ({ manos: [null, [V.abre, V.senala, 0.25 + 0.2 * sin(t * 1.6)]], cielo: 0.35, mece: 0.4 * sin(t * 1.1 + 1) }), { y: PISO + 0.88 }],
+        osezno: [...PUESTOS.osezno, (t) => ({ manos: [null, [V.abre, V.senala, 0.25 + 0.2 * sin(t * 1.6)]], cielo: 0.35, mece: 0.4 * sin(t * 1.1 + 1) }), { ...alAbrigo(PISO, 'osezno') }],
         abuela: [-37.5, 103.5, 0.3, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.1), gira: 0.2 * sin(t * 0.5) })],
         maestra: [-40.3, 100.4, 0.1, (t) => ({ manos: [null, V.parasol], mece: 0.3 * sin(t * 1.1 + 2), baja: 0.1 })],
         cartero: [-30.3, 102.7, 0.1, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.2), gira: 0.35 * sin(t * 0.4) })],

@@ -1,5 +1,6 @@
 // El pueblo: iglesia, kiosco, ceiba, tiendas, casas con teja, fuente, faroles y plaza. Todo lo quieto va en una sola malla;
 // los vidrios, en otra que se enciende de noche.
+import { ALERO, BANCA, FAROL, gancho, medioArco, poste, TARIMA, tarima } from './quiosco.js';
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { adornaPlaza, casa, KIOSCO, remate, tejado } from './aldea.js';
@@ -177,34 +178,35 @@ export function ventanaArco(m, v, x, y, z, w, h, marco, ry) {
 function kiosco(m, v, X, Z) {
   const R = 2.15, y = PISO, n = 8, AZ = '#1c9c9c', AZO = '#157d80';
   m.en({ x: X, y, z: Z, ry: Math.PI / 8 }, () => {
-    m.cil(R + 0.25, R + 0.2, 0.75, '#e8cfa0', { y: 0.37, n }).cil(R + 0.36, R + 0.36, 0.16, '#fff1d6', { y: 0.8, n });
-    m.cil(0.62, 0.62, 0.5, '#e8cfa0', { y: 0.2, z: R + 0.2, n: 4, ry: 0.785 });
+    tarima(m, R);
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.283, x = Math.cos(a) * R, z = Math.sin(a) * R;
-      m.cil(0.12, 0.1, 2.75, '#fffaf0', { x, y: 2.25, z, n: 10 }).cil(0.18, 0.18, 0.16, AZ, { x, y: 0.96, z, n: 10 }).cil(0.13, 0.2, 0.2, AZ, { x, y: 3.55, z, n: 10 });
-      const b = a + Math.PI / n, L = 2 * R * Math.sin(Math.PI / n), q = R * Math.cos(Math.PI / n);
+      const a = poste(i), x = Math.cos(a) * R, z = Math.sin(a) * R;
+      m.cil(0.12, 0.1, 3.63 + ALERO - TARIMA, '#fffaf0', { x, y: (3.62 + ALERO + TARIMA) / 2, z, n: 10 }).cil(0.18, 0.18, 0.16, AZ, { x, y: TARIMA + 0.08, z, n: 10 }).cil(0.13, 0.2, 0.2, AZ, { x, y: 3.55 + ALERO, z, n: 10 });
+      const mitad = medioArco(i), b = a + mitad, L = 2 * R * Math.sin(mitad), q = R * Math.cos(mitad);
       m.en({ x: Math.cos(b) * q, z: Math.sin(b) * q, ry: -b + Math.PI / 2 }, () => {
         // La reja, abierta por delante para subir.
-        if (Math.abs(b - Math.PI / 2 + Math.PI / 8) > 0.3) {
-          m.caja(L, 0.1, 0.1, '#fffaf0', { y: 1.75 }).caja(L, 0.07, 0.07, '#fffaf0', { y: 1.12 });
-          for (let k = 0; k < 5; k++) m.caja(0.055, 0.62, 0.055, '#fffaf0', { x: (k - 2) * (L / 5.4), y: 1.43 });
+        if (i !== 1) {
+          m.caja(L, 0.1, 0.1, '#fffaf0', { y: TARIMA + 0.87 }).caja(L, 0.07, 0.07, '#fffaf0', { y: TARIMA + 0.24 });
+          for (let k = 0; k < 5; k++) m.caja(0.055, 0.62, 0.055, '#fffaf0', { x: (k - 2) * (L / 5.4), y: TARIMA + 0.55 });
         }
-        m.placa(encaje(L), 0.06, AZ, { y: 3.4, z: -0.03 });
+        m.placa(encaje(L), 0.06, AZ, { y: 3.4 + ALERO, z: -0.03 });
       });
     }
-    m.cil(R + 0.12, R + 0.12, 0.16, '#fffaf0', { y: 3.7, n });
+    m.cil(R + 0.12, R + 0.12, 0.16, '#fffaf0', { y: 3.7 + ALERO, n });
     // El techo, de gajos.
     const g = 16, perfil = KIOSCO.perfil(R);
     for (let i = 0; i < g; i++) {
       const c = KIOSCO.gajo?.(i) ?? (i % 2 ? '#fff3dc' : i % 4 ? AZO : AZ), geo = new T.LatheGeometry(perfil.map(([a, b]) => new T.Vector2(a, b)), 2, (i / g) * 6.283 + 0.196, 6.283 / g);
-      m.pon(geo, c, { y: 3.72 });
-      m.pon(new T.CircleGeometry(0.29, 10, Math.PI, Math.PI), c, { x: Math.sin(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), y: 3.74, z: Math.cos(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), ry: ((i + 0.5) / g) * 6.283 + 0.196, sx: 1.9, sy: 1.1 });
+      m.pon(geo, c, { y: 3.72 + ALERO });
+      m.pon(new T.CircleGeometry(0.29, 10, Math.PI, Math.PI), c, { x: Math.sin(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), y: 3.74 + ALERO, z: Math.cos(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), ry: ((i + 0.5) / g) * 6.283 + 0.196, sx: 1.9, sy: 1.1 });
     }
-    m.pon(new T.CylinderGeometry(0.1, R + 0.66, 0.4, 16, 1, false), '#8a6b4a', { y: 3.88 });
-    m.cil(0.32, 0.26, 0.32, NAR, { y: 6.3 + KIOSCO.punta, n: 12 }).cil(0.24, 0.02, 0.8, '#ffce5a', { y: 6.82 + KIOSCO.punta, n: 12 });
-    m.cil(0.02, 0.02, 0.6, MADO, { y: 3.35, n: 5 }).cil(0.3, 0.14, 0.3, AZO, { y: 3.12, n: 10 });
+    m.pon(new T.CylinderGeometry(0.1, R + 0.66, 0.4, 16, 1, false), '#8a6b4a', { y: 3.88 + ALERO });
+    m.cil(0.32, 0.26, 0.32, NAR, { y: 6.3 + ALERO + KIOSCO.punta, n: 12 }).cil(0.24, 0.02, 0.8, '#ffce5a', { y: 6.82 + ALERO + KIOSCO.punta, n: 12 });
+    m.en({ x: FAROL * Math.sin(Math.PI / 8), y: ALERO, z: -FAROL * Math.cos(Math.PI / 8) }, () => {
+      m.cil(0.02, 0.02, 0.6, MADO, { y: 3.35, n: 5 }).cil(0.3, 0.14, 0.3, AZO, { y: 3.12, n: 10 });
+    });
   });
-  v.esfera(0.2, '#ffe7b0', { x: X, y: y + 2.9, z: Z, n: 10 });
+  v.esfera(0.2, '#ffe7b0', { x: X, y: y + 2.9 + ALERO, z: Z - FAROL, n: 10 });
 }
 function encaje(L) {
   const s = new T.Shape(), r = L * 0.42;
@@ -440,7 +442,7 @@ export function pueblo() {
   for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-58.4, 107.5], [-19.2, 105.4]]) farol(m, v, x, z, hal);
   // Guirnaldas de luces entre el kiosco, la ceiba y los faroles.
   const Y = PISO, focos = [
-    ...guirnalda(m, [-42.2, Y + 4.1, 97.2], [-36.9, Y + 3.9, 95.7], 0.55, 9), ...guirnalda(m, [-36.9, Y + 3.9, 95.7], [-29.1, Y + 3.9, 95.6], 0.75, 12), ...guirnalda(m, [-29.1, Y + 3.9, 95.6], [-22.4, Y + 3.9, 97.3], 0.65, 11), ...guirnalda(m, [-46.2, Y + 4.1, 97.2], [-47.6, Y + 3.9, 95.6], 0.2, 4),
+    ...guirnalda(m, gancho(1, Y), [-36.9, Y + 3.9, 95.7], 0.55, 9), ...guirnalda(m, [-36.9, Y + 3.9, 95.7], [-29.1, Y + 3.9, 95.6], 0.75, 12), ...guirnalda(m, [-29.1, Y + 3.9, 95.6], [-22.4, Y + 3.9, 97.3], 0.65, 11), ...guirnalda(m, gancho(-1, Y), [-47.6, Y + 3.9, 95.6], 0.2, 4),
   ];
   // El puesto de frutas, bancas y una bicicleta.
   m.en({ x: -29.4, y: PISO, z: 97.4, ry: 0.06 }, () => {
@@ -450,7 +452,7 @@ export function pueblo() {
     const fr = ['#e8573c', '#ffb53d', '#7fb552', '#f7d25a', '#c9384a'];
     for (let c = 0; c < 5; c++) for (let i = 0; i < 9; i++) m.esfera(0.13, fr[c], { x: -1.05 + c * 0.52 + ((i % 3) - 1) * 0.15, y: 1.06 + (i > 6 ? 0.16 : 0), z: 0.05 + (Math.floor(i / 3) - 1) * 0.26, n: 7, m: 6 });
   });
-  for (const [x, z, ry] of [[-41.6, 98.4, 0], [-51.6, 110.2, 2.5], [-37.5, 111.7, 3.0]]) m.en({ x, y: PISO, z, ry }, () => {
+  for (const [x, z, ry] of [[BANCA, 98.4, 0], [-51.6, 110.2, 2.5], [-37.5, 111.7, 3.0]]) m.en({ x, y: PISO, z, ry }, () => {
     for (const k of [0, 1]) m.bloque(2.3, 0.1, 0.26, '#c07a42', { y: 0.62, z: -0.16 + k * 0.3, r: 0.03 }).bloque(2.3, 0.24, 0.08, '#c07a42', { y: 0.95 + k * 0.32, z: -0.38 - k * 0.07, rx: -0.18, r: 0.03 });
     for (const s of [-1, 1]) m.bloque(0.12, 0.62, 0.62, '#22323f', { x: s * 0.9, y: 0.31, z: -0.02, r: 0.03 }).bloque(0.1, 1.0, 0.1, '#22323f', { x: s * 0.9, y: 0.92, z: -0.42, rx: -0.16, r: 0.03 });
   });
@@ -471,7 +473,7 @@ export function pueblo() {
   focos.forEach(([x, y, z], i) => bm.esfera(0.1, BC[i % 4], { x, y, z, sy: 1.3, n: 7, m: 6 }));
   const bomb = new T.Mesh(bm.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5, cuerda: 1 }));
   const agua = new T.Mesh(junta(fu), aguaViva());
-  G.add(quieto, vid, verde, suelo, bomb, agua, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9, 96.6, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
+  G.add(quieto, vid, verde, suelo, bomb, agua, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9 + ALERO, 96.6 - FAROL, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
   void roca;
   const campana = new T.Mesh(camp.geometria(), mate());
   campana.position.set(-51.2 - 5.1, PISO + 8.85, 95.2 - 1.2);

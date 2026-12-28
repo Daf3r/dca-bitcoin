@@ -39,3 +39,23 @@ Los rótulos de Nochebuena y sobremesa del reino cuentan lo que se ve. La reina 
 En el encendido, la abuela saluda con la mano libre. En la visita a la panadería se ven las dos manos sobre la canasta. En la segunda posada la maestra sostiene su libro abierto y en la quinta el músico toca la guitarra. Los niños y los demás vecinos conservan sus saludos. Las cuatro tomas de `fechas.json` se repiten en valle, reino y remiendo sin cambiar los encuadres.
 
 Para sacar las cuatro fotos en `valle3d`, en una carpeta vacía por mundo, usa `CARAS=1 SOLO='^fecha-(encendido|galleta|posada-2|posada-5)$' node postales.mjs fechas.json /tmp/tomas`. Para reino y remiendo añade el valor de `MUNDO` a ese comando. Convierte con `FOTOS_A=/tmp/webp python3 fotos-sellos.py /tmp/tomas fechas` y coteja con las correspondientes de `app/static` y sus carpetas por mapa. El recorte final de cada una mide 960 × 541.
+
+## Refugiarse bajo el quiosco
+
+El quiosco azul del reino conserva sus ocho postes y las guirnaldas. La cubierta sube 65 cm, el farol retrocede y se abre más el arco de entrada. La banca y el obstáculo que bordean los vecinos se desplazan a la vez. La rampa lleva a una tarima de 16 cm, con el mismo canto aun cuando se dibujan menos caras.
+
+La ruta de los dos osos sigue el eje del vano hasta que terminan de salir. En la subida el heraldo va de espaldas con la trompeta por delante. El banderín se aparta de la cara del oso pequeño bajo la cubierta. Las manos quedan libres para los instrumentos. La rampa se comprueba al final del movimiento de las piernas, con la suela de cada bota y el corte de sus aristas al cambiar de pendiente.
+
+Para verla, en el reino el 1 de mayo de 2027 deja entrar el aguacero desde la escena anterior. Sigue al heraldo, mira el alero de lado y espera la salida. En la otra escena de lluvia la osezna avisa desde el centro.
+
+## Las manos y los pies en los oficios del reino
+
+Las dos riendas se doblan en siete puntos cada una, entre el puño de la escudera y la jáquima. Si empieza la fiesta durante el anuncio, el caracol sale del susto sin dar un tirón. El juglar suelta una pelota por vez y recoge las tres al despedirse. La aguadora alterna los apoyos mientras gira con los cubos.
+
+La vidriera muestra el vidrio por detrás del marco. El cantero se hace a un lado y se prolonga la repisa para que entren sus tres golpes sobre la piedra. El mazo se detiene al llegar a la superficie, incluso al respirar el cantero.
+
+En `valle3d` se comprueban la altura de la rampa y sus puestos, los extremos de las riendas, la recogida de las pelotas, los giros de la aguadora y el contacto del mazo con la piedra.
+
+```sh
+MUNDO=reino node contactos.mjs quiosco riendas malabares aguadora vidrio
+```

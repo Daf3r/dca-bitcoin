@@ -1,5 +1,6 @@
 // La Navidad del valle (del 1 de diciembre al 6 de enero): el árbol de la plaza, el nacimiento, luces de colores en las casas, el sendero y
 // los pinos, y los cohetes de las doce. Se arma la primera vez que hace falta y se guarda o se saca entera.
+import { ALERO } from './quiosco.js';
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
@@ -307,7 +308,7 @@ export function navidad(pinos) {
   // El frontón de la iglesia y el techo del kiosco, dibujados con luz.
   const F = [[-3.22, 5.0], [-3.05, 5.65], [-2.4, 5.86], [-1.75, 6.35], [-1.45, 7.1], [-1.05, 7.75], [-0.4, 8.12], [0.4, 8.12], [1.05, 7.75], [1.45, 7.1], [1.75, 6.35], [2.4, 5.86], [3.05, 5.65], [3.22, 5.0]];
   for (let i = 0; i < F.length - 1; i++) for (const t of [0.25, 0.75]) lu.push([-51.2 + mezcla(F[i][0], F[i + 1][0], t), PISO + mezcla(F[i][1], F[i + 1][1], t) + 0.24, 95.45, 0.1, (i * 2 + (t > 0.5 ? 1 : 0)) % 2 ? '#ffe2a0' : ROJO]);
-  for (let i = 0; i < 24; i++) lu.push([-44.2 + Math.cos(i * 0.2618) * 2.72, PISO + 3.86, 96.6 + Math.sin(i * 0.2618) * 2.72, 0.1, COLORES[i % 5]]);
+  for (let i = 0; i < 24; i++) lu.push([-44.2 + Math.cos(i * 0.2618) * 2.72, PISO + 3.86 + ALERO, 96.6 + Math.sin(i * 0.2618) * 2.72, 0.1, COLORES[i % 5]]);
   // De farol en farol, el sendero.
   for (const l of [-1, 1]) {
     let ult = null;

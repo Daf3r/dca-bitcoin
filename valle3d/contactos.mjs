@@ -14,6 +14,7 @@ globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext:
 const { outputFiles } = await build({
   stdin: { contents: `
     export { vida } from './vida.js';
+    export { alAbrigo, tarima } from './quiosco.js';
     export { momentos } from './momentos.js';
     export { companero } from './companero.js';
     export { enLargo } from './terreno.js';
@@ -26,7 +27,7 @@ const { outputFiles } = await build({
     export { tablado } from './tres-cosas.js';
     export { TABLADO, NIDO } from './tres-lugares.js';
     export { RAMPA, SILLA } from './peluche-paso.js';
-    ${mundo === 'reino' ? "export { balcon } from './murallas.js'; export { S, P } from './taller.js'; export { rellanos } from './terreno.js';" : ''}
+    ${mundo === 'reino' ? "export { PELOTAS } from './cuelga.js'; export { REPISA } from './mazo.js'; export { balcon } from './murallas.js'; export { S, P } from './taller.js'; export { rellanos } from './terreno.js';" : ''}
     export * as T from 'three';
   `, sourcefile: 'contactos.js', resolveDir: join(aqui, 'fuente') },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
@@ -216,7 +217,105 @@ function alforja() {
   }
 }
 
-const pruebas = { espera, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas }) };
+function aguadora() {
+  const { paso, de } = plaza('abrepuertas', '2027-02-01', 5.75), s = de('aguadora');
+  const pies = [13, 14].map((i) => s.huesos[i]), antes = [];
+  let apoyos = 0, alza = 0;
+  for (let n = 1; n <= 39; n++) {
+    paso(n / 30);
+    const pos = pies.map((pie) => pie.getWorldPosition(new T.Vector3()));
+    const piso = s.obj.position.y + s.alto * 0.072;
+    assert.ok(Math.abs(Math.min(...pos.map((p) => p.y)) - piso) < 1e-5, 'Debe girar con al menos una suela apoyada.');
+    pos.forEach((p, i) => {
+      if (p.y > piso + 0.04) alza++;
+      if (antes[i] && p.y < piso + 1e-5 && antes[i].y < piso + 1e-5) {
+        assert.ok(p.distanceTo(antes[i]) < 0.0001, 'El pie apoyado patina.');
+        apoyos++;
+      }
+      antes[i] = p;
+    });
+  }
+  assert.ok(apoyos >= 30 && alza > 8, 'Se turnan los apoyos durante la media vuelta.');
+}
+
+function riendas() {
+  const { paso, de, m } = plaza('anuncio', '2027-02-01', 11), s = de('ronda');
+  const mano = s.jinete.da(0, new T.Group(), { dedos: [0, 1, 0], palma: [0, 0, 1] });
+  const b = s.caracol.huesos;
+  assert.equal(b.length, 9 + 2 * 7);
+  let antes;
+  for (let i = 0; i <= 6 * 30; i++) {
+    paso(i / 30);
+    if (i === 4 * 30) m.pon('meta', false, 'principal');
+    const p = mano.getWorldPosition(new T.Vector3()), cara = b[5].getWorldPosition(new T.Vector3());
+    if (antes) assert.ok(cara.distanceTo(antes) < 0.1, 'El caracol salta al convocar la fiesta.');
+    antes = cara;
+    for (const j of [15, 22]) assert.ok(b[j].getWorldPosition(new T.Vector3()).distanceTo(p) < 0.05, 'La rienda se soltó del puño.');
+  }
+}
+
+function malabares() {
+  const { paso, de } = plaza('malabares', '2027-03-01', 15.5), s = de('juglar');
+  const piel = s.obj.children.find((h) => h.isSkinnedMesh && h.geometry.attributes.color), { bones, boneInverses } = piel.skeleton;
+  const pelotas = [18, 19, 8].map((j, i) => {
+    const v = new T.Vector3(...lib.PELOTAS[i]).applyMatrix4(piel.bindMatrix).applyMatrix4(boneInverses[j]);
+    return () => v.clone().applyMatrix4(bones[j].matrixWorld);
+  });
+  const arriba = new Set();
+  for (let i = 0; i <= 10 * 15; i++) {
+    paso(i / 15);
+    const p = pelotas.map((f) => f());
+    for (let j = 0; j < 3; j++) {
+      if (p[j].y > 4) arriba.add(j);
+      // Incluye los pespuntes de los dos lados.
+      assert.ok(p[j].distanceTo(p[(j + 1) % 3]) > 0.37635, 'Se cruzan dos pelotas en ' + i / 15);
+    }
+  }
+  assert.equal(arriba.size, 3, 'Cada pelota tiene su turno.');
+}
+
+function vidrio() {
+  const { paso, de, m } = plaza('vidrio', '2027-02-01', 9.5), s = de('cantero');
+  const piel = s.obj.children.find((h) => h.isSkinnedMesh && h.geometry.attributes.color), { color, skinIndex } = piel.geometry.attributes;
+  const mazo = [], c = new T.Color(), p = new T.Vector3(), ventana = m.grupo.children.find((o) => o.userData.nombre === 'ventana');
+  const y = ventana.position.y + lib.REPISA;
+  for (let j = 0; j < color.count; j++) if (skinIndex.getX(j) === 12 && ['b9793f', '7a4b2a'].includes(c.fromBufferAttribute(color, j).getHexString())) mazo.push(j);
+  assert.ok(mazo.length);
+  for (let n = 7 * 30; n <= 10 * 30; n++) {
+    paso(n / 30);
+    let bajo = Infinity;
+    for (const j of mazo) {
+      piel.getVertexPosition(j, p).applyMatrix4(piel.matrixWorld);
+      if (p.x >= ventana.position.x - 1.6 && p.x <= ventana.position.x + 0.8 && Math.abs(p.z - ventana.position.z) <= 0.32) bajo = Math.min(bajo, p.y);
+    }
+    assert.ok(bajo > y, 'La madera penetra en la repisa.');
+    if (n % 30 === 15) assert.ok(bajo - y < 0.001, 'El golpe no llega a la piedra.');
+  }
+}
+
+function quiosco() {
+  const forma = new Modelo();
+  lib.tarima(forma, 2.15);
+  const malla = new T.Mesh(forma.geometria(), new T.MeshBasicMaterial({ side: T.DoubleSide }));
+  malla.position.set(-44.2, 0.4, 96.6); malla.rotation.y = Math.PI / 8; malla.updateMatrixWorld(true);
+  const { vano } = lib.alAbrigo(0.4, 'heraldo');
+  const rayo = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0));
+  for (let n = 0; n <= 30; n++) {
+    const z = 98.81 + n * 0.045;
+    rayo.ray.origin.set(-44.2, 2, z);
+    const donde = rayo.intersectObject(malla)[0];
+    assert.ok(donde && Math.abs(donde.point.y - vano.altura(z)) < 1e-5, 'La ruta se aparta de la rampa.');
+  }
+  const { paso, de } = plaza('aguacero', '2027-05-01', 17.5);
+  paso(2);
+  for (const q of ['heraldo', 'osezno']) {
+    const p = de(q).obj.position;
+    assert.ok(Math.abs(p.y - 0.56) < 1e-5 && Math.hypot(p.x + 44.2, p.z - 96.6) < 1.2);
+  }
+  malla.material.dispose(); malla.geometry.dispose();
+}
+
+const pruebas = { espera, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
 for (const k of arg.length ? arg : Object.keys(pruebas)) {
   assert.ok(Object.hasOwn(pruebas, k), `No hay prueba «${k}» en ${mundo || 'el valle'}`);
   pruebas[k]();

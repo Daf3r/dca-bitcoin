@@ -22,6 +22,7 @@ import { fotoDeAno } from './foto-ano.js';
 import { TOMA } from './gestos.js';
 import { decorado } from './decorado.js';
 import { delAnio, MOMENTO_ANO } from './guiones.js';
+import { asienta } from './quiosco.js';
 import { juntos } from './juntos.js';
 import { patria, TRAJES } from './patria.js';
 import { ARBOL, NACE } from './navidad.js';
@@ -277,7 +278,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   const EN_NAVIDAD = { globero: new T.Vector3(-8.8, suelo(-8.8, 101.8), 101.8) };
   /** El papel de alguien en ese momento: `hace` lo deja en su sitio y dice qué hace. Nulo si ese rato no está. */
   function papel(s, esc) {
-    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube, suya, aire: vuela, relevo } = e?.[4] ?? {}, lado = enNavidad && esc.guion.aparta?.[s.quien];
+    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube, vano, suya, aire: vuela, relevo } = e?.[4] ?? {}, lado = enNavidad && esc.guion.aparta?.[s.quien];
     const p = lado ? new T.Vector3(lado[0], PISO, lado[1]) : e && !casa ? null : (enNavidad && EN_NAVIDAD[s.quien]) || s.casa?.p;
     if ((!e && (!s.casa || (s.juega && !(juegan && s.juega.has(esc.k))))) || lado === null || esc.guion.fuera?.includes(s.quien)) return null; // (666) `aparta: { quien: null }`, en diciembre ese descansa
     // (733) `juega`: los ratos en que ese invitado hace lo de siempre en la plaza, y solo mientras `juegan`.
@@ -286,7 +287,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     // (666) `aire`: no llega a pie (volando, por un hilo): { dura, va(s, k, h, t) } lo lleva de fuera (0) a su sitio (1). `relevo`: quien se levanta y se va andando en su lugar.
     // (732) `suya`: la cocina es suya. Ya está puesta cuando llega y espera a que se baje; lo que traiga en brazos se lo lleva hasta perderse de vista.
     return {
-      vuela, relevo, suya, sube: sube && { pie: sube, y, largo: Math.hypot(sube[0] - e[0], sube[1] - e[1]) }, deSiempre: !e, guarda: Boolean(e) && !suyo,
+      vuela, relevo, suya, vano, sube: sube && { pie: sube, y, largo: Math.hypot(sube[0] - e[0], sube[1] - e[1]) }, deSiempre: !e, guarda: Boolean(e) && !suyo,
       hace(t, q) {
         const u = t - (esc.nace ?? t);
         s.fiesta = e;
@@ -443,8 +444,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
           const P = w.a && w.b ? camino(de, al) : (ancho(v.s) ? ANCHA : SALIDAS).map((x) => camino(de, al, w.a ? { sale: x } : { entra: x })).sort((p, q) => largoDe(p) - largoDe(q))[n > 9 && n % 3 === 0 && !ancho(v.s) ? 1 : 0]; // y si hay mucha fila, por la otra salida
           if (w.b && !w.b.sube) fino?.alPaso(v.s, P, w.hacia, sitioEn(v.s, v.b, llega + 0.5));
           rodea(P, otros);
-          if (w.a?.sube) P.unshift(w.de);
-          if (w.b?.sube) P.push(w.hacia);
+          // (772) Dentro del vano la entrada y la salida siguen el mismo eje en sentidos opuestos.
+          if (w.a?.sube) P.unshift(w.de, ...(w.a.vano?.via ?? []));
+          if (w.b?.sube) P.push(...(w.b.vano?.via.slice().reverse() ?? []), w.hacia);
           const L = largoDe(P);
           w.vel = tope(L / 8.5, chico ? 2.5 : 2.3, w.a?.sube || w.b?.sube ? 2.8 : 3.8) * (prisa ? 1.7 : 1);
           w.via = paseo(P, w.vel);
@@ -577,6 +579,13 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     for (const [w, n] of [[v.trae, u - v.t0], [v.sigue, v.T - u]]) if (w && n > 0 && n < IMPULSO) { const k = n * (1 - n / IMPULSO) ** 2; l[0] += w[0] * k; l[1] += w[1] * k; l[4] = Math.max(l[4], tope((w[2] * (1 - n / IMPULSO)) / v.vel)); }
     if (v.resto) { const k = paso(Math.max(v.t0, v.T - Math.max(1.6, Math.hypot(...v.resto) / 1.4)), v.T, u); l[0] += v.resto[0] * k; l[1] += v.resto[1] * k; }
     for (const { t: c, x, z } of v.aparta ?? []) { const k = paso(c - 1.7, c - 0.1, u) * (1 - paso(c + 0.1, c + 1.7, u)) * paso(v.t0, v.t0 + 0.8, u) * (1 - paso(v.T - 0.8, v.T, u)); l[0] += x * k; l[1] += z * k; }
+    // Deja hacer los desvíos en la plaza, pero no dentro de los postes de la rampa.
+    const vano = v.a?.vano ?? v.b?.vano;
+    if (vano) {
+      const d = v.a?.vano ? l[3] : v.via.largo - l[3], k = paso(vano.radio + 1.7, vano.radio + 3.3, d);
+      const [x, z] = v.via.punto(l[3]);
+      l[0] = mezcla(x, l[0], k); l[1] = mezcla(z, l[1], k);
+    }
     return porElMedio(l);
   };
   /** (722) Junto a un mueble, con las manos ocupadas: el mismo paso a un lado que se le da a otro oso. */
@@ -644,7 +653,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     // Antes de echar a andar mira hacia donde va y se encoge un poco; quien ya venía andando, no.
     const sale = a && !v.trae && t < t0 + 0.4 ? antesDeIr(pisa(v, t0 + 0.3)[2] - r0, t0 - t) : null;
     if (a && t < t0 - 0.4) return sale ? { ...h0, gira: (h0.gira ?? 0) + sale.gira, prepara: sale.prepara } : h0;
-    const [x, z, rumbo, d, brio] = pisa(v, t), dx = 0.4 * Math.sin(rumbo), dz = 0.4 * Math.cos(rumbo), piso = (suelo(x - dx, z - dz) + suelo(x, z) + suelo(x + dx, z + dz)) / 3, y = porEscalera(v, d, piso), gA = a ? paso(t0 - 0.25, t0 + 0.6, t) : 1, gB = b ? paso(T - 0.5, T + 0.4, t) : 0;
+    const [x, z, angulo, d, brio] = pisa(v, t), vano = a?.vano ?? b?.vano, resto = a?.vano ? d : via.largo - d;
+    const rumbo = vano?.mira != null ? gira(vano.mira, angulo, paso(3.55, 5.65, resto)) : angulo;
+    const dx = 0.4 * Math.sin(rumbo), dz = 0.4 * Math.cos(rumbo), piso = (suelo(x - dx, z - dz) + suelo(x, z) + suelo(x + dx, z + dz)) / 3, y = porEscalera(v, d, piso), gA = a ? paso(t0 - 0.25, t0 + 0.6, t) : 1, gB = b ? paso(T - 0.5, T + 0.4, t) : 0;
     // De camino lleva en la mano lo que va a usar.
     if (v.postura === undefined && ((v.lleva.length && b) || (a?.suya && !b))) v.postura = postura(v);
     const cargan = v.postura ?? null, giro = (gA < 1 ? Math.sin(Math.PI * gA) : 0) + (gB > 0 && gB < 1 ? Math.sin(Math.PI * gB) : 0);
@@ -677,7 +688,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     if (gA > 0) v.ladoA ??= Math.sign(gira(0, rumbo - r0, 1)) || 1;
     if (gB > 0) v.ladoB ??= Math.sign(gira(0, rf - rumbo, 1)) || 1;
     if (t < t0) { o.rotation.set(echa[0], gira(r0, rumbo, gA, v.ladoA), echa[1]); return h; }
-    o.position.set(xf, a && t < t0 + BAJA(y0 - yf) ? mezcla(y0, yf, paso(t0, t0 + BAJA(y0 - yf), t)) : yf, zf);
+    const altura = a && t < t0 + BAJA(y0 - yf) ? mezcla(y0, yf, paso(t0, t0 + BAJA(y0 - yf), t)) : yf;
+    o.position.set(xf, vano ? (resto < vano.radio + 2 ? vano.altura(zf) : piso) : altura, zf);
     o.rotation.set(echa[0], gB > 0 ? gira(gA < 1 ? gira(r0, rumbo, gA, v.ladoA) : rumbo, rf, gB, v.ladoB) : gira(r0, rumbo, gA, v.ladoA), echa[1]);
     return h;
   }
@@ -791,6 +803,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     },
     /** Las chispas salen de la punta de cada varita: va después de mover a los osos. */
     remata(t) {
+      asienta?.(de, PISO);
       ahora?.guion.remata?.(t - (ahora.nace ?? t), t);
       viaje?.vieja.guion.guarda?.(t - viaje.vieja.nace, t); // (732) lo que se acaba, mientras se guarda
       chis.visible = brasas.length > 0 && !viaje;
