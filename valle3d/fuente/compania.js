@@ -2,6 +2,7 @@
 // dibujan: sus cuerpos, sus sombras, la charola y las pupusas.
 import * as T from 'three';
 import { charola } from './chef.js';
+import { enElTablado } from './en-el-tablado.js';
 import { JUNTOS } from './con-ellos.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
@@ -131,6 +132,7 @@ export function compania({ tarde = false } = {}) {
         const c1 = y.comen;
         if (c1 && m >= 1) come(muerden.peluche, p1, bocado(c1.u, c1.dura, RITMO), bandeja.localToWorld(B.set(0, 5.4, 6.4)), (v) => entreLasDos(p1, v), 0.62); else muerden.peluche.visible = false;
       } else muerden.peluche.visible = false;
+      if (!op.quieto) enElTablado(k, n, seg, plan);
       if (n) vive(p1, n, t, op);
       // Las que ya están servidas, hasta que cada quien se la come.
       for (const q in reparte) if (!y || c - y.v.sirve[q] >= TIRO.cae) { const n = enElPlato(L, q, c, COMEN[q]); reparte[q].visible = n > 0; if (n) { reparte[q].position.set(...PLATOS[q]); reparte[q].rotation.set(0, 0, 0); reparte[q].scale.setScalar(0.8 * n); } }

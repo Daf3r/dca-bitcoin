@@ -64,17 +64,20 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
   };
   const tarde = desvelo(C, ayer(f), f), vela = desvelo(C, f, new Date(Date.parse(`${f}T12:00:00Z`) + 864e5).toISOString().slice(0, 10)), l = /** @type {Rato[]} */ ([]);
   if (tarde) l.push(['descansan', 0, tarde], ['duermen', tarde, tarde + 0.4]);
-  l.push(['despiertan', tarde ? tarde + 0.4 : 0, 7.05]);
+  // (784) De cinco de la mañana a diez de la noche, como el resto del valle. Tras las
+  // Gemínidas conservan su siesta de madrugada y despiertan más tarde.
+  const alAlba = tarde ? tarde + 0.4 : 0;
+  l.push(['despiertan', alAlba, Math.max(5, alAlba) + 0.5]);
   const juegos = juegosDe(f, mundo), caben = RATOS.filter(([r, a, b, momentos]) => cabe(a, b, momentos) && !(r === 'juegan' && !juegos.length)), hay = new Set(caben.map(([r]) => r)), conLibros = hay.has('cartero') && hay.has('libreria') && EN_EL_MAPA[mundo]?.libreria !== '',
     salen = /** @type {[string, number, number][]} */ (caben.filter(([r, a]) => (!SIGUE_A[r] || hay.has(SIGUE_A[r])) && !(r === 'juegan' && a === DESPUES && conLibros)).flatMap(([r, a, b]) => { const suyo = r === 'juegan' ? juegos[RATOS.filter(([x, de]) => x === r && de < a).length] : EN_EL_MAPA[mundo]?.[r] ?? r; return suyo ? [[suyo, a === DESPUES && !hay.has('cartero') && r === 'juegan' && cabe(11.5, a, CORRIENTE) ? 11.5 : a, b]] : []; })), moja = mojado(15) || mojado(16.2),
     cena = /** @type {Rato[]} */ ([18.75, 19.1, 19.4].some((h) => mojado(h) || C.geminidas(f, h)) ? [] : [['cenan', CENA, 19 + 1 / 3, enLaPlaza((h) => momentoEn(C, f, h, hoy), mundo)]]);
-  for (const r of /** @type {Rato[]} */ ([...salen, ...(moja ? [['cuento', 15.4, 16.7]] : []), ...cena, vela ? ['descansan', 20.5, 24] : moja ? ['duermen', 20.5, 24] : ['cuento', 19.5, 20.5]])) {
+  for (const r of /** @type {Rato[]} */ ([...salen, ...(moja ? [['cuento', 15.4, 16.7]] : []), ...cena, vela ? ['descansan', 22, 24] : moja ? ['duermen', 22, 24] : ['cuento', 21, 22]])) {
     // Lo que sobra entre un rato y otro, sentados en su manta.
-    const antes = l[l.length - 1], junto = /^(cuento|duermen|descansan|cenan)$/.test(r[0]), a = /^(cuento|descansan|cenan)$/.test(antes[0]) ? antes[2] : antes[2] + 0.35, b = junto ? r[1] : r[1] - 0.35;
+    const antes = l[l.length - 1], junto = /^(cuento|duermen|descansan|cenan)$/.test(r[0]), a = /^(despiertan|cuento|descansan|cenan)$/.test(antes[0]) ? antes[2] : antes[2] + 0.35, b = junto ? r[1] : r[1] - 0.35;
     if (b - a > (antes[0] === 'cenan' ? 0.1 : 0.4)) { if (r[0] === 'descansan') r[1] = a; else l.push(['descansan', a, b]); }
     l.push(r);
   }
-  if (!vela && !moja) l.push(['duermen', 20.5, 24]);
+  if (!vela && !moja) l.push(['duermen', 22, 24]);
   return l;
 }
 /**

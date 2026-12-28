@@ -59,10 +59,13 @@ try {
           assert.equal(pedidos, 1, 'Al volver a mediodía faltan los juegos de Puppy y del cuarto');
           await p.evaluate(() => window.__familia.ve('plaza'));
         }
-        await p.evaluate(inicio => {
-          const v = window.__familia;
-          for (let i = 0; i < 8; i++) v.cuadro({ t: inicio + i, dt: 1, ver: false });
-        }, lugar === 'cartero' ? 77 : 91);
+        await p.evaluate(
+          inicio => {
+            const v = window.__familia;
+            for (let i = 0; i < 8; i++) v.cuadro({ t: inicio + i, dt: 1, ver: false });
+          },
+          lugar === 'cartero' ? 77 : 91
+        );
         const puntos = await p.evaluate(() => {
           const v = window.__familia,
             a = v.hermanos,
