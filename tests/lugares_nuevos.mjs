@@ -62,7 +62,7 @@ async function laCueva(b, url) {
   return `${a}-${String('ene feb mar abr may jun jul ago sep oct nov dic'.split(' ').indexOf(m) + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
 }
 
-/** (553) Tocando la cumbre uno se sienta arriba; desde el cartel se va y se viene, y al girar la cámara baja sola. (681) A las diez los tres andan en la escuela: la cumbre lo dice, y el segundo toque lleva con ellos. */
+/** (553) Tocando la cumbre uno se sienta arriba; desde el cartel se va y se viene, y al girar la cámara baja sola. (681, 766) A las diez los tres juegan en el prado: la cumbre lo dice, y el segundo toque lleva con ellos. */
 async function laCumbre(p) {
   // La bandera y el mirador, encima de los tres: tocarlos a ellos es saludarlos.
   await p.waitForFunction(() => {
@@ -73,14 +73,14 @@ async function laCumbre(p) {
   const lugar = (k) => p.waitForSelector(`#d-recorrido[open][data-lugar=${k}] > canvas`);
   await lugar('arriba');
   const cartel = () => p.innerText('.rv-cartel');
-  assert.match(await cartel(), /^Desde la cumbre\s+Los tres andan en la escuela y dejaron el sitio libre\./);
+  assert.match(await cartel(), /^Desde la cumbre\s+Los tres andan jugando en el prado y dejaron el sitio libre\./);
   assert.equal(await p.getAttribute('[data-lugar=cumbre]', 'aria-pressed'), 'true', 'en la barra sigue siendo la cumbre');
   await p.click('[data-paso=cima]');
   await lugar('cumbre');
-  assert.match(await cartel(), /Los tres andan en la escuela y dejaron la manta tendida\.\s+Ir con ellos\s+Sentarse aquí$/);
+  assert.match(await cartel(), /Los tres andan jugando en el prado y dejaron la manta tendida\.\s+Ir con ellos\s+Sentarse aquí$/);
   await p.click('.rv-barra [data-lugar=cumbre]');
   await lugar('tres');
-  assert.match(await cartel(), /^¿Cuánto creció\?[\s\S]*Volver a la cumbre$/);
+  assert.match(await cartel(), /^La (lleva|pelota)\s[\s\S]*Puppy[\s\S]*Volver a la cumbre$/);
   assert.equal(await p.getAttribute('[data-lugar=cumbre]', 'aria-pressed'), 'true', 'con ellos, en la barra sigue la cumbre');
   await p.focus('[data-paso=cima]');
   await p.keyboard.press('Enter');

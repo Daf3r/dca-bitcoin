@@ -16,6 +16,12 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # La copia pesa unos 290 MB y baja en segundos. Dos veces tardó quince minutos y el trabajo se quedó sin tiempo: si va a menos de medio mega por segundo
+  # durante un minuto, se corta y se vuelve a pedir (checkout lo intenta tres veces).
+  GIT_HTTP_LOW_SPEED_LIMIT: 500000
+  GIT_HTTP_LOW_SPEED_TIME: 60
+
 jobs:
   rapidas:
     name: API y cálculos
@@ -145,13 +151,13 @@ jobs:
   expediciones:
     # Las pruebas de cada expedición y campamento. La lista y lo que tarda cada una están en tests/expediciones.mjs: una prueba nueva se
     # apunta ahí, no aquí. Si una falla, las demás siguen: todos los fallos se ven en la misma corrida.
-    name: Expediciones ${{ matrix.parte }}/9
+    name: Expediciones ${{ matrix.parte }}/10
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -170,9 +176,9 @@ jobs:
       - run: bash scripts/instalar-pruebas.sh chromium
       - name: pdfinfo y pdftotext (los usa la prueba del diploma)
         run: command -v pdfinfo && command -v pdftotext || bash scripts/instalar-pruebas.sh pdf
-      - name: Pruebas de las expediciones (parte ${{ matrix.parte }} de 9)
+      - name: Pruebas de las expediciones (parte ${{ matrix.parte }} de 10)
         timeout-minutes: 21
-        run: node tests/expediciones.mjs ${{ matrix.parte }}/9
+        run: node tests/expediciones.mjs ${{ matrix.parte }}/10
       - name: Subir los registros
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
