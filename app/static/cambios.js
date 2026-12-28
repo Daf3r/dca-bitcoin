@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wu-los-cinco-juntos',
+    items: [
+      'Los cinco van juntos de un lugar a otro. Puppy va y viene, y el más chico corre para alcanzarlos.',
+      'Muchos días juegan en el prado, a la lleva y a la pelota, a las 9:18 y a las 14:24.',
+      'En la cumbre, los mayores también se levantan a ver el pueblo.',
+      'El más chico y Puppy ya duermen con su cobijita.',
+    ],
+  },
+  {
     id: '2026-12-wt-los-cinco-en-la-cumbre',
     items: [
       'Puppy pasa la noche en la cumbre: cena, oye el cuento y duerme junto al hermano más chico.',

@@ -359,7 +359,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || (!suman && SUELTAS.test(nombreDe(o)))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean);
     // (666) Donde se posa o despega quien vuela no pasa nadie.
     for (const s of gente.todos) for (const e of [vieja, nueva]) if (e.guion.estan[s.quien]?.[4]?.aire?.pisa) { const [x, z] = (enNavidad && e.guion.aparta?.[s.quien]) || e.guion.estan[s.quien]; pisan.push([x, z, 1.5]); }
-    pisan.push(...(nueva.guion.rodean?.() ?? []));
+    pisan.push(...(nueva.guion.rodean?.() ?? []), ...(hoy().amigos ?? [])); // (766) y donde están Puppy y el más chico
     const ocupan = enNavidad ? [...pisan, [NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : pisan, M = mapa(ocupan), van = [], quedan = [], rondan = [], vuelan = [], relevan = new Set(gente.todos.map((s) => s.obj.visible && s.papel?.relevo && !nueva.guion.estan[s.quien] ? s.papel.relevo.quien : null).filter(Boolean));
     for (const s of gente.todos) {
       if (ARRIBA.has(s.quien)) continue;

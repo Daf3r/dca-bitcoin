@@ -507,7 +507,7 @@ export async function montar(lienzo, op) {
     cofre.pon(dia.capsula, momento === 'capsula');
     peluche(); // antes que la plaza: así ya se sabe si el cachorrito anda con ellos
     if ((momento || dia.navidad || (pel && juegan())) && !mom) {
-      mom = momentos(osos, FOTO, lasDoce, () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, s: segundo(), carta: her.carta, ratos: her.ratos, turno: dia.turno, juega: juegan() }));
+      mom = momentos(osos, FOTO, lasDoce, () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, s: segundo(), carta: her.carta, ratos: her.ratos, turno: dia.turno, juega: juegan(), amigos: Object.values(her.visitas.compania?.sitios ?? {}).flatMap(({ p }) => (p[1] < 3 ? [[p[0], p[2], 0.7]] : [])) }));
       if (diez) mom.suma(diez);
       if (pel) mom.suma(pel, alInstante());
       sinEspejo(mom.grupo);
@@ -560,7 +560,7 @@ export async function montar(lienzo, op) {
     if (her.pon(dia.hermanos)) { sinEspejo(her.grupo); veg.userData.despeja(estorba); }
     if (her.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
     if (her.visitas.compania?.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
-    hayCirco(Boolean(dia.circo));
+    hayCirco(Boolean(dia.circo), dia.hermanos?.ratos?.some(([r, a, b]) => /^(lleva|pelota)$/.test(r) && dia.hora > a - 0.1 && dia.hora < b + 0.05));
     revisa = true; // si se está en la orilla, lo que acaba de llegar al pueblo también se ve de lejos
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
     if (FOTO || !cuadro) U.uSeca.value = dia.seca ?? 0;

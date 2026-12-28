@@ -590,6 +590,7 @@ Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 |---|---|---|---|---|---|
 | Saludan, 7:30 | En el camino, a 5 y a 10 m de «Tú» | Saluda | A hombros, saluda | Lo lleva | «Tú» |
 | Muelle, 8:30 | El muelle | Dice de qué tamaño era | Mira la cubeta | Sentado al borde | El pescador |
+| Juegan, 9:18 y 14:24 ([766](campamentos/766-los-cinco-juntos.md)) | El prado | La lleva o la pelota, por turnos | Igual | Igual | El más chico y Puppy |
 | Escuela, 10:00 | La puerta | Se mide solo | Contra la raya | Marca con el lápiz | – |
 | Cartas, 11:30 | La calle de atrás | Toca la puerta | Espera al lado | Carga el paquete | El cartero |
 | Última carta, 11:48 | La librería | La entrega | Escucha | Escucha | La maestra, que lee |
@@ -632,6 +633,8 @@ Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 | Rato | Dónde | Qué hace | Con quién | En qué mapas |
 |---|---|---|---|---|
 | Juega, 7:00 a 17:30 | Alrededor de la fuente; se sienta en su orilla, (−43.3, 104.8) | Corre el último de la fila. Cada tres carreras se sienta a verlos y los saluda. Va sin uniforme | Los oseznos | Todos |
+| Con los cuatro, de 8:28 a 15:12 ([766](campamentos/766-los-cinco-juntos.md)) | A la pesca, a la escuela, al prado y a la siesta; por atrás, sin cruzar la plaza | Se adelanta, se para a ver y vuelve por el más chico. Sin uniforme | Los tres y el más chico | Todos |
+| La lleva y la pelota, 9:18 y 14:24 ([766](campamentos/766-los-cinco-juntos.md)) | El prado, de (−8, 106) a (17, 106) | Corre con los demás; en la pelota se queda en medio y trae la que se va lejos | Los cuatro. El pescador pasa por la orilla de adelante | Todos |
 | Almuerzo, 12:20 a 13:24 ([761](campamentos/761-el-almuerzo-de-los-cinco.md)) | De detrás de las casas, por delante de la mesa, a su banquito (−38.25, 104.9) | Les tira una pupusa a cada uno, se sienta y come. Cada siete minutos va por más. Con uniforme | Los tres en su banca y el más chico en el banquito de la derecha (−29.1, 105). El cartero (−41, 100.9) y la panadera (−27.75, 103.35), en lo suyo | Todos |
 | Cocina, 17:45 a 18:45 (remendado, 17:00 a 17:45) | (−31, 103.6), subido en su cajón | Revuelve, sirve con el cucharón y devuelve el tazón en la patita. Al final se lleva la olla en brazos | El osezno (−34.3, 104.5), la osezna (−26.3, 104.9) y la abuela (−23.8, 103.2). El cartero, la maestra (−39.6, 104.2) y el músico, en lo suyo. Con el portal, la osezna (−36.9, 103.9), la abuela (−28.3, 100.9) y el cartero (−21.9, 100.4) | Cada uno con su cocina y su comida |
 | Sube la cena, 18:50 a 19:20 ([764](campamentos/764-la-cumbre-para-cinco.md)) | De detrás de las casas a la bodega, la trampilla, la esquina de la manta y su cojín en el tablado | Reparte tres tazones de pie, baja, se quita el gorro, le da el suyo al más chico y come a su lado. Al final recoge y baja | Los tres en la manta; el más chico, a su lado en el tablado | Todos |
@@ -642,7 +645,7 @@ Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 - **Por mejorar**: que un día la abuela le enseñe una receta.
 
 ## El más chico (cada día) · [762](campamentos/762-el-tablado-del-mas-chico.md)
-Vive en su tablado, delante de los otros tres, y copia al chiquitín 1.3 segundos después. Baja a almorzar con ellos y vuelve a subir. De 7:49 a 19:24, cada seis minutos sube las gradas a estar con los de arriba, o a buscarlos si andan abajo ([764](campamentos/764-la-cumbre-para-cinco.md)). Cena, oye el cuento y duerme con Puppy a su lado. Los demás ratos de abajo están por hacer.
+Vive en su tablado, delante de los otros tres, y copia al chiquitín 1.3 segundos después. Baja a almorzar con ellos y vuelve a subir. De 7:49 a 19:24, cada seis minutos sube las gradas a estar con los de arriba, o a buscarlos si andan abajo ([764](campamentos/764-la-cumbre-para-cinco.md)). Cena, oye el cuento y duerme con Puppy a su lado. Va con ellos a la pesca, a la escuela, a jugar y a la siesta, de último y dando carreritas ([766](campamentos/766-los-cinco-juntos.md)). Los demás ratos de abajo están por hacer.
 
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |

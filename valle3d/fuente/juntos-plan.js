@@ -130,7 +130,7 @@ export function diaDe(q, plan, desde, otro, { baja, sube, mesa }) {
     if (!chico && en === 'cocina' && sale > SUELTO) break; // ya está con la cena: vuelve después, como siempre
     if (va !== en) {
       if (aqui && SITIO[va] && por(aqui) === por(va)) { anda(v, [R[aqui].estan[q], ...caminoSuyo(aqui, va, q), R[va].estan[q]], { r0: mira(aqui), r1: mira(va), sale: pronto, llega: llega + LUEGO[q], estan: parados(va) }); queda(va); continue; }
-      if (aqui) anda(v, va === 'cocina' && !por(aqui) ? [R[aqui].estan[q], ...caminoSuyo(aqui, 'detras', q)] : salida(aqui, tu, q), { r0: mira(aqui), sale: pronto, llega: hora(v, ['entra']) + (r === 'arriba' ? ADELANTE[q] + 2 : 1.5) });
+      if (aqui) anda(v, va === 'cocina' && !por(aqui) ? [R[aqui].estan[q], ...caminoSuyo(aqui, 'detras', q)] : salida(aqui, tu, q), { r0: mira(aqui), sale: pronto, llega: hora(v, ['entra']) + (r === 'arriba' ? ADELANTE[q] + 2 : 1.5), estan: r === 'arriba' ? parados(aqui) : [] });
       else if (en === 'casa') porTrampilla('baja', max(t, r === 'comen' ? mesa[0] - (chico ? 3 : 5) - baja : chico ? max(hora(v, ['hoyo']) + 1.6, (suyo('baja', sale)?.t1 ?? 0) + 1.2 - baja) : hora(v, ['hoyo']) - 1.5)); // cuando ya brincó el último de los tres; el más chico, después de Puppy
       if (SITIO[va]) { anda(v, entrada(va, tu, q, de === 'cocina'), { r1: mira(va), sale: max(t + 0.8, hora(v, ['sale', 'baja'], 0)), llega: llega + LUEGO[q] + (SITIO[va].tarda ?? 0), estan: parados(va) }); queda(va); }
       else if (va === 'casa') { porTrampilla('sube', subir(t + 2.5, suyo('sube', sale)?.t0)); queda('casa'); }

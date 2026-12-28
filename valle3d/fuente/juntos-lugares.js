@@ -6,7 +6,7 @@ import { caminoEntre, RATOS } from './tres-lugares.js';
 const AL_PRADO = { llega: 'norte', desde: { siesta: { llega: 'cancha' }, pesca: { llega: 'prado' } } };
 /** `en`: el sitio de cada uno, [x, z, hacia dónde mira]; `llega`: en qué cruce dejan el camino (tres-lugares.js: `PLANO`); `via`: sus últimos pasos hasta ahí; `como`: a cuál de los tres copia el más chico; `tarda`: cuánto se atrasan, si a esa hora un vecino cruza por donde pasan. */
 export const SITIO = {
-  lleva: { ...AL_PRADO, en: enJuego('lleva') }, pelota: { ...AL_PRADO, en: enJuego('pelota') },
+  lleva: { ...AL_PRADO, en: enJuego('lleva') }, pelota: { llega: 'norte', desde: { ...AL_PRADO.desde, pesca: { llega: 'prado', entra: { peluche: [], peque: [[9, 107], [4.6, 107.4]] } } }, en: enJuego('pelota') },
   pesca: { llega: 'milpa', como: 'camisita', en: { peluche: [35.6, 101.3, 2.3], peque: [33.1, 101.2, 2.2] }, via: { peluche: [[32, 104]], peque: [] } },
   escuela: { llega: 'escuela', como: 'camisita', en: { peluche: [17.3, 83.5, -0.3], peque: [21.4, 81, -0.5] }, via: { peluche: [], peque: [[18.4, 81.9]] } },
   cartero: { llega: 'calle', como: 'chiquitin', en: { peluche: [-36.7, 75.4, -0.5], peque: [-34.7, 76.3, -0.4] } },

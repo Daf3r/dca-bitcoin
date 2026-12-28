@@ -1,0 +1,82 @@
+// (766) Los cinco juntos (los tres hermanos, el más chico y Puppy), contado sin dibujar nada, día por día y en los tres mapas: a qué juegan, que nadie se tope con nadie de camino, cuánto se ve a Puppy y cuánto rato
+// andan o juegan. Todo sale de la fecha y la hora, así que se cuenta igual que se ve.
+//   node tests/los_cinco_juntos.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const MAPAS = ['', 'reino', 'remiendo'], H = 3600, NOMBRE = (/** @type {string} */ m) => m || 'valle', TRES = ['guia', 'camisita', 'chiquitin'];
+const ok = (/** @type {string} */ que) => console.log(`ok   ${que}`), hora = (/** @type {number} */ x) => new Date(x * 1000).toISOString().slice(11, 19);
+/** @type {any} */
+const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
+/** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
+const /** @type {any} */ ctx = { localStorage: { getItem: () => null }, document: { documentElement: { style: { setProperty() {} }, dataset: {}, toggleAttribute() {} }, querySelectorAll: () => [], addEventListener() {} }, console };
+ctx.window = ctx;
+vm.runInNewContext(readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
+const C = ctx.libroCielo, { build } = await import('../valle3d/mundos.mjs'), { momentoEn } = await import('../app/static/fechas-3d.js'), { conEllos, JUEGOS, ratosDe } = await import('../app/static/hermanos-3d.js');
+/** Las piezas de un mapa. @param {string} mundo @returns {Promise<any>} */
+const piezas = async (mundo) => {
+  process.env.MUNDO = mundo; // mundos.mjs lo lee al empezar
+  const { outputFiles } = await build({
+    stdin: { contents: "export { planDelDia } from './tres-plan.js'; export { RATOS } from './tres-lugares.js'; export { R, SITIO } from './juntos-lugares.js'; export { SITIOS } from './juegos.js'; export { planDe } from './peque-dia.js'; export { juegos } from './los-juegos.js'; export { donde } from './tres-plan.js'; export { vegetacion } from './vegetacion.js'; export { L, REVISA } from './juegos.js'; export { TALA } from './tres-lugares.js'; export * from './posa.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+    write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error', nodePaths: [fileURLToPath(new URL('../valle3d/node_modules', import.meta.url))],
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
+};
+/** Cuatro semanas desde que Puppy va con ellos, y un día de cada diez del resto del año. */
+const dia = (/** @type {number} */ k) => new Date(Date.UTC(2026, 11, 27 + k)).toISOString().slice(0, 10), MES = Array.from({ length: 28 }, (_, k) => dia(k)), DIAS = [...MES, ...Array.from({ length: 33 }, (_, k) => dia(35 + 10 * k))];
+
+for (const mapa of MAPAS) {
+  const P = await piezas(mapa), n = NOMBRE(mapa);
+  P.juegos();
+  // ── Los juegos ── cada quien llega caminando al punto donde empieza: si no coinciden, brincaría.
+  for (const j of JUEGOS) {
+    const S = P.SITIOS(j);
+    for (const q of TRES) { const [x, z, r] = P.RATOS[j].estan[q], [x1, z1, r1] = S[q]; assert.ok(Math.hypot(x - x1, z - z1) < 0.02 && Math.cos(r - r1) > 0.999, `${n}, ${j}: ${q} no llega a donde empieza el juego`); }
+    for (const q of ['peluche', 'peque']) assert.ok(Math.hypot(P.R[j].estan[q][0] - S[q][0], P.R[j].estan[q][1] - S[q][1]) < 0.02 && P.SITIO[j].en[q], `${n}, ${j}: ${q} no llega a donde empieza el juego`);
+  }
+  // ── Por dónde pisan ── ni un árbol, ni una mata, ni una piedra. Cada planta: [x, z, lo que ocupa, a cuánto le pasan, quién].
+  const { troncos, bajos } = P.vegetacion(1).userData, quitada = (/** @type {number} */ x, /** @type {number} */ z) => [...P.TALA, ...(P.FUERA ?? [])].some(([a, b, r = 0.12]) => Math.hypot(x - a, z - b) < r);
+  const /** @type {any[]} */ plantas = [...troncos.map((/** @type {any} */ t) => [t[0], t[2], 0.3, 9, '']), ...bajos.filter((/** @type {any} */ b) => b[3]).map((/** @type {any} */ b) => [b[0], b[2], 0.7 * b[3], 9, ''])].filter(([x, z]) => !quitada(x, z)), vistos = new Set();
+  const pisa = (/** @type {number} */ x, /** @type {number} */ z, /** @type {string} */ q, /** @type {string} */ que) => { for (const p of plantas) { if (Math.abs(p[0] - x) > 3 || Math.abs(p[1] - z) > 3) continue; const d = Math.hypot(p[0] - x, p[1] - z) - p[2] - 0.3 * P.L[q]; if (d < p[3]) { p[3] = d; p[4] = `${q}, ${que}`; } } };
+  const nuevo = (/** @type {string} */ c) => !vistos.has(c) && vistos.add(c);
+  for (const j of JUEGOS) for (const q of Object.keys(P.L)) for (let u = 0, t = P.REVISA.JUEGOS[j].T; u < t; u += 0.1) { const e = P.REVISA.JUEGOS[j].va[q].en(u); pisa(e.x, e.z, q, j); }
+  let juegan = 0, visto = 0, peor = [99, ''], roce = [0, ''], anda = 0, dias = 0;
+  for (const f of DIAS) {
+    const ratos = ratosDe(C, f, {}, mapa), hoy = ratos.map(([r]) => r).filter((r) => JUEGOS.includes(r));
+    assert.equal(new Set(hoy).size, hoy.length, `${n}, ${f}: repiten un juego: ${hoy}`);
+    if (hoy.length) juegan++;
+    const plan = P.planDelDia(ratos, 160), k = P.planDe(plan, 0), pup = k.dias[0];
+    for (const d of k.dias) for (const g of d) if (g.w?.falta > roce[0]) roce = [g.w.falta, `${d.q}, el ${f} a las ${hora(g.t0)}`];
+    for (const v of plan.viajes) if (nuevo(`${v[3]} ${v[2]} ${JSON.stringify(v[4])}`)) for (const q of TRES) for (let s = v[0]; s < v[1]; s += 0.25) { const { d } = P.donde(plan, q, s); if (d?.x !== undefined && !(d.y > 25)) pisa(d.x, d.z, q, `de ${v[3]} a ${v[2]}`); }
+    for (const d of k.dias) for (const g of d) if (g.w && nuevo(`${d.q} ${g.t0 | 0} ${g.w.largo}`)) for (let s = g.t0; s < g.t1; s += 0.25) { const e = g.w.en(s); if (e) pisa(e[0], e[1], d.q, `el ${f} a las ${hora(s)}`); }
+    // ── Puppy ── con ellos, arriba en el tablado, sirviendo la mesa, o en la plaza haciendo la cena.
+    let ve = 0, va = 0;
+    for (let s = 7 * H; s < 22 * H; s += 60) {
+      const g = pup.find((/** @type {any} */ x) => s >= x.t0 && s < x.t1), c = plan.ratos.comen, e = plan.ratos.cenan;
+      if (g || (c && s > c.c0 && s < c.c0 + c.dura) || (e && s > e.c0 && s < e.c0 + e.dura) || conEllos(momentoEn(C, f, s / H), ratos, s / H, mapa) === 'cocina') ve++;
+    }
+    for (let s = 7 * H; s < 18 * H; s += 60) if (plan.viajes.some((/** @type {any} */ v) => s >= v[0] && s < v[1]) || JUEGOS.some((j) => plan.ratos[j] && s >= plan.ratos[j].c0 && s < plan.ratos[j].c0 + plan.ratos[j].dura)) va++;
+    if (hoy.length === 2) { dias++; anda += va / 660; }
+    if (!MES.includes(f)) continue;
+    visto += ve / 900 / MES.length;
+    if (ve / 60 < peor[0]) peor = [ve / 60, f];
+  }
+  assert.ok(juegan > DIAS.length / 3, `${n}: solo juegan ${juegan} de ${DIAS.length} días`);
+  ok(`${n}: juegan ${juegan} de ${DIAS.length} días, nunca dos veces a lo mismo, y cada quien llega andando a donde empieza`);
+  // A cuánto quedan de no tener su aire: menos de medio metro no es tocarse (lo mide con los de verdad los_tres_hermanos).
+  assert.ok(roce[0] < 0.5, `${n}: de camino les faltan ${Number(roce[0]).toFixed(2)} m de aire (${roce[1]})`);
+  ok(`${n}: de un rato a otro nadie se topa con nadie`);
+  const enMedio = plantas.filter((p) => p[3] < -0.1).map((p) => `[${p[0].toFixed(2)}, ${p[1].toFixed(2)}] (${p[4]})`);
+  assert.equal(enMedio.length, 0, `${n}: atraviesan una planta o una piedra: ${enMedio.join('; ')}`);
+  ok(`${n}: ni caminando ni jugando atraviesan una planta`);
+  assert.ok(visto >= 0.8 && Number(peor[0]) >= 9, `${n}: a Puppy se le ve ${(visto * 100).toFixed(0)} % del día y, el que menos, ${Number(peor[0]).toFixed(1)} h (${peor[1]})`);
+  ok(`${n}: de 7 a 22, a Puppy se le ve ${(visto * 100).toFixed(0)} % del tiempo; el día que menos, ${Number(peor[0]).toFixed(1)} h (${peor[1]})`);
+  console.log(`     ${n}: los días de dos juegos, de 7 a 18 andan o juegan ${((anda / dias) * 100).toFixed(0)} % del tiempo`);
+  // ── Va aparte ── lo de los juegos no llega con la portada.
+  const lee = (/** @type {string} */ x) => readFileSync(new URL(`../app/static/${x}${mapa && `-${mapa}`}.js`, import.meta.url), 'utf8'), suyo = lee('valle-3d-los-juegos');
+  assert.ok(suyo.length < 40_000 && suyo.includes('#fff1dc') && !lee('valle-3d-peluche').includes("name='juegos'"), `${n}: los juegos pesan ${suyo.length} bytes`);
+  ok(`${n}: los juegos van aparte y pesan ${(suyo.length / 1000).toFixed(0)} KB`);
+}
+console.log('OK los cinco juntos');
