@@ -71,7 +71,9 @@ with server.connect() as original, sqlite3.connect(":memory:") as previa:
     previa.commit()
     anteriores = previa.execute("SELECT * FROM envios ORDER BY rowid").fetchall()
     assert server.version_esquema(previa) == 24
-    assert server.migrar(previa) == [25, 26, 27, 28] and server.migrar(previa) == []
+    assert server.migrar(previa) == [25, 26, 27, 28, 29, 30, 31, 32] and server.migrar(previa) == []
+    for tabla in ("compras", "traslados"):
+        assert not previa.execute(f"SELECT id FROM {tabla} WHERE referencia IS NULL OR reponer_de IS NOT NULL").fetchall()
     assert not previa.execute("SELECT * FROM consultas_envio").fetchall()
     assert previa.execute("SELECT * FROM envios ORDER BY rowid").fetchall() == anteriores
 
