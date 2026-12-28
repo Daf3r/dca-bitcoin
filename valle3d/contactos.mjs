@@ -15,6 +15,7 @@ const { outputFiles } = await build({
   stdin: { contents: `
     export { vida } from './vida.js';
     export { RADIO } from './enseres.js';
+    export { MUELLE } from './laguna.js';
     export { tren } from './tren.js';
     export { playa } from './playa.js';
     export { gentePlaya } from './playa-gente.js';
@@ -375,6 +376,57 @@ function playa() {
   }
 }
 
+function muelle() {
+  for (const fecha of ['2026-04-04', '2035-03-24']) salto(fecha);
+}
+
+function salto(fecha) {
+  const { paso, de } = plaza('gloria', fecha, 12);
+  const s = de('osezno'), h = s.obj.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color);
+  const { skinIndex, skinWeight } = h.geometry.attributes, cara = [], manos = [], suelas = [[], []], p = new T.Vector3();
+  for (let j = 0; j < skinIndex.count; j++) {
+    const b = skinIndex.getX(j);
+    if (b === 2) cara.push(j);
+    if (b === 11 || b === 12) manos.push(j);
+    if ((b === 13 || b === 14) && skinWeight.getX(j) > 0.99) suelas[b - 13].push(j);
+  }
+  assert.ok(suelas.every((pie) => pie.length));
+  const limite = 0.018;
+  const recorrido = [];
+  for (let n = 0; n <= 270; n++) {
+    paso(n / 60);
+    if (n >= 137 && n <= 246) for (const pie of suelas) for (const j of pie) {
+      h.getVertexPosition(j, p).applyMatrix4(h.matrixWorld);
+      assert.ok(p.y >= lib.MUELLE.y - 0.0001, 'La suela entra en la tabla ' + (lib.MUELLE.y - p.y) + ' m en ' + n / 60 + ' s.');
+    }
+    if (n < 240) continue;
+    const pies = [13, 14].map((j) => s.huesos[j].getWorldPosition(new T.Vector3()));
+    if (recorrido.length > 1) pies.forEach((pie, j) => {
+      const d = pie.clone().addScaledVector(recorrido.at(-1)[j], -2).add(recorrido.at(-2)[j]).length();
+      assert.ok(d < limite, 'El tobillo cambia de velocidad al despegar, ' + d + ' m');
+    });
+    recorrido.push(pies);
+  }
+  for (const inicio of [11.2, 29.2]) for (let n = 0; n <= 66; n++) {
+    paso(inicio + n / 30);
+    if (n >= 15 && n <= 50) {
+      // El pasamanos mide 5,5 cm de radio. Se admite un centímetro para el hueco entre dos vértices del guante.
+      let distancia = Infinity;
+      for (const j of manos) {
+        h.getVertexPosition(j, p).applyMatrix4(h.matrixWorld);
+        const dx = Math.abs(p.x - 44.85) - 0.34;
+        distancia = Math.min(distancia, Math.hypot(dx, Math.max(-1.08 - p.y, p.y - 1.12, 0), p.z - 96.7));
+      }
+      assert.ok(distancia < 0.065, 'Se soltaron las dos manos al salir del agua, ' + distancia + ' m.');
+    }
+    for (const j of cara) {
+      h.getVertexPosition(j, p).applyMatrix4(h.matrixWorld);
+      if (Math.abs(p.x - 44.85) > 0.38) continue;
+      for (const y of [0.42, 0.02, -0.38, -0.78]) assert.ok(Math.hypot(p.y - y, p.z - 96.7) > 0.05, 'Un peldaño atraviesa la cara.');
+    }
+  }
+}
+
 function aguadora() {
   const { paso, de } = plaza('abrepuertas', '2027-02-01', 5.75), s = de('aguadora');
   const pies = [13, 14].map((i) => s.huesos[i]), antes = [];
@@ -479,7 +531,7 @@ function quiosco() {
   malla.material.dispose(); malla.geometry.dispose();
 }
 
-const pruebas = { espera, pinata, pases, playa, pan, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
+const pruebas = { espera, pinata, pases, playa, muelle, pan, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
 for (const k of arg.length ? arg : Object.keys(pruebas)) {
   assert.ok(Object.hasOwn(pruebas, k), `No hay prueba «${k}» en ${mundo || 'el valle'}`);
   pruebas[k]();

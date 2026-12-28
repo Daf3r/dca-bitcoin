@@ -324,9 +324,10 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * dos); `mira` = [x, y] hacia el puntero; `cielo` levanta la vista; `mece` lleva el compás; `manos` = [izquierda, derecha], cada una una
    * postura de `TOMA`, o [postura, otra, cuánto de la otra], o `{ capas: [[postura, peso]…] }` para ir de una a otra (camina.js); `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos;
    * `monta`, cuánto lleva las patas abiertas, a hombros de otro (juntos.js), y `abierto`, cuánto le salen a los lados (670); `sienta`, cuánto está sentado quien tiene cuerpo de pie, y `patalea`, cuánto mece las patas así (670); `afina`, cuánto deja de tocar para afinar; `sacude`, cuánto levanta la `pata` (0 o 1) para sacudirle el polvo;
+   * `despega`, cómo recoge las piernas quien salta del muelle al agua (772).
    * `aparta`, cuánto separa de la cara la patita con que saluda (681); `apoya`, 0 si lo que lleva no llega al suelo, como un tazón. (732)
    */
-  const anima = (t, { anda = 0, zanco = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, abierto = 0, prepara = 0, apoya = 1, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0, cambia = false } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, despega, abierto = 0, prepara = 0, apoya = 1, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0, cambia = false } = {}) => {
     afina = af;
     const dt = t - tAntes;
     tAntes = t;
@@ -369,7 +370,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
           pie.rotation.set(-0.12 * sacude, 0, sacude * 0.34 * sin(t * 19));
         }
       });
-      if (monta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((-1.05 + 0.75 * abierto) * monta, 0, (0.62 + 0.62 * abierto) * l * monta); pie.rotation.set(0.35 * monta + 0.12 * sin(f * 2.3 + l) * monta, 0, 0); }
+      if (despega) despega(b, f); // (772) la carrera continúa en el aire antes de recoger las patas
+      else if (monta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((-1.05 + 0.75 * abierto) * monta, 0, (0.62 + 0.62 * abierto) * l * monta); pie.rotation.set(0.35 * monta + 0.12 * sin(f * 2.3 + l) * monta, 0, 0); }
       // (670) Quien está de pie se sienta en un borde: las patitas van al frente, y con `patalea` se mecen una y otra.
       if (sienta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) {
         p.rotation.set(mezcla(p.rotation.x, -1.32 + 0.2 * patalea * sin(t * 3.4 + l * 1.4), sienta), 0, mezcla(p.rotation.z, 0.26 * l, sienta));

@@ -77,3 +77,11 @@ En las cenas del 24 y el 31 de diciembre y en el recalentado del 25 se corre la 
 En `apoyo-loza.js` se guarda el relieve de cada guante con respecto a su muñeca. Una vez puestos los brazos se calcula la altura a la que el primer dedo toca la cara inferior del plato. Los cuatro milímetros de asiento en el guante permiten apreciar el contacto al acercarse. El cálculo sigue las caras del plato en cada nivel de detalle. Los dedos que han pasado del borde dejan de sostenerlo.
 
 En `valle3d`, `node contactos.mjs pan` sigue las manos de las cuatro personas durante treinta segundos de movimiento. Se comprueba la separación respecto de los panes y el apoyo de la loza a partir de la malla de los guantes. La misma prueba se puede correr con `MUNDO=reino` y `MUNDO=remiendo`.
+
+## El clavado del osezno
+
+El último paso continúa en el aire. `clavado.js` conserva la postura y la velocidad de los dos tobillos al despegar. En las cuatro décimas de segundo siguientes la curva de cada pierna llega a la postura de bomba. Si se abre una postal sin carrera previa, el salto parte del pie en reposo. En la segunda vuelta el osezno anticipa el clavado de cabeza levantando los brazos durante la carrera.
+
+Al nadar abre el codo y empuja el agua con las manos a los lados de la cara. Al llegar a la escalera levanta la cabeza y alterna las palmas en la baranda. La distancia al primer peldaño depende de la talla. El pescador conserva su respingo y su protesta.
+
+En `valle3d`, corre `node contactos.mjs muelle` en los tres mapas. Se revisan los vértices de las suelas en la carrera y la continuidad de los tobillos al despegar, a 60 cuadros por segundo, con las tallas de 2026 y 2035. En la subida se revisan la cara y el agarre tanto en la primera como en la segunda vuelta. Para comprobar la continuidad de la escena completa se puede correr `node movimiento.mjs --fino --segundos 37 gloria canicula`.

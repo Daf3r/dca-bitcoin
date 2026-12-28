@@ -3,6 +3,7 @@
 // se queja del ruido. Todo queda de este lado del lago.
 import * as T from 'three';
 import { entre as funde } from './camina.js';
+import { BRAZADA, enLaEscalera, PELDANO, impulso } from './clavado.js';
 import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { enRonda, ESCALERA as PELDANOS, MUELLE, RONDA } from './laguna.js';
@@ -17,15 +18,17 @@ const CORRE = 24;
 
 // ── El clavado ──
 /** Un clavado completo, en segundos: toma carrera, vuela, se hunde, sale riéndose, nada a la escalera, sube, se sacude y vuelve a la fila. */
-const VUELTA = 18, VUELA = 4.1, CAE = 5.05, SALE = 6.1, NADA = 8, SUBE = 11.4, ARRIBA = 13.4, SECA = 14.2, VUELVE = 15.4, LISTO = 16.7;
+const VUELTA = 18, VUELA = 4.1, CAE = 5.05, SALE = 6.1, NADA = 8, SUBE = 11.4, ARRIBA = 13.4, SECA = 14.38, VUELVE = 15.52, LISTO = 16.88;
 const FILA = [45.95, 95.35], BORDE = [42.6, 95.75], CHAPUZON = [40.95, 98.1], ESCALERA = [PELDANOS, 97.4];
 /** Lo que tarda en despegar: empuja con las patas, no sale disparado. */
-const IMPULSO = 0.2, EN_EL_BORDE = min(1, 1.05 * paso(2.5, VUELA + 0.35, VUELA)); // aún va corriendo cuando salta
+const CARRERA = 2.29, IMPULSO = 0.2, EN_EL_BORDE = min(1, 1.05 * paso(CARRERA, VUELA + 0.35, VUELA)); // aún va corriendo cuando salta
 const NADA_EN_MANO = [null, null], FASES = [VUELA, SALE, NADA, SUBE, SECA, VUELVE];
 /** Lo que hace en el segundo `w`. Al cambiar de fase, la postura nueva entra poco a poco: las manos no saltan de un sitio a otro. */
-function clavado(t, s, w, n) {
-  const i = FASES.findLastIndex((x) => w >= x), k = i < 0 ? 1 : paso(FASES[i], FASES[i] + 0.34, w), antes = k < 1 ? fase(t, s, w, n, i - 1) : null, h = fase(t, s, w, n, i);
-  return antes ? { ...funde(antes, h, max(k, 1e-4)), propio: true, monta: h.monta, zanco: (k < 0.5 ? antes : h).zanco } : h;
+function clavado(t, s, w, n, recoge) {
+  const i = FASES.findLastIndex((x) => w >= x), k = i < 0 ? 1 : paso(FASES[i], FASES[i] + (i === 0 || i === 2 ? 0.58 : 0.34), w), antes = k < 1 ? fase(t, s, w, n, i - 1) : null, h = fase(t, s, w, n, i);
+  const gesto = antes ? { ...funde(antes, h, max(k, 1e-4)), propio: true, monta: h.monta, zanco: (k < 0.5 ? antes : h).zanco } : h;
+  if (n % 2 === 0 && w > VUELA - 0.24 && w < VUELA + 0.4) gesto.despega = (b, f) => recoge(w - VUELA, b, f);
+  return gesto;
 }
 /** Por dónde va y qué hace en la fase `q` (−1, en la fila). `n`, qué vuelta es: una va de bomba y la otra de cabeza. */
 function fase(t, s, w, n, q) {
@@ -33,13 +36,13 @@ function fase(t, s, w, n, q) {
   o.rotation.order = 'YXZ';
   const pon = (x, y, z, ry, rx = 0) => { o.position.set(x, y, z); o.rotation.set(rx, ry, 0); };
   if (q < 0) {
-    const k = paso(2.5, VUELA + 0.35, w), d = 3.37 * k; // aún va rápido al llegar al borde
+    const k = paso(CARRERA, VUELA + 0.35, w), d = 3.37 * k; // aún va rápido al llegar al borde
     pon(mezcla(FILA[0], BORDE[0], min(1, k * 1.05)), sobre, mezcla(FILA[1], BORDE[1], min(1, k * 1.05)), r0);
-    return { anda: entre(w, 2.5, 2.8, VUELA, VUELA + 0.2), zanco: d / 1.25, propio: true, brinca: w > 0.6 && w < 2.4 ? ((w - 0.6) % 0.6) / 0.6 : 0, saluda: entre(w, 0.3, 0.7, 1.9, 2.4), brazo: 0, cielo: 0.2, manos: NADA_EN_MANO };
+    return { anda: entre(w, CARRERA, CARRERA + 0.3, VUELA, VUELA + 0.2), zanco: d / 1.68, propio: true, brinca: w > 0.43 && w < 2.23 ? ((w - 0.43) % 0.6) / 0.6 : 0, saluda: max(entre(w, 0.07, 0.75, 1.26, 1.94), bomba ? 0 : paso(3.1, VUELA, w)), brazo: 0, cielo: 0.2, manos: NADA_EN_MANO };
   }
   if (q === 0) {
     const s0 = w - VUELA, kx = s0 / (CAE - VUELA), k = (s0 < IMPULSO ? (s0 * s0) / (2 * IMPULSO) : s0 - IMPULSO / 2) / (CAE - VUELA - IMPULSO / 2), a = paso(0, 1, tope(k)), sube = 2.5 * 4 * k * (1 - k), centro = mezcla(sobre + h, AGUA + 0.2, k * k * 0.35 + k * 0.65) + (k < 1 ? sube : -9 * (k - 1));
-    const gira = bomba ? 0.32 * sin(PI * tope(k)) : 2.72 * paso(0.12, 0.95, k);
+    const gira = bomba ? 0.32 * sin(PI * tope(k)) : 2.72 * paso(0.025, 0.99, k);
     const x = mezcla(mezcla(FILA[0], BORDE[0], EN_EL_BORDE), CHAPUZON[0], min(kx, 1.15)), z = mezcla(mezcla(FILA[1], BORDE[1], EN_EL_BORDE), CHAPUZON[1], min(k, 1.15));
     // Gira alrededor de su centro, no de los pies.
     pon(x - sin(r1) * sin(gira) * h, max(centro, AGUA - 5) - cos(gira) * h, z - cos(r1) * sin(gira) * h, mezcla(r0, r1, a), gira);
@@ -47,28 +50,32 @@ function fase(t, s, w, n, q) {
   }
   if (q === 1) {
     // Sale de golpe, se queda con la cabeza fuera y levanta los brazos.
-    const k = paso(SALE, SALE + 0.45, w), y = mezcla(-3.4, -1.3, k) + 0.5 * entre(w, SALE + 0.1, SALE + 0.4, SALE + 0.4, SALE + 0.9) + 0.05 * sin(t * 3);
+    const k = paso(SALE, SALE + 0.56, w), y = mezcla(-3.4, -1.3, k) + 0.5 * entre(w, SALE + 0.1, SALE + 0.56, SALE + 0.56, SALE + 1.06) + 0.05 * sin(t * 3);
     pon(CHAPUZON[0] + 0.25, AGUA + y, CHAPUZON[1], mezcla(r1, -0.25, k));
     return { propio: true, saluda: entre(w, SALE + 0.3, SALE + 0.8, NADA - 0.5, NADA), brazo: 0, mece: 0.8 * sin(t * 6), cielo: 0.4, manos: [V.alas, V.alas] };
   }
+  // El hocico de los mayores asoma más. Dejan ese espacio al terminar la brazada y
+  // se acercan cuando la nariz ya está por encima del último peldaño.
+  const espacio = 0.18 + 0.14 * tope((alto - 2.6) / 0.55) * (1 - paso(SUBE + 0.78, ARRIBA, w));
   if (q === 2) {
+    const largo = 0.85 * entre(w, NADA + 1.4, SUBE - 1.0, SUBE - 0.33, SUBE);
     const k = paso(NADA, SUBE, w), rumbo = atan2(ESCALERA[0] - CHAPUZON[0], ESCALERA[1] - CHAPUZON[1]);
-    pon(mezcla(CHAPUZON[0] + 0.25, ESCALERA[0], k), AGUA - mezcla(1.3, 1.05, k) + 0.06 * sin(t * 4.2), mezcla(CHAPUZON[1], ESCALERA[1], k), mezcla(mezcla(-0.25, rumbo, paso(NADA, NADA + 0.5, w)), PI, paso(SUBE - 0.6, SUBE, w)), 0.18 * entre(w, NADA, NADA + 0.5, SUBE - 0.6, SUBE));
+    pon(mezcla(CHAPUZON[0] + 0.25, ESCALERA[0], k), AGUA - mezcla(1.3, 1.05, k) + mezcla(0.05 * sin(t * 3), 0.06 * sin(t * 4.2), paso(NADA, NADA + 0.45, w)), mezcla(CHAPUZON[1], ESCALERA[1] + espacio, k) + largo, mezcla(mezcla(-0.25, rumbo, paso(NADA, NADA + 0.9, w)), PI, paso(SUBE - 0.6, SUBE, w)), 0.18 * entre(w, NADA, NADA + 0.9, SUBE - 0.6, SUBE));
     const b = 0.5 + 0.5 * sin(t * 5.2);
-    return { propio: true, manos: [{ capas: [[V.junta, 1], [V.sube, b]] }, { capas: [[V.junta, 1], [V.sube, 1 - b]] }], mece: 0.5 * sin(t * 5.2), cielo: 0.3 };
+    return { propio: true, manos: BRAZADA(b), mece: 0.5 * sin(t * 5.2), cielo: 0.3 };
   }
   if (q === 3) {
-    const k = paso(SUBE, ARRIBA, w), llega = paso(ARRIBA, SECA, w), b = 0.5 + 0.5 * sin(w * 5.6);
-    pon(ESCALERA[0], mezcla(AGUA - 1.05, sobre, k) + 0.25 * sin(PI * llega), mezcla(ESCALERA[1], FILA[1], llega), PI * (1 - llega));
-    return { propio: true, anda: 0.6 * max(1 - llega, 0.4), zanco: w * 1.1, manos: [b, 1 - b].map((x) => ({ capas: [[V.caja, 1 - llega], [V.sube, x * tope(1 - 2 * llega)]] })) };
+    const k = paso(SUBE, ARRIBA, w), llega = paso(ARRIBA, SECA, w);
+    pon(ESCALERA[0], mezcla(AGUA - 1.05, sobre, k) + 1.32 * sin(PI * llega) + 0.16 * sin(PI * llega) * (2 * llega - 1), mezcla(ESCALERA[1] + espacio, FILA[1], llega), PI * (1 - llega));
+    return { propio: true, anda: 0.6 * max(1 - llega, 0.4), zanco: w * 1.1, manos: [0, 1].map(() => ({ capas: [[PELDANO, 1 - llega]] })) };
   }
   if (q === 4) { // se sacude como un perrito
-    const k = entre(w, SECA, SECA + 0.2, VUELVE - 0.3, VUELVE);
-    pon(ESCALERA[0], sobre, FILA[1], 0.26 * k * sin(t * 15));
-    return { propio: true, mece: 3 * k * sin(t * 15), gira: -0.3 * k * sin(t * 15), manos: [V.alas, V.alas].map((m) => ({ capas: [[m, k * 0.8]] })) };
+    const k = entre(w, SECA, SECA + 0.28, VUELVE - 0.3, VUELVE);
+    pon(ESCALERA[0], sobre, FILA[1], 0.26 * k * sin(t * 10));
+    return { propio: true, mece: 3 * k * sin(t * 10), gira: -0.3 * k * sin(t * 10), manos: [V.alas, V.alas].map((m) => ({ capas: [[m, k * 0.8]] })) };
   }
   const k = paso(VUELVE, LISTO, w), gira = paso(LISTO - 0.2, VUELTA, w);
-  pon(mezcla(ESCALERA[0], FILA[0], k), sobre, FILA[1], mezcla(PI * 0.5 * paso(VUELVE, VUELVE + 0.3, w), r0, gira));
+  pon(mezcla(ESCALERA[0], FILA[0], k), sobre, FILA[1], mezcla(PI * 0.5 * paso(VUELVE, VUELVE + 0.5, w), r0, gira));
   return { propio: true, anda: max(entre(w, VUELVE, VUELVE + 0.3, LISTO - 0.2, LISTO), 0.4 * entre(gira, 0, 0.3, 0.7, 1)), zanco: k * 1.1 + gira, manos: NADA_EN_MANO };
 }
 
@@ -208,11 +215,12 @@ export function verano({ pieza, lleva, cinne }) {
   const LLANTA = [36.15, 98.85], flota = (t) => [LLANTA[0] + 0.32 * sin(t * 0.13), LLANTA[1] + 0.2 * sin(t * 0.19 + 1), -0.62 + 0.26 * sin(t * 0.11)];
   const guion = (todos) => () => {
     const agua = pieza('ondas del baño', () => ondas(3)), chof = pieza('agua del clavado', chapuzon, CHAPUZON[0], AGUA + 0.03, CHAPUZON[1]), camara = pieza('flotador de llanta', llanta), pato = cinne('osezna', 'flotador de pato', CUERPO, flotadorDePato);
+    const recoge = impulso();
     let donde = [0, 0, 0], buzo = null;
     return {
       corre: CORRE, nada: 1, clavados: (u) => floor((u - CORRE + VUELTA - CAE) / VUELTA), fuera: todos ? ['globero'] : [],
       estan: {
-        osezno: [FILA[0], FILA[1], -1.5, (u, s, t) => { buzo = s; const [w, n] = va(u); return u < CORRE ? clavado(t, s, 0.2 + 0.05 * sin(t), 0) : clavado(t, s, w, n); }, { y: MUELLE.y }],
+        osezno: [FILA[0], FILA[1], -1.5, (u, s, t) => { buzo = s; const [w, n] = va(u); return u < CORRE ? clavado(t, s, 0.2 + 0.05 * sin(t), 0) : clavado(t, s, w, n, recoge); }, { y: MUELLE.y }],
         // En su flotador, delante de la fila: los patitos creen que el de hule es la mamá.
         osezna: en(RONDA.x, RONDA.z, 0, (_u, s, t) => {
           const a = enRonda(t), x = RONDA.x + cos(a) * RONDA.rx, z = RONDA.z + sin(a) * RONDA.rz, ola = 0.035 * sin(t * 1.9), c = ciclo(t, 13);
@@ -232,8 +240,8 @@ export function verano({ pieza, lleva, cinne }) {
         }, { y: AGUA - 0.4 }),
         // El pescador no se va: es su muelle. Con cada chapuzón da un respingo, se vuelve y reclama.
         pescador: [MUELLE.x, MUELLE.z, -0.35, (u, _s, t) => {
-          const w = desde(u), susto = w < 0.55 ? w / 0.55 : 0, ve = entre(w, 0.35, 0.9, 4.6, 5.4), grita = entre(w, 0.9, 1.3, 3.9, 4.4), no = entre(w, 4.2, 4.6, 6.2, 7);
-          return { brinca: susto, gira: 0.95 * ve + 0.22 * no * sin(t * 7), baja: 0.25 * ve + 0.35 * no, mece: 0.7 * grita * sin(t * 8), manos: grita > 0.02 ? [{ capas: [[V.brindis, grita * (0.78 + 0.22 * sin(t * 13))]] }, null] : undefined };
+          const w = desde(u), susto = w < 0.92 ? w / 0.92 : 0, ve = entre(w, 0.35, 0.9, 4.6, 5.4), grita = entre(w, 0.9, 1.3, 3.9, 4.4), no = entre(w, 4.2, 4.6, 6.2, 7);
+          return { brinca: susto, gira: 0.95 * ve + 0.22 * no * sin(t * 7), baja: 0.25 * ve + 0.35 * no, mece: 0.7 * grita * sin(t * 8), saluda: grita * (0.78 + 0.22 * sin(t * 8)), brazo: -1 };
         }, { casa: true, suyo: true }],
         // Con el cartero al lado le ofrece otra tajada, que se queda a medio camino, y él enseña la que ya tiene. Sola, en la canícula, come de la suya y
         // celebra cada clavado con la mano libre.
@@ -261,6 +269,7 @@ export function verano({ pieza, lleva, cinne }) {
       // Las ondas van con quien nada: después de mover a los osos.
       remata(u, t) {
         const [x, z] = flota(t), [w] = va(u);
+        if (buzo) enLaEscalera(buzo, w - SUBE, PELDANOS, 96.7, AGUA - 1.05, MUELLE.y);
         agua.userData.pon(0, donde[0], donde[1], donde[2] * (1.12 + 0.07 * sin(t * 1.9)));
         agua.userData.pon(1, x, z, 1.62 + 0.08 * sin(t * 1.5));
         agua.userData.pon(2, buzo?.obj.position.x ?? 0, buzo?.obj.position.z ?? 0, u > CORRE && w > SALE + 0.2 && w < ARRIBA - 0.9 ? 0.74 + 0.07 * sin(t * 4) : 0);
