@@ -67,6 +67,10 @@ export const CEBRA = [[-3.6, 73.4], [-8, 76.4]];
 Object.assign(CRUCES, { bodega: CRUCE, cebra: CEBRA[0], acera: CEBRA[1], aros: [7.2, 88.9], telar: [13.6, 94.8], frente: [13.4, 102.6], capitas: [20.4, 87.2] });
 CAMINOS.splice(0, Infinity, ...CAMINOS.filter(([a, b]) => !SOBRAN.test(a) && !SOBRAN.test(b)), ['bodega', 'cebra'], ['cebra', 'acera'], ['acera', 'patio'], ['bodega', 'aros', [0.1, 75.8], [0.7, 79.5], [1.8, 83.4], [3.9, 87]],
   ['aros', 'loma'], ['aros', 'telar', [10.4, 91.2]], ['telar', 'capitas', [12.6, 91], [14, 87.8], [15.8, 85.9], [18.8, 86.2]], ['capitas', 'aros', [18.8, 86.2], [15.8, 85.9], [12.6, 87.6], [9.6, 88.6]], ['telar', 'loma'], ['telar', 'frente', [14.6, 98]], ['aros', 'norte', [4.6, 91.4], [1.4, 95]], ['norte', 'frente', [4.6, 100], [9.4, 101.6]]);
+// (777) En el remendado se entra hacia la loma por la misma esquina
+// que lleva a los aros. La diagonal del valle pasaba por el bastidor.
+const aLaLoma = CAMINOS.find(([a, b]) => a === 'norte' && b === 'loma');
+aLaLoma.splice(2, aLaLoma.length - 2, [1.4, 95], [3.05, 94.25], [6.15, 94.15]);
 
 export const { ARRIBA, cuestaArriba, metroDe, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan, dentro: [12.4, 0.2], fijos: GUARDIAS });
 export const HOMBROS = todos(VALLE.HOMBROS, alHombro);

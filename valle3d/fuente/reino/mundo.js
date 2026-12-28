@@ -68,3 +68,8 @@ export const SUELO = {
 };
 /** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
 export const SE_SIENTAN = [], SOMBRAS = 49;
+
+/** (777) Lugar que ocupa el instrumento junto al agua, medido desde el centro de la parada. */
+export const TALLER_ORILLA = { orilla: 'faro', x: -3.16, z: 2.55, radio: 1.4 };
+/** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
+export const PUESTOS_PLAZA = [[-27.87, 95.64, .56], [-27.01, 94.97, .62]];

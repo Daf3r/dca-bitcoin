@@ -3,7 +3,7 @@
 // irá alguien dentro de seis segundos, y con eso nadie se topa con nadie y los que se cruzan se saludan.
 import { BANCA } from './quiosco.js';
 import { MUELLE, PUENTE } from './laguna.js';
-import { A_HUERTO } from './mundo.js';
+import { A_HUERTO, PUESTOS_PLAZA } from './mundo.js';
 import { PISO, PLAZA } from './pueblo.js';
 import { AGUA, aLaguna, altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
@@ -14,6 +14,7 @@ export const FIJOS = [
   [-45.6, 104.2, 2.75], [-44.2, 96.6, 2.45], [-39.2, 91.2, 2], [-51.6, 110.2, 0.9], [-37.5, 111.7, 0.9], [-29.6, 111.4, 0.9], [-17.4, 97.1, 1.5], [-24.1, 97, 0.7], [-52.2, 112.6, 1.4], [-57.5, 114.2, 1.6],
   [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-58.4, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-24.3, 98.3, 0.85], [-39.5, 94.9, 0.4],
   [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [BANCA - 1.2, BANCA + 1.2, 97.9, 98.9],
+  ...PUESTOS_PLAZA,
 ];
 /** (669) Los muebles y lo que saque la escena, con `mas` metros de más: para quien lleva capa, martillo o escudo. A las dos bancas de delante, menos: así cruza por el centro y no por el césped. */
 export const holgados = (mas, estorbos = []) => [...FIJOS, ...estorbos].filter((e) => e.length === 3).map(([x, z, r]) => [x, z, r + CUERPO + (r === 0.9 && z > 111 ? mas - 0.7 : mas)]);

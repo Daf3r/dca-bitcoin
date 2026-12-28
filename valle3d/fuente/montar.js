@@ -424,23 +424,24 @@ export async function montar(lienzo, op) {
   const habitual = (d) => (d.meta ? 'meta' : (diez && ratoMundo(d)) || (pel && d.turno === 'cocina' && 'cocina') || (MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || ''));
   // (778) El cartel puede anunciar el espectáculo antes de bajar el archivo.
   // En la plaza real se conserva lo habitual hasta que los actores estén listos.
-  let funcion = hay('plaza-viva'), preparando = false;
+  let funcion = hay('plaza-viva'), preparandoTeatro = null;
   const loSuyo = (d) => {
     const k = habitual(d);
     return d.plazaViva?.turno === k && (funcion || d !== dia) ? d.plazaViva.nombre : k;
   };
-  const alTeatro = () => {
-    if (destruido || preparando || funcion || !dia.plazaViva) return;
-    preparando = true;
-    trae('plaza-viva').then((m) => {
+  function preparaTeatro() {
+    if (destruido || funcion) return;
+    return preparandoTeatro ??= trae('plaza-viva').then((m) => {
       if (destruido) return;
       const antes = momentoDe(dia);
       funcion = m;
       mom?.suma(m, alInstante());
-      ponDia({}, antes);
-      op.alRepartir?.('plaza-viva');
-    }).catch(() => { preparando = false; });
-  };
+      if (dia.plazaViva) {
+        ponDia({}, antes);
+        op.alRepartir?.('plaza-viva');
+      }
+    }).finally(() => { preparandoTeatro = null; });
+  }
   /** Mientras suena la rockola se baila, si lo que toca cede el paso. */
   const momentoDe = (d) => { const m = loSuyo(d); return roc.id && d === dia && !rockolaCalla({ momento: m, h: 12, lluvia: d.tiempo?.lluvia }) ? 'rockola' : m; };
   /** De qué sitio se va y a cuál: la canción de la rockola también cuenta. */
@@ -464,6 +465,27 @@ export async function montar(lienzo, op) {
   const leToca = (d) => Boolean(d.hermanos) || d.turno === 'cocina' || (juegan(d.hora) && CORREN.has(loSuyo(d)));
   // (766) Y lo que hacen los cinco juntos por el valle, en el suyo: solo de día. Si no llega, cada quien sigue en lo de siempre.
   let jue = hay('los-juegos');
+  // (777) Una sola llegada por escena. Una vista cerrada mientras se descarga
+  // no deja un juego huérfano en la siguiente.
+  let juguetes = null, oficio = '', esperandoOficios = null;
+  function armaOficios(m) {
+    if (!m || juguetes || destruido) return;
+    juguetes = m.oficiosCasa({
+      e, cam, orilla: ori, sinEspejo,
+      suena(tipo, nota) {
+        if (!FOTO && !document.hidden) document.dispatchEvent(new CustomEvent('libro:instrumento', { detail: { tipo, nota } }));
+      },
+    });
+    juguetes.fecha(dia);
+    juguetes.ponOrilla(paseo.d);
+    pide();
+  }
+  function preparaOficios() {
+    if (juguetes || destruido) return;
+    const m = hay('oficios-casa');
+    if (m) return armaOficios(m);
+    return esperandoOficios ??= trae('oficios-casa').then(armaOficios).finally(() => { esperandoOficios = null; });
+  }
   const losJuegos = (d, hasta) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < hasta ? Promise.all([trae('los-juegos'), trae('otras-rondas').catch(() => null)]).then(([m]) => { jue = m; }).catch(() => {}) : null);
   const juntos = () => { if (jue && !her.visitas.juegos) { her.suma(jue.juegos(her.visitas), 'juegos'); sinEspejo(her.grupo); } };
   // Si al abrir ya le toca, se pide mientras se arma el valle: llega antes de que se enseñe, y ya está en lo suyo. Si tarda, viene caminando.
@@ -530,7 +552,7 @@ export async function montar(lienzo, op) {
     if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
     const momento = momentoDe(dia);
     cofre.pon(dia.capsula, momento === 'capsula');
-    alTeatro();
+    if (dia.plazaViva) preparaTeatro()?.catch(() => {});
     peluche(); // antes que la plaza: así ya se sabe si el cachorrito anda con ellos
     if ((momento || dia.navidad || (pel && juegan())) && !mom) {
       mom = momentos(osos, FOTO, lasDoce, () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, s: segundo(), carta: her.carta, ratos: her.ratos, turno: dia.turno, juega: juegan(), amigos: Object.values(her.visitas.compania?.sitios ?? {}).flatMap(({ p }) => (p[1] < 3 ? [[p[0], p[2], 0.7]] : [])) }));
@@ -580,6 +602,7 @@ export async function montar(lienzo, op) {
     // Las mañanas de faena, quien pesca está en la milpa.
     if (epo.enFaena) delMuelle.visible = true;
     epo.pon(dia.temporada, Boolean(dia.circo));
+    juguetes?.fecha(dia);
     if (AHORRA) sinEspejo(epo.grupo); // la milpa, desde ninguna de las dos orillas se ve en el agua
     if (epo.enFaena) delMuelle.visible = false;
     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
@@ -761,7 +784,10 @@ export async function montar(lienzo, op) {
 
   /** Una sola espera antes de copiar uno o dos días. Sin fiesta o con el archivo ya disponible, la copia sigue siendo inmediata. */
   function preparaPostal(...dias) {
-    if (dias.some((d) => d && (d.meta || (d.gala ?? d.navidad)))) return gal?.prepara();
+    const gala = dias.some((d) => d && (d.meta || (d.gala ?? d.navidad))) && gal?.prepara();
+    const oficios = preparaOficios();
+    const teatro = dias.some((d) => d?.plazaViva) && preparaTeatro();
+    if (oficios || gala || teatro) return Promise.all([gala, oficios, teatro]);
   }
 
   /**
@@ -978,6 +1004,13 @@ export async function montar(lienzo, op) {
   const conTu = () => { const v = paso(0.75, 1.3, as); return alla.base + (paseo.d?.llegada || alla.hace ? CON_VISITA(v) : mezcla(5, 7, v)); };
   /** El metro que toca: el de «Tú» o el del lugar que se mira. Si ya no está en la lista, se vuelve con «Tú». `fijo`: donde se quedó la cámara tras una compra. */
   function centro() {
+    // El taller solo presta la cámara. El letrero elegido y el final de la
+    // última caminata siguen esperándonos al volver a la orilla.
+    const parada = oficio && juguetes?.lugar(oficio)?.parada;
+    if (typeof parada === 'number') {
+      const sitio = paseo.d.lugares.find((o) => o.m === parada);
+      if (sitio) return sitio.x;
+    }
     if (paseo.con === 'tu' && paseo.fijo !== null) return paseo.fijo;
     const q = paseo.con === 'tu' ? null : paseo.d.lugares.find((o) => o.m === paseo.con);
     if (!q) paseo.con = 'tu';
@@ -1013,6 +1046,7 @@ export async function montar(lienzo, op) {
     paseo.nav = Boolean(dia.navidad);
     ori.llego(d.llegada ?? null);
     ori.pon(d, paseo.nav);
+    juguetes?.ponOrilla(d);
     ori.llego(d.llegada ?? null); // en la lista nueva
     if (FOTO && d.llegada) alla.saludan();
     const x = centro();
@@ -1113,7 +1147,14 @@ export async function montar(lienzo, op) {
   // (563) En Historia, que nadie salga partido: se mira a quién hay delante al llegar, y después si alguien queda cortado.
   const laFranja = () => ({ an, al, pie, franja: op.franja?.() || al }), quepan = encaja();
   const acomoda = (dt, llega) => quepan.mira(dt, (a) => franja('historia', laFranja(), tu.p, afuera(momentoDe(dia)), a), () => [...aLaVista(osos.todos, vis.mascotas(reloj), reloj, mom?.grupo), ...vec.paradas()], marco(laFranja()), llega);
+  let cartelTaller = null, sitioTaller = null;
+  function separaCartel() {
+    const h = al - pie;
+    sitioTaller = oficio && cartelTaller ? juguetes.espacio(an, h, cartelTaller) : null;
+    cam.setViewOffset(an, h, -(sitioTaller?.x ?? 0) / 2, -(sitioTaller?.y ?? 0) / 2, an, al);
+  }
   const vista = (k) => {
+    if (oficio && k === juguetes?.lugar(oficio)?.vista) return juguetes.toma(oficio, as, sitioTaller);
     if (VIVAS[k]) return VIVAS[k].pose;
     const v = VISTAS[k];
     if (k === 'orilla') return deOrilla();
@@ -1161,7 +1202,16 @@ export async function montar(lienzo, op) {
     pide();
   }
   /** Vuela a otra vista. `calma`: cuántas veces más despacio; `seg`: los segundos que tarda, si tienen que ser esos. */
-  function ve(k, calma = 1, seg = 0) {
+  function ve(k, calma = 1, seg = 0, miraOficio = '') {
+    if (oficio && !miraOficio) seg = .01;
+    const enOrilla = oficio && cual === 'orilla';
+    oficio = miraOficio;
+    if (paseo.d && (enOrilla || (oficio && k === 'orilla'))) {
+      paseaA(centro());
+      if (FOTO && k === 'orilla') ori.prepara();
+    }
+    if (!oficio) cartelTaller = null;
+    if (oficio || sitioTaller) separaCartel();
     if (k === 'maqueta') { enLaMesa(true); return; }
     enLaMesa(false);
     if (k === 'cueva') { gru.prepara(as); antes = 0; if (gru.dentro) { cual = k; gru.entra(); pide(); return; } }
@@ -1199,6 +1249,7 @@ export async function montar(lienzo, op) {
     pide();
   }
   function suelta() {
+    if (oficio) { ve('plaza', 0, .01); porSoltar = true; return; }
     if (libre) return ve('portada');
     if (cual === 'arriba' || cual === 'playa' || cual === 'tres' || (rodea && tP < 1)) { ve('portada', 1.7); porSoltar = true; return; }
     if (gru.dentro || cual === 'cueva') { gru.corta(); cual = 'portada'; pose = portada(); }
@@ -1414,7 +1465,7 @@ export async function montar(lienzo, op) {
     }
     nitidez();
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
-    cam.setViewOffset(an, al - pie, 0, 0, an, al);
+    separaCartel();
     if (guia) pose = tomaDe(guia);
     else if (maq.dentro) maq.mide(as);
     else if (!libre) {
@@ -1608,6 +1659,7 @@ export async function montar(lienzo, op) {
     repica = FOTO ? suena : repica + (suena - repica) * Math.min(1, dt * 0.6);
     pue.userData.campana.rotation.x = mom?.golpe ?? da ?? repica * 0.62 * Math.sin(reloj * 3.1);
     pes.mueve(reloj, dt);
+    juguetes?.mueve(dt, reposo.matches && !FOTO);
     osos.acompana(her.activo ? Object.values(her.sitios) : []);
     her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta), sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), estrellas: cieloAbierto.abajo, llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
@@ -1719,6 +1771,7 @@ export async function montar(lienzo, op) {
   ponOrilla(op.orilla);
   alCambiar?.();
   if (FOTO) {
+    armaOficios(hay('oficios-casa'));
     encuadra(9);
     if (op.ver) {
       const v = op.ver;
@@ -1743,6 +1796,7 @@ export async function montar(lienzo, op) {
     if (cachorrito) await Promise.race([cachorrito, new Promise((si) => { setTimeout(si, 350); })]);
     seEnsena = true;
     pinta(performance.now());
+    preparaOficios()?.catch(() => {});
     const sigue = () => {
       if (destruido) return;
       if (!luego.length) { sirve = true; losTrae(); calleTrae(); gal?.baja?.(); adelanta(); return; }
@@ -1764,10 +1818,37 @@ export async function montar(lienzo, op) {
     /** (520) Dónde está plantado el letrero del prado: [x, z, cuánto mide su pie]. Lo usan las pruebas. */
     get posteEn() { return cartel?.en ?? null; }, get poste() { return cartel?.grupo ?? null; }, correPoste,
     ponOrilla, orilla: ori, paseaA, miraA, volteaLetrero,
+    talleres: {
+      prepara: preparaOficios,
+      get lista() { return juguetes?.lista ?? []; },
+      get actual() { return oficio; },
+      cartel(derecha, abajo, mandos) {
+        if (!oficio || destruido) return;
+        cartelTaller = { derecha, abajo, mandos };
+        separaCartel();
+        if (tP === 1) pose = vista(cual);
+        else aP = vista(cual);
+        pide();
+      },
+      estado(id) { return juguetes?.estado(id); },
+      mira(id) {
+        const sitio = juguetes?.lugar(id);
+        if (!sitio || destruido) return false;
+        ve(sitio.vista, 0, .01, id);
+        return true;
+      },
+      pulsa(id, tecla = 0) {
+        if (destruido) return;
+        const texto = juguetes?.pulsa(id, tecla, reposo.matches && !FOTO);
+        if (texto) pide();
+        return texto;
+      },
+    },
     /** (519) Lo que se toca en la orilla, en la pantalla: [izquierda, arriba, derecha, abajo], o null si no está. */
     cajaOrilla(k, m) {
       if (cual !== 'orilla' || tP < 1) return null;
       const de = (x, z, y0, y1, medio) => { const a = ori.enMundo(x, z, y0), b = ori.enMundo(x, z, y1); return [...enPantalla(b, -medio, 0), ...enPantalla(a, medio, 0)]; };
+      if (k === 'oficio') return juguetes?.cajaOrilla(m, enPantalla) ?? null;
       if (k === 'letrero') { const l = ori.letrero(m); return l && de(l.x, l.z, 0.75, 3.95, 2.75); }
       if (k === 'buzon') { const p = ori.buzon; return p && de(p.x, p.z, 0, 3.2, 0.85); }
       const c = alla.carpa, b = alla.tres.find((q) => q.quien === k);
@@ -2019,6 +2100,10 @@ export async function montar(lienzo, op) {
         if (v3.z < 1 && (Math.hypot(a - x, b - y) < Math.max(20, m * 5.6) || (Math.abs(a - x) < Math.max(20, m * 2.2) && Math.abs(c - y) < Math.max(20, m * 2.4)))) return 'El globo';
       }
       if (!s) {
+        if (juguetes && tP === 1 && (oficio || libre || ['plaza', 'escuela', 'orilla', 'calle'].includes(cual))) {
+          const juguete = juguetes.toca(x, y, an, al, reposo.matches && !FOTO, oficio, pue.children[0]);
+          if (juguete) { pide(); return juguete; }
+        }
         const casa = gente.toca(x, y, cam, (p) => enPantalla(p), (p) => Math.abs(enPantalla(p, 1, 0)[0] - enPantalla(p)[0]));
         if (casa) return casa;
         // (575) La puerta de la cabaña.
@@ -2081,6 +2166,7 @@ export async function montar(lienzo, op) {
       cortaCaminata();
       gru.destruye();
       clearTimeout(tAdelanta);
+      juguetes?.destruye();
       alla.destruye();
       ori.destruye();
       viva = false;

@@ -85,3 +85,8 @@ export const VECINDAD = { gemelo: -39.6, gemela: -36.2, florista: 0.05 };
 export const SE_SIENTAN = [];
 /** Cuántas sombras de contacto hacen falta: los de siempre y los invitados. Donde viven los diez, además, las suyas (720). */
 export const SOMBRAS = 23;
+
+/** (777) Lugar que ocupa el instrumento junto al agua, medido desde el centro de la parada. */
+export const TALLER_ORILLA = { orilla: 'molino', x: 5.08, z: 2.64, radio: 1.98 };
+/** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
+export const PUESTOS_PLAZA = [[-34.85, 94.76, .75]];

@@ -94,3 +94,8 @@ export const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3 && z > 93 && z < 102, 
 export const SE_SIENTAN = ['osezna'], SOMBRAS = 49;
 /** (668) Desde la calle, un gemelo quedaba a medias en la rendija entre dos torres: los dos se juntan un poco. Y a la florista, en el teléfono, la tapaba el globo de los caballitos. */
 export const VECINDAD = { gemelo: -37.8, gemela: -35.7, florista: 0.35 };
+
+/** (777) Lugar que ocupa el instrumento junto al agua, medido desde el centro de la parada. */
+export const TALLER_ORILLA = null;
+/** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
+export const PUESTOS_PLAZA = [];
