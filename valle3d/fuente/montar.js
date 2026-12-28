@@ -952,7 +952,7 @@ export async function montar(lienzo, op) {
     },
     // Los viernes por la noche el pueblo está en el prado, y otros días en la obra o en la escuela: la vista de la plaza se va con ellos.
     get plaza() { return afuera(momentoDe(dia)) ?? SUYAS.plaza ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
-    milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
+    milpa: SUYAS.milpa ?? { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     get calle() { return miraLaCalle(as); }, // (636)
     // (570) La escuela y su mural, a la altura de los ojos de quien llega.
     escuela: SUYAS.escuela ?? { p: [20, 12.3, 100], o: [19.2, 9.1, 77], fov: 24 },

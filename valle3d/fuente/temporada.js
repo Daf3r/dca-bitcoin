@@ -7,7 +7,7 @@ import { CAMISA, gala, luzDelEspantajo, MANGAS } from './espantajo.js';
 import { TOMA as POSE } from './gestos.js';
 import { BORDE } from './maqueta-corte.js';
 import { U, mate } from './materiales.js';
-import { aqui, MILPA } from './milpa-plano.js';
+import { aqui, FAENA, MILPA } from './milpa-plano.js';
 import { CABE_LA_CARPA, cosecha, maiz, MATAS, SURCOS, tierra } from './milpa.js';
 import { oso } from './osos.js';
 import { AGUA, altura } from './terreno.js';
@@ -92,7 +92,7 @@ export function temporada(alQuitar) {
       matas.castShadow = matas.receiveShadow = true;
       matas.frustumCulled = false;
       campo.add(matas);
-      mono ??= (() => { const o = pinta(espanta()), [x, z] = aqui(0.4, -0.6); o.position.set(x, altura(x, z), z); o.rotation.y = 0.05; o.scale.setScalar(1.24); const luz = luzDelEspantajo(); if (luz) o.add(luz); campo.add(o); return o; })();
+      mono ??= (() => { const o = pinta(espanta()), [x, z] = FAENA.espanta; o.position.set(x, altura(x, z), z); o.rotation.y = 0.05; o.scale.setScalar(1.24); const luz = luzDelEspantajo(); if (luz) o.add(luz); campo.add(o); return o; })();
     }
     if (mono) mono.visible = cual !== 'rastrojo';
   }
@@ -108,12 +108,12 @@ export function temporada(alQuitar) {
         peon.guarda(true);
         cosas = { siembra: chuzo(), otras: cosecha() };
         peon.da(1, cosas.siembra, CLAVA);
-        const [x, z] = aqui(-MILPA.an / 2 - 0.1, MILPA.al / 2 + 0.7);
+        const [x, z] = FAENA.canasto;
         cosas.otras.position.set(x, altura(x, z), z);
         G.add(peon.obj, sombra, cosas.otras);
       }
       if (peon) {
-        const [x, z] = aqui(-MILPA.an / 2 - 1.1, 1.2);
+        const [x, z] = FAENA.peon;
         peon.obj.visible = sombra.visible = Boolean(faena);
         peon.obj.position.set(x, altura(x, z), z);
         peon.obj.rotation.y = 0.75;

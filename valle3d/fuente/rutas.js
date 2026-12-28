@@ -1,6 +1,7 @@
 // (610) Por dónde anda cada animal, a qué se para y por dónde se va. Son guiones para andanzas.js; la tabla de quién hace qué, y por qué, está en
 // docs/campamentos/610-los-animales-sueltos.md. Lo que se escribe «desde el claro» va en sus medidas, así vale para los dos encuadres.
 import { guion, recorrido } from './andanzas.js';
+import { PICOTEAN } from './milpa-plano.js';
 import { ALMENDRO as REDONDO } from './mundo.js';
 import { ALTO_TOCON, baraja, cesped, enPlaza, esquiva, estorbos, FLOR, pasea, PIEDRA, TOCON } from './paseo.js';
 import { FLORES, florDe, PALO, PRADO, RAMAS } from './prado.js';
@@ -69,7 +70,7 @@ function pericos(pasos, i) {
 function bandada(cual, L) {
   const C = CIELO[cual], s = sitio(L, cual), palo = [1, 0, 2].map(s.rama), suelo1 = (l) => l.map(([x, z]) => [x, altura(x, z), z]);
   const claro = [s.tocon(), s.piso(-3.2, 0.9), s.piso(-0.6, 1.9)], enClaro = { come: [[s.piso(-2, 1.4), s.piso(-4.1, 1.7), s.piso(0.9, 2.1)], [s.piso(-0.7, 1.8), s.piso(-3.1, 2.4), s.piso(2.1, 1.7)], [s.piso(0.6, 2.4), s.piso(-1.9, 1.7), s.piso(3.2, 2.3)]] };
-  const milpa = suelo1([[13.5, 103.2], [12.1, 102.7], [15.1, 102.7]]), enMilpa = { come: [suelo1([[14.3, 103.9], [12.5, 103.9], [16.5, 103.2]]), suelo1([[13.8, 102.9], [12.4, 103], [15.8, 104]]), suelo1([[14.9, 102.6], [13.2, 103.9], [16.9, 103]])] };
+  const [milpa, ...come] = PICOTEAN.map(suelo1), enMilpa = { come };
   const ojea = { para: 1, mira: [0.35, -0.3, 0.8], brinca: true, rama: 1 };
   /** Una vuelta por el aire antes de posarse: alrededor de [x, z], a `r` metros, desde el ángulo `g` y dando `n` cuartos (al revés si es negativo). */
   const ronda = ([x, y, z], r, g, n = 4) => Array.from({ length: Math.abs(n) + 1 }, (_, i) => { const a = g + (i * Math.PI * Math.sign(n)) / 2; return [x + sin(a) * r, y + (i % 2 ? 0.9 : 0), z + cos(a) * r * 0.62]; });

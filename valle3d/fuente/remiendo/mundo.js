@@ -49,7 +49,10 @@ export const VUELTA_VELERO = [89, -52, 7, 28];
 export const BAJADA = 1.86;
 export const CUMBRE = { p: [21.7, 51.5, 76], o: [23.3, 51.3, 8], fov: 27 };
 export const GIRO = (L) => [[0, -0.12], [60, -0.1], [120, 0.1], [180, 0.2], [L, -0.1]], PRISA = 1.5;
-export const VISTAS = { escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-32.2, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
+export const VISTAS = {
+  // (783) Mirar por el costado del circo, con los cuatro botones del retazo a la vista.
+  milpa: { p: [29.4, 19.8, 103.4], o: [19.6, 2.5, 92.1], fov: 31 },
+  escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-32.2, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
 /** El cielo que se rompe: de día, más hondo arriba. A la derecha viene el otro mundo y tapa al sol; la luna y el claro de la lluvia pasan a lo alto del medio. */
 export const AIRE = { dia: { cielo: ['#3a97c6', '#6fc3d6', '#b4e4da', '#fdeabc', '#ffcf94'] }, lluvia: { astro: [960, 96] }, noche: { astro: [960, 84] } };
 /** Los cúmulos de delante, sobre el mar de nubes (cielo.js: `B`). */

@@ -42,7 +42,7 @@ export function maiz(etapa) {
   return m.geometria();
 }
 /** La tierra labrada, con sus surcos, y lo que hay entre las matas en cada etapa. */
-export function tierra(etapa) {
+export function tierra(etapa, tonos) {
   const m = new Modelo(), az = semilla(77), NX = 44, NZ = 26, p = [], ix = [], { an, al } = MILPA;
   const lomo = (v) => 0.13 * Math.cos((v / al + 0.5) * SURCOS * 6.2832 + Math.PI) + 0.1;
   for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
@@ -54,7 +54,7 @@ export function tierra(etapa) {
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   g.setIndex(ix);
   g.computeVertexNormals();
-  m.pon(g, (x, y, z, i) => ['#7a5136', '#855a3c', '#6f4a31'][(i * 7 + (i >> 3)) % 3]);
+  m.pon(g, (x, y, z, i) => (tonos?.(x) ?? ['#7a5136', '#855a3c', '#6f4a31'])[(i * 7 + (i >> 3)) % 3]);
   const pon = (u, v, f) => { const [x, z] = aqui(u, v); m.en({ x, y: altura(x, z), z, ry: MILPA.ry }, f); };
   // El zacate se mete por la orilla.
   for (let i = 0; i < 46; i++) {
