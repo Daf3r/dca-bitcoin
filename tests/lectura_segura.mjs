@@ -11,10 +11,17 @@ async function ensayo(caso, opciones, prueba, ruta) {
   try {
     const libro = await pagina(b, srv.url, { lector: true, efectos: 'ninguno', ...opciones });
     libro.p.setDefaultTimeout(30000);
+    // La cotización puede abrirse con el histórico en vuelo. Lo retenemos
+    // hasta ver el panel sin cierres para probar también el cambio de altura.
+    let entregar;
+    if (prueba === panel && caso === 'anio') {
+      const pendiente = new Promise(resuelve => { entregar = resuelve; });
+      await libro.p.route('**/api/historico?*', async r => { await pendiente; await r.continue(); });
+    }
     try {
       await libro.abrir(ruta);
-      await prueba(libro, caso);
-    } finally { await libro.cerrar(); }
+      await prueba(libro, caso, entregar);
+    } finally { entregar?.(); await libro.cerrar(); }
   } finally { srv.parar(); }
 }
 const visible = (p, selector, foco = true) => p.waitForFunction(([s, exigir]) => {
@@ -52,8 +59,15 @@ async function convertir({ p, foto }) {
   assert.equal(await p.inputValue(usd), '1.50');
   await p.keyboard.press('Escape');
 }
-async function panel({ p, foto }, caso) {
+async function panel({ p, foto }, caso, entregar) {
   await cotizacion(p);
+  if (entregar) {
+    assert.ok(await p.isVisible('#dpr-vacio'));
+    assert.ok(await p.isHidden('#dpr-graf'));
+    entregar();
+    await p.waitForSelector('#dpr-graf svg');
+    assert.ok(await p.isHidden('#dpr-vacio'));
+  } else await p.waitForSelector('#dpr-vacio');
   assert.equal(await p.isVisible('#dpr-graf'), caso !== 'sinhist');
   for (const [width, height] of [[2560, 1440], [1920, 1080], [1440, 900], [1280, 720], [960, 840], [390, 844], [844, 390], [1280, 720]]) {
     await p.setViewportSize({ width, height });

@@ -1309,7 +1309,7 @@ function pintarHoja() {
     const origen = faltaWallet === 'origen' && H.sentido === 'entre_wallets';
     const id = H.tipo !== 'traslado' ? H.lugar : origen ? H.walletDe : H.wallet;
     const w = S.wallets.find(x => String(x.id) === id);
-    revision.textContent = w ? `«${w.nombre}» está archivada. Elige otra wallet de ${faltaWallet}.`
+    revision.textContent = w ? `La wallet de ${faltaWallet} «${w.nombre}» no está disponible porque está archivada. Elige otra.`
       : 'La wallet de ' + faltaWallet + ' ya no está disponible.';
     revision.hidden = false;
     return pintarGuardar(true, 'Elige otra wallet', true);
