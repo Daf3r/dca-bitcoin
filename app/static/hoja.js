@@ -76,6 +76,18 @@ const SEMANA_MS = 7 * 864e5;
 // su propia caducidad. Si el aparato bloquea el guardado solo viven en memoria.
 const borradores = new Map();
 let soloMemoria = false, claveActual = '';
+function leerBorradores(texto, conservar) {
+  let ultimo;
+  try { ultimo = JSON.parse(texto ?? 'null'); } catch { /* Se podrá escribir una nueva ficha. */ }
+  const ficha = borradores.get(conservar);
+  borradores.clear();
+  for (const b of [...(Array.isArray(ultimo?.otros) ? ultimo.otros : []), ultimo]) {
+    if (!b || b.tipo === conservar || !['compra','venta','traslado'].includes(b.tipo) || !(Date.now() - b.t < SEMANA_MS)) continue;
+    delete b.otros;
+    borradores.set(b.tipo, b);
+  }
+  if (ficha) borradores.set(conservar, ficha);
+}
 function recuperarBorradores() {
   const espacio = S.borradores?.espacio;
   const clave = espacio ? CLAVE_BORRADOR + '.' + espacio : '';
@@ -92,24 +104,21 @@ function recuperarBorradores() {
     const guardado = localStorage.getItem(clave);
     // Con varios autores, el borrador anterior sin dueño permanece sin abrir.
     const anterior = !guardado && S.borradores.unico ? localStorage.getItem(CLAVE_BORRADOR) : null;
-    const ultimo = JSON.parse(guardado ?? anterior ?? 'null');
-    borradores.clear();
-    for (const b of [...(Array.isArray(ultimo?.otros) ? ultimo.otros : []), ultimo]) {
-      if (!b || !['compra','venta','traslado'].includes(b.tipo) || !(Date.now() - b.t < SEMANA_MS)) continue;
-      delete b.otros;
-      borradores.set(b.tipo, b);
-    }
+    leerBorradores(guardado ?? anterior);
     if (anterior) {
-      persistirBorradores();
+      persistirBorradores(null);
       if (!soloMemoria) localStorage.removeItem(CLAVE_BORRADOR);
     }
   } catch { /* memoria de esta pestaña */ }
 }
-function persistirBorradores() {
-  if (!claveActual) return;
-  const otros = Array.from(borradores.values());
-  const ultimo = otros.pop();
+function persistirBorradores(tipo = H.tipo) {
+  if (!claveActual || soloMemoria) return;
   try {
+    // Otra pestaña pudo escribir o descartar otra ficha desde que se abrió la hoja.
+    // Solo cambia este tipo, también al confirmar un envío. La migración inicial conserva todos.
+    if (tipo) leerBorradores(localStorage.getItem(claveActual), tipo);
+    const otros = Array.from(borradores.values());
+    const ultimo = otros.pop();
     if (ultimo) localStorage.setItem(claveActual, JSON.stringify({ ...ultimo, otros }));
     else localStorage.removeItem(claveActual);
     soloMemoria = false;
@@ -174,7 +183,7 @@ function guardarBorrador() {
   if (sinConfirmar || sats || usd || precio || nota || etq || txid || comision || extra || (tipo === 'traslado' && H.walletNueva) || $('h-fecha').value !== hoyISO()) {
     borradores.set(tipo, { t: Date.now(), tipo, sats, usd, precio, nota, etq, txid, extra, lugar, sentido, comision,
       fecha: $('h-fecha').value, wallet, walletDe, estimado, montoGuardado, atajo: manda === 'atajo', sinConfirmar, consulta: consultaVigente(previo) });
-  }
+  } else if (!previo) return recuperarBorradores(); // Pasar por una ficha vacía no descarta lo escrito en otra pestaña.
   persistirBorradores();
 }
 hoja.addEventListener('input', guardarBorrador);

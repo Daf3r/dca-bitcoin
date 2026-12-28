@@ -220,7 +220,75 @@ async function giros({ p, foto }) {
   await p.keyboard.press('Escape');
   await p.waitForSelector('#hoja', { state: 'hidden' });
 }
+async function dosPestanas({ p, altas, foto }) {
+  const otra = await p.context().newPage(), errores = [];
+  otra.on('pageerror', e => errores.push(e.message));
+  otra.on('request', r => { if (r.method() === 'POST' && /\/api\/(compras|traslados)$/.test(r.url())) altas.push(r.postDataJSON()); });
+  const abrirLibro = async t => {
+    await t.goto(p.url(), { waitUntil: 'domcontentloaded' });
+    await t.waitForFunction(() => document.querySelector('#m-yo') && document.querySelector('#sk-cards').hidden);
+  };
+  const cerrar = async t => {
+    await t.click('#hoja-cerrar');
+    await t.waitForSelector('#hoja', { state: 'hidden' });
+  };
+  const elegir = async (t, tipo) => t.click('#h-tipo [data-tipo="' + tipo + '"]');
+  const datos = { compra: ['18,000', '14', 'Compra pendiente'], venta: ['5,000', '4', 'Venta pendiente'] };
+  const escribir = async (t, tipo) => {
+    const [sats, usd, nota] = datos[tipo];
+    await t.fill('#h-sats', sats);
+    await t.fill('#h-usd', usd);
+    await t.fill('#h-nota', nota);
+  };
+  const leer = async (t, tipo, vacia = false) => {
+    await elegir(t, tipo);
+    const campos = await t.evaluate(() => ['sats', 'usd', 'nota'].map(c => document.getElementById('h-' + c).value));
+    assert.deepEqual(campos, vacia ? ['', '', ''] : datos[tipo], tipo);
+  };
+  try {
+    await abrirLibro(otra);
+    for (const orden of ['venta', 'compra', 'juntas']) {
+      await anotar(p);
+      await anotar(otra);
+      // Las dos hojas partieron de una cuenta sin borradores. En una ya estaba escogida Venta.
+      await elegir(otra, 'venta');
+      if (orden === 'juntas') {
+        await Promise.all([escribir(p, 'compra'), escribir(otra, 'venta')]);
+        await Promise.all([cerrar(p), cerrar(otra)]);
+      } else {
+        for (const tipo of [orden, orden === 'compra' ? 'venta' : 'compra']) {
+          const t = tipo === 'compra' ? p : otra;
+          await escribir(t, tipo);
+          await cerrar(t);
+        }
+      }
+      await abrirLibro(p);
+      await anotar(p);
+      await leer(p, 'compra');
+      await leer(p, 'venta');
+      if (orden === 'venta') await foto('borrador-venta');
+      await anotar(otra);
+      await leer(otra, 'compra');
+      await p.click('#h-borrador-no');
+      await cerrar(p);
+      // Seguir editando la compra de la pestaña anterior no resucita la venta descartada.
+      await otra.fill('#h-nota', 'Retoque');
+      await otra.fill('#h-nota', datos.compra[2]);
+      await cerrar(otra);
+      await abrirLibro(otra);
+      await anotar(otra);
+      await leer(otra, 'venta', true);
+      await leer(otra, 'compra');
+      await otra.click('#h-borrador-no');
+      await cerrar(otra);
+    }
+    assert.deepEqual(altas, []);
+    assert.deepEqual(errores, []);
+  } finally { await otra.close(); }
+}
 try {
+  await ensayo('hoy', { efectos: 'ninguno' }, dosPestanas);
+  console.log('OK 770 · Dos pestañas conservan y descartan sus borradores por separado.');
   await ensayo('eco', { width: 320, height: 568, efectos: 'ninguno', tema: 'oscuro', config: { letra: 'muy-grande', contraste: 'alto' } }, pie, '/?mundo=remiendo');
   await ensayo('anio', { efectos: 'ninguno' }, giros);
   console.log('OK 770 · El teclado y la nota quedan dentro de Anotar. Guardar no transparenta los detalles.');
