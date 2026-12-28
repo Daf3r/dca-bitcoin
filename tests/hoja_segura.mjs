@@ -185,6 +185,18 @@ async function pie({ p, altas, foto }) {
     await p.click('#h-av-t');
   }
   await controles(p);
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#hoja', { state: 'hidden' });
+  await p.click('#pestanas [data-pestana="historia"]');
+  await p.waitForSelector('#dh-anuario');
+  // El borde superior de Anuario se vería bajo el saldo si solo quedara el degradado.
+  await p.locator('#dh-anuario').evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top - 6, behavior: 'instant' }));
+  await p.waitForSelector('#minicab:visible');
+  for (const id of ['#minicab', '#pestanas', '#anotar']) {
+    const fondo = await p.locator(id).evaluate(el => getComputedStyle(el).backgroundColor);
+    assert.match(fondo, /^rgb\(/, id + ' tapa lo que pasa por debajo en colores forzados');
+  }
+  await foto('barras-forzadas');
 }
 async function giros({ p, foto }) {
   await anotar(p);

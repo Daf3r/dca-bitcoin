@@ -98,6 +98,15 @@ try {
       await p.focus('#lienzo');
       await p.keyboard.press('ArrowLeft');
       await p.waitForSelector('#g-tarjeta:not([hidden])');
+      if (width === 320 || width === 1440) {
+        await p.emulateMedia({ forcedColors: 'active' });
+        const fijos = lector ? ['#minicab', '#pestanas'] : ['#minicab', '#pestanas', '#anotar'];
+        for (const id of fijos) {
+          const fondo = await p.locator(id).evaluate(el => getComputedStyle(el).backgroundColor);
+          assert.match(fondo, /^rgb\(/, id + ' debe ocultar el texto que pasa por detrás en colores forzados');
+        }
+        assert.notEqual(await p.locator('#pestanas [aria-current="true"]').evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+      }
       await cerrar();
       console.log(width, '· referencias, plazos, escala, ampliación y teclado correctos');
     } finally { srv.parar(); }

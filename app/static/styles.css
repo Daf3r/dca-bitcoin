@@ -14107,7 +14107,17 @@ html[data-espera3d]:not([data-tresd]) #montana * { animation: none !important; }
   html:is([data-tresd], [data-espera3d])[data-pestanas]:not([data-tv], [data-escena-fuera]) body::after { opacity: 0; }
 }
 @media (min-width: 1100px) and (min-height: 560px) { html:is([data-tresd], [data-espera3d])[data-pestanas]:not([data-tv]) .cuerpo { padding-top: 44px; } }
-@media (forced-colors: active) { html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; } }
+@media (forced-colors: active) {
+  /* El navegador quita los degradados. El texto que se desplaza por detrás no debe mezclarse con las barras. */
+  #minicab, #pestanas, #anotar { background-color: Canvas; }
+  #minicab { border-bottom-color: ButtonText; }
+  #pestanas, #anotar:not(:focus-visible) { outline: 1px solid ButtonText; outline-offset: -1px; }
+  #pestanas .pe-ico, #anotar .an-mas { color: ButtonText; }
+  #pestanas .pe-ico :is(.pi-r, .pi-sol) { fill: none; }
+  #pestanas .pe-ico .pi-cinta { fill: currentColor; }
+  #pestanas .pe-ico .pi-nieve { stroke: currentColor; }
+  html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; }
+}
 /* @fin-apertura */
 
 /* 441 · «Tu cuenta»: en el monitor, un panel a la izquierda y el valle a la vista (lo que se elige se ve al momento); en el teléfono, una
