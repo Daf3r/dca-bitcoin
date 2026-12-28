@@ -2,11 +2,10 @@
 // cada quien, y una lista de lo que hacen su cuerpo y sus manos. No se dibuja nada.
 import { actua, ALCANZA, APLAUDE, CINCO, enVuelta, FILA, juego, L, METRO, pasos, TAPA, respira, tramo, VUELTA } from './juegos-base.js';
 import { TOMA as V } from './gestos.js';
-import { pisoAbajo } from './tres-lugares.js';
-import { aHombros } from './tres-plan.js';
+import { entre } from './tres-lugares.js';
 import { mezcla, paso } from './util.js';
 
-const { PI, sin } = Math, D = PI / 2;
+const { cos, PI, sin } = Math, D = PI / 2;
 
 // ── La carrera ── De una punta del prado a la otra. El más chico y Puppy salen adelante, y los grandes les van pisando los talones: siempre gana él.
 const YA = 10, LLEGA = 19.6;
@@ -38,34 +37,39 @@ const enFila = (T, vueltas, corre, lado, mira = () => null) => Object.fromEntrie
   return m ?? [x, z, FILA[q][2]];
 }, T, L[q])]));
 
-// ── El avioncito ── El más chico se le trepa al guía por la espalda y dan la vuelta con los brazos abiertos; después va de la mano del de la camisita.
-/** Cuándo se trepa y cuándo se baja (tres-plan.js: `aHombros`), y dónde queda parado para eso: [x, z, hacia dónde mira]. */
-export const SUBE = { trepa: 3.6, baja: 36.6, tarda: 1.15, de: [-0.66, 102.92, D] };
-const AV = { va: [6.4, 34.6], mano: [41.6, 67], T: 73 }, juntos = (u) => tramo(0, 1, 39.4, 41.4, u) - tramo(0, 1, 67.2, 69.4, u);
+// ── El avioncito ── El guía levanta al más chico con las dos manos y lo lleva volando por delante, con los brazos abiertos; después va de la mano del de la camisita.
+/** Cuándo lo levanta y cuándo lo baja, lo que tarda, y dónde queda parado para eso, de espaldas a él: [x, z, hacia dónde mira]. */
+const SUBE = { sube: 3.6, baja: 36.4, tarda: 1.5, de: [-0.56, 102.8, -D] };
+const AV = { va: [6.4, 34.6], mano: [41.6, 67], T: 73 }, juntos = (u) => tramo(0, 1, 39.4, 41.4, u) - tramo(0, 1, 67.2, 69.4, u), sostiene = (u, n = 0) => entre(SUBE.sube - n, SUBE.sube + SUBE.tarda - n, SUBE.baja + n, SUBE.baja + SUBE.tarda + n, u);
+/** A cuánto del guía va, y lo que lo inclina para volar. */
+const DELANTE = 1.85;
+/** Lo que sube y baja al volar, en medidas del guía. */
+const OLA = (u) => 2.6 * sin(u * 1.1);
 export const hombros = {
   T: AV.T,
   va: enFila(AV.T, [AV.va, AV.mano], (q, u) => (q === 'peque' ? (METRO.camisita - METRO.peque) * juntos(u) : q === 'peluche' ? 0.8 * juntos(u) : 0), (q, u) => (q === 'peque' ? 0.8 * juntos(u) : q === 'camisita' ? -0.5 * juntos(u) : 0.3 * sin(METRO[q] + u * 0.5) * paso(8, 11, u) * (1 - paso(31, 34, u))), (q, u) => {
-    if (q !== 'peque' || u > 39.4) return q === 'guia' && ((u > 0.8 && u < 5.2) || (u > 34.4 && u < 38.8)) ? [...FILA.guia.slice(0, 2), D] : null;
-    const [x, z] = SUBE.de, k = tramo(0, 1, 1, 2.6, u) - tramo(0, 1, 38.2, 39.4, u);
-    return [mezcla(FILA.peque[0], x, k), mezcla(FILA.peque[1], z, k), u > 0.8 && u < 38.4 ? D : FILA.peque[2]];
+    if (q !== 'peque' || u > 39.6) return q === 'guia' && ((u > 0.8 && u < 5.4) || (u > 34.4 && u < 38.6)) ? [...FILA.guia.slice(0, 2), -D] : null;
+    const [x, z] = SUBE.de, k = tramo(0, 1, 0.8, 2.4, u) - tramo(0, 1, 38.2, 39.4, u);
+    return [mezcla(FILA.peque[0], x, k), mezcla(FILA.peque[1], z, k), u > 0.6 && u < 38.4 ? -D : FILA.peque[2]];
   }),
-  /** Al que va arriba, dónde lo lleva el guía y cuánto se ha trepado (`monta`, `vuela` y `prepara`: tres-plan.js). */
-  cambia(q, u) {
-    if (q !== 'peque' || u < SUBE.trepa || u > SUBE.baja + SUBE.tarda) return null;
-    const G = hombros.va.guia.en(u), sube = u < SUBE.trepa + SUBE.tarda, baja = u > SUBE.baja, t0 = baja ? SUBE.baja : SUBE.trepa, d = aHombros({ clase: sube || baja ? 'trepa' : 'monta', t0, t1: t0 + SUBE.tarda, de: SUBE.de, piso: pisoAbajo(SUBE.de[0], SUBE.de[1]), vuelve: baja }, { ...G, y: pisoAbajo(G.x, G.z) }, u, 'abajo');
-    return { ...d, ry: sube || baja ? D : d.ry, anda: 0, carga: d.monta };
+  /** Al que va volando, cuánto lo lleva el guía (`vuela`) y cuánto se mece (`ola`): los-juegos.js lo pone en sus manos. */
+  cambia(q, u, d) {
+    const vuela = q === 'peque' ? sostiene(u) : 0, G = vuela && hombros.va.guia.en(u);
+    return vuela ? { ...d, x: mezcla(SUBE.de[0], G.x + DELANTE * sin(G.ry), vuela), z: mezcla(SUBE.de[1], G.z + DELANTE * cos(G.ry), vuela), ry: G.ry, anda: 0, vuela, ola: OLA(u) } : null;
   },
   hace(q, u, resto) {
     if (u < 0 || u >= AV.T) return respira(q, u, AV.T, resto);
     const [a, b] = AV.va, [c, d] = AV.mano, vuela = [[V.alas, a - 1.4, b + 0.6], ['ladea', a, b, 0.22 * sin(u * 1.1 + METRO[q])]], salta = ['brinca', c + 8, 2];
-    if (q === 'peque') return actua(u, [...vuela, [V.agarra, SUBE.trepa + 0.7, a - 0.8], [V.agarra, b, SUBE.baja + 0.6], [V.sube, 38, 39.8], ['brinca', 38.1, 1], [DE_LA_MANO.peque, c - 1.4, d + 0.6, 1, 1], ['cielo', c, d, 0.16], ['gira', c + 2, d - 2, -0.35 * sin(u * 0.6) ** 2], ['baila', c, d, 0.5], [V.sube, d + 2.4, AV.T - 1]]);
-    if (q === 'guia') return actua(u, [[DE_LOS_PIES, SUBE.trepa + 0.7, SUBE.baja + 0.5], ['prepara', SUBE.trepa - 1, SUBE.trepa + 1, 0.8], ['prepara', SUBE.baja - 0.6, SUBE.baja + 1, 0.7], ['mece', a, b, 0.4 * sin(u * 1.1)], [V.panza, 39, 41.4], [APLAUDE, c + 4, c + 9], [APLAUDE, d - 8, d - 3], ['baila', c, d, 0.4]]);
+    if (q === 'peque') return actua(u, [[V.alas, SUBE.sube + 0.3, SUBE.baja + 1.3], ['cielo', SUBE.sube + 0.4, SUBE.baja + 1.2, 4.2], ['ladea', a, b, 0.12 * sin(u * 0.9)], ['prepara', SUBE.sube - 0.9, SUBE.sube + 0.3, 0.6], [V.sube, 38, 39.8], ['brinca', 38.1, 1], [DE_LA_MANO.peque, c - 1.4, d + 0.6, 1, 1], ['cielo', c, d, 0.16], ['gira', c + 2, d - 2, -0.35 * sin(u * 0.6) ** 2], ['baila', c, d, 0.5], [V.sube, d + 2.4, AV.T - 1]]);
+    if (q === 'guia') return actua(u, [[LO_LLEVA(mezcla(-9, OLA(u), sostiene(u))), SUBE.sube - 0.9, SUBE.baja + SUBE.tarda + 0.6], ['prepara', SUBE.sube - 0.9, SUBE.sube + 0.9, 0.8], ['prepara', SUBE.baja + 0.4, SUBE.baja + 2.2, 0.8], ['baja', SUBE.sube - 0.8, SUBE.baja + 2, 0.22], ['mece', a, b, 0.4 * sin(u * 1.1)], [V.panza, 39.2, 41.4], [APLAUDE, c + 4, c + 9], [APLAUDE, d - 8, d - 3], ['baila', c, d, 0.4]]);
     if (q === 'camisita') return actua(u, [...vuela, [DE_LA_MANO.camisita, c - 1.4, d + 0.6, 1, 0], ['gira', c + 2, d - 2, 0.3 * sin(u * 0.6 + 1) ** 2], ['mece', c, d, 0.3 * sin(u * 2.4)], [V.sube, d + 2.4, AV.T - 1]]);
     return actua(u, [...vuela, [APLAUDE, 36.8, 39.6], [V.sube, c + 7.6, c + 10], salta, ['brinca', d - 6, 2], [V.sube, d - 6.4, d - 4], ['baila', c, d, 0.6]]);
   },
 };
+/** Las manos del guía, a los lados del que lleva volando; para tomarlo, más abajo. */
+const LO_LLEVA = (y) => ({ en: [13, 28 + y, 46], dedos: [-0.25, 0.05, 1], palma: [-0.45, 0.9, 0], polo: [42, 24, 4] });
 /** De la mano: el grande la baja y el chico la sube, hasta la misma altura. */
-const DE_LOS_PIES = { en: [30, 65, -2], dedos: [-0.5, 0.8, -0.2], palma: [-0.85, -0.3, 0.3], polo: [46, 42, -12] }, DE_LA_MANO = { camisita: { en: [31, 32, 4], dedos: [0.55, -0.8, 0.1], palma: [0, 0, 1], polo: [40, 40, -10] }, peque: { en: [33, 47, 4], dedos: [0.8, 0.55, 0], palma: [0, 0, 1], polo: [42, 30, -8] } };
+const DE_LA_MANO = { camisita: { en: [31, 32, 4], dedos: [0.55, -0.8, 0.1], palma: [0, 0, 1], polo: [40, 40, -10] }, peque: { en: [33, 47, 4], dedos: [0.8, 0.55, 0], palma: [0, 0, 1], polo: [42, 30, -8] } };
 
 // ── Las bandejas ── Puppy le enseña al más chico a llevar la bandeja sin que se le caiga: una vuelta en las manos y otra en la cabeza. Los demás los siguen y lo imitan.
 const BA = { va: [5, 34], alto: [40, 66], T: 72 }, TUMBO = [13, 24.5];

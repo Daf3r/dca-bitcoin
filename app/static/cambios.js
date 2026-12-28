@@ -17,7 +17,7 @@ export const CAMBIOS = [
       'Los cinco ya pasan el día jugando en el prado: carreras, escondidas, el avioncito, el barrilete y más.',
       'Cada mapa tiene su propio juego, y ninguno se repite el mismo día.',
       'En la pesca, Puppy corre detrás del pescado. En la escuela también se mide.',
-      'A la hora de la siesta se duerme junto a los chicos.',
+      'Puppy está con ellos todo el día, y en la siesta se duerme junto a los chicos.',
     ],
   },
   {

@@ -58,7 +58,7 @@ export function tandas(dura, desde = 0) {
     if (dura > POCO + 30) {
       const n = max(1, round(dura / CADA)), cada = (dura - ANTES) / n, ini0 = 15 - LLEGA;
       for (let i = 0; i < n; i++) {
-        const fin = i === n - 1 ? dura - ANTES - VUELVE - 2.5 : ini0 + (i + 1) * cada - COCINA - VUELVE, ini = max(ini0 + i * cada, desde && desde > ini0 + i * cada ? desde + 0.5 : -FUERA);
+        const fin = i === n - 1 ? dura - ANTES - VUELVE - 20 : ini0 + (i + 1) * cada - COCINA - VUELVE, ini = max(ini0 + i * cada, desde && desde > ini0 + i * cada ? desde + 0.5 : -FUERA);
         if (fin - ini > POCO) l.push(tanda(ini, fin));
       }
     }

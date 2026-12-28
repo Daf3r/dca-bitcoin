@@ -46,7 +46,7 @@ for (const mapa of MAPAS) {
     const ratos = ratosDe(C, f, {}, mapa), cena = ratos.find((/** @type {any} */ [r]) => r === 'cenan');
     if (cena) {
       cenas++;
-      assert.ok(Math.abs(cena[1] - (18 + 5 / 6)) < 1e-9 && Math.abs(cena[2] - (19 + 1 / 3)) < 1e-9, `${f}: la cena, de ${cena[1]} a ${cena[2]}`);
+      assert.ok(Math.abs(cena[1] - 18.78) < 1e-9 && Math.abs(cena[2] - (19 + 1 / 3)) < 1e-9, `${f}: la cena, de ${cena[1]} a ${cena[2]}`);
       for (let h = 18.75; h < 19.4; h += 0.1) assert.ok(!MOJA.test(C.tiempo(f, h).estado), `${f}: les sube la cena con lluvia`);
       const sigue = ratos.filter((/** @type {any} */ [r, x]) => x >= cena[2] - 1e-9 && r !== 'descansan')[0];
       assert.ok(!sigue || sigue[1] >= 19.5, `${f}: la cena se junta con «${sigue?.[0]}»`);
@@ -65,7 +65,7 @@ for (const mapa of MAPAS) {
 }
 
 // ── Llega bien ── aunque su archivo baje a media cena, y aunque se abra la app con la cena ya empezada.
-const A = (18 + 5 / 6) * 3600, B = (19 + 1 / 3) * 3600, F = '2026-11-18', PASO = 1 / 20, CABEZA = 2;
+const A = 18.78 * 3600, B = (19 + 1 / 3) * 3600, F = '2026-11-18', PASO = 1 / 20, CABEZA = 2;
 for (const [i, { tres, peluche, llegan, vida, momentos, NIDO }] of DE.entries()) {
   const mapa = NOMBRE(MAPAS[i]);
   llegan(peluche.visten);

@@ -40,11 +40,11 @@ for (const mapa of MAPAS) {
     for (const q of TRES) { const [x, z, r] = P.RATOS[j].estan[q], [x1, z1, r1] = S[q]; assert.ok(Math.hypot(x - x1, z - z1) < 0.02 && Math.cos(r - r1) > 0.999, `${n}, ${j}: ${q} no llega a donde empieza el juego`); }
     for (const q of ['peluche', 'peque']) assert.ok(Math.hypot(P.R[j].estan[q][0] - S[q][0], P.R[j].estan[q][1] - S[q][1]) < 0.02 && P.SITIO[j].en[q], `${n}, ${j}: ${q} no llega a donde empieza el juego`);
   }
-  // ── Mientras juegan ── nadie se le encima a nadie: a cuánto quedan, en cuerpos (1 es tocarse). No cuentan el que va a hombros ni los que van de la mano.
+  // ── Mientras juegan ── nadie se le encima a nadie: a cuánto quedan, en cuerpos (1 es tocarse). No cuentan el que va en las manos del guía ni los que van de la mano.
   let junto = [9, ''], carga = [0, ''];
   for (const j of SUYOS) for (let u = 0; u < P.REVISA.JUEGOS[j].T; u += 0.1) {
     const Q = Object.entries(P.REVISA.JUEGOS[j].va).map(([q, v]) => /** @type {const} */ ([q, { ...v.en(u), ...P.REVISA.JUEGOS[j].cambia?.(q, u, v.en(u)) }]));
-    Q.forEach(([a, p], i) => { for (const [b, e] of Q.slice(i + 1)) { const d = Math.hypot(p.x - e.x, p.z - e.z) / (0.3 * (P.L[a] + P.L[b])); if (d < junto[0] && !(j === 'hombros' && (a === 'peque' || b === 'peque'))) junto = [d, `${a} y ${b}, ${j}, segundo ${u.toFixed(1)}`]; } });
+    Q.forEach(([a, p], i) => { for (const [b, e] of Q.slice(i + 1)) { const d = Math.hypot(p.x - e.x, p.z - e.z) / (0.3 * (P.L[a] + P.L[b])); if (d < junto[0] && !(j === 'hombros' && [a, b].includes('peque') && (a === 'guia' || b === 'camisita' || a === 'camisita' || b === 'guia'))) junto = [d, `${a} y ${b}, ${j}, segundo ${u.toFixed(1)}`]; } });
   }
   // Los gestos: de antes de empezar a después de acabar, ninguno falla ni manda a una patita a ningún lado, y nunca pesan de más.
   for (const j of SUYOS) for (const q of Object.keys(P.L)) for (let u = -2, t = P.REVISA.JUEGOS[j].T; u < t + 3; u += 0.23) {
@@ -61,7 +61,7 @@ for (const mapa of MAPAS) {
   const pisa = (/** @type {number} */ x, /** @type {number} */ z, /** @type {string} */ q, /** @type {string} */ que) => { for (const p of plantas) { if (Math.abs(p[0] - x) > 3 || Math.abs(p[1] - z) > 3 || (P.conCirco() && P.TALA_CIRCO.some((/** @type {number[]} */ [a, b, r]) => Math.hypot(p[0] - a, p[1] - b) < r))) continue; const d = Math.hypot(p[0] - x, p[1] - z) - p[2] - 0.3 * P.L[q]; if (d < p[3]) { p[3] = d; p[4] = `${q}, ${que}`; } } };
   const nuevo = (/** @type {string} */ c) => !vistos.has(c) && vistos.add(c);
   for (const j of SUYOS) for (const q of Object.keys(P.L)) for (let u = 0, t = P.REVISA.JUEGOS[j].T; u < t; u += 0.1) { const e = P.REVISA.JUEGOS[j].va[q].en(u); pisa(e.x, e.z, q, j); }
-  let juegan = 0, visto = 0, peor = [99, ''], roce = [0, ''], cruce = [9, ''], anda = 0, dias = 0, sentados = [0, ''];
+  let juegan = 0, visto = 0, peor = [99, ''], roce = [0, ''], cruce = [9, ''], anda = 0, dias = 0, sentados = [0, ''], hueco = [0, ''];
   for (const f of DIAS) {
     const ratos = ratosDe(C, f, {}, mapa), hoy = ratos.map(([r]) => r).filter((r) => JUEGOS.includes(r));
     assert.equal(new Set(hoy).size, hoy.length, `${n}, ${f}: repiten un juego: ${hoy}`);
@@ -80,11 +80,14 @@ for (const mapa of MAPAS) {
       Q.forEach(([q, x, z], i) => { for (const [o, a, b] of Q.slice(i + 1)) { const n = Math.hypot(x - a, z - b) / (0.3 * (P.L[q] + P.L[o])); if (n < cruce[0]) cruce = [n, `${q} y ${o}, de ${v[3]} a ${v[2]}, el ${f} a las ${hora(s)}`]; } });
     }
     for (const d of k.dias) for (const g of d) if (g.w && nuevo(`${d.q} ${g.t0 | 0} ${g.w.largo}`)) for (let s = g.t0; s < g.t1; s += 0.25) { const e = g.w.en(s); if (e) pisa(e[0], e[1], d.q, `el ${f} a las ${hora(s)}`); }
-    // ── Puppy ── con ellos, arriba en el tablado, sirviendo la mesa, o en la plaza haciendo la cena.
+    // ── Puppy ── con ellos, arriba en el tablado, sirviendo la mesa o la cena, o en la plaza cocinando: de 4:30 a 22:00 nunca falta más de dos minutos, y nunca hay dos. (768)
+    const almuerzo = plan.ratos.comen, cena = plan.ratos.cenan, [fuego, apaga] = plan.fogon.map((/** @type {number} */ x) => x * H), en = (/** @type {any} */ x, /** @type {number} */ s) => Boolean(x && s > x.c0 && s < x.c0 + x.dura);
+    for (let h = 16.5; h < 19.4; h += 1 / 12) assert.equal(conEllos(momentoEn(C, f, h + 0.001), ratos, h + 0.001, mapa) === 'cocina', h * H + 4 > fuego && h * H + 4 < apaga, `${n}, ${f}: su plan no sabe que a las ${hora(h * H)} ${fuego ? 'cocina' : 'no cocina'}`);
     let ve = 0, va = 0;
-    for (let s = 7 * H; s < 22 * H; s += 60) {
-      const g = pup.find((/** @type {any} */ x) => s >= x.t0 && s < x.t1), c = plan.ratos.comen, e = plan.ratos.cenan;
-      if (g || (c && s > c.c0 && s < c.c0 + c.dura) || (e && s > e.c0 && s < e.c0 + e.dura) || conEllos(momentoEn(C, f, s / H), ratos, s / H, mapa) === 'cocina') ve++;
+    for (let s = 4.5 * H, falta = s; s <= 22 * H; s += 10) {
+      const g = pup.some((/** @type {any} */ x) => s >= x.t0 && s < x.t1), otros = [s > fuego && s < apaga, en(almuerzo, s), en(cena, s), pup.suelto && s > pup.suelto[0] && s < pup.suelto[1]].filter(Boolean).length;
+      assert.ok(Number(g) + otros < 2, `${n}, ${f}: a las ${hora(s)} hay dos Puppys`);
+      if (g || otros) { falta = s; if (s >= 7 * H && s % 60 < 10) ve++; } else if (s - falta > hueco[0]) hueco = [s - falta, `${f} a las ${hora(falta)}`];
     }
     for (let s = 7 * H; s < 18 * H; s += 60) if (plan.viajes.some((/** @type {any} */ v) => s >= v[0] && s < v[1]) || JUEGOS.some((j) => plan.ratos[j] && s >= plan.ratos[j].c0 && s < plan.ratos[j].c0 + plan.ratos[j].dura)) va++;
     // ── Sentados o parados ── ni media hora seguida, salvo el almuerzo y la siesta. Se cuenta hasta las 17:30, que ya atardece, y desde las 8: antes, si «Tú» va muy cerca de la cumbre, no caben a su lado y lo saludan de pie desde su nieve.
@@ -111,6 +114,8 @@ for (const mapa of MAPAS) {
   ok(`${n}: ni caminando ni jugando atraviesan una planta`);
   assert.ok(visto >= 0.8 && Number(peor[0]) >= 9, `${n}: a Puppy se le ve ${(visto * 100).toFixed(0)} % del día y, el que menos, ${Number(peor[0]).toFixed(1)} h (${peor[1]})`);
   ok(`${n}: de 7 a 22, a Puppy se le ve ${(visto * 100).toFixed(0)} % del tiempo; el día que menos, ${Number(peor[0]).toFixed(1)} h (${peor[1]})`);
+  assert.ok(Number(hueco[0]) <= 120, `${n}: Puppy no se ve por ${hueco[0]} segundos, el ${hueco[1]}`);
+  ok(`${n}: de 4:30 a 22:00, lo más que Puppy falta de la vista son ${hueco[0]} segundos (el ${hueco[1]}), y nunca hay dos`);
   assert.ok(dias > 9 && anda / dias >= 0.5 && Number(sentados[0]) <= 25.5, `${n}: los ${dias} días sin fiesta ni lluvia, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(1)} % del tiempo, y lo más que se quedan quietos son ${Number(sentados[0]).toFixed(1)} minutos (el ${sentados[1]})`);
   ok(`${n}: los ${dias} días sin fiesta ni lluvia, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(0)} % del tiempo; lo más que se quedan quietos, ${Number(sentados[0]).toFixed(0)} minutos (el ${sentados[1]})`);
   // ── Un camino sin salida ── no tumba el valle: ellos dos se quedan arriba y los tres siguen.

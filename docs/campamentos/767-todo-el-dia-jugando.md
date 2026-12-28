@@ -32,14 +32,14 @@ Son diez, y cada mapa tiene ocho: los siete comunes y el suyo. **Van rotando por
 | La lleva y la pelota | Como en la [766](766-los-cinco-juntos.md) | Los tres mapas |
 | **Una carrera** | De una punta del prado a la otra. Los grandes van pisándole los talones y siempre gana el más chico | Los tres |
 | **Las escondidas** | Cuenta el de la camisita. El más chico se tapa los ojos en medio del prado: si él no ve, nadie lo ve | Los tres |
-| **El avioncito** | El más chico en hombros del guía, con los brazos abiertos; después, de la mano del de la camisita | Los tres |
+| **El avioncito** | El más chico, volando en las dos manos del guía, con los brazos abiertos; después, de la mano del de la camisita | Los tres |
 | **Como los meseros** | Puppy le enseña a llevar la bandeja, en las manos y en la cabeza. Los demás los siguen | Los tres |
 | **El barrilete** | El chiquitín lo suelta y el guía corre con el hilo. Se lo presta al más chico, y el viento casi se lo lleva. De octubre a febrero, que es cuando hay viento | Los tres |
 | **La cuerda** | La mueven el guía y el chiquitín. Saltan el más chico, Puppy y el de la camisita | El valle |
 | **Espadas de madera** | Puppy da la salida. Siempre ganan los chicos | El reino |
 | **De retazo en retazo** | En ronda, brincando de una tela a otra; a media vuelta, estatuas | El remendado |
 
-Los que no se pueden sin Puppy (la lleva, la pelota y las bandejas) nunca caen en la última hora, porque ya se fue a cocinar. El avioncito no sale del 1 de diciembre al 6 de enero: el guía lleva su gorro y el más chico quedaría con la cara metida en él.
+Los que no se pueden sin Puppy (la lleva, la pelota y las bandejas) nunca caen en la última hora: los días que cocina en la plaza, a esa hora ya se está yendo. En el avioncito no va a hombros: la cabeza del guía mide el doble que las piernas del más chico, así que ahí los pies se le quedaban metidos en la nuca. Lo toma por los costados, lo acuesta hacia delante y lo lleva volando a la altura de su panza, y se les ven las dos caras.
 
 ![La cuerda en el valle, las espadas en el reino y los retazos en el remendado](../pulido-visual/lote-28/los-de-cada-mapa.webp)
 
@@ -71,6 +71,8 @@ Con más viajes salieron cruces que antes no pasaban: del mural y de la calle de
 | Lo más que se quedan quietos, sin contar almuerzo ni siesta (lo pedido, 25 min) | 25 min | 24 min | 25 min |
 | **A Puppy se le ve, de 7:00 a 22:00** (lo pedido, 80 %) | 93 % | 94 % | 88 % |
 | El día que menos (lo pedido, 9 h) | 12.9 h | 13.3 h | 12.2 h |
+
+Esas dos últimas filas subieron después: véase la [768](768-puppy-a-la-vista-todo-el-dia.md).
 
 - Los minutos quietos se cuentan de 8:00 a 17:30. Antes están saludando a «Tú», y si anda cerca de la cumbre se quedan ahí hasta las 8:05; después ven irse el sol.
 - La misma prueba mira que nadie se acerque de más jugando (lo más cerca, 1.15 cuerpos; 1 es tocarse), que cada patita tenga su sitio en cada segundo y que nadie atraviese una planta.

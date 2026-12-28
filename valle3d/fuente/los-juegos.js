@@ -11,7 +11,7 @@ import { bandeja, COMO } from './juegos-mas.js';
 import { R, SITIO } from './juntos-lugares.js';
 import { acompana, SUYO } from './juntos-papeles.js';
 import { diaDe, tramoDe } from './juntos-plan.js';
-import { capas, entre, HOMBROS, pisoAbajo, RATOS } from './tres-lugares.js';
+import { capas, entre, pisoAbajo, RATOS } from './tres-lugares.js';
 import { paso } from './util.js';
 import { sombras } from './vida.js';
 
@@ -28,15 +28,17 @@ function copia(r, c, dura) {
   H.manos = [0, 1].map((i) => { const m = h.manos?.[i]; return !m || lleva(m) ? null : m.capas ? { capas: [...m.capas] } : { capas: [[m, 1]] }; });
   return H;
 }
-/** A hombros del guía: se mueve con su cuello, que camina (tres.js: `enHombros`). */
-const cuello = new T.Vector3();
-function enSuCuello(p, k) {
-  const G = JUNTOS.tres?.[0];
-  if (!G) return;
-  const { x, y, z } = G.obj.position;
+/** En las manos del guía (el avioncito): se mece con su cuerpo, que camina, y se acuesta hacia delante conforme lo levanta. `k`: cuánto lo lleva ya. Devuelve lo que se inclina. */
+const pecho = new T.Vector3(), rumbo = new T.Euler(0, 0, 0, 'YXZ');
+function enSusBrazos(p, k, ola) {
+  const G = JUNTOS.tres?.[0], l = L.peque / 100, y = p[1];
+  if (!G) return {};
   G.obj.updateMatrixWorld(true);
-  G.huesos[1].localToWorld(cuello.set(0, HOMBROS.alto * 100 - 12, 0));
-  p[0] += (cuello.x - x) * k; p[1] += (cuello.y - y - HOMBROS.alto * G.alto) * k; p[2] += (cuello.z - z) * k;
+  const cuerpo = G.huesos[1], [rx, ry, rz] = rumbo.setFromQuaternion(cuerpo.getWorldQuaternion(giro)).toArray(), t = 1.25 * paso(0.15, 1, k) + 0.5 * rx * k, kk = paso(0, 1, k);
+  cuerpo.localToWorld(pecho.set(0, 24 + ola, 62)); // su panza, entre las dos manos
+  pecho.y -= 50 * l * Math.cos(t); pecho.x -= 50 * l * sin(t) * sin(ry); pecho.z -= 50 * l * sin(t) * Math.cos(ry);
+  p[0] += (pecho.x - p[0]) * kk; p[1] += (pecho.y - y) * kk; p[2] += (pecho.z - p[2]) * kk; p[3] += Math.atan2(sin(ry - p[3]), Math.cos(ry - p[3])) * kk;
+  return { rx: t, rz: rz * kk };
 }
 
 /** Dónde está `q` y qué hace en el segundo `s`, si anda abajo: { p, L, H, piso }. Nada si no se le ve. */
@@ -52,8 +54,8 @@ function donde(d, s) {
   const { r } = g, u = s - g.t0, k = min(paso(0, 1, u), paso(0, 0.9, g.t1 - s)), { c0, dura } = JUNTOS.hoy.plan.ratos[r], c = s - c0, [x, z, ry] = R[r].estan[q];
   if (esJuego(r)) {
     const e = va(r, q, c, dura, JUNTOS.hoy.llegan[r]), y = pisoAbajo(e.x, e.z), h = hace(r, q, c, dura, JUNTOS.hoy.llegan[r]), H = { ...h, anda: e.anda, zanco: e.zanco }, p = [e.x, e.y ?? y, e.z, e.ry];
-    if (e.monta !== undefined) { enSuCuello(p, e.monta); Object.assign(H, { monta: e.monta, abierto: 1, prepara: e.prepara ?? 0 }); if (e.vuela) H.manos = [0, 1].map(() => capas([V.sube, e.vuela * (1 - e.monta)], [V.agarra, e.monta])); }
-    return { p, L: L[q], piso: y, g, H };
+    if (e.vuela) H.vuela = e.vuela;
+    return { p, L: L[q], piso: y, g, H, ...(e.vuela && enSusBrazos(p, e.vuela, e.ola)) };
   }
   const papel = q === 'peluche' && SUYO[r], hace1 = (s) => papel(s - c0, dura, s - g.t0, g.t1 - s), h = papel ? hace1(s) : q === 'peque' ? copia(r, c, dura) : acompana(u), e = h.en ?? { x, z, ry }, y = pisoAbajo(e.x, e.z), H = { cola: h.cola };
   for (const n of papel ? DE_PUPPY : NUMEROS) if (h[n]) H[n] = h[n] * (n === 'brinca' && k < 1 ? 0 : k);
