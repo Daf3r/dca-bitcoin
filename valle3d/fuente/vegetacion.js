@@ -300,10 +300,16 @@ export function vegetacion(franjas = 1) {
     traslada(pinos, -16.349, 90.637, ARBOLES_LIBRERIA[0], 0.12);
     traslada(arboles[0], -17.2, 92.4, ARBOLES_LIBRERIA[1], 0.05);
   }
-  for (const [a, b, dx, dz] of SEPARA_RAICES) {
+  for (const [a, b, dx, dz, raiz] of SEPARA_RAICES) {
     for (const l of [hierbas, flores, ...arboles]) {
       const pie = l.find(([x, , z]) => Math.abs(x - a) + Math.abs(z - b) < 0.002);
-      if (pie) { pie[0] += dx / 100; pie[2] += dz / 100; break; }
+      if (pie) {
+        pie[0] += dx / 100;
+        pie[2] += dz / 100;
+        // (783) Si cambia de ladera, el pie conserva la profundidad a la nueva altura.
+        if (raiz !== undefined) pie[1] = altura(pie[0], pie[2]) - raiz;
+        break;
+      }
     }
   }
   alBorde?.({ matas, juncos, hierbas, flores }, altura);

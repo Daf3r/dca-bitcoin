@@ -64,8 +64,16 @@ export const RODEOS = todos(VALLE.RODEOS, (l) => l.map(alHombro));
 const { CRUCES, CAMINOS } = VALLE.PLANO, SOBRAN = /^(bodega|escuela|mural|cuesta|esquina|prado|milpa|pesca)$/;
 /** El paso de cebra: de este lado y del de la plaza. */
 export const CEBRA = [[-3.6, 73.4], [-8, 76.4]];
-Object.assign(CRUCES, { bodega: CRUCE, cebra: CEBRA[0], acera: CEBRA[1], aros: [7.2, 88.9], telar: [13.6, 94.8], frente: [13.4, 102.6], capitas: [20.4, 87.2] });
-CAMINOS.splice(0, Infinity, ...CAMINOS.filter(([a, b]) => !SOBRAN.test(a) && !SOBRAN.test(b)), ['bodega', 'cebra'], ['cebra', 'acera'], ['acera', 'patio'], ['bodega', 'aros', [0.1, 75.8], [0.7, 79.5], [1.8, 83.4], [3.9, 87]],
+// (783) La calle del correo pasa detrás de la obra. La diagonal prestada
+// cruzaba los muros de la biblioteca y el camino del correo rozaba el alero.
+// En el recodo se separan quienes van al correo y quienes van a comer.
+const porElPatio = (a, b) => (a === 'patio' && (b === 'calle' || b === 'callejon')) || (a === 'detras' && b === 'patio');
+Object.assign(CRUCES, { bodega: CRUCE, cebra: CEBRA[0], acera: CEBRA[1], patio: [-9.42, 76.24], recodo: [-21.04, 75.32], aros: [7.2, 88.9], telar: [13.6, 94.8], frente: [13.4, 102.6], capitas: [20.4, 87.2] });
+CAMINOS.splice(0, Infinity, ...CAMINOS.filter(([a, b]) => !SOBRAN.test(a) && !SOBRAN.test(b) && !porElPatio(a, b)),
+  ['patio', 'recodo', [-11.2, 74.9], [-13.86, 72.35], [-15.6, 71.4], [-16.65, 71.46], [-17.75, 71.92], [-19.52, 73.5]],
+  ['recodo', 'calle', [-22, 75.44], [-23.45, 75.25]],
+  ['recodo', 'detras', [-21, 77.88], [-20.3, 79.96], [-19.78, 81.45], [-19.86, 83.54], [-21.1, 85.3], [-22.52, 86.02]],
+  ['bodega', 'cebra'], ['cebra', 'acera'], ['acera', 'patio'], ['bodega', 'aros', [0.1, 75.8], [0.7, 79.5], [1.8, 83.4], [3.9, 87]],
   ['aros', 'loma'], ['aros', 'telar', [10.4, 91.2]], ['telar', 'capitas', [12.6, 91], [14, 87.8], [15.8, 85.9], [18.8, 86.2]], ['capitas', 'aros', [18.8, 86.2], [15.8, 85.9], [12.6, 87.6], [9.6, 88.6]], ['telar', 'loma'], ['telar', 'frente', [14.6, 98]], ['aros', 'norte', [4.6, 91.4], [1.4, 95]], ['norte', 'frente', [4.6, 100], [9.4, 101.6]]);
 // (777) En el remendado se entra hacia la loma por la misma esquina
 // que lleva a los aros. La diagonal del valle pasaba por el bastidor.
@@ -88,8 +96,8 @@ const LANZA = { en: [49, 50, 12], dedos: [0.75, 0, 0.65], palma: [-0.1, 0.4, 0.9
 // el almendro. Al otro lado del cruce, por encima de la copa de los aros.
 export const MIRAS = {
   ...VALLE.MIRAS,
-  pasoCorreo: [[-15.8, 57, 103], [-15.8, 2.2, 81.8], 36],
-  pasoAros: [[1.4, 36, 117], [1.4, 1.8, 89.5], 42],
+  pasoCorreo: [[-15.8, 57, 103], [-15.8, 2.2, 81.8], 38],
+  pasoAros: [[1.4, 48, 95], [1.4, 1.8, 86.2], 51],
   telar: [[12.2, 7, 122], [8.8, 2.5, 98.8], 24],
   capitas: [[21.6, 9, 105], [23.2, 4.6, 82.5], 26], gato: [[12.4, 8, 123.5], [9.1, 3, 99], 26], atardecer: [[-70, 6.8, -79], [-65.3, 4.5, -60], 29] };
 delete MIRAS.pesca; delete MIRAS.escuela;
@@ -109,7 +117,7 @@ export function miraDePaso(todos, de, a) {
   x /= n;
   z /= n;
   if (de === 'telar' && a === 'arriba' && x > -9 && x < 14.8 && z > 72 && z < 99.4) return 'pasoAros';
-  if (x >= -35 && x < -9 && z > 71 && z < 83.5) return 'pasoCorreo';
+  if (x >= -35 && x < -9 && z > 70.2 && z < 86.9) return 'pasoCorreo';
   if (x >= -9 && x < 10 && z > 72 && z < 95.6) return 'pasoAros';
   return '';
 }

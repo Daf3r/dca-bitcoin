@@ -6,7 +6,7 @@ import * as T from 'three';
 import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { NIEBLA, U } from './materiales.js';
-import { ALEROS, PISO, PLAZA, PUERTAS } from './pueblo.js';
+import { ALEROS, CABLE_CEIBA, PISO, PLAZA, PUERTAS } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo, paso, semilla } from './util.js';
 
@@ -169,7 +169,7 @@ const CENTRO = [-35, 105], EL = [-32.05, 105], R_ESTRELLA = 1.8, MANO = -0.92;
 const ARCO = { x0: -36.4, x1: -31.9, z: 99.4, alta: 5.15, baja: 4.05, brazo: -31.1 };
 const POSTES = [[-47.6, 95.6, [-0.9, 0.1, 1]], [-36.9, 95.7, [-1.2, -0.2]], [-29.1, 95.6, [-1, 1]], [-22.4, 97.3, [-0.9, 0.1, 1]], [-58.4, 107.5, [-0.9, 0.1, 1]], [-19.2, 105.4, [-0.9, 0.1, 1]]];
 /** Las cuerdas de las bombillas (pueblo.js): de dónde a dónde y cuánto cuelgan. */
-const CUERDAS = [[gancho(1), [-36.9, 3.9, 95.7], 0.55, [0.3, 0.62]], [[-36.9, 3.9, 95.7], [-29.1, 3.9, 95.6], 0.75, [0.16, 0.86]], [[-29.1, 3.9, 95.6], [-22.4, 3.9, 97.3], 0.65, [0.2, 0.44, 0.7]]];
+const CUERDAS = [[gancho(1), [-36.9, CABLE_CEIBA.alto, 95.7], CABLE_CEIBA.caida, [0.3, 0.62]], [[-36.9, 3.9, 95.7], [-29.1, 3.9, 95.6], 0.75, [0.16, 0.86]], [[-29.1, 3.9, 95.6], [-22.4, 3.9, 97.3], 0.65, [0.2, 0.44, 0.7]]];
 const CEIBA = [[-42.7, 6.4, 93.6], [-40.7, 6.1, 94.4], [-38.4, 6.3, 94.7], [-36.7, 6.5, 94.1], [-34.9, 6.2, 93.4]];
 function sitios() {
   const l = [], pon = (x, y, z, o = {}) => l.push({ x, y, z, ...o }), P = PISO;

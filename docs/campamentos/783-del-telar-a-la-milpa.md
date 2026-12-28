@@ -28,8 +28,23 @@ Las dos vistas de paso siguen la posición media de los hermanos que están a la
 
 La propiedad `anda.paso` solo se usa en la cámara durante el viaje. El cartel y el sonido siguen el valor de `anda.mira`. Cuando se detienen, se los ve jugar o pasarse la lanzadera desde la misma distancia de antes. Siguen en su sitio los tres árboles, los juegos, la librería y el telar.
 
+## La vuelta por la torre
+
+La biblioteca crece aparte del resto del pueblo. Al mirarla ya terminada, la fila del almuerzo y la que iba de los juegos al correo pasaban por la obra. Los hermanos salen ahora del patio hacia el norte, rodean la pared junto a la torre y, en el recodo, toman la calle que les corresponde. El rodeo no requiere cambiar el calendario.
+
+A esta altura del camino, dos árboles redondos entrelazaban sus ramas. Las dos copas, distintas de los tres árboles de la vista del telar, se separan en el recodo. Una mata pequeña cambia de orilla. Los tres ejemplares conservan su tamaño y se plantan a la altura de su nueva ladera. La altura de la mirada y la apertura de los dos encuadres de paso se ajustan a la curva.
+
+## La calle de la panadería
+
+Al salir del correo, los cinco usan el mismo paso entre la tienda y la ceiba. También vuelven por allí a la hora del almuerzo. Al medir los cuerpos en movimiento, las manos rozaban el muro, los pies pisaban uno de los cinco contrafuertes y el guía chocaba con el farol y las bombillas.
+
+Las entradas de la calle y del callejón comparten ahora la curva de la panadería. La fila dobla por el lado del quiosco al llegar al farol y la cuerda va sujeta al remate de metal. Los farolitos de septiembre cuelgan de ese mismo tendido.
+
+El tronco nace 1,45 m más cerca de la iglesia y se inclina al subir hasta alcanzar su copa. La base queda girada para que la calle pase entre dos contrafuertes. Las ramas nacen a la altura del nuevo eje. La que mira a la plaza se arquea al principio y conserva los dos puntos del extremo donde se posa el tecolote. El plano que usan los vecinos a pie conoce también el nuevo sitio de la raíz.
+
 ## Comprobaciones
 
-- `node tests/telar_y_milpa.mjs` comprueba las cinco etapas, el apoyo de cada tallo, la separación del telar, el espantapájaros y los carretes, la distancia al camino y al agua, los encuadres horizontal y vertical y el punto de luz del candil. En enero levanta la lona en tres pasos y comprueba también las estacas, sus cuerdas y la vista hacia la tierra.
-- `node tests/ramas_y_hermanos.mjs` sigue los viajes del 27 de diciembre de 2026 y el 8 y el 19 de enero de 2027. Por cada hermano en el tramo de las copas lanza cinco rayos a la altura de la cara. Comprueba que los tres árboles continúan allí y que el centro de la cara cabe en ambos formatos.
+- `node tests/telar_y_milpa.mjs` comprueba las cinco etapas, las 36 raíces de la orilla, el apoyo de cada tallo, la separación del telar, el espantapájaros y los carretes, la distancia al camino y al agua, los encuadres horizontal y vertical y el punto de luz del candil. En enero levanta la lona en tres pasos y comprueba también las estacas, sus cuerdas y la vista hacia la tierra.
+- `node tests/ramas_y_hermanos.mjs` sigue los viajes del 27 de diciembre de 2026 y el 2, 8, 9 y 19 de enero de 2027. Por cada hermano en el tramo de las copas lanza cinco rayos a la altura de la cara. Comprueba que se conservan los cinco árboles, que el centro de la cara cabe en ambos formatos y que la fila deja espacio a la pared de la biblioteca y a las dos copas del recodo.
+- `node tests/calle_panaderia.mjs` recorre el paso de los cinco al salir del correo el 19 de enero de 2027 y los regresos del guía el 2 y el 8 de enero. En Valle y en el remendado enfrenta los vértices animados de los cuerpos con los muros, la ceiba, el poste y las bombillas de la calle.
 - Para mirar la escena, ir al remendado y tocar dos veces la pestaña **Cumbre** cuando salen del juego hacia el correo. El 27 de diciembre de 2026, hacia las 11 h 29 min, se ven bajar en fila desde la ronda. En **Milpa**, mirar el botón del lado de la laguna y la luz del candil al anochecer.

@@ -17,6 +17,7 @@ const v = await carga('remiendo', `
   export { planDelDia, donde } from './tres-plan.js';
   export { juegos } from './los-juegos.js';
   export { ALMENDRO } from './mundo.js';
+  export { biblioteca, SOLAR, TERMINADA } from './obra.js';
 `);
 const { T, MIRAS, RATOS, TALLA } = v;
 v.juegos();
@@ -38,9 +39,27 @@ monte.traverseVisible(o => {
     arboles.push({ pieza, caja: b.clone(), x: m.elements[12], z: m.elements[14] });
   }
 });
-for (const [x, z] of [[2.82, 89.32], [-10.41, 90.84], v.ALMENDRO.en]) {
+const recodo = [[-16.15, 74.4, 1.35], [-18.042, 77.135, 1.38]];
+for (const [x, z] of [[2.82, 89.32], [-10.41, 90.84], v.ALMENDRO.en, ...recodo]) {
   assert.ok(arboles.some(o => Math.hypot(o.x - x, o.z - z) < .02), `Falta el árbol ${x}, ${z}`);
 }
+// La biblioteca se monta por separado. Las copas se veían despejadas y
+// aún quedaba la última hilera de tejas delante de las caras.
+const casa = v.biblioteca(v.TERMINADA), solar = v.SOLAR;
+casa.updateMatrixWorld(true);
+const muros = [];
+casa.traverseVisible(o => {
+  if (!o.isMesh || o.material.transparent) return;
+  const pieza = new T.Mesh(o.geometry, mat);
+  pieza.matrixWorld.copy(o.matrixWorld);
+  o.geometry.computeBoundingBox();
+  muros.push({ pieza, caja: o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld) });
+});
+assert.ok(muros.length);
+const alMuro = (x, z) => {
+  const a = x - solar.x, b = z - solar.z, c = Math.cos(solar.ry), s = Math.sin(solar.ry);
+  return Math.hypot(Math.max(0, Math.abs(a * c - b * s) - solar.an / 2), Math.max(0, Math.abs(a * s + b * c) - solar.al / 2));
+};
 const camaras = (k) => [16 / 9, 9 / 16].map(as => {
   const [p, o, f] = MIRAS[k], tg = Math.min(Math.tan(75 * Math.PI / 360), Math.tan(f * Math.PI / 360) * Math.max(1, 1.5 / as));
   const cam = new T.PerspectiveCamera(360 / Math.PI * Math.atan(tg), as, .2, 500), a = new T.Vector3(...o);
@@ -56,8 +75,8 @@ const lejos = [{ obj: { visible: true, position: new T.Vector3(-16, 1, 78) } }];
 assert.equal(v.miraDePaso(lejos, 'cartero', 'arriba'), '');
 assert.equal(v.miraDePaso(lejos, 'arriba', 'cartero'), 'pasoCorreo');
 const ojo = new T.Vector3(), punto = new T.Vector3(), vistas = new Set();
-let n = 0;
-for (const f of ['2026-12-27', '2027-01-08', '2027-01-19']) {
+let n = 0, cruce = 0, margen = Infinity;
+for (const f of ['2026-12-27', '2027-01-02', '2027-01-08', '2027-01-09', '2027-01-19']) {
   const ratos = ratosDe(C, f, {}, 'remiendo');
   v.conCirco(semanaDelCirco(f));
   v.conPortal(C.navidad(f));
@@ -66,11 +85,21 @@ for (const f of ['2026-12-27', '2027-01-08', '2027-01-19']) {
     const [a, b, hasta, desde] = plan.viajes[i];
     for (let s = a; s < b; s += .12) {
       const mira = s < a + (b - a) * .35 ? plan.viajes[i - 1][2] : hasta;
-      if (!(RATOS[mira]?.prado || mira === 'telar')) continue;
+      const ronda = RATOS[mira]?.prado || mira === 'telar';
       const fila = Object.entries(TALLA.abajo).map(([q, h]) => ({ q, h, d: v.donde(plan, q, s).d })).filter(o => o.d);
       const k = v.miraDePaso(fila.map(({ d }) => ({ obj: { visible: true, position: d } })), desde, hasta);
       for (const { q, h, d } of fila) {
-        if (d.x < -21 || d.x > 5 || d.z < 77 || d.z > 88 || d.y > 8) continue;
+        if (d.y > 8) continue;
+        const junto = d.x >= -22 && d.x <= -7 && d.z >= 69 && d.z <= 85;
+        if (junto) {
+          margen = Math.min(margen, alMuro(d.x, d.z) - h * .37);
+          for (const [x, z, r] of recodo) {
+            assert.ok(Math.hypot(x - d.x, z - d.z) > r + h * .32, `Tocan la copa del recodo, ${q} en ${f}`);
+          }
+          if (hasta === 'comen') cruce++;
+        }
+        const enRonda = ronda && d.x >= -21 && d.x <= 5 && d.z >= 77 && d.z <= 88;
+        if (!(enRonda || (junto && k))) continue;
         const id = `${f}, ${s.toFixed(2)} s, ${q} en ${k}`;
         const cams = encuadre[k];
         assert.ok(cams, `Falta la vista de paso, ${id}`);
@@ -90,6 +119,10 @@ for (const f of ['2026-12-27', '2027-01-08', '2027-01-19']) {
             if (!rayo.ray.intersectsBox(caja)) continue;
             assert.equal(rayo.intersectObject(pieza, false).length, 0, `${id}, árbol de ${x.toFixed(2)}, ${z.toFixed(2)}`);
           }
+          for (const { pieza, caja } of muros) {
+            if (!rayo.ray.intersectsBox(caja)) continue;
+            assert.equal(rayo.intersectObject(pieza, false).length, 0, `${id}, detrás de la biblioteca`);
+          }
           n++;
         }
       }
@@ -97,5 +130,7 @@ for (const f of ['2026-12-27', '2027-01-08', '2027-01-19']) {
   }
 }
 assert.deepEqual([...vistas].sort(), ['pasoAros', 'pasoCorreo']);
+assert.ok(cruce > 100, 'No pasaron por la calle que lleva al almuerzo');
+assert.ok(margen > .2, `Solo quedan ${margen.toFixed(2)} m hasta la pared de la biblioteca`);
 assert.ok(n > 1000);
-console.log(`OK los tres hermanos entre las ramas, ${n} rayos en el prado y el telar`);
+console.log(`OK los tres hermanos entre las ramas, ${n} rayos en el prado, la biblioteca y el telar. Al muro sobran ${margen.toFixed(2)} m`);

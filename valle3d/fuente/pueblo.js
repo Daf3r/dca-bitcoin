@@ -16,6 +16,9 @@ import { bordilloDeCalle, losaDePlaza, orillaDePlaza } from './calle-del-prado.j
 import { SUELO_DE_PLAZA } from './suelo-plaza.js';
 
 export const PISO = 0.4; // altura de la plaza
+// (783) La raíz también guía a los paseantes. El cable se ata al sombrero
+// del farol para que las bombillas y los farolitos cuelguen del mismo sitio.
+export const PIE_CEIBA = [-40.65, 91.2], CABLE_CEIBA = { alto: 4.57, caida: .31 };
 /** Dónde quedaron el alero de cada casa ([punta, punta]) y su puerta ([x, y, z, giro]), para adornarlos. */
 export const ALEROS = [], PUERTAS = [];
 /** (656) El techo de cada casa con nombre: a qué altura va su cumbrera y cuánto baja por metro. De ahí sale dónde se pone el gato (escondite.js). */
@@ -275,12 +278,19 @@ function ceiba(m, hojas, X, Z) {
     const raiz = Math.max(0, Math.cos(a * 5 + 0.7)) ** 1.6 * 1.7 * (1 - Math.min(1, t * 2.4)) ** 2.2, r = q * (1.02 - t * 0.34 + (1 - Math.min(1, t * 5)) ** 2 * 0.25 + raiz + paso(0.8, 1, t) * 0.25);
     p.setXYZ(i, Math.cos(a) * r, t * 4.6 - 0.1, Math.sin(a) * r);
   }
+  // (783) Conservar las cinco raíces altas y orientar el hueco entre dos
+  // de ellas hacia la calle. Al subir, el tronco se inclina hasta alcanzar
+  // la copa original. Cada rama nace en el eje a su altura.
+  g.rotateY(-.76);
+  const inclina = alto => (X - PIE_CEIBA[0]) * (1 - paso(2.13, 4.56, alto));
+  for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) - inclina(p.getY(i)));
   g.computeVertexNormals();
   m.pon(g, ['#7d6754', '#a98f70'], { x: X, y, z: Z });
   const az = semilla(21), ram = [[-3.9, 7.4, 0.6], [-2.1, 8.4, -1.4], [0.5, 8.7, 0.7], [2.6, 8.3, -0.9], [4.2, 7.2, 0.5], [0.9, 7.6, 2.4], [-1.4, 7.4, 2.2]];
-  for (const [a, b, c] of ram) m.tubo([[X + a * 0.05, y + 3.6, Z + c * 0.05], [X + a * 0.32, y + 4.9, Z + c * 0.4], [X + a * 0.8, y + b * 0.86, Z + c * 0.85]], (t) => 0.55 - 0.36 * t, '#8f7760', { n: 8, tramos: 10 });
-  // Una rama baja hacia la plaza, con su mata en la punta: ahí se posa el tecolote.
-  m.tubo([[X + 0.35, y + 2.7, Z + 0.45], [X + 1.5, y + 3.75, Z + 1.1], [X + 2.7, y + 4.05, Z + 1.95], [X + 3.9, y + 4.5, Z + 2.5]], (t) => 0.4 - 0.3 * t, '#8f7760', { n: 8, tramos: 14 });
+  for (const [a, b, c] of ram) m.tubo([[X - inclina(3.6) + a * 0.05, y + 3.6, Z + c * 0.05], [X + a * 0.32, y + 4.9, Z + c * 0.4], [X + a * 0.8, y + b * 0.86, Z + c * 0.85]], (t) => 0.55 - 0.36 * t, '#8f7760', { n: 8, tramos: 10 });
+  // El arco de la rama deja pasar al guía. Los dos puntos del extremo
+  // sostienen al tecolote donde siempre se posa (RAMA de rutas.js).
+  m.tubo([[X + 0.35, y + 4.01, Z + 0.45], [X + 1.5, y + 4.31, Z + 1.1], [X + 2.7, y + 4.05, Z + 1.95], [X + 3.9, y + 4.5, Z + 2.5]], (t) => 0.4 - 0.3 * t, '#8f7760', { n: 8, tramos: 14 });
   for (const [a, b, c, r] of [[4.1, 4.7, 2.5, 0.62], [4.5, 4.45, 2.2, 0.42], [3.75, 4.95, 2.85, 0.4]]) follaje(hojas, X + a, y + b, Z + c, r, ['#3d7f3f', '#7fb552'], 2, true);
   for (const [a, b, c] of ram) for (let i = 0; i < 6; i++) {
     const r = (i ? 0.95 + az() * 0.55 : 1.85), x = a + (i ? (az() - 0.5) * 3.2 : 0), z = c + (i ? (az() - 0.5) * 2.6 : 0), yy = b + (i ? (az() - 0.4) * 1.6 : 0);
@@ -399,7 +409,7 @@ export function pueblo() {
   const camp = new Modelo();
   viste('iglesia', [m, v], () => iglesia(m, v, -51.2, 95.2, camp));
   viste('kiosco', [m], () => kiosco(m, v, -44.2, 96.6));
-  ceiba(m, h, -39.2, 91.2);
+  ceiba(m, h, -39.2, PIE_CEIBA[1]);
   const pan = () => {
     // La hogaza de la panadería.
     m.pon(new T.SphereGeometry(0.62, 18, 10), '#e09a48', { sy: 0.5, sz: 0.3, sx: 1.05 });
@@ -442,7 +452,7 @@ export function pueblo() {
   for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-58.4, 107.5], [-19.2, 105.4]]) farol(m, v, x, z, hal);
   // Guirnaldas de luces entre el kiosco, la ceiba y los faroles.
   const Y = PISO, focos = [
-    ...guirnalda(m, gancho(1, Y), [-36.9, Y + 3.9, 95.7], 0.55, 9), ...guirnalda(m, [-36.9, Y + 3.9, 95.7], [-29.1, Y + 3.9, 95.6], 0.75, 12), ...guirnalda(m, [-29.1, Y + 3.9, 95.6], [-22.4, Y + 3.9, 97.3], 0.65, 11), ...guirnalda(m, gancho(-1, Y), [-47.6, Y + 3.9, 95.6], 0.2, 4),
+    ...guirnalda(m, gancho(1, Y), [-36.9, Y + CABLE_CEIBA.alto, 95.7], CABLE_CEIBA.caida, 9), ...guirnalda(m, [-36.9, Y + 3.9, 95.7], [-29.1, Y + 3.9, 95.6], 0.75, 12), ...guirnalda(m, [-29.1, Y + 3.9, 95.6], [-22.4, Y + 3.9, 97.3], 0.65, 11), ...guirnalda(m, gancho(-1, Y), [-47.6, Y + 3.9, 95.6], 0.2, 4),
   ];
   // El puesto de frutas, bancas y una bicicleta.
   m.en({ x: -29.4, y: PISO, z: 97.4, ry: 0.06 }, () => {

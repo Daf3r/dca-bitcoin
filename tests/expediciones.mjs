@@ -23,7 +23,7 @@ const NAVEGADOR = {
 };
 /** Las que solo hacen cuentas. */
 const CALCULOS = [
-  'dia_de_los_cinco', 'ramas_y_hermanos', 'telar_y_milpa',
+  'dia_de_los_cinco', 'ramas_y_hermanos', 'telar_y_milpa', 'calle_panaderia',
   'apoyo_pies', 'plaza_viva', 'oficios_casa', 'envios_visibles', 'otras_rondas', 'paisaje_integridad', 'paisaje_geometria',
   'calidad_sola', 'pueblo_crece', 'los_vecinos', 'escuela', 'pizarra', 'cofre', 'animales_sueltos', 'como_se_mueven', 'la_subida', 'la_subida MUNDO=remiendo', 'tu_no_se_voltea', 'los_recuerdos', 'geminidas_parejas', 'los_guardianes', 'la_malla', 'los_diez', 'los_diez_reino', 'caminan_igual', 'el_puppy_chef', 'los_cinco_juntos', 'medio_metro', 'velero_en_el_agua', // (610, 634, 645, 652, 659, 666, 669, 711, 720, 722, 730, 766) los que arman el valle usan Three.js: npm ci --prefix valle3d
   'test_lib', 'rumbo_del_libro', 'trajes_del_valle', 'catorce_ritmo', 'catorce_paseo', 'catorce_familia', 'catorce_calle', 'quince_calles', 'quince_planos',

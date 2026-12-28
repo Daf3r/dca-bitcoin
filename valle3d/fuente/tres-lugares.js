@@ -77,6 +77,12 @@ export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], gu
 /** (679) Detrás de las casas del fondo, donde nadie los ve: si «Tú» está junto a la bodega no usan su puerta, que ahí les saldría encima. */
 export const DETRAS = [-33.6, 87];
 const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], cuesta: [21, 79.8], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], correo: [-32.4, 104.7], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
+// (783) Ambas entradas toman la misma curva entre la ceiba y la
+// panadería. Por fuera del farol también cabe la cabeza del guía.
+const PANADERIA = [
+  [-37.69, 89.72], [-37.5, 90.61], [-37.44, 91.56], [-37.53, 92.82],
+  [-38.07, 93.91], [-38.87, 95.72], [-38.34, 97.03],
+];
 const CAMINOS = [
   ['bodega', 'prado', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.5, 97], [2.6, 103.4]],
   ['bodega', 'norte', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.4, 96.2]], ['norte', 'loma', [2.8, 97.6]], ['cancha', 'arranque', [-3.6, 107.5], [-9, 106.8], [-13.4, 105.5], [-16.2, 104.5]],
@@ -86,11 +92,13 @@ const CAMINOS = [
   ['loma', 'cuesta', [11.4, 90], [14.2, 86], [15.4, 87], [20, 84]], ['escuela', 'cuesta', [14.2, 86], [15.4, 87], [20, 84]], ['cuesta', 'mural'], ['mural', 'esquina'], ['esquina', 'patio', [17.6, 71.5], [8, 72.5], [5.5, 76.5], [1, 80]],
   ['escuela', 'patio', [11.4, 80.6], [8.6, 80.95], [6.4, 80.7], [1, 80]], ['patio', 'bodega', [-10, 72.5], [-11.5, 66.5]], ['patio', 'callejon', [-17, 85], [-33.6, 87]],
   ['patio', 'calle', [-18, 78.5], [-18.5, 78], [-20, 78.5], [-20.5, 79], [-21.5, 78], [-23, 75]], ['calle', 'cartero', [-40.6, 72.9]],
-  ['cartero', 'callejon'], ['callejon', 'calle', [-38.5, 82]], ['callejon', 'comen', [-37.7, 88.6], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
+  ['cartero', 'callejon'], ['callejon', 'calle', [-38.5, 82]],
+  ['callejon', 'comen', [-38.17, 88.24], [-37.78, 89.13], ...PANADERIA],
   // La salida por el borde de la plaza deja el portal a la derecha incluso en diciembre.
   ['correo', 'arranque', [-26.5, 104.7], [-21.8, 104.2]],
   ['comen', 'arranque', [-35.4, 100.8], [-32, 103.6], [-26.5, 104.7], [-21.8, 104.2]], ['comen', 'siesta', [-35.4, 100.8]], ['siesta', 'paquete', [-30.6, 104.9]], ['paquete', 'arranque', [-22.4, 107.05], [-20.2, 106.55]], ['puestoFruta', 'arranque', [-25.1, 99.7], [-23.9, 101.2], [-23.2, 103.2], [-20.6, 103.7]],
-  ['callejon', 'bodega', [-33.6, 87], [-17, 85.65], [-10, 72.5], [-11.5, 66.5]], ['detras', 'bodega', [-17, 85.65], [-10, 72.5], [-11.5, 66.5]], ['detras', 'callejon'], ['detras', 'patio', [-17, 85]], ['detras', 'comen', [-36, 88.4], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
+  ['callejon', 'bodega', [-33.6, 87], [-17, 85.65], [-10, 72.5], [-11.5, 66.5]], ['detras', 'bodega', [-17, 85.65], [-10, 72.5], [-11.5, 66.5]], ['detras', 'callejon'], ['detras', 'patio', [-17, 85]],
+  ['detras', 'comen', [-36.2, 87.12], [-37.44, 87.54], [-37.75, 88.57], ...PANADERIA],
 ];
 /** (783) Si el mapa necesita una vista intermedia durante un paseo. */
 export const miraDePaso = () => '';
