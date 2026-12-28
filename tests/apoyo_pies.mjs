@@ -1,13 +1,23 @@
-// (781) La suela de la bota y los cuatro volúmenes de la pata descalza sobre una losa horizontal.
+// (781) La bota, la pata descalza y la planta de felpa de Puppy sobre una losa horizontal.
 import assert from 'node:assert/strict';
 import { piezasDelMapa } from './piezas_del_mapa.mjs';
 
-const { oso, Vector3 } = await piezasDelMapa('', "export { oso } from './osos.js'; export { Vector3 } from 'three';");
+const { hay, llegan, MIDE, oso, Vector3 } = await piezasDelMapa('', `
+  export { llegan, oso } from './osos.js';
+  export { hay } from './aparte.js';
+  export { MIDE } from './peluche-lugares.js';
+  export { Vector3 } from 'three';
+`);
+llegan(hay('peluche').visten);
 const v = new Vector3(),
   gestos = ['anda', 'corre', 'gira', 'prepara', 'brinca', 'bota'];
 let vistas = 0;
-for (const quien of ['osezna', 'osezno', 'cartero', 'guiaPie', 'camisitaPie']) {
-  const s = oso(quien, { alto: quien === 'cartero' ? 3.55 : 2.6 });
+const modelos = [
+  ['osezna', 2.6], ['osezno', 2.6], ['cartero', 3.55], ['guiaPie', 2.6], ['camisitaPie', 2.6],
+  ['peluche', MIDE.arriba], ['peluche', MIDE.abajo],
+];
+for (const [quien, talla] of modelos) {
+  const s = oso(quien, { alto: talla });
   const piel = s.obj.children.find(h => h.isSkinnedMesh && h.geometry.attributes.color);
   // Las dos plantas completas, con la piel ya deformada. El tobillo solo no avisa si se hunde la punta.
   const { position, skinIndex, skinWeight } = piel.geometry.attributes;
@@ -36,11 +46,11 @@ for (const quien of ['osezna', 'osezno', 'cartero', 'guiaPie', 'camisitaPie']) {
       alto = Math.max(suelo, alto);
       vistas++;
     }
-    const aviso = quien + ' al hacer ' + gesto;
+    const aviso = quien + ' de ' + talla + ' m al hacer ' + gesto;
     assert.ok(bajo >= -0.0001, aviso + ' mete la planta ' + -bajo + ' m en el piso');
     assert.ok(bajo < 0.001, aviso + ' nunca pisa');
     if (gesto === 'brinca') assert.ok(alto > 0.04, aviso + ' no despega');
     if (gesto === 'prepara' || gesto === 'bota') assert.ok(alto < 0.001, aviso + ' pierde el apoyo');
   }
 }
-console.log(vistas, 'posturas con bota, falda y pata descalza en la losa');
+console.log(vistas, 'posturas con bota, falda, pata descalza y pata de felpa en la losa');

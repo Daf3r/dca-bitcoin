@@ -87,3 +87,7 @@ Al nadar abre el codo y empuja el agua con las manos a los lados de la cara. Al 
 Al salir, sube la punta de la bota antes de avanzar por encima del pasamanos. En la talla mayor rozaba el remate a los 13,65 y 31,65 s. La prueba sigue los vértices de ambos pies frente al tubo curvo durante la salida.
 
 En `valle3d`, corre `node contactos.mjs muelle` en los tres mapas. Se revisan los vértices de las suelas en la carrera y la continuidad de los tobillos al despegar, a 60 cuadros por segundo, con las tallas de 2026 y 2035. En la subida se revisan la cara y el agarre tanto en la primera como en la segunda vuelta. Para comprobar la continuidad de la escena completa se puede correr `node movimiento.mjs --fino --segundos 37 gloria canicula`.
+
+## Las patas de Puppy
+
+De pie se aplana la felpa que quedaba por debajo de la losa. La punta y el talón se apoyan a distinta distancia del tobillo que en una bota. Sentado conserva la planta redonda y las dos costuras. En `tests/apoyo_pies.mjs` se comprueban los dos tamaños del peluche, el de la manta y el de las calles, en los mismos seis movimientos de los osos.

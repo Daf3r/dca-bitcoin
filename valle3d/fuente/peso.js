@@ -102,7 +102,8 @@ export function peso(b, base, pisada) {
       // (781) El rey y el martillo siguen el compás sin enterrar el talón.
       if (i === 6 && bota && pisada) rueda -= 0.6 * bota;
       // El pie gira sobre la punta al irse y sobre el talón al llegar.
-      const apoya = pisada ? (rueda > 0 ? PUNTA : TALON) : (rueda > 0 ? 7 : -4), C = cos(rueda), S = sin(rueda), az2 = apoya * (1 - C) + TOBILLO * S;
+      const apoya = pisada ? (rueda > 0 ? pisada.punta ?? PUNTA : pisada.talon ?? TALON) : (rueda > 0 ? 7 : -4);
+      const C = cos(rueda), S = sin(rueda), az2 = apoya * (1 - C) + TOBILLO * S;
       // La planta sin bota es redonda. El punto de apoyo se desplaza entre
       // la palma y el dedo central según la inclinación (las elipses de osos.js).
       const ay2 = pisada === 'pata'
