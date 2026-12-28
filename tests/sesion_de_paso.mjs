@@ -37,7 +37,7 @@ async function probar(tardia) {
   assert.equal(senales.filter(x => x === '1').length,1);
   // El reloj local rebasa el plazo. Otra pestaña puede tener una sesión
   // aún válida. Se confirma sin reactivar el contador desde esta página.
-  const comprobar = async horas => {
+  const comprobar = async (horas, antesDeResponder) => {
     await p.clock.setFixedTime(reloj + horas*3600000);
     let continuar;
     pausa = new Promise(r => { continuar = r; });
@@ -48,6 +48,9 @@ async function probar(tardia) {
       assert.equal(await p.isVisible('#s-sats'),false);
       assert.equal(await p.title(),'Libro DCA');
       assert.equal(await p.evaluate(() => document.documentElement.inert),true);
+      // El cierre remoto ocurre con la consulta ya en vuelo. Así ningún
+      // sondeo paralelo devuelve un 401 antes de poder inspeccionar la cubierta.
+      await antesDeResponder?.();
       if (atrasada) await p.clock.setFixedTime(reloj + (horas + 2) * 3600000);
     } finally { continuar(); pausa = null; }
   };
@@ -62,8 +65,8 @@ async function probar(tardia) {
     // 401 capaz de ocultar por su cuenta el saldo de esta prueba.
     atrasada = await activa.json();
     await p.route('**/login', async ruta => { await salir(); await ruta.continue(); }, { times: 1 });
-  } else await salir();
-  await comprobar(4);
+  }
+  await comprobar(4, tardia ? null : salir);
   await p.waitForURL('**/login', { timeout: 10000 });
   await p.waitForSelector('#l-clave');
   assert.equal(senales.filter(x => x === '1').length,1);
