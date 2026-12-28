@@ -43,6 +43,8 @@ try {
   console.log('680 · trece tamaños, todos los turnos y las cuatro esquinas: nada tapa nada');
 
   // ── Lo que se sabe se dice; lo que no, no tiene turno ──
+  // La app vuelve a pedir el precio cada 30 segundos y el libro cada minuto. Si esa respuesta llega entre el cambio y la lectura, borra lo que aquí se simula: desde aquí, ninguna llega.
+  await p.route('**/api/**', () => {});
   await p.setViewportSize({ width: 1280, height: 720 });
   await quieta(p, 1280);
   const dichos = async (/** @type {(q: any) => void} */ cambia) => { await p.evaluate(cambia, await p.evaluateHandle(() => /** @type {any} */ (window).prueba)); return (await sinTapar(p, true)).dichos; };
