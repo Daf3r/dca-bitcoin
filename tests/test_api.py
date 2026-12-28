@@ -99,7 +99,7 @@ check(r.status_code == 201, "same-origin"); cl.delete(f"/api/compras/{r.get_json
 
 # export
 r = cl.get("/api/export.csv"); txt = r.get_data(as_text=True)
-check(r.status_code == 200 and txt.startswith("fecha,monto_usd,precio_btc_usd,sats,btc,txid,tipo,nota,extra,etiquetas,destino,wallet\n"), txt[:80])
+check(r.status_code == 200 and txt.startswith("fecha,monto_usd,precio_btc_usd,sats,btc,txid,tipo,nota,extra,etiquetas,destino,wallet,referencia,wallet_ref,wallet_archivada,comision_de\n"), txt[:80])
 check("attachment" in r.headers["Content-Disposition"], "disposition")
 n_antes = len(cl.get("/api/compras").get_json())
 # reimportar el export: todo repetido
@@ -887,7 +887,10 @@ with sqlite3.connect(":memory:") as copia, server.connect() as original:
     copia.execute("DROP TABLE consultas_envio")
     copia.execute("DELETE FROM esquema WHERE version >= 25")
     copia.commit()
-    check(server.migrar(copia) == [25, 26, 27, 28, 29, 30], "desde la versión 24 migran consulta, recibo, pases, ositos, revisiones y wallets")
+    check(server.migrar(copia) == [25, 26, 27, 28, 29, 30, 31], "desde la versión 24 migran también las referencias de los CSV")
+    for tabla in ("wallets", "compras", "traslados"):
+        check("referencia" in server._columnas(copia, tabla) and not copia.execute(f"SELECT id FROM {tabla} WHERE referencia IS NULL").fetchall(),
+              f"la migración 31 asigna identidad a todas las filas de {tabla}")
     check("nombre_clave" in server._columnas(copia, "wallets"), "la migración 30 añade la clave de nombre de cada wallet")
     check({"revision", "reponer_de"} <= server._columnas(copia, "compras") and "reponer_de" in server._columnas(copia, "traslados"),
           "la migración 29 añade revisión y origen sin sustituir las filas")
@@ -1109,8 +1112,8 @@ ed = next(a for a in au if a["accion"] == "edicion" and a["entidad_id"] == EX0)
 check(ed["antes"]["extra"] is True and ed["despues"]["extra"] is False, "la edición audita el cambio de extra")
 # CSV: la columna extra sale y vuelve a entrar; un CSV sin esa columna sigue entrando
 txt = adm.get("/api/export.csv").get_data(as_text=True)
-check(any(l.startswith("2018-05-02,") and l.endswith(",1,,exchange,") for l in txt.splitlines()), "el export marca la compra extra con 1")
-check(any(l.startswith("2018-05-01,") and l.endswith(",,exchange,") for l in txt.splitlines()), "el export deja vacío extra en las normales")
+check(any(l.startswith("2018-05-02,") and l.rsplit(",", 4)[0].endswith(",1,,exchange,") for l in txt.splitlines()), "el export marca la compra extra con 1")
+check(any(l.startswith("2018-05-01,") and l.rsplit(",", 4)[0].endswith(",,exchange,") for l in txt.splitlines()), "el export deja vacío extra en las normales")
 r = adm.post("/api/import", data="fecha,monto_usd,sats,tipo,nota,extra\n2018-06-01,100,160000,compra,por caída,1\n2018-06-02,25,40000,compra,,\n", content_type="text/csv")
 check(r.get_json()["nuevas"] == 2, f"importar con columna extra {r.data}")
 imp = {c["fecha"]: c for c in adm.get("/api/compras").get_json()}
@@ -1985,8 +1988,8 @@ t3 = _adm.post("/api/traslados", json={"fecha": "2026-03-20", "sats": 1000, "sen
 r = _adm.get("/api/traslados.csv")
 check(r.status_code == 200 and r.mimetype == "text/csv" and "traslados-btc-" in r.headers["Content-Disposition"], "traslados.csv se descarga como CSV")
 _lineas = r.get_data(as_text=True).splitlines()
-check(_lineas[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision" and len(_lineas) == 3, f"cabecera y solo los traslados vigentes {_lineas}")
-check(_lineas[1] == f'2026-03-05,150000,a_wallet,{"ab" * 32},"primer, retiro",,,' and _lineas[2] == "2026-03-12,40000,a_exchange,,,,,", f"las filas salen en orden y con la nota entre comillas {_lineas[1:]}")
+check(_lineas[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision,referencia,wallet_ref,wallet_archivada,wallet_destino_ref,wallet_destino_archivada,comision_ref" and len(_lineas) == 3, f"cabecera y solo los traslados vigentes {_lineas}")
+check(_lineas[1].rsplit(",", 6)[0] == f'2026-03-05,150000,a_wallet,{"ab" * 32},"primer, retiro",,,' and _lineas[2].rsplit(",", 6)[0] == "2026-03-12,40000,a_exchange,,,,,", f"las filas salen en orden y con la nota entre comillas {_lineas[1:]}")
 check(nuevo().get("/api/traslados.csv").status_code == 401, "sin sesión no se exporta")
 _csv = r.get_data(as_text=True)
 # importar el mismo archivo: nada nuevo, todo repetido
@@ -2049,7 +2052,7 @@ check(r.get_json()["etiquetas"] == [], "mandar una lista vacía las quita")
 _ad.put(f"/api/compras/{_ide}", json={"fecha": "2026-04-01", "monto": 25, "sats": 30000, "etiquetas": ["bono", "dca mensual"]})
 v = _ad.post("/api/compras", json={"fecha": "2026-04-05", "tipo": "venta", "monto": 5, "sats": 1000, "etiquetas": ["gasto"]}); check(v.status_code == 201 and v.get_json()["etiquetas"] == ["gasto"], "una venta o gasto también se etiqueta")
 _csvt = _ad.get("/api/export.csv").get_data(as_text=True)
-check('"bono, dca mensual"' in _csvt and _csvt.splitlines()[0].endswith(",etiquetas,destino,wallet"), "el CSV trae la columna etiquetas")
+check('"bono, dca mensual"' in _csvt and _csvt.splitlines()[0].endswith(",etiquetas,destino,wallet,referencia,wallet_ref,wallet_archivada,comision_de"), "el CSV trae la columna etiquetas")
 # ida y vuelta por el importador: se anula y se vuelve a importar
 _ad.delete(f"/api/compras/{_ide}")
 r = _ad.post("/api/import", data=_csvt, headers={"Content-Type": "text/csv"}).get_json()
@@ -2557,7 +2560,7 @@ check(server.chequeo_contable(cxv) == [], "el chequeo contable no ve problemas c
 check({a["accion"] for a in adm.get("/api/auditoria").get_json()} >= {"wallet_creada", "wallet_archivada"}, "crear y archivar wallets quedan en el historial")
 # CSV: la columna wallet sale y entra; una wallet nueva en el archivo se crea; repetir no duplica
 _csvw = adm.get("/api/traslados.csv").get_data(as_text=True)
-check(_csvw.splitlines()[0].endswith(",wallet,wallet_destino,comision") and "Ledger frío" in _csvw, "el CSV de traslados lleva la wallet")
+check(_csvw.splitlines()[0].endswith(",wallet,wallet_destino,comision,referencia,wallet_ref,wallet_archivada,wallet_destino_ref,wallet_destino_archivada,comision_ref") and "Ledger frío" in _csvw, "el CSV de traslados lleva la wallet")
 _h2 = {"Content-Type": "text/csv"}
 _mas = "fecha,sats,sentido,txid,nota,wallet\n" + f"{today},700,a_wallet,,del archivo,Trezor\n{today},300,a_wallet,,otro,mi wallet\n{today},50,a_wallet,,,Ledger frío\n"
 r = adm.post("/api/traslados/import", data=_mas, headers=_h2)
@@ -3825,7 +3828,7 @@ try:
           f"el chequeo avisa del desfase sin recortar los 80 sats ni perder el día de origen {(_ex, _w, _ch)}")
     # CSV: columna final destino; un CSV sin ella entra como exchange
     _csv = mc.get("/api/export.csv").get_data(as_text=True)
-    check(_csv.splitlines()[0].endswith(",destino,wallet") and any(l.endswith(",billetera,") for l in _csv.splitlines()), "el CSV lleva la columna destino")
+    check(_csv.splitlines()[0].endswith(",destino,wallet,referencia,wallet_ref,wallet_archivada,comision_de") and any(l.rsplit(",", 4)[0].endswith(",billetera,") for l in _csv.splitlines()), "el CSV lleva la columna destino")
     _cmc = server.connect(); _cmc.execute("UPDATE compras SET anulada_ts = 1"); _cmc.commit(); _cmc.close()
     r = mc.post("/api/import", data=_csv, content_type="text/csv")
     check(r.status_code == 200 and r.get_json()["nuevas"] == 3 and sorted(m["destino"] for m in mc.get("/api/compras").get_json()) == ["billetera", "billetera", "exchange"],
@@ -3931,6 +3934,11 @@ try:
         except sqlite3.IntegrityError:
             _v.rollback(); check(True, "")
     check(True, "los CHECK rechazan un sentido raro, origen = destino, destino fuera de entre_wallets y una comisión sin su gasto")
+    # La prueba reconstruyó toda la tabla de la 21. Tras comprobar la 22 por
+    # separado, reinstalar también las columnas de las versiones posteriores.
+    _v.execute("DELETE FROM esquema WHERE version IN (29,31)")
+    _v.commit()
+    check(server.migrar(_v) == [29, 31] and server.migrar(_v) == [], "tras la 22 cada traslado recupera sus columnas nuevas una vez")
     _v.close()
     _cx = server.connect(); auth.crear_usuario(_cx, "Daf3r", CLAVE_ADMIN, "admin", "prueba"); auth.crear_usuario(_cx, "Ana", "clave-de-ana-2026", "lector", "prueba"); _cx.close()
     ew = cliente()
@@ -4031,8 +4039,9 @@ try:
     # CSV: columnas al final, nombres de las dos wallets y la comisión
     _csv_t = ew.get("/api/traslados.csv").get_data(as_text=True)
     _lin = _csv_t.strip().splitlines()
-    check(_lin[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision", "la cabecera lleva wallet_destino y comision al final")
-    check("2026-01-10,200000,entre_wallets,,a la fría,Mi wallet,Ledger," in _lin and "2026-01-11,50000,entre_wallets,,,Ledger,Mi wallet,1500" in _lin,
+    check(_lin[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision,referencia,wallet_ref,wallet_archivada,wallet_destino_ref,wallet_destino_archivada,comision_ref", "la cabecera mantiene wallet_destino y comision antes de las referencias")
+    _columnas_anteriores = [linea.rsplit(",", 6)[0] for linea in _lin]
+    check("2026-01-10,200000,entre_wallets,,a la fría,Mi wallet,Ledger," in _columnas_anteriores and "2026-01-11,50000,entre_wallets,,,Ledger,Mi wallet,1500" in _columnas_anteriores,
           f"cada movimiento con su origen, su destino y su comisión {_lin}")
     _zip = zipfile.ZipFile(_io.BytesIO(ew.get("/api/todo.zip").data))
     check(_zip.read("traslados.csv").decode() == _csv_t and "wallet_destino" in _zip.read("LEEME.txt").decode(), "el ZIP lleva el mismo CSV y el LEEME lo explica")
@@ -4221,8 +4230,8 @@ try:
     _mov("2026-06-03", 5_000, destino="billetera", wallet_id=_led)
     _fin = _cw_ub()
     _csv_c = cw.get("/api/export.csv").get_data(as_text=True); _csv_t = cw.get("/api/traslados.csv").get_data(as_text=True)
-    check(any(l.endswith(",venta,regalo,,,billetera,Ledger") for l in _csv_c.splitlines()) and any(l.endswith(",billetera,") for l in _csv_c.splitlines())
-          and any(l.endswith(",exchange,") for l in _csv_c.splitlines()), f"(23) el CSV dice la wallet por su nombre (y en blanco «Mi wallet» y Quantfury) {_csv_c}")
+    check(any(l.rsplit(",", 4)[0].endswith(",venta,regalo,,,billetera,Ledger") for l in _csv_c.splitlines()) and any(l.rsplit(",", 4)[0].endswith(",billetera,") for l in _csv_c.splitlines())
+          and any(l.rsplit(",", 4)[0].endswith(",exchange,") for l in _csv_c.splitlines()), f"(23) el CSV dice la wallet por su nombre (y en blanco «Mi wallet» y Quantfury) {_csv_c}")
     check(zipfile.ZipFile(_io.BytesIO(cw.get("/api/todo.zip").data)).read("compras.csv").decode() == _csv_c, "(23) el ZIP lleva el mismo compras.csv")
     _d2 = os.path.join(tempfile.mkdtemp(), "vacia.db")
     server.DB_PATH = _d2

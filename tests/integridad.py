@@ -1,7 +1,10 @@
 """Pruebas de integridad de tests/test_api.py. Dos escritoras y una lectora sobre copias locales desechables."""
+import csv
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from datetime import timedelta
+from io import BytesIO, StringIO
+from zipfile import ZipFile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
@@ -202,6 +205,175 @@ def nombres(check, plantilla):
         check(sorted(r.status_code for r in par) == [200, 400], "dos renombrados simultáneos tampoco colisionan")
 
 
+def exportacion(cuenta):
+    with ZipFile(BytesIO(cuenta.get("/api/todo.zip").data)) as z:
+        return z.read("compras.csv").decode(), z.read("traslados.csv").decode()
+
+
+def cargar(cuenta, texto, traslado=False):
+    return cuenta.post("/api/traslados/import" if traslado else "/api/import", data=texto, content_type="text/csv")
+
+
+def csv_identidades(check, plantilla):
+    with libro(plantilla) as (a, b, _):
+        reserva = a.post("/api/wallets", json={"nombre": "Reserva"}).get_json()["id"]
+        datos = {"fecha": "2024-01-01", "sats": 25000, "monto": 25}
+        a.post("/api/compras", json={**datos, "txid": "a"*64, "nota": "Primera"})
+        b.post("/api/compras", json={**datos, "txid": "b"*64, "nota": "Segunda", "destino": "billetera", "wallet_id": reserva})
+        for nota in ("Antes", "Después"):
+            a.post("/api/traslados", json={"fecha": "2024-01-02", "sats": 10000, "nota": nota})
+        compras, traslados = exportacion(a)
+        check(exportacion(b) == (compras, traslados), "las referencias se conservan entre dos exportaciones")
+        a.post("/api/compras", json=datos)
+        a.post("/api/compras", json=datos)
+        gemelas, _ = exportacion(b)
+    with libro(plantilla) as (a, b, _):
+        for n in (2, 0):
+            check(cargar(a, compras).get_json()["nuevas"] == n and cargar(b, traslados, True).get_json()["nuevos"] == n,
+                  "se importan dos compras y dos retiros sin fusionar y sin duplicar")
+            filas = a.get("/api/compras").get_json()
+            check(sum(x["sats"] for x in filas) == 50000 and {x["txid"] for x in filas} == {"a"*64, "b"*64},
+                  "se conservan los dos TXID y los 50.000 sats")
+            with closing(server.connect()) as conn:
+                check(server.saldos_wallets(server.traslados_vigentes(conn))[0] == 20000, "20.000 sats en Mi wallet")
+            check(exportacion(b) == (compras, traslados), "las dos exportaciones coinciden byte a byte")
+        check(cargar(a, gemelas).get_json()["nuevas"] == 2 and cargar(a, gemelas).get_json()["repetidas"] == 4,
+              "las compras idénticas con referencias distintas son asientos independientes")
+        antes = exportacion(a)
+        discrepancia = gemelas.replace("Primera", "Otra persona")
+        check(cargar(b, discrepancia).get_json()["omitidas"] and exportacion(a) == antes,
+              "una referencia con datos contradictorios se señala sin pisar el destino")
+    with libro(plantilla) as (a, b, _):
+        antiguas = "fecha,monto_usd,sats,txid,nota,destino,wallet\n" + "".join(
+            f"2024-01-01,25,25000,{tx*64},{nota},{destino},{nombre}\n" for tx, nota, destino, nombre in
+            (("a", "Primera", "exchange", ""), ("b", "Segunda", "billetera", "Reserva")))
+        retiros = "fecha,sats,sentido,nota\n2024-01-02,10000,a_wallet,Antes\n2024-01-02,10000,a_wallet,Después\n"
+        for n in (2, 0):
+            check(cargar(a, antiguas).get_json()["nuevas"] == n and cargar(b, retiros, True).get_json()["nuevos"] == n,
+                  "sin referencia los datos diferentes también se conservan")
+        check(cargar(b, "fecha,sats,sentido\n2024-01-02,10000,a_wallet\n", True).get_json()["omitidos"],
+              "una coincidencia antigua ambigua se explica en vez de escoger una fila al azar")
+
+
+def csv_comisiones(check, plantilla):
+    for primero in (True, False):
+        with libro(plantilla) as (a, _, _):
+            wid = a.post("/api/wallets", json={"nombre": "Reserva"}).get_json()["id"]
+            a.post("/api/compras", json={"fecha": "2024-01-01", "sats": 10000, "monto": 10, "destino": "billetera"})
+            a.post("/api/compras", json={"fecha": "2024-01-01", "sats": 5000, "monto": 5})
+            gasto = {"fecha": "2024-01-02", "sats": 500, "tipo": "venta", "nota": "Pasaje", "monto": 0.55}
+            envio = {"fecha": "2024-01-02", "sats": 3000, "sentido": "entre_wallets", "wallet_destino_id": wid,
+                     "comision": 500, "comision_monto": 0.45}
+            for es_gasto in (primero, not primero):
+                if es_gasto:
+                    a.post("/api/compras", json=gasto)
+                else:
+                    original = a.post("/api/traslados", json=envio).get_json()
+            compras, traslados = exportacion(a)
+            a.delete(f"/api/traslados/{original['id']}")
+            final = exportacion(a)
+        with libro(plantilla) as (a, b, _):
+            check(cargar(a, compras).get_json()["nuevas"] == 4, "se importan aparte el gasto familiar y el de red")
+            antiguo = "fecha,sats,sentido,wallet,wallet_destino,comision\n2024-01-02,3000,entre_wallets,,Reserva,500\n"
+            check("ambigu" in cargar(a, antiguo, True).get_json()["omitidos"][0] and not a.get("/api/wallets").get_json(),
+                  "el formato antiguo no elige entre dos gastos ni deja su wallet")
+            filas = list(csv.DictReader(StringIO(compras)))
+            pasaje = next(f["referencia"] for f in filas if f["nota"] == "Pasaje")
+            red = next(f["referencia"] for f in filas if f["nota"] == server.NOTA_COMISION_RED)
+            check(cargar(a, traslados.replace(red, pasaje), True).get_json()["omitidos"] and not b.get("/api/traslados").get_json(),
+                  "se verifica el enlace en ambos sentidos")
+            check(cargar(a, traslados, True).get_json()["nuevos"] == 1, "se recupera el vínculo con el gasto exacto")
+            tid = b.get("/api/traslados").get_json()[0]["id"]
+            check(b.delete(f"/api/traslados/{tid}").status_code == 204 and exportacion(a) == final, "la copia anula lo mismo que el original")
+            ventas = [x for x in a.get("/api/compras").get_json() if x["tipo"] == "venta"]
+            check([(x["nota"], x["monto"]) for x in ventas] == [("Pasaje", 0.55)], "siempre se conserva Pasaje")
+
+
+def csv_wallets(check, plantilla):
+    with libro(plantilla) as (a, b, _):
+        for i, sats in enumerate((50001, 20000, 30000, 40000, 50000, 60000), 1):
+            wid = a.post("/api/wallets", json={"nombre": f"Reserva {i}"}).get_json()["id"]
+            a.post("/api/compras", json={"fecha": "2024-01-01", "monto": 20, "sats": sats, "destino": "billetera", "wallet_id": wid})
+            if i == 1:
+                b.post("/api/traslados", json={"fecha": "2024-01-02", "sats": sats, "sentido": "a_exchange", "wallet_id": wid})
+                b.delete(f"/api/wallets/{wid}")
+        esperadas = a.get("/api/wallets").get_json()
+        compras, traslados = exportacion(a)
+    with libro(plantilla) as (a, b, _):
+        r = cargar(a, compras).get_json()
+        check(r["nuevas"] == 6 and r["omitidas"] == [] and r["pendientes_archivo"] == ["Reserva 1"],
+              "una histórica no ocupa un lugar activo y se avisa de que faltan traslados")
+        check(not b.get("/api/wallets").get_json()[0]["archivada"], "el saldo provisional se sigue viendo")
+        r = cargar(b, traslados, True).get_json()
+        check(r["nuevos"] == 1 and not r["omitidos"] and not r.get("pendientes_archivo"), "el archivo se completa al quedar a cero")
+        check(a.get("/api/wallets").get_json() == esperadas and sum(x["sats"] for x in a.get("/api/compras").get_json()) == 250001,
+              "seis históricas, cinco activas y el saldo íntegro")
+        check(cargar(a, compras).get_json()["repetidas"] == 6 and cargar(a, traslados, True).get_json()["repetidos"] == 1 and
+              exportacion(b) == (compras, traslados), "la copia con archivadas sigue siendo idempotente")
+    with libro(plantilla) as (a, b, _):
+        cabecera = "fecha,sats,sentido,wallet,wallet_destino\n"
+        invalida = "2024-01-01,100,entre_wallets,Reserva,Reserva\n"
+        antes = a.get("/api/auditoria").get_json()
+        check(cargar(a, cabecera + invalida, True).get_json()["omitidos"] and not b.get("/api/wallets").get_json() and
+              b.get("/api/auditoria").get_json() == antes, "la fila inválida no crea una wallet ni un asiento")
+        a.post("/api/compras", json={"fecha": "2024-01-01", "monto": 5, "sats": 5000})
+        resultado = cargar(a, cabecera + "2024-01-01,100,a_wallet,Fría,\n" + invalida, True).get_json()
+        check(resultado["wallets_creadas"] == ["Fría"] and len(a.get("/api/wallets").get_json()) == 1 and
+              b.get("/api/auditoria").get_json()[0]["despues"]["wallets_creadas"] == ["Fría"], "solo se conserva y audita la fila válida")
+
+
+    # Dos wallets homónimas ya existentes antes de reservar los nombres
+    # no deben fusionarse durante la actualización o la restauración.
+    with libro(plantilla) as (a, b, _):
+        with closing(server.connect()) as conn:
+            conn.executemany("INSERT INTO wallets (nombre, creado) VALUES (?, 1)", [("Reserva",), ("Reserva",)])
+            server._m_nombres_wallet(conn)
+            conn.commit()
+        for wid, sats in ((1, 20000), (2, 30000)):
+            a.post("/api/compras", json={"fecha": "2024-01-01", "sats": sats, "monto": 20, "destino": "billetera", "wallet_id": wid})
+        compras, _ = exportacion(b)
+    with libro(plantilla) as (a, b, _):
+        check(cargar(a, compras).get_json()["wallets_creadas"] == ["Reserva", "Reserva 2"], "las dos identidades se distinguen al restaurar")
+        check([w["sats"] for w in b.get("/api/wallets").get_json()] == [20000, 30000] and cargar(a, compras).get_json()["repetidas"] == 2,
+              "se recuperan los dos saldos sin mezclarlos ni duplicarlos")
+
+
+def csv_simultaneos(check, plantilla):
+    for vuelta in range(20):
+        with libro(plantilla) as (a, b, _):
+            compra = "fecha,monto_usd,sats\n2024-01-01,25,25000\n"
+            retiro = "fecha,sats,sentido\n2024-01-02,12000,a_wallet\n"
+            altas = simultaneas(a, b, lambda c: cargar(c, compra))
+            retiros = simultaneas(a, b, lambda c: cargar(c, retiro, True))
+            check(all(r.status_code == 200 for r in altas + retiros) and sorted(r.get_json()["nuevas"] for r in altas) == [0, 1] and
+                  sorted(r.get_json()["nuevos"] for r in retiros) == [0, 1], f"las dos cargas tienen una sola alta en la pareja {vuelta}")
+            check([x["sats"] for x in a.get("/api/compras").get_json()] == [25000] and
+                  [x["sats"] for x in b.get("/api/traslados").get_json()] == [12000], "las dos cuentas leen el mismo libro")
+    with libro(plantilla) as (a, b, _):
+        wid = a.post("/api/wallets", json={"nombre": "Reserva"}).get_json()["id"]
+        a.post("/api/compras", json={"fecha": "2024-01-01", "sats": 30000, "monto": 30, "destino": "billetera"})
+        antes = exportacion(a)
+        normal = server.csv_compras
+
+        def intercalar(conn):
+            texto = normal(conn)
+            envio = {"fecha": "2024-01-02", "sats": 20000, "sentido": "entre_wallets", "wallet_destino_id": wid,
+                     "comision": 500, "comision_monto": 0.5}
+            with ThreadPoolExecutor(max_workers=1) as otro:
+                check(otro.submit(b.post, "/api/traslados", json=envio).result(timeout=5).status_code == 201,
+                      "una descarga no impide el alta paralela")
+            return texto
+
+        with patch.object(server, "csv_compras", intercalar):
+            durante = exportacion(a)
+        despues = exportacion(b)
+        check(antes == durante and antes[0] != despues[0] and antes[1] != despues[1], "el ZIP lee una única versión de ambas tablas")
+    for pareja in (durante, despues):
+        with libro(plantilla) as (a, _, _):
+            check(not cargar(a, pareja[0]).get_json()["omitidas"] and not cargar(a, pareja[1], True).get_json()["omitidos"] and
+                  exportacion(a) == pareja, "el ZIP se restaura por completo a ambos lados de la operación")
+
+
 def ejecutar(check):
     with TemporaryDirectory() as temporal:
         plantilla = Path(temporal) / "plantilla.db"
@@ -216,3 +388,7 @@ def ejecutar(check):
         saldos(check, plantilla)
         archivadas(check, plantilla)
         nombres(check, plantilla)
+        csv_identidades(check, plantilla)
+        csv_comisiones(check, plantilla)
+        csv_wallets(check, plantilla)
+        csv_simultaneos(check, plantilla)
