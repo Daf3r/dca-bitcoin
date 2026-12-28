@@ -16,6 +16,7 @@ const C = ctx.libroCielo;
 for (const mapa of ['valle', 'remiendo']) {
   const v = await carga(mapa, `
     export { PISO } from './pueblo.js';
+    export { pisoAbajo } from './tres-lugares.js';
     export { tres } from './tres.js';
     export { juegos } from './los-juegos.js';
     export { compania, visten } from './peluche.js';
@@ -27,7 +28,19 @@ for (const mapa of ['valle', 'remiendo']) {
   h.suma(v.compania(), 'compania');
   h.suma(v.juegos(h.visitas), 'juegos');
   const pasaje = zona(-37.45, 2, 92.8, 2.1, 2.4, 5.25);
-  const solidos = caras(mallas(v.pueblo()), pasaje.clone().expandByScalar(2)).filter(t => t.caja.max.y > v.PISO + .005);
+  const casas = mallas(v.pueblo());
+  if (mapa === 'remiendo') {
+    // Desde el recodo, el último paso de la rosada está en mitad de la ruta.
+    const losa = caras(casas, zona(-24.786, .63, 86.2, 1, .05, .5));
+    const rayo = new T.Ray(vec(), vec(0, -1, 0)), p = vec();
+    for (const x of [-25.39, -24.786, -24.18]) for (const z of [85.92, 86.2, 86.48]) {
+      rayo.origin.set(x, 2, z);
+      let y = -Infinity;
+      for (const { tri } of losa) if (rayo.intersectTriangle(...tri, false, p)) y = Math.max(y, p.y);
+      assert.ok(Math.abs(v.pisoAbajo(x, z) - y) < .015, 'La pisada se hunde en el peldaño');
+    }
+  }
+  const solidos = caras(casas, pasaje.clone().expandByScalar(2)).filter(t => t.caja.max.y > v.PISO + .005);
   assert.ok(solidos.length > 1000);
   const porAqui = new T.Box3(), punto = vec(), mira = [0, 0], cuenta = new Map();
   // Ensayamos la fila al salir del correo y dos vueltas del guía, en

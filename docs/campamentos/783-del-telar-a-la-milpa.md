@@ -34,6 +34,16 @@ La biblioteca crece aparte del resto del pueblo. Al mirarla ya terminada, la fil
 
 A esta altura del camino, dos árboles redondos entrelazaban sus ramas. Las dos copas, distintas de los tres árboles de la vista del telar, se separan en el recodo. Una mata pequeña cambia de orilla y la flor que rozaba el tobillo del guía queda ahora cuarenta centímetros al oeste y veinticinco hacia la plaza. Los cuatro ejemplares conservan su tamaño y se plantan a la altura de su nueva ladera. La altura de la mirada y la apertura de los dos encuadres de paso se ajustan a la curva.
 
+## El paso de cebra
+
+En la acera que baja hacia la plaza, el último paso quedaba en el aire. El borde de la calle estaba medio metro por encima de la ladera y la puntada de la orilla pasaba justo por ese hueco.
+
+Un retazo de lona verde con dos orillas claras apoya en el cordón y baja hasta meterse en la ladera. El doblez deja sitio para el hilo. La lona se abre del lado al que gira la fila. En el segundo pliegue la tela vuelve a bajar para acompañar el giro. Tanto el dibujo de la rampa como el punto donde pisan los cinco salen de `VADO` en `remiendo/tres-lugares.js`.
+
+Las seis rayas blancas siguen la pendiente de la calle y su bombeo hacia los bordes. Las 23 marcas amarillas conservan su tamaño. Se reparte el espacio entre ellas cerca del paso para dejar a la vista las seis blancas. El hilo cruza la calle más adelante, al cambiar de lado en la curva.
+
+La última losa que baja de la casa rosada sobresale once centímetros. Los cinco levantan el paso al acercarse y lo bajan al salir. La piedra conserva la forma, el giro y el sitio.
+
 ## La calle de la panadería
 
 Al salir del correo, los cinco usan el mismo paso entre la tienda y la ceiba. También vuelven por allí a la hora del almuerzo. Al medir los cuerpos en movimiento, las manos rozaban el muro, los pies pisaban uno de los cinco contrafuertes y el guía chocaba con el farol y las bombillas.
@@ -45,6 +55,6 @@ Al llegar a la horqueta, el degradado de la corteza alcanza el tono de las ramas
 ## Comprobaciones
 
 - `node tests/telar_y_milpa.mjs` comprueba las cinco etapas, las 36 raíces de la orilla, el apoyo de cada tallo, la separación del telar, el espantapájaros y los carretes, la distancia al camino y al agua, los encuadres horizontal y vertical y el punto de luz del candil. En enero levanta la lona en tres pasos y comprueba también las estacas, sus cuerdas y la vista hacia la tierra.
-- `node tests/ramas_y_hermanos.mjs` sigue los viajes del 27 de diciembre de 2026 y el 2, 8, 9 y 19 de enero de 2027. Por cada hermano en el tramo de las copas lanza cinco rayos a la altura de la cara. Comprueba que se conservan los cinco árboles, que el centro de la cara cabe en ambos formatos y que la fila deja espacio a la pared de la biblioteca y a las dos copas del recodo.
-- `node tests/calle_panaderia.mjs` recorre el paso de los cinco al salir del correo el 19 de enero de 2027 y los regresos del guía el 2 y el 8 de enero. En Valle y en el remendado enfrenta los vértices animados de los cuerpos con los muros, la ceiba, el poste y las bombillas de la calle.
+- `node tests/ramas_y_hermanos.mjs` sigue los viajes del 27 de diciembre de 2026 y el 2, 8, 9 y 19 de enero de 2027. Por cada hermano en el tramo de las copas lanza cinco rayos a la altura de la cara. Comprueba que se conservan los cinco árboles, que el centro de la cara cabe en ambos formatos y que la fila deja espacio a la pared de la biblioteca, a las dos copas del recodo y a la flor. En el paso de cebra comprueba los 60 vértices superiores de las rayas blancas y la separación respecto a las amarillas, cruza la lona con la calle, el hilo y el terreno, mide tres perfiles y compara la altura del centro de cada pisada de los hermanos con el suelo dibujado.
+- `node tests/calle_panaderia.mjs` recorre el paso de los cinco al salir del correo el 19 de enero de 2027 y los regresos del guía el 2 y el 8 de enero. En el remendado también compara el apoyo en nueve puntos de la losa de la casa rosada con su altura en la malla. En Valle y en el remendado enfrenta los vértices animados de los cuerpos con los muros, la ceiba, el poste y las bombillas de la calle.
 - Para mirar la escena, ir al remendado y tocar dos veces la pestaña **Cumbre** cuando salen del juego hacia el correo. El 27 de diciembre de 2026, hacia las 11 h 29 min, se ven bajar en fila desde la ronda. En **Milpa**, mirar el botón del lado de la laguna y la luz del candil al anochecer.
