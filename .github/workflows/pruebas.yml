@@ -16,6 +16,12 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # La copia pesa unos 290 MB y baja en segundos. Dos veces tardó quince minutos y el trabajo se quedó sin tiempo: si va a menos de medio mega por segundo
+  # durante un minuto, se corta y se vuelve a pedir (checkout lo intenta tres veces).
+  GIT_HTTP_LOW_SPEED_LIMIT: 500000
+  GIT_HTTP_LOW_SPEED_TIME: 60
+
 jobs:
   rapidas:
     name: API y cálculos
