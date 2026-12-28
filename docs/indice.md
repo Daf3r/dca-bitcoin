@@ -348,6 +348,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [784 · Una carta a las once](campamentos/784-una-carta-a-las-once.md) sigue a la familia desde las cinco de la mañana hasta la hora del cuento.
 - [785 · La abeja y los Reyes](campamentos/785-la-abeja-y-los-reyes.md) revisa el vuelo de la abeja en el cuaderno y al perro en las postales.
 - [786 · Espacio para Anotar](campamentos/786-espacio-para-anotar.md) separa las zonas de toque de la tabla, el agua y el botón en 320 píxeles.
+- [788 · Los cerros vistos desde el tren](campamentos/788-los-cerros-vistos-desde-el-tren.md) compara el perfil de las montañas de cada mapa en las postales.
 - [789 · La fiesta en la cocina](campamentos/789-la-fiesta-en-la-cocina.md) explica cómo se celebra una meta sin interrumpir el turno de Puppy.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

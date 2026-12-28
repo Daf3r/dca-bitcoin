@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 /** Las de navegador y sus segundos, medidos en GitHub el 27 dic 2026: lo de en medio de seis corridas (en las más desiguales, como valle_ambiental, casi lo más). Una nueva se apunta con los que tarde; van en fila, sin compañía. */
 const NAVEGADOR = {
-  postales_del_prado: 12, cartas_en_la_plaza: 55, caras_orilla: 35,
+  postales_del_prado: 12, cerros_reino: 12, cartas_en_la_plaza: 55, caras_orilla: 35,
   viaje_plaza: 44, talleres_valle: 65, paisaje_historia: 36, interiores_libro: 80,
   hoja_segura: 90, portada_segura: 60, lectura_segura: 60,
   cuentas_al_guardar: 19, cambios_entre_sesiones: 16, sesion_de_paso: 17, copia_en_pantalla: 14,
@@ -23,7 +23,7 @@ const NAVEGADOR = {
 };
 /** Las que solo hacen cuentas. */
 const CALCULOS = [
-  'dia_de_los_cinco', 'fiesta_en_la_cocina', 'ramas_y_hermanos', 'telar_y_milpa', 'calle_panaderia',
+  'dia_de_los_cinco', 'pasos_de_fiesta', 'fiesta_en_la_cocina', 'ramas_y_hermanos', 'telar_y_milpa', 'calle_panaderia',
   'apoyo_pies', 'plaza_viva', 'oficios_casa', 'envios_visibles', 'otras_rondas', 'paisaje_integridad', 'paisaje_geometria',
   'calidad_sola', 'pueblo_crece', 'los_vecinos', 'escuela', 'pizarra', 'cofre', 'animales_sueltos', 'como_se_mueven', 'la_subida', 'la_subida MUNDO=remiendo', 'tu_no_se_voltea', 'los_recuerdos', 'geminidas_parejas', 'los_guardianes', 'la_malla', 'los_diez', 'los_diez_reino', 'caminan_igual', 'el_puppy_chef', 'los_cinco_juntos', 'medio_metro', 'velero_en_el_agua', // (610, 634, 645, 652, 659, 666, 669, 711, 720, 722, 730, 766) los que arman el valle usan Three.js: npm ci --prefix valle3d
   'test_lib', 'rumbo_del_libro', 'trajes_del_valle', 'catorce_ritmo', 'catorce_paseo', 'catorce_familia', 'catorce_calle', 'quince_calles', 'quince_planos',

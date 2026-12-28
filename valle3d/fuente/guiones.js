@@ -36,6 +36,13 @@ export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', m
 const COMPARTE = { amanece: 'gallo', primercafe: 'gallo', martillo: 'zanates', torres: 'zanates', siesta: 'garrobo', pupusas: 'zanates', cocina: 'zanates', trompo: 'zanates', noche: 'tecolote', abrepuertas: 'gallo', siestareal: 'garrobo', comal: 'zanates', malabares: 'zanates', vuelo: 'zanates' };
 export const cabeAnimal = (momento, cual) => !momento || momento === 'sombra' || COMPARTE[momento] === cual;
 /** La época también se ve en lo que cuelga de los faroles. */
+// (787) Al girar se encuentran las dos parejas de manos. En el abrazo ella lo rodea por la cintura
+// y él por la espalda, a dos alturas distintas. Las posturas de las demás parejas no cambian.
+const VALS = [
+  { gira: { ...V.pareja, en: [25, 47, 23.6] }, manos: [{ ...V.cruza, en: [-17, 37, 26] }, { ...V.rodea, en: [39, 22, -12], polo: [31, 18, -19] }] },
+  { gira: { ...V.pareja, en: [24, 45, 22.8] }, manos: [{ ...V.rodea, en: [40, 46, -17], polo: [34, 43, -19] }, { ...V.cruza, en: [-17, 36, 26] }] },
+];
+
 const COLOR = { amor: [ROJO, ROSA, '#ffd9e4'], boda: [BLANCO, '#ffd9e4'], aniversario: ['#d8345a', '#fff0e4', ORO], agosto: [NARANJA, TEAL, ORO, ROSA, VERDE, MORADO], patria: [AZUL, BLANCO], nino: [ROJO, ORO, TEAL, ROSA], meta: [NARANJA, ORO, CREMA] };
 const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 const entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), { sin, cos, max, min, floor } = Math;
@@ -571,11 +578,14 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     aniversario: () => {
       const X = -33.95, Z = 104.9, abrazo = (t) => entre(ciclo(t, 24)[0], 14.6, 16, 21.8, 23.4);
       const vals = (lado) => (t) => {
-        const k = abrazo(t), a = 4 * Math.PI * paso(0, 15.2, ciclo(t, 24)[0]) - Math.PI / 2, r = mezcla(1.2, 1.08, paso(0.55, 1, k)), g = a + (lado > 0 ? Math.PI : 0), junta = lado > 0 ? [V.cruza, V.rodea] : [V.rodea, V.cruza];
+        const k = abrazo(t), a = 4 * Math.PI * paso(0, 15.2, ciclo(t, 24)[0]) - Math.PI / 2;
+        // Se dan espacio para girar los codos antes de cerrar el abrazo.
+        const r = mezcla(1.34, 1.18, paso(0.8, 1, k)) + 0.04 * sin(Math.PI * k) ** 2;
+        const g = a + (lado > 0 ? Math.PI : 0), { gira, manos } = VALS[lado > 0 ? 0 : 1];
         const s = de[lado > 0 ? 'dama' : 'galan'].obj;
-        s.position.set(X + sin(a) * r * lado, PISO, Z + cos(a) * r * 0.94 * lado);
+        s.position.set(X + sin(a) * r * lado, PISO, Z + cos(a) * r * lado);
         s.rotation.y = mezcla(g - 2 * Math.PI * Math.round(g / (2 * Math.PI)), 0.2 * lado, k);
-        return { propio: true, anda: 0.42 * (1 - k), zanco: t * 0.8, manos: junta.map((v) => [V.pareja, v, k]), ladea: -0.13 * lado * k, mece: mezcla(0.9, 0.7, k) * sin(t * 2.6) };
+        return { propio: true, anda: 0.42 * (1 - k), zanco: t * 0.8, manos: manos.map((v) => [gira, v, k]), ladea: 0.1 * lado * k, mece: mezcla(0.9, 0.6, k) * sin(t * 2.6) };
       };
       const mirando = (f) => (t, s) => (abrazo(t) > 0.4 ? aplaude(f)(t, s) : { mece: 0.6 * sin(t * 2.6 + f), manos: [V.junta, V.junta] });
       return {
