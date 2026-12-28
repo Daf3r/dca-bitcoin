@@ -134,7 +134,7 @@ CSP = (
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 
-COLS = "id, fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas, destino, wallet_id"
+COLS = "id, fecha, monto, precio, sats, creado, txid, tipo, nota, extra, etiquetas, destino, wallet_id, revision"
 GENESIS = date(2009, 1, 3)
 Compra = tuple[str, float, float, int]  # fecha, monto, precio, sats
 
@@ -507,6 +507,16 @@ def _m_ositos(conn: sqlite3.Connection) -> None:
     )""")
 
 
+def _m_revisiones(conn: sqlite3.Connection) -> None:
+    if "revision" not in _columnas(conn, "compras"):
+        conn.execute("ALTER TABLE compras ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
+    for tabla in ("compras", "traslados"):
+        if "reponer_de" not in _columnas(conn, tabla):
+            conn.execute(f"ALTER TABLE {tabla} ADD COLUMN reponer_de INTEGER REFERENCES {tabla}(id)")
+        conn.execute(f"CREATE UNIQUE INDEX IF NOT EXISTS {tabla}_repuesto ON {tabla}(reponer_de) WHERE reponer_de IS NOT NULL")
+    _revisar_hitos(conn)
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -536,6 +546,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (26, "recibos_retiro (retiro y gasto en una transacción)", _m_recibos_retiro),
     (27, "pases_valle (invitaciones temporales al paisaje)", _m_pases_valle),
     (28, "ositos (el vecino del pueblo que escogió cada persona)", _m_ositos),
+    (29, "revisiones y origen único de cada reposición", _m_revisiones),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -607,7 +618,7 @@ def _close_db(_exc: BaseException | None) -> None:
 
 
 def fila(row: sqlite3.Row) -> dict[str, Any]:
-    return {**{k: row[k] for k in ("id", "fecha", "monto", "precio", "sats", "creado", "txid", "tipo", "nota")}, "extra": bool(row["extra"]),
+    return {**{k: row[k] for k in ("id", "fecha", "monto", "precio", "sats", "creado", "txid", "tipo", "nota", "revision")}, "extra": bool(row["extra"]),
             "etiquetas": [e for e in (row["etiquetas"] or "").split(",") if e], "destino": row["destino"] or "exchange",
             "wallet_id": row["wallet_id"] if row["destino"] == "billetera" else None}
 
@@ -2458,6 +2469,14 @@ def pico_saldo(movs: list[Mov]) -> int:
     return pico
 
 
+def _revisar_hitos(conn: sqlite3.Connection) -> None:
+    # Al corregir también puede cambiar el saldo anterior a otra compra.
+    # Retirar marcas imposibles, sin celebrar desde una edición ni confundir
+    # una venta posterior con una corrección del máximo que ya se alcanzó.
+    conn.execute(f"DELETE FROM hitos_celebrados WHERE meta > ? OR compra_id NOT IN "
+                 f"(SELECT id FROM compras WHERE {VIGENTES} AND tipo = 'compra')", (pico_saldo(movimientos(conn)),))
+
+
 def marcar_hito(conn: sqlite3.Connection, antes: list[Mov], cid: int, sats: int) -> dict[str, Any] | None:
     """(Campamento 59) Si la compra `cid` cruza por primera vez la etapa destacada, la marca (con las demás que cruce por primera vez) y
     devuelve la fiesta ({meta, rango}); si no, None. «Por primera vez»: ni ya marcada ni por debajo del saldo más alto que tuvo el libro
@@ -2581,6 +2600,34 @@ def _guardar_envio(conn: sqlite3.Connection, identificador: int) -> None:
                      (*g.consulta_envio, identificador, ahora + DURACION_RECIBO))
 
 
+def _origen_reposicion(conn: sqlite3.Connection, body: dict[str, Any], datos: dict[str, Any], *, traslado: bool = False) -> sqlite3.Row | None:
+    """El botón Deshacer repone una anulación específica. Una nueva alta normal puede ser idéntica.
+    La lectura, la validación y el alta comparten la reserva de escritura de _recuperar_envio."""
+    if "reponer_de" not in body:
+        return None
+    anterior = body["reponer_de"]
+    if type(anterior) is not int or not 0 < anterior < 2**63:
+        raise ValueError("El movimiento de origen no es válido.")
+    tabla = "traslados" if traslado else "compras"
+    origen = conn.execute(f"SELECT * FROM {tabla} WHERE id = ? AND anulada_ts IS NOT NULL", (anterior,)).fetchone()
+    if origen is None or conn.execute(f"SELECT 1 FROM {tabla} WHERE reponer_de = ?", (anterior,)).fetchone():
+        raise ValueError("Ya no se puede deshacer esta anulación. Revisa Movimientos.")
+    if not traslado and conn.execute("SELECT 1 FROM traslados WHERE comision_id = ?", (anterior,)).fetchone():
+        raise ValueError("La comisión se repone junto con su traslado.")
+    if any(origen[k] != valor for k, valor in datos.items()):
+        raise ValueError("Los datos cambiaron. Revisa Movimientos antes de volver a anotar.")
+    return origen
+
+
+def _vincular_reposicion(conn: sqlite3.Connection, nueva: dict[str, Any], origen: sqlite3.Row | None, *, traslado: bool = False) -> dict[str, Any]:
+    """Guardar la relación en la propia fila y en la auditoría. El índice único protege también las reposiciones anuladas."""
+    if origen is None:
+        return nueva
+    tabla = "traslados" if traslado else "compras"
+    conn.execute(f"UPDATE {tabla} SET reponer_de = ? WHERE id = ?", (origen["id"], nueva["id"]))
+    return {**nueva, "reponer_de": origen["id"]}
+
+
 @app.post("/api/compras")
 def crear() -> Any:
     body: Any = request.get_json(silent=True)
@@ -2600,6 +2647,13 @@ def crear() -> Any:
         return _rechazo_saldo(str(e))
     except ValueError as e:
         return jsonify(error=str(e)), 400
+    try:
+        origen = _origen_reposicion(conn, body, dict(fecha=c[0], monto=c[1], sats=c[3], tipo=tipo, nota=nota, txid=txid,
+                                                     extra=extra, etiquetas=etiquetas, destino=destino, wallet_id=wid))
+    except ValueError as e:
+        return jsonify(error=str(e)), 409
+    if origen:
+        c = (c[0], c[1], origen["precio"], c[3])  # también compras antiguas introducidas por precio
     if tipo == "venta" and (falla := saldo_negativo(movimientos(conn) + [(c[0], 10**12, "venta", c[3])])):
         return _rechazo_saldo(_error_saldo(falla))
     # Una venta o gasto desde una wallet no puede dejarla en negativo, ni ese día ni después (los traslados que salen de ella siguen).
@@ -2609,7 +2663,7 @@ def crear() -> Any:
     cid = insertar(conn, c, txid, tipo, nota, extra, etiquetas, destino, wid)
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     _guardar_envio(conn, cid)
-    auth.auditar(conn, quien(), "alta", "compra", cid, None, nueva, auth.ip_resumida(ip_real()))
+    auth.auditar(conn, quien(), "alta", "compra", cid, None, _vincular_reposicion(conn, nueva, origen), auth.ip_resumida(ip_real()))
     fiesta = marcar_hito(conn, antes, cid, c[3]) if tipo == "compra" else None  # (59) la marca, en la misma transacción que la compra
     conn.commit()
     push.vigilar_tx(conn, txid)
@@ -2618,6 +2672,46 @@ def crear() -> Any:
     tras = txid_en_traslado(conn, txid)
     return jsonify({**nueva, **({"txid_repetido": rep} if rep else {}), **({"txid_en_traslado": tras} if tras else {}),
                     **({"fiesta": fiesta} if fiesta else {})}), 201
+
+
+def _comprobar_revision(body: Any, previa: sqlite3.Row) -> Any:
+    # Los clientes anteriores no enviaban revisión. Una vez presente, nunca
+    # aceptar una revisión mal formada como si no se hubiera enviado.
+    if not isinstance(body, dict):
+        return jsonify(error="Solicitud inválida."), 400
+    if "revision" not in body:
+        return None
+    if type(body["revision"]) is not int or body["revision"] < 0:
+        return jsonify(error="Revisión inválida."), 400
+    if body["revision"] != previa["revision"]:
+        return jsonify(error="Este movimiento cambió en otro dispositivo. Ábrelo de nuevo antes de guardar."), 409
+    return None
+
+
+@app.patch("/api/compras/<int:cid>")
+def editar_nota(cid: int) -> Any:
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or set(body) != {"nota", "nota_anterior"}:
+        return jsonify(error="Indica solo la nota y su valor anterior."), 400
+    try:
+        nota = parse_nota(body["nota"])
+        anterior = parse_nota(body["nota_anterior"])
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    conn = db()
+    conn.execute("BEGIN IMMEDIATE")
+    previa = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (cid,)).fetchone()
+    if not previa:
+        return jsonify(error="La compra no existe."), 404
+    if anterior != previa["nota"]:
+        return jsonify(error="La nota cambió en otro dispositivo. Vuelve a abrirla."), 409
+    if nota == anterior:
+        return jsonify(fila(previa))
+    conn.execute("UPDATE compras SET nota = ?, revision = revision + 1 WHERE id = ?", (nota, cid))
+    nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
+    auth.auditar(conn, quien(), "edicion", "compra", cid, fila(previa), nueva, auth.ip_resumida(ip_real()))
+    conn.commit()
+    return jsonify(nueva)
 
 
 @app.put("/api/compras/<int:cid>")
@@ -2638,6 +2732,8 @@ def editar(cid: int) -> Any:
     previa = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (cid,)).fetchone()
     if not previa:
         return jsonify(error="La compra no existe."), 404
+    if (error := _comprobar_revision(body, previa)) is not None:
+        return error
     if destino is None:  # un cliente que no manda el campo conserva dónde están los sats
         destino = previa["destino"] or "exchange"
     # La wallet: la que venga; si no viene, la de antes mientras siga en la billetera (cambiar a la billetera sin decir cuál es «Mi wallet»).
@@ -2675,7 +2771,9 @@ def editar(cid: int) -> Any:
     if (previa["destino"] == "billetera" or destino == "billetera") and (falla_t := _falla_con_edicion(conn, cid, fecha, sats, tipo, destino, wid)):
         return _rechazo_saldo(f"No se puede cambiar así: una wallet se quedaría sin sats. {falla_t}")
     conn.execute("UPDATE compras SET fecha = ?, monto = ?, precio = ?, sats = ?, txid = ?, tipo = ?, nota = ?, extra = ?, etiquetas = ?, destino = ?, "
-                 "wallet_id = ? WHERE id = ?", (fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino, wid, cid))
+                 "wallet_id = ?, revision = revision + 1 WHERE id = ?", (fecha, monto, precio, sats, txid, tipo, nota, extra, etiquetas, destino, wid, cid))
+    if (fecha, tipo, sats) != (previa["fecha"], previa["tipo"], previa["sats"]):
+        _revisar_hitos(conn)
     nueva = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     auth.auditar(conn, quien(), "edicion", "compra", cid, fila(previa), nueva, auth.ip_resumida(ip_real()))
     conn.commit()
@@ -3444,6 +3542,18 @@ def crear_traslado() -> Any:
         return _rechazo_saldo(str(e))
     except ValueError as e:
         return jsonify(error=str(e)), 400
+    try:
+        origen = _origen_reposicion(conn, body, dict(fecha=fecha, sats=sats, sentido=sentido, txid=txid, nota=nota,
+                                                     wallet_id=wid, wallet_destino_id=did, comision=comision), traslado=True)
+    except ValueError as e:
+        return jsonify(error=str(e)), 409
+    if origen and retiro:
+        return jsonify(error="El gasto de retiro se conserva aparte al anular un traslado."), 409
+    gasto_anterior = None
+    if origen and comision:
+        gasto_anterior = conn.execute("SELECT * FROM compras WHERE id = ? AND anulada_ts IS NOT NULL", (origen["comision_id"],)).fetchone()
+        if not gasto_anterior or not gasto_c or gasto_c[1] != gasto_anterior["monto"]:
+            return jsonify(error="No coincide la comisión de este traslado. Revisa Movimientos."), 409
     gasto: dict[str, Any] | None = None
     cid: int | None = None
     if gasto_c:  # (70) la comisión de red baja el saldo: un gasto, en la misma transacción que el traslado (nunca uno sin el otro)
@@ -3451,7 +3561,10 @@ def crear_traslado() -> Any:
             return _rechazo_saldo(_error_saldo(falla_s))
         # Al retirar, el gasto se queda en el exchange. Entre wallets
         # ya se descuenta de la de origen al calcular sus movimientos.
-        cid = insertar(conn, gasto_c, None, "venta", "Comisión de retiro" if retiro else NOTA_COMISION_RED, destino="exchange")
+        if gasto_anterior:
+            cid = insertar(conn, gasto_c, gasto_anterior["txid"], "venta", gasto_anterior["nota"], etiquetas=gasto_anterior["etiquetas"])
+        else:
+            cid = insertar(conn, gasto_c, None, "venta", "Comisión de retiro" if retiro else NOTA_COMISION_RED, destino="exchange")
         gasto = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
     if falla := falla_traslados(conn, traslados_vigentes(conn) + piernas(fecha, 10**12, sentido, sats, wid, did, comision)):
         conn.rollback()
@@ -3464,8 +3577,8 @@ def crear_traslado() -> Any:
     nuevo = fila_traslado(conn.execute(f"SELECT {TRAS_COLS} FROM traslados WHERE id = ?", (tid,)).fetchone())
     _guardar_envio(conn, tid)
     if gasto:
-        auth.auditar(conn, quien(), "alta", "compra", cid, None, gasto, auth.ip_resumida(ip_real()))
-    auth.auditar(conn, quien(), "alta", "traslado", tid, None, nuevo, auth.ip_resumida(ip_real()))
+        auth.auditar(conn, quien(), "alta", "compra", cid, None, _vincular_reposicion(conn, gasto, gasto_anterior), auth.ip_resumida(ip_real()))
+    auth.auditar(conn, quien(), "alta", "traslado", tid, None, _vincular_reposicion(conn, nuevo, origen, traslado=True), auth.ip_resumida(ip_real()))
     conn.commit()
     push.vigilar_tx(conn, txid)
     en_compra = txid_en_compra(conn, txid)
@@ -3476,6 +3589,7 @@ def crear_traslado() -> Any:
 def anular_traslado(tid: int) -> Any:
     # Igual que las compras: anular conserva la fila y su historia; las cuentas dejan de contarla.
     conn = db()
+    conn.execute("BEGIN IMMEDIATE")
     previa = conn.execute(f"SELECT {TRAS_COLS} FROM traslados WHERE id = ? AND anulada_ts IS NULL", (tid,)).fetchone()
     if not previa:
         return jsonify(error="El traslado no existe."), 404
@@ -3513,6 +3627,9 @@ def borrar(cid: int) -> Any:
     previa = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (cid,)).fetchone()
     if not previa:
         return jsonify(error="La compra no existe."), 404
+    body = request.get_json(silent=True) if request.get_data() else {}
+    if (error := _comprobar_revision(body, previa)) is not None:
+        return error
     if traslado_de_comision(conn, cid):
         return jsonify(error=ERROR_COMISION), 409
     if falla := saldo_negativo([m for m in movimientos(conn) if m[1] != cid]):
@@ -3520,7 +3637,7 @@ def borrar(cid: int) -> Any:
     if previa["destino"] == "billetera" and (falla_t := _falla_con_edicion(conn, cid, None, 0, "compra", "anulada")):
         return _rechazo_saldo(f"No se puede anular. {falla_t}", estado=409)
     conn.execute("UPDATE compras SET anulada_ts = ?, anulada_por = ? WHERE id = ?", (int(time.time()), quien(), cid))
-    conn.execute("DELETE FROM hitos_celebrados WHERE compra_id = ?", (cid,))  # (59) anulada (p. ej. «Deshacer»), su etapa se celebra al volver a cruzarla
+    _revisar_hitos(conn)
     auth.auditar(conn, quien(), "anulacion", "compra", cid, fila(previa), None, auth.ip_resumida(ip_real()))
     conn.commit()
     return "", 204

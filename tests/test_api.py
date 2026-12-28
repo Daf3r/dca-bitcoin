@@ -887,7 +887,11 @@ with sqlite3.connect(":memory:") as copia, server.connect() as original:
     copia.execute("DROP TABLE consultas_envio")
     copia.execute("DELETE FROM esquema WHERE version >= 25")
     copia.commit()
-    check(server.migrar(copia) == [25, 26, 27, 28], "desde la versión 24 migran consulta, recibo de retiro, pases del valle y ositos")
+    check(server.migrar(copia) == [25, 26, 27, 28, 29], "desde la versión 24 migran consulta, recibo, pases, ositos y revisiones")
+    check({"revision", "reponer_de"} <= server._columnas(copia, "compras") and "reponer_de" in server._columnas(copia, "traslados"),
+          "la migración 29 añade revisión y origen sin sustituir las filas")
+    check(copia.execute("SELECT COUNT(*) FROM compras WHERE reponer_de IS NOT NULL").fetchone()[0] == 0,
+          "las anotaciones anteriores siguen siendo independientes")
     check(server.migrar(copia) == [], "las migraciones de recibos son idempotentes")
     check(not copia.execute("SELECT * FROM consultas_envio").fetchall() and not copia.execute("SELECT * FROM recibos_retiro").fetchall(),
           "la actualización no fabrica recibos para envíos anteriores")
@@ -4362,5 +4366,8 @@ check(server.LISTOS == ("valle", "reino", "remiendo") and "data-obra" not in _an
 _r = _ana.post("/api/mapa", json={"mapa": "remiendo"})
 check(_r.status_code == 200 and _html_de(_ana, "/")[0] == "remiendo" and _html_de(_sin_sesion(), "/login")[0] == "valle", "(692) escogerlo cambia solo ese aparato")
 check(_ana.post("/api/mapa", json={"mapa": "valle"}).status_code == 200, "(692) y se vuelve")
+
+import integridad
+integridad.ejecutar(check)
 
 print("OK", ok, "comprobaciones")
