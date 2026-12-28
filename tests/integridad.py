@@ -128,6 +128,80 @@ def hitos(check, plantilla):
               "una venta legítima y una corrección de su monto no borran ni repiten la fiesta")
 
 
+def saldos(check, plantilla):
+    for fecha in ("2024-01-01", "2024-01-02"):
+        with libro(plantilla) as (a, b, _):
+            wid = a.post("/api/wallets", json={"nombre": "Reserva"}).get_json()["id"]
+            a.post("/api/compras", json={"fecha": "2024-01-01", "sats": 50000, "monto": 50})
+            retiro = {"fecha": "2024-01-01", "sats": 50000}
+            check(b.post("/api/traslados", json=retiro).status_code == 201, "pasan a Mi wallet los 50.000")
+            envio = {"fecha": fecha, "sats": 20000, "sentido": "entre_wallets", "wallet_destino_id": wid,
+                     "comision": 500, "comision_monto": 0.5}
+            check(a.post("/api/traslados", json={**envio, "sats": 50000}).status_code == 400, "el origen debe cubrir también su comisión")
+            check(a.post("/api/traslados", json=envio).status_code == 201, "la comisión se descuenta de la wallet y no del exchange")
+            check(b.post("/api/traslados", json={"fecha": fecha, "sats": 1}).status_code == 400, "el exchange sigue en cero")
+            with closing(server.connect()) as conn:
+                check(server.saldos_wallets(server.traslados_vigentes(conn)) == {0: 29500, wid: 20000} and
+                      server.sats_en_exchange(conn) == 0 and not server.chequeo_contable(conn), "49.500 sats ubicados y sin gasto huérfano")
+    with libro(plantilla) as (a, b, _):
+        compra = {"fecha": "2024-01-01", "sats": 50000, "monto": 50, "destino": "billetera"}
+        a.post("/api/compras", json=compra)
+        venta = {"fecha": "2024-01-02", "sats": 20000, "monto": 20, "tipo": "venta"}
+        check(a.post("/api/compras", json=venta).status_code == 201, "se puede confirmar una operación pendiente de conciliar")
+        aviso = b.get("/api/sistema").get_json()["cuentas"]
+        check(any("20,000" in mensaje and "2024-01-02" in mensaje for mensaje in aviso), "se cuantifica la diferencia real de Quantfury")
+        b.post("/api/traslados", json={"fecha": "2024-01-03", "sats": 20000, "sentido": "a_exchange"})
+        check(a.get("/api/sistema").get_json()["cuentas"] == [], "una vez conciliado se retira el aviso")
+        b.post("/api/compras", json={"fecha": "2024-01-04", "sats": 15000, "monto": 15})
+        check(a.post("/api/compras", json={**venta, "fecha": "2024-01-05", "sats": 15000}).status_code == 201 and
+              a.get("/api/sistema").get_json()["cuentas"] == [], "una venta cubierta no da aviso")
+
+
+def archivadas(check, plantilla):
+    with libro(plantilla) as (a, b, lectora):
+        wid = a.post("/api/wallets", json={"nombre": "Reserva"}).get_json()["id"]
+        ruta = f"/api/wallets/{wid}"
+        compra = {"fecha": "2024-01-01", "sats": 50000, "monto": 50, "destino": "billetera", "wallet_id": wid}
+        cid = a.post("/api/compras", json=compra).get_json()["id"]
+        salida = a.post("/api/traslados", json={"fecha": "2024-01-02", "sats": 50000, "sentido": "a_exchange", "wallet_id": wid}).get_json()
+        check(a.delete(ruta).status_code == 204 and b.delete(f"/api/traslados/{salida['id']}").status_code == 409,
+              "una anulación no devuelve saldo a una wallet archivada")
+        check(a.put(f"/api/compras/{cid}", json={**compra, "sats": 51000}).status_code == 400, "una corrección tampoco")
+        check(a.get("/api/wallets").get_json()[0]["sats"] == 0, "ningún intento deja fondos ocultos")
+        activar = {"archivada": False}
+        check(lectora.patch(ruta, json=activar).status_code == 403 and b.patch(ruta, json=activar).get_json()["archivada"] is False,
+              "solo quien anota puede reactivar una wallet")
+        check(b.delete(f"/api/traslados/{salida['id']}").status_code == 204 and b.get("/api/wallets").get_json()[0]["sats"] == 50000,
+              "tras reactivar sí se puede anular el traslado")
+        venta = b.post("/api/compras", json={**compra, "tipo": "venta"}).get_json()
+        check(a.delete(ruta).status_code == 204 and b.delete(f"/api/compras/{venta['id']}").status_code == 409,
+              "anular una venta tampoco debe dejar saldo oculto")
+        for n in range(5):
+            a.post("/api/wallets", json={"nombre": f"Extra {n}"})
+        check(a.patch(ruta, json=activar).status_code == 409, "la reactivación respeta el límite de activas")
+    for n in range(4):
+        with libro(plantilla) as (a, b, _):
+            wid = a.post("/api/wallets", json={"nombre": "Reserva"}).get_json()["id"]
+            resultado = simultaneas(a, b, lambda c: c.delete(f"/api/wallets/{wid}").status_code if c is a else
+                                    c.post("/api/compras", json={**compra, "wallet_id": wid}).status_code)
+            check(resultado in ([204, 400], [409, 201]), f"compra y archivo simultáneos con un solo resultado consistente {resultado}")
+
+
+def nombres(check, plantilla):
+    with libro(plantilla) as (a, b, _):
+        for n in range(20):
+            nombre = f"Frío {n}"
+            par = simultaneas(a, b, lambda c: c.post("/api/wallets", json={"nombre": nombre if c is a else f"FRI\u0301O   {n} "}))
+            check(sorted(r.status_code for r in par) == [201, 400], "normalizar y reservar el nombre es una sola operación")
+            wid = next(r.get_json()["id"] for r in par if r.status_code == 201)
+            check(a.delete(f"/api/wallets/{wid}").status_code == 204, "el archivo libera una plaza")
+        check(len(a.get("/api/wallets").get_json()) == 20, "veinte parejas crean veinte wallets")
+        check(a.post("/api/wallets", json={"nombre": "FRI\u0301O 1"}).status_code == 400, "también se reserva el nombre archivado")
+        ids = [a.post("/api/wallets", json={"nombre": nombre}).get_json()["id"] for nombre in ("Banco", "Frigorífico")]
+        par = simultaneas(a, b, lambda c: c.patch(f"/api/wallets/{ids[0 if c is a else 1]}", json={"nombre": "Casa"}))
+        check(sorted(r.status_code for r in par) == [200, 400], "dos renombrados simultáneos tampoco colisionan")
+
+
 def ejecutar(check):
     with TemporaryDirectory() as temporal:
         plantilla = Path(temporal) / "plantilla.db"
@@ -139,3 +213,6 @@ def ejecutar(check):
         ediciones(check, plantilla)
         reposiciones(check, plantilla)
         hitos(check, plantilla)
+        saldos(check, plantilla)
+        archivadas(check, plantilla)
+        nombres(check, plantilla)

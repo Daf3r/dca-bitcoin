@@ -16,6 +16,7 @@ import shutil
 import sqlite3
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 import zipfile
@@ -517,6 +518,16 @@ def _m_revisiones(conn: sqlite3.Connection) -> None:
     _revisar_hitos(conn)
 
 
+def _m_nombres_wallet(conn: sqlite3.Connection) -> None:
+    # SQLite no pliega el caso de las vocales acentuadas. Los duplicados
+    # históricos siguen separados por id: nunca fusionar ni cambiar su saldo.
+    if "nombre_clave" not in _columnas(conn, "wallets"):
+        conn.execute("ALTER TABLE wallets ADD COLUMN nombre_clave TEXT")
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS wallets_nombre_clave ON wallets(nombre_clave) WHERE nombre_clave IS NOT NULL")
+    for r in conn.execute("SELECT id, nombre FROM wallets WHERE nombre_clave IS NULL ORDER BY id").fetchall():
+        conn.execute("UPDATE OR IGNORE wallets SET nombre_clave = ? WHERE id = ?", (_clave_wallet(r["nombre"]), r["id"]))
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -547,6 +558,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (27, "pases_valle (invitaciones temporales al paisaje)", _m_pases_valle),
     (28, "ositos (el vecino del pueblo que escogió cada persona)", _m_ositos),
     (29, "revisiones y origen único de cada reposición", _m_revisiones),
+    (30, "nombre normalizado de la wallet", _m_nombres_wallet),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -759,10 +771,14 @@ def nombres_wallets(conn: sqlite3.Connection) -> dict[int, str]:
     return {0: PRINCIPAL, **{r["id"]: r["nombre"] for r in conn.execute("SELECT id, nombre FROM wallets")}}
 
 
+def _clave_wallet(nombre: str) -> str:
+    return unicodedata.normalize("NFC", " ".join(nombre.split())).casefold()
+
+
 def parse_nombre_wallet(v: Any) -> str:
     if not isinstance(v, str):
         raise ValueError("Ponle un nombre a la wallet.")
-    nombre = " ".join(v.split())
+    nombre = unicodedata.normalize("NFC", " ".join(v.split()))
     if not 1 <= len(nombre) <= 24:
         raise ValueError("El nombre de la wallet debe tener de 1 a 24 caracteres.")
     if not re.fullmatch(r"[\w .\-]+", nombre):
@@ -789,8 +805,10 @@ def parse_wallet_id(conn: sqlite3.Connection, v: Any) -> int | None:
 
 
 def wallet_por_nombre(conn: sqlite3.Connection, nombre: str) -> sqlite3.Row | None:
-    # La comparación se hace en Python: el `lower()` de SQLite no entiende acentos («FRÍO» y «frío» son la misma wallet).
-    return next((r for r in conn.execute("SELECT id, nombre, archivada FROM wallets") if r["nombre"].casefold() == nombre.casefold()), None)
+    clave = _clave_wallet(nombre)
+    # Comprobar también las filas de versiones anteriores sin clave.
+    return next((r for r in conn.execute("SELECT id, nombre, archivada FROM wallets WHERE nombre_clave = ? OR nombre_clave IS NULL ORDER BY id",
+                                        (clave,)) if _clave_wallet(r["nombre"]) == clave), None)
 
 
 def sats_en_exchange(conn: sqlite3.Connection) -> int:
@@ -798,6 +816,26 @@ def sats_en_exchange(conn: sqlite3.Connection) -> int:
     saldo = sum(-s if tipo == "venta" else s for _f, _i, tipo, s in movimientos(conn))
     wallet = sum(max(0, v) for v in saldos_wallets(traslados_vigentes(conn)).values())
     return max(0, saldo - max(0, min(saldo, wallet)))
+
+
+def _cambios_exchange(conn: sqlite3.Connection) -> dict[str, int]:
+    """Compras y ventas del exchange, por día. Las ventas de wallet y las comisiones entre wallets
+    salen de su origen al recorrer las piernas, nunca del exchange. Un gasto de retiro sí sale de él."""
+    cambios: dict[str, int] = {}
+    for r in conn.execute(f"SELECT c.fecha, c.tipo, c.sats FROM compras c WHERE c.{VIGENTES} AND c.destino = 'exchange' "
+                          "AND c.id NOT IN (SELECT comision_id FROM traslados WHERE anulada_ts IS NULL AND comision_id IS NOT NULL)"):
+        cambios[r["fecha"]] = cambios.get(r["fecha"], 0) + (-r["sats"] if r["tipo"] == "venta" else r["sats"])
+    return cambios
+
+
+def _saldo_archivado(conn: sqlite3.Connection, antes: list[Tras], despues: list[Tras]) -> str | None:
+    """Una corrección o anulación no puede mover fondos a una wallet que ya no se puede elegir."""
+    previos, nuevos = saldos_wallets(antes), saldos_wallets(despues)
+    for r in conn.execute("SELECT id, nombre FROM wallets WHERE archivada IS NOT NULL ORDER BY id"):
+        saldo = nuevos.get(r["id"], 0)
+        if saldo and saldo != previos.get(r["id"], 0):
+            return f"«{r['nombre']}» quedaría con saldo y está archivada. Reactívala antes de hacer este cambio."
+    return None
 
 
 def falla_traslados(conn: sqlite3.Connection, tras: list[Tras]) -> str | None:
@@ -810,18 +848,20 @@ def falla_traslados(conn: sqlite3.Connection, tras: list[Tras]) -> str | None:
 def fallas_traslados(conn: sqlite3.Connection, tras: list[Tras], todas: bool = True) -> list[str]:
     """Lo que no cuadra, por orden de fecha: la primera vez que cada wallet baja de cero y la primera vez que entre todas pasan del total
     (con `todas=False`, solo la primera de todas). Así un cambio se puede medir aparte de lo que ya no cuadraba (`_falla_con_cambio`)."""
-    movs = movimientos(conn)
+    cambios = iter(sorted(_cambios_exchange(conn).items()))
+    siguiente = next(cambios, None)
+    exchange = 0
     nombres = nombres_wallets(conn)
     saldos: dict[int, int] = {}
     fallas: dict[int | str, str] = {}
-    # Una venta desde una wallet resta lo mismo del total y de esa wallet: al comparar las wallets con el total, las dos cuentas van sin
-    # ellas (así no importa en qué orden caen dentro del día).
-    desde_wallet = {-tid for _f, tid, sentido, _s, _w in tras if sentido == "venta"}
-    fuera = 0
     for fecha, tid, sentido, sats, w in sorted(tras, key=orden_tras):
         habia = saldos.get(w, 0)
         saldos[w] = habia + (sats if sentido in SUMAN else -sats)
-        fuera += sats if sentido == "venta" else 0
+        while siguiente and siguiente[0] <= fecha:
+            exchange += siguiente[1]
+            siguiente = next(cambios, None)
+        if tid >= 0 and sentido in ("a_exchange", "a_wallet"):
+            exchange += sats if sentido == "a_exchange" else -sats
         if saldos[w] < 0 and w not in fallas:
             cuanto = f": había {habia:,}" if habia > 0 else ": no había nada"
             if w == 0:  # «tu wallet» si es la única; con otras, por su nombre (también al salir de ella hacia otra wallet)
@@ -829,12 +869,8 @@ def fallas_traslados(conn: sqlite3.Connection, tras: list[Tras], todas: bool = T
                              else f"No tienes tantos sats en «{PRINCIPAL}» (el {fecha}{cuanto}).")
             else:
                 fallas[w] = f"No tienes tantos sats en «{nombres.get(w, 'la wallet')}» (el {fecha}{cuanto})."
-        elif "total" not in fallas and sentido == "a_wallet" and tid >= 0:
-            total = sum(-s if tipo == "venta" else s for f, i, tipo, s in movs if f <= fecha and i not in desde_wallet)
-            # Una compra a la billetera (id negativo) suma lo mismo al total y a la wallet: no se compara con el total (una venta anterior
-            # que dejó la wallet «por encima» no debe impedir la siguiente compra). Un retiro real no puede sacar del exchange lo que no hay.
-            if sum(saldos.values()) + fuera > total:
-                fallas["total"] = f"No tienes tantos sats en total (el {fecha})."
+        elif "total" not in fallas and sentido == "a_wallet" and tid >= 0 and exchange < 0:
+            fallas["total"] = f"No tienes tantos sats en total (el {fecha})."
         if fallas and not todas:
             break
     return list(fallas.values())
@@ -879,6 +915,8 @@ def _falla_con_cambio(conn: sqlite3.Connection, aplicar: Callable[[], Any]) -> s
     finally:
         conn.execute("ROLLBACK TO prueba_edicion")
         conn.execute("RELEASE prueba_edicion")
+    if aviso := _saldo_archivado(conn, previos, propuestos):
+        return aviso
     nueva = next((f for f in despues if f not in antes), None)
     if nueva or not despues:
         return nueva
@@ -1077,7 +1115,8 @@ def _wallet_del_csv(conn: sqlite3.Connection, nombre_w: str, creadas: list[str])
     if conn.execute("SELECT COUNT(*) FROM wallets WHERE archivada IS NULL").fetchone()[0] >= MAX_WALLETS:
         raise ValueError(f"ya hay {MAX_WALLETS} wallets además de la principal; no se crea «{nombre_w}»")
     creadas.append(nombre_w)
-    return int(conn.execute("INSERT INTO wallets (nombre, creado) VALUES (?, ?)", (nombre_w, int(time.time()))).lastrowid or 0)
+    return int(conn.execute("INSERT INTO wallets (nombre, nombre_clave, creado) VALUES (?, ?, ?)",
+                            (nombre_w, _clave_wallet(nombre_w), int(time.time()))).lastrowid or 0)
 
 
 def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip: str | None = None) -> dict[str, Any]:
@@ -1092,6 +1131,7 @@ def importar_csv(conn: sqlite3.Connection, texto: str, usuario: str = "cli", ip:
     campos = {c.strip() for c in lector.fieldnames or []}
     if "fecha" not in campos or not campos & {"monto_usd", "monto"}:
         raise ValueError("El CSV necesita las columnas fecha y monto_usd.")
+    conn.execute("BEGIN IMMEDIATE")
     nuevas = repetidas = 0
     omitidas: list[str] = []
     ids: list[int] = []
@@ -1156,6 +1196,7 @@ def importar_traslados_csv(conn: sqlite3.Connection, texto: str, usuario: str = 
     campos = {c.strip() for c in lector.fieldnames or []}
     if not {"fecha", "sats"} <= campos:
         raise ValueError("El CSV necesita las columnas fecha y sats.")
+    conn.execute("BEGIN IMMEDIATE")
     nuevos = repetidos = 0
     omitidos: list[str] = []
     ids: list[int] = []
@@ -2237,8 +2278,23 @@ def chequeo_contable(conn: sqlite3.Connection) -> list[str]:
     problemas: list[str] = []
     if fecha := saldo_negativo(movimientos(conn)):
         problemas.append(f"El saldo queda en negativo el {fecha}: hay ventas o gastos que no alcanzan con lo comprado hasta entonces.")
-    if falla := falla_traslados(conn, traslados_vigentes(conn)):
+    tras = traslados_vigentes(conn)
+    if falla := falla_traslados(conn, tras):
         problemas.append(f"Los traslados no cuadran con las compras. {falla}")
+    if archivo := _saldo_archivado(conn, [], tras):
+        problemas.append(archivo)
+    # El saldo que se muestra en el reparto está acotado a cero. Aquí hace
+    # falta el saldo real, también cuando la última operación fue una venta.
+    cambios = _cambios_exchange(conn)
+    for fecha, tid, sentido, sats, _wid in tras:
+        if tid >= 0 and sentido in ("a_exchange", "a_wallet"):
+            cambios[fecha] = cambios.get(fecha, 0) + (sats if sentido == "a_exchange" else -sats)
+    saldo, inicio = 0, ""
+    for dia, cambio in sorted(cambios.items()):
+        saldo += cambio
+        inicio = (inicio or dia) if saldo < 0 else ""
+    if saldo < 0:
+        problemas.append(f"En Quantfury faltan {-saldo:,} sats. Hay una diferencia sin conciliar desde el {inicio}.")
     # (70) La comisión de un traslado entre wallets sale de la wallet y del saldo a la vez: su gasto debe seguir ahí, con los mismos sats.
     for r in conn.execute(f"SELECT t.fecha, t.comision FROM traslados t LEFT JOIN compras c ON c.id = t.comision_id AND c.{VIGENTES} "
                           "AND c.tipo = 'venta' AND c.sats = t.comision WHERE t.anulada_ts IS NULL AND t.comision IS NOT NULL AND c.id IS NULL"):
@@ -2821,11 +2877,12 @@ def crear_wallet() -> Any:
     except ValueError as err:
         return jsonify(error=str(err)), 400
     conn = db()
-    if nombre.casefold() == PRINCIPAL.casefold() or wallet_por_nombre(conn, nombre):
+    conn.execute("BEGIN IMMEDIATE")
+    if _clave_wallet(nombre) == _clave_wallet(PRINCIPAL) or wallet_por_nombre(conn, nombre):
         return jsonify(error="Ya tienes una wallet con ese nombre."), 400
     if conn.execute("SELECT COUNT(*) FROM wallets WHERE archivada IS NULL").fetchone()[0] >= MAX_WALLETS:
         return jsonify(error=f"Ya tienes {MAX_WALLETS} wallets además de la principal. Archiva alguna antes de añadir otra."), 400
-    cur = conn.execute("INSERT INTO wallets (nombre, creado) VALUES (?, ?)", (nombre, int(time.time())))
+    cur = conn.execute("INSERT INTO wallets (nombre, nombre_clave, creado) VALUES (?, ?, ?)", (nombre, _clave_wallet(nombre), int(time.time())))
     wid = int(cur.lastrowid or 0)
     auth.auditar(conn, quien(), "wallet_creada", "wallet", wid, None, {"nombre": nombre}, auth.ip_resumida(ip_real()))
     conn.commit()
@@ -2834,23 +2891,37 @@ def crear_wallet() -> Any:
 
 @app.patch("/api/wallets/<int:wid>")
 def renombrar_wallet(wid: int) -> Any:
-    """Cambiar el nombre de una wallet (no la principal, que no tiene fila). Los traslados la siguen por su id: nada más cambia."""
+    """Renombrar o reactivar sin cambiar el id que sigue la historia."""
     if (e := _solo_admin()) is not None:
         return e
     body = request.get_json(silent=True)
+    conn = db()
+    conn.execute("BEGIN IMMEDIATE")
+    if isinstance(body, dict) and set(body) == {"archivada"} and body["archivada"] is False:
+        f = conn.execute("SELECT nombre, archivada FROM wallets WHERE id = ?", (wid,)).fetchone()
+        if not f:
+            return jsonify(error="Esa wallet no existe."), 404
+        if f["archivada"] is not None:
+            if conn.execute("SELECT COUNT(*) FROM wallets WHERE archivada IS NULL").fetchone()[0] >= MAX_WALLETS:
+                return jsonify(error=f"Ya tienes {MAX_WALLETS} wallets activas. Archiva una antes de reactivar esta."), 409
+            conn.execute("UPDATE wallets SET archivada = NULL WHERE id = ?", (wid,))
+            auth.auditar(conn, quien(), "wallet_reactivada", "wallet", wid, {"archivada": True},
+                         {"nombre": f["nombre"], "archivada": False}, auth.ip_resumida(ip_real()))
+        saldo = saldos_wallets(traslados_vigentes(conn)).get(wid, 0)
+        conn.commit()
+        return jsonify(id=wid, nombre=f["nombre"], archivada=False, sats=max(0, saldo))
     try:
         nombre = parse_nombre_wallet(body.get("nombre") if isinstance(body, dict) else None)
     except ValueError as err:
         return jsonify(error=str(err)), 400
-    conn = db()
     f = conn.execute("SELECT id, nombre FROM wallets WHERE id = ? AND archivada IS NULL", (wid,)).fetchone()
     if not f:
         return jsonify(error="Esa wallet no existe o ya está archivada."), 404
     otra = wallet_por_nombre(conn, nombre)
-    if nombre.casefold() == PRINCIPAL.casefold() or (otra and otra["id"] != wid):
+    if _clave_wallet(nombre) == _clave_wallet(PRINCIPAL) or (otra and otra["id"] != wid):
         return jsonify(error="Ya tienes una wallet con ese nombre."), 400
     if nombre != f["nombre"]:
-        conn.execute("UPDATE wallets SET nombre = ? WHERE id = ?", (nombre, wid))
+        conn.execute("UPDATE wallets SET nombre = ?, nombre_clave = ? WHERE id = ?", (nombre, _clave_wallet(nombre), wid))
         auth.auditar(conn, quien(), "wallet_renombrada", "wallet", wid, {"nombre": f["nombre"]}, {"nombre": nombre}, auth.ip_resumida(ip_real()))
         conn.commit()
     return jsonify(id=wid, nombre=nombre)
@@ -2862,10 +2933,13 @@ def archivar_wallet(wid: int) -> Any:
     if (e := _solo_admin()) is not None:
         return e
     conn = db()
+    conn.execute("BEGIN IMMEDIATE")
     f = conn.execute("SELECT id, nombre FROM wallets WHERE id = ? AND archivada IS NULL", (wid,)).fetchone()
     if not f:
         return jsonify(error="Esa wallet no existe o ya está archivada."), 404
     queda = saldos_wallets(traslados_vigentes(conn)).get(wid, 0)
+    if queda < 0:
+        return jsonify(error=f"En «{f['nombre']}» faltan {-queda:,} sats. Cuadra el saldo antes de archivarla."), 409
     if queda > 0:
         return jsonify(error=f"«{f['nombre']}» todavía tiene {queda:,} sats. Anota un traslado de vuelta al exchange o a otra wallet antes de archivarla."), 409
     conn.execute("UPDATE wallets SET archivada = ? WHERE id = ?", (int(time.time()), wid))
@@ -3566,12 +3640,13 @@ def crear_traslado() -> Any:
         else:
             cid = insertar(conn, gasto_c, None, "venta", "Comisión de retiro" if retiro else NOTA_COMISION_RED, destino="exchange")
         gasto = fila(conn.execute(f"SELECT {COLS} FROM compras WHERE id = ?", (cid,)).fetchone())
-    if falla := falla_traslados(conn, traslados_vigentes(conn) + piernas(fecha, 10**12, sentido, sats, wid, did, comision)):
-        conn.rollback()
-        return _rechazo_saldo(falla)
     cur = conn.execute("INSERT INTO traslados (fecha, sats, sentido, txid, nota, creado, wallet_id, wallet_destino_id, comision, comision_id) "
                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (fecha, sats, sentido, txid, nota, int(time.time() * 1000), wid, did, comision, None if retiro else cid))
     tid = int(cur.lastrowid or 0)
+    # La comprobación ya ve el vínculo entre el traslado y su gasto.
+    if falla := falla_traslados(conn, traslados_vigentes(conn)):
+        conn.rollback()
+        return _rechazo_saldo(falla)
     if retiro:
         conn.execute("INSERT INTO recibos_retiro (traslado_id, gasto_id) VALUES (?, ?)", (tid, cid))
     nuevo = fila_traslado(conn.execute(f"SELECT {TRAS_COLS} FROM traslados WHERE id = ?", (tid,)).fetchone())
@@ -3593,6 +3668,7 @@ def anular_traslado(tid: int) -> Any:
     previa = conn.execute(f"SELECT {TRAS_COLS} FROM traslados WHERE id = ? AND anulada_ts IS NULL", (tid,)).fetchone()
     if not previa:
         return jsonify(error="El traslado no existe."), 404
+    antes = traslados_vigentes(conn)
     ahora = int(time.time())
     conn.execute("UPDATE traslados SET anulada_ts = ?, anulada_por = ? WHERE id = ?", (ahora, quien(), tid))
     # (70) Su comisión de red se anula con él (el gasto que la descontaba del saldo), en la misma transacción: la wallet de origen
@@ -3600,7 +3676,8 @@ def anular_traslado(tid: int) -> Any:
     gasto = conn.execute(f"SELECT {COLS} FROM compras WHERE id = ? AND {VIGENTES}", (previa["comision_id"],)).fetchone() if previa["comision_id"] else None
     if gasto:
         conn.execute("UPDATE compras SET anulada_ts = ?, anulada_por = ? WHERE id = ?", (ahora, quien(), gasto["id"]))
-    if falla := falla_traslados(conn, traslados_vigentes(conn)):  # sin el traslado y, si la tenía, sin su comisión
+    despues = traslados_vigentes(conn)
+    if falla := _saldo_archivado(conn, antes, despues) or falla_traslados(conn, despues):
         conn.rollback()
         return jsonify(error=f"No se puede anular el traslado. {falla}"), 409
     if gasto:

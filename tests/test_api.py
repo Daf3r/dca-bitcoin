@@ -887,7 +887,8 @@ with sqlite3.connect(":memory:") as copia, server.connect() as original:
     copia.execute("DROP TABLE consultas_envio")
     copia.execute("DELETE FROM esquema WHERE version >= 25")
     copia.commit()
-    check(server.migrar(copia) == [25, 26, 27, 28, 29], "desde la versión 24 migran consulta, recibo, pases, ositos y revisiones")
+    check(server.migrar(copia) == [25, 26, 27, 28, 29, 30], "desde la versión 24 migran consulta, recibo, pases, ositos, revisiones y wallets")
+    check("nombre_clave" in server._columnas(copia, "wallets"), "la migración 30 añade la clave de nombre de cada wallet")
     check({"revision", "reponer_de"} <= server._columnas(copia, "compras") and "reponer_de" in server._columnas(copia, "traslados"),
           "la migración 29 añade revisión y origen sin sustituir las filas")
     check(copia.execute("SELECT COUNT(*) FROM compras WHERE reponer_de IS NOT NULL").fetchone()[0] == 0,
@@ -3814,13 +3815,14 @@ try:
     check(mc.delete(f"/api/traslados/{_vuelta.get_json()['id']}").status_code == 204, "se anula el traslado de vuelta")
     check(mc.put(f"/api/compras/{_cb['id']}", json={**_put, "sats": 45_000}).status_code == 200 and _ub()[:2] == (76_000, 130_000),
           "subirle los sats a la compra a billetera sube la wallet")
-    # Compra a billetera, gasto y otra compra a billetera: el flujo normal, sin 400 ni chequeo contable roto
+    # Se puede confirmar el gasto desde Quantfury. La ubicación se recorta y el chequeo conserva la diferencia pendiente.
     _cmc = server.connect(); _cmc.execute("UPDATE traslados SET anulada_ts = 1"); _cmc.execute("UPDATE compras SET anulada_ts = 1"); _cmc.commit(); _cmc.close()
     check(_compra("2026-02-01", 100, destino="billetera").status_code == 201, "compra 100 a billetera")
     check(_compra("2026-02-02", 80, tipo="venta").status_code == 201, "gasto de 80 (las ventas siguen sin validar traslados, como hoy)")
     check(_compra("2026-02-03", 50, destino="billetera").status_code == 201, "otra compra a billetera no da 400 aunque la wallet quedara «por encima»")
     _ex, _w, _ch = _ub()
-    check(_ex == 0 and _ch == [], f"la ubicación se recorta al saldo y el chequeo contable no ve un problema: {(_ex, _w, _ch)}")
+    check(_ex == 0 and _w == 150 and len(_ch) == 1 and "80 sats" in _ch[0] and "2026-02-02" in _ch[0],
+          f"el chequeo avisa del desfase sin recortar los 80 sats ni perder el día de origen {(_ex, _w, _ch)}")
     # CSV: columna final destino; un CSV sin ella entra como exchange
     _csv = mc.get("/api/export.csv").get_data(as_text=True)
     check(_csv.splitlines()[0].endswith(",destino,wallet") and any(l.endswith(",billetera,") for l in _csv.splitlines()), "el CSV lleva la columna destino")
