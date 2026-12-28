@@ -69,3 +69,11 @@ En los brincos se conserva la altura y el tiempo en el aire. La suela y los braz
 Al jugar con la pelota en la plaza se colocan primero los brazos. Ya con los dedos en su sitio se resuelve el punto en que tocan ambas palmas el balón, teniendo en cuenta los parches. El juego conserva el bote antes de cada recepción. En la playa, la pelota de gajos gira de ida y vuelve sobre ese mismo ángulo. Aunque pasen muchos turnos el dibujo sigue en su sitio al cambiar de sentido.
 
 En `valle3d` corre `node contactos.mjs pinata pases playa` en los tres mapas. La prueba comprueba el golpe y la respuesta de la estrella en dos tallas, la distancia de cada palma durante una recepción y el giro de la pelota en la playa.
+
+## La fuente de pan
+
+En las cenas del 24 y el 31 de diciembre y en el recalentado del 25 se corre la mesa 1,60 m hacia la plaza. Después de brindar, los comensales bajan el codo y recogen un poco la copa para pasar la fuente por detrás del pavo. Las manos y los panes quedan separados de las velas, la ponchera y las fuentes de comida. El almuerzo conserva su posición.
+
+En `apoyo-loza.js` se guarda el relieve de cada guante con respecto a su muñeca. Una vez puestos los brazos se calcula la altura a la que el primer dedo toca la cara inferior del plato. Los cuatro milímetros de asiento en el guante permiten apreciar el contacto al acercarse. El cálculo sigue las caras del plato en cada nivel de detalle. Los dedos que han pasado del borde dejan de sostenerlo.
+
+En `valle3d`, `node contactos.mjs pan` sigue las manos de las cuatro personas durante treinta segundos de movimiento. Se comprueba la separación respecto de los panes y el apoyo de la loza a partir de la malla de los guantes. La misma prueba se puede correr con `MUNDO=reino` y `MUNDO=remiendo`.

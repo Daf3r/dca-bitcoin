@@ -221,6 +221,72 @@ function alforja() {
   }
 }
 
+/** Mide la separación vertical real entre los vértices del guante y las caras del torno.
+ * En particular, una mano puede salvar el centro de la loza y atravesar su orilla. */
+function bajoPlato(oso, lado) {
+  const piel = oso.obj.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color), p = new T.Vector3();
+  const { skinIndex, skinWeight } = piel.geometry.attributes, mano = [], inv = new T.Matrix4();
+  for (let i = 0; i < skinIndex.count; i++) if (skinIndex.getX(i) === 11 + lado && skinWeight.getX(i) > 0.99) mano.push(i);
+  assert.ok(mano.length);
+  return (plato, fondo, lados, radio) => {
+    const delta = (2 * Math.PI) / lados, apotema = Math.cos(delta / 2);
+    inv.copy(plato.matrixWorld).invert().multiply(piel.matrixWorld);
+    let hueco = Infinity;
+    for (const i of mano) {
+      piel.getVertexPosition(i, p).applyMatrix4(inv);
+      const ang = Math.atan2(p.x, p.z);
+      const r = Math.hypot(p.x, p.z) * Math.cos(ang - (Math.floor(ang / delta) + 0.5) * delta) / (apotema * radio);
+      for (let j = 1; j < fondo.length; j++) {
+        const [a, y] = fondo[j - 1], [b, z] = fondo[j];
+        if (b <= a) continue;
+        if (r > b) continue;
+        hueco = Math.min(hueco, radio * (y + ((r - a) * (z - y)) / (b - a)) - p.y);
+        break;
+      }
+    }
+    return hueco * plato.scale.y;
+  };
+}
+
+// Cada panecillo es un elipsoide. Una vista frontal no distingue un pan delante de la nariz de uno dentro.
+function libreDelPan(s) {
+  const h = s.obj.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color), { skinIndex } = h.geometry.attributes;
+  const cara = [], inv = new T.Matrix4(), p = new T.Vector3();
+  for (let j = 0; j < skinIndex.count; j++) if (skinIndex.getX(j) === 2) cara.push(j);
+  const panes = [[-0.14, 0.115, 0.08, 0.5], [0.14, 0.115, 0.09, -0.4], [0.01, 0.115, -0.13, 0.1], [0, 0.225, 0.02, 0.9]];
+  return (plato) => {
+    if (Math.abs(s.obj.position.x - plato.position.x) > 1.9) return;
+    inv.copy(plato.matrixWorld).invert().multiply(h.matrixWorld);
+    for (const j of cara) {
+      h.getVertexPosition(j, p).applyMatrix4(inv);
+      if (p.y > 0.31 || p.y < 0.03 || Math.abs(p.x) > 0.32 || Math.abs(p.z) > 0.32) continue;
+      for (const [x, y, z, a] of panes) {
+        const c = Math.cos(a), d = Math.sin(a), dx = p.x - x, dz = p.z - z;
+        const radio2 = ((dx * c - dz * d) / 0.155) ** 2 + ((p.y - y) / 0.085) ** 2 + ((dx * d + dz * c) / 0.1) ** 2;
+        assert.ok(radio2 > 1, 'El pan atraviesa la cara de ' + s.quien);
+      }
+    }
+  };
+}
+
+function pan() {
+  const { m, paso, de } = plaza('cena', '2026-12-24', 19, true);
+  const f = m.grupo.children.find((o) => o.visible && o.position.y > 1.1 && o.position.y < 3.5 && o.position.x < -28 && o.position.z > 102 && o.position.z < 106);
+  const mesa = m.grupo.children.find((o) => o.userData.nombre === 'mesa'), manos = ['abuela', 'panadera', 'cartero', 'maestra'].map((q) => bajoPlato(de(q), 0));
+  const caras = ['abuela', 'panadera', 'cartero', 'maestra'].map((q) => libreDelPan(de(q)));
+  const fondo = [[0, 0], [0.2, 0], [0.35, 0.055], [0.36, 0.08]], sostienen = new Set();
+  for (let i = 0; i <= 30 * 8; i++) {
+    paso(i / 8);
+    assert.ok(f.visible && mesa.visible);
+    for (const cara of caras) cara(f);
+    assert.ok(mesa.position.z - f.position.z > 0.36 + 0.5, 'La fuente debe pasar por detrás del pavo y las velas.');
+    const alturas = manos.map((mano) => mano(f, fondo, 30, 1)), d = Math.min(...alturas);
+    assert.ok(Math.abs(d) < 0.005, 'Apoyo de la fuente a ' + d + ' m');
+    sostienen.add(alturas.indexOf(d));
+  }
+  assert.equal(sostienen.size, 4, 'La fuente ha de llegar a las cuatro manos.');
+}
+
 function pinata() {
   for (const f of ['2026-10-01', '2035-10-01']) {
     const { m, paso, de } = plaza('pinata', f, 15.5);
@@ -413,7 +479,7 @@ function quiosco() {
   malla.material.dispose(); malla.geometry.dispose();
 }
 
-const pruebas = { espera, pinata, pases, playa, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
+const pruebas = { espera, pinata, pases, playa, pan, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
 for (const k of arg.length ? arg : Object.keys(pruebas)) {
   assert.ok(Object.hasOwn(pruebas, k), `No hay prueba «${k}» en ${mundo || 'el valle'}`);
   pruebas[k]();

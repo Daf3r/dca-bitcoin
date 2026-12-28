@@ -115,7 +115,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   const andaCon = (manos, mas = {}) => (t, s) => ({ ...enFila(t, s), manos, ...mas });
 
   // ── La mesa ──
-  const MESA = [-34.6, 104.4];
+  // (772) En la cena y el recalentado, el pavo deja sitio para pasar la fuente. La mesa de diario sigue al lado de la pelota.
+  const MESA = [-34.6, 104.4], NAVIDAD = MESA[1] + 1.6;
   const brinda = (desde) => (t) => {
     // Cada tanto alguien levanta la copa y los demás lo siguen.
     const [u] = ciclo(t + 6, 15), k = paso(desde, desde + 0.9, u) * (1 - paso(4.6, 5.6, u)), b = k > 0.5 ? 0.04 * Math.sin(t * 9) : 0;
@@ -125,7 +126,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const [u] = ciclo(t + fase, 6.4);
     return { manos: mano(V.chispa), brinca: u > 3.8 && u < 5.6 ? ((u - 3.8) % 0.6) / 0.6 : 0, mece: 0.6 * Math.sin(t * 2.3 + fase), cielo: 0.15, propio: true };
   };
-  const { pasaFuente, bajoElParaguas, enRonda } = juntos({ cosas, lleva, extra: (o) => G.add(o) });
+  const { pasaFuente, bajoElParaguas, enRonda } = juntos({ cosas, de, lleva, extra: (o) => G.add(o) });
   const copas = (...qs) => qs.map((q) => lleva(q, 'copa', 1, EN_MANO.copa, V.vaso));
 
   // ── La misa: frente a la iglesia abierta, con sus velas ──
@@ -162,13 +163,13 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         globero: [-39.8, 104.0, 0.85, brinda(0.7)], pescador: [-29.2, 104.7, -0.85, brinda(0.6)], musico: [-42.5, 102.4, 0.4, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],
         osezna: [-39.4, 108.2, 0.25, conChispa(0)], osezno: [-26.4, 106.6, -0.35, conChispa(2.7)],
       },
-      saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1]), f.fuente],
+      saca: () => [pieza('mesa', mesa, MESA[0], PISO, NAVIDAD), f.fuente],
       lleva: () => [...copas('abuela', 'panadera', 'cartero', 'maestra', 'globero', 'pescador'), chispa('osezna'), chispa('osezno'), ...f.manos],
       remata: f.remata,
     }),
     recalentado: (_d, f = pasaFuente('abuela', 'panadera', 'cartero')) => ({
       estan: { abuela: [-36.7, 103.0, 0.1, f.con('abuela', brinda(0.5))], panadera: [-34.6, 102.8, 0.02, f.con('panadera', brinda(0.2))], cartero: [-32.5, 102.9, -0.08, f.con('cartero', brinda(0))], pescador: [-29.2, 104.7, -0.85, brinda(0.6)] },
-      saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1]), f.fuente],
+      saca: () => [pieza('mesa', mesa, MESA[0], PISO, NAVIDAD), f.fuente],
       lleva: () => [...copas('abuela', 'panadera', 'cartero', 'pescador'), ...f.manos],
       remata: f.remata,
     }),
