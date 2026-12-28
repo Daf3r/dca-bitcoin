@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { semanaDelCirco } from '../app/static/en-el-pueblo.js';
 
 const MAPAS = ['', 'reino', 'remiendo'], H = 3600, NOMBRE = (/** @type {string} */ m) => m || 'valle', TRES = ['guia', 'camisita', 'chiquitin'];
 const ok = (/** @type {string} */ que) => console.log(`ok   ${que}`), hora = (/** @type {number} */ x) => new Date(x * 1000).toISOString().slice(11, 19);
@@ -19,13 +20,14 @@ const C = ctx.libroCielo, { build } = await import('../valle3d/mundos.mjs'), { m
 const piezas = async (mundo) => {
   process.env.MUNDO = mundo; // mundos.mjs lo lee al empezar
   const { outputFiles } = await build({
-    stdin: { contents: "export { planDelDia } from './tres-plan.js'; export { RATOS } from './tres-lugares.js'; export { R, SITIO } from './juntos-lugares.js'; export { SITIOS } from './juegos.js'; export { planDe } from './peque-dia.js'; export { juegos } from './los-juegos.js'; export { donde } from './tres-plan.js'; export { vegetacion } from './vegetacion.js'; export { L, REVISA } from './juegos.js'; export { TALA } from './tres-lugares.js'; export * from './posa.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+    stdin: { contents: "export { planDelDia } from './tres-plan.js'; export { conCirco, conPortal, PLANO, RATOS } from './tres-lugares.js'; export { R, SITIO } from './juntos-lugares.js'; export { SITIOS } from './juegos.js'; export { planDe } from './peque-dia.js'; export { juegos } from './los-juegos.js'; export { donde } from './tres-plan.js'; export { vegetacion } from './vegetacion.js'; export { L, REVISA } from './juegos.js'; export { TALA, TALA_CIRCO } from './tres-lugares.js'; export * from './posa.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
     write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error', nodePaths: [fileURLToPath(new URL('../valle3d/node_modules', import.meta.url))],
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
 };
-/** Cuatro semanas desde que Puppy va con ellos, y un día de cada diez del resto del año. */
-const dia = (/** @type {number} */ k) => new Date(Date.UTC(2026, 11, 27 + k)).toISOString().slice(0, 10), MES = Array.from({ length: 28 }, (_, k) => dia(k)), DIAS = [...MES, ...Array.from({ length: 33 }, (_, k) => dia(35 + 10 * k))];
+/** Cuatro semanas desde que Puppy va con ellos (con el portal, hasta el 6 de enero, y la semana del circo), un día de cada diez del resto del año y el diciembre que sigue, un día sí y otro no. */
+const dia = (/** @type {number} */ k) => new Date(Date.UTC(2026, 11, 27 + k)).toISOString().slice(0, 10), MES = Array.from({ length: 28 }, (_, k) => dia(k)), DIAS = [...MES, ...Array.from({ length: 33 }, (_, k) => dia(35 + 10 * k)), ...Array.from({ length: 14 }, (_, k) => dia(339 + 2 * k))];
+assert.ok(DIAS.filter(semanaDelCirco).length === 7 && DIAS.filter((f) => f.slice(5, 7) === '12').length > 14, 'faltan los días del circo o los del portal');
 
 for (const mapa of MAPAS) {
   const P = await piezas(mapa), n = NOMBRE(mapa);
@@ -39,7 +41,7 @@ for (const mapa of MAPAS) {
   // ── Por dónde pisan ── ni un árbol, ni una mata, ni una piedra. Cada planta: [x, z, lo que ocupa, a cuánto le pasan, quién].
   const { troncos, bajos } = P.vegetacion(1).userData, quitada = (/** @type {number} */ x, /** @type {number} */ z) => [...P.TALA, ...(P.FUERA ?? [])].some(([a, b, r = 0.12]) => Math.hypot(x - a, z - b) < r);
   const /** @type {any[]} */ plantas = [...troncos.map((/** @type {any} */ t) => [t[0], t[2], 0.3, 9, '']), ...bajos.filter((/** @type {any} */ b) => b[3]).map((/** @type {any} */ b) => [b[0], b[2], 0.7 * b[3], 9, ''])].filter(([x, z]) => !quitada(x, z)), vistos = new Set();
-  const pisa = (/** @type {number} */ x, /** @type {number} */ z, /** @type {string} */ q, /** @type {string} */ que) => { for (const p of plantas) { if (Math.abs(p[0] - x) > 3 || Math.abs(p[1] - z) > 3) continue; const d = Math.hypot(p[0] - x, p[1] - z) - p[2] - 0.3 * P.L[q]; if (d < p[3]) { p[3] = d; p[4] = `${q}, ${que}`; } } };
+  const pisa = (/** @type {number} */ x, /** @type {number} */ z, /** @type {string} */ q, /** @type {string} */ que) => { for (const p of plantas) { if (Math.abs(p[0] - x) > 3 || Math.abs(p[1] - z) > 3 || (P.conCirco() && P.TALA_CIRCO.some((/** @type {number[]} */ [a, b, r]) => Math.hypot(p[0] - a, p[1] - b) < r))) continue; const d = Math.hypot(p[0] - x, p[1] - z) - p[2] - 0.3 * P.L[q]; if (d < p[3]) { p[3] = d; p[4] = `${q}, ${que}`; } } };
   const nuevo = (/** @type {string} */ c) => !vistos.has(c) && vistos.add(c);
   for (const j of JUEGOS) for (const q of Object.keys(P.L)) for (let u = 0, t = P.REVISA.JUEGOS[j].T; u < t; u += 0.1) { const e = P.REVISA.JUEGOS[j].va[q].en(u); pisa(e.x, e.z, q, j); }
   let juegan = 0, visto = 0, peor = [99, ''], roce = [0, ''], anda = 0, dias = 0;
@@ -47,7 +49,11 @@ for (const mapa of MAPAS) {
     const ratos = ratosDe(C, f, {}, mapa), hoy = ratos.map(([r]) => r).filter((r) => JUEGOS.includes(r));
     assert.equal(new Set(hoy).size, hoy.length, `${n}, ${f}: repiten un juego: ${hoy}`);
     if (hoy.length) juegan++;
-    const plan = P.planDelDia(ratos, 160), k = P.planDe(plan, 0), pup = k.dias[0];
+    // Como lo pide el valle (dia-3d.js: `hermanos`): con la carpa en el prado o el portal en la plaza se camina por otro lado. (Con «Tú» en la cumbre y a medio camino.)
+    P.conCirco(semanaDelCirco(f)); P.conPortal(C.navidad(f));
+    const plan = P.planDelDia(ratos, 160), k = P.planDe(plan, 0);
+    for (const x of [k, P.planDe(P.planDelDia(ratos, 60), 0), P.planDe(plan, 9.2 * H)]) assert.ok(x.dias, `${n}, ${f}: a Puppy y al más chico les falta un camino`);
+    const pup = k.dias[0];
     for (const d of k.dias) for (const g of d) if (g.w?.falta > roce[0]) roce = [g.w.falta, `${d.q}, el ${f} a las ${hora(g.t0)}`];
     for (const v of plan.viajes) if (nuevo(`${v[3]} ${v[2]} ${JSON.stringify(v[4])}`)) for (const q of TRES) for (let s = v[0]; s < v[1]; s += 0.25) { const { d } = P.donde(plan, q, s); if (d?.x !== undefined && !(d.y > 25)) pisa(d.x, d.z, q, `de ${v[3]} a ${v[2]}`); }
     for (const d of k.dias) for (const g of d) if (g.w && nuevo(`${d.q} ${g.t0 | 0} ${g.w.largo}`)) for (let s = g.t0; s < g.t1; s += 0.25) { const e = g.w.en(s); if (e) pisa(e[0], e[1], d.q, `el ${f} a las ${hora(s)}`); }
@@ -74,6 +80,15 @@ for (const mapa of MAPAS) {
   assert.ok(visto >= 0.8 && Number(peor[0]) >= 9, `${n}: a Puppy se le ve ${(visto * 100).toFixed(0)} % del día y, el que menos, ${Number(peor[0]).toFixed(1)} h (${peor[1]})`);
   ok(`${n}: de 7 a 22, a Puppy se le ve ${(visto * 100).toFixed(0)} % del tiempo; el día que menos, ${Number(peor[0]).toFixed(1)} h (${peor[1]})`);
   console.log(`     ${n}: los días de dos juegos, de 7 a 18 andan o juegan ${((anda / dias) * 100).toFixed(0)} % del tiempo`);
+  // ── Un camino sin salida ── no tumba el valle: ellos dos se quedan arriba y los tres siguen.
+  const avisa = console.warn, plan = P.planDelDia(ratosDe(C, '2027-01-19', {}, mapa), 160);
+  let dijo = '';
+  console.warn = (e) => { dijo = String(e); };
+  P.PLANO.CAMINOS.splice(0);
+  const solo = P.planDe(plan, 0);
+  console.warn = avisa;
+  assert.ok(/No hay camino/.test(dijo) && !solo.dias && solo.l.length > 2, `${n}: sin camino, ${dijo || 'no se quejó'}`);
+  ok(`${n}: si les falta un camino, se quedan los dos en su tablado y los tres siguen en lo suyo`);
   // ── Va aparte ── lo de los juegos no llega con la portada.
   const lee = (/** @type {string} */ x) => readFileSync(new URL(`../app/static/${x}${mapa && `-${mapa}`}.js`, import.meta.url), 'utf8'), suyo = lee('valle-3d-los-juegos');
   assert.ok(suyo.length < 40_000 && suyo.includes('#fff1dc') && !lee('valle-3d-peluche').includes("name='juegos'"), `${n}: los juegos pesan ${suyo.length} bytes`);

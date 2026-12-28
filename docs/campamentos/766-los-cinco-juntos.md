@@ -18,6 +18,8 @@ Los tres mayores van igual que antes. **Puppy y el más chico los siguen** (`jun
 ## Los juegos
 De 9:18 a 10:06 y de 14:24 a 15:12, los días corrientes (`hermanos-3d.js: RATOS`, `juegan`). Cuál toca lo dice la fecha, y ninguno se repite el mismo día. En la semana del circo el prado es del circo, y si llueve no juegan.
 
+En el valle, del 8 al 14 de enero, la carpa está encima de uno de los cruces por donde se va a la laguna (`milpa`). Esa semana los cinco van a la pesca, y vuelven, por delante de la pista (`tres-lugares.js: CON_CIRCO`), y las matas de ahí se quitan esos días (`TALA_CIRCO`). Si a Puppy y al más chico les falta un camino, ese día se quedan arriba, en su tablado, y el valle sigue (`peque-dia.js: planDe`).
+
 | Juego | Cómo va | Dura |
 |---|---|---|
 | **La lleva** | Uno cuenta con los ojos tapados, corre y alcanza al de adelante; ahora la lleva ese. En cada vuelta le toca una vez a cada uno | 74 s, y otra vez |
@@ -38,7 +40,7 @@ Todo se cuenta en `juegos.js`, sin dibujar nada: dónde está cada quien en cada
 Los juegos y el día de los dos van en `valle-3d-los-juegos*.js`: 24 KB por mapa sin comprimir, 11 comprimidos, que se piden después de abrir. Si no bajan, los tres hermanos hacen lo de siempre y Puppy corre con los oseznos. `con-ellos.js` es el único puente entre ese archivo y lo común.
 
 ## Lo que se midió
-- **`tests/los_cinco_juntos.mjs`**, nueva, sin dibujar, en 61 días y los tres mapas: que lleguen andando a donde empieza cada juego, que ninguno se repita en el día, que de camino nadie se tope con nadie, que ni caminando ni jugando atraviesen una planta y cuánto se ve a Puppy.
+- **`tests/los_cinco_juntos.mjs`**, nueva, sin dibujar, en 75 días (con el circo y el portal en sus fechas) y los tres mapas: que lleguen andando a donde empieza cada juego, que ninguno se repita en el día, que de camino nadie se tope con nadie, que ni caminando ni jugando atraviesen una planta y cuánto se ve a Puppy.
 
 | De 7:00 a 22:00 | Valle | Reino | Remendado |
 |---|---|---|---|
