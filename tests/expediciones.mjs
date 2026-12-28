@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 /** Las de navegador y sus segundos, medidos en GitHub el 27 dic 2026: lo de en medio de seis corridas (en las más desiguales, como valle_ambiental, casi lo más). Una nueva se apunta con los que tarde; van en fila, sin compañía. */
 const NAVEGADOR = {
-  cartas_en_la_plaza: 55, caras_orilla: 35,
+  postales_del_prado: 12, cartas_en_la_plaza: 55, caras_orilla: 35,
   viaje_plaza: 44, talleres_valle: 65, paisaje_historia: 36, interiores_libro: 80,
   hoja_segura: 90, portada_segura: 60, lectura_segura: 60,
   cuentas_al_guardar: 19, cambios_entre_sesiones: 16, sesion_de_paso: 17, copia_en_pantalla: 14,

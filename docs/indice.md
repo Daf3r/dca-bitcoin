@@ -343,5 +343,10 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [779 · Teatro del mes](campamentos/779-teatro-del-mes.md) presenta las doce funciones, los ensayos y las reposiciones.
 - [780 · De dos en dos](campamentos/780-de-dos-en-dos.md) reúne dos palmadas, una flor, la pelota y el abrazo.
 - [781 · El apoyo de los pies](campamentos/781-el-apoyo-de-los-pies.md) comprueba los pasos sobre la losa con botas y sin ellas.
+- [782 · La cima y la orilla](campamentos/782-la-cima-y-la-orilla.md) aparta el letrero de la cima y los carteles de los personajes del lago.
+- [783 · Del telar a la milpa](campamentos/783-del-telar-a-la-milpa.md) separa las raíces, las ramas y los cables de los caminos.
+- [784 · Una carta a las once](campamentos/784-una-carta-a-las-once.md) sigue a la familia desde las cinco de la mañana hasta la hora del cuento.
+- [785 · La abeja y los Reyes](campamentos/785-la-abeja-y-los-reyes.md) revisa el vuelo de la abeja en el cuaderno y al perro en las postales.
+- [786 · Espacio para Anotar](campamentos/786-espacio-para-anotar.md) separa las zonas de toque de la tabla, el agua y el botón en 320 píxeles.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).
