@@ -26,5 +26,5 @@ Es el más pequeño: 0.585 del guía, casi del tamaño de Puppy. Tiene orejas de
 
 ## Lo dibujado y las fotos
 - En el respaldo en SVG (`arte-cumbre.js`), la misma ropa con lo mínimo. El más chico no se dibuja: nada nuevo va en SVG.
-- Las fotos y los retratos donde salían con la ropa de antes se rehicieron en los tres mapas. `todas.py` tiene una opción nueva, `--unas`, que revela solo los PNG que haya en la carpeta y deja las demás fotos como están: `MUNDO= python3 todas.py <carpeta> --unas`.
+- Las fotos y los retratos donde salían con la ropa de antes se rehicieron en los tres mapas. Quedaron más de cien sin rehacer, y se terminaron en el [768](768-puppy-a-la-vista-todo-el-dia.md). `todas.py` tiene una opción nueva, `--unas`, que revela solo los PNG que haya en la carpeta y deja las demás fotos como están: `MUNDO= python3 todas.py <carpeta> --unas`.
 - En la foto de espera de la portada se movió el momento, porque el cartero le tapaba la cara a un osezno.

@@ -105,12 +105,9 @@ export function visitas(osos, lleva) {
       if (e === encuadre) return;
       encuadre = e; lugar = CLAROS[e];
       const [x, z, k] = lugar;
-      // El palo seco no está en el mismo lado en los dos encuadres.
-      const de = alto ? 'alto' : 'ancho';
-      if (!claros.has(de)) { const c = claro(de); c.layers.set(1); G.add(c); claros.set(de, c); }
-      for (const [c, s] of claros) s.visible = c === de;
-      claros.get(de).position.set(x, altura(x, z), z);
-      claros.get(de).scale.setScalar(k);
+      // El palo seco no está en el mismo sitio en los tres encuadres.
+      if (!claros.has(e)) { const c = claro(e); c.layers.set(1); G.add(c); c.position.set(x, altura(x, z), z); c.scale.setScalar(k); claros.set(e, c); }
+      for (const [c, s] of claros) s.visible = c === e;
       if (!prados.has(e)) { const p = prado(e); p.layers.set(1); p.castShadow = !AHORRA; G.add(p); prados.set(e, p); }
       for (const [c, p] of prados) p.visible = c === e;
       visita.ponLugar(e, lugar, ahora);

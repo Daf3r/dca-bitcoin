@@ -59,7 +59,7 @@ for escena in json.load(open(os.path.join(AQUI, 'vivas.json'))):
         for k, h in enumerate(hojas):
             tira.paste(h.resize((an, al), Image.LANCZOS), (an * k, 0))
         ruta = os.path.join(APP, f'viva-{nombre}.webp')
-        tira.save(ruta, quality=60, method=6, alpha_quality=70)
+        tira.save(ruta, quality=42 if nombre == 'cumbre-3' else 60, method=6, alpha_quality=70)  # (768) la más grande: con el overol, un poco más comprimida
         w, h = quieta.size
         dice = [round(v * 100, 2) for v in ((x0 - qx) / w, (y0 - qy) / h, (x1 - x0) / w, (y1 - y0) / h)]
         if 'caja' in op:
