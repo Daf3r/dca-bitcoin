@@ -436,7 +436,7 @@ export async function montar(lienzo, op) {
   if (pel) llegan(pel.visten);
   /** (733) A qué horas anda suelto por la plaza: antes de cocinar se va a poner el uniforme. */
   const juegan = (h = dia.hora ?? 12) => h >= 7 && h < 17.5;
-  const cenan = (d = dia) => d.hermanos?.ratos?.some(([r, a, b]) => r === 'cenan' && (d.hora ?? 12) > a - 0.17 && (d.hora ?? 12) < b + 0.05), con = { cena: () => cenan(), compania: () => Boolean(dia.hermanos) }, conCena = (tarde) => { for (const q in con) if (!her.visitas[q] && con[q]()) { her.suma(pel[q]({ tarde }), q); her.visitas[q].abriga?.(Boolean(dia.navidad)); sinEspejo(her.grupo); } };
+  const cenan = (d = dia) => d.hermanos?.ratos?.some(([r, a, b]) => r === 'cenan' && (d.hora ?? 12) > a - 0.17 && (d.hora ?? 12) < b + 0.05), con = { compania: () => Boolean(dia.hermanos), cena: () => cenan() }, conCena = (tarde) => { for (const q in con) if (!her.visitas[q] && con[q]()) { her.suma(pel[q]({ tarde }), q); her.visitas[q].abriga?.(Boolean(dia.navidad)); sinEspejo(her.grupo); } };
   /** (761) Con los tres hermanos anda también el más chico, a cualquier hora. */
   const leToca = (d) => Boolean(d.hermanos) || d.turno === 'cocina' || (juegan(d.hora) && CORREN.has(loSuyo(d)));
   // Si al abrir ya le toca, se pide mientras se arma el valle: llega antes de que se enseñe, y ya está en lo suyo. Si tarda, viene caminando.
@@ -836,7 +836,7 @@ export async function montar(lienzo, op) {
     compra: {}, // (681) hasta «Tú», al entrar una compra: su toma la da tele.js
     // (532) La noche de las Gemínidas los tres están en el prado: se mira por encima de ellos, hacia el cielo.
     get cumbre() {
-      if (!cieloAbierto.abajo) return deCena() ?? CUMBRE ?? { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 };
+      if (!cieloAbierto.abajo) return deCena() ?? CUMBRE ?? { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2.7, 8], fov: 30 };
       const [x, z, , g] = cieloAbierto.sitio(as < 1.07), en = (a, b) => [x + a * Math.cos(g) + b * Math.sin(g), z + b * Math.cos(g) - a * Math.sin(g)], [px, pz] = en(-1.2, 16.5), [ox, oz] = en(0.4, -14);
       return { p: [px, altura(x, z) + 3.1, pz], o: [ox, altura(x, z) + 5.6, oz], fov: 38 };
     },

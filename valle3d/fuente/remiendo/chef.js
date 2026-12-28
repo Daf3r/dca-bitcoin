@@ -31,7 +31,7 @@ export const sopa = (m, r) => {
 };
 export const cuchara = deMetal('#c9d0dc');
 /** La charola, un botón grande, con sus galletas. */
-export const SITIOS = { camisita: [-15.2, 2, 1.2, 5.8], guia: [-6.4, 2, -7.4, 6.6], chiquitin: [6.4, 2, -7.6, 5.6], peluche: [15.4, 2, 1.4, 5.2] };
+export const SITIOS = { camisita: [-16, 2, -2.4, 5.5], guia: [-5.8, 2, -8.2, 6.3], chiquitin: [6.2, 2, -8, 5.5], peluche: [15.6, 2, 0.6, 5.1], peque: [-12.6, 2, 7, 4.5] };
 export function charola(m) {
   const r = 24;
   // Un botón grande por charola.

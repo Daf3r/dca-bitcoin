@@ -2,7 +2,7 @@
 // mallas, sus gorros y lo que llevan, a la hora que se pida y desde las cámaras de la app: la portada, la plaza o la cumbre, y la que sigue a los hermanos, a 1920 y a 390.
 //   node caras-tres.mjs --hora 12:20:30 --hasta 13:22 --cada 13            todo el almuerzo, cada 13 segundos
 //   node caras-tres.mjs --hora 19:05 --hasta 19:20 --cada 7 --en cumbre
-//   … --tope 0.2      cuánta cara tapada es demasiado (0.2)     --dia 2027-01-13     --todo   dice también lo que no llega al tope      --solo peque,peluche   solo esas caras      --donde   dónde está parado cada quien     --meta principal   la fiesta de una meta, desde esa hora
+//   … --tope 0.2      cuánta cara tapada es demasiado (0.2)     --dia 2027-01-13     --todo   dice también lo que no llega al tope      --solo peque,peluche   solo esas caras      --donde   dónde está parado cada quien, su cara y desde dónde se mira     --meta principal   la fiesta de una meta, desde esa hora
 // Dice de cada cara la mayor parte que se le tapa, cuánto del rato pasa del tope, y quién. Quien da la espalda no cuenta. Sale con error si a alguien se le tapa más del tope en más de la vigésima parte del rato.
 // Con `MUNDO=reino`, en el reino. Necesita Playwright (o PLAYWRIGHT). La usa tests/los_cinco_se_ven.mjs.
 import { readFile } from 'node:fs/promises';
@@ -60,7 +60,7 @@ window.mira = (cada) => {
     }
   }
   a.e.overrideMaterial = null; a.e.background = fondo; a.e.fog = niebla; r.setRenderTarget(antes); r.setClearColor(color, alfa);
-  return { sale, s, donde: osos.map((x) => [x.quien, ...x.pie]) };
+  return { sale, s, donde: osos.map((x) => [x.quien, ...x.pie]), ojos: [...sitios].map(([c, [k]]) => k + ': ' + c), caras: osos.map((x) => [x.quien, ...x.centro.toArray()]) };
 };
 window.listo = true;`;
 // El valle no enseña sus vistas ni a los hermanos: se le piden aquí, al empaquetarlo, sin tocar su código.
@@ -82,6 +82,7 @@ try {
   for (let u = DE; u <= HASTA; u += Number(o.cada)) {
     const m = await p.evaluate((n) => window.mira(n), Number(o.cada));
     veces++;
+    if (o.donde && veces === 1) console.log((m.ojos ?? []).join(' · '), '\n   caras', (m.caras ?? []).map(([q, ...x]) => `${q} ${x.map((n) => n.toFixed(2))}`).join(' · '));
     if (o.donde) console.log(new Date(m.s * 1000).toISOString().slice(11, 19), (m.donde ?? []).map(([q, x, y, z]) => `${q} ${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)}`).join(' · '));
     for (const [k, quien, cuanto, de] of m.sale) {
       const c = `${k}|${quien}`, x = l.get(c) ?? { k, quien, n: 0, pasa: 0, peor: 0, cuando: 0, de: {} };

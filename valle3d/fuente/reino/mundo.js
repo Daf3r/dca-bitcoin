@@ -32,7 +32,7 @@ export const FAROLITO = 1.12, PATAS_CUELGAN = true;
 /** (669) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 372 m, contra 178 del valle. */
 export const BAJADA = 2.1;
 /** Los tres están en su balcón, abajo de la capital: se miran desde su lado, con la bandera detrás. */
-export const CUMBRE = { p: [82, 45, 44], o: [44.2, 47, -2.6], fov: 30 };
+export const CUMBRE = { p: [82, 45, 44], o: [44.2, 44.4, -2.6], fov: 31 };
 /** Por la izquierda no lo tapan los torreones ni las torres; solo desaparece, un paso, al cruzar cada puerta. */
 export const GIRO = (L) => [[0, -0.12], [60, -0.16], [112, -0.24], [160, -0.4], [235, -0.4], [290, -0.24], [L, -0.2]], PRISA = 1.5;
 /** El gato: el andén del teleférico está más abajo, y su primera puerta es la de la casa de guardia. */

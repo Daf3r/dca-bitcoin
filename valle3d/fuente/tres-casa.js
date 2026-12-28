@@ -11,7 +11,7 @@ export function casa(m, v) {
   en(PUESTOS.alero, () => alero(m));
   nieveDeEscalera(m, ESCALERA);
   en(PUESTOS.trampilla, () => trampilla(m));
-  en(PUESTOS.manta, () => manta(m));
+  en(PUESTOS.manta, () => manta(m, TABLADO, TABLADO.z - PUESTOS.manta[2]));
   en(PUESTOS.almohada, () => almohada(m));
   en([TABLADO.x, PUESTOS.manta[1] + 0.01 - TABLADO.baja, TABLADO.z, 0], () => tablado(m, TABLADO));
   en(PUESTOS.tablita, () => tablita(m));

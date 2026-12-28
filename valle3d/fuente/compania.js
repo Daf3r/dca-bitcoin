@@ -4,10 +4,11 @@ import * as T from 'three';
 import { charola } from './chef.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
-import { abierta, AFUERA, donde, planDe, RITMO as RITMO_PEQUE, TALLA } from './peque-dia.js';
+import { abierta, AFUERA, donde, EN_LA_CENA, planDe, RITMO as RITMO_PEQUE, TALLA, visitas } from './peque-dia.js';
 import { A_LA_BOCA, enElPlato, leSirven, PLATOS, puppy, RITMO, TIRO } from './peluche-almuerzo.js';
 import { MIDE } from './peluche-lugares.js';
 import { capas, entre, hecho } from './peluche-manos.js';
+import { abreDeNoche, conCampo, deNoche } from './peluche-noche.js';
 import { bocado, dentroDe, HOLA, MESA, MUERDE, RATOS } from './tres-lugares.js';
 import { pupusa } from './tres-utiles.js';
 import { mezcla, paso, tope } from './util.js';
@@ -29,11 +30,12 @@ export function compania({ tarde = false } = {}) {
   G.name = 'compania';
   const uno = (quien, cuerpo, alto, fase) => { const s = oso(cuerpo, { alto, fase }); s.obj.visible = false; G.add(s.obj); return Object.assign(s, { quien, nombre: NOMBRE[quien], toque: -9, mirado: -9, suave: {} }); };
   const p1 = uno('peluche', 'peluche', MIDE.abajo, 2.2), k1 = uno('peque', 'pequePie', TALLA.arriba, 4.3), todos = [p1, k1];
-  for (const q of ['chef-mandil', 'chef-gorro']) p1.viste(q);
+  const uniforme = ['chef-mandil', 'chef-gorro'].map((q) => p1.viste(q));
+  EN_LA_CENA.oso = k1;
   const bandeja = hecho(charola), una = () => { const o = hecho(pupusa); o.visible = false; G.add(o); return o; }, reparte = Object.fromEntries(Object.keys(PLATOS).map((q) => [q, una()])), muerden = { peque: una(), peluche: una(), guia: una() };
   G.add(bandeja, S);
   bandeja.visible = false;
-  let desde = tarde ? null : 0, plan1 = null, abrigo = null;
+  let desde = tarde ? null : 0, plan1 = null, plan0 = null, abrigo = null, ahora = 0;
 
   /** Entre las dos patitas de `s`, o en una sola (`i`). */
   const palma = (s, i, toma) => { const k = `${s.quien} ${i} ${toma === MUERDE ? 1 : 0}`; if (!palmas.has(k)) palmas.set(k, s.da(i, new T.Object3D(), toma)); return palmas.get(k); };
@@ -76,10 +78,14 @@ export function compania({ tarde = false } = {}) {
   /** La pupusa del guía: con la otra patita, en el rato en que no le están dando pan. */
   const mordida = (c, dura) => { const [cada, sale] = COMEN.guia, n = floor((c + sale) / cada), c0 = n * cada - sale; return c0 < 0 || c0 + 12 > dura || !plan1.L.some((v) => v.sirve.guia + TIRO.cae < c0) ? null : bocado(c - c0, cada, cada - 1); };
 
+  conCampo(() => (desde === null || !plan0 ? null : [ahora, desde, plan0]));
+
   return {
     grupo: G, todos,
+    /** A qué segundos del día sube el más chico con los de arriba. Lo usan las pruebas. */
+    get visitas() { return plan0 ? visitas(plan0) : []; },
     /** Cuánto abre cada puerta, de 0 a 1. */
-    abre: (plan, s, cual) => (cual === 'trampilla' ? abierta(plan1 = planDe(plan, desde ??= max(1, s)), s) : 0),
+    abre: (plan, s, cual) => (cual === 'trampilla' ? max(abierta(plan1 = planDe(plan, desde ??= max(1, s)), s), abreDeNoche(s, desde)) : 0),
     /** El gorro y la bufanda de Navidad del más chico. Devuelve si hay algo nuevo que vestir. */
     abriga(si) {
       if (!si && !abrigo) return false;
@@ -92,8 +98,10 @@ export function compania({ tarde = false } = {}) {
       G.visible = Boolean(plan);
       if (!plan) return;
       plan1 = planDe(plan, desde ??= max(1, seg));
-      const r = plan1.comen, c = r ? seg - r.c0 : -1e6, L = plan1.L, k = donde(plan1, plan, seg, dentroDe), y = L.length ? puppy(L, c, dentroDe) : null, de = Object.fromEntries(tres.map((o) => [o.quien, o]));
-      for (const [i, s, x] of [[0, p1, y], [1, k1, k]]) if (!x) { s.obj.visible = s.antes = false; S.setMatrixAt(i, NADA); }
+      ahora = seg; plan0 = plan;
+      const r = plan1.comen, c = r ? seg - r.c0 : -1e6, L = plan1.L, k = donde(plan1, plan, seg, dentroDe), y = L.length ? puppy(L, c, dentroDe) : null, de = Object.fromEntries(tres.map((o) => [o.quien, o])), n = y ? null : deNoche(plan, seg, desde);
+      for (const o of uniforme) o.visible = !n; // de noche ya se lo quitó
+      for (const [i, s, x] of [[0, p1, y ?? n], [1, k1, k]]) if (!x) { s.obj.visible = s.antes = false; S.setMatrixAt(i, NADA); }
       // Puppy, con su charola: la lleva por las dos orillas, la patita del lado de la mesa va echando las pupusas, y ya sentado la deja en la mesa.
       bandeja.visible = Boolean(y);
       if (y) {
@@ -121,21 +129,22 @@ export function compania({ tarde = false } = {}) {
         const c1 = y.comen;
         if (c1 && m >= 1) come(muerden.peluche, p1, bocado(c1.u, c1.dura, RITMO), bandeja.localToWorld(B.set(0, 5.4, 6.4)), (v) => entreLasDos(p1, v), 0.62); else muerden.peluche.visible = false;
       } else muerden.peluche.visible = false;
+      if (n) vive(p1, n, t, op);
       // Las que ya están servidas, hasta que cada quien se la come.
       for (const q in reparte) if (!y || c - y.v.sirve[q] >= TIRO.cae) { const n = enElPlato(L, q, c, COMEN[q]); reparte[q].visible = n > 0; if (n) { reparte[q].position.set(...PLATOS[q]); reparte[q].rotation.set(0, 0, 0); reparte[q].scale.setScalar(0.8 * n); } }
       const g = L.length && c > 0 && c < r.dura ? mordida(c, r.dura) : null;
       if (g && de.guia) { de.guia.obj.updateMatrixWorld(true); come(muerden.guia, de.guia, g, B.set(...PLATOS.guia), (v) => palma(de.guia, 0, MUERDE).getWorldPosition(v)); } else muerden.guia.visible = false;
       // El más chico.
       if (k) {
-        vive(k1, k, t, { ...op, ocupado: k.H.manos.some((m) => m?.capas?.some(([a, n]) => a === A_LA_BOCA && n > 0.05)) });
+        vive(k1, k, t, { ...op, ocupado: k.carga || k.H.manos.some((m) => m?.capas?.some(([a, n]) => a === A_LA_BOCA && n > 0.05)) });
         k1.obj.updateMatrixWorld(true);
         const x = k.come;
-        if (x) come(muerden.peque, k1, bocado(x.c, x.dura, x.n), k.casa ? B.set(k.p[0] + 1.35, k.piso + 0.12, k.p[2] - 0.2) : B.set(...PLATOS.peque), (v) => entreLasDos(k1, v), k.casa ? 1.5 : 0.8); else muerden.peque.visible = false;
+        if (x) come(muerden.peque, k1, bocado(x.c, x.dura, x.n), B.set(...PLATOS.peque), (v) => entreLasDos(k1, v)); else muerden.peque.visible = false;
       } else muerden.peque.visible = false;
       S.instanceMatrix.needsUpdate = true;
     },
     /** Para las pruebas y la cámara: dónde está cada uno. */
-    get sitios() { return Object.fromEntries(todos.filter((s) => s.obj.visible).map((s) => [s.quien, { p: s.obj.position.toArray(), alto: s.alto, dentro: false, rato: s === p1 ? 'comen' : 'peque' }])); },
+    get sitios() { return Object.fromEntries(todos.filter((s) => s.obj.visible).map((s) => [s.quien, { p: s.obj.position.toArray(), alto: s.alto, dentro: false, rato: s === p1 && uniforme[0].visible ? 'comen' : 'peque' }])); },
     /** Para movimiento.mjs. */
     revisa: () => (bandeja.visible ? [{ que: 'la charola del almuerzo', p: bandeja.position }] : []),
   };

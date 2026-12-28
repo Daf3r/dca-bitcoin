@@ -31,7 +31,7 @@ const LARGO = 19, BOCA = [0, 10, 27], DIR = { cae: [0.8, 0.42, -0.42], sopa: [0.
 export const CUCHARA = 2.4;
 for (const k in DIR) { const n = hypot(...DIR[k]); DIR[k] = DIR[k].map((v) => v / n); }
 /** Lo que le sale de más el hocico, que es de cachorrito: la cuchara y la patita le quedan más adelante que a un oso. */
-export const TROMPA = 8;
+export const TROMPA = { peluche: 8, peque: 9 };
 /** Las posturas de la patita de la cuchara, para quien mide `L` con un tazón de `r0` metros de radio. `sale`, su hocico. */
 export function conCuchara(r0, L, sale = 0) {
   const r = (r0 / L) * 100, l = CUCHARA * r * 0.95, de = ([x, y, z], d) => [x + d[0] * l, y + d[1] * l, z + d[2] * l], P = [-0.4, -0.25, 0.9], Z = [-0.45, -0.85, 0];
@@ -88,12 +88,14 @@ export function vajilla(G, ORDEN) {
       P0.copy(o.p).add(gir([-0.1 * o.r, 0.45 * o.r, 0], P1)); gir(DIR.cae, D0);
       o.lleva = e?.toma > 0.99 ? palma(o1, 1) : null;
       if (e?.toma > 0) {
-        const a = o1.huesos[2].localToWorld(B.set(...BOCA).setZ(BOCA[2] + (o1.quien === 'peluche' ? TROMPA : 0)));
+        const a = o1.huesos[2].localToWorld(B.set(...BOCA).setZ(BOCA[2] + (TROMPA[o1.quien] ?? 0)));
         P1.copy(o.p); P1.y += alto - 0.05 * o.r;
         if (e.w >= 0) { const g = e.w * 5, m = 0.3 * o.r * (1 - paso(0.4, 0.8, e.w)) * paso(0, 0.2, e.w); P1.x += m * sin(g); P1.z += m * cos(g); }
         P1.lerp(a, e.e); P1.y += 0.1 * o.r * sin(PI * e.e);
         P0.lerp(P1, e.toma);
-        D1.setFromMatrixPosition(palma(o1, 1).matrixWorld).sub(P0).normalize();
+        // Si la patita se queda un poco más lejos que el mango, la cuchara se va con ella.
+        D1.setFromMatrixPosition(palma(o1, 1).matrixWorld).sub(P0); const sobra = D1.length() - 1.33 * CUCHARA * o.r; D1.normalize();
+        if (sobra > 0) P0.addScaledVector(D1, sobra * e.toma);
         D0.lerp(D1, e.toma).normalize();
       }
       ponCuchara(o.cuchara, P0, D0, o.r);

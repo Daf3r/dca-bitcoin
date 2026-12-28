@@ -269,7 +269,10 @@ window.donde = (k) => v.donde(k);
 window.listo = true;`;
 const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(aqui, 'fuente') }, write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'warning' });
 const HORAS = { amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde', noche: 'noche' }, { SOLO = '' } = process.env;
-const tomas = JSON.parse(await readFile(lista, 'utf8')).map(alModo).flatMap((t) => (t.cada ? [{}, ...(t.cada.navidad ? [{ navidad: true }] : [])].flatMap((d) => (t.cada.horas ?? Object.keys(HORAS)).map((h) => ({ ...t, nombre: `${t.nombre}-${h}${d.navidad ? '-navidad' : ''}`, dia: { ...t.dia, ...d }, foto: { ...t.foto, horas: [HORAS[h]] } }))) : [t])).filter((t) => t.nombre.match(SOLO));
+/** (764) Donde salen los tres en su manta sale también el más chico, y desde que cae la noche, Puppy. Con `hermanos: null` en su `dia`, los tres solos. */
+const A_LAS = { dia: 11.7586, tarde: 17.9494, noche: 20.013, amanecer: 7.2 };
+const arribaTodos = (t) => { const { sin = [], vacio } = t.foto.reparto ?? {}; return 'hermanos' in (t.dia ?? {}) || vacio || sin === 'todos' || sin.includes('guia') ? t : { ...t, dia: { hora: A_LAS[t.foto.horas?.[0]] ?? 12, ...t.dia, hermanos: { f: '2026-11-18', ratos: [['descansan', 0, 24]] } } }; };
+const tomas = JSON.parse(await readFile(lista, 'utf8')).map(alModo).flatMap((t) => (t.cada ? [{}, ...(t.cada.navidad ? [{ navidad: true }] : [])].flatMap((d) => (t.cada.horas ?? Object.keys(HORAS)).map((h) => ({ ...t, nombre: `${t.nombre}-${h}${d.navidad ? '-navidad' : ''}`, dia: { ...t.dia, ...d }, foto: { ...t.foto, horas: [HORAS[h]] } }))) : [t])).filter((t) => t.nombre.match(SOLO)).map(arribaTodos);
 await mkdir(carpeta, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {

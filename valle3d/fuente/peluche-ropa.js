@@ -153,6 +153,15 @@ export function vistenPeluche({ base, ovalo, trazo, PATA_I, PATA_D, PIE_I, PIE_D
 
 
 const BLANCO = '#fffdf8', CREMA = '#ece6da';
+/** La copa de un gorro: el perfil, sus tablas y hacia dónde se cae. */
+export const copa = (m, perfil, { N = 14, hondo = 0.075, color, cae = () => [0, 0, 0], cortes = 84 }) => {
+  let g = new T.LatheGeometry(perfil.map(([x, y]) => new T.Vector2(x, y)), cortes);
+  const p = g.attributes.position, [, y0] = perfil[0], y1 = perfil.at(-1)[1];
+  for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], r = Math.hypot(x, z), a = Math.atan2(x, z), k = 1 + hondo * (abs(sin((a * N) / 2)) - 0.6) * paso(y0, y0 + 5, y) * paso(4, 15, r), [dx, dy, dz] = cae((y - y0) / (y1 - y0), x, z); p.setXYZ(i, x * k + dx, y + 0.8 * sin(a * 2 + 0.6) * paso(y0 + 12, y1, y) + dy, z * k * 0.96 + dz); }
+  g.computeVertexNormals();
+  if (color) { const n = perfil.length; g = g.toNonIndexed(); const por = 6 * (n - 1); m.pon(g, (_x, _y, _z, i) => color(Math.floor(i / por) / cortes, Math.floor((i % por) / 6) / (n - 1))); return; }
+  m.pon(g, (x, y, z) => (abs(sin((Math.atan2(x, z) * N) / 2)) < 0.16 && y < y1 - 3 ? CREMA : BLANCO));
+};
 /** Su uniforme, el de este mapa (chef.js): el gorro y el mandil. El mandil es de cintura: el bordado se queda a la vista. */
 export function prendasPeluche({ sabana, CUERPO, CABEZA }) {
   const mandil = (m, baja) => {
@@ -183,15 +192,6 @@ export function prendasPeluche({ sabana, CUERPO, CABEZA }) {
       m.pon(sabana(6, 6, (u, v) => q(1 - u, mezcla(9.4, alto + 1.4, v))), TRAJE.limpion[0]).pon(sabana(6, 6, (u, v) => q(u, mezcla(9.4, alto + 1.4, v)).map((c, i) => (i === 1 ? c : c * 0.975))), TRAJE.limpion[1]);
       m.sin(() => { for (const y of [11.6, 13.4]) m.tubo([0, 0.33, 0.66, 1].map((u) => q(u, y).map((c, i) => (i === 1 ? c : c * 1.008))), 0.42, TRAJE.limpion[2], { n: 5, tramos: 6 }); });
     });
-  };
-  /** La copa de un gorro: el perfil, sus tablas y hacia dónde se cae. */
-  const copa = (m, perfil, { N = 14, hondo = 0.075, color, cae = () => [0, 0, 0], cortes = 84 }) => {
-    let g = new T.LatheGeometry(perfil.map(([x, y]) => new T.Vector2(x, y)), cortes);
-    const p = g.attributes.position, [, y0] = perfil[0], y1 = perfil.at(-1)[1];
-    for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], r = Math.hypot(x, z), a = Math.atan2(x, z), k = 1 + hondo * (abs(sin((a * N) / 2)) - 0.6) * paso(y0, y0 + 5, y) * paso(4, 15, r), [dx, dy, dz] = cae((y - y0) / (y1 - y0), x, z); p.setXYZ(i, x * k + dx, y + 0.8 * sin(a * 2 + 0.6) * paso(y0 + 12, y1, y) + dy, z * k * 0.96 + dz); }
-    g.computeVertexNormals();
-    if (color) { const n = perfil.length; g = g.toNonIndexed(); const por = 6 * (n - 1); m.pon(g, (_x, _y, _z, i) => color(Math.floor(i / por) / cortes, Math.floor((i % por) / 6) / (n - 1))); return; }
-    m.pon(g, (x, y, z) => (abs(sin((Math.atan2(x, z) * N) / 2)) < 0.16 && y < y1 - 3 ? CREMA : BLANCO));
   };
   const puesto = (m, baja, f) => { m.hueso = CABEZA; m.en({ y: 88.5 + baja, z: -1.5, rx: -0.09, rz: 0.05 }, f); };
   return { 'chef-gorro': (m, baja) => puesto(m, baja, () => gorro(m, copa)), 'chef-mandil': mandil };

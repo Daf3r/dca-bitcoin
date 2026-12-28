@@ -30,7 +30,7 @@ export const sopa = (m, r) => { m.sin(() => { m.cil(r * 0.9, r * 0.9, r * 0.03, 
 /** La cuchara, de madera. */
 export const cuchara = deMadera(MAD);
 /** La charola, sin los tazones: su plato de pupusas. `SITIOS`: dónde va cada tazón en ella, [x, y, z, lo que mide], en el orden en que los va sacando. */
-export const SITIOS = { camisita: [-15.2, 1.6, 1.2, 5.8], guia: [-6.4, 1.6, -7.4, 6.6], chiquitin: [6.4, 1.6, -7.6, 5.6], peluche: [15.4, 1.6, 1.4, 5.2] };
+export const SITIOS = { camisita: [-16, 1.6, -2.4, 5.5], guia: [-5.8, 1.6, -8.2, 6.3], chiquitin: [6.2, 1.6, -8, 5.5], peluche: [15.6, 1.6, 0.6, 5.1], peque: [-12.6, 1.6, 7, 4.5] };
 export function charola(m) {
   m.torno([[0, 0], [21, 0], [23.4, 1], [24, 3.6], [22.6, 3.8], [21.6, 1.7], [0, 1.6]], MAD, { sz: 0.64, n: 40 });
   for (const l of [-1, 1]) m.tubo([[23 * l, 2.4, -5], [27 * l, 4.4, -3], [27 * l, 4.4, 3], [23 * l, 2.4, 5]], 1.15, MAD_O, { n: 7, tramos: 14 });

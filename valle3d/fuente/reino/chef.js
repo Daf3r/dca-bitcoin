@@ -28,7 +28,7 @@ export const HONDO = { alto: [0.68, 0.26], ancho: [1, 0.72] };
 export const sopa = (m, r) => { m.sin(() => { m.cil(r * 0.88, r * 0.88, r * 0.03, '#a8622c', { n: 20 }); for (const [x, z, c] of [[0.3, 0.2, '#e8603c'], [-0.35, 0.1, '#f6d36b'], [0.05, -0.4, VERDE], [-0.1, 0.45, '#e8603c']]) m.esfera(r * 0.13, c, { x: x * r, y: r * 0.03, z: z * r, sy: 0.55, n: 8 }); }); };
 export const cuchara = deMetal('#e2b64a');
 /** La charola dorada, con su pastel. */
-export const SITIOS = { camisita: [-15.2, 1.6, 1.2, 5.8], guia: [-6.4, 1.6, -7.4, 6.6], chiquitin: [6.4, 1.6, -7.6, 5.6], peluche: [15.4, 1.6, 1.4, 5.2] };
+export const SITIOS = { camisita: [-16, 1.6, -2.4, 5.5], guia: [-5.8, 1.6, -8.2, 6.3], chiquitin: [6.2, 1.6, -8, 5.5], peluche: [15.6, 1.6, 0.6, 5.1], peque: [-12.6, 1.6, 7, 4.5] };
 export function charola(m) {
   m.torno([[0, 0], [21, 0], [23.6, 1], [24.4, 3.2], [22.8, 3.4], [21.6, 1.7], [0, 1.6]], '#e2b64a', { sz: 0.64, n: 40 });
   for (const l of [-1, 1]) m.tubo([[23 * l, 2.4, -5], [27.4 * l, 5, -3], [27.4 * l, 5, 3], [23 * l, 2.4, 5]], 1.1, '#c4922c', { n: 7, tramos: 14 });

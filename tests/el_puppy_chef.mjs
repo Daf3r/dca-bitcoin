@@ -83,7 +83,7 @@ for (const [i, { tres, peluche, llegan, vida, momentos, NIDO }] of DE.entries())
   });
   assert.ok(sale && sale[1] < NIDO - 4, `${mapa}: si llega tarde, aparece a ${sale?.[1]} m (el suelo está a ${NIDO})`);
   assert.ok(salto < 0.75, `${mapa}: si llega tarde, da un salto de ${salto.toFixed(2)} m en un cuadro`);
-  assert.equal(puestos, 4, `${mapa}: cada quien tiene su tazón`);
+  assert.equal(puestos, 5, `${mapa}: cada quien tiene su tazón`);
   let queda = 0;
   corre(tarde, B - 60, B + 40, (s, x) => { if (x && s > B + 1) queda++; });
   assert.equal(queda, 0, `${mapa}: a la hora todavía está arriba`);
@@ -97,7 +97,9 @@ for (const [i, { tres, peluche, llegan, vida, momentos, NIDO }] of DE.entries())
   // (la ropa va cosida a sus huesos: lo de la cabeza es lo que se mueve entero con ella; lo que alguien le colgara iría dentro del hueso)
   const enLaCabeza = (/** @type {any} */ s) => s.huesos[CABEZA].children.filter((/** @type {any} */ o) => !o.isBone && o.visible).length
     + s.obj.children.filter((/** @type {any} */ o) => o.isGroup && o.visible && o.children[0]?.isSkinnedMesh && o.children[0].geometry.attributes.skinIndex.array.every((/** @type {number} */ x, /** @type {number} */ i) => i % 4 > 0 || x === CABEZA)).length;
-  assert.equal(enLaCabeza(media.cena.todos[0]), 1, `${mapa}: con la cena lleva otra cosa que su gorro`);
+  const sirve = arma({}); corre(sirve, A + 14, A + 15, () => {});
+  assert.equal(enLaCabeza(sirve.cena.todos[0]), 1, `${mapa}: al servir la cena lleva otra cosa que su gorro`);
+  assert.ok(enLaCabeza(media.cena.todos[0]) === 0 && media.cena.revisa().some((/** @type {any} */ o) => o.que === 'el gorro'), `${mapa}: para comer se lo quita y lo deja a su lado (764)`);
 
   // En la plaza anda sin uniforme; al cocinar, con su gorro. Y es un peluche: los oseznos crecen con los años y él no.
   const g = vida(), talla = (/** @type {string} */ q) => g.todos.find((/** @type {any} */ s) => s.quien === q)?.alto;
@@ -142,9 +144,9 @@ for (const [i, { tres, peluche, llegan, vida, momentos, NIDO }] of DE.entries())
 for (const mapa of MAPAS) {
   const lee = (/** @type {string} */ n) => readFileSync(new URL(`../app/static/${n}${mapa && `-${mapa}`}.js`, import.meta.url), 'utf8'), suyo = lee('valle-3d-peluche');
   assert.ok(!lee('valle-3d').includes('chef-mandil') && suyo.includes('chef-mandil'), `${NOMBRE(mapa)}: su uniforme va en el archivo de la portada`);
-  assert.ok(suyo.length < 72_000, `${NOMBRE(mapa)}: su archivo pesa ${suyo.length} bytes`);
+  assert.ok(suyo.length < 76_000, `${NOMBRE(mapa)}: su archivo pesa ${suyo.length} bytes`);
 }
-ok('su modelo, sus uniformes, sus cocinas y el hermano más chico van aparte, en menos de 72 KB por mapa');
+ok('su modelo, sus uniformes, sus cocinas y el hermano más chico van aparte, en menos de 76 KB por mapa');
 console.log('OK Puppy');
 
 /** Con la app de verdad y una tarjeta gráfica de mentira: el valle corre sin pintar. */
@@ -187,15 +189,15 @@ async function conLaApp() {
       const cocina = await toca(p, mapa === 'remiendo' ? 17.4 : 18.2, 'plaza'), cena = await toca(p, 18.95, 'cumbre');
       assert.ok(cocina.momento === 'cocina' && cocina.dice === 'Puppy', `${NOMBRE(mapa)}: al tocarlo en la cocina, ${JSON.stringify(cocina)}`);
       assert.ok(cena.cenan && cena.dice === 'Puppy', `${NOMBRE(mapa)}: al tocarlo en la cena, ${JSON.stringify(cena)}`);
-      // (735) La vista de la cumbre se acerca mientras cenan: los cuatro dentro del cuadro, y de un lado al otro ocupan al menos una sexta parte (en el remendado, de lejos, era menos).
-      const xs = cena.juntos.map((/** @type {number[]} */ q) => q[0] / 1280), ancho = Math.max(...xs) - Math.min(...xs);
-      assert.ok(xs.length === 4 && Math.min(...xs) > 0.05 && Math.max(...xs) < 0.95 && ancho > 1 / 6, `${NOMBRE(mapa)}: en la cena se ven ${xs.length}, a lo ancho en ${xs.map((x) => x.toFixed(2))}`);
+      // (735) La vista de la cumbre se acerca mientras cenan: los cinco dentro del cuadro, y de un lado al otro ocupan al menos una sexta parte (en el remendado, de lejos, era menos).
+      const xs = [...cena.juntos, ...(cena.chico ? [cena.chico] : [])].map((/** @type {number[]} */ q) => q[0] / 1280), ancho = Math.max(...xs) - Math.min(...xs);
+      assert.ok(xs.length === 5 && Math.min(...xs) > 0.05 && Math.max(...xs) < 0.95 && ancho > 1 / 6, `${NOMBRE(mapa)}: en la cena se ven ${xs.length}, a lo ancho en ${xs.map((x) => x.toFixed(2))}`);
       // (761) En el almuerzo están los cinco, uno a cada lado de los tres.
       const mesa = await toca(p, 12.6, 'plaza'), xm = mesa.juntos.map((/** @type {number[]} */ q) => q[0]);
       assert.ok(xm.length === 4 && mesa.chico && mesa.dice === 'Puppy' && xm[3] < Math.min(...xm.slice(0, 3)) && mesa.chico[0] > Math.max(...xm), `${NOMBRE(mapa)}: en el almuerzo, ${JSON.stringify(mesa)}`);
       assert.deepEqual(mal, [], `${NOMBRE(mapa)}: la app se queja`);
       ok(`${NOMBRE(mapa)}: a las 12:36 comen los cinco, Puppy en una cabecera y el más chico en la otra`);
-      ok(`${NOMBRE(mapa)}: su archivo se pide una vez, y al tocarlo dice «Puppy» en la cocina y en la cena, donde los cuatro ocupan el ${Math.round(ancho * 100)} % del ancho`);
+      ok(`${NOMBRE(mapa)}: su archivo se pide una vez, y al tocarlo dice «Puppy» en la cocina y en la cena, donde los cinco ocupan el ${Math.round(ancho * 100)} % del ancho`);
       await cierra();
     }
     const { p, mal, cierra, pidio } = await abre('', 18.95, { cae: true });

@@ -55,9 +55,9 @@ export function enTramo(g, t) {
     return { x: mezcla(fx, tx, k), y: NIDO + (w <= 0 ? 0 : 4 * BRINCO.sube * w * (1 - w)), z: mezcla(fz, tz, k), ry: fr, anda: 0, dist: 0, prepara: w <= 0 ? (g.vuelve ? sin(PI * tope((w + 0.45) / 0.45)) : sin((PI / 2) * tope(u / BRINCO.coge)) ** 2 * (1 - tope((w + 0.12) / 0.12) * 0.6)) : 0, vuela: tope(w / 0.35), hunde: paso(1, 1.5, w) };
   }
   const u = t - g.t0 - g.antes, D = g.P.dura, [x, z, r, d, v] = g.P.en(u), sale = g.antes ? paso(-g.antes, 0.15, u) : 1, llega = g.luego ? paso(D - 0.15, D + g.luego, u) : 0, r0 = g.P.en(0.3)[2], r1 = g.P.en(D - 0.3)[2];
-  const ry = llega > 0 ? gira(r1, g.a[2], llega) : sale < 1 ? gira(g.de[2], r0, sale) : r, cuanto = u < 0 ? abs(gira(0, r0 - g.de[2], 1)) : u > D ? abs(gira(0, g.a[2] - r1, 1)) : 0, k = u < 0 ? sale : llega;
+  const ry = llega > 0 ? gira(r1, g.a[2], llega) : sale < 1 ? gira(g.de[2], r0, sale) : r, cuanto = u < 0 ? abs(gira(0, r0 - g.de[2], 1)) : u > D ? abs(gira(0, g.a[2] - r1, 1)) : 0, k = u < 0 ? sale / paso(-g.antes, 0.15, 0) : u > D ? 1 - (1 - llega) / (1 - paso(-0.15, g.luego, 0)) : 0;
   // Se voltea dando pasitos, no como en una peana.
-  return { x, y: alturaDe(g, d, x, z, v), z, ry, anda: max(v, cuanto > 0.3 ? 0.42 * 4 * k * (1 - k) : 0), dist: d + cuanto * k * 0.55, d };
+  return { x, y: alturaDe(g, d, x, z, v), z, ry, anda: max(v, cuanto > 0.3 ? 0.42 * 4 * k * (1 - k) : 0), dist: d + cuanto * (u < 0 ? k - 1 : k) * 0.55, d };
 }
 /** A qué altura va quien camina: un filo se sube como una rampa corta, y en la cuesta no hay quiebres. `v`, a qué paso va: al pararse, el suelo exacto. */
 const CERCA = Array.from({ length: 9 }, (_, i) => { const d = (i - 4) * 0.13; return [d, Math.cos((d / 0.65) * (PI / 2)) ** 2 / 5]; });

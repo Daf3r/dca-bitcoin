@@ -2,19 +2,23 @@
 import { OLLA, SUBIDO } from './chef.js';
 import { ATAJO, DETRAS, NIDO, PUESTOS } from './tres-lugares.js';
 
-const [TX, , TZ] = PUESTOS.trampilla, [AX, , AZ] = PUESTOS.almohada, [MX, , MZ] = PUESTOS.manta, CARRO = [-31, 103.6], PISO = 0.4;
+const [TX, , TZ] = PUESTOS.trampilla, [MX, , MZ] = PUESTOS.manta, CARRO = [-31, 103.6], PISO = 0.4;
 /** Cuánto mide junto a los tres y entre los vecinos. */
 export const MIDE = { arriba: 4, abajo: 2.05 };
 export const CENA = {
   /** Se arriman para hacerle lugar: [x, z, hacia dónde mira]. */
   sitio: { guia: [MX - 1.15, MZ - 2, 0.1], camisita: [MX - 4.45, MZ - 0.1, 0.2], chiquitin: [MX + 1.75, MZ - 0.2, 0.05] },
-  /** Él, en la almohada y la cobija doblada del chiquitín: [x, y, z, hacia dónde mira]. */
-  puff: [AX + 0.2, NIDO + 1.02, AZ - 0.1, -0.12],
+  /** (764) Cuando ya bajó, el chiquitín y el guía se vuelven a abrir: lo que se corre cada uno. Así su gorro, visto desde lejos, no le tapa la cara a nadie. En el orden en que pasan los tazones. */
+  aparta: [0.95, 0.35, 0],
+  /** Y lo que se hace para atrás el chiquitín mientras Puppy le pasa por delante, [x, z]. */
+  cede: [-0.1, -0.95],
+  /** Él, de pie en la esquina de la manta, mientras reparte: [x, z, hacia dónde mira]. */
+  sirve: [MX + 4, MZ + 1.1, -0.3],
   /** Las escaleras de la trampilla, de abajo hacia arriba: [x, y, z]. De subida mira hacia el frente; de bajada, hacia adentro. */
   sube: [[TX + 0.6, NIDO - 5.4, TZ - 1], [TX + 0.6, NIDO - 1.3, TZ - 0.4], [TX + 0.6, NIDO, TZ + 1.4]],
-  baja: [[TX + 0.5, NIDO - 5.4, TZ + 0.5], [TX + 0.5, NIDO - 1.3, TZ + 0.8], [TX + 0.6, NIDO, TZ + 1.5]],
+  baja: [[TX + 0.5, NIDO - 5.4, TZ + 0.5], [TX + 0.5, NIDO - 1.3, TZ + 0.8], [TX + 0.6, NIDO, TZ + 1.4]],
   /** Por dónde pasan los tazones: del cachorrito al chiquitín, de él al guía y del guía al de la camisita. */
-  pasan: { chiquitin: [MX + 3.15, NIDO + 1.78, MZ + 0.45], guia: [MX + 0.3, NIDO + 1.28, MZ + 0.45], camisita: [MX - 2.6, NIDO + 1.33, MZ + 0.35] },
+  pasan: { chiquitin: [MX + 2.9, NIDO + 1.5, MZ + 0.85], guia: [MX + 0.3, NIDO + 1.28, MZ + 0.45], camisita: [MX - 2.6, NIDO + 1.33, MZ + 0.35] },
 };
 /** (732) La cocina en la plaza: su carrito, dónde se para él, encima de su cajón, y cuánto se corre para atender por la derecha; dónde come cada quien, [x, z, hacia dónde mira]; dónde se acercan a que les llenen el tazón, [x, z, de qué lado, a qué altura pasa: el del osezno, por encima de la olla];
  * y los que esa tarde ya andaban por ahí. */
@@ -35,6 +39,6 @@ export const COCINA = {
 /** (733) Donde juega: la vuelta de los oseznos (vida.js), [x, z, a lo ancho, a lo hondo]; la orilla donde se sienta, [x, a qué altura, z, hacia dónde mira]; desde dónde brinca, y en cuál de sus carreras se para ahí enfrente. */
 export const JUEGA = { fuente: [-45.7, 104.2, 4.7, 4.1], orilla: [-43.26, 1.37, 104.8, 1], pie: [-42.29, 105.05], toca: 1 };
 /** (735) Desde dónde se mira la cena, { p, o, fov }, si la vista de la cumbre queda lejos. */
-export const MIRA = null;
+export const MIRA = { p: [MX - 4, NIDO + 4.6, MZ + 33], o: [MX + 0.3, NIDO + 1.9, MZ], fov: 25 };
 /** De detrás de las casas a la puerta de la bodega, que da a la trampilla. */
 export const SALE = { de: DETRAS, entra: [[...ATAJO.puerta].reverse(), ATAJO.dentro], cruce: ['detras', 'bodega'], puerta: 'bodega' };
