@@ -47,17 +47,51 @@ function lejos(q, ojo) {
  */
 export function detalles(e, cam, abre) {
   /** Una por malla: `g` es la entera, `l` la de lejos y `eps` lo que se aparta esa de la entera. */
-  const sabe = new WeakMap(), guardadas = new Map(), hechas = [], cola = [], ojo = new T.Vector3(1e9), espera = new Map();
+  const sabe = new WeakMap(), guardadas = new Map(), usos = new Map(), hechas = [], cola = [], ojo = new T.Vector3(1e9), espera = new Map();
   let hilo = null, roto = !abre, id = 0, alto = 0, k = 0, fov = 0, toca = 0, solo = null, viva = true, busca = 0, ocio = 0, activa = true, suelto = 1;
 
   /** Cuánto se puede apartar una pieza ahora mismo; a los ositos se les afloja menos, que son lo que más se mira. */
   const cede = (q) => (q.oso ? (q.o.userData.holgura ?? HOLGURA_OSO) * Math.min(1.5, suelto) : HOLGURA * suelto);
-  /** `l` ya es la de lejos de `q`; y de quien tenga la misma forma, que un traje se quita y se vuelve a poner. */
-  const usa = (q, l, eps) => { q.l = l; q.eps = eps; guardadas.set(q.g, [l, eps]); ojo.x = 1e9; };
+  // Una versión lejana puede ser la de varias mallas. Antes de sustituirla
+  // devolver la original solo a quien aún la tiene puesta. Un traje nuevo o
+  // un cambio ajeno durante la espera del hilo se respeta.
+  function suelta(q) {
+    const l = q.l;
+    if (!l) return;
+    if (q.o.geometry === l) q.o.geometry = q.g;
+    q.l = null;
+    const quedan = usos.get(l) - 1;
+    if (quedan) usos.set(l, quedan);
+    else {
+      if (guardadas.get(q.g)?.[0] === l) guardadas.delete(q.g);
+      usos.delete(l);
+      l.dispose();
+    }
+  }
+  function usa(q, l, eps) {
+    if (q.l !== l) {
+      suelta(q);
+      q.l = l;
+      usos.set(l, (usos.get(l) ?? 0) + 1);
+    }
+    q.eps = eps;
+    guardadas.set(q.g, [l, eps]);
+    ojo.x = 1e9;
+  }
+  function retira(q) {
+    q.fuera = true;
+    suelta(q);
+    sabe.delete(q.o);
+    if (solo?.[0] === q) solo = null;
+    for (const [n, x] of espera) if (x === q) espera.delete(n);
+  }
+  const limpia = () => {
+    for (const l of [hechas, cola]) for (let i = l.length - 1; i >= 0; i--) if (l[i].fuera) l.splice(i, 1);
+  };
   const pon = (q, I) => {
     q.va = false;
     q.eps = q.pide;
-    if (!I) return;
+    if (!I) { suelta(q); return; }
     const l = new T.BufferGeometry();
     for (const [n, a] of Object.entries(q.g.attributes)) l.setAttribute(n, a); // los mismos datos: en la gráfica no ocupan dos veces
     // (690) También en esta lo chico va al final. Los puntos son los mismos: se mira de cuál de las dos mitades es cada triángulo.
@@ -76,6 +110,16 @@ export function detalles(e, cam, abre) {
     l.userData.entera = q.g;
     usa(q, l, q.pide);
   };
+  function sinHilo() {
+    roto = true;
+    hilo?.terminate();
+    hilo = null;
+    for (const q of espera.values()) {
+      q.va = false;
+      if (!cola.includes(q)) cola.push(q);
+    }
+    espera.clear();
+  }
   function manda(q, eps) {
     const p = pieza(q.g);
     if (!p) { q.no = true; return; }
@@ -88,23 +132,27 @@ export function detalles(e, cam, abre) {
         if (!hilo) {
           hilo = abre();
           hilo.onmessage = ({ data: [n, I] }) => { const x = espera.get(n); espera.delete(n); if (viva && x && !x.fuera) pon(x, I); };
-          hilo.onerror = () => { roto = true; hilo?.terminate(); hilo = null; for (const x of espera.values()) { x.va = false; cola.push(x); } espera.clear(); };
+          hilo.onerror = sinHilo;
         }
         espera.set(++id, q);
         hilo.postMessage([id, p, eps]);
         return;
-      } catch { roto = true; espera.clear(); }
+      } catch {
+        espera.delete(id);
+        sinHilo();
+      }
     }
     solo = [q, simplifica(p, eps)];
   }
   /** Apunta lo que haya nuevo en la escena: los trajes, las visitas y lo de temporada llegan cuando toca. */
   function apunta() {
     e.traverseVisible((o) => {
-      if (!o.isMesh || !o.geometry?.attributes || o.geometry.userData.entera) return;
-      const q = sabe.get(o);
-      if (q?.g === o.geometry) return;
-      const g = o.geometry, n = (g.index?.count ?? g.attributes.position?.count ?? 0) / 3;
-      if (q) q.fuera = true;
+      if (!o.isMesh) return;
+      const q = sabe.get(o), g = o.geometry;
+      if (q && (q.g === g || q.l === g)) return;
+      if (q) retira(q);
+      if (!g?.attributes || g.userData.entera) return;
+      const n = (g.index?.count ?? g.attributes.position?.count ?? 0) / 3;
       if (n * (o.isInstancedMesh ? o.count : 1) < 600 || o.userData.entera) return;
       g.computeBoundingSphere();
       const nueva = { o, g, s: g.boundingSphere, n, oso: Boolean(o.isSkinnedMesh), l: null, eps: 0, pide: 0, va: false, no: false, fuera: false, van: '', sitios: null };
@@ -112,7 +160,7 @@ export function detalles(e, cam, abre) {
       hechas.push(nueva);
       cola.push(nueva);
     });
-    for (let i = hechas.length - 1; i >= 0; i--) if (hechas[i].fuera) hechas.splice(i, 1);
+    limpia();
   }
 
   return {
@@ -124,7 +172,7 @@ export function detalles(e, cam, abre) {
       if (solo) {
         const [q, g] = solo, r = g.next();
         if (r.done) { solo = null; pon(q, r.value); }
-      } else if (cola.length && espera.size < 2) {
+      } else if (cola.length && !cola[0].va && espera.size < 2) {
         const q = cola.shift(), d = lejos(q, cam.position);
         if (q.fuera) return;
         if (d > 0) manda(q, d * k * cede(q)); else q.eps = 1e-9; // está encima: cuando la cámara se aparte, volverá a la cola
@@ -152,17 +200,19 @@ export function detalles(e, cam, abre) {
     },
     /** (517) Lo que cuelga de `raiz` se va a tirar: cada pieza recupera su forma entera y no se guarda nada suyo. Las que usa también otro se quedan. */
     olvida(raiz) {
-      const van = new Set();
-      raiz.traverse((o) => { const q = sabe.get(o); if (q) { q.fuera = true; if (q.o.geometry === q.l) q.o.geometry = q.g; van.add(q); sabe.delete(o); } });
-      if (!van.size) return;
-      const quedan = new Set(hechas.filter((q) => !van.has(q)).map((q) => q.g));
-      for (const q of van) if (!quedan.has(q.g)) { guardadas.get(q.g)?.[0].dispose(); guardadas.delete(q.g); }
-      for (const l of [hechas, cola]) for (let i = l.length - 1; i >= 0; i--) if (van.has(l[i])) l.splice(i, 1);
-      if (solo && van.has(solo[0])) solo = null;
+      let cambio = false;
+      raiz.traverse((o) => { const q = sabe.get(o); if (q) { retira(q); cambio = true; } });
+      if (cambio) limpia();
     },
     /** `false`: todas enteras, como antes. Lo usa la prueba de la gráfica. */
     usa(si) { activa = si; ojo.x = 1e9; if (!si) for (const q of hechas) if (q.o.geometry === q.l) q.o.geometry = q.g; },
-    cierra() { viva = false; hilo?.terminate(); hilo = null; for (const q of hechas) if (q.o.geometry === q.l) q.o.geometry = q.g; for (const [l] of guardadas.values()) l.dispose(); },
+    cierra() {
+      viva = activa = false;
+      hilo?.terminate();
+      hilo = null;
+      for (const q of hechas) retira(q);
+      hechas.length = cola.length = 0;
+    },
     get cuenta() {
       let ahorra = 0;
       for (const q of hechas) if (q.l && q.o.geometry === q.l) ahorra += (q.n - q.l.index.count / 3) * (q.o.isInstancedMesh ? q.o.count : 1);

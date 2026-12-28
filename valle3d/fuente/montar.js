@@ -150,17 +150,18 @@ export async function montar(lienzo, op) {
   sinEspejo(roc.grupo);
   const pes = pesca({ osos }); // (606)
   e.add(rel0, nev, vah, hue, compa.grupo, roc.grupo, pes.grupo);
-  const vis = visitas(osos, lag.userData), tel = teleferico(), epo = temporada(), bib = solar(), hue2 = huerto(), cir = circo(), est = estacion(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
+  const alQuitar = (o) => { fino?.olvida(o); sombras?.olvida(o); };
+  const vis = visitas(osos, lag.userData), tel = teleferico(), epo = temporada(alQuitar), bib = solar(alQuitar), hue2 = huerto(alQuitar), cir = circo(), est = estacion(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, epo.grupo, bib.grupo, hue2.grupo, cir.grupo, est.grupo);
   const gat = aGatas({ osos: { get todos() { return [...osos.todos, ...vec.todos]; } }, vis, estorbos: () => mom?.estorbos ?? [], seVe: (p) => { v3.set(...p).project(cam); return v3.z < 1 && Math.abs(v3.x) < 1.06 && Math.abs(v3.y) < 1.1; } }); // (560)
   e.add(gat.grupo);
   // (517) La orilla de las paradas, al otro lado del lago. Se arma a ratos y solo se ve al ir a ella.
-  const ori = orilla({ ligero: LIGERO, foto: FOTO, alQuitar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
+  const ori = orilla({ ligero: LIGERO, foto: FOTO, alQuitar });
   e.add(ori.grupo);
-  const bar = barrio({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (631) el pueblo que crece
-  const vec = vecindad({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (634) y su gente
+  const bar = barrio({ alCambiar: alQuitar }); // (631) el pueblo que crece
+  const vec = vecindad({ alCambiar: alQuitar }); // (634) y su gente
   e.add(bar.grupo, vec.grupo);
-  const her = tres({ viejos: () => osos.todos.filter((s) => /^(guia|camisita|chiquitin)$/.test(s.quien)), vecino: (q) => osos.todos.find((s) => s.quien === q), alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (670) los tres hermanos, cuando andan por el valle
+  const her = tres({ viejos: () => osos.todos.filter((s) => /^(guia|camisita|chiquitin)$/.test(s.quien)), vecino: (q) => osos.todos.find((s) => s.quien === q), alCambiar: alQuitar }); // (670) los tres hermanos, cuando andan por el valle
   e.add(her.grupo);
   /** Lo sembrado que hoy se quita: lo que estorba a las casas nuevas y a la puerta del atajo. */
   const estorba = (x, z, r) => Boolean((x < -14 && z > 40 && bar.estorba?.(x, z, r)) || her.estorba(x, z, r));
@@ -598,7 +599,7 @@ export async function montar(lienzo, op) {
   // (490) Lo que no cambia no se vuelve a dibujar en las sombras, y lo que no cabe en un punto de la pantalla no se dibuja.
   const sombras = FOTO || op.entero ? null : guardaSombras(r, sol), fino = FOTO || op.entero ? null : detalles(e, cam, op.hilo);
   // (631) El tren, lo que cada quien lleva en la mano y lo que se saca a la plaza: lo que comparte material se dibuja de una vez.
-  const juntas = op.entero ? null : enUna(e, () => [rel0, tr, osos.grupo, her.grupo, bar.grupo, ult.grupo, glo.grupo, ...(mom ? [mom.grupo] : [])], { bichos: () => [tiempo, vis.grupo], deUna: FOTO, compila: FOTO ? undefined : (l) => compila(l), alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
+  const juntas = op.entero ? null : enUna(e, () => [rel0, tr, osos.grupo, her.grupo, bar.grupo, ult.grupo, glo.grupo, ...(mom ? [mom.grupo] : [])], { bichos: () => [tiempo, vis.grupo], deUna: FOTO, compila: FOTO ? undefined : (l) => compila(l), alCambiar: alQuitar });
 
   // ── La hora ──
   function ilumina(h) {

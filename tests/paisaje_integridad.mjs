@@ -1,0 +1,214 @@
+// (773) Mallas reales de los tres mundos. Lienzo simulado solamente para las texturas.
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Worker } from 'node:worker_threads';
+import { build } from '../valle3d/mundos.mjs';
+
+const fuente = fileURLToPath(new URL('../valle3d/fuente', import.meta.url));
+const vacio = new Proxy(() => vacio, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : vacio });
+globalThis.document = { createElement: () => vacio, createElementNS: () => vacio, hidden: false, fonts: { status: 'loaded' } };
+
+async function cargar(mapa) {
+  process.env.MUNDO = mapa === 'valle' ? '' : mapa;
+  const { outputFiles } = await build({
+    stdin: { resolveDir: fuente, contents: `
+      export * as T from 'three';
+      export * as mundo from './mundo.js';
+      export { OJO, F } from './encuadre.js';
+      export { detalles } from './detalle.js';
+      export { NIVELES } from './ajuste.js';
+      export { temporada } from './temporada.js';
+      export { solar } from './obra.js';
+      export { huerto } from './huerto.js';
+      export { pueblo } from './pueblo.js';
+      export { vegetacion } from './vegetacion.js';` },
+    write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error',
+  });
+  const carpeta = await mkdtemp(join(tmpdir(), 'paisaje-'));
+  try {
+    const ruta = join(carpeta, 'modelo.mjs');
+    await writeFile(ruta, outputFiles[0].text);
+    return await import(pathToFileURL(ruta).href);
+  } finally {
+    await rm(carpeta, { recursive: true });
+  }
+}
+
+const triangulos = g => (g.index?.count ?? g.attributes.position.count) / 3;
+function escenario(v, conHilo = false) {
+  const { T, OJO, F, mundo, detalles } = v, e = new T.Scene(), cam = new T.PerspectiveCamera();
+  const portada = { p: OJO.toArray(), fov: 2 * 180 / Math.PI * Math.atan(Math.max(1710 * 1080 / 1920, mundo.ENCUADRE) / 2 / F) };
+  const plaza = mundo.VISTAS?.plaza ?? { p: [-35, 10.5, 133], fov: 34 };
+  let trabajo, hilo;
+  function abre() {
+    const modulo = new URL('../app/static/detalle-3d.js', import.meta.url);
+    hilo = new Worker(`
+      const {parentPort} = require('node:worker_threads');
+      globalThis.self = { postMessage: (data, transfer) => parentPort.postMessage(data, transfer) };
+      import(${JSON.stringify(modulo.href)}).then(() => parentPort.on('message', data => self.onmessage({data})));
+    `, { eval: true });
+    return {
+      postMessage(m) {
+        trabajo = new Promise((ok, falla) => {
+          hilo.once('error', falla);
+          hilo.once('message', data => { hilo.off('error', falla); this.onmessage({ data }); ok(); });
+          hilo.postMessage(m);
+        });
+      },
+      terminate() { hilo.terminate(); },
+    };
+  }
+  const fino = detalles(e, cam, conHilo ? abre : undefined);
+  async function mira(vista = portada, nivel = 0, h = 1080) {
+    cam.position.fromArray(vista.p);
+    cam.fov = vista.fov;
+    e.updateMatrixWorld(true);
+    const [escala, , holgura] = v.NIVELES.pc[nivel];
+    fino.afloja(holgura);
+    for (let i = 0, quieta = 0; i < 30000 && quieta < 92; i++) {
+      fino.mira(h * escala, !i);
+      if (trabajo) { await trabajo; trabajo = null; }
+      quieta = fino.cuenta.faltan ? 0 : quieta + 1;
+    }
+    assert.equal(fino.cuenta.faltan, 0);
+    let ahorro = 0;
+    e.traverse(o => {
+      const g = o.geometry?.userData.entera;
+      if (g) ahorro += (triangulos(g) - triangulos(o.geometry)) * (o.isInstancedMesh ? o.count : 1);
+    });
+    assert.equal(fino.cuenta.ahorra, ahorro, 'el contador coincide con la geometría instalada');
+  }
+  return { e, cam, fino, portada, plaza, mira };
+}
+
+async function acercar(v, original, cuantos) {
+  assert.equal(triangulos(original.geometry), cuantos);
+  for (const hilo of [false, true]) for (const pasos of [[[0, 540], [0, 1080]], [[1], [2], [1], [0]]]) {
+    const { e, fino, portada, plaza, mira } = escenario(v, hilo);
+    const o = original.clone(false);
+    e.add(o);
+    try {
+      await mira();
+      assert.ok(triangulos(o.geometry) < cuantos);
+      for (const paso of pasos) await mira(portada, ...paso);
+      await mira(plaza);
+      assert.equal(o.geometry, original.geometry, 'al acercarse recupera la pieza original');
+      assert.equal(triangulos(o.geometry), cuantos);
+      await mira();
+      fino.usa(false);
+      assert.equal(o.geometry, original.geometry);
+    } finally {
+      fino.cierra();
+    }
+  }
+}
+
+async function compartidas(v, original) {
+  const { e, fino, mira, portada } = escenario(v);
+  const a = original.clone(false), b = original.clone(false);
+  e.add(a, b);
+  await mira();
+  assert.equal(a.geometry, b.geometry);
+  let liberada = 0;
+  a.geometry.addEventListener('dispose', () => liberada++);
+  fino.olvida(a);
+  e.remove(a);
+  assert.equal(liberada, 0, 'la otra pieza usa aún la misma forma');
+  await mira(portada, 0, 540);
+  assert.equal(liberada, 1, 'solo se libera la versión retirada cuando nadie la usa');
+  const externa = new v.T.BoxGeometry();
+  b.geometry = externa;
+  await mira();
+  assert.equal(b.geometry, externa, 'un reemplazo ajeno se conserva');
+  fino.cierra();
+  assert.equal(b.geometry, externa);
+  assert.equal(liberada, 1);
+}
+
+function tardias(v, arbol) {
+  for (const falla of [false, true]) {
+    const { e, cam, portada } = escenario(v);
+    cam.position.fromArray(portada.p);
+    cam.fov = portada.fov;
+    const avisos = [], hilo = {
+      terminate() {},
+      postMessage([id]) {
+        if (falla && avisos.length) throw new Error('sin hilo');
+        avisos.push(id);
+      },
+    };
+    const a = arbol.clone(false), b = arbol.clone(false);
+    e.add(a, b);
+    const fino = v.detalles(e, cam, () => hilo);
+    fino.mira(1080, true);
+    fino.mira(1080);
+    assert.equal(fino.cuenta.faltan, 2);
+    if (falla) {
+      for (let i = 0; i < 10000 && fino.cuenta.faltan; i++) fino.mira(1080);
+      assert.equal(fino.cuenta.faltan, 0);
+      assert.ok(fino.cuenta.ahorra > 0);
+    }
+    fino.olvida(a);
+    e.remove(a);
+    hilo.onmessage({ data: [avisos[0], new Uint32Array([0, 1, 2])] });
+    assert.equal(fino.cuenta.piezas, 1);
+    assert.equal(a.geometry, arbol.geometry);
+    fino.cierra();
+    hilo.onmessage({ data: [avisos.at(-1), new Uint32Array([0, 1, 2])] });
+    fino.cierra();
+    assert.equal(b.geometry, arbol.geometry);
+    assert.deepEqual(fino.cuenta, { piezas: 0, faltan: 0, ahorra: 0 });
+  }
+}
+
+async function ciclos(v) {
+  const { e, fino, mira } = escenario(v);
+  const quitar = o => fino.olvida(o);
+  const campo = v.temporada(quitar);
+  e.add(campo.grupo);
+  for (const milpa of ['siembra', 'jilote']) {
+    let primera;
+    for (let paso = 0; paso <= 12; paso++) {
+      campo.pon({ milpa, brote: 0.45 });
+      await mira();
+      const matas = campo.grupo.children[0].children.find(o => o.isInstancedMesh);
+      primera ??= matas;
+      assert.equal(matas, primera, 'misma fase y tamaño conservan las instancias');
+      assert.equal(fino.cuenta.piezas, 3);
+    }
+    if (milpa === 'siembra') {
+      campo.pon({ milpa, brote: 0.52 });
+      await mira();
+      assert.equal(fino.cuenta.piezas, 3);
+      assert.equal(primera.parent, null);
+    }
+  }
+  fino.olvida(campo.grupo);
+  e.remove(campo.grupo);
+  for (const [pieza, datos] of [[v.solar(quitar), [3, 4, 11, 18, 24, 28]], [v.huerto(quitar), [1, 3, 5, 7, 9, 12].map(mes => ({ mes, fase: 1 }))]]) {
+    e.add(pieza.grupo);
+    for (const dato of datos) {
+      pieza.pon(dato);
+      await mira();
+      assert.equal(fino.cuenta.piezas, 1);
+    }
+    pieza.pon();
+    assert.equal(fino.cuenta.piezas, 0);
+  }
+  fino.cierra();
+  assert.deepEqual(fino.cuenta, { piezas: 0, faltan: 0, ahorra: 0 });
+}
+
+for (const mapa of ['valle', 'reino', 'remiendo']) {
+  const v = await cargar(mapa);
+  const arbol = v.vegetacion(3).children[12];
+  await acercar(v, arbol, 3798);
+  if (mapa === 'valle') await acercar(v, v.pueblo().children[1], 4044);
+  await compartidas(v, arbol);
+  tardias(v, arbol);
+  await ciclos(v);
+  console.log(mapa, '· Acercamiento con hilo y sin él, versiones compartidas, siembra, huerto y biblioteca.');
+}

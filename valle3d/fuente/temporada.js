@@ -60,9 +60,9 @@ function pez() {
 const CLAVA = { en: [30, 41, 22], dedos: [-0.2, 0.15, 1], palma: [-1, 0, 0.1], polo: [42, 24, -4] };
 const chuzo = () => { const m = new Modelo(); m.cil(1.7, 1.5, 62, ['#8a5a34', '#b07c4a'], { y: 0, n: 9 }).cil(0.2, 1.7, 9, '#5d6a72', { y: -35, n: 9 }); const o = new T.Mesh(m.geometria(), mate()); o.castShadow = true; return o; };
 const N = 27, SALTO = 1.5, CADA = 46, AGUAS = [[33.6, 96.9], [35.4, 98.6], [32.4, 98.9], [33.4, 94.4]];
-export function temporada() {
+export function temporada(alQuitar) {
   const G = new T.Group(), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), W = new T.Vector3(), campo = new T.Group(), sombra = sombras(2);
-  let etapa = '', faena = '', peon = null, cosas = null, pasan = false, bandada = null, toque = -99, brinco = NaN, salto = AGUAS[0], suelo = null, matas = null, mono = null;
+  let ultimoBrote = 0, etapa = '', faena = '', peon = null, cosas = null, pasan = false, bandada = null, toque = -99, brinco = NaN, salto = AGUAS[0], suelo = null, matas = null, mono = null;
   G.add(campo);
   const pinta = (g, capa = 0) => { const o = new T.Mesh(g, mate({ side: T.DoubleSide })); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; if (capa) o.layers.set(capa); return o; };
   // El pez y sus dos anillos en el agua.
@@ -71,8 +71,9 @@ export function temporada() {
   G.add(p, ...aros);
 
   function siembra(cual, brote) {
-    if (cual === etapa && cual !== 'siembra') return;
-    for (const o of [suelo, matas]) if (o) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); }
+    if (cual === etapa && (cual !== 'siembra' || brote === ultimoBrote)) return;
+    ultimoBrote = brote;
+    for (const o of [suelo, matas]) if (o) { alQuitar?.(o); o.removeFromParent(); o.dispose?.(); o.geometry.dispose(); o.material.dispose(); }
     etapa = cual;
     suelo = matas = null;
     if (!cual) { if (mono) mono.visible = false; return; }
