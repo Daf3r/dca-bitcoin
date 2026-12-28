@@ -122,6 +122,7 @@ async function tarjetas({ p, foto }) {
     await p.setViewportSize(tam);
     for (const nombre of ['anios', 'aportes', 'red']) {
       const boton = '#pu-' + nombre, tarjeta = '#' + await p.getAttribute(boton, 'aria-controls');
+      await p.waitForSelector(boton); // «La red» sale cuando responde el nodo. Antes, la tecla se perdería.
       await p.press(boton, 'Enter');
       await p.waitForSelector(tarjeta);
       await visible(p, '#t-' + nombre);
