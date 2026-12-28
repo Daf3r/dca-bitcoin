@@ -1246,15 +1246,22 @@ class _CoincidenciasCSV:
         clave = tuple(datos.items())
         if clave in self.vistas:
             return True
-        candidatas = self.conn.execute(f"SELECT * FROM {self.tabla} WHERE fecha = ? AND id <= ? AND {VIGENTES} ORDER BY id",
-                                       (datos["fecha"], self.limite)).fetchall()
+        # Solo cuentan las filas que ya estaban en el libro y no se han emparejado.
+        # Dos operaciones distintas del propio archivo pueden tener el mismo importe.
+        previas = self.conn.execute(f"SELECT * FROM {self.tabla} WHERE fecha = ? AND id <= ? AND {VIGENTES} ORDER BY id",
+                                   (datos["fecha"], self.limite))
+        campos = ("tipo", "monto", "sats") if self.tabla == "compras" else ("sats", "sentido", "wallet_id", "wallet_destino_id", "comision")
+        candidatas = [f for f in previas if f["id"] not in self.usadas and all(
+            f[k] == datos[k] or (k == "monto" and abs(f[k] - datos[k]) < 1e-6) or
+            (k == "sats" and precio is not None and abs(f["precio"] - precio) < 1e-6 * precio) for k in campos)]
+        if not candidatas:
+            return False
         # Los CSV de antes podían omitir TXID, nota o etiquetas incluso si
         # ya constaban en el libro. Preferir primero coincidencias completas.
+        detalles = datos.keys() - campos - {"fecha"}
         for parcial in (False, True):
-            coincidencias = [f for f in candidatas if f["id"] not in self.usadas and all(
-                f[k] == v or (k == "monto" and abs(f[k] - v) < 1e-6) or
-                (k == "sats" and precio is not None and abs(f["precio"] - precio) < 1e-6 * precio) or
-                (parcial and v is None and k in ("txid", "nota", "etiquetas")) for k, v in datos.items())]
+            coincidencias = [f for f in candidatas if all(
+                f[k] == datos[k] or (parcial and datos[k] is None and k in ("txid", "nota", "etiquetas")) for k in detalles)]
             if not coincidencias:
                 continue
             if len({tuple(f[k] for k in datos) for f in coincidencias}) > 1:
@@ -1262,7 +1269,8 @@ class _CoincidenciasCSV:
             self.usadas.add(coincidencias[0]["id"])
             self.vistas.add(clave)
             return True
-        return False
+        iguales = "fecha, tipo, monto y sats" if self.tabla == "compras" else "fecha, sats, sentido, wallets y comisión"
+        raise ValueError(f"coinciden {iguales} con el libro, pero cambian otros datos. Sin referencia podría duplicarse la operación")
 
     def registrar(self, referencia: str | None, datos: dict[str, Any]) -> None:
         if not referencia:

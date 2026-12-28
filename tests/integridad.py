@@ -262,6 +262,43 @@ def csv_identidades(check, plantilla):
               "una coincidencia antigua ambigua se explica en vez de escoger una fila al azar")
 
 
+def csv_sin_referencia_corregido(check, plantilla):
+    archivo = ("fecha,monto_usd,sats,tipo,nota,etiquetas,extra,destino,wallet\n"
+               "2024-01-01,25,25000,compra,Mensual,ahorro,0,billetera,\n"
+               "2024-01-01,25,25000,compra,Regalo,ahorro,0,billetera,\n"
+               "2024-01-02,25,25000,compra,Reserva,ahorro,0,billetera,Fría\n")
+    for campo, valor in (("nota", "Corregida"), ("etiquetas", ["familia"]), ("extra", True),
+                         ("destino", "exchange"), ("wallet_id", None)):
+        with libro(plantilla) as (a, b, _):
+            check(cargar(a, archivo).get_json()["nuevas"] == 3, "entran las dos compras distintas del mismo día e importe")
+            compra = next(c for c in a.get("/api/compras").get_json() if c["nota"] == "Mensual")
+            if campo == "wallet_id":
+                valor = a.get("/api/wallets").get_json()[0]["id"]
+            editada = b.put(f"/api/compras/{compra['id']}", json={**compra, campo: valor})
+            check(editada.status_code == 200 and editada.get_json()[campo] == valor, f"se corrige {campo} en el libro")
+            antes = b.get("/api/compras").get_json()
+            r = cargar(a, archivo).get_json()
+            despues = b.get("/api/compras").get_json()
+            check(r["nuevas"] == 0 and r["repetidas"] == 2 and len(r["omitidas"]) == 1 and
+                  r["omitidas"][0].startswith("Línea 2:") and "referencia" in r["omitidas"][0] and antes == despues,
+                  f"CSV sin referencia tras corregir {campo}: {len(antes)} → {len(despues)} compras, {r}")
+
+    with libro(plantilla) as (a, b, _):
+        a.post("/api/compras", json={"fecha": "2024-01-01", "monto": 25, "sats": 25000})
+        retiro = "fecha,sats,sentido,nota\n2024-01-02,10000,a_wallet,Antes\n"
+        check(cargar(a, retiro, True).get_json()["nuevos"] == 1, "entra el traslado sin referencia")
+        # Los traslados se corrigen anulando y anotando de nuevo.
+        anterior = b.get("/api/traslados").get_json()[0]
+        check(b.delete(f"/api/traslados/{anterior['id']}").status_code == 204 and
+              b.post("/api/traslados", json={**anterior, "nota": "Corregida"}).status_code == 201, "se corrige la nota del traslado")
+        antes = b.get("/api/traslados").get_json()
+        r = cargar(a, retiro, True).get_json()
+        despues = b.get("/api/traslados").get_json()
+        check(r["nuevos"] == 0 and r["repetidos"] == 0 and len(r["omitidos"]) == 1 and
+              r["omitidos"][0].startswith("Línea 2:") and "referencia" in r["omitidos"][0] and antes == despues,
+              f"CSV sin referencia tras corregir la nota: {len(antes)} → {len(despues)} traslados, {r}")
+
+
 def csv_comisiones(check, plantilla):
     for primero in (True, False):
         with libro(plantilla) as (a, _, _):
@@ -570,6 +607,7 @@ def ejecutar(check):
         archivadas(check, plantilla)
         nombres(check, plantilla)
         csv_identidades(check, plantilla)
+        csv_sin_referencia_corregido(check, plantilla)
         csv_comisiones(check, plantilla)
         csv_wallets(check, plantilla)
         csv_simultaneos(check, plantilla)
