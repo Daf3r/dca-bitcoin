@@ -80,7 +80,8 @@ function elReparto(P, hoy, mundo) {
       return { piel, ids, q: o.quien };
     });
   assert.equal(manos.length, 2);
-  const caja = new T.Box3().setFromCenterAndSize(new T.Vector3(0, 1.41, 0), new T.Vector3(1, 1.02, 0.75));
+  const caja = new T.Box3().setFromCenterAndSize(new T.Vector3(0, 1.13, 0), new T.Vector3(1, 1.02, 0.75));
+  const tapa = new T.Box3().setFromCenterAndSize(new T.Vector3(0, 1.6, 0), new T.Vector3(1.08, 0.16, 0.84));
   const asta = new T.Box3().setFromCenterAndSize(new T.Vector3(0, 0.45, 0), new T.Vector3(0.055, 0.91, 0.073));
   const tela = new T.Box3().setFromCenterAndSize(new T.Vector3(0.12, 0.8, 0), new T.Vector3(0.27, 0.24, 0.053));
   const timbre = new T.Vector3(-0.15, 2.13, -0.53);
@@ -107,7 +108,7 @@ function elReparto(P, hoy, mundo) {
         for (const j of ids) {
           piel.getVertexPosition(j, p).applyMatrix4(inv);
           if (q === 'camisita') d = Math.min(d, timbre.distanceTo(p) - 0.15);
-          libre = Math.min(libre, caja.distanceToPoint(p));
+          libre = Math.min(libre, caja.distanceToPoint(p), tapa.distanceToPoint(p));
           p.applyMatrix4(haciaBandera);
           libre = Math.min(libre, asta.distanceToPoint(p), tela.distanceToPoint(p));
         }

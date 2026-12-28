@@ -17,7 +17,16 @@ const { values: o } = parseArgs({ options: { hora: s('12:20:30'), hasta: s(''), 
 const seg = (h) => h.split(':').reduce((n, x, i) => n + Number(x) * [3600, 60, 1][i], 0), DE = seg(o.hora), HASTA = o.hasta ? seg(o.hasta) : DE + 60, TOPE = Number(o.tope), PARTE = 1 / 20;
 const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { conEllos, gatoCon, ratosDe } from '../../app/static/hermanos-3d.js'; import { momentoEn } from '../../app/static/fechas-3d.js'; import { otroDia } from '../../app/static/dia-3d.js'; import { semanaDelCirco } from '../../app/static/en-el-pueblo.js';
 const M = '${process.env.MUNDO ?? ''}', F = '${o.dia}'; let v, a, s = ${DE} - 6, t = 100, hoy = '';
-const elDia = () => { const C = window.libroCielo, h = Math.floor(s / 300) / 12, r = ratosDe(C, F, {}, M); return { ...otroDia(F, h), hermanos: { f: F, ratos: r, circo: semanaDelCirco(F), portal: F.slice(5) >= '12-01' || F.slice(5) <= '01-06' }, gato: gatoCon({}, r, h, M), turno: conEllos(momentoEn(C, F, h), r, h, M), ...('${o.meta}' && s > ${DE} && { meta: '${o.meta}' }) }; };
+// El reparto de ese día y el cielo son los mismos durante los 300 segundos del turno. La meta sí puede entrar entre dos cuadros.
+let clave, datos;
+const elDia = () => {
+  const C = window.libroCielo, h = Math.floor(s / 300) / 12, meta = s > ${DE} ? '${o.meta}' : '', k = h + '/' + meta;
+  if (clave === k) return datos;
+  clave = k;
+  const r = ratosDe(C, F, {}, M);
+  datos = { ...otroDia(F, h), hermanos: { f: F, ratos: r, circo: semanaDelCirco(F), portal: F.slice(5) >= '12-01' || F.slice(5) <= '01-06' }, gato: gatoCon({}, r, h, M), turno: conEllos(momentoEn(C, F, h), r, h, M), ...(meta && { meta }) };
+  return datos;
+};
 const anda = (n, dt) => { for (let i = 0; i < n; i++) { s += dt; t += dt; const q = elDia(); const k = q.turno + q.meta; if (k !== hoy) { if (hoy) v.ponDia(q); hoy = k; } v.cuadro({ t, dt, ver: false, horas: ['dia'], altitud: 0.6 }); } };
 window.arma = async () => { const c = document.createElement('canvas'); document.body.append(c); v = await montar(c, { caja: () => [64, 36], hora: 'dia', altitud: 0.6, fijo: true, foto: false, doce: () => s, dia: elDia(), alArmar: (x) => { a = x; } }); await new Promise((r) => setTimeout(r, 50)); anda(180, 1 / 30); };
 const CARA = [];
@@ -83,7 +92,7 @@ try {
     const m = await p.evaluate((n) => window.mira(n), Number(o.cada));
     veces++;
     if (o.donde && veces === 1) console.log((m.ojos ?? []).join(' · '), '\n   caras', (m.caras ?? []).map(([q, ...x]) => `${q} ${x.map((n) => n.toFixed(2))}`).join(' · '));
-    if (o.donde) console.log(new Date(m.s * 1000).toISOString().slice(11, 19), (m.donde ?? []).map(([q, x, y, z]) => `${q} ${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)}`).join(' · '));
+    if (o.donde) console.log(new Date(Math.round(m.s * 1000)).toISOString().slice(11, 19), (m.donde ?? []).map(([q, x, y, z]) => `${q} ${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)}`).join(' · '));
     for (const [k, quien, cuanto, de] of m.sale) {
       const c = `${k}|${quien}`, x = l.get(c) ?? { k, quien, n: 0, pasa: 0, peor: 0, cuando: 0, de: {} };
       x.n++;
@@ -94,10 +103,16 @@ try {
   }
 } finally { await b.close(); }
 const solo = o.solo ? o.solo.split(',') : null;
+// No basta con contar vecinos. Si falta una cara pedida, no la puede sustituir la de quien pasaba por ahí.
+const vistos = new Set([...l.values()].map((x) => x.quien));
+for (const nombre of solo ?? []) if (!vistos.has(nombre)) {
+  mal++;
+  console.log(`✗ ${nombre}: ninguna vista llegó a medirle la cara`);
+}
 for (const x of [...l.values()].filter((y) => !solo || solo.includes(y.quien)).sort((p, q) => q.pasa / q.n - p.pasa / p.n || q.peor - p.peor)) {
   const no = x.pasa / x.n > PARTE;
   if (no) mal++;
-  if (no || o.todo) console.log(`${no ? '✗' : '✓'} ${x.quien}, desde la ${x.k}: ${x.pasa ? `${Object.entries(x.de).sort((p, q) => q[1] - p[1])[0][0]} le tapa más de ${Math.round(TOPE * 100)} % de la cara el ${Math.round((100 * x.pasa) / x.n)} % del rato; ` : ''}lo peor, ${Math.round(100 * x.peor)} %${x.peor ? ` (${x.quienPeor})` : ''} a las ${new Date(x.cuando * 1000).toISOString().slice(11, 19)}`);
+  if (no || o.todo) console.log(`${no ? '✗' : '✓'} ${x.quien}, desde la ${x.k}: ${x.pasa ? `${Object.entries(x.de).sort((p, q) => q[1] - p[1])[0][0]} le tapa más de ${Math.round(TOPE * 100)} % de la cara el ${Math.round((100 * x.pasa) / x.n)} % del rato; ` : ''}lo peor, ${Math.round(100 * x.peor)} %${x.peor ? ` (${x.quienPeor})` : ''} a las ${new Date(Math.round(x.cuando * 1000)).toISOString().slice(11, 19)}`);
 }
-console.log(`${mal ? '✗' : '✓'} ${veces} momentos, ${new Set([...l.values()].map((x) => x.quien)).size} osos: ${mal ? `${mal} caras tapadas` : 'a todos se les ve la cara'}`);
+console.log(`${mal ? '✗' : '✓'} ${veces} momentos, ${vistos.size} osos: ${mal ? `${mal} caras tapadas` : 'a todos se les ve la cara'}`);
 process.exitCode = mal || !l.size ? 1 : 0;
