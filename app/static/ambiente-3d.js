@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id), raiz = document.documentElement, 
 /** @type {Record<string, [string, string]>} */
 const LUGARES = {
   portada: ['El valle', ''],
-  cumbre: ['La cumbre', 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.'],
+  cumbre: ['La cumbre', 'Los hermanos guardan el lugar desde el primer día.'],
   tren: ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.'],
   tu: ['El caminante', 'Sale con el alba y sube con las horas, hasta que se esconde el sol.'],
   gira: ['Mira por donde quieras', 'Arrastra para girar y acércate.'],

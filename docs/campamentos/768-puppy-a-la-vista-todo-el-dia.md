@@ -63,6 +63,7 @@ Al mover la hora salió un roce que ya estaba y se veía solo a ratos: **al quit
 ## Lo que en la app contaba tres
 - **La guía y «Mi osito»**: el más chico tiene su retrato, sentado y saludando, junto al de Puppy. En «Mi osito» los dos se ven, pero no se eligen: ya son alguien.
 - **Los textos y los nombres** dicen la ropa de ahora, y ya no llaman «el pequeño» al chiquitín.
+- **Los carteles** dicen «los cinco» en los ratos en que siempre van los cinco (`arriba-3d.js: VAN_LOS_CINCO`, que la prueba compara con el plan) y «los hermanos» en los demás, donde a veces alguien se queda arriba. «Los tres» queda solo donde bajan tres: las cartas del castillo y la noche de las Gemínidas.
 - **La ventana de los vigías** se queda con los tres de la cornisa, que son los que vigilan desde ahí.
 - **Donde no hay 3D** no se dibuja al más chico: nada nuevo se dibuja en SVG.
 

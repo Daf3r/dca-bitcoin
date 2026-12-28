@@ -2,6 +2,7 @@
 // al dibujo si se bajan los efectos. La tele de la sala, también.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { TITULOS_DE_JUEGOS } from '../app/static/arriba-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -32,12 +33,13 @@ try {
   assert.deepEqual(alturas, [0.04, 0.04, 0.37, 0.7, 0.7]);
   assert.deepEqual(await p.evaluate(() => ['am-lente', 'am-lugar'].map((k) => document.getElementById(k).offsetWidth > 0)), [false, true], 'la lupa del dibujo deja su sitio a los lugares');
   assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('am-juegos')).display), 'none');
-  // Los lugares, uno tras otro, y el último se gira con la mano. (681) A esa hora los tres hermanos buscan al gato, y también se va con ellos.
+  // Los lugares, uno tras otro, y el último se gira con la mano. (681, 767) A esa hora los hermanos juegan en el prado, cada día a otra cosa, y también se va con ellos.
   await pulsa('am-lugar');
   assert.match(await cartel(), /\S+[\s\S]+\.$/, 'la plaza cuenta lo que pasa');
   const titulos = [(await cartel()).split('\n')[0]];
   for (let i = 0; i < 10; i++) { await pulsa('am-lugar'); titulos.push((await cartel()).split('\n')[0]); }
-  assert.deepEqual(titulos.slice(1), ['La escuela', 'El caminante', '¿Y el gato?', 'La cumbre', 'Desde la cumbre', 'La milpa', 'La laguna', 'La playa', 'El viaducto', 'Mira por donde quieras']);
+  assert.ok(TITULOS_DE_JUEGOS.includes(titulos[3]), `con los hermanos, el cartel dice a qué juegan: ${titulos[3]}`);
+  assert.deepEqual(titulos.slice(1), ['La escuela', 'El caminante', titulos[3], 'La cumbre', 'Desde la cumbre', 'La milpa', 'La laguna', 'La playa', 'El viaducto', 'Mira por donde quieras']);
   assert.ok(await p.evaluate(() => document.documentElement.hasAttribute('data-am-gira')));
   await pulsa('am-lugar'); // (622) después de girar, la maqueta, y de ahí al valle entero
   assert.match(await cartel(), /^La maqueta/);

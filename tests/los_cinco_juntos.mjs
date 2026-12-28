@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { VAN_LOS_CINCO } from '../app/static/arriba-3d.js';
 import { semanaDelCirco } from '../app/static/en-el-pueblo.js';
 
 const MAPAS = ['', 'reino', 'remiendo'], H = 3600, NOMBRE = (/** @type {string} */ m) => m || 'valle', TRES = ['guia', 'camisita', 'chiquitin'];
@@ -94,6 +95,8 @@ for (const mapa of MAPAS) {
     // ── Juegan de verdad ── a cada juego del día llegan los cinco, también al que va pegado a otro: si falta alguien, los demás se quedan esperándolo en la ronda. Aquí `juega` dice si a esa hora de verdad andan en una vuelta, o tomando aire entre dos; el descanso del final no cuenta. (768)
     for (const j of hoy) { const { dura } = plan.ratos[j]; assert.ok(k.llegan[j] < 60, `${n}, ${f}: a ${j} no llegan los cinco (${k.llegan[j]})`); assert.ok(k.dias[1].some((/** @type {any} */ g) => g.r === j) && pup.some((/** @type {any} */ g) => g.r === j), `${n}, ${f}: en ${j} falta Puppy o el más chico`); let v = 0; for (let c = 0; c < dura; c++) { const { u } = P.enJuego(j, c, dura, k.llegan[j]); if (u > 0 && u < P.REVISA.JUEGOS[j].T) v++; } if (v / dura < quietos[0]) quietos = [v / dura, `${j}, el ${f}`]; }
     let corren = 0;
+    // Lo que dice el cartel de la cumbre: a esos ratos van los cinco. Al almuerzo, Puppy va con la charola, por su cuenta.
+    for (const j of VAN_LOS_CINCO) if (plan.ratos[j]) for (const u of [0.1, 0.5, 0.9]) { const { c0, dura } = plan.ratos[j], x = c0 + dura * u, de = (/** @type {any} */ d) => d.find((/** @type {any} */ g) => x >= g.t0 && x < g.t1); assert.ok((j === 'comen' || de(pup)?.r === j) && (j === 'comen' ? de(k.dias[1])?.en === 'mesa' : de(k.dias[1])?.r === j), `${n}, ${f}: el cartel dice que a ${j} van los cinco, y a las ${hora(x)} falta alguien`); }
     const juega = (/** @type {number} */ s) => hoy.some((j) => { const { c0, dura } = plan.ratos[j], c = s - c0; if (c < 0 || c >= dura) return false; const { u, resto } = P.enJuego(j, c, dura, k.llegan[j]), { T } = P.REVISA.JUEGOS[j]; if (u > 0 && u < T) corren++; return u > 0 && (u < T || resto < 30); });
     for (let s = 7 * H; s < 18 * H; s += 10) if (plan.viajes.some((/** @type {any} */ v) => s >= v[0] && s < v[1]) || juega(s)) va += 1 / 6;
     if (hoy.length >= 6) corriendo += corren / 6 / 660;

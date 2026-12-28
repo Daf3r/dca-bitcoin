@@ -10,7 +10,7 @@ const sitio = (id) => ({ ...ESCONDITES[id], ...DE_MAPA[MAPA.id]?.[id] });
 function deHoy(hoy, vistos) {
   const C = window.libroCielo, h = C.hora(), s = sitio(hoy);
   if (h >= 12 && h < 13) return 'Es mediodía y se fue a estirarse al claro del prado. A la una vuelve a su escondite.';
-  if (document.documentElement.hasAttribute('data-gato-paseo')) return 'Los tres de la cumbre lo andan buscando junto a la escuela. Han mirado por todos lados, menos arriba. A las cinco vuelve a su escondite.';
+  if (document.documentElement.hasAttribute('data-gato-paseo')) return 'Los hermanos de la cumbre lo andan buscando junto a la escuela. Han mirado por todos lados, menos arriba. A las cinco vuelve a su escondite.';
   if (document.documentElement.dataset.suelo === 'saltos' && !s.techo) return `${s.pista} Ahora llueve y no quiere mojarse: volverá cuando escampe.`;
   return vistos[hoy] === C.dia() ? `Hoy ya lo encontraste. ${s.nombre}: ahí se queda hasta mañana.` : `La pista de hoy: ${s.pista.charAt(0).toLowerCase()}${s.pista.slice(1)}`;
 }

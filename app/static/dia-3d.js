@@ -173,7 +173,7 @@ export const MOMENTOS = {
   '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   arribaCartas: ['El cartero subió al castillo', 'Hoy le ayudan los tres de la cumbre, y uno quiere que lo carguen a él.'],
-  reparten: ['Una carta por entregar', 'El cartero anda en la calle de atrás. Hoy le ayudan los tres de la cumbre, y uno quiere que lo carguen a él.'],
+  reparten: ['Una carta por entregar', 'El cartero anda en la calle de atrás. Hoy le ayudan los hermanos de la cumbre, y uno quiere que lo carguen a él.'],
   comen: ['El almuerzo en la plaza', 'Puppy les sirve a los hermanos de la cumbre y se sienta a comer con ellos.'],
   siestaTres: ['Una siesta con la abuela', 'El chiquitín se le durmió en el hombro, y Puppy a su lado. El de la camisita no tiene sueño.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
