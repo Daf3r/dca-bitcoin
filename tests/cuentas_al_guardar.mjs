@@ -1,6 +1,7 @@
 // 771 · Del Baúl al servidor, el cambio de día con la hoja abierta y el promedio antes y después de corregir.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { tocarAjuste } from './cuenta.mjs';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch();
@@ -72,6 +73,18 @@ async function baul({ p, op, abrir, guardar, foto }) {
   assert.equal(await p.locator('#h-a [aria-checked="true"]').count(),0);
   assert.equal(await p.isDisabled('#guardar'),true);
   assert.match(await p.innerText('#hc-revision'),/Nube/);
+  await p.click('#hoja-cerrar');
+  await p.waitForSelector('#hoja',{state:'hidden'});
+  await p.click('#cuenta-btn');
+  await tocarAjuste(p,'#dc-datos-btn');
+  const reactivar = p.getByRole('button',{name:'Reactivar la wallet Nube'});
+  await reactivar.scrollIntoViewIfNeeded();
+  await foto('771-reactivar');
+  await reactivar.click();
+  await p.waitForSelector(`#dd-wallets-lista [data-wallet="${nube.id}"]`);
+  const wallet = (await op('wallets',undefined,'GET')).find(w => w.id === nube.id);
+  assert.equal(wallet.archivada,false,'Reactivar conserva el identificador de la wallet');
+  assert.equal((await op('compras',undefined,'GET')).length,4);
 }
 
 async function fecha({ p, abrir, guardar, foto }) {

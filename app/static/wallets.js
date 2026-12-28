@@ -14,6 +14,7 @@ export function pintarWallets() {
   ul.replaceChildren(...activas.map((w) => {
     const li = document.createElement('li');
     li.className = 'sis-fila ses-fila wal-fila';
+    li.dataset.wallet = String(w.id);
     if (editando === w.id) {
       li.classList.add('wal-edita');
       const campo = Object.assign(document.createElement('input'), { type: 'text', value: w.nombre, maxLength: 24, autocomplete: 'off', className: 'wal-nombre' });
@@ -71,6 +72,34 @@ export function pintarWallets() {
   if (!activas.length) {
     ul.append(Object.assign(document.createElement('li'), { className: 'vacio', textContent: S.wallets.length ? 'Todas tus wallets extra están archivadas.' : 'Todavía no tienes otras wallets.' }));
     ul.firstElementChild.insertAdjacentHTML('afterbegin', archivo('wallet'));
+  }
+  // Una anulación antigua pudo devolver saldo a una wallet que ya estaba
+  // archivada. Se recupera por su id, sin alterar ningún movimiento.
+  for (const w of S.wallets.filter(w => w.archivada)) {
+    const li = document.createElement('li');
+    li.className = 'sis-fila ses-fila wal-fila';
+    const texto = document.createElement('span');
+    texto.append(Object.assign(document.createElement('b'), { textContent:w.nombre }), document.createElement('br'),
+      Object.assign(document.createElement('small'), { textContent:'Archivada' }));
+    const b = Object.assign(document.createElement('button'), { type:'button', className:'ses-cerrar', textContent:'Reactivar' });
+    b.setAttribute('aria-label', `Reactivar la wallet ${w.nombre}`);
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        const actual = await api(`/api/wallets/${w.id}`, { metodo:'PATCH', cuerpo:{ archivada:false } });
+        S.wallets = S.wallets.map(x => x.id === w.id ? actual : x);
+        pintar();
+        pintarWallets();
+        ul.querySelector(`[data-wallet="${w.id}"] button`)?.focus({ preventScroll:true });
+        avisar('Wallet reactivada. Ya está disponible al anotar.', null, true);
+      } catch (err) {
+        b.disabled = false;
+        b.focus({ preventScroll:true });
+        avisar(err.message, null, true);
+      }
+    });
+    li.append(texto,b);
+    ul.append(li);
   }
 }
 
