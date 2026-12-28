@@ -32,6 +32,10 @@ El problema más delicado era que, tras escribir una cifra y sustituirla por una
 - **U16 y U19.** Al abrir Año por año, Simular aportes o La red con el teclado se enfoca el título y Tab entra en la tarjeta. Al cerrar un comprobante o un gráfico ampliado tras girar, se comprueba si la fila o el botón de origen están a la vista. Sin giro se conserva el punto de lectura.
 - **U20.** En una Historia estrecha se reserva espacio para el título de la cordillera en dos líneas. La prueba recorre los seis años con letra muy grande y compara los rectángulos de cada línea con cada cifra, incluida 65B, antes y después de mover la sierra.
 
+## Al arrancar con el libro aún en camino
+
+«Constancia» tiene nivel dos en el índice, también si «Próxima etapa» aún no aparece. Mantiene la letra y el foco. En la auditoría con avisos simulados, el dueño de un dispositivo nuevo espera la oferta antes de cerrarla. Así, aunque la carga tarde más de tres segundos, se examina la página prevista y el diálogo no tapa el botón «Más». Con lector se conserva el turno de bienvenida.
+
 ## Repetir los recorridos
 
 Con las dependencias de pruebas instaladas en `tests` y el entorno de Python del libro activo, desde la raíz se ejecutan de uno en uno.
