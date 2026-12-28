@@ -20,10 +20,10 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (!atajosActivos() || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!hoja.hidden || document.querySelector('dialog[open]')) return;
+  if (document.documentElement.hasAttribute('data-tv') || !hoja.hidden || document.querySelector('dialog[open]')) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
   const tecla = e.key.length === 1 ? e.key.toLowerCase() : '';
-  if (tecla === 'p' && !document.documentElement.hasAttribute('data-tv')) {
+  if (tecla === 'p') {
     e.preventDefault();
     $('s-ocultar').click();
     return;

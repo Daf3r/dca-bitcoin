@@ -292,6 +292,7 @@ const etiquetaSonido = () => llave('dc-sonido', 'Sonido al guardar', sonidoActiv
 // (Campamento 21B) La tele duerme de 23:00 a 5:00; por dispositivo se puede dejar despierta toda la noche.
 const etiquetaTeleDuerme = () => llave('dc-tv-duerme', 'La tele duerme de noche', teleDuermeActiva(), teleDuermeActiva() ? 'sí' : 'no');
 const etiquetaTitulo = () => llave('dc-titulo', 'Título de la pestaña', tituloConSaldo(), tituloConSaldo() ? 'saldo y precio' : 'sin saldo');
+document.addEventListener('libro:titulo', () => { if (dCuenta.open) etiquetaTitulo(); });
 // (441) El valle en 3D tarda un momento en llegar; si este aparato no puede o los efectos están bajos, se dice.
 let tresdFallo = false;
 function etiquetaTresD() {

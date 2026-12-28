@@ -8,11 +8,29 @@ import { foto } from './foto.js';
 // Título de la pestaña con el saldo y el precio («121,567 sats · $75,928»): útil en la computadora con otra pestaña a la vista.
 // Con una pantalla compartida el saldo quedaría a la vista, así que se puede apagar en «Tu cuenta» (por dispositivo).
 const CLAVE_TITULO = 'libro.titulo';
-export const tituloConSaldo = () => { try { return localStorage.getItem(CLAVE_TITULO) !== '0'; } catch { return true; } };
+let tituloDeVisita = null;
+export function tituloConSaldo() {
+  if (tituloDeVisita !== null) return tituloDeVisita;
+  try { return localStorage.getItem(CLAVE_TITULO) !== '0'; } catch { return true; }
+}
 export function fijarTituloConSaldo(si) {
-  try { if (si) localStorage.removeItem(CLAVE_TITULO); else localStorage.setItem(CLAVE_TITULO, '0'); } catch { /* vale para esta visita */ }
+  try {
+    if (si) localStorage.removeItem(CLAVE_TITULO);
+    else localStorage.setItem(CLAVE_TITULO, '0');
+    tituloDeVisita = null;
+  } catch { tituloDeVisita = si; }
   pintarTitulo();
 }
+// Las demás pestañas de este aparato reciben el cambio enseguida. Al volver de la caché del navegador pueden habérselo perdido.
+function sincronizarTitulo() {
+  pintarTitulo();
+  document.dispatchEvent(new Event('libro:titulo'));
+}
+window.addEventListener('storage', (e) => {
+  if (e.key === CLAVE_TITULO || e.key === null) sincronizarTitulo();
+});
+window.addEventListener('pageshow', (e) => { if (e.persisted) sincronizarTitulo(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizarTitulo(); });
 export function pintarTitulo() {
   if (document.documentElement.matches('[data-discreto], [data-a-solas]')) {
     document.title = 'Libro DCA';
