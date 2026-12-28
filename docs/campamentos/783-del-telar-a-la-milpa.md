@@ -14,6 +14,8 @@ El trazado del terreno, el maíz, el espantajo y los restos de la cosecha compar
 
 Las plantas de todo el monte reciben el giro y el tono según su orden. Para mantenerlos, `reservaAnterior` conserva el reparto original. Al terminar la siembra del monte, `alBorde` lleva las cinco matas, los tres grupos de juncos, las hierbas y las flores que quedarían en la parcela a sus márgenes. Cada raíz toma la altura del nuevo lugar. Los juncos se quedan junto al agua. En el valle y en el reino se usa el plano habitual.
 
+En el primer ensayo, la hilera que bordeaba la milpa daba el mismo sitio a varias hierbas y a una flor. Los 31 grupos de hierbas y las cinco flores de `BROTES` dejan ahora sitio para abrirse entre los retazos. La flor del 773 queda en (16,59 y 87,81). El perfil de su ladera exige enterrar tres centímetros más la raíz para que toque las dos mallas de suelo.
+
 Los carretes verde y morado de la laguna siguen juntos en el tramo llano, algo más cerca del agua. Sobre la milpa, la luz del candil se calcula en el sombreador con la posición que ocupa en el brazo. La vista de la milpa mira desde el costado de la carpa. Así se pueden ver los surcos en pleno enero, incluso con la lona levantada.
 
 El último trecho de la visita a las capitas sale de la red de caminos. Una de las cinco matas trasplantadas ocupaba el sitio donde gira el guía. Pasó a la orilla seca en (27,62 y 86,83). En la prueba de 75 días del remendado el guía y los otros cuatro ya no atraviesan esa mata. Se comprueba también el tamaño de cada mata y su distancia al agua y a ese último tramo.

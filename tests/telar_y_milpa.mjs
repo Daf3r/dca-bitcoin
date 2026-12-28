@@ -10,7 +10,7 @@ const v = await carga('remiendo', `
   export { temporada } from './temporada.js';
   export { aLaguna, altura } from './terreno.js';
   export { circo, enCirco } from './circo.js';
-  export { MILPA, PICOTEAN, FAENA, aqui, enMilpa } from './milpa-plano.js';
+  export { BROTES, MILPA, PICOTEAN, FAENA, aqui, enMilpa } from './milpa-plano.js';
   export { PLANO, TELAR, TALLA, RATOS } from './tres-lugares.js';
   export { VISTAS } from './mundo.js';
 `);
@@ -54,8 +54,9 @@ for (const grupo of v.PICOTEAN) {
 
 // Fuera de la antigua parcela hay matas, flores, pasto y juncos que se
 // apartan a mano. Solo transformar los ejemplares que alcanzan este patio.
-const monte = v.vegetacion(3), verde = [];
-v.posa(v.mallaTerreno(), monte);
+const monte = v.vegetacion(3), verde = [], ladera = v.mallaTerreno();
+v.posa(ladera, monte);
+const alrededores = zona(21, 2, 91, 12, 7, 10), orillas = [];
 monte.updateMatrixWorld(true);
 // El último trecho hacia las capitas forma parte del rato y queda más
 // allá del cruce del plano. La mata grande caía en medio de este arco.
@@ -80,10 +81,27 @@ monte.traverseVisible(o => {
   for (let i = 0; i < o.count; i++) {
     o.getMatrixAt(i, m);
     m.premultiply(o.matrixWorld);
-    if (b.copy(o.geometry.boundingBox).applyMatrix4(m).intersectsBox(patio) && m.determinant()) verde.push(muestra(o.geometry, m));
+    if (!m.determinant() || !b.copy(o.geometry.boundingBox).applyMatrix4(m).intersectsBox(alrededores)) continue;
+    const planta = muestra(o.geometry, m);
+    orillas.push({ planta, pie: vec().setFromMatrixPosition(m), limites: b.clone() });
+    if (b.intersectsBox(patio)) verde.push(planta);
   }
 });
 assert.ok(verde.length > 30);
+// Comprobar las 36 raíces trasplantadas sobre la malla ya inclinada. En
+// el primer ensayo varias hierbas coincidían con los pétalos de una flor.
+assert.equal(v.BROTES.hierbas.length, 31);
+assert.equal(v.BROTES.flores.length, 5);
+const elegidas = new Set(), cuesta = caras([muestra(ladera)], alrededores);
+for (const [, , x, z] of [...v.BROTES.hierbas, ...v.BROTES.flores]) {
+  const pie = orillas.find(({ pie: p }) => Math.hypot(p.x - x, p.z - z) < .002);
+  assert.ok(pie && !elegidas.has(pie), `Falta la raíz de ${x}, ${z}`);
+  elegidas.add(pie);
+  const alrededor = pie.limites.clone().expandByScalar(.01);
+  const otras = orillas.filter(a => a !== pie && a.limites.intersectsBox(alrededor)).map(a => a.planta);
+  assert.ok(cruces(pie.planta, cuesta.filter(a => a.caja.intersectsBox(alrededor))).length, `Sin suelo en ${x}, ${z}`);
+  assert.equal(cruces(pie.planta, caras(otras, alrededor)).length, 0, `Hojas cruzadas en ${x}, ${z}`);
+}
 const orilla = new v.Modelo();
 v.obraDelMuelle(orilla, new v.Modelo(), v.semilla(9));
 const muelle = caras([muestra(orilla.geometria(0))], zona(23, 1, 91, 5, 3, 5));
