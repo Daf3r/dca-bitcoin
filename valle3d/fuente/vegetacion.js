@@ -177,6 +177,8 @@ function enFranjas(im, n) {
   return G;
 }
 
+/** Las matas y las piedras que quedaban en el camino de los hermanos. */
+const DE_PASO = [[-2.15, 98.85], [0.79, 97.96], [-0.91, 95.89], [-1.34, 97.83], [7.4, 96.62], [-34.42, 74.21], [8.22, 73.94], [22.78, 104.71], [27.23, 104.84], [31.65, 100.95], [32.66, 101.1], [32.88, 101.26], [34.13, 101.82], [35.87, 102.22], [38.18, 102.36], [38.51, 102.25], [38.78, 102.04], [48.58, 96.23], [53.59, 94.1], [54.83, 93.64]];
 /** `franjas`: en cuántas se parte cada sembrado (1, entero). */
 export function vegetacion(franjas = 1) {
   const G = new T.Group(), az = semilla(55), pinos = [], cerca = [], arboles = [[], []], matas = [], cafe = [], hierbas = [], flores = [], piedras = [[], [], []], ocupado = [];
@@ -282,6 +284,8 @@ export function vegetacion(franjas = 1) {
   const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enCampo(x, z, r * s) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
+  // (766) Ni una mata donde juegan los hermanos (juegos.js) ni por donde caminan: las atravesaban. Si cambia un camino, `tests/los_cinco_juntos.mjs` dice cuáles. Se quedan en la lista, sin tamaño: si se sacan, todas las demás giran.
+  for (const p of [matas, ...piedras].flat()) { const [x, , z, s] = p; if (((x - 4.6) / (13.4 + s)) ** 2 + ((z - 105.2) / (3 + s)) ** 2 < 1 || DE_PASO.some(([a, b]) => Math.hypot(x - a, z - b) < 0.02)) p[3] = 0; }
   // Ni delante de la puerta de una casa.
   for (const l of [matas, ...piedras]) for (let i = l.length - 1; i >= 0; i--) if (PUERTAS.some(([x, , z]) => Math.hypot(l[i][0] - x, l[i][2] - z) < 1.7 + 0.7 * l[i][3])) l.splice(i, 1);
   for (const l of [hierbas, flores]) quita(l, -0.9, 0.3);

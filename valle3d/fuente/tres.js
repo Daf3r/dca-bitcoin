@@ -9,7 +9,7 @@ import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
 import { largos } from './terreno.js';
-import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, metroDe, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, metroDe, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALA_CIRCO, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
@@ -143,10 +143,10 @@ export function tres({ alCambiar, viejos, vecino }) {
         p.ry += H.rumbo ?? 0;
         // Un rato en que se anda: dónde va y a qué paso lo dice el rato.
         const e = r.va?.(q, cc, g.dura, abre - g.c0);
-        if (e) { Object.assign(p, { x: e.x, z: e.z, y: pisoAbajo(e.x, e.z), ry: e.ry }); H.anda = e.anda; H.zanco = e.dist / (0.577 * L); }
+        if (e) { Object.assign(p, { x: e.x, z: e.z, y: e.y ?? pisoAbajo(e.x, e.z), ry: e.ry }); H.anda = e.anda; H.zanco = e.dist / (0.577 * L); }
         // Se voltea dando pasitos.
         if (h.rumbo !== undefined && !h.sienta) { const v = abs((hace(cc + 0.12).rumbo ?? 0) - (hace(cc - 0.12).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
-        if (a) { const w = H.sienta ?? 0; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 && !h.acuesta ? 1 : 0); H.zanco = w * 1.5; }
+        if (a && H.sienta) { const w = H.sienta; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 && !h.acuesta ? 1 : 0); H.zanco = w * 1.5; }
         if (h.corre) { p.x += h.corre[0]; p.y += h.corre[1]; p.z += h.corre[2]; p.ry += h.corre[3]; } // se arrima en su sitio
         // Se trepa a los hombros del guía ya sentado, y se baja antes de que se levante.
         if (r.hombros === q && h.hombros > 0) {
@@ -367,16 +367,16 @@ export function tres({ alCambiar, viejos, vecino }) {
     /** Si hoy mandan ellos: entonces los tres de siempre no se ven. Al entrar en la película se quedan sin plan antes de que llegue el cuadro siguiente. */
     get activo() { return mandan && Boolean(plan); },
     /** Lo sembrado que estorba. */
-    estorba: (x, z, r) => Boolean(hoy) && TALA.some(([a, b, k]) => (x - a) ** 2 + (z - b) ** 2 < (k + r * 0.4) ** 2),
-    /** Lo de hoy (dia-3d.js: `hermanos`: la fecha y sus ratos), o nada. Devuelve si hay algo nuevo que vestir. */
+    estorba: (x, z, r) => Boolean(hoy) && [...TALA, ...(conCirco() ? TALA_CIRCO : [])].some(([a, b, k]) => (x - a) ** 2 + (z - b) ** 2 < (k + r * 0.4) ** 2),
+    /** Lo de hoy (dia-3d.js: `hermanos`: la fecha y sus ratos), o nada. Devuelve si hay algo nuevo que vestir o que quitar del pasto. */
     pon(dia) {
       if (!dia || !ANDAN) { if (hoy) { hoy = plan = null; G.visible = false; prestan(false); } return false; }
       if (!hoy) prestan();
       hoy = dia;
-      conCirco(dia.circo);
+      const habia = conCirco(), cambia = conCirco(dia.circo) !== habia;
       conPortal(dia.portal);
       replantea(planTu, planLejos);
-      if (todos.length) return false;
+      if (todos.length) return cambia;
       levanta();
       alCambiar?.(G);
       return true;

@@ -1,9 +1,10 @@
 // (762) El día del más chico. Hace lo que hacen sus hermanos, un compás después y a su manera, y se queda cerca de Puppy. Aquí está la cuenta: para un segundo del día, dónde está y qué hace. Los planes de los otros tres no cambian por él:
 // los lee (tres-plan.js) y se acomoda. Su sitio es el tablado, delante de la manta; de ahí se tira por la trampilla para ir a almorzar.
+import { JUNTOS } from './con-ellos.js';
 import { TOMA as V } from './gestos.js';
 import { A_LA_BOCA, alBanco, CALLEJON, DE_PIE, leSirven, tandas, TIRO } from './peluche-almuerzo.js';
 import { capas, entre } from './peluche-manos.js';
-import { GRADAS, RAMPA, seSienta, SILLA, SUELO, VISITA } from './peluche-paso.js';
+import { ESCALA, GRADAS, RAMPA, seSienta, SILLA, SUELO, TRAMOS, VISITA } from './peluche-paso.js';
 import { ATAJO, bocado, DETRAS, NIDO, RATOS } from './tres-lugares.js';
 import { anda, enTramo, tira } from './tres-plan.js';
 import { mezcla, paso } from './util.js';
@@ -30,13 +31,15 @@ export const fuera = (plan, a, b) => visitas(plan).some((t) => t < b && t + 2 * 
 /** De las casas a su banquito va detrás de Puppy, por donde él. */
 const DETRAS_DE_EL = 1.75, VEL = 1.5;
 
+/** Lo que tarda del tablado al fondo del hoyo. */
+const BAJA = anda(0, 'arriba', CASA, SALE, ATAJO.frente, { vel: 2 }).t1 + tira('chiquitin', 0).t1;
 /** Quieto en un sitio, con lo que esté haciendo ahí. */
 const quieto = (t0, t1, talla, en) => ({ clase: 'quieto', t0, t1, talla, en });
 const planes = new WeakMap();
 /** Su plan del día: tramos, y cuándo abre la trampilla. `desde`: el segundo del día en que llegó el archivo, si el valle ya estaba a la vista: entonces sale de la trampilla en ese momento. */
 export function planDe(plan, desde = 0) {
-  const ya = planes.get(plan);
-  if (ya?.desde === desde) return ya;
+  const ya = planes.get(plan), { dia } = JUNTOS;
+  if (ya?.desde === desde && ya.dia === dia) return ya;
   const l = [], abre = [], r = plan.ratos.comen, L = r ? tandas(r.dura, desde > r.c0 - 14 ? max(0, desde - r.c0) : 0) : [], casa = (t0, t1) => {
     for (const v of visitas(plan)) {
       if (v < t0 + 4 || v + 2 * SUBE + ESTA > t1 - 4) continue;
@@ -46,23 +49,25 @@ export function planDe(plan, desde = 0) {
   };
   /** Sale de la trampilla y se va a su sitio. */
   const vuelve = (t) => { const b = tira('chiquitin', t, true), g = anda(b.t1, 'arriba', ATAJO.frente, [...SALE].reverse(), CASA, { vel: 2, piso: RAMPA }); abre.push([t - 0.75, b.t1 + 0.2]); l.push({ ...b, asoma: true }, g); return g.t1; };
+  /** Del tablado al hoyo, desde el segundo `t0`. */
+  const baja = (t0) => { const w = anda(t0, 'arriba', CASA, SALE, ATAJO.frente, { vel: 2, piso: RAMPA }), b = tira('chiquitin', w.t1); abre.push([b.t0 - 0.8, b.t1]); l.push(w, b); return b.t1; };
+  const p = { desde, dia, l, abre, L, comen: r }, mesa = [];
+  planes.set(plan, p);
+  if (L.length) {
+    const ida = anda(r.c0 + L[0].ini + DETRAS_DE_EL, 'abajo', [...DETRAS, 0], CALLEJON, DE_PIE.peque, { vel: VEL, sin1: true }), fin = r.c0 + L.at(-1).fin + 0.4;
+    mesa.push({ ...ida, asoma: true }, { ...quieto(ida.t1, fin, 'abajo', 'mesa'), c0: r.c0, dura: r.dura }, anda(fin, 'abajo', DE_PIE.peque, [...CALLEJON].reverse(), [...DETRAS, 0], { vel: VEL, sin2: true }));
+    p.acaba = r.c0 + L.at(-1).acaba;
+  }
+  // Si un camino no tiene salida, ese día se quedan los dos como si el archivo de los juegos no hubiera llegado, y los demás siguen en lo suyo.
+  if (dia) try { dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas: visitas(plan), CAMINO: ESCALA + TRAMOS.todo.dura }); return p; } catch (e) { console.warn(e); l.length = abre.length = 0; }
   let t = 0;
   if (desde > 0) t = !L.length || desde < r.c0 - 40 || desde > r.c0 + r.dura ? vuelve(desde + 1) : H24;
   if (L.length) {
-    const ida = anda(r.c0 + L[0].ini + DETRAS_DE_EL, 'abajo', [...DETRAS, 0], CALLEJON, DE_PIE.peque, { vel: VEL, sin1: true }), fin = r.c0 + L.at(-1).fin + 0.4;
-    if (t < H24) {
-      const w = anda(0, 'arriba', CASA, SALE, ATAJO.frente, { vel: 2, piso: RAMPA }), b = tira('chiquitin', 0), t0 = max(t + 2, ida.t0 - 3 - w.t1 - b.t1);
-      casa(t, t0);
-      l.push({ ...w, t0, t1: t0 + w.t1 }, { ...b, t0: t0 + w.t1, t1: t0 + w.t1 + b.t1 });
-      abre.push([t0 + w.t1 - 0.8, t0 + w.t1 + b.t1]);
-    }
-    const regreso = anda(fin, 'abajo', DE_PIE.peque, [...CALLEJON].reverse(), [...DETRAS, 0], { vel: VEL, sin2: true });
-    l.push({ ...ida, asoma: true }, { ...quieto(ida.t1, fin, 'abajo', 'mesa'), c0: r.c0, dura: r.dura }, regreso);
-    t = vuelve(regreso.t1 + 4);
+    if (t < H24) { const t0 = max(t + 2, mesa[0].t0 - 3 - BAJA); casa(t, t0); baja(t0); }
+    l.push(...mesa);
+    t = vuelve(mesa[2].t1 + 4);
   }
   if (t < H24) casa(t, H24 + 99);
-  const p = { desde, l, abre, L, comen: r };
-  planes.set(plan, p);
   return p;
 }
 export const abierta = (p, s) => p.abre.reduce((k, [a, b]) => max(k, entre(a, a + 0.7, b, b + 0.7, s)), 0);
@@ -136,6 +141,7 @@ function arribaConEllos(u, q, L) {
 export function donde(p, plan, s, dentro) {
   const g = p.l.find((x) => s < x.t1);
   if (!g || s < g.t0) return null;
+  if (g.pone) return g.pone(s);
   const L = TALLA[g.talla], H = { manos: [null, null] };
   if (g.clase === 'quieto') {
     if (g.en === 'visita') return arribaConEllos(s - g.t0, g.t1 - s, L);

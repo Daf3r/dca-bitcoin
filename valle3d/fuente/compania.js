@@ -2,6 +2,7 @@
 // dibujan: sus cuerpos, sus sombras, la charola y las pupusas.
 import * as T from 'three';
 import { charola } from './chef.js';
+import { JUNTOS } from './con-ellos.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
 import { abierta, AFUERA, donde, EN_LA_CENA, planDe, RITMO as RITMO_PEQUE, TALLA, visitas } from './peque-dia.js';
@@ -78,6 +79,8 @@ export function compania({ tarde = false } = {}) {
   /** La pupusa del guía: con la otra patita, en el rato en que no le están dando pan. */
   const mordida = (c, dura) => { const [cada, sale] = COMEN.guia, n = floor((c + sale) / cada), c0 = n * cada - sale; return c0 < 0 || c0 + 12 > dura || !plan1.L.some((v) => v.sirve.guia + TIRO.cae < c0) ? null : bocado(c - c0, cada, cada - 1); };
 
+  /** El plan del más chico a esta hora. Al empezar otro día, el archivo ya estaba desde el principio. */
+  const alDia = (plan, s) => { if (s < ahora - 3600) desde = 0; ahora = s; return (plan1 = JUNTOS.hoy = planDe(plan, desde ??= max(1, s))); };
   conCampo(() => (desde === null || !plan0 ? null : [ahora, desde, plan0]));
 
   return {
@@ -85,7 +88,7 @@ export function compania({ tarde = false } = {}) {
     /** A qué segundos del día sube el más chico con los de arriba. Lo usan las pruebas. */
     get visitas() { return plan0 ? visitas(plan0) : []; },
     /** Cuánto abre cada puerta, de 0 a 1. */
-    abre: (plan, s, cual) => (cual === 'trampilla' ? max(abierta(plan1 = planDe(plan, desde ??= max(1, s)), s), abreDeNoche(s, desde)) : 0),
+    abre: (plan, s, cual) => (cual === 'trampilla' ? max(abierta(alDia(plan, s), s), abreDeNoche(s, desde)) : 0),
     /** El gorro y la bufanda de Navidad del más chico. Devuelve si hay algo nuevo que vestir. */
     abriga(si) {
       if (!si && !abrigo) return false;
@@ -97,9 +100,8 @@ export function compania({ tarde = false } = {}) {
     mueve(t, { plan, seg, tres, ...op }) {
       G.visible = Boolean(plan);
       if (!plan) return;
-      plan1 = planDe(plan, desde ??= max(1, seg));
-      ahora = seg; plan0 = plan;
-      const r = plan1.comen, c = r ? seg - r.c0 : -1e6, L = plan1.L, k = donde(plan1, plan, seg, dentroDe), y = L.length ? puppy(L, c, dentroDe) : null, de = Object.fromEntries(tres.map((o) => [o.quien, o])), n = y ? null : deNoche(plan, seg, desde);
+      alDia(plan, seg); plan0 = plan;
+      const r = plan1.comen, c = r ? seg - r.c0 : -1e6, L = plan1.L, k = donde(plan1, plan, seg, dentroDe), y = L.length ? puppy(L, c, dentroDe) : null, de = Object.fromEntries(tres.map((o) => [o.quien, o])), n = y ? null : deNoche(plan, seg, desde) ?? plan1.puppy?.(seg);
       for (const o of uniforme) o.visible = !n; // de noche ya se lo quitó
       for (const [i, s, x] of [[0, p1, y ?? n], [1, k1, k]]) if (!x) { s.obj.visible = s.antes = false; S.setMatrixAt(i, NADA); }
       // Puppy, con su charola: la lleva por las dos orillas, la patita del lado de la mesa va echando las pupusas, y ya sentado la deja en la mesa.

@@ -140,9 +140,8 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
           musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-29.2, 101.6, -0.05, festeja(0)], maestra: [-42.3, 107.3, 0.3, festeja(0.2)], globero: [-53.6, 105.6, 0.4, festeja(0.35)], // (el pescador sigue en su muelle: llegaba cuando ya se acababa, y le pasaba por delante al cartero)
         }, saca: () => [...g.saca(), laBanca()] };
       }
-      if (con !== 'comen') return g;
-      const { pescador } = g.estan;
-      return { ...g, estan: { cartero: [-42.2, 100.5, 0.3, festeja(0.4)], abuela: [-39, 99.4, 0.24, festeja(0.1)], osezna: [-41.4, 105.6, 0.2, festeja(0.3)], musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-26.55, 102.05, -0.3, festeja(0)], osezno: [-23.8, 105.4, -0.15, festeja(0.5)], maestra: [-23.4, 100.9, -0.2, festeja(0.2, null, true)], globero: [-20.6, 102, -0.35, festeja(0.35)], pescador }, saca: () => [...g.saca(), ...servida()] };
+      if (con !== 'comen') return g; // (aquí tampoco viene el pescador, por lo mismo)
+      return { ...g, estan: { cartero: [-42.2, 100.5, 0.3, festeja(0.4)], abuela: [-39, 99.4, 0.24, festeja(0.1)], osezna: [-41.4, 105.6, 0.2, festeja(0.3)], musico: [-50.4, 102.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-26.55, 102.05, -0.3, festeja(0)], osezno: [-23.8, 105.4, -0.15, festeja(0.5)], maestra: [-23.4, 100.9, -0.2, festeja(0.2, null, true)], globero: [-20.6, 102, -0.35, festeja(0.35)] }, saca: () => [...g.saca(), ...servida()] };
     },
   };
 }

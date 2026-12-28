@@ -1,5 +1,6 @@
 // (764) La noche de Puppy. Después de guardar los trastes de la cena vuelve, ya sin uniforme: sube por la trampilla, el chiquitín le hace campo, baja al tablado y se sienta junto al más chico. Oye el cuento, duerme ahí y en la mañana es el
 // primero que despierta. Se va cuando los tres hermanos andan en el camino. Viene todas las noches, haya cena o no: así, al cambiar el día, ahí sigue. Aquí está la cuenta; no se dibuja nada.
+import { JUNTOS } from './con-ellos.js';
 import { TOMA as V } from './gestos.js';
 import { CENA, MIDE } from './peluche-lugares.js';
 import { capas, entre } from './peluche-manos.js';
@@ -14,8 +15,8 @@ const { max, min, sin } = Math, H24 = 86400;
 const VUELVE = 19.52 * 3600, SE_VA = 7.68 * 3600, PIE = TRAMOS.todo.dura, CAMINO = ESCALA + PIE, POCO = 300;
 /** Cuándo sube, si el archivo llegó en `desde` con el valle ya a la vista; nada, si ya estaba. */
 const entra = (s, desde) => (s >= VUELVE - 5 ? max(VUELVE, desde + 8) : desde > 0 ? desde + 8 : null);
-/** Los pasos de esa hora: [cuándo empieza en las escaleras, si va de regreso]. */
-const pasos = (s, desde) => { const e = entra(s, desde); return s < VUELVE - 5 ? (e !== null && e > SE_VA - POCO ? [] : [...(e === null ? [] : [[e, false]]), [SE_VA, true]]) : [[e, false]]; };
+/** Los pasos de esa hora: [cuándo empieza en las escaleras, si va de regreso]. (766) Si pasa el día con ellos, los de todo el día (los-juegos.js). */
+const pasos = (s, desde) => { const e = entra(s, desde); return JUNTOS.hoy?.pasos ?? (s < VUELVE - 5 ? (e > SE_VA - POCO ? [[-H24, true]] : [...(e === null ? [] : [[e, false]]), [SE_VA, true]]) : [[e, false]]); };
 /** Cuánto abre la trampilla para él. */
 export const abreDeNoche = (s, desde) => pasos(s, desde).reduce((k, [t, va]) => max(k, va ? entre(t + PIE - 1.2, t + PIE - 0.5, t + CAMINO, t + CAMINO + 0.7, s) : entre(t - 0.7, t, t + ESCALA + 1, t + ESCALA + 1.7, s)), 0);
 /** Cuánto se hace a un lado el chiquitín para que pase. */
@@ -27,6 +28,8 @@ const asoma = (s, c, dura, plan) => { const v = s % CADA; return [FILA[Math.floo
 const haciaEl = (q, yo) => (RATOS.descansan.asiento[q][0] > SILLA[yo].orilla[0] ? 0.8 : -0.8);
 /** El brinquito del chiquitín para hacer campo; `dePie`, sin irse para atrás. */
 const aUnLado = (k, dePie) => [-0.95 * k, 0.9 * k * (1 - k), dePie ? 0 : CENA.cede[1] * k, 0];
+/** (765) Cuánto llevan echadas las cobijitas de los dos (tres-cosas.js: `cobijita`): salen del cojín antes de que el más chico se acueste, y vuelven a él cuando ya se despertaron. */
+const TAPA = { duermen: (c) => paso(9.6, 12, c) + paso(16.4, 19.6, c), despiertan: (c, dura) => { const s = c - (dura - FLOJO); return 2 - paso(1, 3, s) - paso(3.2, 5.4, s); } };
 /** Los ratos en que los tres están sentados arriba: si él pasa, el chiquitín se corre de un brinquito. `reloj`: [el segundo del día, desde cuándo está el archivo, el plan de los tres]. */
 export function conCampo(reloj) {
   EN_LA_CENA.amigo = (s, plan) => {
@@ -35,6 +38,7 @@ export function conCampo(reloj) {
     if (ve > 0 || g?.rato !== 'descansan') return [ve, suma((t, va) => (va ? entre(t + 1.8, t + 2.8, t + PIE - 0.4, t + PIE + 0.6, s) : 0)), 0.85];
     return [k, q === 'camisita' ? k : 0, haciaEl(q, 'peque')];
   };
+  for (const r in TAPA) RATOS[r].abajo = (c, dura) => { const w = reloj(); return w ? TAPA[r](c, dura) * (w[1] ? paso(34, 38, w[0] - w[1]) : 1) : 0; };
   for (const r of ['descansan', 'cuento', 'arriba']) RATOS[r].hace = Object.fromEntries(Object.entries(RATOS[r].hace).map(([q, hace]) => [q, (c, dura) => {
     const h = hace(c, dura), w = reloj(), k = w && q === 'chiquitin' && r !== 'arriba' ? campo(...w) : 0, [quien, v] = w && r === 'descansan' && !k ? asoma(w[0], c, dura, w[2]) : [], [hola, sitio] = w && r !== 'cuento' ? deVisita(w[2], w[0]) : [0, 0];
     if (hola > 0 || sitio > 0) return { ...h, gira: mezcla(h.gira ?? 0, q === 'chiquitin' ? 0.85 : 0.6, hola), cielo: (h.cielo ?? 0) * (1 - hola), ...(q === 'chiquitin' && { saluda: max(h.saluda ?? 0, hola), corre: aUnLado(sitio, r !== 'descansan') }) };
@@ -88,16 +92,13 @@ function conEllos(g, s, plan) {
 
 /** Dónde está y qué hace en el segundo `s`: { p: [x, y, z, ry], rz, L, H, piso }. Nada si no anda arriba. */
 export function deNoche(plan, s, desde) {
-  if (s >= SE_VA + CAMINO && s < VUELVE) return null;
-  const L = MIDE.arriba, e = entra(s, desde), H = { manos: [null, null], cola: 1 }, vuelve = s < VUELVE - 5 && s >= SE_VA;
-  if (e !== null && !vuelve && (s < e || (s < VUELVE - 5 && e > SE_VA - POCO))) return null;
-  const u = vuelve ? SE_VA + CAMINO - s : e === null ? H24 : s - e;
-  if (vuelve && e !== null && e > SE_VA - POCO) return null;
+  const l = pasos(s, desde), i = l.findLastIndex(([t]) => t <= s), [e, vuelve] = l[i] ?? [-H24, l[0]?.[1] === false], u = vuelve ? e + CAMINO - s : s - e, L = MIDE.arriba, H = { manos: [null, null], cola: 1 };
+  if (u < 0) return null;
   if (u < CAMINO) {
     const d = u < ESCALA ? enEscalera(u / ESCALA, vuelve) : enPaso('todo', u - ESCALA, vuelve);
     return { p: d.p, L, H: { ...H, anda: d.anda, zanco: d.dist / (0.577 * L) }, piso: d.p[1] };
   }
-  const q = s < VUELVE - 5 ? SE_VA - s : H24, k = min(paso(0.15, 1.25, u - CAMINO), paso(0.15, 1.25, q)), h = arriba(plan, s, conEllos), r = h.recoge ?? 0;
+  const q = (l[i + 1]?.[0] ?? H24 * 2) - s, k = min(paso(0.15, 1.25, u - CAMINO), paso(0.15, 1.25, q)), h = arriba(plan, s, conEllos), r = h.recoge ?? 0;
   for (const n of ['patalea', 'gira', 'baja', 'cielo', 'ladea', 'mece', 'duerme']) if (h[n]) H[n] = h[n] * k;
   H.cola = mezcla(1, h.cola ?? 0.3, k); H.sienta = k;
   H.manos = (h.manos ?? [null, null]).map((m) => m && { capas: m.capas.map(([a, n]) => [a, n * k]) });

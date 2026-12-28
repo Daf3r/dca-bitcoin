@@ -5,6 +5,8 @@
  * @type {Record<string, [string, string, string, string]>} */
 const ANDAN = {
   saludan: ['salieron al camino a saludar', 'Una visita en el camino', 'Salieron a saludar, y el chiquitín va en hombros del guía para que lo vean primero.', 'tu'],
+  lleva: ['andan jugando en el prado', 'La lleva', 'Quien la lleva cuenta con los ojos tapados y corre detrás del que sigue. Juegan los cinco: Puppy también.', 'orilla'],
+  pelota: ['andan jugando en el prado', 'La pelota', 'Se la pasan de mano en mano y al último siempre se le va. Puppy corre por ella y la trae de vuelta.', 'orilla'],
   pesca: ['andan en el muelle', 'En el muelle', 'El de la camisita cuenta de qué tamaño era el pescado. El guía no le cree.', 'laguna'],
   escuela: ['andan en la escuela', '¿Cuánto creció?', 'El guía marca al chiquitín en la puerta de la escuela. El de la camisita se mide solo.', 'escuela'],
   cartero: ['andan entregando cartas', 'Una carta por entregar', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'plaza'],

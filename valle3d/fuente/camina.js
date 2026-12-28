@@ -36,6 +36,8 @@ const PINTURA = { es: (x, z) => x > 18.9 && x < 28.5 && z > 66 && z < 76, x: LOM
 const OBRA = { es: (x, z) => x > -18.2 && x < 4 && z < 94.2, x: -17.1, z: 101.6, sigue: [[-14.9, 99.2], [-12, 95.6], [-10.2, 92.6], [-9.6, 89.8]] };
 /** (542) Mientras hay circo, la pista queda en medio del prado: hacia el muelle se pasa por delante. */
 const RODEO = [[-10, 106], [0, 107], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], ...PRADO.sigue.slice(6)], DERECHO = PRADO.sigue;
+/** (766) Y mientras los hermanos juegan ahí, por la orilla de adelante. */
+const ORILLA = [[-11, 106.8], [-6.4, 110.8], [0, 112.2], [8, 112.4], [17.6, 112.3], [22, 108.4], [32, 104.6], [41, 103], ...PRADO.sigue.slice(6)];
 /** Al circo se llega por el prado; a los de este lado, derecho, y a los del otro se les llega dando la vuelta por delante de la pista. */
 const CARPA = [[-10, 106], [0, 106.4], [6, 109.6]], conCirco = (x, z) => PRADO.sigue === RODEO && z > 102 && x > 9 && x < 28;
 const CIRCO = { es: (x, z) => conCirco(x, z) && x <= 21.6, x: -16.6, z: 105.2, sigue: CARPA }, CIRCO_ALLA = { es: conCirco, x: -16.6, z: 105.2, sigue: [...CARPA, [9.4, 113.6], [14, 115.2], [23, 114.6], [26.4, 112]] };
@@ -46,7 +48,7 @@ const enAgua = (x, z) => (Math.abs(z - 95.4) > 1.2 || x < 37) && aLaguna(x, z) <
 const LAGUNA = { es: enAgua, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 5), [35.9, 101.4], [34.4, 97]] }, PONIENTE = { es: (x, z) => x > 22 && x < 33 && z < 98, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 4), [23.4, 99], [24.4, 96]] };
 /** (645) A la arena del otro lado del muelle se va por la orilla de atrás: derecho, cruzaban la laguna y el muelle de través. */
 const ARENA = { es: (x, z) => x > 33 && x < 50 && z < 90.6, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 11), [50.8, 92.4], [48.6, 87], [44, 85.4], [37, 85.6]] };
-export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
+export const hayCirco = (si, juegan) => { PRADO.sigue = si ? RODEO : juegan ? ORILLA : DERECHO; };
 /** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
 /** (675) A la calle de atrás se va por el callejón de la ceiba. */
 const CALLE = { es: (x, z) => x < -30 && z > 66 && z < 84, x: -36.7, z: 94.6, sigue: [[-36.65, 91.4], [-38.4, 88.4], [-41.6, 80], [-44.6, 75.4]] };

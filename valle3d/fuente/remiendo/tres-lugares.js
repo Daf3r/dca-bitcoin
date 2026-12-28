@@ -12,7 +12,7 @@ import { mezcla, paso, tope } from './util.js';
 export * from '../tres-lugares.js';
 
 const { abs, atan2, cos, hypot, max, sin, PI } = Math;
-const { capas, entre, seno, vuelta } = VALLE;
+const { capas, entre, porEscalones, seno, vuelta } = VALLE;
 export const ANDAN = true;
 /** El piso de la hombrera. */
 export const NIDO = 42.05;
@@ -54,9 +54,9 @@ export const TALA = [];
 const CRUCE = [-2, 73.3];
 export const ATAJO = {
   ...VALLE.ATAJO, trampa: [PUESTOS.trampilla[0], PUESTOS.trampilla[2]], frente: alHombro(VALLE.ATAJO.frente), dentro: enBolsillo(-1.9), puerta: [enBolsillo(0.6), enBolsillo(2.6)],
-  salen: { camisita: [-2, 74.9, 0.25], chiquitin: [-1.2, 71.9, 0.3], guia: [-4.2, 71.3, 0.1] },
-  /** Cada uno arranca derecho de donde se sacudió, sin pasar por el cruce de la puerta; solo el guía, si va para la derecha, pasa por él. */
-  arranca: (q, hacia) => (q === 'guia' && hacia?.[0] > 0 ? undefined : []), aUnLado: CRUCE,
+  salen: { camisita: [-2.3, 74.9, 0.25], chiquitin: [-1.2, 71.9, 0.3], guia: [-4.2, 71.3, 0.1] },
+  /** Cada uno arranca derecho de donde se sacudió, sin pasar por el cruce de la puerta; solo el guía, si va para la derecha, pasa por donde se sacudió el chiquitín, que ya va adelante, y no encima del de la camisita, que espera. */
+  arranca: (q, hacia) => (q === 'guia' && hacia?.[0] > 0 ? [[-2.5, 71.5], [-0.8, 72.4]] : []), aUnLado: CRUCE,
 };
 export const RODEOS = todos(VALLE.RODEOS, (l) => l.map(alHombro));
 
@@ -66,7 +66,7 @@ const { CRUCES, CAMINOS } = VALLE.PLANO, SOBRAN = /^(bodega|escuela|mural|esquin
 export const CEBRA = [[-3.6, 73.4], [-8, 76.4]];
 Object.assign(CRUCES, { bodega: CRUCE, cebra: CEBRA[0], acera: CEBRA[1], aros: [7.2, 88.9], telar: [13.6, 94.8], frente: [13.4, 102.6], capitas: [20.4, 87.2] });
 CAMINOS.splice(0, Infinity, ...CAMINOS.filter(([a, b]) => !SOBRAN.test(a) && !SOBRAN.test(b)), ['bodega', 'cebra'], ['cebra', 'acera'], ['acera', 'patio'], ['bodega', 'aros', [0.1, 75.8], [0.7, 79.5], [1.8, 83.4], [3.9, 87]],
-  ['aros', 'loma'], ['aros', 'telar', [10.4, 91.2]], ['telar', 'capitas', [12.6, 91], [14, 87.8], [15.8, 85.9], [18.8, 86.2]], ['capitas', 'aros', [18.8, 86.2], [15.8, 85.9], [12.6, 87.6], [9.6, 88.6]], ['telar', 'loma'], ['telar', 'frente', [14.6, 98]]);
+  ['aros', 'loma'], ['aros', 'telar', [10.4, 91.2]], ['telar', 'capitas', [12.6, 91], [14, 87.8], [15.8, 85.9], [18.8, 86.2]], ['capitas', 'aros', [18.8, 86.2], [15.8, 85.9], [12.6, 87.6], [9.6, 88.6]], ['telar', 'loma'], ['telar', 'frente', [14.6, 98]], ['aros', 'norte', [4.6, 91.4], [1.4, 95]], ['norte', 'frente', [4.6, 100], [9.4, 101.6]]);
 
 export const { ARRIBA, cuestaArriba, metroDe, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan, dentro: [12.4, 0.2], fijos: GUARDIAS });
 export const HOMBROS = todos(VALLE.HOMBROS, alHombro);
@@ -90,9 +90,9 @@ const enLazo = (t, a) => [mezcla(LAZO.a[0], LAZO.b[0], t) - LU[1] * a, mezcla(LA
 /** Cu-cú: cada 24 segundos se asoma por un lado de la capita y por el otro. `x`, cuánto se corre; `ve`, si se le ve la cara. */
 const cucu = (c, dura) => { const [w, k] = vuelta(c - 2, 24, dura - 4), a = w < 0 ? 0 : entre(5, 5.9, 8.4, 9.2, w), b = w < 0 ? 0 : entre(14, 14.9, 18.6, 19.4, w); return { w, k, x: a - b, ve: a + b, hola: w < 0 ? 0 : entre(15.2, 15.8, 18, 18.6, w) }; };
 export const RATOS = {
-  ...VALLE.RATOS,
+  ...VALLE.RATOS, ...VALLE.porAtras(VALLE.RATOS),
   arriba: { ...VALLE.RATOS.arriba, estan: todos(VALLE.RATOS.arriba.estan, alHombro) },
-  ...deNoche({ estan: todos(VALLE.RATOS.cuento.estan, alHombro), asiento: todos(VALLE.RATOS.cuento.asiento, sentado), cama: sentado(VALLE.RATOS.cuento.cama) }),
+  ...deNoche({ estan: todos(VALLE.RATOS.cuento.estan, alHombro), asiento: todos(VALLE.RATOS.cuento.asiento, sentado), cama: sentado(VALLE.RATOS.cuento.cama), ronda: { camisita: [[4.9, 1.45, 0.35]], chiquitin: [[14.8, -0.3], [14.9, -1.2, 1.1]] }, piso: porEscalones(ESCALERA, NIDO) }),
   // 8:30, el telar: el de la camisita y el guía se pasan la lanzadera, y el chiquitín brinca en el pedal para que baje el peine.
   telar: {
     talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], cruce: 'frente', llega: 'frente', entra: { camisita: [[9.6, 103], [6.4, 102.4]], chiquitin: [[9.6, 103]], guia: [] }, sale: { camisita: [[6.4, 102.4], [9.6, 103]], chiquitin: [[9.6, 103]] },
@@ -131,7 +131,7 @@ export const RATOS = {
   },
   // 15:00, otra vez el telar: el gato, en el carrete de arriba; ellos lo buscan detrás, a lo lejos y por el suelo.
   gato: {
-    ...VALLE.RATOS.gato, fila: ['guia', 'chiquitin', 'camisita'], cruce: 'frente', llega: 'frente', entra: { camisita: [], chiquitin: [], guia: [[9.6, 103], [7, 102.4]] }, sale: { guia: [[7, 102.4], [9.6, 103]] },
+    ...VALLE.RATOS.gato, fila: ['guia', 'chiquitin', 'camisita'], cruce: 'frente', llega: 'frente', desde: { pelota: { directo: true, entra: { guia: [], camisita: [[13.4, 102.6]], chiquitin: [[5.6, 106], [9.6, 104]] } } }, entra: { camisita: [], chiquitin: [], guia: [[9.6, 103], [7, 102.4]] }, sale: { guia: [[7, 102.4], [9.6, 103]] },
     estan: { camisita: [12.9, 99.2, -2.2], chiquitin: [10.5, 101.2, 0], guia: [5.6, 100.4, 0.45] },
   },
 };

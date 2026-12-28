@@ -1,9 +1,10 @@
 // (676) Los tres hermanos en su manta: descansan, el cuento, cómo se duermen y cómo se despiertan. Son cuatro ratos seguidos en el mismo sitio: de uno a otro nadie se levanta ni camina (tres-plan.js: `juntos`), solo
 // pasan de un gesto al otro. Dónde se sienta cada quien lo dice el mapa; lo que hacen es igual en todos. Con ellos van tres cosas: el libro grande, la cobija y la almohada.
 import { TOMA as V } from './gestos.js';
+import { anda, enTramo } from './tres-plan.js';
 import { mezcla, paso } from './util.js';
 
-const { floor, max, sin, PI } = Math;
+const { floor, max, min, sin, PI } = Math;
 const entre = (a, b, c, d, x) => paso(a, b, x) * (1 - paso(c, d, x)), seno = (a, b, x) => (x <= a || x >= b ? 0 : sin((PI * (x - a)) / (b - a)) ** 2);
 const capas = (...l) => { const c = l.filter(([, k]) => k > 0.001); return c.length ? { capas: c } : null; };
 /** En qué va lo que se repite cada `n` segundos: [cuánto lleva de esta vuelta, qué vuelta es]. */
@@ -38,22 +39,44 @@ const SUENA = {
   camisita: (c) => ({ sienta: 1, duerme: 1, vuelca: -0.13, baja: 0.3 + 0.05 * sin(c * 1.1 + 1), ladea: -0.26, mece: 0.05 * sin(c * 1.1 + 1), manos: [capas([V.reposa, 0.9]), capas([V.panza, 1])] }),
   chiquitin: (c) => ({ sienta: 0.2, acuesta: 1, duerme: 1, baja: 0.12 + 0.04 * sin(c * 1.25), mece: 0.04 * sin(c * 1.25), manos: [capas([V.junta, 1]), capas([V.junta, 1])] }),
 };
+// (765) No se quedan clavados: cada seis minutos uno se levanta, camina hasta la orilla, mira a lo lejos con la patita en la frente, saluda y vuelve a su sitio. Se turnan, y nunca mientras el más chico anda de visita (peque-dia.js: `visitas`, también cada seis minutos).
+const CADA = 360, SALE = { camisita: 130, chiquitin: 290 }, ESTIRA = 215, MIRA = 11;
+/** @param {any} estan dónde está cada quien de pie @param {any} va por dónde y hasta dónde, [...puntos, [x, z, hacia dónde mira]] @param {(x: number, z: number) => number} piso */
+export function paseos(estan, va, piso, sentados = true) {
+  const G = {}, L = sentados ? 1.3 : 0.1, tramos = (q) => { if (G[q]) return G[q]; const l = va[q], fin = l.at(-1), op = { vel: 1.7, piso }, ida = anda(L, 'arriba', estan[q], l.slice(0, -1), fin, op); return (G[q] = { ida, vuelta: anda(ida.t1 + MIRA, 'arriba', fin, l.slice(0, -1).reverse(), estan[q], op) }); };
+  /** [Cuánto lleva de su paseo, cuánto está de pie, cuánto lleva en la orilla, cuánto le falta ahí]. */
+  const enPaseo = (q, c, dura) => { if (!va[q] || c < SALE[q]) return null; const u = (c - SALE[q]) % CADA, { ida, vuelta: v } = tramos(q), T = v.t1 + L; return u >= T || c - u + T > dura - 20 ? null : [u, paso(0, L, u) * (1 - paso(v.t1, T, u)), u - ida.t1, v.t0 - u]; };
+  const deja = (h, k) => { const n = { ...h, brinca: k > 0.02 ? 0 : h.brinca }; for (const x of ['gira', 'baja', 'cielo', 'ladea', 'mece', 'saluda', 'patalea', 'prepara']) if (h[x]) n[x] = h[x] * (1 - k); n.manos = (h.manos ?? [null, null]).map((m) => m && { capas: m.capas.map(([a, w]) => [a, w * (1 - k)]) }); return n; };
+  return {
+    va(q, c, dura) { const e = enPaseo(q, c, dura); if (!e) return null; const { ida, vuelta: v } = tramos(q), g = e[0] < ida.t1 + MIRA / 2 ? ida : v; return enTramo(g, min(g.t1, max(g.t0, e[0]))); },
+    /** Lo de siempre, `hace`, y encima el paseo. */
+    con(q, hace) {
+      if (q === 'guia') return (c, dura) => { const u = ((c - ESTIRA) % CADA + CADA) % CADA, h = hace(c, dura); if (c < ESTIRA || u > 11 || c + 40 > dura) return h; const pie = entre(0, 1.4, 9.2, 10.6, u), k = entre(1.8, 3, 6.4, 7.6, u); return { ...deja(h, pie), sienta: 1 - pie, cielo: 0.3 * k, duerme: 0.85 * entre(2.4, 3, 5.4, 6, u), mece: 0.5 * k * sin(c * 2.2), manos: deja(h, pie).manos.map((m) => ({ capas: [...(m?.capas ?? []), [V.sube, k]].filter(([, w]) => w > 0.001) })) }; };
+      return (c, dura) => {
+        const h = hace(c, dura), e = enPaseo(q, c, dura);
+        if (!e) return h;
+        const [u, pie, w, q1] = e, ahi = paso(0, 0.9, w) * paso(0, 0.9, q1), k = sentados ? pie : paso(0, 0.6, u) * (1 - paso(-0.6, 0, u - tramos(q).vuelta.t1)), busca = ahi * (1 - paso(5.2, 6, w)), hola = ahi * paso(5.8, 6.6, w), n = deja(h, k), otro = q === 'chiquitin' ? 0 : 1;
+        return { ...n, ...(sentados && { sienta: 1 - pie }), gira: (n.gira ?? 0) + 0.45 * busca * sin((w - 0.4) * 1.3), saluda: max(n.saluda ?? 0, hola), brazo: hola > 0 ? (otro ? 1 : -1) : h.brazo, mece: (n.mece ?? 0) + 0.3 * hola * sin(c * 5), manos: [0, 1].map((i) => ({ capas: [...(n.manos[i]?.capas ?? []), ...(i === otro ? [[V.asombra, busca]] : [])].filter(([, x]) => x > 0.001) })) };
+      };
+    },
+  };
+}
 /** @param {{ estan: any, asiento: any, cama: number[] }} op su sitio de pie, [x, z, hacia dónde mira]; el de sentado, [x, y, z]; y `cama`, dónde quedan los pies del chiquitín acostado, con la cabeza hacia la derecha */
-export function deNoche({ estan, asiento, cama: lecho }) {
-  const juntos = { talla: 'arriba', juntos: true, estan, asiento, cama: lecho };
+export function deNoche({ estan, asiento, cama: lecho, ronda, piso }) {
+  const juntos = { talla: 'arriba', juntos: true, estan, asiento, cama: lecho }, { va, con } = ronda ? paseos(estan, ronda, piso) : { va: undefined, con: (_, f) => f };
   // A media mañana o a media tarde, cuando no salen: sentados en la manta, viendo el valle.
   const descansan = {
-    ...juntos,
+    ...juntos, va,
     hace: {
-      guia(c, dura) { const [w] = vuelta(c, 23, dura), a = w < 0 ? 0 : entre(2, 3, 7, 8, w), b = w < 0 ? 0 : entre(11, 12, 16, 17, w), rie = w < 0 ? 0 : entre(12.5, 13.2, 15, 15.8, w); return { sienta: 1, patalea: 0.1, gira: 0.5 * b - 0.5 * a + 0.08 * sin(c * 0.3), baja: 0.16 * (a + b), mece: 0.2 * sin(c * 0.6) + 0.5 * rie * sin(c * 7), manos: [capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie]), capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie])] }; },
-      camisita(c, dura) { const [w] = vuelta(c + 4, 19, dura + 4), k = w < 0 ? 0 : entre(1, 1.7, 5.4, 6.2, w), s = w < 0 ? 0 : entre(9, 9.8, 13, 13.8, w); return { sienta: 1, patalea: 0.6 + 0.3 * k, saluda: k, brazo: -1, gira: -0.25 * s + 0.4 * entre(14.4, 15.2, 17.4, 18.2, w), cielo: 0.25 * s + 0.1 * k, mece: 0.3 * sin(c * 0.9), manos: [capas([V.reposa, 0.85 * (1 - k)]), capas([V.reposa, 0.85])] }; },
-      chiquitin(c, dura) { const [w] = vuelta(c + 9, 17, dura + 9), k = w < 0 ? 0 : entre(1, 1.6, 6, 6.8, w), s = w < 0 ? 0 : entre(9.4, 10, 13, 13.8, w); return { sienta: 1, patalea: 0.85, saluda: k, brazo: 1, gira: -0.4 * s + 0.15 * sin(c * 0.43), cielo: 0.12 * k + 0.2 * s, ladea: 0.06 * sin(c * 0.8), mece: 0.35 * sin(c * 1.1), manos: [capas([V.reposa, 0.85 * (1 - s)], [V.sube, s]), capas([V.reposa, 0.85 * (1 - k) * (1 - s)], [V.sube, s])] }; },
+      guia: con('guia', (c, dura) => { const [w] = vuelta(c, 23, dura), a = w < 0 ? 0 : entre(2, 3, 7, 8, w), b = w < 0 ? 0 : entre(11, 12, 16, 17, w), rie = w < 0 ? 0 : entre(12.5, 13.2, 15, 15.8, w); return { sienta: 1, patalea: 0.1, gira: 0.5 * b - 0.5 * a + 0.08 * sin(c * 0.3), baja: 0.16 * (a + b), mece: 0.2 * sin(c * 0.6) + 0.5 * rie * sin(c * 7), manos: [capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie]), capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie])] }; }),
+      camisita: con('camisita', (c, dura) => { const [w] = vuelta(c + 4, 19, dura + 4), k = w < 0 ? 0 : entre(1, 1.7, 5.4, 6.2, w), s = w < 0 ? 0 : entre(9, 9.8, 13, 13.8, w); return { sienta: 1, patalea: 0.6 + 0.3 * k, saluda: k, brazo: -1, gira: -0.25 * s + 0.4 * entre(14.4, 15.2, 17.4, 18.2, w), cielo: 0.25 * s + 0.1 * k, mece: 0.3 * sin(c * 0.9), manos: [capas([V.reposa, 0.85 * (1 - k)]), capas([V.reposa, 0.85])] }; }),
+      chiquitin: con('chiquitin', (c, dura) => { const [w] = vuelta(c + 9, 17, dura + 9), k = w < 0 ? 0 : entre(1, 1.6, 6, 6.8, w), s = w < 0 ? 0 : entre(9.4, 10, 13, 13.8, w); return { sienta: 1, patalea: 0.85, saluda: k, brazo: 1, gira: -0.4 * s + 0.15 * sin(c * 0.43), cielo: 0.12 * k + 0.2 * s, ladea: 0.06 * sin(c * 0.8), mece: 0.35 * sin(c * 1.1), manos: [capas([V.reposa, 0.85 * (1 - s)], [V.sube, s]), capas([V.reposa, 0.85 * (1 - k) * (1 - s)], [V.sube, s])] }; }),
     },
   };
   return {
     descansan,
     // (731) La cena. Lo que hacen lo dice el archivo del cachorrito (peluche-cena.js); mientras no baje, descansan.
-    cenan: { ...descansan },
+    cenan: { ...descansan, va: undefined },
     // El cuento: el guía lee, les enseña el dibujo y pasa la hoja. El chiquitín no llega al final.
     cuento: {
       ...juntos,

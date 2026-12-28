@@ -126,7 +126,7 @@ export function vistenPeluche({ base, ovalo, trazo, PATA_I, PATA_D, PIE_I, PIE_D
     m.en({ y: 48.6, z: 15.4, rx: -0.2, s: 0.92 }, () => {
       for (const l of [-1, 1]) {
         m.tubo([[0, 0, 0], [3.6 * l, 2.4, 1.2], [7.6 * l, 2, 0.4], [7 * l, -1.2, 0.2], [3 * l, -0.8, 1.4], [0, 0, 0.6]], 0.95, PLATA, { n: 7, tramos: 20 });
-        m.tubo([[0, 0, 0.6], [2.6 * l, -2.8, 1.6], [5 * l, -5.4, 1.2], [7.6 * l, -6.8, 1]], 0.9, l < 0 ? PLATA : PLATA_O, { n: 7, tramos: 12 });
+        m.tubo([[0, 0, 0.6], [2 * l, -1.7, 1.6], [3.7 * l, -3.2, 1.5], [5.4 * l, -4, 1.3]], 0.85, l < 0 ? PLATA : PLATA_O, { n: 7, tramos: 12 });
       }
       m.esfera(1.9, PLATA, { z: 1, sz: 0.8, n: 12 });
     });
