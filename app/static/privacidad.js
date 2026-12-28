@@ -32,7 +32,7 @@ window.addEventListener('storage', (e) => {
 window.addEventListener('pageshow', (e) => { if (e.persisted) sincronizarTitulo(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizarTitulo(); });
 export function pintarTitulo() {
-  if (document.documentElement.matches('[data-discreto], [data-a-solas]')) {
+  if (document.documentElement.matches('[data-discreto], [data-a-solas], [inert]')) {
     document.title = 'Libro DCA';
     return;
   }

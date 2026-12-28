@@ -13,6 +13,7 @@ let saliendo = false;
 export function pedirEntrada() {
   if (saliendo) return;
   saliendo = true;
+  document.title = 'Libro DCA';
   document.documentElement.inert = true;
   document.documentElement.style.display = 'none';
   location.replace('/login');

@@ -1,4 +1,5 @@
 import { $, api, esAdmin } from './estado.js';
+import { pintarTitulo } from './privacidad.js';
 import { pedirEntrada } from './api.js';
 import { avisar } from './avisar.js';
 import { copiarTexto } from './copiar.js';
@@ -22,6 +23,7 @@ export function vigilarCompartida(yo) {
     if (tapada) return;
     tapada = true;
     raiz.inert = true;
+    pintarTitulo();
     raiz.style.display = 'none';
   }
   function salir() {
@@ -41,6 +43,7 @@ export function vigilarCompartida(yo) {
     if (tapada) {
       raiz.style.removeProperty('display');
       raiz.inert = false;
+      pintarTitulo();
       tapada = false;
     }
   }

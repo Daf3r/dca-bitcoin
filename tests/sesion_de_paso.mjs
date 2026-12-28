@@ -44,6 +44,7 @@ try {
     try {
       assert.equal((await llamada).headers()['x-libro-actividad'],'0');
       assert.equal(await p.isVisible('#s-sats'),false);
+      assert.equal(await p.title(),'Libro DCA');
       assert.equal(await p.evaluate(() => document.documentElement.inert),true);
     } finally { continuar(); pausa = null; }
   };

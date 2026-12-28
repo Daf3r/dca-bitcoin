@@ -72,6 +72,22 @@ try {
   assert.equal(repuesta.status(),201);
   const lista = await op('compras');
   assert.deepEqual(lista.map(x => [x.monto,x.nota]),[[36,'Apunte de casa']]);
+  // Una edición ya no puede dejar el farol de un cruce que desapareció.
+  const tope = await op('compras','POST',{ fecha:'2026-11-08', sats:80000, monto:80, nota:'Primera meta' });
+  await p.reload({waitUntil:'domcontentloaded'});
+  await p.click('#pestanas [data-pestana="movimientos"]');
+  const farol = meta => p.waitForFunction(async m => {
+    const { S } = await import(document.querySelector('link[href^="/estado.js"]').href);
+    return S.fiesta && (S.fiesta.hito?.meta ?? null) === m;
+  }, meta);
+  await farol(100000);
+  await editar(p);
+  await p.fill('#h-sats','10000');
+  await p.fill('#h-usd','10');
+  const [ajuste] = await Promise.all([esperar(p,'PUT','compras/'+tope.id),p.click('#guardar')]);
+  assert.ok(ajuste.ok());
+  await farol(null);
+  assert.equal((await op('fiesta')).hito,null);
   await otra.cerrar();
   await a.cerrar();
   console.log('OK · 771 · dos sesiones, una nota, una edición en conflicto y una sola reposición.');
