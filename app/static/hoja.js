@@ -36,7 +36,10 @@ const ESPERA_DESHACER = 8000;
 function conDeshacer(texto, deshacer, retraso = 0, sello = false) {
   const mostrar = () => avisar(texto, async () => {
     avisar('');
-    try { await deshacer(); } catch (err) { avisar(err.message || 'No se pudo deshacer.', null, true); }
+    try { await deshacer(); } catch (err) {
+      if (err.status === 404 || err.status === 409) void actualizarSuave({ regreso: true });
+      avisar(err.message || 'No se pudo deshacer.', null, true);
+    }
   }, true, { etiqueta: 'Deshacer', ms: ESPERA_DESHACER, sello });
   if (typeof retraso === 'number') { if (retraso) setTimeout(mostrar, retraso); else mostrar(); } else retraso.then(mostrar);
 }
@@ -47,6 +50,18 @@ const lugarDe = (c) => (c.destino === 'billetera' ? (c.wallet_id ? String(c.wall
 /** (59) Anulada la compra de la fiesta de hoy, el servidor suelta su marca: tampoco queda el farol (lo dice el siguiente dibujo). */
 function soltarFiesta(id) {
   if (S.fiesta?.hito?.id === id) S.fiesta = { ...S.fiesta, hito: null };
+}
+// Una corrección o una anulación puede invalidar un cruce posterior. La
+// respuesta solo sirve mientras no haya otro cambio de cuenta o del libro.
+function revisarFarol() {
+  const { compras, usuario, fiesta } = S;
+  if (!fiesta?.hito) return;
+  api('/api/fiesta').then(actual => {
+    if (compras !== S.compras || usuario !== S.usuario || fiesta !== S.fiesta) return;
+    if (JSON.stringify(actual) === JSON.stringify(fiesta)) return;
+    S.fiesta = actual;
+    pintar({ montana: true });
+  }).catch(() => { /* la siguiente lectura periódica lo revisa también */ });
 }
 function repintarTrasDeshacer(mensaje) {
   pintar({ montana: true, desde: R.sats });
@@ -1601,6 +1616,11 @@ function errorAlGuardar(err) {
     verAviso();
     return;
   }
+  if (H.editando && (err.status === 409 || err.status === 404)) {
+    // Mantener el texto escrito para comparar. La versión queda congelada
+    // hasta cerrar y abrir la ficha nueva, incluso si llega una lectura.
+    void actualizarSuave({ regreso: true });
+  }
   if (err.intento && hoja.classList.contains('abierta')) {
     reintento = err.intento;
     $('h-borrador').hidden = $('h-incierto').hidden = false;
@@ -1615,7 +1635,13 @@ function errorAlGuardar(err) {
   verAviso();
 }
 function verAviso() {
-  if (hoja.classList.contains('abierta')) $('hoja-error').scrollIntoView({block:'nearest',behavior:'instant'});
+  if (!hoja.classList.contains('abierta')) return;
+  const aviso = $('hoja-error');
+  if (!hoja.contains(document.activeElement)) {
+    aviso.tabIndex = -1;
+    aviso.focus({ preventScroll: true });
+  }
+  aviso.scrollIntoView({block:'nearest',behavior:'instant'});
 }
 
 /** Guarda un traslado. Si pagaste comisión de red, se anota también como un gasto (baja tu saldo). */
@@ -1730,7 +1756,8 @@ $('guardar').addEventListener('click', async () => {
   const antes = R;
   const paradasAntes = rutaCercana().paradas;
   try {
-    const cuerpo = { fecha, monto: d.monto, sats: d.sats, txid: extraerTxid(H.txid), tipo: H.tipo, nota: H.nota.trim(), extra: H.tipo === 'compra' && H.extra, etiquetas: partirEtiquetas(H.etq),
+    const previa = H.editando ? H.original : null;
+    const cuerpo = { ...(previa ? { revision: previa.revision } : {}), fecha, monto: d.monto, sats: d.sats, txid: extraerTxid(H.txid), tipo: H.tipo, nota: H.nota.trim(), extra: H.tipo === 'compra' && H.extra, etiquetas: partirEtiquetas(H.etq),
       ...(esComisionDeTraslado(H.editando) ? {} : { destino: H.lugar === 'q' ? 'exchange' : 'billetera', wallet_id: H.lugar === 'q' || H.lugar === '' ? null : Number(H.lugar) }) };
     // (59) `fiesta`: la etapa que esta compra cruzó por primera vez (lo decide el servidor, que guarda la marca); no se queda en la compra.
     const { fiesta = null, ...resp } = H.editando ? await api(`/api/compras/${H.editando}`, { metodo: 'PUT', cuerpo }) : await anotarUnaVez('/api/compras', cuerpo);
@@ -1770,15 +1797,16 @@ $('guardar').addEventListener('click', async () => {
     const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${satsConUnidad(g.sats)}` : `Anotado: +${satsConUnidad(g.sats)} · ${avanceCercano()}`) + (editando || g.destino !== 'billetera' ? '' : g.tipo === 'venta' ? ` Desde ${comillas(g.wallet_id ?? 0)}.` : walletsActivas().length || g.wallet_id ? ` En ${comillas(g.wallet_id ?? 0)}.` : ' En tu billetera.')
       + (g.txid_repetido?.length ? ' Ojo: ese TXID ya está en otra compra.' : '') + (g.txid_en_traslado?.length ? ' Ojo: ese TXID es de un traslado.' : '');
     // (643) El aviso, con su «Deshacer», sale enseguida donde no tapa nada; en el teléfono, cuando el comprobante deja su sitio.
-    const previa = editando ? comprasAntes.find((x) => x.id === editando) : null;
+    if (editando) revisarFarol();
     const deshacer = editando
       ? async () => {
-        const v = normalizar(await api(`/api/compras/${editando}`, { metodo: 'PUT', cuerpo: cuerpoDe(previa) }));
+        const v = normalizar(await api(`/api/compras/${editando}`, { metodo: 'PUT', cuerpo: { ...cuerpoDe(previa), revision: g.revision } }));
         S.compras = S.compras.map((x) => (x.id === v.id ? v : x));
+        revisarFarol();
         repintarTrasDeshacer('Cambio deshecho: vuelven los datos de antes.');
       }
       : async () => {
-        await api(`/api/compras/${g.id}`, { metodo: 'DELETE' });
+        await api(`/api/compras/${g.id}`, { metodo: 'DELETE', cuerpo: { revision: g.revision } });
         S.compras = S.compras.filter((x) => x.id !== g.id);
         soltarFiesta(g.id);
         repintarTrasDeshacer('Deshecho: lo que anotaste quedó anulado. Queda en el historial.');
@@ -1805,7 +1833,7 @@ function mostrarAnulacion(titulo, bloqueada = false) {
   dialogo.showModal();
 }
 $('h-borrar').addEventListener('click', () => {
-  const c = S.compras.find((x) => x.id === H.editando);
+  const c = H.editando ? H.original : null;
   if (!c) return;
   $('d-texto').textContent = `${fechaLarga(c.fecha)} · ${usdMovimiento(c.monto)} · ${satsConUnidad(c.sats)}`;
   quitarDetalle($('d-texto'));
@@ -1844,7 +1872,9 @@ dialogo.addEventListener('close', async () => {
     try {
       await api(`/api/traslados/${tid}`, { metodo: 'DELETE' });
     } catch (err) {
-      if (err.status !== 404) { avisar(err.message, null, true); return; }
+      if (err.status === 404) void actualizarSuave({ regreso: true });
+      avisar(err.status === 404 ? 'Este traslado ya se había anulado.' : err.message, null, true);
+      return;
     }
     const anulado = S.traslados.find((x) => x.id === tid);
     // (70) Entre wallets con comisión: el servidor anuló también su gasto (el saldo vuelve a subir).
@@ -1852,12 +1882,12 @@ dialogo.addEventListener('close', async () => {
     const antesT = R;
     S.traslados = S.traslados.filter((x) => x.id !== tid);
     if (gastoAnulado) { S.compras = S.compras.filter((x) => x.id !== gastoAnulado.id); pintar({ montana: true, desde: antesT.sats }); } else pintar();
-    if (!anulado) { avisar('Traslado anulado. Queda en el historial.', null, true); return; }
+    if (!anulado || (anulado.comision_id && !gastoAnulado)) { avisar('Traslado anulado. Queda en el historial.', null, true); return; }
     conDeshacer(gastoAnulado ? 'Traslado y su comisión anulados. Quedan en el historial.' : 'Traslado anulado. Queda en el historial.', async () => {
       const entre = anulado.sentido === 'entre_wallets';
-      const cuerpo = { fecha: anulado.fecha, sats: anulado.sats, sentido: anulado.sentido, wallet_id: anulado.wallet_id ?? null, txid: anulado.txid ?? '', nota: anulado.nota ?? '',
+      const cuerpo = { reponer_de: tid, fecha: anulado.fecha, sats: anulado.sats, sentido: anulado.sentido, wallet_id: anulado.wallet_id ?? null, txid: anulado.txid ?? '', nota: anulado.nota ?? '',
         ...(entre ? { wallet_destino_id: anulado.wallet_destino_id ?? null } : {}),
-        ...(entre && anulado.comision ? { comision: anulado.comision, comision_monto: gastoAnulado?.monto ?? 0.01 } : {}) };
+        ...(entre && anulado.comision ? { comision: anulado.comision, comision_monto: gastoAnulado.monto } : {}) };
       const { gasto = null, ...t } = await api('/api/traslados', { metodo: 'POST', cuerpo });
       S.traslados = [...S.traslados, t];
       if (gasto) S.compras = [...S.compras, normalizar(gasto)];
@@ -1869,27 +1899,32 @@ dialogo.addEventListener('close', async () => {
   const id = H.editando;
   if (dialogo.returnValue !== 'si' || !id || confirmarAnulacion.disabled) return;
   const antes = R;
-  const anulada = S.compras.find((x) => x.id === id);
+  const anulada = H.original;
   guardando(true);
   pintarHoja();
   try {
-    await api(`/api/compras/${id}`, { metodo: 'DELETE' });
+    await api(`/api/compras/${id}`, { metodo: 'DELETE', cuerpo: { revision: anulada.revision } });
   } catch (err) {
     if (err.status !== 404) {
       if (H.editando === id && hoja.classList.contains('abierta')) errorAlGuardar(err);
       else { guardando(false); avisar(err.message, null, true); }
       return;
     }
+    guardando(false);
+    cerrarHoja();
+    void actualizarSuave({ regreso: true });
+    avisar('Este movimiento ya se había anulado.', null, true);
+    return;
   }
   guardando(false);
   S.compras = S.compras.filter((x) => x.id !== id);
   soltarFiesta(id);
+  revisarFarol();
   H.origen = $('t-compras');
   cerrarHoja();
   pintar({ montana: true, desde: antes.sats });
-  if (!anulada) { avisar('Compra anulada. Queda en el historial.', null, true); return; }
   conDeshacer(`${anulada.tipo === 'venta' ? 'Venta' : 'Compra'} anulada. Queda en el historial.`, async () => {
-    const g = normalizar(await api('/api/compras', { metodo: 'POST', cuerpo: cuerpoDe(anulada) }));
+    const g = normalizar(await api('/api/compras', { metodo: 'POST', cuerpo: { ...cuerpoDe(anulada), reponer_de: id } }));
     S.compras = [...S.compras, g];
     resaltar(`c${g.id}`);
     repintarTrasDeshacer('Vuelve a estar anotada. En el historial queda como una anotación nueva.');

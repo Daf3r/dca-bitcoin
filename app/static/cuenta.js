@@ -5,7 +5,7 @@ import { montarAvisos } from './avisos.js';
 import { cambiosPendientes, mostrarCambios, ultimoCambio } from './cambios.js';
 import { fijarSonido, sonar, sonidoActivo } from './sonido.js';
 import { enTV, entrarTV, fijarTeleDuerme, teleDuermeActiva } from './tv.js';
-import { pintarSesiones } from './sesiones.js';
+import { pintarSesiones, vigilarCompartida } from './sesiones.js';
 import { abrirInvitacion, guardarInvitacion } from './invitar.js';
 import { pintarEnlaces } from './enlaces.js';
 import { pintarWallets } from './wallets.js';
@@ -151,6 +151,7 @@ const aclararCuenta = () => $('cuenta-btn').insertAdjacentHTML('beforeend', '<sp
 export async function cargarYo() {
   try {
     const yo = await leerCuenta();
+    vigilarCompartida(yo);
     Object.assign(S, { usuario: yo.usuario, rol: yo.rol, visto: yo.visto ?? null, cambios: yo.cambios ?? null });
     S.plan = yo.plan ?? null;
     S.espacioLectura = yo.espacio_lectura ?? null;

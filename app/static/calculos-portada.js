@@ -6,6 +6,7 @@
  * Una compra, venta o gasto como lo devuelve la API (`/api/compras`).
  * @typedef {object} Movimiento
  * @property {number} id
+ * @property {number} [revision] versión al abrir la edición
  * @property {string} fecha AAAA-MM-DD (se compara como texto)
  * @property {number} monto dólares
  * @property {number} precio dólares por BTC

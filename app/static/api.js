@@ -7,6 +7,16 @@ const CON_ETAG = /^\/api\/(compras|traslados|historico)(\?|$)/;
 // sustituir lo ya leído ni quedarse en memoria para una futura respuesta 304.
 const LISTAS = /^\/api\/(compras|traslados|wallets|mensajes|capsulas|piedritas|cumples|ositos|firmas)(\?|$)/;
 const guardadas = new Map();
+let saliendo = false;
+// Pueden vencer varias lecturas a la vez. Se cubre el libro antes de
+// navegar y la entrada sustituye la página que ya no se puede consultar.
+export function pedirEntrada() {
+  if (saliendo) return;
+  saliendo = true;
+  document.documentElement.inert = true;
+  document.documentElement.style.display = 'none';
+  location.replace('/login');
+}
 // Si el servidor se reinicia (o Caddy no lo alcanza) una lectura se reintenta sola unos segundos antes de rendirse; las escrituras no
 // se repiten nunca (podrían duplicarse). Una página de error de Caddy o de Cloudflare no es JSON: un 503 de la app sí lo es y no se reintenta.
 const ESPERAS_MS = [800, 1600, 3200, 6400];
@@ -17,11 +27,14 @@ const caido = (r) => [502, 503, 504].includes(r.status) && !(r.headers.get('cont
  * Único punto de salida hacia el servidor. Si algún día la app tiene login propio,
  * aquí se trata el 401 (redirigir o pedir la contraseña) para toda la app.
  */
-export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json', descarga = false, envio = null, recibo = null, lecturaLocal = false, signal = undefined } = {}) {
+export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/json', descarga = false, envio = null, recibo = null, lecturaLocal = false, actividad = false, signal = undefined } = {}) {
   // X-Libro obliga a un preflight CORS: otra web no puede escribir aquí aunque tengas sesión.
   const opt = { method: metodo, headers: { Accept: descarga ? 'application/zip' : 'application/json', 'X-Libro': '1' }, cache: 'no-store' };
   if (envio && metodo === 'POST') opt.headers['Idempotency-Key'] = envio;
-  if (lecturaLocal && ruta === '/api/yo' && metodo === 'GET') opt.headers['X-Libro-Lectura']='1';
+  if (ruta === '/api/yo' && metodo === 'GET') {
+    if (lecturaLocal) opt.headers['X-Libro-Lectura'] = '1';
+    opt.headers['X-Libro-Actividad'] = actividad ? '1' : '0';
+  }
   if (recibo) {
     if (ruta !== '/api/envios/estado' && ruta !== '/api/compras' && ruta !== '/api/traslados') throw new Error('Ruta de recibo inválida.');
     opt.headers['X-Recibo'] = recibo;
@@ -45,7 +58,7 @@ export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/js
       cayo = true;
     }
     if (!cayo) { if (i > 0) avisarRed('ok'); break; }
-    if (!leyendo || recibo || i >= ESPERAS_MS.length) {
+    if (!leyendo || actividad || recibo || i >= ESPERAS_MS.length) {
       if (i > 0) avisarRed('fallo');
       throw Object.assign(new Error('No hay conexión con el servidor. Revisa el internet y vuelve a intentarlo.'), { status: 0 });
     }
@@ -57,7 +70,7 @@ export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/js
   if (descarga && r.ok) return r;
   const j = await r.json().catch(() => undefined);
   if (r.status === 401) {
-    location.assign('/login');
+    pedirEntrada();
     throw Object.assign(new Error('Tu sesión venció.'), { status: 401 });
   }
   if (!r.ok) throw Object.assign(new Error(j?.error || `Error ${r.status}.`), { status: r.status, datos: j ?? null });
