@@ -359,8 +359,14 @@ function vidrio() {
   const y = ventana.position.y + lib.REPISA;
   for (let j = 0; j < color.count; j++) if (skinIndex.getX(j) === 12 && ['b9793f', '7a4b2a'].includes(c.fromBufferAttribute(color, j).getHexString())) mazo.push(j);
   assert.ok(mazo.length);
+  const pasos = [];
   for (let n = 7 * 30; n <= 10 * 30; n++) {
     paso(n / 30);
+    pasos.push(s.huesos[12].getWorldPosition(new T.Vector3()));
+    if (pasos.length === 3) {
+      const salto = pasos.shift().addScaledVector(pasos[0], -2).add(pasos[1]);
+      assert.ok(salto.length() < 0.1 * s.alto / 3.55, 'El mazo da un tirón antes del golpe.');
+    }
     let bajo = Infinity;
     for (const j of mazo) {
       piel.getVertexPosition(j, p).applyMatrix4(piel.matrixWorld);

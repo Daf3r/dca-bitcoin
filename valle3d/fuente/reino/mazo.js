@@ -33,7 +33,7 @@ export function labra(o) {
     const a = m.multiplyMatrices(local, brazo.mano.matrixWorld).elements;
     let y = Infinity;
     for (let i = 0; i < mazo.length; i += 3) y = Math.min(y, a[1] * mazo[i] + a[5] * mazo[i + 1] + a[9] * mazo[i + 2] + a[13]);
-    const d = (alto - y) * (y < alto ? 1 : paso(0.7, 1, h.golpea));
+    const d = (alto - y) * (y < alto ? 1 : paso(0.38, 1, h.golpea));
     if (d) {
       // La dirección vertical vista desde el torso, en las mismas medidas que la meta del brazo.
       m.multiplyMatrices(local, o.huesos[1].matrixWorld).invert();

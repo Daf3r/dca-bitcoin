@@ -52,7 +52,7 @@ Para verla, en el reino el 1 de mayo de 2027 deja entrar el aguacero desde la es
 
 Las dos riendas se doblan en siete puntos cada una, entre el puño de la escudera y la jáquima. Si empieza la fiesta durante el anuncio, el caracol sale del susto sin dar un tirón. El juglar suelta una pelota por vez y recoge las tres al despedirse. La aguadora alterna los apoyos mientras gira con los cubos.
 
-La vidriera muestra el vidrio por detrás del marco. El cantero se hace a un lado y se prolonga la repisa para que entren sus tres golpes sobre la piedra. El mazo se detiene al llegar a la superficie, incluso al respirar el cantero.
+La vidriera muestra el vidrio por detrás del marco. El cantero se hace a un lado y se prolonga la repisa para que entren sus tres golpes sobre la piedra. El mazo se detiene al llegar a la superficie, incluso al respirar el cantero. El ajuste empieza durante la bajada de la mano, con tiempo para frenar sin dar un tirón. La prueba sigue cada cuadro de los tres golpes a 30 Hz.
 
 En `valle3d` se comprueban la altura de la rampa y sus puestos, los extremos de las riendas, la recogida de las pelotas, los giros de la aguadora y el contacto del mazo con la piedra.
 
