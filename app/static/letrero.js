@@ -87,7 +87,10 @@ export function colocaLetrero(W, H, prado = null, lago = null) {
   const banderas = lago ? [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#m-banderas > .m-bandera'))].map((n) => [Number.parseFloat(n.style.left), Number.parseFloat(n.style.top)]) : [];
   const clave = [W, H, prado?.x, lago?.x0, lago?.y0, banderas.join(), dos, arriba, dock.top, dock.right, barra.right, anotar.top, letra, document.fonts.status, b.hidden, b.textContent, dos && `${precio.replace(/\d/g, '0')}${meta}`].join('|');
   if (clave === puesto.clave) return puesto.sitio;
-  const M = dos ? MONITOR : echado ? ACOSTADO : TELEFONO, cabe = !b.hidden, techo = raiz.hasAttribute('data-pestanas') ? (dock.width ? dock.top - arriba : 1e4) : !dos && W < H * 1.07 ? min(H - (W < 360 ? 70 : 80), anotar.width ? anotar.top - arriba : 1e4) : 1e4; // en «Todo junto», de pie, lo que flota es «Anotar»
+  // (786) «Todo junto» se dibuja antes de conocer el rol. Reserva los 56 px
+  // de «Anotar» y su margen de 16 incluso en 320, más lo que sobresale la
+  // zona de toque de la tabla cuando el botón todavía no se ve.
+  const M = dos ? MONITOR : echado ? ACOSTADO : TELEFONO, cabe = !b.hidden, techo = raiz.hasAttribute('data-pestanas') ? (dock.width ? dock.top - arriba : 1e4) : !dos && W < H * 1.07 ? min(H - 80, anotar.width ? anotar.top - arriba : 1e4) : 1e4; // en «Todo junto», de pie, lo que flota es «Anotar»
   // La barra flota sobre el prado con el valle en 3D y en su foto; en el dibujo queda debajo de la escena.
   const flota = techo < H - 4, fin = barra.width ? barra.right : dock.right, derecha = W - fin, junto = flota && dock.width > 0 && derecha >= 185, borde = dos ? 26 : echado ? 20 : W < 360 ? 4 : 8, hasta = !dos && dock.width && flota ? anotar.right - 5 : 0, sitio = junto ? derecha - 28 : dos ? 300 : echado ? 148 : W < 700 ? min(W * 0.4, W - borde - hasta) : 230;
   const grande = min(letra, dos ? 1.25 : 1.2);
@@ -169,7 +172,10 @@ export function colocaLetrero(W, H, prado = null, lago = null) {
     if (/\d/.test(precio)) dice.push(['moneda', round(m.left + m.width / 2 - x0), round(y0 - m.top - m.height / 2), round(m.width), getComputedStyle(z).fontFamily], ...renglones($('precio'), x0, y0));
   }
   const X = tablas.flatMap(([a, , w]) => [x + a - w / 2, x + a + w / 2]);
-  puesto = { clave, sitio: { x, y, caja: [min(...X), y - tope - 2, max(...X), y], forma: { k: M.k * e, tablas, alto: farol.length > 2 ? alto - 6 : farol[1], farol, dice } } };
+  // El agua se toca hasta donde comienza también la parte transparente de la tabla.
+  const margen = lago && cabe && !raiz.hasAttribute('data-pestanas') && flota
+    ? max(2, ceil((Number.parseFloat(getComputedStyle(raiz).getPropertyValue('--toque')) - hq) / 2)) : 2;
+  puesto = { clave, sitio: { x, y, caja: [min(...X), y - tope - margen, max(...X), y], forma: { k: M.k * e, tablas, alto: farol.length > 2 ? alto - 6 : farol[1], farol, dice } } };
   arma(puesto.sitio, dos);
   // Con el tabulador se va de arriba abajo: la laguna, detrás del letrero si él está en la otra orilla.
   const agua = $('m-agua'), antes = Boolean(agua.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);

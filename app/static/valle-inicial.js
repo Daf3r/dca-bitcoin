@@ -45,7 +45,7 @@ export function opcionesValle({ techo, pie }, inicio, plantar, traje, datos = S)
       // Hasta dónde llega la zona de la calle: ni el animal ni el letrero quedan debajo.
       // Si el letrero se queda delante de la laguna, el agua se toca hasta donde empieza la tabla. Y en el dibujo, ningún rótulo se le encima.
       const moja = dibujo && l && l.caja[0] < lago.cx + lago.rx && l.caja[2] > lago.cx - lago.rx && l.caja[3] > toque && l.caja[1] < toque + 48;
-      return { ...fauna, x, agua: moja ? Math.max(l.caja[1], toque + 36) : Infinity, caja: dibujo && l ? l.caja : null, calle: (y) => dibujo && l && l.caja[1] < y + 48 && l.caja[3] > y ? Math.min(x, l.caja[0]) : x };
+      return { ...fauna, x, agua: moja ? Math.max(l.caja[1], toque + 20) : Infinity, caja: dibujo && l ? l.caja : null, calle: (y) => dibujo && l && l.caja[1] < y + 48 && l.caja[3] > y ? Math.min(x, l.caja[0]) : x };
     },
     sats: R.sats, meta: R.meta, etapa: R.etapa, compras: R.nCompras, ventas: R.nVentas,
     fechas: Object.fromEntries(R.camino.map(h => [h.m, h.fecha])),
