@@ -169,7 +169,7 @@ export const RATOS = {
     // `filaPuerta`: si salen de la torre, el de la camisita va al final, para que nadie le pase rozando en la puerta del vecino.
     fila: ['guia', 'camisita', 'chiquitin'], filaPuerta: ['guia', 'chiquitin', 'camisita'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [28.3, 9, 2.9], guia: [25.5, 10.6, -0.1], chiquitin: [27.65, 10.75, -0.4] },
     lado: { guia: 0.6, camisita: 0.5, chiquitin: -0.7 }, paquete: { ...VALLE.RATOS.cartero.paquete, de: [25.35, 12.35, -0.1], a: [24.6, 11.9, 0.3] },
-    hace: { camisita: hace('cartero', 'camisita'), guia: hace('cartero', 'guia'), chiquitin: hace('cartero', 'chiquitin') },
+    hace: { camisita: (c, dura) => VALLE.llama(c, dura, true), guia: hace('cartero', 'guia'), chiquitin: hace('cartero', 'chiquitin') },
   }, { camisita: 276.6, guia: 272.6, chiquitin: 275 }),
   // 15:00, el pozo: buscan al gato por todos lados menos arriba, y él los mira desde el techito.
   gato: enLaCalle({

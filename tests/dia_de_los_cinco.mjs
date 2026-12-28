@@ -1,4 +1,4 @@
-// (784) Cuándo despiertan los cinco y qué hacen en el tablado con el reloj de la escena.
+// (784) Cuándo despiertan los cinco y qué hacen en la plaza y en el tablado con el reloj de la escena.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +33,7 @@ const piezas = async mundo => {
   const { outputFiles } = await build({
     stdin: {
       contents:
-        "export { planDelDia } from './tres-plan.js';export { compania, visten } from './peluche.js';export { llegan } from './osos.js'; export { juegos } from './los-juegos.js';export { SILLA,SUELO } from './peluche-paso.js';export { RATOS,TABLADO } from './tres-lugares.js';",
+        "export * as T from 'three';export { tres } from './tres.js';export { planDelDia } from './tres-plan.js';export { compania, visten } from './peluche.js';export { llegan } from './osos.js'; export { juegos } from './los-juegos.js';export { SILLA,SUELO } from './peluche-paso.js';export { RATOS,TABLADO } from './tres-lugares.js';",
       resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)),
     },
     write: false,
@@ -46,6 +46,83 @@ const piezas = async mundo => {
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
 };
+/** (784) El timbre y la bandera. Se mide la piel articulada con el reloj de los
+ * personajes, también en el cambio de manos antes de ir a la librería.
+ * @param {any} P @param {any} hoy @param {string} mundo */
+function elReparto(P, hoy, mundo) {
+  const her = P.tres({ viejos: () => [], vecino: () => null });
+  her.pon({ f: '2026-12-28', ratos: hoy, circo: false, portal: true });
+  const pon = (/** @type {number} */ s) => {
+    her.mueve(100 + s, { s, tu: 60, deUna: true, mira: [0, 0], quieto: false });
+    her.grupo.updateMatrixWorld(true);
+  };
+  pon(8 * 3600);
+  pon(11.5 * 3600);
+  const buzon = her.grupo.getObjectByName('Buzón del reparto');
+  if (mundo === 'reino') {
+    assert.ok(!buzon?.visible, 'en la calle del castillo llaman a la puerta');
+    return;
+  }
+  assert.ok(buzon?.visible && her.carta?.sale, 'faltan el buzón o la carta de la maestra');
+  const { T } = P,
+    bandera = buzon.children.find((/** @type {any} */ o) => o.isGroup);
+  const inv = new T.Matrix4(),
+    haciaBandera = new T.Matrix4(),
+    p = new T.Vector3();
+  const manos = her.todos
+    .filter((/** @type {any} */ o) => ['camisita', 'guia'].includes(o.quien))
+    .map((/** @type {any} */ o) => {
+      const piel = o.obj.children.find((/** @type {any} */ m) => m.isSkinnedMesh && m.geometry.attributes.color);
+      const { skinIndex: hueso } = piel.geometry.attributes,
+        ids = [];
+      for (let i = 0; i < hueso.count; i++) if ([11, 12].includes(hueso.getX(i))) ids.push(i);
+      assert.ok(ids.length);
+      return { piel, ids, q: o.quien };
+    });
+  assert.equal(manos.length, 2);
+  const caja = new T.Box3().setFromCenterAndSize(new T.Vector3(0, 1.41, 0), new T.Vector3(1, 1.02, 0.75));
+  const asta = new T.Box3().setFromCenterAndSize(new T.Vector3(0, 0.45, 0), new T.Vector3(0.055, 0.91, 0.073));
+  const tela = new T.Box3().setFromCenterAndSize(new T.Vector3(0.12, 0.8, 0), new T.Vector3(0.27, 0.24, 0.053));
+  const timbre = new T.Vector3(-0.15, 2.13, -0.53);
+  let arriba = false,
+    abajo = false,
+    cerca = false,
+    pulsos = 0,
+    libre = Infinity;
+  const inicio = 11.5 * 3600;
+  for (const [desde, hasta] of [
+    [inicio, inicio + 13],
+    [her.carta.sale - 5, her.carta.sale + 2],
+  ]) {
+    for (let i = 0; i < (hasta - desde) * 30; i++) {
+      const s = desde + i / 30;
+      pon(s);
+      assert.ok(buzon.visible);
+      arriba ||= bandera.rotation.x < 0.2;
+      abajo ||= bandera.rotation.x > 1.2;
+      haciaBandera.copy(bandera.matrix).invert();
+      let d = Infinity;
+      for (const { piel, ids, q } of manos) {
+        inv.copy(buzon.matrixWorld).invert().multiply(piel.matrixWorld);
+        for (const j of ids) {
+          piel.getVertexPosition(j, p).applyMatrix4(inv);
+          if (q === 'camisita') d = Math.min(d, timbre.distanceTo(p) - 0.15);
+          libre = Math.min(libre, caja.distanceToPoint(p));
+          p.applyMatrix4(haciaBandera);
+          libre = Math.min(libre, asta.distanceToPoint(p), tela.distanceToPoint(p));
+        }
+      }
+      assert.ok(d >= 0, `la mano se mete en el timbre a las ${s}`);
+      if (!cerca && d < 0.045 && s - inicio > 1.5 && s - inicio < 4.5) pulsos++;
+      cerca = d < 0.045;
+    }
+  }
+  assert.equal(pulsos, 5, 'debe tocar cinco veces y retirar la manopla entre llamadas');
+  assert.ok(arriba && abajo && libre > 0, 'el asta o el buzón se cruzan con las manos');
+  pon(12.5 * 3600);
+  assert.ok(!buzon.visible, 'el cartero deja el buzón en mitad del almuerzo');
+}
+
 const mal = /** @type {string[]} */ ([]);
 for (const mundo of ['', 'remiendo', 'reino']) {
   const P = await piezas(mundo),
@@ -56,6 +133,7 @@ for (const mundo of ['', 'remiendo', 'reino']) {
   const noche = '2026-12-28',
     hoy = ratosDe(C, noche, {}, mundo),
     plan = P.planDelDia(hoy);
+  elReparto(P, hoy, mundo);
   // Los juegos no dependen del último fotograma pintado, ni de entrar antes o después.
   const cuadro = (/** @type {number} */ seg, quieto = false) => {
     const h = /** @type {Record<string,any>} */ ({});

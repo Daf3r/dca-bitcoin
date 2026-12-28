@@ -76,7 +76,7 @@ export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], gu
 /** Los cruces y las puertas de cada sitio, y los caminos entre unos y otros, medidos para rodear lo que hay. Al revés, los mismos. */
 /** (679) Detrás de las casas del fondo, donde nadie los ve: si «Tú» está junto a la bodega no usan su puerta, que ahí les saldría encima. */
 export const DETRAS = [-33.6, 87];
-const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], cuesta: [21, 79.8], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
+const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], cuesta: [21, 79.8], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], correo: [-32.4, 104.7], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
 const CAMINOS = [
   ['bodega', 'prado', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.5, 97], [2.6, 103.4]],
   ['bodega', 'norte', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.4, 96.2]], ['norte', 'loma', [2.8, 97.6]], ['cancha', 'arranque', [-3.6, 107.5], [-9, 106.8], [-13.4, 105.5], [-16.2, 104.5]],
@@ -87,8 +87,10 @@ const CAMINOS = [
   ['escuela', 'patio', [11.4, 80.6], [8.6, 80.95], [6.4, 80.7], [1, 80]], ['patio', 'bodega', [-10, 72.5], [-11.5, 66.5]], ['patio', 'callejon', [-17, 85], [-33.6, 87]],
   ['patio', 'calle', [-18, 78.5], [-18.5, 78], [-20, 78.5], [-20.5, 79], [-21.5, 78], [-23, 75]], ['calle', 'cartero', [-40.6, 72.9]],
   ['cartero', 'callejon'], ['callejon', 'calle', [-38.5, 82]], ['callejon', 'comen', [-37.7, 88.6], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
+  // La salida por el borde de la plaza deja el portal a la derecha incluso en diciembre.
+  ['correo', 'arranque', [-26.5, 104.7], [-21.8, 104.2]],
   ['comen', 'arranque', [-35.4, 100.8], [-32, 103.6], [-26.5, 104.7], [-21.8, 104.2]], ['comen', 'siesta', [-35.4, 100.8]], ['siesta', 'paquete', [-30.6, 104.9]], ['paquete', 'arranque', [-22.4, 107.05], [-20.2, 106.55]], ['puestoFruta', 'arranque', [-25.1, 99.7], [-23.9, 101.2], [-23.2, 103.2], [-20.6, 103.7]],
-  ['callejon', 'bodega', [-33.6, 87], [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'bodega', [-17, 85], [-10, 72.5], [-11.5, 66.5]], ['detras', 'callejon'], ['detras', 'patio', [-17, 85]], ['detras', 'comen', [-36, 88.4], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
+  ['callejon', 'bodega', [-33.6, 87], [-17, 85.65], [-10, 72.5], [-11.5, 66.5]], ['detras', 'bodega', [-17, 85.65], [-10, 72.5], [-11.5, 66.5]], ['detras', 'callejon'], ['detras', 'patio', [-17, 85]], ['detras', 'comen', [-36, 88.4], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
 ];
 /** (783) Si el mapa necesita una vista intermedia durante un paseo. */
 export const miraDePaso = () => '';
@@ -145,7 +147,7 @@ export const llegada = (de, a, R = RATOS) => ({ ...R[a], ...viene(R, de, a) });
 export const caminoDe = (de, a, q) => caminoEntre(RATOS, de, a, q);
 /** Lo mismo, con los ratos de otro mapa. */
 export function caminoEntre(R, de, a, q) {
-  const { llega = a, entra = [], directo } = { ...R[a], ...viene(R, de, a) }, cruce = R[de]?.cruce;
+  const { llega = a, entra = [], directo } = { ...R[a], ...viene(R, de, a) }, cruce = R[de]?.salePor?.[a] ?? R[de]?.cruce;
   return [...((directo !== 'sin salida' && R[de]?.sale?.[q]) || []), ...(directo ? [] : porCruces(cruce?.[q] ?? cruce ?? de, llega[q] ?? llega)), ...(Array.isArray(entra) ? entra : entra[q])];
 }
 
@@ -265,7 +267,7 @@ export const bocado = (c, dura, n) => { const [w] = vuelta(c, n, dura), k = w < 
 /** (681) Desde dónde se les mira en cada rato, con la cámara de frente: [de dónde, a dónde, cuánto abarca]. El saludo se mira donde esté «Tú», y en su manta, desde la vista de la cumbre. @type {Record<string, [number[], number[], number]>} */
 export const MIRAS = {
   prado: [[4.4, 11, 133], [4.4, 3.2, 104.8], 31],
-  pesca: [[40, 6.6, 114], [42.7, 2.7, 95.4], 27], escuela: [[17, 12.5, 104], [16.5, 8.6, 79], 22], cartero: [[-41, 17, 92], [-40.15, 3.4, 73.35], 28], libreria: [[-6, 7.5, 125], [-15.7, 3.15, 101], 21],
+  pesca: [[40, 6.6, 114], [42.7, 2.7, 95.4], 27], escuela: [[17, 12.5, 104], [16.5, 8.6, 79], 22], cartero: [[-36, 13, 127], [-35.15, 2.4, 107.85], 28], libreria: [[-6, 7.5, 125], [-15.7, 3.15, 101], 21],
   comen: [[-33.7, 8.6, 127], [-33.7, 3.7, 103], 26], siesta: [[-31.5, 9, 130], [-31.5, 3.4, 104], 27], gato: [[22, 13, 100], [22.6, 8.8, 75], 24], atardecer: [[-75, 7, -73], [-65.3, 4.7, -60], 31],
 };
 /** (681) Cuando alguien sube a sentarse con ellos, en la manta se corren de un brinquito para que se vean los tres: [cuándo despega, dónde cae (x, z), hacia dónde mira]. @type {Record<string, [number, number, number, number]>} */
@@ -287,6 +289,14 @@ function enElPrado(...juegos) {
 
 /** Los del prado, en un mapa donde de ahí se sale solo por atrás. */
 export const porAtras = (R, desde) => Object.fromEntries(Object.entries(R).filter(([, r]) => r.prado).map(([n, r]) => [n, { ...r, desde: { ...r.desde, ...desde }, cruce: 'norte', sale: { chiquitin: [[3, 99.4]] } }]));
+/** (784) El mismo ritmo de llamada a ambos lados de la montaña. */
+export function llama(c, dura, puerta = false) {
+  const [w] = vuelta(c, 13, dura - 12), k = w < 0 ? 0 : entre(0.6, 1.3, 5, 5.7, w), toc = entre(1.4, 1.6, 4.3, 4.6, w) * max(0, sin(w * 11)), ve = w < 0 ? 0 : entre(6.4, 7.4, 11, 12, w);
+  // En el castillo sigue tocando la puerta. En la plaza pulsa el timbre y se vuelve hacia el cartero.
+  return { rumbo: (puerta ? 1.35 : -1.05) * ve, gira: (puerta ? 0.3 : -0.3) * ve, cielo: 0.2 * k, ladea: 0.12 * entre(4.8, 5.4, 6.2, 6.8, w), brinca: w > 8 && w < 9.24 ? 0.6 * (((w - 8) % 0.62) / 0.62) : 0, mece: 0.3 * sin(c * 1.1),
+    manos: [null, capas([{ ...V.senala, en: [V.senala.en[0], V.senala.en[1], V.senala.en[2] + (puerta ? -6 : 6) * toc] }, k])] };
+}
+
 export const RATOS = {
   // Arriba, en su nieve: el guía atrás y los chicos delante.
   arriba: {
@@ -368,21 +378,18 @@ export const RATOS = {
       },
     },
   },
-  // 11:30, la calle de atrás: el de la camisita toca la puerta, el guía carga lo que pesa y el chiquitín quiere que lo carguen a él.
+  // 11:30, delante de la ceiba: el de la camisita toca el timbre, el guía carga lo que pesa y el chiquitín quiere que lo carguen a él.
   cartero: {
-    talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], llega: 'calle', cruce: { guia: 'cartero', camisita: 'cartero', chiquitin: 'calle' },
+    talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], llega: 'comen', cruce: 'siesta',
+    // Con la última carta siguen por el frente. Si vuelven a los juegos, salen por detrás sin retroceder.
+    salePor: { libreria: 'correo' },
     /** Si de ahí van a la librería, el de la camisita acaba volteado hacia el cartero, que le da la última carta. `q`: lo que falta para irse. */
-    fin: { libreria: { camisita: { gira: 3.2, hace: (q) => { const v = 1 - paso(9.4, 11.4, q), da = CARTA.da, r = entre(-da - 1.6, -da - 0.6, -da + 0.5, -da + 1.3, -q), b = q < 4.7 && q > 3.46; return { rumbo: 3.2 * v, gira: -0.45 * r, cielo: 0.14 * r, baja: 0.34 * entre(-5.6, -4.9, -2.2, -1.4, -q), brinca: b ? 0.7 * ((4.7 - q) % 0.62) / 0.62 : 0, manos: [capas([PASA.toma, r]), null] }; } } } },
-    entra: { camisita: [[-38.4, 73.9], [-41, 72.5]], chiquitin: [], guia: [[-38.6, 76.1], [-40.5, 74.8]] }, estan: { camisita: [-44.4, 71, 2.8], guia: [-41.4, 72.1, -0.4], chiquitin: [-38.9, 73.3, -0.75] },
-    /** El paquete: dónde lo dejó el cartero, dónde se queda junto a la puerta y en qué segundos lo levanta y lo deja, [x, z, giro]. */
-    paquete: { de: [-42.05, 73.75, -0.4], a: [-42.35, 73.2, 0.1], toma: 1.6, deja: 4.2 },
+    fin: { libreria: { camisita: { gira: -0.48, hace: (q) => { const v = 1 - paso(9.4, 11.4, q), da = CARTA.da, r = entre(-da - 1.6, -da - 0.6, -da + 0.5, -da + 1.3, -q), b = q < 4.7 && q > 3.46; return { rumbo: -0.48 * v, gira: -0.45 * r, cielo: 0.14 * r, baja: 0.34 * entre(-5.6, -4.9, -2.2, -1.4, -q), brinca: b ? 0.7 * ((4.7 - q) % 0.62) / 0.62 : 0, manos: [capas([PASA.toma, r]), null] }; } } } },
+    entra: { camisita: [[-36.5, 103.6]], chiquitin: [[-34.6, 101.2], [-32, 105.8]], guia: [[-35, 104.5]] }, estan: { camisita: [-39.4, 105.5, 0.2], guia: [-35.9, 106.6, -0.4], chiquitin: [-33.65, 107.9, -0.75] },
+    /** El paquete: dónde lo dejó el cartero, dónde se queda junto al buzón y en qué segundos lo levanta y lo deja, [x, z, giro]. */
+    paquete: { de: [-36.55, 108.25, -0.4], a: [-36.85, 107.7, 0.1], toma: 1.6, deja: 4.2 },
     hace: {
-      camisita(c, dura) {
-        const [w] = vuelta(c, 13, dura - 12), k = w < 0 ? 0 : entre(0.6, 1.3, 5, 5.7, w), toc = entre(1.4, 1.6, 4.3, 4.6, w) * max(0, sin(w * 11)), ve = w < 0 ? 0 : entre(6.4, 7.4, 11, 12, w);
-        // Toca, espera pegado a la puerta y, si no abren, voltea a ver a los demás.
-        return { rumbo: 1.35 * ve, gira: 0.3 * ve, cielo: 0.2 * k, ladea: 0.12 * entre(4.8, 5.4, 6.2, 6.8, w), brinca: w > 8 && w < 9.24 ? 0.6 * (((w - 8) % 0.62) / 0.62) : 0, mece: 0.3 * sin(c * 1.1),
-          manos: [null, capas([{ ...V.senala, en: [V.senala.en[0], V.senala.en[1], V.senala.en[2] - 6 * toc] }, k])] };
-      },
+      camisita: (c, dura) => llama(c, dura),
       guia(c, dura) {
         const { k, baja } = carga(c, dura, RATOS.cartero.paquete), w = (c + 3) % 14, ve = entre(5, 6, 9, 10, w);
         return { manos: k > 0.01 ? [capas([V.caja, k]), capas([V.caja, k])] : [null, null], prepara: 0.8 * baja, baja: 0.5 * baja + 0.12 * k + 0.2 * ve, gira: 0.45 * ve * k - 0.2 * (1 - ve) * k, mece: 0.25 * sin(c * 0.7), ladea: 0.04 * ve };

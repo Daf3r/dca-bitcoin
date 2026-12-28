@@ -1,4 +1,4 @@
-// (675) Lo que pone el pueblo cuando los tres hermanos andan entre sus casas. `reparten`: de 11:30 a 12:15, el cartero está en la calle de atrás y ellos le ayudan; la última carta es para la maestra, que la espera delante de su librería y se las lee. `comen`: de 12:15 a 13:30, la mesa y la banca frente a
+// (675) Lo que pone el pueblo cuando los tres hermanos andan entre sus casas. `reparten`: de 11:30 a 12:15, el cartero está delante de la ceiba y ellos le ayudan; la última carta es para la maestra, que la espera delante de su librería y se las lee. `comen`: de 12:15 a 13:30, la mesa y la banca frente a
 // la panadería, y la panadera, que les guardó pan. Ellos se mueven aparte (tres.js), a la misma hora; mientras comen, otros tres de la plaza se van a almorzar a su casa: no se suma gente. `siestaTres` (677): de 13:30 a 15:00, la abuela en su
 // banca con el chiquitín dormido, el cartero con el guía, y los oseznos bailando trompos con el de la camisita; la maestra, el de los globos y el músico duermen la suya en casa.
 import { suelo } from './camina.js';
@@ -8,7 +8,7 @@ import { TOMA as V } from './gestos.js';
 import { CARTERO, delPan, HOJEA, LEE, lectura, MESA, PAN, PASA, RATOS, SIESTA } from './tres-lugares.js';
 import { Modelo, paso } from './util.js';
 
-const { max, sin } = Math, entre = (a, b, c, d, u) => paso(a, b, u) * (1 - paso(c, d, u)), CALLE = [-47.35, 71.95], capas = (...l) => ({ capas: l.filter(([, k]) => k > 0.01) });
+const { max, sin } = Math, entre = (a, b, c, d, u) => paso(a, b, u) * (1 - paso(c, d, u)), REPARTO = [-42.35, 106.45], capas = (...l) => ({ capas: l.filter(([, k]) => k > 0.01) });
 
 /** La mesa de dos tablas con el almuerzo: pupusas, curtido y fruta. El plato de la cabecera es el del más chico. */
 function mesa() {
@@ -46,12 +46,12 @@ const ARRULLA = { llama: { en: [47, 24, 8], dedos: [0.7, -0.35, 0.5], palma: [0,
 /** @param {{ pieza: any, lleva: any, de: any, reloj: (t: number) => number, hoy: () => any, sombra: () => any, meta: (cual: string) => any }} con `hoy().carta`, a qué hora pasa la última carta de una mano a otra (tres-plan.js); `sombra`, lo que hace el pueblo a esa hora cualquier otro día; `meta`, la fiesta de una meta */
 export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO) {
   const seg = (t) => ((reloj(t) % 86400) + 86400) % 86400;
-  /** El cartero, en la calle de atrás: reparte lo que le queda y, de vez en cuando, los saluda. A la hora de la última carta se la da al de la camisita y saca otra de su bolsón. */
-  const enLaCalle = [CALLE[0], CALLE[1], 0.35, (t, s) => {
+  /** El cartero, junto al buzón: reparte lo que le queda y, de vez en cuando, los saluda. A la hora de la última carta se la da al de la camisita y saca otra de su bolsón. */
+  const enElBuzon = [REPARTO[0], REPARTO[1], 0.35, (t, s) => {
     const h = seg(t), c = hoy().carta, w = c ? h - c.sale : -99, da = entre(-1.8, -0.7, 0.55, 1.5, w), busca = entre(1.3, 2.2, 2.9, 3.8, w), libre = 1 - entre(-3.4, -2.2, 4, 5.2, w), u = h % 19, k = entre(1, 1.7, 5, 5.8, u) * libre, lee = entre(8, 9, 15, 16, u) * libre;
     s.suelta(w > 0 && w < 2.5 ? 0 : 1);
     return { manos: [null, capas([CARTERO.da, da], [CARTERO.busca, busca])], saluda: k, brazo: -1, baja: 0.55 * lee + 0.3 * busca, gira: 0.55 * max(k, 1 - libre) * (1 - busca) + 0.2 * sin(t * 0.4) * (1 - lee) * libre, mece: 0.3 * sin(t * 0.9) };
-  }, { suyo: true, y: suelo(...CALLE) }];
+  }, { suyo: true, y: suelo(...REPARTO) }];
   /** Ya acabó su ruta: mientras comen, les hace compañía. Hojea la correspondencia de mañana, les cuenta algo y se ríe con ellos. */
   const alMediodia = [-42.2, 100.5, 0.5, (t) => {
     const u = seg(t) % 31, cuenta = entre(1, 1.9, 6.4, 7.3, u), rie = entre(6.6, 7.3, 9.6, 10.5, u), hojea = entre(13, 14, 24, 25, u);
@@ -109,7 +109,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     },
   });
   return {
-    reparten: () => { const s = sombra(); return { ...s, estan: { ...s.estan, cartero: enLaCalle, maestra: enSuPuerta } }; },
+    reparten: () => { const s = sombra(); return { ...s, estan: { ...s.estan, cartero: enElBuzon, maestra: enSuPuerta } }; },
     /** (680) En el reino las cartas se reparten en la calle del castillo: en la plaza, lo de siempre, sin el cartero. */
     arribaCartas: () => { const s = sombra(), { cartero: _, ...estan } = s.estan; return { ...s, estan, fuera: [...(s.fuera ?? []), 'cartero'] }; },
     comen: () => ({
@@ -131,7 +131,7 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
      */
     meta(cual) {
       const g = meta(cual), con = hoy().turno;
-      if (con === 'reparten') return { ...g, estan: { ...g.estan, cartero: [...enLaCalle.slice(0, 3), festeja(0.4, null, true), enLaCalle[4]], maestra: [...enSuPuerta.slice(0, 3), festeja(0.2, enSuPuerta[3], true), enSuPuerta[4]] } };
+      if (con === 'reparten') return { ...g, estan: { ...g.estan, cartero: [...enElBuzon.slice(0, 3), festeja(0.4, null, true), enElBuzon[4]], maestra: [...enSuPuerta.slice(0, 3), festeja(0.2, enSuPuerta[3], true), enSuPuerta[4]] } };
       // En la siesta cada quien se queda donde estaba, con lo suyo, y lo celebra ahí; los que dormían en su casa y la panadera llegan a los lados y al fondo.
       if (con === 'siestaTres') {
         const en = ([x, z, ry, hace], f, suyo) => [x, z, ry, festeja(f, suyo ? hace : null, suyo)];
