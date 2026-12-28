@@ -905,12 +905,12 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 /* Ritmo variado: solo «Constancia» va en caja; el resto respira sobre el fondo. */
 .reportes { display: grid; gap: 30px; }
 .rep { min-width: 0; }
-.rep h3 { font: 600 1.375rem var(--serif); }
+.rep h3, .rep-const > h2 { font: 600 1.375rem var(--serif); }
 .rep-const { background: var(--s1); align-self: start; }
 /* 210 · El mirador ocupa el encabezado. La cifra permanece sobre el
    fondo de la tarjeta y la luz cambia con el mismo reloj que la montaña. */
 .rep-const { position:relative; isolation:isolate; overflow:clip; container-type:inline-size; }
-.rep-const > h3 { position:relative; z-index:1; width:fit-content; }
+.rep-const > h2 { position:relative; z-index:1; width:fit-content; }
 .const-cab { display:flex; position:relative; align-items:center; min-height:105px; }
 #const-postal {
   position:absolute; display:grid; place-items:center; z-index:1;
@@ -2603,7 +2603,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 @media (max-width: 379px) { :root { --tarjeta-relleno: 16px; } }
 /* @fin-apertura */
 :is(.tramo, .ubicacion, .capsulas, .esta-semana, .rep-curiosas, .rep-ganancia, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
-:is(.tramo > .tr-k, .ubicacion > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia h3, .red-cab h2) {
+:is(.tramo > .tr-k, .ubicacion > h2, .capsulas > .sec-cab > h2, .rep-const > h2, .rep-curiosas > h3, .rep-ganancia h3, .red-cab h2) {
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
 }
 

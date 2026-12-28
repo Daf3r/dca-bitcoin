@@ -9717,11 +9717,12 @@ try {
         const t = await r.p.evaluate(() => {
           const v = (e) => e?.checkVisibility();
           const tarjetas = ['#tramo', '#esta-semana', '#capsulas'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.borderTopLeftRadius} ${c.paddingTop} ${c.paddingLeft}`; });
-          const titulos = ['#t-tramo', '#t-capsulas', '.rep-const h3'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.fontSize} ${c.fontFamily.split(',')[0]}`; });
+          const titulos = ['#t-tramo', '#t-capsulas', '#t-constancia'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.fontSize} ${c.fontFamily.split(',')[0]}`; });
           return { tarjetas: [...new Set(tarjetas)], titulos: [...new Set(titulos)], tramo: document.getElementById('t-tramo').tagName + ':' + document.getElementById('t-tramo').innerText };
         });
         eq(t.tarjetas, [`24px ${w < 380 ? '16px 16px' : '20px 20px'}`], `64·310 ${w}: todas las tarjetas del Resumen con el mismo radio y relleno`);
         ok(t.titulos.length === 1 && /^20px /.test(t.titulos[0]) && /Fraunces/i.test(t.titulos[0]), `64·310 ${w}: y el mismo título, Fraunces de 20 px (${JSON.stringify(t.titulos)})`);
+        eq(await r.p.locator('#t-constancia').evaluate((e) => e.tagName), 'H2', `64·310 ${w}: Constancia es una sección aunque todavía no haya tramo`);
         eq(t.tramo, 'H2:Próxima parada', `64·310 ${w}: con ritmo, «Próxima parada» es el título a la vista de su tarjeta`);
         await r.p.locator('#t-intercambiar').click();
         eq(await r.p.locator('#t-tramo').innerText(), 'Próxima etapa', `64·310 ${w}: al ver la montaña reaparece la etapa`);
