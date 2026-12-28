@@ -8,6 +8,11 @@ const CON_ETAG = /^\/api\/(compras|traslados|historico)(\?|$)/;
 const LISTAS = /^\/api\/(compras|traslados|wallets|mensajes|capsulas|piedritas|cumples|ositos|firmas)(\?|$)/;
 const guardadas = new Map();
 let saliendo = false;
+// La primera lectura de /api/yo puede adelantarse a la carga de la interfaz.
+// El plazo de un equipo compartido ya corre durante la espera y la descarga.
+const consultas = new WeakMap();
+export const inicioDeCuenta = datos => consultas.get(datos);
+export const pidiendoEntrada = () => saliendo;
 // Pueden vencer varias lecturas a la vez. Se cubre el libro antes de
 // navegar y la entrada sustituye la página que ya no se puede consultar.
 export function pedirEntrada() {
@@ -49,10 +54,11 @@ export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/js
   const leyendo = metodo === 'GET';
   const previa = leyendo && CON_ETAG.test(ruta) ? guardadas.get(ruta) : null;
   if (previa) opt.headers['If-None-Match'] = previa.etag;
-  let r;
+  let r, inicio;
   for (let i = 0; ; i++) {
     let cayo = false;
     try {
+      if (ruta === '/api/yo') inicio = { hora: Date.now(), marca: performance.now() };
       r = await fetch(ruta, opt);
       cayo = caido(r);
     } catch {
@@ -79,6 +85,7 @@ export async function api(ruta, { metodo = 'GET', cuerpo, tipo = 'application/js
       || (leyendo && /^\/api\/historico(\?|$)/.test(ruta) && !Array.isArray(j?.precios))) {
     throw Object.assign(new Error('La respuesta del servidor llegó incompleta.'), { status: 0 });
   }
+  if (inicio && j?.compartida) consultas.set(j, inicio);
   const etag = r.headers.get('ETag');
   if (leyendo && etag && CON_ETAG.test(ruta)) guardadas.set(ruta, { etag, json: j });
   return j;

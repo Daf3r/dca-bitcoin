@@ -1,6 +1,6 @@
 import { $, api, esAdmin } from './estado.js';
 import { pintarTitulo } from './privacidad.js';
-import { pedirEntrada } from './api.js';
+import { inicioDeCuenta, pedirEntrada, pidiendoEntrada } from './api.js';
 import { avisar } from './avisar.js';
 import { copiarTexto } from './copiar.js';
 import { hace } from './sistema.js';
@@ -32,14 +32,17 @@ export function vigilarCompartida(yo) {
     pedirEntrada();
   }
   function aplicar(datos) {
-    if (signal.aborted) return;
+    if (signal.aborted || pidiendoEntrada()) return;
     if (!datos.compartida || datos.usuario !== yo.usuario || datos.rol !== yo.rol ||
         !Number.isFinite(datos.restante) || datos.restante <= 0) return salir();
     const ms = Math.min(datos.restante, 3600) * 1000;
-    limite = Date.now() + ms;
-    plazo = performance.now() + ms;
+    const inicio = inicioDeCuenta(datos);
+    if (!inicio) return salir();
+    limite = inicio.hora + ms;
+    plazo = inicio.marca + ms;
+    if (vence()) return salir();
     clearTimeout(reloj);
-    reloj = setTimeout(comprobar, ms);
+    reloj = setTimeout(comprobar, Math.max(0, Math.min(plazo - performance.now(), limite - Date.now())));
     if (tapada) {
       raiz.style.removeProperty('display');
       raiz.inert = false;
