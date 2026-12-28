@@ -33,3 +33,9 @@ En la mochila se conservan las dos patas del gato, cada una con su codo, en la m
 En `valle3d` se puede probar con `node contactos.mjs baston balde apagon alforja`. Para los otros dos mapas, `MUNDO=reino node contactos.mjs apagon alforja` y `MUNDO=remiendo node contactos.mjs apagon alforja`. En la portada conviene mirar el apagón a las nueve de la noche del 22 de junio de 2031. Para comparar con la formación posterior al cuento, el 14 de abril de 2026 a esa misma hora.
 
 Los rótulos de Nochebuena y sobremesa del reino cuentan lo que se ve. La reina saluda con la canasta mientras el pan pasa entre los vecinos. El halcón, en el guante de la halconera, baja la cabeza.
+
+## Las manos de diciembre
+
+En el encendido, la abuela saluda con la mano libre. En la visita a la panadería se ven las dos manos sobre la canasta. En la segunda posada la maestra sostiene su libro abierto y en la quinta el músico toca la guitarra. Los niños y los demás vecinos conservan sus saludos. Las cuatro tomas de `fechas.json` se repiten en valle, reino y remiendo sin cambiar los encuadres.
+
+Para sacar las cuatro fotos en `valle3d`, en una carpeta vacía por mundo, usa `CARAS=1 SOLO='^fecha-(encendido|galleta|posada-2|posada-5)$' node postales.mjs fechas.json /tmp/tomas`. Para reino y remiendo añade el valor de `MUNDO` a ese comando. Convierte con `FOTOS_A=/tmp/webp python3 fotos-sellos.py /tmp/tomas fechas` y coteja con las correspondientes de `app/static` y sus carpetas por mapa. El recorte final de cada una mide 960 × 541.
