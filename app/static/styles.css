@@ -14377,6 +14377,11 @@ html[data-ganancia="color"] #dpr-cambio[data-tono="baja"] { color: var(--baja); 
 .dpr-dos > span { color: var(--txt2); font-weight: 650; }
 #d-precio .dpr-dos input { width: 100%; min-width: 0; min-height: 50px; margin: 0; padding: 0 14px; border: 1.5px solid var(--linea-campo, color-mix(in srgb, var(--txt) 52%, transparent)); border-radius: 14px; background: var(--s1); color: var(--txt); font: 650 1.125rem var(--sans); font-variant-numeric: tabular-nums; }
 #d-precio .dpr-dos input:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 1px; }
+#d-precio .dpr-dos input[aria-invalid="true"] { border-color: var(--baja); }
+#dpr-error { margin: 6px 0 0; color: var(--baja); font-size: .875rem; }
+#dpr-error:empty { display: none; }
+#t-mercado { scroll-margin-top: min(22vh, 9rem); }
+#t-mercado:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; border-radius: 4px; }
 .dpr-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 8px; }
 .dpr-rapidos { display: flex; gap: 4px; }
 .dpr-rapidos button { min-width: var(--toque); min-height: var(--toque); padding: 0 10px; border: 0; border-radius: 12px; background: var(--s2); color: var(--txt); font: 600 0.9375rem var(--sans); cursor: pointer; }

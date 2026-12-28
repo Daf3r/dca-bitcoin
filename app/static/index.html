@@ -700,7 +700,7 @@
 
   <section class="mercado" id="mercado" aria-labelledby="t-mercado">
     <div class="sec-cab">
-      <h2 id="t-mercado" data-libro="El precio y las compras">El precio y tus compras</h2>
+      <h2 id="t-mercado" tabindex="-1" data-libro="El precio y las compras">El precio y tus compras</h2>
       <div class="rangos" id="rangos" role="group" aria-label="Rango del gráfico">
         <button type="button" data-r="30">1M</button><button type="button" data-r="182">6M</button><button type="button" data-r="365">1A</button><button type="button" data-r="0">Todo</button>
       </div>
@@ -2010,10 +2010,11 @@
     <h3 id="dpr-c-t">De dólares a sats</h3>
     <div class="dpr-dos">
       <label for="dpr-usd">Dólares</label><label for="dpr-sats">Sats</label>
-      <input type="text" id="dpr-usd" inputmode="decimal" autocomplete="off" maxlength="14">
+      <input type="text" id="dpr-usd" inputmode="decimal" autocomplete="off" maxlength="14" aria-describedby="dpr-error">
       <span aria-hidden="true">=</span>
-      <input type="text" id="dpr-sats" inputmode="numeric" autocomplete="off" maxlength="20">
+      <input type="text" id="dpr-sats" inputmode="numeric" autocomplete="off" maxlength="20" aria-describedby="dpr-error">
     </div>
+    <p id="dpr-error" role="status"></p>
     <div class="dpr-pie">
       <div class="dpr-rapidos" id="dpr-rapidos" role="group" aria-label="Montos rápidos">
         <button type="button" data-usd="10" aria-pressed="false">$10</button><button type="button" data-usd="20" aria-pressed="false">$20</button><button type="button" data-usd="50" aria-pressed="false">$50</button><button type="button" data-usd="100" aria-pressed="false">$100</button>
