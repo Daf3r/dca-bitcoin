@@ -21,6 +21,77 @@ let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
 
+// 771 · El saldo de hoy y la historia del libro después de una venta.
+{
+  const compra = (fecha, sats, id = 1) => ({ fecha, id, sats, monto: sats / 1000, precio: 100000, tipo: 'compra' });
+  const venta = (fecha, sats) => ({ ...compra(fecha, sats, 8), tipo: 'venta', monto: sats / 500 });
+  const habituales = ['2026-02-14', '2026-02-21', '2026-03-03', '2026-03-13'].map((f, i) => compra(f, 24000, i + 1));
+  const extras = [1, 2, 3].map(i => ({ ...compra('2026-03-20', 4000, i + 4), extra: true }));
+  for (let i = 0; i <= 3; i++) {
+    const r = resumen([...habituales.slice(-3).slice(3-i), ...extras], null, '2026-03-20');
+    eq(L69.tocaComprar(r, '2026-03-20')?.estado ?? null, i === 3 ? 'toca' : null, '771 · las extras no activan ni cubren la semana');
+    eq(r.sats, 12000 + 24000*i, '771 · las extras sí cuentan en el saldo');
+  }
+  const zona = process.env.TZ;
+  try {
+    for (const tz of ['America/El_Salvador', 'America/New_York', 'Europe/Madrid', 'Asia/Tokyo', 'Pacific/Auckland', 'UTC']) {
+      process.env.TZ = tz;
+      for (const [dia, vence] of [['2026-03-20', 1], ['2026-03-23', 0], ['2026-03-29', 0]]) {
+        const r = resumen(habituales, null, dia);
+        eq([r.paso, r.racha, r.venceSemanas], [2, 4, vence], '771 · diez días civiles conservan la quincena en ' + tz);
+      }
+      for (const dia of ['2026-05-20', '2026-11-20']) {
+        const libros = [182,183].map(d => resumen([d, 100, 1].map(n => compra(sumarDias(dia, -n), 3000)), null, dia));
+        eq(libros.map(r => r.satsMes), [9000 / 182 * 30.44, null], '771 · ventana inclusiva en ' + tz);
+      }
+    }
+  } finally { if (zona === undefined) delete process.env.TZ; else process.env.TZ = zona; }
+  const hoy = '2026-12-11', antes = '2026-12-10', utc = '2026-12-12';
+  const iniciales = [compra('2026-12-02',100000), { ...venta('2026-12-03',90000), monto: 90 }, { ...compra('2026-12-04',100000,2), monto: 40 }];
+  const base = resumen(iniciales, null, hoy);
+  for (const fecha of ['2026-12-01','2026-12-03','2026-12-11']) {
+    const propuesta = L69.costoTrasCompra(base,40,100000,fecha);
+    const guardada = resumen([...iniciales, { ...compra(fecha,100000,3), monto: 40 }],null,hoy);
+    eq([Math.round(propuesta.antes), Math.round(propuesta.despues)], [45455, Math.round(guardada.promedio)], '771 · el ajuste respeta las ventas posteriores y las del día');
+    eq(Math.sign(propuesta.cambio), fecha === hoy ? -1 : 1, '771 · dirección del cambio de costo');
+  }
+  const liquidado = resumen([...iniciales,venta(hoy,110000)],null,hoy);
+  eq(L69.costoTrasCompra(liquidado,40,100000,antes),null,'771 · sin saldo de referencia no se promete un cambio');
+  const movs = [compra(hoy, 12345), venta(hoy, 1), { ...compra(hoy, 500), anulada_ts: 1 }, compra(antes, 30)];
+  for (const ultima of [hoy, utc]) {
+    const serie = serieGrafico([[antes, 19], [hoy, 20], [ultima, 21]].slice(0, ultima === hoy ? 2 : 3), 22, hoy);
+    for (const [a,b] of [[ultima, ultima],[hoy,ultima],[ultima,hoy]]) {
+      const t = L69.medirTramo(a,b,serie,movs,hoy);
+      eq([t.desde, t.hasta, t.dias, t.compras, t.sats, t.p0, t.p1], [hoy,hoy,0,1,12345, a === b ? 22 : 20,22], '771 · precios UTC y recuento civil');
+    }
+    const ayer = L69.medirTramo(ultima,antes,serie,movs,hoy);
+    eq([ayer.compras,ayer.sats,ayer.dias], [2,12375,1], '771 · intervalo inverso inclusivo');
+  }
+  const libro = [compra('2026-11-10',100000), compra('2026-11-17',150000,2), compra('2026-11-24',250000,3), venta('2026-11-25',450000)];
+  const fechas = (cs) => L69.sellos(resumen(cs, null, hoy)).map(h => [h.m, h.fecha]);
+  const cruces = [[100000,'2026-11-10'], [250000,'2026-11-17'], [500000,'2026-11-24']];
+  eq(fechas(libro), cruces, '771 · la venta conserva las primeras llegadas');
+  eq(fechas([...libro, compra(hoy,450000,9)]), cruces, '771 · volver no duplica los sellos');
+  eq(fechas(libro.slice(0,2)), cruces.slice(0,2), '771 · los movimientos vigentes reconstruyen el camino');
+  const vendido = resumen(libro, null, hoy);
+  eq(vendido.etapa,100000,'771 · la meta sigue el saldo');
+  eq(L69.caminoActual(vendido).find(h => !h.fecha).m,100000,'771 · Gráficos permite explorar de nuevo el tramo');
+  const inicial = compra('2026-10-01',60000), semana = [inicial, compra(antes,10000,2), compra(hoy,10000,3)];
+  for (const salida of [5000, 20000, 60000]) {
+    const d = L69.diario(resumen([...semana, venta(hoy,salida)], null, hoy), hoy);
+    eq(d.clase, salida === 5000 ? 'varias' : 'movimientos', '771 · solo sube con cambio positivo');
+    ok(salida === 5000 ? d.titular.includes('15,000') : !/subió/.test(d.aviso + d.titular), '771 · cambio neto y aviso sin cifras');
+  }
+  eq(L69.diario(resumen([inicial,venta(hoy,1)],null,hoy),hoy).clase,'movimientos','771 · semana con solo una salida');
+  for (const [f, hasta, meses] of [['2024-02-29', '2025-02-28', 12], ['2026-03-31','2026-04-30',1], ['2026-01-20','2026-07-20',6]]) {
+    eq([-1,0,1].map(n => resumen([compra(f,5000)],null,sumarDias(hasta,n)).constancia.meses), [meses-1,meses,meses], '771 · aniversario en meses completos');
+  }
+  for (const [lista,valor,total] of [[[],null,null],[[inicial],null,null],[[inicial,venta(hoy,60000)],0,60]]) {
+    const r = resumen(lista,null,hoy);
+    eq([r.valor,r.total,L69.nivelDelLago(r).nivel], [valor,total,null], '771 · sin precio solo se puede valorar el saldo liquidado');
+  }
+}
+
 // 680 · Lo que dice el letrero de la tele: sale del reloj, no inventa lo que no se sabe y cabe en su tabla.
 {
   const { enLinea, turnoDe, turnosTele } = await import('../app/static/tv-datos.js');
@@ -1531,7 +1602,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq([etapa.clase, etapa.aviso, etapa.titular], ['etapa', 'Llegamos a una nueva etapa', 'Llegamos a 100k sats'], 'diario: una etapa en los últimos 14 días manda');
   const quieta = diario(resumen([c(1, '2026-10-01', 90000)], null, '2026-11-15'), '2026-11-15');
   eq([quieta.clase, quieta.aviso], ['tranquila', 'Semana tranquila en la montaña'], 'diario: una semana sin compras es tranquila');
-  ok(Object.values(AVISO_DIARIO).every((t) => !/\d/.test(t)) && Object.keys(AVISO_DIARIO).length === 4, 'diario: el titular del aviso nunca lleva cifras');
+  ok(Object.values(AVISO_DIARIO).every((t) => !/\d/.test(t)) && Object.keys(AVISO_DIARIO).length === 5, 'diario: el titular del aviso nunca lleva cifras');
   // Escuchar: el Diario en frases para la voz del aparato.
   eq(fechaHablada('2026-11-15'), '15 de noviembre de 2026', 'oír: la fecha se dice entera');
   eq(paraOir('La montaña subió 1,241,769 sats esta semana'), 'La montaña subió 1241769 sats esta semana', 'oír: las cifras sin comas (con voz en español se leerían como decimales)');

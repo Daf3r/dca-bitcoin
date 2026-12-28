@@ -1386,7 +1386,8 @@ if _sh.which("node"):
     # Campamento 21: subidas que cruzan varias etapas de rangos distintos (la destacada no siempre es la más alta) y bordes exactos.
     casos_etapas += [[2_400_000, 3_100_000], [90_000, 260_000], [740_000, 1_300_000], [9_900_000, 12_600_000], [1_249_999, 1_250_000], [1_250_000, 1_250_001],
                      [4_400_000, 5_600_000], [99_000_000, 130_000_000], [700_000, 760_000], [0, 1]]
-    casos_const = []
+    casos_const = [{"antes": [a], "despues": [a, b]} for a, b in
+                   [("2024-02-29", "2025-02-27"), ("2024-02-29", "2025-02-28"), ("2025-08-31", "2026-02-28")]]
     for _ in range(60):
         n = _r.randrange(0, 60)
         ff = sorted({(date(2025, 1, 1) + _td(days=_r.randrange(0, 700))).isoformat() for _ in range(n)})
@@ -1422,6 +1423,11 @@ if _sh.which("node"):
             movs_.append({"id": i + 1, "fecha": (hoy_ - _td(days=_r.randrange(0, 45))).isoformat(), "tipo": "venta" if _r.random() < 0.15 else "compra",
                           "sats": _r.choice([700, 30000, 60000, 150000, 240000, 900000, 2400000, 7000000])})
         casos_diario.append({"movs": movs_, "hoy": hoy_.isoformat()})
+    for salida in (5_000, 20_000, 60_000):
+        casos_diario.append({"hoy": "2026-11-15", "movs": [
+            {"id": 1, "fecha": "2026-10-01", "tipo": "compra", "sats": 60_000},
+            {"id": 2, "fecha": "2026-11-11", "tipo": "compra", "sats": 20_000},
+            {"id": 3, "fecha": "2026-11-12", "tipo": "venta", "sats": salida}]})
     # Campamento 21: una compra de 60k sobre 1.2M cruza 1.25M (una etapa intermedia) a 5 días: es «etapa» (con la escalera de antes era «una»)
     casos_diario.append({"movs": [{"id": 1, "fecha": "2026-10-01", "tipo": "compra", "sats": 1_200_000}, {"id": 2, "fecha": "2026-11-10", "tipo": "compra", "sats": 60_000}], "hoy": "2026-11-15"})
     casos_diario += [{"movs": [], "hoy": "2026-11-15"}, {"movs": [{"id": 1, "fecha": "2026-11-10", "tipo": "venta", "sats": 5}], "hoy": "2026-11-15"},
@@ -1476,8 +1482,8 @@ if _sh.which("node"):
         if mio != esperado:
             mal_d.append((caso, mio, esperado))
     check(not mal_d, f"el titular del Diario igual que lib.js ({len(mal_d)} distintos de {len(casos_diario)}): {mal_d[:1]}")
-    check({x["clase"] for x in js["diario"] if x} == {"etapa", "una", "varias", "tranquila"} and js["diario"][-6] is None and js["diario"][-5] is None,
-          "la paridad del Diario prueba las cuatro clases y la semana sin Diario")
+    check({x["clase"] for x in js["diario"] if x} == {"etapa", "una", "varias", "movimientos", "tranquila"} and js["diario"][-6] is None and js["diario"][-5] is None,
+          "la paridad del Diario prueba las cinco clases y la semana sin Diario")
     check([x["clase"] for x in js["diario"][-4:]] == ["etapa", "tranquila", "tranquila", "una"], f"el Diario mira 14 días para la etapa y 7 para las compras {js['diario'][-4:]}")
     check(js["diario"][-7] == {"clase": "etapa", "aviso": "Llegamos a una nueva etapa"} and ritmo.clase_diario([(m["fecha"], m["id"], m["tipo"], m["sats"]) for m in casos_diario[-7]["movs"]], date(2026, 11, 15)) == "etapa",
           f"el Diario cuenta una etapa intermedia reciente como etapa (campamento 21) {js['diario'][-7]}")

@@ -9,7 +9,7 @@ const ALTO = 200, MARGEN = 16, DURA = 9000;
 /** @type {ReturnType<typeof serieCostoPromedio>} */
 let serie = [];
 let clave = '', ancho = 0, paso = 0, x = (/** @type {number} */ _i) => 0, y = (/** @type {number} */ _v) => 0;
-let pide = 0, desde = 0;
+let pide = 0, desde = 0, elegido = false;
 const lamina = $('pm-lamina'), mando = /** @type {HTMLInputElement} */ ($('pm-paso')), ver = $('pm-ver');
 const f1 = (/** @type {number} */ n) => n.toFixed(1);
 
@@ -18,12 +18,20 @@ export function pintarPromedio(forzar = false) {
   const nueva = R.nCompras >= 2 ? serieCostoPromedio(R.items) : [];
   const caja = $('pm-dibujo');
   $('rep-ext').classList.toggle('sin-dibujo', nueva.length < 2);
-  if (nueva.length < 2) { parar(); serie = []; clave = ''; lamina.replaceChildren(); return; }
+  if (nueva.length < 2) { parar(); serie = []; clave = ''; elegido = false; dicho = ''; lamina.replaceChildren(); return; }
   const w = caja.clientWidth;
   if (!w) return;
-  const viejo = Boolean(S.viejo || S.errorPrecio), firma = `${w}|${S.precio}|${viejo}|${nueva.length}|${nueva.at(-1).costo}|${nueva.map((p) => p.precio).join()}`;
-  if (!forzar && firma === clave) return;
-  const alFinal = !serie.length || paso >= serie.length - 1;
+  const viejo = Boolean(S.viejo || S.errorPrecio), firma = `${w}|${S.precio}|${viejo}|${vozLibro()}`;
+  const iguales = nueva.length === serie.length && nueva.every((p, i) => {
+    const a = serie[i];
+    return p.id === a.id && p.fecha === a.fecha && p.costo === a.costo && p.precio === a.precio && p.sats === a.sats;
+  });
+  if (!forzar && firma === clave && iguales) return;
+  if (!iguales) parar();
+  const id = elegido ? serie[paso]?.id : null;
+  paso = id == null ? -1 : nueva.findIndex(p => p.id === id);
+  if (paso < 0) { paso = nueva.length - 1; elegido = false; }
+  dicho = '';
   serie = nueva; clave = firma; ancho = w;
   const n = serie.length, valores = serie.flatMap((p) => [p.precio, p.costo]);
   if (S.precio) valores.push(S.precio);
@@ -50,7 +58,6 @@ export function pintarPromedio(forzar = false) {
   mando.max = String(n);
   $('pm-hoy-t').textContent = S.precio ? `BTC ${viejo ? 'sin actualizar' : 'hoy'} · ${usd0(S.precio)} (${pct((S.precio / serie.at(-1).costo - 1) * 100)})` : '';
   $('pm-hoy-t').hidden = !S.precio;
-  if (alFinal || paso > n - 1) paso = n - 1;
   if (!pide) colocar(paso);
 }
 
@@ -103,7 +110,8 @@ function parar() {
 ver.addEventListener('click', () => {
   if (pide) { parar(); return; }
   if (serie.length < 2) return;
-  if (sinMovimiento()) { paso = 0; colocar(0); mando.focus({ preventScroll: true }); return; }
+  elegido = sinMovimiento();
+  if (elegido) { paso = 0; colocar(0); mando.focus({ preventScroll: true }); return; }
   $('rep-ext').setAttribute('data-forma', '');
   ver.querySelector('span').textContent = 'Parar';
   desde = performance.now();
@@ -112,6 +120,7 @@ ver.addEventListener('click', () => {
 mando.addEventListener('input', () => {
   const i = mando.valueAsNumber - 1;
   if (pide) { cancelAnimationFrame(pide); pide = 0; $('rep-ext').removeAttribute('data-forma'); ver.querySelector('span').textContent = 'Ver cómo se forma'; }
+  elegido = true;
   paso = i;
   dicho = '';
   colocar(paso);

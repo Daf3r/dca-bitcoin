@@ -5,7 +5,7 @@
 /** @typedef {import('./calculos-portada.js').MovimientoAcumulado} MovimientoAcumulado */
 
 import {
-  HITOS_COMPRAS, HITOS_MESES, SEMANA0, aFecha, btc, dfHoy, entero, etapaAnterior, etapaSiguiente,
+  HITOS_COMPRAS, HITOS_MESES, SEMANA0, aFecha, btc, costoVendido, dfHoy, entero, etapaAnterior, etapaSiguiente,
   etapasHasta, fechaLarga, hitosHasta, hoyISO, importeVisible, medidasConstancia, mesesEntre,
   metaSiguiente, nfComp, nombreHito, num, pct, rangoEtapa, restarDias, semana, serieGrafico, sumarDias,
   sumarMeses, textoMeta, usd, usd0, usdSigno, variacionDelDia,
@@ -32,10 +32,10 @@ export function trazosResultado(r) {
 }
 /** (515) A qué altura flota la barca de «Resultado»: el cambio de valor, en parte de lo que costó el saldo, sobre una regla que se ajusta sola
  * (10, 20, 50, 100, 200, 500 %…). `nivel` va de −1 a 1 y el 0 es la marca del costo; sin precio, `null`.
- * @param {{gan:number|null,inv:number}} r
+ * @param {{gan:number|null,inv:number,sinCotizacion?:boolean}} r
  */
-export function nivelDelLago({ gan, inv }) {
-  if (gan == null) return { regla: null, nivel: null };
+export function nivelDelLago({ gan, inv, sinCotizacion }) {
+  if (gan == null || sinCotizacion) return { regla: null, nivel: null };
   const p = inv > 0 ? (gan / inv) * 100 : 0;
   let regla = 10;
   for (let i = 0; Math.abs(p) > regla && i < 60; i++) regla *= i % 3 === 1 ? 2.5 : 2;
@@ -254,6 +254,13 @@ export function marcasDeEtapa(marcas, { sats = 0, campos = [], min = 18, minCamp
   }
   return marcas.filter((e) => elegidas.has(e));
 }
+/** En la ruta de hoy se puede volver a explorar una meta cuyo sello ya se guarda en Historia.
+ * @param {ReturnType<typeof import('./calculos-portada.js').resumen>} R
+ */
+export function caminoActual(R) {
+  return R.camino.filter(h => h.m <= R.etapa || h.mayor && h.m <= Math.max(1e8, R.meta))
+    .map(h => h.fecha && h.m > R.sats ? { ...h, fecha: null, meses: null } : h);
+}
 /**
  * El camino «para leer» (reporte de etapas y «Tu historia»): los campamentos y las etapas principales siempre; de las intermedias, solo
  * las del tramo en curso (después de la última principal o campamento alcanzado) y las que aún faltan. Las demás se cuentan en `ocultas`.
@@ -401,11 +408,30 @@ export function constanciaCruzada(antes, despues) {
 /**
  * Cómo movería tu costo promedio una compra nueva (el «ajuste» del DCA: comprar barato lo baja, comprar caro lo sube).
  * Sin saldo ni invertido (primera compra o tras vender todo) no hay costo previo y devuelve null.
+ * @param {{sats:number, inv:number, items?:MovimientoAcumulado[], nVentas?:number}|null|undefined} R
+ * @param {number} monto
+ * @param {number} sats
+ * @param {string} [fecha] Fecha de la nueva compra, antes de las ventas de ese día.
  */
-export function costoTrasCompra(/** @type {{ sats: number, inv: number }|null|undefined} */ R, /** @type {number} */ monto, /** @type {number} */ sats) {
+export function costoTrasCompra(R, monto, sats, fecha) {
   if (!R || !(R.sats > 0) || !(R.inv > 0) || !(sats > 0) || !(monto > 0)) return null;
   const antes = (R.inv * 1e8) / R.sats;
-  const despues = ((R.inv + monto) * 1e8) / (R.sats + sats);
+  let inv = R.inv + monto;
+  // Si una venta queda después, cambia la base que retiró. Reanudar desde el
+  // punto de inserción evita ordenar y reconstruir todo el resumen al teclear.
+  if (fecha && R.items && R.nVentas !== 0) {
+    const i = R.items.findIndex(c => c.fecha > fecha || (c.fecha === fecha && c.tipo === 'venta'));
+    if (i >= 0) {
+      inv = (R.items[i-1]?.inv ?? 0) + monto;
+      let saldo = (R.items[i-1]?.satsAcum ?? 0) + sats;
+      for (let j = i; j < R.items.length; j++) {
+        const c = R.items[j];
+        if (c.tipo === 'venta') { inv -= costoVendido(inv, saldo, c.sats); saldo -= c.sats; }
+        else { inv += c.monto; saldo += c.sats; }
+      }
+    }
+  }
+  const despues = (inv * 1e8) / (R.sats + sats);
   return { antes, despues, cambio: (despues / antes - 1) * 100 };
 }
 
@@ -1107,16 +1133,16 @@ export function medirTramo(a, b, serie, movimientos, hoy = hoyISO()) {
     }
     return null;
   };
-  let compras = 0, sats = 0;
-  for (const c of movimientos) {
-    if (c.anulada_ts || c.tipo === 'venta' || c.fecha < desde || c.fecha > hasta) continue;
-    compras++;
-    sats += c.sats;
-  }
   const ini = precio(desde), fin = precio(hasta);
   // De noche la última vela ya puede llevar la fecha de mañana en UTC: para quien lo lee, la cotización viva es la de hoy.
   const dia = (/** @type {string} */ f, /** @type {{vivo?: boolean}|null} */ x) => (x?.vivo && f > hoy ? hoy : f);
   const d0 = dia(desde, ini), d1 = dia(hasta, fin);
+  let compras = 0, sats = 0;
+  for (const c of movimientos) {
+    if (c.anulada_ts || c.tipo === 'venta' || c.fecha < d0 || c.fecha > d1) continue;
+    compras++;
+    sats += c.sats;
+  }
   return {
     desde: d0, hasta: d1, dias: Math.max(0, Math.round((Date.parse(d1) - Date.parse(d0)) / 864e5)), hoy: Boolean(fin?.vivo),
     p0: ini?.p ?? null, p1: fin?.p ?? null,
@@ -2275,6 +2301,7 @@ export const AVISO_DIARIO = {
   etapa: 'Llegamos a una nueva etapa',
   una: 'Un paso más en la montaña',
   varias: 'La montaña subió esta semana',
+  movimientos: 'Movimientos en el libro esta semana',
   tranquila: 'Semana tranquila en la montaña',
 };
 
@@ -2294,16 +2321,21 @@ export function diario(R, hoy = hoyISO(), destino = R?.etapa) {
   const sem = semana(hoy);
   const desde = restarDias(hoy, 7), desdeEtapa = restarDias(hoy, 14);
   const recientes = compras.filter((c) => c.fecha > desde && c.fecha <= hoy);
-  const subidos = recientes.reduce((a, c) => a + c.sats, 0);
+  const salidas = R.items.reduce((n, c) => c.tipo === 'venta' && c.fecha > desde && c.fecha <= hoy ? n + c.sats : n, 0);
+  const subidos = recientes.reduce((a, c) => a + c.sats, 0) - salidas;
   // Si en esos 14 días se cruzaron varias, el titular lleva la destacada (un campamento o una principal antes que una intermedia).
   const etapasRecientes = (R.camino ?? []).filter((h) => h.fecha && h.fecha > desdeEtapa && h.fecha <= hoy);
   const etapaReciente = etapasRecientes.find((h) => h.m === etapaDestacada(etapasRecientes.map((x) => x.m)));
-  // `clase` dice de qué fue la semana (etapa · una · varias · tranquila): el aviso del domingo la usa sin cifras (`AVISO_DIARIO`).
+  // `clase` dice de qué fue la semana (etapa · una · varias · movimientos · tranquila): el aviso del domingo la usa sin cifras (`AVISO_DIARIO`).
   let titular, sub, clase;
   if (etapaReciente) { clase = 'etapa'; titular = `Llegamos a ${metaTxt(etapaReciente.m)}`; sub = `La montaña ya cuenta ${entero(R.sats)} sats. El ${fechaLarga(etapaReciente.fecha)} quedó marcado en el sendero.`; }
-  else if (recientes.length) {
+  else if (salidas && subidos <= 0) {
+    clase = 'movimientos';
+    titular = subidos ? `El saldo bajó ${satsConUnidad(-subidos)} esta semana` : 'El saldo se mantuvo esta semana';
+    sub = `En los últimos siete días entraron ${satsConUnidad(subidos + salidas)} y salieron ${satsConUnidad(salidas)}. El libro suma ${satsConUnidad(R.sats)}.`;
+  } else if (recientes.length) {
     clase = recientes.length === 1 ? 'una' : 'varias';
-    titular = recientes.length === 1 ? `Un paso más: la montaña subió ${entero(subidos)} sats` : `La montaña subió ${entero(subidos)} sats esta semana`;
+    titular = recientes.length === 1 ? `Un paso más: la montaña subió ${satsConUnidad(subidos)}` : `La montaña subió ${satsConUnidad(subidos)} esta semana`;
     sub = `${recientes.length === 1 ? 'Una compra' : `${recientes.length} compras`} en los últimos siete días. El libro suma ${entero(R.sats)} sats.`;
   } else { clase = 'tranquila'; titular = 'Semana tranquila en la montaña'; sub = `Nadie se apura: el camino sigue ahí, ${entero(R.sats)} sats arriba, esperando con paciencia.`; }
   const e = eco(R.items, R.sats, hoy);
