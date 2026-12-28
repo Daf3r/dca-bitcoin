@@ -229,11 +229,25 @@ function pinata() {
     let palo;
     de('osezno').obj.traverseVisible((o) => { if (o.userData.punta) palo = o; });
     assert.ok(palo && girador.userData.blanco);
-    for (const golpe of [1.75, 6.35]) {
+    const rayo = new T.Raycaster();
+    rayo.layers.enableAll();
+    for (let i = 0; i < 7; i++) {
+      const a = i * 2 * Math.PI / 7 + 0.2;
+      const desde = estrella.localToWorld(new T.Vector3(1.29 * Math.sin(a), 1.29 * Math.cos(a) - 0.2, 0.4));
+      rayo.set(desde, new T.Vector3(0, 0, -1).transformDirection(estrella.matrixWorld));
+      assert.ok(rayo.intersectObject(estrella, true).length, 'El fleco está separado del pico ' + i);
+    }
+    for (const golpe of [1.75, 6.35, 29.35]) {
       let antes;
+      const pasos = [];
       for (let n = -10; n <= 12; n++) {
         paso(golpe + n / 60);
-        const posicion = estrella.getWorldPosition(new T.Vector3());
+        const posicion = estrella.getWorldPosition(new T.Vector3()), p = de('osezno').obj.position;
+        if (pasos.length >= 2) {
+          const d = p.clone().addScaledVector(pasos.at(-1), -2).add(pasos.at(-2)).length();
+          assert.ok(d < 0.035, 'El palo arrastra al osezno al apuntar la piñata.');
+        }
+        pasos.push(p.clone());
         if (antes) assert.ok(antes.distanceTo(posicion) < 0.05, 'La piñata dio un tirón.');
         antes = posicion;
         const a = estrella.localToWorld(girador.userData.blanco.clone()), b = palo.localToWorld(palo.userData.punta.clone());

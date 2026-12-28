@@ -347,7 +347,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     anda = pisada.anda;
     const f = t + fase * 7.3, res = sin(f * 1.9), s = sin(w) * anda, co = cos(w) * anda, quieto = 1 - anda;
     // El brinco: sube, cae y dobla las rodillas con la misma velocidad que traía; de ahí mismo sale el siguiente, sin enderezarse de golpe en medio.
-    const encoge = (brinca > 0.76 ? 0.5 * sin((PI * (1 - brinca)) / 0.24) : 0) + 0.5 * prepara, sal = sin(PI * tope(brinca / 0.76)), vuela = sal * sal, mueve1 = sin(f * 0.43) * quieto;
+    // (772) La suela y los brazos arrancan con velocidad cero, conservando la altura y la duración del brinco.
+    const encoge = (brinca > 0.76 ? 0.5 * sin((PI * (1 - brinca)) / 0.24) : 0) + 0.5 * prepara, sal = sin(PI * tope(brinca / 0.76)) ** 1.35, vuela = sal * sal, mueve1 = sin(f * 0.43) * quieto;
     // El cuerpo: respira, pasa el peso de una pata a la otra y, al andar, se balancea sobre la que apoya.
     const { corre } = sentado ? { corre: 0 } : pesa.pisa(w, anda, cambia, bota), sube1 = (cos(w) ** 2 * (1 - corre) * 2.3 + sin(w) ** 2 * corre * 3) * anda - anda * 0.8;
     cu.position.set(base[1].x + (sentado ? 0 : mueve1 * 0.55) - co * 1.5, base[1].y + sube1 + sal * 9 - encoge * 2.4 - pesa.hunde, base[1].z);

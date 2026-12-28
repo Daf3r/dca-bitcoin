@@ -746,9 +746,9 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
   function lanza(f) { return (t) => { const k = entre(ciclo(t + f, 2.6)[0], 0.3, 0.6, 1.2, 1.9); return { manos: [[V.junta, V.brindis, k], [V.junta, V.brindis, k]], cielo: 0.35 * k, brinca: k > 0.5 ? 0.3 : 0, propio: true }; }; }
   function salta(f) { return (t) => ({ brinca: ((t * 1.6 + f) % 1), saluda: 0.85, brazo: 0, cielo: 0.3, propio: true }); }
   function recoge(f) { return (t) => { const [u] = ciclo(t + f, 3.4), k = entre(u, 0.3, 0.9, 1.5, 2.1); return { manos: [[V.junta, V.escobaB, k], [V.junta, V.escobaB, k]], baja: 0.9 * k, brinca: u > 2.3 && u < 2.9 ? (u - 2.3) / 0.6 : 0 }; }; }
-  /** El vendado tantea, gira y pega. Al crecer, se sitúa un paso más atrás. */
+  /** El osezno tantea, gira y pega. Al crecer, se sitúa un paso más atrás. */
   function pega(t, s) {
-    const [u] = ciclo(t, 4.6), g = entre(u, 1.35, 1.75, 2.1, 2.7), busca = sin(t * 2.1) * (1 - g);
+    const [u] = ciclo(t, 4.6), g = entre(u, 1.26, 1.75, 2.1, 2.7), busca = sin(t * 2.1) * (1 - g);
     const L = s.alto, pasoFinal = entre(u, 1.18, 1.75, 1.98, 2.55);
     // La muñeca en el golpe queda al 72 % de la talla. La parte libre del palo mide un 66 %.
     const distancia = Math.sqrt(max(0.16, (0.66 * L) ** 2 - (3.41 - 0.72 * L) ** 2 - (0.73 - 0.312 * L) ** 2));
@@ -756,30 +756,28 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     s.obj.rotation.y = 0.15 + 0.5 * busca + 0.9 * g;
     return { manos: [[V.garroteB, V.brindis, 0.25 + 0.4 * g], [tantea, V.brindis, 0.2 + 0.75 * g]], anda: 0.35 * (1 - g), zanco: t * 0.8, cielo: 0.3 * g, propio: true };
   }
-  /** Con la mano ya en su sitio gira el palo sobre la empuñadura. El último paso, en profundidad,
-   * se calcula cortando la recta de avance con la esfera que describe su punta. */
+  /** La punta sigue al listón. Los dedos ajustan el agarre sobre la madera esos últimos
+   * centímetros sin arrastrar el cuerpo con cada cambio de altura de la estrella. */
   function golpe(t) {
     if (!garrote) return;
     const [u] = ciclo(t, 4.6), w = u - 1.75, k = entre(u, 0.93, 1.75, 1.78, 2.45);
     const c = cosas.get('pinata').userData.cuelga, palo = garrote.children[0], punta = palo.userData.punta;
     palo.quaternion.identity();
+    palo.position.set(0, 0, 0);
     if (t < 0 || !garrote.visible || !de.osezno.obj.visible) { mece(t, 0.02); return; }
     mece(t, 0.02, 1 - k);
     if (k > 0) {
-      const s = de.osezno.obj, est = c.children[0];
+      const est = c.children[0];
       garrote.updateWorldMatrix(true, false);
       inv.copy(garrote.matrixWorld).invert();
       est.localToWorld(blanco.copy(c.userData.blanco));
       blanco.y -= 0.012;
       blanco.applyMatrix4(inv);
-      eje.setFromMatrixColumn(inv, 2);
-      const b = blanco.dot(eje), a = eje.lengthSq(), d = b * b - a * (blanco.lengthSq() - punta.lengthSq());
-      const avanza = k * tope((b - Math.sqrt(max(0, d))) / a, -0.08, 0.08);
-      s.position.z += avanza;
-      blanco.addScaledVector(eje, -avanza);
+      const corrige = entre(u, 1.52, 1.75, 1.78, 2.12) * tope(blanco.length() - punta.length(), -5, 3.1);
       // La punta se eleva en el golpe. La inclinación inicial no interviene en el último paso.
       blanco.addScaledVector(eje.setFromMatrixColumn(inv, 1), 1.1 * Math.tanh(6.4 * min(0, w) / 1.1));
       palo.quaternion.setFromUnitVectors(sentido.copy(punta).normalize(), blanco.normalize()).slerp(sinGiro, 1 - k);
+      palo.position.copy(sentido).applyQuaternion(palo.quaternion).multiplyScalar(corrige);
     }
     // Desde la posición de reposo y con velocidad inicial hacia la derecha. Se amortigua antes del ciclo siguiente.
     if (w > 0) mece(t, 0.02 + 0.34 * Math.exp(-w * 0.9) * sin(w * 5) * (1 - paso(2.25, 2.85, w)), 1 - k);

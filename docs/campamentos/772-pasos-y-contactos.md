@@ -62,7 +62,9 @@ MUNDO=reino node contactos.mjs quiosco riendas malabares aguadora vidrio
 
 ## La piñata y los dos juegos de pelota
 
-Para el golpe del 1 de octubre el osezno se coloca según su talla. Al levantar el palo, el giro se hace desde la empuñadura y el último paso se ajusta hasta que la punta llega al listón azul. La estrella empieza a oscilar desde donde estaba, se frena y espera el siguiente golpe. Se pueden comprobar los dos primeros a los 1,75 y 6,35 segundos.
+Para el golpe del 1 de octubre el osezno se coloca según su talla. Al levantar el palo, el giro se hace desde la empuñadura y el último paso se ajusta hasta que la punta llega al listón azul. La estrella empieza a oscilar desde donde estaba, se frena y espera el siguiente golpe. Los siete nudos reúnen los flecos por encima de las tiras. Los dedos deslizan la empuñadura en la última parte del giro sin llevarse al oso entero detrás del palo. Se pueden comprobar los dos primeros golpes a los 1,75 y 6,35 segundos y el séptimo a los 29,35, cuando cambia el vaivén del torso.
+
+En los brincos se conserva la altura y el tiempo en el aire. La suela y los brazos arrancan sin el tirón del primer cuadro. Se comprueba con `node movimiento.mjs --fino pinata mejenga aguacero`.
 
 Al jugar con la pelota en la plaza se colocan primero los brazos. Ya con los dedos en su sitio se resuelve el punto en que tocan ambas palmas el balón, teniendo en cuenta los parches. El juego conserva el bote antes de cada recepción. En la playa, la pelota de gajos gira de ida y vuelve sobre ese mismo ángulo. Aunque pasen muchos turnos el dibujo sigue en su sitio al cambiar de sentido.
 

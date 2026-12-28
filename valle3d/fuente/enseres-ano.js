@@ -365,7 +365,11 @@ export function pinata() {
     for (let j = 0; j < 5; j++) listones.en({ x: d[0] * (0.5 + j * 0.16), y: -0.2 + d[1] * (0.5 + j * 0.16), rz: -a }, () => listones.cil(0.3 - j * 0.055, 0.24 - j * 0.055, 0.17, j % 2 ? CREMA : c, { n: 12 }));
     // El fleco central del pico azul. El golpe sigue esta punta cuando se mueve la estrella.
     if (i === 4) cuelga.userData.blanco = new T.Vector3(d[0] * 1.78, -0.2 + d[1] * 1.78, 0.02);
-    listones.en({ x: d[0] * 1.36, y: -0.2 + d[1] * 1.36, rz: -a }, () => { for (let q = 0; q < 5; q++) listones.tubo([[0, 0, 0], [(q - 2) * 0.06, 0.2, 0.04], [(q - 2) * 0.11, 0.42 + (q % 2) * 0.08, 0.02]], 0.018, T7[(i + q) % 7], { n: 4, tramos: 5 }); });
+    listones.en({ x: d[0] * 1.36, y: -0.2 + d[1] * 1.36, rz: -a }, () => {
+      // Las tiras nacen de un nudo de papel atado al extremo del cono.
+      listones.cil(0.032, 0.026, 0.16, c, { y: -0.075, n: 8 }).esfera(0.047, ORO, { n: 8 });
+      for (let q = 0; q < 5; q++) listones.tubo([[0, 0, 0], [(q - 2) * 0.06, 0.2, 0.04], [(q - 2) * 0.11, 0.42 + (q % 2) * 0.08, 0.02]], 0.018, T7[(i + q) % 7], { n: 4, tramos: 5 });
+    });
   }
   cuelga.position.y = H + 0.1;
   const est = arma(listones);
