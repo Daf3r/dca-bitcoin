@@ -15,6 +15,10 @@ const { outputFiles } = await build({
   stdin: { contents: `
     export { vida } from './vida.js';
     export { momentos } from './momentos.js';
+    export { companero } from './companero.js';
+    export { enLargo } from './terreno.js';
+    export { U } from './materiales.js';
+    ${mundo ? '' : "export { vecindad } from './vecindad.js'; export { PASOS } from '../../app/static/pueblo-crece.js';"}
     export { paseo } from './camina.js';
     export { llegan } from './osos.js';
     export { hay } from './aparte.js';
@@ -29,7 +33,8 @@ const { outputFiles } = await build({
 });
 const casa = await mkdtemp(join(tmpdir(), 'contactos-')), archivo = join(casa, 'motor.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, momentos, paseo, llegan, hay, T, Modelo, tablado, TABLADO, NIDO, RAMPA, SILLA, balcon, S, P, rellanos } = await import(pathToFileURL(archivo).href).finally(() => rm(casa, { recursive: true }));
+const lib = await import(pathToFileURL(archivo).href).finally(() => rm(casa, { recursive: true }));
+const { vida, momentos, paseo, llegan, hay, T, Modelo, tablado, TABLADO, NIDO, RAMPA, SILLA, balcon, S, P, rellanos } = lib;
 const diez = hay('los-diez');
 if (diez) llegan(diez.visten);
 llegan(hay('peluche').visten);
@@ -125,7 +130,93 @@ function gradas() {
   assert.ok(piso(-0.4) >= baja && piso(0.24) > alto.max.y && piso(0.68) > pie.max.y);
 }
 
-const pruebas = { espera, ...(mundo === 'reino' && { feria, misa, gradas }) };
+/** Un rato de la plaza con su reloj y sus personajes, incluida la ropa de la estación. */
+function plaza(clave, hoy, hora, navidad = false) {
+  const g = vida(), m = momentos(g, false, (t) => (hora - 24) * 3600 + t - 100, () => ({ hoy, hora, s: hora * 3600 }));
+  const grupo = new T.Group();
+  grupo.add(g.grupo, m.grupo);
+  g.crecen(hoy);
+  if (diez) m.suma(diez);
+  m.suma(hay('peluche'), true);
+  g.abriga(navidad);
+  m.mueve(100); m.pon(clave, true, '', navidad);
+  const paso = (u) => { const t = 100 + u; m.mueve(t); g.anima(t, [0, 0], false, null); m.remata(t); grupo.updateMatrixWorld(true); };
+  paso(0);
+  return { g, m, paso, de: (nombre) => g.todos.find((o) => o.quien === nombre && o.obj.visible) };
+}
+
+function baston() {
+  for (const [clave, hoy, hora] of [['bienvenida', '2027-01-21', 11], ['despedida', '2027-01-24', 15.7]]) {
+    const { paso, de } = plaza(clave, hoy, hora), s = de('abuela'), [izq, der] = s.huesos.slice(11, 13);
+    const a = new T.Vector3(), b = new T.Vector3(), reposo = der.getWorldPosition(new T.Vector3());
+    for (const u of [1.5, 2.3, 2.6, 4.3, 6.5, 8.1]) {
+      paso(u);
+      izq.getWorldPosition(a); der.getWorldPosition(b);
+      if (u === 4.3) assert.ok(a.y > b.y + 0.5, 'Saluda con la patita libre.');
+      assert.ok(b.distanceTo(reposo) < 0.12, 'La derecha se queda en la empuñadura.');
+    }
+  }
+}
+
+function apagon() {
+  // La cámara de la portada a 1920 × 1080. Los centros de las dos cabezas han de quedar separados incluso en 2031.
+  const { paso, de } = plaza('apagon', '2031-06-22', 21);
+  paso(34);
+  const angulo = (q) => {
+    const p = de(q).huesos[2].localToWorld(new T.Vector3(0, 22, 1));
+    return Math.atan2(p.x + 0.672, 220 - p.z);
+  };
+  assert.ok(angulo('osezna') - angulo('abuela') > 0.011, 'La osezna eclipsa a la abuela.');
+}
+
+function balde() {
+  const g = lib.vecindad(), p = new T.Vector3();
+  g.pon({ n: lib.PASOS.findIndex((v) => v.id === 'bomberos') + 1 }, true);
+  const s = g.todos.find((o) => o.quien === 'bombera'), piel = g.grupo.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color);
+  const inicio = g.todos.slice(0, g.todos.indexOf(s)).reduce((n, o) => n + o.partes[0].geometry.attributes.position.count, 0);
+  const { position, skinIndex } = s.partes[0].geometry.attributes, fondo = [];
+  for (let i = 0; i < position.count; i++) if (skinIndex.getX(i) === 12 && position.getY(i) < -6.39) fondo.push(i + inicio);
+  assert.ok(fondo.length);
+  for (const t of [0, 0.5, 1, 2, 3, 4, 6, 8, 12]) {
+    g.mueve(100 + t, { s: 34200 + t, fecha: '2027-06-14', cabe: true, llueve: false, deUna: t === 0, mira: [0, 0], quieto: false });
+    if (!t) s.toque = 101;
+    g.grupo.updateMatrixWorld(true);
+    assert.ok(s.obj.visible);
+    for (const i of fondo) {
+      piel.getVertexPosition(i, p).applyMatrix4(piel.matrixWorld);
+      assert.ok(p.y > s.obj.position.y, 'El balde atraviesa el suelo.');
+    }
+  }
+}
+
+function alforja() {
+  const g = vida(), yo = g.todos.find((o) => o.quien === 'tu'), gato = lib.companero(yo), sitio = lib.enLargo(60);
+  lib.U.uTu.value = sitio.s;
+  gato.pon('gato');
+  const p = new T.Vector3(), cuerpo = yo.obj.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color);
+  let piel;
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60, saluda = (1 - Math.cos(t * 2 * Math.PI)) / 2;
+    g.ponTu(sitio); g.acompana([]); g.anima(t, [0, 0], false, null);
+    gato.mueve(t, 1 / 60, { s: 60, h: 20, saluda, deUna: !i });
+    g.grupo.updateMatrixWorld(true);
+    if (!i) yo.huesos[1].traverseVisible((o) => { if (o.isSkinnedMesh && o.geometry.attributes.color && o.skeleton.bones.length === 7) piel = o; });
+    assert.ok(piel, 'El cuerpo, los cuatro tramos de pata, la cabeza y los ojos del gato.');
+    const inv = yo.huesos[1].matrixWorld.clone().multiply(cuerpo.skeleton.boneInverses[1]).invert(), { skinIndex } = piel.geometry.attributes;
+    let delante = -Infinity;
+    for (let j = 0; j < skinIndex.count; j++) if (skinIndex.getX(j) >= 1 && skinIndex.getX(j) <= 4) {
+      piel.getVertexPosition(j, p).applyMatrix4(piel.matrixWorld).applyMatrix4(inv);
+      delante = Math.max(delante, p.z);
+      if (p.y >= 40.9) continue;
+      // Caja redondeada de bolsillo() en osos.js, incluidas las cuatro esquinas.
+      const d = Math.hypot(Math.max(0, Math.abs(p.x + 30) - 5.5), Math.max(0, Math.abs(p.y - 29) - 9.5), Math.max(0, Math.abs(p.z + 25.5) - 4.5));
+      assert.ok(d <= 6, 'La patita asoma por la pared de la alforja.');
+    }
+    if (!i) assert.ok(delante > -15, 'En reposo se ven las patitas en el borde.');
+  }
+}
+
+const pruebas = { espera, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas }) };
 for (const k of arg.length ? arg : Object.keys(pruebas)) {
   assert.ok(Object.hasOwn(pruebas, k), `No hay prueba «${k}» en ${mundo || 'el valle'}`);
   pruebas[k]();

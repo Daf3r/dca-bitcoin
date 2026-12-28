@@ -326,7 +326,7 @@ export const MOMENTOS = {
   guardia: ['La ronda de la muralla', 'La escudera le da la vuelta a la fuente en su caracol. Tarda, pero no se salta ni una almena.'],
   comereal: ['Almuerzo con función', 'Puppy les sirve a los hermanos y el juglar lanza tres pelotas. Ninguna cae en la sopa.'],
   siestareal: ['La siesta del caracol', 'El caracol se metió en su concha y el pueblo habla bajito.'],
-  sobremesa: ['Tres hermanos dormidos', 'Los del reino siguen en lo suyo, de puntillas. El halcón también cierra los ojos.'],
+  sobremesa: ['Tres hermanos dormidos', 'Los del reino siguen en lo suyo, de puntillas. Hasta el halcón agacha la cabeza.'],
   malabares: ['Tres pelotas en el aire', 'El juglar las lanza, las recoge y saluda. Los oseznos piden otra vez.'],
   vuelo: ['El vuelo del halcón', 'Sale del guante, da una vuelta sobre la plaza y regresa. Todos lo siguen con la mirada.'],
   aguacero: ['Agua para todos', 'A la aguadora se le llenan solas las cubetas. El caracol no puede estar más contento.'],
@@ -334,7 +334,7 @@ export const MOMENTOS = {
   comal: ['Pupusas en el reino', 'La panadera palmea y el cantero espera la suya con la paciencia de una piedra.'],
   velada: ['Velada en la plaza', 'Guitarra, faroles y el castillo encendido. La reina marca el compás con el pie.'],
   villancico: ['Villancicos en el portal', 'El heraldo da la nota y el coro entra casi a tiempo.'],
-  cenareal: ['Nochebuena en el reino', 'La mesa de siempre, con más manos y más sillas. La reina pasa el pan.'],
+  cenareal: ['Nochebuena en el reino', 'La reina saluda con su canasta mientras el pan pasa de mano en mano.'],
   misareal: ['Misa del gallo', 'El pueblo entero frente al portón, con la campana y las estrellas.'],
   docereal: ['Las doce', 'Suena la trompeta, suben las pelotas y todos miran al cielo.'],
 };

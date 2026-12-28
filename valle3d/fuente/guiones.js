@@ -647,7 +647,8 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     // De noche cerrada: los niños y los que madrugan, en casa. Queda la música bajito, y dos que conversan.
     // (533) Se fue la luz: cada quien con su candela y la cara al cielo. Con cada farol que prende el farolero, los oseznos brincan y los demás alzan la candela.
     apagon: (tras) => {
-      const S = tras ? TRAS_CUENTO.sitios : { abuela: [-38.9, 102.6, 0.6], maestra: [-35.9, 100.9, 0.16], panadera: [-31.9, 101.7, -0.12], cartero: [-28.1, 102.5, -0.5], osezna: [-36.9, 105.9, 0.5], osezno: [-31.0, 105.9, -0.5] };
+      // (772) Deja a la abuela a la vista aun cuando crece la osezna. Tras el cuento siguen en su formación propia.
+      const S = tras ? TRAS_CUENTO.sitios : { abuela: [-39.6, 102.6, 0.6], maestra: [-35.9, 100.9, 0.16], panadera: [-31.9, 101.7, -0.12], cartero: [-28.1, 102.5, -0.5], osezna: [-36.9, 105.9, 0.5], osezno: [-31.0, 105.9, -0.5] };
       return {
         fuera: ['globero'],
         luz: [-34.2, 2.4, 104.4, 9],

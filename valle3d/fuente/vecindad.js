@@ -380,7 +380,8 @@ export function vecindad({ alCambiar } = {}) {
         H.brazo = -1;
         // Lo que lleva entre las patitas sube con ellas: las dos cosas se mueven lo mismo.
         const sube = o.alzaba = (o.alzaba ?? 0) + ((H.alza ?? 0) - (o.alzaba ?? 0)) * (salta ? 1 : min(1, dt * 7)), dos = CON_DOS.has(o.quien), base = REPOSO[o.quien], y = dos ? 4.6 * sube : 6 * sube, f = dos ? 5 * sube : 3 * sube;
-        o.pose.forEach((g, i) => { if (g) { g.en[1] = base[i].en[1] + y; g.en[2] = base[i].en[2] + f; } });
+        // (772) La bombera lleva el asa alta. El borde del balde queda por encima de las piedras incluso en reposo.
+        o.pose.forEach((g, i) => { if (g) { g.en[1] = base[i].en[1] + y + (o.quien === 'bombera' && i === 1 ? 10 : 0); g.en[2] = base[i].en[2] + f; } });
         if (dos) o.suelto.position.set(o.suelto0.x, o.suelto0.y + y, o.suelto0.z + f);
         o.anima(t, { ...H, manos: o.pose, mira });
         const r = o.alto * 0.78 * o.ancho;

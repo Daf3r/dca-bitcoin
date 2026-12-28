@@ -23,3 +23,13 @@ En el reino, las gradas cortaban el poste de la derecha y su cuerda. Mover el hu
 Las dos gradas de la esquina miden setenta centímetros de alto cada una. Al caminar en diagonal hacia ellas, los amigos se impulsan antes de alcanzar el canto. El pequeño y Puppy siguen sentándose en los mismos cojines.
 
 `MUNDO=reino node contactos.mjs gradas` revisa el hueco y los peldaños y proyecta rayos hacia los apoyos de cada poste y puntal. `MUNDO=reino node movimiento.mjs --fino tablado cena almuerzo` comprueba la marcha. Para ver de cerca los dos recorridos, mira el tablado del castillo a las 7:49, al empezar el almuerzo, cuando termina y durante la cena de un día corriente. Conviene mirar también desde el lado y desde arriba, donde se distinguen el remate de la baranda y los dos cojines.
+
+## La abuela, la bombera y el gato
+
+El 21 de enero de 2027 a las once y el 24 a las 15:42 la abuela saluda con la izquierda sin soltar el bastón. La bombera alza la mano del balde incluso de pie. En el apagón ordinario la abuela queda a un lado de la osezna aunque la pequeña ya haya crecido. Tras el cuento siguen formando su propio grupo.
+
+En la mochila se conservan las dos patas del gato, cada una con su codo, en la misma piel. Cuando saludas, el gato levanta las uñas, las pliega contra el pecho y entonces agacha el hocico. La tapa interior del bolsillo oculta la parte que entra. Hay que comprobar el frente y la esquina al llegar, durante el saludo y al sacar de nuevo las uñas, también con bufanda y capote.
+
+En `valle3d` se puede probar con `node contactos.mjs baston balde apagon alforja`. Para los otros dos mapas, `MUNDO=reino node contactos.mjs apagon alforja` y `MUNDO=remiendo node contactos.mjs apagon alforja`. En la portada conviene mirar el apagón a las nueve de la noche del 22 de junio de 2031. Para comparar con la formación posterior al cuento, el 14 de abril de 2026 a esa misma hora.
+
+Los rótulos de Nochebuena y sobremesa del reino cuentan lo que se ve. La reina saluda con la canasta mientras el pan pasa entre los vecinos. El halcón, en el guante de la halconera, baja la cabeza.

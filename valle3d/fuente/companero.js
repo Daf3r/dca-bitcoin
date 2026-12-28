@@ -114,9 +114,9 @@ export function companero(yo, { k: talla0 = 1, senda = enSenda } = {}) {
       }
       if (cual === 'gato') {
         const a = ve('mochila'), baja = Math.max(paso(0.05, 0.5, saluda), 0);
-        a.obj.position.set(-32, 15.6 - 15 * baja + brinca * 4, -24.5);
+        a.obj.position.set(-32 + 2 * baja, 15.6 - 8 * baja + brinca * 4, -24.5);
         a.obj.rotation.set(0, -0.16, 0.07);
-        a.anima(t);
+        a.anima(t, { saluda, baja });
         a.obj.updateWorldMatrix(true, false);
         cabeza.set(0, 78, 0).applyMatrix4(a.obj.matrixWorld);
         primero = false;
