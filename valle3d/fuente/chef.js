@@ -20,8 +20,9 @@ export function gorro(m, copa) {
 /** Una pupusa dorada por encima. */
 const pupusa = (m, r, o) => m.en(o, () => { m.torno([[0, 0], [r * 0.86, 0], [r, r * 0.12], [r * 0.9, r * 0.24], [0, r * 0.27]], MASA, { n: 18 }); m.sin(() => { for (const [x, z, k] of [[0.1, 0.25, 0.34], [-0.42, -0.1, 0.24], [0.4, -0.32, 0.22], [-0.12, -0.52, 0.18]]) m.cil(r * k, r * k, r * 0.03, DORADO, { x: x * r, y: r * 0.262, z: z * r, n: 10 }); }); });
 /** Un tazón de peltre celeste, vacío. */
+export const FONDO_TAZON = [[0, 0], [0.5, 0], [0.56, 0.08], [0.86, 0.36], [1, 0.74], [1.03, 0.78], [0.95, 0.78], [0.9, 0.6], [0.78, 0.34], [0.44, 0.14], [0, 0.14]];
 export const tazon = (m, r) => {
-  m.torno([[0, 0], [r * 0.5, 0], [r * 0.56, r * 0.08], [r * 0.86, r * 0.36], [r, r * 0.74], [r * 1.03, r * 0.78], [r * 0.95, r * 0.78], [r * 0.9, r * 0.6], [r * 0.78, r * 0.34], [r * 0.44, r * 0.14], [0, r * 0.14]], CELESTE, { n: 22 });
+  m.torno(FONDO_TAZON.map(([x, y]) => [x * r, y * r]), CELESTE, { n: 22 });
   m.sin(() => { m.torno([[r * 0.985, r * 0.77], [r * 1.06, r * 0.8], [r * 0.97, r * 0.84]], BLANCO, { n: 22 }); });
 };
 /** Su sopa, contada desde su superficie. `HONDO`: a qué altura está llena y vacía, y lo ancha que es, por cada unidad de radio. */

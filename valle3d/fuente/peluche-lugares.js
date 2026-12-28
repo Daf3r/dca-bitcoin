@@ -7,7 +7,7 @@ const [TX, , TZ] = PUESTOS.trampilla, [MX, , MZ] = PUESTOS.manta, CARRO = [-31, 
 export const MIDE = { arriba: 4, abajo: 2.05 };
 export const CENA = {
   /** Se arriman para hacerle lugar: [x, z, hacia dónde mira]. */
-  sitio: { guia: [MX - 1.15, MZ - 2, 0.1], camisita: [MX - 4.45, MZ - 0.1, 0.2], chiquitin: [MX + 1.75, MZ - 0.2, 0.05] },
+  sitio: { guia: [MX - 1.15, MZ - 2.85, 0.1], camisita: [MX - 4.45, MZ - 0.1, 0.2], chiquitin: [MX + 1.75, MZ - 0.2, 0.05] },
   /** (764) Cuando ya bajó, el chiquitín y el guía se vuelven a abrir: lo que se corre cada uno. Así su gorro, visto desde lejos, no le tapa la cara a nadie. En el orden en que pasan los tazones. */
   aparta: [0.95, 0.35, 0],
   /** Y lo que se hace para atrás el chiquitín mientras Puppy le pasa por delante, [x, z]. */
@@ -18,7 +18,7 @@ export const CENA = {
   sube: [[TX + 0.6, NIDO - 5.4, TZ - 1], [TX + 0.6, NIDO - 1.3, TZ - 0.4], [TX + 0.6, NIDO, TZ + 1.4]],
   baja: [[TX + 0.5, NIDO - 5.4, TZ + 0.5], [TX + 0.5, NIDO - 1.3, TZ + 0.8], [TX + 0.6, NIDO, TZ + 1.4]],
   /** Por dónde pasan los tazones: del cachorrito al chiquitín, de él al guía y del guía al de la camisita. */
-  pasan: { chiquitin: [MX + 2.9, NIDO + 1.5, MZ + 0.85], guia: [MX + 0.3, NIDO + 1.28, MZ + 0.45], camisita: [MX - 2.6, NIDO + 1.33, MZ + 0.35] },
+  pasan: { chiquitin: [MX + 2.9, NIDO + 1.31, MZ + 1.21], guia: [MX - 0.08, NIDO + 1.28, MZ + 0.02], camisita: [MX - 2.6, NIDO + 1.33, MZ + 0.36] },
 };
 /** (732) La cocina en la plaza: su carrito, dónde se para él, encima de su cajón, y cuánto se corre para atender por la derecha; dónde come cada quien, [x, z, hacia dónde mira]; dónde se acercan a que les llenen el tazón, [x, z, de qué lado, a qué altura pasa: el del osezno, por encima de la olla];
  * y los que esa tarde ya andaban por ahí. */

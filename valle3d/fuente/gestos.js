@@ -211,12 +211,16 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     a.mano.position.copy(a.f).sub(a.c).multiplyScalar(k);
   }
   /** Mezcla la meta de un brazo con un gesto: por un arco hacia fuera, no en línea recta. */
-  function lleva(a, k, x, y, z, giroMano, { arco = 7, vaiven = 0, polo } = {}) {
+  function lleva(a, k, x, y, z, giroMano, { arco = 7, vaiven = 0, polo, porDentro = 0, porAbajo = 0 } = {}) {
     if (k <= 0.0005) return;
     a.meta.lerp(W.set(x, y + dy, z), k);
     a.vaiven.multiplyScalar(1 - k);
-    a.meta.x += a.l * arco * sin(PI * k) * 0.6;
-    a.meta.z += arco * sin(PI * k) * 0.5;
+    // (772) Para tomar o soltar un plato, la patita se acerca por debajo del borde.
+    const vuelta = sin(PI * k);
+    if (porDentro) a.meta.x -= a.l * porDentro * vuelta;
+    if (porAbajo) a.meta.y -= porAbajo * vuelta;
+    a.meta.x += a.l * arco * vuelta * 0.6;
+    a.meta.z += arco * vuelta * 0.5;
     Q.copy(giroMano);
     if (vaiven) Q.premultiply(Q2.setFromAxisAngle(EJE.z, vaiven));
     a.pone.slerp(Q, k);
@@ -423,7 +427,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       if (!m) return;
       for (const [n, peso] of m.capas ?? [[m, 1]]) {
         const [p, o, cuanto] = Array.isArray(n) ? n : [n, n, 0];
-        for (const [q, k] of [[p, peso], [o, cuanto * peso]]) if (k) lleva(a, k, q.en[0] * a.l, q.en[1], q.en[2], giroDe(i, q), { arco: 5, polo: [q.polo[0] * a.l, q.polo[1], q.polo[2]] });
+        for (const [q, k] of [[p, peso], [o, cuanto * peso]]) if (k) lleva(a, k, q.en[0] * a.l, q.en[1], q.en[2], giroDe(i, q), { arco: 5, porDentro: q.porDentro, porAbajo: q.porAbajo, polo: [q.polo[0] * a.l, q.polo[1], q.polo[2]] });
       }
       mueve(a, ba * 5, res * 0.3 + abs(co) * 0.9 + sal * 5 - encoge * 2 + ba * ba * 1.5, 0);
     });

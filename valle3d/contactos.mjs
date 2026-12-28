@@ -30,8 +30,11 @@ const { outputFiles } = await build({
     export { hay } from './aparte.js';
     export { Modelo } from './util.js';
     export { tablado } from './tres-cosas.js';
-    export { TABLADO, NIDO } from './tres-lugares.js';
-    export { RAMPA, SILLA } from './peluche-paso.js';
+    export { TABLADO, NIDO, PUESTOS } from './tres-lugares.js';
+    ${mundo === 'remiendo' ? "export { hombrera, ALERO } from './tres-cosas.js';" : "export { alero } from './tres-cosas.js';"}
+    export { RAMPA, SILLA, ESCALA, TRAMOS } from './peluche-paso.js';
+    export { tres } from './tres.js';
+    export { FONDO_TAZON } from './chef.js';
     ${mundo === 'reino' ? "export { PELOTAS } from './cuelga.js'; export { REPISA } from './mazo.js'; export { balcon } from './murallas.js'; export { S, P } from './taller.js'; export { rellanos } from './terreno.js';" : ''}
     export * as T from 'three';
   `, sourcefile: 'contactos.js', resolveDir: join(aqui, 'fuente') },
@@ -224,7 +227,7 @@ function alforja() {
 
 /** Mide la separación vertical real entre los vértices del guante y las caras del torno.
  * En particular, una mano puede salvar el centro de la loza y atravesar su orilla. */
-function bajoPlato(oso, lado) {
+function bajoPlato(oso, lado, centro) {
   const piel = oso.obj.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color), p = new T.Vector3();
   const { skinIndex, skinWeight } = piel.geometry.attributes, mano = [], inv = new T.Matrix4();
   for (let i = 0; i < skinIndex.count; i++) if (skinIndex.getX(i) === 11 + lado && skinWeight.getX(i) > 0.99) mano.push(i);
@@ -233,8 +236,10 @@ function bajoPlato(oso, lado) {
     const delta = (2 * Math.PI) / lados, apotema = Math.cos(delta / 2);
     inv.copy(plato.matrixWorld).invert().multiply(piel.matrixWorld);
     let hueco = Infinity;
+    centro?.set(0, 0, 0);
     for (const i of mano) {
       piel.getVertexPosition(i, p).applyMatrix4(inv);
+      centro?.add(p);
       const ang = Math.atan2(p.x, p.z);
       const r = Math.hypot(p.x, p.z) * Math.cos(ang - (Math.floor(ang / delta) + 0.5) * delta) / (apotema * radio);
       for (let j = 1; j < fondo.length; j++) {
@@ -245,6 +250,7 @@ function bajoPlato(oso, lado) {
         break;
       }
     }
+    if (centro) centro.multiplyScalar(1 / mano.length).applyMatrix4(plato.matrixWorld);
     return hueco * plato.scale.y;
   };
 }
@@ -286,6 +292,87 @@ function pan() {
     sostienen.add(alturas.indexOf(d));
   }
   assert.equal(sostienen.size, 4, 'La fuente ha de llegar a las cuatro manos.');
+}
+
+/** Las plantas enteras deben quedar sobre la nieve o sobre la tela, también la exterior. */
+function bordeDeLaManta(s) {
+  const m = new Modelo(), [x, y, z] = lib.PUESTOS.alero;
+  if (mundo === 'remiendo') lib.hombrera(m, lib.ALERO);
+  else lib.alero(m);
+  const suelo = new T.Mesh(m.partes[0], new T.MeshBasicMaterial({ side: T.DoubleSide }));
+  suelo.position.set(x, y, z);
+  suelo.updateMatrixWorld(true);
+  const piel = s.obj.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color);
+  const { skinIndex, skinWeight } = piel.geometry.attributes;
+  const rayo = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0)), p = new T.Vector3();
+  for (const pie of [13, 14]) {
+    let apoyo = Infinity;
+    for (let i = 0; i < skinIndex.count; i++) {
+      if (skinIndex.getX(i) !== pie || skinWeight.getX(i) < 0.99) continue;
+      piel.getVertexPosition(i, p).applyMatrix4(piel.matrixWorld);
+      if (p.y > NIDO + 0.01) continue;
+      rayo.ray.origin.set(p.x, NIDO + 1, p.z);
+      const donde = rayo.intersectObject(suelo)[0];
+      assert.ok(donde, 'La pata de Puppy rebasa la cornisa.');
+      apoyo = Math.min(apoyo, p.y - donde.point.y);
+    }
+    assert.ok(Math.abs(apoyo) < 0.005, 'El pie ' + pie + ' queda a ' + apoyo + ' m de la cornisa.');
+  }
+}
+
+function tazones() {
+  const her = lib.tres({ viejos: () => [], vecino: () => null }), pl = hay('peluche').cena(), amigos = hay('peluche').compania();
+  const f = '2026-11-18', desde = 18 * 3600 + 47 * 60, hasta = 19 * 3600 + 20 * 60;
+  her.suma(amigos, 'compania');
+  her.suma(pl);
+  her.pon({ f, ratos: [['cenan', desde / 3600, hasta / 3600]], circo: false, portal: false });
+  const centros = Array.from({ length: 8 }, () => new T.Vector3());
+  const manos = ['peluche', 'chiquitin', 'guia', 'camisita'].flatMap((q, i) => {
+    const s = [...her.todos, ...pl.todos].find((o) => o.quien === q);
+    return [bajoPlato(s, 0, centros[2 * i]), bajoPlato(s, 1, centros[2 * i + 1])];
+  });
+  const salida = 3.9 + lib.ESCALA + lib.TRAMOS.sirve.dura + 1.9;
+  const cerca = new T.Vector3();
+  const recibe = bajoPlato(amigos.todos.find((o) => o.quien === 'peque'), 1, cerca);
+  const abajo = salida + 7.2 + 1.6 + lib.TRAMOS.baja.dura + 4.9;
+  const chico = pl.grupo.children[4];
+  const tazon = pl.grupo.children[16]; // el último de la fila, que pasa primero por el chiquitín y el guía
+  for (const fin of [false, true]) {
+    let antes;
+    const sostienen = new Set();
+    for (let i = 0; i <= 130; i++) {
+      const u = salida + (fin ? 120 - i : i - 10) / 20, s = fin ? hasta - u : desde + u;
+      her.mueve(s + 100, { s, tu: 60, deUna: !i, mira: [0, 0], quieto: false });
+      her.grupo.updateMatrixWorld(true);
+      assert.ok(tazon.visible);
+      if (i === 65 && mundo !== 'reino') bordeDeLaManta(pl.todos.find((o) => o.quien === 'peluche'));
+      const alturas = manos.map((mano) => mano(tazon, lib.FONDO_TAZON, 22, 10)), d = Math.min(...alturas);
+      for (const j of [0, 2, 4]) assert.ok(centros[j].distanceTo(centros[j + 3]) > 0.55, 'Se cruzan las palmas al pasarse el tazón.');
+      assert.ok(Math.abs(d) < 0.005, 'Apoyo del tazón a ' + d + ' m en ' + u);
+      if (antes) assert.ok(antes.distanceTo(tazon.position) < 0.14, 'El tazón recorre ' + antes.distanceTo(tazon.position) + ' m en ' + u + ' de ' + (fin ? 'vuelta' : 'ida'));
+      antes = tazon.position.clone();
+      sostienen.add(Math.floor(alturas.indexOf(d) / 2));
+    }
+    assert.equal(sostienen.size, 4, 'Los cuatro participan en el relevo.');
+    // Al sentarse, Puppy entrega otro tazón, más pequeño, con las dos muñecas muy cerca.
+    // Repetir en los dos sentidos a la misma cadencia que el control de movimiento.
+    let previo, paso;
+    for (let i = 0; i <= 42; i++) {
+      const u = abajo + (fin ? 27 - i : i - 15) / 30, s = fin ? hasta - u : desde + u;
+      her.mueve(s + 100, { s, tu: 60, deUna: !i, mira: [0, 0], quieto: false });
+      her.grupo.updateMatrixWorld(true);
+      assert.ok(chico.visible);
+      const d = Math.min(manos[0](chico, lib.FONDO_TAZON, 22, 10), recibe(chico, lib.FONDO_TAZON, 22, 10));
+      assert.ok(Math.abs(d) < 0.005, 'Apoyo del tazón del más chico a ' + d + ' m en ' + u);
+      assert.ok(centros[0].distanceTo(cerca) > 0.55, 'Los guantes se cruzan en el tablado.');
+      if (previo) {
+        const va = chico.position.clone().sub(previo);
+        if (paso) assert.ok(paso.distanceTo(va) < 0.1, 'Salto del tazón del más chico en ' + u);
+        paso = va;
+      }
+      previo = chico.position.clone();
+    }
+  }
 }
 
 function pinata() {
@@ -549,7 +636,7 @@ function quiosco() {
   malla.material.dispose(); malla.geometry.dispose();
 }
 
-const pruebas = { espera, pinata, pases, playa, muelle, pan, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
+const pruebas = { espera, pinata, pases, playa, muelle, pan, tazones, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
 for (const k of arg.length ? arg : Object.keys(pruebas)) {
   assert.ok(Object.hasOwn(pruebas, k), `No hay prueba «${k}» en ${mundo || 'el valle'}`);
   pruebas[k]();

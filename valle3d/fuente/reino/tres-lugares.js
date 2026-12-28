@@ -24,7 +24,7 @@ const [TX, TZ] = [LIBRERIA[0] + sin(PORTAL.mira) * PORTAL.lejos, LIBRERIA[1] + c
 const enTorre = (a, l = 0) => [TX + sin(TR) * a + cos(TR) * l, TZ + cos(TR) * a - sin(TR) * l], porTorre = (x, z) => { const dx = x - TX, dz = z - TZ; return [dx * sin(TR) + dz * cos(TR), dx * cos(TR) - dz * sin(TR)]; };
 
 /** Dónde va lo suyo, [x, y, z, hacia dónde mira]. */
-export const PUESTOS = { ...VALLE.PUESTOS, trampilla: [59.9, NIDO - 0.02, -4.2, 0], manta: [57.2, NIDO - 0.01, 1.9, 0], tablita: [55.2, 35.55, -3.8, 0.08], arcon: [54.3, NIDO, -1.5, 0.2], bandeja: [54.3, NIDO + 0.86, -1.5, 0.2], libro: [55.35, NIDO + 0.62, -0.75, 0.5], almohada: [61.7, NIDO - 0.03, 1.4, 0], paraguas: [55.95, NIDO, -1.6, 0], torre: [TX, PORTAL.piso, TZ, TR] };
+export const PUESTOS = { ...VALLE.PUESTOS, trampilla: [59.9, NIDO - 0.02, -4.2, 0], manta: [57.2, NIDO - 0.01, 1.9, 0], tablita: [55.2, 35.55, -4.46, 0.03], arcon: [53.85, NIDO, -3.15, 0], bandeja: [53.85, NIDO + 0.86, -3.15, 0], libro: [51.99, NIDO + 0.84, -1.62, 1.77], almohada: [61.7, NIDO - 0.03, 0.87, 0], paraguas: [55.95, NIDO, -1.6, 0], torre: [TX, PORTAL.piso, TZ, TR] };
 /** Dos gradas, del balcón a la calle. */
 export const ESCALERA = escalera([[53.5, 0.9], [52.6, 0.55], [51.4, 0.05], [50.2, -0.75]], NIDO, 35.35, 2, [1.1, 0.5]);
 export const TALA = [];

@@ -50,7 +50,7 @@ export function utiles(quien, vecino) {
   te.scale.setScalar(0.92);
   G.add(te);
   // ── La noche ── El libro, la cobija y, si llueve, el paraguas.
-  const cuento = libroGrande(), sombrilla = paraguas(), [ax, ay, az] = PUESTOS.almohada, manto = cobija(te.children[0].material, { doblada: [ax, ay + 0.5, az], echada: [RATOS.duermen.cama[0] + 0.42, ay + 0.02, RATOS.duermen.cama[2]], largo: 2.2, alto: 2.2, ancho: 1.3, chicas: ABAJO.map(({ q, dx, z, ...m }) => ({ ...m, cojin: [TABLADO.x + TABLADO.lugar[q], SUELO1 + 0.09, TABLADO.z + TABLADO.fondo - 0.72], pies: [TABLADO.x + TABLADO.cama[q] + dx, SUELO1, TABLADO.z + TABLADO.fondo - z] })) });
+  const cuento = libroGrande(), sombrilla = paraguas(), [ax, ay, az] = PUESTOS.almohada, manto = cobija(te.children[0].material, { doblada: [ax + 0.19, ay + 0.5, az], echada: [RATOS.duermen.cama[0] + 0.42, ay + 0.02, RATOS.duermen.cama[2]], largo: 2.2, alto: 2.2, ancho: 1.3, chicas: ABAJO.map(({ q, dx, z, ...m }) => ({ ...m, cojin: [TABLADO.x + TABLADO.lugar[q], SUELO1 + 0.09, TABLADO.z + TABLADO.fondo - 0.72], pies: [TABLADO.x + TABLADO.cama[q] + dx, SUELO1, TABLADO.z + TABLADO.fondo - z] })) });
   cuento.grupo.scale.setScalar(0.054);
   sombrilla.grupo.position.set(...PUESTOS.paraguas.slice(0, 3));
   G.add(cuento.grupo, manto.malla, sombrilla.grupo);

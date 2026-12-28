@@ -3,7 +3,8 @@
 // el mismo camino y se va. Todo sale del reloj; el final es el principio al revés, menos que camina siempre de frente. Si el archivo llega con la cena empezada, sube en ese momento.
 import * as T from 'three';
 import { entre as funde } from './camina.js';
-import { charola, gorro, SITIOS } from './chef.js';
+import { charola, gorro, FONDO_TAZON, SITIOS } from './chef.js';
+import { apoyoDe } from './apoyo-loza.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
 import { CENA, MIDE, SALE } from './peluche-lugares.js';
@@ -28,8 +29,18 @@ const GORRO = [-0.3, 0.7, 2.1, 2.2, 2.9].map((x) => SIENTA[1] + x), PUESTO = { c
 const AL_GORRO = agarra([26, 85, 9], [-0.3, 0.9, 0.2], [-1, 0, 0], [50, 44, -6]), APARTA = agarra([44, 80, 8], [0.1, 0.9, 0.3], [-0.9, -0.3, 0], [50, 42, -4]), LO_DEJA = agarra([38, 41, -4], [0.5, -0.35, 0.55], [0, -1, 0], [44, 26, -10]);
 /** Desde cuándo comen, ya con él sentado; y lo menos que debe quedar de cena para que valga la pena subir. */
 const COMEN = SUYO[1] + 2.4, POCO = 2 * COMEN + 20;
+// Al bajar la mano derecha, el guía la deja de este lado de la cara del chiquitín.
+const DESCANSA = { ...V.reposa, en: [14, 27, 27] };
+// Las palmas siguen hacia arriba al pasarlo de una mano a otra delante de la barriga.
+const OFRECE = { en: [11.3, 27.3, 35], dedos: [-0.35, 0.02, 0.95], palma: [-0.15, 1, 0], polo: [38, 11, -2] };
 /** Lo que mide cada tazón, en metros de radio, ya en sus manos. En la charola van más chicos: crecen un poquito cada vez que cambian de patita. */
 const TAZON = { guia: 0.5, camisita: 0.42, chiquitin: 0.37, peluche: 0.33, peque: 0.26 };
+/** Un tramo central a velocidad constante y una quinta parte para acelerar y frenar.
+ * Así la sopa no sale disparada al pasar de una patita a la otra. */
+function traslada(a, b, u) {
+  const k = tope((u - a) / (b - a));
+  return k < 0.2 ? k * k / 0.32 : k > 0.8 ? 1 - (1 - k) ** 2 / 0.32 : (k - 0.1) / 0.8;
+}
 /** En qué momentos recibe y pasa cada quien, y de quién es ese tazón. */
 const TURNOS = Object.fromEntries(FILA.map((q, i) => [q, FILA.slice(i).map((d) => ({ de: d, toma: DA[d] + PASO * i, pasa: d === q ? FUERA : DA[d] + PASO * (i + 1) })).sort((a, b) => a.toma - b.toma)]));
 TURNOS.peque = [{ de: 'peque', toma: DA.peque, pasa: FUERA }];
@@ -43,30 +54,49 @@ const BORDE = { en: [28.8, 28.6, 33.5], dedos: [-0.15, 0.05, 1], palma: [-0.5, 0
 /** Dónde está sentado cada quien durante la cena. */
 const PARADO = Object.fromEntries(FILA.map((q) => { const [x, z, r] = CENA.sitio[q], L = TALLA.arriba[q]; return [q, { p: [x, RATOS.cenan.asiento[q][1] - 0.115 * L, z, r], L }]; }));
 PARADO.peluche = { p: [CENA.sirve[0], NIDO, CENA.sirve[1], CENA.sirve[2]], L: MIDE.arriba };
-const SENTADO = { p: seSienta('peluche', 1), L: MIDE.arriba };
+// Un paso atrás al servir le deja sacar la cuchara por delante del hocico.
+// La patita que vuelve a la charola pasa por debajo de la que recoge el tazón.
+const VUELVE_A_LA_CHAROLA = 1.39;
+const VUELTA_AL_DAR = 0.18, RETIRO = [0.84, -0.79], AL_DAR = { p: [CENA.sirve[0] + RETIRO[0], NIDO, CENA.sirve[1] + RETIRO[1], CENA.sirve[2] + VUELTA_AL_DAR], L: MIDE.arriba };
+// Al repartir los últimos tazones Puppy se sienta hacia la derecha de su cojín.
+const AL_LADO = 0.32;
+const enSuCojin = (k) => {
+  const p = seSienta('peluche', k);
+  p[0] += AL_LADO * k;
+  return p;
+};
+const SENTADO = { p: enSuCojin(1), L: MIDE.arriba };
 /** Por dónde andan los dos de abajo, a lo ancho. */
-const PARADO_EN = { peque: SILLA.peque.orilla[0], peluche: SILLA.peluche.orilla[0], medio: (SILLA.peque.orilla[0] + SILLA.peluche.orilla[0]) / 2 };
+const PARADO_EN = { peque: SILLA.peque.orilla[0], peluche: SENTADO.p[0], medio: (SILLA.peque.orilla[0] + SENTADO.p[0]) / 2 };
 PARADO.peque = { p: seSienta('peque', 1, TALLA_PEQUE.arriba), L: TALLA_PEQUE.arriba };
-/** Las posturas con que se pasan los tazones: la patita de adentro de quien lo da y la de quien lo recibe, palmas arriba, dedos con dedos. */
+/** Las posturas con que se pasan los tazones: la patita de adentro de quien lo da y la de quien lo recibe, con las palmas hacia arriba. */
 const POSES = {}, [A1, B1] = [SILLA.peque.orilla, SILLA.peluche.orilla];
 /** De la patita de `a` a la de `b`, por el punto `M`. */
 function sePasan(a, b, M) {
-  const dx = b.p[0] - a.p[0], dz = 0.35 * (b.p[2] - a.p[2]), n = hypot(dx, dz), d = [dx / n, dz / n], junto = 0.028 * (a.L + b.L);
-  const pone = (o, lado, sig) => agarra(desdeEl(o.p, o.L, [M[0] + sig * d[0] * junto, M[1] + 0.012 * o.L, M[2] + sig * d[1] * junto], lado), hacia(o.p[3], [-sig * d[0], -sig * d[1]], lado), [0, 1, 0.12], [40, 18, 4]);
-  return { da: pone(a, -1, -0.5), toma: pone(b, 1, 0.5) };
+  // Distancia entre las dos palmas en función de la talla y del ancho de los guantes.
+  // El cocinero entrega de pie a los tres hermanos y sentado al más pequeño.
+  const dx = b.p[0] - a.p[0], dz = 0.35 * (b.p[2] - a.p[2]), n = hypot(dx, dz), d = [dx / n, dz / n];
+  const frente = (a === AL_DAR ? 0.122 : a === SENTADO ? 0.123 : 0.093) * (a.L + b.L);
+  const pone = (o, lado, sig) => {
+    const altura = M[1] + 0.012 * o.L + (o === PARADO.guia ? -0.39 : o === SENTADO ? 0.12 : 0);
+    const palma = [M[0] + sig * d[0] * frente, altura, M[2] + sig * d[1] * frente];
+    return agarra(desdeEl(o.p, o.L, palma, lado), hacia(o.p[3], [-sig * d[0], -sig * d[1]], lado), [0, 1, 0.12], [42, 4, -2]);
+  };
+  return { da: pone(a, -1, -0.5), toma: { ...pone(b, 1, 0.5), porAbajo: 4.2 } };
 }
 FILA.forEach((q, i) => {
-  const de = i ? FILA[i - 1] : 'peluche', { da, toma } = sePasan(PARADO[de], PARADO[q], CENA.pasan[q]);
-  (POSES[de] ??= {}).da = da;
+  const de = i ? FILA[i - 1] : 'peluche', { da, toma } = sePasan(i ? PARADO[de] : AL_DAR, PARADO[q], CENA.pasan[q]);
+  if (!i) da.porDentro = 7;
+  Object.assign(POSES[de] ??= {}, { da, suelta: { ...da, porAbajo: i ? 5 : 9 } });
   (POSES[q] ??= {}).toma = toma;
 });
 /** Al más chico, ya sentados los dos. */
-const AL_PEQUE = sePasan(SENTADO, PARADO.peque, [mezcla(A1[0], B1[0], 0.52), B1[1] + 0.98, B1[2] + 0.72]);
+const AL_PEQUE = sePasan(SENTADO, PARADO.peque, [mezcla(A1[0], SENTADO.p[0], 0.52), B1[1] + 0.98, B1[2] + 0.72]);
 POSES.peque = { toma: AL_PEQUE.toma };
 /** De la charola: la patita izquierda lo toma de lado y lo levanta por encima de los demás. */
 const COGE = Object.fromEntries([...FILA, 'peque'].map((q) => {
   const [x, y, z, r] = SITIOS[q], k = CHAROLA.s, [, ty, tz] = q === 'peque' ? CHAROLA.regazo : CHAROLA.p, R = r * k, g = [-x * k + 0.85 * R, ty + y * k + 0.42 * R, tz + z * k];
-  return [q, { coge: agarra(g, [-0.5, 0, 0.85], [-1, 0.1, -0.5], [40, 26, 0]), alza: agarra([g[0] + 8, g[1] + 8, g[2] + 6], [-0.35, 0.05, 0.9], [-0.9, 0.45, -0.2], [42, 24, 0]) }];
+  return [q, { coge: agarra(g, [-0.5, 0, 0.85], [-1, 0.1, -0.5], [40, 26, 0]), alza: agarra([g[0] + 8, g[1] + (q === 'peque' ? 8 : 3), g[2] + (q === 'peque' ? 6 : 14)], [-0.35, 0.05, 0.9], [-0.9, 0.45, -0.2], [42, 24, 0]) }];
 }));
 for (const q in PARADO) Object.assign(POSES[q] ??= {}, conCuchara(TAZON[q], PARADO[q].L, TROMPA[q]));
 
@@ -77,6 +107,7 @@ const RITMO = { guia: [7.4, 0.6], camisita: [5.6, 1.9], chiquitin: [4.7, 0], pel
 export function cena({ tarde = false } = {}) {
   const G = new T.Group(), R = RATOS.cenan, antes = RATOS.descansan.hace, ORDEN = ['peluche', 'peque', ...FILA];
   G.name = 'cena';
+  const apoyo = apoyoDe(FONDO_TAZON, 22);
   const s = oso('peluche', { alto: MIDE.arriba, fase: 2.2 });
   Object.assign(s, { quien: 'peluche', nombre: 'Puppy', toque: -9, mirado: -9 });
   const ropa = [s.viste('chef-mandil'), s.viste('chef-gorro')];
@@ -91,11 +122,11 @@ export function cena({ tarde = false } = {}) {
   // ── Los tres ──
   /** Las dos patitas de uno de los tres. */
   function patitas(q, u, e, gracias) {
-    const P = POSES[q], I = [[V.reposa, 0.85]], D = [[V.reposa, 0.85]];
+    const P = POSES[q], I = [[V.reposa, 0.85]], D = [[q === 'guia' ? DESCANSA : V.reposa, 0.85]];
     for (const { toma, pasa } of TURNOS[q]) {
-      const abraza = paso(toma + 0.55, toma + 1.3, u), suelta = paso(pasa - 0.95, pasa - 0.1, u);
-      D.push([P.toma, u < toma + 1.3 ? paso(toma - 0.95, toma - 0.1, u) : 0], [ABRAZA, abraza * (1 - suelta)]);
-      I.push([ABRAZA, u < pasa ? abraza : 0], [P.da, suelta * (1 - paso(pasa + 0.6, pasa + 1.35, u))]);
+      const abraza = traslada(toma - 0.05, toma + 1.45, u), suelta = traslada(pasa - 1.32, pasa - 0.04, u);
+      D.push([P.toma, u < toma + 1.45 ? paso(toma - 0.95, toma - 0.1, u) : 0], [OFRECE, abraza * (1 - suelta)]);
+      I.push([OFRECE, u < pasa ? abraza : 0], [u > pasa ? P.suelta : P.da, suelta * (1 - paso(pasa + 0.18, pasa + 1.28, u))]);
     }
     alComer(I, D, P, e);
     I.push([V.panza, gracias]); // el guía da las gracias con la patita en la panza: si saluda, le da al chiquitín
@@ -142,7 +173,7 @@ export function cena({ tarde = false } = {}) {
 
   // ── Él ──
   function arriba(v, t) {
-    const { u, fin } = v, H = { manos: [null, null] }, L = MIDE.arriba, w = paso(SIENTA[0], SIENTA[1], u), va1 = u < SUBE[1] ? enEscalera(max(0, u - SUBE[0]) / ESCALA, fin) : u < LLEGA ? enPaso('sirve', u - SUBE[1], fin) : u >= BAJA && u < ABAJO ? enPaso('baja', u - BAJA, fin) : null, p = va1 ? [...va1.p] : u < BAJA ? [...PARADO.peluche.p] : seSienta('peluche', w);
+    const { u, fin } = v, H = { manos: [null, null] }, L = MIDE.arriba, w = paso(SIENTA[0], SIENTA[1], u), va1 = u < SUBE[1] ? enEscalera(max(0, u - SUBE[0]) / ESCALA, fin) : u < LLEGA ? enPaso('sirve', u - SUBE[1], fin) : u >= BAJA && u < ABAJO ? enPaso('baja', u - BAJA, fin) : null, p = va1 ? [...va1.p] : u < BAJA ? [...PARADO.peluche.p] : enSuCojin(w);
     if (u < SUBE[0]) return null;
     if (va1) Object.assign(H, { anda: va1.anda, zanco: va1.dist / (0.577 * L) });
     const e = come('peluche', v), suyo = paso(SUYO[0], SUYO[1], u), platica = v.come > 0 && v.queda > 0 ? platican('peluche', v.come) : { gira: 0, rie: 0, alza: 0 };
@@ -152,7 +183,10 @@ export function cena({ tarde = false } = {}) {
     let lado = 0, abajo = 0;
     for (const q of ['camisita', 'guia', 'chiquitin', 'peque']) {
       const d = DA[q], C = COGE[q];
-      I.push([C.coge, u < d + 0.5 ? paso(d - 2.2, d - 1.3, u) : 0], [C.alza, u < d + 0.5 ? paso(d - 1.3, d - 0.6, u) : 0], [q === 'peque' ? AL_PEQUE.da : POSES.peluche.da, paso(d - 0.95, d - 0.1, u) * (1 - (q === 'chiquitin' || q === 'peque' ? paso(d + 0.6, d + 1.4, u) : 0))]);
+      // Una vez que el pequeño lo tiene, el cocinero baja la mano antes de ir por el siguiente.
+      const da = q === 'peque' ? AL_PEQUE.da : u > d ? POSES.peluche.suelta : POSES.peluche.da;
+      const deja = q === 'peque' ? paso(d + 0.6, d + 1.4, u) : paso(d + 0.09, d + VUELVE_A_LA_CHAROLA, u);
+      I.push([C.coge, u < d + 0.08 ? paso(d - 2.2, d - 1.3, u) : 0], [C.alza, u < d + 0.08 ? paso(d - 1.3, d - 0.6, u) : 0], [da, traslada(d - 1.33, d - 0.1, u) * (1 - deja)]);
       lado += entre(d - 0.6, d + 0.1, d + 0.6, d + 1.3, u); abajo += entre(d - 2, d - 1.4, d - 0.9, d - 0.3, u);
     }
     const quita = paso(GORRO[0], GORRO[1], u), deja = paso(GORRO[1], GORRO[2], u), serio = quita * (1 - paso(GORRO[1] + 0.3, GORRO[1] + 1, u));
@@ -164,6 +198,17 @@ export function cena({ tarde = false } = {}) {
       cola: max(va1 ? 0.8 : 0.3, entre(LLEGA, LLEGA + 0.6, BAJA, BAJA + 1, u), platica.rie, platica.alza, entre(ABAJO, ABAJO + 1, COMEN + 2, COMEN + 6, u)), gira: -0.5 * lado - 0.18 * abajo + (platica.gira - 0.22) * (1 - paso(0, 0.6, e.e)) * e.w1, baja: 0.32 * abajo + 0.12 * lado + 0.5 * serio + e.w1 * 0.08 * (1 - e.e), // (con el hocico que tiene, si agacha más la cara topa con su patita)
       ladea: 0.06 * sin(t * 0.7) + 0.05 * e.mastica * sin(t * 5.4), mece: 0.15 * sin(t * 0.9) + 0.45 * platica.rie * sin(t * 7.6), cielo: 0.1 * e.mastica + 0.3 * platica.alza * (1 - e.e),
     });
+    const sirve = entre(LLEGA, LLEGA + 1.36, BAJA - 1.19, BAJA, u);
+    // Al llegar y salir rodea al chiquitín. En el relevo ya está de lado.
+    const orilla = entre(LLEGA - 1.22, LLEGA, BAJA, BAJA + 1.18, u);
+    p[0] += RETIRO[0] * sirve + 0.55 * (1 - sirve) * orilla;
+    p[2] += RETIRO[1] * sirve;
+    p[3] += VUELTA_AL_DAR * sirve;
+    if (sirve > 0 && sirve < 1) {
+      H.anda = 0.55 * sin(PI * sirve);
+      H.zanco = (fin ? -sirve : sirve) * hypot(...RETIRO) / (0.577 * L);
+    }
+    H.cielo += 0.2 * sirve;
     return { p, H, L, regazo: w, deja };
   }
   /** Abajo, a pie con su charola: de detrás de las casas a la bodega, y de regreso. Se calcula una vez, y no cambia mientras va de camino. */
@@ -206,10 +251,46 @@ export function cena({ tarde = false } = {}) {
     va(paso(d - 1.5, d - 1.2, u), (a) => enLaPatita(yo, 0, o.r, a), r0, yo.obj.rotation.y);
     fila.forEach((w, i) => {
       const s1 = de[w], t = d + PASO * i, r = crece(i + 1), ry = s1.obj.rotation.y;
-      va(paso(t, t + 0.6, u), (a) => enLaPatita(s1, 1, o.r, a), mezcla(crece(i), r, 0.5), ry, 0.08);
-      va(paso(t + 0.55, t + 1.3, u), (a) => enElCuerpo(s1, BASE, a), r, ry, 0.05);
-      if (w !== q) va(paso(t + PASO - 0.95, t + PASO - 0.1, u), (a) => enLaPatita(s1, 0, o.r, a), r, ry, 0.05);
+      // El tazón pequeño y los relevos entre hermanos necesitan más tiempo
+      // para pasar de una palma a la otra, justo al cruzarse las muñecas.
+      const recoge = q === 'peque' ? traslada(t - 0.43, t + 0.95, u) : i ? traslada(t - 0.42, t + 1.06, u) : traslada(t - 0.25, t + 0.53, u);
+      va(recoge, (a) => enLaPatita(s1, 1, o.r, a), mezcla(crece(i), r, 0.5), ry, 0.08);
+      if (w === q) va(traslada(t + 0.78, t + 1.68, u), (a) => enElCuerpo(s1, BASE, a), r, ry, 0.05);
+      else va(traslada(t + 0.95, t + 1.54, u), (a) => enLaPatita(s1, 0, o.r, a), r, ry, 0.05);
     });
+    // Los tres primeros tazones se adelantan al levantarlos de la charola para librar el hocico.
+    if (q !== 'peque') o.p.z += 0.17 * entre(d - 1.6, d - 1.12, d - 0.82, d - 0.35, u);
+    // En mitad del relevo adelanta el centro del plato, en lugar de llevarlo del todo
+    // hacia una muñeca para cambiar de lado. Conserva parte del vaivén de ambas patitas.
+    if (q !== 'peque' && u > d - 0.6 && u < d + n * PASO) {
+      const i = Math.max(0, Math.floor((u - d) / PASO)), w = fila[i], t = u - d - i * PASO;
+      const p = CENA.pasan[w], fin = w === q, z = fin ? p : CENA.pasan[fila[i + 1]];
+      // El último hermano lleva el plato hasta el regazo, un poco más lejos.
+      const h = traslada(0.02, w === 'camisita' ? 1.73 : 1.33, t), j = fin ? 0 : traslada(w === 'chiquitin' ? 1.22 : 1.29, PASO, t);
+      enElCuerpo(de[w], BASE, A);
+      const peso = 0.68 * traslada(-0.6, 0, u - d) * (fin ? 1 - paso(1.15, 1.68, t) : 1);
+      o.p.x = mezcla(o.p.x, mezcla(mezcla(p[0], A.x, h), z[0], j), peso);
+      o.p.z = mezcla(o.p.z, mezcla(mezcla(p[2], A.z, h), z[2], j), peso);
+      // Describe dos arcos al pasar las muñecas. El guía está más atrás en la manta.
+      if (w === 'camisita') o.p.z += 0.32 * entre(0, 0.78, 0.86, 1.36, t);
+      else if (w === 'guia') o.p.x -= 0.14 * entre(0, 0.43, 0.74, 1.4, t);
+      else o.p.z += 0.14 * entre(0, 0.46, 0.8, 1.28, t);
+      if (!fin) o.p.z += w === 'chiquitin' ? 0.34 * entre(1.2, 1.74, 1.91, PASO, t) : 0.215 * entre(1.2, 1.68, 2.14, 2.58, t);
+    }
+    // (772) La palma que se incorpora al relevo puede quedar más alta que la que entrega.
+    // Se apoya la misma pieza, con su sopa y su cuchara, hasta que empieza a comer.
+    // El mango queda hacia fuera de la ronda y vuelve a la boca cuando lo recibe.
+    o.ry -= 1.65 * entre(d - 1.8, d - 0.81, d + (n - 1) * PASO + 1.08, d + (n - 1) * PASO + 2.14, u);
+    const k = (q === 'peque' ? paso(d - 1.54, d - 1.1, u) : paso(d - 1.42, d - 0.99, u)) * paso(COMEN - 0.8, COMEN - 1.65, u);
+    if (k) {
+      const hasta = q === 'peque' ? 1.4 : VUELVE_A_LA_CHAROLA + 0.32;
+      let y = u < d + hasta ? apoyo(yo, 0, o.p, o.ry, o.r) : -Infinity;
+      fila.forEach((w, i) => {
+        const t = d + PASO * i;
+        if (u >= t - 0.7 && (w === q || u < t + PASO + 1.4)) y = max(y, apoyo(de[w], 0, o.p, o.ry, o.r), apoyo(de[w], 1, o.p, o.ry, o.r));
+      });
+      if (Number.isFinite(y)) o.p.y = mezcla(o.p.y, y, k);
+    }
   }
   return {
     grupo: G, todos: [s], ropa,

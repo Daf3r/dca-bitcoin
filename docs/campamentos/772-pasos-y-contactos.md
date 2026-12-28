@@ -91,3 +91,13 @@ En `valle3d`, corre `node contactos.mjs muelle` en los tres mapas. Se revisan lo
 ## Las patas de Puppy
 
 De pie se aplana la felpa que quedaba por debajo de la losa. La punta y el talón se apoyan a distinta distancia del tobillo que en una bota. Sentado conserva la planta redonda y las dos costuras. En `tests/apoyo_pies.mjs` se comprueban los dos tamaños del peluche, el de la manta y el de las calles, en los mismos seis movimientos de los osos.
+
+## La cena de los hermanos
+
+Puppy se hace a un lado al llegar a la manta y gira un poco para servir. Cada tazón pasa de la charola a la palma que lo recibe, se acerca al centro del pecho y se apoya en la otra palma para continuar. La mano que se retira baja primero. El mango de la cuchara vuelve hacia el comensal cuando el tazón llega al regazo. El relieve del guante y el perfil de la vajilla de cada mapa fijan juntos la altura. Se dejan de usar al comenzar el gesto de tomar la cuchara, cuando los dedos dejan el borde.
+
+El guía se sienta más atrás para que las orejas de los tres queden separadas. El libro, la tablita y el té dejan sitio a su espalda. En el reino dos losas sostienen el arcón y el libro. Al otro lado, la almohada deja libres las dos patas de Puppy y sigue recibiendo la cobija. La subida depende del lado por el que la pisa y de la distancia de la trampilla. Al bajar al tablado se sienta hacia la derecha del cojín para entregarle su tazón al más chico.
+
+La nieve y la tela se ensanchan junto al paso de Puppy y bajo los dos postes de la tablita. Se conserva la base de la roca. El bordado de la hombrera sube con la superficie hasta la altura de la manta.
+
+En cada mapa, desde `valle3d`, corre `node contactos.mjs tazones`, `node movimiento.mjs --fino cena` y `node movimiento.mjs --fino tablado`. La primera prueba sigue en ambos sentidos el tazón que atraviesa toda la fila y el del más chico, comprueba la separación de las manos y el apoyo en el borde del rellano. Las otras dos incluyen la aproximación, la comida y el regreso.
