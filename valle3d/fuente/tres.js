@@ -9,7 +9,7 @@ import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
 import { largos } from './terreno.js';
-import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, metroDe, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, metroDe, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALA_CIRCO, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
@@ -367,16 +367,16 @@ export function tres({ alCambiar, viejos, vecino }) {
     /** Si hoy mandan ellos: entonces los tres de siempre no se ven. Al entrar en la película se quedan sin plan antes de que llegue el cuadro siguiente. */
     get activo() { return mandan && Boolean(plan); },
     /** Lo sembrado que estorba. */
-    estorba: (x, z, r) => Boolean(hoy) && TALA.some(([a, b, k]) => (x - a) ** 2 + (z - b) ** 2 < (k + r * 0.4) ** 2),
-    /** Lo de hoy (dia-3d.js: `hermanos`: la fecha y sus ratos), o nada. Devuelve si hay algo nuevo que vestir. */
+    estorba: (x, z, r) => Boolean(hoy) && [...TALA, ...(conCirco() ? TALA_CIRCO : [])].some(([a, b, k]) => (x - a) ** 2 + (z - b) ** 2 < (k + r * 0.4) ** 2),
+    /** Lo de hoy (dia-3d.js: `hermanos`: la fecha y sus ratos), o nada. Devuelve si hay algo nuevo que vestir o que quitar del pasto. */
     pon(dia) {
       if (!dia || !ANDAN) { if (hoy) { hoy = plan = null; G.visible = false; prestan(false); } return false; }
       if (!hoy) prestan();
       hoy = dia;
-      conCirco(dia.circo);
+      const habia = conCirco(), cambia = conCirco(dia.circo) !== habia;
       conPortal(dia.portal);
       replantea(planTu, planLejos);
-      if (todos.length) return false;
+      if (todos.length) return cambia;
       levanta();
       alCambiar?.(G);
       return true;

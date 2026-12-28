@@ -58,7 +58,8 @@ export function planDe(plan, desde = 0) {
     mesa.push({ ...ida, asoma: true }, { ...quieto(ida.t1, fin, 'abajo', 'mesa'), c0: r.c0, dura: r.dura }, anda(fin, 'abajo', DE_PIE.peque, [...CALLEJON].reverse(), [...DETRAS, 0], { vel: VEL, sin2: true }));
     p.acaba = r.c0 + L.at(-1).acaba;
   }
-  if (dia) { dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas: visitas(plan), CAMINO: ESCALA + TRAMOS.todo.dura }); return p; }
+  // Si un camino no tiene salida, ese día se quedan los dos como si el archivo de los juegos no hubiera llegado, y los demás siguen en lo suyo.
+  if (dia) try { dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas: visitas(plan), CAMINO: ESCALA + TRAMOS.todo.dura }); return p; } catch (e) { console.warn(e); l.length = abre.length = 0; }
   let t = 0;
   if (desde > 0) t = !L.length || desde < r.c0 - 40 || desde > r.c0 + r.dura ? vuelve(desde + 1) : H24;
   if (L.length) {

@@ -29,6 +29,8 @@ export const ESCALERA = escalera([[18.2, 14], [16.9, 14.9], [15, 15.3], [13.8, 1
 export const TABLADO = { x: 22.3, z: 16.95, baja: 2.1, ancho: 7.4, fondo: 2.9, grada: 2.6, pata: [2.95, -3, -0.25], lugar: { peque: -2.6, peluche: 0 }, cama: { peque: -3.3, peluche: 1.7 }, punta: [3, 5] };
 /** Los árboles que se quitan para que la bodega se vea y se pueda salir: [x, z, a cuántos metros]. */
 export const TALA = [[-14, 55, 6.4], [-16, 50, 3.4], [-14, 61, 5], [-44.2, 72.3, 1.2]];
+/** Las matas y la piedra de delante de la pista: solo se quitan mientras hay circo, que es cuando se camina por ahí. */
+export const TALA_CIRCO = [[21.2, 115.31], [22.52, 115.99], [23.79, 114.05], [26.16, 115.32], [28.15, 113.25], [29.45, 112.8]].map((p) => [...p, 0.3]);
 
 const [BX, BY, BZ, BR] = PUESTOS.bodega;
 /** (679) La otra puerta de la bodega, detrás de la montaña, junto al túnel del tren: por ahí se sale a la playa. */
@@ -73,7 +75,7 @@ export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], gu
 /** Los cruces y las puertas de cada sitio, y los caminos entre unos y otros, medidos para rodear lo que hay. Al revés, los mismos. */
 /** (679) Detrás de las casas del fondo, donde nadie los ve: si «Tú» está junto a la bodega no usan su puerta, que ahí les saldría encima. */
 export const DETRAS = [-33.6, 87];
-const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
+const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
 const CAMINOS = [
   ['bodega', 'prado', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.5, 97], [2.6, 103.4]],
   ['bodega', 'norte', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.4, 96.2]], ['norte', 'loma', [2.8, 97.6]], ['cancha', 'arranque', [-3.6, 107.5], [-9, 106.8], [-13.4, 105.5], [-16.2, 104.5]],
@@ -89,8 +91,8 @@ const CAMINOS = [
 ];
 /** (686) Para que otro mapa ponga los suyos encima. */
 export const PLANO = { CRUCES, CAMINOS };
-/** (542) Mientras hay circo, la pista queda en medio del prado: a la laguna se va, y se vuelve, por delante. */
-const CON_CIRCO = () => [...CAMINOS.filter(([a, b]) => a !== 'milpa' && b !== 'milpa'), ['prado', 'pesca', [4.4, 108], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]]];
+/** (542) Mientras hay circo, la pista queda en medio del prado: a la laguna se va, y se vuelve, por delante. (766) Quien dejaba el camino en la milpa, que ahí está la carpa, lo deja al pasarla. */
+const CON_CIRCO = () => [...CAMINOS.filter(([a, b]) => a !== 'milpa' && b !== 'milpa'), ['prado', 'carpa', [4.4, 108], [8, 111], [13, 114.8], [25, 114.8]], ['carpa', 'pesca', [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]]];
 /** (684) Del 1 de diciembre al 6 de enero, donde el guía espera al cartero está el portal: en la siesta se corren a la izquierda, y de ahí se van por el callejón y no a través de él. */
 const CON_PORTAL = () => CAMINOS.filter(([a, b]) => a !== 'paquete' && b !== 'paquete');
 let circo = false, portal = false;
@@ -114,11 +116,14 @@ function seCorre(q, c, dura, abrio) {
   return { x: mezcla(x0, x1, w), z: mezcla(z0, z1, w), ry: mezcla(mezcla(r0, r1, w), atan2(x1 - x0, z1 - z0), v), anda: min(1, max(va / ((1.5 * D) / n), 0.6 * (entre(desde - 0.5, desde, desde, desde + 0.7, c) + entre(hasta - 0.8, hasta, hasta, hasta + 0.6, c)))), dist: w * D + v * 0.4 };
 }
 const mide = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
-/** El camino más corto de un sitio a otro, por los cruces. */
+/** El camino más corto de un sitio a otro, por los cruces. Si no lo hay, lo dice (peque-dia.js: `planDe`). */
 function porCruces(de, a) {
+  if (circo) [de, a] = [de, a].map((k) => (k === 'milpa' ? 'carpa' : k));
   const listo = { [de]: [0, [CRUCES[de]]] }, faltan = new Set(Object.keys(CRUCES)), caminos = circo ? CON_CIRCO() : portal ? CON_PORTAL() : CAMINOS;
   for (;;) {
-    const k = [...faltan].filter((x) => listo[x]).sort((x, y) => listo[x][0] - listo[y][0])[0], [n, P] = listo[k];
+    const k = [...faltan].filter((x) => listo[x]).sort((x, y) => listo[x][0] - listo[y][0])[0];
+    if (!k) throw new Error(`No hay camino de ${de} a ${a}`);
+    const [n, P] = listo[k];
     if (k === a) return P;
     faltan.delete(k);
     for (const [x, y, ...via] of caminos) for (const [p, q, l] of [[x, y, via], [y, x, [...via].reverse()]]) {

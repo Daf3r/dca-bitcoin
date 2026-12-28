@@ -2,8 +2,8 @@
 import * as T from 'three';
 
 const M = new T.Matrix4();
-/** Lo de esta parte del valle, que es donde se construye, y lo que rodea la puerta del atajo de los tres (672): lo demás ni se mira. */
-const CERCA = (x, z) => (x < -14 && z > 40) || (x < -6 && z > 45 && z < 66);
+/** Lo de esta parte del valle, que es donde se construye, lo que rodea la puerta del atajo de los tres (672) y lo de delante de la pista del circo (766): lo demás ni se mira. */
+const CERCA = (x, z) => (x < -14 && z > 40) || (x < -6 && z > 45 && z < 66) || (x > 20 && x < 31 && z > 112 && z < 117);
 /** @param {T.Object3D} G lo sembrado @returns {(estorba: ((x: number, z: number, r: number) => boolean) | null) => void} */
 export function despejador(G) {
   let l = null;
