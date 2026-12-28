@@ -5,6 +5,7 @@ import { mezcla } from './util.js';
 import { HILADO } from './lumbres.js';
 import { TELA } from './tela.js';
 
+export const ARBOLES_LIBRERIA = null;
 export const prepara = () => trae('remiendo');
 /** A un lado de la peña de lava: más adentro, media estación quedaba metida en ella. */
 export const CABLE_ARRIBA = [72.8, 29.8];

@@ -4,6 +4,7 @@ import { trae } from './cocido.js';
 import { mezcla, paso } from './util.js';
 
 export { enCampo } from './campo-plano.js';
+export const ARBOLES_LIBRERIA = null;
 export const prepara = () => trae('reino');
 export const CABLE_ARRIBA = [50, 32];
 /** Una sola torre: la línea es corta, y la segunda quedaba pegada a la estación de arriba y la tapaba. Así el cable sube siempre y libra la ladera como en el valle de siempre. */

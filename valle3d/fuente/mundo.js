@@ -3,6 +3,8 @@
 
 import { mezcla } from './util.js';
 
+/** (773) El pino y el árbol redondo que en el valle quedaban dentro de la librería. Los otros mapas ya despejan ese rincón. */
+export const ARBOLES_LIBRERIA = [[-22.5, 84.7], [-20.1, 83.2]];
 /** Hay que traer algo antes de armar el valle (unas mallas): aquí, nada. */
 export const prepara = async () => {};
 /** El teleférico: dónde queda su estación de arriba. */
