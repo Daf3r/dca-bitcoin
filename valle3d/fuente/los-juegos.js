@@ -53,7 +53,8 @@ function donde(d, s) {
   if (!g?.r) return null;
   const { r } = g, u = s - g.t0, k = min(paso(0, 1, u), paso(0, 0.9, g.t1 - s)), { c0, dura } = JUNTOS.hoy.plan.ratos[r], c = s - c0, [x, z, ry] = R[r].estan[q];
   if (esJuego(r)) {
-    const e = va(r, q, c, dura, JUNTOS.hoy.llegan[r]), y = pisoAbajo(e.x, e.z), h = hace(r, q, c, dura, JUNTOS.hoy.llegan[r]), H = { ...h, anda: e.anda, zanco: e.zanco }, p = [e.x, e.y ?? y, e.z, e.ry];
+    const e = va(r, q, c, dura, JUNTOS.hoy.llegan[r]), y = pisoAbajo(e.x, e.z), h = hace(r, q, c, dura, JUNTOS.hoy.llegan[r]), aun = paso(0, 0.6, g.t1 - s), H = { ...h, anda: e.anda, zanco: e.zanco, manos: (h.manos ?? []).map((m) => m && { capas: m.capas.map(([p, n]) => [p, n * aun]) }) }, p = [e.x, e.y ?? y, e.z, e.ry];
+    for (const n of NUMEROS) if (H[n]) H[n] *= aun;
     if (e.vuela) H.vuela = e.vuela;
     return { p, L: L[q], piso: y, g, H, ...(e.vuela && enSusBrazos(p, e.vuela, e.ola)) };
   }
@@ -77,7 +78,7 @@ function dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas, CAMINO }) {
   }
   const llegan = {}, portones = [];
   for (const d of [pup, chico]) for (const g of d) { if (g.r) llegan[g.r] = max(llegan[g.r] ?? 0, g.t0 + 0.6 - plan.ratos[g.r].c0); if (g.w) portones.push(...g.w.portones); }
-  Object.assign(p, { plan, llegan, portones, suelto: pup.suelto, dias: [pup, chico], pasos: pup.filter((g) => g.en === 'baja' || g.en === 'sube').map((g) => [g.t0, g.en === 'baja']), puppy: (s) => donde(pup, s) });
+  Object.assign(p, { plan, llegan, portones, dias: [pup, chico], pasos: pup.filter((g) => g.en === 'baja' || g.en === 'sube').map((g) => [g.t0, g.en === 'baja']), puppy: (s) => donde(pup, s) });
 }
 
 const eje = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), Q = new T.Quaternion(), giro = new T.Quaternion(), E = new T.Euler();
@@ -143,8 +144,6 @@ export function juegos(visitas = {}) {
       suyas.mueve(enJuego(r, c, dura, desde).u, { salta, quien, pisa, c, hay: max(1e-3, paso(0, 0.9, c) * (1 - paso(dura - 1, dura - 0.1, c))), va: (q) => va(r, q, c, dura, desde), palma: (q, i, toma) => { const k = `${q} ${i}`; if (!palmas.has(k)) palmas.set(k, quien(q).da(i, new T.Object3D(), toma)); return palmas.get(k); } });
       S.instanceMatrix.needsUpdate = true;
     },
-    /** A qué hora anda Puppy suelto por la plaza: cuando ya no va con ellos. */
-    suelto: (s) => { const h = JUNTOS.hoy?.suelto; return Boolean(h && s >= h[0] && s < h[1]); },
     /** Para movimiento.mjs. */
     revisa: () => (G.visible ? suyas.que.map((o, i) => ({ que: `lo que llevan, ${i}`, p: o.position })) : []),
   };

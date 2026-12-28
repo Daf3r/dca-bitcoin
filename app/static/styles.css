@@ -17441,7 +17441,8 @@ html[data-cielo="noche"] .om-foto { filter: brightness(.86) saturate(.95); }
 .om-casa[data-k="menta"] { --n: 5; } .om-casa[data-k="celeste"] { --n: 6; } .om-casa[data-k="rosada"] { --n: 7; }
 .om-familia { color: var(--txt2); }
 /* (735) Puppy, el cachorrito de peluche: vive ahí, pero no se escoge. Solo donde el valle está en 3D, que es donde sale. */
-.om-puppy { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--s2); font-size: 1rem; line-height: 1.45; color: var(--txt2); }
+.om-puppy { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--s2); font-size: 1rem; line-height: 1.45; color: var(--txt2); }
+.om-puppy > svg { justify-self: center; }
 .om-puppy b { font: 620 1.0625rem/1.25 var(--serif); color: var(--txt); }
 html:not([data-tresd]) .om-puppy { display: none; }
 @media (max-width: 759px) { html[data-letra="muy-grande"] .om-puppy { grid-template-columns: minmax(0, 1fr); justify-items: center; } }

@@ -21,7 +21,7 @@ ventana.innerHTML = `<form id="f-osito" novalidate>
     <p class="om-familia" id="om-familia" hidden></p></div>
   <div class="om-lista">
     <fieldset class="om-g om-g-quien"><legend>Quién eres</legend>${VECINOS.map((k) => una('quien', k, '<i aria-hidden="true"></i>', mayus(OSITOS[k]))).join('')}</fieldset>
-    <p class="om-puppy">${osito('peque', { tam: 84 })}<span><b>${ElMasChico}</b> es el hermano menor de los de la cumbre. Hace todo lo que ellos hacen, un poquito después y a su manera.</span></p>
+    <p class="om-puppy">${osito('peque', { tam: 66 })}<span><b>${ElMasChico}</b> es el hermano menor de los de la cumbre. Hace todo lo que ellos hacen, un poquito después y a su manera.</span></p>
     <p class="om-puppy">${osito('puppy', { tam: 84 })}<span><b>Puppy</b> es el cachorrito de peluche de la familia. Pasa el día con los cuatro hermanos, y de noche les sube la cena.</span></p>
     <fieldset class="om-g om-g-ropa"><legend>Su ropa</legend>${COLORES.map((k) => una('ropa', k, '<i aria-hidden="true"></i>', ROPAS[k][0])).join('')}</fieldset>
     <fieldset class="om-g om-g-casa"><legend>Dónde vive</legend>${Object.keys(CASAS).map((k) => una('casa', k, '<i aria-hidden="true"></i>', mayus(CASAS[k].replace(/^en (la )?/, '')))).join('')}</fieldset>

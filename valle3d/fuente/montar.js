@@ -434,8 +434,8 @@ export async function montar(lienzo, op) {
   // (730) El cachorrito, en su propio archivo: se baja cuando le toca salir.
   let pel = hay('peluche'), viene = false;
   if (pel) llegan(pel.visten);
-  /** (733) A qué horas anda suelto por la plaza: antes de cocinar se va a poner el uniforme. (766) Con los hermanos, cuando ya bajó de su tablado y no anda con ellos. */
-  const juegan = (h = dia.hora ?? 12) => h >= (dia.hermanos ? 7.75 : 7) && h < 17.5 && !(dia.hermanos && her.visitas.juegos && !her.visitas.juegos.suelto(h * 3600));
+  /** (733) A qué horas anda suelto por la plaza: antes de cocinar se va a poner el uniforme. (768) Con los hermanos, nunca: va con ellos. */
+  const juegan = (h = dia.hora ?? 12) => h >= (dia.hermanos ? 7.75 : 7) && h < 17.5 && !(dia.hermanos && her.visitas.juegos);
   const cenan = (d = dia) => d.hermanos?.ratos?.some(([r, a, b]) => r === 'cenan' && (d.hora ?? 12) > a - 0.17 && (d.hora ?? 12) < b + 0.05), con = { compania: () => Boolean(dia.hermanos), cena: () => cenan() }, conCena = (tarde) => { for (const q in con) if (!her.visitas[q] && con[q]()) { her.suma(pel[q]({ tarde }), q); her.visitas[q].abriga?.(Boolean(dia.navidad)); sinEspejo(her.grupo); } };
   /** (761) Con los tres hermanos anda también el más chico, a cualquier hora. */
   const leToca = (d) => Boolean(d.hermanos) || d.turno === 'cocina' || (juegan(d.hora) && CORREN.has(loSuyo(d)));

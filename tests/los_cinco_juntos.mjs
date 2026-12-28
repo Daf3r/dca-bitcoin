@@ -20,7 +20,7 @@ const C = ctx.libroCielo, { build } = await import('../valle3d/mundos.mjs'), { m
 const piezas = async (mundo) => {
   process.env.MUNDO = mundo; // mundos.mjs lo lee al empezar
   const { outputFiles } = await build({
-    stdin: { contents: "export { planDelDia } from './tres-plan.js'; export { conCirco, conPortal, PLANO, RATOS } from './tres-lugares.js'; export { R, SITIO } from './juntos-lugares.js'; export { SITIOS } from './juegos.js'; export { planDe } from './peque-dia.js'; export { juegos } from './los-juegos.js'; export { donde } from './tres-plan.js'; export { vegetacion } from './vegetacion.js'; export { L, REVISA } from './juegos.js'; export { TALA, TALA_CIRCO } from './tres-lugares.js'; export * from './posa.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+    stdin: { contents: "export { planDelDia } from './tres-plan.js'; export { conCirco, conPortal, PLANO, RATOS } from './tres-lugares.js'; export { R, SITIO } from './juntos-lugares.js'; export { SITIOS } from './juegos.js'; export { planDe } from './peque-dia.js'; export { juegos } from './los-juegos.js'; export { donde } from './tres-plan.js'; export { vegetacion } from './vegetacion.js'; export { enJuego, L, REVISA, va } from './juegos.js'; export { TALA, TALA_CIRCO } from './tres-lugares.js'; export * from './posa.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
     write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error', nodePaths: [fileURLToPath(new URL('../valle3d/node_modules', import.meta.url))],
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
@@ -61,7 +61,7 @@ for (const mapa of MAPAS) {
   const pisa = (/** @type {number} */ x, /** @type {number} */ z, /** @type {string} */ q, /** @type {string} */ que) => { for (const p of plantas) { if (Math.abs(p[0] - x) > 3 || Math.abs(p[1] - z) > 3 || (P.conCirco() && P.TALA_CIRCO.some((/** @type {number[]} */ [a, b, r]) => Math.hypot(p[0] - a, p[1] - b) < r))) continue; const d = Math.hypot(p[0] - x, p[1] - z) - p[2] - 0.3 * P.L[q]; if (d < p[3]) { p[3] = d; p[4] = `${q}, ${que}`; } } };
   const nuevo = (/** @type {string} */ c) => !vistos.has(c) && vistos.add(c);
   for (const j of SUYOS) for (const q of Object.keys(P.L)) for (let u = 0, t = P.REVISA.JUEGOS[j].T; u < t; u += 0.1) { const e = P.REVISA.JUEGOS[j].va[q].en(u); pisa(e.x, e.z, q, j); }
-  let juegan = 0, visto = 0, peor = [99, ''], roce = [0, ''], cruce = [9, ''], anda = 0, dias = 0, sentados = [0, ''], hueco = [0, ''];
+  let juegan = 0, visto = 0, peor = [99, ''], roce = [0, ''], cruce = [9, ''], anda = 0, dias = 0, sentados = [0, ''], hueco = [0, ''], quietos = [1, ''], corriendo = 0, seVa = 0;
   for (const f of DIAS) {
     const ratos = ratosDe(C, f, {}, mapa), hoy = ratos.map(([r]) => r).filter((r) => JUEGOS.includes(r));
     assert.equal(new Set(hoy).size, hoy.length, `${n}, ${f}: repiten un juego: ${hoy}`);
@@ -85,16 +85,23 @@ for (const mapa of MAPAS) {
     for (let h = 16.5; h < 19.4; h += 1 / 12) assert.equal(conEllos(momentoEn(C, f, h + 0.001), ratos, h + 0.001, mapa) === 'cocina', h * H + 4 > fuego && h * H + 4 < apaga, `${n}, ${f}: su plan no sabe que a las ${hora(h * H)} ${fuego ? 'cocina' : 'no cocina'}`);
     let ve = 0, va = 0;
     for (let s = 4.5 * H, falta = s; s <= 22 * H; s += 10) {
-      const g = pup.some((/** @type {any} */ x) => s >= x.t0 && s < x.t1), otros = [s > fuego && s < apaga, en(almuerzo, s), en(cena, s), pup.suelto && s > pup.suelto[0] && s < pup.suelto[1]].filter(Boolean).length;
+      const g = pup.some((/** @type {any} */ x) => s >= x.t0 && s < x.t1), otros = [s > fuego && s < apaga, en(almuerzo, s), en(cena, s)].filter(Boolean).length;
       assert.ok(Number(g) + otros < 2, `${n}, ${f}: a las ${hora(s)} hay dos Puppys`);
       if (g || otros) { falta = s; if (s >= 7 * H && s % 60 < 10) ve++; } else if (s - falta > hueco[0]) hueco = [s - falta, `${f} a las ${hora(falta)}`];
     }
-    for (let s = 7 * H; s < 18 * H; s += 60) if (plan.viajes.some((/** @type {any} */ v) => s >= v[0] && s < v[1]) || JUEGOS.some((j) => plan.ratos[j] && s >= plan.ratos[j].c0 && s < plan.ratos[j].c0 + plan.ratos[j].dura)) va++;
+    // Si se va a cocinar con el juego empezado (en el remendado), los demás siguen corriendo y él no se le atraviesa a ninguno.
+    for (const g of pup) for (const j of g.w ? hoy : []) { const { c0, dura } = plan.ratos[j]; if (g.t0 > c0 + 60 && g.t1 < c0 + dura - 60) for (let s = g.t0; s < g.t1; s += 0.2) { const e = g.w.en(s); if (e) for (const q of [...TRES, 'peque']) { const o = P.va(j, q, s - c0, dura, k.llegan[j]), d = Math.hypot(e[0] - o.x, e[1] - o.z) / (0.3 * (P.L.peluche + P.L[q])); if (d < cruce[0]) cruce = [d, `peluche y ${q}, al irse de ${j}, el ${f} a las ${hora(s)}`]; seVa++; } } }
+    // ── Juegan de verdad ── a cada juego del día llegan los cinco, también al que va pegado a otro: si falta alguien, los demás se quedan esperándolo en la ronda. Aquí `juega` dice si a esa hora de verdad andan en una vuelta, o tomando aire entre dos; el descanso del final no cuenta. (768)
+    for (const j of hoy) { const { dura } = plan.ratos[j]; assert.ok(k.llegan[j] < 60, `${n}, ${f}: a ${j} no llegan los cinco (${k.llegan[j]})`); assert.ok(k.dias[1].some((/** @type {any} */ g) => g.r === j) && pup.some((/** @type {any} */ g) => g.r === j), `${n}, ${f}: en ${j} falta Puppy o el más chico`); let v = 0; for (let c = 0; c < dura; c++) { const { u } = P.enJuego(j, c, dura, k.llegan[j]); if (u > 0 && u < P.REVISA.JUEGOS[j].T) v++; } if (v / dura < quietos[0]) quietos = [v / dura, `${j}, el ${f}`]; }
+    let corren = 0;
+    const juega = (/** @type {number} */ s) => hoy.some((j) => { const { c0, dura } = plan.ratos[j], c = s - c0; if (c < 0 || c >= dura) return false; const { u, resto } = P.enJuego(j, c, dura, k.llegan[j]), { T } = P.REVISA.JUEGOS[j]; if (u > 0 && u < T) corren++; return u > 0 && (u < T || resto < 30); });
+    for (let s = 7 * H; s < 18 * H; s += 10) if (plan.viajes.some((/** @type {any} */ v) => s >= v[0] && s < v[1]) || juega(s)) va += 1 / 6;
+    if (hoy.length >= 6) corriendo += corren / 6 / 660;
     // ── Sentados o parados ── ni media hora seguida, salvo el almuerzo y la siesta. Se cuenta hasta las 17:30, que ya atardece, y desde las 8: antes, si «Tú» va muy cerca de la cumbre, no caben a su lado y lo saludan de pie desde su nieve.
     if (hoy.length >= 6) {
       dias++; anda += va / 660;
       for (let s = 8 * H, desde = s; s <= 17.5 * H; s += 30) {
-        if (s === 17.5 * H || plan.viajes.some((/** @type {any} */ v) => s >= v[0] && s < v[1]) || [...JUEGOS, 'comen', 'siesta'].some((j) => plan.ratos[j] && s >= plan.ratos[j].c0 && s < plan.ratos[j].c0 + plan.ratos[j].dura)) desde = s;
+        if (s === 17.5 * H || plan.viajes.some((/** @type {any} */ v) => s >= v[0] && s < v[1]) || juega(s) || ['comen', 'siesta'].some((j) => plan.ratos[j] && s >= plan.ratos[j].c0 && s < plan.ratos[j].c0 + plan.ratos[j].dura)) desde = s;
         else if ((s - desde) / 60 > Number(sentados[0])) sentados = [(s - desde) / 60, `${f} a las ${hora(desde)}`];
       }
     }
@@ -108,16 +115,19 @@ for (const mapa of MAPAS) {
   // Los cinco, de un rato a otro: de camino y mientras esperan (a 0.97 están, sentados, en el muelle).
   assert.ok(cruce[0] > 0.95, `${n}: se enciman, a ${Number(cruce[0]).toFixed(2)} cuerpos: ${cruce[1]}`);
   assert.ok(roce[0] < 0.5, `${n}: de camino les faltan ${Number(roce[0]).toFixed(2)} m de aire (${roce[1]})`);
+  assert.ok(mapa !== 'remiendo' || seVa > 0, 'en el remendado, Puppy ya no se va a cocinar a media tarde');
   ok(`${n}: de un rato a otro nadie se topa con nadie`);
   const enMedio = plantas.filter((p) => p[3] < -0.1).map((p) => `[${p[0].toFixed(2)}, ${p[1].toFixed(2)}] (${p[4]})`);
   assert.equal(enMedio.length, 0, `${n}: atraviesan una planta o una piedra: ${enMedio.join('; ')}`);
   ok(`${n}: ni caminando ni jugando atraviesan una planta`);
   assert.ok(visto >= 0.8 && Number(peor[0]) >= 9, `${n}: a Puppy se le ve ${(visto * 100).toFixed(0)} % del día y, el que menos, ${Number(peor[0]).toFixed(1)} h (${peor[1]})`);
   ok(`${n}: de 7 a 22, a Puppy se le ve ${(visto * 100).toFixed(0)} % del tiempo; el día que menos, ${Number(peor[0]).toFixed(1)} h (${peor[1]})`);
+  assert.ok(Number(quietos[0]) > 0.6, `${n}: en un juego solo corren el ${(Number(quietos[0]) * 100).toFixed(0)} % del tiempo (${quietos[1]})`);
+  ok(`${n}: en cada juego están los cinco, también cuando va uno detrás de otro, y corren al menos el ${(Number(quietos[0]) * 100).toFixed(0)} % del tiempo (${quietos[1]})`);
   assert.ok(Number(hueco[0]) <= 120, `${n}: Puppy no se ve por ${hueco[0]} segundos, el ${hueco[1]}`);
   ok(`${n}: de 4:30 a 22:00, lo más que Puppy falta de la vista son ${hueco[0]} segundos (el ${hueco[1]}), y nunca hay dos`);
   assert.ok(dias > 9 && anda / dias >= 0.5 && Number(sentados[0]) <= 25.5, `${n}: los ${dias} días sin fiesta ni lluvia, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(1)} % del tiempo, y lo más que se quedan quietos son ${Number(sentados[0]).toFixed(1)} minutos (el ${sentados[1]})`);
-  ok(`${n}: los ${dias} días sin fiesta ni lluvia, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(0)} % del tiempo; lo más que se quedan quietos, ${Number(sentados[0]).toFixed(0)} minutos (el ${sentados[1]})`);
+  ok(`${n}: los ${dias} días sin fiesta ni lluvia, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(0)} % del tiempo, con lo que toman aire entre una vuelta y otra (corriendo, el ${((corriendo / dias) * 100).toFixed(0)} %); lo más que se quedan quietos, ${Number(sentados[0]).toFixed(0)} minutos (el ${sentados[1]})`);
   // ── Un camino sin salida ── no tumba el valle: ellos dos se quedan arriba y los tres siguen.
   const avisa = console.warn, plan = P.planDelDia(ratosDe(C, '2027-01-19', {}, mapa), 160);
   let dijo = '';

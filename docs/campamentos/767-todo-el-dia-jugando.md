@@ -72,7 +72,7 @@ Con más viajes salieron cruces que antes no pasaban: del mural y de la calle de
 | **A Puppy se le ve, de 7:00 a 22:00** (lo pedido, 80 %) | 93 % | 94 % | 88 % |
 | El día que menos (lo pedido, 9 h) | 12.9 h | 13.3 h | 12.2 h |
 
-Esas dos últimas filas subieron después: véase la [768](768-puppy-a-la-vista-todo-el-dia.md).
+**Corregido en la [768](768-puppy-a-la-vista-todo-el-dia.md):** esta tabla contaba la hora de cada juego, y en el segundo de la tarde no estaban jugando. Las cifras buenas, y lo que ya se ve Puppy, están allá.
 
 - Los minutos quietos se cuentan de 8:00 a 17:30. Antes están saludando a «Tú», y si anda cerca de la cumbre se quedan ahí hasta las 8:05; después ven irse el sol.
 - La misma prueba mira que nadie se acerque de más jugando (lo más cerca, 1.15 cuerpos; 1 es tocarse), que cada patita tenga su sitio en cada segundo y que nadie atraviese una planta.

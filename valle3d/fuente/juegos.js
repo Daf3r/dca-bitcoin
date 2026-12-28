@@ -150,6 +150,8 @@ const ANTES = 4, AIRE = 7, DESCANSA = 46;
 /** En qué va el juego: los segundos de su vuelta (menos de cero, todavía no empieza; más de `T`, toman aire), cuántas llevan y cuánto dura cada descanso. `desde`: cuándo están ya los cinco en su sitio; si el archivo llegó con el juego empezado, entran en la vuelta que sigue. */
 export function enJuego(r, c, dura, desde = 0) {
   const { T } = JUEGOS[r], a = desde < 60 ? max(ANTES, desde + 1.6) : ANTES, n = max(0, floor((dura - a - DESCANSA) / (T + AIRE))), D = n ? (dura - a - DESCANSA) / n : 1, k = floor((c - a) / D), u = c - a - k * D, ya = n && k >= 0 && k < n && a + k * D >= desde;
+  // (768) Después de la última vuelta toman aire hasta que se van o empieza el otro juego.
+  if (n && c >= a + n * D && a + (n - 1) * D >= desde) return { u: c - a - (n - 1) * D, k: n - 1, resto: D - T + DESCANSA + 2 };
   return ya ? { u, k, resto: D - T } : { u: min(-0.001, -max(0, a - c)), k: max(0, min(n, k)), resto: AIRE };
 }
 /** Dónde va `q`: { x, z, ry, anda, zanco }. */
