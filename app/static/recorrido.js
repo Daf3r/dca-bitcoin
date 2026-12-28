@@ -78,6 +78,84 @@ ventana.innerHTML = `<div class="rv-cartel" aria-live="polite"></div>
 document.body.append(ventana);
 const cartel = ventana.querySelector('.rv-cartel'), barra = /** @type {HTMLElement} */ (ventana.querySelector('.rv-barra')), botones = [...barra.children].map((b) => /** @type {HTMLButtonElement} */ (b));
 let valle, dicho = '';
+let peticionTaller = 0;
+
+/** En el cartel existente. Al cambiar el texto de estado se conservan el
+ * foco de la tecla y el desplazamiento de la fila en el teléfono. */
+function diceTaller() {
+  const id = valle?.talleres?.actual;
+  if (!id) return;
+  const linea = cartel.querySelector('.rv-oficio p');
+  const texto = valle.talleres.estado(id);
+  if (linea && texto && linea.textContent !== texto) linea.textContent = texto;
+  for (const b of cartel.querySelectorAll('[data-nota]')) b.toggleAttribute('data-suena', b.textContent === texto);
+}
+const mandosTaller = ventana.querySelector('.rv-mandos');
+function cabeTaller() {
+  if (valle?.talleres?.actual && cartel.querySelector('.rv-oficio')) {
+    valle.talleres.cartel(cartel.offsetLeft + cartel.offsetWidth, cartel.offsetTop + cartel.offsetHeight, mandosTaller.offsetTop + mandosTaller.offsetHeight);
+  }
+}
+const mideTaller = new ResizeObserver(cabeTaller);
+mideTaller.observe(cartel);
+mideTaller.observe(mandosTaller);
+function muestraTaller(i) {
+  const lista = valle.talleres.lista, actual = lista[i];
+  if (!actual || !valle.talleres.mira(actual.id)) return;
+  dicho = '';
+  const texto = document.createElement('div'), fila = document.createElement('div');
+  texto.className = 'rv-oficio';
+  fila.className = 'rv-puertas rv-tira';
+  const boton = (nombre, haz) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: nombre });
+    b.addEventListener('click', haz);
+    fila.append(b);
+    return b;
+  };
+  const toca = (tecla) => { valle.talleres.pulsa(actual.id, tecla); diceTaller(); };
+  const accion = boton(actual.tocar, () => toca(0));
+  if (lista.length > 1) {
+    const otro = (i + 1) % lista.length;
+    boton('Siguiente', () => muestraTaller(otro)).setAttribute('aria-label', 'Siguiente juguete, ' + lista[otro].titulo);
+  }
+  boton('Plaza', () => {
+    ir('plaza');
+    cartel.querySelector('[data-talleres]')?.focus({ preventScroll: true });
+  }).setAttribute('aria-label', 'Volver a la plaza');
+  texto.append(Object.assign(document.createElement('h2'), { textContent: actual.titulo }), document.createElement('p'));
+  if (actual.notas) {
+    const teclas = document.createElement('div');
+    teclas.className = 'rv-notas';
+    teclas.setAttribute('role', 'group');
+    teclas.setAttribute('aria-label', 'Las cinco teclas');
+    actual.notas.forEach((nombre, j) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: nombre });
+      b.dataset.nota = String(j + 1);
+      b.addEventListener('click', () => toca(j + 1));
+      teclas.append(b);
+    });
+    texto.append(teclas);
+  }
+  texto.append(enFila(fila));
+  cartel.replaceChildren(texto);
+  diceTaller();
+  cabeTaller();
+  accion.focus({ preventScroll: true });
+}
+
+async function abreTaller(boton) {
+  if (boton.hasAttribute('aria-busy')) return;
+  const intento = ++peticionTaller;
+  boton.setAttribute('aria-busy', 'true');
+  try {
+    await valle.talleres.prepara();
+    if (intento === peticionTaller && ventana.open && boton.isConnected) muestraTaller(0);
+  } catch {
+    if (intento === peticionTaller) boton.textContent = 'Reintentar juguetes';
+  } finally {
+    boton.removeAttribute('aria-busy');
+  }
+}
 
 /** (573) El cofre de la ceiba: hoy se abrió una carta, o cuántas guarda. */
 function cofreDeLaPlaza() {
@@ -105,6 +183,7 @@ function enFila(/** @type {HTMLElement} */ fila) {
 }
 /** El cartel cambia si cambia lo que pasa: la hora sigue corriendo mientras se mira. */
 function cuenta() {
+  if (valle?.talleres?.actual) { diceTaller(); return; }
   if (valle && ventana.dataset.lugar === 'tres' && !valle.hermanos?.mira) marca('cumbre'); // (681) ya volvieron a su nieve, y la cámara con ellos
   const lugar = [...LUGARES, ARRIBA, ELLOS].find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
@@ -142,6 +221,12 @@ function cuenta() {
       const q = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: cartas });
       q.addEventListener('click', () => { calla(); alCofre(); });
       puertas.append(q);
+    }
+    if (!rocola.suena && valle.talleres) {
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: 'Juguetes' });
+      b.dataset.talleres = '';
+      b.addEventListener('click', () => abreTaller(b));
+      puertas.append(b);
     }
     texto.append(enFila(puertas));
   }
@@ -196,6 +281,7 @@ function cuenta() {
 }
 function ir(k, letrero = -1) {
   if (!valle) return;
+  peticionTaller++;
   rocola.cierra();
   pesca.para(true);
   paseos.para();
@@ -265,10 +351,17 @@ altavoz.addEventListener('click', async () => {
   try { await sonido.empezar(); } catch { altavoz.hidden = true; }
   if (!sonido.activo() || document.hidden || !ventana.open) calla();
 });
+document.addEventListener('libro:instrumento', (evento) => {
+  if (!ventana.open || !valle) return;
+  const { tipo, nota } = /** @type {CustomEvent} */ (evento).detail;
+  if (sonido.activo()) sonido.instrumento(tipo, nota);
+  if (tipo === 'marimba') diceTaller();
+});
 document.addEventListener('libro:gato', () => sonido.sonido('gato'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) calla(); });
 ventana.querySelector('.rv-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {
+  peticionTaller++;
   clearInterval(reloj);
   pesca.para(true);
   paseos.para();
