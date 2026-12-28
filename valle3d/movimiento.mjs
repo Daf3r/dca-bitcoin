@@ -16,6 +16,7 @@
 //      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
 globalThis.DE_CORRIDO = true; // el plan de cada cambio de escena, entero en el primer cuadro (momentos.js)
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { CARTELES, programaDe } from '../app/static/programa-plaza.js';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -44,6 +45,8 @@ await writeFile(archivo, outputFiles[0].text);
 const { vida, hay, llegan, MOMENTO_MUNDO, ratoMundo, momentos, MOMENTO, DIARIO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, tres, ratosDe, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 /** (666) Quienes solo viven en un mundo: en la app llegan después (aparte.js); aquí, desde el principio. */
+const visita = hay('plaza-viva'), mapa = ['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '');
+const datoDe = (k, dato) => CARTELES[k] && !dato.includes('/') ? (dato || '2') + '/' + mapa + (DICIEMBRE ? '/portal' : '') : dato;
 const diez = hay('los-diez');
 if (diez) llegan(diez.visten);
 const peluche = hay('peluche');
@@ -63,6 +66,7 @@ function mide(k, dato) {
   if (k === 'tablado') return mideTablado(dato);
   const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: DE_FECHA[k] ?? TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
+  if (visita) m.suma(visita);
   if (diez) m.suma(diez);
   if (peluche) m.suma(peluche, !llega);
   raiz.add(gente.grupo, m.grupo);
@@ -74,7 +78,7 @@ function mide(k, dato) {
     if (MIRA && Math.abs(t - MIRA) < 0.17 && globalThis.process.env.QUIEN === c) console.log('     ', c, t.toFixed(3), p.map((x) => x.toFixed(3)).join(' '));
   };
   if (llega) { m.pon('', true, ''); m.mueve(t0 - PASO); gente.anima(t0 - PASO, [0, 0], false, null); }
-  m.pon(k, !llega, dato, DICIEMBRE);
+  m.pon(k, !llega, datoDe(k, dato), DICIEMBRE);
   for (let n = 0; n < DURA / PASO; n++) {
     const t = t0 + n * PASO, u = n * PASO;
     m.mueve(t);
@@ -348,7 +352,7 @@ function pico(s) {
   return peor;
 }
 const nombre = (o) => { let p = o; while (p && !p.userData.nombre && p.parent?.parent) p = p.parent; return `${p?.userData.nombre ?? '?'} #${o.id}`; };
-const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, PARTE = arg.includes('--parte') ? arg.splice(arg.indexOf('--parte'), 2)[1].split('/').map(Number) : [1, 1], lista = (arg.length ? arg : [...new Set([...Object.values(MOMENTO), ...Object.keys(MOMENTO_MUNDO)])].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k))).filter((_, i) => i % PARTE[1] === PARTE[0] - 1);
+const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, PARTE = arg.includes('--parte') ? arg.splice(arg.indexOf('--parte'), 2)[1].split('/').map(Number) : [1, 1], lista = (arg.length ? arg : [...new Set([...Object.values(MOMENTO), ...Object.keys(MOMENTO_MUNDO), ...Object.keys(CARTELES)])].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k))).filter((_, i) => i % PARTE[1] === PARTE[0] - 1);
 let mal = 0;
 /** (666) Los que van por el aire: más deprisa que andando, pero parejo. */
 const AIRE = new Set(['armadura', 'hechicero', 'trepa']);
@@ -356,6 +360,7 @@ const AIRE = new Set(['armadura', 'hechicero', 'trepa']);
 function seguidos(lista, solo2 = false) {
   const gente = deTalla(vida()), k0 = lista.map((x) => x.split('=')), m = momentos(gente, false, (t) => (DE_DOCE[k0.find(([k]) => DE_DOCE[k])?.[0]] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), malos = [];
   let t = DESDE, sale = t, antes = {};
+  if (visita) m.suma(visita);
   if (diez) m.suma(diez);
   if (peluche) m.suma(peluche);
   hayCirco(false);
@@ -366,7 +371,7 @@ function seguidos(lista, solo2 = false) {
     const deUna = solo2 ? i % 2 === 0 : !i, mira = !deUna || !solo2, dura = solo2 ? (deUna ? 8 : 60) : SEGUIDOS;
     if (deUna) sale = t;
     let llego = 0; // en los pasos reales, hasta dos segundos después de que llegue el último
-    m.pon(nom, deUna, dato, DICIEMBRE);
+    m.pon(nom, deUna, datoDe(nom, dato), DICIEMBRE);
     if (deUna) antes = {};
     for (let n = 0; n < dura * 10 && (!solo2 || deUna || llego < 20); n++, t += 0.1) {
       llego = m.deCamino ? 0 : llego + 1;
@@ -391,11 +396,29 @@ const CON_ARBOL = process.env.MUNDO === 'reino';
 async function reales() {
   const { momentoEn } = await import('../app/static/fechas-3d.js'), C = calendario(), hay = new Set();
   globalThis.window = /** @type {any} */ ({ libroCielo: C });
-  const { delCalendario } = await import('../app/static/dia-3d.js');
+  const { delCalendario, galaDelDia } = await import('../app/static/dia-3d.js');
   for (const cumple of [false, true]) for (let i = 0; i < 731; i += cumple ? 7 : 1) {
     const f = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
     let a = null;
     for (let h = 4; h < 24; h += 1 / 12) { const turno = momentoEn(C, f, h, { cumple }), x = ratoMundo({ ...delCalendario(f, Math.floor(h * 2 + 1e-6) / 2), turno, navidad: C.navidad(f) }) || ({ ...DIARIO, ...MOMENTO }[turno] ?? 'nada'), b = DATO[x] ? `${x}=${DATO[x]}` : x; if (a && a !== b) hay.add(`${a} ${b}`); a = b; }
+  }
+  // (778–780) Se siguen revisando todos los enlaces antiguos, incluso si algún año
+  // los tapa una función. Sumamos los de la plaza y sus dos años de estreno.
+  const mundo = process.env.MUNDO ?? '', { conEllos } = await import('../app/static/hermanos-3d.js');
+  for (let i = 0; i < 731; i++) {
+    const f = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), gala = galaDelDia(f);
+    if (!programaDe(f, 6.5, gala, mundo)) continue;
+    const ratos = ratosDe(C, f, {}, mundo), navidad = C.navidad(f);
+    for (const [c, tope] of [[75, 83], [197, 200], [209, 212], [245, 248]]) {
+      let antes = '';
+      for (let n = c; n <= tope; n++) {
+        const hora = n / 12, turno = conEllos(momentoEn(C, f, hora), ratos, hora, mundo);
+        const base = ratoMundo({ ...delCalendario(f, hora), turno, navidad }) || (turno === 'cocina' ? turno : MOMENTO[turno] || DIARIO[turno] || 'nada');
+        const programa = programaDe(f, hora, gala, mundo), ahora = programa?.turno === base ? programa.nombre : base;
+        if (antes && antes !== ahora && (CARTELES[antes] || CARTELES[ahora])) hay.add(`${antes} ${ahora}`);
+        antes = ahora;
+      }
+    }
   }
   return [...hay].sort();
 }

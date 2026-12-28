@@ -279,7 +279,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     return {
       vuela, relevo, suya, vano, sube: sube && { pie: sube, y, largo: Math.hypot(sube[0] - e[0], sube[1] - e[1]) }, deSiempre: !e, guarda: Boolean(e) && !suyo,
       hace(t, q) {
-        const u = t - (esc.nace ?? t);
+        const u = esc.guion.alJuntarse ? Math.max(0, t - (esc.nace ?? t)) : t - (esc.nace ?? t);
         s.fiesta = e;
         if (p) s.obj.position.copy(p); else s.obj.position.set(e[0], y, e[1]);
         s.obj.rotation.set(0, e && !casa ? e[2] : s.casa.ry, 0); // (el que durmió en la hamaca se levanta)
@@ -344,7 +344,11 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     yield;
     const turnos = fino?.turnos(vieja.k, k, enNavidad) ?? {}, suyo = nueva.guion.estan;
     for (const [q, w] of Object.entries(turnos.ancho ?? {})) if (suyo[q]) { suyo[q] = [...suyo[q]]; suyo[q][4] = { ...suyo[q][4], ancho: w }; }
-    nueva.nace = foto ? 0 : suman ? vieja.nace : t;
+    // (778) Primero se reúnen. Mientras se trazan las llegadas, el destino es
+    // la postura de partida y no un punto a mitad del salto o la carrera.
+    const alJuntarse = nueva.guion.alJuntarse && !foto && !suman;
+    const tranquilo = !prisa && (alJuntarse || vieja.guion.alJuntarse);
+    nueva.nace = foto ? 0 : suman ? vieja.nace : alJuntarse ? Infinity : t;
     /** (669) Si a la misma escena llega gente nueva, los que estaban siguen con lo suyo, en el mismo segundo; solo se mueve quien cambia de sitio. */
     const sigueIgual = (q) => { const e = vieja.guion.estan[q], n = nueva.guion.estan[q]; return suman && (e && n ? [0, 1, 2].every((i) => e[i] === n[i]) : !e && !n && !nueva.guion.fuera?.includes(q)); };
     const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || (!suman && SUELTAS.test(nombreDe(o)))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean);
@@ -380,7 +384,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     for (const v of van) { v.de = v.a && sitioEn(v.s, v.a, t + 1); v.hacia = v.b && sitioEn(v.s, v.b, t + 7); }
     // Los de más cerca eligen primero; los demás se acomodan a ellos.
     const lejos = (v) => (v.de && v.hacia ? Math.hypot(v.de[0] - v.hacia[0], v.de[1] - v.hacia[1]) : 30), hechos = rondan.map((v) => ({ ...v, siempre: true, pasos: Array.from({ length: 96 }, (_, m) => pasoDe(v, t + m / 4)) }));
-    const junto = (s, p, yo) => [p[0], p[1], aire(s, yo) + (nueva.guion.estan[s.quien]?.[4]?.ancho ?? 0) + losDos(s, yo)];
+    // Al llevar los globos la mano queda justo a la altura de los oseznos.
+    const distancia = (a, b) => aire(a, b) + (tranquilo && ((a.quien === 'globero' && b.alto < 3) || (b.quien === 'globero' && a.alto < 3)) ? 0.48 : 0);
+    const junto = (s, p, yo) => [p[0], p[1], distancia(s, yo) + (nueva.guion.estan[s.quien]?.[4]?.ancho ?? 0) + losDos(s, yo)];
     /** Con quién se toparía `w` por ese camino: se mira cada cuarto de segundo. `con`, con quién más. */
     const choca = (w) => {
       // Si lo suyo se mueve y no se da con él a tiempo, lo que falte se correría en los últimos pasos: mejor salir en otro momento.
@@ -395,7 +401,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         // (669) A quien ya llegó se le sigue mirando mientras dure este camino: el pescador tarda cuarenta segundos en irse, y la fila de la posada ya iba por donde él pasaba.
         for (const h of hechos) {
           if (h.s === w.s || (suyo && (h.siempre || enLoSuyo(h, u) === suyo)) || (!h.b && u > h.T - 0.9) || (!h.a && u < h.t0 + 0.9)) continue;
-          const l = (h.pasos[m] ??= pasoDe(h, u)), falta = aire(h.s, w.s) + 0.1 + losDos(h.s, w.s) - Math.hypot(x - l[0], z - l[1]);
+          const l = (h.pasos[m] ??= pasoDe(h, u)), falta = distancia(h.s, w.s) + 0.1 + losDos(h.s, w.s) - Math.hypot(x - l[0], z - l[1]);
           topa += Math.max(0, falta);
           if (falta > peor) { peor = falta; donde = junto(h.s, l, w.s); con = h; }
         }
@@ -438,8 +444,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
           if (w.a?.sube) P.unshift(w.de, ...(w.a.vano?.via ?? []));
           if (w.b?.sube) P.push(...(w.b.vano?.via.slice().reverse() ?? []), w.hacia);
           const L = largoDe(P);
-          w.vel = tope(L / 8.5, chico ? 2.5 : 2.3, w.a?.sube || w.b?.sube ? 2.8 : 3.8) * (prisa ? 1.7 : 1);
-          w.via = paseo(P, w.vel);
+          w.vel = tranquilo ? (chico ? 1.59 : 1.94) : tope(L / 8.5, chico ? 2.5 : 2.3, w.a?.sube || w.b?.sube ? 2.8 : 3.8) * (prisa ? 1.7 : 1);
+          w.via = paseo(P, w.vel, tranquilo ? 0.82 : undefined);
           w.T = t0 + w.via.dura;
           llega = mezcla(llega, w.T, k2 > 1 ? 0.6 : 1);
         }
@@ -451,7 +457,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         if (donde && Math.hypot(donde[0] - (w.hacia ?? donde)[0], donde[1] - (w.hacia ?? donde)[1]) > 1.6 && (n < 4 || n % 4 === 0)) esquiva.push(donde);
         if (esquiva.length > 3) esquiva.shift();
       }
-      Object.assign(v, mejor, { zancada: 2 * (v.s.alto / 3.55) * Math.sqrt(mejor.vel / 2.3 || 1) });
+      Object.assign(v, mejor, { tranquilo, zancada: (v.s.alto / 3.55) * (tranquilo ? 2.24 : 2 * Math.sqrt(mejor.vel / 2.3 || 1)) });
       // Si su puesto se mueve (el cartero en su ronda), lo que falte para dar justo con él se reparte en los últimos pasos.
       if (v.via) { v.trae = v.a && velocidad(v.s, v.a, v.t0); v.sigue = v.b && velocidad(v.s, v.b, v.T); }
       if (v.via && v.b) { const [x, z] = sitioEn(v.s, v.b, v.T), [x2, z2] = v.via.donde(v.via.dura); v.resto = [x - x2, z - z2]; }
@@ -489,7 +495,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       van.forEach((v, i) => { for (const k in v) delete v[k]; Object.assign(v, limpios[i]); });
     }
     van.forEach((v, i) => Object.assign(v, mejores[i]));
-    yield* apartan([...van, ...rondan, ...quedan], ocupan); // (los que se quedan quietos también cuentan: al hacerse a un lado, se les metían encima)
+    yield* apartan([...van, ...rondan, ...quedan], ocupan, distancia); // (los que se quedan quietos también cuentan: al hacerse a un lado, se les metían encima)
     // Los que se cruzan de frente se saludan.
     for (let i = 0; i < van.length; i++) for (let j = i + 1; j < van.length; j++) {
       yield;
@@ -503,8 +509,13 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       if (!cuando || ![p, q].every((v) => v.saludos.every((x) => Math.abs(x.t - cuando) > 2.6))) continue;
       // (645) Si lleva a alguien pegado, la patita le daba en la cabeza: solo se miran.
       const pegados = (v) => [1.6, 1.2, 0.8, 0.5].some((n) => { const u = cuando - n, a = anduvo(v, u); return [...van, ...rondan, ...quedan].some((w) => { if (w === v || (!w.b && u > w.T) || (w.via && !w.a && u < w.t0)) return false; const b = anduvo(w, u); return Math.hypot(a[0] - b[0], a[1] - b[1]) < 2.8; }); });
-      p.saludos.push({ t: cuando, con: q, pegados: pegados(p) });
-      q.saludos.push({ t: cuando, con: p, pegados: pegados(q) });
+      // Se elige la mano una vez, antes del cruce. En una curva el vecino
+      // puede pasar de un lado al otro cuando la patita ya está arriba.
+      for (const [v, con] of [[p, q], [q, p]]) {
+        const [x, z, r] = pisa(v, cuando - 1.1), [a, b] = pisa(con, cuando - 1.1);
+        const lado = gira(0, Math.atan2(a - x, b - z) - r, 1) > 0 ? 1 : -1;
+        v.saludos.push({ t: cuando, con, pegados: pegados(v), lado });
+      }
     }
     // (645) Quien cambia de tarea sin moverse de su sitio espera a que se aparte el que tiene pegado: si no, al voltear le metía la cara.
     for (const v of van) if (!v.via && v.de) for (const w of van) if (w.via && w.de && v.t0 < w.t0 + 1 && Math.hypot(w.de[0] - v.de[0], w.de[1] - v.de[1]) < aire(v.s, w.s)) v.t0 = v.T = w.t0 + 1;
@@ -520,6 +531,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     if (globalThis.CHIVATO) globalThis.CHIVATO({ nuevas: salen.map((x) => [nombreDe(x.o), x.t - t, huella(x.o)]), viejas: seVan.map((x) => [nombreDe(x.o), x.t - t]), van: van.map((v) => [v.s.quien, v.de, v.hacia, +(v.t0 - t).toFixed(1), +(v.T - t).toFixed(1), v.saludos.length, (v.aparta ?? []).length, +(v.topa ?? 0).toFixed(1)]) });
     return () => {
       viaje = suViaje;
+      if (alJuntarse) nueva.nace = viaje.fin;
       brasas.splice(0, brasas.length, ...suyas);
       for (const [s, b] of papeles) s.papel = b;
       for (const [s, hace] of siguen) s.hace = hace;
@@ -566,7 +578,12 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     if (!v.via) return v.hacia ?? v.de ?? sitioEn(v.s, v.b ?? v.a, u); // (666) quien no se mueve de su sitio no trae ninguno: al mirar un segundo antes del cambio, se caía
     const l = v.via.en(tope(u - v.t0, 0, v.via.dura));
     // Quien venía andando no se frena en seco para empezar otro camino: gasta lo que traía mientras arranca; y si a donde llega ya se anda, entra al paso.
-    for (const [w, n] of [[v.trae, u - v.t0], [v.sigue, v.T - u]]) if (w && n > 0 && n < IMPULSO) { const k = n * (1 - n / IMPULSO) ** 2; l[0] += w[0] * k; l[1] += w[1] * k; l[4] = Math.max(l[4], tope((w[2] * (1 - n / IMPULSO)) / v.vel)); }
+    for (const [w, n] of [[v.trae, u - v.t0], [v.sigue, v.T - u]]) if (w && (v.tranquilo || n > 0) && n < IMPULSO) {
+      // Al cambiar de camino suelta el paso que traía sin frenarlo antes del primer apoyo.
+      const pasoDado = Math.max(0, n), queda = 1 - pasoDado / IMPULSO, k = pasoDado * queda ** 2;
+      l[0] += w[0] * k; l[1] += w[1] * k;
+      l[4] = Math.max(l[4], tope((w[2] * queda) / v.vel));
+    }
     if (v.resto) { const k = paso(Math.max(v.t0, v.T - Math.max(1.6, Math.hypot(...v.resto) / 1.4)), v.T, u); l[0] += v.resto[0] * k; l[1] += v.resto[1] * k; }
     for (const { t: c, x, z } of v.aparta ?? []) { const k = paso(c - 1.7, c - 0.1, u) * (1 - paso(c + 0.1, c + 1.7, u)) * paso(v.t0, v.t0 + 0.8, u) * (1 - paso(v.T - 0.8, v.T, u)); l[0] += x * k; l[1] += z * k; }
     // Deja hacer los desvíos en la plaza, pero no dentro de los postes de la rampa.
@@ -585,13 +602,13 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     yield;
   }
   /** Si aun así dos se topan, el que anda da un paso a un lado; si andan los dos, la mitad cada uno. */
-  function* apartan(van, ocupan) {
+  function* apartan(van, ocupan, distancia) {
     for (let vuelta = 0; vuelta < 6; vuelta++) for (let i = 0; i < van.length; i++) for (let j = 0; j < i; j++) {
       yield;
       if (!j) yield* delMueble(van[i], ocupan);
       if (i === 1) yield* delMueble(van[0], ocupan);
       const p = van[i], q = van[j], ini = Math.min(p.via ? p.t0 : 1e9, q.via ? q.t0 : 1e9), fin = Math.max(p.via ? p.T : 0, q.via ? q.T : 0);
-      const cabe = aire(p.s, q.s) + (fino ? losDos(p.s, q.s) : 0);
+      const cabe = distancia(p.s, q.s) + (fino ? losDos(p.s, q.s) : 0);
       let d0 = cabe - 0.08, c = 0, l = null;
       for (let u = ini; u < fin; u += 0.12) {
         const a = anduvo(p, u), b = anduvo(q, u), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -637,27 +654,46 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       o.rotation.set(mezcla(rx, o.rotation.x, k), gira(r, o.rotation.y, k), mezcla(rz, o.rotation.z, k));
       return entre(h1, h2, k);
     }
-    const h0 = a && t < t0 + 1.2 ? a.hace(Math.min(t, t0), s) : null, r0 = o.rotation.y, y0 = o.position.y;
+    // Al despedirse de quien lo ha parado, puede estar girando todavía.
+    // Su último medio segundo pierde velocidad hasta detenerse en t0.
+    const hasta = v.tranquilo && !v.trae && Math.abs(t - t0) < 0.25 ? t0 - (t0 + 0.25 - t) ** 2 : Math.min(t, t0);
+    const h0 = a && t < t0 + 1.2 ? a.hace(hasta, s) : null, r0 = o.rotation.y, y0 = o.position.y;
     // (645) Quien está recostado (el farolero en su llanta) se endereza para salir y se va echando al llegar.
+    // Queda tiempo para posar las patas del salto en curso, no para empezar otro.
+    if (v.tranquilo && h0?.brinca && t > t0 - 1.04) h0.brinca = 0;
     const kA = h0 ? 1 - paso(t0 - 0.4, t0 + 0.5, t) : 0, echa = [o.rotation.x * kA, o.rotation.z * kA];
     // Antes de echar a andar mira hacia donde va y se encoge un poco; quien ya venía andando, no.
     const sale = a && !v.trae && t < t0 + 0.4 ? antesDeIr(pisa(v, t0 + 0.3)[2] - r0, t0 - t) : null;
     if (a && t < t0 - 0.4) return sale ? { ...h0, gira: (h0.gira ?? 0) + sale.gira, prepara: sale.prepara } : h0;
     const [x, z, angulo, d, brio] = pisa(v, t), vano = a?.vano ?? b?.vano, resto = a?.vano ? d : via.largo - d;
     const rumbo = vano?.mira != null ? gira(vano.mira, angulo, paso(3.55, 5.65, resto)) : angulo;
-    const dx = 0.4 * Math.sin(rumbo), dz = 0.4 * Math.cos(rumbo), piso = (suelo(x - dx, z - dz) + suelo(x, z) + suelo(x + dx, z + dz)) / 3, y = porEscalera(v, d, piso), gA = a ? paso(t0 - 0.25, t0 + 0.6, t) : 1, gB = b ? paso(T - 0.5, T + 0.4, t) : 0;
+    const dx = 0.4 * Math.sin(rumbo), dz = 0.4 * Math.cos(rumbo), piso = (suelo(x - dx, z - dz) + suelo(x, z) + suelo(x + dx, z + dz)) / 3, y = porEscalera(v, d, piso);
+    const gA = !a ? 1 : v.tranquilo ? paso(t0 - 0.375, t0 + 0.865, t) : paso(t0 - 0.25, t0 + 0.6, t), gB = !b ? 0 : v.tranquilo ? paso(T - 0.6, T + 0.565, t) : paso(T - 0.5, T + 0.4, t);
     // De camino lleva en la mano lo que va a usar.
     if (v.postura === undefined && ((v.lleva.length && b) || (a?.suya && !b))) v.postura = postura(v);
     const cargan = v.postura ?? null, giro = (gA < 1 ? Math.sin(Math.PI * gA) : 0) + (gB > 0 && gB < 1 ? Math.sin(Math.PI * gB) : 0);
-    let h = { anda: Math.max(brio, 0.4 * giro), zanco: metros(v, t) / v.zancada + 0.5 * gA + 0.5 * gB, toca: h0?.toca, propio: true, ...(cargan && { manos: cargan }) };
-    for (const { t: c, con, pegados } of v.saludos) {
+    const fuerza = paso(0, 1, brio);
+    let h = { anda: v.tranquilo ? fuerza + (1 - fuerza) * 0.4 * giro : Math.max(brio, 0.4 * giro), zanco: metros(v, t) / v.zancada + (v.tranquilo && v.trae ? 0 : 0.5 * gA) + (v.tranquilo && v.sigue ? 0 : 0.5 * gB), toca: h0?.toca, propio: true, ...(cargan && { manos: cargan }) };
+    for (const { t: c, con, pegados, lado } of v.saludos) {
       // (645) Levanta la patita cuando lo ve venir y ya la bajó al cruzarse: si no, se la pasaba por la cara.
-      const k = paso(c - 1.7, c - 1.1, t) * (1 - paso(c + 0.15, c + 0.75, t)), alza = paso(c - 1.9, c - 1.4, t) * (1 - paso(c - 0.8, c - 0.3, t));
+      const k = paso(c - 1.7, c - 1.1, t) * (1 - paso(c + 0.15, c + 0.75, t)), alza = paso(c - 1.9, c - 1.24, t) * (1 - paso(c - 0.96, c - 0.29, t));
       if (k <= 0 && alza <= 0) continue;
-      const [x2, z2] = pisa(con, t), l = gira(0, Math.atan2(x2 - x, z2 - z) - rumbo, 1), lado = l > 0 ? 1 : -1, libre = [lado, -lado].find((n) => !cargan?.[n > 0 ? 1 : 0]);
+      const [x2, z2] = pisa(con, t), l = gira(0, Math.atan2(x2 - x, z2 - z) - rumbo, 1), libre = [lado, -lado].find((n) => !cargan?.[n > 0 ? 1 : 0]);
       h = { ...h, gira: tope(l, -0.85, 0.85) * k, ...(libre && !pegados && s.quien !== 'musico' && { saluda: 0.92 * alza, brazo: libre }) };
     }
-    if (h0) h = entre(h0, h, paso(t0 - 0.4, t0 + 0.3, t));
+    if (v.pie !== undefined && !h0) h.zanco += v.pie;
+    if (h0) {
+      const pie = h.zanco;
+      h = entre(h0, h, paso(t0 - 0.4, t0 + 0.3, t));
+      if (v.tranquilo && v.trae) {
+        // Al coger el camino, sigue con la pata que traía y cambia la longitud
+        // del paso a lo largo de la primera vuelta, cuando ya ha doblado.
+        if (t >= t0) v.pie ??= h0.zanco ?? 0;
+        const largo = v.zancada / (2.1 * (s.crecio || 1));
+        h.zanco = t < t0 ? h0.zanco ?? 0 : v.pie + pie * mezcla(largo, 1, paso(t0, t0 + 1.16, t));
+      }
+    }
+    if (v.tranquilo) h.cambia = true;
     if (sale) h = { ...h, gira: (h.gira ?? 0) + sale.gira, prepara: sale.prepara };
     let rf = rumbo, yb = v.hacia?.[2] ?? y, xf = x, zf = z;
     if (b && t > T - 0.6) {
@@ -786,7 +822,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       if (piensa) sigue(t); // antes que nadie: para mirar dónde estará cada quien, los mueve
       // Un rato que ya iba en marcha cuando se abrió la app no empieza de cero (verano.js: los clavados).
       if (ahora) ahora.nace ??= (foto ? 0 : t) - (ahora.guion.corre ?? 0);
-      ahora?.guion.mueve?.(t - ahora.nace, t);
+      ahora?.guion.mueve?.(ahora.guion.alJuntarse ? Math.max(0, t - ahora.nace) : t - ahora.nace, t);
       if (viaje) pasea(t);
       ahora?.guion.ve?.(t - ahora.nace, viaje); // (666) quién de dos se ve, cuando uno releva al otro
       tren?.[0].visible && tren[1](t);
@@ -794,7 +830,11 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     /** Las chispas salen de la punta de cada varita: va después de mover a los osos. */
     remata(t) {
       asienta?.(de, PISO);
-      ahora?.guion.remata?.(t - (ahora.nace ?? t), t);
+      if (ahora?.guion.alJuntarse) {
+        // El último medio segundo enlaza la marcha con la posición de las manos.
+        const alLlegar = viaje ? paso(viaje.fin - 0.56, viaje.fin, t) : 1, alSalir = piensa ? 1 - paso(piensa.sale - 0.56, piensa.sale, t) : 1;
+        ahora.guion.remata?.(Math.max(0, t - (ahora.nace ?? t)), t, Math.min(alLlegar, alSalir));
+      } else ahora?.guion.remata?.(t - (ahora.nace ?? t), t);
       viaje?.vieja.guion.guarda?.(t - viaje.vieja.nace, t); // (732) lo que se acaba, mientras se guarda
       chis.visible = brasas.length > 0 && !viaje;
       if (chis.visible) chis.userData.sigue(brasas);

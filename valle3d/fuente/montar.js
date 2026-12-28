@@ -421,11 +421,30 @@ export async function montar(lienzo, op) {
   const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA, cosecha: MIRADOR_HUERTO, siembra: MIRADOR_HUERTO, carpa: MIRADOR_CIRCO, ensayo: MIRADOR_CIRCO, funcion: MIRADOR_CIRCO, anden: MIRADOR_ANDEN, barquitos: MIRADOR_BARQUITOS, concurso: MIRADOR_CONCURSO, palmas: MIRADOR_PALMAS, cuentos: MIRADOR_CUENTOS, cine: MIRADOR_CINE,
     mide: () => ({ p: [14.7, 12.1, 100], o: [14.3, 8.6, 77], fov: 24, alto: 10.6 }), pinta: () => ({ p: [22.6, 11.8, 93.5], o: [23.1, 8.4, 71], fov: 23 }),
     pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-36.1, 6.4, 122], o: [-36.3, 2.7, 101], fov: 28 }), capsula: () => (as < 1 ? { p: [-37.2, 9.4, 134], o: [-37, 2.3, 99.5], fov: 16.4 } : { p: [-37.4, 6, 117.5], o: [-37.2, 2.5, 99], fov: 33 }) };
-  const loSuyo = (d) => (d.meta ? 'meta' : (diez && ratoMundo(d)) || (pel && d.turno === 'cocina' && 'cocina') || (MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || ''));
+  const habitual = (d) => (d.meta ? 'meta' : (diez && ratoMundo(d)) || (pel && d.turno === 'cocina' && 'cocina') || (MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || ''));
+  // (778) El cartel puede anunciar el espectáculo antes de bajar el archivo.
+  // En la plaza real se conserva lo habitual hasta que los actores estén listos.
+  let funcion = hay('plaza-viva'), preparando = false;
+  const loSuyo = (d) => {
+    const k = habitual(d);
+    return d.plazaViva?.turno === k && (funcion || d !== dia) ? d.plazaViva.nombre : k;
+  };
+  const alTeatro = () => {
+    if (destruido || preparando || funcion || !dia.plazaViva) return;
+    preparando = true;
+    trae('plaza-viva').then((m) => {
+      if (destruido) return;
+      const antes = momentoDe(dia);
+      funcion = m;
+      mom?.suma(m, alInstante());
+      ponDia({}, antes);
+      op.alRepartir?.('plaza-viva');
+    }).catch(() => { preparando = false; });
+  };
   /** Mientras suena la rockola se baila, si lo que toca cede el paso. */
   const momentoDe = (d) => { const m = loSuyo(d); return roc.id && d === dia && !rockolaCalla({ momento: m, h: 12, lluvia: d.tiempo?.lluvia }) ? 'rockola' : m; };
   /** De qué sitio se va y a cuál: la canción de la rockola también cuenta. */
-  const mirador1 = (m) => (m === 'rockola' ? miraRockola(roc.id, as < 1) : AFUERA[m]), afuera = (m) => { const v = mirador1(m); return typeof v === 'function' ? v() : v; };
+  const mirador1 = (m) => (m === 'rockola' ? miraRockola(roc.id, as < 1) : funcion?.mirador(m) ?? AFUERA[m]), afuera = (m) => { const v = mirador1(m); return typeof v === 'function' ? v() : v; };
   // (665) Quienes solo viven en un mundo se bajan con el valle ya pintado y asentado (aparte.js): mientras llegan manda lo de siempre, y entran caminando, como en cualquier cambio de turno.
   let diez = hay('los-diez'), vienen = false, ofi = null;
   /** (666) Los que trabajan fuera de la plaza: el tren, el taller y la palma. */
@@ -465,6 +484,7 @@ export async function montar(lienzo, op) {
       conCena(!alInstante()); // con el movimiento reducido no hay cuadros en los que llegar
       if (dia.hermanos) juntos();
       ponDia({}, antes);
+      op.alRepartir?.('peluche');
     }).catch(() => { viene = false; });
   };
   const losTrae = () => {
@@ -479,6 +499,7 @@ export async function montar(lienzo, op) {
       mom?.suma(m, reposo.matches);
       empleos();
       ponDia({}, antes);
+      op.alRepartir?.('los-diez');
     }).catch(() => { vienen = false; }); // no llegó: se intenta otra vez cuando cambie la hora
   };
   // (668) Y la calle de quienes llegan, si en este mundo las casas y las obras son otras: se arma con ellas en cuanto están, entre una obra que sube y la siguiente (`cuadro`).
@@ -509,9 +530,11 @@ export async function montar(lienzo, op) {
     if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
     const momento = momentoDe(dia);
     cofre.pon(dia.capsula, momento === 'capsula');
+    alTeatro();
     peluche(); // antes que la plaza: así ya se sabe si el cachorrito anda con ellos
     if ((momento || dia.navidad || (pel && juegan())) && !mom) {
       mom = momentos(osos, FOTO, lasDoce, () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, s: segundo(), carta: her.carta, ratos: her.ratos, turno: dia.turno, juega: juegan(), amigos: Object.values(her.visitas.compania?.sitios ?? {}).flatMap(({ p }) => (p[1] < 3 ? [[p[0], p[2], 0.7]] : [])) }));
+      if (funcion) mom.suma(funcion);
       if (diez) mom.suma(diez);
       if (pel) mom.suma(pel, alInstante());
       sinEspejo(mom.grupo);
@@ -521,7 +544,10 @@ export async function montar(lienzo, op) {
     }
     enPlaya.pon(momento === 'playa');
     if (mom) {
-      mom.pon(momento, d.apie ? false : d.deUna || alInstante(), dia.meta || (/^(retrato|concurso)$/.test(momento) ? String(dia.anio ?? '') : momento === 'rockola' ? roc.id : momento === 'cumple' ? dia.sopla ?? '' : momento === 'obra' ? String(dia.obra ?? 0) : momento === 'cuentos' ? String(dia.cuento ?? 0) : momento === 'apagon' ? (dia.trasCuento ? 'cuento' : '') : momento === 'cine' ? dia.peli ?? '' : /^(cosecha|reparte)$/.test(momento) ? String(dia.huerto?.mes ?? 2) : momento === 'cocina' ? `${dia.cocina ?? ''}${dia.visita ? ' visita' : ''}${dia.navidad ? ' diciembre' : ''}` : dia.visita && /^(clases|pupusas|fresca)$/.test(momento) ? 'visita' : ''), dia.navidad, juegan()); // `apie`: también en una foto (los videos)
+      // Si se salta del alba al pase de la tarde en noviembre cambia el intérprete aunque sea la misma obra.
+      const cartel = dia.plazaViva?.nombre === momento ? dia.plazaViva : null;
+      const pase = cartel ? cartel.dato + '/' + cartel.mapa + (momento === 'retablo11' && dia.hora >= 17.5 ? '/tallador' : '') + (dia.navidad ? '/portal' : '') : '';
+      mom.pon(momento, d.apie ? false : d.deUna || alInstante(), dia.meta || pase || (/^(retrato|concurso)$/.test(momento) ? String(dia.anio ?? '') : momento === 'rockola' ? roc.id : momento === 'cumple' ? dia.sopla ?? '' : momento === 'obra' ? String(dia.obra ?? 0) : momento === 'cuentos' ? String(dia.cuento ?? 0) : momento === 'apagon' ? (dia.trasCuento ? 'cuento' : '') : momento === 'cine' ? dia.peli ?? '' : /^(cosecha|reparte)$/.test(momento) ? String(dia.huerto?.mes ?? 2) : momento === 'cocina' ? `${dia.cocina ?? ''}${dia.visita ? ' visita' : ''}${dia.navidad ? ' diciembre' : ''}` : dia.visita && /^(clases|pupusas|fresca)$/.test(momento) ? 'visita' : ''), dia.navidad, juegan()); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
       if (AHORRA) sinEspejo(osos.grupo, mom.grupo); // quien llega o se viste para este rato, tampoco en el agua
     }

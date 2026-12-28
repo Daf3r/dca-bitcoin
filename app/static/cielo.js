@@ -1587,6 +1587,11 @@
     // El reparto de pan cambia a las 4:30 y 7:30, incluso dentro del mismo turno del pueblo.
     const mediaHora = String(Math.floor(h * 2));
     if (raiz.dataset.mediaHora !== mediaHora) raiz.dataset.mediaHora = mediaHora;
+    // (778) Dentro de un turno puede haber visita. Fuera de esas franjas
+    // no se despierta a los observadores cada vez que pasa un minuto.
+    const minPlaza = Math.floor(h * 60 + 0.021);
+    const ratoPlaza = String(minPlaza >= 380 && minPlaza < 415 ? Math.floor(minPlaza / 10) : [99, 105, 123].includes(Math.floor(minPlaza / 10)) ? 1 : 0);
+    if (raiz.dataset.ratoPlaza !== ratoPlaza) raiz.dataset.ratoPlaza = ratoPlaza;
     // Fiestas, época del año y cohetes de fin de año: el CSS muestra lo que toque (la escena dibuja todo y se queda oculto).
     const d = dia(), fi = fiesta(d);
     const aire = tiempo(d, h);

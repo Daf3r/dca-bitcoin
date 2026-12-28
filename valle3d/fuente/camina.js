@@ -198,7 +198,7 @@ const trocitos = (P) => P.flatMap((p, i) => { const q = P[i - 1], n = q ? Math.c
  * Un paseo por esos puntos, a `vel`: `dura` lo que dura y `en(u)` da, a los `u` segundos, [x, z, hacia dónde mira, cuánto lleva andado, a qué
  * paso va de 0 a 1]. Arranca y se para despacio, y dobla las esquinas en curva.
  */
-export function paseo(P, vel) {
+export function paseo(P, vel, mira = 0.45) {
   for (let v = 0; v < 3; v++) P = P.flatMap((p, i) => { if (!i) return [p]; const q = P[i - 1], fin = i === P.length - 1, n = [mezcla(q[0], p[0], i === 1 ? 0.5 : 0.25), mezcla(q[1], p[1], i === 1 ? 0.5 : 0.25)], m = [mezcla(q[0], p[0], 0.75), mezcla(q[1], p[1], 0.75)]; return fin ? [n, p] : [n, m]; });
   const moja = P.some(([x, z]) => enAgua(x, z)), L = [0];
   if (moja) P = trocitos(P);
@@ -220,7 +220,7 @@ export function paseo(P, vel) {
     /** Solo el sitio, sin el rumbo: para mirar si se topa con alguien. */
     donde: (u) => punto(lleva(tope(u, 0, dura))),
     en(u) {
-      const w = tope(u, 0, dura), d = lleva(w), [x, z] = punto(d), a = punto(d - 0.45), b = punto(d + 0.45);
+      const w = tope(u, 0, dura), d = lleva(w), [x, z] = punto(d), a = punto(d - mira), b = punto(d + mira);
       return [x, z, Math.atan2(b[0] - a[0], b[1] - a[1]), d, tope(min(w, dura - w) / ta)];
     },
   };

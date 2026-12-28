@@ -6,13 +6,14 @@ import { acampada, frente, invierno, laLuz, luces, momentoEn, tardeLibre, tiempo
 import { dondeEstaElGato } from './gato.js';
 import { globoDelDia } from './globo.js';
 import { cocinaDesde, conEllos, gatoCon, ratosDe } from './hermanos-3d.js';
+import { CARTELES, programaDe } from './programa-plaza.js';
 import { cuentoDe, TITULOS } from './noches-de-cuento.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
 
 /** Lo que `cielo.js` y la fiesta de una meta dejan en `<html>`: si cambia algo de esto, el valle también. */
-export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-media-hora', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
+export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-media-hora', 'data-rato-plaza', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
 
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
  * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: () => string[], cumbres?: () => string[], familia?: any[], sopla?: string }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
@@ -80,11 +81,24 @@ export function galaDelDia(f) {
   return md === '11-01' || md === '11-02' ? 'difuntos' : '';
 }
 /** (665) Lo que decide qué toca en la plaza además del turno: hay mapas con ratos suyos (valle3d/fuente/guiones-mundo.js). @param {string} f @param {number} h */
-export const delCalendario = (f, h) => ({ hoy: f, hora: h, escuela: window.libroCielo.escuela(f), gala: galaDelDia(f) });
-/** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
+export const delCalendario = (f, h) => {
+  const gala = galaDelDia(f);
+  return { hoy: f, hora: h, escuela: window.libroCielo.escuela(f), gala, plazaViva: programaDe(f, h, gala, MUNDO) };
+};
 const MUNDO = globalThis.document?.documentElement?.dataset.mundo ?? '';
 /** (670, 684) Los tres hermanos andan por todos los mapas. Con `?hermanos=0` se quedan en la cumbre, para comparar. */
 const ANDAN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hermanos') !== '0';
+/** (778) En el viaje se consulta el día entero. Resolver una vez los paseos de los hermanos
+ * evita tanto anunciar una obra encima de la cocina de Puppy como calcular la cena 228 veces.
+ * @param {string} f */
+export function turnosParaViaje(f) {
+  const C = window.libroCielo, ellos = ANDAN ? ratosDe(C, f, {}, MUNDO) : null;
+  return (/** @type {number} */ h) => {
+    const base = momentoEn(C, f, h);
+    return ellos ? conEllos(base, ellos, h, MUNDO) : base;
+  };
+}
+/** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
@@ -194,6 +208,7 @@ export function cartelDeEscuela() {
 /** Qué se ve en la plaza: el título y una línea por cada momento (`valle3d/fuente/momentos.js` y `guiones.js`). La prueba comprueba que no falta
  * ninguno. Lo del precio cuenta solo lo que hacen, nunca por qué. @type {Record<string, [string, string]>} */
 export const MOMENTOS = {
+  ...CARTELES,
   '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   arribaCartas: ['El cartero subió al castillo', 'Hoy le ayudan los tres de la cumbre, y uno quiere que lo carguen a él.'],
