@@ -54,7 +54,7 @@ export function refugios() {
   const malla = new T.Mesh(m.geometria(), mate({}, MECE)), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   malla.castShadow = malla.receiveShadow = true;
   malla.layers.set(1); // lo pequeño no se repite en el espejo del agua; la capa y el rey, sí
-  return { malla, vidrio, halos: ha, banderas: banderas(b, { hasta: [36, 60] }) };
+  return { malla, vidrio, halos: ha, banderas: banderas(b, { hasta: [36, 60], baja: 3 }) };
 }
 /** Lo que se enciende con «Tú» y lo que alumbra solo: la capa, el rey, los aros, la ciudad, el hilo y el borde del mundo. */
 export function caminoEncendido() {
