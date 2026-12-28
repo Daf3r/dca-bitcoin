@@ -81,6 +81,8 @@ export const TURNOS = {
   'malabares>libros-dic': { salen: { cantero: 4, juglar: 1, osezna: 2.5 }, ancho: { vidriera: 0.2 } },
   'malabares>villancico-dic': { salen: { juglar: 3, osezna: 3, osezno: 3, vidriera: 1 } },
   'mangos>guardia': { salen: { musico: 3 } },
+  // (772) La maestra termina de acercarse a los tomates. El músico sale por detrás antes de que entren la colmenera y el cantero.
+  'mercado>feria': { salen: { maestra: 1, colmenera: 10, cantero: 16 } },
   'meta>domingoreal': { salen: { juglar: 2 } },
   'meta>malabares': { salen: { cantero: 2, vidriera: 2 } },
   'meta>malabares-dic': { ancho: { osezno: 0.6 } },
@@ -89,6 +91,8 @@ export const TURNOS = {
   'meta>velada': { ancho: { pescalibros: 0.6 } },
   'meta>vidrio': { salen: { juglar: 1.5 } },
   'meta>vuelo': { ancho: { maestra: 0.6 } },
+  // El cantero ya ha dado la vuelta y la aguadora ha llegado cuando pasa la vidriera con su muestra.
+  'misa>misareal-dic': { salen: { vidriera: 10 }, ancho: { cantero: 0.6, vidriera: 0.4 } },
   'misareal>docereal-dic': { salen: { cantero: 1.5 }, ancho: { osezno: 0.3 } },
   'musicos>velada': { salen: { panadera: 1, vidriera: 1.5 } },
   'pinta>guardia-dic': { salen: { musico: 4 } },

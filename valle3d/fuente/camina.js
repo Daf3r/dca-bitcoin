@@ -202,7 +202,14 @@ export function paseo(P, vel) {
   const moja = P.some(([x, z]) => enAgua(x, z)), L = [0];
   if (moja) P = trocitos(P);
   for (let i = 1; i < P.length; i++) L.push(L[i - 1] + (moja ? pesa(P[i - 1], P[i]) : hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])));
-  const largo = L[L.length - 1], AC = 0.7, corto = largo < vel * AC, v = corto ? sqrt((largo * vel) / AC) : vel, ta = corto ? largo / v : AC, dura = largo / v + ta;
+  const largo = L[L.length - 1], AC = 0.7;
+  // (772) Al afinar la llegada a un puesto móvil, puede que pase justo por donde uno está (la maestra en la feria).
+  // Espera un arranque, sin dar pasos. La vuelta siguiente vuelve a mirar dónde estará entonces. También vale un punto solo.
+  if (largo === 0) {
+    const punto = () => [P[0][0], P[0][1]];
+    return { largo, dura: AC, punto, donde: punto, en: () => [...punto(), 0, 0, 0] };
+  }
+  const corto = largo < vel * AC, v = corto ? sqrt((largo * vel) / AC) : vel, ta = corto ? largo / v : AC, dura = largo / v + ta;
   const lleva = (w) => (w < ta ? (v * w * w) / (2 * ta) : w > dura - ta ? largo - (v * (dura - w) ** 2) / (2 * ta) : v * (w - ta / 2));
   const punto = (d) => { let i = 1; const e = tope(d, 0, largo); while (i < L.length - 1 && L[i] < e) i++; const k = (e - L[i - 1]) / (L[i] - L[i - 1] || 1); return [mezcla(P[i - 1][0], P[i][0], k), mezcla(P[i - 1][1], P[i][1], k)]; };
   return {
