@@ -51,7 +51,7 @@ DISCO_MIN_BYTES = 1024**3  # menos de 1 GiB libre
 DISCO_MIN_PCT = 10.0       # o menos del 10 % libre
 LIMPIEZA_TX_CERRADOS_DIAS = 30
 LIMPIEZA_TX_CACHE_DIAS = 30        # solo la caché de TXID que ya no están en ningún movimiento
-LIMPIEZA_PENDIENTES_DIAS = 7       # un aviso nocturno que lleva una semana sin salir ya no tiene sentido
+LIMPIEZA_PENDIENTES_DIAS = push.PENDIENTES_DIAS
 LIMPIEZA_CODIGOS_TV_DIAS = 30      # los códigos para conectar una tele (viven 5 minutos)
 LIMPIEZA_DISPOSITIVO_DIAS = 90     # sin ningún envío exitoso en tanto tiempo Y con fallos: dejó de responder
 LIMPIEZA_DISPOSITIVO_FALLOS = 3
@@ -89,26 +89,44 @@ def _recordatorio(conn: sqlite3.Connection) -> bool:
 
 
 def _txid(conn: sqlite3.Connection) -> int:
+    """Una tanda corta, incluso si fallan todas las consultas. Ninguna petición de red retiene la escritura."""
     ahora = int(time.time())
-    conn.execute("DELETE FROM tx_vigilados WHERE cerrado = 0 AND creado < ?", (ahora - VIGILAR_DIAS * 86400,))
+    with conn:
+        conn.execute("DELETE FROM tx_vigilados WHERE cerrado = 0 AND creado < ?", (ahora - VIGILAR_DIAS * 86400,))
+        filas = conn.execute("SELECT txid, creado FROM tx_vigilados WHERE cerrado = 0 ORDER BY ultimo_turno, creado, txid LIMIT ?",
+                             (MAX_TX_POR_PASADA,)).fetchall()
+        if not filas:
+            return 0
+        # NULL va primero. El turno, en vez de la hora, distingue también
+        # pasadas dentro del mismo segundo, aciertos de caché y reintentos.
+        turno = conn.execute("SELECT COALESCE(MAX(ultimo_turno), 0) + 1 FROM tx_vigilados").fetchone()[0]
+        conn.executemany("UPDATE tx_vigilados SET ultimo_turno = ? WHERE txid = ?", [(turno, f["txid"]) for f in filas])
     avisos = 0
-    filas = conn.execute("SELECT txid, visto_pendiente FROM tx_vigilados WHERE cerrado = 0 ORDER BY creado LIMIT ?",
-                         (MAX_TX_POR_PASADA,)).fetchall()
     for f in filas:
         try:
             estado = server.verificar_tx(conn, f["txid"])["estado"]
-        except Exception:  # noqa: BLE001 — el nodo sin respuesta (o sin `MEMPOOL_URL`: no se le pregunta a nadie): se reintenta en la siguiente pasada
+        except Exception:  # noqa: BLE001 — el nodo sin respuesta: se reintenta cuando vuelva a tocar
             continue
-        if estado == "pendiente":
-            conn.execute("UPDATE tx_vigilados SET visto_pendiente = 1 WHERE txid = ?", (f["txid"],))
-        elif estado == "confirmada":
+        if estado not in ("pendiente", "confirmada"):
+            continue
+        # Entre la pregunta y la respuesta otra pasada pudo cerrar la fila,
+        # volver a consultarla o retirarla por antigüedad. Solo se aplica la
+        # respuesta de la consulta que sigue vigente y solo una vez.
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            actual = conn.execute("SELECT visto_pendiente FROM tx_vigilados WHERE txid = ? AND creado = ? AND ultimo_turno = ? AND cerrado = 0",
+                                  (f["txid"], f["creado"], turno)).fetchone()
+            if not actual:
+                continue
+            if estado == "pendiente":
+                if not actual["visto_pendiente"]:
+                    conn.execute("UPDATE tx_vigilados SET visto_pendiente = 1 WHERE txid = ?", (f["txid"],))
+                continue
             conn.execute("UPDATE tx_vigilados SET cerrado = 1 WHERE txid = ?", (f["txid"],))
-            conn.commit()
-            if f["visto_pendiente"]:  # si ya estaba confirmada al anotarla, no hay nada que avisar
-                push.notificar(conn, "txid", "Libro DCA", f"Tu transacción {f['txid'][:6]}…{f['txid'][-4:]} ya está confirmada en la red.",
-                               f"tx-{f['txid'][:12]}")
-                avisos += 1
-    conn.commit()
+        if actual["visto_pendiente"]:
+            push.notificar(conn, "txid", "Libro DCA", f"Tu transacción {f['txid'][:6]}…{f['txid'][-4:]} ya está confirmada en la red.",
+                           f"tx-{f['txid'][:12]}")
+            avisos += 1
     return avisos
 
 
@@ -336,7 +354,8 @@ def una_pasada() -> dict[str, Any]:
     try:
         server._meta_poner(conn, "avisos_latido", str(int(time.time())))  # «sigo vivo»: lo lee el chequeo de salud
         conn.commit()
-        return {"pendientes": push.vaciar_pendientes(conn), "recordatorio": _recordatorio(conn), "txid": _txid(conn), "caida": _caida(conn),
+        enviados, descartados = push.entregar_pendientes(conn)
+        return {"pendientes": enviados, "descartados": descartados, "recordatorio": _recordatorio(conn), "txid": _txid(conn), "caida": _caida(conn),
                 "wallet": _wallet(conn), "diario": _diario(conn), "resguardo": _resguardo(conn), "respaldo": _respaldo_viejo(conn), "integridad": _integridad(conn), "disco": _disco(conn), "cuentas": _cuentas(conn), "limpieza": _limpieza(conn)}
     finally:
         conn.close()

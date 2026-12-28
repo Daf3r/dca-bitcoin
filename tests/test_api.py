@@ -887,7 +887,8 @@ with sqlite3.connect(":memory:") as copia, server.connect() as original:
     copia.execute("DROP TABLE consultas_envio")
     copia.execute("DELETE FROM esquema WHERE version >= 25")
     copia.commit()
-    check(server.migrar(copia) == [25, 26, 27, 28, 29, 30, 31], "desde la versión 24 migran también las referencias de los CSV")
+    check(server.migrar(copia) == [25, 26, 27, 28, 29, 30, 31, 32], "desde la versión 24 migran también las referencias y turnos")
+    check("ultimo_turno" in server._columnas(copia, "tx_vigilados"), "la migración 32 permite rotar las consultas")
     for tabla in ("wallets", "compras", "traslados"):
         check("referencia" in server._columnas(copia, tabla) and not copia.execute(f"SELECT id FROM {tabla} WHERE referencia IS NULL").fetchall(),
               f"la migración 31 asigna identidad a todas las filas de {tabla}")
@@ -1739,7 +1740,7 @@ enviados.clear()
 check(push.vaciar_pendientes(cxh) == 0 and not enviados and cxh.execute("SELECT COUNT(*) FROM avisos_pendientes").fetchone()[0] == 0, "los avisos de un dispositivo dado de baja se descartan")
 luz.post("/api/push/suscribir", json=_sus(EP_LUZ))
 # Los avisos guardados de antes de los horarios propios (sin dispositivo) salen con el horario de siempre
-cxh.execute("INSERT INTO avisos_pendientes (categoria, titulo, cuerpo, etiqueta, creado) VALUES ('movimiento', 'Libro DCA', 'de antes', 'viejo', 1)")
+cxh.execute("INSERT INTO avisos_pendientes (categoria, titulo, cuerpo, etiqueta, creado) VALUES ('movimiento', 'Libro DCA', 'de antes', 'viejo', ?)", (int(_tt.time()),))
 cxh.commit()
 enviados.clear()
 push.ahora = lambda: _dtm(2026, 11, 13, 7, 30, tzinfo=ritmo.ZONA)

@@ -555,6 +555,11 @@ def _marcar_comision(conn: sqlite3.Connection, cid: int, tid: int) -> None:
     conn.execute("UPDATE compras SET comision_de = (SELECT referencia FROM traslados WHERE id = ?) WHERE id = ?", (tid, cid))
 
 
+def _m_turnos_tx(conn: sqlite3.Connection) -> None:
+    if "ultimo_turno" not in _columnas(conn, "tx_vigilados"):
+        conn.execute("ALTER TABLE tx_vigilados ADD COLUMN ultimo_turno INTEGER")
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -587,6 +592,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (29, "revisiones y origen único de cada reposición", _m_revisiones),
     (30, "nombre normalizado de la wallet", _m_nombres_wallet),
     (31, "referencias de movimientos y wallets para la copia CSV", _m_referencias_csv),
+    (32, "turnos de revisión de transacciones", _m_turnos_tx),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -4451,7 +4457,11 @@ def verificar_tx(conn: sqlite3.Connection, txid: str) -> dict[str, Any]:
             hora = st.get("block_time") if isinstance(st.get("block_time"), int) else None
         else:
             estado, bloque, hora = "pendiente", None, None
-    conn.execute("INSERT OR REPLACE INTO tx_cache (txid, estado, bloque, fee, hora, ts) VALUES (?, ?, ?, ?, ?, ?)",
+    # Una consulta más lenta no debe sustituir una confirmación recibida
+    # desde otra petición mientras el nodo respondía.
+    conn.execute("INSERT INTO tx_cache (txid, estado, bloque, fee, hora, ts) VALUES (?, ?, ?, ?, ?, ?) "
+                 "ON CONFLICT(txid) DO UPDATE SET estado=excluded.estado, bloque=excluded.bloque, fee=excluded.fee, hora=excluded.hora, ts=excluded.ts "
+                 "WHERE tx_cache.estado <> 'confirmada' AND (excluded.estado = 'confirmada' OR excluded.ts >= tx_cache.ts)",
                  (txid, estado, bloque, fee, hora, ahora))
     conn.commit()
     return _tx_dict(txid, conn.execute("SELECT estado, bloque, fee, hora, ts FROM tx_cache WHERE txid = ?", (txid,)).fetchone())

@@ -534,15 +534,30 @@ def notificar(conn: sqlite3.Connection, categoria: str, titulo: str, cuerpo: str
         return 0
 
 
+PENDIENTES_DIAS = 7
+
+
 def vaciar_pendientes(conn: sqlite3.Connection) -> int:
+    """Número de avisos enviados, como en las versiones anteriores."""
+    return entregar_pendientes(conn)[0]
+
+
+def entregar_pendientes(conn: sqlite3.Connection) -> tuple[int, int]:
     """
     Manda lo guardado a cada dispositivo cuando ya está dentro de su horario. Varios avisos de una categoría para un mismo dispositivo
     salen como uno solo. Los de antes de los horarios propios (sin dispositivo) salen con el horario de siempre.
     """
     conn.row_factory = sqlite3.Row
-    filas = conn.execute("SELECT id, categoria, titulo, cuerpo, etiqueta, sus_id FROM avisos_pendientes ORDER BY id").fetchall()
+    # Tras una pausa larga la primera entrega puede preceder a la limpieza
+    # diaria. Descartar los vencidos antes de agrupar y liberar la escritura
+    # antes de contactar con cualquier dispositivo.
+    limite = int(time.time()) - PENDIENTES_DIAS * 86400
+    descartados = conn.execute("DELETE FROM avisos_pendientes WHERE creado < ?", (limite,)).rowcount
+    conn.commit()
+    filas = conn.execute("SELECT id, categoria, titulo, cuerpo, etiqueta, sus_id FROM avisos_pendientes WHERE creado >= ? ORDER BY id",
+                         (limite,)).fetchall()
     if not filas:
-        return 0
+        return 0, descartados
     hora = ahora().hour
     grupos: dict[tuple[str, int | None], list[sqlite3.Row]] = {}
     for f in filas:
@@ -569,7 +584,7 @@ def vaciar_pendientes(conn: sqlite3.Connection) -> int:
     if borrar:
         conn.executemany("DELETE FROM avisos_pendientes WHERE id = ?", [(i,) for i in borrar])
         conn.commit()
-    return enviados
+    return enviados, descartados
 
 
 # ------------------------------------------------------------------ TXID vigilados

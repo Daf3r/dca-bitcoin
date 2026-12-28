@@ -1,5 +1,6 @@
 """Pruebas de integridad de tests/test_api.py. Dos escritoras y una lectora sobre copias locales desechables."""
 import csv
+import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from datetime import timedelta
@@ -7,10 +8,12 @@ from io import BytesIO, StringIO
 from zipfile import ZipFile
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Barrier
+from threading import Barrier, Event
 from unittest.mock import patch
 
 import auth
+import avisos
+import push
 import server
 
 
@@ -374,6 +377,87 @@ def csv_simultaneos(check, plantilla):
                   exportacion(a) == pareja, "el ZIP se restaura por completo a ambos lados de la operación")
 
 
+def vigilante(check, plantilla):
+    for con_recibo in (False, True):
+        with libro(plantilla) as (a, b, _):
+            datos = {"fecha": "2024-01-01", "sats": 25000, "monto": 25}
+            for i in range(4):
+                a.post("/api/compras", json={**datos, "txid": f"{i+1:064x}"})
+            iniciada, terminar = Event(), Event()
+            esperas = []
+
+            def sin_respuesta(ruta, **opciones):
+                esperas.append(ruta)
+                iniciada.set()
+                terminar.wait(timeout=10)
+                raise TimeoutError("nodo ficticio")
+
+            def pasada():
+                with closing(server.connect()) as conn:
+                    return avisos._txid(conn)
+
+            cabeceras = {"Idempotency-Key": "1"*32, "X-Recibo": "2"*32} if con_recibo else {}
+            with patch.object(server, "MEMPOOL_URL", "http://nodo.invalid"), patch.object(server, "_nodo", sin_respuesta), ThreadPoolExecutor(max_workers=2) as par:
+                proceso = par.submit(pasada)
+                try:
+                    check(iniciada.wait(timeout=5) and len(b.get("/api/compras").get_json()) == 4, "se puede leer durante el bloqueo del nodo")
+                    alta = par.submit(b.post, "/api/compras", json=datos, headers=cabeceras)
+                    check(alta.result(timeout=5).status_code == 201 and not proceso.done(), "la anotación no espera al vigilante")
+                finally:
+                    terminar.set()
+                check(proceso.result(timeout=5) == 0 and len(esperas) == 4, "se simularon cuatro tiempos de espera sin avisos falsos")
+            if con_recibo:
+                check(b.post("/api/compras", json=datos, headers=cabeceras).status_code == 200, "se recupera el mismo recibo")
+            check(len(b.get("/api/compras").get_json()) == 5, "el alta simultánea se anotó una sola vez")
+
+
+def turnos(check, plantilla):
+    for total in (21, 47):
+        with libro(plantilla), closing(server.connect()) as conn:
+            ahora = int(time.time())
+            conn.executemany("INSERT INTO tx_vigilados (txid, creado) VALUES (?, ?)", [(f"{i:064x}", ahora) for i in range(total)])
+            conn.commit()
+            vistos = []
+
+            def consultar(cx, txid):
+                check(not cx.in_transaction, "cada consulta empieza sin una reserva de escritura")
+                vistos.append(txid)
+                if int(txid, 16) % 3 == 0:
+                    raise TimeoutError("pendiente sin respuesta")
+                return {"estado": "pendiente"}
+
+            with patch.object(server, "verificar_tx", consultar), patch.object(time, "time", return_value=ahora):
+                for vuelta in range((total+19)//20):
+                    check(avisos._txid(conn) == 0 and len(vistos) == (vuelta+1)*20, "máximo de veinte consultas por vuelta")
+            check(len(set(vistos[:total])) == total, "nadie espera una tercera o cuarta vuelta por errores o empates del reloj")
+    with libro(plantilla), closing(server.connect()) as conn:
+        vigilada = "a"*64
+        conn.execute("INSERT INTO tx_vigilados (txid, creado, visto_pendiente) VALUES (?, ?, 1)", (vigilada, int(time.time())))
+        conn.commit()
+
+        def ya_cerrada(cx, txid):
+            with closing(server.connect()) as otra:
+                otra.execute("UPDATE tx_vigilados SET cerrado = 1 WHERE txid = ?", (txid,))
+                otra.commit()
+            return {"estado": "confirmada"}
+
+        with patch.object(server, "verificar_tx", ya_cerrada), patch.object(push, "notificar") as notificar:
+            check(avisos._txid(conn) == 0 and not notificar.called, "si otra pasada ya la cerró, una respuesta atrasada no repite el aviso")
+
+
+def pendientes(check, plantilla):
+    with libro(plantilla), closing(server.connect()) as conn:
+        ahora = int(time.time())
+        conn.executemany("INSERT INTO avisos_pendientes (categoria, titulo, cuerpo, etiqueta, creado) VALUES ('txid', 'Libro', ?, 'pendiente', ?)",
+                         [("antiguo", ahora-9*86400), ("reciente", ahora-6*86400)])
+        conn.commit()
+        with patch.object(push, "dentro_de_horario", return_value=True), patch.object(push, "destinatarios", return_value=[{}]), \
+                patch.object(push, "enviar_ahora", return_value=1) as enviar:
+            check(push.entregar_pendientes(conn) == (1, 1) and enviar.call_count == 1 and enviar.call_args.args[3] == "reciente",
+                  "primero se descarta el de nueve días. El de seis llega sin mezclarse en un resumen")
+        check(not conn.execute("SELECT * FROM avisos_pendientes").fetchall(), "entregados y vencidos salen de la cola")
+
+
 def ejecutar(check):
     with TemporaryDirectory() as temporal:
         plantilla = Path(temporal) / "plantilla.db"
@@ -392,3 +476,6 @@ def ejecutar(check):
         csv_comisiones(check, plantilla)
         csv_wallets(check, plantilla)
         csv_simultaneos(check, plantilla)
+        vigilante(check, plantilla)
+        turnos(check, plantilla)
+        pendientes(check, plantilla)
