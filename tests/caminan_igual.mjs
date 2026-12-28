@@ -1,5 +1,6 @@
 // (722) El valle y el mundo remendado caminan igual que siempre. El director de escenas (valle3d/fuente/momentos.js) es de los tres mapas, y lo que el reino le pide de más va detrás de `fino`:
 // aquí se comprueba, de un rato a otro, por dónde va cada quien y a dónde mira, contra lo que hacían antes del lote 26 (caminan_igual.json, sacado de 753bb54f). Sin navegador.
+// (787) Se renovaron catorce de los 61 pares al cambiar los puestos, el lugar de la abuela, la mesa de diciembre y el paso junto a la ceiba. El resto conserva la huella original.
 //   node tests/caminan_igual.mjs --guarda   vuelve a apuntarlos: solo si se cambió a propósito cómo caminan, un guion o un sitio de esos mapas
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
