@@ -95,6 +95,14 @@ async function conTresD() {
     assert.ok(await conTeclado(p, quieta3d) > 3);
     await abre(p);
     await quieta3d(p);
+    // (782) Al girar o agrandar la pantalla se siguen leyendo las dos tablas por encima de las flechas y de «Volver al valle».
+    for (const [width, height] of [[844, 390], [768, 1024], [320, 640], [390, 844]]) {
+      await p.setViewportSize({ width, height });
+      await p.waitForFunction(() => {
+        const l = document.querySelector('.or-letrero').getBoundingClientRect(), m = document.querySelector('.or-mandos').getBoundingClientRect();
+        return l.width >= 48 && l.left >= 0 && l.right <= innerWidth && l.right > innerWidth / 2 && l.top > 0 && l.bottom > innerHeight * 0.74 && l.bottom < m.top;
+      }, null, { timeout: 60000 });
+    }
     await foto('519-orilla-3d');
     const cajas = await p.evaluate(() => Object.fromEntries(['.or-letrero', '.or-tu', '.or-cima'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, [r.left, r.top, r.right, r.bottom].map(Math.round)]; })));
     const [w, h] = [390, 844], dentro = ([a, c, e, f]) => a >= -20 && e <= w + 20 && c > 0 && f < h;
