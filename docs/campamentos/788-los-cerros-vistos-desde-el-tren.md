@@ -40,6 +40,14 @@ Son 15.820 bytes menos en el conjunto. En cada parada se sigue pidiendo una foto
 
 La altura de cada cresta depende sólo de la posición horizontal. Al montar las tres lomas se calcula 4.503 veces en lugar de 202.635, con los mismos 396.000 triángulos de terreno. La costa, las cámaras y las figuras del primer plano se conservan.
 
+## El letrero al pie de la vista
+
+Al recorrer las paradas sin 3D se veía el nuevo horizonte, pero el alero verde tapaba los 55 px inferiores de cada foto. En 320 × 640 eso cubría un tercio de la imagen. Al girar un teléfono a 568 × 320 faltaba sitio para las dos tablas y el buzón junto al saldo.
+
+Ahora el letrero empieza donde acaba la foto. La primera fila de la cuadrícula deja sitio para las dos tablas y los botones, y la imagen se ajusta a ese alto con la proporción original. En un teléfono corto y apaisado ocupa la columna de debajo del saldo. Así el otro lado queda para el letrero. En una pantalla cuadrada se usa la disposición vertical.
+
+`MUNDO=reino PARTE=foto node tests/orilla_viva.mjs` mide el borde de la imagen, su proporción y el sitio que queda hasta el saldo y los botones. Comprueba también las dos caras del letrero con letra al 125 % al girar entre 568 × 320, 320 × 568, 640 × 640, 844 × 390 y 320 × 640.
+
 ## Cómo repetirlo
 
 En Bash, desde `valle3d/`, con las dependencias de las herramientas de fotografía. Se trabaja en una carpeta temporal. Las fiestas y las estaciones sirven al paso que recompone las cabeceras de los meses en `fotos.py`.

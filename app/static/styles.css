@@ -17334,28 +17334,32 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-aviso { animati
 #d-orilla[data-llego] .or-cima { opacity: 1; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-cima { transition: opacity 0.3s; }
 #d-orilla[data-foto] .or-cima { display: none; }
-/* Sin 3D: la foto del lugar, con su letrero de madera debajo. */
+/* (788) La foto ocupa lo que dejan libres las tablas y los botones. El alero toca su borde sin taparla. */
 #d-orilla[data-foto] { --or-de: var(--or-saldo, 9rem); background: linear-gradient(#06171f00 var(--or-de), #06171fe6 calc(var(--or-de) + 4rem), #06171f 60%); }
-#d-orilla[data-foto] .or-vista { inset: calc(var(--or-de) + 1rem) 0 6.4rem; display: grid; grid-template-columns: repeat(2, auto); place-content: center; justify-items: center; gap: 12px 10px; padding: 0 18px; }
-#d-orilla[data-foto] .or-foto { grid-area: 1 / 1 / 2 / -1; width: min(calc(100vw - 36px), 34rem, calc((100dvh - 30rem) * 1.058)); min-width: 11rem; aspect-ratio: 600 / 567; border-radius: 24px; background-color: #2c6d72; background-size: cover; background-position: 50% 60%; box-shadow: inset 0 0 0 1px #ffffff2e, 0 20px 50px -20px #000c; }
-#d-orilla[data-foto] .or-letrero { grid-area: 2 / 1 / 3 / -1; position: relative; width: min(20rem, calc(100vw - 60px)); margin-top: -4.2rem; padding: 0; border: 0; background: none; cursor: pointer; }
+#d-orilla[data-foto] .or-vista { inset: calc(var(--or-de) + 12px) 0 max(96px, calc(env(safe-area-inset-bottom) + 84px)); display: grid; grid-template-columns: repeat(2, auto); grid-template-rows: minmax(0, max-content) max-content max-content; place-content: center; justify-items: center; column-gap: 10px; padding: 0 18px; }
+#d-orilla[data-foto] .or-foto { grid-area: 1 / 1 / 2 / -1; height: calc(min(100vw - 36px, 34rem, 600px) * 567 / 600); max-height: 100%; align-self: end; aspect-ratio: 600 / 567; border-radius: 24px; background-color: #2c6d72; background-size: cover; background-position: 50% 60%; box-shadow: inset 0 0 0 1px #ffffff2e, 0 20px 50px -20px #000c; }
+#d-orilla[data-foto] .or-letrero { grid-area: 2 / 1 / 3 / -1; position: relative; width: min(20rem, calc(100vw - 60px)); margin: 0 0 12px; padding: 0; border: 0; background: none; cursor: pointer; }
 #d-orilla[data-foto] .or-letrero::before { content: ""; display: block; height: 15px; margin: 0 -12px -2px; border-radius: 5px 5px 2px 2px; background: linear-gradient(#2f8a72, #246b5a); box-shadow: 0 3px 5px #0006; position: relative; z-index: 1; }
 #d-orilla[data-foto] .or-tablas { display: grid; gap: 0; color: #fff3dc; }
 .or-tablas b { padding: 0.62rem 0.8rem 0; border-radius: 3px 5px 0 0; background: #8d5230; font: 690 1.375rem/1.15 var(--serif); text-wrap: balance; }
 .or-tablas strong { padding: 0.12rem 0.8rem 0.6rem; border-radius: 0 0 6px 4px; background: #8d5230; color: #ffd98f; font: 760 1.1875rem/1.2 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 5px 10px -4px #0009; }
 .or-tablas > span { margin: 5px 9px 0; padding: 0.5rem 0.7rem; border-radius: 4px 6px 5px 3px; background: #7c4526; font: 690 1.0625rem/1.2 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 6px 12px -5px #0009; }
 .or-letrero[data-hecho] .or-tablas :is(b, strong) { background: #79492c; }
-#d-orilla[data-foto] :is(.or-buzon, .or-tu) { min-width: 52px; min-height: 52px; padding: 0 16px; border: 0; border-radius: 99px; color: #f4fffb; font: 680 1rem/1.15 var(--sans); cursor: pointer; background: #ffffff1f; }
+#d-orilla[data-foto] :is(.or-buzon, .or-tu) { min-width: max(52px, var(--toque)); min-height: max(52px, var(--toque)); padding: 4px min(16px, 2.5vw); border: 0; border-radius: 99px; color: #f4fffb; font: 680 1rem/1.15 var(--sans); cursor: pointer; background: #ffffff1f; }
 #d-orilla[data-foto] :is(.or-buzon, .or-tu) > span { display: flex; align-items: center; gap: 8px; }
 #d-orilla[data-foto] :is(.or-buzon, .or-tu) .pz { --pz: 28px; }
 #d-orilla[data-foto] .or-tu > span::after { content: "Equipo"; }
 #d-orilla[data-foto] .or-buzon { grid-area: 3 / 1; }
 #d-orilla[data-foto] .or-buzon[hidden] + .or-tu { grid-column: 1 / -1; }
 #d-orilla[data-foto] .or-tu { grid-row: 3; }
-@media (max-height: 640px) and (min-aspect-ratio: 1/1) {
+#d-orilla[data-foto] .or-volver { white-space: normal; text-wrap: balance; }
+@media (max-width: 1099px), (max-height: 559px) {
+  html[data-letra] #d-orilla[data-foto] .or-mandos button { min-width: var(--toque); min-height: var(--toque); }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1), (max-height: 640px) and (min-aspect-ratio: 3/2) {
   #d-orilla[data-foto] { background: linear-gradient(90deg, #06171f8c 40%, #06171fe6 60%); }
-  #d-orilla[data-foto] .or-vista { inset: 0 max(12px, env(safe-area-inset-right)) 4.4rem calc(var(--or-lado, 41vw) + 14px); grid-template-columns: repeat(3, auto); gap: 10px 12px; padding: 10px 0 0; }
-  #d-orilla[data-foto] .or-foto { grid-area: 1 / 1 / 3 / 2; width: min(17rem, calc((100vw - var(--or-lado, 41vw)) * 0.42), calc((100dvh - 6rem) * 1.058)); min-width: 0; }
+  #d-orilla[data-foto] .or-vista { inset: 0 max(12px, env(safe-area-inset-right)) 4.4rem calc(var(--or-lado, 41vw) + 14px); grid-template-columns: repeat(3, auto); grid-template-rows: auto auto; gap: 10px 12px; padding: 10px 0 0; }
+  #d-orilla[data-foto] .or-foto { grid-area: 1 / 1 / 3 / 2; height: auto; max-height: none; align-self: center; width: min(17rem, calc((100vw - var(--or-lado, 41vw)) * 0.42), calc((100dvh - 6rem) * 1.058)); min-width: 0; }
   #d-orilla[data-foto] .or-letrero { grid-area: 1 / 2 / 2 / 4; align-self: end; width: min(15rem, calc((100vw - var(--or-lado, 41vw)) * 0.42)); margin: 0 12px; }
   #d-orilla[data-foto] .or-buzon { grid-area: 2 / 2; }
   #d-orilla[data-foto] .or-tu { grid-area: 2 / 3; }
@@ -17363,6 +17367,15 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-cima { transiti
   #d-orilla[data-foto] .or-buzon > span { font-size: 0; gap: 0; }
   .or-tablas b { font-size: 1.125rem; }
   .or-tablas strong, .or-tablas > span { font-size: 1rem; }
+}
+/* En un teléfono corto y apaisado la foto cabe debajo del saldo. Se deja toda la otra mitad al letrero y al buzón. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 800px) {
+  #d-orilla[data-foto] .or-vista { left: max(12px, env(safe-area-inset-left)); bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px)); grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: 1fr auto; }
+  #d-orilla[data-foto] .or-foto { align-self: end; width: min(40vw, calc((100dvh - var(--or-de) - 90px) * 600 / 567)); }
+  #d-orilla[data-foto] .or-letrero { width: min(15rem, 50vw - 34px); }
+  .or-tablas b { padding-top: 0.4rem; }
+  .or-tablas strong { padding-bottom: 0.4rem; }
+  .or-tablas > span { padding: 0.35rem 0.4rem; }
 }
 @media (forced-colors: active) { .or-tablas > *, .or-mandos button { border: 1px solid; } }
 
