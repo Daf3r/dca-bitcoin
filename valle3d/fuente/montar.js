@@ -1573,7 +1573,7 @@ export async function montar(lienzo, op) {
     pue.userData.campana.rotation.x = mom?.golpe ?? da ?? repica * 0.62 * Math.sin(reloj * 3.1);
     pes.mueve(reloj, dt);
     osos.acompana(her.activo ? Object.values(her.sitios) : []);
-    her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta), sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
+    her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta), sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), estrellas: cieloAbierto.abajo, llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
     tv.cartero?.mueve(reloj);

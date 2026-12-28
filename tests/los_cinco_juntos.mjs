@@ -21,7 +21,7 @@ const C = ctx.libroCielo, { build } = await import('../valle3d/mundos.mjs'), { m
 const piezas = async (mundo) => {
   process.env.MUNDO = mundo; // mundos.mjs lo lee al empezar
   const { outputFiles } = await build({
-    stdin: { contents: "export { planDelDia } from './tres-plan.js'; export { conCirco, conPortal, PLANO, RATOS } from './tres-lugares.js'; export { R, SITIO } from './juntos-lugares.js'; export { SITIOS } from './juegos.js'; export { planDe } from './peque-dia.js'; export { juegos } from './los-juegos.js'; export { donde } from './tres-plan.js'; export { vegetacion } from './vegetacion.js'; export { enJuego, L, REVISA, va } from './juegos.js'; export { TALA, TALA_CIRCO } from './tres-lugares.js'; export * from './posa.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+    stdin: { contents: "export { vida } from './vida.js'; export { CLAROS, visitas as claro } from './visitas.js'; export { PALO, RAMAS } from './prado.js'; export { Vector3 } from 'three'; export { SUELO } from './peluche-paso.js'; export { tres } from './tres.js'; export { compania, visten } from './peluche.js'; export { llegan } from './osos.js'; export { planDelDia } from './tres-plan.js'; export { conCirco, conPortal, PLANO, RATOS } from './tres-lugares.js'; export { R, SITIO } from './juntos-lugares.js'; export { SITIOS } from './juegos.js'; export { planDe } from './peque-dia.js'; export { juegos } from './los-juegos.js'; export { donde } from './tres-plan.js'; export { vegetacion } from './vegetacion.js'; export { enJuego, L, REVISA, va } from './juegos.js'; export { TALA, TALA_CIRCO } from './tres-lugares.js'; export * from './posa.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
     write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error', nodePaths: [fileURLToPath(new URL('../valle3d/node_modules', import.meta.url))],
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
@@ -131,6 +131,39 @@ for (const mapa of MAPAS) {
   ok(`${n}: de 4:30 a 22:00, lo más que Puppy falta de la vista son ${hueco[0]} segundos (el ${hueco[1]}), y nunca hay dos`);
   assert.ok(dias > 9 && anda / dias >= 0.5 && Number(sentados[0]) <= 25.5, `${n}: los ${dias} días sin fiesta ni lluvia, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(1)} % del tiempo, y lo más que se quedan quietos son ${Number(sentados[0]).toFixed(1)} minutos (el ${sentados[1]})`);
   ok(`${n}: los ${dias} días sin fiesta ni lluvia, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(0)} % del tiempo, con lo que toman aire entre una vuelta y otra (corriendo, el ${((corriendo / dias) * 100).toFixed(0)} %); lo más que se quedan quietos, ${Number(sentados[0]).toFixed(0)} minutos (el ${sentados[1]})`);
+  // ── El palo seco ── se movió para que no les tapara la cara; en los tres encuadres, donde se posan los pájaros tiene que haber rama.
+  const claro = P.claro(P.vida(), { barca: new P.Vector3() }), punto = new P.Vector3();
+  for (const [cual, alto, circo] of /** @type {const} */ ([['ancho', false, false], ['circo', false, true], ['alto', true, false]])) {
+    claro.ponLugar(alto, circo);
+    const [cx, , e] = P.CLAROS[cual], [px] = P.PALO[cual], hay = claro.grupo.children.filter((/** @type {any} */ o) => o.isMesh && o.visible && o.userData.raso);
+    for (const [a] of P.RAMAS) {
+      let cerca = 9;
+      for (const o of hay) { o.updateMatrixWorld(); const v = o.geometry.attributes.position; for (let i = 0; i < v.count; i++) { punto.fromBufferAttribute(v, i).applyMatrix4(o.matrixWorld); if (punto.y - o.position.y > 1.6 * e) cerca = Math.min(cerca, Math.abs(punto.x - cx - (px + a) * e)); } }
+      assert.ok(cerca < 0.4, `${n}, ${cual}: los pájaros se posan a ${cerca.toFixed(1)} m de la rama`);
+    }
+  }
+  ok(`${n}: el palo seco está donde se posan los pájaros, también la semana del circo`);
+  // ── Las Gemínidas ── los tres bajan a la manta y ellos dos se quedan arriba, despiertos y mirando el cielo. Con sus cuerpos de verdad: el plan ya decía que estaban, y no se les veía. (768)
+  P.llegan(P.visten);
+  for (const [f, de, a] of /** @type {[string, number, number][]} */ ([['2026-12-13', 18.9, 22], ['2026-12-14', 0, 4.9], ['2026-12-14', 18.9, 22], ['2027-12-13', 18.9, 22]])) {
+    const her = P.tres({ viejos: () => [], vecino: () => null }), dos = P.compania();
+    her.suma(dos, 'compania'); her.suma(P.juegos(her.visitas), 'juegos');
+    her.pon({ f, ratos: ratosDe(C, f, {}, mapa), circo: semanaDelCirco(f), portal: C.navidad(f) });
+    let noche = 0;
+    for (let x = de * H; x < a * H; x += 5) {
+      const gem = Boolean(C.geminidas(f, x / H));
+      her.mueve(x, { s: x, tu: 160, cede: gem, estrellas: gem, deUna: false, mira: [0, 0], quieto: false, ojo: new P.Vector3(0, 40, 90) });
+      const estan = dos.todos.filter((/** @type {any} */ o) => o.obj.visible && dos.grupo.visible).map((/** @type {any} */ o) => o.quien).sort().join(), [p1, k1] = dos.todos;
+      assert.equal(estan, 'peluche,peque', `${n}: la noche de las Gemínidas, el ${f} a las ${hora(x)}, solo se ve a «${estan}»`);
+      if (!gem) continue;
+      noche++;
+      assert.equal(her.activo, false, `${n}: a esa hora los tres están en la manta`);
+      const arriba = [p1, k1].every((o) => Math.abs(o.obj.position.y - P.SUELO) < 1.5 && Math.abs(o.obj.rotation.z) < 0.3), alza = [p1, k1].map((o) => o.suave.cielo ?? 0), cierra = [p1, k1].map((o) => o.suave.duerme ?? 0);
+      if (noche > 3) assert.ok(arriba && Math.min(...alza) > 0.2 && Math.max(...cierra) < 0.2, `${n}: el ${f} a las ${hora(x)} no están despiertos en su tablado mirando el cielo (${[arriba, alza.map((v) => v.toFixed(2)), cierra.map((v) => v.toFixed(2))]})`);
+    }
+    assert.ok(noche > 2000, `${n}: el ${f} no hubo Gemínidas`);
+  }
+  ok(`${n}: la noche de las Gemínidas, los dos se quedan despiertos en su tablado mirando el cielo`);
   // ── Un camino sin salida ── no tumba el valle: ellos dos se quedan arriba y los tres siguen.
   const avisa = console.warn, plan = P.planDelDia(ratosDe(C, '2027-01-19', {}, mapa), 160);
   let dijo = '';

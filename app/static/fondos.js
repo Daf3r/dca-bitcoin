@@ -7,7 +7,7 @@ import { luna } from './montana.js';
 export const LAMINAS = {
   alba: ['El tren del alba', 'El primer tren cruza el viaducto mientras la niebla se levanta del lago.'],
   dia: ['Toda la montaña', 'De la plaza a la cumbre se ve el camino completo.'],
-  ocaso: ['Los tres en la cumbre', 'El guía, el de la camisita y el chiquitín miran cómo se esconde el sol.'],
+  ocaso: ['Los cinco en la cumbre', 'Puppy y los cuatro hermanos miran cómo se esconde el sol.'],
   azul: ['La hora azul', 'Se prenden los faroles y la plaza se queda platicando un rato más.'],
   noche: ['El farol del pescador', 'Queda una luz en el muelle y otra en cada vuelta del sendero.'],
 };

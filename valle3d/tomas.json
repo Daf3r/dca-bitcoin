@@ -79,9 +79,9 @@
   {"nombre": "foto-mas-bajo-dia", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["dia"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
   {"nombre": "foto-mas-bajo-tarde", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["tarde"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
   {"nombre": "foto-mas-bajo-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["noche"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
-  {"nombre": "foto-mas-alto-dia", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["dia"]}},
-  {"nombre": "foto-mas-alto-tarde", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["tarde"]}},
-  {"nombre": "foto-mas-alto-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["noche"]}},
+  {"nombre": "foto-mas-alto-dia", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.2, 5.6, 28], "o": [-0.9, 4.3, 0], "fov": 38, "reparto": {"sin": ["tu"]}, "horas": ["dia"]}},
+  {"nombre": "foto-mas-alto-tarde", "an": 720, "al": 480, "dia": {}, "foto": {"t": 33.1, "junto": "osos", "p": [1.2, 5.6, 28], "o": [-0.9, 4.3, 0], "fov": 38, "reparto": {"sin": ["tu"]}, "horas": ["tarde"]}},
+  {"nombre": "foto-mas-alto-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.2, 5.6, 28], "o": [-0.9, 4.3, 0], "fov": 38, "reparto": {"sin": ["tu"]}, "horas": ["noche"]}},
   {"nombre": "foto-prado-dia", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-150.6, 6.2, 0], "fov": 15.6, "horas": ["dia"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}},
   {"nombre": "foto-prado-tarde", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-150.6, 6.2, 0], "fov": 15.6, "horas": ["tarde"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}},
   {"nombre": "foto-prado-noche", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-150.6, 6.2, 0], "fov": 15.6, "horas": ["noche"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}},
@@ -104,5 +104,7 @@
 {"nombre":"foto-tiempo-seca-3","an":920,"al":400,"dia":{"tiempo":{"lluvia":0,"gris":0,"viento":0.2,"charcos":0,"arco":0,"doble":0,"mar":0}},"foto":{"t":4.4,"p":[-11.3,3.3,117.2],"o":[-11.75,3.5,96],"fov":28,"altitud":0.62,"horas":["noche"],"reparto":{"osos":[{"quien":"astronomo","alto":2.9,"p":[-11.4,null,105.4],"ry":0.35,"t":1,"manos":[null,{"en":[24,58,22],"dedos":[-0.2,0.6,0.75],"palma":[0.2,-0.6,0.8],"polo":[38,30,0]}],"junto":[{"que":"telescopio","p":[5,1,27],"r":[0,-0.32,0]}]}],"cosas":[],"sin":"todos"}}},
 {"nombre":"foto-del-dia-lluvia","an":720,"al":480,"dia":{"turno":"chubasco","tiempo":{"lluvia":1}},"foto":{"t":82,"p":[-35,9.4,131],"o":[-36.4,5,100],"fov":35,"horas":["dia"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
 {"nombre":"foto-del-dia-mercado","an":720,"al":480,"dia":{"turno":"mercado"},"foto":{"t":73,"p":[-35,9.4,131],"o":[-36.4,5,100],"fov":35,"horas":["dia"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
-{"nombre":"foto-del-dia-posada","an":720,"al":480,"dia":{"turno":"posada","navidad":true},"foto":{"t":66,"p":[-35,9.4,131],"o":[-36.4,5,100],"fov":35,"horas":["noche"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}}
+{"nombre":"foto-del-dia-posada","an":720,"al":480,"dia":{"turno":"posada","navidad":true},"foto":{"t":66,"p":[-35,9.4,131],"o":[-36.4,5,100],"fov":35,"horas":["noche"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
+  {"nombre": "cuenta-mini-dia", "an": 608, "al": 400, "dia": {}, "foto": {"t": 6, "p": [14, 30, 190], "o": [14, 36.8, 40], "fov": 21, "horas": ["dia"], "altitud": 0.62}},
+  {"nombre": "cuenta-mini-noche", "an": 608, "al": 400, "dia": {}, "foto": {"t": 6, "p": [14, 30, 190], "o": [14, 36.8, 40], "fov": 21, "horas": ["noche"], "altitud": 0.62}}
 ]

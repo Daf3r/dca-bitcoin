@@ -67,6 +67,32 @@ Al mover la hora salió un roce que ya estaba y se veía solo a ratos: **al quit
 - **La ventana de los vigías** se queda con los tres de la cornisa, que son los que vigilan desde ahí.
 - **Donde no hay 3D** no se dibuja al más chico: nada nuevo se dibuja en SVG.
 
+## La noche de las Gemínidas
+El 13 de diciembre los tres hermanos bajan a ver las estrellas a su manta, y **Puppy y el más chico desaparecían de la cumbre hasta que ellos volvían**. Ahora se quedan despiertos en su tablado y miran pasar las estrellas (`tres.js: estrellas`). No bajan a la manta. `tests/los_cinco_juntos.mjs` mira esa noche en los tres mapas.
+
+## El palo seco y los animales
+Para que no tapara a los hermanos, el [767](767-todo-el-dia-jugando.md) pasó el palo seco al otro lado del prado, y las rutas de los animales contaban con él donde estaba:
+- **La venada y su cría** llegaban a encimarse (1.7 m). Con otra semilla (`rutas.js: SEMILLAS.ancho`), lo más cerca que pasan es a 2.47 m.
+- **El torogoz** se quedaba quieto el 61 % del rato. Ahora baja a cazar a otro punto y vuelve al 60 %, que es el tope.
+- **En la semana del circo**, los pájaros se posaban en el aire, a 1.7 m de la rama: el palo se dibujaba en un sitio y ellos lo buscaban en otro. Ahora hay un claro por encuadre (`visitas.js`), y la prueba mide que cada rama tenga su palo.
+
+![La venada y su cría, cada 2.4 segundos: valle, reino y remendado](../pulido-visual/lote-28/la-venada-y-su-cria.webp)
+
+## Las fotos que seguían con la ropa de antes
+Quedaban más de cien, y el [760](760-la-ropa-de-verdad-y-el-mas-chico.md) decía que ninguna. Se rehicieron 122 archivos. Ya no hay camisita con botones ni guía con suéter y botas. **Ninguna pesa más que la que reemplaza.**
+
+| Foto | Qué cambió |
+|---|---|
+| El fondo del ocaso (12) y «Lo más alto» de Reportes (9) | Salen los cinco, sentados donde se sientan, y el texto dice «Los cinco en la cumbre» |
+| El libro de firmas (72) | La camisita, con su camisón |
+| Las tiras de los vigías (6) y del cronista del álbum (12) | El guía con su overol y la camisita con su camisón, cuadro por cuadro |
+| Cinco láminas que se mueven del libro, los capítulos del Anuario y las miniaturas de las luces y de «Claro» y «Oscuro» | Lo mismo |
+
+- Las tiras de los vigías y del cronista no tenían receta. Ahora sí: `node cumbre-album.mjs > lista.json`, `node retratos.mjs lista.json <carpeta>` y `python3 cumbre-album.py <carpeta>`. La cámara sale de la toma de su foto, así que cada oso cae en su sitio.
+- El guía, entre los otros dos, saluda delante del pecho, como en el valle: con el brazo abierto la patita le salía por detrás de la oreja al chiquitín.
+
+![Las fotos rehechas](../pulido-visual/lote-28/las-fotos-con-la-ropa-de-ahora.webp)
+
 ## Lo que se sabe
 - Al pasarle su tazón al chiquitín, según el vaivén, el gorro de Puppy y la oreja del chiquitín a ratos se tocan por medio segundo (19 cm en el reino, 12 en los otros dos). Ya pasaba.
 - El dueño no ha dicho cómo se llama el más chico. Su nombre está en un solo lugar (`hermanos-3d.js`).
