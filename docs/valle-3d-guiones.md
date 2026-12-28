@@ -589,40 +589,40 @@ Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 | Rato | Dónde | El de la camisita | El chiquitín | El guía | Con quién |
 |---|---|---|---|---|---|
 | Saludan, 7:30 | En el camino, a 5 y a 10 m de «Tú» | Saluda | A hombros, saluda | Lo lleva | «Tú» |
-| Muelle, 8:30 | El muelle | Dice de qué tamaño era | Mira la cubeta | Sentado al borde | El pescador |
-| Juegan, 9:18 y 14:24 ([766](campamentos/766-los-cinco-juntos.md)) | El prado | La lleva o la pelota, por turnos | Igual | Igual | El más chico y Puppy |
-| Escuela, 10:00 | La puerta | Se mide solo | Contra la raya | Marca con el lápiz | – |
+| Muelle, 9:06 | El muelle | Dice de qué tamaño era | Mira la cubeta | Sentado al borde | El pescador |
+| Juegan, 8:06, 9:27, 10:48, 14:12, 15:39 y 16:39 ([767](campamentos/767-todo-el-dia-jugando.md)) | El prado | Ocho juegos por mapa, por turnos | Igual | Igual | El más chico y Puppy |
+| Escuela, 10:27 | La puerta | Se mide solo | Contra la raya | Marca con el lápiz | – |
 | Cartas, 11:30 | La calle de atrás | Toca la puerta | Espera al lado | Carga el paquete | El cartero |
-| Última carta, 11:48 | La librería | La entrega | Escucha | Escucha | La maestra, que lee |
+| Última carta, 11:55 | La librería | La entrega | Escucha | Escucha | La maestra, que lee |
 | Comen, 12:20 | (−33.7, 105) | En la banca | En la banca | En la banca | El cartero y la panadera |
 | Siesta, 13:30 | La plaza | Trompos | Dormido en la abuela | Con el paquete | La abuela, el cartero y los oseznos |
-| Gato, 15:00 | El mural | Se asoma detrás de la pared | Lo ve y lo señala | Mira lejos, con la patita en la frente | El gato, encima |
-| Atardecer, 17:00 | (−66, −60.5) | Sentado | A hombros | Sentado | – |
+| Gato, 15:15 | El mural | Se asoma detrás de la pared | Lo ve y lo señala | Mira lejos, con la patita en la frente | El gato, encima |
+| Atardecer, 17:36 | (−66, −60.5) | Sentado | A hombros | Sentado | – |
 | Noche, 18:45 | Su nieve | En la manta | En la manta | Lee el cuento | – |
 
 **En el reino** · [680](campamentos/680-los-tres-en-el-reino.md). Lo demás es igual.
 
 | Rato | Dónde | El de la camisita | El chiquitín | El guía | Con quién |
 |---|---|---|---|---|---|
-| Ronda, 8:30 | El prado del pozo, una vuelta cerrada | El tercero de la fila | Detrás del guardia, con su escoba | El último | El guardia: al pararse se voltea y se saludan |
-| Castillo, 10:00 | La puerta del castillo | Con la corona de papel, manda | De guardia, con la escoba | Le hace una reverencia | – |
+| Ronda, 9:06 | El prado del pozo, una vuelta cerrada | El tercero de la fila | Detrás del guardia, con su escoba | El último | El guardia: al pararse se voltea y se saludan |
+| Castillo, 10:27 | La puerta del castillo | Con la corona de papel, manda | De guardia, con la escoba | Le hace una reverencia | – |
 | Cartas, 11:30 | (25.6, 10), la calle | Toca la puerta | Espera al lado | Carga el paquete | El cartero, en (22.9, 9.6) |
-| Gato, 15:00 | El pozo | Mira para otro lado | Lo ve y lo señala | Mira lejos | El gato, en el techito |
-| Atardecer, 17:00 | Lo alto, (23.4, −12) | Sentado | A hombros | Sentado | – |
+| Gato, 15:15 | El pozo | Mira para otro lado | Lo ve y lo señala | Mira lejos | El gato, en el techito |
+| Atardecer, 17:36 | Lo alto, (23.4, −12) | Sentado | A hombros | Sentado | – |
 
 **En el mundo remendado** · [686](campamentos/686-los-tres-en-el-remendado.md). Lo demás es igual.
 
 | Rato | Dónde | El de la camisita | El chiquitín | El guía | Con quién |
 |---|---|---|---|---|---|
-| Telar, 8:30 | (9, 98.2), en el prado | Toma la lanzadera y la devuelve | Brinca en el pedal y mira cómo quedó | Tira la lanzadera | – |
-| Capitas, 10:00 | El lazo, junto a la escuela | Lo busca | Detrás de la grande, se asoma por un lado y por el otro | Se tapa la risa y señala para otro lado | – |
-| Gato, 15:00 | El telar | Se asoma detrás | Lo ve y lo señala | Mira lejos | El gato, en el carrete |
+| Telar, 9:06 | (9, 98.2), en el prado | Toma la lanzadera y la devuelve | Brinca en el pedal y mira cómo quedó | Tira la lanzadera | – |
+| Capitas, 10:27 | El lazo, junto a la escuela | Lo busca | Detrás de la grande, se asoma por un lado y por el otro | Se tapa la risa y señala para otro lado | – |
+| Gato, 15:15 | El telar | Se asoma detrás | Lo ve y lo señala | Mira lejos | El gato, en el carrete |
 
 - **Lo que hace la plaza con ellos**, en `tres-plaza.js`. Son cuatro momentos nuevos:
   - `reparten`, de 11:25 a 12:15: el cartero en la calle de atrás y la maestra ante su librería. Los demás, en lo de siempre.
   - `arribaCartas`, de 11:20 a 12:15, solo en el reino: el cartero no está en la plaza, porque reparte en la calle del castillo.
   - `comen`, de 12:15 a 13:30: salen la mesa y la banca; el cartero come con ellos y la panadera les da su pan. Se van a almorzar a casa el globero, los oseznos y la abuela.
-  - `siestaTres`, de 13:30 a 15:00: la abuela en su banca, el cartero con el guía y los oseznos con los trompos. Duermen en casa la maestra, el globero y el músico.
+  - `siestaTres`, de 13:30 a 14:25: la abuela en su banca, el cartero con el guía y los oseznos con los trompos. Duermen en casa la maestra, el globero y el músico.
 - **Orden**: la meta cruzada, las fiestas, las visitas y las Gemínidas van antes que ellos. [674](campamentos/674-quien-manda.md)
 - **La fiesta de una meta** mientras reparten, comen o duermen la siesta tiene su propio reparto de sitios (`tres-plaza.js: meta`).
 - **Al probar con el lote 23**: la cámara de la tele volará hasta «Tú» con cada compra. Nadie debe quedar delante de ella ni bajo la cifra, que sale a la izquierda.
@@ -633,8 +633,9 @@ Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 | Rato | Dónde | Qué hace | Con quién | En qué mapas |
 |---|---|---|---|---|
 | Juega, 7:00 a 17:30 | Alrededor de la fuente; se sienta en su orilla, (−43.3, 104.8) | Corre el último de la fila. Cada tres carreras se sienta a verlos y los saluda. Va sin uniforme | Los oseznos | Todos |
-| Con los cuatro, de 8:28 a 15:12 ([766](campamentos/766-los-cinco-juntos.md)) | A la pesca, a la escuela, al prado y a la siesta; por atrás, sin cruzar la plaza | Se adelanta, se para a ver y vuelve por el más chico. Sin uniforme | Los tres y el más chico | Todos |
-| La lleva y la pelota, 9:18 y 14:24 ([766](campamentos/766-los-cinco-juntos.md)) | El prado, de (−8, 106) a (17, 106) | Corre con los demás; en la pelota se queda en medio y trae la que se va lejos | Los cuatro. El pescador pasa por la orilla de adelante | Todos |
+| Con los cuatro, de 8:06 a 17:27 ([766](campamentos/766-los-cinco-juntos.md)) | A la pesca, a la escuela, al prado y a la siesta; por atrás, sin cruzar la plaza | Se adelanta, se para a ver y vuelve por el más chico. Sin uniforme | Los tres y el más chico | Todos |
+| Los juegos, seis veces al día ([767](campamentos/767-todo-el-dia-jugando.md)) | El prado, de (−8, 106) a (17, 106) | Corre con los demás; en la pelota trae la que se va lejos, en las bandejas enseña y en las espadas da la salida. Al último juego ya no va | Los cuatro. El pescador pasa por la orilla de adelante | Todos |
+| Los ratos tranquilos ([767](campamentos/767-todo-el-dia-jugando.md)) | La pesca (35.6, 101.3), la escuela (17.3, 83.5), las cartas (−36.7, 75.4), el mural (21.4, 77.6) y la siesta (−38.4, 105.3) | Corre detrás del pescado; se mide; huele el paquete y estornuda; encuentra al gato y lo dice; se duerme sentado | Los tres y el más chico | El valle; la siesta, en todos |
 | Almuerzo, 12:20 a 13:24 ([761](campamentos/761-el-almuerzo-de-los-cinco.md)) | De detrás de las casas, por delante de la mesa, a su banquito (−38.25, 104.9) | Les tira una pupusa a cada uno, se sienta y come. Cada siete minutos va por más. Con uniforme | Los tres en su banca y el más chico en el banquito de la derecha (−29.1, 105). El cartero (−41, 100.9) y la panadera (−27.75, 103.35), en lo suyo | Todos |
 | Cocina, 17:45 a 18:45 (remendado, 17:00 a 17:45) | (−31, 103.6), subido en su cajón | Revuelve, sirve con el cucharón y devuelve el tazón en la patita. Al final se lleva la olla en brazos | El osezno (−34.3, 104.5), la osezna (−26.3, 104.9) y la abuela (−23.8, 103.2). El cartero, la maestra (−39.6, 104.2) y el músico, en lo suyo. Con el portal, la osezna (−36.9, 103.9), la abuela (−28.3, 100.9) y el cartero (−21.9, 100.4) | Cada uno con su cocina y su comida |
 | Sube la cena, 18:50 a 19:20 ([764](campamentos/764-la-cumbre-para-cinco.md)) | De detrás de las casas a la bodega, la trampilla, la esquina de la manta y su cojín en el tablado | Reparte tres tazones de pie, baja, se quita el gorro, le da el suyo al más chico y come a su lado. Al final recoge y baja | Los tres en la manta; el más chico, a su lado en el tablado | Todos |

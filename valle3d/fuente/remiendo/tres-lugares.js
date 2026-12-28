@@ -61,7 +61,7 @@ export const ATAJO = {
 export const RODEOS = todos(VALLE.RODEOS, (l) => l.map(alHombro));
 
 // ── Los caminos de abajo: los del pueblo son los del valle; del bolsillo se sale al prado, y a la plaza se va por el paso de cebra ──
-const { CRUCES, CAMINOS } = VALLE.PLANO, SOBRAN = /^(bodega|escuela|mural|esquina|prado|milpa|pesca)$/;
+const { CRUCES, CAMINOS } = VALLE.PLANO, SOBRAN = /^(bodega|escuela|mural|cuesta|esquina|prado|milpa|pesca)$/;
 /** El paso de cebra: de este lado y del de la plaza. */
 export const CEBRA = [[-3.6, 73.4], [-8, 76.4]];
 Object.assign(CRUCES, { bodega: CRUCE, cebra: CEBRA[0], acera: CEBRA[1], aros: [7.2, 88.9], telar: [13.6, 94.8], frente: [13.4, 102.6], capitas: [20.4, 87.2] });
@@ -90,12 +90,12 @@ const enLazo = (t, a) => [mezcla(LAZO.a[0], LAZO.b[0], t) - LU[1] * a, mezcla(LA
 /** Cu-cú: cada 24 segundos se asoma por un lado de la capita y por el otro. `x`, cuánto se corre; `ve`, si se le ve la cara. */
 const cucu = (c, dura) => { const [w, k] = vuelta(c - 2, 24, dura - 4), a = w < 0 ? 0 : entre(5, 5.9, 8.4, 9.2, w), b = w < 0 ? 0 : entre(14, 14.9, 18.6, 19.4, w); return { w, k, x: a - b, ve: a + b, hola: w < 0 ? 0 : entre(15.2, 15.8, 18, 18.6, w) }; };
 export const RATOS = {
-  ...VALLE.RATOS, ...VALLE.porAtras(VALLE.RATOS),
+  ...VALLE.RATOS, ...VALLE.porAtras(VALLE.RATOS, { gato: { directo: 'sin salida', fila: ['camisita', 'guia', 'chiquitin'], entra: { guia: [], chiquitin: [[8, 103.2]], camisita: [[12.6, 103.4], [6, 105.2]] } }, cartero: {} }),
   arriba: { ...VALLE.RATOS.arriba, estan: todos(VALLE.RATOS.arriba.estan, alHombro) },
   ...deNoche({ estan: todos(VALLE.RATOS.cuento.estan, alHombro), asiento: todos(VALLE.RATOS.cuento.asiento, sentado), cama: sentado(VALLE.RATOS.cuento.cama), ronda: { camisita: [[4.9, 1.45, 0.35]], chiquitin: [[14.8, -0.3], [14.9, -1.2, 1.1]] }, piso: porEscalones(ESCALERA, NIDO) }),
   // 8:30, el telar: el de la camisita y el guía se pasan la lanzadera, y el chiquitín brinca en el pedal para que baje el peine.
   telar: {
-    talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], cruce: 'frente', llega: 'frente', entra: { camisita: [[9.6, 103], [6.4, 102.4]], chiquitin: [[9.6, 103]], guia: [] }, sale: { camisita: [[6.4, 102.4], [9.6, 103]], chiquitin: [[9.6, 103]] },
+    talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], cruce: 'frente', llega: 'frente', desde: { prado: { directo: 'sin salida', fila: ['guia', 'chiquitin', 'camisita'], entra: { guia: [[6, 105.2], [12.4, 103.8]], chiquitin: [], camisita: [[-2.8, 101.4], [2, 100.3]] } } }, entra: { camisita: [[9.6, 103], [6.4, 102.4]], chiquitin: [[9.6, 103]], guia: [] }, sale: { camisita: [[6.4, 102.4], [9.6, 103]], chiquitin: [[9.6, 103]] },
     estan: { camisita: [5.2, 99.5, 0.75], chiquitin: [7.25, 100.6, 0.15], guia: [12.65, 99.85, -0.8] },
     cosas: (c, dura) => ({ teje: teje(c, dura) }),
     hace: {
@@ -131,12 +131,12 @@ export const RATOS = {
   },
   // 15:00, otra vez el telar: el gato, en el carrete de arriba; ellos lo buscan detrás, a lo lejos y por el suelo.
   gato: {
-    ...VALLE.RATOS.gato, fila: ['guia', 'chiquitin', 'camisita'], cruce: 'frente', llega: 'frente', desde: { pelota: { directo: true, entra: { guia: [], camisita: [[13.4, 102.6]], chiquitin: [[5.6, 106], [9.6, 104]] } } }, entra: { camisita: [], chiquitin: [], guia: [[9.6, 103], [7, 102.4]] }, sale: { guia: [[7, 102.4], [9.6, 103]] },
+    ...VALLE.RATOS.gato, fila: ['guia', 'chiquitin', 'camisita'], cruce: 'frente', llega: 'frente', desde: { prado: { directo: 'sin salida', entra: { guia: [], camisita: [[-1.8, 106.2], [3, 106.4], [9.6, 104.6], [13.4, 102.6]], chiquitin: [[8, 103.4]] } } }, entra: { camisita: [], chiquitin: [], guia: [[9.6, 103], [7, 102.4]] }, sale: { guia: [[7, 102.4], [9.6, 103]] },
     estan: { camisita: [12.9, 99.2, -2.2], chiquitin: [10.5, 101.2, 0], guia: [5.6, 100.4, 0.45] },
   },
 };
 delete RATOS.pesca; delete RATOS.escuela;
 export const DIA = VALLE.DIA.map(([r, ...h]) => [{ pesca: 'telar', escuela: 'capitas' }[r] ?? r, ...h]);
 /** Por dónde va `q` de un sitio a otro, con lo de este mapa. */
-export const llegada = (de, a) => ({ ...RATOS[a], ...RATOS[a]?.desde?.[de] });
+export const llegada = (de, a) => VALLE.llegada(de, a, RATOS);
 export const caminoDe = (de, a, q) => VALLE.caminoEntre(RATOS, de, a, q);

@@ -1,12 +1,22 @@
 // (553) Sentarse en la cumbre con los tres a mirar el valle: lo que dice el cartel, según la hora. Vale para el recorrido y para el Modo ambiental, así
 // que no habla del saldo ni de quién mira.
 
+import { EL_MAS_CHICO, ElMasChico } from './hermanos-3d.js';
+
 /** (681) Los tres hermanos cuando salen de su nieve: [qué andan haciendo, dicho desde la cumbre; el título de su cartel; lo que pasa; desde dónde se oye].
  * @type {Record<string, [string, string, string, string]>} */
 const ANDAN = {
   saludan: ['salieron al camino a saludar', 'Una visita en el camino', 'Salieron a saludar, y el chiquitín va en hombros del guía para que lo vean primero.', 'tu'],
   lleva: ['andan jugando en el prado', 'La lleva', 'Quien la lleva cuenta con los ojos tapados y corre detrás del que sigue. Juegan los cinco: Puppy también.', 'orilla'],
   pelota: ['andan jugando en el prado', 'La pelota', 'Se la pasan de mano en mano y al último siempre se le va. Puppy corre por ella y la trae de vuelta.', 'orilla'],
+  bandeja: ['andan jugando en el prado', 'Como los meseros', `Puppy le enseña a ${EL_MAS_CHICO} a llevar la bandeja en la cabeza sin que se le caiga. Los demás los siguen.`, 'orilla'],
+  carrera: ['andan jugando en el prado', 'Una carrera', `De una punta del prado a la otra. Los grandes van pisándole los talones y siempre gana ${EL_MAS_CHICO}.`, 'orilla'],
+  escondidas: ['andan jugando en el prado', 'Las escondidas', `Cuenta el de la camisita. ${ElMasChico} se tapa los ojos en medio del prado: si él no ve, nadie lo ve.`, 'orilla'],
+  hombros: ['andan jugando en el prado', 'El avioncito', `${ElMasChico} va en hombros del guía, con los brazos abiertos. Después sigue de la mano del de la camisita.`, 'orilla'],
+  barrilete: ['andan jugando en el prado', 'El barrilete', `El chiquitín lo suelta y el guía corre con el hilo. Se lo presta a ${EL_MAS_CHICO}, y el viento casi se lo lleva.`, 'orilla'],
+  cuerda: ['andan jugando en el prado', 'A saltar la cuerda', `La mueven el guía y el chiquitín. Salta primero ${EL_MAS_CHICO}, después con Puppy y al final con el de la camisita, más aprisa.`, 'orilla'],
+  espadas: ['andan jugando en el prado', 'Espadas de madera', 'Puppy da la salida. Siempre ganan los chicos, y al final juntan las espadas en alto.', 'orilla'],
+  retazos: ['andan jugando en el prado', 'De retazo en retazo', 'Van brincando en ronda de una tela a otra, y a media vuelta se quedan como estatuas.', 'orilla'],
   pesca: ['andan en el muelle', 'En el muelle', 'El de la camisita cuenta de qué tamaño era el pescado. El guía no le cree.', 'laguna'],
   escuela: ['andan en la escuela', '¿Cuánto creció?', 'El guía marca al chiquitín en la puerta de la escuela. El de la camisita se mide solo.', 'escuela'],
   cartero: ['andan entregando cartas', 'Una carta por entregar', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'plaza'],

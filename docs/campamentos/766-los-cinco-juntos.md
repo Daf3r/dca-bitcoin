@@ -16,7 +16,7 @@ Los tres mayores van igual que antes. **Puppy y el más chico los siguen** (`jun
 ![De camino, en los tres mapas](../pulido-visual/lote-28/de-camino.webp)
 
 ## Los juegos
-De 9:18 a 10:06 y de 14:24 a 15:12, los días corrientes (`hermanos-3d.js: RATOS`, `juegan`). Cuál toca lo dice la fecha, y ninguno se repite el mismo día. En la semana del circo el prado es del circo, y si llueve no juegan.
+Los días corrientes (`hermanos-3d.js: RATOS`, `juegan`); a qué horas, y los demás juegos, en la [767](767-todo-el-dia-jugando.md). Cuál toca lo dice la fecha, y ninguno se repite el mismo día. En la semana del circo el prado es del circo, y si llueve no juegan.
 
 En el valle, del 8 al 14 de enero, la carpa está encima de uno de los cruces por donde se va a la laguna (`milpa`). Esa semana los cinco van a la pesca, y vuelven, por delante de la pista (`tres-lugares.js: CON_CIRCO`), y las matas de ahí se quitan esos días (`TALA_CIRCO`). Si a Puppy y al más chico les falta un camino, ese día se quedan arriba, en su tablado, y el valle sigue (`peque-dia.js: planDe`).
 
@@ -53,7 +53,6 @@ Los juegos y el día de los dos van en `valle-3d-los-juegos*.js`: 24 KB por mapa
 - `hermanos.mjs --gente` dice dónde está cada quien a una hora, sin dibujar.
 
 ## Lo que se sabe
-- **Falta movimiento.** Los días de dos juegos caminan o juegan el 19 % del tiempo de 7:00 a 18:00. Lo pedido es la mitad: es lo que trae la segunda parte.
+- Con estos dos juegos caminaban o jugaban el 19 % del tiempo de 7:00 a 18:00. Lo pedido es la mitad, y es lo que trajo la [767](767-todo-el-dia-jugando.md).
 - En el teléfono el prado queda fuera de la portada, a la derecha: los juegos se ven al pasear la vista o desde la escena que los sigue.
 - Si se cruza una meta justo cuando Puppy va a la cocina por más comida, él y la abuela pueden coincidir un par de segundos en el callejón.
-- En la siesta Puppy todavía se queda de pie.

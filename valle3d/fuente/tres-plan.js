@@ -168,7 +168,7 @@ function arma(clave, de, a, tu, lejos, esquiva) {
     etapa(f, v.dura, 'arriba');
     v.carga = [e + monta + TREPA * 0.6, Infinity];
   } else if (A.juntos && B.juntos) for (const q of TRES) v.tramos[q] = [quieto(q, 0, 0, A.talla, A.estan[q])]; // en la misma manta: de un rato al otro nadie se levanta
-  else if (A === B && !A.en) for (const q of TRES) v.tramos[q] = [quieto(q, 0, 0.01, A.talla, A.estan[q])];
+  else if (A.estan === B.estan && !A.en) for (const q of TRES) v.tramos[q] = [quieto(q, 0, 0.01, A.talla, A.estan[q])];
   else if (A.talla === 'arriba' && B.talla === 'arriba') etapa({ l: Object.fromEntries(TRES.map((q) => [q, [hypot(desde[q][0] - B.estan[q][0], desde[q][1] - B.estan[q][1]) < 1.3 ? pasito(0, desde[q], B.estan[q]) : anda(0, 'arriba', desde[q], [], B.estan[q], { piso: () => NIDO })]])), espera: { guia: 0.8, camisita: 0, chiquitin: 0 }, fin: 6 }, v.dura, 'arriba');
   else if (A.talla === 'abajo' && B.talla === 'abajo' && A.por !== B.por) {
     // De un lado de la montaña al otro, por dentro: entran por una puerta y salen por la otra. A la playa, por la bodega y la puerta del mar.

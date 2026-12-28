@@ -187,7 +187,7 @@ export function caminoDe(de, a, q) {
   const A = RATOS[de], B = RATOS[a];
   return A?.metro && B?.metro ? [...[...(A.desvio[q] ?? [])].reverse(), ...porCalle(A.metro[q], B.metro[q], B.lado?.[q]), ...(B.desvio[q] ?? [])] : VALLE.caminoDe(de, a, q);
 }
-export const DIA = [['saludan', 7.5, 8.25], ['ronda', 8.5, 9.1], ['lleva', 9.3, 10.1], ['castillo', 10.35, 11.2], ['cartas', 11.5, 12], ['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.2], ['pelota', 14.4, 15.2], ['gato', 15.4, 16.8], ['atardecer', 17, 18.4]];
+export const DIA = VALLE.DIA.filter(([r]) => r !== 'libreria').map(([r, ...h]) => [{ pesca: 'ronda', escuela: 'castillo', cartero: 'cartas' }[r] ?? r, ...h]);
 /** Entre qué metros de la calle andan en cada rato, contando desde la puerta de la torre: si ahí está «Tú», ese rato lo pasan en su balcón. */
 const OCUPAN = { ronda: [238, 307], gato: [245, 307], cartas: [266, 307], castillo: [305, 327], atardecer: [305, 373] };
 export const enVezDe = (r, tu) => (OCUPAN[r] && tu > OCUPAN[r][0] - 5 && tu < OCUPAN[r][1] + 5 ? 'descansan' : r);
