@@ -43,6 +43,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | La hoja de anotar, el dinero o la ubicación de los sats | [24-precio](docs/campamentos/24-precio-de-la-compra.md), [70](docs/campamentos/70-metodo-de-compra.md), [63](docs/campamentos/63-anotar-y-buscar.md) |
 | Qué va en cada pestaña y en qué orden | [502, Resumen](docs/campamentos/502-el-resumen-de-un-vistazo.md), [503, Gráficos](docs/campamentos/503-como-va-lo-que-compre.md), [504, Historia](docs/campamentos/504-lo-que-hemos-vivido.md), [505, Movimientos](docs/campamentos/505-que-anote-y-donde-esta.md) |
 | Reglas de negocio o un aviso push | [interfaz.md](docs/interfaz.md) |
+| Corregir, anular o deshacer un movimiento, una copia CSV, un respaldo o el equipo compartido | [769](docs/campamentos/769-integridad-del-libro.md) a [771](docs/campamentos/771-cuentas-y-sesiones.md) |
 | Gráficos u Observatorio | [03](docs/campamentos/03-grafico.md), [85](docs/campamentos/85-observatorio.md), [241](docs/campamentos/241-lectura-del-libro.md), [464](docs/campamentos/464-graficos-dentro-del-valle.md) (los que van dentro del valle), [515](docs/campamentos/515-resultado-es-un-lago.md) («Resultado»), [590](docs/campamentos/590-la-luna-del-halving.md) a [592](docs/campamentos/592-los-farolitos-del-lago.md) (la luna, el reloj y los farolitos), [497](docs/campamentos/497-la-red-y-el-observatorio-en-3d.md) |
 | Historia, álbum o Anuario | [57-58](docs/campamentos/57-58-tu-historia-a-miles.md), [84](docs/campamentos/84-album-del-valle.md), [493, la Galería](docs/campamentos/493-la-galeria-en-3d.md), [498](docs/campamentos/498-sellos-anuario-y-calendario-en-3d.md) |
 | Un botón, una tarjeta, el dock o «Tu cuenta» | [64](docs/campamentos/64-un-solo-material.md), [68](docs/campamentos/68-diseno-pro.md), [69](docs/campamentos/69-los-osos-pro.md), [62](docs/campamentos/62-menus.md), [71](docs/campamentos/71-pulido-de-las-pestanas.md) |
@@ -139,7 +140,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - Una foto se hace con `valle3d/postales.mjs`, `retratos.mjs` o `lugares.mjs` y `fotos.py`, y su toma se guarda en su lista `.json`. Un `background:` con id pisa la foto: usa `background-color`.
 
 **Datos y servidor**
-- **Migraciones** (hoy 28): una nueva AL FINAL con el número siguiente, **idempotente** y con su prueba. Nunca se editan ni reordenan las anteriores. [08]
+- **Migraciones** (hoy 32): una nueva AL FINAL con el número siguiente, **idempotente** y con su prueba. Nunca se editan ni reordenan las anteriores. [08]
 - **Paridad Python ↔ JS**: `ritmo.py` repite reglas de `lib.js`, y la ubicación de los sats está en los dos lados. Si cambias una, cambia la otra (`test_api` las compara).
 - Borrar una compra o un traslado es **anular** (`anulada_ts`; no se desanula, se vuelve a anotar). Una wallet se archiva. Ninguna wallet queda en negativo. [70]
 - La auditoría es de solo añadir, va en la misma transacción que el cambio y **nunca guarda secretos** ni el texto de una carta. Los textos sellados no viajan.

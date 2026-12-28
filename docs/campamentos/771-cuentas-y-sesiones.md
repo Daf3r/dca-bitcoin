@@ -17,7 +17,7 @@ El Diario suma entradas y resta salidas durante siete días. Si el saldo bajó o
 
 La nota rápida, la edición completa y Deshacer usan los controles de [769](769-integridad-del-libro.md). Tras importar cualquiera de los CSV se vuelven a leer las tres listas. Un error al refrescar indica que se debe volver a consultar el libro, sin repetir la carga.
 
-En un equipo compartido solo cuenta la actividad de la persona. Antes de comprobar una sesión vencida se cubre el contenido, se suspende la interacción y se oculta el título. Si otra pestaña renovó la sesión se puede continuar. El plazo de la respuesta se cuenta desde que salió la consulta. Una respuesta que tardó más que su propio plazo tampoco descubre la pantalla. Si expiró, vuelve la entrada.
+En un equipo compartido solo cuenta la actividad de la persona. Antes de comprobar una sesión vencida se cubre el contenido, se suspende la interacción y se oculta el título. Si otra pestaña renovó la sesión se puede continuar. El plazo de la respuesta se cuenta desde que salió la consulta. Una respuesta que tardó más que su propio plazo tampoco descubre la pantalla. Si expiró, vuelve la entrada. La casilla de la entrada lo dice: «4 h, o 1 h sin uso». Decidido por el dueño el 28 dic 2026, no se vuelve a preguntar.
 
 ## Pruebas
 
