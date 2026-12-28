@@ -407,8 +407,26 @@ function salto(fecha) {
     });
     recorrido.push(pies);
   }
-  for (const inicio of [11.2, 29.2]) for (let n = 0; n <= 66; n++) {
-    paso(inicio + n / 30);
+  // La parte curva del pasamanos de muelle-laguna.js, en sus veinte tramos.
+  // Basta un lado gracias a la simetría. En la cima de la subida se comprueban 60 cuadros por segundo.
+  const arco = new T.CatmullRomCurve3([[-1.7, 1.3], [0.5, 1.3], [0.74, 1.16], [0.72, 0.96], [0, 0.9]].map(([y, z]) => new T.Vector3(0.34, lib.MUELLE.y + y, 95.4 + z)));
+  const puntos = arco.getSpacedPoints(20), v = new T.Vector3();
+  const tubos = puntos.slice(1).map((b, i) => new T.Line3(puntos[i], b));
+  for (const inicio of [11.2, 29.2]) for (let n = 0; n <= 102; n++) {
+    const t = inicio + (n <= 66 ? n / 30 : 2.2 + (n - 66) / 60);
+    paso(t);
+    if (n > 66) {
+      for (const pie of suelas) for (const j of pie) {
+        h.getVertexPosition(j, p).applyMatrix4(h.matrixWorld);
+        p.x = Math.abs(p.x - 44.85);
+        if (Math.abs(p.x - 0.34) > 0.055 || p.y > 1.44 || p.z < 96.2 || p.z > 96.8) continue;
+        for (const tubo of tubos) {
+          tubo.closestPointToPoint(p, true, v);
+          assert.ok(p.distanceTo(v) > 0.055, 'Una bota entra en el pasamanos a los ' + t + ' s.');
+        }
+      }
+      continue;
+    }
     if (n >= 15 && n <= 50) {
       // El pasamanos mide 5,5 cm de radio. Se admite un centímetro para el hueco entre dos vértices del guante.
       let distancia = Infinity;

@@ -84,4 +84,6 @@ El último paso continúa en el aire. `clavado.js` conserva la postura y la velo
 
 Al nadar abre el codo y empuja el agua con las manos a los lados de la cara. Al llegar a la escalera levanta la cabeza y alterna las palmas en la baranda. La distancia al primer peldaño depende de la talla. El pescador conserva su respingo y su protesta.
 
+Al salir, sube la punta de la bota antes de avanzar por encima del pasamanos. En la talla mayor rozaba el remate a los 13,65 y 31,65 s. La prueba sigue los vértices de ambos pies frente al tubo curvo durante la salida.
+
 En `valle3d`, corre `node contactos.mjs muelle` en los tres mapas. Se revisan los vértices de las suelas en la carrera y la continuidad de los tobillos al despegar, a 60 cuadros por segundo, con las tallas de 2026 y 2035. En la subida se revisan la cara y el agarre tanto en la primera como en la segunda vuelta. Para comprobar la continuidad de la escena completa se puede correr `node movimiento.mjs --fino --segundos 37 gloria canicula`.

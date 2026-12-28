@@ -65,8 +65,10 @@ function fase(t, s, w, n, q) {
     return { propio: true, manos: BRAZADA(b), mece: 0.5 * sin(t * 5.2), cielo: 0.3 };
   }
   if (q === 3) {
+    // La punta de la bota debe pasar por encima del remate de la baranda antes de avanzar.
     const k = paso(SUBE, ARRIBA, w), llega = paso(ARRIBA, SECA, w);
-    pon(ESCALERA[0], mezcla(AGUA - 1.05, sobre, k) + 1.32 * sin(PI * llega) + 0.16 * sin(PI * llega) * (2 * llega - 1), mezcla(ESCALERA[1] + espacio, FILA[1], llega), PI * (1 - llega));
+    const avanza = llega - 0.24 * llega * (1 - llega);
+    pon(ESCALERA[0], mezcla(AGUA - 1.05, sobre, k) + 1.32 * sin(PI * llega) + 0.16 * sin(PI * llega) * (2 * llega - 1), mezcla(ESCALERA[1] + espacio, FILA[1], avanza), PI * (1 - llega));
     return { propio: true, anda: 0.6 * max(1 - llega, 0.4), zanco: w * 1.1, manos: [0, 1].map(() => ({ capas: [[PELDANO, 1 - llega]] })) };
   }
   if (q === 4) { // se sacude como un perrito
