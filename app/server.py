@@ -1424,7 +1424,7 @@ def exigir_sesion() -> Any:
     if not auth.hay_usuarios(conn):
         # Sin cuentas no se abre nada: la pantalla de entrada explica cómo crear el primer admin.
         return (jsonify(error="Aún no hay cuentas. Crea el primer admin en el servidor."), 503) if api else redirect("/login")
-    u = auth.sesion(conn, request.cookies.get(COOKIE))
+    u = auth.sesion(conn, request.cookies.get(COOKIE), actividad=request.headers.get("X-Libro-Actividad") == "1")
     if not u:
         return (jsonify(error="Inicia sesión."), 401) if api else redirect("/login")
     g.usuario = u
@@ -1657,7 +1657,8 @@ def estilos() -> Response:
 # ---------------------------------------------------------------- cuentas
 @app.get("/login")
 def pantalla_login() -> Any:
-    if auth.sesion(db(), request.cookies.get(COOKIE)):
+    if u := auth.sesion(db(), request.cookies.get(COOKIE)):
+        g.usuario = u
         return redirect("/")
     return _servir_versionado("login.html", "text/html", _REF_HTML, "no-store")
 
@@ -1795,7 +1796,10 @@ def yo() -> Response:
     plan = _leer_plan(db(), g.usuario["id"]) if borradores else None
     # Solo el libro interactivo solicita una clave para separar las huellas
     # del navegador. No cambia la respuesta de consultas anteriores de /yo.
-    lectura = {}
+    lectura: dict[str, Any] = {}
+    if g.usuario["compartida"]:
+        caduca = g.usuario["caduca"]
+        lectura.update(compartida=True, caduca=caduca, restante=max(0, caduca - int(time.time())))
     if fila and request.headers.get("X-Libro-Lectura") == "1":
         autor_local = f"lectura:{g.usuario['id']}:{fila['creado']}"
         lectura["espacio_lectura"] = hashlib.sha256(autor_local.encode()).hexdigest()[:24]
@@ -4404,6 +4408,11 @@ def _etag_condicional(resp: Response) -> None:
 
 @app.after_request
 def cabeceras(resp: Response) -> Response:
+    # La cookie de una sesión normal (también la tele) vence junto al
+    # servidor. Nunca sobrescribir la orden de salir.
+    u = g.get("usuario")
+    if u and u["renovar_cookie"] and request.path != "/api/logout":
+        _poner_cookie(resp, request.cookies[COOKIE], max(0, u["caduca"] - int(time.time())))
     if request.method == "GET" and request.path in _CON_ETAG and resp.status_code == 200 and not resp.direct_passthrough:
         _etag_condicional(resp)
     # La TV mantiene el documento que posee la pantalla completa. Solo la

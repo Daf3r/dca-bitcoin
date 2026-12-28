@@ -2187,13 +2187,37 @@ sql("UPDATE sesiones SET ultima = ?, caduca = ? WHERE substr(hash, 1, 12) = ?", 
 check(c_comp.get("/api/yo").status_code == 401, "una hora sin usarse la cierra")
 c_comp, _ = _entrar("Lola", "lectora-nueva-123", _UA_PC, compartido=True); _hc = [x for x in c_comp.get("/api/sesiones").get_json() if x["actual"]][0]
 sql("UPDATE sesiones SET ultima = ?, caduca = ? WHERE substr(hash, 1, 12) = ?", (_ahora - 400, _ahora + 3200, _hc["id"]))
-c_comp.get("/api/yo")
+_pasiva = c_comp.get("/api/yo").get_json()
+check(_pasiva["compartida"] and _pasiva["caduca"] == _ahora + 3200 and 0 < _pasiva["restante"] <= 3200,
+      "la lectura automática sin cabecera informa del vencimiento original y no lo aplaza")
+_uso = c_comp.get("/api/yo", headers={"X-Libro-Actividad": "1"}).get_json()
 _nueva = [x for x in c_comp.get("/api/sesiones").get_json() if x["actual"]][0]
 check(_nueva["caduca"] - _ahora >= 3500 and _nueva["caduca"] <= _nueva["creada"] + auth.SESION_COMPARTIDA_TOPE, "usarla la renueva (cada 5 min) sin pasar del tope de 4 horas")
+check(_uso["caduca"] == _nueva["caduca"], "una interacción devuelve al cliente el plazo nuevo")
+from unittest.mock import patch as _reloj769
+for _minuto in range(1, 61):
+    with _reloj769("auth.time.time", return_value=_nueva["ultima"] + 60 * _minuto):
+        _lectura = c_comp.get("/api/compras", headers={"X-Libro-Actividad": "0"} if _minuto % 2 else {})
+        check(_lectura.status_code == (200 if _minuto < 60 else 401), "los refrescos cada minuto no mantienen abierta la cuenta")
 c_norm, r = _entrar("Lola", "lectora-nueva-123", _UA_PC, compartido="si")
 check(r.get_json()["compartido"] is False and "Max-Age=7776000" in r.headers["Set-Cookie"], "sin marcar la casilla (o con un valor raro) la sesión es la de siempre: 90 días")
 _hn = [x for x in c_norm.get("/api/sesiones").get_json() if x["actual"]][0]
 check(_hn["compartida"] is False and _hn["caduca"] - _hn["creada"] >= 80 * 86400, "la normal sigue en 90 días deslizantes")
+def _verificar_plazo_normal_769(cuenta):
+    origen = next(x["creada"] for x in cuenta.get("/api/sesiones").get_json() if x["actual"])
+    for dia, limite in ((89, 179), (178, 180), (179, 180)):
+        with _reloj769("auth.time.time", return_value=origen + dia * auth.DIA):
+            respuesta = cuenta.get("/api/yo")
+            plazo = next(x["caduca"] for x in cuenta.get("/api/sesiones").get_json() if x["actual"])
+            check(respuesta.status_code == 200 and plazo == origen + limite * auth.DIA, "plazo del servidor con tope absoluto a los 180 días")
+            if dia < 179:
+                cookie = respuesta.headers.get("Set-Cookie", "")
+                check(all(f in cookie for f in ("Secure", "HttpOnly", "SameSite=Lax", "Path=/", f"Max-Age={(limite-dia)*auth.DIA}")),
+                      "la cookie acompaña a su sesión incluso antes del tope")
+            check("Set-Cookie" not in cuenta.get("/api/yo").headers, "sin nueva prórroga no se toca la cookie")
+    with _reloj769("auth.time.time", return_value=origen + 180 * auth.DIA):
+        check(cuenta.get("/api/yo").status_code == 401, "el tope del servidor es firme")
+_verificar_plazo_normal_769(cliente())
 # Límite de escrituras por cuenta (151)
 _lim = server.LIMITE_ESCRITURAS
 try:
@@ -3049,6 +3073,7 @@ _c10 = _codigo("Ana")
 check(_canjear(_t2, _c10["codigo"]).status_code == 200 and _t2.get("/api/yo").get_json()["usuario"] == "Ana", "la tele que ya tenía sesión pasa a la cuenta del código")
 _v2 = server.app.test_client(); _v2.set_cookie("__Host-sesion", _viejo_tok)
 check(_v2.get("/api/yo").status_code == 401, "y la cookie anterior ya no vale")
+_verificar_plazo_normal_769(_t2)
 # Tres teles con el mismo código a la vez: solo entra una
 import threading as _th2
 _c11 = _codigo("Ana")
