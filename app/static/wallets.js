@@ -65,7 +65,9 @@ export function pintarWallets() {
         avisar('Wallet archivada. Sus traslados quedan en la lista.', null, true);
         pintar();
       } catch (err) { avisar(`No se pudo archivar. ${err.message}`); }
+      const seguir = !document.activeElement || document.activeElement === document.body || li.contains(document.activeElement);
       pintarWallets();
+      if (seguir) ul.querySelector(`[data-archivada="${w.id}"] button, [data-wallet="${w.id}"] button:last-child`)?.focus();
     });
     const acciones = Object.assign(document.createElement('span'), { className: 'wal-acciones' });
     acciones.append(ren, b);
@@ -81,6 +83,7 @@ export function pintarWallets() {
   for (const w of S.wallets.filter(w => w.archivada)) {
     const li = document.createElement('li');
     li.className = 'sis-fila ses-fila wal-fila';
+    li.dataset.archivada = String(w.id);
     const texto = document.createElement('span');
     texto.append(Object.assign(document.createElement('b'), { textContent:w.nombre }), document.createElement('br'),
       Object.assign(document.createElement('small'), { textContent:'Archivada' }));

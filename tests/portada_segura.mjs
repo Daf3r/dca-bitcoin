@@ -14,10 +14,13 @@ async function ensayo(opciones, prueba, ruta, srv = anio) {
   } finally { await libro.cerrar(); }
 }
 async function cubierta(p) {
-  await p.waitForFunction(() => document.documentElement.hasAttribute('data-discreto') && document.getElementById('d-privado').open);
-  assert.equal(await p.title(), 'Libro DCA');
-  assert.ok(await p.isHidden('#s-sats'));
-  assert.equal(new URL(p.url()).hash, '#discreto');
+  // Una sola lectura. Entre dos consultas Playwright podría haber cambiado
+  // de documento, con el título provisional que pone Chromium al cargar.
+  const estado = await p.waitForFunction(() => document.documentElement.hasAttribute('data-discreto') &&
+    document.getElementById('d-privado')?.open && {
+      titulo: document.title, oculto: !document.getElementById('s-sats').checkVisibility({ visibilityProperty: true }), hash: location.hash,
+    });
+  assert.deepEqual(await estado.jsonValue(), { titulo: 'Libro DCA', oculto: true, hash: '#discreto' });
 }
 async function cambios({ p, foto }) {
   await p.click('#cuenta-btn');
@@ -153,7 +156,7 @@ async function carteras({ p, foto }) {
   assert.match(await donde(roja).textContent(), /^10,000 sats/);
   assert.match(await donde(azul).textContent(), /^0 sats/);
   await datos();
-  const fila = nombre => p.locator('#dd-wallets-lista li').filter({ hasText: nombre });
+  const fila = nombre => p.locator('#dd-wallets-lista li[data-wallet]').filter({ hasText: nombre });
   const archivar = nombre => fila(nombre).getByRole('button', { name: 'Archivar la wallet ' + nombre });
   assert.match(await fila(roja).textContent(), /Tiene 10,000 sats/);
   assert.match(await fila(azul).textContent(), /Vacía/);
@@ -165,6 +168,10 @@ async function carteras({ p, foto }) {
   await archivar(azul).click();
   assert.equal((await archivo).status(), 204);
   await fila(azul).waitFor({ state: 'detached' });
+  const reactivar = p.getByRole('button', { name: 'Reactivar la wallet ' + azul });
+  assert.ok(await reactivar.isEnabled());
+  assert.ok(await reactivar.evaluate(e => e === document.activeElement));
+  assert.equal(await archivar(azul).count(), 0);
   assert.ok(await archivar(roja).isDisabled());
   await p.route('**/api/traslados', r => r.fulfill({ status: 503, json: { error: 'Sin traslados de prueba' } }));
   await p.reload({ waitUntil: 'domcontentloaded' });
