@@ -59,3 +59,11 @@ En `valle3d` se comprueban la altura de la rampa y sus puestos, los extremos de 
 ```sh
 MUNDO=reino node contactos.mjs quiosco riendas malabares aguadora vidrio
 ```
+
+## La piñata y los dos juegos de pelota
+
+Para el golpe del 1 de octubre el osezno se coloca según su talla. Al levantar el palo, el giro se hace desde la empuñadura y el último paso se ajusta hasta que la punta llega al listón azul. La estrella empieza a oscilar desde donde estaba, se frena y espera el siguiente golpe. Se pueden comprobar los dos primeros a los 1,75 y 6,35 segundos.
+
+Al jugar con la pelota en la plaza se colocan primero los brazos. Ya con los dedos en su sitio se resuelve el punto en que tocan ambas palmas el balón, teniendo en cuenta los parches. El juego conserva el bote antes de cada recepción. En la playa, la pelota de gajos gira de ida y vuelve sobre ese mismo ángulo. Aunque pasen muchos turnos el dibujo sigue en su sitio al cambiar de sentido.
+
+En `valle3d` corre `node contactos.mjs pinata pases playa` en los tres mapas. La prueba comprueba el golpe y la respuesta de la estrella en dos tallas, la distancia de cada palma durante una recepción y el giro de la pelota en la playa.

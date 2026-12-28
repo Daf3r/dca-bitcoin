@@ -5,6 +5,7 @@ import * as T from 'three';
 import { ALTO_AGUA } from './enseres-ano.js';
 import { ANCHA, aire, antesDeIr, conGente, entre, gira, holgados, largoDe, mapa, paseo, rodea, ruta, SALIDAS, suelo, porElMedio } from './camina.js';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
+import { bota, pasa } from './pases.js';
 import { finDeAno } from './fin-de-ano.js';
 import { capsula } from './cofre.js';
 import { delCirco } from './circo.js';
@@ -211,18 +212,12 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     }),
     estrena: () => ({
       estan: {
-        osezna: [-36.8, 103.8, 0.95, (t) => pasa(t, 0)], osezno: [-29.6, 104.2, -0.95, (t) => pasa(t, 1)],
+        osezna: [-36.8, 103.8, 1.13, (t) => pasa(t, 0)], osezno: [-29.6, 104.2, -1.13, (t) => pasa(t, 1)],
         abuela: [-39.4, 99.8, 0.35, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t) })], cartero: [-29.4, 100.4, -0.3, brinda(0)],
       },
       saca: () => [pieza('pelota', pelota)],
       lleva: () => [lleva('abuela', 'caja', 1, () => EN_MANO.caja(VERDE, ORO), V.caja), ...copas('cartero')],
-      mueve(t) {
-        // Va y viene por el aire, con un bote antes de llegar.
-        const [u, n] = ciclo(t, 2.1), k = n % 2 ? 1 - paso(0.12, 1, u / 2.1) : paso(0.12, 1, u / 2.1), f = tope((u / 2.1 - 0.12) / 0.88), o = cosas.get('pelota');
-        const alto = f < 0.7 ? 1.7 + 6.8 * (f / 0.7) * (1 - f / 0.7) - 1.2 * (f / 0.7) : 0.5 + 3.4 * ((f - 0.7) / 0.3) * (1.35 - (f - 0.7) / 0.3);
-        o.position.set(mezcla(-35.5, -30.9, k), PISO + Math.max(0.52, alto), mezcla(104.6, 104.9, k));
-        o.rotation.z = -t * 3.4;
-      },
+      remata: (t) => bota(t, cosas, de, PISO),
     }),
     guarda: () => ({
       aparta: { globero: [-28.8, 99.0] },
@@ -251,11 +246,6 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   Object.assign(GUION, conLosTres({ pieza, lleva, de, reloj, hoy, sombra: GUION.sombra, meta: GUION.meta }, PISO)); // (675) cuando los tres hermanos andan entre las casas
   conVisitas(GUION, { invita, brinda, copas });
   GUION.barquitos = () => barquitos({ pieza, de, charcos: GUION.charcos() });
-  /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */
-  function pasa(t, cual) {
-    const [u, n] = ciclo(t, 2.1), mia = n % 2 === cual, k = mia ? 1 - paso(0.15, 0.7, u) : paso(1.1, 1.9, u);
-    return { manos: [[V.abre, V.caja, k], [V.abre, V.caja, k]], brinca: !mia && u > 0.5 && u < 1.1 ? (u - 0.5) / 0.6 : 0, cielo: 0.3, propio: true };
-  }
 
   /** (669) Metros de más que deja a cada lado quien lleva capa, martillo o escudo (guiones-diez.js: `anchos`). */
   const ANCHO = {}, ancho = (s) => ANCHO[s.quien] ?? 0;

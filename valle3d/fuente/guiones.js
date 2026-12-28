@@ -5,6 +5,7 @@ import { alAbrigo, PUESTOS } from './quiosco.js';
 import * as T from 'three';
 import { suelo } from './camina.js';
 import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
+import { bota } from './pases.js';
 import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, comal, corazon, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
 import { TRAS_CUENTO } from './cuentos.js';
 import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-dia.js';
@@ -41,6 +42,11 @@ const entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), { sin, cos
 
 /** @param {any} c las manos del motor (momentos.js): `pieza`, `lleva`, `brinda`… */
 export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas, mano, brinda, canta, pasa, barre, cosas, de, RUTA, LARGO, DE_NOCHE, MESA, puertaDeLaIglesia, extra }) {
+  let garrote;
+  // El codo por fuera del chaleco deja libre también el cabo del palo mientras tantea.
+  const tantea = { ...V.garroteA, en: [28, 52, 34] };
+  const blanco = new T.Vector3(), eje = new T.Vector3(), sentido = new T.Vector3(), inv = new T.Matrix4();
+  const sinGiro = new T.Quaternion();
   const paraguas = (q, a, b, lado = 1) => lleva(q, 'paraguas', lado, M.paraguas(a, b), V.parasol);
   const adorna = (k) => pieza(`banderines ${k}`, () => banderines(COLOR[k], TIRAS, { picado: k === 'agosto', corazon: k === 'amor' }), 0, 0, 0);
   /** Por donde pasa un desfile, el globero se hace a un lado y saluda desde ahí. */
@@ -279,11 +285,11 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     almuerzo: () => ({
       estan: {
         abuela: [-37.6, 103.0, 0.12, brinda(0.5)], panadera: [-35.5, 102.8, 0.05, brinda(0.2)], cartero: [-33.4, 102.8, -0.05, brinda(0)], maestra: [-31.4, 103.0, -0.14, brinda(0.35)], globero: [-40.3, 103.8, 0.85, brinda(0.7)], musico: [-42.5, 102.4, 0.4, musica[3]],
-        osezna: [-38.4, 107.8, 0.2, (t) => pasa(t, 0)], osezno: [-30.4, 108.0, -0.2, (t) => pasa(t, 1)],
+        osezna: [-38.4, 107.8, 1.13, (t) => pasa(t, 0)], osezno: [-30.4, 108.0, -1.13, (t) => pasa(t, 1)],
       },
       saca: () => [pieza('mesa de siempre', () => mesa(false), MESA[0], PISO, MESA[1]), pieza('pelota', pelota)],
       lleva: () => copas('abuela', 'panadera', 'cartero', 'maestra', 'globero'),
-      mueve: (t) => bota(t, [-37.4, 108.4], [-31.4, 108.6]),
+      remata: (t) => bota(t, cosas, de, PISO),
     }),
     adorna: () => ({
       estan: { cartero: [-30.8, 98.6, 2.6, (t) => ({ manos: [[V.brindis, V.senala, 0.5 + 0.5 * sin(t * 0.9)], V.senala], cielo: 0.7 }), { y: PISO + 1.6 }], panadera: [-34.6, 100.8, 0.2, barre], osezna: [-28.2, 102.4, 2.6, (t) => ({ manos: [V.caja, V.caja], cielo: 0.6, mece: 0.4 * sin(t * 1.3) })] },
@@ -326,8 +332,9 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
         musico: [-42.2, 102.6, 0.7, musica[3]], globero: [-23.4, 104.8, -0.8, (t) => ({ mece: 0.6 * sin(t * 2) }), { suyo: true }],
       },
       saca: () => [adorna('nino'), pieza('pinata', pinata, -33.4, PISO, 102.4)],
-      lleva: () => [lleva('osezno', 'garrote', 1, M.garrote, V.garroteA)],
-      mueve: (t) => { const [u] = ciclo(t, 4.6), w = max(0, u - 1.75); mece(t, u > 1.75 ? 0.34 * Math.exp(-w * 0.9) * cos(w * 5) : 0.02); },
+      lleva: () => { garrote = lleva('osezno', 'garrote', 1, M.garrote, tantea); return [garrote]; },
+      mueve: (t) => mece(t, 0.02),
+      remata: golpe,
     }),
     dulces: () => ({
       estan: { osezna: [-35.6, 104.2, 0.6, recoge(0)], osezno: [-31.2, 104.4, -0.5, recoge(1.3)], cartero: [-33.4, 100.4, 0, aplaude(2.2)], maestra: [-39.8, 102.7, 0.6, aplaude(0)], panadera: [-28.4, 101.4, -0.6, aplaude(1)], musico: [-42.8, 102.4, 0.7, musica[3]] },
@@ -351,9 +358,9 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
 
     // ─────────────────────────────── Un día cualquiera ───────────────────────────────
     mejenga: () => ({
-      estan: { osezna: [-37.2, 105.2, 0.95, (t) => pasa(t, 0)], osezno: [-29.4, 105.4, -0.95, (t) => pasa(t, 1)], cartero: [-30.3, 102.8, 0, salta(0)], maestra: [-39.8, 102.8, 0.5, aplaude(0)], globero: [-26.0, 101.6, -0.3, (t) => ({ mece: 0.4 * sin(t * 2) }), { suyo: true }] },
+      estan: { osezna: [-37.2, 105.2, 1.13, (t) => pasa(t, 0)], osezno: [-29.4, 105.4, -1.13, (t) => pasa(t, 1)], cartero: [-30.3, 102.8, 0, salta(0)], maestra: [-39.8, 102.8, 0.5, aplaude(0)], globero: [-26.0, 101.6, -0.3, (t) => ({ mece: 0.4 * sin(t * 2) }), { suyo: true }] },
       saca: () => [pieza('pelota', pelota)],
-      mueve: (t) => bota(t, [-36.0, 105.8], [-30.6, 106.0]),
+      remata: (t) => bota(t, cosas, de, PISO),
     }),
     atolada: () => ({
       estan: {
@@ -739,21 +746,45 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
   function lanza(f) { return (t) => { const k = entre(ciclo(t + f, 2.6)[0], 0.3, 0.6, 1.2, 1.9); return { manos: [[V.junta, V.brindis, k], [V.junta, V.brindis, k]], cielo: 0.35 * k, brinca: k > 0.5 ? 0.3 : 0, propio: true }; }; }
   function salta(f) { return (t) => ({ brinca: ((t * 1.6 + f) % 1), saluda: 0.85, brazo: 0, cielo: 0.3, propio: true }); }
   function recoge(f) { return (t) => { const [u] = ciclo(t + f, 3.4), k = entre(u, 0.3, 0.9, 1.5, 2.1); return { manos: [[V.junta, V.escobaB, k], [V.junta, V.escobaB, k]], baja: 0.9 * k, brinca: u > 2.3 && u < 2.9 ? (u - 2.3) / 0.6 : 0 }; }; }
-  /** El vendado: tantea, gira y pega. */
+  /** El vendado tantea, gira y pega. Al crecer, se sitúa un paso más atrás. */
   function pega(t, s) {
-    const [u, n] = ciclo(t, 4.6), g = entre(u, 1.35, 1.75, 2.1, 2.7), busca = sin(t * 2.1) * (1 - g);
-    s.obj.position.set(-34.9 + 0.35 * busca, PISO, 104.7);
-    s.obj.rotation.y = 0.25 + 0.5 * busca + (n % 2 ? 0.1 : -0.1) + 0.9 * g;
-    return { manos: [[V.garroteB, V.brindis, 0.25 + 0.4 * g], [V.garroteA, V.brindis, 0.2 + 0.75 * g]], anda: 0.35 * (1 - g), zanco: t * 0.8, cielo: 0.3 * g, propio: true };
+    const [u] = ciclo(t, 4.6), g = entre(u, 1.35, 1.75, 2.1, 2.7), busca = sin(t * 2.1) * (1 - g);
+    const L = s.alto, pasoFinal = entre(u, 1.18, 1.75, 1.98, 2.55);
+    // La muñeca en el golpe queda al 72 % de la talla. La parte libre del palo mide un 66 %.
+    const distancia = Math.sqrt(max(0.16, (0.66 * L) ** 2 - (3.41 - 0.72 * L) ** 2 - (0.73 - 0.312 * L) ** 2));
+    s.obj.position.set(-35.14 + 0.25 * busca, PISO, 102.44 + 0.124 * L - distancia - (0.95 + 0.8 * max(0, L - 2.62)) * (1 - pasoFinal));
+    s.obj.rotation.y = 0.15 + 0.5 * busca + 0.9 * g;
+    return { manos: [[V.garroteB, V.brindis, 0.25 + 0.4 * g], [tantea, V.brindis, 0.2 + 0.75 * g]], anda: 0.35 * (1 - g), zanco: t * 0.8, cielo: 0.3 * g, propio: true };
   }
-  function mece(t, a) { const c = cosas.get('pinata').userData.cuelga; c.children[0].visible = true; c.rotation.z = a + 0.02 * sin(t * 1.4); c.rotation.y = 0.2 * sin(t * 0.7) + a; }
-  /** La pelota va y viene, con un bote antes de llegar. */
-  function bota(t, [x0, z0], [x1, z1]) {
-    const [u, n] = ciclo(t, 2.1), k = n % 2 ? 1 - paso(0.12, 1, u / 2.1) : paso(0.12, 1, u / 2.1), f = tope((u / 2.1 - 0.12) / 0.88), o = cosas.get('pelota');
-    const alto = f < 0.7 ? 1.7 + 6.8 * (f / 0.7) * (1 - f / 0.7) - 1.2 * (f / 0.7) : 0.5 + 3.4 * ((f - 0.7) / 0.3) * (1.35 - (f - 0.7) / 0.3);
-    o.position.set(mezcla(x0, x1, k), PISO + max(0.52, alto), mezcla(z0, z1, k));
-    o.rotation.z = -t * 3.4;
+  /** Con la mano ya en su sitio gira el palo sobre la empuñadura. El último paso, en profundidad,
+   * se calcula cortando la recta de avance con la esfera que describe su punta. */
+  function golpe(t) {
+    if (!garrote) return;
+    const [u] = ciclo(t, 4.6), w = u - 1.75, k = entre(u, 0.93, 1.75, 1.78, 2.45);
+    const c = cosas.get('pinata').userData.cuelga, palo = garrote.children[0], punta = palo.userData.punta;
+    palo.quaternion.identity();
+    if (t < 0 || !garrote.visible || !de.osezno.obj.visible) { mece(t, 0.02); return; }
+    mece(t, 0.02, 1 - k);
+    if (k > 0) {
+      const s = de.osezno.obj, est = c.children[0];
+      garrote.updateWorldMatrix(true, false);
+      inv.copy(garrote.matrixWorld).invert();
+      est.localToWorld(blanco.copy(c.userData.blanco));
+      blanco.y -= 0.012;
+      blanco.applyMatrix4(inv);
+      eje.setFromMatrixColumn(inv, 2);
+      const b = blanco.dot(eje), a = eje.lengthSq(), d = b * b - a * (blanco.lengthSq() - punta.lengthSq());
+      const avanza = k * tope((b - Math.sqrt(max(0, d))) / a, -0.08, 0.08);
+      s.position.z += avanza;
+      blanco.addScaledVector(eje, -avanza);
+      // La punta se eleva en el golpe. La inclinación inicial no interviene en el último paso.
+      blanco.addScaledVector(eje.setFromMatrixColumn(inv, 1), 1.1 * Math.tanh(6.4 * min(0, w) / 1.1));
+      palo.quaternion.setFromUnitVectors(sentido.copy(punta).normalize(), blanco.normalize()).slerp(sinGiro, 1 - k);
+    }
+    // Desde la posición de reposo y con velocidad inicial hacia la derecha. Se amortigua antes del ciclo siguiente.
+    if (w > 0) mece(t, 0.02 + 0.34 * Math.exp(-w * 0.9) * sin(w * 5) * (1 - paso(2.25, 2.85, w)), 1 - k);
   }
+  function mece(t, a, libre = 1) { const c = cosas.get('pinata').userData.cuelga; c.children[0].visible = true; c.rotation.z = a + libre * 0.02 * sin(t * 1.4); c.rotation.y = libre * 0.2 * sin(t * 0.7) + a; }
 }
 const DIFUNTOS = [[-40.8, 99.2, 0.9, '#ff9a2e', ORO], [-36.4, 98.4, 0.85, MORADO, BLANCO], [-30.2, 98.9, 0.85, '#ff9a2e', ORO], [-27.0, 98.7, 0.9, ROSA, BLANCO], [-22.6, 100.0, 0.8, MORADO, BLANCO]];
 void min; void floor; void VERDE;

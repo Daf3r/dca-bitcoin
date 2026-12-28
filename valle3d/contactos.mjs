@@ -14,6 +14,10 @@ globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext:
 const { outputFiles } = await build({
   stdin: { contents: `
     export { vida } from './vida.js';
+    export { RADIO } from './enseres.js';
+    export { tren } from './tren.js';
+    export { playa } from './playa.js';
+    export { gentePlaya } from './playa-gente.js';
     export { alAbrigo, tarima } from './quiosco.js';
     export { momentos } from './momentos.js';
     export { companero } from './companero.js';
@@ -217,6 +221,80 @@ function alforja() {
   }
 }
 
+function pinata() {
+  for (const f of ['2026-10-01', '2035-10-01']) {
+    const { m, paso, de } = plaza('pinata', f, 15.5);
+    const girador = m.grupo.children.find((p) => p.userData.nombre === 'pinata').userData.cuelga;
+    const estrella = girador.children[0];
+    let palo;
+    de('osezno').obj.traverseVisible((o) => { if (o.userData.punta) palo = o; });
+    assert.ok(palo && girador.userData.blanco);
+    for (const golpe of [1.75, 6.35]) {
+      let antes;
+      for (let n = -10; n <= 12; n++) {
+        paso(golpe + n / 60);
+        const posicion = estrella.getWorldPosition(new T.Vector3());
+        if (antes) assert.ok(antes.distanceTo(posicion) < 0.05, 'La piñata dio un tirón.');
+        antes = posicion;
+        const a = estrella.localToWorld(girador.userData.blanco.clone()), b = palo.localToWorld(palo.userData.punta.clone());
+        if (n === 0) assert.ok(a.distanceTo(b) < 0.04, 'El palo no alcanza el listón.');
+        if (n === 8) assert.ok(girador.rotation.z > 0.17, 'El golpe debe mecer la estrella.');
+      }
+    }
+  }
+}
+
+function pases() {
+  for (const [turno, hoy, hora] of [['estrena', '2026-12-25', 10], ['mejenga', '2035-03-01', 15.5], ['almuerzo', '2026-05-10', 12.5]]) {
+    const { m, paso, de } = plaza(turno, hoy, hora, turno === 'estrena');
+    const balon = m.grupo.children.find((o) => o.userData.nombre === 'pelota'), centro = new T.Vector3(), p = new T.Vector3();
+    const puntos = ['osezna', 'osezno'].map((q) => {
+      const h = de(q).obj.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color), { skinIndex } = h.geometry.attributes;
+      const partes = [[], [], []];
+      for (let j = 0; j < skinIndex.count; j++) {
+        const b = skinIndex.getX(j);
+        if (b === 11 || b === 12) partes[b - 11].push(j);
+        if (b === 1 || b === 2) partes[2].push(j);
+      }
+      return () => partes.map((indices) => {
+        let d = Infinity;
+        for (const j of indices) d = Math.min(d, h.getVertexPosition(j, p).applyMatrix4(h.matrixWorld).distanceTo(centro));
+        return d - lib.RADIO;
+      });
+    });
+    for (let n = 0; n <= 2; n++) {
+      for (const dt of [0, 0.1, 0.2, 0.25]) {
+        paso(2.1 * n + dt);
+        balon.getWorldPosition(centro);
+        const [izq, der, cara] = puntos[n % 2]();
+        assert.ok(izq >= 0.002 && izq < 0.01 && der >= 0.002 && der < 0.01, 'El balón debe quedar contra las dos palmas.');
+        assert.ok(cara > 0.04, 'El balón roza la cara o el cuerpo.');
+      }
+      paso(2.1 * n + 0.252 + (2.1 - 0.252) * 0.7);
+      assert.ok(Math.abs(balon.position.y - 0.4 - lib.RADIO) < 1e-5, 'El bote no llega al suelo.');
+    }
+  }
+}
+
+function playa() {
+  const g = vida(), p = lib.playa(lib.tren()), a = lib.gentePlaya(g, p), grupo = new T.Group();
+  g.crecen('2026-08-03');
+  for (const s of g.todos) s.obj.visible = false;
+  a.pon(true);
+  grupo.add(g.grupo, a.grupo);
+  for (const inicio of [115, 226]) {
+    let antes;
+    for (let j = 0; j <= 60; j++) {
+      const t = inicio + j / 30;
+      p.mueve(t); a.mueve(t, { libre: true, deUna: true, queda: inicio === 226 ? 245 - t : 3600 });
+      g.anima(t, [0, 0], false, null); grupo.updateMatrixWorld(true);
+      const pelota = a.grupo.children[0].children[2], giro = pelota.getWorldQuaternion(new T.Quaternion());
+      if (antes) assert.ok(antes.angleTo(giro) < 0.35, 'Cambio de color de golpe en la pelota de playa.');
+      antes = giro;
+    }
+  }
+}
+
 function aguadora() {
   const { paso, de } = plaza('abrepuertas', '2027-02-01', 5.75), s = de('aguadora');
   const pies = [13, 14].map((i) => s.huesos[i]), antes = [];
@@ -315,7 +393,7 @@ function quiosco() {
   malla.material.dispose(); malla.geometry.dispose();
 }
 
-const pruebas = { espera, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
+const pruebas = { espera, pinata, pases, playa, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
 for (const k of arg.length ? arg : Object.keys(pruebas)) {
   assert.ok(Object.hasOwn(pruebas, k), `No hay prueba «${k}» en ${mundo || 'el valle'}`);
   pruebas[k]();
