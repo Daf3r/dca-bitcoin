@@ -1,6 +1,7 @@
 // El valle en tres dimensiones: arma la escena, la ilumina, mueve la cámara y la pinta. La página la pone quien lo monta: la demostración
 // (`principal.js`) o la app (`app/static/paisaje-3d.js`).
 import * as T from 'three';
+import { optimizarEnvios } from './visible.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { aGatas } from './a-gatas.js';
 import { agua, UA } from './agua.js';
@@ -116,6 +117,7 @@ export async function montar(lienzo, op) {
   r.shadowMap.autoUpdate = false;
   r.info.autoReset = false;
   await Promise.all([espera(), prepara()]);
+  const recorte = op.recorte === false ? null : optimizarEnvios(r);
   const e = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 4, 4200);
   /** Lo pequeño no hace falta en el espejo del agua. */
   const sinEspejo = (...l) => l.forEach((o) => o.traverse((h) => { if (!h.isLight) h.layers.set(1); }));
@@ -2056,6 +2058,7 @@ export async function montar(lienzo, op) {
       document.removeEventListener('visibilitychange', alVer);
       lienzo.removeEventListener('webglcontextlost', perdido);
       reposo.removeEventListener('change', pide);
+      recorte?.quitar();
       ctl.dispose();
       e.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) m?.dispose?.(); });
       lago.getRenderTarget().dispose();
