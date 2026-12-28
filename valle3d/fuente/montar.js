@@ -732,6 +732,11 @@ export async function montar(lienzo, op) {
     return foto;
   }
 
+  /** Una sola espera antes de copiar uno o dos días. Sin fiesta o con el archivo ya disponible, la copia sigue siendo inmediata. */
+  function preparaPostal(...dias) {
+    if (dias.some((d) => d && (d.meta || (d.gala ?? d.navidad)))) return gal?.prepara();
+  }
+
   /**
    * (486) El valle otro día, desde el mismo sitio: todo cambia de una vez, se copia el cuadro en `papel` y en la pantalla no se nota.
    * @param {CanvasRenderingContext2D} papel del tamaño que se quiera; ocupa toda la pantalla de `caja`
@@ -1786,7 +1791,7 @@ export async function montar(lienzo, op) {
     },
     /** (622) La maqueta: `prepara` la arma y deja listos sus sombreadores, sin enseñarla; `sola`, a cuántos grados por segundo gira si nadie la toca. */
     maqueta: { prepara: () => maq.alista(compila), sola: (v) => { maq.gira(v); pide(); }, mueve: (...a) => { maq.empuja(...a); pide(); } },
-    rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, cabezaTu, caja, quien, pide,
+    rodaje, preparaPostal, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, cabezaTu, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, ...(NO_TAPA && dx ? lugarDeEtapa(a, dx, dy) : [dx, dy])),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
