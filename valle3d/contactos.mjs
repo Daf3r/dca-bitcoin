@@ -154,6 +154,28 @@ function plaza(clave, hoy, hora, navidad = false) {
   return { g, m, paso, de: (nombre) => g.todos.find((o) => o.quien === nombre && o.obj.visible) };
 }
 
+/** El peto y la barba dejan poco sitio en la curva. Sigue todos los dedos de la izquierda durante la zancada. */
+function pescador() {
+  const s = vida().todos.find((o) => o.quien === 'pescador'), piel = s.obj.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color);
+  const { skinIndex, skinWeight } = piel.geometry.attributes, mano = [], p = new T.Vector3();
+  for (let i = 0; i < skinIndex.count; i++) if (skinIndex.getX(i) === 11 && skinWeight.getX(i) > 0.99) mano.push(i);
+  assert.ok(mano.length);
+  let x = 0, z = 0;
+  for (let j = 0; j <= 120; j++) {
+    const t = j / 30, giro = 1.1 * Math.sin(3.8 * t);
+    x += Math.sin(giro) * 4.5 / 30;
+    z += Math.cos(giro) * 4.5 / 30;
+    s.obj.position.set(x, 0, z);
+    s.obj.rotation.y = giro;
+    s.anima(100 + t, { anda: 1, zanco: 1.45 * t });
+    s.obj.updateMatrixWorld(true);
+    for (const i of mano) {
+      piel.getVertexPosition(i, p);
+      assert.ok(Math.hypot(p.x / 22.5, (p.y - 27) / 21, p.z / 20) > 1, 'Un dedo del pescador atraviesa el peto al doblar.');
+    }
+  }
+}
+
 function baston() {
   for (const [clave, hoy, hora] of [['bienvenida', '2027-01-21', 11], ['despedida', '2027-01-24', 15.7]]) {
     const { paso, de } = plaza(clave, hoy, hora), s = de('abuela'), [izq, der] = s.huesos.slice(11, 13);
@@ -636,7 +658,7 @@ function quiosco() {
   malla.material.dispose(); malla.geometry.dispose();
 }
 
-const pruebas = { espera, pinata, pases, playa, muelle, pan, tazones, apagon, alforja, ...(!mundo && { baston, balde }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
+const pruebas = { espera, pinata, pases, playa, muelle, pan, tazones, apagon, alforja, ...(!mundo && { baston, balde, pescador }), ...(mundo === 'reino' && { feria, misa, gradas, aguadora, vidrio, riendas, malabares, quiosco }) };
 for (const k of arg.length ? arg : Object.keys(pruebas)) {
   assert.ok(Object.hasOwn(pruebas, k), `No hay prueba «${k}» en ${mundo || 'el valle'}`);
   pruebas[k]();

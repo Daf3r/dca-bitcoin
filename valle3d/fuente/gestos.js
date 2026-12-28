@@ -114,6 +114,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     };
   });
   const [zurdo, diestro] = brazos;
+  // (772) Al andar, la patita libre del pescador cuelga con los dedos hacia el suelo, por fuera del peto.
+  const libre = quien === 'pescador' ? palma([-0.12, -1, 0.22], [1, -0.12, 0.06]).multiply(art.brazos[0].giro.clone().invert()) : null;
   if (art.demas) for (const a of brazos) if (art.brazos[a.l < 0 ? 0 : 1].elastico) { a.giro0 = art.brazos[a.l < 0 ? 0 : 1].giro; a.tiras = brazoLargo(a, b, dy); }
   const capa = art.demas ? capaQueCuelga(b) : null, fal = b[17];
   /** (780) Si cambia el punto de contacto, las direcciones ya vienen en
@@ -403,7 +405,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     }
     // Los brazos, de reposo.
     for (const a of brazos) {
-      const v = -a.l * s, suelto = a === diestro && ['cartero', 'osezno', 'farolero', 'jose'].includes(quien) ? 0.22 : 1, x = -v * 0.62 * suelto; // delante cuando la pata de su lado va detrás
+      const v = -a.l * s, suelto = libre && a === zurdo ? 0.65 : a === diestro && ['cartero', 'osezno', 'farolero', 'jose'].includes(quien) ? 0.22 : 1, x = -v * 0.62 * suelto; // delante cuando la pata de su lado va detrás
       a.pone.copy(UNO);
       a.polo.copy(a.c);
       a.meta.copy(a.f);
@@ -416,6 +418,11 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         const fuera = (['jose', 'maria'].includes(quien) ? 9.5 : b[17].userData.tela ? 3 : 0) * anda * (0.35 + 0.65 * paso(-0.25, 0.3, g));
         a.meta.x += a.l * fuera;
         a.polo.x += a.l * fuera * 0.8;
+        if (libre && a === zurdo) {
+          a.meta.x -= 11 * anda;
+          a.polo.x -= 7.15 * anda;
+          a.pone.slerp(libre, anda);
+        }
       }
       (a.vaiven ??= new T.Vector3()).copy(a.meta).sub(a.f);
       if (sacude) mueve(a, a.l * 3.4 * sacude, 3 * sacude + 0.6 * sin(t * 19) * sacude, 0);

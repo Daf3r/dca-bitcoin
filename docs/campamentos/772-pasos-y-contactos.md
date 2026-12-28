@@ -101,3 +101,9 @@ El guía se sienta más atrás para que las orejas de los tres queden separadas.
 La nieve y la tela se ensanchan junto al paso de Puppy y bajo los dos postes de la tablita. Se conserva la base de la roca. El bordado de la hombrera sube con la superficie hasta la altura de la manta.
 
 En cada mapa, desde `valle3d`, corre `node contactos.mjs tazones`, `node movimiento.mjs --fino cena` y `node movimiento.mjs --fino tablado`. La primera prueba sigue en ambos sentidos el tazón que atraviesa toda la fila y el del más chico, comprueba la separación de las manos y el apoyo en el borde del rellano. Las otras dos incluyen la aproximación, la comida y el regreso.
+
+## De la posada a la fogata
+
+La mano libre del pescador se metía en el peto al volver hacia atrás y rozaba la barba al subir. Al caminar ahora afloja ese brazo, lleva el codo hacia fuera y deja caer los dedos. Al pararse recupera la postura de siempre. La derecha conserva la caña.
+
+Desde `valle3d`, `node contactos.mjs pescador` sigue la mano en ambos giros de un camino en S. Repite la salida de la posada con `node movimiento.mjs --fino --pares --desde 10808.7 posada fogata` y con `--diciembre` para incluir el portal.
