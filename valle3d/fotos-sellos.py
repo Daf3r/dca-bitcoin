@@ -1,5 +1,5 @@
 """De los PNG de `retratos.mjs sellos.json`, `postales.mjs firmas.json` y `VISITA=1 lugares.mjs` a las láminas de la app (498): `python3 fotos-sellos.py <carpeta con los PNG>` (necesita Pillow).
-Con `fechas` detrás, solo las postales por fecha, de `postales.mjs fechas.json`.
+Con `fechas` detrás, solo las postales por fecha, de `postales.mjs fechas.json`. Con `lugares`, solo las firmas de la franja.
 
 Cada lámina junta sus piezas en una fila de celdas iguales; el CSS («Campamento 498») elige la suya con `background-position`."""
 import os
@@ -69,6 +69,19 @@ def celda(foto: Image.Image, an: int, al: int) -> Image.Image:
     return hoja
 
 
+def firmas_lugares(hora: str) -> None:
+    """(788) El recorte de las cinco visitas, también cuando se repite la franja por su cuenta."""
+    lugares = {'faro': 'faro', 'mirador': 'nido', 'estacion': 'tren', 'jardin': 'cristal', 'molino': 'molino'}
+    for firma, lugar in lugares.items():
+        toma = Image.open(os.path.join(DE, f'foto-visita-{lugar}-{hora}.png')).convert('RGB')
+        guarda(toma.crop((0, 12, 1544, 784)).resize((960, 480), Image.LANCZOS), f'foto-firma-{firma}-{hora}', 78)
+
+
+if 'lugares' in sys.argv[2:]:
+    for h in ('dia', 'noche'):
+        firmas_lugares(h)
+    sys.exit()
+
 if 'fechas' in sys.argv[2:]:
     # Una foto por escena de la postal por fecha y de los tres programas de la sala (estaciones-tv.js).
     for f in sorted(os.listdir(DE)):
@@ -94,9 +107,7 @@ guarda(lee('casita', 160), 'foto-casita', 84)
 
 # El libro de firmas: el refugio de cada campamento, de día si ya se llegó y de noche si todavía no. Cinco son los lugares de «Próxima parada».
 CASAS = ('cabana', 'observatorio', 'biblioteca', 'reloj', 'puente', 'planetario', 'sol')
-LUGARES = {'faro': 'faro', 'mirador': 'nido', 'estacion': 'tren', 'jardin': 'cristal', 'molino': 'molino'}
 for h in ('dia', 'noche'):
     for c in CASAS:
         guarda(Image.open(os.path.join(DE, f'firma-{c}-{h}.png')).convert('RGB').resize((960, 480), Image.LANCZOS), f'foto-firma-{c}-{h}', 62)
-    for c, l in LUGARES.items():
-        guarda(Image.open(os.path.join(DE, f'foto-visita-{l}-{h}.png')).convert('RGB').crop((0, 12, 1544, 784)).resize((960, 480), Image.LANCZOS), f'foto-firma-{c}-{h}', 78)
+    firmas_lugares(h)

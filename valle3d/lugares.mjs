@@ -24,7 +24,7 @@ r.toneMapping = T.CustomToneMapping;
 r.shadowMap.enabled = true;
 r.shadowMap.type = T.PCFSoftShadowMap;
 document.body.append(r.domElement);
-const NAVIDAD = ${process.env.NAVIDAD ? 'true' : 'false'}, { E, LAMP } = franja(NAVIDAD), PASO = 0.2, cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 160);
+const NAVIDAD = ${process.env.NAVIDAD ? 'true' : 'false'}, { E, LAMP } = franja(NAVIDAD, ${Boolean(process.env.VISITA)}), PASO = 0.2, cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 160);
 cam.layers.enable(1);
 const sol = new T.DirectionalLight(), cen = new T.HemisphereLight(), rel = new T.DirectionalLight();
 sol.castShadow = true;
