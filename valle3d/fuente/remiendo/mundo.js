@@ -6,9 +6,10 @@ import { HILADO } from './lumbres.js';
 import { TELA } from './tela.js';
 
 export const ARBOLES_LIBRERIA = null;
-// (783) Las dos copas y la hierba dejan paso en el recodo entre la torre y la obra.
+// (783) Las dos copas, la hierba y una flor dejan paso en el recodo entre la torre y la obra.
 export const SEPARA_RAICES = [
   [-17.6, 74, 145, 40, .05], [-17.692, 75.725, -35, 141, .05], [-20.391, 75.097, 124, 261, .03],
+  [-21.28, 81.186, -40, 25, .015],
   [25.16, 83.654, -3, -1], [40.154, 80.242, 5, 11], [26.296, 82.758, 2, 5], [136.969, 24.734, 3, 0],
 ];
 export const prepara = () => trae('remiendo');

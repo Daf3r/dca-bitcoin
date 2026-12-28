@@ -96,6 +96,7 @@ for (const f of ['2026-12-27', '2027-01-02', '2027-01-08', '2027-01-09', '2027-0
           for (const [x, z, r] of recodo) {
             assert.ok(Math.hypot(x - d.x, z - d.z) > r + h * .32, `Tocan la copa del recodo, ${q} en ${f}`);
           }
+          assert.ok(Math.hypot(-21.68 - d.x, 81.436 - d.z) > .231 + h * .385, `Pisan la flor del recodo, ${q} en ${f}`);
           if (hasta === 'comen') cruce++;
         }
         const enRonda = ronda && d.x >= -21 && d.x <= 5 && d.z >= 77 && d.z <= 88;

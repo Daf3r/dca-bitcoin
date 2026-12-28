@@ -32,7 +32,7 @@ La propiedad `anda.paso` solo se usa en la cámara durante el viaje. El cartel y
 
 La biblioteca crece aparte del resto del pueblo. Al mirarla ya terminada, la fila del almuerzo y la que iba de los juegos al correo pasaban por la obra. Los hermanos salen ahora del patio hacia el norte, rodean la pared junto a la torre y, en el recodo, toman la calle que les corresponde. El rodeo no requiere cambiar el calendario.
 
-A esta altura del camino, dos árboles redondos entrelazaban sus ramas. Las dos copas, distintas de los tres árboles de la vista del telar, se separan en el recodo. Una mata pequeña cambia de orilla. Los tres ejemplares conservan su tamaño y se plantan a la altura de su nueva ladera. La altura de la mirada y la apertura de los dos encuadres de paso se ajustan a la curva.
+A esta altura del camino, dos árboles redondos entrelazaban sus ramas. Las dos copas, distintas de los tres árboles de la vista del telar, se separan en el recodo. Una mata pequeña cambia de orilla y la flor que rozaba el tobillo del guía queda ahora cuarenta centímetros al oeste y veinticinco hacia la plaza. Los cuatro ejemplares conservan su tamaño y se plantan a la altura de su nueva ladera. La altura de la mirada y la apertura de los dos encuadres de paso se ajustan a la curva.
 
 ## La calle de la panadería
 
