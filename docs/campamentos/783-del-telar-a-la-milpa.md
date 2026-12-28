@@ -16,6 +16,8 @@ Las plantas de todo el monte reciben el giro y el tono según su orden. Para man
 
 Los carretes verde y morado de la laguna siguen juntos en el tramo llano, algo más cerca del agua. Sobre la milpa, la luz del candil se calcula en el sombreador con la posición que ocupa en el brazo. La vista de la milpa mira desde el costado de la carpa. Así se pueden ver los surcos en pleno enero, incluso con la lona levantada.
 
+El último trecho de la visita a las capitas sale de la red de caminos. Una de las cinco matas trasplantadas ocupaba el sitio donde gira el guía. Pasó a la orilla seca en (27,62 y 86,83). En la prueba de 75 días del remendado el guía y los otros cuatro ya no atraviesan esa mata. Se comprueba también el tamaño de cada mata y su distancia al agua y a ese último tramo.
+
 ## La fila entre los árboles
 
 De la ronda al correo, la copa junto a los aros ocultaba al chiquitín. En la otra dirección, también se perdían de vista detrás de la librería, un pino y el almendro. Desde el telar se repetía el problema al abrirse el atajo.

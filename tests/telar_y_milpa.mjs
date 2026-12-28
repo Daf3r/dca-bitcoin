@@ -11,7 +11,7 @@ const v = await carga('remiendo', `
   export { aLaguna, altura } from './terreno.js';
   export { circo, enCirco } from './circo.js';
   export { MILPA, PICOTEAN, FAENA, aqui, enMilpa } from './milpa-plano.js';
-  export { PLANO, TELAR } from './tres-lugares.js';
+  export { PLANO, TELAR, TALLA, RATOS } from './tres-lugares.js';
   export { VISTAS } from './mundo.js';
 `);
 const { T, VISTAS: { milpa: vista }, PLANO: { CAMINOS, CRUCES } } = v;
@@ -57,6 +57,22 @@ for (const grupo of v.PICOTEAN) {
 const monte = v.vegetacion(3), verde = [];
 v.posa(v.mallaTerreno(), monte);
 monte.updateMatrixWorld(true);
+// El último trecho hacia las capitas forma parte del rato y queda más
+// allá del cruce del plano. La mata grande caía en medio de este arco.
+const capitas = v.RATOS.capitas;
+const arco = [CRUCES.capitas, ...capitas.entra.guia, capitas.estan.guia].map(([x, z]) => vec(x, 0, z));
+const puntosDeOrilla = [[14.57, 91.74], [14.96, 90.12], [25.84, 87.66], [27.62, 86.83], [24.54, 88.41]];
+for (const [x, z] of puntosDeOrilla) {
+  const mata = monte.userData.bajos.find(([u, , w]) => Math.hypot(u - x, w - z) < .01);
+  assert.ok(mata?.[3] > 0, `Falta la mata de ${x}, ${z}`);
+  const pie = vec(x, 0, z), radio = .7 * mata[3];
+  assert.ok(v.aLaguna(x, z) > radio, `Mata en la laguna, ${x}, ${z}`);
+  for (let i = 1; i < arco.length; i++) {
+    const tramo = new T.Line3(arco[i - 1], arco[i]);
+    const distancia = tramo.closestPointToPoint(pie, true, vec()).distanceTo(pie);
+    assert.ok(distancia > radio + .3 * v.TALLA.abajo.guia, `El guía roza la mata de ${x}, ${z}`);
+  }
+}
 monte.traverseVisible(o => {
   if (!o.isInstancedMesh) return;
   o.geometry.computeBoundingBox();
