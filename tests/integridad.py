@@ -1,5 +1,8 @@
 """Pruebas de integridad de tests/test_api.py. Dos escritoras y una lectora sobre copias locales desechables."""
 import csv
+import sqlite3
+import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
@@ -13,6 +16,7 @@ from unittest.mock import patch
 
 import auth
 import avisos
+import backup
 import push
 import server
 
@@ -458,6 +462,99 @@ def pendientes(check, plantilla):
         check(not conn.execute("SELECT * FROM avisos_pendientes").fetchall(), "entregados y vencidos salen de la cola")
 
 
+def restauraciones(check, plantilla):
+    def marca(ruta):
+        with closing(sqlite3.connect(ruta.as_uri() + "?mode=ro", uri=True)) as conn:
+            conn.row_factory = sqlite3.Row
+            check(conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok", "el archivo sigue íntegro")
+            return server._meta(conn, "prueba_769")
+
+    def base_con_wal(destino):
+        base = destino.with_suffix(".origen")
+        base.write_bytes(plantilla.read_bytes())
+        with closing(sqlite3.connect(base)) as conn:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            server._meta_poner(conn, "prueba_769", "anterior")
+            conn.commit()
+            # Capturar una base detenida justo antes de integrar la última escritura.
+            for sufijo in ("", "-wal", "-shm"):
+                Path(str(destino) + sufijo).write_bytes(Path(str(base) + sufijo).read_bytes())
+
+    with TemporaryDirectory() as temporal:
+        carpeta = Path(temporal)
+        respaldo = carpeta / "nueva.db"
+        respaldo.write_bytes(plantilla.read_bytes())
+        with closing(sqlite3.connect(respaldo)) as conn:
+            server._meta_poner(conn, "prueba_769", "restaurada")
+            conn.commit()
+        for corte in ("antes", "despues", "error", "correcta"):
+            destino = carpeta / f"{corte}.db"
+            base_con_wal(destino)
+            if corte in ("antes", "despues"):
+                # Matar únicamente el subproceso de laboratorio, sin sus
+                # finally, en los dos bordes del reemplazo real de SQLite.
+                programa = """
+import os, sys
+sys.path.insert(0, sys.argv[1])
+import backup
+origen, destino, corte = sys.argv[2:]
+normal = os.replace
+def interrumpir(a, b):
+    if os.path.abspath(b) == destino:
+        if corte == "despues":
+            normal(a, b)
+        os._exit(83)
+    normal(a, b)
+backup.os.replace = interrumpir
+backup.restaurar(origen, destino, reemplazar=True)
+"""
+                proceso = subprocess.run([sys.executable, "-c", programa, str(Path(backup.__file__).parent), str(respaldo), str(destino), corte],
+                                         timeout=20, capture_output=True)
+                check(proceso.returncode == 83, f"se alcanzó el corte {corte} de publicar")
+            elif corte == "error":
+                with patch.object(backup.os, "replace", side_effect=OSError("almacenamiento ocupado")):
+                    check(backup.restaurar(str(respaldo), str(destino), reemplazar=True)[1], "el fallo al publicar se comunica")
+            else:
+                check(not backup.restaurar(str(respaldo), str(destino), reemplazar=True)[1], "se restaura el libro completo")
+            check(marca(destino) == ("anterior" if corte in ("antes", "error") else "restaurada"),
+                  "la ruta habitual siempre abre un libro completo, incluido el último asiento del WAL")
+            previas = [p for p in carpeta.glob(destino.name + ".antes-*") if not p.name.endswith(("-wal", "-shm", "-journal"))]
+            check(len(previas) == 1 and marca(previas[0]) == "anterior", "la copia previa también recupera lo que estaba en el WAL")
+        for pista in ("incompleta.db.antes-corte", "incompleta.db-wal", ".incompleta.db.restaurando-prueba"):
+            perdida = carpeta / "incompleta.db"
+            senal = carpeta / pista
+            senal.touch()
+            with patch.object(server, "DB_PATH", str(perdida)):
+                try:
+                    server.init_db()
+                except sqlite3.OperationalError:
+                    pass
+                check(not perdida.exists(), "el arranque no oculta un destino incompleto creando un libro vacío")
+            senal.unlink()
+
+
+def copias(check, plantilla):
+    with TemporaryDirectory() as carpeta, patch.object(backup, "DEST", carpeta), patch.object(backup, "DB_PATH", str(plantilla)), \
+            patch.object(backup, "KEEP", 10), patch.object(time, "strftime", return_value="libro-20240101-120000"), \
+            patch.object(backup, "_clave_cifrado", return_value=None):
+        check(backup.run(), "primera copia")
+        primera = Path(backup.respaldos()[0])
+        contenido = primera.read_bytes()
+        check(backup.run() and len(backup.respaldos()) == 2 and primera.read_bytes() == contenido,
+              "dos copias en el mismo segundo conservan la primera")
+        check(all(simultaneas(None, None, lambda _: backup.run())) and len(backup.respaldos()) == 4,
+              "también se conservan ambas si sus temporales coinciden en el tiempo")
+        for archivo in backup.respaldos():
+            with closing(sqlite3.connect(archivo)) as conn:
+                check(conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok", "todas las copias coincidentes son legibles")
+        with patch.object(backup, "KEEP", 1):
+            for _ in range(2):
+                anterior = backup.respaldos()[-1]
+                check(backup.run() and len(backup.respaldos()) == 1 and backup.respaldos()[0] > anterior,
+                      "la retención deja la última incluso dentro del mismo segundo")
+
+
 def ejecutar(check):
     with TemporaryDirectory() as temporal:
         plantilla = Path(temporal) / "plantilla.db"
@@ -479,3 +576,5 @@ def ejecutar(check):
         vigilante(check, plantilla)
         turnos(check, plantilla)
         pendientes(check, plantilla)
+        restauraciones(check, plantilla)
+        copias(check, plantilla)

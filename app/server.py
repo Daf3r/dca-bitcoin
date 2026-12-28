@@ -143,6 +143,15 @@ Compra = tuple[str, float, float, int]  # fecha, monto, precio, sats
 
 # ---------------------------------------------------------------- base de datos
 def connect() -> sqlite3.Connection:
+    # No iniciar un libro vacío si falta la base tras una restauración
+    # interrumpida. El primer arranque normal no tiene estas señales.
+    if not os.path.exists(DB_PATH) or not os.path.getsize(DB_PATH):
+        carpeta, nombre = os.path.split(os.path.abspath(DB_PATH))
+        restos = (nombre + ".antes-", f".{nombre}.restaurando-")
+        if any(os.path.exists(DB_PATH + s) for s in ("-wal", "-shm", "-journal")) or (
+            os.path.isdir(carpeta) and any(f.startswith(restos) for f in os.listdir(carpeta))
+        ):
+            raise sqlite3.OperationalError("Falta la base y hay restos de una restauración. Revisa el destino antes de arrancar.")
     conn = sqlite3.connect(DB_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
