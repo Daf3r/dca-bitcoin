@@ -179,7 +179,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
   // ── El cachorrito ── Sentado en la orilla de la fuente, con las patitas colgando. Sigue con la vista a quien le pasa por delante, y con la cola también.
   for (const k of SE_SIENTA) CORREN.add(k);
   const sentadito = (k, a) => {
-    const s = de.peluche; if (!s?.sinRopa) return {};
+    const s = de.peluche; if (!s?.sinRopa || hoy().juega === false) return {};
     const [x, z, ry, sube] = ORILLA[k];
     return { peluche: [x, z, ry, (t) => {
       s.sinRopa();

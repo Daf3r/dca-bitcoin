@@ -1,5 +1,6 @@
 // (673) Qué hacen hoy los tres hermanos de la cumbre: de su día de siempre, los ratos que caben. Ellos son vida diaria, lo último de la lista: si el pueblo está de fiesta, si llueve o si hay visita, ese rato no
 // salen. Aquí solo se decide cuándo; por dónde van y qué hacen, en valle3d/fuente/tres-plan.js y tres-lugares.js. Todo sale de la fecha y de la hora, así que todos los aparatos ven lo mismo.
+import { semanaDelCirco } from './en-el-pueblo.js';
 import { momentoEn } from './fechas-3d.js';
 
 /** Un día cualquiera en la plaza (lo que dice `momentoEn`): ninguna fiesta, ninguna visita. */
@@ -7,15 +8,23 @@ const CORRIENTE = ['', 'alba', 'amanece', 'manana', 'mananaLibre', 'mercado', 'v
 /** Los ratos, en orden: [cuál, de qué hora, a qué hora, con qué momentos de la plaza caben]. El Jueves y el Viernes Santo no hay mesa: en su sitio está la alfombra de aserrín. */
 const RATOS = [
   ['saludan', 7.5, 8.25, [...CORRIENTE, 'misa', 'ss-silencio']],
-  ['pesca', 8.5, 9.75, CORRIENTE],
-  ['escuela', 10, 11.25, CORRIENTE],
+  ['pesca', 8.5, 9.1, CORRIENTE],
+  ['juegan', 9.3, 10.1, CORRIENTE],
+  ['escuela', 10.35, 11.2, CORRIENTE],
   ['cartero', 11.5, 11.75, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
   ['libreria', 11.8, 12.2, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
   ['comen', 12 + 1 / 3, 13.4, ['tortillas', 'salida', 'siesta']],
-  ['siesta', 13.5, 14.75, ['salida', 'siesta', 'tarde']],
-  ['gato', 15, 16.8, CORRIENTE],
+  ['siesta', 13.5, 14.2, ['salida', 'siesta', 'tarde']],
+  ['juegan', 14.4, 15.2, CORRIENTE],
+  ['gato', 15.4, 16.8, CORRIENTE],
   ['atardecer', 17, 18.4, [...CORRIENTE, 'pupusas', 'ss-silencio']],
 ];
+/** (766) A qué juegan en el prado los cinco: cada vez que toca, el que sigue. Va por la fecha, así que ningún juego se repite el mismo día. Los días del circo el prado es suyo. */
+export const JUEGOS = ['lleva', 'pelota'];
+/** Cuántas veces se juega en un día. */
+const VECES = RATOS.filter(([r]) => r === 'juegan').length;
+/** A qué se juega la vez `i` de ese día. @param {string} f @param {number} i */
+export const juegoDe = (f, i) => JUEGOS[(Math.round(Date.parse(`${f}T12:00:00Z`) / 864e5) * (VECES % JUEGOS.length || 1) + i) % JUEGOS.length];
 /** (680) En el reino, lo de afuera del pueblo se hace en la calle del castillo: con otro nombre, a la misma hora. La última carta la entrega el cartero. En el remendado, el telar y las capitas tendidas (686).
  * @type {Record<string, Record<string, string>>} */
 const EN_EL_MAPA = { reino: { pesca: 'ronda', escuela: 'castillo', cartero: 'cartas', libreria: '' }, remiendo: { pesca: 'telar', escuela: 'capitas' } };
@@ -40,8 +49,8 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
   const tarde = desvelo(C, ayer(f), f), vela = desvelo(C, f, new Date(Date.parse(`${f}T12:00:00Z`) + 864e5).toISOString().slice(0, 10)), l = /** @type {[string, number, number][]} */ ([]);
   if (tarde) l.push(['descansan', 0, tarde], ['duermen', tarde, tarde + 0.4]);
   l.push(['despiertan', tarde ? tarde + 0.4 : 0, 7.05]);
-  const caben = RATOS.filter(([, a, b, momentos]) => cabe(a, b, momentos)), hay = new Set(caben.map(([r]) => r)),
-    salen = /** @type {[string, number, number][]} */ (caben.filter(([r]) => !SIGUE_A[r] || hay.has(SIGUE_A[r])).flatMap(([r, a, b]) => { const suyo = EN_EL_MAPA[mundo]?.[r] ?? r; return suyo ? [[suyo, a, b]] : []; })), moja = mojado(15) || mojado(16.2),
+  const caben = RATOS.filter(([r, a, b, momentos]) => cabe(a, b, momentos) && !(r === 'juegan' && semanaDelCirco(f))), hay = new Set(caben.map(([r]) => r)),
+    salen = /** @type {[string, number, number][]} */ (caben.filter(([r]) => !SIGUE_A[r] || hay.has(SIGUE_A[r])).flatMap(([r, a, b]) => { const suyo = r === 'juegan' ? juegoDe(f, RATOS.filter(([x, de]) => x === r && de < a).length) : EN_EL_MAPA[mundo]?.[r] ?? r; return suyo ? [[suyo, a, b]] : []; })), moja = mojado(15) || mojado(16.2),
     cena = /** @type {[string, number, number][]} */ ([18.75, 19.1, 19.4].some((h) => mojado(h) || C.geminidas(f, h)) ? [] : [['cenan', 18 + 5 / 6, 19 + 1 / 3]]);
   for (const r of /** @type {[string, number, number][]} */ ([...salen, ...(moja ? [['cuento', 15.4, 16.7]] : []), ...cena, vela ? ['descansan', 20.5, 24] : moja ? ['duermen', 20.5, 24] : ['cuento', 19.5, 20.5]])) {
     // Lo que sobra entre un rato y otro, sentados en su manta.
@@ -56,7 +65,7 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
  * Qué hace el pueblo con ellos: [lo que se ve en la plaza, si hoy hay ese rato, de qué hora, a qué hora]. La app se entera de la hora cada cinco minutos, así que aquí todo cae en múltiplos de cinco: los vecinos
  * y la mesa están listos cuando ellos llegan, y siguen ahí hasta que se van.
  */
-const PLAZA = [['siestaTres', 'siesta', 13.5, 15], ['comen', 'comen', 12.25, 13.5], ['reparten', 'cartero', 11 + 5 / 12, 12.25], ['arribaCartas', 'cartas', 11 + 1 / 3, 12.25]];
+const PLAZA = [['siestaTres', 'siesta', 13.5, 14.5], ['comen', 'comen', 12.25, 13.5], ['reparten', 'cartero', 11 + 5 / 12, 12.25], ['arribaCartas', 'cartas', 11 + 1 / 3, 12.25]];
 /** Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
 export const conEllos = (momento, ratos, h, mundo = '') => PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? (cocinan(momento, h, COCINA[mundo] ?? COCINA['']) && ratos.some(([q]) => q === 'cenan') ? 'cocina' : momento);
 /** (732) La hora en que el cachorrito cocina en la plaza la cena que luego les sube, y en lugar de qué: de las pupusas; en el remendado, donde a esa hora mandan los faroles y el martillo, un rato antes. Solo si hay cena.
@@ -66,4 +75,4 @@ const cocinan = (/** @type {string} */ momento, /** @type {number} */ h, /** @ty
 /** Desde qué hora está hoy la cocina: a las 17:45 o, si antes hubo charcos, cuando se secaron. Cero si no hay. @param {(h: number) => string} ve lo que hay en la plaza a esa hora @param {string} [mundo] */
 export const cocinaDesde = (ve, mundo = '') => { const [a] = COCINA[mundo] ?? COCINA['']; for (let i = 0; i < 12; i++) if (ve(a + i / 12) === 'cocina') return a + i / 12; return 0; };
 /** Dónde está el gato: en el escondite del día o, mientras los tres lo buscan, encima del mural (en el reino, del techito del pozo; en el remendado, del carrete del telar). Sube antes de que lleguen y se baja cuando ya se fueron. @param {string} suyo @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
-export const gatoCon = (suyo, ratos, h, mundo = '') => (h > 14.832 && h < 16.999 && ratos.some(([q]) => q === 'gato') ? (GATO_EN[mundo] ?? 'mural') : suyo);
+export const gatoCon = (suyo, ratos, h, mundo = '') => (h > 15.249 && h < 16.999 && ratos.some(([q]) => q === 'gato') ? (GATO_EN[mundo] ?? 'mural') : suyo);

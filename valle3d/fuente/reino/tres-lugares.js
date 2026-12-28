@@ -64,6 +64,8 @@ export const dentroDe = (x, z) => { const [a, l] = porTorre(x, z); return (z < 6
 export const ATAJO = { ...VALLE.ATAJO, trampa: [PUESTOS.trampilla[0], PUESTOS.trampilla[2]], frente: [60.3, 0.2, 0.05], salen: {} };
 export const POR = { torre: { dentro: enTorre(-1.7), puerta: [enTorre(0.6), enTorre(1.8)], adentro: 16, deArriba: 3.2, via: [] } };
 export const porDetras = () => true;
+/** Del portillo de atrás al prado se cruza el camino entre dos faroles, sin pasar por la plaza ni dar la vuelta por la escuela. */
+VALLE.PLANO.CAMINOS.push(['patio', 'norte', [-8.2, 83.6], [-5.8, 88.3], [-2.5, 87.1], [-1.6, 92], [-1.4, 96]]);
 export const RODEOS = { camisita: [[55, 3], [57.4, 3.2], [59.6, 2.6]], chiquitin: [[59.6, 2.5]], guia: [] };
 
 export const BAJADA = 302;
@@ -118,7 +120,7 @@ export const MIRAS = {
 export const A_UN_LADO = { chiquitin: [0, 60.2, 2.9, -0.62], camisita: [0.35, 55.4, 2.9, -0.55], guia: [0.8, 57.4, -1.4, -0.45] };
 
 export const RATOS = {
-  ...VALLE.RATOS,
+  ...VALLE.RATOS, ...VALLE.porAtras(VALLE.RATOS),
   arriba: { ...VALLE.RATOS.arriba, estan: { camisita: [53, 1.5, 0.2], chiquitin: [60.4, 2.3, -0.1], guia: [56.4, -0.6, 0.02] } },
   ...deNoche({ estan: { guia: [56.75, 0.2, 0], camisita: [53.05, 1.55, 0.12], chiquitin: [60.15, 2, -0.1] }, asiento: { guia: [57, NIDO + 0.1, -0.1], camisita: [53.45, NIDO + 0.1, 1.4], chiquitin: [60, NIDO + 0.1, 1.7] }, cama: [58.55, NIDO + 0.1, 1.5], ronda: { camisita: [[51.7, 0.25, 0.2]], chiquitin: [[61.5, 0.6], [61.6, -0.2, 1.1]] }, piso: porEscalones(ESCALERA, NIDO) }),
   // 8:30, la curva del pozo: hacen la ronda detrás del guardia. Cuando él se voltea, los tres se cuadran.
@@ -185,7 +187,7 @@ export function caminoDe(de, a, q) {
   const A = RATOS[de], B = RATOS[a];
   return A?.metro && B?.metro ? [...[...(A.desvio[q] ?? [])].reverse(), ...porCalle(A.metro[q], B.metro[q], B.lado?.[q]), ...(B.desvio[q] ?? [])] : VALLE.caminoDe(de, a, q);
 }
-export const DIA = [['saludan', 7.5, 8.25], ['ronda', 8.5, 9.75], ['castillo', 10, 11.25], ['cartas', 11.5, 12], ['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75], ['gato', 15, 16.8], ['atardecer', 17, 18.4]];
+export const DIA = [['saludan', 7.5, 8.25], ['ronda', 8.5, 9.1], ['lleva', 9.3, 10.1], ['castillo', 10.35, 11.2], ['cartas', 11.5, 12], ['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.2], ['pelota', 14.4, 15.2], ['gato', 15.4, 16.8], ['atardecer', 17, 18.4]];
 /** Entre qué metros de la calle andan en cada rato, contando desde la puerta de la torre: si ahí está «Tú», ese rato lo pasan en su balcón. */
 const OCUPAN = { ronda: [238, 307], gato: [245, 307], cartas: [266, 307], castillo: [305, 327], atardecer: [305, 373] };
 export const enVezDe = (r, tu) => (OCUPAN[r] && tu > OCUPAN[r][0] - 5 && tu < OCUPAN[r][1] + 5 ? 'descansan' : r);

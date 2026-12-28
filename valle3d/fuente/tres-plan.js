@@ -129,9 +129,9 @@ export function viaje(de, a, tu, lejos) {
 }
 /** `esquiva`: lo que cambia de cada camino para no pasar por donde está «Tú». */
 function arma(clave, de, a, tu, lejos, esquiva) {
-  const A = ratoEn(de, tu, lejos), B = a in RATOS && RATOS[a].desde ? llegada(de, a) : ratoEn(a, tu, lejos), v = { tramos: {}, dura: 0, puerta: null, portones: [], rutas: [] };
-  /** Junta una etapa detrás de otra: entre una y otra cada quien se queda donde está. */
-  const etapa = (f, t0, talla) => { for (const q of TRES) { const l = v.tramos[q] ??= [], t = l.at(-1)?.t1 ?? 0, nuevos = corre(f.l[q], t0 + f.espera[q]), g = nuevos[0]; if (g.t0 > t && !g.asoma) l.push(quieto(q, t, g.t0, talla, g.clase === 'gira' ? [...(g.via ?? g.s).slice(0, 2), g.de] : g.de ?? ATAJO.frente, ATAJO.salen[q] && l.at(-1)?.a === ATAJO.salen[q] ? { sacude: t } : !l.length && A.altos ? { y: A.altos[q] } : {})); else if (g.t0 > t) l.push({ clase: 'fuera', t0: t, t1: g.t0 }); l.push(...nuevos); } v.dura = t0 + f.fin; };
+  const A = ratoEn(de, tu, lejos), B = a in RATOS && RATOS[a].desde ? llegada(de, a) : ratoEn(a, tu, lejos), v = { tramos: {}, dura: 0, puerta: null, portones: [], rutas: [], etapas: [] };
+  /** Junta una etapa detrás de otra: entre una y otra cada quien se queda donde está. (766) `que`: qué se hace en ella, para quien los sigue (juntos-plan.js). */
+  const etapa = (f, t0, talla, que) => { if (que) v.etapas.push([que, t0, t0 + f.fin]); for (const q of TRES) { const l = v.tramos[q] ??= [], t = l.at(-1)?.t1 ?? 0, nuevos = corre(f.l[q], t0 + f.espera[q]), g = nuevos[0]; if (g.t0 > t && !g.asoma) l.push(quieto(q, t, g.t0, talla, g.clase === 'gira' ? [...(g.via ?? g.s).slice(0, 2), g.de] : g.de ?? ATAJO.frente, ATAJO.salen[q] && l.at(-1)?.a === ATAJO.salen[q] ? { sacude: t } : !l.length && A.altos ? { y: A.altos[q] } : {})); else if (g.t0 > t) l.push({ clase: 'fuera', t0: t, t1: g.t0 }); l.push(...nuevos); } v.dura = t0 + f.fin; };
   const { frente, dentro, puerta, salen, hoyo, bajan, suben, saltan } = ATAJO, casa = RATOS.arriba.estan;
   /** A pie, abajo. */
   const pie = (d1, via, a1, op) => { const P = [d1.slice(0, 2), ...via, a1.slice(0, 2)]; v.rutas.push(P); return anda(0, 'abajo', d1, esquiva(P).slice(1, -1), a1, op); };
@@ -172,29 +172,29 @@ function arma(clave, de, a, tu, lejos, esquiva) {
   else if (A.talla === 'arriba' && B.talla === 'arriba') etapa({ l: Object.fromEntries(TRES.map((q) => [q, [hypot(desde[q][0] - B.estan[q][0], desde[q][1] - B.estan[q][1]) < 1.3 ? pasito(0, desde[q], B.estan[q]) : anda(0, 'arriba', desde[q], [], B.estan[q], { piso: () => NIDO })]])), espera: { guia: 0.8, camisita: 0, chiquitin: 0 }, fin: 6 }, v.dura, 'arriba');
   else if (A.talla === 'abajo' && B.talla === 'abajo' && A.por !== B.por) {
     // De un lado de la montaña al otro, por dentro: entran por una puerta y salen por la otra. A la playa, por la bodega y la puerta del mar.
-    etapa(enFila(A.suben ?? suben, 'abajo', (q) => [pa ? entraPor(q) : entran(q)]), v.dura, 'abajo');
-    etapa(enFila(B.filaPuerta ?? B.fila, 'abajo', (q) => [pb ? salePor(q) : deDetras(q)]), v.dura + max(pa?.adentro ?? 0, pb?.adentro ?? 0), 'abajo');
-  } else if (A.talla === B.talla) etapa(enFila(B.fila, A.talla, (q) => [pie(desde[q], caminoDe(de, a, q), B.estan[q])]), v.dura, A.talla);
+    etapa(enFila(A.suben ?? suben, 'abajo', (q) => [pa ? entraPor(q) : entran(q)]), v.dura, 'abajo', 'entra');
+    etapa(enFila(B.filaPuerta ?? B.fila, 'abajo', (q) => [pb ? salePor(q) : deDetras(q)]), v.dura + max(pa?.adentro ?? 0, pb?.adentro ?? 0), 'abajo', 'sale');
+  } else if (A.talla === B.talla) etapa(enFila(B.fila, A.talla, (q) => [pie(desde[q], caminoDe(de, a, q), B.estan[q])]), v.dura, A.talla, 'pie');
   else if (A.talla === 'arriba') {
     // Al hoyo, uno por uno; abajo salen de la bodega, se sacuden la nieve y siguen a pie.
     const f1 = enFila(hoyo, 'arriba', (q) => { const w = anda(0, 'arriba', desde[q], RODEOS[q] ?? [], frente, { piso: () => NIDO }); return [w, tira(q, w.t1)]; });
-    etapa(f1, v.dura, 'arriba');
+    etapa(f1, v.dura, 'arriba', 'hoyo');
     const brincan = TRES.map((q) => v.tramos[q].at(-1));
     v.puerta = [max(0, min(...brincan.map((g) => g.t0)) - ABRE - 0.2), max(...brincan.map((g) => g.t1))];
-    if (pb) etapa(enFila(B.filaPuerta ?? B.fila, 'abajo', (q) => [salePor(q)]), v.dura + (pb.deArriba ?? pb.adentro), 'abajo');
-    else if (atras) etapa(enFila(B.fila, 'abajo', (q) => [deDetras(q)]), v.dura + HUECO, 'abajo');
+    if (pb) etapa(enFila(B.filaPuerta ?? B.fila, 'abajo', (q) => [salePor(q)]), v.dura + (pb.deArriba ?? pb.adentro), 'abajo', 'sale');
+    else if (atras) etapa(enFila(B.fila, 'abajo', (q) => [deDetras(q)]), v.dura + HUECO, 'abajo', 'sale');
     else {
-      etapa(enFila(bajan, 'abajo', (q) => [{ ...anda(0, 'abajo', [...dentro, 0], puerta, salen[q], { sin1: true, vel: 1.5 }), asoma: true }]), v.dura + HUECO, 'abajo');
+      etapa(enFila(bajan, 'abajo', (q) => [{ ...anda(0, 'abajo', [...dentro, 0], puerta, salen[q], { sin1: true, vel: 1.5 }), asoma: true }]), v.dura + HUECO, 'abajo', 'baja');
       // Si el guía va de primero, pasa al lado del de la camisita, que lo está esperando, y no por donde está.
       const primero = (q, [c, ...via]) => [...(ATAJO.arranca?.(q, via[0]) ?? [q === 'guia' && B.fila[0] === q ? ATAJO.aUnLado : c]), ...via];
-      etapa(enFila(B.fila, 'abajo', (q) => [pie(salen[q], primero(q, caminoDe('bodega', a, q)), B.estan[q])]), v.dura + SACUDE, 'abajo');
+      etapa(enFila(B.fila, 'abajo', (q) => [pie(salen[q], primero(q, caminoDe('bodega', a, q)), B.estan[q])]), v.dura + SACUDE, 'abajo', 'pie');
     }
   } else {
     // De regreso: entran a la bodega, y arriba salen del hoyo de un brinco.
     const f1 = enFila(A.suben ?? suben, 'abajo', (q) => [pa ? entraPor(q) : entran(q)]);
-    etapa(f1, v.dura, 'abajo');
+    etapa(f1, v.dura, 'abajo', 'entra');
     const t1 = v.dura + HUECO + ABRE, f2 = enFila(saltan, 'arriba', (q) => { const b = tira(q, 0, true); return [{ ...b, asoma: true }, anda(b.t1, 'arriba', frente, [...(RODEOS[q] ?? [])].reverse(), B.estan[q], { piso: () => NIDO })]; });
-    etapa(f2, t1, 'arriba');
+    etapa(f2, t1, 'arriba', 'salta');
     const brincan = TRES.map((q) => v.tramos[q].find((g) => g.clase === 'brinca'));
     v.puerta = [t1 - ABRE, max(...brincan.map((g) => g.t1)) + 0.2];
   }
@@ -238,14 +238,14 @@ export function planDelDia(todos = DIA, tu = 0, lejos = undefined) {
       if (v) { const s = v.tramos[q][0].clase === 'quieto' ? v.tramos[q].slice(1) : v.tramos[q]; tramos[q].push(...corre(s, sale)); desde[q] = tramos[q].at(-1).t1; }
     }
     previo = v && !v.dura ? { rato: r, dura: sale - empieza } : null; // sigue en lo mismo: su gesto entra encima del de antes
-    if (v?.dura) viajes.push([sale, sale + v.dura, sig[0]]);
+    if (v?.dura) viajes.push([sale, sale + v.dura, sig[0], r, v.etapas]);
     if (v?.carga) { if (v.carga[1] === Infinity) cargas.push([sale + v.carga[0], 24 * H]); else cargas.at(-1)[1] = sale + v.carga[1]; }
     for (const [cual, a, b] of v?.portones ?? []) (portones[cual] ??= []).push([sale + a, sale + b]);
     if (v?.puerta) puertas.push([sale + v.puerta[0], sale + v.puerta[1]]);
   }
   // El paquete del cartero está en la calle desde un poco antes de que lleguen a repartir hasta un poco después de que se vayan.
   // La última carta: cuándo se la da el cartero al de la camisita y cuándo se la da él a la maestra.
-  const k = tramos.guia.find((g) => g.rato === 'cartero'), b = tramos.guia.find((g) => g.rato === 'libreria'), carta = k && b && viajes.some(([, , r], i) => r === 'libreria' && viajes[i - 1]?.[2] === 'cartero') ? { sale: k.c0 + k.dura - CARTA.da, llega: b.c0 + CARTA.toma, c0: b.c0, dura: b.dura } : null, p = { tramos, puertas, portones, viajes, cargas, carta, repartos: tramos.guia.filter((g) => RATOS[g.rato]?.paquete).map((g) => ({ ...RATOS[g.rato].paquete, desde: g.c0 - 75, llega: g.c0, sale: g.c0 + g.dura, hasta: g.c0 + g.dura + 240 })), ratos: Object.fromEntries(tramos.guia.filter((g) => g.rato).map((g) => [g.rato, { c0: g.c0, dura: g.dura }])) };
+  const k = tramos.guia.find((g) => g.rato === 'cartero'), b = tramos.guia.find((g) => g.rato === 'libreria'), carta = k && b && viajes.some(([, , r], i) => r === 'libreria' && viajes[i - 1]?.[2] === 'cartero') ? { sale: k.c0 + k.dura - CARTA.da, llega: b.c0 + CARTA.toma, c0: b.c0, dura: b.dura } : null, p = { tu, tramos, puertas, portones, viajes, cargas, carta, repartos: tramos.guia.filter((g) => RATOS[g.rato]?.paquete).map((g) => ({ ...RATOS[g.rato].paquete, desde: g.c0 - 75, llega: g.c0, sale: g.c0 + g.dura, hasta: g.c0 + g.dura + 240 })), ratos: Object.fromEntries(tramos.guia.filter((g) => g.rato).map((g) => [g.rato, { c0: g.c0, dura: g.dura }])) };
   planes.set(clave, p);
   return p;
 }

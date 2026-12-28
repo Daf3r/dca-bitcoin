@@ -434,26 +434,32 @@ export async function montar(lienzo, op) {
   // (730) El cachorrito, en su propio archivo: se baja cuando le toca salir.
   let pel = hay('peluche'), viene = false;
   if (pel) llegan(pel.visten);
-  /** (733) A qué horas anda suelto por la plaza: antes de cocinar se va a poner el uniforme. */
-  const juegan = (h = dia.hora ?? 12) => h >= 7 && h < 17.5;
+  /** (733) A qué horas anda suelto por la plaza: antes de cocinar se va a poner el uniforme. (766) Con los hermanos, cuando ya bajó de su tablado y no anda con ellos. */
+  const juegan = (h = dia.hora ?? 12) => h >= (dia.hermanos ? 7.75 : 7) && h < 17.5 && !(dia.hermanos && her.visitas.juegos && !her.visitas.juegos.suelto(h * 3600));
   const cenan = (d = dia) => d.hermanos?.ratos?.some(([r, a, b]) => r === 'cenan' && (d.hora ?? 12) > a - 0.17 && (d.hora ?? 12) < b + 0.05), con = { compania: () => Boolean(dia.hermanos), cena: () => cenan() }, conCena = (tarde) => { for (const q in con) if (!her.visitas[q] && con[q]()) { her.suma(pel[q]({ tarde }), q); her.visitas[q].abriga?.(Boolean(dia.navidad)); sinEspejo(her.grupo); } };
   /** (761) Con los tres hermanos anda también el más chico, a cualquier hora. */
   const leToca = (d) => Boolean(d.hermanos) || d.turno === 'cocina' || (juegan(d.hora) && CORREN.has(loSuyo(d)));
+  // (766) Y lo que hacen los cinco juntos por el valle, en el suyo: solo de día. Si no llega, cada quien sigue en lo de siempre.
+  let jue = hay('los-juegos');
+  const losJuegos = (d, hasta) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < hasta ? trae('los-juegos').then((m) => { jue = m; }).catch(() => {}) : null);
+  const juntos = () => { if (jue && !her.visitas.juegos) { her.suma(jue.juegos(), 'juegos'); sinEspejo(her.grupo); } };
   // Si al abrir ya le toca, se pide mientras se arma el valle: llega antes de que se enseñe, y ya está en lo suyo. Si tarda, viene caminando.
   let seEnsena = false;
   const alInstante = () => FOTO || !cuadro || !seEnsena || reposo.matches;
-  const cachorrito = pel || !op.dia || !leToca(op.dia) ? null : trae('peluche').catch(() => {});
+  const cachorrito = pel || !op.dia || !leToca(op.dia) ? null : Promise.all([trae('peluche').catch(() => {}), losJuegos(op.dia, 19.6)]);
   const peluche = () => {
-    if (pel) { conCena(false); return; }
+    // Quien dejó el valle abierto toda la noche los recibe temprano, antes de que bajen.
+    if (pel) { conCena(false); if (dia.hermanos) { if (jue) juntos(); else losJuegos(dia, 7.6)?.then(juntos); } return; }
     if (viene || destruido || !leToca(dia)) return;
     viene = true;
-    trae('peluche').then((m) => {
+    Promise.all([trae('peluche'), losJuegos(dia, 19.6)]).then(([m]) => {
       if (destruido) return;
       const antes = momentoDe(dia);
       pel = m;
       llegan(m.visten);
       mom?.suma(m, alInstante());
       conCena(!alInstante()); // con el movimiento reducido no hay cuadros en los que llegar
+      if (dia.hermanos) juntos();
       ponDia({}, antes);
     }).catch(() => { viene = false; });
   };
@@ -499,8 +505,9 @@ export async function montar(lienzo, op) {
     if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
     const momento = momentoDe(dia);
     cofre.pon(dia.capsula, momento === 'capsula');
+    peluche(); // antes que la plaza: así ya se sabe si el cachorrito anda con ellos
     if ((momento || dia.navidad || (pel && juegan())) && !mom) {
-      mom = momentos(osos, FOTO, lasDoce, () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, s: segundo(), carta: her.carta, ratos: her.ratos, turno: dia.turno }));
+      mom = momentos(osos, FOTO, lasDoce, () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula, s: segundo(), carta: her.carta, ratos: her.ratos, turno: dia.turno, juega: juegan() }));
       if (diez) mom.suma(diez);
       if (pel) mom.suma(pel, alInstante());
       sinEspejo(mom.grupo);
@@ -551,7 +558,6 @@ export async function montar(lienzo, op) {
     bar.festeja(Boolean(dia.navidad));
     if (vec.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) sinEspejo(vec.grupo);
     if (her.pon(dia.hermanos)) { sinEspejo(her.grupo); veg.userData.despeja(estorba); }
-    peluche();
     if (her.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
     if (her.visitas.compania?.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
     hayCirco(Boolean(dia.circo));
