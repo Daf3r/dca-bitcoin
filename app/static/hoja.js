@@ -707,15 +707,16 @@ function leerRenglon() {
   pintarHoja();
   guardarBorrador();
   const cuanto = [v.usd && usdMovimiento(v.usd), v.sats && satsConUnidad(v.sats)].filter(Boolean).join(' por ');
-  const enWallet = (x) => nombreWallet(S.wallets, Number(x) || 0), dia = fechaEscrita(v.fecha || hoy, hoy);
+  const dia = fechaEscrita(v.fecha || hoy, hoy);
+  const ruta = traslado && trayectoTraslado();
   dice(traslado
-    ? `Traslado de ${cuanto} · ${v.alExchange ? `de ${enWallet(H.wallet)} a Quantfury` : `de Quantfury a ${enWallet(H.wallet)}`} · ${dia}${v.comision ? ` · comisión de ${satsConUnidad(v.comision)}` : ''}`
-    : `${H.tipo === 'venta' ? 'Venta' : v.extra ? 'Compra extra' : 'Compra'} de ${cuanto} · ${H.tipo === 'venta' ? 'sale de' : 'en'} ${H.lugar === 'q' ? 'Quantfury' : enWallet(H.lugar)} · ${dia}${v.precio && H.precio ? ` · BTC a $${H.precio}` : ''}`);
+    ? `Traslado de ${cuanto} · de ${ruta.desde} a ${ruta.hasta} · ${dia}${v.comision ? ` · comisión de ${satsConUnidad(v.comision)}` : ''}`
+    : `${H.tipo === 'venta' ? 'Venta' : v.extra ? 'Compra extra' : 'Compra'} de ${cuanto} · ${H.tipo === 'venta' ? 'sale de' : 'en'} ${nombreExtremo(H.lugar)} · ${dia}${v.precio && H.precio ? ` · BTC a $${H.precio}` : ''}`);
 }
 linea.addEventListener('focus', traerLector);
 linea.addEventListener('input', leerRenglon);
 // Si corriges la hoja a mano, el renglón ya no dice lo que hay: se vacía.
-const A_MANO = new Set(['h-sats', 'h-usd', 'h-precio', 'h-fecha', 'h-extra', 'h-comision', 'h-com-e-in']);
+const A_MANO = new Set(['h-sats', 'h-usd', 'h-precio', 'h-fecha', 'h-extra', 'h-comision', 'h-com-e-in', 'h-wallet-nueva']);
 hoja.addEventListener('input', (e) => { if (linea.value && A_MANO.has(/** @type {HTMLElement} */ (e.target).id)) limpiarLinea(); }, true);
 for (const id of ['h-dia', 'h-sentido']) $(id).addEventListener('click', limpiarLinea, true);
 /** (69 · 38) La wallet del último traslado, si sigue activa: es la que se propone en el siguiente (se puede cambiar). */
@@ -826,6 +827,28 @@ function walletElegida() {
 }
 /** (70) El origen de un traslado entre wallets (0 = «Mi wallet»). */
 const walletDeElegida = () => (H.walletDe === '' ? 0 : Number(H.walletDe));
+const nombreExtremo = v => v === 'q' ? 'Quantfury' : v === null || v === 'nueva' ? H.walletNueva.trim() || 'Nueva wallet' : nombreWallet(S.wallets, Number(v));
+// (774) Una sola pareja para la frase, el carro, el recibo y el envío. 0 es Mi wallet y null la que se va a crear.
+function trayectoTraslado() {
+  const sentido = H.sentido, entre = sentido === 'entre_wallets', wallet = walletElegida();
+  const de = sentido === 'a_wallet' ? 'q' : entre ? walletDeElegida() : wallet;
+  const a = sentido === 'a_exchange' ? 'q' : wallet;
+  // La caja del exchange siempre queda a la derecha. Dos bolsillos conservan sus puestos al intercambiar las cuentas.
+  const derecha = a === 'q' || (entre && de < (a ?? Infinity));
+  const cuentas = { wallet_id: (de === 'q' ? a : de) || null, ...(entre ? { wallet_destino_id: a || null } : {}) };
+  const elegidas = de !== a && (a !== null || !!H.walletNueva.trim());
+  return { sentido, desde: nombreExtremo(de), hasta: nombreExtremo(a), entre, derecha, cuentas, elegidas };
+}
+function pintarTrayecto(ruta) {
+  const via = $('h-via');
+  if (!ruta && via.hidden) return;
+  via.hidden = !ruta;
+  const desde = ruta?.desde || '', hasta = ruta?.hasta || '';
+  if ($('h-via-de').textContent !== desde) $('h-via-de').textContent = desde;
+  if ($('h-via-a').textContent !== hasta) $('h-via-a').textContent = hasta;
+  via.toggleAttribute('data-entre', !!ruta?.entre);
+  via.toggleAttribute('data-derecha', !!ruta?.derecha);
+}
 /** (70) Una wallet por su nombre, entre comillas latinas como en el resto de la hoja: «Mi wallet», «Ledger». */
 const comillas = (id) => `«${nombreWallet(S.wallets, id)}»`;
 /**
@@ -1155,20 +1178,19 @@ function avisoSaldo(revision, ancla, fechaAnulacion = '') {
 }
 
 // Resumen junto a Guardar. Los nombres de las wallets solo se insertan como texto.
-function pintarRecibo(d) {
+function pintarRecibo(d, ruta) {
   const caja = $('h-recibo');
   // Si se editó el borrador antes de comprobarlo, sus importes podrían
   // diferir de los confirmados. Solo se resumen al elegir un nuevo envío.
-  caja.hidden = !d || !!d.precioMal || !!d.sinPrecio || (!$('h-incierto').hidden && !$('h-revisado').checked && !reintento);
+  const incierto = !$('h-incierto').hidden && !$('h-revisado').checked && !reintento;
+  pintarTrayecto(!incierto && ruta?.elegidas ? ruta : null);
+  caja.hidden = !d || !!d.precioMal || !!d.sinPrecio || incierto || (d.traslado && !ruta.elegidas);
   if (caja.hidden) { caja.textContent = ''; return; }
-  const wallet = id => id === 'nueva' ? H.walletNueva.trim() || 'Nueva wallet' : nombreWallet(S.wallets, Number(id));
   if (d.traslado) {
-    const desde = H.sentido === 'a_wallet' ? 'Quantfury' : wallet(H.sentido === 'entre_wallets' ? H.walletDe : H.wallet);
-    const hasta = H.sentido === 'a_exchange' ? 'Quantfury' : wallet(H.wallet);
     const coste = H.sentido !== 'a_exchange' && leerSats(H.comision) ? ` · comisión ${satsConUnidad(Number(H.comision))}` : '';
-    caja.textContent = `${desde} → ${hasta} · ${satsConUnidad(d.sats)}${coste}`;
+    caja.textContent = `${ruta.desde} → ${ruta.hasta} · ${satsConUnidad(d.sats)}${coste}`;
   } else {
-    const lugar = H.lugar === 'q' ? 'Quantfury' : wallet(H.lugar);
+    const lugar = nombreExtremo(H.lugar);
     caja.textContent = `${H.estimado ? '≈ ' : ''}${satsConUnidad(d.sats)} ${H.tipo === 'venta' ? 'de' : 'en'} ${lugar} · ${d.exacto ? '' : '≈ '}${usdMovimiento(d.monto)}`;
   }
 }
@@ -1293,7 +1315,9 @@ function pintarHoja() {
   const revision = $('hc-revision');
   quitarDetalle(revision);
   revision.hidden = true;
-  pintarRecibo(pendiente || faltaWallet ? null : d);
+  const incompleto = pendiente || faltaWallet || (H.tipo === 'traslado' && $('h-linea').hasAttribute('aria-invalid'));
+  const trayecto = !incompleto && H.tipo === 'traslado' ? trayectoTraslado() : null;
+  pintarRecibo(incompleto ? null : d, trayecto);
   const venta = H.tipo === 'venta';
   if (H.tipo !== 'traslado') {
     pintarDinero(d, faltaPrecio);
@@ -1741,12 +1765,12 @@ async function guardarTraslado(d, fecha) {
       H.wallet = String(w.id);
       H.walletNueva = '';
     }
-    const wid = walletElegida();
+    // Se vuelve a leer el par después del alta porque la nueva wallet ya tiene su id.
+    const { sentido, cuentas } = trayectoTraslado();
     // El gasto de retiro se escribe junto al traslado, pero después
     // sigue siendo editable y anulable por separado. El servidor anterior
     // rechaza la comisión en a_wallet y no puede guardar solo una parte.
-    const cuerpo = { fecha, sats: d.sats, sentido: H.sentido, txid: extraerTxid(H.txid), nota: H.nota.trim(),
-      ...(entre ? { wallet_id: walletDeElegida() || null, wallet_destino_id: wid || null } : { wallet_id: wid || null }),
+    const cuerpo = { fecha, sats: d.sats, sentido, txid: extraerTxid(H.txid), nota: H.nota.trim(), ...cuentas,
       ...(comE.sats ? { comision: comE.sats, comision_monto: comE.monto } : {}),
       ...(comE.sats && !entre ? { gasto_retiro: true } : {}) };
     const { gasto = null, ...t } = await anotarUnaVez('/api/traslados', cuerpo);

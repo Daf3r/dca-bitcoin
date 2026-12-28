@@ -684,7 +684,18 @@
     <div class="dia-cols" id="dia-cols">
       <section class="dia-bloque" id="dia-hace-b" aria-labelledby="t-dia-hace"><h3 id="t-dia-hace"><i class="pz pz-hace" aria-hidden="true"></i>Hace un año</h3><p class="dia-tal" id="dia-tal" hidden></p><p id="dia-hace"></p><p class="dia-nota" id="dia-nota" hidden><span id="dia-nota-k"></span> <span class="dia-nota-q" id="dia-nota-q"></span></p></section>
       <section class="dia-bloque" aria-labelledby="t-dia-cla"><h3 id="t-dia-cla"><i class="pz pz-sobre" aria-hidden="true"></i>Clasificados</h3><ul class="dia-clasif" id="dia-clasif"></ul></section>
-      <section class="dia-bloque" aria-labelledby="t-dia-pro"><h3 id="t-dia-pro"><i class="pz pz-tiempo" aria-hidden="true"></i>Pronóstico de la montaña</h3><p id="dia-pron"></p><div id="dia-tiempo" aria-hidden="true"></div></section>
+      <section class="dia-bloque" aria-labelledby="t-dia-pro">
+        <h3 id="t-dia-pro"><i class="pz pz-tiempo" aria-hidden="true"></i>Pronóstico de la montaña</h3><p id="dia-pron"></p><div id="dia-tiempo" aria-hidden="true"></div>
+        <details class="pliego" id="dia-herbario">
+          <summary class="enlace">
+            <strong>Herbario</strong>
+            <span class="pliego-abrir">Comparar flores</span><span class="pliego-cerrar">Juntar las hojas</span>
+            <span class="pliego-flores" aria-hidden="true"></span>
+            <span class="flor-seca">Maquilishuat</span><span class="flor-lluvia">Flor de izote</span>
+          </summary>
+          <div class="pliego-nombres"><span>Flor de izote</span> <span>Maquilishuat</span></div>
+        </details>
+      </section>
     </div>
   </section>
 
@@ -1239,6 +1250,15 @@
               <button class="secundario" type="button" id="dh-anuario" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg>Anuario</button>
               <button class="secundario" type="button" id="dh-fiestas" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-campanario"/></svg>Almanaque</button>
             </div>
+            <details class="pliego" id="dh-relieve">
+              <summary class="enlace">
+                <span class="pliego-monte" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span><strong>Entre las páginas</strong>
+                  <span class="pliego-abrir">Separar las láminas</span><span class="pliego-cerrar">Juntar las láminas</span>
+                </span>
+              </summary>
+              <div>De cerca a lejos, la orilla, el pueblo, la cumbre y el cielo.</div>
+            </details>
           </div>
         </div>
         <!-- La cordillera de los años: un cerro por año, tan alto como los sats que se sumaron ese año. Cada uno abre su año. -->
@@ -1556,6 +1576,12 @@
       <label class="h-wallet-l" id="h-wallet-nueva-l" for="h-wallet-nueva" hidden>Nombre de la wallet nueva
         <input id="h-wallet-nueva" type="text" maxlength="24" autocomplete="off" placeholder="Por ejemplo: Ledger">
       </label>
+      <!-- (774) Se lee en orden de viaje. Solo las fichas de arriba eligen las cuentas. -->
+      <p id="h-via" hidden>
+        <span>Entrega <bdi id="h-via-de"></bdi></span>
+        <i aria-hidden="true"></i>
+        <span>Recibe <bdi id="h-via-a"></bdi></span>
+      </p>
     </div>
     <!-- (70) Entre wallets, la comisión de red va a la vista: sale de la wallet de origen y baja el saldo (el servidor la anota como gasto).
          Lo explica la ayuda de los sats (#hc-uno), sin un párrafo más: la página va justa de nodos (prueba de mil compras). -->

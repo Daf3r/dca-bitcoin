@@ -17915,4 +17915,75 @@ html[data-tv]:is([data-efectos="todos"], [data-efectos="esenciales"]) .tvt-llega
 html[data-tv]:is([data-efectos="todos"], [data-efectos="esenciales"]) .tvt-va { animation: tvt-va 0.6s ease-in both; }
 @keyframes tvt-llega { from { opacity: 0; transform: translateY(0.3em); } }
 @keyframes tvt-va { from { opacity: 1; } to { opacity: 0; transform: translateY(-0.3em); } }
+/* 774 · Las piezas se fotografían por separado con la misma cámara ortográfica (valle3d/interiores.mjs).
+   Solo se desplazan sobre los carriles. Cada tira se pide al mostrar su sección. */
+.pliego { min-width: 0; }
+.pliego > summary.enlace {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  width: 100%; margin: 0; padding: 0; list-style: none; text-decoration: none;
+  text-align: center; line-height: 1.35; overflow-wrap: anywhere; scroll-margin-block: 76px 104px;
+}
+.pliego summary::-webkit-details-marker { display: none; }
+.pliego summary:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; border-radius: 8px; }
+.pliego summary strong { font: 640 1.125rem/1.2 var(--serif); }
+.pliego-abrir, .pliego-cerrar { text-decoration: underline; text-decoration-color: var(--naranja-txt); text-underline-offset: 4px; }
+.pliego:not([open]) .pliego-cerrar, .pliego[open] .pliego-abrir { display: none; }
+.pliego-flores, .pliego-monte, #h-via > i {
+  display: block; position: relative; isolation: isolate; overflow: hidden;
+  background: var(--tira) 0 0 / 100% var(--largo) no-repeat;
+}
+.pliego-flores::before, .pliego-flores::after, .pliego-monte i, #h-via > i::after {
+  content: ""; position: absolute; inset: 0;
+  background: var(--tira) 0 var(--fila) / 100% var(--largo) no-repeat;
+}
+
+/* La flor de la temporada queda delante al guardar las hojas. Abiertas, conservan la posición de sus nombres. */
+#dia-herbario {
+  width: min(100%, 14rem); margin: 14px auto 0; padding-top: 12px; border-top: 1px solid var(--dia-filo);
+  text-align: center; font: 580 .875rem/1.35 var(--sans);
+}
+#dia-herbario summary { flex-direction: column; gap: 5px; }
+.pliego-flores { --tira: url("foto-herbario.webp"); --largo: 300%; width: min(100%, 204px); aspect-ratio: 68 / 49; }
+.pliego-flores::before { --fila: 50%; }
+.pliego-flores::after { --fila: 100%; }
+html[data-epoca="lluviosa"] .pliego-flores::before { z-index: 1; }
+#dia-herbario[open] .pliego-flores::before { transform: translateX(-22.5%); }
+#dia-herbario[open] .pliego-flores::after { transform: translateX(22.5%); }
+#dia-herbario[open] :is(.flor-seca, .flor-lluvia), html[data-epoca="lluviosa"] .flor-seca,
+html:not([data-epoca="lluviosa"]) .flor-lluvia { display: none; }
+.pliego-nombres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 5px; overflow-wrap: anywhere; }
+
+/* Delante de la tapa, las cuatro láminas. La separación invierte la proyección de las guías de latón. */
+#dh-relieve { border-top: 1px solid var(--s3); padding-top: 10px; }
+#dh-relieve summary > span + span { display: grid; gap: 6px; padding-bottom: 6px; }
+#dh-relieve > div { margin-top: 8px; color: var(--txt2); font-size: .9375rem; text-wrap: balance; text-align: center; }
+.pliego-monte { --tira: url("foto-relieve.webp"); --largo: 500%; width: min(100%, 216px); aspect-ratio: 3 / 2; }
+.pliego-monte i:first-child { --fila: 25%; --x: 9.375%; --y: -4.21875%; }
+.pliego-monte i:nth-child(2) { --fila: 50%; --x: 3.125%; --y: -1.40625%; }
+.pliego-monte i:nth-child(3) { --fila: 75%; --x: -3.125%; --y: 1.40625%; }
+.pliego-monte i:last-child { --fila: 100%; --x: -9.375%; --y: 4.21875%; }
+#dh-relieve[open] .pliego-monte i { transform: translate(var(--x), var(--y)); }
+
+/* El carro señala a dónde van los sats. Texto siempre de origen a destino y dibujo según la posición de cada cuenta. */
+#h-via:not([hidden]) {
+  display: grid; grid-template-columns: minmax(0, 1fr) min(36%, 9rem) minmax(0, 1fr); align-items: center;
+  gap: 4px; margin: 0; color: var(--txt2); font: 500 .875rem/1.25 var(--sans); text-align: center;
+}
+#h-via bdi { display: block; color: var(--txt); font-weight: 650; overflow-wrap: anywhere; }
+@media (max-width: 374px) {
+  html[data-letra="muy-grande"] #h-via:not([hidden]) { grid-template-columns: minmax(0, 1fr) 30% minmax(0, 1fr); gap: 2px; }
+}
+#h-via:not([data-derecha]) span:first-child { order: 1; }
+#h-via:not([data-derecha]) span:last-child { order: -1; }
+#h-via > i { --tira: url("foto-traslado.webp"); --largo: 400%; aspect-ratio: 20 / 9; width: 100%; }
+#h-via[data-entre] > i { background-position-y: calc(100% / 3); }
+#h-via > i::after { --fila: calc(200% / 3); transform: translateX(-4%); }
+#h-via[data-derecha] > i::after { --fila: 100%; transform: translateX(4%); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-efectos="ninguno"], [data-oculta], [data-discreto], [data-ligero]) {
+    & .pliego-flores::before, & .pliego-flores::after,
+    &:not([data-fija]) .pliego-monte i { transition: transform var(--m-largo) var(--m-cambia); }
+    & #h-via > i::after { transition: transform var(--m-medio) var(--m-cambia); }
+  }
+}
 :root { --fin-estilos: 1; }
