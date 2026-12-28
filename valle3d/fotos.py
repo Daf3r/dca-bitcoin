@@ -55,15 +55,15 @@ FOTOS = {
     'dolar-dia': (72, 1, 1, None), 'dolar-tarde': (72, 1.04, 1, None), 'dolar-noche': (72, 1.14, 1.02, None),
     # El puente de «Pulso de la red», sin el sol ni la luna (quedan a la derecha del corte): el astro lo pone la app, con la fase de esa noche.
     'via-dia': (80, 1, 1, (0, 0, 1254, 760)), 'via-tarde': (80, 1.04, 1, (0, 0, 1254, 760)), 'via-noche': (80, 1.14, 1.02, (0, 0, 1254, 760)),
-    **{f'mas-{k}-{h}': (74, {'dia': 1, 'tarde': 1.04, 'noche': 1.14}[h], 1, None) for k in ('bajo', 'alto') for h in ('dia', 'tarde', 'noche')},
+    **{f'mas-{k}-{h}': (54 if k == 'alto' else 74, {'dia': 1, 'tarde': 1.04, 'noche': 1.14}[h], 1, None) for k in ('bajo', 'alto') for h in ('dia', 'tarde', 'noche')},
     # El lago de «Resultado» (515).
     'lago-dia': (70, 1, 1.02, None), 'lago-tarde': (70, 1.04, 1, None), 'lago-noche': (70, 1.16, 1.02, None),
     # «Los farolitos del lago» (592): un poco más oscuro, para que manden las luces.
     'farolitos-lago': (70, 0.96, 1.04, None),
     # «Año por año» (464): el prado junto al lago; los pinos van aparte.
     'prado-dia': (76, 1, 1, None), 'prado-tarde': (76, 1.04, 1, None), 'prado-noche': (76, 1.14, 1.02, None),
-    # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
-    **{f'fondo-{k}{x}': (76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
+    # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan. Donde salen los cinco, con más dentro, un poco más comprimidos: pesan lo que pesaban. (768)
+    **{f'fondo-{k}{x}': (62 if 'ocaso' in k else 76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
        for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad portal'.split() for x in ('', '-alta')},
     **{f'mirador-{k}{x}': (76, 1.14 if k == 'noche' else 1, 1, None) for k in 'dia ocaso noche'.split() for x in ('', '-cuadrada')},
 }
@@ -136,6 +136,13 @@ for lugar in ('faro molino embarcadero garzas vado ninfas prado arco escalinata 
             foto = Image.open(ruta).convert('RGB').resize((600, 567), Image.LANCZOS)
             foto.save(os.path.join(APP, f'foto-lugar-{lugar}-{hora}.webp'), quality=68, method=6)
             print('lugar', lugar, hora)
+
+# (768) «Claro» y «Oscuro» en «Tu cuenta»: la montaña en chiquito.
+for h, luz in (('dia', 1), ('noche', 1.14)):
+    ruta = os.path.join(sys.argv[1], f'cuenta-mini-{h}.png')
+    if os.path.exists(ruta):
+        ImageEnhance.Brightness(Image.open(ruta).convert('RGB').resize((304, 200), Image.LANCZOS)).enhance(luz).save(os.path.join(APP, f'cuenta-mini-{h}.webp'), quality=68, method=6)
+        print('mini', h)
 
 # Las miniaturas de «Cartas de luz» y de la postal, en una sola tira: catorce vistas de 288 × 162.
 TIRA = [f'fondo-{k}{x}' for x in ('', '-navidad') for k in 'alba dia ocaso azul noche'.split()] + [f'mirador-{k}' for k in 'dia ocaso noche'.split()] + ['fondo-portal']

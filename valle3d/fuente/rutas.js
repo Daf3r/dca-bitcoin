@@ -219,7 +219,7 @@ const juntos = ([a, b], [c, d], lento) => {
   return m;
 };
 /** De cada encuadre, tres semillas probadas: con ellas el paseo sale sin apenas volver atrás (armarlo tarda unos milisegundos) y los dos se mueven bastante. */
-const SEMILLAS = { ancho: [233, 37, 193], circo: [255, 3, 128], alto: [319, 140, 76] };
+const SEMILLAS = { ancho: [233, 677, 193], circo: [255, 3, 128], alto: [319, 140, 76] };
 /**
  * Bajan del bosque, van de bocado en bocado por el prado y vuelven a subir. A cada bocado (`hasta`) echan a andar los dos a la vez, y sus caminos
  * se eligen para que nunca se crucen: la cría va brincando a otro punto de por ahí cerca, donde su madre no la tape.
@@ -290,8 +290,8 @@ function venado(cual, L) {
 }
 // ── El torogoz y el tecolote, en el palo seco ──
 function torogoz(cual, L) {
-  const C = CIELO[cual], s = sitio(L, cual), R = [0, 1, 2].map(s.rama), mece = (para, mira1, m) => ({ para, mira: mira1, brinca: true, rama: 1, muestra: m }), [fx, fz] = s.en(cual !== 'alto' ? 3.4 : -0.4, cual !== 'alto' ? 1.6 : 2.4);
-  /** Sale tras un bichito, lo coge en el aire a un metro del suelo y vuelve a su rama por el otro lado: una lazada. */
+  const C = CIELO[cual], s = sitio(L, cual), R = [0, 1, 2].map(s.rama), mece = (para, mira1, m) => ({ para, mira: mira1, brinca: true, rama: 1, muestra: m }), [fx, fz] = s.en(...{ ancho: [-1.7, 2.6], circo: [3.4, 1.6], alto: [-0.4, 2.4] }[cual]);
+  /** Sale tras un bichito, del otro lado del claro, lo coge en el aire a un metro del suelo y vuelve a su rama por el otro lado: una lazada. */
   const caza = (i) => {
     const [x, y, z] = R[i], l = hypot(fx - x, fz - z), a = [(fx - x) / l, (fz - z) / l], n = [-a[1], a[0]], en = (u, w, h) => [x + a[0] * l * u + n[0] * w, h, z + a[1] * l * u + n[1] * w];
     return { vuela: R[i], ry: atan2(-a[0] + 0.5 * n[0], -a[1] + 0.5 * n[1]), por: [en(0.62, 1.1, mezcla2(y, s.y, 0.5)), en(1.05, 0, s.y + 1.2), en(0.6, -1.5, s.y + 2.4)], v: 6 };

@@ -1,13 +1,13 @@
 // (766) Puppy y el más chico, detrás de los tres hermanos: por dónde van de un rato a otro, cuándo salen y cuándo llegan. Los tres no cambian por ellos: se lee su plan (tres-plan.js) y se acomodan, sin pisarle los talones a nadie. El guía va
 // adelante; Puppy va y viene entre ellos; el más chico se queda atrás y da carreritas para alcanzarlos. Aquí no se dibuja nada.
 import { paseo } from './camina.js';
-import { L, pasos } from './juegos.js';
-import { A_COCINAR, caminoSuyo, R, SITIO } from './juntos-lugares.js';
+import { enJuego, L, pasos, va as enSuJuego } from './juegos.js';
+import { caminoSuyo, R, SITIO } from './juntos-lugares.js';
 import { ATAJO, dentroDe, DETRAS, enPuerta, entre, pisoAbajo, POR, porDetras, RATOS, rodea } from './tres-lugares.js';
 import { donde } from './tres-plan.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { ceil, floor, hypot, max, min, round } = Math, H = 3600, TRES = ['guia', 'camisita', 'chiquitin'];
+const { abs, ceil, floor, hypot, max, min, round } = Math, H = 3600, TRES = ['guia', 'camisita', 'chiquitin'];
 /** Cada cuánto se mira si se topa con alguien, y cada cuánto se apunta por dónde va. */
 const CADA = 0.3, PASITO = 0.1;
 /** Lo más que corren, y cuánto después que los tres quieren llegar. */
@@ -44,13 +44,13 @@ function esquiva(P, sitios) {
   }
   return l;
 }
-/** De un sitio a otro. `puntos`: el camino; `r0` y `r1`: hacia dónde mira al salir y al llegar; `sale`: lo más pronto; `llega`: cuándo querría llegar; `otros`: con quién no se puede topar. */
-function camina(q, puntos, { r0, r1, sale, llega, otros, tu, estan = [] }) {
+/** De un sitio a otro. `puntos`: el camino; `r0` y `r1`: hacia dónde mira al salir y al llegar; `sale`: lo más pronto; `llega`: cuándo querría llegar; `otros`: con quién no se puede topar; `espera`: cuánto puede tardarse en salir. */
+function camina(q, puntos, { r0, r1, sale, llega, otros, tu, estan = [], espera = 45 }) {
   const P = paseo(esquiva(rodea(puntos, tu), estan), 1), D = P.largo, dentro = ([x, z]) => dentroDe(x, z);
   let mejor = null;
   // Si falta mucho, no se van solos adelante: esperan a que pasen los tres.
   const t1 = max(sale, llega - D / 1.15);
-  for (let t0 = t1; t0 < t1 + 45; t0 += 0.4) {
+  for (let t0 = t1; t0 < t1 + espera; t0 += 0.4) {
     const T = tope(llega - t0, D / CORRE, D / 0.85) || 1, l = ritmo(q, D, T);
     let falta = 0;
     for (let u = 0; u <= T + 1 && falta < (mejor?.falta ?? 99); u += CADA) {
@@ -91,19 +91,23 @@ function camina(q, puntos, { r0, r1, sale, llega, otros, tu, estan = [] }) {
 const puerta = (r, tu, cocina) => { const p = POR[RATOS[r]?.por]; return p ? ['', [p.dentro, ...p.puerta, ...p.via]] : cocina || porDetras(tu) ? ['detras', [DETRAS]] : ['bodega', [ATAJO.dentro, ...ATAJO.puerta]]; };
 const entrada = (r, tu, q, cocina) => { const [cruce, P] = puerta(r, tu, cocina); return [...P, ...(cruce ? caminoSuyo(cruce, r, q) : R[r].entra[q]), R[r].estan[q]]; };
 const salida = (r, tu, q) => { const [cruce, P] = puerta(r, tu); return [R[r].estan[q], ...(cruce ? caminoSuyo(r, cruce, q) : R[r].sale[q]), ...P.reverse()]; };
-/** A dónde van ellos cuando los tres van a `r`: a lo mismo, si ahí tienen sitio; a la cocina, detrás de las casas, si ya casi es hora de almorzar, y Puppy también al atardecer, que ya hay que ver qué se cena; si no, a su tablado. */
-const destino = (r, q, en) => (SITIO[r]?.en[q] ? r : /^(comen|libreria)$/.test(r) || (q === 'peluche' && r === 'atardecer' && en !== 'casa') ? 'cocina' : 'casa');
+/** A dónde van ellos cuando los tres van a `r`: a lo mismo, si ahí tienen sitio; a la cocina, detrás de las casas, si ya es hora de almorzar; si no, a su tablado. */
+const destino = (r, q) => (SITIO[r]?.en[q] ? r : r === 'comen' ? 'cocina' : 'casa');
 /** Cuando los tres suben, ellos se les adelantan estos segundos, primero el más chico: arriba no caben todos a la vez por la trampilla. */
 const ADELANTE = { peluche: -28, peque: -44 };
-/** Cuánto antes de la cena baja Puppy a hacerla; a qué hora vuelve; hasta cuándo juega suelto en la plaza. */
-const COCINA = A_COCINAR * H, VUELVE = 19.52 * H, SUELTO = 17.5 * H, FIN = 24 * H + 99;
+/** (768) Puppy, cuando lo suyo es otra cosa: cuántos segundos antes de cocinar en la plaza baja de su tablado, y cuántos después de recoger vuelve; cuánto antes de la cena baja por la charola, y cuánto después de guardarla sube. En medio, menos de un minuto sin verlo. */
+const ANTES = 32, LUEGO_SUBE = 40, POR_LA_CENA = 78, GUARDA = 58, FIN = 24 * H + 99;
+/** (768) Los viajes de los tres y, además, el paso de un juego al que sigue: como no se mueven de la ronda, su plan no lo apunta. */
+const conJuegos = ({ viajes, ratos }) => { const l = Object.keys(ratos).filter((r) => RATOS[r].prado), pega = l.flatMap((b) => { const { c0 } = ratos[b], a = l.find((r) => abs(ratos[r].c0 + ratos[r].dura - c0) < 1); return a ? [[c0, c0, b, a, []]] : []; }); return [...viajes, ...pega].sort((x, y) => x[0] - y[0]); };
 
 /**
  * El día de uno de los dos: [{ en, t0, t1 }…]. `en`: `casa`, en el tablado; `baja` y `sube`, por la trampilla; `mesa`, el almuerzo; `anda`, de camino (`w`); y `rato`, en su sitio de ese rato (`r`). En lo que falta no se le ve.
  * `desde`: el segundo en que llegó el archivo, si el valle ya estaba a la vista; `otro`: el día del otro, para no topárselo; `baja`, `sube`: lo que tarda por la trampilla; `mesa`: [cuándo sale a almorzar, cuándo acaba].
  */
 export function diaDe(q, plan, desde, otro, { baja, sube, mesa }) {
-  const V = plan.viajes, tu = plan.tu ?? 0, l = [], chico = q === 'peque', hora = (v, cual, n = 1) => { const e = v[4]?.filter(([x]) => cual.includes(x)); return v[0] + (n ? e?.at(-1)?.[2] : e?.[0]?.[1]) || v[0]; };
+  const V = conJuegos(plan), tu = plan.tu ?? 0, l = [], chico = q === 'peque', hora = (v, cual, n = 1) => { const e = v[4]?.filter(([x]) => cual.includes(x)); return v[0] + (n ? e?.at(-1)?.[2] : e?.[0]?.[1]) || v[0]; };
+  /** De qué hora a qué hora lo pone la plaza o la cena, y no este plan. */
+  const [fuego, apaga] = chico ? [] : (plan.fogon ?? []).map((h) => h * H), cena = !chico && plan.ratos.cenan, sirve = cena ? [cena.c0 - POR_LA_CENA, cena.c0 + cena.dura + GUARDA] : [FIN, 0], ocupado = (s) => (s > fuego - ANTES && s < apaga + LUEGO_SUBE) || (s > sirve[0] && s < sirve[1]);
   let en = 'cocina', t = desde, i = 0;
   const pon = (x) => { if (en !== 'cocina') l.at(-1).t1 = x.t0; l.push(x); t = x.t1; en = 'cocina'; }, queda = (r) => { l.push(SITIO[r] ? { en: 'rato', r, t0: t, t1: FIN } : { en: r, t0: t, t1: FIN }); en = r; };
   const anda = (v, puntos, op) => { const w = camina(q, puntos.map(([x, z]) => [x, z]), { ...op, tu, otros: [...(v.tres ??= losTres(plan, v[0] - 3, v[1] + 75)), ...(otro ? [{ q: otro.q, en: (s) => dondeVa(otro, s) }] : [])] }); pon({ en: 'anda', t0: w.t0, t1: w.t1, w }); };
@@ -117,7 +121,8 @@ export function diaDe(q, plan, desde, otro, { baja, sube, mesa }) {
   /** Quién está ya en ese rato cuando él llega: los tres y, si es el más chico, Puppy. */
   const parados = (r) => [...TRES, ...(chico ? ['peluche'] : [])].flatMap((x) => { const p = x === 'peluche' ? R[r].estan[x] : RATOS[r].estan[x]; return p ? [[p[0], p[1], 0.45 * (L[q] + L[x]) + 0.12]] : []; });
   const mira = (r) => R[r].estan[q][2], por = (r) => R[r].por ?? '';
-  if (desde > 0) {
+  if (desde > 0 && ocupado(desde)) i = V.length;
+  else if (desde > 0) {
     // El valle ya estaba a la vista: llega por donde llegan todos, y no de golpe.
     i = V.findIndex((v) => v[0] > desde); if (i < 0) i = V.length;
     const v = V[i - 1], r = v?.[2], va = v ? destino(r, q) : 'casa';
@@ -126,22 +131,38 @@ export function diaDe(q, plan, desde, otro, { baja, sube, mesa }) {
     else if (va === 'casa') { porTrampilla('sube', subir(desde + 1, suyo('sube', desde)?.t0)); queda('casa'); }
   } else queda('casa');
   for (; i < V.length; i++) {
-    const v = V[i], [sale, llega, r] = v, va = destino(r, q, en), de = en, pronto = max(sale + (r === 'arriba' ? ADELANTE[q] : 0.6), t), aqui = SITIO[en] ? en : '';
-    if (!chico && en === 'cocina' && sale > SUELTO) break; // ya está con la cena: vuelve después, como siempre
+    const v = V[i], [sale, llega, r] = v, va = destino(r, q), de = en, pronto = max(sale + (r === 'arriba' ? ADELANTE[q] : 0.6), t), aqui = SITIO[en] ? en : '';
+    if (ocupado(sale)) break; // ya está con la cena
     if (va !== en) {
-      if (aqui && SITIO[va] && por(aqui) === por(va)) { anda(v, [R[aqui].estan[q], ...caminoSuyo(aqui, va, q), R[va].estan[q]], { r0: mira(aqui), r1: mira(va), sale: pronto, llega: llega + LUEGO[q], estan: parados(va) }); queda(va); continue; }
-      if (aqui) anda(v, va === 'cocina' && !por(aqui) ? [R[aqui].estan[q], ...caminoSuyo(aqui, 'detras', q)] : salida(aqui, tu, q), { r0: mira(aqui), sale: pronto, llega: hora(v, ['entra']) + (r === 'arriba' ? ADELANTE[q] + 2 : 1.5), estan: r === 'arriba' ? parados(aqui) : [] });
+      if (aqui && SITIO[va] && R[aqui].estan[q] === R[va].estan[q]) { t = pronto; l.at(-1).t1 = t; queda(va); continue; } // de un juego a otro, sin moverse de la ronda
+      if (aqui && SITIO[va] && por(aqui) === por(va)) { const antes = chico ? 0 : SITIO[aqui].antes ?? 0; anda(v, [R[aqui].estan[q], ...caminoSuyo(aqui, va, q), R[va].estan[q]], { r0: mira(aqui), r1: mira(va), sale: pronto - antes, llega: llega + LUEGO[q] - 1.5 * antes, estan: parados(va) }); queda(va); continue; }
+      const ya = va === 'cocina' ? SITIO[aqui]?.adelanta ?? 0 : 0;
+      if (aqui) anda(v, va === 'cocina' && !por(aqui) ? [R[aqui].estan[q], ...caminoSuyo(aqui, 'detras', q)] : salida(aqui, tu, q), { r0: mira(aqui), sale: max(pronto - ya, l.at(-1).t0), llega: hora(v, ['entra']) - ya + (r === 'arriba' ? ADELANTE[q] + 2 : 1.5), estan: r === 'arriba' || ya ? parados(aqui) : [] });
       else if (en === 'casa') porTrampilla('baja', max(t, r === 'comen' ? mesa[0] - (chico ? 3 : 5) - baja : chico ? max(hora(v, ['hoyo']) + 1.6, (suyo('baja', sale)?.t1 ?? 0) + 1.2 - baja) : hora(v, ['hoyo']) - 1.5)); // cuando ya brincó el último de los tres; el más chico, después de Puppy
       if (SITIO[va]) { anda(v, entrada(va, tu, q, de === 'cocina'), { r1: mira(va), sale: max(t + 0.8, hora(v, ['sale', 'baja'], 0)), llega: llega + LUEGO[q] + (SITIO[va].tarda ?? 0), estan: parados(va) }); queda(va); }
       else if (va === 'casa') { porTrampilla('sube', subir(t + 2.5, suyo('sube', sale)?.t0)); queda('casa'); }
     }
     if (r === 'comen') almuerza();
   }
-  const cena = plan.ratos.cenan, d = Object.assign(l, { q });
+  const d = Object.assign(l, { q });
   if (!chico) {
-    if (cena && en === 'casa' && t < cena.c0 - COCINA) porTrampilla('baja', max(t + 5, cena.c0 - COCINA));
-    else if (en === 'cocina' && t < SUELTO) d.suelto = [t + 15, SUELTO];
-    if (en !== 'casa') { porTrampilla('sube', max(VUELVE, t)); queda('casa'); }
+    const baja1 = (s) => { porTrampilla('baja', max(t + 5, s)); }, sube1 = (s) => { porTrampilla('sube', max(t, s)); queda('casa'); };
+    /** A media tarde, con el juego empezado: se va en un descanso, cuando ya no cabe otra vuelta antes de encender el fogón, y los demás siguen. */
+    const seVa = () => {
+      const r = en, { c0, dura } = plan.ratos[r], desde1 = t + 0.6 - c0, u = (s) => enJuego(r, s - c0, dura, desde1).u;
+      let s = fuego - 45;
+      while (s > t && u(s) >= u(s - 0.5)) s -= 0.5; // aquí empieza la última vuelta: se va en el descanso de antes, que todos están en su sitio
+      s = max(t + 1, s - 5.5);
+      anda({ 0: s, tres: [...TRES, 'peque'].map((q) => ({ q, en: (x) => { const e = enSuJuego(r, q, x - c0, dura, desde1); return [e.x, e.z]; } })) }, [R[r].estan[q], ...(por(r) ? puerta(r, tu)[1].toReversed() : caminoSuyo(r, 'detras', q))], { r0: mira(r), sale: s, llega: s + 30, espera: 2, estan: [...parados(r), [...R[r].estan.peque.slice(0, 2), 2]] });
+    };
+    // Lo que sigue ya no depende de los tres: cocina en la plaza, si se le va a ver; vuelve con su amigo; baja por la charola, y al final sube a dormir.
+    if (fuego && t < apaga) {
+      if (en === 'casa') baja1(fuego - ANTES); else if (SITIO[en] && t < fuego) seVa();
+      t = apaga + LUEGO_SUBE;
+      if (sirve[0] - t > 300) sube1(t);
+    }
+    if (en === 'casa' && t < sirve[0] - 60) baja1(sirve[0]);
+    if (en !== 'casa') sube1(t < sirve[1] ? sirve[1] : t);
   }
   return d;
 }

@@ -11,7 +11,7 @@ export const CENA = {
   /** (764) Cuando ya bajó, el chiquitín y el guía se vuelven a abrir: lo que se corre cada uno. Así su gorro, visto desde lejos, no le tapa la cara a nadie. En el orden en que pasan los tazones. */
   aparta: [0.95, 0.35, 0],
   /** Y lo que se hace para atrás el chiquitín mientras Puppy le pasa por delante, [x, z]. */
-  cede: [-0.1, -0.95],
+  cede: [0.12, -0.95],
   /** Él, de pie en la esquina de la manta, mientras reparte: [x, z, hacia dónde mira]. */
   sirve: [MX + 4, MZ + 1.1, -0.3],
   /** Las escaleras de la trampilla, de abajo hacia arriba: [x, y, z]. De subida mira hacia el frente; de bajada, hacia adentro. */

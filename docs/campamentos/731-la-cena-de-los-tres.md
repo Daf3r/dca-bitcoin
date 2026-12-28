@@ -2,11 +2,11 @@
 
 > **Desde el [764](764-la-cumbre-para-cinco.md)** cenan cinco: Puppy sirve de pie, baja al tablado y come con el más chico. La tabla y las fotos de aquí son de cuando eran cuatro; sigue valiendo lo demás.
 
-Todos los días de **18:50 a 19:20**, antes del cuento, Puppy les sube la cena a los tres osos de la cumbre. Los que no, en el [734](734-cuando-sale-puppy.md).
+Todos los días de **18:47 a 19:20**, antes del cuento, Puppy les sube la cena a los tres osos de la cumbre. Los que no, en el [734](734-cuando-sale-puppy.md).
 
 ![La cena en el valle](../pulido-visual/el-peluche/cena.webp)
 
-| Desde las 18:50 | Qué pasa |
+| Desde las 18:46:48 | Qué pasa |
 |---|---|
 | Un minuto antes | Sale de detrás de las casas con la charola y entra por la bodega |
 | 2 s | Los tres se arriman, uno detrás de otro, y se abre la trampilla |
@@ -28,6 +28,6 @@ Todos los días de **18:50 a 19:20**, antes del cuento, Puppy les sube la cena a
 ## Cómo se mira
 ```bash
 node valle3d/movimiento.mjs --fino cena                                              # con MUNDO=reino o MUNDO=remiendo, los otros
-node valle3d/hermanos.mjs salida.png --hora 18:50:03 --cada 2.3 --n 12 --entero
+node valle3d/hermanos.mjs salida.png --hora 18:46:51 --cada 2.3 --n 12 --entero
 ```
 Ojo: `cena` es también el momento de la Nochebuena en la plaza (`fin-de-ano.js`). En `--fino`, `cena` es la de los tres.

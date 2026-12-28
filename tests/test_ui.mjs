@@ -3890,12 +3890,15 @@ try {
       }
       // Lo que ha andado el precio desde que se abrió: con cinco minutos de lecturas ya tiene su turno.
       const andado = await t.p.evaluate(async () => {
-        const de = (n) => import(`${n}?${document.querySelector('link[href^="/estado.js"]').getAttribute('href').split('?')[1]}`), [{ S }, { pintaLetrero }] = await Promise.all([de('/estado.js'), de('/tv-letrero.js')]), D = Date.now, dice = new Set();
+        const de = (n) => import(`${n}?${document.querySelector('link[href^="/estado.js"]').getAttribute('href').split('?')[1]}`), [{ S }, { pintaLetrero }, { medianocheSV }] = await Promise.all([de('/estado.js'), de('/tv-letrero.js'), de('/lib.js')]), real = Date.now, dice = new Set();
+        // A medianoche la tele empieza la cuenta de nuevo: si los seis minutos la cruzan, las dos lecturas van ya del otro lado.
+        const cruza = medianocheSV(real() + 6 * 60_000) !== medianocheSV(real()) ? 7 * 60_000 : 0, D = () => real() + cruza;
+        Date.now = D;
         S.precio = 77000; S.precioTs = 1; pintaLetrero();
         Date.now = () => D() + 6 * 60_000;
         S.precio = 77450; S.precioTs = 2;
         for (let i = 0; i < 45; i++) { pintaLetrero(D() + i * 20_000 + 60_000); dice.add(document.querySelector('#tv-turno > :last-child').textContent); }
-        Date.now = D;
+        Date.now = real;
         return [...dice].find((x) => /^En \d+ (min|h) /.test(x));
       });
       ok(/^En \d+ min \$[\d,]+ a \$[\d,]+$/.test(andado), `15B tele: y entre cuánto y cuánto ha andado el precio («${andado}»)`);
@@ -7395,13 +7398,13 @@ try {
     } finally {
       hoy.parar();
     }
-    // La guía de estilo: los trece ositos y la huella, cada uno con su nombre.
+    // La guía de estilo: los catorce ositos y la huella, cada uno con su nombre.
     const g = await servidor('anio');
     try {
       const t = await entrar(navegador, g, ADMIN, { hora: 12 }, conLs());
       await t.p.goto(`${g.url}/guia`, { waitUntil: 'networkidle' });
       const r = await t.p.evaluate(() => [...document.querySelectorAll('#guia-osos li')].map((li) => [li.querySelector('svg.oso-ilu')?.getAttribute('aria-hidden'), li.innerText.trim()]));
-      ok(r.length === 14 && r.every(([a, n]) => a === 'true' && n.length > 2) && new Set(r.map(([, n]) => n)).size === 14 && r[13][1] === 'La huella' && r.some(([, n]) => n === 'Puppy, el chef'), `26 guía: los trece ositos y la huella, cada uno con su nombre (${r.map((x) => x[1]).join(', ')})`);
+      ok(r.length === 15 && r.every(([a, n]) => a === 'true' && n.length > 2) && new Set(r.map(([, n]) => n)).size === 15 && r[14][1] === 'La huella' && r.some(([, n]) => n === 'Puppy, el chef') && r.some(([, n]) => n === 'El más chico, saludando'), `26 guía: los catorce ositos y la huella, cada uno con su nombre (${r.map((x) => x[1]).join(', ')})`);
       ok(t.consola.length === 0, `26 guía: consola limpia (${t.consola.slice(0, 2)})`);
       await t.ctx.close();
     } finally {

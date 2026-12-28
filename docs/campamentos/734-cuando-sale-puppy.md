@@ -1,6 +1,6 @@
 # 734 · Cuándo sale Puppy y cuándo no
 
-Se recorrió el calendario de trece meses, día por día, en los tres mapas. **Cena hay casi todas las noches**, 392 de 396: solo faltan las de las Gemínidas. En esos meses nunca llueve a las 18:50.
+Se recorrió el calendario de trece meses, día por día, en los tres mapas. **Cena hay casi todas las noches**, 392 de 396: solo faltan las de las Gemínidas. En esos meses nunca llueve a esa hora.
 
 | Qué pasa ese día | La cena | La cocina |
 |---|---|---|

@@ -75,14 +75,14 @@ export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], gu
 /** Los cruces y las puertas de cada sitio, y los caminos entre unos y otros, medidos para rodear lo que hay. Al revés, los mismos. */
 /** (679) Detrás de las casas del fondo, donde nadie los ve: si «Tú» está junto a la bodega no usan su puerta, que ahí les saldría encima. */
 export const DETRAS = [-33.6, 87];
-const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
+const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], cuesta: [21, 79.8], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
 const CAMINOS = [
   ['bodega', 'prado', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.5, 97], [2.6, 103.4]],
   ['bodega', 'norte', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.4, 96.2]], ['norte', 'loma', [2.8, 97.6]], ['cancha', 'arranque', [-3.6, 107.5], [-9, 106.8], [-13.4, 105.5], [-16.2, 104.5]],
   ['prado', 'milpa', [10, 104.9]], ['prado', 'loma', [5.4, 99]], ['milpa', 'loma'],
   ['milpa', 'pesca', [32, 104], [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]],
   ['loma', 'escuela', [11.4, 90], [14.2, 86]],
-  ['loma', 'mural', [11.4, 90], [14.2, 86], [15.4, 87], [20, 84], [21, 79.8]], ['escuela', 'mural', [14.2, 86], [15.4, 87], [20, 84], [21, 79.8]], ['mural', 'esquina'], ['esquina', 'patio', [17.6, 71.5], [8, 72.5], [5.5, 76.5], [1, 80]],
+  ['loma', 'cuesta', [11.4, 90], [14.2, 86], [15.4, 87], [20, 84]], ['escuela', 'cuesta', [14.2, 86], [15.4, 87], [20, 84]], ['cuesta', 'mural'], ['mural', 'esquina'], ['esquina', 'patio', [17.6, 71.5], [8, 72.5], [5.5, 76.5], [1, 80]],
   ['escuela', 'patio', [11.4, 80.6], [8.6, 80.95], [6.4, 80.7], [1, 80]], ['patio', 'bodega', [-10, 72.5], [-11.5, 66.5]], ['patio', 'callejon', [-17, 85], [-33.6, 87]],
   ['patio', 'calle', [-18, 78.5], [-18.5, 78], [-20, 78.5], [-20.5, 79], [-21.5, 78], [-23, 75]], ['calle', 'cartero', [-40.6, 72.9]],
   ['cartero', 'callejon'], ['callejon', 'calle', [-38.5, 82]], ['callejon', 'comen', [-37.7, 88.6], [-36.65, 91.4], [-36.2, 94.2], [-35.85, 96.2]],
@@ -133,13 +133,15 @@ function porCruces(de, a) {
     }
   }
 }
-/** Cómo se llega a un rato viniendo de otro: lo de siempre o, si de ahí se llega por otro lado, lo que diga su `desde`. */
-export const llegada = (de, a) => ({ ...RATOS[a], ...RATOS[a]?.desde?.[de] });
+/** Lo que cambia al llegar a `a` viniendo de `de`: lo que diga su `desde` (`prado`, de cualquier juego). */
+const viene = (R, de, a) => R[a]?.desde?.[R[de]?.prado ? 'prado' : de];
+/** Cómo se llega a un rato viniendo de otro: lo de siempre o, si de ahí se llega por otro lado, eso. */
+export const llegada = (de, a, R = RATOS) => ({ ...R[a], ...viene(R, de, a) });
 /** Por dónde va `q` de un sitio a otro. `sale`: sus primeros pasos. `llega` y `entra`: en qué cruce deja el camino quien llega y sus últimos pasos, los de todos o los de cada uno. */
 export const caminoDe = (de, a, q) => caminoEntre(RATOS, de, a, q);
 /** Lo mismo, con los ratos de otro mapa. */
 export function caminoEntre(R, de, a, q) {
-  const { llega = a, entra = [], directo } = { ...R[a], ...R[a]?.desde?.[de] }, cruce = R[de]?.cruce;
+  const { llega = a, entra = [], directo } = { ...R[a], ...viene(R, de, a) }, cruce = R[de]?.cruce;
   return [...((directo !== 'sin salida' && R[de]?.sale?.[q]) || []), ...(directo ? [] : porCruces(cruce?.[q] ?? cruce ?? de, llega[q] ?? llega)), ...(Array.isArray(entra) ? entra : entra[q])];
 }
 
@@ -230,7 +232,7 @@ export const HOJEA = { en: [8, 43, 32], dedos: [-0.5, -0.35, 0.75], palma: [-0.4
 /** El pez que se escapa: en qué segundo de la vuelta salta de la cubeta y cuánto vuela. */
 const PEZ = { salta: 8, vuela: 1.15, de: [41.3, 1.25, 95.95], a: [40.3, 0, 99.8] }, CADA = 30;
 /** Cómo va el pez en el segundo `c` de la pesca: `v`, por dónde vuela, de 0 a 1; `tras`, los segundos desde que saltó; `toca`, si en esta vuelta se escapa. */
-const pez = (c, dura) => { const [w, k] = vuelta(c, CADA, dura), toca = k >= 0 && k % 2 === 0, tras = toca ? w - PEZ.salta : -9; return { w, k, toca, tras, v: tope(tras / PEZ.vuela) }; };
+export const pez = (c, dura) => { const [w, k] = vuelta(c, CADA, dura), toca = k >= 0 && k % 2 === 0, tras = toca ? w - PEZ.salta : -9; return { w, k, toca, tras, v: tope(tras / PEZ.vuela) }; };
 
 /** El lápiz contra el marco de la puerta, al ras de la cabeza del chiquitín. */
 const MARCA = { en: [40, 82, 9], dedos: [0.35, 0.3, 0.75], palma: [-0.6, -0.35, 0.3], polo: [48, 50, -4] };
@@ -258,7 +260,7 @@ export const bocado = (c, dura, n) => { const [w] = vuelta(c, n, dura), k = w < 
  */
 /** (681) Desde dónde se les mira en cada rato, con la cámara de frente: [de dónde, a dónde, cuánto abarca]. El saludo se mira donde esté «Tú», y en su manta, desde la vista de la cumbre. @type {Record<string, [number[], number[], number]>} */
 export const MIRAS = {
-  lleva: [[4.2, 10.5, 133], [4.2, 3.2, 104.6], 29], pelota: [[4.6, 11, 133], [4.6, 3.2, 104.8], 31],
+  prado: [[4.4, 11, 133], [4.4, 3.2, 104.8], 31],
   pesca: [[40, 6.6, 114], [42.7, 2.7, 95.4], 27], escuela: [[17, 12.5, 104], [16.5, 8.6, 79], 22], cartero: [[-41, 17, 92], [-41.5, 3.8, 72], 28], libreria: [[-17, 7.5, 124], [-16.6, 3.6, 100], 22],
   comen: [[-33.7, 8.6, 127], [-33.7, 3.7, 103], 26], siesta: [[-31.5, 9, 130], [-31.5, 3.4, 104], 27], gato: [[22, 13, 100], [22.6, 8.8, 75], 24], atardecer: [[-75, 7, -73], [-65.3, 4.7, -60], 31],
 };
@@ -270,14 +272,17 @@ const RONDA = { camisita: [[15.9, 15.15, 0.35]], chiquitin: [[25.8, 13.4], [25.9
 /** A qué altura se pisa por ahí: la nieve y, del lado de la escalera, sus escalones. */
 export function porEscalones({ c, L, piso }, alto) { const l = Array.from({ length: 41 }, (_, i) => { const d = (i / 40) * Math.min(L, 4), p = c.getPointAt(d / L); return [p.x, p.z, d]; }); return (x, z) => { const [a, b, d] = l.reduce((m, p) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(m[0] - x, m[1] - z) ? p : m)); return Math.hypot(a - x, b - z) < 0.9 ? piso(d) : alto; }; }
 
-/** (766) Un juego por cada lista de sitios: por dónde se llega, y lo que dice juegos.js de dónde va y qué hace cada quien. */
-function enElPrado(R) {
+/** (766) Los juegos del prado: a todos se llega por el mismo lado y todos empiezan en la misma ronda (`FILA`, juegos-base.js); de dónde va y qué hace cada quien en cada uno, juegos.js. (767) Los tres últimos son de un solo mapa. */
+const EN_RONDA = { guia: [1.29, 102.74, -0.26], camisita: [-3.49, 103.82, -0.21], chiquitin: [4.06, 102.6, -0.28] };
+/** Del mural y de la calle de atrás bajan por la loma, y cada quien entra a la ronda por su lado. */
+const DE_LA_LOMA = { llega: { guia: 'loma', camisita: 'norte', chiquitin: 'loma' }, entra: { guia: [[2.6, 97.8]], camisita: [], chiquitin: [[6.2, 97.6]] } };
+function enElPrado(...juegos) {
   const espera = (c, i) => { const [w] = vuelta(c + i * 3, 9, 1e9), k = entre(0.6, 1.1, 3.4, 4.2, w); return { brinca: w > 1.2 && w < 3.06 ? ((w - 1.2) % 0.62) / 0.62 : 0, prepara: seno(0.75, 1.25, w), gira: 0.3 * sin(c * 0.6 + i), mece: 0.3 * sin(c * 0.9 + i), manos: [capas([V.sube, k]), capas([V.sube, k])] }; };
-  return Object.fromEntries(Object.entries(R).map(([r, estan]) => [r, { talla: 'abajo', fila: ['guia', 'camisita', 'chiquitin'], llega: 'norte', cruce: { guia: 'loma', camisita: 'norte', chiquitin: 'loma', ...(r === 'pelota' && { camisita: 'loma', chiquitin: 'norte' }) }, sale: r === 'lleva' ? { guia: [[2.6, 97.8]], chiquitin: [[6.2, 97.6]] } : {}, entra: { guia: [], camisita: [], chiquitin: r === 'lleva' ? [[3, 99.4]] : [] }, desde: { siesta: { llega: 'cancha', entra: [] }, pesca: { llega: 'prado', entra: { guia: r === 'lleva' ? [[3.2, 105]] : [], camisita: [], chiquitin: [] } }, telar: { directo: 'sin salida', entra: r === 'lleva' ? { guia: [[12.4, 103.8], [6, 105.2]], camisita: [[3.4, 102]], chiquitin: [] } : { guia: [], camisita: [[7.6, 103.6]], chiquitin: [[6.4, 104.6]] } } }, estan, va: (q, c, dura) => JUNTOS.va?.(r, q, c, dura), hace: Object.fromEntries(Object.keys(estan).map((q, i) => [q, (c, dura) => JUNTOS.hace?.(r, q, c, dura) ?? espera(c, i)])) }]));
+  return Object.fromEntries(juegos.map((r) => [r, { prado: true, talla: 'abajo', fila: ['guia', 'camisita', 'chiquitin'], llega: 'norte', cruce: { guia: 'loma', camisita: 'norte', chiquitin: 'loma' }, sale: { guia: [[2.6, 97.8]], chiquitin: [[6.2, 97.6]] }, entra: { guia: [], camisita: [], chiquitin: [[3, 99.4]] }, desde: { siesta: { llega: 'cancha', entra: [] }, pesca: { llega: 'prado', entra: { guia: [[3.2, 105]], camisita: [], chiquitin: [] } }, telar: { directo: 'sin salida', entra: { guia: [[12.4, 103.8], [6, 105.2]], camisita: [[3.4, 102]], chiquitin: [] } }, gato: DE_LA_LOMA, cartero: DE_LA_LOMA }, estan: EN_RONDA, va: (q, c, dura) => JUNTOS.va?.(r, q, c, dura), hace: Object.fromEntries(Object.keys(EN_RONDA).map((q, k) => [q, (c, dura) => JUNTOS.hace?.(r, q, c, dura) ?? espera(c, k)])) }]));
 }
 
 /** Los del prado, en un mapa donde de ahí se sale solo por atrás. */
-export const porAtras = ({ lleva, pelota }) => ({ lleva: { ...lleva, cruce: 'norte', sale: { chiquitin: [[3, 99.4]] } }, pelota: { ...pelota, cruce: 'norte', sale: {} } });
+export const porAtras = (R, desde) => Object.fromEntries(Object.entries(R).filter(([, r]) => r.prado).map(([n, r]) => [n, { ...r, desde: { ...r.desde, ...desde }, cruce: 'norte', sale: { chiquitin: [[3, 99.4]] } }]));
 export const RATOS = {
   // Arriba, en su nieve: el guía atrás y los chicos delante.
   arriba: {
@@ -304,7 +309,7 @@ export const RATOS = {
     },
   },
   // (766) Los juegos del prado, con Puppy y el más chico (juegos.js). El guía va adelante. Mientras el archivo de los juegos no llega, esperan en su sitio y brincan.
-  ...enElPrado({ lleva: { guia: [1.29, 102.74, -0.26], camisita: [-3.49, 103.82, -0.21], chiquitin: [4.06, 102.6, -0.28] }, pelota: { guia: [6.7, 102.5, -1.22], camisita: [11.6, 104.5, -1.56], chiquitin: [1.5, 108.1, -2.76] } }),
+  ...enElPrado('lleva', 'pelota', 'bandeja', 'carrera', 'escondidas', 'hombros', 'barrilete', 'cuerda', 'espadas', 'retazos'),
   // 8:30, el muelle. El de la camisita cuenta de qué tamaño era, y el pescado se les va de la cubeta. Caben entre la cubeta y la escalera: de ahí a la derecha, a 1920 × 1080 la pantalla los corta.
   pesca: {
     talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], entra: [[51.4, 98.8], [50.2, 95.6], [48.4, 95.2]],
@@ -361,7 +366,7 @@ export const RATOS = {
   },
   // 11:30, la calle de atrás: el de la camisita toca la puerta, el guía carga lo que pesa y el chiquitín quiere que lo carguen a él.
   cartero: {
-    talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], llega: 'calle',
+    talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], llega: 'calle', cruce: { guia: 'cartero', camisita: 'cartero', chiquitin: 'calle' },
     /** Si de ahí van a la librería, el de la camisita acaba volteado hacia el cartero, que le da la última carta. `q`: lo que falta para irse. */
     fin: { libreria: { camisita: { gira: 3.2, hace: (q) => { const v = 1 - paso(9.4, 11.4, q), da = CARTA.da, r = entre(-da - 1.6, -da - 0.6, -da + 0.5, -da + 1.3, -q), b = q < 4.7 && q > 3.46; return { rumbo: 3.2 * v, gira: -0.45 * r, cielo: 0.14 * r, baja: 0.34 * entre(-5.6, -4.9, -2.2, -1.4, -q), brinca: b ? 0.7 * ((4.7 - q) % 0.62) / 0.62 : 0, manos: [capas([PASA.toma, r]), null] }; } } } },
     entra: { camisita: [[-38.4, 73.9], [-41, 72.5]], chiquitin: [], guia: [[-38.6, 76.1], [-40.5, 74.8]] }, estan: { camisita: [-44.4, 71, 2.8], guia: [-41.4, 72.1, -0.4], chiquitin: [-38.9, 73.3, -0.75] },
@@ -506,6 +511,6 @@ export const RATOS = {
 /** Lo que levanta y lo que suelta el guía: cuánto lo tiene ya entre las manos y cuánto se agacha. `toma`, en qué segundo lo levanta; `deja`, cuánto antes de irse lo suelta. */
 const carga = (c, dura, { toma, deja }) => { const q = dura - c; return { k: paso(toma - 1, toma - 0.2, c) * paso(deja - 2.6, deja - 1.8, q), baja: seno(toma - 1, toma + 0.8, c) + seno(deja - 2.5, deja - 0.6, q) }; };
 /** Un día entero: [qué rato, a qué hora empieza, a qué hora acaba]. Lo que queda en medio es camino; antes y después, están arriba. Los que caben cada día los elige app/static/hermanos-3d.js. */
-export const DIA = [['saludan', 7.5, 8.25], ['pesca', 8.5, 9.1], ['lleva', 9.3, 10.1], ['escuela', 10.35, 11.2], ['cartero', 11.5, 11.75], ['libreria', 11.8, 12.2], ['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.2], ['pelota', 14.4, 15.2], ['gato', 15.4, 16.8], ['atardecer', 17, 18.4]];
+export const DIA = [['saludan', 7.5, 8], ['lleva', 8.1, 9], ['pesca', 9.1, 9.35], ['pelota', 9.45, 10.35], ['escuela', 10.45, 10.7], ['carrera', 10.8, 11.4], ['cartero', 11.5, 11.8], ['libreria', 11.92, 12.2], ['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.1], ['escondidas', 14.2, 15.15], ['gato', 15.25, 15.55], ['bandeja', 15.65, 16.65], ['hombros', 16.65, 17.45], ['atardecer', 17.6, 18.4]];
 /** Qué hacen a esa hora con «Tú» en el metro `tu`: ese mismo rato, otro o nada. En los primeros metros del camino, donde se paran ellos para la última carta está él. */
 export const enVezDe = (r, tu) => (r === 'libreria' && tu <= 11 ? '' : r);

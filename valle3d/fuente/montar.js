@@ -84,7 +84,7 @@ import { vegetacion } from './vegetacion.js';
 import { CORREN, vida } from './vida.js';
 import { cabeEnLaPlaza, vecindad } from './vecindad.js';
 import { tres } from './tres.js';
-import { MIRAS } from './tres-lugares.js';
+import { MIRAS, RATOS as RATO } from './tres-lugares.js';
 import { visitas } from './visitas.js';
 import { letreros } from './letreros.js';
 import { cabida, enLaTele } from './tele.js';
@@ -434,15 +434,15 @@ export async function montar(lienzo, op) {
   // (730) El cachorrito, en su propio archivo: se baja cuando le toca salir.
   let pel = hay('peluche'), viene = false;
   if (pel) llegan(pel.visten);
-  /** (733) A qué horas anda suelto por la plaza: antes de cocinar se va a poner el uniforme. (766) Con los hermanos, cuando ya bajó de su tablado y no anda con ellos. */
-  const juegan = (h = dia.hora ?? 12) => h >= (dia.hermanos ? 7.75 : 7) && h < 17.5 && !(dia.hermanos && her.visitas.juegos && !her.visitas.juegos.suelto(h * 3600));
+  /** (733) A qué horas anda suelto por la plaza: antes de cocinar se va a poner el uniforme. (768) Con los hermanos, nunca: va con ellos. */
+  const juegan = (h = dia.hora ?? 12) => h >= (dia.hermanos ? 7.75 : 7) && h < 17.5 && !(dia.hermanos && her.visitas.juegos);
   const cenan = (d = dia) => d.hermanos?.ratos?.some(([r, a, b]) => r === 'cenan' && (d.hora ?? 12) > a - 0.17 && (d.hora ?? 12) < b + 0.05), con = { compania: () => Boolean(dia.hermanos), cena: () => cenan() }, conCena = (tarde) => { for (const q in con) if (!her.visitas[q] && con[q]()) { her.suma(pel[q]({ tarde }), q); her.visitas[q].abriga?.(Boolean(dia.navidad)); sinEspejo(her.grupo); } };
   /** (761) Con los tres hermanos anda también el más chico, a cualquier hora. */
   const leToca = (d) => Boolean(d.hermanos) || d.turno === 'cocina' || (juegan(d.hora) && CORREN.has(loSuyo(d)));
   // (766) Y lo que hacen los cinco juntos por el valle, en el suyo: solo de día. Si no llega, cada quien sigue en lo de siempre.
   let jue = hay('los-juegos');
   const losJuegos = (d, hasta) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < hasta ? trae('los-juegos').then((m) => { jue = m; }).catch(() => {}) : null);
-  const juntos = () => { if (jue && !her.visitas.juegos) { her.suma(jue.juegos(), 'juegos'); sinEspejo(her.grupo); } };
+  const juntos = () => { if (jue && !her.visitas.juegos) { her.suma(jue.juegos(her.visitas), 'juegos'); sinEspejo(her.grupo); } };
   // Si al abrir ya le toca, se pide mientras se arma el valle: llega antes de que se enseñe, y ya está en lo suyo. Si tarda, viene caminando.
   let seEnsena = false;
   const alInstante = () => FOTO || !cuadro || !seEnsena || reposo.matches;
@@ -560,7 +560,7 @@ export async function montar(lienzo, op) {
     if (her.pon(dia.hermanos)) { sinEspejo(her.grupo); veg.userData.despeja(estorba); }
     if (her.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
     if (her.visitas.compania?.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
-    hayCirco(Boolean(dia.circo), dia.hermanos?.ratos?.some(([r, a, b]) => /^(lleva|pelota)$/.test(r) && dia.hora > a - 0.1 && dia.hora < b + 0.05));
+    hayCirco(Boolean(dia.circo), dia.hermanos?.ratos?.some(([r, a, b]) => RATO[r]?.prado && dia.hora > a - 0.1 && dia.hora < b + 0.05));
     revisa = true; // si se está en la orilla, lo que acaba de llegar al pueblo también se ve de lejos
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
     if (FOTO || !cuadro) U.uSeca.value = dia.seca ?? 0;
@@ -881,7 +881,7 @@ export async function montar(lienzo, op) {
     cueva: {},
     arriba: {}, // (553) sentado con los tres (otra-orilla.js: asiento)
     // (681) Con los tres hermanos, donde anden: cada rato tiene su toma. En el saludo, junto a «Tú»; si están en su nieve, la cumbre.
-    get tres() { const r = her.anda?.mira, m = r && MIRAS[r]; if (m) return { p: m[0], o: m[1], fov: m[2] };
+    get tres() { const r = her.anda?.mira, m = r && MIRAS[RATO[r]?.prado ? 'prado' : r]; if (m) return { p: m[0], o: m[1], fov: m[2] };
       if (r !== 'saludan') return VISTAS.cumbre;
       // Junto a «Tú» en el camino: caben los cuatro, estén a la altura que estén.
       const l = [[tu.p, 7.8], ...her.junto], x = l.map(([q]) => q.x), y = l.flatMap(([q, a]) => [q.y, q.y + a]), z = Math.max(...l.map(([q]) => q.z)) + 34, medio = (q) => (Math.min(...q) + Math.max(...q)) / 2, cx = medio(x), cy = medio(y);
@@ -1573,7 +1573,7 @@ export async function montar(lienzo, op) {
     pue.userData.campana.rotation.x = mom?.golpe ?? da ?? repica * 0.62 * Math.sin(reloj * 3.1);
     pes.mueve(reloj, dt);
     osos.acompana(her.activo ? Object.values(her.sitios) : []);
-    her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta), sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
+    her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta), sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), estrellas: cieloAbierto.abajo, llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
     tv.cartero?.mueve(reloj);

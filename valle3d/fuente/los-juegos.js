@@ -2,19 +2,22 @@
 // Quién va a qué hora, en juntos-plan.js; los juegos, en juegos.js; dónde se ponen, en juntos-lugares.js. Aquí está lo que hacen parados junto a ellos, y la pelota.
 import * as T from 'three';
 import { JUNTOS } from './con-ellos.js';
-import { arma } from './enseres.js';
+import { cosasDelBarrilete } from './barrilete.js';
 import { TOMA as V } from './gestos.js';
+import { SUYAS } from './juego-propio.js';
 import { enJuego, hace, L, pelota, RADIO, va } from './juegos.js';
+import { bola, charola, pieza } from './juegos-cosas.js';
+import { bandeja, COMO } from './juegos-mas.js';
 import { R, SITIO } from './juntos-lugares.js';
+import { acompana, SUYO } from './juntos-papeles.js';
 import { diaDe, tramoDe } from './juntos-plan.js';
 import { capas, entre, pisoAbajo, RATOS } from './tres-lugares.js';
-import { Modelo, paso } from './util.js';
+import { paso } from './util.js';
 import { sombras } from './vida.js';
 
-const { max, min, sin } = Math, esJuego = (r) => r === 'lleva' || r === 'pelota';
+const { max, min, sin } = Math, esJuego = (r) => Boolean(RATOS[r].prado);
 /** Cuánto después que sus hermanos hace las cosas el más chico. */
-const COMPAS = 1.3, NUMEROS = ['gira', 'baja', 'cielo', 'ladea', 'mece', 'saluda', 'brinca', 'prepara'];
-const brinquitos = (a, n, w) => (w > a && w < a + 0.62 * n ? ((w - a) % 0.62) / 0.62 : 0);
+const COMPAS = 1.3, NUMEROS = ['gira', 'baja', 'cielo', 'ladea', 'mece', 'saluda', 'brinca', 'prepara'], DE_PUPPY = [...NUMEROS, 'sienta', 'duerme'];
 
 /** El más chico, junto a uno de sus hermanos: lo mismo que él, un compás después. Lo que el otro lleva en las manos, no. */
 function copia(r, c, dura) {
@@ -25,11 +28,17 @@ function copia(r, c, dura) {
   H.manos = [0, 1].map((i) => { const m = h.manos?.[i]; return !m || lleva(m) ? null : m.capas ? { capas: [...m.capas] } : { capas: [[m, 1]] }; });
   return H;
 }
-/** Puppy, junto a ellos: los mira a uno y a otro moviendo la cola, olfatea, y de contento brinca. */
-function acompana(c) {
-  const u = c % 26, mira = entre(1.5, 2.6, 7, 8.2, u), otro = entre(8, 9.2, 12, 13.2, u), huele = entre(14, 15, 18.6, 19.6, u), si = entre(20.4, 21, 23.6, 24.4, u);
-  return { cola: 0.45 + 0.55 * max(mira, si), gira: 0.6 * mira - 0.55 * otro + 0.25 * huele * sin(u * 2.2), baja: 0.42 * huele + 0.06 * sin(u * 9) * huele, cielo: 0.14 * max(mira, si), ladea: 0.12 * otro + 0.05 * sin(c * 0.7), mece: 0.2 * sin(c * 0.9) + 0.45 * si * sin(c * 7), prepara: 0.5 * entre(20.6, 20.9, 21, 21.3, u), brinca: brinquitos(21.05, 3, u),
-    manos: [capas([V.panza, 0.7 * otro], [V.sube, 0.85 * si]), capas([V.panza, 0.7 * otro], [V.sube, 0.85 * si])] };
+/** En las manos del guía (el avioncito): se mece con su cuerpo, que camina, y se acuesta hacia delante conforme lo levanta. `k`: cuánto lo lleva ya. Devuelve lo que se inclina. */
+const pecho = new T.Vector3(), rumbo = new T.Euler(0, 0, 0, 'YXZ');
+function enSusBrazos(p, k, ola) {
+  const G = JUNTOS.tres?.[0], l = L.peque / 100, y = p[1];
+  if (!G) return {};
+  G.obj.updateMatrixWorld(true);
+  const cuerpo = G.huesos[1], [rx, ry, rz] = rumbo.setFromQuaternion(cuerpo.getWorldQuaternion(giro)).toArray(), t = 1.25 * paso(0.15, 1, k) + 0.5 * rx * k, kk = paso(0, 1, k);
+  cuerpo.localToWorld(pecho.set(0, 24 + ola, 62)); // su panza, entre las dos manos
+  pecho.y -= 50 * l * Math.cos(t); pecho.x -= 50 * l * sin(t) * sin(ry); pecho.z -= 50 * l * sin(t) * Math.cos(ry);
+  p[0] += (pecho.x - p[0]) * kk; p[1] += (pecho.y - y) * kk; p[2] += (pecho.z - p[2]) * kk; p[3] += Math.atan2(sin(ry - p[3]), Math.cos(ry - p[3])) * kk;
+  return { rx: t, rz: rz * kk };
 }
 
 /** Dónde está `q` y qué hace en el segundo `s`, si anda abajo: { p, L, H, piso }. Nada si no se le ve. */
@@ -43,11 +52,18 @@ function donde(d, s) {
   }
   if (!g?.r) return null;
   const { r } = g, u = s - g.t0, k = min(paso(0, 1, u), paso(0, 0.9, g.t1 - s)), { c0, dura } = JUNTOS.hoy.plan.ratos[r], c = s - c0, [x, z, ry] = R[r].estan[q];
-  if (esJuego(r)) { const e = va(r, q, c, dura, JUNTOS.hoy.llegan[r]), y = pisoAbajo(e.x, e.z), h = hace(r, q, c, dura, JUNTOS.hoy.llegan[r]); return { p: [e.x, y, e.z, e.ry], L: L[q], piso: y, g, H: { ...h, anda: e.anda, zanco: e.zanco } }; }
-  const h = q === 'peque' ? copia(r, c, dura) : acompana(u), y = pisoAbajo(x, z), H = { cola: h.cola };
-  for (const n of NUMEROS) if (h[n]) H[n] = h[n] * (n === 'brinca' && k < 1 ? 0 : k);
+  if (esJuego(r)) {
+    const e = va(r, q, c, dura, JUNTOS.hoy.llegan[r]), y = pisoAbajo(e.x, e.z), h = hace(r, q, c, dura, JUNTOS.hoy.llegan[r]), aun = paso(0, 0.6, g.t1 - s), H = { ...h, anda: e.anda, zanco: e.zanco, manos: (h.manos ?? []).map((m) => m && { capas: m.capas.map(([p, n]) => [p, n * aun]) }) }, p = [e.x, e.y ?? y, e.z, e.ry];
+    for (const n of NUMEROS) if (H[n]) H[n] *= aun;
+    if (e.vuela) H.vuela = e.vuela;
+    return { p, L: L[q], piso: y, g, H, ...(e.vuela && enSusBrazos(p, e.vuela, e.ola)) };
+  }
+  const papel = q === 'peluche' && SUYO[r], hace1 = (s) => papel(s - c0, dura, s - g.t0, g.t1 - s), h = papel ? hace1(s) : q === 'peque' ? copia(r, c, dura) : acompana(u), e = h.en ?? { x, z, ry }, y = pisoAbajo(e.x, e.z), H = { cola: h.cola };
+  for (const n of papel ? DE_PUPPY : NUMEROS) if (h[n]) H[n] = h[n] * (n === 'brinca' && k < 1 ? 0 : k);
   H.manos = h.manos.map((m) => m && { capas: m.capas.map(([p, n]) => [p, n * k]) });
-  return { p: [x, y, z, ry], L: L[q], piso: y, g, H };
+  // Para voltearse da pasitos, como los tres (tres.js); y sentado queda en el pasto.
+  if (h.rumbo) { H.anda = 0.42 * min(1, Math.abs(hace1(s + 0.12).rumbo - hace1(s - 0.12).rumbo) / 0.264); H.zanco = (1.525 * h.rumbo) / L[q]; } else if (h.en) { H.anda = e.anda; H.zanco = e.zanco; }
+  return { p: [e.x, y - 0.115 * L[q] * (H.sienta ?? 0), e.z, e.ry + (h.rumbo ?? 0) * k], L: L[q], piso: y, g, H };
 }
 
 /**
@@ -62,48 +78,73 @@ function dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas, CAMINO }) {
   }
   const llegan = {}, portones = [];
   for (const d of [pup, chico]) for (const g of d) { if (g.r) llegan[g.r] = max(llegan[g.r] ?? 0, g.t0 + 0.6 - plan.ratos[g.r].c0); if (g.w) portones.push(...g.w.portones); }
-  Object.assign(p, { plan, llegan, portones, suelto: pup.suelto, dias: [pup, chico], pasos: pup.filter((g) => g.en === 'baja' || g.en === 'sube').map((g) => [g.t0, g.en === 'baja']), puppy: (s) => donde(pup, s) });
+  Object.assign(p, { plan, llegan, portones, dias: [pup, chico], pasos: pup.filter((g) => g.en === 'baja' || g.en === 'sube').map((g) => [g.t0, g.en === 'baja']), puppy: (s) => donde(pup, s) });
 }
 
-/** La pelota: de trapo, de seis gajos cosidos. */
-function bola(m) {
-  const TONOS = ['#e0483e', '#fff1dc', '#2f9aa6', '#f4b53f', '#e0483e', '#fff1dc'];
-  TONOS.forEach((c, i) => { m.pon(new T.SphereGeometry(10, 8, 18, (i * Math.PI) / 3, Math.PI / 3), c); });
-  for (const y of [-1, 1]) m.pon(new T.SphereGeometry(2.6, 10, 8), '#2f6fb0', { y: 9 * y, sy: 0.6 });
-}
-/** Lo que se suma a los tres (tres.js: `suma`): la pelota y la puerta que se abre para ellos dos. Desde aquí el más chico y Puppy tienen su día entero. */
-export function juegos() {
+const eje = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), Q = new T.Quaternion(), giro = new T.Quaternion(), E = new T.Euler();
+/** Lo que llevan y lo que hay en el pasto, un juego cada función: se arma la primera vez que se juega. Devuelve el grupo, lo que se mueve en el segundo `u` y lo que mira movimiento.mjs. `quien(q)`: ese oso; `palma(q, i, toma)`: su patita. */
+const COSAS = {
+  pelota() {
+    const o = pieza(bola), antes = new T.Vector3();
+    return { que: [o], sombra: [1], mueve(u, { salta, pisa, hay }) {
+      o.scale.setScalar((RADIO / 10) * hay);
+      // Mientras no empieza, y cuando ya acabó, está en el pasto, delante de quien la va a tomar. Rueda hacia donde va: gira sobre el eje que cruza su camino.
+      const { p, de } = pelota(u);
+      o.position.set(p[0], p[1] + pisoAbajo(p[0], p[2]), p[2]);
+      eje.set(o.position.z - antes.z, 0, antes.x - o.position.x);
+      const d = eje.length();
+      if (!salta && d > 1e-4 && d < 1 && !de) o.quaternion.premultiply(giro.setFromAxisAngle(eje.multiplyScalar(1 / d), d / RADIO));
+      antes.copy(o.position);
+      pisa(0, p[0], p[2], RADIO * 2.6, p[1] - RADIO);
+    } };
+  },
+  bandeja() {
+    const que = ['peluche', 'peque'].map((q) => Object.assign(pieza(charola), { q })), PASTO = { peluche: [-4.55, 106.3], peque: [-1.35, 104.15] };
+    return { que, sombra: [1, 1], mueve(u, { quien, palma, va: donde1, pisa, hay }) {
+      que.forEach((o, i) => {
+        const s = quien(o.q), l = L[o.q], e = l / 100, d = donde1(o.q), { en, ladea } = bandeja.lleva(o.q, u), k = paso(0, 1, en), alto = paso(0, 1, en - 1), [x, z] = PASTO[o.q];
+        s.obj.updateMatrixWorld(true);
+        palma(o.q, 0, COMO).getWorldPosition(A).add(palma(o.q, 1, COMO).getWorldPosition(B)).multiplyScalar(0.5);
+        A.x += 0.05 * l * sin(d.ry); A.z += 0.05 * l * Math.cos(d.ry); A.y += 0.025 * l;
+        s.huesos[2].localToWorld(B.set(0, 46, -1));
+        C.set(x, pisoAbajo(x, z) + 0.03, z).lerp(A, k).lerp(B, alto);
+        o.position.copy(C); o.position.y += 0.25 * l * sin(Math.PI * alto);
+        s.huesos[2].getWorldQuaternion(giro);
+        o.quaternion.setFromEuler(E.set(0, d.ry * Math.min(1, k), 0)).multiply(Q.setFromEuler(E.set(0, 0, -0.6 * ladea * k))).slerp(giro, 0.6 * alto);
+        o.scale.setScalar(e * 0.95 * hay);
+        pisa(i, C.x, C.z, 0.5 * l * (1 - k), 0);
+      });
+    } };
+  },
+  barrilete: cosasDelBarrilete,
+  ...SUYAS,
+};
+/** Lo que se suma a los tres (tres.js: `suma`): lo que llevan a sus juegos y la puerta que se abre para ellos dos. Desde aquí el más chico y Puppy tienen su día entero. `visitas`: quién más anda con ellos (compania.js). */
+export function juegos(visitas = {}) {
   JUNTOS.dia = dia;
-  JUNTOS.va = (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; };
+  JUNTOS.va = (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; };
   JUNTOS.hace = (r, q, c, dura) => (JUNTOS.hoy?.llegan ? hace(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9) : undefined);
-  const G = new T.Group(), m = new Modelo(), S = sombras(1), M = new T.Matrix4();
-  bola(m);
-  const B = arma(m), eje = new T.Vector3(), antes = new T.Vector3(), giro = new T.Quaternion();
-  B.scale.setScalar(RADIO / 10);
-  G.name = 'juegos'; G.add(B, S);
-  B.traverse((o) => o.layers.set(1));
+  const G = new T.Group(), S = sombras(2), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), hechas = {}, palmas = new Map();
+  let suyas = null;
+  G.name = 'juegos'; G.add(S);
+  const pisa = (i, x, z, r, alto) => { const n = r * (1 + 0.25 * alto) * paso(6, 2, alto); S.setMatrixAt(i, M.makeScale(n, 1, n).setPosition(x, pisoAbajo(x, z) + 0.03, z)); };
   return {
     grupo: G, todos: [],
     abre: (_plan, s, cual) => (JUNTOS.hoy?.portones ?? []).reduce((k, [q, a, b]) => (q === cual ? max(k, entre(a, a + 0.7, b, b + 0.7, s)) : k), 0),
-    mueve(_t, { plan, seg, salta }) {
-      const r = plan?.ratos.pelota, c = r ? seg - r.c0 : -1;
-      G.visible = Boolean(r && JUNTOS.hoy?.llegan && c > -1 && c < r.dura + 1.5);
-      if (!G.visible) return;
-      // Mientras no empieza, y cuando ya acabó, está en el pasto, delante de quien la va a tomar.
-      const { u } = enJuego('pelota', c, r.dura, JUNTOS.hoy.llegan.pelota ?? 1e9), b = pelota(u), en = b.p, y = pisoAbajo(en[0], en[2]);
-      B.position.set(en[0], en[1] + y, en[2]);
-      // Rueda hacia donde va: gira sobre el eje que cruza su camino.
-      eje.set(B.position.z - antes.z, 0, antes.x - B.position.x);
-      const d = eje.length();
-      if (!salta && d > 1e-4 && d < 1 && !b.de) B.quaternion.premultiply(giro.setFromAxisAngle(eje.multiplyScalar(1 / d), d / RADIO));
-      antes.copy(B.position);
-      const alto = max(0, en[1] - RADIO), n = RADIO * 2.6 * (1 + 0.25 * alto);
-      S.setMatrixAt(0, M.makeScale(n * paso(6, 2, alto), 1, n * paso(6, 2, alto)).setPosition(en[0], y + 0.03, en[2]));
+    mueve(_t, { plan, seg, salta, tres }) {
+      JUNTOS.tres = tres;
+      const r = JUNTOS.hoy?.llegan && plan && Object.keys(COSAS).find((n) => { const x = plan.ratos[n]; return x && seg > x.c0 && seg < x.c0 + x.dura; });
+      G.visible = Boolean(r);
+      if (suyas && suyas !== hechas[r]) for (const o of [...suyas.que, ...(suyas.suelto ?? [])]) o.visible = false;
+      suyas = r ? (hechas[r] ??= (() => { const x = COSAS[r](); G.add(...x.que, ...(x.suelto ?? [])); return x; })()) : null;
+      if (!r) return;
+      const { c0, dura } = plan.ratos[r], c = seg - c0, desde = JUNTOS.hoy.llegan[r] ?? 1e9, quien = (q) => [...tres, ...(visitas.compania?.todos ?? [])].find((s) => s.quien === q);
+      for (const o of [...suyas.que, ...(suyas.suelto ?? [])]) o.visible = true;
+      for (let i = 0; i < 2; i++) S.setMatrixAt(i, NADA);
+      suyas.mueve(enJuego(r, c, dura, desde).u, { salta, quien, pisa, c, hay: max(1e-3, paso(0, 0.9, c) * (1 - paso(dura - 1, dura - 0.1, c))), va: (q) => va(r, q, c, dura, desde), palma: (q, i, toma) => { const k = `${q} ${i}`; if (!palmas.has(k)) palmas.set(k, quien(q).da(i, new T.Object3D(), toma)); return palmas.get(k); } });
       S.instanceMatrix.needsUpdate = true;
     },
-    /** A qué hora anda Puppy suelto por la plaza: cuando ya no va con ellos. */
-    suelto: (s) => { const h = JUNTOS.hoy?.suelto; return Boolean(h && s >= h[0] && s < h[1]); },
     /** Para movimiento.mjs. */
-    revisa: () => (G.visible ? [{ que: 'la pelota', p: B.position }] : []),
+    revisa: () => (G.visible ? suyas.que.map((o, i) => ({ que: `lo que llevan, ${i}`, p: o.position })) : []),
   };
 }

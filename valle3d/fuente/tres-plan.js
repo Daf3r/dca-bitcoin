@@ -168,7 +168,7 @@ function arma(clave, de, a, tu, lejos, esquiva) {
     etapa(f, v.dura, 'arriba');
     v.carga = [e + monta + TREPA * 0.6, Infinity];
   } else if (A.juntos && B.juntos) for (const q of TRES) v.tramos[q] = [quieto(q, 0, 0, A.talla, A.estan[q])]; // en la misma manta: de un rato al otro nadie se levanta
-  else if (A === B && !A.en) for (const q of TRES) v.tramos[q] = [quieto(q, 0, 0.01, A.talla, A.estan[q])];
+  else if (A.estan === B.estan && !A.en) for (const q of TRES) v.tramos[q] = [quieto(q, 0, 0.01, A.talla, A.estan[q])];
   else if (A.talla === 'arriba' && B.talla === 'arriba') etapa({ l: Object.fromEntries(TRES.map((q) => [q, [hypot(desde[q][0] - B.estan[q][0], desde[q][1] - B.estan[q][1]) < 1.3 ? pasito(0, desde[q], B.estan[q]) : anda(0, 'arriba', desde[q], [], B.estan[q], { piso: () => NIDO })]])), espera: { guia: 0.8, camisita: 0, chiquitin: 0 }, fin: 6 }, v.dura, 'arriba');
   else if (A.talla === 'abajo' && B.talla === 'abajo' && A.por !== B.por) {
     // De un lado de la montaña al otro, por dentro: entran por una puerta y salen por la otra. A la playa, por la bodega y la puerta del mar.
@@ -214,7 +214,7 @@ const H = 3600, planes = new Map();
  * El plan de un día: por cada uno, sus tramos de las cero a las veinticuatro; cuándo se abre la trampilla y cuándo la puerta de la bodega. `ratos`: los que caben ese día, como `DIA`; con `['arriba', null, null]`, en cuanto acaba el de antes se van a casa (`alaCasa`).
  */
 export function planDelDia(todos = DIA, tu = 0, lejos = undefined) {
-  const ratos = todos.flatMap(([r, a, b]) => { const s = enVezDe(r, tu); return s ? [[s, a, b]] : []; }), clave = JSON.stringify(ratos) + (ratos.some(([r]) => r === 'saludan') ? conTu(tu, lejos) : '') + (tu < 100 ? ` ~${tu.toFixed(1)}` : '') + (conCirco() ? ' circo' : '') + (conPortal() ? ' portal' : '');
+  const ratos = todos.flatMap(([r, ...h]) => { const s = enVezDe(r, tu); return s ? [[s, ...h]] : []; }), clave = JSON.stringify(ratos) + (ratos.some(([r]) => r === 'saludan') ? conTu(tu, lejos) : '') + (tu < 100 ? ` ~${tu.toFixed(1)}` : '') + (conCirco() ? ' circo' : '') + (conPortal() ? ' portal' : '');
   if (planes.has(clave)) return planes.get(clave);
   const l = [], tramos = Object.fromEntries(TRES.map((q) => [q, []])), puertas = [], portones = {}, viajes = [], cargas = [], s1 = (h) => (h === null ? null : h * H), AFUERA = 0.75;
   // Entre un rato y el que sigue van derecho; si falta mucho, o si lo que sigue es en su manta, pasan por su casa.
@@ -245,7 +245,7 @@ export function planDelDia(todos = DIA, tu = 0, lejos = undefined) {
   }
   // El paquete del cartero está en la calle desde un poco antes de que lleguen a repartir hasta un poco después de que se vayan.
   // La última carta: cuándo se la da el cartero al de la camisita y cuándo se la da él a la maestra.
-  const k = tramos.guia.find((g) => g.rato === 'cartero'), b = tramos.guia.find((g) => g.rato === 'libreria'), carta = k && b && viajes.some(([, , r], i) => r === 'libreria' && viajes[i - 1]?.[2] === 'cartero') ? { sale: k.c0 + k.dura - CARTA.da, llega: b.c0 + CARTA.toma, c0: b.c0, dura: b.dura } : null, p = { tu, tramos, puertas, portones, viajes, cargas, carta, repartos: tramos.guia.filter((g) => RATOS[g.rato]?.paquete).map((g) => ({ ...RATOS[g.rato].paquete, desde: g.c0 - 75, llega: g.c0, sale: g.c0 + g.dura, hasta: g.c0 + g.dura + 240 })), ratos: Object.fromEntries(tramos.guia.filter((g) => g.rato).map((g) => [g.rato, { c0: g.c0, dura: g.dura }])) };
+  const k = tramos.guia.find((g) => g.rato === 'cartero'), b = tramos.guia.find((g) => g.rato === 'libreria'), carta = k && b && viajes.some(([, , r], i) => r === 'libreria' && viajes[i - 1]?.[2] === 'cartero') ? { sale: k.c0 + k.dura - CARTA.da, llega: b.c0 + CARTA.toma, c0: b.c0, dura: b.dura } : null, p = { tu, fogon: ratos.flatMap((r) => r[3] ?? []), tramos, puertas, portones, viajes, cargas, carta, repartos: tramos.guia.filter((g) => RATOS[g.rato]?.paquete).map((g) => ({ ...RATOS[g.rato].paquete, desde: g.c0 - 75, llega: g.c0, sale: g.c0 + g.dura, hasta: g.c0 + g.dura + 240 })), ratos: Object.fromEntries(tramos.guia.filter((g) => g.rato).map((g) => [g.rato, { c0: g.c0, dura: g.dura }])) };
   planes.set(clave, p);
   return p;
 }

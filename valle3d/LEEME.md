@@ -56,6 +56,8 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 
 **El equipo de «Tú»** ([691](../docs/campamentos/691-tu-de-cada-mapa.md)): `node equipo.mjs > lista.json`, después `node retratos.mjs lista.json <carpeta>` y `python3 equipo.py <carpeta> lista.json`, en cada mapa con su `MUNDO`. Los recuerdos salen con el valle de siempre, y sus sitios se copian a `mochila.js` y a `styles.css`.
 
+**Los vigías de la cumbre y el cronista del álbum** (768): `node cumbre-album.mjs > lista.json`, después `node retratos.mjs lista.json <carpeta>` y `python3 cumbre-album.py <carpeta>`. Usa la cámara de `foto-cima-dia` y de `foto-album-oro` (`tomas.json`): si una cambia, se repite.
+
 **Las tarjetas de «Mapa» y las nubes del cambio** (656): `node postales.mjs mapas.json <carpeta>/valle`, lo mismo con `MUNDO=reino` en `<carpeta>/reino` y con `MUNDO=remiendo` en `<carpeta>/remiendo`, `node retratos.mjs nubes.json <carpeta>` y `python3 mapas.py <carpeta>`.
 
 **El letrero de la portada** ([698](../docs/campamentos/698-el-letrero-en-foto.md)): `node letrero-prado.mjs <carpeta>` y `python3 letrero-prado.py <carpeta>`. Su modelo es `fuente/letrero-prado.js` y la piel de cada mapa, `piel-letrero.js`, que comparte con el de la tele.

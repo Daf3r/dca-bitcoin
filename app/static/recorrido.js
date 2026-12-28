@@ -48,7 +48,7 @@ const LUGARES = [
     const p = rutaCercana().paradas[0];
     return [vozLibro() ? 'Aquí vamos' : 'Aquí vas', p ? `${entero(R.sats)} sats. La próxima parada es ${textoMeta(p.m)}, y ya tiene su carpa.` : `${entero(R.sats)} sats en el camino.`];
   }],
-  ['cumbre', 'Cumbre', () => valle.suena.estrellas ? GEMINIDAS : [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, cumbreSola(valle.hermanos) || 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.']],
+  ['cumbre', 'Cumbre', () => valle.suena.estrellas ? GEMINIDAS : [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, cumbreSola(valle.hermanos) || 'Los hermanos guardan el lugar desde el primer día.']],
   ['cueva', 'Cueva', cartelDeLaCueva],
   ['milpa', 'Milpa', cartelDeMilpa],
   ['laguna', 'Laguna', () => cartelDeLaguna(valle.suena.pesca, valle.momento)],

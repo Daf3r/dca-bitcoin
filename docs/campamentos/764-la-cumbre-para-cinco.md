@@ -12,8 +12,8 @@ En el [reino](../pulido-visual/lote-28/cena-reino.webp) y en el [remendado](../p
 - El tablado del valle y el del reino quedaron medio metro más abajo que en la primera entrega. El del remendado se quedó igual, a 37 cm del medallón.
 - La vista «Cumbre» mira un poco más abajo, para que quepan los cinco.
 
-## La cena, de 18:50 a 19:20
-| Desde las 18:50 (valle) | Qué pasa |
+## La cena, de 18:47 a 19:20
+| Desde las 18:46:48 (valle) | Qué pasa |
 |---|---|
 | 4 s | Se abre la trampilla y sube Puppy con la charola |
 | 12 s | De pie, en la esquina de la manta, reparte: el tazón va de mano en mano hasta el de la camisita, el guía y el chiquitín |
@@ -30,7 +30,7 @@ Antes, Puppy se iba después de cenar y no volvía hasta las 7:00. Ahora (`peluc
 
 | Hora | Qué hace |
 |---|---|
-| 19:31 | Vuelve sin uniforme, ya con los trastes guardados. El más chico lo ve llegar y lo saluda |
+| 19:21 | Vuelve sin uniforme, ya con los trastes guardados. El más chico lo ve llegar y lo saluda |
 | 19:30 a 20:30, el cuento | Lo oye sentado junto a su amigo |
 | 20:30 | Se hace a un lado para que el más chico se acueste, y se duerme sentado |
 | Al despertar | Espera a que su amigo se siente. Los dos se estiran |

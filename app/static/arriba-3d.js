@@ -1,18 +1,28 @@
 // (553) Sentarse en la cumbre con los tres a mirar el valle: lo que dice el cartel, según la hora. Vale para el recorrido y para el Modo ambiental, así
 // que no habla del saldo ni de quién mira.
 
+import { EL_MAS_CHICO, ElMasChico } from './hermanos-3d.js';
+
 /** (681) Los tres hermanos cuando salen de su nieve: [qué andan haciendo, dicho desde la cumbre; el título de su cartel; lo que pasa; desde dónde se oye].
  * @type {Record<string, [string, string, string, string]>} */
 const ANDAN = {
   saludan: ['salieron al camino a saludar', 'Una visita en el camino', 'Salieron a saludar, y el chiquitín va en hombros del guía para que lo vean primero.', 'tu'],
   lleva: ['andan jugando en el prado', 'La lleva', 'Quien la lleva cuenta con los ojos tapados y corre detrás del que sigue. Juegan los cinco: Puppy también.', 'orilla'],
   pelota: ['andan jugando en el prado', 'La pelota', 'Se la pasan de mano en mano y al último siempre se le va. Puppy corre por ella y la trae de vuelta.', 'orilla'],
+  bandeja: ['andan jugando en el prado', 'Como los meseros', `Puppy le enseña a ${EL_MAS_CHICO} a llevar la bandeja en la cabeza sin que se le caiga. Los demás los siguen.`, 'orilla'],
+  carrera: ['andan jugando en el prado', 'Una carrera', `De una punta del prado a la otra. Los grandes van pisándole los talones y siempre gana ${EL_MAS_CHICO}.`, 'orilla'],
+  escondidas: ['andan jugando en el prado', 'Las escondidas', `Cuenta el de la camisita. ${ElMasChico} se tapa los ojos en medio del prado: si él no ve, nadie lo ve.`, 'orilla'],
+  hombros: ['andan jugando en el prado', 'El avioncito', `${ElMasChico} vuela en las manos del guía, con los brazos abiertos. Después sigue de la mano del de la camisita.`, 'orilla'],
+  barrilete: ['andan jugando en el prado', 'El barrilete', `El chiquitín lo suelta y el guía corre con el hilo. Se lo presta a ${EL_MAS_CHICO}, y el viento casi se lo lleva.`, 'orilla'],
+  cuerda: ['andan jugando en el prado', 'A saltar la cuerda', `La mueven el guía y el chiquitín. Salta primero ${EL_MAS_CHICO}, después con Puppy y al final con el de la camisita, más aprisa.`, 'orilla'],
+  espadas: ['andan jugando en el prado', 'Espadas de madera', 'Puppy da la salida. Siempre ganan los chicos, y al final juntan las espadas en alto.', 'orilla'],
+  retazos: ['andan jugando en el prado', 'De retazo en retazo', 'Van brincando en ronda de una tela a otra, y a media vuelta se quedan como estatuas.', 'orilla'],
   pesca: ['andan en el muelle', 'En el muelle', 'El de la camisita cuenta de qué tamaño era el pescado. El guía no le cree.', 'laguna'],
   escuela: ['andan en la escuela', '¿Cuánto creció?', 'El guía marca al chiquitín en la puerta de la escuela. El de la camisita se mide solo.', 'escuela'],
   cartero: ['andan entregando cartas', 'Una carta por entregar', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'plaza'],
-  libreria: ['andan entregando la última carta', 'La última carta', 'Era para la maestra, que se la lee a los tres delante de su librería.', 'plaza'],
+  libreria: ['andan entregando la última carta', 'La última carta', 'Era para la maestra, que se la lee a los cinco delante de su librería.', 'plaza'],
   comen: ['están almorzando en la plaza', 'El almuerzo en la plaza', 'Puppy les sirve pupusas y se sienta con ellos.', 'plaza'],
-  siesta: ['están en la plaza con la abuela', 'Una siesta con la abuela', 'El chiquitín se le durmió encima. Los otros dos no tienen sueño.', 'plaza'],
+  siesta: ['están en la plaza con la abuela', 'Una siesta con la abuela', 'El chiquitín se le durmió encima, y Puppy a su lado. El de la camisita no tiene sueño.', 'plaza'],
   gato: ['andan buscando al gato', '¿Y el gato?', 'Lo buscan por todos lados menos arriba. El chiquitín ya lo vio, y nadie le hace caso.', 'escuela'],
   atardecer: ['se fueron a ver el atardecer', 'El atardecer', 'Se sentaron a ver cómo se va el sol, con el chiquitín en hombros del guía.', 'playa'],
   ronda: ['andan de ronda con el guardia', 'La ronda del castillo', 'Van detrás del guardia. El chiquitín lleva una escoba por lanza y marcha con más ganas que nadie.', 'cumbre'],
@@ -21,15 +31,19 @@ const ANDAN = {
   capitas: ['andan entre las capitas tendidas', 'Cu-cú', 'El chiquitín se escondió detrás de la capa más grande, pero se le ven los pies. El guía ya lo sabe.', 'escuela'],
   cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
 };
+/** (768) A estos ratos van siempre los cinco, en todos los mapas; a los demás, Puppy o el más chico a veces se quedan arriba. Lo comprueba `los_cinco_juntos`. */
+export const VAN_LOS_CINCO = ['lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'pesca', 'escuela', 'libreria', 'comen', 'siesta'];
+/** Los títulos de los juegos del prado. */
+export const TITULOS_DE_JUEGOS = Object.values(ANDAN).filter(([andan]) => andan === 'andan jugando en el prado').map(([, titulo]) => titulo);
 /** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string, cena?: boolean } | null | undefined} Tres en qué andan ahora y si Puppy está arriba con la cena (montar.js: `hermanos`) */
 /** (731) El cartel de la cumbre mientras cenan. @type {[string, string]} */
 export const CENA = ['La cena en la cumbre', 'Puppy les subió la cena: un tazón para cada uno, y él se queda a comer con ellos.'];
 /** Lo que se dice en la cumbre cuando no están, o cuando cenan; vacío si están como siempre. @param {Tres} q */
-export const cumbreSola = (q) => (q?.cena ? CENA[1] : !q?.mira ? '' : q.van ? (q.fuera ? 'Los tres van de camino y dejaron la manta tendida.' : 'La manta está tendida: los tres ya vienen de regreso.') : `Los tres ${ANDAN[q.rato][0]} y dejaron la manta tendida.`);
+export const cumbreSola = (q) => (q?.cena ? CENA[1] : !q?.mira ? '' : q.van ? (q.fuera ? 'Los hermanos van de camino y dejaron la manta tendida.' : 'La manta está tendida: los hermanos ya vienen de regreso.') : `Los ${VAN_LOS_CINCO.includes(q.rato) ? 'cinco' : 'hermanos'} ${ANDAN[q.rato][0]} y dejaron la manta tendida.`);
 /** El cartel de donde andan los tres. @param {Tres} q @returns {[string, string]} */
 export function cartelDeLosTres(q) {
-  if (!q?.mira) return ['De vuelta en la cumbre', 'Los tres ya están en su manta.'];
-  if (q.van) return q.fuera ? ['Van de camino', 'El guía, el de la camisita y el chiquitín, uno detrás de otro.'] : ['Ya van de regreso', 'Suben por su atajo, uno detrás de otro.'];
+  if (!q?.mira) return ['De vuelta en la cumbre', 'Los hermanos ya están en su sitio.'];
+  if (q.van) return q.fuera ? ['Van de camino', 'Los hermanos, uno detrás de otro.'] : ['Ya van de regreso', 'Suben por su atajo, uno detrás de otro.'];
   const [, titulo, linea] = ANDAN[q.rato];
   return [titulo, linea];
 }

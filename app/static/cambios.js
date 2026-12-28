@@ -12,10 +12,19 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wv-todo-el-dia-jugando',
+    items: [
+      'Los cinco ya pasan el día jugando en el prado: carreras, escondidas, el avioncito, el barrilete y más.',
+      'Cada mapa tiene su propio juego, y ninguno se repite el mismo día.',
+      'En la pesca, Puppy corre detrás del pescado. En la escuela también se mide.',
+      'Puppy está con ellos todo el día, y en la siesta se duerme junto a los chicos.',
+    ],
+  },
+  {
     id: '2026-12-wu-los-cinco-juntos',
     items: [
       'Los cinco van juntos de un lugar a otro. Puppy va y viene, y el más chico corre para alcanzarlos.',
-      'Muchos días juegan en el prado, a la lleva y a la pelota, a las 9:18 y a las 14:24.',
+      'Muchos días juegan en el prado, a la lleva y a la pelota.',
       'En la cumbre, los mayores también se levantan a ver el pueblo.',
       'El más chico y Puppy ya duermen con su cobijita.',
     ],

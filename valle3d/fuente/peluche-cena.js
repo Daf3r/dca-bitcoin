@@ -1,4 +1,4 @@
-// (731) La cena, de 18:50 a 19:20. El puppy chef sale de detrás de las casas con la charola, entra en la bodega, sube por la trampilla y se para en la esquina de la manta, que ya le hicieron lugar. Los tazones pasan de mano en mano: de la
+// (731) La cena, de 18:47 a 19:20. El puppy chef sale de detrás de las casas con la charola, entra en la bodega, sube por la trampilla y se para en la esquina de la manta, que ya le hicieron lugar. Los tazones pasan de mano en mano: de la
 // charola al chiquitín, de él al guía y del guía al de la camisita. (764) Con los dos que quedan baja al tablado, se sienta junto al más chico, se quita el gorro para comer y le da el suyo: comen los cinco, tres arriba y los dos amigos abajo. Le devuelven los tazones por
 // el mismo camino y se va. Todo sale del reloj; el final es el principio al revés, menos que camina siempre de frente. Si el archivo llega con la cena empezada, sube en ese momento.
 import * as T from 'three';
@@ -24,8 +24,8 @@ const ARRIMA = { camisita: 1.6, guia: 1.95, chiquitin: 2.3 }, SUBE = [3.9, 3.9 +
 const DA = { camisita: LLEGA + 1.9, guia: LLEGA + 5.5, chiquitin: LLEGA + 9.1 }, PASO = 2.6, FILA = ['chiquitin', 'guia', 'camisita'], BAJA = DA.chiquitin + 1.6, ABAJO = BAJA + TRAMOS.baja.dura, SIENTA = [ABAJO + 0.1, ABAJO + 1.3], SUYO = [ABAJO + 6.2, ABAJO + 7.2], ABRE = [3.2, 3.9, LLEGA, LLEGA + 0.7];
 DA.peque = ABAJO + 4.9;
 /** Se quita el gorro: la patita llega al ala, lo levanta, lo deja a su lado en las tablas y vuelve. `PUESTO`: dónde le queda en la cabeza, desde su hueso, y dónde lo deja, desde él, en metros. */
-const GORRO = [0, 0.7, 2.1, 2.2, 2.9].map((x) => SIENTA[1] + x), PUESTO = { cabeza: [0, 39.5, -1.5], gira: new T.Quaternion().setFromEuler(new T.Euler(-0.09, 0, 0.05)), tablas: [1.62, -0.45] };
-const AL_GORRO = agarra([20, 79, 18], [-0.2, 0.9, 0.35], [-1, 0, 0], [46, 44, 0]), APARTA = agarra([44, 80, 8], [0.1, 0.9, 0.3], [-0.9, -0.3, 0], [50, 42, -4]), LO_DEJA = agarra([38, 41, -4], [0.5, -0.35, 0.55], [0, -1, 0], [44, 26, -10]);
+const GORRO = [-0.3, 0.7, 2.1, 2.2, 2.9].map((x) => SIENTA[1] + x), PUESTO = { cabeza: [0, 39.5, -1.5], gira: new T.Quaternion().setFromEuler(new T.Euler(-0.09, 0, 0.05)), tablas: [1.62, -0.45] };
+const AL_GORRO = agarra([26, 85, 9], [-0.3, 0.9, 0.2], [-1, 0, 0], [50, 44, -6]), APARTA = agarra([44, 80, 8], [0.1, 0.9, 0.3], [-0.9, -0.3, 0], [50, 42, -4]), LO_DEJA = agarra([38, 41, -4], [0.5, -0.35, 0.55], [0, -1, 0], [44, 26, -10]);
 /** Desde cuándo comen, ya con él sentado; y lo menos que debe quedar de cena para que valga la pena subir. */
 const COMEN = SUYO[1] + 2.4, POCO = 2 * COMEN + 20;
 /** Lo que mide cada tazón, en metros de radio, ya en sus manos. En la charola van más chicos: crecen un poquito cada vez que cambian de patita. */
@@ -66,7 +66,7 @@ POSES.peque = { toma: AL_PEQUE.toma };
 /** De la charola: la patita izquierda lo toma de lado y lo levanta por encima de los demás. */
 const COGE = Object.fromEntries([...FILA, 'peque'].map((q) => {
   const [x, y, z, r] = SITIOS[q], k = CHAROLA.s, [, ty, tz] = q === 'peque' ? CHAROLA.regazo : CHAROLA.p, R = r * k, g = [-x * k + 0.85 * R, ty + y * k + 0.42 * R, tz + z * k];
-  return [q, { coge: agarra(g, [-0.5, 0, 0.85], [-1, 0.1, -0.5], [40, 26, 0]), alza: agarra([g[0] + 5, g[1] + 9, g[2] + 3], [-0.35, 0.05, 0.9], [-0.9, 0.45, -0.2], [42, 24, 0]) }];
+  return [q, { coge: agarra(g, [-0.5, 0, 0.85], [-1, 0.1, -0.5], [40, 26, 0]), alza: agarra([g[0] + 8, g[1] + 8, g[2] + 6], [-0.35, 0.05, 0.9], [-0.9, 0.45, -0.2], [42, 24, 0]) }];
 }));
 for (const q in PARADO) Object.assign(POSES[q] ??= {}, conCuchara(TAZON[q], PARADO[q].L, TROMPA[q]));
 
@@ -111,7 +111,7 @@ export function cena({ tarde = false } = {}) {
   const hace = (q) => (c, dura) => {
     const v = va(c, dura), d = antes[q](c, dura);
     if (!v) return d;
-    const { u } = v, e = come(q, v), a = paso(ARRIMA[q], ARRIMA[q] + 0.55, u), cede = q === 'chiquitin' ? entre(BAJA - 0.5, BAJA + 0.3, ABAJO - 1.3, ABAJO - 0.5, u) : 0, b = paso(ABAJO + 1.5 - ARRIMA[q] / 2, ABAJO + 2.1 - ARRIMA[q] / 2, u), sube = entre(3.4, 4.2, LLEGA + 1.4, LLEGA + 2.6, u), baja = entre(BAJA + 0.4, BAJA + 1.6, COMEN - 1.6, COMEN - 0.4, u), i = FILA.indexOf(q), ojos = atento(q, u), R0 = RATOS.cenan, [x, z, r] = CENA.sitio[q], A = R0.asiento[q], LADO = [0.72, 0.62, 0.7][i];
+    const { u } = v, e = come(q, v), a = paso(ARRIMA[q], ARRIMA[q] + 0.55, u), cede = q === 'chiquitin' ? entre(BAJA - 1, BAJA - 0.2, ABAJO - 1.3, ABAJO - 0.5, u) : 0, b = paso(ABAJO + 1.5 - ARRIMA[q] / 2, ABAJO + 2.1 - ARRIMA[q] / 2, u), sube = entre(3.4, 4.2, LLEGA + 1.4, LLEGA + 2.6, u), baja = entre(BAJA + 0.4, BAJA + 1.6, COMEN - 1.6, COMEN - 0.4, u), i = FILA.indexOf(q), ojos = atento(q, u), R0 = RATOS.cenan, [x, z, r] = CENA.sitio[q], A = R0.asiento[q], LADO = [0.72, 0.62, 0.7][i];
     const platica = v.come > 0 && v.queda > 0 ? platican(q, v.come) : { gira: 0, rie: 0, ve: 0 }, adios = v.fin ? entre(2.4, 3.6, 8.2, 9.4, u) : 0, comiendo = e.w1, ve = max(baja * (1 - abs(ojos)), platica.ve * (1 - e.e));
     const mira = sube * (v.fin ? 0.75 : 0.62) * (1 - abs(ojos)) + (ojos < 0 ? 0.7 * LADO : q === 'chiquitin' ? 0.42 : 0.6) * ojos;
     const h = {
@@ -156,7 +156,7 @@ export function cena({ tarde = false } = {}) {
       lado += entre(d - 0.6, d + 0.1, d + 0.6, d + 1.3, u); abajo += entre(d - 2, d - 1.4, d - 0.9, d - 0.3, u);
     }
     const quita = paso(GORRO[0], GORRO[1], u), deja = paso(GORRO[1], GORRO[2], u), serio = quita * (1 - paso(GORRO[1] + 0.3, GORRO[1] + 1, u));
-    D.push([AL_GORRO, u < GORRO[2] ? quita : 0], [APARTA, u < GORRO[2] ? paso(0, 0.45, deja) : 0], [LO_DEJA, paso(0.4, 1, deja) * (1 - paso(GORRO[3], GORRO[4], u))]);
+    D.push([APARTA, 0.6 * entre(GORRO[0], GORRO[0] + 0.5, GORRO[1] - 0.5, GORRO[1], u)], [AL_GORRO, u < GORRO[2] ? quita : 0], [APARTA, u < GORRO[2] ? paso(0, 0.45, deja) : 0], [LO_DEJA, paso(0.4, 1, deja) * (1 - paso(GORRO[3], GORRO[4], u))]);
     I.push([ABRAZA, suyo]); D.push([ABRAZA, suyo]);
     alComer(I, D, POSES.peluche, e);
     H.manos = [capas(...I), capas(...D)];

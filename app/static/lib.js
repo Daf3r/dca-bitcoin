@@ -3123,9 +3123,9 @@ export const FRASE_SEMANA = {
  * @returns {string}
  */
 export function textoOsos(n) {
-  if (n >= 3) return 'Bajo la cumbre, junto a la meta, se sientan tres osos polares de peluche: el grande con su camiseta azul y su cinta roja, el chico y el del mameluco celeste.';
-  if (n === 2) return 'Bajo la cumbre, junto a la meta, se sientan dos osos polares de peluche: el grande con su camiseta azul y su cinta roja, y el chico.';
-  if (n === 1) return 'Bajo la cumbre, junto a la meta, se sienta un oso polar de peluche con su camiseta azul y su cinta roja.';
+  if (n >= 3) return 'Bajo la cumbre, junto a la meta, se sientan tres osos polares de peluche: el grande con su overol azul y sus tirantes rojos, el chiquitín y el de la camisita celeste.';
+  if (n === 2) return 'Bajo la cumbre, junto a la meta, se sientan dos osos polares de peluche: el grande con su overol azul y sus tirantes rojos, y el chiquitín.';
+  if (n === 1) return 'Bajo la cumbre, junto a la meta, se sienta un oso polar de peluche con su overol azul y sus tirantes rojos.';
   return '';
 }
 

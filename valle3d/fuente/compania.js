@@ -55,7 +55,7 @@ export function compania({ tarde = false } = {}) {
     const { p, L, H } = x, e = L / 100, i0 = s === k1 ? 1 : 0, w = t - s.toque, v = t - s.mirado;
     s.alto = L;
     s.obj.visible = true;
-    s.obj.scale.setScalar(e); s.obj.position.set(p[0], p[1], p[2]); s.obj.rotation.set(0, p[3], x.rz ?? 0);
+    s.obj.scale.setScalar(e); s.obj.position.set(p[0], p[1], p[2]); s.obj.rotation.set(x.rx ?? 0, p[3], x.rz ?? 0, 'YXZ');
     const k = (H.anda ?? 0) > 0.05 ? 0 : paso(0, 1, alegria);
     if (k) { for (const n of ['baja', 'gira', 'duerme', 'ladea', 'saluda']) H[n] = (H[n] ?? 0) * (1 - k); H.cielo = mezcla(H.cielo ?? 0, 0.4, k); H.mece = (H.mece ?? 0) * (1 - k) + 0.45 * k * sin(t * 2.4 + 2); H.cola = max(H.cola ?? 0, k); if (H.sienta) H.patalea = mezcla(H.patalea ?? 0, 1, k); if (!ocupado) H.manos = [0, 1].map((i) => ({ capas: [...(H.manos[i]?.capas ?? []).map(([a, n]) => [a, n * (1 - k)]), [V.sube, k * (0.8 + 0.2 * sin(t * 5.2 + i * 1.4))]] })); }
     if (w >= 0 && w < 2.6 && !quieto && !(H.anda > 0.3)) { const h = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w)); H.cola = max(H.cola ?? 0, h); H.cielo = max(H.cielo ?? 0, 0.3 * h); if (!ocupado && !H.duerme && h > (H.saluda ?? 0)) { H.saluda = h; H.brazo = -1; } }

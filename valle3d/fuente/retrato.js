@@ -110,7 +110,7 @@ const dame = (quien, fase, prendas = []) => {
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
 /** De qué caja saca sus piezas cada lista: varias tienen una «luna», un «reloj» o una «medalla». Lo demás se busca en todas, en orden. */
 const SUYA = { sala: CASA, luna: LUNA, reloj: RELOJ, piezas: SUELTAS, 'red-piezas': RED, red: RED, sellos: SELLOS, 'galeria-objetos': GALERIA };
-const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
+const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, hueco }) => {
   const g = new T.Group();
   // `mano:ramo`: lo que un vecino lleva en la patita en sus fiestas (605).
   if (que.startsWith('mano:')) g.add(EN_MANO_ANO[que.slice(5)](...con)(1));
@@ -118,6 +118,7 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);
+  if (hueco) g.traverse((c) => { if (c.isMesh) { c.material = NADA; c.renderOrder = -9; } }); // (768) no se pinta, pero tapa
   return g;
 };
 /**

@@ -15655,15 +15655,15 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lb[data-vive] .lamina-campamento-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 62.51% 1.05%, 62.51% 36.23%, 82.27% 36.23%, 82.27% 1.05%, 62.51% 1.05%, 0 0); }
 .viva-campamento-1 { --n: 22; left: 62.01%; top: 0.15%; width: 20.76%; height: 36.98%; } .viva-campamento-1 > i { background-image: url("viva-campamento-1.webp"); }
 .viva-campamento-2 { --n: 16; left: -1.36%; top: -2.45%; width: 101.36%; height: 102.45%; } .viva-campamento-2 > i { background-image: url("viva-campamento-2.webp"); }
-.viva-campamento-3 { --n: 16; left: 0.0%; top: -1.59%; width: 100.0%; height: 101.59%; } .viva-campamento-3 > i { background-image: url("viva-campamento-3.webp"); }
+.viva-campamento-3 { --n: 16; left: -0.57%; top: -1.59%; width: 100.57%; height: 101.59%; } .viva-campamento-3 > i { background-image: url("viva-campamento-3.webp"); }
 .lb[data-vive] .lamina-torre-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 63.65% -1.57%, 63.65% 32.74%, 88.62% 32.74%, 88.62% -1.57%, 63.65% -1.57%, 0 0); }
 .viva-torre-1 { --n: 22; left: 63.15%; top: -2.47%; width: 25.97%; height: 36.11%; } .viva-torre-1 > i { background-image: url("viva-torre-1.webp"); }
-.viva-torre-2 { --n: 16; left: -0.81%; top: -2.37%; width: 106.31%; height: 102.37%; } .viva-torre-2 > i { background-image: url("viva-torre-2.webp"); }
+.viva-torre-2 { --n: 16; left: -0.62%; top: -2.41%; width: 106.24%; height: 102.41%; } .viva-torre-2 > i { background-image: url("viva-torre-2.webp"); }
 .viva-torre-3 { --n: 16; left: -3.8%; top: -1.56%; width: 104.64%; height: 101.56%; } .viva-torre-3 > i { background-image: url("viva-torre-3.webp"); }
 .lb[data-vive] .lamina-cumbre-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 36.38% -1.61%, 36.38% 35.03%, 53.74% 35.03%, 53.74% -1.61%, 36.38% -1.61%, 0 0); }
 .viva-cumbre-1 { --n: 22; left: 35.88%; top: -2.51%; width: 18.36%; height: 38.44%; } .viva-cumbre-1 > i { background-image: url("viva-cumbre-1.webp"); }
-.viva-cumbre-2 { --n: 28; left: -17.85%; top: -0.87%; width: 118.09%; height: 101.22%; } .viva-cumbre-2 > i { background-image: url("viva-cumbre-2.webp"); }
-.viva-cumbre-3 { --n: 28; left: -22.63%; top: 0.0%; width: 122.63%; height: 100.0%; } .viva-cumbre-3 > i { background-image: url("viva-cumbre-3.webp"); }
+.viva-cumbre-2 { --n: 28; left: -17.85%; top: -0.69%; width: 118.09%; height: 101.04%; } .viva-cumbre-2 > i { background-image: url("viva-cumbre-2.webp"); }
+.viva-cumbre-3 { --n: 28; left: -5.51%; top: 0.0%; width: 106.02%; height: 100.17%; } .viva-cumbre-3 > i { background-image: url("viva-cumbre-3.webp"); }
 .viva-cumbre-4 { --n: 28; left: 0.0%; top: -1.38%; width: 130.05%; height: 101.72%; } .viva-cumbre-4 > i { background-image: url("viva-cumbre-4.webp"); }
 .viva-sendero-2 { --n: 28; left: -4.79%; top: -1.29%; width: 104.79%; height: 101.29%; } .viva-sendero-2 > i { background-image: url("viva-sendero-2.webp"); }
 .lb[data-vive] .lamina-muelle-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 40.61% 17.89%, 40.61% 75.86%, 50.34% 75.86%, 50.34% 17.89%, 40.61% 17.89%, 0 0); }
@@ -17441,7 +17441,8 @@ html[data-cielo="noche"] .om-foto { filter: brightness(.86) saturate(.95); }
 .om-casa[data-k="menta"] { --n: 5; } .om-casa[data-k="celeste"] { --n: 6; } .om-casa[data-k="rosada"] { --n: 7; }
 .om-familia { color: var(--txt2); }
 /* (735) Puppy, el cachorrito de peluche: vive ahí, pero no se escoge. Solo donde el valle está en 3D, que es donde sale. */
-.om-puppy { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--s2); font-size: 1rem; line-height: 1.45; color: var(--txt2); }
+.om-puppy { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--s2); font-size: 1rem; line-height: 1.45; color: var(--txt2); }
+.om-puppy > svg { justify-self: center; }
 .om-puppy b { font: 620 1.0625rem/1.25 var(--serif); color: var(--txt); }
 html:not([data-tresd]) .om-puppy { display: none; }
 @media (max-width: 759px) { html[data-letra="muy-grande"] .om-puppy { grid-template-columns: minmax(0, 1fr); justify-items: center; } }

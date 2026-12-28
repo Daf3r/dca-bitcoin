@@ -1,6 +1,7 @@
 // Los lugares nuevos del valle (550 a 555). Libros de prueba, sin tarjeta gráfica y sin red.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { TITULOS_DE_JUEGOS } from '../app/static/arriba-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 /** (551) Con cada bloque que llega mientras se mira, un aviso para el faro; ni al abrir, ni con la misma altura, ni tras un rato sin mirar. */
@@ -73,14 +74,16 @@ async function laCumbre(p) {
   const lugar = (k) => p.waitForSelector(`#d-recorrido[open][data-lugar=${k}] > canvas`);
   await lugar('arriba');
   const cartel = () => p.innerText('.rv-cartel');
-  assert.match(await cartel(), /^Desde la cumbre\s+Los tres andan jugando en el prado y dejaron el sitio libre\./);
+  assert.match(await cartel(), /^Desde la cumbre\s+Los (cinco|hermanos) andan jugando en el prado y dejaron el sitio libre\./);
   assert.equal(await p.getAttribute('[data-lugar=cumbre]', 'aria-pressed'), 'true', 'en la barra sigue siendo la cumbre');
   await p.click('[data-paso=cima]');
   await lugar('cumbre');
-  assert.match(await cartel(), /Los tres andan jugando en el prado y dejaron la manta tendida\.\s+Ir con ellos\s+Sentarse aquí$/);
+  assert.match(await cartel(), /Los (cinco|hermanos) andan jugando en el prado y dejaron la manta tendida\.\s+Ir con ellos\s+Sentarse aquí$/);
   await p.click('.rv-barra [data-lugar=cumbre]');
   await lugar('tres');
-  assert.match(await cartel(), /^La (lleva|pelota)\s[\s\S]*Puppy[\s\S]*Volver a la cumbre$/);
+  const juego = await cartel(); // cada día toca otro (767)
+  assert.ok(TITULOS_DE_JUEGOS.length > 8 && TITULOS_DE_JUEGOS.includes(juego.split('\n')[0].trim()), `el cartel dice a qué juegan: ${juego}`);
+  assert.match(juego, /\n[^\n]{20,}\s+Volver a la cumbre$/);
   assert.equal(await p.getAttribute('[data-lugar=cumbre]', 'aria-pressed'), 'true', 'con ellos, en la barra sigue la cumbre');
   await p.focus('[data-paso=cima]');
   await p.keyboard.press('Enter');
@@ -91,7 +94,7 @@ async function laCumbre(p) {
   await p.focus('[data-paso=cima]');
   await p.keyboard.press('Enter');
   await lugar('arriba');
-  assert.match(await cartel(), /^Desde la cumbre\s+(?!Los tres)/);
+  assert.match(await cartel(), /^Desde la cumbre\s+(?!Los (cinco|hermanos))/);
   await p.click('[data-lugar=gira]');
   await lugar('gira');
   await p.keyboard.press('Escape');

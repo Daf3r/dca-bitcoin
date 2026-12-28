@@ -17,7 +17,7 @@ const EN_CASA = 120;
 /** @type {Record<string, () => [string, string]>} */
 const CARTELES = {
   tu: () => [vozLibro() ? 'Aquí vamos' : 'Aquí vas', `${entero(R.sats)} sats en el camino.`],
-  cumbre: () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.'],
+  cumbre: () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'Los hermanos guardan el lugar desde el primer día.'],
   milpa: cartelDeMilpa,
   escuela: cartelDeEscuela, // (710) la cámara iba y no decía a dónde
   orilla: cartelDeOrilla,

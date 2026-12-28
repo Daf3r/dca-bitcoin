@@ -6,8 +6,8 @@ import { follaje, hojasMate } from './pueblo.js';
 import { altura } from './terreno.js';
 import { Modelo, semilla } from './util.js';
 
-/** El palo seco, desde el centro del claro y en sus medidas (en vertical, del otro lado del tocón: de este está la plaza), y dónde se posa cada quien: [x, y, z] desde su pie. */
-export const PALO = { ancho: [-4.3, -2.2], circo: [-4.3, -2.2], alto: [2.65, -2.35] }, RAMAS = [[-0.98, 2.52, 0.2], [0.02, 3.3, 0.02], [1.12, 2.86, 0.16]];
+/** El palo seco, desde el centro del claro y en sus medidas (en vertical, del otro lado del tocón: de este está la plaza; (767) a lo ancho, también a la derecha, que del otro les tapaba la cara a los hermanos cuando juegan), y dónde se posa cada quien: [x, y, z] desde su pie. */
+export const PALO = { ancho: [5.6, -2], circo: [-4.3, -2.2], alto: [2.65, -2.35] }, RAMAS = [[-0.98, 2.52, 0.2], [0.02, 3.3, 0.02], [1.12, 2.86, 0.16]];
 /** `monte`: [x, z, lo que mide]. `matas`: [x, z, tamaño, giro]. Uno para cada encuadre: en vertical, el claro queda junto a la plaza y todo cabe por encima del letrero (697). */
 export const PRADO = {
   ancho: { monte: [[-18.2, 118, 1], [25.6, 111.2, 1]], matas: [[5.7, 116.3, 0.95, 0.6], [17.8, 115.7, 1.05, 2.1], [17.2, 108.9, 0.9, 3.8]] },
