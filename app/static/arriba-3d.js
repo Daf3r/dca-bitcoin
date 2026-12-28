@@ -37,7 +37,7 @@ const ANDAN = {
   cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
 };
 /** (768) A estos ratos van siempre los cinco, en todos los mapas; a los demás, Puppy o el más chico a veces se quedan arriba. Lo comprueba `los_cinco_juntos`. */
-export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'pesca', 'escuela', 'libreria', 'comen', 'siesta'];
+export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'pesca', 'escuela', 'cartero', 'libreria', 'comen', 'siesta'];
 /** Los títulos de los juegos del prado. */
 export const TITULOS_DE_JUEGOS = Object.values(ANDAN).filter(([andan]) => andan === 'andan jugando en el prado').map(([, titulo]) => titulo);
 /** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string, cena?: boolean } | null | undefined} Tres en qué andan ahora y si Puppy está arriba con la cena (montar.js: `hermanos`) */

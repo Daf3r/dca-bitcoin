@@ -445,7 +445,17 @@ export async function montar(lienzo, op) {
   /** Mientras suena la rockola se baila, si lo que toca cede el paso. */
   const momentoDe = (d) => { const m = loSuyo(d); return roc.id && d === dia && !rockolaCalla({ momento: m, h: 12, lluvia: d.tiempo?.lluvia }) ? 'rockola' : m; };
   /** De qué sitio se va y a cuál: la canción de la rockola también cuenta. */
-  const mirador1 = (m) => (m === 'rockola' ? miraRockola(roc.id, as < 1) : funcion?.mirador(m) ?? AFUERA[m]), afuera = (m) => { const v = mirador1(m); return typeof v === 'function' ? v() : v; };
+  // (784) Desde la plaza la ceiba ocultaba la entrega y la librería quedaba
+  // fuera de cuadro. Conservar los dos puntos de vista al seguir la carta.
+  const miraHermanos = () => { const a = her.anda; return a?.paso || a?.mira || ''; };
+  const correo = () => {
+    const r = miraHermanos();
+    if (r === 'cartero' || r === 'libreria' || r === 'pasoCorreo') {
+      const [p, o, fov] = MIRAS[r];
+      return { p, o, fov, ancho: 16, alto: 9 };
+    }
+  };
+  const mirador1 = (m) => (m === 'reparten' ? correo : m === 'rockola' ? miraRockola(roc.id, as < 1) : funcion?.mirador(m) ?? AFUERA[m]), afuera = (m) => { const v = mirador1(m); return typeof v === 'function' ? v() : v; };
   // (665) Quienes solo viven en un mundo se bajan con el valle ya pintado y asentado (aparte.js): mientras llegan manda lo de siempre, y entran caminando, como en cualquier cambio de turno.
   let diez = hay('los-diez'), vienen = false, ofi = null;
   /** (666) Los que trabajan fuera de la plaza: el tren, el taller y la palma. */
@@ -486,18 +496,31 @@ export async function montar(lienzo, op) {
     if (m) return armaOficios(m);
     return esperandoOficios ??= trae('oficios-casa').then(armaOficios).finally(() => { esperandoOficios = null; });
   }
-  const losJuegos = (d, hasta) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < hasta ? Promise.all([trae('los-juegos'), trae('otras-rondas').catch(() => null)]).then(([m]) => { jue = m; }).catch(() => {}) : null);
+  const losJuegos = (d) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < 19.6 ? Promise.all([trae('los-juegos'), trae('otras-rondas').catch(() => null)]).then(([m]) => { jue = m; }).catch(() => {}) : null);
   const juntos = () => { if (jue && !her.visitas.juegos) { her.suma(jue.juegos(her.visitas), 'juegos'); sinEspejo(her.grupo); } };
   // Si al abrir ya le toca, se pide mientras se arma el valle: llega antes de que se enseñe, y ya está en lo suyo. Si tarda, viene caminando.
   let seEnsena = false;
   const alInstante = () => FOTO || !cuadro || !seEnsena || reposo.matches;
-  const cachorrito = pel || !op.dia || !leToca(op.dia) ? null : Promise.all([trae('peluche').catch(() => {}), losJuegos(op.dia, 19.6)]);
+  const cachorrito = pel || !op.dia || !leToca(op.dia) ? null : Promise.all([trae('peluche').catch(() => {}), losJuegos(op.dia)]);
+  // (784) Al reanudar después del alba o cambiar de hora en un viaje, Puppy
+  // puede estar cargado sin su plan de día. Se pide incluso pasadas las 7:36.
   const peluche = () => {
-    // Quien dejó el valle abierto toda la noche los recibe temprano, antes de que bajen.
-    if (pel) { conCena(false); if (dia.hermanos) { if (jue) juntos(); else losJuegos(dia, 7.6)?.then(juntos); } return; }
+    if (pel) {
+      conCena(false);
+      if (dia.hermanos) {
+        if (jue) juntos();
+        else losJuegos(dia)?.then(() => {
+          if (destruido || !dia.hermanos || !jue || her.visitas.juegos) return;
+          juntos();
+          ponDia({}); // también deja de correr solo en la plaza
+          pide();
+        });
+      }
+      return;
+    }
     if (viene || destruido || !leToca(dia)) return;
     viene = true;
-    Promise.all([trae('peluche'), losJuegos(dia, 19.6)]).then(([m]) => {
+    Promise.all([trae('peluche'), losJuegos(dia)]).then(([m]) => {
       if (destruido) return;
       const antes = momentoDe(dia);
       pel = m;
@@ -943,7 +966,7 @@ export async function montar(lienzo, op) {
     cueva: {},
     arriba: {}, // (553) sentado con los tres (otra-orilla.js: asiento)
     // (681) Con los tres hermanos, donde anden: cada rato tiene su toma. En el saludo, junto a «Tú»; si están en su nieve, la cumbre.
-    get tres() { const r = her.anda?.mira, m = r && MIRAS[RATO[r]?.prado ? 'prado' : r]; if (m) return { p: m[0], o: m[1], fov: m[2] };
+    get tres() { const r = miraHermanos(), m = r && MIRAS[RATO[r]?.prado ? 'prado' : r]; if (m) return { p: m[0], o: m[1], fov: m[2] };
       if (r !== 'saludan') return VISTAS.cumbre;
       // Junto a «Tú» en el camino: caben los cuatro, estén a la altura que estén.
       const l = [[tu.p, 7.8], ...her.junto], x = l.map(([q]) => q.x), y = l.flatMap(([q, a]) => [q.y, q.y + a]), z = Math.max(...l.map(([q]) => q.z)) + 34, medio = (q) => (Math.min(...q) + Math.max(...q)) / 2, cx = medio(x), cy = medio(y);
@@ -1177,6 +1200,7 @@ export async function montar(lienzo, op) {
   };
   /** Las vistas que se mueven solas: la cámara va con alguien. `empieza` y `acaba` los llama `ve`. */
   const VIVAS = { gato: gat, teleferico: cabi, globo: eng };
+  const sigueCarta = (k) => (k === 'plaza' || k === 'historia') && miraba === correo;
   let conLosTres = '', cenaban = null; // (681) el rato que se mira: si se van a otro, la cámara los sigue; (735) y se acerca o se aleja con la cena
   let nadan = 0, rodea = false, porSoltar = false; // `rodea`: la cámara va o viene de la cumbre, dándole la vuelta (553); `porSoltar`: al llegar abajo queda libre
   let saleDe = '', cual = VISTAS[op.vista] && !VIVAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
@@ -1237,7 +1261,7 @@ export async function montar(lienzo, op) {
     if (k !== 'orilla') sueltaLetrero(); // se sale desde donde esté la cámara
     letra.k = 0;
     if (k === 'historia') acomoda(0, true);
-    if (k === 'tres') conLosTres = her.anda?.mira ?? '';
+    if (k === 'tres' || sigueCarta(k)) conLosTres = miraHermanos();
     cenaban = deCena();
     aP = vista(k);
     // (563) Entre las pestañas y la portada la lleva un resorte: se puede cambiar de idea a medio camino.
@@ -1628,7 +1652,7 @@ export async function montar(lienzo, op) {
     gem += ((estrellas ? 1 - tiempo.hoy.gris : 0) - gem) * (deGolpe ? 1 : Math.min(1, dt * 0.8));
     lluviaE.mueve(segundo(), gem * paso(0.75, 1, U.uNoche.value), cam);
     ronda.guarda(FOTO ? enFoto : cual === 'arriba' ? paso(0, 1, tP) : rodea ? 1 - paso(0, 1, tP) : 0, lejos);
-    if (tP === 1 && !libre && ((cual === 'tres' && (her.anda?.mira ?? '') !== conLosTres) || ((cual === 'tres' || cual === 'cumbre') && deCena() !== cenaban))) ve(cual, 2.4);
+    if (tP === 1 && !libre && (((cual === 'tres' || sigueCarta(cual)) && miraHermanos() !== conLosTres) || ((cual === 'tres' || cual === 'cumbre') && deCena() !== cenaban))) ve(cual, 2.4);
     ronda.mueve(dt, cual === 'arriba' && !estrellas && !acampa, { deUna: deGolpe, ...(FOTO && { u: Math.min(1, enFoto * 1.35) }) }); // (553) le hacen sitio a quien sube
     cieloAbierto.mueve(reloj, dt, estrellas && !acampa && !alla.abajo, { s: segundo(), yo: tu.s, alto: as < 1.07, deUna: deGolpe, va: FOTO ? dia.geminidas : 1 });
     vis.cede(as < 1.07 && cieloAbierto.abajo || tv.letrero?.puesto && (tv.letrero.en?.claro === 'b' || dia.circense)); // (684) y en la tele, si el letrero está plantado delante de ellos
