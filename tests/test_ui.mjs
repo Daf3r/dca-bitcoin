@@ -7398,13 +7398,13 @@ try {
     } finally {
       hoy.parar();
     }
-    // La guía de estilo: los trece ositos y la huella, cada uno con su nombre.
+    // La guía de estilo: los catorce ositos y la huella, cada uno con su nombre.
     const g = await servidor('anio');
     try {
       const t = await entrar(navegador, g, ADMIN, { hora: 12 }, conLs());
       await t.p.goto(`${g.url}/guia`, { waitUntil: 'networkidle' });
       const r = await t.p.evaluate(() => [...document.querySelectorAll('#guia-osos li')].map((li) => [li.querySelector('svg.oso-ilu')?.getAttribute('aria-hidden'), li.innerText.trim()]));
-      ok(r.length === 14 && r.every(([a, n]) => a === 'true' && n.length > 2) && new Set(r.map(([, n]) => n)).size === 14 && r[13][1] === 'La huella' && r.some(([, n]) => n === 'Puppy, el chef'), `26 guía: los trece ositos y la huella, cada uno con su nombre (${r.map((x) => x[1]).join(', ')})`);
+      ok(r.length === 15 && r.every(([a, n]) => a === 'true' && n.length > 2) && new Set(r.map(([, n]) => n)).size === 15 && r[14][1] === 'La huella' && r.some(([, n]) => n === 'Puppy, el chef') && r.some(([, n]) => n === 'El más chico, saludando'), `26 guía: los catorce ositos y la huella, cada uno con su nombre (${r.map((x) => x[1]).join(', ')})`);
       ok(t.consola.length === 0, `26 guía: consola limpia (${t.consola.slice(0, 2)})`);
       await t.ctx.close();
     } finally {
