@@ -15,10 +15,10 @@ const dias={
 /** De izquierda a derecha, como en la montaña. */
 const quienes=['camisita','guia','chiquitin'];
 const voces={
-  todos:['El de la camisita te saluda con muchas ganas.','El mayor levanta la patita: todo en calma por aquí.','El pequeño te manda un corazón.','Los tres te saludan desde la cima.'],
-  espaldas:['El de la camisita se da la vuelta para saludarte.','El mayor se vuelve un momento a saludarte.','El pequeño deja de mirar el sol y te manda un corazón.','Los tres se dan la vuelta y te saludan.'],
-  estrellas:['Una estrella pasa sobre el de la camisita.','El mayor señala otra estrella sobre el lago.','El pequeño pide un deseo.','Tres deseos, uno por cada vigía.'],
-  duermen:['El de la camisita sonríe dormido.','El mayor respira despacio.','El pequeño sigue soñando.','Los tres siguen soñando. Hasta mañana.'],
+  todos:['El de la camisita te saluda con muchas ganas.','El mayor levanta la patita: todo en calma por aquí.','El chiquitín te manda un corazón.','Los tres te saludan desde la cima.'],
+  espaldas:['El de la camisita se da la vuelta para saludarte.','El mayor se vuelve un momento a saludarte.','El chiquitín deja de mirar el sol y te manda un corazón.','Los tres se dan la vuelta y te saludan.'],
+  estrellas:['Una estrella pasa sobre el de la camisita.','El mayor señala otra estrella sobre el lago.','El chiquitín pide un deseo.','Tres deseos, uno por cada vigía.'],
+  duermen:['El de la camisita sonríe dormido.','El mayor respira despacio.','El chiquitín sigue soñando.','Los tres siguen soñando. Hasta mañana.'],
 };
 
 function momento(d) {

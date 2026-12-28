@@ -39,7 +39,7 @@ Son diez, y cada mapa tiene ocho: los siete comunes y el suyo. **Van rotando por
 | **Espadas de madera** | Puppy da la salida. Siempre ganan los chicos | El reino |
 | **De retazo en retazo** | En ronda, brincando de una tela a otra; a media vuelta, estatuas | El remendado |
 
-Los que no se pueden sin Puppy (la lleva, la pelota y las bandejas) nunca caen en la última hora, porque ya se fue a cocinar.
+Los que no se pueden sin Puppy (la lleva, la pelota y las bandejas) nunca caen en la última hora, porque ya se fue a cocinar. El avioncito no sale del 1 de diciembre al 6 de enero: el guía lleva su gorro y el más chico quedaría con la cara metida en él.
 
 ![La cuerda en el valle, las espadas en el reino y los retazos en el remendado](../pulido-visual/lote-28/los-de-cada-mapa.webp)
 
