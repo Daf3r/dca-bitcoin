@@ -15,10 +15,12 @@ const b = await chromium.launch(), url = await libro('anio');
 const mira = (/** @type {import('playwright').Page} */ p) => p.evaluate(() => {
   const caja = (/** @type {Element | null} */ e) => { const r = /** @type {Element} */ (e).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, pie: r.bottom }; };
   const montana = /** @type {HTMLElement} */ (document.getElementById('montana')), foto = /url\("([^"]+)"\)/.exec(getComputedStyle(montana).backgroundImage)?.[1] ?? '';
+  const bandera = document.querySelector('.m-bandera[data-m="10000000"]');
   return {
     foto: new URL(foto, location.href).pathname, corre: getComputedStyle(montana).backgroundPosition, dibujo: [...montana.children].filter((n) => getComputedStyle(n).visibility !== 'hidden').length,
     tu: caja(document.querySelector('.ff-yo > *')), saldo: caja(document.getElementById('s-sats')), textos: caja(document.querySelector('.saldo')), hoja: caja(montana), sobra: document.documentElement.scrollWidth - innerWidth,
     cifras: [...document.querySelectorAll('.v3-rotulos > b')].filter((n) => n.getBoundingClientRect().width).map((n) => [n.textContent, caja(n)]),
+    bandera: bandera && caja(bandera),
     luz: getComputedStyle(/** @type {Element} */ (document.querySelector('.ff-luz'))).clipPath.split(',').length,
   };
 });
@@ -47,11 +49,27 @@ try {
     assert.ok(v.saldo.x > v.tu.x + v.tu.w || v.saldo.x + v.saldo.w < v.tu.x || v.saldo.pie < v.tu.y, `${donde}: el saldo no lo tapa`);
     assert.ok(v.luz > 20, `${donde}: el camino, encendido hasta él`);
     assert.deepEqual(['100k', '1M', '10M'].filter((c) => !v.cifras.some(([t]) => t === c)), [], `${donde}: las cifras de los campamentos`);
-    // (692) La de la cima, debajo de los textos o a su lado.
-    const cima = v.cifras.find(([t]) => t === '10M')?.[1], choca = cima && cima.x < v.textos.x + v.textos.w ? v.textos.pie - cima.y : 0;
-    assert.ok(choca <= (MAPA === 'reino' ? 12 : 0), `${donde}: la cifra de la cima no pisa los textos (${choca})`); // en el reino, a 320, se rozan
+    // (692, 782) La de la cima, debajo de los textos o a su lado. Al agrandar la letra, la variación puede ocupar otro renglón.
+    const compruebaCima = (/** @type {typeof v} */ vista, /** @type {string} */ letra) => {
+      const cima = vista.cifras.find(([t]) => t === '10M')?.[1];
+      assert.ok(cima && cima.x >= 0 && cima.x + cima.w <= width && cima.pie <= height, `${donde} ${letra}: se ve la cifra de la cima`);
+      const hueco = cima.y - vista.textos.pie;
+      assert.ok(cima.x >= vista.textos.x + vista.textos.w || hueco >= 4, `${donde} ${letra}: la cifra de la cima deja aire al saldo (${hueco} px)`);
+      const b = vista.bandera;
+      if (width === 320) assert.ok(b && b.w >= 44 && b.h >= 44 && b.y >= vista.textos.pie && b.y <= cima.y && b.pie >= cima.pie, `${donde} ${letra}: el botón acompaña a la cifra sin pisar el saldo`);
+    };
+    compruebaCima(v, 'normal');
     assert.ok(v.sobra <= 0, `${donde}: nada se sale`);
     await q.foto(`fija-${width}-${efectos}`);
+    if (width === 320) for (const letra of ['grande', 'muy-grande']) {
+      await q.p.evaluate(async (valor) => {
+        window.libroAcc.fijarLetra(valor);
+        await document.fonts.ready;
+        await new Promise((ya) => requestAnimationFrame(() => requestAnimationFrame(ya)));
+      }, letra);
+      compruebaCima(await mira(q.p), letra);
+      await q.foto(`fija-${width}-${letra}`);
+    }
     await q.cerrar();
   }
 
