@@ -9,7 +9,7 @@ import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
 import { largos } from './terreno.js';
-import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, metroDe, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALA_CIRCO, TALLA } from './tres-lugares.js';
+import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, metroDe, miraDePaso, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALA_CIRCO, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
@@ -494,7 +494,8 @@ export function tres({ alCambiar, viejos, vecino }) {
     get anda() {
       if (!mandan) return null;
       const l = plan.viajes, i = l.findLastIndex(([a]) => a <= seg), rato = l[i]?.[2] ?? 'despiertan', van = i >= 0 && seg < l[i][1], mira = van && i > 0 && seg < l[i][0] + (l[i][1] - l[i][0]) * 0.35 ? l[i - 1][2] : rato, sale = (r) => RATOS[r].talla === 'abajo' || r === 'saludan';
-      return { rato, van, fuera: sale(rato), mira: sale(mira) ? mira : '' };
+      const afuera = sale(mira);
+      return { rato, van, fuera: sale(rato), mira: afuera ? mira : '', paso: van && afuera ? miraDePaso(todos, l[i][3], rato) : '' };
     },
     /** Los viajes de hoy: [cuándo sale el primero, cuándo llega el último, a qué]. */
     get viajes() { return plan?.viajes ?? []; },

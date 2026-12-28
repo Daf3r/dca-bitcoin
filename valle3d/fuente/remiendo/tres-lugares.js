@@ -84,8 +84,35 @@ const PASADA = 11, teje = (c, dura) => { const [w, k] = vuelta(c - 3, PASADA, du
 /** La patita que toma la lanzadera, y la que la espera. */
 const LANZA = { en: [49, 50, 12], dedos: [0.75, 0, 0.65], palma: [-0.1, 0.4, 0.9], polo: [44, 30, -4] };
 
-export const MIRAS = { ...VALLE.MIRAS, telar: [[12.2, 7, 122], [8.8, 2.5, 98.8], 24], capitas: [[21.6, 9, 105], [23.2, 4.6, 82.5], 26], gato: [[12.4, 8, 123.5], [9.1, 3, 99], 26], atardecer: [[-70, 6.8, -79], [-65.3, 4.5, -60], 29] };
+// (783) Sobre la calle del correo, mirar por encima de la librería y
+// el almendro. Al otro lado del cruce, por encima de la copa de los aros.
+export const MIRAS = {
+  ...VALLE.MIRAS,
+  pasoCorreo: [[-15.8, 57, 103], [-15.8, 2.2, 81.8], 36],
+  pasoAros: [[1.4, 36, 117], [1.4, 1.8, 89.5], 42],
+  telar: [[12.2, 7, 122], [8.8, 2.5, 98.8], 24],
+  capitas: [[21.6, 9, 105], [23.2, 4.6, 82.5], 26], gato: [[12.4, 8, 123.5], [9.1, 3, 99], 26], atardecer: [[-70, 6.8, -79], [-65.3, 4.5, -60], 29] };
 delete MIRAS.pesca; delete MIRAS.escuela;
+
+/** Seguir la fila por donde pasa, en ambos sentidos. Para el atajo solo
+ * cuentan quienes ya salieron. No cambia el rato ni dónde se escucha. */
+export function miraDePaso(todos, de, a) {
+  if (a === 'arriba' && de !== 'telar' && !RATOS[de]?.prado) return '';
+  let x = 0, z = 0, n = 0;
+  for (const { obj } of todos) {
+    if (!obj.visible || obj.position.y > 9) continue;
+    x += obj.position.x;
+    z += obj.position.z;
+    n++;
+  }
+  if (!n) return '';
+  x /= n;
+  z /= n;
+  if (de === 'telar' && a === 'arriba' && x > -9 && x < 14.8 && z > 72 && z < 99.4) return 'pasoAros';
+  if (x >= -35 && x < -9 && z > 71 && z < 83.5) return 'pasoCorreo';
+  if (x >= -9 && x < 10 && z > 72 && z < 95.6) return 'pasoAros';
+  return '';
+}
 
 const hace = (r, q) => VALLE.RATOS[r].hace[q];
 /** El lazo de las capitas, en el patio de la escuela (aldea.js), y hacia dónde queda su frente. El chiquitín se esconde detrás de la grande. */
