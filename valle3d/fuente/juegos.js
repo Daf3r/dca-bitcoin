@@ -145,6 +145,11 @@ function hacePelota(q, u, resto) {
 }
 
 const JUEGOS = { lleva: { T: T1, hace: haceLleva, va: Object.fromEntries(CINCO.map((q, i) => [q, LLEVA[i]])) }, pelota: { T: T2, hace: hacePelota, va: DE_PELOTA }, bandeja, carrera, escondidas, hombros, barrilete, ...PROPIO };
+/** (776) Todas las rondas empiezan y acaban en la misma fila. Si la
+ * segunda caja no llegó, pueden jugar a la lleva sin mover las paradas. */
+export function sumaRondas(rondas) {
+  for (const r of ['aro', 'cesta', 'ola', 'alas']) JUEGOS[r] = rondas?.[r] ?? JUEGOS.lleva;
+}
 /** Los segundos antes de la primera vuelta, y lo menos que descansan entre una y otra. Al final descansan un rato antes de irse: si ya van para su casa, Puppy y el más chico se adelantan (juntos-plan.js). */
 const ANTES = 4, AIRE = 7, DESCANSA = 46;
 /** En qué va el juego: los segundos de su vuelta (menos de cero, todavía no empieza; más de `T`, toman aire), cuántas llevan y cuánto dura cada descanso. `desde`: cuándo están ya los cinco en su sitio; si el archivo llegó con el juego empezado, entran en la vuelta que sigue. */

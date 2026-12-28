@@ -1,11 +1,12 @@
 // (766) El día de Puppy y del más chico con los tres hermanos: van con ellos a sus ratos y juegan en el prado. Es un archivo aparte: se pide de día, con el del cachorrito (peluche.js), y si no llega los tres siguen en lo suyo y ellos dos como antes.
 // Quién va a qué hora, en juntos-plan.js; los juegos, en juegos.js; dónde se ponen, en juntos-lugares.js. Aquí está lo que hacen parados junto a ellos, y la pelota.
 import * as T from 'three';
+import { hay } from './aparte.js';
 import { JUNTOS } from './con-ellos.js';
 import { cosasDelBarrilete } from './barrilete.js';
 import { TOMA as V } from './gestos.js';
 import { SUYAS } from './juego-propio.js';
-import { enJuego, hace, L, pelota, RADIO, va } from './juegos.js';
+import { enJuego, hace, L, pelota, RADIO, sumaRondas, va } from './juegos.js';
 import { bola, charola, pieza } from './juegos-cosas.js';
 import { bandeja, COMO } from './juegos-mas.js';
 import { R, SITIO } from './juntos-lugares.js';
@@ -121,6 +122,9 @@ const COSAS = {
 };
 /** Lo que se suma a los tres (tres.js: `suma`): lo que llevan a sus juegos y la puerta que se abre para ellos dos. Desde aquí el más chico y Puppy tienen su día entero. `visitas`: quién más anda con ellos (compania.js). */
 export function juegos(visitas = {}) {
+  const extra = hay('otras-rondas');
+  sumaRondas(extra?.RONDAS);
+  if (extra) Object.assign(COSAS, extra.objetos(pieza));
   JUNTOS.dia = dia;
   JUNTOS.va = (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; };
   JUNTOS.hace = (r, q, c, dura) => (JUNTOS.hoy?.llegan ? hace(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9) : undefined);

@@ -31,13 +31,13 @@ const RATOS = [
   ['atardecer', 17.6, 18.4, [...CORRIENTE, 'pupusas', 'ss-silencio']],
 ];
 /** (767) A qué juegan los cinco en el prado. Los que no se pueden sin Puppy; los que salen igual cuando ya se fue a cocinar, que son los de la última hora; y el que solo sale con viento, de octubre a febrero. `propio`: el de cada mapa. */
-const CON_PUPPY = ['lleva', 'pelota', 'bandeja'], SIN_EL = ['carrera', 'escondidas', 'hombros', 'propio'], VIENTO = 'barrilete', PROPIO = { '': 'cuerda', reino: 'espadas', remiendo: 'retazos' };
+const CON_PUPPY = ['lleva', 'aro', 'pelota', 'cesta', 'bandeja', 'ola', 'alas'], SIN_EL = ['carrera', 'escondidas', 'hombros', 'propio'], VIENTO = 'barrilete', PROPIO = { '': 'cuerda', reino: 'espadas', remiendo: 'retazos' };
 /** Todos los juegos, con su nombre en el valle. */
 export const JUEGOS = [...CON_PUPPY, 'carrera', 'escondidas', 'hombros', VIENTO, ...Object.values(PROPIO)];
 /** A qué se juega ese día, cada vez que toca: van rotando por la fecha y ninguno se repite. Los días del circo el prado es suyo. @param {string} f @param {string} [mundo] @returns {string[]} */
 export function juegosDe(f, mundo = '') {
   if (semanaDelCirco(f)) return [];
-  const n = Math.round(Date.parse(`${f}T12:00:00Z`) / 864e5), veces = RATOS.filter(([r]) => r === 'juegan').length - 1, libres = [...(/-(1[0-2]|0[12])-/.test(f) ? [VIENTO] : []), ...SIN_EL], tarde = libres[n % libres.length], otros = [...CON_PUPPY, ...libres].filter((r) => r !== tarde), sale = n * 3;
+  const n = Math.round(Date.parse(`${f}T12:00:00Z`) / 864e5), veces = RATOS.filter(([r]) => r === 'juegan').length - 1, libres = [...(/-(1[0-2]|0[12])-/.test(f) ? [VIENTO] : []), ...SIN_EL], tarde = libres[n % libres.length], otros = [...CON_PUPPY, ...libres].filter((r) => r !== tarde), sale = n * 3 + Math.floor(n / 7);
   return [...Array.from({ length: veces }, (_, i) => otros[(sale + i) % otros.length]), tarde].map((r) => (r === 'propio' ? PROPIO[/** @type {''} */ (mundo)] : r));
 }
 /** (680) En el reino, lo de afuera del pueblo se hace en la calle del castillo: con otro nombre, a la misma hora. La última carta la entrega el cartero. En el remendado, el telar y las capitas tendidas (686).

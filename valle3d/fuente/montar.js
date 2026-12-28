@@ -443,7 +443,7 @@ export async function montar(lienzo, op) {
   const leToca = (d) => Boolean(d.hermanos) || d.turno === 'cocina' || (juegan(d.hora) && CORREN.has(loSuyo(d)));
   // (766) Y lo que hacen los cinco juntos por el valle, en el suyo: solo de día. Si no llega, cada quien sigue en lo de siempre.
   let jue = hay('los-juegos');
-  const losJuegos = (d, hasta) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < hasta ? trae('los-juegos').then((m) => { jue = m; }).catch(() => {}) : null);
+  const losJuegos = (d, hasta) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < hasta ? Promise.all([trae('los-juegos'), trae('otras-rondas').catch(() => null)]).then(([m]) => { jue = m; }).catch(() => {}) : null);
   const juntos = () => { if (jue && !her.visitas.juegos) { her.suma(jue.juegos(her.visitas), 'juegos'); sinEspejo(her.grupo); } };
   // Si al abrir ya le toca, se pide mientras se arma el valle: llega antes de que se enseñe, y ya está en lo suyo. Si tarda, viene caminando.
   let seEnsena = false;
