@@ -983,7 +983,10 @@ export async function montar(lienzo, op) {
   const alza = { k: 0, a: 0 };
   function lejosOrilla() {
     const v = paso(0.75, 1.3, as), k = Math.max(0.344, 0.256 / as), p = new T.Vector3(X0 - 1.5 * (1 - v), mezcla(12.5, 14, v), Z0 + mezcla(45, 52, v));
-    return { p, o: new T.Vector3(X0, mezcla(12.4, 10.4, v) - alza.k * 2 * k * (p.z - Z0 + 10), Z0 - 10), fov: grados(k), aire: 0.25 };
+    // (782) En la tableta se cortaba la tabla inferior. Basta inclinar la mirada hasta incluir la cota y = 1
+    // en el canto cercano del cartel (z = 17). Se conservan la distancia y la apertura de la cámara.
+    const fondo = p.z - Z0 + 10, limite = p.y - fondo * ((p.y - 1) / (p.z - Z0 - 17) - k);
+    return { p, o: new T.Vector3(X0, Math.min(mezcla(12.4, 10.4, v), limite) - alza.k * 2 * k * fondo, Z0 - 10), fov: grados(k), aire: 0.25 };
   }
   /** (519) El letrero que se mira de cerca: de qué parada es, cuánto se ha acercado la cámara y dónde quedó plantado. */
   const letra = { m: null, k: 0, va: 0, x: 0, z: 16.6, y: 0 };
