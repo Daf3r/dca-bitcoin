@@ -1,5 +1,6 @@
 // (672) Dónde viven y a dónde van los tres hermanos en el valle de siempre: su nieve, el atajo, los caminos y lo que hace cada uno en cada rato. Otro mapa trae el suyo (`<mundo>/tres-lugares.js`), con los
 // mismos nombres. Quién va a qué hora y cómo se pasa de un rato a otro lo resuelve `tres-plan.js`; mover los cuerpos y las cosas, `tres.js`.
+import { RONDAS_DEL_PRADO } from '../../app/static/hermanos-3d.js';
 import { paseo, suelo } from './camina.js';
 import { JUNTOS } from './con-ellos.js';
 import { TOMA as V } from './gestos.js';
@@ -309,7 +310,7 @@ export const RATOS = {
     },
   },
   // (766) Los juegos del prado, con Puppy y el más chico (juegos.js). El guía va adelante. Mientras el archivo de los juegos no llega, esperan en su sitio y brincan.
-  ...enElPrado('aro', 'cesta', 'ola', 'alas', 'lleva', 'pelota', 'bandeja', 'carrera', 'escondidas', 'hombros', 'barrilete', 'cuerda', 'espadas', 'retazos'),
+  ...enElPrado(...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'carrera', 'escondidas', 'hombros', 'barrilete', 'cuerda', 'espadas', 'retazos'),
   // 8:30, el muelle. El de la camisita cuenta de qué tamaño era, y el pescado se les va de la cubeta. Caben entre la cubeta y la escalera: de ahí a la derecha, a 1920 × 1080 la pantalla los corta.
   pesca: {
     talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], entra: [[51.4, 98.8], [50.2, 95.6], [48.4, 95.2]],

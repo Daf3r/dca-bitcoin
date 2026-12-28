@@ -337,6 +337,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [773 · Paisaje y recuerdos](campamentos/773-paisaje-y-recuerdos.md) reúne los carteles, los apoyos en el terreno y las postales de dos fechas distintas.
 - [774 · Tres objetos del libro](campamentos/774-tres-objetos-del-libro.md) documenta las tres vistas y cómo volver a generar sus modelos.
 - [775 · La parte de la ladera que se ve](campamentos/775-envios-visibles.md) mide los triángulos fuera de cámara y conserva los materiales y las sombras.
-- [776 · Cuatro rondas con Puppy](campamentos/776-las-rondas-del-prado.md) incorpora cuatro juegos de los hermanos y Puppy junto a los que ya tenían.
+- [776 · Cinco rondas con Puppy](campamentos/776-las-rondas-del-prado.md) incorpora cinco juegos de los hermanos y Puppy junto a los que ya tenían.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

@@ -4,8 +4,9 @@
 import { COMO, PRESTA } from './presta.js';
 
 const van = {}, ya = {}, intento = {};
-/** Lo que ya llegó, o nada. */
-export const hay = (nombre) => ya[nombre] ?? null;
+/** «presta» comparte esta consulta con los juegos. Tiene que existir
+ * incluso durante el ciclo entre ambos módulos al arrancar. */
+export function hay(nombre) { return ya[nombre] ?? null; }
 /** Lo baja una sola vez, con la misma versión que el valle. */
 export function trae(nombre) {
   if (van[nombre]) return van[nombre];

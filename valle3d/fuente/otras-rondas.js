@@ -1,5 +1,6 @@
-// (776) Cuatro rondas de los hermanos con Puppy. Entran caminando desde
+// (776) Cinco rondas de los hermanos con Puppy. Entran caminando desde
 // la fila y vuelven al mismo sitio. El reloj también sirve para una foto.
+import { RONDAS_DEL_PRADO } from '../../app/static/hermanos-3d.js';
 import * as T from 'three';
 import { TOMA as V } from './gestos.js';
 import { actua, APLAUDE, CINCO, FILA, L, pasos, respira } from './juegos-base.js';
@@ -29,6 +30,10 @@ const aroX = 2.42,
   dz = Math.cos(rumbo);
 const pasa = (largo, lado, mira) => [aroX + largo * dx - lado * dz, aroZ + largo * dz + lado * dx, rumbo + mira];
 function donde(r, q, t) {
+  if (r === 'espejo') {
+    const d = enFila.indexOf(q) - 2;
+    return [X + d * 2.72, 105.16 + 0.22 * d * d, -d * 0.176];
+  }
   if (r === 'ola') {
     const d = enFila.indexOf(q) - 2;
     return [X + d * 2.56, 105.16 + 0.18 * d * d, -d * 0.133];
@@ -55,7 +60,60 @@ function puestos(r, q, u) {
   const frente = q === P ? 1.25 : q === B ? (r === 'aro' && u > FIN ? 1.18 : 0.61) : 0;
   return [mezcla(a[0], b[0], k), mezcla(a[1], b[1], k) + frente * sin(PI * k), mezcla(a[2], b[2], k)];
 }
+// El guía propone el gesto. Quienes lo miran lo repiten con la otra pata.
+// Puppy levanta primero una oreja, después la otra y al final las dos.
+// La segunda vez el chiquitín se adelanta y mira a los demás antes de aplaudir.
+function espejo(q, t) {
+  const retraso = { [G]: 0, [C]: 0.76, [B]: 1.05, [Q]: 1.31 };
+  const q1 = entre(0.18, 0.65, 1.05, 1.53, t),
+    q2 = entre(2.13, 2.58, 3, 3.47, t);
+  const juntos = entre(4.22, 4.63, 5.15, 5.71, t);
+  if (q === P) {
+    const a = entre(1.16, 1.55, 1.87, 2.29, t),
+      b = entre(3.19, 3.52, 3.82, 4.18, t);
+    const eco = entre(4.61, 4.94, 5.27, 5.85, t) * (1 + 0.114 * sin((t - 4.73) * 15));
+    return actua(
+      t,
+      [
+        [V.boca, 0.02, 1.25, 0.53],
+        ['brinca', 4.81, 1],
+      ],
+      {
+        cola: 0.45 + 0.55 * max(a, b, juntos),
+        gira: 0.69 * (q1 + q2) + 0.28 * (a + b),
+        ladea: 0.29 * (b - a),
+        cielo: 0.21 * (q1 + q2),
+        escucha: [a + eco, b + eco],
+      }
+    );
+  }
+  const guia = q === G,
+    lado = guia ? 1 : 0,
+    a = retraso[q],
+    b = q === Q ? 1.9 : 2.13 + a * 0.77;
+  const v = entre(a, a + 0.52, a + 0.77, a + 1.29, t) - entre(b, b + 0.5, b + 0.78, b + 1.34, t);
+  const entrada = q === Q ? entre(2.72, 3.04, 3.57, 4.04, t) : 0;
+  const mira = guia ? -0.68 * (1 - paso(0.22, 1.65, t)) - 0.83 * paso(1.72, 2.5, t) : (q === Q ? -0.89 : 0.67) * (1 - 0.35 * max(0, v));
+  return actua(
+    t,
+    [
+      [V.sube, a, a + 1.29, 0.91, lado],
+      [V.sube, b, b + 1.34, 0.91, 1 - lado],
+      [V.alas, 4.01, 5.14, 0.86],
+      [APLAUDE, 4.96, 6.26, 0.95],
+      ['brinca', 5.21 + a * 0.08, 1],
+    ],
+    {
+      cola: 1,
+      gira: mezcla(mira, -0.81, juntos),
+      ladea: (guia ? -1 : 1) * 0.25 * v + 0.12 * entrada,
+      mece: (guia ? 1 : -1) * v * 0.31,
+      baja: q === Q ? 0.19 * entrada : 0.22 * juntos,
+    }
+  );
+}
 function anima(r, q, t) {
+  if (r === 'espejo') return espejo(q, t);
   const i = publico.indexOf(q),
     lado = q === P ? 1 : -1;
   if (r === 'ola') {
@@ -169,7 +227,7 @@ function ronda(r) {
     },
   };
 }
-export const RONDAS = Object.fromEntries(['aro', 'cesta', 'ola', 'alas'].map(r => [r, ronda(r)]));
+export const RONDAS = Object.fromEntries(RONDAS_DEL_PRADO.map(r => [r, ronda(r)]));
 
 const ASA = { dedos: [0.5, -0.85, 0.06], palma: [-0.85, -0.5, 0.02] };
 function toma(s, i, centro, k) {

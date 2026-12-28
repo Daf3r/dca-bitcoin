@@ -1,7 +1,7 @@
 // (553) Sentarse en la cumbre con los tres a mirar el valle: lo que dice el cartel, según la hora. Vale para el recorrido y para el Modo ambiental, así
 // que no habla del saldo ni de quién mira.
 
-import { EL_MAS_CHICO, ElMasChico } from './hermanos-3d.js';
+import { EL_MAS_CHICO, ElMasChico, RONDAS_DEL_PRADO } from './hermanos-3d.js';
 
 /** (681) Los tres hermanos cuando salen de su nieve: [qué andan haciendo, dicho desde la cumbre; el título de su cartel; lo que pasa; desde dónde se oye].
  * @type {Record<string, [string, string, string, string]>} */
@@ -11,6 +11,7 @@ const ANDAN = {
   aro: ['andan jugando en el prado', 'El aro de colores', `Puppy pasa de un salto. ${ElMasChico} lo mira bien, toma carrera y salta también.`, 'orilla'],
   cesta: ['andan jugando en el prado', 'Dos asas para la merienda', `Puppy y ${EL_MAS_CHICO} levantan la cesta a la vez. Van despacio para que no se caiga la fruta.`, 'orilla'],
   ola: ['andan jugando en el prado', 'La ola del prado', 'El salto empieza con Puppy y va de uno en uno hasta el otro extremo. A la vuelta saltan los cinco.', 'orilla'],
+  espejo: ['andan jugando en el prado', '¿Quién me copia?', 'El guía levanta una pata y los demás lo imitan. Puppy lo intenta con una oreja, con la otra y al final con las dos.', 'orilla'],
   alas: ['andan jugando en el prado', 'De nariz en nariz', `Se posa una mariposa en el hocico de Puppy. ${ElMasChico} se queda muy quieto por si le toca a él.`, 'orilla'],
   pelota: ['andan jugando en el prado', 'La pelota', 'Se la pasan de mano en mano y al último siempre se le va. Puppy corre por ella y la trae de vuelta.', 'orilla'],
   bandeja: ['andan jugando en el prado', 'Como los meseros', `Puppy le enseña a ${EL_MAS_CHICO} a llevar la bandeja en la cabeza sin que se le caiga. Los demás los siguen.`, 'orilla'],
@@ -36,7 +37,7 @@ const ANDAN = {
   cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
 };
 /** (768) A estos ratos van siempre los cinco, en todos los mapas; a los demás, Puppy o el más chico a veces se quedan arriba. Lo comprueba `los_cinco_juntos`. */
-export const VAN_LOS_CINCO = ['aro', 'cesta', 'ola', 'alas', 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'pesca', 'escuela', 'libreria', 'comen', 'siesta'];
+export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'pesca', 'escuela', 'libreria', 'comen', 'siesta'];
 /** Los títulos de los juegos del prado. */
 export const TITULOS_DE_JUEGOS = Object.values(ANDAN).filter(([andan]) => andan === 'andan jugando en el prado').map(([, titulo]) => titulo);
 /** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string, cena?: boolean } | null | undefined} Tres en qué andan ahora y si Puppy está arriba con la cena (montar.js: `hermanos`) */

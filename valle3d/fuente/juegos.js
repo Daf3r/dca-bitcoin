@@ -1,5 +1,6 @@
 // (766) A qué juegan los cinco en el prado: la lleva y la pelota que Puppy trae de vuelta. Aquí está la cuenta: para un segundo del juego, dónde va cada uno, a qué paso y qué hacen sus manos. No se dibuja nada; quién va a qué hora lo dice
 // app/static/hermanos-3d.js. Cada juego es una vuelta que empieza y acaba con todos en el mismo sitio (tres-lugares.js: `RATOS`), así que se repite las veces que quepan y entre una y otra toman aire.
+import { RONDAS_DEL_PRADO } from '../../app/static/hermanos-3d.js';
 import { ALCANZA, bota, CINCO, corto, enVuelta, FILA, L, pasos, porVia, TAPA, respira, tramo, VUELTA } from './juegos-base.js';
 import { barrilete } from './barrilete.js';
 import { PROPIO } from './juego-propio.js';
@@ -148,7 +149,7 @@ const JUEGOS = { lleva: { T: T1, hace: haceLleva, va: Object.fromEntries(CINCO.m
 /** (776) Todas las rondas empiezan y acaban en la misma fila. Si la
  * segunda caja no llegó, pueden jugar a la lleva sin mover las paradas. */
 export function sumaRondas(rondas) {
-  for (const r of ['aro', 'cesta', 'ola', 'alas']) JUEGOS[r] = rondas?.[r] ?? JUEGOS.lleva;
+  for (const r of RONDAS_DEL_PRADO) JUEGOS[r] = rondas?.[r] ?? JUEGOS.lleva;
 }
 /** Los segundos antes de la primera vuelta, y lo menos que descansan entre una y otra. Al final descansan un rato antes de irse: si ya van para su casa, Puppy y el más chico se adelantan (juntos-plan.js). */
 const ANTES = 4, AIRE = 7, DESCANSA = 46;

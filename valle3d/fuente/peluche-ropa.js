@@ -37,6 +37,11 @@ const meneaCola = (anima, _quien, b) => Object.assign((t, h = {}) => {
   anima(t, h);
   const ganas = max(0.25 + 0.55 * paso(0.35, 0.75, 0.5 + 0.5 * sin(t * 0.47)), h.anda ?? 0, h.brinca ? 1 : 0, h.cola ?? 0), m = sin(t * 11) * 0.62 * ganas;
   b[SUELTO].rotation.set(-0.12 * ganas, m * 0.5, m);
+  // (776) Se abren por su costura, sobre el balanceo normal de la cabeza.
+  if (h.escucha) {
+    b[OREJA_I].rotation.z -= 0.57 * h.escucha[0];
+    b[OREJA_D].rotation.z += 0.57 * h.escucha[1];
+  }
 }, anima);
 
 export function vistenPeluche({ base, ovalo, trazo, PATA_I, PATA_D, PIE_I, PIE_D, CUERPO, CABEZA }) {

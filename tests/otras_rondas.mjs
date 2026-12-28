@@ -1,13 +1,15 @@
-// 776 · Un año de calendario y las figuras de verdad en las cuatro rondas.
+// 776 · Un año de calendario y las figuras de verdad en las cinco rondas.
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
-import { juegosDe } from '../app/static/hermanos-3d.js';
+import { VAN_LOS_CINCO } from '../app/static/arriba-3d.js';
+import { juegosDe, RONDAS_DEL_PRADO } from '../app/static/hermanos-3d.js';
 import { semanaDelCirco } from '../app/static/en-el-pueblo.js';
-import { build } from '../valle3d/mundos.mjs';
+import { piezasDelMapa } from './piezas_del_mapa.mjs';
 
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
-const nuevos = ['aro', 'cesta', 'ola', 'alas'];
+const nuevos = ['aro', 'cesta', 'ola', 'alas', 'espejo'];
+assert.deepEqual(RONDAS_DEL_PRADO, nuevos);
+assert.ok(nuevos.every(r => VAN_LOS_CINCO.includes(r)), 'La cámara y el cartel tienen que contar a los cinco');
 const entrada = `
   export { JUNTOS } from './con-ellos.js';
   export { L, REVISA } from './juegos.js';
@@ -29,12 +31,7 @@ for (const mapa of ['', 'reino', 'remiendo']) {
   for (const r of [...nuevos, 'lleva', 'pelota', 'escondidas', 'hombros', 'bandeja', 'barrilete', 'carrera']) {
     assert.ok(veces.get(r) > 20, nombre + ' conserva ' + r);
   }
-  process.env.MUNDO = mapa;
-  const { outputFiles } = await build({
-    stdin: { contents: entrada, resolveDir: fileURLToPath(new URL('../valle3d/fuente/', import.meta.url)) },
-    write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
-  });
-  const P = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].text).toString('base64'));
+  const P = await piezasDelMapa(mapa, entrada);
   P.llegan(P.visten);
   const her = P.tres({ viejos: () => [], vecino: () => null }), dos = P.compania();
   her.suma(dos, 'compania');
@@ -44,7 +41,7 @@ for (const mapa of ['', 'reino', 'remiendo']) {
     her.grupo.updateMatrixWorld(true);
   };
   const v = new P.Vector3(), objeto = nombre => her.visitas.juegos.grupo.children.find(o => o.visible && o.name === nombre);
-  let espacio = 99, aro = 99, error = 0, vertices = 0, saltan = 0;
+  let espacio = 99, aro = 99, error = 0, vertices = 0, saltan = 0, izquierda = 0, derecha = 0, juntas = 0;
   for (const [i, r] of nuevos.entries()) {
     her.pon({ f: '2027-06-' + (14+i), ratos: [[r, 9.45, 10.35]], circo: false, portal: false });
     posar(9.5*3600);
@@ -98,12 +95,25 @@ for (const mapa of ['', 'reino', 'remiendo']) {
         assert.ok(alas.position.equals(objeto('Ala izquierda').position) && alas.position.equals(objeto('Ala derecha').position));
         const nariz = t === 1.5 ? p.huesos[2].localToWorld(v.set(0,21.2,42.7)) : t === 3.75 ? b.huesos[2].localToWorld(v.set(0,23.7,35.96)) : null;
         if (nariz) assert.ok(nariz.distanceTo(alas.position) < .001, nombre + ' la mariposa se posa en el hocico');
-      } else if (todos.every(s => P.REVISA.JUEGOS.ola.hace(s.quien, 8+t, 7).brinca > 0)) saltan++;
+      } else if (r === 'ola') {
+        if (todos.every(s => P.REVISA.JUEGOS.ola.hace(s.quien, 8+t, 7).brinca > 0)) saltan++;
+      } else {
+        const i = -p.huesos[15].rotation.z, d = p.huesos[16].rotation.z;
+        if (t < 2.5) izquierda = Math.max(izquierda, i-d);
+        else if (t < 4.4) derecha = Math.max(derecha, d-i);
+        else juntas = Math.max(juntas, Math.min(i,d));
+      }
     }
     posar(inicio + T + .5);
     assert.ok(!objeto('Aro de rayas') && !objeto('Cesta de dos asas') && !objeto('Mariposa'));
   }
   assert.ok(saltan > 0);
+  assert.ok(izquierda > .32 && derecha > .32 && juntas > .32, 'Puppy responde con cada oreja y luego con las dos ' + [izquierda,derecha,juntas]);
+  const espejo = P.REVISA.JUEGOS.espejo;
+  const copia = (q, t) => espejo.hace(q, 8+t, 10).manos.map(Boolean);
+  assert.deepEqual(copia('guia', .64), [false,true], 'el guía da la señal');
+  assert.deepEqual(copia('camisita', .64), [false,false], 'espera a que se entienda la señal');
+  assert.deepEqual(copia('camisita', 1.44), [true,false], 'la copia como en un espejo');
   assert.ok(espacio > 1.15, 'Separa las entradas y salidas de los cinco, ' + espacio);
   assert.ok(vertices > 100000 && aro > .025, 'Deja sitio a las patas y a las orejas en el aro, ' + aro);
   assert.ok(error < .025, 'Las dos manos llevan la cesta, error máximo ' + error);
