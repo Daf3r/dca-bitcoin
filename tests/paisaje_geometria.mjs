@@ -4,7 +4,7 @@ import { carga, medidas } from './medidas_3d.mjs';
 
 const FAROLES = { valle: [], reino: [63, 64], remiendo: [31, 33, 34, 39, 40, 41, 43, 46, 48, 54, 55, 57, 58, 60, 61, 68, 69, 74] };
 const RAICES = {
-  valle: [[19.342, 20.939], [10.22, 42.609], [25.408, 84.925], [-22.5, 84.7], [-20.1, 83.2]],
+  valle: [[19.342, 20.939], [10.22, 42.609], [25.408, 84.925], [-23.4, 83.3], [-20.1, 83.2]],
   reino: [[30.906, 79.36], [31.402, 80.402], [25.468, 84.925], [34.23, 83.827]],
   remiendo: [[17.189, 92.616], [25.13, 83.644], [26.316, 82.808], [40.204, 80.352], [136.999, 24.734]],
 };
@@ -40,7 +40,7 @@ function prueba(v, mapa, movil) {
     const paseo = v.paseo(v.ruta(v.mapa(), [-35, 105], v.enObra(-4.1, 5.1)), 2);
     const navidad = v.navidad(sembrado.userData.pinos);
     const barrio = mallas(pueblo, navidad);
-    for (const a of [busca(-22.5, 84.7), busca(-20.1, 83.2)]) {
+    for (const a of [busca(-23.4, 83.3), busca(-20.1, 83.2)]) {
       assert.equal(v.enSolar(a.x, a.z, 1.4), false);
       assert.ok(v.PUERTAS.every(([x, , z]) => dist(a, x, z) > 4));
       for (let i = 0; i <= 180; i++) assert.ok(dist(a, ...paseo.donde(i * paseo.dura / 180)) > 1.4, 'paso a la biblioteca');

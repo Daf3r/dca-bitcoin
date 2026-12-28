@@ -2,7 +2,7 @@
 
 ## Dónde apoyan las cosas
 
-El pino y el árbol redondo que se metían por el techo de la librería del valle están ahora en el fondo de la misma manzana. Se trasladan en `vegetacion.js` después de sembrar. Así se conservan su giro, los colores y la posición de los demás árboles. Las raíces se mantienen a más de ocho metros de la puerta más cercana. El primer sitio que se ensayó dejaba libre el escaparate en verano y se metía dentro del árbol de Navidad en diciembre.
+El pino y el árbol redondo que se metían por el techo de la librería del valle están ahora en el fondo de la misma manzana. Se trasladan en `vegetacion.js` después de sembrar. Así se conservan su giro, los colores y la posición de los demás árboles. Los dos árboles dejan libre el acceso. El pino queda en (−23,4, 83,3). El guía puede regresar del almuerzo sin cruzar el tronco. El recorrido se comprueba con `node tests/los_cinco_juntos.mjs`. El primer sitio que se ensayó dejaba libre el escaparate en verano y se metía dentro del árbol de Navidad en diciembre.
 
 Al montar, `posa.js` prepara un índice temporal de las caras del terreno. Si una roca o planta sale flotando, se busca el primer vértice que tocaría el suelo, con su propia inclinación y escala. El apoyo se calcula una vez. Se actualiza también la altura de las raíces para los rótulos, los vehículos y las luces de Navidad. Los juncos siguen la orilla, los pétalos siguen el suelo y cada mundo conserva sus claros. En `SEPARA_RAICES` quedan los pequeños movimientos laterales que necesita la vegetación recién apoyada para librar al vecino.
 

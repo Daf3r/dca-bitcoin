@@ -4,7 +4,7 @@
 import { mezcla } from './util.js';
 
 /** (773) El pino y el árbol redondo que en el valle quedaban dentro de la librería. Los otros mapas ya despejan ese rincón. */
-export const ARBOLES_LIBRERIA = [[-22.5, 84.7], [-20.1, 83.2]];
+export const ARBOLES_LIBRERIA = [[-23.4, 83.3], [-20.1, 83.2]];
 /** Sitios del sembrado que al tocar tierra rozarían al vecino. X, Z y separación en centímetros. */
 export const SEPARA_RAICES = [[25.378, 84.925, 3, 0]];
 /** Hay que traer algo antes de armar el valle (unas mallas): aquí, nada. */
