@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-ww-anotar-con-cuidado',
+    items: [
+      'Al anotar en una línea, si algo no se entiende, el libro lo dice y espera a que lo corrijas.',
+      'Si alguien acaba de corregir el mismo movimiento, te avisa en vez de borrar su cambio.',
+      'Una wallet archivada se puede volver a usar desde «Tus datos», con toda su historia.',
+      'En un equipo compartido, la sesión se cierra tras una hora sin usarlo.',
+    ],
+  },
+  {
     id: '2026-12-wv-todo-el-dia-jugando',
     items: [
       'Los cinco ya pasan el día jugando en el prado: carreras, escondidas, el avioncito, el barrilete y más.',
