@@ -18,13 +18,18 @@ const { outputFiles } = await build({
     export { paseo } from './camina.js';
     export { llegan } from './osos.js';
     export { hay } from './aparte.js';
+    export { Modelo } from './util.js';
+    export { tablado } from './tres-cosas.js';
+    export { TABLADO, NIDO } from './tres-lugares.js';
+    export { RAMPA, SILLA } from './peluche-paso.js';
+    ${mundo === 'reino' ? "export { balcon } from './murallas.js'; export { S, P } from './taller.js'; export { rellanos } from './terreno.js';" : ''}
     export * as T from 'three';
   `, sourcefile: 'contactos.js', resolveDir: join(aqui, 'fuente') },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'contactos-')), archivo = join(casa, 'motor.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, momentos, paseo, llegan, hay, T } = await import(pathToFileURL(archivo).href).finally(() => rm(casa, { recursive: true }));
+const { vida, momentos, paseo, llegan, hay, T, Modelo, tablado, TABLADO, NIDO, RAMPA, SILLA, balcon, S, P, rellanos } = await import(pathToFileURL(archivo).href).finally(() => rm(casa, { recursive: true }));
 const diez = hay('los-diez');
 if (diez) llegan(diez.visten);
 llegan(hay('peluche').visten);
@@ -87,7 +92,40 @@ function misa() {
   assert.ok(plan.vidriera.llega > Math.max(plan.cantero.llega, plan.aguadora.llega) + 1, 'Han de haber terminado de girar antes de llegar la vidriera.');
 }
 
-const pruebas = { espera, ...(mundo === 'reino' && { feria, misa }) };
+/** El tablado se mide en su propio suelo. Los postes del balcón y la piedra vienen en coordenadas del mundo. */
+function gradas() {
+  const { x, z, baja, grada, pata } = TABLADO, t = new Modelo(), p0 = P.partes.length, s0 = S.partes.length;
+  tablado(t, TABLADO);
+  balcon(rellanos.osos);
+  const caja = (g) => new T.Box3().setFromBufferAttribute(g.attributes.position);
+  assert.equal(t.partes.length, 34);
+  const [pie, alto] = t.partes.slice(-2).map(caja), baranda = P.partes.slice(p0);
+  const postes = baranda.filter((g) => caja(g).getSize(new T.Vector3()).y > 0.85);
+  assert.equal(postes.length, 14 + 3, 'Catorce postes y tres bases para los faroles.');
+  assert.equal(baranda.filter((g) => g.index.count > 3 * 50).reduce((n, g) => n + g.index.count / 30, 0), 25);
+  for (const q of [pie, alto]) {
+    assert.ok(Math.abs(q.getCenter(new T.Vector3()).x - grada) < 1e-4);
+    for (const g of t.partes.slice(0, -6)) if (caja(g).max.y > 0.1) assert.ok(!caja(g).intersectsBox(q), 'Las gradas han de quedar libres de cuerdas y postes laterales.');
+  }
+  const cara = new T.Mesh(S.partes[s0], new T.MeshBasicMaterial({ side: T.DoubleSide }));
+  cara.updateMatrixWorld(true);
+  const toca = (origen, dir) => new T.Raycaster(origen, dir).intersectObject(cara)[0]?.point;
+  for (const q of postes.map(caja)) {
+    const origen = q.getCenter(new T.Vector3());
+    assert.ok(Math.abs(origen.x - x - grada) > 1.6, 'La entrada debe dejar sitio para girar.');
+    const suelo = toca(origen, new T.Vector3(0, -1, 0));
+    assert.ok(suelo && q.min.y <= suelo.y, 'Cada poste arranca en la cornisa.');
+  }
+  for (const lado of [-1, 1]) {
+    const frente = toca(new T.Vector3(x + lado * pata[0], NIDO - baja + pata[1], z), new T.Vector3(0, 0, -1));
+    assert.ok(frente && frente.z > z + pata[2], 'El puntal debe llegar hasta la piedra.');
+  }
+  for (const { casa: [xs, zs] } of Object.values(SILLA)) assert.ok(Math.abs(RAMPA(xs, zs) - (NIDO - baja)) < 1e-6);
+  const piso = (d) => RAMPA(x + grada, z + d) - NIDO + baja;
+  assert.ok(piso(-0.4) >= baja && piso(0.24) > alto.max.y && piso(0.68) > pie.max.y);
+}
+
+const pruebas = { espera, ...(mundo === 'reino' && { feria, misa, gradas }) };
 for (const k of arg.length ? arg : Object.keys(pruebas)) {
   assert.ok(Object.hasOwn(pruebas, k), `No hay prueba «${k}» en ${mundo || 'el valle'}`);
   pruebas[k]();

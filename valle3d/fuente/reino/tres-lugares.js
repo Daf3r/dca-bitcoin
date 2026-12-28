@@ -28,8 +28,8 @@ export const PUESTOS = { ...VALLE.PUESTOS, trampilla: [59.9, NIDO - 0.02, -4.2, 
 /** Dos gradas, del balcón a la calle. */
 export const ESCALERA = escalera([[53.5, 0.9], [52.6, 0.55], [51.4, 0.05], [50.2, -0.75]], NIDO, 35.35, 2, [1.1, 0.5]);
 export const TALA = [];
-/** (762) El tablado, colgado por delante del balcón (../tres-lugares.js). */
-export const TABLADO = { ...VALLE.TABLADO, x: 57.1, z: 4.7, grada: 3, pata: [2.3, -2.1, -1.5] };
+/** (772) Tablas más largas para que el pequeño pueda sentarse y levantarse sin atravesar la cuerda. Gradas frente al hueco del balcón (murallas.js). */
+export const TABLADO = { ...VALLE.TABLADO, x: 57.1, z: 4.7, ancho: 9.2, grada: 2, salta: true, pata: [2.3, -2.1, -3.5] };
 
 // ── La calle ── Se cuenta en metros del camino de «Tú». El suelo está medido: las losas suben y bajan un poco, y en las cuestas hacen gradas.
 /** A cuánto del eje del camino se pisa, en centímetros, cada dos metros desde el 234. */

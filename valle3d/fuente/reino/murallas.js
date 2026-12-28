@@ -59,13 +59,29 @@ export function apoyos() {
 }
 /** El balcón de los tres: de la misma piedra que la torre de los libros, con su cornisa, sus ménsulas que nacen de la peña y una baranda dorada que no pasa de los pies. */
 export function balcon(o) {
-  const N = 26, borde = (s, dz) => Array.from({ length: N }, (_, i) => { const a = (i / N) * ARO, c = Math.cos(a), q = Math.sin(a); return [o.x - 0.1 + Math.sign(c) * Math.abs(c) ** 0.72 * 5.7 * s, o.z + dz + (q > 0 ? q ** 0.7 * 2.7 : -(Math.abs(q) ** 0.6) * 3.2) * s]; });
-  const R = [[0, 1.03, 0], [-0.42, 1.03, 0], [-0.42, 0.95, 0], [-2.1, 0.92, -0.1], [-2.1, 1, -0.05], [-2.5, 1, -0.05], [-3.4, 0.74, -0.7], [-5, 0.5, -1.7], [-7, 0.2, -2.8]], p = [];
-  const v = (r, i) => { const [y, s, dz] = R[r], [x, z] = borde(s, dz)[i % N]; return [x, o.y - 0.02 + y, z]; }; for (let i = 0; i < N; i++) { p.push(o.x, o.y - 0.02, o.z - 0.4, ...v(0, i + 1), ...v(0, i)); for (let r = 0; r + 1 < R.length; r++) p.push(...v(r, i), ...v(r, i + 1), ...v(r + 1, i), ...v(r, i + 1), ...v(r + 1, i + 1), ...v(r + 1, i)); }
+  // (772) La cornisa se abre a los lados de la manta. Se conserva el perfil de la peña detrás, junto a la escalera de los libros, y en la parte inferior.
+  const N = 26, R = [[0, 1.03, 0], [-0.42, 1.03, 0], [-0.42, 0.95, 0], [-2.1, 0.92, -0.1], [-2.1, 1, -0.05], [-2.5, 1, -0.05], [-3.4, 0.74, -0.7], [-5, 0.5, -1.7], [-7, 0.2, -2.8]], p = [];
+  const borde = R.map(([y, s, dz], r) => Array.from({ length: N }, (_, i) => {
+    const a = (i / N) * ARO, c = Math.cos(a), q = i === N / 2 ? 0 : Math.sin(a), frente = r < 6 && i <= N / 2;
+    const x = frente ? -0.5 + Math.sign(c) * Math.abs(c) ** 0.32 * 7 * s : -0.1 + Math.sign(c) * Math.abs(c) ** 0.72 * 5.7 * s;
+    const z = frente ? q ** 0.3 * 2.93 : q > 0 ? q ** 0.7 * 2.7 : -(Math.abs(q) ** 0.6) * 3.2;
+    return [o.x + x, o.y - 0.02 + y, o.z + dz + z * s];
+  }));
+  const v = (r, i) => borde[r][i % N];
+  for (let i = 0; i < N; i++) {
+    p.push(o.x, o.y - 0.02, o.z - 0.4, ...v(0, i + 1), ...v(0, i));
+    for (let r = 0; r + 1 < R.length; r++) p.push(...v(r, i), ...v(r, i + 1), ...v(r + 1, i), ...v(r, i + 1), ...v(r + 1, i + 1), ...v(r + 1, i));
+  }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); S.m = new T.Matrix4(); S.pon(g, PIEDRAS[2]);
-  P.m = new T.Matrix4(); const l = Array.from({ length: 15 }, (_, i) => { const a = mezcla(-0.12, Math.PI + 0.12, i / 14), c = Math.cos(a), q = Math.max(0, Math.sin(a)); return [o.x - 0.1 + Math.sign(c) * Math.abs(c) ** 0.72 * 5.6, o.y, o.z + q ** 0.7 * 2.56]; });
-  // (762) Entre el quinto y el séptimo poste no hay baranda: por ahí se baja al tablado (../tres-cosas.js).
-  l.forEach(([x, y, z], i) => { if (i === 5) return; P.cil(0.07, 0.09, 0.9, '#e8b64a', { x, y: y + 0.45, z, n: 5 }); if (i % 7 === 0) { P.cil(0.16, 0.2, 1.15, '#f6edd8', { x, y: y + 0.56, z, n: 6 }); farolon(x, y + 1.36, z, 0.24); } }); for (const [a, b, tramos] of [[0, 5, 8], [6, 15, 17]]) P.tubo(l.slice(a, b).map(([x, y, z]) => [x, y + 0.92, z]), 0.09, '#ffd873', { n: 5, tramos });
+  // La entrada queda entre las dos gradas y la esquina donde Puppy reparte los tazones. Los catorce postes,
+  // los tres faroles y los veinticinco tramos rodean todo ese recorrido, también cuando el pequeño sube de visita.
+  P.m = new T.Matrix4();
+  const l = [[6.85, 0], [6.84, 0.8], [6.77, 1.66], [6.55, 2.25], [6.14, 2.63], [-0.35, 2.54], [-1.82, 2.64], [-3.18, 2.7], [-4.45, 2.79], [-5.56, 2.73], [-6.31, 2.32], [-6.73, 1.71], [-6.84, 0.86], [-6.72, 0]].map(([x, z]) => [o.x - 0.5 + x, o.y, o.z + z]);
+  l.forEach(([x, y, z], i) => {
+    P.cil(0.07, 0.09, 0.93, '#e8b64a', { x, y: y + 0.435, z, n: 5 });
+    if (i === 0 || i === 5 || i === l.length - 1) { P.cil(0.16, 0.2, 1.17, '#f6edd8', { x, y: y + 0.55, z, n: 6 }); farolon(x, y + 1.36, z, 0.24); }
+  });
+  for (const [a, b, tramos] of [[0, 5, 8], [5, 14, 17]]) P.tubo(l.slice(a, b).map(([x, y, z]) => [x, y + 0.92, z]), 0.09, '#ffd873', { n: 5, tramos });
 }
 /** Una plazoleta redonda en el camino: ruedas de losas alrededor de una piedra, en vez de las hileras. */
 export function plazoleta(m, { x, y, z, r }, s, tonos) { const az = semilla(71); m.hueso = LOSA(s); m.pon(caraPlana(0.8, 0.8, 0.2, 10), tonos[2], { x, y, z }); for (const [r0, r1, n] of [[0.86, r * 0.52, 9], [r * 0.52 + 0.05, r - 0.62, 16], [r - 0.57, r, 24]]) for (let i = 0; i < n; i++) { const t0 = (i / n) * ARO + 0.02 / r0, t1 = ((i + 1) / n) * ARO - 0.02 / r0, q = new T.Shape([[r0, t0], [r1, t0], [r1, (t0 + t1) / 2], [r1, t1], [r0, t1]].map(([k, t]) => new T.Vector2(Math.cos(t) * k, Math.sin(t) * k))); m.hueso = LOSA(s - 0.5 + r0 * 0.3); m.pon(new T.ShapeGeometry(q).rotateX(-Math.PI / 2), r1 === r ? '#f6edd8' : tonos[Math.floor(az() * 3)], { x, y: y + 0.1 + (r1 === r ? 0.05 : az() * 0.03), z }); } m.hueso = 0; }
