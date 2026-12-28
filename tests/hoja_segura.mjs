@@ -219,6 +219,22 @@ async function giros({ p, foto }) {
   assert.ok(await p.isVisible('#hoja.abierta'));
   await p.keyboard.press('Escape');
   await p.waitForSelector('#hoja', { state: 'hidden' });
+  // Estrechar durante la entrada desde el escritorio. La nota debe quedar entera por encima del pie al terminar la transición.
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.evaluate(() => window.libroEfectos.fijar('esenciales'));
+  await p.click('#anotar');
+  await p.fill('#h-sats', '15000');
+  await p.fill('#h-nota', 'Prueba de pantalla');
+  await p.setViewportSize({ width: 320, height: 568 });
+  await p.waitForSelector('#hoja.abierta');
+  await p.evaluate(() => Promise.allSettled(document.querySelector('.hoja-panel').getAnimations().map(a => a.finished)));
+  await p.waitForFunction(() => {
+    const t = document.getElementById('h-nota'), r = t.getBoundingClientRect();
+    return document.activeElement === t && r.top >= 0 && r.bottom <= document.querySelector('.hoja-bot').getBoundingClientRect().top;
+  });
+  await foto('giro-entrada-320');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#hoja', { state: 'hidden' });
 }
 async function dosPestanas({ p, altas, foto }) {
   const otra = await p.context().newPage(), errores = [];

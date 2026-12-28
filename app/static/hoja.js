@@ -348,7 +348,11 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
     if (!desdeAbajo.matches) hoja.style.setProperty('--h-de', desdeElToque(hoja.querySelector('.hoja-panel')));
   }
   hoja.querySelector('.hoja-panel').scrollTop = 0;
-  requestAnimationFrame(() => { if (!cierre) hoja.classList.add('abierta'); });
+  requestAnimationFrame(() => {
+    if (cierre) return;
+    hoja.classList.add('abierta');
+    mantenerCampo();
+  });
   // El foco sigue dentro del gesto que abre el teclado del teléfono.
   const foco = $('h-incierto').hidden ? 'h-sats' : $('h-consultar').hidden ? 'h-movimientos' : 'h-consultar';
   $(foco).focus({ preventScroll: true });
@@ -512,6 +516,8 @@ function mantenerCampo() {
   });
 }
 panel.addEventListener('focusin', mantenerCampo);
+// Si el giro llega mientras la hoja todavía crece desde el botón, las medidas de ese instante van a otra escala.
+panel.addEventListener('transitionend', e => { if (e.target === panel && e.propertyName === 'transform') mantenerCampo(); });
 window.addEventListener('resize', ajustarTeclado);
 window.visualViewport?.addEventListener('resize', ajustarTeclado);
 window.visualViewport?.addEventListener('scroll', ajustarTeclado);
