@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-ww-cuentas-mas-claras',
+    items: [
+      'Al anotar con una frase, si algo no se entiende, el libro lo dice y espera a que lo corrijas.',
+      'Toca el precio y convierte: 1,50 y 1.50 valen igual. Si lo escrito no es un número, te avisa.',
+      'El Diario de la semana también cuenta lo que salió del libro.',
+      'En un equipo compartido, la sesión se cierra tras una hora sin usarlo.',
+    ],
+  },
+  {
     id: '2026-12-wv-todo-el-dia-jugando',
     items: [
       'Los cinco ya pasan el día jugando en el prado: carreras, escondidas, el avioncito, el barrilete y más.',
