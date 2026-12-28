@@ -333,5 +333,10 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [769 · Integridad del libro](campamentos/769-integridad-del-libro.md) cubre ediciones simultáneas, wallets, CSV, avisos, sesiones, copias y restauración.
 - [770 · Anotar y volver al libro](campamentos/770-anotar-y-volver-al-libro.md) reúne la frase, las hojas a 320 píxeles, el foco, la cubierta y la tele.
 - [771 · Las cuentas al volver a abrir el libro](campamentos/771-cuentas-y-sesiones.md) explica el promedio tras vender, el calendario, los sellos, el Diario y qué ve cada pantalla.
+- [772 · Pasos y contactos](campamentos/772-pasos-y-contactos.md) explica los apoyos, las entradas a la plaza y el relevo de los personajes.
+- [773 · Paisaje y recuerdos](campamentos/773-paisaje-y-recuerdos.md) reúne los carteles, los apoyos en el terreno y las postales de dos fechas distintas.
+- [774 · Tres objetos del libro](campamentos/774-tres-objetos-del-libro.md) documenta las tres vistas y cómo volver a generar sus modelos.
+- [775 · La parte de la ladera que se ve](campamentos/775-envios-visibles.md) mide los triángulos fuera de cámara y conserva los materiales y las sombras.
+- [776 · Cuatro rondas con Puppy](campamentos/776-las-rondas-del-prado.md) incorpora cuatro juegos de los hermanos y Puppy junto a los que ya tenían.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).
