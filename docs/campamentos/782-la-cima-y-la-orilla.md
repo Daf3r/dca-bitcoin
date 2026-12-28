@@ -25,10 +25,12 @@ Desde el origen local del cartel hasta el remate de oro, la altura a escala de l
 El mismo recorrido dejó ver otro cruce. En tableta se podía perder la tabla de abajo. Acostando el teléfono, los controles del [519](519-la-ida-y-la-vuelta.md) podían quedar encima de ella.
 
 - `lejosOrilla` en `montar.js` conserva el ángulo de apertura. En tableta baja el punto de mira hasta incluir la cota de un metro en el canto cercano de las tablas. En apaisado el ojo sube 65 cm y la mira baja 20 cm. A la profundidad de los vecinos (z ≈ 4,6 m), el eje de la cámara queda a la misma altura. Así se separan las caras de los carteles que pertenecen a otra parada.
-- `sitioDe` en `orilla.js` mantiene el letrero elegido dentro de la vista al volver con la flecha. Antes podía quedar fuera por la izquierda si «Tú» aún estaba en el cuadro y el ratón en el lado contrario.
+- `sitioDe` en `orilla.js` mantiene el letrero elegido dentro de la vista al volver con la flecha. Antes podía quedar fuera por la izquierda si «Tú» aún estaba en el cuadro y el ratón en el lado contrario. El de la siguiente parada sigue a la derecha del guía. Sólo se trae al centro cuando se mira hacia delante.
 - `aparta` en `orilla-viva.js` tiene también en cuenta dónde empieza la fila de las flechas. La tarjeta del [521](521-al-guardar-una-compra.md) y los avisos se siguen respetando. Se mide al entrar, al cambiar el tamaño y cuando aparece o se retira un aviso. El diálogo y el lienzo se miden tras el cambio de disposición para no cruzar las dimensiones de dos orientaciones.
 
 En el Reino, a 768 × 1024 se perdía parte de la rotulación en los 249 letreros elegidos, tanto al reservar 86 px para el pie como a lienzo completo. En el recorrido se miran 126 veces la próxima parada y 123 veces los lugares elegidos con las flechas. A 390 × 844 y con el puntero en la esquina superior derecha, 49 de los 249 se cortaban por la izquierda hasta 15,7 px. Ahora entran todos.
+
+Al meter los dos carteles en la pantalla del teléfono se tapaba la cara de «Tú». Incluso con las agujas ya rebajadas, al volver a las garzas desde el metro 57, las tablas del Vado llegaban a interceptar 33 de los 42 puntos del rostro a 390 × 844 con el puntero arriba a la derecha. La flecha de avance devuelve la vista completa de esa parada. Se comprobaron 49 vueltas a lugares cercanos por recorrido, entre 0 y 7,5 metros después de una parada. En las 1.617 lecturas de los tres mapas quedan libres los 42 puntos de «Tú». La tabla de vecinos se lleva por separado.
 
 Se midió la separación vertical entre el botón del cartel y la fila de mandos al girar y volver en la misma sesión.
 

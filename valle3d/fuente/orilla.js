@@ -389,8 +389,9 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       return q === suyo ? alli : q.x > suyo.x ? max(x, alli + 6.4) : x;
     }
     if (q === sigue && conTu) x = min(yo.x + 8.55, max(x, yo.x + 7.6));
-    // (782) Al volver con la flecha al último lugar, «Tú» puede seguir en el cuadro. Su letrero también tiene que caber.
-    const enCuadro = (conTu && q === sigue) || abs(q.x - mira.x) < 1;
+    // (782) La vista de «Tú» mira hacia delante. Al volver con la flecha, el letrero elegido es el anterior:
+    // acercar también el de la siguiente parada lo plantaba justo delante de «Tú» en el teléfono.
+    const enCuadro = (conTu && mira.x > yo.x && q === sigue) || abs(q.x - mira.x) < 1;
     return enCuadro ? min(max(x, mira.x - mira.cabe), mira.x + mira.cabe) : x;
   }
   function ponCartel(q) {

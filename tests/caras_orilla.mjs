@@ -67,7 +67,7 @@ try {
       v.raton(talla[3] ?? 0, talla[4] ?? 0);
       v.cuadro({ t: 6, dt: 0.03, ver: false });
       cam.updateMatrixWorld(true);
-      const medidas = {}, fallos = [], peor = { caja: 0, cara: 0, donde: '' };
+      const medidas = {}, fallos = [], peor = { caja: 0, cara: 0, donde: '' }, guia = { veces: 0, cara: 0, donde: '' };
       let vistas = 0, comprobadas = 0, letreros = 0, margen = Infinity, lateral = Infinity;
       for (let tu = -18; tu <= 171; tu += 1.5) {
         v.miraA('tu', 0);
@@ -106,6 +106,16 @@ try {
               }
             }
           }
+          // Al volver a una parada cercana, meter también el cartel de la siguiente en la pantalla podía tapar a «Tú».
+          if (centro <= tu && tu - centro < 9) {
+            const cabeza = orilla.tu.oso.huesos[2];
+            cabeza.updateWorldMatrix(true, false);
+            guia.veces++;
+            for (const { id, g } of carteles) {
+              const da = tapa(g, cabeza);
+              if (da > guia.cara) { guia.cara = da; guia.donde = `tras ${id}, en ${tu} mirando a ${centro}`; }
+            }
+          }
           for (const q of aqui) for (const s of q.osos) {
             const cabeza = s.huesos[2];
             cabeza.updateWorldMatrix(true, false);
@@ -129,7 +139,7 @@ try {
           }
         }
       }
-      salen.push({ talla, vistas, comprobadas, letreros, fallos, peor, margen, lateral, medidas });
+      salen.push({ talla, vistas, comprobadas, letreros, fallos, peor, guia, margen, lateral, medidas });
     }
     v.destruye();
     return salen;
@@ -138,7 +148,7 @@ try {
     ...(process.env.EXTENSO ? [[844, 390], [320, 640], [768, 1024], [1920, 1080, 0, 1, 1], [768, 1024, 86, 1, -1], [844, 390, 0, -1, 1]] : []),
   ]);
   if (process.env.MEDIDAS_ORILLA) console.log(JSON.stringify(resultados));
-  for (const { talla, vistas, comprobadas, letreros, medidas, fallos, peor, margen, lateral } of resultados) {
+  for (const { talla, vistas, comprobadas, letreros, medidas, fallos, peor, guia, margen, lateral } of resultados) {
     const caras = Object.keys(medidas);
     const donde = `${mapa} ${talla[0]}×${talla[1]}${talla[2] ? ` con pie de ${talla[2]}` : ''}${talla[3] ? ` con puntero en ${talla.slice(3)}` : ''}`;
     assert.deepEqual(fallos, [], `${donde}: se leen las dos tablas de la parada elegida`);
@@ -147,5 +157,6 @@ try {
     if (mapa === 'reino') for (const quien of ['embarcadero-osezna', 'embarcadero-maestra', 'embarcadero-pescador', 'garzas-osezno', 'vado-osezna', 'vado-globero', 'ninfas-panadera', 'escalinata-osezna', 'escalinata-forastera']) assert.ok(caras.includes(quien), `${donde}: falta ${quien}`);
     console.log(`${donde}, ${vistas} vistas y ${comprobadas} caras, máximo ${(100 * peor.caja).toFixed(1)} % de caja y ${(100 * peor.cara).toFixed(1)} % de cara. Margen inferior de ${margen.toFixed(1)} px.`);
     assert.ok(Math.max(peor.caja, peor.cara) < 1 / 3, `${donde}: un letrero tapa un tercio o más, ${peor.donde}`);
+    assert.ok(guia.veces >= 40 && guia.cara < 1 / 3, `${donde}: se ve la cara de «Tú» al volver, ${guia.donde}`);
   }
 } finally { await b.close(); }
