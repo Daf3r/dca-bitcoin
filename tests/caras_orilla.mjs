@@ -64,10 +64,11 @@ try {
     const salen = [];
     for (talla of tallas) {
       v.mide();
+      v.raton(talla[3] ?? 0, talla[4] ?? 0);
       v.cuadro({ t: 6, dt: 0.03, ver: false });
       cam.updateMatrixWorld(true);
       const medidas = {}, fallos = [], peor = { caja: 0, cara: 0, donde: '' };
-      let vistas = 0, comprobadas = 0, margen = Infinity;
+      let vistas = 0, comprobadas = 0, letreros = 0, margen = Infinity, lateral = Infinity;
       for (let tu = -18; tu <= 171; tu += 1.5) {
         v.miraA('tu', 0);
         pon(tu);
@@ -85,9 +86,13 @@ try {
             return { id: q.id, m: q.m, g, r: caja(c, (max.x - min.x) / 2, (max.y - min.y) / 2) };
           });
           // Si lo apartáramos demasiado, dejaría de molestar pero las letras se saldrían del cuadro.
+          // Como en orilla-viva.js, la primera parada sólo tiene vista propia si está a más de 16 m.
+          // La visita al lugar anterior sigue siendo posible aunque «Tú» aún esté en el cuadro.
           const proxima = lugares.find((q) => q.x > tu);
-          if (centro === conTu && proxima) {
-            const cartel = carteles.find((q) => q.m === proxima.m);
+          const elegida = centro === conTu ? proxima : lugares.find((q) => q.x === centro && (q !== proxima || q.x - tu > 16));
+          if (elegida) {
+            letreros++;
+            const cartel = carteles.find((q) => q.m === elegida.m);
             const letras = cartel?.g.children[0].children[1];
             if (!cartel?.g.visible || !letras?.visible || !letras.geometry.attributes.position.count) fallos.push(`sin letrero en ${tu}`);
             else {
@@ -96,7 +101,8 @@ try {
                 const p = new Vector3().fromBufferAttribute(puntos, i).applyMatrix4(letras.matrixWorld).project(cam);
                 const debajo = ((1 + p.y) * talla[1]) / 2 - (talla[2] ?? 0);
                 margen = Math.min(margen, debajo);
-                if (Math.abs(p.x) > 1 || p.y > 1 || debajo < 0) { fallos.push(`${proxima.id} sale del cuadro en ${tu}`); break; }
+                lateral = Math.min(lateral, ((1 - Math.abs(p.x)) * talla[0]) / 2);
+                if (Math.abs(p.x) > 1 || p.y > 1 || debajo < 0) { fallos.push(`${elegida.id} sale del cuadro en ${tu} mirando a ${centro}`); break; }
               }
             }
           }
@@ -123,17 +129,20 @@ try {
           }
         }
       }
-      salen.push({ talla, vistas, comprobadas, fallos, peor, margen, medidas });
+      salen.push({ talla, vistas, comprobadas, letreros, fallos, peor, margen, lateral, medidas });
     }
     v.destruye();
     return salen;
-  }, [[1920, 1080], [390, 844], [768, 1024, 86], ...(process.env.EXTENSO ? [[844, 390], [320, 640], [768, 1024]] : [])]);
+  }, [
+    [1920, 1080], [390, 844], [768, 1024, 86], [390, 844, 0, 1, 1], [1920, 1080, 0, -1, 1],
+    ...(process.env.EXTENSO ? [[844, 390], [320, 640], [768, 1024], [1920, 1080, 0, 1, 1], [768, 1024, 86, 1, -1], [844, 390, 0, -1, 1]] : []),
+  ]);
   if (process.env.MEDIDAS_ORILLA) console.log(JSON.stringify(resultados));
-  for (const { talla, vistas, comprobadas, medidas, fallos, peor, margen } of resultados) {
+  for (const { talla, vistas, comprobadas, letreros, medidas, fallos, peor, margen, lateral } of resultados) {
     const caras = Object.keys(medidas);
-    const donde = `${mapa} ${talla[0]}×${talla[1]}${talla[2] ? ` con pie de ${talla[2]}` : ''}`;
-    assert.deepEqual(fallos, [], `${donde}: se leen las dos tablas de la parada que sigue`);
-    assert.ok(vistas >= 300 && comprobadas > 300 && Number.isFinite(margen), `${donde}: se recorrió la franja entera con sus letreros`);
+    const donde = `${mapa} ${talla[0]}×${talla[1]}${talla[2] ? ` con pie de ${talla[2]}` : ''}${talla[3] ? ` con puntero en ${talla.slice(3)}` : ''}`;
+    assert.deepEqual(fallos, [], `${donde}: se leen las dos tablas de la parada elegida`);
+    assert.ok(vistas >= 300 && comprobadas > 300 && letreros > 200 && Number.isFinite(margen + lateral), `${donde}: se recorrió la franja entera con sus letreros`);
     for (const lugar of ['embarcadero', 'garzas', 'vado', 'ninfas', 'escalinata']) assert.ok(caras.some((k) => k.startsWith(`${lugar}-`)), `${donde}: falta ${lugar}`);
     if (mapa === 'reino') for (const quien of ['embarcadero-osezna', 'embarcadero-maestra', 'embarcadero-pescador', 'garzas-osezno', 'vado-osezna', 'vado-globero', 'ninfas-panadera', 'escalinata-osezna', 'escalinata-forastera']) assert.ok(caras.includes(quien), `${donde}: falta ${quien}`);
     console.log(`${donde}, ${vistas} vistas y ${comprobadas} caras, máximo ${(100 * peor.caja).toFixed(1)} % de caja y ${(100 * peor.cara).toFixed(1)} % de cara. Margen inferior de ${margen.toFixed(1)} px.`);

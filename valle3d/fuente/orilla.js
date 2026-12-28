@@ -389,7 +389,9 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       return q === suyo ? alli : q.x > suyo.x ? max(x, alli + 6.4) : x;
     }
     if (q === sigue && conTu) x = min(yo.x + 8.55, max(x, yo.x + 7.6));
-    return (conTu ? q === sigue : abs(q.x - mira.x) < 1) ? min(max(x, mira.x - mira.cabe), mira.x + mira.cabe) : x;
+    // (782) Al volver con la flecha al último lugar, «Tú» puede seguir en el cuadro. Su letrero también tiene que caber.
+    const enCuadro = (conTu && q === sigue) || abs(q.x - mira.x) < 1;
+    return enCuadro ? min(max(x, mira.x - mira.cabe), mira.x + mira.cabe) : x;
   }
   function ponCartel(q) {
     if (!q.cartel) { q.cartel = cartel(q, { px: ligero ? 120 : 200 }); q.O.add(q.cartel.G); q.planta = null; }
