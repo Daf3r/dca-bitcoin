@@ -39,7 +39,10 @@ export async function cambiaMapa(mapa) {
     raiz.dataset.nubes = 'cierra';
     await Promise.all([espera(CIERRA), Promise.race([adelanta(ruta, version).catch(() => {}), espera(3000)])]);
   }
-  location.replace(ruta);
+  // Se puede cubrir el libro con P mientras se cierran las nubes. La página de destino tiene que saberlo desde su primer dibujo.
+  const destino = raiz.hasAttribute('data-discreto') ? ruta + '#discreto' : ruta;
+  if (destino === location.pathname + location.search + location.hash) location.reload();
+  else location.replace(destino);
   return true;
 }
 

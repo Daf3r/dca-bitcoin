@@ -7,6 +7,7 @@ quincenal), racha, «te toca comprar», etapas, constancia y el titular (sin cif
 from __future__ import annotations
 
 import math
+from calendar import monthrange
 from collections.abc import Iterator
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
@@ -176,7 +177,7 @@ def nombre_hito_meses(m: int) -> str:
 def _meses_entre(a: str, b: str) -> int:
     ay, am, ad = (int(x) for x in a.split("-"))
     by, bm, bd = (int(x) for x in b.split("-"))
-    return max(0, (by - ay) * 12 + (bm - am) - (1 if bd < ad else 0))
+    return max(0, (by - ay) * 12 + (bm - am) - (1 if bd < min(ad, monthrange(by, bm)[1]) else 0))
 
 
 def _medidas(fechas: list[str]) -> tuple[int, str | None, int]:
@@ -202,6 +203,7 @@ AVISO_DIARIO = {
     "etapa": "Llegamos a una nueva etapa",
     "una": "Un paso más en la montaña",
     "varias": "La montaña subió esta semana",
+    "movimientos": "Movimientos en el libro esta semana",
     "tranquila": "Semana tranquila en la montaña",
 }
 
@@ -224,7 +226,8 @@ def meta_siguiente(sats: int) -> int:
 
 def clase_diario(movs: list[tuple[str, int, str, int]], hoy: date) -> str | None:
     """De qué fue la semana para el Diario (`lib.diario`): 'etapa' (se cruzó una en los últimos 14 días), 'una' o 'varias' (compras en los
-    últimos 7 días) o 'tranquila'. None sin compras (ese domingo no hay Diario). `movs` = (fecha, id, tipo, sats) de los movimientos vigentes."""
+    últimos 7 días con cambio positivo), 'movimientos' (salidas sin aumento neto) o 'tranquila'. None sin compras.
+    `movs` = (fecha, id, tipo, sats) de los movimientos vigentes."""
     orden = sorted(movs, key=lambda m: (m[0], m[2] == "venta", m[1]))
     compras = [m for m in orden if m[2] != "venta"]
     if not compras:
@@ -234,12 +237,16 @@ def clase_diario(movs: list[tuple[str, int, str, int]], hoy: date) -> str | None
         sats = max(0, sats - s) if tipo == "venta" else sats + s
         acum.append((f, sats))
     h, desde, desde_etapa = hoy.isoformat(), (hoy - timedelta(days=7)).isoformat(), (hoy - timedelta(days=14)).isoformat()
-    camino = sorted(set(etapas_hasta(etapa_siguiente(sats))) | set(_hitos_hasta(max(10**8, meta_siguiente(sats)))))
+    maximo = max(a for _, a in acum)
+    camino = etapas_hasta(maximo)
     for m in camino:  # `R.camino`: la fecha de una etapa es la del primer movimiento con el que el saldo la alcanzó
         fecha = next((f for f, a in acum if a >= m), None)
         if fecha is not None and desde_etapa < fecha <= h:
             return "etapa"
     recientes = [c for c in compras if desde < c[0] <= h]
+    salidas = sum(s for f, _, tipo, s in orden if tipo == "venta" and desde < f <= h)
+    if salidas and salidas >= sum(c[3] for c in recientes):
+        return "movimientos"
     if recientes:
         return "una" if len(recientes) == 1 else "varias"
     return "tranquila"

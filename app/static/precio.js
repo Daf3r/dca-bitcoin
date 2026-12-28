@@ -1,9 +1,10 @@
 // (Campamento 442) El panel del precio: al tocar «1 BTC», su camino por periodos, frente a tu costo promedio, y un cambio de dólares a
 // sats. Solo informa. Usa los cierres diarios que el libro ya tiene y el precio en vivo: no pide nada nuevo. Se descarga al abrirlo.
 import { $, R, S, avisoPrecio, vozLibro } from './estado.js';
-import { btc, entero, fechaCorta, fechaLarga, haceCuanto, hora, hoyISO, pct, serieGrafico, sumarDias, usd, usd0, variacionDelDia } from './lib.js';
+import { btc, entero, fechaCorta, fechaLarga, haceCuanto, hora, hoyISO, leerMonto, leerPrecio, leerSats, pct, serieGrafico, sumarDias, usdMovimiento, usd0, variacionDelDia } from './lib.js';
 import { ico } from './iconos.js';
 import { irAPestana } from './pestanas.js';
+import { seleccionarVista } from './mercado.js';
 
 const panel = $('d-precio'), graf = $('dpr-graf'), rangos = $('dpr-rangos'), dolares = $('dpr-usd'), sats = $('dpr-sats');
 const ALTO = 176, PIE = 22, TECHO = 26;
@@ -80,15 +81,22 @@ function mirar(i) {
   graf.setAttribute('aria-valuetext', `${d.vivo ? 'Ahora' : fechaLarga(d.fecha)}: ${usd0(d.p)}`);
 }
 
-const numero = (campo) => { const v = Number.parseFloat(campo.value.replace(/[^\d.]/g, '')); return Number.isFinite(v) && v > 0 ? v : 0; };
 /** El cambio: manda el campo que se escribió; el otro lo sigue, también cuando se mueve el precio. */
 function cambiar() {
   if (!S.precio) return;
-  if (manda === 'usd') { const v = numero(dolares); sats.value = v ? entero(v / S.precio * 1e8) : ''; }
-  else { const v = Math.round(numero(sats)); dolares.value = v ? usd(v * S.precio / 1e8).slice(1) : ''; }
-  const n = Math.round(manda === 'usd' ? numero(dolares) / S.precio * 1e8 : numero(sats));
+  const enUsd = manda === 'usd', campo = enUsd ? dolares : sats;
+  // El importe admite la coma decimal y fracciones de centavo. Para miles agrupados se usa la misma lectura que en Precio.
+  const v = enUsd ? leerMonto(campo.value) || leerPrecio(campo.value) : leerSats(campo.value);
+  const n = enUsd ? Math.round(v / S.precio * 1e8) : v;
+  if (enUsd) sats.value = v ? entero(n) : '';
+  else dolares.value = v ? usdMovimiento(v * S.precio / 1e8).slice(1) : '';
+  for (const entrada of [sats, dolares]) entrada.removeAttribute('aria-invalid');
+  const invalido = campo.value.trim() && !v;
+  if (invalido) campo.setAttribute('aria-invalid', 'true');
+  const aviso = invalido ? enUsd ? 'Escribe un importe positivo, por ejemplo 1,50.' : 'Escribe un número entero de sats, por ejemplo 1,500.' : '';
+  if ($('dpr-error').textContent !== aviso) $('dpr-error').textContent = aviso;
   $('dpr-btc').textContent = n ? `${btc(n)} BTC` : '';
-  for (const b of $('dpr-rapidos').children) b.setAttribute('aria-pressed', String(manda === 'usd' && numero(dolares) === Number(b.dataset.usd)));
+  for (const b of $('dpr-rapidos').children) b.setAttribute('aria-pressed', String(enUsd && v === Number(b.dataset.usd)));
 }
 
 function cifras() {
@@ -160,7 +168,7 @@ graf.addEventListener('keydown', (e) => {
 dolares.addEventListener('input', () => { manda = 'usd'; cambiar(); });
 sats.addEventListener('input', () => { manda = 'sats'; cambiar(); });
 // Al salir de un campo, la cifra queda con sus comas.
-sats.addEventListener('change', () => { const v = Math.round(numero(sats)); sats.value = v ? entero(v) : ''; });
+sats.addEventListener('change', () => { const v = leerSats(sats.value); if (v) sats.value = entero(v); });
 $('dpr-rapidos').addEventListener('click', (e) => {
   const b = e.target.closest('[data-usd]');
   if (!b) return;
@@ -168,7 +176,11 @@ $('dpr-rapidos').addEventListener('click', (e) => {
 });
 $('dpr-ver').addEventListener('click', () => {
   panel.close();
-  irAPestana('graficos');
+  irAPestana('graficos', { desplazar: false });
+  if ($('principal').dataset.vista !== 'precio') seleccionarVista('precio', false);
+  const titulo = $('t-mercado');
+  titulo.focus({ preventScroll: true });
+  titulo.scrollIntoView({ block: 'start', behavior: 'instant' });
 });
 $('dpr-cerrar').addEventListener('click', () => panel.close());
 panel.addEventListener('click', ({ target, clientX: x, clientY: y }) => {
@@ -176,10 +188,26 @@ panel.addEventListener('click', ({ target, clientX: x, clientY: y }) => {
   const r = panel.getBoundingClientRect();
   if (x < r.left || x > r.right || y < r.top || y > r.bottom) panel.close();
 });
-let ancho = 0;
-new ResizeObserver((avisos) => {
-  const w = Math.round(avisos.at(-1).contentRect.width);
-  if (!w || w === ancho) return;
-  const antes = ancho; ancho = w;
-  if (antes && panel.open) requestAnimationFrame(() => { colocar(); dibujar(false); });
-}).observe(graf);
+// El ancho del gráfico puede no cambiar al estrechar la ventana. Y sin cierres ni siquiera se ve.
+let ancho = 0, ajuste = 0, trazar = false;
+function ajustarPanel() {
+  if (ajuste || !panel.open) return;
+  ajuste = requestAnimationFrame(() => {
+    ajuste = 0;
+    if (panel.open && trazar) dibujar(false);
+    trazar = false;
+    if (panel.open) colocar();
+  });
+}
+const medidas = new ResizeObserver((avisos) => {
+  for (const a of avisos) {
+    if (a.target !== graf || !a.contentRect.width) continue;
+    const w = Math.round(a.contentRect.width);
+    if (ancho && w !== ancho) trazar = true;
+    ancho = w;
+  }
+  ajustarPanel();
+});
+medidas.observe(graf);
+medidas.observe(panel);
+window.addEventListener('resize', ajustarPanel);

@@ -9,12 +9,12 @@ const CAPA = CSS.supports('overlay', 'auto');
 /** Las que no: el gráfico crece desde su tarjeta (mercado.js) y la orilla es del valle. La cubierta de los importes tapa al instante, y destapa como las demás. */
 const APARTE = new Set(['d-grafico', 'd-orilla', 'd-lente']);
 /** @typedef {{ de: Element | null, x: number, y: number }} Toque */
-/** @type {WeakMap<HTMLDialogElement, { toque: Toque | null, corre: Animation[], sale: boolean, tras: (() => void)[], fondo: string, sombra: HTMLElement | null }>} */
+/** @type {WeakMap<HTMLDialogElement, { toque: Toque | null, corre: Animation[], sale: boolean, tras: (() => void)[], fondo: string, sombra: HTMLElement | null, ancho: number, alto: number }>} */
 const VENTANAS = new WeakMap();
 /** @type {Set<HTMLDialogElement>} */
 const saliendo = new Set();
 const ficha = (/** @type {HTMLDialogElement} */ d) => {
-  const v = VENTANAS.get(d) ?? { toque: null, corre: [], sale: false, tras: [], fondo: '', sombra: null };
+  const v = VENTANAS.get(d) ?? { toque: null, corre: [], sale: false, tras: [], fondo: '', sombra: null, ancho: 0, alto: 0 };
   VENTANAS.set(d, v);
   return v;
 };
@@ -56,6 +56,8 @@ function entra(/** @type {HTMLDialogElement} */ d) {
   v.tras = [];
   recoge(d);
   v.toque = toque;
+  v.ancho = innerWidth;
+  v.alto = innerHeight;
   if (quieta(d) || d.id === 'd-privado') return;
   const { ms, ...de } = lejos(d, v.toque), desde = va ? { transform: va.transform, opacity: va.opacity } : de;
   v.corre = [
@@ -104,6 +106,21 @@ function recoge(/** @type {HTMLDialogElement} */ d) {
 export function alIrse(/** @type {HTMLDialogElement} */ d, /** @type {() => void} */ fn) {
   const v = VENTANAS.get(d);
   if (v?.sale) v.tras.push(fn); else fn();
+}
+
+/** Al girar la pantalla, la fila o el botón pueden haber quedado fuera o bajo la barra. Sin giro se conserva el punto de lectura. */
+export function devolverFoco(/** @type {HTMLDialogElement} */ d, /** @type {HTMLElement|null} */ control) {
+  if (!control) return;
+  control.focus({ preventScroll: true });
+  const v = VENTANAS.get(d);
+  if (!v || (v.ancho === innerWidth && v.alto === innerHeight)) return;
+  requestAnimationFrame(() => {
+    if (document.activeElement !== control || d.open) return;
+    const r = control.getBoundingClientRect();
+    if (!control.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) {
+      control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    }
+  });
 }
 
 const { close } = HTMLDialogElement.prototype;

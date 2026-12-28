@@ -6,6 +6,7 @@ import { dibujarEscalera, instalarEscalera } from './escalera.js';
 import { caidaVisible } from './reportes.js';
 import { actualizarBalanza, anclarPuesto } from './balanza.js';
 import { conTransicion, sinMovimiento } from './movimiento.js';
+import { devolverFoco } from './ventanas.js';
 import { acomodando } from './acomodar.js';
 import { abrirHoja } from './hoja.js';
 import { avisar } from './avisar.js';
@@ -286,7 +287,7 @@ $('d-grafico').addEventListener('close', () => {
   $('dg-tarjeta').hidden = true;
   $('dg-lectura').replaceChildren();
   $('dg-sr').replaceChildren();
-  if (!document.querySelector('dialog[open]')) $('g-ampliar').focus({ preventScroll: true });
+  if (!document.querySelector('dialog[open]') && $('hoja').hidden) devolverFoco($('d-grafico'), $('g-ampliar'));
 });
 
 // Escala logarítmica y series ocultables (leyenda interactiva).

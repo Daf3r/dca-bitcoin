@@ -635,8 +635,10 @@ function revelarTele() {
     listo.onfinish = () => { if (fondo === apertura) quitarApertura(); };
   });
 }
+let focoAntesTV;
 export async function entrarTV({ pantallaCompleta = true } = {}) {
   if (raiz.hasAttribute('data-discreto') || enTV()) return;
+  focoAntesTV = document.activeElement;
   prepararTele();
   raiz.dataset.tv = '1';
   document.dispatchEvent(new CustomEvent('libro:tv')); // en la tele no hay Diario a la vista: si se estaba leyendo, se calla
@@ -666,6 +668,11 @@ export function salirTV({ mantenerPantalla = false } = {}) {
   if (!mantenerPantalla && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   try { bloqueo?.release(); } catch { /* ya liberado */ }
   bloqueo = null;
+  if (!mantenerPantalla && !raiz.hasAttribute('data-discreto')) {
+    const volver = focoAntesTV !== document.body && focoAntesTV?.getClientRects().length ? focoAntesTV : $('cuenta-btn');
+    volver.focus({ preventScroll: true });
+  }
+  focoAntesTV = null;
 }
 
 // --------------------------------------------------- el atardecer acelerado (campamento 15B, idea 60)

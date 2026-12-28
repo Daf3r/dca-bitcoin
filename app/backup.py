@@ -21,11 +21,15 @@ app esté escribiendo, y verifica la copia antes de conservarla.
 import glob
 import hashlib
 import os
+import secrets
 import shutil
 import sqlite3
 import sys
 import tempfile
 import time
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
+from pathlib import Path
 
 DB_PATH = os.environ.get("DB_PATH", "/data/libro.db")
 DEST = os.environ.get("BACKUP_DIR", "/data/backups")
@@ -168,14 +172,66 @@ def probar_restauracion(respaldo: str | None = None, db_vivo: str | None = None)
     return problemas
 
 
-def restaurar(respaldo: str | None = None, destino: str | None = None, reemplazar: bool = False) -> tuple[str | None, list[str]]:
-    """Recupera la base desde un respaldo (idea 48). Devuelve (ruta del respaldo usado, problemas); sin problemas, la base quedó en `destino`.
+@contextmanager
+def _directorio(carpeta: str) -> Iterator[int | None]:
+    """El mismo cerrojo de directorio que usa el arranque de la app. Se suelta incluso si muere el proceso."""
+    os.makedirs(carpeta, exist_ok=True)
+    fd = os.open(carpeta, os.O_RDONLY) if os.name == "posix" else None
+    try:
+        if fd is not None:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        yield fd
+    finally:
+        if fd is not None:
+            os.close(fd)
 
-    Valida el respaldo (se abre, integrity_check, tablas clave), lo copia con la API de SQLite a un temporal junto al destino y
-    lo mueve de golpe. Si el destino ya existe exige `reemplazar` y lo guarda antes como `.antes-FECHA` junto con sus archivos
-    -wal y -shm (un WAL viejo al lado de una base restaurada la dañaría). NO se debe restaurar sobre la base real con la app corriendo:
-    primero `docker compose stop app avisos`.
-    """
+
+def _persistir(archivo: str) -> None:
+    with open(archivo, "rb") as f:
+        os.fsync(f.fileno())
+
+
+def _guardar_anterior(destino: str, temporal: str, directorio: int | None) -> None:
+    """La base original permanece en su ruta. Publicar la copia verificada, con los auxiliares que le corresponden,
+    antes de que SQLite consolide el WAL original. La aplicación y avisos deben estar detenidos."""
+    sufijos = [s for s in ("-wal", "-shm", "-journal") if os.path.exists(destino + s)]
+    if not os.path.exists(destino):
+        if sufijos:
+            raise OSError("Hay auxiliares sin base. Conserva el directorio y restaura en una ruta nueva con --a.")
+        return
+    copia = os.path.join(temporal, "anterior.db")
+    for sufijo in [*sufijos, ""]:
+        shutil.copy2(destino + sufijo, copia + sufijo)
+    with closing(sqlite3.connect(Path(copia).as_uri() + "?mode=ro", uri=True)) as previa:
+        if previa.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            raise OSError("No se pudo verificar la base anterior. Restaura en una ruta nueva con --a.")
+    marca = time.strftime("%Y%m%d-%H%M%S")
+    antes = f"{destino}.antes-{marca}-{secrets.token_hex(4)}"
+    # Solo cuando los auxiliares ya están en su sitio aparece el archivo
+    # principal. Un enlace nunca reemplaza otra copia del mismo segundo.
+    for sufijo in [*sufijos, ""]:
+        _persistir(copia + sufijo)
+        os.link(copia + sufijo, antes + sufijo)
+    if directorio is not None:
+        os.fsync(directorio)
+    # Pedirle a SQLite que consolide hasta la última página confirmada.
+    # El destino ya no depende de un auxiliar al sustituirse de una vez.
+    with closing(sqlite3.connect(Path(destino).as_uri() + "?mode=rw", uri=True)) as anterior:
+        if anterior.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0] or anterior.execute("PRAGMA journal_mode=DELETE").fetchone()[0] != "delete":
+            raise OSError("No se pudo cerrar el WAL. Detén la app y los avisos antes de reemplazar la base.")
+        anterior.execute("BEGIN EXCLUSIVE")
+        anterior.rollback()
+    if any(os.path.exists(destino + s) for s in ("-wal", "-shm", "-journal")):
+        raise OSError("La base aún tiene archivos auxiliares. No se sustituyó.")
+    _persistir(destino)
+    if directorio is not None:
+        os.fsync(directorio)
+
+
+def restaurar(respaldo: str | None = None, destino: str | None = None, reemplazar: bool = False) -> tuple[str | None, list[str]]:
+    """Recupera la base en una ruta nueva o, con --reemplazar, tras verificar y conservar el destino previo.
+    Para sustituir la base real primero hay que detener la app y los avisos."""
     if respaldo is None:
         archivos = respaldos()
         if not archivos:
@@ -183,58 +239,42 @@ def restaurar(respaldo: str | None = None, destino: str | None = None, reemplaza
         respaldo = archivos[-1]
     if not os.path.isfile(respaldo):
         return respaldo, [f"No existe el respaldo {respaldo}."]
-    destino = destino or os.path.join(os.path.dirname(DB_PATH) or ".", "libro.restaurada.db")
-    if os.path.exists(destino) and not reemplazar:
-        return respaldo, [f"Ya existe {destino}; usa --reemplazar para guardarla como .antes y restaurar encima."]
+    destino = os.path.abspath(destino or os.path.join(os.path.dirname(DB_PATH) or ".", "libro.restaurada.db"))
+    carpeta = os.path.dirname(destino)
     try:
-        with tempfile.TemporaryDirectory() as d_claro:
-            try:
-                origen = _abrible(respaldo, d_claro)
-            except ValueError as e:
-                return respaldo, [str(e)]
-            return respaldo, _restaurar_desde(origen, destino)
+        with _directorio(carpeta) as directorio:
+            if os.path.exists(destino) and not reemplazar:
+                return respaldo, [f"Ya existe {destino}; usa --reemplazar para guardarla como .antes y restaurar encima."]
+            if os.path.exists(destino) and os.path.samefile(respaldo, destino):
+                return respaldo, ["El respaldo y el destino son el mismo archivo."]
+            with tempfile.TemporaryDirectory(prefix=f".{os.path.basename(destino)}.restaurando-", dir=carpeta) as temporal:
+                origen = _abrible(respaldo, temporal)
+                return respaldo, _restaurar_desde(origen, destino, temporal, directorio)
+    except ValueError as e:
+        return respaldo, [str(e)]
     except sqlite3.DatabaseError as e:
-        return respaldo, [f"El respaldo no se pudo abrir ({e})."]
+        return respaldo, [f"No se pudo verificar la base o el respaldo ({e})."]
+    except OSError as e:
+        return respaldo, [f"No se pudo completar la restauración ({e}). Revisa el destino y la copia .antes antes de continuar."]
 
 
-def _restaurar_desde(respaldo: str, destino: str) -> list[str]:
-    """La parte de `restaurar` que trabaja con una copia ya en claro; devuelve los problemas (vacío = restaurado)."""
-    try:
-        src = sqlite3.connect(f"file:{respaldo}?mode=ro", uri=True)
-        try:
-            if src.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                return ["El respaldo no pasa la revisión de integridad: no se restauró nada."]
-            faltan = [t for t in TABLAS_CLAVE if not src.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (t,)).fetchone()]
-            if faltan:
-                return [f"Al respaldo le faltan tablas ({', '.join(faltan)}): no se restauró nada."]
-            carpeta = os.path.dirname(os.path.abspath(destino))
-            os.makedirs(carpeta, exist_ok=True)
-            tmp = os.path.join(carpeta, f".restaurando-{os.getpid()}.db")
-            dst = sqlite3.connect(tmp)
-            try:
-                src.backup(dst)
-            finally:
-                dst.close()
-        finally:
-            src.close()
-        nuevo = sqlite3.connect(tmp)
-        try:
-            if nuevo.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                os.remove(tmp)
+def _restaurar_desde(respaldo: str, destino: str, temporal: str, directorio: int | None) -> list[str]:
+    nuevo = os.path.join(temporal, "nueva.db")
+    with closing(sqlite3.connect(Path(respaldo).absolute().as_uri() + "?mode=ro", uri=True)) as src:
+        if src.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            return ["El respaldo no pasa la revisión de integridad: no se restauró nada."]
+        faltan = [t for t in TABLAS_CLAVE if not src.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (t,)).fetchone()]
+        if faltan:
+            return [f"Al respaldo le faltan tablas ({', '.join(faltan)}): no se restauró nada."]
+        with closing(sqlite3.connect(nuevo)) as dst:
+            src.backup(dst)
+            if dst.execute("PRAGMA journal_mode=DELETE").fetchone()[0] != "delete" or dst.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 return ["La copia restaurada no pasó la revisión de integridad: no se restauró nada."]
-        finally:
-            nuevo.close()
-        if os.path.exists(destino):
-            marca = time.strftime("%Y%m%d-%H%M%S")
-            for sufijo in ("", "-wal", "-shm"):
-                if os.path.exists(destino + sufijo):
-                    os.replace(destino + sufijo, f"{destino}.antes-{marca}{sufijo}")
-        for sufijo in ("-wal", "-shm"):  # restos sin base: también estorban
-            if os.path.exists(destino + sufijo):
-                os.remove(destino + sufijo)
-        os.replace(tmp, destino)
-    except sqlite3.DatabaseError as e:
-        return [f"El respaldo no se pudo abrir ({e})."]
+    _persistir(nuevo)
+    _guardar_anterior(destino, temporal, directorio)
+    os.replace(nuevo, destino)
+    if directorio is not None:
+        os.fsync(directorio)
     return []
 
 
@@ -266,56 +306,66 @@ def avisar_fallo(texto: str = "El respaldo diario falló. Revisa el servidor.") 
         print(f"backup: no se pudo avisar del fallo ({type(e).__name__}: {e})", file=sys.stderr, flush=True)
 
 
+def _publicar(archivo: str, cifrado: bool) -> tuple[str, int]:
+    """Solo se ven las copias verificadas. El contador conserva el orden aunque haya más de una por segundo."""
+    with _directorio(DEST) as directorio:
+        nombre = time.strftime("libro-%Y%m%d-%H%M%S")
+        anteriores = [os.path.basename(f).removesuffix(".cifrado").removesuffix(".db") for f in respaldos()]
+        numero = 0
+        for base in anteriores:
+            sufijo = base.removeprefix(nombre + "_")
+            if base == nombre:
+                numero = max(numero, 1)
+            elif base.startswith(nombre + "_") and sufijo.isdecimal() and len(sufijo) <= 9:
+                numero = max(numero, int(sufijo) + 1)
+        extension = ".db.cifrado" if cifrado else ".db"
+        while True:
+            final = os.path.join(DEST, nombre + (f"_{numero:06}" if numero else "") + extension)
+            try:
+                os.link(archivo, final)
+                break
+            except FileExistsError:
+                numero += 1
+        if directorio is not None:
+            os.fsync(directorio)
+        todas = respaldos()
+        for f in todas[:-KEEP]:
+            os.remove(f)
+        return final, len(todas[-KEEP:])
+
+
 def run() -> bool:
     if not os.path.exists(DB_PATH):
         print("backup: todavía no existe la base, nada que copiar", flush=True)
         return True
     os.makedirs(DEST, exist_ok=True)
-    nombre = time.strftime("libro-%Y%m%d-%H%M%S")
-    tmp = os.path.join(DEST, nombre + ".db.tmp")
-    final = os.path.join(DEST, nombre + ".db")
-    src = sqlite3.connect(DB_PATH, timeout=30)
-    dst = sqlite3.connect(tmp)
-    try:
-        src.backup(dst)
-    finally:
-        dst.close()
-        src.close()
-    chk = sqlite3.connect(tmp)
-    try:
-        ok = chk.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-        filas = chk.execute("SELECT COUNT(*) FROM compras").fetchone()[0]
-    finally:
-        chk.close()
-    if not ok:
-        os.remove(tmp)
-        print("backup: la copia no pasó la verificación, se descartó", file=sys.stderr, flush=True)
-        return False
-    clave = _clave_cifrado()
-    if clave:
-        # Cifrada y comprobada (se descifra y se compara) antes de borrar la copia en claro: si algo falla, no se pierde el respaldo.
-        final = final + ".cifrado"
-        cifrar_archivo(tmp, final, clave)
-        with tempfile.TemporaryDirectory() as d:
-            prueba = os.path.join(d, "p.db")
+    with tempfile.TemporaryDirectory(prefix=".copia-", dir=DEST) as temporal:
+        tmp = os.path.join(temporal, "libro.db")
+        with closing(sqlite3.connect(Path(DB_PATH).absolute().as_uri() + "?mode=ro", uri=True, timeout=30)) as src, closing(sqlite3.connect(tmp)) as dst:
+            src.backup(dst)
+            ok = dst.execute("PRAGMA journal_mode=DELETE").fetchone()[0] == "delete" and dst.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            filas = dst.execute("SELECT COUNT(*) FROM compras").fetchone()[0]
+        if not ok:
+            print("backup: la copia no pasó la verificación, se descartó", file=sys.stderr, flush=True)
+            return False
+        clave = _clave_cifrado()
+        archivo = tmp
+        if clave:
+            archivo = tmp + ".cifrado"
+            cifrar_archivo(tmp, archivo, clave)
+            prueba = os.path.join(temporal, "prueba.db")
             try:
-                descifrar_archivo(final, prueba, clave)
+                descifrar_archivo(archivo, prueba, clave)
                 with open(prueba, "rb") as a, open(tmp, "rb") as b:
                     igual = hashlib.sha256(a.read()).digest() == hashlib.sha256(b.read()).digest()
             except ValueError:
                 igual = False
-        if not igual:
-            os.remove(tmp)
-            os.remove(final)
-            print("backup: el respaldo cifrado no se pudo descifrar de vuelta, se descartó", file=sys.stderr, flush=True)
-            return False
-        os.remove(tmp)
-    else:
-        os.replace(tmp, final)
-    todas = respaldos()
-    for f in todas[:-KEEP]:
-        os.remove(f)
-    print(f"backup: {final} ({filas} compras{', cifrado' if clave else ''}), copias guardadas: {len(todas[-KEEP:])}", flush=True)
+            if not igual:
+                print("backup: el respaldo cifrado no se pudo descifrar de vuelta, se descartó", file=sys.stderr, flush=True)
+                return False
+        _persistir(archivo)
+        final, cantidad = _publicar(archivo, bool(clave))
+    print(f"backup: {final} ({filas} compras{', cifrado' if clave else ''}), copias guardadas: {cantidad}", flush=True)
     return True
 
 

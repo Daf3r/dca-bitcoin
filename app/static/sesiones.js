@@ -1,7 +1,91 @@
 import { $, api, esAdmin } from './estado.js';
+import { pintarTitulo } from './privacidad.js';
+import { inicioDeCuenta, pedirEntrada, pidiendoEntrada } from './api.js';
 import { avisar } from './avisar.js';
 import { copiarTexto } from './copiar.js';
 import { hace } from './sistema.js';
+
+// En un aparato compartido el reloj viene del servidor. Ni las lecturas
+// del precio ni el movimiento de la pantalla cuentan como actividad.
+let detenerVigilia;
+export function vigilarCompartida(yo) {
+  detenerVigilia?.();
+  if (!yo.compartida) return;
+  const control = new AbortController();
+  const { signal } = control;
+  const raiz = document.documentElement;
+  let limite = 0, plazo = 0, siguiente = 0, reloj, consultando = false, tapada = false;
+  detenerVigilia = () => { clearTimeout(reloj); control.abort(); };
+  // El reloj del sistema cuenta también una suspensión. El monotónico
+  // impide que atrasar la hora del aparato alargue el plazo.
+  const vence = () => Date.now() >= limite || performance.now() >= plazo;
+  function tapar() {
+    if (tapada) return;
+    tapada = true;
+    raiz.inert = true;
+    pintarTitulo();
+    raiz.style.display = 'none';
+  }
+  function salir() {
+    tapar();
+    detenerVigilia();
+    pedirEntrada();
+  }
+  function aplicar(datos) {
+    if (signal.aborted || pidiendoEntrada()) return;
+    if (!datos.compartida || datos.usuario !== yo.usuario || datos.rol !== yo.rol ||
+        !Number.isFinite(datos.restante) || datos.restante <= 0) return salir();
+    const ms = Math.min(datos.restante, 3600) * 1000;
+    const inicio = inicioDeCuenta(datos);
+    if (!inicio) return salir();
+    limite = inicio.hora + ms;
+    plazo = inicio.marca + ms;
+    if (vence()) return salir();
+    clearTimeout(reloj);
+    reloj = setTimeout(comprobar, Math.max(0, Math.min(plazo - performance.now(), limite - Date.now())));
+    if (tapada) {
+      raiz.style.removeProperty('display');
+      raiz.inert = false;
+      pintarTitulo();
+      tapada = false;
+    }
+  }
+  async function consultar(actividad) {
+    if (consultando || signal.aborted) return;
+    consultando = true;
+    try {
+      const datos = await api('/api/yo', { actividad });
+      aplicar(datos);
+      if (actividad) siguiente = performance.now() + 300000;
+    } catch (e) {
+      if (!signal.aborted && (tapada || vence() || e.status === 401)) salir();
+      else siguiente = performance.now() + 15000;
+    } finally { consultando = false; }
+  }
+  function comprobar() {
+    if (signal.aborted) return;
+    if (!vence()) {
+      clearTimeout(reloj);
+      reloj = setTimeout(comprobar, Math.ceil(Math.min(plazo - performance.now(), limite - Date.now())));
+      return;
+    }
+    // Otra pestaña pudo renovar a tiempo. Mientras se consulta sin
+    // renovar, ni el saldo ni los diálogos quedan a la vista.
+    tapar();
+    void consultar(false);
+  }
+  function actividad(e) {
+    if (!e.isTrusted || e.repeat || document.hidden || tapada) return;
+    if (vence()) return comprobar();
+    if (performance.now() >= siguiente) void consultar(true);
+  }
+  for (const tipo of ['pointerdown','keydown','wheel','click']) {
+    window.addEventListener(tipo, actividad, { capture:true, passive:true, signal });
+  }
+  window.addEventListener('pageshow', comprobar, { capture:true, signal });
+  document.addEventListener('visibilitychange', comprobar, { capture:true, signal });
+  aplicar(yo);
+}
 
 // «Sesiones abiertas» (idea 152): los dispositivos donde está abierta tu cuenta, con su último uso, y un botón para cerrar cualquiera menos
 // el de este dispositivo (para ese está «Salir»). El servidor solo manda un id corto, fechas y el navegador resumido: nunca un token.

@@ -49,11 +49,11 @@ function colocarAnotar() {
 
 /**
  * (503, 522) Las puertas de Gráficos: «Año por año», «Simular aportes» y «La red» abren su tarjeta debajo, de una en una. Lo que está cerrado no se pinta: cada módulo
- * espera a `libro:puerta`. `ir`: baja hasta la tarjeta y le da el foco (al llegar desde otro sitio); al tocar la puerta, el foco se queda en ella.
+ * espera a `libro:puerta`. `ir` lleva el foco a la tarjeta o, con teclado, al título que precede a sus controles.
  */
 const PUERTAS = { 'rep-anios': 'pu-anios', aportes: 'pu-aportes', red: 'pu-red' };
 export const puertaAbierta = (/** @type {string} */ id) => !$(id).hasAttribute('data-cerrada');
-export function abrirPuerta(/** @type {string} */ id, abrir = true, ir = false) {
+export function abrirPuerta(/** @type {string} */ id, abrir = true, ir = false, foco = $(id)) {
   for (const [tarjeta, puerta] of Object.entries(PUERTAS)) {
     const si = tarjeta === id && abrir;
     $(tarjeta).toggleAttribute('data-cerrada', !si);
@@ -61,11 +61,14 @@ export function abrirPuerta(/** @type {string} */ id, abrir = true, ir = false) 
   }
   document.dispatchEvent(new CustomEvent('libro:puerta', { detail: abrir ? id : '' }));
   if (!abrir || $(id).hidden) return;
-  if (ir) $(id).focus({ preventScroll: true });
+  if (ir) foco.focus({ preventScroll: true });
   const calma = !ir && !reducido();
   $(id).scrollIntoView({ block: 'start', behavior: calma ? 'smooth' : 'instant' });
 }
-for (const [tarjeta, puerta] of Object.entries(PUERTAS)) $(puerta).addEventListener('click', () => abrirPuerta(tarjeta, !puertaAbierta(tarjeta)));
+for (const [tarjeta, puerta] of Object.entries(PUERTAS)) $(puerta).addEventListener('click', e => {
+  const titulo = $($(tarjeta).getAttribute('aria-labelledby'));
+  abrirPuerta(tarjeta, !puertaAbierta(tarjeta), e.detail === 0, titulo);
+});
 
 /**
  * (Campamento 68) El farol del dock: la píldora encendida detrás del dibujo de la pestaña activa. Se mide el centro del dibujo (vale con

@@ -192,7 +192,7 @@ def crear_sesion(conn: sqlite3.Connection, uid: int, ip: str | None, agente: str
     return token
 
 
-def sesion(conn: sqlite3.Connection, token: str | None) -> dict[str, Any] | None:
+def sesion(conn: sqlite3.Connection, token: str | None, *, actividad: bool = False) -> dict[str, Any] | None:
     if not token or len(token) > 100:
         return None
     hs = _h(token)
@@ -203,15 +203,27 @@ def sesion(conn: sqlite3.Connection, token: str | None) -> dict[str, Any] | None
     tope = SESION_COMPARTIDA_TOPE if row and row["compartida"] else SESION_TOPE
     if not row or row["caduca"] <= ahora or row["creada"] + tope <= ahora:
         if row:
-            conn.execute("DELETE FROM sesiones WHERE hash = ?", (hs,))
+            conn.execute("DELETE FROM sesiones WHERE hash = ? AND (caduca <= ? OR creada + ? <= ?)", (hs, ahora, tope, ahora))
             conn.commit()
         return None
     compartida = bool(row["compartida"])
-    if ahora - row["ultima"] >= (ACTUALIZAR_CADA_COMPARTIDA if compartida else ACTUALIZAR_CADA):  # deslizante, sin escribir en cada petición
-        conn.execute("UPDATE sesiones SET ultima = ?, caduca = ? WHERE hash = ?",
-                     (ahora, min(ahora + (SESION_COMPARTIDA_INACTIVA if compartida else SESION_DESLIZANTE), row["creada"] + tope), hs))
+    caduca = min(row["caduca"], row["creada"] + tope)
+    renovar_cookie = False
+    # El reloj de un dispositivo compartido mide uso deliberado. Un refresco
+    # de compras, una consulta de estado o la portada abierta no son uso.
+    intervalo = ACTUALIZAR_CADA_COMPARTIDA if compartida else ACTUALIZAR_CADA
+    if (actividad or not compartida) and ahora - row["ultima"] >= intervalo:
+        nueva = min(ahora + (SESION_COMPARTIDA_INACTIVA if compartida else SESION_DESLIZANTE), row["creada"] + tope)
+        cambio = conn.execute("UPDATE sesiones SET ultima = ?, caduca = ? WHERE hash = ? AND ultima = ?",
+                              (ahora, nueva, hs, row["ultima"]))
         conn.commit()
-    return {"id": row["id"], "nombre": row["nombre"], "rol": row["rol"], "hash": hs, "compartida": compartida}
+        # Otra petición pudo renovarla o cerrar la cuenta entre lectura y escritura.
+        if not cambio.rowcount:
+            return sesion(conn, token)
+        renovar_cookie = not compartida and nueva > caduca
+        caduca = nueva
+    return {"id": row["id"], "nombre": row["nombre"], "rol": row["rol"], "hash": hs, "compartida": compartida,
+            "caduca": caduca, "renovar_cookie": renovar_cookie}
 
 
 def cerrar_sesion(conn: sqlite3.Connection, token: str | None) -> None:

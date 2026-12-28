@@ -6,6 +6,7 @@
  * Una compra, venta o gasto como lo devuelve la API (`/api/compras`).
  * @typedef {object} Movimiento
  * @property {number} id
+ * @property {number} [revision] versión al abrir la edición
  * @property {string} fecha AAAA-MM-DD (se compara como texto)
  * @property {number} monto dólares
  * @property {number} precio dólares por BTC
@@ -170,9 +171,10 @@ export function simularAportes(falta, importe, unidad, precio, frecuencia, hoy =
 }
 
 function mesesEntre(a, b) {
-  const [ay, am, ad] = a.split('-').map(Number);
-  const [by, bm, bd] = b.split('-').map(Number);
-  return Math.max(0, (by - ay) * 12 + (bm - am) - (bd < ad ? 1 : 0));
+  const [ay, am] = a.split('-').map(Number);
+  const [by, bm] = b.split('-').map(Number);
+  const n = (by - ay) * 12 + bm - am;
+  return n <= 0 ? 0 : n - Number(b < sumarMeses(a, n));
 }
 
 const SEMANA0 = Date.UTC(2000, 0, 3); // un lunes
@@ -190,7 +192,7 @@ function pasoSemanas(items) {
   for (const f of items.map((c) => c.fecha).sort()) if (!porSemana.has(semana(f))) porSemana.set(semana(f), f);
   const fechas = [...porSemana.values()].slice(-9);
   if (fechas.length < 4) return 1;
-  const d = fechas.slice(1).map((f, i) => (aFecha(f).getTime() - aFecha(fechas[i]).getTime()) / 864e5).sort((a, b) => a - b);
+  const d = fechas.slice(1).map((f, i) => (Date.parse(f) - Date.parse(fechas[i])) / 864e5).sort((a, b) => a - b);
   return d[d.length >> 1] >= 10 ? 2 : 1;
 }
 
@@ -232,6 +234,11 @@ export function haceCuanto(ts, ahora = Date.now()) {
   return `hace ${Math.floor(m / 60)} h`;
 }
 
+/** Base que se retira en una venta, también al previsualizar una compra atrasada. */
+function costoVendido(inv, saldo, sats) {
+  return saldo > 0 ? Math.min(inv, (inv / saldo) * sats) : 0;
+}
+
 /**
  * Todo lo que muestran la cabecera y los reportes, sin tocar el DOM.
  * @param {Movimiento[]} compras compras, ventas y gastos (en cualquier orden)
@@ -249,7 +256,7 @@ export function resumen(compras, precio, hoy = hoyISO()) {
     const venta = c.tipo === 'venta';
     let real = null;
     if (venta) {
-      const base = sats > 0 ? Math.min(inv, (inv / sats) * c.sats) : 0;
+      const base = costoVendido(inv, sats, c.sats);
       real = c.monto - base;
       inv -= base; sats -= c.sats; realizada += real; vendido += c.monto;
       if (sats <= 0) { sats = 0; inv = 0; }
@@ -259,26 +266,25 @@ export function resumen(compras, precio, hoy = hoyISO()) {
   const n = items.length;
   const comprasItems = items.filter((c) => c.tipo !== 'venta');
   const nCompras = comprasItems.length;
-  const valor = n && precio ? (sats / 1e8) * precio : null;
+  // Una venta total deja un resultado realizado que ya no depende de la cotización.
+  const valor = n && !sats ? 0 : n && precio ? (sats / 1e8) * precio : null;
   const meta = metaSiguiente(sats);
   const etapa = etapaSiguiente(sats), etapaPrev = etapaAnterior(sats);
 
-  const hitos = hitosHasta(Math.max(1e8, meta)).map((m) => {
-    const c = items.find((x) => x.satsAcum >= m);
-    return { m, fecha: c?.fecha ?? null, meses: c ? mesesEntre(items[0].fecha, c.fecha) : null };
+  // Las primeras llegadas pertenecen a la historia, incluso después de una venta.
+  // Las etapas tienen orden creciente. Cada movimiento se visita a lo sumo una vez.
+  const maximo = items.reduce((m, c) => Math.max(m, c.satsAcum), 0);
+  const grandes = hitosHasta(Math.max(1e8, meta, maximo));
+  let pos = 0;
+  const camino = [...new Set([...etapasHasta(Math.max(etapa, maximo)), ...grandes])].sort((a, b) => a - b).map((m) => {
+    while (pos < n && items[pos].satsAcum < m) pos++;
+    const c = items[pos];
+    return { m, mayor: grandes.includes(m), rango: rangoEtapa(m), fecha: c?.fecha ?? null, meses: c ? mesesEntre(items[0].fecha, c.fecha) : null };
   });
+  const hitos = camino.filter(h => h.mayor).map(({ m, fecha, meses }) => ({ m, fecha, meses }));
 
-  // Camino que se enseña en «Etapas» y en «Tu historia»: las etapas hasta la siguiente (con su fecha si ya se cruzaron: la del primer
-  // movimiento con el que el saldo llegó) y, más arriba, los hitos grandes que faltan hasta la cumbre. `mayor` = campamento (potencia de
-  // 10); `rango` = campamento · principal · intermedia (`rangoEtapa`).
-  const cima = Math.max(1e8, meta);
-  const camino = [...new Set([...etapasHasta(etapa), ...hitosHasta(cima)])].sort((a, b) => a - b).map((m) => {
-    const c = items.find((x) => x.satsAcum >= m);
-    return { m, mayor: hitosHasta(cima).includes(m), rango: rangoEtapa(m), fecha: c?.fecha ?? null, meses: c ? mesesEntre(items[0].fecha, c.fecha) : null };
-  });
-
-  const limite = new Date(aFecha(hoy).getTime() - 182 * 864e5);
-  const ventana = items.filter((c) => aFecha(c.fecha) >= limite);
+  const limite = restarDias(hoy, 182);
+  const ventana = items.filter((c) => c.fecha >= limite);
   // Ritmo neto de los últimos 6 meses (compras menos ventas); sin ritmo positivo no hay proyección.
   // Las compras extra (por una caída) no son tu ritmo habitual: no inflan la proyección.
   const netoVentana = ventana.reduce((a, c) => a + (c.tipo === 'venta' ? -c.sats : c.extra ? 0 : c.sats), 0);
@@ -329,15 +335,15 @@ export function resumen(compras, precio, hoy = hoyISO()) {
 
   const porPrecio = [...comprasItems].sort((a, b) => a.precio - b.precio);
   return {
-    items, n, nCompras, nVentas: n - nCompras, inv, sats, valor, realizada, comprado, vendido, satsComprados,
+    items, n, nCompras, nVentas: n - nCompras, inv, sats, valor, sinCotizacion: !precio, realizada, comprado, vendido, satsComprados,
     total: valor == null ? null : realizada + (valor - inv),
     gan: valor == null ? null : valor - inv,
     pct: valor == null || !inv ? null : ((valor - inv) / inv) * 100,
     promedio: sats ? (inv * 1e8) / sats : null,
     meta, hitos, etapa, etapaPrev, camino,
     nExtra: comprasItems.filter((c) => c.extra).length,
-    satsHabituales: comprasItems.filter((c) => !c.extra).reduce((a, c) => a + c.sats, 0),
-    nHabituales: comprasItems.filter((c) => !c.extra).length,
+    satsHabituales: habituales.reduce((a, c) => a + c.sats, 0),
+    nHabituales: habituales.length,
     satsMes,
     // Solo la siguiente meta y solo si es alcanzable en un plazo razonable.
     proyeccion: meses != null && meses > 0 && meses <= 60 ? meses : null,
@@ -349,12 +355,12 @@ export function resumen(compras, precio, hoy = hoyISO()) {
 }
 
 /**
- * Qué toca según tu ritmo (con 3 compras o más), a partir del resumen:
+ * Qué toca según tu ritmo (con 3 compras habituales o más), a partir del resumen:
  * hecho (ya compraste esta semana) · aldia (quincenal, aún sobra una semana) · toca (esta semana vence la racha)
  * · ultimo (es domingo) · perdida (la racha se reinició). Es un recordatorio, no un reproche.
  */
 export function tocaComprar(R, hoy = hoyISO()) {
-  if (!R || R.nCompras < 3) return null;
+  if (!R || R.nHabituales < 3) return null;
   const d = R.paso - R.venceSemanas; // semanas desde tu última compra (0 = esta semana)
   if (d <= 0) return { estado: 'hecho', vence: R.venceSemanas };
   if (d < R.paso) return { estado: 'aldia', vence: R.venceSemanas };
@@ -447,7 +453,7 @@ export const sumarDias = (f, n) => restarDias(f, -n);
 
 // Compartidos con lib.js, fuera de su interfaz pública.
 export {
-  HITOS_COMPRAS, HITOS_MESES, SEMANA0, dfHoy, hitosHasta, medidasConstancia, mesesEntre, nfComp,
+  HITOS_COMPRAS, HITOS_MESES, SEMANA0, costoVendido, dfHoy, hitosHasta, medidasConstancia, mesesEntre, nfComp,
   num, restarDias,
 };
 

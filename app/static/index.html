@@ -498,7 +498,7 @@
   <!-- Recordatorio según tu ritmo (solo admin): al día, te toca, último día o racha reiniciada. -->
   <p class="toca" id="toca" role="status" hidden data-p="resumen"><i class="pz pz-calendario" aria-hidden="true"></i><span><strong id="toca-txt"></strong><span id="toca-ultima"></span></span><span class="to-plazo" id="toca-plazo"><small id="toca-limite">Cierre</small><time id="toca-fecha"></time></span></p>
   <article class="rep rep-const" id="constancia" data-p="resumen">
-      <h3 id="t-constancia" tabindex="-1">Constancia</h3>
+      <h2 id="t-constancia" tabindex="-1">Constancia</h2>
       <div class="const-cab">
         <p class="const-cifra"><b id="const-racha"></b><span id="const-unidad"></span></p>
         <div id="const-mirador" aria-hidden="true"></div>
@@ -700,7 +700,7 @@
 
   <section class="mercado" id="mercado" aria-labelledby="t-mercado">
     <div class="sec-cab">
-      <h2 id="t-mercado" data-libro="El precio y las compras">El precio y tus compras</h2>
+      <h2 id="t-mercado" tabindex="-1" data-libro="El precio y las compras">El precio y tus compras</h2>
       <div class="rangos" id="rangos" role="group" aria-label="Rango del gráfico">
         <button type="button" data-r="30">1M</button><button type="button" data-r="182">6M</button><button type="button" data-r="365">1A</button><button type="button" data-r="0">Todo</button>
       </div>
@@ -900,7 +900,7 @@
   </div>
     <article class="rep rep-anios" id="rep-anios" tabindex="-1" data-cerrada aria-labelledby="t-anios" hidden>
       <div class="an-unidad">
-        <h3 id="t-anios">Año por año</h3>
+        <h3 id="t-anios" tabindex="-1">Año por año</h3>
         <div role="group" aria-label="Unidad de los importes">
           <button type="button" id="an-usd" aria-pressed="true">USD</button>
           <button type="button" id="an-sats" aria-pressed="false">Sats</button>
@@ -911,7 +911,7 @@
 
     <!-- (522) Antes vivía en el mapa de metas. Lo escribe aportes.js, que se pide al abrir la puerta. -->
     <article class="rep rep-anios" id="aportes" tabindex="-1" data-cerrada aria-labelledby="t-aportes" hidden>
-      <div class="ap-cab"><h3 id="t-aportes">Simular aportes</h3><p>No se guarda</p></div>
+      <div class="ap-cab"><h3 id="t-aportes" tabindex="-1">Simular aportes</h3><p>No se guarda</p></div>
       <div class="ap-cuerpo">
         <div>
           <div id="ap-ajustes">
@@ -952,7 +952,7 @@
        fechas siempre «aprox.». El resumen de la emisión se despliega al pedirlo. Sin conexión, un renglón en voz baja (#red-vacia). -->
   <section class="red" id="red" data-cerrada tabindex="-1" aria-labelledby="t-red" hidden>
     <div class="red-cab">
-      <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p></div>
+      <div><h2 id="t-red" tabindex="-1">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p></div>
       <p class="red-estado" id="red-estado" hidden></p>
     </div>
     <div class="red-cuerpo">
@@ -1839,7 +1839,7 @@
     <p class="dc-nota">Importa primero las compras para tener saldo en las fechas de los traslados. Se omiten los registros repetidos.</p>
     <div class="dd-wallets" id="dd-wallets">
       <h3>Tus wallets</h3>
-      <p class="dc-nota">Crea una aquí o al anotar un traslado. Luego puedes cambiarle el nombre. Archivarla la saca de las opciones, pero sus traslados se conservan.</p>
+      <p class="dc-nota">Crea una aquí o al anotar un traslado. Luego puedes cambiarle el nombre. Puedes archivarla si está vacía y reactivarla aquí. Sus traslados se conservan.</p>
       <ul class="sis-lista" id="dd-wallets-lista"></ul>
       <form class="wal-nueva" id="dd-wallet-form" autocomplete="off">
         <input type="text" id="dd-wallet-nueva" class="wal-nombre" maxlength="24" placeholder="Nombre de wallet" aria-label="Nombre de la nueva wallet">
@@ -2010,10 +2010,11 @@
     <h3 id="dpr-c-t">De dólares a sats</h3>
     <div class="dpr-dos">
       <label for="dpr-usd">Dólares</label><label for="dpr-sats">Sats</label>
-      <input type="text" id="dpr-usd" inputmode="decimal" autocomplete="off" maxlength="14">
+      <input type="text" id="dpr-usd" inputmode="decimal" autocomplete="off" maxlength="14" aria-describedby="dpr-error">
       <span aria-hidden="true">=</span>
-      <input type="text" id="dpr-sats" inputmode="numeric" autocomplete="off" maxlength="20">
+      <input type="text" id="dpr-sats" inputmode="numeric" autocomplete="off" maxlength="20" aria-describedby="dpr-error">
     </div>
+    <p id="dpr-error" role="status"></p>
     <div class="dpr-pie">
       <div class="dpr-rapidos" id="dpr-rapidos" role="group" aria-label="Montos rápidos">
         <button type="button" data-usd="10" aria-pressed="false">$10</button><button type="button" data-usd="20" aria-pressed="false">$20</button><button type="button" data-usd="50" aria-pressed="false">$50</button><button type="button" data-usd="100" aria-pressed="false">$100</button>

@@ -7,7 +7,7 @@ import { R, S, esAdmin } from './estado.js';
 
 export const hayInsignia = () => typeof navigator !== 'undefined' && typeof navigator.setAppBadge === 'function';
 export function debeLlevarInsignia() {
-  if (!S.cargado || !esAdmin() || R.nCompras < 3 || enPausa(S.plan?.plan,hoyISO())) return false;
+  if (!S.cargado || !esAdmin() || enPausa(S.plan?.plan,hoyISO())) return false;
   const t = tocaComprar(R);
   return !!t && (t.estado === 'toca' || t.estado === 'ultimo');
 }

@@ -1,4 +1,4 @@
-import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, nivelDelLago, compacto, entero, satsCorto, textoMeta, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
+import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, caminoActual, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, nivelDelLago, compacto, entero, satsCorto, textoMeta, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
@@ -69,8 +69,9 @@ function pintarGanancia() {
   });
 
   const aviso = $('gan-aviso');
-  aviso.hidden = R.valor != null && !S.viejo && !S.errorPrecio;
-  aviso.textContent = R.valor == null ? 'Falta el precio de BTC para valorar el saldo.' : 'Precio de BTC sin actualizar.';
+  aviso.hidden = !R.sinCotizacion && !S.viejo && !S.errorPrecio;
+  aviso.textContent = R.valor == null ? 'Falta el precio de BTC para valorar el saldo.'
+    : R.sinCotizacion ? 'Sin cotización de BTC. El saldo está en cero y el resultado ya es definitivo.' : 'Precio de BTC sin actualizar.';
 }
 
 $('hitos').addEventListener('click', (e) => {
@@ -200,7 +201,7 @@ export function pintarReportes() {
   pintarGanancia();
   const lb = vozLibro(); // a quien solo mira se le habla del libro, no de «ti» (campamento 17; segunda pasada en el 20)
   // Campamentos y etapas principales, más las intermedias del tramo en curso (campamento 21: así la lista no crece sin fin).
-  $('hitos').innerHTML = caminoParaLeer(R.camino).camino.map((h) => {
+  $('hitos').innerHTML = caminoParaLeer(caminoActual(R)).camino.map((h) => {
     const estado = h.fecha ? 'hecho' : h.m === R.etapa ? 'siguiente' : 'lejos';
     const detalle = h.fecha ? `${fechaLarga(h.fecha)} · ${textoMeses(h.meses)}`
       : estado === 'siguiente' ? (R.proyeccion ? `faltan ${entero(h.m - R.sats)} sats · ${lb ? 'al ritmo del libro' : 'a tu ritmo'}, en ${plazo(R.proyeccion)}` : `faltan ${entero(h.m - R.sats)} sats`)

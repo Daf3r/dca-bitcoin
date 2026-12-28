@@ -5,7 +5,7 @@ import { montarAvisos } from './avisos.js';
 import { cambiosPendientes, mostrarCambios, ultimoCambio } from './cambios.js';
 import { fijarSonido, sonar, sonidoActivo } from './sonido.js';
 import { enTV, entrarTV, fijarTeleDuerme, teleDuermeActiva } from './tv.js';
-import { pintarSesiones } from './sesiones.js';
+import { pintarSesiones, vigilarCompartida } from './sesiones.js';
 import { abrirInvitacion, guardarInvitacion } from './invitar.js';
 import { pintarEnlaces } from './enlaces.js';
 import { pintarWallets } from './wallets.js';
@@ -151,6 +151,7 @@ const aclararCuenta = () => $('cuenta-btn').insertAdjacentHTML('beforeend', '<sp
 export async function cargarYo() {
   try {
     const yo = await leerCuenta();
+    vigilarCompartida(yo);
     Object.assign(S, { usuario: yo.usuario, rol: yo.rol, visto: yo.visto ?? null, cambios: yo.cambios ?? null });
     S.plan = yo.plan ?? null;
     S.espacioLectura = yo.espacio_lectura ?? null;
@@ -291,6 +292,7 @@ const etiquetaSonido = () => llave('dc-sonido', 'Sonido al guardar', sonidoActiv
 // (Campamento 21B) La tele duerme de 23:00 a 5:00; por dispositivo se puede dejar despierta toda la noche.
 const etiquetaTeleDuerme = () => llave('dc-tv-duerme', 'La tele duerme de noche', teleDuermeActiva(), teleDuermeActiva() ? 'sí' : 'no');
 const etiquetaTitulo = () => llave('dc-titulo', 'Título de la pestaña', tituloConSaldo(), tituloConSaldo() ? 'saldo y precio' : 'sin saldo');
+document.addEventListener('libro:titulo', () => { if (dCuenta.open) etiquetaTitulo(); });
 // (441) El valle en 3D tarda un momento en llegar; si este aparato no puede o los efectos están bajos, se dice.
 let tresdFallo = false;
 function etiquetaTresD() {

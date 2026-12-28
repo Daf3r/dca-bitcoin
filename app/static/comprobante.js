@@ -9,6 +9,7 @@ import { ico } from './iconos.js';
 import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
 import { abrirAnularTraslado, abrirHoja } from './hoja.js';
 import { datoDeTx, estadoDeTx, seguirTx } from './lista.js';
+import { devolverFoco } from './ventanas.js';
 
 // Comprobante de cada movimiento (campamento 18, idea 17): tocar una fila de la lista abre su ficha en papel, para quien anota y para
 // quien solo mira. Reúne lo que ya se sabe de ese movimiento (número, sats, precio de ese día, altitud antes y después, sello de la
@@ -314,7 +315,7 @@ dlg.addEventListener('close', () => {
   // eligió otro control, respetarlo incluso al volver a la misma vista.
   const activo = document.activeElement;
   if (activo !== document.body && activo !== focoPrevio && !dlg.contains(activo)) return;
-  if (clave && !document.querySelector('dialog[open]') && $('hoja').hidden) (origen?.isConnected ? origen : filaDe(clave))?.focus({ preventScroll: true });
+  if (clave && !document.querySelector('dialog[open]') && $('hoja').hidden) devolverFoco(dlg, origen?.isConnected ? origen : filaDe(clave));
 });
 $('cp-cerrar').addEventListener('click', () => dlg.close());
 // Tocar fuera del diálogo (el fondo oscuro) también cierra.

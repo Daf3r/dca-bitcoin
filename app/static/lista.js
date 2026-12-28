@@ -1,7 +1,7 @@
 import { archivo, primeraPagina, sierraDelMes } from './arte-archivo.js';
 import { satsConUnidad, unidadSats, agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, inicioDeMes, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, tramoHasta, usdMovimiento, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
-import { cargarCompras } from './datos.js';
+import { actualizarSuave, cargarCompras } from './datos.js';
 import { pegado } from './cifras.js';
 import { apacheta, piedrita } from './arte.js';
 import { copiarTexto } from './copiar.js';
@@ -562,21 +562,29 @@ function editarNota(btn) {
   f.append(inp, ok, no);
   li.append(f);
   inp.focus();
-  const cerrar = () => { f.remove(); btn.focus({ preventScroll: true }); };
+  let desfasada = false;
+  const cerrar = () => {
+    f.remove(); btn.focus({ preventScroll: true });
+    if (desfasada) void actualizarSuave({ regreso: true });
+  };
   no.addEventListener('click', cerrar);
   f.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); cerrar(); } });
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    if (ok.disabled) return;
     ok.disabled = true;
     try {
-      const cuerpo = { fecha: c.fecha, monto: c.monto, sats: c.sats, tipo: c.tipo, nota: inp.value.trim(), extra: c.tipo === 'compra' && !!c.extra };
-      const g = normalizar(await api(`/api/compras/${id}`, { metodo: 'PUT', cuerpo }));
+      // La ficha completa puede haber cambiado en otro aparato. Solo
+      // comparamos la nota que se está editando.
+      const cuerpo = { nota: inp.value.trim(), nota_anterior: c.nota ?? '' };
+      const g = normalizar(await api(`/api/compras/${id}`, { metodo: 'PATCH', cuerpo }));
       S.compras = S.compras.map((x) => (x.id === g.id ? g : x));
       f.remove();
       pintar();
       avisar('Nota guardada.', null, true);
     } catch (err) {
-      ok.disabled = false;
+      desfasada = err.status === 409 || err.status === 404;
+      ok.disabled = desfasada;
       avisar(err.message, null, true);
     }
   });

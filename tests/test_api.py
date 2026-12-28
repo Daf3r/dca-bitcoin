@@ -99,7 +99,7 @@ check(r.status_code == 201, "same-origin"); cl.delete(f"/api/compras/{r.get_json
 
 # export
 r = cl.get("/api/export.csv"); txt = r.get_data(as_text=True)
-check(r.status_code == 200 and txt.startswith("fecha,monto_usd,precio_btc_usd,sats,btc,txid,tipo,nota,extra,etiquetas,destino,wallet\n"), txt[:80])
+check(r.status_code == 200 and txt.startswith("fecha,monto_usd,precio_btc_usd,sats,btc,txid,tipo,nota,extra,etiquetas,destino,wallet,referencia,wallet_ref,wallet_archivada,comision_de\n"), txt[:80])
 check("attachment" in r.headers["Content-Disposition"], "disposition")
 n_antes = len(cl.get("/api/compras").get_json())
 # reimportar el export: todo repetido
@@ -887,7 +887,16 @@ with sqlite3.connect(":memory:") as copia, server.connect() as original:
     copia.execute("DROP TABLE consultas_envio")
     copia.execute("DELETE FROM esquema WHERE version >= 25")
     copia.commit()
-    check(server.migrar(copia) == [25, 26, 27, 28], "desde la versión 24 migran consulta, recibo de retiro, pases del valle y ositos")
+    check(server.migrar(copia) == [25, 26, 27, 28, 29, 30, 31, 32], "desde la versión 24 migran también las referencias y turnos")
+    check("ultimo_turno" in server._columnas(copia, "tx_vigilados"), "la migración 32 permite rotar las consultas")
+    for tabla in ("wallets", "compras", "traslados"):
+        check("referencia" in server._columnas(copia, tabla) and not copia.execute(f"SELECT id FROM {tabla} WHERE referencia IS NULL").fetchall(),
+              f"la migración 31 asigna identidad a todas las filas de {tabla}")
+    check("nombre_clave" in server._columnas(copia, "wallets"), "la migración 30 añade la clave de nombre de cada wallet")
+    check({"revision", "reponer_de"} <= server._columnas(copia, "compras") and "reponer_de" in server._columnas(copia, "traslados"),
+          "la migración 29 añade revisión y origen sin sustituir las filas")
+    check(copia.execute("SELECT COUNT(*) FROM compras WHERE reponer_de IS NOT NULL").fetchone()[0] == 0,
+          "las anotaciones anteriores siguen siendo independientes")
     check(server.migrar(copia) == [], "las migraciones de recibos son idempotentes")
     check(not copia.execute("SELECT * FROM consultas_envio").fetchall() and not copia.execute("SELECT * FROM recibos_retiro").fetchall(),
           "la actualización no fabrica recibos para envíos anteriores")
@@ -1104,8 +1113,8 @@ ed = next(a for a in au if a["accion"] == "edicion" and a["entidad_id"] == EX0)
 check(ed["antes"]["extra"] is True and ed["despues"]["extra"] is False, "la edición audita el cambio de extra")
 # CSV: la columna extra sale y vuelve a entrar; un CSV sin esa columna sigue entrando
 txt = adm.get("/api/export.csv").get_data(as_text=True)
-check(any(l.startswith("2018-05-02,") and l.endswith(",1,,exchange,") for l in txt.splitlines()), "el export marca la compra extra con 1")
-check(any(l.startswith("2018-05-01,") and l.endswith(",,exchange,") for l in txt.splitlines()), "el export deja vacío extra en las normales")
+check(any(l.startswith("2018-05-02,") and l.rsplit(",", 4)[0].endswith(",1,,exchange,") for l in txt.splitlines()), "el export marca la compra extra con 1")
+check(any(l.startswith("2018-05-01,") and l.rsplit(",", 4)[0].endswith(",,exchange,") for l in txt.splitlines()), "el export deja vacío extra en las normales")
 r = adm.post("/api/import", data="fecha,monto_usd,sats,tipo,nota,extra\n2018-06-01,100,160000,compra,por caída,1\n2018-06-02,25,40000,compra,,\n", content_type="text/csv")
 check(r.get_json()["nuevas"] == 2, f"importar con columna extra {r.data}")
 imp = {c["fecha"]: c for c in adm.get("/api/compras").get_json()}
@@ -1386,7 +1395,8 @@ if _sh.which("node"):
     # Campamento 21: subidas que cruzan varias etapas de rangos distintos (la destacada no siempre es la más alta) y bordes exactos.
     casos_etapas += [[2_400_000, 3_100_000], [90_000, 260_000], [740_000, 1_300_000], [9_900_000, 12_600_000], [1_249_999, 1_250_000], [1_250_000, 1_250_001],
                      [4_400_000, 5_600_000], [99_000_000, 130_000_000], [700_000, 760_000], [0, 1]]
-    casos_const = []
+    casos_const = [{"antes": [a], "despues": [a, b]} for a, b in
+                   [("2024-02-29", "2025-02-27"), ("2024-02-29", "2025-02-28"), ("2025-08-31", "2026-02-28")]]
     for _ in range(60):
         n = _r.randrange(0, 60)
         ff = sorted({(date(2025, 1, 1) + _td(days=_r.randrange(0, 700))).isoformat() for _ in range(n)})
@@ -1422,6 +1432,11 @@ if _sh.which("node"):
             movs_.append({"id": i + 1, "fecha": (hoy_ - _td(days=_r.randrange(0, 45))).isoformat(), "tipo": "venta" if _r.random() < 0.15 else "compra",
                           "sats": _r.choice([700, 30000, 60000, 150000, 240000, 900000, 2400000, 7000000])})
         casos_diario.append({"movs": movs_, "hoy": hoy_.isoformat()})
+    for salida in (5_000, 20_000, 60_000):
+        casos_diario.append({"hoy": "2026-11-15", "movs": [
+            {"id": 1, "fecha": "2026-10-01", "tipo": "compra", "sats": 60_000},
+            {"id": 2, "fecha": "2026-11-11", "tipo": "compra", "sats": 20_000},
+            {"id": 3, "fecha": "2026-11-12", "tipo": "venta", "sats": salida}]})
     # Campamento 21: una compra de 60k sobre 1.2M cruza 1.25M (una etapa intermedia) a 5 días: es «etapa» (con la escalera de antes era «una»)
     casos_diario.append({"movs": [{"id": 1, "fecha": "2026-10-01", "tipo": "compra", "sats": 1_200_000}, {"id": 2, "fecha": "2026-11-10", "tipo": "compra", "sats": 60_000}], "hoy": "2026-11-15"})
     casos_diario += [{"movs": [], "hoy": "2026-11-15"}, {"movs": [{"id": 1, "fecha": "2026-11-10", "tipo": "venta", "sats": 5}], "hoy": "2026-11-15"},
@@ -1476,8 +1491,8 @@ if _sh.which("node"):
         if mio != esperado:
             mal_d.append((caso, mio, esperado))
     check(not mal_d, f"el titular del Diario igual que lib.js ({len(mal_d)} distintos de {len(casos_diario)}): {mal_d[:1]}")
-    check({x["clase"] for x in js["diario"] if x} == {"etapa", "una", "varias", "tranquila"} and js["diario"][-6] is None and js["diario"][-5] is None,
-          "la paridad del Diario prueba las cuatro clases y la semana sin Diario")
+    check({x["clase"] for x in js["diario"] if x} == {"etapa", "una", "varias", "movimientos", "tranquila"} and js["diario"][-6] is None and js["diario"][-5] is None,
+          "la paridad del Diario prueba las cinco clases y la semana sin Diario")
     check([x["clase"] for x in js["diario"][-4:]] == ["etapa", "tranquila", "tranquila", "una"], f"el Diario mira 14 días para la etapa y 7 para las compras {js['diario'][-4:]}")
     check(js["diario"][-7] == {"clase": "etapa", "aviso": "Llegamos a una nueva etapa"} and ritmo.clase_diario([(m["fecha"], m["id"], m["tipo"], m["sats"]) for m in casos_diario[-7]["movs"]], date(2026, 11, 15)) == "etapa",
           f"el Diario cuenta una etapa intermedia reciente como etapa (campamento 21) {js['diario'][-7]}")
@@ -1725,7 +1740,7 @@ enviados.clear()
 check(push.vaciar_pendientes(cxh) == 0 and not enviados and cxh.execute("SELECT COUNT(*) FROM avisos_pendientes").fetchone()[0] == 0, "los avisos de un dispositivo dado de baja se descartan")
 luz.post("/api/push/suscribir", json=_sus(EP_LUZ))
 # Los avisos guardados de antes de los horarios propios (sin dispositivo) salen con el horario de siempre
-cxh.execute("INSERT INTO avisos_pendientes (categoria, titulo, cuerpo, etiqueta, creado) VALUES ('movimiento', 'Libro DCA', 'de antes', 'viejo', 1)")
+cxh.execute("INSERT INTO avisos_pendientes (categoria, titulo, cuerpo, etiqueta, creado) VALUES ('movimiento', 'Libro DCA', 'de antes', 'viejo', ?)", (int(_tt.time()),))
 cxh.commit()
 enviados.clear()
 push.ahora = lambda: _dtm(2026, 11, 13, 7, 30, tzinfo=ritmo.ZONA)
@@ -1974,8 +1989,8 @@ t3 = _adm.post("/api/traslados", json={"fecha": "2026-03-20", "sats": 1000, "sen
 r = _adm.get("/api/traslados.csv")
 check(r.status_code == 200 and r.mimetype == "text/csv" and "traslados-btc-" in r.headers["Content-Disposition"], "traslados.csv se descarga como CSV")
 _lineas = r.get_data(as_text=True).splitlines()
-check(_lineas[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision" and len(_lineas) == 3, f"cabecera y solo los traslados vigentes {_lineas}")
-check(_lineas[1] == f'2026-03-05,150000,a_wallet,{"ab" * 32},"primer, retiro",,,' and _lineas[2] == "2026-03-12,40000,a_exchange,,,,,", f"las filas salen en orden y con la nota entre comillas {_lineas[1:]}")
+check(_lineas[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision,referencia,wallet_ref,wallet_archivada,wallet_destino_ref,wallet_destino_archivada,comision_ref" and len(_lineas) == 3, f"cabecera y solo los traslados vigentes {_lineas}")
+check(_lineas[1].rsplit(",", 6)[0] == f'2026-03-05,150000,a_wallet,{"ab" * 32},"primer, retiro",,,' and _lineas[2].rsplit(",", 6)[0] == "2026-03-12,40000,a_exchange,,,,,", f"las filas salen en orden y con la nota entre comillas {_lineas[1:]}")
 check(nuevo().get("/api/traslados.csv").status_code == 401, "sin sesión no se exporta")
 _csv = r.get_data(as_text=True)
 # importar el mismo archivo: nada nuevo, todo repetido
@@ -2038,7 +2053,7 @@ check(r.get_json()["etiquetas"] == [], "mandar una lista vacía las quita")
 _ad.put(f"/api/compras/{_ide}", json={"fecha": "2026-04-01", "monto": 25, "sats": 30000, "etiquetas": ["bono", "dca mensual"]})
 v = _ad.post("/api/compras", json={"fecha": "2026-04-05", "tipo": "venta", "monto": 5, "sats": 1000, "etiquetas": ["gasto"]}); check(v.status_code == 201 and v.get_json()["etiquetas"] == ["gasto"], "una venta o gasto también se etiqueta")
 _csvt = _ad.get("/api/export.csv").get_data(as_text=True)
-check('"bono, dca mensual"' in _csvt and _csvt.splitlines()[0].endswith(",etiquetas,destino,wallet"), "el CSV trae la columna etiquetas")
+check('"bono, dca mensual"' in _csvt and _csvt.splitlines()[0].endswith(",etiquetas,destino,wallet,referencia,wallet_ref,wallet_archivada,comision_de"), "el CSV trae la columna etiquetas")
 # ida y vuelta por el importador: se anula y se vuelve a importar
 _ad.delete(f"/api/compras/{_ide}")
 r = _ad.post("/api/import", data=_csvt, headers={"Content-Type": "text/csv"}).get_json()
@@ -2181,13 +2196,37 @@ sql("UPDATE sesiones SET ultima = ?, caduca = ? WHERE substr(hash, 1, 12) = ?", 
 check(c_comp.get("/api/yo").status_code == 401, "una hora sin usarse la cierra")
 c_comp, _ = _entrar("Lola", "lectora-nueva-123", _UA_PC, compartido=True); _hc = [x for x in c_comp.get("/api/sesiones").get_json() if x["actual"]][0]
 sql("UPDATE sesiones SET ultima = ?, caduca = ? WHERE substr(hash, 1, 12) = ?", (_ahora - 400, _ahora + 3200, _hc["id"]))
-c_comp.get("/api/yo")
+_pasiva = c_comp.get("/api/yo").get_json()
+check(_pasiva["compartida"] and _pasiva["caduca"] == _ahora + 3200 and 0 < _pasiva["restante"] <= 3200,
+      "la lectura automática sin cabecera informa del vencimiento original y no lo aplaza")
+_uso = c_comp.get("/api/yo", headers={"X-Libro-Actividad": "1"}).get_json()
 _nueva = [x for x in c_comp.get("/api/sesiones").get_json() if x["actual"]][0]
 check(_nueva["caduca"] - _ahora >= 3500 and _nueva["caduca"] <= _nueva["creada"] + auth.SESION_COMPARTIDA_TOPE, "usarla la renueva (cada 5 min) sin pasar del tope de 4 horas")
+check(_uso["caduca"] == _nueva["caduca"], "una interacción devuelve al cliente el plazo nuevo")
+from unittest.mock import patch as _reloj769
+for _minuto in range(1, 61):
+    with _reloj769("auth.time.time", return_value=_nueva["ultima"] + 60 * _minuto):
+        _lectura = c_comp.get("/api/compras", headers={"X-Libro-Actividad": "0"} if _minuto % 2 else {})
+        check(_lectura.status_code == (200 if _minuto < 60 else 401), "los refrescos cada minuto no mantienen abierta la cuenta")
 c_norm, r = _entrar("Lola", "lectora-nueva-123", _UA_PC, compartido="si")
 check(r.get_json()["compartido"] is False and "Max-Age=7776000" in r.headers["Set-Cookie"], "sin marcar la casilla (o con un valor raro) la sesión es la de siempre: 90 días")
 _hn = [x for x in c_norm.get("/api/sesiones").get_json() if x["actual"]][0]
 check(_hn["compartida"] is False and _hn["caduca"] - _hn["creada"] >= 80 * 86400, "la normal sigue en 90 días deslizantes")
+def _verificar_plazo_normal_769(cuenta):
+    origen = next(x["creada"] for x in cuenta.get("/api/sesiones").get_json() if x["actual"])
+    for dia, limite in ((89, 179), (178, 180), (179, 180)):
+        with _reloj769("auth.time.time", return_value=origen + dia * auth.DIA):
+            respuesta = cuenta.get("/api/yo")
+            plazo = next(x["caduca"] for x in cuenta.get("/api/sesiones").get_json() if x["actual"])
+            check(respuesta.status_code == 200 and plazo == origen + limite * auth.DIA, "plazo del servidor con tope absoluto a los 180 días")
+            if dia < 179:
+                cookie = respuesta.headers.get("Set-Cookie", "")
+                check(all(f in cookie for f in ("Secure", "HttpOnly", "SameSite=Lax", "Path=/", f"Max-Age={(limite-dia)*auth.DIA}")),
+                      "la cookie acompaña a su sesión incluso antes del tope")
+            check("Set-Cookie" not in cuenta.get("/api/yo").headers, "sin nueva prórroga no se toca la cookie")
+    with _reloj769("auth.time.time", return_value=origen + 180 * auth.DIA):
+        check(cuenta.get("/api/yo").status_code == 401, "el tope del servidor es firme")
+_verificar_plazo_normal_769(cliente())
 # Límite de escrituras por cuenta (151)
 _lim = server.LIMITE_ESCRITURAS
 try:
@@ -2522,7 +2561,7 @@ check(server.chequeo_contable(cxv) == [], "el chequeo contable no ve problemas c
 check({a["accion"] for a in adm.get("/api/auditoria").get_json()} >= {"wallet_creada", "wallet_archivada"}, "crear y archivar wallets quedan en el historial")
 # CSV: la columna wallet sale y entra; una wallet nueva en el archivo se crea; repetir no duplica
 _csvw = adm.get("/api/traslados.csv").get_data(as_text=True)
-check(_csvw.splitlines()[0].endswith(",wallet,wallet_destino,comision") and "Ledger frío" in _csvw, "el CSV de traslados lleva la wallet")
+check(_csvw.splitlines()[0].endswith(",wallet,wallet_destino,comision,referencia,wallet_ref,wallet_archivada,wallet_destino_ref,wallet_destino_archivada,comision_ref") and "Ledger frío" in _csvw, "el CSV de traslados lleva la wallet")
 _h2 = {"Content-Type": "text/csv"}
 _mas = "fecha,sats,sentido,txid,nota,wallet\n" + f"{today},700,a_wallet,,del archivo,Trezor\n{today},300,a_wallet,,otro,mi wallet\n{today},50,a_wallet,,,Ledger frío\n"
 r = adm.post("/api/traslados/import", data=_mas, headers=_h2)
@@ -3043,6 +3082,7 @@ _c10 = _codigo("Ana")
 check(_canjear(_t2, _c10["codigo"]).status_code == 200 and _t2.get("/api/yo").get_json()["usuario"] == "Ana", "la tele que ya tenía sesión pasa a la cuenta del código")
 _v2 = server.app.test_client(); _v2.set_cookie("__Host-sesion", _viejo_tok)
 check(_v2.get("/api/yo").status_code == 401, "y la cookie anterior ya no vale")
+_verificar_plazo_normal_769(_t2)
 # Tres teles con el mismo código a la vez: solo entra una
 import threading as _th2
 _c11 = _codigo("Ana")
@@ -3779,16 +3819,17 @@ try:
     check(mc.delete(f"/api/traslados/{_vuelta.get_json()['id']}").status_code == 204, "se anula el traslado de vuelta")
     check(mc.put(f"/api/compras/{_cb['id']}", json={**_put, "sats": 45_000}).status_code == 200 and _ub()[:2] == (76_000, 130_000),
           "subirle los sats a la compra a billetera sube la wallet")
-    # Compra a billetera, gasto y otra compra a billetera: el flujo normal, sin 400 ni chequeo contable roto
+    # Se puede confirmar el gasto desde Quantfury. La ubicación se recorta y el chequeo conserva la diferencia pendiente.
     _cmc = server.connect(); _cmc.execute("UPDATE traslados SET anulada_ts = 1"); _cmc.execute("UPDATE compras SET anulada_ts = 1"); _cmc.commit(); _cmc.close()
     check(_compra("2026-02-01", 100, destino="billetera").status_code == 201, "compra 100 a billetera")
     check(_compra("2026-02-02", 80, tipo="venta").status_code == 201, "gasto de 80 (las ventas siguen sin validar traslados, como hoy)")
     check(_compra("2026-02-03", 50, destino="billetera").status_code == 201, "otra compra a billetera no da 400 aunque la wallet quedara «por encima»")
     _ex, _w, _ch = _ub()
-    check(_ex == 0 and _ch == [], f"la ubicación se recorta al saldo y el chequeo contable no ve un problema: {(_ex, _w, _ch)}")
+    check(_ex == 0 and _w == 150 and len(_ch) == 1 and "80 sats" in _ch[0] and "2026-02-02" in _ch[0],
+          f"el chequeo avisa del desfase sin recortar los 80 sats ni perder el día de origen {(_ex, _w, _ch)}")
     # CSV: columna final destino; un CSV sin ella entra como exchange
     _csv = mc.get("/api/export.csv").get_data(as_text=True)
-    check(_csv.splitlines()[0].endswith(",destino,wallet") and any(l.endswith(",billetera,") for l in _csv.splitlines()), "el CSV lleva la columna destino")
+    check(_csv.splitlines()[0].endswith(",destino,wallet,referencia,wallet_ref,wallet_archivada,comision_de") and any(l.rsplit(",", 4)[0].endswith(",billetera,") for l in _csv.splitlines()), "el CSV lleva la columna destino")
     _cmc = server.connect(); _cmc.execute("UPDATE compras SET anulada_ts = 1"); _cmc.commit(); _cmc.close()
     r = mc.post("/api/import", data=_csv, content_type="text/csv")
     check(r.status_code == 200 and r.get_json()["nuevas"] == 3 and sorted(m["destino"] for m in mc.get("/api/compras").get_json()) == ["billetera", "billetera", "exchange"],
@@ -3894,6 +3935,11 @@ try:
         except sqlite3.IntegrityError:
             _v.rollback(); check(True, "")
     check(True, "los CHECK rechazan un sentido raro, origen = destino, destino fuera de entre_wallets y una comisión sin su gasto")
+    # La prueba reconstruyó toda la tabla de la 21. Tras comprobar la 22 por
+    # separado, reinstalar también las columnas de las versiones posteriores.
+    _v.execute("DELETE FROM esquema WHERE version IN (29,31)")
+    _v.commit()
+    check(server.migrar(_v) == [29, 31] and server.migrar(_v) == [], "tras la 22 cada traslado recupera sus columnas nuevas una vez")
     _v.close()
     _cx = server.connect(); auth.crear_usuario(_cx, "Daf3r", CLAVE_ADMIN, "admin", "prueba"); auth.crear_usuario(_cx, "Ana", "clave-de-ana-2026", "lector", "prueba"); _cx.close()
     ew = cliente()
@@ -3994,8 +4040,9 @@ try:
     # CSV: columnas al final, nombres de las dos wallets y la comisión
     _csv_t = ew.get("/api/traslados.csv").get_data(as_text=True)
     _lin = _csv_t.strip().splitlines()
-    check(_lin[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision", "la cabecera lleva wallet_destino y comision al final")
-    check("2026-01-10,200000,entre_wallets,,a la fría,Mi wallet,Ledger," in _lin and "2026-01-11,50000,entre_wallets,,,Ledger,Mi wallet,1500" in _lin,
+    check(_lin[0] == "fecha,sats,sentido,txid,nota,wallet,wallet_destino,comision,referencia,wallet_ref,wallet_archivada,wallet_destino_ref,wallet_destino_archivada,comision_ref", "la cabecera mantiene wallet_destino y comision antes de las referencias")
+    _columnas_anteriores = [linea.rsplit(",", 6)[0] for linea in _lin]
+    check("2026-01-10,200000,entre_wallets,,a la fría,Mi wallet,Ledger," in _columnas_anteriores and "2026-01-11,50000,entre_wallets,,,Ledger,Mi wallet,1500" in _columnas_anteriores,
           f"cada movimiento con su origen, su destino y su comisión {_lin}")
     _zip = zipfile.ZipFile(_io.BytesIO(ew.get("/api/todo.zip").data))
     check(_zip.read("traslados.csv").decode() == _csv_t and "wallet_destino" in _zip.read("LEEME.txt").decode(), "el ZIP lleva el mismo CSV y el LEEME lo explica")
@@ -4184,8 +4231,8 @@ try:
     _mov("2026-06-03", 5_000, destino="billetera", wallet_id=_led)
     _fin = _cw_ub()
     _csv_c = cw.get("/api/export.csv").get_data(as_text=True); _csv_t = cw.get("/api/traslados.csv").get_data(as_text=True)
-    check(any(l.endswith(",venta,regalo,,,billetera,Ledger") for l in _csv_c.splitlines()) and any(l.endswith(",billetera,") for l in _csv_c.splitlines())
-          and any(l.endswith(",exchange,") for l in _csv_c.splitlines()), f"(23) el CSV dice la wallet por su nombre (y en blanco «Mi wallet» y Quantfury) {_csv_c}")
+    check(any(l.rsplit(",", 4)[0].endswith(",venta,regalo,,,billetera,Ledger") for l in _csv_c.splitlines()) and any(l.rsplit(",", 4)[0].endswith(",billetera,") for l in _csv_c.splitlines())
+          and any(l.rsplit(",", 4)[0].endswith(",exchange,") for l in _csv_c.splitlines()), f"(23) el CSV dice la wallet por su nombre (y en blanco «Mi wallet» y Quantfury) {_csv_c}")
     check(zipfile.ZipFile(_io.BytesIO(cw.get("/api/todo.zip").data)).read("compras.csv").decode() == _csv_c, "(23) el ZIP lleva el mismo compras.csv")
     _d2 = os.path.join(tempfile.mkdtemp(), "vacia.db")
     server.DB_PATH = _d2
@@ -4331,5 +4378,8 @@ check(server.LISTOS == ("valle", "reino", "remiendo") and "data-obra" not in _an
 _r = _ana.post("/api/mapa", json={"mapa": "remiendo"})
 check(_r.status_code == 200 and _html_de(_ana, "/")[0] == "remiendo" and _html_de(_sin_sesion(), "/login")[0] == "valle", "(692) escogerlo cambia solo ese aparato")
 check(_ana.post("/api/mapa", json={"mapa": "valle"}).status_code == 200, "(692) y se vuelve")
+
+import integridad
+integridad.ejecutar(check)
 
 print("OK", ok, "comprobaciones")

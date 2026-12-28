@@ -905,12 +905,12 @@ html[data-ganancia="color"] .f-var .ico { color: inherit; }
 /* Ritmo variado: solo «Constancia» va en caja; el resto respira sobre el fondo. */
 .reportes { display: grid; gap: 30px; }
 .rep { min-width: 0; }
-.rep h3 { font: 600 1.375rem var(--serif); }
+.rep h3, .rep-const > h2 { font: 600 1.375rem var(--serif); }
 .rep-const { background: var(--s1); align-self: start; }
 /* 210 · El mirador ocupa el encabezado. La cifra permanece sobre el
    fondo de la tarjeta y la luz cambia con el mismo reloj que la montaña. */
 .rep-const { position:relative; isolation:isolate; overflow:clip; container-type:inline-size; }
-.rep-const > h3 { position:relative; z-index:1; width:fit-content; }
+.rep-const > h2 { position:relative; z-index:1; width:fit-content; }
 .const-cab { display:flex; position:relative; align-items:center; min-height:105px; }
 #const-postal {
   position:absolute; display:grid; place-items:center; z-index:1;
@@ -2603,7 +2603,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 @media (max-width: 379px) { :root { --tarjeta-relleno: 16px; } }
 /* @fin-apertura */
 :is(.tramo, .ubicacion, .capsulas, .esta-semana, .rep-curiosas, .rep-ganancia, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
-:is(.tramo > .tr-k, .ubicacion > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia h3, .red-cab h2) {
+:is(.tramo > .tr-k, .ubicacion > h2, .capsulas > .sec-cab > h2, .rep-const > h2, .rep-curiosas > h3, .rep-ganancia h3, .red-cab h2) {
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
 }
 
@@ -13347,7 +13347,7 @@ html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { bo
   #hoja .h-rapidas .ico { display:none; }
 }
 #hoja .hoja-bot {
-  background:linear-gradient(var(--s1),var(--fondo));
+  background:var(--s1) linear-gradient(var(--s1),var(--fondo));
   border-color:var(--vidrio-medio);
 }
 #hoja #guardar:not([data-falta="1"],:disabled) { background:var(--amanecer); color:#2d1909; box-shadow:var(--metal); }
@@ -13369,6 +13369,9 @@ html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { bo
 @keyframes h-alba { from { opacity:.4; transform:translateY(5px); } }
 @keyframes h-elegida { from { scale:.97; } }
 @media (forced-colors:active) {
+  /* El sistema puede quitar los degradados. Ningún texto de detrás debe asomar bajo Guardar. */
+  #hoja .hoja-bot { background: Canvas; border-color: CanvasText; }
+  #hoja #guardar:not([data-falta="1"],:disabled), #hoja #guardar[data-falta="1"] { background: ButtonFace; border: 2px solid ButtonText; }
   #hoja .h-cordal::after { visibility:hidden; }
   #hoja :is(.h-tipo [aria-pressed=true],.h-ficha[aria-checked=true]) { outline:2px solid Highlight; outline-offset:-4px; }
 }
@@ -14104,7 +14107,17 @@ html[data-espera3d]:not([data-tresd]) #montana * { animation: none !important; }
   html:is([data-tresd], [data-espera3d])[data-pestanas]:not([data-tv], [data-escena-fuera]) body::after { opacity: 0; }
 }
 @media (min-width: 1100px) and (min-height: 560px) { html:is([data-tresd], [data-espera3d])[data-pestanas]:not([data-tv]) .cuerpo { padding-top: 44px; } }
-@media (forced-colors: active) { html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; } }
+@media (forced-colors: active) {
+  /* El navegador quita los degradados. El texto que se desplaza por detrás no debe mezclarse con las barras. */
+  #minicab, #pestanas, #anotar { background-color: Canvas; }
+  #minicab { border-bottom-color: ButtonText; }
+  #pestanas, #anotar:not(:focus-visible) { outline: 1px solid ButtonText; outline-offset: -1px; }
+  #pestanas .pe-ico, #anotar .an-mas { color: ButtonText; }
+  #pestanas .pe-ico :is(.pi-r, .pi-sol) { fill: none; }
+  #pestanas .pe-ico .pi-cinta { fill: currentColor; }
+  #pestanas .pe-ico .pi-nieve { stroke: currentColor; }
+  html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; }
+}
 /* @fin-apertura */
 
 /* 441 · «Tu cuenta»: en el monitor, un panel a la izquierda y el valle a la vista (lo que se elige se ve al momento); en el teléfono, una
@@ -14374,6 +14387,11 @@ html[data-ganancia="color"] #dpr-cambio[data-tono="baja"] { color: var(--baja); 
 .dpr-dos > span { color: var(--txt2); font-weight: 650; }
 #d-precio .dpr-dos input { width: 100%; min-width: 0; min-height: 50px; margin: 0; padding: 0 14px; border: 1.5px solid var(--linea-campo, color-mix(in srgb, var(--txt) 52%, transparent)); border-radius: 14px; background: var(--s1); color: var(--txt); font: 650 1.125rem var(--sans); font-variant-numeric: tabular-nums; }
 #d-precio .dpr-dos input:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 1px; }
+#d-precio .dpr-dos input[aria-invalid="true"] { border-color: var(--baja); }
+#dpr-error { margin: 6px 0 0; color: var(--baja); font-size: .875rem; }
+#dpr-error:empty { display: none; }
+#t-mercado { scroll-margin-top: min(22vh, 9rem); }
+#t-mercado:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; border-radius: 4px; }
 .dpr-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 8px; }
 .dpr-rapidos { display: flex; gap: 4px; }
 .dpr-rapidos button { min-width: var(--toque); min-height: var(--toque); padding: 0 10px; border: 0; border-radius: 12px; background: var(--s2); color: var(--txt); font: 600 0.9375rem var(--sans); cursor: pointer; }
@@ -15516,12 +15534,14 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .fr-llega summary {
 .h-linea { display: none; }
 @media (min-width: 700px) and (hover: hover) and (pointer: fine) {
   .h-linea:not([hidden]) { display: grid; gap: 6px; }
-  .h-linea input { width: 100%; min-height: var(--toque); padding: 8px 12px; border: 1px solid var(--txt3); border-radius: 15px; background: var(--s1); color: var(--txt); font: 500 1rem var(--sans); }
-  .h-linea input::placeholder { color: var(--txt2); opacity: .75; }
-  .h-linea input:focus { outline: 2px solid var(--naranja); outline-offset: -1px; }
-  .h-linea label { font-size: 0.8125rem; font-weight: 600; color: var(--txt2); }
-  .h-linea .h-nota { min-height: 1.4em; margin: 0; }
 }
+/* Si la pantalla se estrecha al escribir, deja la frase a la vista para poder corregirla. */
+.h-linea:not([hidden]):has(input:not(:placeholder-shown)) { display: grid; gap: 6px; }
+.h-linea input { width: 100%; min-height: var(--toque); padding: 8px 12px; border: 1px solid var(--txt3); border-radius: 15px; background: var(--s1); color: var(--txt); font: 500 1rem var(--sans); }
+.h-linea input::placeholder { color: var(--txt2); opacity: .75; }
+.h-linea input:focus { outline: 2px solid var(--naranja); outline-offset: -1px; }
+.h-linea label { font-size: 0.8125rem; font-weight: 600; color: var(--txt2); }
+.h-linea .h-nota { min-height: 1.4em; margin: 0; }
 /* 481 · El baúl de lo anulado. */
 .l-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; margin-top: 8px; }
 .l-pie .ver-todas { margin: 0; }
@@ -16880,6 +16900,10 @@ html .dia-noticias #caida-txt::before { content: "Mercado. "; display: inline; w
 .dolar:not(:has(> :is(section, details):not([hidden]))), .prom[hidden], [data-cerrada], .puerta[hidden] { display: none !important; }
 #rep-anios, #aportes, #red { scroll-margin-top: 84px; }
 :is(#rep-anios, #aportes, #red):focus { outline: none; }
+:is(#t-anios, #t-aportes, #t-red):focus-visible,
+:is(#rep-anios, #aportes, #red):focus-visible :is(#t-anios, #t-aportes, #t-red) {
+  outline: 3px solid var(--naranja-txt); outline-offset: 3px; border-radius: 4px;
+}
 .g-panel { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* En el teléfono el gráfico va sin tarjeta: cada píxel de ancho es suyo. */
 @media (max-width: 479px) { .graf-r > .g-panel { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } }
@@ -17100,6 +17124,10 @@ html[data-cielo="noche"] .pu-red { background-color: #1d2f5c; background-image: 
 button.dh-pico { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .dh-pico:focus-visible { outline: 3px solid var(--cs-tinta); outline-offset: -4px; border-radius: 14px; }
 .dh-pico small { width: auto; }
+/* Si el título va en dos líneas, reservarle cielo propio, también al recorrer los años con Tab. */
+@container historia (max-width: 25rem) {
+  .dh-cordillera { padding-top: 2.8rem; height: calc(max(268px, 16.75rem) + 2.8rem); }
+}
 /* Con más años de los que caben a 48 px, la sierra se desliza de lado y el año elegido queda a la vista (historia.js). */
 @container historia (max-width: 20rem) { .dh-cordillera:has(> :nth-child(6)) { overflow: auto hidden; scrollbar-width: none; > .dh-pico { flex: 1 0 var(--toque); } } }
 @container historia (max-width: 24rem) { .dh-cordillera:has(> :nth-child(7)) { overflow: auto hidden; scrollbar-width: none; > .dh-pico { flex: 1 0 var(--toque); } } }

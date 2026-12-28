@@ -111,6 +111,9 @@ try {
       await p.addInitScript((h) => { try { localStorage.setItem('libro.hora', String(h)); localStorage.setItem('libro.pestanas', 'todo'); } catch { /* sin almacenamiento */ } }, hora);
       if (init) await p.addInitScript(init);
       if (cuenta) await entrar(p, srv.url, cuenta);
+      // En un dispositivo nuevo con permiso pendiente siempre se ofrece. Si tarda la carga, puede abrirse
+      // después de cerrarOferta, tapar el control siguiente y hacer que axe examine solo el diálogo.
+      if (cuenta === ADMIN && init === conPush) await p.waitForSelector('#d-avisos[open]');
       return { ctx, p };
     };
     if (toca()) { // entrada

@@ -1,7 +1,7 @@
 import { archivo } from './arte-archivo.js';
 import { $, S, api } from './estado.js';
 import { avisar } from './avisar.js';
-import { entero, walletNetoDe } from './lib.js';
+import { entero, trasladosEfectivos, walletNetoDe } from './lib.js';
 import { pintar } from './pintar.js';
 
 // «Tus wallets» (idea 156, solo admin, dentro de «Tus datos»): las wallets además de la principal, con lo que tiene cada una y un botón para
@@ -10,10 +10,13 @@ import { pintar } from './pintar.js';
 let editando = null; // el id de la wallet cuyo nombre se está editando
 export function pintarWallets() {
   const activas = S.wallets.filter((w) => !w.archivada);
+  // Igual que en Movimientos, también cuentan las compras y ventas directas en cada wallet.
+  const efectivos = S.cargado && !S.errorCarga && S.lecturaIntegra ? trasladosEfectivos(S.traslados, S.compras) : null;
   const ul = $('dd-wallets-lista');
   ul.replaceChildren(...activas.map((w) => {
     const li = document.createElement('li');
     li.className = 'sis-fila ses-fila wal-fila';
+    li.dataset.wallet = String(w.id);
     if (editando === w.id) {
       li.classList.add('wal-edita');
       const campo = Object.assign(document.createElement('input'), { type: 'text', value: w.nombre, maxLength: 24, autocomplete: 'off', className: 'wal-nombre' });
@@ -41,17 +44,18 @@ export function pintarWallets() {
       queueMicrotask(() => { campo.focus(); campo.select(); });
       return li;
     }
-    const sats = Math.max(0, walletNetoDe(S.traslados, w.id));
+    const sats = efectivos ? Math.max(0, walletNetoDe(efectivos, w.id)) : null;
     const cuerpo = document.createElement('span');
     const nombre = document.createElement('b');
     nombre.textContent = w.nombre; // siempre como texto
     const det = document.createElement('small');
-    det.textContent = sats ? `Tiene ${entero(sats)} sats. Para archivarla, anota un traslado al exchange o a otra wallet.` : 'Vacía: se puede archivar.';
+    det.textContent = sats === null ? 'Falta comprobar el saldo. Vuelve a Tus datos cuando se actualice el libro.'
+      : sats ? `Tiene ${entero(sats)} sats. Para archivarla, anota un traslado al exchange o a otra wallet.` : 'Vacía: se puede archivar.';
     cuerpo.append(nombre, document.createElement('br'), det);
     const ren = Object.assign(document.createElement('button'), { type: 'button', className: 'ses-cerrar', textContent: 'Renombrar' });
     ren.setAttribute('aria-label', `Cambiar el nombre de la wallet ${w.nombre}`);
     ren.addEventListener('click', () => { editando = w.id; pintarWallets(); });
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ses-cerrar', textContent: 'Archivar', disabled: sats > 0 });
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ses-cerrar', textContent: 'Archivar', disabled: sats !== 0 });
     b.setAttribute('aria-label', `Archivar la wallet ${w.nombre}`);
     b.addEventListener('click', async () => {
       b.disabled = true;
@@ -61,7 +65,9 @@ export function pintarWallets() {
         avisar('Wallet archivada. Sus traslados quedan en la lista.', null, true);
         pintar();
       } catch (err) { avisar(`No se pudo archivar. ${err.message}`); }
+      const seguir = !document.activeElement || document.activeElement === document.body || li.contains(document.activeElement);
       pintarWallets();
+      if (seguir) ul.querySelector(`[data-archivada="${w.id}"] button, [data-wallet="${w.id}"] button:last-child`)?.focus();
     });
     const acciones = Object.assign(document.createElement('span'), { className: 'wal-acciones' });
     acciones.append(ren, b);
@@ -71,6 +77,35 @@ export function pintarWallets() {
   if (!activas.length) {
     ul.append(Object.assign(document.createElement('li'), { className: 'vacio', textContent: S.wallets.length ? 'Todas tus wallets extra están archivadas.' : 'Todavía no tienes otras wallets.' }));
     ul.firstElementChild.insertAdjacentHTML('afterbegin', archivo('wallet'));
+  }
+  // Una anulación antigua pudo devolver saldo a una wallet que ya estaba
+  // archivada. Se recupera por su id, sin alterar ningún movimiento.
+  for (const w of S.wallets.filter(w => w.archivada)) {
+    const li = document.createElement('li');
+    li.className = 'sis-fila ses-fila wal-fila';
+    li.dataset.archivada = String(w.id);
+    const texto = document.createElement('span');
+    texto.append(Object.assign(document.createElement('b'), { textContent:w.nombre }), document.createElement('br'),
+      Object.assign(document.createElement('small'), { textContent:'Archivada' }));
+    const b = Object.assign(document.createElement('button'), { type:'button', className:'ses-cerrar', textContent:'Reactivar' });
+    b.setAttribute('aria-label', `Reactivar la wallet ${w.nombre}`);
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        const actual = await api(`/api/wallets/${w.id}`, { metodo:'PATCH', cuerpo:{ archivada:false } });
+        S.wallets = S.wallets.map(x => x.id === w.id ? actual : x);
+        pintar();
+        pintarWallets();
+        ul.querySelector(`[data-wallet="${w.id}"] button`)?.focus({ preventScroll:true });
+        avisar('Wallet reactivada. Ya está disponible al anotar.', null, true);
+      } catch (err) {
+        b.disabled = false;
+        b.focus({ preventScroll:true });
+        avisar(err.message, null, true);
+      }
+    });
+    li.append(texto,b);
+    ul.append(li);
   }
 }
 
