@@ -3890,12 +3890,15 @@ try {
       }
       // Lo que ha andado el precio desde que se abrió: con cinco minutos de lecturas ya tiene su turno.
       const andado = await t.p.evaluate(async () => {
-        const de = (n) => import(`${n}?${document.querySelector('link[href^="/estado.js"]').getAttribute('href').split('?')[1]}`), [{ S }, { pintaLetrero }] = await Promise.all([de('/estado.js'), de('/tv-letrero.js')]), D = Date.now, dice = new Set();
+        const de = (n) => import(`${n}?${document.querySelector('link[href^="/estado.js"]').getAttribute('href').split('?')[1]}`), [{ S }, { pintaLetrero }, { medianocheSV }] = await Promise.all([de('/estado.js'), de('/tv-letrero.js'), de('/lib.js')]), real = Date.now, dice = new Set();
+        // A medianoche la tele empieza la cuenta de nuevo: si los seis minutos la cruzan, las dos lecturas van ya del otro lado.
+        const cruza = medianocheSV(real() + 6 * 60_000) !== medianocheSV(real()) ? 7 * 60_000 : 0, D = () => real() + cruza;
+        Date.now = D;
         S.precio = 77000; S.precioTs = 1; pintaLetrero();
         Date.now = () => D() + 6 * 60_000;
         S.precio = 77450; S.precioTs = 2;
         for (let i = 0; i < 45; i++) { pintaLetrero(D() + i * 20_000 + 60_000); dice.add(document.querySelector('#tv-turno > :last-child').textContent); }
-        Date.now = D;
+        Date.now = real;
         return [...dice].find((x) => /^En \d+ (min|h) /.test(x));
       });
       ok(/^En \d+ min \$[\d,]+ a \$[\d,]+$/.test(andado), `15B tele: y entre cuánto y cuánto ha andado el precio («${andado}»)`);
