@@ -570,6 +570,7 @@ function ultimaCompra() {
 }
 function aplicarAtajo(valor) {
   if (!valor) return;
+  limpiarLinea();
   if (valor.sats) H.sats = String(valor.sats);
   else if (H.estimado) H.sats = '';
   Object.assign(H, { usd: montoCampo(valor.usd), precio: '', manda: valor.sats ? 'atajo' : 'usd', estimado: !!valor.sats });
@@ -593,8 +594,12 @@ $('h-habitual').addEventListener('click', () => aplicarAtajo(compraDeSiempre()))
 /** @type {typeof import('./una-linea.js')|null} */
 let lector = null;
 const linea = /** @type {HTMLInputElement} */ ($('h-linea'));
+// Si la frase aportó la nota, al retirarla vuelve la que se había escrito a mano en esta ficha.
+let notaAntesDeLinea = null;
 function limpiarLinea() {
   linea.value = '';
+  notaAntesDeLinea = null;
+  linea.removeAttribute('aria-invalid');
   $('h-linea-dice').textContent = '';
 }
 async function traerLector() {
@@ -602,28 +607,46 @@ async function traerLector() {
   const url = new URL('./una-linea.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
   lector = await import(url.href).catch(() => null);
-  if (linea.value) leerRenglon();
+  if (linea.value && !hoja.hidden) leerRenglon();
 }
 function leerRenglon() {
-  const hoy = hoyISO(), v = lector?.leerLinea(linea.value, hoy, walletsActivas()), dice = (t) => { $('h-linea-dice').textContent = t; };
-  if (!v || H.guardando) return dice('');
-  // A medias («25 ay») se dice qué falta y la hoja se queda como estaba.
-  if (v.no.length) return dice(`No entiendo «${v.no[0]}».`);
-  if (!v.usd && !v.sats) return dice('Escribe cuánto: 25, o 30,000 sats.');
+  if (H.guardando) return;
+  const hoy = hoyISO(), v = lector?.leerLinea(linea.value, hoy, walletsActivas(), H.tipo);
+  const dice = (t) => { $('h-linea-dice').textContent = t; };
+  const revisar = (t) => {
+    if (t) linea.setAttribute('aria-invalid', 'true');
+    else linea.removeAttribute('aria-invalid');
+    dice(t);
+    pintarHoja();
+  };
+  if (!v?.nota && notaAntesDeLinea !== null) {
+    $('h-nota').value = H.nota = notaAntesDeLinea;
+    notaAntesDeLinea = null;
+  }
+  if (!v) return revisar(linea.value.trim() ? 'Aún no se pudo leer la frase. También puedes rellenar la ficha.' : '');
+  // A medias («25 ay») la ficha conserva las cifras pero ni Intro ni Guardar pueden enviar la operación anterior.
+  if (v.no.length) return revisar(`No entiendo «${v.no[0]}».`);
+  if (!v.usd && !v.sats) return revisar('Escribe cuánto: 25, o 30,000 sats.');
+  if ((v.tipo || H.tipo) === 'traslado' && v.precio) return revisar('En un traslado escribe solo los sats y, si la hubo, la comisión.');
+  if (v.usd && v.sats && v.precio && precioCampo(precioDeMonto(v.usd, v.sats)) !== precioCampo(v.precio)) {
+    return revisar('Los dólares, los sats y el precio no coinciden. Escribe solo dos de los tres.');
+  }
   if (v.tipo && v.tipo !== H.tipo) {
+    if (borradores.get(v.tipo)?.sinConfirmar) return revisar('Esa ficha tiene un envío pendiente. Ábrela para comprobarlo.');
     const t = linea.value;
     prepararFicha(null, v.tipo, true);
     linea.value = t;
   }
+  linea.removeAttribute('aria-invalid');
   fijarFecha(v.fecha || hoy);
-  const traslado = H.tipo === 'traslado', w = v.lugar === 'wallet' ? walletDeSiempre() : v.lugar; // '' es «Mi wallet»
+  const traslado = H.tipo === 'traslado', w = v.lugar === 'wallet' ? '' : v.lugar; // «Mi wallet» no es la última por nombre
   if (traslado) {
     H.sentido = v.alExchange ? 'a_exchange' : 'a_wallet';
     if (v.lugar) H.wallet = w;
     H.comision = v.comision ? String(v.comision) : '';
     $('h-comision').value = $('h-com-e-in').value = satsEnCampo(H.comision);
     if (H.comision) conDetalles(true);
-  } else if (v.lugar) H.lugar = v.lugar === 'wallet' && H.lugar !== 'q' ? H.lugar : w;
+  } else if (v.lugar) H.lugar = w;
   const porDia = v.usd && !v.sats && !v.precio ? paraLaFecha(v.usd) : null;
   H.sats = String(v.sats || (v.precio ? Math.round((v.usd / v.precio) * 1e8) : porDia?.sats) || '');
   H.usd = v.usd ? montoCampo(v.usd) : '';
@@ -631,7 +654,10 @@ function leerRenglon() {
   H.manda = porDia?.sats ? 'atajo' : v.usd ? 'usd' : v.precio ? 'precio' : '';
   H.estimado = !v.sats && !!H.sats; // los sats que salen de una cuenta se confirman antes de guardar
   $('h-sats').value = satsEnCampo(H.sats);
-  if (v.nota) $('h-nota').value = H.nota = v.nota.slice(0, 120);
+  if (v.nota) {
+    notaAntesDeLinea ??= H.nota;
+    $('h-nota').value = H.nota = v.nota.slice(0, 120);
+  }
   if (H.tipo === 'compra' && v.extra !== H.extra) {
     $('h-extra').checked = H.extra = v.extra;
     if (v.extra) conDetalles(true);
@@ -643,14 +669,14 @@ function leerRenglon() {
   const enWallet = (x) => nombreWallet(S.wallets, Number(x) || 0), dia = fechaEscrita(v.fecha || hoy, hoy);
   dice(traslado
     ? `Traslado de ${cuanto} · ${v.alExchange ? `de ${enWallet(H.wallet)} a Quantfury` : `de Quantfury a ${enWallet(H.wallet)}`} · ${dia}${v.comision ? ` · comisión de ${satsConUnidad(v.comision)}` : ''}`
-    : `${H.tipo === 'venta' ? 'Venta' : v.extra ? 'Compra extra' : 'Compra'} de ${cuanto} · ${H.tipo === 'venta' ? 'sale de' : 'en'} ${H.lugar === 'q' ? 'Quantfury' : enWallet(H.lugar)} · ${dia}${v.precio ? ` · BTC a $${precioCampo(v.precio)}` : ''}`);
+    : `${H.tipo === 'venta' ? 'Venta' : v.extra ? 'Compra extra' : 'Compra'} de ${cuanto} · ${H.tipo === 'venta' ? 'sale de' : 'en'} ${H.lugar === 'q' ? 'Quantfury' : enWallet(H.lugar)} · ${dia}${v.precio && H.precio ? ` · BTC a $${H.precio}` : ''}`);
 }
 linea.addEventListener('focus', traerLector);
 linea.addEventListener('input', leerRenglon);
 // Si corriges la hoja a mano, el renglón ya no dice lo que hay: se vacía.
 const A_MANO = new Set(['h-sats', 'h-usd', 'h-precio', 'h-fecha', 'h-extra', 'h-comision', 'h-com-e-in']);
-hoja.addEventListener('input', (e) => { if (linea.value && A_MANO.has(/** @type {HTMLElement} */ (e.target).id)) limpiarLinea(); });
-for (const id of ['h-dia', 'h-sentido']) $(id).addEventListener('click', limpiarLinea);
+hoja.addEventListener('input', (e) => { if (linea.value && A_MANO.has(/** @type {HTMLElement} */ (e.target).id)) limpiarLinea(); }, true);
+for (const id of ['h-dia', 'h-sentido']) $(id).addEventListener('click', limpiarLinea, true);
 /** (69 · 38) La wallet del último traslado, si sigue activa: es la que se propone en el siguiente (se puede cambiar). */
 function walletDeSiempre() {
   let u = null;
@@ -1334,7 +1360,7 @@ function txidValido() {
 // Cada error se asocia a su campo. El aviso del servidor y la confirmación
 // de un envío pendiente tienen su propio canal, incluso al repintar precios.
 function validarEntradas() {
-  let falta = '';
+  let falta = linea.hasAttribute('aria-invalid') ? 'la frase' : '';
   function campo(id, nombre, mensaje) {
     const entrada = $(id), aviso = $(id + '-error');
     if (mensaje) {
@@ -1402,7 +1428,7 @@ $('h-tipo').addEventListener('click', (e) => {
   prepararFicha(null, b.dataset.tipo, true);
   b.focus({ preventScroll: true });
 });
-$('h-nota').addEventListener('input', (e) => { H.nota = e.target.value; });
+$('h-nota').addEventListener('input', (e) => { notaAntesDeLinea = null; H.nota = e.target.value; });
 $('h-etq').addEventListener('input', (e) => { H.etq = e.target.value; });
 // Marcar o desmarcar «extra» reinicia el aviso: lo que se confirmó ya no es lo mismo.
 $('h-extra').addEventListener('change', (e) => { H.extra = e.target.checked; limpiarError(); pintarHoja(); });
