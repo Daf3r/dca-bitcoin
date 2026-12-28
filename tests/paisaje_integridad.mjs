@@ -22,6 +22,9 @@ async function cargar(mapa) {
       export { detalles } from './detalle.js';
       export { NIVELES } from './ajuste.js';
       export { temporada } from './temporada.js';
+      export { luces } from './luces.js';
+      export { LAMPARAS, U } from './materiales.js';
+      export { ARBOL, NACE } from './navidad.js';
       export { solar } from './obra.js';
       export { huerto } from './huerto.js';
       export { pueblo } from './pueblo.js';
@@ -259,15 +262,50 @@ function cultivo(v, mapa, dia) {
   ]) revisar(md, h, 'rastrojo', '', circo);
 }
 
+function corriente({ LAMPARAS, U, luces, ARBOL, NACE }, dia) {
+  const normal = [[-44.2, 3.3, 96.6, 9], [-36.9, 4.5, 70, 14]];
+  const navidad = [[NACE[0] + 0.1, 2.2, NACE[1] + 1.2, 6], [ARBOL[0] - 0.6, 4.6, ARBOL[2] + 4, 12]];
+  const fijas = sitios => sitios.forEach((v, i) => LAMPARAS[6 + i].set(...v));
+  const revisa = sitios => {
+    assert.deepEqual(LAMPARAS.slice(6, 8).map(l => l.toArray()), sitios);
+    assert.deepEqual([...U.uFarol.value], [1, 1, 1, 1, 1, 1]);
+  };
+  U.uFaroles.value = 1;
+  for (const [f, hora] of [['2026-09-07', 22], ['2027-02-08', 21.5], ['2027-09-26', 21.5]]) {
+    const antes = dia.otroDia(f, hora - 1 / 60).invierno().luces, despues = dia.otroDia(f, hora).invierno().luces;
+    assert.ok(antes.apagon && !despues.apagon);
+    for (const modo of ['abrir', 'deUna', 'gradual', 'interrumpir']) {
+      fijas(normal);
+      const faroles = luces({ todos: [] });
+      const mueve = (pide, deUna) => faroles.mueve(1 / 60, 300, pide, { deUna });
+      if (modo !== 'abrir') {
+        mueve(antes, true);
+        assert.equal(LAMPARAS[6].w, 0.01);
+        assert.equal(LAMPARAS[7].w, 0.01);
+      }
+      if (modo === 'interrumpir') mueve(despues, false);
+      if (modo === 'gradual') for (let i = 0; i < 600; i++) mueve(despues, false);
+      else mueve(despues, true);
+      revisa(normal);
+      mueve(antes, true);
+      fijas(navidad);
+      faroles.fijas();
+      mueve(despues, true);
+      revisa(navidad);
+    }
+  }
+}
+
 for (const mapa of ['valle', 'reino', 'remiendo']) {
   const v = await cargar(mapa);
   const dia = await calendario(mapa);
   cultivo(v, mapa, dia);
+  corriente(v, dia);
   const arbol = v.vegetacion(3).children[12];
   await acercar(v, arbol, 3798);
   if (mapa === 'valle') await acercar(v, v.pueblo().children[1], 4044);
   await compartidas(v, arbol);
   tardias(v, arbol);
   await ciclos(v);
-  console.log(mapa, '· Acercamiento con hilo y sin él, versiones compartidas, siembra, huerto y biblioteca.');
+  console.log(mapa, '· Acercamiento con hilo y sin él, versiones compartidas, siembra, huerto, biblioteca, carteles y vuelta de la corriente.');
 }

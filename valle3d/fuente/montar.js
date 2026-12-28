@@ -536,6 +536,7 @@ export async function montar(lienzo, op) {
       osos.festeja(Boolean(dia.navidad && dia.cohetes));
       LAMPARAS[7].set(...(dia.navidad ? [ARBOL[0] - 0.6, 4.6, ARBOL[2] + 4, 12] : LAMPARA7));
       LAMPARAS[6].set(...(dia.navidad ? [NACE[0] + 0.1, 2.2, NACE[1] + 1.2, 6] : LAMPARA6));
+      faroles.fijas();
     }
     // La fiesta de una meta trae sus cohetes: se preparan la primera vez.
     if (dia.meta && !cielos) {
