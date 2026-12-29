@@ -16121,6 +16121,9 @@ html[data-tv][data-tresd] .escena > .saldo::before {
 html[data-tv][data-tresd][data-tv-pasea] .escena > .saldo::before { opacity: 1; }
 html[data-tv][data-tresd][data-tv-pasea] .escena > .saldo, html[data-tv][data-tresd][data-tv-pasea] .escena > .saldo * { color: var(--tv-papel); text-shadow: none; }
 body:not(.pag-ambiente) > .escena > .rv-cartel { display: none; }
+/* (808) El velo que sostiene la tinta del saldo se va con él: si no, en un recuerdo queda una bruma sobre lo que se lee. En una compra y en una meta se queda, que ahí sale la cifra. */
+html[data-tv][data-tresd]:not([data-efectos="ninguno"]) .escena::before { transition: opacity .9s ease; }
+html[data-tv][data-tresd][data-tv-vuela]:not([data-tv-vuela="compra"], [data-tv-vuela="meta"]) .escena::before { opacity: 0; }
 /* (807) El paseo no se explica: aquí va solo el nombre de una fiesta, unos segundos, abajo y a filo con la placa. Por encima de los botones, que salen al mover el ratón. */
 html[data-tv][data-tresd] .escena > .rv-cartel { display: block; z-index: 3; top: 31%; left: max(5.4vw, env(safe-area-inset-left)); width: max-content; max-width: calc(100vw - 48px); }
 html[data-tv][data-tresd] .escena > .rv-cartel > div { padding: .62em 1.15em .68em; transition: opacity .8s ease; }

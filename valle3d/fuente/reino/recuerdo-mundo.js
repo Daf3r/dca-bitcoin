@@ -2,10 +2,11 @@
 // en su atril de piedra, que pasa sus últimas hojas y escribe con tinta la fecha y lo que pasó. Qué es cada cosa, en ../recuerdo-mundo.js.
 import * as T from 'three';
 import { LETRAS } from './aire-viva.js';
-import { brasa } from './brasa.js';
+import { brasa, deLejos } from './brasa.js';
 import { brillo, halos } from './camino.js';
 import { mate } from './materiales.js';
 import { plantado } from './plantado.js';
+import { emblema, golpe } from './sello.js';
 import { enLargo, largos } from './terreno.js';
 import { Modelo, paso, semilla, tope } from './util.js';
 
@@ -21,7 +22,7 @@ function enDos(x) {
   return cortes.sort((a, b) => max(...a.map((q) => q.length)) - max(...b.map((q) => q.length)))[0] ?? [x];
 }
 /** Las dos hojas abiertas: a la izquierda la fecha, a la derecha lo que pasó. `papel`, sin las letras; `tinta`, solo ellas. */
-function lienzos(/** @type {string} */ titulo, /** @type {string} */ fecha) {
+function lienzos(/** @type {string} */ titulo, /** @type {string} */ fecha, meta = false) {
   const an = 2048, al = 1120, hace = () => { const c = Object.assign(document.createElement('canvas'), { width: an, height: al }); return [c, c.getContext('2d')]; }, [papel, p] = /** @type {any} */ (hace()), [tinta, k] = /** @type {any} */ (hace()), az = semilla(1008), letra = (/** @type {number} */ w, /** @type {number} */ n) => `${w} ${n}px ${LETRAS.fuente}, "${LETRAS.fuente} reserva", serif`;
   p.fillStyle = '#f6e9c9';
   p.fillRect(0, 0, an, al);
@@ -46,12 +47,12 @@ function lienzos(/** @type {string} */ titulo, /** @type {string} */ fecha) {
   p.lineCap = 'round';
   p.strokeStyle = '#8a5fb0';
   p.lineWidth = 6;
-  for (const x of [500, 1550]) for (const d of [-1, 1]) { p.beginPath(); p.moveTo(x + d * 22, 925); p.bezierCurveTo(x + d * 130, 860, x + d * 190, 985, x + d * 280, 915); p.stroke(); p.beginPath(); p.arc(x, 922, 11, 0, 7); p.stroke(); }
+  for (const x of meta ? [500] : [500, 1550]) for (const d of [-1, 1]) { p.beginPath(); p.moveTo(x + d * 22, 925); p.bezierCurveTo(x + d * 130, 860, x + d * 190, 985, x + d * 280, 915); p.stroke(); p.beginPath(); p.arc(x, 922, 11, 0, 7); p.stroke(); }
   k.textAlign = 'center';
   for (const [x, texto, w, n0, tono] of /** @type {[number, string, number, number, string][]} */ ([[500, fecha, 640, 176, '#4a2f12'], [1550, titulo, 760, 250, '#3a1560']])) {
     const l = enDos(texto);
     k.font = letra(w, 100);
-    const n = min(n0, (100 * 790) / max(...l.map((q) => k.measureText(q).width))), y0 = 620 - ((l.length - 1) * n * 1.08) / 2 + n * 0.32;
+    const n = min(n0, (100 * 790) / max(...l.map((q) => k.measureText(q).width))), y0 = (meta && x > 1024 ? 570 : 620) - ((l.length - 1) * n * 1.08) / 2 + n * 0.32;
     k.font = letra(w, n);
     k.fillStyle = tono;
     l.forEach((q, i) => k.fillText(q, x, y0 + i * n * 1.08));
@@ -60,8 +61,8 @@ function lienzos(/** @type {string} */ titulo, /** @type {string} */ fecha) {
 }
 
 /** El libro en su atril. @param {string} titulo @param {string} fecha @param {any} v @param {any} de lo que presta tele-viva.js */
-export function rotulo(titulo, fecha, v, { letras }) {
-  const { papel, tinta } = lienzos(titulo, fecha), mapa = new T.CanvasTexture(papel), L = letras(titulo, fecha, v.altoPunto, { lienzo: tinta, toca: true, tinta: -1, hondo: (/** @type {number} */ x) => curva(abs(x)) / W + 0.012 });
+export function rotulo(titulo, fecha, v, { letras, clase = 'primera' }) {
+  const meta = clase !== 'primera', { papel, tinta } = lienzos(titulo, fecha, meta), mapa = new T.CanvasTexture(papel), L = letras(titulo, fecha, v.altoPunto, { lienzo: tinta, toca: true, tinta: -1, hondo: (/** @type {number} */ x) => curva(abs(x)) / W + 0.012 });
   mapa.colorSpace = T.SRGBColorSpace;
   mapa.anisotropy = 8;
   const claro = { brillo: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb*vec3(1.02, .96, .84), .55);' }, piedra = mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*vec3(.55, .42, .75)*(.10 + uFaroles*.25);' }), hojas = mate({ map: mapa, vertexColors: false }, claro), suelta = mate({ map: mapa, vertexColors: false, side: T.DoubleSide }, claro), luz = brillo({ vertexColors: true, fuerza: 1.3 });
@@ -121,6 +122,15 @@ export function rotulo(titulo, fecha, v, { letras }) {
     cuerpo.add(new T.Mesh(/** @type {any} */ (m.geometria()), piedra), new T.Mesh(/** @type {any} */ (q.geometria()), luz), h1, halos([[-7.6, y0 + 2.4, 2.6, 2.3], [7.6, y0 + 2.4, 2.6, 2.3]], '#ffb95e', 0.9), halos([[-4.6, -baja + 1.6, 1.9, 2.6], [4.6, -baja + 1.6, 1.9, 2.6]], '#a07bff', 0.6));
     return cuerpo;
   }
+  // Si fue una meta, la página se sella: cae el lacre, morado de tan rojo, y deja su figura.
+  const lacre = new T.Group(), cae = golpe(0.55), LX = W * 0.513, LY = -H * 0.735, LZ = curva(0.513) + 0.08;
+  if (meta) {
+    const m = new Modelo(), f = new T.Shape();
+    for (let i = 0; i <= 40; i++) { const a = (i * PI) / 20, r = 1.28 + 0.07 * sin(a * 5 + 1) + 0.05 * sin(a * 9); f.lineTo(cos(a) * r, sin(a) * r); }
+    m.placa(f, 0.16, '#a3163a', { bisel: 0.09 }).cil(1.02, 1.02, 0.12, '#7d0f2d', { z: 0.27, rx: PI / 2, n: 30 }).cil(0.92, 0.92, 0.14, '#b81f45', { z: 0.27, rx: PI / 2, n: 30 });
+    emblema(m, clase, { x: clase === 'campamento' ? -0.05 : 0, y: -0.02, z: 0.30, s: 0.84, tono: '#ffd36b', claro: '#fff0c4' });
+    lacre.add(new T.Mesh(/** @type {any} */ (m.geometria()), piedra));
+  }
   const G = plantado({
     medio: 0.28, alto: 0.60, P: 5, arma, listo: (sale) => L.desde(sale),
     asoma(va, fuera, t) {
@@ -129,17 +139,22 @@ export function rotulo(titulo, fecha, v, { letras }) {
       pasa.visible = (i < 4 && va > 0.001 && !fuera) || (fuera > 0 && fuera < 0.45);
       if (pasa.visible) dobla(va1);
       L.pon(1 - (1 - tope((va - 0.40) / 0.6)) ** 1.5, tope(fuera / 0.3), t);
+      const s = cae(va, fuera, t), b = 1 - s;
+      lacre.visible = s > 0;
+      lacre.position.set(LX, LY, LZ + 5 * b * b);
+      lacre.scale.setScalar(max(0.001, tope(s * 4) * (1 + 0.8 * b * b) * (1 + 0.10 * sin(PI * tope((s - 0.7) / 0.3)))));
+      lacre.rotation.z = -0.12 + 0.5 * b * b;
     },
   }), hoja = new T.Group();
   hoja.rotation.x = -0.09;
-  hoja.add(L, pasa);
+  hoja.add(L, pasa, lacre);
   G.add(hoja);
-  return Object.assign(G, { destruye() { G.quita(); L.destruye(); g.dispose(); mapa.dispose(); for (const o of [piedra, hojas, suelta, luz]) o.dispose(); G.removeFromParent(); } });
+  return Object.assign(G, { destruye() { G.quita(); L.destruye(); g.dispose(); lacre.traverse((/** @type {any} */ o) => o.geometry?.dispose()); mapa.dispose(); for (const o of [piedra, hojas, suelta, luz]) o.dispose(); G.removeFromParent(); } });
 }
 
 /** Lo que sube por el camino: huellas de osito hechas de luz, que se encienden de una en una, con la estrella que las va dejando adelante. */
 export function sube(/** @type {any} */ v) {
-  const G = new T.Group(), L = largos.at(-1), CADA = 1.75, N = floor(L / CADA), estrella = brasa(v), u = { uHasta: { value: 0 }, uQueda: { value: 0 }, uT: { value: 0 } }, g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1, 1), M = new Float32Array(N * 16), dato = new Float32Array(N * 2), m4 = new T.Matrix4(), f = new T.Vector3(), r = new T.Vector3(), n = new T.Vector3(), arriba = new T.Vector3(0, 1, 0);
+  const G = new T.Group(), L = largos.at(-1), CADA = 1.75, N = floor(L / CADA), estrella = brasa(v), u = { uHasta: { value: 0 }, uQueda: { value: 0 }, uT: { value: 0 }, uGordo: { value: 1 } }, g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1, 1), M = new Float32Array(N * 16), dato = new Float32Array(N * 2), m4 = new T.Matrix4(), f = new T.Vector3(), r = new T.Vector3(), n = new T.Vector3(), arriba = new T.Vector3(0, 1, 0);
   g.index = q.index;
   g.setAttribute('position', q.attributes.position);
   for (let i = 0; i < N; i++) {
@@ -158,9 +173,9 @@ export function sube(/** @type {any} */ v) {
   for (let i = 0; i < 4; i++) g.setAttribute(`m${i}`, new T.InterleavedBufferAttribute(ib, 4, i * 4));
   const huellas = new T.Mesh(g, new T.ShaderMaterial({
     transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: u,
-    vertexShader: `attribute vec4 m0, m1, m2, m3; attribute vec2 dato; uniform float uHasta, uQueda, uT; varying vec2 vP; varying float vA, vN;
+    vertexShader: `attribute vec4 m0, m1, m2, m3; attribute vec2 dato; uniform float uHasta, uQueda, uT, uGordo; varying vec2 vP; varying float vA, vN;
       void main(){ float d = uHasta - dato.x, nace = smoothstep(0., 1.6, d), nueva = exp(-max(d, 0.)*.22); vP = position.xy*2.; vN = nueva;
-        vA = nace*uQueda*(.86 + .14*sin(uT*2.1 + dato.y)); float k = nace*(1. + .55*nueva*(1. - nace) + .22*nueva);
+        vA = nace*uQueda*(.86 + .14*sin(uT*2.1 + dato.y)); float k = uGordo*nace*(1. + .55*nueva*(1. - nace) + .22*nueva);
         gl_Position = projectionMatrix*viewMatrix*mat4(m0, m1, m2, m3)*vec4(position.xy*k, 0., 1.); }`,
     fragmentShader: `varying vec2 vP; varying float vA, vN; float o(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); }
       void main(){ vec2 p = vec2(abs(vP.x), vP.y); float d = min(o(p, vec2(0., -.22), vec2(.42, .34)), min(o(p, vec2(.50, .10), vec2(.17, .22)), o(p, vec2(.20, .42), vec2(.17, .23)))), pinta = 1. - smoothstep(.86, 1.04, d), halo = exp(-max(d - .8, 0.)*2.6)*.38*(1. - smoothstep(.72, 1., length(vP)));
@@ -171,6 +186,7 @@ export function sube(/** @type {any} */ v) {
   huellas.frustumCulled = huellas.visible = false;
   huellas.renderOrder = 20;
   huellas.layers.set(1);
+  const mide = deLejos(huellas, 1.9);
   G.add(huellas, estrella);
   return Object.assign(G, {
     /** `queda`: cuánto alumbran las que ya se dieron, aunque la estrella se haya ido. */
@@ -178,6 +194,7 @@ export function sube(/** @type {any} */ v) {
       estrella.pon(s, brilla, t);
       huellas.visible = queda > 0.002;
       u.uHasta.value = s;
+      u.uGordo.value = mide(enLargo(max(0, s)).p);
       u.uQueda.value = queda;
       u.uT.value = t;
     },

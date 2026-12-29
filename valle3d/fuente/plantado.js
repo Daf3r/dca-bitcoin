@@ -21,7 +21,7 @@ export function* sitioDe({ F, as, centro, medio, alto, gente, camino, tapa, oril
   const ve = (/** @type {any} */ p, sube = 0) => { q.copy(p); q.y += sube; q.sub(F.p).applyQuaternion(inv); return [q.x / (-q.z * t * as), q.y / (-q.z * t), -q.z]; };
   const osos = gente.flatMap((p) => [ve(p, 1.2), ve(p, 4.4)]).filter((p) => p[2] > 3), via = camino.map((p) => ve(p, 0.3)).filter((p) => p[2] > 3), H = medio * as * alto, L = [];
   for (let l = 24; l <= 66; l += 3) for (let u = -0.66; u <= 0.67; u += 0.06) for (let v = -0.42; v <= 0.63; v += 0.07) {
-    if (abs(u) + medio * orilla > 0.97 || v + H * 1.25 > 0.97) continue;
+    if (abs(u) + medio * orilla > 0.93 || v + H * 1.25 > 0.97) continue;
     const c = en(u, v, l), w = medio * t * as * l, h = w * alto, g = atan2(F.p.x - c.x, F.p.z - c.z), pies = [-0.8, 0, 0.8].map((s) => c.y - suelo(c.x + s * w * cos(g), c.z - s * w * sin(g))), corto = min(...pies), largo = max(...pies);
     if (corto < h * 1.12 || largo > w * 3.2) continue; // o entra en la ladera, o los pies serían de circo
     const dentro = (/** @type {number[]} */ p, mx = 0.03, my = 0.05) => abs(p[0] - u) < medio + mx && p[1] < v + H * 1.2 + my && p[1] > v - H - my;
@@ -32,15 +32,27 @@ export function* sitioDe({ F, as, centro, medio, alto, gente, camino, tapa, oril
   }
   L.sort((a, b) => a.nota - b.nota);
   const P = Array.from({ length: 13 }, (_, i) => i / 6 - 1).flatMap((a) => [-1, -0.55, -0.1, 0.35, 0.8, 1.2].map((b) => [a, b])); // un pino delgado también cuenta
-  for (const [i, { c, w, h, g }] of L.slice(0, 700).entries()) {
-    if (i % 6 === 5) yield null;
+  if (orilla > 1) for (const a of [0.14 - orilla, orilla - 0.14]) for (const b of [-1.4, -0.8, 0, 0.8, 1.2]) P.push([a, b]);
+  // El primero que esté libre ya sirve; si además no tiene una casa pegada detrás, mejor: se buscan unos cuantos más. Y si no hay ninguno del todo libre, aquel al que solo se le asome una rama.
+  /** @type {any} */
+  let vale = null;
+  /** @type {any} */
+  let casi = null;
+  for (const [i, { c, w, h, g }] of L.slice(0, 2400).entries()) {
+    if (vale && i > vale.i + 240) break;
+    if (i % 14 === 13) yield null;
     const x = (/** @type {number} */ a, d = 0) => c.x + a * w * cos(g) + d * sin(g), z = (/** @type {number} */ a, d = 0) => c.z - a * w * sin(g) + d * cos(g);
     // Que nada lo atraviese, ni le crezca pegado, ni se le ponga delante.
     if (P.some(([a, b]) => tapa.hay(x(a * 1.04), c.y + b * h, z(a * 1.04), 0.35) || tapa.hay(x(a, 1.4), c.y + b * h, z(a, 1.4)))) continue;
-    if (P.some(([a, b]) => !tapa.llega(F.p, x(a), c.y + b * h, z(a), 1.6))) continue;
-    return { donde: c, ancho: w };
+    let tapan = 0;
+    for (const [a, b] of P) if (!tapa.llega(F.p, x(a), c.y + b * h, z(a), 1.6) && ++tapan > 5) break;
+    if (tapan > 5 || (tapan && casi)) continue;
+    if (tapan) { casi = { donde: c, ancho: w }; continue; }
+    if (!P.some(([a, b]) => b > -0.6 && [-3, -6, -9].some((d) => tapa.hay(x(a, d), c.y + b * h, z(a, d))))) return { donde: c, ancho: w };
+    vale ??= { i, donde: c, ancho: w };
   }
-  const c = en(centro[0], centro[1] - 0.12, 40);
+  if (vale ?? casi) return vale ?? casi;
+  const borde = 0.93 - medio * orilla, c = en(max(-borde, min(borde, centro[0])), centro[1] - 0.12, 40);
   return { donde: c, ancho: medio * t * as * 40 };
 }
 

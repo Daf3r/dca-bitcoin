@@ -16,7 +16,7 @@ const TARDE = 16.9;
 export async function alRecuerdo(valle, r, { libro, anios = 0, alFin }) {
   const vuelve = () => { tele.pasado = null; alFin(); alDia(); };
   const escena = await valle.tele.enVivo('recuerdo', {
-    alt: r.alt, bandera: r.campo < 2 ? r.campo : -1, semanas: farolesDe(R.items, r.fecha), titulo: libro ? r.titulo : r.tuyo, fecha: anios ? `Hace ${anios === 1 ? 'un año' : `${anios} años`} · ${r.cuando}` : r.cuando,
+    alt: r.alt, clase: r.clase, bandera: r.campo < 2 ? r.campo : -1, semanas: farolesDe(R.items, r.fecha), titulo: libro ? r.titulo : r.tuyo, fecha: anios ? `Hace ${anios === 1 ? 'un año' : `${anios} años`} · ${r.cuando}` : r.cuando,
     aAquel() {
       const de = performance.now(), segundos = () => TARDE * 3600 + (performance.now() - de) / 1000;
       tele.pasado = { doce: segundos, dia: () => otroDia(r.fecha, segundos() / 3600) };

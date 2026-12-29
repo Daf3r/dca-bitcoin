@@ -1,13 +1,13 @@
 // (807) Un día de tele en el valle de verdad, sin pintar un píxel: a qué se le va el tiempo a la cámara. Los hermanos salen a jugar, los vecinos se juntan y se separan, y la regla de la tele
 // (director-tele.js) escoge segundo a segundo, con lo que el valle dice que pasa (valle3d/fuente/actos.js). Y un vecino que hoy no existe: aparece haciendo algo y la tele va a verlo sin que nadie le diga cómo se llama.
-//   node tests/cuotas_tele.mjs        · MUNDO=valle, MUNDO=reino o MUNDO=remiendo, uno solo; DIA=1, el día entero y al lado la regla de antes; FECHA=2026-12-10; NUEVO=1, solo el vecino nuevo; DICE=1, plano por plano
+//   node tests/cuotas_tele.mjs        · MUNDO=valle, MUNDO=reino o MUNDO=remiendo, uno solo; DIA=1, el día entero y al lado la regla de antes (DIA=30, media hora de cada hora); FECHA=2026-12-10; NUEVO=1, solo el vecino nuevo; DICE=1, plano por plano
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const ENTERO = Boolean(process.env.DIA), MUNDOS = process.env.MUNDO ? [process.env.MUNDO.replace('valle', '')] : ['', 'reino', 'remiendo'], FECHA = process.env.FECHA ?? '2026-11-18';
 /** De qué hora a qué hora, en minutos de tele por tramo. */
-const TRAMOS = process.env.NUEVO ? [] : ENTERO ? Array.from({ length: 19 }, (_, i) => [5 + i, 60]) : [[8.05, 26], [10, 26], [15.4, 26]];
+const TRAMOS = process.env.NUEVO ? [] : ENTERO ? Array.from({ length: 19 }, (_, i) => [5 + i, Number(process.env.DIA) > 1 ? Number(process.env.DIA) : 60]) : [[8.05, 26], [10, 26], [15.4, 26]];
 const s = await servidor('hoy'), b = await chromium.launch();
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };

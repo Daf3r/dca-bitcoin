@@ -7,6 +7,7 @@ import { brillo, halos } from './camino.js';
 import { mate } from './materiales.js';
 import { remate, TONO } from './piel-letrero.js';
 import { plantado } from './plantado.js';
+import { emblema, golpe } from './sello.js';
 import { Modelo, semilla, tope } from './util.js';
 
 const { cos, min, PI, sin } = Math, POSTE = 6.2;
@@ -35,7 +36,7 @@ function tallado(titulo, fecha) {
  * El rótulo. En unidades de él: veinte de ancho.
  * @param {string} titulo @param {string} fecha @param {any} v @param {any} de lo que presta tele-viva.js
  */
-export function rotulo(titulo, fecha, v, { letras }) {
+export function rotulo(titulo, fecha, v, { letras, clase = 'primera' }) {
   const L = letras(titulo, fecha, v.altoPunto, { lienzo: tallado(titulo, fecha), toca: true }), madera = mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*(.10 + uFaroles*.4);' }), vidrio = brillo({ vertexColors: true, fuerza: 1.3 });
   L.scale.setScalar(10);
   L.position.set(0, 0.2, 0.36);
@@ -68,9 +69,28 @@ export function rotulo(titulo, fecha, v, { letras }) {
     cuerpo.add(halos([[x, y - 0.75, 0.5, 6]], '#ffb04a', 0.8));
     return cuerpo;
   }
-  const G = plantado({ medio: 0.29, alto: 0.34, P: POSTE, arma, listo: (sale) => L.desde(sale), asoma: (va, fuera, t) => L.pon(1 - (1 - va) ** 1.6, tope(fuera / 0.5), t) });
-  G.add(L);
-  return Object.assign(G, { destruye() { G.quita(); L.destruye(); madera.dispose(); vidrio.dispose(); G.removeFromParent(); } });
+  // Si fue una meta, del rótulo se descuelga su medalla y se queda meciéndose.
+  const medalla = new T.Group(), cae = golpe(2.6);
+  if (clase !== 'primera') {
+    const m = new Modelo();
+    for (const s of [-1, 1]) m.cil(0.07, 0.07, 1.25, '#d8b98a', { x: s * 0.62, y: -0.55, rz: -s * 0.16, n: 6 });
+    m.cil(1.72, 1.72, 0.42, '#c08a58', { y: -2.55, rx: PI / 2, n: 28 }).cil(1.5, 1.5, 0.5, '#7f4f2f', { y: -2.55, rx: PI / 2, n: 28 }).cil(1.24, 1.24, 0.54, '#93603a', { y: -2.55, rx: PI / 2, n: 28 });
+    emblema(m, clase, { x: clase === 'campamento' ? -0.08 : 0, y: -2.58, z: 0.24, s: 1.12, tono: '#ff8a2a', claro: '#fff1d2' });
+    medalla.add(new T.Mesh(/** @type {any} */ (m.geometria()), madera));
+    medalla.position.set(0, -2.9, -0.1);
+  }
+  const G = plantado({
+    medio: 0.29, alto: 0.34, P: POSTE, arma, listo: (sale) => L.desde(sale),
+    asoma(va, fuera, t) {
+      L.pon(1 - (1 - va) ** 1.6, tope(fuera / 0.5), t);
+      const u = cae(va, fuera, t), b = 1 - u;
+      medalla.visible = u > 0;
+      medalla.scale.setScalar(1 - (1 - tope(u * 5)) ** 3 || 0.001);
+      medalla.rotation.set(0.10 * sin(t * 1.3), 0, 0.42 * sin(u * 17) * b * b + 0.03 * sin(t * 1.1));
+    },
+  });
+  G.add(L, medalla);
+  return Object.assign(G, { destruye() { G.quita(); L.destruye(); medalla.traverse((/** @type {any} */ o) => o.geometry?.dispose()); madera.dispose(); vidrio.dispose(); G.removeFromParent(); } });
 }
 
 /** Lo que sube por el camino: la brasa, que va prendiendo los faroles. */

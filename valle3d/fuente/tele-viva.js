@@ -239,13 +239,13 @@ export function enVivo(v) {
 
   /**
    * «La cámara del tiempo»: el sol corre hacia atrás, la nube cubre la pantalla y, al abrirse, es aquel día. La luz sube por el camino hasta donde él llegó, se iza su bandera y se lee la fecha.
-   * `alt`, su altitud de ese día en la montaña de hoy; `semanas`, las del libro hasta entonces; `bandera`, cuál se iza (0 la cabaña, 1 la torre) o -1; `aAquel` y `aHoy`, los dos cambios de día: devuelven el que hay que poner.
+   * `alt`, su altitud de ese día en la montaña de hoy; `semanas`, las del libro hasta entonces; `clase`, qué pasó (la primera compra, un campamento o una etapa); `bandera`, cuál se iza (0 la cabaña, 1 la torre) o -1; `aAquel` y `aHoy`, los dos cambios de día: devuelven el que hay que poner.
    */
-  function recuerdo({ alt, semanas, titulo, fecha, bandera = -1, aAquel, aHoy, alFin }) {
+  function recuerdo({ alt, semanas, titulo, fecha, clase, bandera = -1, aAquel, aHoy, alFin }) {
     const s = max(3, v.metro(alt)), P = PASOS, fila = RECUERDOS.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), as = v.as, casa = v.casa(), h0 = v.hora, vuelta = h0 > TARDE + 0.4 ? TARDE : TARDE - 24, de = max(0.3, s - 9), giro = fila[1], centro = as < 1.2 ? [0, 0.56] : [Math.sign(fila[8]) * min(abs(fila[8]), 0.49), fila[9]];
     let t = 0, fue = false, volvio = false, saluda = false, sono = false, corta = null, puso = false, F = tomaDe(s, fila, as), via = rutaDelRecuerdo(s, fila, as, casa), miro = false;
     const p = enLargo(s).p, haciaMi = F.p.clone().sub(p).setY(0).normalize(), derecha = new T.Vector3(haciaMi.z, 0, -haciaMi.x);
-    letra = rotulo(titulo, fecha, v, { letras, escrito });
+    letra = rotulo(titulo, fecha, v, { letras, escrito, clase });
     // Las luces salen del camino encendido o, si él las escribe, de la punta de su bastón.
     const sale = LETRAS.junta ? Array.from({ length: 40 }, (_, i) => enLargo(max(0, s - i * 1.1)).p.clone().setY(enLargo(max(0, s - i * 1.1)).p.y + 1.2)) : [p.clone().addScaledVector(derecha, 3.1).addScaledVector(haciaMi, 1.5).setY(p.y + 7.6)];
     v.e.add(letra);
