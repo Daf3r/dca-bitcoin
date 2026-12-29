@@ -10,7 +10,8 @@ que se leen todos los días. Aquí se corrigen, sin quitar ninguna pieza.
 |---|---|---|
 | Tele, Reino y Valle | Las jardineras escondían los centavos de «hoy valen»; los lupinos pisaban las letras de abajo | Las flores de ese tramo se guardan bajo el pasto cuando sale el letrero y vuelven cuando se va |
 | Remendado, en la computadora y en la tele | Las islas de hielo y de lava quedaban detrás del saldo, de la hora y del precio | Flotan más abajo y más lejos, entre las nubes, debajo del texto |
-| Reino, en la computadora y en la tele | La tarima quedaba pegada a la última cifra y a «sats»; con más cifras las pisaba | Flota a la derecha del castillo. En vertical sigue donde estaba |
+| Reino, en la computadora y en la tele | La tarima quedaba pegada a la última cifra y a «sats»; con más cifras las pisaba | Flota a la derecha del castillo |
+| Reino, en el teléfono y la tablet de pie | El rótulo «1 BTC» se montaba sobre la tarima | La tarima queda a la izquierda del rótulo |
 
 ![El letrero de la tele, antes y ahora](792/letrero.webp)
 
@@ -34,6 +35,8 @@ con cualquier saldo. Entre el saldo y el castillo no hay un sitio que valga
 para todos; a la derecha del castillo sí, y ahí ninguna letra llega. Se miró
 con once cifras. También queda a más de nueve metros de todos los vuelos de la
 cámara hasta «Tú» (681) y fuera de la ruta del globo, que antes pasaba debajo.
+
+Con el teléfono acostado baja unos metros, porque en esa esquina va el precio.
 
 ## Cómo probarlo
 

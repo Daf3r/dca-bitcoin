@@ -154,6 +154,8 @@ for (const detalle of [0.74, 0.5]) {
         const px = P.aLienzo(new T.Vector3(x, 45, z))[0];
         assert.ok(px > 1400 && px < 1840, 'la tarima en ' + px + ' con ' + aspecto);
       }
+    // Con el teléfono acostado, el precio llega hasta la altura 60 del lienzo.
+    if (aspecto > 2.25) assert.ok(P.aLienzo(new T.Vector3(caja.max.x, caja.max.y + 3, caja.max.z))[1] > 60, 'la tarima sobre el precio');
   }
   // El radio mayor del telón deja espacio a todo lo que sobresale del
   // piso. Las incrustaciones no alteran la altura en ninguna de las losas.
