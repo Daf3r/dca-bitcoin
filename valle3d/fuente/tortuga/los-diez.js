@@ -7,6 +7,7 @@ import { LLENA_GENTE, oficiosGente, PLOMO_GENTE } from './gestos-arrecife.js';
 import { LLEGAN } from './gestos-mundo.js';
 import { paso } from './util.js';
 
+export * as COSAS from './cosas-arrecife.js';
 export { deja, SUYAS } from './suyas-arrecife.js';
 
 const { PI, sin } = Math, EJE = { x: new T.Vector3(1, 0, 0), z: new T.Vector3(0, 0, 1) }, Q = new T.Quaternion(), Q2 = new T.Quaternion();
