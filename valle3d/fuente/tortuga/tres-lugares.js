@@ -35,7 +35,19 @@ export const ATAJO = { ...VALLE.ATAJO, trampa: V(...VALLE.ATAJO.trampa), frente:
 VALLE.PLANO.CAMINOS.push(['patio', 'norte', [-8.2, 83.6], [-5.8, 88.3], [-2.5, 87.1], [-1.6, 92], [-1.4, 96]]);
 export const RODEOS = { camisita: VALLE.RODEOS.camisita.map((p) => V(...p)), guia: VALLE.RODEOS.guia.map((p) => V(...p)) };
 
-export const { ARRIBA, cuestaArriba, metroDe, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan });
+/** Aquí las gradas salen por el lado del chiquitín, y el de la camisita queda en la otra punta: baja de último, cuando el guía ya va adelante con el chiquitín a hombros, y sube de primero. */
+export const MAS_CERCA = 'guia', MAS_LEJOS = 'camisita';
+/** El de la camisita cruza toda la repisa: hay que darle más. */
+export const TARDA_TU = 21;
+const SUBIDA = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan, cerca: MAS_CERCA, lejos: MAS_LEJOS });
+export const { ARRIBA, cuestaArriba, metroDe, separa, rutaACamino } = SUBIDA;
+/** Si «Tú» viene subiendo y corren a su casa, el que espera su turno al pie de las gradas las mira: si se volteara a ver a «Tú», el chiquitín, a hombros, daría la vuelta de golpe. */
+export function saludar(tu, lejos) {
+  const r = SUBIDA.saludar(tu, lejos);
+  if (!r || !(lejos?.casa > 3)) return r;
+  const estan = Object.fromEntries([MAS_CERCA, MAS_LEJOS].map((q) => [q, [r.estan[q][0], r.estan[q][1], cuestaArriba(r.en[q], lejos.casa)]]));
+  return { ...r, estan: { ...estan, chiquitin: estan.guia } };
+}
 export const HOMBROS = { ...VALLE.HOMBROS, guia: V(21.6, 12.2, PI), chiquitin: V(21.7, 15.65, PI) };
 export const A_UN_LADO = Object.fromEntries(Object.entries(VALLE.A_UN_LADO).map(([q, [t, x, z, r]]) => [q, [t, ...V(x, z), r]]));
 

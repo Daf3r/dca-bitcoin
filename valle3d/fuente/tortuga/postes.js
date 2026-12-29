@@ -5,7 +5,7 @@ import { Modelo } from './util.js';
 
 const CUANTOS = 62;
 /** Metros de camino donde un farol quedaría detrás de algo, en cualquiera de los dos lados, y donde se ve de uno solo (-1, el de adentro; 1, el de afuera). Lo comprueba tests/la_subida.mjs. */
-const TAPA = [...OCULTOS], DE_UN_LADO = [];
+const TAPA = [...OCULTOS, [55.8, 62], [233.6, 236.6], [283.4, 286.2]], DE_UN_LADO = [];
 /** Sobre el borde del camino, uno a cada lado por turno, a distancia pareja. Los que caerían en una vuelta o detrás de algo se corren al recto más cercano: cada uno es una semana, y se tiene que ver. */
 export function sitios() {
   const en = (i) => camino[Math.max(0, Math.min(camino.length - 1, i))];

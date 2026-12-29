@@ -31,6 +31,6 @@ export const encima = (_x, _z) => -99;
 /** Donde no crece nada del valle: encima de ella y en el claro de delante. */
 export const sinMatas = (x, z) => FORMA.claros.some(([cx, cz, r, k = 1]) => Math.hypot((x - cx) / k, z - cz) < r);
 
-export const trazaRellanos = (h) => Object.entries(FORMA.rellanos).map(([nombre, [x, z, r, orla, largo]]) => ({ nombre, p: new T.Vector3(x, FORMA.piso?.[nombre] ?? h(x, z), z), r, orla, largo, suelto: FORMA.sueltos?.includes(nombre) }));
+export const trazaRellanos = (h) => Object.entries(FORMA.rellanos).map(([nombre, [x, z, r, orla, largo]]) => ({ nombre, p: new T.Vector3(x, FORMA.piso?.[nombre] ?? h(x, z), z), r, orla, largo, suelto: FORMA.sueltos?.includes(nombre), para: FORMA.para?.[nombre] }));
 export const trazaRioAlto = (h) => cintaPlanta(FORMA.rioAlto, 0.9, h, { alisa: 5 });
 export const trazaRioBajo = (h) => cintaPlanta(FORMA.rioBajo, 0.9, h, { alisa: 5 });

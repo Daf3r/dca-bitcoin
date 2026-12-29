@@ -1,7 +1,7 @@
 // (673) El día de los tres hermanos: de qué hora a qué hora hace cada quien cada cosa y cómo va de una a otra. Aquí no se dibuja nada. Todo es una cuenta del reloj: para un segundo del día da dónde está cada
 // uno, de qué talla y qué hace, así que todos los aparatos ven lo mismo. Salen a tiempo para llegar, en fila y dejando aire entre uno y otro.
 import { gira, paseo } from './camina.js';
-import { ATAJO, caminoDe, CARTA, conCirco, conPortal, cuestaArriba, dentroDe, DETRAS, DIA, enPuerta, enVezDe, HOMBROS, llegada, NIDO, pisoAbajo, POR, porDetras, RATOS, rodea, RODEOS, rutaACamino, saludar, TALLA } from './tres-lugares.js';
+import { ATAJO, caminoDe, CARTA, conCirco, conPortal, cuestaArriba, dentroDe, DETRAS, DIA, enPuerta, enVezDe, HOMBROS, llegada, MAS_CERCA, MAS_LEJOS, NIDO, pisoAbajo, POR, porDetras, RATOS, rodea, RODEOS, rutaACamino, saludar, TALLA } from './tres-lugares.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, hypot, max, min, sin } = Math;
@@ -146,7 +146,7 @@ function arma(clave, de, a, tu, lejos, esquiva) {
   if (A.junta) { etapa(enFila(A.junta.fila, A.talla, (q) => [anda(0, A.talla, A.estan[q], A.junta.por?.[q] ?? [], A.junta.estan[q])]), 0, A.talla); desde = A.junta.estan; }
   // De vuelta del camino: arriba, el guía se pone de espaldas y el chiquitín se baja.
   if (A.en) {
-    const f = enFila(['guia', 'camisita'], 'arriba', (q) => [andaCamino(0, q === 'guia' ? HOMBROS.guia : casa.camisita, A.en[q], q === 'guia' ? HOMBROS.guia[2] : casa.camisita[2], true, lejos?.casa)]), g = f.l.guia[0], e = f.espera.guia;
+    const f = enFila([MAS_LEJOS, MAS_CERCA], 'arriba', (q) => [andaCamino(0, q === 'guia' ? HOMBROS.guia : casa.camisita, A.en[q], q === 'guia' ? HOMBROS.guia[2] : casa.camisita[2], true, lejos?.casa)]), g = f.l.guia[0], e = f.espera.guia;
     // Los que venían corriendo ya van de cara a la cuesta: no se voltean a verlo.
     const viene = (q) => (lejos?.casa ? [...A.estan[q].slice(0, 2), cuestaArriba(A.en[q], lejos.casa)] : A.estan[q]);
     g.de = viene('guia'); f.l.camisita[0].de = viene('camisita');
@@ -159,10 +159,10 @@ function arma(clave, de, a, tu, lejos, esquiva) {
     v.dura = max(v.dura, gira2.t1);
     desde = { guia: frente1, camisita: casa.camisita, chiquitin: HOMBROS.chiquitin };
   }
-  // Al camino: baja primero el de la camisita; el chiquitín se le trepa al guía por la espalda y van detrás.
+  // Al camino: baja primero el que se le para más cerca, el de la camisita (en la tortuga, el guía); el chiquitín se le trepa al guía por la espalda.
   if (B.en) {
     const sube = anda(0, 'arriba', desde.chiquitin, [], HOMBROS.chiquitin, { piso: () => NIDO }), gira1 = voltea(0.4, 'arriba', desde.guia, HOMBROS.guia[2]), monta = max(sube.t1, gira1.t1) + 0.15;
-    const f = enFila(['camisita', 'guia'], 'arriba', (q) => { const w = q === 'guia' ? monta + TREPA + 0.25 : 0, l = andaCamino(w, q === 'guia' ? HOMBROS.guia : desde.camisita, B.en[q], B.estan[q][2]); return q === 'guia' ? [quieto(q, 0, gira1.t0, 'arriba', desde.guia), gira1, quieto(q, gira1.t1, w, 'arriba', HOMBROS.guia), l] : [l]; }), e = f.espera.guia, g = f.l.guia.at(-1);
+    const f = enFila([MAS_CERCA, MAS_LEJOS], 'arriba', (q) => { const w = q === 'guia' ? monta + TREPA + 0.25 : 0, l = andaCamino(w, q === 'guia' ? HOMBROS.guia : desde.camisita, B.en[q], B.estan[q][2]); return q === 'guia' ? [quieto(q, 0, gira1.t0, 'arriba', desde.guia), gira1, quieto(q, gira1.t1, w, 'arriba', HOMBROS.guia), l] : [l]; }), e = f.espera.guia, g = f.l.guia.at(-1);
     f.l.chiquitin = [sube, quieto('chiquitin', sube.t1, monta, 'arriba', HOMBROS.chiquitin), { clase: 'trepa', t0: monta, t1: monta + TREPA, talla: 'arriba', de: HOMBROS.chiquitin }, { clase: 'monta', t0: monta + TREPA, t1: g.t1, talla: 'arriba' }];
     f.espera.chiquitin = e;
     etapa(f, v.dura, 'arriba');
