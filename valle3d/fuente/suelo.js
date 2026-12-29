@@ -30,6 +30,7 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
   const suya = { ...PIEL, ...piel };
   const n = (v) => Number(v).toFixed(3);
   return mate({ vertexColors: false, uniforms:raices?{uRaices:raices,uGuarda:guarda,uTramos:tramos}:{} }, {
+    liso: true,
     cabezaV: 'attribute vec4 zona; attribute float sendero; varying vec4 vZona; varying float vSendero;',
     vertice: 'vZona = zona; vSendero = sendero;',
     cabeza: `uniform float uNevada;\n${raices?`uniform sampler2D uRaices; ${GUARDA}`:''}${LASCAS}${suya.cabeza}`,
@@ -39,7 +40,8 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       // La roca se abre en abanico desde la cumbre, como en el dibujo de la app.
       float baja = max(cen.y - P.y, 0.), ab = (P.x - cen.x + (P.z - ${n(cen.z)})*.14)/(9. + baja*.60);
       vec2 qr = ${n(k)}*vec2(ab*7.2 + ruido(P.xy*.09)*1.3, P.y*.155 + P.z*.035 + ab*2.1);
-      vec3 g1 = lascas(qr), g2 = lascas(qr*vec2(2.1,2.3) + 5.3);
+      vec3 g1 = vec3(.5), g2 = g1; // (869) lo llano no tiene lascas: ahí no se buscan
+      if (${suya.lascas ?? (piel?.roca ? 'true' : `P.y > ${n(roca - 9.6)} || inc > .32 || vZona.y < -.15`)}) { g1 = lascas(qr); g2 = lascas(qr*vec2(2.1,2.3) + 5.3); }
       float hn = fbm(P.xz*.11), hf = ruido(P.xz*.9);
       // Dónde hay roca: en lo alto, y en lo muy empinado.
       float lin = ${n(roca)} + (hn - .5)*13. + (g1.x - .5)*5.;
@@ -77,6 +79,10 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       ${suya.senda}
       float claro = max(max(roca*.6, nieve), .8*max(smoothstep(.42, .62, are), max(smoothstep(.35, .62, moj), ${suya.claro})));
       ${suya.encima}
+      // (869) Cada suelo con su textura (texturas.js), en una sola lectura: la del que manda en ese punto.
+      float capaS = nieve > .5 ? CAPA_NIEVE : roca > .5 ? CAPA_ROCA : are > .5 ? CAPA_ARENA : max(sen, moj) + (hf - .5)*.3 > .55 ? CAPA_TIERRA : CAPA_ZACATE;
+      vec3 gS; vec2 tS = grano(P, nm, capaS, 0., gS), mS = vec2(m2 - .47, hn - .47)*mix(1.5, .5, roca);
+      c *= 1. + uTrama.x*(tS.x*mix(1.1, .8, roca) + mS.x*.22 + roca*((g1.x - .5)*.34 + (g2.y - .5)*.12)); c *= 1. + uTrama.x*mS.y*vec3(.16, .03, -.10);
       float hiloPrado = 0.;
       if (P.z > 110. && P.z < 147. && abs(P.x) < 54.) {
         float dentro = smoothstep(110.,122.,P.z)*(1.-smoothstep(137.,147.,P.z))*(1.-smoothstep(43.,54.,abs(P.x)));
@@ -92,6 +98,6 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*smoothstep(uTu + 1., uTu - 1.5, vSendero)*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
     normal: /* glsl */ `
       float dur = max(roca, nieve*.8);
-      nm = normalize(nm + dur*(vec3((g1.x - .5)*1.45, (g1.y - .5)*.5, (g1.y - .5)*.8) + vec3((g2.y - .5)*.42, (g2.x - .5)*.2, (g2.x - .5)*.3)));`,
+      nm = normalize(nm + dur*(vec3((g1.x - .5)*1.45, (g1.y - .5)*.5, (g1.y - .5)*.8) + vec3((g2.y - .5)*.42, (g2.x - .5)*.2, (g2.x - .5)*.3)) - gS*uTrama.y*2.6);`,
   });
 }

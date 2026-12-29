@@ -42,8 +42,8 @@ export const arco = (w, h) => {
 export function puerta(m, x, z, w, h, color, { enArco = false, marco = '#c99a5c', lisa = false } = {}) {
   const f = (a, b) => (enArco ? arco(a, b) : new T.Shape([[-a / 2, 0], [a / 2, 0], [a / 2, b], [-a / 2, b]].map((p) => new T.Vector2(...p))));
   m.raso = true; // (864) va contra la pared, que ya hace la sombra
-  m.placa(f(w + 0.3, h + 0.16), 0.12, marco, { x, z: z - 0.02, bisel: 0.02 });
-  m.placa(f(w, h), 0.09, color, { x, z: z + 0.09, bisel: 0.015 });
+  m.placa(f(w + 0.3, h + 0.16), 0.12, marco, { x, z: z - 0.02, bisel: 0.02, de: 'madera' });
+  m.placa(f(w, h), 0.09, color, { x, z: z + 0.09, bisel: 0.015, de: 'madera' });
   if (!lisa) for (let i = 1; i < 4; i++) m.caja(0.03, h * 0.78, 0.02, mezclaColor(color, '#1a0d08', 0.4), { x: x - w / 2 + (i * w) / 4, y: h * 0.42, z: z + 0.2 });
   m.esfera(0.055, '#ffd05e', { x: x + w * 0.32, y: h * 0.44, z: z + 0.24, n: 8 });
   m.bloque(w + 0.6, 0.12, 0.5, '#d6c6a2', { x, y: 0.05, z: z + 0.3, r: 0.04 });
@@ -349,7 +349,15 @@ function plaza(m) {
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
   const curva = orillaDePlaza();
-  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO + SUELO_DE_PLAZA.cabeza, color: `float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;${SUELO_DE_PLAZA.color}`, brillo: SUELO_DE_PLAZA.brillo }));
+  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO + SUELO_DE_PLAZA.cabeza, color: /* glsl */ `float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;
+    // (869) Cada adoquín con su grano y su lomo: la junta queda honda, con tierra y algo de musgo.
+    vec3 gL; vec2 tL = grano(vMundo, vec3(0., 1., 0.), CAPA_PIEDRA, 0., gL), mL = manchas(vMundo); vec2 pasoL = vec2(.006, 0.);
+    float jL = dot(texture2D(map, vMapUv).rgb, vec3(.6)), hondoL = 1. - smoothstep(.62, .72, jL);
+    gL += vec3(dot(texture2D(map, vMapUv + pasoL.xy).rgb, vec3(.6)) - jL, 0., jL - dot(texture2D(map, vMapUv + pasoL.yx).rgb, vec3(.6)))*1.3;
+    diffuseColor.rgb *= (1. + uTrama.x*(tL.x*1.1 + mL.x*.14))*(1. + uTrama.x*mL.y*vec3(.05, .01, -.06));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*mix(vec3(.80, .74, .62), vec3(.66, .78, .48), smoothstep(-.1, .3, mL.y)), uTrama.z*hondoL*.8);
+    ${SUELO_DE_PLAZA.color}`,
+    normal: 'nm = normalize(nm - gL*uTrama.y*2.2);', brillo: SUELO_DE_PLAZA.brillo }));
   malla.receiveShadow = true;
   // El bordillo, piedra a piedra.
   const b = new T.CatmullRomCurve3(curva.map((q) => q.clone())), n = Math.round(b.getLength() / 0.95), q = b.getSpacedPoints(n);
@@ -381,6 +389,7 @@ export function pueblo() {
   VIVEN = {};
   ALEROS.length = PUERTAS.length = 0; // al montar el valle otra vez en la misma página, las bombillas y las coronas salían repetidas
   const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(17), G = new T.Group();
+  m.pie = PISO; // (869)
   m.fino = true; // la plaza se mira de cerca: la escuela, la panadería y el paseo del gato
   const camp = new Modelo();
   viste('iglesia', [m, v], () => iglesia(m, v, -51.2, 95.2, camp));
@@ -497,6 +506,7 @@ function bici(m, x, z, ry) {
  * según su color, para lo que va junto en una sola malla: el pasto claro se seca y los pinos no. */
 export function hojasMate({ seco = 0, ...op } = {}) {
   return mate({ ...op, uniforms: { uSeco: { value: seco } } }, {
+    liso: true,
     cabezaV: '', cabeza: `uniform float uPaseo;${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
     vertice: `
       #ifdef USE_INSTANCING

@@ -1,5 +1,6 @@
 // Lo que lleva encima la montaña de siempre: el camino encendido hasta «Tú» (sus faroles, en faroles.js), los refugios y el observatorio. Cada mundo trae la suya
 // (mundos.mjs); las piezas comunes están en camino.js.
+import { esDe } from './texturas.js';
 import * as T from 'three';
 import { banderas, barrido, brillo, cabana, NARANJA, NEVADA, puente, repisa } from './camino.js';
 import { mate, NIEBLA, U } from './materiales.js';
@@ -29,7 +30,7 @@ export function caminoEncendido() {
   const col = new Float32Array(cama.attributes.position.count * 3), a = new T.Color('#33485b'), b = new T.Color('#5d7284'), s = cama.attributes.uv;
   for (let i = 0; i < s.count; i++) (Math.abs(s.getX(i)) > 0.72 && Math.abs(s.getX(i)) < 1.1 ? b : a).toArray(col, i * 3);
   cama.setAttribute('color', new T.BufferAttribute(col, 3));
-  const m = new T.Mesh(ensancha(cama), mate({ side: T.DoubleSide }, EN_MESA));
+  const m = new T.Mesh(esDe(ensancha(cama), 'asfalto'), mate({ side: T.DoubleSide }, EN_MESA));
   m.receiveShadow = true;
   G.add(m);
   // Lo recorrido: luz de brasa con el centro claro y un pulso que sube despacio. Lo que falta: piedra con su raya.
