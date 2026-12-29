@@ -7,11 +7,14 @@ import { animal } from './animales.js';
 import { alCallejon, delCallejon, FONDO } from './mascotas.js';
 import { GATO } from './mundo.js';
 import { PISO, TECHOS } from './pueblo.js';
+import { TARIMA } from './quiosco.js';
 import { altura } from './terreno.js';
 import { paso } from './util.js';
 import { irse, llegar, vaiven } from './vaiven.js';
 
-const ESCONDITES = { ...SUYOS, ...DE_PASO };
+// En el reino se entra al quiosco por una rampa baja. También el gato pisa la tarima de su mundo.
+const [x, , z, ry] = SUYOS.kiosco.en;
+const ESCONDITES = { ...SUYOS, ...DE_PASO, kiosco: { ...SUYOS.kiosco, en: [x, PISO + TARIMA, z, ry] } };
 const ALTO = 1.75, DURA = 1.9, salta = (p, alto = 0.5, aire = 0.6) => ({ brinca: [p], largo: 99, alto, aire, pausa: 0.05 }), anda = (v, ...via) => ({ anda: via, v }), suelo = ([x, z]) => [x, altura(x, z), z];
 /** (656) Los que son un tejado: de qué casa, y cuánto se pone por encima de su cumbrera y de su faldón. La altura sale del techo, que cambia de un mundo a otro. */
 const ENCIMA = { tejado: ['panaderia', 0.12, 0.284], rosada: ['rosada', 0.089, 0.26] };
