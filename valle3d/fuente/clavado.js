@@ -6,11 +6,12 @@ import { paso } from './util.js';
 const FINAL = 0.4, tobillo = new T.Vector3(), largo = new T.Vector3(), giro = new T.Euler();
 
 /** Guarda cómo llega cada tobillo en el último paso. La velocidad se mide en los ejes del
- * esqueleto para que la carrera y el giro del cuerpo puedan seguir su curso durante el salto. */
+ * esqueleto para que la carrera y el giro del cuerpo puedan seguir su curso durante el salto.
+ * `alza`: descalzo, la pierna queda un poco más arriba que con botas. */
 export function impulso() {
   const pasos = [null, null];
   let anterior = -1, reloj = 0;
-  return (t, huesos, f) => {
+  return (t, huesos, f, alza = 0) => {
     if (t < anterior || Math.abs(t - anterior - (f - reloj)) > 0.2) pasos.fill(null);
     anterior = t; reloj = f;
     for (let i = 0; i < 2; i++) {
@@ -32,7 +33,7 @@ export function impulso() {
       // Hermite cúbica. Al final coinciden el ángulo y la velocidad del balanceo de gestos.js.
       const une = (j, y, dy = 0) => a.pos[j] + (y - a.pos[j]) * u * u * (3 - 2 * u) + dura * u * v * (v * a.vel[j] - u * dy);
       const rx = -1.05 * 0.95, rz = 0.62 * l * 0.95;
-      tobillo.set(l * 9.6, 19, 0).add(largo.copy(pie.position).applyEuler(giro.set(rx, 0, rz)));
+      tobillo.set(l * 9.6, 19 + alza, 0).add(largo.copy(pie.position).applyEuler(giro.set(rx, 0, rz)));
       tobillo.set(l * 9.6 + (tobillo.x - l * 9.6) * paso(0, 1, u), une(0, tobillo.y), une(1, tobillo.z));
       giro.set(une(2, rx), 0, rz * paso(0, 1, u));
       // Se mantiene el largo de la pierna. La cadera absorbe el cambio de dirección dentro del cuerpo.

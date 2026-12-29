@@ -378,7 +378,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
           pie.rotation.set(-0.12 * sacude, 0, sacude * 0.34 * sin(t * 19));
         }
       });
-      if (despega) despega(b, f); // (772) la carrera continúa en el aire antes de recoger las patas
+      if (despega) despega(b, f, art.pisada === 'pata' ? 1.2 : 0); // (772) la carrera continúa en el aire antes de recoger las patas
       else if (monta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((-1.05 + 0.75 * abierto) * monta, 0, (0.62 + 0.62 * abierto) * l * monta); pie.rotation.set(0.35 * monta + 0.12 * sin(f * 2.3 + l) * monta, 0, 0); }
       // (670) Quien está de pie se sienta en un borde: las patitas van al frente, y con `patalea` se mecen una y otra.
       if (sienta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) {

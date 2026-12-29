@@ -31,7 +31,7 @@ const { outputFiles } = await build({
     export { Modelo } from './util.js';
     export { tablado } from './tres-cosas.js';
     export { TABLADO, NIDO, PUESTOS } from './tres-lugares.js';
-    ${mundo === 'remiendo' ? "export { hombrera, ALERO } from './tres-cosas.js';" : "export { alero } from './tres-cosas.js';"}
+    ${{ remiendo: "export { hombrera, ALERO } from './tres-cosas.js';", tortuga: "export { repisaDeCinco } from './cumbre-de-coral.js'; export { ESCALERA as GRADAS } from './tres-lugares.js';" }[mundo] ?? "export { alero } from './tres-cosas.js';"}
     export { RAMPA, SILLA, ESCALA, TRAMOS } from './peluche-paso.js';
     export { tres } from './tres.js';
     export { FONDO_TAZON } from './chef.js';
@@ -318,8 +318,9 @@ function pan() {
 
 /** Las plantas enteras deben quedar sobre la nieve o sobre la tela, también la exterior. */
 function bordeDeLaManta(s) {
-  const m = new Modelo(), [x, y, z] = lib.PUESTOS.alero;
+  const m = new Modelo(), [x, y, z] = mundo === 'tortuga' ? [0, 0, 0] : lib.PUESTOS.alero;
   if (mundo === 'remiendo') lib.hombrera(m, lib.ALERO);
+  else if (mundo === 'tortuga') lib.repisaDeCinco(m, Object.assign(new Modelo(), { con: (_o, f) => f() }), [], { piso: NIDO, T: lib.TABLADO, E: lib.GRADAS });
   else lib.alero(m);
   const suelo = new T.Mesh(m.partes[0], new T.MeshBasicMaterial({ side: T.DoubleSide }));
   suelo.position.set(x, y, z);
