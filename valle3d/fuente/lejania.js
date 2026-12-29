@@ -5,6 +5,7 @@ import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { confines, VOLCAN } from './confines.js';
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
+import { lejosDelLago } from './lejos-del-lago.js';
 import { OTRA_DETRAS } from './mundo.js';
 import { materialSuelo } from './suelo.js';
 import { fbm, mezcla, paso, ruido, semilla, tabla, tinta } from './util.js';
@@ -75,6 +76,7 @@ export function lejania() {
   G.add(im);
   if (OTRA_DETRAS) G.add(segunda());
   for (const o of confines()) G.add(o);
+  G.add(lejosDelLago());
   return G;
 }
 /** La montaña nevada de detrás, a la derecha. */

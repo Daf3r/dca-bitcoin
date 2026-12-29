@@ -34,6 +34,7 @@ import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
 import { alMedir } from './acomoda.js';
 import { posa } from './posa.js';
+import { bordeDelPrado } from './bancales.js';
 import { aLaVista, encaja } from './encaja.js';
 import { engalana } from './engalana.js';
 import { esFranja, franja, marco } from './franjas.js';
@@ -125,7 +126,8 @@ export async function montar(lienzo, op) {
   const tiempo = clima();
   const lejanias = [cielo(), nubes(), lejania()]; // lo que no cabe en una mesa (622)
   e.add(...lejanias.slice(0, 2), tiempo);
-  const suelo = new T.Mesh(mallaTerreno(), materialSuelo({ piel: SUELO }));
+  const raices = { value: null };
+  const suelo = new T.Mesh(mallaTerreno(), materialSuelo({ piel: SUELO, raices }));
   suelo.castShadow = suelo.receiveShadow = true;
   const ref = refugios(), enc = caminoEncendido(), linternas = delSendero(), ri = rio();
   e.add(suelo, lejanias[2], enc, linternas, ri, ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
@@ -133,7 +135,9 @@ export async function montar(lienzo, op) {
   const pue = pueblo(); // antes que lo sembrado, que no crece delante de una puerta
   await espera();
   const veg = vegetacion(LIGERO ? 5 : 3);
-  posa?.(suelo.geometry, veg);
+  const bancales = bordeDelPrado(posa(suelo.geometry, veg), raices);
+  sinEspejo(bancales);
+  e.add(bancales);
   e.add(veg);
   await espera();
   const aula = letrasDeEscuela(), cofre = cofreEnterrado(PISO);
