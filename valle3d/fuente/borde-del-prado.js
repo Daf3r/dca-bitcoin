@@ -1,5 +1,7 @@
 // Laderas de hierba doblada por el viento, con franjas de amapolas,
 // margaritas y flores de espiga alrededor de las peñas.
+import { pastoBajo } from './pasto-bajo.js';
+
 export const PRADERA = `
   float ribazo = abs(curva + (m2-.5)*3.);
   float verde = (1.-smoothstep(.8,5.4,ribazo))*.66 + .31*smoothstep(.52,.77,m1);
@@ -9,7 +11,7 @@ export const PRADERA = `
   c = mix(c,pasto,verde*dentro);
   c *= 1. + dentro * (.25*(haz-.5)+.12*sin(curva*1.18-hn*4.5));`;
 
-export function siembra({ m, az, planta, curva, mata, piedra, hoja, grano }) {
+export function siembra({ m, az, piso, libre, marca, planta, curva, mata, piedra, hoja, grano }) {
   const tonos = [
     ['#d03628', '#ff8052'],
     ['#ffd59a', '#fffbec'],
@@ -88,5 +90,6 @@ export function siembra({ m, az, planta, curva, mata, piedra, hoja, grano }) {
         );
     }
   }
+  pastoBajo({ m, piso, libre, marca }, { flores: [['#d8cf9a', '#ffffff'], ['#d9622c', '#ffb45e'], ['#4f6fd0', '#a9bbff'], ['#d9a02c', '#ffe89a']] }); // (873)
   return 'Los rodales de amapolas';
 }

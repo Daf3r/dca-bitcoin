@@ -215,7 +215,7 @@ export function vegetacion(franjas = 1) {
     const x = mezcla(-60, 95, az()), z = mezcla(8, 121, az()), y = altura(x, z);
     if (y < 0.1 || y > 44 || (enPueblo(x, z) > 0.02 && z > 58) || !libre(x, z, 0.2) || az() > 0.2 + paso(12, 24, y) * 0.35) continue;
     const t = 0.25 + az() ** 2 * 1.0;
-    piedras[i % 3].push([x, y - 0.08 - Math.min(0.9, pendiente(x, z) * 0.42) * t, z, t, y > 40 ? '#e8f0f8' : ['#93a5ad', '#7d929e', '#a3aca6'][i % 3]]);
+    piedras[i % 3].push([x, y - 0.08 - Math.min(1.9, pendiente(x, z) * 0.6) * t, z, t, y > 40 ? '#e8f0f8' : ['#93a5ad', '#7d929e', '#a3aca6'][i % 3]]);
   }
   // Cantos a los dos lados del río: le dan cauce.
   for (const [cinta, w, cada] of [[rioAlto, 0.98, 2], [rioBajo, 1.22, 2]]) cinta.forEach((n, i) => {

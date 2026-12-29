@@ -1,6 +1,7 @@
 // (874) El horizonte del reino: atrás, una sierra nevada; en medio, colinas redondas con sus campos de trigo, de lavanda y de pasto, cada uno con su seto; y en la orilla, un bosque de abetos.
 // Las colinas de los castillos conservan su cresta, porque ellos se apoyan ahí (confines.js). Cómo se arma, en ../lomas.js.
-import { cuchilla, lado } from './lomas.js';
+import { lado } from './lomas.js';
+import { cuchilla } from './lomas-forma.js';
 import { fbm, mezcla, paso } from './util.js';
 
 export const ARBOLES = { cuantos: 2300, alto: 1.3, espejo: false, copa: [0.16, 0.03], pinos: ['#245a52', '#1f5049', '#2f6a55', '#1a4644'], copas: ['#5f9a4c', '#4a8a50', '#7aa84c', '#3f7d4c'] };

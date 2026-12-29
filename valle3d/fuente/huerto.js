@@ -1,7 +1,7 @@
 // El huerto de la abuela (541), al lado de la biblioteca: cada mes da algo distinto. Qué toca y qué día se corta lo dice la app
 // (app/static/en-el-pueblo.js); aquí, cómo se ve, quién lo trabaja y cómo se reparte por la plaza.
 import * as T from 'three';
-import { hoja } from './animales.js';
+import { hoja as laHoja } from './animales.js';
 import { gira, paseo, suelo } from './camina.js';
 import { arma, enCapa } from './enseres.js';
 import { EN_MANO_ANO } from './enseres-ano.js';
@@ -11,6 +11,9 @@ import { HUERTO, MIRADOR_HUERTO } from './mundo.js';
 import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
+
+/** (875) Las hojas del huerto miden dos centímetros de grueso: con seis caras alrededor se ven igual que con diez, y son miles. */
+const hoja = (m, largo, perfil, grueso, color, o) => laHoja(m, largo, perfil, grueso, color, { k: 6, ...o });
 
 const { sin, cos, PI, floor, max, min } = Math;
 export { MIRADOR_HUERTO };

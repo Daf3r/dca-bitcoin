@@ -1,5 +1,6 @@
 // (661) El cielo roto: la rasgadura, el mundo que viene por ella y los cinco pedazos que faltan por coser.
 import * as T from 'three';
+import { roca } from './camino.js';
 import { cortina, juntas } from './caidas.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { HILADO } from './lumbres.js';
@@ -118,6 +119,10 @@ export function bajaPedazos({ an, al, abajo, derecha, en }) {
 const copaDe = (m, x, y, z, r, C, az, n = 6) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + az(), u = i ? r * 0.62 : 0; m.pon(new T.IcosahedronGeometry(r * (i ? 0.52 + az() * 0.14 : 0.74), 1).scale(1, 0.72, 1), C, { x: x + Math.cos(a) * u, y: y + (i ? -r * 0.1 : r * 0.26), z: z + Math.sin(a) * u, ry: a }); } };
 /** Una torre redonda de castillo: almenas, techo con vuelo, bandera y ventanas. */
 const torreon = (m, l, x, y, z, q, h, P, Z, tope1 = true) => { m.cil(q, q * 1.12, h, [P, '#cdbf9f'], { x, y: y + h / 2, z, n: 14 }).cil(q * 1.24, q * 1.02, q * 0.55, P, { x, y: y + h + q * 0.2, z, n: 14 }); for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; m.caja(q * 0.4, q * 0.45, q * 0.4, P, { x: x + Math.cos(a) * q * 1.12, y: y + h + q * 0.68, z: z + Math.sin(a) * q * 1.12, ry: -a }); } if (tope1) m.torno([[q * 1.28, 0], [q * 1.02, q * 0.5], [q * 0.62, q * 1.5], [q * 0.26, q * 2.5], [0.02, q * 3.4]], Z, { x, y: y + h + q * 0.62, z, n: 14 }).cil(0.07, 0.07, q * 1.3, '#e9b95a', { x, y: y + h + q * 4.4, z, n: 5 }).caja(q * 0.9, q * 0.5, 0.06, '#e9b95a', { x: x + q * 0.48, y: y + h + q * 4.7, z }); for (let i = 0; i < Math.floor(h / 4); i++) l.bloque(q * 0.34, q * 0.62, 0.3, '#ffd489', { x: x + (i % 2 ? 0.3 : -0.3) * q, y: y + 2.6 + i * 3.8, z: z + q * 1.02, r: 0.1 }); };
+/** (875) De qué está hecho cada pedazo: la peña, en capas y con musgo donde da el cielo; lo verde, hoja por hoja. Los muros y el hielo se quedan como están. */
+const DE_CERCA = /* glsl */ `{ vec2 q = vec2(vMundo.x + vMundo.z*.6, vMundo.y); vec3 k = diffuseColor.rgb; float r1 = ruido(q*.42), r2 = ruido(q*1.15 + 9.), mx = max(k.r, max(k.g, k.b)), hoja = smoothstep(.01, .06, k.g - max(k.r, k.b)), pena = (1. - hoja)*smoothstep(.60, .42, (mx - min(k.r, min(k.g, k.b)))/mx)*smoothstep(.50, .34, mx);
+  float capa = ruido(vec2(q.y*.80 + r1*2.2, 3.))*.65 + r2*.35; k = mix(k, mix(k*vec3(.50,.52,.62), k*vec3(1.62,1.46,1.30), smoothstep(.22, .74, capa)), pena); k = mix(k, vec3(.115,.225,.075)*(.7 + .7*r2), pena*smoothstep(.25, .70, nm.y + (r1 - .5)*.7)*.85);
+  diffuseColor.rgb = mix(k, mix(k*vec3(.42,.52,.62), k*vec3(1.55,1.38,1.0), smoothstep(.20, .78, r2*.62 + r1*.38)), hoja); }`;
 export function pedazosPorLlegar() {
   const m = new Modelo(), l = new Modelo(), G = new T.Group(), aguas = [], cm = [], cl = [], az = semilla(77), PENA = ['#6d5a66', '#8d7a80', '#5b4c5b', '#a08c90', '#75636c'];
   EN_CAMINO.forEach(([x, y, z, r, que, k], i) => {
@@ -141,11 +146,11 @@ export function pedazosPorLlegar() {
     // El agua que se le cae y el hilo que lo jala.
     const q = que === 'mar' ? 5 : 2.6, ax = x + (que === 'reino' ? 13 : que === 'volcan' ? -14 : que === 'mar' ? 6 : 9); aguas.push(cortina([ax, y + 0.5, z + r * 0.8], [ax, y - r * 1.5, z + r * 0.8 + 5], q, q * 1.5, 1, { hebras: false, espuma: false }));
     const o = [...AMARRES[i]]; if (!o[1]) { const y0 = altura(o[0], o[2]); o[1] = y0 + 3; m.cil(0.3, 0.46, 3.2, ['#33443f', '#5d6f69'], { x: o[0], y: y0 + 1.2, z: o[2], n: 8 }).pon(new T.TorusGeometry(0.6, 0.13, 6, 16), '#e9b95a', { x: o[0], y: o[1], z: o[2] }); } for (const f of [0, Math.PI]) { const n = 46, H = Array.from({ length: n + 1 }, (_, j) => { const t = j / n, c = (a, b, d) => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * d; return [c(x, mezcla(x, o[0], 0.5), o[0]) + Math.cos(t * 60 + f) * 0.3, c(y + 0.6, mezcla(y, o[1], 0.5) - 10, o[1]) + Math.sin(t * 60 + f) * 0.3, c(z + r * 0.86, mezcla(z, o[2], 0.5), o[2])]; }); l.tubo(H, 0.24, f ? '#b8ffd9' : '#3fe39a', { n: 4, tramos: 70 }); }
-    for (let j = 0; j < 11; j++) { const t = 0.06 + az() * 0.55, s = 0.6 + az() ** 2 * 2.8; m.pon(new T.IcosahedronGeometry(s, 1).scale(1.2, 0.8, 1), [PENA[j % 5], '#c9b9b4'], { x: mezcla(x, o[0], t) + (az() - 0.5) * 22, y: mezcla(y, o[1], t) - 3 + (az() - 0.5) * 10, z: mezcla(z, o[2], t), ry: az() * 6 }); }
+    for (let j = 0; j < 11; j++) { const t = 0.06 + az() * 0.55, s = 0.6 + az() ** 2 * 2.8; m.pon(roca(j), [PENA[j % 5], '#b5a5a4'], { x: mezcla(x, o[0], t) + (az() - 0.5) * 22, y: mezcla(y, o[1], t) - 3 + (az() - 0.5) * 10, z: mezcla(z, o[2], t), ry: az() * 6, rz: j * 1.7, s: s * 1.1 }); }
     for (const [q, c] of [[m, cm], [l, cl]]) c.push(q.partes.reduce((a, g) => a + g.attributes.position.count, 0));
   });
   const agua = juntas(aguas), porIsla = agua.attributes.position.count / EN_CAMINO.length;
-  G.add(new T.Mesh(deCual(m.geometria(), cm), mate({ uniforms: { uBajan } }, { ...BAJA, brillo: 'outgoingLight += diffuseColor.rgb*vec3(.10,.17,.20)*uNoche;' })), new T.Mesh(deCual(l.geometria(), cl), mate({ uniforms: { uBajan } }, { ...BAJA, cabeza: `${RUIDO}\n${HILADO}`, brillo: 'outgoingLight = hilado(diffuseColor.rgb, vMundo.y*.13, vMundo.y)*(.80 + .5*uNoche);' })), new T.Mesh(deCual(agua, EN_CAMINO.map((_, i) => porIsla * (i + 1))), deLejos())); for (const o of G.children) o.userData.seco = true; return G; // desde la otra orilla, su reflejo lo tapa el prado (montar.js)
+  G.add(new T.Mesh(deCual(m.geometria(), cm), mate({ uniforms: { uBajan } }, { ...BAJA, cabeza: RUIDO, color: DE_CERCA, brillo: 'outgoingLight += diffuseColor.rgb*vec3(.10,.17,.20)*uNoche;' })), new T.Mesh(deCual(l.geometria(), cl), mate({ uniforms: { uBajan } }, { ...BAJA, cabeza: `${RUIDO}\n${HILADO}`, brillo: 'outgoingLight = hilado(diffuseColor.rgb, vMundo.y*.13, vMundo.y)*(.80 + .5*uNoche);' })), new T.Mesh(deCual(agua, EN_CAMINO.map((_, i) => porIsla * (i + 1))), deLejos())); for (const o of G.children) o.userData.seco = true; return G; // desde la otra orilla, su reflejo lo tapa el prado (montar.js)
 }
 /** Dónde se amarra cada hilo: tres en las argollas de la playa (remiendo-playa.js); los otros dos, en una estaca de la espalda. */
 const AMARRES = [[-88, 3.4, -57.6], [-70, 3.4, -63.4], [-49.5, 3.4, -60.6], [-6, 0, -52], [66, 0, -38]];

@@ -39,6 +39,9 @@ De dónde salió, sin que se note:
 | Las piedras | Triángulos de colores | Gastadas por punto y con la luz suave | |
 | El arriate | Flores de sombrilla y setos de bola | Pétalos sueltos y boj de hojas | El bordillo, seguido |
 
+## Lo que se retocó después
+La luz de los faroles de la tarima llega a quien actúa y la franja de delante del letrero lleva zacate y flores bajitas: está en el [875](875-el-paisaje-del-remendado.md).
+
 ## Lo que falta
 - El telón de la tarima, la plaza y los muros: van en sus turnos.
 - Medirlo en el PC y en el iPhone del dueño antes del PR.

@@ -1,6 +1,7 @@
 // Jardines del observatorio. Parterres con forma de trébol siguiendo
 // la curva de la loma, a juego con las terrazas del otro lado del lago.
 import { follaje } from './arboleda.js';
+import { pastoBajo } from './pasto-bajo.js';
 
 export const PRADERA = `
   float hierbaFina = .5+.5*cos(curva*1.56+.63*hn);
@@ -35,12 +36,12 @@ export function siembra({ m, az, curva, libre, piso, mata, planta, roca, gema, g
       const a = j * 2.094,
         xx = x + Math.sin(a) * 1.51,
         zz = z + Math.cos(a) * 1.51;
-      for (let k = 0; k < 9; k++) {
-        const t = k * 0.698;
+      for (let k = 0; k < 8; k++) {
+        const t = k * 0.785;
         const u = xx + 1.32 * Math.sin(t),
           v = zz + 1.32 * Math.cos(t);
         // (874) El boj, recortado en bolas de hojas: antes eran bolas lisas.
-        planta(u, v, () => follaje(m, 0, 0.24, 0, 0.6 + 0.05 * Math.sin(t * 4), seto, k + j, true), 0, 0.86);
+        planta(u, v, () => follaje(m, 0, 0.24, 0, 0.64 + 0.05 * Math.sin(t * 4), seto, k + j, true), 0, 0.86);
       }
       for (let i = 0; i < 12; i++) {
         const a = i * 2.4,
@@ -75,5 +76,6 @@ export function siembra({ m, az, curva, libre, piso, mata, planta, roca, gema, g
       }
     }
   }
+  pastoBajo({ m, piso, libre, marca }, { sirve: (x, z) => Math.abs(Math.abs(z - curva(x)) - 4.55) > 0.85, flores: [['#d9c27a', '#fffbe6'], ['#7a55c0', '#c9b0ff'], ['#d9584f', '#ffb09a'], ['#d9a02c', '#ffe89a']] });
   return 'El jardín de los tréboles';
 }

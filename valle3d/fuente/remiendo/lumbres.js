@@ -3,6 +3,8 @@ import { Vector3, Vector4 } from 'three';
 
 /** Las luces fijas de este mundo, además de los faroles: [x, y, z, alcance]. Los faroles de la playa (orilla-playa.js) y el del espantapájaros (espantajo.js). Alumbran la arena, los botones y el maíz sin gastar una lámpara. */
 const FIJAS = [[-76.6, 2.2, -46.9, 8.5], [-49.6, 2.1, -41.5, 8.5], [-70.2, 1.3, -45.6, 6.5], [-62.6, 1.3, -44.6, 6.5], [-85.4, 1.2, -48.2, 6.5], [19.14, 4.57, 88.82, 8.5]], n = (v) => v.toFixed(2);
+/** Lo que necesita declarado. */
+export const DECLARA = '';
 export const LUMBRES = /* glsl */ `
   if ((vMundo.x < -40. && vMundo.z < -34.) || (vMundo.x > 10. && vMundo.x < 28. && vMundo.z > 80. && vMundo.z < 98.)) {
     const vec4 F[${FIJAS.length}] = vec4[${FIJAS.length}](${FIJAS.map((q) => `vec4(${q.map(n).join(',')})`).join(', ')});
