@@ -115,6 +115,8 @@ function enCara(x, y) { const e = 0.12, z = frente(x, y), n = new T.Vector3(-(fr
 const OJO = { x: 3.95, y: 2.35, z: 4.75, ry: 0.34, rx: -0.04, rz: 0.1, r: 2.42, sx: 1 };
 const enMundo = (() => { const m = new T.Matrix4().compose(new T.Vector3(CAB.x, CAB.y, CAB.z), new T.Quaternion().setFromEuler(new T.Euler(CAB.rx, CAB.ry, 0, 'YXZ')), new T.Vector3(CAB.s, CAB.s, CAB.s)); return m; })();
 const OJOS = [-1, 1].map((l) => ({ c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: new T.Vector3(1, 0, 0).applyEuler(new T.Euler(OJO.rx, OJO.ry * l, -OJO.rz * l, 'YXZ')).transformDirection(enMundo).toArray() }));
+/** Cuánto cae el párpado hacia afuera: con la punta de adentro más alta, la mirada es dulce; al revés, enojada. El de la izquierda cae más: la cabeza está vuelta hacia el pueblo, y de frente se vería al revés. */
+const CAE = { [-1]: 0.56, 1: 0.32 };
 function ojo(c, l) {
   const { r, sx } = OJO, casq = (R, col, th, mira, o = {}) => c.en({ rx: mira[0], ry: mira[1] }, () => { const g = new T.SphereGeometry(R, 32, o.m ?? 8, 0, ARO, 0, th); g.rotateX(Math.PI / 2); c.pon(g, col, o); });
   c.en({ x: OJO.x * l, y: OJO.y, z: OJO.z, rx: OJO.rx, ry: OJO.ry * l, rz: -OJO.rz * l, sx, sy: 1, sz: 1 }, () => {
@@ -123,8 +125,8 @@ function ojo(c, l) {
     casq(r * 1.012, '#3f7f8c', 0.88, M); casq(r * 1.02, '#5aa9a8', 0.8, M); casq(r * 1.03, '#1d2233', 0.66, M);
     casq(r * 1.045, '#ffffff', 0.25, [M[0] - 0.34, M[1] + 0.24], { m: 5 }); casq(r * 1.045, '#ffffff', 0.12, [M[0] + 0.3, M[1] - 0.3], { m: 4 }); casq(r * 1.026, '#8fd6cc', 0.2, [M[0] + 0.62, M[1] + 0.02], { m: 4 });
     // El párpado de arriba, en arco y caído hacia afuera, que da una mirada tranquila; su borde, redondo.
-    const parpado = (R, th, inclina, col, canto, ojoN) => { const g = new T.SphereGeometry(R, 36, 12, 0, ARO, 0, th), B = new T.TorusGeometry(R * Math.sin(th), 0.13, 8, 44); B.rotateX(Math.PI / 2); B.translate(0, R * Math.cos(th), 0); for (const [q, k] of [[g, col], [B, canto]]) { const N = q.attributes.position; const uv = Array.from({ length: N.count }, (_, i) => [N.getX(i) + 40, N.getZ(i), q === g ? 0.55 : 0]); q.rotateX(inclina); c.pon(q, k, { piel: (i) => uv[i], ojo: ojoN }); } };
-    parpado(r * 1.085, 1.28, -0.98, PIEL[2], '#4a6aa8', l > 0 ? 2 : 1);
+    const parpado = (R, th, inclina, col, canto, ojoN) => { const g = new T.SphereGeometry(R, 36, 12, 0, ARO, 0, th), B = new T.TorusGeometry(R * Math.sin(th), 0.13, 8, 44); B.rotateX(Math.PI / 2); B.translate(0, R * Math.cos(th), 0); for (const [q, k] of [[g, col], [B, canto]]) { const N = q.attributes.position; const uv = Array.from({ length: N.count }, (_, i) => [N.getX(i) + 40, N.getZ(i), q === g ? 0.55 : 0]); q.rotateX(inclina); q.rotateZ(-CAE[l] * l); c.pon(q, k, { piel: (i) => uv[i], ojo: ojoN }); } };
+    parpado(r * 1.085, 1.28, -1.04, PIEL[2], '#4a6aa8', l > 0 ? 2 : 1);
   });
 }
 function cara(c) {

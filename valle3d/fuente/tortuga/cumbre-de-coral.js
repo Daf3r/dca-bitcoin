@@ -57,9 +57,9 @@ export function descanso(m, q, suelo, { a = 2.3, z0 = -1.5, z1 = 2.7, gradas = n
 /** Una mesa de coral: crece en vuelo desde su pie, con el borde en ondas y los anillos de cada año. `y`, su piso; `alto`, cuánto baja hasta el pie, y `pie`, hacia dónde se corre. */
 function mesa(m, { x, y, z, rx, rz, alto, C, tapa, s, pie = -1.2 }) {
   const n = 56, borde = Array.from({ length: n }, (_, j) => { const f = (j / n) * ARO, a = sin(f), q = cos(f), e = 4.2, k = (abs(a) ** e + abs(q) ** e) ** (-1 / e), o = 1 + 0.012 * sin(f * 11 + s) + 0.01 * sin(f * 5 - s); return [a * k * rx * o, q * k * rz * o]; });
-  const F = [[0.01, 0, tapa[0]], [0.62, 0, tapa[0]], [0.66, 0, tapa[1]], [0.86, 0, tapa[0]], [0.9, 0, tapa[1]], [0.965, -0.01, tapa[0]], [1.01, -0.1, '#fff1dc'], [1.025, -0.26, '#fff1dc'], [0.99, -0.46, C[0]], [0.84, -alto * 0.3, C[0]], [0.66, -alto * 0.56, C[1]], [0.52, -alto * 0.8, C[1]], [0.46, -alto, C[1]]];
-  // Por debajo, los nervios: uno sí y uno no, más hondo.
-  m.pon(...manta(F.length - 1, n, (i, j) => { const [k, dy, c] = F[i], [a, b] = borde[j % n], u = max(0, i - 8) / 4, q = k * (i > 8 && j % 2 ? 0.93 : 1); return [x + a * q, y + dy, z + b * q + pie * u, i > 8 && j % 2 ? mez(c, C[1], 0.6) : c]; }));
+  const F = [[0.01, 0, tapa[0]], [0.62, 0, tapa[0]], [0.66, 0, tapa[1]], [0.86, 0, tapa[0]], [0.9, 0, tapa[1]], [0.965, -0.01, tapa[0]], [1.01, -0.1, '#fff1dc'], [1.025, -0.26, '#fff1dc'], [0.99, -0.46, C[0]], [0.84, -alto * 0.3, C[0]], [0.66, -alto * 0.56, C[1]], [0.52, -alto * 0.8, C[1]], [0.43, -alto, C[1]], [0.27, -alto * 1.16, C[1]], [0.01, -alto * 1.26, C[1]]];
+  // Por debajo, los nervios: uno sí y uno no, más hondo; hacia el pie se borran. Acaba en una punta redonda que se mete en el arrecife.
+  m.pon(...manta(F.length - 1, n, (i, j) => { const [k, dy, c] = F[i], [a, b] = borde[j % n], u = max(0, i - 8) / 4, q = k * (i > 8 && j % 2 ? 0.93 + 0.07 * min(1, u * 1.35) : 1); return [x + a * q, y + dy, z + b * q + pie * u, i > 8 && j % 2 ? mez(c, C[1], 0.6) : c]; }));
 }
 /**
  * La repisa de los cuatro hermanos y Puppy: dos mesas de coral pegadas al pico de la izquierda. En la de arriba, su manta y su trampilla; en la de abajo, medio cuerpo más baja, los cojines del más chico y de Puppy. Las medidas son las de tres-lugares.js: `piso`, a qué altura
