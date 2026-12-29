@@ -5,10 +5,14 @@ import { PORTE_GENTE, SUELTOS_GENTE, vistenGente } from './gente-arrecife.js';
 import { vistenGente2 } from './gente-arrecife-2.js';
 import { LLENA_GENTE, oficiosGente, PLOMO_GENTE } from './gestos-arrecife.js';
 import { LLEGAN } from './gestos-mundo.js';
+import { lluviaGente } from './lluvia-arrecife.js';
 import { oso } from './osos.js';
 import { paso } from './util.js';
 
 export * as COSAS from './cosas-arrecife.js';
+export { anchos, guiones, invitan, prenden } from './guiones-arrecife.js';
+export { MOMENTO_MUNDO, ratoMundo } from './horas-arrecife.js';
+export { fino, TURNOS } from './pasos-arrecife.js';
 export { deja, SUYAS } from './suyas-arrecife.js';
 
 const { PI, max, sin } = Math, EJE = { x: new T.Vector3(1, 0, 0), z: new T.Vector3(0, 0, 1) }, Q = new T.Quaternion(), Q2 = new T.Quaternion(), M = new T.Matrix4(), N = new T.Matrix4(), W = new T.Vector3();
@@ -26,7 +30,7 @@ const mueve = (quien, primero) => (anima, _q, b) => {
     b[0].userData.puesto = puesto;
     arte.brazos.forEach((a, i) => { a.llena = Boolean(llena[i]) && tiene > 0.5; });
     su.scale.setScalar(1);
-    anima(t, quien === 'redera' && puesto ? { ...o, asienta: puesto } : o);
+    anima(t, quien === 'redera' && puesto ? { ...o, asienta: 0.97 * puesto } : o);
     mecida?.fin?.();
     if (tiene < 1 && LO_GUARDA.has(quien)) su.scale.multiplyScalar(max(1e-4, tiene));
     for (const { h, mano, f, puno } of enMano) {
@@ -50,6 +54,7 @@ export function visten(c) {
   LLEGAN.oficios = oficiosGente;
   const K = { ...c, FIJO, SUELTO };
   Object.assign(c.SUELTOS, SUELTOS_GENTE);
+  Object.assign(c.PRENDAS, lluviaGente(K));
   for (const [q, viste] of Object.entries({ ...vistenGente(K), ...vistenGente2(K) })) c.VESTIR[q] = (m) => {
     // Dos huesos de más, uno por mano. La redera, que se sienta, ya usa el 18 para el regazo (huesos-de-mas.js): los suyos van después.
     const primero = q === 'redera' ? 1 : 0;
@@ -59,11 +64,3 @@ export function visten(c) {
     m.mueve = mueve(q, primero);
   };
 }
-/** Uno de los diez, listo para la plaza. Lo que lleva en las manos lo guarda cuando una escena se las pide, como los de siempre. */
-export function vecino(quien, op) {
-  const s = oso(quien, op), casa = s.huesos[0].userData;
-  s.suelta = (k) => { casa.tiene = k; };
-  s.guarda = (si) => { casa.tiene = si ? 0 : 1; };
-  return s;
-}
-export const guiones = () => ({}), invitan = {}, anchos = {}, prenden = [], MOMENTO_MUNDO = {}, ratoMundo = () => '';
