@@ -52,7 +52,7 @@ export function arrecife(m, v, ha) {
   { const q = { x: c.x + 0.2, y: c.y + 0.3, z: c.z - 0.6, ry: 0.02 }, k = Math.cos(q.ry), s = Math.sin(q.ry); dos(q, () => casaCaracola(m, A, H, { suelo: (a, b) => altura(q.x + a * k + b * s, q.z - a * s + b * k) - q.y })); }
   dos({ x: tt.x, y: tt.y, z: tt.z, ry: -0.12 }, () => almejaConPerla(m, A, H, { pie: 6.2 }));
   // Donde se para «Tú» al llegar: su ficha mide 4 m y la grada, metro y medio.
-  descanso(m, { x: -21.29, y: 5.97, z: 55.15, ry: -0.325 }, altura, { a: 2.35, gradas: [9, 0.445, 0.205, 1.9] }); descanso(m, { x: 23.38, y: 27.4, z: 6.95, ry: 0.16 }, altura, { a: 2.25, z1: 3.6, gradas: [2, 0.34, 0.4, 1.8] });
+  descanso(m, { x: -21.29, y: 5.97, z: 55.15, ry: -0.325 }, altura, { a: 2.35, gradas: [9, 0.445, 0.205, 1.9] }); descanso(m, { x: 23.38, y: 27.4, z: 6.95, ry: 0.16 }, altura, { a: 2.25, z1: 3.6 });
   // Del camino al plato: tres gradas de coral.
   for (const [x, y, z, w] of [[28.4, 25.1, 7.9, 1.7], [29.4, 25.7, 7.5, 1.9], [30.3, 26.2, 7.1, 2]]) { m.bloque(w, 0.5, 1.7, x > 29 && x < 30 ? '#ffd9c4' : '#fff1dc', { x, y, z, ry: 0.3, r: 0.16 }); const p = Math.min(altura(x, z), y - 0.6) - 0.4; m.torno([[0.34, p], [0.26, mezcla(p, y, 0.4)], [0.4, y - 0.5], [0.72, y - 0.2]], ['#c9566a', '#ff8f7a'], { x, z, n: 10 }); } // cada una en su pie de coral
   { const [x, , z] = enCarey(141, 0.55); caracola(m, v, ha, x, en(x, z) + 0.2, z, { s: 0.86, ry: -0.5, tono: ['#fff6e6', '#4fb3b0', '#bdeee0'], puerta: '#e2504e' }); }

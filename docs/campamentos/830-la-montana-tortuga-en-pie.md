@@ -94,3 +94,5 @@ MUNDO=tortuga node valle3d/movimiento.mjs --fino
 
 ## El costado (29 dic 2026)
 Debajo del carey ya no hay una pared crema con una raya: sigue su piel, con pliegues, que sale en barriga y se mete en la arena o en el agua (`tortuga.js: costados`). Encima van dos hileras de placas del vientre, redondas y alternadas, y donde sale una aleta queda la piel sola.
+
+La terraza donde se para «Tú» en los 100 mil nace de la arena, con cantos al pie: la malla del suelo se dobla justo delante de su muro (`suelo-suyo.js: alPie`). La punta de la aleta que descansa pasa al lado de la escalera, no por debajo de sus gradas.

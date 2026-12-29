@@ -14,8 +14,12 @@ export const sigueArroyo = [[38.3, 119.6], [38.6, 121.6], [40.4, 123.7], [42.6, 
 export const alCosta = (h, x, z) => { if (x < 118) return h; const d = -dentroDe(NACIENTE_MAR, x + 1.5 * Math.sin(z * 0.31), z); return d > 0 ? Math.max(-4.6, mezcla(Math.min(h, 0.4), -0.6, tope(d / 3)) - d * 0.5) : Math.min(h, 0.4 - d * 0.3); };
 export const hunde = (z) => 9 * paso(124, 138, z);
 
+/** Un punto junto a la terraza donde se para «Tú» en los 100 mil (`arrecife.js: descanso`): `u`, a lo largo; `v`, hacia afuera. */
+const alPie = (u, v) => [-21.29 + u * Math.cos(-0.325) + v * Math.sin(-0.325), 55.15 - u * Math.sin(-0.325) + v * Math.cos(-0.325)];
 /** Los cantos de cada losa: el filo de arriba y el pie, con puntos seguidos para que la pared salga limpia. */
 export function puntosDelMonte({ altura, libre, pone }) {
+  // Al pie de la terraza de la aleta la arena cae de golpe a la playa: la malla la dobla justo delante del muro, y no en diagonal por dentro de él.
+  for (const [r, cada] of [[-0.55, 0.7], [0.05, 0.62], [0.7, 0.9]]) for (let i = 0; i * cada <= 5.4 + 2 * r; i++) { const [x, z] = alPie(-2.65 - r + i * cada, 2.8 + r); if (libre(x, z, 0.4)) pone(x, z); }
   // Donde el suelo se corta debajo del carey y donde el arrecife se apoya en él: dos hileras juntas, arriba y al pie, y la pared baja a plomo por dentro.
   const { en, filo, COSTAS } = FORMA.suyo;
   // Las costas del poniente y del naciente, en hileras.

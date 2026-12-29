@@ -173,9 +173,9 @@ const lista = (/** @type {any[]} */ l) => l.map((s) => s.quien).join(', ');
     const l = Math.hypot(s.x - FUENTE[0], s.z - FUENTE[1]);
     if (s.y < 4.5) { cerca = Math.min(cerca, l); assert.ok(l >= 3, `${k}: ${s.quien} está a ${l.toFixed(1)} m del centro de la fuente`); }
   }
-  // Los de la tortuga llevan dos de más, para lo que cuelga y para lo que se les mueve en la mano; la redera, otro para su red.
+  // Los de la tortuga llevan dos de más, para lo que cuelga y para lo que se les mueve en la mano; la redera, otro para su red; y el osezno de allá, uno para los anteojitos que lleva en la frente.
   // (691) «Tú» lleva aparte lo de su traje: la vara, el libro (dos tapas y una hoja) y sus cuatro chispas.
-  for (const s of g.todos) if (s.quien !== 'peluche') assert.equal(s.huesos.length, s.quien === 'tu' ? MAPA.tu : DIEZ.includes(s.quien) ? MAPA.huesos + (s.quien === 'redera' ? 1 : 0) : 18, s.quien);
+  for (const s of g.todos) if (s.quien !== 'peluche') assert.equal(s.huesos.length, s.quien === 'tu' ? MAPA.tu : DIEZ.includes(s.quien) ? MAPA.huesos + (s.quien === 'redera' ? 1 : 0) : 18 + (MAPA.id === 'tortuga' && s.quien === 'osezno' ? 1 : 0), s.quien);
   ok(`ninguno lleva dos cosas en la cabeza, el que más se acerca a la fuente queda a ${cerca.toFixed(1)} m y todos tienen sus huesos`);
 }
 
