@@ -6,8 +6,9 @@ import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const ENTERO = Boolean(process.env.DIA), MUNDOS = process.env.MUNDO ? [process.env.MUNDO.replace('valle', '')] : ['', 'reino', 'remiendo'], FECHA = process.env.FECHA ?? '2026-11-18';
+delete process.env.MUNDO; // el mapa se pide como lo pide una persona
 /** De qué hora a qué hora, en minutos de tele por tramo. */
-const TRAMOS = process.env.NUEVO ? [] : ENTERO ? Array.from({ length: 19 }, (_, i) => [5 + i, Number(process.env.DIA) > 1 ? Number(process.env.DIA) : 60]) : [[8.05, 26], [10, 26], [15.4, 26]];
+const TRAMOS = process.env.NUEVO ? [] : ENTERO ? Array.from({ length: 19 }, (_, i) => [5 + i, Number(process.env.DIA) > 1 ? Number(process.env.DIA) : 60]) : [[8.05, 21], [10, 21], [15.4, 21]];
 const s = await servidor('hoy'), b = await chromium.launch();
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
@@ -27,7 +28,11 @@ try {
       const l = document.createElement('canvas'), v = await V.montar(l, { gl: w.sinTarjeta(l), caja: () => [1920, 1080], hora: 'dia', vista: 'portada', t: 0, fijo: true, foto: false, altitud: 0.5, doce: () => seg, dia: otroDia(FECHA, 10), alArmar: (/** @type {any} */ q) => { a = q; } });
       v.tele.pon(true); v.cuadro({ t: 1, dt: 0.1, ver: false });
       for (let i = 0; i < 200 && !v.tele.mirones; i++) { v.tele.actos(); await new Promise((f) => setTimeout(f, 50)); }
-      const PASO = 0.25, anda = () => { seg += PASO; t += PASO; v.cuadro({ t, dt: PASO, ver: false }); };
+      // Para repartir el tiempo basta medio segundo; al vecino nuevo se le mira tan seguido como en la tele.
+      let PASO = 0.5;
+      const anda = () => { seg += PASO; t += PASO; v.cuadro({ t, dt: PASO, ver: false }); };
+      // Quienes viven solo en un mundo se bajan aparte, con el valle ya andando: se les espera antes de contar.
+      for (let i = 0; i < 80; i++) { anda(); await new Promise((f) => setTimeout(f, 60)); }
       const PARTE = /** @type {Record<string, string>} */ ({ portada: 'casa', plaza: 'plaza', tres: 'hermanos', cumbre: 'hermanos' });
       /** Un rato de tele desde esa hora: lo que se vio con la regla de ahora y lo que se veía con la de antes. */
       const rato = (/** @type {number} */ h0, /** @type {number} */ min, /** @type {(seg: number) => void} */ cada = () => {}) => {
@@ -61,6 +66,7 @@ try {
       // El que aún no existe: un oso cualquiera, en el prado, moviendo las manos. Llega a los dos minutos y se va a los nueve.
       let nuevo = null;
       if (!ENTERO) {
+        PASO = 0.25;
         const s = a.oso('panadera', { alto: 3.4 });
         s.quien = 'recien-llegado';
         s.obj.position.set(-2, 0.4, 104);

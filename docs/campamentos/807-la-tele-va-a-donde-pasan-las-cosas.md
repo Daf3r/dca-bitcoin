@@ -6,6 +6,8 @@ El dueño, 29 dic 2026: «los carteles de precios del modo TV están bien, sino 
 
 **A dónde mira.** Antes la cámara escogía un lugar; ahora escoge a alguien que está haciendo algo:
 1. **Quién hace qué** (`valle3d/fuente/actos.js`). Una vez por segundo el valle dice quién se mueve: los que juegan juntos cuentan como uno, y un vecino que llega cuenta sin que nadie lo apunte. No hay lista de nombres.
+   - De los que siempre andan juntos no se va a ver a uno suelto mientras los suyos corren al lado.
+   - Quien está de frente a la familia y le enseña algo es de ese grupo: se ve a todos.
 2. **Desde dónde se ve** (`valle3d/fuente/tapado.js`). Un mapa del valle visto desde arriba, con todo lo que tapa: el plano que escoge no tiene nada delante ni atraviesa nada, y abre lo suficiente para que nadie quede cortado.
 3. **A cuál le toca** (`app/static/director-tele.js`, cuentas puras). Cada parte tiene su cuota y se va a la que más debe. Quien acaba de llegar, o está celebrando, pasa antes. Se queda hasta que termine, entre 25 y 60 segundos, y puede pasar de una actividad a la de al lado sin volver a la portada.
 
