@@ -28,7 +28,7 @@ export function cose(g, filas) {
 
 /** Por dónde va el camino encendido encima de ella: cada ocho metros, a la altura de los faroles. */
 const FAROLES = Array.from({ length: 13 }, (_, i) => { const { x, y, z } = enLargo(14 + i * 8).p; return [x, y + 1.6, z]; });
-/** Su piel. `escama`, cuánto mide una, en metros; `ojos`, dónde están (respira.js). El carey lleva -1 en `cuero.z`: va pulido y brilla. De día, un borde claro; de noche, la luna por un lado y el pueblo por abajo. */
+/** Su piel. `escama`, cuánto mide una, en metros; `ojos`, dónde están (respira.js). El carey lleva -1 en `cuero.z`: va pulido y brilla; un escudo de la piel, -0.75. De día, un borde claro; de noche, la luna por un lado y el pueblo por abajo. */
 export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); return mate({}, {
   cabezaV: `attribute vec4 cuero; attribute float cierra; varying vec3 vPiel, vSuyo; ${m.cabeza}`, vertice: `vPiel = cuero.xyz; vSuyo = position; ${m.vertice}`,
   cabeza: `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe; uniform float uReloj;\n${RUIDO}\nconst vec3 CAMINO[${FAROLES.length}] = vec3[${FAROLES.length}](${FAROLES.map((q) => `vec3(${q.map((n) => n.toFixed(1)).join(', ')})`).join(', ')});\nfloat rampa(float a, float b, float x){ float u = clamp((x - a)/(b - a), 0., 1.); return 6.*u*(1. - u)/(b - a); }\nvec3 celda(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = .5 + (azar2(i + g) - .5)*.62; float d = length(g + o - f); if (d < a) { b = a; a = d; id = i + g; } else if (d < b) b = d; } return vec3(a, b - a, azar1(id)); }`,
@@ -53,18 +53,18 @@ export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); re
     }
     // El carey, placa por placa: anillos de crecimiento con su surco, vetas de miel sueltas que salen hacia el borde, el filo gastado y musgo en las juntas. En el filo (-2), los anillos siguen la orilla del pétalo.
     if (vPiel.z < -.5) {
-      float id = floor(vPiel.x/10. + .5); vec2 e = vec2(vPiel.x - id*10., vPiel.y); bool ala = vPiel.z < -1.5; float k = ala ? e.y : length(e); vec2 di = ala ? vec2(e.x*1.6, .3) : e/max(k, .02);
+      float id = floor(vPiel.x/10. + .5), miel = vPiel.z > -.9 ? 0. : 1.; vec2 e = vec2(vPiel.x - id*10., vPiel.y); bool ala = vPiel.z < -1.5; float k = ala ? e.y : length(e); vec2 di = ala ? vec2(e.x*1.6, .3) : e/max(k, .02);
       float on = k*7.5 + (ruido(di*2.1 + id*3.1) - .5)*.7, an = fract(on), paso1 = fwidth(on), ancho = max(.13, 2.2*paso1), ve2 = smoothstep(.45, .16, paso1), surco = smoothstep(0., ancho, an)*smoothstep(1., 1. - ancho, an), den = smoothstep(.10, .24, k);
-      base *= mix(1., (.70 + .36*surco)*(.90 + .20*azar1(vec2(floor(on), id))), ve2*den); relieve = .014*(ruido(e*26. + id) - .5)*smoothstep(.12, .03, fina);
-      cuesta = .040*den*smoothstep(.24, .07, paso1)*(rampa(0., ancho, an) - rampa(1. - ancho, 1., an))*vec2(dFdx(on), dFdy(on));
+      base *= mix(1., mix(.92, 1., miel)*(mix(.84, .70, miel) + mix(.24, .36, miel)*surco)*(.90 + .20*azar1(vec2(floor(on), id))), ve2*den); relieve = .014*(ruido(e*26. + id) - .5)*smoothstep(.12, .03, fina);
+      cuesta = .040*mix(.6, 1., miel)*den*smoothstep(.24, .07, paso1)*(rampa(0., ancho, an) - rampa(1. - ancho, 1., an))*vec2(dFdx(on), dFdy(on));
       // Rayones: lo que ha rozado en tantos años. Van sueltos, cada placa con su rumbo.
       float gi = id*2.4; vec2 ra = vec2(e.x*cos(gi) - e.y*sin(gi), e.x*sin(gi) + e.y*cos(gi)); float rz = smoothstep(.80, .93, ruido(vec2(ra.x*2.1 + id*5., ra.y*30.)))*smoothstep(.52, .70, ruido(ra*3.1 + id*1.3))*smoothstep(.20, .06, fina); base = mix(base, base*1.5 + vec3(.045,.05,.045), rz*.8); relieve -= .012*rz*smoothstep(.10, .03, fina);
       float ve = ruido(di*4.6 + id*7.3 + k*.7)*.62 + ruido(e*8. + id*1.7)*.38; ve = smoothstep(.55, .78, ve)*smoothstep(.16, .5, k)*smoothstep(1., .72, k)*(ala ? .5 : 1.);
-      base = mix(base, vec3(.58, .38, .14), ve*.40);
+      base = mix(base, mix(base*1.55 + .02, vec3(.58, .38, .14), miel), ve*.40);
       // (869) Las llamas del carey salen del centro de la placa hacia la orilla.
       { vec3 gC; vec2 dx = dFdx(e)*2.4, dy = dFdy(e)*2.4; vec2 tC = granoDe(vec3(ala ? e.x*2.4 : atan(e.y, e.x)*1.14592 + id*.7, k*2.4 + id*1.3, 0.), vec3(dx, 0.), vec3(dy, 0.), vec3(0., 0., 1.), CAPA_CAREY, 0., gC);
-        float ll = uTrama.x*den*smoothstep(1., .86, k); base = mix(base, vec3(.66, .40, .11), clamp(tC.x*1.5, 0., .7)*ll); base *= 1. + .5*min(tC.x, 0.)*ll; }
-      float g = ruido(vMundo.xz*1.1 + vMundo.y*.8), ga = smoothstep(.86, .97, k + (g - .5)*.13); base = mix(base, vec3(.60, .50, .30), ga*.62);
+        float ll = uTrama.x*den*smoothstep(1., .86, k); base = mix(base, mix(base*1.9 + .03, vec3(.66, .40, .11), miel), clamp(tC.x*1.5, 0., .7)*ll); base *= 1. + .5*min(tC.x, 0.)*ll; }
+      float g = ruido(vMundo.xz*1.1 + vMundo.y*.8), ga = smoothstep(.86, .97, k + (g - .5)*.13); base = mix(base, mix(base*1.5 + .05, vec3(.60, .50, .30), miel), ga*.62);
       float mu = smoothstep(.84, .98, k + (g - .5)*.12)*(ala ? .55 : 1.)*smoothstep(.52, .66, ruido(vMundo.xz*.29 + 5.)); base = mix(base, mix(vec3(.05,.13,.05), vec3(.15,.25,.08), g), mu*.8);
     }
     diffuseColor.rgb = base; cuesta *= 1. + .35*uTrama.y;

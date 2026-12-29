@@ -115,14 +115,22 @@ function redTendida(m, arena) {
   const [x, z] = [HAMACA.x + 3.1, HAMACA.z + 1.5]; flotador(m, m, x, arena(x, z) + 0.36, z, 0.42); flotador(m, m, x + 0.85, arena(x + 0.85, z + 0.3) + 0.24, z + 0.3, 0.3, '#ffc27a');
   m.en({ x: x - 1.5, y: arena(x - 1.5, z + 0.2), z: z + 0.2, ry: 0.4 }, () => { m.es('palma', () => m.torno([[0, 0.02], [0.42, 0], [0.56, 0.5], [0.6, 0.52], [0.58, 0.58], [0.52, 0.54], [0.4, 0.1], [0, 0.1]], (_x, h) => (h > 0.48 ? '#8a5f33' : '#c79a5c'), { n: 20 })); for (let i = 0; i < 5; i++) m.esfera(1, ['#8fc3cf', '#a9d6dc'][i % 2], { x: 0.24 * cos(i * 1.9), y: 0.46 + 0.05 * (i % 3), z: 0.24 * sin(i * 1.9), sx: 0.3, sy: 0.08, sz: 0.11, ry: i * 1.3, rz: 0.2, n: 8 }); });
 }
+/** Una piedra rodada por el mar: bulto suave, ninguna igual. */
+function piedraRodada(i) {
+  const g = new T.IcosahedronGeometry(1, 2), p = g.attributes.position, n = g.attributes.normal;
+  for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), l = 1 + 0.13 * sin(x * 2.1 + i * 1.9) * cos(z * 2.4 - i) + 0.07 * sin(y * 4.1 + i * 3 + x * 2); p.setXYZ(k, x * l, y * l, z * l); n.setXYZ(k, x, y, z); }
+  return g;
+}
 /** La fogata: su rueda de piedras, los leños en carpa y dos troncos para sentarse. */
 function hoguera(m, v, arena) {
   const [x, z] = HOGUERA, y = arena(x, z), az = semilla(834);
   m.en({ x, y, z }, () => v.en({ x, y, z }, () => {
     m.torno([[0, 0.05], [0.7, 0.05], [1, 0.02], [1.25, -0.06]], (_x, h) => (h > 0.03 ? '#5d5148' : '#a98f6c'), { n: 20 });
-    for (let i = 0; i < 11; i++) { const a = (i / 11) * ARO, s = 0.2 + az() * 0.08; m.pon(new T.IcosahedronGeometry(s, 1), ['#d9ae97', '#b98a80', '#ecd6bc', '#a58b80'][i % 4], { x: sin(a) * 0.96, y: 0.12, z: cos(a) * 0.96, sy: 0.8, ry: az() * 6, rx: az() }); }
+    for (let i = 0; i < 11; i++) { const a = (i / 11) * ARO + (az() - 0.5) * 0.12, s = 0.21 + az() * 0.08; m.es('coral', () => m.pon(piedraRodada(i), ['#d9ae97', '#b98a80', '#e2c9ac', '#a58b80'][i % 4], { x: sin(a) * 0.97, y: 0.11, z: cos(a) * 0.97, sx: s * (1.05 + 0.3 * az()), sy: s * (0.72 + 0.16 * az()), sz: s, ry: a + (az() - 0.5) * 0.7, rx: (az() - 0.5) * 0.3 })); }
     for (let i = 0; i < 6; i++) { const a = (i / 6) * ARO + 0.3; tronco(m, [[sin(a) * 0.68, 0.08, cos(a) * 0.68], [sin(a) * 0.32, 0.5, cos(a) * 0.32], [-sin(a) * 0.06, 0.94, -cos(a) * 0.06]], 0.085, { sem: i + 3, c: ['#6b4a34', '#8d6748'], n: 7, nudos: 0 }); }
-    for (let i = 0; i < 9; i++) v.pon(new T.DodecahedronGeometry(0.08 + (i % 3) * 0.025, 0), i % 2 ? '#ff7a2c' : '#ffb04a', { x: sin(i * 2.4) * 0.13 * i ** 0.6, y: 0.1, z: cos(i * 2.4) * 0.13 * i ** 0.6 });
+    // El rescoldo: carbones quebrados, y entre ellos apenas lo rojo.
+    for (let i = 0; i < 16; i++) { const r = 0.12 * i ** 0.55, a = i * 2.4; m.pon(piedraRodada(i + 3), i % 3 ? '#3a302b' : '#8b8078', { de: 'madera', x: sin(a) * r, y: 0.09 + 0.05 * az(), z: cos(a) * r, sx: 0.09 + 0.05 * az(), sy: 0.055, sz: 0.06, ry: az() * 6 }); }
+    for (let i = 0; i < 7; i++) v.pon(piedraRodada(i), i % 2 ? '#e8561f' : '#ff9a3c', { x: sin(i * 2.4 + 1) * 0.12 * i ** 0.6, y: 0.075, z: cos(i * 2.4 + 1) * 0.12 * i ** 0.6, sx: 0.06, sy: 0.045, sz: 0.04, ry: i });
   }));
   for (const [dx, dz, ry, L, s] of [[-2.35, -0.5, 1.25, 1.35, 11], [1.1, -2.15, 0.12, 1.5, 12]]) { const X = x + dx, Z = z + dz; m.en({ x: X, z: Z, ry }, () => tronco(m, [-1, -0.35, 0.35, 1].map((u) => { const px = u * L; return [px, arena(X + px * cos(ry), Z - px * sin(ry)) + 0.26 + 0.03 * sin(u * 5), 0.06 * sin(u * 3)]; }), 0.32, { sem: s, n: 10 })); }
 }

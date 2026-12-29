@@ -14,7 +14,11 @@ import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 const { en: enCarey } = FORMA.suyo;
 /** El arroyo entero: nace de lo que le escurre a ella, junto a la cabeza, llena una poza, pasa por la cueva y baja a la laguna en gradas. */
 export function rio() {
-  const mar = 'float mr = smoothstep(52., 58., vMundo.z);', suya = { ...AGUAS, color: `${mar} ${AGUAS.color.replace('smoothstep(.70, .84, f)*.62', 'smoothstep(.70, .84, f)*mix(.62, .40, mr)')} c *= mix(vec3(1.), vec3(.80,1.16,.94), mr);` };
+  const mar = 'float mr = smoothstep(52., 58., vMundo.z);', suya = { ...AGUAS, color: `${mar} ${AGUAS.color.replace('smoothstep(.70, .84, f)*.62', 'smoothstep(.70, .84, f)*mix(.62, .16, mr)')} c *= mix(vec3(1.), vec3(.80,1.16,.94), mr);
+      // Lo que cae a la laguna: hebras largas que se cruzan, la orilla blanca y rota, y el agua clara entre medio.
+      float pe = 1. - abs(normalize(cross(dFdx(vMundo), dFdy(vMundo))).y), inc = max(cae, .5*smoothstep(.0002, .0008, pe) + .5*smoothstep(.004, .05, pe));
+      if (mr*inc > .02) { float cu = ruido(vec2(vS.x*2.3 + 3., vS.y*.38 - uTiempo*1.0)), a2 = ruido(vec2(vS.x*30. + cu*3., vS.y*.8 - uTiempo*2.5)), he = (.5 + .5*sin(vS.x*17. + cu*9.))*.46 + (.5 + .5*sin(vS.x*41. - cu*13. + 2.))*.24 + a2*.30;
+        vec3 cl = mix(mix(uRio, uRioBajo, .72), uEspuma, smoothstep(.34, .95, he)*.72); cl = mix(cl, uEspuma, smoothstep(.62, .98, s + (a2 - .5)*.5)*.85); c = mix(c, cl, mr*min(1., inc*1.3)); }` };
   const pende = (c, i) => { const a = c[Math.max(0, i - 2)].p, b = c[Math.min(c.length - 1, i + 2)].p; return Math.max(0, a.y - b.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); };
   let material = null;
   const G = rioDelValle({

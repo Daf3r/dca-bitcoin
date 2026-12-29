@@ -40,7 +40,13 @@ export const BAJOS = {
           vec3 claro = mix(uAguaBaja, mix(vec3(.62, 1.5, 1.22), vec3(.9, .85, 1.1), smoothstep(0., .45, uNoche))*al, .55), hon = uAgua*mix(vec3(.30, .74, 1.02), vec3(.9), smoothstep(.0, .8, uNoche));
           hon *= .86 + .28*ruido(vec2(P.x*.004 + 3., P.z*.017 + t*.004));
           vec3 agua = mix(hon, claro, smoothstep(.04, .82, bj)); agua = mix(agua, agua*vec3(.42, .60, .74), cor*.8);
-          c = mix(agua, ref, clamp(fr, 0., .62)*mix(mix(.62, .34, bj), .92, smoothstep(0., .5, uNoche)));`,
+          c = mix(agua, ref, clamp(fr, 0., .62)*mix(mix(.62, .34, bj), .92, smoothstep(0., .5, uNoche)));
+          // De cerca y en lo bajito se ve el fondo: los rizos de la arena y la red de luz que tiembla encima.
+          float ce = smoothstep(105., 32., d)*smoothstep(.02, .22, hondo)*smoothstep(3.0, .7, hondo);
+          if (ce > .01) {
+            vec2 fq = P.xz + o*.45; float ri = sin(fq.y*3.4 + fq.x*.7 + 3.4*ruido(fq*.35)), k1 = abs(ruido(fq*.72 + vec2(t*.11, t*.07)) - .5), k2 = abs(ruido(fq*1.05 - vec2(t*.09, -t*.12) + 5.) - .5);
+            c *= 1. + ce*(.075*ri + .16*(ruido(fq*.23 + 9.) - .5)); c += uBrillo*ce*(smoothstep(.10, .0, k1)*.55 + smoothstep(.085, .0, k2)*.45)*mix(.20, .05, smoothstep(0., .5, uNoche));
+          }`,
   espuma: `{ float q = deElla(P.xz);
           if (q > -3. && q < 9. && P.z < 30.) {
             float va = sin(t*.55 + P.x*.09 - P.z*.07)*.5 + .5, r1 = ruido(P.xz*.55 + vec2(t*.10, -t*.07)), r2 = ruido(P.xz*1.7 - t*.12), b = q + (r1 - .5)*1.9 + (r2 - .5)*.7 - va*.7;

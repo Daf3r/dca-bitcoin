@@ -25,8 +25,17 @@ export function playa(c, x, z, y, { n, g }) {
   c.multiplyScalar(1 - 0.075 * r * r * paso(0.35, 0.65, ruido(x * 0.21 + 7, z * 0.3 + 2)) * paso(-4.4, -3, z));
   c.lerp(MOJADA, paso(0.26, 0.02, y + (g - 0.5) * 0.1) * paso(-2.6, -4.2, z)).lerp(RAYA, 0.5 * paso(0.3, 0.04, abs(d)) * paso(0.36, 0.6, g));
 }
-/** La ola que va y viene: la espuma sube y baja por la arena. */
-export const ESPUMA = '(smoothstep(.40, .06, vH + (q - .5)*.30 + .09*sin(uTiempo*.7 + vP.x*.33))*.5 + smoothstep(.13, .04, vH + (r - .5)*.14)*.3)';
+/** La ola que va y viene: la espuma sube y baja por la arena. Antes de ella, y en el mismo renglón del sombreador de ../orilla.js, el fondo: en lo bajito se ve la arena con sus rizos y la red de luz que tiembla encima. */
+export const ESPUMA = `0.); {
+          vec2 fq = vP.xz; float tt = uTiempo, ba = smoothstep(2.1, .25, vH)*smoothstep(-.02, .16, vH), le = smoothstep(.16, .03, length(fwidth(fq)));
+          float ri = sin(fq.y*5.2 + fq.x*.9 + 3.6*ruido(fq*.55)), k1 = abs(ruido(fq*1.05 + vec2(tt*.13, tt*.08)) - .5), k2 = abs(ruido(fq*1.6 - vec2(tt*.10, -tt*.14) + 5.) - .5);
+          c = mix(c, vec3(.86,.72,.50)*mix(luz, vec3(1.), .35)*mix(1., .30, uNoche), .34*smoothstep(.62, .06, vH)*(1. - vT.a));
+          c *= 1. + ba*le*(.085*ri + .20*(ruido(fq*.4 + 9.) - .5));
+          c += luz*ba*le*(smoothstep(.10, .0, k1)*.6 + smoothstep(.085, .0, k2)*.45)*mix(.26, .07, uNoche);
+        }
+        c = mix(c, mix(luz, vec3(1.), .5), (smoothstep(.40, .06, vH + (q - .5)*.30 + .09*sin(uTiempo*.7 + vP.x*.33))*.5 + smoothstep(.13, .04, vH + (r - .5)*.14)*.3)`;
+/** De qué arena es un punto del suelo, por lo alto que queda. Las tres van seguidas en la lista de capas (texturas-mundo.js): entre dos puntos distintos el cambio cae a la mitad y no pasa por ninguna otra. */
+export const arenaDe = (y) => (y < 0.1 ? 'mojada' : y < 0.2 ? 'pisada' : 'seca');
 export const honda = (cual) => (cual === 'mangle' ? -1.9 : -0.5), FLOTA = -0.55;
 export const deObra = (cual) => /^(piedra|coral|concha|palito|raicillas)$/.test(cual);
 export const alBorde = (m, x, y, z, az) => (az() < 0.45 ? PLAYA.concha?.(m, x, y, z, 1.1 + az() * 0.5, az) : PLAYA.coral?.(m, x, y - 0.02, z, 0.13 + az() * 0.09, az));

@@ -5,5 +5,24 @@ import { hojasMate } from './pueblo.js';
 export { bolaDeHojas, copa, follaje, Hojas, pinito } from '../arboleda.js';
 
 export const pino = (n) => ARBOLES.pino(n), redondo = (semi) => ARBOLES.redondo(semi), florido = () => ARBOLES.florido();
+/** La penca de la palma: el nervio claro y, a cada lado, sus hojillas, con la sombra que se hacen unas a otras. `fibra` (flora-suya.js) dice por dónde queda cada punto. De lejos se borran solas. */
+const PENCA = `if (vFibra.y > .5) {
+      float an = vFibra.y - 1., pa = (vFibra.x - an*.30)*15., lejos = fwidth(pa), si = 1. - smoothstep(.22, .75, lejos), hoja = fract(pa), cual = fract(sin(floor(pa)*37.7 + floor(vMundo.x*.7)*5.1)*917.3);
+      float lomo = smoothstep(0., .30, hoja)*(1. - smoothstep(.62, 1., hoja)), nervio = 1. - smoothstep(.05, .11 + fwidth(an), an);
+      diffuseColor.rgb *= mix(vec3(.60, .72, .74), vec3(1.), smoothstep(.0, .55, an)); diffuseColor.rgb *= mix(1., (.34 + .84*lomo)*(.82 + .36*cual), si*smoothstep(.03, .14, an));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.72, .74, .30), nervio*.6*(1. - smoothstep(.02, .09, fwidth(an))));
+      diffuseColor.rgb *= mix(vec3(1.), vec3(1.22, 1.04, .56), smoothstep(.70, 1., an + .3*cual)*.6);
+    }`;
 /** En la época seca la palma también se dora, a medias. */
-export const deHojas = (seco) => hojasMate({ seco: seco || 0.62 });
+export function deHojas(seco) {
+  const m = hojasMate({ seco: seco || 0.62 });
+  if (seco) return m;
+  const antes = m.onBeforeCompile, clave = m.customProgramCacheKey();
+  m.onBeforeCompile = (s, r) => {
+    antes(s, r);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fibra; varying vec2 vFibra;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFibra = fibra;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFibra;').replace('#include <lights_lambert_fragment>', `${PENCA}\n#include <lights_lambert_fragment>`);
+  };
+  m.customProgramCacheKey = () => `${clave}penca`;
+  return m;
+}

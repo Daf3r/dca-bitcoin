@@ -25,7 +25,7 @@ function prende(p, colores) {
 }
 /** Una palmera suelta: el tronco cimbrado, con sus anillos, y nueve palmas en arco. `n`, cuántas; de lejos bastan menos. */
 function palmera(n = 9) {
-  const m = new Modelo(), az = semilla(77), eje = tronco, N = min(9, max(6, n)), K = n < 8 ? 4 : 5;
+  const m = new Modelo(), az = semilla(77), eje = tronco, N = min(9, max(6, n)), K = n < 8 ? 4 : 5, fibra = [];
   m.tubo(Array.from({ length: 7 }, (_, i) => (i ? eje(i / 6) : [0, -0.4, 0])), (t) => 0.15 - 0.06 * t + 0.06 * (1 - t) ** 6, (_x, _y, _z, i) => (Math.floor(i / 4) % 2 ? '#937453' : '#b0926f'), { n: 3, tramos: 7, tapas: false });
   const [cx, cy, cz] = eje(1), pos = [], col = [], V = new T.Vector3(), c = new T.Color(), A = new T.Color('#2f8a4e'), B = new T.Color('#9ad05c');
   for (let i = 0; i < 2; i++) m.pon(new T.OctahedronGeometry(0.14, 0), '#8a5a2c', { x: cx + cos(i * 2.1) * 0.14, y: cy - 0.12, z: cz + sin(i * 2.1) * 0.14 });
@@ -37,6 +37,8 @@ function palmera(n = 9) {
       const p = rib(u0).toArray(), q = rib(u1).toArray(), r = rib(min(1.06, um + 0.12)).toArray();
       r[0] += -sa * l * w; r[2] += ca * l * w; r[1] -= 0.42 * w;
       pos.push(...(l > 0 ? [...p, ...r, ...q] : [...p, ...q, ...r]));
+      // Por dónde queda cada esquina: metros a lo largo de la penca y, del nervio (1) a la punta (2), a lo ancho. Con eso se pintan sus hojillas (arboleda.js).
+      const P = [u0 * L, 1], R = [min(1.06, um + 0.12) * L, 2], Q = [u1 * L, 1]; fibra.push(...(l > 0 ? [...P, ...R, ...Q] : [...P, ...Q, ...R]));
       for (const v of l > 0 ? [0, 1, 0] : [0, 0, 1]) { c.copy(A).lerp(B, 0.2 + 0.35 * um + 0.4 * v); c.toArray(col, col.length); }
     }
   }
@@ -47,7 +49,9 @@ function palmera(n = 9) {
   const no = g.attributes.normal.array;
   for (let i = 0; i < no.length; i += 3) if (no[i + 1] < 0) { no[i] *= -1; no[i + 1] *= -1; no[i + 2] *= -1; }
   m.pon(g, new Float32Array(col));
-  return m.geometria();
+  const todo = m.geometria(), f = new Float32Array(todo.attributes.position.count * 2);
+  f.set(fibra, f.length - fibra.length); // la copa es lo último que se puso
+  return todo.setAttribute('fibra', new T.BufferAttribute(f, 2));
 }
 
 const VERDES = ['#7fa860', '#8fb56a', '#6f9f66', '#9dbb68', '#78a672'], CONCHAS = ['#fff3e0', '#f0705a', '#f9b7a6', '#ffd9a0', '#e88f86', '#bfe6dc'], PAJA = ['#b9b878', '#a8b06a', '#c6bf82', '#9fae6c'], CLARO = new T.Color();

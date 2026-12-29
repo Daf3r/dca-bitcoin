@@ -8,7 +8,8 @@ import { MAR } from './piezas-mar.js';
 const { PI, sin, cos, abs, hypot, max, min, floor } = Math, ARO = PI * 2, C1 = new T.Color(), V1 = new T.Vector3(), hechas = new Map();
 const una = (k, haz) => { let g = hechas.get(k); if (!g) hechas.set(k, (g = haz())); return g; };
 const forma = (haz) => { const m = new Modelo(); haz(m); return m.geometria(); };
-const pega = (m, g, o) => m.pon(g, new Float32Array(g.attributes.color.array), o);
+/** Pone una forma ya hecha con sus colores y con el material que cada parte traía: si no, se le buscaría uno por el color. */
+const pega = (m, g, o) => { m.pon(g, new Float32Array(g.attributes.color.array), o); const { piel } = g.attributes; if (piel && m.partes.at(-1).attributes.piel) m.partes.at(-1).setAttribute('piel', piel); return m; };
 const toca = (l, az) => l[(az() * l.length) | 0];
 /** Triángulos sueltos con su color; la luz les da como si fueran de una copa redonda alrededor de `centro`. */
 function hojas(m, l, centro) {
@@ -73,7 +74,14 @@ const conchita = (k) => forma((m) => { const [A, B] = [['#f7c3b2', '#fff3e0'], [
 /** Un caracolito acostado. */
 const caracolito = (k) => forma((m) => { const [A, B] = [['#f0b088', '#fff3e0'], ['#e98f86', '#ffe3d2'], ['#b9a0cf', '#fff3e0']][k]; m.torno([[0, -0.16], [0.05, -0.15], [0.085, -0.09], [0.066, -0.05], [0.07, -0.02], [0.048, 0.02], [0.05, 0.05], [0.03, 0.08], [0, 0.17]], (_x, y) => (floor((y + 0.2) * 16) % 2 ? A : B), { n: 7, rx: PI / 2, y: 0.06 }); });
 /** Piedra de coral: gris crema, con sus agujeros. Es coral muerto, de la que usan aquí para muros. */
-const porosa = (k) => forma((m) => { const g = roca(k), p = g.attributes.position; m.pon(g, ['#c9a98a', '#efdfc4']); const az = semilla(k * 23 + 9); for (let i = 0; i < 9; i++) { const j = (az() * p.count) | 0, q = [p.getX(j), p.getY(j), p.getZ(j)], L = hypot(...q); if (q[1] < 0) continue; m.pon(new T.CircleGeometry(0.1 + az() * 0.08, 6), '#a5836a', { x: q[0] * 0.93, y: q[1] * 0.93, z: q[2] * 0.93, ry: Math.atan2(q[0], q[2]), rx: -Math.asin(q[1] / L) }); } });
+const porosa = (k) => forma((m) => {
+  const g = new T.IcosahedronGeometry(1, 2), p = g.attributes.position, n = g.attributes.normal, v = new T.Vector3(), ancho = 0.86 + (k % 3) * 0.1, alto = 0.62 + (k % 2) * 0.14;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); const l = 0.94 + 0.13 * sin(v.x * 2.7 + k * 1.9) * cos(v.z * 2.3 - k) + 0.07 * sin(v.y * 4.1 + v.x * 3.3 + k * 2.6);
+    p.setXYZ(i, v.x * l * ancho, max(v.y * l * alto, -0.4), v.z * l); n.setXYZ(i, v.x / ancho, v.y / alto, v.z); v.fromBufferAttribute(n, i).normalize(); n.setXYZ(i, v.x, v.y, v.z);
+  }
+  m.es('estrella', () => m.pon(g, (_x, y) => (y > 0.42 ? '#fff3de' : y > 0.05 ? '#eed7b8' : '#c9a688')));
+});
 
 export const PLAYA = {
   mangle: (m, x, y, z, s, az) => pega(m, una(`mangle${(az() * 3) | 0}`, () => mangle(floor(az() * 3))), { x, y, z, sx: s, sy: s * (0.92 + az() * 0.2), sz: s, ry: az() * 6.3 }),

@@ -32,6 +32,11 @@ const CAPAS = {
     const m = nube(3, 3, 4), c = celdas(9, 9, (a, b, k, x, y) => { const p = paso(0.02, 0.3, b - a), hueco = 1 - paso(0.08, 0.34, a), rayo = 0.5 + 0.5 * cos(atan2(y, x) * 9); return (1 - p) * 0.5 + p * (0.62 - hueco * (0.42 + 0.2 * k[0]) + rayo * 0.12 * (1 - hueco)); }, 0.7), g = nube(22, 22, 2);
     return [de((i) => 0.5 + (m[i] - 0.5) * 0.8 + (c[i] - 0.5) * 0.42 + (g[i] - 0.5) * 0.18), de((i) => c[i] * 0.75 + m[i] * 0.35 + g[i] * 0.08)];
   } },
+  /** Hoja gruesa, de las que aguantan el sol y la sal: venas claras que se reparten desde el nervio, y el verde a manchas. */
+  hoja: { lado: 1.05, color: 1.15, relieve: 0.8, haz: ({ nube, celdas, de }) => {
+    const m = nube(4, 4, 4), v = celdas(7, 7, (a, b) => 1 - paso(0.02, 0.13, b - a), 0.7), w = celdas(19, 19, (a, b) => 1 - paso(0.02, 0.2, b - a), 0.5);
+    return [de((i) => 0.42 + (m[i] - 0.5) * 0.8 + v[i] * 0.34 + w[i] * 0.12), de((i) => 0.6 - v[i] * 0.45 - w[i] * 0.14 + m[i] * 0.2)];
+  } },
   /** Arena seca: el grano, que brinca al sol, y restos de concha. Los rizos del viento los pone el suelo (mundo.js), que sabe por dónde sopla. */
   seca: { lado: 1.8, color: 0.8, relieve: 0.7, haz: ({ nube, ruido, celdas, de }) => {
     const m = nube(4, 4, 4), g = ruido(120), h = ruido(64), r = celdas(13, 13, (a, _, k) => (k[0] < 0.14 ? 1 - paso(0.05, 0.1 + k[1] * 0.1, a) : 0), 0.5);
