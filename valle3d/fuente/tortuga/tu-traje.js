@@ -6,7 +6,7 @@ import { alumbra, CABEZA, CUERPO, mezcla, palo, paso, PIES, pieza } from './tu-c
 import { brinquitos, COMPRA, conLaOtra, entre, HUESOS, lleva } from './tu-motor.js';
 
 const MANGO = '#ffc21c', MANGO2 = '#ee7f1c', MANGO3 = '#ffd23a', TINTA = '#33233f', CORCHO = '#c98f58', SOGA = '#f3e2bd', SOGA2 = '#cfae74', MADERA = '#a58868', MADERA2 = '#cdb592', CAL = '#fff3e0', LUMBRE = '#ffce73';
-const { PI, sin, cos, abs, max, min, round } = Math, ARO = PI * 2;
+const { PI, sin, cos, abs, max, round } = Math, ARO = PI * 2;
 
 /** Un corcho: un taco gordito, de pocos cortes. */
 const corcho = (m, w, h, d, c, o) => { const g = new T.SphereGeometry(1, 10, 5), P = g.attributes.position, q = (v) => Math.sign(v) * abs(v) ** 0.55; for (let i = 0; i < P.count; i++) P.setXYZ(i, (q(P.getX(i)) * w) / 2, (q(P.getY(i)) * h) / 2, (q(P.getZ(i)) * d) / 2); g.computeVertexNormals(); return m.pon(g, c, o); };
@@ -104,19 +104,19 @@ const frota = (w) => ({ en: [8 + 1.9 * sin(w), 34.4 + 1.6 * cos(w), 28.4], dedos
 const gesto = (b) => {
   const [, cu] = b, alto = cu.position.y, M = new T.Matrix4(), N = new T.Matrix4();
   return {
-  antes(t, op, quieto) {
-    const u = op.compra ?? 99, k = entre(u, 0.15, 0.85, 3.2, COMPRA - 0.1) * quieto, r = ((t % 34) + 34) % 34, f = op.compra === undefined && !op.manos && !op.saluda ? entre(r, 21, 21.9, 25.2, 26.1) * quieto : 0;
-    if (f) return { op: { ...conLaOtra(op, frota((r - 21) * 4.2), paso(0, 1, f)), baja: (op.baja ?? 0) + 0.3 * f } };
-    if (!k) return { op };
-    const sacude = sin((u - 0.8) * 7) * entre(u, 0.8, 1.1, 2.7, 3.1);
-    return { op: { ...conLaOtra(op, ARRIBA, entre(u, 0.4, 1.05, 3, COMPRA - 0.3) * quieto), brinca: brinquitos(u, 0.95), cielo: 0.4 * k }, alza: k, en: [40.5, 54 + 2.4 * sacude, 15.5], eje: [0.44 + 0.07 * sacude, 0.9, 0] };
-  },
-  despues(_t, op) {
-    // Las aletas van con el cuerpo, y con el capote se guardan en la mochila antes de que la tela les pase por encima.
-    const s = max(1e-4, 1 - paso(0, 0.3, op.cubre ?? 0));
-    cu.updateMatrix();
-    lleva(b[HUESOS], M.copy(cu.matrix).multiply(N.makeScale(s, s, s).setPosition(DENTRO[0] * (1 - s), DENTRO[1] * (1 - s) - alto, DENTRO[2] * (1 - s))), UNO);
-  },
+    antes(t, op, quieto) {
+      const u = op.compra ?? 99, k = entre(u, 0.15, 0.85, 3.2, COMPRA - 0.1) * quieto, r = ((t % 34) + 34) % 34, f = op.compra === undefined && !op.manos && !op.saluda ? entre(r, 21, 21.9, 25.2, 26.1) * quieto : 0;
+      if (f) return { op: { ...conLaOtra(op, frota((r - 21) * 4.2), paso(0, 1, f)), baja: (op.baja ?? 0) + 0.3 * f } };
+      if (!k) return { op };
+      const sacude = sin((u - 0.8) * 7) * entre(u, 0.8, 1.1, 2.7, 3.1);
+      return { op: { ...conLaOtra(op, ARRIBA, entre(u, 0.4, 1.05, 3, COMPRA - 0.3) * quieto), brinca: brinquitos(u, 0.95), cielo: 0.4 * k }, alza: k, en: [40.5, 54 + 2.4 * sacude, 15.5], eje: [0.44 + 0.07 * sacude, 0.9, 0] };
+    },
+    despues(_t, op) {
+      // Las aletas van con el cuerpo, y con el capote se guardan en la mochila antes de que la tela les pase por encima.
+      const s = max(1e-4, 1 - paso(0, 0.3, op.cubre ?? 0));
+      cu.updateMatrix();
+      lleva(b[HUESOS], M.copy(cu.matrix).multiply(N.makeScale(s, s, s).setPosition(DENTRO[0] * (1 - s), DENTRO[1] * (1 - s) - alto, DENTRO[2] * (1 - s))), UNO);
+    },
   };
 };
 /** La luz que da de noche: la boya de vidrio, que va con el palo (la segunda pieza con hueso propio; la primera son las aletas). En qué hueso, dónde, de qué tamaño y de qué color. */

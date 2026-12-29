@@ -187,8 +187,3 @@ export function panaderia(m, v, { w = 6, d = 4.9, h = 2.35, pc = MAR.tronco, sem
 export function dosAguas(m, w, d, alto, { a = 0.42, semi = 1 } = {}) { const antes = m.tinte; m.tinte = (c) => { if (!(c instanceof Float32Array)) return antes ? antes(c) : c; const q = Float32Array.from(c); for (let i = 0; i < q.length; i += 3) { q[i] *= 0.96; q[i + 1] *= 0.96; q[i + 2] *= 1.45; } return q; }; palmaDosAguas(m, w, d, alto, { a, capas: 3, sem: semi, fleco: 0.26 }); m.tinte = antes; }
 /** Una pieza suelta con sus vidrios, para la hoja. */
 export const conLuz = (f) => { const m = new Modelo(), v = new Modelo(), g = new T.Group(); f(m, v); const o = new T.Mesh(m.geometria(), mate()); o.castShadow = o.receiveShadow = true; g.add(o); if (v.partes.length) g.add(new T.Mesh(v.geometria(), brillo({ vertexColors: true }))); return g; };
-const de2 = (f, o) => conLuz((m, v) => f(m, v, o));
-export const PIEZAS = {
-  casaDeConcha: () => de2(casaConcha, { pc: MAR.poza }), ranchoDePalma: () => de2(casaRancho, { color: '#7fcfc2', pc: MAR.coral }), torreDeCaracol: () => de2(casaTorre), panaderia: () => de2(panaderia),
-  conchaLigera: () => de2(casaConcha, { fino: false, w: 5, d: 4.4 }), casaRespaldo: () => de2(casaRespaldo), casaEntreabierta: () => de2(casaEntreabierta), ranchoLigero: () => de2(casaRancho, { fino: false, w: 5.3, d: 4.4, color: '#f3c65e' }),
-};

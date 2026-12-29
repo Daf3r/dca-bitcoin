@@ -1,8 +1,6 @@
-// El monte de la playa, más ligero: los árboles redondos del valle pasan a uvas de playa (copa en pisos aplanados), y los cafetos, a un cocotal joven. Las mismas instancias, con menos puntos.
-import * as T from 'three';
+
 import { manta } from './piezas-mar.js';
 import { follaje } from './pueblo.js';
-import { mate } from './materiales.js';
 import { Modelo, semilla } from './util.js';
 
 const { sin, cos } = Math;
@@ -23,5 +21,3 @@ export function floridoDePlaya() {
 export function cocoChico() {
   const m = new Modelo(); for (let i = 0; i < 7; i++) m.pon(...manta(3, 2, (a, b) => { const t = a / 3, s = b - 1, w = 0.17 * sin(Math.PI * (0.14 + 0.8 * t)); return [s * w, 0.15 + 0.95 * t - 0.62 * t * t - Math.abs(s) * 0.07, 0.95 * t, b === 1 ? '#ffffff' : '#a9bda4']; }), { ry: i * 0.898, rx: (i % 2) * -0.42 }); return m.geometria();
 }
-void cos; void T; const pieza = (g, c) => { const o = new T.Mesh(g, mate({ color: c })); o.castShadow = o.receiveShadow = true; return o; };
-export const PIEZAS = { uvaDePlaya: () => pieza(uva(1), '#6fae58'), maquilishuat: () => pieza(floridoDePlaya(), '#ff93c4'), cocoteroJoven: () => pieza(cocoChico(), '#62ab55') };

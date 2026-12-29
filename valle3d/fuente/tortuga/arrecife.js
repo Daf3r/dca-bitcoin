@@ -35,7 +35,7 @@ function caracola(m, v, ha, x, y, z, { s = 1, ry = 0, tono = ['', '#f7a58e'], lu
 /** La llegada: una banca de coral y la bandera, sola contra el cielo. */
 export const CAMPO = { a: null, h: [] };
 export function llegada(m, v, ha, b, o) {
-  const a = (CAMPO.a = new Movible()), h = (CAMPO.h = []), dos = (q, f) => m.en(q, () => a.en(q, f)); void v; void ha;
+  const a = (CAMPO.a = new Movible()), h = (CAMPO.h = []), dos = (q, f) => m.en(q, () => a.en(q, f));
   // La cumbre: abanico por detrás, bandera a la izquierda y más alta que el abanico y que las aletas de la mochila.
   dos({ x: 8.9, y: 51.4, z: -13, rx: -0.04 }, () => granAbanico(m, a, h));
   { const x = 1.9, z = -10, y = altura(x, z) - 0.2; b.push([x, y, z, 71.2 - y, 1.35, NARANJA]); m.torno([[0.62, -0.1], [0.5, 0.16], [0.3, 0.3], [0.16, 0.5]], '#fff1dc', { x, y: y + 0.15, z, n: 12 }); }
@@ -45,7 +45,7 @@ export function llegada(m, v, ha, b, o) {
 export function arrecife(m, v, ha) {
   const K = CORAL, en = (x, z) => altura(x, z);
   // El plato de cada pico: el arrecife se corona de mesas, y el de los tres hermanos también.
-  const [cu, os, de, iz, fin] = PICOS; mesa(m, de[0] + 1, de[2] + 1.2, de[1], 7.4, K.rosa, 6); mesa(m, iz[0] - 0.6, iz[2] + 0.6, iz[1] + 0.6, 6.4, K.naranja, 5.4); mesa(m, fin[0] + 2, fin[2] - 1, fin[1] + 1, 5.4, K.lila, 5); mesa(m, cu[0] + 9.6, 50.6, cu[1] - 5, 4.6, K.menta, 6); void os;
+  const [cu, , de, iz, fin] = PICOS; mesa(m, de[0] + 1, de[2] + 1.2, de[1], 7.4, K.rosa, 6); mesa(m, iz[0] - 0.6, iz[2] + 0.6, iz[1] + 0.6, 6.4, K.naranja, 5.4); mesa(m, fin[0] + 2, fin[2] - 1, fin[1] + 1, 5.4, K.lila, 5); mesa(m, cu[0] + 9.6, 50.6, cu[1] - 5, 4.6, K.menta, 6);
   caracola(m, v, ha, de[0] + 1.4, de[2] + 1.3, de[1] + 0.4, { s: 1.06, ry: 0.16 }); caracola(m, v, ha, iz[0] - 0.6, iz[2] + 0.7, iz[1] + 0.8, { s: 0.94, ry: -0.2, tono: ['#fdf3e2', '#b48ae0', '#e4cff8'], puerta: '#d9604c' });
   // La de los 100 mil, en la arena, junto a la aleta. Otra a media ladera.
   const c = rellanos.cabana, A = CAMPO.a, H = CAMPO.h, dos = (q, f) => m.en(q, () => A.en(q, f)), tt = rellanos.torre;

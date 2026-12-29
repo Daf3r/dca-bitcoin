@@ -1,6 +1,6 @@
 // Los 10 millones y la cumbre: el gran abanico de mar que corona el arrecife, la baranda de conchas con luz, la banca, y la repisa en dos gradas donde caben los cuatro hermanos y Puppy.
 import * as T from 'three';
-import { MAR, cerebro, manta, tubos, valva } from './piezas-mar.js';
+import { MAR, manta, valva } from './piezas-mar.js';
 import { mezcla, paso, semilla, tope } from './util.js';
 
 const { PI, sin, cos, abs, max, min, round } = Math, ARO = PI * 2, C0 = new T.Color(), C1 = new T.Color(), mez = (a, b, t) => `#${C0.set(a).lerp(C1.set(b), tope(t)).getHexString()}`;
@@ -19,7 +19,7 @@ export function granAbanico(m, a, h, { c = 2, R = 15, A = 1.27, ancho = 1.13, K 
     a.con(art(0.45, 0.35), () => { a.pon(...manta(9, 8, (i, j) => hoja(i, j, 0), true)); a.pon(...manta(9, 8, (i, j) => hoja(i, j, 0.1))); }); }
   // Los nudos y sus ramas, con un codo suave; el color aclara hacia la punta.
   for (let k = 1; k < N.length; k++) for (const [i, q] of N[k].entries()) {
-    const de = N[k - 1].reduce((b, p) => (abs(p.f * (k > 1 ? 1 : 0) - q.f) < abs(b.f * (k > 1 ? 1 : 0) - q.f) ? p : b)), p = P(de), e = P(q), medio = P({ r: mezcla(de.r, q.r, 0.5), f: mezcla(de.f, q.f, k < 3 ? 0.5 : 0.7) }), t0 = mez('#a071ee', '#e2c8ff', (k - 1) / 5), T0 = k < 2 ? K.rama : t0; void i;
+    const de = N[k - 1].reduce((b, p) => (abs(p.f * (k > 1 ? 1 : 0) - q.f) < abs(b.f * (k > 1 ? 1 : 0) - q.f) ? p : b)), p = P(de), e = P(q), medio = P({ r: mezcla(de.r, q.r, 0.5), f: mezcla(de.f, q.f, k < 3 ? 0.5 : 0.7) }), t0 = mez('#a071ee', '#e2c8ff', (k - 1) / 5), T0 = k < 2 ? K.rama : t0;
     a.con(art(q.r), () => a.tubo([p, medio, e], (u) => mezcla(g[k - 1], g[k], u), T0, { n: k < 3 ? 7 : 5, tramos: k < 4 ? 4 : 3, tapas: false }));
     // Lo que se cose con el vecino.
     const v = N[k][i + 1]; if (v && k > 1 && k < 6 && (k === 5 || az() < 0.6)) a.con(art(q.r), () => a.tubo([e, P({ r: mezcla(q.r, v.r, 0.5) - 0.012, f: (q.f + v.f) / 2 }), P(v)], g[k] * 0.72, t0, { n: 4, tramos: 2, tapas: false }));
@@ -86,4 +86,3 @@ export function repisaDeCinco(m, a, h, { c = 2, piso, T: { x, z, baja, ancho: W,
   for (const [px, py, pz] of palos) m.cil(0.08, 0.11, 1.15, '#fff1dc', { x: px, y: py + 0.5, z: pz, n: 7 }).esfera(0.14, '#f0604f', { x: px, y: py + 1.1, z: pz, n: 8 });
   for (let i = 1; i < palos.length; i++) { const [p, q] = [palos[i - 1], palos[i]]; m.tubo([0, 0.5, 1].map((u) => [mezcla(p[0], q[0], u), mezcla(p[1], q[1], u) + 0.92 - 0.24 * sin(PI * u), mezcla(p[2], q[2], u)]), 0.045, MAR.soga, { n: 5, tramos: 6, tapas: false }); }
 }
-void cerebro; void tubos; void paso; void max; void min; void round;

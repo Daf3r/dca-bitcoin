@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { MAR, cerebro, cuernos, erizo, manta, red, tronco, tubos } from './piezas-mar.js';
 import { mate } from './materiales.js';
-import { abanico, conLuz, PALMA, techoDePalma } from './casas.js';
+import { abanico, PALMA, techoDePalma } from './casas.js';
 import { mezclaColor as entre, Modelo, semilla } from './util.js';
 
 const { PI, sin, cos, abs, min, max, floor } = Math, ARO = PI * 2;
@@ -25,13 +25,13 @@ export function barca(m) {
 /** Lo que vive alrededor de la poza: piedras de coral con erizos, conchas, anémonas y algas, en montoncitos a la orilla. `orilla`, puntos [x, z]; `suelo(x, z)`. */
 export function poza(m, orilla, suelo, libre) {
   const az = semilla(83), P = ['#e2b9a0', '#d2a890', '#f0d6b8', '#b99a8c']; let n = 0;
-  for (const [i, [x, z]] of orilla.entries()) {
+  for (const [x, z] of orilla) {
     if (!libre(x, z)) continue; const y = suelo(x, z), k = n++;
     m.en({ x, y: y - 0.05, z, ry: az() * 6 }, () => {
       for (let q = 0; q < 3; q++) m.esfera(1, P[(k + q) % 4], { x: (q - 1) * 0.55 + az() * 0.2, y: 0.06, z: az() * 0.5 - 0.25, sx: 0.36 + az() * 0.3, sy: 0.2 + az() * 0.18, sz: 0.3 + az() * 0.16, ry: az() * 3, n: 7, m: 5 });
       m.en({ y: 0.22, x: 0.08 }, () => [() => m.en({ rx: -0.9 }, () => abanico(m, 0.42, [MAR.coral, MAR.cal])), () => anemona(m, 0.3, [MAR.rosa2, '#ffd9cc']), () => m.en({ s: 0.42 }, () => cuernos(m, 1, [MAR.coral, MAR.rosa], k, 1)), () => erizo(m, 0.26, { gajos: 7, n: 2, botones: 2 }), () => m.en({ s: 0.42 }, () => tubos(m, 1, [MAR.poza, '#8fe0d0'], 3, k)), () => cerebro(m, 0.36)][k % 6]());
       if (k % 2) m.en({ x: -0.6, z: 0.2, y: 0.05 }, () => anemona(m, 0.2, [MAR.poza, '#bff0e2']));
-    }); void i;
+    });
   }
 }
 export function anemona(m, r, [a, b]) { m.cil(r * 0.8, r, r * 0.8, a, { y: r * 0.3, n: 9 }); for (let i = 0; i < 8; i++) { const g = i * 2.4, q = r * (0.3 + 0.7 * (i / 8)); m.tubo([[cos(g) * q * 0.7, r * 0.6, sin(g) * q * 0.7], [cos(g) * q * 1.25, r * 1.3, sin(g) * q * 1.25]], r * 0.13, i % 2 ? a : b, { n: 4, tramos: 1, tapas: false }).pon(new T.OctahedronGeometry(r * 0.17, 0), b, { x: cos(g) * q * 1.25, y: r * 1.3, z: sin(g) * q * 1.25 }); } }
@@ -100,9 +100,3 @@ export function nadan(etapa) { const m = new Modelo(); m.en({ y: -0.04 }, () => 
 export function vara() { const m = new Modelo(); m.cil(1.5, 1.7, 66, (_x, y) => (floor((y + 40) / 6) % 2 ? MAR.coral : MAR.cal), { n: 8 }); m.partes.length = 0; for (let i = 0; i < 11; i++) m.cil(1.6, 1.6, 6.1, i % 2 ? MAR.coral : MAR.cal, { y: -30 + i * 6, n: 8 }); m.esfera(2.6, MAR.miel, { y: 34, n: 8 }); const o = new T.Mesh(m.geometria(), mate()); o.castShadow = true; return o; }
 export function cosechado() { const m = new Modelo(); canasto(m, () => { for (let i = 0; i < 14; i++) m.en({ x: cos(i * 2.4) * 0.028 * i, y: 0.46 + (i < 5 ? 0.08 : 0), z: sin(i * 2.4) * 0.028 * i, ry: i * 2, s: 0.7 }, () => camaron(m)); }); m.en({ x: 1.12, z: 0.1 }, () => canasto(m, () => { for (let i = 0; i < 6; i++) m.en({ x: (i - 2.5) * 0.12, y: 0.52, z: (i % 2) * 0.16 - 0.08, rz: 1.1, ry: i, s: 0.9 }, () => pescado(m)); })); const o = new T.Mesh(m.geometria(), mate()); o.castShadow = o.receiveShadow = true; o.scale.setScalar(1.2); return o; }
 
-const deGeo = (g) => { const o = new T.Mesh(g, mate()); o.castShadow = o.receiveShadow = true; return o; }, llano = { aqui: (u, v) => [u, v], altura: () => 0, ry: 0, an: 9.6, al: 5 };
-const conMatas = (e) => { const g = new T.Group(); g.add(deGeo(salinas(e, llano))); const k = deGeo(nadan(e)), az = semilla(4); for (let s = 0; s < 4; s++) for (let i = 0; i < 10; i++) { const o = k.clone(); o.position.set((i - 4.5) * 0.94, 0.14, (s - 1.5) * 1.25); o.rotation.y = az() * 6; if (az() < 0.55) g.add(o); } return g; };
-export const PIEZAS = {
-  salinasEnSeca: () => deGeo(salinas('rastrojo', llano)), estanquesEnLluvias: () => conMatas('jilote'), estanquesMayo: () => conMatas('siembra'), cosechaNoviembre: () => conMatas('tapisca'), barca: () => deGeo(barca()), varadero: () => conLuz((m) => varadero(m)),
-  poza: () => conLuz((m) => poza(m, Array.from({ length: 7 }, (_, i) => [cos(i * 0.9) * 2.6, sin(i * 0.9) * 1.7]), () => 0, () => true)), huerto: () => conLuz((m) => lanchasDelHuerto(m, (u, v, f) => m.en({ x: u, z: v }, f), { W: 6, D: 4.8, FILAS: { frente: 1.65, paso: 0.55, fondo: -0.6 } })), vara: () => { const o = vara(); o.scale.setScalar(0.035); return o; }, cosechado,
-};

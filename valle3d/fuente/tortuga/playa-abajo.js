@@ -2,8 +2,6 @@
 import * as T from 'three';
 import { MAR, caracol, tronco, valva } from './piezas-mar.js';
 import { lancha } from './lanchas.js';
-import { mate } from './materiales.js';
-import { Modelo } from './util.js';
 
 const { PI } = Math, HUELLA = '#cfa873';
 /** Una pata marcada en la arena: la planta y tres dedos. Mira a +z. */
@@ -43,4 +41,3 @@ export function otraOrilla(m, suelo, costa) {
   // La lancha, a flote, con su remo adentro, su palo y la soga del ancla.
   m.en({ x: 9.4, y: -0.05, z: 157, ry: 0.42, s: 1.15 }, () => { lancha(m, { L: 2.5, A: 0.92, C: ['#f0705a', MAR.cal, '#25a79c'], lados: 20 }); m.cil(0.05, 0.05, 2.7, MAR.tronco3, { x: -0.2, y: 0.1, z: 0.1, rz: PI / 2 - 0.08, ry: 0.2, n: 5 }).tubo([[2.3, 0.2, 0], [3.1, -0.05, 0.1], [3.7, -0.2, 0.15]], 0.035, MAR.soga, { n: 4, tramos: 5 }).esfera(0.24, '#ffce6a', { x: 3.8, y: -0.06, z: 0.15, n: 8 }); });
 }
-export const PIEZAS = { cangrejo: () => { const m = new Modelo(); cangrejo(m); const o = new T.Mesh(m.geometria(), mate()); o.castShadow = true; return o; }, playaDeAbajo: () => { const m = new Modelo(); m.en({ x: 57, z: -130 }, () => playaDeAbajo(m, () => 0)); const o = new T.Mesh(m.geometria(), mate()); o.castShadow = o.receiveShadow = true; return o; } };

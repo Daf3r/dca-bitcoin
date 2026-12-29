@@ -4,7 +4,7 @@ import * as T from 'three';
 import { HORIZONTE, F, OJO } from './encuadre.js';
 import { mezcla, paso, ruido } from './util.js';
 
-const { cos, sin, PI, abs, max } = Math, D = 520, ARO = PI * 2;
+const { sin, PI, abs, max } = Math, D = 520, ARO = PI * 2;
 export const perfil = {
   nombre: 'Los islotes del arco',
   x: 96,
@@ -48,7 +48,7 @@ export const perfil = {
     for (const [x, z, r] of [[-30, 0, 43], [56, 4, 18], [104, -26, 13.5], [-86, 16, 14.5]]) m.pon(new T.TorusGeometry(r, 1.5, 4, 34).rotateX(-PI / 2), '#eafaf4', { x, y: 0.2, z, sz: max(0.62, 0.7), sy: 0.5 });
     for (let j = 0; j < 3; j++) parte(2 + j, () => {
       m.pon(new T.OctahedronGeometry(1, 0), '#fffaf0', { sx: 3.4, sy: 0.9, sz: 0.9 }).pon(new T.ConeGeometry(0.5, 1.8, 4), '#f0a040', { x: 3.7, rz: -PI / 2 });
-      for (const l of [-1, 1]) for (const [a, b, c] of [['#ffffff', '#dfe6ea', 1], ['#dfe6ea', '#ffffff', -1]]) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([1.2, 0.2, 0, -1, 0.2, 0, 0.7, 0.2, 5 * l, -1, 0.2, 0, -0.5, 0.2, 5 * l, 0.7, 0.2, 5 * l, 0.7, 0.2, 5 * l, -0.5, 0.2, 5 * l, -1.6, 0.2, 9.6 * l], 3)); g.setIndex(c * l > 0 ? [0, 2, 1, 3, 5, 4, 6, 8, 7] : [0, 1, 2, 3, 4, 5, 6, 7, 8]); g.computeVertexNormals(); m.pon(g, a); void b; }
+      for (const l of [-1, 1]) for (const [a, c] of [['#ffffff', 1], ['#dfe6ea', -1]]) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([1.2, 0.2, 0, -1, 0.2, 0, 0.7, 0.2, 5 * l, -1, 0.2, 0, -0.5, 0.2, 5 * l, 0.7, 0.2, 5 * l, 0.7, 0.2, 5 * l, -0.5, 0.2, 5 * l, -1.6, 0.2, 9.6 * l], 3)); g.setIndex(c * l > 0 ? [0, 2, 1, 3, 5, 4, 6, 8, 7] : [0, 1, 2, 3, 4, 5, 6, 7, 8]); g.computeVertexNormals(); m.pon(g, a); }
     });
   },
 };

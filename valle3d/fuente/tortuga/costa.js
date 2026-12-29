@@ -2,8 +2,7 @@
 // y lo que hay en el claro de enfrente (tres pilotes, una piedra cerebro, lirios de playa) más la tortuga de arena. Lo que se repite va en instancias; cada forma dice cuánto pesa.
 import * as T from 'three';
 import { MAR, manta } from './piezas-mar.js';
-import { mate } from './materiales.js';
-import { abanico, conLuz, ronda, sombra } from './casas.js';
+import { abanico, ronda, sombra } from './casas.js';
 import { mezcla, mezclaColor as entre, Modelo, paso, semilla } from './util.js';
 
 const { PI, sin, cos, abs, max, min, hypot, floor } = Math, ARO = PI * 2;
@@ -11,8 +10,8 @@ const { PI, sin, cos, abs, max, min, hypot, floor } = Math, ARO = PI * 2;
 const redondas = new Map();
 function redonda(n = 8, muesca = 0) {
   const k = `${n},${muesca}`; if (redondas.has(k)) return redondas.get(k);
-  const p = [0, 0.05, 0.42], c = [1, 1, 1], ix = []; for (let i = 0; i <= n; i++) { const a = -PI + (i / n) * ARO, r = 0.5 * (1 - muesca * max(0, cos(a - PI)) ** 6); p.push(sin(a) * r * 1.06, 0.1 - 0.14 * cos(a) - 0.06 * cos(a * 2), 0.48 + cos(a) * r); if (i < n) ix.push(0, i + 1, i + 2); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); void c; redondas.set(k, g); return g;
+  const p = [0, 0.05, 0.42], ix = []; for (let i = 0; i <= n; i++) { const a = -PI + (i / n) * ARO, r = 0.5 * (1 - muesca * max(0, cos(a - PI)) ** 6); p.push(sin(a) * r * 1.06, 0.1 - 0.14 * cos(a) - 0.06 * cos(a * 2), 0.48 + cos(a) * r); if (i < n) ix.push(0, i + 1, i + 2); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); redondas.set(k, g); return g;
 }
 /** Un color para el nervio y otro para la orilla de la hoja. */
 const nervio = (a, b) => (_x, _y, _z, i) => (i ? b : a);
@@ -153,9 +152,3 @@ export function tortugaDeArena(m, suelo = () => 0) {
 /** Cerca de duna: palitos con dos sogas, para que el viento deje la arena. `l`, los puntos [x, z]. */
 export function cercaDeDuna(m, l, suelo) { const az = semilla(9), P = l.map(([x, z]) => new T.Vector3(x, 0, z)), c = new T.CatmullRomCurve3(P), n = Math.round(c.getLength() / 0.62), q = c.getSpacedPoints(n); q.forEach((p, i) => { p.y = suelo(p.x, p.z); m.cil(0.045, 0.06, 1.25, i % 3 ? MAR.tronco3 : MAR.tronco, { x: p.x, y: p.y + 0.42, z: p.z, rz: (az() - 0.5) * 0.22, rx: (az() - 0.5) * 0.16, n: 5 }); }); for (const h of [0.42, 0.8]) m.tubo(q.map((p) => [p.x, p.y + h, p.z]), 0.026, MAR.soga2, { n: 3, tramos: n, tapas: false }); }
 
-const pieza = (g, c) => { const o = new T.Mesh(g, mate({ color: c })); o.castShadow = o.receiveShadow = true; return o; };
-export const PIEZAS = {
-  rinonina: () => pieza(rinonina(), '#8fb56a'), uvaDePlaya: () => pieza(uvaBaja(1), '#8fb56a'), mangle: () => pieza(mangle(), '#7fa860'), piedraDeCoral: () => pieza(piedraDeCoral(1), '#e8c4ac'), concha: () => pieza(conchaTirada(), '#f0705a'), maguey: () => pieza(magueyGordo(), '#ffffff'), maquilishuat: () => pieza(peinado(), '#ff93c4'),
-  pilotes: () => conLuz((m) => pilotes(m, [0, 0], [[-0.98, 2.52, 0.2], [0.02, 3.3, 0.02], [1.12, 2.86, 0.16]])), piedraCerebro: () => conLuz((m) => piedraCerebro(m, 0, 0, 0.78)), lirios: () => conLuz((m) => mataDeLirios(m, [[0, 0, 1.62, '', 0.3], [0.62, 0.2, 1.24, '', -0.35], [-0.46, 0.3, 1.06, '', 0.1], [0.24, -0.46, 1.4, '', 0.5]])),
-  monte: () => conLuz((m) => monteDeUva(m, [0, 0, 1], 3, 0)), tortugaDeArena: () => conLuz((m) => tortugaDeArena(m)), poza: () => conLuz((m) => pozasEnGradas(m, (g) => m.pon(g, '#4fcfbd'), Array.from({ length: 100 }, (_, i) => ({ p: { x: Math.sin(i * 0.12) * 0.9, y: 2.2 - i * 0.034, z: i * 0.23 } })), () => 0, 3)), cerca: () => conLuz((m) => cercaDeDuna(m, [[-3, 0], [0, 0.6], [3, 0]], () => 0)),
-};

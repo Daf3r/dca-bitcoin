@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { MAR, flotador, tronco } from './piezas-mar.js';
 import { altura } from './terreno.js';
-import { abanico, conLuz, los2, techoDePalma } from './casas.js';
+import { abanico, los2, techoDePalma } from './casas.js';
 import { conchita, maceta } from './plaza-mar.js';
 import { semilla } from './util.js';
 
@@ -70,4 +70,3 @@ export function escuela(m, v, hal, { ESCUELA, PISO_E, FRENTE, MARCO, PARED, BASE
   });
   return hojas;
 }
-export const PIEZAS = { escuela: () => { const o = conLuz((m, v) => m.en({ x: -14.8, y: -6.78, z: -75.4 }, () => v.en({ x: -14.8, y: -6.78, z: -75.4 }, () => escuela(m, v, [], { ESCUELA: [14.8, 75.4, 0.02], PISO_E: 6.78, FRENTE: 2.95, MARCO: 1.02, PARED: [23.4, 70, -0.08], BASE: 6.62, MURAL: { an: 6.2, al: 2.9 }, deEscuela: (x, z) => [14.8 + x, 75.4 + z] })))); return o; } };

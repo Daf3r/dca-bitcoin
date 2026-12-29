@@ -1,11 +1,11 @@
 // El campamento de los 100 mil: la casa caracola. Un nautilo grande recostado en la arena: la espiral, plana, mira al valle, y la última vuelta se tuerce hacia adelante y abre la boca, ancha y nacarada, que es la entrada.
 // La misma forma, chica y con menos cortes, sirve para las casitas del arrecife (CASITAS=0 enseña las de antes).
 import * as T from 'three';
-import { MAR, caracol, flotador, manta, valva, vidriecito } from './piezas-mar.js';
-import { mezcla, Modelo, paso, semilla, tope } from './util.js';
+import { MAR, caracol, manta, valva, vidriecito } from './piezas-mar.js';
+import { mezcla, paso, semilla, tope } from './util.js';
 
-const { PI, sin, cos, abs, exp, max, min, hypot, round } = Math, ARO = PI * 2, C0 = new T.Color(), C1 = new T.Color();
-const mez = (a, b, t) => `#${C0.set(a).lerp(C1.set(b), tope(t)).getHexString()}`, osc = (c, k) => `#${C0.set(c).multiplyScalar(k).getHexString()}`;
+const { PI, sin, cos, abs, exp, max, min, round } = Math, ARO = PI * 2, C0 = new T.Color(), C1 = new T.Color();
+const mez = (a, b, t) => `#${C0.set(a).lerp(C1.set(b), tope(t)).getHexString()}`;
 /** Los colores: cal con vetas de turquesa a azul carey; adentro, nácar. Nada de durazno ni café. */
 export const NACAR = { cal: '#fff6e8', veta: '#1f9fa0', honda: '#235a94', junta: '#8fb9c4', labio: '#ffffff', rosa: '#ffc3d6', lila: '#cdbcf5', menta: '#b5efe2', puerta: '#f0604f', herraje: '#ffce6a', madera: '#c9b08d', madera2: '#a58868' };
 
@@ -60,19 +60,19 @@ export function mataDeCoral(m, { r = 1, C = ['#8a5fd0', '#b394ee', '#efe2ff'] } 
 export function casaCaracola(m, a, h, { suelo = () => 0, c = 0, s = 1.18 } = {}) {
   const C = NACAR, en = (q, f) => m.en(q, () => a.en(q, f));
   en({ s, x: -0.55, y: -0.32 }, () => {
-    const k = nautilo(m, { C }), B = k.boca, P = a.m;
+    const k = nautilo(m, { C }), B = k.boca;
     // Las ventanas, por la espiral y cada vez más chicas: se encienden de la boca hacia el centro. Al frente cinco y atrás tres.
     [[-0.2, 0.4], [-0.415, 0.36], [-0.62, 0.3], [-0.83, 0.25], [-1.06, 0.2]].forEach(([t, r], i) => { const e = k.eje(t); ventanita(m, a, { x: e.p[0], y: e.p[1], z: e.p[2] + e.rw * 0.985 }, r, C, { c, l: [0.42 + i * 0.09, 0.5 + i * 0.09] }); });
     [[-0.3, 0.36], [-0.56, 0.3], [-0.84, 0.24]].forEach(([t, r], i) => { const e = k.eje(t); ventanita(m, a, { x: e.p[0], y: e.p[1], z: e.p[2] - e.rw * 0.985, ry: PI }, r, C, { c, l: [0.5 + i * 0.1, 0.6 + i * 0.1] }); });
     // Perlas en la junta: de día, nácar; al llegar, brotan una tras otra y dibujan la espiral de luz.
-    for (let i = 0; i < 22; i++) { const t = -0.3 - i * 0.056, e = k.eje(t), q = 2.36, p = k.en(t, q, 0.05), r = 0.115 * (0.45 + 0.75 * exp(t * 0.9)); a.con({ c, en: p, s: 0.25, t: [0.3 + i * 0.024, 0.4 + i * 0.024], luz: 0.9 }, () => a.esfera(r, '#fff0c4', { x: p[0], y: p[1], z: p[2], n: 7, m: 5 })); void e; }
+    for (let i = 0; i < 22; i++) { const t = -0.3 - i * 0.056, q = 2.36, p = k.en(t, q, 0.05), r = 0.115 * (0.45 + 0.75 * exp(t * 0.9)); a.con({ c, en: p, s: 0.25, t: [0.3 + i * 0.024, 0.4 + i * 0.024], luz: 0.9 }, () => a.esfera(r, '#fff0c4', { x: p[0], y: p[1], z: p[2], n: 7, m: 5 })); }
     // La boca por dentro: el corredor de tablas, el muro con su puerta de dos hojas y la lámpara.
     const q = k.al(0.24), pisoY = q.y - q.ru * 0.66; en({ x: q.x, y: 0, z: q.z, ry: q.ry }, () => {
       m.pon(new T.CircleGeometry(1, 30), '#f3e6f2', { y: q.y, sx: q.rw * 0.95, sy: q.ru * 0.95 });
       const w = 1.5, alto = 2.12; m.placa(ARCO(w + 0.42, alto + 0.24), 0.12, C.labio, { y: pisoY, z: 0.02, bisel: 0.03, curva: 8 }); a.con({ c, luz: 1, t: [0, 0.01], l: [0.12, 0.4] }, () => a.pon(new T.ShapeGeometry(ARCO(w, alto), 10), '#ffcf7d', { y: pisoY, z: 0.2 }));
       // La hoja, con su ojo de buey: cerrada antes de llegar; al llegar se abre hacia el corredor y sale la luz.
       { const abierta = 1.08; a.con({ c, en: [w / 2, pisoY, 0.25], eje: [0, 1, 0], ang: -abierta, t: [0.08, 0.5] }, () => a.en({ x: w / 2, y: pisoY, z: 0.25, ry: abierta }, () => a.placa(ARCO(w, alto), 0.08, C.puerta, { x: -w / 2, bisel: 0.014, curva: 9 }).esfera(0.085, C.herraje, { x: -w + 0.2, y: alto * 0.42, z: 0.15, n: 9 }).torno([[0.27, -0.03], [0.38, -0.03], [0.38, 0.06], [0.27, 0.05]], C.labio, { x: -w / 2, y: alto * 0.66, z: 0.11, rx: PI / 2, n: 18 }).pon(new T.CircleGeometry(0.28, 18), '#8fe0d8', { x: -w / 2, y: alto * 0.66, z: 0.115 }))); }
-      void P;
+     
     });
     const o = B; en({ x: o.p[0], y: 0, z: o.p[2], ry: o.ry }, () => {
       // El piso: tablas lavadas que salen por la boca y terminan en dos gradas de piedra de coral.
@@ -106,4 +106,3 @@ export function casita(m, v, { C = NACAR, s = 1 } = {}) {
     for (const [t, r] of [[-0.22, 0.44], [-0.5, 0.36]]) for (const l of [1, -1]) { const e = k.eje(t), o = { x: e.p[0], y: e.p[1], z: e.p[2] + l * e.rw * 0.985, ry: l > 0 ? 0 : PI }; m.en(o, () => m.torno([[r * 1.4, -0.08], [r * 1.36, 0.14], [r * 0.98, 0.1]], C.labio, { rx: PI / 2, n: 14 })); v.en(o, () => v.pon(new T.CircleGeometry(r * 1.02, 14), '#ffd98a', { z: 0.05 })); }
   }));
 }
-void hypot; void flotador; void Modelo;

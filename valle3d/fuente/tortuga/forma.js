@@ -1,6 +1,6 @@
 // (830) La forma de la montaña tortuga: una tortuga marina de frente, recién salida del agua, con un arrecife por monte. Aquí solo hay números y cuentas: el terreno
 // (monte.js), su cuerpo (tortuga.js) y lo que crece encima (arrecife.js) preguntan lo mismo. Metros: [x, z] en planta y, si lo lleva, lo alto.
-import { mezcla, paso, ruido, semilla, suave, tope } from './util.js';
+import { mezcla, paso, semilla, suave, tope } from './util.js';
 
 /** Una losa: un pedazo de roca de paredes casi a plomo. `p`, su planta; `y`, lo alto (o una función); `w`, cuánto cae por cada metro que se aleja. */
 export function losa(cx, cz, rx, rz, y, o = {}) {
@@ -10,7 +10,6 @@ export function losa(cx, cz, rx, rz, y, o = {}) {
 }
 /** Una losa con su planta dada punto a punto. */
 const cierra = (l) => { const X = l.p.map((q) => q[0]), Z = l.p.map((q) => q[1]); return { ...l, caja: [Math.min(...X) - 9, Math.max(...X) + 9, Math.min(...Z) - 9, Math.max(...Z) + 9] }; };
-const planta = (p, y, w = 9) => cierra({ p, w, arriba: typeof y === 'function' ? y : () => y });
 export function dentroDe(p, x, z) {
   let m = 1e9, dentro = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -24,14 +23,12 @@ export function dentroDe(p, x, z) {
 export const altoDe = (l, x, z) => {
   if (x < l.caja[0] || x > l.caja[1] || z < l.caja[2] || z > l.caja[3]) return -99;
   const d = dentroDe(l.p, x, z), b = l.b ?? 0;
-  // `mella`: cuánto se desmorona la cima, a bloques; los del borde, más bajos: ninguna acaba cortada con regla.
-  if (l.mella && d < 0.6) { const k = l.c[0] * 0.7, q = Math.floor(ruido(x * 0.36 + k, z * 0.36 - k) * 4.2) / 4 + (ruido(x * 0.9 + k, z * 0.9) - 0.5) * 0.22, f = paso(-3.4, -0.4, d); return l.arriba(x, z) + l.mella * (q - 0.55 - f * (0.35 + 0.65 * ruido(x * 0.5 - k, z * 0.5))) - Math.max(0, d + b) * 0.85; }
   // El filo de arriba va chaflanado (`b`, cuánto): ahí asoma el musgo.
   return d <= -b ? l.arriba(x, z) : d <= 0 ? l.arriba(x, z) - (d + b) * 0.85 : l.arriba(x, z) - b * 0.85 - d * l.w;
 };
 // La del arrecife (boceto 56, la tortuga B): una tortuga marina de frente, recién salida del agua, con las aletas abiertas y un arrecife por monte. Se sube por la aleta izquierda, se cruza el caparazón dos veces y el arrecife hace el resto.
 export const FORMA = (() => {
-  const { abs, cos, hypot, max, min, sin, sqrt, PI } = Math, R = PI / 180;
+  const { cos, hypot, max, min, sin, sqrt, PI } = Math, R = PI / 180;
   const CX = 3, CZ = -8, LX = 41, LF = 34, LB = 40, Y0 = 12.6, H = 23;
   /** Un punto del caparazón: `a`, por dónde de la vuelta (0 a la derecha, 90 al frente, 180 a la izquierda); `r`, cuánto afuera. Por detrás se afila. */
   const en = (a, r) => { const c = cos(a * R), s = sin(a * R), w = s < 0 ? 1 - 0.34 * s * s : 1; return [CX + LX * c * r * w, Y0 + H * max(0, 1 - r * r) ** 0.72, CZ + (s < 0 ? LB : LF) * s * r]; };

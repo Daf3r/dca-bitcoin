@@ -1,7 +1,6 @@
 // (830) La tortuga: su caparazón de carey, las aletas, la cabeza, la panza y la cola. La forma, en forma.js; la piel, en pellejo.js; lo que se mueve, en respira.js.
 import * as T from 'three';
 import { FORMA } from './forma.js';
-import { mate } from './materiales.js';
 import { alDerecho, ARO, cose, manta, pielDeTortuga } from './pellejo.js';
 import { pesoDe } from './respira.js';
 import { altura, camino, rellanos } from './terreno.js';

@@ -150,11 +150,3 @@ export const aletaDeTortuguita = (m, l, k = 1) => m.esfera(1, PIEL_T, { x: l * 0
 /** Vidrio de mar: un pedacito gastado. */
 export const vidriecito = (m, r, c, o = {}) => m.pon(new T.IcosahedronGeometry(r, 1), c, { sy: 0.5, sx: 1.2, ...o });
 
-export const PIEZAS = {
-  abanico: () => suelta((m) => valva(m, { alto: 1 })), almejaGigante: () => suelta((m) => { m.en({ rx: -1.15, y: 0.25, z: -0.5 }, () => valva(m, { alto: 1.4, ancho: 1.42, rayos: 5, onda: 0.085, hondo: 0.36, orejas: false, n: 8, C: ['#e7cfae', MAR.cal, MAR.cal, MAR.rosa] })); }),
-  caracolTorre: () => suelta((m) => caracol(m, { R: 0.5, H: 2.6 })), caracolGordo: () => suelta((m) => caracol(m, { R: 1, H: 1.5, C: [MAR.rosa, MAR.coral, MAR.cal] })), caracolaDeSoplar: () => suelta((m) => m.en({ y: 0.4 }, () => caracola(m, 1))),
-  estrella: () => suelta((m) => estrella(m, 0.6)), erizo: () => suelta((m) => erizo(m, 0.8)), cuernos: () => suelta((m) => cuernos(m, 0.8)), tubos: () => suelta((m) => tubos(m, 1)), cerebro: () => suelta((m) => cerebro(m, 0.6)), abanicoDeMar: () => suelta((m) => abanicoDeMar(m, 1.2)),
-  palmaRedonda: () => suelta((m) => palmaRedonda(m, 2.4, 2.4)), palmaDosAguas: () => suelta((m) => palmaDosAguas(m, 5, 4.4, 2)), tronco: () => suelta((m) => tronco(m, [[-1, 0.15, 0], [0, 0.22, 0.1], [1, 0.12, 0]], 0.16)), red: () => suelta((m) => red(m, (u, v) => [u * 2 - 1, 1.4 - v * 1.2 - 0.2 * sin(PI * u), 0.1 * sin(v * 5)], 8, 6)),
-  tortuguita: () => suelta((m) => tortuguita(m)), tortuguitaLigera: () => suelta((m) => tortuguita(m, { fina: false })),
-  flotador: () => suelta((m) => flotador(m, m, 0, 0.4, 0, 0.4)), placaDeCarey: () => suelta((m) => placaDeCarey(m, 0.8, 0.3)),
-};

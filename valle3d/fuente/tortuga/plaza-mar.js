@@ -2,12 +2,11 @@
 // Cada una se escribe en m (lo quieto) y v (lo que se enciende), en las medidas y las alturas de la pieza que reemplaza.
 import * as T from 'three';
 import { MAR, cuernos, flotador, manta, placaDeCarey, red, soga, tortuguita, tronco } from './piezas-mar.js';
-import { abanico, conLuz, los2, ojo, ronda, sombra, arco as arcoDe } from './casas.js';
+import { abanico, los2, ojo, ronda, sombra, arco as arcoDe } from './casas.js';
 import { ALERO, FAROL, medioArco, poste, TARIMA, tarima, TRASERA } from './quiosco.js';
-import { mezcla, mezclaColor as entre, Modelo, paso, semilla } from './util.js';
+import { mezcla, mezclaColor as entre, paso, semilla } from './util.js';
 
 const { PI, sin, cos, abs, max, min } = Math, ARO = PI * 2;
-const VIDRIOS = ['#8fe3cf', '#ffd07a', '#a9d8f0', '#ffab8f', '#cfe8a8'];
 
 /**
  * Un caparazón: la placa del centro, seis alrededor y doce en el filo, cada una abombada y con su junta clara. Se asienta en y = 0 y sube `H`.
@@ -19,7 +18,7 @@ const VIDRIOS = ['#8fe3cf', '#ffd07a', '#a9d8f0', '#ffab8f', '#cfe8a8'];
  * `C`: [junta, orilla, medio, centro].
  */
 export function caparazonDePlacas(m, R, H, { C = ['#ffe9bd', '#1f5a68', '#2b8a86', '#66bda0'], ambar = '#f0b860', sx = 1.07, sz = 0.96, faldon = 14, baja = 0.16, giro = 0 } = {}) {
-  const Q = 0.885 * R, domo = (x, z) => { const r = min(1, Math.hypot(x, z) / R); return H * (1 - r * r) ** 0.62; }, en = (x, z, sale) => { const e = 0.02 * R, nx = domo(x - e, z) - domo(x + e, z), nz = domo(x, z - e) - domo(x, z + e), n = Math.hypot(nx, 2 * e, nz), q = Math.hypot(x, z); void q; return [(x + (nx / n) * sale) * sx, domo(x, z) + ((2 * e) / n) * sale, (z + (nz / n) * sale) * sz]; };
+  const Q = 0.885 * R, domo = (x, z) => { const r = min(1, Math.hypot(x, z) / R); return H * (1 - r * r) ** 0.62; }, en = (x, z, sale) => { const e = 0.02 * R, nx = domo(x - e, z) - domo(x + e, z), nz = domo(x, z - e) - domo(x, z + e), n = Math.hypot(nx, 2 * e, nz); return [(x + (nx / n) * sale) * sx, domo(x, z) + ((2 * e) / n) * sale, (z + (nz / n) * sale) * sz]; };
   m.en({ ry: giro }, () => {
     // Las juntas: un domo liso, claro, debajo de todo.
     ronda(m, 6, 36, (a, i) => { const r = Q * 1.04 * (1 - i / 6) + 0.01; return [...en(sin(a) * r, cos(a) * r, 0), C[0]]; });
@@ -255,12 +254,6 @@ export function bici(m) {
   m.en({ x: -0.15, y: 0.86, z: -0.2, rz: PI / 2 - 0.06 }, () => m.esfera(1, MAR.cal, { sx: 0.25, sy: 1.06, sz: 0.05, n: 16 }).esfera(1, MAR.coral, { sx: 0.07, sy: 1.0, sz: 0.06, n: 8 }));
 }
 
-export const PIEZAS = {
-  quiosco: () => conLuz((m, v) => quiosco(m, v, 0, 0)), fuente: () => { const g = conLuz((m) => { const p = fuente(m, 0, 0), a = new Modelo(); for (const q of p) { q.setIndex(Array.from({ length: q.attributes.position.count }, (_, i) => i)); if (!q.attributes.normal) q.computeVertexNormals(); m.pon(q, '#a9e6ea'); } void a; }); return g; },
-  iglesia: () => conLuz((m, v) => { const c = new Modelo(); iglesia(m, v, 0, 0, c); const g = c.geometria(); m.pon(g, g.attributes.color.array, { y: 7.18, z: 0.02 }); }), torreDelReloj: () => conLuz((m, v) => { torre(m, v, 0, 0); m.cil(0.92, 0.92, 0.1, '#fff6df', { y: 5.62, z: 1.62, rx: PI / 2, n: 30 }).bloque(0.08, 0.7, 0.04, MAR.tinta, { y: 5.9, z: 1.7 }).bloque(0.5, 0.1, 0.04, MAR.tinta, { x: 0.2, y: 5.62, z: 1.7 }); }),
-  almendro: () => conLuz((m) => almendro(m, m, 0, 0)), farol: () => conLuz((m, v) => farol(m, v, 0, 0, [], 0)), banca: () => conLuz((m) => banca(m)), puesto: () => conLuz((m) => puesto(m)), bici: () => conLuz((m) => bici(m)), maceta: () => conLuz((m) => maceta(m, 0, 0, 0, 1, semilla(4))),
-  guirnalda: () => conLuz((m, v) => { for (const [i, [x, y, z]] of guirnalda(m, [-2.4, 2.4, 0], [2.4, 2.4, 0], 0.5, 9).entries()) v.esfera(0.12, VIDRIOS[i % 5], { x, y, z, sy: 1.2, n: 8 }); }), tortuguita: () => conLuz((m) => tortuguita(m)),
-};
 /** Una concha medio enterrada, para el filo de la plaza. */
 export const concha = (m, s) => abanico(m, s, [MAR.coral, MAR.cal], { rayos: 5, filas: 4 });
 /** Lo propio de la librería: el escaparate con sus libros y el letrero, un libro abierto sobre una placa de carey. `d`, el fondo de la casa; `H`, el alto del muro. */
