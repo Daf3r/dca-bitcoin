@@ -286,14 +286,13 @@ export function enVivo(v) {
         if (!fue && t >= P.tapa) aquel();
         if (t < P.sol) nube.va(-1); else if (fue && t > P.claro && t < P.nube2) nube.va(1);
         // Con la nube aún cerrada ya se sabe quién anda por ahí a esa hora: si el borde corta a alguien, la toma se abre.
-        if (!miro && t >= P.tapa + 0.35) {
+        // Se espera al mapa de lo que tapa, que llega en una décima; si se tarda, sin él.
+        if (!miro && t >= P.tapa + 0.3 && ((tapa ??= sondea(v)).lista(`recuerdo ${fecha}`) || t > P.abre - 0.06)) {
           miro = true;
           // Los hermanos no se quedan quietos: de ellos cuenta por dónde andarán mientras se lee.
           const ya = v.her.irian?.(0) ?? [], ratos = [7, 9.5, 12, 14.5, 17, 19.5], luego = ya.length ? ratos.flatMap((d) => v.her.irian(d).map((q) => [q, 1.6 / ratos.length])) : [];
-          const otra = sinCortar(quienHay(v.e).filter((g) => !ya.some((q) => Math.hypot(q.x - g.x, q.z - g.z) < 1.2)), s, fila, as, luego);
+          const otra = sinCortar(quienHay(v.e).filter((g) => !ya.some((q) => Math.hypot(q.x - g.x, q.z - g.z) < 1.2)), s, fila, as, luego, tapa);
           if (otra !== fila) { F = tomaDe(s, otra, as); via = rutaDelRecuerdo(s, otra, as, casa); }
-          tapa ??= sondea(v);
-          tapa.lista(`recuerdo ${fecha}`);
         }
         // Lo que se va a leer busca su claro en el valle de aquel día, con la gente que hay.
         if (miro && letra && !puso && t >= P.tapa + 0.6 && (tapa.lista(`recuerdo ${fecha}`) || t > P.brota - 0.6)) { puso = true; letra.coloca({ F, as, centro, sale, tapa, gente: [p, ...quienHay(v.e)], camino: Array.from({ length: 24 }, (_, i) => enLargo(max(0, s - i * 1.6)).p) }); }

@@ -43,14 +43,19 @@ export function quienHay(e) {
   e.traverseVisible((/** @type {any} */ o) => { if (o.isSkinnedMesh && o.skeleton?.bones[0]) { const q = o.skeleton.bones[0].getWorldPosition(new T.Vector3()); if (!l.some((g) => g.distanceTo(q) < 0.5)) l.push(q); } });
   return l;
 }
-/** La misma toma, un poco más abierta, mirando más abajo o más a un lado si a alguien lo corta el borde de la pantalla. La cámara no cambia de sitio, así que nada se le puede poner delante. `luego`: por dónde andarán los que caminan, [sitio, cuánto cuenta]. */
-export function sinCortar(gente, s, fila, as, luego = []) {
+/**
+ * La misma toma, un poco más abierta, mirando más abajo o más a un lado si a alguien lo corta el borde de la pantalla. `luego`: por dónde andarán los que caminan, [sitio, cuánto cuenta].
+ * Si con eso no basta (uno pasa pegado a la cámara), también sube o se aleja, nunca se acerca: ahí hace falta `tapa` (tapado.js), que dice si algo se le pone delante a «Tú».
+ */
+export function sinCortar(gente, s, fila, as, luego = [], tapa = null) {
   const yo = enLargo(s).p, cam = new T.PerspectiveCamera(31, as, 0.5, 900), cerca = [...gente.map((/** @type {T.Vector3} */ g) => [g, 1]), ...luego].filter(([g]) => g.distanceTo(yo) > 11), a = new T.Vector3();
   let mejor = { fila, nota: Infinity };
-  for (const abre of [1, 1.07, 1.14, 1.21]) for (const baja of [0, 0.06, 0.12, 0.18, 0.24]) for (const mas of [0, 0.12, -0.12, 0.24, -0.24]) {
-    const f = [...fila], F = (f[5] *= abre, f[7] -= baja, f[6] += mas, tomaDe(s, f, as)), lado = v.subVectors(F.o, F.p).setY(0).normalize().clone();
-    if (mas && (f[6] < 0.12 || f[6] > 0.58)) continue; // ni en medio, que ahí le toca a lo que se lee, ni él en la orilla
-    let nota = (abre - 1) * 2.2 + baja * 1.6 + Math.abs(mas);
+  const prueba = (abre, baja, mas, sube = 0, va = 0) => {
+    const f = [...fila], F = (f[5] *= abre, f[7] -= baja, f[6] += mas, f[3] += sube, f[2] += va, tomaDe(s, f, as)), lado = v.subVectors(F.o, F.p).setY(0).normalize().clone();
+    if (mas && (f[6] < 0.12 || f[6] > 0.58)) return; // ni en medio, que ahí le toca a lo que se lee, ni él en la orilla
+    let nota = (abre - 1) * 2.2 + Math.abs(baja) * 1.6 + Math.abs(mas) + (sube + va) * 0.03;
+    if (nota >= mejor.nota) return;
+    if ((sube || va) && (tapa.hay(F.p.x, F.p.y, F.p.z, 3) || [1.5, 4, 7].some((y) => !tapa.llega(F.p, yo.x, yo.y + y, yo.z, 2)))) return;
     for (const m of [-2.4, 2.2]) {
       cam.position.copy(F.p).add(a.set(-lado.z * m * fila[4], 0, lado.x * m * fila[4]));
       cam.fov = F.fov;
@@ -59,13 +64,15 @@ export function sinCortar(gente, s, fila, as, luego = []) {
       cam.updateMatrixWorld();
       for (const [g, peso] of cerca) {
         const d = g.distanceTo(cam.position);
-        if (d > 80 || d < 4 || a.subVectors(g, cam.position).dot(lado) < 0) continue;
+        if (d > 130 || d < 4 || a.subVectors(g, cam.position).dot(lado) < 0) continue;
         const al = 1 / (d * Math.tan((F.fov * Math.PI) / 360)), pie = a.copy(g).project(cam).y - 0.3 * al, x = a.x, an = (1.9 * al) / as, se = (tope(x + an, -1) - tope(x - an, -1, 1)) / (2 * an), ve = (Math.min(1, pie + 5.4 * al) - Math.max(-1, pie)) / (5.4 * al), queda = Math.max(0, Math.min(1, se)) * Math.max(0, ve);
         if (queda > 0.06 && queda < 0.97) nota += peso * (0.35 + 9 * al); // cuanto más cerca, más se nota
       }
     }
     if (nota < mejor.nota) mejor = { fila: f, nota };
-  }
+  };
+  for (const abre of [1, 1.07, 1.14, 1.21]) for (const baja of [0, -0.08, 0.06, 0.12, 0.18, 0.24]) for (const mas of [0, 0.12, -0.12, 0.24, -0.24]) prueba(abre, baja, mas);
+  if (mejor.nota > 1 && tapa?.mapa) for (const va of [0, 9, 18, 27]) for (const sube of [0, 6, 12]) if (sube || va) for (const abre of [1, 1.12]) for (const baja of [0, 0.1, 0.2]) for (const mas of [0, 0.12, -0.12, -0.24]) prueba(abre, baja, mas, sube, va);
   return mejor.fila;
 }
 /** El recuerdo entero, desde la cámara de la portada (`casa`) y otra vez en ella. */
