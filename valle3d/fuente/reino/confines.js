@@ -5,6 +5,8 @@ import { rayo } from './encuadre.js';
 import { mate } from './materiales.js';
 import { mezcla, Modelo, paso } from './util.js';
 
+/** La luz de la cresta, las laderas y el ancho de los pliegues del último macizo. */
+export const VOLCAN = { abajo: '#454878', arriba: '#7286a4', luz: '#ffd2a4', frecuencia: 0.016, vuelo: 0.18 };
 const { PI } = Math, MURO = ['#6f978c', '#8fb0a6'], TECHO = ['#5d8296', '#7198a8'], LUZ = '#fff2c0';
 /** Una torre de `w` de ancho y `h` de alto, con techo de punta o con almenas. */
 function torre(m, x, w, h, techo, z = 0) {
