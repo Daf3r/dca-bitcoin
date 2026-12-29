@@ -1,6 +1,7 @@
 // (651) La ficha del reino. Qué es cada cosa, en ../mundo.js.
 import { DE_PASO } from '../../../app/static/gato.js';
 import { trae } from './cocido.js';
+import { LUNA_APAGADA } from './luna-apagada.js';
 import { PATIO } from './suelo-puerta.js';
 import { mezcla, paso } from './util.js';
 
@@ -14,7 +15,7 @@ export const CABLE_ARRIBA = [50, 32];
 /** Una sola torre: la línea es corta, y la segunda quedaba pegada a la estación de arriba y la tapaba. Así el cable sube siempre y libra la ladera como en el valle de siempre. */
 export const POSTES = [[0.42, 8]];
 /** (860) El agua del reino: la laguna de guijas es del valle. */
-export const MAR = { cabeza: '', borde: '', fondo: '', espuma: '' };
+export const MAR = { luna: LUNA_APAGADA, cabeza: '', borde: '', fondo: '', espuma: '' };
 export { AIRE, CAMINO } from './aire.js';
 export { AHORRA, ALTO_ABAJO, ALTO_ANDEN, ASIENTO, CUMULOS, ENCUADRE, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };

@@ -38,6 +38,7 @@ export function viaducto() {
       const f = new T.Shape(), alto = VIA - 0.55, base = alto - 0.55 - r;
       f.moveTo(-L / 2, -5).lineTo(-L / 2, alto).lineTo(L / 2, alto).lineTo(L / 2, -5).lineTo(r, -5).lineTo(r, base).absarc(0, base, r, 0, Math.PI, false).lineTo(-r, -5).lineTo(-L / 2, -5);
       m.placa(f, 1.9, P, { z: -0.95, curva: 14 });
+      m.raso = true; // (874) lo pegado al muro y al tablero: su sombra ya la hacen ellos
       for (let k = 0; k < 13; k++) {
         const a = ((k + 0.5) / 13) * Math.PI;
         m.caja(0.46, k === 6 ? 0.78 : 0.56, 0.16, k % 2 ? PC : '#cdb98f', { x: Math.cos(a) * (r + 0.24), y: base + Math.sin(a) * (r + 0.24), z: 0.98, rz: a - Math.PI / 2 });
@@ -46,14 +47,15 @@ export function viaducto() {
         m.bloque(1.36, 0.3, 0.3, PC, { x: L / 2 - 0.05, y: base - 0.05, z: 1.0 * l, r: 0.05 });
         if (l > 0) for (let k = 0; k < 4; k++) m.bloque(0.42 + az() * 0.3, 0.26, 0.05, az() < 0.5 ? PO : PC, { x: L / 2 - 0.05 + (az() - 0.5) * 0.5, y: base - 0.6 - k * 0.55, z: 0.97 * l, r: 0.02 });
       }
+      m.raso = false;
       m.bloque(1.55, 1.0, 2.5, PO, { x: L / 2 - 0.05, y: -0.45, r: 0.12 });
       // El tablero, con su cornisa y la baranda.
       m.bloque(L, 0.34, 2.75, PC, { y: VIA - 0.42, r: 0.06 }).caja(L, 0.12, 2.0, '#8f7c68', { y: VIA - 0.2 });
       for (const l of [-1, 1]) {
         baranda(m, L, 1.28 * l, VIA, P, PC);
-        m.caja(L, 0.09, 0.09, '#5b6570', { y: VIA - 0.05, z: 0.5 * l });
+        m.pegado(() => m.caja(L, 0.09, 0.09, '#5b6570', { y: VIA - 0.05, z: 0.5 * l }));
       }
-      for (let k = 0; k < 8; k++) m.caja(0.26, 0.08, 1.5, '#6b4630', { x: -L / 2 + (k + 0.5) * (L / 8), y: VIA - 0.12 });
+      m.pegado(() => { for (let k = 0; k < 8; k++) m.caja(0.26, 0.08, 1.5, '#6b4630', { x: -L / 2 + (k + 0.5) * (L / 8), y: VIA - 0.12 }); });
     });
   }
   // La boca del túnel, de sillares, con su farol.

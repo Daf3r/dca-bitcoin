@@ -3,6 +3,7 @@ import { DE_PASO } from '../../../app/static/gato.js';
 import { trae } from './cocido.js';
 import { mezcla } from './util.js';
 import { HILADO } from './lumbres.js';
+import { LUNA_APAGADA } from './luna-apagada.js';
 import { PRADO } from './prado-cosido.js';
 import { DE_QUE, TELA } from './tela.js';
 
@@ -69,6 +70,7 @@ export { AIRE } from './aire.js';
 export const CUMULOS = [[-23.5, 390, 600, 66, 8, 32], [-14, 384, 650, 92, 9, 33], [-4.6, 389, 610, 58, 7, 34], [15.4, 386, 640, 84, 8, 36], [24.6, 390, 600, 60, 8, 37], [34, 385, 650, 100, 9, 38], [46, 389, 610, 76, 8, 39]];
 /** (661) El agua: se acaba en el borde del mundo, donde se despeina en espuma y cae; y la laguna lleva un pespunte de luz a lo largo de su orilla y luces en el fondo. */
 export const MAR = {
+  luna: LUNA_APAGADA,
   cabeza: HILADO,
   borde: 'float ori = 215. - length(vec2(P.x/1.5, min(P.z - 60., 0.))) + 5.*sin(P.x*.041 + 1.) + 2.4*sin(P.x*.13 + 2.) + 1.2*sin(P.x*.31); if (ori < 0.) discard;',
   fondo: `{ float lg = smoothstep(33., 27., abs(P.x - 34.))*smoothstep(76., 82., P.z)*smoothstep(110., 103., P.z), an = atan(P.z - 95., (P.x - 34.)*.6), pu = smoothstep(.085, .045, abs(hondo - .42 + o.x*.06))*smoothstep(.16, .24, abs(fract(an*7.) - .5))*lg; c = mix(c, hilado(vec3(.30,1.,.66), an*3.5, 0.), pu*mix(.72, .95, uNoche)); c += vec3(.03,.22,.14)*smoothstep(.55, .0, abs(hondo - .42))*lg*uNoche;

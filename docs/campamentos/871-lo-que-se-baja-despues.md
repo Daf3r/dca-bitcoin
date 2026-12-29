@@ -24,4 +24,5 @@ El archivo del valle lo baja todo el mundo al abrir. Lo que solo se usa en un mo
 
 Lo prueba `tests/lo_de_despues.mjs`: la primera descarga se corta y la tele y el recorrido siguen; con la segunda, la compra vuela y se entra a la cueva. Al abrir no se baja ninguna de las dos.
 
-**La espalda de la maqueta se queda donde está**: son unos 2 KB, y al girar se vería llegar.
+## La espalda de la maqueta
+El bosque de atrás y, en el reino, lo que se ve de la montaña por ese lado (`espalda.js`). Aquí se había dejado donde estaba para que no se viera llegar al girar; con el [874](874-el-paisaje-del-reino.md) va aparte sin ese problema: la maqueta lo espera antes de armarse y de enseñarse. Si en tres segundos no llegó, sale sin ese bosque.

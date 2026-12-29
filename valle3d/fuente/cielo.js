@@ -3,8 +3,8 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { RUIDO, U } from './materiales.js';
-import { CUMULOS } from './mundo.js';
-import { semilla } from './util.js';
+import { CUMULOS, MAR } from './mundo.js';
+import { masLigeroEnElAgua, semilla } from './util.js';
 
 export const UC = {
   c0: { value: new T.Color() }, c1: { value: new T.Color() }, c2: { value: new T.Color() }, c3: { value: new T.Color() }, c4: { value: new T.Color() },
@@ -12,6 +12,8 @@ export const UC = {
   uFase: { value: 0.14 }, uGris: { value: 0 }, // la luna de esa noche (0 nueva, 0.5 llena) y lo cubierto que está
 
 };
+/** El lado apagado de la luna: el cielo de detrás, apenas más oscuro. Un mapa puede traer el suyo (`MAR.luna`): el que su mar también refleja. (838) */
+const LADO = MAR.luna ?? 'mix(liso, uAstro, .035)*.94';
 export const UN = { uNube: { value: new T.Color() }, uNubeS: { value: new T.Color() } };
 export function cielo() {
   const m = new T.ShaderMaterial({
@@ -70,7 +72,7 @@ export function cielo() {
         vec2 lm = mat2(.92, -.39, .39, .92)*l; float ql = sqrt(max(1. - lm.y*lm.y, 0.)), kl = cos(6.2832*uFase)*ql, bl = .02 + bor/uAstroR;
         float som = uFase < .5 ? smoothstep(-bl, bl, lm.x - kl) : smoothstep(-bl, bl, -kl - lm.x);
         /* (873) el disco, siempre más claro que lo que lo rodea: a media tarde quedaba del tono de su halo y se veía un anillo */ float rl = length(l); vec3 sol = mix(uAstro, vec3(1.,.985,.90), .30 + .6*smoothstep(1., .3, rl))*mix(1.35, 2.1, smoothstep(1.02, .55, rl)); c *= mix(vec3(1.), mix(vec3(1.), normalize(uHalo + .001)*1.7, .55)*.93, smoothstep(2.6, 1., rl)*(1. - uLuna)*(1. - uGris)*.75);
-        vec3 luna = mix(mix(liso, uAstro, .035)*.94, uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
+        vec3 luna = mix(${LADO}, uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
         c = mix(c, mix(sol, luna, uLuna), disco*(1. - smoothstep(.2, .7, uGris)));
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
@@ -116,7 +118,10 @@ export function nubes() {
 
   const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, 3).deleteAttribute('uv').deleteAttribute('normal'));
   // De cada bola, solo la cara que mira al valle: la de atrás nunca se ve.
-  const P = b.attributes.position, I = b.index.array; g.setIndex(Array.from({ length: I.length / 3 }, (_, i) => [...I.subarray(i * 3, i * 3 + 3)]).filter((t) => t.reduce((z, k) => z + P.getZ(k), 0) > -0.66).flat());
+  const P = b.attributes.position, I = b.index.array; const cara = (X, de = (k) => k) => Array.from({ length: X.length / 3 }, (_, i) => [...X.subarray(i * 3, i * 3 + 3)].map(de)).filter((t) => t.reduce((z, k) => z + P.getZ(k), 0) > -0.66).flat(), fina = cara(I);
+  // Y otra con la cuarta parte de caras, sobre los mismos puntos, para el reflejo.
+  const b1 = mergeVertices(new T.IcosahedronGeometry(1, 1).deleteAttribute('uv').deleteAttribute('normal')), Q = b1.attributes.position, mismo = Array.from({ length: Q.count }, (_, i) => { let k = 0, m = 9; for (let j = 0; j < P.count; j++) { const d = Math.hypot(P.getX(j) - Q.getX(i), P.getY(j) - Q.getY(i), P.getZ(j) - Q.getZ(i)); if (d < m) { m = d; k = j; } } return k; }), basta = cara(b1.index.array, (k) => mismo[k]);
+  g.setIndex(fina.concat(basta));
   g.setAttribute('position', b.attributes.position);
   g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(0, 4))), 4));
   g.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(4))), 4));
@@ -157,6 +162,7 @@ export function nubes() {
       }`,
   }));
   banco.frustumCulled = false;
+  masLigeroEnElAgua(banco, [fina.length, basta.length], [0, fina.length]);
   // [px, py, distancia, ancho, alto, semilla, cuerpo]
   const L = [[840, 124, 1500, 620, 60, 5, 0.5], [1560, 52, 1500, 700, 74, 6, 0.42], [250, 26, 1500, 640, 66, 7, 0.36], [2350, 90, 1500, 700, 70, 8, 0.42]];
   const q = new T.PlaneGeometry(1, 1), gv = new T.InstancedBufferGeometry();

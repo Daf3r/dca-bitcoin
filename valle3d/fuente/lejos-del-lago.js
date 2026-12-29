@@ -4,7 +4,7 @@ import * as T from 'three';
 import { F, rayo } from './encuadre.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { perfil } from './perfil-del-lago.js';
-import { Modelo, semilla } from './util.js';
+import { masLigeroEnElAgua, Modelo, semilla } from './util.js';
 
 const { cos, sin, PI } = Math;
 /** Cómo se ve el agua que baja. Un mundo puede traer la suya en su perfil (`agua`). */
@@ -122,7 +122,7 @@ export function lejosDelLago() {
   const centro = rayo(x, y, d),
     tam = (d / F) * (perfil.amplitud ?? 1);
   m.en({ ...centro, s: tam }, () => arma({ m, rocas: roca, cipres, az, parte, luz, piel }));
-  const g = m.geometria(0);
+  const g = m.geometria(perfil.espejo ?? 0);
   g.setAttribute('tramo', g.getAttribute('hueso'));
   g.deleteAttribute('hueso');
   // El vuelo, la tela y los fragmentos usan las mismas unidades que
@@ -202,6 +202,7 @@ export function lejosDelLago() {
     )
   );
   o.name = nombre;
+  if (g.userData.grandes) masLigeroEnElAgua(o, [0, g.userData.grandes]);
   // El agua y la roca comparten el perfil. Si se simplifican por separado,
   // los rápidos se hunden en la pared incluso desde la plaza.
   o.userData.entera = true;

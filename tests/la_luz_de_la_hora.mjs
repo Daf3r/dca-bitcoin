@@ -35,6 +35,8 @@ for (const mapa of ['', 'reino', 'remiendo']) {
   for (let h = 0; h < 24; h += 0.05) {
     const [x, y] = enTele(luzDeLaHora(h));
     assert.ok(Math.hypot(Math.max(x - 799, 0), Math.max(y - 355, 0)) > 78, `${quien}: a las ${h.toFixed(2)}, el disco pasa por detrás del saldo (${x.toFixed(0)}, ${y.toFixed(0)})`);
+    // (874) En el reino, tampoco toca la tarima que flota ni su cristal: baja por el hueco que queda entre ella y el castillo.
+    if (quien === 'reino') for (const [x0, y0, x1, y1] of [[1640, 110, 1810, 205], [1700, 205, 1750, 242]]) assert.ok(Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)) > 70, `${quien}: a las ${h.toFixed(2)}, el disco toca la tarima (${x.toFixed(0)}, ${y.toFixed(0)})`);
   }
 
   let color = [0, 0], sombra = [0, 0], astro = [0, 0];

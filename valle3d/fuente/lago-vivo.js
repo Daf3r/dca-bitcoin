@@ -1,5 +1,6 @@
 // (873) El lago del valle: claro y verdoso en la orilla, hondo adentro; con franjas en calma, donde se tienden las montañas, y franjas rizadas por la brisa; una
 // línea de espuma al pie de las peñas y las escamas del lado del sol. Son trozos para agua.js (`MAR`), con lo de la laguna (laguna-viva.js) al final.
+import { LUNA_APAGADA } from './luna-apagada.js';
 import { MAR_VIVO } from './laguna-viva.js';
 import { OJO } from './encuadre.js';
 
@@ -7,6 +8,7 @@ import { OJO } from './encuadre.js';
 const ENFRENTE = (OJO.z - 634).toFixed(1);
 export const MAR_LAGO = {
   ...MAR_VIVO,
+  luna: LUNA_APAGADA,
   fondo: /* glsl */ `
           if (P.z < 60.) {
             // Qué tan lejos queda de tierra: de este lado lo dice el fondo; del otro, la distancia.
