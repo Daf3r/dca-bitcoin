@@ -265,6 +265,8 @@ export function porton(m, l, arco = ARCO, [claro, hondo, herraje] = ['#c9713a', 
   for (const y of [0.62, 2.05]) m.bloque(W - 0.3, 0.15, 0.2, herraje, { x: -l * (W / 2 - 0.12), y, r: 0.04 });
   m.pon(new T.TorusGeometry(0.12, 0.026, 7, 18), '#2b343c', { x: -l * (BISAGRA[0] - 0.24), y: 1.32, z: 0.12 }).esfera(0.05, '#2b343c', { x: -l * (BISAGRA[0] - 0.24), y: 1.45, z: 0.1, n: 8 });
 }
+/** (862) De qué se pinta lo fijo de su casa, si no es liso. En el mundo remendado, de tela. */
+export const PANO = null;
 /** Lo oscuro de la bodega: diez velos muy juntos en una sola malla, del fondo hacia afuera. Quien sale va apareciendo, y quien entra se apaga poco a poco. */
 export function penumbra(arco = ARCO) {
   const P = [], I = [], n = 10;

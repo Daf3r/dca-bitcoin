@@ -31,8 +31,18 @@
  ],
  "remiendo": [
   {"nombre": "portada", "an": 1920, "al": 925, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "tele", "an": 1920, "al": 1080, "op": {"tele": true}, "horas": ["dia", "tarde", "noche"]},
   {"nombre": "telefono", "an": 390, "al": 844, "horas": ["dia", "tarde", "noche"]},
-  {"nombre": "curva", "an": 1400, "al": 860, "p": [20, 18, 110], "o": [8, 8, 62], "fov": 38, "horas": ["dia", "tarde", "noche"]},
-  {"nombre": "plaza", "an": 1400, "al": 860, "p": [-32.2, 12.2, 131.5], "o": [-37, 2.7, 100], "fov": 34, "horas": ["dia", "tarde", "noche"]}
+  {"nombre": "puerta", "an": 1400, "al": 860, "p": [-2, 8, 104], "o": [-6, 4, 80], "fov": 40, "horas": ["dia", "tarde", "noche"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
+  {"nombre": "recodo", "an": 1400, "al": 860, "p": [14, 10, 104], "o": [2, 5, 72], "fov": 44, "horas": ["dia", "tarde", "noche"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
+  {"nombre": "ola", "an": 1400, "al": 860, "p": [26, 14, 98], "o": [14, 9, 62], "fov": 42, "horas": ["dia", "tarde", "noche"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
+  {"nombre": "calle", "an": 1400, "al": 860, "p": [-3.5, 5.2, 88], "o": [-1.5, 3.4, 74], "fov": 46, "horas": ["dia", "tarde", "noche"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
+  {"nombre": "carrete", "an": 1400, "al": 860, "p": [-6, 5.4, 108], "o": [-11, 4.2, 91], "fov": 40, "horas": ["dia", "noche"]},
+  {"nombre": "vuelta1", "an": 900, "al": 620, "p": [1.0, 14, 100.0], "o": [1, 4.5, 78], "fov": 44, "horas": ["dia"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
+  {"nombre": "vuelta2", "an": 900, "al": 620, "p": [20.1, 14, 89.0], "o": [1, 4.5, 78], "fov": 44, "horas": ["dia"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
+  {"nombre": "vuelta3", "an": 900, "al": 620, "p": [20.1, 14, 67.0], "o": [1, 4.5, 78], "fov": 44, "horas": ["dia"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
+  {"nombre": "vuelta4", "an": 900, "al": 620, "p": [1.0, 14, 56.0], "o": [1, 4.5, 78], "fov": 44, "horas": ["dia"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
+  {"nombre": "vuelta5", "an": 900, "al": 620, "p": [-18.1, 14, 67.0], "o": [1, 4.5, 78], "fov": 44, "horas": ["dia"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
+  {"nombre": "vuelta6", "an": 900, "al": 620, "p": [-18.1, 14, 89.0], "o": [1, 4.5, 78], "fov": 44, "horas": ["dia"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}}
  ]
 }

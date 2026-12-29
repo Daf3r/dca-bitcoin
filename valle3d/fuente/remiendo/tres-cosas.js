@@ -1,11 +1,18 @@
 // (686) Las cosas de los tres hermanos en el mundo remendado, donde todo es de tela: la boca del bolsillo de arriba, sus dos solapas y los bolsillos por donde salen. Lo demás es de ../tres-cosas.js.
 import * as T from 'three';
+import { RUIDO } from './materiales.js';
 import { ARCO, HUECO, radioDelRellano } from '../tres-cosas.js';
 
 export * from '../tres-cosas.js';
 
 const { PI, abs, cos, sin } = Math;
 export const TELA = ['#c4423a', '#a93229', '#d9574c'], HEBRA = '#f7e8c2', LATON = '#e9b95a';
+/** (862) La tela de su casa: sarga en diagonal, gastada donde roza. */
+export const PANO = {
+  cabeza: RUIDO,
+  color: `{ vec3 P = vMundo; vec2 w = abs(nm.y) > .7 ? P.xz : vec2(dot(P.xz, normalize(vec2(-nm.z, nm.x) + 1e-4)), P.y); float cer = smoothstep(48., 14., distance(cameraPosition, P)), s = fract((w.x*.8 + w.y)*9.5), h = ruido(w*vec2(41., 9.))*.5 + ruido(w*vec2(9., 41.))*.5, g = fbm(w*1.15 + P.z*.3);
+    diffuseColor.rgb *= (.80 + .34*g)*(1. + cer*(.30*smoothstep(.0, .35, s)*smoothstep(1., .65, s) - .17 + (h - .5)*.34)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*1.35 + .025, smoothstep(.56, .70, g)*.45); }`,
+};
 /** Una puntada, a lo largo de `x`: una caja sin redondear, que de tan delgada no se le nota y pesa mucho menos. */
 const puntada = (m, o, l = 0.3) => m.caja(l, 0.07, 0.09, HEBRA, o);
 /** Una fila de puntadas de `a` a `b`, [x, y, z]; `rz`, `ry`: cómo va cada una. */

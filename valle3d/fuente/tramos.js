@@ -11,9 +11,9 @@ export const ORILLA = (s) => -(4000 + s);
 // Cada pieza lleva en `hueso` cuánto la mece el viento o qué parte del camino es (arriba). Todo sale del reloj.
 /**
  * El material de los refugios y del camino. Cuando nieva arriba, también se blanquea lo de encima de las piezas. `deDia`: cuánto se tiñe de tibio lo andado a pleno sol (1, lo mismo que de noche), y `brasa`, lo que alumbra;
- * `orilla`, cómo se enciende la orilla de tela, si el camino la lleva; `losa`, (861) de qué está hecho lo que se pisa, y `canto`, lo que alumbra su costado.
+ * `orilla`, cómo se enciende la orilla de tela, si el camino la lleva; `losa`, (861) de qué está hecho lo que se pisa, y `canto`, lo que alumbra su costado; `viva`, lo que alumbra de noche.
  */
-export const mece = ({ deDia = '', brasa = '.24', orilla = '', losa = '', canto = '.75' } = {}) => ({
+export const mece = ({ deDia = '', brasa = '.24', orilla = '', losa = '', canto = '.75', viva = '.62' } = {}) => ({
   cabezaV: 'attribute float hueso; uniform float uTu; varying float vHueso, vPiso, vPrende;',
   vertice: `vHueso = hueso; float hu = hueso < 0. ? 0. : hueso; vPiso = -1.;
     if (hueso > 9.) { float k = floor(hueso/10.); hu = (hueso - k*10.)/5.; vPiso = (k - 1.)*.5; vHueso = -1000.; }
@@ -36,7 +36,7 @@ export const mece = ({ deDia = '', brasa = '.24', orilla = '', losa = '', canto 
   brillo: `${orilla}if (vHueso < -.5) outgoingLight = mix(outgoingLight, outgoingLight*1.35 + vec3(.050,.066,.105), uNoche*(1. - llama)); // de noche, lo que falta guarda la luz de la luna
     if (llama > .001) {
       float canto = smoothstep(.80, .30, nm.y);
-      vec3 sale = esJunta ? vec3(1.,.50,.09)*1.35 : mix(vec3(1.,.44,.09)*mix(${brasa}, .62, uNoche), vec3(1.,.42,.06)*${canto}, canto);
+      vec3 sale = esJunta ? vec3(1.,.50,.09)*1.35 : mix(vec3(1.,.44,.09)*mix(${brasa}, ${viva}, uNoche), vec3(1.,.42,.06)*${canto}, canto);
       sale += vec3(.42,.27,.10)*ola;
       outgoingLight = mix(outgoingLight, sale, esJunta ? llama*.92 : 0.) + (esJunta ? vec3(0.) : sale*llama*mix(.62, 1.15, uNoche));
     }`,

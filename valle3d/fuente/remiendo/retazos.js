@@ -4,13 +4,14 @@ import { ARO, pinito } from './canteria.js';
 import { MALLA, sobre } from './capa.js';
 import { capa, CX, piel, radio } from './forma.js';
 import { mate, RUIDO, U } from './materiales.js';
+import { cuerda } from './ovillo.js';
 import { ANCLAS } from './rey.js';
 import { maxAlto } from './sendero.js';
 import { alCable } from './teleferico.js';
 import { mundoEn, pedazoEn, REMIENDOS } from './tela.js';
 import { altura, camino, rellanos } from './terreno.js';
 import { GRADAS, HOMBRERA, porBolsillo } from './tres-plano.js';
-import { mezcla, Modelo, semilla, tope } from './util.js';
+import { mezcla, mezclaColor, Modelo, semilla, tope } from './util.js';
 
 /** Las puntadas: trozos de cuerda gruesa, sueltos e inclinados, que cruzan cada costura siguiendo el relieve. Se busca por dónde pasa la costura, triángulo a triángulo. */
 export function puntadas() {
@@ -21,7 +22,9 @@ export function puntadas() {
   const cose = (p, n, s, baja) => {
     const [x, y, z] = p; if (cerca(x, y, z, 2.5) || !libre(x, y, z) || (x > 8 && x < 29 && z > 66 && z < 84) || Math.hypot(x - 51, z - 61.5) < 5) return; /* ni junto a la escuela, ni bajo su mural, ni por donde salen las cabinas */ const k = k3(x, y, z); puestas.set(k, [...(puestas.get(k) ?? []), p]); ANCLAS.puntadas.push([x, y, z, ...n]);
     const c = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]], g = 0.5 + (az() - 0.5) * 0.16, d = c.map((q, i) => q * Math.cos(g) + s[i] * Math.sin(g)), L = 1.5 + az() * 0.2, P = [-1, -0.72, 0, 0.72, 1].map((t) => { const q = baja(x + d[0] * t * L, y + d[1] * t * L, z + d[2] * t * L, n), h = [-0.1, 0.13, 0.17, 0.13, -0.1][Math.round(t === -1 ? 0 : t === 1 ? 4 : t * 1.4 + 2)]; return [q[0] + n[0] * h, q[1] + n[1] * h, q[2] + n[2] * h]; });
-    const co = C[Math.floor(az() * 4)], os = { '#e8d3a2': '#b89a62', '#d9bf88': '#a98a52', '#f2e2bb': '#c4a66e', '#cdb07a': '#9e7f4a' }[co]; m.tubo(P, 0.25 + az() * 0.03, (a, b, e) => (Math.floor(((a - x) * d[0] + (b - y) * d[1] + (e - z) * d[2]) * 2.3 + ((e - z) * d[0] - (a - x) * d[2]) * 1.5 + b * 1.1 + 90.3) % 2 ? co : os), { n: m.detalle < 1 ? 4 : 5, tramos: 10, tapas: false });
+    const co = C[Math.floor(az() * 4)], os = { '#e8d3a2': '#b89a62', '#d9bf88': '#a98a52', '#f2e2bb': '#c4a66e', '#cdb07a': '#9e7f4a' }[co]; const de = z > 52 && x < 36 && m.detalle === 1; cuerda(m, P, 0.27 + az() * 0.03, [mezclaColor(os, '#5a4326', 0.45), co], { tramos: de ? 18 : 8, n: de ? 12 : 6, vuelta: de ? 1.5 : 0.6 });
+    // (862) Junto al recodo, cada punta entra por su ojillo de latón.
+    if (z > 52 && x < 36) for (const e of [0, 4]) { const q = P[e], v = new T.Vector3(...n), g = new T.TorusGeometry(0.33, 0.085, 6, 14); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), v.normalize())); m.pon(g, '#d9a441', { x: q[0] + n[0] * 0.1, y: q[1] + n[1] * 0.1, z: q[2] + n[2] * 0.1 }); }
   };
   const largo = (x, y, z, lado) => { const a = x - 27, b = z + 5, r = Math.hypot(a, b); return lado ? r * 0.72 - y * 0.62 : Math.atan2(a, b) * mezcla(r, 40, 0.8); };
   const busca = (T1, baja) => { // cada triángulo: tres puntos y su normal
@@ -48,6 +51,20 @@ const EN_LA_CALLE = [[-32, 55.2], [-21, 57], [-39.8, 54.2], [-37.3, 46.6]];
 const BAJO_EL_GLOBO = 13.4;
 /** Dónde quedó cada edificio, para que no nazca un árbol dentro (posa.js). */
 export const EDIFICIOS = [];
+/** (862) La fachada: lámina remachada por pisos, ventanas metidas con su marco y su reflejo, y uno que otro remiendo de tela cosido encima. */
+const FACHADA = {
+  cabeza: `${RUIDO} float venN = 0., vid = 0., canN = 0.;`,
+  color: /* glsl */ `vec3 P = vMundo, V = normalize(P - cameraPosition), nw = nm; float le = distance(cameraPosition, P), cer = smoothstep(75., 30., le);
+    if (abs(nw.y) < .5) {
+      bool la = abs(nw.x) > abs(nw.z); float u = la ? P.z : P.x; vec2 g = vec2(u/.62, P.y/.78), i = floor(g), f = fract(g), h = abs(f - vec2(.5, .48)); float r = fract(sin(dot(i + floor(P.xz/1.7), vec2(12.9, 78.2)))*437.5), v = step(h.x, .27)*step(h.y, .31), ma = step(h.x, .34)*step(h.y, .38) - v;
+      vec3 t = V/max(abs(la ? V.x : V.z), .25)*.16; vec2 fo = vec2(f.x + (la ? t.z : t.x)/.62, f.y + t.y/.78), hf = abs(fo - vec2(.5, .48)); float de = step(hf.x, .27)*step(hf.y, .31); // lo de adentro va corrido: se ve hondo
+      vec3 c = diffuseColor.rgb*(.86 + .20*fbm(vec2(u*.8, P.y*.5)) + .06*sin(u*31.)*cer); c *= 1. - .30*smoothstep(.05, .0, f.y) - .16*smoothstep(.93, 1., f.y); c = mix(c, c*1.5, cer*smoothstep(.055, .03, length(vec2(fract(u/.31) - .5, (f.y - .94)*2.5)))); c *= mix(1., .80, smoothstep(.55, .0, P.y - 1.2));
+      vec2 gp = vec2(u/2.1, P.y/2.7) + 5.3, ip = floor(gp), fp = abs(fract(gp) - .5); float re = step(.80, azar1(ip + (la ? 7. : 0.))), bp = max(fp.x - .34, fp.y - .30); vec3 tl = mix(vec3(.62,.20,.18), mix(vec3(.16,.42,.36), vec3(.80,.56,.20), step(.6, azar1(ip + 2.))), step(.33, azar1(ip + 2.)))*(.86 + .22*step(.5, fract((u + P.y)*5.))*cer + .1*ruido(vec2(u, P.y)*4.)); c = mix(c, tl, re*step(bp, 0.)*(1. - v)*(1. - ma)); c = mix(c, vec3(.96,.90,.72), re*step(abs(bp + .035), .014)*step(.4, fract((fp.x > fp.y ? P.y : u)*3.2))*(1. - v));
+      vec3 rf = reflect(V, nw); vec3 vi = mix(vec3(.030,.075,.110), vec3(.095,.170,.215), r); vi = mix(vi, vec3(.52,.74,.82), smoothstep(-.05, .5, rf.y + (r - .5)*.4)*.55); vi *= mix(.45, 1., de); vi = mix(mix(c, vi, .72), vi, cer); vi = mix(vi, vec3(.80,.74,.60), step(abs(f.x - .5), .022)*.8);
+      c = mix(c, mix(mix(c*1.12, vec3(.90,.84,.68), .45), c*.60, step(f.y, .16)), ma*mix(.35, .9, cer)); diffuseColor.rgb = mix(c, vi, v); vid = v; venN = v*step(.50, r)*(.40 + .60*r)*mix(.35, 1., de)*(1. - .6*step(abs(f.x - .5), .022)); canN = 1. - v;
+    } else diffuseColor.rgb *= .84 + .22*fbm(P.xz*1.6);`,
+  brillo: `outgoingLight = mix(outgoingLight, mix(vec3(1.,.55,.18), vec3(1.,.80,.46), fract(venN*17.))*(.5 + .75*venN), smoothstep(.0, .3, venN)*uNoche*.92); outgoingLight += diffuseColor.rgb*vec3(.10,.17,.30)*uNoche; { vec3 rv = reflect(V, nm); outgoingLight += (uNiebla*.10*canN + vec3(1.,.96,.86)*vid*.5)*pow(max(dot(rv, normalize(vec3(.45,.55,.70))), 0.), 9.)*(1. - uNoche*.8); outgoingLight += diffuseColor.rgb*vec3(1.,.60,.26)*uNoche*canN*.55*smoothstep(3.6, .4, P.y - 1.4); }`,
+};
 /** La ciudad: torres de cuerpos que se meten, todas en una malla; las ventanas las prende el sombreador. */
 export function ciudad(libre) {
   EDIFICIOS.length = 0;
@@ -61,7 +78,7 @@ export function ciudad(libre) {
     else if (k === 2) { caja(w, alto, d, c, 0, alto / 2); caja(w + 0.16, 0.16, d + 0.16, B, 0, alto); for (const q of [-0.5, 0.5]) m.cil(0.04, 0.04, 0.6, '#6e4a2e', { x: x + 0.5 + q * 0.6, y: y0 + alto + 0.35, z, n: 4 }); m.cil(0.5, 0.46, 0.72, '#a5764a', { x: x + 0.5, y: y0 + alto + 0.95, z, n: 9 }).cil(0.03, 0.58, 0.4, '#6e4a2e', { x: x + 0.5, y: y0 + alto + 1.5, z, n: 9 }); caja(0.8, 0.5, 0.7, B, -0.6, alto + 0.3); }
     else if (k === 3) { caja(w, alto * 1.25, d, c, 0, alto * 0.625); m.pon(new T.CylinderGeometry(0.01, w * 0.71, 1.5, 4, 1).rotateY(Math.PI / 4), '#4c3d92', { x, y: y0 + alto * 1.25 + 0.75, z, sz: d / w }).cil(0.05, 0.02, 0.9, O, { x, y: y0 + alto * 1.25 + 1.8, z, n: 5 }); }
     else { for (const [q, h] of [[-0.72, 1.22], [0.72, 0.95]]) { caja(0.95, alto * h, d, c, q, (alto * h) / 2); caja(1.06, 0.13, d + 0.1, B, q, alto * h); } caja(0.9, 0.22, 0.5, O, 0, alto * 0.62); } }
-  const o = new T.Mesh(m.geometria(), mate({}, { cabeza: `${RUIDO} float venN = 0.;`, color: `vec3 P = vMundo; vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz); if (abs(nw.y) < .5) { float u = abs(nw.x) > .5 ? P.z : P.x; vec2 g = vec2(u/.44, P.y/.60), f = fract(g), i = floor(g); float v = step(.24, f.x)*step(f.x, .78)*step(.28, f.y)*step(f.y, .80), r = fract(sin(dot(i + floor(P.xz/1.7), vec2(12.9, 78.2)))*437.5); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.10,.22,.30), vec3(.34,.56,.64), r), v*.85); venN = v*step(.30, r)*(.6 + .4*r); }`, brillo: 'outgoingLight += vec3(1.,.70,.30)*venN*uNoche*1.25; outgoingLight += diffuseColor.rgb*vec3(.10,.17,.30)*uNoche;' })); o.castShadow = o.receiveShadow = true; o.layers.set(1); return o;
+  const o = new T.Mesh(m.geometria(), mate({}, { ...FACHADA })); o.castShadow = o.receiveShadow = true; o.layers.set(1); return o;
 }
 /** La cascada del regazo: una lámina que baja pegada a la tela, con su espuma arriba y abajo. */
 export function cascadaDelRegazo() {

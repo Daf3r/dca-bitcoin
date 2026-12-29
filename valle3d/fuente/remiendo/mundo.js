@@ -3,6 +3,7 @@ import { DE_PASO } from '../../../app/static/gato.js';
 import { trae } from './cocido.js';
 import { mezcla } from './util.js';
 import { HILADO } from './lumbres.js';
+import { PRADO } from './prado-cosido.js';
 import { TELA } from './tela.js';
 
 export const ARBOLES_LIBRERIA = null;
@@ -84,7 +85,7 @@ export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, -43 + i * 2.6, w ** 1.25) + 0.9 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 30 + (i % 3) * 2.6, w), mezcla(101, 30, w)];
 /** El ruedo de la capa: la misma tela de la malla (tela.js), con su ribete de luz donde se acaba. Y la nieve no llega al suelo. */
 export const SUELO = {
-  nieve: 99, roca: '0.', cabeza: TELA,
+  nieve: 99, roca: '0.', cabeza: TELA + PRADO.cabeza,
   senda: 'float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9); c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis);',
   claro: '.7*pis',
   // Al atardecer, el prado de este lado se iba al café y casi al negro: guarda su verde.
@@ -92,7 +93,7 @@ export const SUELO = {
       float ru = ruedo(P), en = smoothstep(-.15, .15, ru)*step(1., P.y), hiR = 0.; vec3 luR = vec3(0.);
       if (en > .01) { Tela te = remiendo(P, nm); float ag = smoothstep(.02, .22, max(-vZona.y, 0.)), fw = max(fwidth(P.x) + fwidth(P.z), .02)*.5, or = max(smoothstep(.10 + fw, .10 - fw*.4, abs(ru - .9 - (hf - .5)*.2)), 0.); en *= 1. - ag; hiR = max(te.hilo, or)*en; te.c *= 1. - .55*smoothstep(1.2, .1, abs(ru - .9))*(1. - or); vec3 cr = mix(te.c, mix(vec3(.46,.82,.60), HILO, uNoche), max(te.hilo, or)*mix(.75, .95, uNoche)); c = mix(c, mix(c, cr, 1. - smoothstep(.45, 1.1, sen)*.75), en); claro = max(claro, en); luR = HILO*(hiR*(.05 + 1.05*uNoche) + max(te.luz, exp(-abs(ru - .9)*.5)*.6)*en*(.03 + .42*uNoche)) + te.brasa*en*(1. - or); }
       else { float fu = smoothstep(-5., 0., ru); c *= 1. - .22*fu; }
-      `,
+      ${PRADO.encima}`,
   brillo: 'outgoingLight += luR; ',
 };
 /** El huerto de la abuela, en el prado de este lado del camino: en el sitio de siempre pasa la calle. Y por dónde se llega a él desde la plaza (camina.js). */
