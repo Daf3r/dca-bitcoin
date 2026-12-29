@@ -73,7 +73,7 @@ export const anchos = { vidriero: 0.8, caracolero: 0.7, buza: 0.5, nidera: 0.5, 
 const SE_SIENTA = ['equilibrio', 'cocofrio'];
 
 /** @param {any} c las manos del motor (momentos.js: `suma`) */
-export function guiones({ pieza, lleva, cinne, cosas, de, GUION, hoy }) {
+export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFuente, GUION, hoy }) {
   /** Del 1 de diciembre al 6 de enero, con el portal puesto: lo que quedaba detrás de su techo se corre. */
   const conPortal = () => { const d = String(hoy().hoy).slice(5); return d >= '12-01' || d <= '01-06'; };
   /** Los de siempre que ese rato descansan: todos los que no se nombran. */
@@ -263,19 +263,22 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, hoy }) {
       };
       return { estan, fuera: fuera(estan), luz: [-34.4, 3.2, 104, 11], lleva: () => ['abuela', 'cartero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)) };
     },
-    // La cena de Nochebuena: en la mesa de siempre, con más manos.
+    // La cena de Nochebuena: tres detrás de la mesa, que se pasan la fuente de pan, y una en cada cabecera. La cuidadora hoy no trae balde ni cepillo: cena y brinda con todos.
     cenamar: () => {
-      const g = GUION.cena(), { abuela, panadera, cartero, maestra, musico } = g.estan, estan = { abuela, panadera, cartero, maestra, musico, lanchero: [-26.9, 105, -0.7, platica(1, -0.1)], cuidadora: [-44.4, 108.4, 0.55, oficio(0), SUYO], coquera: enSuPuesto('coquera', -0.1) }, suyas = new Set(['globero', 'pescador', 'osezna', 'osezno']);
-      return { ...g, estan, fuera: [...fuera(estan), 'pescador'], saca: () => [...g.saca(), suya('coquera')], lleva: () => g.lleva().filter((o) => !suyas.has(o.userData.quien)) };
+      const f = pasaFuente('abuela', 'panadera', 'cartero'), g = GUION.cena(null, f), estan = {
+        abuela: [-37.2, 103.0, 0.1, f.con('abuela', brinda(0.5))], panadera: [-34.75, 102.7, 0.02, f.con('panadera', brinda(0.2))], cartero: [-32.3, 103.0, -0.08, f.con('cartero', brinda(0))],
+        cuidadora: [-40.2, 104.9, 0.85, brinda(0.7)], maestra: [-29.3, 104.9, -0.85, brinda(0.35)], musico: [-45.2, 101.4, 0.4, toca(2.6)], lanchero: [-25.4, 103.0, -0.6, platica(1, -0.1)], coquera: enSuPuesto('coquera', -0.1),
+      };
+      return { ...g, estan, fuera: [...fuera(estan), 'pescador'], saca: () => [...g.saca(), suya('coquera')], lleva: () => [...copas('abuela', 'panadera', 'cartero', 'maestra', 'cuidadora'), ...f.manos] };
     },
     // La misa del gallo: con el portón a la vista.
     misamar: () => {
-      const g = GUION.misa(), { abuela, osezna, osezno, musico, maestra } = g.estan, estan = { abuela, osezna, osezno, musico, maestra, nidera: [-40.7, 102.3, -0.8, (t) => ({ puesto: 1, mece: 0.5 * sin(t * 1.5), baja: 0.14 }), SUYO], redera: [-33.1, 101.8, -1, reza(2)], coralero: [-37.5, 106.6, -1.2, reza(3)] }, van = new Set(Object.keys(estan));
+      const g = GUION.misa(), { abuela, osezna, osezno, musico, maestra: [, , ...laMaestra] } = g.estan, estan = { abuela, osezna, osezno, musico, maestra: [-45.9, 99.9, ...laMaestra], nidera: [-40.7, 102.3, -0.8, (t) => ({ puesto: 1, mece: 0.5 * sin(t * 1.5), baja: 0.14 }), SUYO], redera: [-29.8, 101.8, -1, reza(2)], coralero: [-33.5, 104.8, -1.2, reza(3)] }, van = new Set(Object.keys(estan));
       return { ...g, estan, fuera: [...fuera(estan), 'pescador'], lleva: () => g.lleva().filter((o) => van.has(o.userData.quien)) };
     },
     // Las doce: todos mirando al cielo.
     docemar: () => {
-      const g = GUION.doce(), mira = (f, mas) => (t) => ({ cielo: 0.75 + 0.15 * sin(t * 0.6 + f), mece: 0.8 * sin(t * 1.9 + f), propio: true, ...mas?.(t) }), alza = (f) => (t) => { const k = 0.6 + 0.4 * sin(t * 1.7 + f); return { manos: [[V.junta, V.sube, k], [V.junta, V.sube, k]] }; }, { pescador: _p, globero: _g, maestra: _m, cartero: [cx, ...elCartero], ...suyos } = g.estan, estan = { ...suyos, /* un poco menos pegado a la panadera: la abraza sin meterle la gorra */ cartero: [cx + 0.35, ...elCartero], buza: [-28.6, 101.4, 0.1, mira(1, () => ({ puesto: 1 })), SUYO], vidriero: [-50.8, 102.1, 0.5, mira(3, () => ({ puesto: 1 })), SUYO], surfito: [-29.0, 106.8, 0, (t) => ({ ...mira(2, alza(0))(t), brinca: brinco(ciclo(t, 7), 3, 5.6) })] }, van = new Set(Object.keys(estan));
+      const g = GUION.doce(), mira = (f, mas) => (t) => ({ cielo: 0.75 + 0.15 * sin(t * 0.6 + f), mece: 0.8 * sin(t * 1.9 + f), propio: true, ...mas?.(t) }), alza = (f) => (t) => { const k = 0.6 + 0.4 * sin(t * 1.7 + f); return { manos: [[V.junta, V.sube, k], [V.junta, V.sube, k]] }; }, { pescador: _p, globero: _g, maestra: _m, osezno: [, , ...elOsezno], cartero: [cx, ...elCartero], ...suyos } = g.estan, estan = { ...suyos, /* un poco menos pegado a la panadera: la abraza sin meterle la gorra */ cartero: [cx + 0.35, ...elCartero], osezno: [-30.1, 103.7, ...elOsezno], buza: [-26.7, 101.3, 0.1, mira(1, () => ({ puesto: 1 })), SUYO], vidriero: [-50.8, 102.1, 0.5, mira(3, () => ({ puesto: 1 })), SUYO], surfito: [-26.6, 106.2, -0.1, (t) => ({ ...mira(2, alza(0))(t), brinca: brinco(ciclo(t, 7), 3, 5.6) })] }, van = new Set(Object.keys(estan));
       return { ...g, estan, fuera: [...fuera(estan), 'pescador'], lleva: () => g.lleva().filter((o) => van.has(o.userData.quien)) };
     },
   };

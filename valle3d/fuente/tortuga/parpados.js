@@ -60,7 +60,7 @@ export function ojo(q, l, pon, suelo) {
       const h = max(q.K - abs(D - base), 0) / q.K, lleno = max(D, base) + h * h * q.K * 0.25, fin = FIN[i].k; R = mezcla(base, lleno, paso(-0.12, fin, s));
       // Los pliegues siguen la raya: tres surcos que se abren al dormir.
       const w = arriba ? paso(0.05, 0.13, s) * paso(0.74, 0.5, s) * paso(0.1, 0.55, abs(sin(a))) : 0, on = s * O.pliegues / 0.62; R -= w * r * 0.055 * (0.5 + 0.5 * cos(on * ARO)) ** 3; honda = w * (0.5 + 0.5 * cos(on * ARO)) ** 4;
-      R = mezcla(R, D, paso(min(0.62, fin - 0.05), max(fin, 0.86), s)) + 0.02 + 0.07 * paso(fin - 0.3, fin, s) * paso(1, 0.9, s); if (f === F - 1) R -= 0.08; }
+      R = mezcla(R, D, paso(min(0.62, fin - 0.05), max(fin, 0.86), s)) + 0.02 + 0.12 * paso(fin - 0.35, fin - 0.05, s) * paso(1, 0.84, s); if (f === F - 1) R -= 0.08; }
     gira.push(total * (1 - paso(0.02, arriba ? 0.86 : 0.5, s))); const p = C.clone().addScaledVector(d, D), en = suelo(p), ya = paso(0.45, 1, s / FIN[i].k), w = arriba ? paso(0.15, 0.5, abs(sin(a))) : 0, b = FIN[i].en.piel;
     // Escama fina en el párpado, contada de la cara hacia la raya y apretada, para que al cerrarse quede de su tamaño.
     piel.push([mezcla(b[0] + (en.piel[0] - b[0]) * (1 + w), en.piel[0], ya), mezcla(b[1] + (en.piel[1] - b[1]) * (1 + w), en.piel[1], ya), mezcla(en.piel[2] * paso(0.12, 0.42, s), s <= 0.03 ? 0 : mezcla(2, en.piel[2], ya), w)]);
