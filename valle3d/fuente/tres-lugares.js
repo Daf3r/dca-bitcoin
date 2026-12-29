@@ -275,7 +275,7 @@ export const bocado = (c, dura, n) => { const [w] = vuelta(c, n, dura), k = w < 
 /** (681) Desde dónde se les mira en cada rato, con la cámara de frente: [de dónde, a dónde, cuánto abarca]. El saludo se mira donde esté «Tú», y en su manta, desde la vista de la cumbre. @type {Record<string, [number[], number[], number]>} */
 export const MIRAS = {
   prado: [[4.4, 11, 133], [4.4, 3.2, 104.8], 31],
-  pesca: [[40, 6.6, 114], [42.7, 2.7, 95.4], 27], escuela: [[17, 12.5, 104], [16.5, 8.6, 79], 22], cartero: [[-36, 13, 127], [-35.15, 2.4, 107.85], 28], libreria: [[-6, 7.5, 125], [-15.7, 3.15, 101], 21],
+  pesca: [[40, 6.6, 114], [42.7, 2.7, 95.4], 27], escuela: [[17, 12.5, 104], [16.5, 8.6, 79], 22], cartero: [[-32.4, 13, 127.0], [-31.55, 2.4, 107.85], 28], libreria: [[-6, 7.5, 125], [-15.7, 3.15, 101], 21],
   comen: [[-33.7, 8.6, 127], [-33.7, 3.7, 103], 26], siesta: [[-31.5, 9, 130], [-31.5, 3.4, 104], 27], gato: [[22, 13, 100], [22.6, 8.8, 75], 24], atardecer: [[-75, 7, -73], [-65.3, 4.7, -60], 31],
 };
 /** (681) Cuando alguien sube a sentarse con ellos, en la manta se corren de un brinquito para que se vean los tres: [cuándo despega, dónde cae (x, z), hacia dónde mira]. @type {Record<string, [number, number, number, number]>} */
@@ -393,9 +393,11 @@ export const RATOS = {
     salePor: { libreria: 'correo' },
     /** Si de ahí van a la librería, el de la camisita acaba volteado hacia el cartero, que le da la última carta. `q`: lo que falta para irse. */
     fin: { libreria: { camisita: { gira: -0.48, hace: (q) => { const v = 1 - paso(9.4, 11.4, q), da = CARTA.da, r = entre(-da - 1.6, -da - 0.6, -da + 0.5, -da + 1.3, -q), b = q < 4.7 && q > 3.46; return { rumbo: -0.48 * v, gira: -0.45 * r, cielo: 0.14 * r, baja: 0.34 * entre(-5.6, -4.9, -2.2, -1.4, -q), brinca: b ? 0.7 * ((4.7 - q) % 0.62) / 0.62 : 0, manos: [capas([PASA.toma, r]), null] }; } } } },
-    entra: { camisita: [[-36.5, 103.6]], chiquitin: [[-34.6, 101.2], [-32, 105.8]], guia: [[-35, 104.5]] }, estan: { camisita: [-39.4, 105.5, 0.2], guia: [-35.9, 106.6, -0.4], chiquitin: [-33.65, 107.9, -0.75] },
+    // Un mismo frente para la carta, el timbre y el paquete, por fuera de la vuelta a la fuente.
+    buzon: [-34.45, 106.67],
+    entra: { camisita: [[-36.5, 103.6]], chiquitin: [[-34.6, 101.2], [-28.4, 105.8]], guia: [[-31.4, 104.5]] }, estan: { camisita: [-35.8, 105.5, 0.2], guia: [-32.3, 106.6, -0.4], chiquitin: [-30.05, 107.9, -0.75] },
     /** El paquete: dónde lo dejó el cartero, dónde se queda junto al buzón y en qué segundos lo levanta y lo deja, [x, z, giro]. */
-    paquete: { de: [-36.55, 108.25, -0.4], a: [-36.85, 107.7, 0.1], toma: 1.6, deja: 4.2 },
+    paquete: { de: [-32.95, 108.25, -0.4], a: [-33.25, 107.7, 0.1], toma: 1.6, deja: 4.2 },
     hace: {
       camisita: (c, dura) => llama(c, dura),
       guia(c, dura) {

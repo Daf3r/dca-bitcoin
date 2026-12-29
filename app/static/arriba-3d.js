@@ -24,7 +24,7 @@ const ANDAN = {
   retazos: ['andan jugando en el prado', 'De retazo en retazo', 'Van brincando en ronda de una tela a otra, y a media vuelta se quedan como estatuas.', 'orilla'],
   pesca: ['andan en el muelle', 'En el muelle', 'El de la camisita cuenta de qué tamaño era el pescado. El guía no le cree.', 'laguna'],
   escuela: ['andan en la escuela', '¿Cuánto creció?', 'El guía marca al chiquitín en la puerta de la escuela. El de la camisita se mide solo.', 'escuela'],
-  cartero: ['andan entregando cartas', 'Una carta por entregar', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'plaza'],
+  cartero: ['andan entregando cartas', 'Una carta por entregar', 'El guía carga el paquete. Su hermano toca el timbre y el chiquitín pide que lo carguen a él.', 'plaza'],
   libreria: ['andan entregando la última carta', 'La última carta', 'Era para la maestra, que se la lee a los cinco delante de su librería.', 'plaza'],
   comen: ['están almorzando en la plaza', 'El almuerzo en la plaza', 'Puppy les sirve pupusas y se sienta con ellos.', 'plaza'],
   siesta: ['están en la plaza con la abuela', 'Una siesta con la abuela', 'El chiquitín se le durmió encima, y Puppy a su lado. El de la camisita no tiene sueño.', 'plaza'],

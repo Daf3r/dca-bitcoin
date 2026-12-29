@@ -21,6 +21,8 @@ function ritmo(q, D, T) {
     let v = 1;
     if (q === 'peque') v = mezcla(0.6 + 1.25 * entre(5, 5.7, 7.8, 8.6, (u + 2) % 8.6), 1, prisa);
     else for (const a of veces) { const w = u - a * T; v += 0.75 * entre(0, 0.5, 2.4, 2.9, w) - 1 * entre(2.5, 3, 6.6, 7.2, w) - 0.95 * entre(3.9, 4.4, 5.6, 6, w) + 0.5 * entre(6.9, 7.5, 9.5, 10.5, w); }
+    // Si ya va al trote, acorta la vuelta que da Puppy para buscar al pequeño.
+    if (q === 'peluche') v = mezcla(v, 1, 0.4 * prisa);
     l.push(l[i - 1] + v * orilla);
   }
   const k = D / l[n];

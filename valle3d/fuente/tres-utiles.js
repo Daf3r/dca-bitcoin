@@ -152,7 +152,8 @@ export function utiles(quien, vecino) {
           if (!buzon) {
             buzon = buzonDePlaza();
             G.add(buzon.grupo);
-            buzon.grupo.position.set(-38.05, pisoAbajo(-38.05, 106.67), 106.67);
+            const [bx, bz] = RATOS.cartero.buzon;
+            buzon.grupo.position.set(bx, pisoAbajo(bx, bz), bz);
           }
           const [w] = m?.rato === 'cartero' ? vuelta(m.c, 13, m.dura - 12) : [-1];
           const sube = paso(1.6, 2.2, w) * (1 - paso(9.3, 10.6, w));

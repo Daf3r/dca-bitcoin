@@ -8,7 +8,7 @@ import { TOMA as V } from './gestos.js';
 import { CARTERO, delPan, HOJEA, LEE, lectura, MESA, PAN, PASA, RATOS, SIESTA } from './tres-lugares.js';
 import { Modelo, paso } from './util.js';
 
-const { max, sin } = Math, entre = (a, b, c, d, u) => paso(a, b, u) * (1 - paso(c, d, u)), REPARTO = [-42.35, 106.45], capas = (...l) => ({ capas: l.filter(([, k]) => k > 0.01) });
+const { max, sin } = Math, entre = (a, b, c, d, u) => paso(a, b, u) * (1 - paso(c, d, u)), REPARTO = [-38.75, 106.45], capas = (...l) => ({ capas: l.filter(([, k]) => k > 0.01) });
 
 /** La mesa de dos tablas con el almuerzo: pupusas, curtido y fruta. El plato de la cabecera es el del más chico. */
 function mesa() {
@@ -109,7 +109,11 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     },
   });
   return {
-    reparten: () => { const s = sombra(); return { ...s, estan: { ...s.estan, cartero: enElBuzon, maestra: enSuPuerta } }; },
+    reparten: () => {
+      // La abuela mira la llegada desde la otra sombra. Deja libre el paso entre el farol y la ceiba.
+      const s = sombra(), abuela = [-41.8, 95.9, 0.36, ...s.estan.abuela.slice(3)];
+      return { ...s, estan: { ...s.estan, abuela, cartero: enElBuzon, maestra: enSuPuerta } };
+    },
     /** (680) En el reino las cartas se reparten en la calle del castillo: en la plaza, lo de siempre, sin el cartero. */
     arribaCartas: () => { const s = sombra(), { cartero: _, ...estan } = s.estan; return { ...s, estan, fuera: [...(s.fuera ?? []), 'cartero'] }; },
     comen: () => ({
