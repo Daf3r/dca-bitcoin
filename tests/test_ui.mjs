@@ -3142,7 +3142,9 @@ try {
       ok(await p.locator('#s-bonito').isHidden(), 'número bonito: en BTC no se marca');
       await ctx.close();
     } finally { sBon.parar(); }
-    const sAnio = await servidor('anio');
+    // El libro de prueba empieza 360 días antes de hoy: el 29 de diciembre eso es 3 de enero, y ese día su aniversario le gana al aviso del
+    // bloque génesis. Con los datos de un día fijo no depende de cuándo se corra.
+    const sAnio = await servidor('anio', { FECHA_PRUEBA: '2026-11-18' });
     try {
       // Con un día fijo: la víspera de las Leónidas (16 nov) trae estrellas fugaces de más y rompería la cuenta.
       const { ctx, p } = await ent(navegador, sAnio, ADMIN, {}, fijarDia('2026-03-10'));
