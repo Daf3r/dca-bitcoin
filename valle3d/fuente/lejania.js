@@ -34,6 +34,8 @@ export function sierra({ cresta, d, fondo, px0 = -900, px1 = 2820, salto = 14, f
       if (borde) {
         c.multiplyScalar(1 + (barranco ? pliegue : pliegue - 0.12) * 1.55 * perfil);
         c.lerp(borde, paso(0.82, 1, u) * (barranco ? 0.26 + pliegue : 0.6));
+        // En las crestas más claras, conserva el tono dentro del intervalo de color de la malla.
+        c.multiplyScalar(1 / Math.max(1, c.r, c.g, c.b));
       }
       c.toArray(colr, colr.length);
       if (i < cols && j < filas) {

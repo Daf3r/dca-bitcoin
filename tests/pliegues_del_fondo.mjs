@@ -31,6 +31,10 @@ for (const mundo of ['valle', 'reino', 'remiendo']) {
         z = p.getZ(j),
         desvio = Math.abs(z - (pie - (ancho * fila) / filas));
       assert.ok(Number.isFinite(p.getX(j) + p.getY(j) + z + n.getX(j) + n.getY(j) + n.getZ(j) + c.getX(j) + c.getY(j) + c.getZ(j)), lugar);
+      assert.ok(
+        Math.min(c.getX(j), c.getY(j), c.getZ(j)) >= 0 && Math.max(c.getX(j), c.getY(j), c.getZ(j)) <= 1,
+        lugar + ' color fuera del intervalo de glTF'
+      );
       if (fila > 0) assert.ok(p.getZ(j - cols) > z, lugar + ' se dobla sobre sí mismo');
       if (fila === 0 || fila === filas) assert.ok(desvio < 0.001, lugar + ' cambia un extremo');
       relieve = Math.max(relieve, desvio);
