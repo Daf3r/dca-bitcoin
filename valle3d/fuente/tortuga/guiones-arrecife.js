@@ -242,7 +242,12 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
     },
     // De 12:15 a 13:30, el almuerzo: la mesa, el cartero y la panadera son los de su guion. La de los cocos los atiende.
     almuerzoplaya: () => {
-      const g = GUION.comen(), estan = { cartero: g.estan.cartero, panadera: g.estan.panadera, coquera: enSuPuesto('coquera', -0.1), buza: conPortal() ? [-20.8, 102.6, -0.4, oficio(-0.1), SUYO] : [-51.2, 102.4, 0.4, oficio(0.05), SUYO], coralero: [-24.0, 104.8, -0.6, oficio(-0.1), SUYO] };
+      const g = GUION.comen(), [px, pz, pry, sirve, suyo] = g.estan.panadera, [cx, cz, cry, cuenta, op] = g.estan.cartero;
+      // (834) Mientras llegan, la mesa no está sola: la panadera los llama desde la cabecera y el cartero les hace señas de que ya está servido.
+      const vienen = (t) => { const c0 = hoy().ratos?.comen?.c0, falta = c0 === undefined ? -1 : ((c0 - (hoy().s ?? t) + 5400) % 3600) - 1800; return entre(falta, 0.2, 1.6, 90, 91); }; // `s` va de 0 a 3600
+      const llama = (t, s) => { const k = vienen(t), u = ciclo(t, 6.4), alza = k * entre(u, 0.4, 1.3, 4.2, 5.2), base = sirve(t, s); return k < 0.01 ? base : { ...base, manos: [{ capas: [[V.junta, 1 - alza], [V.pregon, alza]].filter(([, q]) => q > 0.01) }, base.manos[1]], gira: (base.gira ?? 0) + k * 0.55, cielo: 0.1 * alza, mece: (base.mece ?? 0) + 0.55 * alza * sin(t * 3.4), prepara: 0.18 * alza * (0.5 + 0.5 * sin(t * 3.4)) }; };
+      const senas = (t, s) => { const k = vienen(t), u = ciclo(t + 2.6, 7.2), base = cuenta(t, s), alza = k * entre(u, 0.4, 1.3, 3.6, 4.6); return k < 0.01 ? base : { ...base, manos: base.manos.map((m, i) => ({ capas: [...(m?.capas ?? []).map(([q, w]) => [q, w * (1 - k)]), [i ? V.panza : V.recibe, i ? 0.6 * k : alza]].filter(([, w]) => w > 0.01) })), gira: (base.gira ?? 0) * (1 - k) + 0.45 * k, baja: (base.baja ?? 0) * (1 - k) }; };
+      const estan = { cartero: [cx, cz, cry, senas, op], panadera: [px, pz, pry, llama, suyo], coquera: enSuPuesto('coquera', -0.1), buza: conPortal() ? [-20.8, 102.6, -0.4, oficio(-0.1), SUYO] : [-51.2, 102.4, 0.4, oficio(0.05), SUYO], coralero: [-24.0, 104.8, -0.6, oficio(-0.1), SUYO] };
       return { ...g, estan, fuera: fuera(estan), saca: () => [...g.saca(), suya('coquera')] };
     },
     // De 13:30 a 14:25, los días que duermen aquí la siesta. La abuela, el cartero y el osezno siguen con ellos; al otro trompo juega el de la tabla.
