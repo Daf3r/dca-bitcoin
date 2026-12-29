@@ -59,6 +59,8 @@ export const VISTAS = {
   // (783) Mirar por el costado del circo, con los cuatro botones del retazo a la vista.
   milpa: { p: [29.4, 19.8, 103.4], o: [19.6, 2.5, 92.1], fov: 31 },
   escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-32.2, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
+/** (866) Por el hombro del poniente: del otro lado, la cámara quedaba dentro de la capucha. */
+export const ASIENTO = [-0.6, -2, 10.6, -13.2, 0.06, 0.34, 0.1, 0.27, 0.35, 79, 63];
 /** El cielo que se rompe: de día, más hondo arriba. A la derecha viene el otro mundo y tapa al sol; la luna y el claro de la lluvia pasan a lo alto del medio. */
 export const AIRE = { dia: { cielo: ['#3a97c6', '#6fc3d6', '#b4e4da', '#fdeabc', '#ffcf94'] }, lluvia: { astro: [960, 96] }, noche: { astro: [960, 84] } };
 /** Los cúmulos de delante, sobre el mar de nubes (cielo.js: `B`). */

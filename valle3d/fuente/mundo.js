@@ -25,6 +25,9 @@ export const acomodaRotulo = (_k, q, _an, _en) => q;
 export const NO_TAPA = null;
 /** (661) Las vistas que aquí se miran desde otro sitio (montar.js: `VISTAS`). @type {Record<string, { p: number[], o: number[], fov: number }>} */
 export const VISTAS = {};
+/** (866) Desde dónde se mira sentado en la cumbre (otra-orilla.js: `asiento`): el sitio, en metros desde los tres (`x` de pie, `x` acostado, `y`, `z`);
+ * hacia dónde (de pie, acostado, y lo que gira en una pantalla muy ancha), cuánto se inclina y qué tan abierto (de pie y acostado). */
+export const ASIENTO = [13.9, 13.9, 11.9, -6, 1, 0.63, -0.23, 0.18, 0.305, 70, 60];
 /** (661) Los colores del cielo y el sitio del sol y de la luna que cambian, por hora: `{ dia: { cielo, astro: [x, y] } }` (horas.js). @type {Record<string, { cielo?: string[], astro?: number[] }>} */
 export const AIRE = {};
 /** (661) Nubes de más, encima del horizonte (cielo.js: `B`). @type {number[][]} */

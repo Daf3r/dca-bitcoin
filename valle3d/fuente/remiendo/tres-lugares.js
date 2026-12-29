@@ -91,7 +91,8 @@ aLaLoma.splice(2, aLaLoma.length - 2, [1.4, 95], [3.05, 94.25], [6.15, 94.15]);
 
 export const { ARRIBA, cuestaArriba, metroDe, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan, dentro: [12.4, 0.2], fijos: GUARDIAS });
 export const HOMBROS = todos(VALLE.HOMBROS, alHombro);
-export const A_UN_LADO = todos(VALLE.A_UN_LADO, ([t, ...p]) => [t, ...alHombro(p)]);
+/** (866) Aquí uno se sienta por el poniente: los tres se corren a la orilla de la manta, cada uno por su lado. */
+export const A_UN_LADO = { chiquitin: [0, 14.9, 2, -0.2], camisita: [0.35, 7.9, 2.1, 0.1], guia: [0.8, 11.6, 1.6, -0.1] };
 
 // ── El telar ──
 /** Dónde está, a qué altura se teje y por dónde corre la lanzadera, de un lado a otro. El gato se sube al carrete de arriba (mundo.js: `GATO`). */

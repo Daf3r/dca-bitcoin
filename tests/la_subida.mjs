@@ -15,7 +15,7 @@ const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ?
 const FUENTE = fileURLToPath(new URL('../valle3d/fuente', import.meta.url)), SUYO = { 'gente.js': 'deVerdad', 'engalana.js': 'engalana', 'fiestas-reino.js': 'colgaderos, sitiosDePano', 'taller.js': 'ANCLAS', 'decorado.js': 'PUESTA', 'gestos-mundo.js': 'contesta' };
 const LO_SUYO = process.env.MUNDO ? `${Object.entries(SUYO).filter(([de, que]) => existsSync(join(FUENTE, String(process.env.MUNDO), de)) && readFileSync(join(FUENTE, String(process.env.MUNDO), de), 'utf8').includes(que.split(',')[0])).map(([de, que]) => `export { ${que} } from './${process.env.MUNDO}/${de}'; `).join('')}export { momentos } from './momentos.js'; export { vida } from './vida.js'; export { FIJOS } from './camina.js'; export { HUERTO } from './mundo.js'; ` : '';
 const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({
-  stdin: { contents: LO_SUYO + "export { GATO, LETREROS } from './mundo.js'; export * from './terreno.js'; export { OCULTOS } from './monte.js'; export { refugios, caminoEncendido, rio, caras } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: FUENTE },
+  stdin: { contents: LO_SUYO + "export { GATO, LETREROS } from './mundo.js'; export * from './terreno.js'; export { OCULTOS } from './monte.js'; export * as CIMA from './otra-orilla.js'; export { refugios, caminoEncendido, rio, caras } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: FUENTE },
   write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'subida-')), archivo = join(casa, 'm.mjs');
@@ -116,6 +116,21 @@ const toca = (/** @type {number[]} */ o, /** @type {number[]} */ hacia, /** @typ
   for (const k of vistas) for (const t of casillas.get(k) ?? []) if (ray.intersectTriangle(A.fromArray(t), B.fromArray(t, 3), C.fromArray(t, 6), false, O)) m = Math.min(m, O.distanceTo(ray.origin));
   return m;
 };
+
+// ── (866) Sentado en la cumbre: se ve a los tres y lo de abajo, y el vuelo hasta allá no se mete en la montaña ──
+{
+  const { asiento, vuelo } = v.CIMA, c = v.rellanos.osos, tres = [[1.56, 1.73, 6.7], [-3.99, -0.03, 5.4], [2.24, -1.89, 4.5]].map(([x, z, alto]) => new T.Vector3(c.x + x, c.y + alto * 0.72, c.z + z)), malos = [];
+  const portada = { p: new T.Vector3(0, 23.82, 220), o: new T.Vector3(0, 30, 0), fov: 30, aire: 0 }, D = new T.Vector3(), W = new T.Vector3(), U = new T.Vector3(0, 1, 0);
+  /** Cuánto hay libre por delante: la menor de quince miradas, dentro de lo que se ve. */
+  const delante = (/** @type {any} */ q) => { D.subVectors(q.o, q.p).normalize(); W.crossVectors(D, U).normalize(); return Math.min(...[-0.62, -0.3, 0, 0.3, 0.62].flatMap((x) => [-0.3, 0, 0.35].map((y) => toca(q.p.toArray(), D.clone().addScaledVector(W, x).addScaledVector(U, y).normalize().toArray(), 6)))); };
+  let cerca = 9;
+  for (const as of [0.46, 0.75, 1, 1.6, 1.78, 2.4]) {
+    const fin = asiento(as), ve = tres.filter((q) => libre(fin.p, q)).length;
+    if (ve < 3) malos.push(`a ${as}: se ven ${ve} de 3`);
+    for (let k = 0.5; k <= 1.001; k += 0.01) { const q = vuelo(portada, fin, Math.min(1, k), true), n = delante(q); cerca = Math.min(cerca, n); if (n < 2) malos.push(`a ${as}, en ${k.toFixed(2)} del vuelo hay algo a ${n.toFixed(1)} m`); }
+  }
+  cumple(!malos.length, `desde la cumbre se ve a los tres, y el vuelo pasa libre (lo más cerca, ${cerca.toFixed(1)} m)${malos.length ? `: ${malos.length} mal; ${malos.slice(0, 5).join('; ')}` : ''}`);
+}
 
 // ── Los letreros de las etapas, donde el camino va sobre un muro: cada sitio de la lista ──
 if (v.LETREROS.sobre.length) {
