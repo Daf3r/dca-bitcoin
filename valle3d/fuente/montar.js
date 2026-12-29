@@ -43,6 +43,7 @@ import { esFranja, franja, marco } from './franjas.js';
 import { letrasDeEscuela } from './escuela.js';
 import { familia } from './familia.js';
 import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
+import { franjaDe, luzDeLaHora } from './luz-del-dia.js';
 import { incursion } from './incursion.js';
 import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
@@ -724,7 +725,9 @@ export async function montar(lienzo, op) {
     if (maq?.dentro) maq.luz(true, h);
   }
   let pasa = null; // la hora de «Un día en medio minuto», o null
-  let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora];
+  let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora], suya = -9;
+  /** (872) La luz que toca: la de la hora exacta o, si alguien pidió otra (una foto, una prueba, la incursión), esa. */
+  const lejosDe = (h) => Math.abs(((h - suya + 36) % 24) - 12), deAhora = () => { const h = !FOTO && (op.doce || globalThis.libroCielo) ? laHora() : -1; suya = h >= 0 && (franjaDe(h) === hora || (suya >= 0 && lejosDe(h) < 0.2)) ? h : -9; return suya < 0 ? LISTAS[hora] : luzDeLaHora(h); };
   /** La hora con el tiempo encima: con lluvia, la luz es otra. */
   const alumbra = () => {
     let l = actual;
@@ -732,15 +735,15 @@ export async function montar(lienzo, op) {
     const plata = paso(0.6, 1, l.noche) * (dia.plata ?? 0) * (1 - tiempo.hoy.gris);
     if (plata > 0.004) l = { ...mezclaHoras(l, LISTAS.luna, plata), astroEn: l.astroEn, luzDe: l.luzDe };
     UA.uPlata.value = plata;
-    ilumina(tiempo.hoy.gris > 0.004 ? mezclaHoras(l, LISTAS.lluvia, paso(0, 1, tiempo.hoy.gris) * 0.88) : l);
+    ilumina(tiempo.hoy.gris > 0.004 ? mezclaHoras(l, LISTAS.lluvia, paso(0, 1, tiempo.hoy.gris) * (0.88 - 0.42 * l.noche)) : l); // (872) cuando cae la tarde, las nubes dejan pasar algo de su color
   };
   alumbra();
   function cambiaHora(k) {
     if (k === hora || !LISTAS[k]) return;
     if (pasa !== null) { hora = k; alCambiar?.(); return; }
     deHora = mezclaHoras(actual, actual, 0);
-    aHora = LISTAS[k];
     hora = k;
+    aHora = deAhora();
     tHora = 0;
     alCambiar?.();
     pide();
@@ -770,7 +773,7 @@ export async function montar(lienzo, op) {
   /** (472) La luz de una hora cualquiera: con llamadas seguidas, el sol cruza el cielo y el pueblo va más deprisa. `null`: vuelve a la hora que toca. */
   function pasaElDia(h) {
     if (h !== null) pasa = h;
-    else if (pasa !== null) { pasa = null; deHora = actual; aHora = LISTAS[hora]; tHora = 0; }
+    else if (pasa !== null) { pasa = null; deHora = actual; aHora = deAhora(); tHora = 0; }
     pide();
   }
 
@@ -1557,6 +1560,7 @@ export async function montar(lienzo, op) {
   const frio = { nevada: 0, nieva: 0, frio: 0 };
   /** La hora del reloj de la torre: la de la app o, sin ella, la de El Salvador. En una foto, una que vaya con su luz. */
   const laHora = () => horaDelDia ?? (FOTO ? horaFoto : guia && pasa !== null ? pasa : op.doce ? (op.doce() / 3600 + 24) % 24 : globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
+  if (!FOTO) { actual = deAhora(); alumbra(); }
   /** La hora y lo que toca con el frío (fechas-3d.js: `invierno`), dos veces por segundo; lo demás se acerca poco a poco. */
   function elFrio(dt, deUna) {
     if (FOTO || deUna || pasa !== null || (pregunta -= dt) <= 0) {
@@ -1777,7 +1781,10 @@ export async function montar(lienzo, op) {
       tHora = Math.min(1, tHora + dt / (quieto ? 0.01 : 2.4));
       actual = mezclaHoras(deHora, aHora, paso(0, 1, tHora));
     }
-    if (tiempo.va(quieto ? 99 : dt) || pasa !== null || tHora < 1 || tAntes < 1) alumbra();
+    // (872) La luz sigue al reloj cada cinco segundos: en ese rato ningún color cambia más de un tono y la sombra se corre menos de lo que mide uno de sus puntos. Si el reloj brinca, se pasa de una luz a otra como siempre.
+    let sigue = false;
+    if (suya >= 0 && pasa === null && tHora >= 1) { const l = lejosDe(laHora()); if (l > 0.2 && !quieto) { deHora = actual; aHora = deAhora(); tHora = 0; } else if (l > 0.00139) { actual = deAhora(); sigue = true; } }
+    if (tiempo.va(quieto ? 99 : dt) || sigue || pasa !== null || tHora < 1 || tAntes < 1) alumbra();
     tAntes = tHora;
     if (cual === 'cueva' && tP === 1 && gru.lista && !gru.dentro) gru.entra();
     // (552) Dentro de la cueva solo existe la cueva: el valle ni se mueve ni se dibuja hasta que se sale.
@@ -2116,11 +2123,11 @@ export async function montar(lienzo, op) {
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
      */
     cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false, dt = 0, ver = true, cueva, arriba, mesa = false, desde = 'portada', vuela = false }) {
-      horaFoto = aguja ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
+      horaFoto = aguja ?? (Number(a) >= 0 ? Number(a) : undefined) ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
       reloj = t;
       enLaMesa(mesa);
       if (mesa && !p) { const v = mirada(as); [p, o, fov] = [v.p.toArray(), v.o.toArray(), v.fov]; } // (622)
-      actual = seguida === undefined ? mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);
+      actual = seguida !== undefined ? luzDelPaso(seguida) : Number(a) >= 0 ? luzDeLaHora(Number(a)) : mezclaHoras(LISTAS[a], LISTAS[b], k);
       alumbra();
       // (552) La cueva, a los `cueva` segundos de entrar.
       if (cueva === undefined) gru.corta();

@@ -47,7 +47,7 @@ HORAS.incursion = {
 for (const [k, { cielo, astro }] of Object.entries(AIRE)) Object.assign(HORAS[k], cielo && { cielo }, astro && { astroEn: hacia(...astro) }); // (661)
 const COLOR = /^#/;
 /** Prepara una hora para mezclarla: textos a colores. */
-const lista = (h) => Object.fromEntries(Object.entries(h).map(([k, v]) => [k, Array.isArray(v) ? v.map((c) => new T.Color(c)) : typeof v === 'string' && COLOR.test(v) ? new T.Color(v) : v?.isVector3 ? (k === 'tinte' ? v : v.clone().normalize()) : v]));
+export const lista = (h) => Object.fromEntries(Object.entries(h).map(([k, v]) => [k, Array.isArray(v) ? v.map((c) => new T.Color(c)) : typeof v === 'string' && COLOR.test(v) ? new T.Color(v) : v?.isVector3 ? (k === 'tinte' ? v : v.clone().normalize()) : v]));
 export const LISTAS = Object.fromEntries(Object.entries(HORAS).map(([k, v]) => [k, lista(v)]));
 export function mezclaHoras(a, b, t, en = {}) {
   for (const k of Object.keys(a)) {

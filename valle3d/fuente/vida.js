@@ -32,7 +32,7 @@ export function sombras(n) {
   const S = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     vertexShader: 'varying vec2 vQ; void main(){ vQ = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position, 1.); }',
-    fragmentShader: 'varying vec2 vQ; void main(){ float r = length(vQ); gl_FragColor = vec4(.10,.07,.12, .40*pow(max(1. - r, 0.), 1.2) + .34*smoothstep(.62, .12, length((vec2(abs(vQ.x), vQ.y) - vec2(.24, .06))*vec2(1.25, 1.)))); }', // (872) y más honda bajo cada pie
+    fragmentShader: 'varying vec2 vQ; void main(){ float r = length(vQ); gl_FragColor = vec4(.10,.07,.12, .40*pow(max(1. - r, 0.), 1.2) + .34*smoothstep(.62, .12, length((vec2(abs(vQ.x), vQ.y) - vec2(.24, .06))*vec2(1.25, 1.)))); }', // (870) y más honda bajo cada pie
   }), n);
   S.frustumCulled = false;
   S.layers.set(1);
