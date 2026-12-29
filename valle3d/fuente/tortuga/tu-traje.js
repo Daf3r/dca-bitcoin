@@ -37,7 +37,7 @@ export const traje = (c) => {
   const { prenda, enRopa, enTorso, anchoTorso, FONDO, sabana, pano, ala } = c, SZ = FONDO + 0.02;
   return {
     capote: { tela: MANGO, forro: TINTA, orilla: TINTA, sube: 6, pecho: 5.4, broche: (m) => m.en({ s: 6.4, y: -3.4, z: -0.6 }, () => valva(m, { rayos: 5, n: 3, filas: 4, onda: 0.05, C: [MANGO3, CAL, CAL, SOGA] })) },
-    gesto, gira: 0.4,
+    gesto, gira: 0.4, seQuita: 1,
     base: { pantalon: TINTA, bota: TINTA, suela: SOGA2, canaMas: 4, orejas: 'ala' }, mangas: [MANGO], puno: TINTA,
     encima(m) {
       // La toalla enrollada, de rayas, y las dos aletas. Llevan su propio hueso: con el capote puesto se guardan, que paradas lo atravesarían.
@@ -97,12 +97,27 @@ export const traje = (c) => {
     },
   };
 };
+/** (834) La patita en la correa, junto al hombro, y en el asa. */
+const CORREA = { dedos: [-0.35, 0.7, 0.62], palma: [-0.3, 0.45, -0.84] }, ASA = { dedos: [0.2, -0.95, 0.2], palma: [-0.9, -0.2, 0.3] };
 /** Las posturas de la patita libre (en espejo: `x`, hacia afuera): arriba y abierta, y sobre la concha del pecho. */
 const ARRIBA = { en: [47, 68, 7], dedos: [0.35, 0.93, 0.12], palma: [-0.2, -0.05, 0.98], polo: [47, 42, -4] };
 const frota = (w) => ({ en: [8 + 1.9 * sin(w), 34.4 + 1.6 * cos(w), 28.4], dedos: [-0.93, 0.22, 0.28], palma: [-0.24, 0, -0.97], polo: [42, 24, 8] });
 /** Al llegar de una compra alza el palo, lo agita como quien llama desde lo alto y da dos brinquitos. Parado, cada 34 segundos le quita la arena a la concha del pecho, mirándola. */
-const gesto = (b) => {
-  const [, cu] = b, alto = cu.position.y, M = new T.Matrix4(), N = new T.Matrix4();
+const gesto = (b, _art, anima) => {
+  const [, cu] = b, alto = cu.position.y, M = new T.Matrix4(), N = new T.Matrix4(), P = new T.Vector3(), P2 = new T.Vector3(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), UNA = new T.Vector3(1, 1, 1);
+  /** (834) La mochila, de la espalda a la arena: primero toma la correa, después la saca por ese costado (`l`: -1, el izquierdo) y la baja del asa; al final la suelta. `k`, de 0 a 1; de vuelta, lo mismo al revés. */
+  function alSuelo({ k, M: al, l }) {
+    const e = paso(0.24, 0.9, k), lado = sin(PI * e), toma = paso(0, 0.22, k) * (1 - paso(0.9, 1, k)), asa = paso(0.02, 0.4, e), a = anima.brazos[l < 0 ? 0 : 1];
+    P.set(0, 30, -27).applyMatrix4(M).lerp(P2.set(0, 30, -27).applyMatrix4(al), e); P.x += l * 27 * lado; P.y += 5 * lado;
+    M.compose(P, Q.setFromRotationMatrix(M).slerp(Q2.setFromRotationMatrix(al), e), UNA).multiply(N.makeTranslation(0, -30, 27));
+    if (toma < 0.001) return;
+    P.set(l * 6, 50, -19).applyMatrix4(M); N.copy(cu.matrix).invert(); P.applyMatrix4(N); P.y += alto;
+    P2.set(l * 17.5, 45, 15.5).lerp(P, asa);
+    const largo = P.copy(P2).sub(a.h).length(), cabe = (a.L1 + a.L2) * 1.16;
+    if (largo > cabe) P2.copy(a.h).addScaledVector(P, cabe / largo);
+    a.meta.lerp(P2, toma); a.pone.slerp(Q.copy(anima.giroDe(l < 0 ? 0 : 1, CORREA)).slerp(anima.giroDe(l < 0 ? 0 : 1, ASA), asa), toma); a.polo.lerp(P2.set(l * 44, 30, -6), toma);
+    anima.llega(a);
+  }
   return {
     antes(t, op, quieto) {
       const u = op.compra ?? 99, k = entre(u, 0.15, 0.85, 3.2, COMPRA - 0.1) * quieto, r = ((t % 34) + 34) % 34, f = op.compra === undefined && !op.manos && !op.saluda ? entre(r, 21, 21.9, 25.2, 26.1) * quieto : 0;
@@ -112,10 +127,17 @@ const gesto = (b) => {
       return { op: { ...conLaOtra(op, ARRIBA, entre(u, 0.4, 1.05, 3, COMPRA - 0.3) * quieto), brinca: brinquitos(u, 0.95), cielo: 0.4 * k }, alza: k, en: [40.5, 54 + 2.4 * sacude, 15.5], eje: [0.44 + 0.07 * sacude, 0.9, 0] };
     },
     despues(_t, op) {
-      // Las aletas van con el cuerpo, y con el capote se guardan en la mochila antes de que la tela les pase por encima.
-      const s = max(1e-4, 1 - paso(0, 0.3, op.cubre ?? 0));
+      // Las aletas van con la mochila, y con el capote se guardan en ella antes de que la tela les pase por encima.
+      const s = max(1e-4, 1 - paso(0, 0.3, op.cubre ?? 0)), q = op.deja?.mochila;
       cu.updateMatrix();
-      lleva(b[HUESOS], M.copy(cu.matrix).multiply(N.makeScale(s, s, s).setPosition(DENTRO[0] * (1 - s), DENTRO[1] * (1 - s) - alto, DENTRO[2] * (1 - s))), UNO);
+      M.copy(cu.matrix).multiply(N.makeTranslation(0, -alto, 0));
+      if (q?.k) alSuelo(q);
+      lleva(b[HUESOS], N.makeScale(s, s, s).setPosition(DENTRO[0] * (1 - s), DENTRO[1] * (1 - s), DENTRO[2] * (1 - s)).premultiply(M), UNO);
+      if (b.length < HUESOS + 3) return;
+      // (834) En la orilla se la puede quitar: las correas se recogen hacia ella en cuanto se despega.
+      const e = 1 - 0.94 * paso(0.2, 0.42, q?.k ?? 0);
+      lleva(b[HUESOS + 1], M, UNO);
+      lleva(b[HUESOS + 2], N.makeScale(0.8 + 0.2 * e, 1, e).setPosition(0, 0, -18.4 * (1 - e)).premultiply(M), UNO);
     },
   };
 };

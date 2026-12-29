@@ -44,7 +44,7 @@ import { luciernagas } from './visitas.js';
 let v, lienzo, armado, puestos = [], puestosDe = [];
 /** La orilla de las fotos: los lugares con prado en medio, para que no asome nadie del de al lado, y sin letreros. */
 let ancho = -9;
-const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36], ['alfiletero'], ['telar'], ['relojes'], ['gata'], ['cierre'], ['jardin'], ['dedal', 36], ['puntada', 36]].filter(([id]) => id === 'prado' || DE_LA_ORILLA[id]).flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
+const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36], ['alfiletero'], ['telar'], ['relojes'], ['gata'], ['cierre'], ['jardin'], ['dedal', 36], ['puntada', 36], ['hamaca'], ['golfina'], ['vela'], ['tortuguitas'], ['rayas'], ['poza'], ['aleta', 36], ['perla', 36]].filter(([id]) => id === 'prado' || DE_LA_ORILLA[id]).flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
 const hechos = new Map();
 /** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. «mano:paraguas»: el mismo que en la plaza (656). */
 const enMano = (que, con, lado) => { if (que.startsWith('mano:')) return EN_MANO_ANO[que.slice(5)](...con)(lado ? 1 : -1); const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA, ...RED, ...SELLOS, ...GALERIA }[que](...con); return typeof o === 'function' ? o() : o; };

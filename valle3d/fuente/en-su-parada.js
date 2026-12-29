@@ -10,16 +10,22 @@ const { abs, atan2, hypot, max, min, PI, sign, sin } = Math, M = new T.Matrix4()
 const AGARRE = [28.2, 32.6, 18.6], AGUJA = 17;
 /** Desde cuántos metros a un lado del centro va hasta allá; cuánto espera antes de empezar, y antes de repetir lo que se acaba solo. */
 const CERCA = 5, ESPERA = 0.9, OTRA = 26;
+/** Cuánto más aprisa acaba lo que hace si ya lo esperan. */
+const PRISA = 1.2;
 
-/** @param {{ yo: any, vivos: Map<any, boolean>, foto: boolean, en: (x: number) => any, senda: (x: number) => number, vuelve: () => void }} o */
-export function detenido({ yo, vivos, foto, en, senda, vuelve }) {
+/**
+ * @param {{ yo: any, vivos: Map<any, boolean>, foto: boolean, en: (x: number) => any, senda: (x: number) => number, vuelve: () => void, cosas?: any }} o
+ * `cosas` (834): cómo deja en el suelo lo que lleva, si no lo guarda en la mano: `viste(g, pose, q, de)` da la postura con lo suyo ya en su sitio, y `recoge(dt, falta)`, si aún le queda algo por recoger.
+ * Un lugar puede medir su propio tiempo: sin `va`, `gesto` recibe los segundos tal cual y `dura(de)` dice cuánto tarda desde ese metro. `termina(w, de)`: ya no se puede devolver, así que acaba lo que hace, más aprisa.
+ */
+export function detenido({ yo, vivos, foto, en, senda, vuelve, cosas = null }) {
   /** En qué lugar está ocupado, cuánto lleva, de dónde salió y, si ya se va, cómo. @type {any} */
-  let q = null, w = 0, de = [0, 8.7], g = null, sale = null, espera = ESPERA, y0 = 0, vara = 1, quiere = 1;
+  let q = null, w = 0, de = [0, 8.7], g = null, sale = null, espera = ESPERA, apuro = 0, y0 = 0, vara = 1, quiere = 1;
   const aqui = () => { const o = en(yo.x); return o?.p?.gesto && vivos.has(o) && abs(yo.x - o.x) < CERCA ? o : null; };
   /** Los segundos de `gesto`: si salió de más lejos, el primer tramo tarda más y lo demás pasa después. */
   const suyos = ([a, b, x, z]) => { const k = max(1, hypot(x - de[0], z - de[1]) / hypot(x, z - 8.7)), l = (b - a) * k; return w < a ? w : w < a + l ? a + (w - a) / k : w - l + b - a; };
   function empieza(o) {
-    [q, w, sale, de] = [o, 0, null, [yo.x - o.x, senda(yo.x)]];
+    [q, w, apuro, sale, de] = [o, 0, 0, null, [yo.x - o.x, senda(yo.x)]];
     yo.oso.obj.rotation.order = 'YXZ';
     for (const d of q.da) d[3] = yo.oso.da(...d.slice(0, 3));
   }
@@ -28,6 +34,7 @@ export function detenido({ yo, vivos, foto, en, senda, vuelve }) {
     if (!q) return;
     for (const d of q.da) d[3]?.removeFromParent();
     Object.assign(q.tu, { w: 0, k: 0, g: q.p.gesto(0, q.c), oso: null });
+    cosas?.nada();
     q = g = sale = null;
     yo.oso?.obj.rotation.set(0, yo.ry ?? 0.55, 0);
     if (!yo.anda) vuelve();
@@ -73,8 +80,9 @@ export function detenido({ yo, vivos, foto, en, senda, vuelve }) {
     pon(g);
     Object.assign(q.tu, { k, g });
     const { pose } = g;
-    if (s.u === 1) deja();
-    return pose;
+    const queda = cosas?.recoge(dt, s.dura - s.t), suya = cosas?.viste(null, pose) ?? pose;
+    if (s.u === 1 && !queda) deja();
+    return suya;
   }
   /** La aguja se guarda en la misma mano y de ahí vuelve a salir. Va derecha, como siempre, aunque él se incline. */
   function ponVara() {
@@ -88,7 +96,7 @@ export function detenido({ yo, vivos, foto, en, senda, vuelve }) {
     /** Con qué va a ese metro: con la aguja, que puede guardar, y donde se va a recostar, también con el sombrero suelto. */
     ropa: (x) => `-${en(x)?.p?.traje ?? 'suelta'}`,
     /** Si no lleva la aguja en la mano: el búho no tiene dónde posarse. */
-    get libre() { return vara < 0.9; },
+    get libre() { return cosas ? cosas.libre : vara < 0.9; },
     /** Si está en lo suyo: hay que esperar a que vuelva. */
     get ocupado() { return Boolean(q) && !foto; },
     /** Un lugar se va a tirar. */
@@ -104,8 +112,8 @@ export function detenido({ yo, vivos, foto, en, senda, vuelve }) {
         if (q !== o) deja();
         if (o && !q) empieza(o);
         if (!q) return paseando();
-        w = t; g = q.p.gesto(t, q.c, de); pon(g); Object.assign(q.tu, { w, k: 1, g, oso: yo.oso });
-        return g.pose;
+        w = t; g = q.p.gesto(t, q.c, de); pon(g); Object.assign(q.tu, { w, k: 1, g, oso: yo.oso, de });
+        return cosas?.viste(g, g.pose, q, de) ?? g.pose;
       }
       if (!q) {
         if (!o || !puede || yo.anda || yo.pose) { espera = Math.max(espera, yo.anda ? COMPRA + 0.3 : ESPERA); return paseando(); }
@@ -113,20 +121,23 @@ export function detenido({ yo, vivos, foto, en, senda, vuelve }) {
         empieza(o); quiere = 1;
       }
       if (sale) return sale.l ? desanda(dt) : seVa(dt);
-      w += dt;
-      const s = suyos(q.p.va);
-      if (q.p.dura && s >= q.p.dura) { deja(); espera = OTRA; return null; }
+      const irse = !sigue || q !== o || yo.anda;
+      apuro += (Number(Boolean(irse && q.p.termina)) - apuro) * (1 - Math.exp(-dt / 0.4));
+      w += dt * (1 + PRISA * apuro);
+      const s = q.p.va ? suyos(q.p.va) : w, dura = typeof q.p.dura === 'function' ? q.p.dura(de) : q.p.dura;
+      if (dura && s >= dura) { deja(); espera = OTRA; return null; }
       g = q.p.gesto(s, q.c, de);
       pon(g);
-      Object.assign(q.tu, { w: s, k: 1, g, oso: yo.oso });
-      if (!sigue || q !== o || yo.anda) seRetira(s);
-      return g.pose;
+      Object.assign(q.tu, { w: s, k: 1, g, oso: yo.oso, de });
+      const pose = cosas?.viste(g, g.pose, q, de) ?? g.pose;
+      if (irse && !q.p.termina?.(s, de)) seRetira(s);
+      return pose;
     },
     /** Lo que se mueve solo de su ropa: el sombrero suelto. */
     arregla(dt) {
       const p = en(yo.va ?? yo.x)?.p; p?.lleva?.(yo.oso, q?.p === p ? g : null);
       const meta = q ? Number(sale?.u > 0.7) : quiere;
-      vara = foto || (!q && quiere < 1) ? meta : vara + sign(meta - vara) * min(abs(meta - vara), dt / 0.3);
+      vara = cosas ? 1 : foto || (!q && quiere < 1) ? meta : vara + sign(meta - vara) * min(abs(meta - vara), dt / 0.3);
       ponVara();
     },
   };

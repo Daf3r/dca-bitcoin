@@ -6,7 +6,6 @@ import { vistenGente2 } from './gente-arrecife-2.js';
 import { LLENA_GENTE, oficiosGente, PLOMO_GENTE } from './gestos-arrecife.js';
 import { LLEGAN } from './gestos-mundo.js';
 import { lluviaGente } from './lluvia-arrecife.js';
-import { oso } from './osos.js';
 import { paso } from './util.js';
 
 export * as COSAS from './cosas-arrecife.js';

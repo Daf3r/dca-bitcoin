@@ -11,7 +11,6 @@ import { mate } from './materiales.js';
 import { manta } from './piezas-mar.js';
 import { enLaVia, siguiente } from './siguiente.js';
 import { AGUA, altura, LIMITE, rellanos } from './terreno.js';
-import { VIA } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tinta } from './util.js';
 
 export { boca, vuelo };

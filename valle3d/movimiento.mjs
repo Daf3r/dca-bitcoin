@@ -189,7 +189,7 @@ function mide3({ dura, quienes, solo, foco, arma }, dato) {
  * Se miran ellos, los vecinos de cada lugar que está a la vista y quien se cruce con quien. `dato`, el lugar; sin él, todos los del lago, uno tras otro.
  */
 function mideOrilla(dato) {
-  const malo = new Map(), ids = Object.keys(LUGARES), anchos = { arco: 36, escalinata: 36, dedal: 36, puntada: 36 };
+  const malo = new Map(), ids = Object.keys(LUGARES), anchos = { arco: 36, escalinata: 36, dedal: 36, puntada: 36, aleta: 36, perla: 36 };
   let x = 0;
   const lugares = ids.map((id, i) => { const ancho = anchos[id] ?? 18; if (i) x += (ancho + (anchos[ids[i - 1]] ?? 18)) / 2; return { m: i + 1, id, region: 'lago', ancho, x, permanente: ancho > 18, nombre: id, cifra: '1', abajo: 'a', reverso: null, hecho: false }; });
   for (const nav of [false, true]) for (const [i, q] of lugares.entries()) {

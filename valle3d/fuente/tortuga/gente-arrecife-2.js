@@ -143,5 +143,4 @@ export const vistenGente2 = (K) => {
       });
     },
   };
-  void boton; void max; void PELO; void pano;
 };
