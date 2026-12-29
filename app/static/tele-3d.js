@@ -141,18 +141,18 @@ let viva = null;
 let hecho = -1;
 /** Si ya han pasado estos segundos del turno, se deja para el siguiente: a medias no se entiende. */
 const TARDE_YA = 9, TURNO = 40;
-/** Empieza el recuerdo que se le diga. @param {import('./tele-recuerdos.js').Recuerdo} que */
-function recuerda(que) {
+/** Empieza un programa: un recuerdo o, por su nombre, una escena. @param {import('./tele-recuerdos.js').Recuerdo | string} que */
+function envivo(que) {
   if (!puede()) return false;
   const t = tanda(), v = valle, hoy = cielo.dia();
   t.hace(async () => {
     const url = new URL('./tele-viaje.js', import.meta.url);
     url.search = new URL(import.meta.url).search;
-    const { alRecuerdo } = await import(url.href);
+    const { alRecuerdo, enEscena } = await import(url.href);
     await aCasa(t);
-    raiz.setAttribute('data-tv-vuela', 'recuerdo');
+    raiz.setAttribute('data-tv-vuela', typeof que === 'string' ? que : 'recuerdo');
     let fin = false;
-    const suya = await alRecuerdo(v, que, { libro: true, anios: aniosDe(que.fecha, hoy), alFin: () => { fin = true; } });
+    const alFin = () => { fin = true; }, suya = await (typeof que === 'string' ? enEscena(v, que, { alFin }) : alRecuerdo(v, que, { libro: true, anios: aniosDe(que.fecha, hoy), alFin }));
     viva = suya;
     await t.hasta(() => fin || !suya);
     viva = null;
@@ -168,7 +168,7 @@ function turno(marco) {
   if (!l.length) return false;
   hecho = marco.vuelta;
   if (TURNO - marco.faltaMs / 1000 > TARDE_YA) return true;
-  return recuerda(l[((marco.vuelta % l.length) + l.length) % l.length]);
+  return envivo(l[((marco.vuelta % l.length) + l.length) % l.length]);
 }
 /** Lo que se estaba viendo deja el sitio, sin cortes. Devuelve si había algo. */
 function cedeA(/** @type {() => void} */ ya, deUna = false) {
@@ -248,7 +248,7 @@ export function enTele(suyo, campos) {
   tele.ir = (k, calma = 1.2) => ve(k, calma, 60);
   suyo.tele.pon(true);
   tele.letrero = suyo.tele.letrero;
-  Object.assign(tele, { compra, meta, reparte, turno, recuerda, claro: () => suyo.tele.claro });
+  Object.assign(tele, { compra, meta, reparte, turno, envivo, claro: () => suyo.tele.claro });
   tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);

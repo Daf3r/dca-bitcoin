@@ -1,6 +1,7 @@
 // (802) Lo que la tele enseña en vivo, sin salir del valle: «La cámara del tiempo». Aquí se dice qué día y con qué datos; cómo se ve lo lleva valle3d/fuente/tele-viva.js. Lo pide tele-3d.js la primera vez que toca.
 import { R } from './estado.js';
 import { otroDia } from './dia-3d.js';
+import { hoyISO } from './lib.js';
 import { alDia, hoyDelValle } from './paisaje-3d.js';
 import { farolesDe } from './tele-recuerdos.js';
 import { tele } from './tresd.js';
@@ -26,4 +27,11 @@ export async function alRecuerdo(valle, r, { libro, anios = 0, alFin }) {
   });
   if (!escena) return null;
   return { ...escena, get t() { return escena.t; }, get enAquel() { return escena.enAquel; }, corta: (/** @type {() => void} */ ya, deUna = false) => escena.corta(() => { tele.pasado = null; ya(); alDia(); }, deUna) };
+}
+
+/** Las escenas que no salen de hoy: `cuestaAbajo` y `luzPorSemana` (valle3d/fuente/tele-ideas.js). @param {any} valle @param {string} cual @param {{ alFin: () => void }} op */
+export async function enEscena(valle, cual, { alFin }) {
+  const semanas = farolesDe(R.items, hoyISO()).filter(Boolean).length;
+  if (cual === 'luzPorSemana' && !semanas) return null;
+  return valle.tele.enVivo(cual, { semanas, alFin });
 }

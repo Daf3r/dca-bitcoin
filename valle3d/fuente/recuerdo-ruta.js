@@ -14,7 +14,7 @@ function alisa(l, s) {
   return l.map((_, i) => w.reduce((a, k, j) => a + k * l[tope(i + j - n, 0, l.length - 1)], 0) / todo);
 }
 /** Una ruta por puntos clave: [segundo, desde dónde, hacia dónde, abertura, vaivén]. Entre uno y otro la velocidad no brinca, y al final se alisa entera. */
-export function ruta(puntos, dura) {
+export function ruta(puntos, dura, suave = 0.55) {
   const k = puntos.map(([t, p, o, fov, aire]) => [t, [...p, ...o, fov, aire]]), N = Math.round(dura / PASO) + 1;
   const m = k.map(([t, a], i) => a.map((x, j) => {
     if (!i || i === k.length - 1) return 0;
@@ -27,7 +27,7 @@ export function ruta(puntos, dura) {
     while (i < k.length - 1 && k[i][0] < t) i++;
     const d = k[i][0] - k[i - 1][0], u = tope((t - k[i - 1][0]) / d), a = k[i - 1][1][j], b = k[i][1][j];
     return a + (b - a) * u * u * (3 - 2 * u) + d * u * (1 - u) * ((1 - u) * m[i - 1][j] - u * m[i][j]);
-  }), 0.55));
+  }), suave));
   const en = (j, t) => { const q = tope(t / PASO, 0, N - 1.001), i = Math.floor(q); return mezcla(l[j][i], l[j][i + 1], q - i); };
   return (t) => ({ p: new T.Vector3(en(0, t), en(1, t), en(2, t)), o: new T.Vector3(en(3, t), en(4, t), en(5, t)), fov: en(6, t), aire: en(7, t) });
 }

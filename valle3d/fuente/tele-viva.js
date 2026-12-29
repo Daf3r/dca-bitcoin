@@ -5,6 +5,7 @@ import { LETRAS, NUBE } from './aire-viva.js';
 import { RUIDO, U } from './materiales.js';
 import { PASOS, rutaDelRecuerdo, tomaDe } from './recuerdo-ruta.js';
 import { RECUERDOS } from './recuerdo-plano.js';
+import { cuestaAbajo, luzPorSemana } from './tele-ideas.js';
 import { enLargo } from './terreno.js';
 import { mezcla, paso, semilla, tope } from './util.js';
 
@@ -310,5 +311,5 @@ export function enVivo(v) {
       },
     };
   }
-  return { recuerdo, destruye() { quitaLetra(); for (const o of [nube, luz]) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } } };
+  return { recuerdo, cuestaAbajo: (op) => cuestaAbajo(v, op), luzPorSemana: (op) => luzPorSemana(v, letras, op), destruye() { quitaLetra(); for (const o of [nube, luz]) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } } };
 }

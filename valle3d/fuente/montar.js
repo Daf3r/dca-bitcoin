@@ -1212,7 +1212,11 @@ export async function montar(lienzo, op) {
   const LAVIVA = 'tele-viva', prestado = {
     e, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
-    casa: () => portada(),
+    casa: () => portada(), get reloj() { return reloj; }, faroles: linternas,
+    /** Alzando la mirada: la montaña entera y, encima, el cielo. */
+    cielo() { const q = portada(); q.o.y += 21; return q; },
+    /** Algo le pasa por delante a «Tú»: lo saluda y brinca. */
+    toca() { yo.toque = reloj; },
     sol: (/** @type {number | null} */ h) => pasaElDia(h),
     /** Pone otro día de una vez, con «Tú» en el metro `s`; sin él, donde va hoy. */
     dia(d, s, hoy) { otroDia(d, s === null ? enCamino(altitud, campos) : enLargo(s), hoy); if (tv.letrero) tv.letrero.grupo.visible = hoy; espejo = 0; aplaza = false; },
