@@ -39,7 +39,7 @@ export function arbolGrande(m, x, y, z, s) {
 /** Un pino tejido: cuatro gorros con su vuelta, uno encima del otro, y una borla en la punta. */
 export function pinoTejido(m, x, y, z, s, az, k) {
   const T0 = [['#1d6a52', '#2a8566'], ['#2a7a48', '#3c9659'], ['#19606a', '#2a8088']][k % 3];
-  m.hueso = LANA; m.cil(0.13 * s, 0.17 * s, 0.9 * s, '#7a5238', { x, y: y + 0.3 * s, z, n: 8 });
+  m.hueso = LANA; m.cil(0.12 * s, 0.17 * s, 1.84 * s, '#7a5238', { x, y: y + 0.77 * s, z, n: 8 }); // hasta la punta del primer gorro, que lo sostiene
   for (let i = 0; i < 4; i++) {
     const r = [1.04, 0.84, 0.63, 0.42][i] * s, h = 1.18 * s, b = y + (0.5 + i * 0.74) * s, g = az() * 6;
     m.hueso = PUNTO; m.torno([[r * 0.99, 0.14 * s], [r * 0.86, 0.3 * s], [r * 0.58, h * 0.6], [r * 0.24, h * 0.92], [0.001, h]], T0[i % 2], { x, y: b, z, ry: g, n: 20 });

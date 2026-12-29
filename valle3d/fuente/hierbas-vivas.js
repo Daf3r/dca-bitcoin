@@ -78,8 +78,8 @@ export function zacate(m, x, y, z, s, az, [hx, hz] = [0, 0], tonos = [['#4c7f34'
   m.hueso = 0;
 }
 /** Un nenúfar: la hoja con su muesca y el borde levantado; con `flor`, sus tres coronas de pétalos. */
-export function nenufar(m, x, y, z, r, giro, flor) {
-  m.hueso = 5;
+export function nenufar(m, x, y, z, r, giro, flor, fondo = y - 0.4) {
+  m.hueso = 5; m.tubo([[x, y + 0.01, z], [x + 0.05, fondo - 0.06, z + 0.04]], 0.016, '#4f7a3c', { n: 3, tramos: 1, tapas: false }); // el tallo, hasta el fondo
   const n = 16, p = [x, y + 0.012, z], no = [0, 1, 0], co = [], ix = [], centro = A.set('#8fbf5e').toArray(), borde = B.set('#2f7a48').toArray();
   co.push(...centro);
   for (let i = 0; i <= n; i++) for (const [k, alza] of [[0.55, 0.006], [1, 0.045]]) {

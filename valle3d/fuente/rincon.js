@@ -29,7 +29,7 @@ export function rincon({ piso, veg }) {
   if (veg.userData.juncos) veg.userData.juncos.visible = false;
   sauce(m, SAUCE.x, en(SAUCE.x, SAUCE.z), SAUCE.z, SAUCE.s, az, (x, z) => Math.max(en(x, z), AGUA));
   for (const [x, z, s] of TULES) tule(m, x, Math.max(en(x, z), AGUA - 0.35), z, s, az);
-  for (const [x, z, r, f] of NENUFARES) nenufar(m, x, AGUA, z, r, az() * 6.28, f && (f === 1 ? ['#f58fb4', '#ffd3e2'] : ['#fff3e4', '#ffffff']));
+  for (const [x, z, r, f] of NENUFARES) nenufar(m, x, AGUA, z, r, az() * 6.28, f && (f === 1 ? ['#f58fb4', '#ffd3e2'] : ['#fff3e4', '#ffffff']), en(x, z));
   for (const [x, z, s] of PLATANILLOS) platanillo(m, x, en(x, z), z, s, az);
   for (const [x, z, s] of ARBUSTOS) arbusto(m, x, en(x, z) - 0.05, z, s, az, az() < 0.4 ? ['#2f6b34', '#a9cf5a'] : undefined);
   // El zacate se asoma a la arena por todo el borde.

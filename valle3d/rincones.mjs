@@ -5,6 +5,7 @@
 //   --lista otra.json      otra lista                            --recorte no     sin el optimizador de envíos (visible.js)
 //   --tira 8 --cada 0.25   en vez de una foto, ocho seguidas     --dia '{...}'    lo que recibe `ponDia`, para todas
 //   --iguales              cada toma con `recorte` puesto y quitado: cuenta los píxeles distintos y no guarda nada
+//   --mide                 en vez de guardar: llamadas, triángulos, lo que ocupan las formas y lo que tarda un cuadro (el de en medio de once)
 //   --fuente <carpeta>     otra `valle3d/` de donde sacar el código
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -13,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), s = { type: /** @type {const} */ ('string') };
-const { values: o, positionals: [carpeta = 'rincones'] } = parseArgs({ allowPositionals: true, options: { solo: { ...s, default: '' }, horas: s, lista: { ...s, default: join(aqui, 'rincones.json') }, recorte: s, tira: { ...s, default: '1' }, cada: { ...s, default: '0.25' }, dia: s, fuente: { ...s, default: aqui }, iguales: { type: 'boolean', default: false }, escala: { ...s, default: '1' } } });
+const { values: o, positionals: [carpeta = 'rincones'] } = parseArgs({ allowPositionals: true, options: { solo: { ...s, default: '' }, horas: s, lista: { ...s, default: join(aqui, 'rincones.json') }, recorte: s, tira: { ...s, default: '1' }, cada: { ...s, default: '0.25' }, dia: s, fuente: { ...s, default: aqui }, mide: { type: 'boolean', default: false }, iguales: { type: 'boolean', default: false }, escala: { ...s, default: '1' } } });
 const { build } = await import(pathToFileURL(join(resolve(o.fuente), 'mundos.mjs')).href), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const mundo = process.env.MUNDO || 'valle', tomas = JSON.parse(await readFile(o.lista, 'utf8'))[mundo].filter((t) => t.nombre.match(o.solo));
 const entrada = `import { montar } from './montar.js';
@@ -32,6 +33,12 @@ window.compara = async (a, b) => {
   const [x, y] = await Promise.all([a, b].map(async (u) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data; }));
   let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) n++;
   return n;
+};
+window.mide = (clave, q) => {
+  const { v, r } = armados.get(clave), gl = r.r.getContext(), px = new Uint8Array(4), ms = [], ya = new Set(); let octetos = 0;
+  for (let i = 0; i < 12; i++) { const t0 = performance.now(); v.cuadro({ ...q, t: q.t + i * 0.05 }); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i) ms.push(performance.now() - t0); }
+  r.e.traverse(({ geometry: g }) => { if (!g || ya.has(g)) return; ya.add(g); for (const a of [g.index, ...Object.values(g.attributes)]) octetos += (a?.data ?? a)?.array?.byteLength ?? 0; });
+  return { calls: v.info.calls, triangles: v.info.triangles, mb: octetos / 1048576, ms: ms.sort((a, b) => a - b)[5] };
 };
 window.listo = true;`;
 const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(resolve(o.fuente), 'fuente') }, write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'warning' });
@@ -53,6 +60,7 @@ try {
     for (const hora of o.horas?.split(',') ?? horas) for (let i = 0; i < Number(o.tira); i++) {
       const cual = { t: 6, altitud: 0.6, ...q, horas: [hora] };
       cual.t += i * Number(o.cada);
+      if (o.mide) { const d = await p.evaluate((a) => window.mide(...a), [claves[0], cual]); console.log(`${`${mundo}-${nombre}-${hora}`.padEnd(32)} ${String(d.calls).padStart(4)} llamadas  ${(d.triangles / 1e6).toFixed(3)} M  ${d.mb.toFixed(1)} MB de formas  ${d.ms.toFixed(0)} ms`); break; }
       const salen = [];
       for (const c of claves) salen.push(await p.evaluate((a) => window.toma(...a), [c, cual]));
       const n = `${mundo}-${nombre}-${hora}${Number(o.tira) > 1 ? `-${String(i).padStart(3, '0')}` : ''}`;

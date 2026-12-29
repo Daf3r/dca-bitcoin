@@ -60,8 +60,8 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
 };
 /** Las que flanquean el salto a la laguna: [punto del río, a qué lado, radio, cuánto se hunde]. */
 const FLANCO = [[36, 1.75, 0.62, 0.3], [38, -1.7, 0.74, 0.3], [40, 1.75, 0.96, 0.5], [40, -1.95, 0.7, 0.35], [41, -1.62, 0.92, 0.75], [42, 1.7, 0.86, 0.6], [43, 1.6, 1.0, 0.7], [43, -1.72, 1.06, 0.85], [44, 2.3, 0.74, 0.6], [45, 1.3, 0.62, 0.55], [45, -1.5, 0.66, 0.6], [32, 1.8, 0.5, 0.2], [29, -1.75, 0.56, 0.25], [25, 1.7, 0.6, 0.25], [21, -1.7, 0.52, 0.22], [17, 1.65, 0.58, 0.25], [13, -1.7, 0.64, 0.3]];
-/** Y las de la orilla: [x, z, radio, cuánto se hunde]. Por el frente pasan los hermanos (z > 101): ahí van dentro del agua. */
-const ORILLA = [[24.3, 100.2, 0.8, 0.35], [25.5, 100.9, 0.54, 0.2], [26.5, 100.6, 0.36, 0.15], [22.9, 99.9, 0.5, 0.2], [21.5, 94.9, 0.86, 0.35], [22.1, 93.6, 0.5, 0.2], [25.6, 91.1, 0.66, 0.28], [26.8, 90.8, 0.42, 0.15], [36.7, 101.0, 0.5, 0.1], [37.7, 100.6, 0.72, 0.2], [38.7, 100.4, 0.4, 0.1], [42.4, 99.9, 0.66, 0.25], [43.5, 99.5, 0.9, 0.35], [44.8, 99.2, 0.5, 0.2], [46.3, 98.6, 0.58, 0.25], [36.0, 88.0, 0.56, 0.25], [41.6, 90.2, 0.6, 0.25], [42.4, 90.6, 0.36, 0.12], [46.8, 88.6, 0.78, 0.35], [48.4, 90.2, 0.52, 0.2], [30.6, 101.2, 0.34, 0.1], [33.3, 101.0, 0.28, 0.08]];
+/** Y las de la orilla: [x, z, radio, cuánto se hunde]. En la primera cae el gato cuando baja de la barca (escondite.js). Por el frente pasan los hermanos (z > 101): ahí van dentro del agua. */
+const ORILLA = [[27.2, 101, 0.5, 0.12], [24.3, 100.2, 0.8, 0.35], [25.5, 100.9, 0.54, 0.2], [26.5, 100.6, 0.36, 0.15], [22.9, 99.9, 0.5, 0.2], [21.5, 94.9, 0.86, 0.35], [22.1, 93.6, 0.5, 0.2], [25.6, 91.1, 0.66, 0.28], [26.8, 90.8, 0.42, 0.15], [36.7, 101.0, 0.5, 0.1], [37.7, 100.6, 0.72, 0.2], [38.7, 100.4, 0.4, 0.1], [42.4, 99.9, 0.66, 0.25], [43.5, 99.5, 0.9, 0.35], [44.8, 99.2, 0.5, 0.2], [46.3, 98.6, 0.58, 0.25], [36.0, 88.0, 0.56, 0.25], [41.6, 90.2, 0.6, 0.25], [42.4, 90.6, 0.36, 0.12], [46.8, 88.6, 0.78, 0.35], [48.4, 90.2, 0.52, 0.2], [30.6, 101.2, 0.34, 0.1], [33.3, 101.0, 0.28, 0.08]];
 const GRIS = [['#737d7e', '#d3d3c6'], ['#6b7a82', '#c3cfcf'], ['#857b6b', '#dbd0b6']];
 /** Dónde quedó cada una, para su sombra de contacto (rincon.js): [x, z, radio]. */
 export const PENAS = [];
@@ -70,7 +70,8 @@ function penas(m) {
   const az = semilla(861);
   let i = 0;
   const pon = (x, y, z, s, agua, sy = 0.78 + az() * 0.2) => PENAS.push([x, z, s]) && pena(m, { x, y, z, s, i: i++, ry: az() * 6.28, rx: (az() - 0.5) * 0.3, sy, tonos: GRIS[i % 3], agua });
-  for (const { x, y, z, r } of EN_LA_CORRIENTE) pon(x, y + r * 0.10, z, r * 1.12, y - 0.02);
+  // Las de la corriente, plantadas en el lecho: lo que no se ve también llega abajo.
+  for (const { x, y, z, r } of EN_LA_CORRIENTE) { const alto = y + r * 1.05, bajo = Math.min(y - r * 0.8, altura(x, z) - 0.14); pon(x, (alto + bajo) / 2, z, r * 1.12, y - 0.02, (alto - bajo) / 2.24 / r); }
   for (const [k, u, r, h] of FLANCO) { const { p, w } = rioBajo[k], x = p.x + w.x * u, z = p.z + w.z * u, a = mezcla(p.y - 0.34, AGUA, paso(N - 7, N - 1, k)); pon(x, Math.max(altura(x, z), a - 0.25) + r * (0.52 - h), z, r, a); }
   for (const [x, z, r, h] of ORILLA) pon(x, Math.max(altura(x, z), AGUA - 0.1) + r * (0.40 - h), z, r, AGUA);
 }
