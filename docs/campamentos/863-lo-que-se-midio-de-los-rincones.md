@@ -1,23 +1,24 @@
 # 863 · Lo que se midió de los rincones
 
-Las cuentas de la primera entrega del pulido: [la laguna](860-el-rincon-de-la-laguna.md), [la puerta grande](861-la-puerta-grande.md) y [el recodo cosido](862-el-recodo-cosido.md).
+Las cuentas de los tres rincones del pulido, ya corregidos en el [864](864-los-rincones-corregidos.md): [la laguna](860-el-rincon-de-la-laguna.md), [la puerta grande](861-la-puerta-grande.md) y [el recodo cosido](862-el-recodo-cosido.md).
 
 ## Antes y ahora
-En la misma máquina, un cuadro tras otro y sin nada más corriendo (`rincones.mjs --mide`). El tiempo es el de en medio de once cuadros, **dibujados sin tarjeta gráfica**: sirve para comparar, no dice lo que tarda un aparato.
+En la misma máquina, un cuadro tras otro y sin nada más corriendo (`rincones.mjs --mide`). El tiempo es el de en medio de once cuadros en la mejor de varias vueltas, **dibujados sin tarjeta gráfica**: sirve para comparar, no dice lo que tarda un aparato. De una vuelta a otra cambia hasta un 5 %.
 
 | | El valle | El reino | El remendado |
 |---|---|---|---|
-| Triángulos, en millones | 3.20 → 3.36 | 3.53 → 3.78 | 3.00 → 3.20 |
-| Llamadas de dibujo | 243 → 243 | 248 → 250 | 240 → 242 |
-| Memoria de las formas, en MB | 68.6 → 71.6 | 91.7 → 99.5 | 76.8 → 80.4 |
-| Archivo del mapa comprimido, en KB | 787 → 793 | 852 → 862 | 856 → 862 |
-| Un cuadro de la portada, en ms | 1247 → 1330 | 1592 → 1723 | 1468 → 1536 |
-| Un cuadro del teléfono, en ms | 588 → 600 | 768 → 816 | 658 → 674 |
-| Un cuadro del rincón de cerca, en ms | 787 → 1058 | 1129 → 1291 | 856 → 938 |
+| Triángulos, en millones | 3.20 → 3.03 | 3.53 → 3.41 | 3.00 → 2.96 |
+| Llamadas de dibujo | 243 → 222 | 248 → 233 | 240 → 232 |
+| Memoria de las formas, en MB | 68.6 → 71.8 | 91.7 → 98.9 | 76.8 → 80.3 |
+| Archivo del mapa comprimido, en KB | 787 → 794 | 852 → 863 | 856 → 863 |
+| Un cuadro de la portada, en ms | 1158 → 1266 (+9 %) | 1540 → 1641 (+7 %) | 1414 → 1509 (+7 %) |
+| Un cuadro del teléfono, en ms | 590 → 568 (-4 %) | 756 → 781 (+3 %) | 659 → 670 (+2 %) |
+| Un cuadro del rincón de cerca, en ms | 787 → 1069 (+36 %) | 1042 → 1210 (+16 %) | 840 → 931 (+11 %) |
 
-- **Llamadas de dibujo**: el peor cuadro del año va por 304 (295 en el teléfono), con tope de 320. Lo cuida `tests/un_dibujo.mjs`.
+- **Llamadas de dibujo**: el peor cuadro del año bajó de 304 a 285 (279 en el teléfono), con tope de 320. Lo cuida `tests/un_dibujo.mjs`.
 - **Con el optimizador puesto y quitado** la imagen es la misma: 0 píxeles distintos en 42 tomas, de día y de noche (`rincones.mjs --iguales`). Se compara en dos páginas: dos valles en la misma comparten cuentas y el segundo no sale igual, también en la versión de partida.
-- **El tiempo** sube de 5 a 8 % en la portada y de 2 a 6 % en el teléfono. De cerca sube más, un 34 % en la laguna, 14 % en la puerta y 10 % en el recodo: el agua, la piedra y la tela se calculan en cada píxel. La calidad automática (506) sigue cuidando los aparatos lentos.
+- **Los triángulos**: los tres mapas usan menos que antes de empezar. La primera entrega los había subido a 3.36, 3.78 y 3.20 millones; de dónde bajaron está en el 864.
+- **El tiempo** de la portada sube de 7 a 9 % aunque haya menos formas: lo que cuesta es el agua, la piedra y la tela, que se calculan en cada píxel. En el teléfono queda entre −4 y +3 %. De cerca sube más, un 36 % en la laguna, 16 % en la puerta y 11 % en el recodo. La calidad automática (506) sigue cuidando los aparatos lentos. **El margen que queda hasta el 10 % es poco:** cada zona del [plan](865-el-plan-por-zonas.md) tiene que devolver tiempo, y no solo triángulos.
 
 ## El peso
 El remendado había llegado justo a su tope. `compilar.mjs` quita ahora los espacios que sobran de los textos de los sombreadores: entre 5 y 7 KB menos por mapa, ya comprimidos. No toca las líneas que empiezan por `#`, el espacio antes de `{` (hay piezas que buscan `void main() {`) ni los signos seguidos. Se comprobó que los 123, 115 y 148 sombreadores de cada mapa son los mismos sin contar espacios.
