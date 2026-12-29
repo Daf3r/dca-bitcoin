@@ -5,6 +5,7 @@ import * as T from 'three';
 import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { NIEBLA, U } from './materiales.js';
+import { EN_LA_COPA } from './mundo.js';
 import { PISO } from './pueblo.js';
 import { mezcla, Modelo, paso } from './util.js';
 
@@ -29,7 +30,7 @@ const [CAE, PRESA, SUELTA, ARRIBA, GANA, TERMINA] = [14.6, 18, 35.4, 41, 47, 67]
 const ORDEN = [6, 3, 1, 5, 2, 7, 4, 0];
 export const ganador = (anio) => ORDEN[((Number(anio) || 0) % 8 + 8) % 8];
 /** La rama de la ceiba donde se queda, y cómo queda: de lado. */
-const RAMA = new T.Vector3(-37.4, 9, 96.1), CAIDA = new T.Quaternion().setFromEuler(new T.Euler(-0.35, 0.2, 0.95));
+const RAMA = new T.Vector3(-37.4, 9, EN_LA_COPA.frente), CAIDA = new T.Quaternion().setFromEuler(new T.Euler(-0.35, 0.2, 0.95));
 
 // ── El papel ──
 /** Un rombo de papel en dos colores, con sus varitas, sus dos tirantes, la cola y los lacitos. `hueso`: 0 en el cuerpo; en la cola, a cuántos metros de él. */

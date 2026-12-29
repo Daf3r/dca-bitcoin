@@ -7,6 +7,8 @@ import { mezcla } from './util.js';
 export const ARBOLES_LIBRERIA = [[-23.4, 83.3], [-20.1, 83.2]];
 /** Sitios del sembrado que al tocar tierra rozarían al vecino. X, Z y separación en centímetros. */
 export const SEPARA_RAICES = [[25.378, 84.925, 3, 0]];
+/** (868) Los pinos y los árboles redondos: ¿abetos delgados y robles de tronco torcido? (arboleda.js) */
+export const DE_CUENTO = false;
 /** Hay que traer algo antes de armar el valle (unas mallas): aquí, nada. */
 export const prepara = async () => {};
 /** El teleférico: dónde queda su estación de arriba. */
@@ -68,8 +70,10 @@ export const A_HUERTO = null;
 export const CABANA = true;
 /** La montaña nevada de detrás, a la derecha. */
 export const OTRA_DETRAS = true;
+/** (868) En la copa del árbol grande de cada mapa (arbol-plaza.js): a qué alto se posan los tres pericos y hasta dónde sale por el frente, donde se enreda la piscucha. Medido con un rayo. */
+export const EN_LA_COPA = { pericos: [10.11, 9.96, 9.5], frente: 94.45 };
 /** (654) El árbol redondo de la plaza: dónde está, dónde se posan los pericos en él y lo que le deja libre lo sembrado, [x, z, radio]. */
-export const ALMENDRO = { en: [-15.4, 95.6], pericos: [[-15.2, 7.95, 96.9], [-16.7, 7.9, 96.6], [-13.8, 7.95, 96.6]], libre: [[-15.4, 95.6, 3.4]] };
+export const ALMENDRO = { en: [-15.4, 95.6], pericos: [[-15.25, 7.8, 96.58], [-16.38, 7.56, 96.35], [-14.2, 7.65, 96.35]], libre: [[-15.4, 95.6, 3.4]] };
 /** (654) Si en diciembre se ven caer copos en la cumbre. */
 export const COPOS = true;
 /** (654) Por dónde suben los farolitos de una meta: el `i`, en el segundo `t`, cuando va por `w` (de 0 a 1). */

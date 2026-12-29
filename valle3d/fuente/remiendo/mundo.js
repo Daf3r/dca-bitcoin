@@ -6,6 +6,7 @@ import { HILADO } from './lumbres.js';
 import { PRADO } from './prado-cosido.js';
 import { TELA } from './tela.js';
 
+export const DE_CUENTO = false;
 export const ARBOLES_LIBRERIA = null;
 // (783) Las dos copas, la hierba y una flor dejan paso en el recodo entre la torre y la obra.
 export const SEPARA_RAICES = [
@@ -81,7 +82,8 @@ export const GATO = {
   carrete: { en: DE_PASO.carrete.en, baja: [[10.6, 3.4, 96.7], [11.2, 1.5, 95.8]], via: [] }, // (686) el de arriba del telar, mientras los tres lo buscan
   cabana: { en: [25.4, 29.2, 6.05, 0.08], baja: [[24.7, 28.5, 4.9]], via: [[22.4, 4.4], [20.6, 3.7], [19.1, 2.9], [17.7, 1.8], [16.4, 0.7], [14.6, 0.2]], llano: 28.5, v: 3 }, // (692) encima de la hebilla; se va por arriba del cinturón y dobla detrás de la mano
 };
-export { ALMENDRO, enCampo } from '../mundo.js';
+export { enCampo } from '../mundo.js';
+export const EN_LA_COPA = { pericos: [10.6, 10.54, 10.12], frente: 96.4 }, ALMENDRO = { en: [-15.4, 95.6], pericos: [[-15.25, 6.96, 96.58], [-16.05, 7.12, 96.1], [-14.6, 7.02, 96.1]], libre: [[-15.4, 95.6, 3.4]] };
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 /** Los farolitos de una meta suben por el cielo libre de la izquierda. */
 export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, -43 + i * 2.6, w ** 1.25) + 0.9 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 30 + (i % 3) * 2.6, w), mezcla(101, 30, w)];

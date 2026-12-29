@@ -5,6 +5,8 @@ import { PATIO } from './suelo-puerta.js';
 import { mezcla, paso } from './util.js';
 
 export { enCampo } from './campo-plano.js';
+/** (868) Aquí los pinos son abetos y los árboles redondos, robles (arboleda.js). */
+export const DE_CUENTO = true;
 export const ARBOLES_LIBRERIA = null;
 export const SEPARA_RAICES = [[25.378, 84.925, 9, 0], [34.22, 83.827, 1, 0]];
 export const prepara = () => trae('reino');
@@ -54,7 +56,7 @@ export const CABANA = false;
 /** La sierra nevada de detrás asomaría por los huecos de esta silueta. */
 export const OTRA_DETRAS = false;
 /** El árbol redondo, al otro lado de la curva: donde está el del valle de siempre taparía el de Navidad. Ahí, y delante del de Navidad, no crece nada. */
-export const ALMENDRO = { en: [2.8, 97.6], pericos: [[3, 8.25, 98.9], [1.5, 8.2, 98.6], [4.4, 8.25, 98.6]], libre: [[2.8, 97.6, 3.8], [-15.4, 95.6, 3.4], [-13.7, 92.6, 4.2]] };
+export const EN_LA_COPA = { pericos: [10.69, 10.21, 9.92], frente: 94.5 }, ALMENDRO = { en: [2.8, 97.6], pericos: [[2.95, 7.84, 98.58], [1.82, 7.59, 98.35], [4, 7.68, 98.35]], libre: [[2.8, 97.6, 3.8], [-15.4, 95.6, 3.4], [-13.7, 92.6, 4.2]] };
 /** A esa distancia serían puntos sueltos junto a la bandera. La nieve del suelo y el muñeco siguen. */
 export const COPOS = false;
 /** Los farolitos de una meta suben por el cielo libre de la izquierda: ni sobre una bandera ni por encima de lo que dice la tarjeta del saldo. */

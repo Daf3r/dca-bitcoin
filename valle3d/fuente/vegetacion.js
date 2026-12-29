@@ -1,6 +1,7 @@
 // Bosque, matas, juncos, flores y piedras: cada especie es una geometría repetida con instancias.
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { deHojas, florido, pino, redondo } from './arboleda.js';
 import { roca } from './camino.js';
 import { aLienzo, enPlano, F, OJO } from './encuadre.js';
 import { maguey } from './flora.js';
@@ -24,45 +25,7 @@ import { enSolar } from './obra.js';
 import { alBorde, reservaAnterior } from './milpa-plano.js';
 import { enClaro } from './visitas.js';
 
-/** Un pino de cuatro faldas con las puntas caídas. */
-export function pino(n = 9) {
-  const m = new Modelo();
-  m.cil(0.16, 0.1, 0.9, '#6b4630', { y: 0.35, n: 6 });
-  for (let i = 0; i < 4; i++) {
-    const t = i / 3, r = mezcla(1.0, 0.42, t), h = mezcla(1.25, 1.0, t), y = 0.55 + i * 0.72, g = new T.ConeGeometry(r, h, n, 1, true).translate(0, h / 2, 0), p = g.attributes.position;
-    for (let k = 0; k < p.count; k++) if (p.getY(k) < 0.01) {
-      const j = (k % (n + 1)) % n, s = j % 2 ? 0.86 : 1.08; // el último es el primero: si no, quedaba una rendija de arriba abajo (621)
-      p.setXYZ(k, p.getX(k) * s, j % 2 ? 0.12 : -0.05, p.getZ(k) * s);
-    }
-    g.computeVertexNormals();
-    m.pon(g, ['#3a7a55', '#7fb98a'], { y, ry: i * 0.7 });
-    m.pon(new T.CircleGeometry(r * 0.93, n).rotateX(Math.PI / 2), '#1f4a38', { y: y + 0.06, ry: i * 0.7 });
-  }
-  return m.geometria();
-}
-export function redondo(semi) {
-  const m = new Modelo(), az = semilla(semi);
-  m.tubo([[0, -0.1, 0], [0.04, 0.7, 0], [0, 1.4, 0.03]], (t) => 0.17 - 0.06 * t, '#7a5438', { n: 7, tramos: 5 });
-  follaje(m, 0, 2.05, 0, 0.98, ['#9aa79a', '#ffffff'], semi);
-  for (let i = 0; i < 4; i++) {
-    const a = i * 1.57 + az();
-    follaje(m, Math.cos(a) * 0.62, 1.72 + az() * 0.5, Math.sin(a) * 0.55, 0.52 + az() * 0.18, ['#9aa79a', '#f2f2ee'], i + semi, true);
-  }
-  return m.geometria();
-}
-/** El maquilishuat (y en abril el árbol de fuego): tronco de varias ramas y copa ancha, casi toda flor. */
-function florido() {
-  const m = new Modelo(), az = semilla(12);
-  m.tubo([[0, -0.2, 0], [0.06, 0.7, 0], [0.02, 1.35, 0]], (t) => 0.21 - 0.07 * t, '#8a6a58', { n: 9, tramos: 7 });
-  for (let i = 0; i < 6; i++) {
-    const a = i * 1.047 + 0.3, r = 0.86 + az() * 0.2, y = 2.3 + az() * 0.36;
-    m.tubo([[0.02, 1.1 + i * 0.05, 0], [Math.cos(a) * r * 0.45, 1.72, Math.sin(a) * r * 0.45], [Math.cos(a) * r, y, Math.sin(a) * r]], (t) => 0.1 - 0.06 * t, '#8a6a58', { n: 6, tramos: 6 });
-    follaje(m, Math.cos(a) * r, y, Math.sin(a) * r, 0.6 + az() * 0.14, ['#c9b6c4', '#ffffff'], i);
-    follaje(m, Math.cos(a + 0.5) * r * 0.62, y + 0.42, Math.sin(a + 0.5) * r * 0.62, 0.5 + az() * 0.1, ['#d8c8d2', '#ffffff'], i + 2);
-  }
-  follaje(m, 0, 2.95, 0, 0.66, ['#d8c8d2', '#ffffff'], 1);
-  return m.geometria();
-}
+export { pino, redondo };
 /** (631) Dos sembrados de la misma forma y el mismo material, en uno: cada quien sigue en su sitio, y son la mitad de dibujos. */
 function junta(a, b) {
   const im = new T.InstancedMesh(a.geometry, a.material, a.count + b.count);
@@ -178,8 +141,8 @@ function enFranjas(im, n) {
   return G;
 }
 
-/** Las matas y las piedras que quedaban en el camino de los hermanos. */
-const DE_PASO = [[-2.15, 98.85], [0.79, 97.96], [-0.91, 95.89], [-1.34, 97.83], [7.4, 96.62], [-34.42, 74.21], [8.22, 73.94], [22.78, 104.71], [27.23, 104.84], [31.65, 100.95], [32.66, 101.1], [32.88, 101.26], [34.13, 101.82], [35.87, 102.22], [38.18, 102.36], [38.51, 102.25], [38.78, 102.04], [48.58, 96.23], [53.59, 94.1], [54.83, 93.64]];
+/** Las matas y las piedras que quedaban en el camino de los hermanos y, al final, tres que se metían en una pared o en otra mata (868). */
+const DE_PASO = [[-2.15, 98.85], [0.79, 97.96], [-0.91, 95.89], [-1.34, 97.83], [7.4, 96.62], [-34.42, 74.21], [8.22, 73.94], [22.78, 104.71], [27.23, 104.84], [31.65, 100.95], [32.66, 101.1], [32.88, 101.26], [34.13, 101.82], [35.87, 102.22], [38.18, 102.36], [38.51, 102.25], [38.78, 102.04], [48.58, 96.23], [53.59, 94.1], [54.83, 93.64], [-73.04, 85.21], [-23.27, 53.84], [-20.1, 118.73]];
 /** `franjas`: en cuántas se parte cada sembrado (1, entero). */
 export function vegetacion(franjas = 1) {
   const G = new T.Group(), az = semilla(55), pinos = [], cerca = [], arboles = [[], []], matas = [], cafe = [], hierbas = [], flores = [], piedras = [[], [], []], ocupado = [];
@@ -315,14 +278,14 @@ export function vegetacion(franjas = 1) {
   }
   alBorde?.({ matas, juncos, hierbas, flores }, altura);
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
-  const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = hojasMate({ seco: 0.34 }), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
+  const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = deHojas(0.34), bosque = deHojas(0), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
   const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), nor, mag)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), alFrente = [40, 8, -120].map((px, i) => enPlano(px, [856, 838, 850][i], 0.3)), cuales = [[suyo], alFrente].map((l) => mag.flatMap(([x, , z], i) => (l.some((q) => Math.hypot(x - q.x, z - q.z) < 0.5) ? [i] : []))), enteros = mag.map((_, i) => { const m = new T.Matrix4(); magueyes.getMatrixAt(i, m); return m; }), chico = new T.Matrix4();
   /** (683, 711) En la tele no se ven, del todo o en parte (de 0 a 1), el maguey que queda justo detrás de quien cuelga la carta, que le asomaba por encima de la gorra, ni los del frente de la plaza, si
    * por ahí vienen los Reyes. */
   G.userData.sinMagueyes = (...cuanto) => { cuales.forEach((l, j) => { for (const i of l) magueyes.setMatrixAt(puesto(magueyes, i), chico.copy(enteros[i]).scale(V.setScalar(1 - cuanto[j]))); }); magueyes.instanceMatrix.needsUpdate = true; };
   const agua = siembra(junco(), nor, juncos, { capa: 0 });
   agua.userData.flota = suelo.userData.flota = true; // los juncos siguen el agua y los pétalos se dibujan sobre el piso
-  G.add(...menudo, enFranjas(junta(siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca)), franjas), ...copas, agua, ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
+  G.add(...menudo, enFranjas(junta(siembra(pino(9), bosque, pinos), siembra(pino(9), bosque, cerca)), franjas), ...copas, agua, ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
   const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
   // El pasto y las flores tienen el tallo corto. Basta con enterrar 12 mm de raíz.
   for (const planta of [h, f]) planta.traverse(o => { o.userData.raizCorta = true; });
