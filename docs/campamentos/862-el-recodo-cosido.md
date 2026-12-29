@@ -12,8 +12,8 @@ El rincón del mundo remendado: la curva de la calle, entre la ciudad, la puerta
 ## Qué hay
 - **Árboles de ovillo y pinos tejidos**, alfileteros en vez de matas, piedras de fieltro recosidas, zacate de hebras y flores con botón. Cada uno está donde estaba el que reemplaza. (`remiendo/ovillo.js`, `remiendo/rincon.js`)
 - **El prado acolchado**: retazos de pana, cuadros, punto y lunares, unidos con dos pespuntes. (`remiendo/prado-cosido.js`)
-- **La calle**: asfalto con grano, grietas y remiendos de mezclilla; la raya del medio es de lana gruesa. (`remiendo/sendero.js`)
-- **La ola** es de raso en pliegues y su espuma, de encaje. El suelo de la ciudad tiene banqueta y losetas. (`remiendo/tela.js`)
+- **La calle**: asfalto con grano, grietas y remiendos de mezclilla; la raya del medio, de puntadas largas de lana. (`remiendo/sendero.js`)
+- **La ola** es de raso en pliegues y su espuma, de encaje. El suelo de la ciudad son muros de retazos (864). (`remiendo/tela.js`)
 - **Las fachadas**: ventanas hondas con su marco y su reflejo, pisos remachados y uno que otro remiendo cosido. De noche no se encienden todas ni con el mismo tono. (`remiendo/retazos.js: FACHADA`)
 - **Los tres portales** son bastidores de bordar, con su tornillo de latón y el paisaje en puntadas. (`remiendo/portales.js`)
 - **Los faroles** son un carrete, una aguja, un botón y un dedal. (`remiendo/postes.js`)

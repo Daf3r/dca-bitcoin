@@ -11,7 +11,7 @@ Primer rincón del pulido de los tres mapas: la laguna y el último tramo del r�
 
 ## Qué hay
 - **El agua tiene fondo.** En lo bajo se ven los cantos; hacia el centro se pone honda. La orilla está mojada y la espuma nace donde el agua topa, no en una raya pareja. (`laguna-viva.js`)
-- **El río corre parejo.** Dos corrientes se relevan, así que el dibujo no se estira ni da un salto al repetirse. Cada piedra de la corriente parte el agua y deja su estela. (`rio-vivo.js`)
+- **El río corre parejo.** Dos corrientes se relevan, así que el dibujo no se estira ni da un salto al repetirse. Cada piedra de la corriente parte el agua y deja su estela río abajo. (`rio-vivo.js`)
 - **Las peñas** son redondas por el uso, con caras de fractura, capas y musgo arriba. (`piedra-viva.js`)
 - **Las plantas van hoja por hoja**: tule, zacate, platanillo, nenúfares con su tallo y un sauce. Cada una se mece desde su raíz. (`hierbas-vivas.js`)
 - **El muelle** tiene veta, cabezas de clavo y el pie oscuro donde moja. (`muelle-laguna.js`)

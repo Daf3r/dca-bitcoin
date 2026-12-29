@@ -3,6 +3,7 @@
 import { ALERO, FAROL } from './quiosco.js';
 import * as T from 'three';
 import { optimizarEnvios } from './visible.js';
+import './fuera-de-vista.js'; // (864)
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { aGatas } from './a-gatas.js';
 import { agua, UA } from './agua.js';

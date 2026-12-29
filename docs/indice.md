@@ -356,5 +356,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
 - [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.
 - [863 · Lo que se midió de los rincones](campamentos/863-lo-que-se-midio-de-los-rincones.md): `rincones.mjs`, el peso, los triángulos y lo que falta.
+- [864 · Los tres rincones, corregidos](campamentos/864-los-rincones-corregidos.md): cada zona sustituye y no suma, de dónde salió el peso, y lo que se arregló en cada mapa.
+- [865 · El plan, zona por zona](campamentos/865-el-plan-por-zonas.md): lo que sigue si el dueño aprueba los rincones; cuánto ocupa cada zona, qué sustituye y cuánto puede pesar.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).
