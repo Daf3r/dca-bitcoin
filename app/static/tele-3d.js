@@ -171,7 +171,7 @@ function parrilla() {
 /** El turno de este rato: lo que diga la parrilla, o nada, y entonces el valle sigue con lo suyo. Devuelve si con el 3D no hace falta el cuadro de siempre. @param {{ vuelta: number, faltaMs: number }} marco */
 function turno(marco) {
   if (marco.vuelta === hecho) return true;
-  if (!puede()) return false;
+  if (!puede()) return valle && raiz.dataset.efectos === 'todos'; // hay otra cosa en curso (una compra, una meta): se vuelve a mirar en cinco segundos, y nunca se le pone un cuadro encima
   hecho = marco.vuelta;
   if (TURNO - marco.faltaMs / 1000 > TARDE_YA) return true;
   const va = turnoA(parrilla(), Math.floor((cielo.hora() * 60 - 5) / 10 + 1e-6) * 10 + 5)?.programa;
@@ -269,7 +269,7 @@ export function enTele(suyo, campos) {
     raiz.removeAttribute('data-tv-pasea');
     cartel.remove();
     suyo.tele.saluda(false);
-    tele.ir = tele.claro = tele.letrero = tele.compra = tele.meta = tele.reparte = tele.turno = tele.pasado = null;
+    tele.ir = tele.claro = tele.letrero = tele.compra = tele.meta = tele.reparte = tele.turno = tele.envivo = tele.pasado = null;
     raiz.removeAttribute('data-tv-vuela');
     if (lugar !== 'portada' || volando) suyo.ve('portada', 1.2);
     volando = null;

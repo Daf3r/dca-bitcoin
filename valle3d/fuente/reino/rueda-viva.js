@@ -38,7 +38,7 @@ function raton() {
   const m = new Modelo(), gris = ['#b9b4c2', '#dcd8e2'], negro = '#2b2536';
   m.esfera(0.42, gris, { y: 0.36, sy: 1.05, n: 18 }).esfera(0.36, gris, { y: 0.98, z: 0.05, n: 18 }).esfera(0.2, gris, { y: 0.9, z: 0.34, sz: 1.2, n: 14 }).esfera(0.065, '#e98a94', { y: 0.95, z: 0.58, n: 10 });
   for (const x of [-1, 1]) m.esfera(0.24, gris, { x: 0.29 * x, y: 1.3, sz: 0.4, n: 16 }).esfera(0.16, '#f2b9bd', { x: 0.29 * x, y: 1.3, z: 0.07, sz: 0.3, n: 14 }).esfera(0.055, negro, { x: 0.14 * x, y: 1.06, z: 0.36, n: 8 }).esfera(0.11, gris, { x: 0.2 * x, y: 0.5, z: 0.4, n: 10 });
-  m.torno([[0.3, -0.06], [0.38, -0.02], [0.36, 0.06], [0.27, 0.07]], '#5b3a9c', { y: 0.7, n: 18 }).tubo([[0, 0.12, -0.36], [0.3, 0.1, -0.7], [0.1, 0.3, -1.0]], (t) => 0.055 - 0.03 * t, '#e3a3ab', { n: 6, tramos: 12 });
+  m.torno([[0.3, -0.06], [0.38, -0.02], [0.36, 0.06], [0.27, 0.07]], '#5b3a9c', { y: 0.7, n: 18 }).tubo([[0, 0.12, -0.36], [0.3, 0.06, -0.62], [0.12, 0.26, -0.86]], (t) => 0.055 - 0.03 * t, '#e3a3ab', { n: 6, tramos: 12 });
   return arma(m);
 }
 export function rueda() {
@@ -68,7 +68,9 @@ export function rueda() {
       if (u > 0) {
         const e = 1 - Math.exp(-4.6 * u) * cos(8 * u);
         r.scale.setScalar(2.1 * tope(e, 0.02, 1.2));
-        r.position.set(p.x + 0.5 * sin(mira), y + mezcla(-0.6, GRUESO * 0.7, tope(e, 0, 1.12)), p.z + 0.5 * cos(mira));
+        // Sale por arriba del queso, que está medio radio atrás, y se sienta justo detrás de la cuña.
+        const atras = R * 0.5 + 0.62;
+        r.position.set(p.x - atras * sin(mira), y + mezcla(-0.2, GRUESO + 0.12, tope(e, 0, 1.12)), p.z - atras * cos(mira));
         r.rotation.set(0, mira + 0.55 * sin(u * 1.5) * paso(0.7, 1.2, u) * (1 - paso(4, 4.8, u)), 0);
       }
     },

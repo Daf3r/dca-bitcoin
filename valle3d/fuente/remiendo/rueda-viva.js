@@ -40,7 +40,7 @@ function tejido() {
     // Los ojos, dos botones con su hilo.
     m.en({ x: 0.46 * x, y: 3.5, z: 1.13, rx: PI / 2 - 0.1, ry: 0.32 * x }, () => m.cil(0.2, 0.2, 0.12, oscuro, { n: 18 }).torno([[0.14, 0.03], [0.21, 0.03], [0.21, 0.08], [0.16, 0.085]], '#5a4038', { n: 18 }).tubo([[-0.07, 0.06, 0], [0, 0.09, 0], [0.07, 0.06, 0]], 0.022, '#ffe6c8', { n: 5, tramos: 4 }));
   }
-  m.esfera(0.16, oscuro, { y: 3.18, z: 1.45, sx: 1.25, sy: 0.85, sz: 0.6, n: 14 }).tubo([[0, 3.06, 1.5], [0, 2.92, 1.5], [0.12, 2.84, 1.46]], 0.03, oscuro, { n: 5, tramos: 6 });
+  m.esfera(0.16, oscuro, { y: 3.18, z: 1.25, sx: 1.25, sy: 0.85, sz: 0.6, n: 14 }).tubo([[0, 3.08, 1.27], [0, 2.92, 1.265]], 0.03, oscuro, { n: 5, tramos: 3 }).tubo([[-0.24, 2.93, 1.235], [-0.12, 2.85, 1.255], [0, 2.92, 1.265], [0.12, 2.85, 1.255], [0.24, 2.93, 1.235]], 0.03, oscuro, { n: 5, tramos: 12 });
   // Un parche cosido en la barriga, del verde del mapa.
   m.en({ x: 0.42, y: 1.35, z: 1.24, rx: -0.05, ry: 0.32, rz: 0.12 }, () => { m.bloque(0.72, 0.66, 0.07, '#2b8f6c'); for (const [a, b, g] of [[0, 0.33, 0], [0, -0.33, 0], [0.36, 0, 1], [-0.36, 0, 1]]) for (const k of [-0.2, 0, 0.2]) m.bloque(0.05, 0.15, 0.04, '#fff0d6', { x: a + (g ? 0 : k), y: b + (g ? k : 0), z: 0.05, rz: g ? PI / 2 : 0 }); });
   const o = arma(m), g = /** @type {any} */ (o.children[0]).geometry, p = g.attributes.position, ix = g.index.array, n = ix.length / 3, orden = Array.from({ length: n }, (_, i) => i), alto = (i) => p.getY(ix[i * 3]) + p.getY(ix[i * 3 + 1]) + p.getY(ix[i * 3 + 2]), H = orden.map(alto);

@@ -33,8 +33,11 @@ export function rueda() {
     }
     h.esfera(0.38, N, { y: 2.56, z: 0.86, sz: 0.7, n: 16 }).esfera(0.13, negro, { y: 2.68, z: 1.13, sx: 1.25, n: 10 });
     h.tubo([[-0.17, 2.46, 1.1], [0, 2.4, 1.13], [0.17, 2.46, 1.1]], 0.03, negro, { n: 5, tramos: 6 });
-    h.torno([[0.8, -0.16], [1.0, -0.1], [1.04, 0.04], [0.9, 0.16], [0.74, 0.12]], '#d8433a', { y: 2.0, n: 26 }).bloque(0.42, 1.0, 0.16, '#d8433a', { x: 0.5, y: 1.46, z: 1.2, rx: -0.12, rz: 0.12 }).bloque(0.42, 0.14, 0.18, '#fff4de', { x: 0.55, y: 1.12, z: 1.23, rx: -0.12, rz: 0.12 });
-    for (const y of [1.1, 0.72]) h.esfera(0.1, negro, { y, z: 1.24 - 0.02 * y, n: 8 });
+    h.torno([[0.8, -0.16], [1.0, -0.1], [1.04, 0.04], [0.9, 0.16], [0.74, 0.12]], '#d8433a', { y: 2.0, n: 26 });
+    // Lo que cuelga de la bufanda se acuesta sobre la panza, tramo por tramo.
+    const panza = (x, y) => Math.sqrt(1.42 ** 2 - x * x - ((y - 1.12) / 0.86) ** 2);
+    for (let i = 0; i < 7; i++) { const y = 1.9 - 0.15 * i, x = 0.42 + 0.03 * i, z = panza(x, y); h.en({ x, y, z: z + 0.045, rx: -Math.atan2((y - 1.12) / 0.74, z), ry: Math.atan2(x, z) }, () => (i === 5 ? h.bloque(0.45, 0.13, 0.16, '#fff4de') : h.bloque(0.44, 0.2, 0.13, '#d8433a'))); }
+    for (const y of [1.5, 1.14, 0.78]) h.esfera(0.1, negro, { y, z: panza(0, y), n: 10 });
     // Los bracitos, con dos ramitas: el derecho va arriba, que está saludando.
     for (const [x, d] of [[1, 0.35], [-1, -0.35]]) h.tubo([[1.15 * x, 1.5, 0.2], [1.75 * x, 1.6 + d, 0.35], [2.2 * x, 1.75 + 2 * d, 0.4]], (t) => 0.075 - 0.03 * t, '#7a5230', { n: 6, tramos: 8 }).tubo([[1.95 * x, 1.68 + 1.5 * d, 0.38], [2.3 * x, 1.62 + 1.4 * d, 0.5]], 0.032, '#7a5230', { n: 5, tramos: 3 });
     return arma(h);

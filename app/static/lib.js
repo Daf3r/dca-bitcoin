@@ -2821,6 +2821,11 @@ export function derivaTele(ahoraMs) {
   const k = Math.floor((ahoraMs - 320e3) / 600e3), n = DERIVA_TELE.length;
   return DERIVA_TELE[((k % n) + n) % n];
 }
+/** (802) La misma deriva, sin saltos: con el valle en 3D nada tapa la pantalla, así que va de un sitio al otro a lo largo de los diez minutos, a dos centésimas de píxel por segundo. @param {number} ahoraMs @returns {number[]} */
+export function derivaSeguida(ahoraMs) {
+  const f = (((ahoraMs - 320e3) / 600e3) % 1 + 1) % 1, a = derivaTele(ahoraMs), b = derivaTele(ahoraMs + 600e3);
+  return a.map((x, i) => Math.round((x + (b[i] - x) * f) * 10) / 10);
+}
 /**
  * Lo que enseña la tele en este momento: `'duerme'` (de 23:00 a 5:00, si el dispositivo no lo apagó y nadie la despertó un rato con un
  * toque), `'marco'` (el dibujo de la historia, si toca y no hay fiesta ni atardecer en curso: una compra nueva siempre gana) o `'escena'`.

@@ -1,7 +1,7 @@
 import { $, R, S } from './estado.js';
 import { abrirVisitas } from './privacidad.js';
 import { encuadrarPauta, osoGaleria, recortePauta } from './arte-historia.js';
-import { corrimientoReloj, derivaTele, dibujosListos, hoyISO, modoTele, textoReloj } from './lib.js';
+import { corrimientoReloj, derivaSeguida, derivaTele, dibujosListos, hoyISO, modoTele, textoReloj } from './lib.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { reposarMontana } from './montana.js';
@@ -526,10 +526,10 @@ function ocultarMarco(ya = false) {
 }
 
 // ------------------------------------------------------------------------- la deriva contra el quemado (campamento D)
-// El saldo se corre hasta 12 px, un sitio cada 10 minutos (`lib.derivaTele`, a mitad del marco de la historia; styles.css: `--tv-dx`, `--tv-dy`).
+// El saldo se corre hasta 12 px, un sitio cada 10 minutos (`lib.derivaTele`, a mitad del marco de la historia; styles.css: `--tv-dx`, `--tv-dy`). Con el valle en 3D nada lo tapa y va seguido (`derivaSeguida`).
 let deriva = '';
 function derivar(ahoraMs) {
-  const [dx, dy] = derivaTele(ahoraMs), clave = `${dx},${dy}`;
+  const [dx, dy] = (tele.turno ? derivaSeguida : derivaTele)(ahoraMs), clave = `${dx},${dy}`;
   if (clave === deriva) return;
   deriva = clave;
   raiz.style.setProperty('--tv-dx', `${dx}px`);

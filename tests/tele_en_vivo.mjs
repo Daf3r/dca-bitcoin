@@ -1,0 +1,147 @@
+// (802 a 804) La tele en vivo: «La cámara del tiempo», «Cuesta abajo» y «Una luz por cada semana», con el valle de verdad, sin pintar un píxel y con un reloj parejo: cada cuadro son
+// 50 ms, tarde lo que tarde. Que de una escena se vuelva siempre a hoy: al acabar, si entra una compra en cualquier segundo y si se sale de la tele. Y de paso, que la cámara no dé tirones y
+// que ningún cuadro pase de 320 dibujos.
+//   node tests/tele_en_vivo.mjs            · MUNDO=reino o MUNDO=remiendo
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
+
+const RELOJ = () => {
+  const pide = window.requestAnimationFrame.bind(window), pon = window.setTimeout.bind(window), quita = window.clearTimeout.bind(window), cola = new Map(), t = () => k * 50;
+  let k = 0, visto = -1, id = 1e9;
+  performance.now = t;
+  // La hora de la máquina se queda en un minuto sin turno: si no, uno de cada quince arranques se encuentra con el suyo ya empezado.
+  const hoy = Date.now(), quieta = hoy - (hoy % 600e3) + 90e3;
+  Date.now = () => quieta;
+  window.setTimeout = /** @type {any} */ ((/** @type {any} */ f, ms = 0, /** @type {any[]} */ ...a) => { if (ms < 40 || typeof f !== 'function') return pon(f, ms, ...a); cola.set(++id, [t() + ms, f, a]); return id; });
+  window.clearTimeout = (i) => { cola.delete(i); quita(i); };
+  window.requestAnimationFrame = (f) => pide((r) => { if (r !== visto) { visto = r; k++; for (const [i, [d, g, a]] of [...cola]) if (t() >= d && cola.delete(i)) g(...a); } f(t()); });
+  const late = () => pide(() => { window.requestAnimationFrame(() => {}); late(); });
+  late();
+  // Los dibujos de cada cuadro: los que se le piden a la tarjeta de mentira.
+  const w = /** @type {any} */ (window), hace = w.sinTarjeta;
+  w.__dibujos = 0;
+  w.sinTarjeta = (/** @type {any} */ c) => { const gl = hace(c), cuenta = () => { w.__dibujos++; }; return new Proxy(gl, { get: (o, q) => (typeof q === 'string' && /^draw(Elements|Arrays)/.test(q) ? cuenta : o[q]) }); };
+};
+/** Lo que se ve de una escena, cuadro a cuadro: `window.__acta`. Se empieza con `empieza()`. */
+const APUNTA = () => {
+  const w = /** @type {any} */ (window), v = () => w.__valle;
+  w.empieza = () => { w.__acta = { segundos: 0, dibujos: 0, tiron: 0, donde: 0, aquel: '', faroles: -1, cuadro: false, fin: false }; w.__van = 0; let antes = null, de = performance.now(), visto = false; const mio = w.__acta; w.__dibujos = 0;
+    const mira = () => {
+      if (mio.fin || mio !== w.__acta) return;
+      requestAnimationFrame(mira);
+      const e = v()?.tele.escena, q = e?.pose, t = (performance.now() - de) / 1000;
+      mio.dibujos = Math.max(mio.dibujos, w.__dibujos); w.__dibujos = 0;
+      mio.cuadro ||= !document.querySelector('#tv-marco')?.hasAttribute('hidden');
+      if (w.__tele.pasado) mio.aquel = w.__tele.pasado.dia().hoy;
+      if (q) {
+        visto = true;
+        mio.segundos = t;
+        // Cuánto cambia lo que se ve de un cuadro al siguiente: lo que gira la mirada y lo que se corre la cámara, según lo cerca que está de lo que mira. Con la nube cerrada no se ve.
+        const p = [q.p.x, q.p.y, q.p.z], o = [q.o.x, q.o.y, q.o.z], l = Math.hypot(...o.map((x, i) => x - p[i])), d = o.map((x, i) => (x - p[i]) / l);
+        if (antes && !w.__tapado()) { const n = Math.hypot(...d.map((x, i) => x - antes.d[i])) + Math.hypot(...p.map((x, i) => x - antes.p[i])) / l, a = antes.n ?? n; if (Math.abs(n - a) > mio.tiron) { mio.tiron = Math.abs(n - a); mio.donde = t; } antes = { p, d, n }; } else antes = { p, d, n: null };
+      } else if (visto && !document.documentElement.hasAttribute('data-tv-vuela')) mio.fin = true;
+    };
+    mira(); };
+  /** Dónde va «Tú», medido desde la bandera de la cumbre: la cámara de la tele nunca se queda quieta del todo. */
+  w.__tu = () => { const c = v().proyecta('bcima'); return v().cabezaTu()[0].slice(0, 2).map((/** @type {number} */ x, /** @type {number} */ i) => x - c[i]); };
+  /** Si la nube cubre la pantalla entera. */
+  w.__tapado = () => Boolean(v()?.tele.escena?.tapado);
+};
+const b = await chromium.launch(), mundo = process.env.MUNDO || 'valle';
+async function tele(/** @type {string} */ url, hora = 10) {
+  const { p, abrir, cerrar } = await pagina(b, url, { width: 1920, height: 1080, hora, config: { tresd: '3d' } });
+  p.setDefaultTimeout(100_000);
+  for (const f of [sinTarjeta, appSinTarjeta, RELOJ, APUNTA]) await p.addInitScript(f);
+  await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;').replace('reloj = window.setInterval(paso, 1000);', '') }); });
+  await abrir('/#tv');
+  await p.evaluate(async () => {
+    const w = /** @type {any} */ (window), de = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((r) => r.name).find((x) => x.includes(n));
+    w.__tele = (await import(/** @type {string} */ (de('/tresd.js')))).tele;
+    w.__R = (await import(/** @type {string} */ (de('/estado.js')))).R;
+  });
+  await p.waitForFunction(() => window.__tele.turno && window.__tele.letrero?.en && window.__R.items?.length && window.__valle.tele.va === 1);
+  await p.evaluate(async () => {
+    const w = /** @type {any} */ (window), n = /** @type {string} */ (performance.getEntriesByType('resource').map((r) => r.name).find((x) => x.includes('/tele-recuerdos.js')));
+    w.__recuerdos = (await import(n)).recuerdosDelLibro(w.__R.items, '2026-12-12');
+    w.__alto = w.__tu();
+  });
+  return { p, cerrar };
+}
+/** Todo está como antes de empezar. */
+const ENCASA = () => {
+  const w = /** @type {any} */ (window), v = w.__valle, l = [];
+  if (w.__tele.pasado) l.push('sigue siendo aquel día');
+  if (v.tele.escena) l.push('la escena no se fue');
+  if (document.documentElement.hasAttribute('data-tv-vuela')) l.push('la pantalla cree que aún vuela');
+  if (v.vista !== 'portada') l.push(`la cámara está en ${v.vista}`);
+  const es = w.__tu();
+  if (es.some((/** @type {number} */ x, /** @type {number} */ i) => Math.abs(x - w.__alto[i]) > 8)) l.push(`«Tú» no volvió a su sitio: ${es}, y era ${w.__alto}`);
+  if (!document.querySelector('#tv-marco')?.hasAttribute('hidden')) l.push('hay un cuadro encima');
+  return l;
+};
+const acaba = (/** @type {import('playwright').Page} */ p) => p.waitForFunction(() => /** @type {any} */ (window).__acta.fin).then(() => p.evaluate(() => /** @type {any} */ (window).__acta));
+/** Pide una escena: el recuerdo `cual` del libro, o una por su nombre. */
+const pide = (/** @type {import('playwright').Page} */ p, /** @type {string | number} */ cual) => p.evaluate((c) => { const w = /** @type {any} */ (window); w.empieza(); return w.__tele.envivo(typeof c === 'number' ? w.__recuerdos[c] : c); }, cual);
+/** Pasan `seg` segundos del reloj de la página. */
+const pasan = (/** @type {import('playwright').Page} */ p, /** @type {number} */ seg) => p.evaluate((n) => { const de = performance.now(); return new Promise((ya) => { const m = () => (performance.now() - de > n * 1000 ? ya(0) : requestAnimationFrame(m)); m(); }); }, seg);
+const ESCENAS = /** @type {[string | number, number][]} */ ([[1, 10], ['cuestaAbajo', 10], ['luzPorSemana', 20]]);
+const s = await servidor('anio');
+/** La escena entera, y el turno. */
+async function entera(/** @type {string | number} */ cual, /** @type {number} */ hora, /** @type {string} */ nombre) {
+  const { p, cerrar } = await tele(s.url, hora);
+  assert.ok(await pide(p, cual), `${nombre}: empieza`);
+  const a = await acaba(p);
+  assert.deepEqual(await p.evaluate(ENCASA), [], `${nombre}, al acabar`);
+  assert.ok(a.segundos > 34 && a.segundos < 43, `${nombre}: dura lo de un turno, y no ${a.segundos} s`);
+  assert.ok(a.dibujos > 60 && a.dibujos <= 320, `${nombre}: ningún cuadro pasa de 320 dibujos (${a.dibujos})`);
+  assert.ok(a.tiron < 0.02, `${nombre}: la cámara da un tirón de ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s`);
+  assert.ok(!a.cuadro, `${nombre}: el valle nunca se tapa`);
+  if (typeof cual === 'number') assert.equal(a.aquel, '2026-01-14', 'la cámara fue al día en que se llegó a los 100k');
+  console.log(`${mundo}, ${nombre}: ${a.segundos.toFixed(1)} s, hasta ${a.dibujos} dibujos, el mayor tirón ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s`);
+  // El turno: a su hora sale lo que dice la parrilla, una sola vez; si ya va empezado, se deja para el siguiente; y mientras hay otra cosa en curso no se pide ningún cuadro.
+  assert.deepEqual(await p.evaluate(() => { const t = /** @type {any} */ (window).__tele.turno; return [t({ vuelta: 70, faltaMs: 21_000 }), document.documentElement.hasAttribute('data-tv-vuela')]; }), [true, false], 'un turno a medias no empieza');
+  const turnos = await p.evaluate(async (de) => {
+    const w = /** @type {any} */ (window), url = (/** @type {string} */ x) => /** @type {string} */ (performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes(x))), { parrillaDelDia } = await import(url('/tele-parrilla.js')), { farolesDe } = await import(url('/tele-recuerdos.js'));
+    const lista = parrillaDelDia({ dia: '2026-12-12', recuerdos: w.__recuerdos, faroles: farolesDe(w.__R.items, '2026-12-12').filter(Boolean).length }, { montados: true }), t = lista.find((/** @type {any} */ x) => x.programa && x.min >= de * 60);
+    w.libroCielo.hora = () => (t.min + 0.2) / 60;
+    return [w.__tele.turno({ vuelta: 71, faltaMs: 40_000 }), w.__tele.turno({ vuelta: 72, faltaMs: 40_000 })];
+  }, hora - 1);
+  assert.deepEqual(turnos, [true, true]);
+  await p.waitForFunction(() => /** @type {any} */ (window).__valle.tele.escena?.pose);
+  // Y se sale de la tele a la mitad, como al abrir las visitas: no queda nada de aquel día.
+  await pasan(p, 11);
+  await p.evaluate(() => { location.hash = ''; });
+  await p.waitForFunction(() => { const w = /** @type {any} */ (window), v = w.__valle; return !document.documentElement.hasAttribute('data-tv') && !w.__tele.turno && !w.__tele.pasado && !v.tele.escena && v.vista === 'portada'; });
+  await cerrar();
+}
+/** Entra una compra a esos segundos: gana ella, y lo que se veía deja el sitio en menos de dos. */
+async function conCompras(/** @type {string | number} */ cual, /** @type {number} */ hora, /** @type {string} */ nombre, /** @type {number[]} */ segundos) {
+  const { p, cerrar } = await tele(s.url, hora);
+  for (const seg of segundos) {
+    assert.ok(await pide(p, cual), `${nombre}: empieza`);
+    await pasan(p, seg);
+    const tarda = await p.evaluate(async () => {
+      const w = /** @type {any} */ (window), t = performance.now();
+      let sale = 0, llega = 0;
+      w.__compra = 0;
+      const si = w.__tele.compra({ antes: w.__R.sats - 25_000, alSalir() { sale = performance.now(); }, alLlegar() { llega = performance.now(); }, alVolver() {}, alTerminar() { w.__compra = 3; } });
+      await new Promise((ya) => { const m = () => (llega ? ya(0) : requestAnimationFrame(m)); m(); });
+      return [si, (sale - t) / 1000, w.__tele.pasado, document.documentElement.dataset.tvVuela, w.__valle.tele.escena?.lleva ?? false];
+    });
+    assert.ok(tarda[0] && tarda[1] < 2, `${nombre}, compra al segundo ${seg}: espera ${tarda[1]} s`);
+    assert.deepEqual(tarda.slice(2), [null, 'compra', false], `${nombre}, compra al segundo ${seg}: cuando sale la cifra ya es hoy`);
+    await p.waitForFunction(() => /** @type {any} */ (window).__compra === 3 && !document.documentElement.hasAttribute('data-tv-vuela') && /** @type {any} */ (window).__valle.tele.va === 1);
+    assert.deepEqual(await p.evaluate(ENCASA), [], `${nombre}, tras la compra del segundo ${seg}`);
+  }
+  await cerrar();
+}
+try {
+  await Promise.all(ESCENAS.flatMap(([cual, hora]) => {
+    const nombre = typeof cual === 'number' ? 'la cámara del tiempo' : cual;
+    // Cómo se corta una escena es lo mismo en los tres mapas: se prueba en el valle.
+    return [entera(cual, hora, nombre), ...(mundo === 'valle' ? [conCompras(cual, hora, nombre, [2, 38]), conCompras(cual, hora, nombre, [12, 25])] : [])];
+  }));
+  console.log(`tele_en_vivo, ${mundo}: bien`);
+} finally { await b.close(); s.parar(); }
