@@ -373,6 +373,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       abrigo.forEach((p) => { p.visible = Boolean(si); });
       return nuevo;
     },
+    /** (808) Por dónde andarán dentro de `d` segundos, y dónde están ahora: la tele pone la cámara donde no los corte. En el saludo van con «Tú». */
+    irian: (d) => (mandan && plan ? todos.flatMap((o) => { const g = donde(plan, o.quien, seg).g, p = o.obj.visible && g.rato !== 'saludan' ? gesto(o, seg + d, antes)?.p : null; return p ? [new T.Vector3(p.x, p.y, p.z)] : []; }) : []),
     /** Si hoy mandan ellos, los tres de siempre no se ven. */
     get activo() { return mandan; },
     /** Lo sembrado que estorba. */

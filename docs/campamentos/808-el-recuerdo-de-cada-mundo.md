@@ -11,3 +11,21 @@ El dueño pidió la Historia de la tele «incrustada en cada mundo como tal». C
 | **Sube por el camino** | una luz que enciende el sendero | huellas de osito, moradas, sobre el oro | una aguja que entra y sale del suelo, y sus puntadas de hilo menta, que se quedan |
 | **Se lee en** | un rótulo de tablas labradas, con tejadito y farol | un libro abierto en su atril de piedra, con dos velas; pasa unas hojas y se escribe solo | un paño que se desenrolla de una cuerda, entre dos alfileres clavados en la ladera |
 | **«Tú»** | con casco y mochila | de mago, con su bastón | con boina, y una aguja por bastón |
+
+**Y qué cambia según lo que pasó aquel día:**
+
+| | El valle | El reino | El mundo remendado |
+|---|---|---|---|
+| **La primera compra** | el camino empieza a oscuras y se enciende por primera vez; el rótulo se planta en el prado, frente al pueblo | el libro se abre frente a la aldea y las primeras huellas suben desde el pie del camino | la aguja da las primeras puntadas; el paño cuelga sobre la laguna |
+| **Un campamento** | se iza su bandera y del rótulo se descuelga una medalla de madera que se mece | se iza su bandera y la página se cierra con un sello de lacre rojo, con la bandera grabada | se iza su bandera y en la punta del paño se cose un parche naranja con la bandera |
+| **Una etapa** | la medalla lleva un cerro | el lacre lleva un cerro | el parche lleva un cerro |
+
+La medalla, el lacre y el parche salen un segundo después de acabar de leer, no antes: primero qué pasó, después el premio.
+
+**Lo que se lee está plantado en el valle.** No flota ni es un cartel de la pantalla: tiene patas, sombra y suelo. `plantado.js` busca dónde cabe con el valle de aquel día: que nada lo atraviese ni se le ponga delante, que no tape a «Tú», a un vecino ni el camino, que quepa entero y, si se puede, que no le quede una casa pegada detrás.
+
+**De lejos también se entiende.** Lo que corre por el camino en los primeros segundos (la chispa, las huellas, la aguja) crece con la distancia: a los 170 metros de la portada, a su tamaño de verdad, no se veía.
+
+**El velo del saldo se va con él.** Es la claridad que sostiene la tinta arriba a la izquierda. Se quedaba puesta durante el recuerdo y le bajaba el contraste a lo que se lee.
+
+**Dónde está:** `valle3d/fuente/recuerdo-mundo.js` y sus dos hermanos en `reino/` y `remiendo/` (en qué se lee y qué corre por el camino), `aire-viva.js: CUBRE` (con qué se tapa), `plantado.js` (dónde se planta), `sello.js` (el dibujo del premio) y `brasa.js` (lo que brilla en el camino).

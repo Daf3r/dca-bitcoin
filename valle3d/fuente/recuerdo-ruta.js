@@ -43,24 +43,25 @@ export function quienHay(e) {
   e.traverseVisible((/** @type {any} */ o) => { if (o.isSkinnedMesh && o.skeleton?.bones[0]) { const q = o.skeleton.bones[0].getWorldPosition(new T.Vector3()); if (!l.some((g) => g.distanceTo(q) < 0.5)) l.push(q); } });
   return l;
 }
-/** La misma toma, un poco más abierta o mirando más abajo si a alguien lo corta el borde de la pantalla. La cámara no cambia de sitio, así que nada se le puede poner delante. */
-export function sinCortar(gente, s, fila, as) {
-  const yo = enLargo(s).p, cam = new T.PerspectiveCamera(31, as, 0.5, 900), cerca = gente.filter((/** @type {T.Vector3} */ g) => g.distanceTo(yo) > 11), a = new T.Vector3();
+/** La misma toma, un poco más abierta, mirando más abajo o más a un lado si a alguien lo corta el borde de la pantalla. La cámara no cambia de sitio, así que nada se le puede poner delante. `luego`: por dónde andarán los que caminan, [sitio, cuánto cuenta]. */
+export function sinCortar(gente, s, fila, as, luego = []) {
+  const yo = enLargo(s).p, cam = new T.PerspectiveCamera(31, as, 0.5, 900), cerca = [...gente.map((/** @type {T.Vector3} */ g) => [g, 1]), ...luego].filter(([g]) => g.distanceTo(yo) > 11), a = new T.Vector3();
   let mejor = { fila, nota: Infinity };
-  for (const abre of [1, 1.07, 1.14, 1.21]) for (const baja of [0, 0.06, 0.12, 0.18, 0.24]) {
-    const f = [...fila], F = (f[5] *= abre, f[7] -= baja, tomaDe(s, f, as)), lado = v.subVectors(F.o, F.p).setY(0).normalize().clone();
-    let nota = (abre - 1) * 2.2 + baja * 1.6;
+  for (const abre of [1, 1.07, 1.14, 1.21]) for (const baja of [0, 0.06, 0.12, 0.18, 0.24]) for (const mas of [0, 0.12, -0.12, 0.24, -0.24]) {
+    const f = [...fila], F = (f[5] *= abre, f[7] -= baja, f[6] += mas, tomaDe(s, f, as)), lado = v.subVectors(F.o, F.p).setY(0).normalize().clone();
+    if (mas && (f[6] < 0.12 || f[6] > 0.58)) continue; // ni en medio, que ahí le toca a lo que se lee, ni él en la orilla
+    let nota = (abre - 1) * 2.2 + baja * 1.6 + Math.abs(mas);
     for (const m of [-2.4, 2.2]) {
       cam.position.copy(F.p).add(a.set(-lado.z * m * fila[4], 0, lado.x * m * fila[4]));
       cam.fov = F.fov;
       cam.lookAt(F.o);
       cam.updateProjectionMatrix();
       cam.updateMatrixWorld();
-      for (const g of cerca) {
+      for (const [g, peso] of cerca) {
         const d = g.distanceTo(cam.position);
         if (d > 80 || d < 4 || a.subVectors(g, cam.position).dot(lado) < 0) continue;
         const al = 1 / (d * Math.tan((F.fov * Math.PI) / 360)), pie = a.copy(g).project(cam).y - 0.3 * al, x = a.x, an = (1.9 * al) / as, se = (tope(x + an, -1) - tope(x - an, -1, 1)) / (2 * an), ve = (Math.min(1, pie + 5.4 * al) - Math.max(-1, pie)) / (5.4 * al), queda = Math.max(0, Math.min(1, se)) * Math.max(0, ve);
-        if (queda > 0.06 && queda < 0.97) nota += 0.35 + 9 * al; // cuanto más cerca, más se nota
+        if (queda > 0.06 && queda < 0.97) nota += peso * (0.35 + 9 * al); // cuanto más cerca, más se nota
       }
     }
     if (nota < mejor.nota) mejor = { fila: f, nota };

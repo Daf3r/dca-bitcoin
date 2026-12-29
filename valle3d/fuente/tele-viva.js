@@ -288,7 +288,9 @@ export function enVivo(v) {
         // Con la nube aún cerrada ya se sabe quién anda por ahí a esa hora: si el borde corta a alguien, la toma se abre.
         if (!miro && t >= P.tapa + 0.35) {
           miro = true;
-          const otra = sinCortar(quienHay(v.e), s, fila, as);
+          // Los hermanos no se quedan quietos: de ellos cuenta por dónde andarán mientras se lee.
+          const ya = v.her.irian?.(0) ?? [], ratos = [7, 9.5, 12, 14.5, 17, 19.5], luego = ya.length ? ratos.flatMap((d) => v.her.irian(d).map((q) => [q, 1.6 / ratos.length])) : [];
+          const otra = sinCortar(quienHay(v.e).filter((g) => !ya.some((q) => Math.hypot(q.x - g.x, q.z - g.z) < 1.2)), s, fila, as, luego);
           if (otra !== fila) { F = tomaDe(s, otra, as); via = rutaDelRecuerdo(s, otra, as, casa); }
           tapa ??= sondea(v);
           tapa.lista(`recuerdo ${fecha}`);

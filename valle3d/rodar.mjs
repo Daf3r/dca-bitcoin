@@ -5,6 +5,7 @@
 //   … --una "tele.actos($i)" --cuantas 6      un cuadro por cada cosa que se pide; se para con null
 //   … --espera 3        segundos de la página antes de empezar a filmar      --de 12   solo desde el segundo 12 (lo de antes corre sin pintarse)
 //   … --ancho 960 --alto 540 --por 12.5 --dia AAAA-MM-DD --ruta "/#tv" --mira "expresión"   lo que devuelve en cada cuadro, a la terminal
+//   … --antes archivo.js   se corre antes que la página; recorte.js pinta cada cuadro con el recorte de visible.js y sin él, y dice qué cambia
 //   MUNDO=reino|remiendo, el mapa. NAVEGADOR=/ruta/a/chrome, si no es el de siempre.
 // En la página: `valle` es el valle montado y `tele`, lo que se prestan la tele y él (tresd.js).
 import { spawnSync } from 'node:child_process';
@@ -88,6 +89,7 @@ try {
   p.on('pageerror', (e) => dice('ERROR', e.message));
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|WebGL-|Permissions-Policy/.test(m.text())) dice(m.text().slice(0, 300)); });
   await p.addInitScript(relojDeCine, num('hora', 10));
+  if (op.antes) await p.addInitScript({ path: op.antes }); // lo que haga falta poner antes de que cargue la página
   await p.route('**/paisaje-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = v;', 'valle = window.valle = v;').replace('function alaTele() {', 'window.tele = tele; window.R = R; window.S = S;\nfunction alaTele() {') }); });
   await abrir(op.ruta ?? '/#tv');
   // Se pregunta desde aquí: con el reloj cambiado, la espera de Playwright no vuelve.

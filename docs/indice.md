@@ -359,5 +359,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [804 · Una luz por cada semana](campamentos/804-una-luz-por-cada-semana.md): las semanas con compra suben al cielo y forman un dibujo.
 - [805 · La parrilla de la tele](campamentos/805-la-parrilla-de-la-tele.md) ordena qué se ve en la tele a cada hora sin repetirse en dos.
 - [806 · La Historia dentro del mapa](campamentos/806-la-historia-dentro-del-mapa.md): el valle va a la fecha que se toca. Un boceto que se mueve.
+- [807 · La tele va a donde pasan las cosas](campamentos/807-la-tele-va-a-donde-pasan-las-cosas.md): el paseo sin texto y la cámara que busca a quien hace algo, con la cuota de cada parte.
+- [808 · El recuerdo de cada mundo](campamentos/808-el-recuerdo-de-cada-mundo.md): qué hace distinto cada mapa al volver a un día del libro.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).
