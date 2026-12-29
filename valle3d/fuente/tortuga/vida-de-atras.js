@@ -57,17 +57,41 @@ function golfina(arena) {
     o.setMatrixAt(0, q.matrix); o.instanceMatrix.needsUpdate = true;
   });
 }
-/** La huella que deja: dos hileras de medias lunas y, en medio, el surco del peto. `baja`: solo donde la ola ya no llega. */
-const huellas = hecho('seca', function huellas(m, arena) {
-  const pon = (x, z, ry, sx, sz, c, y = 0.03) => m.pon(new T.CircleGeometry(1, 14).rotateX(-PI / 2), c, { x, y: arena(x, z) + y, z, ry, sx, sz });
-  for (const [por, desde] of [[SUBE_POR, 0], [BAJA_POR, 0]]) for (let d = desde, i = 0; d < por.L; d += 0.44, i++) {
-    const [x, z, ry] = por.en(d); if (orillaEn(x) - z < SUBE + 0.7 || hypot(x - NIDO[0], z - NIDO[1]) < 1.7) continue;
-    if (i % 2 === 0) pon(x, z, ry, 0.15, 0.5, '#dcbf88', 0.055);
-    for (const l of [-1, 1]) { const X = x + cos(ry) * 1.02 * l, Z = z - sin(ry) * 1.02 * l; pon(X, Z, ry + 0.75 * l, 0.36, 0.105, '#c6a06a', 0.07); pon(X - sin(ry) * 0.06, Z - cos(ry) * 0.06, ry + 0.75 * l, 0.4, 0.125, '#dcc08a', 0.062); }
-  }
-  // El nido: la cama que se hace, con su borde de arena removida.
-  const F = [[0.01, 0.03], [0.5, 0.03], [1, 0.05], [1.3, 0.14], [1.6, 0.19], [2, 0.12], [2.5, 0.03], [2.9, -0.06]];
-  m.pon(...manta(F.length - 1, 30, (i, j) => { const a = (j / 30) * ARO, r = F[i][0] * (1 + 0.07 * sin(a * 3 + 1) + 0.04 * sin(a * 7)), x = NIDO[0] + sin(a) * r, z = NIDO[1] + cos(a) * r; return [x, arena(x, z) + F[i][1] + (i > 2 && i < 6 ? 0.04 * sin(a * 11) : 0), z, i > 2 && i < 5 ? '#f3dfb2' : i < 3 ? '#cba972' : '#ecd29a']; }));
+/** La huella que deja: dos hileras de medias lunas y, en medio, el surco del peto. Cada marca aparece cuando ella le pasa por encima y se borra después: las de abajo, con la ola que sigue; las de arriba, de a poco, del mar al nido, cuando ya se fue. */
+function huellas(arena) {
+  const m = new Modelo(), ve = [], borde = [], color = '#a8814f';
+  /** Un hueco en la arena, acostado punto por punto sobre ella: hondo en medio y sin orilla. */
+  const pon = (x, z, ry, sx, sz, cuando, borra) => {
+    const S = 14, F = [0, 0.62, 1], P = [], I = [];
+    for (let i = 0; i < 3; i++) for (let j = 0; j <= S; j++) { const t = (j / S) * ARO, a = cos(t) * F[i] * sx, b = sin(t) * F[i] * sz, X = x + a * cos(ry) + b * sin(ry), Z = z - a * sin(ry) + b * cos(ry); P.push(X, arena(X, Z) + 0.035, Z); borde.push(i === 2 ? 0 : 1); ve.push(cuando, borra); if (i && j) { const k = i * (S + 1) + j; I.push(k - S - 2, k - S - 1, k - 1, k - S - 1, k, k - 1); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); { const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i)); }
+    m.pon(g, color);
+  };
+  const IDA = CICLO - 100, sale = SUBIR + PONER + VOLVER;
+  hecho('seca', () => {
+    for (const [por, de, dura] of [[SUBE_POR, 0, SUBIR], [BAJA_POR, sale, IDA - sale]]) {
+      let t = 0; const hasta = (d) => { while (t < dura && anda(por.L, t, dura) < d) t += 0.1; return de + t; };
+      for (let d = 0.3, i = 0; d < por.L; d += 0.44, i++) {
+        const [x, z, ry] = por.en(d), alto = orillaEn(x) - z; if (alto < 0.5 || hypot(x - NIDO[0], z - NIDO[1]) < 1.7) continue;
+        // Las que la ola alcanza duran lo que tarda en volver; las demás, hasta que la marea sube.
+        const pasa = hasta(d + 0.1), borra = alto < SUBE + 0.4 ? pasa + 5 : IDA + 8 + 72 * tope((alto - SUBE) / 11);
+        if (i % 2 === 0) pon(x, z, ry, 0.2, 0.6, pasa, borra);
+        for (const l of [-1, 1]) pon(x + cos(ry) * 1.02 * l, z - sin(ry) * 1.02 * l, ry + 0.75 * l, 0.44, 0.15, pasa, borra);
+      }
+    }
+  })(m);
+  const g = m.geometria(); g.setAttribute('ve', new T.Float32BufferAttribute(ve, 2)); g.setAttribute('borde', new T.Float32BufferAttribute(borde, 1));
+  const o = new T.Mesh(g, mate({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, {
+    cabezaV: `attribute vec2 ve; attribute float borde; uniform float uReloj; varying float vHay;`,
+    vertice: `{ float tc = mod(uReloj + 80., ${CICLO}.); vHay = borde*smoothstep(ve.x, ve.x + .7, tc)*(1. - smoothstep(ve.y, ve.y + 9., tc)); }`,
+    cabeza: 'varying float vHay;', color: 'diffuseColor.a = smoothstep(0., .9, vHay)*.62;',
+  }));
+  o.receiveShadow = true; o.renderOrder = 1; return o;
+}
+/** El nido: la cama que se hace, con su borde de arena removida. */
+const nido = hecho('seca', function nido(m, arena) {
+  const F = [[0.01, 0.03], [0.5, 0.03], [1, 0.05], [1.3, 0.14], [1.6, 0.19], [1.9, 0.12], [2.2, 0.04], [2.45, -0.06]];
+  m.pon(...manta(F.length - 1, 30, (i, j) => { const a = (j / 30) * ARO, r = F[i][0] * (1 + 0.07 * sin(a * 3 + 1) + 0.04 * sin(a * 7)), x = NIDO[0] + sin(a) * r, z = NIDO[1] + cos(a) * r; return [x, arena(x, z) + F[i][1] + (i > 2 && i < 6 ? 0.04 * sin(a * 11) : 0), z, ['#cba972', '#cba972', '#cba972', '#f3dfb2', '#f3dfb2', '#e6cd98', '#d8bc84', '#cfb27a'][i]]; }));
 });
 
 // ── Los correlimos ──
@@ -137,10 +161,10 @@ function hoguera(m, v, arena) {
 /** @param {(x: number, z: number) => number} arena @param {(m: any, v: any) => T.Object3D} junta */
 export function vidaDeAtras(arena, junta) {
   const G = new T.Group(), m = new Modelo(), v = new Modelo(), [fx, fz] = HOGUERA, fy = arena(fx, fz);
-  huellas(m, arena); redTendida(m, arena); hoguera(m, v, arena);
+  nido(m, arena); redTendida(m, arena); hoguera(m, v, arena);
   const arde = new T.Group(); arde.add(fuego(fx, fy + 0.12, fz, 0.92), halos([[fx, fy + 0.9, fz + 0.3, 3.4], [fx, fy + 0.25, fz + 0.4, 6.5]], '#ff8a3a', 0.6));
   // Se prende al caer la tarde y se apaga cuando el pueblo se duerme o si llueve.
   let quiere = true; Object.defineProperty(arde, 'visible', { get: () => quiere && U.uNoche.value > 0.3 && U.uDuerme.value < 0.5 && U.uLluvia.value < 0.05, set: (s) => { quiere = s; } });
-  G.add(junta(m, v), golfina(arena), correlimos(arena), arde);
+  G.add(junta(m, v), huellas(arena), golfina(arena), correlimos(arena), arde);
   return G;
 }

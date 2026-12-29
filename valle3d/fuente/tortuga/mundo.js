@@ -99,6 +99,16 @@ export const SUELO = {
       arena = mix(arena, arena*vec3(.80, .77, .74), mojo*.62*smoothstep(26., 6., mareaz)); { float es = abs(fract(mareaz*.30 + ruido(P.xz*.21 + 9.)*1.1 - .25) - .5); arena = mix(arena, vec3(.97,.90,.76), mojo*smoothstep(.055, .012, es)*smoothstep(.40, .62, ruido(P.xz*.34 + 2.))*cerca*.55); }
       arena = mix(arena, vec3(.68,.49,.31), .85*smoothstep(.12, -.22, P.y + (hf - .5)*.16)*smoothstep(121., 127., P.z)); arena = mix(arena, vec3(.83,.63,.42), smoothstep(.18, .62, inc)*.55);
       c = mix(c, arena, smoothstep(.42, .62, are + (hf - .5)*.25));
+      // (838) El invierno: con las lluvias la arena reverdece. Un tapiz de verdolaga y bejuco sube por el lomo de las dunas, hoja por hoja, con su sombra en la orilla y alguna flor; en el verano se seca y queda la arena.
+      float tapiz = 0.;
+      if (uSeca < .98 && P.y > .3) {
+        float ma = ruido(P.xz*vec2(.082, .105) + 31.)*.60 + ruido(P.xz*.27 + 12.)*.27 + bn*.13 + lomo*.075 - sota*.05 + vZona.z*.16, me = smoothstep(.3, 1.6, P.y)*smoothstep(123., 112., P.z)*smoothstep(.55, .12, sen)*smoothstep(.62, .40, inc)*(1. - uSeca)*smoothstep(.42, .06, vZona.y + (bn - .5)*.5 + (cn - .5)*.4)*smoothstep(1.02, 1.20, ${ELLA} + (bn - .5)*.12);
+        vec2 tu = vec2(ruido(P.xz*.75 + 50.), ruido(P.xz*.75 + 80.))*1.7 + vec2(hf, hn)*.6, q1 = P.xz*1.5 + tu, q2 = P.zx*2.6 + 7.3 - tu*1.4, i1 = floor(q1), i2 = floor(q2); float r1 = da2(i1), r2 = da2(i2), h1 = length(fract(q1) - .5 - (vec2(r1, da2(i1 + 3.)) - .5)*.35), h2 = length(fract(q2) - .5 - (vec2(r2, da2(i2 + 5.)) - .5)*.35), lej = smoothstep(.16, .52, length(fwidth(P.xz)));
+        float ho = mix(max(1. - h1*1.9, .9 - h2*1.9), .42, lej), bo = ma + smoothstep(84., 104., P.z)*smoothstep(-8., 4., P.x)*.085 + (ho - .42)*.16*me; tapiz = smoothstep(.480, .525, bo)*me;
+        c *= 1. - .22*smoothstep(.455, .50, ma)*me*(1. - tapiz);
+        vec3 ve = mix(vec3(.17,.31,.12), vec3(.47,.62,.22), clamp(ho*1.25 + (mix(r1, .5, lej) - .5)*.5, 0., 1.)); float gru = smoothstep(.36, .66, ruido(P.xz*.62 + 3.)*.6 + ruido(P.xz*1.5 + 8.)*.4); ve = mix(ve, vec3(.60,.63,.30), .5*smoothstep(.42, .68, cn)); ve *= mix(.70, 1.10, gru)*(.88 + .24*hf); ve = mix(ve, vec3(.86,.52,.72), step(.95, r1)*smoothstep(.17, .10, h1)*(1. - lej));
+        c = mix(c, ve, tapiz*.94);
+      }
       c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));
       { float ris = smoothstep(.13, .30, inc + (hf - .5)*.08)*smoothstep(1.0, 3.2, P.y)*(1. - cu)*max(smoothstep(26., 8., P.z), smoothstep(-13., -21., P.x)*smoothstep(37., 27., P.z)), ca = P.y*.42 + ruido(P.xz*.12)*1.6 + (bn - .5)*.35, fr = fract(ca);
         vec3 pc = mix(vec3(.72,.42,.33), vec3(.90,.66,.48), smoothstep(.0, .6, fr)); pc = mix(pc, vec3(.96,.84,.68), smoothstep(.70, .86, fr)*smoothstep(1., .94, fr)); pc = mix(pc, vec3(.62,.40,.50), .55*smoothstep(.5, .75, ruido(P.xz*.09 + floor(ca)*3.7))); c = mix(c, pc*(.88 + .2*an), ris); }
@@ -108,7 +118,7 @@ export const SUELO = {
       c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis);`;
   // (835) El relieve de la arena: los rizos del viento, ladeados de verdad para que la luz los agarre, el grano y, junto al agua, lo mojado, que queda liso. Se apagan de lejos, antes de que un rizo quepa en un punto de la pantalla.
   SUELO.encima = `
-      float esArena = smoothstep(.42, .62, are + (hf - .5)*.25)*(1. - pis)*step(-.44, P.y), ocre = smoothstep(1.2, 2.3, uLuz.r/max(uLuz.g, .001)), paso1 = max(length(fwidth(P.xz)), .001);
+      float esArena = smoothstep(.42, .62, are + (hf - .5)*.25)*(1. - pis)*(1. - tapiz*.9)*step(-.44, P.y), ocre = smoothstep(1.2, 2.3, uLuz.r/max(uLuz.g, .001)), paso1 = max(length(fwidth(P.xz)), .001);
       float humedo = esArena*smoothstep(.30, -.12, P.y + (hf - .5)*.12)*smoothstep(120., 128., P.z);
       { float f = P.z*3.1 + P.x*.75 + ruido(P.xz*.42 + 3.)*5.5 + ruido(P.xz*1.7)*.8, ve = smoothstep(1.5, .45, paso1*3.4)*(1. - humedo)*smoothstep(.34, .62, ruido(P.xz*.12 + 21.) + .12), cu = cos(f) + .5*cos(f*2. + .9);
         float f3 = P.z*8.6 + P.x*2.6 + ruido(P.xz*.9 + 8.)*5., v3 = smoothstep(1.5, .5, paso1*9.)*(1. - humedo)*smoothstep(.40, .66, ruido(P.xz*.19 + 40.) + .06);
