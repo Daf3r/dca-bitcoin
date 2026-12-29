@@ -1,88 +1,11 @@
-// (808) El recuerdo, a la manera del mundo remendado: es una costura. Para ir atrás se descose el camino de hoy; dos colchas se cierran sobre la pantalla (aire-viva.js: CUBRE) y, al abrirse, una aguja cose
-// el camino hasta donde iba «Tú», puntada por puntada. La fecha va bordada en un paño que se tiende entre dos alfileres clavados en la ladera. Qué es cada cosa, en ../recuerdo-mundo.js.
+// (809) En el mundo remendado, lo que sube por el camino en un recuerdo es una aguja que lo va cosiendo. Toma el lugar de ../recuerdo-mundo.js.
 import * as T from 'three';
 import { deLejos } from './brasa.js';
 import { mate } from './materiales.js';
-import { plantado } from './plantado.js';
-import { emblema, golpe } from './sello.js';
 import { enLargo, largos } from './terreno.js';
-import { Modelo, paso, tope } from './util.js';
+import { Modelo, tope } from './util.js';
 
-const { cos, floor, max, min, PI, sin } = Math, MENTA = '#2fae82', ACERO = ['#7f93a8', '#f2f7fc'];
-/** El hilo de hoy se jala: el camino se descose desde donde va hasta el pie. */
-export const ATRAS = 'camino';
-/** Medio ancho y alto del paño, y a cuánto queda cada alfiler. */
-const W = 10, H = 7.03, PIN = 11.1;
-
-/** El paño tendido. @param {string} titulo @param {string} fecha @param {any} v @param {any} de lo que presta tele-viva.js */
-export function rotulo(titulo, fecha, _v, { escrito, clase = 'primera' }) {
-  const mapa = new T.CanvasTexture(escrito(titulo, fecha)), claro = { brillo: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb*vec3(1.02, .98, .91), .58);' }, NX = 26, NY = 8, g = new T.PlaneGeometry(2 * W, H, NX, NY), P = g.attributes.position, Q = P.array.slice();
-  mapa.colorSpace = T.SRGBColorSpace;
-  mapa.anisotropy = 8;
-  const tela = mate({ map: mapa, vertexColors: false, side: T.DoubleSide, transparent: true, alphaTest: 0.35 }, claro), todo = mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*.10;' }), pano = new T.Mesh(g, tela), rollo = new T.Mesh(new T.CylinderGeometry(1, 1, 2 * W * 0.965, 14).rotateZ(PI / 2), mate({ color: '#efe2c6', vertexColors: false }, claro));
-  /** La cuerda, de cabeza a cabeza: cuelga un poco. */
-  const cuerda = (/** @type {number} */ x) => 4.3 - 0.75 * (1 - (x / PIN) ** 2);
-  pano.frustumCulled = false;
-  function arma(/** @type {number[]} */ [izq, , der]) {
-    const m = new Modelo();
-    for (const [s, baja, c, c2] of /** @type {[number, number, string, string][]} */ ([[-1, izq, '#c8372f', '#ff8f7a'], [1, der, '#2f6fb8', '#8fd0ff']])) {
-      const x = s * PIN, largo = 4.4 + baja;
-      // El alfiler: su caña de acero, la bola de vidrio con su brillo y el nudo del hilo.
-      m.cil(0.27, 0.2, largo, ACERO, { x, y: 4.4 - largo / 2, z: 0, n: 12 }).cil(0.40, 0.40, 0.34, '#c9d5e2', { x, y: 4.5, n: 12 }).esfera(1.12, [c, c2], { x, y: 5.45, n: 20 }).esfera(0.24, '#ffffff', { x: x - 0.42, y: 5.95, z: 0.80, n: 8 });
-      for (let i = 0; i < 4; i++) m.cil(0.34, 0.34, 0.15, i % 2 ? MENTA : '#5fd8ad', { x, y: 4.02 + i * 0.13, n: 10 });
-      // Donde se clava, la tela se frunce: cuatro arrugas y su puntada en cruz.
-      for (let i = 0; i < 7; i++) { const a = (i * PI) / 3.5; m.esfera(0.46, i % 2 ? '#7cc98a' : '#a8d98c', { x: x + cos(a) * 0.72, y: -baja + 0.62, z: sin(a) * 0.72, sy: 0.55, n: 8 }); }
-    }
-    m.tubo(Array.from({ length: 15 }, (_, i) => { const x = -PIN + (i * 2 * PIN) / 14; return [x, cuerda(x), 0]; }), 0.13, (/** @type {number} */ x) => (floor(x * 3) % 2 ? MENTA : '#63dcb1'), { tramos: 56, n: 7 });
-    // Las pinzas de madera.
-    for (const x of [-7.6, 0, 7.6]) for (const s of [-1, 1]) m.bloque(0.5, 1.5, 0.22, ['#b98048', '#e2b276'], { x: x + 0.02 * s, y: cuerda(x) - 0.28, z: 0.16 * s + 0.02, rx: s * 0.05, r: 0.05 }).cil(0.13, 0.13, 0.62, '#8d99a8', { x, y: cuerda(x) - 0.12, z: 0.14 * s, rz: PI / 2, n: 7 });
-    const cuerpo = new T.Group();
-    cuerpo.add(new T.Mesh(/** @type {any} */ (m.geometria()), todo));
-    return cuerpo;
-  }
-  /** Lo que lo mueve el aire: de la cuerda para abajo, más. */
-  const onda = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ t, /** @type {number} */ aire) => aire * a * (0.34 * sin(x * 0.42 - t * 1.5) + 0.16 * sin(x * 0.9 + t * 2.1 + a * 2));
-  /** `suelto`, cuánto se ha desenrollado; lo mece un aire suave. */
-  function tiende(/** @type {number} */ suelto, /** @type {number} */ t, /** @type {number} */ aire) {
-    for (let i = 0; i < P.count; i++) {
-      const x = Q[i * 3], a = 0.5 - Q[i * 3 + 1] / H, b = min(a, suelto), z = onda(x, a, t, aire);
-      P.setXYZ(i, x * (1 - 0.004 * a), cuerda(x) - 0.12 - b * H, z + 0.02);
-    }
-    P.needsUpdate = true;
-    g.computeVertexNormals();
-    rollo.visible = suelto < 0.985;
-    const r = 0.16 + 0.5 * Math.sqrt(max(0, 1 - suelto));
-    rollo.scale.set(1, r, r);
-    rollo.position.set(0, cuerda(6) - 0.12 - suelto * H, r * 0.7);
-    rollo.rotation.x = -suelto * 14;
-  }
-  // Si fue una meta, en la punta del paño se cose su parche.
-  const parche = new T.Group(), cae = golpe(0.6), PX = 9.35, PA = 0.93;
-  if (clase !== 'primera') {
-    const m = new Modelo();
-    m.cil(1.62, 1.62, 0.16, '#fff3da', { rx: PI / 2, n: 32 }).cil(1.50, 1.50, 0.24, '#f0853a', { rx: PI / 2, n: 32 });
-    for (let i = 0; i < 18; i++) { const a = (i * PI) / 9; m.bloque(0.30, 0.09, 0.09, '#fffaf0', { x: cos(a) * 1.28, y: sin(a) * 1.28, z: 0.13, rz: a + PI / 2, r: 0.04 }); }
-    emblema(m, clase, { x: clase === 'campamento' ? -0.06 : 0, y: -0.02, z: 0.11, s: 0.98, tono: '#1f5c49', claro: '#fff6e2' });
-    parche.add(new T.Mesh(/** @type {any} */ (m.geometria()), todo));
-  }
-  const G = plantado({
-    medio: 0.33, alto: 0.44, P: PIN, arma,
-    // Primero salen los alfileres con su cuerda; el paño se desenrolla y rebota. Al irse, se enrolla.
-    asoma(va, fuera, t) {
-      const u = tope(va / 0.62), b = 1 - u, suelto = (1 - b * b * b) * (1 - paso(0, 0.5, fuera));
-      const aire = 0.60 + 1.5 * sin(PI * tope((va - 0.35) / 0.65)) * (va < 1 ? 1 : 0), s = cae(va, fuera, t), c = 1 - s;
-      tiende(suelto, t, aire);
-      parche.visible = s > 0;
-      parche.position.set(PX, cuerda(PX) - 0.12 - PA * H, onda(PX, PA, t, aire) + 0.14 + 4 * c * c);
-      parche.scale.setScalar(max(0.001, tope(s * 4) * (1 + 0.7 * c * c) * (1 + 0.12 * sin(PI * tope((s - 0.7) / 0.3)))));
-      parche.rotation.z = 0.14 - 0.9 * c * c;
-    },
-  });
-  G.add(pano, rollo, parche);
-  tiende(0, 0, 0);
-  return Object.assign(G, { destruye() { G.quita(); parche.traverse((/** @type {any} */ o) => o.geometry?.dispose()); for (const o of [g, mapa, tela, todo, rollo.geometry, rollo.material]) o.dispose(); G.removeFromParent(); } });
-}
-
+const { cos, floor, max, min, PI, sin } = Math, ACERO = ['#7f93a8', '#f2f7fc'];
 /** Lo que sube por el camino: una aguja que entra y sale del suelo, y detrás de ella las puntadas de hilo menta, que se quedan. */
 export function sube() {
   const G = new T.Group(), L = largos.at(-1), CADA = 2.05, N = floor(L / CADA), HEBRA = 14, OLA = 7.2, m = new Modelo(), a = new Modelo(), h = new Modelo(), O = new T.Object3D(), A = new T.Vector3(), B = new T.Vector3(), Y = new T.Vector3(0, 1, 0), q = new T.Vector3();
@@ -111,9 +34,9 @@ export function sube() {
   /** De lejos las puntadas también se hacen de hilo más grueso. */
   const engorda = (/** @type {number} */ k) => { gordo = k; donde.forEach(([p, w], j) => { O.position.copy(p); O.quaternion.copy(w); O.scale.set(k, k, min(k, 1.35)); O.updateMatrix(); puntadas.setMatrixAt(j, O.matrix); }); };
   /** Por dónde va la aguja en el metro `s`: entra y sale como un delfín. */
-  const va = (/** @type {number} */ s, /** @type {any} */ sale, g = 1) => { const p = enLargo(tope(s, 0, L)).p; return sale.set(p.x, p.y + 0.35 * g + 1.55 * g * cos((s / OLA / g) * PI * 2), p.z); };
+  const va = (/** @type {number} */ s, /** @type {any} */ sale, g = 1, alto = 0) => { const p = enLargo(tope(s, 0, L)).p, k = tope(1 - alto / 3); return sale.set(p.x, p.y + 0.35 * g + 1.55 * g * cos((s / OLA / g) * PI * 2) * k + alto, p.z); };
   return Object.assign(G, {
-    pon(/** @type {number} */ s, /** @type {number} */ brilla, /** @type {number} */ t, queda = 0) {
+    pon(/** @type {number} */ s, /** @type {number} */ brilla, /** @type {number} */ t, queda = 0, sobre = (/** @type {number} */ _m) => 0) {
       G.visible = brilla > 0.002 || queda > 0.002;
       if (!G.visible) return;
       const g = mide(enLargo(tope(s, 0, L)).p), fino = tope(1 + (g - 1) * 0.75, 1, 2.2);
@@ -135,8 +58,8 @@ export function sube() {
       if (!aguja.visible) return;
       // La aguja va adelante, siguiendo su ola; la hebra, de la última puntada a su ojo, con su panza.
       const w = s + 1.9 * g;
-      va(w, A, g);
-      va(w + 0.5 * g, B, g);
+      va(w, A, g, sobre(w));
+      va(w + 0.5 * g, B, g, sobre(w + 0.5 * g));
       aguja.position.copy(A);
       aguja.lookAt(B);
       aguja.scale.setScalar(max(0.001, 1.25 * g * min(1, brilla * 1.6)));

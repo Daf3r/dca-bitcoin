@@ -1,72 +1,28 @@
-// (809) El recuerdo lo cuenta el valle: anochece de prisa, la cámara alza la mirada a las estrellas, que giran al revés, y al bajarla amanece aquel día. «Tú» llega por el camino con el cachorrito y el más chico
-// detrás, los hermanos lo esperan, sube su bandera y lo celebran. Después una luz recorre el camino hasta hoy mientras pasan las estaciones, cae la noche y amanece hoy. El día se cambia mientras la cámara mira al
-// cielo: nada tapa la pantalla y nada se pone encima. Lo que se lee lo lleva la página, en el sitio del saldo (tele-atras.js), o el letrero del prado (`enLetrero`).
+// (809) El recuerdo lo cuenta el valle: anochece de prisa, la cámara alza la mirada a las estrellas, que giran al revés, y al bajarla amanece aquel día. «Tú» llega caminando con el cachorrito y el más chico, los
+// tres hermanos lo esperan, sube su bandera y lo celebran. Después una luz recorre el camino hasta hoy mientras pasan las estaciones, y los seis la siguen con la mirada; cae la noche y amanece hoy. El día se cambia
+// mientras la cámara mira al cielo: nada tapa la pantalla y nada se pone encima. Lo que se lee lo lleva la página, en el sitio del saldo (tele-atras.js). Dónde se para cada quien, en recuerdo-sitios.js.
 import * as T from 'three';
+import { presentes } from './actos.js';
 import { sube } from './recuerdo-mundo.js';
-import { RECUERDOS } from './recuerdo-plano.js';
 import { ruta } from './recuerdo-ruta.js';
+import { acomoda, ANDA, hacia, MIDE, mira, orbita, punto } from './recuerdo-sitios.js';
 import { sondea } from './tapado.js';
 import { enLargo } from './terreno.js';
 import { arranca, mezcla, paso, tope } from './util.js';
 
-const { abs, atan, atan2, cos, floor, max, min, PI, sin, tan } = Math;
+const { abs, atan2, cos, exp, floor, hypot, max, min, PI, sin } = Math;
 /** Los segundos de cada cosa. `cambia`: el día, con la cámara en las estrellas; `ve`: ya se ve el camino; `para`: «Tú» está en su sitio; `corre`: sale la luz; `hoy`: llegó a hoy. */
-const LUZ = { atras: 1, noche: 0.9, alza: 1.7, arriba: 4.7, cambia: 5.2, cruza: 6.8, ve: 9.3, anda: 8.5, para: 12, calma: 16.9, corre: 17.3, hoy: 23.2, arriba2: 24.5, cambia2: 24.9, casa: 28.1, fin: 28.8 };
-/** Con el letrero del prado, además: se baja a él, se lee, y se pasa por encima. */
-const LEE = { baja: 8.7, sigue: 11.6, mas: 4.6 };
+const P = { atras: 1, noche: 0.9, alza: 1.7, arriba: 4.7, cambia: 5.2, cruza: 6.8, ve: 9.3, anda: 8.5, para: 12, calma: 16.9, corre: 17.3, hoy: 23.2, arriba2: 24.5, cambia2: 24.9, casa: 28.1, fin: 28.8 };
 /** La hora de la luz de aquel día, y la de la noche más honda. */
 export const MANANA = 7.45;
 const NOCHE = 1, ALBA = 4.7;
-/** A cuántos metros de camino vienen detrás de «Tú». */
-const DETRAS = { peluche: 6.4, peque: 10.4 }, MIDE = { peluche: 4, peque: 3.92 };
-/** Los hermanos lo esperan un poco más allá que de costumbre: con la cámara de lado, así nadie queda detrás de nadie. */
-const APARTE = 2.6;
 /** De un recuerdo a otro con las flechas: lo que tarda la mirada en llegar a las estrellas. */
 const ALZA = 1.3;
 const CIELO = [0, sin(0.64), -cos(0.64)];
-
-const mira = (p, d) => p.clone().addScaledVector(d, 100), hacia = (a, b) => b.clone().sub(a).normalize();
 /** Hacia dónde se sube en el metro `s`. */
 const cuesta = (s) => { const a = enLargo(max(0, s - 0.6)).p, b = enLargo(s + 0.6).p; return atan2(b.x - a.x, b.z - a.z); };
 const corto = (a) => a - 2 * PI * Math.round(a / (2 * PI));
 
-/**
- * Desde dónde se ve a todos: que quepan sin que los corte el borde ni los tape la cifra, que nada se les ponga delante y que nadie le tape la cara a otro. `todos`: [sus pies, lo que mide].
- * @param {[T.Vector3, number][]} todos @param {number} giro0 @param {number} as @param {any} tapa @param {number[] | null} [tela] la bandera que se iza @param {number[]} [placa] hasta dónde llega la cifra: su orilla derecha y la de abajo, de -1 a 1
- */
-export function tomaDeTodos(todos, giro0, as, tapa, tela = null, [px, py] = [-0.22, 0.42]) {
-  const parado = as < 1.2, medio = todos.reduce((m, [p, a]) => m.add(p).add(new T.Vector3(0, a / 2, 0)), new T.Vector3()).multiplyScalar(1 / todos.length), cam = new T.PerspectiveCamera(33, as, 0.5, 900), v = new T.Vector3();
-  let mejor = null;
-  for (let i = -7; i <= 7; i++) for (const lejos of parado ? [62, 74, 88] : [38, 44, 50, 57]) for (const alto of [3, 7, 11, 15]) {
-    const giro = giro0 * 0.5 + i * 0.15, p = new T.Vector3(medio.x + sin(giro) * lejos, medio.y + alto, medio.z + cos(giro) * lejos);
-    if (tapa?.mapa && !tapa.libre(p, 2)) continue;
-    const ve = tapa?.mapa ? todos.map(([q, a]) => tapa.ve(p, { x: q.x, y: q.y, z: q.z, alto: a })) : todos.map(() => 1), falta = ve.reduce((s, k) => s + (1 - k) ** 2, 0);
-    if (mejor && falta * 5 > mejor.nota) continue;
-    for (const lado of parado ? [0] : [0.1, 0.22, 0.34]) for (const baja of parado ? [0.3] : [0.05, 0.18, 0.3]) {
-      cam.position.copy(p);
-      const t = tan((cam.fov * PI) / 360), d = hacia(p, medio), g = atan2(d.x, d.z) + atan(lado * t * as), c = Math.asin(d.y) + atan(baja * t), o = new T.Vector3(sin(g) * cos(c), sin(c), cos(g) * cos(c));
-      cam.lookAt(mira(p, o)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-      const cajas = todos.map(([q, a]) => { const l = q.distanceTo(p), y0 = v.copy(q).project(cam).y, x = v.x, y1 = v.copy(q).setY(q.y + a * 1.08).project(cam).y; return { x, w: ((a > 5 && a < 9 ? 0.46 : 0.4) * a) / (l * t * as), y0, y1, l }; });
-      let nota = falta * 5 + abs(giro - giro0) * 0.5 + abs(lejos - 44) * 0.012 + abs(alto - 7) * 0.02;
-      for (const [n, b] of cajas.entries()) {
-        nota += 9 * (max(0, b.x + b.w - 0.93) + max(0, -0.93 - b.x + b.w) + max(0, b.y1 - 0.86) + max(0, -0.86 - b.y0));
-        if (b.x - b.w < px && b.y1 > py) nota += 1 + 3 * min(1, (px - b.x + b.w) / b.w); // debajo de la cifra
-        for (const e of cajas.slice(n + 1)) {
-          const [ante, tras] = b.l < e.l ? [b, e] : [e, b], cara = tras.y1 - (tras.y1 - tras.y0) * 0.45, x = min(b.x + b.w, e.x + e.w) - max(b.x - b.w, e.x - e.w), y = min(ante.y1, tras.y1) - max(ante.y0, cara);
-          if (x > 0 && y > 0) nota += (4 * x) / (2 * tras.w); else if (x > 0 && min(b.y1, e.y1) > max(b.y0, e.y0)) nota += (0.8 * x) / (2 * tras.w);
-        }
-      }
-      // La bandera que se iza se ve entera: ni detrás de alguien ni debajo de la cifra.
-      if (tela) {
-        const l = v.set(...tela).distanceTo(p), { x, y } = v.project(cam), w = 1.7 / (l * t * as), al = 1.2 / (l * t);
-        for (const b of cajas) if (min(b.x + b.w, x + w) > max(b.x - b.w, x - w) && min(b.y1, y + al) > max(b.y0, y - al)) nota += 3 * min(1, (min(b.x + b.w, x + w) - max(b.x - b.w, x - w)) / (2 * w));
-        if (abs(x) + w > 0.93 || y + al > 0.9 || (x - w < px && y + al > py)) nota += 3;
-      }
-      if (!mejor || nota < mejor.nota) mejor = { nota, p, o, giro, lejos, alto, medio, fov: cam.fov, lado, baja };
-    }
-  }
-  return mejor;
-}
 /**
  * Un recuerdo, y los que le sigan. De uno a otro no se vuelve a hoy: se pasa por las estrellas, y la luz va de donde se quedó a donde sigue.
  * @param {any} v lo que presta el valle (montar.js: `prestado`) @param {Parameters<typeof uno>[1]} op
@@ -76,11 +32,11 @@ export function recuerdo(v, op) {
   v.e.add(mano.luz);
   v.compila([mano.luz]);
   v.guarda();
-  mano.tapa.lista('recuerdo');
+  mano.tapa.delCamino();
   let esta = uno(v, op, mano);
   return {
     lleva: true, get pose() { return esta.pose; }, get t() { return esta.t; }, get enAquel() { return esta.enAquel; }, get toma() { return esta.toma; }, get P() { return esta.P; },
-    get fiesta() { return esta.fiesta; }, get espera() { return esta.espera; }, get conTu() { return esta.conTu; }, get seca() { return esta.seca; }, get giro() { return esta.giro; }, get via() { return esta.via; },
+    get fiesta() { return esta.fiesta; }, get conTu() { return esta.conTu; }, get seca() { return esta.seca; }, get giro() { return esta.giro; }, get via() { return esta.via; },
     corta: (/** @type {() => void} */ ya, deUna = false) => esta.corta(ya, deUna),
     /** A otro recuerdo, por las estrellas. Devuelve si pudo. */
     salta: (/** @type {() => any} */ otro) => esta.alza(otro),
@@ -89,36 +45,36 @@ export function recuerdo(v, op) {
 }
 /**
  * @param {any} v
- * @param {{ alts: number[], secas: number[], semanas: number[], bandera: number, enLetrero?: [string, string, string] | null, aAquel: () => any, aHoy: () => any, cuenta?: (que: string, u: number) => void, otro?: (() => any) | null, luegoSemanas?: number[] | null, placa?: () => number[], alFin?: () => void }} op `alts`: por dónde iba el saldo desde aquel día
+ * @param {{ alts: number[], secas: number[], semanas: number[], bandera: number, aAquel: () => any, aHoy: () => any, cuenta?: (que: string, u: number) => void, otro?: (() => any) | null, luegoSemanas?: number[] | null, placa?: () => number[], alFin?: () => void }} op `alts`: por dónde iba el saldo desde aquel día
  *   hasta hoy, a pasos iguales; `secas`, lo mismo con el zacate; `cuenta`: lo que la página escribe en cada cuadro; `otro`: el recuerdo que sigue, y entonces
  *   `alts` llega hasta él y `luegoSemanas` son los faroles de ese día
  * @param {any} mano lo que se comparte de un recuerdo a otro; con `giro`, se viene de las estrellas
  */
-function uno(v, { alts, secas, semanas, bandera = -1, enLetrero = null, aAquel, aHoy, cuenta, otro = null, luegoSemanas = null, placa, alFin }, mano) {
+function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro = null, luegoSemanas = null, placa, alFin }, mano) {
   const de = (l, u) => { const q = tope(u) * (l.length - 1), i = min(l.length - 2, floor(q)); return l.length > 1 ? mezcla(l[i], l[i + 1], q - i) : l[0]; }, metro = (u) => max(3, v.metro(de(alts, u)));
-  const P = { ...LUZ }, s = metro(0), as = v.as, casa = v.casa(), { h0, hoyS, luz, tapa } = mano, delCielo = mano.giro !== undefined, fila = RECUERDOS.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), de0 = max(0.4, s - 9);
-  if (enLetrero) for (const k of ['ve', 'anda', 'para', 'calma', 'corre', 'hoy', 'arriba2', 'cambia2', 'casa', 'fin']) P[k] += LEE.mas;
+  const s = metro(0), as = v.as, casa = v.casa(), { h0, hoyS, luz, tapa } = mano, delCielo = mano.giro !== undefined, de0 = max(0.4, s - ANDA);
   // A la noche se llega por el lado corto: de mañana, el sol vuelve por donde salió; de tarde, se pone.
-  const aNoche = h0 < 12.5 ? NOCHE : NOCHE + 24, deNoche = h0 > 19.3 || h0 < 5, arriba = new T.Vector3(...CIELO), sitio = enLetrero && v.letrero.sitio;
-  // Con el letrero, mientras se miran las estrellas la cámara ya va hacia él: al cambiar el día no se mueve.
-  const alto = sitio ? new T.Vector3(sitio[0] - 5, sitio[1] + 9.5, sitio[2] + 31) : v.casa().p.clone().add(new T.Vector3(0, 3, -6));
-  let t = delCielo ? P.cambia : 0, fue = false, volvio = false, saluda = false, sono = false, repartio = false, corto1 = null, toma = null, F = null, dist = 0, sAntes = de0;
+  const aNoche = h0 < 12.5 ? NOCHE : NOCHE + 24, deNoche = h0 > 19.3 || h0 < 5, arriba = new T.Vector3(...CIELO), alto = v.casa().p.clone().add(new T.Vector3(0, 3, -6));
+  let t = delCielo ? P.cambia : 0, fue = false, volvio = false, saluda = false, sono = false, repartio = false, corto1 = null, toma = null, dist = 0, sAntes = de0, sitios = null;
   const antes = ruta([[0, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire], [P.alza - 0.5, casa.p.toArray(), mira(casa.p, hacia(casa.p, casa.o)).toArray(), casa.fov, casa.aire], [P.arriba, alto.toArray(), mira(alto, arriba).toArray(), 36, 0.2], [P.cambia + 0.6, alto.toArray(), mira(alto, arriba).toArray(), 36, 0.2]], P.cambia + 0.6);
   let luego = null;
 
   const subeLuz = (q) => arranca(tope((q - P.corre) / (P.hoy - P.corre)), 0.2, 0.25);
+  /** Dónde se para cada quien y desde dónde se les ve: se busca de a poco, unos milésimos por cuadro, mientras se miran las estrellas. `todo`: lo que falte, ya. */
+  const yo0 = enLargo(s).p, vecinos = presentes(v.e).filter((/** @type {any} */ q) => !/^(tu|caminante|guia|camisita|chiquitin|peluche|peque)/.test(q.quien)).map((/** @type {any} */ q) => /** @type {[T.Vector3, number]} */ ([q.obj.getWorldPosition(new T.Vector3()), q.obj.matrixWorld.getMaxScaleOnAxis() * 100])).filter(([p]) => p.distanceTo(yo0) < 34);
+  const busca = acomoda(s, as, tapa, bandera >= 0 ? v.tela(bandera) : null, placa?.(), vecinos);
+  function piensa(todo = false) {
+    for (const de = performance.now(); !luego;) {
+      const q = busca.next();
+      if (q.done) { [sitios, toma] = [q.value.en, q.value.toma]; traza(); } else if (!todo && performance.now() - de > 3) break;
+    }
+  }
   /** La cámara, de las estrellas de aquel día a la portada de hoy. */
   function traza() {
-    const junto = v.her.junto ?? [], yo = enLargo(s).p, todos = [[yo, 7.6], ...junto.map(([p, m]) => [p, m]), ...['peluche', 'peque'].map((q) => [enLargo(max(0.2, s - DETRAS[q])).p, MIDE[q]])];
-    toma = tomaDeTodos(todos, fila[1], as, tapa, bandera >= 0 ? v.tela(bandera) : null, placa?.());
-    const { p, o, fov, medio } = toma, gira = (a, k) => { const q = p.clone().sub(medio).applyAxisAngle(new T.Vector3(0, 1, 0), a).multiplyScalar(k).add(medio), d = o.clone().applyAxisAngle(new T.Vector3(0, 1, 0), a); return [q, d]; };
-    const s1 = Math.sign(p.x - medio.x) || 1, [p0, d0] = gira(-0.11 * s1, 1.1), [p1, d1] = gira(0.1 * s1, 0.97), alza1 = d0.clone().setY(0).normalize().multiplyScalar(cos(0.66)).setY(sin(0.66)), k = (q, a, d, f = fov, aire = 0.2) => [q, a.toArray(), mira(a, d).toArray(), f, aire], l = [k(P.cambia, alto, arriba, 36)];
+    const yo = enLargo(s).p;
+    const { fov } = toma, [[p0, d0], [p1, d1]] = orbita(toma), alza1 = d0.clone().setY(0).normalize().multiplyScalar(cos(0.66)).setY(sin(0.66)), k = (q, a, d, f = fov, aire = 0.2) => [q, a.toArray(), mira(a, d).toArray(), f, aire], l = [k(P.cambia, alto, arriba, 36)];
     const frente = p0.clone().add(new T.Vector3(0, 5, 6));
-    if (enLetrero) {
-      // El letrero, de cerca y de frente, con la montaña detrás; y por encima de él, a donde va «Tú».
-      const [x, y, z] = sitio, a = new T.Vector3(x - 5, y + 6.5, z + 31), b = new T.Vector3(x - 3.4, y + 6.2, z + 28), en = new T.Vector3(x - 2.6, y + 6.4, z), alza2 = hacia(a, en).setY(0).normalize().multiplyScalar(cos(0.66)).setY(sin(0.66));
-      l.push(k(P.cruza, alto, alza2, 35), k(LEE.baja, a, hacia(a, en), 35), k(LEE.sigue, b, hacia(b, en), 35), k((LEE.sigue + P.ve) / 2 + 0.2, b.clone().lerp(p0, 0.5).setY(max(b.y + 9, mezcla(b.y, p0.y, 0.5) + 5)), hacia(b, medio), fov));
-    } else l.push(k(P.cambia + 0.9, alto, arriba, 36), k(P.cruza + 0.35, alto.clone().lerp(frente, 0.55), alza1, 36)); // quieta un momento, y de las estrellas se baja hacia ellos
+    l.push(k(P.cambia + 0.9, alto, arriba, 36), k(P.cruza + 0.35, alto.clone().lerp(frente, 0.55), alza1, 36)); // quieta un momento, y de las estrellas se baja hacia ellos
     l.push(k(P.ve, p0, d0), k(P.corre - 0.1, p1, d1));
     // Con la luz: siempre en la recta que va de ella a la portada, que desde ahí todo el camino se ve.
     const cerca = tope(p1.distanceTo(yo) / casa.p.distanceTo(yo), 0.2, 0.6);
@@ -127,8 +83,8 @@ function uno(v, { alts, secas, semanas, bandera = -1, enLetrero = null, aAquel, 
     l.push(k(P.hoy + 0.25, a, hacia(a, fin.clone().add(new T.Vector3(-2, 7, 0))), 32), k(P.arriba2 + 0.2, casa.p.clone().add(new T.Vector3(0, 2, -4)), arriba, 36), k(P.cambia2 + 0.35, casa.p, arriba, 36), k(P.casa, casa.p, hacia(casa.p, casa.o), casa.fov, casa.aire), k(P.fin, casa.p, hacia(casa.p, casa.o), casa.fov, casa.aire));
     luego = ruta(l, P.fin, 0.45);
   }
-  const aquel = () => { fue = true; v.dia(aAquel(), s, false, Boolean(enLetrero)); v.semanas(semanas, s); if (bandera >= 0) v.bandera(bandera, 0); if (enLetrero) v.letrero.recuerda(enLetrero); traza(); };
-  const hoy = () => { volvio = true; if (saluda) v.saluda(false); if (enLetrero) v.letrero.recuerda(null); v.dia(aHoy(), null, true); v.semanas(null); v.tu(hoyS, 0, hoyS); luz.pon(0, 0, 0); };
+  const aquel = () => { fue = true; v.dia(aAquel(), s, false); v.apie(true); v.semanas(semanas, s); if (bandera >= 0) v.bandera(bandera, 0); };
+  const hoy = () => { volvio = true; if (saluda) v.saluda(false); v.apie(false); v.dia(aHoy(), null, true); v.semanas(null); v.tu(hoyS, 0, hoyS); luz.pon(0, 0, 0); };
   const suelta = () => { if (saluda) v.saluda(false); saluda = false; }, limpia = () => { suelta(); luz.destruye(); };
   /** Cuánto han girado las estrellas: siempre hacia el mismo lado y sin brincos. Lo que sobra se les quita de día, que no se ven. */
   const gira = () => (t < P.para ? 0.9 * paso(P.alza, P.cambia + 1.2, t) + g0 : 0.9 * paso(P.hoy - 1, P.cambia2 + 1.2, t) - 0.9);
@@ -136,16 +92,39 @@ function uno(v, { alts, secas, semanas, bandera = -1, enLetrero = null, aAquel, 
   if (delCielo) g0 = mano.giro - gira();
   /** Hacia dónde queda la cámara: la miran también cuando se aleja con la luz. */
   const haciaCamara = (p) => { const c = luego ? luego(t).p : toma?.p; return c ? atan2(c.x - p.x, c.z - p.z) : 0; };
-  /** A qué metro va «Tú» y cuánto camina. */
-  const anda = () => { const u = tope((t - P.anda) / (P.para - P.anda)); return [mezcla(de0, s, arranca(u, 0.16, 0.22)), paso(0, 0.16, u) * (1 - paso(0.84, 1, u))]; };
-  /** El cachorrito y el más chico, detrás de él. */
-  function acompanan() {
-    const [q, a] = anda();
-    return Object.fromEntries(Object.entries(DETRAS).map(([n, d], i) => {
-      const m = max(0.2, q - d), { p } = enLargo(m), L = MIDE[n], de1 = cuesta(m), frente = haciaCamara(p), k = m > 0.21 ? a : 0, brinca = fiesta() ? ((t * 1.7 + i * 0.4) % 1) : 0;
-      return [n, { p: [p.x, p.y + 0.22, p.z, de1 + corto(frente - de1) * (1 - k)], L, H: { anda: k, zanco: dist / (0.577 * L), manos: [null, null], cielo: 0.1, cola: 1 - 0.4 * k, mece: 0.2 * sin(t * 1.3 + i), ...(brinca && brinca < 0.6 && floor(t * 1.7 + i * 0.4) % 3 ? { brinca: brinca / 0.6 } : {}) } }];
+  /** Por dónde va de su camino uno que viene, y cuánto camina: de 0 a 1. */
+  const vieneEn = () => { const u = tope((t - P.anda) / (P.para - P.anda)); return [arranca(u, 0.16, 0.22), paso(0, 0.16, u) * (1 - paso(0.84, 1, u))]; };
+  /** Hacia dónde mira cada uno: `ry`, el cuerpo; `gira` y `cielo`, la cara; `pasos`, lo que se ha volteado en su sitio, que se hace dando pasitos. @type {Record<string, { ry: number, gira: number, cielo: number, pasos: number, va: number }>} */
+  const vista = {};
+  /** Los ojos de cada uno van a lo que pasa: a «Tú», que viene; a la cámara, mientras celebran; y a la luz, cuando sale. Voltea primero la cara y, si no alcanza, el cuerpo. */
+  function atiende(q, /** @type {T.Vector3} */ p, alto1, dt, deFrente) {
+    const luzEn = t > P.corre - 0.15, viene = t < P.para - 0.5, o = luzEn ? enLargo(metro(subeLuz(t))).p : viene && deFrente === undefined ? enLargo(mezcla(de0, s, vieneEn()[0])).p : null;
+    const base = deFrente ?? haciaCamara(p), de = luzEn ? 1.7 : 1.05, a = o ? tope(corto(atan2(o.x - p.x, o.z - p.z) - base), -de, de) : 0, lejos = o ? hypot(o.x - p.x, o.z - p.z) : 9, sube1 = o ? atan2(o.y + (luzEn ? 0.7 + sobre(metro(subeLuz(t))) : 3) - p.y - alto1 * 0.8, lejos) : 0;
+    // De espaldas del todo no se pone nadie: se le ve de lado y la cara va con lo que mira.
+    const cuerpo = base + a * (luzEn ? 0.55 : 0.45), w = vista[q] ??= { ry: cuerpo, gira: 0, cielo: 0.1, pasos: 0, va: 0 }, antes = w.ry, k = 1 - exp(-dt * 3.2), n = 1 - exp(-dt * 5);
+    w.ry += corto(cuerpo - w.ry) * k;
+    w.gira += (tope(o ? corto(base + a - w.ry) : 0, -1, 1) - w.gira) * n;
+    w.cielo += ((o ? tope(sube1 * 1.1, 0.02, 0.6) : 0.1) - w.cielo) * n;
+    const giro = abs(w.ry - antes);
+    w.pasos += giro * 0.55;
+    w.va = dt > 0 ? w.va + (0.42 * tope(giro / dt / 1.1) - w.va) * n : w.va;
+    return w;
+  }
+  /** Los cinco: los hermanos esperan; el cachorrito y el más chico vienen detrás de «Tú» y, al llegar, se ponen en su sitio. */
+  function losCinco(dt) {
+    const [u, a] = vieneEn();
+    return Object.fromEntries(Object.entries(sitios).map(([q, { m, l }], i) => {
+      const alto1 = MIDE[q], conEl = m < s && (q === 'peluche' || q === 'peque' || abs(l) < 2), m0 = max(0.4, m - ANDA), va = conEl ? mezcla(m0, m, u) : m, p = conEl ? punto(va, l * paso(0.55, 0.95, u)) : punto(m, l), anda = conEl && m - m0 > 2 ? a : 0, w = atiende(q, p, alto1, dt, conEl ? haciaCamara(p) : undefined);
+      const ry = w.ry + corto(cuesta(va) - w.ry) * anda, brinca = q === 'peluche' || q === 'peque' ? fiesta() && ((t * 1.7 + i * 0.4) % 1) : 0, c = t + i * 2.3, hola = !conEl && t > P.ve - 0.6 && t < P.para + 0.4 && q !== 'chiquitin' ? 1 : 0;
+      const H = { anda: max(anda, w.va * (1 - anda)), zanco: ((conEl ? (m - m0) * u : 0) + w.pasos) / (0.577 * alto1), manos: [null, null], gira: w.gira * (1 - anda), cielo: w.cielo, cola: 1 - 0.4 * anda, mece: 0.22 * sin(c * 1.1) * (1 - anda), ladea: 0.05 * sin(c * 0.6), saluda: hola * paso(P.ve - 0.6, P.ve, t) * (1 - paso(P.para - 0.2, P.para + 0.4, t)), brazo: l < 0 ? -1 : 1 };
+      if (brinca && brinca < 0.6 && floor(t * 1.7 + i * 0.4) % 3) H.brinca = brinca / 0.6;
+      return [q, { p: [p.x, p.y, p.z, ry], L: alto1, H }];
     }));
   }
+  let cinco;
+  /** A qué altura va la luz en el metro `m`: se desprende de «Tú» y pasa por encima de quien esté en el camino. */
+  const campana = (x) => (abs(x) < 1 ? cos((x * PI) / 2) ** 2 : 0);
+  const sobre = (m) => Object.entries(sitios ?? {}).reduce((h, [q, e]) => (abs(e.l) < 2 ? max(h, (MIDE[q] + 0.8) * campana((m - e.m) / (2.6 + 0.5 * MIDE[q]))) : h), 8.6 * campana(max(0, m - s - 2) / 6) * paso(s - 5, s, m));
   const fiesta = () => fue && !volvio && t > P.para && t < P.calma;
   /** La hora de la luz. */
   function alumbra() {
@@ -162,9 +141,9 @@ function uno(v, { alts, secas, semanas, bandera = -1, enLetrero = null, aAquel, 
     return true;
   }
   const yo = {
-    get pose() { if (corto1) return corto1.pose; return fue && luego ? luego(t) : antes(t); }, lleva: true, get t() { return t; }, get enAquel() { return fue && !volvio; }, get toma() { return toma; }, P,
+    get pose() { if (corto1) return corto1.pose; return luego && t > P.cambia ? luego(t) : antes(t); }, lleva: true, get t() { return t; }, get enAquel() { return fue && !volvio; }, get toma() { return toma; }, P,
     // Lo que mira montar.js en cada cuadro.
-    get fiesta() { return fiesta(); }, get espera() { return fue && !volvio ? s + APARTE : undefined; }, get conTu() { return fue && !volvio ? acompanan() : undefined; }, get seca() { return fue && !volvio ? de(secas, t < P.corre ? 0 : subeLuz(t)) : undefined; },
+    get fiesta() { return fiesta(); }, get conTu() { return fue && !volvio ? cinco : undefined; }, get seca() { return fue && !volvio ? de(secas, t < P.corre ? 0 : subeLuz(t)) : undefined; },
     get giro() { return corto1?.ya ? corto1.giro * (1 - paso(0, ALZA, corto1.t)) : gira(); },
     get via() { return corto1 ? (corto1.otro ? max(corto1.via, paso(0.3, ALZA, corto1.t)) : corto1.via * (1 - paso(0, ALZA, corto1.t))) : fue ? (volvio ? 1 - paso(P.cambia2, P.cambia2 + 1.2, t) : max(1 - paso(P.cambia, P.cambia + 1.2, t), paso(P.hoy - 0.6, P.arriba2, t))) : paso(P.alza + 0.6, P.arriba - 0.4, t); },
     /** Algo más importante: la mirada sube a las estrellas y, cuando baja, ya es hoy. Si no se ha salido de hoy, no hace falta. */
@@ -191,6 +170,7 @@ function uno(v, { alts, secas, semanas, bandera = -1, enLetrero = null, aAquel, 
         return false;
       }
       t += dt;
+      if (!luego && (tapa.miraCamino || t > P.cambia + 0.4)) piensa(t > P.cambia + 0.8);
       v.sol(((alumbra() % 24) + 24) % 24);
       if (!fue) {
         const u = 1 - arranca(tope((t - P.atras) / (P.arriba - P.atras)), 0.2, 0.3), va = metro(u);
@@ -198,10 +178,13 @@ function uno(v, { alts, secas, semanas, bandera = -1, enLetrero = null, aAquel, 
         if (t >= P.cambia) aquel(); else return true;
       }
       if (!volvio) {
-        const [q, a] = anda(), n = subeLuz(t), va = t < P.corre ? min(q, paso(P.anda - 1.6, P.para - 0.6, t) * s) : metro(n);
+        const [u, a] = vieneEn(), q = mezcla(de0, s, u), n = subeLuz(t), va = t < P.corre ? min(q, paso(P.anda - 2.6, P.anda - 0.1, t) * s) : metro(n); // el camino se enciende de prisa hasta «Tú», y después con sus pasos
         dist += abs(q - sAntes); sAntes = q;
-        v.tu(q, a, va, haciaCamara(enLargo(q).p));
-        luz.pon(max(0, va - (t < P.corre ? 0.6 : 0)), t < P.corre ? paso(P.anda - 1.6, P.anda - 1, t) * (1 - paso(P.para - 0.4, P.para + 0.4, t)) : paso(P.corre - 0.3, P.corre + 0.4, t), t, 1);
+        cinco = sitios ? losCinco(dt) : undefined;
+        const w = atiende('tu', enLargo(q).p, 7.6, dt, haciaCamara(enLargo(q).p));
+        v.tu(q, a, va, w.ry, { gira: w.gira * (1 - a), cielo: w.cielo });
+        if (cinco) cinco.tu = { p: [...enLargo(q).p.toArray(), w.ry], L: 7.6 };
+        luz.pon(va, t < P.corre ? paso(P.anda - 2.6, P.anda - 2, t) * (1 - paso(P.anda - 0.6, P.anda - 0.1, t)) : paso(P.corre, P.corre + 0.5, t), t, 1, t < P.corre ? undefined : sobre);
         if (bandera >= 0) v.bandera(bandera, paso(P.para, P.para + 1.7, t));
         if (t > P.para && !sono) { sono = true; const p = enLargo(s).p; v.salta(p.clone().setY(p.y + 0.4), bandera >= 0 ? 1.9 : 1.3); }
         const si = t > P.para + 0.7 && t < P.corre + 1.4;

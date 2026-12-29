@@ -28,16 +28,16 @@ export function brasa(/** @type {any} */ v) {
   m.layers.set(1);
   const mide = deLejos(m);
   return Object.assign(m, {
-    /** La punta va por el metro `s`; `v`, cuánto brilla. */
-    pon(/** @type {number} */ s, /** @type {number} */ v, /** @type {number} */ t) {
+    /** La punta va por el metro `s`; `v`, cuánto brilla; `sobre`, a qué altura va en cada metro: por encima de quien esté en el camino. */
+    pon(/** @type {number} */ s, /** @type {number} */ v, /** @type {number} */ t, _queda = 0, sobre = (/** @type {number} */ _m) => 0) {
       m.visible = v > 0.002;
       if (!m.visible) return;
       const p = enLargo(max(0, s)).p, g = mide(p);
-      pos.setXYZ(0, p.x, p.y + 0.75, p.z);
+      pos.setXYZ(0, p.x, p.y + 0.75 + sobre(s), p.z);
       k.setXY(0, (3.6 + 0.4 * sin(t * 9)) * g, v);
       for (let i = 1; i < N; i++) {
-        const [a, b, c, e] = az4[i], u = (t / (0.9 + 1.5 * a) + b) % 1, q = enLargo(max(0, s - ((b * 13 * b + 0.4) + 3 * u) * g)).p, w = c * 6.283;
-        pos.setXYZ(i, q.x + cos(w + t * 0.5) * (0.3 + 1.1 * u) * g, q.y + 0.5 + (0.5 + 2.8 * e) * u * g, q.z + sin(w + t * 0.4) * 0.8);
+        const [a, b, c, e] = az4[i], u = (t / (0.9 + 1.5 * a) + b) % 1, m1 = max(0, s - ((b * 13 * b + 0.4) + 3 * u) * g), q = enLargo(m1).p, w = c * 6.283;
+        pos.setXYZ(i, q.x + cos(w + t * 0.5) * (0.3 + 1.1 * u) * g, q.y + 0.5 + (0.5 + 2.8 * e) * u * g + sobre(m1) * (1 - 0.6 * u), q.z + sin(w + t * 0.4) * 0.8);
         k.setXY(i, (0.22 + 0.34 * a) * g, v * sin(PI * u) ** 1.2 * (0.5 + 0.5 * sin(t * 5 + w * 3) ** 2));
       }
       pos.needsUpdate = k.needsUpdate = true;

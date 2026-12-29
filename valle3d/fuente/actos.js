@@ -61,7 +61,7 @@ anota('funcion', (v) => {
 anota('caminante', (v) => ({ de: 'caminante', son: v.osos.todos.filter((/** @type {any} */ s) => s.quien === 'tu') }));
 
 /** Todos los osos que se ven ahora en este valle. */
-function presentes(/** @type {any} */ e) {
+export function presentes(/** @type {any} */ e) {
   const l = [];
   for (let i = HECHOS.length - 1; i >= 0; i--) {
     const s = HECHOS[i].deref();

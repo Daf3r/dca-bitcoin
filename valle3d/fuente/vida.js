@@ -84,7 +84,7 @@ export function vida() {
   const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t, q) => {
     // En algún mundo, parado en un campamento hace algo suyo; `va`, lo que le queda de eso al echar a andar.
     const de = quieto(t), c = enCampamento(U.uTu.value, t, q, sube.anda, de);
-    return Object.assign(llegada(t, sube, sube.anda > 0.01 ? { ...sube, ...c?.va } : { ...de, ...c }, c), { acompanado, arrima, cubre });
+    return Object.assign(llegada(t, sube, sube.anda > 0.01 ? { ...sube, ...c?.va } : { ...de, ...c }, c), { acompanado, arrima, cubre, ...sube.cara });
   });
   // El pueblo.
   const A = 3.55, N = talla('2026-12-24');
@@ -171,7 +171,7 @@ export function vida() {
     g.sale = s.obj.rotation.y = sale;
     s.alla = true;
   }
-  let abrigo = null, capote = null, mojado = false, cubre = 0, acompanado = false, arrima = false, lleva = '', puesto = 'tren', deHoy = '2026-12-24';
+  let abrigo = null, aPie = false, capote = null, mojado = false, cubre = 0, acompanado = false, arrima = false, lleva = '', puesto = 'tren', deHoy = '2026-12-24';
   return {
     festeja(si) { doce = si; },
     /** La ropa de Navidad: gorro para dos y bufanda para casi todos. */
@@ -206,16 +206,19 @@ export function vida() {
     /** Un invitado: solo está en su momento (momentos.js). El que ya vino es el mismo. */
     suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, LLEVA[quien] ? { ...op, alto: talla(deHoy) * LLEVA[quien] } : op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
-    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo; `frente`, hacia dónde se queda mirando. */
-    ponTu({ p, s }, anda = 0, baja = false, frente = 0.26) {
+    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo; `frente`, hacia dónde se queda mirando; `cara`, a dónde voltea la cabeza: { gira, cielo }. */
+    ponTu({ p, s }, anda = 0, baja = false, frente = 0.26, cara = null) {
       yo.obj.position.set(p.x, p.y + 0.22 + PISA(s) + ALZA(s), p.z);
       yo.obj.rotation.y = yo.ve = mira(rumbo(s) + (baja ? Math.PI : 0), anda, frente); // `ve`: hacia dónde va a quedar; `voltea` lo alcanza poco a poco, y sin esto se quedaba a medias al llegar
       sube.anda = anda;
       sube.baja = baja;
       sube.zanco = (baja ? -s : s) / 4.2;
+      sube.cara = cara;
     },
     /** El traje de la última parada. */
-    vistelo(traje) { if (traje) lleva = traje; const q = mojado ? ':' : lleva; if (q && q !== puesto) yo.cambia(`tu-${puesto = q}`); },
+    vistelo(traje) { if (traje) lleva = traje; const q = mojado ? ':' : lleva; if (q && q !== puesto) yo.cambia(`${aPie ? 'caminante' : 'tu'}-${puesto = q}`); },
+    /** (809) Sin su disco, para que se le vean los pasos; o con él. */
+    apie(si) { if (si === aPie) return; aPie = si; puesto = ''; this.vistelo(); },
     /** El centro de la cabeza, para tocarlo o rotularlo. */
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto, ojo) {

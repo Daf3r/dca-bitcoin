@@ -7,21 +7,17 @@ import { caminoDesde, saldoAtras } from './tele-atras.js';
 import { farolesDe } from './tele-recuerdos.js';
 import { tele } from './tresd.js';
 
-const raiz = document.documentElement;
-
 /** La hora del valle aquel día: la de la mañana en que los hermanos salen al camino a saludar a «Tú». A qué hora se compró no se sabe, y no se inventa. */
 const MANANA = 7.6;
 /** Ese día no llueve y ellos están en el camino, pasara lo que pasara en la plaza. */
 const CALMA = { lluvia: 0, gris: 0, viento: 0.08, charcos: 0, arco: 0, doble: 0, mar: 0, frente: 0 }, SALUDAN = [['descansan', 0, 7.1], ['saludan', 7.5, 8], ['descansan', 8.4, 24]];
-const diaYMes = new Intl.DateTimeFormat('es-SV', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 /**
- * Lleva el valle al recuerdo `i` de `lista` y vuelve. Devuelve la escena, con `corta(ya)` por si llega algo más importante y `pasa(n)` para ir al de antes o al de después, o null si no pudo. `como`: 'saldo', la cifra vuelve
- * atrás con él; 'letrero', lo dice el letrero del prado y la cifra no se mueve. `seguidos`: de uno se va al que sigue, hasta hoy.
- * @param {any} valle @param {import('./tele-recuerdos.js').Recuerdo[]} lista @param {number} i @param {{ libro: boolean, como?: string, seguidos?: boolean, alFin: () => void }} op
+ * Lleva el valle al recuerdo `i` de `lista` y vuelve. Devuelve la escena, con `corta(ya)` por si llega algo más importante y `pasa(n)` para ir al de antes o al de después, o null si no pudo. La cifra del saldo
+ * vuelve atrás con él. `seguidos`: de uno se va al que sigue, hasta hoy.
+ * @param {any} valle @param {import('./tele-recuerdos.js').Recuerdo[]} lista @param {number} i @param {{ libro: boolean, seguidos?: boolean, alFin: () => void }} op
  */
-export async function alRecuerdo(valle, lista, i, { libro, como = 'saldo', seguidos = false, alFin }) {
-  const letrero = como === 'letrero' && Boolean(valle.tele.letrero?.sitio), nombre = (/** @type {import('./tele-recuerdos.js').Recuerdo} */ r) => (libro ? r.titulo : r.tuyo);
+export async function alRecuerdo(valle, lista, i, { libro, seguidos = false, alFin }) {
   /** @type {ReturnType<typeof saldoAtras> | null} */
   let cifra = null;
   /** A cuál se pidió ir, mientras la mirada sube. @type {number | null} */
@@ -29,14 +25,13 @@ export async function alRecuerdo(valle, lista, i, { libro, como = 'saldo', segui
   const hoy = () => { tele.pasado = null; cifra?.pon('fin', 1); };
   /** Todo lo de un recuerdo. @param {number} n */
   function el(n) {
-    const r = lista[n], sigue = seguidos ? lista[n + 1] : undefined, camino = caminoDesde(r.fecha, r.alt, sigue?.fecha), dice = `${r.cuando} · ${nombre(r)}`;
+    const r = lista[n], sigue = seguidos ? lista[n + 1] : undefined, camino = caminoDesde(r.fecha, r.alt, sigue?.fecha), dice = `${r.cuando} · ${libro ? r.titulo : r.tuyo}`;
     i = n;
     quiere = null;
-    if (!letrero) { if (cifra) cifra.cambia(camino, dice); else cifra = saldoAtras(camino, dice); }
+    if (cifra) cifra.cambia(camino, dice); else cifra = saldoAtras(camino, dice);
     return {
       alts: camino.alts, secas: camino.secas, bandera: r.campo < 2 ? r.campo : -1, semanas: farolesDe(R.items, r.fecha), luegoSemanas: sigue ? farolesDe(R.items, sigue.fecha) : null, cuenta: (/** @type {string} */ que, /** @type {number} */ u) => cifra?.pon(que, u),
       otro: sigue ? () => el(n + 1) : null, placa,
-      enLetrero: letrero ? [diaYMes.format(new Date(`${r.fecha}T12:00:00Z`)), r.fecha.slice(0, 4), nombre(r)] : null,
       aAquel() {
         const de = performance.now(), segundos = () => MANANA * 3600 + (performance.now() - de) / 1000;
         const dia = () => { const d = otroDia(r.fecha, segundos() / 3600); return { ...d, meta: '', tiempo: CALMA, hermanos: d.hermanos && { ...d.hermanos, ratos: SALUDAN } }; };
@@ -49,7 +44,6 @@ export async function alRecuerdo(valle, lista, i, { libro, como = 'saldo', segui
   }
   const escena = await valle.tele.enVivo('recuerdo', el(i));
   if (!escena) return null;
-  if (letrero) raiz.toggleAttribute('data-tv-pasea', true);
   return {
     corta: (/** @type {() => void} */ ya, deUna = false) => escena.corta(() => { hoy(); ya(); alDia(); }, deUna),
     /** Al de antes o al de después. Antes del primero no hay nada; después del último está hoy, y entonces devuelve false. */

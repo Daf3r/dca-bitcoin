@@ -1259,16 +1259,18 @@ export async function montar(lienzo, op) {
     toca() { yo.toque = reloj; },
     sol: (/** @type {number | null} */ h) => pasaElDia(h),
     /** Pone otro día de una vez, con «Tú» en el metro `s`; sin él, donde va hoy. */
-    dia(d, s, hoy, conLetrero = false) { tv.letrero?.guarda(!hoy && !conLetrero); otroDia(d, s === null ? enCamino(altitud, campos) : enLargo(s), hoy); espejo = 0; aplaza = false; },
+    dia(d, s, hoy) { tv.letrero?.guarda(!hoy); otroDia(d, s === null ? enCamino(altitud, campos) : enLargo(s), hoy); espejo = 0; aplaza = false; },
     /** El letrero del prado se guarda antes de que corra el sol: lleva la hora de ahora. */
     guarda: () => tv.letrero?.guarda(true),
     /** Los faroles de aquel día; sin lista, los de hoy. */
     semanas(l, s) { if (l) linternas.reparte(l, s); else reparte(); },
-    /** «Tú» en el metro `s`, andando o no, con el camino encendido hasta `luz`. */
-    tu(s, anda, luz, frente) { tu = enLargo(s); osos.ponTu(tu, anda, false, frente ?? tv.frente); U.uTu.value = luz; linternas.hasta(luz, reloj); avisos?.hasta(luz); luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7); },
+    /** «Tú» en el metro `s`, andando o no, con el camino encendido hasta `luz`; `cara`, a dónde voltea. */
+    tu(s, anda, luz, frente, cara) { tu = enLargo(s); osos.ponTu(tu, anda, false, frente ?? tv.frente, cara); U.uTu.value = luz; linternas.hasta(luz, reloj); avisos?.hasta(luz); luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7); },
+    /** Sin su disco: da pasos de verdad. */
+    apie: (si) => osos.apie(si),
     bandera: (i, k) => ponBandera(i, k),
-    /** (809) En qué metro está cada bandera, y el letrero del prado. */
-    paradas: PARADAS.slice(1, 3).map((s) => s - 1), tela: (i) => ref.banderas.userData.puntas?.[i], get letrero() { return tv.letrero; },
+    /** (809) En qué metro está cada bandera, y su tela. */
+    paradas: PARADAS.slice(1, 3).map((s) => s - 1), tela: (i) => ref.banderas.userData.puntas?.[i],
     salta: (p, talla) => chi.salta(p, talla),
     saluda(si) { if (si) yo.hola = [reloj, Infinity]; else if (yo.hola) yo.hola[1] = reloj; },
     /** Se acabó, o la que sigue ya no lleva la cámara. `deCasa`: la pantalla está tapada, así que la cámara puede volver a la portada sin que se vea. */
@@ -1782,7 +1784,7 @@ export async function montar(lienzo, op) {
     pes.mueve(reloj, dt);
     juguetes?.mueve(dt, reposo.matches && !FOTO);
     osos.acompana(her.activo ? Object.values(her.sitios) : []);
-    her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: escena?.espera ?? tu.s, sube: escena?.espera ?? sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta || escena?.fiesta), conTu: escena?.conTu, sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), estrellas: cieloAbierto.abajo, llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
+    her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta || escena?.fiesta), conTu: escena?.conTu, sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), estrellas: cieloAbierto.abajo, llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     if (mirador) {
       const cerca = cual === 'mirador' || (saleDe === 'mirador' && tP < 1);
       const alta = mirador.mueve(reloj, laHora(), as, reposo.matches && !FOTO, cerca, Boolean(dia.hermanos));
@@ -2327,7 +2329,6 @@ export async function montar(lienzo, op) {
       mirador?.destruye();
       alla.destruye();
       ori.destruye();
-      viva1?.destruye();
       viva = false;
       destruido = true;
       juntas?.cierra();

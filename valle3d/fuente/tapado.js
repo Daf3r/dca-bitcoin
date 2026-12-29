@@ -1,7 +1,7 @@
 // (807) Qué hay en el aire del valle, para que la cámara no mire a través de un árbol ni atraviese un techo. La tarjeta dibuja una vez el valle desde arriba y guarda, en cada cuadrito de unos
 // treinta centímetros, dónde empieza y dónde acaba lo que hay encima del suelo. Se mira lo que hay hoy: la carpa, el nacimiento o lo que se añada mañana entra sin apuntarlo en ningún lado.
 import * as T from 'three';
-import { altura } from './terreno.js';
+import { altura, enLargo, largos } from './terreno.js';
 
 const { hypot, max, min, sin, PI, tan } = Math;
 /** Lo que abarca: de aquí a allá, en metros, y en cuántos cuadritos. */
@@ -9,19 +9,43 @@ const X0 = -96, X1 = 84, Z0 = -34, Z1 = 146, N = 576, PASO = (X1 - X0) / N;
 /** Lo más bajo que esto no estorba: una banca, unas flores, la tarima. */
 const BAJO = 1.15;
 /** Cada cuánto se vuelve a mirar, en segundos, si no ha cambiado nada en la plaza. */
-const CADA = 900;
+const CADA = 900, PARTES = 4;
 
-/** Uno por valle: lo usan el paseo (actos.js) y los recuerdos (plantado.js). @type {WeakMap<any, any>} */
+/** Uno por valle: lo usan el paseo (actos.js) y los recuerdos (recuerdo-sitios.js). @type {WeakMap<any, any>} */
 const HAY = new WeakMap();
 /** @param {any} v lo que presta el valle (montar.js: `prestado`) */
 export const sondea = (v) => HAY.get(v) ?? HAY.set(v, delAire(v)).get(v);
 function delAire(/** @type {any} */ v) {
   /** Lo de abajo y lo de arriba de cada cuadrito. @type {Float32Array | null} */
   let sitio = null;
-  let cuando = -1e9, de = '', pide = false;
+  let cuando = -1e9, de = '', pide = false, van = 0, pinta = false;
+  /** El suelo, en una cuadrícula de un metro: no cambia, y saber su alto cuesta mucho menos que calcularlo. */
+  const M = 192, suelo = new Float32Array(M * M);
+  let medido = false;
+  const medido1 = () => { if (!medido) for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) suelo[j * M + i] = altura(X0 + ((i + 0.5) / M) * (X1 - X0), Z0 + ((j + 0.5) / M) * (Z1 - Z0)); medido = true; return suelo; };
+  /** (809) Lo mismo, contando el camino como suelo aunque vaya por un muro o un puente: así un arco por el que se pasa por debajo no parece un macizo. Con esto se mira a quien va por él. @type {{ suelo: Float32Array, sitio: Float32Array | null } | null} */
+  let camino = null;
+  function conCamino() {
+    const l = new Float32Array(suelo), cerca = new Float32Array(M * M).fill(9), L = /** @type {number} */ (largos.at(-1)), R = 1.7, w = (X1 - X0) / M;
+    for (let s = 0; s <= L; s += 0.4) {
+      const { p } = enLargo(s), i0 = Math.floor((p.x - R - X0) / w), j0 = Math.floor((p.z - R - Z0) / w);
+      for (let j = j0; j <= j0 + 4; j++) for (let i = i0; i <= i0 + 4; i++) {
+        const n = j * M + i, d = hypot(X0 + (i + 0.5) * w - p.x, Z0 + (j + 0.5) * w - p.z);
+        if (i < 0 || j < 0 || i >= M || j >= M || d > R) continue;
+        // De dos tramos que se cruzan, el de arriba.
+        if (p.y > l[n] + 2 || (d < cerca[n] && p.y > l[n] - 2)) { l[n] = max(p.y, suelo[n]); cerca[n] = d; }
+      }
+    }
+    return l;
+  }
+  /** El alto del suelo, más o menos. */
+  function llano(/** @type {number} */ x, /** @type {number} */ z, suelo = /** @type {any} */ (camino).suelo) {
+    const a = max(0, min(M - 1.001, ((x - X0) / (X1 - X0)) * M - 0.5)), b = max(0, min(M - 1.001, ((z - Z0) / (Z1 - Z0)) * M - 0.5)), i = a | 0, j = b | 0, u = a - i, w = b - j, n = j * M + i;
+    return (suelo[n] * (1 - u) + suelo[n + 1] * u) * (1 - w) + (suelo[n + M] * (1 - u) + suelo[n + M + 1] * u) * w;
+  }
 
-  /** Una pasada desde arriba. Con MIN, de una vez queda lo más bajo y lo más alto. */
-  async function dibuja() {
+  /** Una pasada desde arriba, repartida en cuatro cuadros para que ninguno cargue con todo. Con MIN, de una vez queda lo más bajo y lo más alto. */
+  async function dibuja(suelo = medido1()) {
     const { r, e } = v, cam = new T.OrthographicCamera(X0, X1, -Z0, -Z1, 1, 260), op = { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false, generateMipmaps: false };
     cam.position.set(0, 200, 0);
     cam.up.set(0, 0, -1);
@@ -29,8 +53,6 @@ function delAire(/** @type {any} */ v) {
     cam.layers.enableAll();
     cam.updateMatrixWorld();
     // El suelo va en una textura chica: lo que apenas se levanta de él no cuenta.
-    const M = 192, suelo = new Float32Array(M * M);
-    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) suelo[j * M + i] = altura(X0 + ((i + 0.5) / M) * (X1 - X0), Z0 + ((j + 0.5) / M) * (Z1 - Z0));
     const uSuelo = new T.DataTexture(suelo, M, M, T.RedFormat, T.FloatType), blanco = new T.WebGLRenderTarget(N, N, op);
     uSuelo.needsUpdate = true;
     const mat = new T.ShaderMaterial({
@@ -39,40 +61,53 @@ function delAire(/** @type {any} */ v) {
       fragmentShader: `varying vec3 vP; uniform sampler2D uSuelo; void main(){ vec2 q = (vP.xz - vec2(${X0}., ${Z0}.))/vec2(${X1 - X0}., ${Z1 - Z0}.);
         ivec2 s = ivec2(clamp(q, 0., .999)*${M}.); if (vP.y < texelFetch(uSuelo, s, 0).r + ${BAJO}) discard; gl_FragColor = vec4(vP.y, -vP.y, 0., 1.); }`,
     });
+    van++;
+    try {
+      for (let k = 0; k < PARTES; k++) {
+        if (k) await new Promise((f) => { requestAnimationFrame(f); });
+        parte(k, r, e, cam, mat, blanco);
+      }
+    } catch (x) { van--; throw x; }
+    const crudo = new Uint16Array(N * N * 4);
+    try { await r.readRenderTargetPixelsAsync(blanco, 0, 0, N, N, crudo); } finally { van--; blanco.dispose(); mat.dispose(); uSuelo.dispose(); }
+    const F = T.DataUtils.fromHalfFloat, l = new Float32Array(N * N * 2);
+    // La primera fila que se lee es la de abajo: la de más Z.
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = ((N - 1 - j) * N + i) * 4, b = (j * N + i) * 2, y = F(crudo[a]); l[b] = y; l[b + 1] = -F(crudo[a + 1]); if (!(y < 300) || !y) l[b] = l[b + 1] = NaN; }
+    return l;
+  }
+  /** Una de las partes de la pasada: los objetos a los que les toca. */
+  function parte(/** @type {number} */ k, /** @type {any} */ r, /** @type {any} */ e, /** @type {any} */ cam, /** @type {any} */ mat, /** @type {any} */ blanco) {
     // Solo lo que tapa: ni osos, ni agua, ni luces, ni lo que se ve a través.
     /** @type {any[]} */
     const fuera = [];
     e.traverseVisible((/** @type {any} */ o) => {
       if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
       const m = [o.material].flat()[0];
-      if (!o.isMesh || o.isSkinnedMesh || m.transparent || m.isShaderMaterial || !o.geometry.attributes.position || o.userData.suelo || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || m.side === T.BackSide) fuera.push(o);
+      if (o.id % PARTES !== k || !o.isMesh || o.isSkinnedMesh || m.transparent || m.isShaderMaterial || !o.geometry.attributes.position || o.userData.suelo || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || m.side === T.BackSide) fuera.push(o);
     });
-    const antes = { t: r.getRenderTarget(), c: r.getClearColor(new T.Color()), a: r.getClearAlpha(), auto: r.shadowMap.needsUpdate, fondo: e.background, niebla: e.fog, info: { ...r.info.render } };
+    const antes = { t: r.getRenderTarget(), c: r.getClearColor(new T.Color()), a: r.getClearAlpha(), limpia: r.autoClear, auto: r.shadowMap.needsUpdate, fondo: e.background, niebla: e.fog, info: { ...r.info.render } };
     for (const o of fuera) o.visible = false;
     e.overrideMaterial = mat;
     e.background = e.fog = null;
-    r.shadowMap.needsUpdate = false;
+    r.shadowMap.needsUpdate = r.autoClear = false;
+    pinta = true;
     try {
       r.setRenderTarget(blanco);
       r.setClearColor(new T.Color(500, 500, 500), 1);
-      r.clear();
+      if (!k) r.clear();
       r.render(e, cam);
     } finally {
+      pinta = false;
       e.overrideMaterial = null;
       for (const o of fuera) o.visible = true;
       e.background = antes.fondo;
       e.fog = antes.niebla;
       r.setRenderTarget(antes.t);
       r.setClearColor(antes.c, antes.a);
+      r.autoClear = antes.limpia;
       r.shadowMap.needsUpdate = antes.auto;
       Object.assign(r.info.render, antes.info); // no cuenta en lo que pinta el valle
     }
-    const crudo = new Uint16Array(N * N * 4);
-    try { await r.readRenderTargetPixelsAsync(blanco, 0, 0, N, N, crudo); } finally { blanco.dispose(); mat.dispose(); uSuelo.dispose(); }
-    const F = T.DataUtils.fromHalfFloat, l = new Float32Array(N * N * 2);
-    // La primera fila que se lee es la de abajo: la de más Z.
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = ((N - 1 - j) * N + i) * 4, b = (j * N + i) * 2, y = F(crudo[a]); l[b] = y; l[b + 1] = -F(crudo[a + 1]); if (!(y < 300) || !y) l[b] = l[b + 1] = NaN; }
-    sitio = l;
   }
   /** ¿Hay algo a esa altura? */
   function hay(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, aire = 0) {
@@ -94,7 +129,7 @@ function delAire(/** @type {any} */ v) {
   return {
     /** Lo prepara si hace falta; dice si ya se puede usar. `que`: lo que pasa en la plaza, que es lo que cambia lo que hay. */
     lista(/** @type {string} */ que) {
-      if (!pide && (que !== de || v.reloj - cuando > CADA || v.reloj < cuando)) { pide = true; de = que; cuando = v.reloj; dibuja().catch(() => { sitio = null; }).finally(() => { pide = false; }); }
+      if (!pide && (que !== de || v.reloj - cuando > CADA || v.reloj < cuando)) { pide = true; de = que; cuando = v.reloj; dibuja().then((l) => { sitio = l; }, () => { sitio = null; }).finally(() => { pide = false; }); }
       return !pide || Boolean(sitio); // mientras se rehace, sirve el de antes
     },
     libre, hay, llega,
@@ -114,6 +149,37 @@ function delAire(/** @type {any} */ v) {
     arco(/** @type {any} */ a, /** @type {any} */ b) {
       const n = Math.ceil(min(60, max(12, a.distanceTo(b) / 1.6))), q = new T.Vector3();
       return [0, 1.5, 3, 5, 7, 9.5, 12, 15, 19].find((s) => { for (let k = 1; k < n; k++) { const u = k / n; q.lerpVectors(a, b, u).setY(q.y + s * sin(PI * u)); if (u > 0.06 && u < 0.97 && !libre(q, 1.5)) return false; } return true; }) ?? 19;
+    },
+    /** (809) Lo prepara para mirar a quien va por el camino. Mientras llega, nada estorba. */
+    delCamino() {
+      medido1();
+      camino ??= { suelo: conCamino(), sitio: null };
+      const c = camino;
+      dibuja(c.suelo).then((l) => { c.sitio = l; }, () => {});
+    },
+    /** Si se está haciendo el mapa, y si justo ahora se pinta: para filmar (rodar.mjs). */
+    get haciendo() { return van > 0; }, get pinta() { return pinta; },
+    get miraCamino() { return Boolean(camino?.sitio); },
+    /** ¿Se ve ese punto desde `p`? Como `llega`, pero de prisa y con el camino por suelo: para buscar entre cientos de sitios. */
+    alcanza(/** @type {any} */ p, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, cerca = 1.1) {
+      const c = camino?.sitio;
+      if (!c) return true;
+      const dx = p.x - x, dy = p.y - y, dz = p.z - z, l = hypot(dx, dz), n = Math.ceil(l / 0.62), u0 = cerca / l;
+      for (let k = 0; k < n; k++) {
+        const u = u0 + ((1 - u0) * k) / n, a = x + dx * u, h = y + dy * u, b = z + dz * u, i = ((a - X0) / PASO) | 0, j = ((b - Z0) / PASO) | 0;
+        if (i >= 0 && j >= 0 && i < N && j < N) { const q = (j * N + i) * 2; if (h > c[q] && h < c[q + 1]) return false; }
+        if (h < llano(a, b) + 0.1) return false;
+      }
+      return true;
+    },
+    /** ¿Hay algo ahí, a menos de `aire`? Con el camino por suelo. */
+    ocupa(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, aire = 0) {
+      const c = camino?.sitio, i = Math.floor((x - X0) / PASO), j = Math.floor((z - Z0) / PASO);
+      if (!c) return false;
+      if (y < llano(x, z) + 0.1 + aire * 0.5) return true;
+      if (i < 0 || j < 0 || i >= N || j >= N) return false;
+      const b = (j * N + i) * 2;
+      return y > c[b] - aire && y < c[b + 1] + aire;
     },
     /** Para las pruebas. */
     get mapa() { return sitio && { l: sitio, N, X0, Z0, PASO }; },

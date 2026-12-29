@@ -129,7 +129,7 @@ let hecho = -1;
 /** Si ya han pasado estos segundos del turno, se deja para el siguiente: a medias no se entiende. */
 const TARDE_YA = 9, TURNO = 40;
 /** Empieza un programa: un recuerdo o, por su nombre, una escena. @param {import('./tele-recuerdos.js').Recuerdo | string} que @param {boolean} [seguidos] de ese recuerdo se sigue con los demás, hasta hoy */
-function envivo(que, como = 'saldo', seguidos = false) {
+function envivo(que, seguidos = false) {
   if (!puede()) return false;
   const t = tanda(), v = valle;
   t.hace(async () => {
@@ -139,7 +139,7 @@ function envivo(que, como = 'saldo', seguidos = false) {
     await aCasa(t);
     raiz.setAttribute('data-tv-vuela', typeof que === 'string' ? que : 'recuerdo');
     let fin = false;
-    const alFin = () => { fin = true; }, lista = typeof que === 'string' ? [] : losRecuerdos(), i = typeof que === 'string' ? -1 : lista.findIndex((r) => r.m === que.m), suya = await (typeof que === 'string' ? enEscena(v, que, { alFin }) : alRecuerdo(v, i < 0 ? [que] : lista, Math.max(0, i), { libro: true, como, seguidos, alFin }));
+    const alFin = () => { fin = true; }, lista = typeof que === 'string' ? [] : losRecuerdos(), i = typeof que === 'string' ? -1 : lista.findIndex((r) => r.m === que.m), suya = await (typeof que === 'string' ? enEscena(v, que, { alFin }) : alRecuerdo(v, i < 0 ? [que] : lista, Math.max(0, i), { libro: true, seguidos, alFin }));
     viva = suya;
     await t.hasta(() => fin || !suya);
     viva = null;
@@ -149,7 +149,7 @@ function envivo(que, como = 'saldo', seguidos = false) {
 }
 const losRecuerdos = () => recuerdosDelLibro(R.items ?? [], cielo.dia());
 /** «Ver la historia completa»: todos los recuerdos seguidos, desde el primero. Devuelve si pudo. */
-const historia = () => { const [r] = losRecuerdos(); return Boolean(r) && envivo(r, 'saldo', true); };
+const historia = () => { const [r] = losRecuerdos(); return Boolean(r) && envivo(r, true); };
 /** Las flechas y la tecla de salir, mientras la tele está en otro día: `n`, al de antes (-1) o al de después (1); 0, a hoy. */
 function pasa(n) {
   if (!viva?.pasa || (n && viva.pasa(n))) return;

@@ -4,9 +4,10 @@ import * as T from 'three';
 import { CIELO, LETRAS } from './aire-viva.js';
 import { BAJADAS } from './bajada-plano.js';
 import { U } from './materiales.js';
+import { letras } from './letras-cielo.js';
 import { quienHay, ruta } from './recuerdo-ruta.js';
 import { rueda } from './rueda-viva.js';
-import { altura, enLargo, largos, rumbo } from './terreno.js';
+import { enLargo, largos, rumbo } from './terreno.js';
 import { arranca, mezcla, paso, semilla, tope } from './util.js';
 
 const { abs, cos, floor, max, min, PI, sin, sqrt } = Math, FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>', L = largos.at(-1);
@@ -166,8 +167,8 @@ function dibujo(trazos, sin) {
   t.colorSpace = T.SRGBColorSpace;
   return t;
 }
-/** @param {any} v @param {(titulo: string, fecha: string, alto: any) => any} letras @param {{ semanas: number, alFin?: () => void }} op `semanas`: cuántas tuvieron compra */
-export function luzPorSemana(v, letras, { semanas, alFin }) {
+/** @param {any} v @param {{ semanas: number, alFin?: () => void }} op `semanas`: cuántas tuvieron compra */
+export function luzPorSemana(v, { semanas, alFin }) {
   const P = LUCES, as = v.as, casa = v.casa(), cielo = v.cielo(), n = min(520, semanas), az = semilla(49), con = v.faroles.todos().filter((q) => q.luz), alto = v.faroles.vidrio;
   const lista = (q) => [q.p.toArray(), q.o.toArray(), q.fov, 0.5], F = { p: cielo.p.clone().add(new T.Vector3(0, 1.2, -5)), o: cielo.o.clone().add(new T.Vector3(CIELO.corre ?? 0, CIELO.alza ?? 0, 0)), fov: cielo.fov };
   const via = ruta([[0, ...lista(casa)], [1.2, ...lista(casa)], [P.sube + 1.5, casa.p.clone().lerp(F.p, 0.4).add(new T.Vector3(-3, -2, -8)).toArray(), casa.o.clone().lerp(F.o, 0.25).toArray(), casa.fov, 0.5], [P.arma, F.p.clone().add(new T.Vector3(-2.2, 0, 0)).toArray(), F.o.toArray(), F.fov, 0.5], [P.baja, F.p.clone().add(new T.Vector3(2.2, 0.8, -3)).toArray(), F.o.toArray(), F.fov, 0.5], [P.fin - 1.4, ...lista(casa)], [P.fin, ...lista(casa)]], P.fin, 1);

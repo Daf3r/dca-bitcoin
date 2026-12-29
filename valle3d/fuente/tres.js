@@ -418,7 +418,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       alegria = tope(alegria + (fiesta ? dt : -dt) / 0.7);
       if (!fiesta && !alegria) brincan = -1; else if (brincan < 0) brincan = t;
       for (const o of todos) {
-        const x = mandan ? gesto(o, seg, t) : null;
+        const x = mandan ? gesto(o, seg, t) : null, suyo = conTu?.[o.quien];
+        if (x && suyo) { const [x1, y1, z1, ry] = suyo.p; Object.assign(x, { h: suyo.H, L: suyo.L, p: { x: x1, y: y1, z: z1, ry }, nieve: null }); } // (809) en un recuerdo de la tele, su sitio lo dice él
         o.obj.visible = Boolean(x);
         o.pisa.r = 0;
         if (!x) continue;

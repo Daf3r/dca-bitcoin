@@ -27,27 +27,30 @@ const RELOJ = () => {
 /** Lo que se ve de una escena, cuadro a cuadro: `window.__acta`. Se empieza con `empieza()`. */
 const APUNTA = () => {
   const w = /** @type {any} */ (window), v = () => w.__valle;
-  w.empieza = () => { w.__acta = { segundos: 0, dibujos: 0, tiron: 0, donde: 0, aquel: '', faroles: -1, cuadro: false, fin: false }; w.__van = 0; let antes = null, de = performance.now(), visto = false; const mio = w.__acta; w.__dibujos = 0;
+  w.empieza = () => { w.__acta = { segundos: 0, dibujos: 0, cuando: 0, tiron: 0, donde: 0, aquel: '', faroles: -1, cuadro: false, fin: false, juntos: 9, quienes: '', familia: 0 }; w.__van = 0; let antes = null, de = performance.now(), visto = false; const mio = w.__acta; w.__dibujos = 0;
     const mira = () => {
       if (mio.fin || mio !== w.__acta) return;
       requestAnimationFrame(mira);
       const e = v()?.tele.escena, q = e?.pose, t = (performance.now() - de) / 1000;
-      mio.dibujos = Math.max(mio.dibujos, w.__dibujos); w.__dibujos = 0;
+      if (w.__dibujos > mio.dibujos) Object.assign(mio, { dibujos: w.__dibujos, cuando: t });
+      w.__dibujos = 0;
       mio.cuadro ||= !document.querySelector('#tv-marco')?.hasAttribute('hidden');
       if (w.__tele.pasado) mio.aquel = w.__tele.pasado.dia().hoy;
+      // (809) Los seis del recuerdo: nadie se mete en nadie, ni al cruzarse. Lo que hay entre dos, en partes de lo que miden juntos.
+      const familia = Object.entries(e?.conTu ?? {});
+      mio.familia = Math.max(mio.familia, familia.length);
+      familia.forEach(([a, A], i) => familia.slice(i + 1).forEach(([b, B]) => { const l = Math.hypot(...[0, 1, 2].map((k) => A.p[k] - B.p[k])) / (A.L + B.L); if (l < mio.juntos) Object.assign(mio, { juntos: l, quienes: `${a} y ${b}` }); }));
       if (q) {
         visto = true;
         mio.segundos = t;
-        // Cuánto cambia lo que se ve de un cuadro al siguiente: lo que gira la mirada y lo que se corre la cámara, según lo cerca que está de lo que mira. Con la nube cerrada no se ve.
+        // Cuánto cambia lo que se ve de un cuadro al siguiente: lo que gira la mirada y lo que se corre la cámara, según lo cerca que está de lo que mira.
         const p = [q.p.x, q.p.y, q.p.z], o = [q.o.x, q.o.y, q.o.z], l = Math.hypot(...o.map((x, i) => x - p[i])), d = o.map((x, i) => (x - p[i]) / l);
-        if (antes && !w.__tapado()) { const n = Math.hypot(...d.map((x, i) => x - antes.d[i])) + Math.hypot(...p.map((x, i) => x - antes.p[i])) / l, a = antes.n ?? n; if (Math.abs(n - a) > mio.tiron) { mio.tiron = Math.abs(n - a); mio.donde = t; } antes = { p, d, n }; } else antes = { p, d, n: null };
+        if (antes) { const n = Math.hypot(...d.map((x, i) => x - antes.d[i])) + Math.hypot(...p.map((x, i) => x - antes.p[i])) / l, a = antes.n ?? n; if (Math.abs(n - a) > mio.tiron) { mio.tiron = Math.abs(n - a); mio.donde = t; } antes = { p, d, n }; } else antes = { p, d, n: null };
       } else if (visto && !document.documentElement.hasAttribute('data-tv-vuela')) mio.fin = true;
     };
     mira(); };
   /** Dónde va «Tú», medido desde la bandera de la cumbre: la cámara de la tele nunca se queda quieta del todo. */
   w.__tu = () => { const c = v().proyecta('bcima'); return v().cabezaTu()[0].slice(0, 2).map((/** @type {number} */ x, /** @type {number} */ i) => x - c[i]); };
-  /** Si la nube cubre la pantalla entera. */
-  w.__tapado = () => Boolean(v()?.tele.escena?.tapado);
 };
 const b = await chromium.launch(), mundo = process.env.MUNDO || 'valle';
 async function tele(/** @type {string} */ url, hora = 10) {
@@ -82,12 +85,12 @@ const ENCASA = () => {
   return l;
 };
 const acaba = (/** @type {import('playwright').Page} */ p) => p.waitForFunction(() => /** @type {any} */ (window).__acta.fin).then(() => p.evaluate(() => /** @type {any} */ (window).__acta));
-/** Pide una escena: el recuerdo `cual` del libro (`letrero`: el mismo, dicho por el letrero del prado) o una por su nombre. */
-const pide = (/** @type {import('playwright').Page} */ p, /** @type {string | number} */ cual) => p.evaluate((c) => { const w = /** @type {any} */ (window); w.empieza(); return w.__tele.envivo(typeof c === 'number' ? w.__recuerdos[c] : c === 'letrero' ? w.__recuerdos[1] : c, c === 'letrero' ? c : 'saldo'); }, cual);
+/** Pide una escena: el recuerdo `cual` del libro o una por su nombre. */
+const pide = (/** @type {import('playwright').Page} */ p, /** @type {string | number} */ cual) => p.evaluate((c) => { const w = /** @type {any} */ (window); w.empieza(); return w.__tele.envivo(typeof c === 'number' ? w.__recuerdos[c] : c); }, cual);
 /** Pasan `seg` segundos del reloj de la página. */
 const pasan = (/** @type {import('playwright').Page} */ p, /** @type {number} */ seg) => p.evaluate((n) => { const de = performance.now(); return new Promise((ya) => { const m = () => (performance.now() - de > n * 1000 ? ya(0) : requestAnimationFrame(m)); m(); }); }, seg);
 /** Cada escena, a qué hora se prueba, cuánto dura y en qué segundos entra una compra. (809) */
-const ESCENAS = /** @type {[string | number, number, number[], number[][]][]} */ ([[1, 10, [25, 31], [[2, 22], [12, 26]]], ['letrero', 10, [29, 36], [[9, 15]]], ['cuestaAbajo', 10, [34, 43], [[2, 38], [12, 25]]], ['luzPorSemana', 20, [34, 43], [[2, 38], [12, 25]]]]);
+const ESCENAS = /** @type {[string | number, number, number[], number[][]][]} */ ([[1, 10, [25, 31], [[2, 22], [12, 26]]], ['cuestaAbajo', 10, [34, 43], [[2, 38], [12, 25]]], ['luzPorSemana', 20, [34, 43], [[2, 38], [12, 25]]]]);
 const s = await servidor('anio');
 /** La escena entera, y el turno. */
 async function entera(/** @type {string | number} */ cual, /** @type {number} */ hora, /** @type {string} */ nombre, /** @type {number[]} */ dura) {
@@ -96,11 +99,15 @@ async function entera(/** @type {string | number} */ cual, /** @type {number} */
   const a = await acaba(p);
   assert.deepEqual(await p.evaluate(ENCASA), [], `${nombre}, al acabar`);
   assert.ok(a.segundos > dura[0] && a.segundos < dura[1], `${nombre}: dura entre ${dura.join(' y ')} s, y no ${a.segundos} s`);
-  assert.ok(a.dibujos > 60 && a.dibujos <= 320, `${nombre}: ningún cuadro pasa de 320 dibujos (${a.dibujos})`);
+  assert.ok(a.dibujos > 60 && a.dibujos <= 320, `${nombre}: ningún cuadro pasa de 320 dibujos (${a.dibujos}, a los ${a.cuando.toFixed(1)} s)`);
   assert.ok(a.tiron < 0.02, `${nombre}: la cámara da un tirón de ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s`);
   assert.ok(!a.cuadro, `${nombre}: el valle nunca se tapa`);
-  if (cual === 1 || cual === 'letrero') assert.equal(a.aquel, '2026-01-14', 'la cámara fue al día en que se llegó a los 100k');
-  console.log(`${mundo}, ${nombre}: ${a.segundos.toFixed(1)} s, hasta ${a.dibujos} dibujos, el mayor tirón ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s`);
+  if (cual === 1) {
+    assert.equal(a.familia, 6, `${nombre}: están «Tú», los cuatro hermanos y el cachorrito`);
+    assert.ok(a.juntos > 0.3, `${nombre}: ${a.quienes} quedan encimados (${a.juntos.toFixed(2)})`);
+  }
+  if (cual === 1) assert.equal(a.aquel, '2026-01-14', 'la cámara fue al día en que se llegó a los 100k');
+  console.log(`${mundo}, ${nombre}: ${a.segundos.toFixed(1)} s, hasta ${a.dibujos} dibujos a los ${a.cuando.toFixed(1)} s, el mayor tirón ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s`);
   // El turno: a su hora sale lo que dice la parrilla, una sola vez; si ya va empezado, se deja para el siguiente; y mientras hay otra cosa en curso no se pide ningún cuadro.
   assert.deepEqual(await p.evaluate(() => { const t = /** @type {any} */ (window).__tele.turno; return [t({ vuelta: 70, faltaMs: 21_000 }), document.documentElement.hasAttribute('data-tv-vuela')]; }), [true, false], 'un turno a medias no empieza');
   const turnos = await p.evaluate(async (de) => {
