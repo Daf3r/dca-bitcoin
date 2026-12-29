@@ -99,7 +99,9 @@ function uno(v, { alts, secas, semanas, bandera = -1, enLetrero = null, aAquel, 
   const P = { ...LUZ }, s = metro(0), as = v.as, casa = v.casa(), { h0, hoyS, luz, tapa } = mano, delCielo = mano.giro !== undefined, fila = RECUERDOS.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), de0 = max(0.4, s - 9);
   if (enLetrero) for (const k of ['ve', 'anda', 'para', 'calma', 'corre', 'hoy', 'arriba2', 'cambia2', 'casa', 'fin']) P[k] += LEE.mas;
   // A la noche se llega por el lado corto: de mañana, el sol vuelve por donde salió; de tarde, se pone.
-  const aNoche = h0 < 12.5 ? NOCHE : NOCHE + 24, deNoche = h0 > 19.3 || h0 < 5, arriba = new T.Vector3(...CIELO), alto = v.casa().p.clone().add(new T.Vector3(0, 3, -6));
+  const aNoche = h0 < 12.5 ? NOCHE : NOCHE + 24, deNoche = h0 > 19.3 || h0 < 5, arriba = new T.Vector3(...CIELO), sitio = enLetrero && v.letrero.sitio;
+  // Con el letrero, mientras se miran las estrellas la cámara ya va hacia él: al cambiar el día no se mueve.
+  const alto = sitio ? new T.Vector3(sitio[0] - 5, sitio[1] + 9.5, sitio[2] + 31) : v.casa().p.clone().add(new T.Vector3(0, 3, -6));
   let t = delCielo ? P.cambia : 0, fue = false, volvio = false, saluda = false, sono = false, repartio = false, corto1 = null, toma = null, F = null, dist = 0, sAntes = de0;
   const antes = ruta([[0, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire], [P.alza - 0.5, casa.p.toArray(), mira(casa.p, hacia(casa.p, casa.o)).toArray(), casa.fov, casa.aire], [P.arriba, alto.toArray(), mira(alto, arriba).toArray(), 36, 0.2], [P.cambia + 0.6, alto.toArray(), mira(alto, arriba).toArray(), 36, 0.2]], P.cambia + 0.6);
   let luego = null;
@@ -114,9 +116,9 @@ function uno(v, { alts, secas, semanas, bandera = -1, enLetrero = null, aAquel, 
     const frente = p0.clone().add(new T.Vector3(0, 5, 6));
     if (enLetrero) {
       // El letrero, de cerca y de frente, con la montaña detrás; y por encima de él, a donde va «Tú».
-      const [x, y, z] = v.letrero.sitio, a = new T.Vector3(x - 5, y + 6.5, z + 31), b = new T.Vector3(x - 3.4, y + 6.2, z + 28), en = new T.Vector3(x - 2.6, y + 6.4, z), alza2 = hacia(a, en).setY(0).normalize().multiplyScalar(cos(0.66)).setY(sin(0.66));
-      l.push(k(P.cruza, a.clone().setY(a.y + 3), alza2, 35), k(LEE.baja, a, hacia(a, en), 35), k(LEE.sigue, b, hacia(b, en), 35), k((LEE.sigue + P.ve) / 2 + 0.2, b.clone().lerp(p0, 0.5).setY(max(b.y + 9, mezcla(b.y, p0.y, 0.5) + 5)), hacia(b, medio), fov));
-    } else l.push(k(P.cruza, frente, alza1, 36));
+      const [x, y, z] = sitio, a = new T.Vector3(x - 5, y + 6.5, z + 31), b = new T.Vector3(x - 3.4, y + 6.2, z + 28), en = new T.Vector3(x - 2.6, y + 6.4, z), alza2 = hacia(a, en).setY(0).normalize().multiplyScalar(cos(0.66)).setY(sin(0.66));
+      l.push(k(P.cruza, alto, alza2, 35), k(LEE.baja, a, hacia(a, en), 35), k(LEE.sigue, b, hacia(b, en), 35), k((LEE.sigue + P.ve) / 2 + 0.2, b.clone().lerp(p0, 0.5).setY(max(b.y + 9, mezcla(b.y, p0.y, 0.5) + 5)), hacia(b, medio), fov));
+    } else l.push(k(P.cambia + 0.9, alto, arriba, 36), k(P.cruza + 0.35, alto.clone().lerp(frente, 0.55), alza1, 36)); // quieta un momento, y de las estrellas se baja hacia ellos
     l.push(k(P.ve, p0, d0), k(P.corre - 0.1, p1, d1));
     // Con la luz: siempre en la recta que va de ella a la portada, que desde ahí todo el camino se ve.
     const cerca = tope(p1.distanceTo(yo) / casa.p.distanceTo(yo), 0.2, 0.6);
