@@ -1,8 +1,8 @@
 // Las pruebas sueltas de las expediciones y los campamentos, repartidas. **Aquí, y no en el flujo de GitHub, se apunta cada prueba nueva.**
 //
-// Uso: node tests/expediciones.mjs 2/11         la segunda de once partes, una prueba tras otra
-//      node tests/expediciones.mjs 2/11 --ci    las pesadas solas y luego hasta tres ligeras a la vez
-//      node tests/expediciones.mjs 2/11 --lista  solo los nombres y parámetros de esa parte, uno por línea
+// Uso: node tests/expediciones.mjs 2/24         la segunda de 24 partes, una prueba tras otra
+//      node tests/expediciones.mjs 2/24 --ci    las pesadas solas y luego hasta tres ligeras a la vez
+//      node tests/expediciones.mjs 2/24 --lista  solo los nombres y parámetros de esa parte, uno por línea
 //      node tests/expediciones.mjs reparto/5    qué lleva cada parte y cuánto tarda, sin correr nada
 //      node tests/expediciones.mjs calculos     cálculos en paralelo, salvo los dos calendarios 3D que van en las partes
 //      node tests/expediciones.mjs valle_3d catorce_osos    solo esas
@@ -52,12 +52,17 @@ const A_MANO = [
 const APARTE = ['test_ui', 'auditoria_axe', 'banco_rendimiento', 'barrido_ui', 'rendimiento_lighthouse', 'regresion_visual', 'comprobar_recorte', 'verificar_todo', 'expediciones'];
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), REGISTROS = path.resolve(process.env.REGISTROS || path.join(AQUI, 'registros')), LIMITE = 15 * 60e3;
-const archivoDe = (n) => n.split(' ')[0];
+const archivoDe = (n) => n.split(' ')[0], conGraficos = new Set();
 
 // Ninguna se queda sin correr por olvido: cada archivo está en una lista o lo usa otra prueba.
 {
   const hay = fs.readdirSync(AQUI).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4)), usa = new Set();
-  for (const f of hay) for (const [, n] of fs.readFileSync(path.join(AQUI, `${f}.mjs`), 'utf8').matchAll(/['"]\.\/(\w+)\.mjs['"]/g)) usa.add(n);
+  for (const f of hay) {
+    const fuente = fs.readFileSync(path.join(AQUI, `${f}.mjs`), 'utf8');
+    for (const [, n] of fuente.matchAll(/['"]\.\/(\w+)\.mjs['"]/g)) usa.add(n);
+    // (891) También las variantes cortas de una misma prueba con WebGL necesitan la máquina libre.
+    if (/--use-angle|--use-gl|motor=pixi/.test(fuente)) conGraficos.add(f);
+  }
   const listas = [...Object.keys(REPARTIDAS).map(archivoDe), ...CALCULOS.map(archivoDe), ...A_MANO, ...APARTE], sin = hay.filter((n) => !listas.includes(n) && !usa.has(n)), sobra = listas.filter((n) => !hay.includes(n));
   if (sin.length || sobra.length) {
     console.error(`Apunta en tests/expediciones.mjs las pruebas nuevas y quita las que ya no están.${sin.length ? `\n  Sin lista: ${sin.join(', ')}` : ''}${sobra.length ? `\n  Ya no existen: ${sobra.join(', ')}` : ''}`);
@@ -65,16 +70,15 @@ const archivoDe = (n) => n.split(' ')[0];
   }
 }
 
-// (891) Dos renders por software a la vez llegaron a triplicar el tiempo de cada uno. Dejar la máquina
-// entera a las largas y a estas pruebas gráficas, incluso en sus variantes más cortas.
-const sola = (n) => REPARTIDAS[n] >= 110 || ['la_maqueta', 'modo_foto', 'valle_ligero', 'orilla_viva', 'valle_3d'].includes(archivoDe(n));
+const sola = (n) => REPARTIDAS[n] >= 110 || conGraficos.has(archivoDe(n));
+const carga = (n) => sola(n) ? REPARTIDAS[n] : REPARTIDAS[n] / 2;
 /** Las más largas primero. Tres pruebas ligeras en paralelo cuestan juntas, en el CI, cerca de la mitad de su tiempo en serie. */
 function repartir(de) {
   const partes = Array.from({ length: de }, () => ({ s: 0, carga: 0, van: /** @type {string[]} */ ([]) }));
-  for (const [n, s] of Object.entries(REPARTIDAS).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) {
+  for (const n of Object.keys(REPARTIDAS).sort((a, b) => carga(b) - carga(a) || (a < b ? -1 : 1))) {
     const p = partes.reduce((a, b) => (b.carga < a.carga ? b : a));
-    p.s += s;
-    p.carga += sola(n) ? s : s / 2;
+    p.s += REPARTIDAS[n];
+    p.carga += carga(n);
     p.van.push(n);
   }
   return partes;
@@ -98,7 +102,7 @@ if (parte) {
   if (pide[1] === '--ci') aLaVez = 3;
   console.log(`Parte ${pide[0]}: ${van.length} de ${Object.keys(REPARTIDAS).length} pruebas, unos ${Math.round((aLaVez === 1 ? mia.s : mia.carga) / 60)} min.`);
 } else if (pide[0] === 'calculos') [van, aLaVez] = [CALCULOS, os.availableParallelism()];
-else if (!pide.length) throw new Error('Di qué correr: 2/11, reparto/11, calculos o el nombre de una prueba');
+else if (!pide.length) throw new Error('Di qué correr: 2/24, reparto/24, calculos o el nombre de una prueba');
 
 fs.mkdirSync(REGISTROS, { recursive: true });
 const malas = [], empieza = Date.now();
