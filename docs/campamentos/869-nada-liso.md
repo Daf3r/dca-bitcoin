@@ -2,7 +2,7 @@
 
 El dueño lo dijo así: que no se vea «todo liso, solo como modelado 3D». Hasta aquí cada pieza era de un color parejo. Ahora la cal tiene brochazo, la teja desgaste, la madera veta, la piedra junta y grieta, y el zacate, briznas. Las formas no cambian, y los osos y los animales tampoco.
 
-**Estado: es una muestra, solo en el valle.** El reino y el remendado tienen el mismo juego, apagado (`texturas-mundo.js: fuerza: 0`), hasta que el dueño escoja.
+**Decidido: la media (0.75), en los tres mapas.** Lo que sigue es la muestra con la que se escogió, solo en el valle; el reino y el remendado tienen el mismo juego, apagado (`texturas-mundo.js: fuerza: 0`), hasta que cada uno tenga sus materiales.
 
 | De cerca | |
 |---|---|
