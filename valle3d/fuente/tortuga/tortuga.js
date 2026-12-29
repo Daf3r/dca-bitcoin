@@ -9,7 +9,7 @@ import { altura, camino, rellanos } from './terreno.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
 const { en: enCarey, ALETAS } = FORMA.suyo;
-const PIEL = ['#4f6ea6', '#6d8fc2', '#7fa3d2'], PANZA = '#f4e2b8', HONDO = '#34497f', CAREY = [['#f3dca8', '#17506c', '#22788c', '#4fb3a8', '#f2c25e'], ['#f3dca8', '#1b4a72', '#2a6f9a', '#5aa9bd', '#ffd27a'], ['#f3dca8', '#145a63', '#1f8580', '#63bf9f', '#f6cf70']];
+const PIEL = ['#4f6ea6', '#6d8fc2', '#7fa3d2'], PANZA = '#f4e2b8', HONDO = '#34497f', CAREY = [['#f3dca8', '#33190f', '#44230f', '#5a3214'], ['#f3dca8', '#2b1a14', '#3d2413', '#533017'], ['#f3dca8', '#3a1d0e', '#4b2a10', '#613816']];
 
 // ── El caparazón ──
 /** Cuánto falta para el camino o un campamento: 0 encima, 1 lejos. Las placas se aplanan ahí. */
@@ -21,16 +21,25 @@ const DESPEJA = (() => { const red = new Map(), k = (x, z) => `${Math.floor(x / 
     return paso(a, b, d);
   };
 })();
+/** Un escudo entero, aunque el camino lo cruce y lo deje en pedazos: `pol`, su contorno en [ángulo, cuánto afuera]; `c`, de dónde nació. Da, para un punto, [x, y] desde ese centro: 1 en la orilla. Así los anillos y los rayos siguen de un pedazo al otro. */
+function escudo(pol, c = pol.reduce((s, q) => [s[0] + q[0] / pol.length, s[1] + q[1] / pol.length], [0, 0])) {
+  const L = ([a, r]) => [(a - c[0]) * 0.0174533 * 34, (r - c[1]) * 43], P = pol.map(L);
+  return (a, r) => {
+    const [x, y] = L([a, r]), d = Math.hypot(x, y); if (d < 1e-4) return [0, 0];
+    let t = 1e3; P.forEach(([x0, y0], i) => { const [x1, y1] = P[(i + 1) % P.length], ex = x1 - x0, ey = y1 - y0, q = (x * ey - y * ex) / d; if (Math.abs(q) < 1e-6) return; const u = (x0 * ey - y0 * ex) / q, w = (x0 * y - y0 * x) / d / q; if (u > 0 && w > -0.001 && w < 1.001) t = Math.min(t, u); });
+    return [x / t, y / t];
+  };
+}
 /** Una placa de carey: lisa y abombada. Sus anillos de crecimiento, las vetas de miel, el borde gastado y el musgo de las juntas los pinta su piel (pellejo.js), que para eso sabe dónde queda cada punto dentro de su placa. */
-function placaDeCarey(cu, pol, { alto = 1.5, tonos, sem = 1, n = 6 } = {}) {
+function placaDeCarey(cu, pol, { alto = 1.5, tonos, sem = 1, n = 6, de = escudo(pol) } = {}) {
   const az = semilla(sem * 71 + 3), c0 = pol.reduce((s, q) => [s[0] + q[0] / pol.length, s[1] + q[1] / pol.length], [0, 0]), per = [], K = tonos.map((t) => new T.Color(t)), C = new T.Color(), claro = az() * 0.3;
   pol.forEach((q, i) => { const w = pol[(i + 1) % pol.length]; for (let j = 0; j < n; j++) per.push([mezcla(q[0], w[0], j / n), mezcla(q[1], w[1], j / n)]); });
   const M = per.length, V = (k, h, i) => { const q = per[((i % M) + M) % M], a = mezcla(c0[0], q[0], k), r = mezcla(c0[1], q[1], k), p = new T.Vector3(...enCarey(a, r)), A = new T.Vector3(...enCarey(a + 0.5, r)), B = new T.Vector3(...enCarey(a, r - 0.01)), N = new T.Vector3().crossVectors(A.sub(p), B.sub(p)).normalize(); if (N.y < 0) N.negate(); const d = DESPEJA(p.x, p.y, p.z, 1.3, 2.6), o = p.clone().addScaledVector(N, h * d - (1 - d) * 0.9); if (d < 0.98) o.y = Math.min(o.y, altura(p.x, p.z) + h * d + d - 0.25); o.N = N; return o; };
   // La placa que el camino o el arrecife casi se comen no se pone: de ella solo asomarían astillas.
   { let ve = 0, n0 = 0; for (let k = 0.1; k < 0.95; k += 0.15) for (let j = 0; j < M; j += 2) { const q = V(k, alto, j); n0++; if (q.y > altura(q.x, q.z) + 0.25) ve++; } if (ve < n0 * 0.45) return; }
-  const F = [[0.985, -0.7], [0.975, 0.42], [0.93, 0.62], [0.9, 0.66], [0.72, 0.84], [0.45, 0.96], [0.2, 1], [0.01, 1]];
+  const F = [[0.985, -0.7], [0.975, 0.42], [0.93, 0.62], [0.9, 0.66], [0.72, 0.84], [0.45, 0.96], [0.2, 1], [0.001, 1]];
   const g = manta(F.length, M, (j, l) => { const [k, h] = F[l], v = V(k, l ? h * alto : h, j); C.copy(K[l < 1 ? 0 : 1]); if (l < 1) C.multiplyScalar(0.62); else C.lerp(K[2], paso(0.98, 0.5, k)).lerp(K[3], (0.25 + claro) * paso(0.6, 0.05, k)); return [v.x, v.y, v.z, `#${C.getHexString()}`]; });
-  alDerecho(g[0], V(0.01, 0, 0).N); cu.pon(...g, { piel: (i) => { const [k] = F[i % F.length], a = (Math.floor(i / F.length) / M) * ARO; return [sem * 10 + Math.cos(a) * k, Math.sin(a) * k, -1]; } }); PLACAS_T.push({ V, M, F, alto, c: V(0.01, alto, 0) });
+  alDerecho(g[0], V(0.01, 0, 0).N); cu.pon(...g, { piel: (i) => { const [k] = F[i % F.length], q = per[Math.floor(i / F.length) % M], [x, y] = de(mezcla(c0[0], q[0], k), mezcla(c0[1], q[1], k)); return [sem * 10 + x, y, -1]; } }); PLACAS_T.push({ V, M, F, alto, c: V(0.01, alto, 0) });
 }
 /** Un racimo de lapas: conitos de cal con su boca, pegados donde nadie los rasca. `M4`, el sitio: su `y` sale de la superficie. */
 function lapas(c, M4, sem, n = 5) {
@@ -43,16 +52,19 @@ const asiento = (p, n) => { const x = new T.Vector3(0.3, 0.1, 1).cross(n).normal
 export const PLACAS_T = [], ALA_T = []; // para las fiestas: cada placa y la orilla de los pétalos
 export function carey(cu) {
   PLACAS_T.length = ALA_T.length = 0;
-  let k = 0; const pon = (pol, alto = 1.5) => placaDeCarey(cu, pol, { alto, tonos: CAREY[k % 3], sem: ++k });
-  const T1 = (a) => 0.94 - (118 - a) * 0.0019, T2 = (a) => 0.65 - (a - 42) * 0.0012, seis = (a0, a1, f, g, p = 0.012) => { const m0 = (a0 + a1) / 2; return [[a0, f(a0)], [m0, f(m0) + p], [a1, f(a1)], [a1, g(a1)], [m0, g(m0) - p], [a0, g(a0)]]; };
-  // Entre las dos vueltas del camino, cuatro grandes; arriba de la segunda, otras tres, que se meten bajo el coral.
-  for (const [a, b] of [[49, 68], [69.4, 88.4], [89.8, 108.8], [110.2, 129]]) pon(seis(a, b, (s) => (s > 119 ? 0.93 : T1(s) - 0.05), (s) => T2(s) + 0.055), 1.7);
-  for (const [a, b] of [[44, 66], [67.6, 90], [91.6, 114]]) pon(seis(a, b, (s) => T2(s) - 0.055, () => 0.36, 0.006), 1.2);
-  for (const [a, b] of [[47, 61], [62.4, 76.4], [77.8, 92]]) pon(seis(a, b, () => 0.985, (s) => T1(s) + 0.042, 0), 0.9);
-  for (const [a, b] of [[-14, 12], [13.4, 42], [117, 146], [147.4, 176]]) pon(seis(a, b, () => (a < 0 || a > 140 ? 0.58 : 0.53), () => 0.3, 0.006), 1.4);
-  for (const [a, b] of [[131, 152], [153.4, 176]]) pon(seis(a, b, () => 0.945, () => 0.6), 1.9);
-  for (const [a, b] of [[27, 47], [6, 25.6]]) pon(seis(a, b, (s) => (s > 40 ? 0.7 : 0.945), () => 0.56), 1.9);
-  for (let i = 0; i < 7; i++) { const a = 178 + i * 26; pon(seis(a, a + 24.6, () => 0.945, () => 0.62), 1.9); } for (let i = 0; i < 5; i++) { const a = 184 + i * 34; pon(seis(a, a + 32.6, () => 0.6, () => 0.3), 1.5); }
+  // En el orden de una tortuga marina: en medio, la fila que sigue a la cabeza; a cada lado, los costados; por la cola, la última de la fila de en medio; y alrededor, el borde. El camino corta los del frente en tres pedazos, y cada pedazo sabe de qué escudo es.
+  let k = 0; const seis = (a0, a1, f, g, p = 0.012) => { const m0 = (a0 + a1) / 2; return [[a0, f(a0)], [m0, f(m0) + p], [a1, f(a1)], [a1, g(a1)], [m0, g(m0) - p], [a0, g(a0)]]; };
+  /** `a0` a `a1`, su ancho; `c`, su centro; `l`, sus pedazos: [de dónde, hasta dónde (números o cuentas), alto, y su ancho si es otro]. */
+  const pon = (a0, a1, c, l) => { const de = escudo(seis(a0, a1, () => c[2] ?? 0.955, () => c[3] ?? 0.29), c), sem = ++k; for (const [f, g, alto, b0 = a0, b1 = a1] of l) placaDeCarey(cu, seis(b0, b1, typeof f === 'number' ? () => f : f, typeof g === 'number' ? () => g : g, alto < 1 ? 0 : 0.01), { alto, tonos: CAREY[sem % 3], sem, de }); };
+  const T1 = (a) => 0.94 - (118 - a) * 0.0019, T2 = (a) => 0.65 - (a - 42) * 0.0012, abajo = [0.985, (s) => T1(s) + 0.042, 0.9], entre = [(s) => (s > 119 ? 0.93 : T1(s) - 0.05), (s) => T2(s) + 0.055, 1.8], arriba = [(s) => T2(s) - 0.055, 0.36, 1.2];
+  pon(73.5, 98.5, [86, 0.735, 1], [[...abajo], [...entre], [...arriba]]);
+  pon(47, 72.1, [61, 0.735, 1], [[...abajo], [...entre, 49], [...arriba, 45]]);
+  pon(99.9, 129, [112.5, 0.745, 1], [[...entre], [...arriba]]);
+  pon(130.4, 153, [140, 0.75], [[0.945, 0.6, 2], [0.53, 0.3, 1.4]]);
+  pon(154.4, 177, [165, 0.75], [[0.945, 0.6, 2], [0.58, 0.3, 1.4]]);
+  pon(26.4, 45.6, [35, 0.6], [[(s) => (s > 40 ? 0.7 : 0.945), 0.56, 1.9], [0.53, 0.3, 1.4, 26.4, 43]]);
+  pon(3.6, 25, [15, 0.7], [[0.945, 0.56, 1.9], [0.53, 0.3, 1.4]]);
+  for (const [a0, a1] of [[178.4, 215.3], [216.7, 253.6], [255, 285], [286.4, 323.3], [324.7, 362.2]]) pon(a0, a1, [(a0 + a1) / 2, 0.72, 0.955, 0.42], [[0.945, 0.43, 2.3]]);
   // El borde: placas en punta, como los pétalos de una flor; más grandes atrás. Sobre el cuello van a la mitad de anchas y más cortas, y cada una monta sobre la de afuera, como tejas: así siguen la curva y no parecen tablas.
   const C = new T.Color(), PETALOS = []; for (let i = 0; i < 24; i++) { const a0 = (i / 24) * 360 + 8; if (i < 2 || i > 7) PETALOS.push([a0, a0 + 14, 0]); else for (const q of [0, 7.5]) PETALOS.push([a0 + q - 1.5, a0 + q + 7.7, a0 + q + 3.5 < 86 ? 1 : -1]); }
   for (const [i, [a0, a1, monta]] of PETALOS.entries()) {

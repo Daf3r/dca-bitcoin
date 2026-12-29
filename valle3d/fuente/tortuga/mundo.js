@@ -77,7 +77,7 @@ export const SUELO = {
       float al = step(${ELLA}, 1.), cu = al*smoothstep(.0, .6, P.y - (P.z < -12. ? .4 : 8.4)), an = ruido(vec2(P.x*.5 + P.z*.32, P.y*.62 - P.z*.3)), bn = ruido(vec2(P.x*1.7 + P.z*.9, P.y*1.9 - P.z*.8)), cn = ruido(P.xz*.21 + P.y*.12), ar = al*smoothstep(30.5, 32., P.y + an*2.);
       roca = max(al*smoothstep(.0, .8, P.y - (P.z < -12. ? .4 : 8.4)), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2)); nieve = 0.;
       piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
-      piedra = mix(piedra, mix(vec3(.045,.12,.16), vec3(.09,.20,.25), bn), cu); piedra = mix(piedra, mix(vec3(.040,.150,.175), vec3(.080,.245,.250), bn), al*smoothstep(14.6, 15.6, P.y));
+      piedra = mix(piedra, mix(vec3(.050,.085,.085), vec3(.095,.135,.120), bn), cu); piedra = mix(piedra, mix(vec3(.046,.030,.018), vec3(.098,.064,.033), bn), al*smoothstep(14.6, 15.6, P.y)); if (P.y > 15. && al > .5) { float gi = atan(P.z + 8., P.x - 3.)*21., ra = ruido(vec2(gi, P.y*.16 + 3.))*.6 + ruido(vec2(gi*2.7 + 9., P.y*.22))*.4; piedra = mix(piedra, vec3(.20,.085,.022)*(.8 + .5*bn), smoothstep(.50, .62, ra)*.65); piedra *= .82 + .30*smoothstep(.0, .35, fract(P.y*.62 + an*.5)); } // (839) entre escudo y escudo, el carey de abajo: castaño y mate
       // El banco de arena donde descansa la cabeza: la misma arena, apenas más tostada donde guarda humedad. Ni manchas ni hierba.
       { float ban = 1. - al; vec3 lim = mix(vec3(.90,.745,.485), vec3(.80,.635,.40), smoothstep(.35, .75, cn*.7 + an*.3)*.8); piedra = mix(piedra, lim, ban); }
       // Debajo del borde no hay carey sino su panza, en sombra.

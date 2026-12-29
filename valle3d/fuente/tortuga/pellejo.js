@@ -51,21 +51,31 @@ export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); re
       float ver = smoothstep(.56, .74, fbm(vPiel.xy*.19 + 9.)*1.25)*smoothstep(.15, .8, nm.y)*(1. - cara); base = mix(base, mix(vec3(.045,.125,.085), vec3(.11,.24,.12), poro + .5), ver*.55*hay);
       float are = smoothstep(2.6, .3, vMundo.y + 1.5*ruido(vMundo.xz*.9 + vMundo.y*.4) - .5)*step(14., vMundo.z); base = mix(base, vec3(.60,.42,.21), are*(.34 + .42*(1. - dentro))*hay);
     }
-    // El carey, placa por placa: anillos de crecimiento con su surco, vetas de miel sueltas que salen hacia el borde, el filo gastado y musgo en las juntas. En el filo (-2), los anillos siguen la orilla del pétalo.
+    // El carey, escudo por escudo. En el filo (-2), todo sale del rincón de adentro de cada pétalo.
     if (vPiel.z < -.5) {
-      float id = floor(vPiel.x/10. + .5), miel = vPiel.z > -.9 ? 0. : 1.; vec2 e = vec2(vPiel.x - id*10., vPiel.y); bool ala = vPiel.z < -1.5; float k = ala ? e.y : length(e); vec2 di = ala ? vec2(e.x*1.6, .3) : e/max(k, .02);
-      float on = k*7.5 + (ruido(di*2.1 + id*3.1) - .5)*.7, an = fract(on), paso1 = fwidth(on), ancho = max(.13, 2.2*paso1), ve2 = smoothstep(.45, .16, paso1), surco = smoothstep(0., ancho, an)*smoothstep(1., 1. - ancho, an), den = smoothstep(.10, .24, k);
-      base *= mix(1., mix(.92, 1., miel)*(mix(.84, .70, miel) + mix(.24, .36, miel)*surco)*(.90 + .20*azar1(vec2(floor(on), id))), ve2*den); relieve = .014*(ruido(e*26. + id) - .5)*smoothstep(.12, .03, fina);
-      cuesta = .040*mix(.6, 1., miel)*den*smoothstep(.24, .07, paso1)*(rampa(0., ancho, an) - rampa(1. - ancho, 1., an))*vec2(dFdx(on), dFdy(on));
+      float id = floor(vPiel.x/10. + .5), miel = vPiel.z > -.9 ? 0. : 1.; vec2 e = vec2(vPiel.x - id*10., vPiel.y); bool ala = vPiel.z < -1.5; vec2 v = ala ? vec2(e.x*1.9, e.y) : e; float k = ala ? e.y : length(e); vec2 di = v/max(length(v), .02);
+      // Los anillos con que fue creciendo: finos, cada uno con su surco.
+      float on = k*mix(7.5, 11., miel) + (ruido(di*2.1 + id*3.1) - .5)*.8, an = fract(on), paso1 = fwidth(on), ancho = max(.13, 2.2*paso1), ve2 = smoothstep(.45, .16, paso1), surco = smoothstep(0., ancho, an)*smoothstep(1., 1. - ancho, an), den = smoothstep(.10, .24, k);
+      cuesta = .040*mix(.6, .85, miel)*den*smoothstep(.24, .07, paso1)*(rampa(0., ancho, an) - rampa(1. - ancho, 1., an))*vec2(dFdx(on), dFdy(on)); relieve = .014*(ruido(e*26. + id) - .5)*smoothstep(.12, .03, fina);
+      float g = ruido(vMundo.xz*1.1 + vMundo.y*.8);
+      if (miel > .5) {
+        // Los rayos: nacen delgados en el centro, se abren hacia la orilla y cada uno llega hasta donde llega. Ámbar, y dentro del ámbar, miel.
+        float mide = length(vec2(fwidth(di.x), fwidth(di.y))), a1 = ruido(di*3.4 + id*3.7 + k*.45), a2 = ruido(di*8.2 + id*1.9 - k*.7), a3 = ruido(di*19. + id*5.3 + k*1.1), lar = .62 + .5*ruido(di*5.1 + id*9.);
+        a3 = mix(a3, .5, smoothstep(.02, .06, mide)); a2 = mix(a2, .5, smoothstep(.06, .16, mide));
+        float hebra = a1*.40 + a2*.36 + a3*.24, filo = mix(.30, 1., smoothstep(.008, .045, mide)), abre = mix(.60, .465, smoothstep(.05, .6, k)), ray = smoothstep(abre - .06*filo, abre + .035*filo, hebra)*smoothstep(lar + .16, lar - .10, k), claro = smoothstep(abre + .055, abre + .055 + .10*filo, hebra)*smoothstep(lar + .02, lar - .25, k), suyo = azar1(vec2(id, 7.)), rojo = smoothstep(abre - .13, abre - .13 + .11*filo, hebra)*smoothstep(lar + .30, lar, k);
+        base = mix(base*(.70 + .75*a3), vec3(.235,.082,.022), rojo*.85); base = mix(base, mix(vec3(.50,.185,.030), vec3(.60,.262,.045), suyo)*(.80 + .45*a2), ray); base = mix(base, mix(vec3(.86,.48,.11), vec3(.97,.63,.19), suyo), claro*.85);
+        base = mix(base, vec3(.88,.50,.13), .55*smoothstep(.32, .10, k)); { float bo = smoothstep(.115, .095, k + (a2 - .5)*.03); base = mix(base, vec3(.66,.33,.075)*(.78 + .5*ruido(e*46. + id)), bo*.9); relieve += .05*bo*(ruido(e*46. + id) - .3)*smoothstep(.12, .03, fina); } // el centro: el botón con que nació, granulado
+        base *= mix(1., .80 + .26*surco, ve2*den);
+        base = mix(base, vec3(.050,.022,.012), .80*smoothstep(.80, .95, k + (g - .5)*.05)); // la orilla, más honda: ahí se junta con el otro
+      } else {
+        base *= mix(1., .92*(.84 + .24*surco)*(.90 + .20*azar1(vec2(floor(on), id))), ve2*den);
+        base = mix(base, base*1.5 + .05, smoothstep(.86, .97, k + (g - .5)*.13)*.62);
+      }
       // Rayones: lo que ha rozado en tantos años. Van sueltos, cada placa con su rumbo.
-      float gi = id*2.4; vec2 ra = vec2(e.x*cos(gi) - e.y*sin(gi), e.x*sin(gi) + e.y*cos(gi)); float rz = smoothstep(.80, .93, ruido(vec2(ra.x*2.1 + id*5., ra.y*30.)))*smoothstep(.52, .70, ruido(ra*3.1 + id*1.3))*smoothstep(.20, .06, fina); base = mix(base, base*1.5 + vec3(.045,.05,.045), rz*.8); relieve -= .012*rz*smoothstep(.10, .03, fina);
-      float ve = ruido(di*4.6 + id*7.3 + k*.7)*.62 + ruido(e*8. + id*1.7)*.38; ve = smoothstep(.55, .78, ve)*smoothstep(.16, .5, k)*smoothstep(1., .72, k)*(ala ? .5 : 1.);
-      base = mix(base, mix(base*1.55 + .02, vec3(.58, .38, .14), miel), ve*.40);
-      // (869) Las llamas del carey salen del centro de la placa hacia la orilla.
-      { vec3 gC; vec2 dx = dFdx(e)*2.4, dy = dFdy(e)*2.4; vec2 tC = granoDe(vec3(ala ? e.x*2.4 : atan(e.y, e.x)*1.14592 + id*.7, k*2.4 + id*1.3, 0.), vec3(dx, 0.), vec3(dy, 0.), vec3(0., 0., 1.), CAPA_CAREY, 0., gC);
-        float ll = uTrama.x*den*smoothstep(1., .86, k); base = mix(base, mix(base*1.9 + .03, vec3(.66, .40, .11), miel), clamp(tC.x*1.5, 0., .7)*ll); base *= 1. + .5*min(tC.x, 0.)*ll; }
-      float g = ruido(vMundo.xz*1.1 + vMundo.y*.8), ga = smoothstep(.86, .97, k + (g - .5)*.13); base = mix(base, mix(base*1.5 + .05, vec3(.60, .50, .30), miel), ga*.62);
-      float mu = smoothstep(.84, .98, k + (g - .5)*.12)*(ala ? .55 : 1.)*smoothstep(.52, .66, ruido(vMundo.xz*.29 + 5.)); base = mix(base, mix(vec3(.05,.13,.05), vec3(.15,.25,.08), g), mu*.8);
+      float gi = id*2.4; vec2 ra = vec2(e.x*cos(gi) - e.y*sin(gi), e.x*sin(gi) + e.y*cos(gi)); float rz = smoothstep(.80, .93, ruido(vec2(ra.x*2.1 + id*5., ra.y*30.)))*smoothstep(.52, .70, ruido(ra*3.1 + id*1.3))*smoothstep(.20, .06, fina); base = mix(base, base*1.4 + vec3(.04,.035,.02), rz*.6); relieve -= .012*rz*smoothstep(.10, .03, fina);
+      // (869) De cerca, la veta del propio carey.
+      { vec3 gC; vec2 dx = dFdx(e)*2.4, dy = dFdy(e)*2.4; vec2 tC = granoDe(vec3(ala ? e.x*2.4 : atan(e.y, e.x)*1.14592 + id*.7, k*2.4 + id*1.3, 0.), vec3(dx, 0.), vec3(dy, 0.), vec3(0., 0., 1.), CAPA_CAREY, 0., gC); base *= 1. + .55*clamp(tC.x, -.6, .6)*uTrama.x*den; }
+      float mu = smoothstep(.88, .99, k + (g - .5)*.12)*(ala ? .4 : 1.)*smoothstep(.56, .70, ruido(vMundo.xz*.29 + 5.)); base = mix(base, mix(vec3(.060,.075,.030), vec3(.17,.18,.07), g), mu*mix(.7, .42, miel));
     }
     diffuseColor.rgb = base; cuesta *= 1. + .35*uTrama.y;
     ${PINTA_OJO}`,
@@ -78,6 +88,7 @@ export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); re
       for (int i = 0; i < ${FAROLES.length}; i++) { vec3 l = CAMINO[i] - vMundo; float a = max(0., 1. - length(l)/8.5); ca += a*a*(.45 + .55*max(dot(nw, normalize(l)), 0.)); }
       outgoingLight = mix(outgoingLight, mix(vec3(dot(outgoingLight, vec3(.30, .52, .18))), outgoingLight, .70)*.56 + diffuseColor.rgb*(vec3(.016,.026,.052) + lu*vec3(.085,.128,.215) + (ba*.34 + min(ca, 1.2)*1.5*uFaroles)*vec3(1.,.50,.19)) + diffuseColor.rgb*vec3(.20,.32,.60)*borde*lu, uNoche); }
     outgoingLight += diffuseColor.rgb*propia*uNoche*.45; // los ojos, de noche
+    if (vPiel.z < -.9) outgoingLight += diffuseColor.rgb*vec3(.34,.20,.10)*uNoche*(.45 + .55*smoothstep(8., 26., vMundo.y)); // el carey guarda algo de la tarde: de noche se sigue leyendo
     outgoingLight = mix(outgoingLight, vec3(1., .985, .95)*mix(1.05, .62, uNoche), brilla);
-    if (vPiel.z < -.5) { vec3 vi = normalize(vViewPosition), re = reflect(-vi, normal); outgoingLight += uNiebla*pow(1. - max(dot(normal, vi), 0.), 3.)*.30 + uLuz*pow(max(dot(re, normalize((viewMatrix*vec4(uLuzDe, 0.)).xyz)), 0.), 26.)*.22; }`,
+    if (vPiel.z < -.5) { vec3 vi = normalize(vViewPosition), re = reflect(-vi, normal); outgoingLight += uNiebla*pow(1. - max(dot(normal, vi), 0.), 3.)*.30 + uLuz*(pow(max(dot(re, normalize((viewMatrix*vec4(uLuzDe, 0.)).xyz)), 0.), 26.)*.22 + (vPiel.z < -.9 ? .42 : 0.)*pow(max(dot(re, normalize((viewMatrix*vec4(uLuzDe, 0.)).xyz)), 0.), 120.)); }`,
 }); };
