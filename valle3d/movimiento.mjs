@@ -47,7 +47,7 @@ await writeFile(archivo, outputFiles[0].text);
 const { vida, hay, llegan, MOMENTO_MUNDO, ratoMundo, momentos, MOMENTO, DIARIO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, tres, ratosDe, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 /** (666) Quienes solo viven en un mundo: en la app llegan después (aparte.js); aquí, desde el principio. */
-const visita = hay('plaza-viva'), mapa = ['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '');
+const visita = hay('plaza-viva'), mapa = Math.max(0, ['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '')); // los demás hacen la función con los colores del valle
 const datoDe = (k, dato) => CARTELES[k] && !dato.includes('/') ? (dato || '2') + '/' + mapa + (DICIEMBRE ? '/portal' : '') : dato;
 const diez = hay('los-diez');
 if (diez) llegan(diez.visten);

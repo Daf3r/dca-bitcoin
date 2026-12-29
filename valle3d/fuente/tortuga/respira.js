@@ -12,8 +12,8 @@ export function pesoDe(x, y, z) {
   return 0;
 }
 /** Lo que gira el párpado de arriba al cerrarse, en radianes. */
-export const CIERRA = 1.72;
-/** Un saludo cada dos minutos: tres vaivenes en nueve segundos. La respiración, cada siete segundos y medio; el parpadeo, cada seis. `ojos`: de cada uno, su centro y el eje de su párpado. */
+export const CIERRA = 2.3;
+/** Un saludo cada dos minutos: tres vaivenes en nueve segundos. La respiración, cada siete segundos y medio; el parpadeo, cada seis. `ojos`: de cada uno, su centro, el eje de su párpado, hacia dónde mira y cuánto le cae el párpado: al bajar se endereza, que a medio cerrar y caído se vería triste. */
 export const mueve = (ojos) => ({
   cabeza: 'uniform float uReloj, uDuerme;',
   vertice: `{
@@ -21,8 +21,11 @@ export const mueve = (ojos) => ({
     if (cierra > .5) {
       vec3 C = cierra > 1.5 ? ${V3(ojos[1].c)} : ${V3(ojos[0].c)}, A = cierra > 1.5 ? ${V3(ojos[1].eje)} : ${V3(ojos[0].eje)};
       float f = mod(uReloj + 1.3, 6.), g = ${G(CIERRA)}*max(uDuerme, smoothstep(0., .11, f)*smoothstep(.36, .17, f)), co = cos(g), se = sin(g);
-      vec3 q = transformed - C; transformed = C + q*co + cross(A, q)*se + A*dot(A, q)*(1. - co);
-      vNormal = normalize(normalMatrix*(objectNormal*co + cross(A, objectNormal)*se + A*dot(A, objectNormal)*(1. - co)));
+      vec3 Z = cierra > 1.5 ? ${V3(ojos[1].mira)} : ${V3(ojos[0].mira)}, q = transformed - C, n = objectNormal;
+      float h = (cierra > 1.5 ? ${G(ojos[1].cae)} : ${G(ojos[0].cae)})*smoothstep(0., .55, g), ch = cos(h), sh = sin(h);
+      q = q*ch + cross(Z, q)*sh + Z*dot(Z, q)*(1. - ch); n = n*ch + cross(Z, n)*sh + Z*dot(Z, n)*(1. - ch);
+      transformed = C + q*co + cross(A, q)*se + A*dot(A, q)*(1. - co);
+      vNormal = normalize(normalMatrix*(n*co + cross(A, n)*se + A*dot(A, n)*(1. - co)));
     }
     if (w > 3.99) transformed.x += .30*sin(uReloj*.5712)*(w - 4.);
     else if (w > 1.99) {

@@ -13,7 +13,7 @@ const { sin, cos, min, max, hypot, PI, abs } = Math;
 /** Una palmera suelta: el tronco cimbrado, con sus anillos, y nueve palmas en arco. `n`, cuántas; de lejos bastan menos. */
 function palmera(n = 9) {
   const m = new Modelo(), az = semilla(77), eje = (u) => [0.5 * u * u, 3.7 * u, 0.16 * u], N = min(9, max(6, n)), K = n < 8 ? 4 : 5;
-  m.tubo(Array.from({ length: 7 }, (_, i) => eje(i / 6)), (t) => 0.15 - 0.06 * t + 0.06 * (1 - t) ** 6, (_x, _y, _z, i) => (Math.floor(i / 4) % 2 ? '#937453' : '#b0926f'), { n: 3, tramos: 7, tapas: false });
+  m.tubo(Array.from({ length: 7 }, (_, i) => (i ? eje(i / 6) : [0, -0.4, 0])), (t) => 0.15 - 0.06 * t + 0.06 * (1 - t) ** 6, (_x, _y, _z, i) => (Math.floor(i / 4) % 2 ? '#937453' : '#b0926f'), { n: 3, tramos: 7, tapas: false });
   const [cx, cy, cz] = eje(1), pos = [], col = [], V = new T.Vector3(), c = new T.Color(), A = new T.Color('#2f8a4e'), B = new T.Color('#9ad05c');
   for (let i = 0; i < 2; i++) m.pon(new T.OctahedronGeometry(0.14, 0), '#8a5a2c', { x: cx + cos(i * 2.1) * 0.14, y: cy - 0.12, z: cz + sin(i * 2.1) * 0.14 });
   for (let h = 0; h < N; h++) {

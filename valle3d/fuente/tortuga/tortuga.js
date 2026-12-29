@@ -114,13 +114,13 @@ function enCara(x, y) { const e = 0.12, z = frente(x, y), n = new T.Vector3(-(fr
 /** Los ojos: dónde, cuánto se abren hacia los lados y su tamaño. Miran casi de frente, un poco hacia el pueblo. */
 const OJO = { x: 3.95, y: 2.35, z: 4.75, ry: 0.34, rx: -0.04, rz: 0.1, r: 2.42, sx: 1 };
 const enMundo = (() => { const m = new T.Matrix4().compose(new T.Vector3(CAB.x, CAB.y, CAB.z), new T.Quaternion().setFromEuler(new T.Euler(CAB.rx, CAB.ry, 0, 'YXZ')), new T.Vector3(CAB.s, CAB.s, CAB.s)); return m; })();
-const OJOS = [-1, 1].map((l) => ({ c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: new T.Vector3(1, 0, 0).applyEuler(new T.Euler(OJO.rx, OJO.ry * l, -OJO.rz * l, 'YXZ')).transformDirection(enMundo).toArray() }));
 /** Cuánto cae el párpado hacia afuera: con la punta de adentro más alta, la mirada es dulce; al revés, enojada. El de la izquierda cae más: la cabeza está vuelta hacia el pueblo, y de frente se vería al revés. */
 const CAE = { [-1]: 0.56, 1: 0.32 };
+const OJOS = [-1, 1].map((l) => { const eje = (...v) => new T.Vector3(...v).applyEuler(new T.Euler(OJO.rx, 0.14 * l, 0, 'YXZ')).transformDirection(enMundo).toArray(); return { c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: eje(1, 0, 0), mira: eje(0, 0, 1), cae: CAE[l] * l }; });
 function ojo(c, l) {
   const { r, sx } = OJO, casq = (R, col, th, mira, o = {}) => c.en({ rx: mira[0], ry: mira[1] }, () => { const g = new T.SphereGeometry(R, 32, o.m ?? 8, 0, ARO, 0, th); g.rotateX(Math.PI / 2); c.pon(g, col, o); });
   c.en({ x: OJO.x * l, y: OJO.y, z: OJO.z, rx: OJO.rx, ry: OJO.ry * l, rz: -OJO.rz * l, sx, sy: 1, sz: 1 }, () => {
-    c.pon(new T.SphereGeometry(r, 32, 20), '#fffaf0'); const M = [0.04, -0.37 * l];
+    const M = [0.04, -0.37 * l]; c.pon(new T.SphereGeometry(r * 0.965, 32, 20), PIEL[2]); casq(r, '#fffaf0', 1.3, [0, -0.2 * l], { m: 14 }); // el blanco, solo por delante: dormida, de lado se ve piel
     // El iris, grande y redondo; la pupila, casi todo él, y dos luces arriba del mismo lado: mira a quien la mira.
     casq(r * 1.012, '#3f7f8c', 0.88, M); casq(r * 1.02, '#5aa9a8', 0.8, M); casq(r * 1.03, '#1d2233', 0.66, M);
     casq(r * 1.045, '#ffffff', 0.25, [M[0] - 0.34, M[1] + 0.24], { m: 5 }); casq(r * 1.045, '#ffffff', 0.12, [M[0] + 0.3, M[1] - 0.3], { m: 4 }); casq(r * 1.026, '#8fd6cc', 0.2, [M[0] + 0.62, M[1] + 0.02], { m: 4 });
@@ -176,7 +176,8 @@ export function tortuga() {
   const c = new Cuerpo();
   { const m = new Modelo(); m.detalle = 1; carey(m); const g = m.geometria(0); c.pon(g, g.attributes.color.array, { piel: () => [0, 0, -1] }); }
   // El cuello, con sus pliegues: sale chato por debajo del borde, como en las de verdad, y así el camino le pasa por encima.
-  { const K = new T.CatmullRomCurve3([[3, 11.8, 4], [4, 12, 16], [5.8, 12.4, 24.5], [7.2, 13.6, 30], [7.8, 14.4, 33.4]].map((p) => new T.Vector3(...p))), N = 44, S = 34, uv = [], g = manta(S + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), d = K.getTangent(t), l = new T.Vector3(d.z, 0, -d.x).normalize(), n = new T.Vector3().crossVectors(d, l).normalize(), a = (j / S) * ARO - Math.PI / 2, s = Math.sin(a), r = mezcla(9.4, 6, t) * (1 + 0.035 * Math.sin(t * 40)), b = paso(-0.2, -0.55, s); const chato = mezcla(0.66, 1, paso(22, 32, q.z)); q.addScaledVector(l, Math.cos(a) * r).addScaledVector(n, s * r * chato); uv.push([t * 30 + 70, a * 7, 1 - b]); return [q.x, q.y, q.z, tinte(tinte(PIEL[0], PIEL[1], t), PANZA, b)]; }); const P = g[0].attributes.position.array; alDerecho(g[0], (i) => { const q = K.getPoint(Math.floor(i / (S + 1)) / N); return { x: P[i * 3] - q.x, y: P[i * 3 + 1] - q.y, z: P[i * 3 + 2] - q.z }; }); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] }); }
+  { const K = new T.CatmullRomCurve3([[3, 11.8, 4], [4, 12, 16], [5.8, 12.4, 24.5], [7.2, 13.6, 30], [7.8, 14.4, 33.4]].map((p) => new T.Vector3(...p))), N = 44, S = 34, uv = [], g = manta(S + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), d = K.getTangent(t), l = new T.Vector3(d.z, 0, -d.x).normalize(), n = new T.Vector3().crossVectors(d, l).normalize(), a = (j / S) * ARO - Math.PI / 2, s = Math.sin(a), r = mezcla(9.4, 6, t) * (1 + 0.035 * Math.sin(t * 40)), b = paso(-0.2, -0.55, s); const chato = s > 0 ? mezcla(0.66, 1, paso(22, 32, q.z)) : mezcla(0.66, 0.74, paso(24, 33, q.z)); // la papada queda dentro de la cabeza
+  q.addScaledVector(l, Math.cos(a) * r).addScaledVector(n, s * r * chato); uv.push([t * 30 + 70, a * 7, 1 - b]); return [q.x, q.y, q.z, tinte(tinte(PIEL[0], PIEL[1], t), PANZA, b)]; }); const P = g[0].attributes.position.array; alDerecho(g[0], (i) => { const q = K.getPoint(Math.floor(i / (S + 1)) / N); return { x: P[i * 3] - q.x, y: P[i * 3 + 1] - q.y, z: P[i * 3 + 2] - q.z }; }); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] }); }
   c.en(CAB, () => cara(c));
   aleta(c, ALETAS[0]); aleta(c, ALETAS[1], [-0.1, 0.55, 0.84], { debajo: true });
   // Atrás, las dos chicas, que hacen de timón, y la colita. La izquierda va más cerrada, para no tapar el túnel del tren.
