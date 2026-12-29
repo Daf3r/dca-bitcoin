@@ -2,7 +2,7 @@
 // Quién va a qué hora, en juntos-plan.js; los juegos, en juegos.js; dónde se ponen, en juntos-lugares.js. Aquí está lo que hacen parados junto a ellos, y la pelota.
 import * as T from 'three';
 import { hay } from './aparte.js';
-import { JUNTOS } from './con-ellos.js';
+import { JUNTOS, prestados } from './con-ellos.js';
 import { cosasDelBarrilete } from './barrilete.js';
 import { TOMA as V } from './gestos.js';
 import { SUYAS } from './juego-propio.js';
@@ -149,32 +149,35 @@ export function juegos(visitas = {}) {
   const extra = hay('otras-rondas');
   sumaRondas(extra?.RONDAS);
   if (extra) Object.assign(COSAS, extra.objetos(pieza));
-  JUNTOS.dia = dia;
-  JUNTOS.va = (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; };
+  const presta = prestados();
+  presta.pone(JUNTOS, 'dia', () => dia);
+  presta.pone(JUNTOS, 'va', () => (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; });
   let invitados, omite, ultimo;
   // Al reducir el reloj al día (tres.js) puede perder unos picosegundos.
   const durante = (s) => JUNTOS.hoy?.retos?.find(p => p.inicio <= s + 1e-9 && s + 1e-9 < p.fin);
   const reto = (s) => { const p = invitados && durante(s); return p !== omite ? p : null; };
-  JUNTOS.hace = (r, q, c, dura) => {
+  presta.pone(JUNTOS, 'hace', () => (r, q, c, dura) => {
     const d = JUNTOS.hoy;
     if (!d?.llegan) return;
     const h = hace(r, q, c, dura, d.llegan[r] ?? 1e9);
     if (!invitados) return h;
     const s = d.plan.ratos[r].c0 + c, p = reto(s);
     return p ? invitados.reacciona(p.turno, max(0, s - p.inicio), q, h) : h;
-  };
+  });
   const G = new T.Group(), S = sombras(2), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), hechas = {}, palmas = new Map();
-  let suyas = null;
+  let suyas = null, ellos = null;
   G.name = 'juegos'; G.add(S);
   const pisa = (i, x, z, r, alto) => { const n = r * (1 + 0.25 * alto) * paso(6, 2, alto); S.setMatrixAt(i, M.makeScale(n, 1, n).setPosition(x, pisoAbajo(x, z) + 0.03, z)); };
   return {
     grupo: G, todos: [],
+    /** El valle se apaga: se lleva lo suyo. (812) */
+    retira() { presta.retira(); if (JUNTOS.tres === ellos) JUNTOS.tres = null; },
     // Una descarga a mitad del turno no debe hacer aparecer invitados
     // ni cambiar las manos de la familia hasta la próxima entrada.
     invita(x) { if (x !== invitados) { invitados = x; omite = durante(ultimo); } },
     abre: (_plan, s, cual) => (JUNTOS.hoy?.portones ?? []).reduce((k, [q, a, b]) => (q === cual ? max(k, entre(a, a + 0.7, b, b + 0.7, s)) : k), 0),
     mueve(_t, { plan, seg, salta, tres }) {
-      JUNTOS.tres = tres;
+      JUNTOS.tres = ellos = tres;
       ultimo = seg;
       const quien = (q) => tres.find(s => s.quien === q) ?? visitas.compania?.todos.find(s => s.quien === q);
       if (invitados) {

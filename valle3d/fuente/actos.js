@@ -14,6 +14,8 @@ const { abs, atan, atan2, cos, exp, hypot, max, min, PI, sin, tan } = Math;
 const CABEZA = 2, MANOS = [11, 12];
 /** Cada cuánto se mira a cada quien, y cuánto pesa lo de antes. */
 const CADA = 0.25, RECUERDA = 3.2;
+/** Por dónde ha andado: un punto cada tantos segundos, y cuántos. Un gesto empieza cuando se mueve tanto después de estar tan quieto, por tantos segundos. */
+const HUELLA = 1, HUELLAS = 20, SUBE = 0.24, BAJA = 0.11, CALMA = 1.2;
 /** Un grupo: hasta dónde se juntan (metros, para un oso de 3.5), cuánto puede medir, hasta dónde se busca a los suyos y desde dónde les habla quien los tiene enfrente. */
 const JUNTOS = 4.8, ANCHO = 13, CERCANOS = 20, DE_FRENTE = 15;
 /** El plano: cuántas veces abarca a lo alto lo que mide un oso. Abierto: «la tele no debe sentirse con un acercamiento» (710). */
@@ -22,8 +24,10 @@ const ABARCA = 5.8, FOV = 30, GIROS = [0, 0.2, -0.2, 0.4, -0.4, 0.62, -0.62, 0.8
 const CORRE = 1.3;
 /** Los que se turnan en «Un rato con un hermano». */
 const CUATRO = ['guia', 'chiquitin', 'camisita', 'peque'];
-/** Lo que hacen en su casa y vale la pena ver de cerca. */
-const EN_CASA = new Set(['cenan', 'cuento', 'despiertan']);
+/** Desde qué altura están en su nieve. Ahí, sentados, ya se les ve en la vista de la cumbre: solo se acompaña a quien sirve o va de un lado a otro. */
+const EN_SU_NIEVE = 24;
+/** Lo que dura un rato: con quien anda, con dos que no se mueven y con uno solo. Lo que se espera, cuando mucho, a que empiece el gesto; y a qué distancia se pasa de uno a otro. */
+const DURA = 48, DURA_DOS = 44, DURA_UNO = 24, ESPERA = 11, AL_LADO = 13;
 /** Donde va la placa del saldo, en la pantalla, de −1 a 1: que ninguna cara quede debajo. */
 const PLACA = [-1, -0.2, 0.28, 1];
 
@@ -103,12 +107,15 @@ export function actos(v) {
       o.updateWorldMatrix(true, true);
       const m = o.matrixWorld, alto = m.getMaxScaleOnAxis() * 100, p = new T.Vector3().setFromMatrixPosition(m);
       if (alto < 1) continue; // aún está creciendo o ya se va
-      const cara = new T.Vector3().setFromMatrixPosition(s.huesos[CABEZA].matrixWorld), manos = MANOS.map((i) => new T.Vector3().setFromMatrixPosition(s.huesos[i].matrixWorld).sub(p)), q = visto.get(s) ?? { mueve: 0.2, anda: 0, rumbo: new T.Vector3(), p, manos, cara, llego: t - abre > 60 ? t : -Infinity };
+      const cara = new T.Vector3().setFromMatrixPosition(s.huesos[CABEZA].matrixWorld), manos = MANOS.map((i) => new T.Vector3().setFromMatrixPosition(s.huesos[i].matrixWorld).sub(p)), q = visto.get(s) ?? { mueve: 0.2, anda: 0, rumbo: new T.Vector3(), p, manos, cara, llego: t - abre > 60 ? t : -Infinity, gestos: [], calma: 0, huella: [], piso: -9 };
       if (dt > 0 && dt < 2 && q.t === t - dt) {
         const k = 1 - exp(-dt / RECUERDA), va = p.distanceTo(q.p) / dt, mano = max(...manos.map((x, i) => x.distanceTo(q.manos[i]))) / alto / dt, voltea = cara.clone().sub(p).distanceTo(B.copy(q.cara).sub(q.p)) / alto / dt;
         q.anda += (va - q.anda) * k;
         q.rumbo.lerp(B.copy(p).sub(q.p).divideScalar(dt), 1 - exp(-dt / 0.8));
         q.mueve += (min(1.5, mano + voltea * 1.4) - q.mueve) * k;
+        // (811) Cuándo empieza cada gesto: si se repiten parejo, se sabe cuándo viene el siguiente.
+        if (mano > SUBE) { if (q.calma > CALMA) { q.gestos.push(t); if (q.gestos.length > 6) q.gestos.shift(); } q.calma = 0; } else if (mano < BAJA) q.calma += dt;
+        if (!(t - q.piso < HUELLA)) { q.piso = t; q.huella.push(p); if (q.huella.length > HUELLAS) q.huella.shift(); }
       }
       visto.set(s, Object.assign(q, { t, p, manos, cara, alto }));
       const g = atan2(m.elements[8], m.elements[10]);
@@ -117,6 +124,21 @@ export function actos(v) {
   }
   /** Quién es de quién. */
   const clases = () => { const c = new Map(), l = []; for (const f of FUENTES.values()) { const r = f(v); if (!r) continue; for (const s of r.son ?? []) c.set(s, r.de); l.push(...(r.actos ?? [])); } return { c, l }; };
+
+  /** De 0 a 1, si va de un lugar a otro: cuánto se ha alejado, y qué tan derecho. Quien corre alrededor de la fuente no va a ningún lado. */
+  function viaja(/** @type {any} */ s) {
+    const { huella: h = [], p } = visto.get(s) ?? {};
+    if (h.length < 3) return 0;
+    const lejos = max(...h.map((/** @type {T.Vector3} */ x) => x.distanceTo(p))), andado = h.reduce((/** @type {number} */ a, /** @type {T.Vector3} */ x, /** @type {number} */ i) => a + x.distanceTo(h[i + 1] ?? p), 0);
+    return lejos < 2 ? 0 : tope(lejos / 6) * tope((1.7 * lejos) / andado);
+  }
+  /** Cuántos segundos faltan para que empiece otra vez su gesto, si los repite parejo; si no se sabe, 0. */
+  function empieza(/** @type {any} */ s) {
+    const g = visto.get(s)?.gestos ?? [], d = g.slice(1).map((/** @type {number} */ x, /** @type {number} */ i) => x - g[i]), m = d.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) / (d.length || 1);
+    if (d.length < 2 || m < 3 || max(...d) - min(...d) > 0.6 + m * 0.12) return 0;
+    const falta = m - ((v.reloj - g[g.length - 1]) % m);
+    return falta < ESPERA ? falta : 0;
+  }
 
   /** Los que están juntos, empezando por el que más hace. */
   function grupos(/** @type {Map<any, string>} */ c) {
@@ -213,7 +235,7 @@ export function actos(v) {
   function buscale(/** @type {any} */ x) {
     const va = busca(x.g), nuevo = { t: v.reloj, plano: null, x: centro(x.g, 'x'), z: centro(x.g, 'z') };
     buscando = true;
-    aRatos(va).then((plano) => { nuevo.plano = plano; planos.set(x.id, nuevo); if (planos.size > 40) planos.delete(planos.keys().next().value); }).finally(() => { buscando = false; });
+    aRatos(va, () => !v.apagado).then((plano) => { nuevo.plano = plano; planos.set(x.id, nuevo); if (planos.size > 40) planos.delete(planos.keys().next().value); }).finally(() => { buscando = false; });
   }
 
   /** Los hermanos en su prado: la cámara, de donde nadie más quede partido por el borde. */
@@ -237,24 +259,27 @@ export function actos(v) {
       return l;
     },
     /** La cámara va a ir con este: lo dice la app justo antes de volar (`ve('acto')`). */
-    escoge(/** @type {Acto} */ a, dura = 50) { este = { ...a, desde: v.reloj, dura, x: 0, gira: 0, t: v.reloj }; },
-    /** (811) «Un rato con…»: a quién se acompaña, y desde dónde. `de`: 'hermano', uno distinto cada vez (`n`); 'peluche', el cachorrito; 'vecino', alguien del pueblo que ande en algo. Si los de la familia están sentados en su
-     * casa, que ya se ve en su vista, se va con un vecino. Si a nadie se le ve bien, nada. @param {string} de @param {number} n @returns {Promise<Acto | null>} */
+    escoge(/** @type {Acto} */ a, dura = 50) { a.sigue?.arranca(); este = { ...a, desde: v.reloj, dura, x: 0, gira: 0, t: v.reloj }; },
+    /** (811) «Un rato con…»: a quién se acompaña, y desde dónde. `de`: 'hermano', uno distinto cada día (`n`); 'peluche', el cachorrito; 'vecino', alguien del pueblo: primero quien va de un lugar a otro, después quien trabaja con las
+     * manos y, si no hay nadie más, quien está parado. Si los de la familia están sentados en su nieve, que ya se ve en su vista, se va con un vecino. Si a nadie se le ve bien, nada. `en`: los segundos que faltan para que empiece su gesto.
+     * @param {string} de @param {number} n @returns {Promise<(Acto & { dura: number, en: () => number }) | null>} */
     async rato(de, n) {
       if (!tapa.lista(v.momento)) return null;
       mira();
-      const { c } = clases(), a = v.her.anda, enAlgo = Boolean(a && !a.van && (a.fuera || EN_CASA.has(a.rato))), suyos = gente.filter((q) => c.get(q.s) === 'hermanos'), guia = suyos.find((q) => q.quien === 'guia');
-      let l = suyos.filter((q) => (de === 'hermano' ? enAlgo && CUATRO.includes(q.quien) : q.quien === de && (enAlgo || !guia || hypot(q.x - guia.x, q.z - guia.z) > CERCANOS)));
+      const { c } = clases(), a = v.her.anda, abajo = (/** @type {any} */ q) => q.y < EN_SU_NIEVE || (de === 'peluche' && (q.anda > 0.2 || q.mueve > 0.3)), suyos = a?.van ? [] : gente.filter((q) => c.get(q.s) === 'hermanos' && abajo(q));
       const turno1 = (/** @type {any} */ q) => (CUATRO.indexOf(q.quien) + n) % 4;
-      l.sort((x, z) => turno1(x) - turno1(z));
+      let l = suyos.filter((q) => (de === 'hermano' ? CUATRO.includes(q.quien) : q.quien === de)).sort((x, z) => turno1(x) - turno1(z));
       if (!l.length) {
-        const va = (/** @type {any} */ q) => q.vivo + (q.anda > 0.2 ? 0.4 : 0);
-        l = gente.filter((q) => !c.has(q.s) && q.vivo > 0.3).sort((x, z) => va(z) - va(x));
-        l.unshift(...l.splice(n % min(3, max(1, l.length)), 1));
+        const nivel = (/** @type {any} */ q) => (viaja(q.s) > 0.4 ? 2 : q.mueve > 0.2 ? 1 : 0), azar = (/** @type {any} */ q) => abs(sin((n + 1) * 12.9 + [...q.quien].reduce((h, x) => h * 7 + x.charCodeAt(0), 1) * 0.37));
+        l = gente.filter((q) => !c.has(q.s)).sort((x, z) => nivel(z) - nivel(x) || azar(x) - azar(z));
       }
-      for (const { s, quien } of l.slice(0, 5)) {
-        const sigue = acompana(v, { tapa, nota, camara, mira, gente: () => gente }, s);
-        if ((await aRatos(sigue.elige())) < 2.6) return { id: `rato:${quien}`, clase: c.get(s) ?? 'vecinos', viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], sigue };
+      const globo = () => v.globo?.position ?? null;
+      for (const q of l.slice(0, 6)) {
+        const { s, quien } = q, clase = c.get(s) ?? 'vecinos', b = globo(), vuela = Boolean(b && hypot(b.x - q.x, b.z - q.z) < 2.5 && q.y > b.y - 1), quieto = !vuela && q.anda < 0.25 && viaja(s) < 0.4;
+        // Con quién se sigue: el que más hace de los que tiene al lado.
+        const luego = quieto ? gente.filter((w) => w.s !== s && (c.get(w.s) ?? 'vecinos') === clase && w.anda < 0.4 && abs(w.y - q.y) < 2.5 && hypot(w.x - q.x, w.z - q.z) > 2 && hypot(w.x - q.x, w.z - q.z) < AL_LADO).sort((x, z) => z.mueve - x.mueve)[0] : null;
+        const sigue = acompana(v, { tapa, nota, camara, pantalla: enPantalla, mira, gente: () => gente, suyos: (/** @type {any} */ x, /** @type {any} */ z) => (c.get(x) ?? '') === (c.get(z) ?? ''), globo }, s, { luego: luego?.s, quieto, vuela });
+        if ((await aRatos(sigue.elige(), () => !v.apagado)) < 2.8) return { id: `rato:${quien}`, clase, viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], sigue, dura: quieto ? (luego ? DURA_DOS : DURA_UNO) : DURA, en: () => empieza(s) };
       }
       return null;
     },

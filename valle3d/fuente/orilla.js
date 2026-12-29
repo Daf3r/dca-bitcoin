@@ -675,6 +675,12 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     ponBuzon: (m, carta) => ponBuzon(m === null ? null : deLa(m), carta),
     get buzon() { return buz.k === 1 ? buz.o.position : null; },
     get cuenta() { return { vivos: vivos.size, faltan: faltan.length + (obraEn ? 1 : 0) }; },
-    destruye() { for (const q of [...vivos.keys()]) tira(q); if (obraEn) tira(obraEn.q); ponBanderines([]); junta(); },
+    destruye() {
+      for (const q of [...vivos.keys()]) tira(q);
+      if (obraEn) tira(obraEn.q);
+      ponBanderines([]);
+      junta();
+      for (const m of Object.values(MAT ?? {})) m.dispose(); // (812) son de todos los valles: sin esto recuerdan el motor que los pintó
+    },
   };
 }

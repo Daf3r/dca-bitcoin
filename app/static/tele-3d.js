@@ -132,8 +132,6 @@ let viva = null;
 let hecho = -1;
 /** El programa que aún va de camino a la portada para empezar: si entra una compra, no se le espera. @type {object | null} */
 let previa = null;
-/** Lo que dura «Un rato con…», con el vuelo de ida. */
-const RATO = 48;
 /** Si ya han pasado estos segundos del turno, se deja para el siguiente: a medias no se entiende. */
 const TARDE_YA = 9, TURNO = 40;
 /** Empieza un programa: un recuerdo o, por su nombre, una escena. @param {import('./tele-recuerdos.js').Recuerdo | string} que @param {boolean} [seguidos] de ese recuerdo se sigue con los demás, hasta hoy */
@@ -173,10 +171,11 @@ function rato(de) {
   previa = volando;
   t.hace(async () => {
     await aCasa(t);
-    const acto = await v.tele.rato(de, n);
-    await t.hasta(() => true);
+    const acto = await v.tele.rato(de, n), ida = cielo.hora() >= 19 ? 5 : 4.2;
+    // Se llega cuando el gesto empieza, no a la mitad: si se sabe cuándo, se espera en la portada.
+    await t.dura(Math.max(0, (acto?.en() ?? 0) - ida));
     volando = previa = null;
-    if (acto) ve('acto', cielo.hora() >= 19 ? 5 : 4.2, RATO, { id: acto.id, parte: acto.clase === 'hermanos' ? 'hermanos' : 'plaza', acto });
+    if (acto) ve('acto', ida, acto.dura, { id: acto.id, parte: acto.clase === 'hermanos' ? 'hermanos' : 'plaza', acto });
   });
   return true;
 }

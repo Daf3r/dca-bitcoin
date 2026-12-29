@@ -1251,9 +1251,10 @@ export async function montar(lienzo, op) {
   /** (807) A quién mira la tele cuando sale de paseo (actos.js). @type {any} */
   let mirones = null;
   const LAVIVA = 'tele-viva', prestado = {
+    get apagado() { return destruido; },
     e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
-    osos, vec, her, get gua() { return gua; }, get mirador() { return mirador; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
+    osos, vec, her, get gua() { return gua; }, get mirador() { return mirador; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
     get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
     casa: () => portada(), get reloj() { return reloj; }, faroles: linternas, marcas: ETAPAS,
@@ -2340,6 +2341,7 @@ export async function montar(lienzo, op) {
       mirador?.destruye();
       alla.destruye();
       ori.destruye();
+      for (const v of Object.values(her.visitas)) v.retira?.(); // (812)
       viva = false;
       destruido = true;
       juntas?.cierra();
