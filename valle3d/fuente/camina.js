@@ -1,7 +1,7 @@
 // A pie de un sitio a otro del pueblo. La plaza es una cuadrícula de medio metro: lo que estorba (la fuente, las bancas, las casas, la mesa de
 // hoy, quien está parado) cuesta caro, y el camino más barato la rodea solo. Cada paseo es una función del tiempo: se puede preguntar dónde
 // irá alguien dentro de seis segundos, y con eso nadie se topa con nadie y los que se cruzan se saludan.
-import { BANCA } from './quiosco.js';
+import { BANCA, TRASERA } from './quiosco.js';
 import { MUELLE, PUENTE } from './laguna.js';
 import { A_HUERTO, PUESTOS_PLAZA } from './mundo.js';
 import { PIE_CEIBA, PISO, PLAZA } from './pueblo.js';
@@ -15,6 +15,7 @@ export const FIJOS = [
   [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-58.4, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-24.3, 98.3, 0.85], [-39.5, 94.9, 0.4],
   [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [BANCA - 1.2, BANCA + 1.2, 97.9, 98.9],
   ...PUESTOS_PLAZA,
+  ...(TRASERA ? [TRASERA.huella, TRASERA.maceta] : []),
 ];
 /** (669) Los muebles y lo que saque la escena, con `mas` metros de más: para quien lleva capa, martillo o escudo. A las dos bancas de delante, menos: así cruza por el centro y no por el césped. */
 export const holgados = (mas, estorbos = []) => [...FIJOS, ...estorbos].filter((e) => e.length === 3).map(([x, z, r]) => [x, z, r + CUERPO + (r === 0.9 && z > 111 ? mas - 0.7 : mas)]);

@@ -1,6 +1,6 @@
 // El pueblo: iglesia, kiosco, ceiba, tiendas, casas con teja, fuente, faroles y plaza. Todo lo quieto va en una sola malla;
 // los vidrios, en otra que se enciende de noche.
-import { ALERO, BANCA, FAROL, gancho, medioArco, poste, TARIMA, tarima } from './quiosco.js';
+import { ALERO, BANCA, FAROL, gancho, medioArco, poste, TARIMA, tarima, TRASERA } from './quiosco.js';
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { adornaPlaza, casa, remate, tejado } from './aldea.js';
@@ -182,7 +182,7 @@ export function ventanaArco(m, v, x, y, z, w, h, marco, ry) {
 function kiosco(m, v, X, Z) {
   const R = 2.15, y = PISO, n = 8, AZ = '#1c9c9c', AZO = '#157d80';
   m.en({ x: X, y, z: Z, ry: Math.PI / 8 }, () => {
-    tarima(m, R);
+    tarima(m, R, PISO);
     for (let i = 0; i < n; i++) {
       const a = poste(i), x = Math.cos(a) * R, z = Math.sin(a) * R;
       m.cil(0.12, 0.1, 3.63 + ALERO - TARIMA, '#fffaf0', { x, y: (3.62 + ALERO + TARIMA) / 2, z, n: 10 }).cil(0.18, 0.18, 0.16, AZ, { x, y: TARIMA + 0.08, z, n: 10 }).cil(0.13, 0.2, 0.2, AZ, { x, y: 3.55 + ALERO, z, n: 10 });
@@ -190,8 +190,8 @@ function kiosco(m, v, X, Z) {
       m.cil(0.17, 0.143, 0.065, '#e8b251', { x, y: TARIMA + 0.19, z, n: 10 }).cil(0.125, 0.15, 0.09, '#e8b251', { x, y: 3.41 + ALERO, z, n: 10 });
       const mitad = medioArco(i), b = a + mitad, L = 2 * R * Math.sin(mitad), q = R * Math.cos(mitad);
       m.en({ x: Math.cos(b) * q, z: Math.sin(b) * q, ry: -b + Math.PI / 2 }, () => {
-        // La reja, abierta por delante para subir.
-        if (i !== 1) {
+        // En los mapas con rampa trasera, ese barandal acompaña la subida.
+        if (i !== 1 && i !== TRASERA?.tramo) {
           m.caja(L, 0.1, 0.1, '#fffaf0', { y: TARIMA + 0.87 }).caja(L, 0.07, 0.07, '#fffaf0', { y: TARIMA + 0.24 });
           for (let k = 0; k < 5; k++) m.caja(0.055, 0.62, 0.055, '#fffaf0', { x: (k - 2) * (L / 5.4), y: TARIMA + 0.55 });
         }
@@ -467,8 +467,9 @@ export function pueblo() {
   bici(m, -24.1, 97.0, 0.12);
   adornaPlaza(m, v, hal, h);
   const deEscuela = viste('escuela', [m], () => escuela(m, v, hal, { tejado, maceta }));
-  // Macetas y matas a la orilla de la plaza.
-  for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [-41.8, 94.6, 0.8]]) maceta(m, x, PISO, z, s, az);
+  // Macetas y matas a la orilla de la plaza. La rampa deja libre la esquina junto a la ceiba.
+  const macetaQuiosco = TRASERA?.maceta.slice(0, 2) ?? [-41.8, 94.6];
+  for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [...macetaQuiosco, 0.8]]) maceta(m, x, PISO, z, s, az);
   const suelo = plaza(m);
   // De qué vértice a qué vértice va cada puerta, para pintarla del color de quien vive ahí (familia.js).
   const van = [0];

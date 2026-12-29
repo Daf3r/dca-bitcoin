@@ -1,6 +1,5 @@
 // La curva del patio. El dibujo y la pisada parten del mismo retazo.
-import * as T from 'three';
-import { ajustaAltura, suelasDe } from './suelas.js';
+import { ajustaAltura, otrasPiezas, suelasDe } from './suelas.js';
 import { paso } from './util.js';
 
 const { hypot, max, min } = Math;
@@ -57,39 +56,6 @@ function pisaLona(pie, { puntos: a, ahora: p, aristas }) {
   return { libre, borde };
 }
 
-// La bota, la pernera y el puño no dependen del mismo hueso. En la curva
-// la manga y el bajo de la camisa pueden rozar el vivo antes que la bota.
-// Solo tomamos la franja inferior de esos paños y el borde de cada pernera.
-const bajos = new WeakMap(), punto = new T.Vector3();
-function otrasPiezas(s) {
-  const piel = s.obj.children.find(q => q.isSkinnedMesh && q.geometry.attributes.color);
-  const g = piel.geometry;
-  if (!bajos.has(g)) {
-    const lados = [[], [], []], { position, skinIndex } = g.attributes;
-    for (let i = 0; i < position.count; i++) {
-      const h = skinIndex.getX(i);
-      if (position.getY(i) >= 16) continue;
-      if (h === 5 || h === 6) lados[h - 5].push(i);
-      if (h === 1 || h === 11 || h === 12) lados[2].push(i);
-    }
-    bajos.set(g, lados);
-  }
-  // En el dobladillo dos huesos se reparten cada vértice.
-  for (const i of [11, 12, 17]) s.huesos[i].updateWorldMatrix(true, false);
-  piel.updateMatrixWorld(true);
-  const [a, b, c] = bajos.get(g);
-  function libre(indices) {
-    let r = Infinity;
-    for (const i of indices) {
-      piel.getVertexPosition(i, punto).applyMatrix4(piel.matrixWorld);
-      const x = punto.x - X, z = punto.z - Z;
-      r = min(r, margen(x * vx + z * vz, x * vz - z * vx, punto.y));
-    }
-    return r;
-  }
-  return [libre(a), libre(b), libre(c)];
-}
-
 export function enLaAcera(s) {
   const { x, y, z } = s.obj.position;
   if (x < -13 || x > -5 || z < 73 || z > 79 || y > 2.8) return;
@@ -97,7 +63,10 @@ export function enLaAcera(s) {
   if (!par) return;
   const izq = s.huesos[13], der = s.huesos[14], a = pisaLona(izq, par[0]), b = pisaLona(der, par[1]);
   if (a.libre === Infinity && b.libre === Infinity) return;
-  const [i, j, tela] = otrasPiezas(s);
+  const [i, j, tela] = otrasPiezas(s, punto => {
+    const x = punto.x - X, z = punto.z - Z;
+    return margen(x * vx + z * vz, x * vz - z * vx, punto.y);
+  });
   a.libre = min(a.libre, i);
   b.libre = min(b.libre, j);
   // Se levanta solo la pata que tropieza. Si la cuesta deja ambas sin
