@@ -1,4 +1,4 @@
-// (871) Lo que se baja después de abrir: las tomas del vuelo, al entrar a la tele, y la cueva, al ir para allá. Si la descarga falla, la tele y el recorrido siguen, y se vuelve a pedir.
+// (871) Lo que se baja después de abrir: las tomas del vuelo, al entrar a la tele, y la cueva y la espalda de la maqueta, al ir para allá. Si la descarga falla, la tele y el recorrido siguen, y se vuelve a pedir.
 //   node tests/lo_de_despues.mjs
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -45,5 +45,13 @@ try {
     await p.waitForFunction(() => !(/** @type {any} */ (window).__valle.cueva.dentro));
     await cerrar();
   }
-  console.log('871 · Sin las tomas del vuelo la tele sigue y las vuelve a pedir; con la cueva, igual. Al abrir no se baja ninguna.');
+  {
+    // (874) La espalda de la maqueta: al abrir no se baja; si falla, la maqueta sale igual, sin ese bosque.
+    const { p, cerrar, veces } = await sin('valle-3d-espalda', '/?valle=3d');
+    assert.equal(veces.n, 0, 'al abrir no se baja la espalda');
+    await p.evaluate(async () => { const v = /** @type {any} */ (window).__valle; await v.maqueta.prepara(); v.ve('maqueta'); });
+    assert.equal(veces.n, 1, 'se pidió al ir a la maqueta');
+    await cerrar();
+  }
+  console.log('871 · Sin las tomas del vuelo la tele sigue y las vuelve a pedir; con la cueva, igual; y la maqueta sale sin su espalda. Al abrir no se baja ninguna.');
 } finally { await b.close(); s.parar(); }

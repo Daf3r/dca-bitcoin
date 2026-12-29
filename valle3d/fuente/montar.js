@@ -43,7 +43,7 @@ import { esFranja, franja, marco } from './franjas.js';
 import { letrasDeEscuela } from './escuela.js';
 import { familia } from './familia.js';
 import { LISTAS, mezclaHoras } from './horas.js';
-import { franjaDe, luzDeLaHora } from './luz-del-dia.js';
+import { franjaDe, luzDeLaHora, velo } from './luz-del-dia.js';
 import { incursion } from './incursion.js';
 import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
@@ -717,6 +717,7 @@ export async function montar(lienzo, op) {
 
   // ── La hora ──
   function ilumina(h) {
+    op.alVelo?.(velo(h));
     h.cielo.forEach((c, i) => UC[`c${i}`].value.copy(c));
     UC.uAstro.value.copy(h.astro); UC.uHalo.value.copy(h.halo); UC.uHaloF.value = h.haloF; UC.uAstroR.value = h.astroR; UC.uEstrellas.value = h.estrellas; UC.uLuna.value = paso(0.6, 0.85, h.noche);
     UN.uNube.value.copy(h.nube); UN.uNubeS.value.copy(h.nubeS);

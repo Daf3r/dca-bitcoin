@@ -104,6 +104,13 @@ const talla2 = ({ attributes: { position: { array: P } } }) => {
 // (690) La sombra ligera: al dibujar la sombra de una malla se para donde empieza lo chico, que va al final (`geometria`). Lo que se enseña a trozos (los letreros, las uvas) no lleva `grandes`.
 T.Mesh.prototype.onBeforeShadow = (_r, _o, _c, _s, g) => { if (g.userData.grandes) g.setDrawRange(0, g.userData.grandes); };
 T.Mesh.prototype.onAfterShadow = (_r, _o, _c, _s, g) => { if (g.userData.grandes) g.setDrawRange(0, Infinity); };
+/** (874) En el espejo del agua, `o` se dibuja con otro trozo de su forma, más liviano: con las olas no se nota. `alla` y `aqui`: [desde, cuántos]. El espejo mira solo la capa 0. */
+export function masLigeroEnElAgua(o, alla, aqui = [0, Infinity]) {
+  o.onBeforeRender = (_r, _e, c, g) => { if (c.layers.mask === 1) g.setDrawRange(...alla); };
+  o.onAfterRender = (_r, _e, _c, g) => g.setDrawRange(...aqui);
+  o.geometry.setDrawRange(...aqui);
+  return o;
+}
 
 /** Cuánto se redondea todo lo que se modela. En un teléfono, menos (montar.js: `LIGERO`). */
 export const obra = { detalle: 1 };
@@ -180,7 +187,7 @@ export class Modelo {
     g.setAttribute('color', new T.BufferAttribute(c, 3));
     g.setAttribute('hueso', new T.BufferAttribute(new Float32Array(n).fill(this.hueso), 1));
     if (!this.liso) g.setAttribute('piel', new T.BufferAttribute(this.piel(geo, m, p, c, donde.de), 4, true));
-    if (this.raso) g.sinSombra = true;
+    if (this.raso || donde.sinSombra) g.sinSombra = true;
     this.partes.push(g);
     return this;
   }

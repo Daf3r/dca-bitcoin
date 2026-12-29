@@ -19,7 +19,7 @@ const tono = Object.fromEntries(Object.entries(TINTA).map(([k, h]) => [k, lum([1
 for (const mapa of ['', 'reino', 'remiendo', 'tortuga']) {
   process.env.MUNDO = mapa;
   const { outputFiles } = await build({ stdin: { contents: "export * from './luz-del-dia.js'; export { LISTAS } from './horas.js';", resolveDir: new URL('../valle3d/fuente', import.meta.url).pathname }, write: false, bundle: true, format: 'esm', logLevel: 'error' });
-  const { luzDeLaHora, franjaDe, LISTAS } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`), quien = mapa || 'valle';
+  const { luzDeLaHora, franjaDe, velo, LISTAS } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`), quien = mapa || 'valle';
   const srgb = (c) => c.clone().convertLinearToSRGB().toArray(), sobre = (l) => l.cielo.slice(1, 3).map((c) => lum(c.toArray()));
 
   // A su hora, los de siempre: ni un número distinto, salvo por dónde va el sol y de qué lado alumbra. «dia» queda solo para las fotos: en vivo, a las dos de la tarde se ponía verdoso. [873]
@@ -35,6 +35,8 @@ for (const mapa of ['', 'reino', 'remiendo', 'tortuga']) {
   for (let h = 0; h < 24; h += 0.05) {
     const [x, y] = enTele(luzDeLaHora(h));
     assert.ok(Math.hypot(Math.max(x - 799, 0), Math.max(y - 355, 0)) > 78, `${quien}: a las ${h.toFixed(2)}, el disco pasa por detrás del saldo (${x.toFixed(0)}, ${y.toFixed(0)})`);
+    // (874) En el reino, tampoco toca la tarima que flota ni su cristal: baja por el hueco que queda entre ella y el castillo.
+    if (quien === 'reino') for (const [x0, y0, x1, y1] of [[1640, 110, 1810, 205], [1700, 205, 1750, 242]]) assert.ok(Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)) > 70, `${quien}: a las ${h.toFixed(2)}, el disco toca la tarima (${x.toFixed(0)}, ${y.toFixed(0)})`);
   }
 
   let color = [0, 0], sombra = [0, 0], astro = [0, 0];
@@ -58,6 +60,8 @@ for (const mapa of ['', 'reino', 'remiendo', 'tortuga']) {
   // Con el sol fuera no hay estrellas, y de mediodía a la tarde lo alto del cielo es azul: nunca más verde que azul.
   for (let h = 6; h < 17.75; h += 0.1) assert.ok(luzDeLaHora(h).estrellas < 0.05, `${quien}: a las ${h.toFixed(1)}, estrellas con el sol fuera`);
   for (let h = 9; h < 16.5; h += 0.1) for (const c of luzDeLaHora(h).cielo.slice(0, 3)) { const [, v, a] = srgb(c); assert.ok(a > v + 0.01, `${quien}: a las ${h.toFixed(1)}, el cielo se pone verdoso`); }
+  // El velo de la tele es de ese cielo y sostiene la letra clara, desde el oro hasta la noche.
+  for (let h = 16.5; h < 19; h += 0.1) { const v = contraste(tono.clara, lum(velo(luzDeLaHora(h)).split(' ').map((x) => lin(x / 255)))); assert.ok(v > 6.5, `${quien}: a las ${h.toFixed(1)}, el velo solo da ${v.toFixed(1)}`); }
   assert.deepEqual([4.99, 5, 6.99, 7, 16.49, 16.5, 18.99, 19].map(franjaDe), ['noche', 'amanecer', 'amanecer', 'dia', 'dia', 'tarde', 'tarde', 'noche']);
   console.log(`${quien}: en cinco segundos, a lo sumo ${color[0].toFixed(2)} tonos de color, ${sombra[0].toFixed(3)}° de sombra y ${astro[0].toFixed(3)}° de sol; tinta ${Object.entries(peor).map(([k, [v, h]]) => `${k} ${v.toFixed(2)} (${h.toFixed(2)})`).join(', ')}`);
 }

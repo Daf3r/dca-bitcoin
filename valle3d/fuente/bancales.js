@@ -1,6 +1,7 @@
 // Primer plano del prado. Todas las plantas nacen en un triángulo real
 // del terreno. El suelo, el hilo y la vegetación comparten la misma curva.
 import * as T from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { siembra } from './borde-del-prado.js';
 import { mate } from './materiales.js';
 import { Modelo, semilla } from './util.js';
@@ -67,7 +68,8 @@ function sombra() {
 // La punta se dobla hacia fuera en las hojas y se ahueca en los pétalos.
 // Se modelan una vez por jardín y luego se orientan alrededor de cada tallo.
 function lamina(petalo) {
-  const g = new T.IcosahedronGeometry(1);
+  // (874) Ocho caras con la luz suave: a su tamaño se ve la misma hoja, y hay cientos.
+  const g = new T.OctahedronGeometry(1);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
@@ -76,8 +78,15 @@ function lamina(petalo) {
     if (petalo) p.setXYZ(i, x * (1 + 0.55 * z), 0.65 * y + 0.91 * x * x + 0.41 * z * z, z);
     else p.setXYZ(i, x * (1 - 0.45 * y), y, z * 0.55 + 0.72 * y * y);
   }
-  g.computeVertexNormals();
-  return g;
+  return suave(g);
+}
+/** Sin aristas: cada esquina mira a un solo lado. */
+function suave(g) {
+  g.deleteAttribute('uv');
+  g.deleteAttribute('normal');
+  const liso = mergeVertices(g);
+  liso.computeVertexNormals();
+  return liso.toNonIndexed();
 }
 
 export function bordeDelPrado(piso, raices) {
@@ -85,7 +94,7 @@ export function bordeDelPrado(piso, raices) {
     az = semilla(794);
   const gema = new T.OctahedronGeometry(1),
     roca = new T.IcosahedronGeometry(1, m.detalle < 1 ? 0 : 1);
-  const grano = new T.IcosahedronGeometry(1),
+  const grano = suave(new T.OctahedronGeometry(1)),
     petalo = lamina(true),
     hoja = lamina(false);
   const mancha = raices ? sombra() : null;

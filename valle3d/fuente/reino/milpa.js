@@ -43,7 +43,7 @@ export function maiz(etapa) {
 export function gavilla(m, az, s = 1) {
   for (let i = 0; i < 26; i++) {
     const a = i * 2.4, r = Math.sqrt((i + 0.5) / 26), c = ['#b98d42', '#e3bd62'];
-    m.tubo([[cos(a) * r * 0.44 * s, 0, sin(a) * r * 0.44 * s], [cos(a) * r * 0.17 * s, 0.72 * s, sin(a) * r * 0.17 * s], [cos(a) * r * 0.42 * s, 1.34 * s, sin(a) * r * 0.42 * s]], 0.034 * s, i % 3 ? c : ['#a67c38', '#d3ab54'], { n: 4, tramos: 5 });
+    m.tubo([[cos(a) * r * 0.44 * s, 0, sin(a) * r * 0.44 * s], [cos(a) * r * 0.17 * s, 0.72 * s, sin(a) * r * 0.17 * s], [cos(a) * r * 0.42 * s, 1.34 * s, sin(a) * r * 0.42 * s]], 0.034 * s, i % 3 ? c : ['#a67c38', '#d3ab54'], { n: 3, tramos: 4, tapas: false });
     if (r > 0.3) espiga(m, cos(a) * r * 0.42 * s, 1.3 * s, sin(a) * r * 0.42 * s, -a, 0.25 + r * 0.55 + az() * 0.2, 1.05 * s, TONO.doblada[1]);
   }
   m.torno([[0.19 * s, -0.07 * s], [0.24 * s, 0], [0.19 * s, 0.07 * s]], '#8a5a2c', { y: 0.72 * s, n: 12 });

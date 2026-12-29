@@ -36,9 +36,9 @@ export function arbol(m, v, lu, [X, Y, Z], alto) {
       // Las esferas cuelgan de las puntas, y una guirnalda dorada da la vuelta.
       for (let k = 0; k < picos; k += i > 3 ? 1 : 2) {
         const a = (k * 6.283 - i * 1.3) / picos, q = r * 1.1, rr = mezcla(0.27, 0.17, t0), c = [ROJO, ORO, '#3f8fe0', '#fff1dc', '#e0559a'][(k / (i > 3 ? 1 : 2) + i) % 5];
-        m.esfera(rr, c, { x: Math.sin(a) * q, y: y - rr * 0.75 - 0.2 * h, z: Math.cos(a) * q, n: 12 }).cil(rr * 0.3, rr * 0.3, rr * 0.35, '#c99a3a', { x: Math.sin(a) * q, y: y + rr * 0.3 - 0.2 * h, z: Math.cos(a) * q, n: 6 });
+        m.esfera(rr, c, { x: Math.sin(a) * q, y: y - rr * 0.75 - 0.2 * h, z: Math.cos(a) * q, n: 10 }).cil(rr * 0.3, rr * 0.3, rr * 0.35, '#c99a3a', { x: Math.sin(a) * q, y: y + rr * 0.3 - 0.2 * h, z: Math.cos(a) * q, n: 6 });
       }
-      if (i < F - 1) m.tubo(Array.from({ length: 25 }, (_, k) => { const a = (k / 24) * 6.283, q = r * 0.71 + 0.1; return [Math.sin(a) * q, y + h * 0.33 - 0.12 * h * Math.abs(Math.sin(a * 3 + i)), Math.cos(a) * q]; }), 0.075, ORO, { n: 6, tramos: 60, cerrado: true });
+      if (i < F - 1) m.tubo(Array.from({ length: 25 }, (_, k) => { const a = (k / 24) * 6.283, q = r * 0.71 + 0.1; return [Math.sin(a) * q, y + h * 0.33 - 0.12 * h * Math.abs(Math.sin(a * 3 + i)), Math.cos(a) * q]; }), 0.075, ORO, { n: 5, tramos: 42, cerrado: true });
     }
     // La estrella.
     v.en({ x: X, y: Y, z: Z }, () => estrella(v, 1.0, 0.43, 0.3, { y: alto + 0.7, ry: -0.2 }));
@@ -100,12 +100,25 @@ export function nacimiento(m, v, ve, x, y, z, ry, s) {
     ve.en({ x, y, z, ry, s }, () => estrella(ve, 0.52, 0.22, 0.16, { y: 4.55, z: 0.15 }, 1.75));
   }));
 }
+let hojita;
+/** (874) Una hoja de pascua: en punta, doblada por la vena y con la punta caída. Mide 1 de largo y 2 de ancho, con sus dos caras. */
+const HOJA = () => {
+  if (hojita) return hojita;
+  const L = [[0, 0.16, 0], [0.24, 0.8, 0.07], [0.52, 1, 0.08], [0.78, 0.5, 0.02], [1, 0, -0.1]], q = [], i = [];
+  for (const cara of [0, 1]) for (const [z, w, y] of L) q.push(-w, y + w * 0.13 - cara * 0.03, z, 0, y - cara * 0.03, z, w, y + w * 0.13 - cara * 0.03, z);
+  for (let k = 0; k < 4; k++) for (const [d, da] of [[0, 1], [15, 0]]) for (const l of [0, 1]) {
+    const a = d + k * 3 + l, b = a + 1, c = a + 3, e = b + 3, t = k < 3 ? [[a, c, b], [b, c, e]] : [[a, c, b]]; // en la punta las dos esquinas son la misma
+    for (const [u, v, w] of t) i.push(...(da ? [u, v, w] : [u, w, v]));
+  }
+  hojita = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(q, 3)); hojita.setIndex(i); hojita.computeVertexNormals();
+  return hojita;
+};
 /** Una flor de pascua en su maceta. */
 export function pascua(m, x, y, z, s, semi) {
   const az = semilla(semi);
   m.en({ x, y, z, s }, () => {
     m.torno([[0, 0], [0.34, 0], [0.46, 0.5], [0.52, 0.52], [0.52, 0.62], [0.4, 0.6], [0, 0.55]], '#c9683f', { n: 18 });
-    const hoja = (a, alza, l, w, c, y0) => m.en({ y: y0, ry: a, rx: 0 }, () => m.pon(new T.SphereGeometry(1, 8, 6), c, { z: l * 0.5 * Math.cos(alza), y: l * 0.5 * Math.sin(alza), rx: -alza, sx: w, sy: 0.035, sz: l * 0.55 }));
+    const hoja = (a, alza, l, w, c, y0) => m.en({ y: y0, ry: a, rx: 0 }, () => m.pon(HOJA(), c, { rx: -alza, sx: w, sy: l * 0.5, sz: l * 1.06 }));
     for (let i = 0; i < 9; i++) hoja(i * 0.698 + az() * 0.3, 0.12 + az() * 0.2, 0.82, 0.22, i % 2 ? '#2c7d50' : '#246b44', 0.66);
     for (const [fx, fz, fy, k] of [[0, 0, 0.98, 1], [0.36, 0.16, 0.84, 0.78], [-0.34, 0.2, 0.86, 0.8], [0.04, -0.36, 0.86, 0.75]]) m.en({ x: fx, z: fz, y: fy - 0.66, s: k }, () => {
       for (let i = 0; i < 7; i++) hoja(i * 0.8976 + az() * 0.2, 0.34, 0.56, 0.16, i % 2 ? '#e2352f' : '#c92330', 0.66);

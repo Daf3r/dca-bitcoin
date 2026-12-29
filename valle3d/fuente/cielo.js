@@ -4,7 +4,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { RUIDO, U } from './materiales.js';
 import { CUMULOS, MAR } from './mundo.js';
-import { semilla } from './util.js';
+import { masLigeroEnElAgua, semilla } from './util.js';
 
 export const UC = {
   c0: { value: new T.Color() }, c1: { value: new T.Color() }, c2: { value: new T.Color() }, c3: { value: new T.Color() }, c4: { value: new T.Color() },
@@ -118,7 +118,10 @@ export function nubes() {
 
   const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, 3).deleteAttribute('uv').deleteAttribute('normal'));
   // De cada bola, solo la cara que mira al valle: la de atrás nunca se ve.
-  const P = b.attributes.position, I = b.index.array; g.setIndex(Array.from({ length: I.length / 3 }, (_, i) => [...I.subarray(i * 3, i * 3 + 3)]).filter((t) => t.reduce((z, k) => z + P.getZ(k), 0) > -0.66).flat());
+  const P = b.attributes.position, I = b.index.array; const cara = (X, de = (k) => k) => Array.from({ length: X.length / 3 }, (_, i) => [...X.subarray(i * 3, i * 3 + 3)].map(de)).filter((t) => t.reduce((z, k) => z + P.getZ(k), 0) > -0.66).flat(), fina = cara(I);
+  // Y otra con la cuarta parte de caras, sobre los mismos puntos, para el reflejo.
+  const b1 = mergeVertices(new T.IcosahedronGeometry(1, 1).deleteAttribute('uv').deleteAttribute('normal')), Q = b1.attributes.position, mismo = Array.from({ length: Q.count }, (_, i) => { let k = 0, m = 9; for (let j = 0; j < P.count; j++) { const d = Math.hypot(P.getX(j) - Q.getX(i), P.getY(j) - Q.getY(i), P.getZ(j) - Q.getZ(i)); if (d < m) { m = d; k = j; } } return k; }), basta = cara(b1.index.array, (k) => mismo[k]);
+  g.setIndex(fina.concat(basta));
   g.setAttribute('position', b.attributes.position);
   g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(0, 4))), 4));
   g.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(4))), 4));
@@ -159,6 +162,7 @@ export function nubes() {
       }`,
   }));
   banco.frustumCulled = false;
+  masLigeroEnElAgua(banco, [fina.length, basta.length], [0, fina.length]);
   // [px, py, distancia, ancho, alto, semilla, cuerpo]
   const L = [[840, 124, 1500, 620, 60, 5, 0.5], [1560, 52, 1500, 700, 74, 6, 0.42], [250, 26, 1500, 640, 66, 7, 0.36], [2350, 90, 1500, 700, 70, 8, 0.42]];
   const q = new T.PlaneGeometry(1, 1), gv = new T.InstancedBufferGeometry();

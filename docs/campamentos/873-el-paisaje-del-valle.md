@@ -52,6 +52,5 @@ En la portada y con el día más cargado de cada clase: 3.04 millones de triáng
 Three pinta lo opaco por el orden en que se creó, así que el cielo, los cerros y el suelo se calculaban enteros aunque el pueblo los tapara. Ahora van de últimos (`montar.js`), y la sierra de adelante se arma antes que la de atrás. Buscar las copas es lo caro de los cerros: solo se buscan donde puede haber monte, y así bajaron a una cuarta parte de lo que tardaban. Con todo, sin tarjeta gráfica la portada de la tele tarda un 5 % más que antes de los cerros y las nubes.
 
 ## Lo que falta
-- **La Nochebuena del reino pasa de 3.6 millones** (3.68): hay que bajarla antes del PR, con el turno de ese mapa.
-- Lo mismo, en la ladera baja y el prado del reino y del remendado, en la plaza de cada mapa y en las montañas.
+- El reino ya está: [874](874-el-paisaje-del-reino.md), con su Nochebuena por debajo de 3.6 millones. Falta el remendado, y en los tres, la plaza y las montañas.
 - Medirlo otra vez en el PC y en el iPhone del dueño antes del PR.

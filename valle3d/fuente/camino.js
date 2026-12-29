@@ -4,7 +4,8 @@ import * as T from 'three';
 import { LUZ_PROPIA } from './luz-propia.js';
 import { LUZ, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { altura, rellanos, rioAlto, rioBajo, arroyo, AGUA } from './terreno.js';
-import { Modelo, mezcla, paso, semilla } from './util.js';
+import { esDe } from './texturas.js';
+import { Modelo, mezcla, paso, semilla, tope } from './util.js';
 import { UA } from './agua.js';
 import { boca } from './boca-cueva.js';
 
@@ -190,8 +191,16 @@ export function roca(i) {
     p.setXYZ(k, p.getX(k) * s * 1.15, Math.max(-0.35, p.getY(k) * s * 0.8), p.getZ(k) * s);
   }
   g.computeVertexNormals();
-  g.setAttribute('color', new T.BufferAttribute(new Float32Array(p.count * 3).fill(1), 3));
-  return (rocas[i] = g);
+  // (874) Gastada en las aristas, oscura al pie, clara arriba, con musgo donde mira al cielo y el grano de la piedra: era un cristal liso.
+  const n = g.attributes.normal, c = new Float32Array(p.count * 3), suave = new Map(), de = (k) => `${p.getX(k).toFixed(2)},${p.getZ(k).toFixed(2)},${p.getY(k).toFixed(2)}`, V = new T.Vector3(), W = new T.Vector3();
+  for (let k = 0; k < p.count; k++) { const q = de(k); if (!suave.has(q)) suave.set(q, [new T.Vector3(), az()]); suave.get(q)[0].add(V.fromBufferAttribute(n, k)); }
+  for (let k = 0; k < p.count; k++) {
+    const [q, t] = suave.get(de(k)), arriba = W.copy(q).normalize().y, l = (0.86 + t * 0.26) * mezcla(0.56, 1.1, tope((p.getY(k) + 0.3) / 0.9)), verde = paso(0.45, 0.95, arriba) * paso(0.35, 0.75, t) * 0.7;
+    c.set([l * (1 - 0.40 * verde), l * (1 - 0.06 * verde), l * (1 - 0.62 * verde)], k * 3);
+    V.fromBufferAttribute(n, k).lerp(W, 0.5).normalize(); n.setXYZ(k, V.x, V.y, V.z);
+  }
+  g.setAttribute('color', new T.BufferAttribute(c, 3));
+  return (rocas[i] = esDe(g, 'piedra'));
 }
 
 /** Refugio de 100k, torre de 1M y observatorio de la cumbre. Devuelve la malla, los vidrios y las banderas. */

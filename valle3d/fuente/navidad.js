@@ -2,12 +2,10 @@
 // los pinos, y los cohetes de las doce. Se arma la primera vez que hace falta y se guarda o se saca entera.
 import { ALERO } from './quiosco.js';
 import * as T from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
 import { NACE, TALLA_NACE } from './donde-nace.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { SUYA } from './flora-suya.js';
-import { AHORRA } from './mundo.js';
 import { arbol, COLORES, estrella, figura, nacimiento, ORO, pascua, ROJO, VERDE, VERDEO } from './navidad-piezas.js';
 import { ALEROS, PISO, PUERTAS } from './pueblo.js';
 import { altura, camino, rellanos } from './terreno.js';
@@ -21,12 +19,12 @@ export { arbol, COLORES, estrella, figura, NACE, ORO, ROJO, VERDE, VERDEO };
  * `fuego`: son velas y no bombillas, y siguen cuando se va la luz. `entra`: un uniforme de 0 a 1 con que crecen al ponerlas. */
 export function luces(lista, { fuego = false, entra = { value: 1 } } = {}) {
   const viva = fuego ? 'uNoche' : 'uFaroles';
-  const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = mergeVertices(new T.IcosahedronGeometry(1, AHORRA ? 0 : 1).deleteAttribute('uv'));
+  const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = new T.CircleGeometry(1.03, 12).deleteAttribute('uv').deleteAttribute('normal'); // (874) un disco que mira siempre a quien ve, pintado como bola: redondo de cerca y ocho veces más liviano
   const cuerpo = new T.InstancedMesh(g, new T.ShaderMaterial({
     uniforms: { ...U, uEntra: entra },
-    vertexShader: `varying vec3 vC, vN, vMundo; varying float vT; uniform float uTiempo, uEntra; void main(){ vec4 p = instanceMatrix*vec4(position*uEntra, 1.); vMundo = (modelMatrix*p).xyz; vN = normal; vC = instanceColor;
-      vec3 o = instanceMatrix[3].xyz; float f = o.x*3.7 + o.y*5.1 + o.z*2.3; vT = .62 + .38*sin(uTiempo*2.1 + f); gl_Position = projectionMatrix*viewMatrix*vec4(vMundo, 1.); }`,
-    fragmentShader: `varying vec3 vC, vN, vMundo; varying float vT; uniform vec3 uLuz; ${NIEBLA} void main(){ float l = .62 + .38*max(dot(normalize(vN), normalize(vec3(.4,.8,.45))), 0.);
+    vertexShader: `varying vec2 vP; varying vec3 vC, vMundo; varying float vT; uniform float uTiempo, uEntra; void main(){ vec3 o = instanceMatrix[3].xyz; float R = instanceMatrix[0].x*uEntra; vMundo = (modelMatrix*vec4(o, 1.)).xyz; vP = position.xy; vC = instanceColor;
+      vec4 p = viewMatrix*vec4(vMundo, 1.); p.xyz += vec3(vP.x*R, vP.y*R*1.2, R*.7); float f = o.x*3.7 + o.y*5.1 + o.z*2.3; vT = .62 + .38*sin(uTiempo*2.1 + f); gl_Position = projectionMatrix*p; }`,
+    fragmentShader: `varying vec2 vP; varying vec3 vC, vMundo; varying float vT; uniform vec3 uLuz; ${NIEBLA} void main(){ vec3 n = (vec4(vP, sqrt(max(1. - dot(vP, vP), 0.)), 0.)*viewMatrix).xyz; float l = .62 + .38*max(dot(n, normalize(vec3(.4,.8,.45))), 0.);
       vec3 dia = vC*l*mix(vec3(1.), uLuz, .3), noche = mix(vC*1.25, vec3(1.,.96,.86), .28)*(.55 + .75*vT); gl_FragColor = vec4(conNiebla(mix(dia, noche, ${viva}), vMundo), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -104,9 +102,9 @@ export function regalo(m, x, y, z, w, h, d, c, cinta, ry = 0) {
 /** Una corona de pino con su moño. */
 export function corona(m, x, y, z, ry, r = 0.36) {
   m.en({ x, y, z, ry }, () => {
-    m.pon(new T.TorusGeometry(r, r * 0.3, 8, 20), VERDE);
+    m.pon(new T.TorusGeometry(r, r * 0.3, 6, 16), VERDE);
     for (let i = 0; i < 9; i++) m.esfera(r * 0.13, i % 3 ? ROJO : ORO, { x: Math.cos(i * 0.698) * r, y: Math.sin(i * 0.698) * r, z: r * 0.27, n: 6 });
-    for (const s of [-1, 1]) m.pon(new T.TorusGeometry(r * 0.24, r * 0.085, 6, 12), ROJO, { x: s * r * 0.26, y: -r * 0.98, z: r * 0.3, rz: s * 0.5, sy: 0.7 }).bloque(r * 0.16, r * 0.55, 0.03, ROJO, { x: s * r * 0.16, y: -r * 1.35, z: r * 0.3, rz: s * 0.3, r: 0.01 });
+    for (const s of [-1, 1]) m.pon(new T.TorusGeometry(r * 0.24, r * 0.085, 5, 9), ROJO, { x: s * r * 0.26, y: -r * 0.98, z: r * 0.3, rz: s * 0.5, sy: 0.7 }).bloque(r * 0.16, r * 0.55, 0.03, ROJO, { x: s * r * 0.16, y: -r * 1.35, z: r * 0.3, rz: s * 0.3, r: 0.01 });
   });
 }
 

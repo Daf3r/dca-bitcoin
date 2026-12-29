@@ -1,8 +1,8 @@
 // (873) Los colores del reino a cada hora: el aire tira a azul rey y a violeta, el horizonte a rosa viejo, y la luz a miel, que es lo que le va a la piedra y a las tejas azules. Las ventanas y los vitrales se encienden antes que en el valle (`faroles`).
-/** Y por dónde van el sol y la luna: aquí suben antes, para asomar por encima del árbol del arco. */
+/** Y por dónde van el sol y la luna: aquí suben antes, para asomar por encima del árbol del arco, y bajan por el hueco que queda entre el castillo y la tarima que flota, y por debajo de su cristal (874). */
 export const CAMINO = {
-  sol: [[4.7, 690, 440], [5.4, 726, 346], [6, 758, 306], [6.5, 794, 262], [7.1, 814, 200], [8, 860, 154], [9, 932, 112], [10, 1011, 66], [11, 1080, 18], [12.2, 1168, -16], [13.4, 1282, -5], [14.4, 1396, 38], [15.4, 1496, 109], [16.4, 1587, 211], [17, 1626, 272], [17.8, 1642, 326], [18.35, 1648, 390], [19.05, 1650, 460]],
-  luna: [[19.05, 690, 450], [19.6, 746, 326], [20.1, 794, 262], [20.6, 814, 206], [21.2, 850, 168], [22.4, 968, 100], [24, 1150, -8], [25.6, 1340, 14], [27, 1500, 112], [28, 1600, 224], [28.45, 1640, 350], [28.7, 1650, 440]],
+  sol: [[4.7, 690, 440], [5.4, 726, 346], [6, 758, 306], [6.5, 794, 262], [7.1, 814, 200], [8, 860, 154], [9, 932, 112], [10, 1011, 66], [11, 1080, 18], [12.2, 1168, -16], [13.4, 1269, -14], [14.2, 1336, 16], [14.8, 1375, 54], [15.4, 1399, 105], [16, 1427, 165], [16.4, 1481, 210], [17, 1575, 265], [17.8, 1642, 326], [18.35, 1648, 390], [19.05, 1650, 460]],
+  luna: [[19.05, 690, 450], [19.6, 746, 326], [20.1, 794, 262], [20.6, 814, 206], [21.2, 850, 168], [22.4, 968, 100], [24, 1150, -8], [25.4, 1310, 0], [26.3, 1378, 57], [27, 1402, 114], [27.5, 1432, 171], [28, 1517, 226], [28.45, 1640, 350], [28.7, 1650, 440]],
 };
 export const AIRE = {
   claridad: { cielo: ['#2b4288', '#5a72b2', '#9689be', '#d99ebc', '#f7a898'], halo: '#ffb0a4', niebla: '#8080b2', nieblaSol: '#ca9cbc', agua: '#385496', aguaBaja: '#8082b4' },
