@@ -1,0 +1,68 @@
+# 830 · La montaña tortuga, en pie dentro de la app
+
+Lote 31, primera entrega. Una tortuga marina gigante, recién salida del agua, con un arrecife por monte: el camino sube por su aleta, cruza el caparazón y da la vuelta al coral hasta la cumbre. Es el cuarto mapa y va con `obra: true`: solo se ve con `/?mundo=tortuga`. La familia sigue viendo lo de siempre.
+
+![A 1920 × 1080, de día](../pulido-visual/mapa-tortuga/entrega-1/portada-dia-1920x1080.jpg)
+
+Las demás láminas, en [entrega-1](../pulido-visual/mapa-tortuga/entrega-1/): de noche, en el teléfono, las ocho caras, la cara de cerca, antes y después de cada corrección, la maqueta y una tira de lo que se mueve. El encargo, en su [README](../pulido-visual/mapa-tortuga/README.md).
+
+## Qué falta (no es un error, es de otra entrega)
+La gente y su día (segunda), el letrero, la tele, los paseos y la mochila (tercera), y las fiestas, los sonidos, las fotos y la tarjeta de Apariencia (cuarta). Hasta entonces esas partes usan lo del valle.
+
+## Dónde está cada cosa (`valle3d/fuente/tortuga/`)
+| Archivo | Qué es |
+|---|---|
+| `forma.js`, `monte.js` | La forma, el trazado del camino, los rellanos y el arroyo. No se toca. |
+| `tortuga.js`, `pellejo.js`, `respira.js` | Su cuerpo, su piel y lo que mueve. |
+| `arrecife.js`, `ladera.js`, `movible.js` | Los corales y lo que hay en cada parada; `movible.js` junta en una sola malla lo que se abre o se enciende. |
+| `casa-caracola.js`, `almeja.js`, `cumbre-de-coral.js` | Los campamentos: 100 mil, el millón, y los 10 millones con la repisa de los cinco. `llegadas.js` los abre cuando llega «Tú». |
+| `cascada.js` | El arroyo en gradas y los chorros que todavía le escurren. |
+| `pueblo.js`, `plaza-mar.js`, `casas.js`, `aldea.js`, `escuela.js`, `rockola-caracol.js` | El mismo pueblo, con cada casa en su sitio, hecho de lo que trae el mar. |
+| `suelo-suyo.js`, `suelo-arena.js`, `flora-suya.js`, `costa.js` | La arena, el piso de la plaza y lo que crece. |
+| `vida-playa.js`, `playa-abajo.js` | La vida de la playa de adelante. |
+| `malecon.js`, `estacion-cable.js`, `torre-cable.js`, `muelle-laguna.js`, `milpa.js` | La vía sobre pilotes, el teleférico, la poza y las salinas (en el sitio y con el calendario de la milpa). |
+| `confines.js`, `perfil-del-lago.js` | La montaña que ya se subió, con su camino entero, y los islotes. |
+| `tres-lugares.js`, `tres-casa.js` | La repisa de los cinco y a dónde van. |
+| `tu-traje.js` | «Tú» explora el arrecife: sombrero de lona, aletas a la espalda y un palo con una boya de vidrio que de noche alumbra. |
+| `mundo.js`, `tintes.js` | La ficha y los colores. |
+
+## Las siete correcciones
+1. **La cara.** Los ojos y la barbilla van sin escamas (`pellejo.js`: el dato `piel` de cada pieza dice cuántas lleva), y el párpado sube: mira amable. Al parpadear baja derecho, porque a medio cerrar y caído se veía triste. De noche, cuando el pueblo apaga la última ventana, se duerme.
+2. **Los ocho lados.** La aleta en alto lleva escamas por las dos caras y placas en el filo; la panza es de placas claras, con la piel azul a la vista entre las aletas.
+3. **El agua.** Ya no es un bloque: son hilos que caen del borde del caparazón a una poza con su espuma, y de ahí un surco los lleva al río. Por detrás escurre al mar.
+4. **Nada suelto.** Cada coral se posa en la roca de verdad, no en la fórmula, y los que quedaban al aire se mudaron. `nada_flota` cuenta ahora la tortuga entera.
+5. **La playa.** Un nido con su cuerda del que salen seis tortuguitas que bajan al mar, cangrejos que corren entre sus hoyos, un castillo, una sombrilla, una lancha y huellas. Nada queda debajo del saldo, del dock ni del letrero.
+6. **Los cinco.** La repisa tiene dos gradas: los tres hermanos arriba, y el más chico y Puppy abajo, sin tapar a nadie. Se ven en la portada, con lluvia y en la maqueta.
+7. **La montaña del fondo** lleva su camino de una pieza, de la orilla a la bandera.
+
+## Lo que se mueve
+- **Ella respira y parpadea, y cada dos minutos saluda** con la aleta en alto: tres vaivenes en nueve segundos. Por donde pasa el camino y donde se apoya el mirador del millón el peso es cero: ahí no se mueve nada (`respira.js: pesoDe`).
+- Todo sale del reloj de la hora y cada ciclo cabe entero en ella, así que no hay brinco al dar la siguiente.
+- Las patas del cangrejo y las aletas de las tortuguitas avanzan lo mismo que el cuerpo: apoyadas no resbalan.
+- En la maqueta, lo que cae más allá de la tabla se guarda (`vida-playa.js: enLaTabla`).
+
+## Ganchos que se sumaron al valle
+Archivos cortos en `fuente/`, con lo de siempre por defecto, para que un mapa cambie una cosa sin copiar un archivo entero: `flora-suya.js`, `via-suya.js`, `rockola-suya.js`, `posaderos.js`, `milpa.js`, `suelo-suyo.js` y `techo-cabina.js`. En `mundo.js`, `PISA(s)` (cuánto sube «Tú» sobre el camino) y `GATO` (sus escondites en ese mapa). El camino de losas del reino pasó a `fuente/empedrado.js`, que ahora usan los dos.
+
+## Lo que pesa
+Funcionando, como corre en la app (`VIVO=1 node valle3d/peso-mundo.mjs tortuga`). El peor cuadro de la foto, con todo al máximo, son 253 llamadas y 3.57 M de triángulos; los topes, 320 y 3.6 M. Comprimida, la tortuga baja 66 KB más que el valle; el tope son 120.
+
+| Llamadas y millones de triángulos | Portada | Maqueta |
+|---|---|---|
+| 1920, día corriente | 174 y 1.39 | 162 y 1.27 |
+| 1920, Nochebuena | 191 y 1.52 | 181 y 1.38 |
+| 1920, las doce uvas con el pueblo lleno | 199 y 1.98 | 196 y 1.30 |
+| 390, día corriente | 141 y 0.84 | 171 y 0.90 |
+| 390, Nochebuena | 159 y 0.94 | 190 y 0.60 |
+| 390, las doce uvas con el pueblo lleno | 172 y 1.34 | 204 y 1.42 |
+
+## Cómo se prueba
+```bash
+MUNDO=tortuga node tests/los_cinco_juntos.mjs     # y la_subida, los_tres_hermanos, hermanos_tele, los_paseos
+node tests/nada_flota.mjs                          # los cuatro mapas
+MUNDO=tortuga node valle3d/movimiento.mjs --fino
+```
+
+## Lo que queda a la vista
+- **En el teleférico la cámara da un jalón** frente al tallador: 6.7, y el tope de `los_paseos` es 5. Los paseos son de la tercera entrega.
+- **Aquí no hay teléfono ni tele de verdad**: la fluidez en un iPhone la dice el dueño.
