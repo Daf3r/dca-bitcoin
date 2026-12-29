@@ -8,6 +8,7 @@ import { nido } from './marea.js';
 import { mate, U } from './materiales.js';
 import { MAR, estrella, manta, tortuguita, valva } from './piezas-mar.js';
 import { otraOrilla, playaDeAbajo } from './playa-abajo.js';
+import { POZA, poza, troncoDeMar } from './pozas.js';
 import { AGUA, altura, costa } from './terreno.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
@@ -89,13 +90,27 @@ function tortuguitas() {
     o.instanceMatrix.needsUpdate = va.needsUpdate = true;
   });
 }
-function cangrejos() {
-  const q = new T.Object3D(), o = deTantos(cangrejoVivo(), mate({}, {
+/** `n` cangrejos en una sola malla; `va`: lo de cada uno. */
+const tantosCangrejos = (n, x, z, r) => deTantos(cangrejoVivo(), mate({}, {
     cabezaV: 'attribute float hueso; attribute vec4 va;',
     // `va`: por dónde va el paso, cuánto anda, y las pinzas. El pie apoyado se queda en su lugar mientras el cuerpo pasa por encima.
     vertice: `if (hueso > .5 && hueso < 6.5) { float w = fract(va.x + (mod(hueso, 2.) > .5 ? 0. : .5)), pie = smoothstep(.42, .02, transformed.y)*smoothstep(.34, .8, abs(transformed.x)), x = w > .5 ? mix(-1., 1., smoothstep(.5, 1., w)) : 1. - 4.*w; transformed.x += x*${(PASO_C / 4).toFixed(3)}*pie*va.y; transformed.y += (w > .5 ? sin((w - .5)*6.2832) : 0.)*.14*pie*va.y; }
     else if (hueso > 6.5) { float l = hueso < 7.5 ? 1. : -1., k = hueso < 7.5 ? va.z : va.w, pin = smoothstep(.34, .62, transformed.y); transformed.y += .3*k*pin; transformed.x -= .10*l*k*pin; }`,
-  }), CORREN.length, 0, 127, 60), va = o.geometry.attributes.va;
+  }), n, x, z, r);
+/** (832) El de la poza de los hermanos: `pon({ p, ry, va, anda, pinzas: [cuánto las alza, segundo] })`, o nada si está metido en el agua. */
+export function unCangrejo(s = 0.68) {
+  const q = new T.Object3D(), o = tantosCangrejos(1, 20, 99, 6), va = o.geometry.attributes.va;
+  o.visible = false;
+  return { malla: o, pon(c) {
+    o.visible = Boolean(c);
+    if (!c) return;
+    const n = 0.5 + 0.5 * sin(c.pinzas[1] * 6);
+    va.setXYZW(0, c.va / (PASO_C * s), c.anda, c.pinzas[0] * (0.55 + 0.45 * n), c.pinzas[0] * (1 - 0.6 * n)); va.needsUpdate = true;
+    q.position.set(...c.p); q.rotation.set(0, c.ry, 0); q.scale.setScalar(s); q.updateMatrix(); o.setMatrixAt(0, q.matrix); o.instanceMatrix.needsUpdate = true;
+  } };
+}
+function cangrejos() {
+  const q = new T.Object3D(), o = tantosCangrejos(CORREN.length, 0, 127, 60), va = o.geometry.attributes.va;
   return alVerse(o, (r) => {
     CORREN.forEach(([[ax, az], [bx, bz], s, de], i) => {
       const t = (r + de) % VUELTA, { d, alza } = corre(t), L = hypot(bx - ax, bz - az), x = mezcla(ax, bx, d), z = mezcla(az, bz, d), v = abs(corre(t + 0.05).d - corre(t - 0.05).d) * L * 10;
@@ -167,6 +182,7 @@ function quieto(dentro) {
   en(53.6, 126.6, { ry: -0.12 }, () => sombrilla(m));
   // La tortuga de arena, y lo que hay más abajo y en la orilla.
   en(-33.8, 118.8, { y: -0.02, ry: 0.3, s: 0.86 }, () => tortugaDeArena(m));
+  if (enLaTabla(POZA.x, POZA.z) === dentro) { poza(m); troncoDeMar(m); }
   playaDeAbajo(m, piso);
   lineaDeMarea(m, piso);
   otraOrilla(m, piso, costa);

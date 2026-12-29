@@ -67,7 +67,7 @@ function mesa(m, { x, y, z, rx, rz, alto, C, tapa, s, pie = -1.2 }) {
  */
 export function repisaDeCinco(m, a, h, { c = 2, piso, T: { x, z, baja, ancho: W, fondo: F, grada, lugar }, E }) {
   const en = (q, f) => m.en(q, () => a.en(q, f)), y1 = piso - baja;
-  mesa(m, { x: x - 0.45, y: piso - 0.02, z: z - 4.66, rx: 6.95, rz: 4.7, alto: 6.4, C: ['#ff8f7a', '#c9566a'], tapa: ['#ffd9c4', '#ffc4ab'], s: 5, pie: 0.4 });
+  mesa(m, { x: x - 0.45, y: piso, z: z - 4.66, rx: 6.95, rz: 4.7, alto: 6.4, C: ['#ff8f7a', '#c9566a'], tapa: ['#ffd9c4', '#ffc4ab'], s: 5, pie: 0.4 });
   mesa(m, { x, y: y1, z: z + F / 2 - 0.2, rx: W / 2 + 0.3, rz: F / 2 + 0.38, alto: 4.6, C: ['#a77be0', '#6d4bb0'], tapa: ['#e6d5fb', '#d3bdf5'], s: 9, pie: -1.9 });
   // Dos gradas de piedra de coral entre una y otra, y un cojín de esponja para cada uno.
   for (let i = 1; i < 3; i++) m.bloque(1.7, (baja * i) / 3, 0.44, i % 2 ? '#fff1dc' : '#ffd9c4', { x: x + grada, y: y1 + (baja * i) / 6, z: z + (2.5 - i) * 0.44 - 0.2, r: 0.07 });

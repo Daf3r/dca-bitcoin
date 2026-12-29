@@ -34,10 +34,12 @@ const ANDAN = {
   castillo: ['están en la puerta del castillo', 'El rey de la corona de papel', 'Manda el de la camisita, el guía le hace una reverencia y el chiquitín cuida la puerta con su escoba.', 'cumbre'],
   telar: ['andan en el telar', 'Un remiendo para el mundo', 'El guía y el de la camisita se pasan la lanzadera. El chiquitín brinca en el pedal para que baje el peine.', 'escuela'],
   capitas: ['andan entre las capitas tendidas', 'Cu-cú', 'El chiquitín se escondió detrás de la capa más grande, pero se le ven los pies. El guía ya lo sabe.', 'escuela'],
+  pozas: ['andan en la poza de la marea', 'La poza que deja la marea', `El de la camisita toca la anémona, y se encoge. Sale el cangrejo: el chiquitín alza los pies y ${EL_MAS_CHICO} lo saluda.`, 'orilla'],
+  nacen: ['andan en la playa, junto al nido', 'Ya salieron las tortuguitas', 'Las esperan sentados en un tronco que trajo el mar, les hacen porras y les dicen adiós cuando llegan al agua.', 'playa'],
   cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
 };
 /** (768) A estos ratos van siempre los cinco, en todos los mapas; a los demás, Puppy o el más chico a veces se quedan arriba. Lo comprueba `los_cinco_juntos`. */
-export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'pesca', 'escuela', 'cartero', 'libreria', 'comen', 'siesta'];
+export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'pesca', 'pozas', 'escuela', 'cartero', 'libreria', 'comen', 'siesta'];
 /** Los títulos de los juegos del prado. */
 export const TITULOS_DE_JUEGOS = Object.values(ANDAN).filter(([andan]) => andan === 'andan jugando en el prado').map(([, titulo]) => titulo);
 /** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string, cena?: boolean } | null | undefined} Tres en qué andan ahora y si Puppy está arriba con la cena (montar.js: `hermanos`) */

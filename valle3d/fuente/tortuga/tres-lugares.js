@@ -1,5 +1,6 @@
 // (830) Dónde viven y a dónde van los hermanos en la montaña tortuga: su repisa de coral, junto a la cumbre, con las gradas que la unen al camino. En el pueblo hacen lo de siempre, así que eso y casi todos los gestos salen de
 // ../tres-lugares.js; aquí va lo que cambia, con los mismos nombres. Del atajo salen por detrás de las casas, donde nadie los ve.
+import { DE_LA_MAREA } from './ratos-marea.js';
 import { enLargo, largos } from './terreno.js';
 import { alCamino, ENCIMA } from './tres-camino.js';
 import { escalera } from './tres-cosas.js';
@@ -32,7 +33,10 @@ export const enPuerta = () => '';
 export const dentroDe = (x, z) => hypot(x - VALLE.DETRAS[0], z - VALLE.DETRAS[1]) < 0.3;
 export const POR = {};
 export const ATAJO = { ...VALLE.ATAJO, trampa: V(...VALLE.ATAJO.trampa), frente: V(...VALLE.ATAJO.frente), salen: {} };
-VALLE.PLANO.CAMINOS.push(['patio', 'norte', [-8.2, 83.6], [-5.8, 88.3], [-2.5, 87.1], [-1.6, 92], [-1.4, 96]]);
+/** Entre la milpa y la loma está la poza de la marea (pozas.js): se le da la vuelta por la izquierda. Al tronco de mar se llega por la orilla de abajo de la plaza. */
+Object.assign(VALLE.PLANO.CRUCES, { nacen: [-29.6, 114.6] });
+{ const l = VALLE.PLANO.CAMINOS, i = l.findIndex(([a, b]) => a === 'milpa' && b === 'loma'); l.splice(i, 1, ['milpa', 'loma', [15.6, 104], [12.6, 100.8], [11.2, 97.2]]); }
+VALLE.PLANO.CAMINOS.push(['patio', 'norte', [-8.2, 83.6], [-5.8, 88.3], [-2.5, 87.1], [-1.6, 92], [-1.4, 96]], ['cancha', 'nacen', [-5.6, 109.4], [-14, 111.4], [-22, 113.6]], ['nacen', 'arranque', [-24.4, 112.2], [-19.6, 108.4]]);
 export const RODEOS = { camisita: VALLE.RODEOS.camisita.map((p) => V(...p)), guia: VALLE.RODEOS.guia.map((p) => V(...p)) };
 
 /** Aquí las gradas salen por el lado del chiquitín, y el de la camisita queda en la otra punta: baja de último, cuando el guía ya va adelante con el chiquitín a hombros, y sube de primero. */
@@ -53,10 +57,19 @@ export const A_UN_LADO = Object.fromEntries(Object.entries(VALLE.A_UN_LADO).map(
 
 const deAqui = (o, f = V) => Object.fromEntries(Object.entries(o).map(([q, p]) => [q, f(...p)]));
 export const RATOS = {
-  ...VALLE.RATOS, ...VALLE.porAtras(VALLE.RATOS),
+  ...VALLE.RATOS, ...VALLE.porAtras(VALLE.RATOS), ...DE_LA_MAREA,
   arriba: { ...VALLE.RATOS.arriba, estan: deAqui(VALLE.RATOS.arriba.estan) },
   // El de la camisita se asoma por la orilla de la tablita; el chiquitín, por la de las gradas, a ver si alguien viene bajando de la cumbre.
   ...deNoche({ estan: deAqui(VALLE.RATOS.descansan.estan), asiento: deAqui(VALLE.RATOS.descansan.asiento, VY), cama: VY(...VALLE.RATOS.descansan.cama), ronda: { camisita: [V(17, 15.4, 0.3)], chiquitin: [V(26.8, 15.2), V(26.9, 14.8, 0.8)] }, piso: () => NIDO }),
 };
-/** A la hora de la puesta de sol no salen: la ven desde su repisa. */
-export const DIA = VALLE.DIA.filter(([r]) => r !== 'atardecer');
+delete RATOS.pesca; delete RATOS.atardecer;
+/** De la poza al prado se va por la loma; el chiquitín, que está del otro lado, por delante. */
+const DE_LA_POZA = { directo: 'sin salida', fila: ['camisita', 'guia', 'chiquitin'], entra: { camisita: [[12.4, 96.4], [5.4, 97.6], [-0.6, 100], [-2.8, 102]], guia: [[16.4, 95.7], [12.4, 96.2], [6.4, 98.2], [2.6, 100.8]], chiquitin: [[22.4, 103.2], [16.4, 104], [9, 104.4]] } };
+for (const r of Object.keys(RATOS)) if (RATOS[r].prado) RATOS[r] = { ...RATOS[r], desde: { ...RATOS[r].desde, pozas: DE_LA_POZA } };
+/** A las nueve, la poza; al atardecer, las tortuguitas. */
+export const DIA = VALLE.DIA.map(([r, ...h]) => [{ pesca: 'pozas', atardecer: 'nacen' }[r] ?? r, ...h]);
+/** Desde dónde se les mira: a la poza, desde el prado; a las tortuguitas, desde el agua. */
+export const MIRAS = { ...VALLE.MIRAS, pozas: [[20.8, 6.2, 114.5], [19.3, 2, 98.8], 27], nacen: [[-37.6, 6.6, 141], [-40.8, 1.6, 118.6], 25] };
+delete MIRAS.pesca; delete MIRAS.atardecer;
+export const llegada = (de, a) => VALLE.llegada(de, a, RATOS);
+export const caminoDe = (de, a, q) => VALLE.caminoEntre(RATOS, de, a, q);
