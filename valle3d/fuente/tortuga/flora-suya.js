@@ -1,6 +1,7 @@
 // (830) Lo sembrado de la montaña tortuga: lo que crece en la arena. Los pinos son palmeras; los árboles redondos, uvas de playa; las matas, bejuco que corre por el suelo; los juncos, mangles con sus zancos;
 // y entre el zacate de duna hay conchas en vez de flores. Toma el lugar de ../flora-suya.js: dónde cae cada cosa lo sigue diciendo vegetacion.js. Las formas están en costa.js y matas-mar.js.
 import * as T from 'three';
+import { ARBOLES } from './arboles-suyos.js';
 import { conchaTirada, magueyGordo, mangle, mataDeLirios, monteDeUva, peinado, piedraCerebro, piedraDeCoral, pilotes, rinonina, uvaBaja, zacate } from './costa.js';
 import { lanchasDelHuerto } from './lanchas.js';
 import { alBorde } from './maqueta-corte.js';
@@ -120,3 +121,4 @@ export const SUYA = {
   /** Nada alto delante de las casas de la derecha ni en el paso de la playa a la montaña. */
   estorba: (x, z, r, alto) => (r >= 0 && enVereda(x, z, r)) || LIBRE.some(([a, b, k]) => hypot(x - a, z - b) < k + (r < 0 ? 0.4 : 1.25 * r)) || hypot((x + 33.4) / 1.25, z - 118.8) < 2.3 + max(0, r) || (alto > 2 && ((x > -27 && x < -12 && z > 58 && z < 86) || (x > -1 && x < 14 && z > 83 && z < 104 && abs((x - 13.5) * 0.86 - (z - 102) * 0.51) < 4.4))),
 };
+Object.assign(ARBOLES, { pino: SUYA.plantas.pino, redondo: SUYA.plantas.redondo, florido: SUYA.plantas.florido });
