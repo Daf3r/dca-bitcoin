@@ -46,6 +46,12 @@ async function accesible(p, id) {
 async function revisar(p, id, foco = false) {
   const datos = await p.locator(id).evaluate(async e => {
     const control = e.querySelector('summary') || e.querySelector('i');
+    // En horizontal el carro y el importe no caben a la vez. Deslizar en el mismo cuadro en que vuelve el foco.
+    if (e.id === 'h-via' && innerWidth === 844) {
+      const campo = document.querySelector('#h-sats');
+      campo.blur();
+      campo.focus({ preventScroll: true });
+    }
     e.scrollIntoView({ block: 'center', behavior: 'instant' });
     const panel = e.closest('.hoja-panel');
     if (panel) {
@@ -95,6 +101,9 @@ async function pliegues({ p, fotos, envios, foto }) {
 
   await p.click('[data-pestana="historia"]');
   const memoria = async () => p.locator('#dh-anio, #dh-c-desde, #dh-memoria time').allTextContents();
+  // El libro de recuerdos se monta al asomar. La fecha de la plantilla todavía está en blanco.
+  await p.locator('#dh-memoria').scrollIntoViewIfNeeded();
+  await p.locator('#dh-memoria:not([aria-busy]) time:not(:empty)').waitFor({ state: 'attached' });
   const antes = await memoria();
   await p.focus('#dh-fiestas');
   await p.keyboard.press('Tab');

@@ -499,11 +499,15 @@ function ajustarTeclado() {
   mantenerCampo();
 }
 // Tras girar, el teclado o el pie pueden tapar el campo activo. Mover solo el panel y sin perder el punto de escritura.
-let ajuste = 0;
+let ajuste = 0, posicion = 0;
 function mantenerCampo() {
-  if (ajuste || !hoja.classList.contains('abierta')) return;
+  if (!hoja.classList.contains('abierta')) return;
+  posicion = panel.scrollTop;
+  if (ajuste) return;
   ajuste = requestAnimationFrame(() => {
     ajuste = 0;
+    // Si ya se desplazó para leer otra parte de la hoja, respetar ese gesto aunque el teclado siga abierto.
+    if (panel.scrollTop !== posicion) return;
     const e = document.activeElement;
     if (cierre || !panel.contains(e) || pie.contains(e) || !e.getClientRects().length) return;
     const vv = window.visualViewport, y = vv?.offsetTop || 0;
