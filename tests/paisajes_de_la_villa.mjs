@@ -44,6 +44,7 @@ for (const mundo of ['valle', 'reino', 'remiendo']) {
     export { materialSuelo } from './suelo.js';
     export { lejosDelLago } from './lejos-del-lago.js';
     export { perfil } from './perfil-del-lago.js';
+    export { detalles } from './detalle.js';
   `
   );
   const piso = P.posa(P.mallaTerreno(), new P.T.Group());
@@ -79,6 +80,14 @@ for (const mundo of ['valle', 'reino', 'remiendo']) {
     const lejos = P.lejosDelLago(),
       nt = revisa(lejos, 'tramo', 51000),
       nc = revisa(cerca, 'raiz', 110000);
+    // La GPU desplaza los tramos. El simplificador solo ve su posición
+    // inicial y puede tapar un cauce incluso desde la plaza.
+    const cam = new P.T.PerspectiveCamera(34, 360 / 240);
+    cam.position.set(-35, 10.5, 133);
+    const detalleLejano = P.detalles(lejos, cam);
+    detalleLejano.mira(240, true);
+    assert.equal(detalleLejano.cuenta.piezas, 0, mundo + ' conserva el relieve animado');
+    detalleLejano.cierra();
     const bloques = new Set(lejos.geometry.attributes.tramo.array.map(k => Math.floor(k / 32)));
     // En Remiendo hasta el último canto viaja con una de las dos islas.
     // Las otras dos vistas conservan el suelo fijo en el bloque cero.
