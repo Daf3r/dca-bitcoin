@@ -153,8 +153,21 @@ export function mirador() {
     return nuevo;
   }
   function ubica(aspecto) {
+    // (792) A lo ancho flota a la derecha del castillo: a la izquierda va el
+    // saldo, y con más cifras llegaría hasta ella. En vertical el saldo queda
+    // arriba y su sitio es el de siempre. Los vuelos hasta «Tú» le pasan a
+    // más de nueve metros. En lo más ancho, como un teléfono acostado, baja:
+    // en esa esquina está el precio.
+    if (aspecto > 1.1) {
+      const b = paso(2.08, 2.25, aspecto);
+      centro.set(50.5 + 5 * b, 48.6 - 7.1 * b, 62);
+      grupo.rotation.y = -0.2;
+      return;
+    }
+    // De pie, a la izquierda del rótulo de la cima.
     const a = paso(1.3, 0.85, aspecto);
-    centro.set(-13.2 - 18.6 * a, 46.55 + 4.1 * a, 58 - a);
+    const c = paso(0.52, 0.565, aspecto) * a; // los teléfonos bajitos dejan más sitio
+    centro.set(-13.2 - 25 * a - 7 * c, 46.55 + 4.1 * a, 58 - a);
     grupo.rotation.y = 0.17 - 0.6 * a;
   }
   function mueve(t, h, aspecto, reducido, cerca = true, enFamilia = false) {
