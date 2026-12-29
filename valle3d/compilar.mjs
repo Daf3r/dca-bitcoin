@@ -17,13 +17,19 @@ const licencias = await Promise.all(['three', 'delaunator', 'robust-predicates']
 }));
 /** (660) Las notas que van dentro de los sombreadores son texto, así que esbuild no las quita: aquí sí. En lo ya compilado no queda otra cosa que empiece así y acabe en su renglón. */
 const sinNotas = (t) => t.replace(/\/\*(?:[^"'`\\*\n]|\\["'`n])*\*\//g, '').replace(/[ \t]*\/\/(?:[^"'`\\\n]|\\["'`])*\\n/g, '\\n');
+/**
+ * (862) Los espacios de sobra de los sombreadores también viajan: unos 7 KB por mapa. Se quitan en los textos que son de sombreador, renglón por renglón. No se tocan los
+ * que empiezan con «#» (ahí un espacio cambia lo que dicen), ni el principio y el final de cada texto, que se pega con otro, ni la llave que abre, que hay quien la busca.
+ */
+const JUNTO = /(?<=[^\s]) *([=*/,;}()<>?:]|(?<![+-] *)[+-](?! *[+-])) *(?=[^\s])/g;
+const enChico = (t) => t.replace(/"(?:[^"\\]|\\.)*"/g, (l) => (/\b(?:vec[234]|float|smoothstep)\b/.test(l) && !/=>|function/.test(l) ? `"${l.slice(1, -1).split('\\n').map((r, i) => (i && /^\s*#/.test(r) ? r.trimStart() : /^\s*#/.test(r) ? r : (i ? r.trimStart() : r).replace(JUNTO, '$1'))).join('\\n')}"` : l));
 if (process.argv.includes('--app')) {
   for (const m of MUNDOS) await cuece(m);
   const guarda = async (destino, texto) => { await writeFile(destino, texto); console.log(`${destino} · ${((await stat(destino)).size / 1024).toFixed(0)} KB`); };
   await Promise.all(['', ...MUNDOS].map(async (mundo) => {
     const { valle, aparte } = await paraLaApp(mundo);
-    await guarda(archivoDe(mundo), `;/*!\n${licencias.join('\n\n').replaceAll('*/', '* /')}\n*/\n${sinNotas(valle)}`);
-    for (const [n, t] of Object.entries(aparte)) await guarda(archivoDe(n), sinNotas(t)); // (665) lo que se baja después de pintar
+    await guarda(archivoDe(mundo), `;/*!\n${licencias.join('\n\n').replaceAll('*/', '* /')}\n*/\n${enChico(sinNotas(valle))}`);
+    for (const [n, t] of Object.entries(aparte)) await guarda(archivoDe(n), enChico(sinNotas(t))); // (665) lo que se baja después de pintar
   }));
   process.exit();
 }

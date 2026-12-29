@@ -132,7 +132,7 @@ export function bordeDelPrado(piso, raices) {
     );
   }
   function piedra(x, z, s, c) {
-    planta(x, z, () => m.pon(roca, c, { sx: s, sy: s * 0.65, sz: s * 0.79, y: -s * 0.06, rx: az() * 0.52 }), 0, s * 1.53);
+    planta(x, z, () => m.pon(roca, c, { sx: s, sy: s * 0.65, sz: s * 0.79, y: -s * 0.06, rx: az() * 0.52, de: 'piedra' }), 0, s * 1.53);
   }
   guarda.value.set(0, 0);
   const nombre = siembra({ m, az, piso, libre, curva: curvaDelPrado, mata, piedra, planta, gema, roca, grano, hoja, marca });

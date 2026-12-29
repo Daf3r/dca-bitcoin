@@ -364,5 +364,17 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [806 · La Historia dentro del mapa](campamentos/806-la-historia-dentro-del-mapa.md): el valle va a la fecha que se toca. Un boceto que se mueve.
 - [807 · La tele va a donde pasan las cosas](campamentos/807-la-tele-va-a-donde-pasan-las-cosas.md): el paseo sin texto y la cámara que busca a quien hace algo, con la cuota de cada parte.
 - [808 · El recuerdo de cada mundo](campamentos/808-el-recuerdo-de-cada-mundo.md): qué hace distinto cada mapa al volver a un día del libro.
+- [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
+- [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
+- [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.
+- [863 · Lo que se midió de los rincones](campamentos/863-lo-que-se-midio-de-los-rincones.md): `rincones.mjs`, el peso, los triángulos y lo que falta.
+- [864 · Los tres rincones, corregidos](campamentos/864-los-rincones-corregidos.md): cada zona sustituye y no suma, de dónde salió el peso, y lo que se arregló en cada mapa.
+- [865 · El plan, zona por zona](campamentos/865-el-plan-por-zonas.md): lo que sigue si el dueño aprueba los rincones; cuánto ocupa cada zona, qué sustituye y cuánto puede pesar.
+- [866 · La vista desde la cumbre, en el mundo remendado](campamentos/866-la-cumbre-sin-capucha.md): por qué salía tapada, el asiento de cada mapa, por qué lado entra el vuelo y cómo se prueba.
+- [867 · El recorrido, como alguien de la familia](campamentos/867-el-recorrido-de-la-familia.md): lo que más se nota al usar la app en los tres mapas; lo del paisaje, con su turno, y cuatro propuestas de interfaz sin programar.
+- [868 · Los árboles, y uno grande para la plaza de cada mapa](campamentos/868-los-arboles.md): ramas y hojas en vez de conos y bolas; la ceiba, el roble y el árbol de cojines; dónde se posan los pericos.
+- [869 · Nada liso](campamentos/869-nada-liso.md): la textura de cada material, hecha por código y común a los mapas; la muestra del valle en tres fuerzas y lo que cuesta.
+- [870 · Los osos, sin plástico](campamentos/870-los-osos-sin-plastico.md): por qué lo parecían, por qué no llevan pelo y la muestra con la piel lisa: solo la luz, y luz con la ropa de su tela.
+- [871 · Lo que se baja después de abrir](campamentos/871-lo-que-se-baja-despues.md): las tomas del vuelo de la compra y la cueva, cada una en su archivo; cuándo se piden y qué pasa si fallan.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

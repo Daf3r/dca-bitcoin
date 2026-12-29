@@ -1,6 +1,7 @@
 // (651) Las casas, las cuadras y los puestos de cada anillo, y sus árboles.
 import * as T from 'three';
 import { prisma } from './camino.js';
+import { copa } from './arboleda.js';
 import { ARO, caraPlana } from './canteria.js';
 import { en, PENAS } from './forma.js';
 import { ANIL, arco, dovelas, farolon, P, PAREDES_DE, PIEDRAS, S, TE, TECHOS_DE, todos, ventanita } from './taller.js';
@@ -9,6 +10,7 @@ export const PORTON = ['#2f8a7c', '#b9482f', '#d08a2c', '#7a4526', '#8a3c62'];
 /** Cuántas van: de ahí salen sus colores. Se cuenta desde cero cada vez que se arma, para que cada casa tenga siempre los suyos. */
 let CASAS = 0;
 export const cuentaDeNuevo = () => { CASAS = 0; };
+export const cuentaUna = () => { CASAS++; };
 /** Una casa para un oso de aquí (3.4 m), con las paredes y las tejas de su anillo. `tipo`: 0, de entramado; 1, con torrecita; 2, con balcón y el techo de lado; 3, adosada, de una sola agua. `n`, pisos. */
 export function casa(x, y, z, ry, w, n, az, tipo = 0, anillo = 0) {
   const i = CASAS++, de = (l, k) => l[(i * k) % l.length], c = de(PAREDES_DE[anillo], 2), p = de(PORTON, 3), t = de(TECHOS_DE[anillo], 1), H = 4.5 + (n - 1) * 3.6, d = tipo === 3 ? 3.4 : 4.1, alto = tipo === 3 ? 2.2 : tipo === 2 ? 2.7 : w * 0.82, Z = d / 2;
@@ -63,7 +65,11 @@ export function patio() {
   // Los puestos del segundo anillo, uno a cada lado del pozo. El verde es el que no cabía en la calle de abajo (656); va pegado a la peña para que la ronda le pase por delante (680).
   puesto(9.2, 27.85, 3, 0.16, '#d9382f', 1); puesto(-4.6, 27.55, 0.2, 0.22, '#1f9a86', 2);
 }
-export function arbol(x, y, z, s, c, az) { P.cil(0.16 * s, 0.32 * s, 2.6 * s, '#6d4a30', { x, y: y + 1.1 * s, z, n: 7 }); for (let i = 0; i < 11; i++) { const a = az() * ARO, r = az() ** 0.6 * 1.5; P.esfera((0.75 + az() * 0.5) * s, c, { x: x + Math.cos(a) * r * s, y: y + (3 + (az() - 0.4) * 1.3) * s, z: z + Math.sin(a) * r * s, n: 9, sy: 0.8, ry: az() * 6 }); } }
+export function arbol(x, y, z, s, [sombra, sol], az) {
+  P.tubo([[x, y - 0.7 * s, z], [x + 0.2 * s, y + 1.1 * s, z], [x - 0.05 * s, y + 2.4 * s, z], [x, y + 3.3 * s, z]], (t) => (0.34 - 0.2 * t) * s, '#6d4a30', { n: 7, tramos: 6, tapas: false });
+  copa(P, [[0, 3.6, 0.1, 1.15], [-1.05, 3.05, 0.35, 0.85], [1.0, 3.1, 0.3, 0.9], [0.2, 2.95, 1.0, 0.75], [0, 3.1, -0.95, 0.85]].map(([a, b, c, r]) => [x + a * s, y + b * s, z + c * s, r * s]), semilla(7), { n: 20 / s / s, talla: 0.42 * s, ancho: 0.44, tonos: ['#234f2b', sombra, sol] });
+  for (let i = 0; i < 55; i++) az(); // los que gastaba la copa de antes: con ellos se siembra el bosque que sigue
+}
 /** Un puesto con su toldo de rayas y su fruta. */
 function puesto(x, y, z, ry, c, d) {
   todos({ x, y, z, ry }, () => {

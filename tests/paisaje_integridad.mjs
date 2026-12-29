@@ -350,8 +350,9 @@ for (const mapa of ['valle', 'reino', 'remiendo']) {
   pelicula(v, dia);
   cultivo(v, mapa, dia);
   corriente(v, dia);
-  const arbol = v.vegetacion(3).children[12];
-  await acercar(v, arbol, 3798);
+  // (868) El árbol en flor. En el remendado es un ovillo que ya no hace falta aligerar de lejos: ahí se mira el cafeto.
+  const [cual, cuantos] = mapa === 'remiendo' ? [6, 1020] : [12, 1376], arbol = v.vegetacion(3).children[cual];
+  await acercar(v, arbol, cuantos);
   if (mapa === 'valle') await acercar(v, v.pueblo().children[1], 4044);
   await compartidas(v, arbol);
   tardias(v, arbol);

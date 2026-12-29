@@ -189,7 +189,7 @@ function compra(q) {
   const { antes, alSalir, alLlegar, alVolver, alTerminar, meta = null } = q;
   if (!puede()) return false;
   const esc = escalaMontana(antes, 3); // la montaña que se ve: si con esta compra crece, crece después (paisaje-3d.js: creceLuego)
-  if (esc.campos.join() !== escala) return false;
+  if (esc.campos.join() !== escala || !valle.tele.lista) return false; // (871) sin sus tomas no se vuela: lo dice el letrero
   const de = altitud(antes, esc), a = altitud(R.sats, esc), t = tanda(), { hasta, dura, hace } = t, v = valle, anda = Math.max(v.tele.alMenos(de, a), Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3))), vuela = Math.max(VUELA, anda + 0.9);
   v.sube(de);
   hace(async () => {

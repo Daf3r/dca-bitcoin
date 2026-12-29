@@ -17,6 +17,7 @@ Idea 70 de las cien. Uno se sienta en la cumbre con los tres y mira lo que ellos
 - El observatorio y la bandera quedan fuera del cuadro: solo asoma la orilla del mirador. En el teléfono de pie la cámara es la misma, más abierta y girada hacia el poniente.
 
 ## Cómo está hecho
+- **Cada mapa se sienta donde su montaña no lo tapa** (`mundo.js: ASIENTO`). En el mundo remendado se mira por el otro hombro y el vuelo entra por el poniente. [866](866-la-cumbre-sin-capucha.md)
 - **Solo existe allá arriba.** Se arma la primera vez que se sube y se dibuja mientras se está o se va de camino. Las demás vistas no pagan nada. El espejo del lago se alarga hacia el sur por ese rato.
 - **La cámara no cruza la montaña**: se acerca y le da la vuelta por el naciente sin dejar de mirar a los tres (`vuelo`).
 - **El acomodo** (`en-rueda.js`) dura 3 s y va por puntos de caída medidos: el chiquitín se aparta, el guía pasa entre él y el farol, y él se sienta atrás. Nadie roza a otro. `vida.js` no se tocó: solo se mueve el cuerpo; los gestos siguen siendo los suyos. Mientras tanto no se tiran bolas de nieve.

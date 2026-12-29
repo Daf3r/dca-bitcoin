@@ -3,14 +3,16 @@ import { DE_PASO } from '../../../app/static/gato.js';
 import { trae } from './cocido.js';
 import { mezcla } from './util.js';
 import { HILADO } from './lumbres.js';
+import { PRADO } from './prado-cosido.js';
 import { TELA } from './tela.js';
 
+export const DE_CUENTO = false;
 export const ARBOLES_LIBRERIA = null;
 // (783) Las dos copas, la hierba y una flor dejan paso en el recodo entre la torre y la obra.
 export const SEPARA_RAICES = [
   [-17.6, 74, 145, 40, .05], [-17.692, 75.725, -35, 141, .05], [-20.391, 75.097, 124, 261, .03],
   [-21.28, 81.186, -40, 25, .015],
-  [25.16, 83.654, -3, -1], [40.154, 80.242, 5, 11], [26.296, 82.758, 2, 5], [136.969, 24.734, 3, 0],
+  [25.16, 83.654, -3, -1], [40.154, 80.242, 5, 11], [26.296, 82.758, 2, 5], [136.969, 24.734, 45, 10],
 ];
 export const prepara = () => trae('remiendo');
 /** A un lado de la peña de lava: más adentro, media estación quedaba metida en ella. */
@@ -58,6 +60,8 @@ export const VISTAS = {
   // (783) Mirar por el costado del circo, con los cuatro botones del retazo a la vista.
   milpa: { p: [29.4, 19.8, 103.4], o: [19.6, 2.5, 92.1], fov: 31 },
   escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-32.2, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
+/** (866) Por el hombro del poniente: del otro lado, la cámara quedaba dentro de la capucha. */
+export const ASIENTO = [-0.6, -2, 10.6, -13.2, 0.06, 0.34, 0.1, 0.27, 0.35, 79, 63];
 /** El cielo que se rompe: de día, más hondo arriba. A la derecha viene el otro mundo y tapa al sol; la luna y el claro de la lluvia pasan a lo alto del medio. */
 export const AIRE = { dia: { cielo: ['#3a97c6', '#6fc3d6', '#b4e4da', '#fdeabc', '#ffcf94'] }, lluvia: { astro: [960, 96] }, noche: { astro: [960, 84] } };
 /** Los cúmulos de delante, sobre el mar de nubes (cielo.js: `B`). */
@@ -78,21 +82,22 @@ export const GATO = {
   carrete: { en: DE_PASO.carrete.en, baja: [[10.6, 3.4, 96.7], [11.2, 1.5, 95.8]], via: [] }, // (686) el de arriba del telar, mientras los tres lo buscan
   cabana: { en: [25.4, 29.2, 6.05, 0.08], baja: [[24.7, 28.5, 4.9]], via: [[22.4, 4.4], [20.6, 3.7], [19.1, 2.9], [17.7, 1.8], [16.4, 0.7], [14.6, 0.2]], llano: 28.5, v: 3 }, // (692) encima de la hebilla; se va por arriba del cinturón y dobla detrás de la mano
 };
-export { ALMENDRO, enCampo } from '../mundo.js';
+export { enCampo } from '../mundo.js';
+export const EN_LA_COPA = { pericos: [10.6, 10.54, 10.12], frente: 96.4 }, ALMENDRO = { en: [-15.4, 95.6], pericos: [[-15.25, 6.96, 96.58], [-16.05, 7.12, 96.1], [-14.6, 7.02, 96.1]], libre: [[-15.4, 95.6, 3.4]] };
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 /** Los farolitos de una meta suben por el cielo libre de la izquierda. */
 export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, -43 + i * 2.6, w ** 1.25) + 0.9 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 30 + (i % 3) * 2.6, w), mezcla(101, 30, w)];
 /** El ruedo de la capa: la misma tela de la malla (tela.js), con su ribete de luz donde se acaba. Y la nieve no llega al suelo. */
 export const SUELO = {
-  nieve: 99, roca: '0.', cabeza: TELA,
+  nieve: 99, roca: '0.', cabeza: TELA + PRADO.cabeza,
   senda: 'float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9); c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis);',
   claro: '.7*pis',
   // Al atardecer, el prado de este lado se iba al café y casi al negro: guarda su verde.
   encima: `{ float ta = smoothstep(.62, .95, 4.*uNoche*(1. - uNoche)); c *= mix(vec3(1.), vec3(1.45,1.92,1.18), ta*(1. - max(roca, nieve))*(1. - .8*claro)); }
       float ru = ruedo(P), en = smoothstep(-.15, .15, ru)*step(1., P.y), hiR = 0.; vec3 luR = vec3(0.);
-      if (en > .01) { Tela te = remiendo(P, nm); float ag = smoothstep(.02, .22, max(-vZona.y, 0.)), fw = max(fwidth(P.x) + fwidth(P.z), .02)*.5, or = max(smoothstep(.10 + fw, .10 - fw*.4, abs(ru - .9 - (hf - .5)*.2)), 0.); en *= 1. - ag; hiR = max(te.hilo, or)*en; te.c *= 1. - .55*smoothstep(1.2, .1, abs(ru - .9))*(1. - or); vec3 cr = mix(te.c, mix(vec3(.46,.82,.60), HILO, uNoche), max(te.hilo, or)*mix(.75, .95, uNoche)); c = mix(c, mix(c, cr, 1. - smoothstep(.45, 1.1, sen)*.75), en); claro = max(claro, en); luR = HILO*(hiR*(.05 + 1.05*uNoche) + max(te.luz, exp(-abs(ru - .9)*.5)*.6)*en*(.03 + .42*uNoche)) + te.brasa*en*(1. - or); }
+      if (en > .01) { Tela te = remiendo(P, nm); float ag = smoothstep(.19, .25, max(-vZona.y, 0.)), fw = max(fwidth(P.x) + fwidth(P.z), .02)*.5, or = max(smoothstep(.10 + fw, .10 - fw*.4, abs(ru - .9 - (hf - .5)*.2)), 0.); en *= 1. - ag; hiR = max(te.hilo, or)*en; te.c *= 1. - .55*smoothstep(1.2, .1, abs(ru - .9))*(1. - or); vec3 cr = mix(te.c, mix(vec3(.46,.82,.60), HILO, uNoche), max(te.hilo, or)*mix(.75, .95, uNoche)); c = mix(c, mix(c, cr, 1. - smoothstep(.45, 1.1, sen)*.75), en); claro = max(claro, en); luR = HILO*(hiR*(.05 + 1.05*uNoche) + max(te.luz, exp(-abs(ru - .9)*.5)*.6)*en*(.03 + .42*uNoche)) + te.brasa*en*(1. - or); }
       else { float fu = smoothstep(-5., 0., ru); c *= 1. - .22*fu; }
-      `,
+      ${PRADO.encima}`,
   brillo: 'outgoingLight += luR; ',
 };
 /** El huerto de la abuela, en el prado de este lado del camino: en el sitio de siempre pasa la calle. Y por dónde se llega a él desde la plaza (camina.js). */

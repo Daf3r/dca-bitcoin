@@ -6,6 +6,7 @@ import { nubes } from './cielo.js';
 import { OJO } from './encuadre.js';
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
+import { ASIENTO } from './mundo.js';
 import { PUERTAS } from './pueblo.js';
 import { enLaVia, siguiente } from './siguiente.js';
 import { materialSuelo } from './suelo.js';
@@ -18,14 +19,16 @@ const { abs, cos, exp, hypot, log, max, PI, sin } = Math;
 const C = rellanos.osos;
 /** Hacia dónde se mira: grados desde el sur, hacia el poniente. */
 const RUMBO = 0.6;
+/** (866) Por qué lado se le da la vuelta a la cumbre: 1, el naciente; -1, el poniente. Por ahí se ven de camino las dos puntas de la otra orilla: empieza más allá, nace del agua y acaba antes. */
+const LADO = ASIENTO[0] < 0 ? -1 : 1, [DESDE, HASTA] = LADO < 0 ? [-1.5, 1.75] : [-0.6, 2.5];
 /** Un punto a `R` metros de la cumbre, en el rumbo `f`. */
 const alli = (f, R) => [C.x - sin(f) * R, C.z + cos(f) * R];
 
 /** Una cadena de cerros en arco, a `R` metros de la cumbre: por cada rumbo, `cresta(f)` metros de alto; hacia acá baja en laderas con barrancos. */
-function cadena({ R, fondo, cresta, de = -0.6, a = 2.5, cols, filas = 8, abajo, arriba, barranco = 0, s = 0 }) {
+function cadena({ R, fondo, cresta, de = DESDE, a = HASTA, cols, filas = 8, abajo, arriba, barranco = 0, s = 0 }) {
   const pos = [], col = [], ix = [], ca = tinta(abajo), cb = tinta(arriba), c = new T.Color();
   for (let j = 0; j <= filas; j++) for (let i = 0; i <= cols; i++) {
-    const u = j / filas, f = mezcla(de, a, i / cols) + (ruido(i * 0.7 + s, j) - 0.5) * 0.004, H = cresta(f) * paso(a, a - 0.35, f), k = f * 46 + s;
+    const u = j / filas, f = mezcla(de, a, i / cols) + (ruido(i * 0.7 + s, j) - 0.5) * 0.004, H = cresta(f) * paso(a, a - 0.35, f) * (LADO < 0 ? paso(de, de + 0.4, f) : 1), k = f * 46 + s;
     const surco = (1 - abs(2 * ruido(k * 0.9 + u * 0.7, u * 1.3 + s) - 1) - 0.5) * barranco * u * (1 - u) * 4, [x, z] = alli(f, R - fondo * (1 - u) + (ruido(k * 0.6, 4 + s) - 0.5) * fondo * 0.3 * (1 - u));
     pos.push(x, mezcla(-3, H, u ** 1.35) + surco * H * 0.4, z);
     c.copy(ca).lerp(cb, u * 0.8 + ruido(k * 0.5, u * 5) * 0.3).toArray(col, col.length);
@@ -120,7 +123,7 @@ function arma() {
   G.add(new T.Mesh(cadena({ R, fondo, cresta: ORILLA, cols: 210, filas: 7, abajo: '#6ba65a', arriba: '#3f7f52', barranco: 0.25, s: 31 }), seca));
   const az = semilla(53), pinos = [], copas = [];
   for (let i = 0; i < 1100; i++) {
-    const f = mezcla(-0.6, 2.2, az()), u = 0.2 + 0.8 * az() ** 0.7, [x, z] = alli(f, R - fondo * (1 - u)), y = mezcla(-3, ORILLA(f), u ** 1.35);
+    const f = mezcla(DESDE, HASTA - 0.3, az()), u = 0.2 + 0.8 * az() ** 0.7, [x, z] = alli(f, R - fondo * (1 - u)), y = mezcla(-3, ORILLA(f), u ** 1.35);
     if (y > 0.2 && fbm(f * 17, 6) > 0.36 && !enLaVia(f, R - fondo * (1 - u))) pinos.push([x, y - 0.6, z, 1.7 + az() * 1.4]);
   }
   for (let i = 0; i < 560; i++) {
@@ -172,15 +175,15 @@ export function otraOrilla(lago) {
 }
 
 /** Dónde se sienta uno: detrás de los tres, que ya están en rueda (en-rueda.js), con el pueblo, el cafetal y el lago abajo. De pie se mira más abierto y
- * hacia el poniente, para que quepan ellos y la montaña que sigue. */
+ * hacia el poniente, para que quepan ellos y la montaña que sigue. Cada mapa se sienta donde su montaña no lo tapa (mundo.js: `ASIENTO`). */
 export function asiento(as) {
-  const v = paso(0.46, 1.4, as), w = paso(1.78, 2.4, as), rumbo = mezcla(1.0, 0.63, v) - 0.23 * w, cae = mezcla(0.18, 0.305, v) + 0.03 * w, d = 90, p = new T.Vector3(C.x + 13.9, C.y + 11.9, C.z - 6);
-  return { p, o: new T.Vector3(p.x - sin(rumbo) * cos(cae) * d, p.y - sin(cae) * d, p.z + cos(rumbo) * cos(cae) * d), fov: mezcla(70, 60, v) + 4 * w, aire: 0.1 };
+  const [x0, x1, y, z, r0, r1, r2, c0, c1, f0, f1] = ASIENTO, v = paso(0.46, 1.4, as), w = paso(1.78, 2.4, as), rumbo = mezcla(r0, r1, v) + r2 * w, cae = mezcla(c0, c1, v) + 0.03 * w, d = 90, p = new T.Vector3(C.x + mezcla(x0, x1, v), C.y + y, C.z + z);
+  return { p, o: new T.Vector3(p.x - sin(rumbo) * cos(cae) * d, p.y - sin(cae) * d, p.z + cos(rumbo) * cos(cae) * d), fov: mezcla(f0, f1, v) + 4 * w, aire: 0.1 };
 }
 
-const POLAR = (p) => { const a = Math.atan2(p.x - C.x, p.z - C.z); return [a < -PI * 0.55 ? a + 2 * PI : a, max(3, hypot(p.x - C.x, p.z - C.z))]; };
+const POLAR = (p) => { const a = Math.atan2((p.x - C.x) * LADO, p.z - C.z); return [a < -PI * 0.55 ? a + 2 * PI : a, max(3, hypot(p.x - C.x, p.z - C.z))]; };
 /**
- * El vuelo hasta allá arriba, o de vuelta: primero se acerca a la cumbre y después le da la vuelta por el naciente, sin dejar de mirar a los tres.
+ * El vuelo hasta allá arriba, o de vuelta: primero se acerca a la cumbre y después le da la vuelta por el lado de su asiento, sin dejar de mirar a los tres.
  * @param {{ p: T.Vector3, o: T.Vector3, fov: number, aire: number }} a @param {{ p: T.Vector3, o: T.Vector3, fov: number, aire: number }} b
  * @param {number} k @param {boolean} sube
  */
@@ -188,7 +191,7 @@ export function vuelo(a, b, k, sube) {
   if (!sube) [a, b, k] = [b, a, 1 - k];
   if (k <= 0) return { ...a, p: a.p.clone(), o: a.o.clone() };
   if (k >= 1) return { ...b, p: b.p.clone(), o: b.o.clone() };
-  const [ga, ra] = POLAR(a.p), [gb, rb] = POLAR(b.p), r = exp(mezcla(log(ra), log(rb), k)), g = mezcla(ga, gb, paso(0.3, 1, k)), ellos = new T.Vector3(C.x, C.y + 3, C.z);
+  const [ga, ra] = POLAR(a.p), [gb, rb] = POLAR(b.p), r = exp(mezcla(log(ra), log(rb), LADO < 0 ? k * (1.5 - 0.5 * k * k) : k)), /* por el poniente se acerca antes: así pasa por dentro de la punta del respaldo */ g = mezcla(ga, gb, paso(0.3, 1, k)), ellos = new T.Vector3(C.x, C.y + 3, C.z);
   const y = mezcla(a.p.y, b.p.y, paso(0, 0.75, k)), o = a.o.clone().lerp(ellos, paso(0, 0.45, k)).lerp(b.o, paso(0.6, 1, k));
-  return { p: new T.Vector3(C.x + sin(g) * r, y, C.z + cos(g) * r), o, fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k) };
+  return { p: new T.Vector3(C.x + sin(g) * r * LADO, y, C.z + cos(g) * r), o, fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k) };
 }
