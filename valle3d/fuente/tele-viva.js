@@ -264,6 +264,7 @@ export function enVivo(v) {
     letra.pon(0, 0);
     v.e.add(letra);
     v.compila([letra, nube, luz]);
+    v.guarda();
     const aquel = () => { fue = true; v.dia(aAquel(), de, false); v.semanas(semanas, s); v.sol(TARDE); if (bandera >= 0) v.bandera(bandera, 0); };
     const hoy = () => { volvio = true; quitaLetra(); luz.pon(0, 0, 0); if (saluda) v.saluda(false); v.sol(null); v.dia(aHoy(), null, true); v.semanas(null); };
     return {

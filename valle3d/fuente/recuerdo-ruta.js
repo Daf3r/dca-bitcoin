@@ -1,4 +1,4 @@
-// (801) Por dónde va la cámara en un recuerdo: de la portada al pie del camino, de ahí a «Tú», y de vuelta por otro lado. Es una sola curva, sin cortes y sin pararse del todo.
+// (801) Por dónde va la cámara en un recuerdo: de la portada al pie del camino, de ahí a «Tú», y de vuelta por otro lado. Dos curvas que se empalman detrás de la nube: lo que se ve no tiene cortes ni se para del todo.
 import * as T from 'three';
 import { OJO } from './encuadre.js';
 import { enLargo } from './terreno.js';
@@ -44,8 +44,12 @@ export function rutaDelRecuerdo(s, fila, as, casa) {
   // Primero, el pie del camino visto desde el prado: ahí asoma la luz. De ahí se va hacia arriba con ella.
   const A = [pie.x - 6, Math.max(15, F.p.y * 0.35 + 8), Math.max(pie.z + 34, 132)], medio = F.p.clone().lerp(v.set(...A), 0.42);
   const sale = tu.clone().lerp(casa.o, 0.35), alto = Math.max(F.p.y + 11, 26);
-  return ruta([
+  // Mientras el sol corre hacia atrás, el valle entero: la cámara apenas se retira. Al pie del camino se pasa detrás de la nube, sin que se vea.
+  const antes = ruta([
     [0, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire], [P.sale, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire],
+    [P.tapa + 0.5, l(casa.p, -2.5, 1.2, 5), l(casa.o, 0, 0.6), casa.fov, casa.aire],
+  ], P.tapa + 0.5);
+  const luego = ruta([
     [P.tapa, [A[0] - 3, A[1] + 1.5, A[2] + 12], [pie.x - 3, 2.2, pie.z], 33, 0.3],
     [P.claro, A, [pie.x, 3.4, pie.z - 4], 34, 0.2],
     [(P.claro + P.llega) / 2, l(medio, 0, 3, 5), l(pie.clone().lerp(tu, 0.62), 0, 2.5), 35, 0.2],
@@ -55,6 +59,7 @@ export function rutaDelRecuerdo(s, fila, as, casa) {
     [P.claro2, [(F.p.x + casa.p.x) / 2, alto, (F.p.z + casa.p.z * 1.6) / 2.6], l(sale, 0, 4), 33, 0.4],
     [P.fin - 1.2, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire], [P.fin, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire],
   ], P.fin);
+  return (/** @type {number} */ t) => (t < P.tapa ? antes : luego)(t);
 }
 /** La cámara de la portada, para medir sin pantalla. */
 export const CASA = { p: OJO, o: new T.Vector3(0, 17.6, 23), fov: 29.8, aire: 1 };

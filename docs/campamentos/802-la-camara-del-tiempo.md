@@ -3,7 +3,7 @@
 Cada diez minutos la tele tapaba el valle con un cuadro. Con el 3D ya no: el valle mismo vuelve a un día del libro, sin cortes, y regresa.
 
 **Los cuarenta segundos:**
-1. El saldo se va y el sol corre hacia atrás, de ahora a la tarde de antes.
+1. El saldo se va, el letrero se guarda en el prado y el sol corre hacia atrás, de ahora a la tarde de antes. Se ve el valle entero: la cámara no se acerca.
 2. Una nube cubre la pantalla. Es de cada mapa: niebla dorada con luciérnagas en el valle, un remolino morado en el reino, algodón cosido en el remendado.
 3. Se abre y es aquel día: su estación, su suelo, los faroles que había y «Tú» donde iba.
 4. Una luz sube por el camino y lo enciende. «Tú» anda los últimos metros, se voltea y saluda; baja la patita y vuelve a saludar. Si aquel día se llegó a un campamento, se iza su bandera.

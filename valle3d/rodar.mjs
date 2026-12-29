@@ -118,7 +118,7 @@ try {
   if (video) ff('-framerate', String(1000 / PASO / cada), '-i', join(papeles, '%05d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', op.crf ?? '24', '-movflags', '+faststart', salida);
   else {
     const col = num('columnas', 5), w = num('mini', 480);
-    ff('-framerate', '1', '-start_number', '0', '-i', join(papeles, '%05d.jpg'), '-vf', `scale=${w}:-2,drawtext=text='%{eif\\:${de}+n*${(cada * PASO) / 1000}\\:d} s':x=8:y=8:fontsize=16:fontcolor=white:box=1:boxcolor=black@0.5,tile=${col}x${Math.ceil(fotos.length / col)}:padding=4`, '-frames:v', '1', '-q:v', '3', salida);
+    ff('-framerate', '1', '-start_number', '0', '-i', join(papeles, '%05d.jpg'), '-vf', `scale=${w}:-2,drawtext=text='%{eif\\:trunc(${de}+n*${(cada * PASO) / 1000}+0.05)\\:d}.%{eif\\:mod(trunc((${de}+n*${(cada * PASO) / 1000}+0.05)*10)\\,10)\\:d} s':x=8:y=8:fontsize=16:fontcolor=white:box=1:boxcolor=black@0.5,tile=${col}x${Math.ceil(fotos.length / col)}:padding=4`, '-frames:v', '1', '-q:v', '3', salida);
   }
   dice(salida);
 } finally { await b.close(); s.parar(); await rm(papeles, { recursive: true, force: true }); }

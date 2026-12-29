@@ -1219,7 +1219,9 @@ export async function montar(lienzo, op) {
     toca() { yo.toque = reloj; },
     sol: (/** @type {number | null} */ h) => pasaElDia(h),
     /** Pone otro día de una vez, con «Tú» en el metro `s`; sin él, donde va hoy. */
-    dia(d, s, hoy) { otroDia(d, s === null ? enCamino(altitud, campos) : enLargo(s), hoy); if (tv.letrero) tv.letrero.grupo.visible = hoy; espejo = 0; aplaza = false; },
+    dia(d, s, hoy) { otroDia(d, s === null ? enCamino(altitud, campos) : enLargo(s), hoy); tv.letrero?.guarda(!hoy); espejo = 0; aplaza = false; },
+    /** El letrero del prado se guarda antes de que corra el sol: lleva la hora de ahora. */
+    guarda: () => tv.letrero?.guarda(true),
     /** Los faroles de aquel día; sin lista, los de hoy. */
     semanas(l, s) { if (l) linternas.reparte(l, s); else reparte(); },
     /** «Tú» en el metro `s`, andando o no, con el camino encendido hasta `luz`. */
@@ -1228,7 +1230,7 @@ export async function montar(lienzo, op) {
     salta: (p, talla) => chi.salta(p, talla),
     saluda(si) { if (si) yo.hola = [reloj, Infinity]; else if (yo.hola) yo.hola[1] = reloj; },
     /** Se acabó, o la que sigue ya no lleva la cámara. `deCasa`: la pantalla está tapada, así que la cámara puede volver a la portada sin que se vea. */
-    sigue(otra1, deCasa) { escena = otra1; if (deCasa) { [cual, saleDe, tP, vira] = ['portada', '', 1, null]; pose = portada(); encuadra(0); } else if (cual === 'envivo') ve('portada', 1, 0.8); pide(); },
+    sigue(otra1, deCasa) { escena = otra1; tv.letrero?.guarda(false); if (deCasa) { [cual, saleDe, tP, vira] = ['portada', '', 1, null]; pose = portada(); encuadra(0); } else if (cual === 'envivo') ve('portada', 1, 0.8); pide(); },
   };
   const sigueCarta = (k) => (k === 'plaza' || k === 'historia') && miraba === correo;
   let conLosTres = '', cenaban = null; // (681) el rato que se mira: si se van a otro, la cámara los sigue; (735) y se acerca o se aleja con la cena

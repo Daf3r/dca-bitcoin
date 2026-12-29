@@ -120,7 +120,7 @@ export function letreroTele() {
   document.fonts?.load?.('720 40px Bricolage').then(() => { for (const q of [hora, precio, ...caras]) q.repite(); }, () => { /* se queda la de reserva */ });
 
   const luz = LAMPARAS[14];
-  let cara = 0, viro = -1, sigue = null, corrida = 0, corre = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', muda = false, fijo = '';
+  let cara = 0, viro = -1, sigue = null, corrida = 0, corre = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', muda = false, fijo = '', hondo = 0, guardado = false;
   /** Lo planta en un claro: el pasto le crece al pie, según el suelo que haya. */
   function planta(k) {
     const [x, z] = CLAROS[k], y = min(...[-1, 0, 1].map((s) => altura(x + s * POSTE, z)));
@@ -181,16 +181,19 @@ export function letreroTele() {
       muda = Boolean(k) && (muda || Boolean(mudanza && brote > 0.99));
       if (deUna) brote = quiere;
     },
+    /** (802) Se hunde en el prado mientras el valle está en otro día, y después vuelve a salir. Para lo demás sigue plantado: lo que se lee en él no se va a otro lado. */
+    guarda(si) { guardado = si; },
     mueve(dt, deUna) {
+      hondo = deUna ? Number(guardado) : tope(hondo + ((guardado ? 1 : -1) * dt) / BROTA, 0, 1);
       const meta = mudanza ? 0 : quiere;
       if (brote !== meta) brote = deUna ? meta : tope(brote + (Math.sign(meta - brote) * dt) / BROTA, 0, 1);
       if (!brote && mudanza) { planta(mudanza); mudanza = ''; }
       if (brote === 1 && !mudanza) muda = false;
       const antes = G.visible;
-      G.visible = brote > 0.001;
+      G.visible = brote > 0.001 && hondo < 0.999;
       if (!G.visible) { if (antes) luz.set(0, -99, 0, 1); return antes; }
       // Brota con un poco de más y se asienta; al irse, se hunde.
-      const k = brote * brote * (3 - 2 * brote);
+      const k = brote * brote * (3 - 2 * brote) * (1 - hondo * hondo * (3 - 2 * hondo));
       G.position.set(en[0], en[1] + HUNDIDO * (1 - k) + (meta ? 0.35 * sin(PI * tope((brote - 0.6) / 0.4)) * (1 - brote) * 2.2 : 0), en[2]);
       luz.set(en[0] + FAROL[0] + 0.5, en[1] + 3.3, en[2] + 3.2, max(0.01, 16 * k)); // un poco adelante y hacia el centro: que alumbre la cara del cartero, las tablas y el pasto
       hora.mueve(dt, deUna);
