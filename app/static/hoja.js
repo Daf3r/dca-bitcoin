@@ -72,21 +72,38 @@ function repintarTrasDeshacer(mensaje) {
 // conserva la fecha elegida, se borra al guardar la operación y caduca a la semana.
 const CLAVE_BORRADOR = 'libro.borrador';
 const SEMANA_MS = 7 * 864e5;
+const TIPOS_BORRADOR = ['compra', 'venta', 'traslado'];
 // 205 · La última ficha conserva el formato anterior. Las otras conservan
 // su propia caducidad. Si el aparato bloquea el guardado solo viven en memoria.
 const borradores = new Map();
 let soloMemoria = false, claveActual = '';
-function leerBorradores(texto, conservar) {
-  let ultimo;
-  try { ultimo = JSON.parse(texto ?? 'null'); } catch { /* Se podrá escribir una nueva ficha. */ }
+function fichaGuardada(texto) {
+  try { return JSON.parse(texto ?? 'null'); } catch { return null; }
+}
+const claveFicha = tipo => claveActual + '.' + tipo;
+const fichasDe = ultimo => [...(Array.isArray(ultimo?.otros) ? ultimo.otros : []), ultimo];
+function cargarFichas(fichas, conservar) {
   const ficha = borradores.get(conservar);
   borradores.clear();
-  for (const b of [...(Array.isArray(ultimo?.otros) ? ultimo.otros : []), ultimo]) {
-    if (!b || b.tipo === conservar || !['compra','venta','traslado'].includes(b.tipo) || !(Date.now() - b.t < SEMANA_MS)) continue;
+  for (const b of fichas) {
+    if (!b || b.tipo === conservar || !TIPOS_BORRADOR.includes(b.tipo) || !(Date.now() - b.t < SEMANA_MS)) continue;
     delete b.otros;
     borradores.set(b.tipo, b);
   }
   if (ficha) borradores.set(conservar, ficha);
+}
+// Dos pestañas pueden leer la misma copia común antes de que una de ellas la reemplace.
+// Cada tipo tiene su propia clave. El índice solo desempata dos cambios del mismo milisegundo.
+function leerFichas(indice, conservar) {
+  const orden = fichasDe(indice).map(b => b?.tipo);
+  const fichas = [];
+  for (const tipo of TIPOS_BORRADOR) {
+    if (tipo === conservar) continue;
+    const b = fichaGuardada(localStorage.getItem(claveFicha(tipo)));
+    if (b?.tipo === tipo) fichas.push(b);
+  }
+  fichas.sort((a, b) => a.t - b.t || orden.indexOf(a.tipo) - orden.indexOf(b.tipo));
+  cargarFichas(fichas, conservar);
 }
 function recuperarBorradores() {
   const espacio = S.borradores?.espacio;
@@ -104,22 +121,31 @@ function recuperarBorradores() {
     const guardado = localStorage.getItem(clave);
     // Con varios autores, el borrador anterior sin dueño permanece sin abrir.
     const anterior = !guardado && S.borradores.unico ? localStorage.getItem(CLAVE_BORRADOR) : null;
-    leerBorradores(guardado ?? anterior);
-    if (anterior) {
+    const indice = fichaGuardada(guardado ?? anterior);
+    if (indice && !indice.porTipo) {
+      cargarFichas(fichasDe(indice));
       persistirBorradores(null);
-      if (!soloMemoria) localStorage.removeItem(CLAVE_BORRADOR);
-    }
+      if (anterior && !soloMemoria) localStorage.removeItem(CLAVE_BORRADOR);
+    } else leerFichas(indice);
   } catch { /* memoria de esta pestaña */ }
 }
 function persistirBorradores(tipo = H.tipo) {
   if (!claveActual || soloMemoria) return;
   try {
-    // Otra pestaña pudo escribir o descartar otra ficha desde que se abrió la hoja.
-    // Solo cambia este tipo, también al confirmar un envío. La migración inicial conserva todos.
-    if (tipo) leerBorradores(localStorage.getItem(claveActual), tipo);
+    if (tipo) {
+      const ficha = borradores.get(tipo);
+      if (ficha) localStorage.setItem(claveFicha(tipo), JSON.stringify(ficha));
+      else localStorage.removeItem(claveFicha(tipo));
+    } else {
+      // Migración de una cuenta antigua. Otra pestaña pudo adelantarse con una ficha nueva.
+      for (const [t, b] of borradores) {
+        if (localStorage.getItem(claveFicha(t)) == null) localStorage.setItem(claveFicha(t), JSON.stringify(b));
+      }
+    }
+    leerFichas(fichaGuardada(localStorage.getItem(claveActual)), tipo);
     const otros = Array.from(borradores.values());
     const ultimo = otros.pop();
-    if (ultimo) localStorage.setItem(claveActual, JSON.stringify({ ...ultimo, otros }));
+    if (ultimo) localStorage.setItem(claveActual, JSON.stringify({ ...ultimo, otros, porTipo: true }));
     else localStorage.removeItem(claveActual);
     soloMemoria = false;
   } catch { soloMemoria = true; }

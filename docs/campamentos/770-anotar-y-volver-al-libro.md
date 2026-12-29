@@ -17,7 +17,7 @@ El problema más delicado era que, tras escribir una cifra y sustituirla por una
 
 - **U07 y U11.** Con Anotar abierta, el fondo queda inerte. Tab y Mayús + Tab recorren los controles visibles y habilitados. Si se abre una confirmación encima, el primer Escape cierra esa confirmación. Al girar, la hoja se desplaza lo justo para que se vea el campo activo por encima del pie.
 - **U18.** El pie fijo es opaco también en colores forzados. La prueba coloca «Más detalles» debajo de Guardar, verifica el fondo y vuelve a poner la palabra a la vista antes de tocarla. Comprueba que se abran los detalles y que no haya altas.
-- **U09.** Cada pestaña vuelve a leer los borradores de la cuenta antes de actualizar la ficha en curso. La prueba alterna compra y venta en dos pestañas, recarga, descarta una y retoca la otra. Se conserva el formato de almacenamiento y su caducidad. Si dos personas editan el mismo tipo a la vez, prevalece la última escritura. `localStorage` carece de una transacción común de lectura y escritura.
+- **U09.** Cada cuenta guarda la compra, la venta y el traslado en tres claves independientes del navegador. Antes, una pestaña podía guardar una copia atrasada de las otras fichas y borrar la nota recién escrita en otra pestaña. Al abrir un borrador antiguo se separan sus fichas y se respeta la caducidad de cada una. La copia común conserva el formato anterior y solo desempata el orden de apertura. Si dos pestañas editan el mismo tipo a la vez, prevalece la última escritura. La prueba retrasa una escritura de la compra hasta después de completar la nota de venta. Comprueba las dos notas al recargar y que una copia atrasada tampoco recupere un descarte.
 
 ## Qué se ve en cada pestaña
 

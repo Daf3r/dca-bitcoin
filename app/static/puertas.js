@@ -52,6 +52,7 @@ document.addEventListener('libro:teleferico', () => entrar(recorrido, m => m.rec
 document.addEventListener('libro:globo', () => entrar(recorrido, m => m.recorrer('milpa', 'globo')));
 document.addEventListener('libro:cueva', () => entrar(recorrido, m => m.recorrer('cueva'))); // (552) se tocó la cascada
 document.addEventListener('libro:cumbre', () => entrar(recorrido, m => m.recorrer('arriba'))); // (553) se tocó la cumbre
+document.addEventListener('libro:mirador', () => entrar(recorrido, m => m.recorrer('mirador')));
 document.addEventListener('libro:refugio', e => {
   const boton = $('m-interior');
   entrar(refugio, m => {

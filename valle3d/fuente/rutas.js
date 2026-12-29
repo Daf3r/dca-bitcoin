@@ -152,7 +152,7 @@ function ardilla(cual, L) {
   const uno = (i, az) => {
     const [a, b, c] = i ? baraja(az, [[-0.7, 1.7], [-2.9, 0.9], [-1.6, 1.8]]) : [[-0.7, 1.7], [-2.9, 0.9]], alTocon = (m) => [corre(1, P(-0.6, 1.6)), sube, roe(2, m)];
     return guion([nace(C.B), corre(0, ...alReves(C.sale).slice(1, 3)), busca(0.7), corre(0, C.sale[0], ...(cual !== 'alto' ? [P(3.4, 1.2)] : []), P(2, 1.9)), busca(1), ...alTocon(true), baja(a), busca(1), ...(i === 1 ? [corre(0, P(1.2, 2.2)), busca(1)] : []), ...alTocon(), baja(b), busca(1), ...(i === 2 ? [corre(0, P(...c)), busca(1)] : []),
-      ...(i % 2 ? [corre(1, ...alReves(C.llega), C.A)] : [corre(1, P(-3, -1), ...alReves(C.da), ...C.sale)])], { ciclo: 120, falta: 6, giro: 6, tope: 6, vaga: pasea(cual, L, (p) => corre(0, p), { cada: 6, semi: (cual === 'alto' ? 81 : 61) + i, radio: cual === 'alto' ? [2.2, 7] : [2.8, 8], quieto: cual === 'alto' ? 0.33 : 0.37, corto: cual === 'alto' ? 1.9 : 2.4 }) });
+      ...(i % 2 ? [corre(1, ...alReves(C.llega), C.A)] : [corre(1, P(-3, -1), ...alReves(C.da), ...C.sale)])], { ciclo: 120, falta: 6, giro: 6, tope: 6, vaga: pasea(cual, L, (p) => corre(0, p), { cada: 6, semi: (cual === 'alto' ? 86 : 61) + i, radio: cual === 'alto' ? [2.2, 7] : [2.8, 8], quieto: cual === 'alto' ? 0.33 : 0.37, corto: cual === 'alto' ? 1.9 : 2.4 }) });
   };
   return [{ modelos: [['ardilla', 1.75]], rec: recorrido(vueltas(3, 3, uno), 120, alMonte(cual, L, (via) => corre(1, ...via), {})), sombra: 1.15, pose: (o) => ({ corre: o.corre ? Math.max(o.k, o.salto ? 0.6 : 0) : 0, salto: o.salto, come: o.hace === 'roe' ? o.k : 0, busca: o.hace === 'busca' ? o.k : 0, lleva: o.hace === 'busca' ? 0 : o.lleva }) }];
 }
@@ -208,7 +208,9 @@ function gato(cual, L) {
 /** Por dónde bajan hasta delante del claro, desde su centro y en sus medidas: en el ancho salen de detrás de la escuela, entre ella y el mural, a unas horas en que no hay nadie; en el alto, por el prado. Se vuelven por lo mismo. */
 const BAJADA = {
   ancho: [[3.2, -42], [5.6, -41.4], [8.1, -40.8], [9.6, -39.2], [9.9, -36.6], [9.7, -33.4], [9.6, -30.2], [7.9, -27.6], [4.6, -24.8], [1.6, -21.6], [-1.6, -17.6], [-2.3, -14.3], [-5, -11.6], [-3.7, -7.1], [-2.9, -4.6], [-2.75, -2.6], [-2.95, -0.9], [-3.3, 1], [-2.6, 2.6]],
-  alto: [[24.2, -5.8], [16.6, -4.8], [11.2, -3.9], [5.6, -1.2], [4, 0.2], [2.6, 1.6], [0.6, 1.9]],
+  // Junto al palo nuevo, el último paso debe dejarle también a la cría
+  // medio cuerpo libre al volver por el lado de la piedra.
+  alto: [[24.2, -5.8], [16.6, -4.8], [11.2, -3.9], [5.6, -1.2], [4, 0.2], [2.6, 1.6], [0.7, 2.17]],
 };
 // Con el claro corrido por el circo, la misma ladera y otro final.
 BAJADA.circo = [...BAJADA.ancho.slice(0, 13).map(([x, z]) => [x + 10.6, z + 0.2]), [4.2, -7.4], [3.4, -5.2], [3.6, -2.4], [3.5, 0], [2.8, 2.2]];
@@ -220,7 +222,7 @@ const juntos = ([a, b], [c, d], lento) => {
   return m;
 };
 /** De cada encuadre, tres semillas probadas: con ellas el paseo sale sin apenas volver atrás (armarlo tarda unos milisegundos) y los dos se mueven bastante. */
-const SEMILLAS = { ancho: [233, 677, 193], circo: [255, 3, 128], alto: [319, 140, 76] };
+const SEMILLAS = { ancho: [233, 677, 193], circo: [255, 3, 128], alto: [319, 15, 73] };
 /**
  * Bajan del bosque, van de bocado en bocado por el prado y vuelven a subir. A cada bocado (`hasta`) echan a andar los dos a la vez, y sus caminos
  * se eligen para que nunca se crucen: la cría va brincando a otro punto de por ahí cerca, donde su madre no la tape.

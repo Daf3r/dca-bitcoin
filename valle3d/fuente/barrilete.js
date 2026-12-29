@@ -34,7 +34,7 @@ const prestado = (u) => paso(PRESTA - 0.4, PRESTA + 0.4, u) - paso(DEVUELVE - 0.
 /** El barrilete en el segundo `u`: cuánto está en el pasto, cuánto lo sostienen y, en el aire, dónde. */
 export function cometa(u) {
   const g = J.va.guia.en(u), p = J.va.peque.en(u), c = J.va.chiquitin.en(u), k = prestado(u), sube = paso(SUELTA - 0.2, 15.4, u) * (1 - paso(...BAJA, u)), v = 4 * sube * (1 - sube), a = [mezcla(g.x, p.x, k) + 6 + 1.2 * sin(u * 0.43) + 0.5 * sin(u * 1.13), 9.4 + 0.9 * sin(u * 0.61) + 0.3 * sin(u * 1.9), 102.6 + 0.6 * sin(u * 0.5)], m = [c.x, pisoAbajo(c.x, c.z) + 0.9 * L.chiquitin + 0.5, c.z];
-  return { pasto: 1 - entre(1.3, 2.3, 62.4, 63.4, u), manos: 1 - paso(SUELTA - 0.2, SUELTA + 0.9, u) + paso(BAJA[1] - 0.9, BAJA[1] + 0.1, u), sube, p: [mezcla(m[0], a[0], sube) + v * 0.8 * sin(u * 1.9), mezcla(m[1], a[1] + pisoAbajo(5, 105), sube), mezcla(m[2], a[2], sube)], g: 0.3 * cos(u * 0.43) + 0.1 * sin(u * 2.3) + v * 0.4 * sin(u * 2.6) };
+  return { pasto: 1 - entre(1.18, 2.48, 61.92, 63.52, u), manos: 1 - paso(SUELTA - 0.2, SUELTA + 0.9, u) + paso(BAJA[1] - 0.9, BAJA[1] + 0.1, u), sube, p: [mezcla(m[0], a[0], sube) + v * 0.8 * sin(u * 1.9), mezcla(m[1], a[1] + pisoAbajo(5, 105), sube), mezcla(m[2], a[2], sube)], g: 0.3 * cos(u * 0.43) + 0.1 * sin(u * 2.3) + v * 0.4 * sin(u * 2.6) };
 }
 /** Lo siguen con la mirada: hacia dónde voltean y cuánto alzan la cara. */
 export const barrilete = { ...J, hace(q, u, resto) {
@@ -54,14 +54,28 @@ export function cosasDelBarrilete() {
     const c = cometa(u), ch = va('chiquitin'), [x, z] = EN_EL_PASTO, [rx, rz] = CARRETE, y0 = pisoAbajo(x, z);
     palma('chiquitin', 0, ALZA).getWorldPosition(A).add(palma('chiquitin', 1, ALZA).getWorldPosition(B)).multiplyScalar(0.5);
     A.y += 0.5; A.x -= 0.26 * sin(ch.ry); A.z -= 0.26 * cos(ch.ry); // detrás de la cabeza y de pie, tomado de los lados
-    k.position.set(...c.p).lerp(A, c.manos).lerp(C.set(x, y0 + 0.05, z), c.pasto);
+    k.position.set(...c.p).lerp(A, c.manos).lerp(C.set(x, y0 + 0.03, z), c.pasto);
+    // La varilla baja describiendo un arco, sin clavar su punta al doblar las rodillas.
+    k.position.y += 0.8 * c.pasto * (1 - c.pasto);
     k.quaternion.setFromEuler(E.set(-0.32, 0.2 * sin(u * 0.5), -c.g)).slerp(P.setFromEuler(E.set(-0.12, ch.ry, 0, 'YXZ')), c.manos).slerp(P.setFromEuler(E.set(-PI / 2, 0, 0.2, 'YXZ')), c.pasto);
     k.scale.setScalar(TAM * hay);
-    k.userData.cola.children.forEach((l, i) => { l.position.set((0.05 + 0.12 * c.sube) * (i + 1) * sin(u * 2.4 - i * 0.7) + c.g * i * 0.12 * c.sube, -0.34 * (i + 1), 0.1 * c.sube * cos(u * 2 - i)); l.rotation.z = 0.5 * sin(u * 2.4 - i * 0.7) * c.sube; });
+    // La cola pivota en el nudo. Al alzarla, los lazos se arrastran por el prado
+    // hasta que el nudo está lo bastante alto para que cuelguen los seis.
+    const cola = k.userData.cola;
+    C.copy(cola.position).multiplyScalar(k.scale.x).applyQuaternion(k.quaternion).add(k.position);
+    const cae = paso(0.12, 1.59, C.y - y0);
+    cola.quaternion.copy(k.quaternion).invert().multiply(Q.copy(P).slerp(k.quaternion, cae));
+    cola.children.forEach((l, i) => {
+      const onda = sin(u * 2.4 - i * 0.7);
+      l.position.set((0.05 * (1 - c.pasto) + 0.12 * c.sube) * (i + 1) * onda + c.g * i * 0.12 * c.sube,
+        -0.34 * (i + 1), 0.1 * c.sube * cos(u * 2 - i) + 0.14 * (1 - cae));
+      l.rotation.z = 0.5 * onda * c.sube;
+    });
     // El carrete pasa de una patita a la otra; mientras no juegan, está en el pasto.
     const o = palma('guia', 1, V.hilo), o1 = palma('peque', 1, V.hilo), n = prestado(u), suelo = 1 - entre(1.5, 2.3, 62.8, 63.6, u);
-    r.position.copy(o.getWorldPosition(A)).lerp(o1.getWorldPosition(B), n).lerp(C.set(rx, pisoAbajo(rx, rz) + 0.12, rz), suelo);
-    r.quaternion.copy(o.getWorldQuaternion(P)).slerp(o1.getWorldQuaternion(Q), n).slerp(P.setFromEuler(E.set(D, 0, 0.7)), suelo);
+    // Tenderlo con la salida del hilo arriba para conservar la comba sobre el pasto.
+    r.position.copy(o.getWorldPosition(A)).lerp(o1.getWorldPosition(B), n).lerp(C.set(rx, pisoAbajo(rx, rz) + 0.162, rz), suelo);
+    r.quaternion.copy(o.getWorldQuaternion(P)).slerp(o1.getWorldQuaternion(Q), n).slerp(P.setFromEuler(E.set(-D, 0, 0.7)), suelo);
     r.scale.setScalar(0.026 * hay);
     r.updateMatrixWorld(true); r.userData.punta.getWorldPosition(A);
     k.updateMatrixWorld(true); h.userData.tiende(A, k.localToWorld(B.set(0, 0.25, 0.14)));

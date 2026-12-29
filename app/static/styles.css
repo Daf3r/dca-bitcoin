@@ -14570,6 +14570,28 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
   .rv-cartel { left: 12px; top: 12px; width: calc(100vw - 88px); }
   .rv-cartel > div:has(> .rv-tira) { padding: 10px 14px 11px; & p { margin-top: 3px; font-size: .875rem; line-height: 1.36; } & .rv-tira { margin-inline: -14px; padding-inline: 14px; } }
 }
+/* (791) La cámara del mirador mide el cartel. Sus tres mandos comparten una fila en el teléfono. */
+#d-recorrido[data-lugar="mirador"] .rv-cartel > div,
+#d-recorrido[data-lugar="cumbre"] .rv-cartel > div:has([data-paso="mirador"]) {
+  max-height: min(46dvh, calc(100dvh - 122px)); overflow-y: auto; overscroll-behavior: contain;
+}
+@media (min-width: 481px) and (min-aspect-ratio: 1) {
+  #d-recorrido[data-lugar="mirador"] .rv-cartel {
+    width: min(23rem, max(34vw, 13.5rem), calc(100vw - 282px));
+    & > div { max-height: calc(100dvh - 120px); }
+  }
+}
+@media (max-width: 700px), (max-height: 520px) {
+  #d-recorrido[data-lugar="mirador"] .rv-cartel {
+    & > div { padding: 12px 14px; border-radius: 20px; }
+    & h2 { font-size: 1.125rem; }
+    & p { margin-top: 4px; font-size: .9rem; line-height: 1.35; }
+    & .rv-tira { gap: 4px; margin: 8px -8px 0; padding: 0 3px; mask-image: none; }
+    & .rv-tira .enlace { flex: 1 0 auto; justify-content: center; padding: 0 5px; font-size: .875rem; }
+    & .rv-tira .rv-todo { display: none; }
+    & .rv-tira .rv-breve { display: inline; }
+  }
+}
 @media (max-width: 480px) and (max-height: 700px), (max-height: 520px) { .rv-ellos.rv-largo { display: none; } } /* quién es quién se lee en los ratos de línea corta */
 @media (prefers-reduced-motion: no-preference) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .rv-cartel > div { animation: rv-llega .5s var(--m-llega) .25s backwards; }

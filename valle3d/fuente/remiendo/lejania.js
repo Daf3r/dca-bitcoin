@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { sierra } from '../lejania.js';
 import { mate } from './materiales.js';
+import { lejosDelLago } from './lejos-del-lago.js';
 import { otroMundo, pedazosPorLlegar } from './otro-mundo.js';
 import { mezcla, paso, ruido } from './util.js';
 
@@ -25,5 +26,5 @@ export function lejania() {
   for (const o of G.children) o.renderOrder = -3;
   const roto = new T.Group().add(otroMundo(), pedazosPorLlegar());
   roto.traverse((o) => { o.frustumCulled = false; });
-  return G.add(roto);
+  return G.add(roto, lejosDelLago());
 }

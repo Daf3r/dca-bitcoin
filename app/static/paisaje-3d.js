@@ -166,7 +166,13 @@ function apagar() {
   avisa(true);
 }
 function saluda(e) {
-  const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
+  const c = lienzo.getBoundingClientRect(), x = e.clientX - c.left, y = e.clientY - c.top;
+  if (!raiz.hasAttribute('data-tv') && valle?.enMirador?.(x, y)) {
+    farol?.suelta();
+    document.dispatchEvent(new Event('libro:mirador'));
+    return;
+  }
+  const nombre = valle?.toca(x, y);
   if (!nombre) {
     // (552) Detrás de la cascada hay una cueva: se abre en el recorrido.
     if (!farol?.toca(e) && !raiz.hasAttribute('data-tv') && valle?.enCascada(e.clientX - c.left, e.clientY - c.top)) document.dispatchEvent(new Event('libro:cueva'));

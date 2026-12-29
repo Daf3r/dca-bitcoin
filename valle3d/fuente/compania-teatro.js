@@ -69,14 +69,28 @@ function acompana(mes, j, otra, fase, x, z) {
       s.obj.rotation.y = ry;
       switch (mes) {
         case 1: // La señal de silencio y la cola de dos puntas.
-        case 12:
+        case 12: {
+          // Reconocen al mismo torogoz. Lo saludan por turnos cuando sale
+          // del baúl y cuando llega al nido, una sola vez por viaje.
+          if (mes === 12 && recoge(t, fase)) {
+            // Al recoger el carro miran a la grada. Repetir el saludo hacia
+            // atrás obligaba a alzar los brazos en la parte más veloz.
+            alza = afuera = V.panza;
+            fuerza = otraMano = pulso(u, 0.08, 0.4, 0.65, 0.94);
+            h.gira = lado * (0.15 - 0.56 * fuerza);
+            h.mece = 0;
+            break;
+          }
+          const saludo = mes === 1 ? pulso(v, 0.395, 0.502, 0.531, 0.657) : pulso(v, 0.657, 0.771, 0.81, 0.915);
           alza = j ? V.sube : V.boca;
           fuerza = j ? pulso(v, 0.29, 0.47, 0.75, 0.9) : pulso(v, 0.02, 0.16, 0.46, 0.7);
           afuera = j ? V.sube : otra ? V.boca : V.panza;
-          otraMano = j ? fuerza : abre;
+          otraMano = j ? fuerza * (1 - 0.32 * saludo) : abre;
           h.cielo = 0.45 * mira;
-          if (mes === 12) h.baja = 0.59 * pulso(v, 0.69, 0.81, 0.87, 0.96);
+          h.baja = 0.87 * saludo;
+          h.ladea = lado * 0.15 * saludo;
           break;
+        }
         case 2:
           alza = afuera = V.alas;
           fuerza = otraMano = abre * (0.78 + 0.22 * cos(10 * PI * v));
@@ -101,19 +115,29 @@ function acompana(mes, j, otra, fase, x, z) {
           h.mece = 0.31 * ritmo;
           break;
         }
-        case 5:
+        case 5: {
+          // Una subida por cada gota que llega al tiesto, a la vez que
+          // asoma la flor. La abuela abre el brazo y la osezna se endereza.
+          const gota = fin => paso(fin - 0.052, fin, u);
+          const brote = (gota(0.426) + gota(0.494) + gota(0.562)) / 3;
           alza = j ? V.caja : V.recibe;
           afuera = j ? V.agarra : V.alas;
-          otraMano = j ? abre : pulso(u, 0.51, 0.68, 0.81, 0.94);
-          h.baja = (j ? 0.86 : 0.51) * pulso(v, 0.07, 0.26, 0.44, 0.71);
+          otraMano = j ? abre : brote * (1 - paso(0.81, 0.94, u));
+          h.baja = j ? 0.86 * paso(0.07, 0.26, v) * (1 - brote) : 0.51 * pulso(v, 0.07, 0.26, 0.44, 0.71);
           h.ladea = lado * 0.13 * abre;
           break;
-        case 6:
+        }
+        case 6: {
+          // La luna cruza el sol dos veces. Una mano baja al cambiar de
+          // sentido y vuelve al ojo al pasar de nuevo por el aro dorado.
+          const luna = cos(2 * PI * u);
           alza = afuera = V.enfoca;
-          fuerza = otraMano = abre;
-          h.gira = lado * (0.12 + 0.32 * cos(2 * PI * u));
-          h.cielo = 0.34 * mira;
+          fuerza = pulso(u, 0.054, 0.237, 0.765, 0.948);
+          otraMano = fuerza * (1 - 0.57 * pulso(v, 0.321, 0.421, 0.506, 0.638));
+          h.gira = lado * 0.31 - 0.31 * luna * mira;
+          h.cielo = (0.59 - 0.45 * luna * luna) * mira;
           break;
+        }
         case 7:
           alza = V.recibe;
           fuerza = pulso(u, 0.15, 0.34, 0.47, 0.63);
@@ -142,13 +166,19 @@ function acompana(mes, j, otra, fase, x, z) {
           h.gira = lado * (0.27 + 0.2 * ritmo);
           break;
         case 10: {
-          const golpe = a => pulso(u, a, a + 0.028, a + 0.05, a + 0.1);
+          // Entre llamadas deja la patita preparada. La tercera coincide
+          // con el final de la apertura. Los dos imitan al búho con un eco.
+          const prepara = turno ? pulso(u, 0.116, 0.206, 0.277, 0.385) : pulso(u, 0, 0.074, 0.185, 0.296);
+          const golpe = turno ? pulso(u, 0.192, 0.242, 0.249, 0.318) : pulso(u, 0.005, 0.054, 0.064, 0.111) + pulso(u, 0.111, 0.157, 0.166, 0.218);
+          const eco = pulso(u, 0.245, 0.398, 0.712, 0.908);
           alza = V.redoble;
-          fuerza = turno ? golpe(0.29) : golpe(0.02) + golpe(0.15);
+          fuerza = 0.42 * prepara + 0.58 * golpe;
           afuera = V.boca;
           otraMano = pulso(v, 0.35, 0.44, 0.6, 0.76);
-          h.baja = 0.5 * fuerza;
+          h.baja = 0.5 * golpe;
           h.cielo = 0.27 * otraMano;
+          h.gira -= lado * 0.24 * eco;
+          h.ladea = 0.29 * sin(4 * PI * (u - 0.038 * turno)) * eco;
           break;
         }
         case 11:
