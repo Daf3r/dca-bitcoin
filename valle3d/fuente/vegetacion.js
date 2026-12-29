@@ -334,7 +334,8 @@ export function vegetacion(franjas = 1) {
   G.userData.sinMagueyes = (...cuanto) => { cuales.forEach((l, j) => { for (const i of l) magueyes.setMatrixAt(i, chico.copy(enteros[i]).scale(V.setScalar(1 - cuanto[j]))); }); magueyes.instanceMatrix.needsUpdate = true; };
   const agua = siembra(junco(), nor, juncos, { capa: 0 });
   agua.userData.flota = suelo.userData.flota = true; // los juncos siguen el agua y los pétalos se dibujan sobre el piso
-  G.add(...menudo, enFranjas(junta(siembra(pino(9), ho, pinos, como.pino), siembra(pino(9), ho, cerca, como.pino)), franjas), ...copas, agua, ...piedras.map((l, i) => siembra(SUYA?.plantas.piedra(i) ?? roca(i * 2), pi, l, como.piedra ?? { ladeo: 0.6 })));
+  const bosque = junta(siembra(pino(9), ho, pinos, como.pino), siembra(pino(9), ho, cerca, como.pino));
+  G.add(...menudo, enFranjas(bosque, franjas), ...copas, agua, ...piedras.map((l, i) => siembra(SUYA?.plantas.piedra(i) ?? roca(i * 2), pi, l, como.piedra ?? { ladeo: 0.6 })));
   const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1, ...como.flor });
   // El pasto y las flores tienen el tallo corto. Basta con enterrar 12 mm de raíz.
   for (const planta of [h, f]) planta.traverse(o => { o.userData.raizCorta = true; });
@@ -355,7 +356,7 @@ export function vegetacion(franjas = 1) {
   G.userData.menudo = menudo;
   G.userData.troncos = [...pinos, ...cerca, ...arboles.flat()];
   G.userData.bajos = [...matas, ...piedras.flat(), ...mag];
-  G.userData.pinos = [...pinos, ...cerca].map(([x, y, z, s]) => ({ x, y, z, s }));
+  G.userData.pinos = [...pinos, ...cerca].map(([x, y, z, s], i) => ({ x, y, z, s, ...(SUYA?.prende && { esta: (M) => bosque.getMatrixAt(i, M) }) }));
   G.userData.cuenta = { pinos: pinos.length + cerca.length, arboles: arboles.flat().length, matas: matas.length + cafe.length, hierbas: hierbas.length, flores: flores.length, piedras: piedras.flat().length };
   return G;
 }

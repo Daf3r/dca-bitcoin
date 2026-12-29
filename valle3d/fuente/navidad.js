@@ -5,6 +5,7 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
 import { mate, NIEBLA, U } from './materiales.js';
+import { SUYA } from './flora-suya.js';
 import { AHORRA } from './mundo.js';
 import { ALEROS, PISO, PUERTAS } from './pueblo.js';
 import { altura, camino, rellanos } from './terreno.js';
@@ -324,7 +325,10 @@ export function navidad(pinos) {
   let puestos = 0;
   for (const p of pinos) {
     if (puestos >= 34 || az() > 0.17 || p.y > 27) continue;
+    const suyas = SUYA?.prende?.(p, COLORES);
+    if (suyas === null) continue;
     puestos++;
+    if (suyas) { lu.push(...suyas); continue; }
     for (let i = 0; i < 15; i++) {
       const t = (i + 0.3) / 15, a = i * 2.05, r = p.s * mezcla(0.98, 0.1, t) * 1.02;
       lu.push([p.x + Math.sin(a) * r, p.y + p.s * mezcla(0.75, 3.55, t), p.z + Math.cos(a) * r, 0.05 + p.s * 0.045, i % 2 ? COLORES[(i + puestos) % 5] : '#ffe2a0', 5]);

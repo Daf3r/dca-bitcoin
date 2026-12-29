@@ -4,6 +4,7 @@
  * @typedef {object} Suya
  * @property {Record<string, (k?: any) => import('three').BufferGeometry>} plantas la forma que toma el lugar de cada una: pino, redondo, florido, mata, surco, maguey, junco, flor, hierba y piedra
  * @property {Record<string, object>} siembra cómo se para cada una (`siembra` de vegetacion.js)
+ * @property {(p: any, colores: string[]) => any[] | null} prende las luces de un pino en Navidad (navidad.js): [x, y, z, tamaño, color, parpadeo], o nulo si ese no lleva
  */
 /** @type {any} */
 export const SUYA = null;

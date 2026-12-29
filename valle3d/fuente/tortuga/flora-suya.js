@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { conchaTirada, magueyGordo, mangle, mataDeLirios, monteDeUva, peinado, piedraCerebro, piedraDeCoral, pilotes, rinonina, uvaBaja, zacate } from './costa.js';
 import { lanchasDelHuerto } from './lanchas.js';
+import { alBorde } from './maqueta-corte.js';
 import { cocoChico } from './matas-mar.js';
 import { altura, costa, lejosDelCamino, lejosDelRio } from './terreno.js';
 import { PLANO, RATOS } from './tres-lugares.js';
@@ -10,9 +11,20 @@ import { sembrado } from './suelo-suyo.js';
 import { mezcla, Modelo, semilla } from './util.js';
 
 const { sin, cos, min, max, hypot, PI, abs } = Math;
+/** Por dónde va el tronco de una palmera, de 0 abajo a 1 en la copa. */
+const tronco = (u) => [0.5 * u * u, 3.7 * u, 0.16 * u], ESTA = new T.Matrix4();
+/** En Navidad, las luces de una palmera: una tira enrollada al tronco y una estrella en el cogollo. Sin ellas, las que el borde de la maqueta deja fuera: quedarían en el aire. */
+function prende(p, colores) {
+  p.esta(ESTA);
+  if (alBorde(p.x, p.z) < 0.95 * ESTA.getMaxScaleOnAxis() + 0.4) return null;
+  ESTA.elements[13] = p.y;
+  const v = new T.Vector3(), en = (u, a, r) => { const [x, y, z] = tronco(u); v.set(x + cos(a) * r, y, z + sin(a) * r).applyMatrix4(ESTA); return [v.x, v.y, v.z]; };
+  const l = Array.from({ length: 15 }, (_, i) => { const u = mezcla(0.08, 0.93, i / 14); return [...en(u, i * 2.05, 0.21 - 0.06 * u), 0.05 + p.s * 0.045, i % 2 ? colores[i % 5] : '#ffe2a0', 5]; });
+  return [...l, [...en(1.05, 0, 0), 0.1 + p.s * 0.07, '#ffe9a8', 6]];
+}
 /** Una palmera suelta: el tronco cimbrado, con sus anillos, y nueve palmas en arco. `n`, cuántas; de lejos bastan menos. */
 function palmera(n = 9) {
-  const m = new Modelo(), az = semilla(77), eje = (u) => [0.5 * u * u, 3.7 * u, 0.16 * u], N = min(9, max(6, n)), K = n < 8 ? 4 : 5;
+  const m = new Modelo(), az = semilla(77), eje = tronco, N = min(9, max(6, n)), K = n < 8 ? 4 : 5;
   m.tubo(Array.from({ length: 7 }, (_, i) => (i ? eje(i / 6) : [0, -0.4, 0])), (t) => 0.15 - 0.06 * t + 0.06 * (1 - t) ** 6, (_x, _y, _z, i) => (Math.floor(i / 4) % 2 ? '#937453' : '#b0926f'), { n: 3, tramos: 7, tapas: false });
   const [cx, cy, cz] = eje(1), pos = [], col = [], V = new T.Vector3(), c = new T.Color(), A = new T.Color('#2f8a4e'), B = new T.Color('#9ad05c');
   for (let i = 0; i < 2; i++) m.pon(new T.OctahedronGeometry(0.14, 0), '#8a5a2c', { x: cx + cos(i * 2.1) * 0.14, y: cy - 0.12, z: cz + sin(i * 2.1) * 0.14 });
@@ -61,6 +73,7 @@ export const SUYA = {
   // `ladera`: lo que corre por el suelo se acuesta con él. En la capa 1, lo que no se nota en el espejo del agua.
   siembra: { pino: { capa: 1 }, redondo: { capa: 1, ladera: 0.7 }, florido: { recto: true }, mata: { capa: 1, ladera: 1, sombra: false }, surco: { ladeo: 0.3 }, maguey: { capa: 1 }, flor: { ladera: 1 }, piedra: { ladeo: 0.5, capa: 1 } },
   verdes: VERDES, otono: ['#b99a58', '#a9a35c', '#c08f5a'],
+  prende,
   /** Las palmas ya traen su verde: solo cambia lo claro. */
   tonoPino: (az) => CLARO.setScalar(0.84 + az() * 0.18).getStyle(),
   surcos: 0.42,

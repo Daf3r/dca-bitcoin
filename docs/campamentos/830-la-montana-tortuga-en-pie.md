@@ -39,7 +39,8 @@ La gente y su día (segunda), el letrero, la tele, los paseos y la mochila (terc
 - **Ella respira y parpadea, y cada dos minutos saluda** con la aleta en alto: tres vaivenes en nueve segundos. Por donde pasa el camino y donde se apoya el mirador del millón el peso es cero: ahí no se mueve nada (`respira.js: pesoDe`).
 - Todo sale del reloj de la hora y cada ciclo cabe entero en ella, así que no hay brinco al dar la siguiente.
 - Las patas del cangrejo y las aletas de las tortuguitas avanzan lo mismo que el cuerpo: apoyadas no resbalan.
-- En la maqueta, lo que cae más allá de la tabla se guarda (`vida-playa.js: enLaTabla`).
+- En la maqueta, lo que cae más allá de la tabla se guarda (`vida-playa.js: enLaTabla`), y en Navidad se encienden solo las palmeras que caben en ella.
+- **En Navidad las palmeras llevan sus luces enrolladas al tronco** (`flora-suya.js: prende`). Con el cono de los pinos quedaban en el aire.
 
 ## Ganchos que se sumaron al valle
 Archivos cortos en `fuente/`, con lo de siempre por defecto, para que un mapa cambie una cosa sin copiar un archivo entero: `flora-suya.js`, `via-suya.js`, `rockola-suya.js`, `posaderos.js`, `milpa.js`, `suelo-suyo.js` y `techo-cabina.js`. En `mundo.js`, `PISA(s)` (cuánto sube «Tú» sobre el camino) y `GATO` (sus escondites en ese mapa). El camino de losas del reino pasó a `fuente/empedrado.js`, que ahora usan los dos.
