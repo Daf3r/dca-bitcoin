@@ -2,22 +2,28 @@
 // se escoja otra o se vuelva a hoy. Es el mismo recuerdo de la tele (tele-viva.js), pero lo lleva la mano: por eso va más rápido y no se acaba solo.
 import * as T from 'three';
 import { RECUERDOS } from './recuerdo-plano.js';
-import { tomaDe } from './recuerdo-ruta.js';
+import { filaSinCortar, tomaDe } from './recuerdo-ruta.js';
+import { sondea } from './tapado.js';
 import { enLargo } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { abs, cos, max, min, sin } = Math, TARDE = 16.9;
 /** Los segundos desde que se toca una fecha. */
-const P = { tapa: 0.95, abre: 1.15, claro: 2.7, luz: 1.7, anda: 2.3, llega: 4.7, sienta: 6.2 };
+const P = { tapa: 0.95, abre: 1.35, claro: 2.85, luz: 1.7, anda: 2.3, llega: 4.7, sienta: 6.2 };
 const suave = (u) => u * u * (3 - 2 * u);
 
 /** @param {any} v @param {{ nube: any, luz: any }} de @param {{ alLlegar?: (r: any) => void, alFin?: () => void }} op */
 export function visita(v, { nube, luz }, { alLlegar, alFin }) {
   /** Lo que se ve y lo que sigue: `alt`, `semanas`, `bandera`, `dia()`. @type {any} */
-  let r = null, sigue = null, hoy = false, tapado = false, t = 0, reloj = 0, s = 0, desde = 0, de = 0, k0 = 0, pose = v.casa(), sale = pose, F = null, saluda = false, sono = false, corta = null, dicho = false;
+  let r = null, sigue = null, hoy = false, tapado = false, t = 0, reloj = 0, s = 0, desde = 0, de = 0, k0 = 0, pose = v.casa(), sale = pose, F = null, saluda = false, sono = false, corta = null, dicho = false, fila = RECUERDOS[0], miro = true, tapa = null;
   const lado = new T.Vector3(), atras = new T.Vector3(), copia = (q) => ({ p: q.p.clone(), o: q.o.clone(), fov: q.fov, aire: q.aire });
   v.compila([nube, luz]);
   const deja = () => { if (saluda) v.saluda(false); saluda = sono = false; if (r?.bandera >= 0) v.bandera(r.bandera, 1); luz.pon(0, 0, 0); };
+  function toma(/** @type {any} */ f) {
+    F = { ...tomaDe(s, f, v.as), giro: f[1], lado: f[4] };
+    atras.subVectors(F.p, F.o).setY(0).normalize();
+    lado.set(atras.z, 0, -atras.x).multiplyScalar(F.lado);
+  }
   /** Tapado por la nube, se cambia el día. */
   function cambia() {
     tapado = true;
@@ -33,10 +39,9 @@ export function visita(v, { nube, luz }, { alLlegar, alFin }) {
     // Si la fecha es más nueva, la luz sigue desde donde iba; si es más vieja, el camino ya está encendido hasta ahí.
     desde = antes < s ? antes : max(0, s - 12);
     de = max(0.3, s - 9);
-    const fila = RECUERDOS.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a));
-    F = { ...tomaDe(s, fila, v.as), giro: fila[1], lado: fila[4] };
-    atras.subVectors(F.p, F.o).setY(0).normalize();
-    lado.set(atras.z, 0, -atras.x).multiplyScalar(F.lado);
+    fila = RECUERDOS.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a));
+    toma(fila);
+    miro = false;
     v.dia(r.dia(), de, false); v.semanas(r.semanas, s); v.sol(TARDE);
     if (r.bandera >= 0) v.bandera(r.bandera, 0);
   }
@@ -71,6 +76,8 @@ export function visita(v, { nube, luz }, { alLlegar, alFin }) {
       const k = t < P.tapa ? max(k0, suave(tope(t / P.tapa))) : 1 - paso(P.abre, P.claro, t);
       if (!tapado && t >= P.tapa) cambia();
       nube.pon(k, reloj, v.as);
+      // Con la nube aún cerrada: si el borde parte a alguien de los que andan ahí ese día, la toma se abre (808).
+      if (!miro && !hoy && t > P.tapa + 0.12 && ((tapa ??= sondea(v)).lista(`historia ${r.alt}`) || t > P.abre - 0.05)) { miro = true; const f = filaSinCortar(v, s, fila, v.as, tapa); if (f !== fila) toma(f); }
       pose = camara();
       if (!tapado) return true;
       const w = t;

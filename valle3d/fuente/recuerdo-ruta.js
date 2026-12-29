@@ -52,7 +52,7 @@ export function quienHay(e) {
  * La misma toma, un poco más abierta, mirando más abajo o más a un lado si a alguien lo corta el borde de la pantalla. `luego`: por dónde andarán los que caminan, [sitio, cuánto cuenta].
  * Si con eso no basta (uno pasa pegado a la cámara), también sube o se aleja, nunca se acerca: ahí hace falta `tapa` (tapado.js), que dice si algo se le pone delante a «Tú».
  */
-export function sinCortar(gente, s, fila, as, luego = [], tapa = null) {
+function sinCortar(gente, s, fila, as, luego = [], tapa = null) {
   const yo = enLargo(s).p, cam = new T.PerspectiveCamera(31, as, 0.5, 900), cerca = [...gente.map((/** @type {T.Vector3} */ g) => [g, 1]), ...luego].filter(([g]) => g.distanceTo(yo) > 11), a = new T.Vector3();
   let mejor = { fila, nota: Infinity };
   const prueba = (abre, baja, mas, sube = 0, va = 0) => {
@@ -79,6 +79,11 @@ export function sinCortar(gente, s, fila, as, luego = [], tapa = null) {
   for (const abre of [1, 1.07, 1.14, 1.21]) for (const baja of [0, -0.08, -0.16, 0.06, 0.12, 0.18, 0.24]) for (const mas of [0, 0.12, -0.12, 0.24, -0.24]) prueba(abre, baja, mas);
   if (mejor.nota > 1.8 && tapa?.mapa) for (const va of [0, 9, 18, 27]) for (const sube of [0, 6, 12]) if (sube || va) for (const abre of [1, 1.12]) for (const baja of [0, -0.12, 0.1, 0.2]) for (const mas of [0, 0.12, -0.12, -0.24]) prueba(abre, baja, mas, sube, va);
   return mejor.fila;
+}
+/** La misma, con quien anda ahora por el mapa. Los hermanos no se quedan quietos: de ellos cuenta por dónde andarán mientras se mira. @param {any} v */
+export function filaSinCortar(v, s, fila, as, tapa) {
+  const ya = v.her.irian?.(0) ?? [], ratos = [7, 9.5, 12, 14.5, 17, 19.5], luego = ya.length ? ratos.flatMap((d) => v.her.irian(d).map((q) => [q, 1.6 / ratos.length])) : [];
+  return sinCortar(quienHay(v.e).filter((g) => !ya.some((q) => Math.hypot(q.x - g.x, q.z - g.z) < 1.2)), s, fila, as, luego, tapa);
 }
 /** El recuerdo entero, desde la cámara de la portada (`casa`) y otra vez en ella. */
 export function rutaDelRecuerdo(s, fila, as, casa) {

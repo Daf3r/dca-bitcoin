@@ -26,6 +26,8 @@ La medalla, el lacre y el parche salen un segundo después de acabar de leer, no
 
 **A nadie lo corta el borde.** Con la pantalla tapada se mira quién hay, con lo que mide cada uno, y por dónde andarán los hermanos en los veinte segundos que siguen (`tres.js: irian`: todo sale del reloj, así que se sabe). Con eso la toma se abre, se corre a un lado o mira más arriba (`recuerdo-ruta.js: sinCortar`). Si alguien pasa pegado a la cámara, ella sube o se aleja; nunca se acerca.
 
+La Historia del teléfono usa la misma regla (`filaSinCortar`). En una pantalla de pie cabe poco a los lados: quien camina puede cruzar el borde.
+
 **De lejos también se entiende.** Lo que corre por el camino en los primeros segundos (la chispa, las huellas, la aguja) crece con la distancia: a los 170 metros de la portada, a su tamaño de verdad, no se veía.
 
 **El velo del saldo se va con él.** Es la claridad que sostiene la tinta arriba a la izquierda. Se quedaba puesta durante el recuerdo y le bajaba el contraste a lo que se lee.

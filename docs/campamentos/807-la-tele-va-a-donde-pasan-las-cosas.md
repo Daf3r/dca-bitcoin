@@ -23,8 +23,19 @@ Medido con el valle andando, media hora de cada hora de un día sin fiesta; hora
 
 De 22:00 a 4:30 el valle descansa: portada y planos de lejos. Con fiesta, la plaza sube.
 
+**La cámara se queda quieta.** Con el grupo en pantalla solo se corre un poco de lado. Voltea nada más si alguien del grupo se va a salir, y se adelanta a hacia dónde va. Antes seguía el centro del grupo: con dos niños corriendo alrededor de la fuente iba y venía, y partía a los vecinos de la orilla.
+
+| Segundos con alguien partido por el borde (sesenta y tres minutos de día y catorce más, con el vecino nuevo) | Antes de este arreglo | Ahora |
+|---|---|---|
+| Alguien del grupo que se fue a ver | 0 en los tres | 0 en los tres |
+| Otro vecino, en el valle | 354 | 150 |
+| Otro vecino, en el reino | 73 | 24 |
+| Otro vecino, en el remendado | 292 | 84 |
+
+Los que quedan son casi todos gente que va pasando.
+
 **Lo que se probó:**
 - `tests/director_camara.mjs`: las cuotas de la tele a ocho horas del día; y que el Modo ambiental sigue con las suyas.
-- `tests/cuotas_tele.mjs`: el valle de verdad, sin pintar, en los tres mapas. Y un vecino de mentira que llega a los dos minutos: la tele va a verlo antes de dos minutos más, sin saber cómo se llama. Con `DIA=30`, el día entero y al lado la regla de antes.
+- `tests/cuotas_tele.mjs`: el valle de verdad, sin pintar, en los tres mapas. Que el borde no parta a quien se fue a ver. Y un vecino de mentira que llega a los dos minutos: la tele va a verlo antes de dos minutos más, sin saber cómo se llama. Con `DIA=30`, el día entero y al lado la regla de antes.
 
 El Modo ambiental sigue con `director-camara.js`, sin un cambio. Sin 3D no hay paseo: se ve lo de siempre.

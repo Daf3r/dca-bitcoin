@@ -38,6 +38,8 @@ try {
       const rato = (/** @type {number} */ h0, /** @type {number} */ min, /** @type {(seg: number) => void} */ cada = () => {}) => {
         seg = h0 * 3600;
         const vistos = /** @type {any[]} */ ([{ id: 'casa', parte: 'casa', lugar: 'portada', desde: 0, hasta: Infinity }]), viejos = /** @type {any[]} */ ([{ lugar: 'portada', desde: 0, hasta: Infinity }]);
+        // A quién parte el borde de la pantalla, de los que se fue a ver y de los que solo estaban ahí; con el vuelo ya terminado.
+        const borde = { mira: 0, suyos: 0, otros: 0 }, corta = (/** @type {any} */ q) => { const x = q.cara.clone().project(a.cam), w = (0.4 * q.alto) / (q.cara.distanceTo(a.cam.position) * Math.tan((a.cam.fov * Math.PI) / 360) * a.cam.aspect); return x.z < 1 && Math.abs(Math.abs(x.x) - 1) < w && Math.abs(x.y) < 1; };
         let toca = 45, tocaba = 120, antes = ['portada'], momento = '', quieto = 0;
         v.ve('portada', 0);
         for (let i = 0; i < min * 60; i++) {
@@ -48,6 +50,7 @@ try {
           const { tren, falta, cohetes } = v.suena, q = v.hermanos, d = { h, momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: hoy.temporada?.milpa, faena: hoy.temporada?.faena, azacuanes: hoy.temporada?.azacuanes, lluvia: hoy.tiempo?.lluvia, arco: hoy.tiempo?.arco, orilla: v.hayOrilla, estrellas: v.suena.estrellas, tres: Boolean(q?.fuera && !q.van), cena: q?.cena, pesca: Boolean(v.suena.pesca) };
           const este = v.tele.acto, p = planoDeTele({ ...d, actos: v.tele.actos(), este, lejos: v.tele.lejos }, { vistos: vistos.slice(-60), ahora: i, toca });
           // Que lo que se mira se mueva: un oso que hace algo, no un rótulo.
+          if (este?.quienes && i - vistos.at(-1).desde > 5) { borde.mira++; if (este.quienes.some(corta)) borde.suyos++; if (v.tele.mirones.gente.some((/** @type {any} */ x) => !este.quienes.includes(x) && x.cara.distanceTo(a.cam.position) < 55 && corta(x))) borde.otros++; }
           if (este?.viveza > 0.2) quieto = 0; else if (este) quieto++;
           if (p) {
             Object.assign(vistos.at(-1), { hasta: i, quieto });
@@ -60,7 +63,7 @@ try {
           if (x) { viejos.at(-1).hasta = i; antes = [...antes.slice(-20), x.lugar]; viejos.push({ lugar: x.lugar, desde: i, hasta: Infinity }); tocaba = x.lugar === 'portada' ? 120 : x.segundos; }
         }
         const cierra = (/** @type {any[]} */ l) => l.map((x) => ({ ...x, dura: Math.min(x.hasta, min * 60) - x.desde }));
-        return { h: h0, momento, ahora: cierra(vistos), antes: cierra(viejos).map((x) => ({ ...x, parte: PARTE[x.lugar] ?? 'otros' })) };
+        return { h: h0, momento, borde, ahora: cierra(vistos), antes: cierra(viejos).map((x) => ({ ...x, parte: PARTE[x.lugar] ?? 'otros' })) };
       };
       const t0 = performance.now(), tramos = TRAMOS.map(([h, min]) => rato(h, min));
       // El que aún no existe: un oso cualquiera, en el prado, moviendo las manos. Llega a los dos minutos y se va a los nueve.
@@ -92,6 +95,8 @@ try {
       cumple((q.hermanos ?? 0) > 0.2 && q.hermanos < 0.4, `${n}: los hermanos y Puppy, donde anden: ${Math.round((q.hermanos ?? 0) * 100)} %`);
       cumple((q.plaza ?? 0) > 0.15 && q.plaza < 0.36, `${n}: la plaza y sus vecinos: ${Math.round((q.plaza ?? 0) * 100)} %`);
     }
+    const orilla = [...tramos, ...(nuevo ? [nuevo] : [])].reduce((r, x) => ({ mira: r.mira + x.borde.mira, suyos: r.suyos + x.borde.suyos, otros: r.otros + x.borde.otros }), { mira: 0, suyos: 0, otros: 0 });
+    cumple(orilla.suyos <= orilla.mira * 0.01 && orilla.otros < orilla.mira * 0.2, `${n}: de ${orilla.mira} s mirando a un grupo, el borde parte a uno de los suyos ${orilla.suyos} s y a otro que pasa ${orilla.otros} s`);
     const l = todo(tramos, 'ahora'), cortos = l.filter((x, i) => x.dura < 10 && i % 60 && x.hasta < Infinity);
     cumple(!cortos.length, `${n}: ningún plano parpadea${cortos.length ? `: ${cortos.map((x) => `${x.id} ${x.dura}`).join(', ')}` : ''}`);
     const van = nuevo?.ahora.filter((/** @type {any} */ x) => x.id.includes('recien-llegado')) ?? [];

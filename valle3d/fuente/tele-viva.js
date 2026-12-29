@@ -6,7 +6,7 @@ import { visita } from './historia-viva.js';
 import { sondea } from './tapado.js';
 import { CUBRE, LETRAS, NUBE } from './aire-viva.js';
 import { RUIDO, U } from './materiales.js';
-import { PASOS, quienHay, rutaDelRecuerdo, sinCortar, tomaDe } from './recuerdo-ruta.js';
+import { filaSinCortar, PASOS, quienHay, rutaDelRecuerdo, tomaDe } from './recuerdo-ruta.js';
 import { RECUERDOS } from './recuerdo-plano.js';
 import { ATRAS, rotulo, sube } from './recuerdo-mundo.js';
 import { cuestaAbajo, luzPorSemana } from './tele-ideas.js';
@@ -289,9 +289,7 @@ export function enVivo(v) {
         // Se espera al mapa de lo que tapa, que llega en una décima; si se tarda, sin él.
         if (!miro && t >= P.tapa + 0.3 && ((tapa ??= sondea(v)).lista(`recuerdo ${fecha}`) || t > P.abre - 0.06)) {
           miro = true;
-          // Los hermanos no se quedan quietos: de ellos cuenta por dónde andarán mientras se lee.
-          const ya = v.her.irian?.(0) ?? [], ratos = [7, 9.5, 12, 14.5, 17, 19.5], luego = ya.length ? ratos.flatMap((d) => v.her.irian(d).map((q) => [q, 1.6 / ratos.length])) : [];
-          const otra = sinCortar(quienHay(v.e).filter((g) => !ya.some((q) => Math.hypot(q.x - g.x, q.z - g.z) < 1.2)), s, fila, as, luego, tapa);
+          const otra = filaSinCortar(v, s, fila, as, tapa);
           if (otra !== fila) { F = tomaDe(s, otra, as); via = rutaDelRecuerdo(s, otra, as, casa); }
         }
         // Lo que se va a leer busca su claro en el valle de aquel día, con la gente que hay.

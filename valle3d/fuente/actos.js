@@ -7,7 +7,7 @@ import { altura } from './terreno.js';
 import { sondea } from './tapado.js';
 import { mezcla, tope } from './util.js';
 
-const { abs, atan2, cos, exp, hypot, max, min, PI, sign, sin, tan } = Math;
+const { abs, atan, atan2, cos, exp, hypot, max, min, PI, sin, tan } = Math;
 /** Los huesos que dicen si alguien hace algo (osos.js). */
 const CABEZA = 2, MANOS = [11, 12];
 /** Cada cuánto se mira a cada quien, y cuánto pesa lo de antes. */
@@ -92,15 +92,16 @@ export function actos(v) {
       o.updateWorldMatrix(true, true);
       const m = o.matrixWorld, alto = m.getMaxScaleOnAxis() * 100, p = new T.Vector3().setFromMatrixPosition(m);
       if (alto < 1) continue; // aún está creciendo o ya se va
-      const cara = new T.Vector3().setFromMatrixPosition(s.huesos[CABEZA].matrixWorld), manos = MANOS.map((i) => new T.Vector3().setFromMatrixPosition(s.huesos[i].matrixWorld).sub(p)), q = visto.get(s) ?? { mueve: 0.2, anda: 0, p, manos, cara, llego: t - abre > 60 ? t : -Infinity };
+      const cara = new T.Vector3().setFromMatrixPosition(s.huesos[CABEZA].matrixWorld), manos = MANOS.map((i) => new T.Vector3().setFromMatrixPosition(s.huesos[i].matrixWorld).sub(p)), q = visto.get(s) ?? { mueve: 0.2, anda: 0, rumbo: new T.Vector3(), p, manos, cara, llego: t - abre > 60 ? t : -Infinity };
       if (dt > 0 && dt < 2 && q.t === t - dt) {
         const k = 1 - exp(-dt / RECUERDA), va = p.distanceTo(q.p) / dt, mano = max(...manos.map((x, i) => x.distanceTo(q.manos[i]))) / alto / dt, voltea = cara.clone().sub(p).distanceTo(B.copy(q.cara).sub(q.p)) / alto / dt;
         q.anda += (va - q.anda) * k;
+        q.rumbo.lerp(B.copy(p).sub(q.p).divideScalar(dt), 1 - exp(-dt / 0.8));
         q.mueve += (min(1.5, mano + voltea * 1.4) - q.mueve) * k;
       }
-      visto.set(s, Object.assign(q, { t, p, manos, cara }));
+      visto.set(s, Object.assign(q, { t, p, manos, cara, alto }));
       const g = atan2(m.elements[8], m.elements[10]);
-      gente.push({ s, quien: s.quien, recien: t - q.llego, x: p.x, y: p.y, z: p.z, alto, g, anda: q.anda, mueve: q.mueve, cara, vivo: tope(0.12 + q.mueve * 2.6 + (q.anda > 0.25 ? 0.12 : 0)) });
+      gente.push({ s, quien: s.quien, recien: t - q.llego, x: p.x, y: p.y, z: p.z, alto, g, anda: q.anda, mueve: q.mueve, rumbo: q.rumbo, cara, vivo: tope(0.12 + q.mueve * 2.6 + (q.anda > 0.25 ? 0.12 : 0)) });
     }
   }
   /** Quién es de quién. */
@@ -181,7 +182,9 @@ export function actos(v) {
     // De los mejores, el que no tenga algo grande delante ni lo encuentre al correrse de lado.
     let mejor = null, m = 2.6;
     for (const { F, mal } of l.slice(0, 9)) {
-      const orillas = [-CORRE, CORRE].map((k) => { const p = F.p.clone().addScaledVector(F.d, k); return tapa.libre(p, 1.6) ? min(...g.map((q) => tapa.ve(p, q))) : 0; }), total = mal + tapa.cerca(F, as) * 3.4 + (1 - min(...orillas)) * 2.4;
+      const corre = [-CORRE, CORRE].map((k) => camara(F.p.clone().addScaledVector(F.d, k), F.o.clone().addScaledVector(F.d, k * 0.45), FOV)), orillas = corre.map(({ p }) => tapa.libre(p, 1.6) ? min(...g.map((q) => tapa.ve(p, q))) : 0),
+        // Los que parte el borde se cuentan también al principio y al final de su paso lento.
+        parte = max(0, ...corre.map((C) => nota(C, as, g) - nota(F, as, g))), total = mal + parte + tapa.cerca(F, as) * 3.4 + (1 - min(...orillas)) * 2.4;
       if (total < m) [mejor, m] = [F, total];
     }
     return mejor && { ...mejor, mal: m };
@@ -218,21 +221,28 @@ export function actos(v) {
       const q = este.quienes.map((/** @type {any} */ s) => gente.find((x) => x.s === s)).filter(Boolean);
       if (!q.length) return { id: este.id, viveza: 0, cabe: false };
       const F = camara(este.plano.p, este.plano.o, este.plano.fov), dentro = q.filter((/** @type {any} */ x) => { const [a, , c] = enPantalla(F, max(1.2, v.as), x); return a > -1 && c < 1; });
-      return { id: este.id, viveza: max(...q.map((/** @type {any} */ x) => x.vivo)), cabe: dentro.length >= q.length * 0.5 };
+      return { id: este.id, viveza: max(...q.map((/** @type {any} */ x) => x.vivo)), cabe: dentro.length >= q.length * 0.5, quienes: q };
     },
     /** Lo que sube el vuelo a medio camino para pasar por encima de todo. */
     get arco() { return arco; },
     empieza(/** @type {number} */ _t, /** @type {T.Vector3} */ de) { arco = tapa.arco(de, este.plano.p); },
     acaba(/** @type {T.Vector3} */ a) { arco = este ? tapa.arco(este.plano.p, a) : 0; },
-    /** La cámara, en cada cuadro: se corre apenas de lado y, si el grupo se mueve, voltea con él. */
+    /** La cámara, en cada cuadro: se corre apenas de lado y, si alguien del grupo se va a salir, voltea con él. */
     get pose() {
       const { p, o, fov, lado } = este.plano, t = v.reloj, dt = tope(t - este.t, 0, 0.25), d = lado ?? camara(p, o, fov).d;
       este.t = t;
       if (este.quienes && dt) {
-        const q = este.quienes.map((/** @type {any} */ s) => visto.get(s)?.p).filter(Boolean), cx = q.reduce((/** @type {number} */ s, /** @type {any} */ w) => s + w.x, 0) / q.length, cz = q.reduce((/** @type {number} */ s, /** @type {any} */ w) => s + w.z, 0) / q.length, va = q.length ? atan2(cx - p.x, cz - p.z) : 0;
-        este.va0 ??= va;
-        const quiere = tope(corto(va - este.va0), -0.3, 0.3), falta = abs(quiere) > 0.035 ? quiere - sign(quiere) * 0.035 - este.gira : -este.gira * 0.2;
-        este.x += (falta * 0.5 - este.x) * (1 - exp(-dt * 0.9)); // arranca y frena suave
+        // Solo voltea si alguien del grupo se va a salir, y lo justo: con dos niños corriendo alrededor de la fuente la cámara se queda quieta, y no parte a los de la orilla.
+        // Cuenta también dónde estará en segundo y medio: si no, quien cruza el prado corriendo llega al borde antes que ella.
+        const eje = atan2(o.x - p.x, o.z - p.z), cabe = atan(tan((fov * PI) / 360) * max(1.2, v.as)) * 0.8;
+        let de = Infinity, a = -Infinity;
+        for (const s of este.quienes) {
+          const w = visto.get(s);
+          if (w) for (const ya of [0, 1.5]) { const x = w.p.x + w.rumbo.x * ya - p.x, z = w.p.z + w.rumbo.z * ya - p.z, g = corto(atan2(x, z) - eje), m = (0.45 * w.alto) / hypot(x, z); de = min(de, g - m); a = max(a, g + m); }
+        }
+        const sobra = a - cabe, resta = de + cabe, quiere = a < de ? este.gira : tope(sobra > 0 && resta < 0 ? (sobra + resta) / 2 : sobra > 0 ? sobra : resta < 0 ? resta : 0, -0.35, 0.35), falta = quiere - este.gira;
+        if (t - este.desde < 0.5) este.gira = quiere; // al despegar no se nota: la cámara aún está en otro lado
+        este.x += (falta * 0.6 - este.x) * (1 - exp(-dt * 1.1)); // arranca y frena suave
         este.gira += este.x * dt;
       }
       const u = tope((t - este.desde) / este.dura), k = mezcla(-CORRE, CORRE, u), pp = p.clone().addScaledVector(d, k), oo = o.clone().sub(p).applyAxisAngle(Y, este.gira).add(pp).addScaledVector(d, -k * 0.55);
