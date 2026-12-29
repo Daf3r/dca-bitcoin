@@ -170,21 +170,23 @@ function cara(c) {
 export function estrella(m, c = '#ff7f9c') { for (let i = 0; i < 5; i++) { const a = (i / 5) * ARO; m.tubo([[0, 0.1, 0], [Math.sin(a) * 0.7, 0.16, Math.cos(a) * 0.7], [Math.sin(a) * 1.35, 0.02, Math.cos(a) * 1.35]], (t) => 0.46 * (1 - t * 0.72), c, { n: 7, tramos: 5 }); } m.esfera(0.42, '#ffd9a8', { y: 0.32, sy: 0.4, n: 8 }); }
 
 // ── Lo de abajo ──
-/** Los costados: debajo de los pétalos, dos hileras de placas crema que bajan hasta la arena o el agua (el puente y el peto), y donde sale una aleta, el cuello o la cola, piel, que se va perdiendo en la placa de al lado. Se ve tortuga por las ocho caras. */
+/** Los costados: debajo de los pétalos sigue su cuerpo, de piel con pliegues, que sale en barriga y se mete en la arena o en el agua; encima, dos hileras de placas crema, redondas y alternadas (el puente y el peto). Donde sale una aleta, el cuello o la cola queda la piel sola. Se ve tortuga por las ocho caras. */
 function costados(c) {
-  const N = 30, PIELES = [[12, 47], [62, 111], [122, 166], [236, 253], [287, 306]], dePiel = (a) => { a = ((a % 360) + 360) % 360; return Math.max(...PIELES.map(([d, h]) => Math.min(paso(d - 5, d + 3, a), paso(h + 5, h - 3, a)))); };
-  const en = (a, r) => { const q = enCarey(a, r); return [q[0], q[2]]; };
-  for (let i = 0; i < N; i++) {
-    const a0 = (i / N) * 360, a1 = a0 + 360 / N, am = (a0 + a1) / 2, S = 8, uv = [];
-    for (const [y0, y1, r0, r1, col, bajo] of [[13.6, 6.4, 1.03, 1.055, '#f2dfb4', '#dcc188'], [6.6, -3.4, 1.05, 0.985, '#e9d2a0', '#c8a873']]) {
-      const L = 7; uv.length = 0;
-      const g = manta(L, S, (k, j) => {
-        const u = k / S, v = j / (L - 1), borde = Math.min(Math.sin(Math.PI * u) ** 0.35, Math.sin(Math.PI * tope(v * 0.96 + 0.03)) ** 0.35), a = mezcla(a0, a1, u), piel = dePiel(a), r = mezcla(r0, r1, v) + mezcla(0.026 * borde - 0.008, 0.012 + 0.006 * Math.sin(v * 9 + a), piel), [x, z] = en(a, r), y = mezcla(y0, y1, v);
-        uv.push([(a / 360) * 240, y, piel]);
-        return [x, y, z, tinte(tinte(bajo, col, borde * 1.3 - 0.3 - 0.25 * v), tinte(PIEL[0], PIEL[1], 0.35 + 0.3 * Math.sin(a * 0.4)), piel)];
-      });
-      const t = (am * Math.PI) / 180; alDerecho(g[0], { x: Math.cos(t), y: 0, z: Math.sin(t) }); c.pon(...g, { piel: (q) => uv[q] });
-    }
+  const PIELES = [[12, 47], [62, 111], [122, 166], [236, 253], [287, 306]], dePiel = (a) => { a = ((a % 360) + 360) % 360; return Math.max(...PIELES.map(([d, h]) => Math.min(paso(d - 5, d + 3, a), paso(h + 5, h - 3, a)))); };
+  const VIENTRE = [[14.2, 1.012], [11, 1.034], [7.4, 1.064], [4, 1.06], [1.4, 1.034], [-0.6, 1.008], [-3.6, 0.985]], barriga = (y) => { const i = Math.max(0, VIENTRE.findIndex(([h], k) => k < VIENTRE.length - 1 && y >= VIENTRE[k + 1][0])), [y0, r0] = VIENTRE[i], [y1, r1] = VIENTRE[i + 1]; return mezcla(r0, r1, paso(y0, y1, y)); };
+  const en = (a, y, sale = 0) => { const q = enCarey(a, barriga(y) + sale); return [q[0], y, q[2]]; };
+  // La piel de abajo: los pliegues van a lo largo, más hondos arriba, donde el cuerpo se mete bajo el carey.
+  { const N = 144, L = 17, uv = [], g = manta(L, N, (i, j) => { const a = (i / N) * 360, y = mezcla(14.2, -3.6, j / (L - 1)), surco = (1 - Math.abs(Math.sin(y * 0.86 + 0.5 * Math.sin(a * 0.09) + 0.3 * Math.sin(a * 0.31)))) ** 1.6; uv.push([(a / 360) * 240, y, 1]); return [...en(a, y, -0.012 * surco), tinte(tinte(PIEL[0], PIEL[1], 0.35 + 0.3 * Math.sin(a * 0.12)), HONDO, 0.55 * surco + 0.3 * paso(9, 14, y))]; }), P = g[0].attributes.position.array;
+    alDerecho(g[0], (i) => ({ x: P[i * 3] - 3, y: 0, z: P[i * 3 + 2] + 8 })); c.pon(...g, { piel: (i) => uv[i] }); }
+  // Cada placa sube de la piel con el canto redondo y lleva su anillo; las de abajo, con el verdín de la marea.
+  const N = 25, CANTO = [[1, -0.35], [0.955, 0.3], [0.86, 0.58], [0.79, 0.55], [0.5, 0.74], [0, 0.84]], G = 30, paso1 = 360 / N;
+  for (const [fila, yc, alto] of [[0, 9.95, 3.95], [1, 2.2, 4.1]]) for (let i = 0; i < N; i++) {
+    const az = Math.abs(Math.sin(i * 91.7 + fila * 37.3) * 4375.5) % 1, am = (i + 0.5 * fila + (az - 0.5) * 0.1) * paso1; if (Math.max(dePiel(am), dePiel(am - paso1 * 0.4), dePiel(am + paso1 * 0.4)) > 0.3) continue;
+    const ha = paso1 * (0.468 + 0.024 * az), hy = alto * (0.93 + 0.1 * az), giro = (az - 0.5) * 0.16, uv = [], g = manta(CANTO.length, G, (j, k) => {
+      const f = (j / G) * ARO, [q, sale] = CANTO[k], cu = Math.cos(f), cv = Math.sin(f), m = (Math.abs(cu) ** 3.1 + Math.abs(cv) ** 3.1) ** (-1 / 3.1) * q, a = am + m * cu * ha * (1 - 0.1 * m * cv * (fila ? -1 : 1)), y = yc + m * cv * hy + m * cu * giro * 3; uv.push([(a / 360) * 240, y, 0]);
+      return [...en(a, y, sale / 40), tinte(tinte(['#a98a5c', '#d2b680', '#e6cf9d', '#dfc793', '#f0dcb0', '#f7e8c4'][k], '#a8875a', 0.22 * az), '#7f9a68', 0.6 * paso(1.9, -0.6, y + az))];
+    });
+    const t = (am * Math.PI) / 180; alDerecho(g[0], { x: Math.cos(t), y: 0, z: Math.sin(t) }); cose(g[0], 1); c.pon(...g, { piel: (q) => uv[q] });
   }
 }
 /** La tortuga entera, menos lo que crece encima. */
