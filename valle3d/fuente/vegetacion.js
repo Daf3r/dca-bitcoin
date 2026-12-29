@@ -316,8 +316,8 @@ export function vegetacion(franjas = 1) {
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
   const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = hojasMate({ seco: 0.34 }), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
   const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), nor, mag)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), alFrente = [40, 8, -120].map((px, i) => enPlano(px, [856, 838, 850][i], 0.3)), cuales = [[suyo], alFrente].map((l) => mag.flatMap(([x, , z], i) => (l.some((q) => Math.hypot(x - q.x, z - q.z) < 0.5) ? [i] : []))), enteros = mag.map((_, i) => { const m = new T.Matrix4(); magueyes.getMatrixAt(i, m); return m; }), chico = new T.Matrix4();
-  /** (683, 711) En la tele no se ven, del todo o en parte (de 0 a 1), el maguey que queda justo detrás de quien cuelga la carta, que le asomaba por encima de la gorra, ni los del frente de la plaza, si
-   * por ahí vienen los Reyes. */
+  /** (683, 711) En la tele no se ven, del todo o en parte (de 0 a 1), el maguey que queda justo detrás de quien cuelga la carta, que le asomaba por encima de la gorra, ni los del frente
+   * de la plaza: por ahí vienen los Reyes, y tapaban a quien estuviera detrás. */
   G.userData.sinMagueyes = (...cuanto) => { cuales.forEach((l, j) => { for (const i of l) magueyes.setMatrixAt(i, chico.copy(enteros[i]).scale(V.setScalar(1 - cuanto[j]))); }); magueyes.instanceMatrix.needsUpdate = true; };
   const agua = siembra(junco(), nor, juncos, { capa: 0 });
   agua.userData.flota = suelo.userData.flota = true; // los juncos siguen el agua y los pétalos se dibujan sobre el piso

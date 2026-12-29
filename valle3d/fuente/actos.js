@@ -5,6 +5,7 @@ import * as T from 'three';
 import { HECHOS } from './osos.js';
 import { altura } from './terreno.js';
 import { sondea } from './tapado.js';
+import { RATOS as RATO } from './tres-lugares.js';
 import { mezcla, tope } from './util.js';
 
 const { abs, atan, atan2, cos, exp, hypot, max, min, PI, sin, tan } = Math;
@@ -31,16 +32,21 @@ const FUENTES = new Map();
 /** Quien lleva su propia cuenta la dice aquí: `f(v)` devuelve sus `actos` y, si son de alguna clase, quiénes `son` y de cuál (`de`). */
 export const anota = (/** @type {string} */ nombre, /** @type {any} */ f) => { FUENTES.set(nombre, f); return () => FUENTES.delete(nombre); };
 
+/** (809) En el prado corren de un lado a otro y, con todo adentro, quedaban chicos y con mucho pasto vacío. La tele se acerca y voltea con ellos, como con los demás; en sus otros ratos, su vista de siempre. */
+const enSuPrado = (/** @type {any} */ v, /** @type {string} */ r) => (RATO[r]?.prado && v.as >= 1.2 ? { prado: true } : { lugar: 'tres' });
+/** De dónde se les mira en el prado, [x, y, z], a qué altura y a qué fondo, cuánto abarca y, de lado, de dónde se escoge. */
+const PRADO = { p: [4.4, 8.4, 131], o: [3.9, 104.6], fov: 26.5, lados: [0, 3, -3, 6, 9, -6] };
+
 // Los hermanos: un rato entero en un sitio (tres-plan.js). Cuando no andan fuera están en su nieve, y ahí también hacen algo: cocinan, cenan, cuentan.
 anota('hermanos', (v) => {
   const { her } = v, a = her.anda, son = [...her.todos, ...Object.values(her.visitas).flatMap((/** @type {any} */ x) => x.todos)], l = [];
   if (a?.fuera || !a) {
     const r = a && her.ratos[a.rato];
-    if (a?.fuera && !a.van && a.mira) l.push({ id: `tres:${a.rato}`, clase: 'hermanos', lugar: 'tres', viveza: a.rato === 'siesta' ? 0.45 : 0.95, lleva: r ? v.segundos - r.c0 : 60, falta: r ? r.c0 + r.dura - v.segundos : Infinity });
+    if (a?.fuera && !a.van && a.mira) l.push({ id: `tres:${a.rato}`, clase: 'hermanos', ...enSuPrado(v, a.rato),  viveza: a.rato === 'siesta' ? 0.45 : 0.95, lleva: r ? v.segundos - r.c0 : 60, falta: r ? r.c0 + r.dura - v.segundos : Infinity });
   } else if (!a.van) l.push({ id: `cumbre:${a.rato}`, clase: 'hermanos', lugar: 'cumbre', viveza: { duermen: 0.12, descansan: 0.5, despiertan: 0.4 }[a.rato] ?? 0.9, lleva: 60, falta: Infinity });
   // Lo que viene: con el vuelo contado, se llega justo.
   const sigue = her.viajes.find((/** @type {any} */ [, b, r]) => b > v.segundos && her.ratos[r]);
-  if (sigue && sigue[1] - v.segundos < 40) { const [, b, r] = sigue; l.push({ id: `tres:${r}`, clase: 'hermanos', lugar: 'tres', viveza: 0.95, lleva: v.segundos - b, falta: b + her.ratos[r].dura - v.segundos }); }
+  if (sigue && sigue[1] - v.segundos < 40) { const [, b, r] = sigue; l.push({ id: `tres:${r}`, clase: 'hermanos', ...enSuPrado(v, r), viveza: 0.95, lleva: v.segundos - b, falta: b + her.ratos[r].dura - v.segundos }); }
   return { actos: l, de: 'hermanos', son };
 });
 // La tarima voladora y quienes bajan de ella al prado (reino/mirador.js): de telón a telón.
@@ -200,6 +206,12 @@ export function actos(v) {
     return nuevo;
   }
 
+  /** Los hermanos en su prado: la cámara, de donde nadie más quede partido por el borde. */
+  function enElPrado() {
+    const suyos = new Set([...v.her.todos, ...Object.values(v.her.visitas).flatMap((/** @type {any} */ x) => x.todos)]), g = gente.filter((q) => suyos.has(q.s)), as = max(1.2, v.as), { p: [x, y, z], o: [oy, oz], fov, lados } = PRADO;
+    const cx = tope(g.length ? centro(g, 'x') : x, x - 8, x + 8), l = lados.map((d) => { const F = camara(new T.Vector3(x + d, y, z), new T.Vector3(mezcla(x, cx, 0.8) + d * 0.3, oy, oz), fov); return { F, mal: abs(d) * 0.05 + nota(F, as, g) }; });
+    return { plano: l.reduce((a, b) => (b.mal < a.mal ? b : a)).F, quienes: g.map((q) => q.s) };
+  }
   const alSuelo = (/** @type {T.Vector3} */ p) => max(p.y, altura(p.x, p.z) + 1.5);
   return {
     /** Mira a todos: va en cada cuadro, y solo trabaja cuatro veces por segundo. */
@@ -210,6 +222,7 @@ export function actos(v) {
       const { c, l } = clases(), gs = grupos(c).filter((x) => x.viveza > 0.24).slice(0, 7), falta = gs.filter((x) => !planoDe(x));
       if (falta.length && tapa.lista(v.momento)) planoDe(falta[turno++ % falta.length], true);
       for (const x of gs) { const q = planoDe(x); if (q?.plano) l.push({ id: x.id, clase: x.clase, viveza: x.viveza * tope(1.25 - q.plano.mal * 0.3, 0.3, 1), lleva: 30, falta: Infinity, recien: min(...x.g.map((/** @type {any} */ q1) => q1.recien)), plano: q.plano, quienes: x.g.map((/** @type {any} */ q1) => q1.s) }); }
+      for (const a of l) if (/** @type {any} */ (a).prado) Object.assign(a, enElPrado());
       for (const a of l) if (a.plano) a.lejos = a.plano.p.distanceTo(v.cam.position);
       return l;
     },
@@ -220,7 +233,7 @@ export function actos(v) {
       if (!este?.quienes) return este && { id: este.id, viveza: 1, cabe: true };
       const q = este.quienes.map((/** @type {any} */ s) => gente.find((x) => x.s === s)).filter(Boolean);
       if (!q.length) return { id: este.id, viveza: 0, cabe: false };
-      const F = camara(este.plano.p, este.plano.o, este.plano.fov), dentro = q.filter((/** @type {any} */ x) => { const [a, , c] = enPantalla(F, max(1.2, v.as), x); return a > -1 && c < 1; });
+      const { p, o, fov } = este.plano, F = camara(p, o.clone().sub(p).applyAxisAngle(Y, este.gira).add(p), fov), dentro = q.filter((/** @type {any} */ x) => { const [a, , c] = enPantalla(F, max(1.2, v.as), x); return a > -1 && c < 1; });
       return { id: este.id, viveza: max(...q.map((/** @type {any} */ x) => x.vivo)), cabe: dentro.length >= q.length * 0.5, quienes: q };
     },
     /** Lo que sube el vuelo a medio camino para pasar por encima de todo. */

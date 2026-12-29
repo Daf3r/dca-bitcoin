@@ -41,9 +41,9 @@ export function enLaTele({ e, sinEspejo, osos, vecinas, hermanos, plaza, cosas, 
     get alto() { return si ? TELE.alto : 0; },
     /** (710) Cómo se abre la vista `k` en el paseo, en el rato `m`. De pie, como en todas partes: el cartel va arriba. */
     abre: (k, m, as) => (!si || as < 1.2 ? IGUAL : (k === 'plaza' && RATO[m]) || TELE.paseo[k] || PASEO[k] || IGUAL),
-    /** (711) Los magueyes que estorban se encogen al entrar y vuelven a crecer al salir (vegetacion.js: `sinMagueyes`). `reyes`: si vienen por el frente de la plaza. */
-    despeja(dt, deUna, reyes, pon) {
-      const va = [si, si && reyes].map(Number);
+    /** (711) Los magueyes que estorban se encogen al entrar y vuelven a crecer al salir (vegetacion.js: `sinMagueyes`). (809) También los del frente de la plaza: la cámara baja a verla y tapaban a quien estuviera detrás. */
+    despeja(dt, deUna, pon) {
+      const va = [si, si].map(Number);
       if (va.every((v, i) => v === encoge[i])) return;
       encoge = encoge.map((v, i) => (deUna ? va[i] : v + Math.sign(va[i] - v) * Math.min(dt / 0.7, Math.abs(va[i] - v))));
       pon(...encoge.map((v) => paso(0, 1, v)));
