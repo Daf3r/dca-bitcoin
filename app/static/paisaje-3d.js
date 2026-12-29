@@ -327,7 +327,7 @@ document.addEventListener('pointermove', (e) => {
 // ── (521) Al guardar una compra se va a la orilla ──
 /** El paseo que pidió la hoja y aún no sale: `antes`, cuándo; `d0`, la orilla de antes de la compra; `llego`, `aviso` y `acabo`, a quién decírselo. @type {any} */
 let pedido = null, alVolver = null;
-paseo.pide = (antes = Promise.resolve()) => {
+paseo.pide = (antes = Promise.resolve(false)) => {
   const d0 = valle && (valle.vista === 'portada' || raiz.dataset.franja) && !valle.libre && !fuera && !reducido() && !raiz.hasAttribute('data-tv') && !document.hidden ? datosOrilla() : null;
   if (!d0) return null;
   /** @type {any} */
@@ -346,9 +346,9 @@ async function alaOrilla(p, alt) {
   const anda = v.camina(datosOrilla(), p.d0.tu);
   let fue = false;
   if (anda) {
-    await p.antes;
+    const otra = await p.antes;
     farol?.suelta();
-    fue = valle === v && !fuera && await irALaOrilla(null, { compra: { paso, anda, llego: p.llego, aviso: p.aviso, volvio(visto) { alVolver = () => { p.acabo(visto); setTimeout(p.aviso, 1300); }; setTimeout(() => alVolver?.(), 2600); } } }).catch(() => false);
+    fue = !otra && valle === v && !fuera && await irALaOrilla(null, { compra: { paso, anda, llego: p.llego, aviso: p.aviso, volvio(visto) { alVolver = () => { p.acabo(visto); setTimeout(p.aviso, 1300); }; setTimeout(() => alVolver?.(), 2600); } } }).catch(() => false);
   }
   if (fue) { p.llega.then(() => valle?.sube(alt, valle.enPortada ? 1600 : 0)); return; }
   valle?.deja();
