@@ -9,10 +9,19 @@ El archivo del valle lo baja todo el mundo al abrir. Lo que solo se usa en un mo
 - **Si no ha llegado, no se vuela**: `tele.lista` dice que no, y la compra sale en el letrero del prado, como cuando acaba de haber otro vuelo. La cámara no espera ni da un tirón.
 - **Si la descarga falla**, se vuelve a pedir cada medio minuto mientras la tele siga abierta.
 
-| Comprimido | Antes | Después |
-|---|---|---|
-| Lo que baja todo el mundo | 803.9 KB | 801.4 KB |
-| Lo propio del reino | 166.9 KB | 163.9 KB |
-| Lo propio del remendado | 118.2 KB | 115.7 KB |
+## La cueva de los cristales
+`cueva.js` es la escena de adentro; `gruta.js` es la puerta, lo único que conoce el valle ([552](552-la-cueva-de-los-cristales.md)).
 
-Lo prueba `tests/lo_de_despues.mjs`: la primera descarga se corta, la compra no vuela y la tele sigue, y con la segunda ya vuela.
+- **Se pide al ir para allá**, mientras la cámara llega a la cascada. Hasta que llega, uno ve el agua de frente; con la conexión de todos los días no se nota.
+- **Si la descarga falla**, lo intenta cuatro veces más, cada cuatro segundos; el recorrido sigue y volver a la cueva la vuelve a pedir.
+
+## Cuánto baja
+| Comprimido | Antes | Con las tomas aparte | Y con la cueva aparte |
+|---|---|---|---|
+| Lo que baja todo el mundo | 803.9 KB | 801.4 KB | 794.5 KB |
+| Lo propio del reino | 166.9 KB | 163.9 KB | 162.3 KB |
+| Lo propio del remendado | 118.2 KB | 115.7 KB | 114.1 KB |
+
+Lo prueba `tests/lo_de_despues.mjs`: la primera descarga se corta y la tele y el recorrido siguen; con la segunda, la compra vuela y se entra a la cueva. Al abrir no se baja ninguna de las dos.
+
+**La espalda de la maqueta se queda donde está**: son unos 2 KB, y al girar se vería llegar.

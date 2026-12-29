@@ -19,7 +19,7 @@ import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
 import { gente as enLaOrilla } from './gente-orilla.js';
-import { frente, gruta } from './cueva.js';
+import { frente, gruta } from './gruta.js';
 import { asiento, otraOrilla, vuelo } from './otra-orilla.js';
 import { isla } from './faro.js';
 import { faroles as delSendero } from './faroles.js';
