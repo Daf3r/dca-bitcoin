@@ -26,6 +26,9 @@ Las láminas están en [entrega-2](../pulido-visual/mapa-tortuga/entrega-2/): lo
 - **Con quien se asoma del pueblo nuevo** la plaza se comparte en `vivero`, `equilibrio`, `cepillada`, `lanchas` y `frascos`. En `nidos`, `marea` y `hamaca` su sitio lo ocupa el corral o la red (`vecindad.js: CORRIENTE`).
 - **Los nombres** están en `vida.js: NOMBRE` y el cartel de cada rato en `dia-3d.js: MOMENTOS`.
 
+- **Nadie arranca su oficio de golpe**: al llegar entra en él poco a poco (`los-diez.js: puesto`). El de la tabla camina a su paso y no patina.
+- **La coquera levanta el machete por fuera de la cara**: el brazo sube hacia el lado del carrito.
+
 ## Lo que se midió
 - `MUNDO=tortuga node tests/los_diez_reino.mjs`, la misma prueba del reino con los datos de aquí: nadie se roza en los veinte ratos (lo más justo, 20 cm), nadie salta si el archivo llega tarde, y cada rato tiene su cartel.
 - `MUNDO=tortuga node valle3d/movimiento.mjs --reales 1/4` (y 2, 3 y 4): los pasos de un rato al siguiente, sin que nadie se encime.

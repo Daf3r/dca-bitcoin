@@ -13,6 +13,8 @@ Se mira desde la arena: el mar que rompe a los pies y la tortuga entera de costa
 - **Se pide al salir de la portada** (`tortuga/playa-tortuga.js`, 18 KB, con `atras-tarde.js`): la ola, la golfina, los correlimos, la red y la fogata no se ven desde ahí. Al volver se guardan cuando la cámara ya llegó, nunca antes. Lo que hace «Tú» en las paradas de la orilla (`en-su-parada.js`) viaja igual, con la orilla.
 - **Los letreros dicen lo de este mapa**: arena clara y no de volcán, y «Las salinas» donde el valle tiene milpa, con su mes (`mapa.js: PARCELA`, `dia-3d.js: cartelDeMilpa`).
 - **La malla va unos centímetros por encima del espejo común** y sube más donde se aleja de la orilla: a ras, con la cámara bajita, el espejo la tapaba a parches.
+- **La golfina no se corta con el nido**: al darse la vuelta sube un poco (`vida-de-atras.js: alza`), porque el borde de la cama le partía las aletas.
+- **Con lluvia la fogata se apaga**, y de noche el agua se oscurece con el cielo: el turquesa de día ya no brilla a las ocho.
 - **Vida** (`tortuga/vida-de-atras.js`): una golfina que sube, pone su nido y vuelve al mar en diez minutos de reloj, con su huella y su hoyo; ocho correlimos que corren delante de la ola; una red entre dos palmeras, un canasto con dos flotadores, dos troncos, y una fogata que se prende al caer la tarde y se apaga cuando el pueblo duerme. El día de playa, todo eso deja el sitio a la gente (`playa-gente.js: suyo`).
 
 ## El arenal de en medio
