@@ -3,7 +3,7 @@ import * as T from 'three';
 import { PLAYA } from './orilla-lugares.js';
 import { MAR, palmaDosAguas, valva } from './piezas-mar.js';
 
-export { adornaArco, pebetero } from '../ribera.js';
+export const adornaArco = (...a) => PLAYA.arco?.(...a), pebetero = (...a) => PLAYA.pebetero?.(...a);
 export function postes(m, an) {
   for (const a of [-1.75, 1.75]) m.cil(0.15, 0.13, 4.1, '#8a6c50', { x: a, y: 1.55, z: -0.2, n: 9 }).cil(0.18, 0.05, 0.16, '#8a6c50', { x: a, y: 3.66, z: -0.2, n: 9 });
   // El alero va por encima de la tabla: la cámara mira de arriba, y el nombre del lugar es lo primero que se lee.
