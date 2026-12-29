@@ -148,7 +148,7 @@ export async function montar(lienzo, op) {
   e.add(pue, aula.malla, cofre.grupo);
   await espera();
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida(), gente = familia(osos, pue.userData.casas);
-  const pla = playa(tr), enPlaya = gentePlaya(osos, pla); // (554) la playa, detrás del puente
+  const pla = playa(tr, { hay, trae }), enPlaya = gentePlaya(osos, pla); // (554) la playa, detrás del puente
   e.add(via, tr, pla.grupo, enPlaya.grupo, lag, osos.grupo, halos([via.userData.farol, ...via.userData.focos], '#ffb04a', 0.6));
   await espera();
   const altoPunto = { value: 900 }, rel0 = relojDeTorre(), nev = nevada(altoPunto, Object.fromEntries(osos.todos.map((s) => [s.quien, s]))), vah = vaho(osos.todos), hue = huellas(camino);
@@ -1635,6 +1635,7 @@ export async function montar(lienzo, op) {
       alumbra();
     }
     const enCasa = cual === 'portada' && tP >= 1 && !guia && !libre && !maq.dentro;
+    pla.suyo?.userData.mira?.(!enCasa && !enOrilla, pide);
     if (alFondo.length && !enOrilla && alFondo[0].castShadow === enCasa) for (const o of alFondo) o.castShadow = !enCasa;
     // (680) El letrero de la tele, y «Tú» que se voltea hacia la cámara que viene a verlo.
     if (tv.mueve(dt, { deUna: FOTO || !cuadro || reposo.matches, cerca: cual === 'compra' ? paso(0.55, 0.9, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.45, 0.85, tP) : 0 })) { if (!sube) ponTu(); }

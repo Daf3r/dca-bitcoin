@@ -1,12 +1,12 @@
 // (478) El valle en una ventanita, encima de las demás ventanas de la computadora, con el precio y la hora. Es el mismo valle: el lienzo se muda
 // allá y vuelve al cerrarla; mientras tanto, la página enseña el dibujo. Sin saldo ni nada del libro: cualquiera puede verla de paso.
-import { REINO } from './mapa.js';
+import { PARCELA } from './mapa.js';
 import { precioVigente } from './estado.js';
 import { consultarPrecio } from './datos.js';
 import { usd0 } from './lib.js';
 import { mudar } from './paisaje-3d.js';
 
-const LUGARES = [['plaza', 'La plaza'], ['escuela', 'La escuela'], ['tu', 'El camino'], ['cumbre', 'La cumbre'], ['tres', 'Los hermanos'], ['arriba', 'Desde la cumbre'], ['laguna', 'La laguna'], ['milpa', REINO ? 'El trigal' : 'La milpa'], ['playa', 'La playa'], ['tren', 'El tren'], ['portada', 'El valle']];
+const LUGARES = [['plaza', 'La plaza'], ['escuela', 'La escuela'], ['tu', 'El camino'], ['cumbre', 'La cumbre'], ['tres', 'Los hermanos'], ['arriba', 'Desde la cumbre'], ['laguna', 'La laguna'], ['milpa', PARCELA[1]], ['playa', 'La playa'], ['tren', 'El tren'], ['portada', 'El valle']];
 const HORA = new Intl.DateTimeFormat('es-SV', { timeZone: 'America/El_Salvador', hour: 'numeric', minute: '2-digit', hour12: true });
 const ESTILO = `html, body { height: 100%; margin: 0; overflow: hidden; background: #7fb9bd; }
 .vt-marco { position: fixed; inset: 0; color: #fffaf0; font: 600 15px/1.2 "Bricolage", system-ui, sans-serif; }

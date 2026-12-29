@@ -1,6 +1,6 @@
 // (446) Recorrer el valle en 3D: la escena ocupa toda la pantalla y la cámara vuela de un lugar a otro, con un cartel que cuenta qué pasa
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
-import { REINO } from './mapa.js';
+import { CRUZA, PARCELA, REINO } from './mapa.js';
 import { R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { paseosDelRecorrido } from './paseos.js';
@@ -51,10 +51,10 @@ const LUGARES = [
   }],
   ['cumbre', 'Cumbre', () => valle.suena.estrellas ? GEMINIDAS : [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, cumbreSola(valle.hermanos) || 'Los hermanos guardan el lugar desde el primer día.']],
   ['cueva', 'Cueva', cartelDeLaCueva],
-  ['milpa', REINO ? 'Trigal' : 'Milpa', cartelDeMilpa],
+  ['milpa', PARCELA[0], cartelDeMilpa],
   ['laguna', 'Laguna', () => cartelDeLaguna(valle.suena.pesca, valle.momento)],
   ['playa', 'Playa', () => cartelDePlaya(valle.momento)],
-  ['tren', 'Tren', () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.']],
+  ['tren', 'Tren', () => ['El viaducto', `El tren cruza sobre ${CRUZA} y silba antes de entrar al túnel.`]],
   ['gira', 'Girar', () => ['Mira por donde quieras', matchMedia('(pointer: coarse)').matches ? 'Arrastra para girar y pellizca para acercarte.' : 'Arrastra para girar y usa la rueda para acercarte.']],
   ['maqueta', 'Maqueta', () => mesa.cartel()],
 ];

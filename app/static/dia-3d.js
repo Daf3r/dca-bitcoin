@@ -142,7 +142,7 @@ export function cartelDeLaguna(pesca = true, momento = '') {
   const C = window.libroCielo;
   if (momento === 'gloria') return ['Todos al agua', 'Hay clavados, sandía y un flotador al que siguen los patitos. El pescador dice que así no pica nada.'];
   if (momento === 'canicula') return ['Canícula en la laguna', 'Los oseznos se bañan toda la tarde y la panadera llevó sandía. El pescador ya se quejó del ruido.'];
-  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', MUNDO === 'reino' ? 'Hoy el muelle está solo. El pescador anda en el trigal y los patos aprovechan.' : 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
+  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', MUNDO === 'reino' ? 'Hoy el muelle está solo. El pescador anda en el trigal y los patos aprovechan.' : MUNDO === 'tortuga' ? 'Hoy el muelle está solo: el pescador anda en las salinas. Los patos aprovechan.' : 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
   if (!pesca) return ['La laguna', 'Ahora el muelle está solo. Los patos aprovechan y, si tocas el agua, salta un pez.'];
   return ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
 }
@@ -175,6 +175,18 @@ export function cartelDeMilpa() {
       rastrojo: 'Terminó la siega. Quedan gavillas de trigo en el rastrojo.',
     }[C.milpa(f)]];
   }
+  // (834) En la montaña tortuga son salinas, con el calendario de la milpa: en los meses secos dan sal y, con las lluvias, camarón.
+  if (MUNDO === 'tortuga') return ['Las salinas', faena ? {
+    siembra: 'El pescador abre la compuerta para que entre el mar, y con el agua vienen los camaroncitos.',
+    dobla: 'El pescador vino temprano a ver cuánto han crecido los camarones.',
+    tapisca: 'Hoy se saca el camarón: el canasto ya va por la mitad.',
+  }[faena] : {
+    siembra: 'Los estanques se llenaron con las primeras lluvias. Ya nadan los camaroncitos.',
+    jilote: 'Los camarones crecen en el agua quieta. La red espera colgada.',
+    doblada: 'El agua está honda y verde. Falta poco para sacar el camarón.',
+    tapisca: 'Es el mes del camarón: hay canastos llenos junto al bordo.',
+    rastrojo: 'El sol seca el agua del mar y deja la sal. Los montoncitos esperan sus sacos.',
+  }[C.milpa(f)]];
   if (faena) return ['La milpa', { siembra: 'Hoy se siembra: el pescador abre la tierra con el chuzo y cuenta los granos.', dobla: 'El pescador vino temprano a doblar la caña, para que la lluvia no entre en la mazorca.', tapisca: 'Es la tapisca: el canasto ya va por la mitad y sobran ayotes.' }[faena]];
   return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(f)]];
 }

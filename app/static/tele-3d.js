@@ -23,7 +23,7 @@ const CARTELES = {
   escuela: cartelDeEscuela, // (710) la cámara iba y no decía a dónde
   orilla: cartelDeOrilla,
   playa: () => cartelDePlaya(valle.momento),
-  tren: () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.'],
+  tren: () => ['El viaducto', `El tren cruza sobre ${CRUZA} y silba antes de entrar al túnel.`],
 };
 /** (519) La orilla del lago: la próxima parada, que ya se lee en su letrero, y lo que falta. */
 function cartelDeOrilla() {

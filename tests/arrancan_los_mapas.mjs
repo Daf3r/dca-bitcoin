@@ -17,6 +17,8 @@ const paquetes = readdirSync(RAIZ).filter((x) => /^valle-3d.*\.js$/.test(x)).sor
 let fallos = 0;
 const falla = (que) => { fallos++; console.log(`✗ ${que}`); };
 for (const m of mapas) if (!paquetes.includes(m)) falla(`falta ${m}`);
+// Lo que la portada no usa de la librería no viaja: si alguien la vuelve a exportar entera (`export * as T`, o `T` sin su punto), se cuelan 58 KB y nadie lo nota.
+for (const m of mapas) if (paquetes.includes(m) && readFileSync(new URL(m, RAIZ), 'utf8').includes('ObjectLoader')) falla(`${m} lleva la librería de 3D entera`);
 const navegador = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 try {
   for (const x of paquetes) {

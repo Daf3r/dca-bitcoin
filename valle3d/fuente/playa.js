@@ -175,14 +175,14 @@ function conduce({ piezas, humo, tt }, t) {
   humo.instanceMatrix.needsUpdate = true;
 }
 
-/** @param {any} tren el de siempre: aquí se toma prestado mientras está en el túnel */
-export function playa(tren) {
+/** @param {any} tren el de siempre: aquí se toma prestado mientras está en el túnel @param {any} piezas lo que se baja aparte (aparte.js), para el mapa que lo use */
+export function playa(tren, piezas) {
   const G = new T.Group(), m = new Modelo(), h = new Modelo(), az = semilla(554);
   const s = new Modelo(), luz = new Modelo();
   suelo(s);
   ramal(m);
   apeadero(m, luz, az);
-  const suyo = orilla(m, luz, { ATRAS, arena, aVia, orillaEn }); // si el mapa pone algo que se mueve, viene aquí
+  const suyo = orilla(m, luz, { ATRAS, arena, aVia, orillaEn, piezas }); // si el mapa pone algo que se mueve, viene aquí
   arboleda(h, HAMACA, az, arena);
   // La arena lleva su grano y las rayitas que deja el viento.
   const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, color: 'float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.);' + (SUYA.luz ?? '') }));
