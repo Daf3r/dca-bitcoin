@@ -46,25 +46,31 @@ await mkdir(carpeta, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let distintos = 0;
 try {
-  const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
-  p.setDefaultTimeout(300000);
-  p.on('pageerror', (e) => console.error(e.stack.slice(0, 900)));
-  p.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 1800)));
-  await p.setContent('<!doctype html><body></body>');
-  await p.addScriptTag({ content: outputFiles[0].text });
-  await p.waitForFunction(() => window.listo);
+  const abre = async () => {
+    const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    p.setDefaultTimeout(300000);
+    p.on('pageerror', (e) => console.error(e.stack.slice(0, 900)));
+    p.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 1800)));
+    await p.setContent('<!doctype html><body></body>');
+    await p.addScriptTag({ content: outputFiles[0].text });
+    await p.waitForFunction(() => window.listo);
+    return p;
+  };
+  // Para comparar, una página para cada modo: dos valles en la misma comparten cuentas (el azar de un módulo, por ejemplo) y el segundo no sale igual.
+  const hojas = [await abre()], [p] = hojas;
+  if (o.iguales) hojas.push(await abre());
   for (const { nombre, an = 1200, al = 760, op = {}, dia = {}, horas = ['dia'], pie = 0, ...q } of tomas) {
     const k = Number(o.escala), W = Math.round(an * k), H = Math.round(al * k), modos = o.iguales ? [undefined, false] : [o.recorte === 'no' ? false : undefined];
     const claves = modos.map((recorte) => JSON.stringify([W, H, op, dia, o.dia]) + '#' + recorte);
-    for (const [i, recorte] of modos.entries()) await p.evaluate((a) => window.abre(...a), [claves[i], W, H, { altitud: 0.6, ...op, dia: { hoy: '2027-06-10', hora: 10.17, ...dia, ...(o.dia && JSON.parse(o.dia)) }, ...(recorte === false && { recorte: false }) }]);
+    for (const [i, recorte] of modos.entries()) await hojas[i].evaluate((a) => window.abre(...a), [claves[i], W, H, { altitud: 0.6, ...op, dia: { hoy: '2027-06-10', hora: 10.17, ...dia, ...(o.dia && JSON.parse(o.dia)) }, ...(recorte === false && { recorte: false }) }]);
     for (const hora of o.horas?.split(',') ?? horas) for (let i = 0; i < Number(o.tira); i++) {
       const cual = { t: 6, altitud: 0.6, ...q, horas: [hora] };
       cual.t += i * Number(o.cada);
       if (o.mide) { const d = await p.evaluate((a) => window.mide(...a), [claves[0], cual]); console.log(`${`${mundo}-${nombre}-${hora}`.padEnd(32)} ${String(d.calls).padStart(4)} llamadas  ${(d.triangles / 1e6).toFixed(3)} M  ${d.mb.toFixed(1)} MB de formas  ${d.ms.toFixed(0)} ms`); break; }
       const salen = [];
-      for (const c of claves) salen.push(await p.evaluate((a) => window.toma(...a), [c, cual]));
+      for (const [j, c] of claves.entries()) salen.push(await hojas[j].evaluate((a) => window.toma(...a), [c, cual]));
       const n = `${mundo}-${nombre}-${hora}${Number(o.tira) > 1 ? `-${String(i).padStart(3, '0')}` : ''}`;
-      if (o.iguales) { const d = await p.evaluate((a) => window.compara(...a), salen.map((x) => x.url)); distintos += d; console.log(`${n}: ${d} píxeles distintos`); continue; }
+      if (o.iguales) { const d = await p.evaluate((a) => window.compara(...a), salen.map((x) => x.url)); distintos += d; console.log(`${n}: ${d} píxeles distintos, con ${salen.map((x) => (x.triangles / 1e6).toFixed(3)).join(' y ')} M de triángulos`); continue; }
       await writeFile(join(carpeta, `${n}.png`), Buffer.from(salen[0].url.split(',')[1], 'base64'));
       if (!i) console.log(`${n.padEnd(40)} ${String(salen[0].calls).padStart(4)} llamadas  ${(salen[0].triangles / 1e6).toFixed(3)} M`);
     }

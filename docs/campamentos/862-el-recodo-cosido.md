@@ -7,6 +7,7 @@ El rincón del mundo remendado: la curva de la calle, entre la ciudad, la puerta
 | Antes | Ahora |
 |---|---|
 | ![El recodo antes](862/recodo-antes.webp) | ![El recodo de lana, mezclilla y bastidores](862/recodo-ahora.webp) |
+| ![La calle de noche, antes](862/calle-antes.webp) | ![La calle de noche, con sus faroles de costurera](862/calle-ahora.webp) |
 
 ## Qué hay
 - **Árboles de ovillo y pinos tejidos**, alfileteros en vez de matas, piedras de fieltro recosidas, zacate de hebras y flores con botón. Cada uno está donde estaba el que reemplaza. (`remiendo/ovillo.js`, `remiendo/rincon.js`)

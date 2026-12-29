@@ -352,5 +352,9 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [788 · Los cerros vistos desde el tren](campamentos/788-los-cerros-vistos-desde-el-tren.md) compara el perfil de las montañas de cada mapa en las postales.
 - [789 · La fiesta en la cocina](campamentos/789-la-fiesta-en-la-cocina.md) explica cómo se celebra una meta sin interrumpir el turno de Puppy.
 - [790 · La familia a la vista y las tres plazas](campamentos/790-la-familia-y-los-quioscos.md) reúne vistas de los tres mapas, el reparto, las piezas del pueblo y las alternativas de diseño.
+- [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
+- [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
+- [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.
+- [863 · Lo que se midió de los rincones](campamentos/863-lo-que-se-midio-de-los-rincones.md): `rincones.mjs`, el peso, los triángulos y lo que falta.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

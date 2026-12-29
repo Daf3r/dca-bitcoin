@@ -5,6 +5,7 @@ El rincón del reino: la puerta del castillo y el primer tramo de la subida, con
 | Antes | Ahora |
 |---|---|
 | ![La puerta antes](861/puerta-antes.webp) | ![La puerta con hiedra, robles y la casa de guardia](861/puerta-ahora.webp) |
+| ![La casa al ocaso, antes](861/casa-antes.webp) | ![La casa de guardia al ocaso](861/casa-ahora.webp) |
 
 ## Qué hay
 - **La casa de guardia**, hecha de nuevo: muro encalado con los huecos de verdad, entramado de roble, zócalo de piedra, puerta de tablones con sus bisagras, ventanas de rombos de plomo y techo de tejas redondas. De noche la luz sale por las ventanas y cae al patio. (`reino/guardia.js`)

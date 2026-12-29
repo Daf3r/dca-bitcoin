@@ -7,6 +7,7 @@ Primer rincón del pulido de los tres mapas: la laguna y el último tramo del r�
 | Antes | Ahora |
 |---|---|
 | ![La laguna antes](860/laguna-antes.webp) | ![La laguna, con fondo, tule y muelle con veta](860/laguna-ahora.webp) |
+| ![La laguna de noche, antes](860/noche-antes.webp) | ![De noche, con el farol del muelle en el agua](860/noche-ahora.webp) |
 
 ## Qué hay
 - **El agua tiene fondo.** En lo bajo se ven los cantos; hacia el centro se pone honda. La orilla está mojada y la espuma nace donde el agua topa, no en una raya pareja. (`laguna-viva.js`)
