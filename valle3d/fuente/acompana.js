@@ -79,6 +79,8 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
     }
     return n + abs(a - alzas[0]) * 1.5 + estorba(g, a, q, abre);
   }
+  /** Lo peor de por donde pasaría al darle la vuelta: que no le roce la espalda a nadie. */
+  const alPasar = (/** @type {any} */ a, /** @type {any} */ q) => (abs(a.g - quiere) < 0.4 ? 0 : max(...[0.35, 0.68].map((u) => mal(mezcla(quiere, a.g, u), mezcla(quiereA, a.a, u), q))));
   const Y = (/** @type {T.Vector3} */ p) => max(p.y, altura(p.x, p.z) + 1.1);
   return {
     /** El mejor lado para empezar, de toda la vuelta. Devuelve lo malo que es. */
@@ -129,7 +131,7 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
       // Un lado en cada cuadro: al acabar la vuelta, se queda con el mejor si de verdad gana.
       if (q && dt) {
         const N = LADOS.length * alzas.length, i = prueba++ % N, d = LADOS[i % LADOS.length], z = alzas[(i / LADOS.length) | 0];
-        if (!i) { if (mejor && suyoMal > 1.1 && mejor.mal < suyoMal - 0.8 && t - cambio > 3.5) { quiere = mejor.g; quiereA = mejor.a; cambio = t; } mejor = null; suyoMal = mal(quiere, quiereA, q); }
+        if (!i) { if (mejor && suyoMal > 1.1 && mejor.mal < suyoMal - 0.8 && t - cambio > 3.5 && alPasar(mejor, q) < max(mejor.mal, suyoMal) + 0.7) { quiere = mejor.g; quiereA = mejor.a; cambio = t; } mejor = null; suyoMal = mal(quiere, quiereA, q); }
         const w = mal(quiere + d, z, q) + abs(d) * 0.5;
         if (!mejor || w < mejor.mal) mejor = { g: quiere + d, a: z, mal: w };
         if (z === quiereA && abs(d) === LADOS[1]) aLado[d > 0 ? 1 : 0] = w;

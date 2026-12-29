@@ -13,6 +13,7 @@ export const DESCANSA = 12;
  * @property {string} titulo
  * @property {string} que lo que se ve, en una frase
  * @property {boolean} hecho si ya está montado
+ * @property {boolean} [toma] si es de las que se cuentan solo con la cámara (valle3d/fuente/tomas-guion.js)
  * @property {(h: number, d: Dia) => boolean} [cuando] a qué horas cabe; sin ella, siempre
  * @property {number} [peso] los que ganan ese rato: la lluvia, la fiesta
  * @property {import('./tele-recuerdos.js').Recuerdo} [recuerdo]

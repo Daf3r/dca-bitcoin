@@ -165,16 +165,22 @@ function pasa(n) {
   viva = null;
   v.corta(() => { lugar = 'portada'; t.hace(() => acaba(t)); });
 }
-/** (811) «Un rato con…»: la cámara acompaña a alguien. Es un paseo más, así que el saldo se queda y una compra lo corta igual. @param {string} de */
-function rato(de) {
-  const t = tanda(), v = valle, n = Math.floor(Date.parse(cielo.dia()) / 864e5);
+/** (811) «Un rato con…»: la cámara acompaña a alguien. @param {string} de */
+const rato = (de) => pasea(() => {
+  // Si el cartero aún no trae la carta de esta hora, sale ahora y la cámara va con él.
+  const carta = de === 'vecino' && tele.carta?.();
+  if (carta) valle.tele.reparte(carta);
+  return valle.tele.rato(de, Math.floor(Date.parse(cielo.dia()) / 864e5));
+});
+/** (813) Una de las tomas: la canción de la plaza, la fogata, casa por casa… Cuáles, en valle3d/fuente/tomas-guion.js. @param {string} cual */
+const toma = (cual) => pasea(() => valle.tele.toma(cual));
+/** Un paseo de los que tocan en la parrilla: el saldo se queda, y una compra lo corta igual. @param {() => Promise<any>} busca */
+function pasea(busca) {
+  const t = tanda();
   previa = volando;
   t.hace(async () => {
     await aCasa(t);
-    // Si el cartero aún no trae la carta de esta hora, sale ahora y la cámara va con él.
-    const carta = de === 'vecino' && tele.carta?.();
-    if (carta) v.tele.reparte(carta);
-    const acto = await v.tele.rato(de, n), ida = cielo.hora() >= 19 ? 5 : 4.2;
+    const acto = await busca(), ida = cielo.hora() >= 19 ? 5 : 4.2;
     // Se llega cuando el gesto empieza, no a la mitad: si se sabe cuándo, se espera en la portada.
     await t.dura(Math.max(0, (acto?.en() ?? 0) - ida));
     volando = previa = null;
@@ -197,7 +203,7 @@ function turno(marco) {
   if (TURNO - marco.faltaMs / 1000 > TARDE_YA) return true;
   const va = turnoDeHora(parrilla(), cielo.hora())?.programa;
   if (!va) return true;
-  return va.id.startsWith('rato:') ? rato(va.id.slice(5)) : envivo(va.recuerdo ?? va.id);
+  return va.id.startsWith('rato:') ? rato(va.id.slice(5)) : va.toma ? toma(va.id) : envivo(va.recuerdo ?? va.id);
 }
 /** Lo que se estaba viendo deja el sitio, sin cortes. Devuelve si había algo. */
 function cedeA(/** @type {() => void} */ ya, deUna = false) {
@@ -280,7 +286,7 @@ export function enTele(suyo, campos) {
   suyo.tele.pon(true);
   suyo.raton(0, 0);
   tele.letrero = suyo.tele.letrero;
-  Object.assign(tele, { compra, meta, reparte, turno, envivo, rato, historia, pasa, claro: () => suyo.tele.claro });
+  Object.assign(tele, { compra, meta, reparte, turno, envivo, rato, toma, historia, pasa, claro: () => suyo.tele.claro });
   tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);
