@@ -1,7 +1,8 @@
 // Las pruebas sueltas de las expediciones y los campamentos, repartidas. **Aquí, y no en el flujo de GitHub, se apunta cada prueba nueva.**
 //
-// Uso: node tests/expediciones.mjs 2/10         la segunda de diez partes, una prueba tras otra
-//      node tests/expediciones.mjs 2/10 --ci    las pesadas solas y luego hasta tres ligeras a la vez
+// Uso: node tests/expediciones.mjs 2/11         la segunda de once partes, una prueba tras otra
+//      node tests/expediciones.mjs 2/11 --ci    las pesadas solas y luego hasta tres ligeras a la vez
+//      node tests/expediciones.mjs 2/11 --lista  solo los nombres y parámetros de esa parte, uno por línea
 //      node tests/expediciones.mjs reparto/5    qué lleva cada parte y cuánto tarda, sin correr nada
 //      node tests/expediciones.mjs calculos     cálculos en paralelo, salvo los dos calendarios 3D que van en las partes
 //      node tests/expediciones.mjs valle_3d catorce_osos    solo esas
@@ -90,10 +91,14 @@ if (parte) {
   const mia = partes[Number(parte[1]) - 1];
   if (!mia) throw new Error(`No hay parte ${pide[0]}`);
   van = mia.van;
+  if (pide[1] === '--lista') {
+    console.log(van.join('\n'));
+    process.exit(0);
+  }
   if (pide[1] === '--ci') aLaVez = 3;
   console.log(`Parte ${pide[0]}: ${van.length} de ${Object.keys(REPARTIDAS).length} pruebas, unos ${Math.round((aLaVez === 1 ? mia.s : mia.carga) / 60)} min.`);
 } else if (pide[0] === 'calculos') [van, aLaVez] = [CALCULOS, os.availableParallelism()];
-else if (!pide.length) throw new Error('Di qué correr: 2/10, reparto/10, calculos o el nombre de una prueba');
+else if (!pide.length) throw new Error('Di qué correr: 2/11, reparto/11, calculos o el nombre de una prueba');
 
 fs.mkdirSync(REGISTROS, { recursive: true });
 const malas = [], empieza = Date.now();
