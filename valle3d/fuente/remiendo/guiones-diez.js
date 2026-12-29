@@ -217,7 +217,9 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
     // De 12:30 a 14:00: lo de siempre, y el que trepa dormido de cabeza. Su hilo se mece con la hamaca.
     siesta: () => {
       const g = GUION.siesta(), L = RAMA.siesta;
-      return { ...g, estan: { ...g.estan, trepa: [L.x, L.z, L.ry, (_u, s, t) => { bajado = 1; cuelga(s, L, 1, 0.05 * sin(t * 1.15 - 0.5)); return { ...DEL_HILO, duerme: 1, baja: 0.3 + 0.1 * sin(t * 1.1) }; }, { ...SUYO, y: L.y, aire: porSuHilo(L) }] } };
+      // Al acabar la clase la maestra pasa bajo la rama donde baja el que trepa.
+      const rodean = (de) => [...(g.rodean?.(de) ?? []), ...(de === 'maestro' ? [[L.x, L.z, 1.5]] : [])];
+      return { ...g, rodean, estan: { ...g.estan, trepa: [L.x, L.z, L.ry, (_u, s, t) => { bajado = 1; cuelga(s, L, 1, 0.05 * sin(t * 1.15 - 0.5)); return { ...DEL_HILO, duerme: 1, baja: 0.3 + 0.1 * sin(t * 1.1) }; }, { ...SUYO, y: L.y, aire: porSuHilo(L) }] } };
     },
     // De 14:00 a 16:00, de lunes a viernes: cada minuto el cartero le alcanza una carta para las torres. Él sube, se pierde entre las hojas y vuelve con las manos vacías.
     torres: () => {

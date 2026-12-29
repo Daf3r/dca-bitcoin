@@ -24,3 +24,10 @@ cruce('remiendo', '--talla 2037-05-03 cruz palmas');
 cruce('', '--desde 1916.7 --diciembre cumple aniversario');
 cruce('', '--desde 10808.7 posada fogata');
 cruce('', '--desde 4075.7 --diciembre posada fogata');
+// (791) Cerca de la laguna, bajo la rama del que trepa y junto al
+// circuito de Puppy. Se conserva la fase del reloj de la vuelta completa.
+cruce('reino', '--desde 4121.2 canicula vuelo');
+cruce('reino', '--desde 11746 nada villancico');
+cruce('remiendo', '--desde 3691.8 cruz palmas');
+cruce('remiendo', '--desde 9243.8 maestro siesta');
+cruce('remiendo', '--desde 4734.5 --diciembre tamales cena');

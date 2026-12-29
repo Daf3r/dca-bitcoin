@@ -43,6 +43,8 @@ const alPaso = (s, P, [x, z], [x2, z2]) => {
  * `porGuion` deshace empates según el reparto de los dos momentos. Con `-dic`, lo de diciembre. */
 export const TURNOS = {
   'aguacero>charcos': { salen: { osezno: 6 } },
+  'canicula>vuelo': { salen: { osezno: 1 } },
+  '>villancico': { salen: { osezna: 1 } },
   '>villancico-dic': { salen: { vidriera: 2 }, ancho: { heraldo: 0.4 } },
   'abuelos>guardia': { salen: { vidriera: 3 } },
   'aguacero>malabares': { salen: { osezna: 0.5, reina: 2.5, ronda: 3.5 } },

@@ -251,7 +251,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   /** (669) Metros de más que deja a cada lado quien lleva capa, martillo o escudo (guiones-diez.js: `anchos`). */
   const ANCHO = {}, ancho = (s) => ANCHO[s.quien] ?? 0;
   /** (722) El paso fino que trae un archivo aparte (reino/pasos-reino.js): quién espera antes de echar a andar, cuánto aire va entre dos y cómo se libra un mueble. Sin él, los demás mapas caminan como siempre (tests/caminan_igual.mjs). */
-  let fino = null;
+  let fino = null, turnosDelMapa = null;
   const losDos = (a, b) => (fino ? ancho(a) + ancho(b) : Math.max(ancho(a), ancho(b))), basta = (s) => (fino && ancho(s) ? 0.05 : 0.3);
   /** (666) Los momentos en que los faroles no los prende solo el farolero (luces.js). */
   const conFaroles = new Set(), APAGADOS = [0, 0, 0, 0, 0, 0];
@@ -354,7 +354,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     // Al terminar el trueno el osezno sale por la rampa del quiosco.
     // La maestra le conserva su turno y cruza en línea recta al encender los faroles.
     const faroles = vieja.k === 'trueno' && k === 'faroles', fraccion = 0.618, intervalo = 2.4;
-    const turnos = fino?.turnos(vieja.k, k, enNavidad) ?? (regata ? { salen: { cartero: 1 } } : faroles ? { salen: { maestra: fraccion * intervalo } } : {}), suyo = nueva.guion.estan;
+    const turnos = turnosDelMapa?.(vieja.k, k, enNavidad) ?? (regata ? { salen: { cartero: 1 } } : faroles ? { salen: { maestra: fraccion * intervalo } } : {}), suyo = nueva.guion.estan;
     for (const [q, w] of Object.entries(turnos.ancho ?? {})) if (suyo[q]) { suyo[q] = [...suyo[q]]; suyo[q][4] = { ...suyo[q][4], ancho: w }; }
     // (778) Primero se reúnen. Mientras se trazan las llegadas, el destino es
     // la postura de partida y no un punto a mitad del salto o la carrera.
@@ -370,7 +370,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || (!suman && SUELTAS.test(nombreDe(o)))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean);
     // (666) Donde se posa o despega quien vuela no pasa nadie.
     for (const s of gente.todos) for (const e of [vieja, nueva]) if (e.guion.estan[s.quien]?.[4]?.aire?.pisa) { const [x, z] = (enNavidad && e.guion.aparta?.[s.quien]) || e.guion.estan[s.quien]; pisan.push([x, z, 1.5]); }
-    pisan.push(...(nueva.guion.rodean?.() ?? []), ...(hoy().amigos ?? [])); // (766) y donde están Puppy y el más chico
+    pisan.push(...(nueva.guion.rodean?.(vieja.k) ?? []), ...(hoy().amigos ?? [])); // (766) y donde están Puppy y el más chico
     const ocupan = enNavidad ? [...pisan, [NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : pisan, M = mapa(ocupan), van = [], quedan = [], rondan = [], vuelan = [], relevan = new Set(gente.todos.map((s) => s.obj.visible && s.papel?.relevo && !nueva.guion.estan[s.quien] ? s.papel.relevo.quien : null).filter(Boolean));
     for (const s of gente.todos) {
       if (ARRIBA.has(s.quien)) continue;
@@ -802,7 +802,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
     },
     /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. `deUna`: con el movimiento reducido no hay cuadros en los que llegar, y aparecen en su sitio. */
-    suma({ guiones, invitan, prenden = [], anchos = {}, juegan: ratos, fino: f }, deUna) { if (f) fino = f; if (ratos?.has(puesto) && !ahora) coloca(puesto); for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, ronda: gente.ronda, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && (mas[puesto] || ratos?.has(puesto))) { if (deUna) coloca(puesto); else suman = puesto; } },
+    suma({ guiones, invitan, prenden = [], anchos = {}, juegan: ratos, fino: f, turnos = f?.turnos }, deUna) { if (f) fino = f; if (turnos) turnosDelMapa = turnos; if (ratos?.has(puesto) && !ahora) coloca(puesto); for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, ronda: gente.ronda, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && (mas[puesto] || ratos?.has(puesto))) { if (deUna) coloca(puesto); else suman = puesto; } },
     /** (666) Si en lo que toca los faroles los prende alguien de la plaza: cuánto alumbra cada uno, en el orden de la ronda (luces.js). */
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */

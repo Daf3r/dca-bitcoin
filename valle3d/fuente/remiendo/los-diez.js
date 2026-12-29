@@ -3,3 +3,8 @@ export { COSAS } from './cosas-diez.js';
 export { visten } from './gente-diez.js';
 export { CEDE, oficioDe, oficios, TRABAJO } from './oficios-diez.js';
 export { anchos, guiones, invitan, prenden } from './guiones-diez.js';
+
+// El cartero pasa antes que el osezno y el músico deja que la panadera doble la esquina.
+export function turnos(de, k) {
+  if (de === 'cruz' && k === 'palmas') return { salen: { osezno: 1, musico: 0.35 } };
+}
