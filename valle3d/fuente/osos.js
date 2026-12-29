@@ -1172,7 +1172,7 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
   return { obj, anima, viste, guarda, suelta, da, cambia, abre, quien, alto, suelto: b[SUELTO], huesos: b };
 }
 /** Los que llegan después, en su propio archivo (aparte.js), se cosen con lo mismo. */
-export const llegan = (visten) => visten({ ...COSE, PELO, NARIZ, PATA_I, PATA_D, mofle, caraZ, hocicoZ, ovalo, linea, montanita, trazo, v3, VESTIR, SENTADOS, PRENDAS, SUELTOS });
+export const llegan = (visten) => visten({ ...COSE, PELO, NARIZ, PATA_I, PATA_D, mofle, caraZ, hocicoZ, ovalo, linea, montanita, trazo, v3, pano, ala, rayada, VESTIR, SENTADOS, PRENDAS, SUELTOS });
 export const QUIENES = Object.keys(VESTIR);
 /** Un oso quieto, de una pieza, para verse de lejos: la piel y su contorno, en sus medidas de siempre. */
 export function estatua(quien, ...prendas) {

@@ -114,6 +114,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     };
   });
   const [zurdo, diestro] = brazos;
+  /** (831) Si esa patita lleva algo suyo que no se mece al andar. */
+  const llena = (a) => Boolean(art.brazos[a.l < 0 ? 0 : 1].llena);
   // (772) Al andar, la patita libre del pescador cuelga con los dedos hacia el suelo, por fuera del peto.
   const libre = quien === 'pescador' ? palma([-0.12, -1, 0.22], [1, -0.12, 0.06]).multiply(art.brazos[0].giro.clone().invert()) : null;
   if (art.demas) for (const a of brazos) if (art.brazos[a.l < 0 ? 0 : 1].elastico) { a.giro0 = art.brazos[a.l < 0 ? 0 : 1].giro; a.tiras = brazoLargo(a, b, dy); }
@@ -319,7 +321,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       }
       return [0.12 * afina + 0.05 * abs(sin(v / 2)) * q, 0.42 * afina, -0.16 * afina + 0.05 * sin(v / 2) * q];
     },
-    ...oficiosMundo({ cada, mueve, inclina, zurdo, diestro, su, casa: base[8] }), // (652)
+    ...oficiosMundo({ cada, mueve, inclina, zurdo, diestro, su, casa: base[8], quien, b, base, art, brazos, suave, palma, lleva }), // (652)
   }[quien] ?? (() => [0, 0, 0]);
   const ORO = new T.Quaternion();
   const pesa = peso(b, base, art.pisada);
@@ -409,7 +411,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       a.pone.copy(UNO);
       a.polo.copy(a.c);
       a.meta.copy(a.f);
-      if (anda > 0.001 && quien !== 'musico') {
+      if (anda > 0.001 && quien !== 'musico' && !llena(a)) {
         const g = x * -a.l * -a.l, y = a.f.y - a.h.y, z = a.f.z - a.h.z, C = cos(g), S = sin(g), dobla = max(0, -g) * 5 * suelto;
         a.meta.y = a.h.y + (y * C - z * S) + dobla;
         a.meta.z = a.h.z + (y * S + z * C) + dobla * 0.5;
@@ -444,6 +446,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     const alza = tope(saluda), n = t * 8.4; // quien lo pide ya lo trae suave: suavizarlo dos veces era un tirón
     for (const a of brazos) {
       if (a.l !== cual && cual !== 0) continue;
+      if (llena(a)) { mueve(a, 0, (5 + 1.4 * sin(n)) * alza, 2.4 * alza); continue; } // (831) con la mano ocupada, saluda alzando lo que lleva
       // Hola: el antebrazo se mece y la patita llega un poco después. El guía, entre los otros dos, lo hace delante del pecho: con el brazo abierto les metía la mano en la cabeza. (546) Solo, en una foto, sí los sube: `enAlto`. (656)
       if (quien === 'guia' && !enAlto) lleva(a, alza, a.l * (13.5 + 2.2 * brio * sin(n + (cual ? 0 : a.l))), 37, 33, a.hola, { arco: 3, vaiven: -0.3 * brio * sin(n - 0.65 + (cual ? 0 : a.l)), polo: [a.l * 38, 22, 4] });
       else if (cual) lleva(a, alza, a.l * (37.5 + 6 * aparta + 3.2 * brio * sin(n)), 66 - 5 * aparta, 15 + 3 * aparta, a.hola, { arco: 12, vaiven: -0.34 * brio * sin(n - 0.65), polo: [a.l * 40, 41, 2] });

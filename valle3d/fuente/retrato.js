@@ -2,6 +2,7 @@
 // manos y movimientos. No entra en la app: `node retratos.mjs`.
 import * as T from 'three';
 import { animal } from './animales.js';
+import { hay } from './aparte.js';
 import { arma } from './enseres.js';
 import { BODEGA } from './bodega.js';
 import { CASA } from './casa.js';
@@ -62,6 +63,8 @@ const borde = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ c
 borde.renderOrder = -9;
 // (735) El cachorrito y su vajilla, los de este mapa: en la app llegan en su propio archivo.
 llegan(visten);
+// (831) Y quienes solo viven en este mapa, si los hay.
+for (const n of ['los-diez', 'los-guardianes']) if (hay(n)) llegan(hay(n).visten);
 const DEL_CHEF = { tazon: (r) => hecho((m) => { tazon(m, r); }), sopa: (r) => hecho(sopa, r), cuchara: (l) => hecho(cuchara, l) };
 const hechos = new Map(), RECUERDO = { recuerdo };
 /** (691) Un recuerdo de la mochila de «Tú», aparte y en su sitio: `prendas: [["recuerdo", "descanso_faro_lago"]]`. Con `solo`, el oso no se ve, pero tapa. */
