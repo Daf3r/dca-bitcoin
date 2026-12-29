@@ -1,4 +1,5 @@
 // (830) La ficha de la montaña tortuga. Qué es cada cosa, en ../mundo.js.
+import { BAJOS } from './bajos.js';
 import { MAREA } from './linea-de-marea.js';
 
 export const ARBOLES_LIBRERIA = null, SEPARA_RAICES = [];
@@ -30,11 +31,13 @@ export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8));
 /** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */
 export const MAR = {
   plano: [3000, 2900, 178], // de ahí al horizonte sigue el mar abierto (lejania.js)
-  cabeza: '', borde: '',
-  fondo: `float pl = smoothstep(120., 128., P.z)*step(P.z, 189.), cerca = smoothstep(232., 242., cameraPosition.z);
-          if (cerca > 0.) { vec3 su = ref; for (int i = 1; i < 5; i++) { float k = float(i)*.021; su += texture2D(tDiffuse, clamp(uv + vec2(k, k*.35), .002, .998)).rgb + texture2D(tDiffuse, clamp(uv - vec2(k, k*.35), .002, .998)).rgb; } c = mix(fondo, mix(ref, su/9., cerca), clamp(fr, 0., .62)*(1. - .5*cerca)); }
+  propios: BAJOS.propios, cabeza: BAJOS.cabeza, borde: '',
+  fondo: `${BAJOS.fondo}
+          float pl = smoothstep(120., 128., P.z)*step(P.z, 189.), cerca = smoothstep(232., 242., cameraPosition.z);
+          if (cerca > 0.) { vec3 su = ref; for (int i = 1; i < 5; i++) { float k = float(i)*.021; su += texture2D(tDiffuse, clamp(uv + vec2(k, k*.35), .002, .998)).rgb + texture2D(tDiffuse, clamp(uv - vec2(k, k*.35), .002, .998)).rgb; } c = mix(agua, mix(ref, su/9., cerca), clamp(fr, 0., .62)*(1. - .5*cerca)); }
           if (pl > 0.) c = mix(c, mix(vec3(.36, 1.42, 1.26), vec3(.98, .80, 1.06), 3.4*uNoche*(1. - uNoche))*dot(uAguaBaja, vec3(.33))*1.15, pl*smoothstep(1.5, .1, hondo)*.8);`,
-  espuma: `if (pl > 0.) c = mix(c, uBrillo*.55 + c*.5, pl*(smoothstep(.085, .03, e)*.6 + smoothstep(.035, .0, abs(e - .2 - .05*sin(t*.5 + P.x*.4)))*.5)*step(0., hondo));
+  espuma: `${BAJOS.espuma}
+          if (pl > 0.) c = mix(c, uBrillo*.55 + c*.5, pl*(smoothstep(.085, .03, e)*.6 + smoothstep(.035, .0, abs(e - .2 - .05*sin(t*.5 + P.x*.4)))*.5)*step(0., hondo));
           if (uPlata > .01) { float vivo = ruido(P.xz*.9 + vec2(t*.12, -t*.09)); c += vec3(.03, .62, .58)*uPlata*(smoothstep(1.5, .05, e)*step(-.05, hondo)*(.30 + .5*vivo) + .30*smoothstep(.66, .86, vivo)*smoothstep(2.6, .4, hondo)); }`,
 };
 /** El arrecife pesa: del espejo del agua se quita lo que apenas se nota en él. */
@@ -72,6 +75,8 @@ export const SUELO = {
       roca = max(al*smoothstep(.0, .8, P.y - (P.z < -12. ? .4 : 8.4)), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2)); nieve = 0.;
       piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
       piedra = mix(piedra, mix(vec3(.045,.12,.16), vec3(.09,.20,.25), bn), cu); piedra = mix(piedra, mix(vec3(.040,.150,.175), vec3(.080,.245,.250), bn), al*smoothstep(14.6, 15.6, P.y));
+      // El banco de arena donde descansa la cabeza: la misma arena, apenas más tostada donde guarda humedad. Ni manchas ni hierba.
+      { float ban = 1. - al; vec3 lim = mix(vec3(.90,.745,.485), vec3(.80,.635,.40), smoothstep(.35, .75, cn*.7 + an*.3)*.8); piedra = mix(piedra, lim, ban); }
       // Debajo del borde no hay carey sino su panza, en sombra.
       piedra = mix(piedra, mix(vec3(.52,.42,.30), vec3(.66,.54,.38), bn), cu*smoothstep(14.4, 13.4, P.y));
       { vec3 co = mix(vec3(.70,.24,.27), vec3(.86,.42,.30), smoothstep(.35, .65, cn + (bn - .5)*.2)); co = mix(co, vec3(.52,.28,.60), smoothstep(.45, .74, fbm(P.xz*.13 + 21. + vec2(P.y*.085, -P.y*.05))*.8 + ruido(vec2(P.x*.42 + P.y*.2, P.z*.42 - P.y*.31) + 5.)*.28 - .02)); co = mix(co, vec3(.95,.70,.52), smoothstep(.56, .78, bn*.55 + an*.45)*.2); float ba = (P.y - 31.6)/3.9 + (ruido(P.xz*.10 + 60.) - .5)*.30 + (bn - .5)*.07, es = fract(ba), pi = floor(ba); co *= mix(.72, 1.06, smoothstep(.0, .5, es));
@@ -106,7 +111,7 @@ export const SUELO = {
         vec2 gq = P.xz*17., gi = floor(gq); float g = da2(gi), gv = smoothstep(.09, .03, paso1)*esArena*smoothstep(.46, .26, length(fract(gq) - .5 + (vec2(g, da2(gi + 7.)) - .5)*.34)); c *= 1. + gv*(g - .5)*.13*(1. - humedo*.6); c = mix(c, mix(vec3(.98,.90,.76), vec3(.52,.36,.25), step(.985, g)), gv*step(.965, g)*.55); }
       c = mix(c, c*vec3(.70,.66,.64), humedo*.62);
       // (869) El material de cada punto: arena mojada o seca, tierra pisada, el arrecife con sus copitas y el carey. El arrecife y el carey se miran de lejos: llevan además el mismo dibujo, en grande.
-      { vec3 gG, gH; float capa = humedo + mojo*esArena*.6 > .5 ? CAPA_MOJADA : esArena > .4 ? CAPA_SECA : cu < .5 && ar < .5 && pis > .5 ? CAPA_TIERRA : CAPA_ESTRELLA, monte = max(ar, cu)*(1. - esArena);
+      { vec3 gG, gH; float capa = humedo + mojo*esArena*.6 > .5 ? CAPA_MOJADA : esArena > .4 ? CAPA_SECA : max(cu, ar) < .5 ? (pis > .5 ? CAPA_TIERRA : CAPA_SECA) : CAPA_ESTRELLA, monte = max(ar, cu)*(1. - esArena);
         vec2 tG = grano(P, nm, capa, 0., gG), mG = manchas(P); c *= 1. + uTrama.x*(tG.x*mix(1., 1.3, esArena) + mG.x*mix(.34, .12, esArena)); c *= 1. + uTrama.x*mG.y*vec3(.12, .02, -.14)*(1. - .6*esArena);
         if (monte > .01) { vec2 tH = grano(P*.23 + 5., nm, ar > .5 ? CAPA_ESTRELLA : CAPA_ESCAMA, 0., gH); c *= 1. + uTrama.x*tH.x*.9*monte; gG = gG*(1. - .4*monte) + gH*1.2*monte; }
         nm = normalize(nm - gG*uTrama.y*2.2); }`;

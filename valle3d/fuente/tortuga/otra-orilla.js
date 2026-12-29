@@ -7,7 +7,7 @@ import { nubes } from './cielo.js';
 import { OJO } from './encuadre.js';
 import { bancos } from './lejania.js';
 import { cocotero } from './marea.js';
-import { mate } from './materiales.js';
+import { mate, RUIDO } from './materiales.js';
 import { manta } from './piezas-mar.js';
 import { enLaVia, siguiente } from './siguiente.js';
 import { AGUA, altura, LIMITE, rellanos } from './terreno.js';
@@ -20,6 +20,13 @@ const alli = (f, R) => [C.x - sin(f) * R, C.z + cos(f) * R];
 /** El asiento de siempre queda justo detrás del asta de la bandera: aquí, dos pasos más adelante, con la bandera ya a la espalda. */
 export function asiento(as) { const v = elDeSiempre(as), d = new T.Vector3(-3.1, 0.9, 3.2); v.p.add(d); v.o.add(d); v.o.y -= 7; v.fov += 5; return v; }
 const TINTE = 'diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche));';
+/** La arena de allá, a la misma luz que la del pueblo (mundo.js: `SUELO.brillo`): si no, al atardecer salía rosada y se veía la costura. Y con sus lomos y su sombra de viento, no lisa. */
+const DE_ARENA = {
+  cabeza: `${RUIDO}\nfloat esDeArena(vec3 c){ return smoothstep(.42, .66, c.r); }`,
+  color: `float seca = esDeArena(vColor.rgb), lo = fract(vMundo.z*.075 + ruido(vMundo.xz*vec2(.035, .05) + 11.)*2.6 + vMundo.x*.03); { vec3 antes = diffuseColor.rgb; ${TINTE} diffuseColor.rgb = mix(diffuseColor.rgb, antes, seca); }
+    diffuseColor.rgb *= 1. + seca*(.07*smoothstep(0., .7, lo) - .16*smoothstep(.76, .92, lo)*smoothstep(1., .93, lo) + .10*(ruido(vMundo.xz*.09) - .5)); diffuseColor.rgb *= 1. + (1. - seca)*.30*(ruido(vMundo.xz*.16 + 5.) - .5 + .6*(ruido(vMundo.xz*.55) - .5));`,
+  brillo: 'outgoingLight = mix(outgoingLight, reflectedLight.directDiffuse*vec3(1.16, 1.86, 1.62) + reflectedLight.indirectDiffuse*vec3(.62, .66, .96), 3.6*uNoche*(1. - uNoche)*esDeArena(vColor.rgb));',
+};
 const ARENA = ['#f3dfb0', '#e2c88e', '#9fae62', '#6f9a4e'].map(tinta);
 /** Una malla de arena que arriba se cubre de monte bajo: `en(u, v)` da [x, y, z]. */
 function duna(n, m, en) {
@@ -46,7 +53,7 @@ function poniente(x, z) {
 }
 
 function arma() {
-  const G = new T.Group(), az = semilla(53), m = new Modelo(), liso = mate({}, { color: TINTE });
+  const G = new T.Group(), az = semilla(53), m = new Modelo(), liso = mate({}, DE_ARENA);
   G.add(new T.Mesh(duna(120, 22, (u, v) => { const f = mezcla(DE - 0.02, A + 0.02, 1 - u), R = CERCA - 14 + v * (FONDO + 14), [x, z] = alli(f, R); return [x, isla(f, R), z]; }), liso));
   G.add(new T.Mesh(duna(58, 40, (u, v) => { const x = LIMITE.x0 - 250 * (1 - (1 - u)) ** 1.25, z = mezcla(-6, 184, v); return [x, poniente(x, z), z]; }), liso));
   // La orilla de la isla: el agua clara y la espuma.

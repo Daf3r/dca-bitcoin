@@ -359,6 +359,8 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [831 · Los diez vecinos de la montaña tortuga](campamentos/831-los-diez-de-la-tortuga.md): **quiénes son, sus veinte ratos**, qué no romper y qué se midió.
 - [832 · La poza, las tortuguitas y la cocina de Puppy](campamentos/832-la-poza-y-las-tortuguitas.md): lo que hacen **los cinco** solo en la tortuga, y por dónde van.
 - [833 · El surf en la arena](campamentos/833-el-surf-en-la-arena.md): su juego propio, y **cómo medir cualquier rato de los hermanos** (`rato=`).
+- [834 · La playa de atrás, el arenal y el mar de la tortuga](campamentos/834-la-playa-y-el-mar-de-la-tortuga.md): el mar que rompe y su vida, los tres rincones entre el sendero y la escuela, y **de dónde sale el color del agua** (`bajos.js`, `MAR.propios`).
+- [835 · La arena y las texturas de la tortuga](campamentos/835-la-arena-y-las-texturas-de-la-tortuga.md): qué capas son suyas, qué se corrigió, y **la prueba que abre los paquetes después de compilar**.
 - [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
 - [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.

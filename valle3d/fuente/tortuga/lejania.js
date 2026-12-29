@@ -38,7 +38,7 @@ function marAbierto() {
         vec3 c = mix(mix(uAgua, uNiebla, .42), uNieblaSol, .22*pow(max(az, 0.), 12.));
         c += uBrillo*smoothstep(.72, .90, ruido(vec2(vMundo.x*.018 + t*.06, vMundo.z*.05)))*.07;
         c += uBrillo*(smoothstep(.9965, 1., az)*.55 + smoothstep(.975, 1., az)*.08)*(.35 + .65*uNoche)*smoothstep(.45, .74, ch);
-        c = mix(c, uNiebla, mix(.46, .22, smoothstep(1400., 2600., d)));
+        float cerca = 1. - smoothstep(1300., 3300., d); c = mix(c, uNiebla, mix(.24, .66, cerca)); c = mix(c, uNieblaSol, 1.35*uNoche*(1. - uNoche)*cerca); // al caer la tarde también refleja el cielo, como el espejo: sin raya entre los dos
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

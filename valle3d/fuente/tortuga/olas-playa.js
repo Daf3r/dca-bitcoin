@@ -31,7 +31,7 @@ export function olas() {
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, ...UA, ...suyos },
     vertexShader: `attribute vec2 que; uniform float uTiempo; varying vec2 vQ; varying vec3 vMundo; ${TURNO}
       void main(){ vQ = que; vec3 p = position; float u = turno(p.x), d = cresta(u, que.x);
-        p.y += .62*que.y*smoothstep(0., .45, u)*smoothstep(1., .9, u)*(d > 0. ? exp(-d*d*2.2) : exp(-d*d*.5))*smoothstep(1., -.6, que.x);
+        p.y += .62*que.y*smoothstep(0., .45, u)*smoothstep(-11., -7., que.x)*smoothstep(1., .9, u)*(d > 0. ? exp(-d*d*2.2) : exp(-d*d*.5))*smoothstep(1., -.6, que.x);
         vMundo = p; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); }`,
     fragmentShader: /* glsl */ `varying vec2 vQ; varying vec3 vMundo; uniform vec3 uAgua, uAguaBaja, uEspuma, uBrillo; uniform sampler2D uEspejo; uniform mat4 uCuentas; uniform float uDesde; ${NIEBLA}
       ${RUIDO}
@@ -47,7 +47,7 @@ export function olas() {
         float dentro = llega - s, agua = smoothstep(-.03, .05, dentro), hondo = max(-s*.2, 0.) + clamp(dentro, 0., 2.)*.05;
         vec3 v = vMundo - cameraPosition; float lejos = length(v); v /= lejos; float mira = 1. - max(-v.y, 0.), fr = .05 + .72*pow(mira, 3.6);
         // La que viene: el lomo, y la cresta que se va llenando de espuma.
-        float d = cresta(u, s), nace = smoothstep(.02, .5, u), lomo = nace*smoothstep(1., .9, u)*(d > 0. ? exp(-d*d*2.2) : exp(-d*d*.5)), rota = smoothstep(.3, .85, u + (r - .5)*.3);
+        float d = cresta(u, s), nace = smoothstep(.02, .5, u)*smoothstep(-11., -7., s), lomo = nace*smoothstep(1., .9, u)*(d > 0. ? exp(-d*d*2.2) : exp(-d*d*.5)), rota = smoothstep(.3, .85, u + (r - .5)*.3);
         // Bajito se ve la arena del fondo, con la red de luz que hace el sol; hondo, el color del mar.
         vec2 riza = (vec2(ruido(P*vec2(.9, 1.6) + t*.28), ruido(P*vec2(1.1, 1.9) + 7. - t*.24)) - .5)*(1. + lomo);
         float luz = smoothstep(.20, .0, red(P*.62 + riza*.55 + vec2(t*.05, -t*.04)))*(1. - .75*uNoche);
@@ -63,7 +63,7 @@ export function olas() {
         vec2 tr = tuerce*.012 + (fino - .5)*.004; vec3 charco = .4*cielo(tr) + .3*cielo(tr + vec2(.004, .014)) + .3*cielo(tr - vec2(.005, .012));
         float kr = brilla*(.16 + .70*pow(mira, 2.6)), kd = humeda*.36, am = 1. - (1. - kd)*(1. - kr); vec3 cm = (vec3(.20, .13, .09)*fondoClaro()*kd*(1. - kr) + charco*kr)/max(am, .001);
         // Lo que el mar destapa al irse, más abajo de su orilla de siempre, también es arena mojada: ahí tapa el agua del lago.
-        float destapa = smoothstep(1.5, .65, s + (r - .5)*.4); cm = mix(cm, mix(fondoClaro()*vec3(.60, .54, .47)*(.92 + .12*fino), charco, kr), destapa); am = mix(am, 1., destapa);
+        float destapa = smoothstep(1.5, .65, s + (r - .5)*.4)*smoothstep(-4., -2., s); cm = mix(cm, mix(fondoClaro()*vec3(.60, .54, .47)*(.92 + .12*fino), charco, kr), destapa); am = mix(am, 1., destapa);
         // La espuma: el borde grueso de burbujas, el encaje que va detrás y se abre hasta quedar en hilos, y la rayita que olvida al irse.
         float edad = va > .5 ? 0. : smoothstep(${ROMPE}, .86, u), malla = red(P*1.5 + tuerce*1.3 + vec2(0., llega*.18)), gorda = red(P*.74 - tuerce*1.5 + 9.);
         float ancho = mix(.30, .05, edad), encaje = max(smoothstep(ancho, ancho*.35, malla), smoothstep(ancho*.9, ancho*.3, gorda))*smoothstep(-.1, .16 + edad*.5, r*.55 + fino*.45 - .22 - edad*.16)*smoothstep(3.1 - edad*1.2, .1, dentro)*agua;

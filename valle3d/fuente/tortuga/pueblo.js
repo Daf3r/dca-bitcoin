@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { ALEROS, junta, PISO, PUERTAS, TECHOS, aguaViva, hojasMate, CABLE_CEIBA, PIE_CEIBA } from '../pueblo.js';
 import { brillo, halos } from './camino.js';
+import { arenal } from './arenal.js';
 import { losaDePlaza, orillaDePlaza } from './calle-del-prado.js';
 import { casaConcha, casaEntreabierta, casaRancho, casaRespaldo, casaTorre, panaderia } from './casas.js';
 import { cercaDeDuna } from './costa.js';
@@ -105,7 +106,7 @@ export function pueblo() {
   // Donde termina cada caracol de piedritas, una concha; y donde empieza el sendero, un umbral de tablas lavadas por el mar.
   for (const [x, z, , r1, paso, gira, giro] of CARACOLES) { const a = (((r1 / paso) * Math.PI * 2) % (Math.PI * 2) - giro) / gira; m.en({ x: x + Math.cos(a) * r1, y: PISO + 0.05, z: z + Math.sin(a) * r1, ry: -a - Math.PI / 2 * gira, rx: -1.45 }, () => concha(m, 0.62)); }
   umbral(m, az);
-  cercaDeDuna(m, [[1.5, 93.5], [5.6, 91.2], [9.8, 90.6], [13, 91.4]], altura);
+  cercaDeDuna(m, [[1.5, 93.5], [5.6, 91.2], [9.8, 90.6], [13, 91.4]], altura); arenal(m);
   // De qué vértice a qué vértice va cada puerta, para pintarla del color de quien vive ahí (familia.js).
   const van = [0];
   for (const g of m.partes) van.push(van.at(-1) + g.attributes.position.count);

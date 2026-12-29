@@ -4,6 +4,7 @@ import { ALERO } from './quiosco.js';
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
+import { NACE, TALLA_NACE } from './donde-nace.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { SUYA } from './flora-suya.js';
 import { AHORRA } from './mundo.js';
@@ -14,8 +15,7 @@ import { mezcla, Modelo, semilla } from './util.js';
 export const COLORES = ['#ff4d3d', '#ffc53a', '#3fc46a', '#48a8ff', '#ff7ac2'], ROJO = '#d93a32', ORO = '#ffc94d', VERDE = '#2c7d50', VERDEO = '#1c5a3c';
 /** El árbol va detrás del arranque del sendero, a la derecha de la librería: desde la portada se ve entero y no tapa el camino. */
 export const ARBOL = [-13.7, 0.42, 91.7];
-/** El nacimiento va a la derecha de la plaza: así no tapa la mesa ni el coro. */
-export const NACE = [-23.6, 107.6];
+export { NACE };
 
 /** Bombillas de colores (en un mapa que pesa más, de veinte caras: miden unos píxeles): de día, vidrio pintado; de noche, encendidas y cada una con su parpadeo. [x, y, z, radio, color, halo]
  * `fuego`: son velas y no bombillas, y siguen cuando se va la luz. `entra`: un uniforme de 0 a 1 con que crecen al ponerlas. */
@@ -300,7 +300,7 @@ export function navidad(pinos) {
   const [ax, ay, azz] = ARBOL, y = ay + 0.1;
   for (const [dx, dz, w, h, d, c, ci, ry] of [[-1.95, 1.3, 1.0, 0.8, 0.9, '#3f8fe0', '#fff1dc', 0.3], [-0.85, 2.05, 0.8, 0.95, 0.8, ROJO, ORO, -0.2], [0.45, 2.0, 1.2, 0.55, 0.85, '#fff1dc', ROJO, 0.12], [1.75, 1.45, 0.85, 0.85, 0.85, '#3aa06a', ORO, -0.5], [0.5, 2.05, 0.6, 0.5, 0.6, ORO, ROJO, 0.7]])
     regalo(m, ax + dx, dz === 2.05 && w === 0.6 ? y + 0.6 : y, azz + dz, w, h, d, c, ci, ry);
-  nacimiento(m, v, ve, NACE[0], PISO, NACE[1], -0.14, 0.78);
+  nacimiento(m, v, ve, NACE[0], PISO, NACE[1], -0.14, TALLA_NACE);
   for (const [x, z, k] of [[NACE[0] - 2.45, NACE[1] + 0.4, 0.95], [NACE[0] + 2.4, NACE[1], 0.95], [-49.9, 98.6, 1.1], [-46.6, 98.9, 0.9], [-42.3, 99.4, 0.85], [-19.9, 97.4, 1.15], [-18.9, 100.2, 0.95]]) pascua(m, x, PISO, z, k, Math.round(x * -7));
   // Los aleros con su tira de luces y las puertas con su corona.
   ALEROS.forEach(([a, b], i) => tira(m, lu, a, b, 0.07, 0.46, 0.1, i * 2));

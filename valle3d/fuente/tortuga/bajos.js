@@ -1,0 +1,51 @@
+// (834) Los bajos: dónde el mar tiene arena cerca y dónde se hunde. Alrededor de la costa, de la isla del faro y de la tortuga el agua se aclara poco a poco, con sus manchas de coral; más allá
+// se pone honda, a franjas. Y donde el agua toca el cuerpo de ella, una línea de espuma que va y viene. El espejo es el de todos (../agua.js); esto es lo que lee de más.
+import * as T from 'three';
+import { FORMA } from './forma.js';
+
+const { hypot, max, min, round } = Math, { CX, CZ, LX, LF, LB } = FORMA.suyo;
+const N = 168, M = 136, PASO = 3, X0 = -252, Z0 = -216;
+/** La isla del faro y los bancos de arena que no llegan a asomar: [x, z, medio ancho, medio fondo]. */
+const BANCOS = [[-118, -98, 21, 15], [-196, -120, 34, 11], [-52, -168, 30, 9], [112, -104, 40, 12], [196, -30, 30, 13]];
+/** Una hoja de 168 × 136: 1 junto a la tierra, 0 a unos treinta metros. Se saca de la hoja de las alturas, sin volver a preguntarle al terreno. */
+function hoja(alturas, lim) {
+  const { data, width: w, height: h } = alturas.image, seca = T.DataUtils.toHalfFloat(-0.45), A = new Float32Array(N * M), B = new Float32Array(N * M);
+  for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) {
+    const x = X0 + i * PASO, z = Z0 + j * PASO, u = min(w - 1, max(0, round(((x - lim.x) / lim.z) * w))), v = min(h - 1, max(0, round(((z - lim.y) / lim.w) * h))), k = data[v * w + u];
+    // En estos números de medio tamaño, los negativos llevan el signo en el bit alto: a más grande, más hondo.
+    const tierra = k < 0x8000 || k < seca, ella = hypot((x - CX) / LX, (z - CZ) / (z < CZ ? LB : LF)) < 1.24, banco = BANCOS.some(([a, b, r, s]) => hypot((x - a) / r, (z - b) / s) < 1);
+    A[j * N + i] = tierra || ella || banco ? 1 : 0;
+  }
+  const pasa = (de, a, dx) => { for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { let s = 0; for (let k = -5; k <= 5; k++) { const x = dx ? min(N - 1, max(0, i + k)) : i, z = dx ? j : min(M - 1, max(0, j + k)); s += de[z * N + x]; } a[j * N + i] = s / 11; } };
+  for (let k = 0; k < 2; k++) { pasa(A, B, true); pasa(B, A, false); }
+  const t = new T.DataTexture(Uint8Array.from(A, (v) => round(255 * min(1, v * 2))), N, M, T.RedFormat);
+  t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true;
+  return t;
+}
+export const BAJOS = {
+  propios: (u) => { u.uBajos = { value: hoja(u.uAlturas.value, u.uLim.value) }; },
+  cabeza: `uniform sampler2D uBajos;
+        float palo(vec2 p, vec2 a, vec2 b, float r, float s){ vec2 e = b - a; float h = clamp(dot(p - a, e)/dot(e, e), 0., 1.); return length(p - a - e*h) - mix(r, s, h); }
+        /** A cuántos metros queda el cuerpo de la tortuga, a flor de agua. */
+        float deElla(vec2 p){
+          vec2 u = (p - vec2(${CX}., ${CZ}.))/vec2(${LX}., p.y < ${CZ}. ? ${LB}. : ${LF}.); float q = max(length(u), .001), w = u.y < 0. ? 1. - .34*u.y*u.y/(q*q) : 1.; u.x /= w;
+          float d = (length(u) - 1.024)*36.;
+          if (p.y < -30.) d = min(d, min(min(palo(p, vec2(40., -57.), vec2(35., -53.), 1.5, 3.9), palo(p, vec2(35., -53.), vec2(28., -45.), 3.9, 4.)), min(palo(p, vec2(-17., -66.), vec2(-16.4, -60.), 1.5, 3.9), palo(p, vec2(-16.4, -60.), vec2(-14., -51.), 3.9, 4.))));
+          return d;
+        }`,
+  fondo: `float dia = 1. - uNoche, man = ruido(P.xz*.045), bj = texture2D(uBajos, (P.xz - vec2(${X0 - PASO / 2}, ${Z0 - PASO / 2}))/vec2(${N * PASO}., ${M * PASO}.)).r;
+          { vec2 b0 = (P.xz - vec2(${X0}., ${Z0}.))/vec2(${N * PASO}., ${M * PASO}.); bj *= step(0., b0.x)*step(b0.x, 1.)*step(0., b0.y)*step(b0.y, 1.); }
+          bj = clamp(bj + (man - .5)*.42*smoothstep(.02, .3, bj), 0., 1.);
+          float al = dot(uAguaBaja, vec3(.33)), cor = smoothstep(.50, .62, ruido(P.xz*.13 + 4.) + .16*(ruido(P.xz*.6) - .5))*smoothstep(.18, .45, bj)*smoothstep(1., .75, bj);
+          vec3 claro = mix(uAguaBaja, mix(vec3(.62, 1.5, 1.22), vec3(.9, .85, 1.1), smoothstep(0., .45, uNoche))*al, .55), hon = uAgua*mix(vec3(.30, .74, 1.02), vec3(.9), smoothstep(.0, .8, uNoche));
+          hon *= .86 + .28*ruido(vec2(P.x*.004 + 3., P.z*.017 + t*.004));
+          vec3 agua = mix(hon, claro, smoothstep(.04, .82, bj)); agua = mix(agua, agua*vec3(.42, .60, .74), cor*.8);
+          c = mix(agua, ref, clamp(fr, 0., .62)*mix(mix(.62, .34, bj), .92, smoothstep(0., .5, uNoche)));`,
+  espuma: `{ float q = deElla(P.xz);
+          if (q > -3. && q < 9. && P.z < 30.) {
+            float va = sin(t*.55 + P.x*.09 - P.z*.07)*.5 + .5, r1 = ruido(P.xz*.55 + vec2(t*.10, -t*.07)), r2 = ruido(P.xz*1.7 - t*.12), b = q + (r1 - .5)*1.9 + (r2 - .5)*.7 - va*.7;
+            c *= 1. - .34*smoothstep(3.6, .2, q)*(1. - .5*uNoche); // su sombra en el agua
+            float es = smoothstep(.95, .25, b)*.92 + smoothstep(.42, .06, abs(b - 2.1 - va*.8))*smoothstep(.34, .6, r2)*.62 + smoothstep(.30, .04, abs(b - 4.2 - va*1.2))*smoothstep(.5, .72, r2)*.4;
+            c = mix(c, uBrillo*.62 + c*.42, clamp(es, 0., 1.)*step(0., hondo));
+          } }`,
+};

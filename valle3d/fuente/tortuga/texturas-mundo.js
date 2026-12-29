@@ -23,7 +23,7 @@ const CAPAS = {
     return [de((i) => 0.5 + (m[i] - 0.5) * 0.7 - h[i] * 0.34 + b[i] * 0.12 + (g[i] - 0.5) * 0.2), de((i) => 0.4 + m[i] * 0.3 - h[i] * 0.42 + b[i] * 0.24 + g[i] * 0.12)];
   } },
   /** Coral cerebro: lomos que se tuercen y no se cruzan. */
-  cerebro: { lado: 2.3, color: 0.95, relieve: 1.1, haz: ({ nube, ruido, de }) => {
+  cerebro: { lado: 2.3, color: 0.6, relieve: 0.55, haz: ({ nube, ruido, de }) => {
     const a = ruido(11), b = ruido(13), g = nube(26, 26, 2), l = de((i) => 1 - paso(0.02, 0.16, abs(a[i] * 0.55 + b[i] * 0.45 - 0.5)));
     return [de((i) => 0.62 - l[i] * 0.42 + (g[i] - 0.5) * 0.3), de((i) => 0.7 - l[i] * 0.6 + g[i] * 0.16)];
   } },
@@ -53,7 +53,7 @@ const CAPAS = {
     return [de((i) => 0.36 + (f[i] - 0.5) * 0.75 + (h[i] - 0.5) * 0.3 + (m[i] - 0.5) * 0.3 + (1 - t[i]) * 0.3 - 0.2 * paso(0.8, 0.97, t[i])), de((i) => f[i] * 0.5 + h[i] * 0.2 + (1 - t[i]) * 0.22)];
   } },
   /** Concha: el tornasol del nácar en manchones de orilla suave, y apenas las rayas con que fue creciendo. Sin rumbo: en un abanico, unas rayas derechas se ven puestas encima. */
-  concha: { lado: 1.7, color: 0.8, relieve: 0.6, haz: ({ nube, celdas, de }) => {
+  concha: { lado: 1.7, color: 0.45, relieve: 0.6, haz: ({ nube, celdas, de }) => {
     const m = nube(3, 3, 3), c = celdas(7, 7, (a, b, k) => 0.5 + (k[0] - 0.5) * paso(0, 0.5, b - a), 1.4), w = nube(9, 9, 3), g = nube(34, 34, 2), r = de((i) => 0.5 + 0.5 * sin((m[i] * 1.3 + w[i] * 0.3) * ONDA * 5));
     return [de((i) => 0.5 + (m[i] - 0.5) * 0.8 + (c[i] - 0.5) * 0.4 + (r[i] - 0.5) * 0.12 + (g[i] - 0.5) * 0.12), de((i) => c[i] * 0.3 + w[i] * 0.35 + r[i] * 0.1 + g[i] * 0.1)];
   } },
@@ -61,6 +61,11 @@ const CAPAS = {
   palo: { lado: 1.4, color: 1.15, relieve: 1.15, haz: ({ nube, ruido, de }) => {
     const o = nube(4, 2, 3), f = ruido(44, 2), g = ruido(96, 6), a = ruido(13, 1), w = nube(9, 3, 2), r = de((i) => (1 - paso(0.0, 0.055, abs(a[i] - 0.5 + (g[i] - 0.5) * 0.05))) * paso(0.42, 0.62, w[i]));
     return [de((i) => 0.52 + (f[i] - 0.5) * 0.6 + (g[i] - 0.5) * 0.25 + (o[i] - 0.5) * 0.4 - r[i] * 0.5), de((i) => f[i] * 0.45 + g[i] * 0.2 + o[i] * 0.2 - r[i] * 0.5 + 0.2)];
+  } },
+  /** La lona de los toldos y las sombrillas, y la ropa: el hilo y nada más. Es clara y se mira de lejos: con las manchas de siempre se veía sucia. */
+  tela: { lado: 0.5, color: 0.34, relieve: 0.9, haz: ({ nube, de, n }) => {
+    const m = nube(5, 5, 3), H = 20, t = de((i, x, y) => { const u = (x * H) / n, v = (y * H) / n, s = (Math.floor(u) + Math.floor(v)) % 2, a = sin((u - Math.floor(u)) * PI), b = sin((v - Math.floor(v)) * PI); return s ? a * (0.55 + 0.45 * b) : b * (0.55 + 0.45 * a); });
+    return [de((i) => 0.42 + t[i] * 0.34 + (m[i] - 0.5) * 0.12), de((i) => t[i] * 0.9 + m[i] * 0.1)];
   } },
   /** Soga y red: los cabos, torcidos. */
   soga: { lado: 0.42, color: 1, relieve: 1.2, haz: ({ ruido, de, n }) => { const g = ruido(60), t = de((i, x, y) => abs(sin(((x * 3 + y * 3) / n) * PI + (g[i] - 0.5) * 0.3))); return [de((i) => 0.25 + t[i] * 0.55 + (g[i] - 0.5) * 0.25), de((i) => t[i] * 0.8 + g[i] * 0.06)]; } },

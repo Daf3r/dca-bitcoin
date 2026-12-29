@@ -10,6 +10,7 @@ export const UA = { uAgua: { value: new T.Color() }, uAguaBaja: { value: new T.C
 export const ESPEJO = { de: null, en: 0 };
 export function agua(w, h) {
   const [ancho, largo, en] = MAR.plano ?? [3400, 1500, -522], g = new T.PlaneGeometry(ancho, largo), propios = { uAlturas: { value: mapaAlturas() }, uLim: { value: new T.Vector4(LIMITE.x0, LIMITE.z0, LIMITE.x1 - LIMITE.x0, LIMITE.z1 - LIMITE.z0) } };
+  MAR.propios?.(propios); // lo que el agua de algún mapa lee de más
   const m = new Reflector(g, {
     textureWidth: w, textureHeight: h, multisample: 0, clipBias: 0.001,
     shader: {
