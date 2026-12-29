@@ -1052,10 +1052,12 @@ function pintarQf(lista) {
   }
   return n ? { n, sats } : null;
 }
-/** La selección cambió: los sats pasan a ser su suma (sin selección, se vacían, salvo que los hayas escrito tú). */
+/** (793) Lo que llega de unas compras seleccionadas: su suma menos la comisión de red, que sale de ahí mismo. */
+const lleganDe = (suma) => Math.max(0, suma - (leerSats(H.comision, true) || 0));
+/** Cambió la selección o su comisión: los sats pasan a ser lo que llega (sin selección, se vacían, salvo que los hayas escrito tú). */
 function aplicarQf() {
   const suma = qf.vistas.reduce((a, x) => a + (qf.marcadas.has(x.id) ? x.enExchange : 0), 0);
-  if (qf.marcadas.size) H.sats = String(suma);
+  if (qf.marcadas.size) H.sats = String(lleganDe(suma) || '');
   else if (H.sats === qf.puesto) H.sats = '';
   qf.puesto = qf.marcadas.size ? H.sats : '';
   $('h-sats').value = satsEnCampo(H.sats);
@@ -1116,7 +1118,7 @@ function pintarHojaEntre(d) {
   // (70) Con una sola wallet, la ayuda lo explica; sin cifra, dice también de dónde sale la comisión de red (el campo va sin párrafo propio).
   $('hc-uno').textContent = misma ? (walletsActivas().length ? `Elige a qué wallet van (en ${nombreDe} hay ${satsConUnidad(enDe)}).` : 'Solo tienes «Mi wallet». Para mover sats a otra, toca «+ Nueva wallet» y ponle nombre.')
     : !d ? (enDe ? `En ${nombreDe} hay ${satsConUnidad(enDe)}. Escribe los que llegaron a ${nombreA}; si pagaste comisión de red, sale de ${nombreDe} y baja tu saldo.` : `En ${nombreDe} no hay sats para mover.`)
-      : falla ? `No tienes tantos sats en ${nombreDe}: tienes ${entero(enDe)}${com.sats ? ` y saldrían ${entero(sale)} con la comisión` : ''}.`
+      : falla ? `No tienes tantos sats en ${nombreDe}: tienes ${entero(enDe)}${com.sats ? ` y saldrían ${entero(sale)} con la comisión` : ''}.${com.sats && enDe > com.sats ? ` Si moviste todo, ${enDe - com.sats === 1 ? 'llegó' : 'llegaron'} ${entero(enDe - com.sats)}.` : ''}`
         : com.sinPrecio ? 'Sin precio ahora no se puede anotar la comisión: vuelve a intentarlo cuando cargue el precio.'
           : (com.sats ? `Saldrán ${satsConUnidad(sale)} de ${nombreDe}: ${d.sats===1 ? 'llega' : 'llegan'} ${entero(d.sats)} a ${nombreA} y ${entero(com.sats)} de comisión.`
             : `${d.sats===1 ? 'Pasa' : 'Pasan'} ${satsConUnidad(d.sats)} de ${nombreDe} a ${nombreA}.`)
@@ -1150,11 +1152,15 @@ function pintarHojaTraslado() {
   $('hc-uno').dataset.resp = '';
   $('hc-pie').hidden = true;
   $('h-cambia').hidden = true;
-  // (70) Con compras seleccionadas, la ayuda empieza por su suma (y, si escribiste otra cifra, la que escribiste: la comisión de red resta).
-  const sel = !marcadas ? '' : `Seleccionaste ${marcadas.n === 1 ? '1 compra' : `${entero(marcadas.n)} compras`}: ${satsConUnidad(marcadas.sats)}.${d && d.sats !== marcadas.sats ? ` En los sats escribiste ${entero(d.sats)}.` : ''} `;
+  // (70) Con compras seleccionadas, la ayuda empieza por su suma (y, si escribiste otra cifra, la que escribiste: la comisión de red ya va restada, 793).
+  const llegan = marcadas && com.sats ? lleganDe(marcadas.sats) : 0;
+  const resta = !marcadas || !com.sats ? '' : !llegan ? ' La comisión es mayor que esa suma.' : d?.sats === llegan ? ` Menos ${entero(com.sats)} de comisión, ${llegan === 1 ? 'llega' : 'llegan'} ${entero(llegan)}.` : '';
+  const sel = !marcadas ? '' : `Seleccionaste ${marcadas.n === 1 ? '1 compra' : `${entero(marcadas.n)} compras`}: ${satsConUnidad(marcadas.sats)}.${resta || (d && d.sats !== marcadas.sats ? ` En los sats escribiste ${entero(d.sats)}.` : '')} `;
+  // (793) Si la comisión no cabe por poco, lo más probable es que se retirara todo: se dice qué cifra cuadra.
+  const cabe = Math.max(0, enExchange - com.sats);
   const ex = aWallet ? 'Quantfury' : 'el exchange'; // (70) hacia tu wallet, el exchange es Quantfury (palabras de la casa)
   $('hc-uno').textContent = sel + (!d ? (aWallet ? `En Quantfury hay ${satsConUnidad(enExchange)} para retirar. Un retiro puede juntar varias compras.` : `Escribe los sats que sacaste de ${nombreW} hacia el exchange (hay ${entero(Math.max(0, neto))}).`)
-    : falla && com.sats ? `Con la comisión de ${satsConUnidad(com.sats)} superas los ${entero(enExchange)} disponibles en Quantfury.`
+    : falla && com.sats ? `Con la comisión de ${satsConUnidad(com.sats)} superas los ${entero(enExchange)} disponibles en Quantfury.${cabe ? ` Si retiraste todo, ${cabe === 1 ? 'llegó' : 'llegaron'} ${entero(cabe)}.` : ''}`
     : com.sinPrecio ? 'Falta el precio para anotar la comisión. El retiro sigue en tu borrador.'
     : falla ? (aWallet ? `No tienes tantos sats en Quantfury: hay ${entero(enExchange)} para retirar (tu saldo es ${entero(R.sats)} y ya tienes ${entero(todas)} en tus wallets).` : `No tienes tantos sats en ${nombreW}: tienes ${entero(neto)}.`)
       : id === 0 && !S.wallets.length ? `${enWallet===1 ? 'Quedará' : 'Quedarán'} ${satsConUnidad(enWallet)} en tu wallet y ${queda} en ${ex}.`
@@ -1571,6 +1577,7 @@ for (const [campo, otro] of [['h-comision','h-com-e-in'], ['h-com-e-in','h-comis
   alEscribirSats($(campo), valor => {
     H.comision = valor;
     $(otro).value = $(campo).value;
+    if (qf.marcadas.size && H.sats === qf.puesto) { aplicarQf(); return; } // los sats siguen siendo los de la selección: se le resta
     limpiarError();
     pintarHoja();
   });

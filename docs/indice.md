@@ -354,5 +354,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [790 · La familia a la vista y las tres plazas](campamentos/790-la-familia-y-los-quioscos.md) reúne vistas de los tres mapas, el reparto, las piezas del pueblo y las alternativas de diseño.
 - [791 · El mirador del Reino y la otra orilla](campamentos/791-el-mirador-y-la-otra-orilla.md) cuenta las once funciones de la tarima, las seis visitas al prado y el paisaje lejano de cada mapa.
 - [792 · El letrero y el saldo, a la vista](campamentos/792-el-letrero-y-el-saldo-a-la-vista.md) dice cómo se apartan las flores del letrero de la tele y por qué las islas y la tarima cambiaron de sitio.
+- [793 · La comisión se resta sola](campamentos/793-la-comision-se-resta-sola.md): al retirar de Quantfury, los sats que llegan son lo seleccionado menos la comisión.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).
