@@ -164,7 +164,7 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
     o.obj.rotation.y = q.ry ?? 0;
     o.obj.rotation.z = q.rz ?? 0; // acostado: los peces del cuaderno (606)
     const manos = q.manos?.map(toma), puestas = [];
-    if (q.guarda) o.guarda(true);
+    if (q.guarda) { o.guarda(true); o.huesos[0].userData.tiene = 0; }
     for (const [l, c] of q.da ?? []) puestas.push(o.da(l, cosa(c), manos[l]));
     for (const c of q.junto ?? []) { const g = cosa(c); o.obj.add(g); puestas.push(g); }
     // (831) `suyo`: en su puesto, con lo que no se lleva cuando camina (el carretón, la tabla, la red).
@@ -174,7 +174,7 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
     o.anima((q.t ?? 1) - 9);
     o.anima(q.t ?? 1, { ...(q.suyo && { puesto: 1 }), ...q.pose, ...(manos && { manos }) });
     E.add(o.obj);
-    o.limpia = () => { for (const g of puestas) g.removeFromParent(); if (q.guarda) o.guarda(false); };
+    o.limpia = () => { for (const g of puestas) g.removeFromParent(); if (q.guarda) { o.guarda(false); o.huesos[0].userData.tiene = 1; } };
     return o;
   });
   // `lugar`: lo que no gira con ningún oso (el taller), en sus medidas y desde el centro.

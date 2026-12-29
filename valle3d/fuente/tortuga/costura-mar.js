@@ -4,7 +4,7 @@ import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, cos, max, min, sin } = Math;
 /** Los huesos que hacen falta por su número (osos.js). */
-export const FIJO = 0, SUELTO = 8, MANO_I = 11, MANO_D = 12;
+export const FIJO = 0, SUELTO = 8;
 /** Los colores de la ropa. Cada vecino tiene el suyo y ninguno es blanco, crema ni arena: se recortan sobre los osos y sobre la playa. */
 export const GT = {
   palma: '#c69a5c', palma2: '#8d6431', palma3: '#e2c188', cal: '#fff3e0', soga: '#e3c792', soga2: '#b9935a', madera: '#a07a55', madera2: '#76573a', madera3: '#c7a57c', laton: '#f0b83c', hierro: '#5b6a75',

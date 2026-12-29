@@ -19,8 +19,9 @@ const VUELTA = 15, G1 = 1, G2 = 8.4;
 /** Recibe con qué se mueve una patita (gestos.js) y devuelve lo que hace `quien`, como OFICIO. */
 export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cada, suave, palma, lleva, mueve, b }) {
   if (!(quien in GESTOS_GENTE)) return {};
+  b[0].userData.arte = art;
   const [, cu, , , , pi, pd, , , , , , , fi, fd] = b, mecida = b[0].userData.mecida = { x: 0, z: 0, fin: null };
-  const libre = art.brazos.libre, AG = new T.Vector3(0, 4.6, 4.8), v3 = (p) => new T.Vector3(...p), W = new T.Vector3();
+  const AG = new T.Vector3(0, 4.6, 4.8), v3 = (p) => new T.Vector3(...p), W = new T.Vector3();
   const giro0 = [0, 1].map((i) => art.brazos[i].giro.clone()), inv0 = giro0.map((q) => q.clone().invert()), punto0 = [0, 1].map((i) => AG.clone().applyQuaternion(giro0[i]).add(art.brazos[i].f));
   /** Cómo está puesto un objeto: sus tres giros, en el orden de `Modelo.en`. */
   const en = (rx = 0, ry = 0, rz = 0) => new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ'));
@@ -64,7 +65,7 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
       E.va(h * k, [E.p0[0] + 3, E.p0[1] - 14.5, E.p0[2] + 5], en(0.52 * entre(w, 1, 1.6, 2.7, 3.6), 0, 0), { polo: [-44, 22, 0] });
       cu.rotation.x += 0.27 * h * k; cu.position.y -= 5.4 * h * k; cu.position.z -= 3 * h * k; cu.rotation.y += 0.07 * a * g * k;
       mecida.fin = () => {
-        if (k < 0.02 || libre) { if (mio) { mio = false; su.scale.setScalar(1); } quietoSuelto(); return; }
+        if (k < 0.02) { if (mio) { mio = false; su.scale.setScalar(1); } quietoSuelto(); return; }
         if (!mio && su.scale.x < 0.01) return; // guardadas desde fuera
         mio = true; deRaiz(su.parent, MB).multiply(MA.makeTranslation(base[8].x, base[8].y, base[8].z)).decompose(PB, QB, SB);
         const sale = w > 6.2 ? 0 : suave((w - 1.5) / 1.1), anda = tope((w - 2.3) / 3), brota = suave((w - 6.2) / 0.75), s = w < 6.2 ? 1 - suave((w - 4.9) / 0.5) : brota;
@@ -133,7 +134,7 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
       const ida = suave((w - 1.05) / 0.9) * (1 - suave((w - 4.1) / 0.9)), sube = entre(w, 1.05, 1.4, 4.6, 5), golpe = [2.3, 2.95, 3.6].reduce((s, c) => s + max(0, 1 - abs(w - c + 0.16) / 0.3) ** 1.4, 0);
       const R = Q3.setFromAxisAngle(Z, -0.62 * golpe * ida).multiply(new T.Quaternion().slerp(R1, ida)), G = agarre.clone().lerp(W.set(-35.4, 56.8, 11), ida); G.y += 9 * sube * (1 - ida) + 7 * golpe * ida; const Q = R.clone().multiply(Qg); W.copy(AG).applyQuaternion(Q); lleva(zurdo, h * k, G.x - W.x, G.y - W.y, G.z - W.z, Q.multiply(inv0[0]), { arco: 3, polo: [-40, 28, -6] });
       cu.rotation.y += 0.13 * g * k; cu.position.y -= 0.9 * g * k * (0.5 + 0.5 * sin(u * 2.6 - 1.4));
-      mecida.fin = () => { if (libre) return; const suya = P > 0.99; su.scale.setScalar(suya ? 1 : 1e-4); cosa()?.presta(suya); cosa()?.abre(((t - G2) % VUELTA + VUELTA) % VUELTA, h1 > 0 || w > 6 ? k * P : 0); if (P * k > 0.98 && w > 0.86 && w < 5.12) { deRaiz(zurdo.mano, MB).multiply(enMano).decompose(W, Q3, VS); su.position.copy(W); su.quaternion.copy(Q3); } else quietoSuelto(); };
+      mecida.fin = () => { const suya = P > 0.99; su.scale.setScalar(suya ? 1 : 1e-4); cosa()?.presta(suya); cosa()?.abre(((t - G2) % VUELTA + VUELTA) % VUELTA, h1 > 0 || w > 6 ? k * P : 0); if (P * k > 0.98 && w > 0.86 && w < 5.12) { deRaiz(zurdo.mano, MB).multiply(enMano).decompose(W, Q3, VS); su.position.copy(W); su.quaternion.copy(Q3); } else quietoSuelto(); if (!suya) su.position.set(0, 40, 0); /* guardado: dentro del cuerpo, que su contorno no quede en el aire */ };
       return [(0.08 * g + 0.2 * h) * k, (0.12 * g - 0.5 * h) * k, (-0.05 * g - 0.05 * h) * k];
     };
   } else if (quien === 'vidriero') {
@@ -156,8 +157,11 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
       return [(0.05 * g - 0.03 * h - 0.12 * susto + 0.06 * rie * sin(w * 9)) * k, (0.24 * g - 0.04 * h) * k, (-0.2 * o * h + 0.05 * sin(v) * g + 0.07 * rie) * k];
     };
   }
+  // Con las manos vacías (`tiene`, de 1 a 0: guardó lo que llevaba) los brazos cuelgan como los de cualquiera, con el vaivén del paso, y no hace su oficio.
+  const cuelga = brazos.map((a, i) => ({ en: [25.2 * a.l, 23.2, 9], giro: palma([-0.3 * a.l, -10.8, 5.5], [-0.42 * a.l, -0.1, -0.9]).multiply(inv0[i]), polo: [25.5 * a.l, 34, 3.5] })), VA = new T.Vector3(), Q0 = new T.Quaternion();
+  const suelto = (a, i, k) => { const c = cuelga[i]; VA.copy(a.vaiven ?? VA.set(0, 0, 0)); Q0.copy(a.pone).multiply(c.giro); lleva(a, k, c.en[0] + VA.x, c.en[1] + VA.y, c.en[2] + VA.z, Q0, { arco: 0, polo: c.polo }); a.vaiven?.copy(VA); };
   const suyo = haz[quien];
-  return { [quien]: (t, k) => { mecida.x = mecida.z = 0; mecida.fin = null; return libre ? [0, 0, 0] : suyo(t, k); } };
+  return { [quien]: (t, k) => { mecida.x = mecida.z = 0; mecida.fin = null; const tiene = b[0].userData.tiene ?? 1, l = suyo(t, k * tiene); if (tiene < 1) brazos.forEach((a, i) => { suelto(a, i, 1 - tiene); }); return l; } };
 }
 /** Los dos gestos de cada uno, con el segundo en que empiezan y lo que duran. */
 export const GESTOS_GENTE = { cuidadora: ['cepilla las placas', 'le rasca la aleta'], nidera: ['alza el farol', 'suelta las tortuguitas'], coralero: ['pega un brote', 'mide el coral'], buza: ['enseña la caracola', 'sacude las aletas'], caracolero: ['sopla el caracol', 'mueve la flecha'], lanchero: ['empuja la lancha', 'llama'], redera: ['teje un nudo', 'sacude la red'], coquera: ['ofrece el coco', 'abre un coco'], vidriero: ['mira a contraluz', 'suenan los hilos'], surfito: ['encera la tabla', 'practica y se cae sentado'] };

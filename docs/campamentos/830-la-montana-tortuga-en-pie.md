@@ -69,12 +69,12 @@ Funcionando, como corre en la app (`VIVO=1 node valle3d/peso-mundo.mjs tortuga`)
 
 | Llamadas y millones de triángulos | Portada | Maqueta |
 |---|---|---|
-| 1920, día corriente | 174 y 1.39 | 162 y 1.27 |
-| 1920, Nochebuena | 191 y 1.52 | 181 y 1.38 |
-| 1920, las doce uvas con el pueblo lleno | 199 y 1.98 | 196 y 1.30 |
-| 390, día corriente | 141 y 0.84 | 171 y 0.90 |
-| 390, Nochebuena | 159 y 0.94 | 190 y 0.60 |
-| 390, las doce uvas con el pueblo lleno | 172 y 1.34 | 204 y 1.42 |
+| 1920, día corriente | 171 y 1.38 | 164 y 1.30 |
+| 1920, Nochebuena | 192 y 1.52 | 179 y 1.38 |
+| 1920, las doce uvas con el pueblo lleno | 197 y 1.72 | 195 y 1.92 |
+| 390, día corriente | 140 y 0.85 | 172 y 0.52 |
+| 390, Nochebuena | 158 y 0.93 | 193 y 0.62 |
+| 390, las doce uvas con el pueblo lleno | 171 y 1.35 | 206 y 1.45 |
 
 ## Los otros tres mapas no cambian
 Veintisiete fotos del valle, el reino y el remendado contra `main`: cero píxeles distintos. Y dieciocho de la tortuga con el optimizador puesto y quitado (`recorte: false` en `montar`): cero también.
