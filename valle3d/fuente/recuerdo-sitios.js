@@ -126,27 +126,41 @@ export function* acomoda(s, as, tapa, tela, placa = [-0.22, 0.42], vecinos = [])
     }
     return [q, l];
   }));
+  const enMedio = (q, m) => {
+    const de = (w) => (w === q ? m : en[w].m), a = de('peluche'), b = de('peque'), x = de('chiquitin');
+    return x > min(a, b) && x < max(a, b);
+  };
   let toma = yield* tomaDeTodos(todos(), as, tapa, tela, placa, 0.35);
   for (let vez = 0; vez < 2; vez++) {
     const cams = orbita(toma).map(([p, o]) => enCamara(p, o, toma.fov, as)), cajas = (p, a) => cams.map((cam) => caja(cam, [p, a])), dos = (b, e) => (deDos(b[0], e[0]) + deDos(b[1], e[1])) / 2, mia = cajas(...yo), suyas = vecinos.map(([p, a]) => ({ p, a, b: cajas(p, a) }));
     for (const q of quienes) { yield; for (const c of cabe[q]) { c.b = cajas(c.p, MIDE[q]); c.nota = c.cuesta + max(...c.b.map((b, i) => aSolas(b, placa) + deTela(cams[i], tela, [b], placa))) + 6 * (1 - seVe(tapa, toma.p, c.p, MIDE[q])) ** 1.5 + dos(c.b, mia) + suyas.reduce((n, g) => n + 0.5 * dos(c.b, g.b) + (c.p.distanceTo(g.p) < 0.46 * (g.a + MIDE[q]) ? 4 : 0), 0); } }
     for (const q of quienes) en[q] = { ...en[q], b: cajas(en[q].p, MIDE[q]) };
-    for (let n = 0; n < 4; n++) for (const q of quienes) {
-      let mejor = null, nota = Infinity;
-      for (const c of cabe[q]) {
-        let x = c.nota;
-        for (const w of [null, ...quienes]) {
-          if (w === q) continue;
-          const d = cerca(c.via, w ? en[w].via : mia1), aire = 0.42 * ((w ? MIDE[w] : MIO) + MIDE[q]);
-          if (d < aire) x += 4 + 6 * (aire - d);
-          if (w) x += dos(c.b, en[w].b);
-          // El cachorrito y el más chico son inseparables: lado a lado.
-          if (w && SUYO[w] < 0 && SUYO[q] < 0) x += 0.3 * max(0, d - 4.2);
-        }
-        if (x < nota) [mejor, nota] = [c, x];
+    /** Lo que le va mal a `q` en el sitio `c`, con los demás donde están. */
+    const mal = (q, c) => {
+      let x = c.nota ?? 0;
+      for (const w of [null, ...quienes]) {
+        if (w === q) continue;
+        const d = cerca(c.via, w ? en[w].via : mia1), aire = 0.42 * ((w ? MIDE[w] : MIO) + MIDE[q]);
+        if (d < aire) x += 4 + 6 * (aire - d);
+        if (w) x += dos(c.b, en[w].b);
+        // El cachorrito y el más chico son inseparables: lado a lado…
+        if (w && SUYO[w] < 0 && SUYO[q] < 0) x += 0.3 * max(0, d - 4.2);
       }
-      if (mejor) en[q] = mejor;
+      return x + (enMedio(q, c.m) ? 1.5 : 0); // …y nadie se les mete en medio
+    };
+    const baja = (n) => { while (n--) for (const q of quienes) en[q] = cabe[q].reduce((a, c) => { const x = mal(q, c); return x < a[1] ? [c, x] : a; }, [en[q], Infinity])[0]; }, total = () => quienes.reduce((n, q) => n + mal(q, en[q]), 0);
+    baja(4);
+    // De en medio no se sale moviéndose uno solo: se prueba a cambiarle el sitio.
+    let gana = en, queda = total();
+    if (enMedio('chiquitin', en.chiquitin.m)) for (const w of ['peluche', 'peque']) {
+      yield;
+      const de = gana, junto = (q, a) => cabe[q].reduce((x, c) => (c.p.distanceTo(a.p) < x.p.distanceTo(a.p) ? c : x));
+      en = { ...de, chiquitin: junto('chiquitin', de[w]), [w]: junto(w, de.chiquitin) };
+      baja(3);
+      const x = total();
+      if (x < queda) [gana, queda] = [en, x];
     }
+    en = gana;
     toma = yield* tomaDeTodos(todos(), as, tapa, tela, placa);
   }
   return { en, toma, todos: todos() };
