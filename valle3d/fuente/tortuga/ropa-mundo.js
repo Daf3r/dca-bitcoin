@@ -211,10 +211,15 @@ export function vistenMundo({ base, prenda, falda, sombrero, lentes, bigote, cor
   /** Gorra de lancha: copa baja de paneles, visera larga y el paño que cubre la nuca, abierto a los lados de la cara. */
   const gorraDeLancha = (m, c, c2) => {
     m.hueso = CABEZA;
-    // El paño: nace en la banda, cae hasta los hombros y ondea un poco abajo.
-    const en = (u, v, k = 0) => { const a = mezcla(1.42, ARO - 1.42, u), r = mezcla(29.6, 33.5, v ** 0.8) + 1.5 * sin(a * 6) * v + k; return [sin(a) * r, mezcla(86, 47 + 4 * abs(cos(a)) ** 0.5, v), cos(a) * r * 0.93 - 0.6]; };
-    m.pon(sabana(28, 6, (u, v) => en(u, v)), '#ffe39a').pon(sabana(20, 4, (u, v) => en(1 - u, v, -0.9)), '#e9b93e');
-    m.tubo(Array.from({ length: 24 }, (_, i) => en(i / 23, 1)), 1.1, c2, { n: 5, tramos: 34 });
+    // El paño de la nuca: nace fruncido en la banda, se arrima al cuello y se abre sobre los hombros en pliegues hondos, cada uno de su ancho. Lo hondo del pliegue va en sombra y la orilla sube y baja con él.
+    const hoja = (a) => (cos(a * 4.4 + 0.75 * sin(a * 2.1 + 0.6)) ** 2 * 0.94 + 0.06) ** 0.42, cae = (v) => 0.3 * paso(0, 0.1, v) + 0.7 * paso(0.1, 0.9, v);
+    const en = (u, v, k = 0) => {
+      const lado = u * 2 - 1, a = mezcla(1.36, ARO - 1.36, u) + 0.05 * sin(v * 2.6 + u * 9) * v, h = hoja(a), r = mezcla(27.6, 29.6, paso(0, 0.05, v)) + 3.7 * paso(0.04, 0.45, v) - 1.1 * paso(0.45, 0.72, v) + 3.4 * paso(0.7, 1, v) + 3.9 * (h - 0.36) * cae(v) + 1.7 * paso(0.72, 1, abs(lado)) * paso(0.1, 0.4, v) + k;
+      return [sin(a) * r, mezcla(86, 46 + 1.8 * h + 6.5 * abs(lado) ** 3, v), cos(a) * r * 0.93 - 0.6];
+    };
+    const NU = 72, NV = 8, tinte = (claro, hondo) => { const A = new T.Color(claro), B = new T.Color(hondo), l = new Float32Array((NU + 1) * (NV + 1) * 3); for (let i = 0; i <= NU; i++) for (let q = 0; q <= NV; q++) { const v = q / NV, c3 = B.clone().lerp(A, tope(1 - (1 - hoja(mezcla(1.36, ARO - 1.36, i / NU))) ** 1.5 * (0.35 + 0.65 * cae(v)) - 0.2 * (1 - paso(0, 0.14, v)))); l.set([c3.r, c3.g, c3.b], (i * (NV + 1) + q) * 3); } return l; };
+    m.pon(sabana(NU, NV, (u, v) => en(u, v)), tinte('#ffe6a6', '#cf9a3c')).pon(sabana(26, 5, (u, v) => en(1 - u, v, -0.9)), '#d9a632');
+    m.tubo(Array.from({ length: 44 }, (_, i) => en(i / 43, 1)), 0.95, c2, { n: 5, tramos: 58 });
     m.en({ y: 84, z: -0.6, rx: -0.08 }, () => {
       m.torno([[26.6, -1], [28.6, 0], [28.6, 5], [27.8, 10], [25, 15.4], [19.6, 19.6], [11, 22], [0, 22.6]], c, { sz: 0.92, n: 34 });
       m.torno([[28.4, -0.8], [29.7, 0], [29.7, 4.4], [28.6, 5.2]], c2, { sz: 0.92, n: 34 });
