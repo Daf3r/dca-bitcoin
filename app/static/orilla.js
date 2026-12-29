@@ -21,12 +21,12 @@ export const REGIONES = [
  * caminado no cambia de nombre. Después vuelven los seis del lago, que ahí también son suyos, y otra vez desde el principio. */
 const PROPIAS = {
   remiendo: {
-    region: ['costura', 'La costura'],
+    region: { id: 'costura', nombre: 'La costura' },
     lugares: [['alfiletero', 'El alfiletero', 'descanso'], ['telar', 'El telar de los puentes', 'oficio'], ['relojes', 'La parada de los dos relojes', 'viaje'], ['gata', 'La gata y su ovillo', 'animales'], ['cierre', 'El puente de cierre', 'cruce'], ['jardin', 'El jardín de dos estaciones', 'naturaleza']],
     hitos: [['dedal', 'El dedal'], ['puntada', 'La gran puntada']],
   },
   tortuga: {
-    region: ['arrecife', 'El arrecife'],
+    region: { id: 'arrecife', nombre: 'El arrecife' },
     lugares: [['hamaca', 'La hamaca', 'descanso'], ['golfina', 'La golfina', 'oficio'], ['vela', 'La concha con vela', 'viaje'], ['tortuguitas', 'Las tortuguitas', 'animales'], ['rayas', 'El vado de las rayas', 'cruce'], ['poza', 'La poza que brilla', 'naturaleza']],
     hitos: [['aleta', 'La laguna de la tortuga'], ['perla', 'La última perla']],
   },
@@ -42,7 +42,7 @@ const HECHOS = new Set(['faro', 'molino', 'embarcadero', 'garzas', 'vado', 'ninf
 const SUYOS = new Set(Object.values(PROPIAS).flatMap((l) => [...l.lugares, ...l.hitos].map(([id]) => id)));
 const TODOS = REGIONES.flatMap((r) => r.lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: r.id })));
 /** Los de un mapa con paradas propias, en su orden. @param {string} mapa */
-export const propios = (mapa) => PROPIAS[mapa] && [...PROPIAS[mapa].lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: PROPIAS[mapa].region[0] })), ...TODOS.slice(0, 6)];
+export const propios = (mapa) => PROPIAS[mapa] && [...PROPIAS[mapa].lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: PROPIAS[mapa].region.id })), ...TODOS.slice(0, 6)];
 
 /** El lugar de una parada (`rumbo.js`). Las de antes del paseo, sin `turno`, conservan el suyo: uno de los seis de siempre.
  * @param {{ m?: number, orden: number, turno?: number|null, suya?: number, permanente?: boolean }} p
@@ -92,11 +92,11 @@ export function claveRecuerdos(ruta) {
 }
 /** Una región con su nombre y sus seis lugares, en el orden en que se caminan. */
 export function regionDe(id) {
-  const mapa = Object.keys(PROPIAS).find((m) => PROPIAS[m].region[0] === id);
-  return mapa ? { nombre: PROPIAS[mapa].region[1], lugares: (propios(mapa) ?? []).slice(0, 6) } : { nombre: REGIONES.find((r) => r.id === id)?.nombre ?? '', lugares: TODOS.filter((l) => l.region === id) };
+  const mapa = Object.keys(PROPIAS).find((m) => PROPIAS[m].region.id === id);
+  return mapa ? { nombre: PROPIAS[mapa].region.nombre, lugares: (propios(mapa) ?? []).slice(0, 6) } : { nombre: REGIONES.find((r) => r.id === id)?.nombre ?? '', lugares: TODOS.filter((l) => l.region === id) };
 }
 /** (834) La región propia del mapa que se ve. La de otro mapa nunca aparece en este. */
-export const REGION_PROPIA = PROPIAS[MAPA.id]?.region[0] ?? 'costura';
+export const REGION_PROPIA = PROPIAS[MAPA.id]?.region.id ?? 'costura';
 /** La última llegada a cada lugar, de la más antigua a la más reciente. */
 export function album(ruta) {
   const de = new Map();

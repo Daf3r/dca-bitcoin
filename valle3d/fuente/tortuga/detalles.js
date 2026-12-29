@@ -1,5 +1,6 @@
-// (835) Lo de los meses fríos, en la playa: arriba no hay nieve, así que el muñeco es de arena, con botones de concha, y las bolas que se tiran también. Lo demás es lo de ../detalles.js.
+// (835) Lo de los meses fríos, en la playa: no nieva nunca, así que el muñeco es de arena, con botones de concha, y las bolas que se tiran también. Lo demás es lo de ../detalles.js.
 import { nevada as deNieve } from '../detalles.js';
+import { U } from './materiales.js';
 import { MAR, manta, valva } from './piezas-mar.js';
 import { Modelo } from './util.js';
 
@@ -27,5 +28,8 @@ function deArena() {
 export function nevada(alto, osos) {
   const G = deNieve(alto, osos), [, muneco, bola] = G.children;
   muneco.geometry.dispose(); muneco.geometry = deArena(); bola.material.color.set('#e2c48f');
+  // Ni las repisas ni el coral se blanquean: en el mar no nieva.
+  const { mueve } = G;
+  G.mueve = (...a) => { mueve(...a); U.uNevada.value = 0; };
   return G;
 }
