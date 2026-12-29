@@ -38,9 +38,9 @@ export function algodon({ P, V, copo, alza, base, pie, bruma = 0.3, viento = 0.2
           float hd = smoothstep(0., w*.05, h.w), hueco = mix(smoothstep(0., w*.30, g.w), smoothstep(0., w*.16, h.w), hd)*(.55 + .45*(m1.z*.6 + m2.z*.4));
           vec3 n = normalize(mix(g.xyz, h.xyz*vec3(1., 1., .8), hd*.7) + vec3(m1.xy*.95 + m2.xy*.55, 0.));
           float l = dot(n, luz)*.5 + .5, alto = smoothstep(-w*1.15, -w*.12, p.y), k = smoothstep(.36, .84, l + n.y*.16)*(.10 + .90*alto)*(.50 + .50*hueco);
-          vec3 c = mix(uNubeS*mix(vec3(.80,.86,1.), vec3(1.), alto)*mix(.90, 1., hueco), uNube, k);
+          vec3 c = mix(uNubeS*mix(mix(vec3(.58,.71,.90), vec3(.80,.86,1.), uNoche), vec3(1.), alto*.85 + .15*uNoche)*mix(mix(.78, .90, uNoche), 1., hueco), uNube, k);
           c = mix(c, mix(uNieblaSol, uHalo, .5)*1.10, smoothstep(w*.10, 0., den)*cerca*mix(.85, .5, uNoche)); // el filo, del lado del sol
-          c = mix(c, uNiebla, clamp(${f(bruma)} + .55*(1. - alto), 0., .92));
+          c = mix(c, uNiebla, clamp(${f(bruma)} + mix(.26, .55, uNoche)*(1. - alto), 0., .92));
           col = mix(col, c, a); al = max(al, a);
         }
         gl_FragColor = vec4(col/max(al, .001), al*smoothstep(${f(pie[0])}, ${f(pie[1])}, vP.y - max(cameraPosition.y - 26., 0.)*${f(pie[2] ?? 0)}));

@@ -24,6 +24,8 @@ El mismo trabajo del [873](873-el-paisaje-del-valle.md) y el [874](874-el-paisaj
 | El prado | Celdas parejas: de lejos, un caparazón de tortuga | Parches desiguales y la costura suave de lejos | El verde del atardecer | |
 | El zacate de abajo | Ralo y acostado | Tupido y parado | | |
 
+![Las vueltas del horizonte y del prado](875/vueltas.webp)
+
 ## Lo que pesa
 | | Antes | Ahora |
 |---|---|---|

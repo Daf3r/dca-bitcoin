@@ -19,9 +19,9 @@ export function lejania() {
   const G = new T.Group();
   G.add(
     colcha(),
-    banco({ alto: 27, d: 850, orden: -3, copo: 46, alza: 17, bruma: 0.24, viento: 0.5, s: 3 }),
-    banco({ alto: 20, d: 640, orden: -2, copo: 34, alza: 14, bruma: 0.12, viento: 0.38, s: 7 }),
-    banco({ alto: 14, d: 400, orden: -1.5, copo: 23, alza: 11, bruma: 0.05, viento: 0.3, s: 5 }),
+    banco({ alto: 27, d: 850, orden: -3, copo: 46, alza: 17, bruma: 0.20, viento: 0.5, s: 3 }),
+    banco({ alto: 20, d: 640, orden: -2, copo: 34, alza: 14, bruma: 0.07, viento: 0.38, s: 7 }),
+    banco({ alto: 14, d: 400, orden: -1.5, copo: 23, alza: 11, bruma: 0, viento: 0.3, s: 5 }),
   );
   const roto = new T.Group().add(otroMundo(), pedazosPorLlegar());
   roto.traverse((o) => { o.frustumCulled = false; });
