@@ -23,7 +23,7 @@ const PIEL = {
   roca: 'max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.12)*smoothstep(1.2, 3., P.y))',
   senda: 'c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));',
   claro: 'smoothstep(.5, .75, sen)',
-  cabeza: '', encima: '', brillo: '', // (661) lo que un mundo pinta encima de todo lo demás, y su luz
+  cabeza: '', encima: '', capa: '', brillo: '', // (661) lo que un mundo pinta encima de todo lo demás, y su luz
 };
 /** `cen`: cumbre; `nieve` y `roca`: a qué altura empiezan; `k`: tamaño de las lascas; `piel`: lo que cambia de PIEL. */
 export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, roca = 19.5, k = 1, raices } = {}) {
@@ -81,8 +81,9 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       ${suya.encima}
       // (869) Cada suelo con su textura (texturas.js), en una sola lectura: la del que manda en ese punto.
       float capaS = nieve > .5 ? CAPA_NIEVE : roca > .5 ? CAPA_ROCA : are > .5 ? CAPA_ARENA : max(sen, moj) + (hf - .5)*.3 > .55 ? CAPA_TIERRA : CAPA_ZACATE;
-      vec3 gS; vec2 tS = grano(P, nm, capaS, 0., gS), mS = vec2(m2 - .47, hn - .47)*mix(1.5, .5, roca);
-      c *= 1. + uTrama.x*(tS.x*mix(1.1, .8, roca) + mS.x*.22 + roca*((g1.x - .5)*.34 + (g2.y - .5)*.12)); c *= 1. + uTrama.x*mS.y*vec3(.16, .03, -.10);
+      ${suya.capa}
+      float dur0 = max(roca, nieve); vec3 gS; vec2 tS = grano(P, nm, capaS, 0., gS), mS = vec2(m2 - .47, hn - .47)*mix(1.5, .5, roca); float empina = 1. - .5*(1. - dur0)*smoothstep(.10, .34, inc); gS *= empina; // en lo empinado el zacate se ve de punta: con menos, para que no parezca pelaje
+      c *= 1. + uTrama.x*(tS.x*mix(1.1, .8, roca)*empina + mS.x*.22 + roca*((g1.x - .5)*.34 + (g2.y - .5)*.12)); c *= 1. + uTrama.x*mS.y*vec3(.16, .03, -.10);
       float hiloPrado = 0.;
       if (P.z > 110. && P.z < 147. && abs(P.x) < 54.) {
         float dentro = smoothstep(110.,122.,P.z)*(1.-smoothstep(137.,147.,P.z))*(1.-smoothstep(43.,54.,abs(P.x)));

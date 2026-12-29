@@ -51,9 +51,9 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
       c = mix(c, uNiebla, smoothstep(.52, .86, lomo)*.24); // el cielo en los lomos de la corriente
       c += uBrillo*smoothstep(.90, .985, enc)*(1. - vT)*mix(.16, .10, noche);
       // (869) Las crestas: por un lado les da el sol y por el otro se ven hondas.
-      vec2 qr = vec2(vS.x*.62, vS.y*mix(.42, .25, vT)); float dq = des*.42;
+      if (uTrama.x > 0.) { vec2 qr = vec2(vS.x*.62, vS.y*mix(.42, .25, vT)); float dq = des*.42;
       vec4 cr = mix(texture(uGrano, vec3(qr - vec2(0., dq*f2), CAPA_AGUA)), texture(uGrano, vec3(qr + vec2(.37, .61) - vec2(0., dq*f1), CAPA_AGUA)), k) - .5;
-      float sol = dot(cr.yz, vec2(-.55, -.85)); c *= 1. + uTrama.x*(cr.x*.75 + sol*1.6); c += uBrillo*uTrama.y*smoothstep(.10, .30, sol + cr.x*.35)*mix(.42, .16, noche);
+      float sol = dot(cr.yz, vec2(-.55, -.85)); c *= 1. + uTrama.x*(cr.x*.75 + sol*1.6); c += uBrillo*uTrama.y*smoothstep(.10, .30, sol + cr.x*.35)*mix(.42, .16, noche); }
       // La espuma.
       float choca = 0., estela = 0.;
       if (P.z > 69.) for (int i = 0; i < ${EN_LA_CORRIENTE.length}; i++) {

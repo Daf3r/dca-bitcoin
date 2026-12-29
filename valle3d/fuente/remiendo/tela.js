@@ -53,6 +53,8 @@ Tela remiendo(vec3 P, vec3 N){
 /** Hasta dónde llega el ruedo: 1 adentro. La misma orilla de remiendo-a.js. */
 float ruedo(vec3 P){ vec2 e = P.xz - vec2(27., -5.); float a = atan(e.x, e.y), r = length(e); const float A[13] = float[13](-3.15, -2., -1.57, -1.05, -.7, -.3, 0., .3, .62, 1.05, 1.57, 2., 3.15); const float O[13] = float[13](52., 56., 60., 66., 76., 80., 77., 73., 68., 64., 60., 56., 52.); float o = 52.; for (int i = 0; i < 12; i++) if (a >= A[i] && a <= A[i + 1]) o = mix(O[i], O[i + 1], (a - A[i])/(A[i + 1] - A[i])); return (o + sin(a*11. + 1.)*1.8) - r; }
 `;
+/** (869) De qué está hecho cada pedazo: raso, monte, trigo, piedra quemada, arena, nieve o paño gordo. Va aparte: necesita los materiales (texturas.js). */
+export const DE_QUE = 'float deQue(float t){ return t < 1.5 ? CAPA_PANO : t < 3.5 ? CAPA_ZACATE : t < 4.5 ? CAPA_ROCA : t < 5.5 ? CAPA_ARENA : t < 6.5 ? CAPA_NIEVE : CAPA_PANO; }';
 /** Lo mismo en JavaScript: en qué pedazo cae ese punto, cuál le sigue y a cuánto (en la pantalla) está la costura. */
 export const pedazoEn = (x, y, z) => {
   const { sin } = Math, u = x + 2.4 * (sin(x * 0.11 + z * 0.07 + 1) + 0.6 * sin(z * 0.19 - y * 0.13)), v = y - 0.36 * Math.abs(z + 6) + 1.7 * (0.6 * sin(z * 0.09 - x * 0.06 + 2) + 0.5 * sin(x * 0.17 + y * 0.11)); let m = 1e9, n = 1e9, a = 0, b = 0;

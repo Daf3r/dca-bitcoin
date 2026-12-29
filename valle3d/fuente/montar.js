@@ -83,7 +83,7 @@ import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad, llegan, pielYLinea } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
-import { granos } from './texturas.js';
+import { granos, trama } from './texturas.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { enUna } from './una-pieza.js';
 import { vegetacion } from './vegetacion.js';
@@ -1800,6 +1800,7 @@ export async function montar(lienzo, op) {
     mueve(vive);
     if (VIVAS[cual]?.pose.boca || (tP < 1 && deP?.boca)) encuadra(0); // va dentro de algo que se acaba de mover
     // Rehacer las sombras y el espejo unas 45 veces por segundo basta: en un monitor de 240 Hz no hace falta en uno de cada dos cuadros.
+    trama(CALIDAD[ritmo.nivel][3], dt);
     const cada = Math.max(CALIDAD[ritmo.nivel][1], conAhorro ? Math.round(fps / 45) : 0);
     cuadro++;
     // Las sombras y el espejo se turnan: nunca caen en el mismo cuadro.

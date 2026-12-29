@@ -83,7 +83,7 @@ export function refugios() {
         m.caja(1.42, 0.09, 0.09, MAD, { z: 1.7, y: -0.05 });
       });
     }
-    m.cil(2.05, 0.18, 1.35, '#2f8a72', { y: 4.78, n: 8 }).cil(2.12, 2.05, 0.14, '#246b5a', { y: 4.1, n: 8 }).esfera(0.2, '#ffce5a', { y: 5.5, n: 10 });
+    m.cil(2.05, 0.18, 1.35, '#2f8a72', { y: 4.78, n: 8, de: 'tejuela' }).cil(2.12, 2.05, 0.14, '#246b5a', { y: 4.1, n: 8, de: 'tejuela' }).esfera(0.2, '#ffce5a', { y: 5.5, n: 10 });
   });
   b.push([t.x + 2.7, t.y, t.z - 0.9, 8.8, 1.25, NARANJA]);
   ha.push([t.x, t.y + 3.9, t.z + 1.2, 4]);

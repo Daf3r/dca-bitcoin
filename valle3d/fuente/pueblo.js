@@ -101,8 +101,8 @@ function toldo(m, x, y, z, w, sal, colores) {
   const n = Math.round(w / 0.36), pw = w / n;
   for (let i = 0; i < n; i++) {
     const cx = x - w / 2 + (i + 0.5) * pw, c = tela('toldo', colores[i % 2]);
-    m.caja(pw, 0.06, sal * 1.08, c, { x: cx, y: y - sal * 0.2, z: z + sal / 2, rx: 0.4 });
-    m.cil(pw / 2, pw / 2, 0.06, c, { x: cx, y: y - sal * 0.41, z: z + sal * 0.995, rx: Math.PI / 2, n: 12 });
+    m.caja(pw, 0.06, sal * 1.08, c, { x: cx, y: y - sal * 0.2, z: z + sal / 2, rx: 0.4, de: 'tela' });
+    m.cil(pw / 2, pw / 2, 0.06, c, { x: cx, y: y - sal * 0.41, z: z + sal * 0.995, rx: Math.PI / 2, n: 12, de: 'tela' });
   }
 }
 
@@ -238,15 +238,16 @@ export function aguaViva() {
 }
 export function fuente(m, X, Z) {
   const y = PISO, P = '#efe3c8', PO = '#cbb894';
-  m.torno([[2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5]], P, { x: X, y, z: Z, n: 40 });
+  const de = 'piedra'; // (869)
+  m.torno([[2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5]], P, { x: X, y, z: Z, n: 40, de });
   // Cerrar la base y el fondo con discos evita las caras de área cero en el eje del torno.
   for (const [r, h, giro] of [[2.75, 0, 1], [2.12, 0.5, -1]]) {
     const a = giro * Math.PI / 2;
-    m.pon(new T.CircleGeometry(r, m.redondo(40), a), P, { x: X, y: y + h, z: Z, rx: a });
+    m.pon(new T.CircleGeometry(r, m.redondo(40), a), P, { x: X, y: y + h, z: Z, rx: a, de });
   }
   m.en({ x: X, y, z: Z }, cenefa);
-  m.torno([[0.5, 0.4], [0.34, 0.75], [0.24, 1.3], [0.3, 1.5], [0.7, 1.62], [1.28, 1.86], [1.36, 2.0], [1.24, 2.02], [1.1, 1.92], [0.24, 1.86]], PO, { x: X, y, z: Z, n: 28 });
-  m.torno([[0.2, 1.8], [0.15, 2.3], [0.2, 2.45], [0.5, 2.56], [0.62, 2.7], [0.56, 2.72], [0.1, 2.66]], P, { x: X, y, z: Z, n: 20 }).cil(0.1, 0.05, 0.3, '#ffce5a', { x: X, y: y + 2.85, z: Z, n: 10 });
+  m.torno([[0.5, 0.4], [0.34, 0.75], [0.24, 1.3], [0.3, 1.5], [0.7, 1.62], [1.28, 1.86], [1.36, 2.0], [1.24, 2.02], [1.1, 1.92], [0.24, 1.86]], PO, { x: X, y, z: Z, n: 28, de });
+  m.torno([[0.2, 1.8], [0.15, 2.3], [0.2, 2.45], [0.5, 2.56], [0.62, 2.7], [0.56, 2.72], [0.1, 2.66]], P, { x: X, y, z: Z, n: 20, de }).cil(0.1, 0.05, 0.3, '#ffce5a', { x: X, y: y + 2.85, z: Z, n: 10 });
   // El barquito de papel de siempre.
   m.pon(new T.ConeGeometry(0.42, 0.24, 4).rotateX(Math.PI), '#e8573c', { x: X + 1.4, y: y + 0.86, z: Z + 0.95, sx: 1.2, sz: 0.55 }).pon(prisma(0.5, 0.62, 0.03), '#fff6e2', { x: X + 1.42, y: y + 0.96, z: Z + 0.95 });
   const partes = [];
@@ -350,10 +351,11 @@ function plaza(m) {
   t.anisotropy = 8;
   const curva = orillaDePlaza();
   const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO + SUELO_DE_PLAZA.cabeza, color: /* glsl */ `float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;
+    ${SUELO_DE_PLAZA.antes ?? ''}
     // (869) Cada adoquín con su grano y su lomo: la junta queda honda, con tierra y algo de musgo.
-    vec3 gL; vec2 tL = grano(vMundo, vec3(0., 1., 0.), CAPA_PIEDRA, 0., gL), mL = manchas(vMundo); vec2 pasoL = vec2(.006, 0.);
-    float jL = dot(texture2D(map, vMapUv).rgb, vec3(.6)), hondoL = 1. - smoothstep(.62, .72, jL);
-    gL += vec3(dot(texture2D(map, vMapUv + pasoL.xy).rgb, vec3(.6)) - jL, 0., jL - dot(texture2D(map, vMapUv + pasoL.yx).rgb, vec3(.6)))*1.3;
+    vec3 gL; vec2 tL = grano(vMundo, vec3(0., 1., 0.), ${SUELO_DE_PLAZA.capa ?? 'CAPA_PIEDRA'}, ${SUELO_DE_PLAZA.veta ?? '0.'}, gL), mL = manchas(vMundo); vec2 pasoL = vec2(.006, 0.);
+    float jL = dot(texture2D(map, vMapUv).rgb, vec3(.6)), hondoL = (1. - smoothstep(.62, .72, jL))*${SUELO_DE_PLAZA.adoquin ?? '1.'};
+    gL += ${SUELO_DE_PLAZA.adoquin ?? '1.'}* vec3(dot(texture2D(map, vMapUv + pasoL.xy).rgb, vec3(.6)) - jL, 0., jL - dot(texture2D(map, vMapUv + pasoL.yx).rgb, vec3(.6)))*1.3;
     diffuseColor.rgb *= (1. + uTrama.x*(tL.x*1.1 + mL.x*.14))*(1. + uTrama.x*mL.y*vec3(.05, .01, -.06));
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*mix(vec3(.80, .74, .62), vec3(.66, .78, .48), smoothstep(-.1, .3, mL.y)), uTrama.z*hondoL*.8);
     ${SUELO_DE_PLAZA.color}`,

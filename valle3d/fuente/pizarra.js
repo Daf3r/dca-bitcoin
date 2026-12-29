@@ -21,7 +21,7 @@ export function pendon(m, x, y, z, w = 0.6, h = 1.5, ry = 0) {
   m.en({ x, y, z, ry }, () => {
     m.cil(0.035, 0.035, w + 0.24, '#8a5a34', { rz: PI / 2, n: 6 });
     for (const s of [-1, 1]) m.esfera(0.07, ORO, { x: s * (w / 2 + 0.14), n: 7 });
-    m.placa(f(w, h, w * 0.32), 0.03, ORO, { z: -0.015, bisel: 0.001 }).placa(f(w * 0.84, h - w * 0.12, w * 0.3), 0.03, ANILES[0], { z: 0.012, bisel: 0.001 });
+    m.placa(f(w, h, w * 0.32), 0.03, ORO, { z: -0.015, bisel: 0.001, de: 'tela' }).placa(f(w * 0.84, h - w * 0.12, w * 0.3), 0.03, ANILES[0], { z: 0.012, bisel: 0.001, de: 'tela' });
     m.caja(w * 0.13, h * 0.62, 0.02, ORO, { y: -h * 0.36, z: 0.05 });
   });
 }

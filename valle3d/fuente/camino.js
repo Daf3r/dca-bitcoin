@@ -204,8 +204,8 @@ export function cabana(m, v) {
   m.caja(3.9, 2.1, 2.6, MADO, { y: 1.05 });
   for (const s of [-1, 1]) m.pon(prisma(3.3, 1.5, 0.3), '#b87643', { x: 1.85 * s, y: 2.2, ry: Math.PI / 2 });
   for (const s of [-1, 1]) {
-    m.bloque(5.1, 0.2, 2.5, '#d9583a', { y: 2.98, z: 0.93 * s, rx: 0.72 * s, r: 0.05 });
-    for (let k = 0; k < 4; k++) m.bloque(5.16, 0.1, 0.62, k % 2 ? '#e8714a' : '#cf4f34', { y: 2.98 - (k - 1.5) * 0.4 + 0.12, z: (0.93 + (k - 1.5) * 0.46 + 0.06) * s, rx: 0.79 * s, r: 0.04 });
+    m.bloque(5.1, 0.2, 2.5, '#d9583a', { y: 2.98, z: 0.93 * s, rx: 0.72 * s, r: 0.05, de: 'tejuela' });
+    for (let k = 0; k < 4; k++) m.bloque(5.16, 0.1, 0.62, k % 2 ? '#e8714a' : '#cf4f34', { y: 2.98 - (k - 1.5) * 0.4 + 0.12, z: (0.93 + (k - 1.5) * 0.46 + 0.06) * s, rx: 0.79 * s, r: 0.04, de: 'tejuela' });
   }
   m.cil(0.16, 0.16, 5.2, '#b8432c', { y: 3.86, rz: Math.PI / 2, n: 8 });
   m.bloque(0.7, 1.7, 0.7, '#8e9aa0', { x: -1.2, y: 3.9, z: -0.7, r: 0.08 }).bloque(0.9, 0.2, 0.9, '#6d7b84', { x: -1.2, y: 4.8, z: -0.7, r: 0.05 });
@@ -279,9 +279,9 @@ export function banderas(b, { luz = false, hasta = [22, 42], baja = 3.9, giroTor
   for (const [x, y, z, alto, s, color] of b) {
     m.cil(0.09, 0.07, alto, '#8a5a34', { x, y: y + alto / 2, z, n: 8 }).esfera(0.17, '#ffce5a', { x, y: y + alto + 0.08, z, n: 10 });
     p.en({ x: x + 0.05, y: y + alto - 1.05 * s, z, s }, () => {
-      p.pon(tela, color);
+      p.pon(tela, color, { de: 'tela' });
       const tono = color === NARANJA ? '#fff3dc' : '#6e3410';
-      p.pon(pico(0.03), tono).pon(pico(-0.03), tono);
+      p.pon(pico(0.03), tono, { de: 'tela' }).pon(pico(-0.03), tono, { de: 'tela' });
     });
   }
   const palo = new T.Mesh(m.geometria(), mate()), g = p.geometria();
