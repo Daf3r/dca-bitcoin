@@ -1204,7 +1204,28 @@ export async function montar(lienzo, op) {
     return { p, o, fov, aire: 0.3 };
   };
   /** Las vistas que se mueven solas: la cámara va con alguien. `empieza` y `acaba` los llama `ve`. */
-  const VIVAS = { gato: gat, teleferico: cabi, globo: eng };
+  const VIVAS = { gato: gat, teleferico: cabi, globo: eng, envivo: { get pose() { return escena?.pose ?? pose; }, empieza() {}, acaba() {} } };
+  /** (802) La escena de la tele en vivo que corre ahora (tele-viva.js): lleva la cámara, el sol y a «Tú». @type {any} */
+  let escena = null;
+  /** @type {any} */
+  let viva1 = null;
+  const LAVIVA = 'tele-viva', prestado = {
+    e, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
+    get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
+    casa: () => portada(),
+    sol: (/** @type {number | null} */ h) => pasaElDia(h),
+    /** Pone otro día de una vez, con «Tú» en el metro `s`; sin él, donde va hoy. */
+    dia(d, s, hoy) { otroDia(d, s === null ? enCamino(altitud, campos) : enLargo(s), hoy); if (tv.letrero) tv.letrero.grupo.visible = hoy; espejo = 0; aplaza = false; },
+    /** Los faroles de aquel día; sin lista, los de hoy. */
+    semanas(l, s) { if (l) linternas.reparte(l, s); else reparte(); },
+    /** «Tú» en el metro `s`, andando o no, con el camino encendido hasta `luz`. */
+    tu(s, anda, luz, frente) { tu = enLargo(s); osos.ponTu(tu, anda, false, frente ?? tv.frente); U.uTu.value = luz; linternas.hasta(luz, reloj); avisos?.hasta(luz); luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7); },
+    bandera: (i, k) => ponBandera(i, k),
+    salta: (p, talla) => chi.salta(p, talla),
+    saluda(si) { if (si) yo.hola = [reloj, Infinity]; else if (yo.hola) yo.hola[1] = reloj; },
+    /** Se acabó, o la que sigue ya no lleva la cámara. `deCasa`: la pantalla está tapada, así que la cámara puede volver a la portada sin que se vea. */
+    sigue(otra1, deCasa) { escena = otra1; if (deCasa) { [cual, saleDe, tP, vira] = ['portada', '', 1, null]; pose = portada(); encuadra(0); } else if (cual === 'envivo') ve('portada', 1, 0.8); pide(); },
+  };
   const sigueCarta = (k) => (k === 'plaza' || k === 'historia') && miraba === correo;
   let conLosTres = '', cenaban = null; // (681) el rato que se mira: si se van a otro, la cámara los sigue; (735) y se acerca o se aleja con la cena
   let nadan = 0, rodea = false, porSoltar = false; // `rodea`: la cámara va o viene de la cumbre, dándole la vuelta (553); `porSoltar`: al llegar abajo queda libre
@@ -1229,6 +1250,15 @@ export async function montar(lienzo, op) {
     espejo = 0;
     alCambiar?.();
     pide();
+  }
+  /** Empieza una escena en vivo: la cámara es suya desde donde está. */
+  async function enVivo(cual1, op1) {
+    const m = hay(LAVIVA) ?? await trae(LAVIVA);
+    if (destruido || escena) return null;
+    viva1 ??= m.enVivo(prestado);
+    escena = viva1[cual1](op1);
+    ve('envivo', 1, 0.001);
+    return escena;
   }
   /** Vuela a otra vista. `calma`: cuántas veces más despacio; `seg`: los segundos que tarda, si tienen que ser esos. */
   function ve(k, calma = 1, seg = 0, miraOficio = '') {
@@ -1598,7 +1628,7 @@ export async function montar(lienzo, op) {
     const enCasa = cual === 'portada' && tP >= 1 && !guia && !libre && !maq.dentro;
     if (alFondo.length && !enOrilla && alFondo[0].castShadow === enCasa) for (const o of alFondo) o.castShadow = !enCasa;
     // (680) El letrero de la tele, y «Tú» que se voltea hacia la cámara que viene a verlo.
-    if (tv.mueve(dt, { deUna: FOTO || !cuadro || reposo.matches, cerca: cual === 'compra' ? paso(0.55, 0.9, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.45, 0.85, tP) : 0 })) { if (!sube) ponTu(); }
+    if (tv.mueve(dt, { deUna: FOTO || !cuadro || reposo.matches, cerca: cual === 'compra' ? paso(0.55, 0.9, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.45, 0.85, tP) : 0 })) { if (!sube && !escena?.lleva) ponTu(); }
     tv.despeja(dt, FOTO || !cuadro || reposo.matches, Boolean(mom?.reyes.length), veg.userData.sinMagueyes);
     if (tv.guarda.length) avisos.guarda(tv.guarda, cual === 'compra' ? paso(0.05, 0.4, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.6, 0.95, tP) : 0);
     // «Tú» es uno solo: a medio vuelo deja de estar en la montaña y está en la orilla.
@@ -1712,12 +1742,13 @@ export async function montar(lienzo, op) {
     if ((LIGERO || ventanita) && antes && ahora - antes < 30) { pide(); return; }
     // Cambiar de tamaño borra el lienzo: se hace justo antes de pintar, y no se nota.
     if (otroNivel) { otroNivel = false; nitidez(); espejo = 0; }
-    const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = helado ? 0 : pasa === null || guia ? dt : dt * 3;
+    const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = helado ? 0 : pasa === null || guia || escena ? dt : dt * 3;
     antes = ahora;
     const quieto = reposo.matches && !FOTO;
     if (!quieto) reloj += vive;
     const seguido = Math.min(0.25, real);
-    if (guia && guia.luz !== null) actual = mezclaHoras(actual, luzDelPaso(pasa), cerca1(seguido, 6));
+    if (escena && !escena.va(seguido)) escena = null;
+    if (pasa !== null && (escena || (guia && guia.luz !== null))) actual = mezclaHoras(actual, luzDelPaso(pasa), cerca1(seguido, escena ? 3.4 : 6));
     else if (pasa !== null) actual = luzDelPaso(pasa);
     else if (tHora < 1) {
       tHora = Math.min(1, tHora + dt / (quieto ? 0.01 : 2.4));
@@ -1932,6 +1963,8 @@ export async function montar(lienzo, op) {
       /** Ya está ahí: levanta la patita y saluda hasta que se le dice. */
       saluda(si = true) { if (si) yo.hola = [reloj, Infinity]; else if (yo.hola) yo.hola[1] = reloj; pide(); },
       get gente() { return osos.todos; },
+      /** (802) Una escena de la tele en vivo: `cual`, de tele-viva.js. Devuelve la que corre, con su `t` y su `corta`. */
+      enVivo, get escena() { return escena; },
       /** Los letreros del camino que se guardan mientras la cámara está con «Tú»: se verían a medias. Lo usan las pruebas. */
       get guarda() { return tv.guarda; },
     },
@@ -1947,6 +1980,7 @@ export async function montar(lienzo, op) {
     cabezaDe: (nombre) => { if (gru.dentro) return gru.tocado && enPantalla(v4.copy(gru.tocado)); if (nombre === 'El gato escondido') { const c = gat.cabeza ?? vis.oculto.cabeza; return c ? enPantalla(v4.copy(c), 0, 1.1) : undefined; } if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = aLaMano().find((o) => o.nombre === nombre); return s && enPantalla(osos.cabeza(s, 1.12)); },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0, gira = 0) {
+      if (escena?.lleva) { sube = null; altitud = a; return; } // (802) la tele está en otro día: ya se verá al volver
       const hasta = enCamino(a, campos).s;
       if (ms > 0 && a > altitud) gua?.compra(reloj); // los guardianes empujan con él
       if (ms > 0 && !reposo.matches) sube = { de: altitud, a, s: tu.s, hasta, t: 0, dura: Math.max(ms / 1000, her.alMenos(tu.s, hasta, (u) => mezcla(tu.s, hasta, suaveSube(u)))), gira }; // (673) si los tres lo saludan y va a pasar de su casa, les da tiempo de entrar
@@ -2207,6 +2241,7 @@ export async function montar(lienzo, op) {
       juguetes?.destruye();
       alla.destruye();
       ori.destruye();
+      viva1?.destruye();
       viva = false;
       destruido = true;
       juntas?.cierra();

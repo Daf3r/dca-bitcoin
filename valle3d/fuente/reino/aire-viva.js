@@ -1,0 +1,14 @@
+// (802) El aire de un recuerdo en el reino: el humo violeta y oro de un conjuro, con estrellitas, y las letras que el mago escribe con su bastón.
+export const NUBE = /* glsl */ `
+  float a = atan(q.y, q.x), r = length(q), g1 = a + 1.7/(r + .55) - uT*.42; vec2 e = vec2(cos(g1), sin(g1))*r;
+  float w = 0.; d = 0.;
+  for (int i = 0; i < 3; i++) { float f = fract(uT*.12 + float(i)/3.), k = smoothstep(0., .3, f)*smoothstep(1., .62, f), z = mix(2.3, .5, f); d += k*fbm(e*z + float(i)*5.1); w += k; }
+  d = d/max(w, .001)*1.12;
+  c = mix(vec3(.24, .13, .42), vec3(.62, .40, .78), smoothstep(.2, .62, d));
+  c = mix(c, vec3(1., .80, .52), smoothstep(.50, .86, d)*.85);
+  for (int i = 0; i < 2; i++) { vec2 g = e*(3.1 + float(i)*2.3) + vec2(float(i)*4.7, uT*.08), n = floor(g), s = azar2(n + 5.3*float(i)); vec2 p = abs(fract(g) - .5 - .3*(s - .5));
+    float t = .5 + .5*sin(uT*(1.5 + s.y*2.4) + s.x*6.3); c += vec3(1., .90, .62)*exp(-(p.x + p.y + p.x*p.y*60.)*13.)*t*t*step(.45, s.x)*1.1; }`;
+/** Oro bruñido, con el filo morado; salen de la punta del bastón. */
+export const LETRAS = {
+  fuente: 'Fraunces', peso: 700, relleno: ['#fff7da', '#ffcf6a'], filo: '#3b1d5c', sombra: 'rgba(36, 14, 66, .66)', halo: 'rgba(206, 150, 255, .5)', chispa: [1, 0.84, 0.46], vuela: [0, 0], junta: 0, costura: false,
+};

@@ -9,6 +9,7 @@ import { colgarObra, dibujoDe, detalleDe, leyendaDeSala } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
 import { paginasSala, laminaSala, escenaDeSala, lucesDeSala } from './sala.js';
 import { cargarRed } from './red.js';
+import { tele } from './tresd.js';
 import { CLAVE_DUERME, horaReloj, teleDuermeActiva } from './reloj-tv.js';
 
 export { horaReloj, teleDuermeActiva };
@@ -553,7 +554,8 @@ export function latir(ahoraMs = Date.now()) {
     if (!sala.pausa && sala.paginas[sala.indice].escena && sala.dia !== window.libroCielo.dia()) pintarLamina();
     return;
   }
-  if (estado.modo === 'marco' && ahoraMs >= silencioHasta) mostrarMarco(estado.marco);
+  // (802) Con el valle en 3D, el turno se cuenta sin salir de él; el cuadro es de donde no lo hay.
+  if (estado.modo === 'marco' && ahoraMs >= silencioHasta) { if (tele.turno?.(estado.marco)) ocultarMarco(); else mostrarMarco(estado.marco); }
   else if (S.cargado && h === 18 && m === 1 && !ritualEnCurso && !compra &&
            cierreVisto !== hoyISO() && ahoraMs >= silencioHasta) {
     cierreVisto = hoyISO();

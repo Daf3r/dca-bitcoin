@@ -1,0 +1,60 @@
+// (801) Por dónde va la cámara en un recuerdo: de la portada al pie del camino, de ahí a «Tú», y de vuelta por otro lado. Es una sola curva, sin cortes y sin pararse del todo.
+import * as T from 'three';
+import { OJO } from './encuadre.js';
+import { enLargo } from './terreno.js';
+import { mezcla, tope } from './util.js';
+import { encuadre } from './vuelo-tele.js';
+
+/** Los segundos de cada cosa. `tapa`: la nube cubre la pantalla y se cambia el día; `llega`: «Tú» ya está en su sitio; `lee`: la fecha entera; `va`: se deshace. */
+export const PASOS = { sale: 1.2, sol: 1.3, nube: 4.3, tapa: 6.2, abre: 6.7, claro: 9, luz: 8.4, anda: 11.3, llega: 14.6, escribe: 15.2, lee: 18.2, borra: 28.2, nube2: 29.8, tapa2: 31.7, abre2: 32.2, claro2: 34.4, corre: 33, hoy: 37.6, fin: 40 };
+const PASO = 0.1, v = new T.Vector3();
+/** Alisa una lista de números con una campana de `s` segundos: donde había una esquina queda una curva. */
+function alisa(l, s) {
+  const n = Math.round((s * 3) / PASO), w = Array.from({ length: 2 * n + 1 }, (_, i) => Math.exp(-(((i - n) * PASO) ** 2) / (2 * s * s))), todo = w.reduce((a, b) => a + b);
+  return l.map((_, i) => w.reduce((a, k, j) => a + k * l[tope(i + j - n, 0, l.length - 1)], 0) / todo);
+}
+/** Una ruta por puntos clave: [segundo, desde dónde, hacia dónde, abertura, vaivén]. Entre uno y otro la velocidad no brinca, y al final se alisa entera. */
+export function ruta(puntos, dura) {
+  const k = puntos.map(([t, p, o, fov, aire]) => [t, [...p, ...o, fov, aire]]), N = Math.round(dura / PASO) + 1;
+  const m = k.map(([t, a], i) => a.map((x, j) => {
+    if (!i || i === k.length - 1) return 0;
+    const [t0, b] = k[i - 1], [t1, c] = k[i + 1], u = (x - b[j]) / (t - t0), w = (c[j] - x) / (t1 - t);
+    return u * w <= 0 ? 0 : (2 * u * w) / (u + w);
+  }));
+  const l = k[0][1].map((_, j) => alisa(Array.from({ length: N }, (_, n) => {
+    const t = n * PASO;
+    let i = 1;
+    while (i < k.length - 1 && k[i][0] < t) i++;
+    const d = k[i][0] - k[i - 1][0], u = tope((t - k[i - 1][0]) / d), a = k[i - 1][1][j], b = k[i][1][j];
+    return a + (b - a) * u * u * (3 - 2 * u) + d * u * (1 - u) * ((1 - u) * m[i - 1][j] - u * m[i][j]);
+  }), 0.55));
+  const en = (j, t) => { const q = tope(t / PASO, 0, N - 1.001), i = Math.floor(q); return mezcla(l[j][i], l[j][i + 1], q - i); };
+  return (t) => ({ p: new T.Vector3(en(0, t), en(1, t), en(2, t)), o: new T.Vector3(en(3, t), en(4, t), en(5, t)), fov: en(6, t), aire: en(7, t) });
+}
+/** La toma de «Tú» en el metro `s`, con lo medido (recuerdo-plano.js): `fila`, [metro, giro, lejos, alto, lado, abertura, corre, alza, x, y de la fecha]. */
+export function tomaDe(s, fila, as) {
+  const [, giro, lejos, alto, lado, fov, corre, alza] = fila;
+  return encuadre(enLargo(s).p, { giro, lejos, alto, lado, fov, corre, alza, gorro: 9 }, as);
+}
+/** El recuerdo entero, desde la cámara de la portada (`casa`) y otra vez en ella. */
+export function rutaDelRecuerdo(s, fila, as, casa) {
+  const F = tomaDe(s, fila, as), tu = enLargo(s).p, pie = enLargo(Math.min(9, s)).p, l = (/** @type {T.Vector3} */ q, x = 0, y = 0, z = 0) => [q.x + x, q.y + y, q.z + z], P = PASOS;
+  const aLado = v.subVectors(F.o, F.p).setY(0).normalize().clone(), dx = -aLado.z, dz = aLado.x; // hacia la derecha de la toma
+  const corre = (/** @type {number} */ m, atras = 0, sube = 0) => l(F.p, dx * m - aLado.x * atras, sube, dz * m - aLado.z * atras), lado = fila[4];
+  // Primero, el pie del camino visto desde el prado: ahí asoma la luz. De ahí se va hacia arriba con ella.
+  const A = [pie.x - 6, Math.max(15, F.p.y * 0.35 + 8), Math.max(pie.z + 34, 132)], medio = F.p.clone().lerp(v.set(...A), 0.42);
+  const sale = tu.clone().lerp(casa.o, 0.35), alto = Math.max(F.p.y + 11, 26);
+  return ruta([
+    [0, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire], [P.sale, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire],
+    [P.tapa, [A[0] - 3, A[1] + 1.5, A[2] + 12], [pie.x - 3, 2.2, pie.z], 33, 0.3],
+    [P.claro, A, [pie.x, 3.4, pie.z - 4], 34, 0.2],
+    [(P.claro + P.llega) / 2, l(medio, 0, 3, 5), l(pie.clone().lerp(tu, 0.62), 0, 2.5), 35, 0.2],
+    [P.llega, corre(-2.6 * lado, 2.6, 0.6), l(F.o), F.fov, 0.2],
+    [P.borra, corre(2.2 * lado, 0, 0.2), l(F.o), F.fov, 0.2],
+    [P.tapa2, corre(5 * lado, 13, 6), l(sale, 0, 2), F.fov + 1.5, 0.3],
+    [P.claro2, [(F.p.x + casa.p.x) / 2, alto, (F.p.z + casa.p.z * 1.6) / 2.6], l(sale, 0, 4), 33, 0.4],
+    [P.fin - 1.2, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire], [P.fin, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire],
+  ], P.fin);
+}
+/** La cámara de la portada, para medir sin pantalla. */
+export const CASA = { p: OJO, o: new T.Vector3(0, 17.6, 23), fov: 29.8, aire: 1 };

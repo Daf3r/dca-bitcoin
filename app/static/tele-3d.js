@@ -9,6 +9,7 @@ import { planoSiguiente } from './director-camara.js';
 import { altitud, entero, escalaMontana, nombreHito } from './lib.js';
 import { datosOrilla } from './orilla-datos.js';
 import { hoyDelValle } from './paisaje-3d.js';
+import { aniosDe, recuerdosDelLibro } from './tele-recuerdos.js';
 import { tele } from './tresd.js';
 
 const raiz = document.documentElement, cielo = window.libroCielo;
@@ -134,8 +135,55 @@ async function alCielo({ hasta, dura }, { alAlzar, alLlegar, alVolver }) {
   await dura(0.7);
   valle.ve('portada', 1, ALZA);
 }
+// ── (802) En vivo: cada diez minutos, un programa sin salir del valle ──
+/** El que corre ahora: `corta`, para lo que no puede esperar. @type {{ corta: (ya: () => void, deUna?: boolean) => void } | null} */
+let viva = null;
+let hecho = -1;
+/** Si ya han pasado estos segundos del turno, se deja para el siguiente: a medias no se entiende. */
+const TARDE_YA = 9, TURNO = 40;
+/** Empieza el recuerdo que se le diga. @param {import('./tele-recuerdos.js').Recuerdo} que */
+function recuerda(que) {
+  if (!puede()) return false;
+  const t = tanda(), v = valle, hoy = cielo.dia();
+  t.hace(async () => {
+    const url = new URL('./tele-viaje.js', import.meta.url);
+    url.search = new URL(import.meta.url).search;
+    const { alRecuerdo } = await import(url.href);
+    await aCasa(t);
+    raiz.setAttribute('data-tv-vuela', 'recuerdo');
+    let fin = false;
+    const suya = await alRecuerdo(v, que, { libro: true, anios: aniosDe(que.fecha, hoy), alFin: () => { fin = true; } });
+    viva = suya;
+    await t.hasta(() => fin || !suya);
+    viva = null;
+    await acaba(t);
+  });
+  return true;
+}
+/** El turno de este rato. Devuelve si lo toma: entonces no sale el cuadro de siempre. @param {{ vuelta: number, faltaMs: number }} marco */
+function turno(marco) {
+  if (marco.vuelta === hecho) return true;
+  if (!puede() || !R.items?.length) return false;
+  const l = recuerdosDelLibro(R.items, cielo.dia());
+  if (!l.length) return false;
+  hecho = marco.vuelta;
+  if (TURNO - marco.faltaMs / 1000 > TARDE_YA) return true;
+  return recuerda(l[((marco.vuelta % l.length) + l.length) % l.length]);
+}
+/** Lo que se estaba viendo deja el sitio, sin cortes. Devuelve si había algo. */
+function cedeA(/** @type {() => void} */ ya, deUna = false) {
+  if (!viva) return false;
+  const v = viva;
+  viva = null;
+  volando = {}; // su tanda se acaba aquí
+  v.corta(() => { volando = null; lugar = 'portada'; ya(); }, deUna);
+  return true;
+}
 /** La cámara va con «Tú», que anda lo que subió con esta compra y saluda; al otro lado sale la cifra; y vuelve. Si con ella se llegó a una meta, `meta` sale antes de volver. Devuelve si pudo. */
-function compra({ antes, alSalir, alLlegar, alVolver, alTerminar, meta = null }) {
+function compra(q) {
+  // Una compra gana siempre: si la tele estaba en otro día, la nube la trae a hoy y de ahí sale.
+  if (cedeA(() => { if (!compra(q)) q.alTerminar?.(); })) { raiz.setAttribute('data-tv-vuela', 'compra'); return true; }
+  const { antes, alSalir, alLlegar, alVolver, alTerminar, meta = null } = q;
   if (!puede()) return false;
   const esc = escalaMontana(antes, 3); // la montaña que se ve: si con esta compra crece, crece después (paisaje-3d.js: creceLuego)
   if (esc.campos.join() !== escala) return false;
@@ -172,6 +220,7 @@ function compra({ antes, alSalir, alLlegar, alVolver, alTerminar, meta = null })
 }
 /** (682) La meta sola, si no la trajo una compra que se acabe de ver: la tele se abrió después. */
 function meta(m) {
+  if (cedeA(() => { if (!meta(m)) raiz.removeAttribute('data-tv-vuela'); })) return true;
   if (!puede()) return false;
   const t = tanda();
   raiz.setAttribute('data-tv-vuela', 'meta');
@@ -199,16 +248,21 @@ export function enTele(suyo, campos) {
   tele.ir = (k, calma = 1.2) => ve(k, calma, 60);
   suyo.tele.pon(true);
   tele.letrero = suyo.tele.letrero;
-  Object.assign(tele, { compra, meta, reparte, claro: () => suyo.tele.claro });
+  Object.assign(tele, { compra, meta, reparte, turno, recuerda, claro: () => suyo.tele.claro });
   tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);
+  // Si la pantalla se apaga o el aparato se duerme a medio camino, al volver es hoy.
+  const alTapar = () => { if (document.hidden) cedeA(() => raiz.removeAttribute('data-tv-vuela'), true); };
+  document.addEventListener('visibilitychange', alTapar);
   return () => {
     clearInterval(reloj);
+    document.removeEventListener('visibilitychange', alTapar);
+    cedeA(() => {}, true);
     raiz.removeAttribute('data-tv-pasea');
     cartel.remove();
     suyo.tele.saluda(false);
-    tele.ir = tele.claro = tele.letrero = tele.compra = tele.meta = tele.reparte = null;
+    tele.ir = tele.claro = tele.letrero = tele.compra = tele.meta = tele.reparte = tele.turno = tele.pasado = null;
     raiz.removeAttribute('data-tv-vuela');
     if (lugar !== 'portada' || volando) suyo.ve('portada', 1.2);
     volando = null;

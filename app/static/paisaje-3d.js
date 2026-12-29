@@ -125,7 +125,7 @@ async function encender() {
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle, nivel: calidad.nivel, alAjustar: calidad.alAjustar,
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, poste: sitioPoste, campos: esc.campos.length,
-      franja: lugares.altoFranja, marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), cristales: cristales(), alCristal: delCristal, dia: hoyDelValle(), orilla: datosOrilla(), doce: desdeLasDoce, t: sigue, alPintar: coloca, alPerder: apagar,
+      franja: lugares.altoFranja, marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), cristales: cristales(), alCristal: delCristal, dia: hoyDelValle(), orilla: datosOrilla(), doce: () => tele.pasado?.doce() ?? desdeLasDoce(), t: sigue, alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
@@ -223,7 +223,7 @@ function alDiario() {
 /** (501) La noche de la incursión, si alguien la activó en los retratos: el valle se queda en ella a cualquier hora. */
 const incursion = () => $('montana').hasAttribute('data-incursion');
 const hora = () => (incursion() ? 'incursion' : HORA[raiz.dataset.cielo]);
-function alDia() {
+export function alDia() {
   if (!valle) { encender(); return; }
   if (!permitido()) { apagar(); return; }
   if (fuera?.quieto) { descansa(); return; }
@@ -231,7 +231,7 @@ function alDia() {
   valle.ponIncursion(incursion());
   valle.cambiaHora(hora());
   // (572) La semana del libro va en la pizarra solo aquí; en la ventanita, que flota sobre lo que uno esté haciendo, y en un día de otro año, la del pueblo.
-  const otro = fuera?.dia?.(), dia = otro ?? hoyDelValle();
+  const otro = fuera?.dia?.() ?? tele.pasado?.dia(), dia = otro ?? hoyDelValle();
   raiz.toggleAttribute('data-gato-paseo', dia.gato in DE_PASO); // (678) para la pista del cuaderno
   valle.ponDia(conPizarra(dia, alDia, otro || fuera?.ventana ? undefined : R.items));
   valle.ponOrilla(datosOrilla());
