@@ -29,8 +29,8 @@ export const MAR_VIVO = {
     // La red de luz que se mueve por el fondo.
     float red = min(veta(F*1.15 + vec2(t*.13, t*.07)), veta(F*1.5 + vec2(5. - t*.10, t*.12)));
     lecho *= 1. + 1.25*smoothstep(.62, .96, red)*smoothstep(.02, .25, hf)*exp(-hf*.8)*(1. - noche);
-    lecho *= mix(vec3(1.), uEspuma, .8)*mix(1., .17, noche)*mix(vec3(1.), vec3(.66,.48,.58), ocaso);
-    vec3 pasa = exp(-hf*vec3(1.75, .62, .50)), honda = mix(uAgua, uAguaBaja, .22)*mix(1., .82, noche);
+    lecho *= mix(vec3(1.), uEspuma, .8)*mix(vec3(1.), vec3(.10,.17,.27), noche)*mix(vec3(1.), vec3(.66,.48,.58), ocaso); // de noche, el fondo es azul
+    vec3 pasa = exp(-hf*vec3(1.75, .62, .50)*(1. + 1.1*noche)), honda = mix(uAgua, uAguaBaja, .22)*mix(1., 1.12, noche);
     vec3 a = lecho*pasa*vec3(.94, 1., .98) + honda*(1. - pasa);
     // El reflejo, más vivo cuanto más de lado se mira, y rizado.
     vec2 u2 = vUv.xy/vUv.w + oo*vec2(.012, .020);
@@ -57,7 +57,7 @@ export const MAR_VIVO = {
     if (uFaroles > .02) {
       vec3 L = ${FAROL} - P, rr = reflect(v, normalize(vec3(oo.x*.16, 1., oo.y*.30))); float dl = length(L);
       float cae = pow(max(dot(rr, L/dl), 0.), 150.)*1.5 + pow(max(dot(rr, L/dl), 0.), 22.)*.16;
-      a += vec3(1., .60, .24)*(cae + .22*pow(max(1. - dl/8.5, 0.), 2.))*uFaroles;
+      a += vec3(1., .60, .24)*(cae + .09*pow(max(1. - dl/7., 0.), 2.))*uFaroles;
     }
     c = a;
   }`,
