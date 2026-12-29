@@ -87,11 +87,18 @@ const s = await servidor(op.libro ?? 'anio'), papeles = await mkdtemp(join(tmpdi
 try {
   const { p, abrir } = await pagina(b, s.url, { width: ancho, height: alto, escala: num('escala', 1), hora: op.hora ?? '10', dia: op.dia ?? '2026-12-12', efectos: op.efectos ?? 'todos', lector: op.quien === 'lector', movil: ancho < 500, config: { tresd: '3d', ...JSON.parse(op.config ?? '{}') } });
   p.setDefaultTimeout(240000);
-  p.on('pageerror', (e) => dice('ERROR', e.message));
+  p.on('pageerror', (e) => dice('ERROR', String(e.stack).split('\n').slice(0, 4).join(' · ').slice(0, 600)));
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|WebGL-|Permissions-Policy/.test(m.text())) dice(m.text().slice(0, 300)); });
   await p.addInitScript(relojDeCine, num('hora', 10));
   if (op.antes) await p.addInitScript({ path: op.antes }); // lo que haga falta poner antes de que cargue la página
   await p.route('**/paisaje-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = v;', 'valle = window.valle = v;').replace('function alaTele() {', 'window.tele = tele; window.R = R; window.S = S;\nfunction alaTele() {') }); });
+  // (809) `--sitios n`: los recuerdos del libro son uno mismo puesto en n lugares, de abajo a la cumbre, para mirar todo el camino. `--entre 0.4,0.7`, solo ese tramo.
+  if (op.sitios) await p.route('**/tele-recuerdos.js*', async (r) => {
+    const q = await r.fetch(), n = num('sitios'), [a, z] = (op.entre ?? '0.03,0.97').split(',').map(Number), antes = '  return l.filter((r, i) =>', texto = await q.text();
+    if (!texto.includes(antes)) throw new Error('tele-recuerdos.js cambió: --sitios ya no sabe dónde entrar');
+    await r.fulfill({ response: q, body: texto.replace(antes, `  if (l.length) return Array.from({ length: ${n} }, (_, i) => ({ ...l[l.length - 2] ?? l[0], campo: -1, m: i, alt: ${a} + (${z} - ${a}) * i / ${Math.max(1, n - 1)}, titulo: 'sitio ' + (${a} + (${z} - ${a}) * i / ${Math.max(1, n - 1)}).toFixed(3) }));
+${antes}`) });
+  });
   await abrir(op.ruta ?? '/#tv');
   // Se pregunta desde aquí: con el reloj cambiado, la espera de Playwright no vuelve.
   const hasta = async (f) => { for (const fin = Date.now() + 120000; !(await p.evaluate(f)); await new Promise((ya) => { setTimeout(ya, 300); })) if (Date.now() > fin) throw new Error(`No llegó: ${f}`); };

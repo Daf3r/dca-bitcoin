@@ -9,7 +9,7 @@ import { tele } from './tresd.js';
 
 /** La hora del valle aquel día: la de la mañana en que los hermanos salen al camino a saludar a «Tú». A qué hora se compró no se sabe, y no se inventa. */
 const MANANA = 7.6;
-/** Ese día no llueve y ellos están en el camino, pasara lo que pasara en la plaza. */
+/** Ese día no llueve, no sale el globo, que se pondría delante, y ellos están en el camino, pasara lo que pasara en la plaza. */
 const CALMA = { lluvia: 0, gris: 0, viento: 0.08, charcos: 0, arco: 0, doble: 0, mar: 0, frente: 0 }, SALUDAN = [['descansan', 0, 7.1], ['saludan', 7.5, 8], ['descansan', 8.4, 24]];
 
 /**
@@ -34,7 +34,7 @@ export async function alRecuerdo(valle, lista, i, { libro, seguidos = false, alF
       otro: sigue ? () => el(n + 1) : null, placa,
       aAquel() {
         const de = performance.now(), segundos = () => MANANA * 3600 + (performance.now() - de) / 1000;
-        const dia = () => { const d = otroDia(r.fecha, segundos() / 3600); return { ...d, meta: '', tiempo: CALMA, hermanos: d.hermanos && { ...d.hermanos, ratos: SALUDAN } }; };
+        const dia = () => { const d = otroDia(r.fecha, segundos() / 3600); return { ...d, meta: '', tiempo: CALMA, globo: null, hermanos: d.hermanos && { ...d.hermanos, ratos: SALUDAN } }; };
         tele.pasado = { doce: segundos, dia };
         return dia();
       },

@@ -61,7 +61,26 @@ function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro
 
   const subeLuz = (q) => arranca(tope((q - P.corre) / (P.hoy - P.corre)), 0.2, 0.25);
   /** Dónde se para cada quien y desde dónde se les ve: se busca de a poco, unos milésimos por cuadro, mientras se miran las estrellas. `todo`: lo que falte, ya. */
-  const yo0 = enLargo(s).p, vecinos = presentes(v.e).filter((/** @type {any} */ q) => !/^(tu|caminante|guia|camisita|chiquitin|peluche|peque)/.test(q.quien)).map((/** @type {any} */ q) => /** @type {[T.Vector3, number]} */ ([q.obj.getWorldPosition(new T.Vector3()), q.obj.matrixWorld.getMaxScaleOnAxis() * 100])).filter(([p]) => p.distanceTo(yo0) < 34);
+  const yo0 = enLargo(s).p;
+  /** Los vecinos que hay por ahí ahora, con dónde están y cuánto miden. */
+  const otros = () => presentes(v.e).filter((/** @type {any} */ q) => !/^(tu|caminante|guia|camisita|chiquitin|peluche|peque)/.test(q.quien)).map((/** @type {any} */ q) => ({ q, p: q.obj.getWorldPosition(new T.Vector3()), a: q.obj.matrixWorld.getMaxScaleOnAxis() * 100 })).filter(({ p }) => p.distanceTo(yo0) < 34);
+  const vecinos = otros().map(({ p, a }) => /** @type {[T.Vector3, number]} */ ([p, a]));
+  /** Los que aquel día no salen, porque estarían encima de ellos o se les pondrían delante al pasar. Se decide mientras se miran las estrellas, que nadie los ve irse. @type {Set<any>} */
+  const fuera = new Set(), estaba = new Map();
+  let aparto = false;
+  function aparta() {
+    if (sitios && t < P.cruza) {
+      const pisan = [...Object.entries(sitios).flatMap(([w, e]) => e.via.map((r) => [r, MIDE[w]])), ...[0, 3, 6, 9].map((m) => [enLargo(max(0.4, s - m)).p, 7.6])];
+      for (const { q, p, a } of otros()) {
+        if (!estaba.has(q)) estaba.set(q, p);
+        const anda = p.distanceTo(estaba.get(q)) > 0.05;
+        if (pisan.some(([r, b]) => p.distanceTo(r) < 0.5 * (a + b) + (anda ? 4 : 0.3))) fuera.add(q);
+      }
+      if (!aparto) { aparto = true; v.e.traverse((/** @type {any} */ o) => o.userData.aparta?.(pisan)); }
+    }
+    for (const q of fuera) q.obj.visible = false;
+  }
+  const vuelven = () => { for (const q of fuera) q.obj.visible = true; fuera.clear(); if (aparto) v.e.traverse((/** @type {any} */ o) => o.userData.aparta?.([])); aparto = false; };
   const busca = acomoda(s, as, tapa, bandera >= 0 ? v.tela(bandera) : null, placa?.(), vecinos);
   function piensa(todo = false) {
     for (const de = performance.now(); !luego;) {
@@ -84,8 +103,8 @@ function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro
     luego = ruta(l, P.fin, 0.45);
   }
   const aquel = () => { fue = true; v.dia(aAquel(), s, false); v.apie(true); v.semanas(semanas, s); if (bandera >= 0) v.bandera(bandera, 0); };
-  const hoy = () => { volvio = true; if (saluda) v.saluda(false); v.apie(false); v.dia(aHoy(), null, true); v.semanas(null); v.tu(hoyS, 0, hoyS); luz.pon(0, 0, 0); };
-  const suelta = () => { if (saluda) v.saluda(false); saluda = false; }, limpia = () => { suelta(); luz.destruye(); };
+  const hoy = () => { volvio = true; vuelven(); if (saluda) v.saluda(false); v.apie(false); v.dia(aHoy(), null, true); v.semanas(null); v.tu(hoyS, 0, hoyS); luz.pon(0, 0, 0); };
+  const suelta = () => { if (saluda) v.saluda(false); saluda = false; }, limpia = () => { suelta(); vuelven(); luz.destruye(); };
   /** Cuánto han girado las estrellas: siempre hacia el mismo lado y sin brincos. Lo que sobra se les quita de día, que no se ven. */
   const gira = () => (t < P.para ? 0.9 * paso(P.alza, P.cambia + 1.2, t) + g0 : 0.9 * paso(P.hoy - 1, P.cambia2 + 1.2, t) - 0.9);
   let g0 = 0;
@@ -181,6 +200,7 @@ function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro
         const [u, a] = vieneEn(), q = mezcla(de0, s, u), n = subeLuz(t), va = t < P.corre ? min(q, paso(P.anda - 2.6, P.anda - 0.1, t) * s) : metro(n); // el camino se enciende de prisa hasta «Tú», y después con sus pasos
         dist += abs(q - sAntes); sAntes = q;
         cinco = sitios ? losCinco(dt) : undefined;
+        aparta();
         const w = atiende('tu', enLargo(q).p, 7.6, dt, haciaCamara(enLargo(q).p));
         v.tu(q, a, va, w.ry, { gira: w.gira * (1 - a), cielo: w.cielo });
         if (cinco) cinco.tu = { p: [...enLargo(q).p.toArray(), w.ry], L: 7.6 };

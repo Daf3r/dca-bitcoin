@@ -44,8 +44,9 @@ function delAire(/** @type {any} */ v) {
     return (suelo[n] * (1 - u) + suelo[n + 1] * u) * (1 - w) + (suelo[n + M] * (1 - u) + suelo[n + M + 1] * u) * w;
   }
 
-  /** Una pasada desde arriba, repartida en cuatro cuadros para que ninguno cargue con todo. Con MIN, de una vez queda lo más bajo y lo más alto. */
-  async function dibuja(suelo = medido1()) {
+  /** (809) `macizo`: desde arriba, de una torre solo se ve el techo; si tiene su base en el suelo (una cara que mira hacia abajo), es maciza hasta él, y por debajo no se ve.
+   * Una pasada desde arriba, repartida en cuatro cuadros para que ninguno cargue con todo. Con MIN, de una vez queda lo más bajo y lo más alto. */
+  async function dibuja(suelo = medido1(), macizo = false) {
     const { r, e } = v, cam = new T.OrthographicCamera(X0, X1, -Z0, -Z1, 1, 260), op = { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false, generateMipmaps: false };
     cam.position.set(0, 200, 0);
     cam.up.set(0, 0, -1);
@@ -59,7 +60,7 @@ function delAire(/** @type {any} */ v) {
       side: T.DoubleSide, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.MinEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, uniforms: { uSuelo: { value: uSuelo } },
       vertexShader: 'varying vec3 vP; void main(){ vec4 p = vec4(position, 1.);\n#ifdef USE_INSTANCING\np = instanceMatrix*p;\n#endif\np = modelMatrix*p; vP = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }',
       fragmentShader: `varying vec3 vP; uniform sampler2D uSuelo; void main(){ vec2 q = (vP.xz - vec2(${X0}., ${Z0}.))/vec2(${X1 - X0}., ${Z1 - Z0}.);
-        ivec2 s = ivec2(clamp(q, 0., .999)*${M}.); if (vP.y < texelFetch(uSuelo, s, 0).r + ${BAJO}) discard; gl_FragColor = vec4(vP.y, -vP.y, 0., 1.); }`,
+        ivec2 s = ivec2(clamp(q, 0., .999)*${M}.); if (vP.y < texelFetch(uSuelo, s, 0).r + ${BAJO}) { ${macizo ? 'if (gl_FrontFacing) discard; gl_FragColor = vec4(500., 500., -1., 1.); return;' : 'discard;'} } gl_FragColor = vec4(vP.y, -vP.y, 0., 1.); }`,
     });
     van++;
     try {
@@ -72,7 +73,7 @@ function delAire(/** @type {any} */ v) {
     try { await r.readRenderTargetPixelsAsync(blanco, 0, 0, N, N, crudo); } finally { van--; blanco.dispose(); mat.dispose(); uSuelo.dispose(); }
     const F = T.DataUtils.fromHalfFloat, l = new Float32Array(N * N * 2);
     // La primera fila que se lee es la de abajo: la de más Z.
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = ((N - 1 - j) * N + i) * 4, b = (j * N + i) * 2, y = F(crudo[a]); l[b] = y; l[b + 1] = -F(crudo[a + 1]); if (!(y < 300) || !y) l[b] = l[b + 1] = NaN; }
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = ((N - 1 - j) * N + i) * 4, b = (j * N + i) * 2, y = F(crudo[a]); l[b] = y; l[b + 1] = -F(crudo[a + 1]); if (!(y < 300) || !y) l[b] = l[b + 1] = NaN; else if (macizo && F(crudo[a + 2]) < -0.5) l[b] = -99; }
     return l;
   }
   /** Una de las partes de la pasada: los objetos a los que les toca. */
@@ -155,7 +156,7 @@ function delAire(/** @type {any} */ v) {
       medido1();
       camino ??= { suelo: conCamino(), sitio: null };
       const c = camino;
-      dibuja(c.suelo).then((l) => { c.sitio = l; }, () => {});
+      dibuja(c.suelo, true).then((l) => { c.sitio = l; }, () => {});
     },
     /** Si se está haciendo el mapa, y si justo ahora se pinta: para filmar (rodar.mjs). */
     get haciendo() { return van > 0; }, get pinta() { return pinta; },
