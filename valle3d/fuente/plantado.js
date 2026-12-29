@@ -19,14 +19,14 @@ export function* sitioDe({ F, as, centro, medio, alto, gente, camino, tapa, oril
   const en = (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ l) => new T.Vector3(u * t * as * l, v * t * l, -l).applyQuaternion(m.quaternion).add(F.p);
   /** Dónde sale en la pantalla, y a qué distancia. */
   const ve = (/** @type {any} */ p, sube = 0) => { q.copy(p); q.y += sube; q.sub(F.p).applyQuaternion(inv); return [q.x / (-q.z * t * as), q.y / (-q.z * t), -q.z]; };
-  const osos = gente.flatMap((p) => [ve(p, 1.2), ve(p, 4.4), ve(p, 6.6)]).filter((p) => p[2] > 3), via = camino.map((p) => ve(p, 0.3)).filter((p) => p[2] > 3), H = medio * as * alto, L = [];
+  const osos = gente.flatMap((p) => { const h = p.alto ?? 6; return [0.2, 0.7, 1.1].map((k) => [...ve(p, h * k), 0.35 * h + 0.8]); }).filter((p) => p[2] > 3), via = camino.map((p) => ve(p, 0.3)).filter((p) => p[2] > 3), H = medio * as * alto, L = [];
   for (let l = 24; l <= 66; l += 3) for (let u = -0.66; u <= 0.67; u += 0.06) for (let v = -0.42; v <= 0.63; v += 0.07) {
     if (abs(u) + medio * orilla > 0.93 || v + H * 1.25 > 0.97) continue;
     const c = en(u, v, l), w = medio * t * as * l, h = w * alto, g = atan2(F.p.x - c.x, F.p.z - c.z), pies = [-0.8, 0, 0.8].map((s) => c.y - suelo(c.x + s * w * cos(g), c.z - s * w * sin(g))), corto = min(...pies), largo = max(...pies);
     if (corto < h * 1.12 || largo > w * 3.2) continue; // o entra en la ladera, o los pies serían de circo
     const dentro = (/** @type {number[]} */ p, mx = 0.03, my = 0.05) => abs(p[0] - u) < medio + mx && p[1] < v + H * 1.2 + my && p[1] > v - H - my;
     let nota = (largo - h) / w * 0.9 + (largo - corto) / w * 0.5 + abs(l - 38) * 0.008 + abs(v - 0.1) * 0.35;
-    for (const p of osos) if (dentro(p, 2.9 / (p[2] * t * as), 0.08)) nota += 4; // con lo que lleva en la mano
+    for (const p of osos) if (dentro(p, p[3] / (p[2] * t * as), 0.08)) nota += 4; // con lo que lleva en la mano
     for (const p of via) if (dentro(p) && p[2] > l - 2) nota += 0.16;
     L.push({ nota, c, w, h, g, largo });
   }
