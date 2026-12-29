@@ -4,6 +4,13 @@ import * as T from 'three';
 import { red, valva } from './piezas-mar.js';
 import { mezcla, paso, tabla, tope } from './util.js';
 
+/** Lo que se lleva en la frente: tiene su hueso, va con la cabeza y se esconde mientras haya otra cosa puesta en ella. Lo mira cada vez que se acomoda el oso. */
+const EN_LA_CABEZA = ['gorro', 'bonete'];
+const enLaFrente = (_anima, _quien, b, art) => {
+  const h = b.at(-1), cabeza = b[2], cosido = art.con?.some((k) => EN_LA_CABEZA.includes(k)); cabeza.add(h); h.position.set(0, -49, 0);
+  h.updateMatrixWorld = function (f) { const tapado = cosido || cabeza.parent.parent?.parent?.children.some((o) => o.visible && EN_LA_CABEZA.includes(o.userData.prenda)) || cabeza.children.some((o) => !o.isBone && o.visible); this.scale.setScalar(tapado ? 1e-4 : 1); T.Bone.prototype.updateMatrixWorld.call(this, f); };
+};
+
 const { PI, abs, cos, max, min, sin } = Math, ARO = PI * 2;
 /** Con qué se cose viene de osos.js (COSE y lo demás que presta); devuelve los trajes de los nueve. */
 export function vistenMundo({ base, prenda, falda, sombrero, lentes, bigote, correa, boton, sabana, enRopa, enTorso, anchoTorso, linea, reparte, pano, ala, visera, saco, tela, rayada, peto, FONDO, CUERPO, CABEZA, PIE_I, PIE_D, PATA_I, PATA_D, SUELTO, ROJO, ORO, TELA, VESTIR }, PIEZAS) {
@@ -150,8 +157,8 @@ export function vistenMundo({ base, prenda, falda, sombrero, lentes, bigote, cor
         m.torno([[anchoTorso(20) + 1.6, 19.4], [anchoTorso(21) + 2.9, 20.2], [anchoTorso(24) + 2.8, 24], [anchoTorso(24.6) + 1.4, 24.8]], POZA2, { sz: SZ, n: 28 });
         m.sin(() => { for (const l of [-1, 1]) m.tubo([[0, 22.4, 23.6], [2.8 * l, 19.6, 22.3], [3.4 * l, 15.4, 21.6]], 0.7, CAL, { n: 5, tramos: 6 }); });
       });
-      // Los anteojitos, sobre la frente: el elástico pasa por detrás de las orejas y por debajo del copete.
-      m.hueso = CABEZA;
+      // Los anteojitos, sobre la frente: el elástico pasa por detrás de las orejas y por debajo del copete. Con el gorro de Navidad o un sombrero, se guardan: una sola cosa en la cabeza.
+      m.hueso = 50; m.piezas = [null]; m.mueve = enLaFrente;
       m.tubo(Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * ARO, y = 85.4 + 3 * cos(a), k = Math.sqrt(1 - ((y - 71) / 26.5) ** 2); return [sin(a) * (30 * k + 0.7), y, cos(a) * (27 * k + 0.7)]; }), 1.35, '#22333c', { n: 6, tramos: 40, cerrado: true });
       m.en({ y: 87.4, z: 0, rx: -0.12 }, () => { for (const l of [-1, 1]) m.en({ x: 7.6 * l, y: 0.6, z: 22.4, ry: 0.34 * l, rx: -0.5 }, () => m.cil(6, 6.6, 3.4, '#ff8f2e', { rx: PI / 2, n: 16 }).sin(() => m.esfera(1, '#1f7fae', { z: 1.6, sx: 4.9, sy: 4.9, sz: 1.2, n: 12 }).esfera(1, '#d9fbff', { x: -1.6, y: 1.8, z: 2.6, sx: 1.4, sy: 0.9, sz: 0.4, rz: 0.6, n: 6 }))); });
       m.hueso = SUELTO; // las conchas giran; el palito es una prenda (`palo`), para poder guardarlo entero

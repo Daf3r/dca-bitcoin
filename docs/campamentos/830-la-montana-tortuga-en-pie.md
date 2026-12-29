@@ -91,3 +91,6 @@ MUNDO=tortuga node valle3d/movimiento.mjs --fino
 ## Lo que queda a la vista
 - **En el teleférico la cámara da un jalón** frente al tallador: 6.7, y el tope de `los_paseos` es 5. Los paseos son de la tercera entrega.
 - **Aquí no hay teléfono ni tele de verdad**: la fluidez en un iPhone la dice el dueño.
+
+## El costado (29 dic 2026)
+Debajo del carey ya no hay una pared crema con una raya: sigue su piel, con pliegues, que sale en barriga y se mete en la arena o en el agua (`tortuga.js: costados`). Encima van dos hileras de placas del vientre, redondas y alternadas, y donde sale una aleta queda la piel sola.

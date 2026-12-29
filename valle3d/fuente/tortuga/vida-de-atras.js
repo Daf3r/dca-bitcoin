@@ -72,7 +72,7 @@ const huellas = hecho('seca', function huellas(m, arena) {
 
 // ── Los correlimos ──
 /** Una familia de ocho: le corre a la ola cuando sube y baja detrás de ella a picar. [en qué `x`, cuánto más arriba que el agua, a qué hora pica] */
-const AVES = [[-85.6, 0.9, 0], [-84.5, 1.25, 1.7], [-83.7, 0.75, 3.1], [-82.6, 1.1, 0.6], [-62.4, 0.8, 2.2], [-61.4, 1.2, 4], [-60.6, 0.9, 1.1], [-59.4, 1.35, 2.9]];
+const AVES = [[-86.3, 0.8, 0], [-85.1, 1.5, 1.7], [-83.8, 0.7, 3.1], [-82.5, 1.3, 0.6], [-63, 0.8, 2.2], [-61.8, 1.5, 4], [-60.6, 0.75, 1.1], [-59.3, 1.4, 2.9]];
 function correlimos(arena) {
   const m = new Modelo(), q = new T.Object3D(), N = AVES.length;
   m.esfera(1, (_x, y) => (y > 0.06 ? '#a99680' : '#fffaf0'), { y: 0.4, z: -0.02, sx: 0.155, sy: 0.15, sz: 0.25, rx: 0.12, n: 14 }).pon(new T.ConeGeometry(0.085, 0.24, 6), '#7d6b5a', { y: 0.4, z: -0.3, rx: -PI / 2 + 0.1, sz: 0.5 });
@@ -92,7 +92,7 @@ function correlimos(arena) {
   return alVerse(o, () => {
     const t = U.uTiempo.value;
     AVES.forEach(([x0, mas, pica], i) => {
-      const x = x0 + 0.5 * sin(t * 0.21 + i * 1.7) + 0.25 * sin(t * 0.37 + i), s = alto(t, x) + mas, v = (alto(t + 0.12, x) - alto(t - 0.12, x)) / 0.24, z = orillaEn(x) - s, quieta = 1 - paso(0.12, 0.6, abs(v)), c = (t * 0.55 + pica) % 3, k = quieta * paso(0.3, 0.42, c % 0.7) * paso(0.68, 0.52, c % 0.7) * paso(2.3, 2, c);
+      const x = x0 + 0.26 * sin(t * 0.21 + i * 1.7) + 0.12 * sin(t * 0.37 + i), s = alto(t, x) + mas, v = (alto(t + 0.12, x) - alto(t - 0.12, x)) / 0.24, z = orillaEn(x) - s, quieta = 1 - paso(0.12, 0.6, abs(v)), c = (t * 0.55 + pica) % 3, k = quieta * paso(0.3, 0.42, c % 0.7) * paso(0.68, 0.52, c % 0.7) * paso(2.3, 2, c);
       // Sube de frente a la arena y baja de frente al mar; entre una cosa y otra se voltea en su sitio.
       const [u] = turno(t + 0.15, x), sube = paso(0, 0.06, u) * paso(0.42, 0.34, u) + paso(0.965, 1, u), giro = PI * tope(sube) + 0.5 * sin(t * 0.8 + i * 2.1) * quieta;
       at.setXYZW(i, 0.75 * sin((s - mas) * 11 + i) * (1 - quieta), k, 0, 0);

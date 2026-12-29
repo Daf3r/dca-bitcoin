@@ -20,7 +20,7 @@ Las láminas están en [entrega-2](../pulido-visual/mapa-tortuga/entrega-2/): lo
 ## Lo que conviene no romper
 - **La fiesta, la meta, el ánimo del precio y la cocina de Puppy van primero.** Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 - **Nunca más de nueve osos**, o los que ya hubiera.
-- **Un solo sombrero.** Lo que lleva cada quien en la cabeza cuenta: la careta de la buza, las gafas del de la tabla, la concha del caracol.
+- **Un solo sombrero.** Lo que lleva cada quien en la cabeza cuenta: la careta de la buza, las gafas del de la tabla, la concha del caracol. Los anteojitos del osezno tienen su propio hueso (`ropa-mundo.js: enLaFrente`) y se guardan solos cuando le ponen el gorro de Navidad u otro sombrero.
 - **Los diez llevan dos huesos de más**, para lo que cuelga y para lo que se les mueve en la mano; la que teje redes, tres. `los_diez_reino.mjs` lo comprueba.
 - **La siesta es de los hermanos.** Casi siempre están ellos a esa hora y salía muy poco la hamaca: por eso sigue hasta las tres. En la prueba pasó de salir 6 veces a 183.
 - **Con quien se asoma del pueblo nuevo** la plaza se comparte en `vivero`, `equilibrio`, `cepillada`, `lanchas` y `frascos`. En `nidos`, `marea` y `hamaca` su sitio lo ocupa el corral o la red (`vecindad.js: CORRIENTE`).

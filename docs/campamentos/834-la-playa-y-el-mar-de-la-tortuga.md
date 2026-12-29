@@ -6,6 +6,10 @@ Lote 31, tercera entrega. Lo que se ve al ir a la playa, el centro de la portada
 Se mira desde la arena: el mar que rompe a los pies y la tortuga entera de costado, con su aleta de atrás en el agua (`tortuga/mundo.js: VISTAS.playa`, una para monitor y otra para teléfono).
 
 - **Un mar propio** (`tortuga/mar-de-atras.js`): se le ve la arena del fondo en lo bajito, la ola llega, deja la espuma, y la espuma se deshace en encaje. Donde se retira, la arena mojada refleja el cielo. En los otros mapas la playa sigue con las olas de antes (`olas-playa.js`).
+- **La espuma no es una red**: son huecos redondos de tamaños distintos que se la comen según su edad (`mar-de-atras.js: POROS`, `espumita`). Recién rota es un cordón de burbujas chicas; al irse se estira, se adelgaza y se abre, y mar adentro quedan jirones con el color del agua. El tamaño del dibujo es fijo: si se escala con algo que cambia de punto a punto, salen líneas de nivel.
+- **El agua devuelve el cielo**: el reflejo va corrido a los lados, sin filos, y al atardecer el agua de cerca se tiñe con `uNiebla` y `uNieblaSol`, que ya siguen la hora.
+- **La golfina** lleva sus trece placas y las veintidós del borde, cada una su pieza (`tortugas-de-orilla.js: caparazon`), y aletas largas con escamas. Es la misma de su parada y de la laguna.
+- **Los correlimos** guardan casi un metro entre ellos a cualquier hora; antes se metían uno en otro.
 - **Se pide al salir de la portada** (`tortuga/playa-tortuga.js`, 18 KB, con `atras-tarde.js`): la ola, la golfina, los correlimos, la red y la fogata no se ven desde ahí. Al volver se guardan cuando la cámara ya llegó, nunca antes. Lo que hace «Tú» en las paradas de la orilla (`en-su-parada.js`) viaja igual, con la orilla.
 - **Los letreros dicen lo de este mapa**: arena clara y no de volcán, y «Las salinas» donde el valle tiene milpa, con su mes (`mapa.js: PARCELA`, `dia-3d.js: cartelDeMilpa`).
 - **La malla va unos centímetros por encima del espejo común** y sube más donde se aleja de la orilla: a ras, con la cámara bajita, el espejo la tapaba a parches.

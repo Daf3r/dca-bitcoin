@@ -1079,7 +1079,7 @@ function molde(quien, prenda, ...tonos) {
   const c = new T.BufferGeometry();
   for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) c.setAttribute(k, g.attributes[k]);
   c.setIndex(fuera);
-  moldes.set(clave, [g, c, { brazos: m.brazos, orejas: m.orejas, sentado: m.sentado, pisada: m.pisada, demas: m.demas, regazo, piezas: m.piezas, mueve: m.mueve, holgura: m.holgura }]);
+  moldes.set(clave, [g, c, { brazos: m.brazos, orejas: m.orejas, sentado: m.sentado, pisada: m.pisada, demas: m.demas, regazo, piezas: m.piezas, mueve: m.mueve, holgura: m.holgura, con }]);
   return moldes.get(clave);
 }
 /** (517) Lo que ocupa un oso haga lo que haga, en sus medidas: con esto, a quien queda fuera del cuadro no se lo dibuja. */
@@ -1141,6 +1141,7 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
     a.castShadow = a.receiveShadow = true;
     a.boundingSphere = l.boundingSphere = CABE;
     P.traverse((h) => h.layers.set(1));
+    P.userData.prenda = prenda;
     l.userData.fina = true;
     obj.add(P);
     return P;
