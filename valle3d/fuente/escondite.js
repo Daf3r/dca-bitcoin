@@ -7,14 +7,14 @@ import { animal } from './animales.js';
 import { alCallejon, delCallejon, FONDO } from './mascotas.js';
 import { GATO } from './mundo.js';
 import { PISO, TECHOS } from './pueblo.js';
-import { TARIMA } from './quiosco.js';
+import { gatoDelQuiosco } from './quiosco.js';
 import { altura } from './terreno.js';
 import { paso } from './util.js';
 import { irse, llegar, vaiven } from './vaiven.js';
 
 // En el reino se entra al quiosco por una rampa baja. También el gato pisa la tarima de su mundo.
-const [x, , z, ry] = SUYOS.kiosco.en;
-const ESCONDITES = { ...SUYOS, ...DE_PASO, kiosco: { ...SUYOS.kiosco, en: [x, PISO + TARIMA, z, ry] } };
+const kiosco = gatoDelQuiosco(PISO, SUYOS.kiosco.en);
+const ESCONDITES = { ...SUYOS, ...DE_PASO, kiosco: { ...SUYOS.kiosco, en: kiosco.en } };
 const ALTO = 1.75, DURA = 1.9, salta = (p, alto = 0.5, aire = 0.6) => ({ brinca: [p], largo: 99, alto, aire, pausa: 0.05 }), anda = (v, ...via) => ({ anda: via, v }), suelo = ([x, z]) => [x, altura(x, z), z];
 /** (656) Los que son un tejado: de qué casa, y cuánto se pone por encima de su cumbrera y de su faldón. La altura sale del techo, que cambia de un mundo a otro. */
 const ENCIMA = { tejado: ['panaderia', 0.12, 0.284], rosada: ['rosada', 0.089, 0.26] };
@@ -32,13 +32,14 @@ const alAlero = (id) => { const [casa, , sube] = ENCIMA[id], [x, , z] = ESCONDIT
 const MONTE = [[22.4, 111.3], [25.6, 110.9]];
 /**
  * Por dónde se va de cada escondite, y por dónde vuelve. `baja`: los brincos hasta donde ya se pisa ([x, y, z]); `via`: por dónde sigue a pie; sin
- * `via`, por la plaza al callejón. `llano`: a qué altura se pisa, si no es la del terreno. En verano la barca espera en el remanso, y de ahí se baja a la arena.
+ * `via`, por la plaza al callejón. `saltos` fija la altura de cada brinco en los pasos estrechos.
+ * `llano`: a qué altura se pisa, si no es la del terreno. En verano la barca espera en el remanso, y de ahí se baja a la arena.
  */
 const REMANSO = { baja: [[24.4, 0.15, 99.4]], via: [[22.6, 102.6], [21.2, 106], [19.6, 109.4], ...MONTE], v: 3.2 };
 const SALE = {
   puesto: {}, ceiba: {}, maceta: {},
   fuente: { baja: [[-44.7, PISO, 108.1]] },
-  kiosco: { baja: [[-45.9, PISO, 99.6]] },
+  kiosco,
   toldo: { baja: [[-27.1, PISO, 97.3]] },
   tejado: { baja: [null, [-30.35, 0.42, 87.6]], via: [] }, // el primero, al alero (alAlero)
   rosada: { baja: [null, [-22.2, 1.18, 64.6]], via: [] },
@@ -74,15 +75,16 @@ export function escondite({ barca, gente = () => [] }) {
     const s = sitioDe(id);
     if (!s?.en) { va = null; return; }
     const plan = () => {
-      const enArena = s.sobre && casa.x < 29.4, { via, llano, v = 2.3 } = enArena ? REMANSO : (GATO[id] ?? SALE[id]), baja = enArena ? REMANSO.baja : brincosDe(id), c = [casa.x, casa.y, casa.z], pie = baja.at(-1) ?? c;
+      const enArena = s.sobre && casa.x < 29.4, { via, llano, v = 2.3, saltos } = enArena ? REMANSO : (GATO[id] ?? SALE[id]), baja = enArena ? REMANSO.baja : brincosDe(id), c = [casa.x, casa.y, casa.z], pie = baja.at(-1) ?? c;
       const lejos = (p, i) => { const q = baja[i - 1] ?? c; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
-      return { baja, via, llano, v, c, a: [pie[0], pie[2]], brincos: baja.map((p, i) => salta(p, i ? 0.35 : 0.5, 0.4 + 0.07 * lejos(p, i))) };
+      return { baja, via, llano, v, c, saltos, a: [pie[0], pie[2]], brincos: baja.map((p, i) => salta(p, saltos?.[i] ?? (i ? 0.35 : 0.5), 0.4 + 0.07 * lejos(p, i))) };
     };
     va = vaiven({
       casa,
       ida: (d) => { const { brincos, via, llano, v, a } = plan(); return irse(d, [...brincos, ...(via ? (via.length ? [{ ...anda(v, ...via), llano }] : []) : [alCallejon(a, gente())])], op); },
       vuelta: () => {
-        const { baja, via, llano, v, c, a } = plan(), sube = [...baja.slice(0, -1).reverse(), c].map((p, i, l) => salta(p, i < l.length - 1 ? 0.4 : 0.55, 0.62)), atras = via && [...via].reverse();
+        // Al volver se salvan los mismos obstáculos en orden inverso.
+        const { baja, via, llano, v, c, saltos, a } = plan(), sube = [...baja.slice(0, -1).reverse(), c].map((p, i, l) => salta(p, saltos?.[l.length - 1 - i] ?? (i < l.length - 1 ? 0.4 : 0.55), 0.62)), atras = via && [...via].reverse();
         const nace = !via ? FONDO : via.length ? (llano ? [atras[0][0], llano, atras[0][1]] : suelo(atras[0])) : baja.at(-1);
         const camina = !via ? [delCallejon(a, gente())] : via.length ? [{ ...anda(v, ...atras.slice(1), a), llano }] : [];
         return llegar(nace, [...camina, ...(baja.length ? sube : [])], casa.ry, op);

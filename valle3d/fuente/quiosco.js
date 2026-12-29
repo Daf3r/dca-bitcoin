@@ -3,6 +3,12 @@
 export const BANCA = -41.6, ALERO = 0, FAROL = 0, TARIMA = 0.88;
 export const gancho = (lado, y = 0) => [-44.2 + 2 * lado, y + 4.1, 97.2];
 export const PUESTOS = { osezna: [-43.35, 97.45, 0.3], osezno: [-43.35, 97.45, 0.3] };
+// Se asoma por el vano oblicuo antes de salvar el respaldo de la banca.
+export const gatoDelQuiosco = (piso, [x, , z, ry]) => ({
+  en: [x, piso + TARIMA, z, ry],
+  baja: [[-43.45, piso + TARIMA, 97.22], [-41.8, piso, 100.12]],
+  saltos: [.1, .88],
+});
 export const asienta = null;
 export const alAbrigo = (piso) => ({ y: piso + TARIMA });
 export const poste = (i) => (i / 8) * 6.283;

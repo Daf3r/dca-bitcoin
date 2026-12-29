@@ -12,7 +12,7 @@ export const ESCONDITES = {
   banca: { nombre: 'En la banca de la ceiba', pista: 'Hoy no se escondió: pasa el día entre la banca y la abuela. Si hay fiesta, espera a que acabe.' },
   puesto: { nombre: 'Detrás del puesto de frutas', pista: 'Huele a mango y a guineo maduro.', en: [-29, 0.4, 96.45, 0.1], techo: true },
   fuente: { nombre: 'En el borde de la fuente', pista: 'Oye caer el agua, pero no piensa mojarse.', en: [-45.2, 1.36, 106.6, 0.2] },
-  kiosco: { nombre: 'En el kiosco', pista: 'Tiene techo, columnas y toda la plaza alrededor.', en: [-45.3, 1.28, 97.6, 0.25], techo: true },
+  kiosco: { nombre: 'En el kiosco', pista: 'Tiene techo, columnas y toda la plaza alrededor.', en: [-44.79, 1.28, 97.2, 0.25], techo: true },
   ceiba: { nombre: 'Al pie de la ceiba', pista: 'Está a la sombra, donde el tronco es más ancho.', en: [-38, 0.4, 93.75, 0.2], techo: true },
   maceta: { nombre: 'Junto a la casa amarilla', pista: 'Cuida unas flores que no son suyas.', en: [-24.85, 0.4, 94.75, 0.2] },
   toldo: { nombre: 'Dormido en el toldo', pista: 'Encontró una cama de rayas, tibia por el sol.', en: [-29.55, 3.04, 97.42, 0.1], pose: 'duerme', inclina: 0.4 },

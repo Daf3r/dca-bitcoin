@@ -9,6 +9,12 @@ const X = -44.2, Z = 96.6, LARGO = 1.3, MITAD = 0.95, BORDE = (2.15 + 0.36) * Ma
 // Se ata al capitel exterior. Si se ancla en el tejado el primer foco queda dentro de las tejas.
 export const gancho = (lado, y = 0) => [X + lado * (2.15 * Math.cos(Math.PI / 8) + 0.15), y + 3.52 + ALERO, Z + 2.15 * Math.sin(Math.PI / 8)];
 export const PUESTOS = { osezna: [X, Z, 0.1], osezno: [-43.49, 95.98, -0.1], heraldo: [-45.18, 97.09, -0.32] };
+// Junto al frente, a la derecha del heraldo. Tiene espacio para bajar
+// por el vano de la rampa con un solo brinco.
+export const gatoDelQuiosco = (piso, en) => ({
+  en: [X + .38, piso + TARIMA, Z + 1.48, en[3]],
+  baja: [[X, piso, PIE + .43]],
+});
 export const poste = (i) => ((i + 1) * Math.PI) / 4 + (i === 1 ? -0.4 : i === 2 ? 0.4 : 0);
 export const medioArco = (i) => (poste(i + 1) - poste(i)) / 2;
 
