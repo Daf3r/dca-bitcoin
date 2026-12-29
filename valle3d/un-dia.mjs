@@ -29,7 +29,7 @@ try {
   await p.addInitScript(() => {
     const canal = new EventTarget(); let n = 0;
     window.__THREE_DEVTOOLS__ = canal;
-    canal.addEventListener('observe', ({ detail: r }) => { if (!r.isWebGLRenderer) return; const pinta = r.render; window.__veces = [0, 0, 0]; r.render = (e, c) => { window.__veces[0]++; if (window.__tapa?.pinta) window.__veces[1]++; if (!window.__aciegas) window.__veces[2]++; if (!window.__aciegas || window.__tapa?.pinta || n++ % 8 === 0) pinta.call(r, e, c); else e.updateMatrixWorld(); }; });
+    canal.addEventListener('observe', ({ detail: r }) => { if (!r.isWebGLRenderer) return; const pinta = r.render; r.render = (e, c) => { if (!window.__aciegas || window.__tapa?.pinta || n++ % 8 === 0) pinta.call(r, e, c); else e.updateMatrixWorld(); }; });
   });
   await p.route('**/paisaje-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = v;', 'valle = window.valle = v;').replace('function alaTele() {', 'window.tele = tele;\nfunction alaTele() {') }); });
   // El valle nunca da pasos de más de 50 ms; aquí, mientras no se le mira, los da de medio segundo.
@@ -39,7 +39,7 @@ try {
   await hasta('Boolean(window.valle)');
   await p.evaluate(() => {
     const V = window.valle.tele, f = V.actos, raiz = document.documentElement, tardan = window.__tardan = [], real = window.__ahora;
-    V.actos = () => { const t = real(), l = f(); tardan.push(real() - t); window.__tapa ??= V.mirones?.tapa; return l; };
+    V.actos = () => { const l = f(); window.__tapa ??= V.mirones?.tapa; return l; };
     window.__aciegas = true;
     window.__congela();
     const seg = () => (Date.now() - window.__desde) / 1000, visto = [];
@@ -58,7 +58,7 @@ try {
     window.__corre = async (n, ms, parar = null) => {
       window.__aciegas = true;
       window.__dt = ms > 50 ? ms / 1000 : 0;
-      for (let i = 0; i < n; i++) { await window.__pasa(ms); anota(); if (parar?.()) return true; }
+      for (let i = 0; i < n; i++) { const t = real(); await window.__pasa(ms); if (real() - t > 45) tardan.push([Math.round(real() - t), que(), Math.round(seg())]); anota(); if (parar?.()) return true; }
       return false;
     };
     window.__visto = visto;
@@ -91,8 +91,7 @@ try {
     const { profile } = await cdp.send('Profiler.stop'), propio = new Map(), pasan = profile.timeDeltas, de = new Map(profile.nodes.map((n) => [n.id, n]));
     profile.samples.forEach((id, i) => { const f = de.get(id).callFrame, k = `${f.functionName || '·'} ${f.url.split('/').pop().split('?')[0]}:${f.lineNumber}:${f.columnNumber}`; propio.set(k, (propio.get(k) ?? 0) + pasan[i] / 1000); });
     dice(`${(Date.now() - t) / 600} ms por cuadro`);
-    dice('actos', JSON.stringify(await p.evaluate(() => { const l = window.__tardan.slice().sort((a, z) => z - a); return { veces: l.length, media: l.reduce((a, x) => a + x, 0) / l.length, mayores: l.slice(0, 14).map((x) => +x.toFixed(1)) }; })));
-    dice('dibuja', JSON.stringify(await p.evaluate(() => [window.__veces, window.valle.info.calls, window.__tapa?.haciendo])));
+    dice('los que más tardaron', JSON.stringify(await p.evaluate(() => window.__tardan.slice().sort((a, z) => z[0] - a[0]).slice(0, 14))));
     if (process.env.PERFIL.length > 1) { // PERFIL=dme: desde dónde se llega a esa función, y cuánto dura de corrido
       const padre = new Map(); for (const n of profile.nodes) for (const c of n.children ?? []) padre.set(c, n.id);
       const pilas = new Map(); let racha = 0, mayor = [];

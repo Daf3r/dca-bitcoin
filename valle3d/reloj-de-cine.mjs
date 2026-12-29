@@ -3,10 +3,11 @@
 export function relojDeCine(hora, desde = 0) {
   const R = { ahora: performance.now.bind(performance), fecha: Date.now.bind(Date), raf: requestAnimationFrame.bind(window), st: setTimeout.bind(window), ct: clearTimeout.bind(window) };
   const T = () => fijo ?? R.ahora(), lista = new Map(), cuadros = new Map(), vistas = new WeakMap();
-  let fijo = null, n = 1e6, junta = 0;
+  let entra = 0, fijo = null, n = 1e6, junta = 0;
   // Los minutos del reloj de verdad son los de `hora`: lo que la tele hace cada diez cae donde se pide.
   const real = R.fecha() - R.ahora(), quiere = Math.round((((hora % 1) + 1) % 1) * 3600e3), base = desde ? desde - R.ahora() : real + ((((quiere - (R.fecha() % 3600e3)) % 3600e3) + 5400e3) % 3600e3) - 1800e3;
-  performance.now = T;
+  // Con el reloj parado, una cuenta que se reparte en ratos se haría toda en un cuadro: `__medido` deja correr el de verdad dentro de cada uno.
+  performance.now = () => T() + (window.__medido ? R.ahora() - entra : 0);
   window.__ahora = R.ahora; // el de verdad, para medir
   Date.now = () => base + T();
   if (desde) window.Date = new Proxy(Date, { construct: (D, a, nuevo) => Reflect.construct(D, a.length ? a : [base + T()], nuevo) });
@@ -45,7 +46,9 @@ export function relojDeCine(hora, desde = 0) {
     fijo = hasta;
     const van = [...cuadros];
     cuadros.clear();
+    entra = R.ahora();
     for (const [, f] of van) f(fijo);
+    entra = R.ahora();
     junta += ms;
     // Con pasos de medio segundo, basta mover las animaciones de la página una vez por segundo.
     if (ms >= 100 && junta < 1000) { await respira(); return; }

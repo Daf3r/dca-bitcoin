@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { HECHOS } from './osos.js';
 import { altura } from './terreno.js';
-import { sondea } from './tapado.js';
+import { aRatos, sondea } from './tapado.js';
 import { RATOS as RATO } from './tres-lugares.js';
 import { mezcla, tope } from './util.js';
 
@@ -80,7 +80,7 @@ export function actos(v) {
   /** @type {any[]} */
   let gente = [];
   const B = new T.Vector3(), tapa = sondea(v);
-  let tMira = -9, arco = 0, turno = 0, abre = NaN;
+  let tMira = -9, arco = 0, turno = 0, abre = NaN, buscando = false;
   /** El que se mira. @type {any} */
   let este = null;
   /** Los planos ya buscados, por su grupo. @type {Map<string, { t: number, plano: any, x: number, z: number }>} */
@@ -150,9 +150,9 @@ export function actos(v) {
   /** Cuánto le tapa `w` la cara a quien cae en `[a, b, c, d, l]`, de 0 a 1. */
   const delante = (/** @type {any} */ F, /** @type {number} */ as, /** @type {any} */ w, /** @type {number[]} */ [a, b, c, d, l]) => { const [e, , h, i, l2] = enPantalla(F, as, w); return l2 > 0 && l2 < l - 0.4 && h > a + (c - a) * 0.2 && e < c - (c - a) * 0.2 && i > b + (d - b) * 0.62 ? tope((min(c, h) - max(a, e)) / (c - a)) : 0; };
   /** Lo que tiene de malo un plano: caras tapadas, cuerpos partidos por el borde, gente bajo la placa. */
-  function nota(/** @type {any} */ F, /** @type {number} */ as, /** @type {any[]} */ g) {
+  function nota(/** @type {any} */ F, /** @type {number} */ as, /** @type {any[]} */ g, todos = gente) {
     let mal = 0;
-    for (const q of gente) {
+    for (const q of todos) {
       const mio = g.includes(q), [a, b, c, d, l] = enPantalla(F, as, q);
       if (l < 3) continue;
       const dentro = a > -0.97 && c < 0.97 && b > -0.95 && d < 0.95, asoma = c > -1.01 && a < 1.01 && d > -1.01 && b < 1.01;
@@ -163,24 +163,27 @@ export function actos(v) {
       // Que se le vea la cara: de frente o de lado, no de espaldas.
       mal += 0.42 * (1 - cos(q.g - atan2(F.p.x - q.x, F.p.z - q.z))) * min(1, q.vivo + 0.3) / max(1, g.length * 0.6);
       // Nadie delante de su cara.
-      for (const w of gente) if (w !== q) mal += 0.8 * delante(F, as, w, [a, b, c, d, l]);
+      for (const w of todos) if (w !== q) mal += 0.8 * delante(F, as, w, [a, b, c, d, l]);
     }
     return mal;
   }
-  /** El mejor plano de un grupo, o `null` si de ningún lado se le ve bien. */
-  function encuadra(/** @type {any[]} */ g) {
+  /** El mejor plano de un grupo, o `null` si de ningún lado se le ve bien. Se detiene en cada `yield` para que se busque por partes: de corrido son varias décimas de segundo en un aparato lento, y se notaba un tirón. (810)
+   * @returns {Generator<void, any>} */
+  function* busca(/** @type {any[]} */ g) {
+    const todos = gente; // cómo estaban al empezar
     const as = max(1.2, v.as), n = g.length, alto = max(...g.map((q) => q.alto)), cx = g.reduce((s, q) => s + q.x, 0) / n, cz = g.reduce((s, q) => s + q.z, 0) / n, cy = g.reduce((s, q) => s + q.y, 0) / n + alto * 0.55, l = [];
     for (const giro of GIROS) {
       const dx = sin(giro), dz = cos(giro), lejos = g.map((q) => (q.x - cx) * dz - (q.z - cz) * dx), W = max(...lejos) - min(...lejos) + alto * 2.2;
       for (const alza of ALZAS) for (const abre of ABRE) {
         const H = max(ABARCA * alto, (W / as) * 1.3) * abre, d = H / 2 / tan((FOV * PI) / 360), p = new T.Vector3(cx + dx * d * cos(alza), cy + d * sin(alza), cz + dz * d * cos(alza));
+        yield;
         if (!tapa.libre(p, 2.2)) continue;
         const ve = g.map((q) => tapa.ve(p, q)), peor = min(...ve), todo = ve.reduce((a, b) => a + b, 0) / n;
         if (peor < 0.5 || todo < 0.72) continue;
         const fijo = (1 - todo) * 5 + (1 - peor) * 2 + abs(giro) * 0.55 + abs(alza - 0.17) * 1.6 + (abre - 1) * 0.9;
         for (const lado of LADOS) {
           const o = new T.Vector3(cx - dz * lado * H * as * 0.5, cy + H * 0.09, cz + dx * lado * H * as * 0.5), F = camara(p, o, FOV);
-          l.push({ F, mal: fijo + abs(lado - 0.1) * 0.6 + nota(F, as, g) });
+          l.push({ F, mal: fijo + abs(lado - 0.1) * 0.6 + nota(F, as, g, todos) });
         }
       }
     }
@@ -188,22 +191,24 @@ export function actos(v) {
     // De los mejores, el que no tenga algo grande delante ni lo encuentre al correrse de lado.
     let mejor = null, m = 2.6;
     for (const { F, mal } of l.slice(0, 9)) {
+      yield;
       const corre = [-CORRE, CORRE].map((k) => camara(F.p.clone().addScaledVector(F.d, k), F.o.clone().addScaledVector(F.d, k * 0.45), FOV)), orillas = corre.map(({ p }) => tapa.libre(p, 1.6) ? min(...g.map((q) => tapa.ve(p, q))) : 0),
         // Los que parte el borde se cuentan también al principio y al final de su paso lento.
-        parte = max(0, ...corre.map((C) => nota(C, as, g) - nota(F, as, g))), total = mal + parte + tapa.cerca(F, as) * 3.4 + (1 - min(...orillas)) * 2.4;
+        parte = max(0, ...corre.map((C) => nota(C, as, g, todos) - nota(F, as, g, todos))), total = mal + parte + tapa.cerca(F, as) * 3.4 + (1 - min(...orillas)) * 2.4;
       if (total < m) [mejor, m] = [F, total];
     }
     return mejor && { ...mejor, mal: m };
   }
   /** El plano de ese grupo, si ya se buscó y sigue donde estaba. */
-  function planoDe(/** @type {any} */ x, busca = false) {
-    const cx = x.g.reduce((/** @type {number} */ s, /** @type {any} */ q) => s + q.x, 0) / x.g.length, cz = x.g.reduce((/** @type {number} */ s, /** @type {any} */ q) => s + q.z, 0) / x.g.length, ya = planos.get(x.id);
-    if (ya && v.reloj - ya.t < 25 && v.reloj >= ya.t && hypot(ya.x - cx, ya.z - cz) < 1.2) return ya;
-    if (!busca) return null;
-    const nuevo = { t: v.reloj, plano: encuadra(x.g), x: cx, z: cz };
-    planos.set(x.id, nuevo);
-    if (planos.size > 40) planos.delete(planos.keys().next().value);
-    return nuevo;
+  function planoDe(/** @type {any} */ x) {
+    const cx = centro(x.g, 'x'), cz = centro(x.g, 'z'), ya = planos.get(x.id);
+    return ya && v.reloj - ya.t < 25 && v.reloj >= ya.t && hypot(ya.x - cx, ya.z - cz) < 1.2 ? ya : null;
+  }
+  /** Busca el plano de ese grupo, un ratito en cada cuadro. */
+  function buscale(/** @type {any} */ x) {
+    const va = busca(x.g), nuevo = { t: v.reloj, plano: null, x: centro(x.g, 'x'), z: centro(x.g, 'z') };
+    buscando = true;
+    aRatos(va).then((plano) => { nuevo.plano = plano; planos.set(x.id, nuevo); if (planos.size > 40) planos.delete(planos.keys().next().value); }).finally(() => { buscando = false; });
   }
 
   /** Los hermanos en su prado: la cámara, de donde nadie más quede partido por el borde. */
@@ -216,11 +221,11 @@ export function actos(v) {
   return {
     /** Mira a todos: va en cada cuadro, y solo trabaja cuatro veces por segundo. */
     mira,
-    /** Lo que pasa ahora y se puede ir a ver. Cada vez que se pregunta busca el plano de uno más, para no detener la pantalla. @returns {Acto[]} */
+    /** Lo que pasa ahora y se puede ir a ver. Cada vez que se pregunta se empieza a buscar el plano de uno más. @returns {Acto[]} */
     lista() {
       mira();
       const { c, l } = clases(), gs = grupos(c).filter((x) => x.viveza > 0.24).slice(0, 7), falta = gs.filter((x) => !planoDe(x));
-      if (falta.length && tapa.lista(v.momento)) planoDe(falta[turno++ % falta.length], true);
+      if (falta.length && tapa.lista(v.momento) && !buscando) buscale(falta[turno++ % falta.length]);
       for (const x of gs) { const q = planoDe(x); if (q?.plano) l.push({ id: x.id, clase: x.clase, viveza: x.viveza * tope(1.25 - q.plano.mal * 0.3, 0.3, 1), lleva: 30, falta: Infinity, recien: min(...x.g.map((/** @type {any} */ q1) => q1.recien)), plano: q.plano, quienes: x.g.map((/** @type {any} */ q1) => q1.s) }); }
       for (const a of l) if (/** @type {any} */ (a).prado) Object.assign(a, enElPrado());
       for (const a of l) if (a.plano) a.lejos = a.plano.p.distanceTo(v.cam.position);
@@ -263,7 +268,7 @@ export function actos(v) {
       return { p: pp, o: oo, fov, aire: 0.22 };
     },
     /** Para las pruebas. */
-    get gente() { mira(); return gente; }, encuadra, grupos: () => { mira(); return grupos(clases().c); }, tapa,
+    get gente() { mira(); return gente; }, encuadra(/** @type {any[]} */ g) { const va = busca(g); let q; do q = va.next(); while (!q.done); return q.value; }, grupos: () => { mira(); return grupos(clases().c); }, tapa,
   };
 }
 const centro = (/** @type {any[]} */ g, /** @type {'x' | 'z'} */ k) => g.reduce((s, q) => s + q[k], 0) / g.length, idDe = (/** @type {any[]} */ g) => `con:${g.map((h) => h.quien).sort().join('+')}`;
