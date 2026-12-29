@@ -132,10 +132,10 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
       const P = puesto(), [g, u] = uno(t, 5.2, 0.8), [h1, w] = dos(t, 6, 0.7), h = h1 * P, da = 0.62 - 0.38 * cos((u - 0.6) * 3.1); mueve(diestro, 5 * da * g * k, 12 * da * g * k, 13 * da * g * k); mueve(diestro, 3 * h * k, -1.5 * h * k, -4 * h * k);
       posa(0, P * k, [-31.4, 37.6, 12], [-0.45, -0.25, 0.86], [0, -1, -0.1], [-46, 30, -6], 4);
       const ida = suave((w - 1.05) / 0.9) * (1 - suave((w - 4.1) / 0.9)), sube = entre(w, 1.05, 1.4, 4.6, 5), golpe = [2.3, 2.95, 3.6].reduce((s, c) => s + suave(1 - abs(w - c + 0.16) / 0.32), 0);
-      const R = Q3.setFromAxisAngle(Z, -0.62 * golpe * ida).multiply(new T.Quaternion().slerp(R1, ida)), G = agarre.clone().lerp(W.set(-35.4, 56.8, 11), ida); G.y += 9 * sube * (1 - ida) + 7 * golpe * ida; const Q = R.clone().multiply(Qg); W.copy(AG).applyQuaternion(Q); lleva(zurdo, h * k, G.x - W.x, G.y - W.y, G.z - W.z, Q.multiply(inv0[0]), { arco: 3, polo: [-40, 28, -6] });
+      const R = Q3.setFromAxisAngle(Z, -0.62 * golpe * ida).multiply(new T.Quaternion().slerp(R1, ida)), G = agarre.clone().lerp(W.set(-40.4, 55.6, 12), ida); G.y += 9 * sube * (1 - ida) + 7 * golpe * ida; const Q = R.clone().multiply(Qg); W.copy(AG).applyQuaternion(Q); lleva(zurdo, h * k, G.x - W.x, G.y - W.y, G.z - W.z, Q.multiply(inv0[0]), { arco: 3, polo: [-40, 28, -6] });
       cu.rotation.y += 0.13 * g * k; cu.position.y -= 0.9 * g * k * (0.5 + 0.5 * sin(u * 2.6 - 1.4));
       mecida.fin = () => { const suya = P > 0.99; su.scale.setScalar(suya ? 1 : 1e-4); cosa()?.presta(suya); cosa()?.abre(((t - G2) % VUELTA + VUELTA) % VUELTA, h1 > 0 || w > 6 ? k * P : 0); if (P * k > 0.98 && w > 0.86 && w < 5.12) { deRaiz(zurdo.mano, MB).multiply(enMano).decompose(W, Q3, VS); su.position.copy(W); su.quaternion.copy(Q3); } else quietoSuelto(); if (!suya) su.position.set(0, 40, 0); /* guardado: dentro del cuerpo, que su contorno no quede en el aire */ };
-      return [(0.08 * g + 0.2 * h) * k, (0.12 * g - 0.5 * h) * k, (-0.05 * g - 0.05 * h) * k];
+      return [(0.08 * g + 0.2 * h) * k, (0.12 * g - 0.3 * h) * k, (-0.05 * g + 0.07 * h) * k];
     };
   } else if (quien === 'vidriero') {
     const Z = objeto(0, [0.12, 0, 0]), eu = new T.Euler();
