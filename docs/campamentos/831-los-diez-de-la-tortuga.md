@@ -31,7 +31,8 @@ Las láminas están en [entrega-2](../pulido-visual/mapa-tortuga/entrega-2/): lo
 - `MUNDO=tortuga node valle3d/movimiento.mjs --reales 1/4` (y 2, 3 y 4): los pasos de un rato al siguiente, sin que nadie se encime.
 - `MUNDO=tortuga node valle3d/caras.mjs`, también con `--diciembre` y con `--visita costurera`: nadie le tapa la cara a otro.
 - La tortuga baja 83 KB más que el valle, comprimida; el tope son 120 (`tests/la_malla.mjs`). Los diez van aparte y son otros 41.
-- **Con todo el detalle y el pueblo lleno**, sus ratos llegan a 223 llamadas y 3.61 M de triángulos en la portada, y a 241 y 3.66 M en la tele. El reino, medido igual, llega a 297 y 4.78 M. Es lo de los primeros segundos: el tope de 3.6 M se mira como corre en la app, con lo lejano ya aligerado ([727](727-lo-que-se-midio-de-los-diez.md)).
+- **Como corre en la app, con el pueblo lleno**, lo más pesado es el mercado de lanchas: 181 llamadas y 1.99 M de triángulos; su peor cuadro, 219 y 2.53 M. Los topes son 320 y 3.6 M (`VIVO=1 PANTALLA=0 RATOS=lanchas,cepillada,frascos node valle3d/peso-mundo.mjs tortuga`; tarda media hora).
+- Con todo el detalle, lo de los primeros segundos, llega a 241 y 3.66 M en la tele. El reino, medido igual, a 297 y 4.78 M.
 - El valle, el reino y el remendado salen iguales que en `main`: 27 fotos, cero píxeles distintos.
 
 ## Lo que falta
