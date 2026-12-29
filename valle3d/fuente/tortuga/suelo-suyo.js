@@ -10,8 +10,8 @@ export const entra = (x) => ENTRA.reduce((s, [c, w, h]) => s + h * Math.exp(-(((
 export const alLago = (h, q) => mezcla(mezcla(h, Math.min(h, -0.2), paso(-15, -0.5, q)), -4.6, paso(0.5, 11, q));
 /** El arroyo no se pierde en la arena: da otra vuelta y sale al mar por la ensenada de este lado. */
 export const sigueArroyo = [[38.3, 119.6], [38.6, 121.6], [40.4, 123.7], [42.6, 125.9], [43.1, 128.4], [42, 130.9], [41.3, 133.6], [41.4, 136.6]];
-/** Por el naciente, detrás del palmar, la playa termina en su propia costa. */
-export const alCosta = (h, x, z) => { if (x < 118) return h; const d = -dentroDe(NACIENTE_MAR, x + 1.5 * Math.sin(z * 0.31), z); return d > 0 ? Math.max(-4.6, mezcla(Math.min(h, 0.4), -0.6, tope(d / 3)) - d * 0.5) : Math.min(h, 0.4 - d * 0.3); };
+/** Por el naciente, detrás del palmar, la playa termina en su propia costa. Y en el claro donde la tele planta su letrero cuando el de siempre está ocupado (`letrero-tele.js: CLAROS.b`), la loma no le tapa la tabla de abajo. */
+export const alCosta = (h, x, z) => { if (x < 118) return z < 124.5 || z > 135 ? h : mezcla(h, Math.min(h, 0.66), paso(12, 8.4, Math.abs(x - 14.2)) * paso(124.5, 127.2, z) * paso(135, 131.4, z)); const d = -dentroDe(NACIENTE_MAR, x + 1.5 * Math.sin(z * 0.31), z); return d > 0 ? Math.max(-4.6, mezcla(Math.min(h, 0.4), -0.6, tope(d / 3)) - d * 0.5) : Math.min(h, 0.4 - d * 0.3); };
 export const hunde = (z) => 9 * paso(124, 138, z);
 
 /** Un punto junto a la terraza donde se para «Tú» en los 100 mil (`arrecife.js: descanso`): `u`, a lo largo; `v`, hacia afuera. */

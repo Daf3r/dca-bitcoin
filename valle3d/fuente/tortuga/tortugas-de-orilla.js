@@ -10,7 +10,7 @@ export const PIEL = {
   /** La joven, de la familia de la grande: piel azul y caparazón verdeazul. */
   joven: { piel: '#3d74b8', piel2: '#6ea6dc', mancha: '#f2dfa6', centro: '#3fb39c', medio: '#1f7f8c', orilla: '#155a72', junta: '#f3dca8', pico: '#f4d58a', panza: '#f6e6bd', iris: '#6b3f22' },
   /** La golfina: gris verdosa y de caparazón oliva, en forma de corazón. Es la que más llega a las playas de El Salvador. */
-  golfina: { piel: '#6f8768', piel2: '#a6b98e', mancha: '#e6e0bd', centro: '#f0c04e', medio: '#b3a544', orilla: '#5f8a4a', junta: '#fff0c4', pico: '#eadfae', panza: '#f4ecca', iris: '#4a2f1e' },
+  golfina: { piel: '#6f8768', piel2: '#a6b98e', mancha: '#e6e0bd', centro: '#d9b25a', medio: '#9a9a4c', orilla: '#56783f', junta: '#f3e6bd', pico: '#eadfae', panza: '#f4ecca', iris: '#4a2f1e' },
 };
 /** Las placas: cinco por el lomo y cuatro a cada lado. [x, z, cuál] */
 export const PLACAS = [...[0.74, 0.4, 0.02, -0.36, -0.7].map((z) => [0, z]), ...[1, -1].flatMap((l) => [[0.42, 0.56], [0.5, 0.17], [0.47, -0.23], [0.34, -0.58]].map(([x, z]) => [x * l, z]))];

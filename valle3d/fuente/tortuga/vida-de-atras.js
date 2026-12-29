@@ -27,12 +27,12 @@ function va(r) {
   const t = (r + 80) % CICLO;
   if (t < SUBIR) { const d = anda(SUBE_POR.L, t, SUBIR), [x, z, ry] = SUBE_POR.en(d); return { x, z, ry, t, rema: paso(0, 1, t) * paso(SUBIR, SUBIR - 1.5, t), cava: 0 }; }
   const a = SUBE_POR.en(SUBE_POR.L)[2], b = BAJA_POR.en(0)[2], q = t - SUBIR;
-  if (q < PONER) return { x: NIDO[0], z: NIDO[1], ry: a, t, rema: 0, cava: paso(4, 8, q) * paso(PONER - 2, PONER - 8, q) };
+  if (q < PONER) return { x: NIDO[0], z: NIDO[1], ry: a, t, rema: 0, cava: paso(4, 8, q) * paso(PONER - 2, PONER - 8, q), alza: 0.08 * paso(0, 6, q) };
   const g = q - PONER;
-  // Para irse da la vuelta en su sitio, remando con un solo lado.
-  if (g < VOLVER) { const k = tope(g / VOLVER), n = round(VOLVER / REMADA); return { x: NIDO[0], z: NIDO[1], ry: a + (((b - a + PI * 5) % ARO) - PI) * (k - sin(ARO * n * k) * 0.8 / (ARO * n)), t, rema: 0.7 * paso(0, 1, g) * paso(VOLVER, VOLVER - 1, g), cava: 0 }; }
+  // Para irse da la vuelta en su sitio, remando con un solo lado; sale de la cama del nido (`alza`), que si no su borde le corta las aletas.
+  if (g < VOLVER) { const k = tope(g / VOLVER), n = round(VOLVER / REMADA); return { x: NIDO[0], z: NIDO[1], ry: a + (((b - a + PI * 5) % ARO) - PI) * (k - sin(ARO * n * k) * 0.8 / (ARO * n)), t, rema: 0.7 * paso(0, 1, g) * paso(VOLVER, VOLVER - 1, g), cava: 0, alza: 0.08 + 0.09 * paso(0, 5, g) }; }
   const h = g - VOLVER, dura = CICLO - 100 - SUBIR - PONER - VOLVER; if (h > dura) return null;
-  const [x, z, ry] = BAJA_POR.en(anda(BAJA_POR.L, h, dura)); return { x, z, ry, t, rema: paso(0, 1, h), cava: 0 };
+  const [x, z, ry] = BAJA_POR.en(anda(BAJA_POR.L, h, dura)); return { x, z, ry, t, rema: paso(0, 1, h), cava: 0, alza: 0.17 * paso(26, 6, h) };
 }
 function golfina(arena) {
   const m = new Modelo(), C = PIEL.golfina, q = new T.Object3D();
@@ -52,7 +52,7 @@ function golfina(arena) {
     const f = (h.t / REMADA) * ARO, y = arena(h.x, h.z), flota = paso(AGUA - 0.05, AGUA - 0.55, y), hondo = paso(AGUA - 0.5, AGUA - 1.05, y), dir = [sin(h.ry), cos(h.ry)], e = 1.1, cuesta = (arena(h.x + dir[0] * e, h.z + dir[1] * e) - arena(h.x - dir[0] * e, h.z - dir[1] * e)) / (2 * e);
     const lado = (arena(h.x + dir[1] * e, h.z - dir[0] * e) - arena(h.x - dir[1] * e, h.z + dir[0] * e)) / (2 * e);
     at.setXYZW(0, 0.1 - 0.42 * cos(f) * h.rema, 0.1 + 0.42 * cos(f) * h.rema, 0.42 * sin(f) * h.rema, 0.1 * sin(h.t * 0.5) - 0.12 * h.cava - 0.08 * h.rema * sin(f * 2)); at.needsUpdate = true;
-    q.position.set(h.x, mezcla(y, max(y, AGUA - 0.34), flota) + 0.03 * h.rema * abs(sin(f)) - 0.9 * hondo, h.z);
+    q.position.set(h.x, mezcla(y, max(y, AGUA - 0.34), flota) + (h.alza ?? 0) + 0.03 * h.rema * abs(sin(f)) - 0.9 * hondo, h.z);
     q.rotation.set(-Math.atan(cuesta) * (1 - flota) - 0.07 * h.cava + 0.02 * sin(h.t * 1.7) * h.cava, h.ry + 0.035 * sin(f) * h.rema, Math.atan(lado) * (1 - flota) + 0.05 * sin(h.t * 1.7) * h.cava + 0.03 * cos(f) * h.rema, 'YXZ'); q.scale.setScalar(TALLA); q.updateMatrix();
     o.setMatrixAt(0, q.matrix); o.instanceMatrix.needsUpdate = true;
   });
