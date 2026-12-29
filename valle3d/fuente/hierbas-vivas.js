@@ -176,7 +176,7 @@ export function arbusto(m, x, y, z, s, az, tonos = ['#2f6b34', '#8cc152']) {
   m.hueso = 0;
 }
 /** El material de todo eso: hojas que dejan pasar algo de luz y se mecen juntas, cada una según lo lejos que está de su raíz. */
-export const verdeVivo = ({ cabezaV = '', vertice = '', cabeza = '', color = '', normal = '', brillo } = {}) => mate({ side: T.DoubleSide, shadowSide: T.BackSide }, { // la sombra, solo la de la cara de atrás: con las dos, lo macizo se mancha a sí mismo
+export const verdeVivo = ({ cabezaV = '', vertice = '', cabeza = '', color = '', normal = '', brillo } = {}) => mate({ side: T.DoubleSide, shadowSide: T.BackSide }, { liso: true, // la sombra, solo la de la cara de atrás: con las dos, lo macizo se mancha a sí mismo
   cabezaV: `attribute float hueso; uniform float uViento;${cabezaV}`,
   vertice: `float hz = hueso > 9. ? max(position.y - hueso + 10., 0.) : hueso < -9. ? max(-hueso - 10. - position.y, 0.)*.75 : 0.;
       float fz = position.x*.23 + position.z*.19, me = hz*(.020 + .026*uViento);

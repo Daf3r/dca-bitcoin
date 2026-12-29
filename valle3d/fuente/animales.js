@@ -53,6 +53,7 @@ const collar = (m, y, a, d, z, color, cuelga) => {
  */
 function armazon() {
   const obj = new T.Group(), ejes = new Map([[obj, [0, 0, 0]]]), huesos = [], m = new Modelo();
+  m.liso = true;
   m.detalle = Math.max(0.7, calidad.detalle);
   const pieza = (padre, eje, f) => {
     const h = new T.Bone(), p = ejes.get(padre);

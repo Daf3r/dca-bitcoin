@@ -919,6 +919,7 @@ Modelo.prototype.sin = function (f) {
 };
 
 const materialOso = (op = {}, cabeza = '', brillo = '') => mate(op, {
+  liso: true, // (869)
   // Una luz de borde los separa del fondo y el blanco no se apaga nunca del todo.
   brillo: `float borde = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6);
     outgoingLight = max(outgoingLight, diffuseColor.rgb*mix(vec3(.50,.47,.46), vec3(.30,.34,.50), uNoche));
@@ -1037,6 +1038,7 @@ function molde(quien, prenda, ...tonos) {
   const con = Array.isArray(prenda) ? prenda : null, clave = [quien, con ? `+${con.join('+')}` : prenda, ...tonos].join();
   if (moldes.has(clave)) return moldes.get(clave);
   const m = new Modelo();
+  m.liso = true;
   m.detalle = calidad.detalle;
   const baja = SENTADOS.has(quien.split('~')[0]) ? -9 : 0;
   if (prenda && !con) PRENDAS[prenda](m, baja, tonos.length ? tonos : undefined);

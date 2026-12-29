@@ -83,6 +83,7 @@ import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad, llegan, pielYLinea } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
+import { granos } from './texturas.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { enUna } from './una-pieza.js';
 import { vegetacion } from './vegetacion.js';
@@ -120,6 +121,7 @@ export async function montar(lienzo, op) {
   r.shadowMap.type = T.PCFShadowMap;
   r.shadowMap.autoUpdate = false;
   r.info.autoReset = false;
+  granos(LIGERO ? 128 : 256);
   await Promise.all([espera(), prepara()]);
   const recorte = op.recorte === false ? null : optimizarEnvios(r);
   const e = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 4, 4200);
