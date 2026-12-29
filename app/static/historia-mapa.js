@@ -37,6 +37,7 @@ function escribe(/** @type {number} */ i) {
   }
   antes.disabled = i <= 0;
   luego.disabled = i >= lista.length;
+  /** @type {HTMLButtonElement} */ (de('.hm-hoy')).disabled = i >= lista.length;
   const li = /** @type {HTMLElement} */ (fechas.children[i]);
   fechas.scrollTo({ left: li.offsetLeft - (fechas.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' });
 }

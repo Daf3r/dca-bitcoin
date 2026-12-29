@@ -5,10 +5,10 @@ import { mate } from './materiales.js';
 import { rodando } from './rueda-comun.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
-const { sin, cos, PI, max, min } = Math, TONOS = ['#ff7a5c', '#ff8e6a', '#f2654c'];
+const { sin, cos, PI, max, min } = Math, TONOS = ['#f0609f', '#fa86b8', '#d94a8a'];
 function ovillo() {
   const m = new Modelo(), az = semilla(9), v = new T.Vector3(), e = new T.Euler();
-  m.esfera(0.93, '#e8573f', { n: 24 });
+  m.esfera(0.93, '#c93f7c', { n: 24 });
   // Las vueltas del hilo, por tandas: unas cruzan a las otras.
   for (let k = 0; k < 7; k++) {
     e.set(az() * PI, az() * PI, az() * PI);
@@ -38,7 +38,7 @@ function tejido() {
     punto(bola(0.3, 1, 0.35, 14), 0.86 * x, 0.48, 1.62, ...crema);
     punto(bola(0.36, 1.7, 1, 18), 1.24 * x, 1.75, 0.42);
     // Los ojos, dos botones con su hilo.
-    m.en({ x: 0.46 * x, y: 3.5, z: 1.02, rx: PI / 2 - 0.1, ry: 0.32 * x }, () => m.cil(0.2, 0.2, 0.08, oscuro, { n: 18 }).torno([[0.14, 0.03], [0.21, 0.03], [0.21, 0.08], [0.16, 0.085]], '#5a4038', { n: 18 }).tubo([[-0.07, 0.06, 0], [0, 0.09, 0], [0.07, 0.06, 0]], 0.022, '#ffe6c8', { n: 5, tramos: 4 }));
+    m.en({ x: 0.46 * x, y: 3.5, z: 1.13, rx: PI / 2 - 0.1, ry: 0.32 * x }, () => m.cil(0.2, 0.2, 0.12, oscuro, { n: 18 }).torno([[0.14, 0.03], [0.21, 0.03], [0.21, 0.08], [0.16, 0.085]], '#5a4038', { n: 18 }).tubo([[-0.07, 0.06, 0], [0, 0.09, 0], [0.07, 0.06, 0]], 0.022, '#ffe6c8', { n: 5, tramos: 4 }));
   }
   m.esfera(0.16, oscuro, { y: 3.18, z: 1.45, sx: 1.25, sy: 0.85, sz: 0.6, n: 14 }).tubo([[0, 3.06, 1.5], [0, 2.92, 1.5], [0.12, 2.84, 1.46]], 0.03, oscuro, { n: 5, tramos: 6 });
   // Un parche cosido en la barriga, del verde del mapa.
@@ -60,14 +60,14 @@ export function rueda() {
   let hilo = null, N = 0;
   G.add(o);
   return {
-    piso: 0.13, grupo: G, polvo: '#ffc4b2', salta: 0.6, texto: 'ovillo',
+    piso: 0.13, grupo: G, polvo: '#ffc9e0', salta: 0.6, texto: 'ovillo',
     radio: (k) => mezcla(2.5, 1.0, k ** 1.3),
     /** `via`: los puntos del camino por donde va a pasar, de arriba abajo. El hilo se tiende entero y se enseña lo desenrollado. */
     alista(via) {
       hilo?.geometry.dispose();
       hilo?.removeFromParent();
       const c = new T.CatmullRomCurve3(via.map((p, i) => new T.Vector3(p.x + 0.34 * sin(i * 0.9), p.y + 0.22, p.z + 0.30 * cos(i * 0.73)))), n = min(1500, via.length * 3), g = new T.TubeGeometry(c, n, 0.17, C, false), k = new Float32Array(g.attributes.position.count * 3), q = new T.Color(), r = new T.Color();
-      q.set(TONOS[0]); r.set('#ffd0bf');
+      q.set(TONOS[0]); r.set('#ffd3e6');
       for (let i = 0; i < k.length / 3; i++) { const u = Math.floor(i / (C + 1)) + (i % (C + 1)); const w = u % 3 ? q : r; k.set([w.r, w.g, w.b], i * 3); }
       g.setAttribute('color', new T.BufferAttribute(k, 3));
       hilo = new T.Mesh(g, mate());

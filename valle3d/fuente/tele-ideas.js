@@ -18,8 +18,10 @@ const ARRIBA = L - 5;
 /** Por dónde va a los `t` segundos: los metros de camino, y de 0 a 1 lo que lleva. */
 const lleva = (t) => { const u = tope((t - BAJADA.sale) / (BAJADA.llega - BAJADA.sale)); return arranca(u, 0.16, 0.2); };
 export const porDonde = (t, abajo) => mezcla(ARRIBA, abajo, lleva(t));
-/** El salto por encima de «Tú», que va en el metro `tuS`. */
-const porEncima = (s, tuS) => { const d = (s - tuS) / 9.5; return abs(d) < 1 ? 11.4 * (1 - d * d) : 0; };
+/** El salto por encima de «Tú», que va en el metro `tuS`: dura lo mismo en un camino corto que en uno largo. */
+const SALTO = max(9.5, (L / (BAJADA.llega - BAJADA.sale)) * 1.1);
+
+const porEncima = (s, tuS) => { const d = (s - tuS) / SALTO; return abs(d) < 1 ? 11.4 * (1 - d * d) : 0; };
 /** De dónde se mira: a la redonda de lo que rueda, `giro` a un lado o al otro, `lejos` y `alto`. */
 export const desdeDonde = (p, giro, lejos, alto) => [p.x + sin(giro) * lejos, p.y + alto, p.z + cos(giro) * lejos];
 /** La cámara va por lo medido en su mapa (bajada-plano.js): en todo el camino se ve lo que rueda, y nada se le pone delante. `plan`, dónde se para y sus tomas: [segundo, giro, lejos, alto]. */
@@ -137,14 +139,19 @@ export function cuestaAbajo(v, { alFin }) {
 
 // ── «Una luz por cada semana» ──
 export const LUCES = { sube: 5, arma: 15.5, lee: 17, baja: 28.5, posa: 34.5, fin: 40 };
-/** Reparte `n` puntos por el dibujo (`trazos`: listas de puntos de -1 a 1), a la misma distancia uno de otro y sin saltarse ningún trazo. */
-export function reparteEstrellas(trazos, n) {
-  const largo = (l) => l.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) : 0), 0), T1 = trazos.map(largo), todo = T1.reduce((a, b) => a + b, 0) || 1, sal = [];
+/** Reparte `n` puntos por el dibujo (`trazos`: listas de puntos de -1 a 1), a la misma distancia uno de otro. Los trazos que van `solos`, sin línea que los una, llevan más: si no, no se entienden. */
+export function reparteEstrellas(trazos, n, solos = []) {
+  const entre = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), largo = (l) => l.reduce((s, q, i) => (i ? s + entre(l[i - 1], q) : 0), 0), pesa = trazos.map((l, j) => largo(l) * (solos.includes(j) ? 3 : 1)), todo = pesa.reduce((a, b) => a + b, 0) || 1, sal = [];
   let van = 0, suma = 0;
   trazos.forEach((l, j) => {
-    suma += T1[j];
-    const hasta = j === trazos.length - 1 ? n : Math.round((n * suma) / todo), k = hasta - van;
-    for (let i = 0; i < k; i++) { let d = T1[j] * (k === 1 ? 0.5 : i / (T1[j] && l[0][0] === l.at(-1)[0] && l[0][1] === l.at(-1)[1] ? k : k - 1)), m = 1; while (m < l.length - 1 && d > largo([l[m - 1], l[m]])) { d -= largo([l[m - 1], l[m]]); m++; } const e = tope(d / (largo([l[m - 1], l[m] ?? l[m - 1]]) || 1)), b = l[m] ?? l[m - 1]; sal.push([mezcla(l[m - 1][0], b[0], e), mezcla(l[m - 1][1], b[1], e)]); }
+    suma += pesa[j];
+    const hasta = j === trazos.length - 1 ? n : Math.round((n * suma) / todo), k = hasta - van, cerrado = entre(l[0], l.at(-1)) < 1e-6, total = largo(l);
+    for (let i = 0; i < k; i++) {
+      let d = k === 1 && !cerrado ? total / 2 : (total * i) / (cerrado ? k : max(1, k - 1)), m = 1;
+      while (m < l.length - 1 && d > entre(l[m - 1], l[m])) { d -= entre(l[m - 1], l[m]); m++; }
+      const e = tope(d / (entre(l[m - 1], l[m]) || 1));
+      sal.push([mezcla(l[m - 1][0], l[m][0], e), mezcla(l[m - 1][1], l[m][1], e)]);
+    }
     van = hasta;
   });
   return sal;
@@ -172,7 +179,7 @@ export function luzPorSemana(v, letras, { semanas, alFin }) {
   G.position.set(cx * tan * as * lejos, cy * tan * lejos, -lejos).applyQuaternion(mira.quaternion).add(F.p);
   G.scale.setScalar(R * tan * lejos);
   G.updateMatrixWorld(true);
-  const estrellas = reparteEstrellas(CIELO.trazos, n), de = new Float32Array(n * 3), a = new Float32Array(n * 3), k = new Float32Array(n * 4), w = new T.Vector3();
+  const estrellas = reparteEstrellas(CIELO.trazos, n, CIELO.solas), de = new Float32Array(n * 3), a = new Float32Array(n * 3), k = new Float32Array(n * 4), w = new T.Vector3();
   for (let i = 0; i < n; i++) {
     const f = con.length ? con[con.length >= n ? con.length - n + i : floor((i * con.length) / n)] : null, p = f ? w.set(f.x, f.y + alto, f.z) : w.copy(enLargo((i / n) * v.hoy).p).setY(enLargo((i / n) * v.hoy).p.y + 1.6);
     p.toArray(de, i * 3);
@@ -189,7 +196,7 @@ export function luzPorSemana(v, letras, { semanas, alFin }) {
   g.setAttribute('k2', new T.BufferAttribute(baja, 1));
   // Cada luz: sube derecho, hace su curva y llega; se queda titilando; y vuelve a caer, despacio, en su farol.
   const luces = new T.Points(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending, uniforms: { ...U, ...u }, defines: { CHICA: (n > 160 ? 3.8 : 5.4).toFixed(1) },
+    transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending, uniforms: { ...U, ...u }, defines: { CHICA: (n > 160 ? 4.4 : 6.6).toFixed(1) },
     vertexShader: `attribute vec3 a; attribute vec4 k; attribute float k2; uniform vec3 uBaja; uniform float uT, uAlto; varying float vA, vN;
       vec3 vuelo(vec3 o, vec3 d, float e, float s){ vec3 c1 = o + vec3((k.y - .5)*16., 24. + 16.*k.z, 8. + 8.*k.w), c2 = mix(o, d, .72) + vec3((k.z - .5)*46.*s, 14.*s, 30.); float i = 1. - e; return i*i*i*o + 3.*i*i*e*c1 + 3.*i*e*e*c2 + e*e*e*d; }
       void main(){ float sube = clamp((uT - ${P.sube.toFixed(1)} - k.x*4.6 - k.w*.5)/5.0, 0., 1.), baja = clamp((uT - ${P.baja.toFixed(1)} - k.y*1.6)/4.2, 0., 1.);

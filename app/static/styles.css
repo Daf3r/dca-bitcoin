@@ -18039,6 +18039,8 @@ html[data-cielo="noche"] .hm-valle { background: #14213f; }
 .hm-fechas li + li::after { background: #f0a53a; transform: scaleX(0); transform-origin: left; }
 .hm-fechas li[data-andado]::after { transform: scaleX(1); }
 .hm-fechas button { position: relative; z-index: 1; width: 100%; min-height: 66px; display: grid; justify-items: center; align-content: start; gap: 7px; padding: 6px 2px 0; border: 0; background: none; color: var(--txt2); font: inherit; font-size: 16px; }
+.hm-fechas button:focus-visible { outline: none; }
+.hm-fechas button:focus-visible span { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
 .hm-fechas i { width: 22px; height: 22px; display: grid; place-items: center; }
 .hm-fechas i::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--txt3); }
 .hm-fechas li[data-andado] i::before { background: #f0a53a; }

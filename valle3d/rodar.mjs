@@ -61,6 +61,7 @@ function relojDeCine(hora) {
     cuadros.clear();
     for (const [, f] of van) f(fijo);
     for (const a of document.getAnimations()) {
+      if (a.timeline !== document.timeline) continue; // las que van con el desplazamiento no llevan reloj
       let s = vistas.get(a);
       if (!s) { s = { t: Number(a.currentTime ?? 0) }; vistas.set(a, s); a.pause(); }
       s.t += ms;

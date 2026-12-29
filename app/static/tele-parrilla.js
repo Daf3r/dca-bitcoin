@@ -71,10 +71,10 @@ export function parrillaDelDia(d, { montados = false } = {}) {
     let va = fija ?? null;
     if (!va) {
       const caben = todos.filter((p) => libre(p, i) && (p.cuando?.(h, d) ?? true) && !fijas.some(([j, q]) => q.id === p.id && j > i && j - i < DESCANSA));
-      const otros = caben.filter((p) => p.familia !== antes?.familia);
+      const luego = fijas.find(([j]) => j === i + 1)?.[1], otros = caben.filter((p) => p.familia !== antes?.familia && p.familia !== luego?.familia);
       // Primero lo que pide el rato, después lo que hoy no ha salido o lleva más sin salir; y entre iguales, la suerte del día.
       const nota = (p) => (p.peso ?? 0) * 100 + Math.min(40, i - (ultima.get(p.id) ?? -99)) + (p.familia === 'recuerdo' ? 4 : 0) + 9 * suerte(`${d.dia} ${p.id} ${Math.floor(i / DESCANSA)}`);
-      va = (otros.length ? otros : []).sort((a, b) => nota(b) - nota(a))[0] ?? null;
+      va = otros.sort((a, b) => nota(b) - nota(a))[0] ?? null;
     }
     if (va) ultima.set(va.id, i);
     l.push({ min, programa: va });
