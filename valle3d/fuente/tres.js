@@ -7,7 +7,8 @@ import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
-import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
+import { ARCO, bisagra, hoja, HUECO, NIEVE, PANO, penumbra, porton } from './tres-cosas.js';
+import { mate } from './materiales.js';
 import { largos } from './terreno.js';
 import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, enLaAcera, HOLA, HOMBROS, LLEVA, MAS_CERCA, MAS_LEJOS, metroDe, miraDePaso, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALA_CIRCO, TALLA, TARDA_TU } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
@@ -76,6 +77,7 @@ export function tres({ alCambiar, viejos, vecino }) {
     /** Una puerta de abajo, con lo oscuro de adentro. */
     const puerta = ([cual, { sitio, lejos, arco = ARCO, tintes }]) => { const pone = (o) => { o.position.set(...sitio.slice(0, 3)); o.rotation.y = sitio[3]; return o; }, oscuro = pone(penumbra(arco)), quicio = pone(new T.Group()), [bx, bz] = bisagra(arco); return { cual, lejos, oscuro, quicio, hojas: [-1, 1].map((l) => { const h = suelta(porton, l, arco, tintes); h.position.set(l * bx, 0.1, bz); quicio.add(h); return h; }) }; };
     const fijo = arma(m, v), puertas = Object.entries(PUERTAS).map(puerta), hojas = [-1, 1].map((l) => { const h = new T.Group(); h.add(suelta(hoja, l)); h.position.set(PUESTOS.trampilla[0] + l * HUECO, PUESTOS.trampilla[1] + 0.2, PUESTOS.trampilla[2]); return h; });
+    if (PANO) fijo.children[0].material = mate({}, PANO); // (862)
     const agua = arma(new Modelo().esfera(0.01, '#ffffff', { n: 5 })).children[0].material;
     c = { hojas, puertas, sueltas: cosasDeRato?.(suelta, agua), con: [] };
     G.add(fijo, ...puertas.flatMap((p) => [p.oscuro, p.quicio]), ...hojas, ...(c.sueltas?.piezas ?? []), halos(brillan, '#ffb04a', 0.5));

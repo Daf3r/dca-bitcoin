@@ -8,7 +8,7 @@ const LIMITE = 8 * 1024 * 1024, MAXIMAS = 8192;
 const materiales = new WeakMap();
 const zona = 'attribute vec4 zona; attribute float sendero; varying vec4 vZona; varying float vSendero;';
 const asigna = 'vZona = zona; vSendero = sendero;';
-const claves = new Set(['vertice', 'cabezaV', 'verticeFin', 'color', 'brillo', 'normal', 'cabeza', 'seco', 'lumbre']);
+const claves = new Set(['vertice', 'cabezaV', 'verticeFin', 'color', 'brillo', 'normal', 'cabeza', 'seco', 'lumbre', 'liso']);
 function esTexto(t, k) {
   const d = Object.getOwnPropertyDescriptor(t, k);
   return d ? 'value' in d && (d.value === undefined || typeof d.value === 'string') : !(k in t);

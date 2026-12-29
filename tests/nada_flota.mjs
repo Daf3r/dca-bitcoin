@@ -218,8 +218,8 @@ try {
     cumple(hundido < 0.1, `en ${nombre}, «Tú» pisa encima del camino y no dentro (hundido en el ${Math.round(hundido * 100)} %)`);
     // La primera es el mundo entero. Los libros de la torre vuelan a propósito, la campana cuelga de su eje y la barca y dos piedras están en el agua; lo de menos de 20 triángulos es el recorte de la orilla.
     const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;
-    // (663) En el mundo remendado, las peñas de la noche también vuelan. Y lo que se sale de lo medido queda partido: ese no cuenta.
-    const pena = (/** @type {any} */ q) => mundo === 'remiendo' && q.n === 96 && q.de[1] > 14, partido = (/** @type {any} */ q) => q.de[2] < -42 || q.de[0] < -75;
+    // (663) En el mundo remendado, las peñas de la noche también vuelan, y las que llevan un pino tienen 146 triángulos (868). Y lo que se sale de lo medido queda partido: ese no cuenta.
+    const pena = (/** @type {any} */ q) => mundo === 'remiendo' && [96, 146].includes(q.n) && q.de[1] > 14, partido = (/** @type {any} */ q) => q.de[2] < -42 || q.de[0] < -75;
     const balcon = (/** @type {any} */ q) => mundo === 'reino' && q.mirador && q.de[1] > 40;
     if (mundo === 'reino') cumple(sueltas.slice(1).filter(balcon).length === 1, 'en el reino, el cristal sostiene el mosaico del mirador en vuelo');
     const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q) && !pena(q) && !partido(q) && !balcon(q));

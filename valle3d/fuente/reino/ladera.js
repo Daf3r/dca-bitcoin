@@ -14,7 +14,8 @@ import { empedrado } from './sendero.js';
 import { cerro, cuerpo, en, obra, PENAS, PUERTAS, TERRAPLEN } from './forma.js';
 import { altoDe, ANCLAS, arco, dovelas, lejosDe, LIGERA, P, PIEDRAS, S, todos, torre, vacia } from './taller.js';
 import { camino, largos, PARADAS, rellanos } from './terreno.js';
-import { andador, LOSA, MECE, tramosDe } from './tramos.js';
+import { MECE } from './losas.js';
+import { andador, LOSA, tramosDe } from './tramos.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
 import { cauce, SALE_AGUA } from './cascada.js';
@@ -37,7 +38,7 @@ function levanta(m) {
   gradas(m);
   plazoleta(m, { x: TERRAPLEN[0], y: rellanos.torre.y + 0.14, z: TERRAPLEN[1], r: 4.05 }, PARADAS[2], ['#d8cbb0', '#c7b897', '#e7dcc4']);
   balcon(rellanos.osos);
-  guardia(rellanos.cabana); puertaUno(PUERTAS[0]); puertaDos(PUERTAS[1]); puertaTres(PUERTAS[2]);
+  guardia(); puertaUno(PUERTAS[0]); puertaDos(PUERTAS[1]); puertaTres(PUERTAS[2]);
   muralla(0, 163, 131, { baja: 4.4 }); muralla(0, 112, 67.6, { baja: 4.4 }); muralla(0, 60, 47, { baja: 0.4 }); muralla(0, 47, 22, { baja: 4.8 }); muralla(0, 22, -8, { baja: 0.4 }); muralla(1, 166, 129); muralla(1, 108, 68, { baja: 2.4 }); muralla(1, 68, 44, { baja: 0.4 }); muralla(1, 44, 20);
   // Donde la peña ya defiende, solo un antepecho. Y el arco por donde sale el agua del reino.
   { const [x, z] = en(0, SALE_AGUA, 0.2), y = PENAS[0].piso(x), [a, b] = en(0, SALE_AGUA, -1), ry = Math.atan2(a - x, b - z); todos({ x, y, z, ry }, () => { S.pon(arco(6.2, 1.5, 3, -0.7, 1.9), PIEDRAS[1]).bloque(6.6, 0.36, 2.2, '#f6edd8', { y: 1.5, r: 0.06 }).caja(3.2, 4.4, 0.1, '#232b38', { y: -2.6, z: -0.5 }); for (const l of [-1, 1]) S.bloque(1, 6.6, 2.4, PIEDRAS[0], { x: l * 2.9, y: -1.8, z: 0.2, r: 0.1 }); dovelas(3, -0.7, 0.98); }); } muralla(2, 178, 146, { baja: 3 });
@@ -49,7 +50,8 @@ function levanta(m) {
   retono(RETONO);
   caserio(); cuadraUno(); capital(); libreria(); patio(); mercado(); campo(m);
   arbol(-8.8, 27.3, 3.4, 1.3, ['#2f6f3a', '#7dbb55'], az); { const [x, z] = en(0, 115.5, 8); arbol(x, PENAS[0].piso(x), z, 1, ['#2f6f3a', '#7dbb55'], az); } { const [x, z] = en(1, 48, 7); arbol(x, PENAS[1].piso(x), z, 0.9, ['#2f6f3a', '#8cc45c'], az); }
-  for (const [k, g, e, s] of [[0, 70, 8, 1.35], [0, 66, 9.4, 1.1], [0, 74, 9.8, 1.2], [0, 48, 9.6, 1.2], [1, 52, 7.4, 1.2], [1, 47.5, 8.6, 1.4], [1, 26, 7.4, 1], [2, 150, 2.6, 1]]) { const [x, z] = en(k, g, e); if (lejosDe(x, PENAS[k].piso(x), z, 2.6)) pinito(m, x, PENAS[k].piso(x) - 0.2, z, s, az, k === 2); }
+  for (const [k, g, e, s] of [[0, 70, 8, 1.35], [0, 66, 9.4, 1.1], [0, 74, 9.8, 1.2], [0, 48, 9.6, 1.2], [1, 52, 7.4, 1.2], [1, 47.5, 8.6, 1.4], [1, 26, 7.4, 1]]) { const [x, z] = en(k, g, e); if (lejosDe(x, PENAS[k].piso(x), z, 2.6)) pinito(m, x, PENAS[k].piso(x) - 0.2, z, s, az); }
+  az(); // (868) el del pino que quedaba en el aire, detrás de la muralla
   // El bosque de los riscos: ralo, y donde no estorba.
   for (let i = 0, puestos = 0, N = LIGERA() ? 1000 : 1350; i < N; i++) { const x = mezcla(-30, 82, az()), z = mezcla(-46, 26, az()), y = cerro(x, z); if (y < 12.4 || az() < (y - 18) / 24 || obra(x, y, z) < 1.5 || !lejosDe(x, y, z, 3.2, 8) || PENAS.some((t) => { const p = t.piso(x); return Math.hypot((x - t.cx) / t.rx, (z - t.cz) / t.rz) < 1.02 && y < p + 2; }) || Object.values(rellanos).some((c) => Math.hypot(c.x - x, c.z - z) < 7 && Math.abs(c.y - y) < 9)) continue; const h = altoDe(x, z, y); if (h == null) continue; const s = mezcla(1.25, 0.8, tope((h - 12) / 24)) * mezcla(0.8, 1.2, az()); if (cuerpo(x, h - 1.1, z) > 0 || cuerpo(x, h + 1.5, z) < 0) { az(); continue; } /* ni en un filo, donde no hay dónde echar raíz, ni dentro de la peña */ pinito(m, x, h - 0.2, z, s, az, h > 32); if (z > -6 && h < 34 && puestos++ % 6 === 0 && ANCLAS.pinos.length < 14) ANCLAS.pinos.push([x, h - 0.2, z, s]); }
 }
@@ -65,7 +67,7 @@ function retono([x, y, z]) {
 
 const LOSAS = {
   cama: '#8d8a86', losa: ['#d8cbb0', '#c7b897', '#e7dcc4'], grada: ['#d3c5a7', '#c2b290'], muro: ['#aba797', '#96968c', '#c2bba6', '#84867f'], bordillo: ['#f6edd8', '#e6d8b8'],
-  canto: { tonos: ['#f6edd8', '#e2d3b2', '#cbbb98'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60,
+  canto: { tonos: ['#f6edd8', '#e2d3b2', '#cbbb98'], cubre: 0.6, alto: 0.24, sin: [44, 97] }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60,
 };
 const ZOCALO = ['#c7b897', '#96968c', '#84867f'];
 /** Los campamentos del reino, con sus banderas, y el camino de losas. Arma también lo que lleva la peña: se llama antes que `caminoEncendido`. */

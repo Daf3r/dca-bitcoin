@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { reconocerMaterial } from './visible.js';
 import { LUMBRES, PROPIOS } from './lumbres.js';
+import { GRANO, LEE, PIEL_F, PIEL_V, PONE_F, PONE_V, RUIDO_LEIDO, uTrama, uGrano } from './texturas.js';
 
 /** Valores que comparten todos los sombreadores. Cambiar de hora es cambiar estos números. */
 export const U = {
@@ -20,6 +21,7 @@ export const U = {
   uTele: { value: 0 }, // (680) 1 en la tele, que tiene en el prado su letrero con un farolito (la lámpara 14)
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
   uIza: { value: new T.Vector3(1, 1, 1) }, // (484) la bandera y las ventanas de la cabaña, la torre y la cumbre: 0, sin llegar; 1, izada y con luz
+  uGrano, uTrama, // (869) la textura de cada material
   ...PROPIOS, // (661) los que solo usa este mundo
 };
 /** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los ocho que siguen, de la montaña; el 16, del momento de fiesta en la plaza, y los doce últimos, de la orilla. */
@@ -64,8 +66,10 @@ if (uMojado > .01) {
 export const RUIDO = /* glsl */ `
 float azar1(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 vec2 azar2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
+${RUIDO_LEIDO}
 float ruido(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(azar1(i),azar1(i+vec2(1,0)),f.x),mix(azar1(i+vec2(0,1)),azar1(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ return .5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7)+.0625*ruido(p*8.3+1.3); }
+#endif
 `;
 /** (656) La sombra de la montaña cuando la alumbra el faro (faro.js): qué ángulos abarca, desde dónde, y hasta qué distancia. */
 export const TAPA = { de: -0.12, ancho: 1.8, lejos: 330 };
@@ -114,20 +118,20 @@ T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragmen
 
 /**
  * Material mate con bruma. `trozos` añade código: `vertice` (mueve `transformed`), `color` (cambia `diffuseColor.rgb`),
- * `normal` (cambia `nm`, la normal en el mundo), `brillo` (suma a `outgoingLight`), `cabeza` y `cabezaV` (declaraciones).
+ * `normal` (cambia `nm`, la normal en el mundo), `brillo` (suma a `outgoingLight`), `cabeza` y `cabezaV` (declaraciones). `liso`: sin la textura de su material (869), para lo que no viene de `Modelo` o trae la suya.
  */
 export function mate(op = {}, trozos = {}) {
-  const { uniforms = {}, ...resto } = op;
+  const { uniforms = {}, ...resto } = op, { liso } = trozos;
   const m = new T.MeshLambertMaterial({ vertexColors: true, fog: false, ...resto });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, uniforms);
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform float uTiempo, uNoche;\n${trozos.cabezaV || ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${trozos.vertice || ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform float uTiempo, uNoche;\n${liso ? '' : PIEL_V}\n${trozos.cabezaV || ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${liso ? '' : PONE_V}\n${trozos.vertice || ''}`)
       .replace('#include <fog_vertex>', `vec4 enMundo = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nenMundo = instanceMatrix*enMundo;\n#endif\nvMundo = (modelMatrix*enMundo).xyz;\n${trozos.verticeFin || ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[29]; uniform float uTele;\n${NIEBLA}\n${trozos.cabeza || ''}`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[29]; uniform float uTele;\n${LEE}\n${NIEBLA}\n${liso && !/grano\(/.test(trozos.color) ? '' : GRANO}\n${liso ? '' : PIEL_F}\n${trozos.cabeza || ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${liso ? '' : PONE_F}\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
       .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.seco ? '' : MOJADO}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };
   m.customProgramCacheKey = () => JSON.stringify(trozos);

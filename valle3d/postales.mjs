@@ -7,6 +7,7 @@
 // otra con sus luces, con el nombre `<nombre>-<hora>[-navidad]`.
 // Con `tren: 'solo'` sale nada más el tren, y con `tren: 'sin'`, todo lo demás: en el libro va en su propia lámina, detrás del puente (604).
 // `pie` es lo que tapa la barra de abajo en la app: el encuadre se hace con lo de encima y el prado sigue por detrás.
+// `trama`: cuánto se nota la textura de cada material en esa foto (869); si no se dice, lo de su mapa.
 // Con `CARAS=1` dice además a quién le tapa la cara algo en cada foto, y cuánto: otro oso, el portal, un farol (656). Lo transparente, como las chispas, no cuenta: eso se mira.
 // O { todo, con: [actores], luces }: el cuadro entero con solo esos actores y las luces a la fuerza; de la diferencia sale cada capa con su
 // sombra (capas.py). Una lámina puede llevar su propia cámara (`p`, `o`, `fov`), también contada desde el centro del valle (`suelta`).
@@ -170,6 +171,7 @@ window.plano = ([an, al]) => {
   };
 };
 window.toma = ({ junto, lugar, brasa, tu, reparto = {}, ...q }) => {
+  if (q.trama !== undefined) U.uTrama.value.setScalar(q.trama); // (869) cuánto se nota la textura de cada material
   q.altitud ??= 1; // (656) si no dice cuánto se ha subido, todo: antes heredaba lo de la toma anterior
   if (lugar) {
     // (667) «Tú» no sale, salvo en las paradas donde hace algo: ahí «t» son los segundos desde que llegó. «tu»: a cuántos metros del centro va, y con qué ropa; con null, tampoco ahí (692).
@@ -282,6 +284,7 @@ try {
   p.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 900)));
   await p.setContent('<!doctype html><body></body>');
   await p.addScriptTag({ content: outputFiles[0].text });
+  if (!(await p.evaluate(() => Boolean(window.toma)))) throw new Error('El valle no arrancó: el error está arriba.');
   await p.waitForFunction(() => window.listo);
   let antes = '';
   for (const { nombre, an, al, dia = {}, foto, traza, plano } of tomas) {

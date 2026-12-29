@@ -3,6 +3,7 @@
 import { ALERO, FAROL } from './quiosco.js';
 import * as T from 'three';
 import { optimizarEnvios } from './visible.js';
+import './fuera-de-vista.js'; // (864)
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { aGatas } from './a-gatas.js';
 import { agua, UA } from './agua.js';
@@ -35,6 +36,7 @@ import { cofreEnterrado, FUERA } from './cofre.js';
 import { alMedir } from './acomoda.js';
 import { posa } from './posa.js';
 import { bordeDelPrado } from './bancales.js';
+import { rincon } from './rincon.js';
 import { aLaVista, encaja } from './encaja.js';
 import { engalana } from './engalana.js';
 import { esFranja, franja, marco } from './franjas.js';
@@ -81,6 +83,7 @@ import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad, llegan, pielYLinea } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
+import { granos } from './texturas.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { enUna } from './una-pieza.js';
 import { vegetacion } from './vegetacion.js';
@@ -118,6 +121,7 @@ export async function montar(lienzo, op) {
   r.shadowMap.type = T.PCFShadowMap;
   r.shadowMap.autoUpdate = false;
   r.info.autoReset = false;
+  granos(LIGERO ? 128 : 256);
   await Promise.all([espera(), prepara()]);
   const recorte = op.recorte === false ? null : optimizarEnvios(r);
   const e = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 4, 4200);
@@ -135,10 +139,10 @@ export async function montar(lienzo, op) {
   const pue = pueblo(); // antes que lo sembrado, que no crece delante de una puerta
   await espera();
   const veg = vegetacion(LIGERO ? 5 : 3);
-  const bancales = bordeDelPrado(posa(suelo.geometry, veg), raices);
+  const piso = posa(suelo.geometry, veg), bancales = bordeDelPrado(piso, raices), rin = rincon({ piso, veg }); // (860) lo que cada mapa lleva al máximo en su rincón
   sinEspejo(bancales);
   e.add(bancales);
-  e.add(veg);
+  e.add(veg, ...(rin ? [rin] : []));
   await espera();
   const aula = letrasDeEscuela(), cofre = cofreEnterrado(PISO);
   e.add(pue, aula.malla, cofre.grupo);
@@ -195,13 +199,13 @@ export async function montar(lienzo, op) {
     sinEspejo(...[4, 5].map((i) => veg.children[i].children[0])); // las franjas de más a la izquierda, detrás del pueblo
     for (const g of [lejanias[2], ...veg.children.flatMap((q) => (q.isGroup ? q.children.slice(0, -1) : []))]) g.traverse((o) => { if (o.layers.mask !== 1) return; if (o.userData.seco) sinEspejo(o); else pesado.push(o); });
     sinEspejo(...pesado);
-    // Esto, desde ninguna de las dos orillas: el puente y la playa quedan detrás del pueblo, y lo del camino, en el agua, son manchas (664).
-    for (const g of [via, tr, pla.grupo, linternas, ref.malla, ref.banderas, ri]) g.traverse((o) => { if (o.layers.mask === 1) sinEspejo(o); });
     // Y desde la otra orilla no se ven (`deLejos`) ni el contorno de quien va en las cabinas ni las matas de más a la derecha, detrás del bosque.
     tel.traverse((o) => { if (o.material === pielYLinea()[1]) o.userData.fina = true; });
     veg.children[1].children.at(-1).userData.fina = true;
     for (const o of [veg.children[1], linternas, via]) o.traverse((h) => { h.castShadow = false; });
   }
+  // Esto, desde ninguna de las dos orillas: el puente y la playa quedan detrás del pueblo, y lo del camino, en el agua, son manchas (664). Desde el 864, en los tres mapas.
+  for (const g of [via, tr, pla.grupo, linternas, ref.malla, ref.banderas, ri]) g.traverse((o) => { if (o.layers.mask === 1) sinEspejo(o); });
   const lago = agua(16, 16);
   const otra = otraOrilla(lago); // (553) lo que solo se ve desde la cumbre
   e.add(lago, otra.grupo);

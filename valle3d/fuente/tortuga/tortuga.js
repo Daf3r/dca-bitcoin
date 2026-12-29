@@ -69,7 +69,7 @@ export function carey(cu) {
 }
 
 // ── El cuerpo ──
-/** Junta las piezas del cuerpo en una sola malla. Cada punto lleva su color y su `piel`: [a lo largo, a lo ancho, cuántas escamas, a quién obedece]. */
+/** Junta las piezas del cuerpo en una sola malla. Cada punto lleva su color y su `cuero`: [a lo largo, a lo ancho, cuántas escamas, a quién obedece]. */
 class Cuerpo {
   constructor() { this.g = []; this.m = new T.Matrix4(); }
   en(donde, f) { const a = this.m; this.m = a.clone().multiply(new T.Matrix4().compose(new T.Vector3(donde.x ?? 0, donde.y ?? 0, donde.z ?? 0), new T.Quaternion().setFromEuler(new T.Euler(donde.rx ?? 0, donde.ry ?? 0, donde.rz ?? 0, 'YXZ')), new T.Vector3(donde.s ?? donde.sx ?? 1, donde.s ?? donde.sy ?? 1, donde.s ?? donde.sz ?? 1))); f(); this.m = a; }
@@ -79,12 +79,12 @@ class Cuerpo {
     if (c !== color) { const k = new T.Color(color); for (let i = 0; i < n; i++) k.toArray(c, i * 3); }
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
     g.applyMatrix4(this.m); const p = g.attributes.position; for (let i = 0; i < n; i++) s.set([...piel(i), pesoDe(p.getX(i), p.getY(i), p.getZ(i))], i * 4);
-    g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('piel', new T.BufferAttribute(s, 4)); g.setAttribute('cierra', new T.BufferAttribute(Float32Array.from({ length: n }, (_, i) => cierra?.(i) ?? 0), 1)); this.g.push(g);
+    g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('cuero', new T.BufferAttribute(s, 4)); g.setAttribute('cierra', new T.BufferAttribute(Float32Array.from({ length: n }, (_, i) => cierra?.(i) ?? 0), 1)); this.g.push(g);
   }
   esfera(r, color, donde, { n = 16, ...o } = {}) { this.en(donde, () => this.pon(new T.SphereGeometry(r, n, Math.round(n * 0.66)), color, o)); }
   malla(material) {
     const n = this.g.reduce((s, g) => s + g.attributes.position.count, 0), q = this.g.reduce((s, g) => s + g.index.count, 0), G = new T.BufferGeometry(), ix = new (n > 65535 ? Uint32Array : Uint16Array)(q);
-    for (const [k, w] of [['position', 3], ['normal', 3], ['color', 3], ['piel', 4], ['cierra', 1]]) { const a = new Float32Array(n * w); let v = 0; for (const g of this.g) { a.set(g.attributes[k].array, v); v += g.attributes[k].array.length; } G.setAttribute(k, new T.BufferAttribute(a, w)); }
+    for (const [k, w] of [['position', 3], ['normal', 3], ['color', 3], ['cuero', 4], ['cierra', 1]]) { const a = new Float32Array(n * w); let v = 0; for (const g of this.g) { a.set(g.attributes[k].array, v); v += g.attributes[k].array.length; } G.setAttribute(k, new T.BufferAttribute(a, w)); }
     let v = 0, b = 0; for (const g of this.g) { for (const i of g.index.array) ix[v++] = i + b; b += g.attributes.position.count; } G.setIndex(new T.BufferAttribute(ix, 1));
     return new T.Mesh(G, material);
   }

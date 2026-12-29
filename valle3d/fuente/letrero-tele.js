@@ -2,6 +2,7 @@
 // se da la vuelta para decir lo demás. Lo que dice cada una lo manda la app (tv-letrero.js); cómo se ve en cada mapa, piel-letrero.js.
 // Para que no se queden marcadas en una pantalla que pasa el día encendida, la hora y el precio cambian de lado cada hora y las letras se corren un poco cada diez minutos.
 import * as T from 'three';
+import { guarda } from './bancales.js';
 import { brillo, halos } from './camino.js';
 import { LAMPARAS, mate } from './materiales.js';
 import { brazo, fija, gira, HONDO, poste, remate, TONO } from './piel-letrero.js';
@@ -180,6 +181,7 @@ export function letreroTele() {
       mudanza = k && k !== claro ? k : '';
       muda = Boolean(k) && (muda || Boolean(mudanza && brote > 0.99));
       if (deUna) brote = quiere;
+      if (deUna && !k) guarda.value.set(0, 0);
     },
     mueve(dt, deUna) {
       const meta = mudanza ? 0 : quiere;
@@ -188,9 +190,10 @@ export function letreroTele() {
       if (brote === 1 && !mudanza) muda = false;
       const antes = G.visible;
       G.visible = brote > 0.001;
-      if (!G.visible) { if (antes) luz.set(0, -99, 0, 1); return antes; }
+      if (!G.visible) { guarda.value.set(0, 0); if (antes) luz.set(0, -99, 0, 1); return antes; }
       // Brota con un poco de más y se asienta; al irse, se hunde.
-      const k = brote * brote * (3 - 2 * brote);
+      const k = brote * brote * (3 - 2 * brote), baja = paso(0, 0.5, brote);
+      guarda.value.set(baja, claro === 'b' ? baja : 0); // (792) las flores de su tramo le hacen sitio antes de que asome
       G.position.set(en[0], en[1] + HUNDIDO * (1 - k) + (meta ? 0.35 * sin(PI * tope((brote - 0.6) / 0.4)) * (1 - brote) * 2.2 : 0), en[2]);
       luz.set(en[0] + FAROL[0] + 0.5, en[1] + 3.3, en[2] + 3.2, max(0.01, 16 * k)); // un poco adelante y hacia el centro: que alumbre la cara del cartero, las tablas y el pasto
       hora.mueve(dt, deUna);

@@ -24,7 +24,7 @@ const deLaPlaza = (as, abre = 1) => {
 export const NO_TAPA = null, VISTAS = { plaza: deLaPlaza, playa: (as) => (as > 1 ? { p: [-84, 8.6, -20], o: [-55, 5.4, -49], fov: 44 } : { p: [-78, 8.6, -14], o: [-62.5, 4.6, -49], fov: 46 }) }, CUMULOS = [];
 /** De día, el agua de una costa de arena: turquesa junto a la orilla. */
 export const AIRE = { dia: { tonos: { agua: '#0fa3bf', aguaBaja: '#7fe6d2' } } };
-export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
+export { ALZA, ASIENTO, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
 /** El primer descanso adelanta la escalera: las últimas gradas van más altas que el camino, y «Tú» las sube y cruza la losa a su nivel. */
 export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
 /** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */
@@ -50,6 +50,8 @@ export const GATO = {
 };
 export const HUERTO = { x: 3.4, z: 80.5, ry: 0.04, an: 6, al: 4.8, claro: 2.6 }, MIRADOR_HUERTO = { p: [13.5, 9.6, 102], o: [3.3, 2.5, 81], fov: 27 };
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
+/** (868) Aquí no hay pinos ni robles, y en la copa del árbol grande se enreda la piscucha hasta `frente`. */
+export const DE_CUENTO = false, EN_LA_COPA = { pericos: [7.12, 6.66, 5.42], frente: 94.2 };
 /** El almendro de playa: más bajo y más ancho que el árbol de la plaza. */
 export const ALMENDRO = { en: [-8.6, 90.2], pericos: [[-8.2, 6.92, 91], [-9.6, 6.2, 90.6], [-7, 6.44, 90.8]], libre: [[-8.6, 90.2, 3.4]] };
 

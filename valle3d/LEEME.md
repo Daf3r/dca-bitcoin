@@ -58,6 +58,8 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 
 **Los vigías de la cumbre y el cronista del álbum** (768): `node cumbre-album.mjs > lista.json`, después `node retratos.mjs lista.json <carpeta>` y `python3 cumbre-album.py <carpeta>`. Usa la cámara de `foto-cima-dia` y de `foto-album-oro` (`tomas.json`): si una cambia, se repite.
 
+**Un mismo rincón, antes y después** (860): `MUNDO=reino node rincones.mjs <carpeta> [--solo puerta] [--horas noche] [--fuente <otra copia>/valle3d]` retrata cada mapa desde las cámaras de `rincones.json`: la portada, la tele, el teléfono, de cerca y por seis lados. Con `--tira 48 --cada 0.0625` saca los cuadros de un video; con `--mide` dice las llamadas, los triángulos y lo que tarda un cuadro; con `--iguales` compara la imagen con el optimizador puesto y quitado.
+
 **Las tarjetas de «Mapa» y las nubes del cambio** (656): `node postales.mjs mapas.json <carpeta>/valle`, lo mismo con `MUNDO=reino` en `<carpeta>/reino` y con `MUNDO=remiendo` en `<carpeta>/remiendo`, `node retratos.mjs nubes.json <carpeta>` y `python3 mapas.py <carpeta>`.
 
 **El letrero de la portada** ([698](../docs/campamentos/698-el-letrero-en-foto.md)): `node letrero-prado.mjs <carpeta>` y `python3 letrero-prado.py <carpeta>`. Su modelo es `fuente/letrero-prado.js` y la piel de cada mapa, `piel-letrero.js`, que comparte con el de la tele.

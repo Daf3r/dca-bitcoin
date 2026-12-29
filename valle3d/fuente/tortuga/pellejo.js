@@ -28,9 +28,9 @@ export function cose(g, filas) {
 
 /** Por dónde va el camino encendido encima de ella: cada ocho metros, a la altura de los faroles. */
 const FAROLES = Array.from({ length: 13 }, (_, i) => { const { x, y, z } = enLargo(14 + i * 8).p; return [x, y + 1.6, z]; });
-/** Su piel. `escama`, cuánto mide una, en metros; `ojos`, dónde están (respira.js). El carey lleva -1 en `piel.z`: va pulido y brilla. De día, un borde claro; de noche, la luna por un lado y el pueblo por abajo. */
+/** Su piel. `escama`, cuánto mide una, en metros; `ojos`, dónde están (respira.js). El carey lleva -1 en `cuero.z`: va pulido y brilla. De día, un borde claro; de noche, la luna por un lado y el pueblo por abajo. */
 export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); return mate({}, {
-  cabezaV: `attribute vec4 piel; attribute float cierra; varying vec3 vPiel, vSuyo; ${m.cabeza}`, vertice: `vPiel = piel.xyz; vSuyo = position; ${m.vertice}`,
+  cabezaV: `attribute vec4 cuero; attribute float cierra; varying vec3 vPiel, vSuyo; ${m.cabeza}`, vertice: `vPiel = cuero.xyz; vSuyo = position; ${m.vertice}`,
   cabeza: `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe; uniform float uReloj;\n${RUIDO}\nconst vec3 CAMINO[${FAROLES.length}] = vec3[${FAROLES.length}](${FAROLES.map((q) => `vec3(${q.map((n) => n.toFixed(1)).join(', ')})`).join(', ')});\nfloat rampa(float a, float b, float x){ float u = clamp((x - a)/(b - a), 0., 1.); return 6.*u*(1. - u)/(b - a); }\nvec3 celda(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = .5 + (azar2(i + g) - .5)*.62; float d = length(g + o - f); if (d < a) { b = a; a = d; id = i + g; } else if (d < b) b = d; } return vec3(a, b - a, azar1(id)); }`,
   // De lo que sobresale la piel salen las luces y las sombras de cada escama (`normal`, abajo). `relieve`, lo menudo, en metros. `cuesta`, lo de filo marcado: su pendiente se saca punto por punto. Restando un punto y el de al lado,
   // que el aparato calcula de cuatro en cuatro, un surco de dos o tres puntos de ancho salía como costura a dientes.

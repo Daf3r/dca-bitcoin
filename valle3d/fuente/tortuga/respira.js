@@ -15,7 +15,7 @@ export function pesoDe(x, y, z) {
 export const mueve = (ojos) => ({
   cabeza: 'uniform float uReloj, uDuerme;',
   vertice: `{
-    float w = piel.w;
+    float w = cuero.w;
     if (abs(cierra) > 5.) {
       vec3 C = cierra > 0. ? ${V3(ojos[1].c)} : ${V3(ojos[0].c)}, A = cierra > 0. ? ${V3(ojos[1].eje)} : ${V3(ojos[0].eje)};
       float f = mod(uReloj + 1.3, 6.), baja = max(uDuerme, smoothstep(0., .13, f)*smoothstep(.40, .19, f)), g = (abs(cierra) - 10.)*baja, co = cos(g), se = sin(g);

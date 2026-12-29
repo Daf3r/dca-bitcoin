@@ -4,7 +4,7 @@ import { carrete } from './costurero.js';
 import { AGUA, altura, laguna } from './terreno.js';
 import { semilla } from './util.js';
 
-export { gala } from '../muelle-laguna.js';
+export { gala, PIEL } from '../muelle-laguna.js';
 /** Los carretes: [x, z, talla, color, giro]. */
 // (783) Los dos de la izquierda quedan juntos en la parte llana del
 // mismo margen, entre el último surco de maíz y los juncos.

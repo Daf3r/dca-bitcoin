@@ -86,7 +86,7 @@ function pintado(calle, hilo) {
   v.cebra(rayas);
   const blancas = rayas.partes.slice(), amarillas = calle.partes.filter(g => {
     const { hueso, color } = g.attributes, a = hueso.getX(0);
-    return a < -1000 && a > -2000 && new T.Color().fromBufferAttribute(color, 0).getHex() === 0xf3cf6b;
+    return a < -1000 && a > -2000 && new T.Color().fromBufferAttribute(color, 0).getHex() === 0xffd862; // (862) de lana: el lomo de la hebra
   });
   assert.equal(blancas.length, 6);
   assert.equal(amarillas.length, 23);

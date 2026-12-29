@@ -3,6 +3,7 @@
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
 import { PICO } from './monte.js';
+import { GUARDA, guarda, tramos } from './bancales.js';
 import { PRADERA } from './borde-del-prado.js';
 
 const LASCAS = /* glsl */ `
@@ -28,10 +29,10 @@ const PIEL = {
 export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, roca = 19.5, k = 1, raices } = {}) {
   const suya = { ...PIEL, ...piel };
   const n = (v) => Number(v).toFixed(3);
-  return mate({ vertexColors: false, uniforms:raices?{uRaices:raices}:{} }, {
+  return mate({ vertexColors: false, uniforms:raices?{uRaices:raices,uGuarda:guarda,uTramos:tramos}:{} }, {
     cabezaV: 'attribute vec4 zona; attribute float sendero; varying vec4 vZona; varying float vSendero;',
     vertice: 'vZona = zona; vSendero = sendero;',
-    cabeza: `uniform float uNevada;\n${raices?'uniform sampler2D uRaices;':''}${LASCAS}${suya.cabeza}`,
+    cabeza: `uniform float uNevada;\n${raices?`uniform sampler2D uRaices; ${GUARDA}`:''}${LASCAS}${suya.cabeza}`,
     color: /* glsl */ `
       vec3 P = vMundo; float inc = 1. - nm.y;
       vec2 cen = vec2(${n(cen.x)}, ${n(cen.y)});
@@ -82,7 +83,7 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
         dentro *= 1. - smoothstep(.04,.36,max(max(moj,are),max(sen,vZona.z)));
         float curva = P.z - (125.9 + 1.85*cos(P.x*.22) + 2.35*sin(P.x*.094));
         ${PRADERA}
-        ${raices?'c *= 1. - vec3(.59,.54,.41)*texture2D(uRaices, (P.xz+vec2(56.,-112.))/vec2(112.,32.)).r;':''}
+        ${raices?'c *= 1. - vec3(.59,.54,.41)*texture2D(uRaices, (P.xz+vec2(56.,-112.))/vec2(112.,32.)).r*(1.-guardado(P.x));':''}
       }
       diffuseColor.rgb = c*mix(uTinte, vec3(1.), claro);
       // Al atardecer la luz es muy rosa: el prado y la arena guardan algo de su color.

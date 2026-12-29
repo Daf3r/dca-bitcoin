@@ -352,9 +352,21 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [788 · Los cerros vistos desde el tren](campamentos/788-los-cerros-vistos-desde-el-tren.md) compara el perfil de las montañas de cada mapa en las postales.
 - [789 · La fiesta en la cocina](campamentos/789-la-fiesta-en-la-cocina.md) explica cómo se celebra una meta sin interrumpir el turno de Puppy.
 - [790 · La familia a la vista y las tres plazas](campamentos/790-la-familia-y-los-quioscos.md) reúne vistas de los tres mapas, el reparto, las piezas del pueblo y las alternativas de diseño.
+- [791 · El mirador del Reino y la otra orilla](campamentos/791-el-mirador-y-la-otra-orilla.md) cuenta las once funciones de la tarima, las seis visitas al prado y el paisaje lejano de cada mapa.
+- [792 · El letrero y el saldo, a la vista](campamentos/792-el-letrero-y-el-saldo-a-la-vista.md) dice cómo se apartan las flores del letrero de la tele y por qué las islas y la tarima cambiaron de sitio.
+- [793 · La comisión se resta sola](campamentos/793-la-comision-se-resta-sola.md): al retirar de Quantfury, los sats que llegan son lo seleccionado menos la comisión.
 - [830 · La montaña tortuga, en pie](campamentos/830-la-montana-tortuga-en-pie.md): **el cuarto mapa, con `?mundo=tortuga`**: dónde está cada cosa, las siete correcciones del boceto y las catorce que siguieron, lo que se mueve, los ganchos que sumó al valle y cuánto pesa.
 - [831 · Los diez vecinos de la montaña tortuga](campamentos/831-los-diez-de-la-tortuga.md): **quiénes son, sus veinte ratos**, qué no romper y qué se midió.
 - [832 · La poza, las tortuguitas y la cocina de Puppy](campamentos/832-la-poza-y-las-tortuguitas.md): lo que hacen **los cinco** solo en la tortuga, y por dónde van.
 - [833 · El surf en la arena](campamentos/833-el-surf-en-la-arena.md): su juego propio, y **cómo medir cualquier rato de los hermanos** (`rato=`).
+- [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
+- [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
+- [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.
+- [863 · Lo que se midió de los rincones](campamentos/863-lo-que-se-midio-de-los-rincones.md): `rincones.mjs`, el peso, los triángulos y lo que falta.
+- [864 · Los tres rincones, corregidos](campamentos/864-los-rincones-corregidos.md): cada zona sustituye y no suma, de dónde salió el peso, y lo que se arregló en cada mapa.
+- [865 · El plan, zona por zona](campamentos/865-el-plan-por-zonas.md): lo que sigue si el dueño aprueba los rincones; cuánto ocupa cada zona, qué sustituye y cuánto puede pesar.
+- [866 · La vista desde la cumbre, en el mundo remendado](campamentos/866-la-cumbre-sin-capucha.md): por qué salía tapada, el asiento de cada mapa, por qué lado entra el vuelo y cómo se prueba.
+- [867 · El recorrido, como alguien de la familia](campamentos/867-el-recorrido-de-la-familia.md): lo que más se nota al usar la app en los tres mapas; lo del paisaje, con su turno, y cuatro propuestas de interfaz sin programar.
+- [868 · Los árboles, y uno grande para la plaza de cada mapa](campamentos/868-los-arboles.md): ramas y hojas en vez de conos y bolas; la ceiba, el roble y el árbol de cojines; dónde se posan los pericos.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

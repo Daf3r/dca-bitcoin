@@ -3,6 +3,7 @@ import * as T from 'three';
 import { ARO } from './canteria.js';
 import { canto, junta3, sombraEn } from './capa.js';
 import { CARRETE, ENHEBRA } from './carrete.js';
+import { cuerda } from './ovillo.js';
 import { cocida, mallaCon } from './cuaja.js';
 import { AGUJAS, alMundo, BROCHES, capuchaDe, cara, CUELGA, CX, enCabeza, lisa, manos, piel } from './forma.js';
 import { HILADO } from './lumbres.js';
@@ -105,10 +106,10 @@ export function brasas() {
   const m = new Modelo(), HI = '#4dffa6';
   m.pon(new T.CylinderGeometry(5.3, 5.3, 0.5, 28), '#1fae74', { x: CX, y: 46, z: -15.6, rx: Math.PI / 2 });
   // El hilo que sale del carrete de la abuela, sigue el borde del camino y llega al ruedo de la capa. El carrete, lleno de hilo.
-  const [cx, cz] = CARRETE, cy = altura(cx, cz); m.torno([[0.42, 0.28], [0.92, 0.36], [1, 0.8], [1.02, 1.3], [1, 1.8], [0.92, 2.28], [0.42, 2.36]], (x, y) => (Math.floor((y - cy) * 5.5 + 20) % 2 ? '#6dffb8' : '#12804f'), { x: cx, y: cy, z: cz, n: 20 });
+  const [cx, cz] = CARRETE, cy = altura(cx, cz); m.torno([[0.42, 0.28], [0.92, 0.36], [1, 0.8], [1.02, 1.3], [1, 1.8], [0.92, 2.28], [0.42, 2.36]], '#2fd68c', { x: cx, y: cy, z: cz, n: 24 });
   // De la aguja baja a la orilla de adentro y se mete por debajo del camino: del otro lado sale ya cosido.
-  const o = enOrilla(12.6), p = enLargo(12.6).p, L = [...ENHEBRA.map(([a, b, c]) => [cx + a, cy + b, cz + c]), [2 * p.x - o[0], p.y + 0.02, 2 * p.z - o[2]]]; m.tubo(L, 0.15, HI, { n: 5, tramos: L.length * 2 });
-  return new T.Mesh(m.geometria(), mate({}, { cabeza: `${RUIDO}\n${HILADO}`, color: 'if (diffuseColor.g > max(diffuseColor.r, diffuseColor.b)*1.12) diffuseColor.rgb = hilado(diffuseColor.rgb, vMundo.y*.38 + vMundo.x*.1, vMundo.y);', brillo: 'outgoingLight = diffuseColor.rgb*(.80 + .75*uNoche);' }));
+  const o = enOrilla(12.6), p = enLargo(12.6).p, L = [...ENHEBRA.map(([a, b, c]) => [cx + a, cy + b, cz + c]), [2 * p.x - o[0], p.y + 0.02, 2 * p.z - o[2]]]; cuerda(m, L, 0.14, ['#0f8f58', '#7dffc0'], { n: 9, tramos: 60, vuelta: 5 });
+  return new T.Mesh(m.geometria(), mate({}, { cabeza: `${RUIDO}\n${HILADO}`, color: 'if (diffuseColor.g > max(diffuseColor.r, diffuseColor.b)*1.12) diffuseColor.rgb = hilado(diffuseColor.rgb, vMundo.y*.38 + vMundo.x*.1, vMundo.y); vec2 ca = vMundo.xz - vec2(' + `${cx.toFixed(2)}, ${cz.toFixed(2)}` + '); if (vMundo.y < 9. && length(ca) < 1.06) { float f = fract(vMundo.y*6.5 + atan(ca.y, ca.x)*.159 + ruido(vec2(atan(ca.y, ca.x)*2., vMundo.y*3.))*.25) - .5; diffuseColor.rgb *= .52 + .66*(1. - 4.*f*f); }', brillo: 'outgoingLight = vMundo.y > 20. ? diffuseColor.rgb*(.80 + .75*uNoche) : mix(outgoingLight*.92 + diffuseColor.rgb*.22, diffuseColor.rgb*1.5, uNoche);' }));
 }
 /** La bruma a la altura de las rodillas: jirones de luz suave, siempre de cara. Una llamada. */
 export function brumaDelRey() {

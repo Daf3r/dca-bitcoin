@@ -11,7 +11,7 @@ export const ENHEBRA = [[0.2, 2.1, -0.95], [0.5, 3.4, -1.6], [0.95, 5.2, -2.6], 
 export function carrete(m, halos) {
   const [x, z] = CARRETE, y = altura(x, z) + 0.02;
   m.en({ x, y, z, ry: 0.5 }, () => {
-    for (const h of [0.14, 2.5]) m.cil(1.12, 1.12, 0.24, '#b98f52', { y: h, n: 22 }).cil(0.86, 0.86, 0.08, '#e9c98a', { y: h + (h > 1 ? 0.15 : 0.14), n: 22 });
+    for (const h of [0.14, 2.5]) m.cil(1.12, 1.12, 0.24, '#b98f52', { y: h, n: 26 }).cil(0.86, 0.86, 0.08, '#e9c98a', { y: h + (h > 1 ? 0.15 : 0.14), n: 26 });
     m.cil(0.4, 0.4, 2.4, '#8a5f3a', { y: 1.3, n: 12 });
   });
   const A = [x + 0.6, y - 0.5, z - 3], B = [x + 1.2, y + 5.6, z - 3.3], D = [x + 1.34, y + 7, z - 3.37];

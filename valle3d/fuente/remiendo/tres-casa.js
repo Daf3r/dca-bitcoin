@@ -48,10 +48,22 @@ export function vado(m) {
     const [x, z] = VADO.en(d, u), y = VADO.alto(d, u), cara = p.getY(i) > 0;
     const fondo = d === VADO.borde ? y - .09 : d <= 4.75 ? y - .03 : .02;
     p.setXYZ(i, x, cara ? y : fondo, z);
-    tintes.push(!cara ? '#24534f' : k === 1 || k === 5 ? '#e7be73' : '#31877a');
+    tintes.push(!cara ? '#2b3b5c' : k === 1 || k === 5 ? '#7f97c0' : '#4d6896');
   }
   g.computeVertexNormals();
   m.pon(g, (_x, _y, _z, i) => tintes[i]);
+}
+
+/** (864) Lo que dice qué es: un parche de mezclilla que se está cosiendo a la ladera. De un lado ya va el pespunte entero; del otro va por la mitad, con la aguja puesta, y dos alfileres sostienen la punta. */
+export function cosido(m) {
+  const en = (d, u, alza = 0) => { const [x, z] = VADO.en(d, u); return [x, VADO.alto(d, u) + alza, z]; };
+  const hebra = (a, b) => m.pegado(() => m.tubo([a, a.map((v, i) => (v + b[i]) / 2 + (i === 1 ? 0.008 : 0)), b], 0.024, HEBRA, { n: 4, tramos: 2 }));
+  for (const l of [-1, 1]) for (let d = VADO.dobla + 0.2; d < (l < 0 ? 7.9 : 6.3); d += 0.42) { const u = (q) => (l < 0 ? VADO.izq(q) + 0.17 : VADO.der(q) - 0.17); hebra(en(d, u(d), 0.004), en(d + 0.26, u(d + 0.26), 0.004)); } // (868) casi a ras: por ahí pisan
+  // La aguja, con su ojo y la hebra que le cuelga.
+  const D = 6.45, u = VADO.der(D), A = en(D, u - 0.12, 0.05), B = en(D + 0.75, u + 0.62, 0.4), C = B.map((v, i) => v + (B[i] - A[i]) * 0.12);
+  m.tubo([A, B], (t) => 0.018 + 0.03 * t, '#c9d2d8', { n: 7, tramos: 2 }).tubo([B, C], 0.05, '#aeb9bf', { n: 7, tramos: 1 });
+  m.tubo([en(6.2, VADO.der(6.2) - 0.17, 0.03), en(6.5, u + 0.3, 0.02), [B[0], B[1] - 0.24, B[2]], C, [C[0] + 0.1, C[1] - 0.2, C[2] + 0.12], [C[0] + 0.18, C[1] - 0.42, C[2] + 0.3]], 0.024, HEBRA, { n: 5, tramos: 14 });
+  for (const [d, v, c] of [[8.1, VADO.izq(8.1) + 0.3, '#e8612c'], [8.15, VADO.der(8.15) - 0.25, '#ffd35a']]) { const a = en(d, v, 0.06), b = en(d - 0.15, v + (v < -3 ? -0.62 : 0.62), 0.3); m.tubo([a, b], 0.022, '#c9d2d8', { n: 5, tramos: 1 }).esfera(0.11, c, { x: b[0], y: b[1], z: b[2], n: 12 }); }
 }
 
 /** Lo que no se mueve (../tres-casa.js: `casa`). */
@@ -67,7 +79,7 @@ export function casa(m, v) {
   for (const [cual, solo] of [['bodega', false], ['postigo', true]]) { const [x, y, z, ry] = PUESTOS[cual]; m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => bolsillo(m, v, solo))); }
   m.en({ x: TELAR.x, y: altura(TELAR.x, TELAR.z) - 0.02, z: TELAR.z }, () => telar(m));
   cebra(m);
-  vado(m);
+  vado(m); cosido(m);
   return [PUESTOS.bodega, PUESTOS.postigo].map(([x, y, z, r]) => [x + cos(r) * 2.9 + sin(r) * 0.78, y + 3.3, z - sin(r) * 2.9 + cos(r) * 0.78, 2.4]);
 }
 /** Quienes andan con ellos a ratos y no son del pueblo: aquí, nadie. */

@@ -13,7 +13,7 @@ export const LUMBRES = /* glsl */ `
   }`;
 /** Lo que se suma a los valores que comparten los sombreadores (materiales.js: `U`). `uHiloA` y `uHiloB`: los dos colores; en `w`, cuánto mandan y en qué paso van. `uHiloC`: el de arriba, y desde qué altura.
  * (667) `uLlega`: cuánto va encendido cada campamento, el taller, la palma y la cumbre (llegadas.js); `uMano`: dónde tiene «Tú» la mano con que jala el hilo, y cuánto se ve. */
-export const PROPIOS = { uSombra: { value: 0 }, uLlega: { value: new Vector3() }, uMano: { value: new Vector4() }, uHiloA: { value: new Vector4(0, 0, 0, 0) }, uHiloB: { value: new Vector4(0, 0, 0, 0) }, uHiloC: { value: new Vector4(0.3, 1, 0.6, 999) } };
+export const PROPIOS = { uAsiento: { value: null }, uFlor: { value: new Vector4() }, uSombra: { value: 0 }, uLlega: { value: new Vector3() }, uMano: { value: new Vector4() }, uHiloA: { value: new Vector4(0, 0, 0, 0) }, uHiloB: { value: new Vector4(0, 0, 0, 0) }, uHiloC: { value: new Vector4(0.3, 1, 0.6, 999) } };
 /** `hilado(v, s, y)`: el verde `v` como va hoy; `s`, a lo largo del hilo; `y`, la altura. */
 export const HILADO = /* glsl */ `
 uniform vec4 uHiloA, uHiloB, uHiloC;

@@ -48,3 +48,5 @@ export function obraDelMuelle(m, v, az) {
   poza(m, orilla.slice(0, 40), altura, cabe);
   m.en({ x: 52.6, y: altura(52.6, 107.2), z: 107.2, ry: -0.3 }, () => varadero(m));
 }
+/** (860) Las tablas y los pilotes del malecón ya traen su propio desgaste. */
+export const PIEL = {};

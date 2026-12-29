@@ -1,6 +1,7 @@
 // Herramientas comunes: azar con semilla, ruido suave y un «modelador» que junta muchas piezas en una sola geometría.
 import * as T from 'three';
 import { tintura } from './tinta.js';
+import { CAPAS, capaDe } from './texturas.js';
 
 export const semilla = (n) => () => {
   n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
@@ -90,7 +91,7 @@ function tono(c) {
   if (!t) tonos.set(c, (t = new T.Color(c)));
   return t;
 }
-const giro = new T.Matrix3();
+const giro = new T.Matrix3(), C = new T.Color();
 /** La matriz de lo que se pone en `donde`, dentro de `m`. */
 const puesta = (m, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s }) => m.clone().multiply(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(sx, sy, sz)));
 
@@ -118,6 +119,9 @@ export class Modelo {
     this.chica = 0.4; // lo que mide menos no hace sombra: está en `geometria`
     this.m = new T.Matrix4();
     this.hueso = 0;
+    this.pie = null; // (869) a qué altura está el suelo: por ahí suben la tierra y la humedad (texturas.js)
+    this.liso = false; // (869) `true`: sin la textura de su material
+    this.raso = false; // (864) `true`: lo que se ponga va pegado a otra pieza, que ya hace la sombra
     this.fino = false; // `true`: conserva hasta los cantos más pequeños
     this.detalle = obra.detalle; // menos de 1 quita cortes a todo lo redondo
   }
@@ -127,6 +131,13 @@ export class Modelo {
     this.m = puesta(antes, donde);
     f(this);
     this.m = antes;
+    return this;
+  }
+  /** (864) Lo de `f` va pegado a una pared o encima de algo que ya hace la sombra: se ve igual y no se dibuja dos veces. */
+  pegado(f) {
+    this.raso = true;
+    f(this);
+    this.raso = false;
     return this;
   }
   redondo(n) {
@@ -167,8 +178,24 @@ export class Modelo {
     g.setAttribute('normal', new T.BufferAttribute(l, 3));
     g.setAttribute('color', new T.BufferAttribute(c, 3));
     g.setAttribute('hueso', new T.BufferAttribute(new Float32Array(n).fill(this.hueso), 1));
+    if (!this.liso) g.setAttribute('piel', new T.BufferAttribute(this.piel(geo, m, p, c, donde.de), 4, true));
+    if (this.raso) g.sinSombra = true;
     this.partes.push(g);
     return this;
+  }
+  /** (869) De qué es la pieza (`de`; si no se dice, por su color), hacia dónde le corre la veta, sus cantos y a qué altura queda sobre `pie`. */
+  piel({ attributes: { position: { array: P }, canto } }, { elements: e }, p, c, de) {
+    const s = new Uint8Array((P.length / 3) * 4), casa = this.pie !== null;
+    let k = de ? CAPAS[de] : capaDe(C.setRGB(c[0], c[1], c[2]).getHex()), veta = 0;
+    if (k === CAPAS.madera || (casa && !de && k === CAPAS.pintura)) {
+      let mejor = 0, otra = 0, eje = 1;
+      for (let i = 0; i < 3; i++) { let a = Infinity, b = -Infinity; for (let j = i; j < P.length; j += 3) { if (P[j] < a) a = P[j]; if (P[j] > b) b = P[j]; } const l = (b - a) * Math.hypot(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]); if (l > mejor) { otra = mejor; mejor = l; eje = i; } else if (l > otra) otra = l; }
+      if (k === CAPAS.pintura && otra > 1.4) k = CAPAS.cal; // una pared, y no un palo pintado
+      const [x, y, z] = [0, 1, 2].map((j) => Math.abs(e[eje * 4 + j]));
+      veta = y > x && y > z ? 0 : x > z ? 1 : 2;
+    }
+    for (let i = 0, j = 0; i < s.length; i += 4, j++) { s[i] = k; s[i + 1] = veta; s[i + 2] = canto ? canto.array[j] : 0; s[i + 3] = this.pie === null ? 255 : tope((p[j * 3 + 1] - this.pie) / 2.55) * 255; }
+    return s;
   }
   caja(w, h, d, color, o) {
     return this.pon(caja(w, h, d), color, o);
@@ -224,11 +251,11 @@ export class Modelo {
     this.partes = [];
     let n = 0, m = 0;
     for (const { attributes: a, index } of de) { n += a.position.count; m += index.count; }
-    for (const [k, cada] of [['position', 3], ['normal', 3], ['color', 3], ['hueso', 1]]) {
-      const todo = new Float32Array(n * cada);
+    for (const [k, cada] of [['position', 3], ['normal', 3], ['color', 3], ['hueso', 1], ...(this.liso ? [] : [['piel', 4]])]) {
+      const todo = new (k === 'piel' ? Uint8Array : Float32Array)(n * cada);
       let v = 0;
       for (const { attributes: a } of de) { todo.set(a[k].array, v); v += a[k].array.length; }
-      junta.setAttribute(k, new T.BufferAttribute(todo, cada));
+      junta.setAttribute(k, new T.BufferAttribute(todo, cada, k === 'piel'));
     }
     const orden = new (n > 65535 ? Uint32Array : Uint16Array)(m);
     let v = 0;
@@ -280,13 +307,14 @@ function bloque(w, h, d, r) {
   if (guardadas.has(k)) return guardadas.get(k);
   r = Math.min(r, w / 2, h / 2, d / 2);
   // Una caja con las orillas llevadas al radio: cantos suaves con pocos triángulos. Lo pequeño lleva un solo corte por canto.
-  const n = Math.min(w, h, d) > 1.5 ? 5 : 3, g = new T.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, nn = g.attributes.normal;
+  const n = Math.min(w, h, d) > 1.5 ? 5 : 3, g = new T.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, nn = g.attributes.normal, canto = new Uint8Array(p.count);
   const v = new T.Vector3(), c = new T.Vector3();
   const lleva = (u, L) => {
     const i = Math.round((u + 0.5) * n), s = i < n / 2 ? -1 : 1, e = i < n / 2 ? i : n - i; // 0 canto; el último, la cara
     return s * (L / 2 - (e === 0 ? 0 : e === 1 && n === 5 ? r * 0.42 : r));
   };
   for (let i = 0; i < p.count; i++) {
+    canto[i] = [p.getX(i), p.getY(i), p.getZ(i)].filter((q) => Math.abs(q) > 0.499).length > 1 ? 255 : 0; // (869) por donde se gasta
     v.set(lleva(p.getX(i), w), lleva(p.getY(i), h), lleva(p.getZ(i), d));
     c.set(tope(v.x, -(w / 2 - r), w / 2 - r), tope(v.y, -(h / 2 - r), h / 2 - r), tope(v.z, -(d / 2 - r), d / 2 - r));
     v.sub(c);
@@ -296,6 +324,7 @@ function bloque(w, h, d, r) {
     }
     p.setXYZ(i, c.x + v.x * r, c.y + v.y * r, c.z + v.z * r);
   }
+  g.setAttribute('canto', new T.BufferAttribute(canto, 1));
   guardadas.set(k, g);
   return g;
 }

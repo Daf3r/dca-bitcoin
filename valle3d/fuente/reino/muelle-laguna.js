@@ -8,6 +8,8 @@ import { mezcla, semilla } from './util.js';
 const { PI, sin, cos, atan2, floor } = Math, LOSA = ['#efe2c6', '#e2d2b0', '#f4ead3', '#d8c8a6'], HIERRO = '#2b3440';
 const y0 = MUELLE.y, zc = 95.4, X0 = 37.4, X1 = 47.6;
 
+/** (860) El grano de la obra: el del reino va con su piedra. */
+export const PIEL = {};
 /** Un mástil corto en la proa, con su gallardete azul hacia afuera. */
 export const gala = (m) => {
   m.cil(0.045, 0.06, 1.75, '#8a5230', { x: 1.62, y: 1.05, n: 7 }).esfera(0.085, '#ffd873', { x: 1.62, y: 1.95, n: 8 });
