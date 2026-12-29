@@ -30,7 +30,7 @@ export function laNube() {
   m.frustumCulled = m.visible = false;
   m.renderOrder = 90;
   m.layers.set(1);
-  return Object.assign(m, { pon(k, t, as) { m.visible = k > 0.001; u.uK.value = k; u.uT.value = t; u.uAs.value = as; }, get k() { return u.uK.value; } });
+  return Object.assign(m, { k: 0, pon(k, t, as) { m.visible = k > 0.001; u.uK.value = m.k = k; u.uT.value = t; u.uAs.value = as; } });
 }
 
 /** Un trapo remendado: el paño crema con su orilla cosida, dos retazos en las esquinas y los ojales de donde cuelga. */
