@@ -45,9 +45,9 @@ export const vistenGente = (K) => {
         { // lo que lleva
           // El cepillo: grande como escoba, mango lavado por el mar y la cabeza ancha, con las cerdas al frente.
           m.hueso = m.enMano[1]; m.en({ x: 32.6, y: 37, z: 19, rx: 0.1, rz: -0.4 }, () => {
-            m.tubo([[0, -26, 0], [0.4, 0, 0], [0, 28, 0]], (t) => 2.3 - 0.3 * t, GT.madera3, { n: 7, tramos: 5 }).torno([[2.2, -1.6], [3.1, 0], [2.2, 1.6]], GT.melon, { y: -22, n: 9 });
-            m.bloque(33, 10, 6, GT.madera2, { y: 33, r: 2.6 }); m.bloque(30.6, 8.2, 3, GT.melon, { y: 33, z: 4, r: 1 });
-            for (let i = 0; i < 9; i++) m.caja(2.6, 7.4, 8.4, i % 2 ? '#f1dcae' : '#fff3e0', { x: -12.8 + i * 3.2, y: 33, z: 8.8, rx: 0.02 * (i % 3) });
+            m.tubo([[0, -28, 0], [0.4, 0, 0], [0, 23, 0]], (t) => 2.3 - 0.3 * t, GT.madera3, { n: 7, tramos: 5 }).torno([[2.2, -1.6], [3.1, 0], [2.2, 1.6]], GT.melon, { y: -24, n: 9 });
+            m.bloque(33, 10, 6, GT.madera2, { y: 27, r: 2.6 }); m.bloque(30.6, 8.2, 3, GT.melon, { y: 27, z: 4, r: 1 });
+            for (let i = 0; i < 9; i++) m.caja(2.6, 7.4, 8.4, i % 2 ? '#f1dcae' : '#fff3e0', { x: -12.8 + i * 3.2, y: 27, z: 8.8, rx: 0.02 * (i % 3) });
           });
           // La cubeta: agua hasta arriba y espuma que rebosa por un lado.
           m.hueso = SUELTO; m.en({ x: -36, y: 4, z: 13, s: 1.12 }, () => {
@@ -68,12 +68,19 @@ export const vistenGente = (K) => {
         falda(m, GT.barro, { r: 27, y: 7, capas: [[8.6, 1.6, GT.ocre], [12, 1.1, GT.cal], [15, 1.6, GT.ocre], [19, 1, GT.barro2]] });
         // El rebozo: cierra al pecho, abre hacia abajo y termina en punta por detrás, con flecos.
         const baja = (a) => 9 - 14 * (0.5 - 0.5 * cos(a)) ** 2.2, en = P.capa(m, GT.noche, { abre: 0.86, y0: 52, y1: 20, r0: 18.5, r1: 49, baja, forro: GT.noche2, filo: GT.ocre, gf: 1.1, ondas: 0.9, nOndas: 9, nu: 34, nv: 6 });
-        m.sin(() => { for (const v of [0.45, 0.68]) m.tubo(Array.from({ length: 25 }, (_, i) => en(0.01 + 0.98 * (i / 24), v, 0.35)), 0.75, v < 0.5 ? '#8f78d8' : GT.ocre, { n: 4, tramos: 36, tapas: false }); });
+        m.sin(() => { for (const [v, u0, u1] of [[0.45, 0.01, 0.99], [0.68, 0.01, 0.435], [0.68, 0.565, 0.99]]) m.tubo(Array.from({ length: 19 }, (_, i) => en(mezcla(u0, u1, i / 18), v, 0.35)), 0.75, v < 0.5 ? '#8f78d8' : GT.ocre, { n: 4, tramos: u1 - u0 > 0.5 ? 36 : 18, tapas: false }); });
+        // Bordado a la espalda con hilo claro: una tortuga de mar y, a cada lado, dos olas largas con su estrella. `b(x, y)`: del centro de la espalda, en unidades de tela.
+        const b = (x, y) => en(0.5 - x / 118, (52 - y) / 32, 0.6), hilo = (L, r, c) => m.tubo(L.map(([x, y]) => b(x, y)), r, c, { n: 4, tramos: L.length * 2, tapas: false }), onda = (l, y) => Array.from({ length: 17 }, (_, i) => [l * (17.4 + i * 1.5), y + 1.5 * sin(i * 1.18)]), estrella = (X, Y) => Array.from({ length: 11 }, (_, i) => { const r = i % 2 ? 1.7 : 4.2, a = (i / 5) * PI; return [X + sin(a) * r, Y + cos(a) * r]; });
+        m.sin(() => {
+          const O = Array.from({ length: 17 }, (_, i) => [6.4 * sin((i / 16) * PI * 2), 32.4 + 5.6 * cos((i / 16) * PI * 2)]); hilo(O, 0.8, '#ffe2a0');
+          hilo([[-3.2, 29.6], [-3.8, 33], [0, 35.6], [3.8, 33], [3.2, 29.6], [-3.2, 29.6]], 0.55, '#6fe0d2'); hilo([[0, 38], [-2.3, 39.8], [0, 42.4], [2.3, 39.8], [0, 38]], 0.8, '#ffe2a0');
+          for (const l of [-1, 1]) { hilo([[5.2 * l, 35.8], [10.6 * l, 37.6], [13.6 * l, 33.4], [10 * l, 34.2], [6.2 * l, 32.6]], 0.75, '#ffe2a0'); hilo([[4.4 * l, 28.4], [8.2 * l, 26.2], [6.6 * l, 29.2]], 0.7, '#ffe2a0'); hilo(onda(l, 29.4), 0.75, '#6fe0d2'); hilo(onda(l, 25.8), 0.6, '#a9ece2'); hilo(estrella(27 * l, 36.4), 0.7, '#ff9f8a'); }
+        });
         for (let i = 0; i < 22; i++) { const [x, y, z] = en((i + 0.5) / 22, 1); m.sin(() => m.torno([[0.5, 0], [1.4, -2.4], [1, -5.8], [0, -6]], GT.ocre, { x, y, z, n: 5 })); }
         m.torno([[13, 42.6], [21.4, 42.8], [24, 46.6], [22.6, 51], [14, 54]], GT.noche, { sz: 0.97, n: 26 });
         { const p = enRopa(0, 42.6, 3.8); m.en({ x: p[0], y: p[1] - 3.4, z: p[2] + 1.2 }, () => P.conchita(m, 7.4, GT.melon)); }
         P.pelo(m, GT.pelo1, { frente: 0.74, lado: 1.6, nuca: 1.9, g: 1.03, raya: 0.28, n: 28, filas: 7, orilla: false });
-        P.capucha(m, GT.noche, { filo: GT.ocre, frente: 0.66, lado: 1.92, g: 1.13, sube: 11, atras: 15 });
+        P.capucha(m, GT.noche, { filo: GT.ocre, frente: 0.66, lado: 1.92, g: 1.13, sube: 0, atras: 0 });
         m.hueso = CABEZA; P.trenza(m, [[17, 50, 22.6, 5.2], [17.6, 43.6, 25, 5], [17.4, 37.4, 26.4, 4.6], [16.6, 31.4, 26.6, 4.1]], GT.pelo1, '#533847', GT.rojo);
         { // lo que lleva
           // La canasta: ancha y baja, de palma, llena de arena. No es una jaula: es el camino corto del nido al agua.
@@ -97,7 +104,7 @@ export const vistenGente = (K) => {
     /** Quien siembra coral: mediano, colochos alborotados, delantal rubí con sus herramientas, guantes amarillos, una pecera baja con agua donde crecen los brotes y la pinza de medir. */
     coralero(m) {
       const B = { manga: GT.menta, puno: GT.sol, largo: 0.8, guante: GT.sol };
-      base(m, { orejas: 'lado', boca: 'diente', guante: GT.sol, cejas: GT.pelo2, pantalon: GT.tinta, bota: GT.turq2, suela: '#0e5453', brazos: [{ ...B, codo: [-28, 32, 7], mano: [-26, 23, 18], dedos: [-0.18, 0.05, 1], palma: [0.05, 1, 0], cierra: 0.24 }, { ...B, codo: [28, 34, 8], agarra: { p: [29, 34, 21], eje: [0.24, 1, 0.06] } }] }, () => {
+      base(m, { orejas: 'lado', boca: 'diente', guante: GT.sol, cejas: GT.pelo2, pantalon: GT.tinta, bota: GT.turq2, suela: '#0e5453', brazos: [{ ...B, codo: [-29, 26, 6], mano: [-24.4, 19.6, 25], dedos: [-0.1, 0.02, 1], palma: [0.05, 1, 0], cierra: 0.24 }, { ...B, codo: [28, 34, 8], agarra: { p: [29, 34, 21], eje: [0.24, 1, 0.06] } }] }, () => {
         prenda(m, GT.menta, 14);
         P.delantal(m, GT.rubi, GT.sol, { alto: 42, bajo: 10, w: 1.4, mas: 2.2, wp: 0.6 });
         // Tres bolsas con sus herramientas: un cepillito, un lápiz y una regla. El coral no va aquí: vive en el agua.

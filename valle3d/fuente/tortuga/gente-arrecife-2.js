@@ -104,7 +104,8 @@ export const vistenGente2 = (K) => {
         P.cinto(m, 18.4, 2.6, GT.cuero2, 4.4);
         // El pelo cano a los lados, la chiva en punta y el bigote fino.
         m.hueso = CABEZA; for (const l of [-1, 1]) for (const [x, y, z, r] of [[29.4, 78, -6, 6.4], [30, 69, -9, 6.6], [27.4, 61, -13, 6], [21, 62, -22, 6.4], [24, 74, -20, 7], [10, 60, -28, 6.2]]) m.esfera(r, y % 2 ? GT.cana : '#d6cfdc', { x: x * l, y, z, n: 9 });
-        m.torno([[0, -13], [2.6, -9], [5.4, -2], [6.6, 3], [4, 6], [0, 7]], GT.cana, { y: 48, z: 26, rx: -0.24, sz: 0.8, n: 14 }); K.bigote(m, '#d6cfdc', 0.78);
+        // La chiva: tres mechones blandos que se juntan y terminan redondos, no una punta.
+        for (const [x, r, L, c] of [[-3.8, 3.7, 9.4, '#d6cfdc'], [3.8, 3.7, 9.4, '#d6cfdc'], [0, 4.7, 12.6, GT.cana]]) m.tubo([[x, 54, 24.2 + (x ? 0 : 1.4)], [x * 0.9, 54 - L * 0.5, 27.2 + (x ? 0 : 1.6)], [x * 0.5, 54 - L, 26.8 + (x ? 0 : 1.4)]], (t) => r * (1 - 0.42 * t), c, { n: 8, tramos: 6 }); K.bigote(m, '#d6cfdc', 0.78);
         // La lente, en su banda de cuero, alzada sobre la frente.
         m.torno([[29, -2.2], [31, -1.8], [30.8, 1.8], [28.6, 2.4]], GT.cuero2, { y: 86, z: -1, sz: 0.9, rx: -0.14, n: 30 });
         m.en({ x: 0, y: 96, z: 22.4, rx: -0.44 }, () => { m.pon(new T.TorusGeometry(9.6, 1.9, 8, 24), GT.laton, {}).torno([[8.4, -3], [9.8, -3], [10.6, 0], [8.8, 0]], GT.laton, { rx: PI / 2, n: 20 }).cil(1.7, 2, 6, GT.laton, { y: -11.4, n: 8 }); m.sin(() => m.pon(new T.SphereGeometry(1, 16, 8), ['#66c8d8', '#d8fbf6'], { sx: 8.8, sy: 8.8, sz: 2.4 }).esfera(1, '#ffffff', { x: -3, y: 3.4, z: 2.2, sx: 1.9, sy: 1.2, sz: 0.5, rz: 0.6, n: 7 })); });
