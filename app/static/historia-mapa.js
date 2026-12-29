@@ -23,6 +23,7 @@ let lista = [];
 /** @type {any} */
 let valle = null, escena = null;
 let cual = -1; // el último lugar de la tira es hoy
+let viene = false; // la escena se está bajando
 
 function escribe(/** @type {number} */ i) {
   const r = lista[i], caja = de('.hm-dice');
@@ -41,23 +42,26 @@ function escribe(/** @type {number} */ i) {
   const li = /** @type {HTMLElement} */ (fechas.children[i]);
   fechas.scrollTo({ left: li.offsetLeft - (fechas.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' });
 }
-/** El valle va a esa fecha, o a hoy. Se puede tocar otra a mitad de camino: gana la última. */
+/** El valle va a esa fecha, o a hoy. Se puede tocar otra a mitad de camino, o mientras la escena llega: gana la última. */
 async function ve(/** @type {number} */ i) {
   i = Math.max(0, Math.min(lista.length, i));
   if (i === cual) return;
-  const estaba = cual;
   cual = i;
   escribe(i);
-  if (!valle) return;
-  const r = lista[i];
-  if (!r) {
-    if (estaba >= 0) escena?.aHoy(() => { tele.pasado = null; return hoyDelValle(); });
-    return;
-  }
+  if (!valle || viene) return;
   if (!escena) {
-    escena = await valle.tele.enVivo('visita', { alFin: () => { escena = null; tele.pasado = null; alDia(); } });
-    if (!escena) return;
+    if (i === lista.length) return;
+    const suyo = valle;
+    viene = true;
+    const nueva = await suyo.tele.enVivo('visita', { alFin: () => { escena = null; tele.pasado = null; alDia(); } }).catch(() => null);
+    viene = false;
+    // Se cerró mientras llegaba: se va sin haber empezado, y el valle se queda en hoy.
+    if (!valle) { nueva?.corta(() => {}, hoyDelValle); return; }
+    if (!nueva) return;
+    escena = nueva;
   }
+  const r = lista[cual];
+  if (!r) { escena.aHoy(() => { tele.pasado = null; return hoyDelValle(); }); return; }
   escena.ve({
     alt: r.alt, bandera: r.campo >= 0 && r.campo < 2 ? r.campo : -1, semanas: farolesDe(R.items, r.fecha),
     dia() {

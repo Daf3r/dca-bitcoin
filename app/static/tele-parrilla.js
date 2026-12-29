@@ -48,6 +48,8 @@ export const FIJOS = {
   [5 * 60 + 5]: { id: 'amanece', familia: 'pueblo', titulo: 'Casa por casa', que: 'El pueblo despierta: una ventana, un humo, una puerta.', hecho: false },
   [22 * 60 + 55]: { id: 'buenasNoches', familia: 'pueblo', titulo: 'Buenas noches', que: 'Las ventanas se apagan una por una. La última, la de la librería.', hecho: false },
 };
+/** Entre un recuerdo y otro, media hora: aunque el día sea distinto, el gesto es el mismo y cansaría. */
+export const CADA_RECUERDO = 3;
 /** Los turnos en que se dice «Hace un año», si hoy se cumple. */
 const ANIVERSARIO = [8 * 60 + 15, 12 * 60 + 45, 19 * 60 + 35];
 /** Un número parejo de 0 a 1 para ese día y ese programa: lo que hace que mañana el orden sea otro. */
@@ -62,21 +64,21 @@ const deRecuerdo = (r, dia) => { const anios = aniosDe(r.fecha, dia); return { i
  * @returns {{ min: number, programa: Programa | null }[]} `min`, el minuto del día; sin programa, el turno es del valle
  */
 export function parrillaDelDia(d, { montados = false } = {}) {
-  const recuerdos = d.recuerdos.map((r) => deRecuerdo(r, d.dia)), hoy = recuerdos.find((p) => p.anios), todos = [...PROGRAMAS, ...recuerdos].filter((p) => !montados || p.hecho), ultima = new Map(), l = [];
+  const recuerdos = d.recuerdos.map((r) => deRecuerdo(r, d.dia)), hoy = recuerdos.find((p) => p.anios), todos = [...PROGRAMAS, ...recuerdos].filter((p) => !montados || p.hecho), ultima = new Map(), deFamilia = new Map(), l = [];
   const libre = (p, i) => i - (ultima.get(p.id) ?? -99) >= DESCANSA;
   /** Lo que tiene hora fija más adelante no sale dos horas antes. @type {[number, Programa][]} */
   const fijas = [...Object.entries(FIJOS).map(([m, p]) => /** @type {[number, Programa]} */ ([Number(m), p])), ...(hoy ? ANIVERSARIO.map((m) => /** @type {[number, Programa]} */ ([m, hoy])) : [])].filter(([, p]) => !montados || p.hecho).map(([m, p]) => [(m - ABRE - 5) / 10, p]);
   for (let i = 0; ABRE + 5 + i * 10 < CIERRA; i++) {
-    const min = ABRE + 5 + i * 10, h = min / 60, antes = l.at(-1)?.programa, fija = fijas.find(([j]) => j === i)?.[1];
+    const min = ABRE + 5 + i * 10, h = min / 60, fija = fijas.find(([j]) => j === i)?.[1];
     let va = fija ?? null;
     if (!va) {
       const caben = todos.filter((p) => libre(p, i) && (p.cuando?.(h, d) ?? true) && !fijas.some(([j, q]) => q.id === p.id && j > i && j - i < DESCANSA));
-      const luego = fijas.find(([j]) => j === i + 1)?.[1], otros = caben.filter((p) => p.familia !== antes?.familia && p.familia !== luego?.familia);
+      const cada = (p) => (p.familia === 'recuerdo' ? CADA_RECUERDO : 2), otros = caben.filter((p) => i - (deFamilia.get(p.familia) ?? -99) >= cada(p) && !fijas.some(([j, q]) => q.familia === p.familia && j > i && j - i < cada(p)));
       // Primero lo que pide el rato, después lo que hoy no ha salido o lleva más sin salir; y entre iguales, la suerte del día.
       const nota = (p) => (p.peso ?? 0) * 100 + Math.min(40, i - (ultima.get(p.id) ?? -99)) + (p.familia === 'recuerdo' ? 4 : 0) + 9 * suerte(`${d.dia} ${p.id} ${Math.floor(i / DESCANSA)}`);
       va = otros.sort((a, b) => nota(b) - nota(a))[0] ?? null;
     }
-    if (va) ultima.set(va.id, i);
+    if (va) { ultima.set(va.id, i); deFamilia.set(va.familia, i); }
     l.push({ min, programa: va });
   }
   return l;

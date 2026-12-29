@@ -18033,7 +18033,7 @@ html[data-cielo="noche"] .hm-valle { background: #14213f; }
 .hm-paso svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .hm-fechas { position: relative; display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .hm-fechas::-webkit-scrollbar { display: none; }
-.hm-fechas li { position: relative; flex: 1 0 88px; }
+.hm-fechas li { position: relative; flex: 1 0 88px; min-width: var(--toque); }
 /* La tira es el camino: hasta la fecha escogida, encendido. */
 .hm-fechas li + li::before, .hm-fechas li + li::after { content: ""; position: absolute; top: 15px; left: calc(-50% + 13px); right: calc(50% + 13px); height: 5px; border-radius: 3px; background: var(--s3); }
 .hm-fechas li + li::after { background: #f0a53a; transform: scaleX(0); transform-origin: left; }

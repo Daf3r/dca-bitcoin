@@ -1,6 +1,6 @@
 // 801 y 805 · Lo que la tele enseña en vivo: qué recuerdos salen del libro y en qué orden pasa el día. Son cuentas puras: ni navegador, ni servidor.
 import assert from 'node:assert/strict';
-import { ABRE, CIERRA, DESCANSA, FIJOS, PROGRAMAS, parrillaDelDia, turnoA } from '../app/static/tele-parrilla.js';
+import { ABRE, CADA_RECUERDO, CIERRA, DESCANSA, FIJOS, PROGRAMAS, parrillaDelDia, turnoA } from '../app/static/tele-parrilla.js';
 import { aniosDe, recuerdosDelLibro } from '../app/static/tele-recuerdos.js';
 
 const otroDiaISO = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -42,6 +42,8 @@ for (const [libro, items] of Object.entries(LIBROS)) for (let dia = '2026-12-12'
     assert.equal(l.length, 108, donde);
     assert.equal(l[0].min, ABRE + 5);
     assert.equal(l.at(-1).min, CIERRA - 5);
+    const recuerda = l.flatMap((t, i) => (t.programa?.familia === 'recuerdo' ? [i] : []));
+    assert.ok(recuerda.every((i, k) => !k || i - recuerda[k - 1] >= CADA_RECUERDO), `${donde}: dos recuerdos en menos de media hora`);
     l.forEach(({ min, programa: p }, i) => {
       if (!p) return;
       const antes = van.get(p.id);

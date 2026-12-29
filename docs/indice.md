@@ -352,5 +352,12 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [788 · Los cerros vistos desde el tren](campamentos/788-los-cerros-vistos-desde-el-tren.md) compara el perfil de las montañas de cada mapa en las postales.
 - [789 · La fiesta en la cocina](campamentos/789-la-fiesta-en-la-cocina.md) explica cómo se celebra una meta sin interrumpir el turno de Puppy.
 - [790 · La familia a la vista y las tres plazas](campamentos/790-la-familia-y-los-quioscos.md) reúne vistas de los tres mapas, el reparto, las piezas del pueblo y las alternativas de diseño.
+- [800 · Filmar el valle](campamentos/800-filmar-el-valle.md) saca un video o una tira de cuadros de la app con el reloj detenido: `valle3d/rodar.mjs`.
+- [801 · Los recuerdos del libro](campamentos/801-los-recuerdos-del-libro.md) dice qué días vuelven a la tele y desde dónde se ve cada uno.
+- [802 · La cámara del tiempo](campamentos/802-la-camara-del-tiempo.md): cada diez minutos el valle de la tele vuelve a un día del libro, sin cortes, y regresa.
+- [803 · Cuesta abajo](campamentos/803-cuesta-abajo.md): algo se suelta en la cumbre y baja rodando todo el camino.
+- [804 · Una luz por cada semana](campamentos/804-una-luz-por-cada-semana.md): las semanas con compra suben al cielo y forman un dibujo.
+- [805 · La parrilla de la tele](campamentos/805-la-parrilla-de-la-tele.md) ordena qué se ve en la tele a cada hora sin repetirse en dos.
+- [806 · La Historia dentro del mapa](campamentos/806-la-historia-dentro-del-mapa.md): el valle va a la fecha que se toca. Un boceto que se mueve.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).
