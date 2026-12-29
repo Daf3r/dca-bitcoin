@@ -1352,7 +1352,7 @@ export async function montar(lienzo, op) {
     if (caminata && cual === 'orilla' && tP === 1) sigueCaminata(real);
     // En la orilla, lo que falte se arma ya; si se está saliendo hacia ella, la cámara espera a que esté. Con una compra recién guardada, mientras sale el recibo.
     else if (caminata && (cual === 'portada' || esFranja(cual))) ori.prepara(LIGERO ? 9 : 14);
-    if (cual === 'orilla' && !FOTO && !ori.prepara(tP === 0 ? 24 : 6) && tP === 0) return;
+    if (cual === 'orilla' && !FOTO && !ori.prepara(tP === 0 ? 24 : 6) && tP === 0) return false;
     if (maq.dentro) { maq.encuadra(real); return; }
     if (libre) {
       ctl.target.clamp(LIM.min, LIM.max);
@@ -1380,7 +1380,10 @@ export async function montar(lienzo, op) {
       tP = tira.va ? 0.5 : 1;
     } else if (tP < 1 || VIVAS[cual]) {
       if (VIVAS[cual]) aP = vista(cual);
-      tP = Math.min(1, tP + dt / dura);
+      // La ida y vuelta a la orilla sigue el reloj del paseo. En máquinas lentas el paso de la física (50 ms)
+      // alargaba el vuelo y mantenía inactivos los botones. «real» llega acotado a 250 ms y alVer reinicia el reloj.
+      const pasoVuelo = cual === 'orilla' || saleDe === 'orilla' ? real : dt;
+      tP = Math.min(1, tP + pasoVuelo / dura);
       const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
       pose = rodea && tP < 1 ? { ...vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba'), cerca: aP.cerca, pisa: aP.pisa } : entrePoses(deP, aP, k);
       if (!rodea && (cual === 'playa' || saleDe === 'playa')) pose.p.y += 9 * Math.sin(Math.PI * k); // (554) por encima de los techos y del tren
@@ -1469,8 +1472,10 @@ export async function montar(lienzo, op) {
 
   // ── Tamaño y calidad ──
   const ritmo = ajuste({ nivel: op.fijo ? 0 : op.nivel, ligero: LIGERO }), CALIDAD = NIVELES[LIGERO ? 'telefono' : 'pc'];
+  let esperaOrilla = false;
   /** El lienzo con los puntos que tocan en este nivel, sin mover nada más. */
   function nitidez() {
+    esperaOrilla = false;
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * CALIDAD[ritmo.nivel][0];
     fino?.afloja(CALIDAD[ritmo.nivel][2]);
     r.setPixelRatio(dpr);
@@ -1729,7 +1734,11 @@ export async function montar(lienzo, op) {
     }
     if (guia) subePelicula(seguido);
     chi.va(dt);
-    encuadra(dt, seguido);
+    // Antes de volar se arma la orilla por tandas. Dejar a la vista la primera imagen en vez de dibujar
+    // el valle entero entre dos tandas. Cambiar de tamaño borra el lienzo y pide una imagen nueva.
+    const faltaOrilla = encuadra(dt, seguido) === false;
+    if (faltaOrilla && esperaOrilla) { pide(); return; }
+    esperaOrilla = faltaOrilla;
     letrasDelPoste();
     const arriba = cual === 'arriba' || Boolean(rodea && tP < 1);
     if (!FOTO) otra.ve(arriba, arriba || enAire());
