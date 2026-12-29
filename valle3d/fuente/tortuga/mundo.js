@@ -62,7 +62,7 @@ export const ALMENDRO = { en: [-8.6, 90.2], pericos: [[-8.2, 6.92, 91], [-9.6, 6
 /** El suelo: arena con dunas y riscos; en ella, la piel en sombra bajo el borde, la junta entre las placas y, desde los 31 metros, la roca del arrecife en franjas. */
 export const SUELO = {
   nieve: 99, roca: '0.', senda: '', dura: '0.',
-  cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); } float da2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }\nuniform vec3 uLuz, uLuzDe;\n',
+  cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); } float da2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }\nuniform vec3 uLuz, uLuzDe; uniform float uGala;\n',
   claro: '.7*pis',
   encima: '',
   brillo: '',
@@ -124,6 +124,9 @@ export const SUELO = {
         vec3 V = normalize(cameraPosition - vMundo), Nn = normalize(vec3(nm.x*.5, 1., nm.z*.5)); float fr = .10 + .75*pow(1. - max(dot(V, Nn), 0.), 2.6);
         vec3 H = normalize(V + normalize(uLuzDe)); outgoingLight = mix(outgoingLight, mix(uNiebla, uNieblaSol, .35 + .4*ocre), humedo*fr*.8) + uLuz*pow(max(dot(H, Nn), 0.), 42.)*humedo*.5;
       }
+      // (837) Una meta cruzada: el arrecife se enciende por dentro, franja por franja, de abajo hacia arriba.
+      if (uGala > .001) { float fy = P.y - 31.6, fb = fract(fy/3.9), fh = fy/27., va = uGala*1.05, en = ar*smoothstep(-.6, .4, fy)*smoothstep(fh, fh + .03, va)*(1. - pis), ff = exp(-pow((fh - va + .03)*16., 2.))*step(uGala, .995), lu = dot(diffuseColor.rgb, vec3(.33));
+        vec3 fo = vec3(1., .47, .035)*(.55 + 1.5*lu)*mix(.62, 1.15, smoothstep(.0, .8, fb)) + vec3(1., .90, .62)*smoothstep(.74, .86, fb)*smoothstep(1., .93, fb)*.45; outgoingLight = mix(outgoingLight, fo + vec3(1., .82, .45)*ff*.5, en*mix(.62, .90, uNoche)); }
 `;
 }
 /** El farol del arranque del sendero: en la arena, para que no le quede delante a quien vende cocos. Dónde va y a qué altura. */

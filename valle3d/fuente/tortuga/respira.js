@@ -1,4 +1,4 @@
-// (830) Lo que hace la tortuga: respira, parpadea, mueve un poco el timón de atrás y de vez en cuando saluda con la aleta que lleva en alto; de noche, cuando el pueblo duerme, cierra los ojos.
+// (830) Lo que hace la tortuga: respira, parpadea, mueve un poco el timón de atrás y de vez en cuando saluda con la aleta que lleva en alto; de noche, cuando el pueblo duerme, cierra los ojos. Jueves y Viernes Santo no saluda (`uCalla`).
 // Todo sale del reloj de los sombreadores (`uReloj`, los segundos de esta hora: cada ciclo cabe entero en la hora y no hay brinco al dar la siguiente).
 // Por donde pasa el sendero (la aleta que descansa, el caparazón y el arrecife), y donde se apoya el mirador del millón, no se mueve nada: ahí el peso es 0.
 import { paso } from './util.js';
@@ -13,7 +13,7 @@ export function pesoDe(x, y, z) {
 }
 /** Un saludo cada dos minutos: se arma hacia adentro, baja la aleta hacia afuera tres veces, con un descanso arriba entre una y otra, y la punta va siempre un poco después. Son once segundos, y nunca pasa por delante de la perla ni de «Tú». La respiración, cada siete segundos y medio; el parpadeo, cada seis. `ojos`: de cada uno, su centro y el eje de su párpado (parpados.js). */
 export const mueve = (ojos) => ({
-  cabeza: 'uniform float uReloj, uDuerme;',
+  cabeza: 'uniform float uReloj, uDuerme, uCalla;',
   vertice: `{
     float w = cuero.w;
     if (abs(cierra) > 5.) {
@@ -26,8 +26,8 @@ export const mueve = (ojos) => ({
     }
     if (w > 3.99) transformed.x += .30*sin(uReloj*.5712)*(w - 4.);
     else if (w > 1.99) {
-      vec2 q = transformed.xy - vec2(42., 19.);
-      float lejos = length(q)/40., f = mod(uReloj + 60., 120.) - lejos*.32, va = smoothstep(.2, 1.2, f)*smoothstep(11.4, 9.4, f)*(1. - uDuerme), baja = 1. - cos(clamp(f - .6, 0., 10.2)*1.848), g = -(.014*sin(uReloj*.5236) - .05*smoothstep(0., .5, f)*smoothstep(1.5, .7, f)*(1. - uDuerme) + va*.42*pow(baja*.5, 1.5)*(.7 + .45*lejos))*(w - 2.), co = cos(g), se = sin(g); transformed.xy = vec2(42., 19.) + vec2(q.x*co - q.y*se, q.x*se + q.y*co);
+      float D = max(uDuerme, uCalla); vec2 q = transformed.xy - vec2(42., 19.);
+      float lejos = length(q)/40., f = mod(uReloj + 60., 120.) - lejos*.32, va = smoothstep(.2, 1.2, f)*smoothstep(11.4, 9.4, f)*(1. - D), baja = 1. - cos(clamp(f - .6, 0., 10.2)*1.848), g = -(.014*sin(uReloj*.5236) - .05*smoothstep(0., .5, f)*smoothstep(1.5, .7, f)*(1. - D) + va*.42*pow(baja*.5, 1.5)*(.7 + .45*lejos))*(w - 2.), co = cos(g), se = sin(g); transformed.xy = vec2(42., 19.) + vec2(q.x*co - q.y*se, q.x*se + q.y*co);
     } else if (w > 0.) transformed.y += (.16*sin(uReloj*.83776) - .22*uDuerme)*w;
   }`,
 });
