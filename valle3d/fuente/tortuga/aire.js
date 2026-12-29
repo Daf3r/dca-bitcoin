@@ -21,7 +21,7 @@ export const AIRE = {
   manana: { cielo: ['#2f9fdf', '#5bbce9', '#97dbf1', '#c8eef5', '#e6f6ee'], cenit: '#b8e2fc', suelo: '#c0b492', niebla: '#b8e3ee', nieblaSol: '#ebf6ea', agua: '#0f9fc2', aguaBaja: '#7cebdc', nubeS: '#b4d2ec' },
   mediodia: { cielo: ['#2997dc', '#52b6e8', '#91d8f2', '#cdeef7', '#f2f6e8'], luz: '#fff8ea', cenit: '#bde6fc', suelo: '#c4b896', niebla: '#b0e2ec', nieblaSol: '#eef4e2', agua: '#0a98c2', aguaBaja: '#6cefdc', nubeS: '#b6d6ec' },
   dia: { cielo: ['#4db4dc', '#80d0e6', '#bbe9ec', '#f6efd2', '#ffdcae'], agua: '#0f9fc2', aguaBaja: '#7feadb' },
-  dorada: { cielo: ['#2f8fd2', '#5aafe0', '#9fd4ee', '#f2ecdc', '#ffdaa0'], suelo: '#a29684', niebla: '#abd0e6', nieblaSol: '#ffe9c0', agua: '#1892bc', aguaBaja: '#8ae0d2', nubeS: '#a3b4d8' },
+  dorada: { cielo: ['#2f8fd2', '#5aafe0', '#9fd4ee', '#f2ecdc', '#ffdaa0'], suelo: '#a29684', niebla: '#a6dce8', nieblaSol: '#ffe9c0', agua: '#0f9abf', aguaBaja: '#7fe8d8', nubeS: '#a3b4d8' },
   oro: { cielo: ['#2462a4', '#3c7fb6', '#6fa1c4', '#f4d6a8', '#ffc672'], agua: '#2f82b2', aguaBaja: '#98c8cc' },
   naranja: { cielo: ['#26428a', '#4a64a0', '#a48aa2', '#f8a06c', '#ffbc5c'], agua: '#4a74ac', aguaBaja: '#9caebe' },
   tarde: { agua: '#4a5f9e', aguaBaja: '#8fb0c0' },

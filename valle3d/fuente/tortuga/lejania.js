@@ -20,8 +20,9 @@ export function lejania() {
   const G = new T.Group(), m = new Modelo(), v = new Modelo(), ha = [];
   bancos(m, BANCOS.map(([px, d, w, n]) => [...flota(px, d), w, n])); penas(m); viajera(m, v, ha);
   const malla = new T.Mesh(m.geometria(0), mate({ side: T.DoubleSide }, { cabezaV: 'attribute float hueso;', vertice: 'if (hueso > .5) transformed.y += .55*sin(uTiempo*.42) + .25*sin(uTiempo*.27 + 2.);' })); // la que nada sube y baja con el mar
-  malla.name = 'Los bancos de arena y la otra tortuga';
-  G.add(marAbierto(), malla, new T.Mesh(v.geometria(0), brillo({ vertexColors: true, noche: '#ffb648' })), halos(ha, '#ffb85c', 0.5), ...confines(), lejosDelLago());
+  malla.name = 'Los bancos de arena y la otra tortuga'; G.userData.espejea = malla.userData.espejea = true; // (840) las islas y ella se miran en el mar
+  const antes = confines(); for (const g of antes) g.children[0].userData.espejea = g.userData.espejea = true;
+  G.add(marAbierto(), malla, new T.Mesh(v.geometria(0), brillo({ vertexColors: true, noche: '#ffb648' })), halos(ha, '#ffb85c', 0.5), ...antes, lejosDelLago());
   return G;
 }
 

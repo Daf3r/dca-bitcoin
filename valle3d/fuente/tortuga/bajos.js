@@ -37,10 +37,23 @@ export const BAJOS = {
           { vec2 b0 = (P.xz - vec2(${X0}., ${Z0}.))/vec2(${N * PASO}., ${M * PASO}.); bj *= step(0., b0.x)*step(b0.x, 1.)*step(0., b0.y)*step(b0.y, 1.); }
           bj = clamp(bj + (man - .5)*.42*smoothstep(.02, .3, bj), 0., 1.);
           float al = dot(uAguaBaja, vec3(.33)), cor = smoothstep(.50, .62, ruido(P.xz*.13 + 4.) + .16*(ruido(P.xz*.6) - .5))*smoothstep(.18, .45, bj)*smoothstep(1., .75, bj);
-          vec3 claro = mix(uAguaBaja, mix(vec3(.62, 1.5, 1.22), vec3(.9, .85, 1.1), smoothstep(0., .45, uNoche))*al, .55), hon = uAgua*mix(vec3(.30, .74, 1.02), vec3(.9), smoothstep(.0, .8, uNoche));
+          vec3 claro = mix(uAguaBaja, mix(vec3(.56, 1.52, 1.24), vec3(.9, .85, 1.1), smoothstep(0., .45, uNoche))*al, .55), hon = uAgua*mix(vec3(.30, .74, 1.02), vec3(.9), smoothstep(.0, .8, uNoche));
           hon *= .86 + .28*ruido(vec2(P.x*.004 + 3., P.z*.017 + t*.004));
-          vec3 agua = mix(hon, claro, smoothstep(.04, .82, bj)); agua = mix(agua, agua*vec3(.42, .60, .74), cor*.8);
-          c = mix(agua, ref, clamp(fr, 0., .62)*mix(mix(.62, .34, bj), .92, smoothstep(0., .5, uNoche)));
+          // (840) La bahía entera, turquesa: el azul hondo empieza donde ya no alcanza la vista. Y debajo, la arena: bancos claros con sus rizos grandes y, encima, la red de luz.
+          float bahia = smoothstep(560., 150., d)*mix(1., .35, smoothstep(.0, .5, uNoche)), ban = smoothstep(.36, .60, ruido(vec2(P.x*.021 + 5., P.z*.034 + 2.)) + .20*(man - .5) + .24*bj)*bahia;
+          vec3 agua = mix(mix(hon, mix(uAgua*vec3(.50, 1.16, 1.12), claro, .38), bahia*.82), claro, smoothstep(.04, .82, bj)); agua = mix(agua, mix(claro*1.10, vec3(1.12, 1.04, .74)*al*1.22, .46), ban*.74*(1. - .5*bj));
+          agua = mix(agua, agua*vec3(.42, .60, .74), cor*.8);
+          { float riz = sin(P.z*.92 + P.x*.17 + 4.2*ruido(P.xz*.09))*.5 + .5, r0 = abs(ruido(P.xz*vec2(.16, .24) + vec2(t*.05, t*.04)) - .5), r1 = abs(ruido(P.xz*vec2(.25, .36) - vec2(t*.06, -t*.05) + 7.) - .5), ve = max(ban, bj)*bahia*smoothstep(70., 120., d);
+            agua *= 1. + ve*.10*(riz - .5); agua += claro*ve*(smoothstep(.085, .0, r0)*.6 + smoothstep(.07, .0, r1)*.4)*.26*(1. - .6*uNoche); }
+          // Ella se mira en su agua: junto a su cuerpo el mar está quieto y la refleja más.
+          float junto = smoothstep(46., 4., deElla(P.xz)); { vec2 u2 = vUv.xy/vUv.w + o*vec2(.006, .013); vec3 r2 = texture2D(tDiffuse, clamp(u2, .002, .998)).rgb; ref = mix(ref, mix(r2, r2*uAgua*2.2, .22*(1. - uNoche)), junto); }
+          float turq = smoothstep(.15, .42, uAguaBaja.g - uAguaBaja.r); ref = mix(ref, dot(ref, vec3(.30, .45, .25))*vec3(.60, 1.10, 1.14), turq*.55); // de día el cielo dorado del horizonte no le quita el turquesa
+          c = mix(agua, ref, clamp(fr, 0., .62)*mix(mix(mix(.70, .52, bj), .92, smoothstep(0., .5, uNoche)), 1.12, junto*.85));
+          // Desde la portada y la tele, la duna tapa el agua en que se miraría la aleta levantada: ahí su reflejo se pinta, partido por la marejada. X y Y, dónde cae en el lienzo de la portada (encuadre.js).
+          { float dz = cameraPosition.z - P.z, X = 960. + 2015.*(P.x - cameraPosition.x)/dz, Y = 400. + 2015.*cameraPosition.y/dz, ahi = smoothstep(196., 210., cameraPosition.z)*smoothstep(14., 6., abs(cameraPosition.x))*smoothstep(38., 30., cameraPosition.y)*step(P.z, 40.);
+            if (ahi > .01 && X > 1290. && X < 1575.) {
+              float on = (ruido(vec2(P.x*.07 + t*.10, P.z*.34 - t*.34)) - .5)*30. + (ruido(vec2(P.x*.2 - t*.14, P.z*.95 - t*.5)) - .5)*16., de = Y - (524. + (X - 1370.)*.34) + on*.7, tu = smoothstep(-5., 9., de)*smoothstep(1292., 1312., X + on*.3)*smoothstep(1555., 1470., X + on), pl = smoothstep(.60, .68, ruido(vec2((X + on)*.030, Y*.052)));
+              c = mix(c, mix(vec3(.17, .29, .55), vec3(.86, .80, .56), pl*.55)*mix(al*1.5 + .12, .34, smoothstep(0., .6, uNoche))*mix(vec3(1.), uAgua/max(dot(uAgua, vec3(.33)), .02), .25), tu*ahi*.80); } }
           // De cerca y en lo bajito se ve el fondo: los rizos de la arena y la red de luz que tiembla encima.
           float ce = smoothstep(105., 32., d)*smoothstep(.02, .22, hondo)*smoothstep(3.0, .7, hondo);
           if (ce > .01) {
