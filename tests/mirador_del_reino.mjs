@@ -13,6 +13,7 @@ for (const detalle of [0.74, 0.5]) {
     export { visten, mirador, funcion } from './mirador.js';
     export { ACTOS, espadaNegra } from './actos-mirador.js';
     export { Modelo } from './util.js';
+    export { aLienzo } from './encuadre.js';
   `
   );
   P.calidad.detalle = detalle;
@@ -141,6 +142,20 @@ for (const detalle of [0.74, 0.5]) {
     assert.equal(caras.length, 2);
     for (const v of caras) assert.ok(Math.max(Math.abs(v.x), Math.abs(v.y)) < 0.86 && v.z < 1);
     assert.ok(caras[0].x < caras[1].x);
+  }
+  // (792) A lo ancho, la tarima entera flota a la derecha del castillo y
+  // dentro del lienzo de 1920: a la izquierda crecen las cifras del saldo.
+  for (const aspecto of [1.15, 1.44, 16 / 9, 1920 / 925, 2.6]) {
+    sala.mueve(0, 12, aspecto, true);
+    g.updateMatrixWorld(true);
+    const caja = new T.Box3().setFromObject(g.children[0]);
+    for (const x of [caja.min.x, caja.max.x])
+      for (const z of [caja.min.z, caja.max.z]) {
+        const px = P.aLienzo(new T.Vector3(x, 45, z))[0];
+        assert.ok(px > 1400 && px < 1840, 'la tarima en ' + px + ' con ' + aspecto);
+      }
+    // Con el teléfono acostado, el precio llega hasta la altura 60 del lienzo.
+    if (aspecto > 2.25) assert.ok(P.aLienzo(new T.Vector3(caja.max.x, caja.max.y + 3, caja.max.z))[1] > 60, 'la tarima sobre el precio');
   }
   // El radio mayor del telón deja espacio a todo lo que sobresale del
   // piso. Las incrustaciones no alteran la altura en ninguna de las losas.

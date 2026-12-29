@@ -352,6 +352,9 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [788 · Los cerros vistos desde el tren](campamentos/788-los-cerros-vistos-desde-el-tren.md) compara el perfil de las montañas de cada mapa en las postales.
 - [789 · La fiesta en la cocina](campamentos/789-la-fiesta-en-la-cocina.md) explica cómo se celebra una meta sin interrumpir el turno de Puppy.
 - [790 · La familia a la vista y las tres plazas](campamentos/790-la-familia-y-los-quioscos.md) reúne vistas de los tres mapas, el reparto, las piezas del pueblo y las alternativas de diseño.
+- [791 · El mirador del Reino y la otra orilla](campamentos/791-el-mirador-y-la-otra-orilla.md) cuenta las once funciones de la tarima, las seis visitas al prado y el paisaje lejano de cada mapa.
+- [792 · El letrero y el saldo, a la vista](campamentos/792-el-letrero-y-el-saldo-a-la-vista.md) dice cómo se apartan las flores del letrero de la tele y por qué las islas y la tarima cambiaron de sitio.
+- [793 · La comisión se resta sola](campamentos/793-la-comision-se-resta-sola.md): al retirar de Quantfury, los sats que llegan son lo seleccionado menos la comisión.
 - [800 · Filmar el valle](campamentos/800-filmar-el-valle.md) saca un video o una tira de cuadros de la app con el reloj detenido: `valle3d/rodar.mjs`.
 - [801 · Los recuerdos del libro](campamentos/801-los-recuerdos-del-libro.md) dice qué días vuelven a la tele y desde dónde se ve cada uno.
 - [802 · La cámara del tiempo](campamentos/802-la-camara-del-tiempo.md): cada diez minutos el valle de la tele vuelve a un día del libro, sin cortes, y regresa.

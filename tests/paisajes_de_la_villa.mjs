@@ -36,11 +36,33 @@ function revisa(o, marca, limite) {
   return g.index.count / 3;
 }
 
+// (792) El letrero de la tele: con su tramo guardado, ninguna planta queda
+// delante de las tablas ni partida entre dos tramos, en sus tres claros.
+function despeja(P, g, piso, mundo) {
+  const p = g.attributes.position,
+    ix = g.index.array,
+    cortes = P.tramos.value.toArray();
+  const tramo = x => cortes.filter(t => x > t).length;
+  for (let i = 0; i < ix.length; i += 3) {
+    const t = tramo(p.getX(ix[i]));
+    assert.ok(t === tramo(p.getX(ix[i + 1])) && t === tramo(p.getX(ix[i + 2])), mundo + ': una mata partida en ' + p.getX(ix[i]));
+  }
+  const dejaVer = { a: [1], c: [1], b: [1, 2] };
+  for (const [claro, [cx]] of Object.entries(P.CLAROS)) {
+    for (let i = 0; i < p.count; i++) {
+      const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+      const baja = dejaVer[claro].includes(tramo(x)) ? P.HONDO : 0;
+      if (baja || Math.abs(x - cx) < 8.4) assert.ok(y - baja < piso(x, z), `${mundo}: algo asoma ante el letrero ${claro} en ${x}, ${z}`);
+    }
+  }
+}
+
 for (const mundo of ['valle', 'reino', 'remiendo']) {
   const P = await carga(
     mundo,
     `
-    export { bordeDelPrado } from './bancales.js';
+    export { bordeDelPrado, GUARDA, guarda, HONDO, tramos } from './bancales.js';
+    export { CLAROS } from './letrero-tele.js';
     export { materialSuelo } from './suelo.js';
     export { lejosDelLago } from './lejos-del-lago.js';
     export { perfil } from './perfil-del-lago.js';
@@ -69,6 +91,8 @@ for (const mundo of ['valle', 'reino', 'remiendo']) {
     suelo.onBeforeCompile(shader);
     assert.equal(shader.uniforms.uRaices.value, raices.value);
     assert.ok(shader.fragmentShader.includes('texture2D(uRaices'));
+    assert.ok(shader.fragmentShader.includes(P.GUARDA) && shader.uniforms.uGuarda === P.guarda, 'la sombra se guarda con su planta');
+    despeja(P, cerca.geometry, piso, mundo);
     const { data, width, height } = raices.value.image;
     assert.equal(data.byteLength, 56 * 1024);
     assert.ok(data.some(v => v > 125) && data.some(v => !v));
