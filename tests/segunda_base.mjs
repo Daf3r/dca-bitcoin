@@ -1,6 +1,7 @@
 // Contextos nuevos y libros desechables para la segunda expedición.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import net from 'node:net';
 import { setTimeout as esperar } from 'node:timers/promises';
@@ -24,13 +25,17 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia', mundo=p
       s.close(()=>resolve(port));
     });
   });
-  const url='http://127.0.0.1:'+puerto;
+  // Al arrancar dos libros a la vez, un 200 de otro servidor en ese puerto no vale (61, 891).
+  const url='http://127.0.0.1:'+puerto, id=randomUUID();
   const hijo=spawn(process.env.PYTHON||'python3',['tests/servidor_prueba.py',String(puerto),escenario],{
-    cwd,env:{...process.env,FECHA_PRUEBA:DIA_DATOS,RED:red,...(mundo&&{MUNDO:mundo})},stdio:'ignore'
+    cwd,env:{...process.env,PRUEBA_ID:id,FECHA_PRUEBA:DIA_DATOS,RED:red,...(mundo&&{MUNDO:mundo})},stdio:'ignore'
   });
   const parar=()=>hijo.kill();
   for(let i=0;i<100;i++){
-    try{if((await fetch(url+'/healthz')).ok) return {url,parar};}catch{ /* iniciando */ }
+    try{
+      const r=await fetch(url+'/healthz');
+      if(r.ok && r.headers.get('x-prueba-id')===id) return {url,parar};
+    }catch{ /* iniciando */ }
     if(hijo.exitCode!=null) break;
     await esperar(140);
   }
