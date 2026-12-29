@@ -1,0 +1,77 @@
+// (830) Lo sembrado de la montaña tortuga: lo que crece en la arena. Los pinos son palmeras; los árboles redondos, uvas de playa; las matas, bejuco que corre por el suelo; los juncos, mangles con sus zancos;
+// y entre el zacate de duna hay conchas en vez de flores. Toma el lugar de ../flora-suya.js: dónde cae cada cosa lo sigue diciendo vegetacion.js. Las formas están en costa.js y matas-mar.js.
+import * as T from 'three';
+import { conchaTirada, magueyGordo, mangle, peinado, piedraDeCoral, rinonina, uvaBaja, zacate } from './costa.js';
+import { cocoChico } from './matas-mar.js';
+import { costa, lejosDelCamino, lejosDelRio } from './terreno.js';
+import { sembrado } from './suelo-suyo.js';
+import { mezcla, Modelo, semilla } from './util.js';
+
+const { sin, cos, min, max, hypot, PI, abs } = Math;
+/** Una palmera suelta: el tronco cimbrado, con sus anillos, y nueve palmas en arco. `n`, cuántas; de lejos bastan menos. */
+function palmera(n = 9) {
+  const m = new Modelo(), az = semilla(77), eje = (u) => [0.5 * u * u, 3.7 * u, 0.16 * u], N = min(9, max(6, n)), K = n < 8 ? 4 : 5;
+  m.tubo(Array.from({ length: 7 }, (_, i) => eje(i / 6)), (t) => 0.15 - 0.06 * t + 0.06 * (1 - t) ** 6, (_x, _y, _z, i) => (Math.floor(i / 4) % 2 ? '#937453' : '#b0926f'), { n: 3, tramos: 7, tapas: false });
+  const [cx, cy, cz] = eje(1), pos = [], col = [], V = new T.Vector3(), c = new T.Color(), A = new T.Color('#2f8a4e'), B = new T.Color('#9ad05c');
+  for (let i = 0; i < 2; i++) m.pon(new T.OctahedronGeometry(0.14, 0), '#8a5a2c', { x: cx + cos(i * 2.1) * 0.14, y: cy - 0.12, z: cz + sin(i * 2.1) * 0.14 });
+  for (let h = 0; h < N; h++) {
+    const a = (h / N) * 2 * PI + (az() - 0.5) * 0.3, L = 1.75 + az() * 0.35, sube = h % 2 ? 0.55 : 1.05, ca = cos(a), sa = sin(a);
+    const rib = (u) => V.set(cx + ca * L * u * (1 - 0.12 * u), cy - 0.05 + sube * u - 1.8 * u * u, cz + sa * L * u * (1 - 0.12 * u));
+    for (let k = 0; k < K; k++) for (const l of [-1, 1]) {
+      const u0 = k / K, u1 = min(1, u0 + 1.5 / K), um = (u0 + u1) / 2, w = 0.62 * sin(PI * mezcla(0.16, 0.93, um)) ** 0.75;
+      const p = rib(u0).toArray(), q = rib(u1).toArray(), r = rib(min(1.06, um + 0.12)).toArray();
+      r[0] += -sa * l * w; r[2] += ca * l * w; r[1] -= 0.42 * w;
+      pos.push(...(l > 0 ? [...p, ...r, ...q] : [...p, ...q, ...r]));
+      for (const v of l > 0 ? [0, 1, 0] : [0, 0, 1]) { c.copy(A).lerp(B, 0.2 + 0.35 * um + 0.4 * v); c.toArray(col, col.length); }
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  // Todas las hojas miran hacia arriba: la luz entra pareja en la copa.
+  const no = g.attributes.normal.array;
+  for (let i = 0; i < no.length; i += 3) if (no[i + 1] < 0) { no[i] *= -1; no[i + 1] *= -1; no[i + 2] *= -1; }
+  m.pon(g, new Float32Array(col));
+  return m.geometria();
+}
+
+const VERDES = ['#7fa860', '#8fb56a', '#6f9f66', '#9dbb68', '#78a672'], CONCHAS = ['#fff3e0', '#f0705a', '#f9b7a6', '#ffd9a0', '#e88f86', '#bfe6dc'], PAJA = ['#b9b878', '#a8b06a', '#c6bf82', '#9fae6c'], CLARO = new T.Color();
+/** Lo que se deja libre: las salinas y su paso, el claro donde juegan los hermanos y la tortuga de arena. */
+const LIBRE = [[19, 109.2, 4.5], [19, 100.6, 5.2], [-9, 105.2, 5.4]];
+/** El bejuco de la orilla de acá, la que se ve desde el lago: en qué x, a cuántos metros del agua y de qué talla. */
+const ORILLA = [[17.4, 10.5, 1.1], [19.8, 11.4, 1.25], [21.9, 10.6, 0.9], [-4.6, 9.4, 1.2], [-6.9, 10.6, 1], [31.6, 8.6, 1.15], [33.4, 9.6, 0.9], [39, 8.4, 1.1], [47.4, 10, 1.2], [49.4, 11.2, 1], [56, 9.6, 1.2], [8.6, 8, 0.9]];
+
+export const SUYA = {
+  plantas: { pino: palmera, redondo: uvaBaja, florido: peinado, mata: rinonina, surco: cocoChico, maguey: magueyGordo, junco: () => mangle(), flor: conchaTirada, hierba: zacate, piedra: (k) => piedraDeCoral(k + 1) },
+  // `ladera`: lo que corre por el suelo se acuesta con él. En la capa 1, lo que no se nota en el espejo del agua.
+  siembra: { pino: { capa: 1 }, redondo: { capa: 1, ladera: 0.7 }, florido: { recto: true }, mata: { capa: 1, ladera: 1, sombra: false }, surco: { ladeo: 0.3 }, maguey: { capa: 1 }, flor: { ladera: 1 }, piedra: { ladeo: 0.5, capa: 1 } },
+  verdes: VERDES, otono: ['#b99a58', '#a9a35c', '#c08f5a'],
+  /** Las palmas ya traen su verde: solo cambia lo claro. */
+  tonoPino: (az) => CLARO.setScalar(0.84 + az() * 0.18).getStyle(),
+  surcos: 0.42,
+  piedras: ['#e0c0a8', '#cfa992', '#ecd6bc'], cantos: ['#e2b9a0', '#cfa992', '#ecd6bc'], frente: '#d2ab96',
+  /** El bejuco va en manchones, unos seguidos de otros, donde el suelo ya lleva la sombra de sus guías. */
+  matas({ az, altura, libre, pendiente, cabe, matas }) {
+    for (const [x, d, k] of ORILLA) { const z = costa(x) - d; matas.push([x, altura(x, z) + 0.03, z, k * 1.15, VERDES[Math.round(x + 9) % 5]]); }
+    for (let i = 0; i < 4900; i++) {
+      const x = mezcla(-75, 95, az()), z = mezcla(26, 126, az()), y = altura(x, z);
+      if (y < 0.3 || y > 20 || (x < -13 && z > 86 && z < 121) || !libre(x, z, 0.3) || pendiente(x, z) > 0.9) continue;
+      if (sembrado(x, z, { camino: lejosDelCamino, rio: lejosDelRio }) < 0.5 || !cabe(x, z, 0.95)) continue;
+      matas.push([x, y - 0.02, z, 0.85 + az() * 0.45, VERDES[i % 5]]);
+    }
+  },
+  /** Al pie: zacate en matojos sueltos y conchas tiradas, pocas. */
+  alPie({ x, y, z, g, prim, az, hierbas, flores }) {
+    if (az() < 0.045 + prim * 0.05 && lejosDelRio(x, z) > 1.6) flores.push([x, y + 0.01, z, 0.9 + az() * 1.1, CONCHAS[Math.floor(az() * 6)]]);
+    if (g < 0.66 || az() < 0.35) return;
+    hierbas.push([x, y - 0.03, z, 0.8 + az() * 0.7, PAJA[Math.floor(az() * 4)]]);
+  },
+  /** La orilla de la laguna: piedras de coral y, donde iban los juncos, un mangle cada tanto. */
+  orilla({ i, x, z, az, altura, agua, piedras, juncos, van }) {
+    if (!i) for (const [a, b, s, c] of [[24.6, 94.6, 1.7, 0], [46.6, 89.4, 1.6, 2], [54.2, 93.2, 1.5, 0]]) juncos.push([a, altura(a, b) + 0.1, b, s, VERDES[c]]);
+    if (az() < 0.4) piedras[i % 3].push([x + az(), altura(x, z) - 0.05, z, 0.28 + az() * 0.45, i % 2 ? '#e2b9a0' : '#ecd6bc']);
+    if (((x < 27 && z < 98) || (x > 43 && z < 100)) && az() < 0.42 && van.push(0) % 3 === 1) juncos.push([x + (az() - 0.5) * 0.8, max(altura(x, z), agua - 0.3) + 0.1, z + (az() - 0.5) * 0.9, 0.95 + az() * 0.55, VERDES[i % 3]]);
+  },
+  /** Nada alto delante de las casas de la derecha ni en el paso de la playa a la montaña. */
+  estorba: (x, z, r, alto) => LIBRE.some(([a, b, k]) => hypot(x - a, z - b) < k + (r < 0 ? 0.4 : 1.25 * r)) || hypot((x + 33.4) / 1.25, z - 118.8) < 2.3 + max(0, r) || (alto > 2 && ((x > -27 && x < -12 && z > 58 && z < 86) || (x > -1 && x < 14 && z > 83 && z < 104 && abs((x - 13.5) * 0.86 - (z - 102) * 0.51) < 4.4))),
+};

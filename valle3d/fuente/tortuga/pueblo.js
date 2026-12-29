@@ -10,11 +10,11 @@ import { cercaDeDuna, tortugaDeArena } from './costa.js';
 import { escuela, PISO_E } from './escuela.js';
 import { mate } from './materiales.js';
 import { MAR } from './piezas-mar.js';
-import { playaDeAbajo } from './playa-abajo.js';
+import { otraOrilla, playaDeAbajo } from './playa-abajo.js';
 import { almendro, banca, bici, concha, farol as farolDeMar, fuente, guirnalda, iglesia, libreria, maceta as macetaDeConcha, puesto, quiosco, torre } from './plaza-mar.js';
 import { BANCA, ALERO, FAROL, gancho, TRASERA } from './quiosco.js';
 import { arenaDePlaza, filo } from './suelo-arena.js';
-import { altura } from './terreno.js';
+import { altura, costa } from './terreno.js';
 import { Modelo, semilla } from './util.js';
 
 export * from '../pueblo.js';
@@ -89,6 +89,7 @@ export function pueblo() {
   // La playa de este lado: la tortuga de arena, la cerca de duna y, para el teléfono, lo que hay más abajo.
   m.en({ x: -33.8, y: altura(-33.8, 118.8) - 0.02, z: 118.8, ry: 0.3, s: 0.86 }, () => tortugaDeArena(m));
   playaDeAbajo(m, altura);
+  otraOrilla(m, altura, costa);
   cercaDeDuna(m, [[1.5, 93.5], [5.6, 91.2], [9.8, 90.6], [13, 91.4]], altura);
   // De qué vértice a qué vértice va cada puerta, para pintarla del color de quien vive ahí (familia.js).
   const van = [0];
