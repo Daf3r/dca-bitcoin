@@ -1,7 +1,7 @@
 // Las pruebas sueltas de las expediciones y los campamentos, repartidas. **Aquí, y no en el flujo de GitHub, se apunta cada prueba nueva.**
 //
-// Uso: node tests/expediciones.mjs 2/9          la segunda de nueve partes, una prueba tras otra
-//      node tests/expediciones.mjs 2/9 --parejas  la misma parte, con dos procesos a la vez (CI)
+// Uso: node tests/expediciones.mjs 2/10         la segunda de diez partes, una prueba tras otra
+//      node tests/expediciones.mjs 2/10 --ci    las pesadas solas y luego hasta tres ligeras a la vez
 //      node tests/expediciones.mjs reparto/5    qué lleva cada parte y cuánto tarda, sin correr nada
 //      node tests/expediciones.mjs calculos     cálculos en paralelo, salvo los dos calendarios 3D que van en las partes
 //      node tests/expediciones.mjs valle_3d catorce_osos    solo esas
@@ -64,12 +64,16 @@ const archivoDe = (n) => n.split(' ')[0];
   }
 }
 
-/** Las más largas primero, cada una a la parte que va más libre. */
+// (891) Dos renders por software a la vez llegaron a triplicar el tiempo de cada uno. Dejar la máquina
+// entera a las largas y a estas pruebas gráficas, incluso en sus variantes más cortas.
+const sola = (n) => REPARTIDAS[n] >= 110 || ['la_maqueta', 'modo_foto', 'valle_ligero', 'orilla_viva', 'valle_3d'].includes(archivoDe(n));
+/** Las más largas primero. Tres pruebas ligeras en paralelo cuestan juntas, en el CI, cerca de la mitad de su tiempo en serie. */
 function repartir(de) {
-  const partes = Array.from({ length: de }, () => ({ s: 0, van: /** @type {string[]} */ ([]) }));
+  const partes = Array.from({ length: de }, () => ({ s: 0, carga: 0, van: /** @type {string[]} */ ([]) }));
   for (const [n, s] of Object.entries(REPARTIDAS).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) {
-    const p = partes.reduce((a, b) => (b.s < a.s ? b : a));
+    const p = partes.reduce((a, b) => (b.carga < a.carga ? b : a));
     p.s += s;
+    p.carga += sola(n) ? s : s / 2;
     p.van.push(n);
   }
   return partes;
@@ -86,11 +90,10 @@ if (parte) {
   const mia = partes[Number(parte[1]) - 1];
   if (!mia) throw new Error(`No hay parte ${pide[0]}`);
   van = mia.van;
-  // (891) Dos procesos sacan pruebas de la misma cola. Si una termina, se empieza la siguiente sin esperar a la otra.
-  if (pide[1] === '--parejas') aLaVez = 2;
-  console.log(`Parte ${pide[0]}: ${van.length} de ${Object.keys(REPARTIDAS).length} pruebas, unos ${Math.round(mia.s / 60)} min.`);
+  if (pide[1] === '--ci') aLaVez = 3;
+  console.log(`Parte ${pide[0]}: ${van.length} de ${Object.keys(REPARTIDAS).length} pruebas, unos ${Math.round((aLaVez === 1 ? mia.s : mia.carga) / 60)} min.`);
 } else if (pide[0] === 'calculos') [van, aLaVez] = [CALCULOS, os.availableParallelism()];
-else if (!pide.length) throw new Error('Di qué correr: 2/9, reparto/9, calculos o el nombre de una prueba');
+else if (!pide.length) throw new Error('Di qué correr: 2/10, reparto/10, calculos o el nombre de una prueba');
 
 fs.mkdirSync(REGISTROS, { recursive: true });
 const malas = [], empieza = Date.now();
@@ -107,7 +110,11 @@ const correr = (n) => new Promise((listo) => {
     listo();
   });
 });
-const cola = [...van];
+const cola = [];
+for (const n of van) {
+  if (parte && aLaVez > 1 && sola(n)) await correr(n);
+  else cola.push(n);
+}
 await Promise.all(Array.from({ length: Math.min(aLaVez, cola.length) }, async () => { while (cola.length) await correr(cola.shift()); }));
 
 const total = Math.round((Date.now() - empieza) / 1000);
