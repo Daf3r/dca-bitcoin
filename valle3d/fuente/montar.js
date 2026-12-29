@@ -1252,7 +1252,7 @@ export async function montar(lienzo, op) {
   /** (807) A quién mira la tele cuando sale de paseo (actos.js). @type {any} */
   let mirones = null;
   /** (813) Lo que una toma de la tele adelanta unos minutos: las ventanas y el humo del amanecer, la neblina que se levanta. Se queda así hasta que el reloj lo alcanza. @type {any} */
-  let adelanto = null;
+  let adelanto = null, elManto = 0, hastaManto = 0;
   function conAdelanto(/** @type {any} */ i) {
     if (hAhora > 9 || hAhora < 4.5) { adelanto = null; return i; }
     const { neblina = 9, ...l } = adelanto;
@@ -1263,7 +1263,7 @@ export async function montar(lienzo, op) {
     e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
     osos, vec, her, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
-    get neblina() { return tiempo.hoy.neblina; }, adelanta(q) { adelanto = { ...adelanto, ...q }; pregunta = 0; },
+    get neblina() { return tiempo.hoy.neblina; }, adelanta({ manto, ...q }) { if (manto !== undefined) { elManto = manto; hastaManto = reloj + 0.5; } adelanto = { ...adelanto, ...q }; pregunta = 0; },
     get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
     casa: () => portada(), get reloj() { return reloj; }, faroles: linternas, marcas: ETAPAS,
@@ -1775,6 +1775,7 @@ export async function montar(lienzo, op) {
     linternas.mueve(reloj, dt);
     nev.mueve(reloj, frio.nevada, COPOS ? frio.nieva : 0, Boolean(her.activo || alla.abajo || cieloAbierto.abajo || ronda.hay || dia.meta || (dia.navidad && dia.cohetes)));
     vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
+    U.uManto.value += Math.max(-dt / 5, Math.min(dt / 5, (reloj < hastaManto ? elManto : 0) - U.uManto.value));
     faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, animales: Object.values(vis.mascotas(reloj)), prendidos: mom?.prende ?? esperan(dia) });
     // (533) Con el pueblo a oscuras sale la Vía Láctea; al volver la luz se va despacio.
     const via = Math.max(inv.luces?.apagon ? 1 : 0, escena?.via ?? 0) * U.uNoche.value * (1 - tiempo.hoy.gris);

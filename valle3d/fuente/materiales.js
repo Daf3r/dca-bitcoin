@@ -11,7 +11,8 @@ export const U = {
   // El tiempo (clima.js), de 0 a 1: lo que llueve, lo mojado que está el suelo, el viento y la niebla baja del amanecer.
   uLluvia: { value: 0 }, uMojado: { value: 0 }, uViento: { value: 0 }, uMar: { value: 0 },
   // La neblina de las mañanas frías, entre las casas, y la nieve que baja por la montaña (detalles.js).
-  uNeblina: { value: 0 }, uNevada: { value: 0 }, uMesa: { value: 0 }, // uMesa: 1 en la maqueta (622), que tiene los cohetes encima y no detrás
+  uNeblina: { value: 0 }, uManto: { value: 0 }, // uManto: (813) la neblina hasta los aleros, mientras la tele la enseña levantarse
+  uNevada: { value: 0 }, uMesa: { value: 0 }, // uMesa: 1 en la maqueta (622), que tiene los cohetes encima y no detrás
   uSeca: { value: 0 }, // (530) lo seco que está el zacate: 0, verde; 1, dorado (epoca.js)
   // Las luces del pueblo (luces.js): cuánto alumbra cada farol de la plaza, y las ventanas, la de la maestra y el horno.
   uFarol: { value: [1, 1, 1, 1, 1, 1] }, uPueblo: { value: new T.Vector4(1, 1, 0, 0) },
@@ -74,7 +75,7 @@ float fbm(vec2 p){ return .5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7
 /** (656) La sombra de la montaña cuando la alumbra el faro (faro.js): qué ángulos abarca, desde dónde, y hasta qué distancia. */
 export const TAPA = { de: -0.12, ancho: 1.8, lejos: 330 };
 export const NIEBLA = /* glsl */ `
-uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina; uniform vec4 uFaro; uniform vec2 uHaz; uniform sampler2D uTapaFaro;
+uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina, uManto; uniform vec4 uFaro; uniform vec2 uHaz; uniform sampler2D uTapaFaro;
 vec3 conNiebla(vec3 c, vec3 p){
   // (550) La luz del faro, que pasa por encima de todo lo que toca. (561) En el pueblo y el prado entra y sale despacio, y a lo que ya está claro o alumbrado
   // (las casas, los osos, la nieve) apenas le suma: se nota pasar y no deslumbra.
@@ -98,8 +99,8 @@ vec3 conNiebla(vec3 c, vec3 p){
   // La neblina: entre las casas, a la altura de las puertas, con claros que se mueven. Los tejados asoman, y al levantarse se va adelgazando desde arriba.
   if (uNeblina > .01) {
     // (669) De la plaza hacia la cámara es un velo a ras del suelo: con la de las casas, a los osos no se les veía el cuerpo.
-    float aqui = smoothstep(91.5, 95., p.z), h = max(p.y - mix(1.5*uNeblina, .4, aqui), 0.), o = sin(p.x*.11 + uTiempo*.10 + sin(p.z*.17)*1.3)*.5 + sin(p.z*.16 - uTiempo*.07 + p.x*.05)*.5;
-    f = max(f, uNeblina*exp(-h*mix(.34, .85, aqui))*(mix(.60, .46, aqui)*smoothstep(8., 60., d) + .10*smoothstep(90., 170., d))*(1. + .22*o));
+    float aqui = smoothstep(91.5, 95., p.z), h = max(p.y - mix(1.5*uNeblina + 3.6*uManto, .4 + .8*uManto, aqui), 0.), o = sin(p.x*.11 + uTiempo*.10 + sin(p.z*.17)*1.3)*.5 + sin(p.z*.16 - uTiempo*.07 + p.x*.05)*.5;
+    f = max(f, uNeblina*exp(-h*mix(.34, .85, aqui))*(mix(.60 + .3*uManto, .46 + .12*uManto, aqui)*smoothstep(8., 60., d) + .10*smoothstep(90., 170., d))*(1. + .22*o));
   }
   vec3 n = mix(uNiebla, uNieblaSol, pow(max(dot(v, uSolVista), 0.), 6.)*.75);
   return mix(c, n, f);

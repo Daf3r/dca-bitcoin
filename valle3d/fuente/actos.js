@@ -128,6 +128,7 @@ export function actos(v) {
       gente.push({ s, quien: s.quien, recien: t - q.llego, x: p.x, y: p.y, z: p.z, alto, g, anda: q.anda, mueve: q.mueve, rumbo: q.rumbo, cara, vivo: tope(0.12 + q.mueve * 2.6 + (q.anda > 0.25 ? 0.12 : 0)) });
     }
   }
+  const globo = () => v.globo?.position ?? null;
   /** Quién es de quién. */
   const clases = () => { const c = new Map(), l = []; for (const f of FUENTES.values()) { const r = f(v); if (!r) continue; for (const s of r.son ?? []) c.set(s, r.de); l.push(...(r.actos ?? [])); } return { c, l }; };
 
@@ -311,7 +312,7 @@ export function actos(v) {
       mira();
       const { c } = clases(), a = v.her.anda, abajo = (/** @type {any} */ q) => q.y < EN_SU_NIEVE || (de === 'peluche' && (q.anda > 0.2 || q.mueve > 0.3)), suyos = gente.filter((q) => (q.quien === 'peluche' && c.get(q.s) !== 'hermanos') || (!a?.van && c.get(q.s) === 'hermanos' && abajo(q))); // el que cocina en la plaza va con los vecinos
       const turno1 = (/** @type {any} */ q) => (CUATRO.indexOf(q.quien) + n) % 4;
-      const globo = () => v.globo?.position ?? null, enElGlobo = (/** @type {any} */ q) => { const b = globo(); return Boolean(b && hypot(b.x - q.x, b.z - q.z) < 2.5 && q.y > b.y - 1); };
+      const enElGlobo = (/** @type {any} */ q) => { const b = globo(); return Boolean(b && hypot(b.x - q.x, b.z - q.z) < 2.5 && q.y > b.y - 1); };
       let l = suyos.filter((q) => (de === 'hermano' ? CUATRO.includes(q.quien) : q.quien === de)).sort((x, z) => turno1(x) - turno1(z));
       if (!l.length) {
         const nivel = (/** @type {any} */ q) => (enElGlobo(q) && v.despega < PRONTO && v.despega > DE_VUELTA ? 3 : viaja(q.s) > 0.4 ? 2 : q.mueve > 0.2 ? 1 : 0), azar = (/** @type {any} */ q) => abs(sin((n + 1) * 12.9 + [...q.quien].reduce((h, x) => h * 7 + x.charCodeAt(0), 1) * 0.37));
@@ -337,10 +338,10 @@ export function actos(v) {
       mira();
       const { c } = clases(), g = GUION[cual]?.({ gente, hermanos: new Set(gente.filter((q) => c.get(q.s) === 'hermanos').map((q) => q.s)), v, tapa });
       if (!g) return null;
-      const via = await aRatos(compone(v, { tapa, nota, camara, deFaroles }, g.pasos), () => !v.apagado);
+      const via = await aRatos(compone(v, { tapa, nota, camara, deFaroles, pasan: gente.filter((q) => (visto.get(q.s)?.huella ?? []).length > 2 && q.anda > 0.25).flatMap((q) => visto.get(q.s).huella.filter((/** @type {any} */ _, /** @type {number} */ i) => i % 3 === 0).map((/** @type {T.Vector3} */ p) => ({ ...q, x: p.x, y: p.y, z: p.z }))) }, g.pasos), () => !v.apagado);
       probados = [[cual, via?.mal ?? Infinity]];
       if (!via || via.mal > 4) return null;
-      const sigue = rueda(v, via.claves, { dura: g.dura, cada: g.cada });
+      const sigue = rueda(v, { tapa, nota, camara, deFaroles, mira, gente: () => gente, pantalla: enPantalla, suyos: (/** @type {any} */ a, /** @type {any} */ b) => (c.get(a) ?? '') === (c.get(b) ?? ''), globo }, via.claves, { dura: g.dura, cada: g.cada, con: g.sigue });
       return { id: `toma:${cual}`, clase: 'vecinos', viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, con: g.con, sigue, dura: g.dura + 4, en: g.en ?? (() => 0) };
     },
     /** Cómo va el que se mira: si se fue o ya no hace nada, la app busca otro. */
