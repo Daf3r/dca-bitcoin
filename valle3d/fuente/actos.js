@@ -1,0 +1,234 @@
+// (807) La tele va a donde pasa algo. Este archivo no sabe de nombres ni de sitios: mira a todos los osos que hay en el valle, dice quién está haciendo algo, desde cuándo y hasta cuándo,
+// y busca desde dónde se le ve entero. Quien se añada mañana entra solo, porque es un oso más (osos.js: HECHOS). Quien además lleve la cuenta de lo suyo puede decirlo con `anota`: así la
+// cámara llega cuando empieza y se queda hasta que termina. A dónde se va cada vez lo decide la app (director-tele.js).
+import * as T from 'three';
+import { HECHOS } from './osos.js';
+import { altura } from './terreno.js';
+import { sondea } from './tapado.js';
+import { mezcla, tope } from './util.js';
+
+const { abs, atan2, cos, exp, hypot, max, min, PI, sign, sin, tan } = Math;
+/** Los huesos que dicen si alguien hace algo (osos.js). */
+const CABEZA = 2, MANOS = [11, 12];
+/** Cada cuánto se mira a cada quien, y cuánto pesa lo de antes. */
+const CADA = 0.25, RECUERDA = 3.2;
+/** Un grupo: hasta dónde se juntan (metros, para un oso de 3.5) y cuánto puede medir. */
+const JUNTOS = 4.8, ANCHO = 13;
+/** El plano: cuántas veces abarca a lo alto lo que mide un oso. Abierto: «la tele no debe sentirse con un acercamiento» (710). */
+const ABARCA = 5.8, FOV = 30, GIROS = [0, 0.2, -0.2, 0.4, -0.4, 0.62, -0.62, 0.85, -0.85], ALZAS = [0.17, 0.24, 0.12, 0.33], ABRE = [1, 1.18, 1.36], LADOS = [0.1, 0, 0.2, -0.1, 0.3];
+/** Metros que la cámara se corre de lado mientras mira: apenas se nota, y la pantalla no se queda quieta. */
+const CORRE = 1.3;
+/** Donde va la placa del saldo, en la pantalla, de −1 a 1: que ninguna cara quede debajo. */
+const PLACA = [-1, -0.2, 0.28, 1];
+
+/**
+ * Lo que pasa: `lleva` y `falta`, en segundos (negativo, si aún no empieza; `Infinity`, si no se sabe); `viveza`, de 0 a 1.
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, plano?: any, lejos?: number, gente?: any[], quienes?: any[] }} Acto
+ * `lugar`: la vista que ya tiene (montar.js: VISTAS); `plano`: su cámara, si es suya; sin ninguna de las dos, se le busca.
+ */
+/** @type {Map<string, (v: any) => { actos?: Acto[], de?: string, son?: any[] } | null>} */
+const FUENTES = new Map();
+/** Quien lleva su propia cuenta la dice aquí: `f(v)` devuelve sus `actos` y, si son de alguna clase, quiénes `son` y de cuál (`de`). */
+export const anota = (/** @type {string} */ nombre, /** @type {any} */ f) => { FUENTES.set(nombre, f); return () => FUENTES.delete(nombre); };
+
+// Los hermanos: un rato entero en un sitio (tres-plan.js). Cuando no andan fuera están en su nieve, y ahí también hacen algo: cocinan, cenan, cuentan.
+anota('hermanos', (v) => {
+  const { her } = v, a = her.anda, son = [...her.todos, ...Object.values(her.visitas).flatMap((/** @type {any} */ x) => x.todos)], l = [];
+  if (a?.fuera || !a) {
+    const r = a && her.ratos[a.rato];
+    if (a?.fuera && !a.van && a.mira) l.push({ id: `tres:${a.rato}`, clase: 'hermanos', lugar: 'tres', viveza: a.rato === 'siesta' ? 0.45 : 0.95, lleva: r ? v.segundos - r.c0 : 60, falta: r ? r.c0 + r.dura - v.segundos : Infinity });
+  } else if (!a.van) l.push({ id: `cumbre:${a.rato}`, clase: 'hermanos', lugar: 'cumbre', viveza: { duermen: 0.12, descansan: 0.5, despiertan: 0.4 }[a.rato] ?? 0.9, lleva: 60, falta: Infinity });
+  // Lo que viene: con el vuelo contado, se llega justo.
+  const sigue = her.viajes.find((/** @type {any} */ [, b, r]) => b > v.segundos && her.ratos[r]);
+  if (sigue && sigue[1] - v.segundos < 40) { const [, b, r] = sigue; l.push({ id: `tres:${r}`, clase: 'hermanos', lugar: 'tres', viveza: 0.95, lleva: v.segundos - b, falta: b + her.ratos[r].dura - v.segundos }); }
+  return { actos: l, de: 'hermanos', son };
+});
+// La tarima voladora y quienes bajan de ella al prado (reino/mirador.js): de telón a telón.
+anota('funcion', (v) => {
+  const m = v.mirador, p = m?.pasa;
+  if (!p || m.visitas.indice >= 0) return null;
+  const q = (/** @type {number[]} */ x) => new T.Vector3(...x).applyQuaternion(m.grupo.quaternion).add(m.centro);
+  return { actos: [{ id: `funcion:${m.indice}`, clase: 'funcion', viveza: 0.9, lleva: p.lleva, falta: p.falta, plano: { p: q([2.6, 6.4, 33]), o: q([-1.6, 3.6, 0]), fov: 30, lado: q([1, 0, 0]).sub(q([0, 0, 0])) } }] };
+});
+
+// «Tú», en la montaña, ya tiene su vista (`tu`): no se le busca otra.
+anota('caminante', (v) => ({ de: 'caminante', son: v.osos.todos.filter((/** @type {any} */ s) => s.quien === 'tu') }));
+
+/** Todos los osos que se ven ahora en este valle. */
+function presentes(/** @type {any} */ e) {
+  const l = [];
+  for (let i = HECHOS.length - 1; i >= 0; i--) {
+    const s = HECHOS[i].deref();
+    if (!s) { HECHOS.splice(i, 1); continue; }
+    let o = s.obj;
+    while (o && o.visible) { if (o === e) break; o = o.parent; }
+    if (o === e && o.visible) l.push(s);
+  }
+  return l;
+}
+
+/** @param {any} v lo que presta el valle (montar.js: `prestado`) */
+export function actos(v) {
+  /** @type {WeakMap<any, any>} */
+  const visto = new WeakMap();
+  /** @type {any[]} */
+  let gente = [];
+  const B = new T.Vector3(), tapa = sondea(v);
+  let tMira = -9, arco = 0, turno = 0;
+  /** El que se mira. @type {any} */
+  let este = null;
+  /** Los planos ya buscados, por su grupo. @type {Map<string, { t: number, plano: any, x: number, z: number }>} */
+  const planos = new Map();
+
+  /** Cada cuarto de segundo: dónde está cada quien y cuánto mueve las patitas, sin importar por qué. */
+  function mira() {
+    const t = v.reloj, dt = t - tMira;
+    if (dt >= 0 && dt < CADA) return;
+    tMira = t;
+    gente = [];
+    for (const s of presentes(v.e)) {
+      const o = s.obj;
+      o.updateWorldMatrix(true, true);
+      const m = o.matrixWorld, alto = m.getMaxScaleOnAxis() * 100, p = new T.Vector3().setFromMatrixPosition(m);
+      if (alto < 1) continue; // aún está creciendo o ya se va
+      const cara = new T.Vector3().setFromMatrixPosition(s.huesos[CABEZA].matrixWorld), manos = MANOS.map((i) => new T.Vector3().setFromMatrixPosition(s.huesos[i].matrixWorld).sub(p)), q = visto.get(s) ?? { mueve: 0.2, anda: 0, p, manos, cara };
+      if (dt > 0 && dt < 2 && q.t === t - dt) {
+        const k = 1 - exp(-dt / RECUERDA), va = p.distanceTo(q.p) / dt, mano = max(...manos.map((x, i) => x.distanceTo(q.manos[i]))) / alto / dt, voltea = cara.clone().sub(p).distanceTo(B.copy(q.cara).sub(q.p)) / alto / dt;
+        q.anda += (va - q.anda) * k;
+        q.mueve += (min(1.5, mano + voltea * 1.4) - q.mueve) * k;
+      }
+      visto.set(s, Object.assign(q, { t, p, manos, cara }));
+      const g = atan2(m.elements[8], m.elements[10]);
+      gente.push({ s, quien: s.quien, x: p.x, y: p.y, z: p.z, alto, g, anda: q.anda, mueve: q.mueve, cara, vivo: tope(0.12 + q.mueve * 2.6 + (q.anda > 0.25 ? 0.12 : 0)) });
+    }
+  }
+  /** Quién es de quién. */
+  const clases = () => { const c = new Map(), l = []; for (const f of FUENTES.values()) { const r = f(v); if (!r) continue; for (const s of r.son ?? []) c.set(s, r.de); l.push(...(r.actos ?? [])); } return { c, l }; };
+
+  /** Los que están juntos, empezando por el que más hace. */
+  function grupos(/** @type {Map<any, string>} */ c) {
+    const suelo = gente.filter((q) => c.get(q.s) !== 'caminante' && q.y - altura(q.x, q.z) < 2.4 && q.anda < 2.4), libres = new Set([...suelo].sort((a, b) => b.vivo - a.vivo)), l = [];
+    for (const q of libres) {
+      libres.delete(q);
+      const g = [q], cabe = JUNTOS * max(1, q.alto / 3.5);
+      for (const w of libres) if (abs(w.y - q.y) < 3 && (c.get(w.s) ?? '') === (c.get(q.s) ?? '') && g.some((h) => hypot(h.x - w.x, h.z - w.z) < cabe) && g.every((h) => hypot(h.x - w.x, h.z - w.z) < ANCHO * max(1, q.alto / 3.5))) { g.push(w); libres.delete(w); }
+      const vivos = g.map((h) => h.vivo).sort((a, b) => b - a);
+      l.push({ g, clase: c.get(q.s) ?? 'vecinos', id: `con:${g.map((h) => h.quien).sort().join('+')}`, viveza: tope(vivos[0] * 0.62 + (vivos[1] ?? 0) * 0.28 + 0.06 * min(3, g.length - 1)) });
+    }
+    return l.sort((a, b) => b.viveza - a.viveza);
+  }
+
+  // ── Desde dónde se mira ──
+  /** Dónde cae cada quien en la pantalla de `F`, de −1 a 1: [izquierda, abajo, derecha, arriba, lejos]. */
+  function enPantalla(/** @type {any} */ F, /** @type {number} */ as, /** @type {any} */ q) {
+    const t = tan((F.fov * PI) / 360), a = q.x - F.p.x, c = q.z - F.p.z, en = (/** @type {number} */ y) => { const b = y - F.p.y, l = a * F.f.x + b * F.f.y + c * F.f.z; return [(a * F.d.x + c * F.d.z) / l / t / as, (a * F.u.x + b * F.u.y + c * F.u.z) / l / t, l]; };
+    const [x, y0, l] = en(q.y), [, y1] = en(q.y + q.alto * 1.12), w = (0.4 * q.alto) / l / t / as;
+    return [x - w, y0, x + w, y1, l];
+  }
+  const camara = (/** @type {T.Vector3} */ p, /** @type {T.Vector3} */ o, /** @type {number} */ fov) => { const f = o.clone().sub(p).normalize(), d = new T.Vector3(-f.z, 0, f.x).normalize(); return { p, o, fov, f, d, u: new T.Vector3().crossVectors(d, f) }; };
+  /** Lo que tiene de malo un plano: caras tapadas, cuerpos partidos por el borde, gente bajo la placa. */
+  function nota(/** @type {any} */ F, /** @type {number} */ as, /** @type {any[]} */ g) {
+    let mal = 0;
+    for (const q of gente) {
+      const mio = g.includes(q), [a, b, c, d, l] = enPantalla(F, as, q);
+      if (l < 3) continue;
+      const dentro = a > -0.97 && c < 0.97 && b > -0.95 && d < 0.95, asoma = c > -1.01 && a < 1.01 && d > -1.01 && b < 1.01;
+      if (mio && !dentro) mal += 3;
+      else if (asoma && !dentro && l < 95) mal += (q.anda > 0.3 ? 0.16 : 0.42) * min(1.4, 40 / l);
+      if (asoma && (a + c) / 2 > PLACA[0] && (a + c) / 2 < PLACA[1] && d > PLACA[2]) mal += mio ? 1.6 : 0.12;
+      if (!mio) continue;
+      // Que se le vea la cara: de frente o de lado, no de espaldas.
+      mal += 0.42 * (1 - cos(q.g - atan2(F.p.x - q.x, F.p.z - q.z))) * min(1, q.vivo + 0.3) / max(1, g.length * 0.6);
+      // Nadie delante de su cara.
+      for (const w of gente) {
+        if (w === q) continue;
+        const [e, , h, i, l2] = enPantalla(F, as, w);
+        if (l2 < l - 0.4 && h > a + (c - a) * 0.2 && e < c - (c - a) * 0.2 && i > b + (d - b) * 0.62) mal += 0.8 * tope((min(c, h) - max(a, e)) / (c - a));
+      }
+    }
+    return mal;
+  }
+  /** El mejor plano de un grupo, o `null` si de ningún lado se le ve bien. */
+  function encuadra(/** @type {any[]} */ g) {
+    const as = max(1.2, v.as), n = g.length, alto = max(...g.map((q) => q.alto)), cx = g.reduce((s, q) => s + q.x, 0) / n, cz = g.reduce((s, q) => s + q.z, 0) / n, cy = g.reduce((s, q) => s + q.y, 0) / n + alto * 0.55, l = [];
+    for (const giro of GIROS) {
+      const dx = sin(giro), dz = cos(giro), lejos = g.map((q) => (q.x - cx) * dz - (q.z - cz) * dx), W = max(...lejos) - min(...lejos) + alto * 2.2;
+      for (const alza of ALZAS) for (const abre of ABRE) {
+        const H = max(ABARCA * alto, (W / as) * 1.3) * abre, d = H / 2 / tan((FOV * PI) / 360), p = new T.Vector3(cx + dx * d * cos(alza), cy + d * sin(alza), cz + dz * d * cos(alza));
+        if (!tapa.libre(p, 2.2)) continue;
+        const ve = g.map((q) => tapa.ve(p, q)), peor = min(...ve), todo = ve.reduce((a, b) => a + b, 0) / n;
+        if (peor < 0.5 || todo < 0.72) continue;
+        const fijo = (1 - todo) * 5 + (1 - peor) * 2 + abs(giro) * 0.55 + abs(alza - 0.17) * 1.6 + (abre - 1) * 0.9;
+        for (const lado of LADOS) {
+          const o = new T.Vector3(cx - dz * lado * H * as * 0.5, cy + H * 0.09, cz + dx * lado * H * as * 0.5), F = camara(p, o, FOV);
+          l.push({ F, mal: fijo + abs(lado - 0.1) * 0.6 + nota(F, as, g) });
+        }
+      }
+    }
+    l.sort((a, b) => a.mal - b.mal);
+    // De los mejores, el que no tenga algo grande delante ni lo encuentre al correrse de lado.
+    let mejor = null, m = 2.6;
+    for (const { F, mal } of l.slice(0, 9)) {
+      const orillas = [-CORRE, CORRE].map((k) => { const p = F.p.clone().addScaledVector(F.d, k); return tapa.libre(p, 1.6) ? min(...g.map((q) => tapa.ve(p, q))) : 0; }), total = mal + tapa.cerca(F, as) * 3.4 + (1 - min(...orillas)) * 2.4;
+      if (total < m) [mejor, m] = [F, total];
+    }
+    return mejor && { ...mejor, mal: m };
+  }
+  /** El plano de ese grupo, si ya se buscó y sigue donde estaba. */
+  function planoDe(/** @type {any} */ x, busca = false) {
+    const cx = x.g.reduce((/** @type {number} */ s, /** @type {any} */ q) => s + q.x, 0) / x.g.length, cz = x.g.reduce((/** @type {number} */ s, /** @type {any} */ q) => s + q.z, 0) / x.g.length, ya = planos.get(x.id);
+    if (ya && v.reloj - ya.t < 25 && v.reloj >= ya.t && hypot(ya.x - cx, ya.z - cz) < 1.2) return ya;
+    if (!busca) return null;
+    const nuevo = { t: v.reloj, plano: encuadra(x.g), x: cx, z: cz };
+    planos.set(x.id, nuevo);
+    if (planos.size > 40) planos.delete(planos.keys().next().value);
+    return nuevo;
+  }
+
+  const alSuelo = (/** @type {T.Vector3} */ p) => max(p.y, altura(p.x, p.z) + 1.5);
+  return {
+    /** Mira a todos: va en cada cuadro, y solo trabaja cuatro veces por segundo. */
+    mira,
+    /** Lo que pasa ahora y se puede ir a ver. Cada vez que se pregunta busca el plano de uno más, para no detener la pantalla. @returns {Acto[]} */
+    lista() {
+      mira();
+      const { c, l } = clases(), gs = grupos(c).filter((x) => x.viveza > 0.24).slice(0, 7), falta = gs.filter((x) => !planoDe(x));
+      if (falta.length && tapa.lista(v.momento)) planoDe(falta[turno++ % falta.length], true);
+      for (const x of gs) { const q = planoDe(x); if (q?.plano) l.push({ id: x.id, clase: x.clase, viveza: x.viveza * tope(1.25 - q.plano.mal * 0.3, 0.3, 1), lleva: 30, falta: Infinity, plano: q.plano, quienes: x.g.map((/** @type {any} */ q1) => q1.s) }); }
+      for (const a of l) if (a.plano) a.lejos = a.plano.p.distanceTo(v.cam.position);
+      return l;
+    },
+    /** La cámara va a ir con este: lo dice la app justo antes de volar (`ve('acto')`). */
+    escoge(/** @type {Acto} */ a, dura = 50) { este = { ...a, desde: v.reloj, dura, x: 0, gira: 0, t: v.reloj }; },
+    /** Cómo va el que se mira: si se fue o ya no hace nada, la app busca otro. */
+    get este() {
+      if (!este?.quienes) return este && { id: este.id, viveza: 1, cabe: true };
+      const q = este.quienes.map((/** @type {any} */ s) => gente.find((x) => x.s === s)).filter(Boolean);
+      if (!q.length) return { id: este.id, viveza: 0, cabe: false };
+      const F = camara(este.plano.p, este.plano.o, este.plano.fov), dentro = q.filter((/** @type {any} */ x) => { const [a, , c] = enPantalla(F, max(1.2, v.as), x); return a > -1 && c < 1; });
+      return { id: este.id, viveza: max(...q.map((/** @type {any} */ x) => x.vivo)), cabe: dentro.length >= q.length * 0.5 };
+    },
+    /** Lo que sube el vuelo a medio camino para pasar por encima de todo. */
+    get arco() { return arco; },
+    empieza(/** @type {number} */ _t, /** @type {T.Vector3} */ de) { arco = tapa.arco(de, este.plano.p); },
+    acaba(/** @type {T.Vector3} */ a) { arco = este ? tapa.arco(este.plano.p, a) : 0; },
+    /** La cámara, en cada cuadro: se corre apenas de lado y, si el grupo se mueve, voltea con él. */
+    get pose() {
+      const { p, o, fov, lado } = este.plano, t = v.reloj, dt = tope(t - este.t, 0, 0.25), d = lado ?? camara(p, o, fov).d;
+      este.t = t;
+      if (este.quienes && dt) {
+        const q = este.quienes.map((/** @type {any} */ s) => visto.get(s)?.p).filter(Boolean), cx = q.reduce((/** @type {number} */ s, /** @type {any} */ w) => s + w.x, 0) / q.length, cz = q.reduce((/** @type {number} */ s, /** @type {any} */ w) => s + w.z, 0) / q.length, va = q.length ? atan2(cx - p.x, cz - p.z) : 0;
+        este.va0 ??= va;
+        const quiere = tope(corto(va - este.va0), -0.3, 0.3), falta = abs(quiere) > 0.035 ? quiere - sign(quiere) * 0.035 - este.gira : -este.gira * 0.2;
+        este.x += (falta * 0.5 - este.x) * (1 - exp(-dt * 0.9)); // arranca y frena suave
+        este.gira += este.x * dt;
+      }
+      const u = tope((t - este.desde) / este.dura), k = mezcla(-CORRE, CORRE, u), pp = p.clone().addScaledVector(d, k), oo = o.clone().sub(p).applyAxisAngle(Y, este.gira).add(pp).addScaledVector(d, -k * 0.55);
+      pp.y = alSuelo(pp);
+      return { p: pp, o: oo, fov, aire: 0.22 };
+    },
+    /** Para las pruebas. */
+    get gente() { mira(); return gente; }, encuadra, grupos: () => { mira(); return grupos(clases().c); }, tapa,
+  };
+}
+const Y = new T.Vector3(0, 1, 0), corto = (/** @type {number} */ a) => atan2(sin(a), cos(a));

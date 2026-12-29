@@ -1,6 +1,7 @@
 // (802) La tele en vivo: escenas que llevan la cámara, la luz y el día, y al acabar dejan todo como estaba. Se baja la primera vez que toca una (aparte.js); el valle solo le presta
 // sus manos (`v`, de montar.js). Nada de esto se ve sin nube o sin camino: ni cortes, ni destellos, ni fotos encima.
 import * as T from 'three';
+export { actos, anota } from './actos.js';
 import { visita } from './historia-viva.js';
 import { LETRAS, NUBE } from './aire-viva.js';
 import { RUIDO, U } from './materiales.js';

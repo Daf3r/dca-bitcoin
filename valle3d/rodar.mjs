@@ -2,6 +2,7 @@
 // Sin tarjeta gráfica cada cuadro tarda medio segundo; aquí el tiempo de la página no corre solo: avanza de a 20 ms, así que lo filmado va a la velocidad de siempre.
 //   node rodar.mjs salida.mp4 --hora 10 --dura 40 --haz "tele.recuerda()"          un video
 //   node rodar.mjs hoja.jpg   --hora 10 --dura 40 --cada 2 --columnas 5              una tira de cuadros
+//   … --una "tele.actos($i)" --cuantas 6      un cuadro por cada cosa que se pide; se para con null
 //   … --espera 3        segundos de la página antes de empezar a filmar      --de 12   solo desde el segundo 12 (lo de antes corre sin pintarse)
 //   … --ancho 960 --alto 540 --por 12.5 --dia AAAA-MM-DD --ruta "/#tv" --mira "expresión"   lo que devuelve en cada cuadro, a la terminal
 //   MUNDO=reino|remiendo, el mapa. NAVEGADOR=/ruta/a/chrome, si no es el de siempre.
@@ -46,6 +47,7 @@ function relojDeCine(hora) {
   window.cancelAnimationFrame = (id) => { cuadros.delete(id); };
   window.__congela = () => { fijo = R.ahora(); for (const q of lista.values()) R.ct(q.real); };
   const respira = () => new Promise((f) => { R.st(f, 0); });
+  window.__aguarda = (ms) => new Promise((f) => { R.st(f, ms); }); // tiempo de verdad: lo que hace la tarjeta no espera al reloj de la página
   window.__pasa = async (ms) => {
     const hasta = fijo + ms;
     for (;;) {
@@ -91,16 +93,22 @@ try {
   const hasta = async (f) => { for (const fin = Date.now() + 120000; !(await p.evaluate(f)); await new Promise((ya) => { setTimeout(ya, 300); })) if (Date.now() > fin) throw new Error(`No llegó: ${f}`); };
   await hasta('Boolean(window.valle)');
   dice('el valle ya está');
+  // (807) Lo que la tele mira para no atravesar nada (tapado.js) sí se dibuja, aunque ese cuadro no se vea.
+  await p.evaluate(() => { const V = window.valle.tele, f = V.actos; V.actos = () => { const c = window.__aciegas; window.__aciegas = false; try { return f(); } finally { window.__aciegas = c; } }; });
   await p.evaluate(() => { window.__aciegas = true; window.__congela(); });
   const corre = (n) => p.evaluate(async ([n, ms]) => { window.__aciegas = true; for (let i = 0; i < n; i++) await window.__pasa(ms); }, [n, PASO]);
   // Hasta que el letrero del prado está plantado: lo que se baja después de abrir llega entre un paso y otro.
   if ((op.ruta ?? '/#tv') === '/#tv') for (let i = 0; i < 40 && !(await p.evaluate(() => Boolean(window.valle.tele.letrero?.en))); i++) await corre(25);
+  // Y a que haya mirado el valle desde arriba (807), que sin tarjeta toma unos segundos de verdad.
+  if ((op.ruta ?? '/#tv') === '/#tv') await p.evaluate(async () => { const V = window.valle.tele; for (let i = 0; i < 300 && !V.mirones?.tapa.mapa; i++) { V.actos(); await window.__pasa(20); await window.__aguarda(200); } });
   dice('listo');
   await corre(Math.round((espera * 1000) / PASO));
   if (op.haz) dice('haz →', JSON.stringify(await p.evaluate(op.haz)));
   if (de) await corre(Math.round((de * 1000) / PASO));
+  const cuantas = op.una ? num('cuantas', 6) : 0; // con --una, no se filma: un cuadro por vez, después de pedir lo que diga (con $i, cuál va)
   const total = Math.floor(((dura - de) * 1000) / PASO / cada), fotos = [];
-  for (let i = 0; i <= total; i++) {
+  for (let i = 0; i <= (cuantas ? cuantas - 1 : total); i++) {
+    if (op.una) { const q = await p.evaluate(op.una.replaceAll('$i', String(i))); dice(i, JSON.stringify(q)); if (q === null) break; await corre(Math.round((num('aguarda', 1.5) * 1000) / PASO)); }
     await p.evaluate(async ([n, ms]) => {
       // Las sombras y el agua se rehacen cada dos o tres cuadros: se pintan los últimos.
       // Las sombras de lo quieto se guardan (sombras.js); hechas a ciegas quedarían vacías, así que se rehacen aquí.

@@ -79,7 +79,7 @@ import { circo, MIRADOR_CIRCO } from './circo.js';
 import { huerto, MIRADOR_HUERTO } from './huerto.js';
 import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
-import { calidad, llegan, pielYLinea } from './osos.js';
+import { calidad, llegan, pielYLinea, oso } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { enUna } from './una-pieza.js';
@@ -128,7 +128,7 @@ export async function montar(lienzo, op) {
   e.add(...lejanias.slice(0, 2), tiempo);
   const raices = { value: null };
   const suelo = new T.Mesh(mallaTerreno(), materialSuelo({ piel: SUELO, raices }));
-  suelo.castShadow = suelo.receiveShadow = true;
+  suelo.castShadow = suelo.receiveShadow = suelo.userData.suelo = true;
   const ref = refugios(), enc = caminoEncendido(), linternas = delSendero(), ri = rio();
   e.add(suelo, lejanias[2], enc, linternas, ri, ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
   await espera();
@@ -176,7 +176,7 @@ export async function montar(lienzo, op) {
   e.add(far.grupo);
   const gru = gruta({ r, cam, alListo: () => pide() }); // (552) la cueva: una escena aparte, que se arma al entrar
   gru.pon(op.cristales ?? { hechos: 0, sigue: true });
-  op.alArmar?.({ e, osos, vec, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
+  op.alArmar?.({ e, osos, vec, r, cam, oso }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   const cabi = enCabina({ tel, arboles: veg.userData.troncos, alPoner: sinEspejo }), ult = ultimoViaje({ tel, osos, pueblo: pue.userData.hojas, estorbos: () => mom?.estorbos ?? [], mascotas: () => Object.values(vis.mascotas(reloj)), alPoner: sinEspejo }); // (561)
   const glo = globo({ alPoner: sinEspejo }), eng = enGlobo({ glo, arboles: veg.userData.troncos, cumbre: rellanos.cumbre }); // (562)
   e.add(glo.grupo, ult.grupo);
@@ -1239,13 +1239,18 @@ export async function montar(lienzo, op) {
     return { p, o, fov, aire: 0.3 };
   };
   /** Las vistas que se mueven solas: la cámara va con alguien. `empieza` y `acaba` los llama `ve`. */
-  const VIVAS = { gato: gat, teleferico: cabi, globo: eng, envivo: { get pose() { return escena?.pose ?? pose; }, empieza() {}, acaba() {} } };
+  const VIVAS = { gato: gat, teleferico: cabi, globo: eng, envivo: { get pose() { return escena?.pose ?? pose; }, empieza() {}, acaba() {} }, get acto() { return mirones; } };
   /** (802) La escena de la tele en vivo que corre ahora (tele-viva.js): lleva la cámara, el sol y a «Tú». @type {any} */
   let escena = null;
   /** @type {any} */
   let viva1 = null;
+  /** (807) A quién mira la tele cuando sale de paseo (actos.js). @type {any} */
+  let mirones = null;
   const LAVIVA = 'tele-viva', prestado = {
-    e, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
+    e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
+    /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
+    osos, vec, her, get gua() { return gua; }, get mirador() { return mirador; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
+    get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
     casa: () => portada(), get reloj() { return reloj; }, faroles: linternas, marcas: ETAPAS,
     /** Alzando la mirada: la montaña entera y, encima, el cielo. */
@@ -1300,6 +1305,13 @@ export async function montar(lienzo, op) {
     escena = viva1[cual1](op1);
     ve('envivo', 1, 0.001);
     return escena;
+  }
+  /** (807) Lo que pasa ahora en el valle y la tele puede ir a ver. Lo que hace falta para buscarlo se baja con las escenas de la tele; mientras llega, nada. */
+  function actos() {
+    const m = hay(LAVIVA);
+    if (!m) { trae(LAVIVA).catch(() => {}); return []; }
+    mirones ??= m.actos(prestado);
+    return mirones.lista();
   }
   /** Vuela a otra vista. `calma`: cuántas veces más despacio; `seg`: los segundos que tarda, si tienen que ser esos. */
   function ve(k, calma = 1, seg = 0, miraOficio = '') {
@@ -1458,6 +1470,7 @@ export async function montar(lienzo, op) {
       const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
       pose = rodea && tP < 1 ? { ...vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba'), cerca: aP.cerca, pisa: aP.pisa } : entrePoses(deP, aP, k);
       if (!rodea && (cual === 'playa' || saleDe === 'playa')) pose.p.y += 9 * Math.sin(Math.PI * k); // (554) por encima de los techos y del tren
+      else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) pose.p.y += mirones.arco * Math.sin(Math.PI * k); // (807) lo justo para pasar por encima de lo que haya
       else if (!rodea && (cual === 'tres' || saleDe === 'tres')) pose.p.y += Math.min(14, deP.p.distanceTo(aP.p) * 0.12) * Math.sin(Math.PI * k); // (681) y de la ladera
       if (tP === 1 && porSoltar) { porSoltar = false; suelta(); return; }
     }
@@ -2019,6 +2032,13 @@ export async function montar(lienzo, op) {
       get gente() { return osos.todos; },
       /** (802) Una escena de la tele en vivo: `cual`, de tele-viva.js. Devuelve la que corre, con su `t` y su `corta`. */
       enVivo, get escena() { return escena; },
+      /** (807) Quién hace algo ahora (actos.js), y la cámara hasta uno de ellos: `dura`, los segundos que se va a quedar. */
+      actos, get mirones() { return mirones; }, get acto() { return cual === 'acto' ? mirones.este : null; },
+      mira(a, calma, dura) { mirones.escoge(a, dura); ve('acto', calma); },
+      /** Los metros que hay de la cámara a una vista. */
+      lejos: (k) => vista(k).p.distanceTo(cam.position),
+      /** Lo que el valle les presta a esas escenas. Lo usan las pruebas. */
+      get presta() { return prestado; },
       /** Los letreros del camino que se guardan mientras la cámara está con «Tú»: se verían a medias. Lo usan las pruebas. */
       get guarda() { return tv.guarda; },
     },

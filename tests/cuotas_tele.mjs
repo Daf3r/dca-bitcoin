@@ -1,0 +1,94 @@
+// (807) Un día de tele en el valle de verdad, sin pintar un píxel: a qué se le va el tiempo a la cámara. Los hermanos salen a jugar, los vecinos se juntan y se separan, y la regla de la tele
+// (director-tele.js) escoge segundo a segundo, con lo que el valle dice que pasa (valle3d/fuente/actos.js). Y un vecino que hoy no existe: aparece haciendo algo y la tele va a verlo sin que nadie le diga cómo se llama.
+//   node tests/cuotas_tele.mjs        · DIA=1, el día entero y al lado la regla de antes; MUNDO=reino, uno solo; FECHA=2026-12-10; FORMATO=md, la tabla para el documento
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
+
+const ENTERO = Boolean(process.env.DIA), MUNDOS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo'] : [process.env.MUNDO], FECHA = process.env.FECHA ?? '2026-11-18';
+/** De qué hora a qué hora, en minutos de tele por tramo. */
+const TRAMOS = ENTERO ? Array.from({ length: 19 }, (_, i) => [5 + i, 60]) : [[8.05, 26], [10, 26], [15.4, 26]];
+const s = await servidor('hoy'), b = await chromium.launch();
+let mal = 0;
+const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
+const pone = (/** @type {Record<string, number>} */ q) => Object.entries(q).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${Math.round(n * 100)}`).join(' · ');
+const reparte = (/** @type {any[]} */ l, /** @type {string} */ de) => { const r = /** @type {Record<string, number>} */ ({}), t = l.reduce((a, q) => a + q.dura, 0); for (const q of l) r[q[de]] = (r[q[de]] ?? 0) + q.dura / t; return r; };
+try {
+  await Promise.all(MUNDOS.map(async (mundo) => {
+    const n = mundo || 'valle', { p } = await pagina(b, s.url, { width: 390, height: 844, hora: '10', config: { tresd: '3d' } });
+    p.setDefaultTimeout(1_600_000);
+    p.on('pageerror', (e) => { mal++; console.error(n, e.message); });
+    await p.addInitScript(sinTarjeta); await p.addInitScript(appSinTarjeta);
+    await p.goto(`${s.url}/${mundo ? `?mundo=${mundo}` : ''}`); await p.waitForSelector('html[data-tresd]', { state: 'attached' });
+    const sale = await p.evaluate(async ({ TRAMOS, FECHA, ENTERO }) => {
+      const w = /** @type {any} */ (window), pide = (/** @type {string} */ k) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${k}`)) ?? '';
+      const DIA3D = pide('dia-3d.js'), { otroDia } = await import(DIA3D), modulo = w.libroEfectos.moduloDelValle(pide('paisaje-3d.js')), V = await import(modulo), { planoDeTele } = await import(DIA3D.replace('dia-3d', 'director-tele')), { planoSiguiente } = await import(DIA3D.replace('dia-3d', 'director-camara'));
+      let a = /** @type {any} */ (null), seg = 10 * 3600, t = 0;
+      const l = document.createElement('canvas'), v = await V.montar(l, { gl: w.sinTarjeta(l), caja: () => [1920, 1080], hora: 'dia', vista: 'portada', t: 0, fijo: true, foto: false, altitud: 0.5, doce: () => seg, dia: otroDia(FECHA, 10), alArmar: (/** @type {any} */ q) => { a = q; } });
+      v.tele.pon(true); v.cuadro({ t: 1, dt: 0.1, ver: false });
+      for (let i = 0; i < 200 && !v.tele.mirones; i++) { v.tele.actos(); await new Promise((f) => setTimeout(f, 50)); }
+      const PASO = 0.25, anda = () => { seg += PASO; t += PASO; v.cuadro({ t, dt: PASO, ver: false }); };
+      const PARTE = /** @type {Record<string, string>} */ ({ portada: 'casa', plaza: 'plaza', tres: 'hermanos', cumbre: 'hermanos' });
+      /** Un rato de tele desde esa hora: lo que se vio con la regla de ahora y lo que se veía con la de antes. */
+      const rato = (/** @type {number} */ h0, /** @type {number} */ min, /** @type {(seg: number) => void} */ cada = () => {}) => {
+        seg = h0 * 3600;
+        const vistos = /** @type {any[]} */ ([{ id: 'casa', parte: 'casa', lugar: 'portada', desde: 0, hasta: Infinity }]), viejos = /** @type {any[]} */ ([{ lugar: 'portada', desde: 0, hasta: Infinity }]);
+        let toca = 45, tocaba = 120, antes = ['portada'], momento = '', quieto = 0;
+        v.ve('portada', 0);
+        for (let i = 0; i < min * 60; i++) {
+          const h = (seg / 3600) % 24, hoy = otroDia(FECHA, h);
+          if (i % 60 === 0) { v.ponDia({ ...hoy, deUna: i === 0 }); momento = v.momento; }
+          for (let k = 0; k < 1 / PASO; k++) anda();
+          cada(i);
+          const { tren, falta, cohetes } = v.suena, q = v.hermanos, d = { h, momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: hoy.temporada?.milpa, faena: hoy.temporada?.faena, azacuanes: hoy.temporada?.azacuanes, lluvia: hoy.tiempo?.lluvia, arco: hoy.tiempo?.arco, orilla: v.hayOrilla, estrellas: v.suena.estrellas, tres: Boolean(q?.fuera && !q.van), cena: q?.cena, pesca: Boolean(v.suena.pesca) };
+          const este = v.tele.acto, p = planoDeTele({ ...d, actos: v.tele.actos(), este, lejos: v.tele.lejos }, { vistos: vistos.slice(-60), ahora: i, toca });
+          // Que lo que se mira se mueva: un oso que hace algo, no un rótulo.
+          if (este?.viveza > 0.2) quieto = 0; else if (este) quieto++;
+          if (p) {
+            Object.assign(vistos.at(-1), { hasta: i, quieto });
+            vistos.push({ id: p.id, parte: p.parte, lugar: p.lugar, clase: p.acto?.clase, desde: i, hasta: Infinity });
+            toca = p.segundos;
+            quieto = 0;
+            if (p.acto && !p.acto.lugar) v.tele.mira(p.acto, p.calma, p.segundos); else v.ve(p.lugar, p.calma);
+          }
+          const aqui = viejos.at(-1).lugar, lleva = i - viejos.at(-1).desde, x = aqui === 'portada' && lleva < 60 ? null : planoSiguiente(d, { antes, lleva, toca: tocaba });
+          if (x) { viejos.at(-1).hasta = i; antes = [...antes.slice(-20), x.lugar]; viejos.push({ lugar: x.lugar, desde: i, hasta: Infinity }); tocaba = x.lugar === 'portada' ? 120 : x.segundos; }
+        }
+        const cierra = (/** @type {any[]} */ l) => l.map((x) => ({ ...x, dura: Math.min(x.hasta, min * 60) - x.desde }));
+        return { h: h0, momento, ahora: cierra(vistos), antes: cierra(viejos).map((x) => ({ ...x, parte: PARTE[x.lugar] ?? 'otros' })) };
+      };
+      const t0 = performance.now(), tramos = TRAMOS.map(([h, min]) => rato(h, min));
+      // El que aún no existe: un oso cualquiera, en el prado, moviendo las manos. Llega a los dos minutos y se va a los nueve.
+      let nuevo = null;
+      if (!ENTERO) {
+        const s = a.oso('panadera', { alto: 3.4 });
+        s.quien = 'recien-llegado';
+        s.obj.position.set(-2, 0.4, 104);
+        s.obj.visible = false;
+        a.e.add(s.obj);
+        nuevo = rato(14.2, 14, (i) => {
+          s.obj.visible = i > 120 && i < 540;
+          for (const h of [11, 12]) s.huesos[h].parent.rotation.x = Math.sin(t * 3.1 + h) * 0.9;
+        });
+        a.e.remove(s.obj);
+      }
+      return { tramos, nuevo, tardo: Math.round((performance.now() - t0) / 1000) };
+    }, { TRAMOS, FECHA, ENTERO });
+    await p.close();
+    const { tramos, nuevo } = sale, dia = tramos.filter((x) => x.h >= 7 && x.h < 19), todo = (/** @type {any[]} */ l, /** @type {'ahora' | 'antes'} */ k) => l.flatMap((x) => x[k]);
+    if (process.env.DICE || ENTERO) for (const x of tramos) { console.log(`${n} ${String(x.h).padStart(5)} ${x.momento.padEnd(10)} ahora: ${pone(reparte(x.ahora, 'parte'))}`); if (ENTERO) console.log(`${' '.repeat(n.length + 18)}antes: ${pone(reparte(x.antes, 'parte'))}`); if (process.env.DICE) console.log('   ', x.ahora.map((/** @type {any} */ q) => `${q.id} ${q.dura}`).join(' → ')); }
+    const q = reparte(todo(dia, 'ahora'), 'parte'), q0 = reparte(todo(dia, 'antes'), 'parte');
+    console.log(`${n}, de día · antes: ${pone(q0)} · ahora: ${pone(q)} (${sale.tardo} s)`);
+    if (ENTERO) { console.log(`${n}, por lugar · antes: ${pone(reparte(todo(tramos, 'antes'), 'lugar'))}\n${n}, por lugar · ahora: ${pone(reparte(todo(tramos, 'ahora'), 'lugar'))}`); return; }
+    cumple(q.casa > 0.22 && q.casa < 0.38, `${n}: la portada, un tercio del tiempo: ${Math.round(q.casa * 100)} %`);
+    cumple((q.hermanos ?? 0) > 0.2 && q.hermanos < 0.4, `${n}: los hermanos y Puppy, donde anden: ${Math.round((q.hermanos ?? 0) * 100)} %`);
+    cumple((q.plaza ?? 0) > 0.15 && q.plaza < 0.36, `${n}: la plaza y sus vecinos: ${Math.round((q.plaza ?? 0) * 100)} %`);
+    const l = todo(tramos, 'ahora'), cortos = l.filter((x, i) => x.dura < 10 && i % 60 && x.hasta < Infinity);
+    cumple(!cortos.length, `${n}: ningún plano parpadea${cortos.length ? `: ${cortos.map((x) => `${x.id} ${x.dura}`).join(', ')}` : ''}`);
+    const van = nuevo?.ahora.filter((/** @type {any} */ x) => x.id.includes('recien-llegado')) ?? [];
+    cumple(van.length > 0 && van[0].desde > 120 && van[0].desde < 480 && van.every((/** @type {any} */ x) => x.hasta < 560), `${n}: llega un vecino nuevo y la tele va a verlo sin saber su nombre: ${van.map((/** @type {any} */ x) => `${x.id}, del segundo ${x.desde} al ${x.hasta}`).join(' · ') || 'no fue'}`);
+  }));
+} finally { await b.close(); s.parar(); }
+if (mal) { console.error(`${mal} fallo(s)`); process.exit(1); }
+console.log('807 · Un día de tele: la cámara va a donde pasan las cosas');
+process.exit(0);

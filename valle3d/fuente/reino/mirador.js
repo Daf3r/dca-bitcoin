@@ -134,7 +134,8 @@ export function mirador() {
     fija = null,
     turno = 0,
     salto = null,
-    cierre = 0;
+    cierre = 0,
+    pasa = null;
   function presenta(i) {
     let nuevo = false;
     if (actual !== i) {
@@ -187,6 +188,7 @@ export function mirador() {
     const i = programa[turno],
       duracion = ACTOS[i].duracion;
     const x = u - inicios[turno] - entre / 2;
+    pasa = { lleva: x, falta: duracion - x };
     cierre = reducido ? 0 : paso(0, -0.89, x) + paso(duracion, duracion + 0.89, x);
     // En el plano general baja el telón cuando los artistas visitan el
     // prado. La función que se sigue de cerca se ve siempre completa.
@@ -269,6 +271,10 @@ export function mirador() {
     },
     get indice() {
       return actual;
+    },
+    /** (807) Los segundos que lleva la función y los que le faltan: la tele llega con el telón y no se va a medias. */
+    get pasa() {
+      return actual < 0 ? null : pasa;
     },
   };
 }
