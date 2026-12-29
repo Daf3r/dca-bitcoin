@@ -351,7 +351,10 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     yield;
     // (787) El cartero deja pasar primero al globero al terminar la regata.
     const regata = vieja.k === 'barquitos' && k === 'pizza';
-    const turnos = fino?.turnos(vieja.k, k, enNavidad) ?? (regata ? { salen: { cartero: 1 } } : {}), suyo = nueva.guion.estan;
+    // Al terminar el trueno el osezno sale por la rampa del quiosco.
+    // La maestra le conserva su turno y cruza en línea recta al encender los faroles.
+    const faroles = vieja.k === 'trueno' && k === 'faroles', fraccion = 0.618, intervalo = 2.4;
+    const turnos = fino?.turnos(vieja.k, k, enNavidad) ?? (regata ? { salen: { cartero: 1 } } : faroles ? { salen: { maestra: fraccion * intervalo } } : {}), suyo = nueva.guion.estan;
     for (const [q, w] of Object.entries(turnos.ancho ?? {})) if (suyo[q]) { suyo[q] = [...suyo[q]]; suyo[q][4] = { ...suyo[q][4], ancho: w }; }
     // (778) Primero se reúnen. Mientras se trazan las llegadas, el destino es
     // la postura de partida y no un punto a mitad del salto o la carrera.
@@ -431,7 +434,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     /** (645) Los caminos ya buscados: al probar otra hora de salida se vuelve a pasar por el mismo. */
     const caminos = new Map();
     const planea = function* (v, i, otra) {
-      const chico = v.s.alto < 3, sale0 = t + (v.espera ?? 0) + (prisa ? 0.1 : 0.55) + ((i * 0.618) % 1) * (prisa ? 0.3 : 2.4), otros = [...van.filter((w) => w !== v && w.hacia).map((w) => junto(w.s, w.hacia, v.s)), ...van.filter((w) => w !== v && w.de && !w.pasos).map((w) => junto(w.s, w.de, v.s)), ...quedan.map((w) => junto(w.s, w.p, v.s))];
+      const chico = v.s.alto < 3, sale0 = t + (v.espera ?? 0) + (prisa ? 0.1 : 0.55) + ((i * fraccion) % 1) * (prisa ? 0.3 : intervalo), otros = [...van.filter((w) => w !== v && w.hacia).map((w) => junto(w.s, w.hacia, v.s)), ...van.filter((w) => w !== v && w.de && !w.pasos).map((w) => junto(w.s, w.de, v.s)), ...quedan.map((w) => junto(w.s, w.p, v.s))];
       let mejor = otra ? { ...v } : null;
       // (645) Por el callejón y por detrás de la iglesia se pasa de uno en uno: ahí no hay cómo rodear a nadie, así que quien entra o sale espera su turno.
       let sitio = '', N = null;
