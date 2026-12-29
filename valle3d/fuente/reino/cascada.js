@@ -1,7 +1,8 @@
 // (651) El agua que cae del reino, y cómo se ve en este mundo.
 import * as T from 'three';
-import { AGUA, charco, cortina, deAgua, juntas, unSoloRio } from './caidas.js';
+import { AGUA as VELOS, charco, cortina, deAgua, juntas, unSoloRio } from './caidas.js';
 import { rio as rioDelValle } from './camino.js';
+import { canal, EN_CANAL, gradas } from './canal.js';
 import { en, PENAS } from './forma.js';
 import { ANCLAS, PIEDRAS, ROCAS, S, todos } from './taller.js';
 import { rioAlto } from './terreno.js';
@@ -13,9 +14,11 @@ const PUERTA = (() => { const [x, z] = en(0, SALE_AGUA, 0.2), [a, b] = en(0, SAL
 const CAIDAS = [[[42.4, 32.4, -4], [42.1, 26.5, 1.2], 1.5, 1.75], [[40.3, 26.45, 4], [39.9, 21.3, 6.3], 1.15, 1.2], [[35.2, 19.6, 13.7], [35.6, 16.6, 15.7], 0.95, 1.1], [PUERTA.en(-0.5, 14.9), PUERTA.en(1.9, 12.85), 1.3, 1.5]];
 /** Las pozas: dónde, medio ancho y medio hondo. */
 const POZAS = [[41.2, 26.5, 2.6, 1.9, 1.8], [35.8, 16.62, 16.7, 1.75, 1.15], [...PUERTA.en(2.6, 12.82), 2.2, 1.5]];
+const AGUA = { ...VELOS, cabeza: EN_CANAL.cabeza, color: VELOS.color.replace('if (cae > .01) {', `${EN_CANAL.color}\n      if (cae > .01) {`) };
 /** Lo que labraron para el agua: el brocal de cada poza y el pretil donde pasa por debajo de la subida. */
 export function cauce() {
   const az = semilla(61);
+  canal();
   POZAS.forEach(([x, y, z, a, b], k) => { for (let i = 0; i < 17; i++) {
     const t = (i / 17) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
     if ((k === 0 && (c > 0.3 || (s > 0.45 && c > -0.9))) || (k === 2 && Math.abs(c) < 0.62)) continue; // por ahí rebosa
@@ -37,7 +40,7 @@ function labio() {
 /** El río del reino: el de siempre y las que bajan del castillo al arco de la muralla. Todo en una llamada. */
 export function rio() {
   // En lo empinado, el agua se pone blanca.
-  const G = rioDelValle({ agua: AGUA, hueco: [0.2, 1], cae: (c, i) => { const u = c[Math.max(0, i - 2)].p, w = c[Math.min(c.length - 1, i + 2)].p; return 0.9 * paso(0.4, 1.1, (u.y - w.y) / (Math.hypot(u.x - w.x, u.z - w.z) || 1)); } }), m = G.children[0].material;
+  const G = rioDelValle({ agua: AGUA, gradas, hueco: [0.2, 1], cae: (c, i) => { const u = c[Math.max(0, i - 2)].p, w = c[Math.min(c.length - 1, i + 2)].p; return 0.9 * paso(0.4, 1.1, (u.y - w.y) / (Math.hypot(u.x - w.x, u.z - w.z) || 1)); } }), m = G.children[0].material;
   G.add(new T.Mesh(juntas([...CAIDAS.map(([a, b, w0, w1], i) => cortina(a, b, w0, w1, i ? 0.4 : 0.6, { hebras: false })), ...POZAS.map((q) => charco(...q)), labio()]), m));
   unSoloRio(G, m);
   // (654) Con lluvia fuerte la cascada crece, y escupen las gárgolas (murallas.js) y un hilo por el risco. Empieza delgado y llega abajo cayendo; al escampar se adelgaza.
