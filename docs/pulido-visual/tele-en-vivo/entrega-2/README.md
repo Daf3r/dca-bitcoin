@@ -70,4 +70,4 @@ Se toca una fecha y el valle va a ese día, a la manera de cada mundo: la primer
 La cámara ya no sigue el centro del grupo: se queda quieta y voltea solo si alguien se va a salir. En setenta y siete minutos de tele, a quien se fue a ver no lo parte nunca; a otro vecino que anda por ahí, 150 segundos en el valle (antes 354), 24 en el reino (73) y 84 en el remendado (292). Casi todos van pasando.
 
 ## Lo que falta ver
-En la tele de verdad y en el iPhone no se ha visto: aquí no se puede. La hora por hora se contó antes de traer la mezcla de los PR 295 y 296; con ella puesta se repitió el reino con la prueba corta, que mira menos horas, y sale parecido (portada 34, hermanos 29, plaza 19, función 9, lo demás 9).
+En la tele de verdad y en el iPhone no se ha visto: aquí no se puede. La hora por hora se contó antes de traer la mezcla de los PR 295 y 296; con ella puesta se repitió el reino con la prueba corta, que mira menos horas, y sale parecido (portada 34, hermanos 28, plaza 18, función 10, lo demás 10).
