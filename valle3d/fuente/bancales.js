@@ -5,6 +5,38 @@ import { siembra } from './borde-del-prado.js';
 import { mate } from './materiales.js';
 import { Modelo, semilla } from './util.js';
 
+// (792) El letrero de la tele se planta en medio del jardín. Mientras está
+// fuera, las plantas de su tramo se guardan bajo el pasto; al irse, vuelven.
+/** Cuánto baja una planta guardada: más de lo que mide la más alta. */
+export const HONDO = 3.4;
+/** Cuánto se guardan, de 0 a 1: el tramo de la izquierda y el de la derecha. */
+export const guarda = { value: new T.Vector2() };
+/** Dónde empieza el primer tramo, dónde sigue el otro y dónde acaba. */
+export const tramos = { value: new T.Vector3() };
+export const GUARDA = `uniform vec2 uGuarda; uniform vec3 uTramos;
+  float guardado(float x) { return x < uTramos.x || x > uTramos.z ? 0. : x < uTramos.y ? uGuarda.x : uGuarda.y; }`;
+
+// Un tramo se corta en un claro entre dos matas, el más cercano a donde
+// conviene: así ninguna queda partida, mitad fuera y mitad guardada. Cada
+// uno dice hacia qué lados se puede correr; los de las puntas, hacia fuera.
+function cortes(g, ideales) {
+  const p = g.attributes.position,
+    ix = g.index.array,
+    hay = new Int32Array(1202);
+  const casilla = (x) => Math.min(1200, Math.max(0, Math.floor((x + 60) * 10)));
+  for (let i = 0; i < ix.length; i += 3) {
+    const [a, b, c] = [p.getX(ix[i]), p.getX(ix[i + 1]), p.getX(ix[i + 2])];
+    hay[casilla(Math.min(a, b, c))]++;
+    hay[casilla(Math.max(a, b, c)) + 1]--;
+  }
+  for (let i = 1; i < hay.length; i++) hay[i] += hay[i - 1];
+  return ideales.map(([x, izq, der]) => {
+    const c = casilla(x);
+    for (let d = 0; d < 200; d++) for (const s of [c + d * der, c - d * izq]) if (!hay[s]) return s / 10 - 59.95;
+    return x;
+  });
+}
+
 export const curvaDelPrado = x => 125.9 + 1.85 * Math.cos(x * 0.22) + 2.35 * Math.sin(x * 0.094);
 
 // Sombra de contacto en el suelo real, sin otro plano que pueda parpadear
@@ -102,10 +134,12 @@ export function bordeDelPrado(piso, raices) {
   function piedra(x, z, s, c) {
     planta(x, z, () => m.pon(roca, c, { sx: s, sy: s * 0.65, sz: s * 0.79, y: -s * 0.06, rx: az() * 0.52 }), 0, s * 1.53);
   }
+  guarda.value.set(0, 0);
   const nombre = siembra({ m, az, piso, libre, curva: curvaDelPrado, mata, piedra, planta, gema, roca, grano, hoja, marca });
   const g = m.geometria(0);
   g.setAttribute('raiz', g.getAttribute('hueso'));
   g.deleteAttribute('hueso');
+  tramos.value.set(...cortes(g, [[-12.6, 1, 0], [9.2, 1, 1], [20.6, 0, 1]]));
   if (raices) {
     raices.value = mancha.mapa;
     g.addEventListener('dispose', () => mancha.mapa.dispose());
@@ -113,14 +147,15 @@ export function bordeDelPrado(piso, raices) {
   const pieza = new T.Mesh(
     g,
     mate(
-      {},
+      { uniforms: { uGuarda: guarda, uTramos: tramos } },
       {
-        cabezaV: 'attribute float raiz; varying float vEncanto;',
+        cabezaV: `attribute float raiz; varying float vEncanto; ${GUARDA}`,
         vertice: `vEncanto = raiz > 5. ? 0. : raiz;
       if (raiz > 5.) {
         float h = max(0.,transformed.y - (raiz-10.));
         transformed.x += .066*h*h*sin(uTiempo*1.28+transformed.z*.37+transformed.x*.67);
-      }`,
+      }
+      transformed.y -= ${HONDO.toFixed(1)}*guardado(position.x);`,
         cabeza: 'varying float vEncanto;',
         brillo: `if (vEncanto > .1) {
       float paso = .5+.5*sin(vMundo.x*.41 - uTiempo*1.36);
