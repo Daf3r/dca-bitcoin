@@ -9,7 +9,7 @@ import { planoSiguiente } from './director-camara.js';
 import { altitud, entero, escalaMontana, nombreHito } from './lib.js';
 import { datosOrilla } from './orilla-datos.js';
 import { hoyDelValle } from './paisaje-3d.js';
-import { parrillaDelDia, turnoA } from './tele-parrilla.js';
+import { parrillaDelDia, turnoDeHora } from './tele-parrilla.js';
 import { aniosDe, farolesDe, recuerdosDelLibro } from './tele-recuerdos.js';
 import { tele } from './tresd.js';
 
@@ -174,7 +174,7 @@ function turno(marco) {
   if (!puede()) return valle && raiz.dataset.efectos === 'todos'; // hay otra cosa en curso (una compra, una meta): se vuelve a mirar en cinco segundos, y nunca se le pone un cuadro encima
   hecho = marco.vuelta;
   if (TURNO - marco.faltaMs / 1000 > TARDE_YA) return true;
-  const va = turnoA(parrilla(), Math.floor((cielo.hora() * 60 - 5) / 10 + 1e-6) * 10 + 5)?.programa;
+  const va = turnoDeHora(parrilla(), cielo.hora())?.programa;
   return va ? envivo(va.recuerdo ?? va.id) : true;
 }
 /** Lo que se estaba viendo deja el sitio, sin cortes. Devuelve si había algo. */

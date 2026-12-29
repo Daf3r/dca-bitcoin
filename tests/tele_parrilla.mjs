@@ -1,6 +1,6 @@
 // 801 y 805 · Lo que la tele enseña en vivo: qué recuerdos salen del libro y en qué orden pasa el día. Son cuentas puras: ni navegador, ni servidor.
 import assert from 'node:assert/strict';
-import { ABRE, CADA_RECUERDO, CIERRA, DESCANSA, FIJOS, PROGRAMAS, parrillaDelDia, turnoA } from '../app/static/tele-parrilla.js';
+import { ABRE, CADA_RECUERDO, CIERRA, DESCANSA, FIJOS, PROGRAMAS, parrillaDelDia, turnoDeHora } from '../app/static/tele-parrilla.js';
 import { aniosDe, recuerdosDelLibro } from '../app/static/tele-recuerdos.js';
 
 const otroDiaISO = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -63,6 +63,11 @@ for (const [libro, items] of Object.entries(LIBROS)) for (let dia = '2026-12-12'
 }
 // De un día a otro no se repite el orden.
 { const r = recuerdosDelLibro(LIBROS.anio.filter((c) => c.fecha <= '2026-12-12'), '2026-12-12'), orden = (dia) => parrillaDelDia({ dia, recuerdos: r, faroles: 52 }).map((t) => t.programa?.id).join(); assert.notEqual(orden('2026-12-12'), orden('2026-12-13')); }
-assert.equal(turnoA(parrillaDelDia({ dia: '2026-12-12', recuerdos: [], faroles: 3 }), 4 * 60 + 55), null, 'de noche no hay turnos');
+// A la hora del reloj, el turno que toca; de noche, ninguno. Cada minuto se mira como lo da `cielo.hora()`.
+{
+  const l = parrillaDelDia({ dia: '2026-12-12', recuerdos: [], faroles: 3 }), a = (/** @type {number} */ h, /** @type {number} */ m) => turnoDeHora(l, h + m / 60)?.min ?? null;
+  for (const [h, m] of [[4, 55], [4, 59], [5, 0], [5, 4], [23, 5], [23, 55], [0, 5], [3, 15]]) assert.equal(a(h, m), null, `${h}:${m}: de noche, o antes del primero, no hay turnos`);
+  for (let min = ABRE + 5; min < CIERRA; min++) assert.equal(a(Math.floor(min / 60), min % 60), Math.floor((min - 5) / 10) * 10 + 5, `minuto ${min}`);
+}
 assert.equal(new Set(PROGRAMAS.map((p) => p.id)).size, PROGRAMAS.length);
 console.log('la parrilla: un año, cuatro libros, nada se repite antes de dos horas');

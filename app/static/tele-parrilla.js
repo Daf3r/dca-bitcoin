@@ -85,3 +85,5 @@ export function parrillaDelDia(d, { montados = false } = {}) {
 }
 /** El turno que empieza en ese minuto del día, o nada. */
 export const turnoA = (lista, min) => lista.find((t) => t.min === min) ?? null;
+/** El último turno que empezó a esa hora del reloj (`cielo.hora()`, que cambia cada minuto): a las 10:05 y a las 10:14, el de las 10:05. */
+export const turnoDeHora = (lista, hora) => turnoA(lista, Math.floor((hora * 60 - 5) / 10 + 1e-6) * 10 + 5);
