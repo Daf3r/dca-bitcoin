@@ -2160,7 +2160,7 @@ export async function montar(lienzo, op) {
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
     /** Si la cámara ya llegó: a medio vuelo, nada está donde va a quedar. */
     get llego() { return tP === 1 && !tira.va; },
-    get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel: ritmo.nivel }; },
+    get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel: ritmo.nivel, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, programas: r.info.programs?.length ?? 0 }; },
     /** El ratón, de -1 a 1 en cada eje. */
     raton(x, y) { if (helado) return; raton.set(x, y); if (Math.hypot(x - donde.x, y - donde.y) > 0.012) { donde.set(x, y); quieto1 = 0; } },
     /** Para las pruebas: dónde cae un punto en la pantalla, a qué distancia queda y cuánto mide ahí un radio de `m` metros. */

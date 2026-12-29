@@ -57,7 +57,7 @@ async function tele(/** @type {string} */ url, hora = 10) {
   const { p, abrir, cerrar } = await pagina(b, url, { width: 1920, height: 1080, hora, config: { tresd: '3d' } });
   p.setDefaultTimeout(100_000);
   for (const f of [sinTarjeta, appSinTarjeta, RELOJ, APUNTA]) await p.addInitScript(f);
-  await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;').replace('reloj = window.setInterval(paso, 1000);', '') }); });
+  await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;').replace('reloj = window.setInterval(paso, 1000);', 'window.__paso = paso;') }); });
   await abrir('/#tv');
   await p.evaluate(async () => {
     const w = /** @type {any} */ (window), de = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((r) => r.name).find((x) => x.includes(n));
@@ -145,7 +145,61 @@ async function conCompras(/** @type {string | number} */ cual, /** @type {number
   }
   await cerrar();
 }
+/** (810) Lo que pasa sin querer, en la tele de la computadora: se mueve el ratón, se abre otra ventana un rato y se vuelve. Nada se corta ni se queda en la pantalla. */
+async function sinQuerer() {
+  const { p, cerrar } = await tele(s.url), tapa = (/** @type {boolean} */ si) => p.evaluate((x) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => x }); document.dispatchEvent(new Event('visibilitychange')); }, si);
+  const camara = () => p.evaluate(() => { const v = /** @type {any} */ (window).__valle; return v.proyecta('bcima').map(Math.round); });
+  // El ratón, de esquina a esquina: la cámara ni se entera, y los botones que salen se van solos.
+  await p.mouse.move(960, 540);
+  await pasan(p, 3);
+  const [x0] = await camara();
+  await p.mouse.move(1900, 1060);
+  await pasan(p, 3);
+  const [x1] = await camara();
+  assert.ok(Math.abs(x1 - x0) < 8, `el ratón mueve la cámara de la tele: ${Math.abs(x1 - x0)} px`);
+  assert.ok(await p.evaluate(() => document.documentElement.hasAttribute('data-tv-activo')), 'al mover el ratón se ve cómo salir');
+  await pasan(p, 5);
+  assert.ok(await p.evaluate(() => !document.documentElement.hasAttribute('data-tv-activo') && getComputedStyle(document.documentElement).cursor === 'none'), 'y a los pocos segundos no queda ni el puntero');
+  // Un recuerdo a medias: medio minuto en otra ventana, con el ratón de por medio, y sigue en el mismo segundo.
+  const lleva = () => p.evaluate(() => /** @type {any} */ (window).__valle.tele.escena?.t ?? null);
+  assert.ok(await pide(p, 1));
+  await pasan(p, 12);
+  await tapa(true);
+  const iba = await lleva();
+  await pasan(p, 30);
+  assert.equal(await lleva(), iba, 'con otra ventana encima, el recuerdo espera');
+  await tapa(false);
+  await p.mouse.move(400, 300);
+  await pasan(p, 1);
+  const va = await lleva();
+  assert.ok(va > iba && va < iba + 2.5, `al volver sigue donde iba: ${iba} y luego ${va}`);
+  await acaba(p);
+  assert.deepEqual(await p.evaluate(ENCASA), [], 'y acaba como siempre');
+  // Si se tarda, al volver ya es hoy: lo dice el reloj de la página o, si el aparato durmió, el de la máquina.
+  for (const [seg, salto] of [[95, 0], [5, 600e3]]) {
+    assert.ok(await pide(p, 1));
+    await pasan(p, 12);
+    await tapa(true);
+    await pasan(p, seg);
+    await p.evaluate((n) => { const d = Date.now(); Date.now = () => d + n; }, salto);
+    await tapa(false);
+    await pasan(p, 1);
+    assert.deepEqual(await p.evaluate(ENCASA), [], `tras ${seg + salto / 1000} s fuera, es hoy`);
+    await pasan(p, 1);
+  }
+  // El paseo: lo que le quedaba a la toma le sigue quedando.
+  await p.evaluate(() => /** @type {any} */ (window).__tele.ir('laguna', 1));
+  await pasan(p, 20);
+  await tapa(true);
+  await pasan(p, 70);
+  await tapa(false);
+  await pasan(p, 2);
+  assert.equal(await p.evaluate(() => { const w = /** @type {any} */ (window); w.__paso(); return w.__valle.vista; }), 'laguna', 'al volver, la toma sigue');
+  await cerrar();
+  console.log('tele_en_vivo: el ratón y las otras ventanas no cortan nada');
+}
 try {
+  if (mundo === 'valle') await sinQuerer();
   await Promise.all(ESCENAS.flatMap(([cual, hora, dura, compras]) => {
     const nombre = typeof cual === 'number' ? 'la cámara del tiempo' : cual;
     // Cómo se corta una escena es lo mismo en los tres mapas: se prueba en el valle.

@@ -14,8 +14,12 @@ const raiz = document.documentElement, cielo = window.libroCielo;
 const AL_ABRIR = 45;
 /** @type {any} */
 let valle = null, escala = '';
+/** (810) Lo que la tele estuvo tapada por otra ventana, y desde cuándo lo está: mientras, el valle no corre, y el paseo tampoco. */
+let tapo = 0, sinVerse = 0;
 /** Segundos de verdad, no los del valle: si un aparato va lento, el paseo no espera a los cuadros. */
-const ahora = () => performance.now() / 1000;
+const ahora = () => (tapo || performance.now()) / 1000 - sinVerse;
+/** Si se tarda en volver, lo que se miraba ya pasó: al volver es hoy. En segundos. */
+const TARDO = 90;
 /** @type {number[] | null} */
 let donde = null;
 /** Lo que ya se vio, para repartir el tiempo. @type {import('./director-tele.js').Visto[]} */
@@ -251,17 +255,33 @@ export function enTele(suyo, campos) {
   vistos = [{ id: 'casa', parte: 'casa', lugar: 'portada', desde, hasta: Infinity }];
   tele.ir = (k, calma = 1.2) => ve(k, calma, 60);
   suyo.tele.pon(true);
+  suyo.raton(0, 0);
   tele.letrero = suyo.tele.letrero;
   Object.assign(tele, { compra, meta, reparte, turno, envivo, historia, pasa, claro: () => suyo.tele.claro });
   tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);
-  // Si la pantalla se apaga o el aparato se duerme a medio camino, al volver es hoy.
-  const alTapar = () => { if (document.hidden) cedeA(() => raiz.removeAttribute('data-tv-vuela'), true); };
+  // (810) Cambiar de ventana y volver no corta nada: todo se queda quieto y sigue por donde iba. Si se tarda, o el aparato se durmió, al volver es hoy.
+  let seFue = 0, espera = 0;
+  const aHoy = () => cedeA(() => raiz.removeAttribute('data-tv-vuela'), true);
+  const alTapar = () => {
+    clearTimeout(espera);
+    if (document.hidden) {
+      tapo ||= performance.now();
+      seFue = Date.now();
+      espera = window.setTimeout(aHoy, TARDO * 1000);
+    } else if (tapo) {
+      sinVerse += (performance.now() - tapo) / 1000;
+      tapo = 0;
+      if (Date.now() - seFue > TARDO * 1000) aHoy();
+    }
+  };
   document.addEventListener('visibilitychange', alTapar);
   return () => {
     clearInterval(reloj);
     document.removeEventListener('visibilitychange', alTapar);
+    clearTimeout(espera);
+    tapo = 0;
     cedeA(() => {}, true);
     raiz.removeAttribute('data-tv-pasea');
     cartel.remove();

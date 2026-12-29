@@ -328,7 +328,8 @@ alCambiar.avisa = () => rot?.otraVez(); // (697) llegó el precio y su tabla mid
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { rot?.otraVez(); valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {
-  if (valle && !fuera?.ventana && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+  // (810) En la tele la cámara no sigue al ratón: un ratón quieto en una esquina dejaba cada toma corrida hasta cinco metros.
+  if (valle && !fuera?.ventana && !raiz.hasAttribute('data-tv') && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
 }, { passive: true });
 // ── (521) Al guardar una compra se va a la orilla ──
 /** El paseo que pidió la hoja y aún no sale: `antes`, cuándo; `d0`, la orilla de antes de la compra; `llego`, `aviso` y `acabo`, a quién decírselo. @type {any} */

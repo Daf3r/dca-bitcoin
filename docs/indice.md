@@ -361,9 +361,11 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [803 · Cuesta abajo](campamentos/803-cuesta-abajo.md): algo se suelta en la cumbre y baja rodando todo el camino.
 - [804 · Una luz por cada semana](campamentos/804-una-luz-por-cada-semana.md): las semanas con compra suben al cielo y forman un dibujo.
 - [805 · La parrilla de la tele](campamentos/805-la-parrilla-de-la-tele.md) ordena qué se ve en la tele a cada hora sin repetirse en dos.
-- [806 · La Historia dentro del mapa](campamentos/806-la-historia-dentro-del-mapa.md): el valle va a la fecha que se toca. Un boceto que se mueve.
+- [806 · La Historia dentro del mapa](campamentos/806-la-historia-dentro-del-mapa.md): la tira de fechas que se probó y se quitó.
 - [807 · La tele va a donde pasan las cosas](campamentos/807-la-tele-va-a-donde-pasan-las-cosas.md): el paseo sin texto y la cámara que busca a quien hace algo, con la cuota de cada parte.
-- [808 · El recuerdo de cada mundo](campamentos/808-el-recuerdo-de-cada-mundo.md): qué hace distinto cada mapa al volver a un día del libro.
+- [808 · El recuerdo de cada mundo](campamentos/808-el-recuerdo-de-cada-mundo.md): lo que se quitó y lo que quedó de cada mapa.
+- [809 · El saldo vuelve atrás](campamentos/809-el-saldo-vuelve-atras.md): el recuerdo que escogió el dueño, segundo a segundo, dónde se para cada quien y la historia completa en la tele.
+- [810 · La tele, todo el día](campamentos/810-la-tele-todo-el-dia.md): qué se ve en un día entero en la computadora, cuánto ocupa y qué no la corta.
 - [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
 - [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.

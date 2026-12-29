@@ -1,5 +1,7 @@
 # Segunda entrega de la tele en vivo
 
+> Los puntos 3 y 4 se reemplazaron: [809](../../../campamentos/809-el-saldo-vuelve-atras.md).
+
 Lo que pidió el dueño al ver la primera: menos texto, la cámara donde pasan las cosas, y la Historia incrustada en cada mundo. Todo sale de la app de verdad con los datos ficticios de las pruebas.
 
 ## 1. Cinco minutos seguidos de tele, a las 10:00
@@ -64,7 +66,7 @@ En cada tira, la misma película de cuarenta segundos.
 `los-nueve.jpg` enseña los nueve en el momento de leer. Qué hace distinto cada mundo en cada recuerdo: las dos tablas del [808](../../../campamentos/808-el-recuerdo-de-cada-mundo.md).
 
 ## 4. La Historia en el teléfono
-Se toca una fecha y el valle va a ese día, a la manera de cada mundo: la primera compra, el primer campamento y de vuelta a hoy. Un cuadro cada dos segundos: `historia-valle.jpg`, `historia-reino.jpg` y `historia-remendado.jpg`. Es un boceto que se mueve: todavía no tiene botón y se abre con `/?historia=mapa`. En una pantalla de pie cabe poco a los lados, y quien camina puede cruzar el borde.
+Se toca una fecha y el valle va a ese día, a la manera de cada mundo: la primera compra, el primer campamento y de vuelta a hoy. Un cuadro cada dos segundos: `historia-valle.jpg`, `historia-reino.jpg` y `historia-remendado.jpg`. Era un boceto. Se quitó. En una pantalla de pie cabe poco a los lados, y quien camina puede cruzar el borde.
 
 ## 5. Nadie partido por el borde
 La cámara ya no sigue el centro del grupo: se queda quieta y voltea solo si alguien se va a salir. En setenta y siete minutos de tele, a quien se fue a ver no lo parte nunca; a otro vecino que anda por ahí, 150 segundos en el valle (antes 354), 24 en el reino (73) y 84 en el remendado (292). Casi todos van pasando.

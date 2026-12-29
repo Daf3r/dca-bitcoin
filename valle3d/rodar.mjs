@@ -18,68 +18,12 @@ import { createRequire } from 'node:module';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(join(aqui, '../tests/'))('playwright');
 const { servidor, pagina } = await import('../tests/segunda_base.mjs');
+import { relojDeCine } from './reloj-de-cine.mjs';
 const [salida, ...resto] = process.argv.slice(2), op = {};
 for (let i = 0; i < resto.length; i += 2) op[resto[i].slice(2)] = resto[i + 1];
 const num = (k, si) => (op[k] === undefined ? si : Number(op[k]));
 const ancho = num('ancho', 960), alto = num('alto', 540), dura = num('dura', 10), espera = num('espera', 1), de = num('de', 0), video = /\.(mp4|webm)$/.test(salida);
 const PASO = 20, cada = op.cada ? Math.round((num('cada') * 1000) / PASO) : Math.max(1, Math.round(1000 / num('por', 12.5) / PASO));
-
-/** El reloj de la página: de verdad hasta que se congela; después, el que diga `__pasa(ms)`. */
-function relojDeCine(hora) {
-  const R = { ahora: performance.now.bind(performance), fecha: Date.now.bind(Date), raf: requestAnimationFrame.bind(window), st: setTimeout.bind(window), ct: clearTimeout.bind(window) };
-  const T = () => fijo ?? R.ahora(), lista = new Map(), cuadros = new Map(), vistas = new Map();
-  let fijo = null, n = 1e6;
-  // Los minutos del reloj de verdad son los de `hora`: lo que la tele hace cada diez cae donde se pide.
-  const real = R.fecha() - R.ahora(), quiere = Math.round((((hora % 1) + 1) % 1) * 3600e3), base = real + ((((quiere - (R.fecha() % 3600e3)) % 3600e3) + 5400e3) % 3600e3) - 1800e3;
-  performance.now = T;
-  Date.now = () => base + T();
-  const dispara = (id) => {
-    const q = lista.get(id);
-    if (!q) return;
-    if (q.cada === null) lista.delete(id); else { q.toca = Math.max(q.toca + q.cada, T()); arma(id, q); }
-    q.f(...q.a);
-  };
-  const arma = (id, q) => { if (fijo === null) q.real = R.st(() => dispara(id), Math.max(0, q.toca - T())); };
-  const pon = (f, ms, a, cadaMs) => { const id = ++n, q = { f: typeof f === 'function' ? f : () => {}, a, toca: T() + Math.max(0, Number(ms) || 0), cada: cadaMs }; lista.set(id, q); arma(id, q); return id; };
-  const quita = (id) => { const q = lista.get(id); if (q) { R.ct(q.real); lista.delete(id); } else R.ct(id); };
-  window.setTimeout = (f, ms, ...a) => pon(f, ms, a, null);
-  window.setInterval = (f, ms, ...a) => pon(f, ms, a, Math.max(1, Number(ms) || 0));
-  window.clearTimeout = window.clearInterval = quita;
-  window.requestAnimationFrame = (f) => { const id = ++n; cuadros.set(id, f); if (fijo === null) R.raf(() => { if (fijo === null && cuadros.delete(id)) f(T()); }); return id; };
-  window.cancelAnimationFrame = (id) => { cuadros.delete(id); };
-  window.__congela = () => { fijo = R.ahora(); for (const q of lista.values()) R.ct(q.real); };
-  const respira = () => new Promise((f) => { R.st(f, 0); });
-  window.__aguarda = (ms) => new Promise((f) => { R.st(f, ms); }); // tiempo de verdad: lo que hace la tarjeta no espera al reloj de la página
-  window.__pasa = async (ms) => {
-    const hasta = fijo + ms;
-    for (;;) {
-      let id = null, q = null;
-      for (const [i, x] of lista) if (x.toca <= hasta && (!q || x.toca < q.toca)) [id, q] = [i, x];
-      if (!q) break;
-      fijo = Math.max(fijo, q.toca);
-      dispara(id);
-      await null;
-    }
-    fijo = hasta;
-    const van = [...cuadros];
-    cuadros.clear();
-    for (const [, f] of van) f(fijo);
-    for (const a of document.getAnimations()) {
-      if (a.timeline !== document.timeline) continue; // las que van con el desplazamiento no llevan reloj
-      let s = vistas.get(a);
-      if (!s) { s = { t: Number(a.currentTime ?? 0) }; vistas.set(a, s); a.pause(); }
-      s.t += ms;
-      if (s.t >= Number(a.effect?.getComputedTiming().endTime ?? 0)) { a.finish(); vistas.delete(a); } else a.currentTime = s.t;
-    }
-    await respira();
-    if (window.__tapa?.haciendo) await window.__aguarda(60); // el mapa de lo que tapa llega en una décima, no en un cuadro
-  };
-  // Lo que no se va a mirar no se pinta: la escena corre igual, y la tarjeta (o quien haga de ella) descansa.
-  for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements', 'clear']) {
-    const f = WebGL2RenderingContext.prototype[k];
-    WebGL2RenderingContext.prototype[k] = function (...a) { if (!window.__aciegas || window.__tapa?.pinta) f.apply(this, a); };
-  }
-}
 
 const t0 = Date.now(), dice = (...q) => console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s`, ...q);
 const b = await chromium.launch({ ...(process.env.NAVEGADOR && { executablePath: process.env.NAVEGADOR }), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

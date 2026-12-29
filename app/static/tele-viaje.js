@@ -12,6 +12,9 @@ const MANANA = 7.6;
 /** Ese día no llueve, no sale el globo, que se pondría delante, y ellos están en el camino, pasara lo que pasara en la plaza. */
 const CALMA = { lluvia: 0, gris: 0, viento: 0.08, charcos: 0, arco: 0, doble: 0, mar: 0, frente: 0 }, SALUDAN = [['descansan', 0, 7.1], ['saludan', 7.5, 8], ['descansan', 8.4, 24]];
 
+/** Por dónde va el año en esa fecha, de 0 a 1: con eso giran las estrellas. */
+const delAnio = (/** @type {string} */ f) => (Date.parse(`${f}T12:00:00Z`) - Date.parse(`${f.slice(0, 4)}-01-01T00:00:00Z`)) / 366 / 864e5;
+
 /**
  * Lleva el valle al recuerdo `i` de `lista` y vuelve. Devuelve la escena, con `corta(ya)` por si llega algo más importante y `pasa(n)` para ir al de antes o al de después, o null si no pudo. La cifra del saldo
  * vuelve atrás con él. `seguidos`: de uno se va al que sigue, hasta hoy.
@@ -30,7 +33,7 @@ export async function alRecuerdo(valle, lista, i, { libro, seguidos = false, alF
     quiere = null;
     if (cifra) cifra.cambia(camino, dice); else cifra = saldoAtras(camino, dice);
     return {
-      alts: camino.alts, secas: camino.secas, bandera: r.campo < 2 ? r.campo : -1, semanas: farolesDe(R.items, r.fecha), luegoSemanas: sigue ? farolesDe(R.items, sigue.fecha) : null, cuenta: (/** @type {string} */ que, /** @type {number} */ u) => cifra?.pon(que, u),
+      alts: camino.alts, secas: camino.secas, bandera: r.campo < 2 ? r.campo : -1, semanas: farolesDe(R.items, r.fecha), noche: delAnio(r.fecha), luegoSemanas: sigue ? farolesDe(R.items, sigue.fecha) : null, cuenta: (/** @type {string} */ que, /** @type {number} */ u) => cifra?.pon(que, u),
       otro: sigue ? () => el(n + 1) : null, placa,
       aAquel() {
         const de = performance.now(), segundos = () => MANANA * 3600 + (performance.now() - de) / 1000;

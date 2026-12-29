@@ -45,12 +45,12 @@ export function recuerdo(v, op) {
 }
 /**
  * @param {any} v
- * @param {{ alts: number[], secas: number[], semanas: number[], bandera: number, aAquel: () => any, aHoy: () => any, cuenta?: (que: string, u: number) => void, otro?: (() => any) | null, luegoSemanas?: number[] | null, placa?: () => number[], alFin?: () => void }} op `alts`: por dónde iba el saldo desde aquel día
+ * @param {{ alts: number[], secas: number[], semanas: number[], bandera: number, aAquel: () => any, aHoy: () => any, cuenta?: (que: string, u: number) => void, otro?: (() => any) | null, luegoSemanas?: number[] | null, noche?: number, placa?: () => number[], alFin?: () => void }} op `alts`: por dónde iba el saldo desde aquel día
  *   hasta hoy, a pasos iguales; `secas`, lo mismo con el zacate; `cuenta`: lo que la página escribe en cada cuadro; `otro`: el recuerdo que sigue, y entonces
  *   `alts` llega hasta él y `luegoSemanas` son los faroles de ese día
  * @param {any} mano lo que se comparte de un recuerdo a otro; con `giro`, se viene de las estrellas
  */
-function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro = null, luegoSemanas = null, placa, alFin }, mano) {
+function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro = null, luegoSemanas = null, noche = 0.2, placa, alFin }, mano) {
   const de = (l, u) => { const q = tope(u) * (l.length - 1), i = min(l.length - 2, floor(q)); return l.length > 1 ? mezcla(l[i], l[i + 1], q - i) : l[0]; }, metro = (u) => max(3, v.metro(de(alts, u)));
   const s = metro(0), as = v.as, casa = v.casa(), { h0, hoyS, luz, tapa } = mano, delCielo = mano.giro !== undefined, de0 = max(0.4, s - ANDA);
   // A la noche se llega por el lado corto: de mañana, el sol vuelve por donde salió; de tarde, se pone.
@@ -106,7 +106,8 @@ function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro
   const hoy = () => { volvio = true; vuelven(); if (saluda) v.saluda(false); v.apie(false); v.dia(aHoy(), null, true); v.semanas(null); v.tu(hoyS, 0, hoyS); luz.pon(0, 0, 0); };
   const suelta = () => { if (saluda) v.saluda(false); saluda = false; }, limpia = () => { suelta(); vuelven(); luz.destruye(); };
   /** Cuánto han girado las estrellas: siempre hacia el mismo lado y sin brincos. Lo que sobra se les quita de día, que no se ven. */
-  const gira = () => (t < P.para ? 0.9 * paso(P.alza, P.cambia + 1.2, t) + g0 : 0.9 * paso(P.hoy - 1, P.cambia2 + 1.2, t) - 0.9);
+  // Cada fecha tiene su cielo: las estrellas dan la vuelta entera en un año, así que dos recuerdos nunca se ven con las mismas encima.
+  const vuelta = 0.55 + 1.7 * noche, gira = () => (t < P.para ? vuelta * paso(P.alza, P.cambia + 1.2, t) + g0 : vuelta * (paso(P.hoy - 1, P.cambia2 + 1.2, t) - 1));
   let g0 = 0;
   if (delCielo) g0 = mano.giro - gira();
   /** Hacia dónde queda la cámara: la miran también cuando se aleja con la luz. */
