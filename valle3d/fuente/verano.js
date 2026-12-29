@@ -218,11 +218,16 @@ export function verano({ pieza, lleva, cinne }) {
   const guion = (todos) => () => {
     const agua = pieza('ondas del baño', () => ondas(3)), chof = pieza('agua del clavado', chapuzon, CHAPUZON[0], AGUA + 0.03, CHAPUZON[1]), camara = pieza('flotador de llanta', llanta), pato = cinne('osezna', 'flotador de pato', CUERPO, flotadorDePato);
     const recoge = impulso();
-    let donde = [0, 0, 0], buzo = null;
+    let donde = [0, 0, 0], buzo = null, cuadro = null;
     return {
       corre: CORRE, nada: 1, clavados: (u) => floor((u - CORRE + VUELTA - CAE) / VUELTA), fuera: todos ? ['globero'] : [],
       estan: {
-        osezno: [FILA[0], FILA[1], -1.5, (u, s, t) => { buzo = s; const [w, n] = va(u); return u < CORRE ? clavado(t, s, 0.2 + 0.05 * sin(t), 0) : clavado(t, s, w, n, recoge); }, { y: MUELLE.y }],
+        osezno: [FILA[0], FILA[1], -1.5, (u, s, t) => {
+          // Al planear el camino se ensayan posiciones futuras. Solo quien nada en este cuadro toca la escalera.
+          if (t === cuadro) buzo = s;
+          const [w, n] = va(u);
+          return u < CORRE ? clavado(t, s, 0.2 + 0.05 * sin(t), 0) : clavado(t, s, w, n, recoge);
+        }, { y: MUELLE.y }],
         // En su flotador, delante de la fila: los patitos creen que el de hule es la mamá.
         osezna: en(RONDA.x, RONDA.z, 0, (_u, s, t) => {
           const a = enRonda(t), x = RONDA.x + cos(a) * RONDA.rx, z = RONDA.z + sin(a) * RONDA.rz, ola = 0.035 * sin(t * 1.9), c = ciclo(t, 13);
@@ -263,6 +268,8 @@ export function verano({ pieza, lleva, cinne }) {
       saca: () => [pieza(todos ? 'playa del pueblo' : 'playa', () => playa(todos), 0, 0, 0), agua, chof, camara],
       lleva: () => [pato, lleva('farolero', 'tajada', 1, tajada, V.vaso), lleva('panadera', 'tajada', 1, tajada, V.vaso), ...(todos ? [lleva('cartero', 'tajada', 1, tajada, V.vaso)] : [])],
       mueve(u, t) {
+        cuadro = t;
+        buzo = null;
         const [x, z, ry] = flota(t), ola = 0.03 * sin(t * 1.5 + 1);
         camara.position.set(x, AGUA + 0.12 + ola, z);
         camara.rotation.set(0.05 * sin(t * 1.3), ry, 0.05 * sin(t * 1.1 + 2), 'YXZ');
@@ -274,7 +281,7 @@ export function verano({ pieza, lleva, cinne }) {
         if (buzo) enLaEscalera(buzo, w - SUBE, PELDANOS, 96.7, AGUA - 1.05, MUELLE.y);
         agua.userData.pon(0, donde[0], donde[1], donde[2] * (1.12 + 0.07 * sin(t * 1.9)));
         agua.userData.pon(1, x, z, 1.62 + 0.08 * sin(t * 1.5));
-        agua.userData.pon(2, buzo?.obj.position.x ?? 0, buzo?.obj.position.z ?? 0, u > CORRE && w > SALE + 0.2 && w < ARRIBA - 0.9 ? 0.74 + 0.07 * sin(t * 4) : 0);
+        agua.userData.pon(2, buzo?.obj.position.x ?? 0, buzo?.obj.position.z ?? 0, buzo && u > CORRE && w > SALE + 0.2 && w < ARRIBA - 0.9 ? 0.74 + 0.07 * sin(t * 4) : 0);
       },
     };
   };
