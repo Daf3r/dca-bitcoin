@@ -64,4 +64,4 @@ En cada tira, la misma película de cuarenta segundos.
 `los-nueve.jpg` enseña los nueve en el momento de leer. Qué hace distinto cada mundo en cada recuerdo: las dos tablas del [808](../../../campamentos/808-el-recuerdo-de-cada-mundo.md).
 
 ## Lo que falta ver
-En la tele de verdad y en el iPhone no se ha visto: aquí no se puede.
+En la tele de verdad y en el iPhone no se ha visto: aquí no se puede. La hora por hora se contó antes de traer la mezcla de los PR 295 y 296; con ella puesta se repitió el reino con la prueba corta, que mira menos horas, y sale parecido (portada 34, hermanos 29, plaza 19, función 9, lo demás 9).
