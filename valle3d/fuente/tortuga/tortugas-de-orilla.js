@@ -1,7 +1,7 @@
 // (834) Las tortugas de la orilla: la golfina que se deja pulir, la joven que lleva a nadar y las recién nacidas. Las tres salen de la misma forma; cambian el tamaño, los colores y cuántos cortes llevan. Miran hacia +z y miden 2 de largo por 1.7 de ancho.
 // La estrella de la frente es solo de la grande: estas no la llevan.
 import * as T from 'three';
-import { Modelo, paso, ruido, tope } from '../util.js';
+import { Modelo, paso, ruido, tope } from './util.js';
 import { aletaDeTortuguita, manta, tortuguita } from './piezas-mar.js';
 
 const { PI, sin, cos, abs, hypot, max, min, floor } = Math, ARO = PI * 2, C1 = new T.Color(), C2 = new T.Color();

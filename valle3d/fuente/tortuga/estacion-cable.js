@@ -3,7 +3,7 @@ import * as T from 'three';
 import { mataDeCoral } from './casa-caracola.js';
 import { abanicoDeMar, flotador, MAR, palmaDosAguas, red, tronco, valva } from './piezas-mar.js';
 import { FIERRO, LADO } from './torre-cable.js';
-import { mezcla, semilla } from './util.js';
+import { hecho, mezcla, semilla } from './util.js';
 
 export { CAE } from '../estacion-cable.js';
 import { CAE } from '../estacion-cable.js';
@@ -11,7 +11,7 @@ import { CAE } from '../estacion-cable.js';
 const { PI, sin, abs, min } = Math, T1 = MAR.tronco, T2 = MAR.tronco2, T3 = MAR.tronco3;
 export const amarre = (m, x, y, z, r, o = {}) => { for (const k of [-0.09, 0, 0.09]) m.torno([[r, -0.05], [r * 1.16, 0], [r, 0.05]], MAR.soga, { x, y: y + k, z, n: 7, ...o }); };
 /** Una estación, con la salida de las cabinas hacia -z. `suelo(x, z)`, la altura del terreno desde su piso.  Devuelve dónde va su farol. */
-export function estacion(m, v, suelo, piedra) {
+export const estacion = hecho('palo', function estacion(m, v, suelo, piedra) {
   const W = 6.4, z0 = -3.5, z1 = 2.7, zm = (z0 + z1) / 2, L = z1 - z0, az = semilla(piedra ? 61 : 62);
   if (piedra) {
     const y0 = Math.min(suelo(-W / 2, z1), suelo(W / 2, z1), suelo(0, z1)) - 0.4; m.bloque(W, -y0 - 0.2, L, ['#d8b796', '#f3dcc0'], { y: (y0 - 0.2) / 2, z: zm, r: 0.22 });
@@ -41,10 +41,10 @@ export function estacion(m, v, suelo, piedra) {
   // Un farol: una boya de vidrio colgada.
   m.cil(0.025, 0.025, 0.5, MAR.soga2, { x: 2.1, y: H - 0.36, z: 2.62, n: 5 }); flotador(m, v, 2.1, H - 0.84, 2.62, 0.24, '#ffe6a6');
   return [2.1, H - 0.84, 2.62];
-}
+});
 /** Un pórtico: dos troncos por fuera de las cabinas y la viga. */
-export function portico(m, y, pies) {
+export const portico = hecho('palo', function portico(m, y, pies) {
   const L = 3.62; [-1, 1].forEach((s, i) => { const alto = y + 0.95; tronco(m, [[s * (L + 0.14), pies[i] - 0.5, 0], [s * L, mezcla(pies[i], alto, 0.5), 0.04], [s * L, alto + 0.12, 0]], 0.19, { sem: 50 + i, c: [T2, T1], n: 7 }); m.pon(new T.IcosahedronGeometry(0.5, 1), '#f0dcc6', { x: s * (L + 0.14), y: pies[i] + 0.02, sy: 0.7 }); m.tubo([[s * (L - 0.05), y + 0.1, 0], [s * (L - 0.95), y + 0.82, 0]], 0.09, T3, { n: 6, tramos: 1 }); m.torno([[0.19, -0.14], [0.26, 0], [0.19, 0.14]], MAR.soga, { x: s * L, y: y + 0.84, n: 8 });
     m.bloque(0.12, 0.72, 0.12, FIERRO, { x: s * (LADO + 0.24), y: y + 0.42, r: 0.03 }); for (const z of [-0.3, 0.3]) m.cil(0.17, 0.17, 0.12, FIERRO, { x: s * (LADO + 0.12), y: y - 0.02, z, rz: PI / 2, n: 14 }); m.bloque(0.08, 0.1, 0.8, '#4b6472', { x: s * (LADO + 0.2), y: y + 0.06, r: 0.02 }); });
   tronco(m, [[-L - 0.45, y + 0.9, 0], [0, y + 0.96, 0], [L + 0.45, y + 0.88, 0]], 0.18, { sem: 55, c: [T2, T1], n: 8 });
-}
+});

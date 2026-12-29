@@ -1,7 +1,7 @@
 // Los 10 millones y la cumbre: el gran abanico de mar que corona el arrecife, la baranda de conchas con luz, la banca, y la repisa en dos gradas donde caben los cuatro hermanos y Puppy.
 import * as T from 'three';
 import { MAR, manta, valva } from './piezas-mar.js';
-import { mezcla, paso, semilla, tope } from './util.js';
+import { hecho, mezcla, paso, semilla, tope } from './util.js';
 
 const { PI, sin, cos, abs, max, min, round } = Math, ARO = PI * 2, C0 = new T.Color(), C1 = new T.Color(), mez = (a, b, t) => `#${C0.set(a).lerp(C1.set(b), tope(t)).getHexString()}`;
 export const ABANICO = { tronco: '#4b2f96', rama: '#7b4fd6', punta: '#c79bff', polipo: '#fff3e0', tela: '#8a4fd0', orilla: '#f3b6f0', luz: ['#ffe08e', '#9ff5e2', '#ffc0dc'] };
@@ -9,7 +9,7 @@ export const ABANICO = { tronco: '#4b2f96', rama: '#7b4fd6', punta: '#c79bff', p
  * El abanico: una gorgonia de verdad, no una reja. Crece por anillos: cada nudo nace del más cercano del anillo de adentro, y algunos vecinos se cosen entre sí. `R`, su alto; `A`, cuánto abre a cada lado.
  * Cerrado es un abanico chico, a media altura; al llegar se abre como abanico y se enciende del pie a las puntas.
  */
-export function granAbanico(m, a, h, { c = 2, R = 15, A = 1.27, ancho = 1.13, K = ABANICO, dia = 0.12 } = {}) {
+export const granAbanico = hecho('coral', function granAbanico(m, a, h, { c = 2, R = 15, A = 1.27, ancho = 1.13, K = ABANICO, dia = 0.12 } = {}) {
   const az = semilla(2121), anillos = [[0.2, 5], [0.36, 9], [0.52, 15], [0.68, 21], [0.8, 27], [0.915, 27]], N = [[{ r: 0.03, f: 0 }]];
   anillos.forEach(([r, n], k) => N.push(Array.from({ length: n }, (_, i) => { const u = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, fin = k === 5; return { r: r * (1 + (az() - 0.5) * 0.05) * (1 - 0.1 * abs(u) ** 3) * (fin ? 1 + 0.075 * cos(i * 2.1) : 1), f: (u + (fin ? 0 : (az() - 0.5) * 0.6) / n) * A * mezcla(0.8, 1, min(1, r * 1.12)) }; })));
   const P = ({ r, f }, z = 0) => [sin(f) * r * R * ancho, cos(f) * r * R, 0.14 * sin(f * 7 + r * 9) + z], g = [0.8, 0.5, 0.36, 0.26, 0.2, 0.16, 0.13];
@@ -30,14 +30,14 @@ export function granAbanico(m, a, h, { c = 2, R = 15, A = 1.27, ancho = 1.13, K 
   m.pon(new T.IcosahedronGeometry(1, 2), ['#c9566a', '#f09a86'], { y: -0.7, sx: 2.5, sy: 1.7, sz: 1.6 }); for (let i = 0; i < 7; i++) { const f = (i / 7) * ARO + 0.3; m.tubo([[0, 0.7, 0], [cos(f) * 0.9, 0.35, sin(f) * 0.7], [cos(f) * 2, -0.75, sin(f) * 1.35]], (u) => mezcla(0.5, 0.16, u), K.tronco, { n: 6, tramos: 5 }); }
   const w = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(a.m).toArray(); h.push([...w(0, R * 0.42, 0.4), R * 1.25, c, 0.5, '#7a5cff', 0], [...w(0, R * 0.2, 0.6), R * 0.62, c, 0.42, '#ffb46a', dia * 0.4]);
   N[6].forEach((e, i) => { if (i % 3 === 0) { const q = P(e); h.push([...w(q[0] * 1.012, q[1] * 1.012, q[2] + 0.2), 2.3, c, 0.78, K.luz[i % 3 === 0 ? (i / 3) % 3 : 0], dia]); } });
-}
+});
 /** Una lámpara de concha para la orilla de la cumbre: un abanico chico de pie y su bolita de luz delante. */
-export function lamparaDeConcha(m, a, h, { c = 2, l = [0.2, 0.4], C = [MAR.poza, MAR.cal, MAR.cal, '#ffe9d6'] } = {}) {
+export const lamparaDeConcha = hecho('concha', function lamparaDeConcha(m, a, h, { c = 2, l = [0.2, 0.4], C = [MAR.poza, MAR.cal, MAR.cal, '#ffe9d6'] } = {}) {
   m.cil(0.2, 0.27, 0.26, '#f7d9c4', { y: 0.1, n: 9 }); m.en({ y: 0.2, z: -0.12, rx: -0.2 }, () => valva(m, { alto: 0.78, rayos: 7, n: 2, filas: 4, orejas: false, C })); a.con({ c, luz: 1, t: [0, 0.01], l }, () => a.esfera(0.17, '#ffe08e', { y: 0.46, z: 0.16, n: 9 }));
   h.push([...new T.Vector3(0, 0.46, 0.3).applyMatrix4(a.m).toArray(), 1.5, c, l[0], '#ffb95e', 0]);
-}
+});
 /** La banca: una valva acostada sobre dos pies de coral. Sin respaldo, para que se vea quién se sienta. */
-export function bancaDeConcha(m) { m.pon(...manta(4, 22, (i, j) => { const f = (j / 22) * ARO, k = [0.01, 0.7, 0.96, 1, 0.9][i]; return [sin(f) * 1.45 * k, [0.66, 0.68, 0.72, 0.6, 0.5][i], cos(f) * 0.56 * k * (1 + 0.04 * cos(f * 9)), i > 1 && j % 2 ? '#7fd6cf' : MAR.cal]; })); for (const x of [-0.85, 0.85]) m.torno([[0.3, 0], [0.2, 0.2], [0.24, 0.42], [0.4, 0.56]], MAR.coral, { x, n: 10 }); }
+export const bancaDeConcha = hecho('concha', function bancaDeConcha(m) { m.pon(...manta(4, 22, (i, j) => { const f = (j / 22) * ARO, k = [0.01, 0.7, 0.96, 1, 0.9][i]; return [sin(f) * 1.45 * k, [0.66, 0.68, 0.72, 0.6, 0.5][i], cos(f) * 0.56 * k * (1 + 0.04 * cos(f * 9)), i > 1 && j % 2 ? '#7fd6cf' : MAR.cal]; })); for (const x of [-0.85, 0.85]) m.torno([[0.3, 0], [0.2, 0.2], [0.24, 0.42], [0.4, 0.56]], MAR.coral, { x, n: 10 }); });
 /**
  * El descanso de las gradas donde se para «Tú»: una terraza de piedra de arena que ensancha la escalera hacia el valle, con su losa a nivel y el muro que baja derecho hasta la ladera, siguiéndola. En el origen de `q` ({ x, y, z, ry }), el centro de la ficha
  * (mide 4 m) a la altura del piso; local, +x es cuesta abajo y +z hacia afuera. `a`, medio largo; `z0` y `z1`, hasta dónde llega a cada lado; `suelo(x, z)`, la ladera en el mundo; `gradas`, [cuántas, alto, huella, ancho] con que la escalera de abajo llega a la losa.
@@ -55,17 +55,17 @@ export function descanso(m, q, suelo, { a = 2.3, z0 = -1.5, z1 = 2.7, gradas = n
   });
 }
 /** Una mesa de coral: crece en vuelo desde su pie, con el borde en ondas y los anillos de cada año. `y`, su piso; `alto`, cuánto baja hasta el pie, y `pie`, hacia dónde se corre. */
-function mesa(m, { x, y, z, rx, rz, alto, C, tapa, s, pie = -1.2 }) {
+const mesa = hecho('estrella', function mesa(m, { x, y, z, rx, rz, alto, C, tapa, s, pie = -1.2 }) {
   const n = 56, borde = Array.from({ length: n }, (_, j) => { const f = (j / n) * ARO, a = sin(f), q = cos(f), e = 4.2, k = (abs(a) ** e + abs(q) ** e) ** (-1 / e), o = 1 + 0.012 * sin(f * 11 + s) + 0.01 * sin(f * 5 - s); return [a * k * rx * o, q * k * rz * o]; });
   const F = [[0.01, 0, tapa[0]], [0.62, 0, tapa[0]], [0.66, 0, tapa[1]], [0.86, 0, tapa[0]], [0.9, 0, tapa[1]], [0.965, -0.01, tapa[0]], [1.01, -0.1, '#fff1dc'], [1.025, -0.26, '#fff1dc'], [0.99, -0.46, C[0]], [0.84, -alto * 0.3, C[0]], [0.66, -alto * 0.56, C[1]], [0.52, -alto * 0.8, C[1]], [0.43, -alto, C[1]], [0.27, -alto * 1.16, C[1]], [0.01, -alto * 1.26, C[1]]];
   // Por debajo, los nervios: uno sí y uno no, más hondo; hacia el pie se borran. Acaba en una punta redonda que se mete en el arrecife.
   m.pon(...manta(F.length - 1, n, (i, j) => { const [k, dy, c] = F[i], [a, b] = borde[j % n], u = max(0, i - 8) / 4, q = k * (i > 8 && j % 2 ? 0.93 + 0.07 * min(1, u * 1.35) : 1); return [x + a * q, y + dy, z + b * q + pie * u, i > 8 && j % 2 ? mez(c, C[1], 0.6) : c]; }));
-}
+});
 /**
  * La repisa de los cuatro hermanos y Puppy: dos mesas de coral pegadas al pico de la izquierda. En la de arriba, su manta y su trampilla; en la de abajo, medio cuerpo más baja, los cojines del más chico y de Puppy. Las medidas son las de tres-lugares.js: `piso`, a qué altura
  * va la de arriba; `T`, la de abajo (`TABLADO`); `E`, sus gradas hasta el camino (`ESCALERA`).
  */
-export function repisaDeCinco(m, a, h, { c = 2, piso, T: { x, z, baja, ancho: W, fondo: F, grada, lugar }, E }) {
+export const repisaDeCinco = hecho('estrella', function repisaDeCinco(m, a, h, { c = 2, piso, T: { x, z, baja, ancho: W, fondo: F, grada, lugar }, E }) {
   const en = (q, f) => m.en(q, () => a.en(q, f)), y1 = piso - baja;
   mesa(m, { x: x - 0.45, y: piso, z: z - 4.66, rx: 6.95, rz: 4.7, alto: 6.4, C: ['#ff8f7a', '#c9566a'], tapa: ['#ffd9c4', '#ffc4ab'], s: 5, pie: 0.4 });
   mesa(m, { x, y: y1, z: z + F / 2 - 0.2, rx: W / 2 + 0.3, rz: F / 2 + 0.38, alto: 4.6, C: ['#a77be0', '#6d4bb0'], tapa: ['#e6d5fb', '#d3bdf5'], s: 9, pie: -1.9 });
@@ -85,4 +85,4 @@ export function repisaDeCinco(m, a, h, { c = 2, piso, T: { x, z, baja, ancho: W,
   const palos = [0.12, 0.4, 0.68, 0.96].map((u) => { const [gx, gz, ry] = en1(u * L); return [gx + cos(ry) * 1.02, E.piso(u * L), gz - sin(ry) * 1.02]; });
   for (const [px, py, pz] of palos) m.cil(0.08, 0.11, 1.15, '#fff1dc', { x: px, y: py + 0.5, z: pz, n: 7 }).esfera(0.14, '#f0604f', { x: px, y: py + 1.1, z: pz, n: 8 });
   for (let i = 1; i < palos.length; i++) { const [p, q] = [palos[i - 1], palos[i]]; m.tubo([0, 0.5, 1].map((u) => [mezcla(p[0], q[0], u), mezcla(p[1], q[1], u) + 0.92 - 0.24 * sin(PI * u), mezcla(p[2], q[2], u)]), 0.045, MAR.soga, { n: 5, tramos: 6, tapas: false }); }
-}
+});

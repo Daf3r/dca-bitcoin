@@ -2,7 +2,7 @@
 // La misma forma, chica y con menos cortes, sirve para las casitas del arrecife (CASITAS=0 enseña las de antes).
 import * as T from 'three';
 import { MAR, caracol, manta, valva, vidriecito } from './piezas-mar.js';
-import { mezcla, paso, semilla, tope } from './util.js';
+import { hecho, mezcla, paso, semilla, tope } from './util.js';
 
 const { PI, sin, cos, abs, exp, max, min, round } = Math, ARO = PI * 2, C0 = new T.Color(), C1 = new T.Color();
 const mez = (a, b, t) => `#${C0.set(a).lerp(C1.set(b), tope(t)).getHexString()}`;
@@ -13,7 +13,7 @@ export const NACAR = { cal: '#fff6e8', veta: '#1f9fa0', honda: '#235a94', junta:
  * El nautilo. La espiral está en el plano xy, con el centro en (0, cy) y mirando a +z; crece hacia la izquierda, pasa por abajo y su boca sale a la derecha y se vuelve `mira` radianes hacia +z. Mide unos 9.4 × 7 × 5.4 con s = 1.
  * Devuelve `en(φ, a, mas)`, el punto de la piel: φ, cuántas vueltas antes de la boca; a, 0 por fuera, PI/2 de frente; y la boca: { p, ry, r }.
  */
-export function nautilo(m, { C = NACAR, n = 20, porVuelta = 50, vueltas = 2.7, g = 2.5, R = 2.62, gordo = 0.52, fondo = 0.92, vetas = 9, mira = 1.27, abre = 1.32, hondo = 3, lomo = 0.62, dentro = true, raya = 0 } = {}) {
+export const nautilo = hecho('concha', function nautilo(m, { C = NACAR, n = 20, porVuelta = 50, vueltas = 2.7, g = 2.5, R = 2.62, gordo = 0.52, fondo = 0.92, vetas = 9, mira = 1.27, abre = 1.32, hondo = 3, lomo = 0.62, dentro = true, raya = 0 } = {}) {
   const b = Math.log(g) / ARO, r0 = R * gordo, cy = R + r0 * 0.94, F0 = -PI / 2;
   // El eje: primero la espiral; desde abajo, sale derecho y se tuerce hacia adelante mientras engorda.
   const L = 3.5, eje = (t) => {
@@ -43,7 +43,7 @@ export function nautilo(m, { C = NACAR, n = 20, porVuelta = 50, vueltas = 2.7, g
     m.pon(...manta(M, NJ, (i, j) => { const a = (j / NJ) * ARO, d = i / M, q = eje(1 - d * (hondo / L)); return [...pto(q, a, (0.905 - 0.02 * d) * mezcla(ola(a), 1, min(1, d * 3))), mez(nac(a, d), '#ffffff', 0.3 * (1 - d))]; }));
   }
   return { en: (t, a, mas = 0) => pto(eje(t), a, 1, mas), eje, cy, r0, boca: { p: Q.p, ry: PI / 2 - mira, r: Q.ru, w: Q.rw, dir: T0 }, al: (t) => { const q = eje(t); return { x: q.p[0], z: q.p[2], y: q.p[1], ry: PI / 2 - (q.a ?? 0), ru: q.ru, rw: q.rw }; } };
-}
+});
 /** Una ventana redonda en la concha: aro de cal, vidrio y su crucecita. El vidrio va en `a`, para que se encienda a su hora. */
 function ventanita(m, a, donde, r, C, f) {
   m.en(donde, () => { m.torno([[r * 1.38, -0.1], [r * 1.38, 0.1], [r * 1.2, 0.19], [r * 0.98, 0.1]], C.labio, { rx: PI / 2, n: 16 }); m.caja(r * 0.11, r * 2, 0.05, C.labio, { z: 0.1 }).caja(r * 2, r * 0.11, 0.05, C.labio, { z: 0.1 }); });
@@ -52,10 +52,10 @@ function ventanita(m, a, donde, r, C, f) {
 const ARCO = (w, h) => { const s = new T.Shape(), r = w / 2; s.moveTo(-r, 0).lineTo(-r, h - r).absarc(0, h - r, r, PI, 0, true).lineTo(r, 0).lineTo(-r, 0); return s; };
 
 /** Una mata de coral: un cojín ancho, metido en la arena, y encima muchos deditos cortos y gordos que salen para todos lados, de punta clara. Ancha y baja: no se lee como mano ni como cuernos. */
-export function mataDeCoral(m, { r = 1, C = ['#8a5fd0', '#b394ee', '#efe2ff'] } = {}) {
+export const mataDeCoral = hecho('coral', function mataDeCoral(m, { r = 1, C = ['#8a5fd0', '#b394ee', '#efe2ff'] } = {}) {
   const az = semilla(31); m.pon(new T.SphereGeometry(1, 12, 5, 0, ARO, 0, PI * 0.6), C[0], { y: 0.02, sx: r, sy: r * 0.52, sz: r * 0.8 });
   for (let i = 0; i < 20; i++) { const q = Math.sqrt((i + 0.4) / 20), f = i * 2.39996, x = cos(f) * q, z = sin(f) * q, y = Math.sqrt(max(0, 1 - q * q * 0.86)), L = 0.34 + 0.16 * (1 - q) + az() * 0.1, B = [x * r * 0.92, y * r * 0.46, z * r * 0.74], d = [x * 0.75, 0.95 - 0.35 * q, z * 0.7], P = B.map((v, k) => v + d[k] * L * r); m.tubo([B, P], (t) => r * (0.16 - 0.03 * t), (_x, _y, _z, k) => (k > 4 ? C[1] : C[0]), { n: 5, tramos: 1, tapas: false }).pon(new T.IcosahedronGeometry(r * 0.155, 0), C[2], { x: P[0], y: P[1], z: P[2], ry: i }); }
-}
+});
 /** La casa entera. `m`, lo quieto; `a`, lo que se abre y se enciende (camp-comun.js: Movible); `h`, los halos. `suelo(x, z)`, la altura de la arena contada desde su piso. */
 export function casaCaracola(m, a, h, { suelo = () => 0, c = 0, s = 1.18 } = {}) {
   const C = NACAR, en = (q, f) => m.en(q, () => a.en(q, f));

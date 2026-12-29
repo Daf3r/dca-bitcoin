@@ -43,7 +43,10 @@ export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); re
     { float am = hay*(1. - .45*chica)*cerca*smoothstep(.15, .055, orilla);
       am *= smoothstep(3.2, 1.6, length(fwidth(vPiel.xy))/max(length(fwidth(vMundo)), 1e-5)); // en los pliegues de la ceja la piel va apretada: ahí la escama es solo color
       cuesta = am*(.085*(1. - .3*chica)*rampa(.03, .26, ce.y)*vec2(dFdx(ce.y), dFdy(ce.y)) + (.153*cos(ce.x*34.)*dentro*(1. - chica)*smoothstep(.10, .04, fwidth(ce.x)) - .035*rampa(.05, .55, ce.x))*vec2(dFdx(ce.x), dFdy(ce.x))); }
+    // (869) Dentro de cada escama, los granitos de la piel; en la cara, apenas. Se cuentan sobre su propia piel, y así van con el cuerpo.
     if (hay > .01) {
+      vec3 gS; vec2 tS = grano(vec3(vPiel.xy, 0.), vec3(0., 0., 1.), CAPA_ESCAMA, 0., gS); float am = hay*(1. - .55*cara)*(1. - .5*junta); base *= 1. + uTrama.x*tS.x*am*1.1;
+      cuesta += uTrama.y*2.*am*vec2(dot(gS.xy, dFdx(vPiel.xy)), dot(gS.xy, dFdy(vPiel.xy)));
       // Verdín en lomo de las aletas y del cuello, y arena donde toca la playa. La cara, limpia.
       float ver = smoothstep(.56, .74, fbm(vPiel.xy*.19 + 9.)*1.25)*smoothstep(.15, .8, nm.y)*(1. - cara); base = mix(base, mix(vec3(.045,.125,.085), vec3(.11,.24,.12), poro + .5), ver*.55*hay);
       float are = smoothstep(2.6, .3, vMundo.y + 1.5*ruido(vMundo.xz*.9 + vMundo.y*.4) - .5)*step(14., vMundo.z); base = mix(base, vec3(.60,.42,.21), are*(.34 + .42*(1. - dentro))*hay);
@@ -58,10 +61,13 @@ export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); re
       float gi = id*2.4; vec2 ra = vec2(e.x*cos(gi) - e.y*sin(gi), e.x*sin(gi) + e.y*cos(gi)); float rz = smoothstep(.80, .93, ruido(vec2(ra.x*2.1 + id*5., ra.y*30.)))*smoothstep(.52, .70, ruido(ra*3.1 + id*1.3))*smoothstep(.20, .06, fina); base = mix(base, base*1.5 + vec3(.045,.05,.045), rz*.8); relieve -= .012*rz*smoothstep(.10, .03, fina);
       float ve = ruido(di*4.6 + id*7.3 + k*.7)*.62 + ruido(e*8. + id*1.7)*.38; ve = smoothstep(.55, .78, ve)*smoothstep(.16, .5, k)*smoothstep(1., .72, k)*(ala ? .5 : 1.);
       base = mix(base, vec3(.58, .38, .14), ve*.40);
+      // (869) Las llamas del carey salen del centro de la placa hacia la orilla.
+      { vec3 gC; vec2 dx = dFdx(e)*2.4, dy = dFdy(e)*2.4; vec2 tC = granoDe(vec3(ala ? e.x*2.4 : atan(e.y, e.x)*1.14592 + id*.7, k*2.4 + id*1.3, 0.), vec3(dx, 0.), vec3(dy, 0.), vec3(0., 0., 1.), CAPA_CAREY, 0., gC);
+        float ll = uTrama.x*den*smoothstep(1., .86, k); base = mix(base, vec3(.66, .40, .11), clamp(tC.x*1.5, 0., .7)*ll); base *= 1. + .5*min(tC.x, 0.)*ll; }
       float g = ruido(vMundo.xz*1.1 + vMundo.y*.8), ga = smoothstep(.86, .97, k + (g - .5)*.13); base = mix(base, vec3(.60, .50, .30), ga*.62);
       float mu = smoothstep(.84, .98, k + (g - .5)*.12)*(ala ? .55 : 1.)*smoothstep(.52, .66, ruido(vMundo.xz*.29 + 5.)); base = mix(base, mix(vec3(.05,.13,.05), vec3(.15,.25,.08), g), mu*.8);
     }
-    diffuseColor.rgb = base;
+    diffuseColor.rgb = base; cuesta *= 1. + .35*uTrama.y;
     ${PINTA_OJO}`,
   // El relieve inclina la luz: cuánto cambia la altura de un punto al de al lado de la pantalla, llevado a la superficie.
   normal: `{ vec3 dx = dFdx(vMundo), dy = dFdy(vMundo), r1 = cross(dy, nm), r2 = cross(nm, dx); float de = dot(dx, r1); vec2 su = cuesta + vec2(dFdx(relieve), dFdy(relieve)); vec3 gr = sign(de)*(su.x*r1 + su.y*r2); float L = length(gr)/max(abs(de), 1e-7); nm = normalize(nm - L/(1. + .85*L)*normalize(gr + 1e-12)); }`,

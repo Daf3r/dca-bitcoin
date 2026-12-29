@@ -74,7 +74,9 @@ export const SUELO = {
       piedra = mix(piedra, mix(vec3(.045,.12,.16), vec3(.09,.20,.25), bn), cu); piedra = mix(piedra, mix(vec3(.040,.150,.175), vec3(.080,.245,.250), bn), al*smoothstep(14.6, 15.6, P.y));
       // Debajo del borde no hay carey sino su panza, en sombra.
       piedra = mix(piedra, mix(vec3(.52,.42,.30), vec3(.66,.54,.38), bn), cu*smoothstep(14.4, 13.4, P.y));
-      { vec3 co = mix(vec3(.70,.24,.27), vec3(.86,.42,.30), smoothstep(.35, .65, cn)); co = mix(co, vec3(.52,.28,.60), smoothstep(.55, .75, ruido(P.xz*.16 + 21.))); co = mix(co, vec3(.95,.70,.52), smoothstep(.62, .8, bn)*.2); float es = fract((P.y - 31.6)/3.9); co *= mix(.72, 1.06, smoothstep(.0, .5, es)); co = mix(co, vec3(.97,.80,.66), smoothstep(.74, .86, es)*smoothstep(1., .93, es)*.7); piedra = mix(piedra, co*(.86 + .22*an), ar); }
+      { vec3 co = mix(vec3(.70,.24,.27), vec3(.86,.42,.30), smoothstep(.35, .65, cn + (bn - .5)*.2)); co = mix(co, vec3(.52,.28,.60), smoothstep(.55, .75, ruido(P.xz*.13 + 21. + vec2(P.y*.085, -P.y*.05) + (vec2(an, bn) - .5)*.8))); co = mix(co, vec3(.95,.70,.52), smoothstep(.56, .78, bn*.55 + an*.45)*.2); float ba = (P.y - 31.6)/3.9 + (ruido(P.xz*.10 + 60.) - .5)*.30 + (bn - .5)*.07, es = fract(ba), pi = floor(ba); co *= mix(.72, 1.06, smoothstep(.0, .5, es));
+        // Las capas claras: cada una de su grueso, más ancha en un lado que en otro, y cortada donde el coral nuevo le creció encima.
+        float gr = mix(.03, .17, ruido(P.xz*.075 + pi*5.7)), hayB = smoothstep(.36, .54, ruido(P.xz*.12 + pi*9.1 + 7.)*.75 + bn*.25); co = mix(co, mix(vec3(.97,.80,.66), vec3(.93,.70,.62), an), smoothstep(.93 - gr - .07, .93 - gr, es)*smoothstep(1., .93, es)*.72*hayB); piedra = mix(piedra, co*(.86 + .22*an), ar); }
       prado = mix(vec3(.50,.50,.24), vec3(.66,.61,.33), smoothstep(.25, .75, ruido(P.xz*2.2)));
       if (uSeca > .004) { prado = mix(prado, vec3(.80, .66, .36)*(.86 + .2*ruido(P.xz*2.2)), uSeca*.9); piedra = mix(piedra, mix(piedra, vec3(dot(piedra, vec3(.3, .55, .15)))*vec3(1.30, 1.08, .92), .34)*1.06, uSeca*ar); }
       c = mix(prado, piedra, roca);
@@ -101,8 +103,13 @@ export const SUELO = {
       { float f = P.z*3.1 + P.x*.75 + ruido(P.xz*.42 + 3.)*5.5 + ruido(P.xz*1.7)*.8, ve = smoothstep(1.5, .45, paso1*3.4)*(1. - humedo)*smoothstep(.34, .62, ruido(P.xz*.12 + 21.) + .12), cu = cos(f) + .5*cos(f*2. + .9);
         float f3 = P.z*8.6 + P.x*2.6 + ruido(P.xz*.9 + 8.)*5., v3 = smoothstep(1.5, .5, paso1*9.)*(1. - humedo)*smoothstep(.40, .66, ruido(P.xz*.19 + 40.) + .06);
         nm = normalize(nm - vec3(.24, 0., .97)*(cu*.26*ve*mix(1., .55, mojo) + cos(f3)*.17*v3)*esArena); c *= 1. + .05*sin(f)*ve*esArena;
-        float g = da2(floor(P.xz*17.)), gv = smoothstep(.09, .03, paso1)*esArena; c *= 1. + gv*(g - .5)*.13*(1. - humedo*.6); c = mix(c, mix(vec3(.98,.90,.76), vec3(.52,.36,.25), step(.985, g)), gv*step(.965, g)*.55); }
-      c = mix(c, c*vec3(.70,.66,.64), humedo*.62);`;
+        vec2 gq = P.xz*17., gi = floor(gq); float g = da2(gi), gv = smoothstep(.09, .03, paso1)*esArena*smoothstep(.46, .26, length(fract(gq) - .5 + (vec2(g, da2(gi + 7.)) - .5)*.34)); c *= 1. + gv*(g - .5)*.13*(1. - humedo*.6); c = mix(c, mix(vec3(.98,.90,.76), vec3(.52,.36,.25), step(.985, g)), gv*step(.965, g)*.55); }
+      c = mix(c, c*vec3(.70,.66,.64), humedo*.62);
+      // (869) El material de cada punto: arena mojada o seca, tierra pisada, el arrecife con sus copitas y el carey. El arrecife y el carey se miran de lejos: llevan además el mismo dibujo, en grande.
+      { vec3 gG, gH; float capa = humedo + mojo*esArena*.6 > .5 ? CAPA_MOJADA : esArena > .4 ? CAPA_SECA : cu < .5 && ar < .5 && pis > .5 ? CAPA_TIERRA : CAPA_ESTRELLA, monte = max(ar, cu)*(1. - esArena);
+        vec2 tG = grano(P, nm, capa, 0., gG), mG = manchas(P); c *= 1. + uTrama.x*(tG.x*mix(1., 1.3, esArena) + mG.x*mix(.34, .12, esArena)); c *= 1. + uTrama.x*mG.y*vec3(.12, .02, -.14)*(1. - .6*esArena);
+        if (monte > .01) { vec2 tH = grano(P*.23 + 5., nm, ar > .5 ? CAPA_ESTRELLA : CAPA_ESCAMA, 0., gH); c *= 1. + uTrama.x*tH.x*.9*monte; gG = gG*(1. - .4*monte) + gH*1.2*monte; }
+        nm = normalize(nm - gG*uTrama.y*2.2); }`;
   // Al atardecer el sol llega bajo: donde da, la arena queda dorada; donde no, morada; y lo mojado refleja el cielo.
   SUELO.brillo = `
       if (esArena > .01) {

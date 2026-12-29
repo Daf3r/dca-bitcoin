@@ -35,8 +35,8 @@ function placaDeCarey(cu, pol, { alto = 1.5, tonos, sem = 1, n = 6 } = {}) {
 /** Un racimo de lapas: conitos de cal con su boca, pegados donde nadie los rasca. `M4`, el sitio: su `y` sale de la superficie. */
 function lapas(c, M4, sem, n = 5) {
   const az = semilla(sem * 17 + 5), m = c.m; c.m = m.clone().multiply(M4);
-  for (let i = 0; i < n; i++) { const a = i * 2.4 + az(), d = i ? 0.34 + 0.13 * i : 0, r = 0.42 - 0.035 * i, Q = 8, F = [[1, -0.12], [0.8, 0.3], [0.52, 0.62], [0.4, 0.66], [0.3, 0.42], [0.02, 0.36]], C = ['#c9b79c', '#efe2cb', '#f6ead6', '#d8c4a4', '#a08a76', '#7d6a5a'], ox = Math.cos(a) * d, oz = Math.sin(a) * d;
-    const g = manta(F.length, Q, (k, f) => { const t = (k / Q) * ARO, w = r * F[f][0] * (1 + (f < 3 ? 0.13 * (k % 2 ? 1 : -1) : 0)); return [ox + Math.cos(t) * w, F[f][1] * r * 1.25, oz + Math.sin(t) * w, C[f]]; }); alDerecho(g[0], (k) => (k % F.length < 3 ? { x: g[0].attributes.position.getX(k) - ox, y: 0.4, z: g[0].attributes.position.getZ(k) - oz } : null)); c.pon(...g); }
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + az(), d = i ? 0.34 + 0.13 * i : 0, r = 0.42 - 0.035 * i, Q = 12, F = [[1, -0.12], [0.8, 0.3], [0.52, 0.62], [0.4, 0.66], [0.3, 0.42], [0.02, 0.36]], C = ['#c9b79c', '#efe2cb', '#f6ead6', '#d8c4a4', '#a08a76', '#7d6a5a'], ox = Math.cos(a) * d, oz = Math.sin(a) * d;
+    const g = manta(F.length, Q, (k, f) => { const t = (k / Q) * ARO, w = r * F[f][0] * (1 + (f < 3 ? 0.07 * (k % 2 ? 1 : -1) : 0)); return [ox + Math.cos(t) * w, F[f][1] * r * 1.25, oz + Math.sin(t) * w, C[f]]; }); alDerecho(g[0], (k) => (k % F.length < 3 ? { x: g[0].attributes.position.getX(k) - ox, y: 0.4, z: g[0].attributes.position.getZ(k) - oz } : null)); c.pon(...g); }
   c.m = m;
 }
 const asiento = (p, n) => { const x = new T.Vector3(0.3, 0.1, 1).cross(n).normalize(); return new T.Matrix4().makeBasis(x, n.clone(), new T.Vector3().crossVectors(x, n)).setPosition(p); };

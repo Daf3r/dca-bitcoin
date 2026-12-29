@@ -1,12 +1,12 @@
 // El campamento del millón: la almeja gigante con su perla, sobre un plato de coral que sale de la ladera. Cerrada, deja ver una rendija; al llegar, la valva de arriba se levanta, el manto se desdobla y la perla sube y alumbra.
 import * as T from 'three';
 import { cerebro, manta, tubos, valva } from './piezas-mar.js';
-import { mezcla, paso, tope } from './util.js';
+import { hecho, mezcla, paso, tope } from './util.js';
 
 const { PI, sin, cos, abs, min } = Math, ARO = PI * 2, C0 = new T.Color(), C1 = new T.Color(), mez = (a, b, t) => `#${C0.set(a).lerp(C1.set(b), tope(t)).getHexString()}`;
 export const ALMEJA = { fuera: '#a07fe0', raya: '#d9c6f7', filo: '#fff6ea', nacar: '#ffd3e2', manto: '#1fb8b0', manto2: '#2f6fd6', lunar: '#bff7e6', perla: '#fff4dc', plato: '#f0705a', plato2: '#ffb7a3' };
 /** `m`, lo quieto; `a`, lo que se abre; `h`, halos. En el origen, el centro del plato, al ras de su cara de arriba. Mira a +z. `pie`, cuánto baja el tallo hasta la ladera. */
-export function almejaConPerla(m, a, h, { c = 1, pie = 7, s = 1, K = ALMEJA } = {}) {
+export const almejaConPerla = hecho('concha', function almejaConPerla(m, a, h, { c = 1, pie = 7, s = 1, K = ALMEJA } = {}) {
   const en = (q, f) => m.en(q, () => a.en(q, f));
   en({ s }, () => {
     // El plato: tallo, vuelo y filo ondulado, como las mesas del arrecife.
@@ -29,4 +29,4 @@ export function almejaConPerla(m, a, h, { c = 1, pie = 7, s = 1, K = ALMEJA } = 
     a.con({ c, en: ce, s: 0.8, d: [0, -0.35, -0.2], t: [0.35, 0.95], luz: 0.6, l: [0.4, 1] }, () => a.pon(new T.SphereGeometry(1.12, 28, 20), (x, y, z) => mez(mez(K.perla, '#ffd9ea', paso(0.1, -0.9, y)), '#ffffff', paso(0.55, 1, (y + z - x * 0.6) / 1.5)), { x: ce[0], y: ce[1] + 0.42, z: ce[2] }));
     const w = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(a.m).toArray(); h.push([...w(0, 2.2, 1.6), 7.6, c, 0.4, '#4d6f96', 0.06], [...w(0, 2.1, 1.7), 3, c, 0.35, '#8a6a3c', 0.1]);
   });
-}
+});

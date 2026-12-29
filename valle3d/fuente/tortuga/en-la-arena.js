@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { mate, U } from '../materiales.js';
 import { gira, suela } from '../pasos-parada.js';
-import { arranca, mezcla, Modelo, paso, ruido, semilla, tope } from '../util.js';
+import { arranca, mezcla, Modelo, paso, ruido, semilla, tope } from './util.js';
 import { MAR } from './piezas-mar.js';
 
 const { PI, sin, cos, abs, hypot, max, min, atan2 } = Math;

@@ -2,7 +2,7 @@
 // de ../orilla-suelo.js.
 import * as T from 'three';
 import { GRUESO } from '../plantas.js';
-import { paso, ruido } from '../util.js';
+import { paso, ruido } from './util.js';
 import { PLAYA } from './orilla-lugares.js';
 
 const { abs, sin } = Math, tonos = (...l) => l.map((c) => new T.Color(c));

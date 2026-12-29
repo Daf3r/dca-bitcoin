@@ -4,7 +4,7 @@ import * as T from 'three';
 import { MAR } from './piezas-mar.js';
 import { abanico } from './casas.js';
 import { conchita } from './plaza-mar.js';
-import { semilla } from './util.js';
+import { hecho, semilla } from './util.js';
 
 const { PI } = Math, ARO = PI * 2;
 export const PIEDRA = ['#dfb99e', '#f0d9c0', '#c99a84'];
@@ -34,11 +34,11 @@ export function claroDeMuelle(m, L, VIA, i, az) {
   }
 }
 /** El frente del andén: un malecón de piedra de coral, con el pie más oscuro, hileras de cantos y abanicos. x0 a x1, de y = -4.8 a `alto`, en z. */
-export function malecon(m, x0, x1, alto, z) {
+export const malecon = hecho('estrella', function malecon(m, x0, x1, alto, z) {
   const w = x1 - x0, cx = (x0 + x1) / 2, az = semilla(41); m.bloque(w - 0.1, alto + 4.6, 0.62, PIEDRA[0], { x: cx, y: (alto - 4.6) / 2, z: z - 0.4, r: 0.12 }).bloque(w + 0.1, 0.3, 0.86, MAR.cal, { x: cx, y: alto - 0.12, z: z - 0.32, r: 0.08 });
   const n = 5, v = w / n; for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * v; m.en({ x, y: 1.6, z: z - 0.08 }, () => incrusta(m, v, alto - 2.3, i + 11, { n: 7, conchas: 0 })); m.en({ x, y: alto * 0.5 + 0.4, z: z - 0.04 }, () => abanico(m, 1.35, [[MAR.coral, MAR.cal], [MAR.poza, MAR.cal], [MAR.rosa2, MAR.cal]][i % 3], { hondo: 0.14 })); }
   for (let i = 0; i <= n; i++) m.tubo([[x0 + i * v, -4.6, z + 0.1], [x0 + i * v, 1.5, z + 0.04], [x0 + i * v + (az() - 0.5) * 0.06, alto + 0.1, z]], 0.17, i % 2 ? MAR.tronco : MAR.tronco3, { n: 7, tramos: 3 });
-}
+});
 /** Los toques de mar de la máquina: un abanico por escudo, el salvavidas en la cabina y una guirnalda de boyas a lo largo de la caldera. */
 export function maquinaDeMar(m) {
   m.en({ x: 1.99, y: 0.98, ry: PI / 2 }, () => abanico(m, 0.82, [MAR.coral, MAR.cal], { ancho: 1.15 }));

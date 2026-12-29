@@ -2,7 +2,7 @@
 // Cada planta sigue el trato de plantas.js: `(modelo, x, y, z, tamaño, azar, tono, c)`; `c`, si viene, da el alto del suelo en cada punto para lo que se arrastra. Nada de bolas verdes: las copas son hojas, puestas una por una.
 import * as T from 'three';
 import { roca } from '../camino.js';
-import { mezcla, Modelo, semilla } from '../util.js';
+import { mezcla, Modelo, semilla } from './util.js';
 import { MAR } from './piezas-mar.js';
 
 const { PI, sin, cos, abs, hypot, max, min, floor } = Math, ARO = PI * 2, C1 = new T.Color(), V1 = new T.Vector3(), hechas = new Map();

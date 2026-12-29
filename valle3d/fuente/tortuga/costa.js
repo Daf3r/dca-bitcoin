@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { MAR, manta } from './piezas-mar.js';
 import { abanico, ronda, sombra } from './casas.js';
-import { mezcla, mezclaColor as entre, Modelo, paso, semilla } from './util.js';
+import { hecho, mezcla, mezclaColor as entre, Modelo, paso, semilla } from './util.js';
 
 const { PI, sin, cos, abs, max, min, hypot, floor } = Math, ARO = PI * 2;
 /** Una hoja redonda (de uva o de riñonina): un abanico de `n` triángulos, hundido en el nervio. Mira hacia +y y nace en (0, 0, 0) hacia +z. */
@@ -87,7 +87,7 @@ export function peinado() {
 /** Dónde queda cada poza del estero: [cuánto del cauce, medio ancho, medio fondo, giro]. */
 export const GRADAS = [[0.2, 2.5, 1.75, 0.2], [0.36, 2.15, 1.6, -0.35], [0.51, 2.75, 1.85, 0.15], [0.655, 2.3, 1.7, -0.2], [0.79, 2.9, 1.95, 0.1]];
 /** Una poza de marea con su labio de piedra de coral, y las piedras del borde. `m`, la piedra; `agua(geo)`, el agua viva; `suelo(x, z)`. */
-export function pozasEnGradas(m, agua, cauce, suelo, cuantas = 5) {
+export const pozasEnGradas = hecho('estrella', function pozasEnGradas(m, agua, cauce, suelo, cuantas = 5) {
   const az = semilla(61), C = ['#f0d6bc', '#e2b9a0', '#fbeedb'];
   for (const [k, [t, A, B, giro]] of GRADAS.slice(0, cuantas).entries()) {
     const p = cauce[floor(t * (cauce.length - 1))].p, [X, Z] = [p.x, p.z], y = p.y + 0.02, onda = (a) => 1 + 0.07 * sin(a * 3 + k * 2) + 0.045 * sin(a * 7 + k), en = (a, r) => { const u = sin(a) * A * onda(a) * r, v = cos(a) * B * onda(a) * r; return [X + u * cos(giro) + v * sin(giro), Z - u * sin(giro) + v * cos(giro)]; };
@@ -96,10 +96,10 @@ export function pozasEnGradas(m, agua, cauce, suelo, cuantas = 5) {
     const g = new T.CircleGeometry(1, 30).rotateX(-PI / 2), q = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), r = hypot(x, z), a = Math.atan2(x, z), [x1, z1] = r < 1e-5 ? [X, Z] : en(a, 1.0 * r); q.setXYZ(i, x1, y + 0.03, z1); u.setXY(i, r * 0.93, a * 1.4 + k * 3); } agua(g);
     for (let i = 0; i < 6; i++) { const a = i * 1.05 + az() * 0.4, [x, z] = en(a, 1.17 + az() * 0.16), s = 0.24 + az() * 0.3; if (abs(sin(a / 2)) < 0.2) continue; m.pon(piedraDeCoral(i % 3), null ?? ((_x, yy) => (yy > 0.2 ? C[i % 3] : sombra(C[i % 3], 0.86))), { x, y: max(y - 0.02, suelo(x, z)) - 0.04, z, ry: az() * 6, s, sy: s * 0.8 }); }
   }
-}
+});
 // ── El claro de enfrente ──
 /** Tres pilotes de muelle amarrados con soga: donde se paran los pájaros. Las tres puntas quedan donde estaban las ramas del palo seco. */
-export function pilotes(m, [x, z], ramas) {
+export const pilotes = hecho('palo', function pilotes(m, [x, z], ramas) {
   m.en({ x, y: -0.06, z }, () => {
     for (const [i, [a, b, c]] of ramas.entries()) {
       const r = [0.17, 0.21, 0.18][i]; m.tubo([[a * 0.62, -0.4, c + (i - 1) * 0.1], [a * 0.85, b * 0.5, c], [a, b - 0.05, c]], (t) => r * (1.08 - 0.12 * t), (_x, y) => (y < 0 ? MAR.tronco2 : [MAR.tronco3, MAR.tronco, '#b99b78'][i]), { n: 9, tramos: 5, tapas: false });
@@ -109,12 +109,12 @@ export function pilotes(m, [x, z], ramas) {
     for (const [h, k] of [[1.05, 1], [1.28, 1], [1.17, 1]]) m.tubo([[-0.95, h, 0.3], [0, h + 0.03, 0.27], [1.05, h - 0.02, 0.32], [1.1, h, -0.02], [0, h, -0.22], [-0.95, h, 0]], 0.05 * k, MAR.soga, { n: 5, tramos: 18, cerrado: true });
     m.en({ x: 0.32, y: 0.98, z: 0.42, rz: 0.12 }, () => m.esfera(0.19, MAR.coral, { sy: 1.2, n: 10 }).cil(0.2, 0.2, 0.09, MAR.cal, { n: 10 }).cil(0.04, 0.04, 0.16, MAR.soga2, { y: 0.26, n: 5 }));
   });
-}
+});
 /** La piedra cerebro, en el sitio del tocón: plana por arriba, a la misma altura. */
-export function piedraCerebro(m, x, z, alto) {
+export const piedraCerebro = hecho('cerebro', function piedraCerebro(m, x, z, alto) {
   m.pon(...manta(8, 56, (i, j) => { const a = (j / 56) * ARO, t = i / 8, s = sin(a * 8 + sin(t * 8) * 1.5), r = i === 8 ? 0.01 : [0.86, 0.9, 0.88, 0.82, 0.72, 0.56, 0.38, 0.2][i], y = [-0.1, 0.16, 0.4, 0.6, 0.72, 0.775, 0.79, 0.79, 0.79][i] * (alto / 0.78); return [x + sin(a) * r * (1 + 0.035 * s), y - (i > 4 ? 0.012 * (1 - s) : 0), z + cos(a) * r * 0.94 * (1 + 0.035 * s), s > 0.1 ? '#f3d8bd' : i > 4 ? '#e2b79c' : '#d6a890']; }, true));
   for (const [a, b, s, c] of [[0.86, 0.5, 0.3, MAR.coral], [-0.8, 0.62, 0.24, MAR.rosa2]]) m.en({ x: x + a, y: 0, z: z + b, rx: -0.9, ry: a }, () => abanico(m, s, [c, MAR.cal]));
-}
+});
 /** Un lirio de playa, blanco, de pétalos largos y finos. En el sitio y a la altura de cada flor de antes. */
 export function lirio(m, { x, y, z, ry = 0, rx = 0.55, c = '#fff8ee', k = 1 }) { m.en({ x, y, z, ry, rx, s: k }, () => { for (let i = 0; i < 6; i++) m.pon(petalo(), [entre(c, '#ffe9b0', 0.3), c], { ry: i * 1.0472 + (i % 2) * 0.12, rx: -0.12 + (i % 2) * 0.1 }); m.torno([[0.02, 0], [0.05, 0.1], [0.12, 0.2], [0.1, 0.19]], (_x, yy) => (yy > 0.15 ? '#fff3c8' : '#cfe0a0'), { n: 8 }); for (let i = 0; i < 3; i++) m.tubo([[0, 0.1, 0], [sin(i * 2.1) * 0.13, 0.32, cos(i * 2.1) * 0.13]], 0.012, MAR.miel, { n: 3, tramos: 1, tapas: false }); }); }
 let petaloG; const petalo = () => { if (petaloG) return petaloG; const f = (s) => manta(4, 2, (i, j) => { const t = i / 4, w = 0.062 * sin(PI * (0.14 + 0.8 * t)), l = j - 1; return [l * w, 0.03 + 0.14 * sin(t * 2.2) - 0.1 * t * t + 0.02 * abs(l), 0.03 + t * 0.4, '#fff']; }, s < 0)[0], a = f(1), b = f(-1), g = new T.BufferGeometry(), N = a.attributes.position.count; for (const k of ['position', 'normal']) g.setAttribute(k, new T.Float32BufferAttribute([...a.attributes[k].array, ...b.attributes[k].array], 3)); g.setIndex([...a.index.array, ...[...b.index.array].map((i) => i + N)]); return (petaloG = g); };
@@ -130,12 +130,12 @@ export function monteDeUva(m, [x, z, k], semi, y) {
   m.en({ x: x + 0.05 * k, y: y - 0.18, z: z + 0.62 * k, ry: 0.5, s: k }, () => caracolVacio(m));
 }
 /** Una caracola gigante medio enterrada, de labio rosado. Mide 2.1 × 1.2 m. */
-export function caracolVacio(m) {
+export const caracolVacio = hecho('concha', function caracolVacio(m) {
   m.pon(...manta(22, 14, (i, j) => { const s = i / 22, a = (j / 14) * ARO, g = s < 0.62 ? 0.56 * (s / 0.62) ** 1.15 : 0.56 * (1 - 0.72 * paso(0.62, 1, s)), v = cos(s * 4.6 * ARO - a), nudo = max(0, v) ** 6 * max(0, cos(a * 6)) ** 2 * paso(0.68, 0.5, s), r = 0.015 + g * (1 + 0.1 * v * paso(0.7, 0.5, s) + 0.22 * nudo), boca = paso(0.5, 0.62, s) * paso(1, 0.9, s) * paso(0.3, 0.75, a) * paso(2.2, 1.8, a); return [(s - 0.5) * 2.1, 0.42 + cos(a) * r * 1.02, sin(a) * r, boca > 0.3 ? entre('#f9a596', '#d8685c', boca) : entre(MAR.cal, '#e3b48e', (0.5 - 0.5 * v) ** 2 * 0.9)]; }, true));
   const labio = Array.from({ length: 9 }, (_, i) => { const t = i / 8, s = 0.56 + 0.4 * t; return [(s - 0.5) * 2.1, 0.1 + 0.18 * sin(PI * t), 0.5 + 0.34 * sin(PI * t) ** 0.7 - 0.12 * t]; }); m.tubo(labio, 0.075, '#ffd3c4', { n: 6, tramos: 12 });
-}
+});
 /** La tortuga de arena que alguien hizo enfrente de la plaza: el lomo lleva conchas por placas, y los ojos son dos piedritas. Mide 4.4 × 0.95 × 3.6 m, mirando a +x. */
-export function tortugaDeArena(m, suelo = () => 0) {
+export const tortugaDeArena = hecho('seca', function tortugaDeArena(m, suelo = () => 0) {
   const A = ['#cf9f69', '#e2b985', '#b98652'], arena = (x, y, z) => entre(A[2], A[1], 0.3 + 0.5 * paso(0, 0.8, y) + 0.2 * sin(x * 7 + z * 5));
   // El montón: el lomo, y un ruedo de arena removida que lo funde con el piso.
   ronda(m, 7, 36, (a, i) => { const [r, h] = [[1.85, -0.14], [1.62, 0.03], [1.42, 0.12], [1.3, 0.34], [1.05, 0.62], [0.66, 0.82], [0.3, 0.9], [0.01, 0.92]][i], x = sin(a) * r * 1.14, z = cos(a) * r * 0.92 * (1 - 0.1 * sin(a)); return [x, h + suelo(x, z) + (i < 2 ? 0.03 * sin(a * 9) : 0), z, i < 2 ? A[1] : arena(x, h, z)]; });
@@ -148,7 +148,7 @@ export function tortugaDeArena(m, suelo = () => 0) {
   m.esfera(0.52, arena, { x: 2.02, y: 0.34 + suelo(2, 0), sx: 1.1, sy: 0.9, sz: 0.94, n: 16 }).esfera(0.36, arena, { x: 1.5, y: 0.26, sy: 0.8, n: 10 });
   for (const s of [-1, 1]) { m.esfera(0.075, MAR.tinta, { x: 2.33, y: 0.5, z: s * 0.3, n: 8 }).esfera(0.1, MAR.cal, { x: 2.29, y: 0.5, z: s * 0.275, n: 8 }); m.esfera(1, arena, { x: 1.05, y: 0.13 + suelo(1, s * 1.5), z: s * 1.5, sx: 0.98, sy: 0.2, sz: 0.36, ry: s * 0.75, n: 14 }).esfera(1, arena, { x: -1.42, y: 0.1, z: s * 1.02, sx: 0.55, sy: 0.17, sz: 0.27, ry: s * -0.7, n: 10 }); }
   m.tubo([[2.5, 0.3, -0.22], [2.58, 0.27, 0], [2.5, 0.3, 0.22]], 0.028, '#8f6844', { n: 4, tramos: 5 });
-}
+});
 /** Cerca de duna: palitos con dos sogas, para que el viento deje la arena. `l`, los puntos [x, z]. */
-export function cercaDeDuna(m, l, suelo) { const az = semilla(9), P = l.map(([x, z]) => new T.Vector3(x, 0, z)), c = new T.CatmullRomCurve3(P), n = Math.round(c.getLength() / 0.62), q = c.getSpacedPoints(n); q.forEach((p, i) => { p.y = suelo(p.x, p.z); m.cil(0.045, 0.06, 1.25, i % 3 ? MAR.tronco3 : MAR.tronco, { x: p.x, y: p.y + 0.42, z: p.z, rz: (az() - 0.5) * 0.22, rx: (az() - 0.5) * 0.16, n: 5 }); }); for (const h of [0.42, 0.8]) m.tubo(q.map((p) => [p.x, p.y + h, p.z]), 0.026, MAR.soga2, { n: 3, tramos: n, tapas: false }); }
+export const cercaDeDuna = hecho('palo', function cercaDeDuna(m, l, suelo) { const az = semilla(9), P = l.map(([x, z]) => new T.Vector3(x, 0, z)), c = new T.CatmullRomCurve3(P), n = Math.round(c.getLength() / 0.62), q = c.getSpacedPoints(n); q.forEach((p, i) => { p.y = suelo(p.x, p.z); m.cil(0.045, 0.06, 1.25, i % 3 ? MAR.tronco3 : MAR.tronco, { x: p.x, y: p.y + 0.42, z: p.z, rz: (az() - 0.5) * 0.22, rx: (az() - 0.5) * 0.16, n: 5 }); }); for (const h of [0.42, 0.8]) m.tubo(q.map((p) => [p.x, p.y + h, p.z]), 0.026, MAR.soga2, { n: 3, tramos: n, tapas: false }); });
 

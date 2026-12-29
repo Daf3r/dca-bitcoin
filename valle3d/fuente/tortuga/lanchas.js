@@ -4,17 +4,17 @@ import * as T from 'three';
 import { MAR, cerebro, cuernos, erizo, manta, red, tronco, tubos } from './piezas-mar.js';
 import { mate } from './materiales.js';
 import { abanico, PALMA, techoDePalma } from './casas.js';
-import { mezclaColor as entre, Modelo, semilla } from './util.js';
+import { hecho, mezclaColor as entre, Modelo, semilla } from './util.js';
 
 const { PI, sin, cos, abs, min, max, floor } = Math, ARO = PI * 2;
 /** Una lancha: casco, filo, bancas y su franja. Mira a +x; `L`, media eslora. `llena`: adentro va tierra, a esa altura. */
-export function lancha(m, { L = 2.0, A = 0.82, H = 0.78, C = [MAR.coral, MAR.cal, MAR.poza], llena, bancas = true, lados = 22 } = {}) {
+export const lancha = hecho('salitre', function lancha(m, { L = 2.0, A = 0.82, H = 0.78, C = [MAR.coral, MAR.cal, MAR.poza], llena, bancas = true, lados = 22 } = {}) {
   const casco = (k, y0, col, dentro) => m.pon(...manta(5, lados, (i, j) => { const a = (j / lados) * ARO, t = i / 5, b = t * PI * 0.5, r = sin(b) ** 0.72, x = cos(a) * L * k * (0.72 + 0.28 * r) * min(1, r + 0.0), z = sin(a) * A * k * r * (1 - 0.35 * cos(a) ** 4), sube = 0.3 * (x / (L * k)) ** 2 * t; return [x, y0 - cos(b) * H * k + sube, z, col(t, a)]; }, dentro));
   casco(1, 0, (t) => (t > 0.9 ? C[1] : C[0]), false); casco(0.93, 0.02, () => (llena === undefined ? MAR.tronco3 : '#6b4a34'), true);
   const b = Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * ARO, x = cos(a), z = sin(a); return [x * L * 0.99, 0.3 * x * x + 0.02, z * A * 0.98 * (1 - 0.35 * x ** 4)]; }); m.tubo(b, 0.07, C[2], { cerrado: true, tramos: 36, n: 6 });
   if (bancas) for (const x of [-0.42, 0.18]) m.bloque(0.36, 0.08, A * 1.66, MAR.tronco3, { x: x * L, y: -0.02, r: 0.03 });
   if (llena !== undefined) m.cil(1, 1, 0.08, '#7a563c', { y: llena, sx: L * 0.86, sz: A * 0.76, n: 26 });
-}
+});
 /** La barca de la poza, en el lugar de la de siempre: los remos adentro, una red y su flotador. */
 export function barca(m) {
   lancha(m, {}); m.cil(1, 1, 0.05, MAR.tronco3, { y: -0.24, sx: 1.64, sz: 0.63, n: 26 });
@@ -36,11 +36,11 @@ export function poza(m, orilla, suelo, libre) {
 }
 export function anemona(m, r, [a, b]) { m.cil(r * 0.8, r, r * 0.8, a, { y: r * 0.3, n: 9 }); for (let i = 0; i < 8; i++) { const g = i * 2.4, q = r * (0.3 + 0.7 * (i / 8)); m.tubo([[cos(g) * q * 0.7, r * 0.6, sin(g) * q * 0.7], [cos(g) * q * 1.25, r * 1.3, sin(g) * q * 1.25]], r * 0.13, i % 2 ? a : b, { n: 4, tramos: 1, tapas: false }).pon(new T.OctahedronGeometry(r * 0.17, 0), b, { x: cos(g) * q * 1.25, y: r * 1.3, z: sin(g) * q * 1.25 }); } }
 /** Una lancha varada junto al muelle, con su nombre en color y su red tendida entre dos palos. */
-export function varadero(m) {
+export const varadero = hecho('palo', function varadero(m) {
   m.en({ y: 0.6, rx: 0.16, ry: 0.35 }, () => lancha(m, { L: 1.7, A: 0.72, C: [MAR.poza, MAR.cal, MAR.coral] }));
   for (const x of [-1.5, 1.5]) tronco(m, [[x, -0.2, -1.1], [x * 1.02, 1, -1.12], [x, 1.95, -1.1]], 0.085, { sem: x + 4, n: 6, nudos: 1 });
   red(m, (u, w) => [(u - 0.5) * 3, 1.85 - 0.16 * sin(PI * u) - w * (1.2 - 0.1 * sin(PI * u)), -1.1 + 0.06 * sin(u * 9)], 9, 4, { r: 0.016 }); for (let i = 1; i < 6; i++) m.esfera(0.09, i % 2 ? MAR.coral : MAR.cal, { x: (i / 6 - 0.5) * 3, y: 1.88 - 0.16 * sin((PI * i) / 6), z: -1.1, n: 7 });
-}
+});
 
 /** El huerto: dos lanchas viejas llenas de tierra, en el lugar de los surcos, un ruedo de arena y la cerca de palitos con soga. `pon(u, v, f)` pone algo en el suelo del huerto. */
 export function lanchasDelHuerto(m, pon, { W, D, FILAS, y0 = () => 0 }) {

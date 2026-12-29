@@ -5,17 +5,17 @@ import { MAR, flotador, tronco } from './piezas-mar.js';
 import { altura } from './terreno.js';
 import { abanico, los2, techoDePalma } from './casas.js';
 import { conchita, maceta } from './plaza-mar.js';
-import { semilla } from './util.js';
+import { hecho, semilla } from './util.js';
 
 const { PI, sin } = Math, TABLA = '#f3dcae';
 /** Una ola pintada, en relieve: el agua, su cresta que se enrosca y la espuma. De x0 a x1, con `n` olas; asienta en y y mide `h`. */
-export function ola(m, x0, x1, y, z, h, n, { C = [MAR.poza2, MAR.poza, MAR.cal], fondo = 0.05 } = {}) {
+export const ola = hecho('salitre', function ola(m, x0, x1, y, z, h, n, { C = [MAR.poza2, MAR.poza, MAR.cal], fondo = 0.05 } = {}) {
   const w = (x1 - x0) / n; for (let i = 0; i < n; i++) m.en({ x: x0 + i * w, y, z }, () => {
     const s = new T.Shape(); s.moveTo(0, 0).lineTo(0, h * 0.34).bezierCurveTo(w * 0.3, h * 0.36, w * 0.38, h * 1.06, w * 0.72, h).bezierCurveTo(w * 0.98, h * 0.94, w * 0.98, h * 0.5, w * 0.8, h * 0.52).bezierCurveTo(w * 0.7, h * 0.54, w * 0.74, h * 0.7, w * 0.8, h * 0.7).bezierCurveTo(w * 0.66, h * 0.76, w * 0.6, h * 0.36, w, h * 0.34).lineTo(w, 0).lineTo(0, 0);
     m.placa(s, fondo, i % 2 ? C[1] : C[0], { curva: 4 });
     m.tubo([[w * 0.06, h * 0.36, fondo], [w * 0.36, h * 0.68, fondo], [w * 0.62, h * 0.99, fondo], [w * 0.86, h * 0.9, fondo], [w * 0.92, h * 0.68, fondo], [w * 0.8, h * 0.54, fondo]], (t) => h * (0.05 + 0.03 * sin(t * PI)), C[2], { n: 4, tramos: 8, tapas: false });
   });
-}
+});
 /** @returns {number[][]} las dos hojas de la puerta: desde qué pieza, cuántas y su bisagra. */
 export function escuela(m, v, hal, { ESCUELA, PISO_E, FRENTE, MARCO, PARED, BASE, MURAL, deEscuela }) {
   const hojas = [], az = semilla(570), W = 7.4, D = 4.4, H = 3.55, [X, Z, ry] = ESCUELA;

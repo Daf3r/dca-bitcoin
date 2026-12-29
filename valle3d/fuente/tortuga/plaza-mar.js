@@ -4,7 +4,7 @@ import * as T from 'three';
 import { MAR, cuernos, flotador, manta, placaDeCarey, red, soga, tortuguita, tronco } from './piezas-mar.js';
 import { abanico, los2, ojo, ronda, sombra, arco as arcoDe } from './casas.js';
 import { ALERO, FAROL, medioArco, poste, TARIMA, tarima, TRASERA } from './quiosco.js';
-import { mezcla, mezclaColor as entre, paso, semilla } from './util.js';
+import { hecho, mezcla, mezclaColor as entre, paso, semilla } from './util.js';
 
 const { PI, sin, cos, abs, max, min } = Math, ARO = PI * 2;
 
@@ -17,7 +17,7 @@ const { PI, sin, cos, abs, max, min } = Math, ARO = PI * 2;
  * Un caparazón bajo y ancho, de placas de verdad: una de seis lados al centro, seis alrededor, seis de relleno en la orilla y, abajo, el faldón de placas marginales, que abre hacia afuera. Se asienta en y = 0 y sube `H`.
  * `C`: [junta, orilla, medio, centro].
  */
-export function caparazonDePlacas(m, R, H, { C = ['#ffe9bd', '#1f5a68', '#2b8a86', '#66bda0'], ambar = '#f0b860', sx = 1.07, sz = 0.96, faldon = 14, baja = 0.16, giro = 0 } = {}) {
+export const caparazonDePlacas = hecho('carey', function caparazonDePlacas(m, R, H, { C = ['#ffe9bd', '#1f5a68', '#2b8a86', '#66bda0'], ambar = '#f0b860', sx = 1.07, sz = 0.96, faldon = 14, baja = 0.16, giro = 0 } = {}) {
   const Q = 0.885 * R, domo = (x, z) => { const r = min(1, Math.hypot(x, z) / R); return H * (1 - r * r) ** 0.62; }, en = (x, z, sale) => { const e = 0.02 * R, nx = domo(x - e, z) - domo(x + e, z), nz = domo(x, z - e) - domo(x, z + e), n = Math.hypot(nx, 2 * e, nz); return [(x + (nx / n) * sale) * sx, domo(x, z) + ((2 * e) / n) * sale, (z + (nz / n) * sale) * sz]; };
   m.en({ ry: giro }, () => {
     // Las juntas: un domo liso, claro, debajo de todo.
@@ -30,7 +30,7 @@ export function caparazonDePlacas(m, R, H, { C = ['#ffe9bd', '#1f5a68', '#2b8a86
     ronda(m, 2, 36, (a, i) => { const [r, y] = [[R * 1.08, -baja - 0.01], [Q, domo(Q, 0) - 0.12], [0.02, H * 0.55]][2 - i]; return [sin(a) * r * sx, y, cos(a) * r * sz, i ? MAR.tronco3 : '#8a6b4a']; });
     ronda(m, 1, 36, (a, i) => { const r = [Q * 1.0, R * 1.07][i], y = [domo(Q, 0) - 0.05, -baja - 0.02][i]; return [sin(a) * r * sx, y, cos(a) * r * sz, C[0]]; });
   });
-}
+});
 
 /** El quiosco: piso de piedra de coral con su rampa por detrás, ocho horcones con soga, barandas de red y el techo, un caparazón entero. Las medidas son las de ../quiosco.js: ahí caben de pie los osos grandes. */
 export function quiosco(m, v, X, Z, y = 0) {
@@ -61,7 +61,7 @@ export function conchita(c) {
 }
 
 /** La fuente: una almeja gigante abierta sobre coral, dentro de su poza de conchas, y tres tortuguitas que echan agua. Devuelve [los discos y los chorros] para el agua viva. */
-export function fuente(m, X, Z, y = 0) {
+export const fuente = hecho('estrella', function fuente(m, X, Z, y = 0) {
   const o = 0.075, N = 90, pared = [[2.66, -0.05, '#e2b9a0'], [2.74, 0.12, '#e2b9a0'], [2.6, 0.24, MAR.cal2], [2.5, 0.5, MAR.cal], [2.62, 0.84, MAR.cal], [2.6, 0.97, MAR.cal], [2.42, 0.99, MAR.rosa], [2.24, 0.9, MAR.rosa], [2.12, 0.4, '#bfe6dc']];
   m.en({ x: X, y, z: Z }, () => {
     // La poza: el labio de la concha, en ondas parejas.
@@ -86,7 +86,7 @@ export function fuente(m, X, Z, y = 0) {
   for (const a of [-0.62, 0.62, 1.88, -1.88, 2.6, -2.6]) chorro([sin(a) * 1.35, 1.22, cos(a) * 0.9], [sin(a) * 1.74, 0.8, cos(a) * 1.32], 0.12, 0.045);
   for (const a of [0.4, 2.5, 4.6]) chorro([sin(a) * 0.05, 1.14, cos(a) * 0.05], [sin(a) * 0.42, 1.12, cos(a) * 0.34], 0.2, 0.045);
   return partes;
-}
+});
 
 /** La iglesia: nave de cal con techo de concha acanalada, fachada con su frontón, la campana entre dos abanicos y la cruz de madera. `camp`: la campana, que se mece aparte desde [0, 7.18, 0.02]. */
 export function iglesia(m, v, X, Z, camp, y = 0) {
@@ -130,11 +130,11 @@ export function cuatroAguas(m, R, H, { filas = 5, C = ['#e7d3b0', '#d8bf98', '#f
   m.caja(R * 2, 0.05, R * 2, MAR.tronco2, { y: -0.04 }).cil(0.2, 0.3, 0.24, filo, { y: H + 0.06, n: 8 });
 }
 /** La manga de viento de los salvavidas: cinco franjas de coral y cal, panda por su peso. Nace en el mástil y sale hacia +x; 2.1 m de largo. */
-export function manga(m, L = 2.0) {
+export const manga = hecho('tela', function manga(m, L = 2.0) {
   const eje = (t) => [0.2 + L * t * (1 - 0.1 * t), 0.02 - 0.5 * t ** 1.7 + 0.05 * sin(t * 8), 0.1 * sin(t * 5)], F = [0, 0.2, 0.2, 0.4, 0.4, 0.6, 0.6, 0.8, 0.8, 1], tela = (k, dentro) => (i, j) => { const t = F[i] * k, a = (j / 14) * ARO, r = 0.37 - 0.2 * t - (dentro ? 0.012 : 0), [x, y, z] = eje(t); return [x + sin(a) * r * 0.24, y + sin(a) * r, z + cos(a) * r, dentro ? '#d9614f' : (i >> 1) % 2 ? MAR.cal : MAR.coral]; };
   m.pon(...manta(9, 14, tela(1, false))).pon(...manta(1, 14, tela(1, true), true)).pon(new T.TorusGeometry(0.375, 0.03, 5, 18), MAR.tronco2, { x: 0.2, y: 0.02, ry: PI / 2 });
   for (const a of [0.7, 2.6, 4.7]) m.tubo([[0, 0.02, 0], [0.2, 0.02 + sin(a) * 0.36, cos(a) * 0.36]], 0.016, MAR.soga2, { n: 4, tramos: 1 });
-}
+});
 /** La torre del reloj: la caseta de los salvavidas, en alto sobre postes, con techo de tablas a cuatro aguas. La esfera la pone la app en [0, 5.62, 1.55]; aquí, su cerco. */
 export function torre(m, v, X, Z, y = 0) {
   los2(m, v, { x: X, y, z: Z }, () => {
@@ -197,7 +197,7 @@ export function farol(m, v, x, z, hal, y) {
   hal.push([x, y + 4.16, z, 3.4]);
 }
 /** La malla de soga de un flotador: tres aros de pie y uno acostado. */
-export function malla(m, x, y, z, r, c = MAR.soga2) { m.en({ x, y, z }, () => { for (let i = 0; i < 3; i++) m.pon(new T.TorusGeometry(r, r * 0.05, 3, 16), c, { ry: (i * PI) / 3 }); m.pon(new T.TorusGeometry(r, r * 0.055, 3, 16), c, { rx: PI / 2 }); }); }
+export const malla = hecho('soga', function malla(m, x, y, z, r, c = MAR.soga2) { m.en({ x, y, z }, () => { for (let i = 0; i < 3; i++) m.pon(new T.TorusGeometry(r, r * 0.05, 3, 16), c, { ry: (i * PI) / 3 }); m.pon(new T.TorusGeometry(r, r * 0.055, 3, 16), c, { rx: PI / 2 }); }); });
 
 /** Una guirnalda de conchas y vidrio de mar; devuelve dónde van las luces. */
 export function guirnalda(m, a, b, cae, n) {
@@ -225,13 +225,13 @@ export function puesto(m) {
   for (const [x, y, z] of [[0.92, 1.12, -0.12], [1.12, 1.12, 0.22], [0.78, 1.12, 0.3], [0.96, 1.36, 0.12]]) m.esfera(0.19, ['#6f9a45', '#a6c763'], { x, y, z, sy: 1.12, n: 9 });
 }
 /** Un toldo de vela: paños cosidos, comba hacia abajo y filo de soga. De (z, y) atrás a (z, y) adelante. */
-export function vela(m, w, [z0, y0], [z1, y1], [a, b] = [MAR.cal, MAR.coral], { x = 0, ondas = 0.1 } = {}) {
+export const vela = hecho('tela', function vela(m, w, [z0, y0], [z1, y1], [a, b] = [MAR.cal, MAR.coral], { x = 0, ondas = 0.1 } = {}) {
   const N = 12, en = (i, j) => { const u = j / N, t = i / 4, orilla = i === 4 ? 0.09 * cos(u * PI * 12) : 0; return [x + (u - 0.5) * w * (1 - 0.03 * sin(PI * t)), mezcla(y0, y1, t) - ondas * sin(PI * t) * 1.3 - 0.05 * sin(PI * ((j % 4) / 4)) - orilla - (i === 4 ? 0.05 : 0), mezcla(z0, z1, t)]; };
   const col = (j) => (Math.floor(Math.min(j, N - 1) / 2) % 2 ? b : a);
   // Cada paño con su color entero: se ponen por separado para que el filo salga limpio.
   for (let k = 0; k < N; k += 2) { m.pon(...manta(4, 2, (i, j) => [...en(i, k + j), col(k)])); m.pon(...manta(4, 2, (i, j) => { const p = en(i, k + j); return [p[0], p[1] - 0.05, p[2], sombra(col(k), 0.78)]; }, true)); }
   m.tubo(Array.from({ length: N + 1 }, (_, j) => en(4, j)), 0.035, MAR.soga, { n: 4, tramos: 16 }).cil(0.055, 0.055, w + 0.2, MAR.tronco3, { x, y: y0, z: z0, rz: PI / 2, n: 7 });
-}
+});
 /** Una hoja gorda, en dos caras: ancha, de punta redonda y abombada. Nace en 0 y corre hacia +z. */
 let gorda; const hojaGorda = () => (gorda ??= [false, true].map((v) => manta(4, v ? 2 : 4, (i, j) => { const t = i / 4, l = v ? j - 1 : j / 2 - 1, w = 0.27 * sin(PI * (0.1 + 0.8 * t)) ** 0.75; return [l * w, 0.05 * (1 - l * l) + 0.2 * sin(t * 2.3) - 0.2 * t * t - (v ? 0.012 : 0), t * 0.92 * (1 - 0.05 * l * l * t), '#fff']; }, v)[0]));
 /** La maceta: una concha honda, de labio en ondas; las hojas y las flores, como siempre. */

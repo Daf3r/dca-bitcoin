@@ -2,6 +2,7 @@
 // su concha, y tablas pintadas de mar. Qué es cada cosa, en ../piel-letrero.js.
 import * as T from 'three';
 import { capaDePalma, caracol, MAR, tronco, valva } from './piezas-mar.js';
+import { hecho } from './util.js';
 
 const { PI, sin } = Math, FIERRO = '#2f4a52', TABLA = ['#1f646e', '#1b5963'], CANTO = '#174c55';
 
@@ -13,17 +14,17 @@ export const HONDO = { fija: 0.15, gira: 0.13 };
 const vueltas = (m, x, y, n = 4, r = 0.31) => { for (let i = 0; i < n; i++) m.pon(new T.TorusGeometry(r, 0.055, 5, 14).rotateX(PI / 2), i % 2 ? MAR.soga2 : MAR.soga, { x, y: y + i * 0.1, rx: 0.05 * sin(i * 2) }); };
 
 /** El brazo de la carta: un tronco delgado, amarrado al poste. */
-export function brazo(m, x0, x1, y) {
+export const brazo = hecho('palo', function brazo(m, x0, x1, y) {
   tronco(m, [[x1, y - 0.03, 0.115], [(x0 + x1) / 2, y + 0.03, 0.115], [x0, y, 0.115]], 0.14, { sem: 4, n: 8, nudos: 0 });
   for (const x of [x0 + 0.12, x1 - 0.12]) for (const d of [0, 0.09]) m.pon(new T.TorusGeometry(0.14, 0.04, 5, 12).rotateY(PI / 2), d ? MAR.soga2 : MAR.soga, { x: x + d, y, z: 0.115 });
-}
-export function poste(m, x) {
+});
+export const poste = hecho('palo', function poste(m, x) {
   const s = x > 0 ? 1 : -1;
   tronco(m, [[x, -0.25, 0], [x + 0.03 * s, 1.5, 0], [x - 0.02 * s, 3, 0], [x, 4.24, 0]], 0.3, { sem: 3 + s, n: 10, nudos: 2 });
   vueltas(m, x, 2.18);
   vueltas(m, x, 3.98, 2, 0.28);
   for (const [a, z, r] of [[-0.36, 0.2, 0.3], [0.3, 0.3, 0.24], [0.42, -0.14, 0.26], [-0.2, -0.36, 0.24]]) m.pon(new T.IcosahedronGeometry(r, 1), a > 0 ? '#e3cdb0' : '#dcb7a2', { x: x + a, y: 0.04, z, sy: 0.72, ry: a * 7 });
-}
+});
 /** (697) La punta de un poste solo; con `solo`, la rodaja donde asienta su farolito. */
 export function cabeza(m, solo) {
   if (solo) m.cil(0.4, 0.36, 0.16, [MAR.tronco3, MAR.tronco], { x: 0.001, y: 4.27, n: 14 });
