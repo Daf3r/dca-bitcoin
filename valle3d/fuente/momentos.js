@@ -505,7 +505,11 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
       return van.reduce((n, v) => n + (v.topa = v.via ? choca(v).topa : 0), 0);
     };
-    van.sort((p, q) => lejos(p) - lejos(q));
+    // Quienes entran o salen por las puertas empatan a 30 m. En un cruce
+    // estrecho desempata la primera invitación de estos dos guiones, como
+    // al abrir aquí la plaza. Los vecinos de siempre van primero, en su orden.
+    const invitados = turnos.porGuion ? [...(INVITA[vieja.k] ?? []), ...(INVITA[k] ?? [])].map(([q]) => q) : null;
+    van.sort((p, q) => lejos(p) - lejos(q) || (invitados ? invitados.indexOf(p.s.quien) - invitados.indexOf(q.s.quien) : 0));
     let queda = 1e9, mejores = null;
     // Los de más cerca primero. Si así se estorban (una rueda de asientos por donde hay que pasar), los de más adentro primero, y los demás detrás.
     const limpios = van.map((v) => ({ ...v }));

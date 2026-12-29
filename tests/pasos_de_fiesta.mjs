@@ -9,6 +9,14 @@ function cruce(mundo, pasos) {
   console.log('ok', mundo || 'valle', pasos);
 }
 cruce('reino', 'abrepuertas leccion malabares comal malabares libros domingoreal gloria');
+// Al recorrer el año quedan invitados de turnos anteriores. Las mismas parejas
+// a la misma hora pueden salir por otra puerta al abrir la plaza desde cero.
+const feria = 'abrepuertas,aniversario,domingoreal,feria';
+const velada = `${feria},siestareal,velada`;
+cruce('reino', `--antes ${feria} --desde 446.4 abrepuertas leccion`);
+cruce('reino', `--antes ${velada} --desde 1228.7 aniversario posada`);
+cruce('reino', `--antes ${velada} --desde 4580.7 comal velada`);
+cruce('reino', `--antes ${velada} --desde 15569.8 tamales cenareal`);
 cruce('reino', '--talla 2027-10-01 dulces fogata');
 cruce('reino', '--diciembre villancico fogata');
 cruce('', '--talla 2027-05-22 barquitos pizza');

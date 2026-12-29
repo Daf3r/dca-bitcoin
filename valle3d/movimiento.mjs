@@ -5,6 +5,7 @@
 //      node movimiento.mjs --seguidos 24 nada obra=15 nada reparte=5 nada   (uno tras otro, a pie: nadie se encima ni salta; `nada` es la plaza de siempre)
 //      node movimiento.mjs --reales 1/4   (los pasos que de verdad se dan en dos años de calendario, cada uno desde su escena; una parte de cuatro) [645]
 //      node movimiento.mjs --pares malabares comal inaugura siestareal   (esos pasos sueltos, de dos en dos, medidos como los reales) [722]
+//      --antes feria,velada   momentos vistos antes de empezar la medida. Conservan el orden en que se invitó a los vecinos.
 //      --desde 47.3   en qué segundo del reloj empieza (40): quien anda en su rato sale de otro punto, y el paso cambia. [722]
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas rueda playa   (lo que no es un momento de la plaza: `SUELTOS`)
 //      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
@@ -27,6 +28,7 @@ import { build } from './mundos.mjs';
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : Number(arg.splice(i, 2)[1]); };
 const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), DESDE = lee('--desde', 40), PARES = arg.includes('--pares') && Boolean(arg.splice(arg.indexOf('--pares'), 1)), REALES = arg.includes('--reales') ? arg.splice(arg.indexOf('--reales'), 2)[1].split('/').map(Number) : null, llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
 const DICIEMBRE = arg.includes('--diciembre') && Boolean(arg.splice(arg.indexOf('--diciembre'), 1)); // con el portal puesto: el de los globos tiene otro sitio (657)
+const PREVIOS = arg.includes('--antes') ? arg.splice(arg.indexOf('--antes'), 2)[1].split(',') : [];
 const SOLO = arg.includes('--solo') ? arg.splice(arg.indexOf('--solo'), 2)[1] : '';
 const TALLA = arg.includes('--talla') ? arg.splice(arg.indexOf('--talla'), 2)[1] : '2026-12-24';
 /** Lo que se perdona: metros de salto en un cuadro (en un adulto), cuánto se estira un brazo (el motor llega a 1.3) y grados que gira de golpe una patita.
@@ -365,6 +367,7 @@ function seguidos(lista, solo2 = false) {
   if (peluche) m.suma(peluche);
   hayCirco(false);
   m.pon('', true, '', DICIEMBRE);
+  for (const k of PREVIOS) m.pon(k, true, datoDe(k, ''), DICIEMBRE);
   for (const [i, [k, dato = '']] of k0.entries()) {
     const nom = k === 'nada' ? '' : k;
     hayCirco(DE_CIRCO.test(k) || (k === 'nada' && DE_CIRCO.test(k0[i - 1]?.[0] ?? '')));

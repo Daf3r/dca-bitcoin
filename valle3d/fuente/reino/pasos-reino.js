@@ -39,7 +39,8 @@ const alPaso = (s, P, [x, z], [x2, z2]) => {
   const [ax, az] = P.at(-2), p = (d, n) => [x - dx * d + nx * n, z - dz * d + nz * n];
   P.splice(-1, 0, ...[...((ax - x) * dx + (az - z) * dz > 0 ? [p(1, 3.4), p(4, 3.2)] : []), p(3.4, 1.1), p(1.6, 0.2)].filter(([a, b]) => FIJOS.every((e) => e === FIJOS[0] || e.length === 4 || hypot(a - e[0], b - e[1]) > e[2] + 1.5))); // si viene de frente, dobla por fuera
 };
-/** De un rato a otro, `salen`: quién espera, y cuántos segundos, antes de echar a andar; `ancho`: a quién se le dejan más metros. Con `-dic`, lo de diciembre. */
+/** `salen` indica quién espera y cuántos segundos antes de echar a andar. `ancho` deja más metros a quien los necesita.
+ * `porGuion` deshace empates según el reparto de los dos momentos. Con `-dic`, lo de diciembre. */
 export const TURNOS = {
   'aguacero>charcos': { salen: { osezno: 6 } },
   '>villancico-dic': { salen: { vidriera: 2 }, ancho: { heraldo: 0.4 } },
@@ -48,6 +49,7 @@ export const TURNOS = {
   'comereal>sobremesa': { salen: { cantero: 2, cartero: 1 } },
   'comereal>sobremesa-dic': { salen: { cantero: 1, heraldo: 2, juglar: 0.5 }, ancho: { cartero: 0.4 } },
   'aniversario>guardia-dic': { salen: { cantero: 1.5, heraldo: 2, maestra: 3.5, musico: 1 }, ancho: { osezna: 0.4 } },
+  'aniversario>posada': { salen: { dama: 1 } },
   'anuncio>guardia': { ancho: { ronda: 0.2, vidriera: 0.4 } },
   'anuncio>guardia-dic': { salen: { ronda: 1.5 } },
   'arbol>siestareal': { salen: { cantero: 2 } },
@@ -55,7 +57,7 @@ export const TURNOS = {
   'cafe>guardia': { salen: { musico: 4 }, ancho: { cantero: 0.2 } },
   'cenareal>misareal-dic': { salen: { aguadora: 2.5, cartero: 4, maestra: 3.5, osezna: 1.5, osezno: 2.5, reina: 0.5 }, ancho: { aguadora: 0.4, cantero: 0.6, osezno: 0.4, reina: 0.2, vidriera: 0.4 } },
   'cine>velada': { salen: { pescalibros: 2.5, vidriera: 3 }, ancho: { vidriera: 0.2 } },
-  'comal>velada': { salen: { cantero: 2.5, osezna: 2, pescalibros: 3 } },
+  'comal>velada': { porGuion: true, salen: { cantero: 2.5, osezna: 2, pescalibros: 3 } },
   'compras>guardia-dic': { ancho: { heraldo: 0.2 } },
   'concurso>malabares': { salen: { maestra: 1.5 } },
   'cuelga>guardia': { salen: { musico: 3 } },
@@ -115,6 +117,7 @@ export const TURNOS = {
   'sobremesa>sombreros': { salen: { maestra: 2.5 } },
   'sobremesa>tamales-dic': { salen: { heraldo: 3.5 } },
   'sobremesa>vuelo-dic': { salen: { halconera: 1.5, maestra: 4 } },
+  'tamales>cenareal': { salen: { maestra: 1 } },
   'velada>apagon': { salen: { musico: 3 } },
   'vidrio>anuncio-dic': { salen: { osezna: 3.5 } },
   'villancico>cuentos-dic': { salen: { maestra: 2.5, osezno: 3, reina: 2 } },
@@ -127,7 +130,7 @@ export const TURNOS = {
   'vuelo>libros': { salen: { osezno: 3, reina: 3.5 }, ancho: { aguadora: 0.2, cartero: 0.2, maestra: 0.6, pescalibros: 0.6 } },
   'vuelo>libros-dic': { salen: { heraldo: 1, vidriera: 2 }, ancho: { heraldo: 0.6, osezno: 0.6 } },
   'vuelo>mejenga': { salen: { halconera: 1.5 } },
-  'abrepuertas>leccion': { salen: { aguadora: 2 } },
+  'abrepuertas>leccion': { porGuion: true, salen: { aguadora: 2 } },
   'docereal>noche-dic': { salen: { osezno: 2 } },
   'vuelo>cocina': { salen: { halconera: 1 } },
   'comal>telescopio': { salen: { cantero: 1 } },
