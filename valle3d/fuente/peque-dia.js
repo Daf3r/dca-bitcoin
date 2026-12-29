@@ -88,11 +88,11 @@ function solo(c) {
 const suena = (c) => ({ sienta: 0.2, acuesta: 1, duerme: 1, baja: 0.12 + 0.04 * sin(c * 1.35), mece: 0.04 * sin(c * 1.35), manos: [capas([JUNTAS, 1]), capas([JUNTAS, 1])] });
 /** Lo que se tarda en acostarse, después que el chiquitín, y cuánto antes de levantarse abre los ojos: es el último. */
 const ACUESTA = [13, 15.6];
-export const FLOJO = 420;
+export const FLOJO = 20 * 60; // (784) A las 05:10. Puppy abre los ojos cien segundos antes.
 /** Con ellos arriba: lo mismo que el chiquitín, un compás después. */
 const CON_ELLOS = {
   cenan: (c, dura) => EN_LA_CENA.hace?.(c, dura) ?? solo(c * 0.6),
-  duermen: (c, dura) => { const k = paso(...ACUESTA, c), h = RATOS.cuento.hace.chiquitin(601.5 + c * 0.01, 9e9); return k >= 1 ? suena(c) : { ...h, ...(k > 0 && { ...suena(c), sienta: mezcla(1, 0.2, k), acuesta: k }), duerme: max(k, entre(5, 6, 7.4, 8.4, c), 0.3), vuelca: 0, dura }; },
+  duermen: (c, dura) => { const k = paso(...ACUESTA, c), h = RATOS.cuento.hace.chiquitin(601.5 + c * 0.01, 720); return k >= 1 ? suena(c) : { ...h, ...(k > 0 && { ...suena(c), sienta: mezcla(1, 0.2, k), acuesta: k }), duerme: max(k, entre(5, 6, 7.4, 8.4, c), 0.3), vuelca: 0, dura }; },
   despiertan(c, dura) {
     const s = c - (dura - FLOJO);
     if (s <= 0) return suena(c);
@@ -151,10 +151,16 @@ export function donde(p, plan, s, dentro) {
     if (ve > 0) { H.gira = mezcla(H.gira ?? 0, lado, ve); H.cielo = mezcla(H.cielo ?? 0, 0.22, ve); H.duerme = (H.duerme ?? 0) * (1 - ve); H.mece = (H.mece ?? 0) + 0.5 * ve * sin(s * 6.6); H.saluda = max(H.saluda ?? 0, adios); }
     H.sienta = w; H.prepara = 0.6 * (entre(0, 0.15, 0.2, 0.5, u) * (g.t0 > 0 ? 1 : 0) + entre(0, 0.15, 0.2, 0.5, q));
     H.manos = (h.manos ?? [null, null]).map((m) => m && { capas: m.capas.map(([a, n]) => [a, n * k * (a === V.reposa ? 1 : 1 - ve)]) }); // si voltea a ver a alguien, primero baja las manos
+    // (784) También al volver de visita puede estar imitando una seña de sus
+    // hermanos. La mano que vuelve a subir al sentarse rodea la mejilla.
+    if (g.en === 'casa' && k > 0 && k < 1) for (const m of H.manos) {
+      const alza = m?.capas.find(([a]) => a === V.sube)?.[1];
+      if (alza) m.capas.push([AFUERA, 2.6 * alza * (1 - k)]);
+    }
     if (g.en === 'mesa') return { p: alBanco('peque', k, L), L, H, g, come: yaServido(p.L, s - g.c0) && { c: s - g.c0 + RITMO[1], dura: g.dura + RITMO[1], n: RITMO[0] } };
     const e = h.acuesta ?? 0, rz = -(PI / 2 - 0.2) * e, p1 = seSienta('peque', k, L, e, w);
     p1[1] -= 0.215 * L * sin(rz);
-    return { p: p1, rz, L, H, g, carga: h.carga, piso: SUELO, echado: e };
+    return { p: p1, rz, L, H, g, ve, carga: h.carga, piso: SUELO, echado: e };
   }
   const d = enTramo(g, s);
   if (!d || (g.talla === 'abajo' && dentro(d.x, d.z))) return null;

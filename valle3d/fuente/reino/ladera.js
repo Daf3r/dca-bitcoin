@@ -88,7 +88,7 @@ export function refugios() {
   const malla = new T.Mesh(m.geometria(), mate({}, MECE));
   malla.castShadow = malla.receiveShadow = true;
   malla.layers.set(1); // como lo demás pequeño, no se repite en el espejo del agua; la peña y las murallas, sí
-  return { malla, vidrio: new T.Group(), halos: ha, banderas: banderas(b, { luz: true }) }; // las ventanas van en la peña
+  return { malla, vidrio: new T.Group(), halos: ha, banderas: banderas(b, { luz: true, giroTorre: -5 }) }; // las ventanas van en la peña
 }
 /** Lo que se enciende con «Tú»: aquí, la peña entera con sus murallas, sus casas y quienes viven en ellas. */
 export function caminoEncendido() {

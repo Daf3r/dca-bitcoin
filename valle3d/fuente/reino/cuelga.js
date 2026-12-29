@@ -1,6 +1,7 @@
 // Lo que llevan los del reino y se mueve por su cuenta: las cubetas, el banderín, las pelotas, las abejas y el halcón. Va cosido al mismo oso, en dos huesos de más (18 y
-// 19) y en el suelto (8): no suma dibujos. Se mueve después de cada cuadro y todo sale del reloj y del paso: no guarda nada.
+// 19) y en el suelto (8): no suma dibujos. El juglar recuerda qué pelota salió primero para recogerlas incluso si cambia la escena.
 import * as T from 'three';
+import { giraConAgua, planta } from './pasos-agua.js';
 import { hazHalcon } from './halcon.js';
 import { mezcla, paso, tope } from './util.js';
 
@@ -32,6 +33,8 @@ const pon = (h, p, centro, nace, g) => { v.set(centro[0] - nace[0], centro[1] - 
 export function cubetas(o) {
   const l = masHuesos(o, [[-43.4, 50, -0.7], [43.4, 50, -0.7]]);
   return despues(o, (t, h) => {
+    if (h.vueltaAgua) giraConAgua(o, h.vueltaAgua);
+    planta(o);
     const anda = h.anda ?? 0, z = (h.zanco ?? 0) * 2 * PI;
     aPlomo(o);
     for (const [i, c] of l.entries()) c.quaternion.copy(q).multiply(va.setFromEuler(e.set(0.1 * anda * sin(z - 0.9 - i * 0.5) + 0.014 * sin(t * 1.15 + i * 1.7), 0, 0.035 * anda * sin(z * 2 - 0.6 + i) + 0.01 * sin(t * 0.8 + i * 2.2))));
@@ -47,7 +50,10 @@ export function banderin(o) {
     for (const i of MANO[1]) q.multiply(o.huesos[i].quaternion);
     v.set(0, -1, 0).applyQuaternion(q.multiply(tr).invert()); // en las medidas de la trompeta
     const p = hypot(v.x, v.z), anda = h.anda ?? 0;
-    b.quaternion.setFromAxisAngle(ARRIBA, atan2(-v.z, v.x + 0.35 * (1 - p)) + (0.05 + 0.1 * anda) * sin(t * 1.7) + 0.09 * anda * sin((h.zanco ?? 0) * 2 * PI - 0.8) + 0.3 * (h.viento ?? 0) * sin(t * 5.3)).premultiply(tr).multiply(rt);
+    // Bajo la cubierta el aire sale por el frente del quiosco. El banderín del heraldo
+    // cae hacia la plaza y deja a la vista los ojos de quien se refugia a su lado.
+    const rumbo = atan2(-v.z, v.x + 0.35 * (1 - p)) - 1.18 * (h.resguarda ?? 0);
+    b.quaternion.setFromAxisAngle(ARRIBA, rumbo + (0.05 + 0.1 * anda) * sin(t * 1.7) + 0.09 * anda * sin((h.zanco ?? 0) * 2 * PI - 0.8) + 0.3 * (h.viento ?? 0) * sin(t * 5.3)).premultiply(tr).multiply(rt);
   });
 }
 /** Las abejas: van y vienen junto a la colmena, sin pasar por la cara. `abejas`: 1, todas fuera; 0, dentro (de noche y con lluvia). */
@@ -67,32 +73,77 @@ export function abejas(o) {
 /** El juglar. `malabar`, de 0 (las tiene en las palmas) a 1 (las lanza): tres pelotas, una mano y la otra, sin que dos se crucen. */
 export const PELOTAS = [[-18, 41, 31], [23.4, 41, 30], [13.6, 42, 33]];
 // Suben por fuera de la cara y se cruzan por encima del gorro: así nunca le tapan los ojos. Sale por dentro y se recibe por fuera, que es lo que impide que dos se topen.
-const TAU = 0.6, TIENE = 0.5, VUELA = 3 * TAU - TIENE, SUBE = 88, DENTRO = 27, FUERA = 35, LISTA = [-1, 1].map(() => ({ en: [31, 32, 23], dedos: [0.12, 0.08, 1], palma: [-0.06, 1, 0], polo: [45, 20, 0] }));
+const TAU = 0.6, TIENE = 0.5, VUELA = 3 * TAU - TIENE, SUBE = 88, DENTRO = 27, FUERA = 35;
 /** Por dónde anda cada patita: lanza hacia dentro y recibe hacia fuera. */
 const patita = (l, t) => { const w = mod((t - (l < 0 ? 0 : TAU)) / (2 * TAU), 1), c = 1 - TIENE / (2 * TAU), va1 = w < c, k = va1 ? w / c : (w - c) / (1 - c), s = 0.5 - 0.5 * cos(PI * k); return [mezcla(va1 ? DENTRO : FUERA, va1 ? FUERA : DENTRO, s), 33 + (va1 ? 2.4 : -3.6) * sin(PI * k), 22.5]; };
+// En la derecha se separan las dos pelotas lo suficiente para que quepa también la costura.
+// Los tres primeros apoyos son los de reposo, los otros dos están en el centro de cada palma.
+const APOYOS = [[13.1, 42, 33], [-18, 41, 31], [23.9, 41, 30], [-18.8, 41, 31], [18.8, 41, 31]];
 export function malabares(o) {
-  const l = [...masHuesos(o, PELOTAS.slice(0, 2)), o.huesos[8]], suya = [-1, 1, 1], inv = o.obj.children.find((h) => h.isSkinnedMesh).skeleton.boneInverses, mueve = o.anima;
-  // Cada pelota empieza y termina en la palma, nunca por el aire: `en1[i]`, cuánto anda ya en el juego. Las patitas esperan a la última.
-  const en1 = [0, 0, 0]; let antes = -1e9;
-  // Las patitas van antes que el oso: por eso no basta con `despues`.
+  const l = [...masHuesos(o, PELOTAS.slice(0, 2)), o.huesos[8]], inv = o.obj.children.find((h) => h.isSkinnedMesh).skeleton.boneInverses, mueve = o.anima;
+  const poses = [-1, 1].map(() => ({ en: [31, 32, 23], dedos: [0.12, 0.08, 1], palma: [-0.06, 1, 0], polo: [45, 20, 0] }));
+  const en = APOYOS.map(() => new T.Vector3()), del = new T.Vector3(), al = new T.Vector3(), p = [];
+  // La primera en salir es la de dentro. Si interrumpen el número, recoger las tres antes de bajar los brazos.
+  let orden = [2, 0, 1], antes = -1e9, anterior = 0, empieza = Infinity, total = Infinity, recoge = Infinity;
+  const fin = () => (total - 1) * TAU + VUELA;
+  const descansa = () => { empieza = total = recoge = Infinity; };
   o.anima = (t, h = {}, ...mas) => {
-    const pide = h.malabar ?? 0, dt = t - antes, salta = dt < 0 || dt > 0.6; antes = t;
-    for (const i of [0, 1, 2]) {
-      const w = mod(t - i * TAU, 3 * TAU) - VUELA, va1 = pide > 0.5 ? 1 : 0; // recién caída en la mano, y aún le queda medio segundo ahí
-      if (salta) en1[i] = va1; else if ((en1[i] > 0 && en1[i] < 1) || (w >= 0 && w < 0.12)) en1[i] = min(1, max(0, en1[i] + (va1 ? dt : -dt) / 0.3));
-    }
-    const k = max(pide, ...en1.map(suave));
-    if (k > 0.001) { for (const i of [0, 1]) LISTA[i].en = patita(i ? 1 : -1, t); h = { ...h, manos: [0, 1].map((i) => { const m = h.manos?.[i]; return { capas: [...(m?.capas ?? (m ? [[m, 1]] : [])), [LISTA[i], k === pide ? suave(k) : max(suave(pide), k)]] }; }) }; }
-    const sale = mueve(t, h, ...mas);
-    for (const [i, b] of l.entries()) {
-      const s = suave(en1[i]), r = inv[MANO[suya[i]][2]].elements, L = v.set(PELOTAS[i][0] + r[12], PELOTAS[i][1] + r[13], PELOTAS[i][2] + r[14]).applyMatrix4(deMano(o, suya[i])).toArray().map((n, j) => n + CU[j]);
-      if (s > 0) {
-        const u = t - i * TAU, n = i + 3 * floor(u / (3 * TAU)), w = mod(u, 3 * TAU), a = n % 2 ? 1 : -1, en = ([x, y, z], lado) => [x * lado, y + 9.4, z + 5.6];
-        let J;
-        if (w < VUELA) { const f = w / VUELA, A = en(patita(a, t - w), a), B = en(patita(-a, t - w + VUELA), -a); J = [mezcla(A[0], B[0], f), mezcla(A[1], B[1], f) + SUBE * 4 * f * (1 - f), mezcla(A[2], B[2], f) + 7 * sin(PI * f)]; } else J = en(patita(-a, t), -a);
-        for (let j = 0; j < 3; j++) L[j] = mezcla(L[j], J[j], s);
+    const pide = h.malabar ?? 0, dt = t - antes, termina = pide <= 0.5 || (pide < 0.98 && pide < anterior);
+    antes = t;
+    anterior = pide;
+    if (dt < 0 || dt > 0.6) { descansa(); orden = [2, 0, 1]; }
+    if (pide > 0.5 && empieza === Infinity) empieza = t + 0.5;
+    const u = t - empieza;
+    if (termina && empieza !== Infinity && total === Infinity) {
+      if (u < 0) descansa();
+      else {
+        // Cada par de lanzamientos devuelve una pelota a la izquierda y dos a la derecha.
+        total = 2 * Math.ceil((1 + u / TAU) / 2);
+        recoge = u;
       }
-      pon(b, L, PELOTAS[i], i < 2 ? PELOTAS[i] : CU);
+    }
+    const k = max(suave(pide), empieza === Infinity ? 0 : paso(-0.5, 0, u) * (total === Infinity ? 1 : 1 - paso(fin(), fin() + 0.45, u)));
+    if (k > 0.001) {
+      for (const i of [0, 1]) poses[i].en = patita(i ? 1 : -1, max(0, u) + TAU);
+      h = { ...h, manos: [0, 1].map((i) => {
+        const m = h.manos?.[i];
+        return { capas: [...(m?.capas ?? (m ? [[m, 1]] : [])), [poses[i], k]] };
+      }) };
+    }
+    const sale = mueve(t, h, ...mas);
+    // Tomar los puntos de apoyo de las manos ya animadas, también al andar o al inclinarse.
+    for (const lado of [-1, 1]) {
+      const m = deMano(o, lado), r = inv[MANO[lado][2]].elements;
+      for (let i = 0; i < en.length; i++) {
+        const a = APOYOS[i];
+        if (a[0] * lado < 0) continue;
+        en[i].set(a[0] + r[12], a[1] + r[13], a[2] + r[14]).applyMatrix4(m);
+        en[i].y += CU[1];
+      }
+    }
+    const turno = min(total - 1, floor(u / TAU));
+    for (let i = 0; i < 3; i++) {
+      const j = orden[i], n = i + 3 * floor((turno - i) / 3); // último lanzamiento de este color
+      if (n < 0) en[i].toArray(p);
+      else {
+        const izq = n % 2, f = tope((u - n * TAU) / VUELA);
+        del.copy(en[n < 3 ? i : 4 - izq]);
+        al.copy(en[3 + izq]);
+        if (n + 3 >= total) {
+          const sitio = total === 2 ? 1 - n : n + 3 - total;
+          al.lerp(en[sitio], paso(recoge, recoge + 0.4, u));
+        }
+        // Los arcos alternos pasan por delante, con espacio para la pelota que vuelve.
+        del.lerp(al, f);
+        del.y += SUBE * 4 * f * (1 - f);
+        del.z += (izq ? 25 : 7) * sin(PI * f);
+        del.toArray(p);
+      }
+      pon(l[j], p, PELOTAS[j], j < 2 ? PELOTAS[j] : CU);
+    }
+    if (u >= fin() + 0.45) {
+      orden = total === 2 ? [orden[1], orden[0], orden[2]] : orden.map((_, i) => orden[(total + i) % 3]);
+      descansa();
     }
     return sale;
   };

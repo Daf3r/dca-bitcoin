@@ -359,7 +359,7 @@ export function biblioteca(k) {
 }
 
 /** El solar en el valle: `pon(k)` lo deja como está hoy. */
-export function solar() {
+export function solar(alQuitar) {
   const G = new T.Group();
   let van = 0;
   return {
@@ -368,7 +368,7 @@ export function solar() {
     pon(k = 0) {
       if (k === van) return false;
       van = k;
-      for (const o of [...G.children]) { o.removeFromParent(); o.traverse((h) => { h.geometry?.dispose(); h.material?.map?.dispose(); h.material?.dispose(); }); }
+      for (const o of [...G.children]) { alQuitar?.(o); o.removeFromParent(); o.traverse((h) => { h.geometry?.dispose(); h.material?.map?.dispose(); h.material?.dispose(); }); }
       if (k > 0) G.add(biblioteca(k));
       return true;
     },

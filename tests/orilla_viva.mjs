@@ -9,7 +9,16 @@ const dice = (p) => p.locator('#or-dice').textContent();
 const letrero = (p) => p.locator('.or-letrero').getAttribute('aria-label');
 const enfocado = (p) => p.evaluate(() => document.activeElement?.className || document.activeElement?.id);
 // (520) Por su puerta: el letrero del prado, con el teclado.
-const abre = async (p) => { await p.locator('#m-parada').press('Enter'); await p.locator('#d-orilla[open]').waitFor(); };
+const abre = async (p) => {
+  await p.locator('#m-parada').press('Enter');
+  await p.locator('#d-orilla[open]').waitFor();
+  const margen = await p.evaluate(() => {
+    if (!document.querySelector('#d-orilla[data-foto]')) return null;
+    const foto = document.querySelector('.or-foto').getBoundingClientRect(), saldo = document.querySelector('#s-saldo-v').getBoundingClientRect();
+    return Math.max(foto.top - saldo.bottom, foto.left - saldo.right);
+  });
+  assert.ok(margen === null || margen >= 0, `Al abrir, el saldo ya deja sitio a la foto (${margen} px)`);
+};
 /** Lo que se ve de la portada mientras se está en la orilla. */
 const visibles = (p) => p.evaluate(() => ['.escena .marca', '#minicab', '#barra', '#s-valor', '#s-saldo-v'].filter((s) => { const e = document.querySelector(s); return e && getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().height > 0; }));
 
@@ -57,6 +66,27 @@ async function conTeclado(p, quieta, admin = true) {
   return new Set(dichos).size;
 }
 
+/** (788) El alero verde del letrero acompaña la foto sin ocultar el sendero ni la cabina.
+ * Con letra muy grande se comprueban también el reverso, sus dos botones y el texto de «Volver». */
+async function fotoEntera(p) {
+  const medidas = await p.evaluate(async () => {
+    // En el primer cuadro el ResizeObserver mide hasta dónde llega el saldo al girar.
+    await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    const f = r('.or-foto'), l = r('.or-letrero'), saldo = r('#s-saldo-v'), mandos = r('.or-mandos');
+    const vista = [f, l, r('.or-tu'), r('.or-buzon')].filter((q) => q.width);
+    const piezas = [...document.querySelectorAll('.or-tablas > *, .or-mandos button, .or-tu, .or-buzon')].filter((e) => e.offsetWidth);
+    return {
+      pantalla: [innerWidth, innerHeight], foto: [f.width, f.height],
+      descubre: Math.max(l.left - f.right, l.top - f.bottom),
+      margen: Math.min(...vista.flatMap((q) => [Math.max(q.left - saldo.right, q.top - saldo.bottom), mandos.top - q.bottom])),
+      borde: Math.min(...[...vista, ...piezas.map((e) => e.getBoundingClientRect())].flatMap((q) => [q.left, q.top, innerWidth - q.right, innerHeight - q.bottom])),
+      fuera: piezas.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent),
+    };
+  });
+  const { foto: [an, al], descubre, margen, borde, fuera } = medidas;
+  assert.ok(al >= 80 && Math.abs(an * 0.945 - al) < 1 && descubre >= -0.5 && margen >= -0.5 && borde >= -0.5 && !fuera.length, JSON.stringify(medidas));
+}
 async function lasFotos() {
   const b = await chromium.launch();
   try {
@@ -72,8 +102,22 @@ async function lasFotos() {
         return { foto: (await fetch(url)).ok, letra: letra.left >= 0 && letra.right <= innerWidth + 0.5, abajo: Math.min(mandos.top - tu.bottom, innerHeight - mandos.bottom), arriba: Math.max(r('.or-foto').top - saldo.bottom, r('.or-foto').left - saldo.right) };
       });
       assert.ok(cajas.foto && cajas.letra && cajas.abajo >= 0 && cajas.arriba >= 0, JSON.stringify([op, cajas]));
+      await fotoEntera(p);
       if (op.lector) assert.match(await p.locator('[data-paso="1"]').getAttribute('aria-label'), /^Adelante: (?!donde vas)/);
       await foto(`519-orilla-foto-${op.width ?? 390}`);
+      if (op.lector) {
+        await p.evaluate(() => window.libroAcc.fijarLetra('muy-grande'));
+        for (const [width, height] of [[568, 320], [320, 568], [640, 640], [844, 390], [320, 640]]) {
+          await p.setViewportSize({ width, height });
+          await fotoEntera(p);
+          await p.keyboard.press('Enter');
+          assert.equal(await p.locator('.or-letrero').getAttribute('aria-pressed'), 'true');
+          await fotoEntera(p);
+          await comprobarToque(p, ['[data-paso="-1"]', '.or-volver', '[data-paso="1"]', '.or-letrero', '.or-buzon', '.or-tu']);
+          await p.keyboard.press('Enter');
+        }
+        await p.evaluate(() => window.libroAcc.fijarLetra(''));
+      }
       // La cumbre y el equipo se abren encima y, al cerrar, se sigue en la orilla.
       await p.locator('.or-tu').click();
       await p.locator('#d-equipo[open]').waitFor();
@@ -95,6 +139,14 @@ async function conTresD() {
     assert.ok(await conTeclado(p, quieta3d) > 3);
     await abre(p);
     await quieta3d(p);
+    // (782) Al girar o agrandar la pantalla se siguen leyendo las dos tablas por encima de las flechas y de «Volver al valle».
+    for (const [width, height] of [[844, 390], [768, 1024], [320, 640], [390, 844]]) {
+      await p.setViewportSize({ width, height });
+      await p.waitForFunction(() => {
+        const l = document.querySelector('.or-letrero').getBoundingClientRect(), m = document.querySelector('.or-mandos').getBoundingClientRect();
+        return l.width >= 48 && l.left >= 0 && l.right <= innerWidth && l.right > innerWidth / 2 && l.top > 0 && l.bottom > innerHeight * 0.74 && l.bottom < m.top;
+      }, null, { timeout: 60000 });
+    }
     await foto('519-orilla-3d');
     const cajas = await p.evaluate(() => Object.fromEntries(['.or-letrero', '.or-tu', '.or-cima'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, [r.left, r.top, r.right, r.bottom].map(Math.round)]; })));
     const [w, h] = [390, 844], dentro = ([a, c, e, f]) => a >= -20 && e <= w + 20 && c > 0 && f < h;

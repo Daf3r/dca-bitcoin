@@ -94,13 +94,17 @@ export function luces(osos, estorbos = () => []) {
   const mira = (i) => { const [, fx, fz, x, z] = RONDA[i], a = Math.atan2(fx - x, fz - z); return tope(a, -1.35, 1.35); };
   return {
     grupo: G,
+    /** El kiosco y la calle cambian de dueño en Navidad. Guarda los dos sitios antes del próximo corte. */
+    fijas() { FIJAS.forEach((l, i) => l.copy(LAMPARAS[6 + i])); },
     /** ¿Anda por la plaza? */
     get fuera() { return Boolean(va); },
     /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. */
     mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], prendidos = null } = {}) {
       const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05, antes = corte;
       corte = Boolean(m.apagon);
-      if (corte !== antes) tCorte = deUna || !vivo ? 99 : 0; else tCorte += dt;
+      // También hay que ponerlas al saltar al último cuadro de la vuelta de la corriente.
+      const ajusta = corte || antes || tCorte < 6;
+      tCorte = deUna || !vivo ? 99 : corte !== antes ? 0 : tCorte + dt;
       vivo = true;
       // Se va de golpe; vuelve poco a poco, casa por casa.
       hay = corte ? SE_VA(tCorte) : paso(0, 5, tCorte);
@@ -160,7 +164,7 @@ export function luces(osos, estorbos = () => []) {
       if (va || conEllos) { quien.suelto.getWorldPosition(luz.position); luz.position.y -= quien.alto * 0.24; }
       RECIEN.t = 99;
       if (corte && va) { let s = 0; for (let k = 0; k < RONDA.length; k++) { s += va[k].dura; if (t > s + SUBE) RECIEN.t = t - s - SUBE; s += PARA; } }
-      if (corte || tCorte < 6) {
+      if (ajusta) {
         FIJAS.forEach((l, i) => { LAMPARAS[6 + i].copy(l).w = Math.max(0.01, l.w * hay); });
         if (corte && va) LAMPARAS[6].set(luz.position.x, luz.position.y, luz.position.z, 7.5);
       }

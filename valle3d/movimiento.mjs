@@ -5,6 +5,7 @@
 //      node movimiento.mjs --seguidos 24 nada obra=15 nada reparte=5 nada   (uno tras otro, a pie: nadie se encima ni salta; `nada` es la plaza de siempre)
 //      node movimiento.mjs --reales 1/4   (los pasos que de verdad se dan en dos años de calendario, cada uno desde su escena; una parte de cuatro) [645]
 //      node movimiento.mjs --pares malabares comal inaugura siestareal   (esos pasos sueltos, de dos en dos, medidos como los reales) [722]
+//      --antes feria,velada   momentos vistos antes de empezar la medida. Conservan el orden en que se invitó a los vecinos.
 //      --desde 47.3   en qué segundo del reloj empieza (40): quien anda en su rato sale de otro punto, y el paso cambia. [722]
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas rueda playa   (lo que no es un momento de la plaza: `SUELTOS`)
 //      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
@@ -16,6 +17,7 @@
 //      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
 globalThis.DE_CORRIDO = true; // el plan de cada cambio de escena, entero en el primer cuadro (momentos.js)
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { CARTELES, programaDe } from '../app/static/programa-plaza.js';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -26,6 +28,7 @@ import { build } from './mundos.mjs';
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : Number(arg.splice(i, 2)[1]); };
 const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), DESDE = lee('--desde', 40), PARES = arg.includes('--pares') && Boolean(arg.splice(arg.indexOf('--pares'), 1)), REALES = arg.includes('--reales') ? arg.splice(arg.indexOf('--reales'), 2)[1].split('/').map(Number) : null, llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
 const DICIEMBRE = arg.includes('--diciembre') && Boolean(arg.splice(arg.indexOf('--diciembre'), 1)); // con el portal puesto: el de los globos tiene otro sitio (657)
+const PREVIOS = arg.includes('--antes') ? arg.splice(arg.indexOf('--antes'), 2)[1].split(',') : [];
 const SOLO = arg.includes('--solo') ? arg.splice(arg.indexOf('--solo'), 2)[1] : '';
 const TALLA = arg.includes('--talla') ? arg.splice(arg.indexOf('--talla'), 2)[1] : '2026-12-24';
 /** Lo que se perdona: metros de salto en un cuadro (en un adulto), cuánto se estira un brazo (el motor llega a 1.3) y grados que gira de golpe una patita.
@@ -44,6 +47,8 @@ await writeFile(archivo, outputFiles[0].text);
 const { vida, hay, llegan, MOMENTO_MUNDO, ratoMundo, momentos, MOMENTO, DIARIO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, tres, ratosDe, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 /** (666) Quienes solo viven en un mundo: en la app llegan después (aparte.js); aquí, desde el principio. */
+const visita = hay('plaza-viva'), mapa = ['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '');
+const datoDe = (k, dato) => CARTELES[k] && !dato.includes('/') ? (dato || '2') + '/' + mapa + (DICIEMBRE ? '/portal' : '') : dato;
 const diez = hay('los-diez');
 if (diez) llegan(diez.visten);
 const peluche = hay('peluche');
@@ -63,6 +68,7 @@ function mide(k, dato) {
   if (k === 'tablado') return mideTablado(dato);
   const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: DE_FECHA[k] ?? TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
+  if (visita) m.suma(visita);
   if (diez) m.suma(diez);
   if (peluche) m.suma(peluche, !llega);
   raiz.add(gente.grupo, m.grupo);
@@ -74,7 +80,7 @@ function mide(k, dato) {
     if (MIRA && Math.abs(t - MIRA) < 0.17 && globalThis.process.env.QUIEN === c) console.log('     ', c, t.toFixed(3), p.map((x) => x.toFixed(3)).join(' '));
   };
   if (llega) { m.pon('', true, ''); m.mueve(t0 - PASO); gente.anima(t0 - PASO, [0, 0], false, null); }
-  m.pon(k, !llega, dato, DICIEMBRE);
+  m.pon(k, !llega, datoDe(k, dato), DICIEMBRE);
   for (let n = 0; n < DURA / PASO; n++) {
     const t = t0 + n * PASO, u = n * PASO;
     m.mueve(t);
@@ -248,7 +254,7 @@ const mideCena = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b) => [[a - 45, a +
 /** (761) El almuerzo de los cinco: que el más chico se tira por la trampilla, que llegan los dos, que Puppy les sirve y se sienta; que se va por más y vuelve; y que se van. */
 const mideAlmuerzo = (dia) => mideCon(dia, 'comen', () => peluche.compania(), (a, b) => [[a - 6, a + 64], [a + 345, a + 440], [b - 52, b - 6]]).filter(([q]) => /peque|peluche|charola/.test(q)); // (lo que ya hacían los otros tres se mide aparte)
 /** (762) El más chico en su tablado: solo, cuando se despiertan, en la cena y al dormirse. (764) Y Puppy con él: cuando vuelve, cuando se duermen los dos, cuando despiertan y cuando se va. Y tres de las veces que el más chico sube a la manta: él solo, con ellos de pie y con ellos sentados. */
-const mideTablado = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b, [{ visitas }]) => [...[visitas[0], visitas.findLast((t) => t < a), visitas.at(-1)].map((t) => [t - 3, t + 46]), [7.4 * 3600, 7.4 * 3600 + 40], [a - 8, a + 42], [b - 14, b + 12], [b + 56, b + 92], [20.5 * 3600 - 3, 20.5 * 3600 + 34], [7.05 * 3600 - 524, 7.05 * 3600 - 480], [7.05 * 3600 - 430, 7.05 * 3600 - 396], [7.05 * 3600 - 3, 7.05 * 3600 + 12], [7.05 * 3600 + 60, 7.05 * 3600 + 96], [7.68 * 3600 - 4, 7.68 * 3600 + 20]]).filter(([q]) => /peque|peluche/.test(q));
+const mideTablado = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b, [{ visitas }]) => [...[visitas[0], visitas.findLast((t) => t < a), visitas.at(-1)].map((t) => [t - 3, t + 46]), [7.4 * 3600, 7.4 * 3600 + 40], [a - 8, a + 42], [b - 14, b + 12], [b + 56, b + 92], [20.5 * 3600 - 3, 20.5 * 3600 + 40], [20.6 * 3600, 20.6 * 3600 + 72], [22 * 3600 - 3, 22 * 3600 + 34], [5 * 3600 - 3, 5 * 3600 + 24], [5.5 * 3600 - 1304, 5.5 * 3600 - 1182], [7.05 * 3600 - 524, 7.05 * 3600 - 480], [7.05 * 3600 - 430, 7.05 * 3600 - 396], [7.05 * 3600 - 3, 7.05 * 3600 + 12], [7.05 * 3600 + 60, 7.05 * 3600 + 96], [7.68 * 3600 - 4, 7.68 * 3600 + 20]]).filter(([q]) => /peque|peluche/.test(q));
 /** (768) `FASE=2.5`: el mismo momento con el vaivén en otro punto. En la app no siempre coinciden, y un roce puede salir solo a ratos. */
 const FASE = Number(process.env.FASE ?? 0);
 function mideCon(dia, rato, hace, tramos) {
@@ -348,7 +354,7 @@ function pico(s) {
   return peor;
 }
 const nombre = (o) => { let p = o; while (p && !p.userData.nombre && p.parent?.parent) p = p.parent; return `${p?.userData.nombre ?? '?'} #${o.id}`; };
-const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, PARTE = arg.includes('--parte') ? arg.splice(arg.indexOf('--parte'), 2)[1].split('/').map(Number) : [1, 1], lista = (arg.length ? arg : [...new Set([...Object.values(MOMENTO), ...Object.keys(MOMENTO_MUNDO)])].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k))).filter((_, i) => i % PARTE[1] === PARTE[0] - 1);
+const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, PARTE = arg.includes('--parte') ? arg.splice(arg.indexOf('--parte'), 2)[1].split('/').map(Number) : [1, 1], lista = (arg.length ? arg : [...new Set([...Object.values(MOMENTO), ...Object.keys(MOMENTO_MUNDO), ...Object.keys(CARTELES)])].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k))).filter((_, i) => i % PARTE[1] === PARTE[0] - 1);
 let mal = 0;
 /** (666) Los que van por el aire: más deprisa que andando, pero parejo. */
 const AIRE = new Set(['armadura', 'hechicero', 'trepa']);
@@ -356,17 +362,19 @@ const AIRE = new Set(['armadura', 'hechicero', 'trepa']);
 function seguidos(lista, solo2 = false) {
   const gente = deTalla(vida()), k0 = lista.map((x) => x.split('=')), m = momentos(gente, false, (t) => (DE_DOCE[k0.find(([k]) => DE_DOCE[k])?.[0]] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), malos = [];
   let t = DESDE, sale = t, antes = {};
+  if (visita) m.suma(visita);
   if (diez) m.suma(diez);
   if (peluche) m.suma(peluche);
   hayCirco(false);
   m.pon('', true, '', DICIEMBRE);
+  for (const k of PREVIOS) m.pon(k, true, datoDe(k, ''), DICIEMBRE);
   for (const [i, [k, dato = '']] of k0.entries()) {
     const nom = k === 'nada' ? '' : k;
     hayCirco(DE_CIRCO.test(k) || (k === 'nada' && DE_CIRCO.test(k0[i - 1]?.[0] ?? '')));
     const deUna = solo2 ? i % 2 === 0 : !i, mira = !deUna || !solo2, dura = solo2 ? (deUna ? 8 : 60) : SEGUIDOS;
     if (deUna) sale = t;
     let llego = 0; // en los pasos reales, hasta dos segundos después de que llegue el último
-    m.pon(nom, deUna, dato, DICIEMBRE);
+    m.pon(nom, deUna, datoDe(nom, dato), DICIEMBRE);
     if (deUna) antes = {};
     for (let n = 0; n < dura * 10 && (!solo2 || deUna || llego < 20); n++, t += 0.1) {
       llego = m.deCamino ? 0 : llego + 1;
@@ -391,11 +399,29 @@ const CON_ARBOL = process.env.MUNDO === 'reino';
 async function reales() {
   const { momentoEn } = await import('../app/static/fechas-3d.js'), C = calendario(), hay = new Set();
   globalThis.window = /** @type {any} */ ({ libroCielo: C });
-  const { delCalendario } = await import('../app/static/dia-3d.js');
+  const { delCalendario, galaDelDia } = await import('../app/static/dia-3d.js');
   for (const cumple of [false, true]) for (let i = 0; i < 731; i += cumple ? 7 : 1) {
     const f = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
     let a = null;
     for (let h = 4; h < 24; h += 1 / 12) { const turno = momentoEn(C, f, h, { cumple }), x = ratoMundo({ ...delCalendario(f, Math.floor(h * 2 + 1e-6) / 2), turno, navidad: C.navidad(f) }) || ({ ...DIARIO, ...MOMENTO }[turno] ?? 'nada'), b = DATO[x] ? `${x}=${DATO[x]}` : x; if (a && a !== b) hay.add(`${a} ${b}`); a = b; }
+  }
+  // (778–780) Se siguen revisando todos los enlaces antiguos, incluso si algún año
+  // los tapa una función. Sumamos los de la plaza y sus dos años de estreno.
+  const mundo = process.env.MUNDO ?? '', { conEllos } = await import('../app/static/hermanos-3d.js');
+  for (let i = 0; i < 731; i++) {
+    const f = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), gala = galaDelDia(f);
+    if (!programaDe(f, 6.5, gala, mundo)) continue;
+    const ratos = ratosDe(C, f, {}, mundo), navidad = C.navidad(f);
+    for (const [c, tope] of [[75, 83], [197, 200], [209, 212], [245, 248]]) {
+      let antes = '';
+      for (let n = c; n <= tope; n++) {
+        const hora = n / 12, turno = conEllos(momentoEn(C, f, hora), ratos, hora, mundo);
+        const base = ratoMundo({ ...delCalendario(f, hora), turno, navidad }) || (turno === 'cocina' ? turno : MOMENTO[turno] || DIARIO[turno] || 'nada');
+        const programa = programaDe(f, hora, gala, mundo), ahora = programa?.turno === base ? programa.nombre : base;
+        if (antes && antes !== ahora && (CARTELES[antes] || CARTELES[ahora])) hay.add(`${antes} ${ahora}`);
+        antes = ahora;
+      }
+    }
   }
   return [...hay].sort();
 }

@@ -1,6 +1,6 @@
 // (686) Las cosas de los tres hermanos en el mundo remendado, donde todo es de tela: la boca del bolsillo de arriba, sus dos solapas y los bolsillos por donde salen. Lo demás es de ../tres-cosas.js.
 import * as T from 'three';
-import { ARCO, HUECO } from '../tres-cosas.js';
+import { ARCO, HUECO, radioDelRellano } from '../tres-cosas.js';
 
 export * from '../tres-cosas.js';
 
@@ -59,8 +59,14 @@ export function bolsillo(m, luz, solo = false) {
 
 /** La hombrera del rey: un cojín bordado con su cordón y sus flecos de oro, sobre el hombro de la capa. Da para los tres de pie. `A`, `F`: medio ancho y medio fondo. */
 export function hombrera(m, [A, F]) {
-  const N = 44, borde = (i, k, y) => { const a = (i / N) * 2 * PI, c = cos(a), s = sin(a), e = (abs(c) ** 2.6 + abs(s) ** 2.6) ** (-1 / 2.6) * k; return [c * e * A, y, s * e * F]; }, V = ['#2f8f66', '#1f7350', '#175a3f'];
-  const anillos = [[0.001, 0], [0.5, 0], [0.9, -0.01], [0.97, -0.08], [1.01, -0.34], [0.985, -0.66], [0.94, -1.7], [0.86, -3.4], [0.74, -5.6]], P = [], C = [], I = [], col = anillos.map((_, j) => new T.Color(V[j < 5 ? 0 : j < 7 ? 1 : 2]));
+  const N = 44, V = ['#2f8f66', '#1f7350', '#175a3f'];
+  const borde = (i, k, y) => {
+    const a = (i / N) * 2 * PI, c = cos(a), s = sin(a);
+    const e = radioDelRellano(c, s, 2.6, y) * k;
+    // El hilo de arriba y la cubierta se apoyan en el mismo plano que la manta.
+    return [c * e * A, y + (y >= -0.08 ? 0.12 : 0), s * e * F];
+  };
+  const anillos = [[0.001, 0], [0.5, 0], [0.94, -0.005], [0.98, -0.08], [1.01, -0.34], [0.985, -0.66], [0.94, -1.7], [0.86, -3.4], [0.74, -5.6]], P = [], C = [], I = [], col = anillos.map((_, j) => new T.Color(V[j < 5 ? 0 : j < 7 ? 1 : 2]));
   anillos.forEach(([k, y], j) => { for (let i = 0; i < N; i++) { P.push(...borde(i, j > 5 ? k + 0.02 * sin(i * 1.7) : k, y)); C.push(col[j]); } if (j) for (let i = 0; i < N; i++) { const p = (j - 1) * N + i, q = (j - 1) * N + ((i + 1) % N); I.push(p, q, p + N, q, q + N, p + N); } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
   m.pon(g, (_x, _y, _z, i) => C[i]);

@@ -50,7 +50,7 @@ function puestos(de, nav) {
 }
 
 /** Lo que presta momentos.js. */
-export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, GUION }) {
+export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, GUION, hoy }) {
   let desfase = 0, P = null, l = [], D = SUELTA, G = null, loza = null, palo = null, laOlla = null, llega = -Infinity, trago = null;
   /** Los segundos del día, parejos: se le pregunta al reloj, pero solo se le hace caso si se alejó. */
   const seg = (t) => { const d = reloj(t) - t; if (!(Math.abs(d - desfase) < 0.4)) desfase = d; return t + desfase; };
@@ -211,10 +211,11 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
         ponVara(yo);
       };
       return {
+        servicio: dato, dia: hoy().hoy,
         luz: [COCINA.carro[0] + 0.2, 3, COCINA.carro[1] - 0.2, 7],
         estan: {
           peluche: [CX, CZ, 0, chef, { y: CY, suya: true }], ...Object.fromEntries(QUIENES.map((q) => [q, [P[q].x, P[q].z, P[q].ry, comensal(q)]])),
-          ...Object.fromEntries(Object.keys(COCINA.quedan).map((q) => [q, [...sitio('quedan', q, nav), ...estan[q].slice(3)]])), ...Object.fromEntries(vienen.map((q) => [q, estan[q]])), globero: [...COCINA.globero, (t) => ({ mece: 0.6 * sin(t * 1.8) }), { suyo: true }], panadera: [...COCINA.panadera, (_u, s, t) => s.casa.hace(t, s), { suyo: true }],
+          ...Object.fromEntries(Object.keys(COCINA.quedan).map((q) => [q, [...sitio('quedan', q, nav), ...estan[q].slice(3)]])), ...Object.fromEntries(vienen.map((q) => [q, estan[q]])), globero: [...(!nav && estan.sombrerero ? COCINA.conVisita : COCINA.globero), (t) => ({ mece: 0.6 * sin(t * 1.8) }), { suyo: true }], panadera: [...COCINA.panadera, (_u, s, t) => s.casa.hace(t, s), { suyo: true }],
         },
         aparta: COCINA.enDiciembre,
         saca: () => [carrito()],

@@ -30,6 +30,14 @@ function valleEn(x, z) {
   // El bosque de la derecha sube un poco y tiene lomas.
   const d = paso(52, 84, x) * paso(112, 84, z);
   if (d > 0) h += d * (0.9 + fbm(x * 0.05 + 30, z * 0.06, 2) * 4.2);
+  // Dos lomos bajos antes de la playa. Quedan llanos el paso de los
+  // venados (encuadre vertical) y el pie del marcador de la derecha.
+  if (z > 121 && z < 145 && Math.abs(x) < 52) {
+    const libre = Math.min(paso(10, 15, Math.abs(x + 24)), paso(9, 14, Math.abs(x - 31)));
+    const entra = paso(121, 128, z) * paso(145, 136, z) * paso(52, 42, Math.abs(x));
+    h += entra * Math.max(libre, paso(130, 136, z)) *
+      (.52 + .34 * Math.sin(.22 * x + .38 * z) + .26 * Math.cos(.34 * x - .33 * z));
+  }
   h = mezcla(-4.6, h, tierra);
   if (z > 134) h = mezcla(h, -4.6, paso(-0.6, 8, z - costa(x)));
   // El espolón donde entra el tren.

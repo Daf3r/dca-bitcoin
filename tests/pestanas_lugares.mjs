@@ -139,13 +139,28 @@ try {
       const espera = await p.evaluate(async () => { const { tapada } = await import(performance.getEntriesByType('resource').find((r) => r.name.includes('/lugares-pestana.js')).name); for (let i = 0; i < 100 && !tapada(); i++) await new Promise((f) => { setTimeout(f, 20); }); return tapada(); });
       assert.ok(espera, `${cual} a ${width}: con la hoja encima, el valle espera`);
       await p.evaluate(() => { const sube = window.scrollTo.bind(window); window.scrollTo = (/** @type {any} */ ...a) => { if (a[0]?.behavior === 'smooth') { window.scrollTo = sube; setTimeout(() => sube(...a), 1100); } else sube(...a); }; });
+      if (cual === 'otra') {
+        // Igual que en orilla_viva. En un equipo cargado, solo el viaje de ida y vuelta a Playwright puede durar más que el recibo.
+        await p.evaluate(() => {
+          const hoja = document.getElementById('hoja'), boton = document.getElementById('anotar');
+          new MutationObserver((_, o) => {
+            if (!hoja.hidden) return;
+            o.disconnect();
+            const { x, y, width, height } = boton.getBoundingClientRect();
+            const libre = boton.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+            hoja.dataset.otra = libre && document.querySelector('.re-caja[data-ver]') ? 'durante el recibo' : 'sin botón o sin recibo';
+            if (libre) boton.click();
+          }).observe(hoja, { attributes: true, attributeFilter: ['hidden'] });
+        });
+      }
       await p.click('#guardar');
       const confirmar = p.locator('#hoja.abierta #guardar:enabled', { hasText: /^Sí, guardar así$/ });
       if (await confirmar.isVisible()) await confirmar.click();
       if (cual === 'otra') {
-        await p.waitForFunction(() => document.querySelector('#hoja').hidden);
-        await p.click('#anotar');
+        await p.waitForFunction(() => document.getElementById('hoja').dataset.otra);
+        assert.equal(await p.locator('#hoja').getAttribute('data-otra'), 'durante el recibo');
         await p.waitForTimeout(3500);
+        assert.ok(await p.locator('#hoja.abierta').isVisible(), 'la segunda hoja sigue abierta');
         assert.equal(await p.locator('#d-orilla').evaluate((d) => d.open), false, 'la orilla no se abre encima de la hoja');
         await p.keyboard.press('Escape');
         await p.waitForFunction(() => document.querySelector('#hoja').hidden);

@@ -98,7 +98,7 @@ export function vida() {
   /** Una vez sí y otra no, en lugar de saludar se sacude los zapatos: primero uno y después el otro. */
   const alSacudir = (w) => { const a = paso(0.7, 1.05, w) * (1 - paso(1.85, 2.15, w)), b = paso(2.15, 2.5, w) * (1 - paso(3.3, 3.6, w)); return { sacude: Math.max(a, b), pata: w < 2.15 ? 0 : 1, baja: 1.1 * paso(0.5, 0.9, w) * (1 - paso(3.4, 3.8, w)) }; };
   // Los que caminan: andan, se paran a saludar mirando a la cámara y siguen.
-  const paseo = (ruta, { vel, paradas, pausa, zancada, desde = 0, brinca, sacude, delante = 0, para = 0.043 }) => { // `para`: en qué parte de cada tramo se queda; el del cartero cae donde no le tapa la cara a nadie (645)
+  const paseo = (ruta, { vel, paradas, pausa, zancada, desde = 0, trote, brinca, sacude, delante = 0, para = 0.043 }) => { // `para`: en qué parte de cada tramo se queda; el del cartero cae donde no le tapa la cara a nadie (645)
     const L = ruta.getLength(), tramo = L / paradas, anda = tramo / vel, ciclo = anda + pausa;
     const hace = (t, s) => {
       const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = (f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 0.92 - ((1 - f) ** 2) / 0.16 : f - 0.04) / 0.92, dist = (k + e + para) * tramo + delante; // arranca y frena sin saltos
@@ -109,10 +109,12 @@ export function vida() {
       if (r > Math.PI) r -= 2 * Math.PI;
       s.obj.rotation.y = r * (1 - parado) + -0.12 * parado;
       // Se voltea dando pasitos, no como en una peana.
-      const pasitos = 4 * parado * (1 - parado) * Math.min(1, Math.abs(r + 0.12) / 1.4), andando = Math.max(u < anda ? Math.min(1, f * 14, (1 - f) * 14) : 0, 0.45 * pasitos), sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
+      const pasitos = 4 * parado * (1 - parado) * Math.min(1, Math.abs(r + 0.12) / 1.4), avance = Math.min(1, f * 14, (1 - f) * 14), andando = avance + (1 - avance) * 0.45 * pasitos, sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
       // Mira hacia donde sigue y se encoge un poco antes de salir; y al llegar, la cara se vuelve antes que el cuerpo.
       const n = u < 0.8 ? -u : ciclo - u, { gira } = antesDeIr(r + 0.12, n - 0.35), { prepara } = antesDeIr(0, n), llega = paso(anda - 0.55, anda - 0.15, u) * (1 - paso(anda + 0.1, anda + 0.6, u));
-      return { gira: gira - Math.max(-0.7, Math.min(0.7, r + 0.12)) * llega, prepara, anda: andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
+      // Cinco brincos completos sin cortar el último al volverse.
+      const salto = w - (trote ? 0.35 : 0.6), ritmo = trote ? 0.65 : 0.62;
+      return { zancadaTrote: trote ? zancada * s.crecio * 100 / s.alto : 0, gira: gira - Math.max(-0.7, Math.min(0.7, r + 0.12)) * llega, prepara, anda: trote ? andando * 0.72 : andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: salto > 0 && (trote ? salto < 5 * ritmo : w < pausa - 0.95) ? (salto % ritmo) / ritmo : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
     };
     // Por dónde va, sin moverlo: para el perro que lo sigue (mascotas.js).
     hace.vuelta = ciclo * paradas;
@@ -126,8 +128,8 @@ export function vida() {
     return hace;
   };
   const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4, sacude: true, para: 0.59 }));
-  pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.9, desde: 8.6, brinca: true, delante: 5.2 }));
-  pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.95, desde: 7.9 }));
+  pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 2.1, trote: true, desde: 8.6, brinca: true, delante: 5.2 }));
+  pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 2.1, trote: true, desde: 7.9 }));
 
   // De noche, «Tú» lleva su luz, en el hueso de lo que alumbra: la del casco, la del libro o la del hilo.
   if (luzTu) { const [h, p, ...c] = luzTu; yo.huesos[h].add(halos([p.map((x, i) => (i < 3 ? x : x * 0.076))], ...c)); }
@@ -155,12 +157,12 @@ export function vida() {
   const centro = new T.Vector3();
   /** Nadie se voltea de un tirón: si de un cuadro a otro el giro cambia de golpe (una esquina cerrada, otro papel), lo que falte se reparte (gestos.js: `enlaza`). */
   const vuelta = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
-  function voltea(s, t) {
+  function voltea(s, t, precarga = false) {
     const y = s.obj.rotation.y, g = s.giro ??= { t: -99, va: y, v: 0, sale: y, vs: 0, d: 0, ini: -99, dura: 1 }, dt = t - g.t;
     if (dt === 0 && s.alla) { s.obj.rotation.y = g.sale; return; } // el mismo instante otra vez: como iba
     if (dt > 0 && dt < 0.2 && s.alla) {
       const paso1 = vuelta(y - g.va);
-      if (Math.abs(paso1 - g.v * dt) > 0.13 + 9 * dt * dt) { g.d = vuelta(g.sale + g.vs * dt - y); g.ini = t; g.dura = 0.3 + 0.12 * Math.abs(g.d); g.v = 0; } else g.v = paso1 / dt;
+      if (!precarga && Math.abs(paso1 - g.v * dt) > 0.13 + 9 * dt * dt) { g.d = vuelta(g.sale + g.vs * dt - y); g.ini = t; g.dura = 0.3 + 0.12 * Math.abs(g.d); g.v = 0; } else g.v = paso1 / dt;
     } else { g.ini = -99; g.v = 0; g.sale = y; }
     g.t = t;
     g.va = y;
@@ -222,6 +224,16 @@ export function vida() {
         descorre(s);
         if (s.ve !== undefined) s.obj.rotation.y = s.ve;
         const h = (s.suple ?? s.hace)(t, s), w = t - s.toque; // `suple`: lo que hace mientras juega con alguien (pesca.js)
+        // Al entrar en plena ronda, reconstruye el apoyo y el giro desde
+        // el mismo camino. Solo se dibuja el instante solicitado.
+        if (h.zancadaTrote && (!s.alla || t < s.giro.t || t - s.giro.t >= 0.2)) {
+          for (let j = 5; j; j--) {
+            const u = t - j / 30, antes = s.casa.hace(u, s);
+            voltea(s, u, true);
+            s.anima(u, antes);
+          }
+          s.casa.hace(t, s);
+        }
         voltea(s, t);
         corre(s, t, h);
         // Si alguien lo toca, deja lo que hace y saluda.

@@ -11,7 +11,7 @@ export const SITIO = {
   ...JUEGOS,
   pesca: { llega: 'milpa', como: 'camisita', en: { peluche: [35.6, 101.3, 2.3], peque: [33.1, 101.2, 2.2] }, via: { peluche: [[32, 104]], peque: [] } },
   escuela: { llega: 'escuela', como: 'camisita', en: { peluche: [17.3, 83.5, -0.3], peque: [21.4, 81, -0.5] }, via: { peluche: [], peque: [[18.4, 81.9]] } },
-  cartero: { antes: 9, llega: 'calle', como: 'chiquitin', en: { peluche: [-36.7, 75.4, -0.5], peque: [-34.7, 76.3, -0.4] } },
+  cartero: { antes: 9, llega: 'comen', cruce: 'siesta', como: 'chiquitin', en: { peluche: [-28.1, 109.9, -0.5], peque: [-26.1, 110.8, -0.4] } },
   libreria: { adelanta: 80, llega: 'arranque', como: 'chiquitin', en: { peluche: [-11.6, 102.9, -1.25], peque: [-13.4, 104.1, -1.35] }, via: { peluche: [[-15.4, 105.4], [-12, 105.2]], peque: [[-15.6, 104.7]] } },
   siesta: { tarda: 40, llega: 'comen', cruce: 'siesta', como: 'camisita', en: { peluche: [-38.4, 105.3, 0.3], peque: [-38.6, 108.6, 0.9] }, via: { peluche: [[-35.2, 100.6], [-35.4, 104.8]], peque: [[-35.2, 100.6], [-35.6, 104.2], [-37.2, 106.4]] } },
   gato: { mira: 2.44, antes: 9, llega: 'cuesta', como: 'camisita', en: { peluche: [21.4, 77.6, 0.3], peque: [25.7, 76.9, -0.3] }, via: { peluche: [], peque: [[23.6, 78]] } },

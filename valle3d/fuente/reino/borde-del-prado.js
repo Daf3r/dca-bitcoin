@@ -1,0 +1,84 @@
+// Jardines del observatorio. Parterres con forma de trébol siguiendo
+// la curva de la loma, a juego con las terrazas del otro lado del lago.
+export const PRADERA = `
+  float hierbaFina = .5+.5*cos(curva*1.56+.63*hn);
+  vec3 jardin = mix(vec3(.061,.228,.118),vec3(.167,.338,.117),m1+.22*hierbaFina);
+  float orla = abs(abs(curva)-3.9);
+  float linea = 1.-smoothstep(.12,.32+fwidth(orla),orla);
+  jardin = mix(jardin, vec3(.51,.38,.17), linea*.85);
+  c = mix(c,jardin*(.98+.21*hierba),dentro*(.19+.51*(1.-smoothstep(4.,8.,abs(curva)))));
+  claro = max(claro,dentro*linea*.4);`;
+
+export function siembra({ m, az, curva, libre, piso, mata, planta, roca, gema, grano, hoja, marca }) {
+  const seto = ['#0d4a37', '#56ab55'],
+    piedra = ['#95725b', '#f9d99f'];
+  const lavanda = ['#6243a7', '#b99ff4'],
+    rosa = ['#b7284e', '#ff8f8f'],
+    blanca = ['#f5cb7d', '#fff7d1'];
+  for (const [x, d] of [
+    [-41, 0],
+    [-31, 10],
+    [-21, 9],
+    [-8, 1],
+    [5, 1],
+    [16, 2],
+    [43, 0],
+  ]) {
+    const z = curva(x) + d;
+    // Tres hojas de boj con extremos tiernos más claros y una flor
+    // de bronce que repite el motivo del mirador en el centro.
+    for (let j = 0; j < 3; j++) {
+      const a = j * 2.094,
+        xx = x + Math.sin(a) * 1.51,
+        zz = z + Math.cos(a) * 1.51;
+      for (let k = 0; k < 13; k++) {
+        const t = k * 0.483;
+        const u = xx + 1.32 * Math.sin(t),
+          v = zz + 1.32 * Math.cos(t);
+        planta(
+          u,
+          v,
+          () => {
+            m.pon(roca, seto, { sx: 0.53, sy: 0.47 + 0.068 * Math.sin(t * 4), sz: 0.51, y: 0.18, rx: 0.14 });
+            for (const l of [-1, 1]) {
+              m.pon(hoja, ['#347542', '#97c33e'], { x: 0.13 * l, y: 0.54, rz: -l * 0.68, rx: 0.4 * j, sx: 0.097, sy: 0.196, sz: 0.086 });
+            }
+          },
+          0,
+          0.86
+        );
+      }
+      for (let i = 0; i < 12; i++) {
+        const a = i * 2.4,
+          r = 0.19 + 0.62 * Math.sqrt(i / 12);
+        mata(xx + Math.sin(a) * r, zz + Math.cos(a) * r, 1.45 - 0.61 * r + az() * 0.37, [lavanda, rosa, blanca][(j + (x > 0 ? 2 : 0)) % 3], j === 0);
+      }
+    }
+    if (libre(x, z))
+      m.en({ x, z, y: piso(x, z) }, () => {
+        marca(x, z, 1.32);
+        m.cil(0.39, 0.32, 1.14, piedra, { n: 8, y: 0.46 });
+        m.cil(0.58, 0.52, 0.23, piedra, { n: 8, y: 0.09 });
+        m.cil(0.41, 0.38, 0.1, '#ab692c', { n: 8, y: 0.33 });
+        m.cil(0.45, 0.46, 0.14, '#ffc766', { n: 8, y: 1.05 });
+        m.cil(0.19, 0.09, 1, '#a46531', { n: 6, y: 1.57 });
+        for (const l of [-1, 1]) m.pon(hoja, ['#66512d', '#ced566'], { x: 0.24 * l, y: 1.41, rz: -l * 1.05, sx: 0.16, sy: 0.4, sz: 0.18 });
+        m.hueso = 0.83;
+        for (let j = 0; j < 3; j++)
+          m.en({ y: 2.09, rz: j * 2.094 }, () => {
+            for (const l of [-1, 1]) m.pon(grano, ['#ac611f', '#ffec85'], { x: l * 0.112, y: 0.291, sx: 0.173, sy: 0.312, sz: 0.16, rz: -l * 0.41 });
+          });
+        m.pon(gema, ['#0e6256', '#b9ffe3'], { s: 0.195, y: 2.09, z: 0.15 });
+        m.hueso = 0;
+      });
+    for (let i = -6; i <= 6; i++) {
+      const u = x + i * 0.68,
+        v = curva(u) + d + 3.86;
+      if (libre(u, v)) {
+        marca(u, v, 0.59);
+        m.bloque(0.53, 0.3, 0.44, piedra, { x: u, y: piso(u, v) + 0.01, z: v, r: 0.067, ry: Math.atan2(curva(u - 0.5) - curva(u + 0.5), 1) });
+      }
+    }
+  }
+  return 'El jardín de los tréboles';
+}

@@ -153,12 +153,15 @@ try {
         else if(v===390)d.consulta.codigo='inválido';
         else d.consulta.vence=Date.now()-1;
         localStorage.setItem(k,JSON.stringify(d));
-      },[clave,width]);
+      },[clave+'.'+tipo,width]);
+      // La copia común aún conserva el código válido. La ficha tiene la última palabra.
+      assert.equal((await borrador()).consulta.codigo,codigo);
       await p.click('#anotar');
       assert.ok(await p.isHidden('#h-consultar'));
       assert.ok(await p.isVisible('#h-revisado'));
       await p.click('#h-borrador-no');
       assert.equal(await borrador(),null);
+      assert.equal(await p.evaluate(k=>localStorage.getItem(k),clave+'.'+tipo),null);
       assert.equal(envios.length,1);
       assert.equal((await filas()).length,antes+(width===844?0:1));
       console.log('OK ·',tipo,width,'con respuesta perdida y sin repetir el alta');

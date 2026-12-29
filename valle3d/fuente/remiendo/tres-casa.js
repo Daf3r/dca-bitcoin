@@ -3,11 +3,12 @@
 import * as T from 'three';
 import { sobre } from './capa.js';
 import { carrete } from './costurero.js';
-import { altura, enLargo } from './terreno.js';
+import { cebra } from './sendero.js';
+import { altura } from './terreno.js';
 import { ALERO, almohada, boca, bolsillo, cobijas, HEBRA, hombrera, LATON, manta, tablado, tablita } from './tres-cosas.js';
-import { CEBRA, ESCALERA, pisoAbajo, PUESTOS, TABLADO, TELAR } from './tres-lugares.js';
+import { ESCALERA, PUESTOS, TABLADO, TELAR, VADO } from './tres-lugares.js';
 
-const { PI, atan2, cos, hypot, sin } = Math, TINTES = ['#2a8a60', '#1f7350', LATON];
+const { PI, cos, sin } = Math, TINTES = ['#2a8a60', '#1f7350', LATON];
 export const PUERTAS = { bodega: { sitio: PUESTOS.bodega, tintes: TINTES }, postigo: { sitio: PUESTOS.postigo, lejos: true, tintes: TINTES } };
 
 /** El telar: dos postes, el rodillo de la tela, el de arriba y la urdimbre. Contado desde el pie, de cara a `z`. */
@@ -35,12 +36,22 @@ const peine = (m) => { const W = TELAR.ancho - 0.5; m.bloque(W, 0.16, 0.2, '#8a5
 /** La lanzadera, con su canilla de hilo verde. */
 const lanzadera = (m) => m.torno([[0, -0.62], [0.06, -0.55], [0.17, -0.2], [0.19, 0], [0.17, 0.2], [0.06, 0.55], [0, 0.62]], '#f0a23a', { rz: PI / 2, n: 14 }).cil(0.14, 0.14, 0.5, '#3fe39a', { y: 0.1, rz: PI / 2, n: 12 });
 
-/** El paso de cebra: las rayas en la calle y, en cada cordón, una rampa. */
-function cebra(m) {
-  const [[x0, z0], [x1, z1]] = CEBRA, L = hypot(x1 - x0, z1 - z0), ry = atan2(x1 - x0, z1 - z0), en = (d) => [x0 + ((x1 - x0) * d) / L, z0 + ((z1 - z0) * d) / L];
-  let [a, b] = [L, 0];
-  for (let d = 0; d < L; d += 0.05) { const [x, z] = en(d); if (Array.from({ length: 41 }, (_, i) => enLargo(30 + i * 0.25).p).some((q) => hypot(x - q.x, z - q.z) < 1.6)) { a = Math.min(a, d); b = Math.max(b, d); } }
-  for (let i = 0; i < 6; i++) { const [x, z] = en(a + ((i + 0.5) * (b - a)) / 6); m.caja(2.3, 0.03, 0.3, '#fbf3dd', { x, y: pisoAbajo(x, z) + 0.012, z, ry }); }
+/** (783) Una pieza de lona con orillas claras. Deja hueco para la puntada
+ * bajo el doblez y se hunde en la ladera al llegar a la plaza. */
+export function vado(m) {
+  const a = [VADO.borde, VADO.borde + .045, VADO.dobla, 4.75, 4.82, 5.3, 6.4, 7.4, VADO.fin];
+  const g = new T.BoxGeometry(1, 1, 1, 6, 1, a.length - 1), p = g.attributes.position, tintes = [];
+  for (let i = 0; i < p.count; i++) {
+    const k = Math.round((p.getX(i) + .5) * 6), d = a[Math.round((p.getZ(i) + .5) * (a.length - 1))];
+    const l = VADO.izq(d), r = VADO.der(d), c = Math.max(l + .24, -1.65);
+    const u = [l, l + .12, l + .21, c, r - .21, r - .12, r][k];
+    const [x, z] = VADO.en(d, u), y = VADO.alto(d, u), cara = p.getY(i) > 0;
+    const fondo = d === VADO.borde ? y - .09 : d <= 4.75 ? y - .03 : .02;
+    p.setXYZ(i, x, cara ? y : fondo, z);
+    tintes.push(!cara ? '#24534f' : k === 1 || k === 5 ? '#e7be73' : '#31877a');
+  }
+  g.computeVertexNormals();
+  m.pon(g, (_x, _y, _z, i) => tintes[i]);
 }
 
 /** Lo que no se mueve (../tres-casa.js: `casa`). */
@@ -56,6 +67,7 @@ export function casa(m, v) {
   for (const [cual, solo] of [['bodega', false], ['postigo', true]]) { const [x, y, z, ry] = PUESTOS[cual]; m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => bolsillo(m, v, solo))); }
   m.en({ x: TELAR.x, y: altura(TELAR.x, TELAR.z) - 0.02, z: TELAR.z }, () => telar(m));
   cebra(m);
+  vado(m);
   return [PUESTOS.bodega, PUESTOS.postigo].map(([x, y, z, r]) => [x + cos(r) * 2.9 + sin(r) * 0.78, y + 3.3, z - sin(r) * 2.9 + cos(r) * 0.78, 2.4]);
 }
 /** Quienes andan con ellos a ratos y no son del pueblo: aquí, nadie. */

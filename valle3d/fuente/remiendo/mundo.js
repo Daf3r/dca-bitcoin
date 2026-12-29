@@ -5,6 +5,13 @@ import { mezcla } from './util.js';
 import { HILADO } from './lumbres.js';
 import { TELA } from './tela.js';
 
+export const ARBOLES_LIBRERIA = null;
+// (783) Las dos copas, la hierba y una flor dejan paso en el recodo entre la torre y la obra.
+export const SEPARA_RAICES = [
+  [-17.6, 74, 145, 40, .05], [-17.692, 75.725, -35, 141, .05], [-20.391, 75.097, 124, 261, .03],
+  [-21.28, 81.186, -40, 25, .015],
+  [25.16, 83.654, -3, -1], [40.154, 80.242, 5, 11], [26.296, 82.758, 2, 5], [136.969, 24.734, 3, 0],
+];
 export const prepara = () => trae('remiendo');
 /** A un lado de la peña de lava: más adentro, media estación quedaba metida en ella. */
 export const CABLE_ARRIBA = [72.8, 29.8];
@@ -47,7 +54,10 @@ export const VUELTA_VELERO = [89, -52, 7, 28];
 export const BAJADA = 1.86;
 export const CUMBRE = { p: [21.7, 51.5, 76], o: [23.3, 51.3, 8], fov: 27 };
 export const GIRO = (L) => [[0, -0.12], [60, -0.1], [120, 0.1], [180, 0.2], [L, -0.1]], PRISA = 1.5;
-export const VISTAS = { escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-32.2, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
+export const VISTAS = {
+  // (783) Mirar por el costado del circo, con los cuatro botones del retazo a la vista.
+  milpa: { p: [29.4, 19.8, 103.4], o: [19.6, 2.5, 92.1], fov: 31 },
+  escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-32.2, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
 /** El cielo que se rompe: de día, más hondo arriba. A la derecha viene el otro mundo y tapa al sol; la luna y el claro de la lluvia pasan a lo alto del medio. */
 export const AIRE = { dia: { cielo: ['#3a97c6', '#6fc3d6', '#b4e4da', '#fdeabc', '#ffcf94'] }, lluvia: { astro: [960, 96] }, noche: { astro: [960, 84] } };
 /** Los cúmulos de delante, sobre el mar de nubes (cielo.js: `B`). */
@@ -92,3 +102,8 @@ export const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3 && z > 93 && z < 102, 
 export const SE_SIENTAN = ['osezna'], SOMBRAS = 49;
 /** (668) Desde la calle, un gemelo quedaba a medias en la rendija entre dos torres: los dos se juntan un poco. Y a la florista, en el teléfono, la tapaba el globo de los caballitos. */
 export const VECINDAD = { gemelo: -37.8, gemela: -35.7, florista: 0.35 };
+
+/** (777) Lugar que ocupa el instrumento junto al agua, medido desde el centro de la parada. */
+export const TALLER_ORILLA = null;
+/** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
+export const PUESTOS_PLAZA = [];

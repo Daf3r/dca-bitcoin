@@ -27,7 +27,19 @@ export const casa = (m, v, o) => (BARRIO[o.semi] ?? casaDePizarra)(m, v, { ...o,
 export const remate = (m, R, F) => { conColor(m, { '#e8894c': '#2a8a60', '#c4602f': '#e9b95a' }, () => teja.remate(m, R, F)); return 0; };
 /** El techo del kiosco, de gajos: uno de cada mundo, entre crema y crema. */
 const GAJOS = ['#2a8a60', '#3d62b4', '#e2735a', '#7a55b0', '#3fa9a5', '#e9b95a', '#4a4048', '#5d8a3a'];
-export const KIOSCO = { ...teja.KIOSCO, gajo: (i) => (i % 2 ? '#f3e2bd' : GAJOS[i / 2]) };
+export const KIOSCO = { ...teja.KIOSCO, borde: '#f1b250', sello: retal, gajo: (i) => (i % 2 ? '#f3e2bd' : GAJOS[i / 2]) };
+export const LOZA = { lados: 4, esmalte: '#365565', canto: '#23887e', tabla: '#965a42', hierro: '#354459' };
+/** Una pieza de otro barrio, con su ribete y los cuatro puntos que la sujetan. */
+function retal(m, i) {
+  m.en({ rz: Math.PI / 4 }, () => {
+    m.caja(0.43, 0.43, 0.09, '#fff2d2', { z: -0.01 });
+    m.caja(0.325, 0.325, 0.026, GAJOS[(i + 3) % GAJOS.length], { z: 0.046 });
+    for (const d of [-0.13, 0.13]) {
+      m.caja(0.05, 0.14, 0.024, '#fff2d2', { x: d, z: 0.07 });
+      m.caja(0.14, 0.05, 0.024, '#fff2d2', { y: d, z: 0.07 });
+    }
+  });
+}
 
 const { PI, sin } = Math, CABO = '#ead6a6', haciaMi = new T.Vector3(0, 0, 1), giro = new T.Quaternion(), angulos = new T.Euler();
 /** El giro que pone de cara a `n` lo que mira al frente. */

@@ -22,6 +22,8 @@ ventana.innerHTML = `<h2 class="sr" id="or-t">La orilla del lago</h2>
   <p class="sr" id="or-dice" role="status"></p>
   <div class="or-vista">
     <i class="or-foto" aria-hidden="true"></i>
+    <button type="button" class="or-oficio" hidden></button>
+    <span class="sr or-estado" aria-live="polite"></span>
     <button type="button" class="or-letrero" aria-pressed="false" autofocus><span class="or-tablas" aria-hidden="true"><b></b><strong></strong><span></span></span></button>
     <button type="button" class="or-buzon" aria-haspopup="dialog" aria-controls="d-capsula" hidden><span><i class="pz pz-sobre" aria-hidden="true"></i>Escribir una carta</span></button>
     <button type="button" class="or-tu" aria-haspopup="dialog" aria-controls="d-equipo"><span><i class="pz pz-mochila" aria-hidden="true"></i></span></button>
@@ -36,7 +38,8 @@ ventana.innerHTML = `<h2 class="sr" id="or-t">La orilla del lago</h2>
 document.body.append(ventana);
 const q = (s) => /** @type {HTMLElement} */ (ventana.querySelector(s));
 const letrero = /** @type {HTMLButtonElement} */ (q('.or-letrero')), buzon = q('.or-buzon'), tu = q('.or-tu'), cima = q('.or-cima'), foto = q('.or-foto');
-const volver = q('.or-volver'), tarjeta = q('.or-aviso');
+const volver = q('.or-volver'), tarjeta = q('.or-aviso'), mandos = q('.or-mandos');
+const oficio = q('.or-oficio'), estadoOficio = q('.or-estado');
 const [antes, despues] = ['-1', '1'].map((n) => q(`[data-paso="${n}"]`));
 
 /** @type {NonNullable<ReturnType<typeof datosOrilla>>} */
@@ -125,9 +128,19 @@ function coloca() {
   // A las seis y media se arma la carpa, y al amanecer se recoge: el letrero de al lado es otro.
   if (!anda && valle.juntoA !== junto) { refresca(); return; }
   const { lugar: p } = puntos[aqui()], cajas = [[letrero, valle.cajaOrilla('letrero', p.m)], [tu, valle.cajaOrilla('tu')], [buzon, buzon.hidden ? null : valle.cajaOrilla('buzon')]], [x, y] = valle.proyecta('sobre');
+  const cajaOficio = valle.talleres && valle.cajaOrilla('oficio', p.m);
+  if (cajaOficio) cajas.push([oficio, cajaOficio]);
   const de = cajas.map(([, c]) => c?.map(Math.round)).join('|') + [x, y].map(Math.round).join();
   if (de === puestos) return;
   puestos = de;
+  oficio.hidden = !cajaOficio;
+  if (cajaOficio) {
+    const juguete = valle.talleres.lista.find((l) => l.lugar === p.id);
+    if (juguete) {
+      oficio.dataset.juguete = juguete.id;
+      oficio.setAttribute('aria-label', juguete.titulo + '. ' + juguete.tocar);
+    } else oficio.hidden = true;
+  }
   if (alto && cajas[0][1]) aparta(cajas[0][1]);
   ventana.toggleAttribute('data-llego', Boolean(cajas[0][1]));
   const W = innerWidth, H = innerHeight;
@@ -147,13 +160,21 @@ let alto = false;
 /** Si lo pisan, la escena sube lo justo. @param {number[]} letra la caja del letrero */
 function aparta([a, y0, b, y1]) {
   alto = false;
-  const quien = [tarjeta, aviso].find((n) => !n.hidden && !n.hasAttribute('data-efemeride')), r = quien?.getBoundingClientRect(), pie = y1 + (y1 - y0) * 0.12 + valle.alza();
-  valle.alza(r && r.left < b && r.right > a ? Math.max(0, Math.min(innerHeight * 0.24, pie - r.top + 10)) : 0);
+  // (782) En un teléfono acostado no hay barra reservada. «Volver al valle» y las flechas también ocupan sitio.
+  let libre = mandos.getBoundingClientRect().top;
+  for (const n of [tarjeta, aviso]) if (!n.hidden && !n.hasAttribute('data-efemeride')) {
+    const r = n.getBoundingClientRect();
+    if (r.left < b && r.right > a) libre = Math.min(libre, r.top);
+  }
+  const pie = y1 + (y1 - y0) * 0.12 + valle.alza();
+  valle.alza(Math.max(0, Math.min(innerHeight * 0.24, pie - libre + 10)));
 }
 const mira = () => { alto = true; puestos = ''; valle?.pide(); };
 new MutationObserver(() => { if (ventana.open) mira(); }).observe(aviso, { attributeFilter: ['hidden'] });
 new MutationObserver(mira).observe(tarjeta, { attributeFilter: ['hidden'] });
-addEventListener('resize', () => { if (ventana.open) subeElSaldo(); mira(); });
+// Al girar, «resize» puede llegar un cuadro antes de que el lienzo cambie de tamaño. Medimos con él,
+// para no apartar un letrero de tableta de unos mandos que ya son los de un teléfono.
+new ResizeObserver(() => { if (ventana.open) { subeElSaldo(); mira(); } }).observe(ventana);
 /** Mientras «Tú» anda, lo único que se puede hacer es saltarlo. */
 function enCamino(si) {
   anda = si;
@@ -182,10 +203,13 @@ function llego(esta) {
 /** Con 3D o sin él. */
 function conValle(v) {
   valle = v;
+  oficio.hidden = true;
+  estadoOficio.textContent = '';
   raiz.dataset.enOrilla = v ? '3d' : 'foto';
   ventana.toggleAttribute('data-foto', !v);
   if (!v) for (const n of [letrero, tu, buzon, cima]) { n.removeAttribute('style'); n.classList.remove('or-lejos'); }
   orilla3d.pinta = v ? coloca : null;
+  alto = Boolean(v);
   puestos = '';
 }
 /** El 3D se apagó estando allá: sigue la foto del mismo lugar. */
@@ -267,6 +291,10 @@ ventana.addEventListener('close', () => {
 });
 // Desde «Tus metas», «Simular aportes» lleva a Gráficos: aquí se sale sin volver a donde se estaba.
 document.addEventListener('libro:puerta', () => { if (ventana.open) { origen = null; subido = 0; ventana.close(); } });
+oficio.addEventListener('click', () => {
+  if (!valle || oficio.hidden) return;
+  estadoOficio.textContent = valle.talleres.pulsa(oficio.dataset.juguete) ?? '';
+});
 letrero.addEventListener('click', () => voltea(!cara));
 antes.addEventListener('click', () => paso(-1));
 despues.addEventListener('click', () => paso(1));

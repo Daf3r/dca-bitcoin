@@ -1,9 +1,19 @@
 // (661) Los faroles del camino del mundo remendado. Toma el lugar de ../postes.js.
 import { OCULTOS } from './monte.js';
 import { camino, largos } from './terreno.js';
-import { Modelo } from './util.js';
+import { Modelo, obra } from './util.js';
 
 const CUANTOS = 76;
+// (773) Asientos medidos sobre las losas de ambas mallas, en milímetros. Por número de farol (desde 1):
+// cuánto baja en detalle entero y ligero y cuánto se corre en X y Z. El 41 y el 55 libran también el borde que ocultaba su vidrio.
+const ASIENTOS = {
+  31: [99, 97], 33: [103, 103], 34: [123, 123],
+  39: [137, 183, -42, 42], 40: [132, 198, -14, 14], 41: [104, 104, 270, -56],
+  43: [117, 184, -8, 18], 46: [166, 231, 18, -8], 48: [157, 145],
+  54: [188, 147], 55: [207, 206, -42, 202], 57: [103, 68],
+  58: [311, 322], 60: [267, 297], 61: [378, 375],
+  68: [541, 373, -42, 42], 69: [299, 299], 74: [416, 314],
+};
 /** Metros de camino donde un farol quedaría detrás de algo, desde el monitor o desde el teléfono, en cualquiera de los dos lados: la manga, la rodilla de arena o el puño. */
 const TAPA = [...OCULTOS, [126.5, 127.9], [179.1, 184], [185.4, 186.9], [190.4, 193.9], [196, 196.7], [257.6, 258.3], [265.3, 266], [275.8, 276.5], [277.2, 277.9], [282.8, 283.5], [284.1, 284.8], [289.1, 289.8], [291.2, 294.7], [326.2, 326.9]];
 /** Y donde se ve de un solo lado (-1, el de adentro; 1, el de afuera): ahí van todos en ese. Lo comprueba tests/la_subida.mjs. */
@@ -18,7 +28,8 @@ export function sitios() {
   camino.forEach((_, i) => { if (cabe(i)) { R += i ? largos[i] - largos[i - 1] : 0; rectos.push([R, i]); } });
   return Array.from({ length: CUANTOS }, (_, k) => {
     const i = rectos.find(([m]) => m >= ((k + 0.5) / CUANTOS) * R)?.[1] ?? rectos.at(-1)[1], q = camino[i], l = DE_UN_LADO.find(([a, b]) => largos[i] > a && largos[i] < b)?.[2] ?? (k % 2 ? 1 : -1), d = 1.04 * q.a + 0.2;
-    return { x: q.p.x + q.w.x * d * l, y: q.p.y + q.k * d * l + 0.06, z: q.p.z + q.w.z * d * l, s: largos[i] };
+    const [entero = 0, ligero = 0, dx = 0, dz = 0] = ASIENTOS[k + 1] ?? [];
+    return { x: q.p.x + q.w.x * d * l + dx / 1000, y: q.p.y + q.k * d * l + 0.06 - (obra.detalle < 1 ? ligero : entero) / 1000, z: q.p.z + q.w.z * d * l + dz / 1000, s: largos[i] };
   });
 }
 /** Un farolito de verdad: su pie, el poste, el platito, el vidrio apagado y su techito. Apagado también se ve que es un farol. */

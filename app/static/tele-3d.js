@@ -2,7 +2,7 @@
 // ver un lugar y vuelve. Lejos de la portada se quedan el saldo, la hora y el precio, y un cartel cuenta qué se mira. Lo pide paisaje-3d.js.
 import { $, R, vozLibro } from './estado.js';
 import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
-import { CENA } from './arriba-3d.js';
+import { cartelDeLosTres, CENA, cumbreSola } from './arriba-3d.js';
 import { cartelConCine } from './cine-del-valle.js';
 import { cartelDePlaya } from './playa-3d.js';
 import { planoSiguiente } from './director-camara.js';
@@ -17,7 +17,8 @@ const EN_CASA = 120;
 /** @type {Record<string, () => [string, string]>} */
 const CARTELES = {
   tu: () => [vozLibro() ? 'Aquí vamos' : 'Aquí vas', `${entero(R.sats)} sats en el camino.`],
-  cumbre: () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'Los hermanos guardan el lugar desde el primer día.'],
+  cumbre: () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, cumbreSola(valle.hermanos) || 'Los hermanos guardan el lugar desde el primer día.'],
+  tres: () => cartelDeLosTres(valle.hermanos),
   milpa: cartelDeMilpa,
   escuela: cartelDeEscuela, // (710) la cámara iba y no decía a dónde
   orilla: cartelDeOrilla,
@@ -42,9 +43,15 @@ cartel.setAttribute('aria-hidden', 'true');
 /** Si la tele enseña otra cosa a toda la pantalla (el álbum, el reposo) o el valle no se ve, no se pinta ni se pasea. */
 export const tapada = () => raiz.hasAttribute('data-tv') && (raiz.dataset.tvDuerme === '1' || !$('tv-marco').hidden);
 
+// La carta puede pasar de una mano a otra sin que cambie el turno de la plaza.
+function relato() {
+  if (lugar !== 'tres' && lugar !== 'cumbre') return valle.momento;
+  const q = valle.hermanos;
+  return `${lugar} ${q?.rato} ${q?.van} ${q?.mira} ${q?.cena} ${valle.suena.estrellas}`;
+}
 function cuenta() {
   const [titulo, linea] = lugar === 'plaza' ? cartelConCine(valle) : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento).map((l) => l.replace(/ y, si tocas el agua.*/, '.')) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'cumbre' && valle.hermanos?.cena ? CENA : CARTELES[lugar]?.() ?? ['', ''];
-  dicho = valle.momento;
+  dicho = relato();
   cartel.dataset.lugar = lugar;
   cartel.toggleAttribute('data-reyes', lugar === 'plaza' && valle.tele.reyes.length > 0); // (711) vienen por donde va el cartel
   const caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
@@ -72,7 +79,9 @@ function ve(k, calma, segundos) {
 function paso() {
   if (!valle || volando || tapada() || document.hidden || valle.tele.cartero?.aLaVista) return;
   const { tren, falta, cohetes } = valle.suena, lleva = ahora() - desde, { temporada, tiempo } = hoyDelValle();
-  if (porContar ? lleva > 4 : lugar === 'plaza' && dicho !== valle.momento) { porContar = false; cuenta(); }
+  const andan = valle.hermanos;
+  if (lugar === 'tres' && !andan?.mira) antes[antes.length - 1] = lugar = 'cumbre';
+  if (porContar ? lleva > 4 : (lugar === 'plaza' || lugar === 'tres' || lugar === 'cumbre') && dicho !== relato()) { porContar = false; cuenta(); }
   if (lugar === 'portada' && raiz.hasAttribute('data-tv-pasea')) {
     // La cámara llegó cuando la cumbre ya no se mueve en la pantalla.
     const aqui = valle.enPortada ? valle.proyecta('bcima') : null;
@@ -80,7 +89,7 @@ function paso() {
     donde = aqui;
   }
   if (lugar === 'portada' && lleva < EN_CASA / 2) return; // ni el tren la saca antes: es la pantalla del libro
-  const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: temporada.milpa, faena: temporada.faena, azacuanes: temporada.azacuanes, lluvia: tiempo.lluvia, arco: tiempo.arco, orilla: valle.hayOrilla, estrellas: valle.suena.estrellas, cena: valle.hermanos?.cena }, { antes, lleva, toca });
+  const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: temporada.milpa, faena: temporada.faena, azacuanes: temporada.azacuanes, lluvia: tiempo.lluvia, arco: tiempo.arco, orilla: valle.hayOrilla, estrellas: valle.suena.estrellas, tres: Boolean(andan?.fuera && !andan.van), cena: andan?.cena }, { antes, lleva, toca });
   if (p) ve(p.lugar, p.calma, p.lugar === 'portada' ? EN_CASA : p.segundos);
 }
 
@@ -104,6 +113,8 @@ async function aCasa({ hasta }) {
 async function acaba({ hasta }, alTerminar) {
   await hasta(() => valle.vista === 'portada' && valle.tele.va > 0.86);
   lugar = 'portada';
+  porContar = false;
+  dicho = '';
   desde = ahora();
   volando = null;
   raiz.removeAttribute('data-tv-vuela');

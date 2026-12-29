@@ -114,13 +114,27 @@ export function osoDeNieve(m) {
 
 /** Lo que mide su nieve: medio ancho y medio fondo. */
 export const ALERO = [5.45, 4.5];
+
+/** (772) A la derecha de la manta la curva se abre para que al girar con la charola
+ * quepan los dos pies. Al otro lado sostiene los dos postes de la tablita
+ * y la bandeja. La roca de abajo conserva su forma. */
+export function radioDelRellano(c, s, n, y, bulto = 1) {
+  const original = (abs(c) ** n + abs(s) ** n) ** (-1 / n) * bulto;
+  const esquina = paso(0.4, 0.56, c) * paso(0.1, 0.43, s) * paso(-3.2, -0.45, y);
+  const tablita = paso(-0.42, -0.88, c) * paso(0.34, 0.01, s) * paso(-3.8, -0.5, y);
+  return mezcla(mezcla(original, (c ** 8 + s ** 8) ** (-1 / 8), esquina), ((c / 1.44) ** 8 + s ** 8) ** (-1 / 8), tablita);
+}
 /**
  * El rellano de los tres, más ancho: un hombro de roca que baja hasta la ladera, con su nieve encima. El de siempre da para tres sentados (7.5 × 5 m), pero de pie se salían del borde. Es una pieza
  * aparte, que no toca el terreno: la nieve queda 12 cm por encima de donde se pone. El arroyo, que nace en ese rellano, sale por una grieta al pie.
  */
 export function alero(m) {
   const az = semilla(90), N = 42, M = 14, [A, F] = ALERO, bulto = Array.from({ length: N }, (_, i) => 1 + 0.045 * sin(i * 1.27) + 0.035 * sin(i * 0.61 + 2) + (az() - 0.5) * 0.05);
-  const borde = (i, k, y) => { const q = i % N, a = (q / N) * 2 * PI, c = cos(a), s = sin(a), e = (abs(c) ** 2.5 + abs(s) ** 2.5) ** (-1 / 2.5) * bulto[q] * k; return [c * e * A, y, s * e * F]; };
+  const borde = (i, k, y) => {
+    const q = i % N, a = (q / N) * 2 * PI, c = cos(a), s = sin(a);
+    const e = radioDelRellano(c, s, 2.5, y, bulto[q]) * k;
+    return [c * e * A, y, s * e * F];
+  };
   const piel = (R, liso, n = N) => {
     const P = [], I = [];
     for (const r of R) for (let i = 0; i < n; i++) P.push(...r(i * (N / n)));
@@ -134,7 +148,7 @@ export function alero(m) {
   };
   // La nieve de encima: plana donde pisan, y el borde cuelga más en unas partes que en otras.
   const cuelga = Array.from({ length: N }, (_, i) => 0.55 + 0.35 * sin(i * 0.9 + 1) + az() * 0.5);
-  m.pon(piel([(i) => borde(i, 0.001, 0.13), (i) => borde(i, 0.55, 0.12), (i) => borde(i, 0.89, 0.1), (i) => borde(i, 0.965, 0.01), (i) => borde(i, 1, -0.22)], true), '#f4f8fd');
+  m.pon(piel([(i) => borde(i, 0.001, 0.13), (i) => borde(i, 0.55, 0.12), (i) => borde(i, 0.94, 0.115), (i) => borde(i, 0.98, 0.01), (i) => borde(i, 1, -0.22)], true), '#f4f8fd');
   m.pon(piel([(i) => borde(i, 1, -0.22), (i) => borde(i, 1.005, -0.25 - cuelga[i % N])], false), '#eaf2fb');
   // La roca: lascas grandes que bajan casi a plomo y se abren al pie. Lo que mira hacia arriba guarda nieve.
   const roto = Array.from({ length: 6 }, () => Array.from({ length: N }, () => az() - 0.5)), capa = (n, k, y) => (i) => { const q = i % N, r = roto[n]; return borde(i, k + 0.15 * r[q], y + 1.5 * r[(q + 5) % N]); };
@@ -321,7 +335,7 @@ export const NIEVE = [
 
 // ── Para la noche (676) ──
 /** La almohada, un poco hundida. */
-export const almohada = (m, a = 0.95, f = 1.12) => m.pon(new T.SphereGeometry(1, 26, 14), '#fff6e2', { y: 0.27, sx: a, sy: 0.3, sz: f }).pon(new T.TorusGeometry(1, 0.045, 6, 34), '#d9573a', { y: 0.27, rx: PI / 2, sx: a, sy: f });
+export const almohada = (m, a = 0.95, f = 0.72) => m.pon(new T.SphereGeometry(1, 26, 14), '#fff6e2', { y: 0.27, sx: a, sy: 0.28, sz: f }).pon(new T.TorusGeometry(1, 0.045, 6, 34), '#d9573a', { y: 0.27, rx: PI / 2, sx: a, sy: f });
 /** El libro de cuentos, abierto y en medidas de oso: sus dos pastas, las hojas y un dibujo. `mueve(k)` lo abre (1) o lo cierra (0). */
 export function libroGrande() {
   const G = new T.Group(), lomo = new Modelo().bloque(2.6, 2.2, 31.4, '#6b2029', { y: -0.4, r: 0.8 });

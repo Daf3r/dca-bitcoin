@@ -37,6 +37,11 @@ const meneaCola = (anima, _quien, b) => Object.assign((t, h = {}) => {
   anima(t, h);
   const ganas = max(0.25 + 0.55 * paso(0.35, 0.75, 0.5 + 0.5 * sin(t * 0.47)), h.anda ?? 0, h.brinca ? 1 : 0, h.cola ?? 0), m = sin(t * 11) * 0.62 * ganas;
   b[SUELTO].rotation.set(-0.12 * ganas, m * 0.5, m);
+  // (776) Se abren por su costura, sobre el balanceo normal de la cabeza.
+  if (h.escucha) {
+    b[OREJA_I].rotation.z -= 0.57 * h.escucha[0];
+    b[OREJA_D].rotation.z += 0.57 * h.escucha[1];
+  }
 }, anima);
 
 export function vistenPeluche({ base, ovalo, trazo, PATA_I, PATA_D, PIE_I, PIE_D, CUERPO, CABEZA }) {
@@ -54,7 +59,15 @@ export function vistenPeluche({ base, ovalo, trazo, PATA_I, PATA_D, PIE_I, PIE_D
       m.hueso = l < 0 ? PIE_I : PIE_D;
       const pie = () => {
         m.sin(() => m.torno([[8.6, -0.5], [9.5, 0], [8.6, 0.5]], HILO, { y: 8.6, n: 22 }));
-        m.pon(new T.SphereGeometry(1, 28, 18), FELPA, { y: 4.9, z: 3.2, sx: 9.7, sy: 6.2, sz: 11.8 });
+        // De pie, la felpa se aplana contra el piso hasta la primera costura.
+        // Al sentarse conserva la planta redonda y su giro hacia delante.
+        const g = new T.SphereGeometry(1, 28, 18);
+        if (!sentado) {
+          const p = g.attributes.position;
+          for (let i = 0; i < p.count; i++) p.setY(i, max(p.getY(i), -4.9 / 6.2));
+          g.computeVertexNormals();
+        }
+        m.pon(g, FELPA, { y: 4.9, z: 3.2, sx: 9.7, sy: 6.2, sz: 11.8 });
         m.sin(() => { for (const x of [-3.2, 3.2]) m.tubo([0.12, 0.42, 0.75, 1.05].map((a) => { const r = sqrt(1 - (x / 9.7) ** 2); return [x, 4.9 + 6.25 * r * sin(a), 3.2 + 11.9 * r * cos(a)]; }), 0.45, HILO, { n: 5, tramos: 8 }); });
       };
       if (sentado) m.en({ x: 22 * l, y: 7.2, z: 25, rx: -PI / 2 + 0.2, rz: 0.26 * l, s: 0.86 }, pie); else m.en({ x: 11 * l, ry: 0.14 * l }, pie);
@@ -143,6 +156,8 @@ export function vistenPeluche({ base, ovalo, trazo, PATA_I, PATA_D, PIE_I, PIE_D
       bordado(m);
       lazo(m);
     });
+    // La felpa cede antes que la punta y el talón de la bota del oso.
+    if (!sentado) m.pisada = { punta: 10.4, talon: -4.5 };
     m.partes.pop(); // y la cabeza
     m.en({ y: sentado ? -9 : 0 }, () => cabeza(m));
     m.hueso = CUERPO;

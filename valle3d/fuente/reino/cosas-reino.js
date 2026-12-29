@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { enConcha } from './bichos.js';
 import { AZUL, ORO, PIEDRAO, PIZARRA, VINO } from './costura.js';
+import { REPISA } from './mazo.js';
 import { arma } from './enseres.js';
 import { mezcla, Modelo } from './util.js';
 
@@ -24,11 +25,12 @@ export function libroVivo(color = VINO) {
   return g;
 }
 /** La ventana: un pie de sillares con su repisa y, encima, la piedra calada con el hueco del rombo a `HUECO` metros del suelo. */
-export const HUECO = 2.12, REPISA = 1.36;
+export const HUECO = 2.12;
+export { REPISA };
 export function ventana() {
   const m = new Modelo(), S = '#ecdfc4', S2 = '#dccfb2';
   for (const [y, l] of [[0.2, [[-0.34, 0.64], [0.34, 0.64]]], [0.6, [[-0.5, 0.32], [0, 0.62], [0.5, 0.32]]], [1, [[-0.34, 0.64], [0.34, 0.64]]]]) for (const [x, w] of l) m.bloque(w, 0.38, 0.5, (x + y) % 0.5 > 0.25 ? S : S2, { x, y, r: 0.035 });
-  m.bloque(2.05, 0.16, 0.64, '#fbf3df', { x: -0.225, y: REPISA - 0.08, r: 0.04 });
+  m.bloque(2.4, 0.16, 0.64, '#fbf3df', { x: -0.4, y: REPISA - 0.08, r: 0.04 });
   // La piedra calada: un arco con el hueco del rombo.
   const f = new T.Shape(), h = new T.Path(), l = 0.43, W = 0.68;
   f.moveTo(-W, REPISA); f.lineTo(W, REPISA); f.lineTo(W, HUECO + 0.1); f.quadraticCurveTo(W, HUECO + 0.6, 0, HUECO + 0.9); f.quadraticCurveTo(-W, HUECO + 0.6, -W, HUECO + 0.1); f.lineTo(-W, REPISA);

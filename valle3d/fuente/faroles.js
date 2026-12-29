@@ -87,6 +87,11 @@ export function faroles() {
       van = 0;
       while (van < puestos.length && puestos[van].s <= tras(s)) van++;
       if (van === yaVan) return;
+      // Al retroceder, el poste se guarda con su vidrio y con cualquier destello que le quedara.
+      if (van < yaVan) {
+        if (mirado >= van) { mirado = -1; brillaMirado = 0; }
+        for (let i = vivos.length - 1; i >= 0; i--) if (vivos[i].j >= van) vivos.splice(i, 1);
+      }
       if (t !== undefined && yaVan >= 0) for (let j = yaVan; j < van; j++) if (puestos[j].luz) vivos.push({ j, t, dura: DURA });
       yaVan = van;
       L.count = H.geometry.instanceCount = puestos.slice(0, van).filter((q) => q.luz).length;
@@ -97,7 +102,7 @@ export function faroles() {
     /** Aviva el de la semana `i` un rato (`dura`), o mientras se mira (`dura` 0). -1: ninguno. */
     aviva(i, t, dura = 0) {
       const j = puestos.findIndex((q) => q.i === i && i >= 0);
-      if (dura) { if (j >= 0 && j < van) vivos.push({ j, t, dura }); } else mirado = j;
+      if (dura) { if (j >= 0 && j < van) vivos.push({ j, t, dura }); } else mirado = j < van ? j : -1;
     },
     /** A qué altura del suelo está el vidrio. */
     vidrio: ALTO,

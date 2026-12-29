@@ -1,5 +1,6 @@
 // (766) A qué juegan los cinco en el prado: la lleva y la pelota que Puppy trae de vuelta. Aquí está la cuenta: para un segundo del juego, dónde va cada uno, a qué paso y qué hacen sus manos. No se dibuja nada; quién va a qué hora lo dice
 // app/static/hermanos-3d.js. Cada juego es una vuelta que empieza y acaba con todos en el mismo sitio (tres-lugares.js: `RATOS`), así que se repite las veces que quepan y entre una y otra toman aire.
+import { RONDAS_DEL_PRADO } from '../../app/static/hermanos-3d.js';
 import { ALCANZA, bota, CINCO, corto, enVuelta, FILA, L, pasos, porVia, TAPA, respira, tramo, VUELTA } from './juegos-base.js';
 import { barrilete } from './barrilete.js';
 import { PROPIO } from './juego-propio.js';
@@ -145,19 +146,67 @@ function hacePelota(q, u, resto) {
 }
 
 const JUEGOS = { lleva: { T: T1, hace: haceLleva, va: Object.fromEntries(CINCO.map((q, i) => [q, LLEVA[i]])) }, pelota: { T: T2, hace: hacePelota, va: DE_PELOTA }, bandeja, carrera, escondidas, hombros, barrilete, ...PROPIO };
+/** (776) Todas las rondas empiezan y acaban en la misma fila. Si la
+ * segunda caja no llegó, pueden jugar a la lleva sin mover las paradas. */
+export function sumaRondas(rondas) {
+  for (const r of RONDAS_DEL_PRADO) JUEGOS[r] = rondas?.[r] ?? JUEGOS.lleva;
+}
 /** Los segundos antes de la primera vuelta, y lo menos que descansan entre una y otra. Al final descansan un rato antes de irse: si ya van para su casa, Puppy y el más chico se adelantan (juntos-plan.js). */
 const ANTES = 4, AIRE = 7, DESCANSA = 46;
+// Cada tercera pausa del Reino dura al menos 26 s en lugar de 7. Se
+// reserva aun cuando el mirador tarde en llegar, para que su descarga no
+// mueva a nadie. Se conserva entero el descanso antes de volver a casa.
+const VISITA = 26, EXTRA = PROPIO.espadas ? VISITA - AIRE : 0;
+function compas(r, dura, desde) {
+  const { T } = JUEGOS[r], a = desde < 60 ? max(ANTES, desde + 1.6) : ANTES;
+  const libre = max(0, dura - a - DESCANSA), paso = T + AIRE, tanda = 3 * paso + EXTRA;
+  const completas = floor(libre / tanda), n = EXTRA ? 3 * completas + min(3, floor((libre - completas * tanda) / paso)) : floor(libre / paso);
+  const extras = max(0, floor((n - 1) / 3)) * EXTRA;
+  const D = n ? (libre - extras) / n : 1;
+  return { T, a, n, D };
+}
+const salida = (a, k, D) => a + k * D + floor(k / 3) * EXTRA;
+
+/** Los dos pequeños tienen su propio itinerario. Una visita solo se
+ * representa si ambos estarán con los tres durante toda la prueba. */
+export function visitasPrado({ plan, llegan, dias }) {
+  const lista = [];
+  if (!EXTRA || dias?.length !== 2) return lista;
+  for (const r of Object.keys(llegan)) {
+    if (!JUEGOS[r]) continue;
+    const { c0, dura } = plan.ratos[r], desde = llegan[r], { a, D, T, n } = compas(r, dura, desde);
+    for (let k = 2; k < n - 1; k += 3) {
+      const sale = salida(a, k, D), inicio = c0 + sale + T, fin = inicio + VISITA;
+      if (sale >= desde && dias.every(d => d.some(g => g.r === r && g.t0 <= inicio && g.t1 >= fin))) lista.push({ inicio, fin });
+    }
+  }
+  lista.sort((x, y) => x.inicio - y.inicio);
+  // Cada uno de los cinco presenta dos pruebas antes del duelo amistoso.
+  lista.forEach((p, i) => { p.turno = i % 11 === 10 ? 5 : (i % 11) % 5; });
+  return lista;
+}
 /** En qué va el juego: los segundos de su vuelta (menos de cero, todavía no empieza; más de `T`, toman aire), cuántas llevan y cuánto dura cada descanso. `desde`: cuándo están ya los cinco en su sitio; si el archivo llegó con el juego empezado, entran en la vuelta que sigue. */
 export function enJuego(r, c, dura, desde = 0) {
-  const { T } = JUEGOS[r], a = desde < 60 ? max(ANTES, desde + 1.6) : ANTES, n = max(0, floor((dura - a - DESCANSA) / (T + AIRE))), D = n ? (dura - a - DESCANSA) / n : 1, k = floor((c - a) / D), u = c - a - k * D, ya = n && k >= 0 && k < n && a + k * D >= desde;
+  const { T, a, n, D } = compas(r, dura, desde), tanda = 3 * D + EXTRA;
+  const j = max(0, floor((c - a) / tanda)), k = EXTRA ? 3 * j + min(2, floor((c - a - j * tanda) / D)) : floor((c - a) / D);
+  const inicio = salida(a, k, D), ya = n && k >= 0 && k < n && inicio >= desde;
   // (768) Después de la última vuelta toman aire hasta que se van o empieza el otro juego.
-  if (n && c >= a + n * D && a + (n - 1) * D >= desde) return { u: c - a - (n - 1) * D, k: n - 1, resto: D - T + DESCANSA + 2 };
-  return ya ? { u, k, resto: D - T } : { u: min(-0.001, -max(0, a - c)), k: max(0, min(n, k)), resto: AIRE };
+  if (n && c >= (EXTRA ? dura - DESCANSA : a + n * D) && salida(a, n - 1, D) >= desde) return { u: c - a - (n - 1) * D - floor((n - 1) / 3) * EXTRA, k: n - 1, resto: D - T + DESCANSA + 2 };
+  const u = c - a - k * D - floor(k / 3) * EXTRA;
+  return ya ? { u, k, resto: D - T + (k % 3 === 2 && k + 1 < n ? EXTRA : 0) } : { u: min(-0.001, -max(0, a - c)), k: max(0, min(n, k)), resto: AIRE };
 }
 /** Dónde va `q`: { x, z, ry, anda, zanco }. */
 export function va(r, q, c, dura, desde) { const { u, k } = enJuego(r, c, dura, desde), P = JUEGOS[r].va[q], v = tope(u, 0, P.T), d = P.en(v); return { ...d, ry: d.ry + k * P.giro, zanco: d.zanco + k * P.zanco, ...JUEGOS[r].cambia?.(q, v, d) }; }
+// Tras la despedida, la señal de salida se hace por delante del hocico.
+const listo = { ...V.sube, en: [42, 61, 28], dedos: [0.14, 0.86, 0.43], polo: [47, 31, 1] };
 /** Lo que hace `q` con el cuerpo y las manos. */
-export function hace(r, q, c, dura, desde) { const { u, resto } = enJuego(r, c, dura, desde); return JUEGOS[r].hace(q, u, resto); }
+export function hace(r, q, c, dura, desde) {
+  const { u, k, resto } = enJuego(r, c, dura, desde), juego = JUEGOS[r], h = juego.hace(q, u, resto);
+  if (EXTRA && k % 3 === 2 && resto >= VISITA && resto < DESCANSA && u > juego.T + resto - 1.8) {
+    for (const mano of h.manos) for (const p of mano?.capas ?? []) if (p[0] === V.sube) p[0] = listo;
+  }
+  return h;
+}
 export const SITIOS = (r) => Object.fromEntries(CINCO.map((q) => { const d = JUEGOS[r].va[q].en(0); return [q, [d.x, d.z, d.ry]]; }));
 /** Para las pruebas. */
 export const REVISA = { JUEGOS, HITOS, VUELTA };

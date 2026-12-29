@@ -27,10 +27,10 @@ function papel({ sats, monto, fecha }) {
 const FIN = 1600;
 /**
  * @param {{ sats: number, monto: number, fecha: string }} compra
- * @returns {Promise<void>} cuando ya se vio, o en cuanto alguien toca la pantalla
+ * @returns {Promise<boolean>} al cerrarse, si ya se está pulsando «Anotar» para abrir otra hoja
  */
 export function saleElRecibo(compra) {
-  if (reducido() || document.hidden) return Promise.resolve();
+  if (reducido() || document.hidden) return Promise.resolve(false);
   preparaRecibo();
   const esta = caja, ranura = esta.lastElementChild, sale = papel(compra), crece = papel(compra);
   caja = null; // la próxima compra arma la suya
@@ -48,7 +48,7 @@ export function saleElRecibo(compra) {
   mueve(crece, [{ transform: 'translate(-50%, 0) scale(0.5)' }, { transform: 'translate(-50%, -58%) scale(1) rotate(-2deg)' }], { duration: 280, delay: 500 });
   return new Promise((listo) => {
     let ya = false;
-    const acaba = () => {
+    const acaba = (e = null) => {
       if (ya) return;
       ya = true;
       clearTimeout(reloj);
@@ -56,7 +56,9 @@ export function saleElRecibo(compra) {
       const va = mueve(esta, [{ opacity: 1, transform: 'translate(-50%, 0)' }, { opacity: 0, transform: 'translate(-50%, 18px)' }], { duration: CORTO, easing: VA });
       va.onfinish = () => esta.remove();
       setTimeout(() => esta.remove(), 600); // con la pestaña al fondo no hay cuadros
-      listo();
+      // El botón recibe el clic al soltar. Si nos vamos al lago al bajar el dedo (o la barra de espacio), el botón desaparece entre ambos.
+      const pulsa = e?.type === 'pointerdown' || (e?.type === 'keydown' && (e.key === ' ' || e.key === 'Enter'));
+      listo(Boolean(pulsa && e.target?.closest?.('#anotar')));
     };
     const reloj = setTimeout(acaba, FIN);
     for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, acaba, { capture: true, passive: true });

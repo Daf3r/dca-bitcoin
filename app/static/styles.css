@@ -9588,6 +9588,10 @@ html:not([data-tv]) .saldo-v em[data-vivo="1"]::before { margin-right:0; }
   html:not([data-tv]) .cifra-grande { font-size:min(17.8vw, 4.2rem, var(--cg-cabe)); }
 }
 @media (max-height:600px) and (max-width:420px) and (orientation:portrait) {
+  /* Entre el importe y el guía de la foto, incluso si la variación ocupa otro renglón. */
+  html[data-fija]:not([data-pestanas], [data-tv]) .saldo-d { margin-top:4px; row-gap:0; line-height:1.2; }
+  /* El tramo alto del sendero remendado sube por la derecha. */
+  html[data-fija][data-mundo="remiendo"]:not([data-pestanas], [data-tv]) .saldo-d { max-width:76%; }
 }
 /* En horizontal la barra comparte la columna del saldo. Reservar el ancho
    completo de la unidad, incluidos el borde y la flecha, aun con letra grande. */
@@ -14496,6 +14500,15 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 /* (601) La rockola en el cartel: sus canciones, y el pie con lo que se puede hacer. */
 :is(.rv-pie, .rv-puertas) { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .rv-tira .rv-breve { display: none; }
+/* (777) Las cinco láminas mantienen el orden y el tono de sus jícaras. */
+.rv-notas { margin: 10px 0 0; display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); gap: 4px; overflow-x: auto; }
+.rv-notas button { padding: 0; min-height: var(--toque); border: 0; border-radius: 8px 8px 13px 13px; background: #ff9679; color: #102e35; font-weight: 720; }
+.rv-notas button:nth-child(2) { background: #f6b36e; }
+.rv-notas button:nth-child(3) { background: #ffda86; }
+.rv-notas button:nth-child(4) { background: #8ad4c2; }
+.rv-notas button:nth-child(5) { background: #6abdc4; }
+.rv-notas button[data-suena] { box-shadow: 0 0 0 3px #fff8e5 inset; }
+.rv-oficio .rv-tira { gap: 0 16px; }
 .rv-canciones { display: grid; gap: 6px; margin: 12px 0 0; }
 .rv-canciones button {
   display: grid; gap: 1px; min-height: var(--toque); padding: 8px 14px; border: 0; border-radius: 16px; background: #ffffff14; color: #f4fffb; text-align: left;
@@ -14556,6 +14569,28 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
   .rv-mandos { right: 12px; top: 12px; }
   .rv-cartel { left: 12px; top: 12px; width: calc(100vw - 88px); }
   .rv-cartel > div:has(> .rv-tira) { padding: 10px 14px 11px; & p { margin-top: 3px; font-size: .875rem; line-height: 1.36; } & .rv-tira { margin-inline: -14px; padding-inline: 14px; } }
+}
+/* (791) La cámara del mirador mide el cartel. Sus tres mandos comparten una fila en el teléfono. */
+#d-recorrido[data-lugar="mirador"] .rv-cartel > div,
+#d-recorrido[data-lugar="cumbre"] .rv-cartel > div:has([data-paso="mirador"]) {
+  max-height: min(46dvh, calc(100dvh - 122px)); overflow-y: auto; overscroll-behavior: contain;
+}
+@media (min-width: 481px) and (min-aspect-ratio: 1) {
+  #d-recorrido[data-lugar="mirador"] .rv-cartel {
+    width: min(23rem, max(34vw, 13.5rem), calc(100vw - 282px));
+    & > div { max-height: calc(100dvh - 120px); }
+  }
+}
+@media (max-width: 700px), (max-height: 520px) {
+  #d-recorrido[data-lugar="mirador"] .rv-cartel {
+    & > div { padding: 12px 14px; border-radius: 20px; }
+    & h2 { font-size: 1.125rem; }
+    & p { margin-top: 4px; font-size: .9rem; line-height: 1.35; }
+    & .rv-tira { gap: 4px; margin: 8px -8px 0; padding: 0 3px; mask-image: none; }
+    & .rv-tira .enlace { flex: 1 0 auto; justify-content: center; padding: 0 5px; font-size: .875rem; }
+    & .rv-tira .rv-todo { display: none; }
+    & .rv-tira .rv-breve { display: inline; }
+  }
 }
 @media (max-width: 480px) and (max-height: 700px), (max-height: 520px) { .rv-ellos.rv-largo { display: none; } } /* quién es quién se lee en los ratos de línea corta */
 @media (prefers-reduced-motion: no-preference) {
@@ -17284,6 +17319,8 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-orilla[open] { a
 html[data-en-orilla] :is(.barra, .anotar, #minicab, .escena > .cima, .escena > :not(.valle-3d, #montana, .saldo), .saldo > :not(.saldo-cab, .saldo-v), #s-ocultar) { visibility: hidden; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .escena > .saldo { transition: transform 0.6s var(--m-llega); }
 html[data-en-orilla] .escena > .saldo { transform: translateY(calc(-1 * var(--or-sube, 0px))); }
+/* La foto entra con un fundido en su posición final. El saldo debe dejarle sitio desde el primer cuadro, incluso al volver a entrar. */
+html[data-en-orilla="foto"] .escena > .saldo { transition: none; }
 html[data-en-orilla="3d"]:is([data-pestanas], *) .escena { height: 100vh; height: 100svh; max-height: none; }
 html[data-en-orilla] body::after { opacity: 0 !important; }
 html[data-en-orilla] .aviso[data-efemeride] { visibility: hidden; }
@@ -17314,9 +17351,9 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-aviso { animati
 /* Con 3D, los botones son solo la zona de toque: lo que se ve es el letrero, el buzón y «Tú». */
 .or-vista { position: absolute; inset: 0; }
 #d-orilla:not([data-foto]) .or-foto { display: none; }
-#d-orilla:not([data-foto]) :is(.or-letrero, .or-buzon, .or-tu) { position: absolute; left: 50%; top: 60%; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }
+#d-orilla:not([data-foto]) :is(.or-letrero, .or-buzon, .or-tu, .or-oficio) { position: absolute; left: 50%; top: 60%; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }
 #d-orilla:not([data-foto]) :is(.or-letrero, .or-buzon, .or-tu) > span { display: none; }
-#d-orilla:not([data-foto]) :is(.or-buzon, .or-tu, .or-cima).or-lejos, #d-orilla .or-buzon[hidden] { display: none; }
+#d-orilla:not([data-foto]) :is(.or-buzon, .or-tu, .or-cima, .or-oficio).or-lejos, #d-orilla :is(.or-buzon, .or-oficio)[hidden] { display: none; }
 #d-orilla:not([data-llego]) .or-letrero:focus-visible { outline: none; }
 .or-cima { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; min-width: 48px; min-height: 48px; align-content: end; padding: 2px 8px; border: 0; border-radius: 12px; background: none; color: #fff8e8; text-shadow: var(--v3-filo); white-space: nowrap; cursor: pointer; }
 .or-cima b { font: 700 1.25rem/1 var(--serif); }
@@ -17325,28 +17362,32 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-aviso { animati
 #d-orilla[data-llego] .or-cima { opacity: 1; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-cima { transition: opacity 0.3s; }
 #d-orilla[data-foto] .or-cima { display: none; }
-/* Sin 3D: la foto del lugar, con su letrero de madera debajo. */
+/* (788) La foto ocupa lo que dejan libres las tablas y los botones. El alero toca su borde sin taparla. */
 #d-orilla[data-foto] { --or-de: var(--or-saldo, 9rem); background: linear-gradient(#06171f00 var(--or-de), #06171fe6 calc(var(--or-de) + 4rem), #06171f 60%); }
-#d-orilla[data-foto] .or-vista { inset: calc(var(--or-de) + 1rem) 0 6.4rem; display: grid; grid-template-columns: repeat(2, auto); place-content: center; justify-items: center; gap: 12px 10px; padding: 0 18px; }
-#d-orilla[data-foto] .or-foto { grid-area: 1 / 1 / 2 / -1; width: min(calc(100vw - 36px), 34rem, calc((100dvh - 30rem) * 1.058)); min-width: 11rem; aspect-ratio: 600 / 567; border-radius: 24px; background-color: #2c6d72; background-size: cover; background-position: 50% 60%; box-shadow: inset 0 0 0 1px #ffffff2e, 0 20px 50px -20px #000c; }
-#d-orilla[data-foto] .or-letrero { grid-area: 2 / 1 / 3 / -1; position: relative; width: min(20rem, calc(100vw - 60px)); margin-top: -4.2rem; padding: 0; border: 0; background: none; cursor: pointer; }
+#d-orilla[data-foto] .or-vista { inset: calc(var(--or-de) + 12px) 0 max(96px, calc(env(safe-area-inset-bottom) + 84px)); display: grid; grid-template-columns: repeat(2, auto); grid-template-rows: minmax(0, max-content) max-content max-content; place-content: center; justify-items: center; column-gap: 10px; padding: 0 18px; }
+#d-orilla[data-foto] .or-foto { grid-area: 1 / 1 / 2 / -1; height: calc(min(100vw - 36px, 34rem, 600px) * 567 / 600); max-height: 100%; align-self: end; aspect-ratio: 600 / 567; border-radius: 24px; background-color: #2c6d72; background-size: cover; background-position: 50% 60%; box-shadow: inset 0 0 0 1px #ffffff2e, 0 20px 50px -20px #000c; }
+#d-orilla[data-foto] .or-letrero { grid-area: 2 / 1 / 3 / -1; position: relative; width: min(20rem, calc(100vw - 60px)); margin: 0 0 12px; padding: 0; border: 0; background: none; cursor: pointer; }
 #d-orilla[data-foto] .or-letrero::before { content: ""; display: block; height: 15px; margin: 0 -12px -2px; border-radius: 5px 5px 2px 2px; background: linear-gradient(#2f8a72, #246b5a); box-shadow: 0 3px 5px #0006; position: relative; z-index: 1; }
 #d-orilla[data-foto] .or-tablas { display: grid; gap: 0; color: #fff3dc; }
 .or-tablas b { padding: 0.62rem 0.8rem 0; border-radius: 3px 5px 0 0; background: #8d5230; font: 690 1.375rem/1.15 var(--serif); text-wrap: balance; }
 .or-tablas strong { padding: 0.12rem 0.8rem 0.6rem; border-radius: 0 0 6px 4px; background: #8d5230; color: #ffd98f; font: 760 1.1875rem/1.2 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 5px 10px -4px #0009; }
 .or-tablas > span { margin: 5px 9px 0; padding: 0.5rem 0.7rem; border-radius: 4px 6px 5px 3px; background: #7c4526; font: 690 1.0625rem/1.2 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 6px 12px -5px #0009; }
 .or-letrero[data-hecho] .or-tablas :is(b, strong) { background: #79492c; }
-#d-orilla[data-foto] :is(.or-buzon, .or-tu) { min-width: 52px; min-height: 52px; padding: 0 16px; border: 0; border-radius: 99px; color: #f4fffb; font: 680 1rem/1.15 var(--sans); cursor: pointer; background: #ffffff1f; }
+#d-orilla[data-foto] :is(.or-buzon, .or-tu) { min-width: max(52px, var(--toque)); min-height: max(52px, var(--toque)); padding: 4px min(16px, 2.5vw); border: 0; border-radius: 99px; color: #f4fffb; font: 680 1rem/1.15 var(--sans); cursor: pointer; background: #ffffff1f; }
 #d-orilla[data-foto] :is(.or-buzon, .or-tu) > span { display: flex; align-items: center; gap: 8px; }
 #d-orilla[data-foto] :is(.or-buzon, .or-tu) .pz { --pz: 28px; }
 #d-orilla[data-foto] .or-tu > span::after { content: "Equipo"; }
 #d-orilla[data-foto] .or-buzon { grid-area: 3 / 1; }
 #d-orilla[data-foto] .or-buzon[hidden] + .or-tu { grid-column: 1 / -1; }
 #d-orilla[data-foto] .or-tu { grid-row: 3; }
-@media (max-height: 640px) and (min-aspect-ratio: 1/1) {
+#d-orilla[data-foto] .or-volver { white-space: normal; text-wrap: balance; }
+@media (max-width: 1099px), (max-height: 559px) {
+  html[data-letra] #d-orilla[data-foto] .or-mandos button { min-width: var(--toque); min-height: var(--toque); }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1), (max-height: 640px) and (min-aspect-ratio: 3/2) {
   #d-orilla[data-foto] { background: linear-gradient(90deg, #06171f8c 40%, #06171fe6 60%); }
-  #d-orilla[data-foto] .or-vista { inset: 0 max(12px, env(safe-area-inset-right)) 4.4rem calc(var(--or-lado, 41vw) + 14px); grid-template-columns: repeat(3, auto); gap: 10px 12px; padding: 10px 0 0; }
-  #d-orilla[data-foto] .or-foto { grid-area: 1 / 1 / 3 / 2; width: min(17rem, calc((100vw - var(--or-lado, 41vw)) * 0.42), calc((100dvh - 6rem) * 1.058)); min-width: 0; }
+  #d-orilla[data-foto] .or-vista { inset: 0 max(12px, env(safe-area-inset-right)) 4.4rem calc(var(--or-lado, 41vw) + 14px); grid-template-columns: repeat(3, auto); grid-template-rows: auto auto; gap: 10px 12px; padding: 10px 0 0; }
+  #d-orilla[data-foto] .or-foto { grid-area: 1 / 1 / 3 / 2; height: auto; max-height: none; align-self: center; width: min(17rem, calc((100vw - var(--or-lado, 41vw)) * 0.42), calc((100dvh - 6rem) * 1.058)); min-width: 0; }
   #d-orilla[data-foto] .or-letrero { grid-area: 1 / 2 / 2 / 4; align-self: end; width: min(15rem, calc((100vw - var(--or-lado, 41vw)) * 0.42)); margin: 0 12px; }
   #d-orilla[data-foto] .or-buzon { grid-area: 2 / 2; }
   #d-orilla[data-foto] .or-tu { grid-area: 2 / 3; }
@@ -17354,6 +17395,15 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-cima { transiti
   #d-orilla[data-foto] .or-buzon > span { font-size: 0; gap: 0; }
   .or-tablas b { font-size: 1.125rem; }
   .or-tablas strong, .or-tablas > span { font-size: 1rem; }
+}
+/* En un teléfono corto y apaisado la foto cabe debajo del saldo. Se deja toda la otra mitad al letrero y al buzón. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 800px) {
+  #d-orilla[data-foto] .or-vista { left: max(12px, env(safe-area-inset-left)); bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px)); grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: 1fr auto; }
+  #d-orilla[data-foto] .or-foto { align-self: end; width: min(40vw, calc((100dvh - var(--or-de) - 90px) * 600 / 567)); }
+  #d-orilla[data-foto] .or-letrero { width: min(15rem, 50vw - 34px); }
+  .or-tablas b { padding-top: 0.4rem; }
+  .or-tablas strong { padding-bottom: 0.4rem; }
+  .or-tablas > span { padding: 0.35rem 0.4rem; }
 }
 @media (forced-colors: active) { .or-tablas > *, .or-mandos button { border: 1px solid; } }
 
@@ -17915,4 +17965,75 @@ html[data-tv]:is([data-efectos="todos"], [data-efectos="esenciales"]) .tvt-llega
 html[data-tv]:is([data-efectos="todos"], [data-efectos="esenciales"]) .tvt-va { animation: tvt-va 0.6s ease-in both; }
 @keyframes tvt-llega { from { opacity: 0; transform: translateY(0.3em); } }
 @keyframes tvt-va { from { opacity: 1; } to { opacity: 0; transform: translateY(-0.3em); } }
+/* 774 · Las piezas se fotografían por separado con la misma cámara ortográfica (valle3d/interiores.mjs).
+   Solo se desplazan sobre los carriles. Cada tira se pide al mostrar su sección. */
+.pliego { min-width: 0; }
+.pliego > summary.enlace {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  width: 100%; margin: 0; padding: 0; list-style: none; text-decoration: none;
+  text-align: center; line-height: 1.35; overflow-wrap: anywhere; scroll-margin-block: 76px 104px;
+}
+.pliego summary::-webkit-details-marker { display: none; }
+.pliego summary:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; border-radius: 8px; }
+.pliego summary strong { font: 640 1.125rem/1.2 var(--serif); }
+.pliego-abrir, .pliego-cerrar { text-decoration: underline; text-decoration-color: var(--naranja-txt); text-underline-offset: 4px; }
+.pliego:not([open]) .pliego-cerrar, .pliego[open] .pliego-abrir { display: none; }
+.pliego-flores, .pliego-monte, #h-via > i {
+  display: block; position: relative; isolation: isolate; overflow: hidden;
+  background: var(--tira) 0 0 / 100% var(--largo) no-repeat;
+}
+.pliego-flores::before, .pliego-flores::after, .pliego-monte i, #h-via > i::after {
+  content: ""; position: absolute; inset: 0;
+  background: var(--tira) 0 var(--fila) / 100% var(--largo) no-repeat;
+}
+
+/* La flor de la temporada queda delante al guardar las hojas. Abiertas, conservan la posición de sus nombres. */
+#dia-herbario {
+  width: min(100%, 14rem); margin: 14px auto 0; padding-top: 12px; border-top: 1px solid var(--dia-filo);
+  text-align: center; font: 580 .875rem/1.35 var(--sans);
+}
+#dia-herbario summary { flex-direction: column; gap: 5px; }
+.pliego-flores { --tira: url("foto-herbario.webp"); --largo: 300%; width: min(100%, 204px); aspect-ratio: 68 / 49; }
+.pliego-flores::before { --fila: 50%; }
+.pliego-flores::after { --fila: 100%; }
+html[data-epoca="lluviosa"] .pliego-flores::before { z-index: 1; }
+#dia-herbario[open] .pliego-flores::before { transform: translateX(-22.5%); }
+#dia-herbario[open] .pliego-flores::after { transform: translateX(22.5%); }
+#dia-herbario[open] :is(.flor-seca, .flor-lluvia), html[data-epoca="lluviosa"] .flor-seca,
+html:not([data-epoca="lluviosa"]) .flor-lluvia { display: none; }
+.pliego-nombres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 5px; overflow-wrap: anywhere; }
+
+/* Delante de la tapa, las cuatro láminas. La separación invierte la proyección de las guías de latón. */
+#dh-relieve { border-top: 1px solid var(--s3); padding-top: 10px; }
+#dh-relieve summary > span + span { display: grid; gap: 6px; padding-bottom: 6px; }
+#dh-relieve > div { margin-top: 8px; color: var(--txt2); font-size: .9375rem; text-wrap: balance; text-align: center; }
+.pliego-monte { --tira: url("foto-relieve.webp"); --largo: 500%; width: min(100%, 216px); aspect-ratio: 3 / 2; }
+.pliego-monte i:first-child { --fila: 25%; --x: 9.375%; --y: -4.21875%; }
+.pliego-monte i:nth-child(2) { --fila: 50%; --x: 3.125%; --y: -1.40625%; }
+.pliego-monte i:nth-child(3) { --fila: 75%; --x: -3.125%; --y: 1.40625%; }
+.pliego-monte i:last-child { --fila: 100%; --x: -9.375%; --y: 4.21875%; }
+#dh-relieve[open] .pliego-monte i { transform: translate(var(--x), var(--y)); }
+
+/* El carro señala a dónde van los sats. Texto siempre de origen a destino y dibujo según la posición de cada cuenta. */
+#h-via:not([hidden]) {
+  display: grid; grid-template-columns: minmax(0, 1fr) min(36%, 9rem) minmax(0, 1fr); align-items: center;
+  gap: 4px; margin: 0; color: var(--txt2); font: 500 .875rem/1.25 var(--sans); text-align: center;
+}
+#h-via bdi { display: block; color: var(--txt); font-weight: 650; overflow-wrap: anywhere; }
+@media (max-width: 374px) {
+  html[data-letra="muy-grande"] #h-via:not([hidden]) { grid-template-columns: minmax(0, 1fr) 30% minmax(0, 1fr); gap: 2px; }
+}
+#h-via:not([data-derecha]) span:first-child { order: 1; }
+#h-via:not([data-derecha]) span:last-child { order: -1; }
+#h-via > i { --tira: url("foto-traslado.webp"); --largo: 400%; aspect-ratio: 20 / 9; width: 100%; }
+#h-via[data-entre] > i { background-position-y: calc(100% / 3); }
+#h-via > i::after { --fila: calc(200% / 3); transform: translateX(-4%); }
+#h-via[data-derecha] > i::after { --fila: 100%; transform: translateX(4%); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-efectos="ninguno"], [data-oculta], [data-discreto], [data-ligero]) {
+    & .pliego-flores::before, & .pliego-flores::after,
+    &:not([data-fija]) .pliego-monte i { transition: transform var(--m-largo) var(--m-cambia); }
+    & #h-via > i::after { transition: transform var(--m-medio) var(--m-cambia); }
+  }
+}
 :root { --fin-estilos: 1; }

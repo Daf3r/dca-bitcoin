@@ -18,9 +18,12 @@ const ARROPA = { en: [15, 38, 32], dedos: [-0.1, -0.1, 1], palma: [-0.1, -1, 0.1
 /** Con la patita de ese lado sostiene la cobija por la orilla de arriba, mientras el chiquitín se acuesta o se levanta; `y`, a qué altura. */
 const COGE = (y) => ({ en: [33, y, 5], dedos: [0.5, 0.55, 0.3], palma: [0.1, -0.3, 0.9], polo: [48, y - 24, -6] });
 /** Cada cuántos segundos lee una página, y en qué segundo el chiquitín ya no pudo más. */
-const PAGINA = 15, CAE = 600;
+const PAGINA = 15;
+// (784) Siguen el dibujo hasta las últimas páginas, también en un cuento largo.
+export const ultimaPagina = (c, dura) => c - max(0, dura - 720);
 /** Cuánto antes de levantarse abre los ojos el guía, y cuánto antes el chiquitín, que nunca quiere. */
-const DESPIERTA = 4800, FLOJO = 640;
+// (784) El guía a las 05:00 y, cinco minutos después, el chiquitín.
+const DESPIERTA = 30 * 60, FLOJO = 25 * 60;
 
 /** En qué va el cuento: `w`, los segundos de esta página; `muestra`, si les enseña el dibujo; `pasa`, si voltea la hoja. */
 export const pagina = (c, dura) => { const [w, k] = vuelta(c - 2.6, PAGINA, dura - 3); return { w, k, muestra: w < 0 ? 0 : entre(9, 10, 12.6, 13.6, w), pasa: w < 0 ? 0 : entre(13.4, 14, 14.4, 15, w), rie: w >= 0 && k % 3 === 1 ? entre(10, 10.6, 12.6, 13.4, w) : 0 }; };
@@ -84,7 +87,7 @@ export function deNoche({ estan, asiento, cama: lecho, ronda, piso }) {
         guia(c, dura) { const { w, k, muestra, pasa, rie } = pagina(c, dura), toma = seno(0.2, 1.9, c), en = paso(1.2, 2.2, c), mira = k % 2 ? 1 : -1, lee = w < 0 ? 0 : (1 - muestra) * (1 - pasa); return { sienta: 1, patalea: 0.1, gira: -0.75 * toma + (0.42 * mira * muestra + 0.1 * sin(w * 1.7) * lee) * en, baja: 0.3 * toma + en * (0.62 * (1 - muestra) + 0.2 * muestra), mece: 0.12 * sin(c * 0.6) + 0.4 * rie * sin(c * 7), ladea: 0.05 * sin(c * 0.4), manos: [capas([V.reposa, 0.85 * (1 - max(toma, en))], [ALCANZA, toma * (1 - en)], [LIBRO, en]), capas([V.reposa, 0.85 * (1 - en)], [LIBRO, en * (1 - pasa)], [{ ...LIBRO, en: [mezcla(18, 2, paso(13.8, 14.6, w)), 42, 31] }, pasa])] }; },
         camisita(c, dura) { const { w, k, muestra, rie } = pagina(c, dura), pide = k % 4 === 2 ? muestra : 0, duda = w < 0 ? 0 : entre(3, 3.8, 6, 7, w) * (k % 3 === 0 ? 1 : 0); return { sienta: 1, vuelca: -0.05, patalea: 0.2 + 0.4 * rie, gira: 0.46 - 0.3 * duda, baja: 0.22 - 0.1 * rie, cielo: 0.1 * rie, ladea: -0.1 + 0.05 * sin(c * 0.5), mece: 0.2 * sin(c * 0.8) + 0.6 * rie * sin(c * 8), saluda: pide, brazo: -1, manos: [capas([V.reposa, 0.85 * (1 - max(rie, pide))], [V.panza, rie]), capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie])] }; },
         chiquitin(c, dura) {
-          const { muestra, rie } = pagina(c, dura), sueno = paso(CAE * 0.4, CAE, c), ya = paso(CAE, CAE + 3, c), [w] = vuelta(c, 9), cabecea = sueno * (1 - ya) * entre(3, 6.4, 6.6, 7.1, w); // la cabeza se le va poco a poco y de pronto la levanta
+          const { muestra, rie } = pagina(c, dura), fin = ultimaPagina(c, dura), sueno = paso(240, 600, fin), ya = paso(600, 603, fin), [w] = vuelta(c, 9), cabecea = sueno * (1 - ya) * entre(3, 6.4, 6.6, 7.1, w); // la cabeza se le va poco a poco y de pronto la levanta
           return { sienta: 1, vuelca: mezcla(0.04, 0.13, ya), patalea: 0.6 * (1 - sueno), gira: -0.6 * (1 - 0.6 * ya), baja: 0.2 + 0.4 * cabecea + ya * (0.14 + 0.05 * sin(c * 1.2)), cielo: 0.15 * muestra * (1 - sueno), ladea: mezcla(0.08, 0.3, ya), duerme: max(ya, 0.86 * cabecea, 0.35 * sueno), mece: 0.25 * sin(c) * (1 - sueno) + 0.5 * rie * (1 - sueno) * sin(c * 9), manos: [capas([V.reposa, 0.85 * (1 - ya)], [V.panza, ya]), capas([V.reposa, 0.85 * (1 - ya)], [V.panza, ya])] };
         },
       },

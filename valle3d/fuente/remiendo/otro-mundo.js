@@ -19,6 +19,14 @@ export function otroMundo() {
   const g = new T.PlaneGeometry(5, 5), S = ['.15,.36,.80', '-.62,.20,.70', '.58,-.10,.76', '-.05,-.62,.72', '-.80,-.42,.30', '.70,.62,.22', '-.20,.88,.35', '.35,-.90,.10', '-.93,.35,-.05', '.95,-.35,.05', '-.4,-.1,-.9', '.4,.2,-.9'];
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTiempo: U.uTiempo, uNoche: U.uNoche, uHiloA: U.uHiloA, uHiloB: U.uHiloB, uHiloC: U.uHiloC, uTu: U.uTu, uNiebla: U.uNiebla, ...GUARDA },
     vertexShader: `varying vec2 vL; varying float vCre, vTel; uniform float uTu; uniform vec3 uToca[3]; flat varying vec2 vG[3]; void main(){ vL = position.xy; vTel = smoothstep(1.05, .8, projectionMatrix[1][1]/projectionMatrix[0][0]); vec3 C = vec3(${OTRO.x}., ${OTRO.y}., ${OTRO.z}.); vec2 M = vec2(27., -5.), q = cameraPosition.xz - M; /* de frente se queda quieto; si alguien le da la vuelta al valle, gira con él y nunca tapa la montaña */ float az = atan(q.x, q.y), gi = (az - .6*sin(az) - .2*sin(2.*az))*smoothstep(40., 90., length(q)), cg = cos(gi), sg = sin(gi); q = C.xz - M; C.xz = M + vec2(q.x*cg + q.y*sg, q.y*cg - q.x*sg); vec3 f = normalize(C - cameraPosition), r = normalize(cross(f, vec3(0.,1.,0.))), u = cross(r, f); vCre = smoothstep(0., ${largos.at(-1).toFixed(1)}, uTu); float R = mix(${OTRO.de}., ${OTRO.a}., vCre)*mix(1., .84, vTel); C += (r*.42 - u*.50)*R*vTel; /* en una pantalla alta el saldo va encima: el hueco baja y se corre a la derecha */ for (int i = 0; i < 3; i++) { vec3 w = uToca[i] - cameraPosition; w = cameraPosition + w*dot(C - cameraPosition, f)/dot(w, f) - C; vG[i] = vec2(dot(w, r), dot(w, u))/R; } gl_Position = projectionMatrix*viewMatrix*vec4(C + (r*vL.x + u*vL.y)*R, 1.); }`,
+    // La distancia negativa cae dentro del hueco. El borde, casi recto de lejos,
+    // se desgarra en hilachas al acercarse. Bajo las manos de los guardianes cede
+    // y le corren ondas. Una compra manda una mayor y una meta da una vuelta de oro.
+    // Tras el borde vienen el polvo de estrellas, los continentes, las cordilleras
+    // y los racimos de ciudades junto al mar. De noche las costuras son ríos de luz.
+    // Al sol queda una línea de atmósfera. Por fuera se dobla la tela y se ven las
+    // puntadas irregulares, hasta donde llegó la aguja. En el teléfono las nubes
+    // arrastradas hacia la abertura parecían humo, por eso el labio queda limpio.
     fragmentShader: `varying vec2 vL; flat varying vec2 vG[3]; uniform vec3 uFuerza; uniform vec2 uGesto; varying float vCre, vTel; uniform float uTiempo, uNoche; uniform vec3 uNiebla; ${RUIDO}\n${HILADO}
       const vec3 S[${S.length}] = vec3[${S.length}](${S.map((q) => `normalize(vec3(${q}))`).join(', ')});
       float az3(vec3 p){ p = fract(p*.3183099 + .13)*17.; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
@@ -27,14 +35,11 @@ export function otroMundo() {
       float lado(vec2 l, vec2 n, float d){ return dot(l, normalize(n)) - d; }
       void main(){
         vec2 l = vL; float r = length(l), t = uTiempo; vec2 d = l/max(r, .001); float an = atan(l.y, l.x)/6.28318 + .5, px = (fwidth(l.x) + fwidth(l.y))*.5;
-        // La orilla rota: casi recta de lejos, desgarrada de cerca. Negativo, adentro.
         vec2 w = l + (vec2(ruido(l*1.6 + 3.), ruido(l*1.6 + 9.)) - .5)*.20; float k = 9., e = log(exp(k*lado(w, vec2(-1.,.52), 1.20)) + exp(k*lado(w, vec2(-.42,-1.), 1.32)) + exp(k*lado(w, vec2(.75,-.8), 1.46)) + exp(k*lado(w, vec2(1.,.2), 1.72)) + exp(k*lado(w, vec2(.2,1.), mix(1.50, 1.20, vTel))) + exp(k*lado(w, vec2(-.8,1.), mix(1.62, 1.26, vTel))))/k;
         float de = ruido(d*5.5 + 2.); float ro = smoothstep(.35, .75, ruido(d*2.6 + 21.)); e += (de - .5)*.24 + (ruido(d*17.) - .5)*.09*ro + (ruido(d*52. + 4.) - .5)*.030*ro; e -= .13*pow(1. - abs(ruido(d*3.3 + 11.)*2. - 1.), 14.);
-        // Las hilachas: hebras de nuestro cielo que cuelgan hacia el hueco.
         float hc = an*190. + e*9.*(ruido(d*9.) - .3), hi = floor(hc), hl = azar1(vec2(hi, 3.)); hl = .004 + .15*pow(hl, 5.); float he = smoothstep(.20, .08, abs(fract(hc) - .5)/(1.05 - clamp(-e/hl, 0., 1.)))*step(-e, hl);
         float den = smoothstep(px, -px, e)*(1. - he), af = 0.; vec3 c = vec3(0.), fu = vec3(0.);
         if (e < .02) {
-          // Donde lo sostienen, el borde cede, se le pega un filo de luz y le corren ondas (quietas si nadie empuja). Con una compra, una onda grande; con una meta, una vuelta de oro por todo el borde.
           vec2 l0 = l; float r0 = r, cede = 0.; vec3 toca = vec3(0.);
           for (int i = 0; i < 3; i++) {
             vec2 g = normalize(vG[i]); float co = dot(d, g), F = uFuerza[i], ab = exp((co - 1.)*(i == 1 ? 7. : i == 2 ? 11. : 15.)), D = length(l - vG[i]*min(1., 1.02/length(vG[i]))), viva = smoothstep(.25, .6, F); vec3 K = i == 0 ? vec3(1.,.66,.18) : i == 1 ? vec3(.72,.42,1.) : vec3(1.,.80,.40);
@@ -43,7 +48,6 @@ export function otroMundo() {
           }
           float vu = fract(.25 - atan(l.y, l.x)/6.28318 - uGesto.y*1.6 + 1.6), cola = pow(1. - vu, 5.)*smoothstep(0., .07, vu)*1.25*smoothstep(0., .08, uGesto.y)*smoothstep(1., .8, uGesto.y); toca += vec3(1., .78, .32)*cola*(exp(-pow((r - .985)*30., 2.))*1.5 + exp(-max(1. - r, 0.)*9.)*.35*step(r, 1.));
           l *= 1. + cede; r *= 1. + cede;
-          // El cielo de allá: hondo, de estrellas apretadas y un río de polvo de luz.
           float y = clamp(l.y*.33 + .5, 0., 1.); vec3 dia = mix(vec3(.040,.150,.215), vec3(.040,.050,.170), y), noc = mix(vec3(.018,.052,.070), vec3(.040,.020,.092), y); c = mix(dia, noc, uNoche);
           float ri = dot(l, normalize(vec2(.86,.5))) + .75, pol = exp(-ri*ri*3.2)*fbm(l*2.3 + 5.) + .55*exp(-pow(ri - 1.9, 2.)*3.)*fbm(l*2.1 + 1.); c += mix(vec3(.10,.26,.27), vec3(.17,.10,.30), smoothstep(-.6, .9, l.y))*pol*1.05;
           for (int j = 0; j < 3; j++) { float q = j == 0 ? 9. : j == 1 ? 19. : 34.; vec2 b = l*q + float(j)*7.3, ib = floor(b), z = azar2(ib); float s = azar1(ib + 3.1), ta = j == 0 ? .10 : j == 1 ? .15 : .19; c += mix(vec3(.72,.86,1.), vec3(1.,.90,.74), azar1(ib + 8.))*smoothstep(ta*(.5 + s*.6), .0, length(fract(b) - .15 - z*.7))*step(j == 2 ? .42 : .5, s)*(.82 + .18*sin(t*(.4 + s) + s*40.))*(j == 0 ? 1.4 : j == 1 ? .95 : .55); }
@@ -54,7 +58,6 @@ export function otroMundo() {
             #define GIRA(q) vec3((q.x*.94 - q.y*.34)*cg + q.z*sg, q.x*.34 + q.y*.94, q.z*cg - (q.x*.94 - q.y*.34)*sg)
             vec3 p = GIRA(n), ps = GIRA(sol); vec3 wa = vec3(r3(p*2.4 + 1.), r3(p*2.4 + 9.), r3(p*2.4 + 17.)) - .5, q = p + wa*.42;
             float h = f3(q*2.05 + 2.2), hs = f3((q + ps*.030)*2.05 + 2.2), mo = f3(q*7.5), ms = f3((q + ps*.012)*7.5);
-            // De qué mundo es cada punto, y la cordillera por donde se cosen.
             vec3 pw = normalize(p + wa*.50 + (vec3(r3(p*8.), r3(p*8. + 5.), r3(p*8. + 11.)) - .5)*.17); float a = -2., b = -2.; int ia = 0, ib = 0; for (int j = 0; j < ${S.length}; j++) { float v = dot(pw, S[j]); if (v > a) { b = a; ib = ia; a = v; ia = j; } else if (v > b) { b = v; ib = j; } }
             float ds = (a - b)/length(S[ia] - S[ib]), cor = exp(-ds*20.)*(.35 + .9*mo); int m = ia % 6; h += cor*.16; hs += cor*.16;
             float ti = smoothstep(.448, .462, h), al = clamp((h - .455)*3.4, 0., 1.);
@@ -66,24 +69,18 @@ export function otroMundo() {
             vec3 V = vec3(0.,0.,1.), H = normalize(sol + V); vec3 su = mix(mar + vec3(1.,.93,.78)*pow(max(dot(n, H), 0.), 60.)*.55, tie*re, ti);
             vec3 cp = su*(1. - .42*ns*(1. - nu))*lu*1.34; cp = mix(cp, vec3(.96,.97,.98)*(.10 + 1.05*lu)*mix(.86, 1.06, clamp(1. - (ns - nu)*.4, 0., 1.)), nu*.74*smoothstep(-.12, .30, di)); cp += su*vec3(.035,.065,.095);
             cp += vec3(.95,.38,.14)*exp(-pow((di - .015)*13., 2.))*.10*(1. - nu*.5);
-            // Las ciudades, en lo oscuro: racimos en tierra firme y por la costa.
             float so = smoothstep(.16, -.10, di), ra = smoothstep(.50, .70, r3(p*6.5 + 4.)); vec3 qc = p*62.; float pu = smoothstep(.46, .10, length(fract(qc) - .5))*step(.50, az3(floor(qc) + 2.)); vec3 qg = p*27.; float pg = smoothstep(.40, .05, length(fract(qg) - .5))*step(.80, az3(floor(qg) + 5.));
             cp += vec3(1.,.68,.32)*(pu*ra*1.5 + pg*.9 + ra*ra*.10)*ti*so*(1. - nu*.75);
-            // Las costuras: de día, sierras con un filo de luz; en lo oscuro, ríos de luz.
             float gr = .0045 + .016*r3(p*15. + 2.)*r3(p*5. + 8.), li = smoothstep(gr + px*.9, gr*.25, ds), la = exp(-ds*24.); vec3 HI2 = vec3(.40,1.,.68); cp = mix(cp, HI2, li*mix(.26, .92, so)*(1. - nu*.55)); cp += HI2*la*(.012 + .20*so)*(1. - nu*.5); if (m == 3) cp += vec3(1.,.30,.06)*smoothstep(.030, .0, abs(mo - .47))*ti*(.10 + .75*so)*(1. - nu);
-            // El aire: un filo delgado del lado del sol.
             float fr = pow(1. - n.z, 3.6), fl = smoothstep(-.28, .55, di); cp = mix(cp, vec3(.42,.78,.86)*(.05 + 1.05*fl), clamp(fr*.86, 0., 1.)); cp += vec3(.50,.92,1.)*pow(1. - n.z, 9.)*fl*.5;
             cp *= mix(1., .70, uNoche*smoothstep(-.1, .4, di)); cp = mix(cp, c, .07); c = mix(c, cp, smoothstep(1., 1. - px*1.5, r));
           }
           l = l0; r = r0; c += toca*smoothstep(.0, -.08, e);
           c *= 1. - .62*smoothstep(-.17, .0, e);
         }
-        // Lo de afuera: el doblez de la tela. (Aquí había nubes jaladas hacia el hueco: en el teléfono parecían humo.)
         fu = mix(vec3(1.,.985,.945), vec3(.300,.330,.560), uNoche); af = 0.; float gd = .012 + .040*pow(ruido(d*13. + 6.), 2.), dob = smoothstep(gd + px, gd - px, e)*step(0., e + px); vec3 cd = mix(mix(vec3(.96,.93,.84), vec3(.60,.80,.82), smoothstep(gd, 0., e)*.8), mix(vec3(.34,.40,.68), vec3(.13,.17,.36), smoothstep(gd, 0., e)*.8), uNoche); fu = mix(fu, cd, dob); af = max(af, dob*.92); af = max(af, he*step(e, 0.)*.92); if (e < 0.) fu = cd;
-        // La luz que se cuela por la orilla, a pedazos.
         float lz = ruido(d*7. + 5.), hz = smoothstep(.006 + .016*lz + px, .002, abs(e + .012))*smoothstep(.28, .5, lz); vec3 HI = hilado(mix(vec3(.62,1.,.80), vec3(.36,1.,.66), uNoche), an*4., 40.);
         vec4 o = vec4(mix(fu, c, den), max(den, af)); o.rgb += HI*exp(-abs(e)*26.)*mix(.05, .16, uNoche)*den; o = mix(o, vec4(HI, 1.), hz*mix(.55, .85, uNoche));
-        // Las puntadas: la misma cuerda del suelo, cada una de su largo, con su inclinación, y donde la aguja no llegó, nada.
         float cu = an*36. + .17, ic = floor(cu), z1 = azar1(vec2(ic, 1.)), z2 = azar1(vec2(ic, 2.)), z3 = azar1(vec2(ic, 5.)); if (z1 > .24) { vec2 q = vec2((fract(cu) - .5 - (z2 - .5)*.42)*r*6.283/36., e - .012 - (z3 - .5)*.05); float gi = (z3 - .5)*1.1 + .22; q = vec2(q.x*cos(gi) - q.y*sin(gi), q.x*sin(gi) + q.y*cos(gi)); float L = .060 + .045*z2, an2 = .015 + .004*z1, D = length(vec2(q.x, max(abs(q.y) - L, 0.))), so = smoothstep(an2*2.3, an2*.7, length(vec2(q.x - .012, max(abs(q.y + .012) - L, 0.))));
           o.rgb = mix(o.rgb, o.rgb*.45, so*.65*o.a); o.a = max(o.a, so*.22); float cb = smoothstep(an2 + px, an2 - px, D), tw = smoothstep(.35, .65, abs(fract(q.y*15. + q.x*13. + z1*7.) - .5)*2.); vec3 cc = mix(vec3(.66,.50,.29), vec3(.93,.82,.58), tw)*(1.08 - .5*pow(D/an2, 2.)); cc *= mix(vec3(1.), vec3(.34,.44,.66), uNoche); cc += HI*uNoche*.10; o = mix(o, vec4(cc, 1.), cb); }
         gl_FragColor = o;

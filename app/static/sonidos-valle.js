@@ -87,5 +87,19 @@ export function sonidoValle(donde = () => ({})) {
     if (!orq || ((que === 'campana' || que === 'fiesta') && diaSanto())) return;
     orq.toque(que);
   }
-  return { activo, cambiar, empezar, parar, sonido, rockola, callaRockola };
+  // (777) Las teclas y la lluvia pasan por el mismo altavoz y compresor.
+  // Aquí no se abre un contexto. Cada voz dura solo lo que dura ese golpe.
+  function instrumento(tipo, nota) {
+    if (!orq || document.hidden || diaSanto()) return;
+    const { c, bus, tono, soplo } = orq.voces, ahora = c.currentTime;
+    if (tipo === 'marimba' && Number.isInteger(nota) && nota >= 1 && nota <= 5) {
+      const hz = [261.63, 293.66, 329.63, 392, 440][nota - 1];
+      tono(bus, ahora, hz, hz, .49, .085, { sube: .003 });
+      tono(bus, ahora, 4.01 * hz, 4 * hz, .13, .023, { sube: .002 });
+    } else if (tipo === 'lluvia' && nota > 0 && nota <= 1) {
+      soplo(bus, ahora, 'bandpass', 1540 + 1570 * nota, 3.2, .083, .063 * nota);
+      tono(bus, ahora, 1440, 1010, .042, .012 * nota, { sube: .001 });
+    }
+  }
+  return { activo, cambiar, empezar, parar, sonido, instrumento, rockola, callaRockola };
 }

@@ -19,12 +19,12 @@ const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Nu
 const HOY = process.env.MUNDO === 'reino' && !DICIEMBRE ? '2027-02-03' : '2026-12-24';
 /** Los que se tapan a propósito: se abrazan, bailan pegados, van en fila o llevan a otro en brazos. */
 const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ };
-const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { MOMENTO_MUNDO } from './guiones-mundo.js'; import { PISO } from './pueblo.js';
+const entrada = `import { CARTELES } from '../../app/static/programa-plaza.js'; import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { MOMENTO_MUNDO } from './guiones-mundo.js'; import { PISO } from './pueblo.js';
 globalThis.DE_CORRIDO = true;
 const VISITA = globalThis.VISITA = '${VISITA}', aqui = () => [...a.osos.todos, ...(VISITA ? a.vec.todos.filter((o) => o.obj.position.x > -62 && o.obj.position.z > 90) : [])].filter((o) => o.obj.visible && !LEJOS.has(o.quien));
 let v, a, t = 100;
 const DE = Object.fromEntries(Object.entries({ ...DIARIO, ...MOMENTO, ...MOMENTO_MUNDO }).reverse().map(([turno, k]) => [k, turno]));
-window.escenas = () => [...Object.keys(DE), 'meta', 'navidad', 'cocina']; // la cocina del cachorrito llega en su archivo (732); la fiesta de una meta y un día corriente de diciembre no tienen turno: se piden aparte
+window.escenas = () => [...Object.keys(DE), ...Object.keys(CARTELES), 'meta', 'navidad', 'cocina']; // la cocina del cachorrito llega en su archivo (732); la fiesta de una meta y un día corriente de diciembre no tienen turno: se piden aparte
 window.arma = async (an, al) => {
   const c = document.createElement('canvas'); document.body.append(c);
   v = await montar(c, { caja: () => [an, al], hora: 'dia', altitud: 0.6, fijo: true, foto: false, doce: VISITA ? () => 40000 + t : undefined, dia: { hoy: '${HOY}' }, alArmar: (x) => { a = x; } });
@@ -35,7 +35,16 @@ window.escena = (k) => {
   const dia = { hoy: VISITA ? '2027-02-03' : '${HOY}', ...(VISITA && { pueblo: { n: 16, parte: null, nuevo: '', recien: VISITA, obras: 6, lleva: 0, arbol: 12 } }), hora: VISITA ? 11 : 12, turno: DE[k] ?? (k === 'cocina' ? k : ''), navidad: ${DICIEMBRE} || k === 'posada' || k === 'navidad' || /^(nb|n25|f31|e1|e6)-/.test(DE[k] ?? ''), obra: /^(obra|inaugura)$/.test(k) ? 10 : 0, meta: k === 'meta' ? 'campamento' : '' }, que = { siembra: [5, 'siembra', 0], cosecha: [10, 'guisquil', 1], reparte: [10, 'guisquil', 2] }[k];
   if (que) dia.huerto = { mes: que[0], que: que[1], fase: que[2] };
   if (/^(finde|doce)$/.test(k)) dia.doce = -100;
+  // Los actores se eligen con el mismo registro que la plaza. Vaciar el cartel
+  // al pasar al guion siguiente evita que se quede el de la función anterior.
+  dia.plazaViva = null;
+  if (CARTELES[k]) {
+    dia.hora = 6.5;
+    dia.turno = 'amanece';
+    dia.plazaViva = { nombre: k, turno: v.momentoDe(dia.turno, dia.navidad, dia), dato: '2', mapa: ${['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '')} };
+  }
   v.ponDia({ ...dia, deUna: true }); pasa(1);
+  if (CARTELES[k] && v.momento !== k) throw Error('No entró ' + k);
 };
 /** Los puntos de una cara, en las medidas de la cabeza: del centro a los lados y de la barbilla a la frente. */
 const CARA = [];

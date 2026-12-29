@@ -24,12 +24,12 @@ const [TX, TZ] = [LIBRERIA[0] + sin(PORTAL.mira) * PORTAL.lejos, LIBRERIA[1] + c
 const enTorre = (a, l = 0) => [TX + sin(TR) * a + cos(TR) * l, TZ + cos(TR) * a - sin(TR) * l], porTorre = (x, z) => { const dx = x - TX, dz = z - TZ; return [dx * sin(TR) + dz * cos(TR), dx * cos(TR) - dz * sin(TR)]; };
 
 /** Dónde va lo suyo, [x, y, z, hacia dónde mira]. */
-export const PUESTOS = { ...VALLE.PUESTOS, trampilla: [59.9, NIDO - 0.02, -4.2, 0], manta: [57.2, NIDO - 0.01, 1.9, 0], tablita: [55.2, 35.55, -3.8, 0.08], arcon: [54.3, NIDO, -1.5, 0.2], bandeja: [54.3, NIDO + 0.86, -1.5, 0.2], libro: [55.35, NIDO + 0.62, -0.75, 0.5], almohada: [61.7, NIDO - 0.03, 1.4, 0], paraguas: [55.95, NIDO, -1.6, 0], torre: [TX, PORTAL.piso, TZ, TR] };
+export const PUESTOS = { ...VALLE.PUESTOS, trampilla: [59.9, NIDO - 0.02, -4.2, 0], manta: [57.2, NIDO - 0.01, 1.9, 0], tablita: [55.2, 35.55, -4.46, 0.03], arcon: [53.85, NIDO, -3.15, 0], bandeja: [53.85, NIDO + 0.86, -3.15, 0], libro: [51.99, NIDO + 0.84, -1.62, 1.77], almohada: [61.7, NIDO - 0.03, 0.87, 0], paraguas: [55.95, NIDO, -1.6, 0], torre: [TX, PORTAL.piso, TZ, TR] };
 /** Dos gradas, del balcón a la calle. */
 export const ESCALERA = escalera([[53.5, 0.9], [52.6, 0.55], [51.4, 0.05], [50.2, -0.75]], NIDO, 35.35, 2, [1.1, 0.5]);
 export const TALA = [];
-/** (762) El tablado, colgado por delante del balcón (../tres-lugares.js). */
-export const TABLADO = { ...VALLE.TABLADO, x: 57.1, z: 4.7, grada: 3, pata: [2.3, -2.1, -1.5] };
+/** (772) Tablas más largas para que el pequeño pueda sentarse y levantarse sin atravesar la cuerda. Gradas frente al hueco del balcón (murallas.js). */
+export const TABLADO = { ...VALLE.TABLADO, x: 57.1, z: 4.7, ancho: 9.2, grada: 2, salta: true, pata: [2.3, -2.1, -3.5] };
 
 // ── La calle ── Se cuenta en metros del camino de «Tú». El suelo está medido: las losas suben y bajan un poco, y en las cuestas hacen gradas.
 /** A cuánto del eje del camino se pisa, en centímetros, cada dos metros desde el 234. */
@@ -169,7 +169,7 @@ export const RATOS = {
     // `filaPuerta`: si salen de la torre, el de la camisita va al final, para que nadie le pase rozando en la puerta del vecino.
     fila: ['guia', 'camisita', 'chiquitin'], filaPuerta: ['guia', 'chiquitin', 'camisita'], suben: ['camisita', 'chiquitin', 'guia'], estan: { camisita: [28.3, 9, 2.9], guia: [25.5, 10.6, -0.1], chiquitin: [27.65, 10.75, -0.4] },
     lado: { guia: 0.6, camisita: 0.5, chiquitin: -0.7 }, paquete: { ...VALLE.RATOS.cartero.paquete, de: [25.35, 12.35, -0.1], a: [24.6, 11.9, 0.3] },
-    hace: { camisita: hace('cartero', 'camisita'), guia: hace('cartero', 'guia'), chiquitin: hace('cartero', 'chiquitin') },
+    hace: { camisita: (c, dura) => VALLE.llama(c, dura, true), guia: hace('cartero', 'guia'), chiquitin: hace('cartero', 'chiquitin') },
   }, { camisita: 276.6, guia: 272.6, chiquitin: 275 }),
   // 15:00, el pozo: buscan al gato por todos lados menos arriba, y él los mira desde el techito.
   gato: enLaCalle({

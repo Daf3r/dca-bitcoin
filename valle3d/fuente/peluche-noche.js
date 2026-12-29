@@ -7,7 +7,7 @@ import { capas, entre } from './peluche-manos.js';
 import { enEscalera, enPaso, ESCALA, seSienta, SILLA, SUELO, TRAMOS } from './peluche-paso.js';
 import { arriba, deVisita, EN_LA_CENA, FLOJO, fuera } from './peque-dia.js';
 import { RATOS } from './tres-lugares.js';
-import { pagina } from './tres-noche.js';
+import { pagina, ultimaPagina } from './tres-noche.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { max, min, sin } = Math, H24 = 86400;
@@ -54,7 +54,7 @@ function acompana(s) {
 }
 /** El cuento: voltea hacia arriba cuando el guía enseña el dibujo, y se ríe con todos. */
 function oye(c, dura) {
-  const { muestra, rie } = pagina(c, dura), sueno = paso(420, 700, c);
+  const { muestra, rie } = pagina(c, dura), sueno = paso(420, 700, ultimaPagina(c, dura));
   return { sienta: 1, patalea: 0.4 * (1 - sueno), cola: 0.3 + 0.7 * max(muestra, rie), gira: 0.78 * muestra - 0.28 * (1 - muestra) * sin(c * 0.21), cielo: 0.3 * muestra, baja: 0.1 * (1 - muestra) + 0.12 * sueno, ladea: 0.05 * sin(c * 0.5) - 0.08 * sueno, duerme: 0.3 * sueno * (1 - muestra), mece: 0.2 * sin(c * 0.8) + 0.5 * rie * sin(c * 8), manos: [capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie]), capas([V.reposa, 0.85 * (1 - rie)], [V.panza, rie])] };
 }
 /** Dormido, sentado junto a la cabeza de su amigo; de vez en cuando sueña que cocina y se le mueve la cola. */
@@ -66,7 +66,7 @@ const COMO = {
   duermen(c, dura) {
     const ya = paso(19, 22, c), ve = entre(11.4, 12.6, 17.4, 19, c), bosteza = entre(4, 5, 6.6, 7.6, c);
     if (ya >= 1) return suena(c);
-    const h = oye(599 + c * 0.02, dura + 9e6);
+    const h = oye(719 + c * 0.02, 720);
     return junta({ ...h, recoge: paso(...RECOGE, c), duerme: max(h.duerme * (1 - ve), 0.85 * bosteza), cielo: 0.2 * bosteza, gira: -0.75 * ve, baja: 0.12 + 0.2 * ve, cola: 0.5 * ve }, suena(c), ya);
   },
   despiertan(c, dura) {
@@ -102,5 +102,5 @@ export function deNoche(plan, s, desde) {
   for (const n of ['patalea', 'gira', 'baja', 'cielo', 'ladea', 'mece', 'duerme']) if (h[n]) H[n] = h[n] * k;
   H.cola = mezcla(1, h.cola ?? 0.3, k); H.sienta = k;
   H.manos = (h.manos ?? [null, null]).map((m) => m && { capas: m.capas.map(([a, n]) => [a, n * k]) });
-  return { p: seSienta('peluche', k, L, r), rz: (h.vuelca ?? 0) * k, L, H, piso: SUELO };
+  return { desde: u - CAMINO, hasta: q, p: seSienta('peluche', k, L, r), rz: (h.vuelca ?? 0) * k, L, H, piso: SUELO };
 }

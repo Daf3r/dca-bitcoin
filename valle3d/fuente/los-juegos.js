@@ -1,15 +1,16 @@
 // (766) El día de Puppy y del más chico con los tres hermanos: van con ellos a sus ratos y juegan en el prado. Es un archivo aparte: se pide de día, con el del cachorrito (peluche.js), y si no llega los tres siguen en lo suyo y ellos dos como antes.
 // Quién va a qué hora, en juntos-plan.js; los juegos, en juegos.js; dónde se ponen, en juntos-lugares.js. Aquí está lo que hacen parados junto a ellos, y la pelota.
 import * as T from 'three';
+import { hay } from './aparte.js';
 import { JUNTOS } from './con-ellos.js';
 import { cosasDelBarrilete } from './barrilete.js';
 import { TOMA as V } from './gestos.js';
 import { SUYAS } from './juego-propio.js';
-import { enJuego, hace, L, pelota, RADIO, va } from './juegos.js';
+import { enJuego, hace, L, pelota, RADIO, sumaRondas, va, visitasPrado } from './juegos.js';
 import { bola, charola, pieza } from './juegos-cosas.js';
-import { bandeja, COMO } from './juegos-mas.js';
+import { bandeja, COMO, hombros } from './juegos-mas.js';
 import { R, SITIO } from './juntos-lugares.js';
-import { acompana, SUYO } from './juntos-papeles.js';
+import { acompana, salud, SUYO } from './juntos-papeles.js';
 import { diaDe, tramoDe } from './juntos-plan.js';
 import { capas, entre, pisoAbajo, RATOS } from './tres-lugares.js';
 import { paso } from './util.js';
@@ -53,7 +54,7 @@ function donde(d, s) {
   if (!g?.r) return null;
   const { r } = g, u = s - g.t0, k = min(paso(0, 1, u), paso(0, 0.9, g.t1 - s)), { c0, dura } = JUNTOS.hoy.plan.ratos[r], c = s - c0, [x, z, ry] = R[r].estan[q];
   if (esJuego(r)) {
-    const e = va(r, q, c, dura, JUNTOS.hoy.llegan[r]), y = pisoAbajo(e.x, e.z), h = hace(r, q, c, dura, JUNTOS.hoy.llegan[r]), aun = paso(0, 0.6, g.t1 - s), H = { ...h, anda: e.anda, zanco: e.zanco, manos: (h.manos ?? []).map((m) => m && { capas: m.capas.map(([p, n]) => [p, n * aun]) }) }, p = [e.x, e.y ?? y, e.z, e.ry];
+    const e = va(r, q, c, dura, JUNTOS.hoy.llegan[r]), y = pisoAbajo(e.x, e.z), h = JUNTOS.hace(r, q, c, dura), aun = paso(0, 0.6, g.t1 - s), H = { ...h, anda: e.anda, zanco: e.zanco, manos: (h.manos ?? []).map((m) => m && { capas: m.capas.map(([p, n]) => [p, n * aun]) }) }, p = [e.x, e.y ?? y, e.z, e.ry];
     for (const n of NUMEROS) if (H[n]) H[n] *= aun;
     if (e.vuela) H.vuela = e.vuela;
     return { p, L: L[q], piso: y, g, H, ...(e.vuela && enSusBrazos(p, e.vuela, e.ola)) };
@@ -70,6 +71,8 @@ function donde(d, s) {
  * El plan de los dos: lo llama peque-dia.js al hacer el suyo (`p`), con lo que ya sabe hacer él: estarse en su tablado (`casa`), tirarse al hoyo (`baja`), volver (`vuelve`) y almorzar (`mesa`). `desde`: el segundo en que llegaron los archivos.
  */
 function dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas, CAMINO }) {
+  const correo = plan.ratos.cartero;
+  if (correo) p.salud = (chico, puppy, s) => salud(chico, puppy, s, correo.c0);
   const { l, abre } = p, dura = (f) => { const n = f(0); l.length = abre.length = 0; return n; }, almuerzo = mesa.length ? [mesa[0].t0, max(mesa.at(-1).t1, p.acaba)] : [0, 0];
   const pup = diaDe('peluche', plan, desde, null, { baja: CAMINO, sube: CAMINO, mesa: almuerzo }), chico = diaDe('peque', plan, desde, pup, { baja: dura(baja), sube: dura(vuelve), mesa: almuerzo });
   plan.visitas = visitas.filter((t) => !pup.some((g) => g.en === 'casa' && g.t0 < t + 40 && g.t1 > t - 5)); // con Puppy en el tablado se queda junto a él
@@ -79,9 +82,31 @@ function dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas, CAMINO }) {
   const llegan = {}, portones = [];
   for (const d of [pup, chico]) for (const g of d) { if (g.r) llegan[g.r] = max(llegan[g.r] ?? 0, g.t0 + 0.6 - plan.ratos[g.r].c0); if (g.w) portones.push(...g.w.portones); }
   Object.assign(p, { plan, llegan, portones, dias: [pup, chico], pasos: pup.filter((g) => g.en === 'baja' || g.en === 'sube').map((g) => [g.t0, g.en === 'baja']), puppy: (s) => donde(pup, s) });
+  p.retos = visitasPrado(p);
 }
 
 const eje = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), Q = new T.Quaternion(), giro = new T.Quaternion(), E = new T.Euler();
+/** En el avioncito las palmas se encuentran después del vaivén del paso. El punto común
+ * queda entre los dos, en proporción a la talla y un poco delante de los cuerpos. */
+function deLaMano(u, a, b) {
+  const k = hombros.seDanLaMano(u);
+  if (!k || !a?.obj.visible || !b?.obj.visible) return;
+  A.subVectors(b.obj.position, a.obj.position).setY(0).normalize();
+  B.copy(a.obj.position).lerp(b.obj.position, a.alto / (a.alto + b.alto));
+  B.x -= 0.12 * A.z; B.z += 0.12 * A.x; B.y += 0.99 + 0.04 * sin(u * 3.2);
+  for (const [s, i] of [[a, 1], [b, 0]]) {
+    const brazo = s.anima.brazos[i], l = brazo.l, cu = s.huesos[1], e = s.obj.scale.x;
+    // Desde la muñeca hasta el agarre van 4,6 unidades hacia los dedos y 6,28 hasta la piel de las almohadillas.
+    C.copy(B).addScaledVector(A, -l * 6.28 * e);
+    C.y -= l * 4.6 * e;
+    cu.worldToLocal(C); C.y += 12;
+    brazo.meta.lerp(C, k);
+    cu.getWorldQuaternion(giro).invert();
+    const dedos = C.set(0, l, 0).applyQuaternion(giro).toArray(), palma = C.copy(A).multiplyScalar(l).applyQuaternion(giro).toArray();
+    brazo.pone.slerp(s.anima.giroVivo(i, dedos, palma), k);
+    s.anima.llega(brazo);
+  }
+}
 /** Lo que llevan y lo que hay en el pasto, un juego cada función: se arma la primera vez que se juega. Devuelve el grupo, lo que se mueve en el segundo `u` y lo que mira movimiento.mjs. `quien(q)`: ese oso; `palma(q, i, toma)`: su patita. */
 const COSAS = {
   pelota() {
@@ -121,24 +146,52 @@ const COSAS = {
 };
 /** Lo que se suma a los tres (tres.js: `suma`): lo que llevan a sus juegos y la puerta que se abre para ellos dos. Desde aquí el más chico y Puppy tienen su día entero. `visitas`: quién más anda con ellos (compania.js). */
 export function juegos(visitas = {}) {
+  const extra = hay('otras-rondas');
+  sumaRondas(extra?.RONDAS);
+  if (extra) Object.assign(COSAS, extra.objetos(pieza));
   JUNTOS.dia = dia;
   JUNTOS.va = (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; };
-  JUNTOS.hace = (r, q, c, dura) => (JUNTOS.hoy?.llegan ? hace(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9) : undefined);
+  let invitados, omite, ultimo;
+  // Al reducir el reloj al día (tres.js) puede perder unos picosegundos.
+  const durante = (s) => JUNTOS.hoy?.retos?.find(p => p.inicio <= s + 1e-9 && s + 1e-9 < p.fin);
+  const reto = (s) => { const p = invitados && durante(s); return p !== omite ? p : null; };
+  JUNTOS.hace = (r, q, c, dura) => {
+    const d = JUNTOS.hoy;
+    if (!d?.llegan) return;
+    const h = hace(r, q, c, dura, d.llegan[r] ?? 1e9);
+    if (!invitados) return h;
+    const s = d.plan.ratos[r].c0 + c, p = reto(s);
+    return p ? invitados.reacciona(p.turno, max(0, s - p.inicio), q, h) : h;
+  };
   const G = new T.Group(), S = sombras(2), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), hechas = {}, palmas = new Map();
   let suyas = null;
   G.name = 'juegos'; G.add(S);
   const pisa = (i, x, z, r, alto) => { const n = r * (1 + 0.25 * alto) * paso(6, 2, alto); S.setMatrixAt(i, M.makeScale(n, 1, n).setPosition(x, pisoAbajo(x, z) + 0.03, z)); };
   return {
     grupo: G, todos: [],
+    // Una descarga a mitad del turno no debe hacer aparecer invitados
+    // ni cambiar las manos de la familia hasta la próxima entrada.
+    invita(x) { if (x !== invitados) { invitados = x; omite = durante(ultimo); } },
     abre: (_plan, s, cual) => (JUNTOS.hoy?.portones ?? []).reduce((k, [q, a, b]) => (q === cual ? max(k, entre(a, a + 0.7, b, b + 0.7, s)) : k), 0),
     mueve(_t, { plan, seg, salta, tres }) {
       JUNTOS.tres = tres;
+      ultimo = seg;
+      const quien = (q) => tres.find(s => s.quien === q) ?? visitas.compania?.todos.find(s => s.quien === q);
+      if (invitados) {
+        if (omite && (seg < omite.inicio || seg >= omite.fin)) omite = null;
+        const p = plan && JUNTOS.hoy?.plan === plan && reto(seg);
+        invitados.mueve(p ? p.turno : -1, p ? max(0, seg - p.inicio) : 0, quien);
+      }
       const r = JUNTOS.hoy?.llegan && plan && Object.keys(COSAS).find((n) => { const x = plan.ratos[n]; return x && seg > x.c0 && seg < x.c0 + x.dura; });
       G.visible = Boolean(r);
       if (suyas && suyas !== hechas[r]) for (const o of [...suyas.que, ...(suyas.suelto ?? [])]) o.visible = false;
       suyas = r ? (hechas[r] ??= (() => { const x = COSAS[r](); G.add(...x.que, ...(x.suelto ?? [])); return x; })()) : null;
-      if (!r) return;
-      const { c0, dura } = plan.ratos[r], c = seg - c0, desde = JUNTOS.hoy.llegan[r] ?? 1e9, quien = (q) => [...tres, ...(visitas.compania?.todos ?? [])].find((s) => s.quien === q);
+      if (!r) {
+        const p = plan?.ratos.hombros, desde = JUNTOS.hoy?.llegan?.hombros;
+        if (p && desde != null && seg > p.c0 && seg < p.c0 + p.dura) deLaMano(enJuego('hombros', seg - p.c0, p.dura, desde).u, visitas.compania?.todos.find(s => s.quien === 'peque'), tres[1]);
+        return;
+      }
+      const { c0, dura } = plan.ratos[r], c = seg - c0, desde = JUNTOS.hoy.llegan[r] ?? 1e9;
       for (const o of [...suyas.que, ...(suyas.suelto ?? [])]) o.visible = true;
       for (let i = 0; i < 2; i++) S.setMatrixAt(i, NADA);
       suyas.mueve(enJuego(r, c, dura, desde).u, { salta, quien, pisa, c, hay: max(1e-3, paso(0, 0.9, c) * (1 - paso(dura - 1, dura - 0.1, c))), va: (q) => va(r, q, c, dura, desde), palma: (q, i, toma) => { const k = `${q} ${i}`; if (!palmas.has(k)) palmas.set(k, quien(q).da(i, new T.Object3D(), toma)); return palmas.get(k); } });

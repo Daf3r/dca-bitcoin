@@ -333,5 +333,24 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [769 · Integridad del libro](campamentos/769-integridad-del-libro.md) cubre ediciones simultáneas, wallets, CSV, avisos, sesiones, copias y restauración.
 - [770 · Anotar y volver al libro](campamentos/770-anotar-y-volver-al-libro.md) reúne la frase, las hojas a 320 píxeles, el foco, la cubierta y la tele.
 - [771 · Las cuentas al volver a abrir el libro](campamentos/771-cuentas-y-sesiones.md) explica el promedio tras vender, el calendario, los sellos, el Diario y qué ve cada pantalla.
+- [772 · Pasos y contactos](campamentos/772-pasos-y-contactos.md) explica los apoyos, las entradas a la plaza y el relevo de los personajes.
+- [773 · Paisaje y recuerdos](campamentos/773-paisaje-y-recuerdos.md) reúne los carteles, los apoyos en el terreno y las postales de dos fechas distintas.
+- [774 · Tres objetos del libro](campamentos/774-tres-objetos-del-libro.md) documenta las tres vistas y cómo volver a generar sus modelos.
+- [775 · La parte de la ladera que se ve](campamentos/775-envios-visibles.md) mide los triángulos fuera de cámara y conserva los materiales y las sombras.
+- [776 · Cinco rondas con Puppy](campamentos/776-las-rondas-del-prado.md) incorpora cinco juegos de los hermanos y Puppy junto a los que ya tenían.
+- [777 · Los juguetes de casa](campamentos/777-los-juguetes-de-casa.md) incorpora siete juguetes de los vecinos, su descubrimiento y sus mandos.
+- [778 · Los paseos de la plaza](campamentos/778-los-paseos-de-la-plaza.md) explica el horario local, los siete días y los encuentros por el camino.
+- [779 · Teatro del mes](campamentos/779-teatro-del-mes.md) presenta las doce funciones, los ensayos y las reposiciones.
+- [780 · De dos en dos](campamentos/780-de-dos-en-dos.md) reúne dos palmadas, una flor, la pelota y el abrazo.
+- [781 · El apoyo de los pies](campamentos/781-el-apoyo-de-los-pies.md) comprueba los pasos sobre la losa con botas y sin ellas.
+- [782 · La cima y la orilla](campamentos/782-la-cima-y-la-orilla.md) aparta el letrero de la cima y los carteles de los personajes del lago.
+- [783 · Del telar a la milpa](campamentos/783-del-telar-a-la-milpa.md) separa las raíces, las ramas y los cables de los caminos.
+- [784 · Una carta a las once](campamentos/784-una-carta-a-las-once.md) sigue a la familia desde las cinco de la mañana hasta la hora del cuento.
+- [785 · La abeja y los Reyes](campamentos/785-la-abeja-y-los-reyes.md) revisa el vuelo de la abeja en el cuaderno y al perro en las postales.
+- [786 · Espacio para Anotar](campamentos/786-espacio-para-anotar.md) separa las zonas de toque de la tabla, el agua y el botón en 320 píxeles.
+- [787 · Decisiones de la villa](campamentos/787-decisiones-de-la-villa.md) reúne alternativas, motivos y comparaciones visuales del segundo PR.
+- [788 · Los cerros vistos desde el tren](campamentos/788-los-cerros-vistos-desde-el-tren.md) compara el perfil de las montañas de cada mapa en las postales.
+- [789 · La fiesta en la cocina](campamentos/789-la-fiesta-en-la-cocina.md) explica cómo se celebra una meta sin interrumpir el turno de Puppy.
+- [790 · La familia a la vista y las tres plazas](campamentos/790-la-familia-y-los-quioscos.md) reúne vistas de los tres mapas, el reparto, las piezas del pueblo y las alternativas de diseño.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

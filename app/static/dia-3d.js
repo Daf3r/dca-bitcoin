@@ -1,18 +1,19 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { circoDelDia, huertoDelDia, obraDelDia, semanaDelCirco, visitaDelDia } from './en-el-pueblo.js';
+import { circoDelDia, huertoDelDia, obraDelDia, semanaDelCirco, turnoDelCirco, visitaDelDia } from './en-el-pueblo.js';
 import { diaDePintar, mural, seMide, sePinta } from './escuela-3d.js';
 import { acampada, frente, invierno, laLuz, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 import { dondeEstaElGato } from './gato.js';
 import { globoDelDia } from './globo.js';
 import { cocinaDesde, conEllos, gatoCon, ratosDe } from './hermanos-3d.js';
+import { CARTELES, programaDe } from './programa-plaza.js';
 import { cuentoDe, TITULOS } from './noches-de-cuento.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
 
 /** Lo que `cielo.js` y la fiesta de una meta dejan en `<html>`: si cambia algo de esto, el valle también. */
-export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-media-hora', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
+export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-media-hora', 'data-rato-plaza', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
 
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
  * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: () => string[], cumbres?: () => string[], familia?: any[], sopla?: string }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
@@ -80,11 +81,24 @@ export function galaDelDia(f) {
   return md === '11-01' || md === '11-02' ? 'difuntos' : '';
 }
 /** (665) Lo que decide qué toca en la plaza además del turno: hay mapas con ratos suyos (valle3d/fuente/guiones-mundo.js). @param {string} f @param {number} h */
-export const delCalendario = (f, h) => ({ hoy: f, hora: h, escuela: window.libroCielo.escuela(f), gala: galaDelDia(f) });
-/** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
+export const delCalendario = (f, h) => {
+  const gala = galaDelDia(f);
+  return { hoy: f, hora: h, escuela: window.libroCielo.escuela(f), gala, plazaViva: programaDe(f, h, gala, MUNDO) };
+};
 const MUNDO = globalThis.document?.documentElement?.dataset.mundo ?? '';
 /** (670, 684) Los tres hermanos andan por todos los mapas. Con `?hermanos=0` se quedan en la cumbre, para comparar. */
 const ANDAN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hermanos') !== '0';
+/** (778) En el viaje se consulta el día entero. Resolver una vez los paseos de los hermanos
+ * evita tanto anunciar una obra encima de la cocina de Puppy como calcular la cena 228 veces.
+ * @param {string} f */
+export function turnosParaViaje(f) {
+  const C = window.libroCielo, ellos = ANDAN ? ratosDe(C, f, {}, MUNDO) : null;
+  return (/** @type {number} */ h) => {
+    const base = momentoEn(C, f, h);
+    return ellos ? conEllos(base, ellos, h, MUNDO) : base;
+  };
+}
+/** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
@@ -128,7 +142,7 @@ export function cartelDeLaguna(pesca = true, momento = '') {
   const C = window.libroCielo;
   if (momento === 'gloria') return ['Todos al agua', 'Hay clavados, sandía y un flotador al que siguen los patitos. El pescador dice que así no pica nada.'];
   if (momento === 'canicula') return ['Canícula en la laguna', 'Los oseznos se bañan toda la tarde y la panadera llevó sandía. El pescador ya se quejó del ruido.'];
-  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
+  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', MUNDO === 'reino' ? 'Hoy el muelle está solo. El pescador anda en el trigal y los patos aprovechan.' : 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
   if (!pesca) return ['La laguna', 'Ahora el muelle está solo. Los patos aprovechan y, si tocas el agua, salta un pez.'];
   return ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
 }
@@ -136,9 +150,33 @@ export function cartelDeLaguna(pesca = true, momento = '') {
 export const GEMINIDAS = ['Las Gemínidas', 'Los tres bajaron de la cumbre a contar estrellas fugaces. El chiquitín dice que van cien.'];
 /** Qué se ve en la milpa este mes, y quién la trabaja. @returns {[string, string]} */
 export function cartelDeMilpa() {
-  const C = window.libroCielo, faena = C.temporadaDelPueblo(C.dia(), C.hora()).milpa;
+  const C = window.libroCielo, f = C.dia(), h = C.hora(), faena = C.temporadaDelPueblo(f, h).milpa;
+  // En el reino la carpa ocupa el trigal entero. En los otros dos se ve también la milpa.
+  if (MUNDO === 'reino') {
+    if (circoDelDia(f, h)) {
+      const turno = turnoDelCirco(f, h);
+      return ['El circo en el trigal', {
+        carpa: 'La panadera y los vecinos se reparten las cuerdas y las estacas de la carpa.',
+        ensayo: 'Los artistas del circo ensayan sus números antes de que llegue el público.',
+        funcion: 'Se encendieron las luces de la carpa. Desde la plaza se oyen los aplausos.',
+        '': 'La carpa del circo ocupa el prado donde crecía el trigo.',
+      }[turno]];
+    }
+    if (faena) return ['El trigal', {
+      siembra: 'El pescador abre un surco y deja caer los granos de trigo.',
+      dobla: 'El pescador revisa las espigas que se van dorando al sol.',
+      tapisca: 'Es tiempo de siega. El pescador reúne los tallos en gavillas.',
+    }[faena]];
+    return ['El trigal', {
+      siembra: 'Asoman los primeros brotes de trigo. El espantapájaros ya tiene trabajo.',
+      jilote: 'Las espigas verdes se asoman por encima del muro de piedra.',
+      doblada: 'Las espigas ya están doradas y se inclinan con el peso del grano.',
+      tapisca: 'Avanza la siega y ya hay gavillas junto al muro de piedra.',
+      rastrojo: 'Terminó la siega. Quedan gavillas de trigo en el rastrojo.',
+    }[C.milpa(f)]];
+  }
   if (faena) return ['La milpa', { siembra: 'Hoy se siembra: el pescador abre la tierra con el chuzo y cuenta los granos.', dobla: 'El pescador vino temprano a doblar la caña, para que la lluvia no entre en la mazorca.', tapisca: 'Es la tapisca: el canasto ya va por la mitad y sobran ayotes.' }[faena]];
-  return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(C.dia())]];
+  return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(f)]];
 }
 
 /** (572) El módulo de la pizarra, que se pide el domingo por la tarde y nunca antes. @type {typeof import('./semana-3d.js') | null} */
@@ -170,10 +208,11 @@ export function cartelDeEscuela() {
 /** Qué se ve en la plaza: el título y una línea por cada momento (`valle3d/fuente/momentos.js` y `guiones.js`). La prueba comprueba que no falta
  * ninguno. Lo del precio cuenta solo lo que hacen, nunca por qué. @type {Record<string, [string, string]>} */
 export const MOMENTOS = {
+  ...CARTELES,
   '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   arribaCartas: ['El cartero subió al castillo', 'Hoy le ayudan los tres de la cumbre, y uno quiere que lo carguen a él.'],
-  reparten: ['Una carta por entregar', 'El cartero anda en la calle de atrás. Hoy le ayudan los hermanos de la cumbre, y uno quiere que lo carguen a él.'],
+  reparten: ['Una carta por entregar', 'Los hermanos ayudan al cartero junto al buzón. El chiquitín quiere que lo carguen a él.'],
   comen: ['El almuerzo en la plaza', 'Puppy les sirve a los hermanos de la cumbre y se sienta a comer con ellos.'],
   siestaTres: ['Una siesta con la abuela', 'El chiquitín se le durmió en el hombro, y Puppy a su lado. El de la camisita no tiene sueño.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
@@ -302,7 +341,7 @@ export const MOMENTOS = {
   guardia: ['La ronda de la muralla', 'La escudera le da la vuelta a la fuente en su caracol. Tarda, pero no se salta ni una almena.'],
   comereal: ['Almuerzo con función', 'Puppy les sirve a los hermanos y el juglar lanza tres pelotas. Ninguna cae en la sopa.'],
   siestareal: ['La siesta del caracol', 'El caracol se metió en su concha y el pueblo habla bajito.'],
-  sobremesa: ['Tres hermanos dormidos', 'Los del reino siguen en lo suyo, de puntillas. El halcón también cierra los ojos.'],
+  sobremesa: ['Tres hermanos dormidos', 'Los del reino siguen en lo suyo, de puntillas. Hasta el halcón agacha la cabeza.'],
   malabares: ['Tres pelotas en el aire', 'El juglar las lanza, las recoge y saluda. Los oseznos piden otra vez.'],
   vuelo: ['El vuelo del halcón', 'Sale del guante, da una vuelta sobre la plaza y regresa. Todos lo siguen con la mirada.'],
   aguacero: ['Agua para todos', 'A la aguadora se le llenan solas las cubetas. El caracol no puede estar más contento.'],
@@ -310,7 +349,7 @@ export const MOMENTOS = {
   comal: ['Pupusas en el reino', 'La panadera palmea y el cantero espera la suya con la paciencia de una piedra.'],
   velada: ['Velada en la plaza', 'Guitarra, faroles y el castillo encendido. La reina marca el compás con el pie.'],
   villancico: ['Villancicos en el portal', 'El heraldo da la nota y el coro entra casi a tiempo.'],
-  cenareal: ['Nochebuena en el reino', 'La mesa de siempre, con más manos y más sillas. La reina pasa el pan.'],
+  cenareal: ['Nochebuena en el reino', 'La reina saluda con su canasta mientras el pan pasa de mano en mano.'],
   misareal: ['Misa del gallo', 'El pueblo entero frente al portón, con la campana y las estrellas.'],
   docereal: ['Las doce', 'Suena la trompeta, suben las pelotas y todos miran al cielo.'],
 };

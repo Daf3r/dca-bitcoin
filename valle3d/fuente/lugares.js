@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { EMPINA, tejado } from './aldea.js';
 import { roca, brillo, halos, ventana } from './camino.js';
+import { fondoDeFranja } from './confines.js';
 import { LISTAS } from './horas.js';
 import { barca, velero } from './laguna.js';
 import { LAMPARAS, mate, RUIDO, U } from './materiales.js';
@@ -119,12 +120,19 @@ function agua() {
   }));
 }
 /** Lomas y montañas de detrás: una cresta con laderas, que se repite. */
-function sierra({ z, fondo, cresta, base, abajo, arriba, nieve = 99, barranco, semi }) {
+function sierra({ z, fondo, cresta, base, abajo, arriba, nieve = 99, barranco, semi, rellano }) {
   const nx = 1500, nz = 44, pos = [], col = [], ix = [], a = new T.Color(abajo), b = new T.Color(arriba), bl = new T.Color('#fbfdff'), c = new T.Color();
+  // (788) La altura y el suelo de la obra dependen sólo de x. Se calculan una vez para las 45 filas.
+  const perfil = Array.from({ length: nx + 1 }, (_, i) => {
+    const x = (i / nx) * L;
+    return { x, H: cresta(x), cima: rellano ? 1 - rellano(x) / fondo : 1 };
+  });
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-    const x = (i / nx) * L, u = j / nz, H = cresta(x), q = 1 - abs(2 * rp(x + u * 1.3, u * 5, nieve < 90 ? 0.62 : 0.42, semi, nieve < 90 ? 4 : 3) - 1);
+    // Bajo la obra se alcanza la cota antes del borde. La última fila sigue en z.
+    const { x, H, cima } = perfil[i], v = j / nz, u = min(1, v / cima);
+    const q = 1 - abs(2 * rp(x + u * 1.3, u * 5, nieve < 90 ? 0.62 : 0.42, semi, nieve < 90 ? 4 : 3) - 1);
     const y = base + (H - base) * u ** 1.25 + (q - 0.55) * barranco * u * (1 - u) * 4;
-    pos.push(x, y, z + fondo * (1 - u));
+    pos.push(x, y, z + fondo * (1 - v));
     c.copy(a).lerp(b, tope(u * 0.85 + (rp(x, u * 6, 0.5, semi + 3) - 0.5) * 0.5));
     if (y > nieve - 1.9) c.lerp(bl, paso(nieve - 0.05, nieve + 0.12, y + (q - 0.55) * 2.6 + (rp(x, u * 9, 1.6, semi + 7) - 0.5) * 0.9));
     c.toArray(col, col.length);
@@ -670,17 +678,26 @@ function cielo() {
   return q;
 }
 
+/** (788) La loma de los pinos, la de los castillos y la sierra del fondo. En la app sólo se usan sus fotos. */
+export function cerros(retrato = false) {
+  const media = (x) => 0.2 + rp(x, 7, 0.09, 81) * 3.3, paisaje = fondoDeFranja(rp, media, retrato);
+  const alta = (x) => -3.4 + rp(x, 11, 0.16, 91) * 2.4 + max(pico(x, 6, 9, 6.6), pico(x, 15, 7, 4.2), pico(x, 27, 9, 6.0), pico(x, 50, 10, 7.2), pico(x, 62, 8, 5.0), pico(x, 73, 9, 6.6), pico(x, 85, 8, 4.4), pico(x, 100, 10, 7.0));
+  return [
+    sierra({ z: -21, fondo: 5.6, cresta: loma, base: -0.9, abajo: '#6fae72', arriba: '#4f9068', barranco: 0.5, semi: 4 }),
+    sierra({ z: -30, fondo: 6, cresta: paisaje?.media ?? media, rellano: paisaje?.rellano, base: -3, abajo: '#5f9a86', arriba: '#6da394', barranco: 0.9, semi: 14 }),
+    sierra({ z: -40, fondo: 6, base: -7, semi: 24, ...(paisaje?.alta ?? { cresta: alta, abajo: '#6f93a0', arriba: '#7d97aa', barranco: 2.3, nieve: 2.0 }) }),
+    ...(paisaje?.obra ?? []),
+  ];
+}
+
 /** Arma la franja entera, tres veces seguidas para que los bordes tengan vecino. */
-export function franja(navidad = false) {
+export function franja(navidad = false, retrato = false) {
   NAVIDAD = navidad;
   HAL.length = 0;
   for (const l of LAMP) l.length = 0;
   const E = new T.Scene(), G = new T.Group(), m = new Modelo(), v = new Modelo();
   G.add(terreno(), agua());
-  G.add(sierra({ z: -21, fondo: 5.6, cresta: loma, base: -0.9, abajo: '#6fae72', arriba: '#4f9068', barranco: 0.5, semi: 4 }));
-  G.add(sierra({ z: -30, fondo: 6, cresta: (x) => 0.2 + rp(x, 7, 0.09, 81) * 3.3, base: -3, abajo: '#5f9a86', arriba: '#6da394', barranco: 0.9, semi: 14 }));
-  const alta = (x) => -3.4 + rp(x, 11, 0.16, 91) * 2.4 + max(pico(x, 6, 9, 6.6), pico(x, 15, 7, 4.2), pico(x, 27, 9, 6.0), pico(x, 50, 10, 7.2), pico(x, 62, 8, 5.0), pico(x, 73, 9, 6.6), pico(x, 85, 8, 4.4), pico(x, 100, 10, 7.0));
-  G.add(sierra({ z: -40, fondo: 6, cresta: alta, base: -7, abajo: '#6f93a0', arriba: '#7d97aa', barranco: 2.3, semi: 24, nieve: 2.0 }));
+  G.add(...cerros(retrato));
   faro(m, v);
   molino(m, v, G);
   tren(m, v, G);

@@ -11,14 +11,28 @@ export const SUELO = NIDO - baja, COJIN = 0.17;
 /** Cada uno en el tablado: `casa`, de pie, [x, z, hacia dónde mira] (Puppy, un paso a la derecha: así no roza a su amigo con la charola al voltearse); `orilla`, sentado en su cojín con las patitas al aire, y `cama`, donde duerme, [x, y, z]. */
 export const SILLA = Object.fromEntries(Object.keys(lugar).map((q) => [q, { casa: [TX + lugar[q] + (q === 'peque' ? 0 : 0.55), TZ + fondo - 1, 0], orilla: [TX + lugar[q], SUELO + COJIN, TZ + fondo - 0.42], cama: [TX + cama[q], SUELO + 0.02, TZ + fondo - (q === 'peque' ? 1.15 : 1.3)] }]));
 /** El piso, bajando las dos gradas. */
-export const RAMPA = (_x, z) => mezcla(NIDO, SUELO, paso(TZ - 0.35, TZ + 1, z)) * 0.3 + mezcla(NIDO, SUELO, min(1, max(0, (z - TZ + 0.35) / 1.35))) * 0.7;
+// (772) En el reino las gradas son más altas que una zancada. Puppy y el pequeño toman impulso antes de llegar al canto.
+// La distancia al primer peldaño incluye la vuelta desde los cojines. Usar solo Z los levantaría antes de salir del asiento.
+const impulso = (z) => TABLADO.salta ? 0.08 * paso(TZ - 1.35, TZ - 0.7, z) * paso(TZ + 0.95, TZ + 0.18, z) : 0;
+function salvaGradas(x, z) {
+  const d = hypot(min(0, x - TX - grada), max(0, z - TZ + 0.2)), k = min(1, max(0, (2.48 - d) / 2.16));
+  return mezcla(SUELO, NIDO, k) + 2.8 * k * (1 - k) + impulso(z);
+}
+export const RAMPA = TABLADO.salta ? salvaGradas : (_x, z) => mezcla(NIDO, SUELO, paso(TZ - 0.35, TZ + 1, z)) * 0.3 + mezcla(NIDO, SUELO, min(1, max(0, (z - TZ + 0.35) / 1.35))) * 0.7;
 /** De la grada de arriba a la de abajo. */
 export const GRADAS = [[TX + grada, TZ - 0.4], [TX + grada, TZ + 1.25]];
-/** El mismo suelo, con la almohada y su cobija doblada encima: la pisa. */
-const PISO = (x, z) => (z > TZ - 0.36 ? RAMPA(x, z) : NIDO + 1.0 * (1 - paso(0.35, 1.45, hypot(x - AX - 0.05, z - AZ + 0.05))));
+/** Pisa la cobija doblada sobre la almohada. Los pies se adelantan al cuerpo al subir
+ * y la última punta tarda en librar la pila al bajar. En el reino la trampilla queda
+ * más lejos y le da tiempo de empezar a subir un poco antes. */
+function PISO(x, z) {
+  if (z > TZ - 0.36) return RAMPA(x, z);
+  const d = hypot(x - AX - 0.05, z - AZ);
+  const fuera = z > AZ ? paso(1.57, 2.04, d) : paso(1.22, TABLADO.salta ? 1.97 : 1.53, d);
+  return NIDO + impulso(z) + 1.048 * (1 - fuera);
+}
 /** De la trampilla hacia arriba: las escaleras, en segundos. */
 export const ESCALA = 3.8;
-const PIE = CENA.sube[2], SIRVE = CENA.sirve, POR = [[AX + 0.05, AZ - 0.05]];
+const PIE = CENA.sube[2], SIRVE = CENA.sirve, POR = [[AX + 0.05, AZ + 0.48]];
 /** Por delante de la manta, de donde sirve a la primera grada: a un metro y medio largo de los que están sentados. */
 const DELANTE = GRADAS[0][0] < MX + 1 ? [[MX + 2.8, MZ + 1.72], [MX + 1.2, MZ + 1.86], [GRADAS[0][0] + 0.7, MZ + 1.86]] : [[GRADAS[0][0] + 0.25, GRADAS[0][1] + 0.05]];
 const ida = (a, via, b, r = a[2]) => ({ ve: anda(0, 'arriba', a, via, b, { vel: 1.45, piso: PISO }), viene: anda(0, 'arriba', [b[0], b[1], b[2]], [...via].reverse(), [a[0], a[1], r], { vel: 1.45, piso: PISO }) });

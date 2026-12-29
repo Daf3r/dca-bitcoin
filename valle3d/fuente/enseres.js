@@ -293,11 +293,20 @@ export function trencito([x, y, z], R = 3.75) {
   mueve(0);
   return [enCapa(G), mueve];
 }
-/** La pelota nueva. */
+export const RADIO = 0.52;
+/** La pelota nueva. Cada parche de cinco puntas se curva sobre el mismo casquete. */
 export function pelota() {
   const m = new Modelo();
-  m.esfera(0.52, (_x, y, _z) => (y > 0.36 || y < -0.36 ? CREMA : Math.abs(y) < 0.1 ? ORO : ROJO), { n: 28 });
-  for (let i = 0; i < 5; i++) m.pon(new T.CircleGeometry(0.13, 5), '#fff6e6', { x: Math.sin(i * 1.257) * 0.5, y: 0.23, z: Math.cos(i * 1.257) * 0.42, ry: i * 1.257, rx: -0.4 });
+  m.esfera(RADIO, (_x, y, _z) => (y > 0.36 || y < -0.36 ? CREMA : Math.abs(y) < 0.1 ? ORO : ROJO), { n: 28 });
+  for (let i = 0; i < 5; i++) {
+    const g = new T.RingGeometry(0, 0.13, 20, 4), p = g.attributes.position;
+    for (let j = 0; j < p.count; j++) {
+      const a = ((j % 21) % 4 - 2) * Math.PI / 10, k = Math.cos(Math.PI / 5) / Math.cos(a), x = p.getX(j) * k, y = p.getY(j) * k;
+      p.setXYZ(j, x, y, Math.sqrt((RADIO + 0.002) ** 2 - x * x - y * y));
+    }
+    g.computeVertexNormals();
+    m.pon(g.rotateX(-0.45).rotateY(i * Math.PI * 2 / 5), '#fff6e6');
+  }
   return enCapa(arma(m));
 }
 

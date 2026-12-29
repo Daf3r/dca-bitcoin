@@ -12,7 +12,7 @@ export const ESCONDITES = {
   banca: { nombre: 'En la banca de la ceiba', pista: 'Hoy no se escondió: pasa el día entre la banca y la abuela. Si hay fiesta, espera a que acabe.' },
   puesto: { nombre: 'Detrás del puesto de frutas', pista: 'Huele a mango y a guineo maduro.', en: [-29, 0.4, 96.45, 0.1], techo: true },
   fuente: { nombre: 'En el borde de la fuente', pista: 'Oye caer el agua, pero no piensa mojarse.', en: [-45.2, 1.36, 106.6, 0.2] },
-  kiosco: { nombre: 'En el kiosco', pista: 'Tiene techo, columnas y toda la plaza alrededor.', en: [-45.3, 1.28, 97.6, 0.25], techo: true },
+  kiosco: { nombre: 'En el kiosco', pista: 'Tiene techo, columnas y toda la plaza alrededor.', en: [-44.25, 1.28, 97.61, 0.25], techo: true },
   ceiba: { nombre: 'Al pie de la ceiba', pista: 'Está a la sombra, donde el tronco es más ancho.', en: [-38, 0.4, 93.75, 0.2], techo: true },
   maceta: { nombre: 'Junto a la casa amarilla', pista: 'Cuida unas flores que no son suyas.', en: [-24.85, 0.4, 94.75, 0.2] },
   toldo: { nombre: 'Dormido en el toldo', pista: 'Encontró una cama de rayas, tibia por el sol.', en: [-29.55, 3.04, 97.42, 0.1], pose: 'duerme', inclina: 0.4 },
@@ -26,7 +26,7 @@ export const ESCONDITES = {
 };
 export const SITIOS = Object.keys(ESCONDITES);
 /** (692) Cómo se dice en otro mapa lo que ahí es otra cosa. @type {Record<string, Record<string, { nombre: string, pista: string }>>} */
-export const DE_MAPA = { remiendo: { cabana: { nombre: 'En el taller de costura', pista: 'Encontró un taller lleno de carretes. Dice que no ha jugado con ninguno.' } } };
+export const DE_MAPA = { reino: { milpa: { nombre: 'En el trigal', pista: 'Le gusta ver la plaza desde el sembrado.' } }, remiendo: { cabana: { nombre: 'En el taller de costura', pista: 'Encontró un taller lleno de carretes. Dice que no ha jugado con ninguno.' } } };
 /** (678) Donde pasa un rato y vuelve al suyo: no es un escondite del cuaderno. Encima del mural (en el reino, del pozo; en el remendado, del telar), mientras los tres de la cumbre lo buscan por todos lados menos arriba. @type {Record<string, { en: number[] }>} */
 export const DE_PASO = { mural: { en: [24.6, 9.9, 70, 0.1] }, pozo: { en: [4.4, 33.35, 5, 0.1] }, carrete: { en: [9, 5.52, 98.2, 0.1] } };
 

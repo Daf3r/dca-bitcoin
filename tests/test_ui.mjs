@@ -3142,13 +3142,18 @@ try {
       ok(await p.locator('#s-bonito').isHidden(), 'número bonito: en BTC no se marca');
       await ctx.close();
     } finally { sBon.parar(); }
-    const sAnio = await servidor('anio');
+    // El 29 de diciembre de 2026 la primera compra del año de prueba cae el
+    // 3 de enero. Su aniversario tiene prioridad sobre el bloque génesis.
+    // Fijamos también el libro para que cada aviso tenga su propio día.
+    const sAnio = await servidor('anio', { FECHA_PRUEBA: '2026-12-28' });
     try {
       // Con un día fijo: la víspera de las Leónidas (16 nov) trae estrellas fugaces de más y rompería la cuenta.
       const { ctx, p } = await ent(navegador, sAnio, ADMIN, {}, fijarDia('2026-03-10'));
       ok(await p.locator('#s-bonito').isHidden() && await p.locator('.arbol-honor').count() === 0 && await p.locator('.fugaz').count() === 1, 'un saldo corriente no es bonito, no hay árboles de honor y hay una sola fugaz');
       // Pupusas (28): siete toques seguidos al saldo.
-      for (let i = 0; i < 7; i++) await p.click('#s-saldo-v');
+      // Una sola ráfaga de siete clics reales. Entre dos órdenes separadas
+      // el navegador ocupado podía tardar más de los 1,5 s que admite el libro.
+      await p.click('#s-saldo-v', { clickCount: 7 });
       await p.waitForTimeout(300);
       const aviso = await p.evaluate(() => ({ v: !document.getElementById('aviso').hidden, t: document.getElementById('aviso-txt').textContent }));
       ok(aviso.v && /^Tu saldo equivale a unas [\d,]+ pupusas, a \$0\.75 cada una\.$/.test(aviso.t), `pupusas tras siete toques (${aviso.t})`);

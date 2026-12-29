@@ -243,9 +243,9 @@ export function planDelDia(todos = DIA, tu = 0, lejos = undefined) {
     for (const [cual, a, b] of v?.portones ?? []) (portones[cual] ??= []).push([sale + a, sale + b]);
     if (v?.puerta) puertas.push([sale + v.puerta[0], sale + v.puerta[1]]);
   }
-  // El paquete del cartero está en la calle desde un poco antes de que lleguen a repartir hasta un poco después de que se vayan.
+  // El paquete del cartero está en su sitio desde un poco antes de que lleguen a repartir hasta un poco después de que se vayan.
   // La última carta: cuándo se la da el cartero al de la camisita y cuándo se la da él a la maestra.
-  const k = tramos.guia.find((g) => g.rato === 'cartero'), b = tramos.guia.find((g) => g.rato === 'libreria'), carta = k && b && viajes.some(([, , r], i) => r === 'libreria' && viajes[i - 1]?.[2] === 'cartero') ? { sale: k.c0 + k.dura - CARTA.da, llega: b.c0 + CARTA.toma, c0: b.c0, dura: b.dura } : null, p = { tu, fogon: ratos.flatMap((r) => r[3] ?? []), tramos, puertas, portones, viajes, cargas, carta, repartos: tramos.guia.filter((g) => RATOS[g.rato]?.paquete).map((g) => ({ ...RATOS[g.rato].paquete, desde: g.c0 - 75, llega: g.c0, sale: g.c0 + g.dura, hasta: g.c0 + g.dura + 240 })), ratos: Object.fromEntries(tramos.guia.filter((g) => g.rato).map((g) => [g.rato, { c0: g.c0, dura: g.dura }])) };
+  const k = tramos.guia.find((g) => g.rato === 'cartero'), b = tramos.guia.find((g) => g.rato === 'libreria'), carta = k && b && viajes.some(([, , r], i) => r === 'libreria' && viajes[i - 1]?.[2] === 'cartero') ? { sale: k.c0 + k.dura - CARTA.da, llega: b.c0 + CARTA.toma, c0: b.c0, dura: b.dura } : null, p = { tu, fogon: ratos.flatMap((r) => r[3] ?? []), tramos, puertas, portones, viajes, cargas, carta, repartos: tramos.guia.filter((g) => RATOS[g.rato]?.paquete).map((g) => ({ ...RATOS[g.rato].paquete, rato: g.rato, desde: g.c0 - 75, llega: g.c0, sale: g.c0 + g.dura, hasta: g.c0 + g.dura + 240 })), ratos: Object.fromEntries(tramos.guia.filter((g) => g.rato).map((g) => [g.rato, { c0: g.c0, dura: g.dura }])) };
   planes.set(clave, p);
   return p;
 }

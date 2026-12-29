@@ -3,6 +3,10 @@
 
 import { mezcla } from './util.js';
 
+/** (773) El pino y el árbol redondo que en el valle quedaban dentro de la librería. Los otros mapas ya despejan ese rincón. */
+export const ARBOLES_LIBRERIA = [[-23.4, 83.3], [-20.1, 83.2]];
+/** Sitios del sembrado que al tocar tierra rozarían al vecino. X, Z y separación en centímetros. */
+export const SEPARA_RAICES = [[25.378, 84.925, 3, 0]];
 /** Hay que traer algo antes de armar el valle (unas mallas): aquí, nada. */
 export const prepara = async () => {};
 /** El teleférico: dónde queda su estación de arriba. */
@@ -81,3 +85,8 @@ export const VECINDAD = { gemelo: -39.6, gemela: -36.2, florista: 0.05 };
 export const SE_SIENTAN = [];
 /** Cuántas sombras de contacto hacen falta: los de siempre y los invitados. Donde viven los diez, además, las suyas (720). */
 export const SOMBRAS = 23;
+
+/** (777) Lugar que ocupa el instrumento junto al agua, medido desde el centro de la parada. */
+export const TALLER_ORILLA = { orilla: 'molino', x: 5.08, z: 2.64, radio: 1.98 };
+/** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
+export const PUESTOS_PLAZA = [[-34.85, 94.76, .75]];

@@ -458,16 +458,43 @@ const HACER = {
     const cuerpo = pieza(obj, [0, 30, -4], (m) => {
       m.torno(suave([[0, 24], [15, 25], [18.4, 34], [17.6, 46], [15.4, 54], [0, 58]], 24), N, { z: -5, sz: 0.86, n: 30 });
       bola(m, CREMA, 0, 45, 4.6, 11, 11, 8);
-      for (const l of [-1, 1]) {
-        m.tubo([[12 * l, 45, 4], [12.4 * l, 51, 13], [12 * l, 49, 22]], (t) => mezcla(5.6, 5, t), N, { n: 12, tramos: 10 });
+    });
+    // (772) Cada patita tiene un codo. Al esconderse, primero levanta las uñas y luego las recoge junto al pecho.
+    const patas = [-1, 1].map((l) => {
+      const codo = [12 * l, 51, 13], brazo = pieza(cuerpo, [12 * l, 45, 4], (m) => {
+        m.esfera(5.6, N, { x: 12 * l, y: 45, z: 4, n: 12 });
+        m.tubo([[12 * l, 45, 4], [12.3 * l, 48.7, 8.4], codo], (t) => mezcla(5.6, 5.3, t), N, { n: 12, tramos: 5, tapas: false });
+      });
+      const pata = pieza(brazo, codo, (m) => {
+        m.tubo([codo, [12.3 * l, 50.5, 17.5], [12 * l, 49, 22]], (t) => mezcla(5.3, 5, t), N, { n: 12, tramos: 5 });
         bola(m, CREMA, 12 * l, 47, 24.4, 6.4, 5, 5.6);
         for (const k of [-1, 1]) linea(m, [[(12 + k * 2) * l, 48.6, 29.4], [(12 + k * 2) * l, 45.4, 29.7]], 0.5, '#b98a66');
-      }
+      });
+      return { brazo, pata };
     });
     const { cabeza, ojos } = cabezaDeGato(pieza, cuerpo);
-    return (t, f) => {
+    // Del hombro al codo y del codo a las uñas, en el plano de la caída.
+    const a = Math.hypot(6, 9), b = Math.hypot(4, 11.4), y0 = 2 * Math.cos(1.3) - 20.4 * Math.sin(1.3), z0 = 20.4 * Math.cos(1.3) + 2 * Math.sin(1.3);
+    let gesto, inclina;
+    const guardaLasPatas = (saluda, baja) => {
+      if (saluda === gesto && baja === inclina) return;
+      gesto = saluda;
+      inclina = baja;
+      // Deshace el suavizado del saludo. Así puede soltar el borde antes de bajar el pecho.
+      const u = 0.5 - Math.sin(Math.asin(1 - 2 * Math.min(1, Math.max(0, saluda))) / 3), sube = paso(0, 0.16, u), junta = paso(0, 0.285, u), cae = paso(0.5, 1, u);
+      const y = mezcla(2 + 1.25 * sube - 9.25 * junta ** 1.12, y0, cae), z = mezcla(20.4 - 12.4 * junta, z0, cae), d = Math.hypot(y, z), ang = Math.atan2(y, z);
+      const hombro = Math.atan2(6, 9) - ang - Math.acos((d * d + a * a - b * b) / (2 * d * a)), codo = Math.atan2(-4, 11.4) - ang + Math.acos((d * d + b * b - a * a) / (2 * d * b));
+      patas.forEach(({ brazo, pata }, i) => {
+        brazo.position.x = i ? 12 : -12 + 1.75 * baja + 3.75 * junta * (1 - cae * cae);
+        brazo.position.z = 8 - 1.4 * baja - (5.8 * cae + 3.4 * junta) * (1 - cae);
+        brazo.rotation.set(hombro, i ? 0.2 * junta * (1 - cae) : 0, i ? 0 : 0.3 * cae, 'ZYX');
+        pata.rotation.x = codo - hombro;
+      });
+    };
+    return (t, f, { saluda = 0, baja = 0 } = {}) => {
+      guardaLasPatas(saluda, baja);
       cuerpo.scale.y = 1 + 0.012 * Math.sin(t * 1.9 + f);
-      cabeza.rotation.set(0.05 * Math.sin(t * 0.7 + f), 0.4 * otea(t, f), 0.08 * otea(t, f + 3, 7));
+      cabeza.rotation.set(0.05 * Math.sin(t * 0.7 + f) - 0.26 * baja, 0.4 * otea(t, f), 0.08 * otea(t, f + 3, 7));
       parpadea(ojos, t, f);
     };
   },
