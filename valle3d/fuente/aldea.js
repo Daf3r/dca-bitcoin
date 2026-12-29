@@ -106,7 +106,17 @@ export function remate(m, R, _F) {
   return 0;
 }
 /** El techo del kiosco: su perfil, para un kiosco de radio `R`, cuánto más alta que la de siempre queda su punta y, si no son los de siempre, de qué color es cada uno de sus dieciséis gajos (`gajo`). */
-export const KIOSCO = { perfil: (R) => [[R + 0.75, 0], [R + 0.05, 0.62], [R * 0.6, 1.35], [R * 0.24, 2.05], [0.18, 2.5]], punta: 0, gajo: null };
+export const KIOSCO = { perfil: (R) => [[R + 0.75, 0], [R + 0.05, 0.62], [R * 0.6, 1.35], [R * 0.24, 2.05], [0.18, 2.5]], punta: 0, gajo: null, borde: '#f4b857', sello: flor };
+/** Seis pétalos de loza y un botón de barro en cada gajo verde. */
+function flor(m) {
+  const s = new T.Shape(), paso = Math.PI / 3;
+  s.moveTo(0, 0.11);
+  for (let i = 0; i < 6; i++) {
+    const a = (i + 0.5) * paso, b = ((i + 1) % 6) * paso;
+    s.quadraticCurveTo(0.46 * Math.sin(a), 0.46 * Math.cos(a), 0.11 * Math.sin(b), 0.11 * Math.cos(b));
+  }
+  m.placa(s, 0.075, '#fff4d8', { z: -0.04, curva: 4 }).cil(0.09, 0.068, 0.045, '#ec8235', { z: 0.055, rx: Math.PI / 2, n: 8 });
+}
 /** La baranda del puente del tren, a la distancia `z` de la vía y sobre un tramo de `L`: `y`, la altura de la vía. */
 export function baranda(m, L, z, y, P, PC) {
   m.bloque(L, 0.12, 0.16, PC, { y: y + 0.36, z, r: 0.03 });

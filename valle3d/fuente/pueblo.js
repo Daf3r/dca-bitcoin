@@ -3,7 +3,8 @@
 import { ALERO, BANCA, FAROL, gancho, medioArco, poste, TARIMA, tarima } from './quiosco.js';
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { adornaPlaza, casa, KIOSCO, remate, tejado } from './aldea.js';
+import { adornaPlaza, casa, remate, tejado } from './aldea.js';
+import { templete } from './templete.js';
 import { brillo, halos, prisma, roca } from './camino.js';
 import { escuela, PISO_E } from './escuela.js';
 import { EPOCA } from './epoca.js';
@@ -185,6 +186,8 @@ function kiosco(m, v, X, Z) {
     for (let i = 0; i < n; i++) {
       const a = poste(i), x = Math.cos(a) * R, z = Math.sin(a) * R;
       m.cil(0.12, 0.1, 3.63 + ALERO - TARIMA, '#fffaf0', { x, y: (3.62 + ALERO + TARIMA) / 2, z, n: 10 }).cil(0.18, 0.18, 0.16, AZ, { x, y: TARIMA + 0.08, z, n: 10 }).cil(0.13, 0.2, 0.2, AZ, { x, y: 3.55 + ALERO, z, n: 10 });
+      // Dos aros ciñen cada poste, junto al zócalo y al pie del capitel.
+      m.cil(0.17, 0.143, 0.065, '#e8b251', { x, y: TARIMA + 0.19, z, n: 10 }).cil(0.125, 0.15, 0.09, '#e8b251', { x, y: 3.41 + ALERO, z, n: 10 });
       const mitad = medioArco(i), b = a + mitad, L = 2 * R * Math.sin(mitad), q = R * Math.cos(mitad);
       m.en({ x: Math.cos(b) * q, z: Math.sin(b) * q, ry: -b + Math.PI / 2 }, () => {
         // La reja, abierta por delante para subir.
@@ -196,15 +199,7 @@ function kiosco(m, v, X, Z) {
       });
     }
     m.cil(R + 0.12, R + 0.12, 0.16, '#fffaf0', { y: 3.7 + ALERO, n });
-    // El techo, de gajos.
-    const g = 16, perfil = KIOSCO.perfil(R);
-    for (let i = 0; i < g; i++) {
-      const c = KIOSCO.gajo?.(i) ?? (i % 2 ? '#fff3dc' : i % 4 ? AZO : AZ), geo = new T.LatheGeometry(perfil.map(([a, b]) => new T.Vector2(a, b)), 2, (i / g) * 6.283 + 0.196, 6.283 / g);
-      m.pon(geo, c, { y: 3.72 + ALERO });
-      m.pon(new T.CircleGeometry(0.29, 10, Math.PI, Math.PI), c, { x: Math.sin(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), y: 3.74 + ALERO, z: Math.cos(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), ry: ((i + 0.5) / g) * 6.283 + 0.196, sx: 1.9, sy: 1.1 });
-    }
-    m.pon(new T.CylinderGeometry(0.1, R + 0.66, 0.4, 16, 1, false), '#8a6b4a', { y: 3.88 + ALERO });
-    m.cil(0.32, 0.26, 0.32, NAR, { y: 6.3 + ALERO + KIOSCO.punta, n: 12 }).cil(0.24, 0.02, 0.8, '#ffce5a', { y: 6.82 + ALERO + KIOSCO.punta, n: 12 });
+    m.en({ y: 3.72 + ALERO }, () => templete(m, R, AZ, AZO, NAR));
     m.en({ x: FAROL * Math.sin(Math.PI / 8), y: ALERO, z: -FAROL * Math.cos(Math.PI / 8) }, () => {
       m.cil(0.02, 0.02, 0.6, MADO, { y: 3.35, n: 5 }).cil(0.3, 0.14, 0.3, AZO, { y: 3.12, n: 10 });
     });

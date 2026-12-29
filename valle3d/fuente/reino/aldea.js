@@ -85,7 +85,16 @@ export function remate(m, R, _F) {
   return 2.88;
 }
 /** El techo del kiosco, en punta: su perfil, para un kiosco de radio `R`, y cuánto más alta que la de siempre queda su punta. */
-export const KIOSCO = { perfil: (R) => [[R + 0.75, 0], [R * 0.86, 0.72], [R * 0.5, 1.7], [R * 0.2, 2.9], [0.12, 3.7]], punta: 1.1 };
+export const KIOSCO = { perfil: (R) => [[R + 0.75, 0], [R * 0.86, 0.72], [R * 0.5, 1.7], [R * 0.2, 2.9], [0.12, 3.7]], punta: 1.1, borde: '#e7b553', sello: estrella };
+/** La estrella del heraldo con un cabujón de esmalte sobre la cubierta de añil. */
+function estrella(m) {
+  const s = new T.Shape();
+  for (let i = 0; i < 8; i++) {
+    const a = Math.PI * i / 4, r = i % 2 ? 0.135 : 0.31;
+    s[i ? 'lineTo' : 'moveTo'](r * Math.sin(a), r * Math.cos(a) * 1.45);
+  }
+  m.placa(s, 0.09, '#ffce60', { z: -0.05 }).cil(0.108, 0.07, 0.06, '#23bfb6', { z: 0.064, rx: Math.PI / 2, n: 6 });
+}
 /** El pretil almenado del puente del tren, a la distancia `z` de la vía y sobre un tramo de `L`: `y`, la altura de la vía. */
 export function baranda(m, L, z, y, P, PC) {
   m.caja(L, 0.36, 0.2, PC, { y: y + 0.02, z });
