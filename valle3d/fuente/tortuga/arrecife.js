@@ -62,7 +62,7 @@ export function arrecife(m, v, ha) {
   for (const [x, z, s, k, n] of [[-1.6, 0.6, 1, 'lila', 6], [14.6, 0.8, 0.94, 'amarillo', 6], [-13.6, -1.2, 0.8, 'menta', 5], [28.6, 1.4, 0.95, 'naranja', 6], [6.4, 8.4, 0.8, 'rosa', 5], [-20.6, 9.8, 0.8, 'amarillo', 5]]) si(x, z, 1.4, (y) => tubos(m, v, x, y, z, s * 1.35, K[k], n));
   let n = 0; for (const [x, z, s, k] of [[19, 5.4, 1, 'rosa'], [36.8, -3.4, 0.9, 'menta'], [13.4, 8.6, 0.8, 'lila'], [-9.6, 8.2, 0.85, 'rojo'], [-29, 2, 0.9, 'rosa'], [16, -12, 1.2, 'lila'], [-2, -14, 1.2, 'rosa']]) si(x, z, 1.2, (y) => cuernos(m, x, y, z, s * 1.4, K[k], ++n));
   for (const [x, z, r, k] of [[-0.6, 9.6, 1.7, 'menta'], [24, 6.4, 1.8, 'amarillo'], [-15, 6.8, 1.5, 'lila'], [9.6, 2, 1.2, 'rosa'], [-24, -2, 1.6, 'menta'], [22.4, -6, 1.6, 'naranja'], [17, 9, 1.9, 'rosa'], [-6, 6.4, 1.3, 'amarillo'], [30, 4, 1.7, 'lila']]) si(x, z, r + 0.9, (y) => cerebro(m, x, y, z, r * 1.25, K[k]));
-  // Luces del arrecife: puntitos turquesa que solo se notan de noche.
-  const az = semilla(417); for (let i = 0; i < 110; i++) { const a = az() * 180, r = 0.2 + az() * 0.42, [x, , z] = enCarey(a, r); if (!libre(x, z, 1.2)) continue; const y = en(x, z); v.esfera(0.1 + az() * 0.08, ['#8ff5e0', '#b9a2ff', '#ffb3cf'][i % 3], { x, y: y + 0.03, z, n: 6, m: 5 }); }
+  // Luces del arrecife: puntitos turquesa que solo se notan de noche; ninguno en un filo, que ahí quedaría en el aire.
+  const az = semilla(417); for (let i = 0; i < 110; i++) { const a = az() * 180, r = 0.2 + az() * 0.42, [x, , z] = enCarey(a, r); if (!libre(x, z, 1.2)) continue; const y = en(x, z); if ([[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].some(([a, b]) => Math.abs(en(x + a, z + b) - y) > 0.7)) continue; v.esfera(0.1 + az() * 0.08, ['#8ff5e0', '#b9a2ff', '#ffb3cf'][i % 3], { x, y: y + 0.03, z, n: 6, m: 5 }); }
   repisaDeCinco(m, A, H, { piso: NIDO, T: TABLADO, E: ESCALERA });
 }

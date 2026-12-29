@@ -59,7 +59,7 @@ const enVereda = (x, z, r) => {
     ...PLANO.CAMINOS.map(([a, b, ...via]) => [PLANO.CRUCES[a], ...via, PLANO.CRUCES[b]]),
     ...Object.values(RATOS).filter((o) => o.talla === 'abajo').flatMap(({ estan, entra = [], sale = {} }) => Object.entries(estan).flatMap(([q, p]) => [[...(Array.isArray(entra) ? entra : entra[q] ?? []), p], [p, ...(sale[q] ?? [])]])),
     // Los días del circo se va a la laguna por delante de la carpa; y en el muelle, donde esperan Puppy y el más chico.
-    [[4.4, 108], [8, 111], [13, 114.8], [25, 114.8], PLANO.CRUCES.carpa, [41, 103]], [[33.1, 101.2], [32, 104], [35.6, 101.3]],
+    [[4.4, 108], [8, 111], [13, 114.8], [25, 114.8], PLANO.CRUCES.carpa, [41, 103]], [[33.1, 101.2], [32, 104], [35.6, 101.3]], [[33.1, 101.2], [31.3, 101.4], [29.8, 104]],
   ].flatMap((l) => l.map((p, i) => [l[max(0, i - 1)], p]));
   return veredas.some(([[ax, az], [bx, bz]]) => { const ux = bx - ax, uz = bz - az, k = min(1, max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); return hypot(x - ax - ux * k, z - az - uz * k) < 1.15 + r; });
 };

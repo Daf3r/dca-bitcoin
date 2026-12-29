@@ -53,7 +53,7 @@ export function carey(cu) {
   // En las juntas, percebes: conitos con su boca, en familia.
   const az = semilla(909);
   for (const [a, r, n] of [[68.7, 0.8, 5], [109.6, 0.78, 4], [90.6, 0.52, 3], [152.8, 0.8, 5], [177, 0.72, 6], [204, 0.86, 4], [256, 0.8, 5], [308, 0.84, 5], [26.4, 0.84, 6], [12.6, 0.46, 4], [47.8, 0.86, 4], [-1, 0.78, 6]]) for (let i = 0; i < n; i++) {
-    const A = a + (az() - 0.5) * 3.4, R1 = r + (az() - 0.5) * 0.07, [x, y, z] = enCarey(A, R1), s = 0.3 + az() * 0.34; if (DESPEJA(x, y, z, 1.6, 3) < 1) continue;
+    const A = a + (az() - 0.5) * 3.4, R1 = r + (az() - 0.5) * 0.07, [x, y, z] = enCarey(A, R1), s = 0.3 + az() * 0.34; if (altura(x, z) > y + 0.5 || DESPEJA(x, y, z, 1.6, 3) < 1) continue; // solo en el carey: ni en el arrecife ni en el camino
     cu.en({ x, y: Math.max(y, altura(x, z)) + 0.5, z, rx: (az() - 0.2) * 0.5, rz: (az() - 0.5) * 0.6, s }, () => { const g = new T.LatheGeometry([[1.06, -1.4], [1, -0.4], [0.52, 1], [0.42, 1.02], [0.16, 0.5]].map((q) => new T.Vector2(...q)), 7), K = ['#a89080', '#cdb8a2', '#f2e6d0', '#fff6e6', '#4b3b45'].map((k) => new T.Color(k)), n1 = g.attributes.position.count, col = new Float32Array(n1 * 3); for (let k = 0; k < n1; k++) K[k % 5].toArray(col, k * 3); cu.pon(g, col); });
   }
 }
@@ -108,7 +108,7 @@ function aleta(c, A, cara = [0, 1, 0], { placas = 14, debajo = false } = {}) {
 const suaveT = (k) => k * k * (3 - 2 * k);
 
 // ── La cara ──
-const CAB = { x: 8, y: 14.2, z: 41.2, ry: -0.22, rx: -0.05, s: 1.1 };
+const CAB = { x: 8, y: 13.82, z: 41.2, ry: -0.22, rx: -0.05, s: 1.1 };
 /** La cabeza por anillos: [alto del centro, z, medio ancho, hacia arriba, hacia abajo]. La nariz es corta y redonda. */
 const ANILLOS = [[0.1, -6.6, 3.4, 3, 3.4], [0.6, -4.9, 5.1, 4.3, 4.3], [1, -2.4, 6.6, 5.6, 5.1], [0.8, 0.8, 6.9, 5.7, 5], [0.2, 3.5, 6.3, 4.5, 4.6], [-0.35, 5.7, 5.2, 3.05, 3.8], [-0.85, 7.5, 3.75, 2.05, 2.75], [-1.1, 8.6, 2.3, 1.32, 1.72], [-1.18, 9.02, 1.2, 0.72, 0.9], [-1.2, 9.16, 0.004, 0.004, 0.004]];
 const anillo = (() => { const c = [0, 2, 3, 4].map((k) => new T.CatmullRomCurve3(ANILLOS.map((a) => new T.Vector3(a[1], a[k], 0)), false, 'centripetal')); return (t) => { const [y, w, a, b] = c.map((q) => q.getPoint(t)); return [y.y, y.x, w.y, Math.max(0.003, a.y), Math.max(0.003, b.y)]; }; })();
@@ -129,10 +129,14 @@ const OJOS = [-1, 1].map((l) => { const eje = (...v) => new T.Vector3(...v).appl
 function ojo(c, l) {
   const { r, sx } = OJO, casq = (R, col, th, mira, o = {}) => c.en({ rx: mira[0], ry: mira[1] }, () => { const g = new T.SphereGeometry(R, 32, o.m ?? 8, 0, ARO, 0, th); g.rotateX(Math.PI / 2); c.pon(g, col, { ojo: l > 0 ? 4 : 3 }); });
   c.en({ x: OJO.x * l, y: OJO.y, z: OJO.z, rx: OJO.rx, ry: OJO.ry * l, rz: -OJO.rz * l, sx, sy: 1, sz: 1 }, () => {
-    const M = [0.04, -0.37 * l]; c.pon(new T.SphereGeometry(r * 0.965, 32, 20), PIEL[2], { ojo: l > 0 ? 4 : 3 }); casq(r, '#fffaf0', 1.3, [0, -0.2 * l], { m: 14 }); // el blanco, solo por delante: dormida, de lado se ve piel
-    // El iris, grande y redondo; la pupila, casi todo él, y dos luces arriba del mismo lado: mira a quien la mira.
-    casq(r * 1.012, '#3f7f8c', 0.88, M); casq(r * 1.02, '#5aa9a8', 0.8, M); casq(r * 1.03, '#1d2233', 0.66, M);
-    casq(r * 1.045, '#ffffff', 0.25, [M[0] - 0.34, M[1] + 0.24], { m: 5 }); casq(r * 1.045, '#ffffff', 0.12, [M[0] + 0.3, M[1] - 0.3], { m: 4 }); casq(r * 1.026, '#8fd6cc', 0.2, [M[0] + 0.62, M[1] + 0.02], { m: 4 });
+    // El globo es una sola piel, por anillos: la pupila, el iris grande y redondo con su filo oscuro, el blanco (solo por delante: dormida, de lado se ve piel) y lo demás. Así, de lejos y en un teléfono, ningún color se pelea con otro.
+    const M = [0.04, -0.37 * l], eje = (a, b) => new T.Vector3(0, 0, 1).applyEuler(new T.Euler(a, b, 0, 'YXZ')), Q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), eje(...M)), W = eje(0, -0.2 * l), S = 40, C = ['#1d2233', '#5aa9a8', '#3f7f8c', '#fffaf0', PIEL[2]];
+    const FILOS = Array.from({ length: S + 1 }, (_, i) => { const a = (i / S) * ARO; let u = 0.9, v = 2.2; for (let k = 0; k < 20; k++) { const t = (u + v) / 2, d = new T.Vector3(Math.sin(t) * Math.cos(a), Math.sin(t) * Math.sin(a), Math.cos(t)).applyQuaternion(Q); if (d.angleTo(W) < 1.3) u = t; else v = t; } return u; });
+    const F = [[0, 0], [0.24, 0], [0.46, 0], [0.66, 0], [0.66, 1], [0.8, 1], [0.8, 2], [0.88, 2], [0.88, 3], [0.33, 3, 1], [0.66, 3, 1], [1, 3, 1], [1, 4, 1], [0.3, 4, 2], [0.65, 4, 2], [1, 4, 2]];
+    const g = manta(F.length, S, (i, f) => { const [k, t, de] = F[f], a = (i / S) * ARO, e = FILOS[i], th = de === 2 ? mezcla(e, Math.PI, k) : de ? mezcla(0.88, e, k) : k, q = new T.Vector3(Math.sin(th) * Math.cos(a), Math.sin(th) * Math.sin(a), Math.cos(th)).applyQuaternion(Q).multiplyScalar(r * (t === 4 && !(de === 1) ? mezcla(1, 0.965, Math.min(1, k * 2)) : 1)); return [q.x, q.y, q.z, C[t]]; });
+    { const P = g[0].attributes.position.array; alDerecho(g[0], (i) => ({ x: P[i * 3], y: P[i * 3 + 1], z: P[i * 3 + 2] })); const n = new Float32Array(P.length); for (let i = 0; i < P.length; i++) n[i] = P[i] / r; g[0].setAttribute('normal', new T.BufferAttribute(n, 3)); c.pon(...g, { ojo: l > 0 ? 4 : 3 }); }
+    // Dos luces arriba del mismo lado: mira a quien la mira.
+    casq(r * 1.05, '#ffffff', 0.25, [M[0] - 0.34, M[1] + 0.24], { m: 5 }); casq(r * 1.05, '#ffffff', 0.12, [M[0] + 0.3, M[1] - 0.3], { m: 4 });
     // El párpado de arriba, en arco y caído hacia afuera, que da una mirada tranquila; su borde, redondo.
     const parpado = (R, th, inclina, col, canto, ojoN) => { const g = new T.SphereGeometry(R, 36, 12, 0, ARO, 0, th), B = new T.TorusGeometry(R * Math.sin(th), 0.12, 8, 44); B.rotateX(Math.PI / 2); B.translate(0, R * Math.cos(th), 0); for (const [q, k] of [[g, col], [B, canto]]) { q.rotateX(inclina); q.rotateZ(-CAE[l] * l); c.pon(q, k, { ojo: ojoN }); } };
     parpado(r * 1.085, 1.28, -0.97, PIEL[2], '#2f4380', l > 0 ? 2 : 1);

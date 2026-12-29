@@ -8,6 +8,7 @@ export const CABLE_ARRIBA = [66, 26], POSTES = [[0.41, 9.4], [0.73, 10.4]], ALTO
 export { ROTULOS } from '../mundo.js';
 /** En un teléfono las cifras van en columna, a la izquierda de la montaña, y la de la cumbre, sobre la de abajo. */
 export const acomodaRotulo = (k, q, an) => {
+  if (an >= 600 && k === 'cima') return [q[0], q[1] - 9]; // un aire entre la cifra y el paño
   if (an >= 600 || k[0] !== 'c') return q;
   const x = k === 'cima' ? Math.min(141, Math.max(112, an * 0.362)) : 99;
   return [Math.max(q[0], x), k === 'cima' && q[0] < x - 6 ? q[1] - 21 : q[1]];
