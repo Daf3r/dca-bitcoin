@@ -49,6 +49,22 @@ export const delMundo = (mundo = process.env.MUNDO ?? '', { cocido = 'dentro', p
     b.onLoad({ filter: /.*/, namespace: 'mallas' }, () => ({ contents: readFileSync(cocidoDe(mundo)), loader: 'binary' }));
   },
 });
+// (665) La portada ya tiene los objetos de PRESTA. En cada archivo aparte, esbuild reúne los imports del
+// mismo módulo en una sola consulta y puede acortar los nombres locales. Por ejemplo, las llamadas a
+// paso y mezcla comparten un «const { paso, mezcla } = require("util.js")». La consulta ocurre al cargar
+// esa pieza y solo incluye lo que usa ella. Los imports entre las fuentes de la pieza ya se resolvieron.
+function prestados(usa) {
+  return { name: 'prestados', setup(b) {
+    b.onResolve({ filter: /.*/ }, ({ path, namespace }) => {
+      if (namespace === 'prestado') return { path, external: true }; // el require de abajo
+      return { path, namespace: 'prestado' };
+    });
+    b.onLoad({ filter: /.*/, namespace: 'prestado' }, ({ path }) => {
+      const nombres = [...usa.get(path)].sort();
+      return { contents: `export const {${nombres.join(',')}} = require(${JSON.stringify(path)});` };
+    });
+  } };
+}
 /**
  * (665) Un mundo como va a la app: su archivo y los que se bajan después. Son tres vueltas: qué módulos lleva el valle; cada archivo aparte, que solo se lleva los que el valle no
  * tiene y pide los demás prestados; y el valle otra vez, con lo que hay que prestar apuntado en `presta.js`.
@@ -59,22 +75,34 @@ export async function paraLaApp(mundo) {
   const nombres = APARTE[mundo] ?? [], salen = {};
   if (!nombres.length) return { valle: (await valle()).outputFiles[0].text, aparte: salen };
   const lleva = new Set(Object.keys((await valle([], { metafile: true })).metafile.inputs).map((n) => resolve(n))), presta = new Map();
-  const pide = (formato) => ({ name: 'presta', setup(b) {
+  const archivos = new Map(), clave = (f) => (f.includes('node_modules') ? 'three' : relative(fuente, f).replaceAll('\\', '/'));
+  const pide = { name: 'presta', setup(b) {
     b.onResolve({ filter: /.*/ }, async ({ path, importer, resolveDir, kind, pluginData }) => {
       if (kind === 'entry-point' || pluginData === 'ya') return;
       const r = await b.resolve(path, { importer, resolveDir, kind, pluginData: 'ya' });
-      return r.errors.length || !lleva.has(r.path) ? r : { path: formato === 'esm' ? r.path : clave(r.path), external: true };
+      if (r.errors.length || !lleva.has(r.path)) return r;
+      const nombre = clave(r.path);
+      archivos.set(nombre, r.path);
+      return { path: nombre, external: true };
     });
-  } }), clave = (f) => (f.includes('node_modules') ? 'three' : relative(fuente, f));
+  } };
   for (const n of nombres) {
-    const entrada = { ...op, entryPoints: [entradaDe(mundo, n)], plugins: undefined };
-    // Primero, sin apretar, para leer qué nombres pide de cada módulo prestado.
-    const [{ text }] = (await esbuild.build({ ...entrada, format: 'esm', minify: false, plugins: [pide('esm'), delMundo(mundo, { cocido: 'aparte' })] })).outputFiles;
+    const usa = new Map();
+    // Primero, sin apretar, para leer qué nombres pide de cada módulo prestado. Las claves cortas
+    // y el directorio fijo hacen que el texto intermedio sea el mismo al compilar desde otra carpeta.
+    const [{ text }] = (await esbuild.build({ ...op, absWorkingDir: aqui, entryPoints: [entradaDe(mundo, n)], format: 'esm', minify: false, plugins: [pide, delMundo(mundo, { cocido: 'aparte' })] })).outputFiles;
     for (const [, que, de] of text.matchAll(/^import ([^;"]+?) from "([^"]+)";/gm)) {
-      const van = presta.get(de) ?? presta.set(de, new Set()).get(de), todo = /^\* as (\S+)$/.exec(que)?.[1];
+      const van = usa.get(de) ?? usa.set(de, new Set()).get(de), todo = /^\* as (\S+)$/.exec(que)?.[1];
       for (const x of todo ? [...text.matchAll(new RegExp(`\\b${todo.replaceAll('$', '\\$')}\\.(\\w+)`, 'g'))].map((m) => m[1]) : que.replace(/[{}]/g, '').split(',').map((q) => q.trim().split(' as ')[0])) if (x) van.add(x);
     }
-    const [{ text: listo }] = (await esbuild.build({ ...entrada, format: 'cjs', plugins: [pide('cjs'), delMundo(mundo, { cocido: 'aparte' })] })).outputFiles;
+    // La portada presta la unión de lo pedido por todos los archivos del mapa.
+    for (const [nombre, van] of usa) {
+      const de = archivos.get(nombre);
+      if (!de) throw new Error(`No se encontró el módulo prestado «${nombre}» de ${n}`);
+      if (!presta.has(de)) presta.set(de, new Set());
+      for (const x of van) presta.get(de).add(x);
+    }
+    const [{ text: listo }] = (await esbuild.build({ ...op, stdin: { contents: text }, format: 'cjs', plugins: [prestados(usa)] })).outputFiles;
     salen[salidaDe(mundo, n)] = `export default (require, module = {}) => {${listo}return module.exports;};\n`;
   }
   // Por su nombre y no por su carpeta: así sale igual en cualquier máquina.
