@@ -62,7 +62,9 @@ const LUGARES = [
 /** (553) Sentado en la cumbre: no tiene botón en la barra, se llega desde el cartel de la cumbre o tocándola. @type {typeof LUGARES[number]} */
 const ARRIBA = ['arriba', '', () => cartelDeArriba({ ...valle.suena, tres: valle.hermanos })];
 /** (681) Donde andan los tres hermanos cuando salen de su nieve: se llega tocando «Cumbre» otra vez o desde su cartel. @type {typeof LUGARES[number]} */
-const ELLOS = ['tres', '', () => cartelDeLosTres(valle.hermanos)];
+const ELLOS = ['tres', '', () => valle.mirador?.prado ?? cartelDeLosTres(valle.hermanos)];
+/** @type {typeof LUGARES[number]} */
+const MIRADOR = ['mirador', '', () => valle.mirador.cartel];
 
 const ventana = document.createElement('dialog');
 ventana.id = 'd-recorrido';
@@ -91,12 +93,12 @@ function diceTaller() {
   for (const b of cartel.querySelectorAll('[data-nota]')) b.toggleAttribute('data-suena', b.textContent === texto);
 }
 const mandosTaller = ventana.querySelector('.rv-mandos');
-function cabeTaller() {
-  if (valle?.talleres?.actual && cartel.querySelector('.rv-oficio')) {
+function cabeCartel() {
+  if ((valle?.talleres?.actual && cartel.querySelector('.rv-oficio')) || (valle && ventana.dataset.lugar === 'mirador')) {
     valle.talleres.cartel(cartel.offsetLeft + cartel.offsetWidth, cartel.offsetTop + cartel.offsetHeight, mandosTaller.offsetTop + mandosTaller.offsetHeight);
   }
 }
-const mideTaller = new ResizeObserver(cabeTaller);
+const mideTaller = new ResizeObserver(cabeCartel);
 mideTaller.observe(cartel);
 mideTaller.observe(mandosTaller);
 function muestraTaller(i) {
@@ -139,7 +141,7 @@ function muestraTaller(i) {
   texto.append(enFila(fila));
   cartel.replaceChildren(texto);
   diceTaller();
-  cabeTaller();
+  cabeCartel();
   accion.focus({ preventScroll: true });
 }
 
@@ -164,6 +166,7 @@ function cofreDeLaPlaza() {
 }
 /** (637) En el teléfono, los botones del cartel van en una sola fila que se desliza, con su nombre corto. Se lee entero en voz alta. @type {Record<string, string>} */
 const CORTO = {
+  'Otra función': 'Otra', 'Ver duelo': 'Duelo', 'Volver a la cumbre': 'Cumbre',
   'Poner una canción': 'Canción', 'Otra canción': 'Otra', 'Parar la música': 'Parar', 'Leer el cuento': 'Cuento', 'Seguir al gato': 'Gato', 'Ir a la calle nueva': 'Calle nueva',
   'Entrar a las casas': 'Casas', 'Leer la carta': 'La carta', 'Pescar un minuto': 'Pescar', 'Subir al teleférico': 'Teleférico', 'Subir al globo': 'Globo',
 };
@@ -185,12 +188,12 @@ function enFila(/** @type {HTMLElement} */ fila) {
 function cuenta() {
   if (valle?.talleres?.actual) { diceTaller(); return; }
   if (valle && ventana.dataset.lugar === 'tres' && !valle.hermanos?.mira) marca('cumbre'); // (681) ya volvieron a su nieve, y la cámara con ellos
-  const lugar = [...LUGARES, ARRIBA, ELLOS].find(([k]) => k === ventana.dataset.lugar);
+  const lugar = [...LUGARES, ARRIBA, ELLOS, MIRADOR].find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
   // (606) Mientras se pesca, el cartel es suyo y no se rehace.
   if (pesca.activa) { if (dicho !== 'pesca') { dicho = 'pesca'; cartel.replaceChildren(pesca.hoja); } return; }
   const plaza = lugar[0] === 'plaza', [titulo, linea] = paseos.va ? paseos.cartel() : lugar[2](), pescar = lugar[0] === 'laguna' ? pesca.boton() : null;
-  const cartas = plaza ? cofreDeLaPlaza() : '', ellos = plaza && !paseos.va && !rocola.suena ? quienEsQuien(S.ositos) : '', clave = lugar[0] + titulo + linea + cartas + ellos + rocola.clave + Boolean(pescar) + paseos.va + paseos.clave(lugar[0]);
+  const cartas = plaza ? cofreDeLaPlaza() : '', ellos = plaza && !paseos.va && !rocola.suena ? quienEsQuien(S.ositos) : '', clave = lugar[0] + titulo + linea + cartas + ellos + rocola.clave + Boolean(pescar) + paseos.va + paseos.clave(lugar[0]) + Boolean(lugar[0] === 'cumbre' && valle.mirador);
   if (dicho === clave) return; // el mismo texto puede salir en la plaza y en la escuela
   dicho = clave;
   if (rocola.abierta) { cartel.replaceChildren(rocola.hoja()); return; }
@@ -237,7 +240,7 @@ function cuenta() {
     texto.append(b);
   }
   // (553) A sentarse arriba y de vuelta. (681) Si los tres andan fuera, desde la cumbre también se va con ellos.
-  if (lugar === ELLOS || lugar === ARRIBA || lugar[0] === 'cumbre') {
+  if (lugar === ELLOS || lugar === ARRIBA || lugar === MIRADOR || lugar[0] === 'cumbre') {
     const fila = document.createElement('div'), lleva = (/** @type {string} */ que, /** @type {string} */ paso, /** @type {string} */ k) => {
       const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: que });
       b.dataset.paso = paso;
@@ -245,10 +248,26 @@ function cuenta() {
       fila.append(b);
     }, { estrellas, cumbre } = valle.suena, fuera = valle.hermanos?.mira;
     fila.className = 'rv-pie';
-    if (lugar === ELLOS) lleva('Volver a la cumbre', 'cima', 'cumbre');
+    if (lugar === MIRADOR) {
+      if (valle.mirador.indice >= 0) {
+        const funcion = (/** @type {string} */ etiqueta, /** @type {string} */ paso) => {
+          const otro = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: etiqueta });
+          otro.dataset.paso = paso;
+          otro.addEventListener('click', () => valle?.otraFuncion(paso === 'duelo'));
+          fila.append(otro);
+        };
+        funcion('Otra función', 'otra');
+        if (!valle.mirador.duelo) funcion('Ver duelo', 'duelo');
+      }
+      lleva('Volver a la cumbre', 'cima', 'cumbre');
+      fila.classList.add('rv-tira');
+      enFila(fila);
+    }
+    else if (lugar === ELLOS) lleva('Volver a la cumbre', 'cima', 'cumbre');
     else if (lugar === ARRIBA) lleva('Verla de frente', 'cima', 'cumbre');
     else {
       if (fuera) lleva('Ir con ellos', 'tres', 'tres');
+      if (REINO && valle.mirador) lleva('Ver el mirador', 'mirador', 'mirador');
       lleva(estrellas ? 'Subir a mirar' : cumbre ? 'Ver la que sigue' : fuera ? 'Sentarse aquí' : 'Sentarse con ellos', 'cima', 'arriba');
     }
     texto.append(fila);
@@ -275,11 +294,13 @@ function cuenta() {
     texto.append(pasos);
   }
   cartel.replaceChildren(texto);
+  if (lugar === MIRADOR) cabeCartel();
   const fila = texto.querySelector('.rv-tira');
   if (fila && iba) fila.scrollLeft = iba; // cambió la línea, no la fila: sigue donde se dejó
   if (tenia) (texto.querySelector(`[data-paso="${tenia}"]:not(:disabled)`) ?? texto.querySelector('[data-paso]:not(:disabled)'))?.focus({ preventScroll: true });
 }
 function ir(k, letrero = -1) {
+  if (k === 'mirador' && !valle?.mirador) k = 'cumbre';
   if (!valle) return;
   peticionTaller++;
   rocola.cierra();
@@ -294,7 +315,7 @@ function ir(k, letrero = -1) {
 }
 function marca(k) {
   ventana.dataset.lugar = k;
-  const suyo = k === 'arriba' || k === 'tres' ? 'cumbre' : k;
+  const suyo = k === 'arriba' || k === 'tres' || k === 'mirador' ? 'cumbre' : k;
   for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === suyo));
   // En el teléfono la barra se desliza: el elegido, al centro.
   const b = botones.find((q) => q.dataset.lugar === suyo);
