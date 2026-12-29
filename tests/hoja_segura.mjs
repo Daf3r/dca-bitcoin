@@ -262,11 +262,11 @@ async function dosPestanas({ p, altas, foto }) {
   };
   const elegir = async (t, tipo) => t.click('#h-tipo [data-tipo="' + tipo + '"]');
   const datos = { compra: ['18,000', '14', 'Compra pendiente'], venta: ['5,000', '4', 'Venta pendiente'] };
-  const escribir = async (t, tipo) => {
+  const escribir = async (t, tipo, conNota = true) => {
     const [sats, usd, nota] = datos[tipo];
     await t.fill('#h-sats', sats);
     await t.fill('#h-usd', usd);
-    await t.fill('#h-nota', nota);
+    if (conNota) await t.fill('#h-nota', nota);
   };
   const leer = async (t, tipo, vacia = false) => {
     await elegir(t, tipo);
@@ -275,12 +275,39 @@ async function dosPestanas({ p, altas, foto }) {
   };
   try {
     await abrirLibro(otra);
-    for (const orden of ['venta', 'compra', 'juntas']) {
+    const clave = await p.evaluate(async () => 'libro.borrador.' + (await (await fetch('/api/yo')).json()).borradores.espacio);
+    for (const orden of ['cruzadas', 'venta', 'compra', 'juntas']) {
       await anotar(p);
       await anotar(otra);
       // Las dos hojas partieron de una cuenta sin borradores. En una ya estaba escogida Venta.
       await elegir(otra, 'venta');
-      if (orden === 'juntas') {
+      if (orden === 'cruzadas') {
+        // La compra lee la venta sin nota. Su escritura común termina después de la nota de venta.
+        // Reproducir el cruce sin depender de la velocidad de las dos pestañas.
+        await escribir(otra, 'venta', false);
+        await escribir(p, 'compra', false);
+        const soltar = await p.evaluateHandle(clave => {
+          const guardar = Storage.prototype.setItem;
+          let aplazada;
+          Storage.prototype.setItem = function (k, v) {
+            if (this === localStorage && k === clave) aplazada = v;
+            else guardar.call(this, k, v);
+          };
+          return () => {
+            Storage.prototype.setItem = guardar;
+            if (aplazada !== undefined) localStorage.setItem(clave, aplazada);
+          };
+        }, clave);
+        try {
+          await p.fill('#h-nota', datos.compra[2]);
+          await cerrar(p);
+          await otra.fill('#h-nota', datos.venta[2]);
+          await cerrar(otra);
+        } finally {
+          await soltar.evaluate(fn => fn());
+          await soltar.dispose();
+        }
+      } else if (orden === 'juntas') {
         await Promise.all([escribir(p, 'compra'), escribir(otra, 'venta')]);
         await Promise.all([cerrar(p), cerrar(otra)]);
       } else {
@@ -297,6 +324,7 @@ async function dosPestanas({ p, altas, foto }) {
       if (orden === 'venta') await foto('borrador-venta');
       await anotar(otra);
       await leer(otra, 'compra');
+      const indice = orden === 'cruzadas' && await p.evaluate(k => localStorage.getItem(k), clave);
       await p.click('#h-borrador-no');
       await cerrar(p);
       // Seguir editando la compra de la pestaña anterior no resucita la venta descartada.
@@ -309,7 +337,37 @@ async function dosPestanas({ p, altas, foto }) {
       await leer(otra, 'compra');
       await otra.click('#h-borrador-no');
       await cerrar(otra);
+      if (orden === 'cruzadas') {
+        // Una copia común que llega tarde no puede revivir ninguna de las dos fichas descartadas.
+        assert.ok(indice);
+        assert.equal(await otra.evaluate(k => localStorage.getItem(k), clave), null);
+        await p.evaluate(([k, v]) => localStorage.setItem(k, v), [clave, indice]);
+        await abrirLibro(otra);
+        await anotar(otra);
+        await leer(otra, 'venta', true);
+        await leer(otra, 'compra', true);
+        await cerrar(otra);
+      }
     }
+    // Formato anterior de la cuenta. Empate de hora, una ficha secundaria y otra ya caducada.
+    await p.evaluate(k => {
+      const t = Date.now();
+      localStorage.setItem(k, JSON.stringify({
+        tipo: 'venta', t, sats: '5000', usd: '4', nota: 'Venta pendiente',
+        otros: [
+          { tipo: 'compra', t, sats: '18000', usd: '14', nota: 'Compra pendiente' },
+          { tipo: 'traslado', t: t - 8 * 864e5, sats: '1122', nota: 'Caducada' },
+        ],
+      }));
+    }, clave);
+    await abrirLibro(p);
+    await anotar(p);
+    assert.equal(await p.inputValue('#h-nota'), datos.venta[2]);
+    await leer(p, 'compra');
+    await leer(p, 'venta');
+    await elegir(p, 'traslado');
+    assert.ok(await p.isHidden('#h-borrador'));
+    await cerrar(p);
     assert.deepEqual(altas, []);
     assert.deepEqual(errores, []);
   } finally { await otra.close(); }

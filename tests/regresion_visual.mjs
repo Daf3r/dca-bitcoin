@@ -22,6 +22,9 @@ const PYTHON = process.env.PYTHON || 'python3';
 const ADMIN = ['Daf3r', 'clave-de-prueba-12'];
 const LECTOR = ['Ana', 'lectora-de-prueba'];
 const UMBRAL_PORCENTAJE = 0.4; // por encima de esto, la captura se considera «cambiada»
+// El mismo libro y la misma luna en los dos lados de la comparación.
+// Al cambiar de día, hasta dos copias de main cambiaban el cartel de la meta.
+const DIA = process.env.FECHA_PRUEBA || '2026-12-28';
 
 const args = process.argv.slice(2);
 const modo = args.includes('--guardar') ? 'guardar' : args.includes('--comparar') ? 'comparar' : null;
@@ -36,7 +39,7 @@ async function servidor(escenario) {
   // (Campamento 61) Como en test_ui: si el puerto lo ocupó otra prueba que corre a la vez, otro puerto; y /healthz debe ser de este.
   for (let intento = 0; intento < 3; intento++) {
     const port = await puertoLibre(), id = randomUUID();
-    const hijo = spawn(PYTHON, [path.join(AQUI, 'servidor_prueba.py'), String(port), escenario], { stdio: 'ignore', env: { ...process.env, PRUEBA_ID: id } });
+    const hijo = spawn(PYTHON, [path.join(AQUI, 'servidor_prueba.py'), String(port), escenario], { stdio: 'ignore', env: { ...process.env, PRUEBA_ID: id, FECHA_PRUEBA: DIA } });
     const url = `http://127.0.0.1:${port}`;
     for (let i = 0; i < 200 && hijo.exitCode === null; i++) {
       try { const r = await fetch(`${url}/healthz`); if (r.ok && r.headers.get('x-prueba-id') === id) return { url, parar: () => hijo.kill() }; } catch { /* aún no */ }
@@ -54,6 +57,7 @@ const ESTABLE = `*, *::before, *::after { animation: none !important; transition
 async function capturar(navegador, srv, cuenta, [w, h], esquema, acciones, nombre) {
   const ctx = await navegador.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h }, isMobile: false, hasTouch: false, colorScheme: esquema, reducedMotion: 'reduce', bypassCSP: true });
   const p = await ctx.newPage();
+  await p.clock.setFixedTime(new Date(`${DIA}T12:00:00-06:00`));
   // El cielo depende de la hora: de noche en oscuro y al amanecer en claro (como era el tema claro), para que dos corridas den lo mismo.
   await p.addInitScript((h) => { try { localStorage.setItem('libro.hora', String(h)); localStorage.setItem('libro.pestanas', 'todo'); } catch { /* sin almacenamiento */ } }, esquema === 'light' ? 6 : 22);
   await p.goto(`${srv.url}/login`, { waitUntil: 'networkidle' });

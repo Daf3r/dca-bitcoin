@@ -200,6 +200,9 @@ export function lejosDelLago() {
     )
   );
   o.name = nombre;
+  // El agua y la roca comparten el perfil. Si se simplifican por separado,
+  // los rápidos se hunden en la pared incluso desde la plaza.
+  o.userData.entera = true;
   g.computeBoundingSphere();
   g.boundingSphere.radius += perfil.margen * tam;
   return o;

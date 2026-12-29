@@ -16,8 +16,13 @@ import { ESCONDITES } from '../../app/static/gato.js';
 let e;
 const mete = T.Object3D.prototype.add; T.Object3D.prototype.add = function (...a) { if (this.isScene) e ??= this; return mete.apply(this, a); };
 /** Las piezas que no tocan ni el suelo ni nada que lo toque: se reparten los triángulos en celdas de 22 cm y se juntan las que se tocan. Dentro del reino y su prado. */
-window.flota = () => {
-  const V = 0.22, X0_ = -75, X1_ = 98, Z0_ = -42, Z1_ = 124, padre = [], info = [], occ = new Map(), q = new T.Matrix4(), P3 = [new T.Vector3(), new T.Vector3(), new T.Vector3()], d1 = new T.Vector3(), d2 = new T.Vector3(), w = new T.Vector3();
+window.flota = (escena = e) => {
+  // El jardín ocupa hasta z = 141. Cortar en 124 dejaba pétalos dentro y tallos fuera.
+  // Dos filas libres separan las columnas incluso al juntar celdas vecinas.
+  const V = 0.22, X0_ = -75, X1_ = 98, Z0_ = -42, Z1_ = 144, fondo = Math.ceil((Z1_ - Z0_) / V) + 2;
+  const padre = [], info = [], occ = new Map(), q = new T.Matrix4(), P3 = [new T.Vector3(), new T.Vector3(), new T.Vector3()], d1 = new T.Vector3(), d2 = new T.Vector3(), w = new T.Vector3();
+  const trebol = escena.getObjectByName('El trébol de los vientos'), balcon = trebol?.children[0];
+  let gema, mosaico;
   const raiz = (i) => { while (padre[i] !== i) i = padre[i] = padre[padre[i]]; return i; }, une = (a, b) => { a = raiz(a); b = raiz(b); if (a !== b) padre[Math.max(a, b)] = Math.min(a, b); };
   const mete = (o, M, inst) => {
     const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, llave = new Map(), id = new Int32Array(p.count), loc = [], rz = (i) => { while (loc[i] !== i) i = loc[i] = loc[loc[i]]; return i; };
@@ -31,16 +36,42 @@ window.flota = () => {
       const [A, B, C] = P3; if (Math.max(A.x, B.x, C.x) < X0_ || Math.min(A.x, B.x, C.x) > X1_ || Math.max(A.z, B.z, C.z) < Z0_ || Math.min(A.z, B.z, C.z) > Z1_) continue;
       const r = rz(id[at(i)]); let c = mio.get(r); if (c === undefined) { c = padre.length; padre.push(c); mio.set(r, c); info.push({ o: o.id, b: new T.Box3(), n: 0, inst: Boolean(inst) }); }
       const f = info[c]; f.n++; for (const v of P3) f.b.expandByPoint(v);
+      // La plataforma del Reino vuela. Solo su cristal sirve de apoyo y el
+      // centro del mosaico tiene que estar conectado a él por la propia obra.
+      if (o === balcon) for (let j = 0; j < 3; j++) {
+        const k = at(i + j), vidrio = o.geometry.attributes.vidrio.getX(k);
+        if (vidrio === 1 && p.getY(k) < -4) gema = c;
+        if (vidrio === 2 && Math.hypot(p.getX(k), p.getZ(k)) < 0.001) mosaico = c;
+      }
       d1.subVectors(B, A); d2.subVectors(C, A); const m = Math.max(1, Math.min(400, Math.ceil(Math.max(d1.length(), d2.length(), B.distanceTo(C)) / (V * 0.8))));
-      for (let s = 0; s <= m; s++) for (let u = 0; u <= m - s; u++) { w.copy(A).addScaledVector(d1, s / m).addScaledVector(d2, u / m); if (w.x < X0_ || w.x > X1_ || w.z < Z0_ || w.z > Z1_ || w.y < -8 || w.y > 80) continue; const k = (Math.floor((w.x - X0_) / V) * 800 + Math.floor((w.z - Z0_) / V)) * 420 + Math.floor((w.y + 8) / V); const e = occ.get(k); if (e === undefined) occ.set(k, c); else if (e !== c) une(e, c); }
+      for (let s = 0; s <= m; s++) for (let u = 0; u <= m - s; u++) { w.copy(A).addScaledVector(d1, s / m).addScaledVector(d2, u / m); if (w.x < X0_ || w.x > X1_ || w.z < Z0_ || w.z > Z1_ || w.y < -8 || w.y > 80) continue; const k = (Math.floor((w.x - X0_) / V) * fondo + Math.floor((w.z - Z0_) / V)) * 420 + Math.floor((w.y + 8) / V); const e = occ.get(k); if (e === undefined) occ.set(k, c); else if (e !== c) une(e, c); }
     }
   };
-  e.updateMatrixWorld(true);
-  e.traverseVisible((o) => { if (!o.isMesh || o.isSkinnedMesh) return; const m = [o.material].flat()[0]; if (m.transparent || !(m.isMeshLambertMaterial || m.isMeshBasicMaterial || m.isMeshStandardMaterial)) return; if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, q); if (Math.abs(q.determinant()) < 1e-6) continue; q.premultiply(o.matrixWorld); if (q.elements[12] < X0_ || q.elements[12] > X1_ || q.elements[14] < Z0_ || q.elements[14] > Z1_) continue; mete(o, q.clone(), true); } else mete(o, o.matrixWorld, false); });
+  escena.updateMatrixWorld(true);
+  // Las luces y el grimorio de Yuno se mueven en el aire. Todos sus
+  // vértices deben quedar dentro del telón. Ninguno da apoyo a la obra.
+  const magia = new Set();
+  trebol?.traverseVisible((o) => {
+    if (o.parent?.name !== 'Magia del mirador' || !o.material?.isMeshBasicMaterial) return;
+    const libro = o.name === 'El libro del viento' && !o.isInstancedMesh;
+    if (!libro && !(o.name === 'Los hechizos' && o.isInstancedMesh && o.instanceMatrix.usage === T.DynamicDrawUsage)) return;
+    const local = trebol.matrixWorld.clone().invert().multiply(o.matrixWorld), p = o.geometry.attributes.position;
+    for (let i = 0; i < (libro ? 1 : o.count); i++) {
+      if (libro) q.copy(local);
+      else { o.getMatrixAt(i, q); q.premultiply(local); }
+      for (let j = 0; j < p.count; j++) {
+        w.fromBufferAttribute(p, j).applyMatrix4(q);
+        if (!(w.y >= 0 && w.y <= 6.2 && Math.hypot(w.x, w.z) < 5.36)) throw Error('Un hechizo sale del mirador: ' + o.name);
+      }
+    }
+    magia.add(o);
+  });
+  escena.traverseVisible((o) => { if (!o.isMesh || o.isSkinnedMesh || magia.has(o)) return; const m = [o.material].flat()[0]; if (m.transparent || !(m.isMeshLambertMaterial || m.isMeshBasicMaterial || m.isMeshStandardMaterial)) return; if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, q); if (Math.abs(q.determinant()) < 1e-6) continue; q.premultiply(o.matrixWorld); if (q.elements[12] < X0_ || q.elements[12] > X1_ || q.elements[14] < Z0_ || q.elements[14] > Z1_) continue; mete(o, q.clone(), true); } else mete(o, o.matrixWorld, false); });
   // Las celdas vecinas también cuentan como apoyo.
-  for (const [k, c] of occ) for (const s of [1, 420, 420 * 800, 421, 419]) { const e = occ.get(k + s); if (e !== undefined && e !== c) une(e, c); }
+  for (const [k, c] of occ) for (const s of [1, 420, 420 * fondo, 421, 419]) { const e = occ.get(k + s); if (e !== undefined && e !== c) une(e, c); }
   const g = new Map(); info.forEach((f, i) => { const r = raiz(i); let e = g.get(r); if (!e) g.set(r, e = { b: new T.Box3(), n: 0, k: 0, o: new Set() }); e.b.union(f.b); e.n += f.n; e.k++; e.o.add(f.o + (f.inst ? 'i' : '')); });
-  return [...g.values()].sort((a, b) => b.n - a.n).map((e) => ({ de: e.b.min.toArray().map((x) => Math.round(x * 10) / 10), a: e.b.max.toArray().map((x) => Math.round(x * 10) / 10), n: e.n, k: e.k, o: [...e.o].slice(0, 6) }));
+  if (gema !== undefined && mosaico !== undefined && raiz(gema) === raiz(mosaico)) g.get(raiz(gema)).mirador = true;
+  return [...g.values()].sort((a, b) => b.n - a.n).map((e) => ({ de: e.b.min.toArray().map((x) => Math.round(x * 10) / 10), a: e.b.max.toArray().map((x) => Math.round(x * 10) / 10), n: e.n, k: e.k, o: [...e.o].slice(0, 6), mirador: e.mirador }));
 };
 /** Los árboles y las matas del pueblo y sus campos que quedan metidos en algo levantado: de su eje salen rayos a los lados, a tres alturas, hasta dos tercios de lo que abren. */
 window.metidos = () => {
@@ -141,6 +172,18 @@ window.mide = async (flota) => {
     else for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); if (Math.abs(M.determinant()) > 1e-6) mira(o, M.premultiply(o.matrixWorld)); }
   });
   const sueltas = flota ? window.flota() : [], metidos = flota ? window.metidos() : null, camino = window.camino();
+  // Una vez con cada decorado. Fuera del cristal, incluso un adorno que
+  // pertenezca al mismo grupo del balcón tiene que tocar algo que lo sostenga.
+  if (flota && v.mirador) {
+    const balcon = e.getObjectByName('El trébol de los vientos'), obras = new Set();
+    for (const inicio of [0, 26, 52, 78, 108, 138, 164, 190, 216, 246, 276]) {
+      v.cuadro({ t: inicio + 10, sombras: false, ver: false });
+      const titulo = v.mirador.cartel[0], partes = window.flota(balcon);
+      obras.add(titulo);
+      if (!partes.some(p => p.mirador) || partes.some(p => !p.mirador && p.n >= 20)) throw Error('Falta un apoyo en ' + titulo + ': ' + JSON.stringify(partes));
+    }
+    if (obras.size !== 11) throw Error('Faltan decorados del mirador: ' + [...obras].join(', '));
+  }
   v.destruye();
   const w = await arma(), otra = formas(); w.destruye();
   const da = (i) => rayos[i].da;
@@ -177,7 +220,9 @@ try {
     const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;
     // (663) En el mundo remendado, las peñas de la noche también vuelan. Y lo que se sale de lo medido queda partido: ese no cuenta.
     const pena = (/** @type {any} */ q) => mundo === 'remiendo' && q.n === 96 && q.de[1] > 14, partido = (/** @type {any} */ q) => q.de[2] < -42 || q.de[0] < -75;
-    const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q) && !pena(q) && !partido(q));
+    const balcon = (/** @type {any} */ q) => mundo === 'reino' && q.mirador && q.de[1] > 40;
+    if (mundo === 'reino') cumple(sueltas.slice(1).filter(balcon).length === 1, 'en el reino, el cristal sostiene el mosaico del mirador en vuelo');
+    const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q) && !pena(q) && !partido(q) && !balcon(q));
     cumple(sueltas[0]?.n > 5e5 && !aire.length, `en ${nombre}, ninguna pieza queda en el aire${aire.length ? `, menos ${aire.map((/** @type {any} */ q) => `${q.n} triángulos de [${q.de}] a [${q.a}]`).join('; ')}` : ''}`);
     // (669) En el valle de siempre solo se mira lo que flota: sus árboles y sus casas llevan años así.
     if (mundo) cumple(metidos.mirados > 60 && !metidos.sale.length, `en ${nombre}, ningún árbol ni mata de los ${metidos.mirados} del pueblo quedó metido en una pared${metidos.sale.length ? `, menos en ${metidos.sale.join('; ')}` : ''}`);
