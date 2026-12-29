@@ -80,3 +80,19 @@ Renglón por renglón con `docs/mapas.md`. La entrega 4 es la de las fiestas, lo
 | El modo TV | Encuadre, letrero, paseos y «Un rato con…» | El recuerdo y «Cuesta abajo», hechos: entran con el lote 29 |
 | El Modo ambiental | Las vistas de siempre | Las suyas y los sonidos (entrega 4) |
 | La interfaz | Su nombre y su letrero | Sus fotos, la de Apariencia y la fija (entrega 4) |
+
+## Lo que pesa
+Medido el 29 de diciembre, a 1920 × 1080, con `peso-mundo.mjs tortuga`. «De una vez» es una foto: sombras, espejo y escena en el mismo cuadro, lo más caro que puede salir.
+
+| | De una vez | Como corre en la app |
+|---|---|---|
+| La portada, un día corriente | 208 dibujos, 2.76 M | 167 dibujos, 1.54 M |
+| La portada, Nochebuena con el pueblo lleno | 232, 3.28 M | |
+| La tele, Nochebuena con el pueblo lleno | 250, 3.33 M | |
+| La orilla, su peor parada | 275, 3.25 M | |
+| La maqueta | 216, 2.83 M; con el pueblo lleno, 250 y 3.81 M | 169, 0.96 M |
+
+Los topes son 320 dibujos y 3.6 M en la portada. Se baja 84 KB más que el valle; el tope son 120.
+
+## Lo que se probó con este mapa
+`los_diez_reino`, `los_cinco_juntos`, `la_subida`, `plaza_viva`, `los_paseos`, `los_recuerdos`, `dia_de_los_cinco`, `el_puppy_chef`, `calle_panaderia`, `ramas_y_hermanos`, `suelas_del_vado` y `rumbo_del_libro`, más `test_api`, `test_lib` y `arrancan_los_mapas`. Con el lote 29 al lado, `tele_en_vivo` también pasa. Las largas van en el CI.
