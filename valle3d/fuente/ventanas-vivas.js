@@ -13,13 +13,14 @@ const TELAS = ['#d9573f', '#2f8f86', '#e2a63c', '#6d5fae'];
 const SE_VA = 3;
 
 const PANO = /* glsl */ `
-varying vec2 vQ; uniform float uLuz, uX, uGorro, uBrazo, uBaja, uLibro, uAbre, uT, uAs, uVe; uniform vec3 uTela;
+varying vec2 vQ; uniform float uLuz, uX, uGorro, uBrazo, uBaja, uLibro, uAbre, uT, uArco, uAs, uVe; uniform vec3 uTela;
 float cir(vec2 p, vec2 r){ return (length(p/r) - 1.)*min(r.x, r.y); }
 float caja(vec2 p, vec2 b, float r){ vec2 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 float cap(vec2 p, vec2 a, vec2 b, float r){ vec2 q = p - a, c = b - a; return length(q - c*clamp(dot(q, c)/dot(c, c), 0., 1.)) - r; }
 float une(float a, float b, float k){ float h = clamp(.5 + .5*(b - a)/k, 0., 1.); return mix(b, a, h) - k*h*(1. - h); }
 /** La sombra de un oso de medio cuerpo, con las patitas y lo que lleve en la cabeza. */
 float oso(vec2 p){
+  p.x *= uAs; // en una ventana angosta no se adelgaza
   p -= vec2(uX, -.12 - uBaja*.16);
   vec2 c = p - vec2(0., .1); float g = uBaja*.32; c = vec2(c.x*cos(g) - c.y*sin(g), c.x*sin(g) + c.y*cos(g));
   float d = cir(c, vec2(.36, .315));
@@ -32,7 +33,7 @@ float oso(vec2 p){
     d = une(d, cap(p, h, m, .105), .05);
   }
   if (uGorro > .5 && uGorro < 1.5) d = min(d, min(caja(c - vec2(0., .33), vec2(.2, .1), .03), min(cir(c - vec2(0., .5), vec2(.2, .15)), min(cir(c - vec2(-.17, .46), vec2(.14)), cir(c - vec2(.17, .46), vec2(.14))))));
-  else if (uGorro > 1.5 && uGorro < 2.5) d = min(d, min(cir(c - vec2(0., .27), vec2(.5, .06)), caja(c - vec2(0., .38), vec2(.21, .14), .1)));
+  else if (uGorro > 1.5 && uGorro < 2.5) d = min(d, min(cir(c - vec2(0., .26), vec2(.5, .085)), caja(c - vec2(0., .38), vec2(.21, .14), .1)));
   else if (uGorro > 2.5 && uGorro < 3.5) d = une(d, cir(c - vec2(0., .4), vec2(.15)), .03);
   else if (uGorro > 3.5 && uGorro < 4.5) d = min(d, min(caja(c - vec2(0., .28), vec2(.29, .1), .09), cir(c - vec2(.26, .21), vec2(.2, .045))));
   else if (uGorro > 4.5) d = min(d, min(cap(c, vec2(-.05, .3), vec2(.34, .44), .1), cir(c - vec2(.43, .36), vec2(.08))));
@@ -40,11 +41,13 @@ float oso(vec2 p){
   return d;
 }
 void main(){
+  // Las que terminan en arco: lo de arriba, redondo.
+  if (uArco > 0.) { vec2 q = vec2(vQ.x, max((vQ.y - (1. - uArco))/uArco, 0.)); if (dot(q, q) > 1.) discard; }
   // De adentro sale luz tibia, más clara donde está la lámpara.
   float l = 1.08 - .34*length(vQ - vec2(.3, .45));
-  vec3 c = mix(vec3(1.05, .58, .22), vec3(1.25, .88, .5), clamp(l, 0., 1.))*l;
+  vec3 c = mix(vec3(.98, .46, .14), vec3(1.16, .77, .37), clamp(l, 0., 1.))*l;
   float d = oso(vQ), borde = .035;
-  c = mix(c, c*vec3(.20, .15, .16), uVe*(1. - smoothstep(-borde, borde, d)));
+  c = mix(c, c*vec3(.13, .09, .10), uVe*(1. - smoothstep(-borde, borde, d)));
   c *= 1. - .16*uVe*(1. - smoothstep(0., .22, d)); // la penumbra alrededor
   // Las cortinas: dos paños con sus pliegues y su dobladillo, y la cenefa de arriba. La luz los atraviesa.
   float a = abs(vQ.x) + .03*sin(vQ.y*5. + uT*.6), pone = mix(.34, .8, uAbre), pl = .5 + .5*sin((abs(vQ.x) - pone)*46./(1. - pone*.55));
@@ -58,16 +61,16 @@ void main(){
 }`;
 
 /** Las ventanas que dan a la calle: hacia el sur, que es desde donde se mira. */
-export const deFrente = () => [...VENTANAS.values()].filter((v) => v.n.z > 0.7 && v.p.z > 56 && v.p.z < 112 && v.p.x > -84 && v.p.x < -8 && v.w > 0.6 && v.w < 3);
-/** La que queda más cerca de [x, z], sin repetir las de `menos`. @param {number[]} q @param {any[]} [menos] */
-export const cercaDe = ([x, z], menos = []) => deFrente().filter((v) => !menos.includes(v)).sort((a, b) => hypot(a.p.x - x, a.p.z - z) - hypot(b.p.x - x, b.p.z - z))[0];
+export const deFrente = () => [...VENTANAS.values()].filter((v) => v.n.z > 0.7 && v.p.z > 56 && v.p.z < 112 && v.p.x > -84 && v.p.x < -8 && v.w > 0.4 && v.w < 3);
+/** La que queda más cerca de [x, y, z], si hay alguna a menos de dos metros. @param {number[]} q */
+export const cercaDe = ([x, y, z]) => deFrente().filter((v) => hypot(v.p.x - x, v.p.y - y, v.p.z - z) < 2).sort((a, b) => hypot(a.p.x - x, a.p.y - y, a.p.z - z) - hypot(b.p.x - x, b.p.y - y, b.p.z - z))[0];
 
 /** @param {any} v lo que presta el valle */
 export function ventanasVivas(v) {
   /** @type {any[]} */
   const son = [], forma = new T.PlaneGeometry(1, 1);
   function hace() {
-    const u = { uLuz: { value: 0 }, uX: { value: 0 }, uGorro: { value: 0 }, uBrazo: { value: 0 }, uBaja: { value: 0 }, uLibro: { value: 0 }, uAbre: { value: 0.8 }, uT: { value: 0 }, uAs: { value: 1 }, uVe: { value: 1 }, uTela: { value: new T.Color(TELAS[son.length % TELAS.length]) } };
+    const u = { uLuz: { value: 0 }, uX: { value: 0 }, uGorro: { value: 0 }, uBrazo: { value: 0 }, uBaja: { value: 0 }, uLibro: { value: 0 }, uAbre: { value: 0.8 }, uT: { value: 0 }, uArco: { value: 0 }, uAs: { value: 1 }, uVe: { value: 1 }, uTela: { value: new T.Color(TELAS[son.length % TELAS.length]) } };
     const m = new T.Mesh(forma, new T.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 vQ; void main(){ vQ = position.xy*2.; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: PANO, transparent: true, depthWrite: false }));
     m.castShadow = m.receiveShadow = false;
     m.renderOrder = 2;
@@ -87,13 +90,13 @@ export function ventanasVivas(v) {
       const s = son.find((k) => k.de === de) ?? son.find((k) => !k.de) ?? hace(), { m, u } = s;
       if (s.de !== de) {
         s.de = de;
-        m.position.copy(de.p).addScaledVector(de.n, 0.034 * de.e);
+        m.position.copy(de.p).addScaledVector(de.n, de.z * de.e);
         m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), de.n);
         m.scale.set(de.w, de.h, 1);
       }
       s.pedida = v.reloj; s.luz = luz;
       m.visible = luz > 0.004;
-      u.uLuz.value = min(1, luz); u.uX.value = x; u.uGorro.value = gorro; u.uBrazo.value = brazo; u.uBaja.value = baja; u.uLibro.value = libro; u.uAbre.value = abre; u.uT.value = v.reloj % 1000; u.uAs.value = de.w / de.h;
+      u.uLuz.value = min(1, luz); u.uX.value = x; u.uGorro.value = gorro; u.uBrazo.value = brazo; u.uBaja.value = baja; u.uLibro.value = libro; u.uAbre.value = abre; u.uT.value = v.reloj % 1000; u.uArco.value = de.arco ? de.w / de.h : 0; u.uAs.value = de.w / de.h;
       u.uVe.value = 1 - paso(1.35, 1.6, Math.abs(x));
     },
     quita() { for (const { m } of son) { m.removeFromParent(); m.material.dispose(); } forma.dispose(); son.length = 0; },

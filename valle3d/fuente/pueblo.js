@@ -8,7 +8,7 @@ import { arbolDeLaPlaza } from './arbol-plaza.js';
 import { follaje } from './arboleda.js';
 import { templete } from './templete.js';
 import { banca, cenefa } from './mobiliario.js';
-import { brillo, halos, prisma, roca } from './camino.js';
+import { apuntaVentana, brillo, halos, prisma, roca } from './camino.js';
 import { escuela, PISO_E } from './escuela.js';
 import { EPOCA } from './epoca.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
@@ -177,6 +177,7 @@ function iglesia(m, v, X, Z, camp) {
 }
 export function ventanaArco(m, v, x, y, z, w, h, marco, ry) {
   m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => {
+    apuntaVentana(m.m, w, h, 0.137, true);
     m.raso = true;
     m.placa(arco(w + 0.3, h + 0.2), 0.1, marco, { y: -h / 2 - 0.05, z: -0.02, bisel: 0.02 });
     v.placa(arco(w, h), 0.03, '#35707c', { y: -h / 2, z: 0.1 });
