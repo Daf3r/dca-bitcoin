@@ -4,6 +4,7 @@ import { guion, recorrido } from './andanzas.js';
 import { PICOTEAN } from './milpa-plano.js';
 import { ALMENDRO as REDONDO } from './mundo.js';
 import { ALTO_TOCON, baraja, cesped, enPlaza, esquiva, estorbos, FLOR, pasea, PIEDRA, TOCON } from './paseo.js';
+import { CEIBA, CUMBRERA } from './posaderos.js';
 import { FLORES, florDe, PALO, PRADO, RAMAS } from './prado.js';
 import { altura } from './terreno.js';
 import { semilla } from './util.js';
@@ -30,8 +31,8 @@ const CIELO = {
 };
 CIELO.circo = CIELO.ancho;
 /** Copas, tejados y barandal: medidos con un rayo desde arriba. [x, y, z] */
-const CEIBA = [[-38.6, 10.36, 92.9], [-40.3, 9.88, 92.7], [-37.1, 9.95, 92.6]], ALMENDRO = REDONDO.pericos;
-const RIEL = [[46.6, 2.0, 102.52], [45.2, 1.74, 102.52], [48, 1.95, 102.52]], CUMBRERA = [[-30.4, 5.3, 91.95], [-32, 5.28, 91.95], [-28.9, 4.88, 91.95]];
+const ALMENDRO = REDONDO.pericos;
+const RIEL = [[46.6, 2.0, 102.52], [45.2, 1.74, 102.52], [48, 1.95, 102.52]];
 
 /** Lo más cerca por donde se puede ir volando desde donde esté. */
 const alCielo = (cual) => (o) => {

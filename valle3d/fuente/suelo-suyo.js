@@ -6,6 +6,8 @@ import { mezcla, paso } from './util.js';
 export const entra = (_x) => 0;
 /** El suelo `q` metros más allá de la orilla (antes de ella, negativo); `h`, el que traía. */
 export const alLago = (h, q) => mezcla(h, -4.6, paso(-0.6, 8, q));
+/** Por dónde sigue la salida de la laguna después de donde acaba en el valle: [x, z]. Aquí acaba donde siempre. @type {number[][]} */
+export const sigueArroyo = [];
 /** Cuánto baja la falda de la montaña antes de llegar a la orilla. */
 export const hunde = (_z) => 0;
 /** Puntos de la malla que pide la montaña, después de los del camino y los rellanos. */

@@ -7,6 +7,7 @@ import { halos } from './camino.js';
 import { TOMA as V } from './gestos.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { PISO } from './pueblo.js';
+import { ROCKOLA_SUYA as SUYA } from './rockola-suya.js';
 import { mezcla, Modelo, paso } from './util.js';
 
 const { sin, cos, PI, atan2, floor, max, min } = Math;
@@ -16,7 +17,7 @@ export const ROCKOLA = [-24.3, 98.3, -0.16];
 const pista = { id: '', cero: 0, fin: 0 };
 
 // ── El mueble ──
-const MADERA = '#9c4326', OSCURA = '#56291a', ORO = '#f2b53c', CREMA = '#fff1d8', TEAL = '#1c9c9c', W = 1.7, RECTO = 1.72, ARCO = 0.92, D = 0.74, Z = D / 2 + 0.05;
+const { MADERA, OSCURA, ORO, CREMA, TEAL } = SUYA?.COLOR ?? { MADERA: '#9c4326', OSCURA: '#56291a', ORO: '#f2b53c', CREMA: '#fff1d8', TEAL: '#1c9c9c' }, [ALTO, CLARA] = SUYA?.alto ?? [2.2, '#b04f2c'], W = 1.7, RECTO = 1.72, ARCO = 0.92, D = 0.74, Z = D / 2 + 0.05;
 /** El contorno: recto abajo y en arco arriba. `q`, cuánto se mete hacia dentro. */
 const orilla = (q = 0, n = 26) => {
   const w = W / 2 - q, l = [[-w, 0.16 + q], [-w, 0.7], [-w, 1.25]];
@@ -25,17 +26,17 @@ const orilla = (q = 0, n = 26) => {
 };
 function mueble() {
   const m = new Modelo(), v = new Modelo(), s = new T.Shape(orilla().map(([x, y]) => new T.Vector2(x, y)));
-  m.placa(s, D, (_x, y) => (y > 2.2 ? '#b04f2c' : MADERA), { z: -D / 2, bisel: 0.05 });
+  m.placa(s, D, (_x, y) => (y > ALTO ? CLARA : MADERA), { z: -D / 2, bisel: 0.05 });
   // El zócalo, con sus cuatro patitas, y la tapa de atrás con su rejilla.
   m.bloque(W + 0.2, 0.2, D + 0.24, OSCURA, { y: 0.18, r: 0.06 });
   for (const x of [-0.74, 0.74]) for (const z of [-0.34, 0.34]) m.cil(0.09, 0.07, 0.1, '#2c1712', { x, y: 0.05, z, n: 10 });
   m.bloque(1.3, 1.5, 0.04, OSCURA, { y: 1.12, z: -Z - 0.01, r: 0.02 });
   for (let i = 0; i < 6; i++) m.bloque(1.02, 0.06, 0.05, '#34170f', { y: 0.68 + i * 0.16, z: -Z - 0.025, r: 0.02 });
   // La bocina: tela dorada, barrotes en abanico y un sol en medio.
-  m.bloque(1.12, 0.82, 0.05, '#c98a2c', { y: 0.72, z: Z, r: 0.02 }).bloque(1.26, 0.08, 0.1, ORO, { y: 1.15, z: Z, r: 0.03 }).bloque(1.26, 0.08, 0.1, ORO, { y: 0.3, z: Z, r: 0.03 });
+  m.bloque(1.12, 0.82, 0.05, SUYA?.bocina ?? '#c98a2c', { y: 0.72, z: Z, r: 0.02 }).bloque(1.26, 0.08, 0.1, ORO, { y: 1.15, z: Z, r: 0.03 }).bloque(1.26, 0.08, 0.1, ORO, { y: 0.3, z: Z, r: 0.03 });
   for (const l of [-1, 1]) m.bloque(0.08, 0.9, 0.1, ORO, { x: 0.6 * l, y: 0.72, z: Z, r: 0.03 });
-  for (let i = -3; i <= 3; i++) m.en({ x: i * 0.045, y: 0.34, z: Z + 0.035, rz: -i * 0.19 }, () => m.bloque(0.05, 0.76 - 0.03 * i * i * 0.7, 0.05, OSCURA, { y: 0.36, r: 0.02 }));
-  m.cil(0.17, 0.17, 0.09, ORO, { y: 0.42, z: Z + 0.04, rx: PI / 2, n: 24 }).cil(0.11, 0.11, 0.12, TEAL, { y: 0.42, z: Z + 0.04, rx: PI / 2, n: 20 });
+  if (!SUYA) for (let i = -3; i <= 3; i++) m.en({ x: i * 0.045, y: 0.34, z: Z + 0.035, rz: -i * 0.19 }, () => m.bloque(0.05, 0.76 - 0.03 * i * i * 0.7, 0.05, OSCURA, { y: 0.36, r: 0.02 }));
+  if (!SUYA) m.cil(0.17, 0.17, 0.09, ORO, { y: 0.42, z: Z + 0.04, rx: PI / 2, n: 24 }).cil(0.11, 0.11, 0.12, TEAL, { y: 0.42, z: Z + 0.04, rx: PI / 2, n: 20 });
   // Las teclas, en su repisa inclinada, y la ranura de la moneda.
   m.en({ y: 1.31, z: Z + 0.06, rx: 0.62 }, () => {
     m.bloque(1.3, 0.3, 0.12, CREMA, { r: 0.04 });
@@ -45,8 +46,9 @@ function mueble() {
   // El marco de la vitrina, el brazo del tocadiscos y la concha de arriba.
   m.tubo(Array.from({ length: 19 }, (_, i) => { const a = PI - (PI * i) / 18; return [cos(a) * 0.6, 1.62 + sin(a) * 0.72, Z + 0.02]; }), 0.045, ORO, { n: 8, tramos: 36 }).bloque(1.29, 0.09, 0.09, ORO, { y: 1.6, z: Z + 0.02, r: 0.03 });
   m.tubo([[0.44, 1.98, Z + 0.05], [0.36, 1.86, Z + 0.09], [0.17, 1.83, Z + 0.08]], 0.02, '#e9edf0', { n: 6, tramos: 8 }).cil(0.055, 0.055, 0.07, '#c3cad0', { x: 0.44, y: 1.99, z: Z + 0.03, rx: PI / 2, n: 14 }).bloque(0.08, 0.05, 0.04, OSCURA, { x: 0.15, y: 1.83, z: Z + 0.075, r: 0.01 });
-  for (let i = -2; i <= 2; i++) m.en({ y: 2.62, z: 0.2, rz: -i * 0.42 }, () => m.esfera(0.1, i % 2 ? ORO : '#ffd06a', { y: 0.16, sx: 0.8, sy: 1.6, sz: 0.55, n: 12 }));
-  m.esfera(0.1, '#d9382f', { y: 2.66, z: 0.27, n: 12 });
+  if (SUYA) SUYA.adorno(m, { W, D, Z });
+  else for (let i = -2; i <= 2; i++) m.en({ y: 2.62, z: 0.2, rz: -i * 0.42 }, () => m.esfera(0.1, i % 2 ? ORO : '#ffd06a', { y: 0.16, sx: 0.8, sy: 1.6, sz: 0.55, n: 12 }));
+  if (!SUYA) m.esfera(0.1, '#d9382f', { y: 2.66, z: 0.27, n: 12 });
   // Lo que alumbra: el arco grande, las dos columnas y la vitrina. En `hueso` va su lugar en la vuelta, de 0 a 1; −1, la vitrina.
   const arco = orilla(0.1), tinte = ['#25c4b4', '#ffc53a', '#ff7a2f', '#ff4f6d', '#ff7a2f', '#ffc53a', '#25c4b4'].map((c) => new T.Color(c)), tono = new T.Color();
   const N = 28;

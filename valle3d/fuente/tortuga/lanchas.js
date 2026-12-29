@@ -78,7 +78,7 @@ export function salinas(etapa, { aqui, altura, ry, an, al }) {
   // Lo de cada temporada, junto al bordo de adelante.
   if (hace === 'sal') {
     pon(-3.1, 2.62, () => { for (const [x, z, s] of [[0, 0, 1], [0.62, 0.06, 0.92], [0.3, 0.02, 0.9]]) m.en({ x, y: x === 0.3 ? 0.62 : 0.12, z, s }, () => saco(m)); });
-    pon(0.2, 0.02, () => m.en({ y: 0.32, rz: 0.0, rx: 0.16 }, () => rastrillo(m))); pon(3.3, 2.6, () => { m.en({ y: 0.17 }, () => canasto(m, () => monton(m, 0, 0.32, 0, 0.62))); });
+    pon(0.2, 0.02, () => m.en({ y: 0.26, rz: 0.048 }, () => rastrillo(m))); pon(3.3, 2.6, () => { m.en({ y: 0.17 }, () => canasto(m, () => monton(m, 0, 0.32, 0, 0.62))); });
   } else if (hace === 'cosecha') { pon(-3.2, 2.62, () => m.en({ y: 0.18 }, () => canasto(m, () => { for (let i = 0; i < 9; i++) m.en({ x: cos(i * 2.4) * 0.05 * i, y: 0.46, z: sin(i * 2.4) * 0.05 * i, ry: i * 2, s: 0.62 }, () => camaron(m)); }))); pon(-2.2, 2.66, () => m.en({ y: 0.18 }, () => canasto(m, () => { for (let i = 0; i < 5; i++) m.en({ x: (i - 2) * 0.13, y: 0.52, z: (i % 2) * 0.14, rz: 1.1, ry: i, s: 0.8 }, () => pescado(m)); }))); }
   if (hace !== 'sal') { pon(3.6, 2.66, () => { for (const x of [-0.7, 0.7]) tronco(m, [[x, 0, 0], [x, 1.7, 0]], 0.06, { n: 6, nudos: 0 }); red(m, (a, b) => [(a - 0.5) * 1.4, 1.62 - 0.12 * sin(PI * a) - b * 1.05, 0.05 * sin(a * 7)], 6, 4, { r: 0.015 }); }); }
   // El ranchito de sombra, sobre el bordo del fondo; y dos cocoteros a los lados: el cocotal sigue detrás, con las palmeras del valle.

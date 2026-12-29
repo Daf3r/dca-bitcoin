@@ -6,8 +6,7 @@ import { halos } from './camino.js';
 import { conGente, gira, mapa, paseo, ruta, suelo } from './camina.js';
 import { TOMA } from './gestos.js';
 import { LAMPARAS, mate, U } from './materiales.js';
-import { PISO } from './pueblo.js';
-import { altura } from './terreno.js';
+import { CHIMENEAS } from './posaderos.js';
 import { mezcla, paso, tope } from './util.js';
 
 /** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él: antes de llegar, para alzar la luz de cara a quien mira. */
@@ -176,8 +175,7 @@ export function luces(osos, estorbos = () => []) {
   };
 }
 
-/** Las chimeneas: la primera es la de la panadera; las otras, las cocinas de atrás. [x, y, z, tamaño] */
-const CHIMENEAS = [[-31.4, PISO + 6.25, 90.9, 1], [-51.2, altura(-52.6, 64.6) + 5.95, 63.9, 1.1], [-28.1, altura(-29.4, 66.2) + 5.95, 65.4, 1.1], [-72.7, altura(-74, 88) + 5.95, 87, 1.1]];
+/** El humo de las chimeneas (posaderos.js). */
 function chimeneas() {
   const N = 16, n = N * CHIMENEAS.length, M = new T.Matrix4(), m = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff', transparent: true, opacity: 0.86 }, { brillo: 'vec3 hu = mix(vec3(.93,.93,.94), vec3(.34,.40,.60), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.82,.78), 4.*uNoche*(1. - uNoche)); outgoingLight = mix(outgoingLight, hu, .72);' }), n);
   m.frustumCulled = false;

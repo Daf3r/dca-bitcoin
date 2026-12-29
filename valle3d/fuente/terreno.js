@@ -6,7 +6,7 @@ import { toca } from './cintas.js';
 import { aLienzo, enPlano, parejo, puntosDe, rayo } from './encuadre.js';
 import { LAGO, PLAYA, SALIDA } from './geometria.js';
 import { alPieDelCamino, conDetalle, finura, monteEn, OCULTOS, trazaCamino, trazaRellanos, trazaRioAlto, trazaRioBajo } from './monte.js';
-import { alLago, entra, hunde, mojado, puntosDelMonte, puntosDeLaOrilla, seAparta, sembrado } from './suelo-suyo.js';
+import { alLago, entra, hunde, mojado, puntosDelMonte, puntosDeLaOrilla, seAparta, sembrado, sigueArroyo } from './suelo-suyo.js';
 import { fbm, mezcla, paso, ruido, semilla, suave, tabla, tope } from './util.js';
 
 export const AGUA = -0.42;
@@ -120,8 +120,8 @@ function aPoligono(p, x, z) {
 /** Distancia a la orilla de la laguna: negativa dentro del agua. */
 export const aLaguna = (x, z) => (x < 12 || x > 60 || z < 78 || z > 116 ? 99 : aPoligono(laguna, x, z));
 export const arroyo = (() => {
-  const c = parejo(puntosDe(SALIDA), 8).map(([x, y]) => enPlano(x, y, AGUA));
-  return new T.CatmullRomCurve3(c).getSpacedPoints(60).map((p) => ({ p, w: new T.Vector3(1, 0, 0), t: new T.Vector3(0, 0, 1), k: 0 }));
+  const c = [...parejo(puntosDe(SALIDA), 8).map(([x, y]) => enPlano(x, y, AGUA)), ...sigueArroyo.map(([x, z]) => new T.Vector3(x, AGUA, z))];
+  return new T.CatmullRomCurve3(c).getSpacedPoints(60 + 6 * sigueArroyo.length).map((p) => ({ p, w: new T.Vector3(1, 0, 0), t: new T.Vector3(0, 0, 1), k: 0 }));
 })();
 const arroyoCerca = cerca(arroyo, 5);
 

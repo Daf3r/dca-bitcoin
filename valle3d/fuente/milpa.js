@@ -9,6 +9,8 @@ import { Modelo, semilla } from './util.js';
 export const SURCOS = 4, MATAS = 10;
 /** La carpa del circo se para sobre una punta del rastrojo, que es tierra pelada. */
 export const CABE_LA_CARPA = true;
+/** (830) Si un mapa cría otra cosa en la parcela: `(u, v, { falta, giro, k, brote, etapa })` da `[alto, tamaño, giro]` de lo que va en ese sitio, o nada. Aquí manda el maíz. `apero`: con qué la trabaja, si no es el chuzo. @type {any} */
+export const deOtraCosa = null, apero = null;
 const HOJA = [[0, 0.03], [0.12, 0.085], [0.5, 0.075], [0.85, 0.035], [1, 0]];
 /** Una mazorca en su tusa, con los pelitos del jilote. */
 const mazorca = (m, o, seca) => m.en(o, () => {

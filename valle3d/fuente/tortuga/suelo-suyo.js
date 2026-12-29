@@ -4,9 +4,11 @@ import { sinMatas } from './monte.js';
 import { fbm, mezcla, paso, tope } from './util.js';
 
 /** Las ensenadas: [en qué x, medio ancho, cuánto entran]. */
-const ENTRA = [[6, 9, 22], [40, 7, 17], [26, 6, -13], [54, 6, -15], [-9, 5.5, -11], [-25, 6, 0.9], [-37, 5, 5], [74, 9, -10]];
+const ENTRA = [[6, 9, 22], [40, 7, 17], [26, 6, -13], [54, 6, -15], [-9, 5.5, -11], [-25, 6, 0.9], [-39, 6.4, 20], [74, 9, -10]];
 export const entra = (x) => ENTRA.reduce((s, [c, w, h]) => s + h * Math.exp(-(((x - c) / w) ** 2)), 0);
 export const alLago = (h, q) => mezcla(mezcla(h, Math.min(h, -0.2), paso(-15, -0.5, q)), -4.6, paso(0.5, 11, q));
+/** El arroyo no se pierde en la arena: da otra vuelta y sale al mar por la ensenada de este lado. */
+export const sigueArroyo = [[38.3, 119.6], [38.6, 121.6], [40.4, 123.7], [42.6, 125.9], [43.1, 128.4], [42, 130.9], [41.3, 133.6], [41.4, 136.6]];
 export const hunde = (z) => 9 * paso(124, 138, z);
 
 /** Los cantos de cada losa: el filo de arriba y el pie, con puntos seguidos para que la pared salga limpia. */
@@ -22,7 +24,7 @@ export function puntosDelMonte({ altura, libre, pone }) {
   }
 }
 export function puntosDeLaOrilla({ costa, libre, pone, x0, x1 }) {
-  const cerca = (x, d) => x > -30 && x < 66 && Math.abs(d) < 5;
+  const cerca = (x, d) => x > -54 && x < 66 && Math.abs(d) < 5;
   for (const d of [-13, -9, -6, -4.6, -3.4, -2.2, -1, 0.2, 1.6, 3.8, 6.6]) for (let x = x0; x < x1; x += cerca(x, d) ? 0.9 : 2.2) { const z = costa(x) + d; if (z > 122 && libre(x, z, cerca(x, d) ? 0.7 : 1.5)) pone(x, z); }
 }
 /** Dónde corre el bejuco: 1, un manchón; 0, arena. Lo usan el suelo, para pintar la sombra de las guías, y las matas, para ponerse encima. */

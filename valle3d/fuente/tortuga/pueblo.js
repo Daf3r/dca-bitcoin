@@ -6,16 +6,16 @@ import { ALEROS, junta, PISO, PUERTAS, TECHOS, aguaViva, hojasMate, CABLE_CEIBA,
 import { brillo, halos } from './camino.js';
 import { losaDePlaza, orillaDePlaza } from './calle-del-prado.js';
 import { casaConcha, casaEntreabierta, casaRancho, casaRespaldo, casaTorre, panaderia } from './casas.js';
-import { cercaDeDuna, tortugaDeArena } from './costa.js';
+import { cercaDeDuna } from './costa.js';
 import { escuela, PISO_E } from './escuela.js';
 import { mate } from './materiales.js';
 import { MAR } from './piezas-mar.js';
-import { otraOrilla, playaDeAbajo } from './playa-abajo.js';
 import { almendro, banca, bici, concha, farol as farolDeMar, fuente, guirnalda, iglesia, libreria, maceta as macetaDeConcha, puesto, quiosco, torre } from './plaza-mar.js';
 import { BANCA, ALERO, FAROL, gancho, TRASERA } from './quiosco.js';
 import { arenaDePlaza, filo } from './suelo-arena.js';
-import { altura, costa } from './terreno.js';
+import { altura } from './terreno.js';
 import { Modelo, semilla } from './util.js';
+import { vidaDePlaya } from './vida-playa.js';
 
 export * from '../pueblo.js';
 export const maceta = (m, x, y, z, s, az) => macetaDeConcha(m, x, y, z, s, az);
@@ -86,10 +86,6 @@ export function pueblo() {
   const macetaQuiosco = TRASERA?.maceta.slice(0, 2) ?? [-41.8, 94.6];
   for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [...macetaQuiosco, 0.8]]) maceta(m, x, PISO, z, s, az);
   const suelo = plaza(m);
-  // La playa de este lado: la tortuga de arena, la cerca de duna y, para el teléfono, lo que hay más abajo.
-  m.en({ x: -33.8, y: altura(-33.8, 118.8) - 0.02, z: 118.8, ry: 0.3, s: 0.86 }, () => tortugaDeArena(m));
-  playaDeAbajo(m, altura);
-  otraOrilla(m, altura, costa);
   cercaDeDuna(m, [[1.5, 93.5], [5.6, 91.2], [9.8, 90.6], [13, 91.4]], altura);
   // De qué vértice a qué vértice va cada puerta, para pintarla del color de quien vive ahí (familia.js).
   const van = [0];
@@ -103,7 +99,7 @@ export function pueblo() {
   const campana = new T.Mesh(camp.geometria(), mate());
   campana.position.set(-51.2, PISO + 7.18, 95.22);
   campana.castShadow = true;
-  G.add(quieto, vid, verde, suelo, bomb, agua, campana, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9 + ALERO, 96.6 - FAROL, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
+  G.add(vidaDePlaya(), quieto, vid, verde, suelo, bomb, agua, campana, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9 + ALERO, 96.6 - FAROL, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
   const c = Math.cos(-0.18), s = Math.sin(-0.18), LIBRERIA = [-19.2 - 2.12 * c + 2.35 * s, PISO, 90.8 + 2.12 * s + 2.35 * c];
   Object.assign(G.userData, {
     campana, plaza: suelo, casas: { malla: quieto, puertas: viven },

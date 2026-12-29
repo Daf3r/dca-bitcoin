@@ -137,14 +137,14 @@ export function placaDeCarey(m, R = 0.5, alto = 0.16, [filo, orilla, medio, cent
 export function caparazonChico(m, R, H, C, n = 24) { m.pon(...manta(5, n, (i, j) => { const k = n / 6, p = j % k, a = ((j - p) / k + (p ? [0.13, k > 3 ? 0.5 : 0.87, 0.87][p - 1] : 0)) * (ARO / 6), t = [1, 0.95, 0.86, 0.45, 0.37, 0.001][i], b = t * 1.4, filo = i > 0 && i < 4 && !p; return [(sin(a) * R * sin(b)) / 0.985, H * cos(b) - (i ? 0 : 0.05), (cos(a) * R * 1.08 * sin(b)) / 0.985, i < 2 || filo ? C[0] : i === 2 ? C[1] : i === 3 ? C[2] : i === 4 ? C[0] : C[3]]; }, true)); }
 /**
  * La tortuguita recién nacida: la misma en todo el mundo. Mira a +z, con la cabeza en alto; mide 1 de largo y la boca queda en [0, 0.52, 0.66]. `fina: false`, la de pocos cortes, para cuando salen muchas o de lejos;
- * `aletas: false`, sin las de adelante, para moverlas aparte (aletaDeTortuguita, que nace en ±0.28, 0.14, 0.2).
+ * `aletas: false`, sin sus cuatro aletas, para moverlas aparte (aletaDeTortuguita, que nace en ±0.28, 0.14, 0.2).
  */
 const PIEL_T = '#5fae9d';
 export function tortuguita(m, { fina = true, aletas = true } = {}) {
   const k = fina ? 1 : 0.6, q = (n) => Math.round(n * k), piel = PIEL_T;
   m.en({ y: 0.16, rx: -0.2 }, () => caparazonChico(m, 0.42, 0.3, ['#f3d9a0', '#1f5a72', '#2b7f9c', '#54b3a8'], fina ? 24 : 18)); m.esfera(0.38, MAR.cal2, { y: 0.14, sy: 0.36, n: q(12) });
   m.tubo([[0, 0.2, 0.3], [0, 0.32, 0.46], [0, 0.46, 0.52]], 0.105, piel, { n: q(8), tramos: q(4), tapas: false }).esfera(0.165, piel, { y: 0.52, z: 0.55, sz: 1.12, n: q(12) }).esfera(0.1, MAR.cal2, { y: 0.47, z: 0.64, sx: 1.05, sy: 0.6, n: fina ? 9 : 8 });
-  for (const l of [-1, 1]) { m.esfera(0.042, MAR.tinta, { x: l * 0.108, y: 0.57, z: 0.655, n: q(8) }).esfera(0.014, '#ffffff', { x: l * 0.115, y: 0.585, z: 0.69, n: 5 }); if (aletas) m.en({ x: l * 0.28, y: 0.14, z: 0.2 }, () => aletaDeTortuguita(m, l, k)); m.esfera(1, piel, { x: l * 0.3, y: 0.1, z: -0.33, sx: 0.15, sy: 0.05, sz: 0.1, ry: l * -0.7, n: q(8) }); }
+  for (const l of [-1, 1]) { m.esfera(0.042, MAR.tinta, { x: l * 0.108, y: 0.57, z: 0.655, n: q(8) }).esfera(0.014, '#ffffff', { x: l * 0.115, y: 0.585, z: 0.69, n: 5 }); if (aletas) m.en({ x: l * 0.28, y: 0.14, z: 0.2 }, () => aletaDeTortuguita(m, l, k)); if (aletas) m.esfera(1, piel, { x: l * 0.3, y: 0.1, z: -0.33, sx: 0.15, sy: 0.05, sz: 0.1, ry: l * -0.7, n: q(8) }); }
 }
 export const aletaDeTortuguita = (m, l, k = 1) => m.esfera(1, PIEL_T, { x: l * 0.17, y: -0.02, sx: 0.27, sy: 0.055, sz: 0.13, ry: l * 0.55, rz: l * -0.25, n: Math.round(10 * k) });
 /** Vidrio de mar: un pedacito gastado. */

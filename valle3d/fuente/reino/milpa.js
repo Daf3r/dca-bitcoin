@@ -10,6 +10,7 @@ import { Modelo, semilla } from './util.js';
 export const SURCOS = 4, MATAS = 10;
 /** Con el muro y las gavillas, la carpa no cabe: esos días de enero el trigal ya se levantó y queda el prado. */
 export const CABE_LA_CARPA = false;
+export { apero, deOtraCosa } from '../milpa.js';
 const { PI, sin, cos, abs } = Math;
 /** De qué color va en cada etapa: la caña y la espiga, de abajo a arriba. */
 const TONO = {
