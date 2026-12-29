@@ -37,6 +37,9 @@ con once cifras. También queda a más de nueve metros de todos los vuelos de la
 cámara hasta «Tú» (681) y fuera de la ruta del globo, que antes pasaba debajo.
 
 Con el teléfono acostado baja unos metros, porque en esa esquina va el precio.
+De pie queda a la izquierda del rótulo de la cima; los teléfonos bajitos dejan
+más sitio a ese lado y ahí se corre un poco más. La proporción que cuenta es la
+de la escena (ancho entre alto sin la barra), no la de la pantalla.
 
 ## Cómo probarlo
 

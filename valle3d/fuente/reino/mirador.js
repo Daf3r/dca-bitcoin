@@ -166,8 +166,8 @@ export function mirador() {
     }
     // De pie, a la izquierda del rótulo de la cima.
     const a = paso(1.3, 0.85, aspecto);
-    const c = paso(0.465, 0.5, aspecto) * a;
-    centro.set(-13.2 - 25 * a - 4 * c, 46.55 + 4.1 * a, 58 - a);
+    const c = paso(0.52, 0.565, aspecto) * a; // los teléfonos bajitos dejan más sitio
+    centro.set(-13.2 - 25 * a - 7 * c, 46.55 + 4.1 * a, 58 - a);
     grupo.rotation.y = 0.17 - 0.6 * a;
   }
   function mueve(t, h, aspecto, reducido, cerca = true, enFamilia = false) {
