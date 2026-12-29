@@ -98,7 +98,7 @@ const BASE = {
   /** Barro cocido: moteado, con manchas de horno y de liquen. */
   barro: { lado: 1.7, color: 1.25, relieve: 0.8, haz: ({ nube, ruido, celdas, de }) => {
     const m = nube(4, 4, 4), g = ruido(70), q = nube(20, 20, 2), l = celdas(7, 7, (a, _, k) => (k[0] < 0.4 ? 1 - paso(0.1, 0.2 + k[1] * 0.22, a) : 0), 1.1);
-    return [de((i) => 0.42 + (m[i] - 0.5) * 0.9 + (g[i] - 0.5) * 0.22 + l[i] * 0.3), de((i) => m[i] * 0.45 + g[i] * 0.18 + q[i] * 0.35 + l[i] * 0.12)];
+    return [de((i) => 0.42 + (m[i] - 0.5) * 0.95 + (g[i] - 0.5) * 0.2 + l[i] * 0.2), de((i) => m[i] * 0.45 + g[i] * 0.18 + q[i] * 0.35 + l[i] * 0.12)];
   } },
   /** Ladrillo o sillar, por hiladas, con su junta hundida y las esquinas comidas. */
   ladrillo: { lado: 1.5, color: 1.1, relieve: 1.5, haz: ({ nube, ruido, de, n, az }) => {
@@ -106,35 +106,54 @@ const BASE = {
     const r = de((i, x, y) => { const v = (y * F) / n, f = floor(v), u = (x * C) / n + (f % 2) * 0.5, c = floor(u) % C, a = min(u - floor(u), 1 - (u - floor(u))) * 2.1, b = min(v - f, 1 - v + f); return paso(0.05, 0.17, min(a, b) + (g[i] - 0.5) * 0.11) * (0.55 + 0.45 * t[f * C + c]); });
     return [de((i) => (r[i] < 0.3 ? 0.62 + (m[i] - 0.5) * 0.3 : 0.1 + r[i] * 0.55 + (g[i] - 0.5) * 0.4)), de((i) => min(r[i] * 1.6, 0.8) + g[i] * 0.2)];
   } },
+  /** Tejuela: tablitas partidas a mano, en hiladas que se montan; la punta de cada una queda en sombra sobre la de abajo. */
+  tejuela: { lado: 2.4, color: 1.2, relieve: 1.6, haz: ({ nube, ruido, de, n, az }) => {
+    const F = 6, C = 9, t = Array.from({ length: F * C }, () => [az(), az(), az()]), v = ruido(90, 6), m = nube(4, 4, 3);
+    const q = de((i, x, y) => { const h = (y * F) / n, f = floor(h), u = (x * C) / n + (f % 2) * 0.5 + (v[i] - 0.5) * 0.03, c = (floor(u) + C) % C, k = t[f * C + c], d = min(u - floor(u), 1 - u + floor(u)), s = h - f - k[1] * 0.1; return paso(0.015, 0.06, d) * paso(0, 0.05, s) * (1 - 0.55 * max(0, s)); });
+    return [de((i, x, y) => { const h = (y * F) / n, f = floor(h), k = t[f * C + (floor((x * C) / n + (f % 2) * 0.5) % C)]; return 0.2 + paso(0.05, 0.4, q[i]) * (0.25 + 0.3 * k[0]) + (v[i] - 0.5) * 0.24 + (m[i] - 0.5) * 0.25; }), de((i) => q[i] * 0.75 + v[i] * 0.16)];
+  } },
   /** Metal: golpes suaves y rayitas. */
   metal: { lado: 0.9, color: 0.6, relieve: 0.7, haz: ({ nube, ruido, celdas, de }) => { const c = celdas(6, 6, (a, _, k) => (k[0] < 0.55 ? 1 - 0.8 * (1 - paso(0, 0.42, a)) * k[1] : 1), 0.4), m = nube(4, 4, 3), r = ruido(6, 90); return [de((i) => 0.5 + (m[i] - 0.5) * 0.7 + (r[i] - 0.5) * 0.3), de((i) => c[i] * 0.8 + r[i] * 0.12)]; } },
   /** Tela: la trama, un hilo por encima y otro por debajo. */
   tela: { lado: 0.5, color: 0.7, relieve: 1, haz: ({ nube, de, n }) => { const m = nube(5, 5, 3), H = 20, t = de((i, x, y) => { const u = (x * H) / n, v = (y * H) / n, s = (floor(u) + floor(v)) % 2, a = sin((u - floor(u)) * PI), b = sin((v - floor(v)) * PI); return s ? a * (0.55 + 0.45 * b) : b * (0.55 + 0.45 * a); }); return [de((i) => 0.35 + t[i] * 0.3 + (m[i] - 0.5) * 0.5), de((i) => t[i] * 0.9 + m[i] * 0.1)]; } },
   /** Hojas y copas: solo luces y sombras. */
   hoja: { lado: 1.4, color: 0.8, relieve: 0.5, haz: ({ nube, celdas, de }) => { const m = nube(5, 5, 3), c = celdas(11, 11, (a, b, k) => k[0] * 0.6 + paso(0, 0.3, b - a) * 0.4, 0.5); return [de((i) => m[i] * 0.55 + c[i] * 0.45), c]; } },
-  /** Zacate: briznas sueltas, cada una con su punta clara hacia el fondo, en matas. */
-  zacate: { lado: 3.4, color: 0.9, relieve: 1, haz: ({ nube, celdas, de }) => {
-    // Cada celda es una brizna: angosta, un poco ladeada, y se afina hacia la punta.
-    const briznas = (fx, fy) => celdas(fx, fy, (_, __, k, x, y) => { const g = (k[0] - 0.5) * 0.9, p = x + y * g * (fx / fy) * 0.8, l = 0.5 - y, w = 0.36 - l * 0.24; return max(0, 1 - (p * p) / (w * w)) * (0.35 + 0.65 * k[1]) * paso(1.15, 0.7, l) * (0.55 + 0.45 * l); }, 0.25, 0.8);
-    const a = briznas(34, 11), b = briznas(23, 8), m = nube(6, 6, 4), t = celdas(8, 8, (a, b, k) => (0.4 + 0.6 * k[0]) * paso(0, 0.5, b - a), 1.6);
-    return [de((i) => 0.4 + max(a[i] * 0.8, b[i]) * 0.42 + (m[i] - 0.5) * 0.4 + (t[i] - 0.5) * 0.3), de((i) => max(a[i] * 0.8, b[i]) * 0.5 + t[i] * 0.25 + m[i] * 0.2)];
+  /** Zacate: briznas cortas y sueltas, cada una para su lado, en matas; entre mata y mata, casi nada. */
+  zacate: { lado: 3.4, color: 0.85, relieve: 0.55, haz: ({ nube, celdas, de }) => {
+    // Cada celda es una brizna: angosta, ladeada como quiera, y se afina hacia la punta.
+    const briznas = (fx, fy) => celdas(fx, fy, (_, __, k, x, y) => { const g = (k[0] - 0.5) * 1.5, X = x * cos(g) - (y * sin(g) * fx) / fy, Y = y * cos(g) + (x * sin(g) * fy) / fx, l = 0.5 - Y, w = 0.34 - l * 0.22; return max(0, 1 - (X * X) / (w * w)) * (0.25 + 0.75 * k[1]) * paso(1.1, 0.7, l) * (0.5 + 0.5 * l); }, 0.5, 1);
+    const a = briznas(34, 19), b = briznas(25, 13), m = nube(6, 6, 4), t = celdas(8, 8, (a, b, k) => (0.4 + 0.6 * k[0]) * paso(0, 0.5, b - a), 1.6), d = nube(3, 4, 3), v = de((i) => max(a[i] * 0.8, b[i]) * (0.35 + 0.65 * paso(0.42, 0.6, d[i])));
+    return [de((i) => 0.4 + v[i] * 0.42 + (m[i] - 0.5) * 0.45 + (t[i] - 0.5) * 0.3), de((i) => v[i] * 0.5 + t[i] * 0.25 + m[i] * 0.2)];
   } },
   /** Tierra pisada: grumos y piedritas. */
   tierra: { lado: 2.3, color: 1, relieve: 1, haz: ({ nube, celdas, de }) => { const m = nube(5, 5, 5), p = celdas(19, 19, (a, _, k) => (k[0] < 0.32 ? 1 - paso(0.1 + k[1] * 0.16, 0.2 + k[1] * 0.2, a) : 0), 0.5); return [de((i) => 0.45 + (m[i] - 0.5) * 1.1 + p[i] * 0.28), de((i) => m[i] * 0.6 + p[i] * 0.4)]; } },
   /** Arena: ondas y grano. */
   arena: { lado: 2.6, color: 0.7, relieve: 0.8, haz: ({ nube, ruido, de, n }) => { const m = nube(3, 3, 3), g = ruido(120), o = de((i, x, y) => 0.5 + 0.5 * sin((y / n) * 2 * PI * 11 + (m[i] - 0.5) * 9)); return [de((i) => 0.5 + (m[i] - 0.5) * 0.5 + (g[i] - 0.5) * 0.5 + (o[i] - 0.5) * 0.12), de((i) => o[i] * 0.5 + g[i] * 0.22 + m[i] * 0.3)]; } },
-  /** Nieve: ondulada, con grano. */
-  nieve: { lado: 5, color: 0.45, relieve: 0.9, haz: ({ nube, ruido, de }) => { const m = nube(3, 5, 3), g = ruido(110), f = nube(16, 24, 2); return [de((i) => 0.5 + (m[i] - 0.5) * 0.6 + (g[i] - 0.5) * 0.3), de((i) => m[i] * 0.6 + f[i] * 0.3 + g[i] * 0.1)]; } },
-  /** Roca viva: caras de fractura, unas grietas y grano. */
-  roca: { lado: 7.5, color: 0.9, relieve: 1.5, haz: ({ nube, celdas, de }) => {
-    const cara = (fx, fy, corre) => celdas(fx, fy, (a, b, k, x, y) => 0.5 + (x * (k[0] - 0.5) + y * (k[1] - 0.5)) * 1.5 * paso(0, 0.12, b - a), corre), c = cara(5, 7, 0.5), c2 = cara(11, 14, 0.5), g = nube(24, 30, 2), r = celdas(3, 4, (a, b) => 1 - paso(0.0, 0.03, b - a), 0.7), w = nube(3, 3, 2), m = nube(4, 5, 3);
-    const q = de((i) => r[i] * paso(0.5, 0.64, w[i]));
-    return [de((i) => 0.5 + (c[i] - 0.5) * 0.5 + (c2[i] - 0.5) * 0.35 + (g[i] - 0.5) * 0.18 + (m[i] - 0.5) * 0.4 - q[i] * 0.28), de((i) => c[i] * 0.75 + c2[i] * 0.35 + g[i] * 0.1 - q[i] * 0.3)];
+  /** Nieve: las ondas que deja el viento, cortadas de un lado y tendidas del otro, y el granito que brilla. Todo muy suave. */
+  nieve: { lado: 5.5, color: 0.55, relieve: 1, haz: ({ nube, ruido, de, n }) => {
+    const m = nube(3, 4, 3), g = ruido(120), f = nube(40, 40, 2), w = nube(3, 3, 3), o = de((i, x, y) => { const q = (y / n) * 9 + (w[i] - 0.5) * 4.5, u = q - floor(q); return (u < 0.72 ? u / 0.72 : (1 - u) / 0.28) * paso(0.36, 0.62, m[i]); });
+    return [de((i) => 0.5 + (m[i] - 0.5) * 0.5 + (g[i] - 0.5) * 0.34 + (f[i] - 0.5) * 0.3 + (o[i] - 0.4) * 0.12), de((i) => m[i] * 0.5 + o[i] * 0.2 + f[i] * 0.12 + g[i] * 0.05)];
+  } },
+  /** Roca viva: planos grandes partidos, unas pocas grietas largas, otras cortas y finas en otro lado, y entre ellas, piedra limpia con su grano. */
+  roca: { lado: 11, color: 0.9, relieve: 1.5, haz: ({ nube, celdas, de }) => {
+    const plano = (fx, fy, corre) => celdas(fx, fy, (a, b, k, x, y) => k[2] * 0.55 + (x * (k[0] - 0.5) + y * (k[1] - 0.5)) * 1.3, corre), c = plano(3, 4, 0.7), c2 = plano(9, 7, 0.9), g = nube(30, 40, 3), w = nube(3, 3, 2), w2 = nube(4, 4, 2), m = nube(4, 5, 4);
+    const larga = celdas(2, 3, (a, b) => 1 - paso(0, 0.02, b - a), 0.8), corta = celdas(7, 9, (a, b) => 1 - paso(0, 0.055, b - a), 0.9), q = de((i) => max(larga[i] * paso(0.46, 0.6, w[i]), 0.6 * corta[i] * paso(0.6, 0.72, w2[i]))), k = de((i) => paso(0.5, 0.68, w2[i]));
+    return [de((i) => 0.5 + (c[i] - 0.28) * 0.5 + (c2[i] - 0.28) * 0.3 * k[i] + (g[i] - 0.5) * 0.3 + (m[i] - 0.5) * 0.5 - q[i] * 0.26), de((i) => c[i] * 0.55 + c2[i] * 0.3 * k[i] + g[i] * 0.2 + m[i] * 0.3 - q[i] * 0.26)];
   } },
   /** Agua: crestas largas que se cruzan, a lo largo de la corriente. */
   agua: { lado: 2, color: 1, relieve: 1, haz: ({ nube, ruido, celdas, de }) => { const c = celdas(7, 4, (a, b) => 1 - paso(0, 0.32, b - a), 1.1), a = nube(9, 4, 3), r = ruido(26, 9); return [de((i) => 0.4 + c[i] * 0.35 + (a[i] - 0.5) * 0.6), de((i) => c[i] * 0.45 + a[i] * 0.45 + r[i] * 0.12)]; } },
   /** Asfalto: piedrita menuda y algún parche. */
   asfalto: { lado: 1.6, color: 0.8, relieve: 0.8, haz: ({ nube, celdas, de }) => { const p = celdas(44, 44, (a, _, k) => (1 - paso(0.15, 0.5, a)) * k[0], 0, 0.8), m = nube(4, 4, 4); return [de((i) => 0.4 + p[i] * 0.4 + (m[i] - 0.5) * 0.6), de((i) => p[i] * 0.8 + m[i] * 0.2)]; } },
+  // ── Los osos (medidas del oso: mide 100 de alto) ──
+  /** Mimbre: varas que pasan por delante y por detrás de sus parales. */
+  mimbre: { lado: 13, color: 1.1, relieve: 1.5, haz: ({ nube, ruido, de, n }) => { const m = nube(5, 5, 3), C = 6, F = 8, h = de((_, x, y) => { const u = (x * C) / n, v = (y * F) / n, f = floor(v), q = v - f, o = 0.5 + 0.5 * sin((u + (f % 2) * 0.5) * 2 * PI); return sin(q * PI) ** 0.6 * (0.45 + 0.55 * o); }), r = ruido(10, 90); return [de((i) => 0.15 + h[i] * 0.62 + (m[i] - 0.5) * 0.3 + (r[i] - 0.5) * 0.16), de((i) => h[i] + r[i] * 0.06)]; } },
+  /** Corteza de pan: tostada a manchas, con sus cortes claros. */
+  corteza: { lado: 17, color: 1, relieve: 0.7, haz: ({ nube, ruido, de, n }) => { const m = nube(4, 4, 4), g = ruido(80), c = de((i, x, y) => { const v = (y * 3) / n + (x / n) * 1 + (m[i] - 0.5) * 0.12, q = v - floor(v); return paso(0.2, 0.08, abs(q - 0.5)); }); return [de((i) => 0.3 + c[i] * 0.42 + (m[i] - 0.5) * 0.7 + (g[i] - 0.5) * 0.12), de((i) => m[i] * 0.4 + g[i] * 0.05 - c[i] * 0.2)]; } },
+  mezclilla: { lado: 16, color: 1.15, relieve: 0.8, haz: ({ nube, ruido, de, n }) => { const m = nube(4, 4, 4), f = ruido(64, 6), g = ruido(8, 64); return [de((i, x, y) => { const d = ((x + y) * 22) / n, r = sin((d - floor(d)) * PI); return 0.42 + (r - 0.6) * 0.3 + (f[i] - 0.5) * 0.4 + (g[i] - 0.5) * 0.14 + (m[i] - 0.5) * 0.75; }), de((i, x, y) => { const d = ((x + y) * 22) / n; return sin((d - floor(d)) * PI) * 0.55 + f[i] * 0.2 + m[i] * 0.2; })]; } },
+  algodon: { lado: 22, color: 0.4, relieve: 0.42, haz: ({ nube, de, n }) => { const m = nube(3, 2, 3), w = nube(7, 3, 2), H = 46; const t = de((i, x, y) => { const u = (x * H) / n, v = (y * H) / n; return (floor(u) + floor(v)) % 2 ? sin((u - floor(u)) * PI) : sin((v - floor(v)) * PI); }); return [de((i) => 0.4 + t[i] * 0.14 + (m[i] - 0.5) * 0.55 + (w[i] - 0.5) * 0.35), de((i) => t[i] * 0.22 + w[i] * 0.85)]; } },
+  punto: { lado: 15, color: 0.9, relieve: 1.2, haz: ({ nube, de, n }) => { const m = nube(4, 4, 3), C = 7, F = 9, h = de((_, x, y) => { const u = (x * C) / n, a = abs((u - floor(u)) * 2 - 1), v = (y * F) / n - a * 0.75, f = v - floor(v); return paso(0, 0.28, a) * paso(1, 0.72, a) * sin(f * PI) ** 0.7; }); return [de((i) => 0.25 + h[i] * 0.5 + (m[i] - 0.5) * 0.35), h]; } },
+  paja: { lado: 18, color: 0.9, relieve: 1.1, haz: ({ nube, ruido, de, n }) => { const m = nube(5, 5, 3), a = ruido(70, 8), b = ruido(8, 70), H = 10, par = (x, y) => (floor((x * H) / n) + floor((y * H) / n)) % 2, h = de((i, x, y) => { const u = (x * H) / n, v = (y * H) / n, s = par(x, y) ? u - floor(u) : v - floor(v); return sin(s * PI) ** 0.6 * 0.8 + (par(x, y) ? a[i] : b[i]) * 0.2; }); return [de((i, x, y) => 0.2 + h[i] * 0.45 + ((par(x, y) ? a[i] : b[i]) - 0.5) * 0.35 + (m[i] - 0.5) * 0.4), h]; } },
+  cuero: { lado: 20, color: 0.8, relieve: 0.8, haz: ({ nube, celdas, de }) => { const m = nube(4, 4, 4), c = celdas(18, 18, (a, b) => paso(0, 0.3, b - a), 0.8), r = nube(3, 9, 3); return [de((i) => 0.3 + c[i] * 0.22 + (m[i] - 0.5) * 0.9 + (r[i] - 0.5) * 0.3), de((i) => c[i] * 0.4 + r[i] * 0.5)]; } },
 };
 const nuevoPar = (n) => new Float32Array(n * n);
 const MATERIALES = { ...BASE, ...DEL_MUNDO.capas }, NOMBRES = Object.keys(MATERIALES);
@@ -162,7 +181,10 @@ export function teje(n) {
 let tejida = null;
 export const uGrano = { get value() { return granos(); } };
 /** Cuánto se nota: color, relieve, suciedad al pie y canto gastado. */
-export const uTrama = { value: new T.Vector4(1, 1, 1, 1).multiplyScalar(DEL_MUNDO.fuerza ?? 1) };
+const TODA = DEL_MUNDO.fuerza ?? 1;
+export const uTrama = { value: new T.Vector4(1, 1, 1, 1).multiplyScalar(TODA) };
+/** Con la calidad baja (ajuste.js), la textura se va borrando en un segundo hasta no leerse: el paisaje queda como antes de tenerla y cuesta lo de antes. @param {number} meta de 0 a 1 @param {number} [dt] sin él, de una vez */
+export const trama = (meta, dt = 9) => { const v = uTrama.value, d = meta * TODA - v.x; if (d) v.setScalar(abs(d) < dt * TODA ? meta * TODA : v.x + Math.sign(d) * dt * TODA); };
 export function granos(n = 256) {
   if (tejida) return tejida;
   const t = new T.DataArrayTexture(teje(n), n, n, NOMBRES.length);
@@ -190,6 +212,7 @@ const vec3 MODO[${NOMBRES.length}] = vec3[${NOMBRES.length}](${NOMBRES.map((k) =
 // El dibujo de la capa en el punto p, mirado por el lado que diga la normal n. Devuelve cuánto aclara u oscurece (x), la altura (y) y, en \`g\`, hacia dónde se inclina.
 // \`veta\`: 0, la madera corre hacia arriba; 1, a lo largo de x; 2, a lo largo de z.
 vec2 granoDe(vec3 p, vec3 X, vec3 Y, vec3 n, float capa, float veta, out vec3 g){
+  g = vec3(0.); if (uTrama.x <= 0.) return vec2(0.); // apagada: ni se busca
   vec3 a = abs(n), m = MODO[int(capa)], q = p*m.x; vec2 u, dx, dy; int lado = a.y > max(a.x, a.z)*1.05 ? 1 : a.x > a.z ? 0 : 2;
   if (lado == 1) { u = q.xz; dx = X.xz; dy = Y.xz; } else if (lado == 0) { u = q.zy; dx = X.zy; dy = Y.zy; } else { u = q.xy; dx = X.xy; dy = Y.xy; }
   bool gira = veta > .5 && (lado == 0 ? veta > 1.5 : veta < 1.5);
@@ -197,20 +220,27 @@ vec2 granoDe(vec3 p, vec3 X, vec3 Y, vec3 n, float capa, float veta, out vec3 g)
   // La versión de lejos que toca, a mano: así no se marca la costura donde cambia de lado. Entre la que pide el lado más estirado y la del otro.
   float lx = dot(dx, dx), ly = dot(dy, dy), lod = .25*log2(max(lx, ly)*max(max(lx, ly)*.12, min(lx, ly))*m.x*m.x*m.x*m.x) + LADO_GRANO;
   vec4 t = textureLod(uGrano, vec3(u, capa), lod) - .5; vec2 d = gira ? t.zy : t.yz; d *= m.z;
+  // De lejos no hay con qué ver un grano: se apaga antes de volverse puntitos.
+  float lejos = 1. - .75*smoothstep(1.5, 4.5, lod); d *= lejos; t.x *= lejos;
   g = lado == 1 ? vec3(d.x, 0., d.y) : lado == 0 ? vec3(0., d.y, d.x) : vec3(d, 0.);
   return vec2(t.x*m.y, t.w);
 }
 vec2 grano(vec3 p, vec3 n, float capa, float veta, out vec3 g){ return granoDe(p, dFdx(p), dFdy(p), n, capa, veta, g); }
 // Las manchas grandes, las mismas para todo lo que está junto.
-vec2 manchas(vec3 p){ return textureLod(uGrano, vec3(vec2(p.x + p.z*.62, p.y*1.3 + p.z*.55 - p.x*.2)*${(1 / BASE.mancha.lado).toFixed(4)}, 0.), 0.).xw - .5; }
+vec2 manchas(vec3 p){ return uTrama.x <= 0. ? vec2(0.) : textureLod(uGrano, vec3(vec2(p.x + p.z*.62, p.y*1.3 + p.z*.55 - p.x*.2)*${(1 / BASE.mancha.lado).toFixed(4)}, 0.), 0.).xw - .5; }
 `;
+/** Para lo que ya se pinta solo con `mate(op, { color, normal })`: la textura de un material encima de su color. Se suma al final de cada uno. @param {string} capa @param {{ k?: number, bulto?: number, veta?: number, donde?: string }} [op] `k`, cuánto se nota; `bulto`, cuánto se levanta; `donde`, en qué parte (una cuenta de GLSL, de 0 a 1); `escala`, menos de 1 para lo muy grande. `capa` puede ser también una cuenta de GLSL. */
+export const conTrama = (capa, { k = 1, bulto = k, veta = 0, donde = '1.', escala = 1 } = {}) => ({
+  color: `vec3 gT; vec2 tT = grano(vMundo*${escala.toFixed(3)}, nm, ${CAPAS[capa] === undefined ? capa : `${CAPAS[capa]}.`}, ${veta}., gT); float dT = ${donde}; vec2 mT = manchas(vMundo); diffuseColor.rgb *= 1. + uTrama.x*dT*(tT.x*${k.toFixed(2)} + mT.x*.22 + mT.y*vec3(.08, .01, -.09));`,
+  normal: `nm = normalize(nm - gT*dT*uTrama.y*${(2.6 * bulto).toFixed(2)});`,
+});
 /** Lo que \`mate()\` le pone a toda pieza de \`Modelo\`: \`piel\` es (material, veta, canto, altura sobre su base). */
 export const PIEL_V = 'attribute vec4 piel; varying vec3 vTexto, vLugar;';
 export const PIEL_F = 'varying vec3 vTexto, vLugar; uniform mat4 modelViewMatrix;';
 export const PONE_V = 'vTexto = vec3(255.*(piel.x + piel.y*32.), piel.zw); vLugar = position;';
 export const PONE_F = /* glsl */ `
 float cualP = floor(vTexto.x + .5);
-if (cualP > .5) {
+if (cualP > .5 && uTrama.x > 0.) {
   float vetaP = floor(cualP/32.), capaP = cualP - vetaP*32.; vec3 xP = dFdx(vLugar), yP = dFdy(vLugar), gP; vec2 tP = granoDe(vLugar, xP, yP, cross(xP, yP), capaP, vetaP, gP), mP = manchas(vLugar);
   vec3 cP = diffuseColor.rgb; float kP = MODO[int(capaP)].y;
   cP *= 1. + uTrama.x*(tP.x*1.05 + mP.x*.34*kP);

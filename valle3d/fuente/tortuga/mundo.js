@@ -1,5 +1,4 @@
 // (830) La ficha de la montaña tortuga. Qué es cada cosa, en ../mundo.js.
-import * as T from 'three';
 import { BAJOS } from './bajos.js';
 import { MAREA } from './linea-de-marea.js';
 
@@ -24,8 +23,7 @@ const deLaPlaza = (as, abre = 1) => {
   return { p, o: [p[0] + 34 * Math.tan(gira * G), cabe ? 5.2 : 4.2, p[2] - 34], fov };
 };
 export const NO_TAPA = null, VISTAS = { plaza: deLaPlaza, playa: (as) => (as > 1 ? { p: [-94, 5.6, -25], o: [-42, 10.4, -62], fov: 55 } : { p: [-94, 6.6, -26], o: [-40.5, 12.2, -53.3], fov: 70 }) }, CUMULOS = [];
-/** El agua de una costa de arena: turquesa junto a la orilla también cuando cae la tarde y, de noche, un azul que deja ver lo bajito. */
-export const AIRE = { dia: { tonos: { agua: '#0fa3bf', aguaBaja: '#7fe6d2' } }, tarde: { tonos: { agua: '#3f5f9e', aguaBaja: '#7cb9bf' } }, noche: { tonos: { agua: '#123668', aguaBaja: '#2f7796' } }, lluvia: { tonos: { luz: '#f2e0d2', suelo: '#a88f84', cenit: '#cfc6de', agua: '#2f7f94', aguaBaja: '#7cbfc0', tinte: new T.Vector3(1.03, 0.93, 1.08) } } }; // la luz fría de la lluvia, sobre la arena, daba verde
+export { AIRE, CAMINO } from './aire.js';
 export { ALZA, ASIENTO, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
 /** El primer descanso adelanta la escalera: las últimas gradas van más altas que el camino, y «Tú» las sube y cruza la losa a su nivel. */
 export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
@@ -65,7 +63,7 @@ export const ALMENDRO = { en: [-8.6, 90.2], pericos: [[-8.2, 6.92, 91], [-9.6, 6
 
 /** El suelo: arena con dunas y riscos; en ella, la piel en sombra bajo el borde, la junta entre las placas y, desde los 31 metros, la roca del arrecife en franjas. */
 export const SUELO = {
-  nieve: 99, roca: '0.', senda: '', dura: '0.',
+  nieve: 99, roca: '0.', senda: '', dureza: '0.',
   cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); } float da2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }\nuniform vec3 uLuz, uLuzDe; uniform float uGala;\n',
   claro: '.7*pis',
   encima: '',

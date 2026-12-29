@@ -42,8 +42,8 @@ export const arco = (w, h) => {
 export function puerta(m, x, z, w, h, color, { enArco = false, marco = '#c99a5c', lisa = false } = {}) {
   const f = (a, b) => (enArco ? arco(a, b) : new T.Shape([[-a / 2, 0], [a / 2, 0], [a / 2, b], [-a / 2, b]].map((p) => new T.Vector2(...p))));
   m.raso = true; // (864) va contra la pared, que ya hace la sombra
-  m.placa(f(w + 0.3, h + 0.16), 0.12, marco, { x, z: z - 0.02, bisel: 0.02 });
-  m.placa(f(w, h), 0.09, color, { x, z: z + 0.09, bisel: 0.015 });
+  m.placa(f(w + 0.3, h + 0.16), 0.12, marco, { x, z: z - 0.02, bisel: 0.02, de: 'madera' });
+  m.placa(f(w, h), 0.09, color, { x, z: z + 0.09, bisel: 0.015, de: 'madera' });
   if (!lisa) for (let i = 1; i < 4; i++) m.caja(0.03, h * 0.78, 0.02, mezclaColor(color, '#1a0d08', 0.4), { x: x - w / 2 + (i * w) / 4, y: h * 0.42, z: z + 0.2 });
   m.esfera(0.055, '#ffd05e', { x: x + w * 0.32, y: h * 0.44, z: z + 0.24, n: 8 });
   m.bloque(w + 0.6, 0.12, 0.5, '#d6c6a2', { x, y: 0.05, z: z + 0.3, r: 0.04 });
@@ -101,8 +101,8 @@ function toldo(m, x, y, z, w, sal, colores) {
   const n = Math.round(w / 0.36), pw = w / n;
   for (let i = 0; i < n; i++) {
     const cx = x - w / 2 + (i + 0.5) * pw, c = tela('toldo', colores[i % 2]);
-    m.caja(pw, 0.06, sal * 1.08, c, { x: cx, y: y - sal * 0.2, z: z + sal / 2, rx: 0.4 });
-    m.cil(pw / 2, pw / 2, 0.06, c, { x: cx, y: y - sal * 0.41, z: z + sal * 0.995, rx: Math.PI / 2, n: 12 });
+    m.caja(pw, 0.06, sal * 1.08, c, { x: cx, y: y - sal * 0.2, z: z + sal / 2, rx: 0.4, de: 'tela' });
+    m.cil(pw / 2, pw / 2, 0.06, c, { x: cx, y: y - sal * 0.41, z: z + sal * 0.995, rx: Math.PI / 2, n: 12, de: 'tela' });
   }
 }
 
@@ -238,15 +238,16 @@ export function aguaViva() {
 }
 export function fuente(m, X, Z) {
   const y = PISO, P = '#efe3c8', PO = '#cbb894';
-  m.torno([[2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5]], P, { x: X, y, z: Z, n: 40 });
+  const de = 'piedra'; // (869)
+  m.torno([[2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5]], P, { x: X, y, z: Z, n: 40, de });
   // Cerrar la base y el fondo con discos evita las caras de área cero en el eje del torno.
   for (const [r, h, giro] of [[2.75, 0, 1], [2.12, 0.5, -1]]) {
     const a = giro * Math.PI / 2;
-    m.pon(new T.CircleGeometry(r, m.redondo(40), a), P, { x: X, y: y + h, z: Z, rx: a });
+    m.pon(new T.CircleGeometry(r, m.redondo(40), a), P, { x: X, y: y + h, z: Z, rx: a, de });
   }
   m.en({ x: X, y, z: Z }, cenefa);
-  m.torno([[0.5, 0.4], [0.34, 0.75], [0.24, 1.3], [0.3, 1.5], [0.7, 1.62], [1.28, 1.86], [1.36, 2.0], [1.24, 2.02], [1.1, 1.92], [0.24, 1.86]], PO, { x: X, y, z: Z, n: 28 });
-  m.torno([[0.2, 1.8], [0.15, 2.3], [0.2, 2.45], [0.5, 2.56], [0.62, 2.7], [0.56, 2.72], [0.1, 2.66]], P, { x: X, y, z: Z, n: 20 }).cil(0.1, 0.05, 0.3, '#ffce5a', { x: X, y: y + 2.85, z: Z, n: 10 });
+  m.torno([[0.5, 0.4], [0.34, 0.75], [0.24, 1.3], [0.3, 1.5], [0.7, 1.62], [1.28, 1.86], [1.36, 2.0], [1.24, 2.02], [1.1, 1.92], [0.24, 1.86]], PO, { x: X, y, z: Z, n: 28, de });
+  m.torno([[0.2, 1.8], [0.15, 2.3], [0.2, 2.45], [0.5, 2.56], [0.62, 2.7], [0.56, 2.72], [0.1, 2.66]], P, { x: X, y, z: Z, n: 20, de }).cil(0.1, 0.05, 0.3, '#ffce5a', { x: X, y: y + 2.85, z: Z, n: 10 });
   // El barquito de papel de siempre.
   m.pon(new T.ConeGeometry(0.42, 0.24, 4).rotateX(Math.PI), '#e8573c', { x: X + 1.4, y: y + 0.86, z: Z + 0.95, sx: 1.2, sz: 0.55 }).pon(prisma(0.5, 0.62, 0.03), '#fff6e2', { x: X + 1.42, y: y + 0.96, z: Z + 0.95 });
   const partes = [];
@@ -349,7 +350,16 @@ function plaza(m) {
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
   const curva = orillaDePlaza();
-  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO + SUELO_DE_PLAZA.cabeza, color: `float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;${SUELO_DE_PLAZA.color}`, brillo: SUELO_DE_PLAZA.brillo }));
+  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO + SUELO_DE_PLAZA.cabeza, color: /* glsl */ `float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;
+    ${SUELO_DE_PLAZA.antes ?? ''}
+    // (869) Cada adoquín con su grano y su lomo: la junta queda honda, con tierra y algo de musgo.
+    vec3 gL; vec2 tL = grano(vMundo, vec3(0., 1., 0.), ${SUELO_DE_PLAZA.capa ?? 'CAPA_PIEDRA'}, ${SUELO_DE_PLAZA.veta ?? '0.'}, gL), mL = manchas(vMundo); vec2 pasoL = vec2(.006, 0.);
+    float jL = dot(texture2D(map, vMapUv).rgb, vec3(.6)), hondoL = (1. - smoothstep(.62, .72, jL))*${SUELO_DE_PLAZA.adoquin ?? '1.'};
+    gL += ${SUELO_DE_PLAZA.adoquin ?? '1.'}* vec3(dot(texture2D(map, vMapUv + pasoL.xy).rgb, vec3(.6)) - jL, 0., jL - dot(texture2D(map, vMapUv + pasoL.yx).rgb, vec3(.6)))*1.3;
+    diffuseColor.rgb *= (1. + uTrama.x*(tL.x*1.1 + mL.x*.14))*(1. + uTrama.x*mL.y*vec3(.05, .01, -.06));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*mix(vec3(.80, .74, .62), vec3(.66, .78, .48), smoothstep(-.1, .3, mL.y)), uTrama.z*hondoL*.8);
+    ${SUELO_DE_PLAZA.color}`,
+    normal: 'nm = normalize(nm - gL*uTrama.y*2.2);', brillo: SUELO_DE_PLAZA.brillo }));
   malla.receiveShadow = true;
   // El bordillo, piedra a piedra.
   const b = new T.CatmullRomCurve3(curva.map((q) => q.clone())), n = Math.round(b.getLength() / 0.95), q = b.getSpacedPoints(n);
@@ -381,6 +391,7 @@ export function pueblo() {
   VIVEN = {};
   ALEROS.length = PUERTAS.length = 0; // al montar el valle otra vez en la misma página, las bombillas y las coronas salían repetidas
   const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(17), G = new T.Group();
+  m.pie = PISO; // (869)
   m.fino = true; // la plaza se mira de cerca: la escuela, la panadería y el paseo del gato
   const camp = new Modelo();
   viste('iglesia', [m, v], () => iglesia(m, v, -51.2, 95.2, camp));
@@ -495,9 +506,12 @@ function bici(m, x, z, ry) {
 }
 /** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. `seco`, de 0 a 1: cuánto se dora esta planta en la época seca (epoca.js); en negativo, cada hoja
  * según su color, para lo que va junto en una sola malla: el pasto claro se seca y los pinos no. */
-export function hojasMate({ seco = 0, ...op } = {}) {
+export function hojasMate({ seco = 0, luna = false, ...op } = {}) {
   return mate({ ...op, uniforms: { uSeco: { value: seco } } }, {
-    cabezaV: '', cabeza: `uniform float uPaseo;${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
+    // (873) De noche, un filo de luna en el borde de las copas: así no se vuelven una sola mancha.
+    ...(luna && { brillo: `if (uNoche > .01) { vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz); outgoingLight += uNieblaSol*uNoche*.42*smoothstep(.25, .95, dot(nw, uLuzDe))*pow(1. - abs(dot(nw, normalize(cameraPosition - vMundo))), 1.6); }` }),
+    liso: true,
+    cabezaV: '', cabeza: `uniform float uPaseo;${luna ? 'uniform vec3 uLuzDe;' : ''}${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
     vertice: `
       #ifdef USE_INSTANCING
       float fz = instanceMatrix[3].x*.31 + instanceMatrix[3].z*.23;

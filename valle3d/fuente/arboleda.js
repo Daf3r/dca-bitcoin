@@ -122,4 +122,4 @@ export function florido() {
   return m.geometria();
 }
 /** De qué están hechos: hojas que se mecen y que en la época seca se doran un poco. */
-export const deHojas = (seco) => hojasMate({ seco });
+export const deHojas = (seco) => hojasMate({ seco, luna: true });

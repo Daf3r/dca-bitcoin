@@ -1,5 +1,6 @@
 // Lo que lleva encima la montaña de siempre: el camino encendido hasta «Tú» (sus faroles, en faroles.js), los refugios y el observatorio. Cada mundo trae la suya
 // (mundos.mjs); las piezas comunes están en camino.js.
+import { esDe } from './texturas.js';
 import * as T from 'three';
 import { banderas, barrido, brillo, cabana, NARANJA, NEVADA, puente, repisa } from './camino.js';
 import { mate, NIEBLA, U } from './materiales.js';
@@ -29,7 +30,7 @@ export function caminoEncendido() {
   const col = new Float32Array(cama.attributes.position.count * 3), a = new T.Color('#33485b'), b = new T.Color('#5d7284'), s = cama.attributes.uv;
   for (let i = 0; i < s.count; i++) (Math.abs(s.getX(i)) > 0.72 && Math.abs(s.getX(i)) < 1.1 ? b : a).toArray(col, i * 3);
   cama.setAttribute('color', new T.BufferAttribute(col, 3));
-  const m = new T.Mesh(ensancha(cama), mate({ side: T.DoubleSide }, EN_MESA));
+  const m = new T.Mesh(esDe(ensancha(cama), 'asfalto'), mate({ side: T.DoubleSide }, EN_MESA));
   m.receiveShadow = true;
   G.add(m);
   // Lo recorrido: luz de brasa con el centro claro y un pulso que sube despacio. Lo que falta: piedra con su raya.
@@ -82,7 +83,7 @@ export function refugios() {
         m.caja(1.42, 0.09, 0.09, MAD, { z: 1.7, y: -0.05 });
       });
     }
-    m.cil(2.05, 0.18, 1.35, '#2f8a72', { y: 4.78, n: 8 }).cil(2.12, 2.05, 0.14, '#246b5a', { y: 4.1, n: 8 }).esfera(0.2, '#ffce5a', { y: 5.5, n: 10 });
+    m.cil(2.05, 0.18, 1.35, '#2f8a72', { y: 4.78, n: 8, de: 'tejuela' }).cil(2.12, 2.05, 0.14, '#246b5a', { y: 4.1, n: 8, de: 'tejuela' }).esfera(0.2, '#ffce5a', { y: 5.5, n: 10 });
   });
   b.push([t.x + 2.7, t.y, t.z - 0.9, 8.8, 1.25, NARANJA]);
   ha.push([t.x, t.y + 3.9, t.z + 1.2, 4]);

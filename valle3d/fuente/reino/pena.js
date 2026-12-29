@@ -7,10 +7,13 @@ import { BULTO, CARA_VIVA, LUNA, PENASCO } from './piel.js';
 import { cuerpo, monte, obra, PENAS, PUERTAS } from './forma.js';
 import { FLOR, FUEGOS, LAMPARAS, LIBRERIA, LIBROS, MUROS, P, REJA, ROCAS, S, TE, VENTANAS, VIDRIERA, VITRAL } from './taller.js';
 import { PARADAS, rellanos } from './terreno.js';
+import { conTrama } from './texturas.js';
 import { Modelo } from './util.js';
 /** Esculpe la roca y la obra. Tarda segundos: lo llama cuece.mjs, no la app. */
 export const esculpe = () => cuaja(conRepisa(cuerpo, { medio: 2.5, alto: 9, grueso: 1.6, quieta: [[rellanos.torre, 3.4, 9], [rellanos.cumbre, 4, 9], [rellanos.osos, 4.8, 9, false]] }), [-40, 8, -52, 88, 57, 34], 0.8);
 /** La peña esculpida y, en la misma malla, todo lo que se juntó en taller.js. */
+/** (869) El muro, labrado a cincel; la peña, roca; los techos, pizarra. */
+const LABRADA = conTrama('(vDato.x > 1. ? CAPA_PIZARRA : mur > .5 ? CAPA_PIEDRA : CAPA_ROCA)', { k: 0.85, bulto: 0.8, donde: 'vDato.x < 1. ? 1. - ni*.6 : vDato.x > 2.5 && vDato.x < 3.5 ? 1. : 0.' });
 export function pena() {
   const echa = [], deY = (_x, y) => alturasDe(y);
   MUROS.forEach((w, k) => echa.push([w.geometria(), (x, y, z) => [0, deY(x, y), y > PENAS[k].piso(x) - 6.5 ? 2.3 : monte(x, y, z), 1]]));
@@ -24,7 +27,7 @@ export function pena() {
     vertice: `vDato = dato; if (dato.x > 4.5 && dato.x < 5.5) { float a = uReloj*.0261799, c = cos(a), s = sin(a); vec2 q = transformed.xz - vec2(${LIBRERIA.map((q) => q.toFixed(2)).join(', ')}); transformed.xz = vec2(c*q.x + s*q.y, -s*q.x + c*q.y) + vec2(${LIBRERIA.map((q) => q.toFixed(2)).join(', ')}); transformed.y += .35*sin(uReloj*.5236 + dato.z*18.85) + 1.4*uGala; transformed.xz = mix(vec2(${LIBRERIA.map((q) => q.toFixed(2)).join(', ')}), transformed.xz, 1. + .28*uGala); transformed = mix(transformed, vec3(${LIBRERIA[0].toFixed(2)}, 41., ${LIBRERIA[1].toFixed(2)}), uCalla); } // (654) en la fiesta de una meta abren la ronda; el jueves y el viernes santo se guardan en su torre
     if (dato.x > 6.5 && dato.x < 7.5) { float k = smoothstep(dato.y - 8., dato.y - 1., uTu), alto = ${(PUERTAS[0][2] + 8.5).toFixed(2)}; transformed.y = alto - (alto - transformed.y)*mix(1., .07, k); } // el rastrillo
     if (dato.x > 7.5 && dato.x < 8.5) { float k = smoothstep(dato.y - 4., dato.y, uTu); transformed.y -= dato.z*(1. - k*(.86 + .16*sin(uReloj*7.33 + dato.w + dato.z*2.))); transformed.x += dato.z*.10*sin(uReloj*5.24 + dato.z*3. + dato.w); transformed.z += dato.z*.09*sin(uReloj*4.1 + dato.z*2.6 + dato.w*1.7); }`,
-    cabeza: `varying vec4 vDato; uniform float uReloj, uTu, uNevada;\n#define VX ${VIDRIERA.x.toFixed(2)}\n#define VY ${VIDRIERA.y.toFixed(2)}\n#define VZ ${VIDRIERA.z.toFixed(2)}\n${RUIDO}\n${PENASCO}\n${BULTO}`,
+    cabeza: `varying vec4 vDato; uniform vec3 uLuzDe; uniform float uReloj, uTu, uNevada;\n#define VX ${VIDRIERA.x.toFixed(2)}\n#define VY ${VIDRIERA.y.toFixed(2)}\n#define VZ ${VIDRIERA.z.toFixed(2)}\n${RUIDO}\n${PENASCO}\n${BULTO}`,
     color: `${CARA_VIVA} float ni = 0., mur = 0., de = distance(cameraPosition, P), fino = smoothstep(95., 45., de), plomo = 0., rombo = 0.; vec3 filo = vec3(0.); /* (861) fino: el labrado que solo se ve de cerca; filo, hacia dónde se inclina la piedra en su canto */
     if (vDato.x < 1.) {
       vec3 fr = nm; vec3 b = penasco(P, fr, vec3(.10,.13,.20), vec3(.26,.31,.40), vec3(.50,.56,.63)); b *= .90 + .20*max(dot(fn, normalize(vec3(.62,.35,.70))), 0.); float fm = max(fwidth(vDato.w), .01); mur = smoothstep(.5 - fm, .5 + fm, vDato.w);
@@ -50,8 +53,9 @@ export function pena() {
     } else if (vDato.x > 2.5 && vDato.x < 3.5) {
       if (vDato.w > .5) { vec2 tg = normalize(vec2(-nm.z, nm.x) + 1e-4); float yy = P.y/.42, fi = floor(yy), ut = dot(P.xz, tg)/.5, u = ut + .5*mod(fi, 2.), cv = 4.*(fract(u) - .5)*(fract(u) - .5), fy = yy - fi - .34*cv; /* (861) tejas de punta redonda: donde la de arriba no llega, asoma la de abajo */ if (fy < 0.) { fi -= 1.; u = ut + .5*mod(fi, 2.); cv = 4.*(fract(u) - .5)*(fract(u) - .5); fy += 1. - .34*(cv - 4.*(fract(u + .5) - .5)*(fract(u + .5) - .5)); } float lj = smoothstep(150., 70., de); diffuseColor.rgb *= mix(.80, 1.14, azar1(vec2(floor(u), fi)))*mix(1., mix(.60, 1.06, smoothstep(.0, .20, fy))*mix(1.05, .80, cv), lj)*(fino > 0. ? 1. - .16*fino*smoothstep(.5, .8, ruido(vec2(ut*5., yy*4.))) : 1.); filo = vec3(tg.x, 0., tg.y)*(fract(u) - .5)*1.1*lj; float q = vDato.z + (ruido(vec2(P.x*.75 + P.z*.5, P.y*.22 + P.z*.4)) - .5)*.9 + (ruido(vec2(P.x*2.3 - P.z*1.7, P.y*.8)) - .5)*.24, u0 = mix(1.3, .34, smoothstep(37., 50., P.y)), man = smoothstep(u0, u0 + .05, q)*step(.1, nm.y); /* el manto: cubre desde la cumbrera y se acaba en un borde desigual */ diffuseColor.rgb *= 1. - .35*smoothstep(u0 - .12, u0, q)*(1. - man)*step(u0, 1.2); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.74,.83,.95), vec3(.97,.985,1.), smoothstep(u0, u0 + .3, q)), man); }
       diffuseColor.rgb *= .94 + .10*hf;
-    }`,
-    normal: 'if (vDato.x < 1.) { vec3 gn = vec3(0.); if (mur < .99) gn += bulto(vMundo, nm)*(ni > .5 ? .4 : .85)*(1. - mur); if (fino*mur > 0.) gn += filo*fino*.75 + (vec3(ruido(vMundo.yz*4.7), ruido(vMundo.zx*4.7), ruido(vMundo.xy*4.7)) - .5)*.22*fino*mur; nm = normalize(nm + gn); } else if (vDato.x > 2.5 && vDato.x < 3.5) nm = normalize(nm + filo); else if (vDato.x > 4.5 && vDato.x < 5.5) nm = fn; else if (vDato.x > 6.5 && vDato.x < 7.5) nm = fn;',
+    }
+    ${LABRADA.color}`,
+    normal: `if (vDato.x < 1.) { vec3 gn = vec3(0.); if (mur < .99) gn += bulto(vMundo, nm)*(ni > .5 ? .4 : .85)*(1. - mur); if (fino*mur > 0.) gn += filo*fino*.75 + (vec3(ruido(vMundo.yz*4.7), ruido(vMundo.zx*4.7), ruido(vMundo.xy*4.7)) - .5)*.22*fino*mur; nm = normalize(nm + gn); } else if (vDato.x > 2.5 && vDato.x < 3.5) nm = normalize(nm + filo); else if (vDato.x > 4.5 && vDato.x < 5.5) nm = fn; else if (vDato.x > 6.5 && vDato.x < 7.5) nm = fn; ${LABRADA.normal}`,
     brillo: `${LUNA} { float on = smoothstep(-2., 4., uTu - vDato.y), onM = smoothstep(-30., 0., uTu - vDato.y + (ruido(vec2(P.x*.17 + P.z*.13, P.y*.15 - P.z*.09)) - .35)*26. + (hf - .5)*5.), /* en los muros la luz se va perdiendo en unos metros, a manchas: nunca en una raya */ va = .92 + .08*sin(uReloj*1.0472 + vDato.y);
       if (vDato.x > 1.5 && vDato.x < 2.5) { // Las ventanas: quien vive ahí prende al caer la noche. Arriba, más; y el vitral, lo más luminoso de la montaña.
         float vi = step(1.5, vDato.w), a = max(smoothstep(vDato.z*.5, vDato.z*.5 + .3, uNoche)*step(.10, vDato.z), vi*uNoche); vec3 lu = mix(vec3(1.,.64,.24)*1.35, vec3(1.,.80,.46)*1.6, smoothstep(33., 40., vDato.y)); lu *= (.80 + .34*rombo)*(1. - .78*plomo); if (vi > .5) lu = pow(diffuseColor.rgb, vec3(1.35))*mix(1.5, 1.7, va); outgoingLight = mix(outgoingLight*mix(1., .5, uNoche), lu, max(a, .10)); }

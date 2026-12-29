@@ -1,8 +1,33 @@
-// (790) Las cuatro sierras o bancos de nube se modelan sobre los mismos planos.
+// (790) Las cuatro sierras o bancos de nube se modelan sobre los mismos planos. (873) Las del valle tienen cuchillas propias (lomas.js), y se miran aparte.
 import assert from 'node:assert/strict';
 import { carga } from './medidas_3d.mjs';
 
-for (const mundo of ['valle', 'reino', 'remiendo']) {
+{
+  const { lomas, OJO } = await carga('valle', "export { lomas } from './lomas.js'; export { OJO } from './encuadre.js';");
+  const [tierra, ...bosque] = lomas(),
+    p = tierra.geometry.attributes.position,
+    dato = tierra.geometry.attributes.loma,
+    ix = tierra.geometry.index;
+  for (const v of [p, dato, ...bosque.flatMap((b) => [b.instanceMatrix, b.instanceColor])]) assert.ok(v.array.every(Number.isFinite), 'valle · un número que no es');
+  // Cada hilera queda detrás de la que tiene delante, y ninguna cara le da la espalda a quien mira.
+  let dobla = 0,
+    espalda = 0;
+  for (let k = 0; k < ix.count; k += 3) {
+    const [a, b, c] = [0, 1, 2].map((i) => ix.getX(k + i)),
+      e = [p.getX(b) - p.getX(a), p.getY(b) - p.getY(a), p.getZ(b) - p.getZ(a)],
+      f = [p.getX(c) - p.getX(a), p.getY(c) - p.getY(a), p.getZ(c) - p.getZ(a)],
+      n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+    if (n[1] <= 0) dobla++;
+    if (n[0] * (OJO.x - p.getX(a)) + n[1] * (OJO.y - p.getY(a)) + n[2] * (OJO.z - p.getZ(a)) <= 0) espalda++;
+  }
+  const caras = ix.count / 3,
+    arboles = bosque.reduce((s, b) => s + b.count, 0),
+    total = caras + bosque.reduce((s, b) => s + (b.count * b.geometry.attributes.position.count) / 3, 0);
+  console.log(`valle: ${caras} caras de tierra (${dobla} dobladas, ${espalda} de espaldas), ${arboles} árboles, ${total} caras en todo`);
+  assert.ok(dobla < caras * 0.01 && espalda < caras * 0.2, 'valle · las sierras se doblan');
+  assert.ok(total < 90000, 'valle · el fondo pesa de más');
+}
+for (const mundo of ['reino', 'remiendo']) {
   const { lejania, OJO } = await carga(
     mundo,
     `

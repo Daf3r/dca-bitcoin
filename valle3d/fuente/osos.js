@@ -18,6 +18,7 @@ import { deCamino, encimaTu, vistenTu } from './tu-mapa.js';
 import { vistenVecinos } from './ropa-vecinos.js';
 import { tela as deAqui, tintura, traduce } from './tinta.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
+import { CAPAS } from './texturas.js';
 
 const PELO = '#fffaf2', HOCICO = '#fff1e3', NARIZ = '#2a1512', RUBOR = '#f7a68e', OREJA = '#ee9f88', CEJA = '#b98a66', ALMOHADA = '#f0a58c', BLANCO = '#ffffff';
 const NAVY = '#1c4d70', NARANJA = '#ff8f2e', ROJO = '#d8432f', ORO = '#ffce5a', CUERO = '#7a4526';
@@ -95,7 +96,7 @@ function cabeza(m, o) {
     m.hueso = l < 0 ? OREJA_I : OREJA_D;
     m.en({ x: ox * l, y: oy, z: oz, rz: -giro * l, ry: 0.12 * l }, () => {
       m.esfera(or, o.capucha ?? PELO, { sz: o.capucha ? 0.74 : 0.62, s: o.capucha ? 1.1 : 1, n: 18 });
-      if (!o.capucha) m.sin(() => m.esfera(or * 0.66, OREJA, { z: or * 0.4, y: -0.6, sz: 0.42, n: 14 }));
+      if (!o.capucha) m.sin(() => ovalo(m, 0, -0.6, or * 0.64, or * 0.64, (x, y) => 0.62 * Math.sqrt(Math.max(0, or * or - x * x - y * y)), 0.55, OREJA)); // pegado a la oreja: metido en ella, su orilla salía en picos
     });
     m.hueso = CABEZA;
     (m.orejas ??= [])[l < 0 ? 0 : 1] = [ox * 0.82 * l, oy - 5, oz];
@@ -421,7 +422,9 @@ function rayada(m, [a, b], ancho) {
   for (let y = 26; y < 49; y += ancho * 2) m.torno([[anchoTorso(y) + 1.6, y], [anchoTorso(y + ancho / 2) + 2.2, y + ancho / 2], [anchoTorso(y + ancho) + 1.6, y + ancho]], b, { sz: FONDO + 0.02, n: 34 });
 }
 function bufanda(m, color = ROJO) {
+  m.de = 'punto';
   m.torno([[13, 45.5], [18, 47], [18.6, 49], [16, 51.4], [12, 52.5]], color, { sz: 0.95, n: 26 });
+  m.de = null;
 }
 /** Un ala de sombrero cuya caída cambia con el ángulo. `a` = 0 mira al frente. */
 function ala(m, color, { r0, r1, alza = () => 0, grueso = 1.5, sz = 0.95, y = 0, n = 44 }) {
@@ -575,8 +578,8 @@ const VESTIR = {
       m.esfera(2.3, '#d9c9ab', { y: 29.4, z: -24.8, sz: 0.8, n: 12 });
       PIEZAS.panadera.cuello?.(m);
       m.hueso = SUELTO; // la canasta se mueve con las dos manos
-      m.torno([[12, 23], [18, 24], [21, 33], [21.8, 34], [20, 34.4], [0, 32]], (x, y, z) => ((Math.floor(Math.atan2(z, x) * 5) + Math.floor(y / 3.2)) % 2 ? '#c98a45' : '#a86a2f'), { y: -8, z: 23, sz: 0.62, n: 40 });
-      for (const [x, a] of [[-10, 0.3], [-3, 0.08], [4, -0.1], [11, -0.32]]) m.esfera(1, ['#c97b35', '#f0b566'], { x, y: 31, z: 22, sx: 3.9, sy: 12.5, sz: 3.9, rz: a, n: 14 });
+      m.torno([[12, 23], [18, 24], [21, 33], [21.8, 34], [20, 34.4], [0, 32]], (x, y, z) => ((Math.floor(Math.atan2(z, x) * 5) + Math.floor(y / 3.2)) % 2 ? '#c98a45' : '#b87a3a'), { y: -8, z: 23, sz: 0.62, n: 40, de: 'mimbre' });
+      for (const [x, a] of [[-10, 0.3], [-3, 0.08], [4, -0.1], [11, -0.32]]) m.esfera(1, ['#c97b35', '#f0b566'], { x, y: 31, z: 22, sx: 3.9, sy: 12.5, sz: 3.9, rz: a, n: 14, de: 'corteza' });
       m.hueso = CUERPO;
     });
     m.hueso = CABEZA;
@@ -623,7 +626,7 @@ const VESTIR = {
     // La barba, en mechones, y el bigote encima.
     for (const [x, y, z, a, b, c] of [[0, 45, 18, 14, 13, 9], [-13, 51, 15, 11, 12, 9], [13, 51, 15, 11, 12, 9], [-21, 58, 9, 8, 12, 9], [21, 58, 9, 8, 12, 9]]) m.esfera(1, '#c9c2d0', { x, y, z, sx: a, sy: b, sz: c, n: 16 });
     bigote(m, '#e2dce6', 0.9);
-    sombrero(m, { ala: '#e3b355', copa: '#edc56e', cinta: '#3f8a63', r1: 43, alto: 19, alza: (a, v) => -v * v * 2.2 + Math.sin(a * 3) * 0.8 * v });
+    sombrero(m, { ala: '#e3b355', copa: '#edc56e', cinta: '#3f8a63', de: 'paja', r1: 43, alto: 19, alza: (a, v) => -v * v * 2.2 + Math.sin(a * 3) * 0.8 * v });
   },
   globero(m) {
     base(m, { orejas: 'ala', bigote: true, pantalon: '#1c7280', bota: '#7a3b26', brazos: [{ manga: '#fff6e6', puno: ROJO }, { manga: '#fff6e6', puno: ROJO, codo: [28, 38, 5], agarra: { p: [33, 52, 14], eje: [0.15, 1, 0.05] }, dedos: [0.2, 0.5, 1] }] }, () => {
@@ -882,13 +885,15 @@ function bigote(m, color, k) {
   for (const l of [-1, 1]) m.tubo([[0.6 * l, 62.2, 33.4], [6 * k * l, 60.4, 32.6], [12 * k * l, 58.6, 28.6], [17.4 * k * l, 60.6, 24], [19.6 * k * l, 65, 22.4]], (t) => 0.7 + 3.3 * k * Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.86)) ** 0.8, color, { n: 10, tramos: 18 });
 }
 /** Sombrero de ala ancha: la copa abraza la cabeza y las orejas asoman por el ala, a los lados. */
-function sombrero(m, { ala: a, copa, cinta, r1, alto, alza, punta = 0.8 }) {
+function sombrero(m, { ala: a, copa, cinta, r1, alto, alza, punta = 0.8, de = null }) {
   m.hueso = CABEZA;
+  m.de = de;
   m.en({ y: 85.8, z: -1, rx: -0.07 }, () => {
     ala(m, a, { r0: 13, r1, alza, sz: 0.94, grueso: 2.2 });
     m.torno([[24.4, -0.4], [24.8, 1], [mezcla(23.4, 22 * punta, 0.35), alto * 0.5], [22 * punta, alto * 0.86], [22 * punta - 3.5, alto], [5, alto * 0.965], [0, alto * 0.95]], copa, { sz: 0.94, n: 32 });
-    m.torno([[24.6, 0.4], [25.7, 1.2], [mezcla(23.9, 22 * punta, 0.22) + 1, 7], [mezcla(23.9, 22 * punta, 0.24), 7.6]], cinta, { sz: 0.94, n: 32 });
+    m.torno([[24.6, 0.4], [25.7, 1.2], [mezcla(23.9, 22 * punta, 0.22) + 1, 7], [mezcla(23.9, 22 * punta, 0.24), 7.6]], cinta, { sz: 0.94, n: 32, de: 'algodon' });
   });
+  m.de = null;
 }
 function base(m, o, ropa) {
   m.sentado = Boolean(o.sentado);
@@ -912,20 +917,84 @@ function base(m, o, ropa) {
 const OJO_Z = 20;
 // Un trozo «sin contorno»: ojos, bocas y bordados, que ya son línea.
 Modelo.prototype.sin = function (f) {
-  const h = this.hueso, n = this.partes.length;
+  const h = this.hueso, n = this.partes.length, a = this.bordado;
+  this.bordado = true;
   f(this);
+  this.bordado = a;
   for (const p of this.partes.slice(n)) p.attributes.hueso.array.fill(100 + (p.attributes.hueso.array[0] % 100));
   this.hueso = h;
   return this;
 };
 
+
+const PIEL_OSO = new Set(['#4a9dc8', '#fffaf2', '#fff1e3', '#f7a68e', '#ee9f88', '#f0a58c', '#fff0e2', '#b98a66', '#9bd0ea', '#b0dbf0', '#fbdccb', '#d2ab8c', '#e9bfa6']), LISO = new Set(['#2a1512', '#ffffff', '#120f12']);
+const PALMA = new Set(['#efc968', '#f3d57f', '#e8c67c']); // los sombreros de palma que no lo dicen con `de`
+const HS = { h: 0, s: 0, l: 0 }, CC = new T.Color();
+/** De qué es cada pieza de un oso: [material, cuánto se le nota]. 255 es la piel: lisa, solo luz. */
+export const deQueEs = (c, de, enCara, hueso) => {
+  if (de) return [CAPAS[de], { mimbre: 235, corteza: 200, paja: 190 }[de] ?? 130];
+  if (!c) return enCara ? [0, 0] : [255, 0]; // de varios colores: solo la luz
+  if (hueso === 2 && PALMA.has(c)) return [CAPAS.paja, 190];
+  if (LISO.has(c) || (enCara && !PIEL_OSO.has(c))) return [0, 0];
+  if (PIEL_OSO.has(c)) return [255, 0];
+  const { h, s, l } = CC.set(c).getHSL(HS, T.SRGBColorSpace), g = h * 360;
+  if (l < 0.13) return [0, 0];
+  if (hueso === 2 && ((s < 0.3 && l > 0.5 && l < 0.86) || (g > 8 && g < 38 && l < 0.42))) return [255, 0]; // la barba, el moño y el bigote
+  if (c === '#9ed0e2' || c === '#62b4dc') return [CAPAS.algodon, 55]; // el camisón, casi liso
+  if (g > 34 && g < 56 && s > 0.6 && l < 0.72) return [255, 0]; // hebillas, botones y lo dorado
+  return c === '#2b3a72' ? [CAPAS.mezclilla, 150] : g > 10 && g < 38 && l < 0.42 ? [CAPAS.cuero, 130] : [CAPAS.algodon, 120];
+};
+/** Un animal: todo piel, menos los ojos y lo negro. */
+export const pelaje = (c) => [c && LISO.has(c) ? 0 : 255, 0];
+const sua = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** La sombra de los pliegues, fija en la malla: bajo la barbilla, en la axila, entre las piernas y donde nace cada oreja. */
+function pliegues(g, sentado) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, H = g.attributes.hueso.array, Q = g.attributes.piel.array, dy = sentado ? -9 : 0;
+  for (let i = 0; i < H.length; i++) {
+    const h = Math.floor(H[i] % 100), x = P[i * 3], y = P[i * 3 + 1] - dy, z = P[i * 3 + 2], nx = N[i * 3] * Math.sign(x), ny = N[i * 3 + 1], ax = Math.abs(x); let o = 1;
+    if (h === 1 || h === 17) { o *= 1 - 0.62 * sua(35, 50, y) * sua(-4, 8, z + 8); o *= 1 - 0.55 * sua(13, 22, ax) * sua(16, 30, y) * sua(51, 42, y); o *= 1 - 0.4 * Math.max(0, -ny); }
+    else if (h === 2) o *= 1 - 0.5 * Math.max(0, -ny) ** 0.8 * sua(66, 47, y);
+    else if (h === 15 || h === 16) o *= 1 - 0.35 * sua(0.2, -0.8, ny);
+    else if (h === 3 || h === 4 || (h > 8 && h < 13)) o *= 1 - 0.6 * Math.max(0, -nx) * sua(12, 28, y);
+    else if (h === 5 || h === 6 || h === 13 || h === 14) { o *= 1 - 0.4 * sua(5, 15, y); o *= 1 - 0.4 * Math.max(0, -nx); o *= 1 - 0.55 * sua(5, -0.5, y); }
+    Q[i * 4 + 3] = 255 * o;
+  }
+}
+/** (870) La piel de los osos es lisa y su ropa, de tela. Ningún color sale quemado ni con brillo de barniz: la luz se reparte por la forma. */
 const materialOso = (op = {}, cabeza = '', brillo = '') => mate(op, {
-  liso: true, // (869)
-  // Una luz de borde los separa del fondo y el blanco no se apaga nunca del todo.
-  brillo: `float borde = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6);
-    outgoingLight = max(outgoingLight, diffuseColor.rgb*mix(vec3(.50,.47,.46), vec3(.30,.34,.50), uNoche));
-    outgoingLight += diffuseColor.rgb*mix(vec3(.34,.27,.2), vec3(.34,.44,.7), uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));
-    if (vColor.r < -20.) outgoingLight = vec3(vColor.r + 30., vColor.gb); else if (vColor.r < -5.) outgoingLight = mix(vec3(vColor.r + 10., vColor.gb)*.07, vec3(vColor.r + 10., vColor.gb)*1.25, uNoche);${brillo}`, ...(cabeza && { cabeza }),
+  liso: true, // (869) el grano del paisaje no les toca: la tela de la ropa va aquí, pegada al oso aunque se doble
+  cabezaV: 'attribute vec4 piel; varying vec4 vOso; varying vec3 vBind;', vertice: 'vOso = vec4(piel.x*255., piel.yzw); vBind = position;',
+  color: `
+  float hondo = vOso.w; int capaO = int(vOso.x + .5);
+  if (capaO > 0 && capaO < 200) {
+    vec3 m = MODO[capaO]; vec3 dx = dFdx(vBind), dy = dFdy(vBind), nb = abs(normalize(cross(dx, dy))), Px = dFdx(vViewPosition), Py = dFdy(vViewPosition);
+    float R2 = max(dot(vBind.xz, vBind.xz), 30.), vueltas = max(1., floor(170.*m.x + .5))/6.28318, arriba = smoothstep(.62, .9, nb.y);
+    float lod = .5*log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-9)*m.x*m.x) + LADO_GRANO - .2, fuerza = vOso.y*(1. - .8*smoothstep(1.5, 4., lod));
+    vec2 u = vec2(atan(vBind.x, vBind.z)*vueltas, vBind.y*m.x), ux = vec2((vBind.z*dx.x - vBind.x*dx.z)/R2*vueltas, dx.y*m.x), uy = vec2((vBind.z*dy.x - vBind.x*dy.z)/R2*vueltas, dy.y*m.x);
+    vec4 a = textureLod(uGrano, vec3(u, float(capaO)), lod) - .5; vec2 hs = vec2(dot(a.yz, ux), dot(a.yz, uy));
+    if (arriba > .01) { vec4 b = textureLod(uGrano, vec3(vBind.xz*m.x, float(capaO)), lod) - .5; a = mix(a, b, arriba); hs = mix(hs, vec2(dot(b.yz, dx.xz*m.x), dot(b.yz, dy.xz*m.x)), arriba); }
+    diffuseColor.rgb *= 1. + a.x*m.y*fuerza*1.15;
+    // El relieve, con el oso doblado como esté: la pendiente se pasa a la pantalla y de ahí a la normal.
+    float esc = sqrt(dot(Px, Px)/max(dot(dx, dx), 1e-9)); vec3 r1 = cross(Py, normal), r2 = cross(normal, Px); float det = dot(Px, r1);
+    normal = normalize(abs(det)*normal + sign(det)*(hs.x*r1 + hs.y*r2)*esc*m.z*fuerza*150.*(gl_FrontFacing ? 1. : -1.));
+  }`,
+  brillo: `float mira = max(dot(normal, normalize(vViewPosition)), 0.);
+    if (capaO == 0) {
+      float borde = pow(1. - mira, 2.6);
+      outgoingLight = max(outgoingLight, diffuseColor.rgb*mix(vec3(.50,.47,.46), vec3(.30,.34,.50), uNoche));
+      outgoingLight += diffuseColor.rgb*mix(vec3(.34,.27,.2), vec3(.34,.44,.7), uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));
+    } else {
+      // Clara arriba y del lado del sol, tibia hacia abajo de día y azulada de noche, y más honda donde una parte toca a otra (hondo). Lo que el sol o un farol dan de verdad se suma
+      // encima y se acerca al blanco sin llegar a quemarse.
+      vec3 nW = normalize((vec4(normal, 0.)*viewMatrix).xyz), luzO = outgoingLight/max(diffuseColor.rgb, vec3(.03)), tono = uLuz/max(dot(uLuz, vec3(.2126, .7152, .0722)), .05); float dia = 1. - uNoche;
+      float forma = smoothstep(-.66, .92, dot(nW, normalize(uLuzDe*.62 + vec3(0., .36, .2)))), sol = smoothstep(.30, .98, dot(nW, uLuzDe))*dia;
+      vec3 cae = mix(mix(vec3(.55,.42,.355), vec3(.965,.945,.92), forma), mix(vec3(.12,.15,.31), vec3(.52,.59,.84), forma), uNoche);
+      cae *= mix(mix(vec3(.46,.315,.255), vec3(.30,.36,.60), uNoche), vec3(1.), hondo)*mix(vec3(1.), tono, .9*uNoche*dia*(.4 + .6*forma)); // al amanecer y al atardecer, del color de la luz
+      float da = 1. - exp(-max(dot(luzO, vec3(.33)) - .62, 0.)*1.6);
+      cae += (tono - .52)*.19*sol*da*hondo; // el sol, tibio, solo donde de verdad le da
+      outgoingLight = diffuseColor.rgb*(cae + max(1.03 - cae, 0.)*(1. - exp(-max(luzO - mix(.70, .30, uNoche), 0.)*.9))*mix(.6, 1., hondo)*mix(mix(.52, 1., uNoche), 1., forma));
+    }
+    if (vColor.r < -20.) outgoingLight = vec3(vColor.r + 30., vColor.gb); else if (vColor.r < -5.) outgoingLight = mix(vec3(vColor.r + 10., vColor.gb)*.07, vec3(vColor.r + 10., vColor.gb)*1.25, uNoche);${brillo}`, cabeza: `varying vec4 vOso; varying vec3 vBind; uniform vec3 uLuzDe, uLuz;\n${cabeza}`,
 });
 /**
  * (670) La piel de quien lleva a otro en hombros: donde se tocan queda un poco de sombra, clara y sin borde: más oscura parecía un hueco en la nuca. Los dos son blancos y la cabeza de uno tapa el contorno del otro: sin esto parecían un solo muñeco.
@@ -1039,7 +1108,7 @@ function molde(quien, prenda, ...tonos) {
   const con = Array.isArray(prenda) ? prenda : null, clave = [quien, con ? `+${con.join('+')}` : prenda, ...tonos].join();
   if (moldes.has(clave)) return moldes.get(clave);
   const m = new Modelo();
-  m.liso = true;
+  m.deOso = deQueEs;
   m.detalle = calidad.detalle;
   const baja = SENTADOS.has(quien.split('~')[0]) ? -9 : 0;
   if (prenda && !con) PRENDAS[prenda](m, baja, tonos.length ? tonos : undefined);
@@ -1052,6 +1121,7 @@ function molde(quien, prenda, ...tonos) {
   }
   for (const k of con ?? []) PRENDAS[k](m, baja);
   const g = m.geometria(17), h = g.attributes.hueso, n = h.count, alto = g.attributes.position;
+  pliegues(g, m.sentado);
   g.userData.detalle = m.detalle;
   // (641) De la cintura para abajo, la tela y lo que lleva encima (un delantal, el manto) obedecen cada vez más a la falda. Un abrigo corto (el del
   // faro, el del teleférico) no: es tieso y de él cuelgan la mochila y lo demás; con él solo se acorta el paso (peso.js).

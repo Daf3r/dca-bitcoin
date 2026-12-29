@@ -30,12 +30,18 @@ export const VISTAS = {};
 /** (866) Desde dónde se mira sentado en la cumbre (otra-orilla.js: `asiento`): el sitio, en metros desde los tres (`x` de pie, `x` acostado, `y`, `z`);
  * hacia dónde (de pie, acostado, y lo que gira en una pantalla muy ancha), cuánto se inclina y qué tan abierto (de pie y acostado). */
 export const ASIENTO = [13.9, 13.9, 11.9, -6, 1, 0.63, -0.23, 0.18, 0.305, 70, 60];
-/** (661) Los colores del cielo y el sitio del sol y de la luna que cambian, por hora: `{ dia: { cielo, astro: [x, y] } }` (horas.js). @type {Record<string, { cielo?: string[], astro?: number[] }>} */
-export const AIRE = {};
+/** (661) Los colores del cielo y el sitio del sol y de la luna que cambian, por hora: `{ dia: { cielo, astro: [x, y] } }` (horas.js). @type {Record<string, any>} */
+export const AIRE = {}; // (873) y, por hora, los colores propios de cada mapa (horas.js y luz-del-dia.js)
+/** (873) Por dónde van el sol y la luna: [hora, x, y] en puntos del lienzo de la portada. La luna, de las 19:03 a las 4:42 (28.7). */
+export const CAMINO = {
+  sol: [[4.7, 700, 440], [5.4, 731, 346], [6, 754, 312], [7, 808, 259], [8, 871, 199], [9, 942, 135], [10, 1011, 76], [11, 1080, 20], [12.2, 1168, -16], [13.4, 1282, -5], [14.4, 1396, 38], [15.4, 1496, 109], [16.4, 1587, 211], [17, 1626, 272], [17.8, 1642, 326], [18.35, 1648, 390], [19.05, 1650, 460]],
+  luna: [[19.05, 700, 450], [19.6, 742, 334], [20.1, 776, 290], [21, 850, 219], [22.4, 968, 112], [24, 1150, -8], [25.6, 1340, 14], [27, 1500, 112], [28, 1600, 224], [28.45, 1640, 350], [28.7, 1650, 440]],
+};
 /** (661) Nubes de más, encima del horizonte (cielo.js: `B`). @type {number[][]} */
 export const CUMULOS = [];
 /** (661) Lo que se le suma al sombreador del agua (agua.js): lo que va antes de `main`, dónde se acaba, lo que tiñe el fondo y su espuma. Y lo que cambia en el color del suelo (suelo.js: `PIEL`). Aquí, el rincón de la laguna (860). */
-export { MAR_VIVO as MAR, SUELO_VIVO as SUELO } from './laguna-viva.js';
+export { MAR_LAGO as MAR } from './lago-vivo.js';
+export { SUELO_LADERA as SUELO } from './ladera-viva.js';
 /** (489) Dónde se busca sitio a un letrero: `entre`, metros de camino de uno a otro; `cerca`, hasta cuántos metros más arriba; `lejos`, los que puede bajar; `lados`, a cuánto del camino, y `junto`, con «Tú» parado ahí;
  * `aire`, lo menos que deja al camino, y `cae`, lo que cuesta cada metro de desnivel. `sobre`: donde el camino va sobre un muro,
  * los sitios que sí tienen piso, [metros, a qué lado y a cuánto, cuánto más alto que el camino]. */

@@ -54,7 +54,7 @@ export function estacion(m, v, suelo, piedra) {
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
     // Cinco hiladas que se montan, como las tejas de la torre.
     const q = (i + 0.5) / 5;
-    m.bloque(falda / 5 + 0.14, 0.15, tl + 0.5, i % 2 ? '#1a7274' : '#23908f', { x: s * (3.75 - 3.7 * q), y: H + 0.02 + 2.05 * q, z: tz - 0.08, rz: -s * incl, r: 0.04 });
+    m.bloque(falda / 5 + 0.14, 0.15, tl + 0.5, i % 2 ? '#1a7274' : '#23908f', { x: s * (3.75 - 3.7 * q), y: H + 0.02 + 2.05 * q, z: tz - 0.08, rz: -s * incl, r: 0.04, de: 'tejuela' });
   }
   m.bloque(0.42, 0.24, tl + 0.7, '#125a5e', { y: H + 2.12, z: tz - 0.08, r: 0.08 });
   // La polea, con sus rayos, y el eje que baja del techo.

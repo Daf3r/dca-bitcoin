@@ -33,12 +33,6 @@ const AGUA = -0.14, POZA = [4.05, 8.9, 3.15, 3.7];
 let angosta = 1, ANDA = RUTA, NACEN = ANCHO;
 const ANCHA = (z) => max(2.35, ANCHURA(z) * angosta);
 
-/** Lo que se pasa por delante del agua: la cámara mira solo cascada. */
-export function frente(as) {
-  const b = rellanos.poza, d = 7;
-  return { p: new T.Vector3(b.x + 0.25, b.y + 1.05, b.z - 1.5 + d), o: new T.Vector3(b.x + 0.12, b.y + 1.1, b.z - 1.5), fov: (Math.atan(min(0.82 / as, 0.9) / d) * 360) / PI, aire: 0 };
-}
-
 /** A qué distancia está el camino. */
 const alCamino = (x, z) => {
   let d = 1e9;

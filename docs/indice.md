@@ -7,6 +7,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 **Por tema (léelos antes de tocar esa parte)**
 - [docs/ESTADO.md](ESTADO.md): **por aquí se empieza**: qué quedó listo, qué se decidió, qué falta y qué sigue, en una página.
 - [docs/todo-en-3d.md](todo-en-3d.md): la lista de todo lo que pasó del dibujo SVG al 3D, y lo que se queda en SVG con su motivo.
+- [docs/mapas.md](mapas.md): **lo que lleva cada mapa**, los de hoy y los que vengan: las reglas del dueño para todos, la lista para darlo por terminado, cómo se hace uno nuevo, los topes, cómo se revisa y en qué va cada uno. **Se pone al día en el mismo cambio que toque un mapa. «D»**
 - [docs/escena.md](escena.md): **antes de tocar la escena** (montaña, cielo, valle, pueblo, capas, celebración, la tele): por dónde leer y las reglas de arte, con enlaces.
 - [docs/proxima-version.md](proxima-version.md): **lo siguiente**, en el orden que eligió el dueño el 23 dic 2026: que los ositos caminen de una escena a otra, un solo estilo en Gráficos, sonido por escena, la tele y el uso real.
 - [docs/valle-3d-guiones.md](valle-3d-guiones.md): **los guiones del valle en 3D**, momento por momento: cuándo sale, quién está, qué hace, su luz, en qué archivo se cambia y qué se le puede mejorar. **Antes de tocar o añadir una escena en 3D**; cada momento nuevo lleva ahí su ficha.
@@ -372,5 +373,10 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [866 · La vista desde la cumbre, en el mundo remendado](campamentos/866-la-cumbre-sin-capucha.md): por qué salía tapada, el asiento de cada mapa, por qué lado entra el vuelo y cómo se prueba.
 - [867 · El recorrido, como alguien de la familia](campamentos/867-el-recorrido-de-la-familia.md): lo que más se nota al usar la app en los tres mapas; lo del paisaje, con su turno, y cuatro propuestas de interfaz sin programar.
 - [868 · Los árboles, y uno grande para la plaza de cada mapa](campamentos/868-los-arboles.md): ramas y hojas en vez de conos y bolas; la ceiba, el roble y el árbol de cojines; dónde se posan los pericos.
+- [869 · Nada liso](campamentos/869-nada-liso.md): la textura de cada material, hecha por código, en los tres mapas y con lo propio de cada uno; lo que cuesta en la PC y en el iPhone.
+- [870 · Los osos, sin plástico](campamentos/870-los-osos-sin-plastico.md): por qué lo parecían, por qué no llevan pelo y cómo van ahora en los tres mapas: piel lisa, luz por la forma y cada prenda con su tela.
+- [871 · Lo que se baja después de abrir](campamentos/871-lo-que-se-baja-despues.md): las tomas del vuelo de la compra y la cueva, cada una en su archivo; cuándo se piden y qué pasa si fallan.
+- [872 · La luz sigue la hora](campamentos/872-la-luz-sigue-la-hora.md): el sol y la luna cruzan el cielo con el reloj, siete momentos nuevos entre los cuatro de siempre, los colores de cada mapa y qué tiene que dar un mapa nuevo.
+- [873 · El paisaje, con más mano](campamentos/873-el-paisaje-del-valle.md): lomas, arroyo, lago, nubes y cumbre del valle; el canal de piedra del reino y el río de hilo del remendado.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

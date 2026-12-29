@@ -15,7 +15,7 @@ export const vistenCuento = ({ base, prenda, sombrero, panuelo, enTorso, FONDO, 
       m.sin(() => { m.esfera(1.5, '#e3b7a0', { y: 26, z: 25.4, sz: 0.5, n: 10 }).bloque(6.4, 6, 0.7, '#ffc53a', { x: 9, y: 13.4, z: enTorso()(9, 14) - 0.6, r: 0.5 }); for (const y of [35.5]) m.esfera(1.2, '#a8733f', { y, z: enTorso(0.8)(0, y), sz: 0.6, n: 10 }); });
     });
     const alza = (a, v) => v * v * (2.6 * sin(a * 2 + 0.6) - 4.5 + 3 * max(0, cos(a))) + mezcla(0, 1, v) * sin(a * 5) * 0.6;
-    sombrero(m, { ala: '#f2d894', copa: '#fbe6ab', cinta: '#c9432f', r1: 64, alto: 36, punta: 0.52, alza });
+    sombrero(m, { ala: '#f2d894', copa: '#fbe6ab', cinta: '#c9432f', de: 'paja', r1: 64, alto: 36, punta: 0.52, alza });
     // La orilla, ribeteada de rojo: de noche y de lejos es lo que se le ve.
     m.en({ y: 85.8, z: -1, rx: -0.07 }, () => m.tubo(Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * 2 * PI; return [sin(a) * 63.4, alza(a, 1) + 0.4, cos(a) * 63.4 * 0.94]; }), 1.9, '#d9402f', { n: 7, tramos: 96 }));
   },

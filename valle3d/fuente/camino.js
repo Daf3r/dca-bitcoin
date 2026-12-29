@@ -92,8 +92,8 @@ const AGUAS = {
       c += uBrillo*smoothstep(.80, .92, ruido(vec2(vS.x*2.2 + uTiempo*.3, vS.y*2.6 - uTiempo*1.6)))*.30*(1. - vT);
       c = mix(c, uEspuma, smoothstep(.80, 1., s + (ruido(vec2(vS.y*1.6, uTiempo*.6 + vS.x*9.)) - .5)*.25)*.55);`,
 };
-/** El río entero. `agua`, lo suyo (AGUAS); `cae`, cuánto se pone blanca en cada punto de una cinta (0, si nada), `hueco`, lo oscuro de la cueva (boca-cueva.js), `ancho`, el de cada tramo donde empieza y donde acaba; `penas`, las piedras de más, en la misma malla, y `piel`, su grano (860). (830) `tonos` y `piedra`, las del borde de la poza; `techo`, las de la boca de la cueva, y `mas`, lo que un mapa le pone al arroyo. */
-export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1, b0, b1] = [0.42, 0.8, 0.8, 0.95], penas = (_m) => {}, piel, piedras: tonos = ['#8197a6', '#6b8294'], piedra = roca, techo, mas } = {}) {
+/** El río entero. `agua`, lo suyo (AGUAS); `cae`, cuánto se pone blanca en cada punto de una cinta (0, si nada), `hueco`, lo oscuro de la cueva (boca-cueva.js), `ancho`, el de cada tramo donde empieza y donde acaba; `penas`, las piedras de más, en la misma malla, y `piel`, su grano (860); `gradas`, quien arma el tramo de abajo a su manera (reino/canal.js). (830) `tonos` y `piedra`, las del borde de la poza; `techo`, las de la boca de la cueva, y `mas`, lo que un mapa le pone al arroyo. */
+export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1, b0, b1] = [0.42, 0.8, 0.8, 0.95], penas = (_m) => {}, piel, gradas, piedras: tonos = ['#8197a6', '#6b8294'], piedra = roca, techo, mas } = {}) {
   const G = new T.Group();
   const m = new T.ShaderMaterial({
     uniforms: { ...U, ...UA }, side: T.DoubleSide,
@@ -133,7 +133,7 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1
     const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.66, p0.p.y + 0.16, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
     sale.push({ p, t: d, w: new T.Vector3(-d.z, 0, d.x), k: p0.k * t * t });
   }
-  G.add(cinta(rioAlto, a0, a1, -0.3, 'inicio', 0.42), cinta([...sale, ...bajo.slice(2)], b0, b1, -0.34, false));
+  G.add(cinta(rioAlto, a0, a1, -0.3, 'inicio', 0.42), gradas ? new T.Mesh(gradas([...sale, ...bajo.slice(2)]), m) : cinta([...sale, ...bajo.slice(2)], b0, b1, -0.34, false));
   // El salto: una cortina que cae del final del tramo alto a la poza.
   const a = rioAlto.at(-1).p.clone(), b = rellanos.poza.clone(), n = 10, pos = [], uv = [], ix = [], tipo = [];
   a.y += 0.14;
@@ -205,8 +205,8 @@ export function cabana(m, v) {
   m.caja(3.9, 2.1, 2.6, MADO, { y: 1.05 });
   for (const s of [-1, 1]) m.pon(prisma(3.3, 1.5, 0.3), '#b87643', { x: 1.85 * s, y: 2.2, ry: Math.PI / 2 });
   for (const s of [-1, 1]) {
-    m.bloque(5.1, 0.2, 2.5, '#d9583a', { y: 2.98, z: 0.93 * s, rx: 0.72 * s, r: 0.05 });
-    for (let k = 0; k < 4; k++) m.bloque(5.16, 0.1, 0.62, k % 2 ? '#e8714a' : '#cf4f34', { y: 2.98 - (k - 1.5) * 0.4 + 0.12, z: (0.93 + (k - 1.5) * 0.46 + 0.06) * s, rx: 0.79 * s, r: 0.04 });
+    m.bloque(5.1, 0.2, 2.5, '#d9583a', { y: 2.98, z: 0.93 * s, rx: 0.72 * s, r: 0.05, de: 'tejuela' });
+    for (let k = 0; k < 4; k++) m.bloque(5.16, 0.1, 0.62, k % 2 ? '#e8714a' : '#cf4f34', { y: 2.98 - (k - 1.5) * 0.4 + 0.12, z: (0.93 + (k - 1.5) * 0.46 + 0.06) * s, rx: 0.79 * s, r: 0.04, de: 'tejuela' });
   }
   m.cil(0.16, 0.16, 5.2, '#b8432c', { y: 3.86, rz: Math.PI / 2, n: 8 });
   m.bloque(0.7, 1.7, 0.7, '#8e9aa0', { x: -1.2, y: 3.9, z: -0.7, r: 0.08 }).bloque(0.9, 0.2, 0.9, '#6d7b84', { x: -1.2, y: 4.8, z: -0.7, r: 0.05 });
@@ -280,9 +280,9 @@ export function banderas(b, { luz = false, hasta = [22, 42], baja = 3.9, giroTor
   for (const [x, y, z, alto, s, color] of b) {
     m.cil(0.09, 0.07, alto, '#8a5a34', { x, y: y + alto / 2, z, n: 8 }).esfera(0.17, '#ffce5a', { x, y: y + alto + 0.08, z, n: 10 });
     p.en({ x: x + 0.05, y: y + alto - 1.05 * s, z, s }, () => {
-      p.pon(tela, color);
+      p.pon(tela, color, { de: 'tela' });
       const tono = color === NARANJA ? '#fff3dc' : '#6e3410';
-      p.pon(pico(0.03), tono).pon(pico(-0.03), tono);
+      p.pon(pico(0.03), tono, { de: 'tela' }).pon(pico(-0.03), tono, { de: 'tela' });
     });
   }
   const palo = new T.Mesh(m.geometria(), mate()), g = p.geometria();

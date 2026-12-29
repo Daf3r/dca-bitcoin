@@ -10,7 +10,7 @@ import { mezcla, paso, ruido, tope } from './util.js';
 const PISOS = [[-57, 101], [-48.5, 99.5], [-46, 109], [-38.6, 103.4], [-31, 98.6], [-30.4, 107.4], [-22.4, 101.6]];
 export const SUELO_DE_PLAZA = {
   cabeza: `${HILADO}
-const vec2 PZ[7] = vec2[7](${PISOS.map((q) => `vec2(${q.map((n) => n.toFixed(1)).join(', ')})`).join(', ')}); float pzL = 0., pzN = 0., pzE = 0.; vec3 pzB = vec3(0.);
+const vec2 PZ[7] = vec2[7](${PISOS.map((q) => `vec2(${q.map((n) => n.toFixed(1)).join(', ')})`).join(', ')}); float pzL = 0., pzN = 0., pzE = 0.; int pzT = 0; vec3 pzB = vec3(0.);
 // La pieza en la que cae \`q\`, de medida \`t\`: a cuánto está de su orilla y un número al azar, siempre el mismo.
 vec2 pieza(vec2 q, vec2 t, float traba){ q /= t; q.x += traba*mod(floor(q.y), 2.)*.5; vec2 f = (.5 - abs(fract(q) - .5))*t; return vec2(min(f.x, f.y), azar1(floor(q))); }
 // Lo mismo, con piedras sin labrar.
@@ -18,7 +18,7 @@ vec2 piedra(vec2 q){ vec2 k = floor(q), f = fract(q); float a = 9., b = 9., n = 
 // La huella de una pata, que avanza hacia +y: a cuánto está de su orilla (menos de cero, adentro). La palma y cuatro dedos.
 float pata(vec2 p){ p.x = abs(p.x); return min(length((p + vec2(0., .14))*vec2(1., 1.22)) - .31, min(length(p - vec2(.36, .16)) - .11, length(p - vec2(.135, .36)) - .12)); }
 /** Quien cruzó de \`a\` a \`b\`: un pie de cada lado. */
-float pasos(vec2 w, vec2 a, vec2 b){ vec2 u = b - a; float l = length(u); u /= l; w -= a; float s = dot(w, u), i = floor(s/.98), q = dot(w, vec2(-u.y, u.x)) + .42*sin(s*.42); return s < 0. || s > l ? 9. : pata(vec2(q - (mod(i, 2.) - .5)*.62, s - (i + .5)*.98)/.66); }
+float pasos(vec2 w, vec2 a, vec2 b){ vec2 u = b - a; float l = length(u); u /= l; w -= a; float s = dot(w, u), i = floor(s/.98), q = dot(w, vec2(-u.y, u.x)) + .42*sin(s*.42); return i < 0. || (i + 1.)*.98 > l ? 9. : pata(vec2(q - (mod(i, 2.) - .5)*.62, s - (i + .5)*.98)/.66); }
 // La nieve: blanca, con lomas suaves que se notan por su sombra, las huellas de quien pasó y el filo gordo contra la costura. \`d\`: a cuánto está la costura; \`e\`, lo que brilla.
 vec3 nieve(vec2 w, float d, float px, out float e){
   float lo = (ruido(w*.62 + 3.) - ruido(w*.62 + vec2(2.80, 2.76)))*2.4 + (ruido(w*2.1) - ruido(w*2.1 + vec2(-.3, -.3)))*.35; vec3 c = mix(vec3(.80,.89,.98), vec3(.99,.995,1.), clamp(.86 + lo, 0., 1.));
@@ -30,6 +30,7 @@ vec3 retazos(vec3 P){
   vec2 q = P.xz + (vec2(ruido(P.xz*.22), ruido(P.xz*.22 + 7.)) - .5)*2.6, w = P.xz; float a = 1e9, b = 1e9, px = max((fwidth(P.x) + fwidth(P.z))*.6, .004); int ia = 0, ib = 0;
   for (int i = 0; i < 7; i++) { float d = dot(q - PZ[i], q - PZ[i]); if (d < a) { b = a; ib = ia; a = d; ia = i; } else if (d < b) { b = d; ib = i; } }
   vec2 n = PZ[ia] - PZ[ib]; float l = length(n); n /= l; float d = dot(q - .5*(PZ[ia] + PZ[ib]), n), s = dot(q, vec2(-n.y, n.x)), g = ruido(w*2.3)*.5 + ruido(w*.6)*.5; vec3 c;
+  pzT = ia;
   #define JUNTA(e, an) smoothstep((an) - px, (an) + px, e)
   if (ia == 0) { vec2 e = pieza(w, vec2(1.5, .86), 1.); c = mix(vec3(.30,.32,.38), mix(vec3(.50,.53,.62), vec3(.72,.74,.80), e.y)*(.88 + .22*g), JUNTA(e.x, .035)); }
   else if (ia == 1) { vec2 r = vec2(w.x + w.y, w.y - w.x)*.7071, e = pieza(r, vec2(.92), 0.); c = mix(vec3(.93,.76,.55), mix(vec3(.72,.30,.15), vec3(.90,.46,.24), e.y)*(.86 + .24*g), JUNTA(e.x, .045)); }
@@ -42,7 +43,9 @@ vec3 retazos(vec3 P){
   float hi = smoothstep(.115, .05, d), pu = smoothstep(.09, .05, abs(fract(s/.95) - .5)*.95)*smoothstep(.52, .46, d); pzL = max(hi, pu); pzB *= 1. - pzL; pzN *= 1. - pzL; pzE *= pzN; c *= 1. - .35*smoothstep(.8, .1, d)*(1. - pzN);
   return mix(c, hilado(mix(vec3(.66,1.,.78), vec3(.30,1.,.60), uNoche), s*.12, 0.), pzL*.9);
 }`,
-  color: 'diffuseColor.rgb = retazos(vMundo)*(.94 + .10*mp);',
+  // (869) Cada retazo con lo suyo: sin el lomo de los adoquines, que aquí no están.
+  antes: 'diffuseColor.rgb = retazos(vMundo)*(.94 + .10*mp);', adoquin: '0.', veta: '1.',
+  capa: '(pzL > .5 ? CAPA_TELA : pzT == 3 ? CAPA_MADERA : pzT == 4 ? CAPA_ROCA : pzT == 5 ? CAPA_NIEVE : pzT == 1 ? CAPA_BARRO : CAPA_PIEDRA)', color: '',
   brillo: 'outgoingLight += hilado(vec3(.30,1.,.60), (vMundo.x + vMundo.z)*.12, 0.)*pzL*(.10 + .75*uNoche) + pzB*(.10 + .55*uNoche) + pzN*diffuseColor.rgb*mix(vec3(.07,.09,.13), vec3(.17,.20,.13), uNoche) + pzE*mix(vec3(.55), vec3(.42,.52,.62), uNoche);',
 };
 /** La nieve que se amontonó en el bordillo: le da su grueso al retazo. Empieza en x = -30: más allá se paran el gallo, el garrobo y los zanates, y les taparía las patas. */

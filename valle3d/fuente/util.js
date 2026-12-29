@@ -145,6 +145,7 @@ export class Modelo {
   }
   /** (506) Escribe la pieza ya en su sitio, de una pasada: antes se copiaba la forma dos veces por pieza, y son miles al abrir. */
   pon(geo, color, donde = {}) {
+    this.tonoDe = Array.isArray(color) ? color[0] : typeof color === 'string' ? color : null;
     if (this.tinte) color = this.tinte(color);
     const { position: { array: P }, normal } = geo.attributes, N = normal.array, n = P.length / 3, c = new Float32Array(n * 3), p = new Float32Array(n * 3), l = new Float32Array(n * 3);
     if (color instanceof Float32Array) c.set(color);
@@ -185,6 +186,7 @@ export class Modelo {
   }
   /** (869) De qué es la pieza (`de`; si no se dice, por su color), hacia dónde le corre la veta, sus cantos y a qué altura queda sobre `pie`. */
   piel({ attributes: { position: { array: P }, canto } }, { elements: e }, p, c, de) {
+    if (this.deOso) { const s = new Uint8Array((P.length / 3) * 4), k = this.deOso(this.tonoDe, de ?? this.de, this.hueso === 7 || (this.bordado && this.hueso === 2), this.hueso); for (let i = 0; i < s.length; i += 4) { s[i] = k[0]; s[i + 1] = k[1]; s[i + 3] = 255; } return s; }
     const s = new Uint8Array((P.length / 3) * 4), casa = this.pie !== null;
     let k = de ? CAPAS[de] : capaDe(C.setRGB(c[0], c[1], c[2]).getHex()), veta = 0;
     if (k === CAPAS.madera || (casa && !de && k === CAPAS.pintura)) {
