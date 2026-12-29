@@ -23,6 +23,7 @@ Lote 31, tercera entrega. Lo que hace la cámara de la tele en este mapa, qué s
 | La fogata de la playa de atrás | Se apaga | Sigue |
 | Los diez | Con lo suyo para el agua | A lo suyo, alrededor de las velas |
 | La montaña | Del caparazón caen chorritos | Más estrellas |
+| Los hermanos, en la cumbre | Se abre una concha detrás y les hace techo; el paraguas grande de los otros mapas aquí no sale | Igual |
 | La arena | Un poco más oscura; sigue siendo arena | Igual |
 
 ## Lo que se miró en movimiento
@@ -32,6 +33,13 @@ Todo en tira de cuadros, además de medirlo. Las tiras, en `docs/pulido-visual/m
 - **La golfina**, que sube, da la vuelta y regresa al mar.
 - **Los correlimos**: corren hacia el agua cuando se va y huyen cuando vuelve. Nunca los alcanza ni se cruzan.
 - **El recuerdo, el coco y las luces de la semana**, filmados en la app.
+
+## Lo último que se corrigió mirando las fotos
+- **La arena de la orilla al atardecer** salía del color del ladrillo. Ahora usa la misma cuenta que el suelo del pueblo: el sol la dora y la sombra tira a morado.
+- **Las pozas de noche** brillaban como de día. Se oscurecen con el cielo y conservan la línea de espuma.
+- **La concha de la lluvia** tenía las ondas quebradas y la atravesaba el paraguas. Ahora es de una sola pieza (`tres-cosas.js` quita el paraguas).
+- **La nieve de diciembre** blanqueaba las repisas y el coral. En el mar no nieva: el muñeco de arriba es de arena desde el 835.
+- **El farol de los nidos** era un vidrio de un solo rojo. Lleva su llama adentro.
 
 ## El tren
 Hoy es el del valle: la misma locomotora y los mismos vagones, por una vía propia sobre pilotes que pasa entre el pueblo y el mar (`via-suya.js`, `malecon.js`).
@@ -49,3 +57,26 @@ Cuando la luz siga al reloj (872), el mar es lo que más cambia. Lo que se va a 
 | Mediodía | `#0a93bd` | `#6cebd8` | La más transparente: se ve el fondo |
 | Tarde dorada | `#2497b0` | `#9adfc6` | Turquesa que empieza a dorarse |
 | Hora azul | `#2f4a8c` | `#5f86ae` | Añil, con la franja encendida del cielo |
+
+## Contra la guía de los mapas
+Renglón por renglón con `docs/mapas.md`. La entrega 4 es la de las fiestas, los animales, los sonidos y encenderla.
+
+| Parte | Está | Falta |
+|---|---|---|
+| La montaña, los campamentos y la cumbre | Sí [830]: se abren al llegar «Tú» y las cinco caras se ven con lluvia | Nada |
+| Las paradas | Sí [834]: seis y dos hitos | Las fotos de cada una (entrega 4) |
+| «Tú» | Sí: traje de buceo | Nada |
+| El pueblo y la gente | Sí [830, 831]: diez vecinos con dos gestos y su día | Más ratos de noche, después de las siete (entrega 4) |
+| Los hermanos y Puppy | Sí [832, 833]: la hamaca y el surf son solo de aquí, y Puppy cocina en la playa | Nada |
+| El agua | Sí: mar con olas, laguna, pozas y chorro | Nada |
+| Lo que crece y los animales | Palmas, mangles, delfines, golfina, correlimos, cangrejos | Que el invierno se note más en las dunas, y los animales comunes que aún no son de playa (entrega 4) |
+| El tren | El del valle, por su propia vía | El tren de la marea, cuando esté lo común |
+| El teleférico y el faro | Sí: caparazón por techo y faro en su islote | Nada |
+| Lo que queda lejos | Sí: la montaña que ya se subió y la tortuga que sigue | Nada |
+| La cueva, la playa y la otra orilla | Sí [834] | Nada |
+| Las fiestas | Se ven las del valle: el árbol, las luces y el nacimiento | Las suyas, por los diez (entrega 4) |
+| El tiempo | Lluvia, apagón y las dos estaciones, mirados. Tormenta, luna llena y eclipse son los comunes | Mirarlos en una tira (entrega 4) |
+| La luz | Día, tarde, noche, amanecer y lluvia | Las diez del día: la tabla de arriba, cuando se mezcle el 872 |
+| El modo TV | Encuadre, letrero, paseos y «Un rato con…» | El recuerdo y «Cuesta abajo», hechos: entran con el lote 29 |
+| El Modo ambiental | Las vistas de siempre | Las suyas y los sonidos (entrega 4) |
+| La interfaz | Su nombre y su letrero | Sus fotos, la de Apariencia y la fija (entrega 4) |
