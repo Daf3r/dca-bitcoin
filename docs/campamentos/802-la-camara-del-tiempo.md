@@ -13,6 +13,7 @@ Cada diez minutos la tele tapaba el valle con un cuadro. Con el 3D ya no: el val
 **Lo que se corrigió de los bocetos:** la voz es la del libro, el camino encendido se ve entero, al mago se le ven los pies y «Tú» no se encoge.
 
 **Lo que cuida:**
+- **A nadie lo corta el borde.** Quién anda por ahí depende de la hora: con la nube cerrada se mira quién hay, y si alguien queda a medias la toma se abre un poco (`recuerdo-ruta.js: sinCortar`).
 - **Una compra gana siempre.** En cualquier segundo la nube cierra, vuelve hoy y sale el vuelo de la compra ([681](681-el-vuelo-de-la-compra.md)) en menos de dos segundos.
 - **Al salir de la tele, al abrir las visitas o si se apaga la pantalla**, se vuelve a hoy sin dejar nada.
 - **Un turno empezado no se alcanza**: si pasaron más de nueve segundos, se espera al siguiente.

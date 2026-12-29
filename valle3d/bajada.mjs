@@ -22,6 +22,8 @@ const LADOS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -
 const tapa = (o, p, r, alto) => { w.subVectors(p, o).setY(0).normalize(); let n = 0, k = 0; for (const x of [-1, 0, 1]) for (const y of [0.25, 0.6, 1]) { if (!mundo.libre(o, q.set(p.x - w.z * x * r, p.y + y * alto, p.z + w.x * x * r))) k++; n++; } return k / n; };
 /** Y sus pies, donde se queda: un farol o un poste delante de ellos afea el final aunque tape poco. Los rayos van juntos: un farol es delgado. */
 const pies = (o, p) => { w.subVectors(p, o).setY(0).normalize(); let k = 0, n = 0; for (let x = -1.8; x < 1.9; x += 0.18) for (const y of [0.45, 1.1]) { n++; if (!mundo.libre(o, q.set(p.x - w.z * x - w.x * 0.9, p.y + y, p.z + w.x * x - w.z * 0.9))) k++; } return k / n; };
+/** ¿Cabe sentado ahí? Lo que haya dentro de su huella, un farol o un mojón, se le metería en los pies. */
+const huella = (p) => { let k = 0; for (let i = 0; i < 40; i++) for (const y of [0.4, 0.75]) { const g = (i / 20) * M.PI; if (!mundo.libre(w.set(p.x, p.y + y, p.z), q.set(p.x + M.sin(g) * 1.9, p.y + y, p.z + M.cos(g) * 1.9))) k++; } return k / 80; };
 const GIROS = [0, 0.18, -0.18, 0.36, -0.36, 0.54, -0.54, 0.74, -0.74, 0.96, -0.96], una = (t, abajo) => {
   const fin = t > BAJADA.llega, p = enLargo(porDonde(t, abajo)).p, k = M.min(1, (t - BAJADA.sale) / (BAJADA.llega - BAJADA.sale)), l = [], quiere = fin ? (t > 30 ? 13.5 : 17) : 42 - 14 * k;
   for (const giro of GIROS) for (const lejos of fin ? [13, 15, 17, 20] : [24, 28, 33, 38, 45]) for (const alto of fin ? [3, 4.4, 6] : [5, 8, 11, 14, 18, 23]) {
@@ -40,7 +42,7 @@ const GIROS = [0, 0.18, -0.18, 0.36, -0.36, 0.54, -0.54, 0.74, -0.74, 0.96, -0.9
 window.suelo = () => { const l = []; for (let s = 3; s < L - 3; s += 2) for (const w of [0]) { const p = enLargo(s).p, d = mundo.choca(q.copy(p).setY(p.y + 2.2), new T.Vector3(0, -1, 0), 6); l.push(+(2.2 - d).toFixed(2)); } l.sort((a, b) => a - b); return [0, 0.05, 0.25, 0.5, 0.75, 0.95, 1].map((k) => l[M.round(k * (l.length - 1))]); };
 window.busca = () => {
   // Primero, dónde pararse: tres sitios del pie, separados.
-  const sitios = []; for (let s = 6; s < 60; s += 1) { const l = una(34.6, s), cuesta = M.abs(enLargo(s + 2.5).p.y - enLargo(s - 2.5).p.y); if (l.length) sitios.push({ s, nota: l[0].nota + cuesta * 2.2 + s * 0.045 }); }
+  const sitios = []; for (let s = 6; s < 60; s += 1) { const l = una(34.6, s), cuesta = M.abs(enLargo(s + 2.5).p.y - enLargo(s - 2.5).p.y); if (l.length) sitios.push({ s, nota: l[0].nota + cuesta * 2.2 + s * 0.045 + huella(enLargo(s).p) * 30 }); }
   sitios.sort((a, b) => a.nota - b.nota); const van = []; for (const x of sitios) if (van.length < 7 && van.every((y) => M.abs(x.s - y.s) > 5)) van.push(x);
   return van.map(({ s: abajo, nota }) => {
     const T0 = []; for (let t = BAJADA.sale - 0.2; t < BAJADA.llega - 0.4; t += 0.65) T0.push(t); T0.push(BAJADA.llega + 1.4, BAJADA.mira);

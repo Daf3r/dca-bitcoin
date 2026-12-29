@@ -103,6 +103,8 @@ try {
   for (let i = 0; i <= total; i++) {
     await p.evaluate(async ([n, ms]) => {
       // Las sombras y el agua se rehacen cada dos o tres cuadros: se pintan los últimos.
+      // Las sombras de lo quieto se guardan (sombras.js); hechas a ciegas quedarían vacías, así que se rehacen aquí.
+      window.valle?.ahorra(true);
       for (let j = 0; j < n; j++) { window.__aciegas = j < n - 3; await window.__pasa(ms); }
       window.__aciegas = true;
     }, [i ? cada : 3, PASO]);

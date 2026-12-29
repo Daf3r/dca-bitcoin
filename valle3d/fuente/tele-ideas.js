@@ -34,11 +34,12 @@ export function rutaDeLaBajada(as, casa, { abajo, tomas }, tuS = -99) {
   puntos.push([P.fin - 1, ...l], [P.fin, ...l]);
   return ruta(puntos, P.fin, 0.7);
 }
-/** Dónde se para, de los sitios medidos: donde nadie esté en medio ni debajo. La gente va y viene, así que se mira en ese momento. */
-export function sinNadieEnMedio(e, as, casa, tuS) {
+/** Dónde se para, de los sitios medidos: donde nadie esté en medio ni debajo. La gente va y viene, así que se mira en ese momento. `marcas`: los metros donde hay una señal de piedra de una etapa, que cambian con el libro; si una le queda a los pies, se corre lo justo. */
+export function sinNadieEnMedio(e, as, casa, tuS, marcas = []) {
   const gente = quienHay(e), p = new T.Vector3(), a = new T.Vector3(), cam = new T.PerspectiveCamera(32, as, 0.5, 900);
   let mejor = null;
-  for (const [i, plan] of BAJADAS.entries()) {
+  for (const [i, medido] of BAJADAS.entries()) {
+    const corre = [0, 1, -1, 2, -2, 3, -3, 4, -4].find((d) => marcas.every((s) => abs(s - medido.abajo - d) > 3.3)) ?? 0, plan = { ...medido, abajo: max(3, medido.abajo + corre) };
     const via = rutaDeLaBajada(as, casa, plan, tuS);
     let nota = i * 0.4;
     for (let t = BAJADA.sale + 9; t < BAJADA.mira; t += 0.7) {
@@ -90,7 +91,7 @@ function polvo(altoPunto, color) {
 
 /** @param {any} v @param {{ alFin?: () => void }} op */
 export function cuestaAbajo(v, { alFin }) {
-  const P = BAJADA, elegido = sinNadieEnMedio(v.e, v.as, v.casa(), v.hoy), ABAJO = elegido.abajo, via = rutaDeLaBajada(v.as, v.casa(), elegido, v.hoy), q = rueda(), nube = polvo(v.altoPunto, q.polvo), p = new T.Vector3(), tuS = v.hoy, faroles = v.faroles.todos();
+  const P = BAJADA, elegido = sinNadieEnMedio(v.e, v.as, v.casa(), v.hoy, v.marcas), ABAJO = elegido.abajo, via = rutaDeLaBajada(v.as, v.casa(), elegido, v.hoy), q = rueda(), nube = polvo(v.altoPunto, q.polvo), p = new T.Vector3(), tuS = v.hoy, faroles = v.faroles.todos();
   // El trazo de arriba abajo, cada metro: por ahí se tiende el hilo.
   const cosas = q.alista?.(Array.from({ length: floor(ARRIBA - ABAJO) }, (_, i) => enLargo(ARRIBA - i).p)) ?? [];
   q.grupo.traverse((o) => { o.layers.set(1); });
