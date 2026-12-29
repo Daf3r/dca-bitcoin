@@ -9,6 +9,7 @@ import { altura } from './terreno.js';
 import { aRatos, sondea } from './tapado.js';
 import { GUION } from './tomas-guion.js';
 import { compone, rueda } from './tomas.js';
+import { ventanasVivas } from './ventanas-vivas.js';
 import { RATOS as RATO } from './tres-lugares.js';
 import { mezcla, tope } from './util.js';
 
@@ -129,6 +130,8 @@ export function actos(v) {
     }
   }
   const globo = () => v.globo?.position ?? null;
+  /** Lo que se ve detrás de las ventanas, cuando una toma lo pide. @type {ReturnType<typeof ventanasVivas> | null} */
+  let vidrios = null;
   /** Quién es de quién. */
   const clases = () => { const c = new Map(), l = []; for (const f of FUENTES.values()) { const r = f(v); if (!r) continue; for (const s of r.son ?? []) c.set(s, r.de); l.push(...(r.actos ?? [])); } return { c, l }; };
 
@@ -336,7 +339,7 @@ export function actos(v) {
     async toma(cual) {
       if (!tapa.lista(v.momento)) return null;
       mira();
-      const { c } = clases(), g = GUION[cual]?.({ gente, hermanos: new Set(gente.filter((q) => c.get(q.s) === 'hermanos').map((q) => q.s)), v, tapa });
+      const { c } = clases(), g = GUION[cual]?.({ gente, hermanos: new Set(gente.filter((q) => c.get(q.s) === 'hermanos').map((q) => q.s)), v, tapa, vidrios: (vidrios ??= ventanasVivas(v)), manos: (q) => () => MANOS.map((i) => new T.Vector3().setFromMatrixPosition(q.s.huesos[i].matrixWorld)).reduce((a, b) => a.add(b)).multiplyScalar(0.5) });
       if (!g) return null;
       const via = await aRatos(compone(v, { tapa, nota, camara, deFaroles, pasan: gente.filter((q) => (visto.get(q.s)?.huella ?? []).length > 2 && q.anda > 0.25).flatMap((q) => visto.get(q.s).huella.filter((/** @type {any} */ _, /** @type {number} */ i) => i % 3 === 0).map((/** @type {T.Vector3} */ p) => ({ ...q, x: p.x, y: p.y, z: p.z }))) }, g.pasos), () => !v.apagado);
       probados = [[cual, via?.mal ?? Infinity]];
@@ -381,7 +384,7 @@ export function actos(v) {
       return { p: pp, o: oo, fov, aire: 0.22 };
     },
     /** Para las pruebas. */
-    get gente() { mira(); return gente; }, get probados() { return probados; }, viaja: (/** @type {any} */ q) => viaja(q.s), encuadra(/** @type {any[]} */ g) { const va = busca(g); let q; do q = va.next(); while (!q.done); return q.value; }, grupos: () => { mira(); return grupos(clases().c); }, tapa,
+    get gente() { mira(); return gente; }, get buscando() { return buscando; }, get probados() { return probados; }, viaja: (/** @type {any} */ q) => viaja(q.s), encuadra(/** @type {any[]} */ g) { const va = busca(g); let q; do q = va.next(); while (!q.done); return q.value; }, grupos: () => { mira(); return grupos(clases().c); }, tapa,
   };
 }
 const centro = (/** @type {any[]} */ g, /** @type {'x' | 'z'} */ k) => g.reduce((s, q) => s + q[k], 0) / g.length, idDe = (/** @type {any[]} */ g) => `con:${g.map((h) => h.quien).sort().join('+')}`;

@@ -265,6 +265,11 @@ export function vida() {
           h.baja = (h.baja ?? 0) * (1 - k) + (v > 0.75 && v < 2.15 ? 1.15 * Math.sin((Math.PI * (v - 0.75)) / 0.7) ** 2 : 0) * k;
         }
         s.toca = Boolean(h.toca);
+        // (813) Quien oye la canción, mientras la tele la enseña: se mece con ella. Entra y sale despacio.
+        if (s.oye) {
+          const k = s.oye.k = tope(s.oye.k + tope((t < s.oye.hasta && !(h.anda > 0.1) && !h.duerme ? 1 : 0) - s.oye.k, -0.02, 0.02));
+          if (k) { h.mece = (h.mece ?? 0) + 1.5 * k * Math.sin(t * 2.6 + i); h.ladea = (h.ladea ?? 0) + 0.1 * k * Math.sin(t * 2.6 + i - 0.5); } else if (t > s.oye.hasta) s.oye = null;
+        }
         s.saluda = h.saluda ?? 0;
         s.anima(t, { ...h, mira });
         const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);

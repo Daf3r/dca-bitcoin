@@ -17,7 +17,7 @@ const VENTANA = 1500, AL_ABRIR = 600, OLVIDA = 900;
 /** (810) Un lugar o un grupo no vuelve antes de esto: en la PC la tele está puesta todo el día, y lo mismo dos veces en cinco minutos cansa. Si no hay otra cosa que ver, en la portada se espera hasta tantos segundos, y entonces lo que lleve más sin verse, nunca antes de tantos. Con fiesta en la plaza se vuelve a ella más seguido: es lo que pasa ese día. */
 const NO_VUELVE = 600, ESPERA = 100, NI_ASI = 360, EN_LA_FIESTA = 150;
 /** Lo que se queda en cada parte, con el vuelo incluido. */
-const RATO = { casa: 40, hermanos: 70, plaza: 54, funcion: 58, otros: 42 };
+const RATO = { casa: 40, hermanos: 78, plaza: 54, funcion: 58, otros: 42 };
 /** La plaza entera, sin fiesta, casi no se mueve: con menos basta. */
 const PLAZA_SOLA = 0.7;
 /** Los segundos que tarda un vuelo tranquilo: con ellos se sale a tiempo para llegar cuando algo empieza. */

@@ -34,8 +34,12 @@ try {
       // Quienes viven solo en un mundo se bajan aparte, con el valle ya andando: se les espera antes de contar.
       for (let i = 0; i < 80; i++) { anda(); await new Promise((f) => setTimeout(f, 60)); }
       const PARTE = /** @type {Record<string, string>} */ ({ portada: 'casa', plaza: 'plaza', tres: 'hermanos', cumbre: 'hermanos' });
+      // El mejor plano de cada grupo se busca por partes, un poco en cada cuadro (tapado.js: aRatos). Aquí el reloj corre sin cuadros: se le dan los sesenta que habría en ese segundo.
+      const cola = /** @type {FrameRequestCallback[]} */ ([]), deVerdad = w.requestAnimationFrame;
+      const cuadros = async () => { for (let i = 0; i < 60 && cola.length; i++) { for (const f of cola.splice(0)) f(performance.now()); await null; await null; await null; } };
+      w.requestAnimationFrame = (/** @type {FrameRequestCallback} */ f) => cola.push(f);
       /** Un rato de tele desde esa hora: lo que se vio con la regla de ahora y lo que se veía con la de antes. */
-      const rato = (/** @type {number} */ h0, /** @type {number} */ min, /** @type {(seg: number) => void} */ cada = () => {}) => {
+      const rato = async (/** @type {number} */ h0, /** @type {number} */ min, /** @type {(seg: number) => void} */ cada = () => {}) => {
         seg = h0 * 3600;
         const vistos = /** @type {any[]} */ ([{ id: 'casa', parte: 'casa', lugar: 'portada', desde: 0, hasta: Infinity }]), viejos = /** @type {any[]} */ ([{ lugar: 'portada', desde: 0, hasta: Infinity }]);
         // A quién parte el borde de la pantalla, de los que se fue a ver y de los que solo estaban ahí; con el vuelo ya terminado.
@@ -47,6 +51,7 @@ try {
           if (i % 60 === 0) { v.ponDia({ ...hoy, deUna: i === 0 }); momento = v.momento; }
           for (let k = 0; k < 1 / PASO; k++) anda();
           cada(i);
+          await cuadros();
           const { tren, falta, cohetes } = v.suena, q = v.hermanos, d = { h, momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: hoy.temporada?.milpa, faena: hoy.temporada?.faena, azacuanes: hoy.temporada?.azacuanes, lluvia: hoy.tiempo?.lluvia, arco: hoy.tiempo?.arco, orilla: v.hayOrilla, estrellas: v.suena.estrellas, tres: Boolean(q?.fuera && !q.van), cena: q?.cena, pesca: Boolean(v.suena.pesca) };
           const este = v.tele.acto, p = planoDeTele({ ...d, actos: v.tele.actos(), este, lejos: v.tele.lejos }, { vistos: vistos.slice(-60), ahora: i, toca });
           // Que lo que se mira se mueva: un oso que hace algo, no un rótulo.
@@ -65,7 +70,8 @@ try {
         const cierra = (/** @type {any[]} */ l) => l.map((x) => ({ ...x, dura: Math.min(x.hasta, min * 60) - x.desde }));
         return { h: h0, momento, borde, ahora: cierra(vistos), antes: cierra(viejos).map((x) => ({ ...x, parte: PARTE[x.lugar] ?? 'otros' })) };
       };
-      const t0 = performance.now(), tramos = TRAMOS.map(([h, min]) => rato(h, min));
+      const t0 = performance.now(), tramos = [];
+      for (const [h, min] of TRAMOS) tramos.push(await rato(h, min));
       // El que aún no existe: un oso cualquiera, en el prado, moviendo las manos. Llega a los dos minutos y se va a los nueve.
       let nuevo = null;
       if (!ENTERO) {
@@ -75,12 +81,13 @@ try {
         s.obj.position.set(-2, 0.4, 104);
         s.obj.visible = false;
         a.e.add(s.obj);
-        nuevo = rato(14.2, 14, (i) => {
+        nuevo = await rato(14.2, 14, (i) => {
           s.obj.visible = i > 120 && i < 540;
           for (const h of [11, 12]) s.huesos[h].parent.rotation.x = Math.sin(t * 3.1 + h) * 0.9;
         });
         a.e.remove(s.obj);
       }
+      w.requestAnimationFrame = deVerdad;
       return { tramos, nuevo, tardo: Math.round((performance.now() - t0) / 1000) };
     }, { TRAMOS, FECHA, ENTERO });
     await p.close();

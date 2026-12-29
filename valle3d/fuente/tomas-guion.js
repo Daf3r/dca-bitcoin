@@ -3,9 +3,12 @@
 import * as T from 'three';
 import { FOGATA } from './fogata.js';
 import { altura } from './terreno.js';
-import { CALLE, TECHOS, TORRE } from './tomas-lugares.js';
+import { CANCION, CASAS, TECHOS, TORRE } from './tomas-lugares.js';
 import { mezcla, paso } from './util.js';
+import { cercaDe, LLEVA, prende } from './ventanas-vivas.js';
 
+/** De 0 a 1 entre a y b, y de vuelta entre c y d. */
+const entre = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ c, /** @type {number} */ d, /** @type {number} */ t) => paso(a, b, t) * (1 - paso(c, d, t));
 const { hypot, atan2, cos, sin, max, min } = Math, V = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => new T.Vector3(x, y, z), fijo = (/** @type {T.Vector3} */ p) => () => p;
 /** Un punto de alguien, a tanto de su alto; se mueve con él. */
 const de = (/** @type {any} */ q, k = 0.55) => () => { const m = q.s.obj.matrixWorld.elements; return V(m[12], m[13] + q.alto * k, m[14]); };
@@ -14,25 +17,25 @@ const corto = (/** @type {number} */ a) => atan2(sin(a), cos(a));
 const deCara = (/** @type {any} */ q, mas = 0) => max(-1.5, min(1.5, corto(q.g + mas)));
 
 /**
- * @typedef {{ gente: any[], hermanos: Set<any>, v: any, tapa: any }} Hay
+ * @typedef {{ gente: any[], hermanos: Set<any>, v: any, tapa: any, vidrios: any, manos: (q: any) => () => T.Vector3 }} Hay
  * @typedef {{ dura: number, pasos: import('./tomas.js').Mirada[], cada?: (t: number, dt: number) => void, con?: string[], quienes?: any[], sigue?: any, en?: () => number }} Toma
  */
 /** @type {Record<string, (h: Hay) => Toma | null>} */
 export const GUION = {
-  /** La canción de la plaza: las patitas en las cuerdas, quien se queda a oírla y, al final, la plaza entera con su música. */
-  cancion({ gente, hermanos }) {
+  /** La canción de la plaza: las patitas en las cuerdas, quien se queda a oírla y se mece con ella, y la cámara que baja hasta ellos. En cada mapa se entra distinto. */
+  cancion({ gente, hermanos, manos, v }) {
     const cerca = (/** @type {any} */ q) => gente.filter((w) => w !== q && !hermanos.has(w.s) && hypot(w.x - q.x, w.z - q.z) < 13 && w.anda < 0.5), q = gente.filter((w) => w.s.toca && !hermanos.has(w.s)).sort((a, b) => cerca(b).length - cerca(a).length)[0];
     if (!q) return null;
     // Quien lo oye: el que más se mueve de los que están cerca y no le dan la espalda a la cámara.
-    const oyen = cerca(q).filter((w) => cos(w.g) > -0.2).sort((a, b) => b.mueve - a.mueve), o = oyen.find((w) => hypot(w.x - q.x, w.z - q.z) < 9) ?? oyen[0], g = deCara(q);
+    const todos = cerca(q), oyen = todos.filter((w) => cos(w.g) > -0.2).sort((a, b) => b.mueve - a.mueve), o = oyen.find((w) => hypot(w.x - q.x, w.z - q.z) < 9) ?? oyen[0], g = deCara(q), m = manos(q);
+    const cuerpo = (/** @type {number} */ t, dg = 0.1) => ({ t, a: de(q, 0.6), alto: 7.8, giro: g + dg, alza: 0.1, corre: 0.3, ve: [q] }), cuerdas = (/** @type {number} */ t, dg = 0.1, alto = 2.5) => ({ t, a: m, alto, giro: g + dg, alza: 0.14, corre: 0.16, pega: 2.4, firme: true }), oye = (/** @type {number} */ t) => (o ? { t, a: de(o, 0.62), alto: 5.6, giro: deCara(o), alza: 0.08, corre: 0.24, ve: [o] } : cuerpo(t, -0.3));
+    const juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza) => ({ t, a: () => (o ? de(q, 0.6)().lerp(de(o, 0.6)(), 0.4) : de(q, 0.8)()), alto, giro: o ? (g + deCara(o)) / 2 : g, alza, corre: 0.12, ve: o ? [q, o] : [q] });
     return {
-      dura: 42, con: [q.quien], quienes: [q.s], sigue: q.s,
-      pasos: [
-        { t: 0, a: de(q, 0.62), alto: 7.6, giro: g + 0.5, alza: 0.1, corre: 0.12, ve: [q] },
-        { t: 11, a: de(q, 0.46), alto: 4.3, giro: g + 0.1, alza: 0.1, corre: 0.1, ve: [q] },
-        ...(o ? [{ t: 23, a: de(o, 0.62), alto: 6, giro: deCara(o), alza: 0.08, corre: 0.12, ve: [o] }] : [{ t: 23, a: de(q, 0.7), alto: 6, giro: g - 0.5, alza: 0.08, corre: 0.12, ve: [q] }]),
-        { t: 37, a: de(q, 1.2), alto: 19, giro: g * 0.4, alza: 0.3, fov: 34, corre: -0.1, ve: [q] },
-      ],
+      dura: 44, con: [q.quien], quienes: [q.s], sigue: q.s,
+      cada: (t) => { for (const w of todos) { w.s.oye ??= { k: 0, hasta: 0 }; if (t > 1) w.s.oye.hasta = v.reloj + 0.5; } },
+      pasos: CANCION === 'cuerdas' ? [cuerdas(0, -0.12), cuerdas(9, 0.16, 2.9), cuerpo(19), oye(31), juntos(44, 10.5, 0.1)]
+        : CANCION === 'gente' ? [juntos(0, 15, 0.26), oye(12), cuerpo(23, -0.1), cuerdas(33), cuerdas(44, -0.1, 3.2)]
+          : [juntos(0, 17, 0.3), cuerpo(11), cuerdas(21), cuerdas(28, -0.12, 2.8), oye(44)],
     };
   },
   /** Lo que cuenta la fogata: las brasas, quien cuenta por encima de la llama, los que oyen y, con las chispas, el cielo. */
@@ -67,17 +70,29 @@ export const GUION = {
       ],
     };
   },
-  /** Casa por casa: el pueblo se despierta. De una casa a la que sigue, con quien ya anda afuera, las ventanas que se prenden, el humo de las cocinas y, por encima de los techos, el día. */
-  casas({ gente, hermanos, v }) {
-    const afuera = gente.filter((w) => !hermanos.has(w.s) && w.z > 86 && w.z < 112 && w.x > -70 && w.x < -12), n = CALLE.length;
-    const para = CALLE.map((/** @type {number[]} */ [x, , z]) => afuera.filter((w) => hypot(w.x - x, w.z - z) < 11 && cos(w.g) > 0).sort((a, b) => b.mueve - a.mueve)[0]);
+  /**
+   * Casa por casa: el pueblo despierta. En la primera se prende la ventana, alguien se estira y sale el humo de su cocina; en la segunda ya están trabajando; en la tercera se pone el sombrero, saluda y sale. Al
+   * final, los techos con su humo y el día.
+   */
+  casas({ v, vidrios }) {
+    const son = CASAS.reduce((/** @type {any[]} */ l, /** @type {any} */ q) => { const w = cercaDe(q, l); return w ? [...l, w] : l; }, []);
+    if (son.length < 3) return null;
+    const [a, b, c] = son, da = (/** @type {any} */ w) => atan2(w.n.x, w.n.z), en = (/** @type {number} */ t, /** @type {any} */ w, /** @type {number} */ alto, sube = 0.2, mas = {}) => ({ t, a: fijo(w.p.clone().setY(w.p.y + sube)), alto, giro: da(w) * 0.6 + 0.12, alza: 0.05, corre: 0.12, pega: 1.6, ...mas });
     return {
-      dura: 46, con: [...new Set(para.filter(Boolean).map((q) => q.quien))],
-      cada: (t) => v.adelanta({ ventanas: 0.72 * paso(-2, 40, t), humo: 0.9 * paso(10, 36, t), maestra: paso(24, 30, t) }),
+      dura: 50, con: [],
+      cada(t) {
+        v.adelanta({ ventanas: 0.72 * paso(8, 46, t), humo: paso(7, 13, t), maestra: paso(30, 36, t) });
+        // Entra a media luz, se estira con las dos patitas arriba y se va a la cocina.
+        vidrios.pon(a, { luz: prende(t - 1.6), x: -1.6 + 1.6 * paso(2.6, 4.6, t) + 1.7 * paso(8.4, 10.4, t), gorro: LLEVA.dormir, brazo: 2 * entre(5, 6, 7.2, 8.2, t), abre: mezcla(0.25, 1, paso(2.2, 4, t)) });
+        // Ya anda con el pan: va, se agacha al horno y vuelve.
+        vidrios.pon(b, { luz: prende(t - 16.4), x: 1.6 - 1.75 * paso(17.4, 19.4, t) - 0.35 * entre(24, 25, 27, 28, t), gorro: LLEVA.cocina, baja: 0.8 * entre(20.4, 21.4, 23, 24, t), brazo: entre(25, 26, 27.4, 28.4, t), abre: 1 });
+        // Lee un momento, se levanta, saluda y apaga: ya va para afuera.
+        vidrios.pon(c, { luz: prende(t - 29.4) * (1 - paso(41.4, 41.9, t)), x: 0.05 + 1.8 * paso(39, 41, t), gorro: LLEVA.sombrero, libro: 1 - paso(34, 34.8, t), baja: 0.45 * (1 - paso(34, 35.2, t)), brazo: entre(35.6, 36.3, 38, 38.8, t) * (0.86 + 0.14 * sin(t * 9)), abre: 1 });
+      },
       pasos: [
-        ...CALLE.map((/** @type {number[]} */ [x, y, z, alto, giro, alza], /** @type {number} */ i) => ({ t: [0, 10, 22][i], a: fijo(V(x, y, z)), alto, giro, alza, pega: 2.2, ve: para[i] && para.indexOf(para[i]) === i ? [para[i]] : [] })),
-        { t: 46, a: fijo(V(...TECHOS)), alto: 30, giro: 0.12, alza: 0.17, fov: 36, libre: true },
-      ].slice(0, n + 1),
+        en(0, a, 5.6), en(7, a, 4.7), en(13.5, a, 8.6, 2.2, { alza: 0.03 }), en(20, b, 5.2), en(26.5, b, 5), en(33, c, 5), en(39.5, c, 4.8),
+        { t: 50, a: fijo(V(...TECHOS)), alto: 25, giro: 0.12, alza: 0.15, fov: 36, libre: true },
+      ],
     };
   },
 };

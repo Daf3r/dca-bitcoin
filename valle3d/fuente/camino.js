@@ -245,6 +245,8 @@ export function prisma(w, h, d) {
   const s = new T.Shape([new T.Vector2(-w / 2, 0), new T.Vector2(w / 2, 0), new T.Vector2(0, h)]);
   return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2);
 }
+/** Las ventanas que se han puesto, con su centro, hacia dónde dan, lo que miden y su escala: las de las casas las usa la tele (ventanas-vivas.js). @type {Map<string, { p: T.Vector3, n: T.Vector3, w: number, h: number, e: number }>} */
+export const VENTANAS = new Map();
 /** Ventana con marco, cruz y vidrio que se enciende. */
 export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
   const g = 0.09;
@@ -255,6 +257,8 @@ export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
     m.caja(0.055, h, 0.09, marco).caja(w, 0.055, 0.09, marco);
     m.raso = false;
   });
+  const M = m.m.clone().multiply(new T.Matrix4().makeRotationY(o.ry || 0).setPosition(x, y, z)), e = M.getMaxScaleOnAxis(), p = new T.Vector3().setFromMatrixPosition(M);
+  VENTANAS.set(p.toArray().map((q) => q.toFixed(1)).join(), { p, n: new T.Vector3().setFromMatrixColumn(M, 2).normalize(), w: w * e, h: h * e, e });
   const antes = v.m;
   v.m = m.m.clone();
   v.en({ x, y, z, ry: o.ry || 0 }, () => v.caja(w, h, 0.05, o.vidrio || '#3f7480'));
