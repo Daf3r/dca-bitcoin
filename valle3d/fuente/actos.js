@@ -12,8 +12,8 @@ const { abs, atan2, cos, exp, hypot, max, min, PI, sign, sin, tan } = Math;
 const CABEZA = 2, MANOS = [11, 12];
 /** Cada cuánto se mira a cada quien, y cuánto pesa lo de antes. */
 const CADA = 0.25, RECUERDA = 3.2;
-/** Un grupo: hasta dónde se juntan (metros, para un oso de 3.5) y cuánto puede medir. */
-const JUNTOS = 4.8, ANCHO = 13;
+/** Un grupo: hasta dónde se juntan (metros, para un oso de 3.5), cuánto puede medir, hasta dónde se busca a los suyos y desde dónde les habla quien los tiene enfrente. */
+const JUNTOS = 4.8, ANCHO = 13, CERCANOS = 20, DE_FRENTE = 15;
 /** El plano: cuántas veces abarca a lo alto lo que mide un oso. Abierto: «la tele no debe sentirse con un acercamiento» (710). */
 const ABARCA = 5.8, FOV = 30, GIROS = [0, 0.2, -0.2, 0.4, -0.4, 0.62, -0.62, 0.85, -0.85], ALZAS = [0.17, 0.24, 0.12, 0.33], ABRE = [1, 1.18, 1.36], LADOS = [0.1, 0, 0.2, -0.1, 0.3];
 /** Metros que la cámara se corre de lado mientras mira: apenas se nota, y la pantalla no se queda quieta. */
@@ -113,8 +113,21 @@ export function actos(v) {
       libres.delete(q);
       const g = [q], cabe = JUNTOS * max(1, q.alto / 3.5);
       for (const w of libres) if (abs(w.y - q.y) < 3 && (c.get(w.s) ?? '') === (c.get(q.s) ?? '') && g.some((h) => hypot(h.x - w.x, h.z - w.z) < cabe) && g.every((h) => hypot(h.x - w.x, h.z - w.z) < ANCHO * max(1, q.alto / 3.5))) { g.push(w); libres.delete(w); }
+      // De los que siempre andan juntos no se va a ver a uno suelto mientras los suyos corren al lado: al llegar ya se habría ido con ellos.
+      const k = c.get(q.s);
+      if (k && gente.filter((h) => c.get(h.s) === k && !g.includes(h) && g.some((w) => hypot(w.x - h.x, w.z - h.z) < CERCANOS)).length >= g.length) continue;
       const vivos = g.map((h) => h.vivo).sort((a, b) => b - a);
-      l.push({ g, clase: c.get(q.s) ?? 'vecinos', id: `con:${g.map((h) => h.quien).sort().join('+')}`, viveza: tope(vivos[0] * 0.62 + (vivos[1] ?? 0) * 0.28 + 0.06 * min(3, g.length - 1)) });
+      l.push({ g, clase: c.get(q.s) ?? 'vecinos', id: idDe(g), viveza: tope(vivos[0] * 0.62 + (vivos[1] ?? 0) * 0.28 + 0.06 * min(3, g.length - 1)) });
+    }
+    // Quien está de frente a una familia que se juntó a verlo (una visita que les enseña algo) es de ese grupo: se ve a todos, o no se entiende.
+    for (const x of [...l]) {
+      const h = x.g[0];
+      if (c.has(h.s) || x.g.length > 1) continue;
+      const cerca = suelo.filter((q) => c.has(q.s) && hypot(q.x - h.x, q.z - h.z) < DE_FRENTE), suyos = cerca.filter((q) => c.get(q.s) === c.get(cerca[0].s));
+      if (suyos.length < 2 || cos(h.g - atan2(centro(suyos, 'x') - h.x, centro(suyos, 'z') - h.z)) < 0.4) continue;
+      const g = [...suyos, h];
+      for (let i = l.length - 1; i >= 0; i--) if (l[i] === x || l[i].g.some((/** @type {any} */ q) => suyos.includes(q))) l.splice(i, 1);
+      l.push({ g, clase: c.get(suyos[0].s), id: idDe(g), viveza: tope(x.viveza + 0.25) });
     }
     return l.sort((a, b) => b.viveza - a.viveza);
   }
@@ -127,6 +140,8 @@ export function actos(v) {
     return [x - w, y0, x + w, y1, l];
   }
   const camara = (/** @type {T.Vector3} */ p, /** @type {T.Vector3} */ o, /** @type {number} */ fov) => { const f = o.clone().sub(p).normalize(), d = new T.Vector3(-f.z, 0, f.x).normalize(); return { p, o, fov, f, d, u: new T.Vector3().crossVectors(d, f) }; };
+  /** Cuánto le tapa `w` la cara a quien cae en `[a, b, c, d, l]`, de 0 a 1. */
+  const delante = (/** @type {any} */ F, /** @type {number} */ as, /** @type {any} */ w, /** @type {number[]} */ [a, b, c, d, l]) => { const [e, , h, i, l2] = enPantalla(F, as, w); return l2 > 0 && l2 < l - 0.4 && h > a + (c - a) * 0.2 && e < c - (c - a) * 0.2 && i > b + (d - b) * 0.62 ? tope((min(c, h) - max(a, e)) / (c - a)) : 0; };
   /** Lo que tiene de malo un plano: caras tapadas, cuerpos partidos por el borde, gente bajo la placa. */
   function nota(/** @type {any} */ F, /** @type {number} */ as, /** @type {any[]} */ g) {
     let mal = 0;
@@ -137,15 +152,11 @@ export function actos(v) {
       if (mio && !dentro) mal += 3;
       else if (asoma && !dentro && l < 95) mal += (q.anda > 0.3 ? 0.16 : 0.42) * min(1.4, 40 / l);
       if (asoma && (a + c) / 2 > PLACA[0] && (a + c) / 2 < PLACA[1] && d > PLACA[2]) mal += mio ? 1.6 : 0.12;
-      if (!mio) continue;
+      if (!mio) { if (dentro && l < 60) mal += 0.4 * max(0, ...g.map((w) => delante(F, as, w, [a, b, c, d, l]))); continue; }
       // Que se le vea la cara: de frente o de lado, no de espaldas.
       mal += 0.42 * (1 - cos(q.g - atan2(F.p.x - q.x, F.p.z - q.z))) * min(1, q.vivo + 0.3) / max(1, g.length * 0.6);
       // Nadie delante de su cara.
-      for (const w of gente) {
-        if (w === q) continue;
-        const [e, , h, i, l2] = enPantalla(F, as, w);
-        if (l2 < l - 0.4 && h > a + (c - a) * 0.2 && e < c - (c - a) * 0.2 && i > b + (d - b) * 0.62) mal += 0.8 * tope((min(c, h) - max(a, e)) / (c - a));
-      }
+      for (const w of gente) if (w !== q) mal += 0.8 * delante(F, as, w, [a, b, c, d, l]);
     }
     return mal;
   }
@@ -232,4 +243,5 @@ export function actos(v) {
     get gente() { mira(); return gente; }, encuadra, grupos: () => { mira(); return grupos(clases().c); }, tapa,
   };
 }
+const centro = (/** @type {any[]} */ g, /** @type {'x' | 'z'} */ k) => g.reduce((s, q) => s + q[k], 0) / g.length, idDe = (/** @type {any[]} */ g) => `con:${g.map((h) => h.quien).sort().join('+')}`;
 const Y = new T.Vector3(0, 1, 0), corto = (/** @type {number} */ a) => atan2(sin(a), cos(a));

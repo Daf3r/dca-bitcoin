@@ -22,10 +22,23 @@ El dueño pidió la Historia de la tele «incrustada en cada mundo como tal». C
 
 La medalla, el lacre y el parche salen un segundo después de acabar de leer, no antes: primero qué pasó, después el premio.
 
-**Lo que se lee está plantado en el valle.** No flota ni es un cartel de la pantalla: tiene patas, sombra y suelo. `plantado.js` busca dónde cabe con el valle de aquel día: que nada lo atraviese ni se le ponga delante, que no tape a «Tú», a un vecino ni el camino, que quepa entero y, si se puede, que no le quede una casa pegada detrás.
+**Lo que se lee está plantado en el valle.** No flota ni es un cartel de la pantalla: tiene patas, sombra y suelo. `plantado.js` busca dónde cabe con el valle de aquel día: que nada lo atraviese ni se le ponga delante, que no tape a «Tú», a un vecino ni el camino, que quepa entero, que se le vean los pies y, si se puede, que no le quede una casa pegada detrás.
+
+**A nadie lo corta el borde.** Con la pantalla tapada se mira quién hay, con lo que mide cada uno, y por dónde andarán los hermanos en los veinte segundos que siguen (`tres.js: irian`: todo sale del reloj, así que se sabe). Con eso la toma se abre, se corre a un lado o mira más arriba (`recuerdo-ruta.js: sinCortar`). Si alguien pasa pegado a la cámara, ella sube o se aleja; nunca se acerca.
 
 **De lejos también se entiende.** Lo que corre por el camino en los primeros segundos (la chispa, las huellas, la aguja) crece con la distancia: a los 170 metros de la portada, a su tamaño de verdad, no se veía.
 
 **El velo del saldo se va con él.** Es la claridad que sostiene la tinta arriba a la izquierda. Se quedaba puesta durante el recuerdo y le bajaba el contraste a lo que se lee.
 
 **Dónde está:** `valle3d/fuente/recuerdo-mundo.js` y sus dos hermanos en `reino/` y `remiendo/` (en qué se lee y qué corre por el camino), `aire-viva.js: CUBRE` (con qué se tapa), `plantado.js` (dónde se planta), `sello.js` (el dibujo del premio) y `brasa.js` (lo que brilla en el camino).
+
+## Medido
+Con `valle3d/recorte.js`, que pinta el mismo cuadro dos veces, con el recorte del [775](775-envios-visibles.md) y sin él, y compara punto por punto. En la película de «Primer campamento» (34 cuadros por mapa) y en cinco minutos de paseo a las 10:00 (31 cuadros por mapa):
+
+| Mapa | Película: triángulos con · sin | Paseo: triángulos con · sin | Puntos que cambian | Dibujos, lo más |
+|---|---|---|---|---|
+| El valle | 1.51 · 1.56 M (−2.8 %) | 1.62 · 1.66 M (−2.7 %) | 0 | 228 |
+| El reino | 1.45 · 1.58 M (−8.5 %) | 1.82 · 1.92 M (−5.1 %) | 0 | 221 |
+| El remendado | 1.28 · 1.41 M (−8.9 %) | 1.52 · 1.58 M (−3.4 %) | 0 | 219 |
+
+En ningún vuelo desaparece un trozo de montaña. El tope sigue en 320 dibujos por cuadro.
