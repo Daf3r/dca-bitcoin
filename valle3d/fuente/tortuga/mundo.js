@@ -4,7 +4,7 @@ import { MAREA } from './linea-de-marea.js';
 export const ARBOLES_LIBRERIA = null, SEPARA_RAICES = [];
 export { prepara } from '../mundo.js';
 /** Detrás de la aleta en alto, a la derecha: el cable pasa por encima de las palmeras y no la roza. */
-export const CABLE_ARRIBA = [66, 26], POSTES = [[0.41, 9.4], [0.73, 10.4]], ALTO_ANDEN = 0.95, ALTO_ABAJO = 2.6;
+export const CABLE_ARRIBA = [66, 26], POSTES = [[0.41, 9], [0.71, 7.8]], ALTO_ANDEN = 0.95, ALTO_ABAJO = 2.6;
 export { ROTULOS } from '../mundo.js';
 /** En un teléfono las cifras van en columna, a la izquierda de la montaña, y la de la cumbre, sobre la de abajo. */
 export const acomodaRotulo = (k, q, an) => {

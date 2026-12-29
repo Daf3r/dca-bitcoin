@@ -92,7 +92,7 @@ function cose2(g, filas, cols) { const N = g.attributes.normal; for (let j = 0; 
 function aleta(c, A, cara = [0, 1, 0], { placas = 14, debajo = false } = {}) {
   const NA = new T.Vector3(...cara).normalize(), K = new T.CatmullRomCurve3(A.map(([x, z, y, r]) => new T.Vector3(x, y - r * 0.4, z))), largo = K.getLength(), N = 44, S = 30;
   const eje = (t) => { const q = K.getPoint(t), d = K.getTangent(t), l = new T.Vector3().crossVectors(d, NA).normalize(), n = new T.Vector3().crossVectors(l, d).normalize(); return { q, d, l, n }; };
-  const W = (t) => { const s = t * (A.length - 1), i = Math.min(A.length - 2, Math.floor(s)), k = suaveT(s - i); return mezcla(A[i][3], A[i + 1][3], k) * Math.sqrt(tope(t / 0.05 + 0.06)); }, uv = [];
+  const W = (t) => { const s = t * (A.length - 1), i = Math.min(A.length - 2, Math.floor(s)), k = suaveT(s - i); return mezcla(A[i][3], A[i + 1][3], k) * Math.sqrt(tope(t / 0.05 + 0.06) * tope((1 - t) / 0.055 + 0.001)); }, uv = [];
   const g = manta(S + 1, N, (i, j) => {
     const t = i / N, { q, l, n } = eje(t), a = (j / S) * ARO, u = Math.cos(a), v = Math.sin(a), w = W(t), h = v * w * 0.4;
     q.addScaledVector(l, u * w * 1.02).addScaledVector(n, h + 0.04); uv.push([t * largo, u * w, 1]);
