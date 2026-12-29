@@ -206,5 +206,6 @@ export function tortuga() {
   { const K = new T.CatmullRomCurve3([[3, 9, -42], [3, 6, -52], [3, 1.6, -60]].map((p) => new T.Vector3(...p))), N = 16, S = 18, uv = [], g = manta(S + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), a = (j / S) * ARO, r = mezcla(3.4, 0.35, t); uv.push([t * 20, a * 3, 1]); return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r, q.z, PIEL[0]]; }); alDerecho(g[0], (i) => ({ x: Math.cos(((i % (S + 1)) / S) * ARO), y: Math.sin(((i % (S + 1)) / S) * ARO), z: 0 })); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] }); c.esfera(0.4, PIEL[0], { x: 3, y: 1.6, z: -60 }, { n: 10 }); }
   costados(c);
   const a = c.malla(pielDeTortuga(OJOS)); a.castShadow = a.receiveShadow = true;
+  a.userData.refleja = true; // desde la otra orilla, su aleta y su cara se ven en el agua (montar.js)
   return a;
 }

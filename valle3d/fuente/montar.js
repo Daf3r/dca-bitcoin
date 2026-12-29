@@ -205,7 +205,8 @@ export async function montar(lienzo, op) {
     for (const o of [veg.children[1], linternas, via]) o.traverse((h) => { h.castShadow = false; });
   }
   // Esto, desde ninguna de las dos orillas: el puente y la playa quedan detrás del pueblo, y lo del camino, en el agua, son manchas (664). Desde el 864, en los tres mapas.
-  for (const g of [via, tr, pla.grupo, linternas, ref.malla, ref.banderas, ri]) g.traverse((o) => { if (o.layers.mask === 1) sinEspejo(o); });
+  // (838) Salvo lo que un mapa marque (`refleja`): desde la otra orilla sí se ve en el agua, y vuelve con lo pesado.
+  for (const g of [via, tr, pla.grupo, linternas, ref.malla, ref.banderas, ri]) g.traverse((o) => { if (o.userData.refleja) pesado.push(o); if (o.layers.mask === 1) sinEspejo(o); });
   const lago = agua(16, 16);
   const otra = otraOrilla(lago); // (553) lo que solo se ve desde la cumbre
   e.add(lago, otra.grupo);

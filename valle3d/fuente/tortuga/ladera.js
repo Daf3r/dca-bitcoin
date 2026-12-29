@@ -18,7 +18,7 @@ export function refugios() {
   const m = new Modelo(), v = new Modelo(), ha = [], b = [];
   llegada(m, v, ha, b, rellanos.cumbre); arrecife(m, v, ha); empedrado(LOSAS, m);
   const malla = new T.Mesh(m.geometria(), mate({}, MECE)), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
-  malla.castShadow = malla.receiveShadow = true;
+  malla.castShadow = malla.receiveShadow = malla.userData.refleja = true;
   return { malla, vidrio, halos: ha, banderas: banderas(b) };
 }
 /** Lo que se abre o se enciende al llegar «Tú» a cada campamento (movible.js, llegadas.js). El camino se enciende en sus propias losas. */
