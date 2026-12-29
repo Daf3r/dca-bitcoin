@@ -1,4 +1,4 @@
-
+// (830) El monte de la playa, más ligero: los árboles redondos del valle pasan a uvas de playa (copa en pisos aplanados), y los cafetos, a un cocotal joven. Las mismas instancias, con menos puntos.
 import { manta } from './piezas-mar.js';
 import { follaje } from './pueblo.js';
 import { Modelo, semilla } from './util.js';

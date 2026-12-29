@@ -1,6 +1,6 @@
 // (766) Los cinco juntos (los tres hermanos, el más chico y Puppy), contado sin dibujar nada, día por día y en los tres mapas: a qué juegan, que nadie se tope con nadie de camino, cuánto se ve a Puppy y cuánto rato
 // andan o juegan. Todo sale de la fecha y la hora, así que se cuenta igual que se ve.
-//   node tests/los_cinco_juntos.mjs
+//   node tests/los_cinco_juntos.mjs     MUNDO=tortuga, solo en la montaña tortuga (830), que en el CI va aparte
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import { VAN_LOS_CINCO } from '../app/static/arriba-3d.js';
 import { semanaDelCirco } from '../app/static/en-el-pueblo.js';
 
-const MAPAS = ['', 'reino', 'remiendo'], H = 3600, NOMBRE = (/** @type {string} */ m) => m || 'valle', TRES = ['guia', 'camisita', 'chiquitin'];
+const MAPAS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo'] : [process.env.MUNDO], H = 3600, NOMBRE = (/** @type {string} */ m) => m || 'valle', TRES = ['guia', 'camisita', 'chiquitin'];
 const ok = (/** @type {string} */ que) => console.log(`ok   ${que}`), hora = (/** @type {number} */ x) => new Date(x * 1000).toISOString().slice(11, 19);
 /** @type {any} */
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
