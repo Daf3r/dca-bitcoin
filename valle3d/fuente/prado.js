@@ -2,6 +2,7 @@
 // más matas de flores altas, para que el colibrí, la abeja y la mariposa no vivan en una sola.
 import * as T from 'three';
 import { hoja } from './animales.js';
+import { SUYA } from './flora-suya.js';
 import { follaje, hojasMate } from './pueblo.js';
 import { altura } from './terreno.js';
 import { Modelo, semilla } from './util.js';
@@ -19,6 +20,7 @@ const LADO = { x: 2.35, y: 2.35, z: 1.75 }; // hasta dónde tapa un matorral
 
 /** El tronco sin hojas, con tres ramas. Se pinta con el claro. */
 export function paloSeco(m, cual) {
+  if (SUYA) return SUYA.palo(m, PALO[cual], RAMAS);
   const [x, z] = PALO[cual], C = ['#6f5140', '#a08468'];
   m.en({ x, y: -0.06, z }, () => {
     m.tubo([[0, 0, 0], [0.05, 0.9, 0.03], [-0.07, 1.9, 0], [0.03, 2.7, 0.03], [0.02, 3.27, 0.02]], (t) => 0.23 - 0.14 * t, C[0], { n: 12, tramos: 22 });
@@ -39,6 +41,7 @@ export const florDe = ([x, z, k, g], i) => { const [a, b, h] = FLORES[i], c = Ma
 function mata(m, q, tonos) {
   const [x, z, k, g] = q;
   m.en({ x, y: altura(x, z) - 0.04, z, ry: g, s: k }, () => {
+    if (SUYA) return SUYA.mataAlta(m, FLORES, g);
     FLORES.forEach(([a, b, h, , gi], j) => {
       m.tubo([[0, 0, 0], [a * 0.6, h * 0.5, b * 0.7], [a, h, b]], 0.035, '#4f9447', { n: 7, tramos: 10 });
       for (const [v, l] of [[0.3, 1], [0.5, -1], [0.68, 1]]) hoja(m, 0.4, [[0, 0.03], [0.4, 0.12], [1, 0]], 0.02, '#5fa84e', { x: a * v * 1.1, y: h * v, z: b * v * 1.1, rz: -1.05 * l, ry: gi, lleno: 0.1, n: 6 });
@@ -53,6 +56,7 @@ function mata(m, q, tonos) {
 }
 /** Un matorral: bultos de hojas de distinto verde, más alto en medio, y unas varas que se le escapan. */
 function matorral(m, [x, z, k], semi) {
+  if (SUYA) return SUYA.monte(m, [x, z, k], semi, altura(x, z));
   const az = semilla(semi), y = altura(x, z), V = [['#4a7a42', '#86b05c'], ['#3f6d45', '#74a355'], ['#5b8547', '#9cbf66']];
   [[0, 1.32, -0.25, 1.22], [-1.2, 0.92, 0.1, 1.02], [1.18, 0.98, -0.05, 1.08], [-0.45, 0.62, 0.85, 0.86], [0.62, 0.56, 0.9, 0.84], [-1.95, 0.42, 0.45, 0.62], [1.98, 0.44, 0.42, 0.66], [0.1, 0.7, -1.1, 0.95]]
     .forEach(([a, b, c, r], i) => follaje(m, x + a * k, y + b * k, z + c * k, r * k, V[i % 3], semi + i));

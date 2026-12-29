@@ -16,12 +16,11 @@ export function lancha(m, { L = 2.0, A = 0.82, H = 0.78, C = [MAR.coral, MAR.cal
   if (llena !== undefined) m.cil(1, 1, 0.08, '#7a563c', { y: llena, sx: L * 0.86, sz: A * 0.76, n: 26 });
 }
 /** La barca de la poza, en el lugar de la de siempre: los remos adentro, una red y su flotador. */
-export function barca() {
-  const m = new Modelo(); lancha(m, {}); m.cil(1, 1, 0.05, MAR.tronco3, { y: -0.24, sx: 1.64, sz: 0.63, n: 26 });
+export function barca(m) {
+  lancha(m, {}); m.cil(1, 1, 0.05, MAR.tronco3, { y: -0.24, sx: 1.64, sz: 0.63, n: 26 });
   for (const l of [-1, 1]) m.cil(0.045, 0.045, 2.5, MAR.tronco, { x: 0.1, y: 0.16, z: 0.42 * l, rz: PI / 2 - 0.12, ry: 0.16 * l, n: 6 }).bloque(0.62, 0.05, 0.26, MAR.miel, { x: -1.35, y: 0.02, z: 0.2 * l, rz: -0.12, r: 0.02 });
   m.esfera(1, MAR.soga2, { x: 1.18, y: 0.02, sx: 0.42, sy: 0.2, sz: 0.36, n: 10 }); for (let i = 0; i < 4; i++) m.esfera(0.09, i % 2 ? MAR.coral : MAR.cal, { x: 1.0 + i * 0.13, y: 0.2, z: 0.2 - i * 0.13, n: 7 });
   m.tubo([[1.9, 0.3, 0], [2.15, 0.1, 0.05], [2.1, -0.25, 0.1]], 0.03, MAR.soga, { n: 4, tramos: 5 });
-  return m.geometria();
 }
 /** Lo que vive alrededor de la poza: piedras de coral con erizos, conchas, anémonas y algas, en montoncitos a la orilla. `orilla`, puntos [x, z]; `suelo(x, z)`. */
 export function poza(m, orilla, suelo, libre) {

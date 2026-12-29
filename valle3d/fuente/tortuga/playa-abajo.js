@@ -21,7 +21,7 @@ export function cangrejo(m, { C = '#ee5a3c', C2 = '#ff8f6b', alza = 0.5 } = {}) 
 }
 /** Todo en su sitio. `suelo(x, z)`: la altura de la arena. */
 export function playaDeAbajo(m, suelo) {
-  const en = (x, z, o, f) => m.en({ x, y: suelo(x, z) + (o.y ?? 0), z, ...o, y: suelo(x, z) + (o.y ?? 0) }, f);
+  const en = (x, z, o, f) => m.en({ x, z, ...o, y: suelo(x, z) + (o.y ?? 0) }, f);
   // La lancha, recostada en la arena, con su remo, su boya y la soga del ancla.
   en(-57.4, 132.2, { y: 0.52, ry: 0.5, rx: 0.2, rz: 0.03, s: 1.18 }, () => { lancha(m, { L: 2.5, A: 0.92, C: ['#2f8fd0', MAR.cal, '#f0705a'], lados: 26 }); m.cil(0.05, 0.05, 2.9, MAR.tronco3, { x: 0.1, y: 0.09, z: 0.1, rz: PI / 2 - 0.1, ry: 0.2, n: 6 }).bloque(0.7, 0.06, 0.28, MAR.coral, { x: -1.5, y: 0.06, z: 0.42, rz: -0.1, ry: 0.2, r: 0.02 }); });
   en(-54.7, 130.2, { y: 0.02 }, () => { m.tubo([[-0.2, 0.55, 0.3], [0.7, 0.1, 0.2], [1.5, 0.06, 0.7], [2.3, 0.05, 0.4]], 0.045, MAR.soga, { n: 5, tramos: 12 }); m.torno([[0, 0.02], [0.3, 0], [0.34, 0.14], [0.26, 0.3], [0, 0.36]], '#e2b9a0', { x: 2.5, z: 0.4, n: 9 }); });

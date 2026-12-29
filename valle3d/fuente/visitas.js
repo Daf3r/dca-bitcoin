@@ -5,6 +5,7 @@ import * as T from 'three';
 import { animal, hoja } from './animales.js';
 import { brillo, halos } from './camino.js';
 import { escondite } from './escondite.js';
+import { SUYA } from './flora-suya.js';
 import { mascotas } from './mascotas.js';
 import { AHORRA } from './mundo.js';
 import { mate } from './materiales.js';
@@ -24,8 +25,9 @@ export const CIELO = { ancho: [0.6, 110.8, 1, 0], alto: [-28.4, 116, 0.88, -0.5]
 const ARENA = [[43.5, 88.7, 1], [37.3, 87.9, 0.45], [28.4, 89.8, 0.7]];
 export const enClaro = (x, z, r = 0) => [...Object.values(CLAROS), ...[-3.6, 0, 3.6].map((d) => [CIELO.ancho[0] + d, CIELO.ancho[1] + 0.2, 1.6]), ...ARENA].some(([a, b, k]) => Math.hypot(x - a, z - b) < 2.5 * k + r);
 
-function claro(cual) {
-  const m = new Modelo(), az = semilla(31), [tx, tz] = TOCON, [fx, fz] = FLOR;
+/** El tocón y la mata de flores altas. */
+function deHierba(m, az) {
+  const [tx, tz] = TOCON, [fx, fz] = FLOR;
   // El tocón: corteza con raíces y la tapa, con sus anillos.
   const g = new T.CylinderGeometry(1, 1, 1, 30, 6).translate(0, 0.5, 0), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -50,11 +52,16 @@ function claro(cual) {
     });
   }
   for (let i = 0; i < 9; i++) { const a = i * 0.7; hoja(m, 0.5 + az() * 0.3, [[0, 0.05], [0.35, 0.11], [1, 0]], 0.03, i % 2 ? '#5fa84e' : '#76b855', { x: fx + Math.cos(a) * 0.16, y: -0.04, z: fz + Math.sin(a) * 0.16, ry: -a + Math.PI / 2, rx: 0.75 + az() * 0.25, lleno: 0.1 }); }
+}
+function claro(cual) {
+  const m = new Modelo(), az = semilla(31);
+  if (SUYA) SUYA.claro(m, { tocon: TOCON, alto: ALTO_TOCON, flor: FLOR });
+  else deHierba(m, az);
   // La piedra plana, para tomar el sol.
   const pg = new T.SphereGeometry(1, 20, 12), q = pg.attributes.position;
   for (let i = 0; i < q.count; i++) { const a = Math.atan2(q.getZ(i), q.getX(i)); q.setXYZ(i, q.getX(i) * (0.95 + 0.07 * Math.sin(a * 3 + 1)), Math.min(q.getY(i), 0.62), q.getZ(i) * (0.95 + 0.06 * Math.sin(a * 5))); }
   pg.computeVertexNormals();
-  m.pon(pg, ['#8d9aa0', '#b9c2c0'], { x: PIEDRA[0], y: -0.02, z: PIEDRA[1], sx: 0.86, sy: 0.36, sz: 0.56 });
+  m.pon(pg, SUYA?.losa ?? ['#8d9aa0', '#b9c2c0'], { x: PIEDRA[0], y: -0.02, z: PIEDRA[1], sx: 0.86, sy: 0.36, sz: 0.56 });
   paloSeco(m, cual);
   const malla = new T.Mesh(m.geometria(), mate());
   malla.castShadow = malla.receiveShadow = malla.userData.raso = true;

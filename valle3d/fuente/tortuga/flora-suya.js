@@ -1,9 +1,10 @@
 // (830) Lo sembrado de la montaña tortuga: lo que crece en la arena. Los pinos son palmeras; los árboles redondos, uvas de playa; las matas, bejuco que corre por el suelo; los juncos, mangles con sus zancos;
 // y entre el zacate de duna hay conchas en vez de flores. Toma el lugar de ../flora-suya.js: dónde cae cada cosa lo sigue diciendo vegetacion.js. Las formas están en costa.js y matas-mar.js.
 import * as T from 'three';
-import { conchaTirada, magueyGordo, mangle, peinado, piedraDeCoral, rinonina, uvaBaja, zacate } from './costa.js';
+import { conchaTirada, magueyGordo, mangle, mataDeLirios, monteDeUva, peinado, piedraCerebro, piedraDeCoral, pilotes, rinonina, uvaBaja, zacate } from './costa.js';
+import { lanchasDelHuerto } from './lanchas.js';
 import { cocoChico } from './matas-mar.js';
-import { costa, lejosDelCamino, lejosDelRio } from './terreno.js';
+import { altura, costa, lejosDelCamino, lejosDelRio } from './terreno.js';
 import { sembrado } from './suelo-suyo.js';
 import { mezcla, Modelo, semilla } from './util.js';
 
@@ -41,6 +42,8 @@ const LIBRE = [[19, 109.2, 4.5], [19, 100.6, 5.2], [-9, 105.2, 5.4]];
 /** El bejuco de la orilla de acá, la que se ve desde el lago: en qué x, a cuántos metros del agua y de qué talla. */
 const ORILLA = [[17.4, 10.5, 1.1], [19.8, 11.4, 1.25], [21.9, 10.6, 0.9], [-4.6, 9.4, 1.2], [-6.9, 10.6, 1], [31.6, 8.6, 1.15], [33.4, 9.6, 0.9], [39, 8.4, 1.1], [47.4, 10, 1.2], [49.4, 11.2, 1], [56, 9.6, 1.2], [8.6, 8, 0.9]];
 
+/** Los del claro, donde llegan el colibrí, la abeja y la mariposa: [x, z, alto, color, giro]. */
+const LIRIOS = [[0, 0, 1.62, 0, 0.3], [0.62, 0.2, 1.24, 0, -0.35], [-0.42, 0.34, 1.02, 0, 0.1], [0.3, -0.42, 1.36, 0, 0.5]];
 export const SUYA = {
   plantas: { pino: palmera, redondo: uvaBaja, florido: peinado, mata: rinonina, surco: cocoChico, maguey: magueyGordo, junco: () => mangle(), flor: conchaTirada, hierba: zacate, piedra: (k) => piedraDeCoral(k + 1) },
   // `ladera`: lo que corre por el suelo se acuesta con él. En la capa 1, lo que no se nota en el espejo del agua.
@@ -49,6 +52,21 @@ export const SUYA = {
   /** Las palmas ya traen su verde: solo cambia lo claro. */
   tonoPino: (az) => CLARO.setScalar(0.84 + az() * 0.18).getStyle(),
   surcos: 0.42,
+  // Lo del claro de enfrente (prado.js y visitas.js): los tres pilotes donde se paran los pájaros, los lirios de playa, la piedra cerebro y el monte de uva con su caracola vacía.
+  palo: pilotes, mataAlta: mataDeLirios, monte: monteDeUva, losa: ['#d2a890', '#f3dcc4'],
+  /** El huerto de la abuela se siembra en dos lanchas viejas, con su cerca de palitos y soga. */
+  huerto: {
+    tierra: ['#d8b083', '#cfa678', '#e0bb90'],
+    cerca(m, pon, { W, D, FILAS, y0, aqui }) {
+      lanchasDelHuerto(m, pon, { W, D, FILAS, y0 });
+      const soga = (a, b, h) => { const [x, z] = aqui(...a), [x2, z2] = aqui(...b); m.tubo(Array.from({ length: 7 }, (_, i) => { const X = mezcla(x, x2, i / 6), Z = mezcla(z, z2, i / 6); return [X, altura(X, Z) + h, Z]; }), 0.032, '#c4a56b', { n: 5, tramos: 8 }); };
+      for (const h of [0.36, 0.72]) for (const [a, b] of [[[-W / 2, -D / 2], [W / 2, -D / 2]], [[-W / 2, -D / 2], [-W / 2, D / 2]], [[W / 2, -D / 2], [W / 2, FILAS.paso - 0.8]], [[W / 2, FILAS.paso + 0.8], [W / 2, D / 2]]]) soga(a, b, h);
+    },
+  },
+  claro(m, { tocon: [tx, tz], alto, flor: [fx, fz] }) {
+    piedraCerebro(m, tx, tz, alto);
+    m.en({ x: fx, z: fz }, () => mataDeLirios(m, LIRIOS));
+  },
   piedras: ['#e0c0a8', '#cfa992', '#ecd6bc'], cantos: ['#e2b9a0', '#cfa992', '#ecd6bc'], frente: '#d2ab96',
   /** El bejuco va en manchones, unos seguidos de otros, donde el suelo ya lleva la sombra de sus guías. */
   matas({ az, altura, libre, pendiente, cabe, matas }) {

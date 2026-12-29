@@ -11,8 +11,19 @@ export const acomodaRotulo = (k, q, an) => {
   const x = k === 'cima' ? Math.min(141, Math.max(112, an * 0.362)) : 99;
   return [Math.max(q[0], x), k === 'cima' && q[0] < x - 6 ? q[1] - 21 : q[1]];
 };
-export const NO_TAPA = null, VISTAS = {}, AIRE = {}, CUMULOS = [];
-export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, MAR, PATAS_CUELGAN, PISA, PRISA, RUTA_GLOBO, SE_SIENTAN, SOMBRAS, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
+export const NO_TAPA = null, VISTAS = {}, CUMULOS = [];
+/** De día, el agua de una costa de arena: turquesa junto a la orilla. */
+export const AIRE = { dia: { tonos: { agua: '#0fa3bf', aguaBaja: '#7fe6d2' } } };
+export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PISA, PRISA, RUTA_GLOBO, SE_SIENTAN, SOMBRAS, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
+/** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */
+export const MAR = {
+  cabeza: '', borde: '',
+  fondo: `float pl = smoothstep(120., 128., P.z)*step(P.z, 189.), cerca = smoothstep(232., 242., cameraPosition.z);
+          if (cerca > 0.) { vec3 su = ref; for (int i = 1; i < 5; i++) { float k = float(i)*.021; su += texture2D(tDiffuse, clamp(uv + vec2(k, k*.35), .002, .998)).rgb + texture2D(tDiffuse, clamp(uv - vec2(k, k*.35), .002, .998)).rgb; } c = mix(fondo, mix(ref, su/9., cerca), clamp(fr, 0., .62)*(1. - .5*cerca)); }
+          if (pl > 0.) c = mix(c, vec3(.36, 1.42, 1.26)*dot(uAguaBaja, vec3(.33))*1.15, pl*smoothstep(1.5, .1, hondo)*.8);`,
+  espuma: `if (pl > 0.) c = mix(c, uBrillo*.55 + c*.5, pl*(smoothstep(.085, .03, e)*.6 + smoothstep(.035, .0, abs(e - .2 - .05*sin(t*.5 + P.x*.4)))*.5)*step(0., hondo));
+          if (uPlata > .01) { float vivo = ruido(P.xz*.9 + vec2(t*.12, -t*.09)); c += vec3(.03, .62, .58)*uPlata*(smoothstep(1.5, .05, e)*step(-.05, hondo)*(.30 + .5*vivo) + .30*smoothstep(.66, .86, vivo)*smoothstep(2.6, .4, hondo)); }`,
+};
 /** El arrecife pesa: del espejo del agua se quita lo que apenas se nota en él. */
 export const AHORRA = true;
 /** El gato: en el techo de palma de la panadería y en el de la casa rosada. */

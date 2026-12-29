@@ -7,6 +7,7 @@ import { mate } from './materiales.js';
 import { tela, viste } from './tinta.js';
 import { boca, luzDeBoca } from './tunel.js';
 import { Modelo, paso, semilla } from './util.js';
+import { VIA_SUYA } from './via-suya.js';
 
 export const VIA = 6.5; // altura del riel
 const eje = new T.CatmullRomCurve3([[-176, 30.6], [-150, 30.6], [-120, 30.8], [-95, 31.2], [-75, 31.3], [-60, 30.7], [-50.5, 28.6], [-43.5, 25.4], [-39.1, 22.5], [-33.4, 17.6], [-26, 11], [-16, 2]].map(([x, z]) => new T.Vector3(x, VIA, z)), false, 'centripetal');
@@ -30,10 +31,11 @@ const rumbo = (s) => {
 };
 
 export function viaducto() {
-  const m = new Modelo('viaducto'), P = '#d8c7a2', PO = '#b7a37f', PC = '#ecdfc0', vano = 5.4, n = Math.floor((BOCA + 1) / vano), az = semilla(3);
+  const m = new Modelo('viaducto'), { P, PO, PC } = VIA_SUYA?.tonos ?? { P: '#d8c7a2', PO: '#b7a37f', PC: '#ecdfc0' }, vano = 5.4, n = Math.floor((BOCA + 1) / vano), az = semilla(3);
   for (let i = 0; i < n; i++) {
     const s = BOCA - (i + 0.5) * vano + 0.4, p = en(s), ry = rumbo(s), L = vano + 0.16, r = vano / 2 - 0.62;
     m.en({ x: p.x, y: 0, z: p.z, ry }, () => {
+      if (VIA_SUYA) return VIA_SUYA.claro(m, L, VIA, i, az);
       // Un arco: el muro con su hueco, el anillo de dovelas y el pilar de la derecha.
       const f = new T.Shape(), alto = VIA - 0.55, base = alto - 0.55 - r;
       f.moveTo(-L / 2, -5).lineTo(-L / 2, alto).lineTo(L / 2, alto).lineTo(L / 2, -5).lineTo(r, -5).lineTo(r, base).absarc(0, base, r, 0, Math.PI, false).lineTo(-r, -5).lineTo(-L / 2, -5);
@@ -62,7 +64,7 @@ export function viaducto() {
     boca(m, v, { x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, { VIA, P, PO, PC });
   });
   const focos = viste('anden', [m], () => anden(m, v)); // (543)
-  const g = new T.Mesh(m.geometria(), mate()), w = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), G = new T.Group();
+  const g = new T.Mesh(m.geometria(VIA_SUYA?.chica), mate()), w = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), G = new T.Group();
   g.castShadow = g.receiveShadow = true;
   G.add(g, w);
   const luz = luzDeBoca([b.x, VIA + 1.75, b.z, rb - Math.PI / 2]);
@@ -92,6 +94,7 @@ export function maquina(suelta = false) {
   m.pon(new T.CylinderGeometry(0.1, 0.62, 0.7, 4, 1).rotateY(Math.PI / 4).rotateZ(-0.5), R, { x: 2.05, y: 0.4, sz: 1.05, sy: 0.7 });
   m.cil(0.2, 0.2, 0.2, O, { x: 1.95, y: 2.02, rz: Math.PI / 2, n: 14 });
   v.cil(0.15, 0.15, 0.05, '#fff6d8', { x: 2.06, y: 2.02, rz: Math.PI / 2, n: 12 });
+  VIA_SUYA?.maquina(m);
   return [m, v, 4.9, c];
 }
 /** Lo ancho de la puerta: que quepa quien baja con todo y sombrero. */
@@ -130,6 +133,7 @@ export function vagon(color, oscuro, abierto = false) {
     v.caja(0.56, 0.46, 0.04, '#4c7f8a', { y: 1.84, z: 0.72 * l });
   }
   m.bloque(0.5, 0.12, 0.2, '#2a2f3a', { x: 2.25, y: 0.6, r: 0.03 });
+  VIA_SUYA?.vagon(m);
   return [m, v, 4.75];
 }
 const VEL = 5.6, CICLO = 64, INI = 20;
