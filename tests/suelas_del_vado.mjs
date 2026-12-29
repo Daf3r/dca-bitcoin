@@ -69,31 +69,44 @@ function separacion(obj) {
 }
 
 let poses = 0, caso = false, minimo = Infinity;
+function coloca(s) {
+  h.mueve(s % 3600, { s, tu: 160, deUna: true, mira: [0, 0], quieto: false });
+  h.grupo.updateMatrixWorld(true);
+}
 for (const [f, inicio, fin, sentido] of [['2027-01-08', 41343, 41376, -1], ['2027-01-19', 42868, 42896, 1]]) {
   h.pon({ f, ratos: ratosDe(C, f, {}, 'remiendo'), circo: semanaDelCirco(f), portal: C.navidad(f) });
   const paso = new Map();
+  const doblez = -10.872;
+  let cruce = 0;
   for (let k = 0; inicio + .15 * k < fin; k++) {
     const s = inicio + .15 * k;
-    h.mueve(s % 3600, { s, tu: 160, deUna: true, mira: [0, 0], quieto: false });
-    h.grupo.updateMatrixWorld(true);
+    coloca(s);
     for (const { quien, obj } of [...h.todos, ...h.visitas.compania.todos]) {
       const { x, z } = obj.position;
       if (!obj.visible || x < -11.2 || x >= -6.9 || z <= 74.9 || z >= 77.3) continue;
       const { bajo, pie } = separacion(obj), cual = `${quien} · ${f} · ${s}`;
       assert.ok(bajo >= -.0001, `${cual} atraviesa el piso ${-bajo} m`);
       assert.ok(pie < .09, `${cual} levanta los dos pies ${pie} m`);
-      if (f === '2027-01-19' && s === 42869.35 && quien === 'guia') {
-        assert.ok(pie < .001 && Math.abs(x + 10.872) < .01 && Math.abs(z - 75.124) < .01);
-        caso = true;
-      }
-      const q = paso.get(quien) ?? { primero: x, apoyos: 0, n: 0 };
+      // Mover el buzón cambia cuánto tarda el guía hasta la curva. Miramos tanto el instante original como el punto exacto del doblez.
+      if (f === '2027-01-19' && s === 42869.35 && quien === 'guia') assert.ok(pie < .001, cual);
+      const q = paso.get(quien) ?? { primero: x, apoyos: 0, n: 0, ultimo: x, s };
+      if (quien === 'guia' && q.ultimo < doblez && x >= doblez) cruce = q.s + (s - q.s) * (doblez - q.ultimo) / (x - q.ultimo);
       q.ultimo = x;
+      q.s = s;
       q.n++;
       if (pie < .001) q.apoyos++;
       paso.set(quien, q);
       minimo = Math.min(minimo, bajo);
       poses++;
     }
+  }
+  if (f === '2027-01-19') {
+    assert.ok(cruce > inicio && cruce < fin, 'el guía no cruzó el doblez de la tela');
+    coloca(cruce);
+    const { obj } = h.todos.find(o => o.quien === 'guia');
+    const { x, z } = obj.position, { bajo, pie } = separacion(obj);
+    assert.ok(obj.visible && bajo >= -.0001 && pie < .001 && Math.abs(x - doblez) < .01 && Math.abs(z - 75.124) < .01, JSON.stringify({ cruce, x, z, bajo, pie }));
+    caso = true;
   }
   for (const quien of ['guia', 'camisita', 'chiquitin', 'peluche', 'peque']) {
     const q = paso.get(quien);
