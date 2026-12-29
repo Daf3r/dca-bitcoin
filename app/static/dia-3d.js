@@ -352,6 +352,27 @@ export const MOMENTOS = {
   cenareal: ['Nochebuena en el reino', 'La reina saluda con su canasta mientras el pan pasa de mano en mano.'],
   misareal: ['Misa del gallo', 'El pueblo entero frente al portón, con la campana y las estrellas.'],
   docereal: ['Las doce', 'Suena la trompeta, suben las pelotas y todos miran al cielo.'],
+  // (831) Los ratos de la montaña tortuga, con sus diez vecinos.
+  nidos: ['La primera ronda de la playa', 'La nidera cuenta los nidos con su farol. La primera lancha ya volvió y el pan está caliente.'],
+  marea: ['Suena el caracol', 'Es que la marea va subiendo. La maestra la dibuja en la pizarra para los que preguntan.'],
+  vivero: ['Coral de vivero', 'Pegan un brote, lo miden y le tienen paciencia. Cuando crezca, vuelve al mar.'],
+  equilibrio: ['Clase de tabla en la arena', 'Los oseznos abren los brazos y aguantan. El de la tabla se cae sentado y vuelve a empezar.'],
+  cocofrio: ['Almuerzo con coco frío', 'Hay pescado frito, tortillas del comal y un coco recién abierto con su pajilla.'],
+  hamaca: ['La hamaca de red', 'El osezno se durmió y la abuela lo mece. La redera remienda sin hacer ruido.'],
+  cepillada: ['A cepillar la tortuga', 'Practican con una hecha de lancha. La de verdad les queda un poco más alta.'],
+  tendedero: ['Vidrio de mar', 'El vidriero cuelga lo que las olas pulieron. Con la brisa de la tarde, suena.'],
+  plancha: ['Pupusas en la plancha', 'Salen de una lancha volteada y se sirven en hoja de huerta. Nadie pide plato.'],
+  frascos: ['Luces en frascos', 'La nidera cuenta de la noche en que la tortuga salió del mar. La osezna ya se sabe el final.'],
+  conchatecho: ['Todos bajo la concha', 'Llueve, y la concha gigante hace de techo. La cuidadora se quedó afuera porque quiso.'],
+  lanchas: ['Mercado de lanchas', 'Cada puesto es una lancha volteada. La osezna viene con su moneda en la mano.'],
+  misadeplaya: ['Domingo en la playa', 'Van llegando a la iglesia de dos en dos. Las redes y la tabla se quedaron en casa.'],
+  correo: ['Cartas en la playa', 'Los hermanos le ayudan al cartero. La redera teje y la buza enseña lo que halló en el fondo.'],
+  almuerzoplaya: ['Almuerzo junto al mar', 'Puppy les sirve a los hermanos y la coquera les abre un coco.'],
+  siestaplaya: ['Siesta junto al mar', 'El chiquitín se durmió con la abuela. El de la tabla baila su trompo despacito.'],
+  cantomar: ['Cantos junto al portal', 'La abuela y el cartero traen su vela. El músico empieza y los demás se le unen.'],
+  cenamar: ['Nochebuena en la playa', 'Es la mesa de siempre con más manos. El lanchero llegó a tiempo.'],
+  misamar: ['Misa del gallo frente al mar', 'Está abierto el portón. Entre un canto y otro se oyen las olas.'],
+  docemar: ['Las doce en la playa', 'Se abrazan, alzan los brazos y miran al cielo.'],
 };
 
 /** (490) El hilo que prepara, para cada pieza del valle, los triángulos que se ven desde lejos: así la escena no pierde un cuadro. */

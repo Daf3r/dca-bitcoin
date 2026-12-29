@@ -15,6 +15,7 @@ export const TURNOS = {
   'cantomar>fogata': { salen: { cartero: 9, musico: 9, osezna: 6 } },
   'cartas>hamaca': { salen: { osezno: 3 } },
   'cepillada>musicos': { salen: { surfito: 1 } },
+  'cocofrio>hamaca': { salen: { globero: 8 } },
   'cocofrio>equilibrio': { salen: { panadera: 1 } },
   'equilibrio>hamaca': { salen: { coquera: 1.5 } },
   'misadeplaya>gloria': { ancho: { globero: 0.4 } },

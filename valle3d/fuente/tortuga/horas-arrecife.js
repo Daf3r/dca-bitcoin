@@ -13,5 +13,6 @@ export function ratoMundo({ turno = '', hora: h = 12, animo = '', gala = '' }) {
   if (gala === 'calla' || gala === 'difuntos') return ''; // Jueves y Viernes Santo, 1 y 2 de noviembre: ese día, lo de siempre
   if (animo && !MANDAN.has(turno)) return '';
   if (turno === 'mananaLibre') return h < 9.5 ? 'equilibrio' : 'vivero'; // sin escuela, la clase de tabla es temprano, con la arena fresca
+  if (turno === 'tarde' && h < 15) return 'hamaca'; // la siesta la ocupan casi siempre los tres hermanos: la hamaca sigue cuando ellos ya se fueron a jugar
   return POR_TURNO[turno] ?? '';
 }

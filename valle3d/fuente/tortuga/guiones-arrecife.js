@@ -67,7 +67,7 @@ export const invitan = {
 };
 export const prenden = [];
 /** Lo que cada uno abre al caminar, en metros de más a cada lado: el caracol, el arco de los hilos, los faroles. */
-export const anchos = { vidriero: 0.8, caracolero: 0.7, buza: 0.5, nidera: 0.5, cuidadora: 0.5, lanchero: 0.4, redera: 0.4, coquera: 0.4 };
+export const anchos = { vidriero: 0.8, caracolero: 0.7, buza: 0.5, nidera: 0.5, cuidadora: 0.5, lanchero: 0.4, redera: 0.4, coquera: 0.4, coralero: 0, surfito: 0 };
 
 /** Los ratos en que el cachorrito de la familia sale también a la plaza, sentado en la orilla de la fuente. */
 const SE_SIENTA = ['equilibrio', 'cocofrio'];
@@ -163,7 +163,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, hoy }) {
       };
       return { estan, fuera: fuera(estan), aparta: { panadera: [-27.2, 102.8] }, saca: () => [P('mesa de almuerzo', C.mesaDeAlmuerzo, -35.6, 105.4), P('comal de playa', C.comalDePlaya, conPortal() ? -28.2 : -27.2, 105.6), suya('coquera')], lleva: () => enMano('taco', K.taco, 'abuela', 'cartero', 'lanchero') };
     },
-    // De 12:30 a 14:00. El osezno duerme en la hamaca de red y la abuela lo mece; hasta el lanchero cabecea.
+    // De 12:30 a 15:00, cuando los tres hermanos no están en la plaza. El osezno duerme en la hamaca de red y la abuela lo mece; hasta el lanchero cabecea.
     hamaca: () => {
       const estan = {
         redera: enSuPuesto('redera', 0.1), vidriero: [-26.0, 102.4, -0.35, oficio(-0.1), SUYO], lanchero: [-20.8, 103.6, -0.4, cabecea(), SUYO],
@@ -172,7 +172,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, hoy }) {
       };
       return { estan, fuera: fuera(estan), aparta: { lanchero: [-20.2, 102.4], vidriero: [-27.2, 101.8] }, saca: () => [P('hamaca de red', C.hamacaDeRed, HX, HZ), suya('redera')], lleva: () => [lleva('maestra', 'libro', 0, EN_MANO_ANO.libro, V.libroA)] };
     },
-    // De 14:00 a 16:00. Antes de subir a cepillarla a ella, se ensaya en la tortuga de lancha. Entre todos.
+    // De 15:00 a 16:00. Antes de subir a cepillarla a ella, se ensaya en la tortuga de lancha. Entre todos.
     cepillada: () => {
       const estan = {
         cuidadora: [-32.2, 101.9, -0.32, oficio(0), SUYO], coralero: [-36.6, 102.6, 0.15, cepilla(1, 0)], surfito: [-37.7, 107.3, 1.0, cepilla(0, -0.3)],

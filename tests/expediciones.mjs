@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const REPARTIDAS = {
   entrada_mirador: 45,
   // Los dos calendarios en 3D se reparten también. Juntos sumaban 461 s de trabajo en el grupo de cálculos del 29 de diciembre.
-  los_cinco_juntos: 250, 'los_cinco_juntos MUNDO=tortuga': 90, los_diez_reino: 211,
+  los_cinco_juntos: 250, 'los_cinco_juntos MUNDO=tortuga': 90, los_diez_reino: 211, 'los_diez_reino MUNDO=tortuga': 190,
   familia_en_la_tele: 45, otra_compra: 32,
   postales_del_prado: 12, cerros_reino: 12, cartas_en_la_plaza: 55, caras_orilla: 35,
   viaje_plaza: 44, talleres_valle: 65, paisaje_historia: 36, interiores_libro: 80,
