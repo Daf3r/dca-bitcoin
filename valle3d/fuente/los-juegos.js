@@ -8,7 +8,7 @@ import { TOMA as V } from './gestos.js';
 import { SUYAS } from './juego-propio.js';
 import { enJuego, hace, L, pelota, RADIO, sumaRondas, va } from './juegos.js';
 import { bola, charola, pieza } from './juegos-cosas.js';
-import { bandeja, COMO } from './juegos-mas.js';
+import { bandeja, COMO, hombros } from './juegos-mas.js';
 import { R, SITIO } from './juntos-lugares.js';
 import { acompana, salud, SUYO } from './juntos-papeles.js';
 import { diaDe, tramoDe } from './juntos-plan.js';
@@ -85,6 +85,27 @@ function dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas, CAMINO }) {
 }
 
 const eje = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), Q = new T.Quaternion(), giro = new T.Quaternion(), E = new T.Euler();
+/** En el avioncito las palmas se encuentran después del vaivén del paso. El punto común
+ * queda entre los dos, en proporción a la talla y un poco delante de los cuerpos. */
+function deLaMano(u, a, b) {
+  const k = hombros.seDanLaMano(u);
+  if (!k || !a?.obj.visible || !b?.obj.visible) return;
+  A.subVectors(b.obj.position, a.obj.position).setY(0).normalize();
+  B.copy(a.obj.position).lerp(b.obj.position, a.alto / (a.alto + b.alto));
+  B.x -= 0.12 * A.z; B.z += 0.12 * A.x; B.y += 0.99 + 0.04 * sin(u * 3.2);
+  for (const [s, i] of [[a, 1], [b, 0]]) {
+    const brazo = s.anima.brazos[i], l = brazo.l, cu = s.huesos[1], e = s.obj.scale.x;
+    // Desde la muñeca hasta el agarre van 4,6 unidades hacia los dedos y 6,28 hasta la piel de las almohadillas.
+    C.copy(B).addScaledVector(A, -l * 6.28 * e);
+    C.y -= l * 4.6 * e;
+    cu.worldToLocal(C); C.y += 12;
+    brazo.meta.lerp(C, k);
+    cu.getWorldQuaternion(giro).invert();
+    const dedos = C.set(0, l, 0).applyQuaternion(giro).toArray(), palma = C.copy(A).multiplyScalar(l).applyQuaternion(giro).toArray();
+    brazo.pone.slerp(s.anima.giroVivo(i, dedos, palma), k);
+    s.anima.llega(brazo);
+  }
+}
 /** Lo que llevan y lo que hay en el pasto, un juego cada función: se arma la primera vez que se juega. Devuelve el grupo, lo que se mueve en el segundo `u` y lo que mira movimiento.mjs. `quien(q)`: ese oso; `palma(q, i, toma)`: su patita. */
 const COSAS = {
   pelota() {
@@ -143,7 +164,11 @@ export function juegos(visitas = {}) {
       G.visible = Boolean(r);
       if (suyas && suyas !== hechas[r]) for (const o of [...suyas.que, ...(suyas.suelto ?? [])]) o.visible = false;
       suyas = r ? (hechas[r] ??= (() => { const x = COSAS[r](); G.add(...x.que, ...(x.suelto ?? [])); return x; })()) : null;
-      if (!r) return;
+      if (!r) {
+        const p = plan?.ratos.hombros, desde = JUNTOS.hoy?.llegan?.hombros;
+        if (p && desde != null && seg > p.c0 && seg < p.c0 + p.dura) deLaMano(enJuego('hombros', seg - p.c0, p.dura, desde).u, visitas.compania?.todos.find(s => s.quien === 'peque'), tres[1]);
+        return;
+      }
       const { c0, dura } = plan.ratos[r], c = seg - c0, desde = JUNTOS.hoy.llegan[r] ?? 1e9, quien = (q) => [...tres, ...(visitas.compania?.todos ?? [])].find((s) => s.quien === q);
       for (const o of [...suyas.que, ...(suyas.suelto ?? [])]) o.visible = true;
       for (let i = 0; i < 2; i++) S.setMatrixAt(i, NADA);
