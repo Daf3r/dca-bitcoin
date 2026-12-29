@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { LEJOS } from './geometria.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
-import { confines, VOLCAN } from './confines.js';
+import { confines, VOLCAN, sinPinos } from './confines.js';
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
 import { lejosDelLago } from './lejos-del-lago.js';
@@ -69,7 +69,7 @@ export function lejania() {
   for (let i = 0; i < n; i++) {
     const px = az() < 0.55 ? mezcla(-700, 730, az()) : mezcla(1500, 2650, az()), u = 0.25 + 0.75 * az() ** 0.5, d = 690 - 62 * (1 - u), H = rayo(px, lado(px), 690).y, y = mezcla(-3, H, u ** 1.35), s = 1.5 + az() * 1.7;
     M.compose(new T.Vector3(((px - 960) / F) * 690, y - 0.4, OJO.z - d), new T.Quaternion(), new T.Vector3(s, s * (1 + az() * 0.5), s));
-    im.setMatrixAt(i, y < -0.6 ? M.makeScale(0, 0, 0) : M);
+    im.setMatrixAt(i, y < -0.6 || sinPinos(px) ? M.makeScale(0, 0, 0) : M);
     im.setColorAt(i, c.set('#ffffff').multiplyScalar(0.75 + az() * 0.6));
   }
   im.frustumCulled = false;

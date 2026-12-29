@@ -8,6 +8,8 @@ import { materialSuelo } from './suelo.js';
 import { mezcla, Modelo, ruido, tope } from './util.js';
 
 export { fondoDeFranja, VOLCAN } from '../confines.js';
+/** Delante del camino de la montaña de antes no hay pinos: se ve entero, de la playa a la cumbre. */
+export const sinPinos = (px) => px > 236 && px < 452;
 export const confines = () => [laDeAntes({ px: 400, d: 820, k: 0.4 })];
 /** `px`: dónde cae en el lienzo de la portada; `d`: a cuántos metros; `k`: cuánto mide. */
 function laDeAntes({ px, d, k }) {
@@ -24,15 +26,15 @@ function laDeAntes({ px, d, k }) {
   G.add(enSuSitio(new T.Mesh(g, materialSuelo({ cen: new T.Vector3(cen.x, PICO.y * Q, cen.z), nieve: 38.2 * Q, roca: 19.5 * Q, k: 0.9 / Q }))));
   /** Lo alto de esa misma malla en un punto: el camino y el arroyo se tienden encima de ella, no de la fórmula. */
   const encima = (x, z) => { const u = Math.min(NX - 1e-3, Math.max(0, x - X0)), v = Math.min(NZ - 1e-3, Math.max(0, z - Z0)), i = Math.floor(u), j = Math.floor(v), p = u - i, q = v - j, n = NX + 1, b = alto[(j + 1) * n + i], c = alto[j * n + i + 1]; return p + q <= 1 ? mezcla(alto[j * n + i], c, p) + (b - alto[j * n + i]) * q : alto[(j + 1) * n + i + 1] + (b - alto[(j + 1) * n + i + 1]) * (1 - p) + (c - alto[(j + 1) * n + i + 1]) * (1 - q); };
-  /** Una cinta tendida sobre la ladera: `P`, sus puntos [x, z]; `ancho(t)`, su medio ancho. Cada punto va por encima de lo más alto que tiene cerca, y así no la corta ninguna arista. */
-  const cinta = (P, ancho, colores, alza = 0.34) => {
+  /** Una cinta tendida sobre la ladera: `P`, sus puntos [x, z]; `ancho(t)`, su medio ancho. Cada punto va por encima de lo más alto que tiene cerca, y así no la corta ninguna arista. `peralte`: cuánto se inclina hacia quien mira; al pie el camino va casi acostado y, visto desde la plaza, una loma cualquiera lo partía. */
+  const cinta = (P, ancho, colores, alza = () => 0.34, peralte = 0) => {
     const K = new T.CatmullRomCurve3(P.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), n = Math.round(K.getLength() / 0.55), pos = [], ix = [], col = [], ca = new T.Color(colores[0]), cb = new T.Color(colores[1]), f = new T.Color();
-    for (let i = 0; i <= n; i++) { const t = i / n, p = K.getPointAt(t), d = K.getTangentAt(t), w = ancho(t); f.copy(ca).lerp(cb, t); for (let j = -2; j <= 2; j++) { const x = p.x - d.z * w * (j / 2), z = p.z + d.x * w * (j / 2); pos.push(x, Math.max(encima(x, z), encima(x + 0.3, z), encima(x - 0.3, z), encima(x, z + 0.3), encima(x, z - 0.3)) + alza, z); f.toArray(col, col.length); if (i < n && j < 2) { const k = i * 5 + j + 2; ix.push(k, k + 1, k + 5, k + 1, k + 6, k + 5); } } }
+    for (let i = 0; i <= n; i++) { const t = i / n, p = K.getPointAt(t), d = K.getTangentAt(t), w = ancho(t), sube = alza(t); f.copy(ca).lerp(cb, t); for (let j = -2; j <= 2; j++) { const x = p.x - d.z * w * (j / 2), z = p.z + d.x * w * (j / 2); pos.push(x, Math.max(encima(x, z), encima(x + 0.3, z), encima(x - 0.3, z), encima(x, z + 0.3), encima(x, z - 0.3)) + sube + (p.z - z + w) * peralte, z); f.toArray(col, col.length); if (i < n && j < 2) { const k = i * 5 + j + 2; ix.push(k, k + 1, k + 5, k + 1, k + 6, k + 5); } } }
     const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); q.setIndex(ix); q.computeVertexNormals(); return [q, new Float32Array(col)];
   };
   // Lo suyo, para reconocerla: el observatorio en su terraza, la bandera de la meta, la torre, la cabaña, el camino y el hilo de agua. En `v`, lo que se prende de noche.
   const m = new Modelo(), v = new Modelo();
-  v.pon(...cinta(C.map((q) => [q.p.x, q.p.z]), (t) => mezcla(1.3, 0.72, t), ['#f0c988', '#fbe6bd']));
+  v.pon(...cinta(C.map((q) => [q.p.x, q.p.z]), (t) => mezcla(1.2, 0.72, tope(t * 1.4)), ['#f0c988', '#fbe6bd'], (t) => mezcla(2.9, 0.34, tope(t * 2.4)), 0.42));
   m.cil(3.6, 3.6, 0.8, '#c3cdd2', { x: 21.6, y: 50.2, z: 5.7, n: 18 }).cil(2.2, 2.1, 2, '#f7ead0', { x: 22.4, y: 51.5, z: 5.2, n: 16 }).cil(2.3, 2.3, 0.35, '#e0a92e', { x: 22.4, y: 52.5, z: 5.2, n: 16 }).esfera(2.1, '#1c4a78', { x: 22.4, y: 52.6, z: 5.2, n: 16 }).cil(0.36, 0.42, 2.6, '#c89a3c', { x: 23.9, y: 54.4, z: 6, rz: -0.8, n: 8 });
   m.cil(0.13, 0.13, 8.4, '#7a4a2a', { x: 18.9, y: 54.4, z: 6.5, n: 6 }).bloque(4.6, 2.7, 0.16, '#f5b21c', { x: 21.2, y: 57.3, z: 6.5, r: 0.03 });
   const yt = encima(5.1, 24);
@@ -41,7 +43,7 @@ function laDeAntes({ px, d, k }) {
   const yc = Math.max(encima(-7.6, 45.9), encima(-7.6, 48.5), encima(-10, 46)) + 0.6;
   m.bloque(5.4, 3, 3.4, '#a8683a', { x: -7.6, y: yc + 0.9, z: 45.9, r: 0.1 }).pon(new T.ConeGeometry(4, 2.2, 4, 1), '#e05a32', { x: -7.6, y: yc + 3.4, z: 45.9, ry: Math.PI / 4, sz: 0.8 });
   for (const [x, y, z, w, h] of [[22.4, 51.5, 7.4, 0.8, 1.1], [4.4, yt + 4.4, 25.4, 0.8, 1], [5.9, yt + 4.4, 25.4, 0.8, 1], [-9, yc + 1.2, 47.7, 1, 1], [-6.2, yc + 1.2, 47.7, 1, 1]]) v.bloque(w, h, 0.2, '#ffdf9e', { x, y, z });
-  m.pon(...cinta([[21.8, 15.4], [21.2, 18.6], [20.6, 23.5], [21, 29.4], [20.4, 34.6], [22.2, 38.6], [24, 43.4], [24.4, 47.6], [26, 55], [27.4, 62], [30, 71], [33.5, 80], [37, 92]], (t) => mezcla(0.62, 0.4, tope(t * 2)), ['#d4f0fa', '#a9dcf0'], 0.3));
+  m.pon(...cinta([[21.8, 15.4], [21.2, 18.6], [20.6, 23.5], [21, 29.4], [20.4, 34.6], [22.2, 38.6], [24, 43.4], [24.4, 47.6], [26, 55], [27.4, 62], [30, 71], [33.5, 80], [37, 92]], (t) => mezcla(0.62, 0.4, tope(t * 2)), ['#d4f0fa', '#a9dcf0'], () => 0.3));
   G.add(enSuSitio(new T.Mesh(m.geometria(0), mate({ side: T.DoubleSide }))), enSuSitio(new T.Mesh(v.geometria(0), brillo({ vertexColors: true, noche: '#ffb648', side: T.DoubleSide }))));
   const W = (x, y, z) => { const X = (x - PICO.x) * Q, Z = z * Q; return [cen.x + X * co + Z * se, y * Q + BAJA, cen.z - X * se + Z * co]; };
   G.add(halos([[...W(22.4, 53, 8), 11 * Q], [...W(5.1, yt + 4.4, 26), 8 * Q], [...W(-7.6, 12, 49), 8 * Q]], '#ffb85c', 0.42));

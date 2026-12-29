@@ -7,13 +7,13 @@ const { PI, sin, cos, abs, max, min, round } = Math, ARO = PI * 2, C0 = new T.Co
 export const ABANICO = { tronco: '#4b2f96', rama: '#7b4fd6', punta: '#c79bff', polipo: '#fff3e0', tela: '#8a4fd0', orilla: '#f3b6f0', luz: ['#ffe08e', '#9ff5e2', '#ffc0dc'] };
 /**
  * El abanico: una gorgonia de verdad, no una reja. Crece por anillos: cada nudo nace del más cercano del anillo de adentro, y algunos vecinos se cosen entre sí. `R`, su alto; `A`, cuánto abre a cada lado.
- * Plegado es un haz angosto a media altura; al llegar se abre como abanico y se enciende del pie a las puntas.
+ * Cerrado es un abanico chico, a media altura; al llegar se abre como abanico y se enciende del pie a las puntas.
  */
 export function granAbanico(m, a, h, { c = 2, R = 15, A = 1.27, ancho = 1.13, K = ABANICO, dia = 0.12 } = {}) {
   const az = semilla(2121), anillos = [[0.2, 5], [0.36, 9], [0.52, 15], [0.68, 21], [0.8, 27], [0.915, 27]], N = [[{ r: 0.03, f: 0 }]];
   anillos.forEach(([r, n], k) => N.push(Array.from({ length: n }, (_, i) => { const u = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, fin = k === 5; return { r: r * (1 + (az() - 0.5) * 0.05) * (1 - 0.1 * abs(u) ** 3) * (fin ? 1 + 0.075 * cos(i * 2.1) : 1), f: (u + (fin ? 0 : (az() - 0.5) * 0.6) / n) * A * mezcla(0.8, 1, min(1, r * 1.12)) }; })));
   const P = ({ r, f }, z = 0) => [sin(f) * r * R * ancho, cos(f) * r * R, 0.14 * sin(f * 7 + r * 9) + z], g = [0.8, 0.5, 0.36, 0.26, 0.2, 0.16, 0.13];
-  const art = (r, luz = 0.2) => ({ c, sinSombra: true, en: [0, 0, 0], ang: 99, s: 0.55, t: [0.04, 0.72], luz, l: [0.42 + r * 0.38, 0.56 + r * 0.42] });
+  const art = (r, luz = 0.2) => ({ c, sinSombra: true, en: [0, 0, 0], ang: 99, s: 0.5, t: [0.04, 0.72], luz, l: [0.42 + r * 0.38, 0.56 + r * 0.42] });
   // La tela: once hojas de coral, lisas y con su orilla en ondas, que se montan un poco una sobre otra. Dan el cuerpo que se ve desde la plaza; las ramas van por encima, como nervios, y sobresalen.
   const HJ = 11; for (let q = 0; q < HJ; q++) { const f0 = ((q + 0.5) / HJ) * 2 * A - A, w = (A / HJ) * 1.16, z = q % 2 ? -0.2 : -0.42, hoja = (i, j, d) => { const u = (j / 8) * 2 - 1, v = i / 9, r = 0.05 + 0.75 * v * (1 - 0.13 * u * u) * (1 + 0.025 * sin(u * 9 + q)) * (1 - 0.05 * abs(f0) ** 2), f = f0 * mezcla(0.86, 1, v) + u * w * (0.55 + 0.45 * v), [x, y] = P({ r, f }); return [x, y, z + 0.5 * v * (1 - u * u) * 0.5 + 0.12 * sin(v * 9 + u * 3) - d, v > 0.95 ? K.orilla : mez(mez(K.tronco, K.tela, v * 1.25), K.orilla, abs(u) > 0.9 ? 0.35 : paso(0.8, 1, v) * 0.4)]; };
     a.con(art(0.45, 0.35), () => { a.pon(...manta(9, 8, (i, j) => hoja(i, j, 0), true)); a.pon(...manta(9, 8, (i, j) => hoja(i, j, 0.1))); }); }

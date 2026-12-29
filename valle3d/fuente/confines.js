@@ -4,3 +4,5 @@ export const VOLCAN = { abajo: '#325e63', arriba: '#719c87', luz: '#ffd698', fre
 export const confines = () => [];
 /** (788) Para las postales de lugares.js, los picos con nieve de siempre. */
 export const fondoDeFranja = () => null;
+/** Dónde no crecen los pinos de la otra orilla: por aquí, en ningún lado falta. */
+export const sinPinos = () => false;

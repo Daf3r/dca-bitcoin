@@ -25,6 +25,8 @@ function placaDeCarey(m, pol, { alto = 1.5, tonos, sem = 1, n = 6 } = {}) {
   const az = semilla(sem * 71 + 3), c0 = pol.reduce((s, q) => [s[0] + q[0] / pol.length, s[1] + q[1] / pol.length], [0, 0]), per = [], K = tonos.map((t) => new T.Color(t)), C = new T.Color(), vetas = Array.from({ length: 16 }, () => az());
   pol.forEach((q, i) => { const w = pol[(i + 1) % pol.length]; for (let j = 0; j < n; j++) per.push([mezcla(q[0], w[0], j / n), mezcla(q[1], w[1], j / n)]); });
   const M = per.length, V = (k, h, i) => { const q = per[((i % M) + M) % M], a = mezcla(c0[0], q[0], k), r = mezcla(c0[1], q[1], k), p = new T.Vector3(...enCarey(a, r)), A = new T.Vector3(...enCarey(a + 0.5, r)), B = new T.Vector3(...enCarey(a, r - 0.01)), N = new T.Vector3().crossVectors(A.sub(p), B.sub(p)).normalize(); if (N.y < 0) N.negate(); const d = DESPEJA(p.x, p.y, p.z, 1.3, 2.6), o = p.clone().addScaledVector(N, h * d - (1 - d) * 0.9); if (d < 0.98) o.y = Math.min(o.y, altura(p.x, p.z) + h * d + d - 0.25); o.N = N; return o; };
+  // La placa que el camino o el arrecife casi se comen no se pone: de ella solo asomarían astillas.
+  { let ve = 0, n0 = 0; for (let k = 0.1; k < 0.95; k += 0.15) for (let j = 0; j < M; j += 2) { const q = V(k, alto, j); n0++; if (q.y > altura(q.x, q.z) + 0.25) ve++; } if (ve < n0 * 0.45) return; }
   const F = [[0.985, -0.7], [0.975, 0.42], [0.93, 0.62], [0.9, 0.66], [0.72, 0.84], [0.45, 0.96], [0.2, 1], [0.01, 1]];
   const g = manta(F.length, M, (j, l) => { const [k, h] = F[l], v = V(k, l ? h * alto : h, j), e = vetas[Math.floor((j / M) * 16) % 16]; C.copy(K[l < 3 ? 0 : 1]); if (l >= 3) C.lerp(K[2], paso(0.9, 0.55, k)).lerp(K[3], paso(0.5, 0.1, k)).lerp(K[4], e > 0.62 ? 0.42 * paso(0.95, 0.6, k) : 0); return [v.x, v.y, v.z, `#${C.getHexString()}`]; });
   alDerecho(g[0], V(0.01, 0, 0).N); m.pon(...g); PLACAS_T.push({ V, M, F, alto, c: V(0.01, alto, 0) });
@@ -103,26 +105,26 @@ const suaveT = (k) => k * k * (3 - 2 * k);
 // ── La cara ──
 const CAB = { x: 7.6, y: 14.4, z: 36.4, ry: -0.22, rx: -0.1, s: 1.12 };
 /** La cabeza por anillos: [alto del centro, z, medio ancho, hacia arriba, hacia abajo]. La nariz es corta y redonda. */
-const ANILLOS = [[0.3, -9, 4.6, 4, 4.6], [0.8, -5.6, 5.7, 5, 5], [1, -2.4, 6.7, 5.7, 5.2], [0.8, 0.8, 6.9, 5.7, 5], [0.3, 3.6, 6.2, 5, 4.5], [-0.2, 5.7, 4.9, 3.9, 3.7], [-0.6, 7.2, 3.3, 2.6, 2.6], [-0.85, 8.15, 1.75, 1.45, 1.5], [-0.95, 8.55, 0.06, 0.06, 0.06]];
-const anillo = (() => { const c = [0, 2, 3, 4].map((k) => new T.CatmullRomCurve3(ANILLOS.map((a) => new T.Vector3(a[1], a[k], 0)), false, 'centripetal')); return (t) => { const [y, w, a, b] = c.map((q) => q.getPoint(t)); return [y.y, y.x, w.y, Math.max(0.03, a.y), Math.max(0.03, b.y)]; }; })();
+const ANILLOS = [[0.3, -9, 4.6, 4, 4.6], [0.8, -5.6, 5.7, 5, 5], [1, -2.4, 6.7, 5.7, 5.2], [0.8, 0.8, 6.9, 5.7, 5], [0.2, 3.5, 6.3, 4.5, 4.6], [-0.35, 5.7, 5.2, 3.05, 3.8], [-0.85, 7.5, 3.75, 2.05, 2.75], [-1.1, 8.6, 2.3, 1.32, 1.72], [-1.18, 9.02, 1.2, 0.72, 0.9], [-1.2, 9.16, 0.004, 0.004, 0.004]];
+const anillo = (() => { const c = [0, 2, 3, 4].map((k) => new T.CatmullRomCurve3(ANILLOS.map((a) => new T.Vector3(a[1], a[k], 0)), false, 'centripetal')); return (t) => { const [y, w, a, b] = c.map((q) => q.getPoint(t)); return [y.y, y.x, w.y, Math.max(0.003, a.y), Math.max(0.003, b.y)]; }; })();
 /** Dónde toca la cara quien viene de frente por (x, y): su z. */
 function frente(x, y) { for (let i = 400; i > 0; i--) { const [cy, z, w, a, b] = anillo(i / 400), v = (y - cy) / (y > cy ? a : b); if ((x / w) ** 2 + v * v <= 1) return z; } return 0; }
 /** Un punto de la cara y hacia dónde mira ahí su piel. */
 function enCara(x, y) { const e = 0.12, z = frente(x, y), n = new T.Vector3(-(frente(x + e, y) - frente(x - e, y)) / (2 * e), -(frente(x, y + e) - frente(x, y - e)) / (2 * e), 1).normalize(); return { p: new T.Vector3(x, y, z), n }; }
 /** Los ojos: dónde, cuánto se abren hacia los lados y su tamaño. Miran casi de frente, un poco hacia el pueblo. */
-const OJO = { x: 3.75, y: 1.75, z: 3.95, ry: 0.5, rx: 0.02, rz: 0.17, r: 2.28, sx: 0.98 };
+const OJO = { x: 3.95, y: 2.35, z: 4.75, ry: 0.34, rx: -0.04, rz: 0.1, r: 2.42, sx: 1 };
 const enMundo = (() => { const m = new T.Matrix4().compose(new T.Vector3(CAB.x, CAB.y, CAB.z), new T.Quaternion().setFromEuler(new T.Euler(CAB.rx, CAB.ry, 0, 'YXZ')), new T.Vector3(CAB.s, CAB.s, CAB.s)); return m; })();
 const OJOS = [-1, 1].map((l) => ({ c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: new T.Vector3(1, 0, 0).applyEuler(new T.Euler(OJO.rx, OJO.ry * l, -OJO.rz * l, 'YXZ')).transformDirection(enMundo).toArray() }));
 function ojo(c, l) {
   const { r, sx } = OJO, casq = (R, col, th, mira, o = {}) => c.en({ rx: mira[0], ry: mira[1] }, () => { const g = new T.SphereGeometry(R, 32, o.m ?? 8, 0, ARO, 0, th); g.rotateX(Math.PI / 2); c.pon(g, col, o); });
   c.en({ x: OJO.x * l, y: OJO.y, z: OJO.z, rx: OJO.rx, ry: OJO.ry * l, rz: -OJO.rz * l, sx, sy: 1, sz: 1 }, () => {
-    c.pon(new T.SphereGeometry(r, 32, 20), '#fff8ea'); const M = [0.02, -0.2 * l];
-    casq(r * 1.012, '#5d3216', 0.86, M); casq(r * 1.02, '#8a4f26', 0.79, [M[0] + 0.05, M[1]]); casq(r * 1.03, '#2a1610', 0.6, M);
-    casq(r * 1.045, '#ffffff', 0.235, [M[0] - 0.33, M[1] + 0.27], { m: 5 }); casq(r * 1.045, '#ffffff', 0.115, [M[0] + 0.3, M[1] - 0.26], { m: 4 }); casq(r * 1.026, '#c98a4c', 0.17, [M[0] + 0.62, M[1] + 0.1], { m: 4 });
-    // Los párpados: el de arriba en arco y caído hacia afuera, que da una mirada tranquila; el de abajo, apenas. El borde de cada uno, redondo.
+    c.pon(new T.SphereGeometry(r, 32, 20), '#fffaf0'); const M = [0.04, -0.37 * l];
+    // El iris, grande y redondo; la pupila, casi todo él, y dos luces arriba del mismo lado: mira a quien la mira.
+    casq(r * 1.012, '#3f7f8c', 0.88, M); casq(r * 1.02, '#5aa9a8', 0.8, M); casq(r * 1.03, '#1d2233', 0.66, M);
+    casq(r * 1.045, '#ffffff', 0.25, [M[0] - 0.34, M[1] + 0.24], { m: 5 }); casq(r * 1.045, '#ffffff', 0.12, [M[0] + 0.3, M[1] - 0.3], { m: 4 }); casq(r * 1.026, '#8fd6cc', 0.2, [M[0] + 0.62, M[1] + 0.02], { m: 4 });
+    // El párpado de arriba, en arco y caído hacia afuera, que da una mirada tranquila; su borde, redondo.
     const parpado = (R, th, inclina, col, canto, ojoN) => { const g = new T.SphereGeometry(R, 36, 12, 0, ARO, 0, th), B = new T.TorusGeometry(R * Math.sin(th), 0.13, 8, 44); B.rotateX(Math.PI / 2); B.translate(0, R * Math.cos(th), 0); for (const [q, k] of [[g, col], [B, canto]]) { const N = q.attributes.position; const uv = Array.from({ length: N.count }, (_, i) => [N.getX(i) + 40, N.getZ(i), q === g ? 0.55 : 0]); q.rotateX(inclina); c.pon(q, k, { piel: (i) => uv[i], ojo: ojoN }); } };
-    parpado(r * 1.085, 1.3, -0.74, PIEL[1], '#31487e', l > 0 ? 2 : 1);
-    c.en({ rx: Math.PI }, () => parpado(r * 1.075, 1.16, 0.5, PIEL[1], '#5377ae', 0));
+    parpado(r * 1.085, 1.28, -0.98, PIEL[2], '#4a6aa8', l > 0 ? 2 : 1);
   });
 }
 function cara(c) {
@@ -130,18 +132,18 @@ function cara(c) {
   const g = manta(S + 1, N, (i, j) => {
     const [cy, z, w, a, b] = anillo(i / N), t = (j / S) * ARO - Math.PI / 2, x = Math.cos(t) * w, s = Math.sin(t), y = cy + s * (s > 0 ? a : b);
     // Abajo, crema; el pico, miel; en los cachetes, un rubor. Entre un color y otro no hay corte.
-    const panza = paso(-0.18, -0.52, s + 0.02 * z), pico = paso(5.4, 7.2, z - Math.max(0, y - 1.4) * 0.8) * (1 - panza), rubor = 0.8 * paso(1.75, 0.5, R.set(Math.abs(x) - 5.35, (y + 1.15) * 1.25, z - 4.1).length());
-    uv.push([z + 30, t * 6, (1 - panza) * (1 - pico) * (1 - rubor)]);
-    return [x, y, z, tinte(tinte(tinte(tinte(PIEL[1], PIEL[2], s), PANZA, panza), '#f0d79b', pico), '#ff9d92', rubor)];
+    const panza = paso(-0.2, -0.42, s + 0.02 * z), R1 = R.set(x * 0.62, (y + 1.55) * 1.02, 0).length(), pico = paso(3.5, 3.1, R1) * paso(4.6, 5.4, z) * (1 - panza), rubor = 0.85 * paso(1.7, 0.5, R.set(Math.abs(x) - 5.5, (y + 1.35) * 1.25, z - 4.3).length());
+    uv.push([z + 30, t * 6, (1 - panza) * (1 - pico) * (1 - rubor) * paso(7, 4.6, z)]);
+    return [x, y, z, tinte(tinte(tinte(tinte(PIEL[1], PIEL[2], s), PANZA, panza), '#f8ecd0', pico), '#ff9d92', rubor)];
   });
   const P = g[0].attributes.position.array; alDerecho(g[0], (i) => ({ x: P[i * 3], y: P[i * 3 + 1] - 0.4, z: 0 })); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] });
   for (const l of [-1, 1]) {
     ojo(c, l);
-    { const { p, n } = enCara(0.72 * l, 0.12); c.en({ x: p.x, y: p.y, z: p.z }, () => { const e = new T.SphereGeometry(0.27, 12, 8); e.scale(0.8, 1.1, 0.5); e.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), n)); c.pon(e, '#6b4426'); }); }
+    { const { p, n } = enCara(0.66 * l, -0.35); c.en({ x: p.x, y: p.y, z: p.z }, () => { const e = new T.SphereGeometry(0.23, 12, 8); e.scale(0.85, 1.1, 0.5); e.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), n)); c.pon(e, '#5c5478'); }); }
   }
-  // La sonrisa: un trazo que va pegado a la cara, con su piquito al medio y las puntas para arriba.
-  const Q = []; for (let i = -16; i <= 16; i++) { const k = i / 16, x = 5.5 * k, y = -1.72 - 0.42 * Math.sin(Math.min(1, Math.abs(k) * 2.1) * Math.PI) * 0.6 + 1.3 * Math.abs(k) ** 2.4, { p, n } = enCara(x, y); Q.push(p.addScaledVector(n, 0.03)); }
-  { const K = new T.CatmullRomCurve3(Q), b = new T.TubeGeometry(K, 72, 0.17, 8), C = '#3a221c'; c.pon(b, C); for (const q of [Q[0], Q[32]]) c.esfera(0.2, C, { x: q.x, y: q.y, z: q.z }, { n: 10 }); }
+  // La sonrisa: ancha y abierta hacia arriba, con el piquito apenas marcado al medio y un hoyuelo en cada punta.
+  const Q = []; for (let i = -16; i <= 16; i++) { const k = i / 16, x = 5.1 * k, y = -2.95 + 0.2 * Math.exp(-((k / 0.09) ** 2)) + 2.05 * Math.abs(k) ** 1.9, { p, n } = enCara(x, y); Q.push(p.addScaledVector(n, 0.03)); }
+  { const K = new T.CatmullRomCurve3(Q), b = new T.TubeGeometry(K, 72, 0.15, 8), C = '#3b2f4a'; c.pon(b, C); for (const q of [Q[0], Q[32]]) c.esfera(0.24, C, { x: q.x, y: q.y, z: q.z }, { n: 10 }); }
   // Las placas de la frente, y su estrella de mar.
   const arriba = (z, a) => { const t = (() => { let m = 0; for (let i = 0; i < 200; i++) if (Math.abs(anillo(i / 200)[1] - z) < Math.abs(anillo(m)[1] - z)) m = i / 200; return m; })(), at = (T0, A0) => { const [cy, Z, w, u] = anillo(T0); return new T.Vector3(Math.sin(A0) * w, cy + Math.cos(A0) * u, Z); }, p = at(t, a), d = at(t + 0.01, a).sub(at(t - 0.01, a)).normalize(), e = at(t, a + 0.02).sub(at(t, a - 0.02)).normalize(), n = new T.Vector3().crossVectors(d, e).normalize(); if (n.y < 0) n.negate(); return new T.Matrix4().makeBasis(d, n, new T.Vector3().crossVectors(d, n)).setPosition(p); };
   for (const [z, a, A, B, k] of [[0.7, 0, 1.75, 1.7, 1], [-2.9, 0, 1.6, 1.6, 0], [-1.3, 0.42, 1.6, 1.25, 0], [-1.3, -0.42, 1.6, 1.25, 0], [-4.6, 0.4, 1.4, 1.2, 0], [-4.6, -0.4, 1.4, 1.2, 0], [3.4, 0.2, 1.05, 0.85, 0], [3.4, -0.2, 1.05, 0.85, 0]]) placaDePiel(c, arriba(z, a), A, B, k ? '#34508f' : '#40609f', '#2c4179', { alto: 0.2 });

@@ -42,6 +42,11 @@ export const SUELO = {
       roca = max(al*smoothstep(.0, .8, P.y - (P.z < -12. ? .4 : 8.4)), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2)); nieve = 0.;
       piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
       piedra = mix(piedra, mix(vec3(.045,.12,.16), vec3(.09,.20,.25), bn), cu); piedra = mix(piedra, mix(vec3(.040,.150,.175), vec3(.080,.245,.250), bn), al*smoothstep(14.6, 15.6, P.y));
+      // Debajo del borde no hay carey sino su panza, en sombra; y del lado del mirador, donde el terreno tapa las placas, se pintan las que faltan: su junta clara y sus vetas de miel.
+      piedra = mix(piedra, mix(vec3(.52,.42,.30), vec3(.66,.54,.38), bn), cu*smoothstep(14.4, 13.4, P.y));
+      { vec2 k = vec2(atan(P.z + 8., P.x - 3.)*6.1, (P.y - 14.6)/5.3); k.x += .5*mod(floor(k.y), 2.); vec2 d = fract(k) - .5, w = abs(d)*vec2(6.2, 5.3); float ju = min(3.1 - w.x, 2.65 - w.y), az = atan(d.y, d.x) + azar1(floor(k))*6.28, r = length(d);
+        vec3 pl = mix(vec3(.10,.38,.42), vec3(.04,.20,.28), smoothstep(.05, .5, r)); pl = mix(pl, vec3(.50,.52,.34), smoothstep(-.2, 1., sin(az*5.))*smoothstep(.48, .08, r)*.5); pl = mix(vec3(.80,.70,.50), pl, smoothstep(.16, .5, ju));
+        piedra = mix(piedra, pl, cu*smoothstep(25., 28., P.x)*smoothstep(-24., -21., P.z)*smoothstep(14.4, 15.2, P.y)); }
       { vec3 co = mix(vec3(.70,.24,.27), vec3(.86,.42,.30), smoothstep(.35, .65, cn)); co = mix(co, vec3(.52,.28,.60), smoothstep(.55, .75, ruido(P.xz*.16 + 21.))); co = mix(co, vec3(.95,.70,.52), smoothstep(.62, .8, bn)*.2); float es = fract((P.y - 31.6)/3.9); co *= mix(.72, 1.06, smoothstep(.0, .5, es)); co = mix(co, vec3(.97,.80,.66), smoothstep(.74, .86, es)*smoothstep(1., .93, es)*.7); piedra = mix(piedra, co*(.86 + .22*an), ar); }
       prado = mix(vec3(.50,.50,.24), vec3(.66,.61,.33), smoothstep(.25, .75, ruido(P.xz*2.2)));
       if (uSeca > .004) { prado = mix(prado, vec3(.80, .66, .36)*(.86 + .2*ruido(P.xz*2.2)), uSeca*.9); piedra = mix(piedra, mix(piedra, vec3(dot(piedra, vec3(.3, .55, .15)))*vec3(1.30, 1.08, .92), .34)*1.06, uSeca*ar); }

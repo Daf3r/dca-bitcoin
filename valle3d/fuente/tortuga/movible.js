@@ -32,8 +32,8 @@ export class Movible extends Modelo {
 }
 const CABEZA = `attribute vec4 aP, aE, aD, aK; uniform vec3 uLlega; float luzC, prC; vec3 giraC(vec3 v, vec3 e, float a){ float c = cos(a), s = sin(a); return v*c + cross(e, v)*s + e*dot(e, v)*(1. - c); }`;
 const MUEVE = `{ float z = aP.w < .5 ? uLlega.x : aP.w < 1.5 ? uLlega.y : uLlega.z, l10 = floor(aK.x/10. + .001), t0 = aK.x - l10*10., k = clamp((z - t0)/max(aK.y - t0, .001), 0., 1.); k = k*k*(3. - 2.*k); k += .07*sin(k*3.14159)*k*step(.05, abs(aE.w)); luzC = l10*.1; prC = clamp((z - aK.z)/max(aK.w - aK.z, .001), 0., 1.);
-  if (aE.w > 50.) { // un abanico: se pliega entero alrededor de su pie, y sus varas quedan una detrás de otra
-    vec3 q = transformed - aP.xyz; float r = length(q.xy)*mix(aD.w, 1., k), th = atan(q.x, q.y), ab = th*mix(.13, 1., k); transformed = aP.xyz + vec3(sin(ab)*r, cos(ab)*r, q.z + (1. - k)*th*.55);
+  if (aE.w > 50.) { // un abanico: se cierra a la mitad alrededor de su pie, como un abanico chico, y al llegar se abre
+    vec3 q = transformed - aP.xyz; float r = length(q.xy)*mix(aD.w, 1., k), th = atan(q.x, q.y), ab = th*mix(.44, 1., k); transformed = aP.xyz + vec3(sin(ab)*r, cos(ab)*r, q.z + (1. - k)*th*.2);
   } else transformed = aP.xyz + giraC((transformed - aP.xyz)*mix(aD.w, 1., k), aE.xyz, aE.w*(1. - k)) + aD.xyz*(1. - k);
 #ifdef USE_COLOR
   if (aE.w < 50.) vNormal = normalize(normalMatrix*giraC(normal, aE.xyz, aE.w*(1. - k)));
