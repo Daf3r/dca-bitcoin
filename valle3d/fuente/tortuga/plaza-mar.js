@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { MAR, cuernos, flotador, manta, placaDeCarey, red, soga, tortuguita, tronco } from './piezas-mar.js';
 import { abanico, conLuz, los2, ojo, ronda, sombra, arco as arcoDe } from './casas.js';
+import { ALERO, FAROL, medioArco, poste, TARIMA, tarima, TRASERA } from './quiosco.js';
 import { mezcla, mezclaColor as entre, Modelo, paso, semilla } from './util.js';
 
 const { PI, sin, cos, abs, max, min } = Math, ARO = PI * 2;
@@ -32,25 +33,25 @@ export function caparazonDePlacas(m, R, H, { C = ['#ffe9bd', '#1f5a68', '#2b8a86
   });
 }
 
-/** El quiosco: piso de piedra de coral, ocho horcones con soga, barandas de red y el techo, un caparazón entero. */
+/** El quiosco: piso de piedra de coral con su rampa por detrás, ocho horcones con soga, barandas de red y el techo, un caparazón entero. Las medidas son las de ../quiosco.js: ahí caben de pie los osos grandes. */
 export function quiosco(m, v, X, Z, y = 0) {
-  const R = 2.15, n = 8;
+  const R = 2.15, n = 8, T0 = TARIMA, S = ALERO;
   los2(m, v, { x: X, y, z: Z, ry: PI / 8 }, () => {
-    m.cil(R + 0.3, R + 0.36, 0.74, '#e9cbb0', { y: 0.36, n: 24 }).cil(R + 0.4, R + 0.4, 0.15, MAR.cal, { y: 0.8, n: 24 });
-    const az = semilla(5); for (let i = 0; i < 24; i++) { const a = ((i + 0.5) / 24) * ARO; if (cos(a - PI / 8 + 0.0) > 0.93) continue; m.esfera(1, ['#f3dcc0', '#e2b9a0', '#f7e8d2'][i % 3], { x: sin(a) * (R + 0.33), y: 0.24 + (i % 2) * 0.24, z: cos(a) * (R + 0.33), ry: a, sx: 0.32, sy: 0.17, sz: 0.1, n: 7, m: 5 }); } void az;
-    m.en({ ry: -PI / 8 }, () => m.bloque(1.5, 0.26, 0.6, '#f3dcc0', { y: 0.13, z: R + 0.72, r: 0.08 }).bloque(1.3, 0.26, 0.5, MAR.cal, { y: 0.4, z: R + 0.5, r: 0.08 }));
+    tarima(m, R, y);
+    // Piedras de coral en el zócalo, menos en el escalón de adelante y en la rampa de atrás.
+    for (let i = 0; i < 26; i++) { const a = ((i + 0.5) / 26) * ARO, f = cos(a - (TRASERA ? 0 : PI / 8) + PI / 8); if (abs(f) > 0.9) continue; m.esfera(1, ['#f3dcc0', '#e2b9a0', '#f7e8d2'][i % 3], { x: sin(a) * (R + 0.2), y: 0.2 + (i % 2) * 0.26, z: cos(a) * (R + 0.2), ry: a, sx: 0.32, sy: 0.17, sz: 0.1, n: 7, m: 5 }); }
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * ARO, x = cos(a) * R, z = sin(a) * R, b = a + PI / n, q = R * cos(PI / n), L = 2 * R * sin(PI / n);
-      m.tubo([[x, 0.8, z], [x * 1.01, 2.2, z * 1.01], [x, 3.6, z]], (t) => 0.125 - 0.025 * t, [MAR.tronco2, MAR.tronco3], { n: 8, tramos: 4, tapas: false });
-      for (const yy of [1.02, 3.3]) m.cil(0.16, 0.16, 0.2, MAR.soga, { x, y: yy, z, n: 9 });
-      m.tubo([[x * 0.98, 3.1, z * 0.98], [x * 1.12, 3.4, z * 1.12], [x * 1.26, 3.62, z * 1.26]], 0.06, MAR.tronco3, { n: 5, tramos: 3 });
-      if (abs(b - PI / 2 + PI / 8) > 0.3) m.en({ x: cos(b) * q, z: sin(b) * q, ry: -b + PI / 2 }, () => { m.cil(0.055, 0.055, L, MAR.tronco3, { y: 1.75, rz: PI / 2, n: 7 }).cil(0.045, 0.045, L, MAR.tronco3, { y: 1.12, rz: PI / 2, n: 7 }); red(m, (u, w) => [(u - 0.5) * L, 1.73 - w * 0.6, 0], 5, 2, { r: 0.014, filo: null, c: MAR.soga }); });
+      const a = poste(i), mitad = medioArco(i), x = cos(a) * R, z = sin(a) * R, b = a + mitad, q = R * cos(mitad), L = 2 * R * sin(mitad);
+      m.tubo([[x, T0, z], [x * 1.01, 2.4, z * 1.01], [x, 3.6 + S, z]], (t) => 0.125 - 0.025 * t, [MAR.tronco2, MAR.tronco3], { n: 8, tramos: 4, tapas: false });
+      for (const yy of [T0 + 0.14, 3.3 + S]) m.cil(0.16, 0.16, 0.2, MAR.soga, { x, y: yy, z, n: 9 });
+      m.tubo([[x * 0.98, 3.1 + S, z * 0.98], [x * 1.12, 3.4 + S, z * 1.12], [x * 1.26, 3.62 + S, z * 1.26]], 0.06, MAR.tronco3, { n: 5, tramos: 3 });
+      if (i !== 1 && i !== TRASERA?.tramo) m.en({ x: cos(b) * q, z: sin(b) * q, ry: -b + PI / 2 }, () => { m.cil(0.055, 0.055, L, MAR.tronco3, { y: T0 + 0.87, rz: PI / 2, n: 7 }).cil(0.045, 0.045, L, MAR.tronco3, { y: T0 + 0.24, rz: PI / 2, n: 7 }); red(m, (u, w) => [(u - 0.5) * L, T0 + 0.85 - w * 0.58, 0], 5, 2, { r: 0.014, filo: null, c: MAR.soga }); });
     }
-    m.torno([[R + 0.02, -0.09], [R + 0.16, 0], [R + 0.02, 0.09], [R - 0.1, 0], [R + 0.02, -0.09]], MAR.tronco3, { y: 3.62, n: 24 });
-    m.en({ y: 3.98 }, () => caparazonDePlacas(m, R + 0.82, 1.62, { giro: -PI / 8 }));
+    m.torno([[R + 0.02, -0.09], [R + 0.16, 0], [R + 0.02, 0.09], [R - 0.1, 0], [R + 0.02, -0.09]], MAR.tronco3, { y: 3.62 + S, n: 24 });
+    m.en({ y: 3.98 + S }, () => caparazonDePlacas(m, R + 0.82, 1.62, { giro: -PI / 8 }));
     // Bajo el alero, conchas colgadas: una por horcón y otra en medio.
-    for (let i = 0; i < 16; i++) { const a = (i / 16) * ARO; m.en({ ry: -PI / 8 }, () => m.en({ x: sin(a) * (R + 0.82) * 1.065 * 1.07, y: 3.86, z: cos(a) * (R + 0.82) * 1.065 * 0.96, ry: a, rz: PI, s: 0.3 }, () => m.pon(...conchita(i % 2 ? MAR.coral : MAR.cal)))); }
-    flotador(m, v, 0, 2.9, 0, 0.26, '#ffe7b0'); m.cil(0.02, 0.02, 1.75, MAR.soga2, { y: 3.98, n: 5 });
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * ARO; m.en({ ry: -PI / 8 }, () => m.en({ x: sin(a) * (R + 0.82) * 1.065 * 1.07, y: 3.86 + S, z: cos(a) * (R + 0.82) * 1.065 * 0.96, ry: a, rz: PI, s: 0.3 }, () => m.pon(...conchita(i % 2 ? MAR.coral : MAR.cal)))); }
+    m.en({ x: FAROL * sin(PI / 8), z: -FAROL * cos(PI / 8) }, () => v.en({ x: FAROL * sin(PI / 8), z: -FAROL * cos(PI / 8) }, () => { flotador(m, v, 0, 2.9 + S, 0, 0.26, '#ffe7b0'); m.cil(0.02, 0.02, 1.6, MAR.soga2, { y: 3.95 + S, n: 5 }); }));
   });
 }
 const conchitas = new Map();
@@ -166,8 +167,8 @@ let hojaG; const hojaAlm = () => { if (hojaG) return hojaG; const F = [[0, 0.03]
 /** Las puntas de rama del almendro: [x, y, z, ancho de la copa, de qué piso]. Dos pisos abiertos: el de abajo, ancho y a la altura de los aleros; el de arriba, chico y corrido. Entre los dos y por encima se ven las casas. */
 const COPAS = [[-3.5, 4.15, 0.3, 1.5, 0], [-1.7, 4.45, 1.75, 1.4, 0], [1.0, 4.25, 2.0, 1.45, 0], [3.1, 4.5, 0.5, 1.45, 0], [2.4, 4.3, -1.7, 1.4, 0], [-1.2, 4.35, -2.0, 1.45, 0], [-1.35, 6.05, 0.2, 1.3, 1], [0.75, 6.35, 0.5, 1.35, 1], [0.1, 6.15, -1.0, 1.2, 1]];
 /** El almendro de playa: tronco gris a la vista, con sus raíces, ramas casi acostadas y rosetas de hojas grandes, unas ya rojas. Las hojas van en `H`, que se mece. Mide 9.6 × 7 × 6.6 m. */
-export function almendro(m, H, X, Z, y = 0) {
-  const g = new T.CylinderGeometry(1, 1, 1, 16, 8).translate(0, 0.5, 0), p = g.attributes.position, eje = (t) => 0.3 * sin(t * 3.2);
+export function almendro(m, H, X, Z, y = 0, pie = X) {
+  const g = new T.CylinderGeometry(1, 1, 1, 16, 8).translate(0, 0.5, 0), p = g.attributes.position, eje = (t) => (pie - X) * (1 - paso(0.32, 0.72, t)) + 0.3 * sin(t * 3.2) * paso(0.3, 0.8, t);
   for (let i = 0; i < p.count; i++) { const t = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), q = Math.hypot(p.getX(i), p.getZ(i)), raiz = max(0, cos(a * 5 + 0.7)) ** 1.6 * 1.1 * (1 - min(1, t * 2.4)) ** 2.4, r = q * (0.62 - t * 0.38 + (1 - min(1, t * 5)) ** 2 * 0.2 + raiz); p.setXYZ(i, cos(a) * r + eje(t), t * 6.1 - 0.1, sin(a) * r); }
   g.computeVertexNormals(); m.pon(g, (_x, yy) => (sin(yy * 6) > 0.72 ? '#a08e78' : '#bba890'), { x: X, y, z: Z });
   const az = semilla(21), V = [['#2f7d45', '#55a658'], ['#3b8f4a', '#74bd62'], ['#4b9d4f', '#93cf6c']], ROJ = [['#b8352c', '#ee5f4a'], ['#d8702c', '#f7ac50']];
@@ -181,8 +182,8 @@ export function almendro(m, H, X, Z, y = 0) {
     }
   }
   // La rama baja hacia la plaza, donde se posa el tecolote.
-  m.tubo([[X + 0.2, y + 2.5, Z + 0.3], [X + 1.4, y + 3.35, Z + 1.3], [X + 2.7, y + 3.98, Z + 2.1], [X + 3.9, y + 4.3, Z + 2.7]], (t) => 0.24 - 0.16 * t, '#ab987f', { n: 7, tramos: 8 });
-  H.en({ x: X + 4.1, y: y + 4.4, z: Z + 2.75, s: 0.85 }, () => { for (let i = 0; i < 6; i++) H.pon(hojaAlm(), i === 4 ? ROJ[0] : V[i % 3], { ry: i * 1.047, rx: 0.1 + (i % 2) * 0.25 }); });
+  m.tubo([[X + 0.1, y + 4.0, Z + 0.1], [X + 1.5, y + 4.31, Z + 1.1], [X + 2.7, y + 4.05, Z + 1.95], [X + 3.9, y + 4.5, Z + 2.5]], (t) => 0.24 - 0.16 * t, '#ab987f', { n: 7, tramos: 8 });
+  H.en({ x: X + 4.25, y: y + 4.62, z: Z + 2.4, s: 0.85 }, () => { for (let i = 0; i < 6; i++) H.pon(hojaAlm(), i === 4 ? ROJ[0] : V[i % 3], { ry: i * 1.047, rx: 0.1 + (i % 2) * 0.25 }); });
   for (const [a, b, s] of [[1.7, 1.5, 0.9], [-1.5, 1.7, 1.1], [0.6, 2.4, 0.8], [-2.6, 2.3, 0.9]]) m.pon(hojaAlm(), ROJ[a > 0 ? 0 : 1], { x: X + a, y: y + 0.12, z: Z + b, ry: a * 5, s: s * 0.8 }); // las que ya cayeron
 }
 
