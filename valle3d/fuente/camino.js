@@ -249,9 +249,11 @@ export function prisma(w, h, d) {
 export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
   const g = 0.09;
   m.en({ x, y, z, ry: o.ry || 0 }, () => {
+    m.raso = true; // (864) va contra la pared, que ya hace la sombra
     m.bloque(w + g * 2, g * 1.5, 0.16, marco, { y: h / 2, r: 0.03 }).bloque(w + g * 2.6, g * 1.6, 0.24, marco, { y: -h / 2, r: 0.03 });
     for (const s of [-1, 1]) m.bloque(g * 1.5, h, 0.14, marco, { x: (s * w) / 2, r: 0.03 });
     m.caja(0.055, h, 0.09, marco).caja(w, 0.055, 0.09, marco);
+    m.raso = false;
   });
   const antes = v.m;
   v.m = m.m.clone();

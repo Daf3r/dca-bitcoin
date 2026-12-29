@@ -118,6 +118,7 @@ export class Modelo {
     this.chica = 0.4; // lo que mide menos no hace sombra: está en `geometria`
     this.m = new T.Matrix4();
     this.hueso = 0;
+    this.raso = false; // (864) `true`: lo que se ponga va pegado a otra pieza, que ya hace la sombra
     this.fino = false; // `true`: conserva hasta los cantos más pequeños
     this.detalle = obra.detalle; // menos de 1 quita cortes a todo lo redondo
   }
@@ -127,6 +128,13 @@ export class Modelo {
     this.m = puesta(antes, donde);
     f(this);
     this.m = antes;
+    return this;
+  }
+  /** (864) Lo de `f` va pegado a una pared o encima de algo que ya hace la sombra: se ve igual y no se dibuja dos veces. */
+  pegado(f) {
+    this.raso = true;
+    f(this);
+    this.raso = false;
     return this;
   }
   redondo(n) {
@@ -167,6 +175,7 @@ export class Modelo {
     g.setAttribute('normal', new T.BufferAttribute(l, 3));
     g.setAttribute('color', new T.BufferAttribute(c, 3));
     g.setAttribute('hueso', new T.BufferAttribute(new Float32Array(n).fill(this.hueso), 1));
+    if (this.raso) g.sinSombra = true;
     this.partes.push(g);
     return this;
   }

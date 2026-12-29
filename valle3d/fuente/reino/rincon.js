@@ -5,11 +5,12 @@ import { asiento } from './asiento.js';
 import { LAVANDA } from './campo-plano.js';
 import { piedra } from './canteria.js';
 import { cipres, florecitas, hiedra, lavanda, roble } from './flora-viva.js';
-import { PUERTAS } from './forma.js';
-import { AGUA, CASA, guardia, hilada, HIERRO, PIEDRA } from './guardia.js';
+import { PUERTAS, TERRAPLEN } from './forma.js';
+import { AGUA, CASA, guardia, hilada, HIERRO, marco, PIEDRA } from './guardia.js';
 import { verdeVivo, zacate } from './hierbas-vivas.js';
 import { PROPIOS } from './lumbres.js';
 import { pena } from './piedra-viva.js';
+import { retira } from './retira.js';
 import { PISADO } from './suelo-puerta.js';
 import { camino, largos, lejosDelCamino } from './terreno.js';
 import { mezcla, Modelo, semilla } from './util.js';
@@ -17,7 +18,7 @@ import { mezcla, Modelo, semilla } from './util.js';
 const { PI, cos, sin, hypot } = Math;
 /** Robles, [x, z, talla]; cipreses, [x, z, alto]. */
 const ROBLES = [[-18.6, 38.2, 1.12], [-14.6, 48.6, 1], [-22.4, 50.4, 0.92]];
-const CIPRESES = [[-16.4, 31.4, 7.6], [-18.8, 44.2, 6.2], [-10.6, 45.4, 5.4], [-17.2, 55.2, 5.8], [-7.4, 56.4, 5]];
+const CIPRESES = [[-16.4, 31.4, 7.6], [-18.8, 44.2, 6.2], [-10.6, 45.4, 5.4], [-17.2, 55.2, 5.8], [-21.8, 43.4, 5.6]];
 /** Las peñas de la ladera: [x, z, radio]. */
 const PENAS = [[-8.6, 47.4, 0.7], [-7.5, 46.6, 0.42], [-13, 52, 0.6], [-3.4, 43.6, 0.55], [-2.5, 44.3, 0.3], [-20.6, 45.6, 0.8], [-15.6, 57.6, 0.5], [3.6, 45.4, 0.5], [4.4, 44.6, 0.28], [-12.2, 43.6, 0.45], [-5.2, 53.6, 0.5], [6.6, 41.6, 0.36]];
 /** El pilón, entre la bandera y la torre. */
@@ -71,20 +72,24 @@ const PIEZAS = {
 };
 
 export function rincon({ piso, veg }) {
-  const surcos = [], m = new Modelo(), az = semilla(861), M = new T.Matrix4(), en = (x, z) => { const y = piso(x, z); return Number.isFinite(y) ? y : 12.4; };
-  veg.traverse((o) => {
-    if (!o.isInstancedMesh || o.userData.raizCorta) return;
-    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); const e = M.elements; if (mio(e[12], e[14])) { M.elements.fill(0, 0, 11); o.setMatrixAt(i, M); } }
-  });
+  const surcos = [], m = new Modelo(), az = semilla(861), en = (x, z) => { const y = piso(x, z); return Number.isFinite(y) ? y : 12.4; };
+  retira(veg, (o, x, z) => !o.userData.raizCorta && mio(x, z));
   guardia(m, az);
   pilon(m, en(PILON.x, PILON.z) - 0.02, az);
   // La hiedra: dos torres y lo que cuelga del arco.
   const [gx, gz, gy, gr] = PUERTAS[0];
   const torre = (l) => (u, v) => { const x = gx + l * 4.75 * cos(gr), z = gz - l * 4.75 * sin(gr), r = v < gy + 1.2 ? 1.84 + ((gy + 1.2 - v) / 4.6) * 0.72 : 1.82; return [[x + sin(u) * r, v, z + cos(u) * r], [sin(u), 0, cos(u)]]; };
-  hiedra(m, torre(-1), [[[-0.3, gy - 0.5], [-0.42, gy + 2.4], [-0.2, gy + 5], [-0.32, gy + 7.6], [-0.1, gy + 8.8]], [[-0.7, gy - 0.5], [-0.8, gy + 1.8], [-1, gy + 4.4], [-0.86, gy + 6.4]], [[-0.36, gy + 2.6], [0.05, gy + 4], [0.4, gy + 5.6]]], az, { ancho: 0.34, n: 78 });
+  // Los tallos rodean las ventanas de la torre.
+  hiedra(m, torre(-1), [[[-0.08, gy - 0.5], [-0.06, gy + 2.2], [-0.22, gy + 3.5], [-0.6, gy + 4.7], [-0.62, gy + 6.6], [-0.4, gy + 8.7]], [[-1.1, gy - 0.5], [-1.16, gy + 1.8], [-1.12, gy + 4.4], [-0.98, gy + 6.4]], [[0, gy + 2.4], [0.36, gy + 3.5], [0.6, gy + 4.7], [0.62, gy + 6]]], az, { ancho: 0.34, n: 78 });
   hiedra(m, torre(1), [[[0.75, gy - 0.4], [0.82, gy + 2], [0.6, gy + 4], [0.72, gy + 5.6]], [[1.15, gy - 0.4], [1.1, gy + 2.6], [1.25, gy + 3.8]]], az, { ancho: 0.3, n: 64 });
   const frente = (u, v) => [[gx + u * cos(gr) + 1.12 * sin(gr), v, gz - u * sin(gr) + 1.12 * cos(gr)], [sin(gr), 0, cos(gr)]];
   hiedra(m, frente, [[[2.9, gy + 9.5], [1.6, gy + 9.3], [0.7, gy + 9.35], [-0.3, gy + 9.1]], [[2.6, gy + 9.4], [2.5, gy + 8], [2.72, gy + 6.8]], [[1.5, gy + 9.3], [1.3, gy + 8.7]]], az, { ancho: 0.34, n: 66 });
+  // Las ventanas de las torres y de la casa redonda, metidas en su marco de piedra: el vidrio quedaba al ras, como pegado. Son las de taller.js (`torre`) y murallas.js (`apoyos`).
+  m.pegado(() => {
+    for (const l of [-1, 1]) for (let i = 0; i < 3; i++) m.en({ x: gx + l * 4.75 * cos(gr), y: gy - 3.4 + mezcla(5.76, 11.4, i / 2), z: gz - l * 4.75 * sin(gr), ry: gr + (i - 1) * 0.63 }, () => { marco(m, 0, -0.6, 1.83, 0.62, 1.22, 0.2, az, 5); m.pon(piedra(1.2, 0.16, 0.42, 0.04, true), '#c9bd9f', { y: -0.67, z: 1.86 }); });
+    const [tx, tz, tr, ty] = TERRAPLEN;
+    for (const [a, y, h] of [[-0.62, 23, 1.9], [0.1, 23, 1.9], [0.78, 23, 1.9], [-0.3, 18.4, 1.7], [0.6, 18.4, 1.7]]) m.en({ x: tx, y, z: tz, ry: a }, () => marco(m, 0, -h / 2 - 0.06, tr + (ty - 1 - y) * 0.05 + 0.16, 1.06, h + 0.12, 0.24, az, 7));
+  });
   // El rosal de la casa: sube por la esquina y sigue el techo.
   const c = cos(CASA.ry), s = sin(CASA.ry), casa = (u, v) => [[CASA.x + u * c + 2.26 * s, CASA.y + v, CASA.z - u * s + 2.26 * c], [s, 0, c]];
   hiedra(m, casa, [[[2.72, -0.1], [2.62, 1.5], [2.68, 3.2], [2.3, 4.6], [1.5, 5.6]], [[2.5, 2.6], [2.2, 3.9], [1.2, 4.2]]], az, { ancho: 0.24, n: 56, talla: 0.2, tonos: ['#2a5a2c', '#5f9a3f', '#a5cc5c'], flor: ['#e84d6f', '#f58ab0', '#ffd3e2'] });
@@ -102,7 +107,13 @@ export function rincon({ piso, veg }) {
       else if (d < 0.82 && q < 2) pena(m, { x, y: y + 0.05, z, s: 0.14 + az() * 0.16, i: i % 8, ry: az() * 6, tonos: ['#8a8168', '#d9cca8'], musgo: '#66883c', fina: 1 });
     }
   }
-  for (let i = 0; i < 70; i++) { const x = -23 + az() * 34, z = 40 + az() * 20, y = en(x, z); if (lejosDelCamino(x, z) < 1.6) continue; if (az() < 0.42) florecitas(m, x, y, z, 1 + az() * 0.4, az, az() < 0.5 ? 'roja' : 'blanca'); else zacate(m, x, y, z, 0.7 + az() * 0.7, az, [0, 0], [['#3f7a35', '#b5cf62'], ['#4a8038', '#d3cf74']]); }
+  // El canto del camino, de la primera grada a la otra punta del arco: piedra rodada, en grupos.
+  for (let i = 0; i < camino.length; i++) if (largos[i] > 45 && largos[i] < 96) for (const l of [-1, 1]) {
+    if (Math.sin(i * 0.9 + l * 2) + az() * 1.3 < 0.62) continue;
+    const q = 1.36 * (camino[i].a ?? 1) + az() * 0.16, x = camino[i].p.x + camino[i].w.x * q * l, z = camino[i].p.z + camino[i].w.z * q * l, s = 0.13 + az() ** 2 * 0.2;
+    if (lejosDelCamino(x, z) > 1.2) pena(m, { x, y: Math.max(en(x, z), camino[i].p.y - 0.15) + s * 0.1, z, s, i: i % 8, ry: az() * 6, sy: 0.6, tonos: ['#8a8168', '#d9cca8'], musgo: '#66883c', fina: 1 });
+  }
+  for (let i = 0; i < 48; i++) { const x = -23 + az() * 34, z = 40 + az() * 20, y = en(x, z); if (lejosDelCamino(x, z) < 1.6) continue; if (az() < 0.42) florecitas(m, x, y, z, 1 + az() * 0.4, az, az() < 0.5 ? 'roja' : 'blanca'); else zacate(m, x, y, z, 0.7 + az() * 0.7, az, [0, 0], [['#3f7a35', '#b5cf62'], ['#4a8038', '#d3cf74']]); }
   // La lavanda del campo de al lado, por sus surcos.
   for (const [x0, x1, za, zb] of LAVANDA) for (let x = x0; x < x1; x += 0.62) { const z = mezcla(za, zb, (x - x0) / (x1 - x0)) + (az() - 0.5) * 0.16; surcos.push([x, z]); lavanda(m, x, en(x, z), z, 0.94 + az() * 0.3, az); }
   // Lo que cada cosa oscurece al pie.

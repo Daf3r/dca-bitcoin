@@ -10,6 +10,8 @@ import { rellanos } from './terreno.js';
 export const CAL = 1, PALO = 2, TABLA = 2.5, PIEDRA = 3, HIERRO = 3.5, BARRO = 0.3, LUZ = 6.5, AGUA = 7;
 const { PI, cos, sin, hypot, atan2 } = Math;
 const W = 5.6, D = 4.2, H = 4.5, ALTO = 4, Z = D / 2, PX = -1.25, VX = 1.35;
+/** Dónde nace el asta de la bandera, vista desde la casa. */
+const ASTA = [3.8 * cos(0.16), 3.8 * sin(0.16)];
 /** Dónde está: la misma planta que tenía. */
 export const CASA = { x: rellanos.cabana.x + 0.1, y: rellanos.cabana.y + 0.1, z: rellanos.cabana.z - 0.9, ry: 0.16 };
 /** Lo que se queda en la peña: los dos vidrios y el farol de la puerta. */
@@ -104,8 +106,18 @@ export function guardia(m, az) {
     // La chimenea, de piedra menuda.
     for (let i = 0; i < 7; i++) { const y = H + 1.3 + i * 0.4; for (const l of [-1, 1]) { hilada(m, [1.35, -0.9 + l * 0.32], [2.25, -0.9 + l * 0.32], y, 0.4, 0.3, az); hilada(m, [1.8 + l * 0.32, -1.1], [1.8 + l * 0.32, -0.7], y, 0.4, 0.3, az); } }
     m.pon(piedra(1.2, 0.16, 1.2, 0.05, true), '#c9bd9f', { x: 1.8, y: H + 4.16, z: -0.9 }); m.hueso = BARRO; m.cil(0.2, 0.26, 0.5, '#a8432c', { x: 1.8, y: H + 4.46, z: -0.9, n: 10 });
-    // A un lado, la leña; al otro, un barril.
-    m.hueso = TABLA; for (let f = 0; f < 4; f++) for (let i = 0; i < 5 - f; i++) m.cil(0.15, 0.15, 0.9, ['#a8794c', '#8c6240', '#b98a5a'][(i + f) % 3], { x: W / 2 + 0.75, y: 0.02 + f * 0.26, z: 0.9 - (i + f / 2) * 0.31, rz: PI / 2, n: 8 });
+    // La basa del asta (ladera.js: `banderas`), de dos hiladas, y a la otra punta un barril.
+    m.hueso = PIEDRA; m.en({ x: ASTA[0], z: ASTA[1], ry: 0.4 }, () => { m.cil(0.66, 0.6, 0.5, '#a89c84', { y: 0, n: 8 }).cil(0.44, 0.38, 0.42, '#c9bd9f', { y: 0.42, n: 8 }).cil(0.24, 0.17, 0.2, '#b9ad92', { y: 0.7, n: 8 }); });
+    // Atrás, el cobertizo de la leña y la ventana de la cocina.
+    const X0 = -W / 2 + 0.25, X1 = 0.35, XM = (X0 + X1) / 2, AL = X1 - X0;
+    m.hueso = PALO; for (const x of [X0, X1]) m.bloque(0.18, 2.9, 0.18, '#60422d', { x, y: 0.55, z: -Z - 1.5, r: 0.03 });
+    m.hueso = TABLA; m.bloque(AL + 0.3, 0.18, 0.18, '#6a4a33', { x: XM, y: 1.98, z: -Z - 1.5, r: 0.03 }).bloque(AL + 0.2, 0.18, 0.14, '#6a4a33', { x: XM, y: 2.72, z: -Z - 0.16, r: 0.03 });
+    for (const x of [X0, X1]) m.bloque(0.12, 0.12, 1.75, '#54392a', { x, y: 2.36, z: -Z - 0.82, rx: -0.45, r: 0.02 });
+    for (let i = 0; i < 9; i++) m.bloque(AL / 8 - 0.02, 0.06, 2.1, ['#7d5637', '#8c6240', '#6f4c31'][(i * 2) % 3], { x: X0 - 0.12 + (i * (AL + 0.24)) / 8, y: 2.42 + (i % 2) * 0.025, z: -Z - 0.92, rx: -0.45, r: 0.01 });
+    for (let f = 0; f < 5; f++) for (let i = 0; i < 8 - (f > 3 ? 2 : 0); i++) m.cil(0.145, 0.145, 0.85 + az() * 0.12, ['#a8794c', '#8c6240', '#b98a5a'][(i + f) % 3], { x: X0 + 0.28 + (i + (f % 2) / 2) * 0.285, y: 0 + f * 0.25, z: -Z - 0.8, rx: PI / 2, n: 7 });
+    marco(m, 1.55, 1.7, -Z - 0.1, 0.9, 1.2, 0.2, az, 5);
+    m.hueso = HIERRO; m.caja(0.86, 1.16, 0.05, '#22303a', { x: 1.55, y: 2.28, z: -Z - 0.03 }); m.hueso = PALO; m.caja(0.06, 1.1, 0.07, '#6a4a33', { x: 1.55, y: 2.26, z: -Z - 0.07 }).caja(0.86, 0.06, 0.07, '#6a4a33', { x: 1.55, y: 2.24, z: -Z - 0.07 });
+    m.hueso = TABLA; m.bloque(1.3, 0.12, 0.4, '#6a4a33', { x: 1.55, y: 1.66, z: -Z - 0.2, r: 0.03 });
     m.hueso = PALO; m.torno([[0, 0], [0.34, 0], [0.42, 0.3], [0.44, 0.52], [0.42, 0.74], [0.34, 1.04], [0.3, 1.04], [0.3, 0.98], [0, 0.98]], '#8c6240', { x: -W / 2 - 0.1, y: -0.2, z: Z + 0.75, n: 14 });
     m.hueso = HIERRO; for (const y of [0.02, 0.62]) m.cil(0.42, 0.42, 0.07, '#4a4d55', { x: -W / 2 - 0.1, y, z: Z + 0.75, n: 14, abierto: true });
     m.hueso = 0;

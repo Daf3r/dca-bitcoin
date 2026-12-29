@@ -100,9 +100,9 @@ export function senda(m) {
       for (let s = L0 + .6; s < L1 - .8; s += 2.2) {
         const a = s + dejaPaso(s - CRUCE), e = enS(a);
         m.hueso = LOSA(a);
-        // (862) Cada raya, una puntada de lana gruesa: entra y sale del asfalto.
-        const p = [-.62, -.5, -.2, .2, .5, .62].map((d, i) => { const q = enS(a + d); return [q.x, q.y + (i % 5 ? i === 1 || i === 4 ? .1 : .14 : -.02), q.z]; });
-        cuerda(m, p, .13, ['#b07f1c', '#ffd862'], { tramos: liga ? 6 : 10, n: liga ? 6 : 9, vuelta: .9 });
+        // (864) Cada raya, una puntada larga y pareja: entra y sale del asfalto, y todas van en la misma línea.
+        const p = [-.84, -.74, -.3, .3, .74, .84].map((d, i) => { const q = enS(a + d); return [q.x, q.y + (i % 5 ? .115 : .02), q.z]; });
+        cuerda(m, p, .085, ['#e0ae34', '#ffd862'], { tramos: liga ? 5 : 8, n: liga ? 5 : 7, vuelta: .35 });
       }
       m.hueso = 0;
     } else if (k === 'roca') { // peñas sueltas que flotan, con aire entre una y otra: las amarra la soga

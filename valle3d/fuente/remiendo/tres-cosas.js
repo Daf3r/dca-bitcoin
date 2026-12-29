@@ -46,6 +46,16 @@ export function bolsillo(m, luz, solo = false) {
   cara.holes.push(hueco);
   m.pon(new T.ExtrudeGeometry(cara, { depth: 0.62, bevelEnabled: true, bevelSize: 0.1, bevelThickness: 0.12, bevelSegments: 2, curveSegments: 10 }), TELA[0], { z: -0.42 });
   for (const [k, y, z, d] of solo ? [[0.97, ALTO - 0.2, -1.6, 1.3], [0.86, ALTO - 0.75, -2.7, 1.2], [0.62, ALTO - 1.7, -3.5, 1]] : [[0.97, ALTO - 0.2, -1.6, 1.3], [0.88, ALTO - 0.6, -2.5, 1.1]]) m.pon(new T.ExtrudeGeometry(sil(k, -0.9, y), { depth: d, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.2, bevelSegments: 2, curveSegments: 5 }), TELA[1], { z });
+  if (!solo) { // (864) Por detrás también es un bolsillo: su costura al medio, el pespunte de la orilla, un parche con su botón y la presilla de la que cuelga.
+    const Z = -2.74, w = (A - 0.42) * 0.88, h = ALTO - 1.05;
+    m.pegado(() => {
+      for (const l of [-1, 1]) { hilera(m, [l * w, 0.5, Z], [l * w, h, Z], 8, { rz: PI / 2 }); hilera(m, [l * 0.12, 0.1, Z], [l * 0.12, h - 0.1, Z], 8, { rz: PI / 2 }); hilera(m, [l * (A * 0.97 + 0.14), 0.6, -1], [l * (A * 0.97 + 0.14), ALTO - 0.7, -1], 8, { rz: PI / 2 }); }
+      hilera(m, [-w + 0.1, h, Z], [w - 0.1, h, Z], 10, {});
+    });
+    m.bloque(0.1, h + 0.5, 0.06, TELA[2], { y: h / 2, z: Z + 0.03, r: 0.02 });
+    m.en({ x: -1.2, y: 1.75, z: Z - 0.02, rz: 0.14, ry: PI }, () => { m.bloque(1.5, 1.6, 0.12, '#4d6896', { r: 0.05 }); m.pegado(() => { for (const l of [-1, 1]) { hilera(m, [-0.62, l * 0.66, 0.07], [0.62, l * 0.66, 0.07], 4, {}); hilera(m, [l * 0.62, -0.6, 0.07], [l * 0.62, 0.6, 0.07], 4, { rz: PI / 2 }); } }); boton(m, 0.26, { z: 0.08 }); });
+    m.tubo([[0.75, ALTO - 0.7, Z + 0.1], [0.75, ALTO - 0.1, Z - 0.35], [1.35, ALTO - 0.1, Z - 0.35], [1.35, ALTO - 0.7, Z + 0.1]], 0.09, LATON, { n: 7, tramos: 14 });
+  }
   // Lo oscuro de adentro, y el piso de la entrada: un retazo.
   const fondo = new T.Shape(); fondo.moveTo(-W - 0.1, -0.4); fondo.lineTo(W + 0.1, -0.4); fondo.lineTo(W + 0.1, H - W); fondo.absarc(0, H - W, W + 0.1, 0, PI, false);
   m.pon(new T.ShapeGeometry(fondo, 12), '#1a1020', { z: -0.62 });

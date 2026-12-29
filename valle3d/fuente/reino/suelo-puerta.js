@@ -8,7 +8,7 @@ export const PATIO = {
   cabeza: `uniform sampler2D uAsiento;\n${GUIJAS}`,
   encima: /* glsl */ `
       if (P.x > -26. && P.x < 18. && P.z > 24. && P.z < 64.) {
-        float ent = smoothstep(-26., -22., P.x)*smoothstep(18., 14., P.x)*smoothstep(24., 27., P.z)*smoothstep(64., 58., P.z), br = ruido(vec2(P.x*13. + hf*3., P.z*4.4 + P.y*4.))*.6 + ruido(vec2(P.x*7.3 - hf*2., P.z*3.1 + P.y*3.))*.4;
+        float ent = smoothstep(-26., -22., P.x)*smoothstep(18., 14., P.x)*smoothstep(24., 27., P.z)*smoothstep(64., 58., P.z), br = briznas(P, hf);
         // El prado: briznas, manchas de trébol y algo de tierra.
         vec3 pa = prado*mix(.86, 1.12, smoothstep(.30, .70, br)); float tr = smoothstep(.50, .62, fbm(P.xz*.42 + 9.)); vec4 t = guijas(P.xz*4.2 + 1.);
         pa = mix(pa, mix(vec3(.10,.24,.07), vec3(.24,.44,.13), t.y)*(.8 + .4*t.w), tr*.62*smoothstep(.0, .07, t.z));

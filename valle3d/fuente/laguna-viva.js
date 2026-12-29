@@ -73,13 +73,13 @@ export const SUELO_VIVO = {
       if (P.x > 14. && P.x < 58. && P.z > 60. && P.z < 121. && P.y < 9.) {
         float ent = smoothstep(60., 66., P.z)*smoothstep(14., 17., P.x)*smoothstep(58., 55., P.x)*smoothstep(121., 118., P.z), fino = ruido(P.xz*3.9 + P.y*2.7 + 1.7), hag = P.y + .42;
         // El pasto, con sus briznas, y más hondo junto al agua.
-        float br = ruido(vec2(P.x*13. + hf*3., P.z*4.4 + P.y*4.))*.6 + ruido(vec2(P.x*7.3 - hf*2., P.z*3.1 + P.y*3.))*.4, junto = max(smoothstep(.0, .42, are), smoothstep(.0, .35, moj));
+        float lago = smoothstep(103., 107., P.z), br = briznas(P, hf), junto = max(smoothstep(.0, .42, are), smoothstep(.0, .35, moj));
         vec3 pa = prado*mix(.90, 1.09, smoothstep(.30, .70, br)); pa = mix(pa, pa*vec3(.62,.86,.66), junto*.75);
         // La arena: seca y clara arriba; mojada y oscura donde llega el agua.
         mojada = smoothstep(.34, .07, hag + (hf - .5)*.14);
         vec3 ar = mix(vec3(.76,.60,.37), vec3(.90,.77,.52), smoothstep(.2, .8, fbm(P.xz*1.1)))*(.93 + .14*ruido(P.xz*17.));
         ar *= 1. - .07*smoothstep(.3, .9, sin(hag*46. + hf*5.))*(1. - mojada);
-        ar = mix(ar, vec3(.40,.30,.185), mojada*.86);
+        ar = mix(ar, vec3(.40,.30,.185), mojada*.86)*mix(vec3(1.), vec3(.66,.80,.84), uNoche); // de noche, la arena se veía morada
         vec4 g = guijas(P.xz*2.1), h = guijas(P.xz*4.9 + 5.);
         float mon = fbm(P.xz*.55 + 13.), hg = step(.93 - .60*smoothstep(.42, .66, mon) - .18*mojada, g.x), hh = step(.80 - .62*smoothstep(.40, .62, mon) - .2*mojada, h.x);
         vec3 pg = mix(vec3(.34,.36,.35), vec3(.74,.69,.58), g.y)*(.84 + .34*g.w)*mix(1., .62, mojada), ph = mix(vec3(.44,.39,.31), vec3(.84,.77,.62), h.y)*(.90 + .26*h.w)*mix(1., .66, mojada);
@@ -90,7 +90,9 @@ export const SUELO_VIVO = {
         vec3 ri = mix(vec3(.21,.175,.115), pa*.70, smoothstep(.44, .60, hn + (fino - .5)*.3));
         ri = mix(ri, ph*.80, smoothstep(.0, .06, h.z)*step(.3, h.x)*.85); ri = mix(ri*mix(1., .52, smoothstep(-.12, .0, k.z)), ca, smoothstep(.0, .04, k.z));
         vec3 n = mix(pa, ri, smoothstep(.40, .52, moj + (fino - .5)*.42 + (hf - .5)*.30));
-        n = mix(n, ar, smoothstep(.44, .54, are + (fino - .5)*.34 + (hf - .5)*.24));
+        // En el lago la arena sigue la altura del agua: por los vértices del terreno, el borde salía a dientes.
+        float dep = mix(are + (fino - .5)*.34 + (hf - .5)*.24, smoothstep(.95, .10, hag + (fbm(P.xz*.8 + 4.) - .5)*.7 + (fino - .5)*.12), lago);
+        n = mix(n, ar, smoothstep(.44, mix(.54, .62, lago), dep));
         // Bajo el agua sigue la arena, sin el filo turquesa.
         n = mix(n, ar*vec3(.62,.74,.70), smoothstep(.02, -.25, hag));
         c = mix(c, n, ent*(1. - roca)*(1. - sen*.999)); mojada *= ent;

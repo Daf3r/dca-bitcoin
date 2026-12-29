@@ -39,11 +39,13 @@ export const arco = (w, h) => {
 /** Puerta con marco; en arco o recta. */
 export function puerta(m, x, z, w, h, color, { enArco = false, marco = '#c99a5c', lisa = false } = {}) {
   const f = (a, b) => (enArco ? arco(a, b) : new T.Shape([[-a / 2, 0], [a / 2, 0], [a / 2, b], [-a / 2, b]].map((p) => new T.Vector2(...p))));
+  m.raso = true; // (864) va contra la pared, que ya hace la sombra
   m.placa(f(w + 0.3, h + 0.16), 0.12, marco, { x, z: z - 0.02, bisel: 0.02 });
   m.placa(f(w, h), 0.09, color, { x, z: z + 0.09, bisel: 0.015 });
   if (!lisa) for (let i = 1; i < 4; i++) m.caja(0.03, h * 0.78, 0.02, mezclaColor(color, '#1a0d08', 0.4), { x: x - w / 2 + (i * w) / 4, y: h * 0.42, z: z + 0.2 });
   m.esfera(0.055, '#ffd05e', { x: x + w * 0.32, y: h * 0.44, z: z + 0.24, n: 8 });
   m.bloque(w + 0.6, 0.12, 0.5, '#d6c6a2', { x, y: 0.05, z: z + 0.3, r: 0.04 });
+  m.raso = false;
 }
 /** Una flor de cinco bolitas y su hoja; sirve para macetas y jardineras. */
 export function mata(m, x, y, z, s, az, flores = ['#f2584e', '#ffd05e', '#f58db0'], n = 9) {
@@ -173,10 +175,12 @@ function iglesia(m, v, X, Z, camp) {
 }
 export function ventanaArco(m, v, x, y, z, w, h, marco, ry) {
   m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => {
+    m.raso = true;
     m.placa(arco(w + 0.3, h + 0.2), 0.1, marco, { y: -h / 2 - 0.05, z: -0.02, bisel: 0.02 });
     v.placa(arco(w, h), 0.03, '#35707c', { y: -h / 2, z: 0.1 });
     m.caja(0.06, h - 0.05, 0.05, marco, { z: 0.15 }).caja(w, 0.06, 0.05, marco, { y: -0.1, z: 0.15 });
     m.bloque(w + 0.5, 0.13, 0.3, marco, { y: -h / 2 - 0.08, z: 0.08, r: 0.03 });
+    m.raso = false;
   }));
 }
 
@@ -417,8 +421,7 @@ function letrero(m, y, z, dibujo, fondo, marco, ovalado) {
   m.en({ y, z }, () => {
     for (const x of [-0.55, 0.55]) m.bloque(0.13, 1.3, 0.13, MADO, { x, y: -0.8, z: -0.06, r: 0.03 });
     m.placa(s, 0.14, marco, { bisel: 0.03, curva: 28 });
-    m.en({ z: 0.13, sx: 0.83, sy: 0.78 }, () => m.placa(s, 0.06, fondo, { curva: 28 }));
-    m.en({ z: 0.24 }, () => dibujo(m));
+    m.pegado(() => { m.en({ z: 0.13, sx: 0.83, sy: 0.78 }, () => m.placa(s, 0.06, fondo, { curva: 28 })); m.en({ z: 0.24 }, () => dibujo(m)); });
   });
 }
 

@@ -20,14 +20,13 @@ export const cae = (c, i) => {
   return paso(0.28, 0.95, (a.y - b.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1));
 };
 const AGUA_VIVA = {
-  vertice: 'attribute float tipo; varying vec2 vS; varying vec3 vMundo; varying float vT; void main(){ vS = uv; vT = tipo; vMundo = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  vertice: 'attribute float tipo; varying vec2 vS; varying vec3 vMundo; varying float vT; void main(){ vS = uv; vT = tipo; vec3 p = position; float al = dot(p.xz - vec2(32.55, 93.95), vec2(.30, .954)); p.y -= smoothstep(-2.6, .2, al)*(.06 + .46*uv.x*uv.x); vMundo = p; gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.); }',
   cabeza: `uniform vec3 uAgua, uAguaBaja;
 ${GUIJAS}
 const vec3 ASOMA[${EN_LA_CORRIENTE.length}] = vec3[](${vec((q) => `vec3(${n(q.x)},${n(q.z)},${n(q.r)})`)});
 const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx)},${n(q.tz)})`)});`,
   color: /* glsl */ `
       vec3 P = vMundo; float s = abs(vS.x), t = uTiempo, noche = uNoche, boca = smoothstep(1.25, .10, P.y - ${n(AGUA)})*step(84., P.z);
-      if (boca > .5 && ruido(P.xz*2.7 + vec2(0., -t*.8)) < smoothstep(.72, 1.02, boca)*.8) discard; // se deshace en la laguna, sin filo
       if (P.z > 64. && s > mix(.84, .74, step(88., P.z)) + .16*ruido(vec2(vS.y*2.3, vS.x*2.)) - .10*boca) discard; // y el agua no tiene un canto recto
       // Dos corrientes que se relevan: así nunca se estira.
       float v = mix(1.25, 3.3, vT), f1 = fract(t*.55), f2 = fract(f1 + .5), k = abs(1. - 2.*f2), des = v/.55;
@@ -39,10 +38,13 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
       vec4 g = guijas(F*2.5), g2 = guijas(F*5.3 + 4.);
       vec3 lecho = mix(vec3(.23,.20,.14), mix(vec3(.38,.36,.28), vec3(.62,.56,.42), g2.y)*(.9 + .3*g2.w), smoothstep(.0, .08, g2.z));
       lecho = mix(lecho, mix(vec3(.27,.31,.30), vec3(.70,.66,.55), g.y)*(.84 + .36*g.w), step(.2, g.x)*smoothstep(.0, .05, g.z));
-      lecho *= mix(vec3(1.), uEspuma, .8)*mix(1., .19, noche)*mix(1., .62, smoothstep(.66, .9, s));
+      lecho *= mix(vec3(1.), uEspuma, .8)*mix(1., .19, noche)*mix(1., .80, smoothstep(.66, .9, s));
       float hon = (1. - s*s)*(.50 + .62*ruido(vec2(vS.x*1.3 + 3., vS.y*.31)));
       vec3 honda = mix(mix(uRio, uAgua, .30 + .55*boca + .25*smoothstep(70., 88., P.z))*vec3(.80,.98,.94), uRioBajo, .14 + .32*lomo);
       vec3 c = mix(lecho*mix(vec3(1.), vec3(.66,.90,.92), smoothstep(.0,.3,hon)), honda, smoothstep(.10, .66, hon)*.86 + .06);
+      // Cerca, la misma agua de la laguna (laguna-viva.js): se ve el fondo y es más clara en la orilla.
+      vec3 pasa = exp(-pow(max(1. - s*s, 0.), 1.4)*(.42 + .5*ruido(vec2(vS.x*1.3 + 3., vS.y*.31)))*vec3(1.75, .62, .50)*(1. + 1.1*noche));
+      c = mix(c, lecho*pasa*vec3(1.02, 1.08, 1.04) + mix(uAgua, uAguaBaja, .22)*mix(1., 1.12, noche)*(1. - pasa), smoothstep(60., 74., P.z));
       c = mix(c, uNiebla, smoothstep(.52, .86, lomo)*.24); // el cielo en los lomos de la corriente
       c += uBrillo*smoothstep(.90, .985, enc)*(1. - vT)*mix(.16, .10, noche);
       // La espuma.
@@ -50,8 +52,11 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
       if (P.z > 69.) for (int i = 0; i < ${EN_LA_CORRIENTE.length}; i++) {
         vec2 e = P.xz - ASOMA[i].xy; if (dot(e,e) > 5.) continue;
         vec2 d = RUMBO[i]; float r = ASOMA[i].z, al = dot(e, d), la = abs(dot(e, vec2(-d.y, d.x))), w = length(vec2(la, al)) - r;
-        choca = max(choca, smoothstep(.17, .02, w + (enc - .5)*.12)*(al < 0. ? 1. : .65));
-        if (al > 0.) estela = max(estela, smoothstep(r*1.2 + al*.13, r*.45, la)*exp(-max(al - r, 0.)*1.05));
+        // Por delante, una ceja fina; de los hombros salen dos hilos que se juntan río abajo, y entre ellos el agua va revuelta.
+        choca = max(choca, smoothstep(.10, .0, w + (enc - .5)*.12)*smoothstep(r*.55, -r*.7, al)*.85);
+        float baja = max(al, 0.), cola = exp(-baja*1.15)*smoothstep(-r*.6, r*.5, al);
+        choca = max(choca, smoothstep(.11, .0, abs(la - r*(.98 - .30*min(baja, 2.2))) + (enc - .5)*.10)*cola*.9);
+        estela = max(estela, smoothstep(r*1.05, r*.2, la)*cola);
       }
       float ori = smoothstep(.58, .82, s + (ruido(vec2(vS.y*1.7 - t*.5, vS.x*4.)) - .5)*.30);
       float um = mix(.955, .50, clamp(vT*.95 + estela*.80 + ori*.34 + boca*.95, 0., 1.));

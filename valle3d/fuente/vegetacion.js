@@ -10,6 +10,7 @@ import { cultivo, EN_SURCO, VERDES_DEL_SURCO } from './cultivo.js';
 import { ALMENDRO, ARBOLES_LIBRERIA, SEPARA_RAICES, enCampo } from './mundo.js';
 import { follaje, hoja, hojasMate, PUERTAS } from './pueblo.js';
 import { enEscuela, enLosas } from './escuela.js';
+import { puesto } from './retira.js';
 import { estorba } from './teleferico.js';
 import { AGUA, aLaguna, altura, camino, enPueblo, lejosDelCamino, lejosDelRio, lejosDeRellanos, pendiente, playa, rellanos, rioAlto, rioBajo } from './terreno.js';
 import { enEstacion } from './anden.js';
@@ -172,7 +173,7 @@ function enFranjas(im, n) {
     f.boundingSphere.radius += 0.6; // el viento las mece
     G.add(f);
   }
-  G.setColorAt = (i, c) => { sitio[i][0].setColorAt(sitio[i][1], c); sitio[i][0].instanceColor.needsUpdate = true; };
+  G.setColorAt = (i, c) => { sitio[i][0].setColorAt(puesto(...sitio[i]), c); sitio[i][0].instanceColor.needsUpdate = true; };
   im.dispose();
   return G;
 }
@@ -318,7 +319,7 @@ export function vegetacion(franjas = 1) {
   const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), nor, mag)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), alFrente = [40, 8, -120].map((px, i) => enPlano(px, [856, 838, 850][i], 0.3)), cuales = [[suyo], alFrente].map((l) => mag.flatMap(([x, , z], i) => (l.some((q) => Math.hypot(x - q.x, z - q.z) < 0.5) ? [i] : []))), enteros = mag.map((_, i) => { const m = new T.Matrix4(); magueyes.getMatrixAt(i, m); return m; }), chico = new T.Matrix4();
   /** (683, 711) En la tele no se ven, del todo o en parte (de 0 a 1), el maguey que queda justo detrás de quien cuelga la carta, que le asomaba por encima de la gorra, ni los del frente de la plaza, si
    * por ahí vienen los Reyes. */
-  G.userData.sinMagueyes = (...cuanto) => { cuales.forEach((l, j) => { for (const i of l) magueyes.setMatrixAt(i, chico.copy(enteros[i]).scale(V.setScalar(1 - cuanto[j]))); }); magueyes.instanceMatrix.needsUpdate = true; };
+  G.userData.sinMagueyes = (...cuanto) => { cuales.forEach((l, j) => { for (const i of l) magueyes.setMatrixAt(puesto(magueyes, i), chico.copy(enteros[i]).scale(V.setScalar(1 - cuanto[j]))); }); magueyes.instanceMatrix.needsUpdate = true; };
   const agua = siembra(junco(), nor, juncos, { capa: 0 });
   agua.userData.flota = suelo.userData.flota = true; // los juncos siguen el agua y los pétalos se dibujan sobre el piso
   G.add(...menudo, enFranjas(junta(siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca)), franjas), ...copas, agua, ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
@@ -332,7 +333,7 @@ export function vegetacion(franjas = 1) {
     if (cual === florea) return;
     florea = cual;
     const tonos = FLORES[cual];
-    copas.forEach((im, k) => { arboles[k].forEach((l, i) => im.setColorAt(i, C.set(tonos && (i * 7 + k) % 5 < 2 ? tonos[i % 3] : l[4]))); if (im.instanceColor) im.instanceColor.needsUpdate = true; });
+    copas.forEach((im, k) => { arboles[k].forEach((l, i) => im.setColorAt(puesto(im, i), C.set(tonos && (i * 7 + k) % 5 < 2 ? tonos[i % 3] : l[4]))); if (im.instanceColor) im.instanceColor.needsUpdate = true; });
     arbol.setColorAt(0, C.set(tonos ? tonos[0] : VERDES[1]));
     arbol.instanceColor.needsUpdate = true;
     suelo.visible = Boolean(tonos);

@@ -115,42 +115,44 @@ export function platanillo(m, x, y, z, s, az) {
   c.en(m);
   m.hueso = 0;
 }
-/** Un sauce: tronco de dos cuerpos, ramas en arco y una cortina de hebras con sus hojas. `piso(x, z)`: hasta dónde pueden bajar. */
+/**
+ * Un sauce: el tronco se abre en brazos que se ven, la copa es redonda y de cada rama caen mechones de distinto largo, con huecos entre uno y otro. `piso(x, z)`: hasta dónde pueden bajar.
+ */
 export function sauce(m, x, y, z, s, az, piso) {
-  const CORTEZA = ['#4d3a2a', '#8d7355'], ramas = [], c = new Cintas();
-  m.tubo([[x - 0.1, y - 0.4, z], [x + 0.02, y + 0.9 * s, z + 0.05], [x + 0.28 * s, y + 2.1 * s, z], [x + 0.2 * s, y + 3.3 * s, z - 0.1], [x + 0.5 * s, y + 4.5 * s, z]], (t) => (0.42 - 0.27 * t + 0.16 * (1 - t) ** 5) * s, CORTEZA, { n: 9, tramos: 12 });
-  m.tubo([[x + 0.1 * s, y + 1.2 * s, z], [x - 0.5 * s, y + 2.3 * s, z + 0.2], [x - 0.9 * s, y + 3.6 * s, z + 0.1]], (t) => (0.26 - 0.13 * t) * s, CORTEZA, { n: 8, tramos: 8 });
-  for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.4; m.tubo([[x + cos(a) * 0.2 * s, y + 0.35 * s, z + sin(a) * 0.2 * s], [x + cos(a) * 0.5 * s, y + 0.06, z + sin(a) * 0.5 * s], [x + cos(a) * 0.85 * s, y - 0.25, z + sin(a) * 0.85 * s]], (t) => (0.17 - 0.1 * t) * s, CORTEZA[0], { n: 5, tramos: 4 }); }
-  const K = 11;
-  for (let i = 0; i < K; i++) {
-    const a = (i / K) * 2 * PI + az() * 0.3, R = (1.55 + az() * 1.0) * s, sale = i % 2 ? [x + 0.35 * s, y + 3.9 * s, z] : [x - 0.75 * s, y + 3.2 * s, z + 0.1], alto = y + (5.0 + az() * 0.9) * s, fin = [x + cos(a) * R, alto - 0.35 * s, z + sin(a) * R], medio = [mezcla(sale[0], fin[0], 0.45), alto + 0.1 * s, mezcla(sale[2], fin[2], 0.45)];
-    m.tubo([sale, medio, fin].map(([a1, b1, c1], j) => [a1, b1 - (j ? 0.2 * s : 0), c1]), (t) => (0.1 - 0.075 * t) * s, ['#5d5230', '#6d7838'], { n: 5, tramos: 5, tapas: false });
-    ramas.push([sale, medio, fin, a]);
+  const CORTEZA = ['#4d3a2a', '#8d7355'], en = (a, b, d) => [x + a * s, y + b * s, z + d * s], cuelgan = [], copa = new Cintas(), brazos = 8;
+  m.tubo([en(-0.12, -0.4, 0), en(0.03, 0.8, 0.05), en(0.2, 1.7, 0), en(0.06, 2.6, -0.06), en(0.16, 3.7, 0)], (t) => (0.43 - 0.33 * t + 0.17 * (1 - t) ** 5) * s, CORTEZA, { n: 9, tramos: 12 });
+  for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.4, p = (r, d) => { const q = en(cos(a) * r, 0, sin(a) * r); q[1] = piso(q[0], q[2]) + d * s; return q; }; m.tubo([en(cos(a) * 0.16, 0.5, sin(a) * 0.16), p(0.5, 0.12), p(0.8, 0), p(1.15, -0.2)], (t) => (0.2 - 0.13 * t) * s, CORTEZA[0], { n: 6, tramos: 6 }); } // las raíces siguen la cuesta
+  for (let i = 0; i < brazos; i++) {
+    const a = (i / brazos) * 2 * PI + az() * 0.45, alta = i % 2, R = alta ? 0.75 + az() * 0.35 : 1.45 + az() * 0.45, sale = 1.75 + (i % 4) * 0.42, h = alta ? 5.05 + az() * 0.55 : 3.75 + az() * 0.5, X = cos(a), Z = sin(a);
+    const c = new T.CatmullRomCurve3([en(0.14, sale, 0), en(X * R * 0.34, mezcla(sale, h, 0.55), Z * R * 0.34), en(X * R * 0.78, h, Z * R * 0.78), en(X * R * 1.22, h - 0.42, Z * R * 1.22)].map((p) => new T.Vector3(...p)));
+    m.tubo(c.points.map((p) => p.toArray()), (t) => (0.17 - 0.14 * t) * s, ['#5b4630', '#7d6a45'], { n: 6, tramos: 8, tapas: false });
+    for (const t of [0.62, 0.8, 0.94]) cuelgan.push([c.getPointAt(t), a, t]);
+    // De cada brazo salen dos ramas a los lados, que bajan un poco en la punta.
+    for (const l of [-1, 1]) { const p = c.getPointAt(0.56 + 0.12 * l), b = a + l * (0.75 + az() * 0.3), q = 0.95 + az() * 0.35, f = p.clone().add(new T.Vector3(cos(b) * q * s, 0.08 * s, sin(b) * q * s)); m.tubo([p.toArray(), p.clone().lerp(f, 0.5).add(new T.Vector3(0, 0.24 * s, 0)).toArray(), f.toArray()], (t) => (0.07 - 0.05 * t) * s, '#6d6a3c', { n: 4, tramos: 4, tapas: false }); cuelgan.push([p.lerp(f, 0.6), b, 0.7], [f, b, 1]); }
   }
-  // La copa: hojas cortas echadas sobre cada rama, para que por arriba no se vea el esqueleto.
-  m.hueso = -10 - (y + 5.4 * s);
-  const t0 = new Cintas();
-  for (const [p, q, r, a] of ramas) for (let k = 0, n = poco(66); k < n; k++) {
-    const u = 0.02 + 0.98 * ((k + az()) / n), en = (j) => mezcla(mezcla(p[j], q[j], u), mezcla(q[j], r[j], u), u), b = a + (az() - 0.5) * 3.4, e = az() * 0.62 * s, o = [en(0) + cos(b) * e, en(1) + (0.24 - e * 0.2) * s + az() * 0.2, en(2) + sin(b) * e];
-    A.set('#47802f').lerp(B.set(az() > 0.5 ? '#b9d65c' : '#86b848'), 0.25 + az() * 0.75);
-    const tono = `#${A.getHexString()}`;
-    for (let i = 0; i < 3; i++) { const d = b + (i - 1) * 0.8; t0.hojita(o, [cos(d) * 0.85, -0.42 - az() * 0.3, sin(d) * 0.85], (0.46 + az() * 0.2) * s, 0.085 * s, tono, 1.1); }
+  // La copa, redonda: ramitas cortas que se vencen hacia afuera, claras donde les da el sol.
+  m.hueso = -10 - (y + 6 * s);
+  for (let i = 0, n = poco(330); i < n; i++) {
+    const v = 1 - 1.15 * ((i + 0.5) / n), g = i * 2.4 + az() * 0.6, h = Math.sqrt(max(0, 1 - v * v)), r = 0.8 + az() * 0.24, o = en(0.08 + cos(g) * h * 1.82 * r, 3.95 + v * 1.95 * r, sin(g) * h * 1.82 * r);
+    A.set('#3f7430').lerp(B.set(az() > 0.5 ? '#c0d968' : '#8dbd4b'), min(1, 0.15 + max(0, v) * 0.45 + az() * 0.45));
+    for (let k = 0; k < 4; k++) { const d = g + (k - 1.5) * 0.62; copa.hojita([o[0], o[1] - k * 0.03, o[2]], [cos(d) * (0.55 + 0.3 * h), -0.55 - az() * 0.35, sin(d) * (0.55 + 0.3 * h)], (0.27 + az() * 0.15) * s, 0.046 * s, `#${A.getHexString()}`, 1); }
   }
-  t0.en(m);
-  // La cortina: de cada rama caen hebras, más largas por fuera.
-  const H = poco(16);
-  for (const [p, q, r, a] of ramas) for (let k = 0; k < H; k++) {
-    const u = 0.25 + 0.75 * ((k + az()) / H), en = (j) => mezcla(mezcla(p[j], q[j], u), mezcla(q[j], r[j], u), u), b = a + (az() - 0.5) * 1.5, x0 = en(0) + (az() - 0.5) * 0.7 * s, z0 = en(2) + (az() - 0.5) * 0.7 * s, y0 = en(1) + 0.16 * s, saca = (0.22 + az() * 0.5) * s * u, dx = cos(b), dz = sin(b);
-    const fondo = piso(x0 + dx * saca, z0 + dz * saca) + 0.5 + az() * 1.5, L = max(0.9, min((2.2 + 2.6 * u + az() * 1.2) * s, y0 - fondo)), eje = (t) => [x0 + dx * saca * (1 - (1 - t) ** 2.2), y0 + 0.14 * s * sin(PI * min(1, t * 3)) * (1 - t) - L * t ** 1.25, z0 + dz * saca * (1 - (1 - t) ** 2.2)];
-    m.hueso = -10 - y0;
-    const h = new Cintas(), claro = az(), n = Math.round(L * (obra.detalle < 1 ? 2.4 : 4));
-    h.cinta(eje, [-dz, dx], (t) => 0.012 + 0.03 * (1 - t), ['#5c7a35', '#8fae4d'], 5);
-    for (let i = 1; i <= n; i++) {
-      const t = i / n, w = i % 2 ? 1 : -1, d = b + w * (1.0 + az() * 0.5);
-      A.set('#47802f').lerp(B.set(claro > 0.5 ? '#c3dc66' : '#8fc04e'), min(1, 0.12 + 0.62 * t + 0.28 * az()));
-      h.hojita(eje(t), [cos(d) * 0.62, -0.78, sin(d) * 0.62], (0.34 + az() * 0.12) * s * mezcla(1.1, 0.75, t), 0.055 * s, `#${A.getHexString()}`, 0.65);
+  copa.en(m);
+  // Los mechones: unas siete hebras juntas, y cada mechón de un largo.
+  for (const [p, a, t] of cuelgan) {
+    const largo = mezcla(0.9, 3.5, az() ** 0.8), claro = az(), fuera = 0.2 + 0.35 * t;
+    for (let k = 0, H = poco(7); k < H; k++) {
+      const b = a + (az() - 0.5) * 1.3, x0 = p.x + (az() - 0.5) * 0.5 * s, y0 = p.y + 0.03 * s, z0 = p.z + (az() - 0.5) * 0.5 * s, saca = (fuera + az() * 0.25) * s, dx = cos(b), dz = sin(b), L = max(0.5, min(largo * (0.7 + az() * 0.45) * s, y0 - piso(x0 + dx * saca, z0 + dz * saca) - 0.45 - az() * 0.8));
+      const eje = (u) => [x0 + dx * saca * (1 - (1 - u) ** 2.4), y0 + 0.16 * s * sin(PI * min(1, u * 3.2)) * (1 - u) - L * u ** 1.3, z0 + dz * saca * (1 - (1 - u) ** 2.4)], h = new Cintas(), n = Math.round(L * (obra.detalle < 1 ? 3 : 5));
+      m.hueso = -10 - y0;
+      h.cinta(eje, [-dz, dx], (u) => 0.014 * s * (1.3 - u), ['#5c7a35', '#a3bf58'], 4);
+      for (let i = 1; i <= n; i++) {
+        const u = i / n, w = i % 2 ? 1 : -1, d = b + w * (0.9 + az() * 0.6);
+        A.set('#437a2e').lerp(B.set(claro > 0.5 ? '#c6de6a' : '#93c351'), min(1, 0.1 + 0.6 * u + 0.3 * az()));
+        h.hojita(eje(u), [cos(d) * 0.42, -0.88, sin(d) * 0.42], (0.29 + az() * 0.1) * s, 0.040 * s, `#${A.getHexString()}`, 0.65);
+      }
+      h.en(m);
     }
-    h.en(m);
   }
   m.hueso = 0;
 }

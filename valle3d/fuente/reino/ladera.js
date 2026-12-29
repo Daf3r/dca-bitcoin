@@ -66,7 +66,7 @@ function retono([x, y, z]) {
 
 const LOSAS = {
   cama: '#8d8a86', losa: ['#d8cbb0', '#c7b897', '#e7dcc4'], grada: ['#d3c5a7', '#c2b290'], muro: ['#aba797', '#96968c', '#c2bba6', '#84867f'], bordillo: ['#f6edd8', '#e6d8b8'],
-  canto: { tonos: ['#f6edd8', '#e2d3b2', '#cbbb98'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60,
+  canto: { tonos: ['#f6edd8', '#e2d3b2', '#cbbb98'], cubre: 0.6, alto: 0.24, sin: [44, 97] }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60,
 };
 const ZOCALO = ['#c7b897', '#96968c', '#84867f'];
 /** Los campamentos del reino, con sus banderas, y el camino de losas. Arma también lo que lleva la peña: se llama antes que `caminoEncendido`. */

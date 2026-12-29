@@ -28,7 +28,7 @@ function vuelta(cx, cz, rx, rz, ry, n = 240) {
   }, { largo: D[n] });
 }
 /** La vuelta de los patos alrededor de la barca. */
-export const VUELTA = vuelta(31.6, 97.42, 3.15, 1.5, 0.32);
+export const VUELTA = vuelta(31.7, 97.08, 3.2, 1.72, 0.3); // (864) un palmo más ancha: la mamá metía el costado en el casco
 export const barca = () => {
   const m = new Modelo('barca'), g = new T.SphereGeometry(1, 22, 12, 0, 6.2832, 1.5708, 1.5708), p = g.attributes.position;
   // El casco: media esfera estirada con proa y popa levantadas.

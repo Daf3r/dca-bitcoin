@@ -20,7 +20,7 @@ export function hiedra(m, pared, tallos, az, { ancho = 0.5, n = 34, talla = 0.24
       h.hoja(o.map((v, j) => v + w[j] * r), d, [w[0] * 0.85 + (az() - 0.5) * 0.5, 0.42 + az() * 0.3, w[2] * 0.85 + (az() - 0.5) * 0.5], z, z * 0.52, `#${A.getHexString()}`, true);
       if (flor && az() < 0.1) for (let j = 0; j < 5; j++) { const b = (j / 5) * 2 * PI; h.hoja(o.map((v, e) => v + w[e] * (r + 0.09)), [tx[0] * cos(b), sin(b), tx[2] * cos(b)], w, 0.13, 0.06, flor[Math.floor(az() * flor.length)]); }
     }
-    m.hueso = -10 - (medio + 0.9); h.en(m);
+    m.hueso = -10 - (medio + 0.9); m.pegado(() => h.en(m)); // la sombra ya la hace la pared
   }
   m.hueso = 0;
 }
@@ -78,15 +78,16 @@ export function florecitas(m, x, y, z, s, az, tono) {
 }
 /** Una mata de lavanda: hojas grises y finas, y sus espigas, que se abren hacia la orilla. */
 export function lavanda(m, x, y, z, s, az) {
-  const c = new Cintas(), n = poco(26);
+  const c = new Cintas(), otra = new Cintas(), n = poco(22);
   m.hueso = 10 + y;
-  for (let i = 0; i < poco(14); i++) { const a = i * 2.4 + az(), dx = cos(a), dz = sin(a), h = (0.24 + az() * 0.12) * s; c.cinta((t) => [x + dx * 0.34 * s * t, y - 0.03 + h * (t - 0.25 * t ** 3), z + dz * 0.34 * s * t], [-dz, dx], (t) => 0.026 * (1 - t * t) + 0.003, ['#48684a', '#93ab84'], 3); }
+  for (let i = 0; i < poco(11); i++) { const a = i * 2.4 + az(), dx = cos(a), dz = sin(a), h = (0.24 + az() * 0.12) * s; c.cinta((t) => [x + dx * 0.34 * s * t, y - 0.03 + h * (t - 0.25 * t ** 3), z + dz * 0.34 * s * t], [-dz, dx], (t) => 0.026 * (1 - t * t) + 0.003, ['#48684a', '#93ab84'], 2); }
   for (let i = 0; i < n; i++) {
     const r = Math.sqrt((i + 0.4) / n), a = i * 2.4 + az() * 0.4, h = (0.72 - r * 0.16 + az() * 0.14) * s, X = cos(a) * r * 0.42 * s, Z = sin(a) * r * 0.42 * s, g = az() * 3, k = az(), eje = (t) => [x + X * (0.25 + 0.75 * t), y + h * t, z + Z * (0.25 + 0.75 * t)];
-    c.cinta(eje, [cos(g), sin(g)], () => 0.009, ['#5d7f55', '#7c8f7a'], 2);
-    for (const q of [g, g + 1.57]) c.cinta((t) => eje(0.52 + 0.5 * t), [cos(q), sin(q)], (t) => 0.052 * s * (0.35 + sin(min(1, t * 1.15) * PI) * 0.65) * (1 - t * 0.3), k < 0.3 ? ['#5b46a0', '#a78fe6'] : k < 0.75 ? ['#6a52b4', '#c0a9f6'] : ['#7d63c6', '#dccbff'], 4);
+    otra.cinta(eje, [cos(g), sin(g)], () => 0.009, ['#5d7f55', '#7c8f7a'], 1);
+    // La espiga son dos láminas cruzadas; la sombra la hace una.
+    for (const q of [g, g + 1.57]) (q > g ? otra : c).cinta((t) => eje(0.52 + 0.5 * t), [cos(q), sin(q)], (t) => 0.056 * s * (0.35 + sin(min(1, t * 1.15) * PI) * 0.65) * (1 - t * 0.3), k < 0.3 ? ['#5b46a0', '#a78fe6'] : k < 0.75 ? ['#6a52b4', '#c0a9f6'] : ['#7d63c6', '#dccbff'], 3);
   }
-  c.en(m); m.hueso = 0;
+  c.en(m); m.pegado(() => otra.en(m)); m.hueso = 0;
 }
 /** La corteza, para el sombreador del rincón. */
 export const PIEL = 2.2;
