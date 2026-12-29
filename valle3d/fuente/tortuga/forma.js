@@ -45,13 +45,15 @@ export const FORMA = (() => {
   const PICOS = [[10, -7, 56.4, 5.6], [-11, -7.4, 47.3, 5.4], [25.4, -9, 43.6, 5.4], [-21, -9, 38.4, 4.6], [30.6, -11.4, 35, 4]], CAE = [2.2, 2.2, 3.2, 2.2, 4.6];
   const arrecife = (x, z) => { const d = hypot((x - 7) / (x < 7 ? 32 : 26), (z + 9) / 17.5); if (d >= 1) return -99; const e = (19 * (1 - d) ** 0.8) / 3.9, i = Math.floor(e); return 31.6 + 3.9 * (i + paso(0.2, 0.8, e - i)); };
   // El agua: por detrás y por la derecha. Ella sale de ahí.
-  const mar = [[50, 58], [60, 66], [74, 70], [120, 76], [120, -90], [-90, -90], [-90, -34], [-60, -22], [-44, -4], [-28, -10], [0, -24], [28, -10], [44, 12], [54, 30], [53, 46]];
+  // Al poniente, la punta de las pozas: pasada ella, el tren va sobre el agua hasta su túnel, como en el valle.
+  const PUNTA = [[-160, 33.5], [-141, 31], [-130, 25.5], [-120, 21], [-113, 11], [-111, -1], [-114, -14], [-110, -27], [-99, -36], [-86, -35], [-74, -29], [-60, -22]];
+  const mar = [[50, 58], [60, 66], [74, 70], [120, 76], [120, -90], [-160, -90], ...PUNTA, [-44, -4], [-28, -10], [0, -24], [28, -10], [44, 12], [54, 30], [53, 46]];
   return {
-    suyo: { en, filo, ALETAS, PICOS, CX, CZ, LX, LF, LB, Y0, alto },
+    suyo: { en, filo, PUNTA, ALETAS, PICOS, CX, CZ, LX, LF, LB, Y0, alto },
     losas: PICOS.map(([x, z, y, r], i) => ({ ...losa(x, z, r, r * 0.86, y, { n: 9, s: 5 + i, w: CAE[i], tuerce: 0.2 }), b: 0.5, pie: 30.5 })), talud: 0.62,
     claros: [[2, 40, 24, 1.5], [42, 38, 17], [-32, 38, 17], [3, -8, 44, 1.1]],
     suelo(x, z, hoy) {
-      const h = max(-suave(-hoy, -mezcla(8, 12, paso(44, 58, z)), 2.4), 5 * paso(34, -10, z) * paso(-60, -30, x)), d = -dentroDe(mar, x, z);
+      const h = max(-suave(-hoy, -mezcla(8, 12, paso(44, 58, z)), 2.4), 5 * paso(34, -10, z) * paso(-60, -30, x)), d = -dentroDe(mar, x + (x < -62 ? 1.5 * Math.sin(z * 0.31) : 0), z + (x < -62 ? 1.7 * Math.sin(x * 0.27 + 1) : 0));
       const playa = d > 0 ? max(-5, mezcla(min(h, 0.4), -0.6, tope(d / 3)) - d * 0.5) : min(h, 0.4 - d * 0.55);
       // La duna donde apoya la barbilla.
       const duna = 1.5 * paso(1, 0.25, hypot((x - 8.6) / 9.5, (z - 44.5) / 7.5));

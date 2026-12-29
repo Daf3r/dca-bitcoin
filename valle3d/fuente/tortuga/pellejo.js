@@ -51,6 +51,6 @@ export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); re
     // De noche la baña la luna, por la derecha, y la calientan los faroles del camino que lleva encima y el pueblo, por abajo a la izquierda. Lo demás, en sombra como todo.
     if (uNoche > .01) { float lu = smoothstep(.0, 1., dot(nw, normalize(vec3(.80, .52, .30)))), ba = smoothstep(.0, 1., dot(nw, normalize(vec3(-.55, -.30, .75))))*smoothstep(26., 6., vMundo.y)*smoothstep(14., -26., vMundo.x), ca = 0.;
       for (int i = 0; i < ${FAROLES.length}; i++) { vec3 l = CAMINO[i] - vMundo; float a = max(0., 1. - length(l)/8.5); ca += a*a*(.45 + .55*max(dot(nw, normalize(l)), 0.)); }
-      outgoingLight = mix(outgoingLight, outgoingLight*.56 + diffuseColor.rgb*(vec3(.016,.026,.052) + lu*vec3(.085,.128,.215) + (ba*.34 + min(ca, 1.2)*1.5*uFaroles)*vec3(1.,.50,.19)) + diffuseColor.rgb*vec3(.20,.32,.60)*borde*lu, uNoche); }
+      outgoingLight = mix(outgoingLight, mix(vec3(dot(outgoingLight, vec3(.30, .52, .18))), outgoingLight, .70)*.56 + diffuseColor.rgb*(vec3(.016,.026,.052) + lu*vec3(.085,.128,.215) + (ba*.34 + min(ca, 1.2)*1.5*uFaroles)*vec3(1.,.50,.19)) + diffuseColor.rgb*vec3(.20,.32,.60)*borde*lu, uNoche); }
     if (vPiel.z < -.5) { vec3 vi = normalize(vViewPosition), re = reflect(-vi, normal); outgoingLight += uNiebla*pow(1. - max(dot(normal, vi), 0.), 3.)*.30 + uLuz*pow(max(dot(re, normalize((viewMatrix*vec4(uLuzDe, 0.)).xyz)), 0.), 26.)*.22; }`,
 }); };

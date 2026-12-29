@@ -16,8 +16,8 @@ const ALGA = ['#5b4a22', '#7a6428', '#46401f', '#8a5a2c'], VIDRIO = ['#7fd6cf', 
 /** Un manojo de sargazo seco: tiras onduladas que se cruzan, con sus bolitas. Unos 50 triángulos. */
 function sargazo(m, az, s) {
   for (let i = 0; i < 5; i++) {
-    const a = az() * PI, L = (0.5 + az() * 0.5) * s, w = 0.055 + az() * 0.04, f = az() * 6, c = cos(a), d = sin(a) * 0.45, x0 = (az() - 0.5) * s, z0 = (az() - 0.5) * 0.3 * s;
-    m.pon(...manta(1, 4, (k, j) => { const u = (j / 4) * 2 - 1, r = 0.12 * sin(u * 5 + f), q = (k * 2 - 1) * w; return [x0 + c * u * L - d * (r + q), 0.02 + 0.07 * (1 - u * u) * (1 + 0.6 * sin(u * 7 + f)), z0 + d * u * L + c * (r + q), ALGA[(i + k) % 4]]; }, true));
+    const a = az() * PI, L = (0.5 + az() * 0.5) * s, w = 0.065 + az() * 0.05, f = az() * 6, c = cos(a), d = sin(a) * 0.45, x0 = (az() - 0.5) * s, z0 = (az() - 0.5) * 0.3 * s;
+    m.pon(...manta(1, 4, (k, j) => { const u = 1 - (j / 4) * 2, r = 0.12 * sin(u * 5 + f), q = (k * 2 - 1) * w; return [x0 + c * u * L - d * (r + q), 0.02 + 0.07 * (1 - u * u) * (1 + 0.6 * sin(u * 7 + f)), z0 + d * u * L + c * (r + q), ALGA[(i + k) % 4]]; }, true));
   }
   for (let i = 0; i < 2; i++) m.pon(new T.OctahedronGeometry(0.05, 0), ALGA[1], { x: (az() - 0.5) * s, y: 0.07, z: (az() - 0.5) * 0.3 * s });
 }

@@ -18,7 +18,7 @@ const flota = (px, d) => [((px - 960) / F) * d, OJO.z - d];
 
 export function lejania() {
   const G = new T.Group(), m = new Modelo(), v = new Modelo(), ha = [];
-  bancos(m); penas(m); viajera(m, v, ha);
+  bancos(m, BANCOS.map(([px, d, w, n]) => [...flota(px, d), w, n])); penas(m); viajera(m, v, ha);
   const malla = new T.Mesh(m.geometria(0), mate({ side: T.DoubleSide }, { cabezaV: 'attribute float hueso;', vertice: 'if (hueso > .5) transformed.y += .55*sin(uTiempo*.42) + .25*sin(uTiempo*.27 + 2.);' })); // la que nada sube y baja con el mar
   malla.name = 'Los bancos de arena y la otra tortuga';
   G.add(marAbierto(), malla, new T.Mesh(v.geometria(0), brillo({ vertexColors: true, noche: '#ffb648' })), halos(ha, '#ffb85c', 0.5), ...confines(), lejosDelLago());
@@ -50,10 +50,11 @@ function marAbierto() {
 
 /** Los bancos de arena: islas bajitas con sus cocoteros, su orilla clara y, alrededor, el agua más verde. [px, d, medio ancho, cuántos cocoteros]. */
 const BANCOS = [[-620, 760, 60, 5], [-250, 980, 46, 4], [560, 900, 27, 3], [742, 1120, 34, 3], [1520, 1180, 30, 3], [1905, 640, 25, 4], [2190, 940, 60, 5], [2620, 760, 46, 4]];
-function bancos(m) {
-  const az = semilla(811);
-  for (const [px, d, w, n] of BANCOS) {
-    const [x, z] = flota(px, d), alto = 1.5 + w * 0.045;
+/** Los de `lista`: [x, z, medio ancho, cuántos cocoteros]. */
+export function bancos(m, lista, sem = 811) {
+  const az = semilla(sem);
+  for (const [x, z, w, n] of lista) {
+    const px = x * 1.3, d = z, alto = 1.5 + w * 0.045;
     m.pon(...manta(2, 26, (i, j) => { const a = (j / 26) * ARO, k = [1.5, 1.24, 1.16][i], r = w * k * (1 + 0.07 * sin(a * 3 + px)); return [x + cos(a) * r, AGUA + 0.12 + i * 0.03, z + sin(a) * r * 0.42, ['#3fb7bd', '#8fe0d2', '#effaf2'][i]]; }));
     m.pon(...manta(5, 26, (i, j) => { const a = (j / 26) * ARO, u = i / 5, r = w * (1.17 - u * 1.17) * (1 + 0.07 * sin(a * 3 + px)); return [x + cos(a) * r, AGUA + 0.1 + alto * paso(0, 0.8, u) * (1 + 0.3 * sin(a * 2 + d)), z + sin(a) * r * 0.42, u > 0.42 ? '#7fa650' : u > 0.3 ? '#b9b473' : '#f3dfb0']; }));
     for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * 2 - 1, q = x + u * w * 0.62 + (az() - 0.5) * 6; cocotero(m, q, AGUA + alto * 0.8, z + (az() - 0.5) * w * 0.3, 15 + az() * 8, 2.5 + az() * 4, az() * ARO, az); }

@@ -125,7 +125,7 @@ const OJO = { x: 3.95, y: 2.35, z: 4.75, ry: 0.34, rx: -0.04, rz: 0.1, r: 2.42, 
 const enMundo = (() => { const m = new T.Matrix4().compose(new T.Vector3(CAB.x, CAB.y, CAB.z), new T.Quaternion().setFromEuler(new T.Euler(CAB.rx, CAB.ry, 0, 'YXZ')), new T.Vector3(CAB.s, CAB.s, CAB.s)); return m; })();
 /** Cuánto cae el párpado hacia afuera: con la punta de adentro más alta, la mirada es dulce; al revés, enojada. El de la izquierda cae más: la cabeza está vuelta hacia el pueblo, y de frente se vería al revés. */
 const CAE = { [-1]: 0.56, 1: 0.32 };
-const OJOS = [-1, 1].map((l) => { const eje = (...v) => new T.Vector3(...v).applyEuler(new T.Euler(OJO.rx, 0.14 * l, 0, 'YXZ')).transformDirection(enMundo).toArray(); return { c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: eje(1, 0, 0), mira: eje(0, 0, 1), cae: CAE[l] * l }; });
+const OJOS = [-1, 1].map((l) => { const eje = (...v) => new T.Vector3(...v).applyEuler(new T.Euler(OJO.rx, 0.14 * l, 0, 'YXZ')).transformDirection(enMundo).toArray(); return { c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: eje(1, 0, 0), mira: eje(0, 0, 1), cae: CAE[l] * l, bajo: new T.Color(PIEL[1]).toArray() }; });
 function ojo(c, l) {
   const { r, sx } = OJO, casq = (R, col, th, mira, o = {}) => c.en({ rx: mira[0], ry: mira[1] }, () => { const g = new T.SphereGeometry(R, 32, o.m ?? 8, 0, ARO, 0, th); g.rotateX(Math.PI / 2); c.pon(g, col, { ojo: l > 0 ? 4 : 3 }); });
   c.en({ x: OJO.x * l, y: OJO.y, z: OJO.z, rx: OJO.rx, ry: OJO.ry * l, rz: -OJO.rz * l, sx, sy: 1, sz: 1 }, () => {
@@ -164,18 +164,18 @@ function cara(c) {
 export function estrella(m, c = '#ff7f9c') { for (let i = 0; i < 5; i++) { const a = (i / 5) * ARO; m.tubo([[0, 0.1, 0], [Math.sin(a) * 0.7, 0.16, Math.cos(a) * 0.7], [Math.sin(a) * 1.35, 0.02, Math.cos(a) * 1.35]], (t) => 0.46 * (1 - t * 0.72), c, { n: 7, tramos: 5 }); } m.esfera(0.42, '#ffd9a8', { y: 0.32, sy: 0.4, n: 8 }); }
 
 // ── Lo de abajo ──
-/** Los costados: debajo de los pétalos, dos hileras de placas crema que bajan hasta la arena o el agua (el puente y el peto), y donde sale una aleta, el cuello o la cola, piel. Se ve tortuga por las ocho caras. */
+/** Los costados: debajo de los pétalos, dos hileras de placas crema que bajan hasta la arena o el agua (el puente y el peto), y donde sale una aleta, el cuello o la cola, piel, que se va perdiendo en la placa de al lado. Se ve tortuga por las ocho caras. */
 function costados(c) {
-  const N = 30, esPiel = (a) => { a = ((a % 360) + 360) % 360; return (a > 62 && a < 111) || a < 44 || a > 352 || (a > 122 && a < 166) || (a > 236 && a < 253) || (a > 287 && a < 306); };
+  const N = 30, PIELES = [[12, 47], [62, 111], [122, 166], [236, 253], [287, 306]], dePiel = (a) => { a = ((a % 360) + 360) % 360; return Math.max(...PIELES.map(([d, h]) => Math.min(paso(d - 5, d + 3, a), paso(h + 5, h - 3, a)))); };
   const en = (a, r) => { const q = enCarey(a, r); return [q[0], q[2]]; };
   for (let i = 0; i < N; i++) {
-    const a0 = (i / N) * 360, a1 = a0 + 360 / N, am = (a0 + a1) / 2, piel = esPiel(am), S = 8, uv = [];
+    const a0 = (i / N) * 360, a1 = a0 + 360 / N, am = (a0 + a1) / 2, S = 8, uv = [];
     for (const [y0, y1, r0, r1, col, bajo] of [[13.6, 6.4, 1.03, 1.055, '#f2dfb4', '#dcc188'], [6.6, -3.4, 1.05, 0.985, '#e9d2a0', '#c8a873']]) {
       const L = 7; uv.length = 0;
       const g = manta(L, S, (k, j) => {
-        const u = k / S, v = j / (L - 1), borde = Math.min(Math.sin(Math.PI * u) ** 0.35, Math.sin(Math.PI * tope(v * 0.96 + 0.03)) ** 0.35), a = mezcla(a0, a1, u), r = mezcla(r0, r1, v) + (piel ? 0.012 + 0.006 * Math.sin(v * 9 + a) : 0.026 * borde - 0.008), [x, z] = en(a, r), y = mezcla(y0, y1, v);
-        uv.push([(a / 360) * 240, y, piel ? 1 : 0]);
-        return [x, y, z, piel ? tinte(PIEL[0], PIEL[1], 0.35 + 0.3 * Math.sin(a * 0.4)) : tinte(bajo, col, borde * 1.3 - 0.3 - 0.25 * v)];
+        const u = k / S, v = j / (L - 1), borde = Math.min(Math.sin(Math.PI * u) ** 0.35, Math.sin(Math.PI * tope(v * 0.96 + 0.03)) ** 0.35), a = mezcla(a0, a1, u), piel = dePiel(a), r = mezcla(r0, r1, v) + mezcla(0.026 * borde - 0.008, 0.012 + 0.006 * Math.sin(v * 9 + a), piel), [x, z] = en(a, r), y = mezcla(y0, y1, v);
+        uv.push([(a / 360) * 240, y, piel]);
+        return [x, y, z, tinte(tinte(bajo, col, borde * 1.3 - 0.3 - 0.25 * v), tinte(PIEL[0], PIEL[1], 0.35 + 0.3 * Math.sin(a * 0.4)), piel)];
       });
       const t = (am * Math.PI) / 180; alDerecho(g[0], { x: Math.cos(t), y: 0, z: Math.sin(t) }); c.pon(...g, { piel: (q) => uv[q] });
     }
