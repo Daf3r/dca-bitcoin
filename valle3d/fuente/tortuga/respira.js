@@ -11,7 +11,7 @@ export function pesoDe(x, y, z) {
   if (z < -44 && y < 12) return 4 + paso(-46, -58, z);
   return 0;
 }
-/** Un saludo cada dos minutos: tres vaivenes en nueve segundos. La respiración, cada siete segundos y medio; el parpadeo, cada seis. `ojos`: de cada uno, su centro y el eje de su párpado (parpados.js). */
+/** Un saludo cada dos minutos: se arma hacia adentro, baja la aleta hacia afuera tres veces, con un descanso arriba entre una y otra, y la punta va siempre un poco después. Son once segundos, y nunca pasa por delante de la perla ni de «Tú». La respiración, cada siete segundos y medio; el parpadeo, cada seis. `ojos`: de cada uno, su centro y el eje de su párpado (parpados.js). */
 export const mueve = (ojos) => ({
   cabeza: 'uniform float uReloj, uDuerme;',
   vertice: `{
@@ -26,8 +26,8 @@ export const mueve = (ojos) => ({
     }
     if (w > 3.99) transformed.x += .30*sin(uReloj*.5712)*(w - 4.);
     else if (w > 1.99) {
-      float f = mod(uReloj + 60., 120.), va = smoothstep(0., 1.8, f)*smoothstep(9.4, 7., f)*(1. - uDuerme), g = -(.014*sin(uReloj*.5236) + .080*va*sin(max(f - .2, 0.)*2.05))*(w - 2.), co = cos(g), se = sin(g);
-      vec2 q = transformed.xy - vec2(42., 19.); transformed.xy = vec2(42., 19.) + vec2(q.x*co - q.y*se, q.x*se + q.y*co);
+      vec2 q = transformed.xy - vec2(42., 19.);
+      float lejos = length(q)/40., f = mod(uReloj + 60., 120.) - lejos*.32, va = smoothstep(.2, 1.2, f)*smoothstep(11.4, 9.4, f)*(1. - uDuerme), baja = 1. - cos(clamp(f - .6, 0., 10.2)*1.848), g = -(.014*sin(uReloj*.5236) - .05*smoothstep(0., .5, f)*smoothstep(1.5, .7, f)*(1. - uDuerme) + va*.42*pow(baja*.5, 1.5)*(.7 + .45*lejos))*(w - 2.), co = cos(g), se = sin(g); transformed.xy = vec2(42., 19.) + vec2(q.x*co - q.y*se, q.x*se + q.y*co);
     } else if (w > 0.) transformed.y += (.16*sin(uReloj*.83776) - .22*uDuerme)*w;
   }`,
 });

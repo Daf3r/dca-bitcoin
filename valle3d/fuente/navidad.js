@@ -316,7 +316,8 @@ export function navidad(pinos) {
     for (let i = 3; i < camino.length - 2; i += 6) {
       const q = camino[i], x = q.p.x + q.w.x * 1.38 * l, z = q.p.z + q.w.z * 1.38 * l, p = [x, q.p.y + q.k * 1.24 * l + 0.86, z];
       if (altura(x, z) < q.p.y - 0.75) { ult = null; continue; }
-      if (ult && Math.hypot(p[0] - ult[0], p[2] - ult[2]) < 9) tira(m, lu, ult, p, 0.24, 1.05, 0.115, i);
+      // `tapada`: (835) en un mapa de curvas cerradas, el tramo que se metería en la roca no se cuelga.
+      if (ult && Math.hypot(p[0] - ult[0], p[2] - ult[2]) < 9 && !SUYA?.tapada?.(ult, p)) tira(m, lu, ult, p, 0.24, 1.05, 0.115, i);
       ult = p;
     }
   }

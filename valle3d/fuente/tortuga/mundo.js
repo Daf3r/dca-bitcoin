@@ -51,7 +51,7 @@ export const GATO = {
 export const HUERTO = { x: 3.4, z: 80.5, ry: 0.04, an: 6, al: 4.8, claro: 2.6 }, MIRADOR_HUERTO = { p: [13.5, 9.6, 102], o: [3.3, 2.5, 81], fov: 27 };
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 /** El almendro de playa: más bajo y más ancho que el árbol de la plaza. */
-export const ALMENDRO = { en: [-13.6, 95.4], pericos: [[-13.2, 6.92, 96.2], [-14.6, 6.2, 95.8], [-12, 6.44, 96]], libre: [[-13.6, 95.4, 3.4]] };
+export const ALMENDRO = { en: [-8.6, 90.2], pericos: [[-8.2, 6.92, 91], [-9.6, 6.2, 90.6], [-7, 6.44, 90.8]], libre: [[-8.6, 90.2, 3.4]] };
 
 /** El suelo: arena con dunas y riscos; en ella, la piel en sombra bajo el borde, la junta entre las placas y, desde los 31 metros, la roca del arrecife en franjas. */
 export const SUELO = {
