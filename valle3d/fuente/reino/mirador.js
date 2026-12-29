@@ -153,6 +153,15 @@ export function mirador() {
     return nuevo;
   }
   function ubica(aspecto) {
+    // (792) A lo ancho flota a la derecha del castillo: a la izquierda va el
+    // saldo, y con más cifras llegaría hasta ella. En vertical el saldo queda
+    // arriba y su sitio es el de siempre. Los vuelos hasta «Tú» le pasan a
+    // más de nueve metros.
+    if (aspecto > 1.1) {
+      centro.set(50.5, 48.6, 62);
+      grupo.rotation.y = -0.2;
+      return;
+    }
     const a = paso(1.3, 0.85, aspecto);
     centro.set(-13.2 - 18.6 * a, 46.55 + 4.1 * a, 58 - a);
     grupo.rotation.y = 0.17 - 0.6 * a;

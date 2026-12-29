@@ -7,10 +7,10 @@ import { fbm, mezcla, paso, ruido, tabla, tope } from './util.js';
 const { cos, sin, hypot, PI, abs } = Math;
 export const perfil = {
   nombre: 'Las dos mitades del desfiladero',
-  x: 180,
-  y: 184,
+  x: 152,
+  y: 338,
   d: 555,
-  amplitud: 1.18,
+  amplitud: 0.82,
   margen: 21,
   movimiento: `
     float isla=bloque>33.5 ? 1. : bloque>22.5 ? 2. : bloque;

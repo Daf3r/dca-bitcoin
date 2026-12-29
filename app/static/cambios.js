@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wx-el-mirador-del-reino',
+    items: [
+      'En el Reino flota una tarima junto al castillo: Asta, Yami, Julius, Yuno y Noelle dan once funciones cada día.',
+      'Míralas de cerca en Cumbre, con «Ver el mirador». A ratos bajan al prado, con los hermanos.',
+      'Cada mapa estrena su paisaje al otro lado del lago y su propio jardín al frente.',
+      'En la tele, las flores se apartan cuando sale el letrero.',
+    ],
+  },
+  {
     id: '2026-12-ww-cuentas-mas-claras',
     items: [
       'Al anotar con una frase, si algo no se entiende, el libro lo dice y espera a que lo corrijas.',
