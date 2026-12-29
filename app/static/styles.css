@@ -18030,6 +18030,8 @@ html[data-cielo="noche"] .hm-valle { background: #14213f; }
 .hm-tira { grid-column: 1 / -1; display: grid; grid-template-columns: var(--toque) minmax(0, 1fr) var(--toque); align-items: center; gap: 12px; }
 .hm-paso { width: var(--toque); height: var(--toque); display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--s2); color: var(--txt); }
 .hm-paso:disabled { opacity: .35; }
+.hm-hoy { transition: opacity .2s; }
+.hm-hoy:disabled { opacity: .45; cursor: default; }
 .hm-paso svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .hm-fechas { position: relative; display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .hm-fechas::-webkit-scrollbar { display: none; }

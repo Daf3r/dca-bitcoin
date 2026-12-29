@@ -4,7 +4,7 @@ Qué se ve en la tele a cada hora. Cada diez minutos (a las :05, :15, :25…) el
 
 **El día entero, minuto a minuto:** [parrilla.html](../pulido-visual/tele-en-vivo/entrega-1/parrilla.html). La escribe `node docs/pulido-visual/tele-en-vivo/entrega-1/parrilla.mjs [AAAA-MM-DD]` con la misma cuenta que usa la tele, y un libro inventado.
 
-- **Nada vuelve antes de dos horas** (doce turnos), y nunca van seguidos dos de la misma familia.
+- **Nada vuelve antes de dos horas** (doce turnos), y nunca van seguidos dos de la misma familia. Entre un recuerdo y otro pasa al menos media hora: aunque el día sea distinto, el gesto es el mismo.
 - **Sale del calendario y del libro.** A la misma hora, todas las teles ven lo mismo. No se guarda nada.
 - **Primero lo que pide el rato**: la lluvia, la neblina, la fiesta. Después, lo que lleva más sin salir. Entre iguales decide la suerte del día, así que mañana el orden es otro.
 - **«Hace un año»**: si hoy se cumple un aniversario del libro, sale tres veces, a las 8:15, a las 12:45 y a las 7:35 de la noche.
@@ -14,4 +14,4 @@ Qué se ve en la tele a cada hora. Cada diez minutos (a las :05, :15, :25…) el
 - **Con el 3D, el álbum ya no se abre solo a las 6:01**: tapaba el valle. A mano sigue igual, y sin 3D todo sigue como estaba.
 
 ## Dónde está
-`app/static/tele-parrilla.js` (`PROGRAMAS`, `FIJOS`, `parrillaDelDia`, `turnoA`), y la llama `tele-3d.js: turno`. Un programa nuevo se añade a `PROGRAMAS`; con `hecho: false` sale en la página y no en la tele. `tests/tele_parrilla.mjs` recorre un año entero con cuatro libros.
+`app/static/tele-parrilla.js` (`PROGRAMAS`, `FIJOS`, `parrillaDelDia`, `turnoDeHora`), y la llama `tele-3d.js: turno`. Un programa nuevo se añade a `PROGRAMAS`; con `hecho: false` sale en la página y no en la tele. `tests/tele_parrilla.mjs` recorre un año entero con cuatro libros.

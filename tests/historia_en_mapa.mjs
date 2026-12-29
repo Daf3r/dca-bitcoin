@@ -55,6 +55,7 @@ try {
       await enDia(p, null);
       assert.deepEqual(await dice(p), ['Hoy', 'Hasta aquí llegaste']);
       assert.equal(await p.locator('.hm-hoy').isDisabled(), true, 'ya es hoy');
+      assert.equal(await p.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).innerText), 'Hoy', 'el foco no se pierde con el botón apagado');
       // Y se sale estando en otro día: el valle vuelve a su portada, en hoy.
       await p.locator('.hm-fechas button').nth(1).click();
       await enDia(p, '2026-01-14');

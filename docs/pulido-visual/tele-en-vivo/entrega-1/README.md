@@ -1,0 +1,18 @@
+# Primera entrega de la tele en vivo
+
+Todo sale de la app de verdad, con los datos ficticios de las pruebas (escenario `anio`, 12 dic 2026). Los videos corren al tiempo real.
+
+| Qué | Dónde se ve |
+|---|---|
+| **La cámara del tiempo**, en los tres mapas | `camara-valle.mp4`, `camara-reino.mp4`, `camara-remendado.mp4` y sus tiras `.jpg` |
+| **Cuesta abajo** (idea propia) | `cuesta-abajo-valle.mp4`, `cuesta-abajo-reino.mp4`, `cuesta-abajo-remendado.mp4` y sus tiras |
+| **Una luz por cada semana** (idea propia) | `una-luz-valle.mp4`; las tiras, de los tres mapas |
+| **La Historia dentro del mapa** | `historia-monitor.jpg` (1920 × 1080), `historia-telefono.mp4` y `historia-telefono.jpg` (390 × 844) |
+| **La parrilla de la tele** | `parrilla.html`: un día entero; se toca una hora y se abre minuto a minuto |
+
+En la app salen solas en la tele con el valle en 3D, a los :05, :15, :25… según la parrilla. La Historia se abre con `/?historia=mapa`.
+
+## Lo que todavía no está
+- De los 26 programas de la parrilla se mueven tres: la cámara del tiempo, «Cuesta abajo» y «Una luz por cada semana». Los demás están propuestos, y a su hora la tele sigue como hoy.
+- La Historia dentro del mapa es un boceto que se mueve: aún no tiene botón.
+- En la tele de verdad y en el iPhone no se ha visto: aquí no se puede.

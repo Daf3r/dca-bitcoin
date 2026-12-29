@@ -40,6 +40,8 @@ function escribe(/** @type {number} */ i) {
   luego.disabled = i >= lista.length;
   /** @type {HTMLButtonElement} */ (de('.hm-hoy')).disabled = i >= lista.length;
   const li = /** @type {HTMLElement} */ (fechas.children[i]);
+  // El botón que se acaba de tocar puede quedar apagado (ya es hoy, o no hay más atrás): el foco sigue en la fecha, y con él las flechas.
+  if (/** @type {HTMLButtonElement | null} */ (document.activeElement)?.disabled) /** @type {HTMLElement} */ (li.firstElementChild).focus({ preventScroll: true });
   fechas.scrollTo({ left: li.offsetLeft - (fechas.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' });
 }
 /** El valle va a esa fecha, o a hoy. Se puede tocar otra a mitad de camino, o mientras la escena llega: gana la última. */

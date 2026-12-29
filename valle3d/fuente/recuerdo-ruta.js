@@ -36,6 +36,37 @@ export function tomaDe(s, fila, as) {
   const [, giro, lejos, alto, lado, fov, corre, alza] = fila;
   return encuadre(enLargo(s).p, { giro, lejos, alto, lado, fov, corre, alza, gorro: 9 }, as);
 }
+/** Los osos que hay ahora en el mapa, por sus pies. @param {any} e */
+export function quienHay(e) {
+  /** @type {T.Vector3[]} */
+  const l = [];
+  e.traverseVisible((/** @type {any} */ o) => { if (o.isSkinnedMesh && o.skeleton?.bones[0]) { const q = o.skeleton.bones[0].getWorldPosition(new T.Vector3()); if (!l.some((g) => g.distanceTo(q) < 0.5)) l.push(q); } });
+  return l;
+}
+/** La misma toma, un poco más abierta o mirando más abajo si a alguien lo corta el borde de la pantalla. La cámara no cambia de sitio, así que nada se le puede poner delante. */
+export function sinCortar(gente, s, fila, as) {
+  const yo = enLargo(s).p, cam = new T.PerspectiveCamera(31, as, 0.5, 900), cerca = gente.filter((/** @type {T.Vector3} */ g) => g.distanceTo(yo) > 11), a = new T.Vector3();
+  let mejor = { fila, nota: Infinity };
+  for (const abre of [1, 1.07, 1.14, 1.21]) for (const baja of [0, 0.06, 0.12, 0.18, 0.24]) {
+    const f = [...fila], F = (f[5] *= abre, f[7] -= baja, tomaDe(s, f, as)), lado = v.subVectors(F.o, F.p).setY(0).normalize().clone();
+    let nota = (abre - 1) * 2.2 + baja * 1.6;
+    for (const m of [-2.4, 2.2]) {
+      cam.position.copy(F.p).add(a.set(-lado.z * m * fila[4], 0, lado.x * m * fila[4]));
+      cam.fov = F.fov;
+      cam.lookAt(F.o);
+      cam.updateProjectionMatrix();
+      cam.updateMatrixWorld();
+      for (const g of cerca) {
+        const d = g.distanceTo(cam.position);
+        if (d > 80 || d < 4 || a.subVectors(g, cam.position).dot(lado) < 0) continue;
+        const al = 1 / (d * Math.tan((F.fov * Math.PI) / 360)), pie = a.copy(g).project(cam).y - 0.3 * al, x = a.x, an = (1.9 * al) / as, se = (tope(x + an, -1) - tope(x - an, -1, 1)) / (2 * an), ve = (Math.min(1, pie + 5.4 * al) - Math.max(-1, pie)) / (5.4 * al), queda = Math.max(0, Math.min(1, se)) * Math.max(0, ve);
+        if (queda > 0.06 && queda < 0.97) nota += 0.35 + 9 * al; // cuanto más cerca, más se nota
+      }
+    }
+    if (nota < mejor.nota) mejor = { fila: f, nota };
+  }
+  return mejor.fila;
+}
 /** El recuerdo entero, desde la cámara de la portada (`casa`) y otra vez en ella. */
 export function rutaDelRecuerdo(s, fila, as, casa) {
   const F = tomaDe(s, fila, as), tu = enLargo(s).p, pie = enLargo(Math.min(9, s)).p, l = (/** @type {T.Vector3} */ q, x = 0, y = 0, z = 0) => [q.x + x, q.y + y, q.z + z], P = PASOS;

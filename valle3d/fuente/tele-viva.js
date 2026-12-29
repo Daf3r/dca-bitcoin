@@ -4,7 +4,7 @@ import * as T from 'three';
 import { visita } from './historia-viva.js';
 import { LETRAS, NUBE } from './aire-viva.js';
 import { RUIDO, U } from './materiales.js';
-import { PASOS, rutaDelRecuerdo, tomaDe } from './recuerdo-ruta.js';
+import { PASOS, quienHay, rutaDelRecuerdo, sinCortar, tomaDe } from './recuerdo-ruta.js';
 import { RECUERDOS } from './recuerdo-plano.js';
 import { cuestaAbajo, luzPorSemana } from './tele-ideas.js';
 import { enLargo } from './terreno.js';
@@ -254,8 +254,8 @@ export function enVivo(v) {
    * `alt`, su altitud de ese día en la montaña de hoy; `semanas`, las del libro hasta entonces; `bandera`, cuál se iza (0 la cabaña, 1 la torre) o -1; `aAquel` y `aHoy`, los dos cambios de día: devuelven el que hay que poner.
    */
   function recuerdo({ alt, semanas, titulo, fecha, bandera = -1, aAquel, aHoy, alFin }) {
-    const s = max(3, v.metro(alt)), P = PASOS, fila = RECUERDOS.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), as = v.as, casa = v.casa(), F = tomaDe(s, fila, as), via = rutaDelRecuerdo(s, fila, as, casa), h0 = v.hora, vuelta = h0 > TARDE + 0.4 ? TARDE : TARDE - 24, de = max(0.3, s - 9), giro = fila[1], pantalla = as < 1.2 ? [[0, 0.56], 0.88] : [[Math.sign(fila[8]) * min(abs(fila[8]), 0.49), fila[9]], 0.47];
-    let t = 0, fue = false, volvio = false, saluda = false, sono = false, corta = null;
+    const s = max(3, v.metro(alt)), P = PASOS, fila = RECUERDOS.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), as = v.as, casa = v.casa(), h0 = v.hora, vuelta = h0 > TARDE + 0.4 ? TARDE : TARDE - 24, de = max(0.3, s - 9), giro = fila[1], pantalla = as < 1.2 ? [[0, 0.56], 0.88] : [[Math.sign(fila[8]) * min(abs(fila[8]), LETRAS.tela ? 0.45 : 0.49), fila[9]], 0.47];
+    let t = 0, fue = false, volvio = false, saluda = false, sono = false, corta = null, F = tomaDe(s, fila, as), via = rutaDelRecuerdo(s, fila, as, casa), miro = false;
     const p = enLargo(s).p, haciaMi = F.p.clone().sub(p).setY(0).normalize(), derecha = new T.Vector3(haciaMi.z, 0, -haciaMi.x);
     letra = letras(titulo, fecha, v.altoPunto);
     // Las luces salen del camino encendido o, si él las escribe, de la punta de su bastón.
@@ -268,7 +268,7 @@ export function enVivo(v) {
     const aquel = () => { fue = true; v.dia(aAquel(), de, false); v.semanas(semanas, s); v.sol(TARDE); if (bandera >= 0) v.bandera(bandera, 0); };
     const hoy = () => { volvio = true; quitaLetra(); luz.pon(0, 0, 0); if (saluda) v.saluda(false); v.sol(null); v.dia(aHoy(), null, true); v.semanas(null); };
     return {
-      get pose() { return via(t); }, lleva: true, get t() { return t; }, get enAquel() { return fue && !volvio; }, get tapado() { return nube.k > 0.97; }, F,
+      get pose() { return via(t); }, lleva: true, get t() { return t; }, get enAquel() { return fue && !volvio; }, get tapado() { return nube.k > 0.97; }, get F() { return F; },
       /** Algo más importante: la nube lo cubre en menos de un segundo y se queda en hoy. `ya`, cuando la cámara puede irse a otra cosa. */
       corta(ya, deUna = false) { corta ??= { k: deUna ? 1 : nube.k, t: 0, ya }; },
       va(dt) {
@@ -293,6 +293,12 @@ export function enVivo(v) {
         const sube = (a, b) => paso(a, b, t), k = max(sube(P.nube, P.tapa) * (1 - sube(P.abre, P.claro)), sube(P.nube2, P.tapa2) * (1 - sube(P.abre2, P.claro2)));
         nube.pon(k, reposo.t, v.as);
         if (!fue && t >= P.tapa) aquel();
+        // Con la nube aún cerrada ya se sabe quién anda por ahí a esa hora: si el borde corta a alguien, la toma se abre.
+        if (!miro && t >= P.tapa + 0.35) {
+          miro = true;
+          const otra = sinCortar(quienHay(v.e), s, fila, as);
+          if (otra !== fila) { F = tomaDe(s, otra, as); via = rutaDelRecuerdo(s, otra, as, casa); letra.coloca(F, as, ...pantalla, fila[2] * 0.93, sale); }
+        }
         if (fue && !volvio) {
           // Primero sube la luz; él anda los últimos metros y llegan juntos.
           const u = tope((t - P.anda) / (P.llega - P.anda)), donde = mezcla(de, s, u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2), a = tope((t - P.luz) / (P.llega - P.luz)), va = mezcla(0, s, a < 0.5 ? 2 * a * a : 1 - (-2 * a + 2) ** 2 / 2), andando = paso(0, 0.16, u) * (1 - paso(0.82, 1, u));

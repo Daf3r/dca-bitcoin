@@ -6,8 +6,9 @@ export const NUBE = /* glsl */ `
   d = d/max(w, .001)*1.12;
   c = mix(vec3(.86, .60, .40), vec3(1., .89, .68), smoothstep(.18, .72, d + q.y*.16));
   c = mix(c, vec3(.60, .48, .60), smoothstep(.1, -1.1, q.y)*.42);
-  for (int i = 0; i < 2; i++) { vec2 g = q*(3.4 + float(i)*2.2) + vec2(float(i)*3.1, -uT*(.16 + .07*float(i))), n = floor(g), r = azar2(n + 3.7*float(i)); vec2 e = fract(g) - .5 - .34*vec2(sin(uT*1.1 + r.x*6.3), cos(uT*.9 + r.y*6.3));
-    c += vec3(1., .82, .34)*(.0045/(dot(e, e) + .0035))*max(.35 + .65*sin(uT*(1.6 + r.y*2.) + r.x*6.3), 0.)*step(.52, r.x)*.55; }`;
+  for (int i = 0; i < 2; i++) { vec2 g = q*(3.4 + float(i)*2.2) + vec2(float(i)*3.1, -uT*(.16 + .07*float(i))), n = floor(g), r = azar2(n + 3.7*float(i)); vec2 e = fract(g) - .5 - .24*vec2(sin(uT*1.1 + r.x*6.3), cos(uT*.9 + r.y*6.3));
+    float cabe = max(1. - dot(e, e)*15., 0.); // su resplandor se acaba antes del borde de su celda: si no, se le ve el cuadro
+    c += vec3(1., .82, .34)*(.0045/(dot(e, e) + .0035))*cabe*cabe*max(.35 + .65*sin(uT*(1.6 + r.y*2.) + r.x*6.3), 0.)*step(.52, r.x)*.55; }`;
 /** Las letras: crema, con el resplandor de quien las escribe. `chispa`: el color de las luciérnagas; `de`: de dónde salen, en alturas de letra alrededor de su sitio. */
 export const LETRAS = {
   fuente: 'Bricolage', peso: 800, relleno: ['#fffaf0', '#ffe9bf'], filo: '#5b2f22', sombra: 'rgba(52, 24, 38, .62)', halo: 'rgba(255, 188, 92, .55)', chispa: [1, 0.86, 0.42], vuela: [0.2, -5.4], junta: 1, costura: false,

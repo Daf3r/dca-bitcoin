@@ -4,7 +4,7 @@ import * as T from 'three';
 import { CIELO, LETRAS } from './aire-viva.js';
 import { BAJADAS } from './bajada-plano.js';
 import { U } from './materiales.js';
-import { ruta } from './recuerdo-ruta.js';
+import { quienHay, ruta } from './recuerdo-ruta.js';
 import { rueda } from './rueda-viva.js';
 import { altura, enLargo, largos, rumbo } from './terreno.js';
 import { arranca, mezcla, paso, semilla, tope } from './util.js';
@@ -36,8 +36,7 @@ export function rutaDeLaBajada(as, casa, { abajo, tomas }, tuS = -99) {
 }
 /** Dónde se para, de los sitios medidos: donde nadie esté en medio ni debajo. La gente va y viene, así que se mira en ese momento. */
 export function sinNadieEnMedio(e, as, casa, tuS) {
-  const gente = [], p = new T.Vector3(), a = new T.Vector3(), cam = new T.PerspectiveCamera(32, as, 0.5, 900);
-  e.traverseVisible((o) => { if (o.isSkinnedMesh && o.skeleton?.bones[0]) { const q = o.skeleton.bones[0].getWorldPosition(new T.Vector3()); if (!gente.some((g) => g.distanceTo(q) < 0.5)) gente.push(q); } });
+  const gente = quienHay(e), p = new T.Vector3(), a = new T.Vector3(), cam = new T.PerspectiveCamera(32, as, 0.5, 900);
   let mejor = null;
   for (const [i, plan] of BAJADAS.entries()) {
     const via = rutaDeLaBajada(as, casa, plan, tuS);
