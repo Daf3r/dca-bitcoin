@@ -131,8 +131,8 @@ export function vidaDeAtras(arena, junta) {
   const G = new T.Group(), m = new Modelo(), v = new Modelo(), [fx, fz] = HOGUERA, fy = arena(fx, fz);
   huellas(m, arena); redTendida(m, arena); hoguera(m, v, arena);
   const arde = new T.Group(); arde.add(fuego(fx, fy + 0.12, fz, 0.92), halos([[fx, fy + 0.9, fz + 0.3, 3.4], [fx, fy + 0.25, fz + 0.4, 6.5]], '#ff8a3a', 0.6));
-  // Se prende al caer la tarde y se apaga cuando el pueblo se duerme.
-  let quiere = true; Object.defineProperty(arde, 'visible', { get: () => quiere && U.uNoche.value > 0.3 && U.uDuerme.value < 0.5, set: (s) => { quiere = s; } });
+  // Se prende al caer la tarde y se apaga cuando el pueblo se duerme o si llueve.
+  let quiere = true; Object.defineProperty(arde, 'visible', { get: () => quiere && U.uNoche.value > 0.3 && U.uDuerme.value < 0.5 && U.uLluvia.value < 0.05, set: (s) => { quiere = s; } });
   G.add(junta(m, v), golfina(arena), correlimos(arena), arde);
   return G;
 }

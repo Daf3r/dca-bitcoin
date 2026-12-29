@@ -1,4 +1,5 @@
 // (830) La ficha de la montaña tortuga. Qué es cada cosa, en ../mundo.js.
+import * as T from 'three';
 import { BAJOS } from './bajos.js';
 import { MAREA } from './linea-de-marea.js';
 
@@ -24,7 +25,7 @@ const deLaPlaza = (as, abre = 1) => {
 };
 export const NO_TAPA = null, VISTAS = { plaza: deLaPlaza, playa: (as) => (as > 1 ? { p: [-94, 5.6, -25], o: [-42, 10.4, -62], fov: 55 } : { p: [-94, 6.6, -26], o: [-40.5, 12.2, -53.3], fov: 70 }) }, CUMULOS = [];
 /** El agua de una costa de arena: turquesa junto a la orilla también cuando cae la tarde y, de noche, un azul que deja ver lo bajito. */
-export const AIRE = { dia: { tonos: { agua: '#0fa3bf', aguaBaja: '#7fe6d2' } }, tarde: { tonos: { agua: '#3f5f9e', aguaBaja: '#7cb9bf' } }, noche: { tonos: { agua: '#123668', aguaBaja: '#2f7796' } } };
+export const AIRE = { dia: { tonos: { agua: '#0fa3bf', aguaBaja: '#7fe6d2' } }, tarde: { tonos: { agua: '#3f5f9e', aguaBaja: '#7cb9bf' } }, noche: { tonos: { agua: '#123668', aguaBaja: '#2f7796' } }, lluvia: { tonos: { luz: '#f2e0d2', suelo: '#a88f84', cenit: '#cfc6de', agua: '#2f7f94', aguaBaja: '#7cbfc0', tinte: new T.Vector3(1.03, 0.93, 1.08) } } }; // la luz fría de la lluvia, sobre la arena, daba verde
 export { ALZA, ASIENTO, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
 /** El primer descanso adelanta la escalera: las últimas gradas van más altas que el camino, y «Tú» las sube y cruza la losa a su nivel. */
 export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
@@ -103,7 +104,7 @@ export const SUELO = {
       c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis);`;
   // (835) El relieve de la arena: los rizos del viento, ladeados de verdad para que la luz los agarre, el grano y, junto al agua, lo mojado, que queda liso. Se apagan de lejos, antes de que un rizo quepa en un punto de la pantalla.
   SUELO.encima = `
-      float esArena = smoothstep(.42, .62, are + (hf - .5)*.25)*(1. - pis)*step(-.44, P.y), ocre = 4.*uNoche*(1. - uNoche), paso1 = max(length(fwidth(P.xz)), .001);
+      float esArena = smoothstep(.42, .62, are + (hf - .5)*.25)*(1. - pis)*step(-.44, P.y), ocre = smoothstep(1.2, 2.3, uLuz.r/max(uLuz.g, .001)), paso1 = max(length(fwidth(P.xz)), .001);
       float humedo = esArena*smoothstep(.30, -.12, P.y + (hf - .5)*.12)*smoothstep(120., 128., P.z);
       { float f = P.z*3.1 + P.x*.75 + ruido(P.xz*.42 + 3.)*5.5 + ruido(P.xz*1.7)*.8, ve = smoothstep(1.5, .45, paso1*3.4)*(1. - humedo)*smoothstep(.34, .62, ruido(P.xz*.12 + 21.) + .12), cu = cos(f) + .5*cos(f*2. + .9);
         float f3 = P.z*8.6 + P.x*2.6 + ruido(P.xz*.9 + 8.)*5., v3 = smoothstep(1.5, .5, paso1*9.)*(1. - humedo)*smoothstep(.40, .66, ruido(P.xz*.19 + 40.) + .06);

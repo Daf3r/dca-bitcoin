@@ -25,7 +25,7 @@ const DE_ARENA = {
   cabeza: `${RUIDO}\nfloat esDeArena(vec3 c){ return smoothstep(.42, .66, c.r); }`,
   color: `float seca = esDeArena(vColor.rgb), lo = fract(vMundo.z*.075 + ruido(vMundo.xz*vec2(.035, .05) + 11.)*2.6 + vMundo.x*.03); { vec3 antes = diffuseColor.rgb; ${TINTE} diffuseColor.rgb = mix(diffuseColor.rgb, antes, seca); }
     diffuseColor.rgb *= 1. + seca*(.07*smoothstep(0., .7, lo) - .16*smoothstep(.76, .92, lo)*smoothstep(1., .93, lo) + .10*(ruido(vMundo.xz*.09) - .5)); diffuseColor.rgb *= 1. + (1. - seca)*.30*(ruido(vMundo.xz*.16 + 5.) - .5 + .6*(ruido(vMundo.xz*.55) - .5));`,
-  brillo: 'outgoingLight = mix(outgoingLight, reflectedLight.directDiffuse*vec3(1.16, 1.86, 1.62) + reflectedLight.indirectDiffuse*vec3(.62, .66, .96), 3.6*uNoche*(1. - uNoche)*esDeArena(vColor.rgb));',
+  brillo: 'outgoingLight = mix(outgoingLight, reflectedLight.directDiffuse*vec3(1.16, 1.86, 1.62) + reflectedLight.indirectDiffuse*vec3(.62, .66, .96), .9*smoothstep(1.2, 2.3, uLuz.r/max(uLuz.g, .001))*esDeArena(vColor.rgb));',
 };
 const ARENA = ['#f3dfb0', '#e2c88e', '#9fae62', '#6f9a4e'].map(tinta);
 /** Una malla de arena que arriba se cubre de monte bajo: `en(u, v)` da [x, y, z]. */
