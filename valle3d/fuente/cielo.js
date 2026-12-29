@@ -3,7 +3,7 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { RUIDO, U } from './materiales.js';
-import { CUMULOS } from './mundo.js';
+import { CUMULOS, MAR } from './mundo.js';
 import { semilla } from './util.js';
 
 export const UC = {
@@ -12,6 +12,8 @@ export const UC = {
   uFase: { value: 0.14 }, uGris: { value: 0 }, // la luna de esa noche (0 nueva, 0.5 llena) y lo cubierto que está
 
 };
+/** El lado apagado de la luna: el cielo de detrás, apenas más oscuro. Un mapa puede traer el suyo (`MAR.luna`): el que su mar también refleja. (838) */
+const LADO = MAR.luna ?? 'mix(liso, uAstro, .035)*.94';
 export const UN = { uNube: { value: new T.Color() }, uNubeS: { value: new T.Color() } };
 export function cielo() {
   const m = new T.ShaderMaterial({
@@ -70,7 +72,7 @@ export function cielo() {
         vec2 lm = mat2(.92, -.39, .39, .92)*l; float ql = sqrt(max(1. - lm.y*lm.y, 0.)), kl = cos(6.2832*uFase)*ql, bl = .02 + bor/uAstroR;
         float som = uFase < .5 ? smoothstep(-bl, bl, lm.x - kl) : smoothstep(-bl, bl, -kl - lm.x);
         vec3 sol = mix(uAstro, vec3(1.,.97,.84), .25 + .3*smoothstep(1., .2, length(l)))*1.1;
-        vec3 luna = mix(mix(liso, uAstro, .035)*.94, uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
+        vec3 luna = mix(${LADO}, uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
         c = mix(c, mix(sol, luna, uLuna), disco*(1. - smoothstep(.2, .7, uGris)));
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>

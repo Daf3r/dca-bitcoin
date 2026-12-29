@@ -27,12 +27,12 @@ export function playa(c, x, z, y, { n, g }) {
 }
 /** La ola que va y viene: la espuma sube y baja por la arena. Antes de ella, y en el mismo renglón del sombreador de ../orilla.js, el fondo: en lo bajito se ve la arena con sus rizos y la red de luz que tiembla encima. */
 export const ESPUMA = `0.); {
-          vec2 fq = vP.xz; float tt = uTiempo, ba = smoothstep(2.1, .25, vH)*smoothstep(-.02, .16, vH), le = smoothstep(.16, .03, length(fwidth(fq)));
-          float ri = sin(fq.y*5.2 + fq.x*.9 + 3.6*ruido(fq*.55)), k1 = abs(ruido(fq*1.05 + vec2(tt*.13, tt*.08)) - .5), k2 = abs(ruido(fq*1.6 - vec2(tt*.10, -tt*.14) + 5.) - .5);
+          vec2 fq = vP.xz, fc = fq*mix(1., 2.3, smoothstep(.2, .5, vT.a)); float tt = uTiempo, ba = smoothstep(2.1, .25, vH)*smoothstep(-.02, .16, vH), le = smoothstep(.16, .03, length(fwidth(fc)));
+          float ri = sin(fq.y*5.2 + fq.x*.9 + 3.6*ruido(fq*.55)), k1 = abs(ruido(fc*1.05 + vec2(tt*.13, tt*.08)) - .5), k2 = abs(ruido(fc*1.6 - vec2(tt*.10, -tt*.14) + 5.) - .5);
           c = mix(c, vec3(.86,.72,.50)*mix(luz, vec3(1.), .35)*mix(1., .30, uNoche), .34*smoothstep(.62, .06, vH)*(1. - vT.a));
           c = mix(c, a*1.2 + vec3(.012,.026,.036), .66*smoothstep(.05, .7, uNoche)*smoothstep(-.02, .2, vH)); // lo bajito también se oscurece con el cielo
           c *= 1. + ba*le*(.085*ri + .20*(ruido(fq*.4 + 9.) - .5));
-          c += luz*ba*le*(smoothstep(.10, .0, k1)*.6 + smoothstep(.085, .0, k2)*.45)*mix(.26, .07, uNoche);
+          c += luz*ba*le*(smoothstep(.10, .0, k1)*.6 + smoothstep(.085, .0, k2)*.45)*mix(.26, .07, uNoche)*mix(1., .7, smoothstep(.2, .5, vT.a)); // en una poza chica, la red va más menuda y más suave
         }
         c = mix(c, mix(luz, vec3(1.), .5), (smoothstep(.40, .06, vH + (q - .5)*.30 + .09*sin(uTiempo*.7 + vP.x*.33))*mix(.5, .13, smoothstep(.05, .7, uNoche)) + smoothstep(.13, .04, vH + (r - .5)*.14)*.3)`;
 /** De qué arena es un punto del suelo, por lo alto que queda. Las tres van seguidas en la lista de capas (texturas-mundo.js): entre dos puntos distintos el cambio cae a la mitad y no pasa por ninguna otra. */

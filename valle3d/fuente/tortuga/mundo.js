@@ -33,6 +33,8 @@ export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8));
 export const MAR = {
   plano: [3000, 2900, 178], // de ahí al horizonte sigue el mar abierto (lejania.js)
   propios: BAJOS.propios, cabeza: BAJOS.cabeza, borde: '',
+  // El resplandor es más fuerte en el centro de la luna, y su lado apagado salía más claro que el cielo: se le quita lo que tiene de más ahí adentro.
+  luna: 'max(liso - uHalo*uHaloF*(1. - uGris*.8)*(.25 + .75*(.5 - .5*cos(6.2832*uFase)))*(.5*(exp(-a*9.) - exp(-uAstroR*9.)) + .38*(exp(-a*a*140.) - exp(-uAstroR*uAstroR*140.)) + .035), 0.)',
   fondo: `${BAJOS.fondo}
           float pl = smoothstep(120., 128., P.z)*step(P.z, 189.), cerca = smoothstep(232., 242., cameraPosition.z);
           if (cerca > 0.) { // la marejada parte el reflejo en franjas, y más mientras más cerca de quien mira
