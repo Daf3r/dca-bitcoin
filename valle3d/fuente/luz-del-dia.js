@@ -50,6 +50,8 @@ const NOCHE = 19.05, DIA = 4.7;
 const relevo = (h, k) => paso(k - 0.42, k - 0.05, h) * (1 - paso(k + 0.05, k + 0.45, h));
 /** El lado de la luz de relleno, que se corre mucho más despacio que el relevo. */
 const LADO = tabla([[0, 0], [2.6, 1], [3.8, 1], [5.4, -1], [10, -1], [12.2, 0], [14.2, 1], [18, 1], [19.9, -1], [21, -1], [24, 0]]);
+/** El velo que la tele pone detrás del saldo cuando la letra es clara: lo alto del cielo de ese momento, más hondo. Con un color fijo, a las 16:30 un lado del cielo era morado y el otro, todavía azul. */
+export function velo({ cielo: [, a, b] }) { const c = a.clone().lerp(b, 0.5).getRGB({}, T.SRGBColorSpace); return [c.r, c.g, c.b].map((x) => Math.round(x * 153)).join(' '); }
 /** La franja de la app a la que toca esa hora (`cielo.js: franja`). */
 export const franjaDe = (h) => (h >= 19 || h < 5 ? 'noche' : h < 7 ? 'amanecer' : h < 16.5 ? 'dia' : 'tarde');
 /** La luz de las `h` (0 a 24). */

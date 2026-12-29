@@ -17886,7 +17886,7 @@ html[data-tv] {
   & .saldo .cifra-grande { max-width: none; font-size: 1em; font-weight: 560; letter-spacing: -0.046em; }
   & .saldo .saldo-v em { margin-left: 0.16em; font: italic 400 0.4em/1 var(--serif); letter-spacing: 0; color: var(--tv-tinta2); }
   /* El velo que sostiene la tinta: del color de ese cielo. Sin él, al atardecer queda en 1.5 a 1. */
-  & .escena > .saldo::after { content: ""; position: absolute; z-index: -2; left: -7vw; top: -10vh; width: 110vw; height: 114vh; opacity: 0; pointer-events: none; background: radial-gradient(62% 62% at 10% 22%, rgb(var(--tv-velo) / var(--tv-hondo)), rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.94)) 35%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.62)) 60%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.23)) 80%, transparent); --tv-velo: 66 30 66; --tv-hondo: 0.7; transition: opacity 0.9s ease; }
+  & .escena > .saldo::after { content: ""; position: absolute; z-index: -2; left: -7vw; top: -10vh; width: 110vw; height: 114vh; opacity: 0; pointer-events: none; background: radial-gradient(62% 62% at 10% 22%, rgb(var(--tv-velo) / var(--tv-hondo)), rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.94)) 35%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.62)) 60%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.23)) 80%, transparent); --tv-velo: var(--tv-cielo, 66 30 66); --tv-hondo: 0.7; transition: opacity 0.9s ease; }
   &[data-cielo="atardecer"] .escena > .saldo::after { opacity: 1; }
   &[data-cielo="noche"] .escena > .saldo::after { --tv-velo: 8 18 46; --tv-hondo: 0.38; opacity: 1; }
   /* Las tardes de lluvia el cielo es gris claro: de día, un velo de niebla; al atardecer, uno oscuro. */

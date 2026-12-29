@@ -29,6 +29,8 @@ El dueño deja el valle abierto en la tele casi todo el día, y el paisaje tiene
 - Las fotos y las herramientas piden «dia», «tarde» o «noche» y reciben los colores de antes. Si piden un número, reciben la luz de esa hora (`cuadro({ horas: [15.5] })`, o `--horas 15.5` en `rincones.mjs`).
 - La película y «Un día en medio minuto» usan esta misma luz: el sol va por donde va en el valle.
 
+- **El velo que la tele pone detrás del saldo toma el color de ese cielo** (`luz-del-dia.js: velo`, `--tv-cielo`). Era ciruela fijo: a las 16:31 un lado del cielo se ponía morado y el otro seguía azul. Sin 3D sigue siendo el de antes.
+
 ## Cada mapa, con lo suyo
 - **El reino**: arriba, azul rey y violeta; abajo, rosa viejo. La luz de la mañana es de miel, que es lo que le va a la piedra, y las ventanas y los vitrales se encienden antes que en los otros (`faroles`, desde la tarde dorada). El sol sube antes, para asomar por encima del árbol del arco.
 - **El remendado**: turquesa y durazno, como telas teñidas. Al oscurecer, la luz verde del otro mundo llega de la derecha (`relleno`), y ese mundo tapa al sol: nunca se ve pasar por delante.

@@ -128,6 +128,8 @@ async function encender() {
       franja: lugares.altoFranja, marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), cristales: cristales(), alCristal: delCristal, dia: hoyDelValle(), orilla: datosOrilla(), doce: desdeLasDoce, t: sigue, alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
+      // (872) El velo del saldo en la tele, del color del cielo de esa hora.
+      alVelo: (c) => { const s = host.parentElement?.querySelector(':scope > .saldo'); if (s && s.style.getPropertyValue('--tv-cielo') !== c) s.style.setProperty('--tv-cielo', c); },
     });
     if (lienzo !== mio) { v.destruye(); return; }
     valle = v;
@@ -161,6 +163,7 @@ function apagar() {
   if (estaba) orilla3d.seFue?.();
   raiz.toggleAttribute('data-tresd', false);
   raiz.toggleAttribute('data-farolero-fuera', false);
+  document.querySelector('.escena > .saldo')?.style.removeProperty('--tv-cielo');
   sueltaLetrero();
   if (estaba) pintarMontana(false);
   avisa(true);
