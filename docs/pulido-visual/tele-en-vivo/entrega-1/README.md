@@ -2,13 +2,13 @@
 
 Todo sale de la app de verdad, con los datos ficticios de las pruebas (escenario `anio`, 12 dic 2026). Los videos corren al tiempo real.
 
-| Qué | Dónde se ve |
-|---|---|
-| **La cámara del tiempo**, en los tres mapas | `camara-valle.mp4`, `camara-reino.mp4`, `camara-remendado.mp4` y sus tiras `.jpg` |
-| **Cuesta abajo** (idea propia) | `cuesta-abajo-valle.mp4`, `cuesta-abajo-reino.mp4`, `cuesta-abajo-remendado.mp4` y sus tiras |
-| **Una luz por cada semana** (idea propia) | `una-luz-valle.mp4`; las tiras, de los tres mapas |
-| **La Historia dentro del mapa** | `historia-monitor.jpg` (1920 × 1080), `historia-telefono.mp4` y `historia-telefono.jpg` (390 × 844) |
-| **La parrilla de la tele** | `parrilla.html`: un día entero; se toca una hora y se abre minuto a minuto |
+| Qué | Video | Tiras de cuadros |
+|---|---|---|
+| **La cámara del tiempo** | `camara-valle.mp4` | `camara-valle.jpg`, `camara-reino.jpg`, `camara-remendado.jpg` |
+| **Cuesta abajo** (idea propia) | `cuesta-abajo-valle.mp4` | `cuesta-abajo-valle.jpg`, `cuesta-abajo-reino.jpg`, `cuesta-abajo-remendado.jpg` |
+| **Una luz por cada semana** (idea propia) | `una-luz-valle.mp4` | `una-luz-valle.jpg`, `una-luz-reino.jpg`, `una-luz-remendado.jpg` |
+| **La Historia dentro del mapa** | `historia-telefono.mp4` (390 × 844) | `historia-telefono.jpg`, `historia-monitor.jpg` (1920 × 1080) |
+| **La parrilla de la tele** | | `parrilla.html`: un día entero; se toca una hora y se abre minuto a minuto |
 
 En la app salen solas en la tele con el valle en 3D, a los :05, :15, :25… según la parrilla. La Historia se abre con `/?historia=mapa`.
 
