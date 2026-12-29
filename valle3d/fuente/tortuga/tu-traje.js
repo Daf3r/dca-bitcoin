@@ -107,7 +107,7 @@ const gesto = (b, _art, anima) => {
   const [, cu] = b, alto = cu.position.y, M = new T.Matrix4(), N = new T.Matrix4(), P = new T.Vector3(), P2 = new T.Vector3(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), UNA = new T.Vector3(1, 1, 1);
   /** (834) La mochila, de la espalda a la arena: primero toma la correa, después la saca por ese costado (`l`: -1, el izquierdo) y la baja del asa; al final la suelta. `k`, de 0 a 1; de vuelta, lo mismo al revés. */
   function alSuelo({ k, M: al, l }) {
-    const e = paso(0.24, 0.9, k), lado = sin(PI * e), toma = paso(0, 0.22, k) * (1 - paso(0.9, 1, k)), asa = paso(0.02, 0.4, e), a = anima.brazos[l < 0 ? 0 : 1];
+    const e = paso(0.22, 0.78, k), lado = sin(PI * e), toma = paso(0, 0.24, k) * (1 - paso(0.72, 1, k)), asa = paso(0.14, 0.58, k), a = anima.brazos[l < 0 ? 0 : 1];
     P.set(0, 30, -27).applyMatrix4(M).lerp(P2.set(0, 30, -27).applyMatrix4(al), e); P.x += l * 27 * lado; P.y += 5 * lado;
     M.compose(P, Q.setFromRotationMatrix(M).slerp(Q2.setFromRotationMatrix(al), e), UNA).multiply(N.makeTranslation(0, -30, 27));
     if (toma < 0.001) return;

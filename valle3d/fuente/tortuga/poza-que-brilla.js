@@ -1,6 +1,6 @@
 // (834) La poza que brilla: una poza de marea entre piedra de coral. Cuando «Tú» la toca, lo que vive en el agua se enciende: aros de luz que salen de su mano. Recoge un poco con las dos manos, lo mira y lo echa al aire.
 // La poza queda encendida, y de noche se prende también la orilla; después se va apagando.
-import { apoya, ARO, aros, brilla, conReloj, cos, enSuCuerpo, gira, granos, hypot, manos, max, mezcla, Modelo, ovalo, parada, paso, rato, ruido, sin, suela, T, U } from './en-la-arena.js';
+import { apoya, ARO, aros, brilla, conReloj, cos, enSuCuerpo, gira, granos, hypot, manos, max, mezcla, Modelo, ovalo, parada, paso, rato, resplandor, ruido, sin, suela, T, U } from './en-la-arena.js';
 import { PLAYA } from './orilla-plantas.js';
 import { cerebro, tubos } from './piezas-mar.js';
 
@@ -47,6 +47,3 @@ export const poza = parada({
   },
 });
 const P2 = new T.Vector3();
-let RES = null;
-/** Una mancha redonda de luz, hecha de números: no es una imagen. */
-function resplandor() { if (RES) return RES; const n = 64, d = new Uint8Array(n * n * 4); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const r = hypot(i - 31.5, j - 31.5) / 31.5, k = 255 * max(0, 1 - r) ** 2; d.set([k, k, k, 255], (i * n + j) * 4); } RES = new T.DataTexture(d, n, n); RES.magFilter = RES.minFilter = T.LinearFilter; RES.needsUpdate = true; return RES; }

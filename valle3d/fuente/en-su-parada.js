@@ -11,7 +11,7 @@ const AGARRE = [28.2, 32.6, 18.6], AGUJA = 17;
 /** Desde cuántos metros a un lado del centro va hasta allá; cuánto espera antes de empezar, y antes de repetir lo que se acaba solo. */
 const CERCA = 5, ESPERA = 0.9, OTRA = 26;
 /** Cuánto más aprisa acaba lo que hace si ya lo esperan. */
-const PRISA = 1.2;
+const PRISA = 0.9;
 
 /**
  * @param {{ yo: any, vivos: Map<any, boolean>, foto: boolean, en: (x: number) => any, senda: (x: number) => number, vuelve: () => void, cosas?: any }} o
@@ -117,7 +117,7 @@ export function detenido({ yo, vivos, foto, en, senda, vuelve, cosas = null }) {
       }
       if (!q) {
         if (!o || !puede || yo.anda || yo.pose) { espera = Math.max(espera, yo.anda ? COMPRA + 0.3 : ESPERA); return paseando(); }
-        if ((espera -= dt) > 0) return null;
+        if ((espera -= dt) > 0 || (o.p.una && o.tu.ya)) return null;
         empieza(o); quiere = 1;
       }
       if (sale) return sale.l ? desanda(dt) : seVa(dt);
@@ -125,7 +125,7 @@ export function detenido({ yo, vivos, foto, en, senda, vuelve, cosas = null }) {
       apuro += (Number(Boolean(irse && q.p.termina)) - apuro) * (1 - Math.exp(-dt / 0.4));
       w += dt * (1 + PRISA * apuro);
       const s = q.p.va ? suyos(q.p.va) : w, dura = typeof q.p.dura === 'function' ? q.p.dura(de) : q.p.dura;
-      if (dura && s >= dura) { deja(); espera = OTRA; return null; }
+      if (dura && s >= dura) { q.tu.ya = true; deja(); espera = OTRA; return null; }
       g = q.p.gesto(s, q.c, de);
       pon(g);
       Object.assign(q.tu, { w: s, k: 1, g, oso: yo.oso, de });

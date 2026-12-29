@@ -32,7 +32,7 @@ export function loQueDeja({ yo }) {
         const x = de[0] + g.clavado, z = de[1] - FUERA;
         if (deja.k) enElSuelo(palo, q.x + x, q.c.y(x, z) - ENTRA, z, 0.35, s).multiply(N.makeTranslation(-PUNTA.x, -PUNTA.y, -PUNTA.z));
         deja.mochila.k = g.mochila?.k ?? 0;
-        if (deja.mochila.k) { const [a, b, ry, l] = g.mochila.en; deja.mochila.l = l; enElSuelo(mochila, q.x + a, q.c.y(a, b), b, ry, s, -0.05).multiply(N.makeTranslation(0, -11.6, 28)); }
+        if (deja.mochila.k) { const [a, b, ry, l, rx = -0.05, sube = 0] = g.mochila.en; deja.mochila.l = l; enElSuelo(mochila, q.x + a, q.c.y(a, b) + sube, b, ry, s, rx).multiply(N.makeTranslation(0, -11.6, 28)); }
       }
       const { obj } = yo.oso;
       obj.updateMatrix(); O.copy(obj.matrix).invert();

@@ -175,7 +175,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       /** Lo que se mueve: `f(t, dt)` en cada cuadro. */
       vive: (f) => q.vive.push(f),
       /** (667) «Tú» en este lugar: en qué metro va, del centro (`lx`) que está en `x0`, qué hace (`g`), hace cuánto (`w`) y qué tanto sigue en ello (`k`, de 1 a 0 al irse). `leDa` le pone algo en una patita mientras está. */
-      tu: q.tu, hora: () => laHora, leDa: (...a) => { q.da.push(a); a[1].visible = false; },
+      tu: q.tu, hecho: Boolean(q.hecho), hora: () => laHora, leDa: (...a) => { q.da.push(a); a[1].visible = false; },
       oso(quien, x, z, o = {}) {
         // Junto a un hito, los oseznos están en el hito: nadie sale dos veces.
         if (!hito(q) && /^osezn/.test(quien) && (hito(lista[q.i - 1]) || hito(lista[q.i + 1]))) return null;

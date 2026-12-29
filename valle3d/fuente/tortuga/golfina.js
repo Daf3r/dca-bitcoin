@@ -11,7 +11,7 @@ const GOL = { x: -2.6, z: 0.95, y: -0.38, ry: -0.8, s: 2.12 }, TU_O = { x: 0.22,
 const golf = ([x, y, z]) => { const k = cos(GOL.ry), q = sin(GOL.ry), a = x * GOL.s, b = z * GOL.s; return [GOL.x + a * k + b * q, GOL.y + y * GOL.s, GOL.z - a * q + b * k]; }, golfD = (n) => new T.Vector3(n.x * cos(GOL.ry) + n.z * sin(GOL.ry), n.y, -n.x * sin(GOL.ry) + n.z * cos(GOL.ry));
 /** Qué placas pule y cuándo: [placa, desde, hasta]. */
 const TURNOS = [[7, 2.25, 4.2], [6, 4.5, 7.15]];
-const donde = (w) => { let i = TURNOS.findIndex(([, , b]) => w < b); if (i < 0) i = 1; const [k, a] = TURNOS[i], f = PLACAS[k], ant = i ? PLACAS[TURNOS[i - 1][0]] : f, u = paso(a - 0.25, a, w), r = w * 9.5, q = paso(a - 0.05, a + 0.25, w); return [mezcla(ant[0], f[0], u) + 0.08 + 0.08 * cos(r) * q, mezcla(ant[1], f[1], u) - 0.1 + 0.11 * sin(r) * q]; };
+const donde = (w) => { let i = TURNOS.findIndex(([, , b]) => w < b); if (i < 0) i = 1; const [k, a] = TURNOS[i], f = PLACAS[k], ant = i ? PLACAS[TURNOS[i - 1][0]] : f, u = paso(a - 0.25, a, w), r = w * 9.5, q = i ? 1 : paso(a - 0.05, a + 0.25, w); return [mezcla(ant[0], f[0], u) + 0.08 + 0.08 * cos(r) * q, mezcla(ant[1], f[1], u) - 0.1 + 0.11 * sin(r) * q]; };
 /** El cepillo de cerdas. */
 export const cepilloM = (r) => { r.bloque(0.34, 0.09, 0.62, ['#a5744a', '#d2a273'], { y: 0.13, r: 0.04 }); for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) r.cil(0.03, 0.036, 0.12, j % 2 ? '#fff3e0' : '#ecd29a', { x: -0.12 + i * 0.08, y: 0.04, z: -0.26 + j * 0.087, n: 5 }); r.pon(new T.TorusGeometry(0.15, 0.025, 5, 12, PI), '#f0705a', { y: 0.16 }); };
 export const golfina = parada({

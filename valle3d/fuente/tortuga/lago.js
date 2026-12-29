@@ -2,10 +2,12 @@
 import { LUGARES as DEL_LAGO } from '../lago.js';
 import { golfina } from './golfina.js';
 import { hamaca } from './hamaca.js';
+import { aleta } from './laguna-tortuga.js';
 import { poza } from './poza-que-brilla.js';
 import { rayas } from './rayas.js';
 import { tortuguitas } from './tortuguitas.js';
+import { perla } from './ultima-perla.js';
 import { vela } from './vela.js';
 
 export { CAMPO } from '../lago.js';
-export const LUGARES = { ...DEL_LAGO, hamaca, golfina, vela, tortuguitas, rayas, poza };
+export const LUGARES = { ...DEL_LAGO, hamaca, golfina, vela, tortuguitas, rayas, poza, aleta, perla };

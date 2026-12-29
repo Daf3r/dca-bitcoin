@@ -13,7 +13,7 @@ export const rato = (w, a, b, c, d) => paso(a, b, w) * (1 - paso(c, d, w));
 
 // ── El camino y el tiempo ──
 /** A qué paso va, en metros por segundo; hasta dónde le llega la patita con el palo sin moverse de su metro; y hacia dónde se gira para clavarlo. */
-const PASO = 2.75, ALCANZA = 1.15, RUMBO = 1.85;
+const PASO = 2.75, ALCANZA = 1.15, RUMBO = 1.85, DEJA = 0.25;
 const CURVAS = new Map();
 const curva = (pts) => {
   const k = pts.join(' '); let c = CURVAS.get(k);
@@ -28,11 +28,12 @@ function porLaCurva(c, s, d) {
 /**
  * Una parada. `ida` y `vuelta`, por dónde camina (sin su metro del sendero, que es de donde salga); `llega` y `sale`, en qué segundo de su dibujo está ya en el lugar y en cuál se va; `pausas`, [[segundo, cuántos espera]]: el dibujo se detiene.
  * `palo`, a cuántos metros de donde estaba lo clava, a la derecha: da un paso hacia allá, y así no queda delante de lo que hace.
+ * `mochila`, [x, z, hacia dónde mira, por qué lado la baja, cuánto la acuesta y cuánto la alza entonces], contado desde su metro: la deja junto al sendero antes de ir, y la toma al volver. `una`, si solo lo hace una vez y queda hecho.
  * `hace(w, c, a, r)`: qué hace en el segundo `w`; `a`, por dónde va; `r`, los segundos de verdad. `queda`, cuánto sigue moviéndose el lugar cuando ya se fue. Devuelve lo que pide en-su-parada.js.
  */
-export function parada({ ida, vuelta, llega, sale, pausas = [], palo = 1.95, hace, queda = 22, ...lugar }) {
-  // Lo que tarda en clavarlo y salir, y en tomarlo y volver a su sitio.
-  const D = max(0, palo - ALCANZA), SALE = 0.42 + 0.36 * D, LLEGA = 0.36 + 0.36 * D;
+export function parada({ ida, vuelta, llega, sale, pausas = [], palo = 1.95, mochila, hace, queda = 22, ...lugar }) {
+  // Lo que tarda en clavarlo y salir, y en tomarlo y volver a su sitio; y lo que tarda con la mochila, si la deja ahí mismo.
+  const D = max(0, palo - ALCANZA), CLAVA = 0.42 + 0.36 * D, TOMA = 0.36 + 0.36 * D, QUITA = mochila ? 1.7 : 0, SALE = CLAVA + QUITA, LLEGA = TOMA + QUITA;
   const tiempos = (de) => {
     const a = curva([de, ...ida]), b = curva([...vuelta, de]), t1 = SALE + a.largo / PASO + 0.35, espera = pausas.reduce((s, [, d]) => s + d, 0), t2 = t1 + sale - llega + espera, t3 = t2 + b.largo / PASO + 0.35;
     return { a, b, t1, t2, t3, dura: t3 + LLEGA };
@@ -54,23 +55,26 @@ export function parada({ ida, vuelta, llega, sale, pausas = [], palo = 1.95, hac
     /** Ya está en ello: acaba, no se devuelve. */
     termina: (r, de = DE) => r > tiempos(de).t1 - 0.3,
     /** El segundo del dibujo y si ya acabó de moverse el lugar. */
-    segundo: (r, de = DE) => { const t = tiempos(de); return r > t.t2 + t.dura - t.t3 + queda + 6 ? null : suyo(r, t); },
+    segundo: (r, de = DE) => { const t = tiempos(de); return lugar.una ? min(suyo(r, t), sale + queda) : r > t.t2 + t.dura - t.t3 + queda + 6 ? null : suyo(r, t); },
     gesto(r, c, de = DE) {
       const t = tiempos(de), w = suyo(r, t), va = r < (t.t1 + t.t2) / 2, a = va ? porLaCurva(t.a, r - SALE, t.t1 - SALE) : porLaCurva(t.b, r - t.t2, t.t3 - t.t2);
-      const g = hace(w, c, a, { r, pausa: (i) => pausa(r, t, i) }), antes = paso(SALE - 0.12, SALE + 0.5, r), luego = paso(t.t3 - 0.15, t.dura - 0.02, r), lado = paso(0, SALE - 0.05, r) * (1 - paso(SALE, SALE + 0.75, r)) + paso(t.t3 - 0.75, t.t3 - 0.05, r) * (1 - paso(t.t3 + 0.05, t.dura, r));
+      const g = hace(w, c, a, { r, pausa: (i) => pausa(r, t, i) }), antes = paso(SALE - 0.12, SALE + 0.5, r), t4 = t.t3 + QUITA, luego = paso(t4 - 0.15, t.dura - 0.02, r), lado = paso(0, CLAVA - 0.05, r) * (1 - paso(CLAVA, CLAVA + 0.75, r)) + paso(t4 - (mochila ? 0.3 : 0.75), t4 + (mochila ? 0.25 : -0.05), r) * (1 - paso(t4 + (mochila ? 0.3 : 0.05), t.dura, r));
       // Antes de salir se gira hacia donde clava el palo, y al volver queda mirando como siempre.
-      if (antes < 1) g.ry = gira(gira(0.55, RUMBO, paso(0, 0.5, r)), a.ry, antes);
+      if (antes < 1) g.ry = gira(gira(gira(0.55, RUMBO, paso(0, 0.5, r)), DEJA, mochila ? paso(CLAVA, CLAVA + 0.5, r) : 0), a.ry, antes);
+      if (mochila && r > t.t3 - 0.3) g.ry = gira(g.ry, DEJA, paso(t.t3 - 0.3, t.t3 + 0.2, r));
       if (luego) g.ry = gira(g.ry, 0.55, luego);
+      if (mochila) g.mochila = { k: tope((r - CLAVA - 0.1) / (QUITA - 0.1)) * (1 - tope((r - t.t3) / (QUITA - 0.1))), en: [de[0] + mochila[0], de[1] + mochila[1], ...mochila.slice(2)] };
       if (lado > 0) { g.x += D * lado; g.y = undefined; const q = min(1, 2.4 * D * lado * (1 - lado)); if (q > (g.pose.anda ?? 0)) g.pose = { ...g.pose, anda: q, zanco: (g.pose.zanco ?? 0) + (D * lado) / 1.815 }; }
       g.y ??= suela(c, g.x, g.z);
-      g.palo = tope((r - 0.06) / (SALE + 0.3)) * (1 - tope((r - t.t3 + 0.62) / (LLEGA + 0.58))); g.clavado = palo;
+      g.palo = tope((r - 0.06) / (CLAVA + 0.3)) * (1 - tope((r - t4 + (mochila ? 0.3 : 0.62)) / (TOMA + (mochila ? 0.26 : 0.58)))); g.clavado = palo;
       return g;
     },
   };
 }
 /** El lugar con su reloj: `vive(f)` recibe los segundos de su dibujo, y solo cuando cambian; `siempre(f)`, los suyos y los del mundo. Sin nadie, `w` es el de antes de empezar. */
 export function conReloj(c, p) {
-  const r = Object.create(c); let va = 0, w = -9, antes = NaN, quieto = false; const reposo = p.segundo(0);
+  const r = Object.create(c), ya = p.una && c.hecho && abs(c.tu.lx) > 6; let va = ya ? 1e4 : 0, w = -9, antes = NaN, quieto = false; const reposo = p.segundo(ya ? va : 0);
+  c.tu.ya = Boolean(ya);
   const reloj = (dt) => {
     const { tu } = c;
     if (tu.oso && tu.k === 1) va = tu.w; else if (va > 0) va = p.termina(va, tu.de) ? va + dt : 0;
@@ -79,7 +83,7 @@ export function conReloj(c, p) {
     w = s ?? reposo; quieto = w === antes; antes = w;
   };
   c.vive((_t, dt = 0) => reloj(dt));
-  r.vive = (f) => { let ya = false; c.vive(() => { if (quieto && ya) return; ya = true; f(w); }); };
+  r.vive = (f) => { let puesto = false; c.vive(() => { if (quieto && puesto) return; puesto = true; f(w); }); };
   r.siempre = (f) => c.vive((t, dt) => f(w, t, dt));
   return r;
 }
@@ -142,4 +146,7 @@ export function sogaViva(c, n, r, tono) {
 }
 /** Luz del mar: lo que brilla solo, más de noche que de día. `userData.k`: cuánto. Suma luz, así que no hace falta que haya farol. */
 export const brilla = (tono = '#4ff3e6', dia = 0.35) => { const u = { value: 1 }, m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { ...U, uK: u, uC: { value: new T.Color(tono) }, uDia: { value: dia } }, vertexShader: 'attribute vec3 color; varying vec3 vC; varying vec2 vU; void main(){ vC = color; vU = uv; vec4 p = vec4(position, 1.);\n#ifdef USE_INSTANCING\np = instanceMatrix*p;\n#endif\ngl_Position = projectionMatrix*modelViewMatrix*p; }', fragmentShader: 'varying vec3 vC; uniform vec3 uC; uniform float uK, uNoche, uDia; void main(){ gl_FragColor = vec4(uC*vC*uK*mix(uDia, 1., uNoche), 1.); }' }); m.userData.k = u; return m; };
+let RES = null;
+/** Una mancha redonda de luz, hecha de números: no es una imagen. */
+export function resplandor() { if (RES) return RES; const n = 64, d = new Uint8Array(n * n * 4); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const r = hypot(i - 31.5, j - 31.5) / 31.5, k = 255 * max(0, 1 - r) ** 2; d.set([k, k, k, 255], (i * n + j) * 4); } RES = new T.DataTexture(d, n, n); RES.magFilter = RES.minFilter = T.LinearFilter; RES.needsUpdate = true; return RES; }
 export { abs, arranca, atan2, cos, gira, hypot, MAR, max, mezcla, min, Modelo, paso, PI, ruido, semilla, sin, suela, T, tope, U };
