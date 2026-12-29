@@ -69,7 +69,7 @@ Renglón por renglón con `docs/mapas.md`. La entrega 4 es la de las fiestas, lo
 | El pueblo y la gente | Sí [830, 831]: diez vecinos con dos gestos y su día | Más ratos de noche, después de las siete (entrega 4) |
 | Los hermanos y Puppy | Sí [832, 833]: la hamaca y el surf son solo de aquí, y Puppy cocina en la playa | Nada |
 | El agua | Sí: mar con olas, laguna, pozas y chorro | Nada |
-| Lo que crece y los animales | Palmas, mangles, delfines, golfina, correlimos, cangrejos | Que el invierno se note más en las dunas, y los animales comunes que aún no son de playa (entrega 4) |
+| Lo que crece y los animales | Palmas, mangles, delfines, golfina, correlimos, cangrejos | Las dos estaciones se notan en las dunas [838]. Faltan los animales comunes que aún no son de playa (entrega 4) |
 | El tren | El del valle, por su propia vía | El tren de la marea, cuando esté lo común |
 | El teleférico y el faro | Sí: caparazón por techo y faro en su islote | Nada |
 | Lo que queda lejos | Sí: la montaña que ya se subió y la tortuga que sigue | Nada |
