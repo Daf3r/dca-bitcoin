@@ -37,7 +37,7 @@ const cosasDeLaPoza = (c, dura) => {
 const pozas = {
   talla: 'abajo', fila: ['guia', 'camisita', 'chiquitin'], llega: { guia: 'loma', camisita: 'loma', chiquitin: 'milpa' }, cruce: { guia: 'loma', camisita: 'loma', chiquitin: 'milpa' },
   entra: { guia: [[12.4, 95.9], [16.4, 95.7]], camisita: [[12.4, 95.9]], chiquitin: [[22.4, 103.2]] }, sale: { guia: [[16.4, 95.7], [12.4, 95.9]], camisita: [[12.4, 95.9]], chiquitin: [[22.4, 103.2]] },
-  desde: { prado: { directo: 'sin salida', fila: ['guia', 'camisita', 'chiquitin'], entra: { guia: [[6.2, 100.6], [12.4, 96.6], [16.4, 95.7]], camisita: [[2.4, 101], [6.6, 99.6], [12.6, 96.9]], chiquitin: [[9, 104.4], [16.4, 103.8], [22.4, 103.2]] } } },
+  desde: { prado: { directo: 'sin salida', fila: ['guia', 'camisita', 'chiquitin'], entra: { guia: [[6.2, 100.6], [12.4, 96.6], [16.4, 95.7]], camisita: [[-3.2, 101.2], [0.6, 99.4], [6.6, 98.4], [12.6, 96.9]], chiquitin: [[9, 104.4], [16.4, 103.8], [22.4, 103.2]] } } },
   estan: EN_LA_POZA, asiento: { chiquitin: [ASIENTO[0], ASIENTO[1], ASIENTO[2]] }, brinca: 0.5,
   hace: {
     guia(c, dura) {
@@ -81,11 +81,15 @@ const ANIMA = (u) => [V.junta, V.abre, 0.35 + 0.3 * sin(u * 3.2)];
 const TX = { camisita: TRONCO.x - 2.3, chiquitin: TRONCO.x - 0.1, guia: TRONCO.x + 2.35 }, enTronco = (n) => Object.fromEntries(Object.entries(TX).map(([q, x]) => [q, n(x)]));
 const entreDos = ([a, b, k]) => [[a, k], [b, 1 - k]];
 const sentados = (c, dura) => paso(0.9, 2.4, c) * paso(0.9, 2.4, dura - c);
+/** Por la punta derecha del tronco, y por la arena de fuera de la plaza hasta ahí. */
+const PUNTA = [[-35.4, 116.1], [-37, 118.1]], porLaPunta = (va) => Object.fromEntries(Object.keys(TX).map((q) => [q, va ? PUNTA : [...PUNTA].reverse()])), ARENA = [[-9.4, 108.2], [-14.4, 111.6], [-22, 113.9], [-30, 114.7], ...PUNTA];
 const nacen = {
-  talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], entra: { camisita: [], chiquitin: [], guia: [] }, sale: { camisita: [], chiquitin: [], guia: [] },
+  talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], entra: porLaPunta(true), sale: { camisita: [], chiquitin: [], guia: [] },
+  // Del prado se va derecho, por la arena de enfrente.
+  desde: { prado: { directo: 'sin salida', entra: { camisita: [[-2.4, 106.4], ...ARENA], chiquitin: [[3, 106.2], [-4, 108], ...ARENA], guia: [[-0.4, 106.4], ...ARENA] } } },
   estan: enTronco((x) => [x, 118.42, 0]), asiento: enTronco((x) => [x, TRONCO.y, 117.42]), brinca: 0.4,
   // Por delante del tronco pasa uno a la vez: el que llegó de último se va primero.
-  junta: { fila: ['guia', 'chiquitin', 'camisita'], por: { guia: [], chiquitin: [], camisita: [] }, estan: { guia: [-31.4, 115.5, 1.2], chiquitin: [-33.8, 115.5, 1.2], camisita: [-36.2, 116.1, 1.2] } },
+  junta: { fila: ['guia', 'chiquitin', 'camisita'], por: porLaPunta(false), estan: { guia: [-30.2, 114.8, 1.3], chiquitin: [-32.8, 115.1, 1.25], camisita: [-35.2, 115.9, 1.2] } },
   hace: {
     camisita(c, dura) {
       const m = camada(c), s = sentados(c, dura), g = alGrupo(TX.camisita, m.lejos), v = max(m.baja, m.nace, m.aviso);

@@ -152,12 +152,13 @@ export function diaDe(q, plan, desde, otro, { baja, sube, mesa }) {
     /** A media tarde, con el juego empezado: se va en un descanso, cuando ya no cabe otra vuelta antes de encender el fogón, y los demás siguen. (832) Si no es un juego, ellos ni se mueven: se va a su hora. */
     const seVa = () => {
       const r = en, { c0, dura } = plan.ratos[r], desde1 = t + 0.6 - c0, u = (s) => enJuego(r, s - c0, dura, desde1).u, sitio = (q) => { const [x, y, z] = RATOS[r].asiento?.[q] ?? [], [a, b] = (q === 'peque' ? R : RATOS)[r].estan[q]; return [x ?? a, y === undefined ? b : z]; };
-      let s = fuego - 45;
+      const P = [R[r].estan[q], ...(por(r) ? puerta(r, tu)[1].toReversed() : caminoSuyo(r, 'detras', q))], largo = P.reduce((n, p, i) => n + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
+      let s = fuego - (RATOS[r].prado ? 45 : max(45, largo / CORRE + 20));
       if (RATOS[r].prado) {
         while (s > t && u(s) >= u(s - 0.5)) s -= 0.5; // aquí empieza la última vuelta: se va en el descanso de antes, que todos están en su sitio
         s = max(t + 1, s - 5.5);
       }
-      anda({ 0: s, tres: [...TRES, 'peque'].map((q) => ({ q, en: RATOS[r].prado ? (x) => { const e = enSuJuego(r, q, x - c0, dura, desde1); return [e.x, e.z]; } : () => sitio(q) })) }, [R[r].estan[q], ...(por(r) ? puerta(r, tu)[1].toReversed() : caminoSuyo(r, 'detras', q))], { r0: mira(r), sale: s, llega: s + 30, espera: 2, estan: [...parados(r), [...R[r].estan.peque.slice(0, 2), 2]] });
+      anda({ 0: s, tres: [...TRES, 'peque'].map((q) => ({ q, en: RATOS[r].prado ? (x) => { const e = enSuJuego(r, q, x - c0, dura, desde1); return [e.x, e.z]; } : () => sitio(q) })) }, P, { r0: mira(r), sale: s, llega: s + (RATOS[r].prado ? 30 : largo / CORRE + 2), espera: 2, estan: [...parados(r), [...R[r].estan.peque.slice(0, 2), 2]] });
     };
     // Lo que sigue ya no depende de los tres: cocina en la plaza, si se le va a ver; vuelve con su amigo; baja por la charola, y al final sube a dormir.
     if (fuego && t < apaga) {

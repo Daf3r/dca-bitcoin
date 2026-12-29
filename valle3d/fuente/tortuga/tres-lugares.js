@@ -33,10 +33,17 @@ export const enPuerta = () => '';
 export const dentroDe = (x, z) => hypot(x - VALLE.DETRAS[0], z - VALLE.DETRAS[1]) < 0.3;
 export const POR = {};
 export const ATAJO = { ...VALLE.ATAJO, trampa: V(...VALLE.ATAJO.trampa), frente: V(...VALLE.ATAJO.frente), salen: {} };
-/** Entre la milpa y la loma está la poza de la marea (pozas.js): se le da la vuelta por la izquierda. Al tronco de mar se llega por la orilla de abajo de la plaza. */
+/** Entre la milpa y la loma está la poza de la marea (pozas.js): se le da la vuelta por la izquierda. Al tronco de mar se va por la arena, por fuera de la plaza, que a esa hora está llena. */
 Object.assign(VALLE.PLANO.CRUCES, { nacen: [-29.6, 114.6] });
 { const l = VALLE.PLANO.CAMINOS, i = l.findIndex(([a, b]) => a === 'milpa' && b === 'loma'); l.splice(i, 1, ['milpa', 'loma', [15.6, 104], [12.6, 100.8], [11.2, 97.2]]); }
-VALLE.PLANO.CAMINOS.push(['patio', 'norte', [-8.2, 83.6], [-5.8, 88.3], [-2.5, 87.1], [-1.6, 92], [-1.4, 96]], ['cancha', 'nacen', [-5.6, 109.4], [-14, 111.4], [-22, 113.6]], ['nacen', 'arranque', [-24.4, 112.2], [-19.6, 108.4]]);
+VALLE.PLANO.CAMINOS.push(['patio', 'norte', [-8.2, 83.6], [-5.8, 88.3], [-2.5, 87.1], [-1.6, 92], [-1.4, 96]], ['norte', 'nacen', [-7.4, 103.4], [-9.4, 108], [-14.4, 111.6], [-22, 113.9]]);
+/** (832) Con el portal puesto, el cartero espera al guía justo donde pasaban al salir de la siesta: le dan la vuelta por delante. */
+const POR_DELANTE = { false: [[-35.4, 100.8], [-32, 103.6], [-26.5, 104.7], [-21.8, 104.2]], true: [[-35.4, 100.8], [-33.4, 103.5], [-30.4, 105.4], [-27.4, 107], [-23, 106.2], [-19.6, 104.4]] };
+export function conPortal(si = VALLE.conPortal()) {
+  const hay = VALLE.conPortal(si), l = VALLE.PLANO.CAMINOS, i = l.findIndex(([a, b]) => a === 'comen' && b === 'arranque');
+  l[i] = ['comen', 'arranque', ...POR_DELANTE[hay]];
+  return hay;
+}
 export const RODEOS = { camisita: VALLE.RODEOS.camisita.map((p) => V(...p)), guia: VALLE.RODEOS.guia.map((p) => V(...p)) };
 
 /** Aquí las gradas salen por el lado del chiquitín, y el de la camisita queda en la otra punta: baja de último, cuando el guía ya va adelante con el chiquitín a hombros, y sube de primero. */
