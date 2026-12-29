@@ -59,7 +59,7 @@ export function arrecife(m, v, ha) {
   // El jardín: grande lo que se ve de lejos, chico lo de la orilla del camino.
   const libre = (x, z, r) => !camino.some((q) => Math.hypot(q.p.x - x, q.p.z - z) < r), si = (x, z, r, f) => { if (libre(x, z, r)) f(en(x, z)); };
   for (const [x, z, s, k, ry] of [[17.6, -4.6, 1.15, 'rojo', -0.2], [31, -3, 0.95, 'amarillo', 0.3], [-27, -5, 0.9, 'lila', 0.4]]) si(x, z, 1.1, (y) => abanico(m, x, y, z, s * 1.4, K[k], ry));
-  for (const [x, z, s, k, n] of [[-1.6, 0.6, 1, 'lila', 6], [14.6, 0.8, 0.94, 'amarillo', 6], [-13, 0.6, 0.8, 'menta', 5], [28.6, 1.4, 0.95, 'naranja', 6], [6.4, 8.4, 0.8, 'rosa', 5], [-20.6, 9.8, 0.8, 'amarillo', 5]]) si(x, z, 1.4, (y) => tubos(m, v, x, y, z, s * 1.35, K[k], n));
+  for (const [x, z, s, k, n] of [[-1.6, 0.6, 1, 'lila', 6], [14.6, 0.8, 0.94, 'amarillo', 6], [-13.6, -1.2, 0.8, 'menta', 5], [28.6, 1.4, 0.95, 'naranja', 6], [6.4, 8.4, 0.8, 'rosa', 5], [-20.6, 9.8, 0.8, 'amarillo', 5]]) si(x, z, 1.4, (y) => tubos(m, v, x, y, z, s * 1.35, K[k], n));
   let n = 0; for (const [x, z, s, k] of [[19, 5.4, 1, 'rosa'], [33.6, -6, 1.1, 'menta'], [13.4, 8.6, 0.8, 'lila'], [-9.6, 8.2, 0.85, 'rojo'], [-29, 2, 0.9, 'rosa'], [16, -12, 1.2, 'lila'], [-2, -14, 1.2, 'rosa']]) si(x, z, 1.2, (y) => cuernos(m, x, y, z, s * 1.4, K[k], ++n));
   for (const [x, z, r, k] of [[-0.6, 9.6, 1.7, 'menta'], [24, 6.4, 1.8, 'amarillo'], [-15, 6.8, 1.5, 'lila'], [9.6, 2, 1.2, 'rosa'], [-24, -2, 1.6, 'menta'], [22.4, -6, 1.6, 'naranja'], [17, 9, 1.9, 'rosa'], [-6, 6.4, 1.3, 'amarillo'], [30, 4, 1.7, 'lila']]) si(x, z, r + 0.9, (y) => cerebro(m, x, y, z, r * 1.25, K[k]));
   // Luces del arrecife: puntitos turquesa que solo se notan de noche.

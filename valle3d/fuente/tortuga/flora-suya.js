@@ -5,6 +5,7 @@ import { conchaTirada, magueyGordo, mangle, mataDeLirios, monteDeUva, peinado, p
 import { lanchasDelHuerto } from './lanchas.js';
 import { cocoChico } from './matas-mar.js';
 import { altura, costa, lejosDelCamino, lejosDelRio } from './terreno.js';
+import { PLANO, RATOS } from './tres-lugares.js';
 import { sembrado } from './suelo-suyo.js';
 import { mezcla, Modelo, semilla } from './util.js';
 
@@ -37,8 +38,19 @@ function palmera(n = 9) {
 }
 
 const VERDES = ['#7fa860', '#8fb56a', '#6f9f66', '#9dbb68', '#78a672'], CONCHAS = ['#fff3e0', '#f0705a', '#f9b7a6', '#ffd9a0', '#e88f86', '#bfe6dc'], PAJA = ['#b9b878', '#a8b06a', '#c6bf82', '#9fae6c'], CLARO = new T.Color();
-/** Lo que se deja libre: las salinas y su paso, el claro donde juegan los hermanos y la tortuga de arena. */
-const LIBRE = [[19, 109.2, 4.5], [19, 100.6, 5.2], [-9, 105.2, 5.4]];
+/** Lo que se deja libre: las salinas y su paso, el claro donde juegan los hermanos, la tortuga de arena y cuatro rincones donde lo sembrado se metía en una pared o quedaba en el aire. */
+const LIBRE = [[19, 109.2, 4.5], [19, 100.6, 5.2], [-9, 105.2, 5.4], [-17.2, 92.4, 1.4], [33.8, 87.5, 0.9], [48.85, 18.6, 1], [50.55, 54.6, 1]];
+/** Por donde andan los hermanos en el pueblo, tramo por tramo: ahí no crece nada que tengan que atravesar. */
+let veredas = null;
+const enVereda = (x, z, r) => {
+  veredas ??= [
+    ...PLANO.CAMINOS.map(([a, b, ...via]) => [PLANO.CRUCES[a], ...via, PLANO.CRUCES[b]]),
+    ...Object.values(RATOS).filter((o) => o.talla === 'abajo').flatMap(({ estan, entra = [], sale = {} }) => Object.entries(estan).flatMap(([q, p]) => [[...(Array.isArray(entra) ? entra : entra[q] ?? []), p], [p, ...(sale[q] ?? [])]])),
+    // Los días del circo se va a la laguna por delante de la carpa; y en el muelle, donde esperan Puppy y el más chico.
+    [[4.4, 108], [8, 111], [13, 114.8], [25, 114.8], PLANO.CRUCES.carpa, [41, 103]], [[33.1, 101.2], [32, 104], [35.6, 101.3]],
+  ].flatMap((l) => l.map((p, i) => [l[max(0, i - 1)], p]));
+  return veredas.some(([[ax, az], [bx, bz]]) => { const ux = bx - ax, uz = bz - az, k = min(1, max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); return hypot(x - ax - ux * k, z - az - uz * k) < 1.15 + r; });
+};
 /** El bejuco de la orilla de acá, la que se ve desde el lago: en qué x, a cuántos metros del agua y de qué talla. */
 const ORILLA = [[17.4, 10.5, 1.1], [19.8, 11.4, 1.25], [21.9, 10.6, 0.9], [-4.6, 9.4, 1.2], [-6.9, 10.6, 1], [31.6, 8.6, 1.15], [33.4, 9.6, 0.9], [39, 8.4, 1.1], [47.4, 10, 1.2], [49.4, 11.2, 1], [56, 9.6, 1.2], [8.6, 8, 0.9]];
 
@@ -91,5 +103,5 @@ export const SUYA = {
     if (((x < 27 && z < 98) || (x > 43 && z < 100)) && az() < 0.42 && van.push(0) % 3 === 1) juncos.push([x + (az() - 0.5) * 0.8, max(altura(x, z), agua - 0.3) + 0.1, z + (az() - 0.5) * 0.9, 0.95 + az() * 0.55, VERDES[i % 3]]);
   },
   /** Nada alto delante de las casas de la derecha ni en el paso de la playa a la montaña. */
-  estorba: (x, z, r, alto) => LIBRE.some(([a, b, k]) => hypot(x - a, z - b) < k + (r < 0 ? 0.4 : 1.25 * r)) || hypot((x + 33.4) / 1.25, z - 118.8) < 2.3 + max(0, r) || (alto > 2 && ((x > -27 && x < -12 && z > 58 && z < 86) || (x > -1 && x < 14 && z > 83 && z < 104 && abs((x - 13.5) * 0.86 - (z - 102) * 0.51) < 4.4))),
+  estorba: (x, z, r, alto) => (r >= 0 && enVereda(x, z, r)) || LIBRE.some(([a, b, k]) => hypot(x - a, z - b) < k + (r < 0 ? 0.4 : 1.25 * r)) || hypot((x + 33.4) / 1.25, z - 118.8) < 2.3 + max(0, r) || (alto > 2 && ((x > -27 && x < -12 && z > 58 && z < 86) || (x > -1 && x < 14 && z > 83 && z < 104 && abs((x - 13.5) * 0.86 - (z - 102) * 0.51) < 4.4))),
 };

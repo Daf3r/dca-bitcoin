@@ -75,7 +75,7 @@ window.camino = () => {
   for (let s = 0; s < L; s += 0.25) {
     const { p } = enLargo(s), a = enLargo(Math.max(0, s - 0.3)).p, b = enLargo(Math.min(L, s + 0.3)).p, d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
     for (const l of [-0.6, -0.3, 0, 0.3, 0.6]) {
-      const r = { s, x: p.x - ((b.z - a.z) / d) * l, y: p.y, z: p.z + ((b.x - a.x) / d) * l, piso: -9, topa: 9 }, k = Math.floor(r.x) + ',' + Math.floor(r.z);
+      const r = { s, x: p.x - ((b.z - a.z) / d) * l, y: p.y + PISA(s), z: p.z + ((b.x - a.x) / d) * l, piso: -9, topa: 9 }, k = Math.floor(r.x) + ',' + Math.floor(r.z);
       puntos.push(r); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(r);
     }
   }
@@ -103,7 +103,7 @@ window.camino = () => {
   const cruza = new Map(); for (let i = 0; i < puntos.length - 60; i += 5) { const y = puntos.slice(i, i + 5).map((r) => r.topa).sort((a, b) => a - b), k = Math.round(puntos[i].s); if (y[1] < 9) cruza.set(k, Math.min(cruza.get(k) ?? 9, y[0])); }
   // Entre dos tablas no hay piso: cuenta lo más alto de un paso. Y de los cinco anchos, el de en medio.
   const hundido = []; let pasos = 0;
-  for (let i = 0; i + 15 <= puntos.length; i += 15) { const f = puntos.slice(i, i + 15), piso = [0, 1, 2, 3, 4].map((k) => Math.max(f[k].piso, f[k + 5].piso, f[k + 10].piso)).sort((a, b) => a - b)[2]; pasos++; if (0.22 + PISA(f[5].s) < piso - 0.08) hundido.push(f[5].s); }
+  for (let i = 0; i + 15 <= puntos.length; i += 15) { const f = puntos.slice(i, i + 15), piso = [0, 1, 2, 3, 4].map((k) => Math.max(f[k].piso, f[k + 5].piso, f[k + 10].piso)).sort((a, b) => a - b)[2]; pasos++; if (0.22 < piso - 0.08) hundido.push(f[5].s); }
   return { largo: Math.round(L), cruza: [...cruza], hundido: hundido.length / pasos };
 };
 /** Una cifra por cada forma del valle: la suma de sus puntos, cada uno con su peso, y dónde está puesta. */
@@ -148,7 +148,7 @@ window.mide = async (flota) => {
 };`;
 const b = await chromium.launch();
 try {
-  for (const [mundo, nombre] of [['', 'el valle'], ['reino', 'el reino'], ['remiendo', 'el mundo remendado']]) {
+  for (const [mundo, nombre] of [['', 'el valle'], ['reino', 'el reino'], ['remiendo', 'el mundo remendado'], ['tortuga', 'la montaña tortuga']]) {
     const antes = process.env.MUNDO;
     process.env.MUNDO = mundo;
     const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) }, write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'error' });
@@ -176,7 +176,7 @@ try {
     // La primera es el mundo entero. Los libros de la torre vuelan a propósito, la campana cuelga de su eje y la barca y dos piedras están en el agua; lo de menos de 20 triángulos es el recorte de la orilla.
     const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;
     // (663) En el mundo remendado, las peñas de la noche también vuelan. Y lo que se sale de lo medido queda partido: ese no cuenta.
-    const pena = (/** @type {any} */ q) => mundo === 'remiendo' && q.n === 96 && q.de[1] > 14, partido = (/** @type {any} */ q) => q.de[2] < -42;
+    const pena = (/** @type {any} */ q) => mundo === 'remiendo' && q.n === 96 && q.de[1] > 14, partido = (/** @type {any} */ q) => q.de[2] < -42 || q.de[0] < -75;
     const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q) && !pena(q) && !partido(q));
     cumple(sueltas[0]?.n > 5e5 && !aire.length, `en ${nombre}, ninguna pieza queda en el aire${aire.length ? `, menos ${aire.map((/** @type {any} */ q) => `${q.n} triángulos de [${q.de}] a [${q.a}]`).join('; ')}` : ''}`);
     // (669) En el valle de siempre solo se mira lo que flota: sus árboles y sus casas llevan años así.

@@ -14,7 +14,9 @@ export const acomodaRotulo = (k, q, an) => {
 export const NO_TAPA = null, VISTAS = {}, CUMULOS = [];
 /** De día, el agua de una costa de arena: turquesa junto a la orilla. */
 export const AIRE = { dia: { tonos: { agua: '#0fa3bf', aguaBaja: '#7fe6d2' } } };
-export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PISA, PRISA, RUTA_GLOBO, SE_SIENTAN, SOMBRAS, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
+export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SE_SIENTAN, SOMBRAS, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
+/** El primer descanso adelanta la escalera: las últimas gradas van más altas que el camino, y «Tú» las sube y cruza la losa a su nivel. */
+export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 55.7) / 3.1)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
 /** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */
 export const MAR = {
   cabeza: '', borde: '',
@@ -26,10 +28,14 @@ export const MAR = {
 };
 /** El arrecife pesa: del espejo del agua se quita lo que apenas se nota en él. */
 export const AHORRA = true;
-/** El gato: en el techo de palma de la panadería y en el de la casa rosada. */
+/** El gato: en el techo de palma de la panadería y en el de la casa rosada; junto a las salinas, en el andén de la concha y en la entrada de la casa caracola. */
 export const GATO = {
   tejado: { en: [-31.75, 5.24, 92, 0.05], baja: [[-30.35, 2.9, 89.6], [-30.35, 0.42, 87.6]], via: [] },
   rosada: { en: [-22.2, 5.06, 68.6, 0.1], baja: [[-22.2, 4.86, 66.1], [-22.2, 1.18, 64.6]], via: [] },
+  milpa: { en: [14.9, 0.74, 102.35, 0.2], via: [[17, 105.4], [19.6, 109.4], [22.4, 111.3], [25.6, 110.9]] },
+  barca: { en: [-0.86, 0.02, 0, 0.25], baja: [[30, 0.27, 98], [27.2, 0.02, 101]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], [22.4, 111.3], [25.6, 110.9]], v: 3.2 },
+  estacion: { en: [65.04, 2.7, 28.53, -0.3], baja: [[64.27, 1.66, 30.58]], via: [] },
+  cabana: { en: [-9.9, 7.24, 50.3, 0.15], via: [[-8.6, 52.4], [-5, 51.6], [-1.6, 49.4], [0.8, 45], [2, 39]] },
 };
 export const HUERTO = { x: 3.4, z: 80.5, ry: 0.04, an: 6, al: 4.8, claro: 2.6 }, MIRADOR_HUERTO = { p: [13.5, 9.6, 102], o: [3.3, 2.5, 81], fov: 27 };
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
