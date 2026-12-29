@@ -366,5 +366,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [868 · Los árboles, y uno grande para la plaza de cada mapa](campamentos/868-los-arboles.md): ramas y hojas en vez de conos y bolas; la ceiba, el roble y el árbol de cojines; dónde se posan los pericos.
 - [869 · Nada liso](campamentos/869-nada-liso.md): la textura de cada material, hecha por código y común a los mapas; la muestra del valle en tres fuerzas y lo que cuesta.
 - [870 · Los osos, sin plástico](campamentos/870-los-osos-sin-plastico.md): por qué lo parecían, por qué no llevan pelo y la muestra con la piel lisa: solo la luz, y luz con la ropa de su tela.
+- [871 · Lo que se baja después de abrir](campamentos/871-lo-que-se-baja-despues.md): las tomas del vuelo de la compra, en su archivo; cuándo se piden y qué pasa si fallan.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

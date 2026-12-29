@@ -1350,6 +1350,8 @@ export async function montar(lienzo, op) {
     pide();
   }
   const LIM = new T.Box3(new T.Vector3(-85, 0, 10), new T.Vector3(75, 52, 118));
+  /** (871) Desde dónde mirar a «Tú» cuando entre una compra: se baja en cuanto se entra a la tele y, si falla, se vuelve a pedir cada medio minuto. */
+  function pideTomas() { trae('vuelo-plano').catch(() => { setTimeout(() => { if (U.uTele.value) pideTomas(); }, 30_000); }); }
   /** Cuánto se gira, siempre por el lado por el que se empezó: aunque la mirada de llegada se siga moviendo, no cambia de lado a medio vuelo. */
   let vira = null;
   const tira = resorte(); // (563)
@@ -1952,6 +1954,7 @@ export async function montar(lienzo, op) {
     tele: {
       /** Se entra o se sale. */
       pon(si) {
+        if (si) pideTomas();
         if (tv.pon(si)) {
           // (710) La cámara va de un encuadre al otro: también al abrir en la tele, que la foto de la espera es la de la portada. Si la montaña crece (`op.t`), ya está ahí: debajo de su foto no puede moverse.
           if (cual === 'portada' && !guia && !libre) {
@@ -1964,6 +1967,8 @@ export async function montar(lienzo, op) {
         pide();
       },
       get letrero() { return tv.letrero; },
+      /** (871) ¿Ya están las tomas del vuelo? Si no, la compra sale en el letrero. */
+      get lista() { return Boolean(hay('vuelo-plano')); },
       /** (711) Los Reyes que vienen por el frente de la plaza, cada uno con su [izquierda, arriba, derecha, abajo] en la pantalla: el cartel del paseo les deja ese lado. */
       get reyes() { return (mom?.reyes ?? []).map((p) => [...enPantalla(p, -1, 2.6), ...enPantalla(p, 1)]); },
       /** (684) En qué claro cabe ahora el letrero sin taparle el cuerpo a nadie, o null si no hay: la fogata y los de las Gemínidas usan el de siempre, y el circo, el otro. */

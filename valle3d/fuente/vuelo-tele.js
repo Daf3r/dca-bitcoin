@@ -1,14 +1,16 @@
 // (681) El vuelo de la compra, en la tele: la cámara va hasta «Tú», donde sea que vaya, lo deja a un lado de la pantalla y al otro queda el cielo para la cifra. Desde dónde
 // se mira en cada metro de camino está medido de antemano (`vuelo-plano.js`, que escribe vuelos.mjs); aquí se escoge y se encuadra.
 import * as T from 'three';
+import { hay } from './aparte.js';
 import { OJO } from './encuadre.js';
 import { CONTORNO } from './tu-traje.js';
 import { tope } from './util.js';
-import { PLANO } from './vuelo-plano.js';
 
 const { abs, atan, atan2, cos, hypot, max, min, PI, sin, tan } = Math;
 /** La toma que aprobó el dueño, con «Tú» en 500k: a la altura de sus ojos y casi de frente. Las demás se le parecen lo más que deja la montaña. */
 export const DE_PIE = { giro: 0.08, lejos: 19.55, alto: 1.4 };
+/** (871) Las tomas medidas se bajan al ponerse en modo TV (montar.js: `tele.pon`). Si no han llegado, sirve la aprobada. */
+const plano = () => hay('vuelo-plano')?.PLANO ?? [[0, [DE_PIE.giro, DE_PIE.lejos, DE_PIE.alto, 1, 0], [DE_PIE.giro, DE_PIE.lejos, DE_PIE.alto, -1, 0]]];
 /** La abertura, y dónde queda el centro de «Tú» en la pantalla, de −1 a 1. */
 const FOV = 37, A_UN_LADO = 0.354, ARRIBA = 0.21, MEDIO = 4.2, GORRO = 8.7, TECHO = 0.87;
 /** Lo que se puede mover la mirada para que quien ande cerca salga entero o no salga: cuánto se abre, cuánto se corre él y cuánto se alza o se baja. La cámara no se mueve de donde está medido. */
@@ -109,7 +111,7 @@ function conGlobo(p, q, globo) {
 }
 /** Desde dónde mirar a «Tú» en el metro `s` del camino: la cámara, de qué lado queda él, si detrás de la cifra hay cielo y, si no hay toma sin eso, los letreros que quedarían a medias. */
 export function haciaTu(p, s, as, cosas = [], gorro = GORRO, caras = [], globo = []) {
-  const [, ...tomas] = PLANO.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), g = min(10.4, max(GORRO, gorro + 0.32));
+  const [, ...tomas] = plano().reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), g = min(10.4, max(GORRO, gorro + 0.32));
   // La primera del plano que valga y, si parte o tapa a alguien, la misma con la mirada un poco más abierta, más a un lado o más alta.
   let toma = null, peor = Infinity;
   // (691) Aunque no haya nadie cerca, él tiene que caber con lo que lleva: `solo`, nada más en una pantalla de pie.
