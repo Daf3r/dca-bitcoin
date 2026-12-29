@@ -38,7 +38,7 @@ function golfina(arena) {
   const m = new Modelo(), C = PIEL.golfina, q = new T.Object3D();
   caparazon(m, C); atras(m, C);
   m.hueso = 3; m.en({ y: 0.05, z: 0.86 }, () => cabeza(m, C));
-  for (const l of [-1, 1]) { m.hueso = l < 0 ? 1 : 2; m.en({ x: 0.56 * l, y: 0.06, z: 0.56 }, () => aleta(m, C, { l })); }
+  for (const l of [-1, 1]) { m.hueso = l < 0 ? 1 : 2; m.en({ x: 0.56 * l, y: 0.06, z: 0.56 }, () => aleta(m, C, { l, L: 1.32, w: 0.38, cortes: 18, n: 16 })); }
   m.hueso = 0;
   const o = deTantos(m.geometria(), mate({}, {
     cabezaV: 'attribute float hueso; attribute vec4 va;',
@@ -63,7 +63,7 @@ const huellas = hecho('seca', function huellas(m, arena) {
   for (const [por, desde] of [[SUBE_POR, 0], [BAJA_POR, 0]]) for (let d = desde, i = 0; d < por.L; d += 0.44, i++) {
     const [x, z, ry] = por.en(d); if (orillaEn(x) - z < SUBE + 0.7 || hypot(x - NIDO[0], z - NIDO[1]) < 1.7) continue;
     if (i % 2 === 0) pon(x, z, ry, 0.15, 0.5, '#dcbf88', 0.055);
-    for (const l of [-1, 1]) { const X = x + cos(ry) * 1.02 * l, Z = z - sin(ry) * 1.02 * l; pon(X, Z, ry + 0.75 * l, 0.36, 0.105, '#c6a06a', 0.07); pon(X - sin(ry) * 0.06, Z - cos(ry) * 0.06, ry + 0.75 * l, 0.4, 0.125, '#efd9a8', 0.062); }
+    for (const l of [-1, 1]) { const X = x + cos(ry) * 1.02 * l, Z = z - sin(ry) * 1.02 * l; pon(X, Z, ry + 0.75 * l, 0.36, 0.105, '#c6a06a', 0.07); pon(X - sin(ry) * 0.06, Z - cos(ry) * 0.06, ry + 0.75 * l, 0.4, 0.125, '#dcc08a', 0.062); }
   }
   // El nido: la cama que se hace, con su borde de arena removida.
   const F = [[0.01, 0.03], [0.5, 0.03], [1, 0.05], [1.3, 0.14], [1.6, 0.19], [2, 0.12], [2.5, 0.03], [2.9, -0.06]];

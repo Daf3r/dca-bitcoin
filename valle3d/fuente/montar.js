@@ -1635,7 +1635,7 @@ export async function montar(lienzo, op) {
       alumbra();
     }
     const enCasa = cual === 'portada' && tP >= 1 && !guia && !libre && !maq.dentro;
-    pla.suyo?.userData.mira?.(!enCasa && !enOrilla, pide);
+    pla.suyo?.userData.mira?.(FOTO || (!enCasa && !enOrilla), pide);
     if (alFondo.length && !enOrilla && alFondo[0].castShadow === enCasa) for (const o of alFondo) o.castShadow = !enCasa;
     // (680) El letrero de la tele, y «Tú» que se voltea hacia la cámara que viene a verlo.
     if (tv.mueve(dt, { deUna: FOTO || !cuadro || reposo.matches, cerca: cual === 'compra' ? paso(0.55, 0.9, tP) : saleDe === 'compra' && tP < 1 ? 1 - paso(0.45, 0.85, tP) : 0 })) { if (!sube) ponTu(); }

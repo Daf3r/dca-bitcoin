@@ -10,7 +10,7 @@ export const PIEL = {
   /** La joven, de la familia de la grande: piel azul y caparazón verdeazul. */
   joven: { piel: '#3d74b8', piel2: '#6ea6dc', mancha: '#f2dfa6', centro: '#3fb39c', medio: '#1f7f8c', orilla: '#155a72', junta: '#f3dca8', pico: '#f4d58a', panza: '#f6e6bd', iris: '#6b3f22' },
   /** La golfina: gris verdosa y de caparazón oliva, en forma de corazón. Es la que más llega a las playas de El Salvador. */
-  golfina: { piel: '#7d9078', piel2: '#a9b795', mancha: '#e6e0bd', centro: '#f0c04e', medio: '#b3a544', orilla: '#5f8a4a', junta: '#fff0c4', pico: '#eadfae', panza: '#f4ecca', iris: '#4a2f1e' },
+  golfina: { piel: '#6f8768', piel2: '#a6b98e', mancha: '#e6e0bd', centro: '#f0c04e', medio: '#b3a544', orilla: '#5f8a4a', junta: '#fff0c4', pico: '#eadfae', panza: '#f4ecca', iris: '#4a2f1e' },
 };
 /** Las placas: cinco por el lomo y cuatro a cada lado. [x, z, cuál] */
 export const PLACAS = [...[0.74, 0.4, 0.02, -0.36, -0.7].map((z) => [0, z]), ...[1, -1].flatMap((l) => [[0.42, 0.56], [0.5, 0.17], [0.47, -0.23], [0.34, -0.58]].map(([x, z]) => [x * l, z]))];
@@ -27,10 +27,34 @@ export function dePlaca(x, z) {
   const r = hypot(x / 0.85, z / 0.95); let a = 9, b = 9, k = -1, k2 = -1; for (const [i, [px, pz]] of PLACAS.entries()) { const d = hypot((x - px) * 1.05, (z - pz) * 1.12); if (d < a) { b = a; k2 = k; a = d; k = i; } else if (d < b) { b = d; k2 = i; } }
   return r > 0.88 ? [-1, min(1, (0.5 - abs(((Math.atan2(x, z) / ARO) * 22 + 22) % 1 - 0.5)) * 5, (r - 0.88) * 22)] : [k, tope((b - a) * 3.4), k2];
 }
-/** El caparazón. `tono(x, z, placa, centro)`: si viene, manda en el color. Devuelve la geometría y, por vértice, su placa. */
-export function caparazon(m, C, { filas = 16, cols = 40, H = 0.56, tono } = {}) {
-  const P = [], pinta = tono ?? ((_x, _z, k, q) => (q < 0.14 ? C.junta : k < 0 ? lerp(C.orilla, C.medio, 0.5) : lerp(lerp(C.orilla, C.medio, q * 2), C.centro, (q - 0.4) * 1.5)));
-  m.pon(...manta(filas, cols, (i, j) => { const r = i === 0 ? 0.0001 : i / filas, a = (j / cols) * ARO, [X, y, Z] = lomo(sin((PI / 2) * r), a, H), [bx, bz] = borde(a), x = bx * r, z = bz * r, [k, q, k2] = dePlaca(x, z), sube = k < 0 ? 0 : 0.022 * paso(0, 0.4, q) - 0.012; P.push([x, z, k, q, k2]); return [X, y + sube, Z, pinta(x, z, k, q)]; }));
+/** Hasta dónde llega una placa desde su centro, hacia `a`: la mitad del camino a la vecina, o el anillo de la orilla. [largo, de quién es la junta] */
+const DENTRO = 0.885;
+const alcance = (k, a) => {
+  const [px, pz] = PLACAS[k], dx = sin(a), dz = cos(a), A = (dx / 0.85) ** 2 + (dz / 0.95) ** 2, B = (px * dx) / 0.85 ** 2 + (pz * dz) / 0.95 ** 2, D = (px / 0.85) ** 2 + (pz / 0.95) ** 2 - DENTRO ** 2; let l = (-B + Math.sqrt(max(0, B * B - A * D))) / A, de = -1;
+  for (const [i, [x, z]] of PLACAS.entries()) { const X = (x - px) * 1.05 ** 2, Z = (z - pz) * 1.12 ** 2, q = X * dx + Z * dz; if (i === k || q <= 0) continue; const t = (X * (x - px) + Z * (z - pz)) / 2 / q; if (t < l) { l = t; de = i; } }
+  return [l, de];
+};
+/** Cada placa es una pieza: sube de su junta con el canto redondo, lleva sus anillos de crecer y sus rayitas, y queda más clara al centro. */
+const ANILLOS = [[1, -0.004, 0], [0.955, 0.019, 0.1], [0.86, 0.026, 0.42], [0.8, 0.024, 0.2], [0.74, 0.03, 0.5], [0.46, 0.036, 0.74], [0.4, 0.034, 0.6], [0.2, 0.039, 0.95], [0.002, 0.041, 1]];
+/** El caparazón: la joroba lisa, que es la junta, y encima sus trece placas y las veintidós del borde. `n`, cuántos rayos lleva cada una. Devuelve, por vértice, [x, z, de qué placa es, qué tan adentro de ella, su vecina]. */
+export function caparazon(m, C, { filas = 10, cols = 40, H = 0.56, n = 20 } = {}) {
+  const P = [];
+  const sobre = (x, z, h) => { const p = lomoEn(x, z, H), q = normalDelLomo(x, z, H); return [p[0] + q.x * h, p[1] + q.y * h, p[2] + q.z * h]; };
+  m.pon(...manta(filas, cols, (i, j) => { const r = i === 0 ? 0.0001 : i / filas, a = (j / cols) * ARO, [X, y, Z] = lomo(sin((PI / 2) * r), a, H), [bx, bz] = borde(a), x = bx * r, z = bz * r, [k, , k2] = dePlaca(x, z); P.push([x, z, k, 0, k2]); return [X, y - 0.014, Z, C.junta]; }));
+  for (const [k, [px, pz]] of PLACAS.entries()) {
+    // Las esquinas de la placa van en un rayo propio: si no, saldrían mochas.
+    const A = Array.from({ length: n }, (_, i) => (i / n) * ARO); let antes = alcance(k, 0)[1];
+    for (let i = 1; i <= 360; i++) { const a = (i / 360) * ARO, de = alcance(k, a)[1]; if (de !== antes) { let u = a - ARO / 360, v = a; for (let q = 0; q < 12; q++) { const w = (u + v) / 2; if (alcance(k, w)[1] === antes) u = w; else v = w; } A.push((u + v) / 2); antes = de; } }
+    A.sort((a, b) => a - b); const R = A.filter((a, i) => !i || a - A[i - 1] > 0.02).map((a) => [a, ...alcance(k, a)]);
+    m.pon(...manta(ANILLOS.length - 1, R.length, (i, j) => {
+      const [a, l, de] = R[j % R.length], [f, h, q] = ANILLOS[ANILLOS.length - 1 - i], L = max(0.01, l - 0.013) * f, x = px + sin(a) * L, z = pz + cos(a) * L, raya = 0.22 * (ruido(sin(a) * 4 + k * 7, cos(a) * 4 + 3) - 0.5) * (1 - f), t = q + raya; P.push([x, z, k, q, de]);
+      return [...sobre(x, z, h + (px === 0 ? 0.022 * paso(0.1, 0, abs(x)) * paso(1, 0.8, f) : 0)), lerp(lerp(C.orilla, C.medio, t * 2), C.centro, (t - 0.5) * 1.7)];
+    }, false));
+  }
+  const V = 22; for (let k = 0; k < V; k++) m.pon(...manta(3, 4, (i, j) => {
+    const a = ((k + 0.5 + (j / 4 - 0.5) * 0.93) / V) * ARO, u = i / 3, r = 0.9 + 0.095 * u, [bx, bz] = borde(a), x = bx * r, z = bz * r, alza = i > 0 && i < 3 && j > 0 && j < 4 ? 1 : 0, [X, Y, Z] = lomo(sin((PI / 2) * r), a, H); P.push([x, z, -1, alza, -1]);
+    return [X * (1 + 0.02 * alza), Y + (alza ? 0.02 : 0.002), Z * (1 + 0.02 * alza), alza ? lerp(C.medio, C.centro, 0.35) : C.orilla];
+  }));
   // El filo grueso y la panza.
   m.pon(...manta(3, cols, (i, j) => { const a = (j / cols) * ARO, [x, z] = borde(a), [r, y] = [[1, 0.12], [1.035, 0.07], [1.0, 0.0], [0.86, -0.05]][i]; return [x * r, y, z * r, i < 3 ? C.junta : C.panza]; })); m.pon(...manta(3, cols, (i, j) => { const a = (j / cols) * ARO, [x, z] = borde(a), r = 0.86 * (1 - i / 3); return [x * r, -0.05 - 0.07 * (i / 3), z * r, C.panza]; }));
   return P;
@@ -50,10 +74,10 @@ export function cabeza(m, C, { n = 16, cierra = false, sonrie = true } = {}) {
   }
   if (sonrie) m.tubo([[-0.16, 0.075, 0.545], [-0.09, 0.035, 0.648], [0, 0.025, 0.678], [0.09, 0.035, 0.648], [0.16, 0.075, 0.545]], 0.009, '#7a4a34', { n: 4, tramos: 12 });
 }
-/** Una aleta: nace en el hombro (0, 0, 0), sale hacia +x y se curva hacia atrás. `L`, lo largo. `l` = -1, la del otro lado. */
+/** Una aleta, con sus escamas y las grandes en el filo de adelante: nace en el hombro (0, 0, 0), sale hacia +x y se curva hacia atrás. `L`, lo largo. `l` = -1, la del otro lado. */
 export function aleta(m, C, { L = 1.05, w = 0.3, cortes = 10, n = 10, l = 1, atras = 0.62 } = {}) {
   const eje = (t) => [L * t * (1 - 0.13 * t), -0.04 * t, -atras * L * t ** 1.9], ancho = (t) => w * (0.42 + 0.72 * sin(PI * min(1, 0.12 + t * 0.62)) - 0.62 * t ** 3) * paso(1.06, 0.86, t);
-  m.pon(...manta(cortes, n, (i, j) => { const t = i / cortes, b = (j / n) * ARO, [x, y, z] = eje(t), e = ancho(t), g = 0.062 * (1 - 0.72 * t) + 0.012; return [l * (x + 0.28 * e * sin(b) * t), y + cos(b) * g, z + sin(b) * e, abs(sin(b)) > 0.93 && t > 0.1 ? C.mancha : cos(b) < -0.3 ? C.panza : escama(C, x * 1.5 + l * 3, z * 1.6 + 5)]; }, l > 0));
+  m.pon(...manta(cortes, n, (i, j) => { const t = i / cortes, b = (j / n) * ARO, [x, y, z] = eje(t), e = ancho(t), g = 0.062 * (1 - 0.72 * t) + 0.012; return [l * (x + 0.28 * e * sin(b) * t), y + cos(b) * g, z + sin(b) * e, cos(b) < -0.3 ? C.panza : sin(b) > 0.8 && t > 0.06 ? (i % 2 ? C.mancha : lerp(C.piel, C.piel2, 0.4)) : i % 2 === 0 && (j + i / 2) % 2 === 0 ? lerp(C.piel2, C.mancha, 0.45 * ruido(x * 5 + l, z * 5)) : lerp(C.piel, '#1c2c30', 0.12)]; }, l > 0));
 }
 /** Las dos aletas de atrás, cortas, y la colita. */
 export function atras(m, C, { n = 8 } = {}) { for (const l of [-1, 1]) m.en({ x: 0.34 * l, y: 0.03, z: -0.78, ry: 0.75 * l }, () => aleta(m, C, { L: 0.46, w: 0.2, cortes: 5, n, l, atras: 0.35 })); m.pon(new T.ConeGeometry(0.06, 0.26, 7), C.piel, { y: 0.04, z: -1.06, rx: -1.75 }); }
