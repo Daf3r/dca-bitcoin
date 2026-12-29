@@ -90,3 +90,5 @@ export const SOMBRAS = 23;
 export const TALLER_ORILLA = { orilla: 'molino', x: 5.08, z: 2.64, radio: 1.98 };
 /** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
 export const PUESTOS_PLAZA = [[-34.85, 94.76, .75]];
+/** El farol del arranque del sendero: dónde va y, si no está en la plaza, a qué altura. */
+export const FAROL_SENDA = [-19.2, 105.4];

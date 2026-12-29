@@ -107,3 +107,5 @@ export const VECINDAD = { gemelo: -37.8, gemela: -35.7, florista: 0.35 };
 export const TALLER_ORILLA = null;
 /** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
 export const PUESTOS_PLAZA = [];
+/** El farol del arranque del sendero: dónde va y, si no está en la plaza, a qué altura. */
+export const FAROL_SENDA = [-19.2, 105.4];

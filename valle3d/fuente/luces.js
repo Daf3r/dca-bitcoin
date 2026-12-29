@@ -6,11 +6,12 @@ import { halos } from './camino.js';
 import { conGente, gira, mapa, paseo, ruta, suelo } from './camina.js';
 import { TOMA } from './gestos.js';
 import { LAMPARAS, mate, U } from './materiales.js';
+import { FAROL_SENDA } from './mundo.js';
 import { CHIMENEAS } from './posaderos.js';
 import { mezcla, paso, tope } from './util.js';
 
 /** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él: antes de llegar, para alzar la luz de cara a quien mira. */
-const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -20.7, 97.7], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -36.1, 97.7], [0, -47.6, 95.6, -47.6, 97.7], [4, -58.4, 107.5, -56.9, 108.3]];
+const [FX, FZ] = FAROL_SENDA, RONDA = [[5, FX, FZ, FX + 1.3, FZ + 0.8], [3, -22.4, 97.3, -20.7, 97.7], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -36.1, 97.7], [0, -47.6, 95.6, -47.6, 97.7], [4, -58.4, 107.5, -56.9, 108.3]];
 /** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. En la tele ahí está el letrero: pasa por su izquierda. (680) */
 const ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]], EN_LA_TELE = [[-13.9, 127], [-13.7, 119], [-14, 113.5]], VEL = 2.5, PARA = 2.5, SUBE = 0.95;
 /** Al caminar lleva el farolito bajo, para que el brazo no le tape la cara; con alguien al lado, se lo arrima al pecho. Solo lo alza para prender. */

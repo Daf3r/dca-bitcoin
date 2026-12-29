@@ -9,17 +9,18 @@ import { casaConcha, casaEntreabierta, casaRancho, casaRespaldo, casaTorre, pana
 import { cercaDeDuna } from './costa.js';
 import { escuela, PISO_E } from './escuela.js';
 import { mate } from './materiales.js';
+import { FAROL_SENDA } from './mundo.js';
 import { MAR } from './piezas-mar.js';
 import { almendro, banca, bici, concha, farol as farolDeMar, fuente, guirnalda, iglesia, libreria, maceta as macetaDeConcha, puesto, quiosco, torre } from './plaza-mar.js';
 import { BANCA, ALERO, FAROL, gancho, TRASERA } from './quiosco.js';
-import { arenaDePlaza, filo } from './suelo-arena.js';
-import { altura } from './terreno.js';
+import { arenaDePlaza, CARACOLES, filo } from './suelo-arena.js';
+import { altura, camino } from './terreno.js';
 import { Modelo, semilla } from './util.js';
 import { vidaDePlaya } from './vida-playa.js';
 
 export * from '../pueblo.js';
 export const maceta = (m, x, y, z, s, az) => macetaDeConcha(m, x, y, z, s, az);
-export const farol = (m, v, x, z, hal) => farolDeMar(m, v, x, z, hal, PISO);
+export const farol = (m, v, x, z, hal, y = PISO) => farolDeMar(m, v, x, z, hal, y);
 
 const TIPOS = { casaConcha, casaEntreabierta, casaRancho, casaRespaldo, casaTorre, panaderia };
 /** Una casa en su sitio, con su contrato: el alero, la puerta, su techo y las piezas que se pintan del color de quien vive ahí. */
@@ -52,6 +53,18 @@ function plaza(m) {
   return malla;
 }
 
+/** Cinco tablas desiguales, un poco giradas, entre la plaza y el principio del sendero, con una piedra de coral en cada punta. */
+function umbral(m, az) {
+  const { p, w } = camino[0], ry = Math.atan2(-w.z, w.x), f = [w.z, -w.x];
+  for (let i = 0; i < 5; i++) {
+    const s = -0.32 + i * 0.5, x = p.x - f[0] * s, z = p.z - f[1] * s, k = i / 4;
+    m.en({ x, y: PISO + 0.01 + 0.3 * (1 - k) + 0.015 * (i % 2), z, ry: ry + (az() - 0.5) * 0.09, rx: -0.09 }, () => {
+      m.bloque(3.05 + az() * 0.4, 0.12, 0.45, [MAR.tronco3, MAR.tronco2, '#cdb89a', MAR.tronco3, '#bfa684'][i], { r: 0.05 });
+      m.sin(() => { for (const l of [-1, 1]) m.esfera(0.045, '#8d7a66', { x: 1.24 * l, y: 0.065, n: 6 }); });
+    });
+  }
+}
+
 export function pueblo() {
   ALEROS.length = PUERTAS.length = 0;
   const viven = {}, m = new Modelo(), v = new Modelo(), h = new Modelo(), camp = new Modelo(), hal = [], az = semilla(17), G = new T.Group();
@@ -76,7 +89,8 @@ export function pueblo() {
     m.esfera(1, i % 2 ? '#f0d6b8' : '#e2b9a0', { x: xx, y: altura(xx, zz) + 0.02, z: zz, ry: (az() - 0.5) * 0.4, sx: 0.74, sy: 0.14, sz: 0.44, n: 9, m: 5 });
   }
   const chorros = fuente(m, -45.6, 104.2, PISO);
-  for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-58.4, 107.5], [-19.2, 105.4]]) farol(m, v, x, z, hal);
+  for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-58.4, 107.5]]) farol(m, v, x, z, hal);
+  farol(m, v, FAROL_SENDA[0], FAROL_SENDA[1], hal, FAROL_SENDA[2]);
   // Guirnaldas de conchas y vidrio de mar entre el quiosco, el almendro y los faroles.
   const Y = PISO, focos = [
     ...guirnalda(m, gancho(1, Y), [-36.9, Y + CABLE_CEIBA.alto, 95.7], CABLE_CEIBA.caida, 9), ...guirnalda(m, [-36.9, Y + 3.9, 95.7], [-29.1, Y + 3.9, 95.6], 0.75, 12), ...guirnalda(m, [-29.1, Y + 3.9, 95.6], [-22.4, Y + 3.9, 97.3], 0.65, 11), ...guirnalda(m, gancho(-1, Y), [-47.6, Y + 3.9, 95.6], 0.2, 4),
@@ -88,6 +102,9 @@ export function pueblo() {
   const macetaQuiosco = TRASERA?.maceta.slice(0, 2) ?? [-41.8, 94.6];
   for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [...macetaQuiosco, 0.8]]) maceta(m, x, PISO, z, s, az);
   const suelo = plaza(m);
+  // Donde termina cada caracol de piedritas, una concha; y donde empieza el sendero, un umbral de tablas lavadas por el mar.
+  for (const [x, z, , r1, paso, gira, giro] of CARACOLES) { const a = (((r1 / paso) * Math.PI * 2) % (Math.PI * 2) - giro) / gira; m.en({ x: x + Math.cos(a) * r1, y: PISO + 0.05, z: z + Math.sin(a) * r1, ry: -a - Math.PI / 2 * gira, rx: -1.45 }, () => concha(m, 0.62)); }
+  umbral(m, az);
   cercaDeDuna(m, [[1.5, 93.5], [5.6, 91.2], [9.8, 90.6], [13, 91.4]], altura);
   // De qué vértice a qué vértice va cada puerta, para pintarla del color de quien vive ahí (familia.js).
   const van = [0];

@@ -111,3 +111,5 @@ export const SUELO = {
       }
 `;
 }
+/** El farol del arranque del sendero: en la arena, para que no le quede delante a quien vende cocos. Dónde va y a qué altura. */
+export const FAROL_SENDA = [-17.5, 105.9, 0.66];
