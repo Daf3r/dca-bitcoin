@@ -28,7 +28,7 @@ function vuelta(cx, cz, rx, rz, ry, n = 240) {
   }, { largo: D[n] });
 }
 /** La vuelta de los patos alrededor de la barca. */
-export const VUELTA = vuelta(31.7, 97.06, 3.35, 1.95, 0.3); // (864, 868) más ancha: con el vaivén, entre los patitos y el casco quedan más de 60 cm
+export const VUELTA = vuelta(31.6, 97.16, 3.1, 1.9, 0.3); // (864, 868) más ancha: entre los patitos y el casco quedan 60 cm. Si cambia, cambia dónde se paran a comer: animales_sueltos.mjs
 export const barca = () => {
   const m = new Modelo('barca'), g = new T.SphereGeometry(1, 22, 12, 0, 6.2832, 1.5708, 1.5708), p = g.attributes.position;
   // El casco: media esfera estirada con proa y popa levantadas.

@@ -78,7 +78,7 @@ export function follaje(m, x, y, z, r, colores, semi = 0, chica = false) {
 export function pino(n = 9, hondo = 0.1, tonos = [['#2a5c42', '#8cc79b'], ['#24523c', '#79b78c'], ['#2a5c42', '#8cc79b']]) {
   const m = new Modelo(), az = semilla(9), h = new Hojas(), flaco = DE_CUENTO ? 0.84 : 1, alto = DE_CUENTO ? 1.1 : 1, K = n > 8 ? 6 : 5;
   m.cil(0.17, 0.11, 0.9 + hondo, '#6b4630', { y: 0.45 - hondo / 2, n: 5, abierto: true });
-  m.pon(new T.ConeGeometry(0.74 * flaco, 2.75 * alto, 7).translate(0, 1.38 * alto + 0.52, 0), ['#1f4c39', '#3d7f58'], {});
+  m.pon(new T.ConeGeometry(0.6 * flaco, 2.62 * alto, 7).translate(0, 1.31 * alto + 0.66, 0), ['#1f4c39', '#3d7f58'], {}); // el corazón, más corto que las ramas: de cerca no se le ve el corte
   for (let k = 0; k < K; k++) {
     const t = k / (K - 1), R = mezcla(1.06, 0.33, t ** 0.92) * flaco, y = (0.5 + 2.66 * t) * alto, c = Math.max(5, Math.round(mezcla(n, 5, t)));
     for (let i = 0; i < c; i++) {

@@ -57,8 +57,8 @@ export function vado(m) {
 /** (864) Lo que dice qué es: un parche de mezclilla que se está cosiendo a la ladera. De un lado ya va el pespunte entero; del otro va por la mitad, con la aguja puesta, y dos alfileres sostienen la punta. */
 export function cosido(m) {
   const en = (d, u, alza = 0) => { const [x, z] = VADO.en(d, u); return [x, VADO.alto(d, u) + alza, z]; };
-  const hebra = (a, b) => m.pegado(() => m.tubo([a, a.map((v, i) => (v + b[i]) / 2 + (i === 1 ? 0.02 : 0)), b], 0.028, HEBRA, { n: 4, tramos: 2 }));
-  for (const l of [-1, 1]) for (let d = VADO.dobla + 0.2; d < (l < 0 ? 7.9 : 6.3); d += 0.42) { const u = (q) => (l < 0 ? VADO.izq(q) + 0.17 : VADO.der(q) - 0.17); hebra(en(d, u(d), 0.02), en(d + 0.26, u(d + 0.26), 0.02)); }
+  const hebra = (a, b) => m.pegado(() => m.tubo([a, a.map((v, i) => (v + b[i]) / 2 + (i === 1 ? 0.008 : 0)), b], 0.024, HEBRA, { n: 4, tramos: 2 }));
+  for (const l of [-1, 1]) for (let d = VADO.dobla + 0.2; d < (l < 0 ? 7.9 : 6.3); d += 0.42) { const u = (q) => (l < 0 ? VADO.izq(q) + 0.17 : VADO.der(q) - 0.17); hebra(en(d, u(d), 0.004), en(d + 0.26, u(d + 0.26), 0.004)); } // (868) casi a ras: por ahí pisan
   // La aguja, con su ojo y la hebra que le cuelga.
   const D = 6.45, u = VADO.der(D), A = en(D, u - 0.12, 0.05), B = en(D + 0.75, u + 0.62, 0.4), C = B.map((v, i) => v + (B[i] - A[i]) * 0.12);
   m.tubo([A, B], (t) => 0.018 + 0.03 * t, '#c9d2d8', { n: 7, tramos: 2 }).tubo([B, C], 0.05, '#aeb9bf', { n: 7, tramos: 1 });

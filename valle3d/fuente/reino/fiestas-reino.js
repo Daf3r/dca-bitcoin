@@ -22,7 +22,7 @@ const TELAS = {
 const SEPARA = [0, 0, 0.2, 0.25, 0.47, 0.48, 0.89, 0, 0, 0.44, 0.38, 0.39, 0.25, 0.27, 0.27, 0.28, 0.93, 1.02, 0.25, 0.33];
 const SOBRAN = [6, 10, 16, 17]; // en el 6, el 16 y el 17 hay algo delante; en el 10 cae la cifra del campamento y se leería mal
 /** Cuánto más sale la panza de una guirnalda para librar un contrafuerte: [tramo, metros]. En los de `NO`, no cabe. */
-const PANZAS = new Map([[2, 1.57], [4, 0.06], [5, 0.24], [8, 1.38], [11, 1.04], [17, 0.95], [27, 1.28], [31, 1.39], [35, 0.63], [36, 0.67], [39, 0.8], [40, 0.46], [41, 0.42], [43, 0.4], [46, 0.84], [47, 0.46], [48, 0.4], [49, 0.4]]), NO = [2, 10, 11, 13, 14, 27, 31, 33];
+const PANZAS = new Map([[2, 1.57], [4, 0.06], [5, 0.24], [8, 1.38], [11, 1.04], [17, 0.95], [27, 1.28], [31, 1.39], [35, 0.63], [36, 0.67], [39, 0.8], [40, 0.46], [41, 0.42], [43, 0.4], [46, 0.84], [47, 0.46], [48, 0.4], [49, 0.4]]), NO = [1, 2, 10, 11, 13, 14, 27, 31, 33];
 export function sitiosDePano(todos) {
   const [px, pz, py, pr] = PUERTAS[0], c = Math.cos(pr), s = Math.sin(pr), L = [];
   for (const l of [-1, 1]) L.push([px + l * 4.75 * c + 2.06 * s, py + 7.8, pz - l * 4.75 * s + 2.06 * c, pr, 2, 6.2]); // las dos torres de la puerta grande
