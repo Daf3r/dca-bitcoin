@@ -38,6 +38,6 @@ export const vistenForasteros = ({ base, prenda, falda, tela, saco, sombrero, bi
       m.torno([[anchoTorso(14) + 3, 12.4], [anchoTorso(14) + 4, 13.2], [anchoTorso(14) + 3, 14.2]], S, { sz: FONDO + 0.02, n: 30 });
     });
     bigote(m, '#e2dce6', 1);
-    sombrero(m, { ala: '#ecd7a4', copa: '#f4e3b8', cinta: '#2b2530', r1: 43, alto: 20, alza: (a, v) => v * v * (2.6 * Math.abs(Math.sin(a)) - 2.4 * Math.max(0, Math.cos(a))) });
+    sombrero(m, { ala: '#ecd7a4', copa: '#f4e3b8', cinta: '#2b2530', de: 'paja', r1: 43, alto: 20, alza: (a, v) => v * v * (2.6 * Math.abs(Math.sin(a)) - 2.4 * Math.max(0, Math.cos(a))) });
   },
 });

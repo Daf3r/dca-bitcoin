@@ -1,7 +1,7 @@
 // Los animales del valle: el gato y el perro del pueblo, y la visita de cada hora que ya anuncia el cuaderno de campo. Tienen la piel, el
 // contorno y los ojos de los osos, y como ellos se miden en centésimas de su alto, con el frente hacia +z y los pies en y = 0.
 import * as T from 'three';
-import { calidad, pielYLinea } from './osos.js';
+import { calidad, pelaje, pielYLinea } from './osos.js';
 import { mezcla, mezclaColor, Modelo, paso, tabla } from './util.js';
 
 const GIRO = new T.Euler(), BAJA = new T.Quaternion(), EJE_X = new T.Vector3(1, 0, 0);
@@ -53,7 +53,7 @@ const collar = (m, y, a, d, z, color, cuelga) => {
  */
 function armazon() {
   const obj = new T.Group(), ejes = new Map([[obj, [0, 0, 0]]]), huesos = [], m = new Modelo();
-  m.liso = true;
+  m.deOso = pelaje;
   m.detalle = Math.max(0.7, calidad.detalle);
   const pieza = (padre, eje, f) => {
     const h = new T.Bone(), p = ejes.get(padre);

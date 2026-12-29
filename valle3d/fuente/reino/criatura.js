@@ -1,6 +1,6 @@
 // Con qué se arma un animal del reino: una sola malla con sus huesos, como un oso (dos dibujos: la piel y el contorno), y en las mismas medidas.
 import * as T from 'three';
-import { pielYLinea } from './osos.js';
+import { pelaje, pielYLinea } from './osos.js';
 import { Modelo } from './util.js';
 
 const { max, floor } = Math;
@@ -18,6 +18,7 @@ const CABE = new T.Sphere(new T.Vector3(0, 50, 0), 130), moldes = new Map();
 function piel(clave, haz) {
   if (moldes.has(clave)) return moldes.get(clave);
   const m = new Modelo();
+  m.deOso = pelaje;
   m.detalle = 0.8;
   haz(m);
   const g = m.geometria(17), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), ix = g.index.array, l = [];
