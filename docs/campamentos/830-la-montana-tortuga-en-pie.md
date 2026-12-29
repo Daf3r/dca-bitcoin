@@ -7,7 +7,7 @@ Lote 31, primera entrega. Una tortuga marina gigante, recién salida del agua, c
 Las demás láminas, en [entrega-1](../pulido-visual/mapa-tortuga/entrega-1/): de noche (también de cerca), en el teléfono derecho y acostado, a 1920 × 925, las ocho caras, el costado derecho, la cara, antes y después de cada corrección, la maqueta y una tira de lo que se mueve. El encargo, en su [README](../pulido-visual/mapa-tortuga/README.md).
 
 ## Qué falta (no es un error, es de otra entrega)
-La gente y su día (segunda), el letrero, la tele, los paseos y la mochila (tercera), y las fiestas, los sonidos, las fotos y la tarjeta de Apariencia (cuarta). Hasta entonces esas partes usan lo del valle.
+La gente y su día ya están: [831](831-los-diez-de-la-tortuga.md), [832](832-la-poza-y-las-tortuguitas.md) y [833](833-el-surf-en-la-arena.md). Faltan el letrero, la tele, los paseos y la mochila (tercera), y las fiestas, los sonidos, las fotos y la tarjeta de Apariencia (cuarta). Hasta entonces esas partes usan lo del valle.
 
 ## Dónde está cada cosa (`valle3d/fuente/tortuga/`)
 | Archivo | Qué es |
