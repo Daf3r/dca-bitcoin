@@ -13,10 +13,12 @@ export const acomodaRotulo = (k, q, an) => {
   const x = k === 'cima' ? Math.min(141, Math.max(112, an * 0.362)) : 99;
   return [Math.max(q[0], x), k === 'cima' && q[0] < x - 6 ? q[1] - 21 : q[1]];
 };
+/** (831) La redera teje sentada en la arena. Y las sombras, también las de los diez y de lo que sacan. */
+export const SE_SIENTAN = ['redera'], SOMBRAS = 49;
 export const NO_TAPA = null, VISTAS = {}, CUMULOS = [];
 /** De día, el agua de una costa de arena: turquesa junto a la orilla. */
 export const AIRE = { dia: { tonos: { agua: '#0fa3bf', aguaBaja: '#7fe6d2' } } };
-export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SE_SIENTAN, SOMBRAS, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
+export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
 /** El primer descanso adelanta la escalera: las últimas gradas van más altas que el camino, y «Tú» las sube y cruza la losa a su nivel. */
 export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
 /** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */

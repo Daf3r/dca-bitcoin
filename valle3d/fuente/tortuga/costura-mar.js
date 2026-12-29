@@ -32,10 +32,12 @@ export function piezas(K) {
   /**
    * El pelo: una melena pegada a la cabeza. Cuánto baja (en radianes desde la coronilla) por la frente, por los lados y por la nuca; `g`, su volumen.
    */
-  P.pelo = (m, c, { frente = 0.62, lado = 1.45, nuca = 2.35, g = 1.07, onda = 0, ondas = 9, n = 34, filas = 9, raya = 0 } = {}) => {
+  P.pelo = (m, c, { frente = 0.62, lado = 1.45, nuca = 2.35, g = 1.07, onda = 0, ondas = 9, n = 34, filas = 9, raya = 0, orilla = true } = {}) => {
     m.hueso = CABEZA;
     const baja = (a) => { const q = abs(a); return (q < 1.35 ? mezcla(frente, lado, paso(0.2, 1.35, q)) : mezcla(lado, nuca, paso(1.35, 2.3, q))) + raya * Math.exp(-((a / 0.16) ** 2)) * -1; };
-    m.pon(sabana(n, filas, (u, v) => { const a = mezcla(-PI, PI, u), t = max(0.001, v * baja(a)), s = sin(t), k = (v > 0.97 ? 0.985 : g) * (1 + onda * sin(a * ondas) * s) + 0.05 * paso(1.3, 1.9, t); return [sin(a) * s * 30 * k, 71 + cos(t) * 26.5 * k, cos(a) * s * 27 * k]; }), c);
+    const en = (a, v, h) => { const t = max(0.001, v * baja(a)), s = sin(t), k = h * (1 + onda * sin(a * ondas) * s) + 0.05 * paso(1.3, 1.9, t); return [sin(a) * s * 30 * k, 71 + cos(t) * 26.5 * k, cos(a) * s * 27 * k]; };
+    m.pon(sabana(n, filas, (u, v) => en(mezcla(-PI, PI, u), v, v > 0.97 ? 0.985 : g)), c);
+    if (orilla) m.tubo(Array.from({ length: 45 }, (_, i) => en(mezcla(-PI, PI, i / 44), 0.955, g - 0.022)), 1.7, c, { n: 5, tramos: 54, tapas: false }); // la orilla, doblada: sin ella el corte salía en dientes
   };
   /** Una trenza de gajos, con su lazo: `l`, los puntos [x, y, z, radio]. */
   P.trenza = (m, l, c, c2, lazo) => { l.forEach(([x, y, z, r], i) => m.esfera(1, i % 2 ? c2 : c, { x: x + (i % 2 ? r * 0.16 : -r * 0.16), y, z, sx: r, sy: r * 0.92, sz: r * 0.82, rz: i % 2 ? 0.45 : -0.45, n: 10 })); const [x, y, z, r] = l.at(-1); m.torno([[r * 0.5, -1.4], [r * 0.86, 0], [r * 0.5, 1.4]], lazo, { x, y: y - r * 0.85, z, n: 10 }).esfera(1, c, { x, y: y - r * 1.65, z, sx: r * 0.62, sy: r * 0.95, sz: r * 0.55, n: 9 }); };
@@ -63,7 +65,8 @@ export function piezas(K) {
     pano(m, -w, w, (a) => mezcla(alto, cintura, paso(wp, wp + 0.26, abs(a))), orilla, mas, c, 30, 9);
     m.tubo(Array.from({ length: 17 }, (_, i) => { const a = mezcla(-w, w, i / 16); return enRopa(a, orilla(a), mas); }), 0.9, canto, { n: 5, tramos: 34 });
     P.cinto(m, cintura, 2.8, canto, mas + 0.3);
-    for (const l of [-1, 1]) { correa(m, [[wp * 0.86 * l, alto - 1.6], [0.62 * l, 47], [1.35 * l, 50.8], [2.4 * l, 49]], 1.4, canto, 0.8); m.esfera(1, canto, { x: 5.4 * l, y: cintura + 1, z: -24.6, sx: 5.2, sy: 3.2, sz: 1.7, rz: 0.35 * l, n: 9 }); }
+    for (const l of [-1, 1]) { correa(m, [[wp * 0.86 * l, alto - 1.6], [0.62 * l, 47], [1.35 * l, 50.8], [2.3 * l, 49], [2.75 * l, 41], [2.95 * l, cintura]], 1.4, canto, 0.8, 24); m.esfera(1, canto, { x: 5.6 * l, y: cintura + 1.4, z: -24.8, sx: 5.4, sy: 3.3, sz: 1.7, rz: 0.35 * l, n: 10 }).tubo([[1 * l, cintura, -25], [3.6 * l, cintura - 5.4, -26.4], [5.4 * l, cintura - 11.4, -26.6]], (t) => 1.5 + 0.5 * t, canto, { n: 5, tramos: 6 }); }
+    m.esfera(2.5, canto, { y: cintura + 1, z: -25.8, sz: 0.8, n: 9 });
   };
   /** Un sombrero de palma: la copa que se diga y un ala con la caída que se diga. La trama, en vueltas de dos tonos. */
   P.dePalma = (m, { r1, alto, punta = 0.8, alza, cinta, y = 85.8, c = GT.palma3, c2 = GT.palma, sz = 0.94, rx = -0.07, grueso = 2, n = 40 }) => {
@@ -71,13 +74,18 @@ export function piezas(K) {
     m.en({ y, z: -1, rx }, () => {
       ala(m, (x, _y, z) => (Math.floor(Math.hypot(x, z) / 4.6) % 2 ? c : c2), { r0: 15, r1, alza, sz, grueso, n });
       m.torno([[24.6, -0.4], [24.9, 1], [mezcla(24, 22 * punta, 0.35), alto * 0.5], [22 * punta, alto * 0.86], [22 * punta - 3.5, alto], [5, alto * 0.965], [0, alto * 0.95]], c, { sz, n: 28 });
-      m.torno([[24.8, 0.4], [26, 1.2], [mezcla(24.4, 22 * punta, 0.22) + 1, 7], [mezcla(24.4, 22 * punta, 0.24), 7.6]], cinta, { sz, n: 28 });
+      m.torno([[24.8, -5], [27.2, -4], [26.8, 0.6], [mezcla(24.4, 22 * punta, 0.22) + 1, 7], [mezcla(24.4, 22 * punta, 0.24), 7.6]], cinta, { sz, n: 28 });
     });
   };
   /** Una conchita de abanico: barata, de cinco rayos. Mira a +z y nace en (0, 0, 0). */
   P.conchita = (m, s, c, c2 = GT.cal) => {
     const N = 10, F = 3, en = (u, v) => { const a = mezcla(-1.15, 1.15, u), r = s * (0.12 + 0.88 * v) * (1 - 0.1 * abs(u * 2 - 1) ** 2), k = cos(u * PI * 2 * 5); return [sin(a) * r, cos(a) * r, s * (0.3 * sin(PI * min(1, 0.1 + v * 0.8)) + 0.05 * k * v)]; };
     m.sin(() => m.pon(sabana(N, F, (u, v) => en(1 - u, v)), (_x, _y, _z, i) => (Math.floor(i / (F + 1)) % 2 ? c : c2)).pon(sabana(N, 1, (u, v) => { const [x, y, z] = en(u, v); return [x, y, z * 0.25 - s * 0.04]; }), c));
+  };
+  /** Una concha de abanico bordada sobre la ropa, con la curva del cuerpo: su punta en el ángulo `a0`, a la altura `y0`; `s`, su largo. */
+  P.conchaCosida = (m, a0, y0, s, c, mas) => {
+    const en = (u, v, k = 0) => { const q = mezcla(-1.12, 1.12, u), r = s * (0.1 + 0.9 * v) * (1 - 0.1 * abs(u * 2 - 1) ** 2 + 0.05 * abs(sin(u * PI * 5)) * v), y = y0 + cos(q) * r; return enRopa(a0 + (sin(q) * r) / (anchoTorso(y) + 2), y, mas + k); };
+    m.sin(() => { m.tubo(Array.from({ length: 21 }, (_, i) => en(i / 20, 1)), 0.75, c, { n: 4, tramos: 30 }); for (let i = 0; i <= 5; i++) m.tubo([en(i / 5, 0.05, 0.1), en(i / 5, 0.5, 0.2), en(i / 5, 0.98, 0.1)], 0.55, c, { n: 4, tramos: 5, tapas: false }); });
   };
   /** Una mata de pasto, hoja o alga: una hoja larga con su nervio, desde `a` hasta `b`; `w`, el ancho. */
   P.hoja = (m, a, b, w, c, c2, { comba = 4, n = 8 } = {}) => {

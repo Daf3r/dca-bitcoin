@@ -13,7 +13,7 @@ export const TOMA_GENTE = {
 /** De qué mano cuelga a plomo lo suelto: 0, la izquierda; 1, la derecha. */
 export const PLOMO_GENTE = { cuidadora: 0 };
 /** Qué manos llevan algo: [izquierda, derecha]. Esas no se mecen al caminar, y para saludar solo alzan lo que llevan. */
-export const LLENA_GENTE = { cuidadora: [1, 1], nidera: [1, 1], coralero: [1, 1], buza: [1, 1], caracolero: [1, 1], lanchero: [0, 1], redera: [1, 1], coquera: [1, 1], vidriero: [1, 0], surfito: [0, 1] };
+export const LLENA_GENTE = { cuidadora: [1, 1], nidera: [1, 1], coralero: [1, 1], buza: [1, 1], caracolero: [1, 1], lanchero: [0, 1], redera: [1, 1], coquera: [0, 1], vidriero: [1, 0], surfito: [0, 0] };
 const VUELTA = 15, G1 = 1, G2 = 8.4;
 
 /** Recibe con qué se mueve una patita (gestos.js) y devuelve lo que hace `quien`, como OFICIO. */
@@ -42,6 +42,8 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
   const ponSuelto = (p, q, s) => { MA.copy(deRaiz(su.parent, MB)).invert().multiply(MB.compose(p, q, VS.setScalar(max(1e-4, s)))).decompose(su.position, su.quaternion, su.scale); };
   const quietoSuelto = () => { su.position.copy(base[8]); su.quaternion.identity(); };
   const uno = (t, dura, entra = 0.7) => cada(t, VUELTA, G1, dura, entra), dos = (t, dura, entra = 0.7) => cada(t, VUELTA, G2, dura, entra), haz = {};
+  /** Cuánto está en su puesto, con lo suyo al lado (el carretón, la tabla) o sentada con la red; de camino, nada. */
+  const puesto = () => b[0].userData.puesto ?? 0, cosa = () => b[0].userData.cosa?.userData;
   const entre = (u, a, b, c, d) => suave((u - a) / (b - a)) * (1 - suave((u - c) / (d - c)));
 
   if (quien === 'cuidadora') {
@@ -115,10 +117,10 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
   } else if (quien === 'redera') {
     const N = objeto(1, [0, -0.11, 0.455]), Qe = en(0.1, -0.2, 0.25), Qt = en(-0.1, -0.1, 0.95);
     haz.redera = (t, k) => { // teje: mete la aguja, da la vuelta y jala el nudo, tres veces; después agarra la red por la orilla y la sacude
-      const [g, u] = uno(t, 5.7, 0.4), [h, w] = dos(t, 5, 0.7), c = tope(u / 5.7) * 3 % 1, [p, q] = pista(c, [[0, N.p0, N.q0], [0.26, [6, 33.4, 32.4], Qe], [0.4, [6, 35.4, 34.6], Qe], [0.72, [25, 50, 31], Qt], [0.8, [25.6, 51, 31], Qt], [1, N.p0, N.q0]]);
+      const P = puesto(), [g1, u] = uno(t, 5.7, 0.4), [h1, w] = dos(t, 5, 0.7), g = g1 * P, h = h1 * P, c = tope(u / 5.7) * 3 % 1, [p, q] = pista(c, [[0, N.p0, N.q0], [0.26, [6, 33.4, 32.4], Qe], [0.4, [6, 35.4, 34.6], Qe], [0.72, [25, 50, 31], Qt], [0.8, [25.6, 51, 31], Qt], [1, N.p0, N.q0]]);
       N.va(g * k, p, q, { polo: [42, 28, 4] }); mueve(zurdo, -1.4 * entre(c, 0.3, 0.45, 0.75, 0.95) * g * k, 0.8 * entre(c, 0.1, 0.26, 0.4, 0.5) * g * k, 0);
       const s = entre(w, 0.6, 0.9, 3.9, 4.4) * sin(w * 8.6), y = (11 + 4.4 * s) * h * k, z = (3 + 1.4 * cos(w * 8.6) * entre(w, 0.6, 0.9, 3.9, 4.4)) * h * k;
-      mueve(zurdo, 0, y, z); mueve(diestro, 0, y, z); su.position.set(base[8].x, base[8].y + y, base[8].z + z);
+      mueve(zurdo, 0, y, z); mueve(diestro, 0, y, z); su.position.set(base[8].x, base[8].y + y, base[8].z + z); mecida.alza = y / 11;
       cu.rotation.x -= 0.035 * h * k;
       return [(0.16 - 0.1 * entre(c, 0.45, 0.65, 0.8, 1) * g - 0.18 * h) * k, (0.1 * entre(c, 0.45, 0.65, 0.8, 1) * g) * k, (0.05 * h * sin(w * 2) + 0.03) * k];
     };
@@ -126,11 +128,12 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
     // El machete: `Qg`, cómo lo toma; `R1`, del revés de la vaina al coco: la hoja acostada, con el filo hacia abajo. Tomado, va pegado a la mano.
     const g0 = v3([0, 2.4, 6.4]), agarre = v3(VAINA).add(g0), Qg = palma([-0.45, 0.1, 0.85], [0.86, 0, 0.5]), R1 = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(v3([0, 0, 1]), v3([1, 0, 0]), v3([0, 1, 0]))), qL = giro0[0].clone().multiply(Qg.clone().invert()), enMano = new T.Matrix4().compose(AG.clone().applyQuaternion(giro0[0]).sub(g0.clone().applyQuaternion(qL)), qL, new T.Vector3(1, 1, 1)), Z = v3([0, 0, 1]), Q3 = new T.Quaternion();
     haz.coquera = (t, k) => { // ofrece el coco con su pajilla a quien pasa; después saca el machete de la vaina, abre otro coco en su tabla, en tres golpecitos, y lo guarda
-      const [g, u] = uno(t, 5.2, 0.8), [h, w] = dos(t, 6, 0.7), da = 0.62 - 0.38 * cos((u - 0.6) * 3.1); mueve(diestro, 5 * da * g * k, 12 * da * g * k, 13 * da * g * k); mueve(diestro, 3 * h * k, -1.5 * h * k, -4 * h * k);
+      const P = puesto(), [g, u] = uno(t, 5.2, 0.8), [h1, w] = dos(t, 6, 0.7), h = h1 * P, da = 0.62 - 0.38 * cos((u - 0.6) * 3.1); mueve(diestro, 5 * da * g * k, 12 * da * g * k, 13 * da * g * k); mueve(diestro, 3 * h * k, -1.5 * h * k, -4 * h * k);
+      posa(0, P * k, [-31.4, 37.6, 12], [-0.45, -0.25, 0.86], [0, -1, -0.1], [-46, 30, -6], 4);
       const ida = suave((w - 1.05) / 0.9) * (1 - suave((w - 4.1) / 0.9)), sube = entre(w, 1.05, 1.4, 4.6, 5), golpe = [2.3, 2.95, 3.6].reduce((s, c) => s + max(0, 1 - abs(w - c + 0.16) / 0.3) ** 1.4, 0);
       const R = Q3.setFromAxisAngle(Z, -0.62 * golpe * ida).multiply(new T.Quaternion().slerp(R1, ida)), G = agarre.clone().lerp(W.set(-35.4, 56.8, 11), ida); G.y += 9 * sube * (1 - ida) + 7 * golpe * ida; const Q = R.clone().multiply(Qg); W.copy(AG).applyQuaternion(Q); lleva(zurdo, h * k, G.x - W.x, G.y - W.y, G.z - W.z, Q.multiply(inv0[0]), { arco: 3, polo: [-40, 28, -6] });
       cu.rotation.y += 0.13 * g * k; cu.position.y -= 0.9 * g * k * (0.5 + 0.5 * sin(u * 2.6 - 1.4));
-      mecida.fin = () => { if (libre) return; if (k > 0.98 && w > 0.86 && w < 5.12) { deRaiz(zurdo.mano, MB).multiply(enMano).decompose(W, Q3, VS); su.position.copy(W); su.quaternion.copy(Q3); } else quietoSuelto(); };
+      mecida.fin = () => { if (libre) return; const suya = P > 0.99; su.scale.setScalar(suya ? 1 : 1e-4); cosa()?.presta(suya); cosa()?.abre(((t - G2) % VUELTA + VUELTA) % VUELTA, h1 > 0 || w > 6 ? k * P : 0); if (P * k > 0.98 && w > 0.86 && w < 5.12) { deRaiz(zurdo.mano, MB).multiply(enMano).decompose(W, Q3, VS); su.position.copy(W); su.quaternion.copy(Q3); } else quietoSuelto(); };
       return [(0.08 * g + 0.2 * h) * k, (0.12 * g - 0.5 * h) * k, (-0.05 * g - 0.05 * h) * k];
     };
   } else if (quien === 'vidriero') {
@@ -144,8 +147,8 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
     };
   } else if (quien === 'surfito') {
     haz.surfito = (t, k) => { // encera la tabla de punta a punta; después practica: abre los brazos, se ladea para un lado y para el otro… y se cae sentado
-      const [g, u] = uno(t, 5.6, 0.5), [h, w] = dos(t, 5.9, 0.5), v = (u - 0.5) * 4.2, cae = entre(w, 2.7, 3.12, 4.7, 5.5), ens = entre(w, 0.3, 0.8, 2.4, 2.75), o = sin((w - 0.4) * 4.1) * ens * (0.75 + 0.35 * tope(w / 2.4)), susto = entre(w, 2.5, 2.8, 3.2, 3.7), rie = entre(w, 3.5, 3.8, 4.5, 4.9);
-      if (!libre) lleva(diestro, g * k, 38.6 + 3.6 * cos(v), 46 + 17 * sin(v), 14, new T.Quaternion(), { arco: 2, polo: [36, 24, 4] });
+      const P = puesto(), [g1, u] = uno(t, 5.6, 0.5), [h1, w] = dos(t, 5.9, 0.5), g = g1 * P, h = h1 * P, v = (u - 0.5) * 4.2, cae = entre(w, 2.7, 3.12, 4.7, 5.5), ens = entre(w, 0.3, 0.8, 2.4, 2.75), o = sin((w - 0.4) * 4.1) * ens * (0.75 + 0.35 * tope(w / 2.4)), susto = entre(w, 2.5, 2.8, 3.2, 3.7), rie = entre(w, 3.5, 3.8, 4.5, 4.9);
+      posa(1, P * k, [45, 48, 11.6], [0.55, 0.83, 0.04], [0.05, 0.02, -1], [40, 26, 6], 5); posa(1, g * k, [45 + 3.6 * cos(v), 48 + 17 * sin(v), 11.6], [0.5, 0.86, 0.04], [0.05, 0.02, -1], [40, 24, 6], 2);
       cu.rotation.y += 0.22 * g * k; cu.rotation.z += (0.27 * o * h + 0.05 * sin(v) * g) * k; cu.position.y += (1.6 * sin(v) * g - 3 * ens * h - 11.4 * cae + 0.7 * abs(sin(w * 8)) * rie) * k; cu.position.z -= 5 * cae * k; cu.rotation.x -= (0.16 * cae - 0.1 * ens * h) * k; cu.scale.y *= 1 - 0.05 * max(0, sin(PI * tope((w - 3.02) / 0.32))) * h * k;
       posa(0, h * k, [-42 + 6 * cae, 48 + 15 * o + 26 * susto * (1 - cae) - 30 * cae * (1 - susto) + 14 * cae * susto, 12 - 16 * cae * (1 - susto)], [-0.95, 0.12 + 0.5 * o + 0.7 * susto - 0.7 * cae * (1 - susto), 0.25], [0, -1, 0.15 + 0.6 * susto], [-34, 42, -14], 8);
       posa(1, h * k, [42 - 6 * cae, 47 - 15 * o + 26 * susto * (1 - cae) - 42 * cae * (1 - susto) + 6 * cae * susto, 12 - 18 * cae * (1 - susto)], [0.95, 0.12 - 0.5 * o + 0.7 * susto - 0.7 * cae * (1 - susto), 0.25], [0, -1, 0.15 + 0.6 * susto], [34, 42, -14], 8);

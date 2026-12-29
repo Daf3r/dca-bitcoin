@@ -167,9 +167,12 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
     if (q.guarda) o.guarda(true);
     for (const [l, c] of q.da ?? []) puestas.push(o.da(l, cosa(c), manos[l]));
     for (const c of q.junto ?? []) { const g = cosa(c); o.obj.add(g); puestas.push(g); }
+    // (831) `suyo`: en su puesto, con lo que no se lleva cuando camina (el carretón, la tabla, la red).
+    const D = q.suyo && hay('los-diez'), cosaSuya = D?.SUYAS?.[q.quien] && (o.cosaSuya ??= D.SUYAS[q.quien]());
+    if (cosaSuya) { D.deja(o, cosaSuya); o.obj.add(cosaSuya); puestas.push(cosaSuya); }
     // (656) Primero a otra hora: a menos de dos décimas de la toma anterior, el mismo oso seguiría a medio gesto (gestos.js los enlaza).
     o.anima((q.t ?? 1) - 9);
-    o.anima(q.t ?? 1, { ...q.pose, ...(manos && { manos }) });
+    o.anima(q.t ?? 1, { ...(q.suyo && { puesto: 1 }), ...q.pose, ...(manos && { manos }) });
     E.add(o.obj);
     o.limpia = () => { for (const g of puestas) g.removeFromParent(); if (q.guarda) o.guarda(false); };
     return o;
