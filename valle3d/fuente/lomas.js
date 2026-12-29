@@ -40,19 +40,33 @@ const PIEL = {
   seco: true, liso: true,
   cabezaV: 'attribute vec3 loma; varying vec3 vLoma;',
   vertice: 'vLoma = loma;',
-  cabeza: `${RUIDO}\n${EPOCA}\nuniform vec3 uLuzDe; varying vec3 vLoma;`,
+  cabeza: /* glsl */ `${RUIDO}\n${EPOCA}\nuniform vec3 uLuzDe; varying vec3 vLoma;
+    float lomo(vec2 p) { return 1. - abs(2.*ruido(p) - 1.); }
+    // La celda más cercana: dónde está su centro (xy), su azar (z) y a cuánto queda (w).
+    vec4 copas(vec2 p) { vec2 i = floor(p); vec3 m = vec3(0.); float d = 9.; for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) { vec2 g = i + vec2(x,y), r = azar2(g), c = g + .5 + (r - .5)*.8; float k = distance(c, p); if (k < d) { d = k; m = vec3(c, r.x); } } return vec4(m, min(d*1.35, 1.)); }`,
   color: /* glsl */ `
-    float u = vLoma.x, e = vLoma.y, cerca = vLoma.z; vec2 p = vec2(vMundo.x, vMundo.y*2.1 + vMundo.z*.30)*mix(.036, .070, cerca);
-    float m = fbm(p*.62 + cerca*9.), me = ruido(p*2.3 + 3.), gr = ruido(p*vec2(4.6, 5.4)), gl = ruido(p*vec2(4.6, 5.4) + vec2(uLuzDe.x, .8)*.45);
-    // El monte llena las quebradas y corona la cresta; los potreros se quedan en lo que sale al sol.
-    float bos = smoothstep(.41, .47, m + (.50 - e)*.50 + (me - .5)*.24 + .14*smoothstep(.86, 1., u) - .03*cerca + (gr - .5)*.12);
-    vec3 potrero = mix(vec3(.205,.345,.135), vec3(.40,.47,.19), smoothstep(.36, .70, me + (e - .5)*.4));
-    if (uSeca > .004) potrero = secado(potrero, clamp(me, 0., 1.), .72);
-    potrero *= .93 + .16*gr;
-    vec3 monte = mix(vec3(.040,.135,.098), vec3(.120,.290,.150), clamp(.18 + .5*gr + (gr - gl)*1.7 + (e - .5)*.5, 0., 1.));
-    vec3 c = mix(potrero, monte, bos);
-    c *= mix(.58, 1.20, smoothstep(.12, .80, e)); // la quebrada, a la sombra
-    diffuseColor.rgb = mix(c, mix(vec3(.085,.205,.240), vec3(.235,.375,.345), smoothstep(.2, .9, e)), .30*(1. - cerca)*(1. - .35*uSeca));
+    float u = vLoma.x, e = vLoma.y, cerca = vLoma.z, lz = uLuzDe.x < 0. ? -1. : 1.; vec2 w = vec2(vMundo.x, vMundo.y - ${OJO.y.toFixed(1)})*1000./(${OJO.z.toFixed(1)} - vMundo.z); /* vistas desde el valle: con la cuesta, las copas se estiraban como escamas */
+    float paso1 = max(fwidth(w.x), fwidth(w.y));
+    // Los lomos chicos, que bajan partiéndose: a un lado del filo les da el sol y al otro no. Los grandes los da la forma.
+    float q = vMundo.x*mix(.034, .052, cerca) + (ruido(vec2(vMundo.x*.013, u*2.6 + cerca*5.)) - .5)*2.4 + (1. - u)*(ruido(vec2(vMundo.x*.006, 4.)) - .5)*5.;
+    float s0 = lomo(vec2(q, u*1.3 + cerca*3.)), s1 = lomo(vec2(q + .10*lz, u*1.3 + cerca*3.)), t0 = lomo(vec2(q*2.7 + 5., u*3.1)), t1 = lomo(vec2(q*2.7 + 5. + .16*lz, u*3.1));
+    float cara = clamp(.5 + (s0 - s1)*2.0 + (t0 - t1)*.62, 0., 1.), hondo = smoothstep(.34, .02, s0*.72 + t0*.28 + (e - .5)*.35);
+    // Las copas del monte, una por una: cada árbol decide si está o no por dónde nace, y por eso la orilla del bosque no es una mancha.
+    float tam = mix(2.9, 3.9, cerca); vec4 k1 = copas(w/tam); vec2 na = k1.xy*tam; float azar = k1.z, n1 = ruido(na*vec2(.020, .036) + cerca*9.), n2 = ruido(na*vec2(.065, .10) + 3.);
+    float hay = n1*.66 + n2*.26 + hondo*.38 + (.50 - e)*.42 + .16*smoothstep(.88, 1., u) + (azar - .5)*.20, bos = step(.50, hay)*smoothstep(.96, .80, k1.w*mix(1.22, .70, smoothstep(.50, .62, hay)));
+    float copa = 1. - k1.w, sol = clamp(.5 + dot((w/tam - k1.xy), vec2(lz*.62, .72)), 0., 1.), claro = smoothstep(.9, 2.2, tam/paso1); /* de lejos la copa mide dos puntos: ahí solo queda el tono, para que no titile */
+    vec3 monte = mix(vec3(.010,.062,.056), vec3(.190,.370,.110), clamp(mix(.38, sol*copa*1.7 - .12, claro) + (azar - .5)*.30, 0., 1.));
+    // El potrero: zacate peinado cuesta abajo, veredas de ganado que lo cruzan y unas cercas vivas entre un pedazo y otro.
+    vec2 wt = w + (vec2(ruido(w*.11 + 2.), ruido(w*.11 + 31.)) - .5)*9.; wt = vec2(wt.x*.88 + wt.y*.47, wt.y*.88 - wt.x*.47); /* torcido: derecho, el ruido se veía como tela a cuadros */
+    float g1 = ruido(wt*vec2(.42, .27)), g2 = ruido(wt*.20 + 9.), ter = sin((w.y + ruido(w*.045)*12.)*1.6)*.5 + .5; vec4 pz = copas(vec2(w.x*.018, w.y*.034) + ruido(w*.03)*.35);
+    vec3 potrero = mix(vec3(.225,.375,.120), vec3(.445,.500,.180), clamp(.20 + .62*pz.z + (g2 - .5)*.55, 0., 1.));
+    if (uSeca > .004) potrero = secado(potrero, clamp(g2, 0., 1.), .72);
+    potrero *= .90 + .16*g1*claro + .07*smoothstep(.55, .95, ter)*claro;
+    // La sombra que echa cada árbol sobre el pasto, del lado contrario al sol.
+    float som = step(.50, hay)*(1. - bos)*claro; potrero *= 1. - .52*som;
+    vec3 c = mix(potrero*mix(.54, 1.24, cara), monte*mix(.60, 1.22, cara), bos);
+    c *= mix(.62, 1.10, smoothstep(.10, .62, e))*(1. - .26*hondo);
+    diffuseColor.rgb = mix(c, mix(vec3(.075,.200,.250), vec3(.245,.385,.350), cara*.6 + e*.4), .20*(1. - cerca)*(1. - .35*uSeca));
     ${TINTE}`,
   brillo: /* glsl */ `
     // La luz roza las crestas: de día apenas, y de noche es lo que las separa.
@@ -113,7 +127,7 @@ function bosqueLejano(crestas) {
     deja(px, 0.6, d - 3 - az() * 9, rayo(px, cresta(px), d).y - 1.6, 1.3 + az() * 1.1, 0.8 + az() * 0.35, az() < 0.4);
   }
   const de = (geo, lista, tonos) => {
-    const im = new T.InstancedMesh(geo, mate({ vertexColors: true, uniforms: { uNieblaD: aire(0.62) } }, { liso: true, seco: true, color: TINTE, cabeza: 'uniform vec3 uLuzDe;', brillo: 'float filo = max(dot(normalize((vec4(normal, 0.)*viewMatrix).xyz), normalize(uLuzDe)), 0.); outgoingLight += mix(uNieblaSol, vec3(.40,.49,.84), uNoche)*.26*uNoche*filo*filo;' }), lista.length), M = new T.Matrix4(), q = new T.Quaternion(), V = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0), c = new T.Color();
+    const im = new T.InstancedMesh(geo, mate({ vertexColors: true, uniforms: { uNieblaD: aire(0.62) } }, { liso: true, seco: true, color: TINTE, cabeza: 'uniform vec3 uLuzDe;', brillo: 'float filo = max(dot(normalize((vec4(normal, 0.)*viewMatrix).xyz), normalize(uLuzDe)), 0.); outgoingLight += mix(uNieblaSol, vec3(.40,.49,.84), uNoche)*.14*uNoche*filo*filo;' }), lista.length), M = new T.Matrix4(), q = new T.Quaternion(), V = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0), c = new T.Color();
     lista.forEach(([x, y, z, s, sube, a, dentro], i) => {
       im.setMatrixAt(i, M.compose(V.set(x, y, z), q.setFromAxisAngle(Y, a * 6.28), S.set(s, s * sube, s)));
       im.setColorAt(i, c.set(tonos[Math.floor(a * 97) % tonos.length]).multiplyScalar(mezcla(1.12, 0.74, dentro) * (0.86 + a * 0.28)));
@@ -140,5 +154,5 @@ export function lomas() {
   g.setAttribute('loma', new T.Float32BufferAttribute(junta.dato, 3));
   g.setIndex(junta.ix);
   g.computeVertexNormals();
-  return [new T.Mesh(g, mate({ vertexColors: false, uniforms: { uNieblaD: aire(0.66) } }, PIEL)), ...bosqueLejano([[baja, 830, 260]])];
+  return [new T.Mesh(g, mate({ vertexColors: false, uniforms: { uNieblaD: aire(0.52) } }, PIEL)), ...bosqueLejano([[baja, 830, 260]])];
 }

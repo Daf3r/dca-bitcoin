@@ -17,18 +17,20 @@ const MAS = {
   // La primera hora: el sol recién salió y todo queda limpio y dorado, con la bruma pegada al agua. (873)
   temprano: ['dia', { cielo: ['#5fabda', '#8dc9e8', '#c6e3ea', '#ffdfa6', '#ffbf7e'], astro: '#fffdf0', halo: '#ffcf80', haloF: 0.44, luz: '#ffdca6', luzF: 3.95, cenit: '#b4d2f8', suelo: '#a9a27e', cenitF: 1.42, relleno: '#a4bdf0', rellenoF: 0.4,
     niebla: '#d4e2e0', nieblaSol: '#ffe2ac', nieblaD: 0.00062, bruma: 0.85, agua: '#2a93b2', aguaBaja: '#8dd2cc', brillo: '#fff2cc', nube: '#fff4e2', nubeS: '#b9c4e4', sat: 1.17, tinte: v(1.01, 0.99, 1) }],
-  manana: ['dia', { cielo: ['#4eabda', '#79c4e6', '#b0e0ee', '#f3ecd2', '#ffd8a4'], astro: '#fffbea', halo: '#ffe09a', haloF: 0.34, luz: '#ffe8c0', luzF: 3.75, cenit: '#bcdcf9', suelo: '#a8b086', cenitF: 1.48, niebla: '#c8e4e6', nieblaSol: '#ffecc6', nieblaD: 0.00062, bruma: 0.3,
-    agua: '#2098b4', aguaBaja: '#7cd6d0', nube: '#fffaf2', nubeS: '#c2d3ea', sat: 1.15 }],
+  // De las nueve en adelante, azul limpio de arriba abajo: el crema se queda en la primera hora.
+  manana: ['dia', { cielo: ['#3fa2d9', '#68bce5', '#9fd9ef', '#cdedf4', '#e9f4ea'], astro: '#fffbea', halo: '#fff0c4', haloF: 0.3, luz: '#fff0d0', luzF: 3.7, cenit: '#bcdefb', suelo: '#a3b288', cenitF: 1.5, relleno: '#a8c6f4', niebla: '#c0e0ec', nieblaSol: '#eef5e6', nieblaD: 0.00056, bruma: 0.18,
+    agua: '#1994b4', aguaBaja: '#72d4d2', nube: '#fffdf8', nubeS: '#bcd2ec', sat: 1.16 }],
   mediodia: ['dia', { cielo: ['#3a9ed2', '#62bbe2', '#9cdaee', '#d8f1ee', '#fdf2d6'], astro: '#fffbe6', halo: '#fff0be', luz: '#fff6e4', luzF: 3.35, cenit: '#c2e4fa', cenitF: 1.58, niebla: '#b9e0e8', nieblaSol: '#f4f1d8', nieblaD: 0.00066, agua: '#1291b0', aguaBaja: '#62d2cc', nubeS: '#bdd6ea', sat: 1.13 }],
-  dorada: ['dia', { cielo: ['#5aa6d6', '#84c2e2', '#c9dfe0', '#ffdf9c', '#ffb264'], astro: '#ffefb8', halo: '#ffcf7a', haloF: 0.7, luz: '#ffdaa0', luzF: 3.75, cenit: '#b6cdf4', suelo: '#b59c7a', cenitF: 1.5, relleno: '#a0b4ec', rellenoF: 0.48,
-    niebla: '#dccfc4', nieblaSol: '#ffd692', nieblaD: 0.00088, agua: '#3096ae', aguaBaja: '#90cdc4', brillo: '#fff0c8', nube: '#fff0d8', nubeS: '#bfaecb', faroles: 0.12, sat: 1.15, tinte: v(1.02, 0.98, 0.99) }],
+  // La tarde dorada: arriba el cielo sigue azul y el oro va solo abajo; lo que mira al sol se dora y la sombra queda fría. Con la bruma amarilla todo se veía mostaza.
+  dorada: ['dia', { cielo: ['#3a8fcc', '#64addc', '#a4d2ec', '#f6ead0', '#ffd48e'], astro: '#fff4cc', halo: '#ffdb8c', haloF: 0.6, luz: '#ffd690', luzF: 4.3, cenit: '#a4c6f8', suelo: '#93907f', cenitF: 1.42, relleno: '#86a2f0', rellenoF: 0.62,
+    niebla: '#aecbe4', nieblaSol: '#ffe6b8', nieblaD: 0.00052, agua: '#2288b0', aguaBaja: '#84ccd2', brillo: '#fff0c8', nube: '#fff1da', nubeS: '#a4aed6', faroles: 0.12, sat: 1.19, tinte: v(1, 0.99, 1.01) }],
   // La hora azul: el sol ya se fue y el cielo guarda una franja encendida.
   azul: ['noche', { cielo: ['#121b45', '#22306a', '#4d4684', '#b8647f', '#f29a6c'], halo: '#ff9a62', haloF: 0.6, luz: '#a3a4ee', luzF: 1.5, cenit: '#7472cc', suelo: '#4b3f6c', cenitF: 1.45, relleno: '#6a6cce', rellenoF: 0.45,
     niebla: '#6a5a8c', nieblaSol: '#c47c82', nieblaD: 0.00104, agua: '#36447e', aguaBaja: '#6a6c9e', rio: '#2a4f8e', rioBajo: '#6382c4', espuma: '#dcdcf6', brillo: '#e6cfe6', nube: '#c98fa2', nubeS: '#4c3f78', noche: 0.74, estrellas: 0.5, faroles: 0.96, tinte: v(0.94, 0.88, 1.14) }],
 };
 const PROPIAS = Object.fromEntries(Object.entries(MAS).map(([k, [de, mas]]) => [k, { ...LISTAS[de], ...lista({ ...HORAS[de], ...mas, ...AIRE[k] }), astroEn: LISTAS[de].astroEn }]));
 const DE = { ...LISTAS, ...PROPIAS };
-const LLAVES = [[0, 'noche'], [2.6, 'noche'], [4.4, 'madrugada'], [4.84, 'madrugada'], [5.12, 'alba'], [5.22, 'alba'], [5.54, 'amanecer'], [5.74, 'amanecer'], [6.4, 'temprano'], [7.2, 'temprano'], [8.4, 'manana'], [9.8, 'manana'], [12.2, 'mediodia'], [14.2, 'dia'], [15.4, 'dorada'], [15.9, 'dorada'], [16.55, 'tarde'], [17.8, 'tarde'], [18.6, 'azul'], [19.5, 'noche'], [24, 'noche']];
+const LLAVES = [[0, 'noche'], [2.6, 'noche'], [4.4, 'madrugada'], [4.88, 'madrugada'], [5.16, 'alba'], [5.24, 'alba'], [5.54, 'amanecer'], [5.74, 'amanecer'], [6.4, 'temprano'], [7.2, 'temprano'], [9, 'manana'], [10.4, 'manana'], [12.2, 'mediodia'], [14.2, 'dia'], [15.4, 'dorada'], [15.9, 'dorada'], [16.55, 'tarde'], [17.8, 'tarde'], [18.6, 'azul'], [19.5, 'noche'], [24, 'noche']];
 // Por dónde van, en puntos del lienzo (mundo.js: CAMINO), y de dónde cae su luz. La luna sale cuando el sol ya se metió.
 const curva = (t) => { const c = t[0].slice(1).map((_, i) => tabla(t.map((f) => [f[0], f[i + 1]]))); return (h) => c.map((g) => g(h)); };
 const SOL = curva(CAMINO.sol), LUNA = curva(CAMINO.luna);

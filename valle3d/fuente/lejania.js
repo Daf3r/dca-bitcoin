@@ -1,5 +1,6 @@
 // Lo lejano: volcanes, lomas con bosque al otro lado del lago y la montaña nevada de detrás.
 import * as T from 'three';
+import { CUMBRE_VIVA } from './cumbre-viva.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { confines } from './confines.js';
 import { lomas } from './lomas.js';
@@ -58,6 +59,8 @@ export function lejania() {
   G.add(lejosDelLago());
   return G;
 }
+// (873) Con la nieve y la peña de la cumbre, 14 m más abajo: lisa parecía de yeso.
+const MAS_BAJA = CUMBRE_VIVA.color.replace('linea = 37.2', 'linea = 23.2').replace('step(23., P.y)', 'step(9., P.y)').replace('smoothstep(20., 25., P.y)', 'smoothstep(7., 11., P.y)');
 /** La montaña nevada de detrás, a la derecha. */
 function segunda() {
   const d = 345, c = rayo(1391, 306, d), der = tabla([[0, c.y], [9, c.y - 10], [15, c.y - 14], [22, c.y - 24], [31, 5], [44, -4]]), iz = tabla([[0, c.y], [8, c.y - 11], [18, c.y - 20], [34, 3], [46, -4]]);
@@ -71,6 +74,6 @@ function segunda() {
   }
   g.computeVertexNormals();
   g.setAttribute('zona', new T.BufferAttribute(new Float32Array(p.count * 4), 4));
-  return new T.Mesh(g, materialSuelo({ cen: c, nieve: 23, roca: 5, k: 0.92 }));
+  return new T.Mesh(g, materialSuelo({ cen: c, nieve: 23, roca: 5, k: 0.92, piel: { cabeza: CUMBRE_VIVA.cabeza, bulto: CUMBRE_VIVA.bulto, encima: MAS_BAJA } }));
 }
 void HORIZONTE;

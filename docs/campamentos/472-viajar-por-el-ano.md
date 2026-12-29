@@ -10,7 +10,7 @@ enseña; o se ve pasar un día entero en medio minuto. También se llega desde e
 - **Los días especiales** (las rayitas sobre el año, `especialesDe`): con el 3D, los que traen un momento que sale catorce veces al año o menos. Así el mercado del
   sábado o la fogata del viernes no llenan el año de rayas. Con el dibujo, los del almanaque. Se calculan una vez por año, en un cuarto de segundo.
 - **La agenda del día** (`agendaDe`) usa las mismas reglas que el valle (`fechas-3d.js: momentoDelDia` y `montar.js: momentoDe`): lo que dice es lo que se ve.
-- **Un día en medio minuto**: el sol sale por la derecha, pasa sobre la cumbre y se pone sobre el pueblo; luego sale la luna (`horas.js: luzDelPaso`). La luz va
+- **Un día en medio minuto**: el sol sale entre el volcán y la montaña, pasa sobre la cumbre y se mete por la derecha; luego la luna hace el mismo camino ([872](872-la-luz-sigue-la-hora.md)). La luz va
   cuadro a cuadro; la gente y el cielo, ocho veces por segundo. Mientras pasa, el reloj de la torre no da campanadas. Con los efectos en «ninguno», el botón no sale.
 - **El sitio**: con el 3D el mando flota y el valle se encuadra con lo que queda libre (`op.pie`). Con el dibujo va pegado abajo y el paisaje se queda con el resto.
   La fecha de arriba se esconde mientras está abierto: ya está en el mando, y en el teléfono chocaba con los botones.

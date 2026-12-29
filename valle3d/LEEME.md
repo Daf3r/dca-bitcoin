@@ -81,6 +81,10 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
    Antes, `node movimiento.mjs --fino <momento>` lo mide cuadro por cuadro, sin navegador y en segundos: ni saltos, ni brazos estirados de más, ni muñecas que giran de golpe. Con `--llega`, cómo caminan hasta su puesto; sin nombres, todos los momentos. Con `--talla 2035-09-15`, los oseznos de ese día, que crecen. `--seguidos 24 nada <momento> nada` revisa que al ir y volver a pie nadie se encime. `--reales 1/4 [escena …]` lo revisa en los cambios que de verdad da el calendario, y es la medida que manda [645]. `node hojas.mjs <carpeta> [escena …]` saca la hoja de contacto en el valle: la llegada y la escena ya puesta.
 8. **En su escena**, de día y de noche, en 16:9 y en vertical, y que no salga dos veces quien ya está en la plaza (el perro, el gato). Se juzga desde la cámara de la app (los `MIRADOR_…` de `montar.js`), no desde una inventada.
 
+9. **Nada liso** (el dueño, 29 dic 2026: «todo debe llevar una buena textura y verse más pro, sin cosas lisas como tal»). Ninguna pieza nueva entra con el material liso: lleva la textura de lo que es (piedra, madera, tela, hoja, arena, metal), a la fuerza media (`texturas.js`, 0.75). La única excepción es la piel de los osos. [869]
+   Textura no es ruido encima: también cuentan la forma, los bordes y las juntas. No puede parpadear al mover la cámara ni subir ningún tope. Lo que de verdad deba quedar liso se dice, con su porqué.
+10. **Hasta tres vueltas** (el dueño, 29 dic 2026: «se iteran 1-2 o incluso 3 veces hasta que quede de la mejor forma»). En cada una: foto de cerca y en su escena, crítica dura y arreglo. No se enseña la primera; se enseña la última, con una tira chica de las vueltas y qué cambió en cada una. Si a la tercera no convence, se dice.
+
 **Lo que se exige para entrar a `main`** (el dueño, 24 dic 2026): «todo el modelaje o cosas 3d debe quedar de buena forma no deben quedar como osos encima o raros, etc. el movimiento de las manos acorde». En cada escena, varios momentos de principio a fin, no uno:
 
 1. **Ningún oso encima de otro**, dentro de otro ni dentro de un objeto; tampoco al cruzarse o al llegar.

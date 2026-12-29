@@ -69,7 +69,7 @@ export function cielo() {
         vec2 l = vec2(dot(d, tx), dot(d, ty))/uAstroR;
         vec2 lm = mat2(.92, -.39, .39, .92)*l; float ql = sqrt(max(1. - lm.y*lm.y, 0.)), kl = cos(6.2832*uFase)*ql, bl = .02 + bor/uAstroR;
         float som = uFase < .5 ? smoothstep(-bl, bl, lm.x - kl) : smoothstep(-bl, bl, -kl - lm.x);
-        vec3 sol = mix(uAstro, vec3(1.,.97,.84), .25 + .3*smoothstep(1., .2, length(l)))*1.1;
+        /* (873) el disco, siempre más claro que lo que lo rodea: a media tarde quedaba del tono de su halo y se veía un anillo */ float rl = length(l); vec3 sol = mix(uAstro, vec3(1.,.985,.90), .30 + .6*smoothstep(1., .3, rl))*mix(1.35, 2.1, smoothstep(1.02, .55, rl)); c *= mix(vec3(1.), mix(vec3(1.), normalize(uHalo + .001)*1.7, .55)*.93, smoothstep(2.6, 1., rl)*(1. - uLuna)*(1. - uGris)*.75);
         vec3 luna = mix(mix(liso, uAstro, .035)*.94, uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
         c = mix(c, mix(sol, luna, uLuna), disco*(1. - smoothstep(.2, .7, uGris)));
         gl_FragColor = vec4(c, 1.);
@@ -94,7 +94,7 @@ export function nubes() {
   const B = [[-37, 262, 1500, 420, 13, 3], [-14.6, 304, 1640, 330, 11, 12], [-9.2, 344, 1700, 170, 7, 5], [13.6, 236, 1660, 165, 8, 21], [29, 292, 1540, 330, 11, 8], [41, 306, 1660, 250, 9, 14], [52, 268, 1560, 430, 13, 9], [64, 300, 1640, 320, 10, 17], [-55, 300, 1600, 380, 11, 26], ...CUMULOS];
   const bolas = B.flatMap(([rumbo, py, d, ancho, n, s]) => {
     const az = semilla(s * 97), a = (rumbo * Math.PI) / 180, c = new T.Vector3(OJO.x + Math.sin(a) * d, OJO.y + ((HORIZONTE - py) / F) * d, OJO.z - Math.cos(a) * d), l = new T.Vector3(Math.cos(a), 0, Math.sin(a)), pico = 0.36 + az() * 0.28;
-    return Array.from({ length: n }, (_, i) => {
+    const gordas = Array.from({ length: n }, (_, i) => {
       const t = n > 1 ? i / (n - 1) : 0.5, alza = Math.exp(-(((t - pico) / 0.27) ** 2)), r = ancho * (0.055 + 0.105 * alza + az() * 0.03);
       const p = c.clone().addScaledVector(l, (t - 0.5) * ancho * 0.92 + (az() - 0.5) * ancho * 0.05);
       p.y += r * (0.3 + 0.55 * alza * az());
@@ -104,7 +104,16 @@ export function nubes() {
       p.y += ancho * (0.1 + az() * 0.075);
       return [...p.toArray(), r, c.y, s, (t - 0.5) * 2, az()];
     }));
+    // (873) Bultos chicos por toda la orilla de arriba: sin ellos la silueta era de cuatro arcos.
+    return gordas.concat(gordas.flatMap((q) => (q[3] > ancho * 0.115 ? [-0.95, -0.38, 0.2, 0.85] : [-0.6, 0.6]).map((k) => {
+      const g = k + (az() - 0.5) * 0.5, r = q[3] * (0.24 + az() * 0.24), e = q[3] * (1.04 - 0.24 * az()), p = new T.Vector3(q[0], q[1] + Math.cos(g) * e * 0.9, q[2]).addScaledVector(l, Math.sin(g) * e * 1.1);
+      p.x -= Math.sin(a) * r * 0.5; p.z += Math.cos(a) * r * 0.5;
+      // Solo los que asoman: el que queda dentro de otra bola no se ve y pesa igual.
+      const ve = p.y > c.y + ancho * 0.03 && !gordas.some((o) => o !== q && Math.hypot(p.x + Math.cos(a) * Math.sin(g) * r - o[0], (p.y + Math.cos(g) * r - o[1]) * 1.06) < o[3] * 0.98);
+      return ve && [...p.toArray(), r, q[4], s, q[6], az()];
+    }).filter(Boolean)));
   });
+
   const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, 3).deleteAttribute('uv').deleteAttribute('normal'));
   // De cada bola, solo la cara que mira al valle: la de atrás nunca se ve.
   const P = b.attributes.position, I = b.index.array; g.setIndex(Array.from({ length: I.length / 3 }, (_, i) => [...I.subarray(i * 3, i * 3 + 3)]).filter((t) => t.reduce((z, k) => z + P.getZ(k), 0) > -0.66).flat());
@@ -114,27 +123,29 @@ export function nubes() {
   g.instanceCount = bolas.length;
   const banco = new T.Mesh(g, new T.ShaderMaterial({
     uniforms: { ...U, ...UN, uHalo: UC.uHalo },
-    vertexShader: `attribute vec4 en, dato; varying vec3 vN, vP; varying float vAlza; uniform float uTiempo;
+    vertexShader: `attribute vec4 en, dato; varying vec3 vN, vP, vR; varying float vAlza; uniform float uTiempo;
       void main(){
         // Cada bola con sus bultos; por debajo de la base de la nube se aplasta.
         vec2 al = normalize(vec2(-en.x, 220. - en.z)); vec3 n = normalize(position); n.xz = vec2(n.x*al.y + n.z*al.x, n.z*al.y - n.x*al.x); float bulto = 1. + .13*sin(n.x*5. + dato.w*40.)*sin(n.y*6. + dato.w*17.)*sin(n.z*5. + dato.w*29.) + .055*sin(n.x*11. + dato.w*23.)*sin(n.y*12. + dato.w*31.);
         vec3 p = en.xyz + n*bulto*en.w*vec3(1.12, .92, 1.); float base = dato.x;
         p.y = p.y < base ? base - (base - p.y)*.12 : p.y;
-        p.x += sin(uTiempo*.007 + dato.y*2.)*34.;
+        vR = p; p.x += sin(uTiempo*.007 + dato.y*2.)*34.;
         vN = normalize(mix(n, normalize(vec3(dato.z*.5, 1., .7)), .25)); vAlza = (p.y - base)/(en.w*1.9); vP = p;
         gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.);
       }`,
-    fragmentShader: `varying vec3 vN, vP; varying float vAlza; uniform vec3 uNube, uNubeS, uNiebla, uNieblaSol, uLuzDe, uSolVista, uHalo; uniform float uNoche;
+    fragmentShader: `varying vec3 vN, vP, vR; varying float vAlza; uniform vec3 uNube, uNubeS, uNiebla, uNieblaSol, uLuzDe, uSolVista, uHalo; uniform float uNoche;
       ${RUIDO}
+      // Una mota redonda: hacia dónde se inclina (xy) y cuánto sobresale (z). Las vecinas se funden: con el corte seco parecía barro rajado.
+      vec3 mota(vec2 p) { vec2 i = floor(p), e = vec2(0.); float t = 0., h = 0.; for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) { vec2 g = i + vec2(x,y), q = p - g - .5 - (azar2(g) - .5)*.7; float k = exp(-7.5*dot(q,q)); t += k; e += q*k; h += k*k; } return vec3(e/t, clamp(h/t*1.15, 0., 1.)); }
       void main(){
-        // Los bultos chicos los pone el ruido: las bolas solas se veían como globos.
-        vec3 n = vN; float b1 = fbm(vP.xy*.021 + vP.z*.004), b2 = ruido(vP.xy*.085 + 7.);
-        n = normalize(n + vec3((b1 - .47)*1.5, (b2 - .5)*.5, 0.));
-        float l = dot(n, normalize(uLuzDe + vec3(0., .25, .2)))*.5 + .5, alto = smoothstep(.02, .62, vAlza + (b1 - .47)*.35);
-        // Arriba le da el sol; la panza queda fría.
-        vec3 c = mix(uNubeS*mix(vec3(.90,.95,1.06), vec3(1.), alto), uNube, smoothstep(.30, .74, l)*(.25 + .75*alto));
+        // (873) Los bultos chicos: motas redondas de dos tamaños, cada una con su cara de sol y su hueco. Las bolas solas se veían como globos.
+        vec3 v0 = normalize(vP - cameraPosition), n = vN; vec2 r1 = vR.xy + vR.z*.35; vec3 m1 = mota(r1*.030), m2 = mota(r1*.078 + 5.); float b1 = fbm(vR.xy*.021 + vR.z*.004), hue = m1.z*.62 + m2.z*.38;
+        n = normalize(n + vec3(m1.xy*1.25 + m2.xy*.80, .0) + vec3((b1 - .47)*.5, 0., 0.));
+        float l = dot(n, normalize(uLuzDe + vec3(0., .25, .2)))*.5 + .5, alto = smoothstep(.02, .66, vAlza + (b1 - .47)*.35 + (hue - .5)*.18);
+        // Arriba le da el sol; la panza queda fría, y entre mota y mota se guarda la sombra.
+        vec3 c = mix(uNubeS*mix(vec3(.80,.86,1.0), vec3(1.), alto), uNube, smoothstep(.34, .78, l)*(.12 + .88*alto)); c *= mix(.93, 1.03, smoothstep(.15, .75, hue));
         // (872) El borde encendido del lado del sol o de la luna, más vivo cuanto más cerca le queda.
-        vec3 v = normalize(vP - cameraPosition), s = uSolVista - v*dot(uSolVista, v); float lejos = acos(clamp(dot(uSolVista, v), -1., 1.)), canto = 1. - abs(dot(normalize(vN), v));
+        vec3 v = v0, s = uSolVista - v*dot(uSolVista, v); float lejos = acos(clamp(dot(uSolVista, v), -1., 1.)), canto = 1. - abs(dot(normalize(vN), v));
         float filo = smoothstep(.05, .9, dot(normalize(vN), s/max(length(s), .001)))*smoothstep(.30, .95, canto);
         c = mix(c, mix(uNieblaSol, uHalo, .5)*1.12, filo*mix(.34, .95, exp(-lejos*3.2))*mix(1., .5, uNoche));
         c = mix(c, uNieblaSol, .16*smoothstep(.55, 1., l));
