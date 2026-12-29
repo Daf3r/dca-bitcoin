@@ -29,7 +29,7 @@ const vuelta = (t, n) => ((t % n) + n) % n;
 
 /**
  * @param {any} anima gestos.js: la de siempre @param {T.Bone[]} b @param {any} art
- * @param {{ vara: number, suelta?: boolean, gesto?: (b: T.Bone[], art: any) => any }} o `vara`, cuál de las piezas es; `suelta`, si va en el hueso de la falda, para poder guardarla (remiendo/detenido.js); `gesto`, lo de su mapa; `mejilla`, hasta dónde sube la otra patita cuando se acomoda lo de la cabeza; `gira`, lo que la vara da de vuelta sobre sí misma al usarla: la palma queda detrás, que es como se empuja, y lo de arriba se aparta de la cara
+ * @param {{ vara: number, suelta?: boolean, gesto?: (b: T.Bone[], art: any) => any }} o `vara`, cuál de las piezas es; `suelta`, si va en el hueso de la falda, para poder guardarla (en-su-parada.js); `gesto`, lo de su mapa; `mejilla`, hasta dónde sube la otra patita cuando se acomoda lo de la cabeza; `gira`, lo que la vara da de vuelta sobre sí misma al usarla: la palma queda detrás, que es como se empuja, y lo de arriba se aparta de la cara
  */
 export function conVara(anima, b, art, { vara: n, suelta = false, gesto, mejilla = [-38.5, 60, 14], gira = 0.6, fuera = 3.4 }) {
   const [raiz, cu, ca] = b, [zurdo, diestro] = anima.brazos, pieza = suelta ? null : b[HUESOS + n], alto = cu.position.y, suyo = gesto?.(b, art);

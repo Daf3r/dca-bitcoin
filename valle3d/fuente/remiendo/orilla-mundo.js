@@ -9,6 +9,7 @@ const { PI } = Math;
 export const plantaDe = (lugar, cual) => ARBOLES[lugar]?.[cual] ?? null;
 /** El farol lleva una capucha verde, como la del rey, con su aro y su botón de oro. */
 export const capucha = (m, x, y, z) => m.cil(0.27, 0.02, 0.62, '#1d6b4a', { x, y: y + 2.8, z, n: 6 }).cil(0.29, 0.29, 0.05, ORO, { x, y: y + 2.51, z, n: 6 }).esfera(0.05, ORO, { x, y: y + 3.12, z, n: 8 });
+export { arbolito, farol } from '../orilla-mundo.js';
 /** Siete eslabones de oro de poste a poste. */
 export function cadena(m, [a, b], [d, e], y) {
   for (let j = 0; j < 7; j++) { const t = (j + 0.5) / 7; m.pon(new T.TorusGeometry(0.115, 0.034, 5, 10), '#f0c25e', { x: mezcla(a, d, t), y: y + 0.8 - 0.5 * t * (1 - t), z: mezcla(b, e, t), sx: 1.35, ry: -Math.atan2(e - b, d - a) + (j % 2 ? 1.2 : 0.1) }); }

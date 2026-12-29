@@ -124,7 +124,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * el espacio del torso y duran un solo cuadro. No se guardan en giros. */
   const giroVivo = (i, y, z) => palma(y, z).multiply(art.brazos[i].giro.clone().invert());
   /** El giro de la patita de ese lado en una postura (se calcula una vez). */
-  const giros = new Map(), giroDe = (i, p) => {
+  const giros = new WeakMap(), giroDe = (i, p) => {
     const c = giros.get(p) ?? [];
     if (!c[i]) {
       const l = i ? 1 : -1, y = [p.dedos[0] * l, p.dedos[1], p.dedos[2]], z = [p.palma[0] * l, p.palma[1], p.palma[2]];
@@ -333,9 +333,11 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * postura de `TOMA`, o [postura, otra, cuánto de la otra], o `{ capas: [[postura, peso]…] }` para ir de una a otra (camina.js); `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos;
    * `monta`, cuánto lleva las patas abiertas, a hombros de otro (juntos.js), y `abierto`, cuánto le salen a los lados (670); `sienta`, cuánto está sentado quien tiene cuerpo de pie, y `patalea`, cuánto mece las patas así (670); `afina`, cuánto deja de tocar para afinar; `sacude`, cuánto levanta la `pata` (0 o 1) para sacudirle el polvo;
    * `despega`, cómo recoge las piernas quien salta del muelle al agua (772).
+   * `patas` = [izquierda, derecha], cada una { rx, rz, pie, x, y, z, k }: de rodillas, sentado o nadando; `dobla`, cuánto se inclina hacia delante; `firme` = [izquierda, derecha], cuánto obedece esa patita a lo que agarra,
+   * sin el retraso que suaviza los cambios de gesto: lo que se sostiene ya se mueve parejo. (834)
    * `aparta`, cuánto separa de la cara la patita con que saluda (681); `apoya`, 0 si lo que lleva no llega al suelo, como un tazón. (732)
    */
-  const anima = (t, { anda = 0, zanco = 0, apoyoCorto = false, zancadaTrote = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, despega, abierto = 0, prepara = 0, apoya = 1, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0, cambia = false } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, apoyoCorto = false, zancadaTrote = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, despega, abierto = 0, prepara = 0, apoya = 1, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0, patas = null, dobla = 0, firme = null, cambia = false } = {}) => {
     afina = af;
     const dt = t - tAntes;
     tAntes = t;
@@ -391,6 +393,13 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       b[0].rotation.z = Math.PI * voltea;
       if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }
       if (bota && !art.pisada) fd.rotation.x -= 0.6 * bota; // la punta, al compás; el talón, en el suelo
+      if (patas) [[pi, fi, 5], [pd, fd, 6]].forEach(([p, pie, i], j) => {
+        const q = patas[j], k = q.k ?? 1;
+        p.rotation.set(mezcla(p.rotation.x, q.rx ?? 0, k), 0, mezcla(p.rotation.z, q.rz ?? 0, k));
+        p.position.set(base[i].x + (q.x ?? 0), base[i].y + (q.y ?? 0), base[i].z + (q.z ?? 0));
+        pie.rotation.set(mezcla(pie.rotation.x, q.pie ?? 0, k), 0, mezcla(pie.rotation.z, 0, k));
+      });
+      cu.rotation.x += dobla;
       // En una sola pata: el peso se va a la otra.
       if (sacude) { cu.position.x += (pata ? -2.6 : 2.6) * sacude; cu.rotation.z += (pata ? 0.075 : -0.075) * sacude; }
     } else {
@@ -463,7 +472,10 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         a.meta.lerp(W.copy(a.meta).sub(cu.position).applyQuaternion(inv).divide(cu.scale).add(base[1]), planta);
         a.pone.slerp(Q.copy(a.pone).premultiply(inv), planta);
       }
+      const agarrada = firme?.[a.l < 0 ? 0 : 1] ?? 0;
+      if (agarrada) { D.copy(a.meta); QS.copy(a.pone); }
       enlaza(a, t, dt, trote);
+      if (agarrada) { a.meta.lerp(D, agarrada); a.pone.slerp(QS, agarrada); }
       rodea(a.meta);
       if (a.tiras) a.tiras.alarga(alarga && alarga.lado === (a.l < 0 ? 0 : 1) ? alarga : null, a, dy);
       llega(a);
