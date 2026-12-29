@@ -352,5 +352,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [788 · Los cerros vistos desde el tren](campamentos/788-los-cerros-vistos-desde-el-tren.md) compara el perfil de las montañas de cada mapa en las postales.
 - [789 · La fiesta en la cocina](campamentos/789-la-fiesta-en-la-cocina.md) explica cómo se celebra una meta sin interrumpir el turno de Puppy.
 - [790 · La familia a la vista y las tres plazas](campamentos/790-la-familia-y-los-quioscos.md) reúne vistas de los tres mapas, el reparto, las piezas del pueblo y las alternativas de diseño.
+- [791 · El mirador del Reino y la otra orilla](campamentos/791-el-mirador-y-la-otra-orilla.md) cuenta las once funciones de la tarima, las seis visitas al prado y el paisaje lejano de cada mapa.
+- [792 · El letrero y el saldo, a la vista](campamentos/792-el-letrero-y-el-saldo-a-la-vista.md) dice cómo se apartan las flores del letrero de la tele y por qué las islas y la tarima cambiaron de sitio.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).
