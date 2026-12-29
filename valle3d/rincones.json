@@ -1,0 +1,29 @@
+{
+"valle": [
+ {"nombre":"portada","an":1920,"al":925,"horas":["dia","tarde","noche"]},
+ {"nombre":"tele","an":1920,"al":1080,"op":{"tele":true},"horas":["dia","tarde","noche"]},
+ {"nombre":"telefono","an":390,"al":844,"horas":["dia","tarde","noche"]},
+ {"nombre":"laguna","an":1400,"al":860,"p":[33,8.2,121],"o":[36.6,1.5,95],"fov":36,"horas":["dia","tarde","noche"]},
+ {"nombre":"rio","an":1400,"al":860,"p":[44,12,110],"o":[33,4,72],"fov":36,"horas":["dia","tarde","noche"]},
+ {"nombre":"salto","an":1400,"al":860,"p":[27.5,3.6,103.5],"o":[32.6,0.7,91.5],"fov":38,"horas":["dia","tarde","noche"]},
+ {"nombre":"muelle","an":1400,"al":860,"p":[36.2,3.4,103.6],"o":[42.6,0.4,95.2],"fov":40,"horas":["dia","tarde","noche"]},
+ {"nombre":"vuelta1","an":900,"al":620,"p":[35.5,13,121.0],"o":[35.5,0.6,94],"fov":34,"horas":["dia"]},
+ {"nombre":"vuelta2","an":900,"al":620,"p":[58.9,13,107.5],"o":[35.5,0.6,94],"fov":34,"horas":["dia"]},
+ {"nombre":"vuelta3","an":900,"al":620,"p":[58.9,13,80.5],"o":[35.5,0.6,94],"fov":34,"horas":["dia"]},
+ {"nombre":"vuelta4","an":900,"al":620,"p":[35.5,13,67.0],"o":[35.5,0.6,94],"fov":34,"horas":["dia"]},
+ {"nombre":"vuelta5","an":900,"al":620,"p":[12.1,13,80.5],"o":[35.5,0.6,94],"fov":34,"horas":["dia"]},
+ {"nombre":"vuelta6","an":900,"al":620,"p":[12.1,13,107.5],"o":[35.5,0.6,94],"fov":34,"horas":["dia"]}
+],
+"reino": [
+ {"nombre":"portada","an":1920,"al":925,"horas":["dia","tarde","noche"]},
+ {"nombre":"telefono","an":390,"al":844,"horas":["dia","tarde","noche"]},
+ {"nombre":"puerta","an":1400,"al":860,"p":[-4,16,72],"o":[-6,13,36],"fov":36,"horas":["dia","tarde","noche"]},
+ {"nombre":"subida","an":1400,"al":860,"p":[10,14,86],"o":[2,9,45],"fov":38,"horas":["dia","tarde","noche"]}
+],
+"remiendo": [
+ {"nombre":"portada","an":1920,"al":925,"horas":["dia","tarde","noche"]},
+ {"nombre":"telefono","an":390,"al":844,"horas":["dia","tarde","noche"]},
+ {"nombre":"curva","an":1400,"al":860,"p":[20,18,110],"o":[8,8,62],"fov":38,"horas":["dia","tarde","noche"]},
+ {"nombre":"plaza","an":1400,"al":860,"p":[-32.2,12.2,131.5],"o":[-37,2.7,100],"fov":34,"horas":["dia","tarde","noche"]}
+]
+}

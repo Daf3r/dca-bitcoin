@@ -35,6 +35,7 @@ import { cofreEnterrado, FUERA } from './cofre.js';
 import { alMedir } from './acomoda.js';
 import { posa } from './posa.js';
 import { bordeDelPrado } from './bancales.js';
+import { rincon } from './rincon.js';
 import { aLaVista, encaja } from './encaja.js';
 import { engalana } from './engalana.js';
 import { esFranja, franja, marco } from './franjas.js';
@@ -135,10 +136,10 @@ export async function montar(lienzo, op) {
   const pue = pueblo(); // antes que lo sembrado, que no crece delante de una puerta
   await espera();
   const veg = vegetacion(LIGERO ? 5 : 3);
-  const bancales = bordeDelPrado(posa(suelo.geometry, veg), raices);
+  const piso = posa(suelo.geometry, veg), bancales = bordeDelPrado(piso, raices), rin = rincon({ piso, veg }); // (860) lo que cada mapa lleva al máximo en su rincón
   sinEspejo(bancales);
   e.add(bancales);
-  e.add(veg);
+  e.add(veg, ...(rin ? [rin] : []));
   await espera();
   const aula = letrasDeEscuela(), cofre = cofreEnterrado(PISO);
   e.add(pue, aula.malla, cofre.grupo);

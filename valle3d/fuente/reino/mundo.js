@@ -10,7 +10,9 @@ export const prepara = () => trae('reino');
 export const CABLE_ARRIBA = [50, 32];
 /** Una sola torre: la línea es corta, y la segunda quedaba pegada a la estación de arriba y la tapaba. Así el cable sube siempre y libra la ladera como en el valle de siempre. */
 export const POSTES = [[0.42, 8]];
-export { AHORRA, AIRE, ALTO_ABAJO, ALTO_ANDEN, CUMULOS, ENCUADRE, MAR, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
+/** (860) El agua del reino: la laguna de guijas es del valle. */
+export const MAR = { cabeza: '', borde: '', fondo: '', espuma: '' };
+export { AHORRA, AIRE, ALTO_ABAJO, ALTO_ANDEN, CUMULOS, ENCUADRE, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
 /** Desde el balcón, la bandera quedaba detrás del saldo: se mira más a la izquierda. */
 export const TELE = { alto: 1048, paseo: { cumbre: [1.18, 0, -6.5] } };

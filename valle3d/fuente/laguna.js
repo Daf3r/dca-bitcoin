@@ -3,7 +3,7 @@ import * as T from 'three';
 import { brillo, halos } from './camino.js';
 import { MUELLE } from './laguna-plano.js';
 import { mate } from './materiales.js';
-import { gala, obraDelMuelle } from './muelle-laguna.js';
+import { gala, obraDelMuelle, PIEL } from './muelle-laguna.js';
 import { patos } from './patos.js';
 import { AGUA } from './terreno.js';
 import { mezcla, Modelo, semilla } from './util.js';
@@ -79,12 +79,12 @@ export function vidaDelAgua() {
   // La cubeta y un par de peces.
   m.torno([[0, 0], [0.32, 0], [0.4, 0.55], [0.36, 0.55], [0.3, 0.12], [0, 0.12]], '#4d93b8', { x: x + 2.6, y, z: zc + 0.55, n: 18 }).cil(0.35, 0.35, 0.03, '#9fd8e6', { x: x + 2.6, y: y + 0.42, z: zc + 0.55, n: 18 });
   for (const a of [-0.4, 0.5]) m.pon(new T.SphereGeometry(1, 12, 8), '#5fb6c4', { x: x + 2.6 + a * 0.25, y: y + 0.6, z: zc + 0.55 + a * 0.12, sx: 0.09, sy: 0.3, sz: 0.13, rz: a }).pon(new T.ConeGeometry(0.15, 0.2, 4), '#3f97a8', { x: x + 2.6 + a * 0.02 - a * 0.42, y: y + 0.92, z: zc + 0.55 + a * 0.12, rx: Math.PI, sz: 0.3 });
-  const quieto = new T.Mesh(m.geometria(), mate()), luz = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), b = new T.Mesh(barca(), mate()), ve = new T.Mesh(velero(), mate()), N = 4, pa = new T.InstancedMesh(pato(), mate(), N);
+  const quieto = new T.Mesh(m.geometria(), mate({}, PIEL)), luz = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), b = new T.Mesh(barca(), mate()), ve = new T.Mesh(velero(), mate()), N = 4, pa = new T.InstancedMesh(pato(), mate(), N);
   for (const o of [quieto, b, ve, pa]) o.castShadow = o.receiveShadow = true;
   pa.frustumCulled = false;
   const foco = [x0 + 2.5, y + 2.46, zc - 1.16];
   G.add(quieto, luz, b, ve, pa, halos([[...foco, 3]], '#ffb04a', 0.6));
-  G.userData.farol = [...foco, 9];
+  G.userData.farol = [...foco, 13]; // (860) llega a las peñas y a la orilla
   G.userData.barca = b;
   G.userData.velero = ve; // en la maqueta navega por otro lado (622)
   const tropa = patos(VUELTA);

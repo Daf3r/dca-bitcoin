@@ -6,7 +6,7 @@ import { mate, NIEBLA, U } from './materiales.js';
 import { camino, rellanos } from './terreno.js';
 import { Modelo, paso } from './util.js';
 
-export { rio } from './camino.js';
+export { rio } from './rio-vivo.js';
 /** (657) Las caras de quienes viven en la montaña, que ningún rótulo debe pisar: en este mundo, solo los de la cumbre. @returns {number[][]} */
 export const caras = () => [];
 

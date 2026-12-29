@@ -92,13 +92,13 @@ const AGUAS = {
       c += uBrillo*smoothstep(.80, .92, ruido(vec2(vS.x*2.2 + uTiempo*.3, vS.y*2.6 - uTiempo*1.6)))*.30*(1. - vT);
       c = mix(c, uEspuma, smoothstep(.80, 1., s + (ruido(vec2(vS.y*1.6, uTiempo*.6 + vS.x*9.)) - .5)*.25)*.55);`,
 };
-/** El río entero. `agua`, lo suyo (AGUAS); `cae`, cuánto se pone blanca en cada punto de una cinta (0, si nada), y `hueco`, lo oscuro de la cueva (boca-cueva.js). */
-export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco } = {}) {
+/** El río entero. `agua`, lo suyo (AGUAS); `cae`, cuánto se pone blanca en cada punto de una cinta (0, si nada), `hueco`, lo oscuro de la cueva (boca-cueva.js), `ancho`, el de cada tramo donde empieza y donde acaba; `penas`, las piedras de más, en la misma malla, y `piel`, su grano (860). */
+export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1, b0, b1] = [0.42, 0.8, 0.8, 0.95], penas = (_m) => {}, piel } = {}) {
   const G = new T.Group();
   const m = new T.ShaderMaterial({
     uniforms: { ...U, ...UA }, side: T.DoubleSide,
     vertexShader: agua.vertice,
-    fragmentShader: `varying vec2 vS; varying vec3 vMundo; varying float vT; uniform vec3 uRio, uRioBajo, uEspuma, uBrillo; ${NIEBLA} ${RUIDO}
+    fragmentShader: `varying vec2 vS; varying vec3 vMundo; varying float vT; uniform vec3 uRio, uRioBajo, uEspuma, uBrillo; ${NIEBLA} ${RUIDO} ${agua.cabeza ?? ''}
       void main(){ ${agua.color}
       gl_FragColor = vec4(conNiebla(c, vMundo), 1.);
       #include <tonemapping_fragment>
@@ -133,7 +133,7 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco } = {}) {
     const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.66, p0.p.y + 0.16, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
     sale.push({ p, t: d, w: new T.Vector3(-d.z, 0, d.x), k: p0.k * t * t });
   }
-  G.add(cinta(rioAlto, 0.42, 0.8, -0.3, 'inicio', 0.42), cinta([...sale, ...bajo.slice(2)], 0.8, 0.95, -0.34, false));
+  G.add(cinta(rioAlto, a0, a1, -0.3, 'inicio', 0.42), cinta([...sale, ...bajo.slice(2)], b0, b1, -0.34, false));
   // El salto: una cortina que cae del final del tramo alto a la poza.
   const a = rioAlto.at(-1).p.clone(), b = rellanos.poza.clone(), n = 10, pos = [], uv = [], ix = [], tipo = [];
   a.y += 0.14;
@@ -169,7 +169,8 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco } = {}) {
     pi.pon(roca(i), az() < 0.5 ? '#8197a6' : '#6b8294', { x, y: b.y + 0.1, z, s: Math.sin(an) < -0.2 ? s * 1.9 : s, ry: az() * 6 });
   }
   boca(pi, roca, hueco); // (552) la entrada de la cueva
-  const piedras = new T.Mesh(pi.geometria(), mate());
+  penas(pi);
+  const piedras = new T.Mesh(pi.geometria(), mate({}, piel));
   piedras.castShadow = piedras.receiveShadow = true;
   G.add(piedras);
   void arroyo;

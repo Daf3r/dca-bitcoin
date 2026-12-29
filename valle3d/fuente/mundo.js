@@ -29,8 +29,8 @@ export const VISTAS = {};
 export const AIRE = {};
 /** (661) Nubes de más, encima del horizonte (cielo.js: `B`). @type {number[][]} */
 export const CUMULOS = [];
-/** (661) Lo que se le suma al sombreador del agua (agua.js): lo que va antes de `main`, dónde se acaba, lo que tiñe el fondo y su espuma. */
-export const MAR = { cabeza: '', borde: '', fondo: '', espuma: '' };
+/** (661) Lo que se le suma al sombreador del agua (agua.js): lo que va antes de `main`, dónde se acaba, lo que tiñe el fondo y su espuma. Y lo que cambia en el color del suelo (suelo.js: `PIEL`). Aquí, el rincón de la laguna (860). */
+export { MAR_VIVO as MAR, SUELO_VIVO as SUELO } from './laguna-viva.js';
 /** (489) Dónde se busca sitio a un letrero: `entre`, metros de camino de uno a otro; `cerca`, hasta cuántos metros más arriba; `lejos`, los que puede bajar; `lados`, a cuánto del camino, y `junto`, con «Tú» parado ahí;
  * `aire`, lo menos que deja al camino, y `cae`, lo que cuesta cada metro de desnivel. `sobre`: donde el camino va sobre un muro,
  * los sitios que sí tienen piso, [metros, a qué lado y a cuánto, cuánto más alto que el camino]. */
@@ -77,8 +77,6 @@ export const enCampo = (_x, _z, _r) => false;
 export const PISA = (_s) => 0;
 /** (691) Lo que se alza «Tú» con su base donde la cuesta se la taparía. Solo él: los demás no llevan base. */
 export const ALZA = (_s) => 0;
-/** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */
-export const SUELO = {};
 /** (668) Dónde se paran unos vecinos de los que llegan, si las casas de este mundo los taparían: los gemelos, a lo ancho del valle; la florista, desde el medio de su puesto (vecindad.js). */
 export const VECINDAD = { gemelo: -39.6, gemela: -36.2, florista: 0.05 };
 /** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
