@@ -2,6 +2,7 @@
 // faroles que de noche sueltan su luz y dibujan algo en el cielo. Las corre tele-viva.js, con lo que presta el valle (`v`).
 import * as T from 'three';
 import { CIELO, LETRAS } from './aire-viva.js';
+import { BAJADAS } from './bajada-plano.js';
 import { U } from './materiales.js';
 import { ruta } from './recuerdo-ruta.js';
 import { rueda } from './rueda-viva.js';
@@ -14,44 +15,47 @@ const { abs, cos, floor, max, min, PI, sin, sqrt } = Math, FIN = '\n#include <to
 /** Los segundos: cuándo echa a rodar, cuándo llega y cuándo acaba todo. */
 export const BAJADA = { sale: 5.6, llega: 27, mira: 34.6, fin: 40 };
 const ARRIBA = L - 5;
-let ABAJO = 5.5;
 /** Por dónde va a los `t` segundos: los metros de camino, y de 0 a 1 lo que lleva. */
 const lleva = (t) => { const u = tope((t - BAJADA.sale) / (BAJADA.llega - BAJADA.sale)); return arranca(u, 0.16, 0.2); };
-export const porDonde = (t) => mezcla(ARRIBA, ABAJO, lleva(t));
-/** La cámara: siempre por delante de la montaña, a la altura de lo que rueda, y cada vez más cerca. */
-export function rutaDeLaBajada(as, casa, { cerca = 30, corre = 0 } = {}) {
-  const P = BAJADA, puntos = [[0, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire], [1.2, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire]], ancho = as < 1.2 ? 1.5 : 1;
-  const toma = (t) => { const k = lleva(t), p = enLargo(porDonde(t + 0.55)).p, lejos = mezcla(44, cerca, paso(0.1, 1, k)) * ancho, alto = mezcla(8, 8.5, k) + 5 * sin(PI * k); return [[p.x * mezcla(0.86, 1, k) + corre * paso(0.62, 0.86, k), p.y + alto, p.z + sqrt(max(100, lejos * lejos - (corre * paso(0.62, 0.86, k)) ** 2))], [p.x, p.y + mezcla(1.5, 1.2, k), p.z], mezcla(36, 33, k), 0.2]; };
-  for (let t = P.sale - 0.4; t < P.llega + 0.6; t += 0.9) puntos.push([t, ...toma(t)]);
-  const [p, o] = toma(P.llega + 1);
-  const va = (k) => [mezcla(p[0], o[0], k), p[1], mezcla(p[2], o[2], k)], a = va(0.24), b = va(0.36);
-  puntos.push([P.llega + 1.6, [a[0], p[1] - 3.2, a[2]], [o[0], o[1] + 0.9, o[2]], 32, 0.2], [P.mira, [b[0] + 1.6, p[1] - 4.4, b[2]], [o[0], o[1] + 1.1, o[2]], 31, 0.2]);
-  puntos.push([P.fin - 1, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire], [P.fin, casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire]);
-  return ruta(puntos, P.fin, 0.8);
+export const porDonde = (t, abajo) => mezcla(ARRIBA, abajo, lleva(t));
+/** El salto por encima de «Tú», que va en el metro `tuS`. */
+const porEncima = (s, tuS) => { const d = (s - tuS) / 9.5; return abs(d) < 1 ? 11.4 * (1 - d * d) : 0; };
+/** De dónde se mira: a la redonda de lo que rueda, `giro` a un lado o al otro, `lejos` y `alto`. */
+export const desdeDonde = (p, giro, lejos, alto) => [p.x + sin(giro) * lejos, p.y + alto, p.z + cos(giro) * lejos];
+/** La cámara va por lo medido en su mapa (bajada-plano.js): en todo el camino se ve lo que rueda, y nada se le pone delante. `plan`, dónde se para y sus tomas: [segundo, giro, lejos, alto]. */
+export function rutaDeLaBajada(as, casa, { abajo, tomas }, tuS = -99) {
+  const P = BAJADA, l = [casa.p.toArray(), casa.o.toArray(), casa.fov, casa.aire], ancho = as < 1.2 ? 1.5 : 1, puntos = [[0, ...l], [1.2, ...l]];
+  for (const [t, giro, lejos, alto] of tomas) {
+    const { p } = enLargo(porDonde(t + (t < P.llega ? 0.35 : 0), abajo)), k = lleva(t), fin = t > P.llega, salta = fin ? 0 : 0.62 * porEncima(porDonde(t + 0.1, abajo), tuS); // con el salto, la mirada sube
+    puntos.push([t, desdeDonde(p, giro, lejos * ancho, alto), [p.x, p.y + (fin ? 2.2 : 1.8) + salta, p.z], fin ? 32 : mezcla(36, 33, k), 0.2]);
+  }
+  puntos.push([P.fin - 1, ...l], [P.fin, ...l]);
+  return ruta(puntos, P.fin, 0.7);
 }
-
-/** Por qué lado bajar para que nadie quede entre la cámara y lo que rueda, y dónde pararse sin caerle encima a nadie: se mira dónde está cada quien en ese momento. */
-export function sinNadieEnMedio(e, as, casa) {
-  const gente = [], p = new T.Vector3(), a = new T.Vector3(), d = new T.Vector3();
+/** Dónde se para, de los sitios medidos: donde nadie esté en medio ni debajo. La gente va y viene, así que se mira en ese momento. */
+export function sinNadieEnMedio(e, as, casa, tuS) {
+  const gente = [], p = new T.Vector3(), a = new T.Vector3(), cam = new T.PerspectiveCamera(32, as, 0.5, 900);
   e.traverseVisible((o) => { if (o.isSkinnedMesh && o.skeleton?.bones[0]) { const q = o.skeleton.bones[0].getWorldPosition(new T.Vector3()); if (!gente.some((g) => g.distanceTo(q) < 0.5)) gente.push(q); } });
   let mejor = null;
-  for (const abajo of [5.5, 8, 10.5, 13, 16]) for (const corre of [0, -9, 9, -16, 16, -22, 22]) {
-    ABAJO = abajo;
-    const via = rutaDeLaBajada(as, casa, { corre });
-    let nota = abs(corre) * 0.02 + (abajo - 5.5) * 0.05;
+  for (const [i, plan] of BAJADAS.entries()) {
+    const via = rutaDeLaBajada(as, casa, plan, tuS);
+    let nota = i * 0.4;
     for (let t = BAJADA.sale + 9; t < BAJADA.mira; t += 0.7) {
-      const s = porDonde(min(t, BAJADA.llega)), q = via(t).p;
-      p.copy(enLargo(s).p).setY(enLargo(s).p.y + 1.6);
+      const s = porDonde(min(t, BAJADA.llega), plan.abajo), q = via(t).p, quieto = t > BAJADA.llega;
+      p.copy(enLargo(s).p).setY(enLargo(s).p.y + 1.8);
+      if (quieto) { cam.position.copy(q); cam.fov = via(t).fov; cam.lookAt(via(t).o); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
       for (const g of gente) {
         const plano = Math.hypot(g.x - p.x, g.z - p.z);
-        if (plano < 3.4) nota += (3.4 - plano) * (t > BAJADA.llega ? 1.2 : 0.8); // encima de alguien, o pegado
-        d.copy(p).sub(q); const l = d.length(), k = a.copy(g).setY(g.y + 1.4).sub(q).dot(d) / (l * l);
-        if (k > 0.05 && k < 0.95) { const r = a.sub(d.multiplyScalar(k)).length(); if (r < 3.6) nota += 3.6 - r; }
+        if (plano < 4.4) nota += (4.4 - plano) * (quieto ? 1.5 : 0.7); // encima de alguien, o pegado
+        // De pie, con sus globos o su escalera: tapa hasta ocho metros de alto.
+        const x = p.x - q.x, z = p.z - q.z, k = ((g.x - q.x) * x + (g.z - q.z) * z) / (x * x + z * z), r = Math.hypot(q.x + x * k - g.x, q.z + z * k - g.z);
+        if (k > 0.03 && k < 0.94 && r < 4 && q.y + (p.y - q.y) * k < g.y + 7.5) nota += (4 - r) * (quieto ? 1.6 : 1);
+        // Ni nadie a medias en el borde mientras la cámara se queda.
+        if (quieto && g.distanceTo(q) < 42) { a.copy(g).setY(g.y + 1.6).project(cam); const w = 2.6 / (g.distanceTo(q) * Math.tan((cam.fov * PI) / 360)); if (a.z < 1 && abs(a.y) < 1 + w && abs(abs(a.x) - 1) < w / as) nota += 0.8; else if (a.z < 1 && abs(a.x) < 1 && abs(a.y + 1) < w) nota += 0.8; }
       }
     }
-    if (!mejor || nota < mejor.nota) mejor = { nota, abajo, corre };
+    if (!mejor || nota < mejor.nota) mejor = { ...plan, nota };
   }
-  ABAJO = mejor.abajo;
   return mejor;
 }
 
@@ -85,7 +89,7 @@ function polvo(altoPunto, color) {
 
 /** @param {any} v @param {{ alFin?: () => void }} op */
 export function cuestaAbajo(v, { alFin }) {
-  const P = BAJADA, elegido = sinNadieEnMedio(v.e, v.as, v.casa()), via = rutaDeLaBajada(v.as, v.casa(), elegido), q = rueda(), nube = polvo(v.altoPunto, q.polvo), p = new T.Vector3(), tuS = v.hoy, faroles = v.faroles.todos();
+  const P = BAJADA, elegido = sinNadieEnMedio(v.e, v.as, v.casa(), v.hoy), ABAJO = elegido.abajo, via = rutaDeLaBajada(v.as, v.casa(), elegido, v.hoy), q = rueda(), nube = polvo(v.altoPunto, q.polvo), p = new T.Vector3(), tuS = v.hoy, faroles = v.faroles.todos();
   // El trazo de arriba abajo, cada metro: por ahí se tiende el hilo.
   const cosas = q.alista?.(Array.from({ length: floor(ARRIBA - ABAJO) }, (_, i) => enLargo(ARRIBA - i).p)) ?? [];
   q.grupo.traverse((o) => { o.layers.set(1); });
@@ -96,7 +100,7 @@ export function cuestaAbajo(v, { alFin }) {
   void cosas;
   const guarda = () => { q.grupo.removeFromParent(); nube.removeFromParent(); for (const o of [q.grupo, nube]) o.traverse((h) => h.geometry?.dispose()); nube.material.dispose(); };
   /** Lo que se alza: un salto por encima de «Tú», y los brincos chicos de las curvas. */
-  const alza = (s, r) => { const d = (s - tuS) / 8.5, brinco = sin(s * 0.42 + 1.3) * sin(s * 0.17); return max(abs(d) < 1 ? 11.2 * (1 - d * d) : 0, q.salta * max(0, brinco - 0.35) * r); };
+  const alza = (s, r) => { const brinco = sin(s * 0.42 + 1.3) * sin(s * 0.17); return max(porEncima(s, tuS), q.salta * max(0, brinco - 0.35) * r); };
   return {
     elegido, get pose() { return via(t); }, lleva: false, get t() { return t; },
     corta(ya) { corta ??= { t: 0, ya }; },
@@ -105,7 +109,7 @@ export function cuestaAbajo(v, { alFin }) {
       t += dt;
       nube.reloj(t);
       if (t >= P.sale - 0.05 && !llego) {
-        const s = porDonde(t), k = lleva(t), r = q.radio(k), d = antes - s, rum = rumbo(tope(s, 2, L - 2), 1.6) + PI, y = enLargo(s).p.y, h = alza(s, r), brota = paso(P.sale - 0.05, P.sale + 0.5, t);
+        const s = porDonde(t, ABAJO), k = lleva(t), r = q.radio(k), d = antes - s, rum = rumbo(tope(s, 2, L - 2), 1.6) + PI, y = enLargo(s).p.y + q.piso, h = alza(s, r), brota = paso(P.sale - 0.05, P.sale + 0.5, t);
         p.copy(enLargo(s).p);
         p.y = y + r + h;
         q.rueda(p, rum, d, r * mezcla(0.4, 1, brota), k);
@@ -120,7 +124,7 @@ export function cuestaAbajo(v, { alFin }) {
         if (t >= P.llega) { llego = true; }
       }
       if (llego) {
-        const w = t - P.llega, c = via(min(t, P.mira)).p, y = enLargo(ABAJO).p.y;
+        const w = t - P.llega, c = via(min(t, P.mira)).p, y = enLargo(ABAJO).p.y + q.piso;
         p.copy(enLargo(ABAJO).p);
         q.remata(w, p, y, Math.atan2(c.x - p.x, c.z - p.z));
         if (w > 0.55 && w - dt <= 0.55) nube.suelta(p, y + 1, 0, q.texto === 'nieve' ? 90 : 14, t, q.texto === 'nieve' ? 4.6 : 1.4, 1.5);

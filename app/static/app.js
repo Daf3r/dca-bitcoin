@@ -50,6 +50,7 @@ const cuandoQuieta = (fn) => setTimeout(() => (window.requestIdleCallback ?? ((f
 // `?ir=`: «anotar» abre la hoja (solo a quien anota: a quien solo mira, la app de siempre), «historia» su pestaña y «red» baja hasta
 // «Pulso de la red» (sin nodo, se queda en «Gráficos»). La dirección se limpia enseguida: recargar no repite el atajo.
 const atajo = new URLSearchParams(location.search).get('ir');
+if (new URLSearchParams(location.search).get('historia') === 'mapa') traer('historia-mapa').then((m) => m.alLlegarElValle()).catch(() => {}); // (806) boceto
 if (atajo) {
   try { history.replaceState(null, '', location.pathname); } catch { /* sin historial: da igual */ }
   if (atajo === 'historia') irAPestana('historia', { desplazar: false });

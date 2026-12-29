@@ -556,7 +556,7 @@ export function latir(ahoraMs = Date.now()) {
   }
   // (802) Con el valle en 3D, el turno se cuenta sin salir de él; el cuadro es de donde no lo hay.
   if (estado.modo === 'marco' && ahoraMs >= silencioHasta) { if (tele.turno?.(estado.marco)) ocultarMarco(); else mostrarMarco(estado.marco); }
-  else if (S.cargado && h === 18 && m === 1 && !ritualEnCurso && !compra &&
+  else if (S.cargado && h === 18 && m === 1 && !tele.turno && !ritualEnCurso && !compra && // con el 3D, el álbum se abre a mano: solo, taparía el valle
            cierreVisto !== hoyISO() && ahoraMs >= silencioHasta) {
     cierreVisto = hoyISO();
     abrirSala(0, true);

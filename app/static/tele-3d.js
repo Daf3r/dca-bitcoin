@@ -9,7 +9,8 @@ import { planoSiguiente } from './director-camara.js';
 import { altitud, entero, escalaMontana, nombreHito } from './lib.js';
 import { datosOrilla } from './orilla-datos.js';
 import { hoyDelValle } from './paisaje-3d.js';
-import { aniosDe, recuerdosDelLibro } from './tele-recuerdos.js';
+import { parrillaDelDia, turnoA } from './tele-parrilla.js';
+import { aniosDe, farolesDe, recuerdosDelLibro } from './tele-recuerdos.js';
 import { tele } from './tresd.js';
 
 const raiz = document.documentElement, cielo = window.libroCielo;
@@ -160,15 +161,21 @@ function envivo(que) {
   });
   return true;
 }
-/** El turno de este rato. Devuelve si lo toma: entonces no sale el cuadro de siempre. @param {{ vuelta: number, faltaMs: number }} marco */
+/** La parrilla de hoy, con lo que ya está montado. Se rehace si cambia el día o el libro. */
+let deHoy = { clave: '', lista: [] };
+function parrilla() {
+  const dia = cielo.dia(), clave = `${dia} ${R.items?.length} ${R.sats}`;
+  if (deHoy.clave !== clave) deHoy = { clave, lista: parrillaDelDia({ dia, recuerdos: recuerdosDelLibro(R.items ?? [], dia), faroles: farolesDe(R.items ?? [], dia).filter(Boolean).length }, { montados: true }) };
+  return deHoy.lista;
+}
+/** El turno de este rato: lo que diga la parrilla, o nada, y entonces el valle sigue con lo suyo. Devuelve si con el 3D no hace falta el cuadro de siempre. @param {{ vuelta: number, faltaMs: number }} marco */
 function turno(marco) {
   if (marco.vuelta === hecho) return true;
-  if (!puede() || !R.items?.length) return false;
-  const l = recuerdosDelLibro(R.items, cielo.dia());
-  if (!l.length) return false;
+  if (!puede()) return false;
   hecho = marco.vuelta;
   if (TURNO - marco.faltaMs / 1000 > TARDE_YA) return true;
-  return envivo(l[((marco.vuelta % l.length) + l.length) % l.length]);
+  const va = turnoA(parrilla(), Math.floor((cielo.hora() * 60 - 5) / 10 + 1e-6) * 10 + 5)?.programa;
+  return va ? envivo(va.recuerdo ?? va.id) : true;
 }
 /** Lo que se estaba viendo deja el sitio, sin cortes. Devuelve si había algo. */
 function cedeA(/** @type {() => void} */ ya, deUna = false) {

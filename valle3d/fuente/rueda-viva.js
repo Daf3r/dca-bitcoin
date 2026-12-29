@@ -11,7 +11,8 @@ export function rueda() {
   const G = new T.Group(), m = new Modelo(), az = semilla(31), bulto = (x, y, z) => 1 + 0.10 * (ruido(x * 2.3 + 9, y * 2.3 + z * 2.1) - 0.5) + 0.05 * (ruido(x * 6 + z * 4, y * 6 + 3) - 0.5);
   const b = new T.IcosahedronGeometry(1, 5), p = b.attributes.position;
   for (let i = 0; i < p.count; i++) { const k = bulto(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
-  b.computeVertexNormals();
+  // Lisa de lejos: la luz de cada punto es la de una esfera, y los bultos los da la silueta.
+  { const N = b.attributes.normal; for (let i = 0; i < p.count; i++) { const l = Math.hypot(p.getX(i), p.getY(i), p.getZ(i)); N.setXYZ(i, p.getX(i) / l, p.getY(i) / l, p.getZ(i) / l); } }
   // Un surco de nieve apretada y lo que recoge por el camino: así se ve que rueda.
   m.pon(b, (x, y, z) => { const s = ruido(x * 3.1 + 4, y * 3.1 + z * 2.7), k = abs(sin(Math.atan2(y, z) * 1.5 + x * 2.2)); return s > 0.72 ? '#c9dcf0' : k < 0.13 ? '#d5e4f3' : '#f7fbff'; });
   for (let i = 0; i < 15; i++) {
@@ -39,9 +40,9 @@ export function rueda() {
     return arma(h);
   };
   return {
-    grupo: G, polvo: '#f4faff', salta: 0.9, texto: 'nieve',
+    piso: 0.2, grupo: G, polvo: '#f4faff', salta: 0.9, texto: 'nieve',
     /** El radio según lo andado, de 0 a 1. */
-    radio: (k) => mezcla(1.05, 1.9, paso(0, 0.42, k)) * mezcla(1, 0.86, paso(0.5, 1, k)),
+    radio: (k) => mezcla(1.35, 2.35, paso(0, 0.42, k)),
     alista() { oso ??= nieve(); oso.visible = false; if (!oso.parent) G.add(oso); return [bola, oso]; },
     rueda(p, rumbo, d, r) { bola.visible = true; bola.position.copy(p); bola.scale.setScalar(r); rodando(bola, rumbo, d, r); },
     /** Lo que pasa al llegar: `w`, segundos desde que se paró en `p`, con el suelo en `y`. Devuelve si en este instante estalla. */
@@ -49,10 +50,10 @@ export function rueda() {
       // Se encoge un poco, como quien toma aire, y se abre.
       const antes = w < 0.55, u = w - 0.55;
       bola.visible = antes;
-      if (antes) { const k = 1 - 0.16 * sin((w / 0.55) * PI) ** 2, r = 1.5; bola.scale.set(r * (2 - k), r * k, r * (2 - k)); bola.position.set(p.x, y + r * k, p.z); }
+      if (antes) { const k = 1 - 0.16 * sin((w / 0.55) * PI) ** 2, r = 2.35; bola.scale.set(r * (2 - k), r * k, r * (2 - k)); bola.position.set(p.x, y + r * k, p.z); }
       oso.visible = !antes;
-      const e = 1 - Math.exp(-5.2 * u) * cos(9.5 * u); // llega y rebota
-      oso.scale.set(mezcla(1.25, 1, e) * Math.min(1, u * 9 + 0.2), Math.max(0.05, e), mezcla(1.25, 1, e) * Math.min(1, u * 9 + 0.2));
+      const e = 1 - Math.exp(-5.2 * u) * cos(9.5 * u), S = 1.24; // llega y rebota
+      oso.scale.set(S * mezcla(1.25, 1, e) * Math.min(1, u * 9 + 0.2), S * Math.max(0.05, e), S * mezcla(1.25, 1, e) * Math.min(1, u * 9 + 0.2));
       oso.position.set(p.x, y - 0.12, p.z);
       oso.rotation.set(0, mira + 0.10 * sin(u * 2.1) * paso(1, 2, u), 0.05 * sin(u * 4.2) * paso(1, 1.8, u) * (1 - paso(4.4, 5.6, u)));
     },

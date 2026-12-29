@@ -1,6 +1,7 @@
 // (802) La tele en vivo: escenas que llevan la cámara, la luz y el día, y al acabar dejan todo como estaba. Se baja la primera vez que toca una (aparte.js); el valle solo le presta
 // sus manos (`v`, de montar.js). Nada de esto se ve sin nube o sin camino: ni cortes, ni destellos, ni fotos encima.
 import * as T from 'three';
+import { visita } from './historia-viva.js';
 import { LETRAS, NUBE } from './aire-viva.js';
 import { RUIDO, U } from './materiales.js';
 import { PASOS, rutaDelRecuerdo, tomaDe } from './recuerdo-ruta.js';
@@ -311,5 +312,5 @@ export function enVivo(v) {
       },
     };
   }
-  return { recuerdo, cuestaAbajo: (op) => cuestaAbajo(v, op), luzPorSemana: (op) => luzPorSemana(v, letras, op), destruye() { quitaLetra(); for (const o of [nube, luz]) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } } };
+  return { recuerdo, cuestaAbajo: (op) => cuestaAbajo(v, op), luzPorSemana: (op) => luzPorSemana(v, letras, op), visita: (op) => visita(v, { nube, luz }, op), destruye() { quitaLetra(); for (const o of [nube, luz]) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } } };
 }

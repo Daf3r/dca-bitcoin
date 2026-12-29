@@ -3,7 +3,7 @@ import * as T from 'three';
 import { arma } from './enseres.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
-const { sin, cos, PI } = Math, R = 1.7, GRUESO = 1.05, CUNA = 0.62;
+const { sin, cos, PI } = Math, R = 2.3, GRUESO = 1.4, CUNA = 0.62;
 /** El queso: su eje es la y, acostado. Le falta una cuña, y tiene su corteza roja y sus hoyos. */
 function queso() {
   const m = new Modelo(), az = semilla(12), n = 64, a0 = CUNA / 2, a1 = 2 * PI - CUNA / 2, P = [], C = [];
@@ -28,9 +28,9 @@ function queso() {
   m.pon(g, (_x, _y, _z, i) => C[i]);
   // Los hoyos de las dos caras y el sello de la despensa: tres puntas, de oro.
   for (const y of [h, -h]) {
-    for (let i = 0; i < 9; i++) { const a = mezcla(a0 + 0.3, a1 - 0.3, (i + az() * 0.6) / 9), r = 0.55 + 0.85 * az(), k = 0.10 + 0.11 * az(); m.cil(k, k, 0.02, '#e0a63a', { x: r * cos(a), y: y * 1.006, z: r * sin(a), n: 14 }); }
+    for (let i = 0; i < 9; i++) { const a = mezcla(a0 + 0.3, a1 - 0.3, (i + az() * 0.6) / 9), r = 0.7 + 1.2 * az(), k = 0.14 + 0.15 * az(); m.cil(k, k, 0.02, '#e0a63a', { x: r * cos(a), y: y * 1.006, z: r * sin(a), n: 14 }); }
   }
-  for (let i = 0; i < 3; i++) { const a = PI * (0.55 + 0.45 * i); m.en({ ry: -a }, () => m.bloque(0.05, 0.42, 0.5, '#ffd98a', { x: R + 0.005 })); }
+  for (let i = 0; i < 3; i++) { const a = PI * (0.55 + 0.45 * i); m.en({ ry: -a }, () => m.bloque(0.05, 0.56, 0.7, '#ffd98a', { x: R + 0.005 })); }
   return arma(m);
 }
 /** La ratoncita de la despensa: gris perla, con su pañoleta. */
@@ -54,7 +54,7 @@ export function rueda() {
     eje.position.set(p.x, y + alto, p.z).add(de.set(-1, 0, 0).applyAxisAngle(Y, rumbo).multiplyScalar(R * sin(echa) * 0.5));
   };
   return {
-    grupo: G, polvo: '#ffe3a0', salta: 0.75, texto: 'queso',
+    piso: 0.36, grupo: G, polvo: '#ffe3a0', salta: 0.75, texto: 'queso',
     radio: () => R,
     alista() { r ??= raton(); r.visible = false; if (!r.parent) G.add(r); return [q, r]; },
     rueda(p, rumbo, d) { eje.visible = true; giro -= d / R; va = rumbo; pon(p, p.y - R, rumbo, 0.10 * sin(giro * 0.35), giro); },
@@ -62,13 +62,13 @@ export function rueda() {
       // Baila: la vuelta es cada vez más rápida y más baja, como una moneda, y se acuesta con la cuña hacia quien mira.
       const F = 3.1, k = tope(w / F), echa = w < F ? mezcla(0.1, PI / 2 - 0.02, k ** 1.7) - 0.05 * sin(w * 17) * (1 - k) * k : PI / 2, fin = mira - PI / 2, vueltas = fin + (va - fin + 4 * PI) * (1 - k) ** 2;
       eje.visible = true;
-      pon(p, y, vueltas, echa, mezcla(giro % (2 * PI), PI / 2, paso(0.2, 0.95, k)));
+      pon(p, y, vueltas, echa, mezcla(giro % (2 * PI), 0, paso(0.2, 0.95, k)));
       const u = w - F - 0.35;
       r.visible = u > 0;
       if (u > 0) {
         const e = 1 - Math.exp(-4.6 * u) * cos(8 * u);
-        r.scale.setScalar(1.25 * tope(e, 0.02, 1.2));
-        r.position.set(p.x + 0.42 * sin(mira), y + mezcla(-0.4, GRUESO * 0.62, tope(e, 0, 1.12)), p.z + 0.42 * cos(mira));
+        r.scale.setScalar(2.1 * tope(e, 0.02, 1.2));
+        r.position.set(p.x + 0.5 * sin(mira), y + mezcla(-0.6, GRUESO * 0.7, tope(e, 0, 1.12)), p.z + 0.5 * cos(mira));
         r.rotation.set(0, mira + 0.55 * sin(u * 1.5) * paso(0.7, 1.2, u) * (1 - paso(4, 4.8, u)), 0);
       }
     },
