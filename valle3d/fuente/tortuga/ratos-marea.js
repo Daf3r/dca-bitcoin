@@ -18,7 +18,7 @@ const metros = (() => { const l = [0]; for (let i = 1; i <= 200; i++) { const [a
 /** En qué va la poza en el segundo `c`: los pasos de esta vuelta que ven los cinco. */
 export function marea(c, dura) {
   const [w, k] = vuelta(c - 2.5, CADA, dura - 5), si = w >= 0, e = (...x) => (si ? entre(...x, w) : 0);
-  return { w, k, pez: e(0.6, 1.6, 6.6, 7.6), salta: e(SALTA, SALTA + 0.35, 6.2, 7), toca: e(8.6, TOQUE, 11.4, 12.4), encoge: si ? paso(TOQUE - 0.05, TOQUE + 0.3, w) * (1 - paso(17, 20.5, w)) : 0, risa: e(TOQUE + 0.4, TOQUE + 1.1, 13.4, 14.4), cangrejo: e(15.4, 16.4, 26.4, 27.6), pinza1: e(18.4, 18.8, 19.9, 20.4), pinza2: e(24.6, 25, 26.2, 26.7), adios: e(27.2, 27.9, 30, 30.8) };
+  return { w, k, pez: e(0.6, 1.6, 6.6, 7.6), salta: e(SALTA, SALTA + 0.35, 6.2, 7), toca: e(8.6, TOQUE, 11.4, 12.4), encoge: si ? paso(TOQUE - 0.05, TOQUE + 0.3, w) * (1 - paso(17, 20.5, w)) : 0, risa: e(TOQUE + 0.4, TOQUE + 1.1, 13.4, 14.4), cangrejo: e(15.4, 16.4, 26.4, 27.6), pinza1: e(18.3, 18.9, 19.8, 20.6), pinza2: e(24.5, 25.2, 26, 27), adios: e(27.1, 28, 30, 31) };
 }
 /** Hacia dónde ve quien está en `p` mirando a `r` si sigue al cangrejo; suave. */
 const sigue = (p, r) => (w) => { const [x, , z] = enLaOrilla(angulo(w)); return tope(atan2(x - p[0], z - p[1]) - r, -0.8, 0.8); };

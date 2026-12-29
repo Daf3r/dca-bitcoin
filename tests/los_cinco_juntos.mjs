@@ -34,7 +34,7 @@ for (const mapa of MAPAS) {
   const P = await piezas(mapa), n = NOMBRE(mapa);
   P.juegos();
   const SUYOS = JUEGOS.filter((/** @type {string} */ j) => P.REVISA.JUEGOS[j]);
-  assert.equal(SUYOS.length, JUEGOS.length - 2, `${n}: solo tiene ${SUYOS}`); // los otros dos son los propios de los otros mapas
+  assert.equal(SUYOS.length, JUEGOS.length - 3, `${n}: solo tiene ${SUYOS}`); // los otros tres son los propios de los otros mapas
   // ── Los juegos ── cada quien llega caminando al punto donde empieza: si no coinciden, brincaría.
   for (const j of SUYOS) {
     const S = P.SITIOS(j);
@@ -175,7 +175,7 @@ for (const mapa of MAPAS) {
   ok(`${n}: si les falta un camino, se quedan los dos en su tablado y los tres siguen en lo suyo`);
   // ── Va aparte ── lo de los juegos no llega con la portada.
   const lee = (/** @type {string} */ x) => readFileSync(new URL(`../app/static/${x}${mapa && `-${mapa}`}.js`, import.meta.url), 'utf8'), suyo = lee('valle-3d-los-juegos');
-  assert.ok(suyo.length < 52_000 && suyo.includes('#fff1dc') && !lee('valle-3d-peluche').includes("name='juegos'"), `${n}: los juegos pesan ${suyo.length} bytes`);
+  assert.ok(suyo.length < (mapa === 'tortuga' ? 54_000 : 52_000) /* (833) trae dos ratos más de Puppy: la poza y las tortuguitas */ && suyo.includes('#fff1dc') && !lee('valle-3d-peluche').includes("name='juegos'"), `${n}: los juegos pesan ${suyo.length} bytes`);
   ok(`${n}: los juegos van aparte y pesan ${(suyo.length / 1000).toFixed(0)} KB`);
 }
 console.log('OK los cinco juntos');

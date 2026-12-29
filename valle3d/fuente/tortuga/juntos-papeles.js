@@ -11,7 +11,7 @@ export const SUYO = {
   ...VALLE,
   /** La poza: huele el agua, el pez le salpica la nariz y se sacude. Con el cangrejo se echa para atrás, y al final le cae bien. */
   pozas(c, dura) {
-    const m = marea(c, dura), { w } = m, huele = max(entre(0.8, 1.8, 4.3, 4.6, w), entre(12.8, 13.8, 15.2, 16, w)), moja = entre(5.5, 5.7, 6.2, 6.7, w), sacude = entre(6.4, 6.9, 8.2, 9, w), susto = entre(17.4, 17.8, 19.6, 20.4, w), feliz = max(m.pinza2, m.adios);
+    const m = marea(c, dura), { w } = m, huele = max(entre(0.8, 1.8, 4.3, 4.6, w), entre(12.8, 13.8, 15.2, 16, w)), moja = entre(5.5, 5.7, 6.2, 6.7, w), sacude = entre(6.4, 6.9, 8.2, 9, w), susto = entre(17.4, 17.8, 19.6, 20.4, w), feliz = entre(24.5, 25.3, 30, 31.2, w);
     return { cola: 0.35 + 0.65 * max(huele, feliz, sacude), baja: 0.44 * huele + 0.05 * huele * sin(w * 9) + 0.34 * m.cangrejo * (1 - susto) * (1 - feliz) + 0.12 * m.toca, cielo: 0.3 * susto + 0.24 * moja + 0.1 * feliz, duerme: 0.9 * moja, gira: 0.3 * sacude * sin(w * 9) - 0.3 * m.toca + 0.12 * m.cangrejo * sin(w * 0.9), ladea: 0.16 * m.toca + 0.05 * sin(c * 0.7), mece: 0.2 * sin(c * 0.9) + 0.7 * sacude * sin(w * 9 + 0.7) + 0.45 * feliz * sin(w * 7), prepara: 0.5 * max(entre(17.3, 17.6, 17.65, 17.9, w), entre(24.7, 25, 25.05, 25.3, w)), brinca: brinquitos(17.65, 1, w) + brinquitos(25.05, 3, w),
       manos: dos([V.asombra, 0.9 * susto], [V.panza, 0.7 * m.toca], [V.sube, 0.85 * feliz]) };
   },
