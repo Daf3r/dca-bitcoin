@@ -22,7 +22,7 @@ const PIEL = {
   roca: 'max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.12)*smoothstep(1.2, 3., P.y))',
   senda: 'c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));',
   claro: 'smoothstep(.5, .75, sen)',
-  cabeza: '', encima: '', brillo: '', // (661) lo que un mundo pinta encima de todo lo demás, y su luz
+  cabeza: '', encima: '', brillo: '', dura: 'max(roca, nieve*.8)', // (661) lo que un mundo pinta encima de todo lo demás, su luz y cuánto se quiebra lo liso en lascas
 };
 /** `cen`: cumbre; `nieve` y `roca`: a qué altura empiezan; `k`: tamaño de las lascas; `piel`: lo que cambia de PIEL. */
 export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, roca = 19.5, k = 1, raices } = {}) {
@@ -90,7 +90,7 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
     brillo: `${suya.brillo}outgoingLight += vec3(1.,.53,.16)*hiloPrado*(.16+.62*uNoche);
       outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*smoothstep(uTu + 1., uTu - 1.5, vSendero)*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
     normal: /* glsl */ `
-      float dur = max(roca, nieve*.8);
+      float dur = ${suya.dura};
       nm = normalize(nm + dur*(vec3((g1.x - .5)*1.45, (g1.y - .5)*.5, (g1.y - .5)*.8) + vec3((g2.y - .5)*.42, (g2.x - .5)*.2, (g2.x - .5)*.3)));`,
   });
 }

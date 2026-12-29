@@ -1,0 +1,63 @@
+// (830) La ficha de la montaña tortuga. Qué es cada cosa, en ../mundo.js.
+
+export const ARBOLES_LIBRERIA = null, SEPARA_RAICES = [];
+export { prepara } from '../mundo.js';
+/** Detrás de la aleta en alto, a la derecha: el cable pasa por encima de las palmeras y no la roza. */
+export const CABLE_ARRIBA = [66, 26], POSTES = [[0.41, 9.4], [0.73, 10.4]], ALTO_ANDEN = 0.95, ALTO_ABAJO = 2.6;
+export { ROTULOS } from '../mundo.js';
+/** En un teléfono las cifras van en columna, a la izquierda de la montaña, y la de la cumbre, sobre la de abajo. */
+export const acomodaRotulo = (k, q, an) => {
+  if (an >= 600 || k[0] !== 'c') return q;
+  const x = k === 'cima' ? Math.min(141, Math.max(112, an * 0.362)) : 99;
+  return [Math.max(q[0], x), k === 'cima' && q[0] < x - 6 ? q[1] - 21 : q[1]];
+};
+export const NO_TAPA = null, VISTAS = {}, AIRE = {}, CUMULOS = [];
+export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, MAR, PATAS_CUELGAN, PISA, PRISA, RUTA_GLOBO, SE_SIENTAN, SOMBRAS, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
+/** El arrecife pesa: del espejo del agua se quita lo que apenas se nota en él. */
+export const AHORRA = true;
+/** El gato: en el techo de palma de la panadería y en el de la casa rosada. */
+export const GATO = {
+  tejado: { en: [-31.75, 5.24, 92, 0.05], baja: [[-30.35, 2.9, 89.6], [-30.35, 0.42, 87.6]], via: [] },
+  rosada: { en: [-22.2, 5.06, 68.6, 0.1], baja: [[-22.2, 4.86, 66.1], [-22.2, 1.18, 64.6]], via: [] },
+};
+export const HUERTO = { x: 3.4, z: 80.5, ry: 0.04, an: 6, al: 4.8, claro: 2.6 }, MIRADOR_HUERTO = { p: [13.5, 9.6, 102], o: [3.3, 2.5, 81], fov: 27 };
+export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
+/** El almendro de playa: más bajo y más ancho que el árbol de la plaza. */
+export const ALMENDRO = { en: [-13.6, 95.4], pericos: [[-13.2, 6.92, 96.2], [-14.6, 6.2, 95.8], [-12, 6.44, 96]], libre: [[-13.6, 95.4, 3.4]] };
+
+/** El suelo: arena con dunas y riscos; en ella, la piel en sombra bajo el borde, la junta entre las placas y, desde los 31 metros, la roca del arrecife en franjas. */
+export const SUELO = {
+  nieve: 99, roca: '0.', senda: '', dura: '0.',
+  cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); }\n',
+  claro: '.7*pis',
+  encima: '',
+  brillo: '',
+};
+{
+  const ELLA = 'elipse(P.xz, vec2(3., -8.), vec2(43., P.z < -8. ? 44. : 36.))';
+  // La senda de tierra se pinta antes de decidir qué tan clara es (`claro` la usa): por eso todo el suelo va en `senda`.
+  SUELO.senda = `
+      vec3 fn = normalize(cross(dFdx(vMundo), dFdy(vMundo))); if (dot(fn, cameraPosition - vMundo) < 0.) fn = -fn; inc = 1. - fn.y;
+      float al = step(${ELLA}, 1.), cu = al*smoothstep(.0, .6, P.y - (P.z < -12. ? .4 : 8.4)), an = ruido(vec2(P.x*.5 + P.z*.32, P.y*.62 - P.z*.3)), bn = ruido(vec2(P.x*1.7 + P.z*.9, P.y*1.9 - P.z*.8)), cn = ruido(P.xz*.21 + P.y*.12), ar = al*smoothstep(30.5, 32., P.y + an*2.);
+      roca = max(al*smoothstep(.0, .8, P.y - (P.z < -12. ? .4 : 8.4)), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2)); nieve = 0.;
+      piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
+      piedra = mix(piedra, mix(vec3(.045,.12,.16), vec3(.09,.20,.25), bn), cu); piedra = mix(piedra, mix(vec3(.040,.150,.175), vec3(.080,.245,.250), bn), al*smoothstep(14.6, 15.6, P.y));
+      { vec3 co = mix(vec3(.70,.24,.27), vec3(.86,.42,.30), smoothstep(.35, .65, cn)); co = mix(co, vec3(.52,.28,.60), smoothstep(.55, .75, ruido(P.xz*.16 + 21.))); co = mix(co, vec3(.95,.70,.52), smoothstep(.62, .8, bn)*.2); float es = fract((P.y - 31.6)/3.9); co *= mix(.72, 1.06, smoothstep(.0, .5, es)); co = mix(co, vec3(.97,.80,.66), smoothstep(.74, .86, es)*smoothstep(1., .93, es)*.7); piedra = mix(piedra, co*(.86 + .22*an), ar); }
+      prado = mix(vec3(.50,.50,.24), vec3(.66,.61,.33), smoothstep(.25, .75, ruido(P.xz*2.2)));
+      if (uSeca > .004) { prado = mix(prado, vec3(.80, .66, .36)*(.86 + .2*ruido(P.xz*2.2)), uSeca*.9); piedra = mix(piedra, mix(piedra, vec3(dot(piedra, vec3(.3, .55, .15)))*vec3(1.30, 1.08, .92), .34)*1.06, uSeca*ar); }
+      c = mix(prado, piedra, roca);
+      are = max(max(vZona.x, smoothstep(86., 97., P.z + (hn - .5)*16.)*smoothstep(3.4, 1.6, P.y))*(1. - roca), 1. - roca); are *= 1. - .42*smoothstep(.35, .95, vZona.z)*smoothstep(.34, .66, ruido(P.xz*1.35 + 17.) + (vZona.z - .5)*.22 + (hf - .5)*.12);
+      // Las dunas: un lomo claro, su cresta y el lado de sotavento, más tostado; encima, las rayitas que deja el viento.
+      float du = P.z*.115 + ruido(P.xz*vec2(.055, .07) + 11.)*2.6 + P.x*.035, df = fract(du), lomo = smoothstep(0., .72, df)*(1. - smoothstep(.86, 1., df)), sota = smoothstep(.74, .90, df)*(1. - smoothstep(.93, 1., df)), fuera = smoothstep(.2, 1.4, P.y)*(1. - smoothstep(92., 98., P.z)*.75);
+      float ray = sin(P.z*5.2 + P.x*1.1 + ruido(P.xz*.45)*7.)*smoothstep(.45, .75, ruido(P.xz*.16 + 4.))*smoothstep(150., 70., distance(P, cameraPosition));
+      arena = mix(vec3(.80,.62,.36), vec3(.91,.75,.49), smoothstep(-.3, .7, P.y + hf*.3)); arena = mix(arena, vec3(.93,.80,.57), lomo*.75*fuera); arena = mix(arena, vec3(.76,.55,.36), sota*.62*fuera); arena *= 1. + .035*ray;
+      arena = mix(arena, vec3(.68,.49,.31), .85*smoothstep(.12, -.22, P.y + (hf - .5)*.16)*smoothstep(121., 127., P.z)); arena = mix(arena, vec3(.83,.63,.42), smoothstep(.18, .62, inc)*.55);
+      c = mix(c, arena, smoothstep(.42, .62, are + (hf - .5)*.25));
+      c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));
+      { float ris = smoothstep(.13, .30, inc + (hf - .5)*.08)*smoothstep(1.0, 3.2, P.y)*(1. - cu)*max(smoothstep(26., 8., P.z), smoothstep(-13., -21., P.x)*smoothstep(37., 27., P.z)), ca = P.y*.42 + ruido(P.xz*.12)*1.6 + (bn - .5)*.35, fr = fract(ca);
+        vec3 pc = mix(vec3(.72,.42,.33), vec3(.90,.66,.48), smoothstep(.0, .6, fr)); pc = mix(pc, vec3(.96,.84,.68), smoothstep(.70, .86, fr)*smoothstep(1., .94, fr)); pc = mix(pc, vec3(.62,.40,.50), .55*smoothstep(.5, .75, ruido(P.xz*.09 + floor(ca)*3.7))); c = mix(c, pc*(.88 + .2*an), ris); }
+      c = mix(c, min(c*vec3(1.05, 1.06, 1.10) + .02, vec3(1.)), uSeca*smoothstep(.42, .62, are));
+      moj *= 1. - .7*uSeca; c = mix(c, mix(vec3(.60,.42,.25), vec3(.70,.51,.32), hf), smoothstep(.35, .62, moj + (hf - .5)*.3));
+      float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9);
+      c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis);`;
+}

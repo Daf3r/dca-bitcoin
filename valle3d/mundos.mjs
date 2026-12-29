@@ -10,11 +10,11 @@ import * as esbuild from 'esbuild';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), fuente = join(aqui, 'fuente'), app = join(aqui, '../app/static');
 /** Los mundos con su propio archivo en la app. El de siempre es `valle-3d.js`. */
-export const MUNDOS = ['reino', 'remiendo'];
+export const MUNDOS = ['reino', 'remiendo', 'tortuga'];
 export const archivoDe = (mundo) => join(app, mundo ? `valle-3d-${mundo}.js` : 'valle-3d.js');
 /** (665) Lo que cada mundo baja después de pintar, cada cosa en su archivo: `fuente/<mundo>/<nombre>.js` es la entrada, y en la app, `valle-3d-<nombre>.js` (aparte.js).
  * (730) Lo que tienen todos los mapas, como el peluche, tiene su entrada en `fuente/<nombre>.js`, y en la app hay uno por mapa: `valle-3d-peluche.js`, `valle-3d-peluche-reino.js`… */
-export const APARTE = { '': ['peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa'], reino: ['los-diez', 'mirador', 'fiestas-reino', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa'], remiendo: ['los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa'] };
+export const APARTE = { '': ['peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa'], reino: ['los-diez', 'mirador', 'fiestas-reino', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa'], remiendo: ['los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa'], tortuga: ['peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa'] };
 /** Dónde está la entrada de `n`, y cómo se llama su archivo en la app. */
 const entradaDe = (mundo, n) => { const suya = join(fuente, mundo, `${n}.js`); return mundo && existsSync(suya) ? suya : join(fuente, `${n}.js`); };
 /** (720) El remendado tuvo primero a los suyos y se quedó con el nombre; los de otro mapa llevan el del mapa. */

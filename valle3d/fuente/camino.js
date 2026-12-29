@@ -93,7 +93,7 @@ const AGUAS = {
       c = mix(c, uEspuma, smoothstep(.80, 1., s + (ruido(vec2(vS.y*1.6, uTiempo*.6 + vS.x*9.)) - .5)*.25)*.55);`,
 };
 /** El río entero. `agua`, lo suyo (AGUAS); `cae`, cuánto se pone blanca en cada punto de una cinta (0, si nada), y `hueco`, lo oscuro de la cueva (boca-cueva.js). */
-export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco } = {}) {
+export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, piedras: tonos = ['#8197a6', '#6b8294'], penas, mas } = {}) {
   const G = new T.Group();
   const m = new T.ShaderMaterial({
     uniforms: { ...U, ...UA }, side: T.DoubleSide,
@@ -166,9 +166,10 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco } = {}) {
   for (let i = 0; i < 15; i++) {
     const an = -0.4 + (i / 15) * 6.283, R = 3.0 + az() * 0.5, x = b.x + 0.2 + Math.cos(an) * R, z = b.z + Math.sin(an) * R, s = 0.42 + az() * 0.5;
     if (Math.cos(an - Math.atan2(rioBajo[2].p.z - b.z, rioBajo[2].p.x - b.x)) > 0.72) continue; // por ahí sale el agua
-    pi.pon(roca(i), az() < 0.5 ? '#8197a6' : '#6b8294', { x, y: b.y + 0.1, z, s: Math.sin(an) < -0.2 ? s * 1.9 : s, ry: az() * 6 });
+    pi.pon(roca(i), tonos[az() < 0.5 ? 0 : 1], { x, y: b.y + 0.1, z, s: Math.sin(an) < -0.2 ? s * 1.9 : s, ry: az() * 6 });
   }
-  boca(pi, roca, hueco); // (552) la entrada de la cueva
+  mas?.(pi, G, m, bajo); // (830) lo que un mapa le pone al arroyo
+  boca(pi, roca, hueco, penas); // (552) la entrada de la cueva
   const piedras = new T.Mesh(pi.geometria(), mate());
   piedras.castShadow = piedras.receiveShadow = true;
   G.add(piedras);

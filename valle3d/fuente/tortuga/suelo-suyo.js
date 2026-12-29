@@ -1,0 +1,39 @@
+// (830) El suelo de la playa de la tortuga: el lago entra en ensenadas, la arena baja más despacio y el bejuco se riega en manchones. Toma el lugar de ../suelo-suyo.js.
+import { altoDe, dentroDe, FORMA } from './forma.js';
+import { sinMatas } from './monte.js';
+import { fbm, mezcla, paso, tope } from './util.js';
+
+/** Las ensenadas: [en qué x, medio ancho, cuánto entran]. */
+const ENTRA = [[6, 9, 22], [40, 7, 17], [26, 6, -13], [54, 6, -15], [-9, 5.5, -11], [-25, 6, 0.9], [-37, 5, 5], [74, 9, -10]];
+export const entra = (x) => ENTRA.reduce((s, [c, w, h]) => s + h * Math.exp(-(((x - c) / w) ** 2)), 0);
+export const alLago = (h, q) => mezcla(mezcla(h, Math.min(h, -0.2), paso(-15, -0.5, q)), -4.6, paso(0.5, 11, q));
+export const hunde = (z) => 9 * paso(124, 138, z);
+
+/** Los cantos de cada losa: el filo de arriba y el pie, con puntos seguidos para que la pared salga limpia. */
+export function puntosDelMonte({ altura, libre, pone }) {
+  for (const l of FORMA.losas) for (let i = 0; i < l.p.length; i++) {
+    const [ax, az] = l.p[i], [bx, bz] = l.p[(i + 1) % l.p.length], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 0.8));
+    const giro = dentroDe(l.p, (ax + bx) / 2 + ((bz - az) / L) * 0.1, (az + bz) / 2 - ((bx - ax) / L) * 0.1) > 0 ? 1 : -1, nx = ((bz - az) / L) * giro, nz = (-(bx - ax) / L) * giro;
+    for (let k = 0; k < n; k++) for (const d of [-(l.b ?? 0) - 0.04, -0.03, 0.9, 1.9, 3]) {
+      const x = mezcla(ax, bx, k / n) + nx * d, z = mezcla(az, bz, k / n) + nz * d, y = altoDe(l, x, z);
+      if (d > 0 && (k % 2 || y < 4)) continue;
+      if (Math.abs(altura(x, z) - y) < 0.7 && libre(x, z, d > 0 ? 0.7 : 0.5)) pone(x, z);
+    }
+  }
+}
+export function puntosDeLaOrilla({ costa, libre, pone, x0, x1 }) {
+  const cerca = (x, d) => x > -30 && x < 66 && Math.abs(d) < 5;
+  for (const d of [-13, -9, -6, -4.6, -3.4, -2.2, -1, 0.2, 1.6, 3.8, 6.6]) for (let x = x0; x < x1; x += cerca(x, d) ? 0.9 : 2.2) { const z = costa(x) + d; if (z > 122 && libre(x, z, cerca(x, d) ? 0.7 : 1.5)) pone(x, z); }
+}
+/** Dónde corre el bejuco: 1, un manchón; 0, arena. Lo usan el suelo, para pintar la sombra de las guías, y las matas, para ponerse encima. */
+export function sembrado(x, z, { camino, rio }) {
+  if (z < 24 || z > 127 || sinMatas(x, z) || (x > 9 && x < 29 && z > 66 && z < 84)) return 0;
+  return paso(0.565, 0.64, fbm(x * 0.085 + 31, z * 0.105 + 12, 3)) * paso(24, 34, z) * paso(0.2, 0.7, camino(x, z) - 1.8) * paso(1.6, 3.2, rio(x, z)) * (1 - paso(-13, -20, x) * paso(84, 88, z) * paso(125, 122, z)) * paso(127, 122.5, z);
+}
+export const mojado = (_x, _z, d) => Math.max(paso(4.2, 1.7, d.bajo), paso(1.75, 0.95, d.alto), paso(2.3, 0.5, d.laguna), paso(2.6, 1.2, d.arroyo));
+/** Junto al mirador de la perla, el descanso ensancha las gradas hacia afuera: ahí se para, con el valle detrás. */
+export const seAparta = (p, s, paradas) => {
+  const u = tope(1 - Math.abs(s - paradas[2] - 4.5) / 3), q = 1.5 * u * u * (3 - 2 * u);
+  p.x += 0.16 * q; p.z += 0.99 * q;
+  return p;
+};
