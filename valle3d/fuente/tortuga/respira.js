@@ -6,7 +6,7 @@ import { paso } from './util.js';
 const { max } = Math, G = (v) => (Number.isInteger(v) ? `${v}.` : `${v}`), V3 = (v) => `vec3(${v.map((x) => G(+x.toFixed(4))).join(',')})`;
 /** Cuánto obedece un punto y a qué: de 0 a 1, la cabeza; de 2 a 3, la aleta en alto; de 4 a 5, lo de atrás. */
 export function pesoDe(x, y, z) {
-  if (x > -2 && x < 17 && y > 2 && z > 28) return paso(28.8, 35, z);
+  if (x > -2 && x < 17 && y > 2 && z > 30.6) return paso(31, 37, z);
   if (z > 4 && z < 32 && y > 10 && x > 42) return 2 + paso(43.5, 53, x + max(0, y - 20) * 0.5);
   if (z < -44 && y < 12) return 4 + paso(-46, -58, z);
   return 0;
@@ -19,13 +19,17 @@ export const mueve = (ojos) => ({
   vertice: `{
     float w = piel.w;
     if (cierra > .5) {
-      vec3 C = cierra > 1.5 ? ${V3(ojos[1].c)} : ${V3(ojos[0].c)}, A = cierra > 1.5 ? ${V3(ojos[1].eje)} : ${V3(ojos[0].eje)};
-      float f = mod(uReloj + 1.3, 6.), g = ${G(CIERRA)}*max(uDuerme, smoothstep(0., .11, f)*smoothstep(.36, .17, f)), co = cos(g), se = sin(g);
-      vec3 Z = cierra > 1.5 ? ${V3(ojos[1].mira)} : ${V3(ojos[0].mira)}, q = transformed - C, n = objectNormal;
-      float h = (cierra > 1.5 ? ${G(ojos[1].cae)} : ${G(ojos[0].cae)})*smoothstep(0., .55, g), ch = cos(h), sh = sin(h);
+      bool der = cierra > 3.5 || (cierra > 1.5 && cierra < 2.5);
+      vec3 C = der ? ${V3(ojos[1].c)} : ${V3(ojos[0].c)}, A = der ? ${V3(ojos[1].eje)} : ${V3(ojos[0].eje)};
+      float f = mod(uReloj + 1.3, 6.), g = (cierra < 2.5 ? ${G(CIERRA)} : 0.)*max(uDuerme, smoothstep(0., .11, f)*smoothstep(.36, .17, f)), co = cos(g), se = sin(g);
+      vec3 Z = der ? ${V3(ojos[1].mira)} : ${V3(ojos[0].mira)}, q = transformed - C, n = objectNormal;
+      float h = (der ? ${G(ojos[1].cae)} : ${G(ojos[0].cae)})*smoothstep(0., .55, g), ch = cos(h), sh = sin(h);
       q = q*ch + cross(Z, q)*sh + Z*dot(Z, q)*(1. - ch); n = n*ch + cross(Z, n)*sh + Z*dot(Z, n)*(1. - ch);
       transformed = C + q*co + cross(A, q)*se + A*dot(A, q)*(1. - co);
-      vNormal = normalize(normalMatrix*(n*co + cross(A, n)*se + A*dot(A, n)*(1. - co)));
+      n = n*co + cross(A, n)*se + A*dot(A, n)*(1. - co);
+      // Dormida, el ojo se hunde: el párpado queda plano y no parece una pelota.
+      float s = .50*uDuerme*smoothstep(-.6, .4, dot(normalize(transformed - C), Z)); transformed -= Z*dot(transformed - C, Z)*s; n += Z*dot(n, Z)*s*1.6;
+      vNormal = normalize(normalMatrix*n);
     }
     if (w > 3.99) transformed.x += .30*sin(uReloj*.5712)*(w - 4.);
     else if (w > 1.99) {

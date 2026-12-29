@@ -38,7 +38,7 @@ export function llegada(m, v, ha, b, o) {
   const a = (CAMPO.a = new Movible()), h = (CAMPO.h = []), dos = (q, f) => m.en(q, () => a.en(q, f));
   // La cumbre: abanico por detrás, bandera a la izquierda y más alta que el abanico y que las aletas de la mochila.
   dos({ x: 8.9, y: 51.4, z: -13, rx: -0.04 }, () => granAbanico(m, a, h));
-  { const x = 1.9, z = -10, y = altura(x, z) - 0.2; b.push([x, y, z, 71.2 - y, 1.35, NARANJA]); m.torno([[0.62, -0.1], [0.5, 0.16], [0.3, 0.3], [0.16, 0.5]], '#fff1dc', { x, y: y + 0.15, z, n: 12 }); }
+  { const x = 1.9, z = -10, y = altura(x, z) - 0.2; b.push([x, y, z, 62 - y, 1.2, NARANJA]); m.torno([[0.62, -0.1], [0.5, 0.16], [0.3, 0.3], [0.16, 0.5]], '#fff1dc', { x, y: y + 0.15, z, n: 12 }); }
   m.en({ x: 13.4, y: altura(13.4, -8) + 0.02, z: -8, ry: -0.35 }, () => bancaDeConcha(m));
   [[5.4, -4.4], [12.4, -2.6], [14.9, -4.6]].forEach(([x, z], i) => { const q = { x, y: altura(x, z), z, ry: (x - 10) * 0.06, s: 1.25 }; dos(q, () => lamparaDeConcha(m, a, h, { l: [0.05 + i * 0.07, 0.2 + i * 0.07] })); });
 }
@@ -60,7 +60,7 @@ export function arrecife(m, v, ha) {
   const libre = (x, z, r) => !camino.some((q) => Math.hypot(q.p.x - x, q.p.z - z) < r), si = (x, z, r, f) => { if (libre(x, z, r)) f(en(x, z)); };
   for (const [x, z, s, k, ry] of [[17.6, -4.6, 1.15, 'rojo', -0.2], [31, -3, 0.95, 'amarillo', 0.3], [-27, -5, 0.9, 'lila', 0.4]]) si(x, z, 1.1, (y) => abanico(m, x, y, z, s * 1.4, K[k], ry));
   for (const [x, z, s, k, n] of [[-1.6, 0.6, 1, 'lila', 6], [14.6, 0.8, 0.94, 'amarillo', 6], [-13.6, -1.2, 0.8, 'menta', 5], [28.6, 1.4, 0.95, 'naranja', 6], [6.4, 8.4, 0.8, 'rosa', 5], [-20.6, 9.8, 0.8, 'amarillo', 5]]) si(x, z, 1.4, (y) => tubos(m, v, x, y, z, s * 1.35, K[k], n));
-  let n = 0; for (const [x, z, s, k] of [[19, 5.4, 1, 'rosa'], [33.6, -6, 1.1, 'menta'], [13.4, 8.6, 0.8, 'lila'], [-9.6, 8.2, 0.85, 'rojo'], [-29, 2, 0.9, 'rosa'], [16, -12, 1.2, 'lila'], [-2, -14, 1.2, 'rosa']]) si(x, z, 1.2, (y) => cuernos(m, x, y, z, s * 1.4, K[k], ++n));
+  let n = 0; for (const [x, z, s, k] of [[19, 5.4, 1, 'rosa'], [36.8, -3.4, 0.9, 'menta'], [13.4, 8.6, 0.8, 'lila'], [-9.6, 8.2, 0.85, 'rojo'], [-29, 2, 0.9, 'rosa'], [16, -12, 1.2, 'lila'], [-2, -14, 1.2, 'rosa']]) si(x, z, 1.2, (y) => cuernos(m, x, y, z, s * 1.4, K[k], ++n));
   for (const [x, z, r, k] of [[-0.6, 9.6, 1.7, 'menta'], [24, 6.4, 1.8, 'amarillo'], [-15, 6.8, 1.5, 'lila'], [9.6, 2, 1.2, 'rosa'], [-24, -2, 1.6, 'menta'], [22.4, -6, 1.6, 'naranja'], [17, 9, 1.9, 'rosa'], [-6, 6.4, 1.3, 'amarillo'], [30, 4, 1.7, 'lila']]) si(x, z, r + 0.9, (y) => cerebro(m, x, y, z, r * 1.25, K[k]));
   // Luces del arrecife: puntitos turquesa que solo se notan de noche.
   const az = semilla(417); for (let i = 0; i < 110; i++) { const a = az() * 180, r = 0.2 + az() * 0.42, [x, , z] = enCarey(a, r); if (!libre(x, z, 1.2)) continue; const y = en(x, z); v.esfera(0.1 + az() * 0.08, ['#8ff5e0', '#b9a2ff', '#ffb3cf'][i % 3], { x, y: y + 0.03, z, n: 6, m: 5 }); }

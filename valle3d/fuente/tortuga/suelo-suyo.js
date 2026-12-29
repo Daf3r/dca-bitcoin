@@ -13,6 +13,10 @@ export const hunde = (z) => 9 * paso(124, 138, z);
 
 /** Los cantos de cada losa: el filo de arriba y el pie, con puntos seguidos para que la pared salga limpia. */
 export function puntosDelMonte({ altura, libre, pone }) {
+  // Donde el suelo se corta debajo del carey y donde el arrecife se apoya en él: dos hileras juntas, arriba y al pie, y la pared baja a plomo por dentro.
+  const { en, filo } = FORMA.suyo;
+  for (let i = 0; i < 300; i++) { const a = i * 1.2; for (const d of [-0.006, 0.012]) { const [x, , z] = en(a, filo(a) + d); if (libre(x, z, 0.5)) pone(x, z); } }
+  for (let i = 0; i < 170; i++) { const a = (i / 170) * 2 * Math.PI, c = Math.cos(a); for (const d of [0.988, 1.012]) { const x = 7 + c * d * (c < 0 ? 32 : 26), z = -9 + Math.sin(a) * d * 17.5; if (libre(x, z, 0.45)) pone(x, z); } }
   for (const l of FORMA.losas) for (let i = 0; i < l.p.length; i++) {
     const [ax, az] = l.p[i], [bx, bz] = l.p[(i + 1) % l.p.length], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 0.8));
     const giro = dentroDe(l.p, (ax + bx) / 2 + ((bz - az) / L) * 0.1, (az + bz) / 2 - ((bx - ax) / L) * 0.1) > 0 ? 1 : -1, nx = ((bz - az) / L) * giro, nz = (-(bx - ax) / L) * giro;

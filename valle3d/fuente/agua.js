@@ -7,7 +7,7 @@ import { AGUA, LIMITE, mapaAlturas } from './terreno.js';
 
 export const UA = { uAgua: { value: new T.Color() }, uAguaBaja: { value: new T.Color() }, uBrillo: { value: new T.Color() }, uRio: { value: new T.Color() }, uRioBajo: { value: new T.Color() }, uEspuma: { value: new T.Color() }, uPlata: { value: 0 } }; // `uPlata`: (531) el camino de la luna llena, de 0 a 1
 export function agua(w, h) {
-  const g = new T.PlaneGeometry(3400, 1500), propios = { uAlturas: { value: mapaAlturas() }, uLim: { value: new T.Vector4(LIMITE.x0, LIMITE.z0, LIMITE.x1 - LIMITE.x0, LIMITE.z1 - LIMITE.z0) } };
+  const [ancho, largo, en] = MAR.plano ?? [3400, 1500, -522], g = new T.PlaneGeometry(ancho, largo), propios = { uAlturas: { value: mapaAlturas() }, uLim: { value: new T.Vector4(LIMITE.x0, LIMITE.z0, LIMITE.x1 - LIMITE.x0, LIMITE.z1 - LIMITE.z0) } };
   const m = new Reflector(g, {
     textureWidth: w, textureHeight: h, multisample: 0, clipBias: 0.001,
     shader: {
@@ -53,7 +53,7 @@ export function agua(w, h) {
   });
   Object.assign(m.material.uniforms, U, UA, propios);
   m.rotation.x = -Math.PI / 2;
-  m.position.set(0, AGUA, -522); // llega hasta debajo de la franja de las paradas (orilla.js)
+  m.position.set(0, AGUA, en); // llega hasta debajo de la franja de las paradas (orilla.js)
   m.renderOrder = 5;
   return m;
 }

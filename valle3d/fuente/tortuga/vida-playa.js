@@ -2,8 +2,9 @@
 // pasa nadie: los vecinos y los cinco andan más arriba. Sale del reloj de esta hora y cada ciclo cabe entero en ella, así que todos los aparatos ven lo mismo. Lo pide pueblo.js.
 import * as T from 'three';
 import { tortugaDeArena } from './costa.js';
-import { nido } from './marea.js';
+import { lineaDeMarea } from './linea-de-marea.js';
 import { alBorde } from './maqueta-corte.js';
+import { nido } from './marea.js';
 import { mate, U } from './materiales.js';
 import { MAR, estrella, manta, tortuguita, valva } from './piezas-mar.js';
 import { otraOrilla, playaDeAbajo } from './playa-abajo.js';
@@ -167,6 +168,7 @@ function quieto(dentro) {
   // La tortuga de arena, y lo que hay más abajo y en la orilla.
   en(-33.8, 118.8, { y: -0.02, ry: 0.3, s: 0.86 }, () => tortugaDeArena(m));
   playaDeAbajo(m, piso);
+  lineaDeMarea(m, piso);
   otraOrilla(m, piso, costa);
   const o = new T.Mesh(m.geometria(), mate()); o.castShadow = o.receiveShadow = true;
   return o;

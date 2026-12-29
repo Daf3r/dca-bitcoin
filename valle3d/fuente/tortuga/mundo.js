@@ -1,4 +1,5 @@
 // (830) La ficha de la montaña tortuga. Qué es cada cosa, en ../mundo.js.
+import { MAREA } from './linea-de-marea.js';
 
 export const ARBOLES_LIBRERIA = null, SEPARA_RAICES = [];
 export { prepara } from '../mundo.js';
@@ -19,6 +20,7 @@ export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATA
 export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
 /** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */
 export const MAR = {
+  plano: [9000, 2900, 178], // aquí el mar da la vuelta entera: desde el globo no se le ve la orilla
   cabeza: '', borde: '',
   fondo: `float pl = smoothstep(120., 128., P.z)*step(P.z, 189.), cerca = smoothstep(232., 242., cameraPosition.z);
           if (cerca > 0.) { vec3 su = ref; for (int i = 1; i < 5; i++) { float k = float(i)*.021; su += texture2D(tDiffuse, clamp(uv + vec2(k, k*.35), .002, .998)).rgb + texture2D(tDiffuse, clamp(uv - vec2(k, k*.35), .002, .998)).rgb; } c = mix(fondo, mix(ref, su/9., cerca), clamp(fr, 0., .62)*(1. - .5*cerca)); }
@@ -59,11 +61,8 @@ export const SUELO = {
       roca = max(al*smoothstep(.0, .8, P.y - (P.z < -12. ? .4 : 8.4)), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2)); nieve = 0.;
       piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
       piedra = mix(piedra, mix(vec3(.045,.12,.16), vec3(.09,.20,.25), bn), cu); piedra = mix(piedra, mix(vec3(.040,.150,.175), vec3(.080,.245,.250), bn), al*smoothstep(14.6, 15.6, P.y));
-      // Debajo del borde no hay carey sino su panza, en sombra; y del lado del mirador, donde el terreno tapa las placas, se pintan las que faltan: su junta clara y sus vetas de miel.
+      // Debajo del borde no hay carey sino su panza, en sombra.
       piedra = mix(piedra, mix(vec3(.52,.42,.30), vec3(.66,.54,.38), bn), cu*smoothstep(14.4, 13.4, P.y));
-      { vec2 k = vec2(atan(P.z + 8., P.x - 3.)*6.1, (P.y - 14.6)/5.3); k.x += .5*mod(floor(k.y), 2.); vec2 d = fract(k) - .5, w = abs(d)*vec2(6.2, 5.3); float ju = min(3.1 - w.x, 2.65 - w.y), az = atan(d.y, d.x) + azar1(floor(k))*6.28, r = length(d);
-        vec3 pl = mix(vec3(.10,.38,.42), vec3(.04,.20,.28), smoothstep(.05, .5, r)); pl = mix(pl, vec3(.50,.52,.34), smoothstep(-.2, 1., sin(az*5.))*smoothstep(.48, .08, r)*.5); pl = mix(vec3(.80,.70,.50), pl, smoothstep(.16, .5, ju));
-        piedra = mix(piedra, pl, cu*smoothstep(25., 28., P.x)*smoothstep(-24., -21., P.z)*smoothstep(14.4, 15.2, P.y)); }
       { vec3 co = mix(vec3(.70,.24,.27), vec3(.86,.42,.30), smoothstep(.35, .65, cn)); co = mix(co, vec3(.52,.28,.60), smoothstep(.55, .75, ruido(P.xz*.16 + 21.))); co = mix(co, vec3(.95,.70,.52), smoothstep(.62, .8, bn)*.2); float es = fract((P.y - 31.6)/3.9); co *= mix(.72, 1.06, smoothstep(.0, .5, es)); co = mix(co, vec3(.97,.80,.66), smoothstep(.74, .86, es)*smoothstep(1., .93, es)*.7); piedra = mix(piedra, co*(.86 + .22*an), ar); }
       prado = mix(vec3(.50,.50,.24), vec3(.66,.61,.33), smoothstep(.25, .75, ruido(P.xz*2.2)));
       if (uSeca > .004) { prado = mix(prado, vec3(.80, .66, .36)*(.86 + .2*ruido(P.xz*2.2)), uSeca*.9); piedra = mix(piedra, mix(piedra, vec3(dot(piedra, vec3(.3, .55, .15)))*vec3(1.30, 1.08, .92), .34)*1.06, uSeca*ar); }
@@ -71,8 +70,10 @@ export const SUELO = {
       are = max(max(vZona.x, smoothstep(86., 97., P.z + (hn - .5)*16.)*smoothstep(3.4, 1.6, P.y))*(1. - roca), 1. - roca); are *= 1. - .42*smoothstep(.35, .95, vZona.z)*smoothstep(.34, .66, ruido(P.xz*1.35 + 17.) + (vZona.z - .5)*.22 + (hf - .5)*.12);
       // Las dunas: un lomo claro, su cresta y el lado de sotavento, más tostado; encima, las rayitas que deja el viento.
       float du = P.z*.115 + ruido(P.xz*vec2(.055, .07) + 11.)*2.6 + P.x*.035, df = fract(du), lomo = smoothstep(0., .72, df)*(1. - smoothstep(.86, 1., df)), sota = smoothstep(.74, .90, df)*(1. - smoothstep(.93, 1., df)), fuera = smoothstep(.2, 1.4, P.y)*(1. - smoothstep(92., 98., P.z)*.75);
-      float ray = sin(P.z*5.2 + P.x*1.1 + ruido(P.xz*.45)*7.)*smoothstep(.45, .75, ruido(P.xz*.16 + 4.))*smoothstep(150., 70., distance(P, cameraPosition));
-      arena = mix(vec3(.80,.62,.36), vec3(.91,.75,.49), smoothstep(-.3, .7, P.y + hf*.3)); arena = mix(arena, vec3(.93,.80,.57), lomo*.75*fuera); arena = mix(arena, vec3(.76,.55,.36), sota*.62*fuera); arena *= 1. + .035*ray;
+      float rf = P.z*5.2 + P.x*1.1 + ruido(P.xz*.45)*7., cerca = smoothstep(150., 85., distance(P, cameraPosition)), ray = (sin(rf) + .45*sin(rf*2. + 1.1))*smoothstep(.36, .66, ruido(P.xz*.13 + 4.))*cerca, mareaz = P.z - (${MAREA}), mojo = smoothstep(-.5, 1.1, mareaz + (hf - .5)*.8)*smoothstep(108., 114., P.z)*smoothstep(-86., -76., P.x);
+      arena = mix(vec3(.80,.62,.36), vec3(.91,.75,.49), smoothstep(-.3, .7, P.y + hf*.3)); arena = mix(arena, vec3(.93,.80,.57), lomo*.75*fuera); arena = mix(arena, vec3(.76,.55,.36), sota*.62*fuera); arena *= 1. + .062*ray*(1. - mojo);
+      // Lo que mojó la marea de anoche: arena más oscura y lisa, con las rayitas de espuma que fue dejando al bajar.
+      arena = mix(arena, arena*vec3(.80, .77, .74), mojo*.62*smoothstep(26., 6., mareaz)); { float es = abs(fract(mareaz*.30 + ruido(P.xz*.21 + 9.)*1.1 - .25) - .5); arena = mix(arena, vec3(.97,.90,.76), mojo*smoothstep(.055, .012, es)*smoothstep(.40, .62, ruido(P.xz*.34 + 2.))*cerca*.55); }
       arena = mix(arena, vec3(.68,.49,.31), .85*smoothstep(.12, -.22, P.y + (hf - .5)*.16)*smoothstep(121., 127., P.z)); arena = mix(arena, vec3(.83,.63,.42), smoothstep(.18, .62, inc)*.55);
       c = mix(c, arena, smoothstep(.42, .62, are + (hf - .5)*.25));
       c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));

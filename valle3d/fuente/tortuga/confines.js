@@ -1,4 +1,4 @@
-// (830) Lo que se ve lejísimos desde la montaña tortuga: las lomas del otro lado del agua y, delante, la montaña que ya se subió, con su camino entero. Toma el lugar de ../confines.js.
+// (830) Lo que se ve lejísimos desde la montaña tortuga: la montaña que ya se subió, en su isla, con su camino entero. Toma el lugar de ../confines.js.
 import * as T from 'three';
 import { brillo, halos } from './camino.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
@@ -7,10 +7,9 @@ import { LA_DE_ANTES, PICO } from './monte.js';
 import { materialSuelo } from './suelo.js';
 import { mezcla, Modelo, ruido, tope } from './util.js';
 
-export { fondoDeFranja, VOLCAN } from '../confines.js';
-/** Delante del camino de la montaña de antes no hay pinos: se ve entero, de la playa a la cumbre. */
-export const sinPinos = (px) => px > 236 && px < 452;
-export const confines = () => [laDeAntes({ px: 400, d: 820, k: 0.4 })];
+export { fondoDeFranja } from '../confines.js';
+/** Chica y lejos: la cumbre queda por debajo del renglón de «valen», y de noche su camino encendido no cruza ninguna cifra. */
+export const confines = () => [laDeAntes({ px: 372, d: 1040, k: 0.21 })];
 /** `px`: dónde cae en el lienzo de la portada; `d`: a cuántos metros; `k`: cuánto mide. */
 function laDeAntes({ px, d, k }) {
   const C = LA_DE_ANTES.camino(), G = new T.Group(), cen = rayo(px, HORIZONTE, d), Q = (((872 - 150) * d) / F) * k / 57, BAJA = -1.5;
