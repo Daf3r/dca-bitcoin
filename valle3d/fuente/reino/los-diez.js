@@ -7,3 +7,4 @@ export const visten = (c) => { visten1(c); visten2(c); };
 export { anchos, guiones, invitan, prenden } from './guiones-reino.js';
 export { fino, TURNOS } from './pasos-reino.js';
 export { MOMENTO_MUNDO, ratoMundo } from './horas-reino.js';
+export const terraza = 'mirador';

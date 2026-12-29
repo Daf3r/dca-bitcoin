@@ -46,7 +46,7 @@ import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
 import { MIRADOR_OBRA } from './cuadrilla.js';
 import { MIRADOR } from './fogata.js';
-import { fugaces, mirador } from './geminidas.js';
+import { fugaces, mirador as miraEstrellas } from './geminidas.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { PISO, pueblo } from './pueblo.js';
 import { MIRA_PESCA, pesca } from './pesca.js';
@@ -219,7 +219,7 @@ export async function montar(lienzo, op) {
   /** Cómo arranca y frena «Tú» al subir. */
   const suaveSube = (u) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
   let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
-  const tv = enLaTele({ e, sinEspejo, osos, vecinas: caras().filter((c) => c[3]), hermanos: (s) => [...her.caras(s), ...(gua?.caras() ?? []).map(({ x, y, z }) => [x, y, z, 2.4])], plaza: {
+  const tv = enLaTele({ e, sinEspejo, osos, vecinas: caras().filter((c) => c[3]), hermanos: (s) => [...her.caras(s), ...(gua?.caras() ?? mirador?.caras() ?? []).map(({ x, y, z }) => [x, y, z, 2.4])], plaza: {
     estorbos: () => mom?.estorbos ?? [], quietos: () => !mom?.deCamino,
     otros: (u) => [...Object.values({ ...vis.mascotas(u), ...vis.familia(u) }).map(({ x, z }) => ({ x, z, r: 1.35 })), ...vec.todos.filter((o) => o.obj.visible).map((o) => ({ x: o.obj.position.x, z: o.obj.position.z, r: 2.15 }))],
   }, cosas: () => avisos.sitios.slice(0, avisos.van).map((q) => [q.x, q.y, q.z, 1.3, 3.4]), gorro: () => { yo.obj.traverse((o) => { if (o.isSkinnedMesh) o.boundingBox = null; }); return new T.Box3().setFromObject(yo.obj).max.y - yo.obj.position.y; },
@@ -390,7 +390,7 @@ export async function montar(lienzo, op) {
   let enFoto = 0; // en una captura, por dónde va el vuelo a la cumbre
   let acampa = '', enCumbre = false; // `enCumbre`: hoy se llegó a la cumbre (555)
   // ── (532) Las Gemínidas ──
-  const ronda = enRueda(osos, compa.grupo), cieloAbierto = mirador(osos), lluviaE = fugaces();
+  const ronda = enRueda(osos, compa.grupo), cieloAbierto = miraEstrellas(osos), lluviaE = fugaces();
   let gem = 0, desfase = 0, ultimo = null;
   /** Los segundos de la hora, para que todos vean la misma estrella: los del reloj de la app, sin los saltitos de preguntarlo cada poco. */
   const segundo = () => (((reloj + desfase) % 3600) + 3600) % 3600;
@@ -451,7 +451,7 @@ export async function montar(lienzo, op) {
   /** De qué sitio se va y a cuál: la canción de la rockola también cuenta. */
   // (784) Desde la plaza la ceiba ocultaba la entrega y la librería quedaba
   // fuera de cuadro. Conservar los dos puntos de vista al seguir la carta.
-  const miraHermanos = () => { const a = her.anda; return a?.paso || a?.mira || ''; };
+  const miraHermanos = () => { const a = her.anda; return mirador?.visitas.grupo.visible ? 'visitaPrado' : a?.paso || a?.mira || ''; };
   const correo = () => {
     const r = miraHermanos();
     if (r === 'cartero' || r === 'libreria' || r === 'pasoCorreo') {
@@ -462,6 +462,25 @@ export async function montar(lienzo, op) {
   const mirador1 = (m) => (m === 'reparten' ? correo : m === 'rockola' ? miraRockola(roc.id, as < 1) : funcion?.mirador(m) ?? AFUERA[m]), afuera = (m) => { const v = mirador1(m); return typeof v === 'function' ? v() : v; };
   // (665) Quienes solo viven en un mundo se bajan con el valle ya pintado y asentado (aparte.js): mientras llegan manda lo de siempre, y entran caminando, como en cualquier cambio de turno.
   let diez = hay('los-diez'), vienen = false, ofi = null;
+  let mirador = null, suben = false;
+  function abreMirador(m) {
+    if (destruido || mirador || !m) return;
+    llegan(m.visten);
+    mirador = m.mirador();
+    e.add(mirador.grupo, mirador.visitas.grupo);
+    sinEspejo(mirador.grupo, mirador.visitas.grupo);
+    her.visitas.juegos?.invita(mirador.visitas);
+  }
+  function traeMirador() {
+    if (!diez?.terraza || suben || mirador || destruido) return;
+    suben = true;
+    Promise.all([trae(diez.terraza),trae('peluche')]).then(([m, invitado]) => {
+      if (destruido) return;
+      if (!pel) llegan(invitado.visten);
+      abreMirador(m);
+      pide();
+    }).catch(() => { suben = false; });
+  }
   /** (666) Los que trabajan fuera de la plaza: el tren, el taller y la palma. */
   const empleos = () => { ofi = diez.oficios?.(tr); if (ofi) e.add(ofi.grupo); };
   if (diez) { llegan(diez.visten); empleos(); }
@@ -472,6 +491,7 @@ export async function montar(lienzo, op) {
   // (730) El cachorrito, en su propio archivo: se baja cuando le toca salir.
   let pel = hay('peluche'), viene = false;
   if (pel) llegan(pel.visten);
+  if (diez?.terraza && pel) abreMirador(hay(diez.terraza));
   /** (733) A qué horas anda suelto por la plaza: antes de cocinar se va a poner el uniforme. (768) Con los hermanos, nunca: va con ellos. */
   const juegan = (h = dia.hora ?? 12) => h >= (dia.hermanos ? 7.75 : 7) && h < 17.5 && !(dia.hermanos && her.visitas.juegos);
   const cenan = (d = dia) => d.hermanos?.ratos?.some(([r, a, b]) => r === 'cenan' && (d.hora ?? 12) > a - 0.17 && (d.hora ?? 12) < b + 0.05), con = { compania: () => Boolean(dia.hermanos), cena: () => cenan() }, conCena = (tarde) => { for (const q in con) if (!her.visitas[q] && con[q]()) { her.suma(pel[q]({ tarde }), q); her.visitas[q].abriga?.(Boolean(dia.navidad)); sinEspejo(her.grupo); } };
@@ -501,7 +521,13 @@ export async function montar(lienzo, op) {
     return esperandoOficios ??= trae('oficios-casa').then(armaOficios).finally(() => { esperandoOficios = null; });
   }
   const losJuegos = (d) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < 19.6 ? Promise.all([trae('los-juegos'), trae('otras-rondas').catch(() => null)]).then(([m]) => { jue = m; }).catch(() => {}) : null);
-  const juntos = () => { if (jue && !her.visitas.juegos) { her.suma(jue.juegos(her.visitas), 'juegos'); sinEspejo(her.grupo); } };
+  const juntos = () => {
+    if (!jue || her.visitas.juegos) return;
+    const juegos = jue.juegos(her.visitas);
+    if (mirador) juegos.invita(mirador.visitas);
+    her.suma(juegos, 'juegos');
+    sinEspejo(her.grupo);
+  };
   // Si al abrir ya le toca, se pide mientras se arma el valle: llega antes de que se enseñe, y ya está en lo suyo. Si tarda, viene caminando.
   let seEnsena = false;
   const alInstante = () => FOTO || !cuadro || !seEnsena || reposo.matches;
@@ -537,6 +563,7 @@ export async function montar(lienzo, op) {
     }).catch(() => { viene = false; });
   };
   const losTrae = () => {
+    traeMirador();
     if (VIGILAN && !gua && !tras && !destruido) { tras = true; trae(VIGILAN).then((m) => { if (!destruido) { vigila(m); pide(); } }).catch(() => { tras = false; }); }
     if (diez || vienen || destruido || !losEspera(dia)) return;
     vienen = true;
@@ -545,6 +572,7 @@ export async function montar(lienzo, op) {
       const antes = momentoDe(dia);
       llegan(m.visten);
       diez = m;
+      traeMirador();
       mom?.suma(m, reposo.matches);
       empleos();
       ponDia({}, antes);
@@ -970,7 +998,9 @@ export async function montar(lienzo, op) {
     cueva: {},
     arriba: {}, // (553) sentado con los tres (otra-orilla.js: asiento)
     // (681) Con los tres hermanos, donde anden: cada rato tiene su toma. En el saludo, junto a «Tú»; si están en su nieve, la cumbre.
-    get tres() { const r = miraHermanos(), m = r && MIRAS[RATO[r]?.prado ? 'prado' : r]; if (m) return { p: m[0], o: m[1], fov: m[2] };
+    get tres() {
+      if (mirador?.visitas.grupo.visible) return mirador.visitas.vista;
+      const r = miraHermanos(), m = r && MIRAS[RATO[r]?.prado ? 'prado' : r]; if (m) return { p: m[0], o: m[1], fov: m[2] };
       if (r !== 'saludan') return VISTAS.cumbre;
       // Junto a «Tú» en el camino: caben los cuatro, estén a la altura que estén.
       const l = [[tu.p, 7.8], ...her.junto], x = l.map(([q]) => q.x), y = l.flatMap(([q, a]) => [q.y, q.y + a]), z = Math.max(...l.map(([q]) => q.z)) + 34, medio = (q) => (Math.min(...q) + Math.max(...q)) / 2, cx = medio(x), cy = medio(y);
@@ -1186,6 +1216,7 @@ export async function montar(lienzo, op) {
     cam.setViewOffset(an, h, -(sitioTaller?.x ?? 0) / 2, -(sitioTaller?.y ?? 0) / 2, an, al);
   }
   const vista = (k) => {
+    if (k === 'mirador' && mirador) return mirador.vista(as, an, cartelTaller);
     if (oficio && k === juguetes?.lugar(oficio)?.vista) return juguetes.toma(oficio, as, sitioTaller);
     if (VIVAS[k]) return VIVAS[k].pose;
     const v = VISTAS[k];
@@ -1700,6 +1731,19 @@ export async function montar(lienzo, op) {
     juguetes?.mueve(dt, reposo.matches && !FOTO);
     osos.acompana(her.activo ? Object.values(her.sitios) : []);
     her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta), sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), estrellas: cieloAbierto.abajo, llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
+    if (mirador) {
+      const cerca = cual === 'mirador' || (saleDe === 'mirador' && tP < 1);
+      const alta = mirador.mueve(reloj, laHora(), as, reposo.matches && !FOTO, cerca, Boolean(dia.hermanos));
+      const visita = mirador.visitas.estreno();
+      if (alta || visita) {
+        const nuevos = [];
+        if (alta) nuevos.push(mirador.grupo);
+        if (visita) nuevos.push(mirador.visitas.grupo);
+        sinEspejo(...nuevos);
+        revisa = true;
+        if (!FOTO) compila(nuevos);
+      }
+    }
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
     tv.cartero?.mueve(reloj);
@@ -1865,7 +1909,7 @@ export async function montar(lienzo, op) {
       get lista() { return juguetes?.lista ?? []; },
       get actual() { return oficio; },
       cartel(derecha, abajo, mandos) {
-        if (!oficio || destruido) return;
+        if (destruido || (!oficio && cual !== 'mirador')) return;
         cartelTaller = { derecha, abajo, mandos };
         separaCartel();
         if (tP === 1) pose = vista(cual);
@@ -1977,6 +2021,14 @@ export async function montar(lienzo, op) {
       const b = rellanos.poza, [ax, ay] = enPantalla(v4.set(b.x + 0.3, b.y + 1.1, b.z - 2)), m = Math.abs(enPantalla(v4, 1, 0)[0] - ax);
       return Math.abs(x - ax) < Math.max(20, m * 2.3) && Math.abs(y - ay) < Math.max(22, m * 2.6);
     },
+    get mirador() { return mirador && { cartel: mirador.cartel, indice: mirador.indice, duelo: mirador.duelo, prado: mirador.visitas.cartel }; },
+    otraFuncion(reto = false) { mirador?.siguiente(reto); pide(); },
+    enMirador(x, y) {
+      if (!mirador || guia || gru.dentro || libre || cual !== 'portada' || tP < 1) return false;
+      const p = mirador.centro, [a, b] = enPantalla(p, 0, 1);
+      const m = Math.abs(enPantalla(p, 1, 1)[0] - a);
+      return Math.abs(x - a) < Math.max(20, m * 5.9) && Math.abs(y - b) < Math.max(19, m * 5);
+    },
     /** (553) ¿Ese punto cae en la cumbre: el mirador, la bandera o la nieve de arriba? */
     enCumbre(x, y) {
       if (guia || gru.dentro || (cual !== 'portada' && cual !== 'cumbre') || tP < 1) return false;
@@ -2007,7 +2059,7 @@ export async function montar(lienzo, op) {
     get juntoA() { return alla.hace && alla.hace !== 'saluda' ? ori.alcanzado?.m ?? null : paseo.d?.llegada ?? null; },
     /** Sube la escena de la orilla estos píxeles. */
     alza(px) { if (px === undefined) return alza.k * al; alza.a = px / al; pide(); return px; },
-    cajasOsos: () => [caja('osos'), ...CARAS.map((p) => [...enPantalla(p, -1.4, 1.3), ...enPantalla(p, 1.4, -1.3)]), ...her.junto.map(([p, m]) => [...enPantalla(p, -2.2, m), ...enPantalla(p, 2.2)]), ...(gua?.caras() ?? []).map((p) => [...enPantalla(p, -1.9, 1.9), ...enPantalla(p, 1.9, -1.9)])], // los de la cumbre, siempre los primeros
+    cajasOsos: () => [caja('osos'), ...CARAS.map((p) => [...enPantalla(p, -1.4, 1.3), ...enPantalla(p, 1.4, -1.3)]), ...her.junto.map(([p, m]) => [...enPantalla(p, -2.2, m), ...enPantalla(p, 2.2)]), ...(gua?.caras() ?? mirador?.caras() ?? []).map((p) => [...enPantalla(p, -1.9, 1.9), ...enPantalla(p, 1.9, -1.9)])], // los de la cumbre, siempre los primeros
     cajaTu: () => cajaDe(yo),
     /** (673) Dónde anda cada uno de los tres hermanos y en qué. Lo usan las pruebas. */
     get hermanos() { return her.activo ? { sitios: her.sitios, viajes: her.viajes, ...her.anda, cena: Boolean(her.visitas.cena?.grupo.visible), con: her.visitas.compania?.sitios ?? {} } : null; },
@@ -2209,6 +2261,7 @@ export async function montar(lienzo, op) {
       gru.destruye();
       clearTimeout(tAdelanta);
       juguetes?.destruye();
+      mirador?.destruye();
       alla.destruye();
       ori.destruye();
       viva = false;
