@@ -11,26 +11,17 @@ export function pesoDe(x, y, z) {
   if (z < -44 && y < 12) return 4 + paso(-46, -58, z);
   return 0;
 }
-/** Lo que gira el párpado de arriba al cerrarse, en radianes. */
-export const CIERRA = 1.5;
-/** Un saludo cada dos minutos: tres vaivenes en nueve segundos. La respiración, cada siete segundos y medio; el parpadeo, cada seis. `ojos`: de cada uno, su centro, el eje de su párpado, hacia dónde mira y cuánto le cae el párpado: al bajar se endereza, que a medio cerrar y caído se vería triste. */
+/** Un saludo cada dos minutos: tres vaivenes en nueve segundos. La respiración, cada siete segundos y medio; el parpadeo, cada seis. `ojos`: de cada uno, su centro y el eje de su párpado (parpados.js). */
 export const mueve = (ojos) => ({
   cabeza: 'uniform float uReloj, uDuerme;',
   vertice: `{
     float w = piel.w;
-    if (cierra > .5) {
-      bool der = cierra > 3.5 || (cierra > 1.5 && cierra < 2.5);
-      vec3 C = der ? ${V3(ojos[1].c)} : ${V3(ojos[0].c)}, A = der ? ${V3(ojos[1].eje)} : ${V3(ojos[0].eje)};
-      float f = mod(uReloj + 1.3, 6.), baja = max(uDuerme, smoothstep(0., .11, f)*smoothstep(.36, .17, f)), g = (cierra < 2.5 ? ${G(CIERRA)} : 0.)*baja, co = cos(g), se = sin(g);
-      vec3 Z = der ? ${V3(ojos[1].mira)} : ${V3(ojos[0].mira)}, q = transformed - C, n = objectNormal;
-      float h = (der ? ${G(ojos[1].cae)} : ${G(ojos[0].cae)})*smoothstep(0., .55, g), ch = cos(h), sh = sin(h);
-      q = q*ch + cross(Z, q)*sh + Z*dot(Z, q)*(1. - ch); n = n*ch + cross(Z, n)*sh + Z*dot(Z, n)*(1. - ch);
+    if (abs(cierra) > 5.) {
+      vec3 C = cierra > 0. ? ${V3(ojos[1].c)} : ${V3(ojos[0].c)}, A = cierra > 0. ? ${V3(ojos[1].eje)} : ${V3(ojos[0].eje)};
+      float f = mod(uReloj + 1.3, 6.), baja = max(uDuerme, smoothstep(0., .13, f)*smoothstep(.40, .19, f)), g = (abs(cierra) - 10.)*baja, co = cos(g), se = sin(g);
+      vec3 q = transformed - C, n = objectNormal;
       transformed = C + q*co + cross(A, q)*se + A*dot(A, q)*(1. - co);
       n = n*co + cross(A, n)*se + A*dot(A, n)*(1. - co);
-      // Al cerrarse, lo que asoma debajo del párpado de arriba es el de abajo, del color de la cara: no queda blanco ni pupila.
-      if (cierra > 2.5) vColor.rgb = mix(vColor.rgb, ${V3(ojos[0].bajo)}, smoothstep(.72, .98, baja));
-      // Dormida, el ojo se hunde: el párpado queda plano y no parece una pelota.
-      float s = .50*uDuerme*smoothstep(-.6, .4, dot(normalize(transformed - C), Z)); transformed -= Z*dot(transformed - C, Z)*s; n += Z*dot(n, Z)*s*1.6;
       vNormal = normalize(normalMatrix*n);
     }
     if (w > 3.99) transformed.x += .30*sin(uReloj*.5712)*(w - 4.);

@@ -1,6 +1,8 @@
 // (830) La tortuga: su caparazón de carey, las aletas, la cabeza, la panza y la cola. La forma, en forma.js; la piel, en pellejo.js; lo que se mueve, en respira.js.
 import * as T from 'three';
 import { FORMA } from './forma.js';
+import { OJO } from './mirada.js';
+import { cuenca, hunde, ojo } from './parpados.js';
 import { alDerecho, ARO, cose, manta, pielDeTortuga } from './pellejo.js';
 import { pesoDe } from './respira.js';
 import { altura, camino, rellanos } from './terreno.js';
@@ -30,6 +32,14 @@ function placaDeCarey(cu, pol, { alto = 1.5, tonos, sem = 1, n = 6 } = {}) {
   const g = manta(F.length, M, (j, l) => { const [k, h] = F[l], v = V(k, l ? h * alto : h, j); C.copy(K[l < 1 ? 0 : 1]); if (l < 1) C.multiplyScalar(0.62); else C.lerp(K[2], paso(0.98, 0.5, k)).lerp(K[3], (0.25 + claro) * paso(0.6, 0.05, k)); return [v.x, v.y, v.z, `#${C.getHexString()}`]; });
   alDerecho(g[0], V(0.01, 0, 0).N); cu.pon(...g, { piel: (i) => { const [k] = F[i % F.length], a = (Math.floor(i / F.length) / M) * ARO; return [sem * 10 + Math.cos(a) * k, Math.sin(a) * k, -1]; } }); PLACAS_T.push({ V, M, F, alto, c: V(0.01, alto, 0) });
 }
+/** Un racimo de lapas: conitos de cal con su boca, pegados donde nadie los rasca. `M4`, el sitio: su `y` sale de la superficie. */
+function lapas(c, M4, sem, n = 5) {
+  const az = semilla(sem * 17 + 5), m = c.m; c.m = m.clone().multiply(M4);
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + az(), d = i ? 0.34 + 0.13 * i : 0, r = 0.42 - 0.035 * i, Q = 8, F = [[1, -0.12], [0.8, 0.3], [0.52, 0.62], [0.4, 0.66], [0.3, 0.42], [0.02, 0.36]], C = ['#c9b79c', '#efe2cb', '#f6ead6', '#d8c4a4', '#a08a76', '#7d6a5a'], ox = Math.cos(a) * d, oz = Math.sin(a) * d;
+    const g = manta(F.length, Q, (k, f) => { const t = (k / Q) * ARO, w = r * F[f][0] * (1 + (f < 3 ? 0.13 * (k % 2 ? 1 : -1) : 0)); return [ox + Math.cos(t) * w, F[f][1] * r * 1.25, oz + Math.sin(t) * w, C[f]]; }); alDerecho(g[0], (k) => (k % F.length < 3 ? { x: g[0].attributes.position.getX(k) - ox, y: 0.4, z: g[0].attributes.position.getZ(k) - oz } : null)); c.pon(...g); }
+  c.m = m;
+}
+const asiento = (p, n) => { const x = new T.Vector3(0.3, 0.1, 1).cross(n).normalize(); return new T.Matrix4().makeBasis(x, n.clone(), new T.Vector3().crossVectors(x, n)).setPosition(p); };
 export const PLACAS_T = [], ALA_T = []; // para las fiestas: cada placa y la orilla de los pétalos
 export function carey(cu) {
   PLACAS_T.length = ALA_T.length = 0;
@@ -63,13 +73,13 @@ export function carey(cu) {
 class Cuerpo {
   constructor() { this.g = []; this.m = new T.Matrix4(); }
   en(donde, f) { const a = this.m; this.m = a.clone().multiply(new T.Matrix4().compose(new T.Vector3(donde.x ?? 0, donde.y ?? 0, donde.z ?? 0), new T.Quaternion().setFromEuler(new T.Euler(donde.rx ?? 0, donde.ry ?? 0, donde.rz ?? 0, 'YXZ')), new T.Vector3(donde.s ?? donde.sx ?? 1, donde.s ?? donde.sy ?? 1, donde.s ?? donde.sz ?? 1))); f(); this.m = a; }
-  /** `piel(i)` → [u, v, escamas]; `ojo`: 1 o 2, el párpado que se cierra; 3 o 4, el ojo que tapa. */
-  pon(geo, color, { piel = () => [0, 0, 0], ojo = 0 } = {}) {
+  /** `piel(i)` → [u, v, escamas]; `cierra(i)`, en los párpados: 10 más lo que gira al cerrarse, y el signo dice cuál (respira.js). */
+  pon(geo, color, { piel = () => [0, 0, 0], cierra = null } = {}) {
     const g = geo.index ? geo : geo.setIndex([...Array(geo.attributes.position.count).keys()]), n = g.attributes.position.count, c = color instanceof Float32Array ? color : new Float32Array(n * 3), s = new Float32Array(n * 4);
     if (c !== color) { const k = new T.Color(color); for (let i = 0; i < n; i++) k.toArray(c, i * 3); }
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
     g.applyMatrix4(this.m); const p = g.attributes.position; for (let i = 0; i < n; i++) s.set([...piel(i), pesoDe(p.getX(i), p.getY(i), p.getZ(i))], i * 4);
-    g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('piel', new T.BufferAttribute(s, 4)); g.setAttribute('cierra', new T.BufferAttribute(new Float32Array(n).fill(ojo), 1)); this.g.push(g);
+    g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('piel', new T.BufferAttribute(s, 4)); g.setAttribute('cierra', new T.BufferAttribute(Float32Array.from({ length: n }, (_, i) => cierra?.(i) ?? 0), 1)); this.g.push(g);
   }
   esfera(r, color, donde, { n = 16, ...o } = {}) { this.en(donde, () => this.pon(new T.SphereGeometry(r, n, Math.round(n * 0.66)), color, o)); }
   malla(material) {
@@ -89,7 +99,7 @@ function placaDePiel(c, M4, a, b, color, canto, { n = 6, alto = 0.24, giro = 0 }
 function cose2(g, filas, cols) { const N = g.attributes.normal; for (let j = 0; j < filas; j++) { const a = j, b = cols * filas + j, v = [0, 1, 2].map((k) => N.array[a * 3 + k] + N.array[b * 3 + k]), L = Math.hypot(...v) || 1; for (const q of [a, b]) N.setXYZ(q, v[0] / L, v[1] / L, v[2] / L); } }
 
 /** Una aleta: larga, con el canto de adelante grueso, piel por las dos caras y sus placas grandes en hilera, también por debajo. `cara`: hacia dónde mira su lado de arriba. */
-function aleta(c, A, cara = [0, 1, 0], { placas = 14, debajo = false } = {}) {
+function aleta(c, A, cara = [0, 1, 0], { placas = 14, debajo = false, conLapas = [] } = {}) {
   const NA = new T.Vector3(...cara).normalize(), K = new T.CatmullRomCurve3(A.map(([x, z, y, r]) => new T.Vector3(x, y - r * 0.4, z))), largo = K.getLength(), N = 44, S = 30;
   const eje = (t) => { const q = K.getPoint(t), d = K.getTangent(t), l = new T.Vector3().crossVectors(d, NA).normalize(), n = new T.Vector3().crossVectors(l, d).normalize(); return { q, d, l, n }; };
   const W = (t) => { const s = t * (A.length - 1), i = Math.min(A.length - 2, Math.floor(s)), k = suaveT(s - i); return mezcla(A[i][3], A[i + 1][3], k) * Math.sqrt(tope(t / 0.05 + 0.06) * tope((1 - t) / 0.055 + 0.001)); }, uv = [];
@@ -100,6 +110,7 @@ function aleta(c, A, cara = [0, 1, 0], { placas = 14, debajo = false } = {}) {
     return [q.x, q.y, q.z, tinte(v > 0 ? tinte(PIEL[0], PIEL[1], v * 0.5) : tinte(PIEL[0], '#8fb0d6', -v * 1.1), PANZA, paso(0.3, 0.02, Math.abs(v + 0.1)) * 0.72)];
   });
   const P = g[0].attributes.position.array; alDerecho(g[0], (i) => { const q = K.getPoint(Math.floor(i / (S + 1)) / N); return { x: P[i * 3] - q.x, y: P[i * 3 + 1] - q.y, z: P[i * 3 + 2] - q.z }; }); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] });
+  for (const [t, u, s] of conLapas) { const e = eje(t), w = W(t), h = Math.sqrt(1 - u * u), n = e.n.clone().multiplyScalar(s * h).addScaledVector(e.l, u * 0.5).normalize(); lapas(c, asiento(e.q.clone().addScaledVector(e.l, u * w).addScaledVector(e.n, s * w * 0.4 * h), n), Math.round(t * 90 + u * 30 + s), 5); }
   for (const s of debajo ? [1, -1] : [1]) for (let i = 0; i < placas; i++) for (const l of [-1, 1]) {
     const t = 0.07 + (i + (l > 0 ? 0.35 : 0)) * (0.9 / placas), e = eje(t), w = W(t), u = 0.66 * l, k = w * 0.235, n = e.n.clone().multiplyScalar(s * Math.sqrt(1 - u * u)).addScaledVector(e.l, u * 0.4).normalize(), q = e.q.clone().addScaledVector(e.l, u * w).addScaledVector(e.n, s * w * 0.4 * Math.sqrt(1 - u * u) + 0.04), d = e.d.clone().addScaledVector(n, -e.d.dot(n)).normalize();
     placaDePiel(c, new T.Matrix4().makeBasis(d, n, new T.Vector3().crossVectors(d, n)).setPosition(q), k * 1.2, k, i % 3 === 1 ? '#f0dca6' : HONDO, i % 3 === 1 ? '#d9bd7c' : '#26386a', { alto: 0.2, giro: i * 0.4 });
@@ -120,40 +131,30 @@ function frente(x, y) {
 }
 /** Un punto de la cara y hacia dónde mira ahí su piel. */
 function enCara(x, y) { const e = 0.12, z = frente(x, y), n = new T.Vector3(-(frente(x + e, y) - frente(x - e, y)) / (2 * e), -(frente(x, y + e) - frente(x, y - e)) / (2 * e), 1).normalize(); return { p: new T.Vector3(x, y, z), n }; }
-/** Los ojos: dónde, cuánto se abren hacia los lados y su tamaño. Miran casi de frente, un poco hacia el pueblo. */
-const OJO = { x: 3.95, y: 2.35, z: 4.75, ry: 0.34, rx: -0.04, rz: 0.1, r: 2.42, sx: 1 };
 const enMundo = (() => { const m = new T.Matrix4().compose(new T.Vector3(CAB.x, CAB.y, CAB.z), new T.Quaternion().setFromEuler(new T.Euler(CAB.rx, CAB.ry, 0, 'YXZ')), new T.Vector3(CAB.s, CAB.s, CAB.s)); return m; })();
-/** Cuánto cae el párpado hacia afuera: con la punta de adentro más alta, la mirada es dulce; al revés, enojada. El de la izquierda cae más: la cabeza está vuelta hacia el pueblo, y de frente se vería al revés. */
-const CAE = { [-1]: 0.56, 1: 0.32 };
-const OJOS = [-1, 1].map((l) => { const eje = (...v) => new T.Vector3(...v).applyEuler(new T.Euler(OJO.rx, 0.14 * l, 0, 'YXZ')).transformDirection(enMundo).toArray(); return { c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: eje(1, 0, 0), mira: eje(0, 0, 1), cae: CAE[l] * l, bajo: new T.Color(PIEL[1]).toArray() }; });
-function ojo(c, l) {
-  const { r, sx } = OJO, casq = (R, col, th, mira, o = {}) => c.en({ rx: mira[0], ry: mira[1] }, () => { const g = new T.SphereGeometry(R, 32, o.m ?? 8, 0, ARO, 0, th); g.rotateX(Math.PI / 2); c.pon(g, col, { ojo: l > 0 ? 4 : 3 }); });
-  c.en({ x: OJO.x * l, y: OJO.y, z: OJO.z, rx: OJO.rx, ry: OJO.ry * l, rz: -OJO.rz * l, sx, sy: 1, sz: 1 }, () => {
-    // El globo es una sola piel, por anillos: la pupila, el iris grande y redondo con su filo oscuro, el blanco (solo por delante: dormida, de lado se ve piel) y lo demás. Así, de lejos y en un teléfono, ningún color se pelea con otro.
-    const M = [0.04, -0.37 * l], eje = (a, b) => new T.Vector3(0, 0, 1).applyEuler(new T.Euler(a, b, 0, 'YXZ')), Q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), eje(...M)), W = eje(0, -0.2 * l), S = 40, C = ['#1d2233', '#5aa9a8', '#3f7f8c', '#fffaf0', PIEL[2]];
-    const FILOS = Array.from({ length: S + 1 }, (_, i) => { const a = (i / S) * ARO; let u = 0.9, v = 2.2; for (let k = 0; k < 20; k++) { const t = (u + v) / 2, d = new T.Vector3(Math.sin(t) * Math.cos(a), Math.sin(t) * Math.sin(a), Math.cos(t)).applyQuaternion(Q); if (d.angleTo(W) < 1.3) u = t; else v = t; } return u; });
-    const F = [[0, 0], [0.24, 0], [0.46, 0], [0.66, 0], [0.66, 1], [0.8, 1], [0.8, 2], [0.88, 2], [0.88, 3], [0.33, 3, 1], [0.66, 3, 1], [1, 3, 1], [1, 4, 1], [0.3, 4, 2], [0.65, 4, 2], [1, 4, 2]];
-    const g = manta(F.length, S, (i, f) => { const [k, t, de] = F[f], a = (i / S) * ARO, e = FILOS[i], th = de === 2 ? mezcla(e, Math.PI, k) : de ? mezcla(0.88, e, k) : k, q = new T.Vector3(Math.sin(th) * Math.cos(a), Math.sin(th) * Math.sin(a), Math.cos(th)).applyQuaternion(Q).multiplyScalar(r * (t === 4 && !(de === 1) ? mezcla(1, 0.965, Math.min(1, k * 2)) : 1)); return [q.x, q.y, q.z, C[t]]; });
-    { const P = g[0].attributes.position.array; alDerecho(g[0], (i) => ({ x: P[i * 3], y: P[i * 3 + 1], z: P[i * 3 + 2] })); const n = new Float32Array(P.length); for (let i = 0; i < P.length; i++) n[i] = P[i] / r; g[0].setAttribute('normal', new T.BufferAttribute(n, 3)); c.pon(...g, { ojo: l > 0 ? 4 : 3 }); }
-    // Dos luces arriba del mismo lado: mira a quien la mira.
-    casq(r * 1.05, '#ffffff', 0.25, [M[0] - 0.34, M[1] + 0.24], { m: 5 }); casq(r * 1.05, '#ffffff', 0.12, [M[0] + 0.3, M[1] - 0.3], { m: 4 });
-    // El párpado de arriba, en arco y caído hacia afuera, que da una mirada tranquila; su borde, redondo.
-    const parpado = (R, th, inclina, col, canto, ojoN) => { const g = new T.SphereGeometry(R, 36, 12, 0, ARO, 0, th), B = new T.TorusGeometry(R * Math.sin(th), 0.12, 8, 44); B.rotateX(Math.PI / 2); B.translate(0, R * Math.cos(th), 0); for (const [q, k] of [[g, col], [B, canto]]) { q.rotateX(inclina); q.rotateZ(-CAE[l] * l); c.pon(q, k, { ojo: ojoN }); } };
-    parpado(r * 1.085, 1.28, -0.97, PIEL[2], '#2f4380', l > 0 ? 2 : 1);
-  });
+/** El anillo de la cabeza que pasa por ese z. */
+const anilloEn = (z) => { let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (anillo(m)[1] < z) a = m; else b = m; } return anillo(a); };
+const dentro = (p) => { if (p.z < ANILLOS[0][1] || p.z > ANILLOS.at(-1)[1]) return 1; const [cy, , w, a, b] = anilloEn(p.z), v = (p.y - cy) / (p.y > cy ? a : b); return (p.x / w) ** 2 + v * v - 1; };
+const CUENCA = cuenca(OJO, dentro);
+/** Lo que necesita saber quien los mueve (respira.js): de cada ojo, su centro y el eje sobre el que gira su párpado. */
+const OJOS = [-1, 1].map((l) => ({ c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: new T.Vector3(CUENCA.X.x, CUENCA.X.y * l, CUENCA.X.z * l).transformDirection(enMundo).toArray() }));
+/** El color y la piel de la cara en un punto: abajo, crema; el pico, miel; en los cachetes, un rubor. Entre un color y otro no hay corte. `s`, de -1 abajo a 1 arriba; `t`, la vuelta. */
+function pielDeCara(x, y, z, s, t) {
+  const R = new T.Vector3(), panza = paso(-0.2, -0.42, s + 0.02 * z), R1 = R.set(x * 0.62, (y + 1.55) * 1.02, 0).length(), pico = paso(3.5, 3.1, R1) * paso(4.6, 5.4, z) * (1 - panza), rubor = 0.85 * paso(1.7, 0.5, R.set(Math.abs(x) - 5.5, (y + 1.35) * 1.25, z - 4.3).length());
+  return { piel: [z + 30, t * 6, (1 - panza) * (1 - pico) * (1 - rubor) * paso(7, 4.6, z)], color: tinte(tinte(tinte(tinte(PIEL[1], PIEL[2], s), PANZA, panza), '#f8ecd0', pico), '#ff9d92', rubor) };
 }
+/** Lo mismo, para un punto suelto de la piel de la cabeza (el que queda debajo de un párpado). */
+const pielEn = (l) => (p) => { const [cy, , w, a, b] = anilloEn(p.z), s0 = (p.y - cy) / (p.y > cy ? a : b), c0 = (p.x * l) / w; let t = Math.atan2(s0, c0); if (t < -Math.PI / 2) t += ARO; return pielDeCara(p.x * l, p.y, p.z, Math.sin(t), t); };
 function cara(c) {
-  const N = 34, S = 60, uv = [], R = new T.Vector3();
+  const N = 34, S = 60, uv = [];
   const g = manta(S + 1, N, (i, j) => {
-    const [cy, z, w, a, b] = anillo(i / N), t = (j / S) * ARO - Math.PI / 2, x = Math.cos(t) * w, s = Math.sin(t), y = cy + s * (s > 0 ? a : b);
-    // Abajo, crema; el pico, miel; en los cachetes, un rubor. Entre un color y otro no hay corte.
-    const panza = paso(-0.2, -0.42, s + 0.02 * z), R1 = R.set(x * 0.62, (y + 1.55) * 1.02, 0).length(), pico = paso(3.5, 3.1, R1) * paso(4.6, 5.4, z) * (1 - panza), rubor = 0.85 * paso(1.7, 0.5, R.set(Math.abs(x) - 5.5, (y + 1.35) * 1.25, z - 4.3).length());
-    uv.push([z + 30, t * 6, (1 - panza) * (1 - pico) * (1 - rubor) * paso(7, 4.6, z)]);
-    return [x, y, z, tinte(tinte(tinte(tinte(PIEL[1], PIEL[2], s), PANZA, panza), '#f8ecd0', pico), '#ff9d92', rubor)];
+    const [cy, z, w, a, b] = anillo(i / N), t = (j / S) * ARO - Math.PI / 2, x = Math.cos(t) * w, s = Math.sin(t), y = cy + s * (s > 0 ? a : b), k = pielDeCara(x, y, z, s, t), p = hunde(CUENCA, new T.Vector3(Math.abs(x), y, z));
+    uv.push(k.piel);
+    return [Math.sign(x) * p.x, p.y, p.z, k.color];
   });
   const P = g[0].attributes.position.array; alDerecho(g[0], (i) => ({ x: P[i * 3], y: P[i * 3 + 1] - 0.4, z: 0 })); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] });
   for (const l of [-1, 1]) {
-    ojo(c, l);
+    ojo(CUENCA, l, (...q) => c.pon(...q), pielEn(l));
     { const { p, n } = enCara(0.66 * l, -0.35); c.en({ x: p.x, y: p.y, z: p.z }, () => { const e = new T.SphereGeometry(0.23, 12, 8); e.scale(0.85, 1.1, 0.5); e.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), n)); c.pon(e, '#5c5478'); }); }
   }
   // La sonrisa: un surco en la piel, ancho al medio y cada vez más fino hacia las comisuras, con el piquito apenas marcado. Abajo, el labio recoge la luz.
@@ -162,8 +163,9 @@ function cara(c) {
     alDerecho(g[0], { x: 0, y: 0, z: 1 }); c.pon(...g); }
   // Las placas de la frente, y su estrella de mar.
   const arriba = (z, a) => { const t = (() => { let m = 0; for (let i = 0; i < 200; i++) if (Math.abs(anillo(i / 200)[1] - z) < Math.abs(anillo(m)[1] - z)) m = i / 200; return m; })(), at = (T0, A0) => { const [cy, Z, w, u] = anillo(T0); return new T.Vector3(Math.sin(A0) * w, cy + Math.cos(A0) * u, Z); }, p = at(t, a), d = at(t + 0.01, a).sub(at(t - 0.01, a)).normalize(), e = at(t, a + 0.02).sub(at(t, a - 0.02)).normalize(), n = new T.Vector3().crossVectors(d, e).normalize(); if (n.y < 0) n.negate(); return new T.Matrix4().makeBasis(d, n, new T.Vector3().crossVectors(d, n)).setPosition(p); };
-  for (const [z, a, A, B, k] of [[0.7, 0, 1.75, 1.7, 1], [-2.9, 0, 1.6, 1.6, 0], [-1.3, 0.42, 1.6, 1.25, 0], [-1.3, -0.42, 1.6, 1.25, 0], [-4.6, 0.4, 1.4, 1.2, 0], [-4.6, -0.4, 1.4, 1.2, 0], [3.4, 0.2, 1.05, 0.85, 0], [3.4, -0.2, 1.05, 0.85, 0]]) placaDePiel(c, arriba(z, a), A, B, k ? '#34508f' : '#40609f', '#2c4179', { alto: 0.2 });
-  { const m = new Modelo(); m.detalle = 1; estrella(m, '#ff8a4c'); const e = m.geometria(0), M4 = arriba(2.3, -0.5).multiply(new T.Matrix4().makeRotationY(0.5)).scale(new T.Vector3(1.15, 1.15, 1.15)); e.applyMatrix4(M4); c.pon(e, e.attributes.color.array); }
+  for (const [z, a, A, B, k] of [[0.7, 0, 1.75, 1.7, 1], [-2.9, 0, 1.6, 1.6, 0], [-1.3, 0.42, 1.6, 1.25, 0], [-4.6, 0.4, 1.4, 1.2, 0], [-4.6, -0.4, 1.4, 1.2, 0], [3.4, 0.2, 1.05, 0.85, 0], [3.4, -0.2, 1.05, 0.85, 0]]) placaDePiel(c, arriba(z, a), A, B, k ? '#34508f' : '#40609f', '#2c4179', { alto: 0.2 });
+  for (const [z, a, n] of [[-4.9, -0.95, 5], [-3.6, 1.0, 4]]) { const M = arriba(z, a), p = new T.Vector3().setFromMatrixPosition(M), y = new T.Vector3().setFromMatrixColumn(M, 1); lapas(c, asiento(p, y), 7 + n, n); }
+  { const m = new Modelo(); m.detalle = 1; estrella(m, '#ff8a4c'); const e = m.geometria(0), M4 = arriba(-0.1, -0.66).multiply(new T.Matrix4().makeRotationY(0.5)).scale(new T.Vector3(1.2, 1.2, 1.2)); e.applyMatrix4(M4); c.pon(e, e.attributes.color.array); }
 }
 export function estrella(m, c = '#ff7f9c') { for (let i = 0; i < 5; i++) { const a = (i / 5) * ARO; m.tubo([[0, 0.1, 0], [Math.sin(a) * 0.7, 0.16, Math.cos(a) * 0.7], [Math.sin(a) * 1.35, 0.02, Math.cos(a) * 1.35]], (t) => 0.46 * (1 - t * 0.72), c, { n: 7, tramos: 5 }); } m.esfera(0.42, '#ffd9a8', { y: 0.32, sy: 0.4, n: 8 }); }
 
@@ -191,9 +193,9 @@ export function tortuga() {
   carey(c);
   // El cuello, con sus pliegues: sale chato por debajo del borde, como en las de verdad, y así el camino le pasa por encima.
   { const K = new T.CatmullRomCurve3([[3, 11.8, 4], [4, 12, 16], [5.4, 12, 25], [6.8, 12.6, 31.5], [8, 14, 38.4]].map((p) => new T.Vector3(...p))), N = 78, S = 34, uv = [], g = manta(S + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), d = K.getTangent(t), l = new T.Vector3(d.z, 0, -d.x).normalize(), n = new T.Vector3().crossVectors(d, l).normalize(), a = (j / S) * ARO - Math.PI / 2, s = Math.sin(a), surco = (1 - Math.abs(Math.sin(t * 40 + 0.4 * Math.sin(a * 2)))) ** 1.7 * paso(0.55, 0.66, t), r = mezcla(mezcla(9.4, 6, tope(t / 0.72)), 4.9, tope((t - 0.72) / 0.28)) * (1 - 0.13 * surco), b = paso(-0.2, -0.55, s); const chato = s > 0 ? mezcla(0.62, 1, paso(29.5, 38, q.z)) : mezcla(0.66, 0.78, paso(24, 33, q.z)); // la papada queda dentro de la cabeza
-  q.addScaledVector(l, Math.cos(a) * r).addScaledVector(n, s * r * chato); uv.push([t * 30 + 70, a * 7, 1 - b]); return [q.x, q.y, q.z, tinte(tinte(tinte(PIEL[0], PIEL[1], t), PANZA, b), b > 0.5 ? '#c9a877' : HONDO, surco * 0.6)]; }); const P = g[0].attributes.position.array; alDerecho(g[0], (i) => { const q = K.getPoint(Math.floor(i / (S + 1)) / N); return { x: P[i * 3] - q.x, y: P[i * 3 + 1] - q.y, z: P[i * 3 + 2] - q.z }; }); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] }); }
+  q.addScaledVector(l, Math.cos(a) * r).addScaledVector(n, s * r * chato); uv.push([t * 30 + 70, a * 7, b > 0.5 ? 1 - b : 1 + paso(0.2, 0.7, t) * (1 - b * 2)]); return [q.x, q.y, q.z, tinte(tinte(tinte(PIEL[0], PIEL[1], t), PANZA, b), b > 0.5 ? '#c9a877' : HONDO, surco * 0.6)]; }); const P = g[0].attributes.position.array; alDerecho(g[0], (i) => { const q = K.getPoint(Math.floor(i / (S + 1)) / N); return { x: P[i * 3] - q.x, y: P[i * 3 + 1] - q.y, z: P[i * 3 + 2] - q.z }; }); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] }); }
   c.en(CAB, () => cara(c));
-  aleta(c, ALETAS[0]); aleta(c, ALETAS[1], [-0.1, 0.55, 0.84], { debajo: true });
+  aleta(c, ALETAS[0], [0, 1, 0], { conLapas: [[0.34, 0.2, 1], [0.6, -0.3, 1], [0.8, 0.25, 1]] }); aleta(c, ALETAS[1], [-0.1, 0.55, 0.84], { debajo: true, conLapas: [[0.42, 0.15, 1], [0.7, -0.3, 1], [0.5, -0.2, -1]] });
   // Atrás, las dos chicas, que hacen de timón, y la colita. La izquierda va más cerrada, para no tapar el túnel del tren.
   for (const l of [-1, 1]) aleta(c, l > 0 ? [[40, -57, 1, 1.8], [35, -53, 2, 4.4], [28, -45, 4.6, 5.4], [18, -34, 8, 5.4]] : [[-17, -66, 1, 1.8], [-16.4, -60, 2, 4.4], [-14, -51, 4.6, 5.4], [-9, -38, 8, 5.4]], [0, 1, 0], { placas: 9 });
   { const K = new T.CatmullRomCurve3([[3, 9, -42], [3, 6, -52], [3, 1.6, -60]].map((p) => new T.Vector3(...p))), N = 16, S = 18, uv = [], g = manta(S + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), a = (j / S) * ARO, r = mezcla(3.4, 0.35, t); uv.push([t * 20, a * 3, 1]); return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r, q.z, PIEL[0]]; }); alDerecho(g[0], (i) => ({ x: Math.cos(((i % (S + 1)) / S) * ARO), y: Math.sin(((i % (S + 1)) / S) * ARO), z: 0 })); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] }); c.esfera(0.4, PIEL[0], { x: 3, y: 1.6, z: -60 }, { n: 10 }); }
