@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 /** Las de navegador y sus segundos, medidos en GitHub el 27 dic 2026: lo de en medio de seis corridas (en las más desiguales, como valle_ambiental, casi lo más). Una nueva se apunta con los que tarde; van en fila, sin compañía. */
 const NAVEGADOR = {
+  familia_en_la_tele: 45, otra_compra: 32,
   postales_del_prado: 12, cerros_reino: 12, cartas_en_la_plaza: 55, caras_orilla: 35,
   viaje_plaza: 44, talleres_valle: 65, paisaje_historia: 36, interiores_libro: 80,
   hoja_segura: 90, portada_segura: 60, lectura_segura: 60,
@@ -23,6 +24,7 @@ const NAVEGADOR = {
 };
 /** Las que solo hacen cuentas. */
 const CALCULOS = [
+  'gestos_de_villa', 'talleres_en_una_pieza', 'suelas_del_vado', 'gato_del_quiosco',
   'dia_de_los_cinco', 'pasos_de_fiesta', 'fiesta_en_la_cocina', 'ramas_y_hermanos', 'telar_y_milpa', 'calle_panaderia',
   'apoyo_pies', 'plaza_viva', 'oficios_casa', 'envios_visibles', 'otras_rondas', 'paisaje_integridad', 'paisaje_geometria',
   'calidad_sola', 'pueblo_crece', 'los_vecinos', 'escuela', 'pizarra', 'cofre', 'animales_sueltos', 'como_se_mueven', 'la_subida', 'la_subida MUNDO=remiendo', 'tu_no_se_voltea', 'los_recuerdos', 'geminidas_parejas', 'los_guardianes', 'la_malla', 'los_diez', 'los_diez_reino', 'caminan_igual', 'el_puppy_chef', 'los_cinco_juntos', 'medio_metro', 'velero_en_el_agua', // (610, 634, 645, 652, 659, 666, 669, 711, 720, 722, 730, 766) los que arman el valle usan Three.js: npm ci --prefix valle3d
