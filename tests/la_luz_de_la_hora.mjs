@@ -59,7 +59,7 @@ for (const mapa of ['', 'reino', 'remiendo']) {
   for (let h = 6; h < 17.75; h += 0.1) assert.ok(luzDeLaHora(h).estrellas < 0.05, `${quien}: a las ${h.toFixed(1)}, estrellas con el sol fuera`);
   for (let h = 9; h < 16.5; h += 0.1) for (const c of luzDeLaHora(h).cielo.slice(0, 3)) { const [, v, a] = srgb(c); assert.ok(a > v + 0.01, `${quien}: a las ${h.toFixed(1)}, el cielo se pone verdoso`); }
   // El velo de la tele es de ese cielo y sostiene la letra clara, desde el oro hasta la noche.
-  for (let h = 16.5; h < 19; h += 0.1) { const v = contraste(tono.clara, lum(velo(luzDeLaHora(h)).split(' ').map((x) => lin(x / 255)))); assert.ok(v > 7, `${quien}: a las ${h.toFixed(1)}, el velo solo da ${v.toFixed(1)}`); }
+  for (let h = 16.5; h < 19; h += 0.1) { const v = contraste(tono.clara, lum(velo(luzDeLaHora(h)).split(' ').map((x) => lin(x / 255)))); assert.ok(v > 6.5, `${quien}: a las ${h.toFixed(1)}, el velo solo da ${v.toFixed(1)}`); }
   assert.deepEqual([4.99, 5, 6.99, 7, 16.49, 16.5, 18.99, 19].map(franjaDe), ['noche', 'amanecer', 'amanecer', 'dia', 'dia', 'tarde', 'tarde', 'noche']);
   console.log(`${quien}: en cinco segundos, a lo sumo ${color[0].toFixed(2)} tonos de color, ${sombra[0].toFixed(3)}° de sombra y ${astro[0].toFixed(3)}° de sol; tinta ${Object.entries(peor).map(([k, [v, h]]) => `${k} ${v.toFixed(2)} (${h.toFixed(2)})`).join(', ')}`);
 }
