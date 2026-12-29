@@ -54,6 +54,7 @@ const mece = (k = 0.4, w = 1.2, gira = 0) => (t) => ({ mece: k * sin(t * w), gir
 export function vecino(quien, op) {
   const s = oso(quien, op), casa = s.huesos[0].userData;
   s.suelta = (k) => { casa.tiene = k; };
+  if (s.alto < 2.6) s.trote = 2.9; // el surfista es el más bajito: al paso de los grandes, pataleaba
   s.guarda = (si) => { casa.tiene = si ? 0 : 1; };
   return s;
 }

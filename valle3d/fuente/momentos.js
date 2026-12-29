@@ -465,7 +465,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
           if (w.a?.sube) P.unshift(w.de, ...(w.a.vano?.via ?? []));
           if (w.b?.sube) P.push(...(w.b.vano?.via.slice().reverse() ?? []), w.hacia);
           const L = largoDe(P);
-          w.vel = tranquilo ? (chico ? 1.59 : 1.94) : tope(L / 8.5, chico ? 2.5 : 2.3, w.a?.sube || w.b?.sube ? 2.8 : 3.8) * (prisa ? 1.7 : 1);
+          w.vel = tranquilo ? (chico ? 1.59 : 1.94) : tope(L / 8.5, chico ? 2.5 : 2.3, w.a?.sube || w.b?.sube ? 2.8 : v.s.trote ?? 3.8) * (prisa ? 1.7 : 1);
           w.via = paseo(P, w.vel, tranquilo ? 0.82 : undefined);
           w.T = t0 + w.via.dura;
           llega = mezcla(llega, w.T, k2 > 1 ? 0.6 : 1);

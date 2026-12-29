@@ -70,7 +70,7 @@ export function olas() {
         mar = mix(mar, mar*mix(vec3(1.), mix(uNiebla, uNieblaSol, .45)*1.55, .72), ocre*.85);
         mar = mix(mar, cs, min(fr + ocre*.26*smoothstep(.0, .5, hondo), .85)*(1. - .5*lomo));
         // El sol pasa por lo delgado de la cresta.
-        mar = mix(mar, mix(turquesa*1.18, vec3(1., .72, .50), 1.6*uNoche*(1. - uNoche)), lomo*smoothstep(-.5, .25, d)*.62); mar *= 1. - .22*lomo*smoothstep(-.1, -.9, d);
+        mar = mix(mar, mix(turquesa*1.18, vec3(1., .72, .50), 1.6*uNoche*(1. - uNoche)), lomo*smoothstep(-.5, .25, d)*.62); mar *= 1. - .22*lomo*smoothstep(-.1, -.9, d); mar *= mix(vec3(1.), vec3(.74, .60, .82), smoothstep(.5, 1., uNoche));
         float a = agua*smoothstep(-13.6, -9., s)*mix(.42, 1., max(smoothstep(.0, .13, hondo), smoothstep(1.5, .65, s)));
         // La arena que dejó mojada: más oscura, y de espejo; se va secando desde arriba.
         float seca = u < ${ROMPE} ? 1. : smoothstep(${ROMPE}, 1., u), humeda = smoothstep(1.5, -.3, s - alto + (fino - .5)*.5 + .6*seca)*(1. - agua), brilla = smoothstep(.9, -.9, s - alto + seca*1.5 + (r - .5)*.7)*(1. - agua);
