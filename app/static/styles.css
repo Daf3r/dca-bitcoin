@@ -9588,6 +9588,10 @@ html:not([data-tv]) .saldo-v em[data-vivo="1"]::before { margin-right:0; }
   html:not([data-tv]) .cifra-grande { font-size:min(17.8vw, 4.2rem, var(--cg-cabe)); }
 }
 @media (max-height:600px) and (max-width:420px) and (orientation:portrait) {
+  /* Entre el importe y el guía de la foto, incluso si la variación ocupa otro renglón. */
+  html[data-fija]:not([data-pestanas], [data-tv]) .saldo-d { margin-top:4px; row-gap:0; line-height:1.2; }
+  /* El tramo alto del sendero remendado sube por la derecha. */
+  html[data-fija][data-mundo="remiendo"]:not([data-pestanas], [data-tv]) .saldo-d { max-width:76%; }
 }
 /* En horizontal la barra comparte la columna del saldo. Reservar el ancho
    completo de la unidad, incluidos el borde y la flecha, aun con letra grande. */
