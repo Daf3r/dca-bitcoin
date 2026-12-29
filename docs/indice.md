@@ -353,5 +353,8 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [789 · La fiesta en la cocina](campamentos/789-la-fiesta-en-la-cocina.md) explica cómo se celebra una meta sin interrumpir el turno de Puppy.
 - [790 · La familia a la vista y las tres plazas](campamentos/790-la-familia-y-los-quioscos.md) reúne vistas de los tres mapas, el reparto, las piezas del pueblo y las alternativas de diseño.
 - [830 · La montaña tortuga, en pie](campamentos/830-la-montana-tortuga-en-pie.md): **el cuarto mapa, con `?mundo=tortuga`**: dónde está cada cosa, las siete correcciones del boceto y las catorce que siguieron, lo que se mueve, los ganchos que sumó al valle y cuánto pesa.
+- [831 · Los diez vecinos de la montaña tortuga](campamentos/831-los-diez-de-la-tortuga.md): **quiénes son, sus veinte ratos**, qué no romper y qué se midió.
+- [832 · La poza, las tortuguitas y la cocina de Puppy](campamentos/832-la-poza-y-las-tortuguitas.md): lo que hacen **los cinco** solo en la tortuga, y por dónde van.
+- [833 · El surf en la arena](campamentos/833-el-surf-en-la-arena.md): su juego propio, y **cómo medir cualquier rato de los hermanos** (`rato=`).
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

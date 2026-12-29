@@ -584,6 +584,38 @@ Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 - **La canasta y las cubetas van cosidas a la mano**: nadie vuelca el agua, solo la vigilan.
 - **Por mejorar**: que la escudera cepille la muralla de verdad; que el pescador atrape un día el libro que falta; que la aguadora llene la fuente.
 
+## Los diez de la montaña tortuga (solo en ese mapa) · [831](campamentos/831-los-diez-de-la-tortuga.md)
+
+Diez vecinos de playa. Toman el turno de los de siempre: no se suman. Los nombres del código son `cuidadora` (cuida a la tortuga), `nidera`, `coralero`, `buza`, `caracolero`, `lanchero`, `redera`, `coquera`, `vidriero` y `surfito`.
+Qué hace cada uno está en `valle3d/fuente/tortuga/guiones-arrecife.js`, con su sitio; a qué hora sale cada rato, en `horas-arrecife.js: ratoMundo`. **Reglas**, que mide `MUNDO=tortuga node tests/los_diez_reino.mjs`: hasta nueve osos
+(o los que ya había); la fiesta, la meta, el ánimo del precio y la cocina de Puppy van primero; y Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
+
+| Cuándo | Momento | Qué pasa | De la tortuga | De siempre |
+|---|---|---|---|---|
+| 4:30 a 7:00 | `nidos` | Se revisan los nidos, vuelve la primera lancha y sale el pan | nidera, cuidadora, lanchero | abuela, panadera, osezna, maestra, cartero |
+| 7:00 a 11:30, con escuela | `marea` | Suena el caracol: la marea va subiendo y empieza la clase | caracolero, redera, surfito | globero, maestra, cartero y los dos oseznos |
+| Sin escuela, antes de las 9:30, y a la salida | `equilibrio` | Clase de tabla sobre la arena. Se vale caerse | surfito, caracolero, coquera | globero, abuela, cartero y los dos oseznos |
+| Sin escuela, desde las 9:30 | `vivero` | Se cuida el coral antes de devolverlo al agua | coralero, buza, surfito | abuela, panadera, músico y los dos oseznos |
+| Sábado, 7:00 a 12:00 | `lanchas` | El mercado, sobre lanchas volteadas | buza, lanchero, coquera | maestra, abuela, cartero y los dos oseznos |
+| Domingo, 7:30 a 10:00 | `misadeplaya` | Van llegando a la iglesia de dos en dos | coquera, caracolero, redera | abuela, osezna, cartero, maestra, globero |
+| 11:25 a 12:15, con los hermanos | `correo` | Los hermanos le ayudan al cartero | redera, buza, coquera | cartero, maestra, abuela |
+| 11:30 a 12:30, sin los hermanos | `cocofrio` | Tortillas, pescado frito y coco frío | buza, lanchero, coquera | músico, globero, abuela, cartero, panadera |
+| 12:15 a 13:30, con los hermanos | `almuerzoplaya` | Puppy les sirve y la coquera abre un coco | coquera, buza, coralero | cartero, panadera |
+| 12:30 a 15:00, sin los hermanos | `hamaca` | El osezno duerme en la hamaca de red | redera, vidriero, lanchero | abuela, maestra, músico y los dos oseznos |
+| 13:30 a 14:25, con los hermanos | `siestaplaya` | El chiquitín duerme con la abuela y se juega al trompo | redera, caracolero, surfito | abuela, cartero, osezno |
+| 15:00 a 16:00 | `cepillada` | Se ensaya a cepillarla en una tortuga hecha de lancha | cuidadora, coralero, surfito | maestra, abuela, panadera y los dos oseznos |
+| 16:00 a 17:45 | `tendedero` | Se cuelga el vidrio de mar, y suena | vidriero, caracolero, cuidadora | cartero, músico, osezno, maestra, globero |
+| 17:45 a 20:00 | `plancha` | Pupusas en la plancha de lancha | nidera, lanchero, coquera | músico, cartero, panadera y los dos oseznos |
+| 20:00 a 22:00 | `frascos` | La de los nidos cuenta de la noche en que la tortuga salió del mar | nidera, vidriero, surfito | músico, globero, abuela, osezna, maestra |
+| Tardes de lluvia | `conchatecho` | La concha gigante hace de techo | nidera, cuidadora, lanchero | globero, abuela, panadera y los dos oseznos |
+| Tardes de diciembre | `cantomar` | Cantan junto al portal, a la luz del vidrio de mar | nidera, vidriero, surfito | abuela, cartero, músico y los dos oseznos |
+| 24 dic, la cena | `cenamar` | La mesa de siempre, con más manos | lanchero, cuidadora, coquera | abuela, panadera, cartero, maestra, músico |
+| 24 dic, la misa del gallo | `misamar` | El portón abierto | nidera, redera, coralero | abuela, músico, maestra y los dos oseznos |
+| 24 dic, las doce | `docemar` | Se abrazan y miran al cielo | buza, vidriero, surfito | los de la escena de siempre, sin el globero ni la maestra |
+
+- **En diciembre** cada rato dice en `aparta` quién se corre para que el portal no lo tape.
+- **Lo que hacen los cinco solo aquí** (la poza, las tortuguitas y el surf): [832](campamentos/832-la-poza-y-las-tortuguitas.md) y [833](campamentos/833-el-surf-en-la-arena.md).
+
 ## Los tres hermanos (cada día) · [670](campamentos/670-los-tres-hermanos.md)
 
 | Rato | Dónde | El de la camisita | El chiquitín | El guía | Con quién |
