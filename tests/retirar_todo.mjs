@@ -1,9 +1,9 @@
-// (772) Al retirar de Quantfury, la comisión de red se resta sola de las compras seleccionadas, y retirar todo deja cero.
+// (793) Al retirar de Quantfury, la comisión de red se resta sola de las compras seleccionadas, y retirar todo deja cero.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
-const b = await chromium.launch(), s = await servidor('anio');
+const b = await chromium.launch(), s = await servidor('nueve');
 const n = (t) => Number(t.replaceAll(',', '')), con = (x) => x.toLocaleString('en-US');
 try {
   const { p, abrir, cerrar, foto } = await pagina(b, s.url, { width: 1440, height: 900, tema: 'oscuro' });
@@ -11,8 +11,8 @@ try {
   try {
     await abrir();
     const libro = () => p.evaluate(async () => {
-      const [compras, traslados, resumen] = await Promise.all(['/api/compras', '/api/traslados', '/api/resumen'].map(async (r) => (await fetch(r)).json()));
-      return { compras, traslados, saldo: resumen.sats };
+      const [compras, traslados] = await Promise.all(['/api/compras', '/api/traslados'].map(async (r) => (await fetch(r)).json()));
+      return { compras, traslados, saldo: compras.filter((c) => !c.anulada_ts).reduce((suma, c) => suma + (c.tipo === 'venta' ? -c.sats : c.sats), 0) };
     });
     const hoja = async () => {
       await p.click('#anotar');
@@ -104,5 +104,5 @@ try {
     await p.fill('#h-sats', String(enDe - 100));
     assert.ok((await ve()).listo);
   } finally { await cerrar(); }
-  console.log('OK 772 · Retirar todo: la comisión se resta sola, lo escrito a mano se respeta y en Quantfury queda cero.');
+  console.log('OK 793 · Retirar todo: la comisión se resta sola, lo escrito a mano se respeta y en Quantfury queda cero.');
 } finally { await b.close(); s.parar(); }

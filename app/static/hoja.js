@@ -1052,7 +1052,7 @@ function pintarQf(lista) {
   }
   return n ? { n, sats } : null;
 }
-/** (772) Lo que llega de unas compras seleccionadas: su suma menos la comisión de red, que sale de ahí mismo. */
+/** (793) Lo que llega de unas compras seleccionadas: su suma menos la comisión de red, que sale de ahí mismo. */
 const lleganDe = (suma) => Math.max(0, suma - (leerSats(H.comision, true) || 0));
 /** Cambió la selección o su comisión: los sats pasan a ser lo que llega (sin selección, se vacían, salvo que los hayas escrito tú). */
 function aplicarQf() {
@@ -1152,11 +1152,11 @@ function pintarHojaTraslado() {
   $('hc-uno').dataset.resp = '';
   $('hc-pie').hidden = true;
   $('h-cambia').hidden = true;
-  // (70) Con compras seleccionadas, la ayuda empieza por su suma (y, si escribiste otra cifra, la que escribiste: la comisión de red ya va restada, 772).
+  // (70) Con compras seleccionadas, la ayuda empieza por su suma (y, si escribiste otra cifra, la que escribiste: la comisión de red ya va restada, 793).
   const llegan = marcadas && com.sats ? lleganDe(marcadas.sats) : 0;
   const resta = !marcadas || !com.sats ? '' : !llegan ? ' La comisión es mayor que esa suma.' : d?.sats === llegan ? ` Menos ${entero(com.sats)} de comisión, ${llegan === 1 ? 'llega' : 'llegan'} ${entero(llegan)}.` : '';
   const sel = !marcadas ? '' : `Seleccionaste ${marcadas.n === 1 ? '1 compra' : `${entero(marcadas.n)} compras`}: ${satsConUnidad(marcadas.sats)}.${resta || (d && d.sats !== marcadas.sats ? ` En los sats escribiste ${entero(d.sats)}.` : '')} `;
-  // (772) Si la comisión no cabe por poco, lo más probable es que se retirara todo: se dice qué cifra cuadra.
+  // (793) Si la comisión no cabe por poco, lo más probable es que se retirara todo: se dice qué cifra cuadra.
   const cabe = Math.max(0, enExchange - com.sats);
   const ex = aWallet ? 'Quantfury' : 'el exchange'; // (70) hacia tu wallet, el exchange es Quantfury (palabras de la casa)
   $('hc-uno').textContent = sel + (!d ? (aWallet ? `En Quantfury hay ${satsConUnidad(enExchange)} para retirar. Un retiro puede juntar varias compras.` : `Escribe los sats que sacaste de ${nombreW} hacia el exchange (hay ${entero(Math.max(0, neto))}).`)
