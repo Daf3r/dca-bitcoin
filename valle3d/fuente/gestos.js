@@ -428,7 +428,10 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       if (sacude) mueve(a, a.l * 3.4 * sacude, 3 * sacude + 0.6 * sin(t * 19) * sacude, 0);
       if (!a.fija && !ocupado) mueve(a, quien === 'guia' ? 0 : a.l * vuela * 9, res * 0.25 + vuela * (quien === 'guia' ? 4 : 12) - encoge * 1.5, vuela * 3);
     }
-    const k = manos ? 0 : quieto * (1 - tope(saluda * 1.6)) * (1 - tope(sal * 3)), [cx, cy, cz] = OFICIO(t + fase * 3.1, k);
+    // La panadera recoge la canasta durante toda la subida y vuelve a ofrecerla al bajar.
+    // Si la recoge de golpe, las muñecas siguen de largo y se apartan de la cesta.
+    const ofrece = quien === 'panadera' ? 1 - vuela : 1 - tope(sal * 3);
+    const k = manos ? 0 : quieto * (1 - tope(saluda * 1.6)) * ofrece, [cx, cy, cz] = OFICIO(t + fase * 3.1, k);
     if (manos) brazos.forEach((a, i) => {
       const m = manos[i];
       if (!m) return;
