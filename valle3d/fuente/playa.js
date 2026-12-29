@@ -1,4 +1,4 @@
-// (554) La playa, detrás del puente: arena oscura al pie de la montaña, palmeras y olas. El tren, después de meterse en el túnel de la portada, sale
+// (554) La playa, detrás del puente: arena al pie de la montaña, palmeras y olas. El tren, después de meterse en el túnel de la portada, sale
 // aquí, para en el apeadero y vuelve por donde vino. En los días de playa medio pueblo se viene en él (playa-gente.js). Lo que cambia sale del reloj.
 import * as T from 'three';
 import { UA } from './agua.js';
@@ -9,6 +9,7 @@ import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { P } from './plantas.js';
 import { ARENAS, orilla, RESPLANDORES } from './orilla-playa.js';
 import { AGUA, altura } from './terreno.js';
+import { conTrama } from './texturas.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tinta, tope } from './util.js';
 
 const { sin, cos, PI, max, min, abs, floor, atan2, hypot } = Math;
@@ -231,7 +232,10 @@ export function playa(tren) {
   orilla(m, luz, { ATRAS, arena, aVia, orillaEn });
   arboleda(h, HAMACA, az, arena);
   // La arena lleva su grano y las rayitas que deja el viento.
-  const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, color: 'float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.);' }));
+  const GRANOS = conTrama('arena', { k: 1.1 });
+  const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, normal: GRANOS.normal, color: `float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.); ${GRANOS.color}`,
+    // En la sombra de la montaña la arena sigue siendo arena: el agua y el cielo la alumbran desde abajo.
+    brillo: 'outgoingLight = max(outgoingLight, diffuseColor.rgb*vec3(.66,.58,.50)*(1. - uNoche)*(1. - uNoche));' }));
   granos.castShadow = granos.receiveShadow = true;
   const tierra = junta(m, luz), palmas = new T.Mesh(h.geometria(), mate({ side: T.DoubleSide }, { vertice: 'float vie = smoothstep(2.4, 11., position.y)*(.16 + .3*uVie); transformed.x += vie*(sin(uTiempo*1.15 + position.x*.21) + .35*sin(uTiempo*2.7 + position.z*.9 + position.x)); transformed.y += vie*.3*sin(uTiempo*1.6 + position.x*.8 + position.z*.6);', cabezaV: 'uniform float uViento;\n#define uVie uViento' }));
   palmas.castShadow = palmas.receiveShadow = true;

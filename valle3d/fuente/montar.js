@@ -136,6 +136,8 @@ export async function montar(lienzo, op) {
   suelo.castShadow = suelo.receiveShadow = true;
   const ref = refugios(), enc = caminoEncendido(), linternas = delSendero(), ri = rio();
   e.add(suelo, lejanias[2], enc, linternas, ri, ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
+  // (873) Lo que otros tapan se pinta de último: Three pinta lo opaco por orden de creación, y el cielo, los cerros y el suelo se calculaban enteros aunque el pueblo los tapara.
+  for (const [o, orden] of [[suelo, 40], [lejanias[2], 60], [lejanias[1], 70], [lejanias[0], 80]]) o.traverse((h) => { if (h.isMesh && !h.material.transparent) h.renderOrder = orden; });
   await espera();
   const pue = pueblo(); // antes que lo sembrado, que no crece delante de una puerta
   await espera();

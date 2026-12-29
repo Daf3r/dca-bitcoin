@@ -10,7 +10,7 @@ export const HORAS = {
   amanecer: {
     cuarto: '#f6dcc6', cielo: ['#86b6d4', '#b4d0d8', '#f3dcc3', '#ffc596', '#fb9d78'], astro: '#fff4dc', halo: '#ffdcae', haloF: 0.75, astroEn: hacia(754, 312), astroR: 0.03,
     luz: '#ffcf9f', luzF: 2.85, luzDe: new T.Vector3(-0.86, 0.36, 0.5), cenit: '#c3cdf0', suelo: '#b0908c', cenitF: 1.72, relleno: '#a9b8ea', rellenoF: 0.5,
-    niebla: '#f1cdb4', nieblaSol: '#ffe0b4', nieblaD: 0.00115, agua: '#6d9db4', aguaBaja: '#c9c0b4', rio: '#4a87b4', rioBajo: '#a9cbe0', espuma: '#fff6ea', brillo: '#ffeacb', nube: '#fff0e4', nubeS: '#dba79e', noche: 0.16, estrellas: 0.05, sat: 1.08, exp: 1.0, faroles: 0.4, tinte: new T.Vector3(1.03, 0.95, 1.05),
+    niebla: '#f1cdb4', nieblaSol: '#ffe0b4', nieblaD: 0.00115, agua: '#6d9db4', aguaBaja: '#c9c0b4', rio: '#4a87b4', rioBajo: '#a9cbe0', espuma: '#fff6ea', brillo: '#ffeacb', nube: '#fff0e4', nubeS: '#dba79e', noche: 0.16, estrellas: 0, sat: 1.08, exp: 1.0, faroles: 0.4, tinte: new T.Vector3(1.03, 0.95, 1.05),
   },
   lluvia: {
     cuarto: '#bccbd6', cielo: ['#57718c', '#70899c', '#93a8b0', '#b7c3c0', '#d2d3c4'], astro: '#eef2ee', halo: '#dfe6e0', haloF: 0.16, astroEn: hacia(1610, 200), astroR: 0.03,
@@ -25,7 +25,7 @@ export const HORAS = {
   tarde: {
     cuarto: '#efbd98', cielo: ['#2a2159', '#4f2d70', '#8f4176', '#ec7565', '#ffbb66'], astro: '#ffe9ae', halo: '#ffb45e', haloF: 0.85, astroEn: hacia(1615, 268), astroR: 0.031,
     luz: '#ffa67a', luzF: 3.2, luzDe: new T.Vector3(0.9, 0.34, 0.4), cenit: '#a284d6', suelo: '#8e5f7c', cenitF: 1.75, relleno: '#7a6cc8', rellenoF: 0.5,
-    niebla: '#c97c94', nieblaSol: '#ffb27a', nieblaD: 0.00105, agua: '#6f5c9c', aguaBaja: '#a58fb6', rio: '#3c5a94', rioBajo: '#93a6d8', espuma: '#ffeee2', brillo: '#ffe3a6', nube: '#ffc9a4', nubeS: '#9c5c86', noche: 0.42, estrellas: 0.25, sat: 1.08, exp: 1.0, faroles: 0.75, tinte: new T.Vector3(0.98, 0.8, 1.22),
+    niebla: '#c97c94', nieblaSol: '#ffb27a', nieblaD: 0.00105, agua: '#6f5c9c', aguaBaja: '#a58fb6', rio: '#3c5a94', rioBajo: '#93a6d8', espuma: '#ffeee2', brillo: '#ffe3a6', nube: '#ffc9a4', nubeS: '#9c5c86', noche: 0.42, estrellas: 0, sat: 1.08, exp: 1.0, faroles: 0.75, tinte: new T.Vector3(0.98, 0.8, 1.22),
   },
   noche: {
     cuarto: '#1a2a54', cielo: ['#081226', '#0f1d40', '#1a3060', '#35457e', '#6d5c97'], astro: '#fff4d6', halo: '#a9bdf2', haloF: 0.42, astroEn: hacia(1610, 170), astroR: 0.03,

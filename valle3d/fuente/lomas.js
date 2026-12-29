@@ -52,18 +52,25 @@ const PIEL = {
     float s0 = lomo(vec2(q, u*1.3 + cerca*3.)), s1 = lomo(vec2(q + .10*lz, u*1.3 + cerca*3.)), t0 = lomo(vec2(q*2.7 + 5., u*3.1)), t1 = lomo(vec2(q*2.7 + 5. + .16*lz, u*3.1));
     float cara = clamp(.5 + (s0 - s1)*2.0 + (t0 - t1)*.62, 0., 1.), hondo = smoothstep(.34, .02, s0*.72 + t0*.28 + (e - .5)*.35);
     // Las copas del monte, una por una: cada árbol decide si está o no por dónde nace, y por eso la orilla del bosque no es una mancha.
-    float tam = mix(2.9, 3.9, cerca); vec4 k1 = copas(w/tam); vec2 na = k1.xy*tam; float azar = k1.z, n1 = ruido(na*vec2(.020, .036) + cerca*9.), n2 = ruido(na*vec2(.065, .10) + 3.);
-    float hay = n1*.66 + n2*.26 + hondo*.38 + (.50 - e)*.42 + .16*smoothstep(.88, 1., u) + (azar - .5)*.20, bos = step(.50, hay)*smoothstep(.96, .80, k1.w*mix(1.22, .70, smoothstep(.50, .62, hay)));
-    float copa = 1. - k1.w, sol = clamp(.5 + dot((w/tam - k1.xy), vec2(lz*.62, .72)), 0., 1.), claro = smoothstep(.9, 2.2, tam/paso1); /* de lejos la copa mide dos puntos: ahí solo queda el tono, para que no titile */
-    vec3 monte = mix(vec3(.010,.062,.056), vec3(.190,.370,.110), clamp(mix(.38, sol*copa*1.7 - .12, claro) + (azar - .5)*.30, 0., 1.));
-    // El potrero: zacate peinado cuesta abajo, veredas de ganado que lo cruzan y unas cercas vivas entre un pedazo y otro.
-    vec2 wt = w + (vec2(ruido(w*.11 + 2.), ruido(w*.11 + 31.)) - .5)*9.; wt = vec2(wt.x*.88 + wt.y*.47, wt.y*.88 - wt.x*.47); /* torcido: derecho, el ruido se veía como tela a cuadros */
-    float g1 = ruido(wt*vec2(.42, .27)), g2 = ruido(wt*.20 + 9.), ter = sin((w.y + ruido(w*.045)*12.)*1.6)*.5 + .5; vec4 pz = copas(vec2(w.x*.018, w.y*.034) + ruido(w*.03)*.35);
-    vec3 potrero = mix(vec3(.225,.375,.120), vec3(.445,.500,.180), clamp(.20 + .62*pz.z + (g2 - .5)*.55, 0., 1.));
-    if (uSeca > .004) potrero = secado(potrero, clamp(g2, 0., 1.), .72);
-    potrero *= .90 + .16*g1*claro + .07*smoothstep(.55, .95, ter)*claro;
-    // La sombra que echa cada árbol sobre el pasto, del lado contrario al sol.
-    float som = step(.50, hay)*(1. - bos)*claro; potrero *= 1. - .52*som;
+    float tam = mix(2.9, 3.9, cerca), claro = smoothstep(.9, 2.2, tam/paso1), sitio = hondo*.38 + (.50 - e)*.42 + .16*smoothstep(.88, 1., u), bos = 0., som = 0.; /* claro: de lejos la copa mide dos puntos y ahí solo queda el tono, para que no titile */
+    vec3 monte = vec3(0.);
+    // Solo se busca copa donde puede haberla: es lo caro.
+    if (ruido(w*vec2(.020, .036) + cerca*9.)*.66 + ruido(w*vec2(.065, .10) + 3.)*.26 + sitio > .30) {
+      vec4 k1 = copas(w/tam); vec2 na = k1.xy*tam; float azar = k1.z, hay = ruido(na*vec2(.020, .036) + cerca*9.)*.66 + ruido(na*vec2(.065, .10) + 3.)*.26 + sitio + (azar - .5)*.20;
+      bos = step(.50, hay)*smoothstep(.96, .80, k1.w*mix(1.22, .70, smoothstep(.50, .62, hay)));
+      float copa = 1. - k1.w, sol = clamp(.5 + dot((w/tam - k1.xy), vec2(lz*.62, .72)), 0., 1.);
+      monte = mix(vec3(.010,.062,.056), vec3(.190,.370,.110), clamp(mix(.38, sol*copa*1.7 - .12, claro) + (azar - .5)*.30, 0., 1.));
+      som = step(.50, hay)*(1. - bos)*claro; // la sombra que echa cada árbol sobre el pasto
+    }
+    // El potrero: zacate peinado cuesta abajo, veredas de ganado que lo cruzan, y cada pedazo con su verde.
+    vec3 potrero = vec3(0.);
+    if (bos < .99) {
+      vec2 wt = w + (vec2(ruido(w*.11 + 2.), ruido(w*.11 + 31.)) - .5)*9.; wt = vec2(wt.x*.88 + wt.y*.47, wt.y*.88 - wt.x*.47); // torcido: derecho, el ruido se veía como tela a cuadros
+      float g1 = ruido(wt*vec2(.42, .27)), g2 = ruido(wt*.20 + 9.), ter = sin((w.y + g2*9.)*1.6)*.5 + .5, pz = ruido(wt*vec2(.030, .055) + 17.);
+      potrero = mix(vec3(.225,.375,.120), vec3(.445,.500,.180), clamp(-.15 + 1.3*pz + (g2 - .5)*.55, 0., 1.));
+      if (uSeca > .004) potrero = secado(potrero, clamp(g2, 0., 1.), .72);
+      potrero *= (.90 + .16*g1*claro + .07*smoothstep(.55, .95, ter)*claro)*(1. - .52*som);
+    }
     vec3 c = mix(potrero*mix(.54, 1.24, cara), monte*mix(.60, 1.22, cara), bos);
     c *= mix(.62, 1.10, smoothstep(.10, .62, e))*(1. - .26*hondo);
     diffuseColor.rgb = mix(c, mix(vec3(.075,.200,.250), vec3(.245,.385,.350), cara*.6 + e*.4), .20*(1. - cerca)*(1. - .35*uSeca));
@@ -145,10 +152,11 @@ export function lomas() {
   const quiebra = (px, s, a) => (cuchilla(px * 0.021 + s, s) * 0.6 + cuchilla(px * 0.055 + s, 3) * 0.4 - 0.5) * a; // la cresta tiene dientes, no es una curva
   const alta = (px) => (px < -20 ? mezcla(294, 330, paso(-20, -260, px)) + (fbm(px * 0.012, 2) - 0.5) * 40 * paso(-20, -200, px) : px > 1950 ? 334 - 46 * paso(1950, 2250, px) * paso(2600, 2350, px) + (fbm(px * 0.012, 5) - 0.5) * 24 : volcan(px)) - quiebra(px, 2, 7);
   const media = (px) => 366 - (fbm(px * 0.0052 + 3, 3, 3) - 0.5) * 92 - quiebra(px, 5, 9), baja = (px) => 402 - (fbm(px * 0.0068 + 11, 11, 3) - 0.5) * 66 - quiebra(px, 8, 5);
-  sierra(junta, { cresta: alta, d: 1250, fondo: 270, salto: 9, filas: 16, abre: 0.0135, alza: 0.46, s: 1.3, plano: 0 });
-  sierra(junta, { cresta: media, d: 1000, fondo: 140, salto: 10, filas: 11, abre: 0.0155, alza: 0.52, s: 4.1, plano: 0.5 });
-  sierra(junta, { cresta: baja, d: 830, fondo: 116, salto: 10, filas: 10, abre: 0.018, alza: 0.44, s: 7.7, plano: 1 });
+  // De adelante hacia atrás: lo que tapa la de adelante ya no se calcula.
   sierra(junta, { cresta: lado, d: 690, fondo: 62, salto: 14, filas: 6, abre: 0.02, alza: 0.16, s: 9.2, plano: 1 });
+  sierra(junta, { cresta: baja, d: 830, fondo: 116, salto: 10, filas: 10, abre: 0.018, alza: 0.44, s: 7.7, plano: 1 });
+  sierra(junta, { cresta: media, d: 1000, fondo: 140, salto: 10, filas: 11, abre: 0.0155, alza: 0.52, s: 4.1, plano: 0.5 });
+  sierra(junta, { cresta: alta, d: 1250, fondo: 270, salto: 9, filas: 16, abre: 0.0135, alza: 0.46, s: 1.3, plano: 0 });
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(junta.pos, 3));
   g.setAttribute('loma', new T.Float32BufferAttribute(junta.dato, 3));

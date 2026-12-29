@@ -28,6 +28,14 @@ export const ALTO = /* glsl */ `
         a = mix(a, azul*mix(.86, 1.08, ruido(vec2(P.y*1.3 - t*.8, vS.x*2.))), dista*.78);
         a = mix(a, mix(uRioBajo, uNiebla, .30), .34*smoothstep(.07, .0, t0)); // el labio, delgado y claro
         float bl = clamp(velo*smoothstep(.20, .62, h1 + velo*.34 - s*.12) + .55*smoothstep(.62, .86, s + (enc - .5)*.4)*(.4 + .6*emp) + .8*smoothstep(.80, .97, enc)*(.3 + .7*emp), 0., 1.);
+        // El primer tramo cae a hilos: entre uno y otro se ve la roca mojada, y hacia los lados se van soltando. Parejo y con el canto duro, parecía hielo recortado.
+        float alta = smoothstep(33., 36.5, P.y);
+        if (alta > 0.) {
+          float hi = vS.x*7.5 + sin(vS.y*.8 + 2.)*.5, he = ruido(vec2(hi, vS.y*.34 - t*1.9))*.58 + ruido(vec2(hi*2.3 + 4., vS.y*.62 - t*3.1))*.42, lado = s + (he - .5)*.95;
+          a = mix(a, mix(roca*1.15, azul*.62, smoothstep(.75, .1, lado)*.8), alta);
+          bl = mix(bl, smoothstep(.40, .66, he + .16*velo - .26*s*s)*mix(1., .45, smoothstep(.55, .95, lado)), alta);
+          a = mix(a, roca*.85, alta*smoothstep(.62, .98, lado)*(1. - bl*.6));
+        }
         a = mix(a, uEspuma*mix(vec3(1.), vec3(.40,.50,.70), noche)*(.86 + .16*h1), bl*mix(.93, .84, dista));
         a += uBrillo*smoothstep(.84, .95, ruido(vec2(P.x*4.2, P.y*5. - t*1.5)))*(1. - bl)*mix(.22, .14, noche);
         // Sale de lo oscuro de la grieta: ahí todavía no le da la luz.
@@ -51,7 +59,7 @@ export function piedrasDelAlto(m) {
 
 /** El rocío: nubecitas que nacen donde el agua pega, suben y se deshacen. [x, y, z, tamaño, fuerza] */
 export function rocio(otros = []) {
-  const { poza } = rellanos, n = rioAlto, sitios = [[poza.x - 0.3, poza.y + 0.9, poza.z - 0.5, 3.4, 1], [poza.x + 0.9, poza.y + 0.7, poza.z + 0.5, 2.6, 0.8], ...[[5, 1.7, 0.5], [12, 1.8, 0.55], [25, 2, 0.6], [31, 1.7, 0.45]].map(([i, s, f]) => [n[i].p.x, n[i].p.y + 0.25, n[i].p.z + 0.3, s, f]), ...otros];
+  const { poza } = rellanos, n = rioAlto, sitios = [[poza.x - 0.3, poza.y + 0.9, poza.z - 0.5, 3.4, 1], [poza.x + 0.9, poza.y + 0.7, poza.z + 0.5, 2.6, 0.8], ...[[5, 1.7, 0.5], [8, 1.9, 0.6], [12, 1.8, 0.55], [25, 2, 0.6], [31, 1.7, 0.45]].map(([i, s, f]) => [n[i].p.x, n[i].p.y + 0.25, n[i].p.z + 0.3, s, f]), ...otros];
   const az = semilla(8732), lista = sitios.flatMap(([x, y, z, s, f]) => Array.from({ length: 4 }, (_, i) => [x + (az() - 0.5) * s * 0.5, y, z + 0.2 * i, s * (0.75 + az() * 0.5), f, i / 4 + az() * 0.12]));
   const q = new T.PlaneGeometry(1, 1), g = new T.InstancedBufferGeometry();
   g.index = q.index;

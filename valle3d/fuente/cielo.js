@@ -37,8 +37,8 @@ export function cielo() {
         float v = fbm(vec2(az*3.2 + uTiempo*.0012, e*34.));
         if (sur > 0.) v = mix(v, fbm(vec2(otro*3.2 + uTiempo*.0012, e*34.)), sur);
         v = smoothstep(.62, .8, v)*smoothstep(.05, .2, e)*smoothstep(.75, .35, e);
-        c = mix(c, mix(c3, vec3(1.), .35), v*.2*(1. - .75*uLuna));
         float a = acos(clamp(dot(d, uSolVista), -1., 1.));
+        c = mix(c, mix(c3, vec3(1.), .35), v*.2*(1. - .75*uLuna)*smoothstep(.05, .20, a)); // cerca del sol no hay vetas: una sola lo partía con una raya clara (873)
         c += uHalo*uHaloF*(1. - uGris*.8)*mix(1., .25 + .75*(.5 - .5*cos(6.2832*uFase)), uLuna)*(.5*exp(-a*9.) + .38*exp(-a*a*140.));
         // El nubarrón: capas que pasan despacio y dejan claro el horizonte.
         if (uGris > .01) {
@@ -91,7 +91,7 @@ export function cielo() {
 export function nubes() {
   const G = new T.Group();
   // [rumbo en grados (0 es al fondo; positivo, a la derecha), altura en el lienzo, distancia, ancho, bolas, semilla]
-  const B = [[-37, 262, 1500, 420, 13, 3], [-14.6, 304, 1640, 330, 11, 12], [-9.2, 344, 1700, 170, 7, 5], [13.6, 236, 1660, 165, 8, 21], [29, 292, 1540, 330, 11, 8], [41, 306, 1660, 250, 9, 14], [52, 268, 1560, 430, 13, 9], [64, 300, 1640, 320, 10, 17], [-55, 300, 1600, 380, 11, 26], ...CUMULOS];
+  const B = [[-37, 262, 1500, 420, 13, 3], [-14.6, 313, 1640, 296, 11, 12], [-9.2, 344, 1700, 170, 7, 5], [13.6, 236, 1660, 165, 8, 21], [29, 292, 1540, 330, 11, 8], [41, 306, 1660, 250, 9, 14], [52, 268, 1560, 430, 13, 9], [64, 300, 1640, 320, 10, 17], [-55, 300, 1600, 380, 11, 26], ...CUMULOS];
   const bolas = B.flatMap(([rumbo, py, d, ancho, n, s]) => {
     const az = semilla(s * 97), a = (rumbo * Math.PI) / 180, c = new T.Vector3(OJO.x + Math.sin(a) * d, OJO.y + ((HORIZONTE - py) / F) * d, OJO.z - Math.cos(a) * d), l = new T.Vector3(Math.cos(a), 0, Math.sin(a)), pico = 0.36 + az() * 0.28;
     const gordas = Array.from({ length: n }, (_, i) => {
@@ -166,16 +166,16 @@ export function nubes() {
   gv.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([, , d, w, h, s, c]) => [(w / F) * d, (h / F) * d, s, c])), 4));
   gv.instanceCount = L.length;
   const velos = new T.Mesh(gv, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { ...U, ...UN },
-    vertexShader: 'attribute vec3 en; attribute vec4 dato; varying vec2 vQ; flat varying vec4 vDato; uniform float uTiempo; void main(){ vQ = position.xy; vDato = dato; vec3 c = en; c.x += sin(uTiempo*.008 + dato.z*2.)*30.; vec4 p = modelViewMatrix*vec4(c, 1.); p.xy += position.xy*dato.xy*vec2(1.15, 1.35); gl_Position = projectionMatrix*p; }',
-    fragmentShader: `varying vec2 vQ; flat varying vec4 vDato; uniform vec3 uNube, uNubeS; uniform float uTiempo;
+    transparent: true, depthWrite: false, uniforms: { ...U, ...UN, uSolVista: U.uSolVista },
+    vertexShader: 'attribute vec3 en; attribute vec4 dato; varying vec2 vQ; varying vec3 vVe; flat varying vec4 vDato; uniform float uTiempo; void main(){ vQ = position.xy; vDato = dato; vec3 c = en; c.x += sin(uTiempo*.008 + dato.z*2.)*30.; vec4 p = modelViewMatrix*vec4(c, 1.); p.xy += position.xy*dato.xy*vec2(1.15, 1.35); vVe = p.xyz*mat3(viewMatrix); gl_Position = projectionMatrix*p; }',
+    fragmentShader: `varying vec2 vQ; varying vec3 vVe; flat varying vec4 vDato; uniform vec3 uNube, uNubeS, uSolVista; uniform float uTiempo;
       ${RUIDO}
       void main(){
         // Vetas finas que se deshacen hacia los lados.
         vec2 q = vQ; float s = -vDato.z, w = ruido(vec2(q.x*3. + s, 1.7))*.5 - .25, y = q.y + w*.5 + q.x*.12;
         float k = fbm(vec2(q.x*4.2 + s*3. + uTiempo*.003, y*9. + s)), h = smoothstep(.40, .74, k + .34*(1. - abs(y)*2.6));
         float b = smoothstep(.5, .12, abs(q.x))*smoothstep(.46, .08, abs(y));
-        gl_FragColor = vec4(mix(uNube, uNubeS, .18), h*b*vDato.w);
+        gl_FragColor = vec4(mix(uNube, uNubeS, .18), h*b*vDato.w*smoothstep(.035, .13, acos(clamp(dot(normalize(vVe), uSolVista), -1., 1.)))); // delante del sol se deshace: cruzado por una veta, el disco se veía rayado (873)
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

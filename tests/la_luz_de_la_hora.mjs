@@ -22,8 +22,8 @@ for (const mapa of ['', 'reino', 'remiendo']) {
   const { luzDeLaHora, franjaDe, LISTAS } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`), quien = mapa || 'valle';
   const srgb = (c) => c.clone().convertLinearToSRGB().toArray(), sobre = (l) => l.cielo.slice(1, 3).map((c) => lum(c.toArray()));
 
-  // A su hora, los de siempre: ni un número distinto, salvo por dónde va el sol y de qué lado alumbra.
-  for (const [k, h] of [['amanecer', 5.6], ['dia', 14.2], ['tarde', 17.4], ['noche', 21], ['noche', 0.5]]) {
+  // A su hora, los de siempre: ni un número distinto, salvo por dónde va el sol y de qué lado alumbra. «dia» queda solo para las fotos: en vivo, a las dos de la tarde se ponía verdoso. [873]
+  for (const [k, h] of [['amanecer', 6.2], ['tarde', 17.5], ['noche', 21], ['noche', 0.5]]) {
     const { astroEn: _, luzDe: _d, lado: _l, ...a } = luzDeLaHora(h), { astroEn: __, luzDe: __d, lado: __l, ...b } = LISTAS[k], plano = (l) => Object.fromEntries(Object.entries(l).filter(([q]) => q !== 'cuarto').map(([q, v]) => [q, [v].flat().flatMap((x) => x.toArray?.() ?? x).map((x) => Math.round(x * 1e6))]));
     assert.deepEqual(plano(a), plano(b), `${quien}: a las ${h}, la luz de siempre (${k})`);
   }
@@ -48,15 +48,17 @@ for (const mapa of ['', 'reino', 'remiendo']) {
     const t = g.libroCielo.tinta(h), v = Math.min(...sobre(a).map((x) => contraste(tono[t], x)));
     if (v < peor[t][0]) peor[t] = [v, h];
   }
-  assert.ok(color[0] < 1.5, `${quien}: a las ${color[1].toFixed(2)}, un color cambia ${color[0].toFixed(2)} tonos en un paso`);
+  assert.ok(color[0] < 0.6, `${quien}: a las ${color[1].toFixed(2)}, un color cambia ${color[0].toFixed(2)} tonos en un paso`);
   assert.ok(sombra[0] < 0.08, `${quien}: a las ${sombra[1].toFixed(2)}, la sombra gira ${sombra[0].toFixed(3)} grados en un paso`);
   assert.ok(astro[0] < 0.05, `${quien}: a las ${astro[1].toFixed(2)}, el sol o la luna se corren ${astro[0].toFixed(3)} grados en un paso`);
   // Donde se cambia el sol por la luna, los dos van por debajo de las lomas.
   for (const h of [4.69, 4.71, 19.04, 19.06]) assert.ok(luzDeLaHora(h).astroEn.y < luzDeLaHora(18.3).astroEn.y, `${quien}: a las ${h}, escondidos`);
-  // Lo que se lee sobre el cielo, contra lo que ya había en la tarde de siempre (la hora que menos contraste tiene).
-  const antes = { clara: Math.min(...sobre(LISTAS.tarde).map((x) => contraste(tono.clara, x))), oscura: Math.min(...sobre(LISTAS.tarde).map((x) => contraste(tono.oscura, x))) };
-  for (const k of ['clara', 'oscura']) assert.ok(peor[k][0] > Math.min(antes.clara, antes.oscura) - 0.12, `${quien}: a las ${peor[k][1].toFixed(2)}, la tinta ${k} se lee ${peor[k][0].toFixed(2)}, y en la tarde de siempre ${JSON.stringify(antes)}`);
+  // Lo que se lee sobre el cielo: en el peor momento, más que en la tarde de siempre (1.4), y a las 5:00 y a las 16:30, cuando cambia la tinta, se leen las dos. [872]
+  for (const k of ['clara', 'oscura']) assert.ok(peor[k][0] > 2.4, `${quien}: a las ${peor[k][1].toFixed(2)}, la tinta ${k} se lee ${peor[k][0].toFixed(2)}`);
+  // Con el sol fuera no hay estrellas, y de mediodía a la tarde lo alto del cielo es azul: nunca más verde que azul.
+  for (let h = 6; h < 17.75; h += 0.1) assert.ok(luzDeLaHora(h).estrellas < 0.05, `${quien}: a las ${h.toFixed(1)}, estrellas con el sol fuera`);
+  for (let h = 9; h < 16.5; h += 0.1) for (const c of luzDeLaHora(h).cielo.slice(0, 3)) { const [, v, a] = srgb(c); assert.ok(a > v + 0.01, `${quien}: a las ${h.toFixed(1)}, el cielo se pone verdoso`); }
   assert.deepEqual([4.99, 5, 6.99, 7, 16.49, 16.5, 18.99, 19].map(franjaDe), ['noche', 'amanecer', 'amanecer', 'dia', 'dia', 'tarde', 'tarde', 'noche']);
-  console.log(`${quien}: en cinco segundos, a lo sumo ${color[0].toFixed(2)} tonos de color, ${sombra[0].toFixed(3)}° de sombra y ${astro[0].toFixed(3)}° de sol; tinta ${Object.entries(peor).map(([k, [v, h]]) => `${k} ${v.toFixed(2)} (${h.toFixed(2)})`).join(', ')}; antes ${antes.clara.toFixed(2)} y ${antes.oscura.toFixed(2)}`);
+  console.log(`${quien}: en cinco segundos, a lo sumo ${color[0].toFixed(2)} tonos de color, ${sombra[0].toFixed(3)}° de sombra y ${astro[0].toFixed(3)}° de sol; tinta ${Object.entries(peor).map(([k, [v, h]]) => `${k} ${v.toFixed(2)} (${h.toFixed(2)})`).join(', ')}`);
 }
 console.log('La luz de la hora: sin saltos.');

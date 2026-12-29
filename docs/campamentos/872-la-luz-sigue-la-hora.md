@@ -4,22 +4,29 @@ El dueño deja el valle abierto en la tele casi todo el día, y el paisaje tiene
 
 **Estado: en la rama, en los tres mapas.** El dueño vio las dos tiras del valle el 29 dic 2026 y dijo «Llévalo a todos». Cada mapa la lleva con sus colores.
 
-![De 5:00 a 23:00, hora por hora](872/horas.webp)
+![El valle, de 4:00 a 20:00](872/valle.webp)
 
-![De 16:00 a 19:25, cada cinco minutos](872/atardecer.webp)
+![El reino, a las mismas horas](872/reino.webp)
+
+![El remendado, a las mismas horas](872/remiendo.webp)
 
 ## Qué cambia
-- **Los cuatro momentos de siempre quedan iguales**, cada uno a su hora: 5:37 a 6:24, 10:00, 16:33 a 17:48 y desde las 19:30. La prueba los compara número por número.
-- **Entre ellos hay siete nuevos**: la madrugada (4:24), el alba rosada (5:07), la primera hora dorada (6:24), la mañana (8:24), el mediodía alto (12:12), la tarde dorada (15:24) y la hora azul (18:36). El alba está porque la noche y el amanecer, mezclados, daban gris.
+- **El amanecer, el ocaso y la noche de siempre conservan sus colores**, cada uno a su hora: 6:09 a 6:18, 17:24 a 17:45 y desde las 19:30. La prueba los compara número por número.
+- **Entre ellos hay diez nuevos**: la madrugada (4:06), la primera claridad (5:00), el alba rosada (5:33), la primera hora dorada (7:00 a 7:30), la mañana (9:00 a 10:24), el mediodía alto (12:12 a 13:00), la tarde dorada (15:18 a 15:42), el oro (16:30), el naranja (17:00) y la hora azul (18:36). El alba está porque la noche y el amanecer, mezclados, daban gris.
+- **El alba y el atardecer van despacio.** La luz lleva su propia curva, más larga que la de la app: aclara de las 4:06 hasta que el sol termina de salir, y oscurece por pasos, con el oro a las 16:30, el naranja a las 17:00 y el rojo y el morado cuando el sol toca el cerro. Antes casi toda la mañana pasaba en media hora, y el cielo se ponía morado con el sol todavía alto.
+- **No hay estrellas mientras el sol está fuera.** Salen después de las 17:45.
+- **El «dia» de antes queda solo para las fotos.** En vivo ya no sale: a las 9:30 dejaba el horizonte crema, como con humo, y a las 14:00, verdoso. De 9:00 a 16:30 lo alto del cielo es azul, nunca más verde que azul.
+- **La tarde dorada dora lo que mira al sol y deja fría la sombra**, con el cielo de arriba todavía azul. Antes el amarillo iba en la bruma y todo quedaba mostaza.
+- **El disco del sol es siempre lo más claro del cielo**, con su corona. A media tarde se confundía con el halo.
 - **El sol cruza el cielo.** Sale en el hueco que dejan el volcán y la montaña, a dos quintos del ancho, pasa por encima de la cumbre a mediodía y se mete por la derecha. La luna hace el mismo camino de noche. Con ellos cambian la dirección y el largo de las sombras, el brillo del lago y el lado encendido de las laderas. Nunca pasan por detrás del saldo de la tele.
 - **El relevo no se ve.** A las 19:03 y a las 4:42 no hay ni sol ni luna: se apagan las sombras, el halo y el brillo del agua, y ahí el disco y la luz cambian de lado. La luz de relleno se corre aparte y mucho más despacio.
-- **De 6:00 a 8:00 la luz es fresca, limpia y dorada** (`temprano`, 6:24 a 7:12). Antes el rosado del amanecer se quedaba hasta las siete y se veía sucio.
+- **De 6:30 a 8:30 la luz es fresca, limpia y dorada** (`temprano`, 7:00 a 7:30). Antes el rosado del amanecer se quedaba hasta las siete y se veía sucio.
 - **Con lluvia**, al caer la tarde las nubes dejan pasar algo del color de la hora. Antes, a las 17:30 llovía con luz de mediodía.
 
 ## Lo que no se toca
 - Lo que pregunta por la hora en cuatro clases (faroles, ventanas, animales, sonido, guiones, los colores de los paneles) cambia cuando cambiaba.
-- **El cielo cruza de claro a oscuro justo cuando la app cambia el color de las letras** (`cielo.js: tinta`): a las 5:01 y a las 16:30. Por eso esas dos llaves van donde van. Donde va el saldo, la letra nunca se lee menos que en la tarde de siempre.
-- Las fotos y las herramientas piden «dia», «tarde» o «noche» y reciben lo mismo de antes. Si piden un número, reciben la luz de esa hora (`cuadro({ horas: [15.5] })`, o `--horas 15.5` en `rincones.mjs`).
+- **La app cambia el color de las letras a las 5:01 y a las 16:30** (`cielo.js: tinta`), y eso no se mueve. A esas dos horas lo alto del cielo queda a medio camino (`claridad` y `oro`), donde se leen la letra clara y la oscura. En el peor momento del día la letra se lee 2.5 a 1; en la tarde de siempre bajaba a 1.4.
+- Las fotos y las herramientas piden «dia», «tarde» o «noche» y reciben los colores de antes. Si piden un número, reciben la luz de esa hora (`cuadro({ horas: [15.5] })`, o `--horas 15.5` en `rincones.mjs`).
 - La película y «Un día en medio minuto» usan esta misma luz: el sol va por donde va en el valle.
 
 ## Cada mapa, con lo suyo
@@ -33,19 +40,19 @@ El dueño deja el valle abierto en la tele casi todo el día, y el paisaje tiene
 - Sale de `cielo.js: hora()`: a la misma hora, todos los aparatos ven lo mismo.
 
 ## Lo que se midió
-En cinco segundos, lo más que cambia un color es 1.3 tonos de 255, la sombra gira a lo sumo 0.03 grados y el sol avanza 0.014. No hay ni una llamada ni un triángulo más.
+En cinco segundos, lo más que cambia un color es 0.4 tonos de 255, la sombra gira a lo sumo 0.03 grados y el sol avanza 0.014. No hay ni una llamada ni un triángulo más.
 
-`tests/la_luz_de_la_hora.mjs` revisa, en los tres mapas, los cuatro momentos, el tamaño de cada paso, que el sol y la luna no brinquen ni pasen por el saldo, el relevo y que la letra se lea.
+`tests/la_luz_de_la_hora.mjs` revisa, en los tres mapas, los momentos de siempre, el tamaño de cada paso, que el sol y la luna no brinquen ni pasen por el saldo, el relevo, que la letra se lea, que no haya estrellas con el sol fuera y que el cielo de la tarde no se ponga verdoso.
 
 **Dos saltos que ya estaban y se quitaron**: el cobre de la luna en un eclipse entraba de golpe, y el lado de la luz brincaba al volver de una luz fija a la del reloj.
 
 ## Para llevarla a otro mapa
 Lo que un mapa nuevo tiene que dar, y nada más:
 
-1. **`AIRE`**, en su `aire.js`. Cinco colores de cielo, de arriba abajo, para `alba`, `amanecer`, `temprano`, `manana`, `mediodia`, `dia`, `dorada`, `tarde`, `azul` y `noche`. Lo que no se escribe sale del valle, así que se puede empezar por `dia`, `tarde` y `noche`.
+1. **`AIRE`**, en su `aire.js`. Cinco colores de cielo, de arriba abajo, para `claridad`, `alba`, `amanecer`, `temprano`, `manana`, `mediodia`, `dia`, `dorada`, `oro`, `naranja`, `tarde`, `azul` y `noche`. Lo que no se escribe sale del valle, así que se puede empezar por `dia` (el de las fotos), `manana`, `dorada`, `oro`, `naranja`, `tarde` y `noche`. Un `AIRE` escrito antes del 29 dic no trae `claridad`, `oro` ni `naranja`: a esas horas saldrían los del valle.
 2. **En cada una, si le va**: `luz` (el sol o la luna), `cenit` (lo que baja del cielo), `relleno` (el lado en sombra), `niebla` y `nieblaSol`, `agua` y `aguaBaja`, `nube` y `nubeS`. Y `faroles`, de 0 a 1, si sus luces se encienden a otra hora.
 3. **`CAMINO`**, solo si algo suyo tapa el sol o si le pasaría por detrás del saldo.
-4. **Sin mover** el claro y el oscuro: el cielo de `amanecer`, `dia` y `dorada` es claro, y el de `tarde`, `azul`, `noche` y `madrugada`, oscuro, porque ahí cambia el color de las letras.
+4. **Lo alto del cielo** (los colores segundo y tercero) de `claridad` y de `oro`, a medio camino entre claro y oscuro, porque ahí cambia el color de las letras. La prueba lo mide.
 
 Cómo se prueba:
 

@@ -90,7 +90,8 @@ Al 29 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`
 | Fiestas | Sí | Sí [654] | Sí [669] | Falta |
 | Textura media | En rama [869] | En rama [869] | En rama [869] | En rama [835] |
 | Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | La recibe del pulido |
-| La luz sigue la hora | En rama [872]; falta que el sol cruce el cielo | Faltan sus colores | Faltan sus colores | Faltan sus colores |
+| La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | Faltan sus colores |
+| El paisaje «bien pro» | En rama [873] | En rama: el río y las nubes; falta lo demás [873] | En rama: el río y las nubes; falta lo demás [873] | Falta |
 | Tren propio | Falta | Falta: es el del valle con otro color | Falta: es el del valle con otro color | Falta proponerlo |
 | Barrido de lo liso | Falta | Falta | Falta | Falta |
 | El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Falta |
