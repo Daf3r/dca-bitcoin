@@ -47,9 +47,10 @@ export const FORMA = (() => {
   // El agua: por detrás y por la derecha. Ella sale de ahí.
   // Al poniente, la punta de las pozas: pasada ella, el tren va sobre el agua hasta su túnel, como en el valle.
   const PUNTA = [[-160, 33.5], [-141, 31], [-130, 25.5], [-120, 21], [-113, 11], [-111, -1], [-114, -14], [-110, -27], [-99, -36], [-86, -35], [-74, -29], [-60, -22]];
-  const mar = [[50, 58], [60, 66], [74, 70], [120, 76], [120, -90], [-160, -90], ...PUNTA, [-44, -4], [-28, -10], [0, -24], [28, -10], [44, 12], [54, 30], [53, 46]];
+  const NACIENTE = [[74, 70], [88, 73.5], [104, 71], [117, 74], [131, 74.5], [142, 81], [147.5, 93], [145, 108], [149, 124], [146, 141], [148, 158], [144, 176], [147, 200]];
+  const mar = [[50, 58], [60, 66], ...NACIENTE, [260, 200], [260, -90], [-160, -90], ...PUNTA, [-44, -4], [-28, -10], [0, -24], [28, -10], [44, 12], [54, 30], [53, 46]];
   return {
-    suyo: { en, filo, PUNTA, ALETAS, PICOS, CX, CZ, LX, LF, LB, Y0, alto },
+    suyo: { en, filo, COSTAS: [PUNTA, NACIENTE], ALETAS, PICOS, CX, CZ, LX, LF, LB, Y0, alto },
     losas: PICOS.map(([x, z, y, r], i) => ({ ...losa(x, z, r, r * 0.86, y, { n: 9, s: 5 + i, w: CAE[i], tuerce: 0.2 }), b: 0.5, pie: 30.5 })), talud: 0.62,
     claros: [[2, 40, 24, 1.5], [42, 38, 17], [-32, 38, 17], [3, -8, 44, 1.1]],
     suelo(x, z, hoy) {

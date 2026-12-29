@@ -3,20 +3,23 @@ import { altoDe, dentroDe, FORMA } from './forma.js';
 import { sinMatas } from './monte.js';
 import { fbm, mezcla, paso, tope } from './util.js';
 
+const NACIENTE_MAR = [...FORMA.suyo.COSTAS[1], [260, 200], [260, -90], [74, -90]];
 /** Las ensenadas: [en qué x, medio ancho, cuánto entran]. */
 const ENTRA = [[6, 9, 22], [40, 7, 17], [26, 6, -13], [54, 6, -15], [-9, 5.5, -11], [-25, 6, 0.9], [-39, 6.4, 20], [74, 9, -10]];
 export const entra = (x) => ENTRA.reduce((s, [c, w, h]) => s + h * Math.exp(-(((x - c) / w) ** 2)), 0);
 export const alLago = (h, q) => mezcla(mezcla(h, Math.min(h, -0.2), paso(-15, -0.5, q)), -4.6, paso(0.5, 11, q));
 /** El arroyo no se pierde en la arena: da otra vuelta y sale al mar por la ensenada de este lado. */
 export const sigueArroyo = [[38.3, 119.6], [38.6, 121.6], [40.4, 123.7], [42.6, 125.9], [43.1, 128.4], [42, 130.9], [41.3, 133.6], [41.4, 136.6]];
+/** Por el naciente, detrás del palmar, la playa termina en su propia costa. */
+export const alCosta = (h, x, z) => { if (x < 118) return h; const d = -dentroDe(NACIENTE_MAR, x + 1.5 * Math.sin(z * 0.31), z); return d > 0 ? Math.max(-4.6, mezcla(Math.min(h, 0.4), -0.6, tope(d / 3)) - d * 0.5) : Math.min(h, 0.4 - d * 0.3); };
 export const hunde = (z) => 9 * paso(124, 138, z);
 
 /** Los cantos de cada losa: el filo de arriba y el pie, con puntos seguidos para que la pared salga limpia. */
 export function puntosDelMonte({ altura, libre, pone }) {
   // Donde el suelo se corta debajo del carey y donde el arrecife se apoya en él: dos hileras juntas, arriba y al pie, y la pared baja a plomo por dentro.
-  const { en, filo, PUNTA } = FORMA.suyo;
-  // La costa de la punta del poniente, en cinco hileras.
-  PUNTA.slice(1).forEach(([bx, bz], i) => { const [ax, az] = PUNTA[i], L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 2); for (let k = 0; k < n; k++) for (const d of [-7, -3.4, -1.2, 0.8, 3.2, 6.6]) { const x = mezcla(ax, bx, k / n) + ((bz - az) / L) * d, z = mezcla(az, bz, k / n) - ((bx - ax) / L) * d; if (x > -149 && libre(x, z, 1.3)) pone(x, z); } });
+  const { en, filo, COSTAS } = FORMA.suyo;
+  // Las costas del poniente y del naciente, en hileras.
+  for (const C of COSTAS) C.slice(1).forEach(([bx, bz], i) => { const [ax, az] = C[i], L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 2); for (let k = 0; k < n; k++) for (const d of [-7, -3.4, -1.2, 0.8, 3.2, 6.6]) { const x = mezcla(ax, bx, k / n) + ((bz - az) / L) * d, z = mezcla(az, bz, k / n) - ((bx - ax) / L) * d; if (x > -149 && x < 164 && libre(x, z, 1.3)) pone(x, z); } });
   for (let i = 0; i < 300; i++) { const a = i * 1.2; for (const d of [-0.006, 0.012]) { const [x, , z] = en(a, filo(a) + d); if (libre(x, z, 0.5)) pone(x, z); } }
   for (let i = 0; i < 170; i++) { const a = (i / 170) * 2 * Math.PI, c = Math.cos(a); for (const d of [0.988, 1.012]) { const x = 7 + c * d * (c < 0 ? 32 : 26), z = -9 + Math.sin(a) * d * 17.5; if (libre(x, z, 0.45)) pone(x, z); } }
   for (const l of FORMA.losas) for (let i = 0; i < l.p.length; i++) {

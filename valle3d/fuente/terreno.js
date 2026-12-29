@@ -6,7 +6,7 @@ import { toca } from './cintas.js';
 import { aLienzo, enPlano, parejo, puntosDe, rayo } from './encuadre.js';
 import { LAGO, PLAYA, SALIDA } from './geometria.js';
 import { alPieDelCamino, conDetalle, finura, monteEn, OCULTOS, trazaCamino, trazaRellanos, trazaRioAlto, trazaRioBajo } from './monte.js';
-import { alLago, entra, hunde, mojado, puntosDelMonte, puntosDeLaOrilla, seAparta, sembrado, sigueArroyo } from './suelo-suyo.js';
+import { alCosta, alLago, entra, hunde, mojado, puntosDelMonte, puntosDeLaOrilla, seAparta, sembrado, sigueArroyo } from './suelo-suyo.js';
 import { fbm, mezcla, paso, ruido, semilla, suave, tabla, tope } from './util.js';
 
 export const AGUA = -0.42;
@@ -39,7 +39,7 @@ function valleEn(x, z) {
     h += entra * Math.max(libre, paso(130, 136, z)) *
       (.52 + .34 * Math.sin(.22 * x + .38 * z) + .26 * Math.cos(.34 * x - .33 * z));
   }
-  h = mezcla(-4.6, h, tierra);
+  h = alCosta(mezcla(-4.6, h, tierra), x, z);
   if (z > 134) h = alLago(h, z - costa(x));
   // El espolón donde entra el tren.
   const ex = x + 33.5, ez = z - 17.5, e = Math.hypot(ex * (ex < 0 ? 1.12 : 0.62), ez * (ez > 0 ? 0.98 : 0.8));

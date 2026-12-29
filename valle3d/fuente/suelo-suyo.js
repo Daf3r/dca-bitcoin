@@ -9,6 +9,8 @@ export const alLago = (h, q) => mezcla(h, -4.6, paso(-0.6, 8, q));
 /** Por dónde sigue la salida de la laguna después de donde acaba en el valle: [x, z]. Aquí acaba donde siempre. @type {number[][]} */
 export const sigueArroyo = [];
 /** Cuánto baja la falda de la montaña antes de llegar a la orilla. */
+/** Hasta dónde llega la tierra por los lados: aquí, hasta el borde. */
+export const alCosta = (h, _x, _z) => h;
 export const hunde = (_z) => 0;
 /** Puntos de la malla que pide la montaña, después de los del camino y los rellanos. */
 export const puntosDelMonte = (_m) => {};

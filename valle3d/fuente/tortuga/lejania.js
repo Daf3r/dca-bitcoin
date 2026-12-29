@@ -25,11 +25,11 @@ export function lejania() {
   return G;
 }
 
-/** El mar que falta: el espejo del agua se acaba a kilómetro y medio, y de ahí al horizonte sigue este. Más azul hacia la raya, con sus rayitas y el camino de luz bajo el sol o la luna. */
+/** El mar que falta: el espejo del agua se acaba a kilómetro y medio, y de ahí al horizonte sigue este, en redondo: se mire hacia donde se mire. Más azul hacia la raya, con sus rayitas y el camino de luz bajo el sol o la luna. */
 function marAbierto() {
-  const z0 = -1180, z1 = -3850, x = 5200, g = new T.PlaneGeometry(2 * x, z0 - z1).rotateX(-PI / 2).translate(0, AGUA - 0.4, (z0 + z1) / 2);
+  const g = new T.RingGeometry(1200, 4000, 96, 3).rotateX(-PI / 2).translate(0, AGUA - 0.4, 0);
   const o = new T.Mesh(g, new T.ShaderMaterial({
-    uniforms: { ...U, ...UA },
+    uniforms: { ...U, ...UA }, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 8,
     vertexShader: 'varying vec3 vMundo; void main(){ vMundo = (modelMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vMundo,1.); }',
     fragmentShader: `varying vec3 vMundo; uniform vec3 uAgua, uBrillo; uniform float uPlata; ${NIEBLA} ${RUIDO}
       void main(){

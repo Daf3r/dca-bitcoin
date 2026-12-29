@@ -21,7 +21,7 @@ export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATA
 export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
 /** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */
 export const MAR = {
-  plano: [9000, 2900, 178], // aquí el mar da la vuelta entera: desde el globo no se le ve la orilla
+  plano: [3000, 2900, 178], // de ahí al horizonte sigue el mar abierto (lejania.js)
   cabeza: '', borde: '',
   fondo: `float pl = smoothstep(120., 128., P.z)*step(P.z, 189.), cerca = smoothstep(232., 242., cameraPosition.z);
           if (cerca > 0.) { vec3 su = ref; for (int i = 1; i < 5; i++) { float k = float(i)*.021; su += texture2D(tDiffuse, clamp(uv + vec2(k, k*.35), .002, .998)).rgb + texture2D(tDiffuse, clamp(uv - vec2(k, k*.35), .002, .998)).rgb; } c = mix(fondo, mix(ref, su/9., cerca), clamp(fr, 0., .62)*(1. - .5*cerca)); }
