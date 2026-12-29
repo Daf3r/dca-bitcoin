@@ -6,7 +6,7 @@ import { valva } from './piezas-mar.js';
 import { semilla } from './util.js';
 
 const { abs, atan2, cos, floor, max, min, PI, sin } = Math;
-const TIERRA = { morado: '#5f2f92', morado2: '#7e4bb5', lila: '#c9a6ea', blanco: '#fff6e6', oro: '#f2b83a', poza: '#2b9ea6', coral: '#e8604e' };
+export const TIERRA = { morado: '#5f2f92', morado2: '#7e4bb5', lila: '#c9a6ea', blanco: '#fff6e6', oro: '#f2b83a', poza: '#2b9ea6', coral: '#e8604e' };
 /** Dibuja en un lienzo con los colores de la arena. */
 export function pincel(x) {
   const tapa = (c, f) => { x.fillStyle = c; x.beginPath(); f(); x.fill(); }, disco = (a, b, r, c) => tapa(c, () => x.arc(a, b, r, 0, 7));

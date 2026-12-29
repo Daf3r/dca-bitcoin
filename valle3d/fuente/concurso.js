@@ -6,6 +6,7 @@ import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { NIEBLA, U } from './materiales.js';
 import { EN_LA_COPA } from './mundo.js';
+import { rombo } from './piscucha-forma.js';
 import { PISO } from './pueblo.js';
 import { mezcla, Modelo, paso } from './util.js';
 
@@ -35,19 +36,10 @@ const RAMA = new T.Vector3(-37.4, 9, EN_LA_COPA.frente), CAIDA = new T.Quaternio
 // ── El papel ──
 /** Un rombo de papel en dos colores, con sus varitas, sus dos tirantes, la cola y los lacitos. `hueso`: 0 en el cuerpo; en la cola, a cuántos metros de él. */
 function papel() {
-  const m = new Modelo(), g = [], R = 1.05, P = [[0, 1.3], [R, 0.25], [0, -1.35], [-R, 0.25]], [MAD, A, B] = ['#ffffff', '#ff0000', '#00ff00']; // los colores de aquí son señas: madera, uno y otro
+  const m = new Modelo(), g = [], [MAD, A, B] = ['#ffffff', '#ff0000', '#00ff00']; // los colores de aquí son señas: madera, uno y otro
   const cara = (c, ...p) => { const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(p.flat(), 3)); b.computeVertexNormals(); m.pon(b, c); };
   m.hueso = 0;
-  for (let i = 0; i < 4; i++) {
-    const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % 4], a = [x0, y0, 0], b = [x1, y1, 0], o = [0, 0.25, 0.13], q = (p, k) => p.map((v, j) => mezcla(o[j], v, k));
-    // El centro, de un color, y la orilla, del otro.
-    cara(i % 2 ? A : B, o, q(a, 0.5), q(b, 0.5));
-    cara(i % 2 ? B : A, q(a, 0.5), a, b);
-    cara(i % 2 ? B : A, q(a, 0.5), b, q(b, 0.5));
-    m.tubo([a, b], 0.018, MAD, { n: 4, tramos: 1, tapas: false });
-  }
-  m.tubo([[0, 1.32, 0.02], [0, 0.25, 0.14], [0, -1.36, 0.02]], 0.028, MAD, { n: 5, tramos: 6 }).tubo([[-R, 0.25, 0.02], [0, 0.25, 0.15], [R, 0.25, 0.02]], 0.028, MAD, { n: 5, tramos: 6 });
-  for (const y of [0.95, -0.7]) m.tubo([[0, y, 0.06], [0, 0.2, 0.62]], 0.009, MAD, { n: 3, tramos: 1, tapas: false });
+  rombo(m, [MAD, A, B], cara);
   // La cola, derecha hacia abajo: el sombreador la dobla.
   const L = 3.4, T0 = 14;
   for (let i = 0; i < T0; i++) { const a = -(i / T0) * L, b = -((i + 1) / T0) * L; m.hueso = 1; cara(MAD, [-0.03, a, 0], [0.03, a, 0], [0.03, b, 0]); cara(MAD, [-0.03, a, 0], [0.03, b, 0], [-0.03, b, 0]); }

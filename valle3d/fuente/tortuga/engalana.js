@@ -1,11 +1,13 @@
 // (837) La tortuga en fiestas. Lo que se pone va en su propio archivo (`fiestas-mar.js`) y se pide con el valle ya pintado, solo el día que hay fiesta (aparte.js). Sale de la fecha, no del turno: dura el día entero. Toma el lugar de ../engalana.js.
 import * as T from 'three';
 import { hay, trae } from './aparte.js';
+import { porAqui } from './fiesta-que-llega.js';
 import { U } from './materiales.js';
 import { saludo } from './saludo.js';
 import { paso } from './util.js';
 
 const PIEZAS = 'fiestas-mar';
+porAqui({ hay, trae });
 /** Lo que tarda en ponerse una fiesta, en segundos. La meta se toma su tiempo: las placas se encienden una por una y después el arrecife. */
 const TARDA = (cual) => (cual === 'meta' ? 14 : 4.4);
 
