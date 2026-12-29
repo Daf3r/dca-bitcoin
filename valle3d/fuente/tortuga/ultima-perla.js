@@ -26,7 +26,7 @@ const CHICAS = [[-11.8, 1.6, 0.8], [-9.0, -3.6, 0.95], [-5.2, -5.4, 0.8], [-1.6,
 /** Dónde hay agua. */
 const BAHIA = (x, z) => 1 - paso(-1.4, 1.5, z - (-3.4 + 3.6 * paso(3.5, 9.5, abs(x + 0.4)) - 3.6 * paso(11.5, 15.5, abs(x)) + 0.4 * sin(x * 1.1)));
 export const perla = parada({
-  vista: [0, 9], faroles: [[-15.5, 5.8], [15.5, 5.8]], arbol: [-14.6, 3.2], estorba: [[-3, 0, 6.5], [2.4, -1, 4.2], [5.4, 2, 2.6], [-7, 1.4, 2.4], [0, 5, 3], [-11, -2, 4], [8, -3, 5], [13, 2, 1.6], [5, 6.4, 2.2]], menos: { mangle: 0.6, concha: 0.8 },
+  alLado: 11, vista: [0, 9], faroles: [[-15.5, 5.8], [15.5, 5.8]], arbol: [-14.6, 3.2], estorba: [[-3, 0, 6.5], [2.4, -1, 4.2], [5.4, 2, 2.6], [-7, 1.4, 2.4], [0, 5, 3], [-11, -2, 4], [8, -3, 5], [13, 2, 1.6], [5, 6.4, 2.2]], menos: { mangle: 0.6, concha: 0.8 },
   ida: [[3.2, 8.3], [5.6, 6.4], [5.8, 4.2], TU2], vuelta: [TU2, [5.9, 4.4], [5.6, 6.6], [3.2, 8.3]], llega: 1.9, sale: 11.3, queda: 3, una: true,
   suelo: (x, z, y) => mezcla(y, -1.15, BAHIA(x, z) * paso(16.8, 14.6, abs(x))),
   tinte(c, x, z) { const k = BAHIA(x, z); c.lerp(CB.set('#b98a5c'), 0.75 * paso(0.04, 0.3, k)); c.multiplyScalar(1 - 0.12 * paso(3.0, 1.6, hypot(x - ALM.x, z + 1.2))); },

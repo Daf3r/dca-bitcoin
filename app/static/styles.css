@@ -14835,6 +14835,10 @@ html[data-cielo="noche"] .mo-espalda { filter: brightness(.8) saturate(.92) hue-
 .mo-espalda > .mo-cuenta { width: 3.61%; translate: -50% -50%; }
 .mo-espalda > .mo-cordon { left: 40.64%; top: 64.38%; width: 24%; height: 2.42%; }
 .mo-espalda > .mo-vuelta-1 { top: 67.06%; background-position-x: 100%; }
+/* (834) En la tortuga cuelgan más grandes, porque la raya lleva su cola, y el cordón va por abajo. */
+html[data-mundo="tortuga"] .mo-espalda > .mo-cosa { width: 10.47%; }
+html[data-mundo="tortuga"] .mo-espalda > .mo-cordon { left: 40.44%; top: 89.02%; width: 23.83%; height: 1.94%; }
+html[data-mundo="tortuga"] .mo-espalda > .mo-vuelta-1 { top: 91.67%; }
 /* Lo que falta se ve apenas, y solo si se pregunta por ello. */
 .mo-espalda > [data-falta] { opacity: 0; }
 .mo-espalda > [data-falta][data-mira] { opacity: .5; }

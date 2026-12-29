@@ -19,7 +19,7 @@ const raya = (mat) => { const NU = 16, NT = 7, B0 = (NU + 1) * (NT + 1) * 2, NP 
 /** Por dónde corre el agua. */
 const CANAL = (x, z) => 1 - paso(0.8, 1.1, (abs((x + 0.25 * sin(z * 0.7)) / 3.55) ** 3 + (max(0, z + 0.6) / 5.2) ** 3) ** (1 / 3) + (ruido(x * 0.8 + 5, z * 0.8) - 0.5) * 0.1);
 export const rayas = parada({
-  vista: [0, 7.4], faroles: [[-6.6, 5.6], [6.8, 5.5]], arbol: [-7.2, 3.0], estorba: [[0, 1.4, 3.8], [0, -3, 5], [0, 5.4, 3.2], [-4.2, 3.4, 1.5], [4.2, 3.4, 1.5], [3.6, 7, 1.4]],
+  alLado: 8.8, vista: [0, 7.4], faroles: [[-6.6, 5.6], [6.8, 5.5]], arbol: [-7.2, 3.0], estorba: [[0, 1.4, 3.8], [0, -3, 5], [0, 5.4, 3.2], [-4.2, 3.4, 1.5], [4.2, 3.4, 1.5], [3.6, 7, 1.4]],
   ida: [[-3.6, 5.6], ENTRA_], vuelta: [SALE_, [4.2, 5.6], [3.1, 8.1]], llega: 1.5, sale: 7.4, queda: 18,
   suelo: (x, z, y) => mezcla(y, -1.25, CANAL(x, z)),
   tinte(c, x, z, y) { const k = CANAL(x, z); c.lerp(CB.set('#a97c50'), 0.8 * paso(0.0, 0.12, k)); c.lerp(CB.set('#b98a5c'), 0.6 * paso(0.5, 0.2, y) * paso(6, 4.2, abs(x)) * paso(6.4, 5, z)); },

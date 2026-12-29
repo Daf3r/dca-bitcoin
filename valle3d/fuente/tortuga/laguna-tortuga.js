@@ -41,7 +41,7 @@ const pasaPor = (u) => { for (let w = SALE1; w < LLEGA1; w += 0.05) if (UA + (1 
 /** Dónde hay agua. */
 const LAGUNA = (x, z) => ovalo(x, z, -0.2, -3.8, 11.6, 9.4, 0.76, 1);
 export const aleta = parada({
-  vista: [0, 9], faroles: [[-15.4, 5.8], [15.4, 5.8]], arbol: [-14.2, 3.0], estorba: [[0, -3, 10.5], [-6.4, 4.6, 2.4], [7.2, 4.4, 2.4], [-3, 6.8, 1.4], [4.2, 7, 1.6], [-9.5, 3.6, 1.6]], menos: { mangle: 0.7 },
+  alLado: 11, vista: [0, 9], faroles: [[-15.4, 5.8], [15.4, 5.8]], arbol: [-14.2, 3.0], estorba: [[0, -3, 10.5], [-6.4, 4.6, 2.4], [7.2, 4.4, 2.4], [-3, 6.8, 1.4], [4.2, 7, 1.6], [-9.5, 3.6, 1.6]], menos: { mangle: 0.7 },
   ida: [[-4.2, 7.4], [-7.2, 5.8], DESDE], vuelta: [FIN1, [FIN1[0] - 0.1, 3.6], [FIN1[0], 6.0], [3.0, 8.2]], palo: 1.15, mochila: [-1.55, -1.5, PI + 0.5, -1, 1.4, 0.3], llega: 2.05, sale: 12.5, queda: 22,
   saludan: [[-5.45, 1.5, 0.42], [-1.9, 2.4, 0.2], [-3.65, 1.8, 0.34]],
   suelo: (x, z, y) => mezcla(mezcla(y, 0.34, paso(1.7, 0.8, hypot(x - DESDE[0], (z - DESDE[1] - 0.3) * 1.1))), -1.35, LAGUNA(x, z) * paso(0.7, 1.5, hypot(x - DESDE[0], (z - DESDE[1] - 0.3) * 1.1))),
