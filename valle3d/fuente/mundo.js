@@ -23,7 +23,7 @@ export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [-2.9, 4.3], b1M: [0, 3], cima
 export const acomodaRotulo = (_k, q, _an, _en) => q;
 /** (661) Donde el camino va de lado por la pared, la cifra de la próxima etapa busca el sitio que no lo pise; estos son los puntos, además del camino, que tampoco debe tapar. `null`: siempre al lado. @type {number[][] | null} */
 export const NO_TAPA = null;
-/** (661) Las vistas que aquí se miran desde otro sitio (montar.js: `VISTAS`). @type {Record<string, { p: number[], o: number[], fov: number }>} */
+/** (661) Las vistas que aquí se miran desde otro sitio (montar.js: `VISTAS`); la que depende de la pantalla es una función. @type {Record<string, any>} */
 export const VISTAS = {};
 /** (661) Los colores del cielo y el sitio del sol y de la luna que cambian, por hora: `{ dia: { cielo, astro: [x, y] } }` (horas.js). @type {Record<string, { cielo?: string[], astro?: number[] }>} */
 export const AIRE = {};

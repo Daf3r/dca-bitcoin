@@ -121,7 +121,7 @@ const suaveT = (k) => k * k * (3 - 2 * k);
 // ── La cara ──
 const CAB = { x: 8, y: 13.82, z: 41.2, ry: -0.22, rx: -0.05, s: 1.1 };
 /** La cabeza por anillos: [alto del centro, z, medio ancho, hacia arriba, hacia abajo]. La nariz es corta y redonda. */
-const ANILLOS = [[0.1, -6.6, 3.4, 3, 3.4], [0.6, -4.9, 5.1, 4.3, 4.3], [1, -2.4, 6.6, 5.6, 5.1], [0.8, 0.8, 6.9, 5.7, 5], [0.2, 3.5, 6.3, 4.5, 4.6], [-0.35, 5.7, 5.2, 3.05, 3.8], [-0.85, 7.5, 3.75, 2.05, 2.75], [-1.1, 8.6, 2.3, 1.32, 1.72], [-1.18, 9.02, 1.2, 0.72, 0.9], [-1.2, 9.16, 0.004, 0.004, 0.004]];
+const ANILLOS = [[0.3, -7.2, 2.4, 2.2, 2], [0.6, -5.3, 4.9, 4.2, 3.8], [1, -2.4, 6.6, 5.6, 5.1], [0.8, 0.8, 6.9, 5.7, 5], [0.2, 3.5, 6.3, 4.5, 4.6], [-0.35, 5.7, 5.2, 3.05, 3.8], [-0.85, 7.5, 3.75, 2.05, 2.75], [-1.1, 8.6, 2.3, 1.32, 1.72], [-1.18, 9.02, 1.2, 0.72, 0.9], [-1.2, 9.16, 0.004, 0.004, 0.004]];
 const anillo = (() => { const c = [0, 2, 3, 4].map((k) => new T.CatmullRomCurve3(ANILLOS.map((a) => new T.Vector3(a[1], a[k], 0)), false, 'centripetal')); return (t) => { const [y, w, a, b] = c.map((q) => q.getPoint(t)); return [y.y, y.x, w.y, Math.max(0.003, a.y), Math.max(0.003, b.y)]; }; })();
 /** Dónde toca la cara quien viene de frente por (x, y): su z. */
 function frente(x, y) {
@@ -133,15 +133,15 @@ function frente(x, y) {
 function enCara(x, y) { const e = 0.12, z = frente(x, y), n = new T.Vector3(-(frente(x + e, y) - frente(x - e, y)) / (2 * e), -(frente(x, y + e) - frente(x, y - e)) / (2 * e), 1).normalize(); return { p: new T.Vector3(x, y, z), n }; }
 const enMundo = (() => { const m = new T.Matrix4().compose(new T.Vector3(CAB.x, CAB.y, CAB.z), new T.Quaternion().setFromEuler(new T.Euler(CAB.rx, CAB.ry, 0, 'YXZ')), new T.Vector3(CAB.s, CAB.s, CAB.s)); return m; })();
 /** El anillo de la cabeza que pasa por ese z. */
-const anilloEn = (z) => { let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (anillo(m)[1] < z) a = m; else b = m; } return anillo(a); };
+const anilloEn = (() => { const T = Array.from({ length: 601 }, (_, i) => anillo(i / 600)); return (z) => { let a = 0, b = 600; while (b - a > 1) { const m = (a + b) >> 1; if (T[m][1] < z) a = m; else b = m; } const k = tope((z - T[a][1]) / (T[b][1] - T[a][1] || 1)); return T[a].map((v, i) => mezcla(v, T[b][i], k)); }; })();
 const dentro = (p) => { if (p.z < ANILLOS[0][1] || p.z > ANILLOS.at(-1)[1]) return 1; const [cy, , w, a, b] = anilloEn(p.z), v = (p.y - cy) / (p.y > cy ? a : b); return (p.x / w) ** 2 + v * v - 1; };
 const CUENCA = cuenca(OJO, dentro);
 /** Lo que necesita saber quien los mueve (respira.js): de cada ojo, su centro y el eje sobre el que gira su párpado. */
 const OJOS = [-1, 1].map((l) => ({ c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: new T.Vector3(CUENCA.X.x, CUENCA.X.y * l, CUENCA.X.z * l).transformDirection(enMundo).toArray() }));
 /** El color y la piel de la cara en un punto: abajo, crema; el pico, miel; en los cachetes, un rubor. Entre un color y otro no hay corte. `s`, de -1 abajo a 1 arriba; `t`, la vuelta. */
 function pielDeCara(x, y, z, s, t) {
-  const R = new T.Vector3(), panza = paso(-0.2, -0.42, s + 0.02 * z), R1 = R.set(x * 0.62, (y + 1.55) * 1.02, 0).length(), pico = paso(3.5, 3.1, R1) * paso(4.6, 5.4, z) * (1 - panza), rubor = 0.85 * paso(1.7, 0.5, R.set(Math.abs(x) - 5.5, (y + 1.35) * 1.25, z - 4.3).length());
-  return { piel: [z + 30, t * 6, (1 - panza) * (1 - pico) * (1 - rubor) * paso(7, 4.6, z)], color: tinte(tinte(tinte(tinte(PIEL[1], PIEL[2], s), PANZA, panza), '#f8ecd0', pico), '#ff9d92', rubor) };
+  const R = new T.Vector3(), panza = paso(-0.2, -0.42, s + 0.02 * z), R1 = R.set(x * 0.62, (y + 1.55) * 1.02, 0).length(), pico = paso(3.45, 2.6, R1) * paso(4.6, 5.4, z) * (1 - panza), rubor = 0.85 * paso(1.7, 0.5, R.set(Math.abs(x) - 5.5, (y + 1.35) * 1.25, z - 4.3).length());
+  return { piel: [z + 30, t * 6, (1 - panza) * (1 - paso(0, 0.45, pico)) * (1 - rubor) * paso(7, 4.6, z)], color: tinte(tinte(tinte(tinte(PIEL[1], PIEL[2], s), PANZA, panza), '#f8ecd0', pico), '#ff9d92', rubor) };
 }
 /** Lo mismo, para un punto suelto de la piel de la cabeza (el que queda debajo de un párpado). */
 const pielEn = (l) => (p) => { const [cy, , w, a, b] = anilloEn(p.z), s0 = (p.y - cy) / (p.y > cy ? a : b), c0 = (p.x * l) / w; let t = Math.atan2(s0, c0); if (t < -Math.PI / 2) t += ARO; return pielDeCara(p.x * l, p.y, p.z, Math.sin(t), t); };

@@ -2,16 +2,16 @@
 /** Tres maneras, para escoger. `x, y, z, ry, rx, r`: dónde va el globo, hacia dónde mira y cuánto mide, en metros de la cara. `abre`: medio ancho, cuánto sube y cuánto baja la abertura, en radianes; `punta`: 1, redonda;
  * más, almendrada; `cae`: lo que baja la esquina de afuera; `cierra`: por dónde queda la raya al dormir. `canto`: el grueso del párpado; `funde`: lo que tarda en volverse cara; `pliegues`: arruguitas. `centro`: dónde queda la pupila cuando mira al pueblo. */
 export const OJOS_DE = {
-  a: { x: 3.95, y: 2.2, z: 4.35, ry: 0.36, rx: -0.06, r: 2.5, abre: [0.84, 0.86, 0.7], punta: 1, cae: -0.18, cierra: 0.4, canto: 0.1, funde: 1.25, pliegues: 0, centro: [-0.3, 0.02], linea: '#232a55' },
-  b: { x: 4.35, y: 2.15, z: 3.9, ry: 0.6, rx: -0.04, r: 2.45, abre: [0.92, 0.66, 0.66], punta: 1.22, cae: -0.2, cierra: 0.42, canto: 0.16, funde: 1.5, pliegues: 3, centro: [-0.4, -0.04], linea: '#2b3a72' },
-  c: { x: 4.05, y: 2.15, z: 4.2, ry: 0.42, rx: -0.05, r: 2.5, abre: [0.88, 0.74, 0.62], punta: 1.05, cae: -0.26, cierra: 0.44, canto: 0.14, funde: 1.35, pliegues: 1, centro: [-0.33, 0], linea: '#26316a' },
+  a: { x: 4, y: 2.3, z: 3.42, ry: 0.44, rx: -0.12, r: 2.2, abre: [0.86, 0.82, 0.8], punta: 1, cae: -0.03, cierra: 0.4, canto: 0.11, funde: 1.35, pliegues: 3, centro: [-0.24, 0], linea: '#232a55' },
+  b: { x: 4.15, y: 2.3, z: 3.2, ry: 0.54, rx: -0.12, r: 2.2, abre: [0.94, 0.72, 0.76], punta: 1.12, cae: -0.08, cierra: 0.42, canto: 0.16, funde: 1.5, pliegues: 3, centro: [-0.3, -0.02], linea: '#2b3a72' },
+  c: { x: 4.05, y: 2.3, z: 3.36, ry: 0.48, rx: -0.12, r: 2.2, abre: [0.9, 0.78, 0.76], punta: 1.03, cae: -0.08, cierra: 0.44, canto: 0.14, funde: 1.4, pliegues: 3, centro: [-0.26, 0], linea: '#26316a' },
 };
-export const CUAL = 'a';
+export const CUAL = 'b';
 export const OJO = OJOS_DE[CUAL];
 
 const PINTA = {
   // Como los de los hermanos: oscuro casi entero, tibio abajo, con un brillo chico.
-  a: `vec3 iris = mix(vec3(.012,.010,.020), vec3(.115,.055,.030), smoothstep(.10, -.75, e.y)*smoothstep(1.05, .2, rr)); col = mix(iris, vec3(.88,.84,.76), smoothstep(.98 - aa, .98 + aa, rr));
+  a: `float bajo = smoothstep(.22, -.72, q.y); vec3 iris = mix(vec3(.020,.014,.026), vec3(.300,.145,.062), bajo*smoothstep(.22, .74, rr)); iris = mix(iris, vec3(.52,.30,.15), .5*bajo*smoothstep(.62, .80, rr)*smoothstep(.98, .86, rr)); iris += vec3(.045,.060,.095)*smoothstep(.72, .97, rr)*(1. - bajo); col = mix(iris, vec3(.88,.84,.76), smoothstep(.98 - aa, .98 + aa, rr));
     luz = smoothstep(.150 + aa, .150 - aa, length(e - vec2(-.20, .34))) + .45*smoothstep(.07 + aa, .07 - aa, length(e - vec2(.22, -.26)));`,
   // De tortuga: iris de miel y musgo que se aclara hacia afuera, con sus hebras, filo oscuro y la pupila redonda.
   b: `float an = atan(q.y, q.x), he = ruido(vec2(an*5.5, rr*2.2 + 3.))*.6 + ruido(vec2(an*13., rr*4.))*.4, k = clamp(rr/.84, 0., 1.);
