@@ -402,6 +402,13 @@ function mando(e) {
     if (!e.repeat) salirDelAlbum();
     return;
   }
+  // (809) La tele está en otro día: ← al de antes, → al de después, y con la tecla de salir se vuelve a hoy.
+  const otroDia={ ArrowLeft:-1,ArrowRight:1,Escape:0,BrowserBack:0,GoBack:0 }[e.key];
+  if (!sala && raiz.dataset.tvVuela==='recuerdo' && (otroDia !== undefined || e.key==='Enter' && !e.target.closest?.('button,a'))) {
+    e.preventDefault();
+    if (!e.repeat && otroDia !== undefined) tele.pasa?.(otroDia);
+    return;
+  }
   if (['Escape','BrowserBack','GoBack'].includes(e.key) && sala) {
     e.preventDefault();
     if (!e.repeat) retrocederSala();
@@ -651,6 +658,12 @@ export async function entrarTV({ pantallaCompleta = true } = {}) {
   if (pantallaCompleta) { try { await raiz.requestFullscreen?.(); } catch { /* el navegador no la deja: queda en la ventana */ } }
   if (enTV()) arrancar();
 }
+/** (809) «Ver la historia completa»: la tele, y en cuanto el valle está en pie, todos los recuerdos seguidos. */
+export async function historiaEnTele() {
+  await entrarTV();
+  const espera = (/** @type {number} */ n) => { if (n && enTV() && !tele.historia?.()) setTimeout(espera, 400, n - 1); };
+  espera(60);
+}
 export function salirTV({ mantenerPantalla = false } = {}) {
   quitarApertura();
   letrero?.cierraLetrero();
@@ -733,7 +746,7 @@ $('tv-visitas').addEventListener('click',e=>{
   abrirVisitas();
 });
 $('tv-salir').addEventListener('click', () => salirTV());
-for (const ev of ['pointermove', 'pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, () => enTV() && mostrarControles(), { passive: true });
+for (const ev of ['pointermove', 'pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, () => enTV() && !(ev === 'keydown' && raiz.dataset.tvVuela === 'recuerdo') && mostrarControles(), { passive: true }); // (809) con las flechas, en un recuerdo no sale nada
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, despertarUnRato, { passive: true });
 document.addEventListener('keydown', (e) => { if (!e.defaultPrevented && e.key === 'Escape' && enTV() && !document.fullscreenElement) salirTV(); });
 document.addEventListener('visibilitychange', () => { if (enTV() && document.visibilityState === 'visible') { mantenerDespierta(); latir(); } });

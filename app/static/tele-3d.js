@@ -6,7 +6,7 @@ import { nombreDeFiesta, planoDeTele } from './director-tele.js';
 import { altitud, escalaMontana } from './lib.js';
 import { hoyDelValle } from './paisaje-3d.js';
 import { parrillaDelDia, turnoDeHora } from './tele-parrilla.js';
-import { aniosDe, farolesDe, recuerdosDelLibro } from './tele-recuerdos.js';
+import { farolesDe, recuerdosDelLibro } from './tele-recuerdos.js';
 import { tele } from './tresd.js';
 
 const raiz = document.documentElement, cielo = window.libroCielo;
@@ -52,7 +52,9 @@ function ve(k, calma, segundos, { id = k === 'portada' ? 'casa' : k, parte = PAR
   vistos = [...vistos.slice(-60), { id, parte, lugar: k, desde, hasta: Infinity }];
   // La placa del saldo mide lo que miden sus dos renglones, que cambian con la cifra.
   const saldo = $('t-saldo').closest('.saldo'), { left: x0, top } = saldo.getBoundingClientRect();
-  $('montana').parentElement.style.setProperty('--tv-placa', `${Math.ceil(Math.max(...[...saldo.querySelectorAll('#s-saldo-v > *, #tv-fija')].map((e) => e.getBoundingClientRect().right)) - x0)}px`);
+  const host = $('montana').parentElement, ancho = Math.ceil(Math.max(...[...saldo.querySelectorAll('#s-saldo-v > *, #tv-fija')].map((e) => e.getBoundingClientRect().right)) - x0);
+  // Si ya se ve, no se encoge de golpe: al volver a la portada se va, y la próxima sale a la medida. (809)
+  host.style.setProperty('--tv-placa', `${raiz.hasAttribute('data-tv-pasea') ? Math.max(ancho, Number.parseFloat(host.style.getPropertyValue('--tv-placa')) || 0) : ancho}px`);
   cartel.style.setProperty('--tv-arriba', `${Math.round(top)}px`);
   cartel.replaceChildren();
   raiz.toggleAttribute('data-tv-pasea', true); // al volver, se quita cuando la cámara se para
@@ -62,6 +64,7 @@ function ve(k, calma, segundos, { id = k === 'portada' ? 'casa' : k, parte = PAR
 const PARTE = { portada: 'casa', plaza: 'plaza', tres: 'hermanos', cumbre: 'hermanos' };
 /** Cada segundo: el director dice si toca ir a otro lugar. */
 function paso() {
+  if (viva && raiz.dataset.tvDuerme === '1') cedeA(() => raiz.removeAttribute('data-tv-vuela'), true); // se durmió a medio camino: al despertar es hoy
   if (!valle || volando || tapada() || document.hidden || valle.tele.cartero?.aLaVista) return;
   const { tren, falta, cohetes } = valle.suena, lleva = ahora() - desde, { temporada, tiempo } = hoyDelValle(), andan = valle.hermanos, actos = valle.tele.actos();
   if (lugar === 'plaza' && lleva > 4) nombra();
@@ -94,7 +97,10 @@ async function aCasa({ hasta }) {
 /** Y acaba en ella: el saldo vuelve cuando la cámara ya casi está. */
 async function acaba({ hasta }, alTerminar) {
   await hasta(() => valle.vista === 'portada' && valle.tele.va > 0.86);
-  if (lugar !== 'portada' || !vistos.length) vistos.push({ id: 'casa', parte: 'casa', lugar: 'portada', desde: ahora(), hasta: Infinity });
+  // Se cuenta desde ahora: después de volar, un rato en la portada antes de volver a salir. (809)
+  const ultimo = vistos.at(-1);
+  if (ultimo) ultimo.hasta = Math.min(ultimo.hasta, ahora());
+  vistos.push({ id: 'casa', parte: 'casa', lugar: 'portada', desde: ahora(), hasta: Infinity });
   lugar = 'portada';
   desde = ahora();
   toca = AL_ABRIR;
@@ -117,15 +123,15 @@ async function alCielo({ hasta, dura }, { alAlzar, alLlegar, alVolver }) {
   valle.ve('portada', 1, ALZA);
 }
 // ── (802) En vivo: cada diez minutos, un programa sin salir del valle ──
-/** El que corre ahora: `corta`, para lo que no puede esperar. @type {{ corta: (ya: () => void, deUna?: boolean) => void } | null} */
+/** El que corre ahora: `corta`, para lo que no puede esperar. @type {{ corta: (ya: () => void, deUna?: boolean) => void, pasa?: (n: number) => boolean } | null} */
 let viva = null;
 let hecho = -1;
 /** Si ya han pasado estos segundos del turno, se deja para el siguiente: a medias no se entiende. */
 const TARDE_YA = 9, TURNO = 40;
-/** Empieza un programa: un recuerdo o, por su nombre, una escena. @param {import('./tele-recuerdos.js').Recuerdo | string} que */
-function envivo(que) {
+/** Empieza un programa: un recuerdo o, por su nombre, una escena. @param {import('./tele-recuerdos.js').Recuerdo | string} que @param {boolean} [seguidos] de ese recuerdo se sigue con los demás, hasta hoy */
+function envivo(que, como = 'saldo', seguidos = false) {
   if (!puede()) return false;
-  const t = tanda(), v = valle, hoy = cielo.dia();
+  const t = tanda(), v = valle;
   t.hace(async () => {
     const url = new URL('./tele-viaje.js', import.meta.url);
     url.search = new URL(import.meta.url).search;
@@ -133,7 +139,7 @@ function envivo(que) {
     await aCasa(t);
     raiz.setAttribute('data-tv-vuela', typeof que === 'string' ? que : 'recuerdo');
     let fin = false;
-    const alFin = () => { fin = true; }, suya = await (typeof que === 'string' ? enEscena(v, que, { alFin }) : alRecuerdo(v, que, { libro: true, anios: aniosDe(que.fecha, hoy), alFin }));
+    const alFin = () => { fin = true; }, lista = typeof que === 'string' ? [] : losRecuerdos(), i = typeof que === 'string' ? -1 : lista.findIndex((r) => r.m === que.m), suya = await (typeof que === 'string' ? enEscena(v, que, { alFin }) : alRecuerdo(v, i < 0 ? [que] : lista, Math.max(0, i), { libro: true, como, seguidos, alFin }));
     viva = suya;
     await t.hasta(() => fin || !suya);
     viva = null;
@@ -141,11 +147,21 @@ function envivo(que) {
   });
   return true;
 }
+const losRecuerdos = () => recuerdosDelLibro(R.items ?? [], cielo.dia());
+/** «Ver la historia completa»: todos los recuerdos seguidos, desde el primero. Devuelve si pudo. */
+const historia = () => { const [r] = losRecuerdos(); return Boolean(r) && envivo(r, 'saldo', true); };
+/** Las flechas y la tecla de salir, mientras la tele está en otro día: `n`, al de antes (-1) o al de después (1); 0, a hoy. */
+function pasa(n) {
+  if (!viva?.pasa || (n && viva.pasa(n))) return;
+  const v = viva, t = tanda();
+  viva = null;
+  v.corta(() => { lugar = 'portada'; t.hace(() => acaba(t)); });
+}
 /** La parrilla de hoy, con lo que ya está montado. Se rehace si cambia el día o el libro. */
 let deHoy = { clave: '', lista: [] };
 function parrilla() {
   const dia = cielo.dia(), clave = `${dia} ${R.items?.length} ${R.sats}`;
-  if (deHoy.clave !== clave) deHoy = { clave, lista: parrillaDelDia({ dia, recuerdos: recuerdosDelLibro(R.items ?? [], dia), faroles: farolesDe(R.items ?? [], dia).filter(Boolean).length }, { montados: true }) };
+  if (deHoy.clave !== clave) deHoy = { clave, lista: parrillaDelDia({ dia, recuerdos: losRecuerdos(), faroles: farolesDe(R.items ?? [], dia).filter(Boolean).length }, { montados: true }) };
   return deHoy.lista;
 }
 /** El turno de este rato: lo que diga la parrilla, o nada, y entonces el valle sigue con lo suyo. Devuelve si con el 3D no hace falta el cuadro de siempre. @param {{ vuelta: number, faltaMs: number }} marco */
@@ -236,7 +252,7 @@ export function enTele(suyo, campos) {
   tele.ir = (k, calma = 1.2) => ve(k, calma, 60);
   suyo.tele.pon(true);
   tele.letrero = suyo.tele.letrero;
-  Object.assign(tele, { compra, meta, reparte, turno, envivo, claro: () => suyo.tele.claro });
+  Object.assign(tele, { compra, meta, reparte, turno, envivo, historia, pasa, claro: () => suyo.tele.claro });
   tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);
@@ -250,7 +266,7 @@ export function enTele(suyo, campos) {
     raiz.removeAttribute('data-tv-pasea');
     cartel.remove();
     suyo.tele.saluda(false);
-    tele.ir = tele.claro = tele.letrero = tele.compra = tele.meta = tele.reparte = tele.turno = tele.envivo = tele.pasado = null;
+    tele.ir = tele.claro = tele.letrero = tele.compra = tele.meta = tele.reparte = tele.turno = tele.envivo = tele.historia = tele.pasa = tele.pasado = null;
     raiz.removeAttribute('data-tv-vuela');
     if (lugar !== 'portada' || volando) suyo.ve('portada', 1.2);
     volando = null;

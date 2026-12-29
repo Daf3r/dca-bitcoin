@@ -103,7 +103,7 @@ export function compania({ tarde = false } = {}) {
       G.visible = Boolean(plan);
       if (!plan) return;
       alDia(plan, seg); plan0 = plan;
-      const r = plan1.comen, c = r ? seg - r.c0 : -1e6, L = plan1.L, k = donde(plan1, plan, seg, dentroDe), y = L.length ? puppy(L, c, dentroDe) : null, de = Object.fromEntries(tres.map((o) => [o.quien, o])), n = y ? null : deNoche(plan, seg, desde) ?? plan1.puppy?.(seg);
+      const con = op.conTu, r = plan1.comen, c = r ? seg - r.c0 : -1e6, L = plan1.L, k = con?.peque ?? donde(plan1, plan, seg, dentroDe), y = L.length && !con ? puppy(L, c, dentroDe) : null, de = Object.fromEntries(tres.map((o) => [o.quien, o])), n = y ? null : con?.peluche ?? deNoche(plan, seg, desde) ?? plan1.puppy?.(seg);
       for (const o of uniforme) o.visible = !n; // de noche ya se lo quitó
       for (const [i, s, x] of [[0, p1, y ?? n], [1, k1, k]]) if (!x) { s.obj.visible = s.antes = false; S.setMatrixAt(i, NADA); }
       // Puppy, con su charola: la lleva por las dos orillas, la patita del lado de la mesa va echando las pupusas, y ya sentado la deja en la mesa.
@@ -133,7 +133,7 @@ export function compania({ tarde = false } = {}) {
         const c1 = y.comen;
         if (c1 && m >= 1) come(muerden.peluche, p1, bocado(c1.u, c1.dura, RITMO), bandeja.localToWorld(B.set(0, 5.4, 6.4)), (v) => entreLasDos(p1, v), 0.62); else muerden.peluche.visible = false;
       } else muerden.peluche.visible = false;
-      if (!op.quieto) {
+      if (!op.quieto && !con) { // (809) con «Tú» van a lo suyo
         enElTablado(k, n, seg, plan);
         plan1.salud?.(k, n, seg);
       }

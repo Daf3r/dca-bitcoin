@@ -311,6 +311,7 @@ export function banderas(b, { luz = false, hasta = [22, 42], baja = 3.9, giroTor
   const G = new T.Group();
   G.add(palo, pano);
   G.userData.pano = pano;
+  G.userData.puntas = b.map(([x, y, z, alto, s]) => [x + 1.4 * s, y + alto - 1.05 * s, z]); // (809) el medio de cada tela, izada
   return G;
 }
 function parte(g) {

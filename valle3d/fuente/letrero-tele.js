@@ -31,8 +31,9 @@ function letras(w, h, px = 120) {
   mapa.anisotropy = 8;
   const malla = new T.Mesh(new T.PlaneGeometry(w, h), mate({ map: mapa, vertexColors: false, transparent: true, depthWrite: false }, { brillo: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb*vec3(1., .95, .85), .45 + .5*uNoche);' }));
   malla.renderOrder = 3;
-  let puesto = null, pide = null, k1 = 1;
-  function escribe(partes) {
+  let puesto = null, pide = null, k1 = 1, suyo = null;
+  function escribe(partes, deAhora = false) {
+    if (deAhora) suyo = partes;
     k.clearRect(0, 0, c.width, c.height);
     const aire = 0.3 * px, tam = (q) => (q === 'moneda' ? TAM * 0.81 : q[1]) * px, pon = (q, f) => { if (q === 'moneda') return tam(q) * f; k.font = `${q[2]} ${tam(q) * f}px ${BRICOLAGE}`; return k.measureText(q[0]).width; };
     const mide = (f) => partes.reduce((s, q, i) => s + pon(q, f) + (i ? aire * f : 0), 0), f = min(1, (c.width * 0.93) / mide(1)), pie = c.height / 2 + 0.355 * max(...partes.filter((q) => q !== 'moneda').map(tam)) * f;
@@ -56,7 +57,9 @@ function letras(w, h, px = 120) {
   return {
     malla, escribe,
     /** Otra vez lo mismo: la letra de verdad acaba de bajar. */
-    repite() { if (puesto) escribe(puesto); },
+    repite(que = puesto) { if (que) escribe(que); },
+    /** (809) Lo último que se escribió de lo de ahora. */
+    get suyo() { return suyo; },
     get dice() { return puesto?.map((q) => q[0]).join(' ') ?? ''; },
     /** ¿Ya se lee, sin cambiar? */
     get quieta() { return !pide && k1 === 1; },
@@ -65,7 +68,7 @@ function letras(w, h, px = 120) {
     mueve(dt, deUna) {
       if (!pide && k1 === 1) return;
       k1 = pide ? max(0, k1 - (deUna || !puesto ? 9 : dt / SE_VA)) : min(1, k1 + (deUna ? 9 : dt / LLEGA));
-      if (pide && !k1) { escribe(pide.partes); if (pide.corre) malla.position.set(...pide.corre); pide = null; }
+      if (pide && !k1) { escribe(pide.partes, true); if (pide.corre) malla.position.set(...pide.corre); pide = null; }
       malla.material.opacity = k1 * k1 * (3 - 2 * k1);
     },
   };
@@ -121,7 +124,7 @@ export function letreroTele() {
   document.fonts?.load?.('720 40px Bricolage').then(() => { for (const q of [hora, precio, ...caras]) q.repite(); }, () => { /* se queda la de reserva */ });
 
   const luz = LAMPARAS[14];
-  let cara = 0, viro = -1, sigue = null, corrida = 0, corre = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', muda = false, fijo = '', hondo = 0, guardado = false;
+  let cara = 0, viro = -1, sigue = null, corrida = 0, corre = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', muda = false, fijo = '', hondo = 0, guardado = false, deAyer = null;
   /** Lo planta en un claro: el pasto le crece al pie, según el suelo que haya. */
   function planta(k) {
     const [x, z] = CLAROS[k], y = min(...[-1, 0, 1].map((s) => altura(x + s * POSTE, z)));
@@ -135,6 +138,7 @@ export function letreroTele() {
   function pon(i, partes, k = corrida) {
     const [x, y] = CORRE[(corre = k)], q = caras[i].malla.position;
     caras[i].escribe(partes.map(color));
+    caras[i].partes = partes;
     q.x = x * 1.4;
     q.y = y * (i ? -1 : 1) * 0.6;
   }
@@ -163,6 +167,7 @@ export function letreroTele() {
     caja: () => (en ? [new T.Vector3(en[0] - POSTE - 1.7, en[1], en[2]), new T.Vector3(en[0] + POSTE + 0.5, en[1] + 4.75, en[2])] : null),
     /** La hora con su sufijo y el precio. `minuto`, el del día: de él sale de qué lado va cada uno y cuánto se corren. */
     fijo(h, sufijo, usd, minuto) {
+      if (deAyer) { deAyer.fijo = [h, sufijo, usd, minuto]; return; }
       corrida = Math.floor(minuto / 10) % CORRE.length;
       const alla = Math.floor(minuto / 60) % 2, [x, y] = CORRE[corrida], sitio = (q) => [q[0] + x, q[2] + y, HONDO.fija], firma = [h, sufijo, usd, corrida, alla].join();
       if (firma === fijo) return;
@@ -172,10 +177,12 @@ export function letreroTele() {
     },
     /** Lo que se turna: cada parte, [texto, si es la cifra]. La tabla da la vuelta; con `deUna`, o si aún no se ve, se cambia en el sitio. `k`: cuánto se corre, si no es lo de ahora. */
     dice(partes, deUna = false, k = corrida) {
+      if (deAyer) { deAyer.dice = [partes, k]; return; }
       if (deUna || !brote) { sigue = null; pon(cara, partes, k); } else if (viro >= 0) sigue = partes; else voltea(partes);
     },
     /** Lo saca del prado en ese claro, o lo guarda (sin nada). Si estaba en otro, se guarda y brota donde toca. */
     ve(k, deUna = false) {
+      if (deAyer) return; // (809) mientras dice lo de otro día no cambia de claro
       quiere = k ? 1 : 0;
       if (k && k !== claro && (deUna || !brote)) planta(k);
       mudanza = k && k !== claro ? k : '';
@@ -185,6 +192,23 @@ export function letreroTele() {
     },
     /** (802) Se hunde en el prado mientras el valle está en otro día, y después vuelve a salir. Para lo demás sigue plantado: lo que se lee en él no se va a otro lado. */
     guarda(si) { guardado = si; },
+    /** (809) Dónde está plantado, también mientras se guarda: [x, y, z]. */
+    get sitio() { return en && quiere ? en : null; },
+    /** (809) Lo que se lee en él aquel día: las dos tablas de arriba, de izquierda a derecha, y la larga. Sin nada, vuelve lo de ahora. */
+    recuerda(l) {
+      if (l) {
+        deAyer ??= { fijo: null, dice: [caras[cara].partes, corre] };
+        const dos = hora.malla.position.x < 0 ? [hora, precio] : [precio, hora];
+        for (const [i, q] of dos.entries()) q.escribe([[l[i], TAM, 720, TONO.cifra]]);
+        pon(cara, [[l[2], 1]], corre);
+      } else if (deAyer) {
+        const { fijo: f, dice: d } = deAyer;
+        deAyer = null;
+        hora.repite(hora.suyo); precio.repite(precio.suyo);
+        if (d[0]) pon(cara, d[0], d[1]);
+        if (f) { fijo = ''; this.fijo(...f); }
+      }
+    },
     mueve(dt, deUna) {
       hondo = deUna ? Number(guardado) : tope(hondo + ((guardado ? 1 : -1) * dt) / BROTA, 0, 1);
       const meta = mudanza ? 0 : quiere;

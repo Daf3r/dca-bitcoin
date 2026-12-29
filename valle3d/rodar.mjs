@@ -5,6 +5,7 @@
 //   … --una "tele.actos($i)" --cuantas 6      un cuadro por cada cosa que se pide; se para con null
 //   … --espera 3        segundos de la página antes de empezar a filmar      --de 12   solo desde el segundo 12 (lo de antes corre sin pintarse)
 //   … --ancho 960 --alto 540 --por 12.5 --dia AAAA-MM-DD --ruta "/#tv" --mira "expresión"   lo que devuelve en cada cuadro, a la terminal
+//   … --pinta 1        un video entero va tres veces más rápido: se pinta solo el cuadro que se guarda (en una tira, con cuadros sueltos, el agua y las sombras saldrían viejas)
 //   … --antes archivo.js   se corre antes que la página; recorte.js pinta cada cuadro con el recorte de visible.js y sin él, y dice qué cambia
 //   MUNDO=reino|remiendo, el mapa. NAVEGADOR=/ruta/a/chrome, si no es el de siempre.
 // En la página: `valle` es el valle montado y `tele`, lo que se prestan la tele y él (tresd.js).
@@ -112,13 +113,13 @@ try {
   const total = Math.floor(((dura - de) * 1000) / PASO / cada), fotos = [];
   for (let i = 0; i <= (cuantas ? cuantas - 1 : total); i++) {
     if (op.una) { const q = await p.evaluate(op.una.replaceAll('$i', String(i))); dice(i, JSON.stringify(q)); if (q === null) break; await corre(Math.round((num('aguarda', 1.5) * 1000) / PASO)); }
-    await p.evaluate(async ([n, ms]) => {
+    await p.evaluate(async ([n, ms, pinta]) => {
       // Las sombras y el agua se rehacen cada dos o tres cuadros: se pintan los últimos.
       // Las sombras de lo quieto se guardan (sombras.js); hechas a ciegas quedarían vacías, así que se rehacen aquí.
       window.valle?.ahorra(true);
-      for (let j = 0; j < n; j++) { window.__aciegas = j < n - 3; await window.__pasa(ms); }
+      for (let j = 0; j < n; j++) { window.__aciegas = j < n - pinta; await window.__pasa(ms); }
       window.__aciegas = true;
-    }, [i ? cada : 3, PASO]);
+    }, [i ? cada : 3, PASO, i ? num('pinta', 3) : 3]);
     const f = join(papeles, `${String(i).padStart(5, '0')}.jpg`);
     await p.screenshot({ path: f, type: 'jpeg', quality: 92 });
     fotos.push(f);

@@ -2,13 +2,13 @@
 // sus manos (`v`, de montar.js). Nada de esto se ve sin nube o sin camino: ni cortes, ni destellos, ni fotos encima.
 import * as T from 'three';
 export { actos, anota } from './actos.js';
-import { visita } from './historia-viva.js';
 import { sondea } from './tapado.js';
 import { CUBRE, LETRAS, NUBE } from './aire-viva.js';
 import { RUIDO, U } from './materiales.js';
 import { filaSinCortar, PASOS, quienHay, rutaDelRecuerdo, tomaDe } from './recuerdo-ruta.js';
 import { RECUERDOS } from './recuerdo-plano.js';
 import { ATRAS, rotulo, sube } from './recuerdo-mundo.js';
+import { recuerdo as recuerdoLuz } from './recuerdo-luz.js';
 import { cuestaAbajo, luzPorSemana } from './tele-ideas.js';
 import { enLargo } from './terreno.js';
 import { mezcla, paso, semilla, tope } from './util.js';
@@ -315,5 +315,5 @@ export function enVivo(v) {
       },
     };
   }
-  return { recuerdo, cuestaAbajo: (op) => cuestaAbajo(v, op), luzPorSemana: (op) => luzPorSemana(v, letras, op), visita: (op) => visita(v, { nube, luz }, op), destruye() { quitaLetra(); luz.destruye(); nube.removeFromParent(); nube.geometry.dispose(); nube.material.dispose(); } };
+  return { recuerdo: (op) => (op.alts ? recuerdoLuz(v, op) : recuerdo(op)), cuestaAbajo: (op) => cuestaAbajo(v, op), luzPorSemana: (op) => luzPorSemana(v, letras, op), destruye() { quitaLetra(); luz.destruye(); nube.removeFromParent(); nube.geometry.dispose(); nube.material.dispose(); } };
 }

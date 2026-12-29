@@ -17929,7 +17929,20 @@ html[data-tv] {
   }
   /* «Tu historia» se sienta junto a «Modo visitas»: en medio de abajo está el letrero. */
   @media (min-width: 1000px) and (min-aspect-ratio: 6/5) { &:not([data-sala]) #tv-album { left: calc(max(var(--tv-lado), env(safe-area-inset-left)) + 9.2em); transform: none; } }
-  &[data-tv-vuela] .escena > .saldo { opacity: 0; }
+  &[data-tv-vuela]:not([data-tv-vuela="recuerdo"]) .escena > .saldo { opacity: 0; }
+  /* (809) El saldo vuelve atrás: encima de la cifra de verdad, la de aquel día, un tono más suave, y la fecha donde van la hora y el precio. */
+  & .tv-atras { position: absolute; left: 0; top: 0; }
+  & .tv-atras .cifra-grande:not(.tva-mide) { display: inline-flex; align-items: baseline; }
+  & .tv-atras .cifra-grande > i { display: inline-block; width: 0.6em; font-style: normal; text-align: center; letter-spacing: 0; &.tva-sep { width: 0.2em; } }
+  & .tv-atras :is(.cifra-grande > i, em) { transition: transform 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+  & .tv-atras em { display: inline-block; }
+  & .tv-atras[data-ya] :is(.cifra-grande > i, em) { transition: none; }
+  & .tv-atras .tva-mide { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; }
+  & .tv-atras.se-va { & .saldo-v { visibility: hidden; } & .tva-dia { opacity: 0; transition: opacity 0.4s ease; } }
+  & .tv-atras .saldo-v { position: relative; transition: opacity 0.6s ease; }
+  &[data-tv-atras="alli"] .tv-atras .saldo-v { opacity: 0.82; }
+  & .tva-dia { width: max-content; margin: calc(20 * var(--tu)) 0 0; font-size: max(15px, 38 * var(--tu)); font-weight: 560; letter-spacing: -0.012em; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  &[data-tv-atras] .saldo > :is(.saldo-v, .tv-fija) { opacity: 0; transition: none; }
   &:not([data-efectos="ninguno"]) .escena > .saldo:not(#montana) { transition: opacity 0.9s ease; } /* con el peso de un id: la regla del 446 lo lleva y se quedaba en un cuarto de segundo */
   /* (687) La última imagen de la montaña de antes, encima mientras se arma la que sigue. */
   & .v3-calco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 1.6s ease-in-out; &.va { opacity: 0; } }
@@ -18037,56 +18050,4 @@ html:not([data-epoca="lluviosa"]) .flor-lluvia { display: none; }
     & #h-via > i::after { transition: transform var(--m-medio) var(--m-cambia); }
   }
 }
-/* (806) La Historia dentro del mapa: el valle arriba y, unida a su borde, la tira de fechas. Nada flota sobre el mapa. */
-#d-mapa { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: var(--fondo); color: var(--txt); }
-#d-mapa[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-#d-mapa::backdrop { background: var(--fondo); }
-.hm-valle { position: relative; min-height: 0; overflow: hidden; background: #7fb9bd; }
-html[data-cielo="noche"] .hm-valle { background: #14213f; }
-.hm-valle .valle-3d { opacity: 1; transition: none; }
-.hm-valle .v3-dice { position: absolute; left: 0; top: 0; pointer-events: none; }
-.hm-pie { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 32px; padding: 20px max(40px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left)); background: var(--s1); }
-.hm-dice { min-width: 0; min-height: 70px; display: grid; align-content: center; }
-.hm-cuando { margin: 0; font-size: 18px; color: var(--txt2); }
-.hm-que { margin: 0; font-family: var(--serif, Fraunces), serif; font-weight: 700; font-size: 34px; line-height: 1.15; text-wrap: balance; }
-.hm-manos { display: flex; gap: 10px; }
-.hm-tira { grid-column: 1 / -1; display: grid; grid-template-columns: var(--toque) minmax(0, 1fr) var(--toque); align-items: center; gap: 12px; }
-.hm-paso { width: var(--toque); height: var(--toque); display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--s2); color: var(--txt); }
-.hm-paso:disabled { opacity: .35; }
-.hm-hoy { transition: opacity .2s; }
-.hm-hoy:disabled { opacity: .45; cursor: default; }
-.hm-paso svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.hm-fechas { position: relative; display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-.hm-fechas::-webkit-scrollbar { display: none; }
-.hm-fechas li { position: relative; flex: 1 0 88px; min-width: var(--toque); }
-/* La tira es el camino: hasta la fecha escogida, encendido. */
-.hm-fechas li + li::before, .hm-fechas li + li::after { content: ""; position: absolute; top: 15px; left: calc(-50% + 13px); right: calc(50% + 13px); height: 5px; border-radius: 3px; background: var(--s3); }
-.hm-fechas li + li::after { background: #f0a53a; transform: scaleX(0); transform-origin: left; }
-.hm-fechas li[data-andado]::after { transform: scaleX(1); }
-.hm-fechas button { position: relative; z-index: 1; width: 100%; min-height: 66px; display: grid; justify-items: center; align-content: start; gap: 7px; padding: 6px 2px 0; border: 0; background: none; color: var(--txt2); font: inherit; font-size: 16px; }
-.hm-fechas button:focus-visible { outline: none; }
-.hm-fechas button:focus-visible span { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
-.hm-fechas i { width: 22px; height: 22px; display: grid; place-items: center; }
-.hm-fechas i::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--txt3); }
-.hm-fechas li[data-andado] i::before { background: #f0a53a; }
-.hm-fechas span { padding: 1px 12px; border-radius: 99px; white-space: nowrap; }
-.hm-fechas [aria-current] i::before { width: 22px; height: 22px; background: var(--s1); box-shadow: inset 0 0 0 5px #f0a53a; }
-.hm-fechas [aria-current] span { background: var(--txt); color: var(--fondo); font-weight: 700; }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .hm-fechas li + li::after { transition: transform .5s var(--m-llega); }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .hm-dice[data-cambia] > * { animation: hm-llega .42s var(--m-llega) backwards; }
-@keyframes hm-llega { from { opacity: 0; transform: translateY(10px); } }
-@media (max-width: 720px) {
-  .hm-pie { grid-template-columns: minmax(0, 1fr); padding: 14px 16px max(14px, env(safe-area-inset-bottom)); gap: 8px; }
-  .hm-dice { min-height: 54px; }
-  .hm-cuando { font-size: 15px; }
-  .hm-que { font-size: 25px; }
-  .hm-tira { gap: 4px; }
-  .hm-fechas { scroll-snap-type: x proximity; }
-  .hm-fechas li { flex-basis: 25%; scroll-snap-align: center; }
-  .hm-fechas button { font-size: 14px; }
-  .hm-fechas span { padding: 1px 8px; }
-  .hm-manos > * { flex: 1; }
-}
-@media (max-height: 480px) { .hm-pie { padding-block: 8px; gap: 2px 20px; } .hm-dice { min-height: 44px; } .hm-que { font-size: 21px; } .hm-cuando { font-size: 14px; } .hm-fechas button { min-height: 54px; } }
-
 :root { --fin-estilos: 1; }

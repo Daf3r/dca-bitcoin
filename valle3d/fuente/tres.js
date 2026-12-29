@@ -392,8 +392,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       alCambiar?.(G);
       return true;
     },
-    /** @param {number} t el reloj de la escena @param {{ s: number, tu?: number, sube?: number, fiesta?: boolean, cohetes?: boolean, cede?: boolean, estrellas?: boolean, llueve?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `tu`, por qué metro va «Tú», y `sube`, hasta cuál va a subir; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas); `estrellas`, si es por las Gemínidas; `llueve`, si hace falta el paraguas; `sube1`, si alguien subió a sentarse con ellos */
-    mueve(t, { s, tu = 0, sube = tu, fiesta = false, cohetes = false, cede = false, estrellas = false, llueve = false, sube1 = false, deUna, mira, quieto: calma, ojo }) {
+    /** @param {number} t el reloj de la escena @param {{ s: number, tu?: number, sube?: number, fiesta?: boolean, cohetes?: boolean, cede?: boolean, estrellas?: boolean, llueve?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `tu`, por qué metro va «Tú», y `sube`, hasta cuál va a subir; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas); `estrellas`, si es por las Gemínidas; `llueve`, si hace falta el paraguas; `conTu`, dónde van el cachorrito y el más chico si acompañan a «Tú» (809); `sube1`, si alguien subió a sentarse con ellos */
+    mueve(t, { s, tu = 0, sube = tu, fiesta = false, cohetes = false, cede = false, estrellas = false, llueve = false, sube1 = false, conTu, deUna, mira, quieto: calma, ojo }) {
       relevo(Boolean(plan) && !cede);
       if (!plan) return;
       const dt = max(0, t - antes), salta = deUna || t < antes - 0.5 || dt > 1;
@@ -467,7 +467,7 @@ export function tres({ alCambiar, viejos, vecino }) {
       c.sueltas?.mueve(cosas, (q) => todos.find((s) => s.quien === q));
       // (768) La noche de las Gemínidas, los dos de abajo se quedan en su tablado y miran pasar las estrellas: voltean hacia el cielo como hacia quien los ve.
       if (estrellas) for (const o of visitas.compania?.todos ?? []) { o.mirado = t - 1; ojo = CIELO.set(o.obj.position.x + 3 * sin(t * 0.13), 0, o.obj.position.z + 15); }
-      for (const [n, v] of Object.entries(visitas)) v.mueve(t, { plan: mandan || (estrellas && n === 'compania') ? plan : null, seg, tu, tres: todos, dt, salta, alegria, ojo, quieto: calma });
+      for (const [n, v] of Object.entries(visitas)) v.mueve(t, { plan: mandan || (estrellas && n === 'compania') ? plan : null, seg, tu, tres: todos, dt, salta, alegria, ojo, quieto: calma, conTu });
     },
     /** (731) Quienes los acompañan con su propia cuenta del reloj (peluche-cena.js; 761: compania.js), cada uno con su nombre: `abre`, cuánto abre cada puerta; `mueve`, lo que hace en cada cuadro, ya con los tres en su sitio. */
     suma(v, cual = 'cena') { visitas[cual] = v; G.add(v.grupo); alCambiar?.(v.grupo); },

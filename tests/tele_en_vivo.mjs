@@ -82,23 +82,24 @@ const ENCASA = () => {
   return l;
 };
 const acaba = (/** @type {import('playwright').Page} */ p) => p.waitForFunction(() => /** @type {any} */ (window).__acta.fin).then(() => p.evaluate(() => /** @type {any} */ (window).__acta));
-/** Pide una escena: el recuerdo `cual` del libro, o una por su nombre. */
-const pide = (/** @type {import('playwright').Page} */ p, /** @type {string | number} */ cual) => p.evaluate((c) => { const w = /** @type {any} */ (window); w.empieza(); return w.__tele.envivo(typeof c === 'number' ? w.__recuerdos[c] : c); }, cual);
+/** Pide una escena: el recuerdo `cual` del libro (`letrero`: el mismo, dicho por el letrero del prado) o una por su nombre. */
+const pide = (/** @type {import('playwright').Page} */ p, /** @type {string | number} */ cual) => p.evaluate((c) => { const w = /** @type {any} */ (window); w.empieza(); return w.__tele.envivo(typeof c === 'number' ? w.__recuerdos[c] : c === 'letrero' ? w.__recuerdos[1] : c, c === 'letrero' ? c : 'saldo'); }, cual);
 /** Pasan `seg` segundos del reloj de la página. */
 const pasan = (/** @type {import('playwright').Page} */ p, /** @type {number} */ seg) => p.evaluate((n) => { const de = performance.now(); return new Promise((ya) => { const m = () => (performance.now() - de > n * 1000 ? ya(0) : requestAnimationFrame(m)); m(); }); }, seg);
-const ESCENAS = /** @type {[string | number, number][]} */ ([[1, 10], ['cuestaAbajo', 10], ['luzPorSemana', 20]]);
+/** Cada escena, a qué hora se prueba, cuánto dura y en qué segundos entra una compra. (809) */
+const ESCENAS = /** @type {[string | number, number, number[], number[][]][]} */ ([[1, 10, [25, 31], [[2, 22], [12, 26]]], ['letrero', 10, [29, 36], [[9, 15]]], ['cuestaAbajo', 10, [34, 43], [[2, 38], [12, 25]]], ['luzPorSemana', 20, [34, 43], [[2, 38], [12, 25]]]]);
 const s = await servidor('anio');
 /** La escena entera, y el turno. */
-async function entera(/** @type {string | number} */ cual, /** @type {number} */ hora, /** @type {string} */ nombre) {
+async function entera(/** @type {string | number} */ cual, /** @type {number} */ hora, /** @type {string} */ nombre, /** @type {number[]} */ dura) {
   const { p, cerrar } = await tele(s.url, hora);
   assert.ok(await pide(p, cual), `${nombre}: empieza`);
   const a = await acaba(p);
   assert.deepEqual(await p.evaluate(ENCASA), [], `${nombre}, al acabar`);
-  assert.ok(a.segundos > 34 && a.segundos < 43, `${nombre}: dura lo de un turno, y no ${a.segundos} s`);
+  assert.ok(a.segundos > dura[0] && a.segundos < dura[1], `${nombre}: dura entre ${dura.join(' y ')} s, y no ${a.segundos} s`);
   assert.ok(a.dibujos > 60 && a.dibujos <= 320, `${nombre}: ningún cuadro pasa de 320 dibujos (${a.dibujos})`);
   assert.ok(a.tiron < 0.02, `${nombre}: la cámara da un tirón de ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s`);
   assert.ok(!a.cuadro, `${nombre}: el valle nunca se tapa`);
-  if (typeof cual === 'number') assert.equal(a.aquel, '2026-01-14', 'la cámara fue al día en que se llegó a los 100k');
+  if (cual === 1 || cual === 'letrero') assert.equal(a.aquel, '2026-01-14', 'la cámara fue al día en que se llegó a los 100k');
   console.log(`${mundo}, ${nombre}: ${a.segundos.toFixed(1)} s, hasta ${a.dibujos} dibujos, el mayor tirón ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s`);
   // El turno: a su hora sale lo que dice la parrilla, una sola vez; si ya va empezado, se deja para el siguiente; y mientras hay otra cosa en curso no se pide ningún cuadro.
   assert.deepEqual(await p.evaluate(() => { const t = /** @type {any} */ (window).__tele.turno; return [t({ vuelta: 70, faltaMs: 21_000 }), document.documentElement.hasAttribute('data-tv-vuela')]; }), [true, false], 'un turno a medias no empieza');
@@ -138,10 +139,10 @@ async function conCompras(/** @type {string | number} */ cual, /** @type {number
   await cerrar();
 }
 try {
-  await Promise.all(ESCENAS.flatMap(([cual, hora]) => {
+  await Promise.all(ESCENAS.flatMap(([cual, hora, dura, compras]) => {
     const nombre = typeof cual === 'number' ? 'la cámara del tiempo' : cual;
     // Cómo se corta una escena es lo mismo en los tres mapas: se prueba en el valle.
-    return [entera(cual, hora, nombre), ...(mundo === 'valle' ? [conCompras(cual, hora, nombre, [2, 38]), conCompras(cual, hora, nombre, [12, 25])] : [])];
+    return [entera(cual, hora, nombre, dura), ...(mundo === 'valle' ? compras.map((x) => conCompras(cual, hora, nombre, x)) : [])];
   }));
   console.log(`tele_en_vivo, ${mundo}: bien`);
 } finally { await b.close(); s.parar(); }
