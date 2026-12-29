@@ -39,10 +39,6 @@ export function lamparaDeConcha(m, a, h, { c = 2, l = [0.2, 0.4], C = [MAR.poza,
 /** La banca: una valva acostada sobre dos pies de coral. Sin respaldo, para que se vea quién se sienta. */
 export function bancaDeConcha(m) { m.pon(...manta(4, 22, (i, j) => { const f = (j / 22) * ARO, k = [0.01, 0.7, 0.96, 1, 0.9][i]; return [sin(f) * 1.45 * k, [0.66, 0.68, 0.72, 0.6, 0.5][i], cos(f) * 0.56 * k * (1 + 0.04 * cos(f * 9)), i > 1 && j % 2 ? '#7fd6cf' : MAR.cal]; })); for (const x of [-0.85, 0.85]) m.torno([[0.3, 0], [0.2, 0.2], [0.24, 0.42], [0.4, 0.56]], MAR.coral, { x, n: 10 }); }
 /**
- * La repisa de los hermanos: dos gradas de coral. En el origen, el piso de la de arriba. Arriba van el de la camisita, el guía y el chiquitín; abajo, medio cuerpo más bajo y adelante, el más chico y Puppy. `B`, cuánto baja la segunda.
- */
-export const REPISA = { baja: 2.25, frente: 3.3, sitios: { camisita: [-3.2, 0, 0.3], guia: [-0.05, 0, -0.75], chiquitin: [3.05, 0, 0.35], peque: [-1.65, -2.25, 3.35], peluche: [1.5, -2.25, 3.3] } };
-/**
  * El descanso de las gradas donde se para «Tú»: una terraza de piedra de arena que ensancha la escalera hacia el valle, con su losa a nivel y el muro que baja derecho hasta la ladera, siguiéndola. En el origen de `q` ({ x, y, z, ry }), el centro de la ficha
  * (mide 4 m) a la altura del piso; local, +x es cuesta abajo y +z hacia afuera. `a`, medio largo; `z0` y `z1`, hasta dónde llega a cada lado; `suelo(x, z)`, la ladera en el mundo; `gradas`, [cuántas, alto, huella, ancho] con que la escalera de abajo llega a la losa.
  */
@@ -58,16 +54,36 @@ export function descanso(m, q, suelo, { a = 2.3, z0 = -1.5, z1 = 2.7, gradas = n
     if (gradas) { const [N, alto, huella, W] = gradas; for (let i = 1; i <= N; i++) { const x = a - 0.05 + (i - 0.5) * huella, y = -alto * i, p = min(S(x, -0.5), S(x, 0.5), y - 0.5) - 0.2; m.caja(huella + 0.06, y - p, W, i % 2 ? '#fbe3bf' : '#efcf9f', { x, y: (y + p) / 2, z: 0.02 * (i % 2) }); } }
   });
 }
-export function repisaDeCinco(m, a, h, { c = 2 } = {}) {
-  const grada = (y, z, rx, rz, alto, C, sem, tapa) => {
-    const az = semilla(sem), n = 40, borde = Array.from({ length: n + 1 }, (_, j) => { const f = (j / n) * ARO, s = sin(f), q = cos(f), e = 4.2, k = (abs(s) ** e + abs(q) ** e) ** (-1 / e); return [s * k * rx * (1 + 0.025 * sin(f * 9 + sem)), q * k * rz * (1 + 0.03 * sin(f * 7 + sem))]; });
-    m.pon(...manta(7, n, (i, j) => { const [k, dy] = [[0.01, 0.04], [0.9, 0.04], [0.98, 0], [1.02, -0.16], [1, -0.42], [0.86, -alto * 0.4], [0.62, -alto * 0.72], [0.4, -alto]][i], [x, q] = borde[j % n]; return [x * k, y + dy, z + q * k - (i > 4 ? (i - 4) * 0.55 : 0), i < 2 ? tapa : i < 4 ? '#fff1dc' : mez(C[0], C[1], (i - 4) / 3 + (j % 2 ? 0.12 : 0))]; })); void az;
-  };
-  grada(0, -0.6, 5.5, 2.5, 4.6, ['#ff8f7a', '#c9566a'], 5, '#ffcdb6'); grada(-REPISA.baja, REPISA.frente - 0.2, 4.95, 1.85, 4.2, ['#a77be0', '#6d4bb0'], 9, '#dcc6fa');
-  // Las gradas de un lado, para bajar; y en la orilla, dos lámparas que no tapan a nadie.
-  for (let i = 0; i < 3; i++) { const alto = 1.78 - i * 0.55; m.bloque(1.0, alto, 0.56, i % 2 ? '#fff1dc' : '#ffd9c4', { x: 4.38 - i * 0.05, y: -REPISA.baja - 0.06 + alto / 2, z: 1.92 + i * 0.46, r: 0.12 }); } // cada una llega hasta la repisa de abajo
-  for (const [x, z, y, l] of [[-5, 1.1, 0, 0.12], [4.05, 4.5, -REPISA.baja, 0.2], [-4.05, 4.5, -REPISA.baja, 0.16]]) m.en({ x, y, z, ry: x < 0 ? 0.4 : -0.4 }, () => a.en({ x, y, z, ry: x < 0 ? 0.4 : -0.4 }, () => lamparaDeConcha(m, a, h, { c, l: [l, l + 0.2] })));
-  // Un cojín de esponja para cada uno de los de abajo.
-  for (const [q, C] of [['peque', ['#2fb3bb', '#8fe3dc']], ['peluche', ['#ffc53d', '#ffe9a8']]]) { const [x, y, z] = REPISA.sitios[q]; m.torno([[0, -0.02], [1.2, 0], [1.36, 0.12], [1.24, 0.26], [0, 0.3]], C, { x, y, z: z - 0.1, sz: 0.86, n: 20 }); }
+/** Una mesa de coral: crece en vuelo desde su pie, con el borde en ondas y los anillos de cada año. `y`, su piso; `alto`, cuánto baja hasta el pie, y `pie`, hacia dónde se corre. */
+function mesa(m, { x, y, z, rx, rz, alto, C, tapa, s, pie = -1.2 }) {
+  const n = 56, borde = Array.from({ length: n }, (_, j) => { const f = (j / n) * ARO, a = sin(f), q = cos(f), e = 4.2, k = (abs(a) ** e + abs(q) ** e) ** (-1 / e), o = 1 + 0.012 * sin(f * 11 + s) + 0.01 * sin(f * 5 - s); return [a * k * rx * o, q * k * rz * o]; });
+  const F = [[0.01, 0, tapa[0]], [0.62, 0, tapa[0]], [0.66, 0, tapa[1]], [0.86, 0, tapa[0]], [0.9, 0, tapa[1]], [0.965, -0.01, tapa[0]], [1.01, -0.1, '#fff1dc'], [1.025, -0.26, '#fff1dc'], [0.99, -0.46, C[0]], [0.84, -alto * 0.3, C[0]], [0.66, -alto * 0.56, C[1]], [0.52, -alto * 0.8, C[1]], [0.46, -alto, C[1]]];
+  // Por debajo, los nervios: uno sí y uno no, más hondo.
+  m.pon(...manta(F.length - 1, n, (i, j) => { const [k, dy, c] = F[i], [a, b] = borde[j % n], u = max(0, i - 8) / 4, q = k * (i > 8 && j % 2 ? 0.93 : 1); return [x + a * q, y + dy, z + b * q + pie * u, i > 8 && j % 2 ? mez(c, C[1], 0.6) : c]; }));
+}
+/**
+ * La repisa de los cuatro hermanos y Puppy: dos mesas de coral pegadas al pico de la izquierda. En la de arriba, su manta y su trampilla; en la de abajo, medio cuerpo más baja, los cojines del más chico y de Puppy. Las medidas son las de tres-lugares.js: `piso`, a qué altura
+ * va la de arriba; `T`, la de abajo (`TABLADO`); `E`, sus gradas hasta el camino (`ESCALERA`).
+ */
+export function repisaDeCinco(m, a, h, { c = 2, piso, T: { x, z, baja, ancho: W, fondo: F, grada, lugar }, E }) {
+  const en = (q, f) => m.en(q, () => a.en(q, f)), y1 = piso - baja;
+  mesa(m, { x: x - 0.45, y: piso - 0.02, z: z - 4.66, rx: 6.95, rz: 4.7, alto: 6.4, C: ['#ff8f7a', '#c9566a'], tapa: ['#ffd9c4', '#ffc4ab'], s: 5, pie: 0.4 });
+  mesa(m, { x, y: y1, z: z + F / 2 - 0.2, rx: W / 2 + 0.3, rz: F / 2 + 0.38, alto: 4.6, C: ['#a77be0', '#6d4bb0'], tapa: ['#e6d5fb', '#d3bdf5'], s: 9, pie: -1.9 });
+  // Dos gradas de piedra de coral entre una y otra, y un cojín de esponja para cada uno.
+  for (let i = 1; i < 3; i++) m.bloque(1.7, (baja * i) / 3, 0.44, i % 2 ? '#fff1dc' : '#ffd9c4', { x: x + grada, y: y1 + (baja * i) / 6, z: z + (2.5 - i) * 0.44 - 0.2, r: 0.07 });
+  for (const [q, C] of [['peque', ['#2fb3bb', '#8fe3dc']], ['peluche', ['#f0a92e', '#ffe9a8']]]) m.torno([[0, -0.02], [0.94, 0], [1.02, 0.08], [0.9, 0.19], [0, 0.23]], C, { x: x + lugar[q], y: y1, z: z + F - 0.72, sz: 0.76, n: 22 });
+  // Las lámparas, en las esquinas, donde no le tapan la cara a nadie.
+  for (const [qx, qy, qz, l] of [[x - 6.6, piso, z - 1.1, 0.12], [x - W / 2 + 0.1, y1, z + F - 0.25, 0.16], [x + W / 2 - 0.1, y1, z + F - 0.25, 0.2]]) en({ x: qx, y: qy, z: qz, ry: qx < x ? 0.4 : -0.4 }, () => lamparaDeConcha(m, a, h, { c, l: [l, l + 0.2] }));
+  // Las gradas al camino: una concha por escalón, sobre una rama de coral que las carga.
+  const { c: K, L, plano, huella, n } = E, en1 = (d) => { const u = tope(d / L), p = K.getPointAt(u), t = K.getTangentAt(u); return [p.x, p.z, Math.atan2(t.x, t.z)]; };
+  for (let i = 0; i <= n; i++) {
+    const d0 = i ? plano[0] + (i - 0.24) * huella : 0.1, d1 = i < n ? plano[0] + (i + 0.76) * huella : L + 0.1, [gx, gz, ry] = en1((d0 + d1) / 2), gy = E.piso(min(L, (i ? plano[0] + (i + 0.3) * huella : 0.3)));
+    m.en({ x: gx, y: gy, z: gz, ry }, () => { m.bloque(2.1, 0.22, d1 - d0 + 0.14, i % 2 ? '#fff1dc' : '#ffd9c4', { y: -0.11, r: 0.09 }).bloque(1.7, 0.3, d1 - d0, '#e58c86', { y: -0.34, r: 0.1 }); });
+  }
+  for (const l of [-0.62, 0.62]) m.tubo(Array.from({ length: 7 }, (_, i) => { const d = mezcla(-0.6, L + 0.2, i / 6), [gx, gz, ry] = en1(tope(d, 0, L)); return [gx + cos(ry) * l, E.piso(tope(d, 0, L)) - 0.72 - 0.5 * sin((PI * i) / 6), gz - sin(ry) * l]; }), 0.24, ['#c9566a', '#ff8f7a'], { n: 7, tramos: 14 });
+  // El mecate, por el lado de la peña: de cara al valle no les tapa nada.
+  const palos = [0.12, 0.4, 0.68, 0.96].map((u) => { const [gx, gz, ry] = en1(u * L); return [gx + cos(ry) * 1.02, E.piso(u * L), gz - sin(ry) * 1.02]; });
+  for (const [px, py, pz] of palos) m.cil(0.08, 0.11, 1.15, '#fff1dc', { x: px, y: py + 0.5, z: pz, n: 7 }).esfera(0.14, '#f0604f', { x: px, y: py + 1.1, z: pz, n: 8 });
+  for (let i = 1; i < palos.length; i++) { const [p, q] = [palos[i - 1], palos[i]]; m.tubo([0, 0.5, 1].map((u) => [mezcla(p[0], q[0], u), mezcla(p[1], q[1], u) + 0.92 - 0.24 * sin(PI * u), mezcla(p[2], q[2], u)]), 0.045, MAR.soga, { n: 5, tramos: 6, tapas: false }); }
 }
 void cerebro; void tubos; void paso; void max; void min; void round;

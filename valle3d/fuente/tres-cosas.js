@@ -100,8 +100,8 @@ export function bandeja(m) {
 }
 
 /** El oso de nieve que cuida la cumbre, con su bufanda. Se queda donde está: detrás del guía cuando ellos vuelven. */
-export function osoDeNieve(m) {
-  const N = '#f6faff', S = '#dbe7f4', C = '#23262b';
+export function osoDeNieve(m, [N, S] = ['#f6faff', '#dbe7f4']) {
+  const C = '#23262b';
   m.esfera(1.75, S, { sy: 0.12, n: 22 }).esfera(1.12, N, { y: 0.92, sy: 0.92, n: 26 }).esfera(0.88, N, { y: 2.3, sx: 1.08, sy: 0.94, n: 26 });
   for (const l of [-1, 1]) {
     m.esfera(0.27, N, { x: 0.64 * l, y: 3, z: -0.05, n: 14 }).esfera(0.14, '#f3b8b0', { x: 0.65 * l, y: 3.02, z: 0.16, n: 10 }).esfera(0.085, C, { x: 0.3 * l, y: 2.44, z: 0.78, n: 10 });
@@ -207,10 +207,10 @@ export function nieveDeEscalera(m, e, w = 1.5) {
 /** Lo que mide la trampilla: medio hueco. */
 export const HUECO = 1.95;
 /** La trampilla: el marco de tablones, la nieve barrida alrededor y, debajo de las hojas, el hoyo con su escalera. */
-export function trampilla(m, r = HUECO) {
+export function trampilla(m, r = HUECO, [barrida, copo] = ['#dfeaf4', '#ffffff']) {
   const az = semilla(12), W = r + 0.22;
-  m.pon(new T.CylinderGeometry(r * 1.62, r * 1.7, 0.05, 30), '#dfeaf4', { y: 0.01 });
-  for (const [a0, a1] of [[2, 2.75], [3.5, 4.2], [5, 5.9]]) for (let i = 0; i < 5; i++) { const a = mezcla(a0, a1, i / 4), d = r * 1.62 + az() * 0.18; m.esfera(0.34 + az() * 0.2, '#ffffff', { x: cos(a) * d, y: 0.05, z: sin(a) * d, sy: 0.5, n: 12 }); }
+  m.pon(new T.CylinderGeometry(r * 1.62, r * 1.7, 0.05, 30), barrida, { y: 0.01 });
+  for (const [a0, a1] of [[2, 2.75], [3.5, 4.2], [5, 5.9]]) for (let i = 0; i < 5; i++) { const a = mezcla(a0, a1, i / 4), d = r * 1.62 + az() * 0.18; m.esfera(0.34 + az() * 0.2, copo, { x: cos(a) * d, y: 0.05, z: sin(a) * d, sy: 0.5, n: 12 }); }
   m.bloque(r * 2, 0.03, r * 2, '#0e1522', { y: 0.05, r: 0.01 });
   for (let i = 0; i < 7; i++) m.bloque((r * 2) / 7 - 0.05, 0.03, 0.62, i % 2 ? '#5b3a26' : '#4d3020', { x: (i - 3) * ((r * 2) / 7), y: 0.065, z: -r + 0.31, r: 0.01 });
   for (const x of [-0.42, 0.42]) m.cil(0.07, 0.07, 0.12, '#c98d4b', { x, y: 0.12, z: -r + 0.24, n: 8 });

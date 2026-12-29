@@ -3,6 +3,7 @@ import * as T from 'three';
 import { almejaConPerla } from './almeja.js';
 import { casaCaracola, casita, NACAR } from './casa-caracola.js';
 import { NARANJA } from './camino.js';
+import { ESCALERA, NIDO, TABLADO } from './tres-lugares.js';
 import { bancaDeConcha, descanso, granAbanico, lamparaDeConcha, repisaDeCinco } from './cumbre-de-coral.js';
 import { FORMA } from './forma.js';
 import { Movible } from './movible.js';
@@ -62,5 +63,5 @@ export function arrecife(m, v, ha) {
   for (const [x, z, r, k] of [[-0.6, 9.6, 1.7, 'menta'], [24, 6.4, 1.8, 'amarillo'], [-15, 6.8, 1.5, 'lila'], [9.6, 2, 1.2, 'rosa'], [-24, -2, 1.6, 'menta'], [22.4, -6, 1.6, 'naranja'], [17, 9, 1.9, 'rosa'], [-6, 6.4, 1.3, 'amarillo'], [30, 4, 1.7, 'lila']]) si(x, z, r + 0.9, (y) => cerebro(m, x, y, z, r * 1.25, K[k]));
   // Luces del arrecife: puntitos turquesa que solo se notan de noche.
   const az = semilla(417); for (let i = 0; i < 150; i++) { const a = az() * 180, r = 0.2 + az() * 0.42, [x, , z] = enCarey(a, r); if (!libre(x, z, 1.2)) continue; const y = en(x, z); v.esfera(0.15 + az() * 0.15, ['#8ff5e0', '#b9a2ff', '#ffb3cf'][i % 3], { x, y: y + 0.12, z, n: 6, m: 5 }); }
-  { const o = rellanos.osos; dos({ x: o.x, y: o.y, z: o.z }, () => repisaDeCinco(m, A, H)); }
+  repisaDeCinco(m, A, H, { piso: NIDO, T: TABLADO, E: ESCALERA });
 }

@@ -1,0 +1,50 @@
+// (830) Dónde viven y a dónde van los hermanos en la montaña tortuga: su repisa de coral, junto a la cumbre, con las gradas que la unen al camino. En el pueblo hacen lo de siempre, así que eso y casi todos los gestos salen de
+// ../tres-lugares.js; aquí va lo que cambia, con los mismos nombres. Del atajo salen por detrás de las casas, donde nadie los ve.
+import { enLargo, largos } from './terreno.js';
+import { alCamino, ENCIMA } from './tres-camino.js';
+import { escalera } from './tres-cosas.js';
+import { deNoche } from './tres-noche.js';
+import * as VALLE from '../tres-lugares.js';
+
+export * from '../tres-lugares.js';
+
+const { hypot, PI } = Math;
+export const ANDAN = true;
+/** El piso de su repisa. */
+export const NIDO = 48;
+/** Todo lo de arriba guarda las medidas de su nieve del valle: solo cambia de sitio. `V`, de allá para acá. */
+const D = [-33.2, NIDO - VALLE.NIDO, -19.6], V = (x, z, ...r) => [x + D[0], z + D[2], ...r], VY = (x, y, z, ...r) => [x + D[0], y + D[1], z + D[2], ...r];
+const { trampilla, manta, tablita, bandeja, libro, almohada, paraguas, osoDeNieve } = VALLE.PUESTOS;
+/** Dónde va lo suyo, [x, y, z, hacia dónde mira]. */
+export const PUESTOS = { ...VALLE.PUESTOS, trampilla: VY(...trampilla), manta: VY(...manta), tablita: VY(...tablita), bandeja: VY(...bandeja), libro: VY(...libro), almohada: VY(...almohada), paraguas: VY(...paraguas), osoDeNieve: VY(...osoDeNieve) };
+/** La de abajo, para el más chico y Puppy. */
+export const TABLADO = { ...VALLE.TABLADO, x: VALLE.TABLADO.x + D[0], z: VALLE.TABLADO.z + D[2] };
+/** En qué metro del camino acaban sus gradas: en la última vuelta antes de la cumbre, más arriba que su repisa. Ese es el que queda más a la izquierda. */
+export const BAJADA = (() => { let s = 290; for (let q = 286; q < largos.at(-1) - 1; q += 0.25) if (enLargo(q).p.x < enLargo(s).p.x) s = q; return s; })();
+const { x: BX, y: BY, z: BZ } = enLargo(BAJADA).p;
+export const ESCALERA = escalera([[-5.6, -4.5], [-4, -4.5], [mezcla2(-4, BX, 0.5), mezcla2(-4.5, BZ, 0.42)], [BX - 1.3, BZ - 0.1], [BX - 0.2, BZ]], NIDO, BY + ENCIMA, 10, [1.1, 0.6]);
+function mezcla2(a, b, k) { return a + (b - a) * k; }
+export const TALA = [];
+
+/** En el pueblo no hay bodega: salen y entran por detrás de las casas. */
+export const porDetras = () => true;
+export const enPuerta = () => '';
+export const dentroDe = (x, z) => hypot(x - VALLE.DETRAS[0], z - VALLE.DETRAS[1]) < 0.3;
+export const POR = {};
+export const ATAJO = { ...VALLE.ATAJO, trampa: V(...VALLE.ATAJO.trampa), frente: V(...VALLE.ATAJO.frente), salen: {} };
+VALLE.PLANO.CAMINOS.push(['patio', 'norte', [-8.2, 83.6], [-5.8, 88.3], [-2.5, 87.1], [-1.6, 92], [-1.4, 96]]);
+export const RODEOS = { camisita: VALLE.RODEOS.camisita.map((p) => V(...p)), guia: VALLE.RODEOS.guia.map((p) => V(...p)) };
+
+export const { ARRIBA, cuestaArriba, metroDe, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan });
+export const HOMBROS = { ...VALLE.HOMBROS, guia: V(21.6, 12.2, PI), chiquitin: V(21.7, 15.65, PI) };
+export const A_UN_LADO = Object.fromEntries(Object.entries(VALLE.A_UN_LADO).map(([q, [t, x, z, r]]) => [q, [t, ...V(x, z), r]]));
+
+const deAqui = (o, f = V) => Object.fromEntries(Object.entries(o).map(([q, p]) => [q, f(...p)]));
+export const RATOS = {
+  ...VALLE.RATOS, ...VALLE.porAtras(VALLE.RATOS),
+  arriba: { ...VALLE.RATOS.arriba, estan: deAqui(VALLE.RATOS.arriba.estan) },
+  // El de la camisita se asoma por la orilla de la tablita; el chiquitín, por la de las gradas, a ver si alguien viene bajando de la cumbre.
+  ...deNoche({ estan: deAqui(VALLE.RATOS.descansan.estan), asiento: deAqui(VALLE.RATOS.descansan.asiento, VY), cama: VY(...VALLE.RATOS.descansan.cama), ronda: { camisita: [V(17, 15.4, 0.3)], chiquitin: [V(26.8, 15.2), V(26.9, 14.8, 0.8)] }, piso: () => NIDO }),
+};
+/** A la hora de la puesta de sol no salen: la ven desde su repisa. */
+export const DIA = VALLE.DIA.filter(([r]) => r !== 'atardecer');
