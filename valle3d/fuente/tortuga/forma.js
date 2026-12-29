@@ -54,7 +54,9 @@ export const FORMA = (() => {
     losas: PICOS.map(([x, z, y, r], i) => ({ ...losa(x, z, r, r * 0.86, y, { n: 9, s: 5 + i, w: CAE[i], tuerce: 0.2 }), b: 0.5, pie: 30.5 })), talud: 0.62,
     claros: [[2, 40, 24, 1.5], [42, 38, 17], [-32, 38, 17], [3, -8, 44, 1.1]],
     suelo(x, z, hoy) {
-      const h = max(-suave(-hoy, -mezcla(8, 12, paso(44, 58, z)), 2.4), 5 * paso(34, -10, z) * paso(-60, -30, x)), d = -dentroDe(mar, x + (x < -62 ? 1.5 * Math.sin(z * 0.31) : 0), z + (x < -62 ? 1.7 * Math.sin(x * 0.27 + 1) : 0));
+      // La cañada del arroyo: de su nacimiento, junto a la cabeza, a la poza de la cueva el suelo siempre baja.
+      const honda = paso(12, 6.5, Math.abs(x - 24)) * paso(27, 32, z), tapa = mezcla(mezcla(8, 12, paso(44, 58, z)), mezcla(10.4, 8.2, tope((z - 31) / 24)), honda);
+      const h = max(-suave(-hoy, -tapa, 2.4), 5 * paso(34, -10, z) * paso(-60, -30, x)), d = -dentroDe(mar, x + (x < -62 ? 1.5 * Math.sin(z * 0.31) : 0), z + (x < -62 ? 1.7 * Math.sin(x * 0.27 + 1) : 0));
       const playa = d > 0 ? max(-5, mezcla(min(h, 0.4), -0.6, tope(d / 3)) - d * 0.5) : min(h, 0.4 - d * 0.55);
       // La duna donde apoya la barbilla.
       const duna = 1.5 * paso(1, 0.25, hypot((x - 8.6) / 9.5, (z - 44.5) / 7.5));

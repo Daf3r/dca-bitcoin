@@ -18,15 +18,29 @@ export function rio() {
   const pende = (c, i) => { const a = c[Math.max(0, i - 2)].p, b = c[Math.min(c.length - 1, i + 2)].p; return Math.max(0, a.y - b.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); };
   let material = null;
   const G = rioDelValle({
-    agua: suya, cae: (c, i) => 0.9 * paso(0.4, 1.1, pende(c, i)), piedras: ['#e2b9a0', '#cfa992'], penas: ['#dcb196', '#cf9f88', '#e8c6ab'],
+    agua: suya, cae: (c, i) => 0.9 * paso(0.4, 1.1, pende(c, i)), piedras: ['#e2b9a0', '#cfa992'], piedra: canto,
     mas: (pi, grupo, m, bajo) => {
       const pon = (g) => { if (!g.attributes.tipo) g.setAttribute('tipo', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count), 1)); grupo.add(new T.Mesh(g, m)); };
-      material = m; pozasEnGradas(pi, pon, bajo, altura); nacimiento(pi, pon);
+      material = m; pozasEnGradas(pi, pon, bajo, altura); nacimiento(pi, pon); alaCueva(pon);
     },
   });
   G.add(delfines(), escurre(), siempreCae(), conchaDeLluvia(), tortuga(), llanoDeMarea(altura));
   unSoloRio(G, material);
   return G;
+}
+/** Un canto redondo del ruedo de la poza, gastado por el agua. */
+const cantos = [];
+function canto(i) {
+  if (cantos[i %= 6]) return cantos[i];
+  const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position, n = g.attributes.normal, v = new T.Vector3();
+  for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); const l = 1 + 0.12 * Math.sin(v.x * 2.3 + i * 1.7) * Math.cos(v.z * 2.1 - i); p.setXYZ(k, v.x * l, v.y * l * 0.78, v.z * l); v.y *= 1.25; v.normalize(); n.setXYZ(k, v.x, v.y, v.z); }
+  return (cantos[i] = g);
+}
+/** El último metro del arroyo antes de meterse en la cueva: junta la cinta con el salto que cae adentro. */
+function alaCueva(agua) {
+  const a = rioAlto.at(-1), l = [-1.1, -0.5, 0.1, 0.7], pos = [], uv = [], ix = [];
+  l.forEach((d, i) => { for (let j = 0; j <= 4; j++) { const s = j / 2 - 1; pos.push(a.p.x + a.t.x * d + a.w.x * s * 0.86, a.p.y + 0.15 + 0.05 * (1 - s * s), a.p.z + a.t.z * d + a.w.z * s * 0.86); uv.push(s, d); if (i && j) { const k = i * 5 + j; ix.push(k - 6, k - 1, k - 5, k - 5, k - 1, k); } } });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); agua(g);
 }
 /** Donde cae lo que le escurre del borde, a la derecha de la cabeza: una poza con su ruedo de piedra, y de ahí sale el arroyo. */
 const NACE = { a: 63, r: 1.125, y: 14.1, en: [19.2, 31.4], ancho: 1.75, hondo: 1.35 };

@@ -9,7 +9,7 @@ import { mezcla, Modelo, ruido, tope } from './util.js';
 
 export { fondoDeFranja } from '../confines.js';
 /** Chica y lejos: la cumbre queda por debajo del renglón de «valen», y de noche su camino encendido no cruza ninguna cifra. */
-export const confines = () => [laDeAntes({ px: 372, d: 1040, k: 0.21 })];
+export const confines = () => [laDeAntes({ px: 372, d: 1040, k: 0.185 })];
 /** `px`: dónde cae en el lienzo de la portada; `d`: a cuántos metros; `k`: cuánto mide. */
 function laDeAntes({ px, d, k }) {
   const C = LA_DE_ANTES.camino(), G = new T.Group(), cen = rayo(px, HORIZONTE, d), Q = (((872 - 150) * d) / F) * k / 57, BAJA = -1.5;
