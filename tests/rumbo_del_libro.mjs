@@ -395,6 +395,6 @@ console.log('OK · la orilla: 20,000 sats son 3.8 metros, 400,000 pasan tres lug
   assert.deepEqual(donde(luego,'remiendo'),donde(aqui,'remiendo'));
   assert.equal(lugarDeParada({m:5e6,orden:90,turno:9,suya:7,permanente:true},'remiendo').id,'dedal');
   assert.equal(lugarDeParada({m:6e6,orden:99,turno:18,suya:16,permanente:true},'remiendo').id,'puntada');
-  assert.deepEqual([[0,1],[6,7],[7,9],[12,13],[16,18]].map(([suya,turno])=>lugarDeParada({m:6e6,orden:99,turno,suya,permanente:turno%9===0},'tortuga').id),['hamaca','faro','aleta','hamaca','perla']);
+  assert.deepEqual([[0,1],[6,7],[7,9,5e6],[12,13],[16,18,6e6]].map(([suya,turno,m])=>lugarDeParada({m:m??1,orden:99,turno,suya,permanente:Boolean(m)},'tortuga').id),['hamaca','faro','aleta','hamaca','perla']);
 }
 console.log('OK · un mapa con paradas propias no le cambia el nombre a lo ya caminado');
