@@ -15,7 +15,7 @@ export const acomodaRotulo = (k, q, an) => {
 };
 /** (831) La redera teje sentada en la arena. Y las sombras, también las de los diez y de lo que sacan. */
 export const SE_SIENTAN = ['redera'], SOMBRAS = 49;
-export const NO_TAPA = null, VISTAS = {}, CUMULOS = [];
+export const NO_TAPA = null, VISTAS = { playa: (as) => (as > 1 ? { p: [-84, 8.6, -20], o: [-55, 5.4, -49], fov: 44 } : { p: [-78, 8.6, -14], o: [-62.5, 4.6, -49], fov: 46 }) }, CUMULOS = [];
 /** De día, el agua de una costa de arena: turquesa junto a la orilla. */
 export const AIRE = { dia: { tonos: { agua: '#0fa3bf', aguaBaja: '#7fe6d2' } } };
 export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';

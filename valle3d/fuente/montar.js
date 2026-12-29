@@ -991,7 +991,7 @@ export async function montar(lienzo, op) {
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     pesca: MIRA_PESCA,
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
-    playa: { p: [-60.4, 8.2, -7.2], o: [-65.6, 4.1, -48], fov: 33.5 }, // (554) detrás del puente
+    get playa() { return SUYAS.playa?.(as) ?? { p: [-60.4, 8.2, -7.2], o: [-65.6, 4.1, -48], fov: 33.5 }; }, // (554) detrás del puente
     // (517) La orilla: «Tú» a la izquierda, el letrero de la siguiente parada a la derecha y la montaña detrás. Su toma la da `deOrilla`.
     orilla: {},
     // (552) La cascada de frente, sin nada más: detrás está la cueva (cueva.js), que tiene su propia cámara.

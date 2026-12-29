@@ -23,7 +23,7 @@ const enCasas = (x, z) => (x > -86 && x < -12 && z > 58 && z < 119) || (x <= -60
 /** @param {{ x: number, z: number, r: number }[]} ya lo que ya está plantado @param {(x: number, z: number, r: number) => boolean} pasa dónde pasa algo
  * @param {number[][]} loma los pinos de la loma del túnel: [x, y, z, talla] */
 export function bosqueDeAtras(ya, pasa, loma = []) {
-  const { verdes: VERDES, otono: OTONO, piedras: GRIS } = SUYA ?? DEL_VALLE, como = SUYA?.siembra ?? {}, estorba = (x, z, r) => pasa(x, z, r) || enDetras(x, z, r) || sinMatas(x, z);
+  const { verdes: VERDES, otono: OTONO, piedras: GRIS } = SUYA ?? DEL_VALLE, como = SUYA?.siembra ?? {}, estorba = (x, z, r) => pasa(x, z, r) || enDetras(x, z, r) || (!!SUYA && sinMatas(x, z));
   const az = semilla(621), pinos = [], arboles = [], matas = [], piedras = [], C = new T.Color(), rej = new Map(), L = 4;
   const cabe = (x, z, r) => {
     const a = Math.floor(x / L), b = Math.floor(z / L);

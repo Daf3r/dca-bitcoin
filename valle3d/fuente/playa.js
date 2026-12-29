@@ -8,6 +8,7 @@ import { arma as junta } from './enseres.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { P } from './plantas.js';
 import { ARENAS, orilla, RESPLANDORES } from './orilla-playa.js';
+import { SUYA } from './playa-suya.js';
 import { AGUA, altura } from './terreno.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tinta, tope } from './util.js';
 
@@ -64,7 +65,7 @@ const BOCA = (() => { let m = 1e9, r = 0; for (let i = 0; i <= 200; i++) { const
 const en = (s) => via.getPointAt(tope(s / LARGO));
 const rumbo = (s) => { const t = via.getTangentAt(tope(s / LARGO)); return atan2(-t.z, t.x); };
 function ramal(m) {
-  const PI1 = '#cdbb98', PC = '#e4d6b6', PO = '#b09c78', R = 1.6, H = 2.95, y0 = RIEL - 0.25, sale = BOCA + 3.6, b = en(sale), t = via.getTangentAt(sale / LARGO); // (621) más afuera: en su sitio de antes, la ladera le tapaba el arco
+  const [PI1, PC, PO] = SUYA.piedra, R = 1.6, H = 2.95, y0 = RIEL - 0.25, sale = BOCA + 3.6, b = en(sale), t = via.getTangentAt(sale / LARGO); // (621) más afuera: en su sitio de antes, la ladera le tapaba el arco
   // La boca, de los mismos sillares que la otra.
   m.en({ x: b.x, z: b.z, ry: atan2(t.x, t.z) }, () => {
     const f = new T.Shape();
@@ -72,6 +73,7 @@ function ramal(m) {
     m.placa(f, 6, PI1, { z: -6, curva: 14, bisel: 0.03 }).bloque(6.7, 0.42, 6.3, PC, { y: y0 + H + 1.3, z: -2.9, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.7, r: 0.1 });
     for (let k = 0; k < 13; k++) { const a = ((k + 0.5) / 13) * PI; m.bloque(0.48, k === 6 ? 0.95 : 0.66, 0.2, k % 2 ? PC : PO, { x: cos(a) * (R + 0.3), y: y0 + H - R + sin(a) * (R + 0.3), z: 0.08, rz: a - PI / 2, r: 0.05 }); }
     for (const l of [-1, 1]) for (let k = 0; k < 7; k++) m.bloque(0.5 + (k % 2) * 0.24, 0.5, 0.16, k % 2 ? PC : PO, { x: l * 2.68, y: y0 - 0.6 + k * 0.56, z: 0.06, r: 0.05 });
+    SUYA.ceja?.(m, y0 + H + 1.4);
     m.caja(R * 2, y0 + H + 4, 0.1, '#0d0a14', { y: (y0 + H - 4) / 2 - 0.4, z: -1.9 });
   });
   // El balasto, los durmientes y los rieles, hasta el tope.
@@ -101,7 +103,7 @@ export const ANDEN = { x: -60.5, z: -51.8, ry: -0.24, y: RIEL + 0.16 };
 function apeadero(m, v, az) {
   obraDelApeadero(m, v, az, { ANDEN, HAMACA, arena, orillaEn });
   // Una lancha varada, de colores.
-  m.en({ x: -91.6, y: arena(-90.6, -49.8) + 0.24, z: -49.6, ry: 0.62, rz: 0.1, s: 1.12 }, () => {
+  m.en({ x: -91.6, z: -49.6, ry: 0.62, s: 1.12, ...SUYA.lancha.pone(arena) }, () => {
     const n = 22, f = 10, pos = [], col = [], ix = [], tonos = LANCHA.map(tinta), W = (u) => 0.95 * sin(PI * mezcla(0.13, 0.985, 1 - u)) ** 0.62, alto = (u) => 0.72 + 0.55 * u ** 3 + 0.1 * (1 - u) ** 2;
     for (const [grueso, dentro] of [[1, 0], [0.88, 1]]) for (let i = 0; i <= n; i++) for (let j = 0; j <= f; j++) {
       const u = i / n, v = (j / f) * 2 - 1, w = W(u) * grueso, y = abs(v) ** 2.2 * alto(u) + (dentro ? 0.09 * (1 - abs(v)) : 0) + 0.24 * u ** 4;
@@ -113,11 +115,11 @@ function apeadero(m, v, az) {
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals();
     m.pon(g, new Float32Array(col));
     for (const l of [-1, 1]) m.tubo(Array.from({ length: 12 }, (_, i) => { const u = i / 11; return [(u - 0.5) * 4.9, alto(u) + 0.24 * u ** 4, l * W(u) * 0.95]; }), 0.055, '#fff1d8', { n: 6, tramos: 30 });
-    for (const [x, w] of [[-1.2, 1.5], [0.2, 1.7]]) m.bloque(0.34, 0.08, w, '#b97c45', { x, y: 0.55, r: 0.02 });
-    m.tubo([[-1.9, 0.85, 0.75], [0.2, 0.8, 0.95], [2.6, 0.78, 1.05]], 0.04, '#c98f56', { n: 6, tramos: 6 }).bloque(0.8, 0.05, 0.3, '#e8a33a', { x: 2.8, y: 0.78, z: 1.06, r: 0.02 });
+    for (const [x, w] of SUYA.lancha.bancas) m.bloque(0.34, 0.08, w, '#b97c45', { x, y: 0.55, r: 0.02 });
+    m.tubo(SUYA.lancha.remo, 0.04, '#c98f56', { n: 6, tramos: 6 }).bloque(0.8, 0.05, 0.3, '#e8a33a', { ...SUYA.lancha.pala });
   });
   // Piedras donde la arena toca la roca, y en la punta.
-  const roca = ['#7d828c', '#92959b', '#6f747f', '#a09f9c'];
+  const roca = SUYA.rocas;
   for (const [x, z, s] of [[-41.6, -29.6, 1.5], [-39.4, -26.4, 1.1], [-43.4, -31.8, 0.7], [-39.4, -21.6, 1.3], [-94, -55.2, 1.5], [-95.6, -52.4, 1.0], [-92.4, -57.6, 0.9], [-90.6, -44.8, 0.6], [-36.4, -43, 0.9], [-34, -46.4, 1.4], [-32, -49.6, 1.0], [-68.4, -64.2, 0.8]]) {
     const o = { x, y: min(arena(x - s, z), arena(x + s, z), arena(x, z - s), arena(x, z + s), arena(x, z) - s * 0.1) + s * 0.28, z, sy: 0.72, sx: 1.15 }, c = roca[floor(az() * 4)]; // asentadas también en la cuesta (621)
     Object.assign(o, { ry: az() * 6, rx: az() * 0.5 });
@@ -127,11 +129,11 @@ function apeadero(m, v, az) {
   for (let i = 0; i < 74; i++) {
     const x = -90 + az() * 54, z = mezcla(ATRAS(x) + 2.5, orillaEn(x) - 10, az()), y = arena(x, z), f = az();
     if (aVia(x, z) < 2.6 || y < 0.9 || hypot(x - ANDEN.x, z - ANDEN.z) < 7.5 || hypot(x - HAMACA.x, z - HAMACA.z) < 5.6 || altura(x, z) > y) continue;
-    if (f < 0.62) P.hierba(m, x, y, z, 1.5 + az(), az); else if (f < 0.86) P.mata(m, x, y, z, 0.62 + az() * 0.4, az, ['#7fae5a', '#9cc466', '#6a9f58']); else P.maguey(m, x, y, z, 0.7 + az() * 0.3);
+    if (f < 0.62) P.hierba(m, x, y, z, 1.5 + az(), az); else if (f < 0.86) { if (SUYA.mata) SUYA.mata(m, x, y, z, az); else P.mata(m, x, y, z, 0.62 + az() * 0.4, az, ['#7fae5a', '#9cc466', '#6a9f58']); } else P.maguey(m, x, y, z, 0.7 + az() * 0.3);
   }
   // Conchas, estrellas y un coco caído.
   for (let i = 0; i < 26; i++) { const x = -90 + az() * 46, z = orillaEn(x) - 2.6 - az() * 6.5; m.pon(new T.SphereGeometry(0.13, 7, 5), ['#fff1dc', '#ffd2c0', '#f4b9a0', '#e9dcc4'][i % 4], { x, y: arena(x, z) + 0.03, z, sy: 0.45, ry: az() * 6 }); }
-  for (const [x, z, c] of [[-74.6, -42.9, '#ff8a5a'], [-52.4, -40.2, '#ffb04a']]) for (let i = 0; i < 5; i++) { const a = (i / 5) * 2 * PI + x; m.pon(new T.ConeGeometry(0.085, 0.3, 6), c, { x: x + cos(a) * 0.13, y: arena(x, z) + 0.05, z: z + sin(a) * 0.13, rz: -PI / 2, ry: -a, sz: 0.6 }); }
+  for (const [x, z, c] of SUYA.estrellas) for (let i = 0; i < 5; i++) { const a = (i / 5) * 2 * PI + x; m.pon(new T.ConeGeometry(0.085, 0.3, 6), c, { x: x + cos(a) * 0.13, y: arena(x, z) + 0.05, z: z + sin(a) * 0.13, rz: -PI / 2, ry: -a, sz: 0.6 }); }
   for (const [x, z] of COCOS) m.esfera(0.24, '#8a5a2c', { x, y: arena(x, z) + 0.16, z, n: 11 });
 }
 

@@ -62,7 +62,7 @@ export function llanoDeMarea(altura) {
   for (const [x, z, r, s] of POZAS) pozaDeMarea(m, x, z, r, s, altura(x, z));
   m.en({ x: -80, y: altura(-80, -17), z: -17, ry: 0.35 }, () => corralDeNidos(m)); m.en({ x: -73, y: altura(-73, 25), z: 24.6, ry: 0.1 }, () => ramada(m));
   const lejos = (x, z, r) => POZAS.every(([a, b, k]) => hypot(x - a, (z - b) / 0.72) > k * 1.25 + r) && hypot(x + 80, z + 17) > 6 + r && hypot(x + 70, z - 24.6) > 7 + r;
-  for (const [x, z, h] of [[-58, 4, 7.4], [-55.4, 7.6, 6.2], [-76, 7.6, 7.8], [-97.5, 5, 7.2], [-95.4, 9.8, 6.2], [-92, -8.6, 7.6], [-66, -20.6, 6.8], [-84, 14.6, 6.6], [-60, 21, 7], [-97, 28, 7.4], [-88.6, 26.4, 6.4]]) cocotero(m, x, altura(x, z), z, h, 1 + az() * 1.4, az() * 6, az);
+  for (const [x, z, h] of [[-58, 4, 7.4], [-55.4, 7.6, 6.2], [-76, 7.6, 7.8], [-97.5, 5, 7.2], [-95.4, 9.8, 6.2], [-92, -8.6, 7.6], [-97.6, -15.5, 6.8], [-84, 14.6, 6.6], [-60, 21, 7], [-97, 28, 7.4], [-88.6, 26.4, 6.4]]) cocotero(m, x, altura(x, z), z, h, 1 + az() * 1.4, az() * 6, az);
   for (let i = 0; i < 44; i++) { const x = mezcla(-99, -52, az()), z = mezcla(-24, 28, az()); if (!lejos(x, z, 1)) continue; const y = altura(x, z); if (y < -0.05) continue; if (i % 3 === 0) m.en({ x, y: y + 0.02, z, s: 1.3 + az() * 0.7, ry: az() * 6 }, () => bejucoDePlaya(m, az)); else conchas(m, x, y + 0.02, z, 1.6 + az(), az() * 6, [MAR.cal, MAR.rosa, MAR.coral, '#ffd9a0'][i % 4]); }
   const o = new T.Mesh(m.geometria(), mate()); o.castShadow = o.receiveShadow = true; o.layers.set(1); return o;
 }
