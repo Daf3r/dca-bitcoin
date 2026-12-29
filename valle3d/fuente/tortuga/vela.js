@@ -5,7 +5,7 @@ import { PLAYA } from './orilla-plantas.js';
 import { caracol, cerebro, manta, tubos } from './piezas-mar.js';
 
 const CB = new T.Color(), C9 = new T.Color();
-const VI = { x0: -2.85, x1: 1.7, z: 0.35, hondo: 2.9, sale: 2.95, llega: 7.15, asiento: 0.42, bx: -0.82 }, Q1 = [-3.65, 2.05], Q2 = [0.9, 2.05];
+const VI = { x0: -2.85, x1: 1.7, z: 0.35, hondo: 2.9, sale: 2.95, llega: 7.15, asiento: 0.42, bx: -0.82 }, Q1 = [-5, 1.75], Q2 = [-0.75, 2.1]; // las dos quedan a la izquierda de la concha: «Tú» nunca se le para delante
 /** La concha en el segundo `w`: dónde va, hacia dónde y cuánto se ladea. */
 const barcaEn = (w) => { const e = paso(VI.sale, VI.llega, w) * (1 - paso(13, 27, w)), z = (q) => VI.z - VI.hondo * sin(PI * q) ** 2, x = mezcla(VI.x0, VI.x1, e), dz = (z(min(1, e + 0.004)) - z(max(0, e - 0.004))) / (0.008 * (VI.x1 - VI.x0)), va = sin(PI * e), hunde = w > 2.25 ? 0.09 * Math.exp(-3 * (w - 2.25)) * sin((w - 2.25) * 9) : 0; return { x, z: z(e), y: -0.21 + 0.03 * sin(w * 1.9) * (w > 1.6 ? paso(2.3, 3, w) * (1 - 0.6 * paso(7.1, 7.5, w)) : 0) - hunde, ry: -Math.atan(dz) * 0.92, rx: 0.07 * va * sin(w * 1.3) + 0.09 * va, rz: 0.05 * va * sin(w * 1.7 + 1), va, e }; };
 const E8 = new T.Euler(0, 0, 0, 'YXZ'), M8 = new T.Matrix4();
@@ -19,14 +19,14 @@ const varilla = (q, t, k, w, va) => { const a = 0.03 + q * 1.5 * k, L = (2.75 + 
 /** Dónde hay agua. */
 const POZA = (x, z) => ovalo(x, z, 0, -3.2, 8.4, 5.7, 0.8, 1);
 export const vela = parada({
-  vista: [-0.5, 8], faroles: [[-7.6, 5.5], [7.6, 5.5]], arbol: [7.4, 3.4], estorba: [[0, -1.6, 7], [-3.6, 3.4, 1.8], [0.9, 3.4, 1.8], [-3, 5.4, 1.4], [0.6, 6, 1.2]],
-  ida: [[-3.2, 5.6], [Q1[0], Q1[1]]], vuelta: [[Q2[0], Q2[1]], [0.9, 5.2]], llega: 1.5, sale: 8.15, queda: 20,
-  suelo: (x, z, y) => mezcla(mezcla(y, min(y, 0.05), paso(7.6, 6, abs(x)) * paso(1, 3, z)), -1.4, POZA(x, z)),
+  vista: [-0.5, 8], faroles: [[-7.6, 5.5], [7.6, 5.5]], arbol: [7.4, 3.4], estorba: [[0, -1.6, 7], [-5, 3.4, 1.8], [-0.7, 3.4, 1.8], [-4.9, 5.4, 1.4], [-0.6, 6, 1.2]],
+  ida: [[-4.9, 5.4], [Q1[0], Q1[1]]], vuelta: [[Q2[0], Q2[1]], [-0.5, 5.2]], llega: 1.5, sale: 8.15, queda: 20,
+  suelo: (x, z, y) => mezcla(mezcla(y, min(y, 0.05), paso(7.6, 6, abs(x)) * paso(-0.4, 1, z)), -1.4, POZA(x, z)),
   tinte(c, x, z) { c.lerp(CB.set('#b98a5c'), 0.7 * paso(0.02, 0.22, POZA(x, z))); },
   hace(w, c, a) {
-    const b = barcaEn(w), en = tope((w - 1.75) / 0.5), sale = tope((w - 7.55) / 0.5), k = paso(0, 1, en) * (1 - paso(0, 1, sale)), S = enBarca(b, [VI.bx, VI.asiento - 0.38, 0]), y0 = mezcla(suela(c, a.x, a.z), 0.17, rato(w, 1.15, 1.5, 8.15, 8.5)), rb = PI / 2 - 0.45 + 0.35 * b.ry;
-    const g = { x: mezcla(a.x, S[0], k), z: mezcla(a.z, S[2], k), y: mezcla(y0, S[1], k) + 0.75 * sin(PI * (w < 5 ? en : sale)), ry: w < 4.7 ? gira(gira(a.ry, PI - 0.5, paso(1.3, 1.7, w)), rb, paso(1.7, 2.3, w)) : gira(rb, w < 8 ? 0.15 : a.ry, w < 8 ? paso(7.5, 8.0, w) : 1), rx: -0.05 * k, pose: { dobla: 0 } };
-    if (w >= 8) g.ry = gira(0.15, a.ry, paso(8.0, 8.5, w));
+    const b = barcaEn(w), en = tope((w - 1.75) / 0.5), sale = tope((w - 7.55) / 0.5), k = paso(0, 1, en) * (1 - paso(0, 1, sale)), S = enBarca(b, [VI.bx, VI.asiento - 0.38, 0]), y0 = mezcla(suela(c, a.x, a.z), 0.22, rato(w, 1.05, 1.45, 8.15, 8.5)), rb = PI / 2 - 0.45 + 0.35 * b.ry;
+    const g = { x: mezcla(a.x, S[0], k), z: mezcla(a.z, S[2], k), y: mezcla(y0, S[1], k) + 0.75 * sin(PI * (w < 5 ? en : sale)), ry: w < 4.7 ? gira(gira(a.ry, PI / 2 + 0.2, paso(1.2, 1.7, w)), rb, paso(1.7, 2.3, w)) : gira(rb, w < 8 ? -0.35 : a.ry, w < 8 ? paso(7.5, 8.0, w) : 1), rx: -0.05 * k, pose: { dobla: 0 } };
+    if (w >= 8) g.ry = gira(-0.35, a.ry, paso(8.0, 8.5, w));
     const jala = 0.5 - 0.5 * cos(tope((w - 2.5) / 1.05) * PI * 4), tim = rato(w, 2.35, 2.7, 7.0, 7.4), esc = rato(w, 2.25, 2.5, 7.1, 7.45), T1 = enSuCuerpo(g, enBarca(b, TIMON(b.ry, 1))), T0 = enSuCuerpo(g, enBarca(b, TIMON(b.ry, 0.6))), H = [12, mezcla(47, 33, jala), mezcla(35, 29, jala)];
     const listo = rato(w, 1.5, 1.75, 1.95, 2.3);
     return Object.assign(g, { H, esc, pose: { anda: a.anda, zanco: a.zanco, patas: k > 0.01 ? sentado(w, 1, 0.15).map((q) => ({ ...q, k })) : null, gira: -0.22 * k - 0.2 * b.va, baja: -0.1 * b.va, manos: manos([[agarra(0, T1, [T1[0] - T0[0], T1[1] - T0[1], T1[2] - T0[2]], [0.1, 0.1, 1], [44, 30, -8]), tim], [ALAS, listo]], [[agarra(1, H, [0.15, 0.8, 0.6], [-0.75, 0.2, 0.4], [42, 30, 2]), esc], [ALAS, listo]]), } });
@@ -34,9 +34,9 @@ export const vela = parada({
   haz(c0) {
     const c = conReloj(c0, vela), { m, h, az } = c;
     // Las dos piedras de la orilla, donde se sube y donde se baja: coral de piedra, planas y quietas.
-    for (const [x, z] of [Q1, Q2]) { m.torno([[0.95, -0.9], [1.0, -0.05], [0.9, 0.08], [0.72, 0.13], [0, 0.15]], ['#c9a98a', '#f3e2c8'], { x, z: z - 0.05, n: 13, sz: 0.86, ry: x }); m.torno([[1.02, -0.32], [1.05, -0.2], [0.98, -0.12]], '#8a7a5a', { x, z: z - 0.05, n: 13, sz: 0.86, ry: x }); for (const [a, b, s] of [[-1.05, 0.2, 0.3], [0.95, -0.35, 0.22]]) PLAYA.coral(m, x + a, c.y(x + a, z + b), z + b, s, az); for (let i = 0; i < 3; i++) m.pon(new T.CircleGeometry(0.05 + 0.02 * i, 6), '#b89878', { x: x + 0.4 * cos(i * 2.2), y: 0.155, z: z - 0.05 + 0.35 * sin(i * 2.2), rx: -PI / 2 }); }
+    for (const [x, z] of [Q1, Q2]) { m.torno([[0.95, -0.9], [1.0, -0.02], [0.92, 0.12], [0.74, 0.18], [0, 0.2]], ['#c9a98a', '#f3e2c8'], { x, z: z - 0.05, n: 13, sz: 0.86, ry: x }); m.torno([[1.02, -0.32], [1.05, -0.2], [0.98, -0.12]], '#8a7a5a', { x, z: z - 0.05, n: 13, sz: 0.86, ry: x }); for (const [a, b, s] of [[-1.05, 0.2, 0.3], [0.95, -0.35, 0.22]]) PLAYA.coral(m, x + a, c.y(x + a, z + b), z + b, s, az); for (let i = 0; i < 3; i++) m.pon(new T.CircleGeometry(0.05 + 0.02 * i, 6), '#b89878', { x: x + 0.4 * cos(i * 2.2), y: 0.2, z: z - 0.05 + 0.35 * sin(i * 2.2), rx: -PI / 2 }); }
     // El poste de amarre de cada lado, con su argolla de soga.
-    for (const x of [Q1[0] - 1.15, Q2[0] + 1.25]) { m.tubo([[x, -1, 1.25], [x + 0.04, 0.6, 1.22], [x, 1.25, 1.2]], (t) => 0.15 - 0.03 * t, [MAR.tronco2, MAR.tronco3], { n: 8, tramos: 6 }); for (let i = 0; i < 3; i++) m.pon(new T.TorusGeometry(0.16, 0.035, 5, 12), MAR.soga, { x: x + 0.03, y: 0.72 + i * 0.07, z: 1.21, rx: PI / 2 }); m.esfera(0.15, '#f0705a', { x, y: 1.3, z: 1.2, sy: 0.6, n: 9 }); }
+    for (const [x, z] of [[Q1[0] - 1.2, 1.2], [Q2[0] + 1.65, 2.15]]) { m.tubo([[x, -1, z + 0.05], [x + 0.04, 0.6, z + 0.02], [x, 1.25, z]], (t) => 0.15 - 0.03 * t, [MAR.tronco2, MAR.tronco3], { n: 8, tramos: 6 }); for (let i = 0; i < 3; i++) m.pon(new T.TorusGeometry(0.16, 0.035, 5, 12), MAR.soga, { x: x + 0.03, y: 0.72 + i * 0.07, z: z + 0.01, rx: PI / 2 }); m.esfera(0.15, '#f0705a', { x, y: 1.3, z, sy: 0.6, n: 9 }); }
     // La piedra del medio, por donde da la vuelta: coral cerebro y tubos que asoman del agua.
     m.en({ x: -0.55, y: -0.5, z: -0.35 }, () => { cerebro(m, 0.85, ['#e98f86', '#ffe0d2']); m.en({ x: -0.75, z: 0.2 }, () => cerebro(m, 0.5, ['#e3c08c', '#fff3e0'])); m.en({ x: 0.8, y: 0.1, z: -0.1 }, () => tubos(m, 0.55, [MAR.poza, '#8fe0d0'], 5, 4)); });
     // La concha: casco de costillas que nacen en la charnela, orilla ondeada, banca, palo y timón.

@@ -23,10 +23,10 @@ export function coralDePiedra(m, az) {
   rama([[-0.16, 3.1, 0.08], [-0.46, 3.75, 0.16], [-0.5, 4.35, 0.26]], 0.2, 0.12, 8); rama([[0.12, 1.1, 0.1], [0.72, 1.55, 0.46], [0.9, 2.15, 0.62]], 0.22, 0.13, 8);
 }
 /** Dónde deja la mochila, hacia dónde mira y por qué costado la baja; y cuánto tarda. */
-const MOCHILA = [-1.98, 3.02, 0.4, -1], QUITA = 1.65;
+const MOCHILA = [-2.85, 3.02, 0.4, -1], QUITA = 1.65;
 export const hamaca = parada({
-  vista: [0, 6.4], faroles: [[-7.6, 5.4], [7.4, 5.6]], arbol: [-7.4, 2.6], estorba: [[0, 1, 4.6], [-4.8, 2, 1.4], [-3.2, 1, 1.6], [3.2, 1, 1.6], [2, 3, 1.6], [-1.4, 5.6, 1], [-1.9, 3.2, 1.2]],
-  ida: [[-0.55, 5.6], [-0.78, 2.85]], vuelta: [[-0.78, 2.85], [-0.3, 5.6]], llega: 1.45, sale: 9.0, pausas: [[1.72, QUITA], [8.92, QUITA]],
+  vista: [0, 6.4], faroles: [[-7.6, 5.4], [7.4, 5.6]], arbol: [-7.4, 2.6], estorba: [[0, 1, 4.6], [-4.8, 2, 1.4], [-3.2, 1, 1.6], [3.2, 1, 1.6], [2, 3, 1.6], [-2.4, 5.6, 1], [-2.7, 3.2, 1.3]],
+  ida: [[-2.5, 5.7], [-1.65, 2.85]], vuelta: [[-1.65, 2.85], [-1.9, 5.6]], llega: 1.45, sale: 9.0, pausas: [[1.72, QUITA], [8.92, QUITA]],
   tinte(c, x, z) { const d = hypot(x / 3.4, (z - 0.9) / 1.9) + (ruido(x, z) - 0.5) * 0.3; c.multiplyScalar(1 - 0.1 * paso(1.1, 0.5, d)); },
   hace(w, c, a, { pausa }) {
     const en = tope((w - 1.75) / 0.5), sale = tope((w - 8.35) / 0.5), k = paso(0, 1, en) * (1 - paso(0, 1, sale)), th = meceH(w) * k, y0 = suela(c, a.x, a.z);
