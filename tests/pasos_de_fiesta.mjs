@@ -31,3 +31,8 @@ cruce('reino', '--desde 11746 nada villancico');
 cruce('remiendo', '--desde 3691.8 cruz palmas');
 cruce('remiendo', '--desde 9243.8 maestro siesta');
 cruce('remiendo', '--desde 4734.5 --diciembre tamales cena');
+// A los 61,67 s la bota derecha del osezno pisa de lado el canto de la
+// rampa. La vuelta de la plaza empieza antes de la curva, sin empalme.
+execFileSync(process.execPath, ['movimiento.mjs', '--fino', '--diciembre', '--talla', '2026-12-24', '--segundos', '63', 'tamales'], {
+  cwd, env: { ...process.env, MUNDO: 'reino' }, stdio: 'inherit',
+});

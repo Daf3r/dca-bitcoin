@@ -23,21 +23,23 @@ export function peso(b, base, pisada) {
   const invPierna = b[5].quaternion.clone();
   const [raiz, , , , , pi, pd] = b, fi = b[13], fd = b[14], fa = b[17];
   const M = Object.fromEntries(['vuelta', 'carga', 'ladea', 'hunde', 'oreja', 'orejaL', 'orejaA', 'cuelga', 'cuelgaL', 'falda', 'faldaL', 'faldaG'].map((k) => [k, nuevo()]));
-  let x0 = 0, y0 = 0, z0 = 0, g0 = 0, vx = 0, vy = 0, vz = 0, vg = 0, ax = 0, ay = 0, az = 0, zanca0 = 0, fase = 0, ritmo = 0, K = 0, Zx = 0, Zz = VUELTA, Wx = 0, Wz = 0, sabe = false, vivo = false, esquinas = [];
+  let velocidad = 0, x0 = 0, y0 = 0, z0 = 0, g0 = 0, vx = 0, vy = 0, vz = 0, vg = 0, ax = 0, ay = 0, az = 0, zanca0 = 0, fase = 0, ritmo = 0, K = 0, Zx = 0, Zz = VUELTA, Wx = 0, Wz = 0, sabe = false, vivo = false, esquinas = [];
   // Lo que se mueve la cabeza, para las orejas: [baja, gira, ladea, alto] y a qué velocidad.
   const ca = { r: [0, 0, 0, 0], v: [0, 0, 0, 0] };
 
   /** Mira cuánto se movió desde el cuadro anterior. Devuelve el paso que toca: `w`, la vuelta, sin saltos; y `anda`, cuánto, sin escalones. */
-  function mide(dt, anda, zanco, cambia) {
+  function mide(dt, anda, zanco, cambia, zancada) {
     if (dt === 0 && vivo) return { w: (zanco - fase) * PI * 2, anda: K }; // el mismo instante otra vez (el modo foto): se queda como iba
     const o = raiz.parent, p = o.position, e = o.scale.x || 1, g = o.rotation.y, dx = (p.x - x0) / e, dy = (p.y - y0) / e, dz = (p.z - z0) / e, dg = corto(g - g0), da = zanco - zanca0;
     const arranca = !vivo;
-    vivo = dt > 0 && dt < 0.2 && hypot(dx, dz) < 45 && abs(dy) < 45;
+    const pasoReal = dt > 0 && dt < 0.2 ? hypot(dx, dz) : Infinity;
+    vivo = pasoReal < 45 && abs(dy) < 45;
+    velocidad = vivo ? pasoReal / dt : 0;
     x0 = p.x; y0 = p.y; z0 = p.z; g0 = g; zanca0 = zanco;
     if (!vivo) {
       for (const m of Object.values(M)) m.x = m.v = 0;
       raiz.rotation.y = 0; // a otra hora de un salto, de frente: si no, se quedaba girado como iba
-      vx = vy = vz = vg = ax = ay = az = 0; fase = ritmo = 0; K = anda; Zx = 0; Zz = VUELTA; Wx = VUELTA * sin(g); Wz = VUELTA * cos(g); sabe = false;
+      vx = vy = vz = vg = ax = ay = az = 0; fase = ritmo = 0; K = anda; Zx = 0; Zz = zancada ? (anda > 0.5 ? zancada : 0) : VUELTA; Wx = Zz * sin(g); Wz = Zz * cos(g); sabe = false;
       return { w: zanco * PI * 2, anda };
     }
     // Lo que avanza, visto desde el cuerpo: hacia el lado y hacia el frente, en sus medidas por segundo.
@@ -77,8 +79,17 @@ export function peso(b, base, pisada) {
   }
 
   /** Pone las dos patas: plantada la que apoya, por el aire la otra. `w`, la vuelta de paso; `anda`, cuánto. */
-  function pisa(w, anda, cambia, bota) {
-    const Z = hypot(Zx, Zz), tela = fa?.userData.tela, nx = Z > 0.5 ? Zx / Z : 0, nz = Z > 0.5 ? Zz / Z : 1, q = tope((2 * (tela ? CON_FALDA : ABRE)) / max(Z, 1), tela ? 0.32 : 0.34, cambia ? 0.55 : 0.6), A = (q * Z) / 2, frente = max(0, nz) * min(1, Z / 40), k = paso(0, 0.55, anda), alza = min(1, anda * 2.2), corre = 1 - paso(0.34, 0.50, q), medio = w / PI - 0.5, vuela = corre * max(0, 1 - ((medio - round(medio)) / max(0.02, 0.5 - q)) ** 2) * 1.7;
+  function pisa(w, anda, cambia, bota, apoyoCorto = false, zancada = 0) {
+    // Las botas de los pequeños conocen su zancada incluso al arrancar.
+    // El apoyo dura lo mismo mientras la velocidad medida cobra ritmo.
+    apoyoCorto ||= zancada > 0;
+    const Z = hypot(Zx, Zz), tela = fa?.userData.tela, nx = Z > 0.5 ? Zx / Z : 0, nz = Z > 0.5 ? Zz / Z : 1, q = zancada ? 18 / zancada : tope((2 * (tela ? CON_FALDA : apoyoCorto ? 9.5 : ABRE)) / max(Z, 1), tela ? 0.32 : apoyoCorto ? 0.2 : 0.34, cambia ? 0.55 : 0.6), A = (q * Z) / 2, frente = max(0, nz) * min(1, Z / 40), k = paso(0, 0.55, anda), alza = min(1, anda * 2.2), corre = 1 - paso(0.34, 0.50, q), medio = w / PI - 0.5, vuela = corre * max(0, 1 - ((medio - round(medio)) / max(0.02, 0.5 - q)) ** 2) * 1.7;
+    // Al girar sobre la plaza puede seguir habiendo inercia. La velocidad
+    // del cuadro distingue esa vuelta quieta de la curva de la carrera.
+    const rapidez = apoyoCorto ? hypot(vx, vz) : 0;
+    const carrera = apoyoCorto ? k * (zancada ? paso(69, 110, rapidez) : paso(90, 145, rapidez)) : 0;
+    const desdeSuelo = apoyoCorto ? paso(1, 35, velocidad) : 1;
+    const giro = apoyoCorto ? paso(0.3, 2.4, abs(vg)) * (1 - paso(4, 40, velocidad)) : 0;
     esquinas = [];
     [[pi, fi, 0, 5], [pd, fd, 0.5, 6]].forEach(([p, pie, mitad, i]) => {
       const f = w / (2 * PI) + mitad, u = f - round(f);
@@ -89,7 +100,7 @@ export function peso(b, base, pisada) {
         rueda = s < 0 ? -0.3 * paso(0.35, 1, -s) : 0.55 * paso(0.25, 1, s);
       } else {
         // Por el aire sale y llega con la velocidad del suelo, para no arrastrarse.
-        const s = ((u > 0 ? u : u + 1) - q / 2) / (1 - q), m = (tela ? -0.54 : -0.8) * Z * (1 - q), s2 = s * s, s3 = s2 * s;
+        const s = ((u > 0 ? u : u + 1) - q / 2) / (1 - q), m = (tela && !zancada ? -0.54 : -0.8) * Z * (1 - q), s2 = s * s, s3 = s2 * s;
         a = A * (6 * s2 - 4 * s3 - 1) + m * (2 * s3 - 3 * s2 + s);
         // (645) Al correr hay un momento con las dos patas en el aire: se despegan de una vez, para que no parezca que patina.
         sube = sin(PI * s ** (1 - 0.15 * (1 - corre))) ** (2 - 0.95 * corre);
@@ -98,6 +109,8 @@ export function peso(b, base, pisada) {
       rueda *= frente * k * (tela ? 0.6 : 1);
       // La punta nueva abarca más del doble del pie antiguo. El tobillo
       // recorre el mismo arco con menos giro y la suela no cruza la losa.
+      // Las botas entran casi planas para recoger el canto de la rampa.
+      if (zancada) rueda *= rueda > 0 ? 0.7 : 0.3;
       if (pisada) rueda *= rueda > 0 ? 0.44 : 0.53;
       // (781) El rey y el martillo siguen el compás sin enterrar el talón.
       if (i === 6 && bota && pisada) rueda -= 0.6 * bota;
@@ -106,10 +119,33 @@ export function peso(b, base, pisada) {
       const C = cos(rueda), S = sin(rueda), az2 = apoya * (1 - C) + TOBILLO * S;
       // La planta sin bota es redonda. El punto de apoyo se desplaza entre
       // la palma y el dedo central según la inclinación (las elipses de osos.js).
-      const ay2 = pisada === 'pata'
+      // En la suela de felpa apoyan dos perfiles de vértices, el plano
+      // de la base y el de la primera hilera redondeada (peluche-ropa.js).
+      const ay2 = apoyoCorto && !zancada ? max(6 * C + (S > 0 ? 9.016 : -2.678) * S, 5.8495 * C + (S > 0 ? 10.685 : -4.348) * S) : pisada === 'pata'
         ? max(1.6 * C + 3.4 * S + hypot(5.6 * C, 10.4 * S), 2.5 * C + 12.4 * S + hypot(3.1 * C, 3.6 * S))
         : apoya * S + TOBILLO * C;
-      const cierra = 4 * k * (1 - k) * min(1, abs(a) / 8) * 2.4, x = a * nx * k, z = a * nz * k + az2, y = ay2 + sube * (3.2 + 2.2 * min(1, Z / VUELTA)) * alza * (tela ? 0.75 : 1) + cierra + vuela * alza;
+      const cierra = desdeSuelo * 4 * k * (1 - k) * min(1, abs(a) / 8) * 2.4;
+      let x = a * nx * k, z = a * nz * k + az2, rumbo = 0;
+      if (apoyoCorto) {
+        sube *= desdeSuelo + (1 - desdeSuelo) * paso(0.25, 0.39, abs(u));
+        // La cuerda del arco apunta a mitad del giro. Cada tobillo recorre
+        // su propio radio y la planta conserva el rumbo al apoyar.
+        const arco = a * vg / max(rapidez, 1), medio = arco * 0.5 - raiz.rotation.y;
+        rumbo = (arco - raiz.rotation.y) * carrera;
+        x += carrera * (a * sin(medio) + base[i].x * (cos(rumbo) - 1) + az2 * sin(rumbo) - x);
+        z += carrera * (a * cos(medio) - base[i].x * sin(rumbo) + az2 * cos(rumbo) - z);
+        if (giro) {
+          // En parado da tres pasos por media vuelta. Alterna el apoyo y
+          // recoge el talón libre sin despegar las dos plantas a la vez.
+          const avance = (g0 + raiz.rotation.y + 0.12) * 1.5 / PI + mitad, zanca = avance - Math.floor(avance);
+          const t = zancada ? paso(0.22, 0.78, zanca) : paso(0.25, 0.75, zanca), angulo = (t - zanca) * PI / 1.5;
+          rumbo = giro * angulo;
+          x += giro * (base[i].x * (cos(angulo) - 1) - x);
+          z += giro * (-base[i].x * sin(angulo) - z);
+          sube = sube * (1 - paso(0, 0.5, giro)) + paso(0.5, 1, giro) * t * (1 - t) * 2;
+        }
+      }
+      const y = ay2 + sube * (3.2 + 2.2 * min(1, Z / VUELTA)) * alza * (tela ? 0.75 : 1) + cierra + vuela * alza * desdeSuelo;
       if (tela) { const l = i === 5 ? -1 : 1, u0 = 9.6 * l + x, v0 = max(0, y - TOBILLO); esquinas.push([u0 + 6.8 * l, z + 12.4, v0], [u0 + 1.5 * l, z + 15.4, v0], [u0 + 5.8 * l, z - 5.8, v0]); }
       const cae = CADERA - y, gx = tope(atan2(-z, cae), -0.86, 0.86), gz = tope(atan2(x, cae), -0.3, 0.3);
       p.rotation.set(gx, 0, gz);
@@ -117,7 +153,8 @@ export function peso(b, base, pisada) {
       p.position.set(base[i].x + tope(x - PIERNA * sin(gz), -3, 3), base[i].y + tope(PIERNA * cos(gx) * cos(gz) - cae, -5, 4), base[i].z + tope(z + PIERNA * sin(gx), -5, 5));
       if (pisada) {
         // Quitar también la inclinación lateral de la pierna al doblar.
-        pie.rotation.set(rueda, 0, 0);
+        if (rumbo) { pie.rotation.set(0, rumbo, 0); pie.rotateX(rueda); }
+        else pie.rotation.set(rueda, 0, 0);
         pie.quaternion.premultiply(invPierna.copy(p.quaternion).invert());
       } else pie.rotation.set(rueda - gx, 0, -gz);
     });

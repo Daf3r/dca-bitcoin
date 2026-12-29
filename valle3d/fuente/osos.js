@@ -206,7 +206,9 @@ function brazo(m, l, o = {}) {
   // Una manga corta va entera con el brazo: si siguiera al codo, se arrugaría al doblarlo.
   const n1 = m.partes.length;
   if (o.manga) {
-    const ray = o.rayas, K = ray ? 22 : 16, KE = o.elastico ? 40 : K, N = 14, boca = (u) => (u > 0.999 ? -2.2 : u > 1 - 1.5 / K ? 0.9 : 1.1); // la boca de la manga se cierra sobre el pelo
+    // En el brazo elástico el codo viaja a lo largo de la manga.
+    // Con menos anillos el borde salta al pasar de una curva a la otra.
+    const ray = o.rayas, K = ray ? 22 : 16, KE = o.elastico ? 80 : K, N = 14, boca = (u) => (u > 0.999 ? -2.2 : u > 1 - 1.5 / K ? 0.9 : 1.1); // la boca de la manga se cierra sobre el pelo
     m.tubo([h.toArray(), en(largo * 0.33), en(largo * 0.66), en(largo)], (u) => (piel(u * largo) + boca(u)) * gr, ray ? (_x, _y, _z, i) => ray[Math.floor((Math.floor(i / (N + 1)) / (K + 1)) * ray.length * (o.vueltas ?? 3)) % ray.length] : o.manga, { n: N, tramos: KE, tapas: false });
     anillos.set(m.partes.at(-1), N + 1);
     m.esfera((piel(0) + 1.1) * gr, ray ? ray[0] : o.manga, { x: h.x, y: h.y, z: h.z, n: 14 });
