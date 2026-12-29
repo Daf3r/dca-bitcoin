@@ -5,8 +5,8 @@ import { enLargo } from './terreno.js';
 import { mezcla, tope } from './util.js';
 import { encuadre } from './vuelo-tele.js';
 
-/** Los segundos de cada cosa. `tapa`: la nube cubre la pantalla y se cambia el día; `llega`: «Tú» ya está en su sitio; `lee`: la fecha entera; `va`: se deshace. */
-export const PASOS = { sale: 1.2, sol: 1.3, nube: 4.3, tapa: 6.2, abre: 6.7, claro: 9, luz: 8.4, anda: 11.3, llega: 14.6, escribe: 15.2, lee: 18.2, borra: 28.2, nube2: 29.8, tapa2: 31.7, abre2: 32.2, claro2: 34.4, corre: 33, hoy: 37.6, fin: 40 };
+/** Los segundos de cada cosa. `tapa`: la nube cubre la pantalla y se cambia el día; `llega`: «Tú» ya está en su sitio; `brota`: sale lo que se va a leer; `lee`: la fecha entera; `borra`: se guarda. */
+export const PASOS = { sale: 1.2, sol: 1.3, nube: 4.3, tapa: 6.2, abre: 6.7, claro: 9, luz: 8.4, anda: 11.3, llega: 14.6, brota: 13.6, lee: 18.2, borra: 28.2, nube2: 29.8, tapa2: 31.7, abre2: 32.2, claro2: 34.4, corre: 33, hoy: 37.6, fin: 40 };
 const PASO = 0.1, v = new T.Vector3();
 /** Alisa una lista de números con una campana de `s` segundos: donde había una esquina queda una curva. */
 function alisa(l, s) {

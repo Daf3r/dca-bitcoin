@@ -51,8 +51,8 @@ export function visita(v, { nube, luz }, { alLlegar, alFin }) {
   return {
     get pose() { return pose; }, lleva: true, get t() { return t; }, get enAquel() { return Boolean(r) && !hoy; },
     /** Va a otra fecha; se puede pedir a mitad de camino, y gana la última. */
-    ve(que) { sigue = que; hoy = false; t = 0; tapado = dicho = false; k0 = nube.k ?? 0; sale = copia(pose); },
-    aHoy(dia) { sigue = { dia }; hoy = true; t = 0; tapado = false; k0 = nube.k ?? 0; sale = copia(pose); },
+    ve(que) { nube.va(que.alt > (r && !hoy ? r.alt : 9) ? 1 : -1); sigue = que; hoy = false; t = 0; tapado = dicho = false; k0 = nube.k ?? 0; sale = copia(pose); },
+    aHoy(dia) { nube.va(1); sigue = { dia }; hoy = true; t = 0; tapado = false; k0 = nube.k ?? 0; sale = copia(pose); },
     /** Se cierra el mapa: se vuelve a hoy de una vez, con lo que devuelva `dia`. */
     corta(ya, dia) { corta ??= { ya, dia }; },
     va(dt) {
@@ -77,13 +77,13 @@ export function visita(v, { nube, luz }, { alLlegar, alFin }) {
       if (hoy) {
         const u = suave(tope((w - P.luz) / 2.6)), va = mezcla(desde, v.hoy, u);
         v.tu(v.hoy, 0, va);
-        luz.pon(va, 0.9 * paso(P.luz, P.luz + 0.4, w) * (1 - paso(P.luz + 2.2, P.luz + 2.8, w)), reloj);
+        luz.pon(va, 0.9 * paso(P.luz, P.luz + 0.4, w) * (1 - paso(P.luz + 2.2, P.luz + 2.8, w)), reloj, 1 - paso(P.luz + 2.6, P.luz + 3.3, w));
         if (w > P.luz + 3.4) { nube.pon(0, 0, v.as); v.sigue(null, false); alFin?.(); return false; }
         return true;
       }
       const u = tope((w - P.anda) / (P.llega - P.anda)), donde = mezcla(de, s, suave(u)), va = mezcla(desde, s, suave(tope((w - P.luz) / (P.llega - P.luz)))), anda = paso(0, 0.16, u) * (1 - paso(0.82, 1, u));
       v.tu(donde, anda, min(va, donde), 0.26 + (F.giro - 0.08) * 0.85);
-      luz.pon(min(va, donde - 0.6), paso(P.luz, P.luz + 0.4, w) * (1 - paso(P.llega - 0.5, P.llega + 0.3, w)), reloj);
+      luz.pon(min(va, donde - 0.6), paso(P.luz, P.luz + 0.4, w) * (1 - paso(P.llega - 0.5, P.llega + 0.3, w)), reloj, 1);
       if (r.bandera >= 0) v.bandera(r.bandera, paso(P.llega - 0.1, P.llega + 1.5, w));
       if (w > P.llega && !sono) { sono = true; v.salta(enLargo(s).p.clone().setY(enLargo(s).p.y + 0.4), r.bandera >= 0 ? 1.9 : 1.2); }
       if (w > P.llega && !dicho) { dicho = true; alLlegar?.(r); }

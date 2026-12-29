@@ -4,8 +4,8 @@
 import { FIESTA, interes, planoSiguiente } from './director-camara.js';
 
 /**
- * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, plano?: any, lejos?: number }} Acto `lleva`, en segundos (negativo: aún no empieza);
- *   `falta`, `Infinity` si no se sabe; `lejos`: los metros que hay de la cámara de ahora a la suya
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number }} Acto `lleva`, en segundos (negativo: aún no empieza);
+ *   `falta`, `Infinity` si no se sabe; `recien`: hace cuánto se le vio por primera vez, si es alguien que llegó; `lejos`: los metros que hay de la cámara de ahora a la suya
  * @typedef {import('./director-camara.js').Pasa & { actos: Acto[], este?: { viveza: number, cabe: boolean } | null, lejos?: (lugar: string) => number, pesca?: boolean }} PasaTele `este`: cómo va lo que se mira; `lejos`: los metros que hay hasta un lugar; `pesca`: si hay quien pesque en el muelle
  * @typedef {{ id: string, parte: string, lugar: string, desde: number, hasta: number }} Visto lo que ya se vio, en segundos del reloj de la tele
  * @typedef {{ id: string, parte: string, lugar: string, segundos: number, calma: number, acto?: Acto }} Plano
@@ -18,6 +18,8 @@ const VENTANA = 1500, AL_ABRIR = 600, OLVIDA = 420;
 const RATO = { casa: 40, hermanos: 62, plaza: 50, funcion: 58, otros: 34 };
 /** Los segundos que tarda un vuelo tranquilo: con ellos se sale a tiempo para llegar cuando algo empieza. */
 const VUELO = 7;
+/** Hasta cuándo es novedad quien acaba de llegar. */
+const RECIEN = 600;
 /** Hasta cuánto se puede ir de un lugar a otro sin pasar por la portada, y cuánto tiempo sin ella. */
 const CERCA = 62, SIN_CASA = 175;
 /** Lo que solo se va a ver si hay quien haga algo ahí: la milpa con su faena, la escuela cuando se miden o pintan, la playa cuando el pueblo se fue a ella (`interes`). @type {Record<string, number>} */
@@ -71,7 +73,8 @@ export function planoDeTele(d, { vistos, ahora, toca }) {
   const q = cuotas(d), va = hecho(q, vistos, ahora), hace = (/** @type {string} */ id) => { const v = vistos.findLast((x) => mismo(x.id, id)); return v ? ahora - min(v.hasta, ahora) : Infinity; };
   const nota = (/** @type {Acto} */ a) => {
     const p = parteDe(a.clase), empieza = a.lleva < 0 ? 0.35 : a.lleva < 12 ? 0.25 : 0;
-    return 1.5 * (1 - va[p]) + a.viveza * 0.7 + empieza - 1.1 * exp(-hace(a.id) / OLVIDA) - (p === aqui.parte && !enCasa ? 0.3 : 0);
+    const nuevo = (a.recien ?? Infinity) < RECIEN && hace(a.id) === Infinity ? 0.7 : 0; // alguien que no estaba y llegó
+    return 1.5 * (1 - va[p]) + a.viveza * 0.7 + empieza + nuevo - 1.1 * exp(-hace(a.id) / OLVIDA) - (p === aqui.parte && !enCasa ? 0.3 : 0);
   };
   const lejos = (/** @type {Acto} */ a) => a.lejos ?? (a.lugar && d.lejos?.(a.lugar)) ?? 99, suyo = (/** @type {string | undefined} */ k) => !k || k === 'acto' || k === 'tres'; // los que saben por dónde volar
   const cabe = (/** @type {Acto} */ a) => a.id !== aqui.id && q[parteDe(a.clase)] > 0 && a.falta > VUELO + 12 && a.lleva > -VUELO - 4 && (enCasa || (!LEJOS.has(aqui.lugar) && !LEJOS.has(a.lugar ?? '') && (suyo(aqui.lugar) || suyo(a.lugar)) && lejos(a) < CERCA));

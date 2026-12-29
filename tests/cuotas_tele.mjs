@@ -1,13 +1,13 @@
 // (807) Un día de tele en el valle de verdad, sin pintar un píxel: a qué se le va el tiempo a la cámara. Los hermanos salen a jugar, los vecinos se juntan y se separan, y la regla de la tele
 // (director-tele.js) escoge segundo a segundo, con lo que el valle dice que pasa (valle3d/fuente/actos.js). Y un vecino que hoy no existe: aparece haciendo algo y la tele va a verlo sin que nadie le diga cómo se llama.
-//   node tests/cuotas_tele.mjs        · DIA=1, el día entero y al lado la regla de antes; MUNDO=reino, uno solo; FECHA=2026-12-10; FORMATO=md, la tabla para el documento
+//   node tests/cuotas_tele.mjs        · MUNDO=valle, MUNDO=reino o MUNDO=remiendo, uno solo; DIA=1, el día entero y al lado la regla de antes; FECHA=2026-12-10; NUEVO=1, solo el vecino nuevo; DICE=1, plano por plano
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-const ENTERO = Boolean(process.env.DIA), MUNDOS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo'] : [process.env.MUNDO], FECHA = process.env.FECHA ?? '2026-11-18';
+const ENTERO = Boolean(process.env.DIA), MUNDOS = process.env.MUNDO ? [process.env.MUNDO.replace('valle', '')] : ['', 'reino', 'remiendo'], FECHA = process.env.FECHA ?? '2026-11-18';
 /** De qué hora a qué hora, en minutos de tele por tramo. */
-const TRAMOS = ENTERO ? Array.from({ length: 19 }, (_, i) => [5 + i, 60]) : [[8.05, 26], [10, 26], [15.4, 26]];
+const TRAMOS = process.env.NUEVO ? [] : ENTERO ? Array.from({ length: 19 }, (_, i) => [5 + i, 60]) : [[8.05, 26], [10, 26], [15.4, 26]];
 const s = await servidor('hoy'), b = await chromium.launch();
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
@@ -77,12 +77,15 @@ try {
     await p.close();
     const { tramos, nuevo } = sale, dia = tramos.filter((x) => x.h >= 7 && x.h < 19), todo = (/** @type {any[]} */ l, /** @type {'ahora' | 'antes'} */ k) => l.flatMap((x) => x[k]);
     if (process.env.DICE || ENTERO) for (const x of tramos) { console.log(`${n} ${String(x.h).padStart(5)} ${x.momento.padEnd(10)} ahora: ${pone(reparte(x.ahora, 'parte'))}`); if (ENTERO) console.log(`${' '.repeat(n.length + 18)}antes: ${pone(reparte(x.antes, 'parte'))}`); if (process.env.DICE) console.log('   ', x.ahora.map((/** @type {any} */ q) => `${q.id} ${q.dura}`).join(' → ')); }
-    const q = reparte(todo(dia, 'ahora'), 'parte'), q0 = reparte(todo(dia, 'antes'), 'parte');
-    console.log(`${n}, de día · antes: ${pone(q0)} · ahora: ${pone(q)} (${sale.tardo} s)`);
-    if (ENTERO) { console.log(`${n}, por lugar · antes: ${pone(reparte(todo(tramos, 'antes'), 'lugar'))}\n${n}, por lugar · ahora: ${pone(reparte(todo(tramos, 'ahora'), 'lugar'))}`); return; }
-    cumple(q.casa > 0.22 && q.casa < 0.38, `${n}: la portada, un tercio del tiempo: ${Math.round(q.casa * 100)} %`);
-    cumple((q.hermanos ?? 0) > 0.2 && q.hermanos < 0.4, `${n}: los hermanos y Puppy, donde anden: ${Math.round((q.hermanos ?? 0) * 100)} %`);
-    cumple((q.plaza ?? 0) > 0.15 && q.plaza < 0.36, `${n}: la plaza y sus vecinos: ${Math.round((q.plaza ?? 0) * 100)} %`);
+    if (process.env.DICE && nuevo) console.log(n, 'el nuevo', nuevo.ahora.map((/** @type {any} */ q) => `${q.id} ${q.desde}`).join(' → '));
+    if (!process.env.NUEVO) {
+      const q = reparte(todo(dia, 'ahora'), 'parte'), q0 = reparte(todo(dia, 'antes'), 'parte');
+      console.log(`${n}, de día · antes: ${pone(q0)} · ahora: ${pone(q)} (${sale.tardo} s)`);
+      if (ENTERO) { console.log(`${n}, por lugar · antes: ${pone(reparte(todo(tramos, 'antes'), 'lugar'))}\n${n}, por lugar · ahora: ${pone(reparte(todo(tramos, 'ahora'), 'lugar'))}`); return; }
+      cumple(q.casa > 0.22 && q.casa < 0.38, `${n}: la portada, un tercio del tiempo: ${Math.round(q.casa * 100)} %`);
+      cumple((q.hermanos ?? 0) > 0.2 && q.hermanos < 0.4, `${n}: los hermanos y Puppy, donde anden: ${Math.round((q.hermanos ?? 0) * 100)} %`);
+      cumple((q.plaza ?? 0) > 0.15 && q.plaza < 0.36, `${n}: la plaza y sus vecinos: ${Math.round((q.plaza ?? 0) * 100)} %`);
+    }
     const l = todo(tramos, 'ahora'), cortos = l.filter((x, i) => x.dura < 10 && i % 60 && x.hasta < Infinity);
     cumple(!cortos.length, `${n}: ningún plano parpadea${cortos.length ? `: ${cortos.map((x) => `${x.id} ${x.dura}`).join(', ')}` : ''}`);
     const van = nuevo?.ahora.filter((/** @type {any} */ x) => x.id.includes('recien-llegado')) ?? [];

@@ -11,8 +11,11 @@ const BAJO = 1.15;
 /** Cada cuánto se vuelve a mirar, en segundos, si no ha cambiado nada en la plaza. */
 const CADA = 900;
 
+/** Uno por valle: lo usan el paseo (actos.js) y los recuerdos (plantado.js). @type {WeakMap<any, any>} */
+const HAY = new WeakMap();
 /** @param {any} v lo que presta el valle (montar.js: `prestado`) */
-export function sondea(v) {
+export const sondea = (v) => HAY.get(v) ?? HAY.set(v, delAire(v)).get(v);
+function delAire(/** @type {any} */ v) {
   /** Lo de abajo y lo de arriba de cada cuadrito. @type {Float32Array | null} */
   let sitio = null;
   let cuando = -1e9, de = '', pide = false;
@@ -94,7 +97,7 @@ export function sondea(v) {
       if (!pide && (que !== de || v.reloj - cuando > CADA || v.reloj < cuando)) { pide = true; de = que; cuando = v.reloj; dibuja().catch(() => { sitio = null; }).finally(() => { pide = false; }); }
       return !pide || Boolean(sitio); // mientras se rehace, sirve el de antes
     },
-    libre, hay,
+    libre, hay, llega,
     /** Cuánto se le ve a un oso desde ahí, de 0 a 1: la cara cuenta más que los pies. */
     ve: (/** @type {any} */ p, /** @type {any} */ q) => [[0.8, 0.5], [0.52, 0.32], [0.2, 0.18]].reduce((s, [alto, pesa]) => s + (llega(p, q.x, q.y + q.alto * alto, q.z, q.alto * 0.3) ? pesa : 0), 0),
     /** Cuánta pantalla tapa lo que queda delante, de 0 a 1. */

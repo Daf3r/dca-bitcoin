@@ -23,7 +23,7 @@ const PLACA = [-1, -0.2, 0.28, 1];
 
 /**
  * Lo que pasa: `lleva` y `falta`, en segundos (negativo, si aún no empieza; `Infinity`, si no se sabe); `viveza`, de 0 a 1.
- * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, plano?: any, lejos?: number, gente?: any[], quienes?: any[] }} Acto
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, gente?: any[], quienes?: any[] }} Acto
  * `lugar`: la vista que ya tiene (montar.js: VISTAS); `plano`: su cámara, si es suya; sin ninguna de las dos, se le busca.
  */
 /** @type {Map<string, (v: any) => { actos?: Acto[], de?: string, son?: any[] } | null>} */
@@ -74,7 +74,7 @@ export function actos(v) {
   /** @type {any[]} */
   let gente = [];
   const B = new T.Vector3(), tapa = sondea(v);
-  let tMira = -9, arco = 0, turno = 0;
+  let tMira = -9, arco = 0, turno = 0, abre = NaN;
   /** El que se mira. @type {any} */
   let este = null;
   /** Los planos ya buscados, por su grupo. @type {Map<string, { t: number, plano: any, x: number, z: number }>} */
@@ -85,13 +85,14 @@ export function actos(v) {
     const t = v.reloj, dt = t - tMira;
     if (dt >= 0 && dt < CADA) return;
     tMira = t;
+    if (!(t >= abre)) abre = t;
     gente = [];
     for (const s of presentes(v.e)) {
       const o = s.obj;
       o.updateWorldMatrix(true, true);
       const m = o.matrixWorld, alto = m.getMaxScaleOnAxis() * 100, p = new T.Vector3().setFromMatrixPosition(m);
       if (alto < 1) continue; // aún está creciendo o ya se va
-      const cara = new T.Vector3().setFromMatrixPosition(s.huesos[CABEZA].matrixWorld), manos = MANOS.map((i) => new T.Vector3().setFromMatrixPosition(s.huesos[i].matrixWorld).sub(p)), q = visto.get(s) ?? { mueve: 0.2, anda: 0, p, manos, cara };
+      const cara = new T.Vector3().setFromMatrixPosition(s.huesos[CABEZA].matrixWorld), manos = MANOS.map((i) => new T.Vector3().setFromMatrixPosition(s.huesos[i].matrixWorld).sub(p)), q = visto.get(s) ?? { mueve: 0.2, anda: 0, p, manos, cara, llego: t - abre > 60 ? t : -Infinity };
       if (dt > 0 && dt < 2 && q.t === t - dt) {
         const k = 1 - exp(-dt / RECUERDA), va = p.distanceTo(q.p) / dt, mano = max(...manos.map((x, i) => x.distanceTo(q.manos[i]))) / alto / dt, voltea = cara.clone().sub(p).distanceTo(B.copy(q.cara).sub(q.p)) / alto / dt;
         q.anda += (va - q.anda) * k;
@@ -99,7 +100,7 @@ export function actos(v) {
       }
       visto.set(s, Object.assign(q, { t, p, manos, cara }));
       const g = atan2(m.elements[8], m.elements[10]);
-      gente.push({ s, quien: s.quien, x: p.x, y: p.y, z: p.z, alto, g, anda: q.anda, mueve: q.mueve, cara, vivo: tope(0.12 + q.mueve * 2.6 + (q.anda > 0.25 ? 0.12 : 0)) });
+      gente.push({ s, quien: s.quien, recien: t - q.llego, x: p.x, y: p.y, z: p.z, alto, g, anda: q.anda, mueve: q.mueve, cara, vivo: tope(0.12 + q.mueve * 2.6 + (q.anda > 0.25 ? 0.12 : 0)) });
     }
   }
   /** Quién es de quién. */
@@ -194,7 +195,7 @@ export function actos(v) {
       mira();
       const { c, l } = clases(), gs = grupos(c).filter((x) => x.viveza > 0.24).slice(0, 7), falta = gs.filter((x) => !planoDe(x));
       if (falta.length && tapa.lista(v.momento)) planoDe(falta[turno++ % falta.length], true);
-      for (const x of gs) { const q = planoDe(x); if (q?.plano) l.push({ id: x.id, clase: x.clase, viveza: x.viveza * tope(1.25 - q.plano.mal * 0.3, 0.3, 1), lleva: 30, falta: Infinity, plano: q.plano, quienes: x.g.map((/** @type {any} */ q1) => q1.s) }); }
+      for (const x of gs) { const q = planoDe(x); if (q?.plano) l.push({ id: x.id, clase: x.clase, viveza: x.viveza * tope(1.25 - q.plano.mal * 0.3, 0.3, 1), lleva: 30, falta: Infinity, recien: min(...x.g.map((/** @type {any} */ q1) => q1.recien)), plano: q.plano, quienes: x.g.map((/** @type {any} */ q1) => q1.s) }); }
       for (const a of l) if (a.plano) a.lejos = a.plano.p.distanceTo(v.cam.position);
       return l;
     },

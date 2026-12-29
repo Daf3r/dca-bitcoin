@@ -94,7 +94,7 @@ try {
   await hasta('Boolean(window.valle)');
   dice('el valle ya está');
   // (807) Lo que la tele mira para no atravesar nada (tapado.js) sí se dibuja, aunque ese cuadro no se vea.
-  await p.evaluate(() => { const V = window.valle.tele, f = V.actos; V.actos = () => { const c = window.__aciegas; window.__aciegas = false; try { return f(); } finally { window.__aciegas = c; } }; });
+  await p.evaluate(() => { const V = window.valle.tele, f = V.actos; V.actos = () => { const c = window.__aciegas; window.__aciegas = false; try { const l = f(), T = V.mirones?.tapa; if (T && !T.aVista) { const g = T.lista; T.aVista = true; T.lista = (q) => { const c = window.__aciegas; window.__aciegas = false; try { return g(q); } finally { window.__aciegas = c; } }; } return l; } finally { window.__aciegas = c; } }; });
   await p.evaluate(() => { window.__aciegas = true; window.__congela(); });
   const corre = (n) => p.evaluate(async ([n, ms]) => { window.__aciegas = true; for (let i = 0; i < n; i++) await window.__pasa(ms); }, [n, PASO]);
   // Hasta que el letrero del prado está plantado: lo que se baja después de abrir llega entre un paso y otro.

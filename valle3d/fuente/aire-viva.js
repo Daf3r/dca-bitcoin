@@ -20,3 +20,5 @@ export const CIELO = {
   /** El ojo que guiña (centro y tamaño), y los trazos que van sin línea. */
   guino: [0.31, 0.10, 0.10], solas: [6, 7], sitio: [-0.36, 0.36, 0.50], letras: [0.46, 0.58], medio: 0.45, chispa: [1, 0.60, 0.15], puntada: false,
 };
+/** (808) Con qué se tapa la pantalla, si no es con la nube. */
+export const CUBRE = null;
