@@ -19,7 +19,7 @@ export function puntosDelMonte({ altura, libre, pone }) {
   // Donde el suelo se corta debajo del carey y donde el arrecife se apoya en él: dos hileras juntas, arriba y al pie, y la pared baja a plomo por dentro.
   const { en, filo, COSTAS } = FORMA.suyo;
   // Las costas del poniente y del naciente, en hileras.
-  for (const C of COSTAS) C.slice(1).forEach(([bx, bz], i) => { const [ax, az] = C[i], L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 2); for (let k = 0; k < n; k++) for (const d of [-7, -3.4, -1.2, 0.8, 3.2, 6.6]) { const x = mezcla(ax, bx, k / n) + ((bz - az) / L) * d, z = mezcla(az, bz, k / n) - ((bx - ax) / L) * d; if (x > -149 && x < 164 && libre(x, z, 1.3)) pone(x, z); } });
+  for (const C of COSTAS) C.slice(1).forEach(([bx, bz], i) => { const [ax, az] = C[i], L = Math.hypot(bx - ax, bz - az), cala = az < -26 && ax > -112, n = Math.round(L / (cala ? 1 : 2)); for (let k = 0; k < n; k++) for (const d of cala ? [-7, -3.4, -1.6, -0.7, 0.1, 0.9, 1.9, 3.4, 6.6] : [-7, -3.4, -1.2, 0.8, 3.2, 6.6]) { const x = mezcla(ax, bx, k / n) + ((bz - az) / L) * d, z = mezcla(az, bz, k / n) - ((bx - ax) / L) * d; if (x > -149 && x < 164 && libre(x, z, cala ? 0.6 : 1.3)) pone(x, z); } });
   for (let i = 0; i < 300; i++) { const a = i * 1.2; for (const d of [-0.006, 0.012]) { const [x, , z] = en(a, filo(a) + d); if (libre(x, z, 0.5)) pone(x, z); } }
   for (let i = 0; i < 170; i++) { const a = (i / 170) * 2 * Math.PI, c = Math.cos(a); for (const d of [0.988, 1.012]) { const x = 7 + c * d * (c < 0 ? 32 : 26), z = -9 + Math.sin(a) * d * 17.5; if (libre(x, z, 0.45)) pone(x, z); } }
   for (const l of FORMA.losas) for (let i = 0; i < l.p.length; i++) {

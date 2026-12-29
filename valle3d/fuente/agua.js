@@ -6,6 +6,8 @@ import { MAR } from './mundo.js';
 import { AGUA, LIMITE, mapaAlturas } from './terreno.js';
 
 export const UA = { uAgua: { value: new T.Color() }, uAguaBaja: { value: new T.Color() }, uBrillo: { value: new T.Color() }, uRio: { value: new T.Color() }, uRioBajo: { value: new T.Color() }, uEspuma: { value: new T.Color() }, uPlata: { value: 0 } }; // `uPlata`: (531) el camino de la luna llena, de 0 a 1
+/** El espejo, para quien lo quiera en otra parte de la misma agua (olas-playa.js de algún mapa): lo que se ve reflejado y con qué cuentas se busca. */
+export const ESPEJO = { de: null, en: 0 };
 export function agua(w, h) {
   const [ancho, largo, en] = MAR.plano ?? [3400, 1500, -522], g = new T.PlaneGeometry(ancho, largo), propios = { uAlturas: { value: mapaAlturas() }, uLim: { value: new T.Vector4(LIMITE.x0, LIMITE.z0, LIMITE.x1 - LIMITE.x0, LIMITE.z1 - LIMITE.z0) } };
   const m = new Reflector(g, {
@@ -55,5 +57,6 @@ export function agua(w, h) {
   m.rotation.x = -Math.PI / 2;
   m.position.set(0, AGUA, en); // llega hasta debajo de la franja de las paradas (orilla.js)
   m.renderOrder = 5;
+  Object.assign(ESPEJO, { de: m.material.uniforms, en });
   return m;
 }

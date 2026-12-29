@@ -1,11 +1,11 @@
 // (554) La playa, detrás del puente: arena oscura al pie de la montaña, palmeras y olas. El tren, después de meterse en el túnel de la portada, sale
 // aquí, para en el apeadero y vuelve por donde vino. En los días de playa medio pueblo se viene en él (playa-gente.js). Lo que cambia sale del reloj.
 import * as T from 'three';
-import { UA } from './agua.js';
 import { arboleda, COCOS, LANCHA, obraDelApeadero, tierra } from './apeadero.js';
 import { halos } from './camino.js';
 import { arma as junta } from './enseres.js';
-import { mate, NIEBLA, RUIDO, U } from './materiales.js';
+import { mate, RUIDO } from './materiales.js';
+import { olas } from './olas-playa.js';
 import { P } from './plantas.js';
 import { ARENAS, orilla, RESPLANDORES } from './orilla-playa.js';
 import { SUYA } from './playa-suya.js';
@@ -56,7 +56,7 @@ function suelo(m) {
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   g.setIndex(ix);
   g.computeVertexNormals();
-  m.pon(g, new Float32Array(col));
+  m.pon(g, new Float32Array(col), { de: SUYA.arena });
 }
 
 // ── El ramal ──
@@ -144,54 +144,6 @@ export const OLA = 7.5, BAJA = -0.7, SUBE = 2.5, ROMPE = 0.34;
 export const turno = (t, x) => { const u = t / OLA + 0.05 * sin(x * 0.17) + 0.035 * sin(x * 0.43 + 2); return [u - floor(u), floor(u)]; };
 /** Hasta dónde moja en ese turno. */
 export const moja = (u) => mezcla(BAJA, SUBE, u < ROMPE ? paso(0, ROMPE, u) : 1 - paso(ROMPE, 1, u));
-function olas() {
-  const x0 = -95, x1 = -38, n = 114, k = 26, S0 = -13, S1 = 3.2, pos = [], que = [], ix = [];
-  for (let j = 0; j <= k; j++) for (let i = 0; i <= n; i++) {
-    const x = mezcla(x0, x1, i / n), s = mezcla(S0, S1, j / k), z = orillaEn(x) - s;
-    pos.push(x, max(AGUA + 0.04, arena(x, z) + 0.045), z);
-    que.push(s, paso(0, 6, x - x0) * paso(0, 5, x1 - x));
-    if (i < n && j < k) { const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); }
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.setAttribute('que', new T.Float32BufferAttribute(que, 2));
-  g.setIndex(ix);
-  const TURNO = `float turno(float x){ return fract(uTiempo/${OLA.toFixed(2)} + .05*sin(x*.17) + .035*sin(x*.43 + 2.)); } float cresta(float u, float s){ return s - mix(-12., -.2, u); }`;
-  const m = new T.Mesh(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, ...UA },
-    vertexShader: `attribute vec2 que; uniform float uTiempo; varying vec2 vQ; varying vec3 vMundo; ${TURNO}
-      void main(){ vQ = que; vec3 p = position; float u = turno(p.x), d = cresta(u, que.x);
-        p.y += .55*que.y*smoothstep(0., .45, u)*smoothstep(1., .9, u)*(d > 0. ? exp(-d*d*2.2) : exp(-d*d*.5))*smoothstep(1., -.6, que.x);
-        vMundo = p; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); }`,
-    fragmentShader: /* glsl */ `varying vec2 vQ; varying vec3 vMundo; uniform vec3 uAgua, uAguaBaja, uEspuma, uBrillo; ${NIEBLA}
-      ${RUIDO}
-      ${TURNO}
-      void main(){
-        float s = vQ.x, x = vMundo.x, u = turno(x), r = ruido(vec2(x*1.3, vMundo.z*1.3)), fino = ruido(vec2(x*4.6 + uTiempo*.12, vMundo.z*4.6));
-        // Hasta dónde llega el agua en la arena, con el borde en ondas; y hasta dónde llegó, que se queda mojado un rato.
-        float llega = mix(${BAJA.toFixed(2)}, ${SUBE.toFixed(2)}, u < ${ROMPE} ? smoothstep(0., ${ROMPE}, u) : 1. - smoothstep(${ROMPE}, 1., u)) + (r - .5)*.55 + .22*sin(x*1.1);
-        float agua = smoothstep(.04, -.04, s - llega), filo = agua*smoothstep(-.42, -.06, s - llega);
-        float encaje = smoothstep(.30, .02, abs(fino*.7 + .3*r - .5)*2.2)*smoothstep(-2.6, 0., s - llega)*agua*(u < ${ROMPE} ? 1. : 1. - .75*smoothstep(${ROMPE}, .8, u));
-        // La que viene: el lomo, claro adelante y oscuro atrás, y la cresta que se va llenando de espuma.
-        float d = cresta(u, s), nace = smoothstep(.02, .5, u), alto = nace*smoothstep(1., .9, u)*(d > 0. ? exp(-d*d*2.2) : exp(-d*d*.5));
-        float rota = smoothstep(.3, .85, u + (r - .5)*.3), blanca = nace*smoothstep(1., .95, u)*smoothstep(-.16 - .75*rota, -.05, d)*smoothstep(.34, .1, d)*smoothstep(.62 - .62*rota, .8 - .5*rota, fino*.55 + r*.55);
-        vec3 c = mix(uAguaBaja, uAgua, smoothstep(-.2, -9., s))*mix(1., d > 0. ? .82 : 1.12, alto);
-        float a = max(agua*mix(.5, .16, smoothstep(-2.5, 1., s))*smoothstep(-7., -2., s), alto*.55);
-        float mojado = (1. - agua)*smoothstep(${(SUBE + 0.5).toFixed(2)}, 1.6, s + (r - .5)*.7)*.3*(u < ${ROMPE} ? .65 : 1.);
-        c = mix(c, vec3(.05, .05, .07), step(a, mojado)); a = max(a, mojado);
-        float e = max(max(filo*.95, encaje*.85), blanca*.95);
-        c = mix(c, uEspuma, e); a = max(a, e)*vQ.y;
-        if (a < .01) discard;
-        gl_FragColor = vec4(conNiebla(c, vMundo), a);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  }));
-  m.renderOrder = 6;
-  m.layers.set(1);
-  return m;
-}
-
 // ── El tren, de este lado ──
 /** En su vuelta de 64 segundos, cuando ya entró en el túnel de la portada: sale aquí, para en el apeadero y se va antes de volver a asomar por el puente. */
 const VIENE = 28.5, LLEGA = 39, SEVA = 52, SEFUE = 62, PARA = LARGO - 5.6, DENTRO = BOCA - 5;
@@ -230,16 +182,17 @@ export function playa(tren) {
   suelo(s);
   ramal(m);
   apeadero(m, luz, az);
-  orilla(m, luz, { ATRAS, arena, aVia, orillaEn });
+  const suyo = orilla(m, luz, { ATRAS, arena, aVia, orillaEn }); // si el mapa pone algo que se mueve, viene aquí
   arboleda(h, HAMACA, az, arena);
   // La arena lleva su grano y las rayitas que deja el viento.
-  const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, color: 'float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.);' }));
+  const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, color: 'float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.);' + (SUYA.luz ?? '') }));
   granos.castShadow = granos.receiveShadow = true;
   const tierra = junta(m, luz), palmas = new T.Mesh(h.geometria(), mate({ side: T.DoubleSide }, { vertice: 'float vie = smoothstep(2.4, 11., position.y)*(.16 + .3*uVie); transformed.x += vie*(sin(uTiempo*1.15 + position.x*.21) + .35*sin(uTiempo*2.7 + position.z*.9 + position.x)); transformed.y += vie*.3*sin(uTiempo*1.6 + position.x*.8 + position.z*.6);', cabezaV: 'uniform float uViento;\n#define uVie uViento' }));
   palmas.castShadow = palmas.receiveShadow = true;
   const [fx, fz] = [ANDEN.x - 4.1 * cos(ANDEN.ry), ANDEN.z + 4.1 * sin(ANDEN.ry)];
   G.add(granos, tierra, palmas, olas(), halos([[fx, ANDEN.y + 3.1, fz + 0.3, 4.4], [fx, ANDEN.y + 0.6, fz + 1.2, 7], ...RESPLANDORES], '#ffb04a', 0.5));
+  if (suyo) G.add(suyo);
   // Lo pequeño no hace falta en el espejo del agua.
   G.traverse((o) => o.layers.set(1));
-  return { grupo: G, /** El vagón donde va el equipaje. */ vagon: tren.userData.taller.piezas[2][0], tt: tren.userData.taller.tt, mueve(t) { conduce(tren.userData.taller, t); } };
+  return { grupo: G, suyo, /** El vagón donde va el equipaje. */ vagon: tren.userData.taller.piezas[2][0], tt: tren.userData.taller.tt, mueve(t) { conduce(tren.userData.taller, t); } };
 }

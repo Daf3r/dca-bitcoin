@@ -5,6 +5,10 @@ import { bejucoDePlaya, cejaDeConcha } from './marea.js';
 
 const { PI } = Math;
 export const SUYA = {
+  arena: 'seca',
+  // Al atardecer la luz es muy morada: la arena guarda su color.
+  luz: ' diffuseColor.rgb *= mix(vec3(1.), vec3(1.22, 1.16, .80), 4.*uNoche*(1. - uNoche));',
+  castillo: ['#b9935f', '#e6c98f', '#d0ab72'],
   piedra: ['#dfb99e', '#f3e2c8', '#c99a84'],
   rocas: ['#d2a890', '#e2b9a0', '#b98a80', '#ecd6bc'],
   mata: (m, x, y, z, az) => m.en({ x, y: y + 0.02, z, s: 1.05 + az() * 0.4, ry: az() * 6 }, () => bejucoDePlaya(m, az)),
