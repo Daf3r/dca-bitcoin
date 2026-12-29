@@ -9,7 +9,7 @@ import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, penumbra, porton } from './tres-cosas.js';
 import { largos } from './terreno.js';
-import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, metroDe, miraDePaso, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALA_CIRCO, TALLA } from './tres-lugares.js';
+import { A_UN_LADO, ANDAN, ARRIBA, BAJADA, conCirco, conPortal, cuestaArriba, dentroDe, ESCALERA, enLaAcera, HOLA, HOMBROS, LLEVA, metroDe, miraDePaso, NIDO, PUESTOS, RATOS, pisoAbajo, saludar, separa, TALA, TALA_CIRCO, TALLA } from './tres-lugares.js';
 import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
@@ -442,6 +442,7 @@ export function tres({ alCambiar, viejos, vecino }) {
         }
         o.anima(t, o.ultimo = { ...H, brazo: H.brazo ?? -1, mira });
         if (H.inclina) o.huesos[1].rotation.x += H.inclina; // la reverencia, desde la cadera
+        enLaAcera?.(o);
         if (o.quien === 'chiquitin') marcaToque(o, H.monta ?? 0);
         o.nieve(x.nieve !== null, x.nieve ?? -1, L);
         // La sombra de los pies se queda en el suelo aunque brinque; quien cae al hoyo no la tiene.

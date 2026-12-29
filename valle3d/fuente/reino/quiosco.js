@@ -1,6 +1,7 @@
 // (772) Un vano a plomo con el pasillo de la plaza y una rampa entre la banca y los pendones.
 // Las cotas del suelo, de la luz y de la llegada son las mismas que se usan al levantar la malla.
 import * as T from 'three';
+import { ajustaAltura, suelasDe } from './suelas.js';
 import { tope } from './util.js';
 
 export const BANCA = -40.88, ALERO = 0.65, FAROL = 1.49, TARIMA = 0.16;
@@ -32,26 +33,6 @@ export function alAbrigo(piso, quien) {
     altura: (z) => piso + TARIMA * tope((PIE - z) / LARGO),
   };
   return { y: piso + TARIMA, sube: [X + 0.17, PIE + 0.55], vano };
-}
-
-// La rampa puede quedar bajo la punta de un zapato antes de que el centro del oso la pise.
-// Tomamos una sola vez el contorno de cada calzado, en las coordenadas de su hueso.
-const suelas = new WeakMap(), local = new T.Matrix4(), v = new T.Vector3();
-function calzado(piel, hueso) {
-  const g = piel.geometry, { position, skinIndex } = g.attributes;
-  const puntos = [], indices = new Map(), aristas = [];
-  local.multiplyMatrices(piel.skeleton.boneInverses[hueso], piel.bindMatrix);
-  for (let i = 0; i < position.count; i++) {
-    if (skinIndex.getX(i) !== hueso) continue;
-    indices.set(i, puntos.length);
-    v.fromBufferAttribute(position, i).applyMatrix4(local).toArray(puntos, puntos.length);
-  }
-  const ix = g.index.array;
-  for (let i = 0; i < ix.length; i++) {
-    const a = indices.get(ix[i]), b = indices.get(ix[i % 3 === 2 ? i - 2 : i + 1]);
-    if (a !== undefined && b !== undefined) aristas.push(a, b);
-  }
-  return { puntos: new Float32Array(puntos), ahora: new Float64Array(puntos.length), aristas: new Uint32Array(aristas) };
 }
 
 const pendiente = (z) => TARIMA * tope((PIE - z) / LARGO);
@@ -90,19 +71,16 @@ function asientaPie(pie, { puntos: a, ahora: p, aristas }, piso) {
   }
   if (d >= 0.0002) return;
   // Solo se levanta la cadera. La otra pierna mantiene la fase de su paso y el cuerpo su estatura.
-  const pierna = pie.parent;
-  local.copy(pierna.parent.matrixWorld).invert();
-  pierna.position.addScaledVector(v.setFromMatrixColumn(local, 1), 0.0002 - d);
+  ajustaAltura(pie.parent, 0.0002 - d);
 }
 
 export function asienta(de, piso) {
   for (const quien of ['heraldo', 'osezno', 'osezna']) {
     const s = de[quien], o = s?.obj;
     if (!o?.visible || Math.hypot(o.position.x - X, o.position.z - Z) >= 7) continue;
-    const h = o.children.find((q) => q.isSkinnedMesh && q.geometry.attributes.color);
-    if (!h) continue;
-    if (!suelas.has(h.geometry)) suelas.set(h.geometry, [calzado(h, 13), calzado(h, 14)]);
-    const [izq, der] = suelas.get(h.geometry);
+    const par = suelasDe(o);
+    if (!par) continue;
+    const [izq, der] = par;
     asientaPie(s.huesos[13], izq, piso);
     asientaPie(s.huesos[14], der, piso);
   }

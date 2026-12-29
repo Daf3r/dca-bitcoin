@@ -19,6 +19,8 @@ import { mezcla, paso, tope } from './util.js';
 const { abs, atan2, cos, floor, hypot, max, min, sin, PI } = Math;
 /** Si en este mapa andan por el valle. */
 export const ANDAN = true;
+/** Solo el Remendado tiene el doblez de la acera. */
+export const enLaAcera = null;
 /** Las dos tallas. De grandes, solo arriba; en todo lo demás, de la talla de los vecinos. Entre una y otra siempre hay una puerta, y nunca se ven las dos a la vez. */
 export const TALLA = { arriba: { guia: 6.7, camisita: 5.4, chiquitin: 4.5 }, abajo: { guia: 3.5, camisita: 2.85, chiquitin: 2.4 } };
 /** A qué altura pisan en su nieve. */

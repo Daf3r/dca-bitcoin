@@ -8,8 +8,10 @@ import { deNoche } from './tres-noche.js';
 import { BOLSILLO, GRADAS, GUARDIAS, LAZO, porBolsillo } from './tres-plano.js';
 import * as VALLE from '../tres-lugares.js';
 import { mezcla, paso, tope } from './util.js';
+import { CEBRA, rasante } from './vado.js';
 
 export * from '../tres-lugares.js';
+export { CEBRA, VADO, enLaAcera } from './vado.js';
 
 const { abs, atan2, cos, hypot, max, sin, PI } = Math;
 const { capas, entre, porEscalones, seno, vuelta } = VALLE;
@@ -31,19 +33,6 @@ export const TABLADO = { ...VALLE.TABLADO, x: 7.8, z: 3.3, baja: 1.6, ancho: 6, 
 const [BX, BY, BZ, BR] = PUESTOS.bodega;
 /** Un punto del bolsillo: `a`, los metros que se ha salido; `l`, a un lado. Y al revés. */
 const enBolsillo = (a, l = 0) => [BX + sin(BR) * a + cos(BR) * l, BZ + cos(BR) * a - sin(BR) * l];
-/** El paso de cebra: de este lado y del de la plaza. */
-export const CEBRA = [[-3.6, 73.4], [-8, 76.4]];
-// (783) El retazo de la acera. d va hacia la plaza, u a través de la tela.
-// El labio pasa por encima del hilo sin hundir la puntada. Se abre más
-// por la izquierda y vuelve a doblar al tomar la curva hacia el patio.
-const [[X, Z], [AX, AZ]] = CEBRA, largo = hypot(AX - X, AZ - Z), vx = (AX - X) / largo, vz = (AZ - Z) / largo;
-const DOBLA = 4.41, bajada = d => max(0, d - DOBLA);
-export const VADO = {
-  borde: 4.05, dobla: DOBLA, fin: 8.72,
-  izq: d => -1.65 - .87 * bajada(d), der: d => 1.24 - .48 * bajada(d),
-  en: (d, u = 0) => [X + vx * d + vz * u, Z + vz * d - vx * u],
-  alto: (d, u) => max(.08, 1.565 - .067 * u - .269 * bajada(d) - .205 * max(0, -1.65 - u)),
-};
 let pasos = null;
 /** A qué altura se pisa la calle en (x, z), y cuánto de ese punto es calle. */
 function laCalle(x, z) {
@@ -62,8 +51,8 @@ export const pisoAbajo = (x, z) => {
     return h + .11 * (1 - paso(.65, 1.18, abs(x + 24.786))) * (1 - paso(.35, .75, abs(z - 86.2)));
   }
   if (x > -14 && x < -5 && z > 73 && z < 79) {
-    const d = (x - X) * vx + (z - Z) * vz, u = (x - X) * vz - (z - Z) * vx;
-    if (d >= VADO.borde && d <= VADO.fin && u >= VADO.izq(d) && u <= VADO.der(d)) return max(h, VADO.alto(d, u) + .031);
+    const acera = rasante(x, z);
+    if (acera !== null) return max(h, acera);
   }
   return a > -3 && a < 2.2 && abs(l) < 1.9 ? mezcla(mezcla(BY + 0.11, BY - 0.08, paso(1.02, 1.32, a)), h, paso(1.55, 1.9, a)) : h;
 };
