@@ -277,7 +277,7 @@ export const bocado = (c, dura, n) => { const [w] = vuelta(c, n, dura), k = w < 
 /** (681) Desde dónde se les mira en cada rato, con la cámara de frente: [de dónde, a dónde, cuánto abarca]. El saludo se mira donde esté «Tú», y en su manta, desde la vista de la cumbre. @type {Record<string, [number[], number[], number]>} */
 export const MIRAS = {
   prado: [[4.4, 11, 133], [4.4, 3.2, 104.8], 31],
-  pesca: [[40, 6.6, 114], [42.7, 2.7, 95.4], 27], escuela: [[17, 12.5, 104], [16.5, 8.6, 79], 22], cartero: [[-32.4, 13, 127.0], [-31.55, 2.4, 107.85], 28], libreria: [[-6, 7.5, 125], [-15.7, 3.15, 101], 21],
+  pesca: [[40, 6.6, 114], [42.7, 2.7, 95.4], 27], escuela: [[17, 12.5, 104], [16.5, 8.6, 79], 22], cartero: [[-32.4, 13, 127], [-31.8, 2.4, 107.85], 29.2], libreria: [[-6, 7.5, 125], [-15.7, 3.15, 101], 21],
   comen: [[-33.7, 8.6, 127], [-33.7, 3.7, 103], 26], siesta: [[-31.5, 9, 130], [-31.5, 3.4, 104], 27], gato: [[22, 13, 100], [22.6, 8.8, 75], 24], atardecer: [[-75, 7, -73], [-65.3, 4.7, -60], 31],
 };
 /** (681) Cuando alguien sube a sentarse con ellos, en la manta se corren de un brinquito para que se vean los tres: [cuándo despega, dónde cae (x, z), hacia dónde mira]. @type {Record<string, [number, number, number, number]>} */

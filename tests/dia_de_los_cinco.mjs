@@ -33,7 +33,7 @@ const piezas = async mundo => {
   const { outputFiles } = await build({
     stdin: {
       contents:
-        "export * as T from 'three';export { tres } from './tres.js';export { planDelDia } from './tres-plan.js';export { compania, visten } from './peluche.js';export { llegan } from './osos.js'; export { juegos } from './los-juegos.js';export { SILLA,SUELO } from './peluche-paso.js';export { HOLA,RATOS,TABLADO } from './tres-lugares.js';",
+        "export * as T from 'three';export { tres } from './tres.js';export { planDelDia } from './tres-plan.js';export { compania, visten } from './peluche.js';export { llegan } from './osos.js'; export { juegos } from './los-juegos.js';export { SILLA,SUELO } from './peluche-paso.js';export { HOLA,MIRAS,RATOS,TABLADO } from './tres-lugares.js';export { Modelo } from './util.js';export { CLAROS } from './visitas.js';export { paloSeco } from './prado.js';",
       resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)),
     },
     write: false,
@@ -154,6 +154,30 @@ for (const mundo of ['', 'remiendo', 'reino']) {
     hoy = ratosDe(C, noche, {}, mundo),
     plan = P.planDelDia(hoy);
   elReparto(P, hoy, mundo);
+  if (plan.ratos.cartero) {
+    // Desde el móvil, la rama de la izquierda pasaba por la oreja del pequeño.
+    // Se proyecta el palo completo en el plano de las cabezas, incluido el vaivén de la cámara.
+    const [cx, cz, escala] = P.CLAROS.alto,
+      [cam] = P.MIRAS.cartero,
+      m = new P.Modelo();
+    P.paloSeco(m, 'alto');
+    const vertices = m.geometria().attributes.position,
+      seg = 11 * 3600 + 47 * 60;
+    compania.mueve(seg, { seg, plan, tres: [], dt: 1 / 30, salta: true, quieto: false });
+    for (const o of compania.todos) {
+      o.obj.updateMatrixWorld(true);
+      const cara = o.huesos[2].getWorldPosition(new P.T.Vector3());
+      let margen = Infinity;
+      for (const ojo of [cam[0] - 0.3, cam[0] + 0.3]) {
+        for (let i = 0; i < vertices.count; i++) {
+          const x = cx + escala * vertices.getX(i),
+            z = cz + escala * vertices.getZ(i);
+          if (z > cara.z && z < cam[2]) margen = Math.min(margen, ojo + ((x - ojo) * (cara.z - cam[2])) / (z - cam[2]) - cara.x);
+        }
+      }
+      assert.ok(margen > 0.68, nombre + ' el palo del prado invade la cabeza de ' + o.quien + ' a ' + margen.toFixed(2) + ' m');
+    }
+  }
   // Los juegos no dependen del último fotograma pintado, ni de entrar antes o después.
   const cuadro = (/** @type {number} */ seg, quieto = false) => {
     const h = /** @type {Record<string,any>} */ ({});
@@ -171,10 +195,11 @@ for (const mundo of ['', 'remiendo', 'reino']) {
     // Al estornudo le contestan «¡salud!». Al volver a abrir en mitad de la seña no se repite el turno.
     const a = plan.ratos.cartero.c0 + 175;
     // vive convierte saluda en la pose de una pata antes de llamar a anima.
-    const pata = (/** @type {any} */ h, /** @type {number} */ i) =>
-      h.manos[i]?.capas?.find((/** @type {any} */ [q]) => q[0] === P.HOLA[0])?.[1] ?? 0;
+    const pata = (/** @type {any} */ h, /** @type {number} */ i) => h.manos[i]?.capas?.find((/** @type {any} */ [q]) => q[0] === P.HOLA[0])?.[1] ?? 0;
     const quieto = (/** @type {any} */ h) => !pata(h, 0) && !pata(h, 1);
-    const chico = cuadro(a + 11.9), ambos = cuadro(a + 20), puppy = cuadro(a + 15.7);
+    const chico = cuadro(a + 11.9),
+      ambos = cuadro(a + 20),
+      puppy = cuadro(a + 15.7);
     chequea(pata(chico.peque, 1) > 0.85 && quieto(chico.peluche), 'el pequeño responde primero');
     chequea(pata(puppy.peluche, 0) > 0.85 && quieto(puppy.peque), 'Puppy devuelve la seña');
     chequea(ambos.peque.gira < -0.35 && ambos.peluche.gira > 0.35, 'se miran antes de volver al reparto');
