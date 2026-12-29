@@ -38,11 +38,13 @@ try {
     await p.addInitScript(anotaCopias);
     await p.emulateMedia({ reducedMotion: mapa === 'reino' ? 'reduce' : 'no-preference' });
     const codigo = await readFile(new URL(`../app/static/valle-3d-fiestas-${mapa}.js`, import.meta.url), 'utf8');
-    let cerrando = false;
+    let cerrando = false, interceptadas = 0;
     const pedidos = [], esperas = [Promise.withResolvers(), Promise.withResolvers()];
+    // waitForRequest se resuelve al salir la petición. Su ruta puede recibirla un turno más tarde.
+    const esFiesta = r => r.url().includes(`valle-3d-fiestas-${mapa}.js`);
+    p.on('request', r => { if (esFiesta(r)) pedidos.push(r.url()); });
     await p.route(`**/valle-3d-fiestas-${mapa}.js*`, async r => {
-      const n = pedidos.length;
-      pedidos.push(r.request().url());
+      const n = interceptadas++;
       if (esperas[n]) await esperas[n].promise;
       if (cerrando) return;
       if (!n) return r.abort('failed');
@@ -87,7 +89,7 @@ try {
       console.log(mapa, '· Espera de la comparación y el álbum.');
       await muestra(primero);
       assert.equal(pedidos.length, 0, 'un día corriente no descarga las fiestas');
-      const llega = () => p.waitForRequest(r => r.url().includes(`valle-3d-fiestas-${mapa}.js`));
+      const llega = () => p.waitForRequest(esFiesta);
       const inicial = await total();
       await Promise.all([llega(), elige(primero, patria, false)]);
       assert.equal(await total(), inicial, 'el cuadro espera antes de copiar');
@@ -132,6 +134,7 @@ try {
       assert.deepEqual(await alFinal(), piezas, 'el álbum y El mismo lugar montan las mismas piezas');
       await sale(!primero);
       assert.equal(pedidos.length, 2);
+      assert.equal(interceptadas, 2);
       console.log(mapa, '· Fecha ordinaria, retraso, cierre, reintento, galas completas y repetición.');
     } catch (e) {
       console.error(mapa, pedidos, await p.evaluate(() => ({ abierto: document.querySelector('dialog[open]')?.id, ultimo: window.papeles.at(-1), hojas: window.papeles.length })));
