@@ -1,8 +1,8 @@
-// (659) Los campos del reino, del pueblo al pie del castillo: muros bajos de piedra seca, un seto, surcos de lavanda, almiares y las ruinas de una ermita con su hiedra. Lo de
-// piedra labrada va con la peña (taller.js: `S`) y lo demás con el camino: ni una llamada más. Dónde va cada cosa, en campo-plano.js.
+// (659) Los campos del reino, del pueblo al pie del castillo: muros bajos de piedra seca, un seto, almiares y las ruinas de una ermita con su hiedra. Lo de
+// piedra labrada va con la peña (taller.js: `S`) y lo demás con el camino: ni una llamada más. Dónde va cada cosa, en campo-plano.js; la lavanda la planta rincon.js.
 import * as T from 'three';
 import { caraBola, CANTO, piedra, tallada } from './canteria.js';
-import { ALMIARES, enRuina, FAROLES, LAVANDA, MUROS, RUINA, SETOS, VEREDA } from './campo-plano.js';
+import { ALMIARES, enRuina, FAROLES, MUROS, RUINA, SETOS, VEREDA } from './campo-plano.js';
 import { en } from './forma.js';
 import { piedraDeLaLaguna } from './muelle-laguna.js';
 import { farolon, P, PIEDRAS, ROCAS, S, todos } from './taller.js';
@@ -66,18 +66,6 @@ function deBrazo([x, y, z]) { P.cil(0.035, 0.05, 1.5, '#3b3a40', { x: x - 0.02, 
 /** Un seto podado, con alguna flor. */
 function seto(m, { p, alto }, az) {
   for (const [x, z, ry, s] of pasos(p, 0.92)) { m.hueso = 0.02; m.pon(caraBola(0.7, floor(s * 3)), ['#2c6a38', '#79b552'], { x, y: altura(x, z) + alto * 0.42, z, ry, sx: 1.12, sy: (alto / 1.3) * (0.95 + az() * 0.12), sz: 0.8 }); for (let i = 0; i < 2; i++) m.pon(new T.OctahedronGeometry(0.075), ['#ffffff', '#c3b0ee', '#ffffff'][i], { x: x + (az() - 0.5) * 0.9, y: altura(x, z) + alto * (0.66 + az() * 0.3), z: z + 0.42 + az() * 0.1 }); m.hueso = 0; }
-}
-/** La lavanda: surcos de matas grises con sus espigas. */
-function lavanda(m, az) {
-  for (const [x0, x1, za, zb] of LAVANDA) for (let x = x0; x < x1; x += 0.58) {
-    const z = mezcla(za, zb, (x - x0) / (x1 - x0)) + (az() - 0.5) * 0.1, y = altura(x, z), s = 0.9 + az() * 0.25;
-    m.pon(CANTO[floor(az() * 4)], ['#4f7a45', '#7da864'], { x, y: y + 0.08, z, sx: 0.4 * s, sy: 0.24 * s, sz: 0.4 * s, ry: az() * 6 });
-    m.hueso = 0.05;
-    // La flor: una almohada morada y sus espigas, que la redondean.
-    m.pon(CANTO[floor(az() * 4)], ['#58459c', '#9a83dd'], { x, y: y + 0.34 * s, z, sx: 0.4 * s, sy: 0.22 * s, sz: 0.38 * s, ry: az() * 6 });
-    for (let i = 0; i < 9; i++) { const a = i * 2.4 + az() * 0.5, r = Math.sqrt((i + 0.4) / 9), h = (0.5 - r * 0.1 + az() * 0.1) * s; m.pon(new T.ConeGeometry(0.1, h, 4, 1, true), i % 3 ? ['#6f5bb8', '#bba6f4'] : ['#8a76d2', '#dccffd'], { x: x + cos(a) * 0.34 * r * s, y: y + (0.42 - 0.12 * r) * s + h * 0.36, z: z + sin(a) * 0.31 * r * s, rz: -cos(a) * 0.7 * r, rx: sin(a) * 0.7 * r }); }
-    m.hueso = 0;
-  }
 }
 /** Un almiar: la paja amontonada alrededor de su palo. */
 function almiar(m, [x, z, k], az) {
@@ -186,7 +174,7 @@ export function campo(m) {
   MUROS.forEach((q) => muro(m, q, az));
   SETOS.forEach((q) => seto(m, q, az));
   ALMIARES.forEach((q) => almiar(m, q, az));
-  lavanda(m, az); ermita(m, az); vereda(m, az); pie(m, semilla(83)); claro(m, semilla(36)); piedraDeLaLaguna();
+  ermita(m, az); vereda(m, az); pie(m, semilla(83)); claro(m, semilla(36)); piedraDeLaLaguna();
   FAROLES.forEach((q, i) => { if (i !== 1) deBrazo(q); });
 }
 /** El resplandor de cada farol, para los halos: [x, y, z, tamaño]. */

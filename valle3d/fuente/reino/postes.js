@@ -27,5 +27,10 @@ export function sitios() {
     return { x: q.p.x + q.w.x * d * l + dx / 1000, y: q.p.y + q.k * d * l + 0.06 - (obra.detalle < 1 ? ligero : entero) / 1000, z: q.p.z + q.w.z * d * l + dz / 1000, s: largos[i] };
   });
 }
-/** Un farolito de verdad: su pie, el poste, el platito, el vidrio apagado y su techito. Apagado también se ve que es un farol. */
-export const poste = () => new Modelo().cil(0.15, 0.12, 0.16, '#33424e', { y: 0.06, n: 7 }).cil(0.055, 0.07, 0.72, '#3c4d5a', { y: 0.44, n: 6 }).cil(0.08, 0.17, 0.09, '#33424e', { y: 0.79, n: 7 }).cil(0.12, 0.12, 0.27, '#c3ced1', { y: 0.96, n: 7 }).cil(0.24, 0.04, 0.17, '#33424e', { y: 1.17, n: 7 }).geometria();
+/** Un farol de forja: su dado de piedra, el fuste con anillos, cuatro varillas que guardan el vidrio y un sombrero con remate. Apagado también se ve que es un farol. */
+export function poste() {
+  const m = new Modelo(), H = '#33424e', F = '#465866';
+  m.caja(0.36, 0.2, 0.36, '#a2967e', { y: 0.05, ry: 0.4 }).caja(0.28, 0.1, 0.28, '#c4b899', { y: 0.19, ry: 0.4 }).cil(0.055, 0.075, 0.6, F, { y: 0.5, n: 6 }).cil(0.1, 0.1, 0.05, H, { y: 0.34, n: 7 }).cil(0.09, 0.09, 0.05, H, { y: 0.66, n: 7 }).cil(0.17, 0.08, 0.09, H, { y: 0.79, n: 6 }).cil(0.12, 0.12, 0.27, '#c3ced1', { y: 0.96, n: 7 });
+  for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.4; m.caja(0.03, 0.3, 0.03, H, { x: Math.sin(a) * 0.145, y: 0.96, z: Math.cos(a) * 0.145, ry: a }); }
+  return m.cil(0.13, 0.25, 0.1, H, { y: 1.14, n: 6 }).cil(0.03, 0.14, 0.13, F, { y: 1.24, n: 6 }).cil(0, 0.045, 0.12, '#b98a3c', { y: 1.35, n: 5 }).geometria();
+}

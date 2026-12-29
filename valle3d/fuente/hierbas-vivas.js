@@ -31,6 +31,15 @@ export class Cintas {
     this.ix.push(b, b + 1, b + 2, b + 2, b + 1, b + 3);
     return this;
   }
+  /** Una hoja pegada a una pared o a una copa: `d`, hacia dónde crece; `n`, hacia dónde mira. Con `picos`, tres puntas, como la de la hiedra. */
+  hoja(o, d, n, largo, ancho, tono, picos = false) {
+    A.set(tono);
+    const l = [n[1] * d[2] - n[2] * d[1], n[2] * d[0] - n[0] * d[2], n[0] * d[1] - n[1] * d[0]], b = this.pos.length / 3;
+    const P = picos ? [[0, 0], [0.42, 1], [0.38, 0.42], [1, 0], [0.38, -0.42], [0.42, -1]] : [[0, 0], [0.45, 1], [1, 0], [0.45, -1]];
+    for (const [u, w] of P) { this.pos.push(...o.map((v, i) => v + d[i] * largo * u + l[i] * ancho * w + n[i] * 0.05 * largo * (1 - Math.abs(w)))); this.nor.push(...n.map((v, i) => v + l[i] * w * 0.45)); this.col.push(A.r * (0.78 + 0.22 * u), A.g * (0.78 + 0.22 * u), A.b * (0.78 + 0.22 * u)); }
+    this.ix.push(...(picos ? [b, b + 1, b + 2, b, b + 2, b + 4, b, b + 4, b + 5, b + 2, b + 3, b + 4] : [b, b + 1, b + 3, b + 1, b + 2, b + 3]));
+    return this;
+  }
   en(m) {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
@@ -39,7 +48,7 @@ export class Cintas {
     return m.pon(g, new Float32Array(this.col));
   }
 }
-const poco = (n) => max(3, Math.round(n * (obra.detalle < 1 ? 0.55 : 1)));
+export const poco = (n) => max(3, Math.round(n * (obra.detalle < 1 ? 0.55 : 1)));
 
 /** Una macolla de tule: hojas largas que se vencen y sus puros. */
 export function tule(m, x, y, z, s, az) {
@@ -145,31 +154,36 @@ export function sauce(m, x, y, z, s, az, piso) {
   }
   m.hueso = 0;
 }
-/** Un arbusto de hojas sueltas sobre un bulto oscuro. */
-export function arbusto(m, x, y, z, s, az, tonos = ['#2f6b34', '#8cc152']) {
-  m.hueso = 0;
-  const bultos = [[0, 0.34, 0, 0.5], [0.42, 0.24, 0.14, 0.36], [-0.38, 0.22, 0.2, 0.37], [0.06, 0.24, -0.34, 0.36]], c = new Cintas();
-  for (const [a, b, d, r] of bultos) m.esfera(r * 0.7 * s, '#2f6233', { x: x + a * s, y: y + b * s, z: z + d * s, sy: 0.8, n: 9 });
-  m.hueso = 10 + y;
-  for (const [a, b, d, r] of bultos) for (let i = 0, n = poco(r * 230); i < n; i++) {
-    const g = i * 2.4 + az(), v = 1 - 1.35 * ((i + 0.5) / n), h = Math.sqrt(max(0, 1 - v * v)), X = cos(g) * h, Z = sin(g) * h, q = r * (0.70 + az() * 0.2) * s;
+/** Un bulto de hojas sueltas de radio `r`, sobre su corazón oscuro. Con varios se hace un arbusto o la copa de un árbol. */
+export function fronda(m, c, [x, y, z], r, az, tonos, n = r * 230, s = 1, corazon = '#2f6233') {
+  const antes = m.hueso;
+  m.hueso = 0; m.esfera(r * 0.7, corazon, { x, y, z, sy: 0.8, n: 9 }); m.hueso = antes;
+  n = poco(n);
+  for (let i = 0; i < n; i++) {
+    const g = i * 2.4 + az(), v = 1 - 1.35 * ((i + 0.5) / n), h = Math.sqrt(max(0, 1 - v * v)), X = cos(g) * h, Z = sin(g) * h, q = r * (0.70 + az() * 0.2);
     A.set(tonos[0]).lerp(B.set(tonos[1]), min(1, max(0, 0.42 + v * 0.45 + (az() - 0.5) * 0.4)));
-    c.hojita([x + a * s + X * q, y + b * s + v * q * 0.82, z + d * s + Z * q], [X * 0.8 + (az() - 0.5) * 0.8, 0.62 * v + 0.1, Z * 0.8 + (az() - 0.5) * 0.8], 0.25 * s, 0.075 * s, `#${A.getHexString()}`, 0.5 + v * 0.6);
+    c.hojita([x + X * q, y + v * q * 0.82, z + Z * q], [X * 0.8 + (az() - 0.5) * 0.8, 0.62 * v + 0.1, Z * 0.8 + (az() - 0.5) * 0.8], 0.25 * s, 0.075 * s, `#${A.getHexString()}`, 0.5 + v * 0.6);
   }
+}
+/** Un arbusto. */
+export function arbusto(m, x, y, z, s, az, tonos = ['#2f6b34', '#8cc152']) {
+  const c = new Cintas();
+  m.hueso = 10 + y;
+  for (const [a, b, d, r] of [[0, 0.34, 0, 0.5], [0.42, 0.24, 0.14, 0.36], [-0.38, 0.22, 0.2, 0.37], [0.06, 0.24, -0.34, 0.36]]) fronda(m, c, [x + a * s, y + b * s, z + d * s], r * s, az, tonos, r * 230, s);
   c.en(m);
   m.hueso = 0;
 }
 /** El material de todo eso: hojas que dejan pasar algo de luz y se mecen juntas, cada una según lo lejos que está de su raíz. */
-export const verdeVivo = () => mate({ side: T.DoubleSide }, {
-  cabezaV: 'attribute float hueso; uniform float uViento;',
+export const verdeVivo = ({ cabezaV = '', vertice = '', cabeza = '', color = '', normal = '', brillo } = {}) => mate({ side: T.DoubleSide, shadowSide: T.BackSide }, { // la sombra, solo la de la cara de atrás: con las dos, lo macizo se mancha a sí mismo
+  cabezaV: `attribute float hueso; uniform float uViento;${cabezaV}`,
   vertice: `float hz = hueso > 9. ? max(position.y - hueso + 10., 0.) : hueso < -9. ? max(-hueso - 10. - position.y, 0.)*.75 : 0.;
       float fz = position.x*.23 + position.z*.19, me = hz*(.020 + .026*uViento);
       transformed.x += (sin(uTiempo*1.05 + fz) + .34*sin(uTiempo*2.2 + fz*2.7 + hz*.7))*me;
       transformed.z += cos(uTiempo*.86 + fz*1.3)*me*.6;
-      if (hueso > 4. && hueso < 6.) transformed.y += .014*sin(uTiempo*1.1 + position.x*1.7 + position.z*1.1);`,
-  cabeza: RUIDO, lumbre: '.8',
-  color: 'diffuseColor.rgb *= .84 + .34*smoothstep(.3, .7, ruido(vMundo.xz*2.1 + vMundo.y*1.7));',
-  normal: 'nm = normalize(vec3(nm.x, abs(nm.y) + .25, nm.z));',
+      if (hueso > 4. && hueso < 6.) transformed.y += .014*sin(uTiempo*1.1 + position.x*1.7 + position.z*1.1);${vertice}`,
+  cabeza: RUIDO + cabeza, lumbre: '.8', brillo,
+  color: 'diffuseColor.rgb *= .84 + .34*smoothstep(.3, .7, ruido(vMundo.xz*2.1 + vMundo.y*1.7));' + color,
+  normal: `${normal}nm = normalize(vec3(nm.x, abs(nm.y) + .25, nm.z));`,
 });
 /** Se riega por una curva: `f(x, z, i)` por cada punto que cabe. */
 export const alLargo = (puntos, cada, f) => { let falta = cada / 2, i = 0; for (let k = 1; k < puntos.length; k++) { const [a, b] = puntos[k - 1], [c, d] = puntos[k], L = Math.hypot(c - a, d - b); for (; falta < L; falta += cada) f(mezcla(a, c, falta / L), mezcla(b, d, falta / L), i++); falta -= L; } };

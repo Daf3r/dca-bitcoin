@@ -1,6 +1,7 @@
 // (651) La ficha del reino. Qué es cada cosa, en ../mundo.js.
 import { DE_PASO } from '../../../app/static/gato.js';
 import { trae } from './cocido.js';
+import { PATIO } from './suelo-puerta.js';
 import { mezcla, paso } from './util.js';
 
 export { enCampo } from './campo-plano.js';
@@ -64,6 +65,7 @@ export const PISA = (s) => 0.28 * paso(91.6, 93, s) - 0.14 * paso(226.6, 229, s)
 export const ALZA = (s) => 0.34 * paso(355, 360, s) * (1 - 0.5 * paso(370, 372, s));
 /** Al pie de la peña la hierba se vuelve tierra pisada, y la roca del suelo no se ve: la de verdad es la peña. La ermita (campo-plano.js: `RUINA`) lleva alrededor tierra y su sombra. */
 export const SUELO = {
+  ...PATIO,
   roca: '0.',
   senda: 'float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9); c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis); { vec2 e = P.xz - vec2(4.4, 60.8); e = vec2(e.x*.987 + e.y*.159, e.y*.987 - e.x*.159); float d = length(max(abs(e) - vec2(3.35, 2.95), 0.)), l = length(max(abs(e + vec2(1.6, -1.5)) - vec2(3., 2.7), 0.)); c = mix(c, vec3(.17,.27,.09), .5*smoothstep(.8, .1, d + (hf - .5)*.7)); c *= mix(.66, 1., smoothstep(0., .55, d))*mix(.70, 1., smoothstep(0., .7, l)); }',
   claro: '.7*pis',

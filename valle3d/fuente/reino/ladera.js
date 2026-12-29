@@ -14,7 +14,8 @@ import { empedrado } from './sendero.js';
 import { cerro, cuerpo, en, obra, PENAS, PUERTAS, TERRAPLEN } from './forma.js';
 import { altoDe, ANCLAS, arco, dovelas, lejosDe, LIGERA, P, PIEDRAS, S, todos, torre, vacia } from './taller.js';
 import { camino, largos, PARADAS, rellanos } from './terreno.js';
-import { andador, LOSA, MECE, tramosDe } from './tramos.js';
+import { MECE } from './losas.js';
+import { andador, LOSA, tramosDe } from './tramos.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
 import { cauce, SALE_AGUA } from './cascada.js';
@@ -37,7 +38,7 @@ function levanta(m) {
   gradas(m);
   plazoleta(m, { x: TERRAPLEN[0], y: rellanos.torre.y + 0.14, z: TERRAPLEN[1], r: 4.05 }, PARADAS[2], ['#d8cbb0', '#c7b897', '#e7dcc4']);
   balcon(rellanos.osos);
-  guardia(rellanos.cabana); puertaUno(PUERTAS[0]); puertaDos(PUERTAS[1]); puertaTres(PUERTAS[2]);
+  guardia(); puertaUno(PUERTAS[0]); puertaDos(PUERTAS[1]); puertaTres(PUERTAS[2]);
   muralla(0, 163, 131, { baja: 4.4 }); muralla(0, 112, 67.6, { baja: 4.4 }); muralla(0, 60, 47, { baja: 0.4 }); muralla(0, 47, 22, { baja: 4.8 }); muralla(0, 22, -8, { baja: 0.4 }); muralla(1, 166, 129); muralla(1, 108, 68, { baja: 2.4 }); muralla(1, 68, 44, { baja: 0.4 }); muralla(1, 44, 20);
   // Donde la peña ya defiende, solo un antepecho. Y el arco por donde sale el agua del reino.
   { const [x, z] = en(0, SALE_AGUA, 0.2), y = PENAS[0].piso(x), [a, b] = en(0, SALE_AGUA, -1), ry = Math.atan2(a - x, b - z); todos({ x, y, z, ry }, () => { S.pon(arco(6.2, 1.5, 3, -0.7, 1.9), PIEDRAS[1]).bloque(6.6, 0.36, 2.2, '#f6edd8', { y: 1.5, r: 0.06 }).caja(3.2, 4.4, 0.1, '#232b38', { y: -2.6, z: -0.5 }); for (const l of [-1, 1]) S.bloque(1, 6.6, 2.4, PIEDRAS[0], { x: l * 2.9, y: -1.8, z: 0.2, r: 0.1 }); dovelas(3, -0.7, 0.98); }); } muralla(2, 178, 146, { baja: 3 });

@@ -9,6 +9,7 @@ export const PORTON = ['#2f8a7c', '#b9482f', '#d08a2c', '#7a4526', '#8a3c62'];
 /** Cuántas van: de ahí salen sus colores. Se cuenta desde cero cada vez que se arma, para que cada casa tenga siempre los suyos. */
 let CASAS = 0;
 export const cuentaDeNuevo = () => { CASAS = 0; };
+export const cuentaUna = () => { CASAS++; };
 /** Una casa para un oso de aquí (3.4 m), con las paredes y las tejas de su anillo. `tipo`: 0, de entramado; 1, con torrecita; 2, con balcón y el techo de lado; 3, adosada, de una sola agua. `n`, pisos. */
 export function casa(x, y, z, ry, w, n, az, tipo = 0, anillo = 0) {
   const i = CASAS++, de = (l, k) => l[(i * k) % l.length], c = de(PAREDES_DE[anillo], 2), p = de(PORTON, 3), t = de(TECHOS_DE[anillo], 1), H = 4.5 + (n - 1) * 3.6, d = tipo === 3 ? 3.4 : 4.1, alto = tipo === 3 ? 2.2 : tipo === 2 ? 2.7 : w * 0.82, Z = d / 2;
