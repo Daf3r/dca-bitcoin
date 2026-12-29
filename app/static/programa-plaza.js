@@ -80,7 +80,7 @@ export const CARTELES = {
   calleLunes: ['La calle del pan', 'La osezna se detiene a mirar la canasta. Mientras tanto, el cartero pasa por detrás.'],
   calleMartes: ['Una carta para la escuela', 'La maestra levanta los ojos del libro. Una carta para ella y una osezna que espera su turno.'],
   calleMiercoles: ['Una canción de paso', 'El músico afina y la osezna se mece al compás. Hasta la maestra se queda a escuchar.'],
-  calleJueves: ['Primero pasa la maestra', 'Los dos van a pisar la misma losa. El cartero espera a que pase la maestra y sigue su camino.'],
+  calleJueves: ['Después de usted', 'Los dos llegan a la misma losa. El cartero deja pasar a la maestra.'],
   calleViernes: ['La vuelta del globero', 'Por encima de las orejas de la osezna, el manojo de globos de la última vuelta.'],
   calleSabado: ['Juntas hasta la fuente', 'La maestra y la osezna caminan a la par. Dejan pasar al cartero antes de dar la vuelta.'],
   calleDomingo: ['La última página', 'El cartero para en seco. La maestra está leyendo el final del cuento y nadie se lo quiere perder.'],

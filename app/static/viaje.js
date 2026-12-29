@@ -30,7 +30,11 @@ export function agendaDe(f, plaza) {
   return r.filter(([, m]) => m && MOMENTOS[m]);
 }
 /** Lo que en la foto del día se turna con lo de diario: vuelve muchas veces al año. Y lo que no se retrata: la plaza está vacía o durmiendo. */
-const SE_TURNAN = new Set(['lluvia', 'chubasco', 'posada', 'cuentos', 'obra', 'ensayo', 'barquitos', 'villancico']), SIN_FOTO = new Set(['noche', 'fogata', 'misa', 'silencio', 'misareal']);
+const SE_TURNAN = new Set([
+  'lluvia', 'chubasco', 'posada', 'cuentos', 'obra', 'ensayo', 'barquitos', 'villancico',
+  // Los cinco vuelven casi todos los días. Pueden salir en el álbum, pero no desplazan a las fiestas.
+  'reparten', 'arribaCartas', 'comen', 'siestaTres', 'cocina',
+]), SIN_FOTO = new Set(['noche', 'fogata', 'misa', 'silencio', 'misareal']);
 /**
  * (603) La foto del día de una fecha: a qué hora la tomó (`h`), qué pasaba en la plaza (`m`) y en qué segundo del valle (`t`). Si ese día hubo
  * algo especial, es eso; si no, cada día un rato distinto.
