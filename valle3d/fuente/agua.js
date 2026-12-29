@@ -6,6 +6,8 @@ import { MAR } from './mundo.js';
 import { AGUA, LIMITE, mapaAlturas } from './terreno.js';
 
 export const UA = { uAgua: { value: new T.Color() }, uAguaBaja: { value: new T.Color() }, uBrillo: { value: new T.Color() }, uRio: { value: new T.Color() }, uRioBajo: { value: new T.Color() }, uEspuma: { value: new T.Color() }, uPlata: { value: 0 } }; // `uPlata`: (531) el camino de la luna llena, de 0 a 1
+/** El camino de luz bajo el sol o la luna. Un mundo puede traer el suyo (`MAR.camino`). */
+const CAMINO = 'c += uBrillo*(smoothstep(.9965, 1., az)*.70 + smoothstep(.975, 1., az)*.08)*(.35 + .65*uNoche + .3*smoothstep(.16, .2, uNoche)*(1.-uNoche))*smoothstep(.50, .74, ch);';
 export function agua(w, h) {
   const g = new T.PlaneGeometry(3400, 1500), propios = { uAlturas: { value: mapaAlturas() }, uLim: { value: new T.Vector4(LIMITE.x0, LIMITE.z0, LIMITE.x1 - LIMITE.x0, LIMITE.z1 - LIMITE.z0) } };
   const m = new Reflector(g, {
@@ -37,7 +39,7 @@ export function agua(w, h) {
           // El camino de luz bajo el sol o la luna.
           float az = dot(normalize(v.xz), normalize(uSolVista.xz));
           float ch = ruido(vec2(P.x*mix(.9,.11,lejos), P.z*mix(3.,.5,lejos) - t*.7))*.6 + ruido(vec2(P.x*.3 - t*.2, P.z*.9))*.5;
-          c += uBrillo*(smoothstep(.9965, 1., az)*.70 + smoothstep(.975, 1., az)*.08)*(.35 + .65*uNoche + .3*step(.2,uNoche)*(1.-uNoche))*smoothstep(.50, .74, ch);
+          ${MAR.camino ?? CAMINO}
           // La luna llena: el camino se abre y el lago entero se llena de escamas de plata.
           if (uPlata > .01) c += uBrillo*uPlata*(smoothstep(.90, 1., az)*.34 + .20)*smoothstep(mix(.56, .46, smoothstep(.95, 1., az)), .80, ch);
           // Espuma: una línea que respira junto a la orilla.

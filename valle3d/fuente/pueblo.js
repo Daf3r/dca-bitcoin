@@ -506,10 +506,12 @@ function bici(m, x, z, ry) {
 }
 /** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. `seco`, de 0 a 1: cuánto se dora esta planta en la época seca (epoca.js); en negativo, cada hoja
  * según su color, para lo que va junto en una sola malla: el pasto claro se seca y los pinos no. */
-export function hojasMate({ seco = 0, ...op } = {}) {
+export function hojasMate({ seco = 0, luna = false, ...op } = {}) {
   return mate({ ...op, uniforms: { uSeco: { value: seco } } }, {
+    // (873) De noche, un filo de luna en el borde de las copas: así no se vuelven una sola mancha.
+    ...(luna && { brillo: `if (uNoche > .01) { vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz); outgoingLight += uNieblaSol*uNoche*.42*smoothstep(.25, .95, dot(nw, uLuzDe))*pow(1. - abs(dot(nw, normalize(cameraPosition - vMundo))), 1.6); }` }),
     liso: true,
-    cabezaV: '', cabeza: `uniform float uPaseo;${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
+    cabezaV: '', cabeza: `uniform float uPaseo;${luna ? 'uniform vec3 uLuzDe;' : ''}${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
     vertice: `
       #ifdef USE_INSTANCING
       float fz = instanceMatrix[3].x*.31 + instanceMatrix[3].z*.23;

@@ -33,7 +33,7 @@ export function confines() {
 }
 function enLaBruma(m) {
   // Las ventanas son lo único tan claro de la malla: por eso saben encenderse.
-  const o = new T.Mesh(m.geometria(), mate({}, { seco: true, color: 'float ven = step(.97, diffuseColor.r); diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche)*(1. - ven));', brillo: 'outgoingLight = mix(outgoingLight, mix(outgoingLight*.8, vec3(2.1, 1.25, .42), uNoche), ven);' }));
+  const o = new T.Mesh(m.geometria(), mate({}, { seco: true, color: 'float ven = step(.97, diffuseColor.r); diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), smoothstep(0., .15, uNoche)*(1. - ven));', brillo: 'outgoingLight = mix(outgoingLight, mix(outgoingLight*.8, vec3(2.1, 1.25, .42), uNoche), ven);' }));
   o.frustumCulled = false;
   return [o];
 }

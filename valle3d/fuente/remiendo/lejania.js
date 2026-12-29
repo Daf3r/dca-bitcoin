@@ -16,7 +16,7 @@ export function lejania() {
   // Una orilla de algodón cálido sobre la sombra malva de cada banco.
   const nube = { frecuencia: 0.009, vuelo: 0.2, luz: '#ffeed3' };
   // Sin mar debajo se les vería el pie: abajo se deshacen en la bruma.
-  const de = (sube) => mate({ transparent: true }, { color: `diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche)); diffuseColor.a *= smoothstep(-1., ${sube}., vMundo.y - max(cameraPosition.y - 26., 0.)*1.1);` }), lejos = de(26);
+  const de = (sube) => mate({ transparent: true }, { color: `diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), smoothstep(0., .15, uNoche)); diffuseColor.a *= smoothstep(-1., ${sube}., vMundo.y - max(cameraPosition.y - 26., 0.)*1.1);` }), lejos = de(26);
   G.add(
     new T.Mesh(sierra({ ...nube, cresta: (px) => 352 - bolas(px * 0.8, 5) * 60, d: 1250, fondo: 260, filas: 12, abajo: '#9eb3d2', arriba: '#fff0d8', ancho: 0.03, salto: 12 }), lejos),
     new T.Mesh(sierra({ ...nube, cresta: banco(372, 46, 3), d: 1000, fondo: 130, filas: 6, abajo: '#acbfd7', arriba: '#fff6e8' }), lejos),

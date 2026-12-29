@@ -1,6 +1,7 @@
 // Bosque, matas, juncos, flores y piedras: cada especie es una geometría repetida con instancias.
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { agrupa } from './arbolado.js';
 import { deHojas, florido, pino, redondo } from './arboleda.js';
 import { roca } from './camino.js';
 import { aLienzo, enPlano, F, OJO } from './encuadre.js';
@@ -244,6 +245,7 @@ export function vegetacion(franjas = 1) {
     const p = enPlano(px, py, 0.3);
     piedras[Math.round(px) % 3].push([p.x, altura(p.x, p.z) - 0.25, p.z, s, '#8d8fa6']);
   }
+  agrupa(pinos, { libre, tapa });
   // Nada alto bajo el cable del teleférico ni delante de sus estaciones, y nada en los claros donde se paran los animales.
   const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || reservaAnterior(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enCampo(x, z, r * s) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);

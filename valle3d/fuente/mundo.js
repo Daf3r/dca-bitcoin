@@ -35,7 +35,8 @@ export const AIRE = {};
 /** (661) Nubes de más, encima del horizonte (cielo.js: `B`). @type {number[][]} */
 export const CUMULOS = [];
 /** (661) Lo que se le suma al sombreador del agua (agua.js): lo que va antes de `main`, dónde se acaba, lo que tiñe el fondo y su espuma. Y lo que cambia en el color del suelo (suelo.js: `PIEL`). Aquí, el rincón de la laguna (860). */
-export { MAR_VIVO as MAR, SUELO_VIVO as SUELO } from './laguna-viva.js';
+export { MAR_LAGO as MAR } from './lago-vivo.js';
+export { SUELO_LADERA as SUELO } from './ladera-viva.js';
 /** (489) Dónde se busca sitio a un letrero: `entre`, metros de camino de uno a otro; `cerca`, hasta cuántos metros más arriba; `lejos`, los que puede bajar; `lados`, a cuánto del camino, y `junto`, con «Tú» parado ahí;
  * `aire`, lo menos que deja al camino, y `cae`, lo que cuesta cada metro de desnivel. `sobre`: donde el camino va sobre un muro,
  * los sitios que sí tienen piso, [metros, a qué lado y a cuánto, cuánto más alto que el camino]. */
