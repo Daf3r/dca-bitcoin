@@ -43,7 +43,7 @@ for (const [libro, items] of Object.entries(LIBROS)) for (let dia = '2026-12-12'
     assert.equal(l[0].min, ABRE + 5);
     assert.equal(l.at(-1).min, CIERRA - 5);
     const recuerda = l.flatMap((t, i) => (t.programa?.familia === 'recuerdo' ? [i] : []));
-    assert.ok(recuerda.every((i, k) => !k || i - recuerda[k - 1] >= CADA_RECUERDO), `${donde}: dos recuerdos en menos de media hora`);
+    assert.ok(recuerda.every((i, k) => !k || i - recuerda[k - 1] >= CADA_RECUERDO), `${donde}: dos recuerdos en menos de una hora`);
     l.forEach(({ min, programa: p }, i) => {
       if (!p) return;
       const antes = van.get(p.id);

@@ -2049,6 +2049,8 @@ export async function montar(lienzo, op) {
       /** (807) Quién hace algo ahora (actos.js), y la cámara hasta uno de ellos: `dura`, los segundos que se va a quedar. */
       actos, get mirones() { return mirones; }, get acto() { return cual === 'acto' ? mirones.este : null; },
       mira(a, calma, dura) { mirones.escoge(a, dura); ve('acto', calma); },
+      /** (811) Alguien a quien acompañar un rato, o nada. */
+      rato: async (de, n = 0) => { actos(); return mirones?.rato(de, n) ?? null; },
       /** Los metros que hay de la cámara a una vista. */
       lejos: (k) => vista(k).p.distanceTo(cam.position),
       /** Lo que el valle les presta a esas escenas. Lo usan las pruebas. */

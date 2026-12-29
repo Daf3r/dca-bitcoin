@@ -366,6 +366,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [808 · El recuerdo de cada mundo](campamentos/808-el-recuerdo-de-cada-mundo.md): lo que se quitó y lo que quedó de cada mapa.
 - [809 · El saldo vuelve atrás](campamentos/809-el-saldo-vuelve-atras.md): el recuerdo que escogió el dueño, segundo a segundo, dónde se para cada quien y la historia completa en la tele.
 - [810 · La tele, todo el día](campamentos/810-la-tele-todo-el-dia.md): qué se ve en un día entero en la computadora, cuánto ocupa y qué no la corta.
+- [811 · Un rato con alguien](campamentos/811-un-rato-con-alguien.md): la cámara acompaña a un hermano, a Puppy o a un vecino, a su paso y a su altura.
 - [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
 - [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.

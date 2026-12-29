@@ -2,6 +2,7 @@
 // y busca desde dónde se le ve entero. Quien se añada mañana entra solo, porque es un oso más (osos.js: HECHOS). Quien además lleve la cuenta de lo suyo puede decirlo con `anota`: así la
 // cámara llega cuando empieza y se queda hasta que termina. A dónde se va cada vez lo decide la app (director-tele.js).
 import * as T from 'three';
+import { acompana } from './acompana.js';
 import { HECHOS } from './osos.js';
 import { altura } from './terreno.js';
 import { aRatos, sondea } from './tapado.js';
@@ -19,12 +20,16 @@ const JUNTOS = 4.8, ANCHO = 13, CERCANOS = 20, DE_FRENTE = 15;
 const ABARCA = 5.8, FOV = 30, GIROS = [0, 0.2, -0.2, 0.4, -0.4, 0.62, -0.62, 0.85, -0.85], ALZAS = [0.17, 0.24, 0.12, 0.33], ABRE = [1, 1.18, 1.36], LADOS = [0.1, 0, 0.2, -0.1, 0.3];
 /** Metros que la cámara se corre de lado mientras mira: apenas se nota, y la pantalla no se queda quieta. */
 const CORRE = 1.3;
+/** Los que se turnan en «Un rato con un hermano». */
+const CUATRO = ['guia', 'chiquitin', 'camisita', 'peque'];
+/** Lo que hacen en su casa y vale la pena ver de cerca. */
+const EN_CASA = new Set(['cenan', 'cuento', 'despiertan']);
 /** Donde va la placa del saldo, en la pantalla, de −1 a 1: que ninguna cara quede debajo. */
 const PLACA = [-1, -0.2, 0.28, 1];
 
 /**
  * Lo que pasa: `lleva` y `falta`, en segundos (negativo, si aún no empieza; `Infinity`, si no se sabe); `viveza`, de 0 a 1.
- * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, gente?: any[], quienes?: any[] }} Acto
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, gente?: any[], quienes?: any[], sigue?: any }} Acto
  * `lugar`: la vista que ya tiene (montar.js: VISTAS); `plano`: su cámara, si es suya; sin ninguna de las dos, se le busca.
  */
 /** @type {Map<string, (v: any) => { actos?: Acto[], de?: string, son?: any[] } | null>} */
@@ -233,11 +238,32 @@ export function actos(v) {
     },
     /** La cámara va a ir con este: lo dice la app justo antes de volar (`ve('acto')`). */
     escoge(/** @type {Acto} */ a, dura = 50) { este = { ...a, desde: v.reloj, dura, x: 0, gira: 0, t: v.reloj }; },
+    /** (811) «Un rato con…»: a quién se acompaña, y desde dónde. `de`: 'hermano', uno distinto cada vez (`n`); 'peluche', el cachorrito; 'vecino', alguien del pueblo que ande en algo. Si los de la familia están sentados en su
+     * casa, que ya se ve en su vista, se va con un vecino. Si a nadie se le ve bien, nada. @param {string} de @param {number} n @returns {Promise<Acto | null>} */
+    async rato(de, n) {
+      if (!tapa.lista(v.momento)) return null;
+      mira();
+      const { c } = clases(), a = v.her.anda, enAlgo = Boolean(a && !a.van && (a.fuera || EN_CASA.has(a.rato))), suyos = gente.filter((q) => c.get(q.s) === 'hermanos'), guia = suyos.find((q) => q.quien === 'guia');
+      let l = suyos.filter((q) => (de === 'hermano' ? enAlgo && CUATRO.includes(q.quien) : q.quien === de && (enAlgo || !guia || hypot(q.x - guia.x, q.z - guia.z) > CERCANOS)));
+      const turno1 = (/** @type {any} */ q) => (CUATRO.indexOf(q.quien) + n) % 4;
+      l.sort((x, z) => turno1(x) - turno1(z));
+      if (!l.length) {
+        const va = (/** @type {any} */ q) => q.vivo + (q.anda > 0.2 ? 0.4 : 0);
+        l = gente.filter((q) => !c.has(q.s) && q.vivo > 0.3).sort((x, z) => va(z) - va(x));
+        l.unshift(...l.splice(n % min(3, max(1, l.length)), 1));
+      }
+      for (const { s, quien } of l.slice(0, 5)) {
+        const sigue = acompana(v, { tapa, nota, camara, mira, gente: () => gente }, s);
+        if ((await aRatos(sigue.elige())) < 2.6) return { id: `rato:${quien}`, clase: c.get(s) ?? 'vecinos', viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], sigue };
+      }
+      return null;
+    },
     /** Cómo va el que se mira: si se fue o ya no hace nada, la app busca otro. */
     get este() {
       if (!este?.quienes) return este && { id: este.id, viveza: 1, cabe: true };
       const q = este.quienes.map((/** @type {any} */ s) => gente.find((x) => x.s === s)).filter(Boolean);
       if (!q.length) return { id: este.id, viveza: 0, cabe: false };
+      if (este.sigue) return { id: este.id, viveza: 1, cabe: true, quienes: q };
       const { p, o, fov } = este.plano, F = camara(p, o.clone().sub(p).applyAxisAngle(Y, este.gira).add(p), fov), dentro = q.filter((/** @type {any} */ x) => { const [a, , c] = enPantalla(F, max(1.2, v.as), x); return a > -1 && c < 1; });
       return { id: este.id, viveza: max(...q.map((/** @type {any} */ x) => x.vivo)), cabe: dentro.length >= q.length * 0.5, quienes: q };
     },
@@ -249,6 +275,7 @@ export function actos(v) {
     get pose() {
       const { p, o, fov, lado } = este.plano, t = v.reloj, dt = tope(t - este.t, 0, 0.25), d = lado ?? camara(p, o, fov).d;
       este.t = t;
+      if (este.sigue) return este.sigue.pose(t, dt, tope((t - este.desde) / este.dura));
       if (este.quienes && dt) {
         // Solo voltea si alguien del grupo se va a salir, y lo justo: con dos niños corriendo alrededor de la fuente la cámara se queda quieta, y no parte a los de la orilla.
         // Cuenta también dónde estará en segundo y medio: si no, quien cruza el prado corriendo llega al borde antes que ella.

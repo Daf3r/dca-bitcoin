@@ -24,10 +24,9 @@ const entre = (a, b) => (/** @type {number} */ h) => h >= a && h < b;
 export const PROGRAMAS = [
   { id: 'cuestaAbajo', familia: 'juego', titulo: 'Cuesta abajo', que: 'Algo se escapa de la cumbre y baja rodando todo el camino, hasta el pie.', hecho: true, cuando: entre(6, 18.4) },
   { id: 'luzPorSemana', familia: 'cielo', titulo: 'Una luz por cada semana', que: 'Los faroles del camino sueltan su luz y dibujan algo en el cielo: una estrella por cada semana con compra.', hecho: true, cuando: (h, d) => h >= 18.8 && (d.faroles ?? 9) > 0 },
-  { id: 'rato:panadera', familia: 'rato', titulo: 'Un rato con la panadera', que: 'Se la acompaña a su paso y a su altura: el horno, la canasta, la primera puerta.', hecho: false, cuando: entre(5, 9) },
-  { id: 'rato:cartero', familia: 'rato', titulo: 'Un rato con el cartero', que: 'De casa en casa con la valija, mirando el pueblo desde donde él lo mira.', hecho: false, cuando: entre(8, 17) },
-  { id: 'rato:peluche', familia: 'rato', titulo: 'Un rato con el cachorrito', que: 'Lo que está cocinando, desde la altura de su mesa.', hecho: false, cuando: entre(6, 21.5) },
-  { id: 'rato:hermano', familia: 'rato', titulo: 'Un rato con un hermano', que: 'Cada día uno distinto, en lo que ande.', hecho: false, cuando: entre(7, 20) },
+  { id: 'rato:hermano', familia: 'rato', titulo: 'Un rato con un hermano', que: 'Cada día uno distinto, en lo que ande, a su paso y a su altura. Al final se ve con quién estaba.', hecho: true, cuando: entre(6, 21.8) },
+  { id: 'rato:peluche', familia: 'rato', titulo: 'Un rato con el cachorrito', que: 'Lo que está cocinando o jugando, desde su altura.', hecho: true, cuando: entre(6, 21.8) },
+  { id: 'rato:vecino', familia: 'rato', titulo: 'Un rato con un vecino', que: 'El cartero de casa en casa, la panadera en su puerta, quien vaya en el globo: el que ande en algo.', hecho: true, cuando: entre(5, 21.8) },
   { id: 'gato', familia: 'viaje', titulo: 'A la altura del gato', que: 'Los techos y los muros, siguiéndole la cola.', hecho: false, cuando: entre(6, 22) },
   { id: 'cabina', familia: 'viaje', titulo: 'Un viaje en la cabina', que: 'El teleférico sube con la ventana abierta.', hecho: false, cuando: (h, d) => h >= 6 && h < 22 && (d.cabina?.(h) ?? true) },
   { id: 'cuadro:rio', familia: 'cuadro', titulo: 'El río del año', que: 'De la cascada a la laguna: cada mes, un tramo de agua.', hecho: false, cuando: entre(6, 18) },
@@ -48,8 +47,8 @@ export const FIJOS = {
   [5 * 60 + 5]: { id: 'amanece', familia: 'pueblo', titulo: 'Casa por casa', que: 'El pueblo despierta: una ventana, un humo, una puerta.', hecho: false },
   [22 * 60 + 55]: { id: 'buenasNoches', familia: 'pueblo', titulo: 'Buenas noches', que: 'Las ventanas se apagan una por una. La última, la de la librería.', hecho: false },
 };
-/** Entre un recuerdo y otro, media hora: aunque el día sea distinto, el gesto es el mismo y cansaría. */
-export const CADA_RECUERDO = 3;
+/** Entre un recuerdo y otro, una hora: aunque el día sea distinto, el gesto es el mismo, y hay quien tiene la tele puesta todo el día. (810) */
+export const CADA_RECUERDO = 6;
 /** Los turnos en que se dice «Hace un año», si hoy se cumple. */
 const ANIVERSARIO = [8 * 60 + 15, 12 * 60 + 45, 19 * 60 + 35];
 /** Un número parejo de 0 a 1 para ese día y ese programa: lo que hace que mañana el orden sea otro. */
@@ -77,6 +76,8 @@ export function parrillaDelDia(d, { montados = false } = {}) {
       // Primero lo que pide el rato, después lo que hoy no ha salido o lleva más sin salir; y entre iguales, la suerte del día.
       const nota = (p) => (p.peso ?? 0) * 100 + Math.min(40, i - (ultima.get(p.id) ?? -99)) + (p.familia === 'recuerdo' ? 4 : 0) + 9 * suerte(`${d.dia} ${p.id} ${Math.floor(i / DESCANSA)}`);
       va = otros.sort((a, b) => nota(b) - nota(a))[0] ?? null;
+      // Si queda uno solo y se acaba de ver otro, espera un turno: así no salen todos al empezar la hora y después nada. (810)
+      if (montados && va && otros.length === 1 && !va.peso && va.familia !== 'recuerdo' && l.at(-1)?.programa) va = null;
     }
     if (va) { ultima.set(va.id, i); deFamilia.set(va.familia, i); }
     l.push({ min, programa: va });

@@ -130,17 +130,23 @@ async function alCielo({ hasta, dura }, { alAlzar, alLlegar, alVolver }) {
 /** El que corre ahora: `corta`, para lo que no puede esperar. @type {{ corta: (ya: () => void, deUna?: boolean) => void, pasa?: (n: number) => boolean } | null} */
 let viva = null;
 let hecho = -1;
+/** El programa que aún va de camino a la portada para empezar: si entra una compra, no se le espera. @type {object | null} */
+let previa = null;
+/** Lo que dura «Un rato con…», con el vuelo de ida. */
+const RATO = 48;
 /** Si ya han pasado estos segundos del turno, se deja para el siguiente: a medias no se entiende. */
 const TARDE_YA = 9, TURNO = 40;
 /** Empieza un programa: un recuerdo o, por su nombre, una escena. @param {import('./tele-recuerdos.js').Recuerdo | string} que @param {boolean} [seguidos] de ese recuerdo se sigue con los demás, hasta hoy */
 function envivo(que, seguidos = false) {
   if (!puede()) return false;
   const t = tanda(), v = valle;
+  previa = volando;
   t.hace(async () => {
     const url = new URL('./tele-viaje.js', import.meta.url);
     url.search = new URL(import.meta.url).search;
     const { alRecuerdo, enEscena } = await import(url.href);
     await aCasa(t);
+    previa = null;
     raiz.setAttribute('data-tv-vuela', typeof que === 'string' ? que : 'recuerdo');
     let fin = false;
     const alFin = () => { fin = true; }, lista = typeof que === 'string' ? [] : losRecuerdos(), i = typeof que === 'string' ? -1 : lista.findIndex((r) => r.m === que.m), suya = await (typeof que === 'string' ? enEscena(v, que, { alFin }) : alRecuerdo(v, i < 0 ? [que] : lista, Math.max(0, i), { libro: true, seguidos, alFin }));
@@ -161,6 +167,19 @@ function pasa(n) {
   viva = null;
   v.corta(() => { lugar = 'portada'; t.hace(() => acaba(t)); });
 }
+/** (811) «Un rato con…»: la cámara acompaña a alguien. Es un paseo más, así que el saldo se queda y una compra lo corta igual. @param {string} de */
+function rato(de) {
+  const t = tanda(), v = valle, n = Math.floor(Date.parse(cielo.dia()) / 864e5);
+  previa = volando;
+  t.hace(async () => {
+    await aCasa(t);
+    const acto = await v.tele.rato(de, n);
+    await t.hasta(() => true);
+    volando = previa = null;
+    if (acto) ve('acto', cielo.hora() >= 19 ? 5 : 4.2, RATO, { id: acto.id, parte: acto.clase === 'hermanos' ? 'hermanos' : 'plaza', acto });
+  });
+  return true;
+}
 /** La parrilla de hoy, con lo que ya está montado. Se rehace si cambia el día o el libro. */
 let deHoy = { clave: '', lista: [] };
 function parrilla() {
@@ -175,10 +194,12 @@ function turno(marco) {
   hecho = marco.vuelta;
   if (TURNO - marco.faltaMs / 1000 > TARDE_YA) return true;
   const va = turnoDeHora(parrilla(), cielo.hora())?.programa;
-  return va ? envivo(va.recuerdo ?? va.id) : true;
+  if (!va) return true;
+  return va.id.startsWith('rato:') ? rato(va.id.slice(5)) : envivo(va.recuerdo ?? va.id);
 }
 /** Lo que se estaba viendo deja el sitio, sin cortes. Devuelve si había algo. */
 function cedeA(/** @type {() => void} */ ya, deUna = false) {
+  if (!viva && volando && volando === previa) { volando = previa = null; ya(); return true; }
   if (!viva) return false;
   const v = viva;
   viva = null;
@@ -257,7 +278,7 @@ export function enTele(suyo, campos) {
   suyo.tele.pon(true);
   suyo.raton(0, 0);
   tele.letrero = suyo.tele.letrero;
-  Object.assign(tele, { compra, meta, reparte, turno, envivo, historia, pasa, claro: () => suyo.tele.claro });
+  Object.assign(tele, { compra, meta, reparte, turno, envivo, rato, historia, pasa, claro: () => suyo.tele.claro });
   tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);
