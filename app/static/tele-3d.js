@@ -53,7 +53,7 @@ function ve(k, calma, segundos, { id = k === 'portada' ? 'casa' : k, parte = PAR
   donde = null;
   const antes = vistos.at(-1);
   if (antes) antes.hasta = desde;
-  vistos = [...vistos.slice(-60), { id, parte, lugar: k, desde, hasta: Infinity }];
+  vistos = [...vistos.slice(-60), { id, parte, lugar: k, desde, hasta: Infinity, con: acto?.con }];
   // La placa del saldo mide lo que miden sus dos renglones, que cambian con la cifra.
   const saldo = $('t-saldo').closest('.saldo'), { left: x0, top } = saldo.getBoundingClientRect();
   const host = $('montana').parentElement, ancho = Math.ceil(Math.max(...[...saldo.querySelectorAll('#s-saldo-v > *, #tv-fija')].map((e) => e.getBoundingClientRect().right)) - x0);
@@ -171,6 +171,9 @@ function rato(de) {
   previa = volando;
   t.hace(async () => {
     await aCasa(t);
+    // Si el cartero aún no trae la carta de esta hora, sale ahora y la cámara va con él.
+    const carta = de === 'vecino' && tele.carta?.();
+    if (carta) v.tele.reparte(carta);
     const acto = await v.tele.rato(de, n), ida = cielo.hora() >= 19 ? 5 : 4.2;
     // Se llega cuando el gesto empieza, no a la mitad: si se sabe cuándo, se espera en la portada.
     await t.dura(Math.max(0, (acto?.en() ?? 0) - ida));

@@ -13,6 +13,8 @@ const LADOS = [0, 0.24, -0.24, 0.5, -0.5, 0.8, -0.8, 1.15, -1.15, 1.6, -1.6], AL
 const CHICO = 2.6, MENOS_CHICO = 7, BAJAS = [0.05, 0.1, 0.18];
 /** Cuánto se acerca a ver el gesto de quien está quieto, y lo que mide el globo entero, en metros. */
 const GESTO = 0.74, GLOBO = 13;
+/** Cómo puede alejarse al final: cuánto se abre y cuánto sube. */
+const FINES = [[1.6, 0.12], [1.6, 0.26], [1.6, 0.03], [1.38, 0.12], [1.38, 0.28], [1.2, 0.08], [1.05, 0.05]];
 /** Cuánto antes se mira lo que viene, en segundos. */
 const ANTES = 1.7;
 /** Lo que se le deja andar sin que la cámara lo siga, en metros; con qué soltura lo sigue, le da la vuelta y qué tan de prisa puede hacerlo, en radianes por segundo. */
@@ -22,10 +24,10 @@ const RONDA = 0.022;
 
 /**
  * @param {any} v lo que presta el valle @param {any} m `{ tapa, nota, camara, pantalla, gente, mira, suyos, globo }`, de actos.js @param {any} s el oso
- * @param {{ luego?: any, quieto?: boolean, vuela?: boolean }} [como] a quién se pasa a la mitad, si no se va a mover, y si va en el globo
+ * @param {{ luego?: any, quieto?: boolean, vuela?: boolean, lleva?: any }} [como] a quién se pasa a la mitad, si no se va a mover, si va en el globo, y a dónde lleva algo: `{ llega, x }`, en qué segundo y hacia dónde se abre la toma para que quepa
  * @returns {{ elige: () => Generator<void, number>, arranca: () => void, pose: (t: number, dt: number, u: number) => any, toma: any, quien: any }}
  */
-export function acompana(v, m, s, { luego = null, quieto = false, vuela = false } = {}) {
+export function acompana(v, m, s, { luego = null, quieto = false, vuela = false, lleva = null } = {}) {
   const { tapa, nota, camara, pantalla } = m, as = max(1.2, v.as), suyo = () => m.gente().find((/** @type {any} */ q) => q.s === s), aqui = () => new T.Vector3().setFromMatrixPosition(s.obj.matrixWorld), talla = () => suyo()?.alto ?? 3, abarca = (/** @type {number} */ a) => (vuela ? GLOBO : max(a < CHICO ? MENOS_CHICO : MENOS, ABARCA * a));
   /** Lo que mide y lo que abarca la toma: al pasar a otro, cambian suave. */
   let alto = talla(), H = abarca(alto);
@@ -39,6 +41,8 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false 
   let mejor = null;
   const dos = Boolean(luego);
   let suyoMal = 0, rumbo = 1, va = 0, cambio = -99;
+  /** Cómo se aleja al final: cuánto se abre y cuánto sube. Se escoge a la mitad, por dónde no estorbe nada. */
+  let fin = [1.6, 0.12], finMal = Infinity, pruebaF = 0;
   /** Lo malo que sería seguir un poco hacia cada lado. */
   const aLado = [9, 9];
   const toma = (/** @type {T.Vector3} */ q, /** @type {number} */ g, /** @type {number} */ a, abre = 1) => {
@@ -46,12 +50,12 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false 
     return { p: new T.Vector3(q.x + dx * d * cos(a), y + d * sin(a), q.z + dz * d * cos(a)), o: new T.Vector3(q.x - dz * lado, y + H * abre * 0.07, q.z + dx * lado), fov: FOV };
   };
   /** El globo, que no es de nadie y es enorme: que no pase por delante ni quede partido por el borde, ahora ni en los próximos segundos. */
-  function estorba(/** @type {number} */ g, /** @type {number} */ a, /** @type {any} */ q) {
+  function estorba(/** @type {number} */ g, /** @type {number} */ a, /** @type {any} */ q, abre = 1) {
     const b = !vuela && m.globo();
     if (!b) return 0;
     let n = 0;
     for (const w of [0, ANTES, 4.5]) {
-      const { p, o } = toma(new T.Vector3(q.x, q.y, q.z), g, a), F = camara(p, o, FOV), [l, y0, r, y1, f] = pantalla(F, as, { x: b.x + viento.x * w, y: b.y + viento.y * w, z: b.z + viento.z * w, alto: GLOBO }), [a1, b1, c1, d1, f1] = pantalla(F, as, q);
+      const { p, o } = toma(new T.Vector3(q.x, q.y, q.z), g, a, abre), F = camara(p, o, FOV), [l, y0, r, y1, f] = pantalla(F, as, { x: b.x + viento.x * w, y: b.y + viento.y * w, z: b.z + viento.z * w, alto: GLOBO }), [a1, b1, c1, d1, f1] = pantalla(F, as, q);
       if (f < 1 || r < -1 || l > 1 || y1 < -1 || y0 > 1) continue;
       if (l < -1 || r > 1 || y1 > 1) n += 0.9 * min(1.4, 45 / f);
       if (f < f1 && r > a1 && l < c1 && y1 > b1 && y0 < d1) n += 1.5;
@@ -59,19 +63,21 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false 
     return n;
   }
   /** Lo que tiene de malo mirarlo así, ahora y dentro de un momento. */
-  function mal(/** @type {number} */ g, /** @type {number} */ a, /** @type {any} */ q) {
+  function mal(/** @type {number} */ g, /** @type {number} */ a, /** @type {any} */ q, abre = 1) {
     let n = 0;
     for (const w of [0, ANTES]) {
-      const x = q.x + q.rumbo.x * w, z = q.z + q.rumbo.z * w, C = new T.Vector3(x, q.y, z), { p, o } = toma(C, g, a), F = camara(p, o, FOV);
-      n += (tapa.libre(p, 1.6) ? 0 : 6) + (1 - tapa.ve(p, { ...q, x, z })) * 5 + tapa.cerca(F, as) * 3;
+      const x = q.x + q.rumbo.x * w, z = q.z + q.rumbo.z * w, C = new T.Vector3(x, q.y, z), { p, o } = toma(C, g, a, abre), F = camara(p, o, FOV);
+      n += (tapa.libre(p, 1.6) ? 0 : 6) + (1 - tapa.ve(p, { ...q, x, z })) * 5 + tapa.cerca(F, as) * 6;
       if (!w) {
         n += nota(F, as, [q]);
+        // A quien está quieto se le va a ver el gesto: de frente.
+        if (quieto) n += 0.8 * (1 - cos(q.g - atan2(p.x - q.x, p.z - q.z)));
         // Los suyos, detrás: quien queda entre la cámara y él se lleva la toma.
         const yo = pantalla(F, as, q)[4];
         for (const o1 of m.gente()) if (o1.s !== s && m.suyos(o1.s, s)) { const [l, , r, , f] = pantalla(F, as, o1); if (f > 1 && f < yo - 0.8 && r > -1 && l < 1) n += 0.55; }
       }
     }
-    return n + abs(a - alzas[0]) * 1.5 + estorba(g, a, q);
+    return n + abs(a - alzas[0]) * 1.5 + estorba(g, a, q, abre);
   }
   const Y = (/** @type {T.Vector3} */ p) => max(p.y, altura(p.x, p.z) + 1.1);
   return {
@@ -132,9 +138,18 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false 
         if (!bien(rumbo) && bien(-rumbo)) rumbo = -rumbo;
         va += ((bien(rumbo) ? rumbo * RONDA * (1 - 0.7 * tope(q.anda / 0.8)) : 0) - va) * (1 - Math.exp(-dt * 0.8));
         quiere += va * dt;
+        // Cómo alejarse, uno en cada cuadro: el que menos estorbos meta por la orilla, y de esos el que más se abra.
+        if (u > 0.5 && u < 0.74) {
+          const f = FINES[pruebaF++ % FINES.length], n1 = mal(quiere, quiereA + f[1], q, f[0]) + (1.7 - f[0]) * 1.2 + abs(f[1] - 0.12) * 2;
+          if (f === fin || n1 < finMal) { fin = f; finMal = n1; }
+        }
       }
+      // Lo que lleva, a donde lo lleva: se abre de frente, para que quepan los dos.
+      const L = lleva ? paso(lleva.llega - 7, lleva.llega - 1, t) : 0;
+      if (L > 0) { quiere = 0.1; quiereA = 0.08; }
       // Al final se aleja y sube: se ve dónde estaba y con quién.
-      const k = paso(quieto && !dos ? 0.66 : 0.78, 1, u), cerca = quieto ? (dos ? paso(0.1, 0.24, u) * (1 - paso(0.4, 0.54, u)) + paso(0.6, 0.7, u) : paso(0.18, 0.42, u)) : 0, { p, o } = toma(c, giro, alza + 0.12 * k, mezcla(1 - (1 - GESTO) * cerca, 1.6, k));
+      const k = lleva ? 0 : paso(quieto && !dos ? 0.66 : 0.78, 1, u), cerca = quieto ? (dos ? paso(0.1, 0.24, u) * (1 - paso(0.4, 0.54, u)) + paso(0.6, 0.7, u) : paso(0.18, 0.42, u)) : 0, { p, o } = toma(L ? c.clone().setX(mezcla(c.x, lleva.x, 0.5 * L)) : c, giro, alza + fin[1] * k, mezcla(1 - (1 - GESTO) * cerca, fin[0], k) * (1 + 0.32 * L));
+      o.y += 0.2 * H * L; // y la mirada sube: abajo solo había pasto
       p.y = Y(p);
       return { p, o, fov: FOV, aire: 0.16 };
     },

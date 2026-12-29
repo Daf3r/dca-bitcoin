@@ -33,7 +33,7 @@ const PLACA = [-1, -0.2, 0.28, 1];
 
 /**
  * Lo que pasa: `lleva` y `falta`, en segundos (negativo, si aún no empieza; `Infinity`, si no se sabe); `viveza`, de 0 a 1.
- * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, gente?: any[], quienes?: any[], sigue?: any }} Acto
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[], gente?: any[], quienes?: any[], sigue?: any }} Acto
  * `lugar`: la vista que ya tiene (montar.js: VISTAS); `plano`: su cámara, si es suya; sin ninguna de las dos, se le busca.
  */
 /** @type {Map<string, (v: any) => { actos?: Acto[], de?: string, son?: any[] } | null>} */
@@ -58,12 +58,13 @@ anota('hermanos', (v) => {
   if (sigue && sigue[1] - v.segundos < 40) { const [, b, r] = sigue; l.push({ id: `tres:${r}`, clase: 'hermanos', ...enSuPrado(v, r), viveza: 0.95, lleva: v.segundos - b, falta: b + her.ratos[r].dura - v.segundos }); }
   return { actos: l, de: 'hermanos', son };
 });
-// La tarima voladora y quienes bajan de ella al prado (reino/mirador.js): de telón a telón.
+// La tarima voladora y quienes bajan de ella al prado (reino/mirador.js): se llega cuando el telón se abre y se sale antes de que se cierre, que cerrado tapa medio cuadro.
+const A_TELON = 3;
 anota('funcion', (v) => {
   const m = v.mirador, p = m?.pasa;
   if (!p || m.visitas.indice >= 0) return null;
   const q = (/** @type {number[]} */ x) => new T.Vector3(...x).applyQuaternion(m.grupo.quaternion).add(m.centro);
-  return { actos: [{ id: `funcion:${m.indice}`, clase: 'funcion', viveza: 0.9, lleva: p.lleva, falta: p.falta, plano: { p: q([2.6, 6.4, 33]), o: q([-1.6, 3.6, 0]), fov: 30, lado: q([1, 0, 0]).sub(q([0, 0, 0])) } }] };
+  return { actos: [{ id: `funcion:${m.indice}`, clase: 'funcion', viveza: 0.9, lleva: p.lleva - 0.5, falta: p.falta - A_TELON, plano: { p: q([2.6, 6.4, 33]), o: q([-1.6, 3.6, 0]), fov: 30, lado: q([1, 0, 0]).sub(q([0, 0, 0])) } }] };
 });
 
 // «Tú», en la montaña, ya tiene su vista (`tu`): no se le busca otra.
@@ -176,9 +177,23 @@ export function actos(v) {
   const camara = (/** @type {T.Vector3} */ p, /** @type {T.Vector3} */ o, /** @type {number} */ fov) => { const f = o.clone().sub(p).normalize(), d = new T.Vector3(-f.z, 0, f.x).normalize(); return { p, o, fov, f, d, u: new T.Vector3().crossVectors(d, f) }; };
   /** Cuánto le tapa `w` la cara a quien cae en `[a, b, c, d, l]`, de 0 a 1. */
   const delante = (/** @type {any} */ F, /** @type {number} */ as, /** @type {any} */ w, /** @type {number[]} */ [a, b, c, d, l]) => { const [e, , h, i, l2] = enPantalla(F, as, w); return l2 > 0 && l2 < l - 0.4 && h > a + (c - a) * 0.2 && e < c - (c - a) * 0.2 && i > b + (d - b) * 0.62 ? tope((min(c, h) - max(a, e)) / (c - a)) : 0; };
+  /** (810) El letrero del prado está hecho para leerse desde la portada: de cerca sale enorme y partido por el borde. */
+  function delLetrero(/** @type {any} */ F, /** @type {number} */ as) {
+    const l = v.letrero?.asoma && v.letrero.caja();
+    if (!l) return 0;
+    const [a, b] = l, y = (a.y + b.y) / 2, h = (b.y - a.y) / 2, t = tan((F.fov * PI) / 360), X = [], Y = [];
+    for (const x of [a.x, b.x]) for (const k of [y - h, y + h]) {
+      const p = x - F.p.x, q = k - F.p.y, r = a.z - F.p.z, lejos = p * F.f.x + q * F.f.y + r * F.f.z;
+      if (lejos < 1) return 0;
+      X.push((p * F.d.x + r * F.d.z) / lejos / t / as); Y.push((p * F.u.x + q * F.u.y + r * F.u.z) / lejos / t);
+    }
+    const x0 = min(...X), x1 = max(...X), y0 = min(...Y), y1 = max(...Y);
+    if (x1 < -1 || x0 > 1 || y1 < -0.98 || y0 > 1) return 0;
+    return (x0 < -1 || x1 > 1 || y0 < -1 ? 1.1 : 0) + (x1 - x0 > 0.42 ? 0.8 : 0);
+  }
   /** Lo que tiene de malo un plano: caras tapadas, cuerpos partidos por el borde, gente bajo la placa. */
   function nota(/** @type {any} */ F, /** @type {number} */ as, /** @type {any[]} */ g, todos = gente) {
-    let mal = 0;
+    let mal = delLetrero(F, as);
     for (const q of todos) {
       const mio = g.includes(q), [a, b, c, d, l] = enPantalla(F, as, q);
       if (l < 3) continue;
@@ -239,10 +254,16 @@ export function actos(v) {
   }
 
   /** Los hermanos en su prado: la cámara, de donde nadie más quede partido por el borde. */
+  /** Desde dónde se les miró en el prado, de lo más viejo a lo último. @type {number[]} */
+  let enPrado = [];
+  /** Con quién se probó el último rato y qué tan mal se le veía. Lo miran las pruebas. @type {[string, number][]} */
+  let probados = [];
   function enElPrado() {
     const suyos = new Set([...v.her.todos, ...Object.values(v.her.visitas).flatMap((/** @type {any} */ x) => x.todos)]), g = gente.filter((q) => suyos.has(q.s)), as = max(1.2, v.as), { p: [x, y, z], o: [oy, oz], fov, lados } = PRADO;
-    const cx = tope(g.length ? centro(g, 'x') : x, x - 8, x + 8), l = lados.map((d) => { const F = camara(new T.Vector3(x + d, y, z), new T.Vector3(mezcla(x, cx, 0.8) + d * 0.3, oy, oz), fov); return { F, mal: abs(d) * 0.05 + nota(F, as, g) }; });
-    return { plano: l.reduce((a, b) => (b.mal < a.mal ? b : a)).F, quienes: g.map((q) => q.s) };
+    // Cada vez que se les va a ver, desde otro lado: los que ya se usaron van al final de la fila.
+    const cx = tope(g.length ? centro(g, 'x') : x, x - 8, x + 8), l = lados.map((d) => { const F = camara(new T.Vector3(x + d, y, z), new T.Vector3(mezcla(x, cx, 0.8) + d * 0.3, oy, oz), fov); return { F, d, mal: abs(d) * 0.05 + nota(F, as, g) + (enPrado.includes(d) ? 0.5 * (1 + enPrado.indexOf(d)) : 0) }; });
+    const { F, d } = l.reduce((a, b) => (b.mal < a.mal ? b : a));
+    return { plano: { ...F, desde: d }, quienes: g.map((q) => q.s), con: g.map((q) => q.quien) };
   }
   const alSuelo = (/** @type {T.Vector3} */ p) => max(p.y, altura(p.x, p.z) + 1.5);
   return {
@@ -253,15 +274,20 @@ export function actos(v) {
       mira();
       const { c, l } = clases(), gs = grupos(c).filter((x) => x.viveza > 0.24).slice(0, 7), falta = gs.filter((x) => !planoDe(x));
       if (falta.length && tapa.lista(v.momento) && !buscando) buscale(falta[turno++ % falta.length]);
-      for (const x of gs) { const q = planoDe(x); if (q?.plano) l.push({ id: x.id, clase: x.clase, viveza: x.viveza * tope(1.25 - q.plano.mal * 0.3, 0.3, 1), lleva: 30, falta: Infinity, recien: min(...x.g.map((/** @type {any} */ q1) => q1.recien)), plano: q.plano, quienes: x.g.map((/** @type {any} */ q1) => q1.s) }); }
+      for (const x of gs) { const q = planoDe(x); if (q?.plano) l.push({ id: x.id, clase: x.clase, viveza: x.viveza * tope(1.25 - q.plano.mal * 0.3, 0.3, 1), lleva: 30, falta: Infinity, recien: min(...x.g.map((/** @type {any} */ q1) => q1.recien)), plano: q.plano, quienes: x.g.map((/** @type {any} */ q1) => q1.s), con: x.g.map((/** @type {any} */ q1) => q1.quien) }); }
       for (const a of l) if (/** @type {any} */ (a).prado) Object.assign(a, enElPrado());
       for (const a of l) if (a.plano) a.lejos = a.plano.p.distanceTo(v.cam.position);
       return l;
     },
     /** La cámara va a ir con este: lo dice la app justo antes de volar (`ve('acto')`). */
-    escoge(/** @type {Acto} */ a, dura = 50) { a.sigue?.arranca(); este = { ...a, desde: v.reloj, dura, x: 0, gira: 0, t: v.reloj }; },
+    escoge(/** @type {Acto} */ a, dura = 50) {
+      a.sigue?.arranca();
+      const d = a.plano?.desde;
+      if (d !== undefined) enPrado = [...enPrado.filter((x) => x !== d), d].slice(-4);
+      este = { ...a, desde: v.reloj, dura, x: 0, gira: 0, t: v.reloj };
+    },
     /** (811) «Un rato con…»: a quién se acompaña, y desde dónde. `de`: 'hermano', uno distinto cada día (`n`); 'peluche', el cachorrito; 'vecino', alguien del pueblo: primero quien va de un lugar a otro, después quien trabaja con las
-     * manos y, si no hay nadie más, quien está parado. Si los de la familia están sentados en su nieve, que ya se ve en su vista, se va con un vecino. Si a nadie se le ve bien, nada. `en`: los segundos que faltan para que empiece su gesto.
+     * manos y, si no hay nadie más, quien está parado. Si el cartero acaba de salir con su carta, es él, hasta que la cuelga y se va. Si los de la familia están sentados en su nieve, que ya se ve en su vista, se va con un vecino. Si a nadie se le ve bien, nada. `en`: los segundos que faltan para que empiece su gesto.
      * @param {string} de @param {number} n @returns {Promise<(Acto & { dura: number, en: () => number }) | null>} */
     async rato(de, n) {
       if (!tapa.lista(v.momento)) return null;
@@ -273,13 +299,17 @@ export function actos(v) {
         const nivel = (/** @type {any} */ q) => (viaja(q.s) > 0.4 ? 2 : q.mueve > 0.2 ? 1 : 0), azar = (/** @type {any} */ q) => abs(sin((n + 1) * 12.9 + [...q.quien].reduce((h, x) => h * 7 + x.charCodeAt(0), 1) * 0.37));
         l = gente.filter((q) => !c.has(q.s)).sort((x, z) => nivel(z) - nivel(x) || azar(x) - azar(z));
       }
-      const globo = () => v.globo?.position ?? null;
+      const globo = () => v.globo?.position ?? null, carta = de === 'vecino' && v.cartero?.horas, reparte = carta && !carta.vuelve && v.reloj < carta.llega - 4 && gente.find((q) => q.quien === 'cartero' && c.get(q.s) === undefined);
+      if (reparte) l = [reparte, ...l.filter((q) => q !== reparte)];
+      probados = [];
       for (const q of l.slice(0, 6)) {
-        const { s, quien } = q, clase = c.get(s) ?? 'vecinos', b = globo(), vuela = Boolean(b && hypot(b.x - q.x, b.z - q.z) < 2.5 && q.y > b.y - 1), quieto = !vuela && q.anda < 0.25 && viaja(s) < 0.4;
+        const { s, quien } = q, clase = c.get(s) ?? 'vecinos', b = globo(), vuela = Boolean(b && hypot(b.x - q.x, b.z - q.z) < 2.5 && q.y > b.y - 1), lleva = q === reparte ? { llega: /** @type {any} */ (carta).llega, x: v.letrero.en.x } : null, quieto = !vuela && !lleva && q.anda < 0.25 && viaja(s) < 0.4;
         // Con quién se sigue: el que más hace de los que tiene al lado.
         const luego = quieto ? gente.filter((w) => w.s !== s && (c.get(w.s) ?? 'vecinos') === clase && w.anda < 0.4 && abs(w.y - q.y) < 2.5 && hypot(w.x - q.x, w.z - q.z) > 2 && hypot(w.x - q.x, w.z - q.z) < AL_LADO).sort((x, z) => z.mueve - x.mueve)[0] : null;
-        const sigue = acompana(v, { tapa, nota, camara, pantalla: enPantalla, mira, gente: () => gente, suyos: (/** @type {any} */ x, /** @type {any} */ z) => (c.get(x) ?? '') === (c.get(z) ?? ''), globo }, s, { luego: luego?.s, quieto, vuela });
-        if ((await aRatos(sigue.elige(), () => !v.apagado)) < 2.8) return { id: `rato:${quien}`, clase, viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], sigue, dura: quieto ? (luego ? DURA_DOS : DURA_UNO) : DURA, en: () => empieza(s) };
+        const sigue = acompana(v, { tapa, nota, camara, pantalla: enPantalla, mira, gente: () => gente, suyos: (/** @type {any} */ x, /** @type {any} */ z) => (c.get(x) ?? '') === (c.get(z) ?? ''), globo }, s, { luego: luego?.s, quieto, vuela, lleva });
+        const mal = await aRatos(sigue.elige(), () => !v.apagado);
+        probados.push([quien, mal]);
+        if (mal < 2.8) return { id: `rato:${quien}`, clase, viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], con: [quien], sigue, dura: lleva ? /** @type {any} */ (carta).va + 1.6 - v.reloj : quieto ? (luego ? DURA_DOS : DURA_UNO) : DURA, en: () => empieza(s) };
       }
       return null;
     },
@@ -320,7 +350,7 @@ export function actos(v) {
       return { p: pp, o: oo, fov, aire: 0.22 };
     },
     /** Para las pruebas. */
-    get gente() { mira(); return gente; }, encuadra(/** @type {any[]} */ g) { const va = busca(g); let q; do q = va.next(); while (!q.done); return q.value; }, grupos: () => { mira(); return grupos(clases().c); }, tapa,
+    get gente() { mira(); return gente; }, get probados() { return probados; }, viaja: (/** @type {any} */ q) => viaja(q.s), encuadra(/** @type {any[]} */ g) { const va = busca(g); let q; do q = va.next(); while (!q.done); return q.value; }, grupos: () => { mira(); return grupos(clases().c); }, tapa,
   };
 }
 const centro = (/** @type {any[]} */ g, /** @type {'x' | 'z'} */ k) => g.reduce((s, q) => s + q[k], 0) / g.length, idDe = (/** @type {any[]} */ g) => `con:${g.map((h) => h.quien).sort().join('+')}`;

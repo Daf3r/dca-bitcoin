@@ -1219,7 +1219,7 @@ export async function montar(lienzo, op) {
     sitioTaller = oficio && cartelTaller ? juguetes.espacio(an, h, cartelTaller) : null;
     cam.setViewOffset(an, h, -(sitioTaller?.x ?? 0) / 2, -(sitioTaller?.y ?? 0) / 2, an, al);
   }
-  const vista = (k) => {
+  const vista = (k, giro = tv.giro(k, reloj)) => {
     if (k === 'mirador' && mirador) return mirador.vista(as, an, cartelTaller);
     if (oficio && k === juguetes?.lugar(oficio)?.vista) return juguetes.toma(oficio, as, sitioTaller);
     if (VIVAS[k]) return VIVAS[k].pose;
@@ -1235,6 +1235,7 @@ export async function montar(lienzo, op) {
     const [abre, sube, lado] = tv.abre(k !== 'cumbre' ? k : cieloAbierto.abajo ? 'estrellas' : deCena() ? 'cena' : k, momentoDe(dia), as); // (710)
     let fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho * abre));
     const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), alLado = (/** @type {number} */ m) => o.add(new T.Vector3(p.z - o.z, 0, o.x - p.x).setLength(1).multiplyScalar(m));
+    if (giro) p.sub(o).applyAxisAngle(T.Object3D.DEFAULT_UP, giro).add(o); // (810)
     if (lado) alLado(lado);
     if (k === 'plaza' && abre > 1 && mom?.reyes.length) { const t = Math.tan((fov * Math.PI) / 360), [mas, corre] = cabida(p, o, t * as, mom.reyes); if (corre) alLado(corre); fov = grados(t * mas); } // (711)
     o.y += sube;
@@ -1254,7 +1255,7 @@ export async function montar(lienzo, op) {
     get apagado() { return destruido; },
     e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
-    osos, vec, her, get gua() { return gua; }, get mirador() { return mirador; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
+    osos, vec, her, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
     get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
     casa: () => portada(), get reloj() { return reloj; }, faroles: linternas, marcas: ETAPAS,
@@ -1346,6 +1347,7 @@ export async function montar(lienzo, op) {
     rodea = k === 'arriba' || cual === 'arriba' || (rodea && tP < 1);
     if (rodea && otra.prepara()) { const l = []; otra.grupo.traverse((o) => { if (/** @type {any} */ (o).material) l.push(o); }); compila(l); }
     porSoltar = false;
+    if (cual !== k) tv.visita(k, as, reloj, (g) => { const { p, o } = vista(k, g), t = mirones?.tapa; const q = o.clone().lerp(p, k === 'tu' ? 0 : 0.3); return Boolean(t?.lista(momentoDe(dia))) && t.libre(p, 2.2) && t.ve(p, { x: q.x, y: q.y - 1, z: q.z, alto: 2 }) > 0.6; });
     // (561) De la cabina se sale mientras ella sigue andando; por qué ventana, lo escoge ella según a dónde se va y lo que se tarda.
     const cambia = cual !== k, sale = gru.dentro ? vista('cueva') : cambia && tP === 1 && VIVAS[cual]?.pose.boca ? VIVAS[cual].pose : pose, tarda = (p) => (reposo.matches ? 0.01 : rodea ? 2.7 * calma : (1.1 + Math.min(1.1, sale.p.distanceTo(p) / 120)) * calma);
     const alSalir = cambia && VIVAS[cual]?.acaba(vista(k).p, tarda(vista(k).p)), alEntrar = VIVAS[k]?.empieza(reloj, sale.p, tarda(vista(k).p));
@@ -1473,7 +1475,7 @@ export async function montar(lienzo, op) {
       pose = tira.da(dt > 1 ? dt : Math.min(real, 0.12), vista(cual));
       tP = tira.va ? 0.5 : 1;
     } else if (tP < 1 || VIVAS[cual]) {
-      if (VIVAS[cual]) aP = vista(cual);
+      if (VIVAS[cual] || tv.giro(cual, reloj)) aP = vista(cual);
       // La ida y vuelta a la orilla sigue el reloj del paseo. En máquinas lentas el paso de la física (50 ms)
       // alargaba el vuelo y mantenía inactivos los botones. «real» llega acotado a 250 ms y alVer reinicia el reloj.
       const pasoVuelo = cual === 'orilla' || saleDe === 'orilla' ? real : dt;
@@ -1484,7 +1486,7 @@ export async function montar(lienzo, op) {
       else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) pose.p.y += mirones.arco * Math.sin(Math.PI * k); // (807) lo justo para pasar por encima de lo que haya
       else if (!rodea && (cual === 'tres' || saleDe === 'tres')) pose.p.y += Math.min(14, deP.p.distanceTo(aP.p) * 0.12) * Math.sin(Math.PI * k); // (681) y de la ladera
       if (tP === 1 && porSoltar) { porSoltar = false; suelta(); return; }
-    }
+    } else if (!libre && tv.giro(cual, reloj)) pose = vista(cual); // (810)
     const m = reposo.matches ? 0 : 1, a = 1 - Math.exp(-dt * 3.2);
     suave.lerp(raton, a);
     // Un vaivén mínimo, para que el volumen se note sin tocar nada.

@@ -4,18 +4,22 @@
 import { FIESTA, interes, planoSiguiente } from './director-camara.js';
 
 /**
- * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number }} Acto `lleva`, en segundos (negativo: aún no empieza);
- *   `falta`, `Infinity` si no se sabe; `recien`: hace cuánto se le vio por primera vez, si es alguien que llegó; `lejos`: los metros que hay de la cámara de ahora a la suya
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[] }} Acto `lleva`, en segundos (negativo: aún no empieza);
+ *   `falta`, `Infinity` si no se sabe; `recien`: hace cuánto se le vio por primera vez, si es alguien que llegó; `lejos`: los metros que hay de la cámara de ahora a la suya; `con`: quiénes salen, si se sabe
  * @typedef {import('./director-camara.js').Pasa & { actos: Acto[], este?: { viveza: number, cabe: boolean } | null, lejos?: (lugar: string) => number, pesca?: boolean }} PasaTele `este`: cómo va lo que se mira; `lejos`: los metros que hay hasta un lugar; `pesca`: si hay quien pesque en el muelle
- * @typedef {{ id: string, parte: string, lugar: string, desde: number, hasta: number }} Visto lo que ya se vio, en segundos del reloj de la tele
+ * @typedef {{ id: string, parte: string, lugar: string, desde: number, hasta: number, con?: string[] }} Visto lo que ya se vio, en segundos del reloj de la tele
  * @typedef {{ id: string, parte: string, lugar: string, segundos: number, calma: number, acto?: Acto }} Plano
  */
 /** De cada cien segundos, cuántos toca a cada parte. */
 const DIA = { casa: 30, hermanos: 30, plaza: 23, funcion: 9, otros: 13 }, EN_FIESTA = { casa: 27, hermanos: 12, plaza: 48, funcion: 5, otros: 8 }, NOCHE = { casa: 42, hermanos: 20, plaza: 17, funcion: 6, otros: 18 }, SE_FUERON = { casa: 28, hermanos: 14, plaza: 8, funcion: 6, otros: 44 };
 /** Lo que se recuerda para repartir, y lo que tarda en volver a apetecer lo mismo, en segundos. */
-const VENTANA = 1500, AL_ABRIR = 600, OLVIDA = 420;
+const VENTANA = 1500, AL_ABRIR = 600, OLVIDA = 900;
+/** (810) Un lugar o un grupo no vuelve antes de esto: en la PC la tele está puesta todo el día, y lo mismo dos veces en cinco minutos cansa. Si no hay otra cosa que ver, en la portada se espera hasta tantos segundos, y entonces lo que lleve más sin verse, nunca antes de tantos. Con fiesta en la plaza se vuelve a ella más seguido: es lo que pasa ese día. */
+const NO_VUELVE = 600, ESPERA = 100, NI_ASI = 360, EN_LA_FIESTA = 150;
 /** Lo que se queda en cada parte, con el vuelo incluido. */
-const RATO = { casa: 40, hermanos: 62, plaza: 50, funcion: 58, otros: 34 };
+const RATO = { casa: 40, hermanos: 70, plaza: 54, funcion: 58, otros: 42 };
+/** La plaza entera, sin fiesta, casi no se mueve: con menos basta. */
+const PLAZA_SOLA = 0.7;
 /** Los segundos que tarda un vuelo tranquilo: con ellos se sale a tiempo para llegar cuando algo empieza. */
 const VUELO = 7;
 /** Hasta cuándo es novedad quien acaba de llegar. */
@@ -40,10 +44,12 @@ export function cuotas(d) {
   const casa = base.casa, resto = base.hermanos + base.plaza + base.funcion + base.otros, queda = 100 - casa;
   return { casa: casa / 100, ...Object.fromEntries(['hermanos', 'plaza', 'funcion', 'otros'].map((k) => [k, (base[/** @type {'casa'} */ (k)] / resto) * (queda / 100)])) };
 }
-/** Si es lo mismo que ya se vio: el mismo rato, o casi los mismos juntos (`con:abuela+musico`). @param {string} a @param {string} b */
+/** @param {{ id: string, con?: string[] }} a */
+const quienes = (a) => a.con ?? (a.id.startsWith('con:') ? a.id.slice(4).split('+') : null);
+/** Si es lo mismo que ya se vio: el mismo rato, o casi los mismos juntos (`con:abuela+musico`), aunque se les mire en otro plano. @param {{ id: string, con?: string[] }} a @param {{ id: string, con?: string[] }} b */
 function mismo(a, b) {
-  if (a === b || !a.startsWith('con:') || !b.startsWith('con:')) return a === b;
-  const x = a.slice(4).split('+'), y = b.slice(4).split('+');
+  const x = quienes(a), y = quienes(b);
+  if (a.id === b.id || !x || !y) return a.id === b.id;
   return x.filter((k) => y.includes(k)).length * 2 > max(x.length, y.length);
 }
 /** Lo que cada parte lleva visto de lo que le toca: 0, nada; 1, lo suyo. @param {Record<string, number>} q @param {Visto[]} vistos @param {number} ahora */
@@ -65,23 +71,27 @@ export function planoDeTele(d, { vistos, ahora, toca }) {
   const aqui = vistos.at(-1) ?? { id: 'casa', parte: 'casa', lugar: 'portada', desde: ahora, hasta: Infinity }, lleva = ahora - aqui.desde, enCasa = aqui.parte === 'casa', antes = vistos.map((v) => v.lugar);
   // De madrugada la tele descansa: de lejos y despacio, con la regla de siempre. Y al tren se le sale al encuentro igual que en ella.
   if (d.h >= 22 || d.h < 5) { const p = planoSiguiente(d, { antes, lleva, toca }); return p && { ...p, id: p.lugar === 'portada' ? 'casa' : p.lugar, parte: { portada: 'casa', plaza: 'plaza', cumbre: 'hermanos', tres: 'hermanos' }[p.lugar] ?? 'otros' }; }
+  const hace = (/** @type {{ id: string, con?: string[] }} */ a) => { const v = vistos.findLast((x) => mismo(x, a)); return v ? ahora - min(v.hasta, ahora) : Infinity; };
   const tren = enCasa && planoSiguiente(d, { antes, lleva, toca: Infinity });
-  if (tren && !vistos.slice(-14).some((v) => v.lugar === 'tren')) return { ...tren, id: 'tren', parte: 'otros' };
+  if (tren && hace({ id: 'tren' }) >= NO_VUELVE) return { ...tren, id: 'tren', parte: 'otros' };
   const noche = d.h >= 19, calma = (/** @type {number} */ m) => (noche ? 5.2 : 4.2) * (m < 30 ? 1.15 : 1);
   /** El que se está mirando se acabó, se fue o dejó de hacer algo. */
   const sigue = d.actos.find((a) => a.id === aqui.id), acabado = !enCasa && lleva > VUELO + 4 && (d.este ? !d.este.cabe || d.este.viveza < 0.2 : Boolean(aqui.id.includes(':')) && !sigue);
-  const q = cuotas(d), va = hecho(q, vistos, ahora), hace = (/** @type {string} */ id) => { const v = vistos.findLast((x) => mismo(x.id, id)); return v ? ahora - min(v.hasta, ahora) : Infinity; };
+  const q = cuotas(d), va = hecho(q, vistos, ahora);
   const nota = (/** @type {Acto} */ a) => {
     const p = parteDe(a.clase), empieza = a.lleva < 0 ? 0.35 : a.lleva < 12 ? 0.25 : 0;
-    const nuevo = (a.recien ?? Infinity) < RECIEN && hace(a.id) === Infinity ? 0.7 : 0; // alguien que no estaba y llegó
-    return 1.5 * (1 - va[p]) + a.viveza * 0.7 + empieza + nuevo - 1.1 * exp(-hace(a.id) / OLVIDA) - (p === aqui.parte && !enCasa ? 0.3 : 0);
+    const nuevo = (a.recien ?? Infinity) < RECIEN && hace(a) === Infinity ? 0.7 : 0; // alguien que no estaba y llegó
+    return 1.5 * (1 - va[p]) + a.viveza * 0.7 + empieza + nuevo - 1.1 * exp(-hace(a) / OLVIDA) - (p === aqui.parte && !enCasa ? 0.3 : 0);
   };
   const lejos = (/** @type {Acto} */ a) => a.lejos ?? (a.lugar && d.lejos?.(a.lugar)) ?? 99, suyo = (/** @type {string | undefined} */ k) => !k || k === 'acto' || k === 'tres'; // los que saben por dónde volar
-  const cabe = (/** @type {Acto} */ a) => a.id !== aqui.id && q[parteDe(a.clase)] > 0 && a.falta > VUELO + 12 && a.lleva > -VUELO - 4 && (enCasa || (!LEJOS.has(aqui.lugar) && !LEJOS.has(a.lugar ?? '') && (suyo(aqui.lugar) || suyo(a.lugar)) && lejos(a) < CERCA));
+  const cabe = (/** @type {Acto} */ a) => a.id !== aqui.id && q[parteDe(a.clase)] > 0 && a.falta > VUELO + 12 && a.lleva > -VUELO && (enCasa || (!LEJOS.has(aqui.lugar) && !LEJOS.has(a.lugar ?? '') && (suyo(aqui.lugar) || suyo(a.lugar)) && lejos(a) < CERCA));
   /** @type {Acto[]} */
   const w = /** @type {any} */ (interes(d)), sitios = ['tu', 'laguna', 'milpa', 'escuela', 'orilla', 'playa'].filter((k) => /** @type {any} */ (w)[k] > (VACIOS[k] ?? 0.12) && (k !== 'laguna' || noche || d.pesca !== false || w.laguna > 2)).map((k) => ({ id: k, clase: 'otros', lugar: k, viveza: min(1.6, /** @type {any} */ (w)[k] * 0.6), lleva: 60, falta: Infinity }));
   const plaza = { id: 'plaza', clase: 'plaza', lugar: 'plaza', viveza: FIESTA.has(d.momento ?? '') || d.cohetes ? 1.25 : d.lluvia && d.lluvia > 0.2 ? 0.9 : 0.62, lleva: 60, falta: Infinity };
-  const mejor = [...d.actos, plaza, ...sitios].filter(cabe).map((a) => ({ a, n: nota(a) })).sort((x, y) => y.n - x.n || (x.a.id < y.a.id ? -1 : 1))[0];
+  const fiesta = plaza.viveza > 1, todos = [...d.actos, plaza, ...sitios].filter(cabe), frescos = todos.filter((a) => hace(a) >= NO_VUELVE || (fiesta && parteDe(a.clase) === 'plaza' && hace(a) >= EN_LA_FIESTA));
+  // Sin nada nuevo que ver, se espera en la portada; si se alarga, lo que lleve más sin verse.
+  const van = frescos.length || !enCasa || lleva < ESPERA ? frescos : todos.filter((a) => hace(a) >= NI_ASI).sort((x, y) => hace(y) - hace(x)).slice(0, 1);
+  const mejor = van.map((a) => ({ a, n: nota(a) })).sort((x, y) => y.n - x.n || (x.a.id < y.a.id ? -1 : 1))[0];
   // Desde la portada se sale antes si algo está por empezar y hace falta verlo: se llega con el telón.
   const yaMero = enCasa && lleva > 20 && d.actos.some((a) => a.lleva < 0 && a.lleva > -VUELO - 3 && a.viveza > 0.8 && va[parteDe(a.clase)] < 1.1 && a.id === mejor?.a.id);
   if (lleva < toca && !acabado && !yaMero) return null;
@@ -100,7 +110,7 @@ export function planoDeTele(d, { vistos, ahora, toca }) {
 function seQueda(p, d, a) {
   const noche = d.h >= 19, fiesta = FIESTA.has(d.momento ?? '') || Boolean(d.cohetes);
   if (p === 'casa') return d.cohetes || (d.arco ?? 0) > 0.3 || d.azacuanes || d.estrellas ? 75 : fiesta ? 34 : noche ? 54 : RATO.casa;
-  return /** @type {any} */ (RATO)[p] * (noche ? 1.2 : 1) * (fiesta && a?.lugar === 'plaza' ? 1.5 : 1) * (a && a.viveza < 0.5 ? 0.8 : 1) * (a?.lugar && a.viveza > 1.3 ? 1.6 : 1);
+  return /** @type {any} */ (RATO)[p] * (noche ? 1.2 : 1) * (fiesta && a?.lugar === 'plaza' ? 1.5 : 1) * (a && a.viveza < 0.5 && !a.lugar ? 0.8 : 1) * (a?.id === 'plaza' && a.viveza < 1 ? PLAZA_SOLA : 1) * (a?.lugar && a.viveza > 1.3 ? 1.6 : 1);
 }
 
 /** Lo único que se escribe en el paseo: el nombre de una fiesta, en tres palabras o menos. Lo de todos los días no lo lleva, y se entiende con verlo. @type {Record<string, string>} */

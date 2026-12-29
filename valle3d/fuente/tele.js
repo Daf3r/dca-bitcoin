@@ -18,6 +18,10 @@ const RATO = { mide: [1.35, 0, -3.2], cine: [1.18, -0.8, -2] }, IGUAL = [1, 0, 0
 
 /** (711) Cómo se acomoda la mirada para que nadie salga cortado por el borde: [cuántas veces más abarca, metros a la derecha], primero lo que menos se nota. */
 const CABIDAS = [1, 1.05, 1.1, 1.16, 1.22, 1.3, 1.38, 1.46].flatMap((k) => [0, 0.6, 1.2, 1.8, 2.4, -0.6, -1.2, -1.8].map((lado) => [k, lado])).sort((a, b) => (a[0] - b[0]) * 12 + Math.abs(a[1]) - Math.abs(b[1]));
+/** (810) A un lugar fijo se vuelve muchas veces al día. Cada visita lo mira desde otro lado, para que no sea siempre la misma foto: cuánto se le da la vuelta, en radianes. La primera, de frente. */
+const VUELTAS = { cumbre: [0, 0.5, -0.4], tu: [0, 0.7, -0.45], laguna: [0, -0.42, 0.3], plaza: [0, 0.24, -0.22], milpa: [0, 0.35], escuela: [0, -0.3, 0.3] };
+/** Lo que se corre de lado mientras se mira un lugar fijo, en radianes. */
+const ANDA = 0.1;
 /** De Navidad al 6 de enero los Reyes vienen por el frente de la plaza, desde la izquierda, un trecho cada día (momentos.js). En la vista desde `p` hacia `o`, con `tan` de media abertura a lo ancho,
  * cada uno sale entero o no sale. Con su capa y su regalo, no llegan a metro y medio a cada lado. @param {{ x: number, y: number, z: number }[]} gente */
 export const cabida = (p, o, tan, gente) => CABIDAS.find(([k, lado]) => {
@@ -31,7 +35,9 @@ export const cabida = (p, o, tan, gente) => CABIDAS.find(([k, lado]) => {
  * con lo que hoy lleva en la cabeza */
 export function enLaTele({ e, sinEspejo, osos, vecinas, hermanos, plaza, cosas, gorro, globo }) {
   /** @type {any} */
-  let letrero = null, cartero = null, lado = null, frente = FRENTE, si = false, encoge = [0, 0];
+  let letrero = null, cartero = null, lado = null, frente = FRENTE, si = false, encoge = [0, 0], visita = { k: '', giro: 0, t: 0 };
+  /** @type {Record<string, number>} */
+  const van = {};
   return {
     /** A qué altitud va «Tú» con esta compra. @type {number | undefined} */
     meta: undefined,
@@ -41,6 +47,13 @@ export function enLaTele({ e, sinEspejo, osos, vecinas, hermanos, plaza, cosas, 
     get alto() { return si ? TELE.alto : 0; },
     /** (710) Cómo se abre la vista `k` en el paseo, en el rato `m`. De pie, como en todas partes: el cartel va arriba. */
     abre: (k, m, as) => (!si || as < 1.2 ? IGUAL : (k === 'plaza' && RATO[m]) || TELE.paseo[k] || PASEO[k] || IGUAL),
+    /** (810) La cámara va a `k`: se escoge desde qué lado, el primero que sirva. */
+    visita(k, as, t, sirve) {
+      const l = !si || as < 1.2 ? null : VUELTAS[k], n = l ? (van[k] = (van[k] ?? -1) + 1) : 0;
+      visita = { k, t, giro: l ? l.map((_, i) => l[(n + i) % l.length]).find((g) => !g || sirve(g)) ?? 0 : 0 };
+    },
+    /** Cuánto se le da la vuelta a `k` en esta visita. Mientras se mira, la vuelta sigue muy despacio: así la pantalla nunca se queda quieta. */
+    giro: (k, t) => (si && visita.k === k && VUELTAS[k] ? visita.giro + ANDA * paso(0, 1, (t - visita.t) / 70) : 0),
     /** (711) Los magueyes que estorban se encogen al entrar y vuelven a crecer al salir (vegetacion.js: `sinMagueyes`). (809) También los del frente de la plaza: la cámara baja a verla y tapaban a quien estuviera detrás. */
     despeja(dt, deUna, pon) {
       const va = [si, si].map(Number);

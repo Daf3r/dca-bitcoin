@@ -2,7 +2,9 @@
 //   node un-dia.mjs carpeta --desde 4.9 --horas 25 --dia 2026-12-12      cada hora, lo que ocupa; al final, `dia.json` con todo lo que se vio
 //   … --cuadros 30      un cuadro cada media hora: lo primero que la tele va a ver después de esa hora, ya quieta la cámara (o la portada, si en ocho minutos no salió)
 //   … --paso 500        milisegundos por cuadro; antes de guardar uno, el valle corre cuatro segundos a su paso de siempre
+//   … --memoria 8,14   a esas horas guarda además una foto de la memoria (que-crece.mjs dice qué hay de más en la segunda)
 //   … --despierta 1     como si se hubiera apagado «La tele duerme de noche»      --ancho 1920 --alto 1080      MUNDO=reino|remiendo
+import { createWriteStream } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -101,8 +103,16 @@ try {
     }
     for (const [k, ms] of [...propio].sort((x, y) => y[1] - x[1]).slice(0, 28)) console.log((ms / 600).toFixed(2), k);
   }
-  const marcas = [...Array.from({ length: Math.floor(HORAS) }, (_, i) => ['pesa', Math.floor(DESDE) + 1 + i]), ...(CADA ? Array.from({ length: Math.floor(HORAS / CADA) + 1 }, (_, i) => ['retrata', Math.ceil(DESDE / CADA) * CADA + i * CADA]) : [])].filter(([, x]) => x <= DESDE + HORAS).sort((x, y) => x[1] - y[1] || (x[0] === 'pesa' ? -1 : 1));
-  for (const [que, x] of marcas) { await va(x); if (que === 'pesa') await pesa(x); else await retrata(x); await writeFile(join(carpeta, 'dia.json'), JSON.stringify({ mundo: process.env.MUNDO ?? 'valle', dia, desde: DESDE, pesos, fotos, errores, visto: await p.evaluate(() => window.__visto) }, null, 1)); }
+  const retrataMemoria = async (h) => {
+    for (let i = 0; i < 3; i++) await cdp.send('HeapProfiler.collectGarbage');
+    const f = createWriteStream(join(carpeta, `${reloj(h).replace(':', '')}.heapsnapshot`)), llega = (x) => f.write(x.chunk);
+    cdp.on('HeapProfiler.addHeapSnapshotChunk', llega);
+    await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+    cdp.off('HeapProfiler.addHeapSnapshotChunk', llega);
+    await new Promise((ya) => { f.end(ya); });
+  };
+  const marcas = [...(op.memoria ? op.memoria.split(',').map((x) => ['memoria', Number(x)]) : []), ...Array.from({ length: Math.floor(HORAS) }, (_, i) => ['pesa', Math.floor(DESDE) + 1 + i]), ...(CADA ? Array.from({ length: Math.floor(HORAS / CADA) + 1 }, (_, i) => ['retrata', Math.ceil(DESDE / CADA) * CADA + i * CADA]) : [])].filter(([, x]) => x <= DESDE + HORAS).sort((x, y) => x[1] - y[1] || (x[0] === 'pesa' ? -1 : 1));
+  for (const [que, x] of marcas) { await va(x); if (que === 'pesa') await pesa(x); else if (que === 'memoria') await retrataMemoria(x); else await retrata(x); await writeFile(join(carpeta, 'dia.json'), JSON.stringify({ mundo: process.env.MUNDO ?? 'valle', dia, desde: DESDE, pesos, fotos, errores, visto: await p.evaluate(() => window.__visto) }, null, 1)); }
   await va(DESDE + HORAS); await pesa(DESDE + HORAS);
   await writeFile(join(carpeta, 'dia.json'), JSON.stringify({ mundo: process.env.MUNDO ?? 'valle', dia, desde: DESDE, pesos, fotos, errores, visto: await p.evaluate(() => window.__visto) }, null, 1));
   dice('fin', errores.length ? `${errores.length} errores` : 'sin errores');

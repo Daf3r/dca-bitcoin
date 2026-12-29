@@ -35,7 +35,7 @@ function delAire(/** @type {any} */ v) {
   const vive = () => !v.apagado;
   /** Lo de abajo y lo de arriba de cada cuadrito. @type {Float32Array | null} */
   let sitio = null;
-  let cuando = -1e9, de = '', pide = false, van = 0, pinta = false;
+  let cuando = -1e9, de = '', pide = false, van = 0, pinta = false, palo = /** @type {number[] | null} */ (null);
   /** El suelo, en una cuadrícula de un metro: no cambia, y saber su alto cuesta mucho menos que calcularlo. */
   const M = 192, suelo = new Float32Array(M * M);
   let medido = false;
@@ -102,11 +102,13 @@ function delAire(/** @type {any} */ v) {
   function parte(/** @type {number} */ k, /** @type {any} */ r, /** @type {any} */ e, /** @type {any} */ cam, /** @type {any} */ mat, /** @type {any} */ blanco) {
     // Solo lo que tapa: ni osos, ni agua, ni luces, ni lo que se ve a través.
     /** @type {any[]} */
-    const fuera = [];
+    const fuera = [], aire = new Set();
+    // El globo, si va en el aire, tampoco: cuando se use el mapa ya estará en otro lado, y a quien viaja en él no se le vería nunca. Lo cuenta quien mira (acompana.js: `estorba`).
+    if (v.globo && v.globo.position.y > altura(v.globo.position.x, v.globo.position.z) + 1.5) v.globo.traverse((/** @type {any} */ o) => { aire.add(o); });
     e.traverseVisible((/** @type {any} */ o) => {
       if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
       const m = [o.material].flat()[0];
-      if (o.id % PARTES !== k || !o.isMesh || o.isSkinnedMesh || m.transparent || m.isShaderMaterial || !o.geometry.attributes.position || o.userData.suelo || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || m.side === T.BackSide) fuera.push(o);
+      if (o.id % PARTES !== k || aire.has(o) || !o.isMesh || o.isSkinnedMesh || m.transparent || m.isShaderMaterial || !o.geometry.attributes.position || o.userData.suelo || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || m.side === T.BackSide) fuera.push(o);
     });
     const antes = { t: r.getRenderTarget(), c: r.getClearColor(new T.Color()), a: r.getClearAlpha(), limpia: r.autoClear, auto: r.shadowMap.needsUpdate, fondo: e.background, niebla: e.fog, info: { ...r.info.render } };
     for (const o of fuera) o.visible = false;
@@ -136,6 +138,8 @@ function delAire(/** @type {any} */ v) {
   function hay(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, aire = 0) {
     const i = Math.floor((x - X0) / PASO), j = Math.floor((z - Z0) / PASO), dentro = i >= 0 && j >= 0 && i < N && j < N;
     if (y < (dentro && medido ? llano(x, z, suelo) : altura(x, z)) + 0.2 + aire * 0.5) return true;
+    // El palo seco del prado: es tan delgado que desde arriba casi no deja huella, y de cerca parte la pantalla en dos.
+    if (palo) { const d = hypot(x - palo[0], z - palo[2]) / palo[3], h = (y - palo[1]) / palo[3]; if (h < 3.3 && d < (h > 1.7 ? 1.3 : 0.4) + aire) return true; }
     if (!sitio || !dentro) return false;
     const b = (j * N + i) * 2;
     return y > sitio[b] - aire && y < sitio[b + 1] + aire;
@@ -152,6 +156,7 @@ function delAire(/** @type {any} */ v) {
   return {
     /** Lo prepara si hace falta; dice si ya se puede usar. `que`: lo que pasa en la plaza, que es lo que cambia lo que hay. */
     lista(/** @type {string} */ que) {
+      palo = v.palo ?? null;
       if (!pide && (que !== de || v.reloj - cuando > CADA || v.reloj < cuando)) { pide = true; de = que; cuando = v.reloj; mide().then(() => dibuja(suelo)).then((l) => { sitio = l; }, () => { sitio = null; }).finally(() => { pide = false; }); }
       return !pide || Boolean(sitio); // mientras se rehace, sirve el de antes
     },
@@ -162,11 +167,11 @@ function delAire(/** @type {any} */ v) {
     cerca(/** @type {any} */ F, /** @type {number} */ as, hasta = 13) {
       const t = tan((F.fov * PI) / 360), q = new T.Vector3();
       let n = 0;
-      for (let i = -4; i <= 4; i++) for (let j = -2; j <= 3; j++) {
-        q.copy(F.f).addScaledVector(F.d, (i / 4.2) * t * as).addScaledVector(F.u, (j / 3.2) * t);
+      for (let i = -7; i <= 7; i++) for (let j = -2; j <= 3; j++) {
+        q.copy(F.f).addScaledVector(F.d, (i / 7.4) * t * as).addScaledVector(F.u, (j / 3.2) * t);
         for (let l = 2; l < hasta; l += 0.6) if (hay(F.p.x + q.x * l, F.p.y + q.y * l, F.p.z + q.z * l)) { n++; break; }
       }
-      return n / 54;
+      return n / 90;
     },
     /** Lo que tiene que subir el vuelo de `a` a `b` para no atravesar nada. */
     arco(/** @type {any} */ a, /** @type {any} */ b) {

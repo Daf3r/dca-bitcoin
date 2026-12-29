@@ -190,16 +190,25 @@ export function cuentaMeta({ meta, k = '', v = '', p = '' }) {
 /** (683) Una vez por hora, desde y veinte, el cartero trae la última compra: la tabla gira cuando cuelga la carta. No sale mientras el farolero anda por ahí (de 17:30 a 18:15) ni
  * cuando la plaza descansa. La hora es la del valle, así que en todas las teles sale a la vez. */
 function laCarta() {
-  const h = window.libroCielo?.hora() ?? 0, hora = Math.floor(h), cual = `${dia()} ${hora}`;
-  if (cual === traida || !enPrado() || !R.items?.length || mandado() || h - hora < 1 / 3 || h - hora > 0.93 || h < 5 || h >= 22 || (h > 17.4 && h < 18.3)) return;
-  const salio = tele.reparte?.(() => {
+  const h = window.libroCielo?.hora() ?? 0, m = h % 1;
+  if (m < 1 / 3 || m > 0.93 || (h > 17.4 && h < 18.3)) return;
+  const alColgar = carta();
+  if (alColgar && tele.reparte?.(alColgar)) traida = estaHora();
+}
+const estaHora = () => `${dia()} ${Math.floor(window.libroCielo?.hora() ?? 0)}`;
+/** Lo que pasa en la tabla cuando cuelga la carta de esta hora, o nada si ya la trajo o no toca. La pide también el rato con un vecino: entonces sale con la cámara detrás. (811) */
+function carta() {
+  const h = window.libroCielo?.hora() ?? 0, cual = estaHora();
+  if (cual === traida || !enPrado() || !R.items?.length || mandado() || h < 5 || h >= 22) return null;
+  return () => {
+    traida = cual;
     if (!raiz.hasAttribute('data-tv') || mandado()) return;
     mandados = [{ turno: turnoDeCompra(R.items.at(-1)), hasta: Date.now() + FIJA_MS }];
     dicho = enTabla = ''; // aunque ya dijera la compra, la tabla da la vuelta con la carta
     pintaLetrero();
-  });
-  if (salio) traida = cual;
+  };
 }
+tele.carta = carta;
 
 /** ¿Se está leyendo la compra que acaba de entrar? */
 export const compraReciente = () => Boolean(mandado());

@@ -101,19 +101,20 @@ function sala(d, que = {}, min = 90) {
     const p = planoDeTele({ orilla: true, ...d, tren, falta: (9.6 - s + 64) % 64, actos, este: vistos.at(-1).lugar === 'acto' ? { viveza: aqui?.viveza ?? 0, cabe: Boolean(aqui) } : null, lejos: () => 45 }, { vistos: vistos.slice(-60), ahora: t, toca });
     if (!p) continue;
     Object.assign(vistos.at(-1), { hasta: t });
-    vistos.push({ ...p, desde: t, hasta: Infinity });
+    vistos.push({ ...p, con: p.acto?.con, desde: t, hasta: Infinity });
     toca = p.segundos;
   }
   return vistos.slice(0, -1).map((v) => ({ ...v, dura: v.hasta - v.desde }));
 }
 const cuota = (l, k) => l.filter((v) => v.parte === k).reduce((a, v) => a + v.dura, 0) / l.reduce((a, v) => a + v.dura, 0);
-/** A cada hora, entre cuánto y cuánto le toca a cada parte: [la portada, los hermanos y Puppy, la plaza y sus vecinos]. */
+/** A cada hora, entre cuánto y cuánto le toca a cada parte: [la portada, los hermanos y Puppy, la plaza y sus vecinos]. Los hermanos tenían de 24 a 36; con la regla de los diez minutos (810) lo que hacen se ve
+ * una vez y no dos, y lo que dejan se lo reparten los demás. */
 const HORAS = [
-  ['la mañana, con los hermanos fuera', { h: 10, milpa: 'jilote' }, {}, [0.25, 0.36], [0.24, 0.36], [0.18, 0.3]],
-  ['la mañana en el reino, con la tarima', { h: 10 }, { funcion: true }, [0.25, 0.36], [0.22, 0.36], [0.16, 0.28]],
-  ['la mañana, con ellos en su nieve', { h: 6.5, milpa: 'jilote' }, { hermanos: 'descansan', nieve: true }, [0.25, 0.4], [0.1, 0.3], [0.2, 0.42]],
-  ['el almuerzo', { h: 12.7, momento: 'comen' }, { hermanos: 'comen' }, [0.25, 0.36], [0.24, 0.36], [0.18, 0.3]],
-  ['la tarde', { h: 16, milpa: 'doblada' }, { hermanos: 'alas' }, [0.25, 0.36], [0.24, 0.36], [0.18, 0.3]],
+  ['la mañana, con los hermanos fuera', { h: 10, milpa: 'jilote' }, {}, [0.25, 0.36], [0.16, 0.28], [0.18, 0.3]],
+  ['la mañana en el reino, con la tarima', { h: 10 }, { funcion: true }, [0.25, 0.36], [0.16, 0.28], [0.16, 0.28]],
+  ['la mañana, con ellos en su nieve', { h: 6.5, milpa: 'jilote' }, { hermanos: 'descansan', nieve: true }, [0.25, 0.4], [0.08, 0.3], [0.2, 0.42]],
+  ['el almuerzo', { h: 12.7, momento: 'comen' }, { hermanos: 'comen' }, [0.25, 0.36], [0.16, 0.28], [0.18, 0.3]],
+  ['la tarde', { h: 16, milpa: 'doblada' }, { hermanos: 'alas' }, [0.25, 0.36], [0.16, 0.28], [0.18, 0.3]],
   ['una fiesta en la plaza', { h: 11, momento: 'desfile' }, {}, [0.22, 0.34], [0.06, 0.2], [0.4, 0.6]],
   ['la cena de los tres', { h: 19, momento: 'fresca', cena: true }, { hermanos: 'cenan', nieve: true }, [0.34, 0.5], [0.08, 0.28], [0.1, 0.3]],
   ['la noche', { h: 20.5, momento: 'fresca' }, { hermanos: 'cuento', nieve: true }, [0.34, 0.5], [0.08, 0.28], [0.1, 0.3]],
@@ -123,6 +124,8 @@ for (const [k, d, que, casa, hermanos, plaza] of /** @type {any[]} */ (HORAS)) {
   for (const [i, [a, b]] of [casa, hermanos, plaza].entries()) assert.ok(q[i] >= a && q[i] <= b, `${di} (la ${i + 1}.ª, entre ${a} y ${b})`);
   assert.ok(l.every((v) => v.dura >= 10 && v.dura <= 130), `${di}: ni parpadea ni se duerme (${l.map((v) => v.dura).sort((a, b) => a - b).slice(0, 3)})`);
   assert.ok(l.every((v, i) => !i || v.id !== l[i - 1].id), `${di}: no repite el mismo plano`);
+  // (810) Nada vuelve antes de diez minutos; con fiesta en la plaza, ella y los suyos sí.
+  for (const [i, v] of l.entries()) { const y = v.parte === 'casa' || (d.momento === 'desfile' && v.parte === 'plaza') ? null : l.slice(0, i).findLast((x) => x.id === v.id); assert.ok(!y || v.desde - y.hasta >= 600, `${di}: ${v.id} vuelve a los ${y && v.desde - y.hasta} s`); }
   // Los datos están en la portada: nunca más de unos cuatro minutos sin ella.
   let sin = 0;
   for (const v of l) { sin = v.parte === 'casa' ? 0 : sin + v.dura; assert.ok(sin < 250, `${di}: ${sin} s sin ver la portada`); }
