@@ -1,8 +1,13 @@
 // Medidas de la plaza junto al quiosco. El reino comparte su arquitectura con el valle
 // y tiene su propia entrada, más ancha para que pase el heraldo con el banderín.
-export const BANCA = -41.6, ALERO = 0, FAROL = 0, TARIMA = 0.88;
-export const gancho = (lado, y = 0) => [-44.2 + 2 * lado, y + 4.1, 97.2];
-export const PUESTOS = { osezna: [-43.35, 97.45, 0.3], osezno: [-43.35, 97.45, 0.3] };
+// La osezna adulta avisa de la tormenta desde aquí. Al brincar
+// roza los 5,13 m. La cara inferior del techo queda a 5,25 m y el farol
+// se cuelga por delante, fuera de su alcance.
+export const BANCA = -41.6, ALERO = 1.23, FAROL = -0.66, TARIMA = 0.88;
+// El primer foco sale del capitel, justo por debajo de las tejas.
+export const gancho = (lado, y = 0) => [-44.2 + lado * (2.15 * Math.cos(Math.PI / 8) + 0.15), y + 3.52 + ALERO, 96.6 + 2.15 * Math.sin(Math.PI / 8)];
+// Se turnan en el fondo y dejan libre el paso del gato junto a la banca.
+export const PUESTOS = { osezna: [-44.59, 95.73, 0.08], osezno: [-44.59, 95.73, 0.08] };
 // Se asoma por el vano oblicuo antes de salvar el respaldo de la banca.
 export const gatoDelQuiosco = (piso, [x, , z, ry]) => ({
   en: [x, piso + TARIMA, z, ry],
