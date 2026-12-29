@@ -50,14 +50,33 @@ const piezas = async mundo => {
  * personajes, también en el cambio de manos antes de ir a la librería.
  * @param {any} P @param {any} hoy @param {string} mundo */
 function elReparto(P, hoy, mundo) {
-  const her = P.tres({ viejos: () => [], vecino: () => null });
-  her.pon({ f: '2026-12-28', ratos: hoy, circo: false, portal: true });
+  const cumbre = ['guia', 'camisita', 'chiquitin'].map(quien => ({
+    quien,
+    obj: new P.T.Group(),
+    casa: { p: new P.T.Vector3(), ry: 0 },
+  }));
+  const her = P.tres({ viejos: () => cumbre, vecino: () => null });
+  const dia = { f: '2026-12-28', ratos: hoy, circo: false, portal: true };
+  her.pon(dia);
   const pon = (/** @type {number} */ s) => {
     her.mueve(100 + s, { s, tu: 60, deUna: true, mira: [0, 0], quieto: false });
     her.grupo.updateMatrixWorld(true);
   };
   pon(8 * 3600);
   pon(11.5 * 3600);
+  // La película cambia de día y pregunta por la carta antes del siguiente cuadro.
+  assert.ok(her.activo && cumbre.every(o => !o.obj.visible));
+  const { carta, anda } = her;
+  her.pon(null);
+  assert.equal(her.carta, null);
+  assert.equal(her.anda, null);
+  assert.deepEqual([her.junto, her.caras(60), her.ratos, her.sitios], [[], [], {}, {}]);
+  assert.ok(!her.activo && !her.grupo.visible && cumbre.every(o => o.obj.visible));
+  pon(9 * 3600);
+  her.pon(dia);
+  pon(11.5 * 3600);
+  assert.deepEqual([her.carta, her.anda], [carta, anda]);
+  assert.ok(her.activo && her.grupo.visible && cumbre.every(o => !o.obj.visible));
   const buzon = her.grupo.getObjectByName('Buzón del reparto');
   if (mundo === 'reino') {
     assert.ok(!buzon?.visible, 'en la calle del castillo llaman a la puerta');

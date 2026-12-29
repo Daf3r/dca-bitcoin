@@ -325,6 +325,13 @@ export function tres({ alCambiar, viejos, vecino }) {
   /** Los de siempre, que son de una pieza y están sentados, los relevan para lo que ya sabían hacer: bajar al prado la noche de las Gemínidas. Salen de donde estos están sentados en la manta y con el gesto en que quedaron, para que el cambio no se note. */
   const eran = new Map();
   let abrigo = null;
+  // Al empezar la película se consulta el correo antes del próximo cuadro.
+  // Los de la cumbre recuperan su lugar en el mismo relevo que deja libre el plan.
+  function relevo(andan) {
+    if (andan || mandan) for (const o of viejos()) o.obj.visible = !andan;
+    mandan = andan;
+    G.visible = Boolean(plan);
+  }
   function prestan(si = true) {
     for (const o of viejos()) {
       if (si && !eran.has(o)) eran.set(o, { ...o.casa, p: o.casa.p.clone() });
@@ -366,13 +373,13 @@ export function tres({ alCambiar, viejos, vecino }) {
       abrigo.forEach((p) => { p.visible = Boolean(si); });
       return nuevo;
     },
-    /** Si hoy mandan ellos: entonces los tres de siempre no se ven. Al entrar en la película se quedan sin plan antes de que llegue el cuadro siguiente. */
-    get activo() { return mandan && Boolean(plan); },
+    /** Si hoy mandan ellos, los tres de siempre no se ven. */
+    get activo() { return mandan; },
     /** Lo sembrado que estorba. */
     estorba: (x, z, r) => Boolean(hoy) && [...TALA, ...(conCirco() ? TALA_CIRCO : [])].some(([a, b, k]) => (x - a) ** 2 + (z - b) ** 2 < (k + r * 0.4) ** 2),
     /** Lo de hoy (dia-3d.js: `hermanos`: la fecha y sus ratos), o nada. Devuelve si hay algo nuevo que vestir o que quitar del pasto. */
     pon(dia) {
-      if (!dia || !ANDAN) { if (hoy) { hoy = plan = null; G.visible = false; prestan(false); } return false; }
+      if (!dia || !ANDAN) { if (hoy) { hoy = plan = null; relevo(false); prestan(false); } return false; }
       if (!hoy) prestan();
       hoy = dia;
       const habia = conCirco(), cambia = conCirco(dia.circo) !== habia;
@@ -385,11 +392,7 @@ export function tres({ alCambiar, viejos, vecino }) {
     },
     /** @param {number} t el reloj de la escena @param {{ s: number, tu?: number, sube?: number, fiesta?: boolean, cohetes?: boolean, cede?: boolean, estrellas?: boolean, llueve?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `tu`, por qué metro va «Tú», y `sube`, hasta cuál va a subir; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas); `estrellas`, si es por las Gemínidas; `llueve`, si hace falta el paraguas; `sube1`, si alguien subió a sentarse con ellos */
     mueve(t, { s, tu = 0, sube = tu, fiesta = false, cohetes = false, cede = false, estrellas = false, llueve = false, sube1 = false, deUna, mira, quieto: calma, ojo }) {
-      const era = mandan;
-      mandan = Boolean(plan) && !cede;
-      G.visible = Boolean(plan);
-      if (mandan !== era) for (const o of viejos()) o.obj.visible = !mandan;
-      else if (mandan) for (const o of viejos()) o.obj.visible = false;
+      relevo(Boolean(plan) && !cede);
       if (!plan) return;
       const dt = max(0, t - antes), salta = deUna || t < antes - 0.5 || dt > 1;
       seg = ((s % 86400) + 86400) % 86400;
@@ -467,7 +470,7 @@ export function tres({ alCambiar, viejos, vecino }) {
     suma(v, cual = 'cena') { visitas[cual] = v; G.add(v.grupo); alCambiar?.(v.grupo); },
     visitas,
     /** Para las pruebas: dónde está cada uno, de qué tamaño y en qué anda (`dentro`: ya cayendo al hoyo o en lo oscuro de la bodega). */
-    get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, montado: (d?.monta ?? -1) >= 0, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },
+    get sitios() { if (!mandan) return {}; return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, montado: (d?.monta ?? -1) >= 0, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },
     /** (673) Lo que ocupan junto a «Tú» mientras lo saludan, desde que salen hacia él: [dónde se paran, cuánto miden]. Sus letreros no les caen encima. */
     get junto() {
       const i = mandan ? plan.viajes.findIndex(([, , r]) => r === 'saludan') : -1;
