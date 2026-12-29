@@ -4,7 +4,7 @@ import { orilla as laDeSiempre } from '../orilla.js';
 import { orillaTarde } from '../orilla-tarde.js';
 import { CAPAS } from './texturas.js';
 import { LUGARES, PLAYA } from './orilla-lugares.js';
-import { arenaDe } from './orilla-suelo.js';
+import { arenaDe, tardea } from './orilla-suelo.js';
 
 export { X0, Z0 } from '../orilla.js';
 /** (836) El suelo de un lugar sale de la orilla de siempre, que no sabe de qué está hecho: aquí es arena, seca o mojada. */
@@ -14,6 +14,7 @@ function deArena(o) {
   const s = new Uint8Array(p.count * 4);
   for (let i = 0; i < p.count; i++) { s[i * 4] = CAPAS[arenaDe(p.getY(i))]; s[i * 4 + 3] = 255; }
   g.setAttribute('piel', new T.BufferAttribute(s, 4, true));
+  tardea(o.material);
 }
 const conArena = (op) => {
   const o = laDeSiempre(op), { prepara } = o;

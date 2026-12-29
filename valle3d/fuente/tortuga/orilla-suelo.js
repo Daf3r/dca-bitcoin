@@ -30,12 +30,24 @@ export const ESPUMA = `0.); {
           vec2 fq = vP.xz; float tt = uTiempo, ba = smoothstep(2.1, .25, vH)*smoothstep(-.02, .16, vH), le = smoothstep(.16, .03, length(fwidth(fq)));
           float ri = sin(fq.y*5.2 + fq.x*.9 + 3.6*ruido(fq*.55)), k1 = abs(ruido(fq*1.05 + vec2(tt*.13, tt*.08)) - .5), k2 = abs(ruido(fq*1.6 - vec2(tt*.10, -tt*.14) + 5.) - .5);
           c = mix(c, vec3(.86,.72,.50)*mix(luz, vec3(1.), .35)*mix(1., .30, uNoche), .34*smoothstep(.62, .06, vH)*(1. - vT.a));
+          c = mix(c, a*1.2 + vec3(.012,.026,.036), .66*smoothstep(.05, .7, uNoche)*smoothstep(-.02, .2, vH)); // lo bajito también se oscurece con el cielo
           c *= 1. + ba*le*(.085*ri + .20*(ruido(fq*.4 + 9.) - .5));
           c += luz*ba*le*(smoothstep(.10, .0, k1)*.6 + smoothstep(.085, .0, k2)*.45)*mix(.26, .07, uNoche);
         }
-        c = mix(c, mix(luz, vec3(1.), .5), (smoothstep(.40, .06, vH + (q - .5)*.30 + .09*sin(uTiempo*.7 + vP.x*.33))*.5 + smoothstep(.13, .04, vH + (r - .5)*.14)*.3)`;
+        c = mix(c, mix(luz, vec3(1.), .5), (smoothstep(.40, .06, vH + (q - .5)*.30 + .09*sin(uTiempo*.7 + vP.x*.33))*mix(.5, .13, smoothstep(.05, .7, uNoche)) + smoothstep(.13, .04, vH + (r - .5)*.14)*.3)`;
 /** De qué arena es un punto del suelo, por lo alto que queda. Las tres van seguidas en la lista de capas (texturas-mundo.js): entre dos puntos distintos el cambio cae a la mitad y no pasa por ninguna otra. */
 export const arenaDe = (y) => (y < 0.1 ? 'mojada' : y < 0.2 ? 'pisada' : 'seca');
+/** (836) La luz de la tarde sobre la arena: el sol, dorado, y la sombra, morada. Sin esto salía del color del ladrillo. La misma cuenta del suelo del valle (mundo.js: SUELO.brillo). */
+const TARDE = `{ float ocre = smoothstep(1.2, 2.3, uLuz.r/max(uLuz.g, .001)); outgoingLight = mix(outgoingLight, reflectedLight.directDiffuse*vec3(1.16, 1.86, 1.62) + reflectedLight.indirectDiffuse*vec3(.62, .66, .96), ocre*.9); }`;
+const yaTardea = new WeakSet();
+export function tardea(m) {
+  if (yaTardea.has(m)) return;
+  yaTardea.add(m);
+  const antes = m.onBeforeCompile, clave = m.customProgramCacheKey();
+  m.onBeforeCompile = (s, r) => { antes(s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `${TARDE}\n#include <opaque_fragment>`); if (!/uniform vec3[^;]*uLuz\b/.test(s.fragmentShader)) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uLuz;'); };
+  m.customProgramCacheKey = () => `${clave}tarde`;
+  m.needsUpdate = true;
+}
 export const honda = (cual) => (cual === 'mangle' ? -1.9 : -0.5), FLOTA = -0.55;
 export const deObra = (cual) => /^(piedra|coral|concha|palito|raicillas)$/.test(cual);
 export const alBorde = (m, x, y, z, az) => (az() < 0.45 ? PLAYA.concha?.(m, x, y, z, 1.1 + az() * 0.5, az) : PLAYA.coral?.(m, x, y - 0.02, z, 0.13 + az() * 0.09, az));

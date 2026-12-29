@@ -1,7 +1,7 @@
 // (831) La ropa de los diez de la tortuga, primera mitad: quien la cuida, quien guarda los nidos, quien siembra coral, quien bucea y quien avisa la marea.
 // `osos.js` presta su esqueleto y sus herramientas (K). Lo que llevan en cada mano va en su propio hueso (`m.enMano`), que sigue a la mano: así lo guardan cuando necesitan la patita (los-diez.js).
 import * as T from 'three';
-import { encendido, GT, piezas, SUELTO } from './costura-mar.js';
+import { conLlama, encendido, GT, piezas, SUELTO } from './costura-mar.js';
 import { caracola, cuernos, tortuguita } from './piezas-mar.js';
 import { mezcla } from './util.js';
 
@@ -94,7 +94,7 @@ export const vistenGente = (K) => {
           m.hueso = m.enMano[1]; m.en({ x: 40, y: 46, z: 18, rz: -0.245, rx: 0.06 }, () => {
             m.tubo([[0, -17, 0], [0.4, -4, 0], [0, 9, 0]], (t) => 1.9 + 0.3 * t, GT.madera3, { n: 7, tramos: 5 });
             m.torno([[0, 8], [4, 8.4], [11, 10.6], [11.6, 12.6], [9.6, 14.2], [0, 14.2]], GT.laton, { n: 18 }).torno([[11.6, 34.6], [12, 36], [4.4, 41], [3.2, 44.4], [0, 45]], GT.laton, { n: 18 }).torno([[0, 34.4], [11.6, 34.6]], GT.laton, { n: 14 }).pon(new T.TorusGeometry(3.4, 0.9, 5, 12), GT.laton, { y: 47.4 });
-            const v = new T.LatheGeometry([[7.4, 14], [10, 18], [10, 29.6], [7.8, 34.6]].map(([a, b]) => new T.Vector2(a, b)), 16); m.pon(v, encendido(v, '#ff2a1c', 2.6)); const c = new T.SphereGeometry(4, 8, 6); m.sin(() => m.pon(c, encendido(c, '#ffb27a', 3), { y: 23, sy: 1.4 }));
+            const v = new T.LatheGeometry([[7.4, 14], [9.6, 17], [10, 20], [10, 23], [10, 26], [9.8, 30], [7.8, 34.6]].map(([a, b]) => new T.Vector2(a, b)), 16); m.pon(v, conLlama(v, '#e0201a', '#ff8038', 22, 5.4, 3.6)); const c = new T.SphereGeometry(4, 8, 6); m.sin(() => m.pon(c, encendido(c, '#ffb27a', 3), { y: 23, sy: 1.4 }));
             for (let i = 0; i < 4; i++) { const a = PI / 4 + (i * PI) / 2; m.cil(0.95, 0.95, 21, GT.laton, { x: sin(a) * 10.3, y: 24.4, z: cos(a) * 10.3, n: 5 }); }
           });
         }

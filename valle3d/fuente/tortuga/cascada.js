@@ -8,6 +8,7 @@ import { FORMA } from './forma.js';
 import { llanoDeMarea } from './marea.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { AGUA, altura, camino, rellanos, rioAlto } from './terreno.js';
+import { esDe } from './texturas.js';
 import { tortuga } from './tortuga.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
@@ -141,15 +142,19 @@ function escurre() {
 
 /** La concha que se abre detrás de los hermanos cuando llueve y les hace techo, como la de la plaza. Nace del plato y crece con la lluvia; sin lluvia no está. */
 function conchaDeLluvia() {
-  const m = new Modelo(); m.detalle = 1; const V = 12, N = 44, L = [[-0.35, -2.9, 1.1], [1.4, -3.5, 2.6], [3.6, -3.8, 4.3], [5.7, -3.5, 5.6], [7.4, -2.5, 6.4], [8.5, -0.9, 6.9], [9.0, 1.0, 7.1], [9.0, 2.9, 7.0], [8.7, 4.5, 6.7]];
-  const punto = (v, u, fuera) => { const q = v * (L.length - 1), i = Math.min(L.length - 2, Math.floor(q)), f = q - i, [y, z, w] = [0, 1, 2].map((k) => mezcla(L[i][k], L[i + 1][k], f)), c = Math.cos(u * 11 * Math.PI) * 0.16 * tope(v * 2), k = 1 + 0.05 * v * Math.cos(u * 11 * Math.PI); return [u * w * k, y - u * u * (0.4 + 2.5 * v) + c + fuera, z * (1 - 0.12 * u * u) + (v > 0.95 ? Math.cos(u * 11 * Math.PI) * 0.22 : 0)]; };
-  for (const [fuera, tonos] of [[0, ['#ffd9c4', '#fff3e0', '#ffc9b0']], [0.2, ['#ff9a7e', '#ffd2b8', '#f27f6b']]]) {
+  const V = 14, N = 132, L = [[-0.35, -2.9, 1.1], [1.4, -3.5, 2.6], [3.6, -3.8, 4.3], [5.7, -3.5, 5.6], [7.4, -2.5, 6.4], [8.5, -0.9, 6.9], [9.0, 1.0, 7.1], [9.0, 2.9, 7.0], [8.7, 4.5, 6.7]];
+  const punto = (v, u) => { const q = v * (L.length - 1), i = Math.min(L.length - 2, Math.floor(q)), f = q - i, [y, z, w] = [0, 1, 2].map((k) => mezcla(L[i][k], L[i + 1][k], f)), c = Math.cos(u * 11 * Math.PI) * 0.16 * tope(v * 2), k = 1 + 0.05 * v * Math.cos(u * 11 * Math.PI); return [u * w * k, y - u * u * (0.4 + 2.5 * v) + c, z * (1 - 0.12 * u * u) + (v > 0.95 ? Math.cos(u * 11 * Math.PI) * 0.22 : 0)]; };
+  // Dos caras: la de adentro y, por fuera, la misma empujada según su propia pared, que se junta con la otra en el borde. Empujarla solo hacia arriba las cruzaba en los lados.
+  const A = new T.Vector3(), B = new T.Vector3(), O = new T.Vector3();
+  const porFuera = (v, u) => { const e = 0.01, p = punto(v, u); A.fromArray(punto(Math.min(1, v + e), u)).sub(O.fromArray(punto(Math.max(0, v - e), u))); B.fromArray(punto(v, Math.min(1, u + e / 9))).sub(O.fromArray(punto(v, Math.max(-1, u - e / 9)))); A.cross(B).normalize().multiplyScalar(0.2 * tope((1 - v) * 9)); return [p[0] + A.x, p[1] + A.y, p[2] + A.z]; };
+  const caras = [];
+  for (const [de, fuera, tonos] of [[punto, false, ['#ffd9c4', '#fff3e0', '#ffc9b0']], [porFuera, true, ['#ff9a7e', '#ffd2b8', '#f27f6b']]]) {
     const pos = [], col = [], ix = [], C = new T.Color();
-    for (let i = 0; i <= V; i++) for (let j = 0; j <= N; j++) { const u = (j / N) * 2 - 1; pos.push(...punto(i / V, u, fuera)); C.set(i > V - 1 ? tonos[1] : Math.cos(u * 11 * Math.PI) > 0 ? tonos[0] : tonos[2]).toArray(col, col.length); if (i && j) { const a = i * (N + 1) + j, b = a - N - 1; fuera ? ix.push(b - 1, a - 1, b, b, a - 1, a) : ix.push(b - 1, b, a - 1, b, a, a - 1); } }
-    m.techo = [...(m.techo ?? []), [pos, col, ix]];
+    for (let i = 0; i <= V; i++) for (let j = 0; j <= N; j++) { const u = (j / N) * 2 - 1; pos.push(...de(i / V, u)); C.set(i > V - 1 ? tonos[1] : Math.cos(u * 11 * Math.PI) > 0 ? tonos[0] : tonos[2]).toArray(col, col.length); if (i && j) { const a = i * (N + 1) + j, b = a - N - 1; fuera ? ix.push(b - 1, a - 1, b, b, a - 1, a) : ix.push(b - 1, b, a - 1, b, a, a - 1); } }
+    caras.push([pos, col, ix]);
   }
-  const g = new T.BufferGeometry(), pos = [], col = [], ix = []; for (const [p, c, i] of m.techo) { const b = pos.length / 3; pos.push(...p); col.push(...c); ix.push(...i.map((k) => k + b)); }
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('hueso', new T.Float32BufferAttribute(new Float32Array(pos.length / 3), 1)); g.setIndex(ix); g.computeVertexNormals();
+  const g = new T.BufferGeometry(), pos = [], col = [], ix = []; for (const [p, c, i] of caras) { const b = pos.length / 3; pos.push(...p); col.push(...c); ix.push(...i.map((k) => k + b)); }
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('hueso', new T.Float32BufferAttribute(new Float32Array(pos.length / 3), 1)); g.setIndex(ix); g.computeVertexNormals(); esDe(g, 'concha');
   const o = new T.Mesh(g, mate({ side: T.DoubleSide })), r = rellanos.osos; o.position.set(r.x, r.y, r.z); o.castShadow = true; let quiere = true, va = -1;
   Object.defineProperty(o, 'visible', { get: () => { const k = tope((U.uLluvia.value - 0.12) / 0.4), s = k * k * (3 - 2 * k); if (s !== va) { va = s; o.scale.set(0.25 + 0.75 * s, s || 0.001, 0.25 + 0.75 * s); o.updateMatrixWorld(true); } return quiere && s > 0.01; }, set: (v) => { quiere = v; } });
   return o;

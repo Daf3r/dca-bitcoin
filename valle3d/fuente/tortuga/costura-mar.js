@@ -19,6 +19,8 @@ export const GT = {
   cuero: '#94552c', cuero2: '#68381b', agua: '#1ba6b8', agua2: '#127684', pelo1: '#3a2833', pelo2: '#6a4230', pelo3: '#2c2630', cana: '#c5becd', rubio: '#c98d46', rubio2: '#a06a30',
 };
 /** Un color que alumbra de noche sin gastar otra malla: el mismo material, con el color por encima de 1. */
+/** Un vidrio con su llama adentro: claro y naranja a la altura de la llama, y hondo hacia los extremos. `y`, dónde arde; `ancho`, hasta dónde llega. */
+export const conLlama = (geo, c, llama, y, ancho, k = 2) => { const a = new T.Color(c), b = new T.Color(llama), p = geo.attributes.position, s = new Float32Array(p.count * 3), q = new T.Color(); for (let i = 0; i < p.count; i++) { const g = Math.exp(-(((p.getY(i) - y) / ancho) ** 2)); q.copy(a).lerp(b, g * 0.85).multiplyScalar(k * (0.55 + 0.75 * g)).toArray(s, i * 3); } return s; };
 export const encendido = (geo, c, k = 2.4) => { const q = new T.Color(c), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([q.r * k, q.g * k, q.b * k], i * 3); return a; };
 
 /** Las piezas de ropa que se repiten entre ellos. `K`: lo que presta osos.js (`llegan`). */
