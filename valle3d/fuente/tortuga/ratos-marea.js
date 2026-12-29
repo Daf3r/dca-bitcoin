@@ -3,7 +3,7 @@
 import { JUNTOS } from './con-ellos.js';
 import { capas, entre, vuelta } from './tres-lugares.js';
 import { TOMA as V } from './gestos.js';
-import { ASIENTO, enLaOrilla, POZA, TRONCO } from './pozas.js';
+import { ASIENTO, enLaOrilla, NIDO, PETATE, POZA } from './pozas.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { abs, atan2, cos, hypot, max, sin } = Math;
@@ -26,7 +26,7 @@ const EN_LA_POZA = { guia: [21.3, 96.5, -0.12], camisita: [18.62, 96.62, 0.22], 
 /** `n` brinquitos desde el segundo `a`. */
 const brincos = (a, n, w) => (w > a && w < a + 0.62 * n ? ((w - a) % 0.62) / 0.62 : 0);
 /** Dónde se ponen Puppy y el más chico en estos dos ratos (juntos-lugares.js). */
-export const LOS_DOS = { pozas: { peluche: [14.8, 98.7, 0.95], peque: [16.75, 100.7, 1.05] }, nacen: { peluche: [-46.5, 118.7, 0.62], peque: [-36.5, 118.8, -0.6] } };
+export const LOS_DOS = { pozas: { peluche: [14.8, 98.7, 0.95], peque: [16.75, 100.7, 1.05] }, nacen: { peluche: [PETATE.x - 4.5, PETATE.z + 0.5, 0.5], peque: [PETATE.x + 4.5, PETATE.z + 0.7, -0.5] } };
 const VE = Object.fromEntries(Object.entries({ ...EN_LA_POZA, peque: LOS_DOS.pozas.peque }).map(([q, p]) => [q, sigue(q === 'chiquitin' ? [ASIENTO[0], ASIENTO[2]] : p, p[2])]));
 /** Lo que mueve la poza para tres-casa.js: por dónde va el brinco del pez (de 0 a 1), hace cuánto salpicó y cuánto, lo encogida que está la anémona y dónde anda el cangrejo. */
 const cosasDeLaPoza = (c, dura) => {
@@ -70,25 +70,25 @@ const pozas = {
 
 // ── Las tortuguitas ──
 /** Del nido salen seis cada dos minutos (vida-playa.js: `SALEN`), con el mismo reloj: en qué segundo de esa vuelta van. */
-const OTRA = 120, SALEN = [0, 7, 13.5, 20, 27.5, 35], LLEGA = 74;
+const OTRA = 120, SALEN = [0, 7, 13.5, 20, 27.5, 35], LLEGA = 81;
 export function camada(c) {
   const s = (JUNTOS.hoy?.plan?.ratos?.nacen?.c0 ?? 63360) + c, w = (s + 45) % OTRA, nace = SALEN.reduce((m, a) => max(m, entre(0.3, 0.9, 2.8, 3.8, w - a)), 0);
-  return { w, nace, cual: SALEN.findLastIndex((a) => w >= a), aviso: entre(113, 114.2, 119.4, 120, w), espera: entre(108, 111, 119.2, 120, w) + (1 - paso(0, 1, w)), baja: entre(1, 4, 62, 72, w), anima: entre(40, 42, 66, 69, w), adios: entre(LLEGA - 3, LLEGA - 2, LLEGA + 5, LLEGA + 6.4, w), calma: entre(LLEGA + 8, LLEGA + 12, 105, 109, w), lejos: paso(10, 66, w) };
+  return { w, nace, cual: SALEN.findLastIndex((a) => w >= a), aviso: entre(113, 114.2, 119.4, 120, w), espera: entre(108, 111, 119.2, 120, w) + (1 - paso(0, 1, w)), baja: entre(1, 4, 68, 78, w), anima: entre(40, 42, 72, 75, w), adios: entre(LLEGA - 3, LLEGA - 2, LLEGA + 5, LLEGA + 6.4, w), calma: entre(LLEGA + 8, LLEGA + 12, 105, 109, w), lejos: paso(10, 72, w) };
 }
-/** Hacia dónde ve a las que van bajando quien está en `x`, sentado en el tronco. */
-const alGrupo = (x, lejos, z = TRONCO.z) => atan2(mezcla(-40.7, -39, lejos) - x, mezcla(121.4, 132, lejos) - z);
+/** Hacia dónde ve a las que van bajando quien está en `x`, sentado en el petate. `lejos`, de 0, en el nido, a 1, en el agua. */
+export const alGrupo = (x, lejos, z = PETATE.z) => atan2(mezcla(NIDO[0], -39, lejos) - x, mezcla(NIDO[1] + 0.4, 132, lejos) - z);
 const ANIMA = (u) => [V.junta, V.abre, 0.35 + 0.3 * sin(u * 3.2)];
-const TX = { camisita: TRONCO.x - 2.3, chiquitin: TRONCO.x - 0.1, guia: TRONCO.x + 2.35 }, enTronco = (n) => Object.fromEntries(Object.entries(TX).map(([q, x]) => [q, n(x)]));
+const TX = { camisita: PETATE.x - 2.3, chiquitin: PETATE.x - 0.15, guia: PETATE.x + 2.05 }, enElPetate = (n) => Object.fromEntries(Object.entries(TX).map(([q, x]) => [q, n(x)]));
 const entreDos = ([a, b, k]) => [[a, k], [b, 1 - k]];
 const sentados = (c, dura) => paso(0.9, 2.4, c) * paso(0.9, 2.4, dura - c);
-/** Por la punta derecha del tronco, y por la arena de fuera de la plaza hasta ahí. */
-const PUNTA = [[-35.4, 116.1], [-37, 118.1]], porLaPunta = (va) => Object.fromEntries(Object.keys(TX).map((q) => [q, va ? PUNTA : [...PUNTA].reverse()])), ARENA = [[-9.4, 108.2], [-14.4, 111.6], [-22, 113.9], [-30, 114.7], ...PUNTA];
+/** Por la arena de fuera de la plaza, y de ahí entran al filo por donde no hay piedras (pueblo.js: `PASO`), junto al petate. */
+const PUNTA = [[-38.4, 116], [-40.4, 114.9], [-40.9, 113]], porLaPunta = (va) => Object.fromEntries(Object.keys(TX).map((q) => [q, va ? PUNTA : [...PUNTA].reverse()])), ARENA = [[-9.4, 108.2], [-14.4, 111.6], [-22, 113.9], [-30, 114.9], ...PUNTA];
 const nacen = {
   talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], entra: porLaPunta(true), sale: { camisita: [], chiquitin: [], guia: [] },
   // Del prado se va derecho, por la arena de enfrente.
   desde: { prado: { directo: 'sin salida', entra: { camisita: [[-2.4, 106.4], ...ARENA], chiquitin: [[3, 106.2], [-4, 108], ...ARENA], guia: [[-0.4, 106.4], ...ARENA] } } },
-  estan: enTronco((x) => [x, 118.42, 0]), asiento: enTronco((x) => [x, TRONCO.y, 117.42]), brinca: 0.4,
-  // Por delante del tronco pasa uno a la vez: el que llegó de último se va primero.
+  estan: enElPetate((x) => [x, PETATE.z + 0.32, 0]), asiento: enElPetate((x) => [x, PETATE.y, PETATE.z]), brinca: 0.4,
+  // Por delante del petate pasa uno a la vez: el que llegó de último se va primero.
   junta: { fila: ['guia', 'chiquitin', 'camisita'], por: porLaPunta(false), estan: { guia: [-30.2, 114.8, 1.3], chiquitin: [-32.8, 115.1, 1.25], camisita: [-35.2, 115.9, 1.2] } },
   hace: {
     camisita(c, dura) {

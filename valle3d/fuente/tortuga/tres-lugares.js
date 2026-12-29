@@ -34,7 +34,7 @@ export const dentroDe = (x, z) => hypot(x - VALLE.DETRAS[0], z - VALLE.DETRAS[1]
 export const POR = {};
 export const ATAJO = { ...VALLE.ATAJO, trampa: V(...VALLE.ATAJO.trampa), frente: V(...VALLE.ATAJO.frente), salen: {} };
 /** Entre la milpa y la loma está la poza de la marea (pozas.js): se le da la vuelta por la izquierda. Al tronco de mar se va por la arena, por fuera de la plaza, que a esa hora está llena. */
-Object.assign(VALLE.PLANO.CRUCES, { nacen: [-29.6, 114.6] });
+Object.assign(VALLE.PLANO.CRUCES, { nacen: [-30, 114.9] });
 { const l = VALLE.PLANO.CAMINOS, i = l.findIndex(([a, b]) => a === 'milpa' && b === 'loma'); l.splice(i, 1, ['milpa', 'loma', [15.6, 104], [12.6, 100.8], [11.2, 97.2]]); }
 VALLE.PLANO.CAMINOS.push(['patio', 'norte', [-8.2, 83.6], [-5.8, 88.3], [-2.5, 87.1], [-1.6, 92], [-1.4, 96]], ['norte', 'nacen', [-7.4, 103.4], [-9.4, 108], [-14.4, 111.6], [-22, 113.9]]);
 /** (832) Con el portal puesto, el cartero espera al guía justo donde pasaban al salir de la siesta: le dan la vuelta por delante. */
@@ -76,7 +76,7 @@ for (const r of Object.keys(RATOS)) if (RATOS[r].prado) RATOS[r] = { ...RATOS[r]
 /** A las nueve, la poza; al atardecer, las tortuguitas. */
 export const DIA = VALLE.DIA.map(([r, ...h]) => [{ pesca: 'pozas', atardecer: 'nacen' }[r] ?? r, ...h]);
 /** Desde dónde se les mira: a la poza, desde el prado; a las tortuguitas, desde el agua. */
-export const MIRAS = { ...VALLE.MIRAS, pozas: [[20.8, 6.2, 114.5], [19.3, 2, 98.8], 27], nacen: [[-37.6, 6.6, 141], [-40.8, 1.6, 118.6], 25] };
+export const MIRAS = { ...VALLE.MIRAS, pozas: [[20.8, 6.2, 114.5], [19.3, 2, 98.8], 27], nacen: [[-40.6, 10.6, 137.4], [-43.2, 1.2, 112.6], 27] };
 delete MIRAS.pesca; delete MIRAS.atardecer;
 export const llegada = (de, a) => VALLE.llegada(de, a, RATOS);
 export const caminoDe = (de, a, q) => VALLE.caminoEntre(RATOS, de, a, q);

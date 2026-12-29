@@ -41,8 +41,21 @@ export function pececito(m) {
 export const nada = (i, r) => { const f = (-355 * ARO * r) / 3600 + i * 2.09, k = 0.5 + 0.1 * sin((400 * ARO * r) / 3600 + i * 2); return [POZA.x + cos(f) * POZA.a * k, POZA.y + POZA.agua + 0.02, POZA.z + sin(f) * POZA.b * k, atan2(cos(f) * POZA.b, sin(f) * POZA.a)]; };
 export const laAnemona = (m) => anemona(m, 0.3, ['#ff8fa6', '#ffe3ea']);
 
-/** El tronco que trajo el mar, detrás del nido: ahí se sientan los tres a esperar a las tortuguitas. `y`, a qué altura queda uno sentado. */
-export const TRONCO = { x: -41.6, z: 117.1, largo: 3.5, y: 1.04, suelo: 0.34 };
+const PISO = 0.4; // pueblo.js
+/** (834) De dónde salen las tortuguitas: en la arena, a unos pasos del filo de la plaza. */
+export const NIDO = [-42.9, 118.1];
+/** El petate donde los tres se sientan a esperarlas: tendido en el filo de la plaza, donde caben enteros en la portada, la tele y el teléfono. Va a ras del suelo, así que por encima pasa cualquiera. `y`, a qué altura queda uno sentado. */
+export const PETATE = { x: -44.6, z: 110.7, ancho: 3.25, fondo: 0.95, y: PISO + 0.1 };
+export function petateLargo(m) {
+  const { x, z, ancho: A, fondo: F } = PETATE, C = ['#d9b36a', '#c99a52', '#e6c98c'];
+  m.en({ x, y: PISO, z }, () => {
+    // Tejido de palma: tiras de lado a lado que suben y bajan, con tres rayas teñidas y el fleco en las puntas.
+    m.pon(...manta(44, 14, (i, j) => { const u = i / 44 - 0.5, v = j / 14 - 0.5, raya = i % 11 === 3 || i % 11 === 4; return [u * 2 * A, 0.035 + ((i + j) % 2 ? 0.016 : 0) + 0.02 * sin(i * 0.31 + j * 0.2) * sin(j * 0.45), v * 2 * F, raya ? (j % 2 ? MAR.coral : '#f3dcb4') : C[(i * 2 + j) % 3]]; }, true));
+    for (const l of [-1, 1]) for (let i = 0; i < 15; i++) m.bloque(0.24, 0.02, 0.045, C[i % 3], { x: l * (A + 0.1), y: 0.03, z: (i / 14 - 0.5) * 1.9 * F, ry: 0.5 * sin(i * 2.7) });
+  });
+}
+/** El tronco que trajo el mar, más allá del castillo. */
+const TRONCO = { x: -52.4, z: 117.4, largo: 3.5 };
 export function troncoDeMar(m) {
   const { x, z, largo: L } = TRONCO;
   m.en({ x, z }, () => {

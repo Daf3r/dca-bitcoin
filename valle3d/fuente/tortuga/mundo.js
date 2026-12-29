@@ -33,7 +33,7 @@ export const MAR = {
   cabeza: '', borde: '',
   fondo: `float pl = smoothstep(120., 128., P.z)*step(P.z, 189.), cerca = smoothstep(232., 242., cameraPosition.z);
           if (cerca > 0.) { vec3 su = ref; for (int i = 1; i < 5; i++) { float k = float(i)*.021; su += texture2D(tDiffuse, clamp(uv + vec2(k, k*.35), .002, .998)).rgb + texture2D(tDiffuse, clamp(uv - vec2(k, k*.35), .002, .998)).rgb; } c = mix(fondo, mix(ref, su/9., cerca), clamp(fr, 0., .62)*(1. - .5*cerca)); }
-          if (pl > 0.) c = mix(c, vec3(.36, 1.42, 1.26)*dot(uAguaBaja, vec3(.33))*1.15, pl*smoothstep(1.5, .1, hondo)*.8);`,
+          if (pl > 0.) c = mix(c, mix(vec3(.36, 1.42, 1.26), vec3(.98, .80, 1.06), 3.4*uNoche*(1. - uNoche))*dot(uAguaBaja, vec3(.33))*1.15, pl*smoothstep(1.5, .1, hondo)*.8);`,
   espuma: `if (pl > 0.) c = mix(c, uBrillo*.55 + c*.5, pl*(smoothstep(.085, .03, e)*.6 + smoothstep(.035, .0, abs(e - .2 - .05*sin(t*.5 + P.x*.4)))*.5)*step(0., hondo));
           if (uPlata > .01) { float vivo = ruido(P.xz*.9 + vec2(t*.12, -t*.09)); c += vec3(.03, .62, .58)*uPlata*(smoothstep(1.5, .05, e)*step(-.05, hondo)*(.30 + .5*vivo) + .30*smoothstep(.66, .86, vivo)*smoothstep(2.6, .4, hondo)); }`,
 };
@@ -56,7 +56,7 @@ export const ALMENDRO = { en: [-13.6, 95.4], pericos: [[-13.2, 6.92, 96.2], [-14
 /** El suelo: arena con dunas y riscos; en ella, la piel en sombra bajo el borde, la junta entre las placas y, desde los 31 metros, la roca del arrecife en franjas. */
 export const SUELO = {
   nieve: 99, roca: '0.', senda: '', dura: '0.',
-  cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); }\n',
+  cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); } float da2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }\nuniform vec3 uLuz, uLuzDe;\n',
   claro: '.7*pis',
   encima: '',
   brillo: '',
@@ -92,4 +92,22 @@ export const SUELO = {
       moj *= 1. - .7*uSeca; c = mix(c, mix(vec3(.60,.42,.25), vec3(.70,.51,.32), hf), smoothstep(.35, .62, moj + (hf - .5)*.3));
       float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9);
       c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis);`;
+  // (835) El relieve de la arena: los rizos del viento, ladeados de verdad para que la luz los agarre, el grano y, junto al agua, lo mojado, que queda liso. Se apagan de lejos, antes de que un rizo quepa en un punto de la pantalla.
+  SUELO.encima = `
+      float esArena = smoothstep(.42, .62, are + (hf - .5)*.25)*(1. - pis)*step(-.44, P.y), ocre = 4.*uNoche*(1. - uNoche), paso1 = max(length(fwidth(P.xz)), .001);
+      float humedo = esArena*smoothstep(.30, -.12, P.y + (hf - .5)*.12)*smoothstep(120., 128., P.z);
+      { float f = P.z*3.1 + P.x*.75 + ruido(P.xz*.42 + 3.)*5.5 + ruido(P.xz*1.7)*.8, ve = smoothstep(1.5, .45, paso1*3.4)*(1. - humedo)*smoothstep(.34, .62, ruido(P.xz*.12 + 21.) + .12), cu = cos(f) + .5*cos(f*2. + .9);
+        float f3 = P.z*8.6 + P.x*2.6 + ruido(P.xz*.9 + 8.)*5., v3 = smoothstep(1.5, .5, paso1*9.)*(1. - humedo)*smoothstep(.40, .66, ruido(P.xz*.19 + 40.) + .06);
+        nm = normalize(nm - vec3(.24, 0., .97)*(cu*.26*ve*mix(1., .55, mojo) + cos(f3)*.17*v3)*esArena); c *= 1. + .05*sin(f)*ve*esArena;
+        float g = da2(floor(P.xz*17.)), gv = smoothstep(.09, .03, paso1)*esArena; c *= 1. + gv*(g - .5)*.13*(1. - humedo*.6); c = mix(c, mix(vec3(.98,.90,.76), vec3(.52,.36,.25), step(.985, g)), gv*step(.965, g)*.55); }
+      c = mix(c, c*vec3(.70,.66,.64), humedo*.62);`;
+  // Al atardecer el sol llega bajo: donde da, la arena queda dorada; donde no, morada; y lo mojado refleja el cielo.
+  SUELO.brillo = `
+      if (esArena > .01) {
+        vec3 da = reflectedLight.directDiffuse, ind = reflectedLight.indirectDiffuse; float baja = ocre*esArena;
+        outgoingLight = mix(outgoingLight, da*vec3(1.16, 1.86, 1.62) + ind*vec3(.62, .66, .96), baja*.9);
+        vec3 V = normalize(cameraPosition - vMundo), Nn = normalize(vec3(nm.x*.5, 1., nm.z*.5)); float fr = .10 + .75*pow(1. - max(dot(V, Nn), 0.), 2.6);
+        vec3 H = normalize(V + normalize(uLuzDe)); outgoingLight = mix(outgoingLight, mix(uNiebla, uNieblaSol, .35 + .4*ocre), humedo*fr*.8) + uLuz*pow(max(dot(H, Nn), 0.), 42.)*humedo*.5;
+      }
+`;
 }

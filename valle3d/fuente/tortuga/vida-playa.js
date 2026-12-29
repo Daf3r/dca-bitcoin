@@ -7,14 +7,13 @@ import { alBorde } from './maqueta-corte.js';
 import { nido } from './marea.js';
 import { mate, U } from './materiales.js';
 import { MAR, estrella, manta, tortuguita, valva } from './piezas-mar.js';
-import { otraOrilla, playaDeAbajo } from './playa-abajo.js';
-import { POZA, poza, troncoDeMar } from './pozas.js';
+import { huella, otraOrilla, playaDeAbajo } from './playa-abajo.js';
+import { NIDO, petateLargo, POZA, poza, troncoDeMar } from './pozas.js';
 import { AGUA, altura, costa } from './terreno.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
 const { PI, sin, cos, abs, atan2, hypot, floor, max } = Math, ARO = PI * 2, ARENA = ['#e4c58d', '#cfa568', '#f0d8a4'];
-/** De dónde salen: entre los dos manchones de bejuco, a la izquierda de la barra. */
-const NIDO = [-40.7, 121.2], CADA = 120, VEL = 0.36;
+const CADA = 120, VEL = 0.36;
 /** El paso de una tortuguita, en metros: lo que avanza con dos remadas. Es lo que barre la punta de la aleta, así que apoyada no resbala. */
 const REMA = 0.46, PASO_T = 4 * 0.42 * sin(REMA);
 
@@ -26,10 +25,10 @@ function camino(P) {
   const c = new T.CatmullRomCurve3(P.map(([x, z]) => new T.Vector3(x, 0, z))), L = c.getLength(), p = new T.Vector3(), t = new T.Vector3();
   return { L, en: (d) => { const u = tope(d / L); c.getPointAt(u, p); c.getTangentAt(u, t); return [p.x, p.z, atan2(t.x, t.z)]; } };
 }
-/** Seis hermanas: cada una por su lado, con su hora de salir. Bajan juntas entre las matas y luego se abren. */
+/** Seis hermanas: cada una por su lado, con su hora de salir. Bajan juntas entre los dos manchones de bejuco y luego se abren. */
 const SALEN = [0, 7, 13.5, 20, 27.5, 35].map((sale, i) => {
   const k = i - 2.5, x = -40.7 + k * 0.42, X = -39.4 + k * 1.75 + (i % 2) * 0.5, Z = costa(X) + 4.2;
-  return { sale, i, ...camino([[NIDO[0] + k * 0.16, NIDO[1] + 0.35], [x, 124.6], [mezcla(x, X, 0.5) + (i % 2 ? 0.45 : -0.45), mezcla(124.6, Z, 0.36)], [mezcla(x, X, 0.9), mezcla(124.6, Z, 0.68)], [X, Z]]) };
+  return { sale, i, ...camino([[NIDO[0] + k * 0.16, NIDO[1] + 0.35], [mezcla(NIDO[0], x, 0.62) + k * 0.12, 121.6], [x, 124.6], [mezcla(x, X, 0.5) + (i % 2 ? 0.45 : -0.45), mezcla(124.6, Z, 0.36)], [mezcla(x, X, 0.9), mezcla(124.6, Z, 0.68)], [X, Z]]) };
 });
 /** Cuánto lleva andado a los `t` segundos de salir: camina, toma aire un momento y sigue, sin tirones. */
 const andado = (L, t) => { const n = floor(L / 3.4), T1 = L / VEL, u = tope(t / T1); return L * (u - (0.86 * sin(ARO * n * u)) / (ARO * n)); };
@@ -176,13 +175,15 @@ function quieto(dentro) {
   const m = plantaSi(new Modelo(), (x, z) => enLaTabla(x, z) === dentro), az = semilla(830), en = (x, z, o, f) => m.en({ x, z, ...o, y: piso(x, z) + (o.y ?? 0) }, f);
   en(NIDO[0], NIDO[1] - 0.55, { s: 1.15 }, () => nido(m));
   // Dos hileras de comas a cada lado del surco: así dejan la arena.
-  for (const { L, en: por, i } of SALEN) if (i % 2 === 0) for (let d = 1.3; d < L; d += PASO_T / 2) { const [x, z, ry] = por(d); if (piso(x, z) < AGUA + 0.25) break; const l = Math.round(d / (PASO_T / 2)) % 2 ? 1 : -1; en(x + cos(ry) * 0.34 * l, z - sin(ry) * 0.34 * l, { y: 0.035, ry: ry + 0.7 * l }, () => m.pon(new T.CircleGeometry(1, 6).rotateX(-PI / 2), '#d5b57f', { sx: 0.13, sz: 0.045 })); }
+  for (const { L, en: por, i } of SALEN) if (i % 2 === 0) for (let d = 1.3; d < L; d += PASO_T / 2) { const [x, z, ry] = por(d); if (piso(x, z) < AGUA + 0.25) break; const l = Math.round(d / (PASO_T / 2)) % 2 ? 1 : -1; en(x + cos(ry) * 0.34 * l, z - sin(ry) * 0.34 * l, { y: 0.035, ry: ry + 0.7 * l }, () => m.pon(new T.CircleGeometry(1, 7).rotateX(-PI / 2), '#b58c5e', { sx: 0.19, sz: 0.075 }).pon(new T.CircleGeometry(1, 6).rotateX(-PI / 2), '#f0d9ab', { y: -0.004, x: 0.02, z: 0.075, sx: 0.2, sz: 0.05 })); }
   for (const [a, b, s] of CORREN) { const [ux, uz] = [(a[0] - b[0]) / hypot(a[0] - b[0], a[1] - b[1]), (a[1] - b[1]) / hypot(a[0] - b[0], a[1] - b[1])]; en(a[0] + ux * 1.35 * s, a[1] + uz * 1.35 * s, { s }, () => hoyo(m, az)); en(b[0] - ux * 1.35 * s, b[1] - uz * 1.35 * s, { s: s * 0.9 }, () => hoyo(m, az)); }
+  // (835) Por donde llegan los tres a verlas: sus pasos, de la orilla de la plaza hasta el petate.
+  { const c = new T.CatmullRomCurve3([[-27.6, 116.6], [-31.4, 116.3], [-35, 116.8], [-38.4, 116.2], [-40.2, 115.4]].map(([x, z]) => new T.Vector3(x, 0, z))), N = Math.round(c.getLength() / 0.92); for (let i = 0; i <= N; i++) { const p = c.getPointAt(i / N), d = c.getTangentAt(i / N), l = i % 2 ? 1 : -1; en(p.x + d.z * 0.34 * l, p.z - d.x * 0.34 * l, { y: 0.035, ry: Math.atan2(d.x, d.z) }, () => huella(m, i % 5 === 3 ? 0.62 : 0.86)); } }
   en(-55.4, 122.8, { ry: 0.25, s: 1.05 }, () => castillo(m));
   en(53.6, 126.6, { ry: -0.12 }, () => sombrilla(m));
   // La tortuga de arena, y lo que hay más abajo y en la orilla.
   en(-33.8, 118.8, { y: -0.02, ry: 0.3, s: 0.86 }, () => tortugaDeArena(m));
-  if (enLaTabla(POZA.x, POZA.z) === dentro) { poza(m); troncoDeMar(m); }
+  if (enLaTabla(POZA.x, POZA.z) === dentro) { poza(m); troncoDeMar(m); petateLargo(m); }
   playaDeAbajo(m, piso);
   lineaDeMarea(m, piso);
   otraOrilla(m, piso, costa);

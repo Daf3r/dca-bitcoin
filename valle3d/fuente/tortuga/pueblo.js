@@ -41,7 +41,9 @@ function plaza(m) {
   const malla = new T.Mesh(losaDePlaza(), arenaDePlaza());
   malla.receiveShadow = true;
   const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), b = new T.CatmullRomCurve3(orillaDePlaza().map((q) => q.clone()));
-  filo(m, b.getSpacedPoints(Math.round(b.getLength() / 0.82)).filter((a) => !(a.z < 96 && a.x < -21)), PISO, { abanico: (k) => concha(k, 0.62), estrella: (k) => k.en({ rx: -1.1 }, () => concha(k, 0.4)) });
+  // Por donde bajan a la arena, junto al petate, no hay piedras.
+  const PASO = [-40.4, 114.8], lado = b.getSpacedPoints(Math.round(b.getLength() / 0.82)).filter((a) => !(a.z < 96 && a.x < -21)), corte = lado.findIndex((a) => Math.hypot(a.x - PASO[0], a.z - PASO[1]) < 1.15), fin = lado.findLastIndex((a) => Math.hypot(a.x - PASO[0], a.z - PASO[1]) < 1.15);
+  for (const [k, l] of [lado.slice(0, corte + 1), lado.slice(fin)].entries()) filo(m, l, PISO, { abanico: (o) => concha(o, 0.62), estrella: (o) => o.en({ rx: -1.1 }, () => concha(o, 0.4)), sem: 8 + k });
   // Los dos lados de la calle son los de ../calle-del-prado.js.
   for (const [l, hasta, sem] of [[[[-104, 102.2], [-95, 101.9], [-89.5, 100.4], [-84.5, 97.6], [-80, 95], [-75, 93.9286], [-74, 93.9238], [-48, 93.8]], -73, 21], [[[-60, 115.8], [-74, 115.8933], [-75, 115.9], [-80, 114.6], [-84.5, 111.7], [-89.5, 108.6], [-95, 107], [-104, 106.7]], -59, 22]]) {
     const k = curva(l);

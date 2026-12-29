@@ -3,9 +3,9 @@ import * as T from 'three';
 import { MAR, caracol, tronco, valva } from './piezas-mar.js';
 import { lancha } from './lanchas.js';
 
-const { PI } = Math, HUELLA = '#cfa873';
-/** Una pata marcada en la arena: la planta y tres dedos. Mira a +z. */
-const huella = (m, s) => { const g = (r, x, z, a, b) => m.pon(new T.CircleGeometry(1, 9).rotateX(-PI / 2), HUELLA, { x: x * s, z: z * s, sx: a * s, sz: b * s }); g(0, 0, 0, 0.24, 0.3); for (const [x, z] of [[-0.2, 0.42], [0, 0.5], [0.2, 0.42]]) g(0, x, z, 0.09, 0.11); };
+const { PI } = Math, HUELLA = '#b1875a', LABIO = '#f2dcae';
+/** Una pata marcada en la arena: la planta y tres dedos, y detrás el bordito que se levanta al pisar, más claro. Mira a +z. */
+export const huella = (m, s) => { const g = (r, x, z, a, b) => m.pon(new T.CircleGeometry(1, 9).rotateX(-PI / 2), HUELLA, { x: x * s, z: z * s, sx: a * s, sz: b * s }); m.pon(new T.RingGeometry(0.86, 1.24, 12, 1, PI * 0.86, PI * 1.28).rotateX(-PI / 2), LABIO, { y: 0.012, sx: 0.27 * s, sz: 0.34 * s }); g(0, 0, 0, 0.24, 0.3); for (const [x, z] of [[-0.2, 0.42], [0, 0.5], [0.2, 0.42]]) g(0, x, z, 0.09, 0.11); };
 /** Un cangrejo coral: ancho, de ojos altos y una pinza más grande. Mide 1.5 m con las patas abiertas. */
 export function cangrejo(m, { C = '#ee5a3c', C2 = '#ff8f6b', alza = 0.5 } = {}) {
   m.esfera(1, (_x, y) => (y > 0.1 ? C2 : C), { y: 0.34, sx: 0.5, sy: 0.27, sz: 0.36, n: 14 });

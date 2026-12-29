@@ -184,7 +184,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
     tendedero: () => {
       const estan = {
         vidriero: [-38.8, 104.8, 0.25, oficio(0.05), SUYO], caracolero: [-51.6, 104.6, 0.25, oficio(0.1), SUYO], cuidadora: [-30.4, 104.6, -0.45, (t) => { const k = entre(ciclo(t, 10), 1, 2.2, 6.6, 7.8); return { manos: [null, [V.vaso, V.farolAlto, k * (0.94 + 0.06 * sin(t * 1.4))]], cielo: 0.3 * k, gira: 0.2 * k, mece: 0.3 * sin(t * 1.2) }; }],
-        cartero: [-46.8, 99.6, 0.25, hola(10, 1, -1), SUYO], musico: [-42.6, 101.6, 0.35, toca(2)], osezno: [-34.4, 107.4, 0.05, (t) => { const u = ciclo(t, 8); return { manos: [[V.junta, V.senala, entre(u, 0.4, 1.2, 4, 5)], V.junta], cielo: 0.5, mece: 0.5 * sin(t * 1.5), brinca: brinco(u, 5.6, 7) }; }], maestra: [-26.4, 101.6, -0.45, aplaude(1, -0.15)], globero: [-21.8, 103.0, -0.4, mece(0.8, 1.8), SUYO],
+        cartero: [-46.8, 99.6, 0.25, hola(10, 1, -1), SUYO], musico: [-55.6, 104.2, 0.45, toca(2)], osezno: [-34.4, 107.4, 0.05, (t) => { const u = ciclo(t, 8); return { manos: [[V.junta, V.senala, entre(u, 0.4, 1.2, 4, 5)], V.junta], cielo: 0.5, mece: 0.5 * sin(t * 1.5), brinca: brinco(u, 5.6, 7) }; }], maestra: [-26.4, 101.6, -0.45, aplaude(1, -0.15)], globero: [-21.8, 103.0, -0.4, mece(0.8, 1.8), SUYO],
       };
       return { estan, fuera: fuera(estan), luz: [-34.6, 3.4, 105.2, 8], aparta: { maestra: [-20.4, 101.2], globero: null }, saca: () => [P('tendedero de vidrio', C.tendedero, -34.5, 104.2)], lleva: () => [lleva('cuidadora', 'hilo de vidrio', 1, K.hiloDeVidrio, V.vaso)], mueve: (t) => cosas.get('tendedero de vidrio')?.userData.mece(t) };
     },

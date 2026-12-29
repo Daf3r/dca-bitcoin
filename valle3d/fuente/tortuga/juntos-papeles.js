@@ -1,12 +1,12 @@
 // (832) El papel de Puppy en los dos ratos que solo hay en la tortuga. Los demás, en ../juntos-papeles.js.
 import { acompana, brinquitos, salud, SUYO as VALLE } from '../juntos-papeles.js';
 import { TOMA as V } from './gestos.js';
-import { camada, LOS_DOS, marea } from './ratos-marea.js';
+import { alGrupo, camada, LOS_DOS, marea } from './ratos-marea.js';
 import { capas, entre } from './tres-lugares.js';
 import { tope } from './util.js';
 
 export { acompana, brinquitos, salud };
-const { atan2, max, sin } = Math, dos = (...l) => [capas(...l), capas(...l)];
+const { max, sin } = Math, dos = (...l) => [capas(...l), capas(...l)];
 export const SUYO = {
   ...VALLE,
   /** La poza: huele el agua, el pez le salpica la nariz y se sacude. Con el cangrejo se echa para atrás, y al final le cae bien. */
@@ -17,7 +17,7 @@ export const SUYO = {
   },
   /** Las tortuguitas: las huele cuando salen, mueve la cola con cada una y les ladra adiós, quedito, desde lejos. */
   nacen(c) {
-    const m = camada(c), [x, z, ry] = LOS_DOS.nacen.peluche, g = tope(atan2(-40.7 + 1.7 * m.lejos - x, 121.4 + 10.6 * m.lejos - z) - ry, -0.95, 0.95), v = max(m.baja, m.nace, m.aviso), huele = m.nace * (m.cual % 2 ? 1 : 0.3), si = m.cual % 3 === 2 ? m.nace : 0, t = m.w - [0, 7, 13.5, 20, 27.5, 35][max(0, m.cual)], n = acompana(c), k = 1 - max(v, m.espera, m.adios);
+    const m = camada(c), [x, z, ry] = LOS_DOS.nacen.peluche, g = tope(alGrupo(x, m.lejos, z) - ry, -0.95, 0.95), v = max(m.baja, m.nace, m.aviso), huele = m.nace * (m.cual % 2 ? 1 : 0.3), si = m.cual % 3 === 2 ? m.nace : 0, t = m.w - [0, 7, 13.5, 20, 27.5, 35][max(0, m.cual)], n = acompana(c), k = 1 - max(v, m.espera, m.adios);
     const h = { cola: 0.4 + 0.6 * max(m.nace, m.adios), gira: 0.8 * g * v + 0.12 * huele * sin(c * 2.2), baja: (0.36 - 0.28 * m.lejos) * v + 0.1 * huele + 0.05 * huele * sin(c * 9), cielo: 0.1 * m.adios, ladea: 0.14 * m.espera, mece: 0.2 * sin(c * 0.9) + 0.45 * max(si, m.adios) * sin(c * 7), saluda: 0, prepara: si ? 0.5 * entre(0.9, 1.2, 1.25, 1.5, t) : 0, brinca: si ? brinquitos(1.25, 2, t) : 0 };
     for (const q of ['gira', 'baja', 'cielo', 'ladea', 'mece', 'cola']) h[q] = h[q] * (1 - k) + (n[q] ?? 0) * k;
     return { ...h, manos: dos([V.junta, 0.85 * m.espera], [V.sube, 0.85 * max(si, m.adios)]) };
