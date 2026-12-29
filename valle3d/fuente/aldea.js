@@ -107,6 +107,7 @@ export function remate(m, R, _F) {
 }
 /** El techo del kiosco: su perfil, para un kiosco de radio `R`, cuánto más alta que la de siempre queda su punta y, si no son los de siempre, de qué color es cada uno de sus dieciséis gajos (`gajo`). */
 export const KIOSCO = { perfil: (R) => [[R + 0.75, 0], [R + 0.05, 0.62], [R * 0.6, 1.35], [R * 0.24, 2.05], [0.18, 2.5]], punta: 0, gajo: null, borde: '#f4b857', sello: flor };
+export const LOZA = { lados: 14, esmalte: '#167a77', canto: '#bc5835', tabla: '#b86636', hierro: '#194349' };
 /** Seis pétalos de loza y un botón de barro en cada gajo verde. */
 function flor(m) {
   const s = new T.Shape(), paso = Math.PI / 3;

@@ -86,6 +86,7 @@ export function remate(m, R, _F) {
 }
 /** El techo del kiosco, en punta: su perfil, para un kiosco de radio `R`, y cuánto más alta que la de siempre queda su punta. */
 export const KIOSCO = { perfil: (R) => [[R + 0.75, 0], [R * 0.86, 0.72], [R * 0.5, 1.7], [R * 0.2, 2.9], [0.12, 3.7]], punta: 1.1, borde: '#e7b553', sello: estrella };
+export const LOZA = { lados: 6, esmalte: '#293f8b', canto: '#bd8734', tabla: '#81533f', hierro: '#283363' };
 /** La estrella del heraldo con un cabujón de esmalte sobre la cubierta de añil. */
 function estrella(m) {
   const s = new T.Shape();

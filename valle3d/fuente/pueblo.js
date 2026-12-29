@@ -5,6 +5,7 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { adornaPlaza, casa, remate, tejado } from './aldea.js';
 import { templete } from './templete.js';
+import { banca, cenefa } from './mobiliario.js';
 import { brillo, halos, prisma, roca } from './camino.js';
 import { escuela, PISO_E } from './escuela.js';
 import { EPOCA } from './epoca.js';
@@ -229,15 +230,20 @@ export function aguaViva() {
       }`,
   });
 }
-function fuente(m, X, Z) {
-  const y = PISO, P = '#efe3c8', PO = '#cbb894', AZ = '#e08a4f';
-  m.torno([[0, 0], [2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5], [0, 0.5]], P, { x: X, y, z: Z, n: 40 });
-  for (let i = 0; i < 16; i++) m.bloque(0.42, 0.24, 0.07, i % 2 ? AZ : '#2f9ba0', { x: X + Math.cos((i / 16) * 6.283) * 2.44, y: y + 0.54, z: Z + Math.sin((i / 16) * 6.283) * 2.44, ry: -(i / 16) * 6.283 + Math.PI / 2, r: 0.03 });
+export function fuente(m, X, Z) {
+  const y = PISO, P = '#efe3c8', PO = '#cbb894';
+  m.torno([[2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5]], P, { x: X, y, z: Z, n: 40 });
+  // Cerrar la base y el fondo con discos evita las caras de área cero en el eje del torno.
+  for (const [r, h, giro] of [[2.75, 0, 1], [2.12, 0.5, -1]]) {
+    const a = giro * Math.PI / 2;
+    m.pon(new T.CircleGeometry(r, m.redondo(40), a), P, { x: X, y: y + h, z: Z, rx: a });
+  }
+  m.en({ x: X, y, z: Z }, cenefa);
   m.torno([[0.5, 0.4], [0.34, 0.75], [0.24, 1.3], [0.3, 1.5], [0.7, 1.62], [1.28, 1.86], [1.36, 2.0], [1.24, 2.02], [1.1, 1.92], [0.24, 1.86]], PO, { x: X, y, z: Z, n: 28 });
   m.torno([[0.2, 1.8], [0.15, 2.3], [0.2, 2.45], [0.5, 2.56], [0.62, 2.7], [0.56, 2.72], [0.1, 2.66]], P, { x: X, y, z: Z, n: 20 }).cil(0.1, 0.05, 0.3, '#ffce5a', { x: X, y: y + 2.85, z: Z, n: 10 });
   // El barquito de papel de siempre.
   m.pon(new T.ConeGeometry(0.42, 0.24, 4).rotateX(Math.PI), '#e8573c', { x: X + 1.4, y: y + 0.86, z: Z + 0.95, sx: 1.2, sz: 0.55 }).pon(prisma(0.5, 0.62, 0.03), '#fff6e2', { x: X + 1.42, y: y + 0.96, z: Z + 0.95 });
-  const g = new Modelo(), partes = [];
+  const partes = [];
   const disco = (r, h) => {
     const c = new T.CircleGeometry(r, 30).rotateX(-Math.PI / 2).translate(X, y + h, Z), u = c.attributes.uv;
     for (let i = 0; i < u.count; i++) u.setXY(i, Math.hypot(u.getX(i) - 0.5, u.getY(i) - 0.5) * 2, 0);
@@ -246,9 +252,13 @@ function fuente(m, X, Z) {
   disco(2.14, 0.8);
   disco(1.2, 1.96);
   disco(0.52, 2.69);
-  const chorro = (R0, h0, R1, h1, n, alto, r) => {
+  const chorro = (R0, h0, R1, h1, n, alto, r, boca) => {
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.283 + 0.3, pts = [];
+      const a = (i / n) * 2 * Math.PI + 0.3, pts = [];
+      if (boca) m.cil(r * 1.85, r * 1.55, boca, '#d5993c', {
+        x: X + Math.cos(a) * (R0 - boca * 0.2), y: y + h0, z: Z + Math.sin(a) * (R0 - boca * 0.2),
+        ry: Math.PI / 2 - a, rx: Math.PI / 2, n: 8, sinSombra: true,
+      });
       for (let k = 0; k <= 8; k++) {
         const t = k / 8, R = mezcla(R0, R1, t);
         pts.push(new T.Vector3(X + Math.cos(a) * R, y + mezcla(h0, h1, t) + 4 * alto * t * (1 - t), Z + Math.sin(a) * R));
@@ -258,10 +268,10 @@ function fuente(m, X, Z) {
       partes.push(c.toNonIndexed());
     }
   };
-  chorro(0.05, 2.95, 0.45, 2.7, 4, 0.28, 0.035);
-  chorro(0.55, 2.7, 0.95, 1.98, 7, 0.1, 0.045);
-  chorro(1.28, 2.0, 1.85, 0.82, 10, 0.16, 0.055);
-  void g;
+  // Nacen dentro de las bocas de latón y el anillo de la última sección queda sumergido.
+  chorro(0.024, 2.955, 0.39, 2.65, 4, 0.27, 0.035, 0);
+  chorro(0.605, 2.682, 0.96, 1.92, 7, 0.218, 0.045, 0.115);
+  chorro(1.355, 1.982, 1.89, 0.76, 10, 0.344, 0.055, 0.14);
   return partes;
 }
 
@@ -342,29 +352,42 @@ function guirnalda(m, a, b, cae, n) {
 
 /** La plaza: adoquines dibujados una vez en un lienzo que se repite, con borde de piedra. */
 export const PLAZA = [[-90, 94.2], [-64, 94], [-48, 93.8], [-24.5, 93.8], [-20.6, 95], [-18.2, 98], [-17.4, 102.5], [-19.6, 107], [-24, 110.6], [-32, 113.4], [-44, 115], [-60, 115.8], [-90, 116]];
+export function adoquines(k, az) {
+  k.fillStyle = tela('plaza', '#c79560');
+  k.fillRect(0, 0, 512, 512);
+  const filas = 12, alto = 512 / filas, n = 7, w = 512 / n;
+  const tonos = ['#e4b57f', '#dcab74', '#e9bf8b', '#d8a56c', '#e6ba84', '#cf9d68'];
+  for (let f = 0; f < filas; f++) {
+    const d = f % 2 ? w / 2 : 0, y = f * alto + 2.5;
+    // Los dos sorteos de los extremos pasan al bisel. El bordillo conserva su piedra y su altura.
+    const brillo = 0.24 + az() * 0.06;
+    const colores = Array.from({ length: n }, () => tela('plaza', tonos[Math.floor(az() * tonos.length)]));
+    const luz = k.createLinearGradient(0, y, 0, y + alto - 5);
+    luz.addColorStop(0, `rgba(255,245,212,${brillo})`);
+    luz.addColorStop(0.22, 'rgba(255,245,212,0)');
+    luz.addColorStop(0.82, 'rgba(104,55,33,0)');
+    luz.addColorStop(1, `rgba(104,55,33,${0.12 + az() * 0.04})`);
+    for (let i = 0; i < n; i++) {
+      const x = i * w + d;
+      k.beginPath();
+      k.roundRect(x + 2.5, y, w - 5, alto - 5, 9);
+      if (i === n - 1 && d) {
+        // Es el mismo adoquín a ambos lados de la costura de la textura.
+        k.roundRect(x - 512 + 2.5, y, w - 5, alto - 5, 9);
+      }
+      k.fillStyle = colores[i];
+      k.fill();
+      k.fillStyle = luz;
+      k.fill();
+    }
+  }
+}
+
 function plaza(m) {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
-  const k = c.getContext('2d'), az = semilla(8);
-  k.fillStyle = tela('plaza', '#c79560');
-  k.fillRect(0, 0, 512, 512);
-  const filas = 12, alto = 512 / filas;
-  for (let f = 0; f < filas; f++) {
-    const n = 7, w = 512 / n, d = f % 2 ? w / 2 : 0;
-    for (let i = -1; i < n + 1; i++) {
-      const tono = tela('plaza', ['#e4b57f', '#dcab74', '#e9bf8b', '#d8a56c', '#e6ba84', '#cf9d68'][Math.floor(az() * 6)]);
-      for (const x of [i * w + d, i * w + d + (i === n ? -512 - w : 0)]) {
-        k.fillStyle = tono;
-        k.beginPath();
-        k.roundRect(x + 2.5, f * alto + 2.5, w - 5, alto - 5, 9);
-        k.fill();
-        k.fillStyle = 'rgba(255,240,210,.22)';
-        k.beginPath();
-        k.roundRect(x + 5, f * alto + 5, w - 12, 5, 3);
-        k.fill();
-      }
-    }
-  }
+  const az = semilla(8);
+  adoquines(c.getContext('2d'), az);
   const t = new T.CanvasTexture(c);
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
@@ -460,10 +483,7 @@ export function pueblo() {
     const fr = ['#e8573c', '#ffb53d', '#7fb552', '#f7d25a', '#c9384a'];
     for (let c = 0; c < 5; c++) for (let i = 0; i < 9; i++) m.esfera(0.13, fr[c], { x: -1.05 + c * 0.52 + ((i % 3) - 1) * 0.15, y: 1.06 + (i > 6 ? 0.16 : 0), z: 0.05 + (Math.floor(i / 3) - 1) * 0.26, n: 7, m: 6 });
   });
-  for (const [x, z, ry] of [[BANCA, 98.4, 0], [-51.6, 110.2, 2.5], [-37.5, 111.7, 3.0]]) m.en({ x, y: PISO, z, ry }, () => {
-    for (const k of [0, 1]) m.bloque(2.3, 0.1, 0.26, '#c07a42', { y: 0.62, z: -0.16 + k * 0.3, r: 0.03 }).bloque(2.3, 0.24, 0.08, '#c07a42', { y: 0.95 + k * 0.32, z: -0.38 - k * 0.07, rx: -0.18, r: 0.03 });
-    for (const s of [-1, 1]) m.bloque(0.12, 0.62, 0.62, '#22323f', { x: s * 0.9, y: 0.31, z: -0.02, r: 0.03 }).bloque(0.1, 1.0, 0.1, '#22323f', { x: s * 0.9, y: 0.92, z: -0.42, rx: -0.16, r: 0.03 });
-  });
+  for (const [x, z, ry] of [[BANCA, 98.4, 0], [-51.6, 110.2, 2.5], [-37.5, 111.7, 3.0]]) m.en({ x, y: PISO, z, ry }, banca);
   bici(m, -24.1, 97.0, 0.12);
   adornaPlaza(m, v, hal, h);
   const deEscuela = viste('escuela', [m], () => escuela(m, v, hal, { tejado, maceta }));

@@ -28,6 +28,7 @@ export const remate = (m, R, F) => { conColor(m, { '#e8894c': '#2a8a60', '#c4602
 /** El techo del kiosco, de gajos: uno de cada mundo, entre crema y crema. */
 const GAJOS = ['#2a8a60', '#3d62b4', '#e2735a', '#7a55b0', '#3fa9a5', '#e9b95a', '#4a4048', '#5d8a3a'];
 export const KIOSCO = { ...teja.KIOSCO, borde: '#f1b250', sello: retal, gajo: (i) => (i % 2 ? '#f3e2bd' : GAJOS[i / 2]) };
+export const LOZA = { lados: 4, esmalte: '#365565', canto: '#23887e', tabla: '#965a42', hierro: '#354459' };
 /** Una pieza de otro barrio, con su ribete y los cuatro puntos que la sujetan. */
 function retal(m, i) {
   m.en({ rz: Math.PI / 4 }, () => {
