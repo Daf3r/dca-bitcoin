@@ -75,7 +75,7 @@ for (const v of Object.values(VIDA)) v.tarde ??= v.suyo; // quien trabaja abajo 
 /** El sitio de la plaza que ninguna escena de un día corriente ocupa ni de cerca (medidos en docs/campamentos/634), y cómo se llega: por delante, donde el camino no cruza a nadie. */
 export const EN_PLAZA = { x: -43.4, z: 113.2, ry: 0.12, cruce: 'r', por: null };
 /** Con qué comparte la plaza: con lo de todos los días. En una fiesta, una historia, un encuentro o con lluvia no se asoma nadie. */
-const CORRIENTE = new Set(['', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'primercafe', 'ciencias', 'travesura', 'torres', 'abrepuertas', 'leccion', 'vidrio', 'anuncio', 'feria', 'guardia', 'siestareal', 'malabares', 'velada']);
+const CORRIENTE = new Set(['', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'primercafe', 'ciencias', 'travesura', 'torres', 'abrepuertas', 'leccion', 'vidrio', 'anuncio', 'feria', 'guardia', 'siestareal', 'malabares', 'velada', 'vivero', 'equilibrio', 'cepillada', 'lanchas', 'frascos']);
 export const cabeEnLaPlaza = (/** @type {string} */ momento, /** @type {any} */ dia) => CORRIENTE.has(momento) && !dia.animal && !dia.circo && !dia.visita && !dia.navidad && !dia.meta && !dia.tiempo?.lluvia;
 /**
  * El día en que se llega a la montaña siguiente hay desfile: los once, en fila, dando vueltas a los caballitos. Cada quien va de su sitio a su puesto; cuando están todos, arrancan a la vez, dan sus vueltas al mismo

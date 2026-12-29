@@ -51,7 +51,7 @@ function palmera(n = 9) {
 
 const VERDES = ['#7fa860', '#8fb56a', '#6f9f66', '#9dbb68', '#78a672'], CONCHAS = ['#fff3e0', '#f0705a', '#f9b7a6', '#ffd9a0', '#e88f86', '#bfe6dc'], PAJA = ['#b9b878', '#a8b06a', '#c6bf82', '#9fae6c'], CLARO = new T.Color();
 /** Lo que se deja libre: las salinas y su paso, la poza y el tronco de mar de los hermanos, el claro donde juegan los hermanos, la tortuga de arena y cuatro rincones donde lo sembrado se metía en una pared o quedaba en el aire. */
-const LIBRE = [[-1.6, 105, 3], [2.2, 105.1, 3.3], [6.2, 105.1, 3.3], [10.2, 105.2, 2.8], [19, 109.2, 4.5], [19, 100.6, 5.2], [-9, 105.2, 5.4], [-17.2, 92.4, 1.4], [33.8, 87.5, 0.9], [48.85, 18.6, 1], [50.55, 54.6, 1], [20.4, 98.9, 4.4], [-45.6, 117.6, 2.6], [-41.6, 117.8, 3.4], [-37.4, 117.8, 2.6]];
+const LIBRE = [[-1.6, 105, 3], [2.2, 105.1, 3.3], [6.2, 105.1, 3.3], [10.2, 105.2, 2.8], [19, 109.2, 4.5], [19, 100.6, 5.2], [-9, 105.2, 5.4], [-17.2, 92.4, 1.4], [33.8, 87.5, 0.9], [34.7, 83.8, 0.9], [48.85, 18.6, 1], [50.55, 54.6, 1], [20.4, 98.9, 4.4], [-45.6, 117.6, 2.6], [-41.6, 117.8, 3.4], [-37.4, 117.8, 2.6]];
 /** Por donde andan los hermanos en el pueblo, tramo por tramo: ahí no crece nada que tengan que atravesar. */
 let veredas = null;
 const enVereda = (x, z, r) => {
