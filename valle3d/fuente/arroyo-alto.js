@@ -10,7 +10,7 @@ import { semilla } from './util.js';
 
 /** La grieta de donde sale, para el sombreador del suelo (ladera-viva.js): roca honda y mojada, sin luz, bajo la repisa de los tres. */
 export const GRIETA = (() => { const { p } = rioAlto[0]; return `vec3(${(p.x + 0.25).toFixed(2)}, ${(p.y + 0.35).toFixed(2)}, ${(p.z + 0.1).toFixed(2)})`; })();
-/** Lo que rio-vivo.js pinta de la poza para arriba. Trae hechos `s`, `q`, `des`, `f1`, `f2`, `k`, `enc`, `lomo` y `noche`. */
+/** Lo que rio-vivo.js pinta de la poza para arriba. Trae hechos `s`, `enc`, `lomo`, `noche`, `dista` y `azul`. */
 export const ALTO = /* glsl */ `
       if (P.z < 63. && vT < .999) {
         // Las orillas se deshilachan entre las piedras.
@@ -25,9 +25,10 @@ export const ALTO = /* glsl */ `
         vec3 roca = mix(vec3(.050,.105,.135), vec3(.165,.235,.255), ruido(P.xz*2.1 + P.y))*mix(1., .34, noche);
         vec3 hondo = mix(mix(uRio, uAgua, .55)*vec3(.50,.80,.80), uNiebla, .10 + .22*smoothstep(.45, .80, lomo));
         vec3 a = mix(roca, hondo, smoothstep(1., .55, s)*.85);
+        a = mix(a, azul*mix(.86, 1.08, ruido(vec2(P.y*1.3 - t*.8, vS.x*2.))), dista*.78);
         a = mix(a, mix(uRioBajo, uNiebla, .30), .34*smoothstep(.07, .0, t0)); // el labio, delgado y claro
         float bl = clamp(velo*smoothstep(.20, .62, h1 + velo*.34 - s*.12) + .55*smoothstep(.62, .86, s + (enc - .5)*.4)*(.4 + .6*emp) + .8*smoothstep(.80, .97, enc)*(.3 + .7*emp), 0., 1.);
-        a = mix(a, uEspuma*mix(vec3(1.), vec3(.40,.50,.70), noche)*(.86 + .16*h1), bl*.93);
+        a = mix(a, uEspuma*mix(vec3(1.), vec3(.40,.50,.70), noche)*(.86 + .16*h1), bl*mix(.93, .84, dista));
         a += uBrillo*smoothstep(.84, .95, ruido(vec2(P.x*4.2, P.y*5. - t*1.5)))*(1. - bl)*mix(.22, .14, noche);
         // Sale de lo oscuro de la grieta: ahí todavía no le da la luz.
         a = mix(vec3(.010,.026,.042)*mix(1., .5, noche), a, smoothstep(.55, 2.3, distance(P, ${GRIETA})));

@@ -91,7 +91,7 @@ export function cielo() {
 export function nubes() {
   const G = new T.Group();
   // [rumbo en grados (0 es al fondo; positivo, a la derecha), altura en el lienzo, distancia, ancho, bolas, semilla]
-  const B = [[-37, 262, 1500, 420, 13, 3], [-12.4, 306, 1640, 330, 11, 12], [-3.6, 342, 1700, 180, 7, 5], [13.6, 236, 1660, 165, 8, 21], [29, 292, 1540, 330, 11, 8], [41, 306, 1660, 250, 9, 14], [52, 268, 1560, 430, 13, 9], [64, 300, 1640, 320, 10, 17], [-55, 300, 1600, 380, 11, 26], ...CUMULOS];
+  const B = [[-37, 262, 1500, 420, 13, 3], [-14.6, 304, 1640, 330, 11, 12], [-9.2, 344, 1700, 170, 7, 5], [13.6, 236, 1660, 165, 8, 21], [29, 292, 1540, 330, 11, 8], [41, 306, 1660, 250, 9, 14], [52, 268, 1560, 430, 13, 9], [64, 300, 1640, 320, 10, 17], [-55, 300, 1600, 380, 11, 26], ...CUMULOS];
   const bolas = B.flatMap(([rumbo, py, d, ancho, n, s]) => {
     const az = semilla(s * 97), a = (rumbo * Math.PI) / 180, c = new T.Vector3(OJO.x + Math.sin(a) * d, OJO.y + ((HORIZONTE - py) / F) * d, OJO.z - Math.cos(a) * d), l = new T.Vector3(Math.cos(a), 0, Math.sin(a)), pico = 0.36 + az() * 0.28;
     return Array.from({ length: n }, (_, i) => {
@@ -106,7 +106,8 @@ export function nubes() {
     }));
   });
   const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, 3).deleteAttribute('uv').deleteAttribute('normal'));
-  g.index = b.index;
+  // De cada bola, solo la cara que mira al valle: la de atrás nunca se ve.
+  const P = b.attributes.position, I = b.index.array; g.setIndex(Array.from({ length: I.length / 3 }, (_, i) => [...I.subarray(i * 3, i * 3 + 3)]).filter((t) => t.reduce((z, k) => z + P.getZ(k), 0) > -0.66).flat());
   g.setAttribute('position', b.attributes.position);
   g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(0, 4))), 4));
   g.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(4))), 4));
@@ -116,7 +117,7 @@ export function nubes() {
     vertexShader: `attribute vec4 en, dato; varying vec3 vN, vP; varying float vAlza; uniform float uTiempo;
       void main(){
         // Cada bola con sus bultos; por debajo de la base de la nube se aplasta.
-        vec3 n = normalize(position); float bulto = 1. + .13*sin(n.x*5. + dato.w*40.)*sin(n.y*6. + dato.w*17.)*sin(n.z*5. + dato.w*29.) + .055*sin(n.x*11. + dato.w*23.)*sin(n.y*12. + dato.w*31.);
+        vec2 al = normalize(vec2(-en.x, 220. - en.z)); vec3 n = normalize(position); n.xz = vec2(n.x*al.y + n.z*al.x, n.z*al.y - n.x*al.x); float bulto = 1. + .13*sin(n.x*5. + dato.w*40.)*sin(n.y*6. + dato.w*17.)*sin(n.z*5. + dato.w*29.) + .055*sin(n.x*11. + dato.w*23.)*sin(n.y*12. + dato.w*31.);
         vec3 p = en.xyz + n*bulto*en.w*vec3(1.12, .92, 1.); float base = dato.x;
         p.y = p.y < base ? base - (base - p.y)*.12 : p.y;
         p.x += sin(uTiempo*.007 + dato.y*2.)*34.;

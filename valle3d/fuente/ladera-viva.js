@@ -2,16 +2,19 @@
 // baja en lenguas, y las matas se agarran de las repisas. En lo verde, manchas de zacate alto, claros, tierra pisada y margaritas.
 // Son trozos de sombreador para suelo.js (`SUELO`): solo color, ni un triángulo.
 import { GRIETA } from './arroyo-alto.js';
+import { CUMBRE_VIVA } from './cumbre-viva.js';
 import { SUELO_VIVO } from './laguna-viva.js';
 
 export const SUELO_LADERA = {
   ...SUELO_VIVO,
-  cabeza: `${SUELO_VIVO.cabeza}\nfloat pedrero = 0., pisada = 0., mojada = 0.;`,
+  cabeza: `${SUELO_VIVO.cabeza}\nfloat pedrero = 0., pisada = 0., mojada = 0.;\n${CUMBRE_VIVA.cabeza}`,
   lascas: 'P.y > 7. || inc > .30 || vZona.y < -.15',
   // Por cada grieta (g1.z y g2.z, cuánto falta para el borde de la lasca) el zacate llega más arriba.
   roca: `max(smoothstep(lin - .7, lin + .7, P.y - (4.6*smoothstep(.24, .02, g1.z) + 2.2*smoothstep(.20, .02, g2.z))*(.35 + hn)*step(P.y, 30.)),
         smoothstep(.40, .47, inc + (g2.x - .5)*.14 - .10*smoothstep(.20, .02, g2.z)*step(P.y, 26.))*smoothstep(1.2, 3., P.y))`,
-  encima: /* glsl */ `
+  bulto: CUMBRE_VIVA.bulto,
+  dureza: 'max(roca, nieve*.10)', // la nieve no se ve en lascas
+  encima: /* glsl */ `${CUMBRE_VIVA.color}
       // El arroyo de la montaña moja la roca: oscura y con brillo, sin la tierra clara que la cortaba.
       if (moj > .02 && P.z < 66. && P.y > 9.5) {
         float mo = smoothstep(.04, .55, moj + (hf - .5)*.30)*smoothstep(66., 61., P.z); vec4 k = guijas(vec2(P.x, P.y*.8 + P.z*.6)*1.7);

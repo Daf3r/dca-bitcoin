@@ -32,7 +32,7 @@ const TRAMA = conTrama('(ni > .5 ? CAPA_NIEVE : deQue(te.tipo))', { escala: 0.32
 export function capaDeMundos() {
   const q = junta3([cocida(0), cocida(1)]); MALLA = { P: q.P.slice(), N: q.N.slice(), I: q.I.slice() };
   return mallaCon(q, (x, y, z, a, b, c) => [0, 0, 0, sombraEn(x, y, z, a, b, c)], mate({}, {
-    cabezaV: 'attribute vec4 dato; varying vec4 vDato;', vertice: 'vDato = dato;', cabeza: `varying vec4 vDato; uniform float uReloj, uTu, uNevada; ${RUIDO}\n${TELA}\n${DE_QUE}\n${SOMBRA_G}`,
+    cabezaV: 'attribute vec4 dato; varying vec4 vDato;', vertice: 'vDato = dato;', cabeza: `varying vec4 vDato; uniform vec3 uLuzDe; uniform float uReloj, uTu, uNevada; ${RUIDO}\n${TELA}\n${DE_QUE}\n${SOMBRA_G}`,
     color: `vec3 P = vMundo; Tela te = remiendo(P, nm); float hf = ruido(P.xz*1.3 + P.y*.9), hn = ruido(P.xz*.31 + P.y*.17); vec3 b = te.c; float hi = te.hilo;
       // La nieve de la capucha y de los hombros. (663) La cara misma tiene que mirar algo hacia arriba: en un triángulo largo, la normal de su punta de arriba nevaba la pared.
       float ni = smoothstep(.34, .46, nm.y + (hn - .5)*.5 + (hf - .5)*.12)*smoothstep(50., 53.5, P.y + (hn - .5)*4.)*smoothstep(.06, .3, abs(normalize(cross(dFdx(P), dFdy(P))).y)); b = mix(b, mix(vec3(.72,.83,.94), vec3(.98,.99,1.), hf*.5 + .5*nm.y), ni);

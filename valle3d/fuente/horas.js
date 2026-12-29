@@ -3,13 +3,13 @@
 import * as T from 'three';
 import { rayo, OJO } from './encuadre.js';
 import { AIRE } from './mundo.js';
-import { mezcla, paso } from './util.js';
 
-const hacia = (px, py) => rayo(px, py, 100).sub(OJO).normalize();
+/** La dirección de un punto del lienzo, vista desde la cámara. */
+export const hacia = (px, py) => rayo(px, py, 100).sub(OJO).normalize();
 export const HORAS = {
   amanecer: {
-    cuarto: '#f6dcc6', cielo: ['#86b6d4', '#b4d0d8', '#f3dcc3', '#ffc596', '#fb9d78'], astro: '#fff4dc', halo: '#ffdcae', haloF: 0.75, astroEn: hacia(1625, 318), astroR: 0.03,
-    luz: '#ffcf9f', luzF: 2.85, luzDe: new T.Vector3(0.86, 0.36, 0.5), cenit: '#c3cdf0', suelo: '#b0908c', cenitF: 1.72, relleno: '#a9b8ea', rellenoF: 0.5,
+    cuarto: '#f6dcc6', cielo: ['#86b6d4', '#b4d0d8', '#f3dcc3', '#ffc596', '#fb9d78'], astro: '#fff4dc', halo: '#ffdcae', haloF: 0.75, astroEn: hacia(754, 312), astroR: 0.03,
+    luz: '#ffcf9f', luzF: 2.85, luzDe: new T.Vector3(-0.86, 0.36, 0.5), cenit: '#c3cdf0', suelo: '#b0908c', cenitF: 1.72, relleno: '#a9b8ea', rellenoF: 0.5,
     niebla: '#f1cdb4', nieblaSol: '#ffe0b4', nieblaD: 0.00115, agua: '#6d9db4', aguaBaja: '#c9c0b4', rio: '#4a87b4', rioBajo: '#a9cbe0', espuma: '#fff6ea', brillo: '#ffeacb', nube: '#fff0e4', nubeS: '#dba79e', noche: 0.16, estrellas: 0.05, sat: 1.08, exp: 1.0, faroles: 0.4, tinte: new T.Vector3(1.03, 0.95, 1.05),
   },
   lluvia: {
@@ -44,10 +44,10 @@ HORAS.incursion = {
   ...HORAS.noche, cuarto: '#173f50', cielo: ['#050b22', '#0b1f3d', '#144458', '#2c7f80', '#86b98c'], halo: '#9ff0d8', haloF: 0.3, luz: '#9fe6e4', cenit: '#4f86b8', suelo: '#27405a', relleno: '#4fb0b4', rellenoF: 0.45,
   niebla: '#2a5c70', nieblaSol: '#5fa79c', agua: '#103a58', aguaBaja: '#2b7480', rio: '#1a5f8a', rioBajo: '#46a5b5', brillo: '#c9fff0', nube: '#6f9fb4', nubeS: '#254b62', tinte: new T.Vector3(0.9, 1, 1.06),
 };
-for (const [k, { cielo, astro }] of Object.entries(AIRE)) Object.assign(HORAS[k], cielo && { cielo }, astro && { astroEn: hacia(...astro) }); // (661)
+for (const [k, { astro, ...suyo }] of Object.entries(AIRE)) if (HORAS[k]) Object.assign(HORAS[k], suyo, astro && { astroEn: hacia(...astro) }); // (661) (873) cada mapa, con sus colores
 const COLOR = /^#/;
-/** Prepara una hora para mezclarla: textos a colores. */
-export const lista = (h) => Object.fromEntries(Object.entries(h).map(([k, v]) => [k, Array.isArray(v) ? v.map((c) => new T.Color(c)) : typeof v === 'string' && COLOR.test(v) ? new T.Color(v) : v?.isVector3 ? (k === 'tinte' ? v : v.clone().normalize()) : v]));
+/** Prepara una hora para mezclarla: textos a colores. `lado`: de qué lado le da el sol (1, la derecha), para poner la luz de relleno del otro. */
+export const lista = (h) => Object.fromEntries(Object.entries({ lado: Math.sign(h.luzDe.x), bruma: 0, ...h }).map(([k, v]) => [k, Array.isArray(v) ? v.map((c) => new T.Color(c)) : typeof v === 'string' && COLOR.test(v) ? new T.Color(v) : v?.isVector3 ? (k === 'tinte' ? v : v.clone().normalize()) : v]));
 export const LISTAS = Object.fromEntries(Object.entries(HORAS).map(([k, v]) => [k, lista(v)]));
 export function mezclaHoras(a, b, t, en = {}) {
   for (const k of Object.keys(a)) {
@@ -58,18 +58,4 @@ export function mezclaHoras(a, b, t, en = {}) {
     else en[k] = u + (v - u) * t;
   }
   return en;
-}
-
-// (472) «Un día en medio minuto»: la luz de una hora cualquiera (0 a 24), sin saltos. El resto del tiempo el sol se queda a la derecha, que es
-// donde mejor se ve el valle; aquí sale por la derecha, pasa por encima de la montaña y se pone sobre el pueblo, y detrás va la luna.
-const TRAMOS = [[0, 'noche'], [4.8, 'noche'], [6.1, 'amanecer'], [8, 'dia'], [15.4, 'dia'], [17.6, 'tarde'], [19.2, 'noche'], [24, 'noche']];
-const SALE = 5.3, CAE = 18.5;
-export function luzDelPaso(h) {
-  const i = Math.max(1, TRAMOS.findIndex(([x]) => x > h)), [de, a] = TRAMOS[i - 1], [hasta, b] = TRAMOS[i], l = mezclaHoras(LISTAS[a], LISTAS[b], paso(de, hasta, h));
-  const deDia = h >= SALE && h < CAE, u = deDia ? (h - SALE) / (CAE - SALE) : (h - CAE + (h < SALE ? 24 : 0)) / (24 - CAE + SALE), sube = Math.sin(Math.PI * u), borde = paso(0, 0.1, u) * (1 - paso(0.9, 1, u));
-  l.astroEn = hacia(mezcla(1840, 90, u), 520 - 470 * sube ** 0.72);
-  l.luzDe = new T.Vector3(Math.cos(Math.PI * u) * 0.92, 0.26 + 0.7 * sube, 0.46).normalize();
-  l.luzF *= mezcla(0.3, 1, borde);
-  l.haloF *= mezcla(0.4, 1, borde);
-  return l;
 }

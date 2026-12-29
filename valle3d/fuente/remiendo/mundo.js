@@ -63,7 +63,8 @@ export const VISTAS = {
 /** (866) Por el hombro del poniente: del otro lado, la cámara quedaba dentro de la capucha. */
 export const ASIENTO = [-0.6, -2, 10.6, -13.2, 0.06, 0.34, 0.1, 0.27, 0.35, 79, 63];
 /** El cielo que se rompe: de día, más hondo arriba. A la derecha viene el otro mundo y tapa al sol; la luna y el claro de la lluvia pasan a lo alto del medio. */
-export const AIRE = { dia: { cielo: ['#3a97c6', '#6fc3d6', '#b4e4da', '#fdeabc', '#ffcf94'] }, lluvia: { astro: [960, 96] }, noche: { astro: [960, 84] } };
+export { CAMINO } from '../mundo.js';
+export { AIRE } from './aire.js';
 /** Los cúmulos de delante, sobre el mar de nubes (cielo.js: `B`). */
 export const CUMULOS = [[-23.5, 390, 600, 66, 8, 32], [-14, 384, 650, 92, 9, 33], [-4.6, 389, 610, 58, 7, 34], [15.4, 386, 640, 84, 8, 36], [24.6, 390, 600, 60, 8, 37], [34, 385, 650, 100, 9, 38], [46, 389, 610, 76, 8, 39]];
 /** (661) El agua: se acaba en el borde del mundo, donde se despeina en espuma y cae; y la laguna lleva un pespunte de luz a lo largo de su orilla y luces en el fondo. */

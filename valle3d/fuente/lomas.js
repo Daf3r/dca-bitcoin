@@ -81,7 +81,9 @@ function copaLejana() {
   const pos = [], col = [], c = new T.Vector3();
   for (const [x, y, z, r] of [[0, 1.5, 0, 1], [0.72, 1.1, 0.25, 0.66], [-0.66, 1.0, 0.3, 0.7]]) {
     const g = new T.IcosahedronGeometry(1, 0), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { c.fromBufferAttribute(p, i); pos.push(x + c.x * r, y + c.y * r * 0.92, z + c.z * r); const k = 0.66 + 0.42 * paso(-0.8, 0.9, c.y); col.push(k, k, k); }
+    for (let i = 0; i < p.count; i++) {
+      if (i % 3 === 0 && (p.getY(i) + p.getY(i + 1) + p.getY(i + 2) < -0.9 || (z > 0 && p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2) < -1.2))) { i += 2; continue; } // la panza y lo que tapa la copa grande no se ven
+      c.fromBufferAttribute(p, i); pos.push(x + c.x * r, y + c.y * r * 0.92, z + c.z * r); const k = 0.66 + 0.42 * paso(-0.8, 0.9, c.y); col.push(k, k, k); }
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
@@ -119,7 +121,8 @@ function bosqueLejano(crestas) {
     im.frustumCulled = false;
     return im;
   };
-  return [de(pinoLejano(), P, ['#2f7257', '#2a6a55', '#3a8058', '#245c4e']), de(copaLejana(), C, ['#4f8f4e', '#3f8250', '#6a9f4d', '#38784c'])];
+  const copas = de(copaLejana(), C, ['#4f8f4e', '#3f8250', '#6a9f4d', '#38784c']); copas.layers.set(1); // en el agua bastan los pinos
+  return [de(pinoLejano(), P, ['#2f7257', '#2a6a55', '#3a8058', '#245c4e']), copas];
 }
 
 /** Las tres sierras y el bosque de la otra orilla. */
@@ -128,7 +131,7 @@ export function lomas() {
   const quiebra = (px, s, a) => (cuchilla(px * 0.021 + s, s) * 0.6 + cuchilla(px * 0.055 + s, 3) * 0.4 - 0.5) * a; // la cresta tiene dientes, no es una curva
   const alta = (px) => (px < -20 ? mezcla(294, 330, paso(-20, -260, px)) + (fbm(px * 0.012, 2) - 0.5) * 40 * paso(-20, -200, px) : px > 1950 ? 334 - 46 * paso(1950, 2250, px) * paso(2600, 2350, px) + (fbm(px * 0.012, 5) - 0.5) * 24 : volcan(px)) - quiebra(px, 2, 7);
   const media = (px) => 366 - (fbm(px * 0.0052 + 3, 3, 3) - 0.5) * 92 - quiebra(px, 5, 9), baja = (px) => 402 - (fbm(px * 0.0068 + 11, 11, 3) - 0.5) * 66 - quiebra(px, 8, 5);
-  sierra(junta, { cresta: alta, d: 1250, fondo: 270, salto: 8, filas: 17, abre: 0.0135, alza: 0.46, s: 1.3, plano: 0 });
+  sierra(junta, { cresta: alta, d: 1250, fondo: 270, salto: 9, filas: 16, abre: 0.0135, alza: 0.46, s: 1.3, plano: 0 });
   sierra(junta, { cresta: media, d: 1000, fondo: 140, salto: 10, filas: 11, abre: 0.0155, alza: 0.52, s: 4.1, plano: 0.5 });
   sierra(junta, { cresta: baja, d: 830, fondo: 116, salto: 10, filas: 10, abre: 0.018, alza: 0.44, s: 7.7, plano: 1 });
   sierra(junta, { cresta: lado, d: 690, fondo: 62, salto: 14, filas: 6, abre: 0.02, alza: 0.16, s: 9.2, plano: 1 });

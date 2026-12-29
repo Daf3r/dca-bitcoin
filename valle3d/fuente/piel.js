@@ -17,4 +17,4 @@ export const BULTO = `vec3 bulto(vec3 P, vec3 fn){ float an = floor(atan(fn.x, f
 export const CARA_VIVA = `vec3 P = vMundo, fn = normalize(cross(dFdx(vMundo), dFdy(vMundo))); if (dot(fn, cameraPosition - vMundo) < 0.) fn = -fn; float hn = ruido(P.xz*.31 + P.y*.17), hf = ruido(P.xz*1.3 + P.y*.9);
   vec3 pasto = mix(vec3(.085,.250,.050), vec3(.270,.470,.090), ruido(P.xz*1.1)*.55 + ruido(P.zx*3.3)*.45);`;
 /** La luna en las caras que la miran. */
-export const LUNA = `outgoingLight += diffuseColor.rgb*vec3(.16,.24,.42)*uNoche*max(dot(normalize((vec4(normal, 0.)*viewMatrix).xyz), normalize(vec3(.8,.5,.3))), 0.);`;
+export const LUNA = `outgoingLight += diffuseColor.rgb*vec3(.16,.24,.42)*uNoche*max(dot(normalize((vec4(normal, 0.)*viewMatrix).xyz), normalize(vec3(.8*clamp(uLuzDe.x*2., -1., 1.),.5,.3))), 0.);`;

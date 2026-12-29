@@ -42,7 +42,7 @@ import { engalana } from './engalana.js';
 import { esFranja, franja, marco } from './franjas.js';
 import { letrasDeEscuela } from './escuela.js';
 import { familia } from './familia.js';
-import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
+import { LISTAS, mezclaHoras } from './horas.js';
 import { franjaDe, luzDeLaHora } from './luz-del-dia.js';
 import { incursion } from './incursion.js';
 import { vidaDelAgua } from './laguna.js';
@@ -327,7 +327,7 @@ export async function montar(lienzo, op) {
     const empieza = !guia && g;
     guia = g;
     if (g) {
-      if (empieza || deUna) { subePelicula(0, true); pose = tomaDe(g); if (g.luz !== null) actual = luzDelPaso(g.luz % 24); }
+      if (empieza || deUna) { subePelicula(0, true); pose = tomaDe(g); if (g.luz !== null) actual = luzDeLaHora(g.luz % 24); }
       if (g.luz !== null) pasa = g.luz % 24;
       else pasaElDia(null);
     } else {
@@ -631,7 +631,7 @@ export async function montar(lienzo, op) {
       const pase = cartel ? cartel.dato + '/' + cartel.mapa + (momento === 'retablo11' && dia.hora >= 17.5 ? '/tallador' : '') + (dia.navidad ? '/portal' : '') : '';
       mom.pon(momento, d.apie ? false : d.deUna || alInstante(), dia.meta || pase || (/^(retrato|concurso)$/.test(momento) ? String(dia.anio ?? '') : momento === 'rockola' ? roc.id : momento === 'cumple' ? dia.sopla ?? '' : momento === 'obra' ? String(dia.obra ?? 0) : momento === 'cuentos' ? String(dia.cuento ?? 0) : momento === 'apagon' ? (dia.trasCuento ? 'cuento' : '') : momento === 'cine' ? dia.peli ?? '' : /^(cosecha|reparte)$/.test(momento) ? String(dia.huerto?.mes ?? 2) : momento === 'cocina' ? `${dia.cocina ?? ''}${dia.visita ? ' visita' : ''}${dia.navidad ? ' diciembre' : ''}` : dia.visita && /^(clases|pupusas|fresca)$/.test(momento) ? 'visita' : ''), dia.navidad, juegan()); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
-      if (AHORRA) sinEspejo(osos.grupo, mom.grupo); // quien llega o se viste para este rato, tampoco en el agua
+      sinEspejo(osos.grupo, mom.grupo); // quien llega o se viste para este rato, tampoco en el agua
     }
     // Si se está mirando la plaza y el pueblo se va a otro lado (al prado, a la obra, a la escuela) o vuelve, la cámara lo sigue.
     const va = mirador1(momento), venia = miraba;
@@ -663,7 +663,7 @@ export async function montar(lienzo, op) {
     if (epo.enFaena) delMuelle.visible = true;
     epo.pon(dia.temporada, Boolean(dia.circo));
     juguetes?.fecha(dia);
-    if (AHORRA) sinEspejo(epo.grupo); // la milpa, desde ninguna de las dos orillas se ve en el agua
+    sinEspejo(epo.grupo); // la milpa, desde ninguna de las dos orillas se ve en el agua
     if (epo.enFaena) delMuelle.visible = false;
     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
@@ -720,22 +720,27 @@ export async function montar(lienzo, op) {
     ori.luz(h);
     for (const [k, v] of [['uAgua', 'agua'], ['uAguaBaja', 'aguaBaja'], ['uBrillo', 'brillo'], ['uRio', 'rio'], ['uRioBajo', 'rioBajo'], ['uEspuma', 'espuma']]) UA[k].value.copy(h[v]);
     sol.color.copy(h.luz); sol.intensity = h.luzF; sol.position.copy(sol.target.position).addScaledVector(h.luzDe, ALCANCE[alcance][1]);
-    cen.color.copy(h.cenit); cen.groundColor.copy(h.suelo); cen.intensity = h.cenitF; rel.color.copy(h.relleno); rel.intensity = h.rellenoF;
-    U.uNiebla.value.copy(h.niebla); U.uNieblaSol.value.copy(h.nieblaSol); U.uNieblaD.value = h.nieblaD; U.uSolVista.value.copy(h.astroEn); U.uNoche.value = h.noche; U.uFaroles.value = h.faroles; U.uLuz.value.copy(h.luz); U.uLuzDe.value.copy(h.luzDe); U.uTinte.value.copy(h.tinte);
+    cen.color.copy(h.cenit); cen.groundColor.copy(h.suelo); cen.intensity = h.cenitF; rel.color.copy(h.relleno); rel.intensity = h.rellenoF; rel.position.x = -0.7 * h.lado;
+    U.uNiebla.value.copy(h.niebla); U.uNieblaSol.value.copy(h.nieblaSol); U.uNieblaD.value = h.nieblaD; U.uSolVista.value.copy(h.astroEn); U.uNoche.value = h.noche; U.uFaroles.value = h.faroles; U.uLuz.value.copy(h.luz); U.uLuzDe.value.copy(h.luzDe); U.uTinte.value.copy(h.tinte); U.uBruma.value = h.bruma;
     if (maq?.dentro) maq.luz(true, h);
   }
   let pasa = null; // la hora de «Un día en medio minuto», o null
   let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora], suya = -9;
   /** (872) La luz que toca: la de la hora exacta o, si alguien pidió otra (una foto, una prueba, la incursión), esa. */
   const lejosDe = (h) => Math.abs(((h - suya + 36) % 24) - 12), deAhora = () => { const h = !FOTO && (op.doce || globalThis.libroCielo) ? laHora() : -1; suya = h >= 0 && (franjaDe(h) === hora || (suya >= 0 && lejosDe(h) < 0.2)) ? h : -9; return suya < 0 ? LISTAS[hora] : luzDeLaHora(h); };
+  const COBRE = new T.Color('#b04a30');
+  /** (873) La luz de la lluvia, del lado por donde va el sol. */
+  const nublado = (l) => { const { luzDe } = LISTAS.lluvia, x = l.luzDe.x / 0.6; return { ...LISTAS.lluvia, luzDe: new T.Vector3(luzDe.x * Math.max(-1, Math.min(1, x)), luzDe.y, luzDe.z), lado: l.lado, astroEn: l.astroEn }; };
   /** La hora con el tiempo encima: con lluvia, la luz es otra. */
   const alumbra = () => {
     let l = actual;
     // (531) Con luna llena la noche se pone de plata; el astro y la dirección de la luz siguen siendo los de la hora.
-    const plata = paso(0.6, 1, l.noche) * (dia.plata ?? 0) * (1 - tiempo.hoy.gris);
-    if (plata > 0.004) l = { ...mezclaHoras(l, LISTAS.luna, plata), astroEn: l.astroEn, luzDe: l.luzDe };
+    const cobre = dia.cobre ?? 0, plata = paso(0.6, 1, l.noche) * (dia.plata ?? 0) * (1 - tiempo.hoy.gris) * (1 - 0.9 * cobre);
+    if (plata > 0.004) l = { ...mezclaHoras(l, LISTAS.luna, plata), astroEn: l.astroEn, luzDe: l.luzDe, lado: l.lado };
+    // (873) Y en un eclipse, la luna se pone de cobre y la noche se oscurece.
+    if (cobre > 0.004) l = { ...l, astro: l.astro.clone().lerp(COBRE, cobre), halo: l.halo.clone().lerp(COBRE, 0.7 * cobre), luz: l.luz.clone().lerp(COBRE, 0.35 * cobre), luzF: l.luzF * (1 - 0.4 * cobre), estrellas: l.estrellas + 0.5 * cobre };
     UA.uPlata.value = plata;
-    ilumina(tiempo.hoy.gris > 0.004 ? mezclaHoras(l, LISTAS.lluvia, paso(0, 1, tiempo.hoy.gris) * (0.88 - 0.42 * l.noche)) : l); // (872) cuando cae la tarde, las nubes dejan pasar algo de su color
+    ilumina(tiempo.hoy.gris > 0.004 ? mezclaHoras(l, nublado(l), paso(0, 1, tiempo.hoy.gris) * (0.88 - 0.42 * l.noche)) : l); // (872) cuando cae la tarde, las nubes dejan pasar algo de su color
   };
   alumbra();
   function cambiaHora(k) {
@@ -870,7 +875,7 @@ export async function montar(lienzo, op) {
   function fotoDelDia(papel, { dia: d, alto, h, t, sigue = 0 }) {
     const { width, height } = papel.canvas, ve = al - pie, ancho = (ve * width) / height, luzDe = actual, relojDe = reloj, pasaDe = pasa;
     pasa = horaDelDia = h;
-    actual = luzDelPaso(h);
+    actual = luzDeLaHora(h);
     const yo = osos.todos.find((x) => x.quien === 'tu')?.obj, estaba = yo?.visible;
     if (avisos) avisos.G.visible = false; // los letreros llevan cifras
     if (yo) yo.visible = false; // en el sendero va a otra escala: desde la plaza parecería un gigante
@@ -1775,8 +1780,8 @@ export async function montar(lienzo, op) {
     const quieto = reposo.matches && !FOTO;
     if (!quieto) reloj += vive;
     const seguido = Math.min(0.25, real);
-    if (guia && guia.luz !== null) actual = mezclaHoras(actual, luzDelPaso(pasa), cerca1(seguido, 6));
-    else if (pasa !== null) actual = luzDelPaso(pasa);
+    if (guia && guia.luz !== null) actual = mezclaHoras(actual, luzDeLaHora(pasa), cerca1(seguido, 6));
+    else if (pasa !== null) actual = luzDeLaHora(pasa);
     else if (tHora < 1) {
       tHora = Math.min(1, tHora + dt / (quieto ? 0.01 : 2.4));
       actual = mezclaHoras(deHora, aHora, paso(0, 1, tHora));
@@ -2127,7 +2132,7 @@ export async function montar(lienzo, op) {
       reloj = t;
       enLaMesa(mesa);
       if (mesa && !p) { const v = mirada(as); [p, o, fov] = [v.p.toArray(), v.o.toArray(), v.fov]; } // (622)
-      actual = seguida !== undefined ? luzDelPaso(seguida) : Number(a) >= 0 ? luzDeLaHora(Number(a)) : mezclaHoras(LISTAS[a], LISTAS[b], k);
+      actual = seguida !== undefined ? luzDeLaHora(seguida) : Number(a) >= 0 ? luzDeLaHora(Number(a)) : mezclaHoras(LISTAS[a], LISTAS[b], k);
       alumbra();
       // (552) La cueva, a los `cueva` segundos de entrar.
       if (cueva === undefined) gru.corta();

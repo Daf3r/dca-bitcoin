@@ -55,6 +55,9 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
       if (uTrama.x > 0.) { vec2 qr = vec2(vS.x*.62, vS.y*mix(.42, .25, vT)); float dq = des*.42;
       vec4 cr = mix(texture(uGrano, vec3(qr - vec2(0., dq*f2), CAPA_AGUA)), texture(uGrano, vec3(qr + vec2(.37, .61) - vec2(0., dq*f1), CAPA_AGUA)), k) - .5;
       float sol = dot(cr.yz, vec2(-.55, -.85)); c *= 1. + uTrama.x*(cr.x*.75 + sol*1.6); c += uBrillo*uTrama.y*smoothstep(.10, .30, sol + cr.x*.35)*mix(.42, .16, noche); }
+      // De lejos el fondo ya no se distingue: manda el azul de la corriente, con su brillo.
+      float dista = smoothstep(52., 112., distance(cameraPosition, P)); vec3 azul = mix(uRio*vec3(.92,1.04,1.02), uRioBajo, .12 + .62*lomo)*mix(1., 1.08, noche);
+      c = mix(c, azul, dista*.66); c += uBrillo*dista*smoothstep(.62, .92, lomo)*mix(.10, .16, noche);
       // La espuma.
       float choca = 0., estela = 0.;
       if (P.z > 69.) for (int i = 0; i < ${EN_LA_CORRIENTE.length}; i++) {
@@ -67,7 +70,7 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
         estela = max(estela, smoothstep(r*1.05, r*.2, la)*cola);
       }
       float ori = smoothstep(.58, .82, s + (ruido(vec2(vS.y*1.7 - t*.5, vS.x*4.)) - .5)*.30);
-      float um = mix(.955, .50, clamp(vT*.95 + estela*.80 + ori*.34 + boca*.95, 0., 1.));
+      float um = mix(.955, mix(.50, .60, dista), clamp(vT*.95 + estela*.80 + ori*.34 + boca*.95, 0., 1.));
       float es = max(choca, smoothstep(um, um + .20, enc)*mix(.80, 1., vT));
       c = mix(c, uEspuma*mix(vec3(1.), vec3(.42,.52,.68), noche)*(.90 + .12*lomo), clamp(es, 0., 1.)*.92)*mix(1., .74, noche);
       ${ALTO}`,
@@ -94,4 +97,4 @@ function penas(m) {
 const PIES = [[-246.8, 3.5, -364, 17, 0.9], [-241, 10.5, -372, 10, 0.7], [-252.5, 28, -386, 9, 0.7], [-230, 28.5, -398, 8, 0.6]];
 /** El grano de la piedra: poros, y grietas finas que siguen la capa. */
 const PIEL = { cabeza: RUIDO, color: 'float gp = ruido(vMundo.xz*9. + vMundo.y*6.), ga = ruido(vec2(vMundo.x*2.4 + vMundo.z*2.1, vMundo.y*7.)); diffuseColor.rgb *= (.86 + .26*gp)*(1. - .15*smoothstep(.08, .0, abs(ga - .5))*smoothstep(.35, .6, ruido(vMundo.xz*1.3)));' };
-export const rio = () => comun({ agua: AGUA_VIVA, cae, ancho: [0.6, 1.0, 1.0, 1.28], penas, piel: PIEL }).add(rocio(PIES));
+export const rio = () => comun({ agua: AGUA_VIVA, cae, ancho: [0.74, 1.16, 1.2, 1.5], penas, piel: PIEL }).add(rocio(PIES));

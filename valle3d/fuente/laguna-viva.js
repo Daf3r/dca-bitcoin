@@ -86,9 +86,9 @@ export const SUELO_VIVO = {
         ar = mix(ar*mix(1., .74, hh*smoothstep(-.08, .0, h.z)), ph, hh*smoothstep(.0, .06, h.z)); ar = mix(ar*mix(1., .60, hg*smoothstep(-.10, .0, g.z)), pg, hg*smoothstep(.0, .04, g.z));
         // La ribera del río: cantos apretados, con musgo y barro oscuro entre medio.
         vec4 k = guijas(P.xz*1.9 + 2.); float mus = smoothstep(.48, .66, fbm(P.xz*.9 + 6.));
-        vec3 ca = mix(vec3(.30,.32,.31), vec3(.68,.66,.58), k.y)*(.80 + .42*k.w); ca = mix(ca, vec3(.17,.33,.11)*(.86 + .3*k.w), mus*.6*smoothstep(-.3, .7, k.w));
+        float cer = smoothstep(.46, .92, moj + (hf - .5)*.2); vec3 ca = mix(vec3(.25,.28,.29), vec3(.56,.56,.51), k.y)*(.80 + .42*k.w)*mix(vec3(1.), vec3(.50,.58,.64), cer); ca = mix(ca, vec3(.17,.33,.11)*(.86 + .3*k.w), mus*.6*smoothstep(-.3, .7, k.w));
         vec3 ri = mix(vec3(.21,.175,.115), pa*.70, smoothstep(.44, .60, hn + (fino - .5)*.3));
-        ri = mix(ri, ph*.80, smoothstep(.0, .06, h.z)*step(.3, h.x)*.85); ri = mix(ri*mix(1., .52, smoothstep(-.12, .0, k.z)), ca, smoothstep(.0, .04, k.z));
+        ri = mix(ri, ph*.80, smoothstep(.0, .06, h.z)*step(.3, h.x)*.85); ri = mix(ri*mix(1., .52, smoothstep(-.12, .0, k.z)), ca, smoothstep(.0, .04, k.z)); ri *= mix(vec3(1.), vec3(.62,.84,.86), uNoche); // de noche se veía morada
         vec3 n = mix(pa, ri, smoothstep(.40, .52, moj + (fino - .5)*.42 + (hf - .5)*.30));
         // En el lago la arena sigue la altura del agua: por los vértices del terreno, el borde salía a dientes.
         float dep = mix(are + (fino - .5)*.34 + (hf - .5)*.24, smoothstep(.95, .10, hag + (fbm(P.xz*.8 + 4.) - .5)*.7 + (fino - .5)*.12), lago);
