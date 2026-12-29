@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { tortugaDeArena } from './costa.js';
 import { nido } from './marea.js';
+import { alBorde } from './maqueta-corte.js';
 import { mate, U } from './materiales.js';
 import { MAR, estrella, manta, tortuguita, valva } from './piezas-mar.js';
 import { otraOrilla, playaDeAbajo } from './playa-abajo.js';
@@ -59,7 +60,7 @@ function corre(t) {
 }
 
 /** Un objeto que se pone al día solo cuando lo van a dibujar: no hace falta avisarle a la escena. */
-const alVerse = (o, pon) => { let quiere = true, visto = -1; Object.defineProperty(o, 'visible', { get: () => { if (quiere && U.uReloj.value !== visto) { visto = U.uReloj.value; pon(visto); } return quiere; }, set: (v) => { quiere = v; } }); return o; };
+const alVerse = (o, pon) => { let quiere = true, visto = -1, mesa = 0; Object.defineProperty(o, 'visible', { get: () => { if (quiere && (U.uReloj.value !== visto || U.uMesa.value !== mesa)) { visto = U.uReloj.value; mesa = U.uMesa.value; pon(visto); } return quiere; }, set: (v) => { quiere = v; } }); return o; };
 const deTantos = (g, m, n, x, z, r) => { const o = new T.InstancedMesh(g, m, n); o.castShadow = o.receiveShadow = true; o.boundingSphere = new T.Sphere(new T.Vector3(x, 0.5, z), r); g.setAttribute('va', new T.InstancedBufferAttribute(new Float32Array(n * 4), 4)); return o; };
 
 function tortuguitas() {
@@ -80,7 +81,7 @@ function tortuguitas() {
       const t = (((r + 45 - sale) % CADA) + CADA) % CADA, d = andado(L, t - 2.2), nace = paso(0, 2, t), [x, z, ry] = en(d), y = piso(x, z), flota = paso(AGUA + 0.02, AGUA - 0.3, y), hunde = paso(L - 0.9, L, d);
       const f = d / PASO_T + i * 0.37 + (nace < 1 ? t * 1.4 : 0) + flota * r * 0.8, lado = (u) => { const w = ((u % 1) + 1) % 1, aire = w > 0.5; return [aire ? mezcla(-REMA, REMA, paso(0.5, 1, w)) : mezcla(REMA, -REMA, w * 2), aire ? 0.55 * sin((w - 0.5) * ARO) : 0]; };
       va.setXYZW(i, ...lado(f), ...lado(f + 0.5));
-      if (hunde >= 1 || t > CADA - 0.1) { q.scale.setScalar(0); q.position.set(x, -3, z); } else { q.scale.setScalar(0.92 + (i % 3) * 0.06); q.position.set(x, mezcla(y, max(y, AGUA - 0.1), flota) - 0.5 * (1 - nace) - 0.8 * hunde, z); }
+      if (hunde >= 1 || t > CADA - 0.1) { q.scale.setScalar(0); q.position.set(x, -3, z); } else { q.scale.setScalar((0.92 + (i % 3) * 0.06) * (U.uMesa.value > 0.5 ? paso(0.5, 1.6, alBorde(x, z)) : 1)); q.position.set(x, mezcla(y, max(y, AGUA - 0.1), flota) - 0.5 * (1 - nace) - 0.8 * hunde, z); }
       const cuesta = (piso(x + sin(ry) * 0.3, z + cos(ry) * 0.3) - piso(x - sin(ry) * 0.3, z - cos(ry) * 0.3)) / 0.6;
       q.rotation.set((1 - flota) * -Math.atan(cuesta) - 0.5 * (1 - nace) + 0.25 * hunde, ry + 0.05 * sin(f * ARO), 0.05 * cos(f * ARO), 'YXZ'); q.updateMatrix(); o.setMatrixAt(i, q.matrix);
     }
@@ -149,9 +150,14 @@ function hoyo(m, az) {
   m.pon(...manta(3, 14, (i, j) => { const a = (j / 14) * ARO, r = [0.03, 0.2, 0.3, 0.52][i]; return [sin(a) * r, [0.03, 0.045, 0.13, -0.05][i], cos(a) * r, i < 2 ? '#7d5a38' : ARENA[i === 2 ? 2 : 0]]; }));
   for (let i = 0; i < 9; i++) { const a = az() * ARO, r = 0.55 + az() * 0.45; m.esfera(0.05 + az() * 0.03, ARENA[1], { x: sin(a) * r, y: 0.03, z: cos(a) * r, n: 5, m: 4 }); }
 }
+/** Un modelo que solo toma lo que se planta donde diga `si(x, z)`. */
+function plantaSi(m, si) { const en = m.en.bind(m); let hondo = 0; m.en = (o, f) => { if (hondo || si(o.x ?? 0, o.z ?? 0)) { hondo++; en(o, f); hondo--; } return m; }; return m; }
+/** Lo que cae más allá del borde de la maqueta va aparte: sobre la mesa se guarda, que si no quedaría en la madera. */
+const enLaTabla = (x, z) => alBorde(x, z) > 2.6;
+function soloSinMesa(o) { let quiere = true; Object.defineProperty(o, 'visible', { get: () => quiere && U.uMesa.value < 0.5, set: (v) => { quiere = v; } }); return o; }
 /** Lo de siempre: el nido, las huellas de las que ya bajaron, los hoyos, el castillo y la sombrilla. */
-function quieto() {
-  const m = new Modelo(), az = semilla(830), en = (x, z, o, f) => m.en({ x, z, ...o, y: piso(x, z) + (o.y ?? 0) }, f);
+function quieto(dentro) {
+  const m = plantaSi(new Modelo(), (x, z) => enLaTabla(x, z) === dentro), az = semilla(830), en = (x, z, o, f) => m.en({ x, z, ...o, y: piso(x, z) + (o.y ?? 0) }, f);
   en(NIDO[0], NIDO[1] - 0.55, { s: 1.15 }, () => nido(m));
   // Dos hileras de comas a cada lado del surco: así dejan la arena.
   for (const { L, en: por, i } of SALEN) if (i % 2 === 0) for (let d = 1.3; d < L; d += PASO_T / 2) { const [x, z, ry] = por(d); if (piso(x, z) < AGUA + 0.25) break; const l = Math.round(d / (PASO_T / 2)) % 2 ? 1 : -1; en(x + cos(ry) * 0.34 * l, z - sin(ry) * 0.34 * l, { y: 0.035, ry: ry + 0.7 * l }, () => m.pon(new T.CircleGeometry(1, 6).rotateX(-PI / 2), '#d5b57f', { sx: 0.13, sz: 0.045 })); }
@@ -169,4 +175,4 @@ let G = null;
 /** El grupo, todavía vacío: el pueblo se arma antes que el suelo. */
 export const vidaDePlaya = () => (G = new T.Group());
 /** Ya con el suelo: `alto(x, z)`, lo alto de su malla. */
-export function llenaLaPlaya(alto) { if (!G || G.children.length) return; suelo = alto; G.add(quieto(), tortuguitas(), cangrejos()); }
+export function llenaLaPlaya(alto) { if (!G || G.children.length) return; suelo = alto; G.add(quieto(true), soloSinMesa(quieto(false)), tortuguitas(), cangrejos()); }
