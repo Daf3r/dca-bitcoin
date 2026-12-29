@@ -228,6 +228,64 @@ for (const [mapa, mundo] of ['', 'reino', 'remiendo'].entries()) {
         ['Teatro del mes ' + mes]
       );
       assert.ok(activos[0].position.y === P.PISO);
+      // En la función y la reposición se ve la respuesta en los huesos
+      // de los intérpretes, incluso al ir directamente a una fotografía.
+      if (fase % 3 === 2) {
+        const altura = (s, i) => s.huesos[i].getWorldPosition(new P.Vector3()).y;
+        if (mes === 1 || mes === 12) {
+          const [primero, segundo] = fase === 2 ? [de.panadera, de.cartero] : [de.cartero, de.panadera];
+          const saludo = mes === 1 ? 0.51 : 0.79;
+          const diferencia = () => primero.huesos[2].rotation.x - segundo.huesos[2].rotation.x;
+          en(8 * saludo);
+          assert.ok(diferencia() > 0.05, k + ' falta la bienvenida');
+          en(8 * (saludo + 0.082));
+          assert.ok(diferencia() < -0.05, k + ' falta la respuesta');
+          if (mes === 12) {
+            en(10.45);
+            assert.ok(altura(de.cartero, 11) < P.PISO + 0.4 * de.cartero.alto, 'no se repite el recibimiento al recoger el carro');
+          }
+        }
+        if (mes === 5) {
+          const gotas = [0.35, 0.426, 0.494, 0.562].map(u => {
+            en(8 * u);
+            return altura(de.abuela, 11);
+          });
+          assert.ok(gotas.slice(1).every((y, i) => y > gotas[i] + 0.12), 'la abuela cuenta las tres gotas');
+        }
+        if (mes === 6) {
+          const [ida, giro, vuelta] = [2, 4, 6].map(t => {
+            en(t);
+            return altura(de.maestra, 11);
+          });
+          assert.ok(Math.min(ida, vuelta) > giro + 0.35, 'se enfoca en los dos cruces del eclipse');
+        }
+        if (mes === 10) {
+          en(3.25);
+          const actores = [de.cartero, de.osezna];
+          assert.ok(actores.every(s => s.huesos[2].rotation.z < -0.17), 'imitan al búho');
+          en(5.1);
+          assert.ok(actores.every(s => s.huesos[2].rotation.z > 0.17), 'ahora hacia el otro lado');
+        }
+      }
+      // En octubre llaman dos veces y el compañero contesta. La pista se
+      // rebobina y el ensayo toma carrerilla. Medir también esos dos relojes.
+      if (mes === 10 && !mapa) {
+        const manos = [de.cartero, de.osezna].map((s, j) => ({ s, pata: s.huesos[12 - j], antes: new P.Vector3(), paso: new P.Vector3() }));
+        const hasta = [8, 4.5, 3.5][fase % 3];
+        for (let n = 0; n <= hasta * 30; n++) {
+          en(n / 30);
+          for (const { s, pata, antes, paso } of manos) {
+            const p = pata.getWorldPosition(new P.Vector3());
+            const avance = p.clone().sub(antes);
+            if (n > 1) {
+              const salto = (avance.distanceTo(paso) * 3.55) / s.alto;
+              assert.ok(salto <= 0.1, `${s.quien} da un tirón de ${salto.toFixed(4)} al llamar en ${fase}, t=${n / 30}`);
+            }
+            paso.copy(avance);
+            antes.copy(p);
+          }
+        }
+      }
     }
   }
   // En las parejas se comprueba la pose resultante, tras mover el esqueleto.
