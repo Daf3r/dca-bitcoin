@@ -10,7 +10,7 @@ import { enJuego, hace, L, pelota, RADIO, sumaRondas, va } from './juegos.js';
 import { bola, charola, pieza } from './juegos-cosas.js';
 import { bandeja, COMO } from './juegos-mas.js';
 import { R, SITIO } from './juntos-lugares.js';
-import { acompana, SUYO } from './juntos-papeles.js';
+import { acompana, salud, SUYO } from './juntos-papeles.js';
 import { diaDe, tramoDe } from './juntos-plan.js';
 import { capas, entre, pisoAbajo, RATOS } from './tres-lugares.js';
 import { paso } from './util.js';
@@ -71,6 +71,8 @@ function donde(d, s) {
  * El plan de los dos: lo llama peque-dia.js al hacer el suyo (`p`), con lo que ya sabe hacer él: estarse en su tablado (`casa`), tirarse al hoyo (`baja`), volver (`vuelve`) y almorzar (`mesa`). `desde`: el segundo en que llegaron los archivos.
  */
 function dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas, CAMINO }) {
+  const correo = plan.ratos.cartero;
+  if (correo) p.salud = (chico, puppy, s) => salud(chico, puppy, s, correo.c0);
   const { l, abre } = p, dura = (f) => { const n = f(0); l.length = abre.length = 0; return n; }, almuerzo = mesa.length ? [mesa[0].t0, max(mesa.at(-1).t1, p.acaba)] : [0, 0];
   const pup = diaDe('peluche', plan, desde, null, { baja: CAMINO, sube: CAMINO, mesa: almuerzo }), chico = diaDe('peque', plan, desde, pup, { baja: dura(baja), sube: dura(vuelve), mesa: almuerzo });
   plan.visitas = visitas.filter((t) => !pup.some((g) => g.en === 'casa' && g.t0 < t + 40 && g.t1 > t - 5)); // con Puppy en el tablado se queda junto a él

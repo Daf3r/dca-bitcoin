@@ -33,7 +33,7 @@ const piezas = async mundo => {
   const { outputFiles } = await build({
     stdin: {
       contents:
-        "export * as T from 'three';export { tres } from './tres.js';export { planDelDia } from './tres-plan.js';export { compania, visten } from './peluche.js';export { llegan } from './osos.js'; export { juegos } from './los-juegos.js';export { SILLA,SUELO } from './peluche-paso.js';export { RATOS,TABLADO } from './tres-lugares.js';",
+        "export * as T from 'three';export { tres } from './tres.js';export { planDelDia } from './tres-plan.js';export { compania, visten } from './peluche.js';export { llegan } from './osos.js'; export { juegos } from './los-juegos.js';export { SILLA,SUELO } from './peluche-paso.js';export { HOLA,RATOS,TABLADO } from './tres-lugares.js';",
       resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)),
     },
     write: false,
@@ -167,6 +167,21 @@ for (const mundo of ['', 'remiendo', 'reino']) {
   const chequea = (/** @type {any} */ si, /** @type {string} */ texto) => {
     if (!si) mal.push(nombre + ' ' + texto);
   };
+  if (plan.ratos.cartero) {
+    // Al estornudo le contestan «¡salud!». Al volver a abrir en mitad de la seña no se repite el turno.
+    const a = plan.ratos.cartero.c0 + 175;
+    // vive convierte saluda en la pose de una pata antes de llamar a anima.
+    const pata = (/** @type {any} */ h, /** @type {number} */ i) =>
+      h.manos[i]?.capas?.find((/** @type {any} */ [q]) => q[0] === P.HOLA[0])?.[1] ?? 0;
+    const quieto = (/** @type {any} */ h) => !pata(h, 0) && !pata(h, 1);
+    const chico = cuadro(a + 11.9), ambos = cuadro(a + 20), puppy = cuadro(a + 15.7);
+    chequea(pata(chico.peque, 1) > 0.85 && quieto(chico.peluche), 'el pequeño responde primero');
+    chequea(pata(puppy.peluche, 0) > 0.85 && quieto(puppy.peque), 'Puppy devuelve la seña');
+    chequea(ambos.peque.gira < -0.35 && ambos.peluche.gira > 0.35, 'se miran antes de volver al reparto');
+    const quietos = cuadro(a + 11.9, true);
+    chequea(quieto(quietos.peque) && quieto(quietos.peluche), 'sin saludos al pedir menos movimiento');
+    chequea(cuadro(a + 20).peluche.gira === ambos.peluche.gira, 'abrir tarde conserva el gesto');
+  }
   for (const h of [4.99, 5.49, 20.86, 21.78, 22.02, 23.96]) {
     const duermen = h < 5 || h >= 22,
       a = cuadro(h * 3600);
