@@ -25,6 +25,9 @@ export function oficiosCasa({ e, cam, orilla, sinEspejo, suena }) {
   const enCentro = (q) => q.grupo.localToWorld(centro.set(q.centro ?? 0, q.alto, 0));
 
   return {
+    // Los ejes de madera de los patios comparten el barniz. La pieza de la
+    // orilla cambia de sitio y se ve a solas, en otra cámara.
+    patios: piezas.filter((q) => !q.orilla).map((q) => q.grupo),
     get lista() {
       return piezas.filter((q) => q.grupo.visible).map(({ id, titulo, tocar, notas, orilla: lugar }) => ({ id, titulo, tocar, notas, lugar }));
     },
@@ -79,7 +82,11 @@ export function oficiosCasa({ e, cam, orilla, sinEspejo, suena }) {
       for (const q of piezas) {
         if (!q.grupo.visible || (activo && activo !== q.id) || Boolean(q.orilla) !== orilla.grupo.visible) continue;
         if (enCentro(q).distanceToSquared(cam.position) > 95 * 95) continue;
-        const [hit] = rayo.intersectObject(q.grupo);
+        // Una pieza reunida con las demás sigue en su sitio con la capa de
+        // dibujo apagada. Tocar usa sus propias caras y su eje, incluso así.
+        const toques = [];
+        q.grupo.traverseVisible((o) => { if (o.isMesh) o.raycast(rayo, toques); });
+        const [hit] = toques.sort((a, b) => a.distance - b.distance);
         if (!hit || !Number.isFinite(hit.distance)) continue;
         if (!activo && !q.orilla && tapa) {
           const [delante] = rayo.intersectObject(tapa);

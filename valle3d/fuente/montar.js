@@ -673,7 +673,7 @@ export async function montar(lienzo, op) {
   // (490) Lo que no cambia no se vuelve a dibujar en las sombras, y lo que no cabe en un punto de la pantalla no se dibuja.
   const sombras = FOTO || op.entero ? null : guardaSombras(r, sol), fino = FOTO || op.entero ? null : detalles(e, cam, op.hilo);
   // (631) El tren, lo que cada quien lleva en la mano y lo que se saca a la plaza: lo que comparte material se dibuja de una vez.
-  const juntas = op.entero ? null : enUna(e, () => [rel0, tr, osos.grupo, her.grupo, bar.grupo, ult.grupo, glo.grupo, ...(mom ? [mom.grupo] : [])], { bichos: () => [tiempo, vis.grupo], deUna: FOTO, compila: FOTO ? undefined : (l) => compila(l), alCambiar: alQuitar });
+  const juntas = op.entero ? null : enUna(e, () => [rel0, tr, osos.grupo, her.grupo, bar.grupo, ult.grupo, glo.grupo, ...(mom ? [mom.grupo] : []), ...(juguetes?.patios ?? [])], { bichos: () => [tiempo, vis.grupo], deUna: FOTO, compila: FOTO ? undefined : (l) => compila(l), alCambiar: alQuitar });
 
   // ── La hora ──
   function ilumina(h) {
