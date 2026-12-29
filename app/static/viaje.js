@@ -1,7 +1,7 @@
 // (472) Viajar por el año, en el Modo ambiental: se elige un día y el valle lo enseña, o se ve un día entero en medio minuto. El día y la hora
 // son prestados (`cielo.js: fijarDia` y `fijarHora`): no se guarda nada, y al cabo de un rato la pantalla vuelve sola a hoy.
 import { momentoEn } from './fechas-3d.js';
-import { delCalendario, MOMENTOS } from './dia-3d.js';
+import { delCalendario, MOMENTOS, turnosParaViaje } from './dia-3d.js';
 import { celebracionesDe, diasDelValle } from './dias-del-valle.js';
 import { sinMovimiento } from './movimiento.js';
 import { DE_DIARIO } from './rockola.js';
@@ -20,17 +20,21 @@ export const relojDe = (h) => { const m = Math.round(h * 60) % 1440, x = Math.fl
 /** Lo que pasa en la plaza a lo largo de un día: [hora, momento, hasta cuándo], con las reglas de siempre. `plaza` dice qué momento es cada turno (montar.js).
  * @param {string} f @param {(turno: string, navidad: boolean, mas?: any) => string} plaza */
 export function agendaDe(f, plaza) {
-  const navidad = cielo.navidad(f), r = [];
+  const navidad = cielo.navidad(f), turno = turnosParaViaje(f), r = [];
   for (let c = 60; c < 288; c++) {
     // Cada cinco minutos, y las horas como decimales limpios: 5.5 y no 5.499.
-    const h = Math.round((c / 12) * 1000) / 1000, m = plaza(momentoEn(cielo, f, h), navidad, delCalendario(f, h));
+    const h = Math.round((c / 12) * 1000) / 1000, m = plaza(turno(h), navidad, delCalendario(f, h));
     if (r.at(-1)?.[1] !== m) r.push([h, m, h]);
     r.at(-1)[2] = h;
   }
   return r.filter(([, m]) => m && MOMENTOS[m]);
 }
 /** Lo que en la foto del día se turna con lo de diario: vuelve muchas veces al año. Y lo que no se retrata: la plaza está vacía o durmiendo. */
-const SE_TURNAN = new Set(['lluvia', 'chubasco', 'posada', 'cuentos', 'obra', 'ensayo', 'barquitos', 'villancico']), SIN_FOTO = new Set(['noche', 'fogata', 'misa', 'silencio', 'misareal']);
+const SE_TURNAN = new Set([
+  'lluvia', 'chubasco', 'posada', 'cuentos', 'obra', 'ensayo', 'barquitos', 'villancico',
+  // Los cinco vuelven casi todos los días. Pueden salir en el álbum, pero no desplazan a las fiestas.
+  'reparten', 'arribaCartas', 'comen', 'siestaTres', 'cocina',
+]), SIN_FOTO = new Set(['noche', 'fogata', 'misa', 'silencio', 'misareal']);
 /**
  * (603) La foto del día de una fecha: a qué hora la tomó (`h`), qué pasaba en la plaza (`m`) y en qué segundo del valle (`t`). Si ese día hubo
  * algo especial, es eso; si no, cada día un rato distinto.
@@ -54,13 +58,20 @@ export function especialesDe(anio, plaza) {
   const dias = [], veces = {};
   for (let n = 1; n <= diasDelAnio(anio); n++) {
     const f = enFecha(anio, n), navidad = cielo.navidad(f), l = [];
-    for (let h = 5; h < 24; h += 0.5) { const m = plaza(momentoEn(cielo, f, h), navidad, delCalendario(f, h)); if (m && !l.some((x) => x[1] === m)) l.push([h, m]); }
+    for (let h = 5; h < 24; h += 0.5) { const m = plaza(momentoEn(cielo, f, h), navidad, { ...delCalendario(f, h), plazaViva: null }); if (m && !l.some((x) => x[1] === m)) l.push([h, m]); }
     for (const [, m] of l) veces[m] = (veces[m] ?? 0) + 1;
     dias.push([f, l]);
   }
   for (const [f, l] of dias) {
     const [h, m] = l.filter((x) => veces[x[1]] <= RARO && MOMENTOS[x[1]]).sort((a, b) => veces[a[1]] - veces[b[1]] || b[0] - a[0])[0] ?? [];
     if (m) r.set(f, [h, m, MOMENTOS[m][0]]);
+    else {
+      const hora = 6 + 50 / 60, datos = delCalendario(f, hora);
+      if (datos.plazaViva && ['2', '5'].includes(datos.plazaViva.dato)) {
+        const obra = plaza(momentoEn(cielo, f, hora), cielo.navidad(f), datos);
+        if (obra === datos.plazaViva.nombre && MOMENTOS[obra]) r.set(f, [hora, obra, MOMENTOS[obra][0]]);
+      }
+    }
   }
   return r;
 }
@@ -108,6 +119,7 @@ export function mandoDeViaje({ tres, abre, alCambiar, alVolver, avisar, despiert
     puntos.setAttribute('viewBox', `0 0 ${n - 1} 10`);
     puntos.innerHTML = [...especiales.keys()].map((d) => `<path d="M${enNumero(d) - 1} 2V8"/>`).join('');
   }
+  let ultimaLista = '';
   function escribe() {
     const e = especiales.get(f), a = plaza() ? agendaDe(f, plaza()) : [], ahora = a.findLast(([x]) => x <= h + 0.01);
     const [cual, otro] = (f === hoy() ? `Hoy, ${fechaEscrita(f, hoy())}` : fechaEscrita(f, hoy()).replace(/^./, (c) => c.toUpperCase())).split(/(?= de \d{4})/);
@@ -116,13 +128,23 @@ export function mandoDeViaje({ tres, abre, alCambiar, alVolver, avisar, despiert
     anio.value = String(enNumero(f));
     anio.setAttribute('aria-valuetext', `${fecha.textContent}. ${que.textContent}`);
     ponHora();
-    lista.replaceChildren(...a.map(([x, m]) => {
-      const b = nuevo('button', { type: 'button' }, nuevo('small', { textContent: relojDe(x) }), MOMENTOS[m][0]);
-      b.dataset.h = String(x);
-      b.setAttribute('aria-pressed', String(ahora?.[0] === x));
-      return b;
-    }));
-    lista.hidden = !a.length;
+    // Si cambia solo la hora, el pase que se eligió sigue siendo el mismo
+    // botón. Recrearlo le quitaba el foco a quien recorre la agenda con Tab.
+    const clave = f + '/' + a.map(([x,m]) => x + ':' + m).join('/');
+    if (clave !== ultimaLista) {
+      const activo = lista.contains(document.activeElement) && document.activeElement?.dataset.h;
+      ultimaLista = clave;
+      lista.replaceChildren(...a.map(([x, m]) => {
+        const obra = m.startsWith('retablo') ? delCalendario(f, x).plazaViva : null;
+        const pase = obra ? ['Pista', 'Ensayo', 'Función', 'Otra pista', 'Otro ensayo', 'Reposición'][Number(obra.dato)] : '';
+        const b = nuevo('button', { type: 'button' }, nuevo('small', { textContent: pase ? `${relojDe(x)} · ${pase}` : relojDe(x) }), MOMENTOS[m][0]);
+        b.dataset.h = String(x);
+        b.setAttribute('aria-pressed', String(ahora?.[0] === x));
+        return b;
+      }));
+      lista.hidden = !a.length;
+      if (activo) (lista.querySelector('[data-h="' + activo + '"]') ?? anio).focus({ preventScroll: true });
+    }
     marca();
     vuelve.hidden = !viajando;
     play.hidden = sinMovimiento();
@@ -260,6 +282,12 @@ export function mandoDeViaje({ tres, abre, alCambiar, alVolver, avisar, despiert
     luz() { if (caja.hidden && !viajando) return; h = cielo.hora(); ponHora(); marca(); },
     /** El día entero desde un lugar: ahora, o en cuanto llegue el valle en 3D. */
     pasa(lugar = 'portada') { if (sinMovimiento()) return; if (tres()) arranca(lugar); else porPasar = lugar; },
+    /** Los del reino traen sus horas y fiestas junto con los personajes.
+     * Si la agenda ya estaba abierta, completarla sin volver a cambiar la hora. */
+    alRepartir(quien) {
+      if (quien === 'los-diez') hechos = '';
+      if (!caja.hidden) { prepara(); escribe(); }
+    },
     /** El valle en 3D acaba de llegar: ahora sí se sabe qué pasa cada día. */
     alMontar() { if (porPasar && !sinMovimiento()) { const l = porPasar; porPasar = ''; prepara(); escribe(); arranca(l); return; } if (sinHora) { prepara(); h = especiales.get(f)?.[0] ?? h; } if (!caja.hidden) { prepara(); escribe(); } if (viajando) llega(); },
     get abierto() { return !caja.hidden; }, get hora() { return h; }, get viajando() { return viajando; }, get pasando() { return Boolean(pasa); } };

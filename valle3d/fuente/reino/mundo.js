@@ -4,6 +4,8 @@ import { trae } from './cocido.js';
 import { mezcla, paso } from './util.js';
 
 export { enCampo } from './campo-plano.js';
+export const ARBOLES_LIBRERIA = null;
+export const SEPARA_RAICES = [[25.378, 84.925, 9, 0], [34.22, 83.827, 1, 0]];
 export const prepara = () => trae('reino');
 export const CABLE_ARRIBA = [50, 32];
 /** Una sola torre: la línea es corta, y la segunda quedaba pegada a la estación de arriba y la tapaba. Así el cable sube siempre y libra la ladera como en el valle de siempre. */
@@ -66,3 +68,8 @@ export const SUELO = {
 };
 /** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
 export const SE_SIENTAN = [], SOMBRAS = 49;
+
+/** (777) Lugar que ocupa el instrumento junto al agua, medido desde el centro de la parada. */
+export const TALLER_ORILLA = { orilla: 'faro', x: -3.16, z: 2.55, radio: 1.4 };
+/** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
+export const PUESTOS_PLAZA = [[-27.87, 95.64, .56], [-27.01, 94.97, .62]];

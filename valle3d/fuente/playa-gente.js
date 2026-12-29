@@ -117,7 +117,10 @@ function vaLaPelota(o, t, juegan, alto) {
   const k = tope((u - SUELTA) / (CACHA - SUELTA)), carga = -0.16 * entre(u, 0.15, 0.4, 0.45, SUELTA);
   o.position.set(mezcla(de[0], a[0], k), mezcla(de[1], a[1], k) + 9.2 * k * (1 - k) + (k ? 0 : carga), mezcla(de[2], a[2], k));
   if (juega < 1) o.position.lerp(DEJADA, 1 - juega);
-  o.rotation.set(0.4, 0, -(floor(t / PASE) + paso(0, 1, k) * 1) * 2.3 * (n ? 1 : -1));
+  // El siguiente pase empieza con el mismo gajo arriba. En la arena, el giro
+  // se detiene con la pelota aunque el reloj del juego siga corriendo.
+  const arco = paso(0, 1, k);
+  o.rotation.set(0.4, 0, 2.3 * mezcla(0.5, n ? 1 - arco : arco, juega));
 }
 const DEJADA = new T.Vector3(JUEGO[0][0] + 1.5, arena(JUEGO[0][0] + 1.5, JUEGO[0][1] + 1) + R * 0.9, JUEGO[0][1] + 1);
 const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), EJES = new T.Matrix4(), Q = new T.Quaternion(), X = new T.Vector3(1, 0, 0);

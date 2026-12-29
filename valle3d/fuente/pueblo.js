@@ -1,8 +1,11 @@
 // El pueblo: iglesia, kiosco, ceiba, tiendas, casas con teja, fuente, faroles y plaza. Todo lo quieto va en una sola malla;
 // los vidrios, en otra que se enciende de noche.
+import { ALERO, BANCA, FAROL, gancho, medioArco, poste, TARIMA, tarima, TRASERA } from './quiosco.js';
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { adornaPlaza, casa, KIOSCO, remate, tejado } from './aldea.js';
+import { adornaPlaza, casa, remate, tejado } from './aldea.js';
+import { templete } from './templete.js';
+import { banca, cenefa } from './mobiliario.js';
 import { brillo, halos, prisma, roca } from './camino.js';
 import { escuela, PISO_E } from './escuela.js';
 import { EPOCA } from './epoca.js';
@@ -15,6 +18,9 @@ import { bordilloDeCalle, losaDePlaza, orillaDePlaza } from './calle-del-prado.j
 import { SUELO_DE_PLAZA } from './suelo-plaza.js';
 
 export const PISO = 0.4; // altura de la plaza
+// (783) La raíz también guía a los paseantes. El cable se ata al sombrero
+// del farol para que las bombillas y los farolitos cuelguen del mismo sitio.
+export const PIE_CEIBA = [-40.65, 91.2], CABLE_CEIBA = { alto: 4.57, caida: .31 };
 /** Dónde quedaron el alero de cada casa ([punta, punta]) y su puerta ([x, y, z, giro]), para adornarlos. */
 export const ALEROS = [], PUERTAS = [];
 /** (656) El techo de cada casa con nombre: a qué altura va su cumbrera y cuánto baja por metro. De ahí sale dónde se pone el gato (escondite.js). */
@@ -177,34 +183,29 @@ export function ventanaArco(m, v, x, y, z, w, h, marco, ry) {
 function kiosco(m, v, X, Z) {
   const R = 2.15, y = PISO, n = 8, AZ = '#1c9c9c', AZO = '#157d80';
   m.en({ x: X, y, z: Z, ry: Math.PI / 8 }, () => {
-    m.cil(R + 0.25, R + 0.2, 0.75, '#e8cfa0', { y: 0.37, n }).cil(R + 0.36, R + 0.36, 0.16, '#fff1d6', { y: 0.8, n });
-    m.cil(0.62, 0.62, 0.5, '#e8cfa0', { y: 0.2, z: R + 0.2, n: 4, ry: 0.785 });
+    tarima(m, R, PISO);
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.283, x = Math.cos(a) * R, z = Math.sin(a) * R;
-      m.cil(0.12, 0.1, 2.75, '#fffaf0', { x, y: 2.25, z, n: 10 }).cil(0.18, 0.18, 0.16, AZ, { x, y: 0.96, z, n: 10 }).cil(0.13, 0.2, 0.2, AZ, { x, y: 3.55, z, n: 10 });
-      const b = a + Math.PI / n, L = 2 * R * Math.sin(Math.PI / n), q = R * Math.cos(Math.PI / n);
+      const a = poste(i), x = Math.cos(a) * R, z = Math.sin(a) * R;
+      m.cil(0.12, 0.1, 3.63 + ALERO - TARIMA, '#fffaf0', { x, y: (3.62 + ALERO + TARIMA) / 2, z, n: 10 }).cil(0.18, 0.18, 0.16, AZ, { x, y: TARIMA + 0.08, z, n: 10 }).cil(0.13, 0.2, 0.2, AZ, { x, y: 3.55 + ALERO, z, n: 10 });
+      // Dos aros ciñen cada poste, junto al zócalo y al pie del capitel.
+      m.cil(0.17, 0.143, 0.065, '#e8b251', { x, y: TARIMA + 0.19, z, n: 10 }).cil(0.125, 0.15, 0.09, '#e8b251', { x, y: 3.41 + ALERO, z, n: 10 });
+      const mitad = medioArco(i), b = a + mitad, L = 2 * R * Math.sin(mitad), q = R * Math.cos(mitad);
       m.en({ x: Math.cos(b) * q, z: Math.sin(b) * q, ry: -b + Math.PI / 2 }, () => {
-        // La reja, abierta por delante para subir.
-        if (Math.abs(b - Math.PI / 2 + Math.PI / 8) > 0.3) {
-          m.caja(L, 0.1, 0.1, '#fffaf0', { y: 1.75 }).caja(L, 0.07, 0.07, '#fffaf0', { y: 1.12 });
-          for (let k = 0; k < 5; k++) m.caja(0.055, 0.62, 0.055, '#fffaf0', { x: (k - 2) * (L / 5.4), y: 1.43 });
+        // En los mapas con rampa trasera, ese barandal acompaña la subida.
+        if (i !== 1 && i !== TRASERA?.tramo) {
+          m.caja(L, 0.1, 0.1, '#fffaf0', { y: TARIMA + 0.87 }).caja(L, 0.07, 0.07, '#fffaf0', { y: TARIMA + 0.24 });
+          for (let k = 0; k < 5; k++) m.caja(0.055, 0.62, 0.055, '#fffaf0', { x: (k - 2) * (L / 5.4), y: TARIMA + 0.55 });
         }
-        m.placa(encaje(L), 0.06, AZ, { y: 3.4, z: -0.03 });
+        m.placa(encaje(L), 0.06, AZ, { y: 3.4 + ALERO, z: -0.03 });
       });
     }
-    m.cil(R + 0.12, R + 0.12, 0.16, '#fffaf0', { y: 3.7, n });
-    // El techo, de gajos.
-    const g = 16, perfil = KIOSCO.perfil(R);
-    for (let i = 0; i < g; i++) {
-      const c = KIOSCO.gajo?.(i) ?? (i % 2 ? '#fff3dc' : i % 4 ? AZO : AZ), geo = new T.LatheGeometry(perfil.map(([a, b]) => new T.Vector2(a, b)), 2, (i / g) * 6.283 + 0.196, 6.283 / g);
-      m.pon(geo, c, { y: 3.72 });
-      m.pon(new T.CircleGeometry(0.29, 10, Math.PI, Math.PI), c, { x: Math.sin(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), y: 3.74, z: Math.cos(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), ry: ((i + 0.5) / g) * 6.283 + 0.196, sx: 1.9, sy: 1.1 });
-    }
-    m.pon(new T.CylinderGeometry(0.1, R + 0.66, 0.4, 16, 1, false), '#8a6b4a', { y: 3.88 });
-    m.cil(0.32, 0.26, 0.32, NAR, { y: 6.3 + KIOSCO.punta, n: 12 }).cil(0.24, 0.02, 0.8, '#ffce5a', { y: 6.82 + KIOSCO.punta, n: 12 });
-    m.cil(0.02, 0.02, 0.6, MADO, { y: 3.35, n: 5 }).cil(0.3, 0.14, 0.3, AZO, { y: 3.12, n: 10 });
+    m.cil(R + 0.12, R + 0.12, 0.16, '#fffaf0', { y: 3.7 + ALERO, n });
+    m.en({ y: 3.72 + ALERO }, () => templete(m, R, AZ, AZO, NAR));
+    m.en({ x: FAROL * Math.sin(Math.PI / 8), y: ALERO, z: -FAROL * Math.cos(Math.PI / 8) }, () => {
+      m.cil(0.02, 0.02, 0.6, MADO, { y: 3.35, n: 5 }).cil(0.3, 0.14, 0.3, AZO, { y: 3.12, n: 10 });
+    });
   });
-  v.esfera(0.2, '#ffe7b0', { x: X, y: y + 2.9, z: Z, n: 10 });
+  v.esfera(0.2, '#ffe7b0', { x: X, y: y + 2.9 + ALERO, z: Z - FAROL, n: 10 });
 }
 function encaje(L) {
   const s = new T.Shape(), r = L * 0.42;
@@ -229,15 +230,20 @@ export function aguaViva() {
       }`,
   });
 }
-function fuente(m, X, Z) {
-  const y = PISO, P = '#efe3c8', PO = '#cbb894', AZ = '#e08a4f';
-  m.torno([[0, 0], [2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5], [0, 0.5]], P, { x: X, y, z: Z, n: 40 });
-  for (let i = 0; i < 16; i++) m.bloque(0.42, 0.24, 0.07, i % 2 ? AZ : '#2f9ba0', { x: X + Math.cos((i / 16) * 6.283) * 2.44, y: y + 0.54, z: Z + Math.sin((i / 16) * 6.283) * 2.44, ry: -(i / 16) * 6.283 + Math.PI / 2, r: 0.03 });
+export function fuente(m, X, Z) {
+  const y = PISO, P = '#efe3c8', PO = '#cbb894';
+  m.torno([[2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5]], P, { x: X, y, z: Z, n: 40 });
+  // Cerrar la base y el fondo con discos evita las caras de área cero en el eje del torno.
+  for (const [r, h, giro] of [[2.75, 0, 1], [2.12, 0.5, -1]]) {
+    const a = giro * Math.PI / 2;
+    m.pon(new T.CircleGeometry(r, m.redondo(40), a), P, { x: X, y: y + h, z: Z, rx: a });
+  }
+  m.en({ x: X, y, z: Z }, cenefa);
   m.torno([[0.5, 0.4], [0.34, 0.75], [0.24, 1.3], [0.3, 1.5], [0.7, 1.62], [1.28, 1.86], [1.36, 2.0], [1.24, 2.02], [1.1, 1.92], [0.24, 1.86]], PO, { x: X, y, z: Z, n: 28 });
   m.torno([[0.2, 1.8], [0.15, 2.3], [0.2, 2.45], [0.5, 2.56], [0.62, 2.7], [0.56, 2.72], [0.1, 2.66]], P, { x: X, y, z: Z, n: 20 }).cil(0.1, 0.05, 0.3, '#ffce5a', { x: X, y: y + 2.85, z: Z, n: 10 });
   // El barquito de papel de siempre.
   m.pon(new T.ConeGeometry(0.42, 0.24, 4).rotateX(Math.PI), '#e8573c', { x: X + 1.4, y: y + 0.86, z: Z + 0.95, sx: 1.2, sz: 0.55 }).pon(prisma(0.5, 0.62, 0.03), '#fff6e2', { x: X + 1.42, y: y + 0.96, z: Z + 0.95 });
-  const g = new Modelo(), partes = [];
+  const partes = [];
   const disco = (r, h) => {
     const c = new T.CircleGeometry(r, 30).rotateX(-Math.PI / 2).translate(X, y + h, Z), u = c.attributes.uv;
     for (let i = 0; i < u.count; i++) u.setXY(i, Math.hypot(u.getX(i) - 0.5, u.getY(i) - 0.5) * 2, 0);
@@ -246,9 +252,13 @@ function fuente(m, X, Z) {
   disco(2.14, 0.8);
   disco(1.2, 1.96);
   disco(0.52, 2.69);
-  const chorro = (R0, h0, R1, h1, n, alto, r) => {
+  const chorro = (R0, h0, R1, h1, n, alto, r, boca) => {
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.283 + 0.3, pts = [];
+      const a = (i / n) * 2 * Math.PI + 0.3, pts = [];
+      if (boca) m.cil(r * 1.85, r * 1.55, boca, '#d5993c', {
+        x: X + Math.cos(a) * (R0 - boca * 0.2), y: y + h0, z: Z + Math.sin(a) * (R0 - boca * 0.2),
+        ry: Math.PI / 2 - a, rx: Math.PI / 2, n: 8, sinSombra: true,
+      });
       for (let k = 0; k <= 8; k++) {
         const t = k / 8, R = mezcla(R0, R1, t);
         pts.push(new T.Vector3(X + Math.cos(a) * R, y + mezcla(h0, h1, t) + 4 * alto * t * (1 - t), Z + Math.sin(a) * R));
@@ -258,10 +268,10 @@ function fuente(m, X, Z) {
       partes.push(c.toNonIndexed());
     }
   };
-  chorro(0.05, 2.95, 0.45, 2.7, 4, 0.28, 0.035);
-  chorro(0.55, 2.7, 0.95, 1.98, 7, 0.1, 0.045);
-  chorro(1.28, 2.0, 1.85, 0.82, 10, 0.16, 0.055);
-  void g;
+  // Nacen dentro de las bocas de latón y el anillo de la última sección queda sumergido.
+  chorro(0.024, 2.955, 0.39, 2.65, 4, 0.27, 0.035, 0);
+  chorro(0.605, 2.682, 0.96, 1.92, 7, 0.218, 0.045, 0.115);
+  chorro(1.355, 1.982, 1.89, 0.76, 10, 0.344, 0.055, 0.14);
   return partes;
 }
 
@@ -273,12 +283,22 @@ function ceiba(m, hojas, X, Z) {
     const raiz = Math.max(0, Math.cos(a * 5 + 0.7)) ** 1.6 * 1.7 * (1 - Math.min(1, t * 2.4)) ** 2.2, r = q * (1.02 - t * 0.34 + (1 - Math.min(1, t * 5)) ** 2 * 0.25 + raiz + paso(0.8, 1, t) * 0.25);
     p.setXYZ(i, Math.cos(a) * r, t * 4.6 - 0.1, Math.sin(a) * r);
   }
+  // (783) Conservar las cinco raíces altas y orientar el hueco entre dos
+  // de ellas hacia la calle. Al subir, el tronco se inclina hasta alcanzar
+  // la copa original. Cada rama nace en el eje a su altura.
+  g.rotateY(-.76);
+  const inclina = alto => (X - PIE_CEIBA[0]) * (1 - paso(2.13, 4.56, alto));
+  for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) - inclina(p.getY(i)));
   g.computeVertexNormals();
-  m.pon(g, ['#7d6754', '#a98f70'], { x: X, y, z: Z });
+  // Al salir las ramas, la corteza alcanza su mismo tono. Una muestra
+  // por hilera del tronco conserva el degradado sin teñir cada vértice aparte.
+  const rama = '#8f7760', corteza = Array.from({ length: 13 }, (_, i) => mezclaColor('#7d6754', rama, paso(0, 9, i)));
+  m.pon(g, (_x, h) => corteza[Math.round((h + .1) * 12 / 4.6)], { x: X, y, z: Z });
   const az = semilla(21), ram = [[-3.9, 7.4, 0.6], [-2.1, 8.4, -1.4], [0.5, 8.7, 0.7], [2.6, 8.3, -0.9], [4.2, 7.2, 0.5], [0.9, 7.6, 2.4], [-1.4, 7.4, 2.2]];
-  for (const [a, b, c] of ram) m.tubo([[X + a * 0.05, y + 3.6, Z + c * 0.05], [X + a * 0.32, y + 4.9, Z + c * 0.4], [X + a * 0.8, y + b * 0.86, Z + c * 0.85]], (t) => 0.55 - 0.36 * t, '#8f7760', { n: 8, tramos: 10 });
-  // Una rama baja hacia la plaza, con su mata en la punta: ahí se posa el tecolote.
-  m.tubo([[X + 0.35, y + 2.7, Z + 0.45], [X + 1.5, y + 3.75, Z + 1.1], [X + 2.7, y + 4.05, Z + 1.95], [X + 3.9, y + 4.5, Z + 2.5]], (t) => 0.4 - 0.3 * t, '#8f7760', { n: 8, tramos: 14 });
+  for (const [a, b, c] of ram) m.tubo([[X - inclina(3.6) + a * 0.05, y + 3.6, Z + c * 0.05], [X + a * 0.32, y + 4.9, Z + c * 0.4], [X + a * 0.8, y + b * 0.86, Z + c * 0.85]], (t) => 0.55 - 0.36 * t, rama, { n: 8, tramos: 10 });
+  // El arco de la rama deja pasar al guía. Los dos puntos del extremo
+  // sostienen al tecolote donde siempre se posa (RAMA de rutas.js).
+  m.tubo([[X + 0.35, y + 4.01, Z + 0.45], [X + 1.5, y + 4.31, Z + 1.1], [X + 2.7, y + 4.05, Z + 1.95], [X + 3.9, y + 4.5, Z + 2.5]], (t) => 0.4 - 0.3 * t, rama, { n: 8, tramos: 14 });
   for (const [a, b, c, r] of [[4.1, 4.7, 2.5, 0.62], [4.5, 4.45, 2.2, 0.42], [3.75, 4.95, 2.85, 0.4]]) follaje(hojas, X + a, y + b, Z + c, r, ['#3d7f3f', '#7fb552'], 2, true);
   for (const [a, b, c] of ram) for (let i = 0; i < 6; i++) {
     const r = (i ? 0.95 + az() * 0.55 : 1.85), x = a + (i ? (az() - 0.5) * 3.2 : 0), z = c + (i ? (az() - 0.5) * 2.6 : 0), yy = b + (i ? (az() - 0.4) * 1.6 : 0);
@@ -332,29 +352,42 @@ function guirnalda(m, a, b, cae, n) {
 
 /** La plaza: adoquines dibujados una vez en un lienzo que se repite, con borde de piedra. */
 export const PLAZA = [[-90, 94.2], [-64, 94], [-48, 93.8], [-24.5, 93.8], [-20.6, 95], [-18.2, 98], [-17.4, 102.5], [-19.6, 107], [-24, 110.6], [-32, 113.4], [-44, 115], [-60, 115.8], [-90, 116]];
+export function adoquines(k, az) {
+  k.fillStyle = tela('plaza', '#c79560');
+  k.fillRect(0, 0, 512, 512);
+  const filas = 12, alto = 512 / filas, n = 7, w = 512 / n;
+  const tonos = ['#e4b57f', '#dcab74', '#e9bf8b', '#d8a56c', '#e6ba84', '#cf9d68'];
+  for (let f = 0; f < filas; f++) {
+    const d = f % 2 ? w / 2 : 0, y = f * alto + 2.5;
+    // Los dos sorteos de los extremos pasan al bisel. El bordillo conserva su piedra y su altura.
+    const brillo = 0.24 + az() * 0.06;
+    const colores = Array.from({ length: n }, () => tela('plaza', tonos[Math.floor(az() * tonos.length)]));
+    const luz = k.createLinearGradient(0, y, 0, y + alto - 5);
+    luz.addColorStop(0, `rgba(255,245,212,${brillo})`);
+    luz.addColorStop(0.22, 'rgba(255,245,212,0)');
+    luz.addColorStop(0.82, 'rgba(104,55,33,0)');
+    luz.addColorStop(1, `rgba(104,55,33,${0.12 + az() * 0.04})`);
+    for (let i = 0; i < n; i++) {
+      const x = i * w + d;
+      k.beginPath();
+      k.roundRect(x + 2.5, y, w - 5, alto - 5, 9);
+      if (i === n - 1 && d) {
+        // Es el mismo adoquín a ambos lados de la costura de la textura.
+        k.roundRect(x - 512 + 2.5, y, w - 5, alto - 5, 9);
+      }
+      k.fillStyle = colores[i];
+      k.fill();
+      k.fillStyle = luz;
+      k.fill();
+    }
+  }
+}
+
 function plaza(m) {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
-  const k = c.getContext('2d'), az = semilla(8);
-  k.fillStyle = tela('plaza', '#c79560');
-  k.fillRect(0, 0, 512, 512);
-  const filas = 12, alto = 512 / filas;
-  for (let f = 0; f < filas; f++) {
-    const n = 7, w = 512 / n, d = f % 2 ? w / 2 : 0;
-    for (let i = -1; i < n + 1; i++) {
-      const tono = tela('plaza', ['#e4b57f', '#dcab74', '#e9bf8b', '#d8a56c', '#e6ba84', '#cf9d68'][Math.floor(az() * 6)]);
-      for (const x of [i * w + d, i * w + d + (i === n ? -512 - w : 0)]) {
-        k.fillStyle = tono;
-        k.beginPath();
-        k.roundRect(x + 2.5, f * alto + 2.5, w - 5, alto - 5, 9);
-        k.fill();
-        k.fillStyle = 'rgba(255,240,210,.22)';
-        k.beginPath();
-        k.roundRect(x + 5, f * alto + 5, w - 12, 5, 3);
-        k.fill();
-      }
-    }
-  }
+  const az = semilla(8);
+  adoquines(c.getContext('2d'), az);
   const t = new T.CanvasTexture(c);
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
@@ -397,7 +430,7 @@ export function pueblo() {
   const camp = new Modelo();
   viste('iglesia', [m, v], () => iglesia(m, v, -51.2, 95.2, camp));
   viste('kiosco', [m], () => kiosco(m, v, -44.2, 96.6));
-  ceiba(m, h, -39.2, 91.2);
+  ceiba(m, h, -39.2, PIE_CEIBA[1]);
   const pan = () => {
     // La hogaza de la panadería.
     m.pon(new T.SphereGeometry(0.62, 18, 10), '#e09a48', { sy: 0.5, sz: 0.3, sx: 1.05 });
@@ -440,7 +473,7 @@ export function pueblo() {
   for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-58.4, 107.5], [-19.2, 105.4]]) farol(m, v, x, z, hal);
   // Guirnaldas de luces entre el kiosco, la ceiba y los faroles.
   const Y = PISO, focos = [
-    ...guirnalda(m, [-42.2, Y + 4.1, 97.2], [-36.9, Y + 3.9, 95.7], 0.55, 9), ...guirnalda(m, [-36.9, Y + 3.9, 95.7], [-29.1, Y + 3.9, 95.6], 0.75, 12), ...guirnalda(m, [-29.1, Y + 3.9, 95.6], [-22.4, Y + 3.9, 97.3], 0.65, 11), ...guirnalda(m, [-46.2, Y + 4.1, 97.2], [-47.6, Y + 3.9, 95.6], 0.2, 4),
+    ...guirnalda(m, gancho(1, Y), [-36.9, Y + CABLE_CEIBA.alto, 95.7], CABLE_CEIBA.caida, 9), ...guirnalda(m, [-36.9, Y + 3.9, 95.7], [-29.1, Y + 3.9, 95.6], 0.75, 12), ...guirnalda(m, [-29.1, Y + 3.9, 95.6], [-22.4, Y + 3.9, 97.3], 0.65, 11), ...guirnalda(m, gancho(-1, Y), [-47.6, Y + 3.9, 95.6], 0.2, 4),
   ];
   // El puesto de frutas, bancas y una bicicleta.
   m.en({ x: -29.4, y: PISO, z: 97.4, ry: 0.06 }, () => {
@@ -450,15 +483,13 @@ export function pueblo() {
     const fr = ['#e8573c', '#ffb53d', '#7fb552', '#f7d25a', '#c9384a'];
     for (let c = 0; c < 5; c++) for (let i = 0; i < 9; i++) m.esfera(0.13, fr[c], { x: -1.05 + c * 0.52 + ((i % 3) - 1) * 0.15, y: 1.06 + (i > 6 ? 0.16 : 0), z: 0.05 + (Math.floor(i / 3) - 1) * 0.26, n: 7, m: 6 });
   });
-  for (const [x, z, ry] of [[-41.6, 98.4, 0], [-51.6, 110.2, 2.5], [-37.5, 111.7, 3.0]]) m.en({ x, y: PISO, z, ry }, () => {
-    for (const k of [0, 1]) m.bloque(2.3, 0.1, 0.26, '#c07a42', { y: 0.62, z: -0.16 + k * 0.3, r: 0.03 }).bloque(2.3, 0.24, 0.08, '#c07a42', { y: 0.95 + k * 0.32, z: -0.38 - k * 0.07, rx: -0.18, r: 0.03 });
-    for (const s of [-1, 1]) m.bloque(0.12, 0.62, 0.62, '#22323f', { x: s * 0.9, y: 0.31, z: -0.02, r: 0.03 }).bloque(0.1, 1.0, 0.1, '#22323f', { x: s * 0.9, y: 0.92, z: -0.42, rx: -0.16, r: 0.03 });
-  });
+  for (const [x, z, ry] of [[BANCA, 98.4, 0], [-51.6, 110.2, 2.5], [-37.5, 111.7, 3.0]]) m.en({ x, y: PISO, z, ry }, banca);
   bici(m, -24.1, 97.0, 0.12);
   adornaPlaza(m, v, hal, h);
   const deEscuela = viste('escuela', [m], () => escuela(m, v, hal, { tejado, maceta }));
-  // Macetas y matas a la orilla de la plaza.
-  for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [-41.8, 94.6, 0.8]]) maceta(m, x, PISO, z, s, az);
+  // Macetas y matas a la orilla de la plaza. La rampa deja libre la esquina junto a la ceiba.
+  const macetaQuiosco = TRASERA?.maceta.slice(0, 2) ?? [-41.8, 94.6];
+  for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [...macetaQuiosco, 0.8]]) maceta(m, x, PISO, z, s, az);
   const suelo = plaza(m);
   // De qué vértice a qué vértice va cada puerta, para pintarla del color de quien vive ahí (familia.js).
   const van = [0];
@@ -471,7 +502,7 @@ export function pueblo() {
   focos.forEach(([x, y, z], i) => bm.esfera(0.1, BC[i % 4], { x, y, z, sy: 1.3, n: 7, m: 6 }));
   const bomb = new T.Mesh(bm.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5, cuerda: 1 }));
   const agua = new T.Mesh(junta(fu), aguaViva());
-  G.add(quieto, vid, verde, suelo, bomb, agua, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9, 96.6, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
+  G.add(quieto, vid, verde, suelo, bomb, agua, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9 + ALERO, 96.6 - FAROL, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
   void roca;
   const campana = new T.Mesh(camp.geometria(), mate());
   campana.position.set(-51.2 - 5.1, PISO + 8.85, 95.2 - 1.2);

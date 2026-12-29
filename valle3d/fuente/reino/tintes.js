@@ -5,7 +5,7 @@ export const TINTES = {
   // El pueblo.
   iglesia: { '#fdf0d6': '#efe6d0', '#e27a3f': '#a99c80', '#d9b98a': '#b8ad95', '#e2408f': '#ffffff', '#f277b4': '#d9cdf2' },
   kiosco: { '#1c9c9c': ANIL2, '#157d80': ANIL3, '#fff3dc': ANIL4 },
-  fuente: { '#efe3c8': CAL, '#cbb894': PIEDRA, '#e08a4f': ORO, '#2f9ba0': ANIL },
+  fuente: { '#efe3c8': CAL, '#cbb894': PIEDRA },
   plaza: { '#c79560': '#9c8f76', '#e4b57f': '#d8ccb0', '#dcab74': '#cdbf9f', '#e9bf8b': '#e2d8c0', '#d8a56c': '#c3b596', '#e6ba84': '#d4c7aa', '#cf9d68': '#b9ab8d' },
   toldo: { '#1f8f8c': ANIL, '#fff4de': CREMA, '#dd4a34': VINO },
   escuela: { '#fdf3dd': CAL, '#3f86c6': ANIL2, '#2c649e': ANIL3, '#e2a63c': ORO, '#fff8e8': '#f1e8d2', '#d4573a': ANIL, '#c84a32': ANIL2, '#dd6a48': ANIL3 },

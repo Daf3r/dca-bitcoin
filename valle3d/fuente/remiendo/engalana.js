@@ -68,7 +68,7 @@ function hilo() {
  */
 export function engalana({ compila = async () => {}, calma = () => false, vive = () => true, pide = () => {} } = {}) {
   const G = new T.Group(), puestas = new Map(), h = hilo();
-  let taller = hay(PIEZAS), vienen = false, cual = '', calla = 0, vispera = false;
+  let taller = hay(PIEZAS), vienen = false, directa = false, cual = '', calla = 0, vispera = false;
   const suelta = (k, g) => { g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); G.remove(g); puestas.delete(k); };
   /** Cuelga lo de hoy y descuelga lo que ya no toca. */
   const acomoda = (deUna) => {
@@ -89,6 +89,7 @@ export function engalana({ compila = async () => {}, calma = () => false, vive =
       vispera = hoy.endsWith('12-31');
       h.pon(meta ? 'meta' : hoy.endsWith('01-01') || (vispera && `${turno}`.startsWith('f31')) ? 'nuevo' : de, deUna);
       if (deUna) calla = de === 'calla' ? 1 : 0;
+      directa = deUna;
       acomoda(deUna);
     },
     mueve(dt, doce = -600, tu = null) {
@@ -100,10 +101,14 @@ export function engalana({ compila = async () => {}, calma = () => false, vive =
         if (!g.espera && (g.entra.value !== g.va || !g.va)) { g.pasa(hasta(g.entra.value, g.va)); if (!g.entra.value && !g.va) suelta(k, g); }
       }
     },
+    // La foto espera el taller sin cambiar la fiesta de la escena mientras llega.
+    prepara() {
+      if (!taller) return trae(PIEZAS).then((m) => { if (vive()) taller = m; });
+    },
     baja() {
       if (taller || vienen || !cual) return;
       vienen = true;
-      trae(PIEZAS).then((m) => { taller = m; if (vive()) { acomoda(calma()); pide(); } }).catch(() => {}).finally(() => { vienen = false; });
+      trae(PIEZAS).then((m) => { taller = m; if (vive()) { acomoda(directa || calma()); pide(); } }).catch(() => {}).finally(() => { vienen = false; });
     },
   };
 }

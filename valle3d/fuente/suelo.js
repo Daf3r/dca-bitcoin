@@ -3,6 +3,7 @@
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
 import { PICO } from './monte.js';
+import { PRADERA } from './borde-del-prado.js';
 
 const LASCAS = /* glsl */ `
 varying vec4 vZona; varying float vSendero; uniform float uTu;
@@ -24,13 +25,13 @@ const PIEL = {
   cabeza: '', encima: '', brillo: '', // (661) lo que un mundo pinta encima de todo lo demás, y su luz
 };
 /** `cen`: cumbre; `nieve` y `roca`: a qué altura empiezan; `k`: tamaño de las lascas; `piel`: lo que cambia de PIEL. */
-export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, roca = 19.5, k = 1 } = {}) {
+export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, roca = 19.5, k = 1, raices } = {}) {
   const suya = { ...PIEL, ...piel };
   const n = (v) => Number(v).toFixed(3);
-  return mate({ vertexColors: false }, {
+  return mate({ vertexColors: false, uniforms:raices?{uRaices:raices}:{} }, {
     cabezaV: 'attribute vec4 zona; attribute float sendero; varying vec4 vZona; varying float vSendero;',
     vertice: 'vZona = zona; vSendero = sendero;',
-    cabeza: `uniform float uNevada;\n${LASCAS}${suya.cabeza}`,
+    cabeza: `uniform float uNevada;\n${raices?'uniform sampler2D uRaices;':''}${LASCAS}${suya.cabeza}`,
     color: /* glsl */ `
       vec3 P = vMundo; float inc = 1. - nm.y;
       vec2 cen = vec2(${n(cen.x)}, ${n(cen.y)});
@@ -74,10 +75,20 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       float sen = max(vZona.y, 0.)*(1. - nieve);
       ${suya.senda}
       float claro = max(max(roca*.6, nieve), .8*max(smoothstep(.42, .62, are), max(smoothstep(.35, .62, moj), ${suya.claro})));
-      ${suya.encima}diffuseColor.rgb = c*mix(uTinte, vec3(1.), claro);
+      ${suya.encima}
+      float hiloPrado = 0.;
+      if (P.z > 110. && P.z < 147. && abs(P.x) < 54.) {
+        float dentro = smoothstep(110.,122.,P.z)*(1.-smoothstep(137.,147.,P.z))*(1.-smoothstep(43.,54.,abs(P.x)));
+        dentro *= 1. - smoothstep(.04,.36,max(max(moj,are),max(sen,vZona.z)));
+        float curva = P.z - (125.9 + 1.85*cos(P.x*.22) + 2.35*sin(P.x*.094));
+        ${PRADERA}
+        ${raices?'c *= 1. - vec3(.59,.54,.41)*texture2D(uRaices, (P.xz+vec2(56.,-112.))/vec2(112.,32.)).r;':''}
+      }
+      diffuseColor.rgb = c*mix(uTinte, vec3(1.), claro);
       // Al atardecer la luz es muy rosa: el prado y la arena guardan algo de su color.
       float ocaso = 4.*uNoche*(1. - uNoche); diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.90,1.13,.78), vec3(1.,1.06,.72), step(.5, claro)), ocaso*(1. - max(roca, nieve)));`,
-    brillo: `${suya.brillo}outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*smoothstep(uTu + 1., uTu - 1.5, vSendero)*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
+    brillo: `${suya.brillo}outgoingLight += vec3(1.,.53,.16)*hiloPrado*(.16+.62*uNoche);
+      outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*smoothstep(uTu + 1., uTu - 1.5, vSendero)*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
     normal: /* glsl */ `
       float dur = max(roca, nieve*.8);
       nm = normalize(nm + dur*(vec3((g1.x - .5)*1.45, (g1.y - .5)*.5, (g1.y - .5)*.8) + vec3((g2.y - .5)*.42, (g2.x - .5)*.2, (g2.x - .5)*.3)));`,

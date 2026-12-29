@@ -155,9 +155,12 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-{n}.png')) for n in TIRA)
 
 # Las miniaturas del cuaderno de campo: las quince especies de 250 × 200 en una tira, con el recorte centrado en el animal (sobre 396 de ancho).
 RECORTES = {'venado': (85, 22, 250), 'buho': (72, 38, 200), 'gallina': (85, 45, 200), 'colibri': (75, 45, 230), 'ardilla': (72, 35, 200),
-            'torogoz': (70, 22, 200), 'abeja': (85, 22, 200), 'mariposa': (100, 25, 200), 'perro': (70, 22, 220), 'gato': (80, 18, 210),
+            'torogoz': (70, 22, 200), 'abeja': (60, 6, 202), 'mariposa': (100, 25, 200), 'perro': (70, 22, 220), 'gato': (80, 18, 210),
             'bandada': (90, 20, 250), 'conejo': (75, 20, 210), 'rana': (85, 40, 210), 'luciernagas': (80, 45, 270), 'cusuco': (60, 40, 250)}
-if all(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in RECORTES):
+# (785) Al retomar una sola foto se recompone la tira con los originales
+# webp de las quince. No se vuelve a comprimir una tira ya recortada.
+if (any(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in RECORTES)
+        and all(os.path.exists(os.path.join(APP, f'foto-fauna-{n}.webp')) for n in RECORTES)):
     tira = Image.new('RGB', (250 * len(RECORTES), 200))
     for i, (n, (x, y, w)) in enumerate(RECORTES.items()):
         k = 720 / 396

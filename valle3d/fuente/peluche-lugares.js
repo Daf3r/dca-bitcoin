@@ -7,7 +7,7 @@ const [TX, , TZ] = PUESTOS.trampilla, [MX, , MZ] = PUESTOS.manta, CARRO = [-31, 
 export const MIDE = { arriba: 4, abajo: 2.05 };
 export const CENA = {
   /** Se arriman para hacerle lugar: [x, z, hacia dónde mira]. */
-  sitio: { guia: [MX - 1.15, MZ - 2, 0.1], camisita: [MX - 4.45, MZ - 0.1, 0.2], chiquitin: [MX + 1.75, MZ - 0.2, 0.05] },
+  sitio: { guia: [MX - 1.15, MZ - 2.85, 0.1], camisita: [MX - 4.45, MZ - 0.1, 0.2], chiquitin: [MX + 1.75, MZ - 0.2, 0.05] },
   /** (764) Cuando ya bajó, el chiquitín y el guía se vuelven a abrir: lo que se corre cada uno. Así su gorro, visto desde lejos, no le tapa la cara a nadie. En el orden en que pasan los tazones. */
   aparta: [0.95, 0.35, 0],
   /** Y lo que se hace para atrás el chiquitín mientras Puppy le pasa por delante, [x, z]. */
@@ -18,7 +18,7 @@ export const CENA = {
   sube: [[TX + 0.6, NIDO - 5.4, TZ - 1], [TX + 0.6, NIDO - 1.3, TZ - 0.4], [TX + 0.6, NIDO, TZ + 1.4]],
   baja: [[TX + 0.5, NIDO - 5.4, TZ + 0.5], [TX + 0.5, NIDO - 1.3, TZ + 0.8], [TX + 0.6, NIDO, TZ + 1.4]],
   /** Por dónde pasan los tazones: del cachorrito al chiquitín, de él al guía y del guía al de la camisita. */
-  pasan: { chiquitin: [MX + 2.9, NIDO + 1.5, MZ + 0.85], guia: [MX + 0.3, NIDO + 1.28, MZ + 0.45], camisita: [MX - 2.6, NIDO + 1.33, MZ + 0.35] },
+  pasan: { chiquitin: [MX + 2.9, NIDO + 1.31, MZ + 1.21], guia: [MX - 0.08, NIDO + 1.28, MZ + 0.02], camisita: [MX - 2.6, NIDO + 1.33, MZ + 0.36] },
 };
 /** (732) La cocina en la plaza: su carrito, dónde se para él, encima de su cajón, y cuánto se corre para atender por la derecha; dónde come cada quien, [x, z, hacia dónde mira]; dónde se acercan a que les llenen el tazón, [x, z, de qué lado, a qué altura pasa: el del osezno, por encima de la olla];
  * y los que esa tarde ya andaban por ahí. */
@@ -31,10 +31,12 @@ export const COCINA = {
   panadera: [-34.5, 97.6, 0.06],
   /** El de los globos sigue con lo suyo, corrido a un lado: ahí ni lo tapa la abuela ni le estorba. */
   globero: [-20.8, 104, -0.7],
+  /** El día que viene el sombrerero del tren, el globero lo recibe más cerca de la fuente. */
+  conVisita: [-20.9, 108.2, -0.8],
   /** En diciembre, ahí está el portal: se queda en su sitio de diciembre (momentos.js). */
   enDiciembre: { globero: [-8.8, 101.8] },
   /** Y quien quedaba detrás del portal, visto desde la portada, se cambia de sitio: la osezna come y pide del lado de su hermano, la abuela se arrima al carrito y el cartero se va al otro lado. */
-  diciembre: { comen: { osezna: [-36.9, 103.9, 0.6], abuela: [-28.3, 100.9, -0.35] }, piden: { osezna: [-33.1, 102.75, -1, PISO + OLLA.en[1] + OLLA.alto + 0.09] }, quedan: { cartero: [-21.9, 100.4, -0.5] } },
+  diciembre: { comen: { osezno: [-34.3, 105.35, 0.55], osezna: [-36.9, 103.9, 0.6], abuela: [-28.3, 100.9, -0.35] }, piden: { osezna: [-33.1, 102.75, -1, PISO + OLLA.en[1] + OLLA.alto + 0.09] }, quedan: { cartero: [-21.9, 100.4, -0.5] } },
 };
 /** (733) Donde juega: la vuelta de los oseznos (vida.js), [x, z, a lo ancho, a lo hondo]; la orilla donde se sienta, [x, a qué altura, z, hacia dónde mira]; desde dónde brinca, y en cuál de sus carreras se para ahí enfrente. */
 export const JUEGA = { fuente: [-45.7, 104.2, 4.7, 4.1], orilla: [-43.26, 1.37, 104.8, 1], pie: [-42.29, 105.05], toca: 1 };

@@ -10,10 +10,15 @@ const ANIL = '#2c4796', ANIL2 = '#35539f', HIERRO = '#4a4048', LOSA = ['#d8cbb0'
 
 /** Lo que sostiene un letrero de ancho `an`: dos mojones con su punta añil, y el tejadillo entre ellos. */
 export function postes(m, an) {
+  // (782) Las dos agujas sobresalían por encima del tejadillo hasta la cara de quien estaba detrás.
+  // Los mismos seis sillares, con la bola de oro justo por encima del caballete.
+  const hilada = 0.53, base = 0.2 + 6 * hilada, punta = 0.42;
   for (const l of [-1, 1]) m.en({ x: l * (an / 2 - 0.02), z: -0.24 }, () => {
     m.bloque(0.72, 0.34, 0.62, SILLAR[1], { y: 0.08, r: 0.05 });
-    for (let i = 0; i < 6; i++) sillar(m, 0.5 - (i % 2) * 0.04, 0.6, 0.44, SILLAR[[0, 2, 1, 0, 3, 2][l > 0 ? i : 5 - i]], { y: 0.5 + i * 0.6, r: 0.05 });
-    m.bloque(0.66, 0.16, 0.6, SILLAR[2], { y: 3.88, r: 0.04 }).pon(new T.ConeGeometry(0.42, 0.62, 4, 1).rotateY(PI / 4), ANIL2, { y: 4.27 }).esfera(0.08, ORO, { y: 4.62, n: 8 });
+    for (let i = 0; i < 6; i++) sillar(m, 0.5 - (i % 2) * 0.04, hilada, 0.44, SILLAR[[0, 2, 1, 0, 3, 2][l > 0 ? i : 5 - i]], { y: 0.2 + (i + 0.5) * hilada, r: 0.05 });
+    m.bloque(0.66, 0.16, 0.6, SILLAR[2], { y: base + 0.08, r: 0.04 })
+      .pon(new T.ConeGeometry(0.42, punta, 4, 1).rotateY(PI / 4), ANIL2, { y: base + 0.16 + punta / 2 })
+      .esfera(0.08, ORO, { y: base + 0.2 + punta, n: 8 });
   });
   for (const k of [-1, 1]) m.bloque(an - 0.4, 0.1, 0.5, k > 0 ? ANIL2 : ANIL, { y: 3.8, z: k * 0.19 - 0.12, rx: k * 0.62, r: 0.03 });
 }

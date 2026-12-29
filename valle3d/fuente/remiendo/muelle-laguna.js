@@ -6,7 +6,9 @@ import { semilla } from './util.js';
 
 export { gala } from '../muelle-laguna.js';
 /** Los carretes: [x, z, talla, color, giro]. */
-const CARRETES = [[22.2, 91.2, 1, '#3fe39a', 0.3], [23.6, 89.7, 0.72, '#7a55b0', 1.2], [48.6, 88.6, 0.86, '#e9a24a', -0.4]];
+// (783) Los dos de la izquierda quedan juntos en la parte llana del
+// mismo margen, entre el último surco de maíz y los juncos.
+const CARRETES = [[24.66, 90.22, 1, '#3fe39a', 0.3], [25.93, 89.62, 0.72, '#7a55b0', 1.2], [48.6, 88.6, 0.86, '#e9a24a', -0.4]];
 export function obraDelMuelle(m, v, az) {
   comun.obraDelMuelle(m, v, az);
   const P = [...laguna, laguna[0]], a2 = semilla(77), afuera = Math.sign(P.slice(1).reduce((q, [c, d], i) => q + (c - P[i][0]) * (d + P[i][1]), 0)) || 1; // de qué lado queda el prado

@@ -1,6 +1,7 @@
 // Gestos entre dos (470): la fuente de pan que pasa de mano en mano por la mesa, el paraguas para dos y la ronda tomados de las manos. Cada gesto
 // se dice una sola vez para los dos, así la mano de uno y la del otro llegan siempre al mismo sitio y a la misma hora.
 import * as T from 'three';
+import { apoyoDe } from './apoyo-loza.js';
 import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { PISO } from './pueblo.js';
@@ -9,10 +10,11 @@ import { mezcla, Modelo, paso, tope } from './util.js';
 const { sin, cos, PI, floor, min, atan2 } = Math, AZUL = '#4a97ea';
 const ciclo = (t, c) => { const k = floor(t / c); return [t - k * c, k]; }, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u));
 
+const FUENTE = [[0, 0], [0.2, 0], [0.35, 0.055], [0.36, 0.08], [0.3, 0.06], [0, 0.03]];
 /** La fuente de pan recién horneado: loza blanca con su filo azul. */
 function fuente() {
   const m = new Modelo();
-  m.torno([[0, 0], [0.2, 0], [0.35, 0.055], [0.36, 0.08], [0.3, 0.06], [0, 0.03]], '#ffffff', { n: 30 }).torno([[0.3, 0.064], [0.35, 0.084]], AZUL, { y: 0.004, n: 30 });
+  m.torno(FUENTE, '#ffffff', { n: 30 }).torno([[0.3, 0.064], [0.35, 0.084]], AZUL, { y: 0.004, n: 30 });
   const pan = (x, y, z, ry, c) => m.en({ x, y, z, ry }, () => {
     m.pon(new T.SphereGeometry(1, 16, 12), c, { sx: 0.155, sy: 0.085, sz: 0.1 });
     for (const k of [-1, 0, 1]) m.tubo([[k * 0.055 - 0.02, 0.066, 0.05], [k * 0.055, 0.084 - Math.abs(k) * 0.006, 0], [k * 0.055 + 0.02, 0.066, -0.05]], 0.009, '#f6d59a', { n: 5, tramos: 4 });
@@ -26,17 +28,21 @@ function fuente() {
 
 /** Cuánto dura cada brindis, desde qué segundo pasa la fuente y cuánto se queda en cada quien. */
 const VUELTA = 15, DESDE = 6.3, TRAMO = 2.7;
-/** @param {{ cosas: Map<string, T.Object3D>, lleva: Function, extra: (o: T.Object3D) => void }} con */
-export function juntos({ cosas, lleva, extra }) {
+// (772) Al pasar la fuente, se baja el codo izquierdo y la copa se recoge hacia el costado.
+// El saludo con vaso y los juegos de la plaza conservan sus posturas.
+const BANDEJA = { ...V.bandeja, en: [13, 39, 39] }, CRUZADA = { ...V.cruzada, en: [-9, 39, 40] };
+const RECIBE = { ...V.recibe, en: [41, 42, 32] }, COPA = { ...V.vaso, en: [27, 32, 14] };
+/** @param {{ cosas: Map<string, T.Object3D>, de: Object, lleva: Function, extra: (o: T.Object3D) => void }} con */
+export function juntos({ cosas, de, lleva, extra }) {
   /**
    * La fuente recorre la mesa después de cada brindis: una vez hacia un lado y la siguiente hacia el otro. `quienes`, de izquierda a
    * derecha, con la copa en la derecha: quien da cruza la izquierda por delante y quien recibe la estira hacia el lado. Hacia el otro lado es
    * el mismo gesto al revés.
    */
   function pasaFuente(...quienes) {
-    const n = quienes.length - 1, A = new T.Vector3(), B = new T.Vector3();
+    const apoyo = apoyoDe(FUENTE, 30), n = quienes.length - 1, A = new T.Vector3(), B = new T.Vector3();
     if (!cosas.has('fuente')) { const f = fuente(); extra(f); cosas.set('fuente', f); }
-    const F = cosas.get('fuente'), manos = quienes.map((q) => lleva(q, 'palma', 0, () => new T.Group(), V.bandeja));
+    const F = cosas.get('fuente'), manos = quienes.map((q) => lleva(q, 'palma', 0, () => new T.Group(), BANDEJA));
     /** Por dónde va: 0 en el primero, `n` en el último; el decimal, cuánto lleva el paso al siguiente. */
     const va = (t) => { const [u, k] = ciclo(t + 6, VUELTA), w = tope((u - DESDE) / TRAMO, 0, n); return k % 2 ? n - w : w; };
     /** Hace lo suyo con una mano y con la otra lleva, da o recibe. */
@@ -46,10 +52,12 @@ export function juntos({ cosas, lleva, extra }) {
         const h = hace(t, s, T0), v = va(t), r = v - (j - 1), g = v - j;
         const recibe = j ? entre(r, 0.06, 0.34, 0.64, 0.94) : 0, da = j < n ? entre(g, 0.06, 0.34, 0.64, 0.94) : 0;
         const tiene = (j ? paso(0.64, 0.94, r) : 1) * (j < n ? 1 - paso(0.64, 0.94, g) : 1), aqui = tope(1.6 - Math.abs(g - 0.1)), vivo = paso(DESDE - 0.7, DESDE, ciclo(t + 6, VUELTA)[0]) * (1 - paso(VUELTA - 1, VUELTA, ciclo(t + 6, VUELTA)[0]));
-        h.manos = [{ capas: [[V.bandeja, Math.max(tiene, da)], [V.recibe, recibe], [V.cruzada, da]] }, h.manos?.[1] ?? null];
+        const [, alza, k] = h.manos[1];
+        h.manos = [{ capas: [[BANDEJA, Math.max(tiene, da)], [RECIBE, recibe], [CRUZADA, da]] }, [COPA, alza, k]];
         // Los ojos van a la fuente; al recibirla, da las gracias con la cabeza.
         h.gira = mezcla(h.gira ?? 0, tope(g * 0.62, -0.7, 0.7), vivo * (0.35 + 0.65 * aqui));
-        h.baja = (h.baja ?? 0) + vivo * (0.5 * entre(g, -0.1, 0.05, 0.12, 0.3) + 0.18 * aqui);
+        h.cielo = (h.cielo ?? 0) + 0.6 * Math.max(tiene, da, recibe);
+        h.baja = (h.baja ?? 0) + vivo * (0.17 * entre(g, -0.1, 0.05, 0.12, 0.3) + 0.0612 * aqui);
         return h;
       };
     };
@@ -59,8 +67,10 @@ export function juntos({ cosas, lleva, extra }) {
       manos[i].children[0].getWorldPosition(A);
       manos[i + 1].children[0].getWorldPosition(B);
       F.position.lerpVectors(A, B, k);
-      F.position.y += 0.1 + 0.05 * sin(PI * k);
+      F.position.z += 0.24; // la palma se queda debajo del borde cercano
       F.rotation.y = 0.5 * v;
+      const alto = Math.max(apoyo(de[quienes[i]], 0, F.position, F.rotation.y), apoyo(de[quienes[i + 1]], 0, F.position, F.rotation.y));
+      if (Number.isFinite(alto)) F.position.y = alto;
     };
     return { con, remata, fuente: F, manos };
   }

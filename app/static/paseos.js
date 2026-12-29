@@ -1,5 +1,6 @@
 // (560 a 562) Los paseos de «Recorrer el valle»: a la altura del gato, en el teleférico y en globo. Cada uno sale de un lugar, y ahí mismo, en su cartel, está el botón que lo
 // empieza; mientras dura, el cartel cuenta por dónde se va y deja volver. Lo que se ve lo hace el valle (valle3d/fuente); aquí no se guarda nada.
+import { REINO } from './mapa.js';
 import { PASEO_CALLE } from './el-pueblo.js'; // (637)
 
 /** Lo que se cuenta en cada tramo, según quién va en la cabina. @type {Record<string, Record<string, string>>} */
@@ -32,7 +33,7 @@ const PASEOS = [
     cartel: (v) => ['En el teleférico', CABINA[v.enCabina.quien]?.[v.enCabina.en] ?? ''],
   },
   {
-    id: 'globo', en: 'milpa', vista: 'globo', boton: 'Subir al globo', vuelve: 'Volver a la milpa', hay: (v) => v.enGlobo.hay,
+    id: 'globo', en: 'milpa', vista: 'globo', boton: 'Subir al globo', vuelve: REINO ? 'Volver al trigal' : 'Volver a la milpa', hay: (v) => v.enGlobo.hay,
     cartel: (v) => ['En globo', GLOBO[v.enGlobo.tramo] ?? ''],
   },
   PASEO_CALLE,

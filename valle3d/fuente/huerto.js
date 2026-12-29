@@ -135,7 +135,7 @@ function parcela({ mes, fase }) {
   return o;
 }
 /** El huerto en el valle: `pon(d)` lo deja como está hoy; dice si cambió. */
-export function huerto() {
+export function huerto(alQuitar) {
   const G = new T.Group();
   let van = '';
   return {
@@ -145,7 +145,7 @@ export function huerto() {
       const k = d ? `${d.mes} ${d.fase}` : '';
       if (k === van) return false;
       van = k;
-      for (const o of [...G.children]) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); }
+      for (const o of [...G.children]) { alQuitar?.(o); o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); }
       if (d) G.add(parcela(d));
       return true;
     },

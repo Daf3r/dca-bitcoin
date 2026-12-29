@@ -28,19 +28,46 @@ const de = (q) => /** @type {any} */ (ventana.querySelector(q)), papeles = /** @
 const ant = de('.ant'), sig = de('.sig'), fecha = de('.fd-fecha'), rango = de('.fd-rango'), corre = de('.fd-corre'), dice = de('.fd-dice');
 /** Al correr el año se pasa una hoja por semana, cada poco menos de un segundo: un año en tres cuartos de minuto. */
 const SEMANA = 7, CADA = 850;
-let P = null, valle = null, cual = '', ultima = '', arriba = 0, corriendo = 0, pide = 0, puesta = null;
+const reintenta = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace fd-reintenta', textContent: 'Reintentar la foto' });
+let P = null, valle = null, cual = '', ultima = '', arriba = 0, corriendo = 0, pide = 0, puesta = null, pedido = 0;
 
 function toma(f) {
-  const { h, m, t } = fotoDe(f, valle.momentoDe), alto = altitud(diaPelicula(P, diaDeFecha(P, f)).sats, escalaMontana(R.sats, 3)), papel = papeles[1 - arriba], an = Math.round(Math.min(1500, Math.max(720, de('.fd-papel').clientWidth * Math.min(2, devicePixelRatio || 1))));
-  if (papel.width !== an) { papel.width = an; papel.height = Math.round((an * 2) / 3); }
-  puesta = { dia: { ...otroDia(f, h), pueblo: puebloDe(f) }, alto, h, t };
-  valle.fotoDelDia(papel.getContext('2d', { alpha: false }), puesta);
-  papeles[arriba].removeAttribute('data-ver');
-  papel.setAttribute('data-ver', '');
-  arriba = 1 - arriba;
-  de('#fd-que').textContent = m ? MOMENTOS[m][0] : 'La plaza al caer la tarde';
-  de('#fd-cuando').textContent = `${fechaLarga(f)}, ${relojDe(h).replaceAll(' ', '\u00a0')}`;
+  const id = ++pedido, valida = () => id === pedido && valle && ventana.open && f === cual;
+  const { h, m, t } = fotoDe(f, valle.momentoDe), alto = altitud(diaPelicula(P, diaDeFecha(P, f)).sats, escalaMontana(R.sats, 3));
+  const dia = { ...otroDia(f, h), pueblo: puebloDe(f) };
+  const pinta = () => {
+    if (!valida()) return false;
+    const papel = papeles[1 - arriba], an = Math.round(Math.min(1500, Math.max(720, de('.fd-papel').clientWidth * Math.min(2, devicePixelRatio || 1))));
+    if (papel.width !== an) { papel.width = an; papel.height = Math.round((an * 2) / 3); }
+    puesta = { dia, alto, h, t };
+    valle.fotoDelDia(papel.getContext('2d', { alpha: false }), puesta);
+    papeles[arriba].removeAttribute('data-ver');
+    papel.setAttribute('data-ver', '');
+    arriba = 1 - arriba;
+    de('#fd-que').textContent = m ? MOMENTOS[m][0] : 'La plaza al caer la tarde';
+    de('#fd-cuando').textContent = `${fechaLarga(f)}, ${relojDe(h).replaceAll(' ', '\u00a0')}`;
+    if (corriendo) programaPaso();
+    return true;
+  };
+  puesta = null;
+  reintenta.remove();
+  const espera = valle.preparaPostal?.(dia);
+  if (!espera) return pinta();
+  de('.fd-hoja').setAttribute('aria-busy', 'true');
+  return espera.then(() => {
+    if (valida()) de('.fd-hoja').removeAttribute('aria-busy');
+    return pinta();
+  }, () => {
+    if (valida()) {
+      de('.fd-hoja').removeAttribute('aria-busy');
+      para();
+      dice.textContent = 'No se pudieron cargar los adornos para la foto.';
+      de('.fd-pie').append(reintenta);
+    }
+    return false;
+  });
 }
+reintenta.addEventListener('click', () => { ve(cual); fecha.focus(); });
 /**
  * (604) Con el ratón encima, o con el dedo puesto, la foto se mueve: el agua corre, el humo sube y alguien parpadea. Es el valle de ese día, que sigue
  * desde donde se quedó; al quitarlo vuelve a ser la foto.
@@ -55,11 +82,15 @@ function respira(ahora) {
   puesta.t += sigue;
   valle.fotoDelDia(papeles[arriba].getContext('2d', { alpha: false }), { ...puesta, sigue });
 }
-function anima() { if (!viva && conAmbiente()) { antes = performance.now(); viva = requestAnimationFrame(respira); } }
-function aquieta() { if (!viva) return; cancelAnimationFrame(viva); viva = 0; if (valle && !corriendo) toma(cual); }
+function anima() { if (!viva && puesta && conAmbiente()) { antes = performance.now(); viva = requestAnimationFrame(respira); } }
+function aquieta() { if (!viva) return; cancelAnimationFrame(viva); viva = 0; if (valle && puesta && !corriendo && !pide) toma(cual); }
 /** Va a un día, dentro de los que hay. */
 function ve(f) {
   if (!valle) return;
+  pedido++;
+  de('.fd-hoja').removeAttribute('aria-busy');
+  puesta = null;
+  if (reintenta.isConnected) { reintenta.remove(); dice.textContent = ''; }
   cual = f < P.desde ? P.desde : f > ultima ? ultima : f;
   const a = Number(cual.slice(0, 4));
   fecha.value = cual;
@@ -74,28 +105,44 @@ function ve(f) {
   pide = requestAnimationFrame(() => { pide = 0; if (valle) toma(cual); });
 }
 function para() {
-  clearInterval(corriendo);
+  clearTimeout(corriendo);
   corriendo = 0;
   corre.textContent = 'Pasar las hojas';
+}
+// Los 850 ms cuentan desde que se ve la foto. Mientras llega un taller o se dibuja la plaza, la hoja sigue abierta.
+function programaPaso() {
+  clearTimeout(corriendo);
+  corriendo = window.setTimeout(() => {
+    if (document.hidden) { programaPaso(); return; }
+    if (!puesta) return; // al terminar de copiar se pone el reloj otra vez
+    ve(sumarDias(cual, SEMANA));
+    if (cual >= ultima) para();
+  }, CADA);
 }
 corre.addEventListener('click', () => {
   if (corriendo) { para(); return; }
   // Desde el último día se empieza un año atrás.
   if (cual >= ultima) ve(sumarDias(ultima, -52 * SEMANA));
   corre.textContent = 'Parar aquí';
-  corriendo = window.setInterval(() => { if (document.hidden) return; ve(sumarDias(cual, SEMANA)); if (cual >= ultima) para(); }, CADA);
+  programaPaso();
 });
 const pasa = (n) => { para(); ve(sumarDias(cual, n)); };
 ant.addEventListener('click', () => pasa(-1));
 sig.addEventListener('click', () => pasa(1));
 fecha.addEventListener('change', () => { para(); ve(fecha.value || cual); });
 rango.addEventListener('input', () => { para(); ve(enFecha(Number(cual.slice(0, 4)), Number(rango.value))); });
-de('.fd-guarda').addEventListener('click', () => {
+de('.fd-guarda').addEventListener('click', async () => {
   para();
   const f = cual;
+  if (!valle) return;
   if (viva) aquieta();
   // (711) Si se acaba de pasar la hoja, la foto de ese día todavía no está tomada: se guardaría la anterior con esta fecha.
-  if (pide) { cancelAnimationFrame(pide); pide = 0; toma(f); }
+  if (pide || !puesta) {
+    cancelAnimationFrame(pide);
+    pide = 0;
+    const lista = toma(f);
+    if (lista !== true && !(await lista)) return;
+  }
   papeles[arriba].toBlob((b) => {
     if (!b) { avisar('No se pudo guardar la foto.', null, true); return; }
     const url = URL.createObjectURL(b), a = Object.assign(document.createElement('a'), { href: url, download: `foto-del-dia-${f}.jpg` });
@@ -114,8 +161,12 @@ de('.fd-papel').addEventListener('pointerup', (e) => { const d = x0 === null ? 0
 de('.cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('click', (e) => { if (e.target === ventana) ventana.close(); });
 ventana.addEventListener('close', () => {
+  pedido++;
+  de('.fd-hoja').removeAttribute('aria-busy');
+  reintenta.remove();
   para();
   cancelAnimationFrame(pide);
+  pide = 0;
   cancelAnimationFrame(viva);
   viva = 0;
   puesta = null;

@@ -22,6 +22,8 @@ function barril(m) {
 const banquito = (m) => { m.cil(0.46, 0.42, 0.12, '#c98d4b', { y: 0.72, n: 18 }).torno([[0, 0.78], [0.4, 0.78], [0.44, 0.82], [0.4, 0.86], [0, 0.88]], '#2c4796', { n: 20 }); for (const a of [0.4, 2.5, 4.6]) m.tubo([[cos(a) * 0.26, 0.7, sin(a) * 0.26], [cos(a) * 0.4, 0, sin(a) * 0.4]], 0.055, '#8a5230', { n: 6, tramos: 1 }); };
 /** El arcón donde guardan el té y los cuentos. */
 function arcon(m) {
+  // La roca queda más baja detrás del balcón. Las dos losas a nivel sostienen el arcón y el libro.
+  m.bloque(2.96, 0.4, 1.62, PIEDRA[1], { y: -0.2, r: 0.06 }).bloque(1.14, 0.62, 1.8, PIEDRA[0], { x: -2.05, y: -0.31, z: 0.95, r: 0.05 });
   m.bloque(2.7, 0.66, 1.25, '#a8673c', { y: 0.33, r: 0.05 }).bloque(2.82, 0.2, 1.36, '#8a5230', { y: 0.74, r: 0.06 });
   for (const x of [-0.95, 0.95]) m.bloque(0.16, 0.7, 1.31, ORO, { x, y: 0.34, r: 0.02 }).bloque(0.16, 0.22, 1.42, ORO, { x, y: 0.74, r: 0.02 });
   m.bloque(0.34, 0.34, 0.1, ORO, { y: 0.56, z: 0.66, r: 0.03 }).esfera(0.05, '#5b3323', { y: 0.54, z: 0.72, n: 8 });

@@ -1,6 +1,6 @@
 // (767) Más juegos del prado: la carrera, las escondidas, el avioncito y las bandejas. Todos empiezan y acaban en la misma ronda (juegos-base.js: `FILA`), así que uno puede seguir a otro sin que nadie se vaya. Cada uno es un libreto: por dónde va
 // cada quien, y una lista de lo que hacen su cuerpo y sus manos. No se dibuja nada.
-import { actua, ALCANZA, APLAUDE, CINCO, enVuelta, FILA, juego, L, METRO, pasos, TAPA, respira, tramo, VUELTA } from './juegos-base.js';
+import { actua, ALCANZA, APLAUDE, CINCO, corto, enVuelta, FILA, juego, L, METRO, pasos, TAPA, respira, tramo, VUELTA } from './juegos-base.js';
 import { TOMA as V } from './gestos.js';
 import { entre } from './tres-lugares.js';
 import { mezcla, paso } from './util.js';
@@ -33,7 +33,7 @@ export const escondidas = juego(56, {
 // ── Todos en fila por el óvalo ── el avioncito y las bandejas: dan vueltas en el orden de la ronda.
 /** `vueltas`: [desde qué segundo, hasta cuál]; `corre(q, u)`, cuánto se adelanta; `lado(q, u)`, cuánto se abre hacia afuera. */
 const enFila = (T, vueltas, corre, lado, mira = () => null) => Object.fromEntries(CINCO.map((q) => [q, pasos((u) => {
-  const s = METRO[q] + vueltas.reduce((n, [a, b]) => n + tramo(0, VUELTA, a, b, u), 0) + corre(q, u), [x, z] = enVuelta(s, lado(q, u)), m = mira(q, u);
+  const s = METRO[q] + vueltas.reduce((n, [a, b]) => n + tramo(0, VUELTA, a, b, u), 0) + corre(q, u), [x, z] = enVuelta(s, lado(q, u)), m = mira(q, u, x, z);
   return m ?? [x, z, FILA[q][2]];
 }, T, L[q])]));
 
@@ -41,35 +41,46 @@ const enFila = (T, vueltas, corre, lado, mira = () => null) => Object.fromEntrie
 /** Cuándo lo levanta y cuándo lo baja, lo que tarda, y dónde queda parado para eso, de espaldas a él: [x, z, hacia dónde mira]. */
 const SUBE = { sube: 3.6, baja: 36.4, tarda: 1.5, de: [-0.56, 102.8, -D] };
 const AV = { va: [6.4, 34.6], mano: [41.6, 67], T: 73 }, juntos = (u) => tramo(0, 1, 39.4, 41.4, u) - tramo(0, 1, 67.2, 69.4, u), sostiene = (u, n = 0) => entre(SUBE.sube - n, SUBE.sube + SUBE.tarda - n, SUBE.baja + n, SUBE.baja + SUBE.tarda + n, u);
+// Antes de ponerse a la par se abren. Al soltar la mano, vuelven primero a la fila y luego al óvalo.
+const abren = (u) => tramo(0, 1, 39.4, 40.6, u) - tramo(0, 1, 68.1, 69.4, u);
 /** A cuánto del guía va, y lo que lo inclina para volar. */
 const DELANTE = 1.85;
 /** Lo que sube y baja al volar, en medidas del guía. */
 const OLA = (u) => 2.6 * sin(u * 1.1);
 export const hombros = {
   T: AV.T,
-  va: enFila(AV.T, [AV.va, AV.mano], (q, u) => (q === 'peque' ? (METRO.camisita - METRO.peque) * juntos(u) : q === 'peluche' ? 0.8 * juntos(u) : 0), (q, u) => (q === 'peque' ? 0.8 * juntos(u) : q === 'camisita' ? -0.5 * juntos(u) : 0.3 * sin(METRO[q] + u * 0.5) * paso(8, 11, u) * (1 - paso(31, 34, u))), (q, u) => {
-    if (q !== 'peque' || u > 39.6) return q === 'guia' && ((u > 0.8 && u < 5.4) || (u > 34.4 && u < 38.6)) ? [...FILA.guia.slice(0, 2), -D] : null;
-    const [x, z] = SUBE.de, k = tramo(0, 1, 0.8, 2.4, u) - tramo(0, 1, 38.2, 39.4, u);
-    return [mezcla(FILA.peque[0], x, k), mezcla(FILA.peque[1], z, k), u > 0.6 && u < 38.4 ? -D : FILA.peque[2]];
+  seDanLaMano: (u) => entre(AV.mano[0] - 0.55, AV.mano[0], AV.mano[1], AV.mano[1] + 0.5, u),
+  va: enFila(AV.T, [AV.va, AV.mano], (q, u) => (q === 'peque' ? (METRO.camisita - METRO.peque) * juntos(u) : q === 'peluche' ? 0.8 * juntos(u) : 0), (q, u) => (q === 'peque' ? 1.58 * abren(u) : q === 'camisita' ? -0.52 * abren(u) : 0.3 * sin(METRO[q] + u * 0.5) * paso(8, 11, u) * (1 - paso(31, 34, u))), (q, u, x, z) => {
+    // Por dentro del arbusto del Reino. Describir el mismo arco conserva la distancia de los dos.
+    if ((q === 'peque' || q === 'camisita') && u > 49 && u < 60) return [x - 1.15 * entre(49, 53, 56, 60, u), z, FILA[q][2]];
+    if (q !== 'peque' || u > 39.4) return q === 'guia' && ((u > 0.8 && u < 5.4) || (u > 34.4 && u < 38.6)) ? [...FILA.guia.slice(0, 2), -D] : null;
+    const k = tramo(0, 1, 0.8, 2.4, u) - tramo(0, 1, 38.2, 39.4, u);
+    return [mezcla(x, SUBE.de[0], k), mezcla(z, SUBE.de[1], k), u > 0.6 && u < 38.4 ? -D : FILA.peque[2]];
   }),
   /** Al que va volando, cuánto lo lleva el guía (`vuela`) y cuánto se mece (`ola`): los-juegos.js lo pone en sus manos. */
   cambia(q, u, d) {
+    // Al arrancar y al parar siguen mirando en la dirección de la marcha hasta soltar las manos.
+    const k = (q === 'peque' || q === 'camisita') && entre(40.3, 41.3, 67.2, 68.55, u);
+    if (k) {
+      const t = Math.min(AV.mano[1], Math.max(AV.mano[0], u)), a = hombros.va.peque.en(t), b = hombros.va.camisita.en(t);
+      return { ry: d.ry + k * corto(Math.atan2(a.z - b.z, b.x - a.x) - d.ry) };
+    }
     const vuela = q === 'peque' ? sostiene(u) : 0, G = vuela && hombros.va.guia.en(u);
     return vuela ? { ...d, x: mezcla(SUBE.de[0], G.x + DELANTE * sin(G.ry), vuela), z: mezcla(SUBE.de[1], G.z + DELANTE * cos(G.ry), vuela), ry: G.ry, anda: 0, vuela, ola: OLA(u) } : null;
   },
   hace(q, u, resto) {
     if (u < 0 || u >= AV.T) return respira(q, u, AV.T, resto);
     const [a, b] = AV.va, [c, d] = AV.mano, vuela = [[V.alas, a - 1.4, b + 0.6], ['ladea', a, b, 0.22 * sin(u * 1.1 + METRO[q])]], salta = ['brinca', c + 8, 2];
-    if (q === 'peque') return actua(u, [[V.alas, SUBE.sube + 0.3, SUBE.baja + 1.3], ['cielo', SUBE.sube + 0.4, SUBE.baja + 1.2, 4.2], ['ladea', a, b, 0.12 * sin(u * 0.9)], ['prepara', SUBE.sube - 0.9, SUBE.sube + 0.3, 0.6], [V.sube, 38, 39.8], ['brinca', 38.1, 1], [DE_LA_MANO.peque, c - 1.4, d + 0.6, 1, 1], ['cielo', c, d, 0.16], ['gira', c + 2, d - 2, -0.35 * sin(u * 0.6) ** 2], ['baila', c, d, 0.5], [V.sube, d + 2.4, AV.T - 1]]);
+    if (q === 'peque') return actua(u, [[V.alas, SUBE.sube + 0.3, SUBE.baja + 1.3], ['cielo', SUBE.sube + 0.4, SUBE.baja + 1.2, 4.2], ['ladea', a, b, 0.12 * sin(u * 0.9)], ['prepara', SUBE.sube - 0.9, SUBE.sube + 0.3, 0.6], [V.sube, 38, 39.8], ['brinca', 38.1, 1], [DE_LA_MANO.peque, c - 1, d + 0.6, 1, 1], ['cielo', c, d, 0.16], ['gira', c + 2, d - 2, -0.35 * sin(u * 0.6) ** 2], ['baila', c, d, 0.5], [V.sube, d + 2.4, AV.T - 1]]);
     if (q === 'guia') return actua(u, [[LO_LLEVA(mezcla(-9, OLA(u), sostiene(u))), SUBE.sube - 0.9, SUBE.baja + SUBE.tarda + 0.6], ['prepara', SUBE.sube - 0.9, SUBE.sube + 0.9, 0.8], ['prepara', SUBE.baja + 0.4, SUBE.baja + 2.2, 0.8], ['baja', SUBE.sube - 0.8, SUBE.baja + 2, 0.22], ['mece', a, b, 0.4 * sin(u * 1.1)], [V.panza, 39.2, 41.4], [APLAUDE, c + 4, c + 9], [APLAUDE, d - 8, d - 3], ['baila', c, d, 0.4]]);
-    if (q === 'camisita') return actua(u, [...vuela, [DE_LA_MANO.camisita, c - 1.4, d + 0.6, 1, 0], ['gira', c + 2, d - 2, 0.3 * sin(u * 0.6 + 1) ** 2], ['mece', c, d, 0.3 * sin(u * 2.4)], [V.sube, d + 2.4, AV.T - 1]]);
+    if (q === 'camisita') return actua(u, [...vuela, [DE_LA_MANO.camisita, c - 1, d + 0.6, 1, 0], ['gira', c + 2, d - 2, 0.3 * sin(u * 0.6 + 1) ** 2], ['mece', c, d, 0.3 * sin(u * 2.4)], [V.sube, d + 2.4, AV.T - 1]]);
     return actua(u, [...vuela, [APLAUDE, 36.8, 39.6], [V.sube, c + 7.6, c + 10], salta, ['brinca', d - 6, 2], [V.sube, d - 6.4, d - 4], ['baila', c, d, 0.6]]);
   },
 };
 /** Las manos del guía, a los lados del que lleva volando; para tomarlo, más abajo. */
 const LO_LLEVA = (y) => ({ en: [13, 28 + y, 46], dedos: [-0.25, 0.05, 1], palma: [-0.45, 0.9, 0], polo: [42, 24, 4] });
 /** De la mano: el grande la baja y el chico la sube, hasta la misma altura. */
-const DE_LA_MANO = { camisita: { en: [31, 32, 4], dedos: [0.55, -0.8, 0.1], palma: [0, 0, 1], polo: [40, 40, -10] }, peque: { en: [33, 47, 4], dedos: [0.8, 0.55, 0], palma: [0, 0, 1], polo: [42, 30, -8] } };
+const DE_LA_MANO = { camisita: { en: [29, 39, 4], dedos: [0, -1, 0], palma: [1, 0, 0], polo: [33, 32, -10] }, peque: { en: [29, 44, 6], dedos: [0, 1, 0], palma: [1, 0, 0], polo: [33, 28, -8] } };
 
 // ── Las bandejas ── Puppy le enseña al más chico a llevar la bandeja sin que se le caiga: una vuelta en las manos y otra en la cabeza. Los demás los siguen y lo imitan.
 const BA = { va: [5, 34], alto: [40, 66], T: 72 }, TUMBO = [13, 24.5];

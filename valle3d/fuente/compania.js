@@ -2,6 +2,7 @@
 // dibujan: sus cuerpos, sus sombras, la charola y las pupusas.
 import * as T from 'three';
 import { charola } from './chef.js';
+import { enElTablado } from './en-el-tablado.js';
 import { JUNTOS } from './con-ellos.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
@@ -10,7 +11,7 @@ import { A_LA_BOCA, enElPlato, leSirven, PLATOS, puppy, RITMO, TIRO } from './pe
 import { MIDE } from './peluche-lugares.js';
 import { capas, entre, hecho } from './peluche-manos.js';
 import { abreDeNoche, conCampo, deNoche } from './peluche-noche.js';
-import { bocado, dentroDe, HOLA, MESA, MUERDE, RATOS } from './tres-lugares.js';
+import { bocado, dentroDe, enLaAcera, HOLA, MESA, MUERDE, RATOS } from './tres-lugares.js';
 import { pupusa } from './tres-utiles.js';
 import { mezcla, paso, tope } from './util.js';
 import { NOMBRE, sombras } from './vida.js';
@@ -65,6 +66,7 @@ export function compania({ tarde = false } = {}) {
     s.antes = true;
     if (H.saluda > 0.001) { const i = (H.brazo ?? -1) > 0 ? 1 : 0, quita = 1 - paso(0, 1, H.saluda); H.manos[i] = { capas: [...(H.manos[i]?.capas ?? []).map(([a, n]) => [a, n * quita]), [AFUERA, 2.6 * H.saluda * (1 - H.saluda)], [[...HOLA, 0.5 + 0.5 * sin(t * 8.4)], H.saluda]] }; H.saluda = 0; }
     s.anima(t, { ...H, mira: [0, 0] });
+    enLaAcera?.(s);
     const r = L * 0.78 * (1 - paso(0, 0.8, x.hunde ?? 0)), y = x.piso ?? p[1] + 0.115 * L * (H.sienta ?? 0);
     S.setMatrixAt(i0, M.makeScale(r, 1, r * 0.92).setPosition(p[0] + 0.42 * L * (x.echado ?? 0), y + 0.04, p[2] + L * 0.04));
   }
@@ -131,6 +133,10 @@ export function compania({ tarde = false } = {}) {
         const c1 = y.comen;
         if (c1 && m >= 1) come(muerden.peluche, p1, bocado(c1.u, c1.dura, RITMO), bandeja.localToWorld(B.set(0, 5.4, 6.4)), (v) => entreLasDos(p1, v), 0.62); else muerden.peluche.visible = false;
       } else muerden.peluche.visible = false;
+      if (!op.quieto) {
+        enElTablado(k, n, seg, plan);
+        plan1.salud?.(k, n, seg);
+      }
       if (n) vive(p1, n, t, op);
       // Las que ya están servidas, hasta que cada quien se la come.
       for (const q in reparte) if (!y || c - y.v.sirve[q] >= TIRO.cae) { const n = enElPlato(L, q, c, COMEN[q]); reparte[q].visible = n > 0; if (n) { reparte[q].position.set(...PLATOS[q]); reparte[q].rotation.set(0, 0, 0); reparte[q].scale.setScalar(0.8 * n); } }

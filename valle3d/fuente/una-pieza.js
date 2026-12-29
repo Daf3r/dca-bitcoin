@@ -63,7 +63,7 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
     const quien = l.map((o) => {
       const g = forma(o), k = o.matrixWorld.getMaxScaleOnAxis();
       if (!g.boundingSphere) g.computeBoundingSphere();
-      return { o, g, v: g.attributes.position.version, mat: o.material, capas: o.layers.mask & CAPAS, sombra: o.castShadow, k: k > 1e-4 ? k : 1, ini: 0, fin: 0, grandes: 0, v0: 0, I: /** @type {any} */ (null), van: Infinity };
+      return { o, g, v: g.attributes.position.version, mat: o.material, capas: o.layers.mask & CAPAS, sombra: o.castShadow, entera: o.userData.entera, k: k > 1e-4 ? k : 1, ini: 0, fin: 0, grandes: 0, v0: 0, I: /** @type {any} */ (null), van: Infinity };
     });
     let v0 = 0;
     const van = []; // cada hueso: de quién es, qué pieza de la escena lo mueve y cómo se llega a él desde las medidas de la forma
@@ -118,7 +118,9 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
       return esfera;
     } });
     // El tazón de las uvas se vacía dibujando cada vez menos: lo suyo que sobra se queda sin caras.
-    if (quien.some((q) => Number.isFinite(q.g.drawRange.count))) p.userData.entera = true;
+    // Las piezas que ya pedían todas sus caras (como los ejes de los
+    // talleres) conservan esa condición también al reunirse y al soltarse.
+    if (quien.some((q) => q.entera || Number.isFinite(q.g.drawRange.count))) p.userData.entera = true;
     p.castShadow = quien[0].sombra;
     p.receiveShadow = l[0].receiveShadow;
     p.userData.juntas = l.length;
@@ -145,10 +147,10 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
     j.p.removeFromParent();
     j.p.geometry.dispose();
     j.p.skeleton.dispose();
-    for (const { o, capas, sombra } of j.quien) {
+    for (const { o, capas, sombra, entera } of j.quien) {
       if (!(o.layers.mask & CAPAS)) o.layers.mask = capas;
       o.castShadow ||= sombra;
-      delete o.userData.entera;
+      if (entera === undefined) delete o.userData.entera; else o.userData.entera = entera;
     }
   }
   function arma(k) {

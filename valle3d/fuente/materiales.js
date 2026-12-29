@@ -1,5 +1,6 @@
 // Un solo material de base para casi todo: luz suave, bruma por distancia y por altura, y viento donde hace falta.
 import * as T from 'three';
+import { reconocerMaterial } from './visible.js';
 import { LUMBRES, PROPIOS } from './lumbres.js';
 
 /** Valores que comparten todos los sombreadores. Cambiar de hora es cambiar estos números. */
@@ -130,5 +131,5 @@ export function mate(op = {}, trozos = {}) {
       .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.seco ? '' : MOJADO}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };
   m.customProgramCacheKey = () => JSON.stringify(trozos);
-  return m;
+  return reconocerMaterial(m, trozos);
 }

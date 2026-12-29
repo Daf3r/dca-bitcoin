@@ -23,8 +23,8 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   const con = (k, mas) => {
     const antes = GUION[k];
     if (!antes) return;
-    F[k] = (dato) => {
-      const g = antes(dato), m = mas(g, dia(), dato);
+    F[k] = (dato, cocina) => {
+      const g = antes(dato, cocina), m = mas(g, dia(), dato);
       if (!m) return g;
       const une = (n) => (m[n] ? (...a) => { g[n]?.(...a); m[n](...a); } : g[n]), junta = (n) => () => [...(g[n]?.() ?? []), ...(m[n]?.() ?? [])];
       const van = { ...g.estan, ...m.estan };
@@ -76,13 +76,14 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     if (f !== '12-24') return null;
     ven('cuernos', 'inventor');
     const YO = { p: [-8.6, suelo(-8.6, 97.6), 97.6], ry: -0.5, alto: 3.4 }, ESTRELLA = brazo(0, YO, [-12.5, 9.5, 92.6], SUBE_A_LA_ESTRELLA, [-0.7, 0.6, -0.2], [-0.5, 0.3, -0.8]), C = 15;
+    // Dejan libre el carril de Puppy, que al llegar al sur de la fuente pasa por z = 108.3.
     // Los oseznos usan los cuernos de árbol y él se deja: agacha la cabeza cuando le cuelgan otra.
     return {
       fuera: ['globero'], // esos días está con sus globos donde el inventor se para
       estan: {
-        cuernos: [-46.4, 108.8, 0.35, (t) => { const u = mod(t, C), k = entre(u, 2.4, 3.4, 7.4, 8.6), r = entre(u, 9.4, 10, 11.6, 12.4); return { manos: [P.cae, [P.enPanza, P.cae, 0.5 * r]], gira: 0.22 * k - 0.2 * r + 0.06 * sin(t * 0.4), baja: 0.34 * k + 0.1 * r, ladea: 0.07 * r, cielo: 0.25 * r, mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, SUYO],
-        osezno: [-43.8, 109.3, -1.1, (t) => { const u = mod(t, C), k = entre(u, 1.6, 3.2, 7.2, 8.6), j = entre(u, 10, 10.5, 12.6, 13.2); return { manos: [[P.llevaBola, P.cuelgaBola, k], [V.junta, V.abre, j * (0.3 + 0.25 * sin(t * 6))]], cielo: 0.25 + 0.35 * k, brinca: j > 0.6 ? mod(u - 10.6, 0.65) / 0.65 : 0, prepara: 0.2 * entre(u, 3.4, 4, 6.6, 7.2), mece: 0.35 * sin(t * 1.4) * (1 - k) }; }],
-        osezna: [-40.6, 107.9, -1.1, (t) => { const u = mod(t, C), k = entre(u, 8.2, 8.8, 12.4, 13.2), p = aplaude(0)(t); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), cielo: 0.42, brinca: k > 0.7 ? mod(u - 9, 0.7) / 0.7 : 0, mece: 0.4 * sin(t * 1.5), gira: 0.1 }; }],
+        cuernos: [-46.4, 111.2, 0.35, (t) => { const u = mod(t, C), k = entre(u, 2.4, 3.4, 7.4, 8.6), r = entre(u, 9.4, 10, 11.6, 12.4); return { manos: [P.cae, [P.enPanza, P.cae, 0.5 * r]], gira: 0.22 * k - 0.2 * r + 0.06 * sin(t * 0.4), baja: 0.34 * k + 0.1 * r, ladea: 0.07 * r, cielo: 0.25 * r, mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, SUYO],
+        osezno: [-43.8, 111.7, -1.1, (t) => { const u = mod(t, C), k = entre(u, 1.6, 3.2, 7.2, 8.6), j = entre(u, 10, 10.5, 12.6, 13.2); return { manos: [[P.llevaBola, P.cuelgaBola, k], [V.junta, V.abre, j * (0.3 + 0.25 * sin(t * 6))]], cielo: 0.25 + 0.35 * k, brinca: j > 0.6 ? mod(u - 10.6, 0.65) / 0.65 : 0, prepara: 0.2 * entre(u, 3.4, 4, 6.6, 7.2), mece: 0.35 * sin(t * 1.4) * (1 - k) }; }],
+        osezna: [-40.6, 110.3, -1.1, (t) => { const u = mod(t, C), k = entre(u, 8.2, 8.8, 12.4, 13.2), p = aplaude(0)(t); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), cielo: 0.42, brinca: k > 0.7 ? mod(u - 9, 0.7) / 0.7 : 0, mece: 0.4 * sin(t * 1.5), gira: 0.1 }; }],
         // Estira el brazo, endereza la estrella y lo recoge para verla.
         inventor: [-8.6, 97.6, -0.5, (t) => { const u = mod(t, 19), k = paso(1, 4.6, u) * (1 - paso(11, 14.2, u)); ESTRELLA.en[0] = ESTRELLA.x0 ??= ESTRELLA.en[0]; ESTRELLA.en[1] = (ESTRELLA.y0 ??= ESTRELLA.en[1]) + 3 * entre(u, 5.4, 6, 6.6, 7.2) - 2.4 * entre(u, 7.6, 8.2, 8.8, 9.4); return { alarga: { ...ESTRELLA, k }, manos: [P.cae, [P.cae, P.ofrece, 0.5 * entre(u, 14, 14.8, 16.6, 17.6)]], cielo: 0.4 * max(k, entre(u, 13.6, 14.4, 17, 18)) + 0.06, ladea: 0.08 * sin(u * 1.5) * entre(u, 14, 14.6, 16.6, 17.4), mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, { ...SUYO, y: YO.p[1] }],
       },

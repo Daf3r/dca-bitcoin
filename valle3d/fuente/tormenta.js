@@ -1,6 +1,7 @@
 // La tormenta se ve venir (482): un banco de nubes con su cortina de agua nace al otro lado del lago, media hora larga antes de que llueva, y
 // se acerca con los minutos (fechas-3d.js: `frente`). Mientras, en la plaza, la abuela y la maestra doblan una sábana y el viento se la
 // vuelve a abrir, y al cartero se le va una carta.
+import { alAbrigo, PUESTOS } from './quiosco.js';
 import * as T from 'three';
 import { UN } from './cielo.js';
 import { arma, enCapa } from './enseres.js';
@@ -199,7 +200,7 @@ export function chubasco({ pieza, lleva, extra, prestado, cosas }, PISO) {
       abuela: [0, 0, 0, dobla(1), { guarda: true }], maestra: [0, 0, 0, dobla(-1)], cartero: [0, 0, 0, persigue],
       // La panadera llama desde la puerta; la osezna avisa de lo que viene desde el kiosco; al osezno el viento le gusta.
       panadera: [-33.5, 95.9, 0.04, (t) => { const u = ciclo(t, 10), k = entre(u, 1, 1.7, 5.2, 6); return { propio: true, manos: [[V.junta, V.bocina, k], [V.junta, V.senala, k * (0.72 + 0.28 * sin(t * 6))]], mece: 0.6 * k * sin(t * 5), cielo: 0.15 }; }, { suyo: true }],
-      osezna: [-43.35, 97.45, 0.3, (t) => { const u = ciclo(t + 2, 12), k = entre(u, 1, 1.8, 7, 8); return { propio: true, manos: [null, [V.abre, V.senala, k]], cielo: 0.45 * k, gira: 0.5 * k, brinca: u > 2 && u < 2.6 ? (u - 2) / 0.6 : u > 3 && u < 3.6 ? (u - 3) / 0.6 : 0, mece: 0.4 * sin(t * 1.4) }; }, { y: PISO + 0.88 }],
+      osezna: [...PUESTOS.osezna, (t) => { const u = ciclo(t + 2, 12), k = entre(u, 1, 1.8, 7, 8); return { propio: true, manos: [null, [V.abre, V.senala, k]], cielo: 0.45 * k, gira: 0.5 * k, brinca: u > 2 && u < 2.6 ? (u - 2) / 0.6 : u > 3 && u < 3.6 ? (u - 3) / 0.6 : 0, mece: 0.4 * sin(t * 1.4) }; }, { ...alAbrigo(PISO, 'osezna') }],
       osezno: [-40.6, 107.6, 0.35, (t) => { const u = ciclo(t, 7); return { cielo: 0.4, mece: 0.9 * sin(t * 2.3), brinca: u > 5 && u < 5.6 ? (u - 5) / 0.6 : 0 }; }, { suyo: true }],
     },
     saca,

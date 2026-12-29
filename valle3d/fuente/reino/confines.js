@@ -3,8 +3,10 @@
 import * as T from 'three';
 import { rayo } from './encuadre.js';
 import { mate } from './materiales.js';
-import { Modelo } from './util.js';
+import { mezcla, Modelo, paso } from './util.js';
 
+/** La luz de la cresta, las laderas y el ancho de los pliegues del último macizo. */
+export const VOLCAN = { abajo: '#454878', arriba: '#7286a4', luz: '#ffd2a4', frecuencia: 0.016, vuelo: 0.18 };
 const { PI } = Math, MURO = ['#6f978c', '#8fb0a6'], TECHO = ['#5d8296', '#7198a8'], LUZ = '#fff2c0';
 /** Una torre de `w` de ancho y `h` de alto, con techo de punta o con almenas. */
 function torre(m, x, w, h, techo, z = 0) {
@@ -21,14 +23,47 @@ const VISTAS = [
   }],
   [96, 388, 985, 0.8, (m) => { torre(m, 0, 12, 40, 19); torre(m, 13, 8, 22, 0); lienzo(m, 0, 30, 10); m.caja(1.8, 3.2, 0.4, LUZ, { x: 0, y: 28, z: 6.6 }); }],
   [1726, 380, 985, 0.9, (m) => { torre(m, 0, 12, 46, 20); torre(m, -16, 9, 27, 13); lienzo(m, -44, 0, 12); torre(m, -44, 9, 20, 0); m.caja(1.8, 3.2, 0.4, LUZ, { x: 0, y: 32, z: 6.6 }); }],
-  // El puente roto: cinco pilares altos y dos arcos que quedan.
+  // El puente roto: cinco pilares altos, uno partido y tres arcos que quedan.
   [560, 402, 820, 0.62, (m) => { for (let i = 0; i < 6; i++) m.caja(6, i === 4 ? 26 : 44, 6, MURO, { x: i * 21, y: i === 4 ? 0 : 6 }); for (const i of [0, 1, 2]) m.pon(new T.TorusGeometry(9.6, 2, 4, 10, PI), MURO[1], { x: i * 21 + 10.5, y: 17 }).caja(21, 5, 6, MURO[1], { x: i * 21 + 10.5, y: 29.4 }); }],
 ];
 export function confines() {
   const m = new Modelo('confines');
   for (const [px, py, d, s, hace] of VISTAS) { const q = rayo(px, py, d); m.en({ x: q.x, y: q.y, z: q.z, s }, () => hace(m)); }
+  return enLaBruma(m);
+}
+function enLaBruma(m) {
   // Las ventanas son lo único tan claro de la malla: por eso saben encenderse.
   const o = new T.Mesh(m.geometria(), mate({}, { seco: true, color: 'float ven = step(.97, diffuseColor.r); diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche)*(1. - ven));', brillo: 'outgoingLight = mix(outgoingLight, mix(outgoingLight*.8, vec3(2.1, 1.25, .42), uNoche), ven);' }));
   o.frustumCulled = false;
   return [o];
+}
+
+/** (788) En las fotos de la franja la cámara es ortográfica y el paisaje da la vuelta cada 108 m.
+ * Las mismas torres del reino se apoyan en la segunda loma. El sol y la luna salen por los dos collados. */
+export function fondoDeFranja(rp, loma, retrato) {
+  const m = new Modelo('confines');
+  // En la visita, el recorte a 2:1 dejaría asomar sólo 3 a 7 px de algunos cimientos y cortaría la punta de la atalaya del nido.
+  // El encuadre de los osos se mantiene. Se suben esos rellanos y se alejan la atalaya y el extremo del puente.
+  // Pieza de VISTAS, centro, escala, desde dónde y hasta dónde se allana su suelo y cota de la cresta.
+  const sitios = [
+    [0, 47.7, 0.051, 44.9, 50.4, retrato ? 3.08 : 2.78], // el castillo, al otro lado del viaducto
+    [2, 59.8, 0.041, 57.7, 60.2, 2.43], // el jardín, entre la atalaya y el puente
+    retrato ? [3, 65.1, 0.026, 64.8, 68, 2.3] : [3, 65.1, 0.047, 64.8, 70.3, 2],
+    [1, 85.5, retrato ? 0.024 : 0.047, 85.1, 87.2, 2.62],
+    [2, 100.1, 0.048, 97.6, 100.5, retrato ? 2.66 : 2.36],
+  ];
+  for (const [i, x, s, , , y] of sitios) m.en({ x, y: y - 0.18, z: -29.5, s }, () => VISTAS[i][4](m));
+  const influencia = (x, a, b) => paso(2.1, 0, Math.max(a - x, x - b));
+  const rellano = (x) => 1.4 * Math.max(...sitios.map(([, , , a, b]) => influencia(x, a, b)));
+  const media = (x) => {
+    let h = loma(x);
+    for (const [, , , a, b, y] of sitios) h = mezcla(h, y, influencia(x, a, b));
+    return h;
+  };
+  const lomos = [[0, 1.8], [9, 0], [15, 1.55], [26, 2.3], [39.4, -1.5], [51, 2.4], [58, -0.25], [66, -1.05], [74.5, 2.58], [81, -1], [86, 0.36], [93.4, -1.5], [104, 2.53], [108, 1.8]];
+  const cresta = (x) => {
+    const i = Math.max(1, lomos.findIndex(([a]) => x <= a)), [a, h] = lomos[i - 1], [b, k] = lomos[i];
+    return mezcla(h, k, paso(a, b, x)) + (rp(x, 11, 0.19, 91) - 0.5) * 1.95;
+  };
+  return { media, rellano, alta: { cresta, abajo: '#7d9f98', arriba: '#9ab5b1', barranco: 1 }, obra: enLaBruma(m) };
 }

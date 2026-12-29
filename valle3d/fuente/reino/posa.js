@@ -1,3 +1,4 @@
-// (669) En el reino el foso y su río ya se posan solos: no flota ninguna piedra (tests/nada_flota.mjs). Toma el lugar de ../posa.js.
-/** @type {((suelo: import('three').BufferGeometry, sembrado: import('three').Object3D) => void) | null} */
-export const posa = null;
+// El foso del reino ya se adapta al agua. Las piedras y las hierbas de su ladera sí se apoyan sobre las caras del terreno.
+import { posa as apoya } from '../posa.js';
+
+export const posa = (suelo, sembrado) => apoya(suelo, sembrado, null, false);

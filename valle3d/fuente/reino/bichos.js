@@ -5,6 +5,8 @@ import { armado, sabana } from './criatura.js';
 import { abejas, banderin, conHalcon, cubetas, malabares } from './cuelga.js';
 import { LLEVA } from './gente-reino.js';
 import { hazHalcon } from './halcon.js';
+import { conRiendas, coseRiendas, llevaRiendas } from './riendas.js';
+import { labra } from './mazo.js';
 import { oso } from './osos.js';
 import { mezcla, paso, tabla, tope } from './util.js';
 
@@ -92,8 +94,8 @@ const caracol = (riendas) => (m) => {
   for (const [z, y, s] of [[17.4, 32.4, 0.86], [38.4, 30.4, 0.8]]) m.tubo(serie(10, (t) => { const a = mezcla(-1.25, 1.25, t); return [sin(a) * 11 * s, y - 5 * (1 - cos(a)), z]; }), (t) => (2.4 + 0.6 * sin(PI * t)) * s, OROO, { n: 8, tramos: 14 });
   if (!riendas) return;
   // Las riendas: de la jáquima a la patita de quien monta.
+  coseRiendas(m, HUESOS_C.length);
   m.hueso = 4.5;
-  for (const l of [-1, 1]) m.tubo([[14 * l, 34, 60], [12.6 * l, 38, 52], [4 * l - 5, 43.4, 44]], 0.8, AZULO, { n: 5, tramos: 12 });
   m.tubo(serie(20, (t) => { const a = t * V; return [sin(a) * 14.9, 33.4 + cos(a) * 12.6, 59 - cos(a) * 2.6]; }), 0.95, AZULO, { n: 5, tramos: 34 });
 };
 /** Las ventanas encendidas, de la boca de la concha a la torrecita: el vidrio y su resplandor. Van aparte para prenderlas una por una (`setDrawRange`). */
@@ -115,7 +117,7 @@ const ventanas = () => {
 const HUESOS_C = [[-1, 0, 0, 0], [0, 0, 6, -46], [0, 0, 8, -14], [0, 0, 10, 14], [3, 0, 17, 42], [4, 0, 29, 58], [5, -6.6, 42, 66.4], [5, 6.6, 42, 66.4], [2, 0, 14, -15]];
 /** `anda`, de 0 a 1; `va`, los metros que lleva andados; `mira`, hacia dónde; `esconde`, cuánto se mete en la concha del susto; `encima`: lo que lleva en la silla. */
 export function hazCaracol({ alto = 3.4, fase = 0, riendas = false } = {}) {
-  const { obj, b, base } = armado(`caracol${riendas}`, caracol(riendas), HUESOS_C, alto), silla = new T.Group();
+  const { obj, b, base } = armado(`caracol${riendas}`, caracol(riendas), riendas ? conRiendas(HUESOS_C) : HUESOS_C, alto), silla = new T.Group();
   silla.position.set(0, 21, 12);
   b[3].add(silla);
   // Las ventanas, cuando las enciende (`luces`: cuántas, de 0 a 1; `apaga`: cuánto se han ido).
@@ -133,7 +135,8 @@ export function hazCaracol({ alto = 3.4, fase = 0, riendas = false } = {}) {
     b[8].rotation.set(0.022 * sin(w - 0.6) * anda + 0.006 * res, 0, 0.018 * sin(w * 0.5) * anda);
     b[8].position.y = base[8].y - 1.6 * e;
     b[4].rotation.set(0.06 * sin(w * 0.5) * anda - 0.1 * sube + 0.02 * res + 0.1 * e, mira * 0.35, 0);
-    b[4].position.set(0, base[4].y - 3 * e, base[4].z - 9 * e);
+    // Con la escudera encima recoge los ojos y la barbilla antes de rozar sus botas.
+    b[4].position.set(0, base[4].y - 3 * e, base[4].z + (riendas ? 8 + 6.5 * sube - 2 * e : -9 * e));
     b[5].rotation.set(0.05 * sin(f * 0.7) * q - 0.18 * sube + 0.12 * e, mira * 0.5 + 0.12 * sin(f * 0.43) * q, 0.05 * sin(f * 0.6));
     b[5].position.set(0, base[5].y - 9.5 * e, base[5].z - 8 * e);
     // Los cuernitos otean cada uno por su lado; de vez en cuando uno se guarda y vuelve a salir.
@@ -143,7 +146,7 @@ export function hazCaracol({ alto = 3.4, fase = 0, riendas = false } = {}) {
   return { obj, anima, huesos: b, silla, concha: b[8], quien: 'caracol' };
 }
 /** Montada: las riendas en una patita y el cepillo, en alto, en la otra. */
-export const RIENDAS = [{ en: [8, 37, 25], dedos: [-0.35, -0.05, 0.95], palma: [-0.8, 0, -0.3], polo: [34, 28, 6] }, { en: [34, 37, 21], dedos: [-0.9, 0.43, -0.18], palma: [0, -0.65, -0.77], polo: [47, 28, 0] }];
+export const RIENDAS = [{ en: [20, 37, 27], dedos: [-0.35, -0.05, 0.95], palma: [-0.8, 0, -0.3], polo: [34, 28, 6] }, { en: [34, 37, 21], dedos: [-0.9, 0.43, -0.18], palma: [0, -0.65, -0.77], polo: [47, 28, 0] }];
 /** El cepillo, bien arriba: así saluda. */
 const CEPILLO = { en: [38, 62, 14], dedos: [-0.85, 0.5, 0.2], palma: [0, 0.2, -1], polo: [50, 42, -2] };
 /** La ronda: la escudera montada en su caracol. */
@@ -151,12 +154,20 @@ export function ronda({ alto = 3.4, fase = 0 } = {}) {
   const c = hazCaracol({ alto, fase, riendas: true }), e = oso('escudera', { alto: alto * 0.7, fase: fase + 0.3 });
   e.obj.scale.setScalar(0.7);
   c.silla.add(e.obj);
+  const sujeta = llevaRiendas(c, e), tira = { ...RIENDAS[0], en: [...RIENDAS[0].en] };
   // Lo que se le pide a cualquiera (andar, voltear, saludar) lo reparten entre los dos: el caracol lleva los pasos y la escudera, la cara y la patita del cepillo.
   const anima = (t, o = {}) => {
     const { anda = 0, zanco = 0, gira = 0, saluda = 0, baja = 0, cielo = 0, duerme = 0, mece = 0 } = o, sal = saluda * (0.85 + 0.15 * sin(t * 5));
-    c.anima(t, { ...o, anda: min(1, anda), va: o.va ?? zanco * 1.9, mira: o.mirada ?? tope(gira * 0.9, -1, 1) });
+    // Al alzar la cabeza estira el cuello y la escudera recoge la mano. A caballo
+    // los cuernos siguen al halcón de reojo para que las riendas no les crucen la cara.
+    const alza = o.sube ?? 0;
+    tira.en[0] = 20 - 5.5 * alza;
+    tira.en[1] = 37 + 6 * alza;
+    tira.en[2] = 27 - 2 * alza;
+    c.anima(t, { ...o, anda: min(1, anda), va: o.va ?? zanco * 1.9, mira: (o.mirada ?? tope(gira * 0.9, -1, 1)) * 0.3 });
     e.obj.position.set(0, -5, 14);
-    e.anima(t, { monta: 1, abierto: 0.75, manos: saluda ? [RIENDAS[0], [RIENDAS[1], CEPILLO, sal]] : RIENDAS, gira, baja, cielo, duerme, mece: mece * 0.6, ...(o.jinete ?? {}) });
+    e.anima(t, { monta: 1, abierto: 0.75, manos: [tira, saluda ? [RIENDAS[1], CEPILLO, sal] : RIENDAS[1]], gira, baja, cielo, duerme, mece: mece * 0.6, ...(o.jinete ?? {}) });
+    sujeta();
   };
   anima(0);
   return { ...e, obj: c.obj, anima, alto, caracol: c, jinete: e, quien: 'ronda' };
@@ -178,4 +189,4 @@ const carga = (o, quien) => {
 };
 /** Lo que `oso()` no arma solo: los animales, y los diez, que llevan algo o que se mueve por su cuenta. */
 const con = (quien, f = (o) => o) => (op) => carga(f(oso(quien, op), op), quien);
-export const BICHOS = { caracol: hazCaracol, halcon: hazHalcon, ronda, reina: con('reina'), pescalibros: con('pescalibros'), vidriera: con('vidriera'), cantero: con('cantero'), aguadora: con('aguadora', cubetas), heraldo: con('heraldo', banderin), colmenera: con('colmenera', abejas), juglar: con('juglar', malabares), halconera: con('halconera', conHalcon) };
+export const BICHOS = { caracol: hazCaracol, halcon: hazHalcon, ronda, reina: con('reina'), pescalibros: con('pescalibros'), vidriera: con('vidriera'), cantero: con('cantero', labra), aguadora: con('aguadora', cubetas), heraldo: con('heraldo', banderin), colmenera: con('colmenera', abejas), juglar: con('juglar', malabares), halconera: con('halconera', conHalcon) };

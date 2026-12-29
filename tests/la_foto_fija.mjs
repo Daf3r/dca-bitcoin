@@ -15,10 +15,12 @@ const b = await chromium.launch(), url = await libro('anio');
 const mira = (/** @type {import('playwright').Page} */ p) => p.evaluate(() => {
   const caja = (/** @type {Element | null} */ e) => { const r = /** @type {Element} */ (e).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, pie: r.bottom }; };
   const montana = /** @type {HTMLElement} */ (document.getElementById('montana')), foto = /url\("([^"]+)"\)/.exec(getComputedStyle(montana).backgroundImage)?.[1] ?? '';
+  const bandera = document.querySelector('.m-bandera[data-m="10000000"]');
   return {
     foto: new URL(foto, location.href).pathname, corre: getComputedStyle(montana).backgroundPosition, dibujo: [...montana.children].filter((n) => getComputedStyle(n).visibility !== 'hidden').length,
     tu: caja(document.querySelector('.ff-yo > *')), saldo: caja(document.getElementById('s-sats')), textos: caja(document.querySelector('.saldo')), hoja: caja(montana), sobra: document.documentElement.scrollWidth - innerWidth,
     cifras: [...document.querySelectorAll('.v3-rotulos > b')].filter((n) => n.getBoundingClientRect().width).map((n) => [n.textContent, caja(n)]),
+    bandera: bandera && caja(bandera),
     luz: getComputedStyle(/** @type {Element} */ (document.querySelector('.ff-luz'))).clipPath.split(',').length,
   };
 });
@@ -47,27 +49,70 @@ try {
     assert.ok(v.saldo.x > v.tu.x + v.tu.w || v.saldo.x + v.saldo.w < v.tu.x || v.saldo.pie < v.tu.y, `${donde}: el saldo no lo tapa`);
     assert.ok(v.luz > 20, `${donde}: el camino, encendido hasta él`);
     assert.deepEqual(['100k', '1M', '10M'].filter((c) => !v.cifras.some(([t]) => t === c)), [], `${donde}: las cifras de los campamentos`);
-    // (692) La de la cima, debajo de los textos o a su lado.
-    const cima = v.cifras.find(([t]) => t === '10M')?.[1], choca = cima && cima.x < v.textos.x + v.textos.w ? v.textos.pie - cima.y : 0;
-    assert.ok(choca <= (MAPA === 'reino' ? 12 : 0), `${donde}: la cifra de la cima no pisa los textos (${choca})`); // en el reino, a 320, se rozan
+    // (692, 782) La de la cima, debajo de los textos o a su lado. Al agrandar la letra, la variación puede ocupar otro renglón.
+    const compruebaCima = (/** @type {typeof v} */ vista, /** @type {string} */ letra) => {
+      const cima = vista.cifras.find(([t]) => t === '10M')?.[1];
+      assert.ok(cima && cima.x >= 0 && cima.x + cima.w <= width && cima.pie <= height, `${donde} ${letra}: se ve la cifra de la cima`);
+      const hueco = cima.y - vista.textos.pie;
+      assert.ok(cima.x >= vista.textos.x + vista.textos.w || hueco >= 4, `${donde} ${letra}: la cifra de la cima deja aire al saldo (${hueco} px)`);
+      const b = vista.bandera;
+      if (width === 320) assert.ok(b && b.w >= 44 && b.h >= 44 && b.y >= vista.textos.pie && b.y <= cima.y && b.pie >= cima.pie, `${donde} ${letra}: el botón acompaña a la cifra sin pisar el saldo`);
+    };
+    compruebaCima(v, 'normal');
     assert.ok(v.sobra <= 0, `${donde}: nada se sale`);
     await q.foto(`fija-${width}-${efectos}`);
+    if (width === 320) for (const letra of ['grande', 'muy-grande']) {
+      await q.p.evaluate(async (valor) => {
+        window.libroAcc.fijarLetra(valor);
+        await document.fonts.ready;
+        await new Promise((ya) => requestAnimationFrame(() => requestAnimationFrame(ya)));
+      }, letra);
+      compruebaCima(await mira(q.p), letra);
+      await q.foto(`fija-${width}-${letra}`);
+    }
     await q.cerrar();
   }
 
   // ── El letrero de la parada, en vertical: por debajo del saldo, dentro de la escena y sin taparle la cara al globero. También en «Todo junto», que no tiene barra y lo sacaba por arriba ──
-  for (const [width, height, pestanas] of /** @type {[number, number, string][]} */ ([[390, 844, ''], [390, 844, 'todo'], [430, 932, 'todo'], [390, 664, 'todo'], [320, 640, ''], [320, 640, 'todo'], [360, 640, ''], [360, 640, 'todo'], [360, 780, ''], [375, 667, ''], [768, 1024, 'todo'], [820, 1180, '']])) {
-    const donde = `${width}×${height} ${pestanas}`, q = await abre(url, { width, height, hora: 12, config: pestanas ? { pestanas } : {} });
-    const v = await q.p.evaluate(() => {
+  const compruebaParada = async (/** @type {import('playwright').Page} */ p, /** @type {number} */ width, /** @type {number} */ height, /** @type {string} */ pestanas) => {
+    const donde = `${width}×${height} ${pestanas}`;
+    const v = await p.evaluate(() => {
       const caja = (/** @type {Element} */ e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, letrero = /** @type {HTMLElement} */ (document.getElementById('m-parada'));
-      return { letras: caja(letrero.children[0]), poste: caja(letrero), plaza: caja(/** @type {Element} */ (document.getElementById('m-pueblo'))), saldo: caja(/** @type {Element} */ (document.getElementById('s-valor'))), anotar: caja(/** @type {Element} */ (document.getElementById('anotar'))), foto: caja(/** @type {Element} */ (document.querySelector('.ff-luz'))), barra: caja(/** @type {Element} */ (document.getElementById('pestanas'))) };
+      const guias = [...document.querySelectorAll('.ff-yo > *, .v3-tu')].map(caja);
+      const textos = [...document.querySelectorAll('#s-saldo-v > *, #s-valor > *')].filter(e => e.getBoundingClientRect().width > 1).map(caja);
+      const toque = Number.parseFloat(getComputedStyle(letrero, '::before').height);
+      return { guias, textos, toque, escena: caja(/** @type {Element} */ (document.getElementById('montana'))), letras: caja(letrero.children[0]), poste: caja(letrero), plaza: caja(/** @type {Element} */ (document.getElementById('m-pueblo'))), saldo: caja(/** @type {Element} */ (document.getElementById('s-valor'))), anotar: caja(/** @type {Element} */ (document.getElementById('anotar'))), foto: caja(/** @type {Element} */ (document.querySelector('.ff-luz'))), barra: caja(/** @type {Element} */ (document.getElementById('pestanas'))) };
     });
     for (const [n, k] of /** @type {[string, number[]][]} */ ([['las letras', v.letras], ['la tabla', v.poste], ['el botón de la plaza', v.plaza]])) assert.ok(k[2] === k[0] || k[0] >= 0 && k[2] <= width && k[1] > v.saldo[3] && k[3] <= height, `${donde}: ${n}, dentro de la escena (${k.map(Math.round)})`);
     assert.ok(v.letras[3] <= v.anotar[1] + 1 || v.letras[0] >= v.anotar[2] || !pestanas, `${donde}: «Anotar» no tapa las letras`);
+    if (pestanas && width < 600) {
+      const [izq, arriba, der, abajo] = v.poste, pie = (arriba + abajo + Math.max(v.toque, abajo - arriba)) / 2;
+      assert.ok(pie < v.anotar[1] || izq >= v.anotar[2] || der <= v.anotar[0], `${donde}: el borde de toque de la tabla deja libre Anotar`);
+      // Con dos líneas, el guía del remendado sí puede caber al lado de la variación.
+      for (const [a, b, x, y] of v.guias) for (const t of v.textos) {
+        assert.ok(x <= t[0] || a >= t[2] || y <= t[1] || b >= t[3], `${donde}: el guía y su nombre no se cruzan con el saldo (${[a, b, x, y]} y ${t})`);
+      }
+    }
     // La cara del globero, en la foto de pie, en tantos por uno del ancho y del alto. (692) En el mundo remendado, con la de la maestra.
     const [x0, y0, x1, y1] = v.foto, [c0, c1, c2, c3] = MAPA === 'reino' ? [0.722, 0.796, 0.782, 0.82] : [0.7, 0.8, 0.79, 0.822], cara = [x0 + c0 * (x1 - x0), y0 + c1 * (y1 - y0), x0 + c2 * (x1 - x0), y0 + c3 * (y1 - y0)];
     const seVe = !v.barra[2] || cara[3] <= v.barra[1]; // en un teléfono bajito la foto lo deja detrás de la barra, con letrero o sin él
     if (seVe) for (const k of [v.poste, v.letras]) assert.ok(k[2] <= cara[0] || k[0] >= cara[2] || k[3] <= cara[1] || k[1] >= cara[3], `${donde}: el letrero no le tapa la cara al globero (${k.map(Math.round)} y ${cara.map(Math.round)})`);
+    assert.ok(y0 <= v.escena[1] + 0.1 && y1 >= v.escena[3] - 0.1, `${donde}: la foto cubre la escena aunque haya que desplazarla`);
+  };
+  for (const [width, height, pestanas] of /** @type {[number, number, string][]} */ ([[390, 844, ''], [390, 844, 'todo'], [430, 932, 'todo'], [390, 664, 'todo'], [320, 640, ''], [320, 640, 'todo'], [360, 640, ''], [360, 640, 'todo'], [360, 780, ''], [375, 667, ''], [768, 1024, 'todo'], [820, 1180, '']])) {
+    const q = await abre(url, { width, height, hora: 12, config: pestanas ? { pestanas } : {} });
+    await compruebaParada(q.p, width, height, pestanas);
+    if (width === 320 && pestanas) {
+      for (const [an, al] of [[320, 568], [375, 553], [360, 600], [390, 664], [540, 770], [359, 740], [320, 640]]) {
+        await q.p.setViewportSize({ width: an, height: al });
+        await q.p.evaluate(async () => {
+          window.libroAcc.fijarLetra('muy-grande');
+          await document.fonts.ready;
+          await new Promise(ya => requestAnimationFrame(() => requestAnimationFrame(ya)));
+        });
+        await compruebaParada(q.p, an, al, pestanas);
+      }
+    }
     await q.cerrar();
   }
   // ── Una lectura que tarda: la foto está lista antes que el libro, y «Tú» sale igual (al llegar el resto nadie lo avisaba) ──

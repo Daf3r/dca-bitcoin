@@ -1,10 +1,11 @@
 // (675) Lo que los tres hermanos llevan en las manos y sueltan: la bandeja del té, el lápiz de la escuela, el paquete y la última carta del cartero y lo que comen. Cada cosa sale de un sitio (la banda del guía, el plato, la canasta de la panadera),
 // pasa a una mano y ahí se queda; de una mano a otra va por el aire un momento. Dónde está cada una lo dice el reloj, como todo lo demás.
 import * as T from 'three';
+import { buzonDePlaza } from './buzon-de-plaza.js';
 import { arma, EN_MANO } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { bandeja, cobija, libroGrande, paraguas } from './tres-cosas.js';
-import { bocado, CARTA, conBandeja, delPan, lectura, MESA, MUERDE, PAN, pisoAbajo, PUESTOS, RATOS, TABLADO } from './tres-lugares.js';
+import { bocado, CARTA, conBandeja, delPan, lectura, MESA, MUERDE, PAN, pisoAbajo, PUESTOS, RATOS, TABLADO, vuelta } from './tres-lugares.js';
 import { cama, libro } from './tres-noche.js';
 import { mezcla, Modelo, paso } from './util.js';
 
@@ -42,13 +43,14 @@ export function utiles(quien, vecino) {
   caja.position.copy(centro).negate();
   caja.traverse((o) => o.layers.set(0));
   paquete.add(caja);
+  let buzon;
   const carta = suelta(new T.Group()), hoja = hecho(pliego);
   carta.add(hecho(sobre), hoja);
   carta.scale.setScalar(0.0355);
   te.scale.setScalar(0.92);
   G.add(te);
   // ── La noche ── El libro, la cobija y, si llueve, el paraguas.
-  const cuento = libroGrande(), sombrilla = paraguas(), [ax, ay, az] = PUESTOS.almohada, manto = cobija(te.children[0].material, { doblada: [ax, ay + 0.5, az], echada: [RATOS.duermen.cama[0] + 0.42, ay + 0.02, RATOS.duermen.cama[2]], largo: 2.2, alto: 2.2, ancho: 1.3, chicas: ABAJO.map(({ q, dx, z, ...m }) => ({ ...m, cojin: [TABLADO.x + TABLADO.lugar[q], SUELO1 + 0.09, TABLADO.z + TABLADO.fondo - 0.72], pies: [TABLADO.x + TABLADO.cama[q] + dx, SUELO1, TABLADO.z + TABLADO.fondo - z] })) });
+  const cuento = libroGrande(), sombrilla = paraguas(), [ax, ay, az] = PUESTOS.almohada, manto = cobija(te.children[0].material, { doblada: [ax + 0.19, ay + 0.5, az], echada: [RATOS.duermen.cama[0] + 0.42, ay + 0.02, RATOS.duermen.cama[2]], largo: 2.2, alto: 2.2, ancho: 1.3, chicas: ABAJO.map(({ q, dx, z, ...m }) => ({ ...m, cojin: [TABLADO.x + TABLADO.lugar[q], SUELO1 + 0.09, TABLADO.z + TABLADO.fondo - 0.72], pies: [TABLADO.x + TABLADO.cama[q] + dx, SUELO1, TABLADO.z + TABLADO.fondo - z] })) });
   cuento.grupo.scale.setScalar(0.054);
   sombrilla.grupo.position.set(...PUESTOS.paraguas.slice(0, 3));
   G.add(cuento.grupo, manto.malla, sombrilla.grupo);
@@ -128,8 +130,9 @@ export function utiles(quien, vecino) {
       if (reparto || g?.rato === 'escuela') viste();
       const saca = g?.rato === 'escuela' ? RATOS.escuela.hace.guia(g.c, g.dura).lapiz : 0;
       if (puesto) { elLapiz.visible = saca > 0.3; elLapiz.scale.setScalar(max(0.01, paso(0.3, 0.8, saca))); }
-      // El paquete: lo deja el cartero en el suelo, el guía lo levanta y al final lo arrima a la puerta.
+      // El paquete: lo deja el cartero en el suelo, el guía lo levanta y al final lo deja junto al destino.
       paquete.visible = false;
+      if (buzon) buzon.grupo.visible = false;
       const suyo = reparto?.trae && vecino(reparto.trae)?.paquete;
       if (suyo) {
         // Lo trae un vecino en las manos: de las suyas pasa a las del guía y, al final, vuelve.
@@ -145,6 +148,19 @@ export function utiles(quien, vecino) {
       } else if (reparto?.de) {
         const { de, a, toma, deja, desde, llega, sale, hasta } = reparto, e = paso(desde, desde + 0.7, seg) * (1 - paso(hasta - 0.7, hasta, seg)), L = 0.035, coge = paso(llega + toma - 0.1, llega + toma + 0.75, seg), suelta1 = paso(sale - deja + 0.5, sale - deja + 1.4, seg), lleva = coge * (1 - suelta1), [x, z, r] = seg > sale - deja ? a : de;
         paquete.visible = e > 0.01;
+        if (paquete.visible && reparto.rato === 'cartero') {
+          if (!buzon) {
+            buzon = buzonDePlaza();
+            G.add(buzon.grupo);
+            const [bx, bz] = RATOS.cartero.buzon;
+            buzon.grupo.position.set(bx, pisoAbajo(bx, bz), bz);
+          }
+          const [w] = m?.rato === 'cartero' ? vuelta(m.c, 13, m.dura - 12) : [-1];
+          const sube = paso(1.6, 2.2, w) * (1 - paso(9.3, 10.6, w));
+          buzon.grupo.visible = true;
+          buzon.grupo.scale.setScalar(e);
+          buzon.bandera.rotation.x = 1.3 * (1 - sube) + 0.14 * sube * sin(w * 11) * (1 - paso(4.3, 5.1, w));
+        }
         P1.set(x, pisoAbajo(x, z) + alto * L, z);
         Q1.setFromAxisAngle(ARRIBA, r);
         S1.setScalar(L);

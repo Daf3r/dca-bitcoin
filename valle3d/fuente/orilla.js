@@ -18,6 +18,7 @@ import { oso } from './osos.js';
 import { GRUESO, P } from './plantas.js';
 import { aguaViva, hojasMate } from './pueblo.js';
 import { capucha, plantaDe } from './orilla-mundo.js';
+import { TALLER_ORILLA } from './mundo.js';
 import { SENDA } from './ribera.js';
 import { tela, viste as conTintes } from './tinta.js';
 import { fbm, mezcla, Modelo, paso, rampa, ruido, semilla, tabla, tope } from './util.js';
@@ -215,7 +216,8 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   /** En qué metro se queda «Tú» la noche que acampa junto a ese lugar. */
   const campoDe = (q) => q.x + (q.p?.campo ?? 0);
   /** ¿Está libre ese punto? Ni sendero, ni ramal, ni lo que ocupa el lugar, ni delante de lo que se quiere ver. */
-  function libre({ p, x: X, w, i }, lx, z, r) {
+  function libre({ taller, p, x: X, w, i }, lx, z, r) {
+    if (taller && hypot(lx - taller.x, z - taller.z) < taller.radio + r) return false;
     if (abs(z - senda(X + lx)) < 1.4 + r) return false;
     // Donde se acampa la noche en que se llega (gente-orilla.js), solo hierba baja.
     if (z > 9.6 && z < 15.2) for (const q of [lista[i - 1], lista[i], lista[i + 1]]) if (q) {
@@ -387,7 +389,10 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       return q === suyo ? alli : q.x > suyo.x ? max(x, alli + 6.4) : x;
     }
     if (q === sigue && conTu) x = min(yo.x + 8.55, max(x, yo.x + 7.6));
-    return (conTu ? q === sigue : abs(q.x - mira.x) < 1) ? min(max(x, mira.x - mira.cabe), mira.x + mira.cabe) : x;
+    // (782) La vista de «Tú» mira hacia delante. Al volver con la flecha, el letrero elegido es el anterior:
+    // acercar también el de la siguiente parada lo plantaba justo delante de «Tú» en el teléfono.
+    const enCuadro = (conTu && mira.x > yo.x && q === sigue) || abs(q.x - mira.x) < 1;
+    return enCuadro ? min(max(x, mira.x - mira.cabe), mira.x + mira.cabe) : x;
   }
   function ponCartel(q) {
     if (!q.cartel) { q.cartel = cartel(q, { px: ligero ? 120 : 200 }); q.O.add(q.cartel.G); q.planta = null; }
@@ -569,9 +574,13 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
         firma = de;
         // Antes del primero y después del último, prado: para que la orilla no se acabe en la pantalla.
         const l = d.lugares, a = l[0], b = l[l.length - 1], campo = (x, r, n) => ({ id: 'prado', region: r, ancho: 18, x, vuelta: n });
+        // (777) La siguiente vuelta del mismo lugar conserva su siembra.
+        // Si cambia la primera parada, rearmamos solo los tramos afectados.
+        const primera = TALLER_ORILLA && l.find((q) => q.id === TALLER_ORILLA.orilla);
         const nueva = [...[3, 2, 1].map((n) => campo(a.x - a.ancho / 2 - 18 * n + 9, a.region, n)), ...l, ...[1, 2, 3].map((n) => campo(b.x + b.ancho / 2 + 18 * n - 9, b.region, n + 3))].map((q, i, todos) => {
           const p = LUGARES[q.id] ?? null, azar = [...`${q.id}${q.vuelta ?? ''}`].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
-          return { ...q, i, p, w: q.ancho, x0: q.x - q.ancho / 2, azar, igual: [q.id, q.x, q.ancho, azar, navidad, ...[-1, 0, 1].map((k) => region(todos[i + k]?.region ?? q.region).alto + (todos[i + k]?.region ?? q.region)), hito(todos[i - 1]) || hito(todos[i + 1])].join() };
+          const taller = q === primera ? TALLER_ORILLA : null;
+          return { ...q, i, p, taller, w: q.ancho, x0: q.x - q.ancho / 2, azar, igual: [q.id, q.x, q.ancho, azar, navidad, !!taller, ...[-1, 0, 1].map((k) => region(todos[i + k]?.region ?? q.region).alto + (todos[i + k]?.region ?? q.region)), hito(todos[i - 1]) || hito(todos[i + 1])].join() };
         });
         // Lo que ya está armado y no cambió, se queda: al llegar a una parada solo hay que hacer la que asoma.
         const quedan = new Map([...vivos.keys(), ...(obraEn ? [obraEn.q] : [])].map((q) => [q.igual, q]));

@@ -29,8 +29,8 @@ const A_MANO = ['plaza', 'escuela', 'tu', 'tres', 'cumbre', 'arriba', 'milpa', '
 export const alturaDelDia = (h) => (h < 5 ? 0.04 : 0.04 + 0.66 * Math.min(1, (h - 5) / 13));
 
 /** Monta el valle encima del dibujo. Devuelve cómo se maneja, o lanza si este aparato no puede.
- * @param {{ host: HTMLElement, avisar: (t: string) => void, alPerder: () => void }} op */
-export async function montarAmbiente({ host, avisar, alPerder }) {
+ * @param {{ host: HTMLElement, avisar: (t: string) => void, alPerder: () => void, alRepartir?: (quien: string) => void }} op */
+export async function montarAmbiente({ host, avisar, alPerder, alRepartir }) {
   const lienzo = Object.assign(document.createElement('canvas'), { className: 'valle-3d' }), capa = Object.assign(document.createElement('div'), { className: 'v3-rotulos' });
   const dice = Object.assign(document.createElement('span'), { className: 'v3-dice' }), cartel = Object.assign(document.createElement('div'), { className: 'rv-cartel', id: 'am-cartel' });
   for (const n of [lienzo, capa]) n.setAttribute('aria-hidden', 'true');
@@ -175,6 +175,13 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
       margen: () => [alta() ? Math.max(...['am-reloj', 'am-mando'].map((k) => $(k).getBoundingClientRect().bottom)) + 26 : 40, 26],
       alPintar: () => { const p = dice.dataset.ver && valle?.cabezaDe(dice.dataset.ver); if (p) dice.style.transform = `translate(-50%, -50%) translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`; },
       alPerder: () => { destruye(); alPerder(); },
+      // Si ya mirábamos la plaza, que el cartel siga al reparto aunque
+      // la hora no vuelva a cambiar o estén las animaciones en pausa.
+      alRepartir(quien) {
+        if (!valle) return;
+        if (!enFoto && lugar === 'plaza' && !porContar && dicho !== valle.momento) cuenta();
+        if (quien !== 'plaza-viva') alRepartir?.(quien);
+      },
     });
   } catch (e) {
     fuera();

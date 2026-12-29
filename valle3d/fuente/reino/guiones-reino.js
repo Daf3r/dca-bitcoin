@@ -1,5 +1,6 @@
 // Los ratos de los diez del reino en la plaza: quién está, dónde, qué hace y qué se saca. A qué hora sale cada uno lo dice guiones-mundo.js. Baja después de pintar la portada.
 // En cada rato van cinco de los diez con tres de los de siempre: nadie se suma, se turnan.
+import { alAbrigo, PUESTOS } from './quiosco.js';
 import * as T from 'three';
 import { BICHOS } from './bichos.js';
 import { paseo } from './camina.js';
@@ -41,7 +42,7 @@ export const P = {
   // La trompeta en la boca: medida para que la boquilla quede en los labios con la cara vuelta 0.62.
   toca: { en: [26.7, 58.4, 26.6], dedos: [-0.64, -0.24, 0.73], palma: [-0.43, 0.9, -0.09], polo: [46, 40, 2] },
   get redAlta() { return una('redAlta', () => conPalo('pescalibros', 1, [37, 50, 13], RED, [0.28, 0.95, -0.12], 0, [50, 36, -2])); }, get redBarre() { return una('redBarre', () => conPalo('pescalibros', 1, [35, 47, 24], RED, [0.12, 0.74, 0.66], 0, [50, 36, -2])); },
-  get mazoAlto() { return una('mazoAlto', () => conPalo('cantero', 1, [36, 47, 14], MAZO, [0.24, 0.94, -0.24])); }, get mazoBaja() { return una('mazoBaja', () => conPalo('cantero', 1, [17.5, 45.6, 26.3], MAZO, [-0.25, 0.05, 0.97], 0, [44, 32, 4])); },
+  get mazoAlto() { return una('mazoAlto', () => conPalo('cantero', 1, [36, 47, 14], MAZO, [0.24, 0.94, -0.24])); }, get mazoBaja() { return una('mazoBaja', () => conPalo('cantero', 1, [17.5, 46.1, 26.3], MAZO, [-0.25, -0.19, 0.95], 0, [44, 32, 4])); },
   lanza: { en: [43, 60, 24], dedos: [0.05, 0.42, 0.9], palma: [-0.85, -0.4, 0.2], polo: [46, 34, 0] }, espera: { en: [46, 52, 18], dedos: [-0.2, 0.25, 0.95], palma: [-0.8, -0.55, 0.15], polo: [46, 32, 0] },
   get senuelo() { return una('senuelo', () => conPalo('halconera', 1, [38, 58, 18], SENUELO, [0.3, 0.95, 0.1], 0, [50, 38, 0])); }, get senuelo2() { return una('senuelo2', () => conPalo('halconera', 1, [32, 60, 27], SENUELO, [-0.25, 0.95, 0.2], 0, [50, 38, 0])); },
   posa: { en: [23, 35, 31], dedos: [-0.1, 0.05, 1], palma: [0, 1, 0], polo: [42, 24, 2] }, vela: { en: [16, 36, 30], dedos: [-0.25, 0.5, 0.8], palma: [-1, 0, -0.2], polo: [36, 24, 8] },
@@ -99,7 +100,7 @@ export const vuelo = (dona, vueltas, vel = 5.6, sube = null) => {
   };
 };
 /** Hacia dónde hay que voltear la cara, y cuánto levantarla, para ver un punto. */
-const mirar = (s, p, k = 1) => { const o = s.obj.position, d = atan2(p[0] - o.x, p[2] - o.z) - s.obj.rotation.y, g = atan2(sin(d), cos(d)), l = hypot(p[0] - o.x, p[2] - o.z); return { gira: tope(g, -0.9, 0.9) * k, cielo: tope(atan2(p[1] - o.y - s.alto * 0.7, l) * 1.3, -0.2, 1) * k }; };
+const mirar = (s, p, k = 1) => { const o = s.obj.position, d = atan2(p[0] - o.x, p[2] - o.z) - s.obj.rotation.y, g = atan2(sin(d), cos(d)), l = hypot(p[0] - o.x, p[2] - o.z); return { gira: tope(g, -0.9, 0.9) * paso(PI, 2.1, Math.abs(g)) * k, cielo: tope(atan2(p[1] - o.y - s.alto * 0.7, l) * 1.3, -0.2, 1) * k }; };
 
 /** Los que llegan en cada rato, con su talla y quién los arma (vida.js: `arma`). */
 const vienen = (...qs) => qs.map((q) => [q, { alto: TALLA[q], arma: (_q, op) => BICHOS[q](op) }]);
@@ -166,13 +167,19 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
   // ── El camino del agua ── Va por el lado derecho de la fuente y vuelve, con las cubetas meciéndose. Por el izquierdo no: por ahí entra todo el mundo.
   const AGUA = (() => {
     const l = [[-40.8, 102.3], [-40.6, 103.8], [-40.9, 105.4]], y0 = 0.3, Q = 9, ida = paseo(l, 1.05), ven = paseo([...l].reverse(), 1.05), D = ida.dura + ven.dura + 2 * Q, voltea = (r) => atan2(sin(r - y0), cos(r - y0));
+    const alLlegar = [ven, ida].map((v) => voltea(v.en(v.dura)[2]));
+    const giro = (desde, angulo, t, dura) => ({ desde, giro: angulo, u: t / dura, k: paso(-0.2, 0, t) * paso(dura + 0.2, dura, t) });
     return [l[0][0], l[0][1], y0, (t, s) => {
-      const [w] = ciclo(t, D), n = w < Q + ida.dura ? 0 : 1, e = w - n * (Q + ida.dura), u = e - Q, via = n ? ven : ida, antes = n ? ida : ven, [x, z, r, d, brio] = via.en(max(0, u));
+      const [w] = ciclo(t, D), n = w < Q + ida.dura ? 0 : 1, e = w - n * (Q + ida.dura), u = e - Q, via = n ? ven : ida, a = alLlegar[n], b = alLlegar[1 - n], [x, z, r, d, brio] = via.en(max(0, u));
       // Llega, y ya parada voltea; antes de salir voltea otra vez. Al girar da pasitos.
-      const k = u > -4 ? suave((u + 1.1) / 1.2) : 0, k0 = 1 - suave(e / 1.3), g = u > 0 ? 0 : Math.abs(voltea(u > -4 ? r : antes.en(99)[2])) * (4 * (k * (1 - k) + (e < 1.3 ? k0 * (1 - k0) : 0))) * 0.3;
-      s.obj.position.set(x, PISO, z); s.obj.rotation.y = y0 + (e < 1.3 ? voltea(antes.en(99)[2]) * k0 : voltea(r) * k);
+      const k = u > -4 ? suave((u + 1.1) / 1.2) : 0, k0 = 1 - suave(e / 1.3), g = u > 0 ? 0 : Math.abs(u > -4 ? voltea(r) : a) * (4 * (k * (1 - k) + (e < 1.3 ? k0 * (1 - k0) : 0))) * 0.3;
+      s.obj.position.set(x, PISO, z); s.obj.rotation.y = y0 + (e < 1.3 ? a * k0 : voltea(r) * k);
       const h = H.aguadora(tope(e - 0.6, 0, Q - 1.8) + 1.2), q = suave((e - 0.4) / 1.2) * (1 - suave((u + 1.4) / 1));
-      return { anda: max(brio, min(0.5, g)), zanco: d / 1.7 + (e < 1.3 ? 0.5 * (1 - k0) : 0.5 + 0.5 * k), gira: h.gira * q, baja: h.baja * q, ladea: h.ladea * q, cielo: h.cielo * q, mece: 0.3 * sin(t * 1.2) * q };
+      // Antes de arrancar o al llegar, compensa la vuelta del cuerpo con apoyos fijos.
+      const vueltaAgua = e < 1.5 ? giro(y0 + a, -a, e, 1.3)
+        : u > via.dura - 0.2 ? giro(y0 + b, -b, u - via.dura, 1.3)
+        : u > -1.3 && u < 0.2 ? giro(y0, voltea(r), u + 1.1, 1.1) : null;
+      return { vueltaAgua, anda: max(brio, min(0.5, g)), zanco: d / 1.7 + (e < 1.3 ? 0.5 * (1 - k0) : 0.5 + 0.5 * k), gira: h.gira * q, baja: h.baja * q, ladea: h.ladea * q, cielo: h.cielo * q, mece: 0.3 * sin(t * 1.2) * q };
     }, SUYO];
   })(), LLENA = de10('aguadora', -50.8, 102.1, 0.45);
 
@@ -211,19 +218,19 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     },
     // De 9:00 a 10:30: quien arma el vitral y quien labra la piedra prueban si el vidrio cabe en su hueco. Casi.
     vidrio: () => {
-      // Cada quien, del lado de la patita con que trabaja: ella mete el vidrio por detrás y se ve por el hueco; él golpea la punta de la repisa.
-      const X = [-34.4, 105.2], ELLA = [X[0] + 1.65, 104.3, -0.35], EL = [X[0] - 2.4, 104.4, 0.8], C = 20, ellaEn = { p: [ELLA[0], PISO, ELLA[1]], ry: ELLA[2], alto: TALLA.vidriera };
+      // Cada quien, del lado de la patita con que trabaja: ella presenta el vidrio por detrás y se ve por el hueco; él golpea la punta de la repisa.
+      const X = [-34.4, 105.2], ELLA = [X[0] + 1.65, 103.62, -0.35], EL = [X[0] - 2.7, 104.45, 0.8], C = 20, ellaEn = { p: [ELLA[0], PISO, ELLA[1]], ry: ELLA[2], alto: TALLA.vidriera };
       let listo = null;
       /** La patita, donde el vidrio llena el hueco: de su sitio al vidrio hay (2.6, 17.4, 4.6), y el vidrio queda de frente a la plaza. */
       const hueco = () => {
         if (listo) return listo;
-        const L = LLEVA.vidriera[0], Y = new T.Vector3(0, 1, 0), g = (n) => new T.Vector3(...n).applyAxisAngle(Y, ELLA[2] + 0.2).toArray(), [x, y, z] = aMedidas([X[0], PISO + HUECO, X[1]], ellaEn), f = g([2.6, 17.4, 4.6]);
+        const L = LLEVA.vidriera[0], Y = new T.Vector3(0, 1, 0), g = (n) => new T.Vector3(...n).applyAxisAngle(Y, ELLA[2] + 0.2).toArray(), [x, y, z] = aMedidas([X[0], PISO + HUECO + 0.04, X[1] - 0.6], ellaEn), f = g([2.6, 17.4, 4.6]);
         return (listo = { en: [-x - f[0], y - f[1], z - f[2]], dedos: g(L.dedos), palma: g(L.palma), polo: [34, 22, -4] });
       };
       const estan = {
         vidriera: [...ELLA, (t) => { const [u] = ciclo(t, C), sol = suave((u - 1) / 1.5) * (1 - suave((u - 4) / 1.7)), k = suave((u - 4.2) / 1.7) * (1 - suave((u - 11.6) / 1.7)), ve = entre(u, 13.4, 14.2, 17.4, 18.2), si = entre(u, 14.8, 15.1, 15.5, 16); return { manos: [{ capas: [[P.alSol, sol], [hueco(), k]] }, va(P.pecho, 0.9 * ve)], gira: -0.1 * sol + 0.1 * k + 0.05 * ve, cielo: 0.42 * sol + 0.06 * k, baja: 0.7 * si, ladea: 0.1 * k * sin((u - 6) * 1.1), mece: 0.15 * sin(t * 0.9) }; }, SUYO],
         // Espera a que el vidrio esté en su sitio y da tres golpecitos en la repisa.
-        cantero: [...EL, (t) => { const [u] = ciclo(t, C), alza = entre(u, 6.2, 7, 10.2, 11), G3 = [7.5, 8.5, 9.5], da = G3.reduce((m, g) => max(m, u < g ? paso(g - 0.16, g, u) : 1 - paso(g + 0.06, g + 0.5, u)), 0), ve = entre(u, 13.2, 14, 17, 17.8), no = entre(u, 13.8, 14.1, 15, 15.4); return { manos: [null, { capas: [[P.mazoAlto, alza], [P.mazoBaja, alza * da]] }], gira: 0.06 * alza - 0.14 * ve + 0.2 * no * sin((u - 13.8) * 8), baja: 0.35 * alza + 0.2 * da, ladea: -0.07 * ve, mece: 0.14 * sin(t * 0.7) * (1 - alza) }; }, SUYO],
+        cantero: [...EL, (t) => { const [u] = ciclo(t, C), alza = entre(u, 6.2, 7, 10.2, 11), G3 = [7.5, 8.5, 9.5], da = G3.reduce((m, g) => max(m, u < g ? paso(g - 0.36, g, u) : 1 - paso(g + 0.09, g + 0.5, u)), 0), ve = entre(u, 13.2, 14, 17, 17.8), no = entre(u, 13.8, 14.1, 15, 15.4); return { golpea: alza * da, manos: [null, { capas: [[P.mazoAlto, alza], [P.mazoBaja, alza * da]] }], gira: 0.06 * alza - 0.14 * ve + 0.2 * no * sin((u - 13.8) * 8), baja: 0.35 * alza + 0.2 * da, ladea: -0.07 * ve, mece: 0.14 * sin(t * 0.7) * (1 - alza) }; }, SUYO],
         heraldo: de10('heraldo', -39.8, 106.6, -0.9, 2), ronda: de10('ronda', -23.9, 105.0, -1.05, 4), aguadora: LLENA,
         abuela: [-41.4, 102, 0.75, (t) => juntas(t, 1, { gira: 0.2 })], cartero: [-26.4, 101.6, -0.75, (t) => juntas(t, 2, { gira: -0.15 })],
       };
@@ -316,7 +323,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         ronda: [-28.1, 107.5, -1.15, (t) => ({ sube: 0.6 + 0.3 * sin(t * 0.7), gira: 0.35 * sin(t * 0.5), cielo: 0.4 + 0.2 * sin(t * 0.6), mece: 0.5 * sin(t * 1.3), jinete: { cielo: 0.5 } }), SUYO],
         aguadora: [-50.8, 102.1, 0.45, (t) => { const h = H.aguadora(t, 0); return { ...h, cielo: 0.5 * entre(ciclo(t, 14)[0], 9, 9.8, 12.6, 13.4) }; }, SUYO],
         pescalibros: [-22.6, 101.8, -0.35, (t) => ({ cielo: 0.3 * max(0, sin(t * 0.4)), gira: 0.25 * sin(t * 0.33), manos: [va(P.posa, 0.9 * entre(ciclo(t, 12)[0], 3, 4, 7, 8)), null], mece: 0.2 * sin(t) }), SUYO],
-        colmenera: [-31.8, 102.7, -0.1, (t) => ({ ...H.colmenera(t, 0), abejas: 0, cielo: 0.2 * max(0, sin(t * 0.5)) }), SUYO], heraldo: [-45.8, 97.2, 0.4, (t) => ({ gira: 0.3 * sin(t * 0.5), cielo: 0.2, mece: 0.3 * sin(t * 1.2) }), { ...SUYO, y: PISO + 0.88 }],
+        colmenera: [-31.8, 102.7, -0.1, (t) => ({ ...H.colmenera(t, 0), abejas: 0, cielo: 0.2 * max(0, sin(t * 0.5)) }), SUYO], heraldo: [...PUESTOS.heraldo, (t) => ({ resguarda: 1, gira: 0.3 * sin(t * 0.5), cielo: 0.2, mece: 0.3 * sin(t * 1.2) }), { ...SUYO, ...alAbrigo(PISO, 'heraldo') }],
       };
       return { ...g, estan, fuera: fuera(estan), lleva: () => g.lleva().filter((o) => !o.userData.fuera), aparta: { ronda: [-28.6, 106.8], colmenera: [-33, 102.5] } };
     },
@@ -396,7 +403,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
     ronda: () => { const o = foquitosDeConcha(); de.ronda.caracol.concha.add(o); return o; },
   };
   const abriga = (quienes) => { const si = conPortal(); for (const q of quienes) if (PONEN[q] && de[q]) { if (si && !abrigos.has(q)) abrigos.set(q, PONEN[q]()); const o = abrigos.get(q); if (o) o.visible = si; } };
-  const conAbrigo = (hace) => (dato) => { const g = hace(dato), suyo = g.lleva; abrePuerta(conPortal()); return Object.assign(g, { lleva: () => { abriga(Object.keys(g.estan)); return suyo?.call(g) ?? []; } }); };
+  const conAbrigo = (hace) => (...args) => { const g = hace(...args), suyo = g.lleva; abrePuerta(conPortal()); return Object.assign(g, { lleva: () => { abriga(Object.keys(g.estan)); return suyo?.call(g) ?? []; } }); };
   // La fiesta de una meta parte del rato que se esté viendo (fiesta-reino.js).
   const laFiesta = fiesta({ GUION, G: { ...G }, cosas, de, enRonda, rondando, hoy });
   for (const [k, hace] of Object.entries(G)) G[k] = laFiesta.apunta(k, conAbrigo(hace));

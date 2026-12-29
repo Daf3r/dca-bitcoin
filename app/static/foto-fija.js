@@ -6,11 +6,12 @@ import { altitud, escalaMontana } from './lib.js';
 import { osito } from './ositos.js';
 import { CAMINO } from './foto-camino.js';
 import { MAPA } from './mapa.js';
+import { colocaLetrero } from './letrero.js';
 import { margen, rotulero } from './rotulos-3d.js';
 
 const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 107/100)'), PASO = 4;
 /** De dónde a dónde va la cara de quien atiende el puesto y de quien está a su lado, en la foto de pie, donde el letrero se la taparía. (692) */
-const CARAS = { remiendo: [0.8, 0.822] };
+const CARAS = { reino: [0.796, 0.82], remiendo: [0.8, 0.822] };
 /** El punto que queda entre dos, según `k`. */
 const entre = (a, b, k) => a.map((n, i) => n + (b[i] - n) * k);
 
@@ -22,7 +23,7 @@ export function fotoFija(host, { techo }) {
   const luz = Object.assign(document.createElement('i'), { className: 'ff-luz' }), yo = Object.assign(document.createElement('i'), { className: 'ff-yo', innerHTML: osito('mochila', { tam: 100 }) });
   for (const n of [luz, yo]) n.setAttribute('aria-hidden', 'true');
   host.after(luz, yo);
-  let caja = [0, 0, 1, 1], cual = CAMINO.ancha, campos = 3, alt = 0, prendio = 0;
+  let caja = [0, 0, 1, 1], cual = CAMINO.ancha, campos = 3, alt = 0, prendio = 0, bajaCima = 0;
   const px = ([x, y]) => [caja[0] + (x / 1000) * caja[2], caja[1] + (y / 1000) * caja[3]], ancho = (k) => (k / 1000) * caja[2];
   /** A qué metro del camino va una altitud. Al cruzar una puerta el camino da un brinco: ahí se queda a un lado o al otro. */
   const metro = (a) => {
@@ -34,17 +35,29 @@ export function fotoFija(host, { techo }) {
   function mide() {
     const W = host.clientWidth, H = host.clientHeight;
     cual = ANCHA.matches ? CAMINO.ancha : CAMINO.alta;
-    const k = Math.max(W / cual.an, H / cual.al), w = cual.an * k, h = cual.al * k;
-    // La cima, justo debajo de los textos; y nunca se ve el borde de la foto, ni arriba ni abajo. En lo más angosto, algo más pegada: abajo, el letrero le tapaba la cara a un vecino. (698)
-    const cima = (cual.puntos.bcima[1] / 1000) * h;
     const cara = W < 600 && cual === CAMINO.alta ? CARAS[MAPA.id] : null;
-    let y = Math.max(H - h, Math.min(0, techo() - cima) - (W < 360 && !cara ? 18 : 0));
-    if (cara) {
+    // En «Todo junto» la tabla deja libre el botón de Anotar. Su alto cambia con la letra y el nombre del lugar.
+    // Si al subir la foto hasta el borde aún tapa una cara, ampliarla lo mínimo para dejar esa franja debajo.
+    const tabla = cara && host.id === 'montana' && !raiz.hasAttribute('data-pestanas') ? colocaLetrero(W, H) : null;
+    const al = tabla && tabla.bajoTabla == null ? Math.max(H, (H - tabla.caja[1]) / (1 - cara[1])) : H;
+    const k = Math.max(W / cual.an, al / cual.al), w = cual.an * k, h = cual.al * k;
+    // La cima, justo debajo de los textos; y nunca se ve el borde de la foto, ni arriba ni abajo. En lo más angosto, algo más pegada: abajo, el letrero le tapaba la cara a un vecino. (698)
+    const cima = (cual.puntos.bcima[1] / 1000) * h, tope = techo();
+    let y = Math.max(H - h, Math.min(0, tope - cima) - (W < 360 && MAPA.id === 'reino' ? 18 : 0));
+    if (tabla) {
+      const [, centro, , alto] = tabla.forma.tablas[0];
+      // Al ensanchar la ventana la plaza sale por abajo. Si la cara ya queda fuera, conservar la vista de la cima.
+      if (tabla.bajoTabla != null) y = Math.min(0, tabla.bajoTabla - cara[1] * h);
+      else if (W <= H * 0.54 || y + cara[0] * h < tabla.y - centro + alto / 2) y = Math.max(H - h, Math.min(y, tabla.caja[1] - cara[1] * h));
+    } else if (cara && MAPA.id === 'remiendo') {
       // Si su cara queda a la altura del letrero, la foto sube un poco; y si no basta, que es en un teléfono bajito, donde la plaza ya no se ve, baja hasta dejarlos detrás de la barra.
       const barra = H - (raiz.hasAttribute('data-pestanas') ? innerHeight - $('pestanas').getBoundingClientRect().top : W < 360 ? 70 : 80) - 3, sobra = y + cara[1] * h - (barra - 49);
       if (sobra > 0 && y + cara[0] * h < barra) y = sobra < 8 ? Math.max(H - h, y - sobra) : Math.min(0, barra - cara[0] * h);
     }
     caja = [(W - w) / 2, y, w, h];
+    // (782) Si el saldo gana un renglón, bajar la foto taparía al globero. Bajan juntos la cifra y su botón.
+    // `margen` deja 34 px tras el saldo. Con 18 hasta el centro de la cifra aún quedan 4 por encima de la letra más grande.
+    bajaCima = cual === CAMINO.alta ? Math.max(0, tope - 16 - px(cual.puntos.cima)[1]) : 0;
     const pos = `${caja[0].toFixed(1)}px ${caja[1].toFixed(1)}px`, talla = `${w.toFixed(1)}px ${h.toFixed(1)}px`;
     Object.assign(host.style, { backgroundPosition: pos, backgroundSize: talla });
     Object.assign(luz.style, { left: `${caja[0].toFixed(1)}px`, top: `${caja[1].toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${h.toFixed(1)}px` });
@@ -76,8 +89,14 @@ export function fotoFija(host, { techo }) {
   /** Lo mismo que sabe decir el valle en 3D, para rotulos-3d.js. */
   const valle = {
     enPortada: true, suelto: true, plantaPoste() {},
-    proyecta: (q) => { if (q !== 'tu' && q !== 'punto') { const c = cual.puntos[q]; return [...px(c), ...c.slice(2)]; } // el tercero, de qué lado va la cifra (662)
-      const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]); return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b]; },
+    proyecta: (q) => {
+      if (q !== 'tu' && q !== 'punto') {
+        const c = cual.puntos[q], [x, y] = px(c);
+        return [x, y + (q === 'cima' || q === 'bcima' ? bajaCima : 0), ...c.slice(2)]; // el tercero, de qué lado va la cifra (662)
+      }
+      const [x, y, k] = enMetro(metro(alt)), [a, b] = px([x, y]);
+      return q === 'tu' ? [a + ancho(k) * 3.7, b - ancho(k) * 3.1] : [a, b];
+    },
     enAltitud: (q, dx = 0, dy = 0) => { const [x, y, k] = enMetro(metro(q)), [a, b] = px([x, y]); return [a + ancho(k) * dx, b - ancho(k) * dy]; },
     caja: (q) => { const c = q === 'osos' ? cual.osos[0] : cual[q]; return [...px(c.slice(0, 2)), ...px(c.slice(2))]; },
     cajasOsos: () => cual.osos.map((c) => [...px(c.slice(0, 2)), ...px(c.slice(2))]),
@@ -130,6 +149,6 @@ document.addEventListener('libro:montana', pinta);
 new MutationObserver(() => pinta()).observe(raiz, { attributeFilter: ['data-fija'] });
 // La barra, el saldo y sus letras terminan de acomodarse después: lo que se mide con ellos, otra vez.
 const acomoda = () => { if (foto) { foto.mide(); rot.otraVez(); rot.coloca(!camina); } }, mira = new ResizeObserver(acomoda);
-for (const n of [host, $('pestanas'), host.parentElement.querySelector(':scope > .saldo')]) mira.observe(n);
+for (const n of [host, $('pestanas'), $('m-parada'), host.parentElement.querySelector(':scope > .saldo')]) mira.observe(n);
 document.fonts.ready.then(acomoda);
 pinta();

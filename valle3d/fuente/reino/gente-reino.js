@@ -227,7 +227,7 @@ export function visten(c) {
       base(m, { orejas: 'lado', pestanas: true, cejas: '#b98d74', pantalon: '#e9dcc0', cola: false, brazos: carga('aguadora', [-1, 1].map((l) => ({ ...B, codo: [32 * l, 35.5, 4], agarra: { p: [43.4 * l, 43.4, 0.4], eje: [0, 1, 0] }, dedos: [0.5 * l, 0.1, 0.8], palma: [-l, 0, 0] }))) }, () => {
         prenda(m, CREMA, 15);
         // El pantalón arremangado: anda descalza por el arroyo.
-        for (const l of [-1, 1]) { m.hueso = l < 0 ? 5 : 6; m.torno([[7.6, 9], [9.8, 9.4], [10, 12], [8, 12.6]], '#d3bf94', { x: 9.6 * l, n: 16 }); }
+        for (const l of [-1, 1]) { m.hueso = l < 0 ? 5 : 6; m.torno([[7.6, 9], [8.75, 9.4], [9, 12], [8, 12.6]], '#d3bf94', { x: 9.6 * l, n: 16 }); }
         m.hueso = CUERPO;
         // El sayo color de agua, con su orilla de olas.
         const f = (u, v, k = 0) => { const a = u * V, y = mezcla(43.5, 12.4 + 1.3 * sin(a * 9), v), q = tope((24 - y) / 12), p = enRopa(a, max(y, 16), 1.5 + k), r = (1 + 0.16 * q) * (y < 16 ? 1.12 : 1); return [p[0] * r, y, p[2] * r]; };

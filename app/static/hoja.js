@@ -72,21 +72,38 @@ function repintarTrasDeshacer(mensaje) {
 // conserva la fecha elegida, se borra al guardar la operación y caduca a la semana.
 const CLAVE_BORRADOR = 'libro.borrador';
 const SEMANA_MS = 7 * 864e5;
+const TIPOS_BORRADOR = ['compra', 'venta', 'traslado'];
 // 205 · La última ficha conserva el formato anterior. Las otras conservan
 // su propia caducidad. Si el aparato bloquea el guardado solo viven en memoria.
 const borradores = new Map();
 let soloMemoria = false, claveActual = '';
-function leerBorradores(texto, conservar) {
-  let ultimo;
-  try { ultimo = JSON.parse(texto ?? 'null'); } catch { /* Se podrá escribir una nueva ficha. */ }
+function fichaGuardada(texto) {
+  try { return JSON.parse(texto ?? 'null'); } catch { return null; }
+}
+const claveFicha = tipo => claveActual + '.' + tipo;
+const fichasDe = ultimo => [...(Array.isArray(ultimo?.otros) ? ultimo.otros : []), ultimo];
+function cargarFichas(fichas, conservar) {
   const ficha = borradores.get(conservar);
   borradores.clear();
-  for (const b of [...(Array.isArray(ultimo?.otros) ? ultimo.otros : []), ultimo]) {
-    if (!b || b.tipo === conservar || !['compra','venta','traslado'].includes(b.tipo) || !(Date.now() - b.t < SEMANA_MS)) continue;
+  for (const b of fichas) {
+    if (!b || b.tipo === conservar || !TIPOS_BORRADOR.includes(b.tipo) || !(Date.now() - b.t < SEMANA_MS)) continue;
     delete b.otros;
     borradores.set(b.tipo, b);
   }
   if (ficha) borradores.set(conservar, ficha);
+}
+// Dos pestañas pueden leer la misma copia común antes de que una de ellas la reemplace.
+// Cada tipo tiene su propia clave. El índice solo desempata dos cambios del mismo milisegundo.
+function leerFichas(indice, conservar) {
+  const orden = fichasDe(indice).map(b => b?.tipo);
+  const fichas = [];
+  for (const tipo of TIPOS_BORRADOR) {
+    if (tipo === conservar) continue;
+    const b = fichaGuardada(localStorage.getItem(claveFicha(tipo)));
+    if (b?.tipo === tipo) fichas.push(b);
+  }
+  fichas.sort((a, b) => a.t - b.t || orden.indexOf(a.tipo) - orden.indexOf(b.tipo));
+  cargarFichas(fichas, conservar);
 }
 function recuperarBorradores() {
   const espacio = S.borradores?.espacio;
@@ -104,22 +121,31 @@ function recuperarBorradores() {
     const guardado = localStorage.getItem(clave);
     // Con varios autores, el borrador anterior sin dueño permanece sin abrir.
     const anterior = !guardado && S.borradores.unico ? localStorage.getItem(CLAVE_BORRADOR) : null;
-    leerBorradores(guardado ?? anterior);
-    if (anterior) {
+    const indice = fichaGuardada(guardado ?? anterior);
+    if (indice && !indice.porTipo) {
+      cargarFichas(fichasDe(indice));
       persistirBorradores(null);
-      if (!soloMemoria) localStorage.removeItem(CLAVE_BORRADOR);
-    }
+      if (anterior && !soloMemoria) localStorage.removeItem(CLAVE_BORRADOR);
+    } else leerFichas(indice);
   } catch { /* memoria de esta pestaña */ }
 }
 function persistirBorradores(tipo = H.tipo) {
   if (!claveActual || soloMemoria) return;
   try {
-    // Otra pestaña pudo escribir o descartar otra ficha desde que se abrió la hoja.
-    // Solo cambia este tipo, también al confirmar un envío. La migración inicial conserva todos.
-    if (tipo) leerBorradores(localStorage.getItem(claveActual), tipo);
+    if (tipo) {
+      const ficha = borradores.get(tipo);
+      if (ficha) localStorage.setItem(claveFicha(tipo), JSON.stringify(ficha));
+      else localStorage.removeItem(claveFicha(tipo));
+    } else {
+      // Migración de una cuenta antigua. Otra pestaña pudo adelantarse con una ficha nueva.
+      for (const [t, b] of borradores) {
+        if (localStorage.getItem(claveFicha(t)) == null) localStorage.setItem(claveFicha(t), JSON.stringify(b));
+      }
+    }
+    leerFichas(fichaGuardada(localStorage.getItem(claveActual)), tipo);
     const otros = Array.from(borradores.values());
     const ultimo = otros.pop();
-    if (ultimo) localStorage.setItem(claveActual, JSON.stringify({ ...ultimo, otros }));
+    if (ultimo) localStorage.setItem(claveActual, JSON.stringify({ ...ultimo, otros, porTipo: true }));
     else localStorage.removeItem(claveActual);
     soloMemoria = false;
   } catch { soloMemoria = true; }
@@ -499,11 +525,15 @@ function ajustarTeclado() {
   mantenerCampo();
 }
 // Tras girar, el teclado o el pie pueden tapar el campo activo. Mover solo el panel y sin perder el punto de escritura.
-let ajuste = 0;
+let ajuste = 0, posicion = 0;
 function mantenerCampo() {
-  if (ajuste || !hoja.classList.contains('abierta')) return;
+  if (!hoja.classList.contains('abierta')) return;
+  posicion = panel.scrollTop;
+  if (ajuste) return;
   ajuste = requestAnimationFrame(() => {
     ajuste = 0;
+    // Si ya se desplazó para leer otra parte de la hoja, respetar ese gesto aunque el teclado siga abierto.
+    if (panel.scrollTop !== posicion) return;
     const e = document.activeElement;
     if (cierre || !panel.contains(e) || pie.contains(e) || !e.getClientRects().length) return;
     const vv = window.visualViewport, y = vv?.offsetTop || 0;
@@ -707,15 +737,16 @@ function leerRenglon() {
   pintarHoja();
   guardarBorrador();
   const cuanto = [v.usd && usdMovimiento(v.usd), v.sats && satsConUnidad(v.sats)].filter(Boolean).join(' por ');
-  const enWallet = (x) => nombreWallet(S.wallets, Number(x) || 0), dia = fechaEscrita(v.fecha || hoy, hoy);
+  const dia = fechaEscrita(v.fecha || hoy, hoy);
+  const ruta = traslado && trayectoTraslado();
   dice(traslado
-    ? `Traslado de ${cuanto} · ${v.alExchange ? `de ${enWallet(H.wallet)} a Quantfury` : `de Quantfury a ${enWallet(H.wallet)}`} · ${dia}${v.comision ? ` · comisión de ${satsConUnidad(v.comision)}` : ''}`
-    : `${H.tipo === 'venta' ? 'Venta' : v.extra ? 'Compra extra' : 'Compra'} de ${cuanto} · ${H.tipo === 'venta' ? 'sale de' : 'en'} ${H.lugar === 'q' ? 'Quantfury' : enWallet(H.lugar)} · ${dia}${v.precio && H.precio ? ` · BTC a $${H.precio}` : ''}`);
+    ? `Traslado de ${cuanto} · de ${ruta.desde} a ${ruta.hasta} · ${dia}${v.comision ? ` · comisión de ${satsConUnidad(v.comision)}` : ''}`
+    : `${H.tipo === 'venta' ? 'Venta' : v.extra ? 'Compra extra' : 'Compra'} de ${cuanto} · ${H.tipo === 'venta' ? 'sale de' : 'en'} ${nombreExtremo(H.lugar)} · ${dia}${v.precio && H.precio ? ` · BTC a $${H.precio}` : ''}`);
 }
 linea.addEventListener('focus', traerLector);
 linea.addEventListener('input', leerRenglon);
 // Si corriges la hoja a mano, el renglón ya no dice lo que hay: se vacía.
-const A_MANO = new Set(['h-sats', 'h-usd', 'h-precio', 'h-fecha', 'h-extra', 'h-comision', 'h-com-e-in']);
+const A_MANO = new Set(['h-sats', 'h-usd', 'h-precio', 'h-fecha', 'h-extra', 'h-comision', 'h-com-e-in', 'h-wallet-nueva']);
 hoja.addEventListener('input', (e) => { if (linea.value && A_MANO.has(/** @type {HTMLElement} */ (e.target).id)) limpiarLinea(); }, true);
 for (const id of ['h-dia', 'h-sentido']) $(id).addEventListener('click', limpiarLinea, true);
 /** (69 · 38) La wallet del último traslado, si sigue activa: es la que se propone en el siguiente (se puede cambiar). */
@@ -826,6 +857,28 @@ function walletElegida() {
 }
 /** (70) El origen de un traslado entre wallets (0 = «Mi wallet»). */
 const walletDeElegida = () => (H.walletDe === '' ? 0 : Number(H.walletDe));
+const nombreExtremo = v => v === 'q' ? 'Quantfury' : v === null || v === 'nueva' ? H.walletNueva.trim() || 'Nueva wallet' : nombreWallet(S.wallets, Number(v));
+// (774) Una sola pareja para la frase, el carro, el recibo y el envío. 0 es Mi wallet y null la que se va a crear.
+function trayectoTraslado() {
+  const sentido = H.sentido, entre = sentido === 'entre_wallets', wallet = walletElegida();
+  const de = sentido === 'a_wallet' ? 'q' : entre ? walletDeElegida() : wallet;
+  const a = sentido === 'a_exchange' ? 'q' : wallet;
+  // La caja del exchange siempre queda a la derecha. Dos bolsillos conservan sus puestos al intercambiar las cuentas.
+  const derecha = a === 'q' || (entre && de < (a ?? Infinity));
+  const cuentas = { wallet_id: (de === 'q' ? a : de) || null, ...(entre ? { wallet_destino_id: a || null } : {}) };
+  const elegidas = de !== a && (a !== null || !!H.walletNueva.trim());
+  return { sentido, desde: nombreExtremo(de), hasta: nombreExtremo(a), entre, derecha, cuentas, elegidas };
+}
+function pintarTrayecto(ruta) {
+  const via = $('h-via');
+  if (!ruta && via.hidden) return;
+  via.hidden = !ruta;
+  const desde = ruta?.desde || '', hasta = ruta?.hasta || '';
+  if ($('h-via-de').textContent !== desde) $('h-via-de').textContent = desde;
+  if ($('h-via-a').textContent !== hasta) $('h-via-a').textContent = hasta;
+  via.toggleAttribute('data-entre', !!ruta?.entre);
+  via.toggleAttribute('data-derecha', !!ruta?.derecha);
+}
 /** (70) Una wallet por su nombre, entre comillas latinas como en el resto de la hoja: «Mi wallet», «Ledger». */
 const comillas = (id) => `«${nombreWallet(S.wallets, id)}»`;
 /**
@@ -1161,20 +1214,19 @@ function avisoSaldo(revision, ancla, fechaAnulacion = '') {
 }
 
 // Resumen junto a Guardar. Los nombres de las wallets solo se insertan como texto.
-function pintarRecibo(d) {
+function pintarRecibo(d, ruta) {
   const caja = $('h-recibo');
   // Si se editó el borrador antes de comprobarlo, sus importes podrían
   // diferir de los confirmados. Solo se resumen al elegir un nuevo envío.
-  caja.hidden = !d || !!d.precioMal || !!d.sinPrecio || (!$('h-incierto').hidden && !$('h-revisado').checked && !reintento);
+  const incierto = !$('h-incierto').hidden && !$('h-revisado').checked && !reintento;
+  pintarTrayecto(!incierto && ruta?.elegidas ? ruta : null);
+  caja.hidden = !d || !!d.precioMal || !!d.sinPrecio || incierto || (d.traslado && !ruta.elegidas);
   if (caja.hidden) { caja.textContent = ''; return; }
-  const wallet = id => id === 'nueva' ? H.walletNueva.trim() || 'Nueva wallet' : nombreWallet(S.wallets, Number(id));
   if (d.traslado) {
-    const desde = H.sentido === 'a_wallet' ? 'Quantfury' : wallet(H.sentido === 'entre_wallets' ? H.walletDe : H.wallet);
-    const hasta = H.sentido === 'a_exchange' ? 'Quantfury' : wallet(H.wallet);
     const coste = H.sentido !== 'a_exchange' && leerSats(H.comision) ? ` · comisión ${satsConUnidad(Number(H.comision))}` : '';
-    caja.textContent = `${desde} → ${hasta} · ${satsConUnidad(d.sats)}${coste}`;
+    caja.textContent = `${ruta.desde} → ${ruta.hasta} · ${satsConUnidad(d.sats)}${coste}`;
   } else {
-    const lugar = H.lugar === 'q' ? 'Quantfury' : wallet(H.lugar);
+    const lugar = nombreExtremo(H.lugar);
     caja.textContent = `${H.estimado ? '≈ ' : ''}${satsConUnidad(d.sats)} ${H.tipo === 'venta' ? 'de' : 'en'} ${lugar} · ${d.exacto ? '' : '≈ '}${usdMovimiento(d.monto)}`;
   }
 }
@@ -1299,7 +1351,9 @@ function pintarHoja() {
   const revision = $('hc-revision');
   quitarDetalle(revision);
   revision.hidden = true;
-  pintarRecibo(pendiente || faltaWallet ? null : d);
+  const incompleto = pendiente || faltaWallet || (H.tipo === 'traslado' && $('h-linea').hasAttribute('aria-invalid'));
+  const trayecto = !incompleto && H.tipo === 'traslado' ? trayectoTraslado() : null;
+  pintarRecibo(incompleto ? null : d, trayecto);
   const venta = H.tipo === 'venta';
   if (H.tipo !== 'traslado') {
     pintarDinero(d, faltaPrecio);
@@ -1748,12 +1802,12 @@ async function guardarTraslado(d, fecha) {
       H.wallet = String(w.id);
       H.walletNueva = '';
     }
-    const wid = walletElegida();
+    // Se vuelve a leer el par después del alta porque la nueva wallet ya tiene su id.
+    const { sentido, cuentas } = trayectoTraslado();
     // El gasto de retiro se escribe junto al traslado, pero después
     // sigue siendo editable y anulable por separado. El servidor anterior
     // rechaza la comisión en a_wallet y no puede guardar solo una parte.
-    const cuerpo = { fecha, sats: d.sats, sentido: H.sentido, txid: extraerTxid(H.txid), nota: H.nota.trim(),
-      ...(entre ? { wallet_id: walletDeElegida() || null, wallet_destino_id: wid || null } : { wallet_id: wid || null }),
+    const cuerpo = { fecha, sats: d.sats, sentido, txid: extraerTxid(H.txid), nota: H.nota.trim(), ...cuentas,
       ...(comE.sats ? { comision: comE.sats, comision_monto: comE.monto } : {}),
       ...(comE.sats && !entre ? { gasto_retiro: true } : {}) };
     const { gasto = null, ...t } = await anotarUnaVez('/api/traslados', cuerpo);

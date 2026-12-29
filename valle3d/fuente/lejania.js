@@ -2,26 +2,47 @@
 import * as T from 'three';
 import { LEJOS } from './geometria.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
-import { confines } from './confines.js';
+import { confines, VOLCAN } from './confines.js';
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
+import { lejosDelLago } from './lejos-del-lago.js';
 import { OTRA_DETRAS } from './mundo.js';
 import { materialSuelo } from './suelo.js';
 import { fbm, mezcla, paso, ruido, semilla, tabla, tinta } from './util.js';
 
 /** Una sierra: por cada columna del lienzo, un perfil de altura; hacia delante baja en laderas con barrancos. */
-export function sierra({ cresta, d, fondo, px0 = -900, px1 = 2820, salto = 14, filas = 9, abajo, arriba, barranco = 0, ancho = 0.02 }) {
+export function sierra({ cresta, d, fondo, px0 = -900, px1 = 2820, salto = 14, filas = 9, abajo, arriba, barranco = 0, ancho = 0.02, luz, frecuencia, vuelo }) {
   const cols = Math.round((px1 - px0) / salto), pos = [], colr = [], ix = [], a = tinta(abajo), b = tinta(arriba), c = new T.Color();
-  for (let j = 0; j <= filas; j++) for (let i = 0; i <= cols; i++) {
-    const px = px0 + i * salto, u = j / filas, dd = d - fondo * (1 - u), H = rayo(px, cresta(px), d).y;
-    const x = ((px - 960) / F) * d + (ruido(i * 0.7, j) - 0.5) * salto * 0.3;
-    const r = (1 - Math.abs(2 * ruido(px * ancho + u * 0.6, u * 1.3) - 1) - 0.5) * barranco * u * (1 - u) * 4;
-    const y = mezcla(-3, H, u ** 1.35) + r * H * 0.4 + (j === filas ? 0 : (ruido(px * 0.05, j * 1.7) - 0.5) * barranco * 5);
-    pos.push(x, y, OJO.z - dd);
-    c.copy(a).lerp(b, u * 0.8 + ruido(px * 0.03, u * 5) * 0.3).toArray(colr, colr.length);
-    if (i < cols && j < filas) {
-      const k = j * (cols + 1) + i;
-      ix.push(k, k + 1, k + cols + 1, k + 1, k + cols + 2, k + cols + 1);
+  // La misma cota sirve para toda una columna. El pliegue da volumen por delante, sin alterar el perfil ni los apoyos de los extremos.
+  const borde = luz && tinta(luz), cotas = [], relieve = [];
+  for (let i = 0; i <= cols; i++) {
+    const px = px0 + i * salto;
+    cotas.push(rayo(px, cresta(px), d).y);
+    if (borde) {
+      const lomo = ruido(px * frecuencia, d * 0.12);
+      relieve.push(vuelo * (barranco ? 1 - 4 * Math.abs(lomo - 0.5) : 0.38 + 0.62 * lomo));
+    }
+  }
+  for (let j = 0; j <= filas; j++) {
+    const u = j / filas, perfil = 4 * u * (1 - u), dd = d - fondo * (1 - u), alto = u ** 1.35;
+    for (let i = 0; i <= cols; i++) {
+      const px = px0 + i * salto, H = cotas[i], pliegue = relieve[i] ?? 0;
+      const x = ((px - 960) / F) * d + (ruido(i * 0.7, j) - 0.5) * salto * 0.3;
+      const r = barranco ? (0.5 - Math.abs(2 * ruido(px * ancho + u * 0.6, u * 1.3) - 1)) * barranco * perfil : 0;
+      const y = mezcla(-3, H, alto) + r * H * 0.4 + (barranco && j !== filas ? (ruido(px * 0.05, j * 1.7) - 0.5) * barranco * 5 : 0);
+      pos.push(x, y, OJO.z - dd + fondo * pliegue * perfil);
+      c.copy(a).lerp(b, u * 0.8 + ruido(px * 0.03, u * 5) * 0.3);
+      if (borde) {
+        c.multiplyScalar(1 + (barranco ? pliegue : pliegue - 0.12) * 1.55 * perfil);
+        c.lerp(borde, paso(0.82, 1, u) * (barranco ? 0.26 + pliegue : 0.6));
+        // En las crestas más claras, conserva el tono dentro del intervalo de color de la malla.
+        c.multiplyScalar(1 / Math.max(1, c.r, c.g, c.b));
+      }
+      c.toArray(colr, colr.length);
+      if (i < cols && j < filas) {
+        const k = j * (cols + 1) + i;
+        ix.push(k, k + 1, k + cols + 1, k + 1, k + cols + 2, k + cols + 1);
+      }
     }
   }
   const g = new T.BufferGeometry();
@@ -34,7 +55,7 @@ export function sierra({ cresta, d, fondo, px0 = -900, px1 = 2820, salto = 14, f
 export function lejania() {
   const G = new T.Group(), TINTE = 'diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche));', m = mate({}, { color: TINTE }), volcan = tabla(LEJOS.filter((_, i) => i % 2 === 0));
   const cr = (px) => (px < -20 ? mezcla(294, 330, paso(-20, -260, px)) + (fbm(px * 0.012, 2) - 0.5) * 40 * paso(-20, -200, px) : px > 1950 ? 334 - 46 * paso(1950, 2250, px) * paso(2600, 2350, px) + (fbm(px * 0.012, 5) - 0.5) * 24 : volcan(px));
-  G.add(new T.Mesh(sierra({ cresta: cr, d: 1250, fondo: 260, filas: 12, abajo: '#6f9c86', arriba: '#87a7a4', barranco: 0.9, ancho: 0.03, salto: 12 }), m));
+  G.add(new T.Mesh(sierra({ cresta: cr, d: 1250, fondo: 260, filas: 12, ...VOLCAN, barranco: 0.9, ancho: 0.03, salto: 12 }), m));
   const b = (base, amp, k, s) => (px) => base - (fbm(px * k + s, s, 3) - 0.5) * amp;
   G.add(new T.Mesh(sierra({ cresta: b(372, 46, 0.006, 3), d: 1000, fondo: 130, filas: 6, abajo: '#4f8a72', arriba: '#6aa286', barranco: 0.5 }), m));
   G.add(new T.Mesh(sierra({ cresta: b(399, 40, 0.0075, 11), d: 830, fondo: 110, filas: 6, abajo: '#3d7a5c', arriba: '#5b9a70', barranco: 0.4 }), m));
@@ -55,6 +76,7 @@ export function lejania() {
   G.add(im);
   if (OTRA_DETRAS) G.add(segunda());
   for (const o of confines()) G.add(o);
+  G.add(lejosDelLago());
   return G;
 }
 /** La montaña nevada de detrás, a la derecha. */

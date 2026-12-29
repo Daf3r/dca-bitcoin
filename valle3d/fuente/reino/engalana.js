@@ -15,7 +15,7 @@ const TARDA = 2.6;
  */
 export function engalana({ compila = async () => {}, calma = () => false, vive = () => true, pide = () => {} } = {}) {
   const G = new T.Group(), puestas = new Map(), va = { calla: 0, meta: 0 }, hacia = { calla: 0, meta: 0 };
-  let taller = hay(PIEZAS), vienen = false, piden = [], q = {};
+  let taller = hay(PIEZAS), vienen = false, directa = false, piden = [], q = {};
   const suelta = (k, g) => { g.traverse((h) => { h.geometry?.dispose(); h.material?.dispose(); }); G.remove(g); puestas.delete(k); };
   const anima = () => { U.uCalla.value = paso(0, 1, va.calla); U.uGala.value = paso(0, 1, va.meta); };
   /** Cuelga lo de hoy y descuelga lo que ya no toca. */
@@ -37,6 +37,7 @@ export function engalana({ compila = async () => {}, calma = () => false, vive =
       const cual = de === 'calla' || de === 'pascua' ? 'santa' : de;
       piden = [[cual && `${de}|${meta}`, cual], [meta && `meta|${cual}`, 'meta']].filter(([k]) => k); q = { de: cual, calla: de === 'calla', pascua: de === 'pascua' };
       Object.assign(hacia, { calla: q.calla ? 1 : 0, meta: meta ? 1 : 0 });
+      directa = deUna;
       acomoda(deUna);
       if (deUna) { Object.assign(va, hacia); anima(); }
     },
@@ -45,10 +46,14 @@ export function engalana({ compila = async () => {}, calma = () => false, vive =
       if (va.calla !== hacia.calla || va.meta !== hacia.meta) { for (const k of ['calla', 'meta']) va[k] = hasta(va[k], hacia[k]); anima(); }
       for (const [k, g] of puestas) if (!g.espera && g.entra.value !== g.va) { g.pasa(hasta(g.entra.value, g.va)); if (!g.entra.value) suelta(k, g); }
     },
+    // La foto espera el taller sin cambiar la fiesta de la escena mientras llega.
+    prepara() {
+      if (!taller) return trae(PIEZAS).then((m) => { if (vive()) taller = m; });
+    },
     baja() {
       if (taller || vienen || !piden.length) return;
       vienen = true;
-      trae(PIEZAS).then((m) => { taller = m; if (vive()) { acomoda(calma()); pide(); } }).catch(() => {}).finally(() => { vienen = false; });
+      trae(PIEZAS).then((m) => { taller = m; if (vive()) { acomoda(directa || calma()); pide(); } }).catch(() => {}).finally(() => { vienen = false; });
     },
   };
 }

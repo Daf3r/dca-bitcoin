@@ -20,6 +20,31 @@ export function acompana(c) {
   return { cola: 0.45 + 0.55 * max(mira, si), gira: 0.6 * mira - 0.55 * otro + 0.25 * huele * sin(u * 2.2), baja: 0.42 * huele + 0.06 * sin(u * 9) * huele, cielo: 0.14 * max(mira, si), ladea: 0.12 * otro + 0.05 * sin(c * 0.7), mece: 0.2 * sin(c * 0.9) + 0.45 * si * sin(c * 7), prepara: 0.5 * entre(20.6, 20.9, 21, 21.3, u), brinca: brinquitos(21.05, 3, u), manos: dos([V.panza, 0.7 * otro], [V.sube, 0.85 * si]) };
 }
 
+/** «¡Salud!». El pequeño se vuelve al estornudo de Puppy, que le contesta
+ * con la otra pata. Al inclinar la cabeza los dos se ponen de acuerdo.
+ * La pareja termina cada vuelta antes de llevar la carta a la escuela. */
+export function salud(chico, puppy, s, inicio) {
+  if (chico?.g?.r !== 'cartero' || puppy?.g?.r !== 'cartero') return;
+  const u = (s - inicio) % 25;
+  if (u < 8 || u > 24 || s - u + 7 < max(chico.g.t0, puppy.g.t0) || s - u + 25 > Math.min(chico.g.t1, puppy.g.t1)) return;
+  const responde = ({ p, H, L }, lado, tarda, giro, saludo) => {
+    // Girar con pasos cortos. La pata de fuera no se cruza con la cara de su amigo.
+    const mira = (t) => entre(8.1 + tarda, 9.6 + tarda, 21.6, 23.5, t);
+    const k = mira(u), dice = entre(saludo - 1, saludo, saludo + 0.8, saludo + 1.8, u);
+    const si = entre(18.2, 19, 20.4, 21.2, u);
+    p[3] += giro * k;
+    H.zanco = 1.525 * giro * k / L;
+    H.anda = Math.abs(mira(u + 0.12) - mira(u - 0.12)) * 1.65;
+    H.gira = mezcla(H.gira ?? 0, lado * 0.64, k);
+    H.ladea = mezcla(H.ladea ?? 0, lado * (0.16 - 0.14 * dice), k);
+    H.baja = mezcla(H.baja ?? 0, 0.08 + si * (0.1 + 0.1 * sin(6 * u)), k);
+    H.saluda = max(H.saluda ?? 0, dice);
+    H.brazo = -lado;
+  };
+  responde(chico, -1, 0, -0.74, 11.4);
+  responde(puppy, 1, 2.5, 1.05, 15.2);
+}
+
 export const SUYO = {
   /** La siesta: bosteza, se sienta en el pasto junto a los chicos y se duerme. Sueña que cocina: se le mueve la cola. */
   siesta(c, _dura, u, q) {

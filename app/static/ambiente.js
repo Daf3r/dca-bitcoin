@@ -35,7 +35,7 @@ async function montarTres() {
   url.search = new URL(import.meta.url).search;
   try {
     if (!sigueLaTarjeta()) throw new Error('Sin tarjeta gráfica.');
-    const v = await (await import(url.href)).montarAmbiente({ host, avisar, alPerder: () => { sinTres = true; tres = null; volverAlDibujo(); } });
+    const v = await (await import(url.href)).montarAmbiente({ host, avisar, alRepartir: (quien) => viaje?.alRepartir(quien), alPerder: () => { sinTres = true; tres = null; volverAlDibujo(); } });
     if (!puede()) { v.destruye(); return; }
     tres = v;
     detalles.retirar();

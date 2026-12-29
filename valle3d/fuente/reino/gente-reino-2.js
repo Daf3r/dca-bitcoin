@@ -3,6 +3,7 @@ import * as T from 'three';
 import { ACERO, AZUL, AZULO, costurero, CREMA, CUERO, CUEROO, enPie, HOJA, LILA, LILAO, MADERA, MANO_D, MANO_I, ORO, OROO, PAJA, PAJAO, PIZARRA, VINO, VINOO } from './costura.js';
 import { PELOTAS, TROMPETA } from './cuelga.js';
 import { LLEVA } from './gente-reino.js';
+import { MANGO } from './mazo.js';
 import { mezcla, paso, tabla, tope } from './util.js';
 
 const { PI, sin, cos, abs, max } = Math, V = 2 * PI, serie = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
@@ -107,7 +108,7 @@ export function visten2(c) {
       const B = { manga: '#8ea3bf', largo: 0.46, grueso: 1.16 }, CAMISA = '#8ea3bf', BARBA = '#d6cfdc';
       base(m, { orejas: 'no', bigote: true, cola: false, pantalon: '#75684f', bota: '#5a4030', brazos: carga('cantero', [
         { ...B, codo: [-33, 31, 4], mano: [-46, 42.5, 6], dedos: [-0.3, 0.05, 0.95], palma: [0, 1, 0], cierra: 0.12 },
-        { ...B, codo: [32, 34, 3], agarra: { p: [36, 25, 14], eje: [0.24, 1, 0.16] }, dedos: [-0.1, -0.2, 1], palma: [-1, 0, 0] },
+        { ...B, codo: [32, 34, 3], agarra: { p: [MANGO.x, MANGO.y, MANGO.z], eje: [0.24, 1, 0.16] }, dedos: [-0.1, -0.2, 1], palma: [-1, 0, 0] },
       ]) }, () => {
         prenda(m, CAMISA, 14);
         // La panza, y encima el mandil de cuero largo, atado atrás.
@@ -136,7 +137,7 @@ export function visten2(c) {
       });
       // El sillar, en la palma y contra el hombro; en la otra, el mazo.
       m.hueso = MANO_I; m.en({ x: -49, y: 58.6, z: 9, ry: 0.1, rz: 0.03 }, () => sillar(m, 25, 19, 22));
-      m.hueso = MANO_D; m.en({ x: 36, y: 25, z: 14, rz: -0.23, rx: 0.155 }, () => m.en({ rz: PI }, () => { m.cil(1.7, 1.9, 34, MADERA, { y: -2, n: 9 }).torno([[0, -9], [7.6, -8.6], [8.6, -7.4], [7.2, 6.6], [6.2, 7.6], [0, 8]], '#b9793f', { y: -14, n: 18 }).torno([[7.9, -1.4], [8.7, -0.6], [8.6, 1.2], [7.6, 2]], '#7a4b2a', { y: -14, n: 18 }); }));
+      m.hueso = MANO_D; m.en(MANGO, () => m.en({ rz: PI }, () => { m.cil(1.7, 1.9, 34, MADERA, { y: -2, n: 9 }).torno([[0, -9], [7.6, -8.6], [8.6, -7.4], [7.2, 6.6], [6.2, 7.6], [0, 8]], '#b9793f', { y: -14, n: 18 }).torno([[7.9, -1.4], [8.7, -0.6], [8.6, 1.2], [7.6, 2]], '#7a4b2a', { y: -14, n: 18 }); }));
     },
     /** Quien cuida las abejas de la lavanda: de mucha edad y muy poca altura, casi toda sombrero. */
     colmenera(m) {
@@ -179,7 +180,7 @@ export function visten2(c) {
         prenda(m, CREMA, 14);
         // El tabardo, mitad vino y mitad azul, delante y detrás. Sin emblema.
         for (const l of [-1, 1]) for (const [c0, dd] of [[l < 0 ? VINO : AZUL, 0], [l < 0 ? AZUL : VINO, PI]]) {
-          const f = (u, v, k = 0) => { const y = mezcla(48.2, 12 - 2.4 * abs(sin(u * PI * 2)), v), A = mezcla(0.86, 1.16, v), a = dd + mezcla(0, A * l, u), q = tope((24 - y) / 12), p = enRopa(a, max(y, 16), 1.9 + k), r = 1 + 0.17 * q; return [p[0] * r, y, p[2] * r]; };
+          const f = (u, v, k = 0) => { const y = mezcla(48.2, 13.25 - 2.4 * abs(sin(u * PI * 2)), v), A = mezcla(0.86, 1.16, v), a = dd + mezcla(0, A * l, u), q = tope((24 - y) / 12), p = enRopa(a, max(y, 16), 1.9 + k), r = 1 + 0.17 * q; return [p[0] * r, y, p[2] * r]; };
           tela(m, l > 0 ? f : (u, v, k) => f(1 - u, v, k), c0, CREMA, { nu: 14, nv: 7, filo: ORO, r: 0.75 });
         }
         cinto(m, 26.4, 3.4, CUERO, { mas: 2.6 });

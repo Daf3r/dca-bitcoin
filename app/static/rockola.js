@@ -16,7 +16,10 @@ export const CANCIONES = {
 export const duraCancion = (id) => { const c = CANCIONES[id]; return c ? (c.compases * c.por * 60) / c.bpm : 0; };
 
 /** Los ratos de la plaza que ceden el paso al baile. En los demás (una misa, una boda, la fiesta de una meta) la plaza ya tiene lo suyo. */
-export const DE_DIARIO = new Set(['', 'rockola', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'voceador', 'mejenga', 'atolada', 'pupusas', 'cocina', 'charcos', 'fresco', 'abrigo', 'aire', 'plaza', 'compras', 'tamales', 'estrena', 'recalentado',
+export const DE_DIARIO = new Set([
+  'calleValle', 'calleReino', 'calleRemiendo', 'calleLunes', 'calleMartes', 'calleMiercoles', 'calleJueves', 'calleViernes', 'calleSabado', 'calleDomingo',
+  'dosCinco', 'dosFlor', 'dosBalon', 'dosAbrazo', ...Array.from({ length: 12 }, (_, i) => 'retablo' + (i + 1)),
+  '', 'rockola', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'voceador', 'mejenga', 'atolada', 'pupusas', 'cocina', 'charcos', 'fresco', 'abrigo', 'aire', 'plaza', 'compras', 'tamales', 'estrena', 'recalentado',
   'limpia', 'guarda', 'almuerzo', 'adorna', 'elotes', 'baile', 'patria', 'mangos', 'paletero', 'globos', 'genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'musicos',
   'primercafe', 'ciencias', 'travesura', 'paso', 'torres', 'poda', 'trono', 'rasgadura', 'faroles', 'martillo', 'trueno', // los del mundo remendado [666]
   'abrepuertas', 'leccion', 'vidrio', 'anuncio', 'feria', 'domingoreal', 'guardia', 'comereal', 'siestareal', 'sobremesa', 'malabares', 'vuelo', 'aguacero', 'libros', 'comal', 'velada']); // y los del reino [720]

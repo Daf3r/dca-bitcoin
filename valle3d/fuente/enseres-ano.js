@@ -106,11 +106,14 @@ export const EN_MANO_ANO = {
   /** El palo de la piñata, con sus listones. */
   garrote() {
     const m = new Modelo();
-    m.en({ rz: 0.5, rx: 0.34 }, () => {
-      m.cil(2, 2.4, 78, '#d8a25e', { y: 27, n: 10 });
+    const rx = 0.55, rz = 0.12;
+    m.en({ rz, rx }, () => {
+      m.cil(2, 2.4, 73, '#d8a25e', { y: 29.5, n: 10 });
       for (let i = 0; i < 6; i++) m.cil(2.5, 2.6, 5.5, [ROJO, ORO, TEAL][i % 3], { y: 26 + i * 6.4, n: 10 });
     });
-    return enCapa(arma(m));
+    const palo = enCapa(arma(m));
+    palo.userData.punta = new T.Vector3(0, 66, 0).applyEuler(new T.Euler(rx, 0, rz));
+    return palo;
   },
   /** El carrete de la piscucha; de `punta` sale el hilo. */
   carrete() {
@@ -360,7 +363,13 @@ export function pinata() {
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * 2 * PI + 0.2, c = T7[i], d = [sin(a), cos(a)];
     for (let j = 0; j < 5; j++) listones.en({ x: d[0] * (0.5 + j * 0.16), y: -0.2 + d[1] * (0.5 + j * 0.16), rz: -a }, () => listones.cil(0.3 - j * 0.055, 0.24 - j * 0.055, 0.17, j % 2 ? CREMA : c, { n: 12 }));
-    listones.en({ x: d[0] * 1.36, y: -0.2 + d[1] * 1.36, rz: -a }, () => { for (let q = 0; q < 5; q++) listones.tubo([[0, 0, 0], [(q - 2) * 0.06, 0.2, 0.04], [(q - 2) * 0.11, 0.42 + (q % 2) * 0.08, 0.02]], 0.018, T7[(i + q) % 7], { n: 4, tramos: 5 }); });
+    // El fleco central del pico azul. El golpe sigue esta punta cuando se mueve la estrella.
+    if (i === 4) cuelga.userData.blanco = new T.Vector3(d[0] * 1.78, -0.2 + d[1] * 1.78, 0.02);
+    listones.en({ x: d[0] * 1.36, y: -0.2 + d[1] * 1.36, rz: -a }, () => {
+      // Las tiras nacen de un nudo de papel atado al extremo del cono.
+      listones.cil(0.032, 0.026, 0.16, c, { y: -0.075, n: 8 }).esfera(0.047, ORO, { n: 8 });
+      for (let q = 0; q < 5; q++) listones.tubo([[0, 0, 0], [(q - 2) * 0.06, 0.2, 0.04], [(q - 2) * 0.11, 0.42 + (q % 2) * 0.08, 0.02]], 0.018, T7[(i + q) % 7], { n: 4, tramos: 5 });
+    });
   }
   cuelga.position.y = H + 0.1;
   const est = arma(listones);

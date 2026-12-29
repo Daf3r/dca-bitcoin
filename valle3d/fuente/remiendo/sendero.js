@@ -52,6 +52,25 @@ export const enS = (s) => { const [i, t] = nodoDe(s), a = camino[i], b = camino[
 const TRAMOS = (() => { const r = []; for (let i = 0; i < camino.length; i++) { if (r.length && PISO[i] === r.at(-1).k) r.at(-1).I.push(i); else { r.at(-1)?.I.push(i); r.push({ k: PISO[i], I: [i] }); } } return r; })();
 /** Un arco de puente: entre pie y pie, con su hueco. `an`, de pie a pie; `h`, hasta el suelo; `pie`, lo que ocupa cada pie. */
 const arcada = (an, h, pie, arriba, punta) => { const s = new T.Shape(), a = an / 2 + 0.03, b = an / 2 - pie; s.moveTo(-a, 0); s.lineTo(a, 0); s.lineTo(a, -h); s.lineTo(b, -h); const y = Math.max(-h, -arriba - b * 1.1); s.lineTo(b, y); if (punta) { s.quadraticCurveTo(b * 0.8, -arriba - b * 0.25, 0, -arriba); s.quadraticCurveTo(-b * 0.8, -arriba - b * 0.25, -b, y); } else s.bezierCurveTo(b, -arriba + b * 0.12, -b, -arriba + b * 0.12, -b, y); s.lineTo(-b, -h); s.lineTo(-a, -h); return s; };
+/** (783) El eje del paso de cebra corta la calle a 34,70 m del arranque.
+ * Las seis rayas siguen su pendiente y el bombeo del asfalto. */
+const CRUCE = 34.698;
+export function cebra(m) {
+  for (let i = 0; i < 6; i++) {
+    const g = new T.BoxGeometry(2.3, .04, .3, 4), p = g.attributes.position;
+    for (let k = 0; k < p.count; k++) {
+      const e = enS(CRUCE - p.getX(k)), d = (i - 2.5) * .55 + p.getZ(k);
+      const piso = e.y + .1 - .04 * Math.abs(d) / PISOS.calle[0];
+      p.setXYZ(k, e.x - e.wx * d, piso + p.getY(k), e.z - e.wz * d);
+    }
+    g.computeVertexNormals();
+    m.pon(g, '#fbf3dd');
+  }
+}
+
+// Se conserva cada marca amarilla y se reparte la distancia entre las vecinas.
+const dejaPaso = d => d < 0 ? -.32 * tope((d + 4) / 2) : 1.84 * tope(1 - d / 11);
+
 export function senda(m) {
   const az = semilla(617), liga = m.detalle < 1, CREMA = '#ecdcb4', TAPA = '#fff6e2', suelto = (k) => k === 'roca' || k === 'cadena' || k === 'luz';
   const malla = (p, ix, color, hu) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); m.pon(g, color); m.partes.at(-1).attributes.hueso.array.set(hu); };
@@ -68,7 +87,12 @@ export function senda(m) {
     }
     if (k === 'calle') { // asfalto con su raya
       cinta(I, () => [[-M, 0.06], [0, 0.1]], C[0], (i) => LOSA(largos[i])); cinta(I, () => [[0, 0.1], [M, 0.06]], C[0], (i) => LOSA(largos[i]));
-      for (let s = L0 + 0.6; s < L1 - 0.8; s += 2.2) { const e = enS(s); m.hueso = LOSA(s); m.pon(piedra(0.3, 0.12, 1.25, 0.03, false, true), '#f3cf6b', { x: e.x, y: e.y + 0.09, z: e.z, ry: e.ry, rx: -Math.atan(e.cu) }); } m.hueso = 0;
+      for (let s = L0 + .6; s < L1 - .8; s += 2.2) {
+        const a = s + dejaPaso(s - CRUCE), e = enS(a);
+        m.hueso = LOSA(a);
+        m.pon(piedra(.3, .12, 1.25, .03, false, true), '#f3cf6b', { x: e.x, y: e.y + .09, z: e.z, ry: e.ry, rx: -Math.atan(e.cu) });
+      }
+      m.hueso = 0;
     } else if (k === 'roca') { // peñas sueltas que flotan, con aire entre una y otra: las amarra la soga
       cada(4.1, (e, s, _d, j) => { const g = az() * 3, r = 1.52 + az() * 0.14, h = 2.1 + az() * 1.8, y = e.y;
         m.pon(new T.CylinderGeometry(r * 0.98, r * 0.66, 0.95, 7, 1), ['#5f60ae', '#a3a4e6'], { x: e.x, y: y - 0.72, z: e.z, ry: g }).pon(new T.ConeGeometry(r * 0.68, h, 6, 1, true), ['#8584cf', '#34356e'], { x: e.x, y: y - 1.18 - h / 2, z: e.z, rx: Math.PI, ry: g }).pon(new T.OctahedronGeometry(0.34).scale(0.7, 1.5, 0.7), '#a9b8ff', { x: e.x + e.wx * e.l * r * 0.5, y: y - 1.5, z: e.z + e.wz * e.l * r * 0.5, rz: 0.4 });

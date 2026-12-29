@@ -18,6 +18,11 @@ const C = -20.3; // el sitio del caracol, a la entrada del camino
  * En diciembre el árbol tapa la puerta de la derecha y el portal ocupa ese lado: ahí todos llegan por la iglesia y se ponen delante de la fuente (`DIC`, o lo que diga `nav`; nulo, ese no viene: no llegaría a tiempo).
  */
 export const CAMBIA = {
+  // El heraldo brinda por el cocinero. La reina saluda desde el borde del camino sin cortar la fila de los tazones.
+  cocina: { se: ['maestra', 'cartero', 'globero', 'panadera', 'musico'], en: [
+    ['heraldo', ...HER], ['reina', -40, 108.7, 0.3, 'izq'], ['juglar', -47.8, 109.2, 0.35, 'izq'],
+    ['ronda', -44.2, 109, 0.9, 'izq'], ['halconera', -19.4, 102.4, -0.35],
+  ], nav: { reina: [-40, 108.7], juglar: [-47.8, 109.2], halconera: [-44, 109] } },
   abrepuertas: { nav: { reina: [-42.4, 109] }, se: ['cartero', 'aguadora'], por: 'izq', en: [['reina', -29, 102.8, 0], ['ronda', -25.8, 107.8, -1.3], ['juglar', C + 0.3, 101.7, -0.4]] },
   leccion: { nav: { juglar: null, halconera: [-45.5, 108.5] }, se: ['pescalibros', 'maestra'], en: [['heraldo', ...HER], ['halconera', -27.4, 102.4, -0.25], ['juglar', -34.4, 103, 0], ['ronda', -47.4, 109.2, 0.8, 'izq']], mira: { osezna: 0.15, osezno: -0.1 } },
   vidrio: { nav: { reina: [-44.5, 109], halconera: [-50, 109] }, se: ['cantero'], por: 'izq', en: [['reina', -37, 102.9, 0.1], ['halconera', -30, 102.6, -0.15], ['juglar', C + 0.6, 101.7, -0.4]], mira: { heraldo: 0.3 } },
@@ -65,15 +70,17 @@ export function fiesta({ GUION, G, cosas, de, enRonda, rondando, hoy }) {
   const apunta = (k, f) => (d) => { const g = f(d); vivo = k; estaban = g.estan; return g; };
   /** ¿De verdad es ese el rato que se ve? Si el precio, una fecha o una visita pusieron otra cosa, no. */
   const siguen = (estan) => { const l = Object.entries(estan ?? {}).filter(([q]) => de[q]?.obj.visible); return l.length > 0 && l.filter(([q, e]) => de[q].fiesta === e).length > l.length / 2; };
-  function meta(cual, pide) {
-    const g = GUION.meta(cual), sola = ![...PUEBLO, ...Object.keys(anchos)].some((q) => de[q]?.obj.visible), k = pide ?? (sola ? '' : siguen(estaban) ? vivo : siguen(previa?.estan) ? previa.k : null);
+  function meta(cual, cocina) {
+    const g = GUION.meta(cual, cocina), sola = ![...PUEBLO, ...Object.keys(anchos)].some((q) => de[q]?.obj.visible), k = cocina ? 'cocina' : sola ? '' : siguen(estaban) ? vivo : previa?.k !== 'cocina' && siguen(previa?.estan) ? previa.k : null;
     // Con una escena de siempre se quedan dos o tres, los demás se van y llegan los del reino. Si la fiesta ya empezó sin ellos, la terminan los que están: nadie se cambia a media fiesta.
     const dic = hoy().hoy.slice(5) >= '12-01' || hoy().hoy.slice(5) <= '01-06', otra = OTRAS.includes(k), estos = otra ? PUEBLO.filter((q) => de[q]?.obj.visible) : [], juntos = Object.fromEntries(Object.entries(CON_ELLOS).filter(([q]) => estos.includes(q))), ellos = !otra ? CON_ELLOS : juntos.osezna || juntos.osezno ? juntos : DE_NOCHE;
-    if ((!suya && !pide && cosas.get('papelillos')?.visible) || k === null || (otra && (dic || cual === 'intermedia'))) return suya = false, g; // en diciembre no caben: el árbol tapa la puerta de la derecha
+    if ((!suya && cosas.get('papelillos')?.visible) || k === null || (otra && (dic || cual === 'intermedia'))) return suya = false, g; // en diciembre no caben: el árbol tapa la puerta de la derecha
     suya = true;
-    const D = { campamento: 24, millon: 24, intermedia: 6 }[cual] ?? 12, [A, B] = D === 24 ? [10, 16] : D === 12 ? [5.5, 99] : [1.2, 99], desde = {}, hace = (q, t) => t - (desde[q] ?? 1e9), base = k && !otra ? G[k](cual) : { estan: {} };
+    const D = { campamento: 24, millon: 24, intermedia: 6 }[cual] ?? 12, [A, B] = D === 24 ? [10, 16] : D === 12 ? [5.5, 99] : [1.2, 99], desde = {}, hace = (q, t) => t - (desde[q] ?? 1e9), base = cocina ?? (k && !otra ? G[k](cual) : { estan: {} });
     const c = D === 6 ? { ...CAMBIA[k], se: [], en: k ? [] : TODOS, dic: null } : CAMBIA[k] ?? { en: ellos === DE_NOCHE ? TODOS.map((e) => (CAMBIAN[e[0]] ? [e[0], ...CAMBIAN[e[0]]] : e)) : TODOS, se: estos.filter((q) => !ellos[q]) }, { mira = {}, pasa = {}, para = [], rodea = [], por = '' } = c, d = dic && c.dic;
     let { se = [], en = [] } = d || c;
+    // Los dos que bajaron del tren se quedan a cenar. La comitiva deja libre su paso.
+    if (cocina && base.estan.sombrerero && D > 6) en = en.filter(([q]) => q !== 'ronda' && q !== 'halconera');
     if (dic && k && !otra && !d) { // todos llegan por la iglesia: nadie sale por ahí, y entran los que quepan
       if (por) se = se.filter((q) => !anchos[q]);
       en = en.filter(([q]) => (en.length < 4 || q !== 'ronda') && c.nav?.[q] !== null).slice(0, max(0, 9 - Object.keys(base.estan).length + se.length)).filter(([q]) => q !== 'heraldo').concat(en.filter(([q]) => q === 'heraldo')).map(([q], i) => { const [x, z] = c.nav?.[q] ?? (q === 'heraldo' ? HER : DIC[i]); return [q, x, z, x < -40 ? 0.45 : -0.05, 'izq']; });
@@ -114,6 +121,7 @@ export function fiesta({ GUION, G, cosas, de, enRonda, rondando, hoy }) {
     // Los que se quedan. A los que cuidan de los tres hermanos (tres-plaza.js) no se les toca lo suyo.
     Object.entries(base.estan).forEach(([q, e], i) => {
       if (se.includes(q) || lado(q) === undefined || (dic && base.aparta?.[q] === null)) return;
+      if (cocina) { estan[q] = e; estorban.push([e[0], e[1], 2.8]); return; }
       const suyo = (k === 'comereal' || k === 'sobremesa') && g.estan[q] && PUEBLO.includes(q) ? g.estan[q] : null, o = de[q]?.obj, [x, z] = para.includes(q) && o?.visible ? [o.position.x, o.position.z] : (dic && lado(q)) || pasa[q] || lado(q) || e, ry = para.includes(q) && o?.visible ? o.rotation.y : mira[q] ?? (anchos[q] && q !== 'ronda' ? tope(e[2], -0.3, 0.3) : e[2]); // los del reino, de cara a la familia
       if (q === 'ronda' && k === 'guardia') { // sigue su vuelta a la fuente, ya con las ventanas encendidas
         let a = 0, d0 = 1e9; for (let u = 0; o?.visible && u < 60; u += 0.25) { const r = enRonda(u), d = hypot(r.x - o.position.x, r.z - o.position.z); if (d < d0) [a, d0] = [u, d]; }
@@ -133,7 +141,10 @@ export function fiesta({ GUION, G, cosas, de, enRonda, rondando, hoy }) {
     // Los que llegan. Con la página abierta vienen corriendo, uno detrás de otro por cada puerta; quien ya estaba en la plaza, andando desde donde esté.
     const turno = { der: 0, izq: 0 }, portal = dic ? [[-23.6, 107.6, 2.3]] : [], M0 = mapa(portal), M = mapa([[-36, -21, 94, 98.6], ...portal]);
     en.forEach(([q, x0, z0, ry, puerta = 'der'], i) => {
-      const [x, z] = [x0, z0], viene = !de[q]?.obj.visible, P1 = viene ? ruta(conGente(M, [...estorban, ...(q === 'ronda' ? [[-20.4, 108.8, 2.2], [-19.2, 105.4, 1.8]] : [])].map(([a, b, r]) => [a, b, r + (anchos[q] ?? 0) * 0.6])), null, [x, z], { entra: PUERTA[puerta] }) : null, espera = viene ? turno[puerta]++ * 0.75 : 0, alto = viene && q === 'halconera' ? desdeAtras(P1, x, z, ry, 1.2 + espera) : null, v = viene ? corre(P1, 6.4, espera, ry, alto ? { mas: (t, s) => ({ halcon: alto.W.en(t - alto.ini - alto.t0, s) }) } : {}) : undefined;
+      // Detrás de la iglesia salen en fila desde puntos distintos. Del otro lado esperan el paso del halcón.
+      const intervalo = cocina ? { izq: 0.09, der: 1.55 }[puerta] : 0.75;
+      const saleDe = cocina && puerta === 'izq' ? { ...PUERTA.izq, sigue: [[-61.2, 94.6], [-60.4, 90.4], [-60, 86.4 - 4 * turno.izq]] } : PUERTA[puerta];
+      const [x, z] = [x0, z0], viene = !de[q]?.obj.visible, P1 = viene ? ruta(conGente(M, [...estorban, ...(q === 'ronda' ? [[-20.4, 108.8, 2.2], [-19.2, 105.4, 1.8]] : [])].map(([a, b, r]) => [a, b, r + (anchos[q] ?? 0) * 0.6])), null, [x, z], { entra: saleDe }) : null, espera = viene ? turno[puerta]++ * intervalo : 0, alto = viene && q === 'halconera' ? desdeAtras(P1, x, z, ry, 1.2 + espera) : null, v = viene ? corre(P1, 6.4, espera, ry, alto ? { mas: (t, s) => ({ halcon: alto.W.en(t - alto.ini - alto.t0, s) }) } : {}) : undefined;
       estan[q] = [x, z, ry, suPapel(q, x, z, ry, i, alto), { ...SUYO, aire: v }];
       if (v) llegan.push([q, v]);
       estorban.push([x, z, 2.35 + (anchos[q] ?? 0)]);
@@ -148,7 +159,7 @@ export function fiesta({ GUION, G, cosas, de, enRonda, rondando, hoy }) {
     });
     previa = { k, estan }; // por si detrás viene otra
     return {
-      ...g, ...(k && !otra && { rodean: base.rodean }), estan, fuera: PUEBLO.filter((q) => !estan[q]), aparta: { ...base.aparta, ...Object.fromEntries(en.map(([q]) => [q, undefined])) }, lleva: () => (k === 'sobremesa' ? base.lleva?.() ?? [] : []),
+      ...g, ...(k && !otra && { rodean: base.rodean }), estan, fuera: PUEBLO.filter((q) => !estan[q]), aparta: { ...base.aparta, ...Object.fromEntries(en.map(([q]) => [q, undefined])) }, lleva: () => (cocina || k === 'sobremesa' ? base.lleva?.() ?? [] : []),
       saca: () => g.saca().filter((o) => { const t = o === de.pescador?.tambor; if (t) o.visible = false; return !t; }), // el pescador sigue en su muelle, y su tambor en casa
       mueve(t) {
         g.mueve(t);
