@@ -9,7 +9,16 @@ const dice = (p) => p.locator('#or-dice').textContent();
 const letrero = (p) => p.locator('.or-letrero').getAttribute('aria-label');
 const enfocado = (p) => p.evaluate(() => document.activeElement?.className || document.activeElement?.id);
 // (520) Por su puerta: el letrero del prado, con el teclado.
-const abre = async (p) => { await p.locator('#m-parada').press('Enter'); await p.locator('#d-orilla[open]').waitFor(); };
+const abre = async (p) => {
+  await p.locator('#m-parada').press('Enter');
+  await p.locator('#d-orilla[open]').waitFor();
+  const margen = await p.evaluate(() => {
+    if (!document.querySelector('#d-orilla[data-foto]')) return null;
+    const foto = document.querySelector('.or-foto').getBoundingClientRect(), saldo = document.querySelector('#s-saldo-v').getBoundingClientRect();
+    return Math.max(foto.top - saldo.bottom, foto.left - saldo.right);
+  });
+  assert.ok(margen === null || margen >= 0, `Al abrir, el saldo ya deja sitio a la foto (${margen} px)`);
+};
 /** Lo que se ve de la portada mientras se está en la orilla. */
 const visibles = (p) => p.evaluate(() => ['.escena .marca', '#minicab', '#barra', '#s-valor', '#s-saldo-v'].filter((s) => { const e = document.querySelector(s); return e && getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().height > 0; }));
 

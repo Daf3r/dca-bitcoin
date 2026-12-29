@@ -17293,6 +17293,8 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-orilla[open] { a
 html[data-en-orilla] :is(.barra, .anotar, #minicab, .escena > .cima, .escena > :not(.valle-3d, #montana, .saldo), .saldo > :not(.saldo-cab, .saldo-v), #s-ocultar) { visibility: hidden; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .escena > .saldo { transition: transform 0.6s var(--m-llega); }
 html[data-en-orilla] .escena > .saldo { transform: translateY(calc(-1 * var(--or-sube, 0px))); }
+/* La foto entra con un fundido en su posición final. El saldo debe dejarle sitio desde el primer cuadro, incluso al volver a entrar. */
+html[data-en-orilla="foto"] .escena > .saldo { transition: none; }
 html[data-en-orilla="3d"]:is([data-pestanas], *) .escena { height: 100vh; height: 100svh; max-height: none; }
 html[data-en-orilla] body::after { opacity: 0 !important; }
 html[data-en-orilla] .aviso[data-efemeride] { visibility: hidden; }
