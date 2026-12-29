@@ -495,6 +495,7 @@ const DEL_TREN = {
 /** (653) Las piezas del traje que otro mapa puede cambiar de forma (ropa-mundo.js): el gorro, lo que va sobre la camisa y el cuello. Lo que solo cambia de color va en tintes.js. */
 const PIEZAS = {
   panadera: {},
+  abuela: { bota: '#5a2a35', baston: [1.7, '#7a4322'] },
   carpintero: { gorro: (m) => gorra(m, { copa: '#d8552f', banda: '#a83c22', vis: '#a83c22', alto: 23 }) },
   globero: {
     gorro(m) {
@@ -590,7 +591,7 @@ const VESTIR = {
     });
   },
   abuela(m) {
-    base(m, { cola: false, pestanas: true, cejas: false, bota: '#5a2a35', brazos: [{ manga: '#8f2f4b', codo: [-25, 32, 8], mano: [-14, 33, 20.5], dedos: [0.94, 0.3, 0.12], palma: [0.1, 0, -1], cierra: 0.3 }, { manga: '#8f2f4b', codo: [27, 34, 6], agarra: { p: [36, 33.6, 20], eje: [1, 0.08, 0] }, dedos: [0, -0.25, 1], palma: [0, -1, 0], fija: true }] }, () => {
+    base(m, { cola: false, pestanas: true, cejas: false, bota: PIEZAS.abuela.bota, brazos: [{ manga: '#8f2f4b', codo: [-25, 32, 8], mano: [-14, 33, 20.5], dedos: [0.94, 0.3, 0.12], palma: [0.1, 0, -1], cierra: 0.3 }, { manga: '#8f2f4b', codo: [27, 34, 6], agarra: { p: [36, 33.6, 20], eje: [1, 0.08, 0] }, dedos: [0, -0.25, 1], palma: [0, -1, 0], fija: true }] }, () => {
       prenda(m, '#b04263', 24);
       falda(m, '#2d3163', { r: 27, capas: [[9, 1.8, '#e06a86'], [14, 1.5, ORO], [21, 1.3, ORO]] });
       tela(m, reparte(-19, 19, 12), () => 47, linea([[-19, 40], [0, 24], [19, 40]]), enTorso(), 1.6, '#c74f6e');
@@ -968,7 +969,7 @@ export const PRENDAS = {
   /** El bastón de la abuela: apoyado en el suelo; se guarda cuando necesita la mano. */
   baston(m) {
     m.hueso = FIJO;
-    m.tubo([[30.5, 1, 20], [30.5, 16, 20], [30.5, 29, 20], [32.4, 33.4, 20], [38.6, 33.8, 20], [41.2, 30.4, 20]], 1.7, '#7a4322', { n: 8, tramos: 24 });
+    m.tubo([[30.5, 1, 20], [30.5, 16, 20], [30.5, 29, 20], [32.4, 33.4, 20], [38.6, 33.8, 20], [41.2, 30.4, 20]], ...PIEZAS.abuela.baston, { n: 8, tramos: 24 });
   },
   /** El palito del rehilete del osezno. */
   palo(m) {
@@ -1086,7 +1087,7 @@ Object.assign(VESTIR, vistenAeronauta({ base, prenda, bufanda, boton, correa, en
 const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D };
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 Object.assign(VESTIR, vistenVecinos({ ...COSE, PELO, pano, tela, saco, SUELTO, MANO_D, ala, rayada, peto, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte, PIEZAS })); // (633)
-Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala, FALDA }, PIEZAS)); // (650)
+Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala, FALDA, visera, saco, tela, rayada, peto, reparte, linea, PATA_I, PATA_D, ROJO, TELA, VESTIR }, PIEZAS)); // (650)
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
 Object.assign(VESTIR, vistenTu({ ...COSE, PELO, ORO, tela, linea, pano, ala, visera })); // «Tú», con lo de este mapa
 Object.assign(PRENDAS, encimaTu);

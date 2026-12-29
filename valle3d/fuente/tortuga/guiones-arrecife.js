@@ -258,8 +258,8 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, hoy }) {
     // Las tardes sin posada: se canta junto al portal, a la luz del vidrio de mar.
     cantomar: () => {
       const canta = (f) => (t) => ({ mece: 0.7 * sin(t * 1.6 + f * 0.3), cielo: 0.12 + 0.1 * sin(t * 0.5 + f), gira: 0.14 * sin(t * 0.4 + f) }), estan = {
-        nidera: [-39.4, 101.6, 0.3, (t) => ({ ...canta(0)(t), puesto: 1 }), SUYO], vidriero: [-42.6, 101.2, 0.45, (t) => ({ ...canta(3)(t), puesto: 1 }), SUYO], surfito: [-34.6, 106.8, 0.05, (t) => ({ ...canta(4)(t), manos: [V.junta, V.junta] })],
-        musico: [-34.4, 101.6, 0.05, (t) => ({ toca: 1, mece: 0.8 * sin(t * 1.6) })], abuela: [-30.4, 102, -0.25, (t) => ({ ...canta(1)(t), manos: [null, V.vela] })], osezna: [-31.2, 106.2, -0.3, (t) => ({ ...canta(2)(t), manos: [V.junta, V.junta] })], osezno: [-38.0, 106.2, 0.35, (t) => ({ ...canta(5)(t), manos: [V.junta, V.junta] })], cartero: [-26.2, 101.4, -0.4, (t) => ({ ...canta(6)(t), manos: [null, V.vela] })],
+        nidera: [-40.6, 101.6, 0.3, (t) => ({ ...canta(0)(t), puesto: 1 }), SUYO], vidriero: [-44.0, 101.4, 0.45, (t) => ({ ...canta(3)(t), puesto: 1 }), SUYO], surfito: [-34.6, 106.8, 0.05, (t) => ({ ...canta(4)(t), manos: [V.junta, V.junta] })],
+        musico: [-34.4, 101.6, 0.05, (t) => ({ toca: 1, mece: 0.8 * sin(t * 1.6) })], abuela: [-30.4, 102, -0.25, (t) => ({ ...canta(1)(t), manos: [null, V.vela] })], osezna: [-31.2, 106.2, -0.3, (t) => ({ ...canta(2)(t), manos: [V.junta, V.junta] })], osezno: [-37.2, 106.2, 0.35, (t) => ({ ...canta(5)(t), manos: [V.junta, V.junta] })], cartero: [-26.2, 101.4, -0.4, (t) => ({ ...canta(6)(t), manos: [null, V.vela] })],
       };
       return { estan, fuera: fuera(estan), luz: [-34.4, 3.2, 104, 11], lleva: () => ['abuela', 'cartero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)) };
     },
