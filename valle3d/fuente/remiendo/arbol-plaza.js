@@ -27,18 +27,18 @@ export function arbolDeLaPlaza(_m, _hojas, _luz, X, Z) {
   cabo(DEL_TECOLOTE(X, Z, y), (t) => 0.32 - 0.18 * t, 1, 14);
   cabo([en(0.4, 4.15, 0.5), en(1.4, 5.85, 2.2), en(2.6, 6.85, 4.4), en(3.7, 7.15, 6.2)], (t) => 0.36 - 0.2 * t, 1, 12);
   // Los amarres: donde los tres cabos se juntan.
-  for (const [h, t] of [[2.3, 5], [2.52, 5], [4.0, 1]]) m.pon(new T.TorusGeometry(1.1, 0.12, 6, 20), V[t], { x: X + pie(h), y: y + h, z: Z, rx: PI / 2 + 0.06 });
+  for (const [h, t] of [[2.3, 5], [2.52, 5], [4.0, 1]]) m.pon(new T.TorusGeometry(1.1, 0.12, 6, 20), V[t], { x: X + pie(h), y: y + h, z: Z, rx: PI / 2 + 0.06, sinSombra: true });
   for (const [i, [a, b, c, r, que, t]] of COPA.entries()) {
     const [x, yy, z] = en(a, b, c), sale = [a, (b - 7.6) * 0.9 + 0.35, c + 2.2], L = hypot(...sale), n = sale.map((v) => v / L), ry = atan2(n[0], n[2]), rx = -asin(n[1]), N = i > 14 ? 14 : 20, cojin = que % 2;
     m.hueso = cojin ? FIELTRO : que ? OVILLO + az() * 0.38 : 1.42 + az() * 0.07;
     m.esfera(r, V[t], { x, y: yy, z, sy: 0.8, n: N, m: N * 0.62 | 0, ry: i });
     if (!cojin) continue;
-    m.hueso = LANA; m.pon(new T.TorusGeometry(r * 1.005, 0.075, 5, 26), V[7], { x, y: yy, z, sy: 1, rx: PI / 2 }); // la costura
+    m.hueso = LANA; m.pon(new T.TorusGeometry(r * 1.005, 0.075, 5, 26), V[7], { x, y: yy, z, sy: 1, rx: PI / 2, sinSombra: true }); // la costura
     if (que === 1) { m.hueso = METAL; m.en({ x: x + n[0] * r * 0.97, y: yy + n[1] * r * 0.79, z: z + n[2] * r * 0.97, ry, rx }, () => m.torno([[0, 0.06], [0.19, 0.06], [0.24, 0.14], [0.33, 0.14], [0.36, 0.05], [0.36, 0]], V[(t + 5) % 7], { rx: PI / 2, n: 14 }).caja(0.24, 0.045, 0.03, V[7], { z: 0.09, rz: 0.78 }).caja(0.24, 0.045, 0.03, V[7], { z: 0.09, rz: -0.78 })); continue; }
     // El parche, que sigue la curva del cojín, y sus puntadas.
     const D = 0.98, d = 0.62, cara = (u, v, k) => { const g = ry + (u * D) / 2, w = PI / 2 - 0.42 - (v * d) / 2; return [sin(g) * sin(w) * r * k, cos(w) * r * k * 0.8, cos(g) * sin(w) * r * k]; };
-    m.hueso = FIELTRO; m.pon(new T.SphereGeometry(r * 1.02, 7, 5, PI / 2 - D / 2, D, PI / 2 - 0.42 - d / 2, d), V[(t + 4) % 8], { x, y: yy, z, sy: 0.8, ry });
-    m.hueso = LANA; for (let s = 0; s < 18; s++) { const e = s < 5 ? [-1 + s * 0.5, 1] : s < 10 ? [-1 + (s - 5) * 0.5, -1] : [s % 2 ? 1 : -1, -0.6 + ((s - 10) >> 1) * 0.4], p = (f) => cara(e[0] * f, e[1] * f, 1.035).map((v, j) => v + [x, yy, z][j]); m.tubo([p(0.88), p(1.12)], 0.035, V[7], { n: 4, tramos: 1, tapas: false }); }
+    m.hueso = FIELTRO; m.pon(new T.SphereGeometry(r * 1.02, 7, 5, PI / 2 - D / 2, D, PI / 2 - 0.42 - d / 2, d), V[(t + 4) % 8], { x, y: yy, z, sy: 0.8, ry, sinSombra: true });
+    m.hueso = LANA; for (let s = 0; s < 18; s++) { const e = s < 5 ? [-1 + s * 0.5, 1] : s < 10 ? [-1 + (s - 5) * 0.5, -1] : [s % 2 ? 1 : -1, -0.6 + ((s - 10) >> 1) * 0.4], p = (f) => cara(e[0] * f, e[1] * f, 1.035).map((v, j) => v + [x, yy, z][j]); m.tubo([p(0.88), p(1.12)], 0.035, V[7], { n: 4, tramos: 1, tapas: false, sinSombra: true }); }
   }
   for (const [i, [a, b, c, r]] of PUNTA.entries()) { m.hueso = 1.42 + i * 0.02; const [x, yy, z] = en(a, b, c); m.esfera(r, V[i + 1], { x, y: yy, z, n: 14 }); }
   const o = new T.Mesh(m.geometria(), verdeVivo(PIEZAS));

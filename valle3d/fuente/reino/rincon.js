@@ -96,14 +96,14 @@ export function rincon({ piso, veg }) {
   for (const [x, z, t] of ROBLES) roble(m, x, en(x, z), z, t, az);
   for (const [x, z, h] of CIPRESES) cipres(m, x, en(x, z), z, h, az);
   for (const [i, [x, z, r]] of PENAS.entries()) pena(m, { x, y: en(x, z) + r * 0.22, z, s: r, i, ry: az() * 6.3, tonos: ['#7d7660', '#d9cca8'], musgo: '#66883c' });
-  // La orilla de la subida: piedras, zacate alto y flores, sin pisar las gradas.
+  // La orilla de la subida: piedras, zacate alto y flores, sin pisar las gradas. (876) Ni el zacate ni las florecitas hacen sombra, como en los otros mapas.
   for (let i = 0; i < camino.length; i++) {
     if (largos[i] < 47 || largos[i] > 90) continue;
     for (const l of [-1, 1]) for (let k = 0; k < 2; k++) {
       const q = 1.32 * (camino[i].a ?? 1) + az() ** 1.6 * 3, x = camino[i].p.x + camino[i].w.x * q * l, z = camino[i].p.z + camino[i].w.z * q * l, d = az(), y = en(x, z);
       if (lejosDelCamino(x, z) < 1.28 || (z < 34 && Math.abs(x - gx) < 6)) continue;
-      if (d < 0.56) zacate(m, x, y, z, 0.6 + az() * 0.7, az, [0, 0], [['#3f7a35', '#b5cf62'], ['#4a8038', '#d3cf74']]);
-      else if (d < 0.74) florecitas(m, x, y, z, 0.9 + az() * 0.4, az, d < 0.66 ? 'roja' : 'blanca');
+      if (d < 0.56) m.pegado(() => zacate(m, x, y, z, 0.6 + az() * 0.7, az, [0, 0], [['#3f7a35', '#b5cf62'], ['#4a8038', '#d3cf74']]));
+      else if (d < 0.74) m.pegado(() => florecitas(m, x, y, z, 0.9 + az() * 0.4, az, d < 0.66 ? 'roja' : 'blanca'));
       else if (d < 0.82 && q < 2) pena(m, { x, y: y + 0.05, z, s: 0.14 + az() * 0.16, i: i % 8, ry: az() * 6, tonos: ['#8a8168', '#d9cca8'], musgo: '#66883c', fina: 1 });
     }
   }
@@ -113,7 +113,7 @@ export function rincon({ piso, veg }) {
     const q = 1.36 * (camino[i].a ?? 1) + az() * 0.16, x = camino[i].p.x + camino[i].w.x * q * l, z = camino[i].p.z + camino[i].w.z * q * l, s = 0.13 + az() ** 2 * 0.2;
     if (lejosDelCamino(x, z) > 1.2) pena(m, { x, y: Math.max(en(x, z), camino[i].p.y - 0.15) + s * 0.1, z, s, i: i % 8, ry: az() * 6, sy: 0.6, tonos: ['#8a8168', '#d9cca8'], musgo: '#66883c', fina: 1 });
   }
-  for (let i = 0; i < 48; i++) { const x = -23 + az() * 34, z = 40 + az() * 20, y = en(x, z); if (lejosDelCamino(x, z) < 1.6) continue; if (az() < 0.42) florecitas(m, x, y, z, 1 + az() * 0.4, az, az() < 0.5 ? 'roja' : 'blanca'); else zacate(m, x, y, z, 0.7 + az() * 0.7, az, [0, 0], [['#3f7a35', '#b5cf62'], ['#4a8038', '#d3cf74']]); }
+  for (let i = 0; i < 48; i++) { const x = -23 + az() * 34, z = 40 + az() * 20, y = en(x, z); if (lejosDelCamino(x, z) < 1.6) continue; if (az() < 0.42) m.pegado(() => florecitas(m, x, y, z, 1 + az() * 0.4, az, az() < 0.5 ? 'roja' : 'blanca')); else m.pegado(() => zacate(m, x, y, z, 0.7 + az() * 0.7, az, [0, 0], [['#3f7a35', '#b5cf62'], ['#4a8038', '#d3cf74']])); }
   // La lavanda del campo de al lado, por sus surcos.
   for (const [x0, x1, za, zb] of LAVANDA) for (let x = x0; x < x1; x += 0.62) { const z = mezcla(za, zb, (x - x0) / (x1 - x0)) + (az() - 0.5) * 0.16; surcos.push([x, z]); m.pegado(() => lavanda(m, x, en(x, z), z, 0.94 + az() * 0.3, az)); }
   // Lo que cada cosa oscurece al pie.

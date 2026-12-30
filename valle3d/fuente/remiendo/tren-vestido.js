@@ -60,7 +60,7 @@ function lazada(m, x, l) {
 /** Un ovillo: la bola y sus vueltas de lana, que se cruzan. */
 function ovillo(m, x, y, z, r, c, az) {
   const cl = `#${new T.Color(c).lerp(new T.Color('#ffffff'), 0.22).getHexString()}`; m.esfera(r, c, { x, y, z, n: 12, m: 8, de: 'tejido' });
-  m.pegado(() => { for (let k = 0; k < 4; k++) m.pon(new T.TorusGeometry(r * 0.985, r * 0.07, 4, 16), k % 2 ? cl : c, { x, y, z, rx: az() * 3, ry: az() * 3, de: 'tela' }); });
+  m.pegado(() => { for (let k = 0; k < (m.lejos ? 2 : 4); k++) m.pon(new T.TorusGeometry(r * 0.985, r * 0.07, m.lejos ? 3 : 4, m.lejos ? 8 : 16), k % 2 ? cl : c, { x, y, z, rx: az() * 3, ry: az() * 3, de: 'tela' }); });
 }
 
 export function maquina(suelta = false) {
@@ -151,6 +151,8 @@ function borla(m, x, y, z, r, az, c = [CREMA, ORO]) {
 }
 const HEBRA = new T.ConeGeometry(0.5, 1, 4);
 
+/** Las ventanas del primer vagón con la cortina corrida: la de junto a la puerta tapa a quien se levanta para bajar (forasteros.js). */
+const CORRIDAS = [[1.03, 1], [1.6, -1]];
 // ── El tranvía ──
 const TRAM = '#2f8a72', TRAM_O = '#1f5f50';
 /** Tablitas de pie. */
@@ -211,7 +213,7 @@ function tranvia({ abierto = false, corridas = [] } = {}) {
   return { m, v };
 }
 export function hoja() { const m = pieza(), v = pieza(); hojaDe(m, v, 1, 0.735); return [m, v]; }
-export const abierto = () => { const { m, v } = tranvia({ abierto: true }); return [m, v]; };
+export const abierto = () => { const { m, v } = tranvia({ abierto: true, corridas: CORRIDAS }); return [m, v]; };
 
 // ── La cápsula ──
 /** El costado plano con sus tres huecos redondos, en cuadritos: así la luz de adentro se pierde de a poco, sin un borde. `ojos` va parejo a los dos lados. */
@@ -344,8 +346,8 @@ const BOTON = (c, h) => [0.31, { boton: c, hilo: h }], RADIO = [0.31, { n: 8, ra
 const enVentana = (como, x, l, ropa, ry = 0, y = 1.12) => ({ como, ropa, hacia: Math.abs(x) > 1.4 ? Math.sign(x * l) : 0, x: Math.abs(x) > 1.4 ? x * 0.965 : x, y, z: 0.36 * l, ry: (l > 0 ? 0 : PI) + ry, alto: 0.88, corta: 26 });
 const LUNA = [0.33, { n: 5, rayo: PLATA, llanta: '#3a4552', cubo: '#8ff0e6' }];
 export const COCHES = [
-  { arma: () => tranvia({ corridas: [[-1.6, 1], [1.6, -1]] }), ejes: [[-1.35, ...RADIO], [1.35, ...RADIO]], gente: [
-    enVentana('duerme', -1.03, 1, [['punto', LILA, CREMA], ['bufanda', LILA, CREMA]], 0.12), enVentana('saluda', 1.6, 1, [['capita', ROSA, ORO, VERDE]], -0.08), enVentana('mira', 1.03, 1, [['punto', VERDE, ORO], ['capita', MAR, CREMA, ORO]], 0.08), enVentana('lee', -1.03, -1, [['capita', ORO, LILA], ['libro', VERDE]])] },
+  { arma: () => tranvia({ corridas: CORRIDAS }), ejes: [[-1.35, ...RADIO], [1.35, ...RADIO]], gente: [
+    enVentana('duerme', -1.03, 1, [['punto', LILA, CREMA], ['bufanda', LILA, CREMA]], 0.12), enVentana('saluda', 1.6, 1, [['capita', ROSA, ORO, VERDE]], -0.08), enVentana('mira', -1.6, 1, [['punto', VERDE, ORO], ['capita', MAR, CREMA, ORO]], 0.08), enVentana('lee', -1.03, -1, [['capita', ORO, LILA], ['libro', VERDE]])] },
   { arma: capsula, ejes: [[-1.32, ...LUNA], [1.32, ...LUNA]], gente: [
     enVentana('mira', -1.06, 1, [['lentes', '#7a4a2c', '#8ff0e6'], ['bufanda', ORO, '#fff1dc']], 0.1, 1.03), enVentana('lee', 1.06, 1, [['capita', '#8fa9bd', '#8ff0e6', LILA], ['libro', MORADA]], -0.05, 1.03), enVentana('saluda', 0, -1, [['lentes', '#4c5a66', '#ffd98a']], 0, 1.03)] },
   { arma: barca, ejes: [[-1.35, ...BOTON(VERDE, CREMA)], [1.35, ...BOTON(ROSA, ORO)]], gente: [

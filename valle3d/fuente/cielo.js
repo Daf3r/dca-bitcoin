@@ -73,7 +73,7 @@ export function cielo() {
         float som = uFase < .5 ? smoothstep(-bl, bl, lm.x - kl) : smoothstep(-bl, bl, -kl - lm.x);
         /* (873) el disco, siempre más claro que lo que lo rodea: a media tarde quedaba del tono de su halo y se veía un anillo */ float rl = length(l); vec3 sol = mix(uAstro, vec3(1.,.985,.90), .30 + .6*smoothstep(1., .3, rl))*mix(1.35, 2.1, smoothstep(1.02, .55, rl)); c *= mix(vec3(1.), mix(vec3(1.), normalize(uHalo + .001)*1.7, .55)*.93, smoothstep(2.6, 1., rl)*(1. - uLuna)*(1. - uGris)*.75);
         vec3 luna = mix(${LADO}, uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
-        c = mix(c, mix(sol, luna, uLuna), disco*(1. - smoothstep(.2, .7, uGris)));
+        c = mix(c, mix(sol, luna, uLuna), disco*smoothstep(-.013, -.005, e)*(1. - smoothstep(.2, .7, uGris))); // debajo del horizonte no hay astro: ahí las sierras se deshacen y se transparentaba (876)
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

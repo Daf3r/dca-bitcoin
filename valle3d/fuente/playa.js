@@ -4,6 +4,7 @@ import * as T from 'three';
 import { arboleda, COCOS, LANCHA, obraDelApeadero, tierra } from './apeadero.js';
 import { halos } from './camino.js';
 import { arma as junta } from './enseres.js';
+import { DURA } from './humareda.js';
 import { mate, RUIDO } from './materiales.js';
 import { olas } from './olas-playa.js';
 import { P } from './plantas.js';
@@ -165,13 +166,13 @@ function conduce({ piezas, humo, tt, rueda, viva, chimenea }, t) {
     g.rotation.y = rumbo(q);
   });
   rueda(v.s); viva(t, 1 - v.para);
-  // Bufa parado y echa humo al andar: bocanadas que suben, se abren y se deshacen, como en el viaducto.
-  const N = humo.count, DURA = 3.4, [cx, cy] = tubo;
+  // Bufa parado y echa humo al andar, con las mismas bocanadas del viaducto (tren.js): una cada décima, y de cada cuatro, tres.
+  const N = humo.count, CADA = 0.1, largo = DURA(), [cx, cy] = tubo;
   for (let i = 0; i < N; i++) {
-    const cada = DURA / N, k = floor(w / cada) - i, edad = w - k * cada, u = edad / DURA, nace = delTren(k * cada), a = sin(k * 12.9) * 0.5 + 0.5, b = sin(k * 7.7 + 1.3) * 0.5 + 0.5;
-    if (!nace || nace.s < BOCA || k % 4 === 3 || (nace.para > 0.5 && k % 12 > 2)) { humo.userData.pon(i, 0, 0, 0, 0); continue; }
-    const p = en(nace.s + cx), r = 0.17 + 0.07 * a + (0.75 + 0.45 * a) * u ** 0.62;
-    humo.userData.pon(i, p.x + u * 0.9 + (a - 0.5) * 0.6 * u, RIEL + cy + 0.05 + 0.7 * (1 - Math.exp(-u * 9)) + 1.7 * u, p.z + (b - 0.5) * 0.8 * u, r, u, a, 0.94);
+    const k = floor(w / CADA) - i, edad = w - k * CADA, u = edad / (N * CADA * largo), nace = delTren(k * CADA), a = sin(k * 12.9) * 0.5 + 0.5, b = sin(k * 7.7 + 1.3) * 0.5 + 0.5, quieto = nace?.para > 0.5;
+    if (!nace || u > 1 || nace.s < BOCA || (quieto ? k % 21 > 4 : k % 4 === 3)) { humo.userData.pon(i, 0, 0, 0, 0); continue; }
+    const p = en(nace.s + cx), r = (0.16 + 0.06 * a + (0.62 + 0.36 * a) * u ** 0.62) * (quieto ? 0.72 : [1, 0.94, 0.74][k % 4]);
+    humo.userData.pon(i, p.x + u * 0.9 + (a - 0.5) * 0.6 * u, RIEL + cy + 0.05 + 0.7 * (1 - Math.exp(-u * 6)) + 1.15 * u * largo, p.z + (b - 0.5) * 0.8 * u, r, u, a, mezcla(0.96, 0.8, u));
   }
   humo.instanceMatrix.needsUpdate = true;
 }

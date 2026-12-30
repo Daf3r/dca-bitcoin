@@ -92,7 +92,7 @@ Al 29 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`
 | Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | La recibe del pulido |
 | La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | Faltan sus colores |
 | El paisaje «bien pro» | En rama [873] | En rama [874] | En rama [875] | Falta |
-| Tren propio | Falta | Falta: es el del valle con otro color | Falta: es el del valle con otro color | Falta proponerlo |
+| Tren propio | En rama [876] | En rama [876] | En rama [876] | Falta proponerlo |
 | Barrido de lo liso | Hecho; queda corregir | Hecho; queda corregir | Hecho; queda corregir | Hecho; queda corregir |
 | El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Falta |
 | Las veinte tomas nuevas de la tele | Aprobadas, por montar | Aprobadas, por montar | Aprobadas, por montar | Falta |

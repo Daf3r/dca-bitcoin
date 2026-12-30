@@ -4,6 +4,7 @@
 //   UNO=1 node peso-mundo.mjs [mundo…]    (667) y además cada lugar de la orilla, uno por uno
 //   DIA=uvas,meta node peso-mundo.mjs [mundo…]   solo los días que lleven eso en el nombre
 //   SIN_LETRERO=1 node peso-mundo.mjs [mundo…]   (697) sin el letrero del prado, para ver lo que suma: va siempre, con las medidas que le da la app en cada pantalla
+//   EN=4 node peso-mundo.mjs [mundo…]   (876) en ese segundo del reloj (40): al 4, el tren cruza el puente en la portada y en la tele
 //   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en cinco fechas y dos pantallas, la portada y la maqueta: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -38,7 +39,7 @@ if (process.env.DIA) for (const k of Object.keys(DIAS)) if (!process.env.DIA.spl
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
 import { LUGARES as HAY } from './lago.js';
 import { montar } from './montar.js';
-let hasta = -9;
+let hasta = -9; const EN = ${Number(process.env.EN ?? 40)};
 // Primero los que hay en todos los mapas y después los propios de este, con «Tú» en lo suyo.
 const DE_TODOS = ['faro', 'molino', 'embarcadero', 'arco', 'garzas', 'vado', 'escalinata', 'ninfas'], PROPIOS = Object.keys(HAY).filter((id) => id !== 'prado' && !DE_TODOS.includes(id));
 const LUGARES = [...DE_TODOS, ...PROPIOS].map((id) => { const ancho = ['arco', 'escalinata', 'dedal', 'puntada', 'aleta', 'perla'].includes(id) ? 36 : 18; hasta += ancho; return { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: hasta - ancho / 2, hecho: false }; });
@@ -51,7 +52,7 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
   if (!solo) v.plantaPoste();
   let calls = 0, triangles = 0;
   // Con «foto», cada cuadro lleva de una vez lo que la app reparte entre varios: el espejo del agua, las sombras y la escena. Es lo más caro que puede salir.
-  for (let i = 0; i < 3 && !solo; i++) { v.cuadro({ t: 40 + i }); calls = Math.max(calls, v.info.calls); triangles = Math.max(triangles, v.info.triangles); }
+  for (let i = 0; i < 3 && !solo; i++) { v.cuadro({ t: EN + i }); calls = Math.max(calls, v.info.calls); triangles = Math.max(triangles, v.info.triangles); }
   // (664) Y desde la otra orilla, lugar por lugar, y sobre la mesa: lo que más pese de cada una.
   const uno = {}, otros = { orilla: [0, 0, ''], maqueta: [0, 0, ''], tele: [0, 0, ''], compra: [0, 0, ''] }, anota = (k, n) => { const [a, b, c] = otros[k]; otros[k] = [Math.max(a, v.info.calls), Math.max(b, v.info.triangles), v.info.triangles > b ? n : c]; };
   if (!solo && !op.dia.pueblo) {
@@ -65,7 +66,7 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
   // (681) La tele, con su letrero, y todo el vuelo hasta «Tú» a varias alturas del camino.
   if (!solo && an > 1000) {
     v.ve('portada', 0); v.tele.pon(true); v.tele.letrero.ve('a', true);
-    for (let i = 0; i < 3; i++) { v.cuadro({ t: 40 + i }); anota('tele', ''); } // a la misma hora que la portada
+    for (let i = 0; i < 3; i++) { v.cuadro({ t: EN + i }); anota('tele', ''); } // a la misma hora que la portada
     for (const a of [0.12, 0.35, 0.6, 0.85]) {
       v.sube(a); v.ve('portada', 0); v.cuadro({ t: 40 }); v.tele.aTu(2, a);
       for (let i = 0; i < 12; i++) { v.cuadro({ t: 40 + i * 0.2, dt: 0.2 }); anota('compra', 'con ' + a + ' de altitud, a ' + Math.round(v.tele.va * 100) + ' % del vuelo'); }

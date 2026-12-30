@@ -2,6 +2,7 @@
 // el siguiente, así que tres seguidos hacen un paisaje. `node lugares.mjs` saca sus fotos; a la app entran solo los que ya están en la orilla (lago.js).
 import * as T from 'three';
 import { EMPINA, tejado } from './aldea.js';
+import { hay } from './aparte.js';
 import { roca, brillo, halos, ventana } from './camino.js';
 import { fondoDeFranja } from './confines.js';
 import { LISTAS } from './horas.js';
@@ -343,7 +344,7 @@ function tren(m, v, G) {
   luces(m, v, Array.from({ length: 12 }, (_, i) => [X - 5.9 + i * 1.07, H + 0.02, Z + 0.93]), 0.24, 0.3);
   let a = X + 2.6;
   const E = 0.64;
-  const { taller } = elTren().userData; taller.fino();
+  const { taller } = elTren(hay('tren-vestido')).userData; taller.fino();
   for (const [i, [g]] of taller.piezas.slice(0, 3).entries()) { // (876) el de este mapa, tal como anda por el puente
     g.visible = true; g.traverse((o) => { o.layers.set(0); }); g.remove(g.children[3]);
     g.scale.setScalar(E);

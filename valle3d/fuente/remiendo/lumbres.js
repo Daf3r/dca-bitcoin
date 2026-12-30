@@ -2,7 +2,7 @@
 import { Vector3, Vector4 } from 'three';
 
 /** Las luces fijas de este mundo, además de los faroles: [x, y, z, alcance]. Los faroles de la playa (orilla-playa.js) y el del espantapájaros (espantajo.js). Alumbran la arena, los botones y el maíz sin gastar una lámpara. El último, solo mientras hay milpa (`uMilpa`). */
-const FIJAS = [[-76.6, 2.2, -46.9, 8.5], [-49.6, 2.1, -41.5, 8.5], [-70.2, 1.3, -45.6, 6.5], [-62.6, 1.3, -44.6, 6.5], [-85.4, 1.2, -48.2, 6.5], [19.14, 4.57, 88.82, 8.5]], n = (v) => v.toFixed(2);
+const FIJAS = [[-76.6, 2.2, -46.9, 8.5], [-42.3, 3.25, -43.5, 8.5], [-70.2, 1.3, -45.6, 6.5], [-62.6, 1.3, -44.6, 6.5], [-85.4, 1.2, -48.2, 6.5], [19.14, 4.57, 88.82, 8.5]], n = (v) => v.toFixed(2);
 /** Lo que necesita declarado. */
 export const DECLARA = 'uniform float uMilpa;';
 export const LUMBRES = /* glsl */ `

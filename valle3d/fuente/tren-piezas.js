@@ -19,7 +19,7 @@ class Lejos extends Modelo {
   pon(g, c, o = {}) {
     if (!g.boundingBox) g.computeBoundingBox();
     const s = o.s ?? 1, [a, b] = g.boundingBox.getSize(V0).multiply({ x: s * (o.sx ?? 1), y: s * (o.sy ?? 1), z: s * (o.sz ?? 1) }).toArray().map(abs).sort((x, y) => y - x);
-    return a < 0.17 || b < 0.042 ? this : super.pon(g, c, o);
+    return a < 0.17 || b < 0.042 ? this : super.pon(g, c, b < 0.2 ? { ...o, sinSombra: true } : o); // un palito no llega a dos puntos: su sombra no se ve
   }
   bloque(w, h, d, c, o) { return this.caja(w, h, d, c, o); }
   esfera(r, c, o = {}) { return super.esfera(r, c, { ...o, m: 4 }); }
@@ -275,7 +275,7 @@ export function bultos(m, gente) {
       for (const s of [-1, 1]) bola(0.065 * k, P, como === 'saluda' && s > 0 ? { x: 0.25 * k, y: 0.64 * k, z: 0.22 * k } : { x: s * 0.15 * k, y: 0.45 * k, z: 0.27 * k }, 5);
       if (de('libro')) pon(new T.BoxGeometry(0.3 * k, 0.18 * k, 0.03 * k), de('libro')[1], { y: 0.5 * k, z: 0.29 * k, rx: -0.4 });
       m.en({ y: 0.69 * k, ry: gira * 1.3, rx: baja * 0.3 }, () => {
-        bola(0.25 * k, P, { sx: 1.06, sy: 0.94, sz: 0.94 }, 9); bola(0.095 * k, '#fffdf8', { y: -0.06 * k, z: 0.215 * k, sx: 1.25, sy: 0.85 }, 6);
+        bola(0.25 * k, P, { sx: 1.06, sy: 0.94, sz: 0.94 }, 7); bola(0.095 * k, '#fffdf8', { y: -0.06 * k, z: 0.215 * k, sx: 1.25, sy: 0.85 }, 6);
         for (const s of [-1, 1]) {
           bola(0.075 * k, P, { x: s * 0.18 * k, y: 0.2 * k, sz: 0.6 }, 5); pon(new T.OctahedronGeometry(0.04 * k, 0), '#f0a08c', { x: s * 0.165 * k, y: -0.075 * k, z: 0.185 * k, sy: 0.7, sz: 0.5 });
           pon(new T.OctahedronGeometry(0.036 * k, 0), '#241a18', { x: s * 0.088 * k, y: 0.02 * k, z: 0.222 * k, sy: duerme ? 0.35 : 1.25, sz: 0.6 });

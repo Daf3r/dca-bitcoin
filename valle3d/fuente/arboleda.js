@@ -88,7 +88,8 @@ export function pino(n = 9, hondo = 0.1, tonos = [['#2a5c42', '#8cc79b'], ['#245
   }
   m.pon(new T.ConeGeometry(0.1, 0.62, 4, 1, true), tonos[0], { y: 3.42 * alto });
   h.en(m);
-  return m.geometria();
+  const g = m.geometria(); if (n > 8) g.userData.deMesa = () => pino(7, hondo, tonos); // (876) en la maqueta caben cientos y se miran de más lejos (maqueta-corte.js)
+  return g;
 }
 const chicos = [];
 /** Uno de los pinos sueltos de los riscos, ya en su sitio: el mismo con menos ramas y el tronco más hondo, que en lo empinado se le veía el corte. Con `nieve`, las puntas blancas. */

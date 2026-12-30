@@ -21,7 +21,7 @@ export function rincon({ piso, veg }) {
       vistos.add(id); k++;
       const y = en(x, z), n = o.instanceMatrix.count;
       if (alto > 2.6) { (n < 2 ? arbolGrande : alto > 3.4 ? pinoTejido : arbolDeOvillos)(m, x, y, z, s * 0.98, az, k); marca(x, z, 0.9 * s, 0.7); marca(x, z, 2.1 * s, 0.4); }
-      else if (hierba) { if (max.x - min.x > 0 && k % 5 === 0) florDeBoton(m, x, y, z, 0.8 + s * 0.4, az, k); else hebras(m, x, y, z, s * 1.05, az, k); }
+      else if (hierba) { m.raso = true; /* (876) el zacate no hace sombra en ningún mapa, y este era el que más pesaba en las fiestas */ if (max.x - min.x > 0 && k % 5 === 0) florDeBoton(m, x, y, z, 0.8 + s * 0.4, az, k); else hebras(m, x, y, z, s * 1.05, az, k); m.raso = false; }
       else if (o.geometry.attributes.color && alto < 0.8) { piedraDeFieltro(m, x, y, z, s * 0.95, az); marca(x, z, 0.95 * s, 0.7); }
       else { alfiletero(m, x, y, z, s * 1.05, az, k); marca(x, z, 0.95 * s, 0.7); }
     }

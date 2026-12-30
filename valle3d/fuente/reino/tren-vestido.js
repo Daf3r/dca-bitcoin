@@ -121,6 +121,8 @@ export function maquina(suelta = false) {
   return [m, v, c];
 }
 
+/** Las ventanas del primer vagón con la cortina corrida: la de junto a la puerta tapa a quien se levanta para bajar (forasteros.js). */
+const CORRIDAS = [[1.0, 1], [-1.58, -1]];
 /** La panza de una carroza: el costado de `a` a `b`, que abajo se mete y al medio sale. */
 function panza(m, a, b, y0, y1, z, l, c, de = 'pintura') {
   const f = new T.Shape(), h = y1 - y0, P = [[0.09, 0], [0.03, h * 0.18], [-0.03, h * 0.46], [-0.025, h * 0.74], [0.01, h]];
@@ -242,7 +244,7 @@ function hojaDe(m, v, c, o, l = 1, z = 0.7) {
   m.caja(0.05, 1.4, 0.03, ORO, { y: 1.47, z: (z + 0.03) * l, de: 'metal' }).cil(0.022, 0.022, 0.18, ORO, { x: 0.5, y: 1.44, z: (z + 0.07) * l, n: 6, de: 'metal' });
 }
 export function hoja() { const m = pieza(), v = pieza(); hojaDe(m, v, ANIL, NOCHE, 1, 0.74); return [m, v]; }
-export const abierto = () => { const { m, v } = coche(ANIL, NOCHE, VINO, { abierto: true }); return [m, v]; };
+export const abierto = () => { const { m, v } = coche(ANIL, NOCHE, VINO, { abierto: true, corridas: CORRIDAS }); return [m, v]; };
 
 /** El último: medio salón y, atrás, el balcón con balaustres de marfil bajo un dosel de terciopelo. */
 function balcon() {
@@ -285,8 +287,8 @@ const RUEDA = [0.33, { n: 12, rayo: ORO, llanta: NOCHE, cubo: MARFIL }], EJES = 
 /** Quien va en una ventana: detrás del antepecho, de los codos para arriba y de cara a quien mira. `l`, de qué lado. En la última ventana se recuesta hacia adentro: la pared está pegada. */
 const enVentana = (como, x, l, ropa, ry = 0) => ({ como, ropa, hacia: Math.abs(x) > 1.4 ? Math.sign(x * l) : 0, x: Math.abs(x) > 1.4 ? x * 0.965 : x, y: 1.18, z: 0.36 * l, ry: (l > 0 ? 0 : PI) + ry, alto: 0.87, corta: 30 });
 export const COCHES = [
-  { arma: () => coche(ANIL, NOCHE, VINO, { corridas: [[1.0, 1], [-1.58, -1]] }), ejes: EJES, gente: [
-    enVentana('mira', -1.0, 1, [['boina', '#8a2f45', '#fff4e0'], ['capita', '#8a2f45', ORO, MARFIL]], 0.06), enVentana('saluda', 1.58, 1, [['capita', '#e2ad45', '#fff1dc', VINO]], -0.06), enVentana('lee', 1.0, -1, [['capita', '#3d62b4', ORO, MARFIL], ['libro', NOCHE]])] },
+  { arma: () => coche(ANIL, NOCHE, VINO, { corridas: CORRIDAS }), ejes: EJES, gente: [
+    enVentana('mira', -1.0, 1, [['boina', '#8a2f45', '#fff4e0'], ['capita', '#8a2f45', ORO, MARFIL]], 0.06), enVentana('saluda', 1.58, 1, [['capita', '#e2ad45', '#fff1dc', VINO]], -0.06), enVentana('lee', -1.0, -1, [['capita', '#3d62b4', ORO, MARFIL], ['libro', NOCHE]])] },
   { arma: () => coche(VINO, VINO_O, ANIL, { equipaje: true, corridas: [[-1.0, 1], [1.58, -1]] }), ejes: EJES, gente: [
     enVentana('lee', -1.58, 1, [['boina', '#3d62b4', '#f6d9a0'], ['capita', '#3d62b4', ORO, MARFIL], ['libro', '#8a2f45']], 0.1), enVentana('duerme', 1.0, 1, [['bufanda', '#efe3c9', '#8a2f45'], ['punto', '#5b3f86', '#efe3c9']], 0.05), enVentana('saluda', -1.0, -1, [['boina', '#2f6f5b', '#fff4e0']])] },
   { arma: balcon, ejes: EJES, gente: [

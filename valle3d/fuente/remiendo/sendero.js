@@ -154,7 +154,7 @@ export function hieloDelCamino() {
 }
 /** El hilo: puntadas gordas por la cara de la orilla, de agujero a agujero. Cosidas hasta `uTu`; lo que falta, tiza y agujeros. Una llamada. La aguja la lleva «Tú» (ropa-mundo.js). */
 export function hiloDelCamino() {
-  const P = [], N = [], A = [], I = [], L = largos.at(-1), LL = 1.62, HU = 0.5, NR = 8, NC = 8;
+  const P = [], N = [], A = [], I = [], L = largos.at(-1), LL = 1.62, HU = 0.5, NR = 7, NC = 6;
   const v = (p, n, s, u, g, c) => { P.push(...p); N.push(...n); A.push(s, u, g, c); return P.length / 3 - 1; };
   const echa = (q, s0, Lu, h) => { const b = P.length / 3, p = q.attributes.position, no = q.attributes.normal, uv = q.attributes.uv; for (let i = 0; i < p.count; i++) v([p.getX(i), p.getY(i), p.getZ(i)], [no.getX(i), no.getY(i), no.getZ(i)], s0 + uv.getX(i) * Lu, h, 0, 3); for (const i of q.index.array) I.push(b + i); };
   for (let s = 0.4; s + LL < L; s += LL + HU) {
