@@ -1,4 +1,4 @@
-// La laguna que dejó el casco queda por encima de la del pueblo. Sin reflejo ni segunda cámara.
+// La laguna alta toma los colores del mar. Los destellos se calculan en el agua sin una segunda cámara.
 import * as T from 'three';
 import { AGUA_ALTA, radioLago } from './monte.js';
 import { TAU, paso, semilla } from './forma.js';

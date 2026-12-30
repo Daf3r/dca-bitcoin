@@ -1,5 +1,5 @@
-// Solo en las Islas. La copa usa el nervio, el relieve «hoja» y la corteza
-// de deHojas del pulido común. Cada limbo se dobla por el nervio central.
+// La copa de las Islas comparte el relieve de las hojas y la corteza del valle.
+// Cada limbo se dobla por el nervio central.
 import { copa } from '../arboleda.js';
 import { Modelo, semilla } from './util.js';
 
