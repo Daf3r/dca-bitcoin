@@ -47,7 +47,7 @@ function toalla(m, x, z, ry, a, b) {
   for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) { const u = (i / n - 0.5) * L, v = (j / k - 0.5) * W, px = x + v * c + u * s, pz = z - v * s + u * c; pos.push(px, arena(px, pz) + 0.06, pz); tono[i % 4 < 2 ? 0 : 1].toArray(col, col.length); if (i < n && j < k) { const q = i * (k + 1) + j, r = q + k + 1; ix.push(q, r, q + 1, q + 1, r, r + 1); } }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals();
-  m.pon(g, new Float32Array(col));
+  m.pon(g, new Float32Array(col), { de: 'tela' });
 }
 /** Dónde está cada cosa. */
 const CASTILLO = aqui(-70.6, 3.4), SOMBRA = aqui(-64.9, 7.6), JUEGO = [aqui(-56.2, 6.4), aqui(-49.9, 5.8)];

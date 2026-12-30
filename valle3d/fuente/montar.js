@@ -1756,7 +1756,7 @@ export async function montar(lienzo, op) {
     her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta), sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), estrellas: cieloAbierto.abajo, llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     if (mirador) {
       const cerca = cual === 'mirador' || (saleDe === 'mirador' && tP < 1);
-      const alta = mirador.mueve(reloj, laHora(), as, reposo.matches && !FOTO, cerca, Boolean(dia.hermanos));
+      const alta = mirador.mueve(reloj, laHora(), as, reposo.matches && !FOTO, cerca, Boolean(dia.hermanos), an < 1260 || al < 560 ? al : 0);
       const visita = mirador.visitas.estreno();
       if (alta || visita) {
         const nuevos = [];

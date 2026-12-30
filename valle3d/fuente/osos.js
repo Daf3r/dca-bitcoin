@@ -17,7 +17,7 @@ import { mochila } from './tu-comun.js';
 import { deCamino, encimaTu, vistenTu } from './tu-mapa.js';
 import { vistenVecinos } from './ropa-vecinos.js';
 import { tela as deAqui, tintura, traduce } from './tinta.js';
-import { mezcla, Modelo, paso, tabla, tope } from './util.js';
+import { mezcla, mezclaColor, Modelo, paso, tabla, tope } from './util.js';
 import { CAPAS } from './texturas.js';
 
 const PELO = '#fffaf2', HOCICO = '#fff1e3', NARIZ = '#2a1512', RUBOR = '#f7a68e', OREJA = '#ee9f88', CEJA = '#b98a66', ALMOHADA = '#f0a58c', BLANCO = '#ffffff';
@@ -638,8 +638,10 @@ const VESTIR = {
     PIEZAS.globero.gorro(m);
     m.hueso = SUELTO;
     const GL = [[27, 125, 0, '#2f8fd0', 1.04], [52, 129, -4, '#f2a32c', 1.04], [40, 108, 15, '#f58aa2', 1.08], [66, 107, 6, '#1f9f86', 1], [54, 92, 19, '#e4442f', 0.96]];
-    for (const [x, y, z, c, k] of GL) {
-      m.torno([[0, -17], [2.2, -15.6], [5.4, -12.6], [8.6, -8.4], [11.2, -3.4], [12.6, 1.4], [12.8, 5], [12, 8.6], [10.2, 11.6], [7.4, 14], [3.9, 15.5], [0, 16]], c, { x, y, z, s: k, n: 30 }).cil(2.6, 0.7, 2.6, c, { x, y: y - 17.6 * k, z, n: 10 });
+    for (const [x, y, z, base, k] of GL) {
+      // (878) De gajos, más oscuros junto al nudo, donde el hule está menos estirado: eran bolas de un solo color.
+      const c = m.tinte?.(base) ?? base, G = [mezclaColor(c, '#5a1230', 0.13), c, mezclaColor(c, '#ffffff', 0.24)], gajos = (X, Y, Z) => mezclaColor(G[Math.floor((Math.atan2(Z, X) / Math.PI + 1) * 5 + 0.01) % 2 ? 2 : 1], G[0], sua(4, -15, Y));
+      m.torno([[0, -17], [2.2, -15.6], [5.4, -12.6], [8.6, -8.4], [11.2, -3.4], [12.6, 1.4], [12.8, 5], [12, 8.6], [10.2, 11.6], [7.4, 14], [3.9, 15.5], [0, 16]], gajos, { x, y, z, s: k, n: 30 }).cil(2.6, 0.7, 2.6, c, { x, y: y - 17.6 * k, z, n: 10 });
       m.sin(() => {
         m.esfera(1, '#ffffff', { x: x - 6.4 * k, y: y + 7 * k, z: z + 8.2 * k, sx: 1.6, sy: 3.4, sz: 1, rz: -0.5, n: 10 });
         m.tubo([[33, 52, 14], [mezcla(33, x, 0.45), mezcla(52, y - 18, 0.55), mezcla(14, z, 0.5)], [x, y - 18 * k, z]], 0.42, '#5a3320', { n: 5, tramos: 10 });

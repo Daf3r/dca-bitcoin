@@ -160,7 +160,7 @@ function olas() {
   for (let j = 0; j <= k; j++) for (let i = 0; i <= n; i++) {
     const x = mezcla(x0, x1, i / n), s = mezcla(S0, S1, j / k), z = orillaEn(x) - s;
     pos.push(x, max(AGUA + 0.04, arena(x, z) + 0.045), z);
-    que.push(s, paso(0, 6, x - x0) * paso(0, 5, x1 - x));
+    que.push(s, paso(0, 6, x - x0) * paso(4, 9, x1 - x)); // (878) se acaba antes de la montaña: la espuma se le subía al pasto
     if (i < n && j < k) { const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); }
   }
   const g = new T.BufferGeometry();

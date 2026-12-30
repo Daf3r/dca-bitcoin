@@ -82,7 +82,8 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       // (869) Cada suelo con su textura (texturas.js), en una sola lectura: la del que manda en ese punto.
       float capaS = nieve > .5 ? CAPA_NIEVE : roca > .5 ? CAPA_ROCA : are > .5 ? CAPA_ARENA : max(sen, moj) + (roto - .5)*.45 > .60 ? CAPA_TIERRA : CAPA_ZACATE;
       ${suya.capa}
-      float dur0 = max(roca, nieve); vec3 gS; vec2 tS = grano(P, nm, capaS, 0., gS), mS = vec2(m2 - .47, hn - .47)*mix(1.5, .5, roca); float empina = 1. - .5*(1. - dur0)*smoothstep(.10, .34, inc); gS *= empina; // en lo empinado el zacate se ve de punta: con menos, para que no parezca pelaje
+      float dur0 = max(roca, nieve); vec3 gS; vec3 xS = dFdx(P), yS = dFdy(P); vec2 tS = granoDe(P, xS, yS, nm, capaS, 0., gS), mS = vec2(m2 - .47, hn - .47)*mix(1.5, .5, roca); float junto = smoothstep(32., 9., distance(cameraPosition, P)); if (junto > 0.) { vec3 gF; vec2 tF = granoDe(P*3.7 + 1.3, xS*3.7, yS*3.7, nm, capaS, 0., gF); tS += tF*.75*junto; gS += gF*.6*junto; } // (878) a pocos pasos, el mismo suelo otra vez y más menudo: con uno solo se veía borroso
+      float empina = 1. - .5*(1. - dur0)*smoothstep(.10, .34, inc); gS *= empina; // en lo empinado el zacate se ve de punta: con menos, para que no parezca pelaje
       c *= 1. + uTrama.x*(tS.x*mix(1.1, .8, roca)*empina + mS.x*.22 + roca*((g1.x - .5)*.34 + (g2.y - .5)*.12)); c *= 1. + uTrama.x*mS.y*vec3(.16, .03, -.10);
       float hiloPrado = 0.;
       if (P.z > 110. && P.z < 147. && abs(P.x) < 54.) {

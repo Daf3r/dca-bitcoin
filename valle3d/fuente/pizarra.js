@@ -139,7 +139,9 @@ export const encala = (color) => { const cal = mezclaColor(color, '#f4ead2', 0.4
 export function buhardilla(m, v, x, y, z, cal, semi) {
   const g = 1.9, u = 2;
   m.pon(prisma(g, u, 1.5), cal, { x, y, z: z - 0.85 });
-  for (const k of [-1, 1]) m.bloque(hypot(u, g / 2) + 0.42, 0.13, 2, ANILES[(semi + (k > 0 ? 1 : 0)) % 5], { x: x + k * (g / 4 + 0.1), y: y + u / 2 + 0.02, z: z - 0.68, rz: -k * atan2(u, g / 2), r: 0.03 });
+  // (878) Su techito, en cuatro hileras de pizarra que se montan una sobre otra, como el tejado de la casa.
+  const L = hypot(u, g / 2) + 0.42;
+  for (const k of [-1, 1]) m.en({ x: x + k * (g / 4 + 0.1), y: y + u / 2 + 0.02, z: z - 0.68, rz: -k * atan2(u, g / 2) }, () => { for (let i = 0; i < 4; i++) m.caja(L / 4 + 0.05, 0.09, 2 + (i % 2) * 0.05, ANILES[(semi + i + (k > 0 ? 1 : 0)) % 5], { x: k * (i - 1.5) * (L / 4), y: 0.03, rz: k * 0.09 }); });
   ventanaArco(m, v, x, y + 0.62, z - 0.06, 0.5, 0.78, VIGA, 0);
   m.pon(new T.ConeGeometry(0.09, 0.5, 6), ORO, { x, y: y + u + 0.4, z: z + 0.2 });
 }
