@@ -87,5 +87,12 @@
   "firma-planetario-noche": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}},
   "firma-sol-dia": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}},
   "firma-sol-noche": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}},
-  "fecha-botas": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}}
+  "fecha-botas": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}},
+  "foto-vista-alba": {"p": [13, 6.4, 141], "o": [7, 10.2, 92], "fov": 33.5},
+  "foto-vista-dia": {"p": [13, 6.4, 141], "o": [7, 10.2, 92], "fov": 33.5},
+  "foto-vista-tarde": {"p": [13, 6.4, 141], "o": [7, 10.2, 92], "fov": 33.5},
+  "foto-vista-noche": {"p": [13, 6.4, 141], "o": [7, 10.2, 92], "fov": 33.5},
+  "foto-vista-gris": {"p": [13, 6.4, 141], "o": [7, 10.2, 92], "fov": 33.5},
+  "foto-vista-lluvia": {"p": [13, 6.4, 141], "o": [7, 10.2, 92], "fov": 33.5},
+  "foto-vista-arco": {"p": [13, 6.4, 141], "o": [7, 10.2, 92], "fov": 33.5}
 }

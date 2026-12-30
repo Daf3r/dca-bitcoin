@@ -26,7 +26,7 @@ export const muro = hecho('salitre', function muro(m, w, d, h, color, { e = 3.4,
 });
 /** Zócalo de piedra de coral: piedras redondas, desparejas, sobre un ruedo más oscuro. `frente`: solo las que se ven. */
 export const zocalo = hecho('estrella', function zocalo(m, w, d, alto, { e = 3.4, sem = 1, C = ['#e9cfae', '#f3dcc0', '#e2b9a0'], n = 22, bulto = true, libre } = {}) {
-  const az = semilla(sem * 19 + 4); ronda(m, 2, n, (a, i) => { const k = [0.1, 0.12, 0.0][i], [x, z] = planta(a, w * 1.03 + k * 2, d * 1.03 + k * 2, e); return [x, [-1.5, alto * 0.9, alto][i], z, i === 2 ? C[1] : sombra(C[0], 0.72)]; });
+  const az = semilla(sem * 19 + 4); ronda(m, 2, n, (a, i) => { let k = [0.1, 0.12, 0.0][i], [x, z] = planta(a, w * 1.03 + k * 2, d * 1.03 + k * 2, e); if (libre !== undefined && z > 0 && abs(x - libre) < 0.8) { k = -0.16; z = planta(a, w * 1.03 + k * 2, d * 1.03 + k * 2, e)[1]; } return [x, [-1.5, alto * 0.9, alto][i], z, i === 2 ? C[1] : sombra(C[0], 0.72)]; }); // delante de la puerta se mete: si no, le tapaba el pie
   if (!bulto) return; const L = (w + d) * 1.72, N = Math.round(L / 0.62);
   for (let i = 0; i < N; i++) { const a = ((i + az() * 0.3) / N) * ARO, [x, z] = planta(a, w * 1.03 + 0.2, d * 1.03 + 0.2, e); if (z < -d * 0.3 || (libre !== undefined && z > 0 && abs(x - libre) < 0.95)) continue; m.esfera(1, C[Math.floor(az() * 3)], { x, y: alto * (0.3 + (i % 2) * 0.3), z, ry: Math.atan2(x / w, z / d), sx: 0.3 + az() * 0.09, sy: alto * (0.3 + az() * 0.08), sz: 0.13, n: 7, m: 5 }); }
 });
