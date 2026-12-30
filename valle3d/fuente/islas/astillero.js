@@ -44,6 +44,28 @@ function ampliar(a,n,Tipo) {
   return b;
 }
 const color8 = x => Math.min(255,x*255+.5);
+// CylinderGeometry repite el centro de cada tapa una vez por triángulo.
+// En los moldes con tinta uniforme los radios pueden compartir ese punto.
+// Solo se hace al crear el molde. Los dos cantos mantienen sus UV distintas.
+function tapas(g) {
+  const {position:p,normal:n}=g.attributes, caras=new Map(), orden=new Uint16Array(p.count);
+  const datos=Object.values(g.attributes);
+  let fin=0;
+  for(let i=0;i<p.count;i++) {
+    const y=n.getY(i);
+    if(Math.abs(y)===1 && p.getX(i)===0 && p.getZ(i)===0) {
+      if(caras.has(y)) { orden[i]=caras.get(y); continue; }
+      caras.set(y,fin);
+    }
+    if(i!==fin) for(const a of datos) a.copyAt(fin,a,i);
+    orden[i]=fin++;
+  }
+  for(let i=0;i<g.index.count;i++) g.index.setX(i,orden[g.index.getX(i)]);
+  for(const [nombre,a] of Object.entries(g.attributes))
+    g.setAttribute(nombre,new T.BufferAttribute(a.array.subarray(0,fin*a.itemSize),a.itemSize));
+  return g;
+}
+
 class Lote {
   constructor(moldes, detalle) {
     this.moldes = moldes;
@@ -159,7 +181,11 @@ class Lote {
   }
   cilindro(p,r,h,c,m = M.madera,n = 12,rot) {
     const [a,b] = Array.isArray(r) ? r : [r,r], ancho = Math.max(a,b);
-    const g = this.molde('c'+[n,a/ancho,b/ancho], () => new T.CylinderGeometry(b/ancho,a/ancho,1,n));
+    const distinta=typeof c==='function';
+    const g = this.molde((distinta?'cv':'c')+[n,a/ancho,b/ancho], () => {
+      const molde=new T.CylinderGeometry(b/ancho,a/ancho,1,n);
+      return distinta ? molde : tapas(molde);
+    });
     this.poner(g,p,c,m,rot,[ancho,h,ancho],h,Math.PI*(a+b));
   }
   palo(a,b,r,c,m = M.madera,n = 7) {
