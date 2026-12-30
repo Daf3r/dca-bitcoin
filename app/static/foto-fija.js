@@ -143,7 +143,7 @@ function quita() {
   camina = 0;
   foto.quita();
   capa.remove();
-  foto = null;
+  foto = capa = rot = null;
 }
 document.addEventListener('libro:montana', pinta);
 new MutationObserver(() => pinta()).observe(raiz, { attributeFilter: ['data-fija'] });

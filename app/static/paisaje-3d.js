@@ -23,7 +23,8 @@ import { elPueblo, noticiaDelPueblo } from './el-pueblo.js';
 import * as lugares from './lugares-pestana.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
-const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
+const conPaisaje = () => conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
+const permitido = () => tresD() && conPaisaje();
 /** (512) Los días en que se llegó a una meta: la última parada y las etapas del camino. Esa noche se acampa ahí, en la orilla. */
 let llegadas = /** @type {string[]} */ ([]);
 const miraLlegadas = () => { llegadas = [rutaCercana().ultima?.fecha, ...(R.camino ?? []).map((q) => q.fecha)].filter(Boolean); };
@@ -106,10 +107,16 @@ function sigueAlLetrero() {
     if (n.hasAttribute('data-lejos') !== lejos) n.toggleAttribute('data-lejos', lejos);
   }
 }
-async function encender() {
-  if (lienzo || fallos > 1 || !permitido() || !S.cargado) return;
+// (890) Al volver puede haber tarjeta otra vez. Se prueba una vez, aunque se agotaran los dos intentos
+// normales. Mientras no vuelva, los cambios del paisaje no han de montar y desmontar el valle sin parar.
+function reintenta() {
+  if (fallos && !document.hidden) encender(true);
+}
+async function encender(alVolver = false) {
+  if (lienzo || !S.cargado || !conPaisaje() || (!alVolver && (fallos > 1 || !tresD()))) return;
   if (!sigueLaTarjeta()) { fallos = 2; avisa(false); return; }
   const mio = Object.assign(document.createElement('canvas'), { className: 'valle-3d' });
+  mio.addEventListener('webglcontextrestored', reintenta, { once: true });
   lienzo = mio;
   const esperaba = raiz.hasAttribute('data-espera3d');
   capa = Object.assign(document.createElement('div'), { className: 'v3-rotulos', hidden: true });
@@ -119,6 +126,10 @@ async function encender() {
   host.after(lienzo, capa);
   try {
     const { montar } = await import(window.libroEfectos.moduloDelValle(import.meta.url)), { esc, alt } = sitio();
+    // Se puede apagar el 3D durante la descarga o mientras se arma. No dejar las pestañas
+    // enganchadas a un valle que ya se destruyó ni reservarle una franja en el dibujo.
+    if (lienzo !== mio) return;
+    if (!permitido()) { apagar(); return; }
     rot = rotulero(capa, () => valle, [dice, globo]);
     rot.rotulos(esc);
     puesto = esc.campos.join();
@@ -130,6 +141,7 @@ async function encender() {
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
     if (lienzo !== mio) { v.destruye(); return; }
+    if (!permitido()) { v.destruye(); apagar(); return; }
     valle = v;
     lienzo.addEventListener('click', saluda);
     farol = escuchaFaroles(globo, lienzo, () => valle);
@@ -138,8 +150,10 @@ async function encender() {
     coloca();
     alDia();
     lugares.enciende(v, () => Boolean(fuera), descansa);
+    fallos = 0;
     avisa(true);
   } catch (e) {
+    if (lienzo !== mio) return;
     console.warn('Se conserva el valle dibujado.', e);
     fallos++;
     apagar();
@@ -154,15 +168,21 @@ function apagar() {
   suelta?.();
   suelta = null;
   de?.alApagar();
+  clearTimeout(tDice);
+  farol?.suelta();
   valle?.destruye();
   lienzo?.remove();
   capa?.remove();
-  valle = lienzo = capa = farol = null;
+  // El rotulero conserva el último valle que midió. Los globos también pueden estar fuera de la capa.
+  dice?.remove();
+  globo?.remove();
+  valle = lienzo = capa = farol = rot = dice = globo = null;
   if (estaba) orilla3d.seFue?.();
   raiz.toggleAttribute('data-tresd', false);
   raiz.toggleAttribute('data-farolero-fuera', false);
-  sueltaLetrero();
-  if (estaba) pintarMontana(false);
+  // Si no se llegó a montar, el letrero sigue siendo el del dibujo. Quitarle su sitio
+  // dejaría la próxima parada encima de la cabecera hasta el siguiente cambio de tamaño.
+  if (estaba) { sueltaLetrero(); pintarMontana(false); }
   avisa(true);
 }
 function saluda(e) {
@@ -320,7 +340,11 @@ export function mudar(suyo) {
 new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-tv-duerme'] });
 new MutationObserver(descansa).observe($('tv-marco'), { attributeFilter: ['hidden'] });
 new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, { attributeFilter: ['data-desliza'] });
-for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libro:incursion', 'libro:cartas', 'libro:ositos']) window.addEventListener(e, alDia);
+window.addEventListener('libro:tresd', () => { fallos = 0; alDia(); });
+document.addEventListener('visibilitychange', reintenta);
+window.addEventListener('online', reintenta);
+window.addEventListener('pageshow', (e) => { if (e.persisted) reintenta(); });
+for (const e of ['libro:dia', 'libro:turno', 'libro:traje', 'libro:incursion', 'libro:cartas', 'libro:ositos']) window.addEventListener(e, alDia);
 window.addEventListener('libro:dia', () => valle?.ponSemanas(listaDeFaroles())); // el lunes empieza otro farol
 window.addEventListener('libro:companero', ({ detail }) => valle?.ponCompanero(detail));
 document.addEventListener('libro:bloque', () => valle?.destello()); // (551) red.js: llegó un bloque

@@ -332,11 +332,13 @@ async function tocar(p, tipo, en) {
   for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
 }
 
-/** Nodos (como los cuenta test_ui) y animaciones a la vista por capa. */
-const medir = (p) => p.evaluate(() => {
-  const host = document.getElementById('montana');
+/** Nodos (como los cuenta test_ui) y animaciones a la vista por capa.
+ * (891) La red puede quedar en silencio antes de pintarse la montaña. Con solo el contenedor
+ * había tres nodos y cero animaciones, por debajo de todos los topes. Exigir el grupo ya montado. */
+const medir = (p) => p.locator('#montana:has(#m-osos)').evaluate((host) => {
   const valle = [...host.querySelectorAll('svg *')].filter((e) => !e.closest('defs') && (e.closest('[id^="m-v-"]') || [...e.classList].some((c) => c.startsWith('v-')) || e.matches('.lago-playa, .lago-nivel'))).length;
   const osos = host.querySelector('#m-osos') ? host.querySelector('#m-osos').querySelectorAll('*').length + 1 : 0;
+  if (!valle || !osos) throw new Error('El banco no puede medir una escena sin valle u osos');
   const escondido = (e) => { for (let x = e; x && x !== host; x = x.parentElement) if (getComputedStyle(x).display === 'none') return true; return false; };
   const anim = {}, ambientales = new Set();
   // (Campamento 51) Cada capa propia (un <svg> pequeño, hermano del principal: la cabina, una gallina, el perro, el vecino del turno, un
@@ -362,7 +364,7 @@ const medir = (p) => p.evaluate(() => {
     if (id) principales.add(id);
   }
   return { escena: host.querySelectorAll('*').length, valle, osos, anim, ambientales: ambientales.size, principales: [...principales] };
-});
+}, undefined, { timeout: 4000 });
 
 /** Lo blando: crear la escena (CPU 4×) y fotogramas en reposo con la montaña a la vista (CPU 4×), mediana de 3. */
 async function blando(ctx, p) {

@@ -115,12 +115,15 @@ export function pintarRed() {
   // En «Todo junto» el nodo puede responder cuando ya se está leyendo la
   // lista. Corregir solo el salto que el propio navegador no haya compensado.
   const lista = !enPestanas() && !enTV() && window.scrollY > 0 ? $('compras') : null;
-  const antes = lista && !document.activeElement?.closest('#red, #red-vacia') ? lista.getBoundingClientRect() : null;
+  // (891) Si «Mes» tiene el foco, conservar su borde, igual que la luna al aparecer después.
+  // El borde de la lista cae en otra fracción de píxel y los dos redondeos podían sumarse.
+  const foco = document.activeElement;
+  const punto = lista?.contains(foco) ? foco : lista;
+  const antes = punto && !foco?.closest('#red, #red-vacia') ? punto.getBoundingClientRect() : null;
   pintarTarjeta(hitos);
-  if (antes?.height && antes.top < innerHeight &&
-      (antes.top < innerHeight / 2 || lista.contains(document.activeElement))) {
+  if (antes?.height && antes.top < innerHeight && (antes.top < innerHeight / 2 || punto === foco)) {
     // Redondear los dos bordes evita que WebKit acumule un píxel en cada reconexión.
-    const salto = Math.round(lista.getBoundingClientRect().top) - Math.round(antes.top);
+    const salto = Math.round(punto.getBoundingClientRect().top) - Math.round(antes.top);
     if (salto) window.scrollBy({top:salto, behavior:'instant'});
   }
   const clave = hitos.map(e => e.id + e.dia + e.altura).join('|');

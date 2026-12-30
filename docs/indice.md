@@ -382,5 +382,8 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [869 · Nada liso](campamentos/869-nada-liso.md): la textura de cada material, hecha por código y común a los mapas; la muestra del valle en tres fuerzas y lo que cuesta.
 - [870 · Los osos, sin plástico](campamentos/870-los-osos-sin-plastico.md): por qué lo parecían, por qué no llevan pelo y la muestra con la piel lisa: solo la luz, y luz con la ropa de su tela.
 - [871 · Lo que se baja después de abrir](campamentos/871-lo-que-se-baja-despues.md): las tomas del vuelo de la compra y la cueva, cada una en su archivo; cuándo se piden y qué pasa si fallan.
+- [890 · Seis horas en la tele y en la portada](campamentos/890-seis-horas-en-la-tele-y-en-la-portada.md) con los tres mapas, la recuperación de WebGL y lo que queda en memoria al apagar el 3D.
+- [891 · Menos espera en las pruebas de GitHub](campamentos/891-menos-espera-en-las-pruebas-de-github.md) con los tiempos, el reparto, la comparación de cobertura y la primera nota del molino.
+- [892 · Retiros y saldo a la vista](campamentos/892-retiros-y-saldo-a-la-vista.md) con las correcciones de la comisión, el borrador y el cierre del día, y los encuadres pendientes.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

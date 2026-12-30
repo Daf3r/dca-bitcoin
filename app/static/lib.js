@@ -1005,7 +1005,8 @@ export function leerMonto(texto) {
  * @param {string} texto @param {boolean} [cero] */
 export function leerSats(texto, cero = false) {
   const t = String(texto).trim();
-  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(t)) return NaN;
+  // (892) «0,125» es una fracción. Los miles necesitan al menos una unidad antes de la primera coma.
+  if (/^0+,/.test(t) || !/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(t)) return NaN;
   const sats = Number(t.replaceAll(',', ''));
   return sats < 1e13 && (sats > 0 || cero) ? sats : NaN;
 }
