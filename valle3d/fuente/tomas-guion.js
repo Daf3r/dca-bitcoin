@@ -81,16 +81,17 @@ export const GUION = {
     const de0 = v.reloj, viene = (/** @type {number} */ t) => vienen.flatMap((k) => { const p = visitas.donde(k.s, de0 + VUELO + t); return p ? [{ ...k, ...p }] : []; });
     const estan = gente.map((w) => vienen.find((k) => k.s === w.s) ?? w), oyen = [...vienen, ...cerca], o = oyen[0], g = deCara(q), m = manos(q), quieto = (/** @type {any} */ w, k = 0.6) => fijo(V(w.x, w.y + w.alto * k, w.z)), x = oyen.reduce((n, w) => n + w.x, q.x) / (oyen.length + 1), z = oyen.reduce((n, w) => n + w.z, q.z) / (oyen.length + 1);
     const cuerpo = (/** @type {number} */ t, dg = 0.1) => ({ t, a: de(q, 0.6), alto: 7.4, giro: g + dg, alza: 0.1, corre: 0.24, ve: [q] }), cuerdas = (/** @type {number} */ t, dg = 0.1, alto = 2.5) => ({ t, a: m, alto, giro: g + dg, alza: 0.14, corre: 0.16, pega: 2.4, pared: true, detalle: [q] });
-    const oye = (/** @type {number} */ t) => ({ t, a: quieto(o, 0.66), alto: o.alto * 1.5, giro: mezcla(o.g, g, 0.35), alza: 0.06, corre: 0.22, ve: [o], detalle: [q, ...oyen.slice(1)] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen.slice(0, 2)] });
+    const oye = (/** @type {number} */ t) => ({ t, a: quieto(o, 0.66), alto: o.alto * 1.5, giro: mezcla(o.g, g, 0.35), alza: 0.06, corre: 0.22, ve: [o], detalle: [q] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen] });
     return {
       dura: 46, con: [q.quien, ...oyen.map((w) => w.quien)], quienes: [q.s], sigue: q.s, gente: estan, viene,
       cada(t) {
         visitas.quedense();
         for (const w of cerca) { w.s.oye ??= { k: 0, hasta: 0 }; if (t > 1) w.s.oye.hasta = v.reloj + 0.5; }
       },
-      pasos: CANCION === 'cuerdas' ? [cuerdas(0, -0.12), cuerdas(10, 0.16, 2.8), cuerpo(18), oye(30), juntos(46, 9, 0.12)]
-        : CANCION === 'gente' ? [juntos(0, 13, 0.2, -0.3), oye(12), cuerpo(22, -0.1), cuerdas(31, 0.1, 3.3), cuerdas(38, -0.1, 3.8), juntos(46, 9.5, 0.12, 0.2)]
-          : [juntos(0, 17, 0.3), cuerpo(12), cuerdas(22), oye(33), juntos(46, 9, 0.1)],
+      // A las patitas se va un momento; lo demás, con la cara entera.
+      pasos: CANCION === 'cuerdas' ? [cuerdas(0, -0.12, 2.9), cuerpo(5), cuerpo(18, 0.24), oye(30), juntos(46, 9, 0.12)]
+        : CANCION === 'gente' ? [juntos(0, 13, 0.2, -0.3), oye(12), cuerpo(21, -0.1), cuerpo(25, -0.06), cuerdas(29, 0, 3.2), cuerpo(33.5, 0.2), juntos(46, 9.5, 0.12, 0.2)]
+          : [juntos(0, 17, 0.3), cuerpo(11), cuerpo(16), cuerdas(20, 0.1, 2.9), cuerpo(24.5, 0.2), oye(35), juntos(46, 9, 0.1)],
     };
   },
   /** Lo que cuenta la fogata: las brasas, quien cuenta por encima de la llama, los que oyen y, con las chispas, el cielo. */
@@ -193,7 +194,7 @@ export const GUION = {
     const sigue = () => { const n = jornada[++va]; if (!n) { v.pesca.pon(null); return; } if (n[2]) { j.pieza = n[2]; j.saco.push(n[2]); } if (n[0] === 'lanza') j.lado = va ? 0.7 : 0.3; Object.assign(j, { fase: n[0], u: 0, dura: n[1] }); };
     const cara = () => V(q.x + 0.1, q.y + 2.5, q.z + 0.4), boya = V(38.2, 1, 98.9), G = -0.62;
     return {
-      dura: 43, con: [],
+      dura: 43, con: ['pescador'],
       cada(t) { visto = v.reloj; if (t > 2 && va < 0) { v.pesca.pon(j); sigue(); } },
       pasos: [
         { t: 0, a: fijo(V(35.4, 2.2, 96)), alto: 11.5, giro: -0.42, alza: 0.17, fov: 36, libre: true }, { t: 6.5, a: fijo(boya), alto: 4.6, giro: G, alza: 0.2, corre: 0.1, libre: true, pega: 3 },

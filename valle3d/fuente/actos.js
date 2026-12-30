@@ -374,7 +374,7 @@ export function actos(v) {
     },
     /** Cómo va el que se mira: si se fue o ya no hace nada, la app busca otro. */
     get este() {
-      if (!este?.quienes) return este && { id: este.id, viveza: 1, cabe: true, va: este.sigue?.va, ojo };
+      if (!este?.quienes) return este && { id: este.id, viveza: 1, cabe: true, con: este.con ?? [], va: este.sigue?.va, ojo };
       const q = este.quienes.map((/** @type {any} */ s) => gente.find((x) => x.s === s)).filter(Boolean);
       if (!q.length) return { id: este.id, viveza: 0, cabe: false };
       if (este.sigue) return { id: este.id, viveza: 1, cabe: true, quienes: q };

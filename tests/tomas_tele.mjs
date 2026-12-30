@@ -42,7 +42,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;').replace('reloj = window.setInterval(paso, 1000);', 'window.__paso = paso;') }); });
   await abrir('/#tv');
   await p.evaluate(async () => { const w = /** @type {any} */ (window), de = (/** @type {string} */ x) => performance.getEntriesByType('resource').map((r) => r.name).find((y) => y.includes(x)); w.__tele = (await import(/** @type {string} */ (de('/tresd.js')))).tele; w.__R = (await import(/** @type {string} */ (de('/estado.js')))).R; });
-  await p.waitForFunction(() => { const w = /** @type {any} */ (window); return w.__tele.toma && w.__R.items?.length && w.__valle.tele.va === 1; });
+  await p.waitForFunction(() => { const w = /** @type {any} */ (window); return w.__tele.toma && w.__R.items?.length && w.__valle.tele.va === 1; }).catch(() => { throw new Error(`${nombre}: la tele no abrió`); });
   // Hasta que el valle sabe qué estorba y la gente se asentó.
   await pasan(p, 6);
   // La cámara de verdad: la del reflejo del agua mira desde abajo.
@@ -50,7 +50,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   await pasan(p, 8);
   for (const corta of [false, true]) {
     await p.evaluate(([c, k]) => { const w = /** @type {any} */ (window); w.__dibujos = 0; w.__tele.toma(c, k); }, /** @type {[string, number | undefined]} */ ([cual, n]));
-    await p.waitForFunction(() => /** @type {any} */ (window).__valle.vista === 'acto');
+    await p.waitForFunction(() => /** @type {any} */ (window).__valle.vista === 'acto').catch(async () => { throw new Error(`${nombre}: no salió${corta ? ', la segunda vez' : ''} (${JSON.stringify(await p.evaluate(() => { const v = /** @type {any} */ (window).__valle; return [v.vista, v.enPortada, v.tele.va, v.tele.mirones.tomada, v.apagado, document.documentElement.dataset.tvPasea]; }))})`); });
     const tomada = await p.evaluate(() => /** @type {any} */ (window).__valle.tele.mirones.este.id);
     assert.equal(tomada, `toma:${cual}`, `${nombre}: no se pudo contar, y la tele se fue con otro (${tomada}; ${JSON.stringify(await p.evaluate(() => /** @type {any} */ (window).__valle.tele.mirones.tomada))})`);
     if (corta) {
@@ -60,9 +60,9 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
       await p.waitForFunction(() => /** @type {any} */ (window).__compra === 3);
     } else {
       const a = await p.evaluate(() => {
-        const w = /** @type {any} */ (window), v = w.__valle, de = performance.now(), este = v.tele.mirones.este.id, r = { segundos: 0, dibujos: 0, cuando: 0, tiron: 0, donde: 0, gente: 9, quien: '', corte: '', sinEl: 0, cuandoEl: 0, roce: /** @type {any} */ (null) };
+        const w = /** @type {any} */ (window), v = w.__valle, de = performance.now(), { id: este, con } = v.tele.mirones.este, r = { lleno: 0, llena: '', sinCara: 0, cuandoCara: 0, tapada: 0, cuandoTapa: 0, segundos: 0, dibujos: 0, cuando: 0, tiron: 0, donde: 0, gente: 9, quien: '', corte: '', sinEl: 0, cuandoEl: 0, roce: /** @type {any} */ (null) };
         /** @type {any} */
-        let antes = null, ult = de, antesT = de, sinEl = 0;
+        let antes = null, ult = de, antesT = de, sinEl = 0, sinCara = 0, tapada = 0;
         /** @type {number[][]} */
         const camino = [];
         w.__dibujos = 0;
@@ -82,6 +82,18 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
             for (const g of v.tele.mirones.gente) { const l1 = Math.hypot(Math.max(0, Math.hypot(g.x - c[0], g.z - c[2]) - 0.36 * g.alto), Math.max(0, g.y - c[1], c[1] - g.y - g.alto)); if (l1 < r.gente) Object.assign(r, { gente: l1, quien: `${g.quien} a los ${s1.toFixed(1)} s` });
               // Y nadie cortado por el plano cercano: se le vería por dentro.
               for (let k = 0.1; k < 1 && !r.corte; k += 0.2) for (const m of [-0.3, 0, 0.3]) { const q = [g.x + m * g.alto * mira1.d[2] - c[0], g.y + k * g.alto - c[1], g.z - m * g.alto * mira1.d[0] - c[2]], f = 0.3 * g.alto; if (w.__roces.corta(q.map((x, i) => x - f * mira1.d[i]), mira1)) { r.corte = `${g.quien}, a los ${s1.toFixed(1)} s`; break; } } }
+            // Ya ahí, nadie más llena una cuarta parte del cuadro, y al primero de quienes se cuenta se le ve la cara, entera y sin nadie delante.
+            if (v.tele.va === 1 && v.vista === 'acto') {
+              const T1 = mira1.t, en = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const a = x - c[0], b = y - c[1], e = z - c[2], l1 = -(a * M[8] + b * M[9] + e * M[10]); return [(a * M[0] + b * M[1] + e * M[2]) / l1 / T1 / mira1.as, (a * M[4] + b * M[5] + e * M[6]) / l1 / T1, l1]; };
+              const caja = (/** @type {any} */ g, /** @type {number} */ abajo, /** @type {number} */ arriba, /** @type {number} */ ancho) => { const [x, y, l1] = en(g.x, g.y + g.alto * abajo, g.z), [x1, y1, l2] = en(g.x, g.y + g.alto * arriba, g.z), k = (ancho * g.alto) / l1 / T1 / mira1.as; return { x0: Math.min(x, x1) - k, x1: Math.max(x, x1) + k, y0: Math.min(y, y1), y1: Math.max(y, y1), l: Math.min(l1, l2) }; };
+              const todos = v.tele.mirones.gente.map((/** @type {any} */ g) => ({ g, suya: con.includes(g.quien), es: g.quien === con[0], q: caja(g, 0, 1.05, 0.36) })).filter((/** @type {any} */ k) => k.q.l > 0.4), dentro = (/** @type {number} */ x) => Math.max(-1, Math.min(1, x));
+              for (const { g, suya, q } of todos) { const s2 = ((dentro(q.x1) - dentro(q.x0)) * (dentro(q.y1) - dentro(q.y0))) / 4; if (!suya && s2 > r.lleno) Object.assign(r, { lleno: s2, llena: `${g.quien}, a los ${s1.toFixed(1)} s` }); }
+              const caras = todos.filter((/** @type {any} */ k) => k.es).map((/** @type {any} */ k) => ({ ...k, f: caja(k.g, 0.62, 0.98, 0.2) })), enteras = caras.filter((/** @type {any} */ k) => k.f.x0 > -1 && k.f.x1 < 1 && k.f.y0 > -1 && k.f.y1 < 1);
+              const libres = enteras.filter((/** @type {any} */ k) => { const x = (k.f.x0 + k.f.x1) / 2, y = (k.f.y0 + k.f.y1) / 2; return !todos.some((/** @type {any} */ o1) => o1.g !== k.g && o1.q.l < k.f.l - 0.5 && x > o1.q.x0 && x < o1.q.x1 && y > o1.q.y0 && y < o1.q.y1); });
+              sinCara = caras.length && !enteras.length ? sinCara + t - antesT : 0; tapada = enteras.length && !libres.length ? tapada + t - antesT : 0;
+              if (sinCara / 1000 > r.sinCara) Object.assign(r, { sinCara: sinCara / 1000, cuandoCara: s1 });
+              if (tapada / 1000 > r.tapada) Object.assign(r, { tapada: tapada / 1000, cuandoTapa: s1 });
+            }
             // El gato, desde que se llega: en el cuadro, y nadie delante más de un segundo.
             if (este === 'toma:gato' && s1 > 5) {
               const g = v.aGatas, l1 = Math.hypot(g.x - c[0], g.z - c[2]), tapan = !g.pantalla || Math.abs(g.pantalla[0] / 960 - 1) > 0.94 || g.pantalla[1] > 1080 || g.pantalla[1] < 0 || v.tele.mirones.gente.some((/** @type {any} */ q) => { const a1 = q.x - c[0], b1 = q.z - c[2], k = (a1 * (g.x - c[0]) + b1 * (g.z - c[2])) / l1; return k > 0.3 && k < l1 - 0.4 && c[1] + ((g.y + 0.8 - c[1]) * k) / l1 < q.y + q.alto * 1.05 && Math.abs(a1 * (g.z - c[2]) - b1 * (g.x - c[0])) / l1 < 0.24 * q.alto; });
@@ -101,8 +113,11 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
       assert.ok(a.gente > 1, `${nombre}: la cámara pasa a ${a.gente.toFixed(2)} m de ${a.quien}`);
       assert.ok(a.roce.m > 1, `${nombre}: la cámara pasa a ${a.roce.m.toFixed(2)} m de algo (${a.roce.que}, en ${a.roce.donde}) a los ${a.roce.s.toFixed(1)} s`);
       assert.ok(!a.corte && !a.roce.corte, `${nombre}: se ve algo cortado por estar demasiado cerca (${a.corte || a.roce.corte})`);
-      assert.ok(a.sinEl <= 1.2, `${nombre}: ${a.sinEl.toFixed(1)} s seguidos sin ver al gato, hasta los ${a.cuandoEl.toFixed(1)}`);
-      console.log(`${nombre}: ${a.segundos.toFixed(1)} s, hasta ${a.dibujos} dibujos a los ${a.cuando.toFixed(1)} s, el mayor tirón ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s; lo más cerca, ${a.quien} (${a.gente.toFixed(2)} m) y ${a.roce.que ? `${a.roce.que} en ${a.roce.donde} (${a.roce.m.toFixed(2)} m, a los ${a.roce.s.toFixed(1)} s)` : 'ninguna cosa a menos de 1.2 m'}${cual === 'gato' ? `; sin verlo, ${a.sinEl.toFixed(1)} s` : ''}`);
+      assert.ok(a.lleno <= 0.25, `${nombre}: ${a.llena}, llena ${Math.round(a.lleno * 100)} % del cuadro`);
+      assert.ok(a.sinCara <= 3, `${nombre}: ${a.sinCara.toFixed(1)} s seguidos sin una cara entera, hasta los ${a.cuandoCara.toFixed(1)}`);
+      assert.ok(a.tapada <= 1, `${nombre}: le tapan la cara ${a.tapada.toFixed(1)} s seguidos, hasta los ${a.cuandoTapa.toFixed(1)}`);
+      assert.ok(a.sinEl <= 1, `${nombre}: ${a.sinEl.toFixed(1)} s seguidos sin ver al gato, hasta los ${a.cuandoEl.toFixed(1)}`);
+      console.log(`${nombre}: ${a.segundos.toFixed(1)} s, hasta ${a.dibujos} dibujos a los ${a.cuando.toFixed(1)} s, el mayor tirón ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s; lo más cerca, ${a.quien} (${a.gente.toFixed(2)} m) y ${a.roce.que ? `${a.roce.que} en ${a.roce.donde} (${a.roce.m.toFixed(2)} m, a los ${a.roce.s.toFixed(1)} s)` : 'ninguna cosa a menos de 1.2 m'}; quien más llena, ${a.llena || 'nadie'} (${Math.round(a.lleno * 100)} %); sin cara entera, ${a.sinCara.toFixed(1)} s; tapada, ${a.tapada.toFixed(1)} s${cual === 'gato' ? `; sin verlo, ${a.sinEl.toFixed(1)} s` : ''}`);
     }
     // Cada quien, a lo suyo.
     for (let i = 0; i < 12 && (await p.evaluate(QUEDAN)).length; i++) await pasan(p, 5);
