@@ -52,8 +52,9 @@ export function piedrasDelAlto(m) {
     pena(m, { x: poza.x + 0.2 + Math.cos(an) * R, y: poza.y + 0.02, z: poza.z + Math.sin(an) * R, s, sy: 0.92, i: Math.round(an * 7) % 8, ry: an * 5, tonos: MOJADA[Math.round(an * 3) % 3], musgo: '#4d7a3c', capas: 0.7, agua: poza.y + 0.3, fina: 2 });
   // A un lado y al otro, sin ritmo: donde se juntan, el agua salta.
   for (let k = 3; k < rioAlto.length - 3; k += 2 + Math.floor(az() * 4)) {
-    const lado = az() < 0.5 ? -1 : 1, q = rioAlto[k], s = 0.34 + az() ** 1.6 * 0.72, d = lado * (0.74 + s * 0.52 + az() * 0.2), x = q.p.x + q.w.x * d, z = q.p.z + q.w.z * d;
-    m.pon(roca(k), ['#8fa6b5', '#7f97a7', '#a3b6bf'][k % 3], { x, y: altura(x, z) - s * 0.05, z, sx: s, sy: s * (0.7 + az() * 0.5), sz: s, ry: az() * 6.28, rx: (az() - 0.5) * 0.4 });
+    const lado = az() < 0.5 ? -1 : 1, q = rioAlto[k], s = 0.34 + az() ** 1.6 * 0.72, d = lado * (0.74 + s * 0.52 + az() * 0.2), x = q.p.x + q.w.x * d, z = q.p.z + q.w.z * d, y = altura(x, z), cae = y - Math.min(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => altura(x + a * s * 0.5, z + b * s * 0.5)));
+    m.pon(roca(k), ['#8fa6b5', '#7f97a7', '#a3b6bf'][k % 3], { x, y: y - s * 0.05 - Math.max(0, cae - s * 0.6) * 0.6, z, // (879) en lo más empinado se hunde: una se quedaba en el aire
+      sx: s, sy: s * (0.7 + az() * 0.5), sz: s, ry: az() * 6.28, rx: (az() - 0.5) * 0.4 });
   }
 }
 

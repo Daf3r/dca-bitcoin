@@ -1,11 +1,13 @@
 // El pueblo: iglesia, kiosco, ceiba, tiendas, casas con teja, fuente, faroles y plaza. Todo lo quieto va en una sola malla;
 // los vidrios, en otra que se enciende de noche.
+import { NERVIO } from './nervio.js';
 import { ALERO, BANCA, FAROL, gancho, medioArco, poste, TARIMA, tarima, TRASERA } from './quiosco.js';
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { adornaPlaza, casa, remate, tejado } from './aldea.js';
 import { arbolDeLaPlaza } from './arbol-plaza.js';
 import { follaje } from './arboleda.js';
+import { florecita, geranio } from './flores.js';
 import { templete } from './templete.js';
 import { banca, cenefa } from './mobiliario.js';
 import { brillo, halos, prisma, roca } from './camino.js';
@@ -49,15 +51,14 @@ export function puerta(m, x, z, w, h, color, { enArco = false, marco = '#c99a5c'
   m.bloque(w + 0.6, 0.12, 0.5, '#d6c6a2', { x, y: 0.05, z: z + 0.3, r: 0.04 });
   m.raso = false;
 }
-/** Una flor de cinco bolitas y su hoja; sirve para macetas y jardineras. */
+/** Una mata con sus flores, para jardineras y orillas: tres bultos de hojas y `n` flores de cinco pétalos. */
 export function mata(m, x, y, z, s, az, flores = ['#f2584e', '#ffd05e', '#f58db0'], n = 9) {
+  const vez = Math.floor(az() * 5);
+  for (let i = 0; i < 3; i++) follaje(m, x + (i - 1) * 0.52 * s, y + (0.16 + (i % 2) * 0.12) * s, z + (i % 2 ? -0.06 : 0.05) * s, 0.46 * s, i % 2 ? ['#2c7440', '#74bd5e'] : ['#27683c', '#5fae58'], vez + i, true);
+  for (let i = 1; i < n * 4; i++) az(); // los turnos del azar que gastaban las bolitas: lo que sigue se queda en su sitio
   for (let i = 0; i < n; i++) {
-    const a = az() * 6.283, r = az() ** 0.6;
-    m.esfera(0.5, i % 2 ? '#3f8f4c' : '#57a855', { x: x + Math.cos(a) * r * 0.8 * s, y: y + (0.1 + az() * 0.35) * s, z: z + Math.sin(a) * r * 0.45 * s, s: s * (0.5 + az() * 0.3), n: 6, m: 4 });
-  }
-  for (let i = 0; i < n; i++) {
-    const a = az() * 6.283, r = az() ** 0.5;
-    m.esfera(0.12, flores[i % flores.length], { x: x + Math.cos(a) * r * 0.9 * s, y: y + (0.42 + az() * 0.25) * s, z: z + Math.sin(a) * r * 0.5 * s + 0.08 * s, s, n: 6, m: 5 });
+    const a = az() * 6.283, r = az() ** 0.5, X = Math.cos(a) * r, Z = Math.sin(a) * r, c = flores[i % flores.length];
+    m.pon(florecita(), Array.isArray(c) ? c : ['#e59a1e', c], { x: x + X * 0.92 * s, y: y + (0.44 + az() * 0.2 + (1 - r) * 0.16) * s, z: z + (Z * 0.5 + 0.08) * s, s: 0.17 * s, ry: Math.atan2(X * 0.5, Z * 0.6 + 0.5), rx: 0.35 + 0.6 * r, de: 'hoja' });
   }
 }
 export function maceta(m, x, y, z, s, az) {
@@ -66,7 +67,7 @@ export function maceta(m, x, y, z, s, az) {
     const a = (i / 9) * 6.283, k = 0.75 + az() * 0.4;
     m.pon(hoja(), i % 2 ? '#2f8a4d' : '#4aa758', { x, y: y + 0.6 * s, z, ry: a, rx: 0.5 + az() * 0.3, s: s * k });
   }
-  for (let i = 0; i < 4; i++) m.esfera(0.15, '#f2584e', { x: x + (az() - 0.5) * 0.8 * s, y: y + (1.15 + az() * 0.4) * s, z: z + (az() - 0.5) * 0.7 * s, s, n: 7, m: 5 });
+  for (let i = 0; i < 4; i++) geranio(m, x, y + 0.6 * s, z, [x + (az() - 0.5) * 0.8 * s, y + (1.15 + az() * 0.4) * s, z + (az() - 0.5) * 0.7 * s], 0.18 * s);
 }
 let hojaG;
 /** Una hoja larga que se arquea hacia fuera. */
@@ -505,22 +506,22 @@ function bici(m, x, z, ry) {
   });
 }
 /** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. `seco`, de 0 a 1: cuánto se dora esta planta en la época seca (epoca.js); en negativo, cada hoja
- * según su color, para lo que va junto en una sola malla: el pasto claro se seca y los pinos no. */
-/** `mas`: lo que un mapa le suma a sus hojas ({ cabezaV, vertice, cabeza, color }). */
-export function hojasMate({ seco = 0, luna = false, mas = {}, ...op } = {}) {
+ * según su color, para lo que va junto en una sola malla: el pasto claro se seca y los pinos no. `nervio`: lo que se le ve de cerca (nervio.js); el pasto y las flores no lo llevan. `mas`: lo que un mapa pone en su lugar en sus hojas ({ cabezaV, vertice, cabeza, color }). */
+export function hojasMate({ seco = 0, luna = false, nervio = 'hoja', mas = {}, ...op } = {}) {
+  const N = NERVIO[mas.color ? '' : nervio];
   return mate({ ...op, uniforms: { uSeco: { value: seco } } }, {
     // (873) De noche, un filo de luna en el borde de las copas: así no se vuelven una sola mancha.
     ...(luna && { brillo: `if (uNoche > .01) { vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz); outgoingLight += uNieblaSol*uNoche*.42*smoothstep(.25, .95, dot(nw, uLuzDe))*pow(1. - abs(dot(nw, normalize(cameraPosition - vMundo))), 1.6); }` }),
     liso: true,
-    cabezaV: mas.cabezaV ?? '', cabeza: `uniform float uPaseo;${luna ? 'uniform vec3 uLuzDe;' : ''}${RUIDO}\n${EPOCA}\nuniform float uSeco;${mas.cabeza ?? ''}`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
-    vertice: `
+    cabezaV: mas.cabezaV ?? N.cabezaV, normal: N.normal, cabeza: `${N.cabeza}uniform float uPaseo;${luna ? 'uniform vec3 uLuzDe;' : ''}${RUIDO}\n${EPOCA}\nuniform float uSeco;${mas.cabeza ?? ''}`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
+    vertice: `${N.vertice}
       #ifdef USE_INSTANCING
       float fz = instanceMatrix[3].x*.31 + instanceMatrix[3].z*.23;
       #else
       float fz = position.x*.22 + position.z*.17;
       #endif
       float me = max(position.y, 0.)*.011; transformed.x += sin(uTiempo*1.15 + fz)*me + sin(uTiempo*2.3 + fz*2.1)*me*.35; transformed.z += cos(uTiempo*.9 + fz)*me*.6;${mas.vertice ?? ''}`,
-    color: `vec3 vh = vMundo - vec3(uPaseo*step(200., vMundo.z), 0., 0.); float ho = ruido(vh.xz*2.6 + vh.y*2.1)*.6 + ruido(vh.xy*4.7 + vh.z*1.7)*.4; vec3 co = diffuseColor.rgb; diffuseColor.rgb *= .80 + .5*smoothstep(.34, .70, ho);
+    color: `vec3 vh = vMundo - vec3(uPaseo*step(200., vMundo.z), 0., 0.); float ho = ruido(vh.xz*2.6 + vh.y*2.1)*.6 + ruido(vh.xy*4.7 + vh.z*1.7)*.4; vec3 co = diffuseColor.rgb; diffuseColor.rgb *= .80 + .5*smoothstep(.34, .70, ho); ${N.color}
       float se = uSeco < 0. ? -uSeco*smoothstep(.04, .34, (co.r - co.b)/co.g)*step(co.r, co.g) : uSeco;
       if (se*uSeca > .004) diffuseColor.rgb = secado(diffuseColor.rgb, clamp(ruido(vh.xz*.085 + 3.)*.7 + ho*.3, 0., 1.), se)*(1. + .3*uSeca*se*se);${mas.color ? `\n${mas.color}` : ''}`,
   });

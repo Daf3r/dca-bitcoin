@@ -19,7 +19,7 @@ class Lejos extends Modelo {
   pon(g, c, o = {}) {
     if (!g.boundingBox) g.computeBoundingBox();
     const s = o.s ?? 1, [a, b] = g.boundingBox.getSize(V0).multiply({ x: s * (o.sx ?? 1), y: s * (o.sy ?? 1), z: s * (o.sz ?? 1) }).toArray().map(abs).sort((x, y) => y - x);
-    return a < 0.17 || b < 0.042 ? this : super.pon(g, c, b < 0.2 ? { ...o, sinSombra: true } : o); // un palito no llega a dos puntos: su sombra no se ve
+    return a < 0.17 || b < 0.042 ? this : super.pon(g, c, b < 0.2 && g.index?.count > 72 ? { ...o, sinSombra: true } : o); // un palito no llega a dos puntos y su sombra no se ve: la hacen los de pocas caras, que casi no cuestan (la moldura de todo un vagón)
   }
   bloque(w, h, d, c, o) { return this.caja(w, h, d, c, o); }
   esfera(r, c, o = {}) { return super.esfera(r, c, { ...o, m: 4 }); }

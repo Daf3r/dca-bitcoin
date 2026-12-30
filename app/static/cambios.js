@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wy-los-tres-mapas-de-cerca',
+    items: [
+      'Los tres mapas ganan detalle, y cada uno tiene su propio tren.',
+      'El sol sale y se pone con la hora; de noche alumbran la luna y los faroles.',
+      'Al bajar por las tarjetas, el osito de la barra ya no tapa lo que lees.',
+      'Al retirar, te avisa si falta saldo para la comisión.',
+    ],
+  },
+  {
     id: '2026-12-wx-el-mirador-del-reino',
     items: [
       'En el Reino flota una tarima junto al castillo: Asta, Yami, Julius, Yuno y Noelle dan once funciones cada día.',

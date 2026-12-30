@@ -71,7 +71,7 @@ export function bosqueDeAtras(ya, pasa, loma = []) {
   }
   for (const [x, y, z, s] of loma) pinta(x, y, z, s);
   const G = new T.Group();
-  G.add(siembra(pino(7), hojasMate(), pinos), siembra(redondo(3), hojasMate({ seco: 0.34 }), arboles, como.redondo), siembra(mata(true), hojasMate({ seco: 0.62 }), matas, { sombra: false, ...como.mata }), siembra(SUYA?.plantas.piedra(1) ?? roca(2), mate(), piedras, { ladeo: 0.6 }));
+  G.add(siembra(pino(7), hojasMate({ nervio: 'aguja' }), pinos), siembra(redondo(3), hojasMate({ seco: 0.34 }), arboles, como.redondo), siembra(mata(true), hojasMate({ seco: 0.62 }), matas, { sombra: false, ...como.mata }), siembra(SUYA?.plantas.piedra(1) ?? roca(2), mate(), piedras, { ladeo: 0.6 }));
   for (const o of detras()) G.add(o);
   G.userData.troncos = [...pinos, ...arboles];
   return G;

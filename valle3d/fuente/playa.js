@@ -65,9 +65,11 @@ function suelo(m) {
 /** Dónde está la boca del túnel, contada desde el principio del ramal. */
 const BOCA = (() => { let m = 1e9, r = 0; for (let i = 0; i <= 200; i++) { const p = via.getPointAt(i / 200), d = hypot(p.x + 30.5, p.z + 36.9); if (d < m) [m, r] = [d, (i / 200) * LARGO]; } return r; })();
 const en = (s) => via.getPointAt(tope(s / LARGO));
+/** Dónde se planta el arco: donde el monte ya bajó del riel, a los dos lados. (621, 878) El del reino es más ancho, y su ladera se lo tragaba: el tren salía de la hierba. */
+const SALE = (() => { let s = BOCA + 3.6; const hunde = () => { const p = en(s), t = via.getTangentAt(tope(s / LARGO)); return [-3.2, 0, 3.2].some((l) => altura(p.x + t.z * l, p.z - t.x * l) > 0.3); }; while (s < BOCA + 14 && hunde()) s += 0.6; return s; })();
 const rumbo = (s) => { const t = via.getTangentAt(tope(s / LARGO)); return atan2(-t.z, t.x); };
 function ramal(m) {
-  const [PI1, PC, PO] = SUYA.piedra, R = 1.6, H = 2.95, y0 = RIEL - 0.25, sale = BOCA + 3.6, b = en(sale), t = via.getTangentAt(sale / LARGO); // (621) más afuera: en su sitio de antes, la ladera le tapaba el arco
+  const [PI1, PC, PO] = SUYA.piedra, R = 1.6, H = 2.95, y0 = RIEL - 0.25, b = en(SALE), t = via.getTangentAt(SALE / LARGO);
   // La boca, de los mismos sillares que la otra.
   m.en({ x: b.x, z: b.z, ry: atan2(t.x, t.z) }, () => {
     const f = new T.Shape();
@@ -126,6 +128,15 @@ function apeadero(m, v, az) {
     const o = { x, y: min(arena(x - s, z), arena(x + s, z), arena(x, z - s), arena(x, z + s), arena(x, z) - s * 0.1) + s * 0.28, z, sy: 0.72, sx: 1.15 }, c = roca[floor(az() * 4)]; // asentadas también en la cuesta (621)
     Object.assign(o, { ry: az() * 6, rx: az() * 0.5 });
     if (aVia(x, z) > 1.5 + s) m.pon(new T.IcosahedronGeometry(s, 1), c, o);
+  }
+  // (878) Donde el monte toca la arena, piedras medio enterradas, matas y zacate: era un canto recto, con el triángulo del suelo a la vista.
+  const bz = semilla(878);
+  for (let z = -58; z < -27; z += 0.75 + bz() * 0.55) {
+    let x = -56; while (x < -24 && altura(x, z) < arena(x, z) + 0.05) x += 0.2;
+    const y = arena(x, z), s = 0.3 + bz() ** 2 * 0.75, f = bz(), a = bz() * 6, l = (bz() - 0.35) * 0.8;
+    if (x > -24.1 || y < -0.1 || aVia(x, z) < 3.9 + s) continue;
+    if (f < 0.55) m.pon(new T.IcosahedronGeometry(s, 1), roca[floor(a) % 4], { x: x - l, y: y + s * 0.1, z, sy: 0.7, sx: 1.25, ry: a, rx: a * 0.08 });
+    else if (y > 0.5) (f < 0.8 ? P.mata(m, x - l, y - 0.05, z, 0.6 + s * 0.5, bz, ['#5d8f45', '#7fae5a', '#4c7a3c']) : P.hierba(m, x - l, y, z, 1.3 + s, bz));
   }
   // En el médano, zacate y matas que se agarran a la arena.
   for (let i = 0; i < 74; i++) {

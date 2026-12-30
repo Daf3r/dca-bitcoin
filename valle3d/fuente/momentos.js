@@ -177,8 +177,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       luz: [-51.2, 3.6, 99.6, 11], campana: 1,
       estan: {
         // El portón queda a la vista: dos a cada lado y los demás mirando hacia él, del kiosco a la fuente.
-        abuela: [-56.2, 98.6, 0.8, canta([null, V.vela], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-50.0, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-47.4, 99.7, -0.8, canta([null, V.vela], 4)],
-        panadera: [-42.4, 100.8, -1.2, canta([null, V.vela], 2)], cartero: [-40.2, 102.9, -1.3, canta([null, V.vela], 5)], globero: [-47.0, 109.5, -2.5, canta([null, V.vela], 6)], pescador: [-43.2, 108.6, -1.9, canta([null, V.vela], 3)],
+        abuela: [-56.2, 98.6, 0.8, canta([null, V.vela], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-50.0, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-46.65, 99.85, -0.95, canta([null, V.vela], 4)],
+        panadera: [-42.4, 100.8, -1.2, canta([null, V.vela], 2)], cartero: [-40.2, 102.9, -1.3, canta([null, V.vela], 5)], globero: [-47.0, 109.5, -2.5, canta([null, V.vela], 6)], pescador: [-42.75, 108.7, -1.9, canta([null, V.vela], 3)],
         musico: [-36.5, 101.0, -0.9, (t) => ({ toca: 1, mece: Math.sin(t * 1.5) })],
       },
       saca: () => [pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2)],

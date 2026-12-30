@@ -78,7 +78,7 @@ export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], gu
 /** Los cruces y las puertas de cada sitio, y los caminos entre unos y otros, medidos para rodear lo que hay. Al revés, los mismos. */
 /** (679) Detrás de las casas del fondo, donde nadie los ve: si «Tú» está junto a la bodega no usan su puerta, que ahí les saldría encima. */
 export const DETRAS = [-33.6, 87];
-const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], cuesta: [21, 79.8], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], correo: [-32.4, 104.7], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
+const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], cuesta: [21, 79.8], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], correo: [-32.4, 104.7], portal: [-30.7, 101.9], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
 // (783) Ambas entradas toman la misma curva entre la ceiba y la
 // panadería. Por fuera del farol también cabe la cabeza del guía.
 const PANADERIA = [
@@ -109,8 +109,8 @@ export const miraDePaso = () => '';
 export const PLANO = { CRUCES, CAMINOS };
 /** (542) Mientras hay circo, la pista queda en medio del prado: a la laguna se va, y se vuelve, por delante. (766) Quien dejaba el camino en la milpa, que ahí está la carpa, lo deja al pasarla. */
 const CON_CIRCO = () => [...CAMINOS.filter(([a, b]) => a !== 'milpa' && b !== 'milpa'), ['prado', 'carpa', [4.4, 108], [8, 111], [13, 114.8], [25, 114.8]], ['carpa', 'pesca', [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]]];
-/** (684) Del 1 de diciembre al 6 de enero, donde el guía espera al cartero está el portal: en la siesta se corren a la izquierda, y de ahí se van por el callejón y no a través de él. */
-const CON_PORTAL = () => CAMINOS.filter(([a, b]) => a !== 'paquete' && b !== 'paquete');
+/** (684) Del 1 de diciembre al 6 de enero, donde el guía espera al cartero está el portal: en la siesta se corren a la izquierda, y de ahí se van por detrás del cartero, que está de pie delante de él. (878) */
+const CON_PORTAL = () => [...CAMINOS.filter(([a, b]) => a !== 'paquete' && b !== 'paquete'), ['siesta', 'portal'], ['portal', 'arranque', [-27.4, 101.7], [-24.2, 101.8], [-21.6, 103.2]]];
 let circo = false, portal = false;
 /** Si estos días hay circo en el prado. */
 export const conCirco = (si = circo) => (circo = Boolean(si));
@@ -119,7 +119,7 @@ export function conPortal(si = portal) {
   if (Boolean(si) !== portal) {
     portal = Boolean(si);
     const S = RATOS.siesta, { junto, antes } = SIESTA.portal;
-    Object.assign(S, portal ? { estan: { ...S.estan, guia: junto }, desde: { comen: { directo: true, estan: { ...S.estan, guia: antes } } }, cruce: { ...S.cruce, guia: 'siesta' }, sale: { ...S.sale, guia: [[-31.6, 102.8]] }, va: seCorre }
+    Object.assign(S, portal ? { estan: { ...S.estan, guia: junto }, desde: { comen: { directo: true, estan: { ...S.estan, guia: antes } } }, cruce: { ...S.cruce, guia: 'portal' }, sale: { ...S.sale, guia: [] }, va: seCorre }
       : { estan: { ...S.estan, guia: antes }, desde: { comen: { directo: true } }, cruce: { ...S.cruce, guia: 'paquete' }, sale: { ...S.sale, guia: [] }, va: undefined });
   }
   return portal;

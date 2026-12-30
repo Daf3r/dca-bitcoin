@@ -131,7 +131,10 @@ for (const mundo of ['valle', 'reino', 'remiendo']) {
       const piel = new Set(lejos.geometry.attributes.tramo.array.map(k => Math.floor((k % 32) / 4)));
       for (const i of [1, 2, 3, 4, 5]) assert.ok(piel.has(i));
     }
-    assert.ok(lejos.geometry.boundingBox.max.z - lejos.geometry.boundingBox.min.z > 30);
+    // El fondo se mide contra la distancia: (878) en Remiendo pasó de 555 a 480 m
+    // con el mismo tamaño a la vista, así que en metros todo mide un poco menos.
+    const { max, min } = lejos.geometry.boundingBox;
+    assert.ok((max.z - min.z) / P.perfil.d > 0.054, `${mundo}: el paisaje de lejos quedó plano`);
     let libero = false;
     raices.value.addEventListener('dispose', () => {
       libero = true;

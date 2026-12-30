@@ -17,7 +17,7 @@ import { mochila } from './tu-comun.js';
 import { deCamino, encimaTu, vistenTu } from './tu-mapa.js';
 import { vistenVecinos } from './ropa-vecinos.js';
 import { tela as deAqui, tintura, traduce } from './tinta.js';
-import { mezcla, Modelo, paso, tabla, tope } from './util.js';
+import { mezcla, mezclaColor, Modelo, paso, tabla, tope } from './util.js';
 import { CAPAS } from './texturas.js';
 
 const PELO = '#fffaf2', HOCICO = '#fff1e3', NARIZ = '#2a1512', RUBOR = '#f7a68e', OREJA = '#ee9f88', CEJA = '#b98a66', ALMOHADA = '#f0a58c', BLANCO = '#ffffff';
@@ -639,8 +639,10 @@ const VESTIR = {
     PIEZAS.globero.gorro(m);
     m.hueso = SUELTO;
     const GL = [[27, 125, 0, '#2f8fd0', 1.04], [52, 129, -4, '#f2a32c', 1.04], [40, 108, 15, '#f58aa2', 1.08], [66, 107, 6, '#1f9f86', 1], [54, 92, 19, '#e4442f', 0.96]];
-    for (const [x, y, z, c, k] of GL) {
-      m.torno([[0, -17], [2.2, -15.6], [5.4, -12.6], [8.6, -8.4], [11.2, -3.4], [12.6, 1.4], [12.8, 5], [12, 8.6], [10.2, 11.6], [7.4, 14], [3.9, 15.5], [0, 16]], c, { x, y, z, s: k, n: 30 }).cil(2.6, 0.7, 2.6, c, { x, y: y - 17.6 * k, z, n: 10 });
+    for (const [x, y, z, base, k] of GL) {
+      // (878) De gajos, más oscuros junto al nudo, donde el hule está menos estirado: eran bolas de un solo color.
+      const c = m.tinte?.(base) ?? base, G = [mezclaColor(c, '#5a1230', 0.13), c, mezclaColor(c, '#ffffff', 0.24)], gajos = (X, Y, Z) => mezclaColor(G[Math.floor((Math.atan2(Z, X) / Math.PI + 1) * 5 + 0.01) % 2 ? 2 : 1], G[0], sua(4, -15, Y));
+      m.torno([[0, -17], [2.2, -15.6], [5.4, -12.6], [8.6, -8.4], [11.2, -3.4], [12.6, 1.4], [12.8, 5], [12, 8.6], [10.2, 11.6], [7.4, 14], [3.9, 15.5], [0, 16]], gajos, { x, y, z, s: k, n: 30 }).cil(2.6, 0.7, 2.6, c, { x, y: y - 17.6 * k, z, n: 10 });
       m.sin(() => {
         m.esfera(1, '#ffffff', { x: x - 6.4 * k, y: y + 7 * k, z: z + 8.2 * k, sx: 1.6, sy: 3.4, sz: 1, rz: -0.5, n: 10 });
         m.tubo([[33, 52, 14], [mezcla(33, x, 0.45), mezcla(52, y - 18, 0.55), mezcla(14, z, 0.5)], [x, y - 18 * k, z]], 0.42, '#5a3320', { n: 5, tramos: 10 });
@@ -964,14 +966,18 @@ function pliegues(g, sentado) {
 /** (870) La piel de los osos es lisa y su ropa, de tela. Ningún color sale quemado ni con brillo de barniz: la luz se reparte por la forma. */
 const materialOso = (op = {}, cabeza = '', brillo = '') => mate(op, {
   liso: true, // (869) el grano del paisaje no les toca: la tela de la ropa va aquí, pegada al oso aunque se doble
-  cabezaV: 'attribute vec4 piel; varying vec4 vOso; varying vec3 vBind;', vertice: 'vOso = vec4(piel.x*255., piel.yzw); vBind = position;',
+  cabezaV: 'attribute vec4 piel; attribute float talla; varying vec4 vOso; varying vec3 vBind;', vertice: 'vOso = vec4(piel.x*255., piel.yzw); vBind = position*(talla > 0. ? talla : 1.);', // `talla`: una-pieza.js
   color: `
   float hondo = vOso.w; int capaO = int(vOso.x + .5);
   if (capaO > 0 && capaO < 200) {
-    vec3 m = MODO[capaO]; vec3 dx = dFdx(vBind), dy = dFdy(vBind), nb = abs(normalize(cross(dx, dy))), Px = dFdx(vViewPosition), Py = dFdy(vViewPosition);
+    vec3 m = MODO[capaO]; if (float(capaO) < CAPA_MIMBRE) m.x *= .085; /* (878) los materiales del paisaje, a la talla de un oso */ vec3 dx = dFdx(vBind), dy = dFdy(vBind), nb = abs(normalize(cross(dx, dy))), Px = dFdx(vViewPosition), Py = dFdy(vViewPosition);
     float R2 = max(dot(vBind.xz, vBind.xz), 30.), vueltas = max(1., floor(170.*m.x + .5))/6.28318, arriba = smoothstep(.62, .9, nb.y);
     float lod = .5*log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-9)*m.x*m.x) + LADO_GRANO - .2, fuerza = vOso.y*(1. - .8*smoothstep(1.5, 4., lod));
     vec2 u = vec2(atan(vBind.x, vBind.z)*vueltas, vBind.y*m.x), ux = vec2((vBind.z*dx.x - vBind.x*dx.z)/R2*vueltas, dx.y*m.x), uy = vec2((vBind.z*dy.x - vBind.x*dy.z)/R2*vueltas, dy.y*m.x);
+    if (vOso.z > .002) { // en una manga o en un palo, a lo largo de él
+      bool palo = float(capaO) == CAPA_MADERA; float g = (vOso.z*255. - 1.)/254., n = palo ? 1. : max(1., floor(54.*m.x + .5)), l = palo ? vBind.y : length(vBind - vec3(sign(vBind.x)*16.5, 43.5, 1.));
+      u = vec2(g*n, l*m.x); ux = vec2(dFdx(g)*n, dFdx(l)*m.x); uy = vec2(dFdy(g)*n, dFdy(l)*m.x); arriba = 0.;
+    }
     vec4 a = textureLod(uGrano, vec3(u, float(capaO)), lod) - .5; vec2 hs = vec2(dot(a.yz, ux), dot(a.yz, uy));
     if (arriba > .01) { vec4 b = textureLod(uGrano, vec3(vBind.xz*m.x, float(capaO)), lod) - .5; a = mix(a, b, arriba); hs = mix(hs, vec2(dot(b.yz, dx.xz*m.x), dot(b.yz, dy.xz*m.x)), arriba); }
     diffuseColor.rgb *= 1. + a.x*m.y*fuerza*1.15;

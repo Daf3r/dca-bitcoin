@@ -48,6 +48,31 @@ try {
     if (mal.mal.length) falla(`${x} no se arma ${mal.mal.length} veces; la primera, el ${mal.mal[0]}`); else console.log(`✓ ${x} se arma con ${mal.n} días, y sus ${mal.ratos} ratos de los hermanos`);
     await pagina.close();
   }
+  // (854) Y pintados de verdad, en pequeño: con la tarjeta de mentira, dos trozos de un sombreador que usan la misma palabra pasan sin queja, y en la app esa pieza no se ve.
+  const pinta = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], ...(process.env.CHROME && { executablePath: process.env.CHROME }) });
+  try {
+    for (const x of mapas) {
+      const pagina = await pinta.newPage(), rotos = [];
+      pagina.on('console', (m) => { if (/Shader Error|ERROR: \d+:\d+/.test(m.text())) rotos.push(m.text().match(/ERROR: [^\n]*/)?.[0] ?? m.text().slice(0, 300)); });
+      await pagina.goto(casa);
+      const n = await pagina.evaluate(async ({ x, mundo }) => {
+        document.documentElement.dataset.mundo = mundo;
+        await new Promise((si, no) => { const s = document.createElement('script'); s.src = '/cielo.js'; s.onload = si; s.onerror = no; document.head.append(s); });
+        const { otroDia } = await import('/dia-3d.js'), V = await import(`/${x}`);
+        let n = 0;
+        for (const [f, h, hora] of [['2027-02-03', 10, 'dia'], ['2027-01-07', 20, 'noche']]) {
+          const l = document.createElement('canvas'); // uno por vez: al irse, el valle suelta su tarjeta
+          document.body.append(l);
+          const v = await V.montar(l, { caja: () => [320, 180], hora, vista: 'portada', t: 0, foto: true, fijo: true, dia: { ...otroDia(f, h), deUna: true } });
+          for (const t of [6, 7]) { v.cuadro({ t }); n++; }
+          v.destruye(); l.remove();
+        }
+        return n;
+      }, { x, mundo: x.slice(9, -3) }).catch((e) => { rotos.push(String(e).slice(0, 400)); return 0; });
+      if (rotos.length) falla(`${x}: ${rotos.length} sombreadores no compilan; ${rotos[0]}`); else console.log(`✓ ${x} se pinta: ${n} cuadros y todos sus sombreadores compilan`);
+      await pagina.close();
+    }
+  } finally { await pinta.close(); }
 } finally { await navegador.close(); servidor.close(); }
 console.log(fallos ? `${fallos} fallos en ${paquetes.length} paquetes` : `✓ los ${paquetes.length} paquetes del valle arrancan`);
 process.exit(fallos ? 1 : 0);

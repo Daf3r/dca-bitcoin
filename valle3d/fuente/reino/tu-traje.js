@@ -92,6 +92,7 @@ export const traje = (c) => {
   return {
     capote: { tela: '#2f7f86', forro: '#1d5560', orilla: OROO, sube: 9, broche: (m) => metal(m, () => m.esfera(2.9, '#fff', { sz: 0.5, n: 14 }), ['#a86c14', '#dda032', '#ffd877', '#fff4cf']) },
     gesto,
+    telas: { [VIO]: ['mezclilla', 190], [VIOO]: ['mezclilla', 235], [LILA]: ['punto', 235], [FORRO]: ['algodon', 255], [ORO]: ['algodon', 255], [OROO]: ['algodon', 230], [MADERA]: ['madera', 255], [MADERAO]: ['cuero', 235], [TAPA]: ['cuero', 235], [TAPAO]: ['cuero', 235], '#b5763c': ['cuero', 235], '#5a3826': ['cuero', 225], '#3a2b63': ['mezclilla', 235], '#f4e6c2': ['ruido', 170] },
     base: { pantalon: '#3a2b63', bota: '#5a3826', suela: '#2a1a14', calcetin: ORO, canaMas: 6, orejas: 'ala' }, mangas: [VIO], puno: ORO,
     encima(m) {
       // Encima de la mochila, dos pergaminos y la manta.

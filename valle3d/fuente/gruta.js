@@ -2,13 +2,13 @@
 // llegara, se queda uno viendo el agua de frente.
 import * as T from 'three';
 import { hay, trae } from './aparte.js';
-import { rellanos } from './terreno.js';
+import { rellanos, rioAlto } from './terreno.js';
 
-const { atan, min, PI } = Math;
-/** Lo que se pasa por delante del agua: la cámara mira solo cascada. */
+const { atan, max, min, PI } = Math;
+/** Lo que se pasa por delante del agua: la cámara mira solo cascada. Donde cae de más bajo la mira más abajo y más de cerca: si no, asomaba el río por encima del labio. */
 export function frente(as) {
-  const b = rellanos.poza, d = 7;
-  return { p: new T.Vector3(b.x + 0.25, b.y + 1.05, b.z - 1.5 + d), o: new T.Vector3(b.x + 0.12, b.y + 1.1, b.z - 1.5), fov: (atan(min(0.82 / as, 0.9) / d) * 360) / PI, aire: 0 };
+  const b = rellanos.poza, d = 7, labio = rioAlto.at(-1).p.y + 0.14 - b.y, w = min(1, as * 0.6), me = min(0.82 / as, 0.9, labio * (0.38 - 0.1 * w)), y = min(1.1, labio - 0.1 - 0.26 * w - me);
+  return { p: new T.Vector3(b.x + 0.25, b.y + max(y, 0.9) - 0.05, b.z - 1.5 + d), o: new T.Vector3(b.x + 0.12, b.y + y, b.z - 1.5), fov: (atan(me / d) * 360) / PI, aire: 0 };
 }
 
 /** La cueva para montar.js, esté o no. @param {{ r: T.WebGLRenderer, cam: T.PerspectiveCamera, alListo: () => void }} con */

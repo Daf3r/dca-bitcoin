@@ -56,6 +56,10 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
         vec3 enc = uNocheC*(.86 + .14*vAz); float claro = 1.;
         #ifdef USE_COLOR
           claro = smoothstep(.42, .62, max(vColor.r, vColor.g)); enc = mix(enc, vColor.rgb*vec3(1.35, 1.02, .62)*1.1, claro);
+          // (878) El vidrio refleja: el cielo por arriba, lo verde por abajo, y una franja clara en diagonal que se corre al moverse quien mira.
+          if (claro < .9) { vec3 nV = normalize(cross(dFdx(vMundo), dFdy(vMundo))), dV = normalize(vMundo - cameraPosition), rV = reflect(dV, nV); vec2 uV = vec2(abs(nV.x) > abs(nV.z) ? vMundo.z : vMundo.x, vMundo.y);
+            float hV = smoothstep(-.05, .16, rV.y + .05*sin(rV.x*17. + rV.z*9.) + .03*sin(rV.x*41. + 1.)), kV = (1. - claro)*step(abs(nV.y), .5), fV = fract(uV.x*.42 + uV.y*.30 + dot(cameraPosition.xz, vec2(.021, .013))), bV = smoothstep(.30, .33, fV)*smoothstep(.52, .49, fV) + smoothstep(.57, .59, fV)*smoothstep(.65, .63, fV);
+            outgoingLight = mix(outgoingLight, mix(vec3(.030,.075,.060), mix(vec3(.16,.40,.55), uNiebla, .45), hV), kV*(.34 + .50*pow(1. - abs(dot(dV, nV)), 2.5))); outgoingLight += uNiebla*bV*kV*(.09 + .19*hV); }
         #endif
         if (uCuerda > -.5) en *= prendido(vMundo, claro, vAz)*(1. - uCuerda*uPueblo.w); // (533) las bombillas de colores van con la corriente
         outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35)*mix(vec3(1.), vec3(.24,.28,.42), uNoche), enc, en); // de noche, apagado es oscuro${LUZ_PROPIA.color}
@@ -131,7 +135,7 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1
   // El desagüe: la poza se vierte en el tramo de abajo, sin corte.
   const po = rellanos.poza, p0 = bajo[2], sale = [];
   for (let i = 0; i < 6; i++) {
-    const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.66, p0.p.y + 0.16, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
+    const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.44, p0.p.y + 0.16, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
     sale.push({ p, t: d, w: new T.Vector3(-d.z, 0, d.x), k: p0.k * t * t });
   }
   G.add(cinta(rioAlto, a0, a1, -0.3, 'inicio', 0.42), gradas ? new T.Mesh(gradas([...sale, ...bajo.slice(2)]), m) : cinta([...sale, ...bajo.slice(2)], b0, b1, -0.34, false));
@@ -143,7 +147,7 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1
     const t = i / n, h = Math.min(1, t * 1.6), x = mezcla(a.x, cae.x, h), z = mezcla(a.z, cae.z, 1 - (1 - h) ** 2), y = mezcla(a.y, cae.y - 0.1, t ** 1.7);
     for (let j = 0; j <= 4; j++) {
       const s = j / 2 - 1;
-      pos.push(x + s * mezcla(0.85, 1.25, t), y + (1 - s * s) * 0.06, z + (1 - s * s) * 0.34 + 0.12);
+      pos.push(x + s * mezcla(0.95, 1.42, t), y + (1 - s * s) * 0.06, z + (1 - s * s) * 0.34 + 0.12);
       uv.push(s, t * 5);
       tipo.push(1);
       if (i < n && j < 4) {

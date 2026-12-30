@@ -5,6 +5,8 @@ import { cerebro, manta, placaDeCarey, valva } from './piezas-mar.js';
 import { fbm, paso, ruido, tope } from './util.js';
 
 export { ALZA, honda, pisoDe } from '../cueva-obra.js';
+/** (878) La concha y la arena ya llevan su propia piel (texturas-mundo.js y piezas-mar.js): aquí no hay roca que pintar. */
+export const PIEL_CUEVA = { cabeza: '', color: '', normal: '', brillo: '' };
 const { sin, cos, PI, abs, max } = Math, C0 = new T.Color();
 const lerp = (a, b, t) => `#${C0.set(a).lerp(new T.Color(b), tope(t)).getHexString()}`;
 const HUESO = ['#c9b79c', '#efe0c4'], CAREY = [['#1b5567', '#2f8c8c'], ['#1f4f78', '#3a80a8'], ['#1c5f5b', '#46997f']], PIEDRA = ['#6d5a86', '#8d6a94', '#b57f95'], PASO = 3.05;

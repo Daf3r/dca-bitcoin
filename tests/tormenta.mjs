@@ -1,13 +1,13 @@
 // (482) La tormenta se ve venir: a las 13:35 de un día de lluvia el frente ya cruza el lago y la plaza recoge la ropa; a las dos, llueve.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, PINTADA, servidor } from './segunda_base.mjs';
 
 const srv = await servidor('hoy'), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   /** Lo que dice el letrero del recorrido y los errores que hubo, en un día de lluvia a esa hora. */
   const mira = async (hora, letrero, tiempo) => {
-    const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 700, height: 560, dia: '2027-09-08', hora, config: { tresd: '3d' } });
+    const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 700, height: 560, dia: '2027-09-08', hora, escala: PINTADA, config: { tresd: '3d' } });
     p.setDefaultTimeout(150_000);
     const errores = [];
     p.on('pageerror', (e) => errores.push(e.message));

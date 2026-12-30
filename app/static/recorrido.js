@@ -10,6 +10,7 @@ import { cartelConCine } from './cine-del-valle.js';
 import { aLaCasa, alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
 import { cartelDeArriba, cartelDeLosTres, cumbreSola, seOyeDesde } from './arriba-3d.js';
 import { cartelDeLaCueva } from './cueva-3d.js';
+import { TELEFONO, fraseDelCartel } from './frase-paseo.js'; // (877)
 import { maquetaDelRecorrido } from './maqueta-3d.js';
 import { cartelDePlaya } from './playa-3d.js';
 import { pescaDelRecorrido } from './pesca-juego.js';
@@ -81,6 +82,8 @@ ventana.innerHTML = `<div class="rv-cartel" aria-live="polite"></div>
 document.body.append(ventana);
 const cartel = ventana.querySelector('.rv-cartel'), barra = /** @type {HTMLElement} */ (ventana.querySelector('.rv-barra')), botones = [...barra.children].map((b) => /** @type {HTMLButtonElement} */ (b));
 let valle, dicho = '';
+const frase = fraseDelCartel(cartel);
+TELEFONO.addEventListener('change', () => { if (ventana.open) { dicho = ''; cuenta(); } });
 let peticionTaller = 0;
 
 /** En el cartel existente. Al cambiar el texto de estado se conservan el
@@ -106,6 +109,7 @@ function muestraTaller(i) {
   const lista = valle.talleres.lista, actual = lista[i];
   if (!actual || !valle.talleres.mira(actual.id)) return;
   dicho = '';
+  frase.para();
   const texto = document.createElement('div'), fila = document.createElement('div');
   texto.className = 'rv-oficio';
   fila.className = 'rv-puertas rv-tira';
@@ -192,17 +196,18 @@ function cuenta() {
   const lugar = [...LUGARES, ARRIBA, ELLOS, MIRADOR].find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
   // (606) Mientras se pesca, el cartel es suyo y no se rehace.
-  if (pesca.activa) { if (dicho !== 'pesca') { dicho = 'pesca'; cartel.replaceChildren(pesca.hoja); } return; }
+  if (pesca.activa) { if (dicho !== 'pesca') { dicho = 'pesca'; frase.para(); cartel.replaceChildren(pesca.hoja); } return; }
   const plaza = lugar[0] === 'plaza', [titulo, linea] = paseos.va ? paseos.cartel() : lugar[2](), pescar = lugar[0] === 'laguna' ? pesca.boton() : null;
   const cartas = plaza ? cofreDeLaPlaza() : '', ellos = plaza && !paseos.va && !rocola.suena ? quienEsQuien(S.ositos) : '', clave = lugar[0] + titulo + linea + cartas + ellos + rocola.clave + Boolean(pescar) + paseos.va + paseos.clave(lugar[0]) + Boolean(lugar[0] === 'cumbre' && valle.mirador);
   if (dicho === clave) return; // el mismo texto puede salir en la plaza y en la escuela
   dicho = clave;
-  if (rocola.abierta) { cartel.replaceChildren(rocola.hoja()); return; }
+  if (rocola.abierta) { frase.para(); cartel.replaceChildren(rocola.hoja()); return; }
   const texto = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   const conFoco = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paseo, iba = cartel.querySelector('.rv-tira')?.scrollLeft ?? 0;
   h.textContent = titulo;
   p.textContent = linea;
   texto.append(h, p, ...(ellos ? [Object.assign(document.createElement('p'), { className: linea.length + ellos.length > 100 ? 'rv-ellos rv-largo' : 'rv-ellos', textContent: ellos })] : []));
+  if (lugar === MIRADOR) frase.para(); else frase.pon(texto, lugar[0] + titulo + linea); // en el mirador, la cámara mide el cartel
   if (paseos.va) {
     texto.append(paseos.regreso());
     cartel.replaceChildren(texto);
@@ -385,6 +390,7 @@ ventana.querySelector('.rv-cerrar').addEventListener('click', () => ventana.clos
 ventana.addEventListener('close', () => {
   peticionTaller++;
   clearInterval(reloj);
+  frase.para();
   pesca.para(true);
   paseos.para();
   mesa.para();

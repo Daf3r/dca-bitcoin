@@ -2,6 +2,8 @@
 // están en `forasteros.js`. Sus medidas son las del tren: a su lado, un oso mide metro y medio.
 import * as T from 'three';
 import { anillo } from './arcos.js';
+import { follaje } from './arboleda.js';
+import { geranio } from './flores.js';
 import { altura } from './terreno.js';
 import { VIA_SUYA } from './via-suya.js';
 
@@ -86,7 +88,8 @@ export function anden(m, v) {
     // Dos macetas con geranios y un baúl que nadie ha venido a buscar.
     for (const x of [2.7, 6.2 - 0.45]) {
       m.torno([[0.13, 0], [0.2, 0.3], [0.24, 0.32], [0.24, 0.38], [0.2, 0.36]], BA, { x, y: Y, z: z1 - 0.46, n: 14 });
-      for (let i = 0; i < 9; i++) { const g = i * 2.4, q = 0.05 + (i % 3) * 0.07; m.esfera(0.12, i % 3 ? '#4f9a5a' : '#3f8450', { x: x + Math.cos(g) * q, y: Y + 0.45 + (i % 2) * 0.08, z: z1 - 0.46 + Math.sin(g) * q, n: 8 }); if (i % 2) m.esfera(0.065, i % 4 === 1 ? '#e0452f' : '#f27a6a', { x: x + Math.cos(g) * (q + 0.07), y: Y + 0.57, z: z1 - 0.46 + Math.sin(g) * (q + 0.07), n: 8 }); }
+      follaje(m, x, Y + 0.5, z1 - 0.46, 0.25, ['#2c7440', '#74bd5e'], x > 3 ? 1 : 3, true);
+      for (let i = 0; i < 4; i++) { const g = i * 1.9 + x; geranio(m, x, Y + 0.36, z1 - 0.46, [x + Math.cos(g) * 0.15, Y + 0.7 + (i % 2) * 0.09, z1 - 0.46 + Math.sin(g) * 0.13], 0.085); }
     }
     poste(-2.9, z1 - 0.32);
     VIA_SUYA?.adorno(m, Y, z1);

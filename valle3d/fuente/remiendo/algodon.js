@@ -30,8 +30,11 @@ export function algodon({ P, V, copo, alza, base, pie, vaho, bruma = 0.3, viento
       vec3 mota(vec2 p) { vec2 i = floor(p), e = vec2(0.); float t = 0., h = 0.; for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) { vec2 g = i + vec2(x,y), q = p - g - .5 - (azar2(g) - .5)*.7; float k = exp(-7.5*dot(q,q)); t += k; e += q*k; h += k*k; } return vec3(e/t, clamp(h/t*1.15, 0., 1.)); }
       void main(){
         vec3 luz = normalize(uLuzDe + vec3(0., .25, .2)), v = normalize(vP - cameraPosition), col = vec3(0.); float al = 0., fw = fwidth(vU.y) + fwidth(vU.x)*.3, cerca = exp(-acos(clamp(dot(uSolVista, v), -1., 1.))*2.6);
-        for (int i = 0; i < ${hileras}; i++) {
+        // De adelante hacia atrás: donde un copo ya lo tapa todo, los de atrás ni se calculan. (878)
+        for (int i = ${hileras - 1}; i >= 0; i--) {
+          if (al > .995) break;
           float fi = float(i), w = ${f(copo)}*(1. - .14*fi); vec2 p = vec2(vU.x + uTiempo*${f(viento)}*(1. + .5*fi)*(i == 1 ? -1. : 1.) + fi*w*.37, vU.y - ${f(base)} + fi*${f(copo * 0.40)}), pm = p/w + fi*5.;
+          if (p.y > w*.30 + fw) continue; // por encima de la hilera no hay copos
           vec3 m1 = mota(pm*2.7), m2 = mota(pm*6.3 + 5.); vec2 e = m1.xy*w*.11 + m2.xy*w*.05; // los bultos chicos, también en la orilla
           vec4 g = hilera(p + e, w, ${f(alza)}, ${f(s)} + fi*3.), h = hilera(p + e*.7 + vec2(w*.3, w*.20), w*.44, ${f(alza)}*.8, ${f(s)} + fi*3. + 1.); // gordos, y delante otros a medio tamaño
           float den = max(g.w, h.w), a = smoothstep(-fw*.4, fw*.9, den); if (a <= 0.) continue;
@@ -41,7 +44,7 @@ export function algodon({ P, V, copo, alza, base, pie, vaho, bruma = 0.3, viento
           vec3 c = mix(uNubeS*mix(mix(vec3(.58,.71,.90), vec3(.80,.86,1.), uNoche), vec3(1.), alto*.85 + .15*uNoche)*mix(mix(.78, .90, uNoche), 1., hueco), uNube, k);
           c = mix(c, mix(uNieblaSol, uHalo, .5)*1.10, smoothstep(w*.10, 0., den)*cerca*mix(.85, .5, uNoche)); // el filo, del lado del sol
           c = mix(c, uNiebla, clamp(${f(bruma)} + mix(.26, .55, uNoche)*(1. - alto), 0., .92));
-          col = mix(col, c, a); al = max(al, a);
+          col += c*a*(1. - al); al += a*(1. - al);
         }
 ${vaho ? `        { float vh = smoothstep(${f(vaho[1])}, ${f(vaho[0])}, vP.y)*.94; col = mix(col, uNiebla, vh); al = mix(al, 1., vh); } // la bruma también cierra los huecos entre copo y copo
 ` : ''}        gl_FragColor = vec4(col/max(al, .001), al*smoothstep(${f(pie[0])}, ${f(pie[1])}, vP.y - max(cameraPosition.y - 26., 0.)*${f(pie[2] ?? 0)}));

@@ -2,9 +2,12 @@
 import * as T from 'three';
 import { conVara } from './tu-motor.js';
 import { ponRecuerdos } from './tu-recuerdos.js';
+import { CAPAS } from './texturas.js';
 import { mezcla, paso, tope } from './util.js';
 
 const CUERO = '#7a4526', ORO = '#ffce5a', NARANJA = '#ff8f2e', BLANCO = '#ffffff';
+/** (878) De qué es lo que lleva en todos los mapas: la mochila y la cinta de la vara, de lona; las correas, de cuero; la manta, de punto. [material, cuánto se le nota: 255, todo] */
+const LLEVA = { '#e8812f': ['tela', 235], '#f4964a': ['tela', 235], '#f08c3a': ['tela', 235], [NARANJA]: ['tela', 200], '#c4622a': ['cuero', 220], [CUERO]: ['cuero', 235], '#8fae5a': ['punto', 235], '#a9c474': ['punto', 235] };
 /** Los huesos que usa: 0 fijo (lo que apoya en el suelo), 1 cuerpo, 2 cabeza, 5 y 6 patas, 13 y 14 pies. De 50 en adelante, una pieza con hueso propio (osos.js: molde). */
 export const FIJO = 0, CUERPO = 1, CABEZA = 2, PATAS = [5, 6], SUELTO = 8, PIES = [13, 14], FALDA = 17, PIEZA = 50;
 /** Por dónde pasa lo que lleva en la mano, a `y` de alto; `l` y `f` lo apartan hacia afuera y hacia delante. La patita derecha se cierra ahí. */
@@ -13,8 +16,8 @@ export const palo = (y, l = 0, f = 0) => [28.2 + (y - 32.6) * 0.2047 + l, y, 18.
 /** Pinta de metal lo que se ponga en `f`: cada punto toma el tono de lo que reflejaría. [sombra, medio, claro, brillo] */
 const MIRA = new T.Vector3(-0.32, 0.84, 0.44).normalize(), N = new T.Vector3(), C = new T.Color();
 export function metal(m, f, tonos = ['#5d6b73', '#93a3aa', '#ccd7da', '#ffffff']) {
-  const n = m.partes.length, t = tonos.map((c) => new T.Color(c)), L = [[-1, t[1]], [-0.42, t[0]], [0.06, t[1]], [0.5, t[2]], [0.82, t[3]], [1, t[2]]];
-  f(m);
+  const n = m.partes.length, de = m.de, t = tonos.map((c) => new T.Color(c)), L = [[-1, t[1]], [-0.42, t[0]], [0.06, t[1]], [0.5, t[2]], [0.82, t[3]], [1, t[2]]];
+  m.de = 'metal'; f(m); m.de = de;
   for (const { attributes: { normal, color } } of m.partes.slice(n)) for (let i = 0; i < normal.count; i++) {
     const e = N.fromBufferAttribute(normal, i).dot(MIRA);
     let k = 0;
@@ -158,6 +161,9 @@ function enOtroHueso(m, de, a, f) {
  */
 export function visteTu(m, { base, enRopa }, t, peana = true, { suelta = false, echado = false, recuerdos = null } = {}) {
   m.hueso = FIJO;
+  // (878) De qué es cada prenda, por su color (`telas`): con lo de todos los osos, la chaqueta, el casco y la vara eran del mismo algodón, y de cerca no se le veía.
+  const deTodos = m.deOso, telas = { ...LLEVA, ...t.telas };
+  if (deTodos) m.deOso = (c, de, ...resto) => (!de && telas[c] ? [CAPAS[telas[c][0]], telas[c][1]] : deTodos(c, de, ...resto));
   if (peana) m.cil(24.5, 25.5, 6.4, NARANJA, { y: -4.2, z: 2, n: 56 }).torno([[23.2, -1], [26.4, -1.4], [26.6, 0.2], [25.6, 1], [23.4, 0.8]], BLANCO, { z: 2, n: 56 }).cil(23.6, 23.6, 1.4, NARANJA, { y: -0.5, z: 2, n: 56 });
   const [a, b = a] = t.mangas, brazo = (manga) => ({ manga, puno: t.puno, ...(t.manga && { largo: t.manga }) });
   base(m, { orejas: 'lado', cejas: false, pantalon: '#28375a', bota: '#8a4a24', canaMas: 6, ...t.base, brazos: [brazo(a), { ...brazo(b), codo: [26.5, 34, 6], agarra: { p: [28.2, 32.6, 18.6], eje: [13.1, 64, 8] }, fija: true }] }, () => {
@@ -170,6 +176,7 @@ export function visteTu(m, { base, enRopa }, t, peana = true, { suelta = false, 
   // En la orilla del mundo remendado a veces la guarda: ahí va en el hueso de la falda, que con pantalón no se usa (en-su-parada.js).
   m.hueso = suelta ? FALDA : FIJO;
   const vara = suelta ? (t.mano(m), -1) : pieza(m, new T.Matrix4(), t.mano);
+  m.deOso = deTodos;
   m.mueve = (anima, _quien, b, art) => conVara(anima, b, art, { vara, suelta, gesto: t.gesto, mejilla: t.mejilla, gira: t.gira, fuera: t.fuera });
 }
 export { mezcla, paso, tope };

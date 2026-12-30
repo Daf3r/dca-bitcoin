@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { LISTOS } from '../app/static/mapa.js';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, PINTADA, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 /** Apunta el 3D y las fotos que se piden, y con qué versión. @param {any} p */
@@ -34,7 +34,7 @@ try {
   // Cada quien escogió el que no es el de su familia.
   for (const [familia, mapa, rutas] of /** @type {[string, string, [string, string][]][]} */ ([['valle', 'reino', [['/#tv', 'la tele'], ['/ambiente', 'el Modo ambiental'], ['/ambiente/tv', 'su pantalla']]], ['reino', 'remiendo', [['/#tv', 'la tele']]], ['valle', 'tortuga', [['/#tv', 'la tele'], ['/ambiente/tv', 'su pantalla']]]])) {
     if (!LISTOS.some((m) => m.id === mapa)) continue; // uno en obra todavía no se escoge (852)
-    const s = await servidor('anio', undefined, undefined, familia), { p, cerrar } = await pagina(b, s.url, { width: 1280, height: 720, hora: 10, config: { tresd: '3d' } });
+    const s = await servidor('anio', undefined, undefined, familia), { p, cerrar } = await pagina(b, s.url, { width: 1280, height: 720, hora: 10, escala: PINTADA, config: { tresd: '3d' } });
     await p.goto(`${s.url}/login?motor=svg`);
     assert.equal(await p.evaluate(async (/** @type {string} */ m) => (await fetch('/api/mapa', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ mapa: m }) })).status, mapa), 200);
     await p.goto(`${s.url}/healthz`);
@@ -59,7 +59,7 @@ try {
       return (await manda('/api/valle/invitacion', {})).pase;
     }, otro);
     await p.goto(`${f.url}/healthz`);
-    const c = await b.newContext({ viewport: { width: 1280, height: 720 }, timezoneId: 'America/El_Salvador', locale: 'es-SV' }), v = await c.newPage(), visto = apunta(v);
+    const c = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: PINTADA, timezoneId: 'America/El_Salvador', locale: 'es-SV' }), v = await c.newPage(), visto = apunta(v);
     v.setDefaultTimeout(150_000);
     await v.addInitScript(() => { localStorage.setItem('libro.hora', '10'); localStorage.setItem('libro.tresd', '3d'); });
     await v.goto(`${f.url}/visita#${pase}`);

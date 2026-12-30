@@ -135,7 +135,13 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
   // La boda, con el caracol: se toca cuando dos se casan.
   con('boda', { maestra: 'caracolero', cartero: 'redera' }, () => ({ estan: { caracolero: hace(oficio(0.05), SUYO), redera: ([, , , h, op]) => [-43.5, 107.3, 0.6, h, op] } }));
   con('inaugura', { cartero: 'lanchero', maestra: 'cuidadora' });
-  con('ramos', { cartero: 'coquera', globero: 'redera' });
+  // (850) Los tres que miran a la iglesia de lado llevan la palma en la otra mano: en la de siempre les cruzaba la cara.
+  con('ramos', { cartero: 'coquera', globero: 'redera' }, (g) => {
+    const DE_LADO = ['panadera', 'cartero', 'globero'], otra = (f) => (...a) => { const r = f(...a); return { ...r, manos: [...r.manos].reverse() }; };
+    for (const q of DE_LADO) g.estan[q] = g.estan[q].map((x, i) => (i === 3 ? otra(x) : x));
+    g.lleva = () => ['abuela', 'osezna', 'osezno', 'maestra', ...DE_LADO].map((q) => lleva(q, 'palma', DE_LADO.includes(q) ? 0 : 1, M.palma, V.vara));
+    return {};
+  });
   con('silencio', { cartero: 'cuidadora', panadera: 'nidera' });
   // Los libros: el que siembra coral lee sentado en su silencio, y la buza enseña lo que encontró en el suyo.
   con('lectura', { cartero: 'buza' }, () => ({ fuera: ['musico', 'globero'], estan: { coralero: [-26.4, 105.4, -0.55, (t) => { const k = entre(ciclo(t, 13), 8.6, 9.4, 11.4, 12.3); return { manos: [V.libroA, V.libroB], baja: 0.2 * (1 - k), cielo: 0.16 * k, gira: 0.14 * sin(t * 0.7) * (1 - k), mece: 0.25 * sin(t * 0.9) }; }] }, lleva: () => [lleva('coralero', 'libro', 1, M.libro, V.libroB)] }));

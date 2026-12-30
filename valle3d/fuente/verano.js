@@ -163,10 +163,10 @@ export function sombrilla(m, x, z, a, b, { r = 2.25, alto = 5.85, ladea = 0.1, r
     for (let i = 0; i < p.count; i++) { const an = atan2(p.getZ(i), p.getX(i)), q = abs(sin((an * GAJOS) / 2)), d = Math.hypot(p.getX(i), p.getZ(i)) / r; p.setY(i, p.getY(i) + (p.getY(i) < -1.1 ? 0.13 * (1 - q) : 0) - 0.05 * d * d * (1 - q)); }
     g.computeVertexNormals();
     const tinte = (px, _y, pz) => (floor(((atan2(pz, px) + PI) / (2 * PI)) * GAJOS - 1e-4) % 2 ? a : b), dentro = g.clone();
-    m.pon(g, tinte, { y: alto + 0.05 });
+    m.pon(g, tinte, { y: alto + 0.05, de: 'tela' });
     dentro.index.array.reverse();
     dentro.computeVertexNormals();
-    m.pon(dentro, tinte, { y: alto + 0.025 });
+    m.pon(dentro, tinte, { y: alto + 0.025, de: 'tela' });
     for (let i = 0; i < GAJOS; i++) { const an = (i / GAJOS) * 2 * PI; m.tubo([[0, alto - 0.05, 0], [cos(an) * 1.1, alto - 0.26, sin(an) * 1.1], [cos(an) * (r - 0.06), alto - 0.98, sin(an) * (r - 0.06)]], 0.018, '#f4ead6', { n: 5, tramos: 6 }); }
   });
 }

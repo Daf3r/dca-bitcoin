@@ -54,6 +54,8 @@ try {
         await hora(18.25); await luces('todas');
         await hora(22); await luces('iglesia');
         await hora(23); await luces('faroles');
+        // (879) Cada capa trae sus tres luces apiladas: la de noche es la última, entera. A medio camino salían los osos partidos.
+        assert.match(await plaza.locator('.pu-f').first().evaluate(e=>getComputedStyle(e).backgroundPosition),/ 100%$/);
         await foto('noche');
         assert.equal(await tren.count(),0);
       }

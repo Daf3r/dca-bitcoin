@@ -130,10 +130,10 @@ export function nubes() {
     uniforms: { ...U, ...UN, uHalo: UC.uHalo },
     vertexShader: `attribute vec4 en, dato; varying vec3 vN, vP, vR; varying float vAlza; uniform float uTiempo;
       void main(){
-        // Cada bola con sus bultos; por debajo de la base de la nube se aplasta.
+        // Cada bola con sus bultos; por debajo de la base de la nube se aplasta. (878) Cada una cuelga a su altura: parejas, dejaban una raya recta.
         vec2 al = normalize(vec2(-en.x, 220. - en.z)); vec3 n = normalize(position); n.xz = vec2(n.x*al.y + n.z*al.x, n.z*al.y - n.x*al.x); float bulto = 1. + .13*sin(n.x*5. + dato.w*40.)*sin(n.y*6. + dato.w*17.)*sin(n.z*5. + dato.w*29.) + .055*sin(n.x*11. + dato.w*23.)*sin(n.y*12. + dato.w*31.);
-        vec3 p = en.xyz + n*bulto*en.w*vec3(1.12, .92, 1.); float base = dato.x;
-        p.y = p.y < base ? base - (base - p.y)*.12 : p.y;
+        vec3 p = en.xyz + n*bulto*en.w*vec3(1.12, .92, 1.); float base = dato.x - en.w*.62*fract(dato.w*7.3);
+        p.y = p.y < base ? base - (base - p.y)*.16 : p.y;
         vR = p; p.x += sin(uTiempo*.007 + dato.y*2.)*34.;
         vN = normalize(mix(n, normalize(vec3(dato.z*.5, 1., .7)), .25)); vAlza = (p.y - base)/(en.w*1.9); vP = p;
         gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.);

@@ -15,6 +15,8 @@ const gorro = { prendas: ['gorro'] };
 const camisita = V('camisita', -38.2, 113, -0.05, 2.45, { t: 2.1, ...saluda(-1) }), guia = V('guia', -35.7, 112.7, -0.08, 2.95, saluda(0)), chiquitin = V('chiquitin', -33.3, 113, -0.12, 2.15, { t: 3.3, ...saluda(1) });
 /** Dónde se levanta cada casita de la loma, contado desde la casa: [x, z, tamaño]. */
 const CASITAS = [[-12.2, -20, 0.95], [14.2, -28.5, 1.05], [-16.5, -41, 1.25], [12.8, -38, 1.2], [19.4, -37, 1.2]];
+/** Lo del valle que asomaba en estas tres: la escuela de la ladera, por detrás del tejado, y lo más alto del jardín de adelante, a través del suelo. */
+const ASOMA = [[14.8, 75.4, 6.6, 6.9], [15.6, 127.4, 3.6, 2.05, 1], [18.3, 125.6, 2.4, 2.05, 1]];
 const VISTAS = {
   plaza: {
     base: [0, 0.4, 0], cam: [-38, 8.1, 132], mira: [-39.5, 3.8, 99], fov: 34, borra: [[-37.5, 111.7, 1.6]], tala: [[-55, 117, 7], [-48, 118, 8], [-40, 119, 8], [-30, 117, 8]],
@@ -49,7 +51,7 @@ const VISTAS = {
     },
   },
   mercado: {
-    base: [18, 0.6, 118], cam: [0.6, 6.2, 20.5], mira: [0.2, 2.85, -1.5], fov: 34, fijo: { calle: [C('mercado')] },
+    base: [18, 2.1, 118], borra: ASOMA, cam: [0.6, 6.2, 20.5], mira: [0.2, 2.85, -1.5], fov: 34, fijo: { calle: [C('mercado')] },
     luz: [[8, -6.7, 3.4, 1.8, 7], [9, 0, 3.4, 1.6, 7], [10, 6.7, 3.4, 1.8, 7], [11, -1, 3.6, 7, 9], [12, 10.6, 5, 2.6, 6], [13, -6.7, 1, 3, 4]], capas: {
       comal: { osos: [V('panadera', -6.9, -0.35, 0.12, 3.05, { guarda: true, manos: ['reposa', 'palillo'] })] },
       fruta: { osos: [V('abuela', 6.6, -0.35, -0.1, 3.05, { p: [6.6, 0.4, -0.35], guarda: true, manos: [null, 'vaso'], da: [[1, { que: 'mango' }]] })] },
@@ -62,7 +64,7 @@ const VISTAS = {
     },
   },
   escuela: {
-    base: [29, 0.7, 118], cam: [0.6, 6.2, 20.5], mira: [0.2, 2.95, -1.5], fov: 34, fijo: { calle: [C('escuela')] },
+    base: [29, 2.2, 118], borra: ASOMA, cam: [0.6, 6.2, 20.5], mira: [0.2, 2.95, -1.5], fov: 34, fijo: { calle: [C('escuela')] },
     luz: [[8, -5.6, 3.4, 1.6, 7], [9, -1, 3.4, 5.5, 8], [10, 2.4, 3.6, 2.6, 6], [11, 7.5, 3, 1.4, 6], [12, 11, 5, 2.6, 6]], capas: {
       aspas: { cosas: [C('aspas', [7.5, 5.75, -1.1])] },
       lee: { osos: [V('guia', 0.1, 3.2, 0.1, 3, { manos: ['libroB', 'libroA'], junto: [{ que: 'lectura', p: [0, 41, 31] }] })] },
@@ -73,7 +75,7 @@ const VISTAS = {
     },
   },
   casa: {
-    base: [14, 0.62, 118], cam: [0.6, 6.2, 20.5], mira: [0.2, 3.05, -1.5], fov: 34, fijo: { calle: [C('solar')], paredes: [C('paredes')], techo: [C('techo')] },
+    base: [14, 2.12, 118], borra: ASOMA, cam: [0.6, 6.2, 20.5], mira: [0.2, 3.05, -1.5], fov: 34, fijo: { calle: [C('solar')], paredes: [C('paredes')], techo: [C('techo')] },
     luz: [[8, 0.2, 3, 0.6, 7], [9, -3.4, 2.8, 0.6, 5.5], [10, 3.8, 2.8, 0.6, 5.5], [11, 7.9, 5, 1.2, 7.5], [12, 1.5, 3.4, 7, 8]], capas: {
       ...Object.fromEntries(['jade', 'coral', 'lago'].map((k) => [`pared-${k}`, { sin: ['paredes'], cosas: [C('paredes', undefined, 0, [k])] }])),
       ...Object.fromEntries(['cafe', 'pino'].map((k) => [`teja-${k}`, { sin: ['techo'], cosas: [C('techo', undefined, 0, [k])] }])),
@@ -92,6 +94,7 @@ const VISTAS = {
 };
 
 const red = (v) => Math.round(v * 1000) / 1000;
+// Las lámparas van por zonas (materiales.js: LUMBRE) y estas vistas caen entre dos: cada una se pone en las dos, o la luz se corta en línea recta. Y firmes, que el valle les cambia el sitio y el alcance en cada cuadro.
 function armar(vista, luz, nombres) {
   const { base, cam, mira, fov, fijo = {}, tala = [], quita, borra, luz: lamparas = [], capas } = VISTAS[vista], lleva = ([x, y, z]) => [red(x + base[0]), red(y + base[1]), red(z + base[2])];
   const osos = [], cosas = [], suyos = {};
@@ -102,7 +105,7 @@ function armar(vista, luz, nombres) {
   const [horas, prende] = LUCES[luz];
   return {
     indices, prende, fijos: Object.keys(fijo),
-    foto: { t: 4, altitud: 0.62, horas, p: lleva(cam), o: lleva(mira), fov, reparto: { sin: 'todos', osos, cosas, tala: tala.length ? tala : [...[-14, -7, 0, 7, 14].map((x) => [base[0] + x, base[2] - 1, 9]), ...(vista === 'casa' ? CASITAS.map(([x, z]) => [base[0] + x, base[2] + z, 5]) : [])], quita, borra, sinAgujas: true, lamparas: lamparas.map(([i, x, y, z, a]) => [i, ...lleva([x, y, z]), a]) } },
+    foto: { t: 4, altitud: 0.62, horas, p: lleva(cam), o: lleva(mira), fov, reparto: { sin: 'todos', osos, cosas, tala: tala.length ? tala : [...[-14, -7, 0, 7, 14].map((x) => [base[0] + x, base[2] - 1, 9]), ...(vista === 'casa' ? CASITAS.map(([x, z]) => [base[0] + x, base[2] + z, 5]) : [])], quita, borra, sinAgujas: true, firmes: true, lamparas: lamparas.flatMap(([i, x, y, z, a]) => (vista === 'plaza' ? [i] : [i, i - 8]).map((k) => [k, ...lleva([x, y, z]), a])) } },
   };
 }
 const [modo = 'tomas', ...pide] = process.argv.slice(2);

@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { TITULOS_DE_JUEGOS } from '../app/static/arriba-3d.js';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, PINTADA, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const srv = await servidor('anio');
 try {
-  const { p, cerrar } = await pagina(b, srv.url, { width: 640, height: 360, dia: '2026-12-22', hora: 16.5, config: { tresd: '3d' } });
+  const { p, cerrar } = await pagina(b, srv.url, { width: 640, height: 360, dia: '2026-12-22', hora: 16.5, escala: PINTADA, config: { tresd: '3d' } });
   p.setDefaultTimeout(150_000);
   const pedidos = [];
   p.on('request', (r) => pedidos.push(new URL(r.url()).pathname));

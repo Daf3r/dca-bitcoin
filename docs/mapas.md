@@ -89,13 +89,13 @@ Al 30 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`
 | Los hermanos y Puppy | Sí | Sí [680] | Sí [686] | En rama [832, 833] |
 | Fiestas | Sí | Sí [654] | Sí [669] | En rama, con sus diez vecinos [847 a 849] |
 | Textura media | En rama [869] | En rama [869] | En rama [869] | En rama [835, 844] |
-| Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | En rama, con telas propias [844] |
+| Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | En rama, con telas propias [844, 870] |
 | La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | En rama, con sus colores [840] |
 | El paisaje «bien pro» | En rama [873] | En rama [874] | En rama [875] | En rama [840, 842, 844] |
 | Animales propios del lugar | Los de siempre | Los suyos | Los suyos | En rama: Fluffy, los delfines, las cuatro que anidan, las noches de luna, la garza, el pelícano y el punche [841, 844 a 846, 851] |
 | Sonidos propios | Los de siempre | Los de siempre | Los de siempre | En rama [850] |
 | Tren propio | En rama [876] | En rama [876] | En rama [876] | Falta proponerlo |
-| Barrido de lo liso | Hecho; queda corregir | Hecho; queda corregir | Hecho; queda corregir | Corregido, en rama [844] |
+| Barrido de lo liso | En rama [878] | En rama [878] | En rama [878] | Corregido, en rama [844] |
 | El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Falta |
 | Las veinte tomas nuevas de la tele | Aprobadas, por montar | Aprobadas, por montar | Aprobadas, por montar | Falta |
 

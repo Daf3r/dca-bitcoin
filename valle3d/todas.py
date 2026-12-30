@@ -48,7 +48,7 @@ else:
 for guion, *op in GUIONES:
     if SOLO and guion not in SOLO:
         continue
-    orden = [sys.executable, os.path.join(AQUI, guion), *([os.path.join(DE, 'pueblo.json')] if guion == 'capas.py' else []), DE, *op]
+    orden = [sys.executable, os.path.join(AQUI, guion), *([os.path.join(DE, 'pueblo.json')] if guion == 'capas.py' else []), DE, *([os.path.join(DE, 'equipo.json')] if guion == 'equipo.py' else []), *op]
     r = subprocess.run(orden, capture_output=True, text=True, env={**os.environ, 'FOTOS_A': COPIA})
     dicho[guion] = r.stdout
     json.dump([dicho, antes], open(DICHO, 'w'))
@@ -78,7 +78,7 @@ if UNAS:
     print(f'{len(van)} fotos:', ', '.join(van))
     sys.exit()
 
-cambian, pesa = [], 0
+cambian, nuevas_fotos, pesa = [], [], 0
 os.makedirs(DEL_MUNDO, exist_ok=True)
 for n in sorted(os.path.basename(f) for f in glob.glob(os.path.join(COPIA, '*.webp'))):
     ruta, suya = os.path.join(COPIA, n), os.path.join(DEL_MUNDO, n)
@@ -90,12 +90,15 @@ for n in sorted(os.path.basename(f) for f in glob.glob(os.path.join(COPIA, '*.we
     if cuanto > 0.35:
         cambian.append((n, cuanto))
         pesa += os.path.getsize(ruta)
+        if os.path.exists(suya) and distinta(Image.open(suya), Image.open(ruta)) <= 0.35:
+            continue  # (879) la suya de hoy se ve igual: no se guarda otra
+        nuevas_fotos.append(n)
         if not MIRA:
             shutil.copyfile(ruta, suya)
     elif not MIRA and os.path.exists(suya):
         os.remove(suya)
 json.dump(dict(cambian), open(os.path.join(DE, 'cambian.json'), 'w'), indent=0)
-print(f'{len(cambian)} fotos cambian, {pesa / 1e6:.1f} MB')
+print(f'{len(cambian)} fotos son propias del mapa, {pesa / 1e6:.1f} MB; {len(nuevas_fotos)} cambian')
 
 # Las medidas: solo las reglas que dicen otra cosa que styles.css.
 hoja = open(os.path.join(STATIC, 'styles.css'), encoding='utf-8').read()

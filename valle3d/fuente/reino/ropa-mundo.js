@@ -13,7 +13,7 @@ export function vistenMundo({ base, prenda, falda, lentes, bigote, correa, enRop
   function plumaR(m, x, y, z, color, rz = -0.5) { m.en({ x, y, z, rz, rx: -0.55 }, () => { m.tubo([[0, 0, 0], [1.4, 11, -1.4], [5, 22, -5]], (t) => 0.7 - 0.4 * t, '#fff6e6', { n: 6, tramos: 10 }); m.esfera(1, color, { x: 2.6, y: 14.5, z: -2.8, sx: 4.4, sy: 13, sz: 1.5, rz: -0.24, n: 14 }); }); }
   /** El bonete: una banda y la copa blanda, echada a un lado. */
   function bonetoR(m, copa, banda, pluma, l = 1) {
-    m.hueso = CABEZA; m.en({ y: 85, z: -1, rx: -0.08 }, () => { m.torno([[25.6, -1.2], [28, -0.4], [28.2, 5], [26.4, 6]], banda, { sz: 0.92, n: 34 }); m.en({ x: 3.4 * l, y: 4, rz: -0.13 * l }, () => m.torno([[25, 0], [31, 1.4], [34, 5], [33, 9], [27, 12.6], [16, 14.8], [0, 15.6]], copa, { sz: 0.93, n: 36 }).esfera(2, ORO, { y: 15.8, n: 10 })); if (pluma) plumaR(m, 27 * l, 6, 8, pluma, -0.42 * l); });
+    m.hueso = CABEZA; m.en({ y: 85, z: -1, rx: -0.08 }, () => { m.torno([[25.6, -1.2], [28, -0.4], [28.2, 5], [26.4, 6]], banda, { sz: 0.92, n: 34 }); m.en({ x: 3.4 * l, y: 4, rz: -0.13 * l }, () => m.torno([[25, 0], [31, 1.4], [34, 5], [33, 9], [27, 12.6], [16, 14.8], [0, 15.6]], copa, { sz: 0.93, n: 36, de: 'algodon' }).esfera(2, ORO, { y: 15.8, n: 10 })); if (pluma) plumaR(m, 27 * l, 6, 8, pluma, -0.42 * l); });
   }
   /** La sobrevesta: dos mitades de tela, delante y detrás, con su filo dorado. */
   function sobrevesta(m, a, b, { bajo = 15 } = {}) {

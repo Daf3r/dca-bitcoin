@@ -61,7 +61,7 @@ const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }, lado = 1) 
   return g;
 };
 /** Los actores de una foto: osos y objetos en el valle. \`y\` nulo: sobre el suelo. */
-function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas = [], quita = [], borra = [], sinAgujas }) {
+function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas = [], quita = [], borra = [], fuera = [], sinAgujas }) {
   for (const f of puestos) f();
   puestos = [];
   puestosDe = [];
@@ -80,13 +80,15 @@ function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas =
     o.instanceMatrix.needsUpdate = true;
     puestos.push(() => { for (const [i, k] of quitados) o.setMatrixAt(i, k); o.instanceMatrix.needsUpdate = true; });
   });
-  // «borra»: [x, z, radio, desde qué altura] de lo que va fundido con lo demás (una banca de la plaza, la baranda de un balcón): sus caras se recogen en un punto. Con un quinto
-  // número, también lo que no da sombra: unas letras.
+  // «fuera»: por su nombre, piezas enteras del borde del prado que quedarían delante de los osos.
+  if (fuera.length) armado.e.traverse((o) => { if (o.visible && fuera.includes(o.name)) { o.visible = false; puestos.push(() => { o.visible = true; }); } });
+  // «borra»: [x, z, radio, desde qué altura, y 1 si también lo que no hace sombra] de lo que va fundido con lo demás (una banca de la plaza, la baranda de un balcón): sus caras se recogen en un punto.
   // Solo en lo que se ve: los osos escondidos comparten su molde con los de la foto.
   if (borra.length) armado.e.traverseVisible((o) => {
-    if (!o.isMesh || o.isInstancedMesh || (!o.castShadow && !borra.some((b) => b[4]))) return;
+    const suyas = borra.filter((b) => o.castShadow || b[4]);
+    if (!o.isMesh || o.isInstancedMesh || !suyas.length) return;
     const q = o.geometry.attributes.position, k = o.geometry.index, era = [], v = new T.Vector3();
-    const dentro = Array.from({ length: q.count }, (_, i) => { v.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld); return borra.some(([x, z, r, y = -99]) => v.y > y && Math.hypot(v.x - x, v.z - z) < r); });
+    const dentro = Array.from({ length: q.count }, (_, i) => { v.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld); return suyas.some(([x, z, r, y = -99]) => v.y > y && Math.hypot(v.x - x, v.z - z) < r); });
     if (!dentro.includes(true)) return;
     // Por caras enteras: si se fuera solo una esquina, la cara quedaría estirada por media foto.
     if (k) {

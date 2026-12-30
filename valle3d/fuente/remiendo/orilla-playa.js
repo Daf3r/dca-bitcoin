@@ -24,7 +24,7 @@ function gajo(m, a0, a1, c) {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   g.computeVertexNormals();
-  m.pon(g, c);
+  m.pon(g, c, { de: 'tela' });
 }
 export function orilla(m, v, { ATRAS, arena, aVia, orillaEn }) {
   const az = semilla(515);

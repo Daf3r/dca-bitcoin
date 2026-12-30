@@ -10,7 +10,7 @@ import { mezcla, paso, ruido, tope } from './util.js';
 const PISOS = [[-57, 101], [-48.5, 99.5], [-46, 109], [-38.6, 103.4], [-31, 98.6], [-30.4, 107.4], [-22.4, 101.6]];
 export const SUELO_DE_PLAZA = {
   cabeza: `${HILADO}
-const vec2 PZ[7] = vec2[7](${PISOS.map((q) => `vec2(${q.map((n) => n.toFixed(1)).join(', ')})`).join(', ')}); float pzL = 0., pzN = 0., pzE = 0.; int pzT = 0; vec3 pzB = vec3(0.);
+const vec2 PZ[7] = vec2[7](${PISOS.map((q) => `vec2(${q.map((n) => n.toFixed(1)).join(', ')})`).join(', ')}); float pzL = 0., pzN = 0., pzE = 0., pzH = 0.; int pzT = 0; vec3 pzB = vec3(0.);
 // La pieza en la que cae \`q\`, de medida \`t\`: a cuánto está de su orilla y un número al azar, siempre el mismo.
 vec2 pieza(vec2 q, vec2 t, float traba){ q /= t; q.x += traba*mod(floor(q.y), 2.)*.5; vec2 f = (.5 - abs(fract(q) - .5))*t; return vec2(min(f.x, f.y), azar1(floor(q))); }
 // Lo mismo, con piedras sin labrar.
@@ -19,13 +19,18 @@ vec2 piedra(vec2 q){ vec2 k = floor(q), f = fract(q); float a = 9., b = 9., n = 
 float pata(vec2 p){ p.x = abs(p.x); return min(length((p + vec2(0., .14))*vec2(1., 1.22)) - .31, min(length(p - vec2(.36, .16)) - .11, length(p - vec2(.135, .36)) - .12)); }
 /** Quien cruzó de \`a\` a \`b\`: un pie de cada lado. */
 float pasos(vec2 w, vec2 a, vec2 b){ vec2 u = b - a; float l = length(u); u /= l; w -= a; float s = dot(w, u), i = floor(s/.98), q = dot(w, vec2(-u.y, u.x)) + .42*sin(s*.42); return i < 0. || (i + 1.)*.98 > l ? 9. : pata(vec2(q - (mod(i, 2.) - .5)*.62, s - (i + .5)*.98)/.66); }
-// La nieve: blanca, con lomas suaves que se notan por su sombra, las huellas de quien pasó y el filo gordo contra la costura. \`d\`: a cuánto está la costura; \`e\`, lo que brilla.
+// (878) La nieve pisada: el viento la dejó en rizos, tiene terrones y grano, la cruzan tres caminos de huellas con su reborde, y contra la costura está sucia de todo lo que se le pega. Su bulto va en \`pzH\`, en metros.
+// \`d\`: a cuánto está la costura; \`e\`, lo que brilla suelto.
 vec3 nieve(vec2 w, float d, float px, out float e){
-  float lo = (ruido(w*.62 + 3.) - ruido(w*.62 + vec2(2.80, 2.76)))*2.4 + (ruido(w*2.1) - ruido(w*2.1 + vec2(-.3, -.3)))*.35; vec3 c = mix(vec3(.80,.89,.98), vec3(.99,.995,1.), clamp(.86 + lo, 0., 1.));
-  float h = min(pasos(w, vec2(-35.6, 112.6), vec2(-24.8, 102.4)), pasos(w, vec2(-22.6, 108.2), vec2(-34.4, 105.6))), s = max(.05, px*1.1); c = mix(c, vec3(1.), smoothstep(.24, .06, h)*.8); c = mix(c, vec3(.50,.68,.90), smoothstep(s, -s, h)*.85);
-  c = mix(c, vec3(1.), smoothstep(.75, .40, d)*.8); c = mix(c, vec3(.60,.76,.94), smoothstep(.34, .12, d)*.8);
+  float cer = smoothstep(.09, .02, px), t = ruido(w*.5 + 3.), u = w.x*.82 + w.y*.57 + (ruido(w*.55) - .5)*1.5, v = w.y*.82 - w.x*.57, ri = ruido(vec2(v*2.3 + ruido(w*1.3)*1.1, u*.62)), lo = ruido(w*.62 + 3.), te = ruido(w*3.4), gr = ruido(w*11.); ri *= ri*(3. - 2.*ri);
+  float h = min(min(pasos(w, vec2(-35.6, 112.6), vec2(-24.8, 102.4)), pasos(w, vec2(-22.6, 108.2), vec2(-34.4, 105.6))), pasos(w, vec2(-28.6, 101.2), vec2(-25.4, 112.6))), s = max(.05, px*1.1), hu = smoothstep(s, -s, h), ho = smoothstep(.09, -.11, h), rb = smoothstep(.22, .07, h)*(1. - ho);
+  pzH = lo*.42 + ri*.17*(1. - ho) + te*.055 + gr*.018*cer - ho*.11 + rb*.045*(.4 + te) + smoothstep(.9, .3, d)*.16;
+  float al = clamp(.12 + ri*.52 + (lo - .5)*.5 + te*.30 + (gr - .5)*.30*cer, 0., 1.); vec3 c = mix(vec3(.63,.74,.89), vec3(.955,.965,.975), al);
+  c = mix(c, vec3(.98,.985,.98), rb*.6); c = mix(c, vec3(.57,.69,.85)*(.90 + .22*gr), hu*.85);
+  float su = smoothstep(1.55, .35, d + (t - .5)*1.3 + (te - .5)*.5), mo = smoothstep(.70, .80, ruido(w*6.6 + 20.))*smoothstep(2.4, .5, d); // la orilla, sucia: lo que traen las patas de los otros pisos, y brozas
+  c = mix(c, mix(vec3(.60,.56,.52), vec3(.78,.75,.71), te), su*.66); c = mix(c, vec3(.40,.33,.26), mo*.5*cer); c = mix(c, vec3(.42,.52,.66), smoothstep(.34, .12, d)*.7);
   vec2 k = floor(w*.8), f = (fract(w*.8) - .5 - (azar2(k) - .5)*.6)/.8, g = floor(w*7.), j = fract(w*7.) - .5; float a = azar1(k + 5.); f = abs(f);
-  e = step(.45, a)*(.35 + .65*sin(uTiempo*(.5 + a) + a*50.))*smoothstep(.17, .0, f.x + f.y + 9.*f.x*f.y) + step(.94, azar1(g))*smoothstep(.24, .06, length(j))*smoothstep(.10, .03, px)*.6; e = max(e, 0.)*smoothstep(.0, .2, h); return c; }
+  e = step(.62, a)*(.35 + .65*sin(uTiempo*(.5 + a) + a*50.))*smoothstep(.13, .0, f.x + f.y + 9.*f.x*f.y)*.8 + step(.90, azar1(g))*smoothstep(.20, .05, length(j - (azar2(g + 3.) - .5)*.5))*smoothstep(.10, .03, px)*.75; e = max(e, 0.)*smoothstep(.0, .2, h)*(1. - su); return c; }
 vec3 retazos(vec3 P){
   vec2 q = P.xz + (vec2(ruido(P.xz*.22), ruido(P.xz*.22 + 7.)) - .5)*2.6, w = P.xz; float a = 1e9, b = 1e9, px = max((fwidth(P.x) + fwidth(P.z))*.6, .004); int ia = 0, ib = 0;
   for (int i = 0; i < 7; i++) { float d = dot(q - PZ[i], q - PZ[i]); if (d < a) { b = a; ib = ia; a = d; ia = i; } else if (d < b) { b = d; ib = i; } }
@@ -45,8 +50,9 @@ vec3 retazos(vec3 P){
 }`,
   // (869) Cada retazo con lo suyo: sin el lomo de los adoquines, que aquí no están.
   antes: 'diffuseColor.rgb = retazos(vMundo)*(.94 + .10*mp);', adoquin: '0.', veta: '1.',
-  capa: '(pzL > .5 ? CAPA_TELA : pzT == 3 ? CAPA_MADERA : pzT == 4 ? CAPA_ROCA : pzT == 5 ? CAPA_NIEVE : pzT == 1 ? CAPA_BARRO : CAPA_PIEDRA)', color: '',
-  brillo: 'outgoingLight += hilado(vec3(.30,1.,.60), (vMundo.x + vMundo.z)*.12, 0.)*pzL*(.10 + .75*uNoche) + pzB*(.10 + .55*uNoche) + pzN*diffuseColor.rgb*mix(vec3(.07,.09,.13), vec3(.17,.20,.13), uNoche) + pzE*mix(vec3(.55), vec3(.42,.52,.62), uNoche);',
+  capa: '(pzL > .5 ? CAPA_TELA : pzT == 3 ? CAPA_MADERA : pzT == 4 ? CAPA_ROCA : pzT == 5 ? CAPA_NIEVE : pzT == 1 ? CAPA_BARRO : CAPA_PIEDRA)',
+  color: 'if (pzN > .01) { vec2 aX = dFdx(vMundo.xz), aY = dFdy(vMundo.xz); float dt = aX.x*aY.y - aX.y*aY.x, hx = dFdx(pzH), hy = dFdy(pzH); if (abs(dt) > 1e-9) { vec2 pe = vec2(hx*aY.y - hy*aX.y, hy*aX.x - hx*aY.x)/dt; gL += vec3(pe.x, 0., pe.y)*pzN*min(1., 1.6/max(length(pe), .01))*.62; } }',
+  brillo: 'outgoingLight += hilado(vec3(.30,1.,.60), (vMundo.x + vMundo.z)*.12, 0.)*pzL*(.10 + .75*uNoche) + pzB*(.10 + .55*uNoche) + pzN*diffuseColor.rgb*mix(vec3(.02,.03,.05), vec3(.17,.20,.13), uNoche) + pzE*mix(vec3(.55), vec3(.42,.52,.62), uNoche);',
 };
 /** La nieve que se amontonó en el bordillo: le da su grueso al retazo. Empieza en x = -30: más allá se paran el gallo, el garrobo y los zanates, y les taparía las patas. */
 export function nieveDelBordillo(m) {
@@ -65,7 +71,7 @@ export function nieveDelBordillo(m) {
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
   g.setIndex(I);
   g.computeVertexNormals();
-  m.pon(g, new Float32Array(C));
+  m.pon(g, new Float32Array(C), { de: 'nieve' });
 }
 /** Más clara que el blanco: de noche, la piedra de al lado la dejaba morada. */
 const BLANCA = new T.Color().setRGB(1.22, 1.29, 1.24);
