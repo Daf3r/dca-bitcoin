@@ -66,4 +66,4 @@ Un solo commit, cuando el dueño diga que sí:
 `elegir_mapa` ya cuenta los mapas que haya: pasa con tres y con cuatro.
 
 ## Falta
-- El pulido de los tres mapas, y después las fotos en grande.
+- Nada más que el sí del dueño. El pulido ya está puesto y las fotos en grande, hechas ([854](854-la-union-con-el-pulido.md)).

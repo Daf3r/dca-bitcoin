@@ -11,7 +11,10 @@ const RAIZ = new URL('../app/static/', import.meta.url);
 const servidor = http.createServer((pide, da) => {
   const cual = pide.url.split('?')[0].slice(1);
   if (!cual) { da.setHeader('content-type', 'text/html'); da.end('<!doctype html><body></body>'); return; }
-  try { const x = readFileSync(new URL(cual, RAIZ)); da.setHeader('content-type', 'text/javascript'); da.end(x); } catch { da.statusCode = 404; da.end(); }
+  try {
+    const x = readFileSync(new URL(cual, RAIZ)), presta = pide.url.includes('?presta') && /([\w$]+)=\{(?:"[^"]+"|three):\(\)=>/.exec(x.toString())?.[1];
+    da.setHeader('content-type', 'text/javascript'); da.end(presta ? `${x};globalThis.presta=${presta};` : x);
+  } catch { da.statusCode = 404; da.end(); }
 });
 await new Promise((listo) => servidor.listen(0, '127.0.0.1', listo));
 const casa = `http://127.0.0.1:${servidor.address().port}/`;
@@ -29,6 +32,14 @@ try {
     await pagina.goto(casa);
     const mal = await pagina.evaluate((de) => import(de).then((m) => (Object.keys(m).length ? '' : 'no trae nada'), (e) => String(e.stack || e).slice(0, 400)), `/${x}`);
     if (mal) falla(`${x}: ${mal}`); else if (mapas.includes(x)) console.log(`✓ ${x} arranca`);
+    await pagina.close();
+  }
+  // (854) Lo que el valle presta a lo que se baja después (mundos.mjs: `presta.js`) está entero: un nombre vacío no se nota al abrir, sino a la hora en que alguien lo llama.
+  for (const x of mapas.slice(1)) {
+    const pagina = await navegador.newPage();
+    await pagina.goto(casa);
+    const vacios = await pagina.evaluate(async (de) => { await import(de); return globalThis.presta ? Object.entries(globalThis.presta).flatMap(([k, da]) => Object.entries(da()).filter(([, v]) => v === undefined).map(([n]) => `${k}: ${n}`)) : ['no se encontró lo que presta']; }, `/${x}?presta`);
+    if (vacios.length) falla(`${x} presta vacío ${vacios.join(', ')}`);
     await pagina.close();
   }
   // Dos semanas de días corrientes, una de diciembre y las fechas en que cambia lo que hacen, a cuatro horas distintas.

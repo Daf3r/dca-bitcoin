@@ -15,6 +15,6 @@ export function trae(nombre) {
   // El navegador recuerda un import fallido por su URL. Solo se cambia al volver a pedir ese mismo archivo.
   if (intento[nombre]) url.searchParams.set('reintento', intento[nombre]);
   return van[nombre] = import(url.href)
-    .then((m) => (ya[nombre] = m.default((q) => PRESTA[q])))
+    .then((m) => (ya[nombre] = m.default((q) => PRESTA[q]())))
     .catch((e) => { intento[nombre] = (intento[nombre] ?? 0) + 1; delete van[nombre]; throw e; });
 }

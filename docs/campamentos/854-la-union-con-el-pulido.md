@@ -36,3 +36,25 @@ El 16 de diciembre, a las 14:11, los hermanos atravesaban al cantero camino al p
 A las nueve, en la poza de la marea, Puppy y el más chico quedaban parados dentro de los estanques de sal, y los tres hermanos los cruzaban al llegar y al irse. Las salinas ocupaban el sitio entero de la milpa, que llega hasta la orilla de la poza.
 
 Ahora son cuatro estanques en vez de seis, corridos a la izquierda (`tortuga/milpa-plano.js`). Queda libre la franja junto a la poza: ahí se paran Puppy y el más chico, y los caminos de los cinco pasan por detrás o por delante de la sal, nunca por encima. Quien pesca, su canasto y el espantapájaros se corrieron con ellas. Lo cuenta `los_cinco_juntos MUNDO=tortuga` y se miró en una tira de cuadros, de las 9:00 a las 9:07.
+
+## La arena de Marea, sin grietas
+El pulido pinta grietas de roca viva en todo lo que el suelo llama «roca». En la tortuga, el banco donde descansa la cabeza de Marea se pinta como roca pero es arena, y de cerca se veía rajado. Lleva ahora la textura de la arena (`tortuga/mundo.js: SUELO.capa`). Regla que queda: un mapa que le cambie el color a la roca revisa también su `capa`.
+
+## Las fotos en grande
+Todas las fotos de la app, con el pulido ya puesto, en `app/static/tortuga/`: solo las que cambian respecto al valle. Se miraron una por una y también juntas:
+
+| | |
+|---|---|
+| Los lugares, las casas y la foto fija | [contactos](../pulido-visual/mapa-tortuga/fotos/contactos-lugares.webp) |
+| Las tortugas y los animales | [contactos](../pulido-visual/mapa-tortuga/fotos/contactos-tortugas.webp) |
+| La orilla, a cuatro horas | [contactos](../pulido-visual/mapa-tortuga/fotos/contactos-orilla.webp) |
+| Las visitas a la orilla | [contactos](../pulido-visual/mapa-tortuga/fotos/contactos-visitas.webp) |
+| Las fiestas y las fechas | [contactos](../pulido-visual/mapa-tortuga/fotos/contactos-fiestas.webp) |
+| El pueblo | [contactos](../pulido-visual/mapa-tortuga/fotos/contactos-pueblo.webp) |
+
+«Mi casa», el mercado y la escuela de «El pueblo» tenían el césped y los árboles del valle. Ahora son de arena, con palmeras de cerca, zacate de duna y conchas (`tortuga/calles.js`; el resto de la calle es el de todos). El tejado de siempre es de palma teñida de barro, y así se llama: «Barro», como en el valle.
+
+En el Modo ambiental, la vista de la escuela cortaba la cara de Marea; la tortuga lleva la suya, desde más atrás (`tortuga/mundo.js: VISTAS`).
+
+## Lo que se prestaba vacío
+«Verlas en el valle», en el cuaderno, a veces no abría el recorrido. El valle le presta sus piezas a lo que se baja después (`presta.js`), y las copiaba al arrancar: si un módulo estaba en un ciclo con ese y corría después, la copia quedaba vacía. En la tortuga pasaba con dos, el oro de Navidad y lo sembrado, así que solo fallaba en su temporada y al llegar a la playa. Ahora lo prestado se junta al pedirlo (`mundos.mjs`), y `tests/arrancan_los_mapas.mjs` lo revisa en los tres mapas que prestan.

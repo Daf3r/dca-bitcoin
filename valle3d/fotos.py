@@ -51,6 +51,8 @@ FOTOS = {
     **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana', 'pelicano', 'punche') else 1, 1, None)
        for k in FAUNA + list(DE_COSTA.values())},
     **{f'paseo-{k}': (74, 1.12, 1.02, None) for k in '1234'},
+    # (853) Las siete tortugas del cuaderno, solo en su mapa (fauna-tortuga.json).
+    **{f'tortuga-{k}': (78, 1, 1, None) for k in 'mama cria lejana golfina prieta carey baule'.split()},
     # «Dos años en el valle»: el refugio en sus cinco etapas (bosques.json).
     **{f'bosque-{f}-{h}': (74, 1.12 if h == 'noche' else 1, 1, None) for f in range(5) for h in ('dia', 'noche')},
     # El lago desde la orilla, con siete cielos (500): «El cielo de hoy» y las ventanas de los refugios (vistas.json).

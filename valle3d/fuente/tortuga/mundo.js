@@ -24,7 +24,7 @@ const deLaPlaza = (as, abre = 1) => {
   const G = Math.PI / 180, medio = (/** @type {number} */ fov) => Math.atan(Math.tan((fov / 2) * G) * Math.max(as, 1.5) * abre) / G, cabe = medio(37) > 30.5, fov = cabe ? 37 : 34, p = cabe ? [-37, 11, 134.5] : [-35, 10.5, 133], gira = cabe ? Math.max(33.2 - medio(fov), -3.5) : 20.3 - medio(fov);
   return { p, o: [p[0] + 34 * Math.tan(gira * G), cabe ? 5.2 : 4.2, p[2] - 34], fov };
 };
-export const NO_TAPA = null, VISTAS = { plaza: deLaPlaza, milpa: { p: [9, 5.4, 121], o: [10.6, 1.8, 99], fov: 28 }, playa: (as) => (as > 1 ? { p: [-94, 5.6, -25], o: [-42, 10.4, -62], fov: 55 } : { p: [-94, 6.6, -26], o: [-40.5, 12.2, -53.3], fov: 70 }) }, CUMULOS = [];
+export const NO_TAPA = null, VISTAS = { plaza: deLaPlaza, milpa: { p: [9, 5.4, 121], o: [10.6, 1.8, 99], fov: 28 }, escuela: { p: [13, 10, 100], o: [14.6, 8.2, 76], fov: 34 }, playa: (as) => (as > 1 ? { p: [-94, 5.6, -25], o: [-42, 10.4, -62], fov: 55 } : { p: [-94, 6.6, -26], o: [-40.5, 12.2, -53.3], fov: 70 }) }, CUMULOS = [];
 export { AIRE, CAMINO } from './aire.js';
 export { ALZA, ASIENTO, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
 /** El primer descanso adelanta la escalera: las últimas gradas van más altas que el camino, y «Tú» las sube y cruza la losa a su nivel. */

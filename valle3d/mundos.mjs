@@ -49,7 +49,7 @@ export const delMundo = (mundo = process.env.MUNDO ?? '', { cocido = 'dentro', p
     b.onLoad({ filter: /.*/, namespace: 'mallas' }, () => ({ contents: readFileSync(cocidoDe(mundo)), loader: 'binary' }));
   },
 });
-// (665) La portada ya tiene los objetos de PRESTA. En cada archivo aparte, esbuild reúne los imports del
+// (665) La portada ya tiene lo que reparte PRESTA. En cada archivo aparte, esbuild reúne los imports del
 // mismo módulo en una sola consulta y puede acortar los nombres locales. Por ejemplo, las llamadas a
 // paso y mezcla comparten un «const { paso, mezcla } = require("util.js")». La consulta ocurre al cargar
 // esa pieza y solo incluye lo que usa ella. Los imports entre las fuentes de la pieza ya se resolvieron.
@@ -106,8 +106,9 @@ export async function paraLaApp(mundo) {
     salen[salidaDe(mundo, n)] = `export default (require, module = {}) => {${listo}return module.exports;};\n`;
   }
   // Por su nombre y no por su carpeta: así sale igual en cualquier máquina.
+  // (854) Lo prestado se junta al pedirlo, no al arrancar: un módulo que está en un ciclo con este corre después, y lo suyo se copiaba vacío (el oro de Navidad de la tortuga).
   const l = [...presta].sort(([a], [b]) => (clave(a) + a < clave(b) + b ? -1 : 1)).map(([f, van], i) => ({ de: JSON.stringify(f), k: JSON.stringify(clave(f)), van: [...van].sort().map((x) => [x, `p${i}_${x}`]) }));
-  const contents = `${l.map(({ de, van }) => `import { ${van.map(([x, y]) => `${x} as ${y}`).join(', ')} } from ${de};`).join('\n')}\nexport const PRESTA = { ${l.map(({ k, van }) => `${k}: { ${van.map(([x, y]) => `${x}: ${y}`).join(', ')} }`).join(', ')} };\nexport const COMO = ${JSON.stringify(Object.fromEntries(nombres.map((n) => [n, salidaDe(mundo, n)]).filter(([a, b]) => a !== b)))};`;
+  const contents = `${l.map(({ de, van }) => `import { ${van.map(([x, y]) => `${x} as ${y}`).join(', ')} } from ${de};`).join('\n')}\nexport const PRESTA = { ${l.map(({ k, van }) => `${k}: () => ({ ${van.map(([x, y]) => `${x}: ${y}`).join(', ')} })`).join(', ')} };\nexport const COMO = ${JSON.stringify(Object.fromEntries(nombres.map((n) => [n, salidaDe(mundo, n)]).filter(([a, b]) => a !== b)))};`;
   return { valle: (await valle([{ name: 'apunta', setup(b) { b.onLoad({ filter: /\/fuente\/presta\.js$/ }, () => ({ contents, loader: 'js', resolveDir: fuente })); } }])).outputFiles[0].text, aparte: salen };
 }
 /** El `build` de esbuild para las herramientas: el valle del mundo que diga `MUNDO`, con sus mallas dentro. */
