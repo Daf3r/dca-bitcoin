@@ -1,6 +1,6 @@
-# 855 · El paseo bajo el agua (propuesta)
+# 855 · El paseo bajo el agua (aprobado, para después)
 
-Lote 31, grupo C, punto 11. **No está en la app.** Es la [lámina 36](../pulido-visual/mapa-tortuga/mas-pro/36-el-paseo-bajo-el-agua.jpg) y su cuenta, para que el dueño decida. La fuente quedó en [`para-la-tele/bajo-el-agua.js`](../pulido-visual/mapa-tortuga/para-la-tele/bajo-el-agua.js).
+**Aprobado por el dueño (30 de diciembre) para después** de que entren a `main` el pulido, la tele y la tortuga. En este lote no se monta: aquí están la [lámina 36](../pulido-visual/mapa-tortuga/mas-pro/36-el-paseo-bajo-el-agua.jpg), su cuenta y lo que falta resolver. La fuente quedó en [`para-la-tele/bajo-el-agua.js`](../pulido-visual/mapa-tortuga/para-la-tele/bajo-el-agua.js).
 
 ## Cómo sería
 Un paseo de la tele de unos 40 segundos, una o dos veces al día, con la luz de esa hora:
@@ -21,4 +21,9 @@ Un paseo de la tele de unos 40 segundos, una o dos veces al día, con la luz de 
 
 Mientras dura no se dibuja el valle, así que no se suma a los 3.6 M: ese rato pesa menos que la portada.
 
-**Lo que falta por resolver si se hace**: el paso por la superficie, al entrar y al salir (la raya del agua a media pantalla); la cara de Marea por debajo, que en la lámina es la de la cría en grande y en la app iría la suya; de noche, con el mar que brilla. Y no se le quita el sitio a ningún paseo de los que ya hay.
+## Lo que falta resolver
+1. **El paso por la superficie**, al entrar y al salir: la raya del agua a media pantalla.
+2. **La cara propia de Marea bajo el agua.** En la lámina es la de la cría, en grande.
+3. **La noche**, con el mar que brilla.
+
+No le quita el sitio a ningún paseo de los que ya hay.

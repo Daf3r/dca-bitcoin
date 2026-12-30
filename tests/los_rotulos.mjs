@@ -25,7 +25,7 @@ await rm(casa, { recursive: true });
 v.refugios();
 const CARAS = /** @type {[string, number, number, number, number][]} */ (REINO ? [
   ...v.caras().map((/** @type {number[]} */ c, /** @type {number} */ i) => [`vecino ${i + 1}`, ...c, 1.1]), ...v.ANCLAS.gargolas.slice(-2).map(([c]) => [`la gárgola de ${c.map(Math.round)}`, c[0], c[1] + 0.4, c[2] - 1, 1.1]), // las dos con cabeza de oso; las demás son caños
-] : [['la máscara', 27, 46.4, 8.6, 4.4]]); // (663) en el mundo remendado, la del rey
+] : MAPA === 'tortuga' ? [['Marea', 8, 15.6, 46, 5.2]] : [['la máscara', 27, 46.4, 8.6, 4.4]]); // (663) en el mundo remendado, la del rey; (852) en la tortuga, la suya
 assert.ok(!REINO || CARAS.length === v.caras().length + 2 && v.caras().length > 7, 'las caras de los vecinos y las de piedra');
 delete process.env.MUNDO; // de aquí en adelante, el mapa se pide como lo pide una persona
 

@@ -380,7 +380,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [852 · La tortuga, encendida](campamentos/852-la-tortuga-encendida.md): la tarjeta con cuatro mapas, sus tomas propias, sus frases, y la foto fija para donde no hay 3D. Faltan las fotos finales y quitar `obra`.
 - [853 · El cuaderno de campo es para mirar](campamentos/853-las-tortugas-del-cuaderno.md): a qué hora anda cada animal y «Verlo en el valle», sin nada que anotar; en la tortuga, las siete con nombre y quién sube hoy a la playa.
 - [854 · La tortuga recibe el pulido](campamentos/854-la-union-con-el-pulido.md): qué se decidió al unir, el choque de nombres en un sombreador y la prueba que ahora lo ve, y lo que pesa cada día.
-- [855 · El paseo bajo el agua](campamentos/855-el-paseo-bajo-el-agua.md): propuesta en seis cuadros, sin montar, con lo que pesaría.
+- [855 · El paseo bajo el agua](campamentos/855-el-paseo-bajo-el-agua.md): aprobado para después; seis cuadros, lo que pesaría y lo que falta resolver.
 - [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
 - [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.
