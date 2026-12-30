@@ -13,7 +13,7 @@ const N = (v) => (Number.isInteger(+v.toFixed(4)) ? `${+v.toFixed(4)}.` : `${+v.
  */
 export const pose = () => ({ uCab: { value: new T.Vector4() }, uAla: { value: [new T.Vector4(), new T.Vector4()] }, uTuerce: { value: new T.Vector2() }, uTimon: { value: new T.Vector3() }, uPar: { value: 0 }, uMira: { value: new T.Vector2() }, uMoja: { value: 0 }, uBoca: { value: 0 }, uHunde: { value: 0 } });
 /** Dobla cada punto según a quién obedece. `E`: lo que da `cuerpoDe`, y `gira`, el punto desde donde vuelve la cabeza. */
-const mueve = ({ OJOS, BOCA, ALETAS: { frente: F, timon: G }, gira = [0, 0.55, 3.6] }) => `{
+const mueve = ({ OJOS, BOCA, ALETAS: { frente: F, timon: G }, gira = [0, 0.55, 3.6] }, muchas = '') => `{
     float w = cuero.w; vec3 n = objectNormal; ${BOCA.baja('w > 1.99 && w < 2.01')}
     if (abs(cierra) > 5.) {
       vec3 C = cierra > 0. ? ${V3(OJOS[1].c)} : ${V3(OJOS[0].c)}, A = cierra > 0. ? ${V3(OJOS[1].eje)} : ${V3(OJOS[0].eje)}, Z = cierra > 0. ? ${V3(OJOS[1].ve)} : ${V3(OJOS[0].ve)}; float g = (abs(cierra) - 10.)*uPar, co = cos(g), se = sin(g); vec3 q = transformed - C;
@@ -30,9 +30,10 @@ const mueve = ({ OJOS, BOCA, ALETAS: { frente: F, timon: G }, gira = [0, 0.55, 3
       q.z -= z0; gira(q.zy, n.zy, -tu*t); q.z += z0; gira(q.xz, n.xz, a.z + a.w*t); gira(q.xy, n.xy, a.x + a.y*t);
       transformed = vec3((q.x + h.x)*l, q.yz + h.yz); n.x *= l;
     } else if (w > 10.99) { float t = w - 11.; transformed.x += uTimon.z*t*t; }
-    vNormal = normalize(normalMatrix*n);
+    vNormal = normalize(normalMatrix${muchas}*n);
   }`;
-const cabezaV = ({ BOCA }) => `attribute vec4 cuero; attribute float cierra; varying vec3 vPiel, vSuyo; uniform vec4 uCab, uAla[2]; uniform vec2 uTuerce; uniform vec3 uTimon; uniform float uPar, uBoca; ${BOCA.cabezaV}
+const POSE = 'uniform vec4 uCab, uAla[2]; uniform vec2 uTuerce; uniform vec3 uTimon; uniform float uPar;';
+const cabezaV = ({ BOCA }, trae = POSE) => `attribute vec4 cuero; attribute float cierra; varying vec3 vPiel, vSuyo; ${trae} uniform float uBoca; ${BOCA.cabezaV}
   void gira(inout vec2 p, inout vec2 n, float a){ float c = cos(a), s = sin(a); mat2 m = mat2(c, s, -s, c); p = m*p; n = m*n; }`;
 const cabezaF = ({ BOCA }) => `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe, uAguaBaja, uBrillo; uniform vec2 uMira; uniform float uReloj, uMoja, uBoca; ${BOCA.cabeza}
   ${RUIDO}
@@ -94,8 +95,8 @@ export const pielBajoElAgua = (E, P) => mate({ uniforms: { ...P, uAguaBaja: UA.u
 });
 /** (846) La misma piel para muchas a la vez (arribada.js): lo que en una sola es su pose, aquí lo trae cada una en sus atributos. */
 export function pielDeMuchas(E, mas = '') {
-  const suyas = 'attribute vec4 aCab, aAla0, aAla1, aTimon, aResto; vec4 uCab, uAla[2]; vec2 uTuerce; vec3 uTimon; float uPar; uniform float uBoca;', V = cabezaV(E).replace(/uniform vec4 uCab[^]*?uniform float uPar, uBoca;/, suyas), P = pose();
+  const suyas = 'attribute vec4 aCab, aAla0, aAla1, aTimon, aResto; vec4 uCab, uAla[2]; vec2 uTuerce; vec3 uTimon; float uPar;', P = pose();
   return mate({ uniforms: { uMira: P.uMira, uMoja: P.uMoja, uBoca: P.uBoca, uAguaBaja: UA.uAguaBaja, uBrillo: UA.uBrillo } }, {
-    cabezaV: V, vertice: `vPiel = cuero.xyz; vSuyo = position; uCab = aCab; uAla[0] = aAla0; uAla[1] = aAla1; uTuerce = aResto.xy; uPar = aResto.z; uTimon = aTimon.xyz; ${mueve(E).replace('normalMatrix*n', 'normalMatrix*mat3(instanceMatrix)*n')}`,
+    cabezaV: cabezaV(E, suyas), vertice: `vPiel = cuero.xyz; vSuyo = position; uCab = aCab; uAla[0] = aAla0; uAla[1] = aAla1; uTuerce = aResto.xy; uPar = aResto.z; uTimon = aTimon.xyz; ${mueve(E, '*mat3(instanceMatrix)')}`,
     cabeza: cabezaF(E), color: color(E), normal: NORMAL, brillo: BRILLO + mas });
 }

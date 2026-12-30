@@ -41,6 +41,8 @@ export const CARRILES = [
   [30, 0.79, [[44.9, 146], [38.4, 145.2], [33, 144.9], [28.4, 141], [22, 140.6]], [[28.2, 141.3], [33, 144.5], [38.4, 144.5], [45, 144.8]]],
 ];
 
+/** Se ven de lejos y sobre arena del mismo tono: la luna les aclara el lomo, y de cerca apenas. */
+const MAS_LUZ = 'if (uNoche > .01) { float lejos2 = smoothstep(30., 95., length(vMundo - cameraPosition)); outgoingLight += (diffuseColor.rgb*vec3(.55, .62, .74) + vec3(.030, .040, .055))*smoothstep(-.1, .8, nw.y)*mix(.18, .62, lejos2)*uNoche*(1. - brilla); }';
 /** La visita de cada carril. */
 export const visitasDe = (talla) => CARRILES.map(([de, t, sube, baja]) => { const nido = sube[sube.length - 1]; return { de, talla: talla * t, v: visitaPor({ nido, sube, baja: [nido, ...baja] }, 'frente', K, talla * t, SU_PASO) }; });
 /** Cuántas veces sube alguien por ese carril en una arribada de `dura` segundos: la última tiene que alcanzar a irse. */
@@ -86,7 +88,7 @@ export function arribada({ compila = async () => {}, pide = () => {} } = {}) {
     if (!va.ca) { va.ca = camas(va.L.map((c) => [c.v, c.C]), piso); if (!deUna) { pide(); return; } }
     const { C, L } = va, g = new T.BufferGeometry(), n = L.length, at = {}; for (const [k, q] of Object.entries(C.g.attributes)) g.setAttribute(k, q); g.setIndex(va.i ? new T.BufferAttribute(va.i, 1) : C.g.index);
     for (const k of ['aCab', 'aAla0', 'aAla1', 'aTimon', 'aResto']) g.setAttribute(k, at[k] = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4));
-    const o = new T.InstancedMesh(g, pielDeMuchas(C.E, DE_LUNA), n), so = sombritas(n); o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
+    const o = new T.InstancedMesh(g, pielDeMuchas(C.E, `${DE_LUNA} ${MAS_LUZ}`), n), so = sombritas(n); o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
     hay = { L, o, so, at, hu: va.hu, ca: va.ca, dura }; va = null; G.add(o, so, hay.hu.o, hay.ca.o); listo = deUna; if (!deUna) compila(G.children).then(() => { listo = true; pide(); });
   };
   const suelta = () => { for (const m of [hay.o, hay.so, hay.hu.o, hay.ca.o]) { m.geometry.dispose(); m.material.dispose(); m.dispose?.(); } G.clear(); hay = null; };
@@ -99,12 +101,12 @@ export function arribada({ compila = async () => {}, pide = () => {} } = {}) {
       const t = doce - w[0], { L, o, so, at, hu, ca, dura } = hay; G.visible = true; hu.pon(t);
       L.forEach((c, i) => {
         const e = enSuCarril(c, t, dura); ca.pon(i, e < 0 ? -1 : e); if (e < 0 || e >= c.v.T[6]) { O.scale.setScalar(0); O.position.set(c.v.nido[0], -4, c.v.nido[1]); O.updateMatrix(); o.setMatrixAt(i, O.matrix); so.setMatrixAt(i, O.matrix); return; }
-        const si = s + i * 7.3, { a, pos, rot, flota } = sePone(c.v, e, c.C, K, si, piso), tk = i ? 99 : s - toque, oye = tk >= 0 && tk < 7 ? paso(0, 1.3, tk) * paso(6.6, 4.6, tk) : 0;
+        const si = s + i * 7.3, { a, pos, rot, flota, hondo } = sePone(c.v, e, c.C, K, si, piso), tk = i ? 99 : s - toque, oye = tk >= 0 && tk < 7 ? paso(0, 1.3, tk) * paso(6.6, 4.6, tk) : 0;
         at.aCab.setXYZW(i, a[12] + 0.22 * oye * sin(tk * 0.8), a[13] + 0.24 * oye - 0.05 * flota, a[14] * 0.5 + 0.1 * oye, 0); at.aAla0.setXYZW(i, a[0], a[1], a[2], a[3]); at.aAla1.setXYZW(i, a[4], a[5], a[6], a[7]); at.aTimon.setXYZW(i, a[10], a[11], 0.1 * sin(si * 0.9), 0); at.aResto.setXYZW(i, a[8], a[9], a[20] * (1 - oye), 0);
         O.position.set(...pos); O.rotation.set(...rot); O.scale.setScalar(c.talla); O.updateMatrix(); o.setMatrixAt(i, O.matrix);
-        O.position.y = piso(pos[0], pos[2]) + 0.03; O.rotation.set(0, rot[1], 0); O.scale.setScalar(c.talla * 6.4 * (1 - flota)); O.updateMatrix(); so.setMatrixAt(i, O.matrix);
+        O.position.y = max(piso(pos[0], pos[2]) + 0.03, AGUA + 0.012); O.rotation.set(0, rot[1], 0); O.scale.setScalar(c.talla * 6.4 * (1 - hondo)); O.updateMatrix(); so.setMatrixAt(i, O.matrix); so.geometry.attributes.moja.setXYZ(i, flota, 0.62, 0.76);
       });
-      for (const q of [o.instanceMatrix, so.instanceMatrix, ...Object.values(at)]) q.needsUpdate = true;
+      for (const q of [o.instanceMatrix, so.instanceMatrix, so.geometry.attributes.moja, ...Object.values(at)]) q.needsUpdate = true;
     },
     /** Tocaron a Lola, que esa noche viene con todas. */
     toca(cerca, s) { if (!hay || !G.visible) return null; hay.o.getMatrixAt(0, O.matrix); V.setFromMatrixPosition(O.matrix); if (V.y < -2 || !cerca(V, 5 * hay.L[0].talla + 0.4)) return null; toque = s; return TORTUGAS[K]; },

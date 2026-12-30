@@ -7,6 +7,7 @@ import { brillo, halos } from './camino.js';
 import { confines } from './confines.js';
 import { lejosDelLago } from './lejos-del-lago.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
+import { VIVO } from './mar-vivo.js';
 import { cocotero } from './marea.js';
 import { manta } from './piezas-mar.js';
 import { AGUA } from './terreno.js';
@@ -28,15 +29,15 @@ export function lejania() {
 function marAbierto() {
   const g = new T.RingGeometry(1200, 4000, 96, 3).rotateX(-PI / 2).translate(0, AGUA - 0.4, 0);
   const o = new T.Mesh(g, new T.ShaderMaterial({
-    uniforms: { ...U, ...UA }, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 8,
+    uniforms: { ...U, ...UA, ...VIVO }, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 8,
     vertexShader: 'varying vec3 vMundo; void main(){ vMundo = (modelMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vMundo,1.); }',
-    fragmentShader: `varying vec3 vMundo; uniform vec3 uAgua, uBrillo; uniform float uPlata; ${NIEBLA} ${RUIDO}
+    fragmentShader: `varying vec3 vMundo; uniform vec3 uAgua, uBrillo; uniform float uPlata, uVivo; ${NIEBLA} ${RUIDO}
       void main(){
         vec3 v = vMundo - cameraPosition; float d = length(v), t = uTiempo; v /= d;
         float az = dot(normalize(v.xz), normalize(uSolVista.xz)), ch = ruido(vec2(vMundo.x*.05, vMundo.z*.11 - t*.5));
         vec3 c = mix(mix(uAgua, uNiebla, .42), uNieblaSol, .22*pow(max(az, 0.), 12.));
         c += uBrillo*smoothstep(.72, .90, ruido(vec2(vMundo.x*.018 + t*.06, vMundo.z*.05)))*.07;
-        c += uBrillo*(smoothstep(.9965, 1., az)*.55 + smoothstep(.975, 1., az)*.08)*(.35 + .65*uNoche)*smoothstep(.45, .74, ch);
+        c += uBrillo*(smoothstep(.9965, 1., az)*.55 + smoothstep(.975, 1., az)*.08)*(.35 + .65*uNoche)*smoothstep(.45, .74, ch)*(1. - smoothstep(0., .3, uVivo));
         float cerca = 1. - smoothstep(1300., 3300., d); c = mix(c, uNiebla, mix(.24, .66, cerca)); c = mix(c, uNieblaSol, 1.35*uNoche*(1. - uNoche)*cerca); // al caer la tarde también refleja el cielo, como el espejo: sin raya entre los dos
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>

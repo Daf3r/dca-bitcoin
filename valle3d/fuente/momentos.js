@@ -768,7 +768,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     }
     if (viejas.some((x) => t < x.t + 0.5)) vieja.guion.mueve?.(t - vieja.nace, t);
     for (const { o, t: c, suelta } of viejas) if (suelta) o.visible = false; else crece(o, 1 - paso(c, c + 0.45, t));
-    for (const { o, t: c, suelta } of nuevas) if (suelta) o.visible = t >= c; else crece(o, paso(c, c + 0.55, t));
+    for (const { o, t: c, suelta } of nuevas) if (suelta) o.visible = t >= c; else crece(o, paso(c, Math.min(c + (o.userData.tarda ?? 0.55), Math.max(c + 0.55, fin)), t)); // (846) `tarda`: lo muy grande crece despacio, mientras llegan los que lo van a usar
     alumbra(paso(viaje.ini + 0.8, viaje.ini + 2.6, t));
     if (t < fin) return;
     for (const v of vuelan) { if (v.b) v.s.hace = v.b.hace; v.s.obj.visible = Boolean(v.b); }

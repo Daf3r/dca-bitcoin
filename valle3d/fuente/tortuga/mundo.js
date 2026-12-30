@@ -31,8 +31,8 @@ export { ALZA, ASIENTO, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETRE
 export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
 /** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */
 export const MAR = {
-  // El camino de luz bajo el sol o la luna, como en agua.js; las noches sin luna casi se apaga, y así manda el brillo del mar (846).
-  camino: 'c += uBrillo*(smoothstep(.9965, 1., az)*.70 + smoothstep(.975, 1., az)*.08)*(.35 + .65*uNoche + .3*smoothstep(.16, .2, uNoche)*(1.-uNoche))*smoothstep(.50, .74, ch)*(1. - .8*uVivo);',
+  // El camino de luz bajo el sol o la luna, como en agua.js; las noches sin luna se apaga, y así manda el brillo del mar (846).
+  camino: 'c += uBrillo*(smoothstep(.9965, 1., az)*.70 + smoothstep(.975, 1., az)*.08)*(.35 + .65*uNoche + .3*smoothstep(.16, .2, uNoche)*(1.-uNoche))*smoothstep(.50, .74, ch)*(1. - smoothstep(0., .3, uVivo));',
   plano: [3000, 2900, 178], // de ahí al horizonte sigue el mar abierto (lejania.js)
   propios: (u) => { BAJOS.propios(u); u.uVivo = VIVO.uVivo; }, cabeza: `${BAJOS.cabeza} uniform float uVivo; ${COLOR_VIVO}`, borde: '',
   luna: LUNA_APAGADA,

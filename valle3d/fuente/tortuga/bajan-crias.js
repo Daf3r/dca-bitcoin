@@ -1,8 +1,9 @@
 // (846) Las noches de luna llena, el nido de la playa de adelante se abre: la arena se mueve, asoman las tortuguitas y bajan sesenta al mar, cada una por su lado y a su paso. Qué noches y a qué horas, en noches.js.
 // Van por el camino que ya está libre para las que anidan (costa.js: DONDE_SUBEN), a las horas en que no hay ninguna. Sale del reloj y nunca se enciman: cada una espera a que su lugar esté libre (`TABLA`).
 import * as T from 'three';
+import { UA } from './agua.js';
 import { camas } from './anidan.js';
-import { mate } from './materiales.js';
+import { mate, RUIDO, U } from './materiales.js';
 import { nacenHoy, nocheDe, SALEN } from './noches.js';
 import { AGUA } from './terreno.js';
 import { hecho, mezcla, Modelo, paso, semilla, tope } from './util.js';
@@ -67,7 +68,18 @@ function rastros(l) {
 /** Lo que levanta la arena floja del nido (anidan.js: cama), para que no salgan metidas en ella. */
 const loma = (x, z) => 0.09 * paso(1.9, 0.1, hypot(x - BOCA[0], z - BOCA[1]));
 /** La sombra que cada una deja debajo: con la luna alta casi no la hace, y sin ella parecía que no tocaban la arena. */
-export const sombritas = (n) => { const o = new T.InstancedMesh(new T.PlaneGeometry(1.7, 1.7).rotateX(-PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, vertexShader: 'varying vec2 q; void main(){ q = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position, 1.); }', fragmentShader: 'varying vec2 q; void main(){ gl_FragColor = vec4(.02, .03, .07, .78*(1. - smoothstep(.34, 1., length(q*vec2(1.12, 1.))))); }' }), n); o.frustumCulled = false; o.renderOrder = 1; return o; };
+export const sombritas = (n) => {
+  const g = new T.PlaneGeometry(1.7, 1.7).rotateX(-PI / 2); g.setAttribute('moja', new T.InstancedBufferAttribute(new Float32Array(n * 3), 3));
+  const o = new T.InstancedMesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { uReloj: U.uReloj, uLuz: UA.uBrillo },
+    vertexShader: 'attribute vec3 moja; varying vec2 q; varying vec3 vMoja; varying vec2 vEn; void main(){ q = uv*2. - 1.; vMoja = moja; vec4 w = instanceMatrix*vec4(position, 1.); vEn = w.xz; gl_Position = projectionMatrix*modelViewMatrix*w; }',
+    // En la arena, su sombra. En el agua, el anillo donde la toca y las dos rayitas que deja atrás.
+    fragmentShader: `varying vec2 q, vEn; varying vec3 vMoja; uniform float uReloj; uniform vec3 uLuz; ${RUIDO}
+      void main(){
+        float s = .78*(1. - smoothstep(.34, 1., length(q*vec2(1.1, 1.)))), te = ruido(vEn*5. + uReloj*.7) - .5, d = length(q/max(vMoja.yz, .01)) - 1. + te*.10, filo = smoothstep(.16, .02, abs(d - .03)), halo = .30*smoothstep(.62, .05, d)*step(0., d), cola = smoothstep(.10, .0, abs(abs(q.x) - vMoja.y*.7 + q.y*.42 + te*.06))*smoothstep(-.02, -.3, q.y + .1)*smoothstep(1., .55, length(q))*.5;
+        gl_FragColor = mix(vec4(.02, .03, .07, s), vec4(uLuz*.9 + .05, max(max(filo*.8, halo), cola)*(.75 + te)), vMoja.x);
+      }` }), n);
+  o.frustumCulled = false; o.renderOrder = 1; return o;
+};
 
 /** `compila` prepara lo nuevo sin detener la pantalla; `pide`, un cuadro más. */
 export function bajanCrias({ compila = async () => {}, pide = () => {} } = {}) {
@@ -91,11 +103,11 @@ export function bajanCrias({ compila = async () => {}, pide = () => {} } = {}) {
         const { p: [x, z, y0, ry, cuesta], d, nace, e } = h, y = y0 + loma(x, z), flota = paso(AGUA + 0.02, AGUA - 0.28, y), hunde = paso(q.c.L - 5.5, q.c.L - 0.3, d), anda = paso(0, 0.8, d), sigue = d / (PASO_T * q.s) + q.f + flota * (e - q.aLaOrilla) * 0.5, saca = (1 - anda) * (e * 1.5);
         // Al asomarse saca primero la cabeza y se ayuda con las aletas; ve para los lados hasta que encuentra la luz del mar.
         { const [a, b] = remada(sigue + saca), [a2, b2] = remada(sigue + saca + 0.5 * (1 - flota)), k = mezcla(0.55, 1, flota); va.setXYZW(i, a, b * k, a2, b2 * k); } const busca = q.mira * (1 - paso(NACE * 0.7, NACE + q.duda + 1.6, e));
-        O.position.set(x, mezcla(y, max(y, AGUA - 0.09), flota) - 0.62 * (1 - nace) - 1.1 * hunde - 0.05 * (1 - flota) + 0.02 * flota * sin(s * 2.1 + q.f * 9), z); O.scale.setScalar(q.s);
+        O.position.set(x, mezcla(y, max(y, AGUA - 0.20), flota) - 0.62 * (1 - nace) - 1.1 * hunde - 0.05 * (1 - flota) + 0.02 * flota * sin(s * 2.1 + q.f * 9), z); O.scale.setScalar(q.s);
         O.rotation.set((1 - flota) * -cuesta - 0.62 * (1 - nace) + 0.2 * hunde, ry + busca + 0.06 * anda * sin(sigue * TAU), 0.05 * anda * cos(sigue * TAU)); O.updateMatrix(); o.setMatrixAt(i, O.matrix);
-        O.position.y = y + 0.03; O.rotation.set(-cuesta, ry, 0); O.scale.setScalar(q.s * nace * (1 - flota)); O.updateMatrix(); so.setMatrixAt(i, O.matrix);
+        O.position.y = max(y + 0.03, AGUA + 0.012); O.rotation.set((1 - flota) * -cuesta, ry, 0); O.scale.setScalar(q.s * nace * (1 - hunde)); O.updateMatrix(); so.setMatrixAt(i, O.matrix); so.geometry.attributes.moja.setXYZ(i, flota, 0.40, 0.46);
       });
-      o.instanceMatrix.needsUpdate = so.instanceMatrix.needsUpdate = va.needsUpdate = true;
+      o.instanceMatrix.needsUpdate = so.instanceMatrix.needsUpdate = so.geometry.attributes.moja.needsUpdate = va.needsUpdate = true;
     },
   };
 }

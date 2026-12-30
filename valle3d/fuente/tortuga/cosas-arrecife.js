@@ -180,6 +180,7 @@ export const tortugaDeLancha = () => { const G = pieza((m) => m.en({ s: 1.12 }, 
   // La espuma viva: crece por donde acaba de pasar el cepillo de la cuidadora y se deshace despacio.
   const N = 16, o = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: '#ffffff', emissive: '#7d95a0', emissiveIntensity: 0.35 }), N), q = new T.Object3D(), az = semilla(23), P = Array.from({ length: N }, () => [0.5 + az() * 1.5, 0.5 + az() * 0.62, 0.045 + az() * 0.065, az()]);
   o.castShadow = false; G.add(o);
+  G.userData.tarda = 2; // es lo más grande que sale en la plaza: crece despacio, mientras se acercan
   G.userData.espuma = (t) => {
     P.forEach(([x, d, r, f], i) => {
       let k = 0; for (let e = 0; e < 1.5; e += 0.14) { const c = CEPILLADA(t - e); k = max(k, c.toca * max(0, 1 - abs(c.d - d) * 5) * (1 - e / 1.5)); }
