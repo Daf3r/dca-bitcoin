@@ -186,7 +186,7 @@ function tirada(v, C, suelo) {
   } };
 }
 
-export { ASIENTA, cuerpoDe, posturaSuave };
+export { ASIENTA, cama, cuerpoDe, posturaSuave };
 /** Las dos playas. `compila` prepara lo nuevo sin detener la pantalla; `pide`, un cuadro más. */
 export function anidan({ compila = async () => {}, pide = () => {} } = {}) {
   const G = new T.Group(), sitios = [['frente', piso, () => true], ['atras', arena, () => ATRAS.libre()]].map(([playa, suelo, sale]) => ({ playa, suelo, sale, hay: null, toque: -99, G: new T.Group() }));

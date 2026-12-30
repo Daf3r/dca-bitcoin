@@ -5,3 +5,5 @@ Los primeros cuatro archivos van en `valle3d/fuente/tortuga/` cuando la rama de 
 `bajada-plano.js` lo escribe `MUNDO=tortuga node bajada.mjs`: si cambia el camino, se vuelve a sacar.
 
 `anidan-tele.js` (30 de diciembre) no toma el lugar de nadie: es el aviso de las que anidan, con su hora, su letrero y su toma de cerca. Falta solo que el paseo lo lea. [845](../../../campamentos/845-las-cuatro-que-anidan.md)
+
+`noches-tele.js` (30 de diciembre) es igual: el aviso de las noches sin luna y de luna llena. [846](../../../campamentos/846-las-noches-especiales.md)

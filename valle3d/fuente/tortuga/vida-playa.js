@@ -16,7 +16,7 @@ import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 const { PI, sin, cos, abs, atan2, hypot, floor, max } = Math, ARO = PI * 2, ARENA = ['#e4c58d', '#cfa568', '#f0d8a4'];
 const CADA = 120, VEL = 0.36;
 /** El paso de una tortuguita, en metros: lo que avanza con dos remadas. Es lo que barre la punta de la aleta, así que apoyada no resbala. */
-const REMA = 0.46, PASO_T = 4 * 0.42 * sin(REMA);
+export const REMA = 0.46, PASO_T = 4 * 0.42 * sin(REMA);
 
 /** La arena que se ve, no la de la fórmula: su malla va por caras de uno a tres metros. La da el terreno ya hecho (borde-del-prado.js). */
 let suelo = null;
@@ -65,24 +65,31 @@ function corre(t) {
 const alVerse = (o, pon) => { let quiere = true, visto = -1, mesa = 0; Object.defineProperty(o, 'visible', { get: () => { if (quiere && (U.uReloj.value !== visto || U.uMesa.value !== mesa)) { visto = U.uReloj.value; mesa = U.uMesa.value; pon(visto); } return quiere; }, set: (v) => { quiere = v; } }); return o; };
 const deTantos = (g, m, n, x, z, r) => { const o = new T.InstancedMesh(g, m, n); o.castShadow = o.receiveShadow = true; o.boundingSphere = new T.Sphere(new T.Vector3(x, 0.5, z), r); g.setAttribute('va', new T.InstancedBufferAttribute(new Float32Array(n * 4), 4)); return o; };
 
-function tortuguitas() {
-  const m = new Modelo(), q = new T.Object3D(), N = SALEN.length;
+/** La remada de una aleta en la parte `u` de su paso: [cuánto gira, cuánto se alza]. Apoyada, va hacia atrás lo mismo que ella avanza. */
+export const remada = (u) => { const w = ((u % 1) + 1) % 1, aire = w > 0.5; return [aire ? mezcla(-REMA, REMA, paso(0.5, 1, w)) : mezcla(REMA, -REMA, w * 2), aire ? 0.55 * sin((w - 0.5) * ARO) : 0]; };
+/** `n` tortuguitas en una sola malla, con sus aletas en `va` (remada de cada diagonal). Las usan estas y las de la luna llena (bajan-crias.js). */
+export function hermanitas(n, x, z, r, brillo = '') {
+  const m = new Modelo();
   tortuguita(m, { fina: false, aletas: false });
   // Las cuatro aletas, cada una en su hueso: adelante 1 y 2, atrás 3 y 4.
   for (const l of [-1, 1]) {
     m.hueso = l < 0 ? 1 : 2; m.en({ x: l * 0.28, y: 0.14, z: 0.2 }, () => aletaDeTortuguita(m, l, 0.6));
     m.hueso = l < 0 ? 3 : 4; m.en({ x: l * 0.24, y: 0.12, z: -0.27, ry: l * 0.75, s: 0.62 }, () => aletaDeTortuguita(m, l, 0.6));
   }
-  const o = deTantos(m.geometria(), mate({}, {
+  return deTantos(m.geometria(), mate({}, {
+    brillo,
     cabezaV: 'attribute float hueso; attribute vec4 va;',
     // `va`: cuánto gira y cuánto alza cada diagonal. Apoyada, la aleta va hacia atrás lo mismo que ella avanza; en el aire, vuelve.
     vertice: 'if (hueso > .5) { float iz = mod(hueso, 2.) > .5 ? -1. : 1., atras = hueso > 2.5 ? 1. : 0.; bool A = iz*(1. - 2.*atras) < 0.; vec2 g = (A ? va.xy : va.zw)*vec2(1. - .35*atras, 1. - .5*atras); vec3 P = vec3(.26*iz, .13, mix(.2, -.32, atras)), p = transformed - P; float a = g.x*iz, b = g.y*iz; p.xy = mat2(cos(b), sin(b), -sin(b), cos(b))*p.xy; p.xz = mat2(cos(a), sin(a), -sin(a), cos(a))*p.xz; transformed = P + p; }',
-  }), N, -40, 133, 16), va = o.geometry.attributes.va;
+  }), n, x, z, r);
+}
+function tortuguitas() {
+  const q = new T.Object3D(), N = SALEN.length, o = hermanitas(N, -40, 133, 16), va = o.geometry.attributes.va;
   return alVerse(o, (r) => {
     for (const { sale, i, L, en } of SALEN) {
       const t = (((r + 45 - sale) % CADA) + CADA) % CADA, d = andado(L, t - 2.2), nace = paso(0, 2, t), [x, z, ry] = en(d), y = piso(x, z), flota = paso(AGUA + 0.02, AGUA - 0.3, y), hunde = paso(L - 0.9, L, d);
-      const f = d / PASO_T + i * 0.37 + (nace < 1 ? t * 1.4 : 0) + flota * r * 0.8, lado = (u) => { const w = ((u % 1) + 1) % 1, aire = w > 0.5; return [aire ? mezcla(-REMA, REMA, paso(0.5, 1, w)) : mezcla(REMA, -REMA, w * 2), aire ? 0.55 * sin((w - 0.5) * ARO) : 0]; };
-      va.setXYZW(i, ...lado(f), ...lado(f + 0.5));
+      const f = d / PASO_T + i * 0.37 + (nace < 1 ? t * 1.4 : 0) + flota * r * 0.8;
+      va.setXYZW(i, ...remada(f), ...remada(f + 0.5));
       if (hunde >= 1 || t > CADA - 0.1) { q.scale.setScalar(0); q.position.set(x, -3, z); } else { q.scale.setScalar((0.92 + (i % 3) * 0.06) * (U.uMesa.value > 0.5 ? paso(0.5, 1.6, alBorde(x, z)) : 1)); q.position.set(x, mezcla(y, max(y, AGUA - 0.1), flota) - 0.5 * (1 - nace) - 0.8 * hunde, z); }
       const cuesta = (piso(x + sin(ry) * 0.3, z + cos(ry) * 0.3) - piso(x - sin(ry) * 0.3, z - cos(ry) * 0.3)) / 0.6;
       q.rotation.set((1 - flota) * -Math.atan(cuesta) - 0.5 * (1 - nace) + 0.25 * hunde, ry + 0.05 * sin(f * ARO), 0.05 * cos(f * ARO), 'YXZ'); q.updateMatrix(); o.setMatrixAt(i, q.matrix);

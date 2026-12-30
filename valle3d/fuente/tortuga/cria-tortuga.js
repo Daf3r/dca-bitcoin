@@ -3,3 +3,4 @@ export { cria } from './cria.js';
 export { asomados } from './asomados.js';
 // (845) Y las cuatro que anidan.
 export { anidan } from './anidan.js';
+export { bajanCrias } from './bajan-crias.js';

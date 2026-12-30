@@ -27,4 +27,4 @@ export const ARRIBAN = [[HORA(20), HORA(23)], [HORA(2, 30), HORA(4, 30)]];
 /** Las noches en que nacen: la luna llena y la de al lado. La semana del circo, no: la carpa queda ahí mismo. */
 export const nacenHoy = (noche) => { const d = noche.slice(5); return !(d >= '01-08' && d <= '01-14') && abs(lunaDe(noche) - 0.5) < 0.0345; };
 /** A qué segundos se abren los nidos. Ninguna otra tortuga anda entonces por ahí (anidan-dia.js: visitas). */
-export const SALEN = [HORA(3, 45), HORA(19, 45), HORA(20, 45), HORA(21, 45), HORA(22, 45)];
+export const SALEN = [HORA(3, 45), HORA(19, 45), HORA(21, 45), HORA(23, 45)];
