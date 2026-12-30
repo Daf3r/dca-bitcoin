@@ -1,6 +1,6 @@
 # 851 · Los de la costa
 
-Lote 31, entrega 4. En la tortuga, tres animales de playa toman el turno de los de monte. Lámina 32.
+Lote 31, entrega 4. En la tortuga, tres animales de playa toman el turno de los de monte. Láminas 32 y 33.
 
 | A las | En los otros mapas | En la tortuga | Qué hace |
 |---|---|---|---|
@@ -14,7 +14,8 @@ A las 4 viene el tecolote en vez de la venada: a las 4:32 anida una tortuga dond
 - `tortuga/animales.js` son los modelos; `tortuga/rutas.js`, por dónde andan. Van con el mapa, no en un paquete aparte.
 - **Llegan y se van volando** la garza y el pelícano. Antes de subir se vuelven hacia donde van y abren las alas; al posarse las recogen en seis décimas. Cerca de la arena el ala baja menos.
 - Las alas abiertas tienen tres hileras de plumas (`alasDePlumas`). En la primera vuelta eran una tabla lisa.
-- El punche da siempre la cara y camina de lado; las patas pisan hacia donde va.
+- El punche da siempre la cara y camina de lado; las patas pisan hacia donde va. Son cuatro por lado, en abanico y con su codo (`F` y `G`, los dos tramos).
+- La cabeza de la garza es una sola línea de la nuca al pico (`EJE` y `GORDO`), con las dos plumas de la nuca acostadas. Paradas, de cerca parecían orejas.
 - La app los llama por su nombre (`arte-fauna.js: SUPLEN`). El cuaderno del aparato guarda las notas de los otros mapas aunque aquí no se vean.
 
 ## El prado del teléfono

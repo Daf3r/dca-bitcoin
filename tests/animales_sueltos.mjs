@@ -20,8 +20,8 @@ const { enPared, cabeAnimal, DIARIO, VUELTA, MOMENTO, estorbos, patos, TROPA, AG
 const DE_LA_PLAZA = ['gallo', 'garrobo', 'zanates', 'tecolote'], DE_TIERRA = ['venado', 'gallina', 'conejo', 'ardilla', 'rana', 'cusuco', 'perro', 'gato', 'punche'], PASO = 0.1;
 /** Lo más que se queda en un sitio (segundos) y qué parte del rato puede estar quieto. Un búho vela en su rama y un garrobo toma el sol. */
 const REGLA = { buho: [270, 1], tecolote: [270, 1], garrobo: [30, 0.85] }, SEGUNDOS = 15, PARTE = 0.6;
-/** En la montaña tortuga hay menos sitio: en el teléfono, el prado queda entre la plaza y la tortuga de arena. */
-const ANGOSTO = MUNDO === 'tortuga';
+/** En la montaña tortuga, el prado del teléfono es angosto: queda entre la plaza y la tortuga de arena. Solo ahí se da un segundo y dos por ciento más. */
+const angosto = (cual) => MUNDO === 'tortuga' && cual === 'alto';
 const nombre = (k, q, cuantos) => (cuantos > 1 ? `${k} ${q + 1}` : k);
 
 /** Una vuelta entera: dónde se paró (más de segundo y medio sin salir de 35 cm), cuánto se le vio y lo que pisó. */
@@ -41,7 +41,7 @@ function vuelta(rec, g, mira) {
 const males = [], peor = { dura: 0, quieto: 0 };
 for (const [cual, lugar] of Object.entries(CLAROS)) for (const k of Object.keys(TROPA)) {
   if (cual === 'circo' && DE_LA_PLAZA.includes(k)) continue; // la plaza es la misma en los tres encuadres
-  const R = TROPA[k](cual, lugar).flatMap((t) => t.recs ?? [t.rec]), [tope, parte] = REGLA[k] ?? [SEGUNDOS + (ANGOSTO ? 1 : 0), PARTE + (ANGOSTO ? 0.02 : 0)], E = estorbos(cual, lugar), e = lugar[2];
+  const R = TROPA[k](cual, lugar).flatMap((t) => t.recs ?? [t.rec]), [tope, parte] = REGLA[k] ?? [SEGUNDOS + (angosto(cual) ? 1 : 0), PARTE + (angosto(cual) ? 0.02 : 0)], E = estorbos(cual, lugar), e = lugar[2];
   const V = R.map((rec) => Array.from({ length: rec.cuantos }, (_, g) => vuelta(rec, g, !DE_TIERRA.includes(k) ? undefined : (o, t) => {
     // A pie no se atraviesa nada: al tocón y a la piedra se sube uno, y a la flor solo se arrima.
     E.forEach(([x, z, r], i) => { const d = Math.hypot(o.x - x, o.z - z) - r; if (d < -0.15 && !(i === 0 || i === 2)) males.push(`${cual}, ${k}, vuelta ${g}: a los ${t.toFixed(1)} s está dentro de lo que hay en ${x.toFixed(1)}, ${z.toFixed(1)}`); });
