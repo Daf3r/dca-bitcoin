@@ -8,7 +8,16 @@ import { Modelo } from './util.js';
 
 export { ALZA, bulto, honda, pisoDe } from '../cueva-obra.js';
 /** (878) Aquí las paredes son de tela y llevan la suya: no se les pinta roca. */
-export const PIEL_CUEVA = { cabeza: '', color: '', normal: '', brillo: '' };
+// (878) Las paredes y el piso son paño gordo: su canal, los dobleces y el pelo que se fue gastando. Con la luz de los cristales eran retazos lisos.
+export const PIEL_CUEVA = {
+  cabeza: 'vec3 canal = vec3(0.);', normal: 'nm = normalize(nm + canal);', brillo: '',
+  color: /* glsl */ `if (cualP == CAPA_TELA) {
+      vec3 P = vMundo - vec3(400., 0., 0.); bool abajo = nm.y > .5; vec2 q = abajo ? P.xz : vec2(atan(P.y + .6, P.x)*5.4, P.z); q += (vec2(fbm(q*.5), fbm(q*.5 + 7.)) - .47)*.7;
+      float h = (q.x*.8 + q.y)*30., fi = smoothstep(2.6, .7, fwidth(h)), ra = sin(h), pl = fbm(q*.8 + 3.), pe = ruido(q*vec2(9., 9.)), ho = ruido(vec2(q.x*.9 + q.y*.5, q.y*.3 - q.x*.2)*1.6 + 5.);
+      diffuseColor.rgb *= (.62 + .66*pl)*(.84 + .32*pe)*mix(1., .80 + .30*ra, fi)*mix(.72, 1.16, smoothstep(.25, .7, ho)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.5,1.4,1.3), smoothstep(.58, .74, pl)*.5);
+      canal = vec3(cos(h)*.30*fi)*vec3(.7, .5, 1.) + (vec3(pe, ho, pl) - .5)*vec3(.35, .55, .35);
+    }`,
+};
 const { sin, cos, PI, max, round } = Math;
 const TONOS = ['#3f6b62', '#4a7a6e', '#355c55', '#4d6f78', '#2f5250'], HILO = '#c79a5e', HEBRA = '#54f0ae';
 /** Los retazos: en qué fila acaba cada franja y en qué columnas se parte. Las costuras de una franja no siguen las de la otra, como en un ladrillo. */
