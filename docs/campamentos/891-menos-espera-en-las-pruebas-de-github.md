@@ -65,6 +65,16 @@ node tests/expediciones.mjs 1/24 --ci
 
 Los tiempos dependen de las máquinas y del servidor de paquetes. En la máquina local sin tarjeta física, las esperas de los osos, la luz y la maqueta se agotaron también en la referencia. El arranque 3D pasó una vez en la referencia y aquí alcanzó el límite al esperar el lienzo. Las cuatro pruebas pasaron en la corrida final de GitHub, sin tocar los plazos. La mediana de la app en Lighthouse fue de 82 puntos en la referencia de GitHub y 90 en la última corrida.
 
+## Una escena vacía cabía bajo cualquier tope
+
+En la pasada local de los 194 casos, «tele tarde, ánimo abrigo» y «tele Día del Niño, la piñata» terminaron con tres nodos de escena, cero de valle y cero de osos. El banco daba por buenos los dos resultados. El navegador ya había dejado de pedir archivos, pero el dibujo todavía no estaba montado.
+
+Se mantienen los cuatro segundos de asentamiento y todos los presupuestos. Al tomar la muestra, el banco busca la montaña con su grupo de osos. Si ya está, mide de inmediato. Si no llega en cuatro segundos, falla en vez de anotar ceros. La lectura también falla si no hay nodos de valle. Estos dos casos se pueden repetir sin recorrer el año entero.
+
+```sh
+SOLO='tele tarde, ánimo abrigo|tele Día del Niño, la piñata' node tests/banco_rendimiento.mjs
+```
+
 ## La primera nota del molino
 
 La segunda corrida destapó un problema de la app. En [Expediciones 9/10](https://github.com/Daf3r/dca-bitcoin/actions/runs/52605910049/job/162783457768), el molino del Valle recibió «Do» con el altavoz encendido y quedó sin tono. Al abrir Web Audio, `sonido.activo()` ya era verdadero. Mientras se esperaba a `resume()` y a los módulos de ambiente, `instrumento()` devolvía el control sin haber tocado nada.
