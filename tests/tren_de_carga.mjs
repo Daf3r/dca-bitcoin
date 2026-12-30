@@ -44,11 +44,14 @@ async function mantenerMes(b,s,width) {
       const {S}=await modulo('estado'),{pintarRed}=await modulo('red');
       Object.assign(S.red,{estado:valor,edad:valor==='sin-conexion'?600:1});
       pintarRed();
+      // La luna llega aparte. El tren ya debe dejar el control en su sitio en este mismo turno.
+      return Math.round(document.getElementById('l-mes').getBoundingClientRect().y);
     },estado);
-    await cambiar('sin-conexion');
+    const alSalir=await cambiar('sin-conexion');
     const sinRed=await medir();
-    await cambiar('al-dia');
+    const alVolver=await cambiar('al-dia');
     const vuelta=await medir();
+    assert.ok([alSalir,alVolver].every(y=>Math.abs(antes.y-y)<=1),JSON.stringify({width,antes,alSalir,alVolver}));
     assert.ok(base.alto>0 && base.alto===cargado.alto && !sinRed.alto && vuelta.alto>0);
     for(const paso of [base,cargado,sinRed,vuelta]){
       assert.ok(paso.toque && paso.foco && Math.abs(antes.y-paso.y)<=1,JSON.stringify({width,antes,paso}));

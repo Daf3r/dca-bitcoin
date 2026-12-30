@@ -44,7 +44,7 @@ Comparé las listas de los registros, con sus repeticiones, en las ejecuciones c
 | API, push y reglas aleatorias | 2850, 19 y 23 024 comprobaciones, respectivamente |
 | Lighthouse | Misma comprobación de entrada y tres cargas de la app con los mismos umbrales |
 
-El cuerpo de los bloques de `test_ui`, las listas de pruebas repartidas y de cálculos y las pruebas de rendimiento y accesibilidad quedaron intactos. En un ensayo aparte se simuló un error en la segunda orden de cada parte y en la primera cuando era la única. Cada parte terminó las demás y devolvió el error.
+En la comparación inicial se conservaron los bloques de `test_ui`, las listas de pruebas repartidas y de cálculos y las pruebas de rendimiento y accesibilidad. Las comprobaciones añadidas después se detallan abajo. En un ensayo aparte se simuló un error en la segunda orden de cada parte y en la primera cuando era la única. Cada parte terminó las demás y devolvió el error.
 
 El flujo mantiene la comparación visual para los PR y el guardado de la referencia para los cambios en `main`. Un lanzamiento manual permite comparar el resto y carece de esas dos operaciones de imagen.
 
@@ -90,6 +90,14 @@ El libro de prueba cierra el 12 de diciembre. En `segunda_base.mjs`, `new Date()
 [La compra de noche](https://github.com/Daf3r/dca-bitcoin/actions/runs/52669536549/job/162997163209) falló a las 03:20:22 UTC. En ese minuto el letrero cambia de «Hoy valen» a «Compra +» en el segundo 20, aunque no se haya registrado nada. Si las lecturas caían a ambos lados del cambio, la prueba podía confundir un turno corriente con una fiesta. Si las dos leían «Compra +», podía pasar por alto una fiesta real.
 
 En el tramo de la compra dejamos la fecha de la tele en el segundo uno del minuto. Primero exigimos que diga «Hoy valen». Después se hace la compra en la otra sesión y se comprueban el sueño y el texto con las mismas esperas. Los temporizadores siguen corriendo. Se devuelve la hora al reloj antes de comprobar el despertar a las cinco y el cambio del saldo.
+
+## El mes se movía al recuperar la conexión
+
+En [la primera pasada del PR](https://github.com/Daf3r/dca-bitcoin/actions/runs/52675130681/job/163015889077), «Mes» pasó de 378 a 376 px a 430 × 873. En «Todo junto», abre la tarjeta de la red antes de que lleguen sus datos, pon el foco en «Mes» y déjalo en medio de la pantalla. Desconecta la red hasta que quede el último dato y vuelve a conectarla.
+
+El tren compensaba el movimiento midiendo el borde de la lista. La luna, que vuelve a pintarse después, medía el control con foco. Los bordes caían en fracciones de píxel distintas. Según el orden de pintura se alcanzaba a ver el salto antes de la segunda corrección.
+
+Ahora los dos miden el control que se está usando. Sin foco en la lista, el tren conserva la referencia de la lista. `node tests/tren_de_carga.mjs` mide la posición al pintar la tarjeta y vuelve a comprobarla después. Se conservan el margen de un píxel, el foco, la zona táctil y la comprobación de la fila sin foco. La medición inmediata reprodujo los 376 px sin esperar a la luna.
 
 ## La primera nota del molino
 
