@@ -19,7 +19,7 @@ El dueño, 29 dic 2026: «los carteles de precios del modo TV están bien, sino 
 | La función del mirador (solo en el reino) | 0 | 9 |
 | Lo demás (laguna, tren, «Tú», cumbre…) | 20 · 20 · 21 | 12 · 10 · 12 |
 
-Medido con el valle andando, media hora de cada hora de un día sin fiesta; hora por hora, en la [entrega 2](../pulido-visual/tele-en-vivo/entrega-2/README.md).
+Esto se midió el 29 dic 2026. **Con la regla de los diez minutos y los ratos con alguien, las cifras de hoy están en el [810](810-la-tele-todo-el-dia.md).** Medido con el valle andando, media hora de cada hora de un día sin fiesta; hora por hora, en la [entrega 2](../pulido-visual/tele-en-vivo/entrega-2/README.md).
 
 De 22:00 a 4:30 el valle descansa: portada y planos de lejos. Con fiesta, la plaza sube.
 

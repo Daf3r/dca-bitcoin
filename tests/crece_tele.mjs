@@ -28,6 +28,8 @@ const APUNTA = () => {
   const mira = () => {
     const c = document.querySelector('.v3-calco'), x = [raiz.dataset.tvVuela && `vuela:${raiz.dataset.tvVuela}`, raiz.dataset.fiestaHito && 'fiesta', c && (c.classList.contains('va') ? 'se funde' : 'foto encima'), w.__valle !== primero && 'nueva'].filter(Boolean).join(' + ') || 'en calma';
     if (l.at(-1) !== x) l.push(x);
+    // A media obra llegan más avisos, como cuando entra el precio: no le quitan el reloj a la montaña que se está armando.
+    if (l.includes('fiesta') && w.__valle === primero && !raiz.dataset.fiestaHito) document.dispatchEvent(new CustomEvent('libro:montana'));
     if (c && !w.__dura) w.__dura = getComputedStyle(c).transitionDuration;
     const t = w.__valle.tele;
     if (t.letrero?.en && (c ? !letreros.nuevo && Number(getComputedStyle(c).opacity) < 0.95 : w.__valle === primero)) letreros[c ? 'nuevo' : 'foto'] = { dice: t.letrero.dicho, quieto: t.letrero.quieto, en: [...w.__valle.proyecta('cima').slice(0, 2), ...t.caja] };

@@ -284,16 +284,17 @@ function alaTele() {
 }
 /** (687) Al llegar a un campamento la montaña crece: se arma otra, con su cumbre más arriba. En la tele se espera a que «Tú» llegue a la de siempre y acabe la fiesta, y de una a
  * otra se pasa con un fundido: su foto se queda encima mientras se arma la nueva. Desde la foto hasta que se va, el letrero no cambia (`tele.quieta`): el de abajo dice lo mismo, en el mismo sitio. */
-let espera = 0;
+let espera = 0, creciendo = false;
 /** El reloj del valle que se va: el que llega sigue desde ahí, y la cámara, la gente y las hojas no cambian de paso a medio fundido. */
 let sigue = 0;
 function creceLuego(ms = 0) {
+  if (creciendo) return; // otro aviso a media obra (llegó el precio, o los datos) le quitaba el reloj a la que se estaba armando, y su cámara venía andando debajo de la foto
   clearTimeout(espera);
   tele.crece = true;
   espera = setTimeout(async () => {
     if (valle && suelta && (raiz.hasAttribute('data-tv-vuela') || raiz.hasAttribute('data-fiesta-hito') || valle.tele.cartero?.aLaVista)) { creceLuego(500); return; }
     let foto = null;
-    tele.quieta = true;
+    tele.quieta = creciendo = true;
     for (let i = 0; i < 80 && valle?.tele.letrero && !valle.tele.letrero.quieto; i++) await new Promise((ya) => { setTimeout(ya, 50); }); // si la tabla iba girando, que acabe
     if (valle && suelta && !document.hidden) {
       const { width, height, clientWidth, clientHeight } = lienzo;
@@ -308,7 +309,11 @@ function creceLuego(ms = 0) {
     tele.crece = false;
     sigue = 0;
     foto?.classList.add('va');
-    setTimeout(() => { foto?.remove(); tele.quieta = false; }, 1800);
+    setTimeout(() => {
+      foto?.remove();
+      tele.quieta = creciendo = false;
+      if (valle && suelta && sitio().esc.campos.join() !== puesto) creceLuego(); // si en ese rato llegó a otro campamento, ahora sí
+    }, 1800);
   }, ms);
 }
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma

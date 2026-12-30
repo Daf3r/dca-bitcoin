@@ -84,7 +84,14 @@ function dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas, CAMINO }) {
   for (const d of [pup, chico]) for (const g of d) { if (g.r) llegan[g.r] = max(llegan[g.r] ?? 0, g.t0 + 0.6 - plan.ratos[g.r].c0); if (g.w) portones.push(...g.w.portones); }
   Object.assign(p, { plan, llegan, portones, dias: [pup, chico], pasos: pup.filter((g) => g.en === 'baja' || g.en === 'sube').map((g) => [g.t0, g.en === 'baja']), puppy: (s) => donde(pup, s),
     /** (816) Dónde va a estar cada uno de los cinco en ese segundo y hacia dónde mirará, `[x, z, ry]`: la cámara de la tele se les adelanta. */
-    estara: (q, s) => { const d = q === 'peque' || q === 'peluche' ? donde(q === 'peque' ? chico : pup, s)?.p : TRES.includes(q) && deLosTres(plan, q, s).d; return d ? (d.length ? [d[0], d[2], d[3]] : [d.x, d.z, d.ry]) : null; } });
+    estara: (q, s) => {
+      if (q === 'peque' || q === 'peluche') { const d = donde(q === 'peque' ? chico : pup, s)?.p; return d ? [d[0], d[2], d[3]] : null; }
+      if (!TRES.includes(q)) return null;
+      const { g, d } = deLosTres(plan, q, s);
+      if (!d) return null;
+      const e = RATOS[g.rato]?.va?.(q, s - g.c0, g.dura, desde - g.c0) ?? d; // jugando corren: por dónde van lo dice el juego
+      return [e.x, e.z, e.ry];
+    } });
   p.retos = visitasPrado(p);
 }
 

@@ -34,4 +34,4 @@ Una compra nueva gana siempre, en menos de dos segundos. Al salir de la tele se 
 ## Se miró
 Los seis recuerdos en los tres mapas; el camino entero de cada mapa, en dieciséis sitios; de día y de noche; un libro con una sola compra y otro sin campamentos. Quedan tres sitios regulares: en el reino, a 0.093 y 0.657 del camino, el guía sale a medias; en el valle, a 0.970, casi en la cumbre, el de la camisita queda detrás de «Tú».
 
-`node valle3d/rodar.mjs … --sitios 16` pone el recuerdo en dieciséis lugares del camino para mirarlos todos. `tests/tele_en_vivo.mjs` lo prueba en los tres mapas.
+`node valle3d/rodar.mjs … --sitios 16` pone el recuerdo en dieciséis lugares del camino para mirarlos todos. `tests/tele_en_vivo.mjs` lo prueba en los tres mapas, y en el valle también la historia completa: los días en orden y una sola vez, las flechas, y Escape, que vuelve a hoy sin salir de la tele.

@@ -106,6 +106,13 @@ for (const [i, { tres, peluche, llegan, vida, momentos, NIDO }] of DE.entries())
   g.crecen('2026-12-25');
   const m = momentos(g, false, (/** @type {number} */ t) => 36000 + t, () => ({ hoy: F, hora: 10, s: 0 })); m.suma(peluche);
   const puesto = (/** @type {string} */ k, navidad = false) => { m.pon(k ? '' : 'cocina', true, '', navidad); m.pon(k, true, '', navidad); for (const t of [40, 40.03, 40.06]) { m.mueve(t); g.anima(t, [0, 0], false, null); m.remata(t); } return g.todos.find((/** @type {any} */ s) => s.quien === 'peluche'); };
+  // (810) Al armarse su cocina, con la página ya abierta, el cucharón no se ve hasta que hay quien lo lleve: suelto mide 39 metros, y tapaba la montaña.
+  const grande = () => { let l = 0; m.grupo.updateMatrixWorld(true); m.grupo.traverseVisible((/** @type {any} */ o) => { if (!o.isMesh || o.isSkinnedMesh || !o.geometry.attributes.position?.count) return; o.geometry.computeBoundingSphere(); l = Math.max(l, o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis()); }); return l; };
+  m.pon('', true); for (const t of [30, 30.05]) { m.mueve(t); g.anima(t, [0, 0], false, null); m.remata(t); }
+  const deAntes = grande(); let mayor = 0;
+  m.pon('cocina', false); mayor = grande();
+  for (let t = 30.1; t < 75; t += 0.05) { m.mueve(t); g.anima(t, [0, 0], false, null); mayor = Math.max(mayor, grande()); m.remata(t); mayor = Math.max(mayor, grande()); }
+  assert.ok(mayor < Math.max(12, deAntes + 1), `${mapa}: al llegar la cocina se ve algo de ${(mayor * 2).toFixed(0)} m de largo`);
   const suelto = puesto(''); const pelon = suelto.obj.visible && enLaCabeza(suelto) === 0, antes = [talla('peluche'), talla('osezno')];
   for (const navidad of [false, true]) { const s = puesto('cocina', navidad); assert.ok(s.obj.visible && enLaCabeza(s) === 1, `${mapa}: cocina con ${enLaCabeza(s)} cosas en la cabeza${navidad ? ' en diciembre' : ''}`); }
   g.crecen('2032-12-25'); puesto('');

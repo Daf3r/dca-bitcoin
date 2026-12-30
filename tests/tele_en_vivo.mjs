@@ -53,8 +53,8 @@ const APUNTA = () => {
   w.__tu = () => { const c = v().proyecta('bcima'); return v().cabezaTu()[0].slice(0, 2).map((/** @type {number} */ x, /** @type {number} */ i) => x - c[i]); };
 };
 const b = await chromium.launch(), mundo = process.env.MUNDO || 'valle';
-async function tele(/** @type {string} */ url, hora = 10) {
-  const { p, abrir, cerrar } = await pagina(b, url, { width: 1920, height: 1080, hora, config: { tresd: '3d', 'tv.atardecer': '2026-03-10' } }); // hoy el de las seis ya se vio: que empiece cuando se le pida
+async function tele(/** @type {string} */ url, hora = 10, dia = '2026-03-10') {
+  const { p, abrir, cerrar } = await pagina(b, url, { width: 1920, height: 1080, hora, dia, config: { tresd: '3d', 'tv.atardecer': '2026-03-10' } }); // hoy el de las seis ya se vio: que empiece cuando se le pida
   p.setDefaultTimeout(100_000);
   for (const f of [sinTarjeta, appSinTarjeta, RELOJ, APUNTA]) await p.addInitScript(f);
   await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;').replace('reloj = window.setInterval(paso, 1000);', 'window.__paso = paso; window.__parrilla = parrilla;') }); });
@@ -222,8 +222,39 @@ async function deSeis() {
   await cerrar();
   console.log(`tele_en_vivo, ${mundo}: el atardecer de las seis mueve solo la luz`);
 }
+/** (809) «Ver la historia completa»: todos los días del libro, del primero a hoy; las flechas van al de antes y al de después, y Escape vuelve a hoy sin salir de la tele. */
+async function laHistoria() {
+  const { p, cerrar } = await tele(s.url, 10, '2026-12-12'), aquel = () => p.evaluate(() => /** @type {any} */ (window).__tele.pasado?.dia().hoy ?? 'hoy');
+  const dias = await p.evaluate(() => {
+    const w = /** @type {any} */ (window);
+    w.__dias = [];
+    const mira = () => { requestAnimationFrame(mira); const d = w.__tele.pasado?.dia().hoy; if (d && d !== w.__dias.at(-1)) w.__dias.push(d); };
+    mira();
+    return w.__recuerdos.map((/** @type {any} */ r) => r.fecha);
+  });
+  assert.ok(dias.length > 2, 'el libro de prueba tiene varios días que recordar');
+  const empieza = () => p.evaluate(() => { const w = /** @type {any} */ (window); w.empieza(); return w.__tele.historia(); });
+  assert.ok(await empieza(), 'empieza');
+  await acaba(p);
+  assert.deepEqual(await p.evaluate(() => /** @type {any} */ (window).__dias), dias, 'salen todos, en orden y una sola vez');
+  assert.deepEqual(await p.evaluate(ENCASA), [], 'y al acabar es hoy');
+  await empieza();
+  for (const [tecla, donde] of [['', 0], ['ArrowRight', 1], ['ArrowRight', 2], ['ArrowLeft', 1]]) {
+    if (tecla) await p.keyboard.press(String(tecla));
+    await p.waitForFunction((d) => /** @type {any} */ (window).__tele.pasado?.dia().hoy === d, dias[Number(donde)]);
+    await pasan(p, 2);
+    assert.equal(await aquel(), dias[Number(donde)], `${tecla || 'al empezar'}: se queda en ese día`);
+    assert.ok(await p.evaluate(() => !document.documentElement.hasAttribute('data-tv-activo')), 'con las flechas no sale ningún botón');
+  }
+  await p.keyboard.press('Escape');
+  await pasan(p, 9);
+  assert.deepEqual(await p.evaluate(ENCASA), [], 'Escape vuelve a hoy');
+  assert.ok(await p.evaluate(() => document.documentElement.hasAttribute('data-tv')), 'y no sale de la tele');
+  await cerrar();
+  console.log(`tele_en_vivo: la historia completa, ${dias.length} días`);
+}
 try {
-  if (mundo === 'valle') await sinQuerer();
+  if (mundo === 'valle') { await sinQuerer(); await laHistoria(); }
   await deSeis();
   await Promise.all(ESCENAS.flatMap(([cual, hora, dura, compras]) => {
     const nombre = typeof cual === 'number' ? 'la cámara del tiempo' : cual;

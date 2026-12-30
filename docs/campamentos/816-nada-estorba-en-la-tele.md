@@ -28,10 +28,25 @@ Tres reglas del dueño, para todos los mapas y todos los tamaños.
 - **El vuelo de ida y el de vuelta** también cuentan: pasan por encima de la gente donde va a estar, no donde está (`actos.js: elArco`, `alVolar`). Y si alguien cambia de rumbo mientras tanto, la cámara cuenta con su propia velocidad y sube antes de llegar (`aparta.js: frena`).
 - **La cara se ve al menos dos de cada tres segundos**, y nunca pasan más de cuatro seguidos de espaldas, tapado o fuera del cuadro. Si de ningún lado se le va a ver, la cámara se va con otro antes de que pase.
 - **Quien no hace nada en nueve segundos** se cambia por otro que sí.
-- **El gato** queda fuera de la regla de la cara, porque se le sigue desde atrás, pero se ve en todos los cuadros.
+- **El gato** queda fuera de la regla de la cara, porque se le sigue desde atrás, pero se ve en todos los cuadros. Si al final alguien se le va a poner delante, la toma acaba ahí.
 - **El cartero espera con su carta** si la cámara va con él. Antes se iba de espaldas por el prado.
 
-`los-juegos.js: estara(q, s)` dice dónde va a estar cada hermano dentro de unos segundos y hacia dónde va a mirar. De ahí sale todo lo anterior.
+### A los que juegan se les busca el camino entero
+`los-juegos.js: estara(q, s)` dice dónde va a estar cada uno de los cinco y hacia dónde va a mirar, también cuando corren: a cada juego se le pregunta por dónde van. Antes, de los tres hermanos solo se sabía dónde se paraban, y la cámara se quedaba detrás de ellos en cada media vuelta.
+
+Con eso, `por-donde.js` mira los doce segundos que vienen desde treinta y dos lados y escoge el camino en que menos rato se les pierde la cara: la cámara empieza a girar antes que ellos.
+- Si da igual, no se mueve. Y por un segundo de cara no le da media vuelta a la plaza.
+- Cuenta también lo que se le ponga delante a él o a los que juegan con él, y lo que llene el primer plano.
+- Se prueba con la cámara puesta, que es blanda: de un quite de dos segundos solo haría la mitad.
+- Si a otro de los que juegan se le va a ver mucho mejor, se va con ese.
+- **Si el otro está lejos, se pasa por encima de la gente**, y no por en medio.
+- **Caben los cinco.** La mirada va al medio del grupo y se abre lo necesario; antes seguía a uno, y al de la orilla lo partía el borde.
+
+| Cuánto se le ve la cara, a ocho horas distintas (entre paréntesis, la peor) | Antes | Ahora |
+|---|---|---|
+| Valle | 84 % (58 %) | 94 % (79 %) |
+| Reino | 87 % (59 %) | 98 % (93 %) |
+| Remendado | 84 % (74 %) | 95 % (80 %) |
 
 ## 4. El cartero con su carta y el letrero
 Es el único paseo en que el letrero se queda plantado: la carta se cuelga ahí. Por eso cuenta como una pared más (`letrero-tele.js: dePie`, `tapado.js: tabla`).
@@ -47,4 +62,4 @@ A las 18:01 el sol baja y se encienden los faroles en un cuarto de minuto; despu
 - Lo que se hace de a poquitos (`tapado.js: aRatos`) va en el cuadro del valle, con `v.alCuadro`. Con su propio `requestAnimationFrame` se pintaba dos veces.
 - `roces.mjs` no cuenta al medir las piezas que se movieron durante la toma: dónde quedaron no dice por dónde pasaron.
 
-Pruebas: `node tests/cielo_tele.mjs` (once ventanas), `node tests/tomas_tele.mjs` (también el cartero con su carta) y `node tests/tele_en_vivo.mjs` (el atardecer), las tres con `MUNDO=reino` y `MUNDO=remiendo`.
+Pruebas: `node tests/por_donde.mjs` (el camino de la cámara, sin navegador), `node tests/cielo_tele.mjs` (once ventanas), `node tests/tomas_tele.mjs` (también el cartero con su carta, y que lo que se dice que harán los hermanos en dos segundos es lo que hacen) y `node tests/tele_en_vivo.mjs` (el atardecer), las tres últimas con `MUNDO=reino` y `MUNDO=remiendo`.

@@ -2,6 +2,7 @@
 // antes de que pase. Quien está quieto no aguanta tanto: se le ve un gesto de cerca y se pasa a otro que esté por ahí, como quien mira a su alrededor. Al final se aleja y se ve con quién estaba. No sabe quién es ni qué hace: sirve para quien se añada mañana. Lo pide actos.js y lo llama la app por la parrilla (tele-3d.js: rato).
 import * as T from 'three';
 import { encima } from './aparta.js';
+import { enRuta, PARED, porDonde } from './por-donde.js';
 import { altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
 
@@ -20,16 +21,18 @@ const FINES = [[1.6, 0.12], [1.6, 0.26], [1.6, 0.03], [1.38, 0.12], [1.38, 0.28]
 const ANTES = 1.7;
 /** Lo que se le deja andar sin que la cámara lo siga, en metros; con qué soltura lo sigue, le da la vuelta y qué tan de prisa puede hacerlo, en radianes por segundo. */
 const HOLGURA = 3.8, SIGUE = 1.1, VUELTA = 0.85, TOPE = 0.4;
+/** (816) A quien juega con los suyos se le mira en medio de ellos, para que quepan todos: hasta dónde se cuentan, en metros, cuánto se corre la mirada hacia el centro, lo que se deja andar a ese centro y lo menos que abarca la toma. */
+const AL_LADO = 11, EN_MEDIO = 0.75, HOLGURA_JUNTOS = 1.6, CABEN = 10.5;
 /** Si está quieto, la cámara le va dando la vuelta: en radianes por segundo. Si anda, ya se mueve bastante. */
 const RONDA = 0.022;
 /** (816) La cara: cuántos segundos se aguanta sin verla antes de irse con otro que esté cerca, cuántos sin que haga nada, cuántos se queda por lo menos con cada quien (menos, si se le pierde la cara), y en cuántos pasa de uno a otro. */
 const SIN_CARA = 1.2, SIN_HACER = 9, CON_EL = 7, POCO = 4, PASA = 3.2;
+/** Si el otro está lejos, se pasa por encima de la gente: desde qué distancia, cuánto sube por cada metro de más, y lo más que sube. */
+const LEJOS = 4, ENCIMA = 0.4, TECHO = 4.5;
 /** El suelo de alrededor de la cámara: al borde de un barranco, el de al lado queda más alto. */
 const ORILLA = [[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]];
 /** De qué lados se mira a los que están cerca, por si hay que irse con otro. */
 const DE_LADO = [0, 0.5, -0.5, 1, -1, 1.6, -1.6];
-/** Los que se miran por adelantado de quien juega: lo que hará está escrito. */
-const VENIDERO = [1, 2.5, 4, 5.5, 7, 8.5];
 /** Los segundos que se miran por adelantado cuando se va con el gato. */
 const IDA = [0.6, 1.7, 2.9, 4.2], SUBE = 1.25;
 
@@ -61,11 +64,20 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
   let conEl = -9, sinCara = 0, sinHacer = 0, turno = 0;
   /** De quién viene, para irse de uno a otro sin tirón. */
   const venia = new T.Vector3();
-  let pasa = PASA, vuelo = 0, por = 0, sube1 = 0, subeV = 0, tope1 = TOPE;
+  let pasa = PASA, salto = 0, vuelo = 0, por = 0, sube1 = 0, subeV = 0, tope1 = TOPE;
   /** @type {any} */
   let antesDe = null;
   /** El mejor de los que están cerca, por si hay que irse con otro. @type {{ s: any, mal: number, g: number } | null} */
   let otro = null, busca = /** @type {typeof otro} */ (null);
+  /** (816) A quien se le sabe lo que va a hacer se le busca el camino entero (por-donde.js); en lo demás, un lado cada vez. `ruta`: por dónde va, y cuándo se buscó. */
+  const sabe = (/** @type {any} */ q) => Boolean(q?.en?.mira) && !abre0 && !lleva && !vuela && !quieto;
+  /** Los que juegan a su lado, y a dónde se mira dentro de `w` segundos para que quepan. */
+  const conEl1 = (/** @type {any} */ q) => (sabe(q) ? m.gente().filter((/** @type {any} */ x) => x.s !== q.s && x.en?.mira && m.suyos(x.s, q.s) && hypot(x.x - q.x, x.z - q.z) < AL_LADO) : []);
+  const enMedio = (/** @type {any} */ q, /** @type {any[]} */ l, w = 0) => { const p = luego1(q, w), n = l.length + 1, c1 = l.reduce((k, x) => { const [a, b] = luego1(x, w); return [k[0] + a / n, k[1] + b / n]; }, [p[0] / n, p[1] / n]); return [mezcla(p[0], c1[0], EN_MEDIO), mezcla(p[1], c1[1], EN_MEDIO)]; };
+  /** Cuánto se abre ya para que quepan, de 0 a 1. */
+  let ancho = 0;
+  const abre1 = (/** @type {number} */ a, k = ancho) => { const n = abarca(a); return mezcla(n, max(n, CABEN), k); };
+  let ruta = /** @type {[number, number][] | null} */ (null), tRuta = -9, seLePierde = 0;
   /** Lo malo que sería seguir un poco hacia cada lado. */
   const aLado = [9, 9];
   const toma = (/** @type {T.Vector3} */ q, /** @type {number} */ g, /** @type {number} */ a, abre = 1) => {
@@ -106,6 +118,25 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
     }
     return n;
   }
+  /** Cuánto se pierde de él dentro de `w` segundos, desde cada lado: la cara de espaldas, detrás de alguien o de algo; y si por ahí la cámara no cabe. */
+  const camino = porDonde((s0, w) => {
+    const q = m.gente().find((/** @type {any} */ x1) => x1.s === s0);
+    if (!q?.en?.mira) return () => 1;
+    const cerca = w < 4, [x, z] = q.en(w), y = q.y + altura(x, z) - altura(q.x, q.z), los = conEl1(q), C = s0 === s ? c.clone() : new T.Vector3(q.x, y, q.z);
+    // La cámara no va pegada a él: por dónde va a ir ella.
+    for (let k = 0; k <= w; k += 0.5) { const [x1, z1] = enMedio(q, los, k), d = hypot(x1 - C.x, z1 - C.z), hol = los.length ? HOLGURA_JUNTOS : HOLGURA, f = d > hol ? 1 - hol / d : 0; C.x += (x1 - C.x) * f; C.z += (z1 - C.z) * f; }
+    C.y = y;
+    const en1 = { ...q, x, y: y + q.alto * 0.4, z }, en0 = new T.Vector3(x, y, z), mira1 = q.en.mira(w);
+    // De más lejos solo se sabe por dónde andarán los que juegan, y los que no se mueven.
+    const van = m.gente().filter((/** @type {any} */ x1) => x1.s !== q.s && (cerca || x1.en?.mira || x1.anda < 0.1)).map((/** @type {any} */ x1) => { const [a1, b1] = luego1(x1, w); return { ...x1, x: a1, z: b1 }; }), con1 = m.otros(q.s).filter((/** @type {any} */ x1) => x1.en?.mira && x1.s !== q.s).map((/** @type {any} */ x1) => { const [a1, b1] = x1.en(w); return { ...x1, x: a1, z: b1, y: x1.y + x1.alto * 0.4, g: x1.en.mira(w) }; });
+    return (g) => {
+      const s1 = s, h1 = H, a1 = alto;
+      s = q.s; alto = q.alto; H = abre1(alto, los.length > 1 ? 1 : 0);
+      const { p, o } = toma(C, g, quiereA), n = min(1.2, tapa.cerca(camara(p, o, lente), as, min(13, p.distanceTo(C) - 3)) * 4) + max(espalda(p, x, z, mira1), 1 - tapa.ve(p, en1)) + min(1.5, tapan(p, en0, van) * 1.2) + (tapa.libre(toma(C, g - 0.07, quiereA).p, 1.6) && tapa.libre(toma(C, g + 0.07, quiereA).p, 1.6) ? 0 : PARED) + min(5, encima(p, van, 1.8) * 4) + (con1.length ? (con1.reduce((/** @type {number} */ k, /** @type {any} */ o1) => k + max(espalda(p, o1.x, o1.z, o1.g), 1 - tapa.ve(p, o1)), 0) / con1.length) * 0.4 : 0);
+      s = s1; H = h1; alto = a1;
+      return n;
+    };
+  }, { blanda: VUELTA, tope: TOPE });
   /** Lo que se vería: cuánto del cuadro llena alguien de más cerca que él, y si lo tapa. Es lo mismo que mide la prueba (tests/tomas_tele.mjs). */
   function llenan(/** @type {any} */ F, /** @type {any} */ q, /** @type {any[]} */ g1) {
     const [x0, y0, x1, y1, l] = pantalla(F, as, q), x = (x0 + x1) / 2, y = (y0 + y1) / 2;
@@ -137,11 +168,12 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
   /** Lo que tiene de malo mirarlo así, ahora y dentro de un momento. */
   function mal(/** @type {number} */ g, /** @type {number} */ a, /** @type {any} */ q, abre = 1) {
     if (abre0) return alIr(g, a, q);
+    const suya = sabe(q); // la cara la cuida el camino
     let n = 0;
     for (const w of lleva ? [0, ANTES / 2, ANTES, 2 * ANTES, 3 * ANTES] : [0, ANTES / 2, ANTES, 2 * ANTES]) { // al cartero se le ve venir de más lejos: anda derecho, y no se puede escoger mucho de qué lado
       const [x, z] = luego1(q, w), C = new T.Vector3(x, q.y, z), { p, o } = toma(C, g, a, abre), F = camara(p, o, lente), van = m.gente().map((/** @type {any} */ x1) => { const [a1, b1] = luego1(x1, w); return { ...x1, x: a1, z: b1 }; });
       if (w === ANTES / 2) { n += tapan(p, C, van); continue; } // quien cruza corriendo
-      n += encima(p, van, 1.6) * 5 + tapan(p, C, van) * (1.4 + min(1, sinCara * 0.4)) + espalda(p, x, z, vuelto(q, w)) * (1 + min(1, sinCara * 0.4));
+      n += encima(p, van, 1.6) * 5 + tapan(p, C, van) * (1.4 + min(1, sinCara * 0.4)) + (suya ? 0 : espalda(p, x, z, vuelto(q, w)) * (1 + min(1, sinCara * 0.4)));
       if (lleva && !w && p.z < lleva.z + 3 && p.x > lleva.borde - 3) n += 6; // por detrás de la tabla no: habría que cruzarla para verla de frente (816)
       if (w > ANTES) break; // de más lejos, solo la gente
       // De alguien bajito, lo que le queda por encima también estorba: a ras de suelo no se sabe qué hay.
@@ -149,8 +181,8 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
       if (!w) {
         n += nota(F, as, [q]);
         // De qué lado se le ha visto la cara más rato, a él y, algo menos, a los que juegan con él.
-        const mira1 = (/** @type {any} */ o1) => (o1.en?.mira ? VENIDERO.map((k) => o1.en.mira(k)) : o1.miras), deEspaldas = (/** @type {any} */ o1) => { const l = mira1(o1); return l.reduce((/** @type {number} */ k, /** @type {number} */ v1) => k + espalda(p, x, z, v1), 0) / (l.length || 1); }, con1 = m.otros(s);
-        n += (q.en?.mira ? 3.2 : 1.6) * deEspaldas(q) + (con1.length ? con1.reduce((/** @type {number} */ k, /** @type {any} */ o1) => k + deEspaldas(o1), 0) / con1.length : 0);
+        const deEspaldas = (/** @type {any} */ o1) => o1.miras.reduce((/** @type {number} */ k, /** @type {number} */ v1) => k + espalda(p, x, z, v1), 0) / (o1.miras.length || 1), con1 = suya ? [] : m.otros(s);
+        n += (suya ? 0 : 1.6 * deEspaldas(q)) + (con1.length ? con1.reduce((/** @type {number} */ k, /** @type {any} */ o1) => k + deEspaldas(o1), 0) / con1.length : 0);
         // A quien está quieto se le va a ver el gesto: de frente.
         if (quieto) n += 0.5 * (1 - cos(q.g - atan2(p.x - q.x, p.z - q.z)));
         // Los suyos, detrás: quien queda entre la cámara y él se lleva la toma.
@@ -165,18 +197,20 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
   const Y = (/** @type {T.Vector3} */ p) => (abre0 ? max(p.y, altura(p.x, p.z) + 1.1) : max(p.y, 2.2 + max(...ORILLA.map(([x, z]) => altura(p.x + x, p.z + z)))));
   /** De aquí en adelante, con otro: la mirada se va de uno a otro despacio, más si está lejos. */
   function sigueA(/** @type {any} */ o, /** @type {number} */ t, g = quiere) {
-    antesDe = s; s = o; venia.copy(c); luego = otro = busca = mejor = null; quiere = g; alzas = talla() < CHICO ? BAJAS : ALZAS; quiereA = alzas[0]; prueba = sinCara = sinHacer = 0; conEl = t; cambio = t - 2.5; pasa = max(PASA, aqui().distanceTo(c) / 4);
+    antesDe = s; s = o; venia.copy(c); luego = otro = busca = mejor = null; quiere = g; alzas = talla() < CHICO ? BAJAS : ALZAS; quiereA = alzas[0]; prueba = sinCara = sinHacer = 0; ruta = null; tRuta = -9; conEl = t; cambio = t - 2.5; salto = aqui().distanceTo(c); pasa = max(PASA, salto / 4);
   }
   return {
     /** El mejor lado para empezar, de toda la vuelta. Devuelve lo malo que es. */
     *elige() {
-      let l = Infinity;
+      let l = Infinity, gana = Infinity;
+      if (conEl1(suyo()).length > 1) { ancho = 1; H = abre1(alto); }
+      if (sabe(suyo())) while (suyo() && !camino.avanza([s], v.reloj)) yield;
       for (let i = 0; i < 20; i++) for (const a of alzas) {
         const q = suyo();
         if (!q) return Infinity;
         // De donde viene la cámara, que es el sur, se llega sin rodearlo.
-        const g = (i * PI) / 10, n = (abre0 ? alIr(g, a, q, true) : mal(g, a, q)) + 0.35 * (1 - cos(g));
-        if (n < l) { l = n; giro = quiere = g; alza = quiereA = a; }
+        const g = (i * PI) / 10, n = (abre0 ? alIr(g, a, q, true) : mal(g, a, q)) + 0.35 * (1 - cos(g)), n1 = n + 5 * ((sabe(q) && camino.desde(s, v.reloj, g)?.mal) || 0);
+        if (n1 < gana) { gana = n1; l = n; giro = quiere = g; alza = quiereA = a; }
         yield;
       }
       giro = quiere = atan2(sin(giro), cos(giro));
@@ -190,7 +224,7 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
     /** Mientras pasa de uno a otro, de quién viene. */
     get de() { return antesDe; },
     /** Para las pruebas: por dónde va, a dónde quiere ir y lo malo que es seguir ahí. */
-    get va() { return { giro, alza, quiere, quiereA, suyoMal, c: c.toArray(), alto, sinCara, sinHacer, otro: otro?.mal, mejor: mejor?.mal }; },
+    get va() { return { giro, alza, quiere, quiereA, suyoMal, c: c.toArray(), alto, sinCara, sinHacer, otro: otro?.mal, mejor: mejor?.mal, seLePierde, ruta }; },
     /** Sale ya: si mientras se esperaba el momento se movió, se empieza donde está. */
     arranca() { c.copy(aqui()); },
     /** Lo que tarda el vuelo hasta aquí: mientras, no se nota que cambie de lado. */
@@ -211,7 +245,7 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
       // (816) Si no se le ve la cara, o lleva rato sin hacer nada, se va con otro que esté cerca y sí. De los que hay, uno de un lado en cada cuadro.
       // Con el gato: ¿en un momento va a quedar detrás de alguien, o alguien va a llenar la pantalla?
       if (q && dt && abre0) {
-        sinCara = [0.5, 1.2, 2].some((w) => {
+        sinCara = (u > 0.66 ? [0.5, 1.2, 2, 3] : [0.5, 1.2, 2]).some((w) => {
           const [x, z] = luego1(q, w), C = new T.Vector3(x, q.y, z), van = m.gente().map((/** @type {any} */ x1) => { const [a1, b1] = luego1(x1, w); return { ...x1, x: a1, z: b1 }; }), { p, o } = toma(C, giro, alza);
           return tapan(p, C, van) > 0.3 || llenan(camara(p, o, lente), { ...q, x, z }, van) > 0.8;
         }) ? sinCara + dt : 0;
@@ -221,29 +255,41 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
         sinCara = espalda(p, q.x, q.z, q.g) < 0.4 && tapa.ve(p, { ...q, y: q.y + q.alto * 0.4 }) > 0.4 && tapan(p, aqui(), m.gente()) < 0.5 ? max(0, sinCara - 3 * dt) : sinCara + dt;
         sinHacer = q.mueve > 0.2 || q.anda > 0.3 ? 0 : sinHacer + dt;
         // A cada uno se le mira de varios lados: se va uno al que se le vea la cara, y de una vez a ese lado.
-        const l = m.otros(s), i = turno++ % (max(1, l.length) * DE_LADO.length), w = l[(i / DE_LADO.length) | 0];
+        const l = m.otros(s).filter((/** @type {any} */ x) => !sabe(q) || !x.en?.mira), i = turno++ % (max(1, l.length) * DE_LADO.length), w = l[(i / DE_LADO.length) | 0];
         if (!i) { otro = busca; busca = null; }
         if (w) {
           const de = s, g = giro + DE_LADO[i % DE_LADO.length];
           s = w.s;
-          // Y cuánto se le va a ver, desde ese lado, en lo que llega y un poco después.
-          const n = mal(g, alza, w) - 0.6 * w.vivo + 0.3 * abs(g - giro), { p: p1 } = toma(aqui(), g, alza), sin1 = w.en?.mira ? VENIDERO.slice(1, 5).reduce((k, x) => k + espalda(p1, ...w.en(x), w.en.mira(x)), 0) / 4 : 0;
+          const n = mal(g, alza, w) - 0.6 * w.vivo + 0.3 * abs(g - giro);
           s = de;
-          if (!busca || n < busca.mal) busca = { s: w.s, mal: n, g, sin: sin1 };
+          if (!busca || n < busca.mal) busca = { s: w.s, mal: n, g };
         }
-        // Lo que viene: si de ningún lado se le va a ver, no se espera a perderlo.
-        const pierde = q.en?.mira && [0.8, 2, 3.2].every((k) => espalda(p, ...q.en(k), q.en.mira(k)) > 0.7) && quiere - giro < 0.3;
         // Quien ya va de salida desaparece al llegar a la esquina: se le deja antes.
-        const falta1 = m.seVa(s), sale = falta1 < 12, seFue = sinCara > SIN_CARA || pierde;
-        if (otro && (otro.sin < 0.5 || falta1 < 4) && (sale || (u < 0.86 && t - conEl > (seFue ? POCO : CON_EL) && (seFue || sinHacer > SIN_HACER))) && l.some((/** @type {any} */ x) => x.s === otro?.s) && otro.mal < max(1.6, min(4, suyoMal - 1.5))) sigueA(otro.s, t, otro.g);
+        const falta1 = m.seVa(s), sale = falta1 < 12, seFue = sinCara > SIN_CARA;
+        if (otro && (sale || (u < 0.86 && t - conEl > (seFue ? POCO : CON_EL) && (seFue || sinHacer > SIN_HACER))) && l.some((/** @type {any} */ x) => x.s === otro?.s) && otro.mal < max(1.6, min(4, suyoMal - 1.5))) sigueA(otro.s, t, otro.g);
+        // Entre los que juegan: a cuál se le va a ver mejor, contando lo que tarda la cámara en ponérsele de frente.
+        else if (sabe(q)) {
+          const los = m.otros(s).filter((/** @type {any} */ x) => x.en?.mira && x.s !== s);
+          camino.avanza([s, ...los.map((/** @type {any} */ x) => x.s)], v.reloj, 8 * min(4, Math.ceil(dt / 0.017)));
+          if (v.reloj - tRuta > 0.5) {
+            const y = camino.desde(s, v.reloj, giro, giroV);
+            if (y) {
+              ruta = y.ruta; tRuta = v.reloj; seLePierde = y.mal;
+              const de = los.map((/** @type {any} */ x) => ({ s: x.s, ...camino.desde(x.s, v.reloj, giro, giroV) })).filter((/** @type {any} */ x) => x.mal < (sale || sinHacer > SIN_HACER ? max(0.3, y.mal) : y.mal - 0.15)).sort((/** @type {any} */ x, /** @type {any} */ z) => x.mal - z.mal)[0];
+              if (de && (sale || (u < 0.86 && t - max(conEl, vuelo) > (sinCara > SIN_CARA || y.mal > 0.3 ? POCO : CON_EL)))) { sigueA(de.s, t); ruta = de.ruta; tRuta = v.reloj; seLePierde = de.mal; }
+            }
+          }
+        } else ruta = null;
       }
       q = suyo();
       a.copy(aqui());
+      const los = q ? conEl1(q) : [];
+      if (los.length) { const [x1, z1] = enMedio(q, los); a.x = x1; a.z = z1; }
       // Se mira un poco adelante de por dónde va.
       if (q) a.addScaledVector(q.rumbo, abre0 ? 1.1 : 2);
       if (t - conEl < pasa) a.lerpVectors(venia, a, paso(0, pasa, t - conEl)); else antesDe = null;
       // Mientras ande por el medio de la pantalla, la cámara no se mueve: con un niño corriendo alrededor de la fuente iba y venía.
-      const holgura = quieto ? 0 : HOLGURA * (abre0 ? abre0 / 32 : 1) /* el gato va tan cerca que con menos ya se salía por abajo */, suelto = a.distanceTo(c), falta = suelto > holgura ? 1 - holgura / suelto : 0;
+      const holgura = quieto ? 0 : los.length ? HOLGURA_JUNTOS : HOLGURA * (abre0 ? abre0 / 32 : 1) /* el gato va tan cerca que con menos ya se salía por abajo */, suelto = a.distanceTo(c), falta = suelto > holgura ? 1 - holgura / suelto : 0;
       a.sub(c).multiplyScalar(falta).add(c);
       tope1 += (TOPE * (abre0 ? 1 : t < vuelo ? 2 : sinCara > 0.4 ? 1.4 : 1) - tope1) * (1 - Math.exp(-dt * 2));
       for (let i = 0; i < n; i++) {
@@ -255,12 +301,13 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
         altoV += (SIGUE * SIGUE * (talla() - alto) - 2 * SIGUE * altoV) * h;
         alto += altoV * h;
       }
-      H = abarca(alto);
+      ancho += ((los.length > 1 ? 1 : 0) - ancho) * (1 - Math.exp(-dt * 0.7));
+      H = abre1(alto);
       // Un lado en cada cuadro: al acabar la vuelta, se queda con el mejor si de verdad gana.
       if (q && dt) {
-        const N = LADOS.length * alzas.length;
-        for (let k = min(4, Math.ceil(dt / 0.017)); k > 0; k--) {
-          const i = prueba++ % N, d = LADOS[i % LADOS.length], z = alzas[(i / LADOS.length) | 0];
+        const va1 = sabe(q) && ruta, lados = va1 ? [0] : LADOS, N = lados.length * alzas.length;
+        for (let k = va1 ? 1 : min(4, Math.ceil(dt / 0.017)); k > 0; k--) {
+          const i = prueba++ % N, d = lados[i % lados.length], z = alzas[(i / lados.length) | 0];
           if (!i) { if (mejor && suyoMal > 1.1 && mejor.mal < suyoMal - 0.8 && t - cambio > (abre0 || t < vuelo - 1 ? 0.8 : 3.5) && (abre0 || alPasar(mejor, q) < max(mejor.mal, suyoMal) + (sinCara > 1 ? 2 : 0.7))) { quiere = mejor.g; quiereA = mejor.a; cambio = t; }
             mejor = null; suyoMal = mal(quiere, quiereA, q); }
           const w = mal(quiere + d, z, q) + abs(d) * (abre0 ? 0.4 : 0.5);
@@ -268,6 +315,7 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
           if (z === quiereA && abs(d) === LADOS[1]) aLado[d > 0 ? 1 : 0] = w;
         }
         // Da la vuelta hacia donde se le sigue viendo; si de ningún lado, se queda.
+        if (va1) { quiere = enRuta(va1, v.reloj + camino.antes); aLado[0] = aLado[1] = 99; } // lo que la cámara se atrasa al girar
         const bien = (/** @type {number} */ r) => aLado[r > 0 ? 1 : 0] < suyoMal + 0.55;
         if (!bien(rumbo) && bien(-rumbo)) rumbo = -rumbo;
         va += ((bien(rumbo) ? rumbo * RONDA * (1 - 0.7 * tope(q.anda / 0.8)) : 0) - va) * (1 - Math.exp(-dt * 0.8));
@@ -287,6 +335,7 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
       const k = lleva || abre0 ? 0 : paso(sale0, 1, u), cerca = quieto ? (dos ? paso(0.1, 0.24, u) * (1 - paso(0.4, 0.54, u)) + paso(0.6, 0.7, u) : paso(0.18, 0.42, u)) : 0, { p, o } = toma(L ? c.clone().setX(mezcla(c.x, lleva.x, 0.75 * L)) : c, giro, alza + fin[1] * k, mezcla(1 - (1 - GESTO) * cerca, fin[0], k) * (1 + 0.32 * L) * (quieto || abre0 ? 1 : 1 + 0.06 * sin(t * 0.26))); // y respira: aunque no haya por dónde dar la vuelta, nunca se queda quieta
       o.y += 0.2 * H * L; // y la mirada sube: abajo solo había pasto
       p.y = Y(p);
+      if (antesDe) p.y += min(TECHO, ENCIMA * max(0, salto - LEJOS)) * sin(PI * tope((t - conEl) / pasa)) ** 2;
       // Lo bajo que se le viene encima se pasa por arriba, y se empieza a subir antes de llegar.
       if (!abre0) {
         const falta = tapa.encimaDe(p.x, p.y, p.z);
