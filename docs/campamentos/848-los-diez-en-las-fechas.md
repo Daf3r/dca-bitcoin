@@ -21,6 +21,6 @@ Lote 31, entrega 4. En las fechas del año salía el pueblo de siempre, aunque e
 ## Cómo se comprueba
 `node tests/fechas_de_la_tortuga.mjs`, en menos de un minuto: quién va a cada fecha; un solo sombrero; a tres metros o más de la fuente; nada en la mano de quien no está; dos minutos sin rozarse; si su archivo llega con la fiesta empezada, nadie salta; y la meta con los hermanos en la plaza.
 
-**En la mesa caben los cuatro.** La visera del lanchero y el lazo de la redera ocupan más que la gorra y el moño de siempre; se abren un poco y ningún vaso queda delante de una cara. Por lo mismo, en siete fechas alguien se corre a un lado: `caras.mjs`, en 33 escenas y desde las cinco cámaras, no encuentra ya a nadie tapado más de cinco segundos.
+**En la mesa caben los cuatro.** La visera del lanchero y el lazo de la redera ocupan más que la gorra y el moño de siempre; se abren un poco y ningún vaso queda delante de una cara. Por lo mismo, en siete fechas alguien se corre a un lado: `caras.mjs`, en 36 escenas y desde sus cinco cámaras, no encuentra ya a nadie tapado más de cinco segundos.
 
 Lo que pesa el día más lleno, en la tele y con todas las sombras rehechas: las uvas, 273 dibujos y 3.25 M de triángulos; la meta, 240 y 3.49 M. En la maqueta, las uvas llegan a 3.54 M. Los topes son 320 y 3.6 M.
