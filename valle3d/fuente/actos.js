@@ -377,7 +377,7 @@ export function actos(v) {
       if (!este?.quienes) return este && { id: este.id, viveza: 1, cabe: true, con: este.con ?? [], va: este.sigue?.va, ojo };
       const q = este.quienes.map((/** @type {any} */ s) => gente.find((x) => x.s === s)).filter(Boolean);
       if (!q.length) return { id: este.id, viveza: 0, cabe: false };
-      if (este.sigue) return { id: este.id, viveza: 1, cabe: true, quienes: q };
+      if (este.sigue) return { id: este.id, viveza: 1, cabe: true, quienes: q, con: este.con };
       const { p, o, fov } = este.plano, F = camara(p, o.clone().sub(p).applyAxisAngle(Y, este.gira).add(p), fov), dentro = q.filter((/** @type {any} */ x) => { const [a, , c] = enPantalla(F, max(1.2, v.as), x); return a > -1 && c < 1; });
       return { id: este.id, viveza: max(...q.map((/** @type {any} */ x) => x.vivo)), cabe: dentro.length >= q.length * 0.5, quienes: q };
     },

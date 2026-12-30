@@ -38,28 +38,33 @@ const QUEDAN = () => { const v = /** @type {any} */ (window).__valle, l = v.tele
 async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, compra]) {
   const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, hora: String(hora), dia: hoy, hoy, config: { tresd: '3d' } }), nombre = `${mundo}, ${cual}${n ?? ''} (${hoy.slice(5)}, ${hora})`;
   p.setDefaultTimeout(150_000);
+  /** @type {string[]} */
+  const errores = [];
+  /** Un fallo en la página acaba con la toma: si no, se espera para siempre. */
+  const falla = new Promise((_, no) => p.on('pageerror', (e) => { errores.push(e.message); no(new Error(`${nombre}: ${e.message}`)); }));
+  falla.catch(() => {});
   for (const f of [sinTarjeta, appSinTarjeta, RELOJ, roces]) await p.addInitScript(f);
   await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;').replace('reloj = window.setInterval(paso, 1000);', 'window.__paso = paso;') }); });
   await abrir('/#tv');
   await p.evaluate(async () => { const w = /** @type {any} */ (window), de = (/** @type {string} */ x) => performance.getEntriesByType('resource').map((r) => r.name).find((y) => y.includes(x)); w.__tele = (await import(/** @type {string} */ (de('/tresd.js')))).tele; w.__R = (await import(/** @type {string} */ (de('/estado.js')))).R; });
-  await p.waitForFunction(() => { const w = /** @type {any} */ (window); return w.__tele.toma && w.__R.items?.length && w.__valle.tele.va === 1; }).catch(() => { throw new Error(`${nombre}: la tele no abrió`); });
+  await p.waitForFunction(() => { const w = /** @type {any} */ (window); return w.__tele.toma && w.__R.items?.length && w.__valle.tele.va === 1; }).catch(async () => { throw new Error(`${nombre}: la tele no abrió (${JSON.stringify(await p.evaluate(() => { const w = /** @type {any} */ (window), v = w.__valle; return [Boolean(w.__tele.toma), w.__R.items?.length, v?.vista, v?.tele.va, performance.now()]; }))}${errores.length ? `; ${errores}` : ''})`); });
   // Hasta que el valle sabe qué estorba y la gente se asentó.
   await pasan(p, 6);
   // La cámara de verdad: la del reflejo del agua mira desde abajo.
   await p.evaluate(() => { const w = /** @type {any} */ (window); w.__roces.escena(w.__valle).onBeforeRender = (/** @type {any} */ _r, /** @type {any} */ _e, /** @type {any} */ c) => { if (c.isPerspectiveCamera && c.position.y > 0) w.__cam = c; }; });
   await pasan(p, 8);
   for (const corta of [false, true]) {
-    await p.evaluate(([c, k]) => { const w = /** @type {any} */ (window); w.__dibujos = 0; w.__tele.toma(c, k); }, /** @type {[string, number | undefined]} */ ([cual, n]));
+    await p.evaluate(([c, k]) => { const w = /** @type {any} */ (window); w.__dibujos = 0; if (c.startsWith('rato:')) w.__tele.rato(c.slice(5)); else w.__tele.toma(c, k); }, /** @type {[string, number | undefined]} */ ([cual, n]));
     await p.waitForFunction(() => /** @type {any} */ (window).__valle.vista === 'acto').catch(async () => { throw new Error(`${nombre}: no salió${corta ? ', la segunda vez' : ''} (${JSON.stringify(await p.evaluate(() => { const v = /** @type {any} */ (window).__valle; return [v.vista, v.enPortada, v.tele.va, v.tele.mirones.tomada, v.apagado, document.documentElement.dataset.tvPasea]; }))})`); });
     const tomada = await p.evaluate(() => /** @type {any} */ (window).__valle.tele.mirones.este.id);
-    assert.equal(tomada, `toma:${cual}`, `${nombre}: no se pudo contar, y la tele se fue con otro (${tomada}; ${JSON.stringify(await p.evaluate(() => /** @type {any} */ (window).__valle.tele.mirones.tomada))})`);
+    assert.ok(cual.startsWith('rato:') ? tomada.startsWith('rato:') : tomada === `toma:${cual}`, `${nombre}: no se pudo contar, y la tele se fue con otro (${tomada}; ${JSON.stringify(await p.evaluate(() => /** @type {any} */ (window).__valle.tele.mirones.tomada))})`);
     if (corta) {
       await pasan(p, compra);
       const tarda = await p.evaluate(async () => { const w = /** @type {any} */ (window), t = performance.now(); let sale = 0; w.__compra = 0; w.__tele.compra({ antes: w.__R.sats - 25_000, alSalir() { sale = performance.now(); }, alLlegar() {}, alVolver() {}, alTerminar() { w.__compra = 3; } }); await new Promise((ya) => { const m = () => (sale ? ya(0) : requestAnimationFrame(m)); m(); }); return (sale - t) / 1000; });
       assert.ok(tarda < 2, `${nombre}: la compra espera ${tarda} s`);
       await p.waitForFunction(() => /** @type {any} */ (window).__compra === 3);
     } else {
-      const a = await p.evaluate(() => {
+      const a = await Promise.race([/** @type {Promise<never>} */ (falla), p.evaluate(() => {
         const w = /** @type {any} */ (window), v = w.__valle, de = performance.now(), { id: este, con } = v.tele.mirones.este, r = { lleno: 0, llena: '', sinCara: 0, cuandoCara: 0, tapada: 0, cuandoTapa: 0, segundos: 0, dibujos: 0, cuando: 0, tiron: 0, donde: 0, gente: 9, quien: '', corte: '', sinEl: 0, cuandoEl: 0, roce: /** @type {any} */ (null) };
         /** @type {any} */
         let antes = null, ult = de, antesT = de, sinEl = 0, sinCara = 0, tapada = 0;
@@ -106,7 +111,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
           };
           mira();
         });
-      });
+      })]);
       assert.ok(a.segundos > 30 && a.segundos < 82, `${nombre}: dura ${a.segundos} s`);
       assert.ok(a.dibujos > 60 && a.dibujos <= 320, `${nombre}: ningún cuadro pasa de 320 dibujos (${a.dibujos}, a los ${a.cuando.toFixed(1)} s)`);
       assert.ok(a.tiron < 0.02, `${nombre}: la cámara da un tirón de ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s`);
@@ -123,10 +128,11 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
     for (let i = 0; i < 12 && (await p.evaluate(QUEDAN)).length; i++) await pasan(p, 5);
     assert.deepEqual(await p.evaluate(QUEDAN), [], `${nombre}: ${corta ? 'tras la compra' : 'al acabar'}, no han vuelto`);
   }
+  assert.deepEqual(errores, [], `${nombre}: errores en la página`);
   await cerrar();
 }
 try {
-  const van = TOMAS.filter(([c]) => !process.env.TOMA || c === process.env.TOMA), malas = [];
+  const van = TOMAS.filter(([c]) => !process.env.TOMA || c.startsWith(process.env.TOMA)), malas = [];
   for (let i = 0; i < van.length; i += 3) for (const r of await Promise.allSettled(van.slice(i, i + 3).map(una))) if (r.status === 'rejected') malas.push(r.reason?.message ?? r.reason);
   assert.deepEqual(malas, []);
   console.log(`tomas_tele, ${mundo}: bien`);

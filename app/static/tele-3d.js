@@ -84,13 +84,24 @@ function paso() {
 // ── (681, 682) El vuelo de la compra y la meta ──
 /** En segundos: lo que tarda en irse el saldo, el vuelo de ida o el de vuelta, y lo que se queda con él; y lo mismo, con la mirada al cielo, al llegar a una meta. */
 const SALE = 1.2, VUELA = 5, QUEDA = 5, ALZA = 4, ARRIBA = 6;
-/** @type {object | null} */
+/** @type {{ siCae?: () => void } | null} */
 let volando = null;
 /** Un vuelo es una tanda: si se sale de la tele, lo que quedaba por hacer no se hace. Se espera a que pase algo, no a que pasen los segundos: un aparato lento tarda más en volar. */
-function tanda() {
-  const mia = {}, hasta = (/** @type {() => boolean} */ listo) => new Promise((ya, no) => { const mira = () => (volando !== mia ? no(mia) : listo() ? ya(true) : setTimeout(mira, 60)); mira(); });
+function tanda(/** @type {(() => void) | undefined} */ siCae) {
+  const mia = { siCae }, hasta = (/** @type {() => boolean} */ listo) => new Promise((ya, no) => { const mira = () => (volando !== mia ? no(mia) : listo() ? ya(true) : setTimeout(mira, 60)); mira(); });
   volando = mia;
-  return { hasta, dura: (/** @type {number} */ s) => { const t = ahora() + s; return hasta(() => ahora() >= t); }, hace: (/** @type {() => Promise<void>} */ f) => { f().catch((e) => { if (e !== mia) throw e; }); } };
+  return { hasta, dura: (/** @type {number} */ s) => { const t = ahora() + s; return hasta(() => ahora() >= t); }, hace: (/** @type {() => Promise<void>} */ f) => { f().catch((e) => { if (e === mia) return; if (volando === mia) sigueConOtra(); throw e; }); } };
+}
+/** (815) Algo falló a la mitad: la tele está prendida todo el día y nadie la toca, así que se suelta lo que hubiera, vuelve a la portada y sigue con otra cosa. El fallo se avisa igual que cualquiera (errores.js). */
+function sigueConOtra() {
+  const iba = volando, v = viva;
+  volando = previa = viva = null;
+  try { v?.corta(() => {}, true); } catch { /* también ella se cayó */ }
+  raiz.removeAttribute('data-tv-vuela');
+  iba?.siCae?.();
+  if (!valle) return;
+  valle.tele.saluda(false);
+  if (lugar !== 'portada' || !valle.enPortada) ve('portada', 1.2, AL_ABRIR);
 }
 const puede = () => valle && !volando && !tapada() && !document.hidden && raiz.dataset.efectos === 'todos';
 /** Cada vuelo empieza en la portada. */
@@ -224,7 +235,7 @@ function compra(q) {
   if (!puede()) return false;
   const esc = escalaMontana(antes, 3); // la montaña que se ve: si con esta compra crece, crece después (paisaje-3d.js: creceLuego)
   if (esc.campos.join() !== escala || !valle.tele.lista) return false; // (871) sin sus tomas no se vuela: lo dice el letrero
-  const de = altitud(antes, esc), a = altitud(R.sats, esc), t = tanda(), { hasta, dura, hace } = t, v = valle, anda = Math.max(v.tele.alMenos(de, a), Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3))), vuela = Math.max(VUELA, anda + 0.9);
+  const de = altitud(antes, esc), a = altitud(R.sats, esc), t = tanda(() => { alVolver(); alTerminar?.(); }), { hasta, dura, hace } = t, v = valle, anda = Math.max(v.tele.alMenos(de, a), Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3))), vuela = Math.max(VUELA, anda + 0.9);
   v.sube(de);
   hace(async () => {
     alSalir();
@@ -259,7 +270,7 @@ function compra(q) {
 function meta(m) {
   if (cedeA(() => { if (!meta(m)) raiz.removeAttribute('data-tv-vuela'); })) return true;
   if (!puede()) return false;
-  const t = tanda();
+  const t = tanda(() => m.alVolver());
   raiz.setAttribute('data-tv-vuela', 'meta');
   t.hace(async () => {
     await aCasa(t);
@@ -285,6 +296,7 @@ export function enTele(suyo, campos) {
   vistos = [{ id: 'casa', parte: 'casa', lugar: 'portada', desde, hasta: Infinity }];
   tele.ir = (k, calma = 1.2) => ve(k, calma, 60);
   suyo.tele.pon(true);
+  suyo.tele.siCae(sigueConOtra);
   suyo.raton(0, 0);
   tele.letrero = suyo.tele.letrero;
   Object.assign(tele, { compra, meta, reparte, turno, envivo, rato, toma, historia, pasa, claro: () => suyo.tele.claro });

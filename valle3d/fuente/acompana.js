@@ -81,9 +81,8 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
     }
     return n;
   }
-  /** (815) Con la cámara tan baja y la gente pasando, no basta con que el sitio de llegada sea bueno: lo malo que es ir hasta ahí desde donde está, segundo a segundo, con todos andando. `ya`: sin camino, para empezar. */
   /** Lo que se vería: cuánto del cuadro llena alguien de más cerca que él, y si lo tapa. Es lo mismo que mide la prueba (tests/tomas_tele.mjs). */
-  function estorba(/** @type {any} */ F, /** @type {any} */ q, /** @type {any[]} */ g1) {
+  function llenan(/** @type {any} */ F, /** @type {any} */ q, /** @type {any[]} */ g1) {
     const [x0, y0, x1, y1, l] = pantalla(F, as, q), x = (x0 + x1) / 2, y = (y0 + y1) / 2;
     let n = abs(x) > 0.86 || abs(y) > 0.86 || l < 0.3 ? 3 : 0, lleno = 0;
     for (const w of g1) {
@@ -95,12 +94,13 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
     }
     return n + max(0, lleno - 0.12) * 22;
   }
+  /** (815) Con la cámara tan baja y la gente pasando, no basta con que el sitio de llegada sea bueno: lo malo que es ir hasta ahí desde donde está, segundo a segundo, con todos andando. `ya`: sin camino, para empezar. */
   function alIr(/** @type {number} */ g, /** @type {number} */ a, /** @type {any} */ q, ya = false) {
     let n = 0;
     for (const w of IDA) {
       const llega = ya ? 1 : 1 - (1 + SUBE * w) * Math.exp(-SUBE * w), [x, z] = luego1(q, w), C = new T.Vector3(x, q.y, z), { p, o } = toma(C, mezcla(giro, g, llega), mezcla(alza, a, llega)), F = camara(p, o, lente);
       const van = m.gente().map((/** @type {any} */ x1) => { const [a1, b1] = luego1(x1, w); return { ...x1, x: a1, z: b1 }; });
-      n += encima(p, van, 3.4) * 1.4 + tapan(p, C, van) * 1.6 + estorba(F, { ...q, x, z }, van) * (w < 2 ? 1.3 : 1);
+      n += encima(p, van, 3.4) * 1.4 + tapan(p, C, van) * 1.6 + llenan(F, { ...q, x, z }, van) * (w < 2 ? 1.3 : 1);
       n += ((tapa.libre(p, 1.6) ? 0 : 6) + (1 - (tapa.ve(p, { ...q, x, z, y: q.y + 0.9 }) + tapa.ve(p, { ...q, x, z })) / 2) * 5 + (tapa.bajoTecho(p) ? 3 : 0) + tapa.cerca(F, as, min(13, p.distanceTo(C) - 1.2)) * 6 + m.deFaroles(F, as, p.distanceTo(C)) * 0.5) * 0.6;
       if (w !== IDA[2]) continue;
       const no = evita?.();

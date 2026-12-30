@@ -1666,9 +1666,22 @@ export async function montar(lienzo, op) {
       const mio = pedido = ++pedidos;
       // Si se pausa con un cuadro ya pedido, ese tampoco se pinta: al volver se pide otro.
       // (649) Uno a la vez: el primer cuadro se pinta a mano con otro ya pedido, y quedaban dos bucles. Todo se pintaba doble, y el segundo, con el reloj parado.
-      (ventanita ?? window).requestAnimationFrame((t) => { if (mio !== pedido) return; pedido = 0; if (viva && !graba) pinta(t); });
+      (ventanita ?? window).requestAnimationFrame((t) => { if (mio !== pedido) return; pedido = 0; if (viva && !graba) unCuadro(t); });
     }
   };
+  /** (815) Si un cuadro falla, el valle no se queda congelado: se avisa, quien iba con alguien vuelve a la portada y se sigue pintando. Si falla uno tras otro, se prueba una vez por segundo. */
+  let caidas = 0, alCaer = null;
+  function unCuadro(t) {
+    try { pinta(t); caidas = 0; } catch (e) {
+      if (!caidas) setTimeout(() => { throw e; });
+      if (!caidas && (cual === 'acto' || saleDe === 'acto' || escena)) {
+        escena = null;
+        [cual, saleDe] = ['portada', 'portada'];
+        try { ve('portada', 1.2); alCaer?.(); } catch { /* al cuadro que sigue */ }
+      }
+      if (++caidas < 4) pide(); else setTimeout(pide, 1000);
+    }
+  }
   /** Una huella por paso (2.1 metros), a un lado y al otro, por donde acaba de pasar «Tú». */
   const PASO_TU = 2.1;
   function pisadas(s0, s1, baja, t = reloj) {
@@ -2072,6 +2085,8 @@ export async function montar(lienzo, op) {
       get gente() { return osos.todos; },
       /** (802) Una escena de la tele en vivo: `cual`, de tele-viva.js. Devuelve la que corre, con su `t` y su `corta`. */
       enVivo, get escena() { return escena; },
+      /** (815) Qué hace la tele si un cuadro falla. */
+      siCae(f) { alCaer = f; },
       /** (807) Quién hace algo ahora (actos.js), y la cámara hasta uno de ellos: `dura`, los segundos que se va a quedar. */
       actos, get mirones() { return mirones; }, get acto() { return cual === 'acto' ? mirones.este : null; },
       mira(a, calma, dura) { mirones.escoge(a, dura); ve('acto', calma); },
