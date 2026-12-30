@@ -25,13 +25,21 @@ const SE_VA = 2.6;
  * @property {number} alto los metros que caben a lo alto
  * @property {number} [giro] de qué lado se mira: 0, desde el sur, que es desde donde se mira el valle; positivo, hacia el este @property {number} [alza] cuánto se mira desde arriba, en radianes @property {number} [fov]
  * @property {number} [corre] cuánto se corre a un lado lo que se mira, de −1 a 1 @property {number} [sube] y hacia abajo de la pantalla, para dejarle cielo
- * @property {any[]} [ve] a quiénes se les debe ver entera la cara (gente de actos.js) @property {number} [pega] lo que tiene pegado no estorba, en metros @property {boolean} [fija] si no se aparta de lo pedido @property {boolean} [libre] si no hace falta que se vea ese punto @property {boolean} [firme] si apartarse de lo pedido cuesta el triple @property {any[]} [detalle] de quiénes se enseña solo una parte (las patitas, lo que hacen): el borde los puede cortar @property {boolean} [pared] si lo que se mira es una pared: ella no estorba, solo lo que tenga delante
+ * @property {any[]} [ve] a quiénes se les debe ver entera la cara (gente de actos.js) @property {number} [pega] lo que tiene pegado no estorba, en metros @property {boolean} [fija] si no se aparta de lo pedido @property {boolean} [libre] si no hace falta que se vea ese punto @property {boolean} [firme] si apartarse de lo pedido cuesta el triple @property {any[]} [detalle] de quiénes se enseña solo una parte (las patitas, lo que hacen): el borde los puede cortar @property {boolean} [pared] si lo que se mira es una pared: ella no estorba, solo lo que tenga delante @property {boolean} [aire] si no se le busca nada y se hace tal cual: es en el cielo, o no se sabe dónde va a estar
  */
 
 /** Hasta dónde se busca lo que tapa, en metros. */
 const hasta = (/** @type {Mirada} */ q, /** @type {number} */ d) => (q.pared ? min(13, max(3, d - (q.pega ?? 1.2))) : 13);
 /** De giro, alza y distancia a dónde va la cámara. */
 const lugar = (/** @type {T.Vector3} */ o, /** @type {number} */ g, /** @type {number} */ e, /** @type {number} */ d) => { const p = new T.Vector3(o.x + sin(g) * cos(e) * d, o.y + sin(e) * d, o.z + cos(g) * cos(e) * d); p.y = max(p.y, altura(p.x, p.z) + 1.15); return p; };
+
+/** Una mirada tal como se pide, sin buscarle nada. */
+const talCual = (/** @type {Mirada} */ q, /** @type {number} */ as) => {
+  const { giro: g = 0, alza: e = 0.12, fov = 32, corre = 0, sube = 0 } = q, a = q.a().clone(), H = q.alto, d = H / 2 / tan((fov * PI) / 360);
+  return { t: q.t, g, e, d, o: a.clone().add(new T.Vector3(-cos(g) * corre * H * as * 0.5, sube * H * 0.5, sin(g) * corre * H * as * 0.5)), fov, a, mal: 0, paso: q };
+};
+/** El camino de una toma que ya se sabe de memoria: en el cielo no hay nada que estorbe. @param {any} v @param {Mirada[]} pasos */
+export const derecho = (v, pasos) => pasos.map((q) => talCual(q, max(1.2, v.as)));
 
 /**
  * Busca por dónde pasar. Se detiene en cada `yield`, para que se haga por partes (tapado.js: aRatos).
@@ -42,8 +50,9 @@ export function* compone(v, { tapa, nota, camara, deFaroles, pasan, gente }, pas
   /** Cuántos de los que pasan le quedan delante a quien se mira. */
   const sobre = (/** @type {any} */ F, /** @type {any[]} */ ve, /** @type {any[]} */ van) => ve.reduce((n, w) => n + van.filter((x) => { const a = w.x - F.p.x, c = w.z - F.p.z, b = x.x - F.p.x, d = x.z - F.p.z, l1 = hypot(a, c), l2 = hypot(b, d); return x.s !== w.s && l2 < l1 - 0.5 && (a * b + c * d) / l1 / l2 > cos(atan2(1.6, l2)); }).length, 0);
   for (const q of pasos) {
+    if (q.aire) { l.push([talCual(q, as)]); continue; }
     const { giro = 0, alza = 0.12, fov = 32, corre = 0, sube = 0, ve = [], pega = 1.2, fija = false, firme = false, detalle = [] } = q, a = q.a().clone(), suyas = [], otros = gente.filter((w) => !detalle.includes(w)), van = pasan.filter((w) => !detalle.some((/** @type {any} */ x) => x.s === w.s));
-    for (const dg of fija ? [0] : GIROS) {
+    for (const dg of fija ? [0] : firme ? GIROS.slice(0, 5) : GIROS) {
       let mejor = null;
       for (const de of fija ? [0] : ALZAS) for (const abre of fija ? [1] : ABRE) {
         yield;
@@ -57,7 +66,7 @@ export function* compone(v, { tapa, nota, camara, deFaroles, pasan, gente }, pas
         mal += tapa.cerca(F, as, hasta(q, d)) * 6 + nota(F, as, ve, otros) * (detalle.length ? 0.6 : 1.5) + deFaroles(F, as, d);
         if (mejor && mal > mejor.mal) continue;
         if (van.length) mal += min(2, 0.5 * nota(F, as, [], [...ve, ...van]) + 0.4 * sobre(F, ve, van));
-        if (!mejor || mal < mejor.mal) mejor = { det: [dg, de, abre, !tapa.libre(p, 1.3), !q.libre && !tapa.llega(p, a.x, a.y, a.z, pega), ...ve.map((w) => 1 - tapa.ve(p, w)), tapa.cerca(F, as, hasta(q, d)), nota(F, as, ve, otros), deFaroles(F, as, d), nota(F, as, [], [...ve, ...van]), sobre(F, ve, van)].map((x) => +(+x).toFixed(2)).join(' '), t: q.t, g, e, d, o, fov, a, mal, paso: q };
+        if (!mejor || mal < mejor.mal) mejor = { t: q.t, g, e, d, o, fov, a, mal, paso: q };
       }
       if (mejor) suyas.push(mejor);
     }
@@ -72,6 +81,7 @@ export function* compone(v, { tapa, nota, camara, deFaroles, pasan, gente }, pas
       const dt = max(1, c.t - b.t), gira = abs(c.g - b.g) / dt;
       let n = b.total + c.mal + max(0, gira - GIRA) * 40 + gira * 3;
       if (n >= c.total) continue;
+      if (b.paso.aire && c.paso.aire) { c.total = b.total; c.viene = b; c.viaje = 0; continue; }
       yield;
       const parte = b.paso.detalle ?? c.paso.detalle;
       for (const u of [0.14, 0.28, 0.42, 0.57, 0.71, 0.85]) {
@@ -138,7 +148,7 @@ export function rueda(v, m, claves, { dura, cada, con }) {
       const k = 1 - exp(-dt * 2);
       claves.forEach((c, i) => { medias[i].lerp(w.copy(c.paso.a()).sub(c.a), k); va[i].lerp(medias[i], k); }); // en dos pasos: arranca y frena suave
       ya = tope(t - de - IDA, 0, dura);
-      cada?.(ya, dt);
+      cada?.(ya, dt, max(0, de + IDA - t)); // y cuánto falta para llegar
       if (dt) {
         mira();
         // Un lado en cada cuadro; al acabar la vuelta se va al que gana, si de verdad gana.

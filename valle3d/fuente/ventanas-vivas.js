@@ -13,7 +13,7 @@ const TELAS = ['#d9573f', '#2f8f86', '#e2a63c', '#6d5fae'];
 const SE_VA = 3;
 
 const PANO = /* glsl */ `
-varying vec2 vQ; uniform float uLuz, uX, uGorro, uBrazo, uBaja, uLibro, uAbre, uT, uArco, uAs, uVe; uniform vec3 uTela;
+varying vec2 vQ; uniform float uLuz, uX, uGorro, uBrazo, uBaja, uLibro, uAbre, uT, uArco, uAs, uVe, uLado, uBoca; uniform vec3 uTela;
 float cir(vec2 p, vec2 r){ return (length(p/r) - 1.)*min(r.x, r.y); }
 float caja(vec2 p, vec2 b, float r){ vec2 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 float cap(vec2 p, vec2 a, vec2 b, float r){ vec2 q = p - a, c = b - a; return length(q - c*clamp(dot(q, c)/dot(c, c), 0., 1.)) - r; }
@@ -22,7 +22,9 @@ float une(float a, float b, float k){ float h = clamp(.5 + .5*(b - a)/k, 0., 1.)
 float oso(vec2 p){
   p.x *= uAs; // en una ventana angosta no se adelgaza
   p -= vec2(uX, -.12 - uBaja*.16);
-  vec2 c = p - vec2(0., .1); float g = uBaja*.32; c = vec2(c.x*cos(g) - c.y*sin(g), c.x*sin(g) + c.y*cos(g));
+  // Se inclina a un lado y a otro desde la cadera, y al bostezar echa la cabeza atrás.
+  { vec2 q = p + vec2(0., .95); p = vec2(q.x*cos(uLado) - q.y*sin(uLado), q.x*sin(uLado) + q.y*cos(uLado)) - vec2(0., .95); }
+  vec2 c = p - vec2(0., .1); float g = uBaja*.32 - uBoca*.3; c = vec2(c.x*cos(g) - c.y*sin(g), c.x*sin(g) + c.y*cos(g));
   float d = cir(c, vec2(.36, .315));
   d = une(d, min(cir(c - vec2(-.27, .25), vec2(.115)), cir(c - vec2(.27, .25), vec2(.115))), .05);
   d = une(d, caja(p - vec2(0., -.74), vec2(.37, .5), .3), .1);
@@ -30,6 +32,9 @@ float oso(vec2 p){
     float s = i == 0 ? -1. : 1., alza = i == 0 ? uBrazo : max(uBrazo - 1., 0.);
     vec2 h = vec2(s*.3, -.46), m = mix(vec2(s*.44, -.86), vec2(s*.56, .34), clamp(alza, 0., 1.));
     m = mix(m, vec2(s*.2, -.52), uLibro);
+    if (i == 1) m = mix(m, vec2(.13, -.1), uBoca); // la patita, a la boca
+    float codo = i == 1 ? uBoca*.34 : 0.;
+    if (codo > .001) d = une(d, cap(p, h, vec2(.62, -.34)*1., .1*min(1., codo*6.)), .05);
     d = une(d, cap(p, h, m, .105), .05);
   }
   if (uGorro > .5 && uGorro < 1.5) d = min(d, min(caja(c - vec2(0., .33), vec2(.2, .1), .03), min(cir(c - vec2(0., .5), vec2(.2, .15)), min(cir(c - vec2(-.17, .46), vec2(.14)), cir(c - vec2(.17, .46), vec2(.14))))));
@@ -70,7 +75,7 @@ export function ventanasVivas(v) {
   /** @type {any[]} */
   const son = [], forma = new T.PlaneGeometry(1, 1);
   function hace() {
-    const u = { uLuz: { value: 0 }, uX: { value: 0 }, uGorro: { value: 0 }, uBrazo: { value: 0 }, uBaja: { value: 0 }, uLibro: { value: 0 }, uAbre: { value: 0.8 }, uT: { value: 0 }, uArco: { value: 0 }, uAs: { value: 1 }, uVe: { value: 1 }, uTela: { value: new T.Color(TELAS[son.length % TELAS.length]) } };
+    const u = { uLuz: { value: 0 }, uX: { value: 0 }, uGorro: { value: 0 }, uBrazo: { value: 0 }, uBaja: { value: 0 }, uLibro: { value: 0 }, uAbre: { value: 0.8 }, uT: { value: 0 }, uArco: { value: 0 }, uAs: { value: 1 }, uVe: { value: 1 }, uLado: { value: 0 }, uBoca: { value: 0 }, uTela: { value: new T.Color(TELAS[son.length % TELAS.length]) } };
     const m = new T.Mesh(forma, new T.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 vQ; void main(){ vQ = position.xy*2.; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: PANO, transparent: true, depthWrite: false }));
     m.castShadow = m.receiveShadow = false;
     m.renderOrder = 2;
@@ -83,10 +88,10 @@ export function ventanasVivas(v) {
   }
   return {
     /**
-     * Cómo está esa ventana ahora. `luz`, de 0 a 1; `x`, por dónde va la sombra (−1.5, aún no entra; 0, en medio); `brazo`, 1 con una patita arriba y 2 con las dos; `baja`, agachado; `libro`, leyendo; `abre`, la cortina.
-     * @param {any} de una de VENTANAS @param {{ luz: number, x?: number, gorro?: number, brazo?: number, baja?: number, libro?: number, abre?: number }} q
+     * Cómo está esa ventana ahora. `luz`, de 0 a 1; `x`, por dónde va la sombra (−1.5, aún no entra; 0, en medio); `brazo`, 1 con una patita arriba y 2 con las dos; `baja`, agachado; `libro`, leyendo; `lado`, cuánto se inclina; `boca`, un bostezo; `abre`, la cortina (−0.5, cerrada).
+     * @param {any} de una de VENTANAS @param {{ luz: number, x?: number, gorro?: number, brazo?: number, baja?: number, libro?: number, abre?: number, lado?: number, boca?: number }} q
      */
-    pon(de, { luz, x = -2, gorro = 0, brazo = 0, baja = 0, libro = 0, abre = 1 }) {
+    pon(de, { luz, x = -2, gorro = 0, brazo = 0, baja = 0, libro = 0, abre = 1, lado = 0, boca = 0 }) {
       const s = son.find((k) => k.de === de) ?? son.find((k) => !k.de) ?? hace(), { m, u } = s;
       if (s.de !== de) {
         s.de = de;
@@ -96,7 +101,7 @@ export function ventanasVivas(v) {
       }
       s.pedida = v.reloj; s.luz = luz;
       m.visible = luz > 0.004;
-      u.uLuz.value = min(1, luz); u.uX.value = x; u.uGorro.value = gorro; u.uBrazo.value = brazo; u.uBaja.value = baja; u.uLibro.value = libro; u.uAbre.value = abre; u.uT.value = v.reloj % 1000; u.uArco.value = de.arco ? de.w / de.h : 0; u.uAs.value = de.w / de.h;
+      u.uLuz.value = min(1, luz); u.uX.value = x; u.uGorro.value = gorro; u.uBrazo.value = brazo; u.uBaja.value = baja; u.uLibro.value = libro; u.uAbre.value = abre; u.uLado.value = lado; u.uBoca.value = boca; u.uT.value = v.reloj % 1000; u.uArco.value = de.arco ? de.w / de.h : 0; u.uAs.value = de.w / de.h;
       u.uVe.value = 1 - paso(1.35, 1.6, Math.abs(x));
     },
     quita() { for (const { m } of son) { m.removeFromParent(); m.material.dispose(); } forma.dispose(); son.length = 0; },

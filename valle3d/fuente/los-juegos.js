@@ -175,6 +175,8 @@ export function juegos(visitas = {}) {
     // Una descarga a mitad del turno no debe hacer aparecer invitados
     // ni cambiar las manos de la familia hasta la próxima entrada.
     invita(x) { if (x !== invitados) { invitados = x; omite = durante(ultimo); } },
+    /** (814) Las visitas de hoy, con su turno, y en qué segundo del día empiezan y acaban: la tele las va a ver. */
+    get retos() { return invitados ? JUNTOS.hoy?.retos ?? [] : []; },
     abre: (_plan, s, cual) => (JUNTOS.hoy?.portones ?? []).reduce((k, [q, a, b]) => (q === cual ? max(k, entre(a, a + 0.7, b, b + 0.7, s)) : k), 0),
     mueve(_t, { plan, seg, salta, tres }) {
       JUNTOS.tres = ellos = tres;

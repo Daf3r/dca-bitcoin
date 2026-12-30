@@ -23,7 +23,7 @@ function camina(s, t, h) {
   const c = s.cede, dt = min(0.05, max(0, t - c.t)), va = t < c.hasta && s.anda1, dx = (va ? c.ax : 0) - c.x, dz = (va ? c.az : 0) - c.z, d = hypot(dx, dz), p = s.obj.position, ry = s.obj.rotation.y, nuevo = t - c.t > 1;
   c.t = t;
   c.v += tope(d < 0.02 ? -c.v : min(VA, sqrt(2 * ACELERA * 0.6 * d)) - c.v, -ACELERA * 2 * dt, ACELERA * 0.7 * dt);
-  const l = min(d, c.v * dt);
+  const l = min(d, max(c.v, 0.12) * dt); // el último dedo, despacito: si se frena antes, no acaba de llegar
   if (d) { c.x += (dx / d) * l; c.z += (dz / d) * l; }
   c.zanco += l / ZANCADA;
   // De cara a donde va; al llegar, como lo tiene su guion.

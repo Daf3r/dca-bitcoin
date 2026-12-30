@@ -64,7 +64,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   quieto.obj.visible = de4.obj.visible = false;
   G.visible = false;
   /** 'no' · 'llama' (deja lo que hacía) · 'pasea' · 'seVa' (al callejón, y de ahí a su sitio) */
-  let fase = 'no', meta = null, via = [], por = 0, ancho = 9, desde = 0, sentado = 0, replan = 0, ultimos = [], toque = -99, semilla = 1, lluvia = 0, alto1 = 1;
+  let fase = 'no', meta = null, via = [], por = 0, ancho = 9, desde = 0, sentado = 0, replan = 0, ultimos = [], toque = -99, semilla = 1, lluvia = 0, alto1 = 1, pedido = 0;
   const a = { x: 0, y: PISO, z: 0, ry: 0, v: 0, anda: 0, zanco: 0, sienta: 0, salto: 0 }, brinco = { de: null, a: null, u: 0 };
   const cabeza = new T.Vector3(), v3 = new T.Vector3(), azar = () => { semilla = (Math.imul(semilla ^ (semilla >>> 15), 2246822519) + 3266489917) >>> 0; return semilla / 4294967296; };
 
@@ -478,11 +478,14 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     grupo: G,
     /** Alguien mira desde aquí. */
     empieza(t) { if (fase === 'pasea' || fase === 'llama') return; if (fase === 'seVa') { fase = 'pasea'; sentado = 0; planta(t); return; } fase = 'llama'; brinco.de = brinco.a = null; vis.gatoFuera(true); asoma(t); sigue(0, t, ...BOCA, 0, true); },
+    /** (813) Que ande mientras una toma de la tele se lo pida: si deja de pedirlo, se va por donde vino. */
+    anda(t, hasta) { if (!pedido && fase !== 'pasea' && fase !== 'llama') this.empieza(t); pedido = hasta; },
     /** Ya no: se va por el callejón y vuelve a lo suyo. Si nadie lo ve, enseguida. */
     acaba() { if (fase === 'llama') termina(); if (fase === 'pasea') { fase = 'seVa'; via = []; meta = null; sentado = 0; } },
     /** `alto`: el ancho entre el alto de la pantalla. `vigila`: hay alguien recorriendo el valle; así, si lo pide, ya se sabe quién corre y hacia dónde. `deUna`: con todo quieto, sentado junto a la fuente. */
     mueve(t, dt, { alto, llueve = 0, deUna = false, vigila = false }) {
       alto1 = alto; lluvia = llueve;
+      if (pedido && (t > pedido || t < pedido - 9)) { pedido = 0; this.acaba(); }
       if (fase === 'no') { if (vigila) mira(dt, t); return; }
       mira(dt, t);
       if (fase === 'llama') {

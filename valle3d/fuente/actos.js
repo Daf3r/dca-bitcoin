@@ -8,8 +8,10 @@ import { HECHOS } from './osos.js';
 import { altura } from './terreno.js';
 import { aRatos, sondea } from './tapado.js';
 import { deVisita } from './de-visita.js';
+import { CIELO, EN_EL_CIELO } from './tomas-cielo.js';
+import { madruga } from './madruga.js';
 import { GUION } from './tomas-guion.js';
-import { compone, rueda } from './tomas.js';
+import { compone, derecho, rueda } from './tomas.js';
 import { ventanasVivas } from './ventanas-vivas.js';
 import { RATOS as RATO } from './tres-lugares.js';
 import { mezcla, tope } from './util.js';
@@ -65,14 +67,8 @@ anota('hermanos', (v) => {
   if (sigue && sigue[1] - v.segundos < 40) { const [, b, r] = sigue; l.push({ id: `tres:${r}`, clase: 'hermanos', ...enSuPrado(v, r), viveza: 0.95, lleva: v.segundos - b, falta: b + her.ratos[r].dura - v.segundos }); }
   return { actos: l, de: 'hermanos', son };
 });
-// La tarima voladora y quienes bajan de ella al prado (reino/mirador.js): se llega cuando el telón se abre y se sale antes de que se cierre, que cerrado tapa medio cuadro.
-const A_TELON = 3;
-anota('funcion', (v) => {
-  const m = v.mirador, p = m?.pasa;
-  if (!p || m.visitas.indice >= 0) return null;
-  const q = (/** @type {number[]} */ x) => new T.Vector3(...x).applyQuaternion(m.grupo.quaternion).add(m.centro);
-  return { actos: [{ id: `funcion:${m.indice}`, clase: 'funcion', viveza: 0.9, lleva: p.lleva - 0.5, falta: p.falta - A_TELON, plano: { p: q([2.6, 6.4, 33]), o: q([-1.6, 3.6, 0]), fov: 30, lado: q([1, 0, 0]).sub(q([0, 0, 0])) } }] };
-});
+// Lo que pasa en el cielo del reino y quienes bajan de ahí al prado (reino/tomas-cielo.js).
+for (const [k, f] of Object.entries(EN_EL_CIELO)) anota(k, f);
 
 // «Tú», en la montaña, ya tiene su vista (`tu`): no se le busca otra.
 anota('caminante', (v) => ({ de: 'caminante', son: v.osos.todos.filter((/** @type {any} */ s) => s.quien === 'tu') }));
@@ -133,6 +129,7 @@ export function actos(v) {
   const globo = () => v.globo?.position ?? null;
   /** Lo que se ve detrás de las ventanas, cuando una toma lo pide. @type {ReturnType<typeof ventanasVivas> | null} */
   let vidrios = null, visitas = null, tomada = [];
+  const casas = madruga(v), delPueblo = (/** @type {Map<any, any>} */ c) => (/** @type {any} */ s) => (c.get(s) ?? 'vecinos') === 'vecinos';
   /** Quién es de quién. */
   const clases = () => { const c = new Map(), l = []; for (const f of FUENTES.values()) { const r = f(v); if (!r) continue; for (const s of r.son ?? []) c.set(s, r.de); l.push(...(r.actos ?? [])); } return { c, l }; };
 
@@ -303,6 +300,8 @@ export function actos(v) {
     },
     /** La cámara va a ir con este: lo dice la app justo antes de volar (`ve('acto')`). */
     escoge(/** @type {Acto} */ a, dura = 50) {
+      // Las que ya traen su camino: se arma al salir para allá, con lo que falte por ver.
+      if (a.arma) { const { pasos, ...op } = a.arma(), sigue = rueda(v, { tapa, nota, camara, deFaroles, mira, gente: () => gente, pantalla: enPantalla, suyos: () => true, globo }, /** @type {any} */ (derecho(v, pasos)), op); a = { ...a, plano: sigue.toma, sigue }; }
       a.sigue?.arranca();
       const d = a.plano?.desde;
       if (d !== undefined) enPrado = [...enPrado.filter((x) => x !== d), d].slice(-4);
@@ -336,14 +335,16 @@ export function actos(v) {
       }
       return null;
     },
-    /** (813) Una toma de las de tomas-guion.js, con su camino ya buscado; o nada, si ahora no hay qué contar o no se ve bien de ningún lado. @param {string} cual @returns {Promise<(Acto & { dura: number, en: () => number }) | null>} */
-    async toma(cual) {
+    /** (813) Falta poco para «Casa por casa»: la plaza, todavía casi vacía. */
+    madruga() { mira(); casas.espera(gente, delPueblo(clases().c)); },
+    /** (813) Una toma de las de tomas-guion.js, con su camino ya buscado; o nada, si ahora no hay qué contar o no se ve bien de ningún lado. @param {string} cual @param {number} [cuantas] cuál de las suyas, para las pruebas @returns {Promise<(Acto & { dura: number, en: () => number }) | null>} */
+    async toma(cual, cuantas) {
       if (!tapa.lista(v.momento)) return null;
       mira();
-      const { c } = clases(), g = GUION[cual]?.({ gente, hermanos: new Set(gente.filter((q) => c.get(q.s) === 'hermanos').map((q) => q.s)), v, tapa, vidrios: (vidrios ??= ventanasVivas(v)), visitas: (visitas ??= deVisita({ ...v.plaza, osos: v.osos, ahora: () => v.reloj })), manos: (q) => () => MANOS.map((i) => new T.Vector3().setFromMatrixPosition(q.s.huesos[i].matrixWorld)).reduce((a, b) => a.add(b)).multiplyScalar(0.5) });
+      const { c } = clases(), g = (GUION[cual] ?? CIELO[cual])?.({ gente, hay: () => { tMira = -9; mira(); return gente; }, hermanos: new Set(gente.filter((q) => c.get(q.s) === 'hermanos').map((q) => q.s)), v, tapa, vidrios: (vidrios ??= ventanasVivas(v)), casas: { espera: () => casas.espera(gente, delPueblo(c)), salen: casas.salen }, visitas: (visitas ??= deVisita({ ...v.plaza, osos: v.osos, ahora: () => v.reloj })), manos: (q) => () => MANOS.map((i) => new T.Vector3().setFromMatrixPosition(q.s.huesos[i].matrixWorld)).reduce((a, b) => a.add(b)).multiplyScalar(0.5) }, cuantas);
       if (!g) return null;
       const via = await aRatos(compone(v, { tapa, nota, camara, deFaroles, gente: g.gente ?? gente, pasan: gente.filter((q) => !q.s.visita && (visto.get(q.s)?.huella ?? []).length > 2 && q.anda > 0.25).flatMap((q) => visto.get(q.s).huella.filter((/** @type {any} */ _, /** @type {number} */ i) => i % 3 === 0).map((/** @type {T.Vector3} */ p) => ({ ...q, x: p.x, y: p.y, z: p.z }))) }, g.pasos), () => !v.apagado);
-      tomada = [[cual, via?.mal ?? Infinity, via?.claves.map((/** @type {any} */ k) => [k.det, k.mal, k.viaje ?? 0].map((x) => (x.toFixed ? +x.toFixed(1) : x)).join(' + '))]];
+      tomada = [[cual, via?.mal ?? Infinity, via?.claves.map((/** @type {any} */ k) => [k.mal, k.viaje ?? 0].map((x) => +x.toFixed(1)).join(' + '))]];
       if (!via || via.mal > 4) { visitas.suelta(); return null; }
       const sigue = rueda(v, { tapa, nota, camara, deFaroles, mira, gente: () => gente, pantalla: enPantalla, suyos: (/** @type {any} */ a, /** @type {any} */ b) => (c.get(a) ?? '') === (c.get(b) ?? ''), globo }, via.claves, { dura: g.dura, cada: g.cada, con: g.sigue });
       return { id: `toma:${cual}`, clase: 'vecinos', viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, con: g.con, sigue, dura: g.dura + 4, en: g.en ?? (() => 0) };
@@ -385,7 +386,7 @@ export function actos(v) {
       return { p: pp, o: oo, fov, aire: 0.22 };
     },
     /** Para las pruebas. */
-    get gente() { mira(); return gente; }, get buscando() { return buscando; }, get probados() { return probados; }, get tomada() { return tomada; }, viaja: (/** @type {any} */ q) => viaja(q.s), encuadra(/** @type {any[]} */ g) { const va = busca(g); let q; do q = va.next(); while (!q.done); return q.value; }, grupos: () => { mira(); return grupos(clases().c); }, tapa,
+    get gente() { mira(); return gente; }, get buscando() { return buscando; }, get probados() { return probados; }, get tomada() { return tomada; }, get mirador() { return v.mirador; }, viaja: (/** @type {any} */ q) => viaja(q.s), encuadra(/** @type {any[]} */ g) { const va = busca(g); let q; do q = va.next(); while (!q.done); return q.value; }, grupos: () => { mira(); return grupos(clases().c); }, tapa,
   };
 }
 const centro = (/** @type {any[]} */ g, /** @type {'x' | 'z'} */ k) => g.reduce((s, q) => s + q[k], 0) / g.length, idDe = (/** @type {any[]} */ g) => `con:${g.map((h) => h.quien).sort().join('+')}`;

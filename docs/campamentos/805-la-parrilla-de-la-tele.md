@@ -14,5 +14,23 @@ Qué se ve en la tele a cada hora. Cada diez minutos (a las :05, :15, :25…) el
 - **Una compra gana siempre.** Lo que se esté viendo le deja el sitio en cualquier segundo.
 - **Con el 3D, el álbum ya no se abre solo a las 6:01**: tapaba el valle. A mano sigue igual, y sin 3D todo sigue como estaba.
 
+- **La función del cielo del reino** es la única que vuelve cada hora, porque cada vez es otra historia ([814](814-el-cielo-del-reino.md)).
+
+## El modo TV en un mapa nuevo
+
+Lo que tiene que dar un mapa para que la tele funcione ahí. Lo demás sale solo: quién hace algo se mira en el momento, sin listas de nombres.
+
+| Qué | Dónde |
+|---|---|
+| El encuadre de la portada, con la montaña y cielo para el saldo | `montar.js: VISTAS` y `tele.js` |
+| El letrero del prado | `piel-letrero.js`, uno por mapa ([685](685-el-letrero-en-cada-mapa.md)) |
+| Los paseos: plaza, prado de los hermanos, laguna, milpa, escuela | `montar.js: VISTAS`; lo propio del mapa, con `anota()` de `actos.js` |
+| «Un rato con…» | Nada: sigue a quien ande en algo ([811](811-un-rato-con-alguien.md)) |
+| El recuerdo del saldo: por dónde vuelve la luz y dónde se para cada quien | `recuerdo-luz.js` y el [809](809-el-saldo-vuelve-atras.md) |
+| Las tomas: la torre, las dos ventanas, por dónde llega la gente, los techos y cómo se entra a la canción | `tomas-lugares.js` del mapa ([813](813-las-tomas-de-la-tele.md)) |
+| Una toma solo de ese mapa | Su propio `tomas-…js` y su línea en `PROGRAMAS`, con `d.mapa` |
+
+Un mapa nuevo se da por bueno en la tele cuando `cuotas_tele`, `tele_en_vivo` y `director_camara` pasan con su `MUNDO`, y se ha mirado un día entero en imagen.
+
 ## Dónde está
 `app/static/tele-parrilla.js` (`PROGRAMAS`, `FIJOS`, `parrillaDelDia`, `turnoDeHora`), y la llama `tele-3d.js: turno`. Un programa nuevo se añade a `PROGRAMAS`; con `hecho: false` sale en la página y no en la tele. `tests/tele_parrilla.mjs` recorre un año entero con cuatro libros.

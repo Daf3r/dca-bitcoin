@@ -6,6 +6,7 @@ import { antesDeIr } from './camina.js';
 import { brillo, halos } from './camino.js';
 import { alLlegar, conCapote, luzTu } from './tu-mapa.js';
 import { corre, descorre } from './cede.js';
+import { duerme } from './madruga.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
 import { enCampamento } from './gestos-mundo.js';
@@ -224,6 +225,7 @@ export function vida() {
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
         if (!s.obj.visible) { const q = s.suplente?.pisa; S.setMatrixAt(i, q?.r ? M.makeScale(q.r, 1, q.r * 0.92).setPosition(q.x, q.y, q.z) : NADA); s.alla = false; return; } // `suplente`: quien hoy va por él (tres.js)
+        if (s.aun && duerme(s, t)) { S.setMatrixAt(i, NADA); s.alla = false; return; } // (813) aún no sale de su casa
         descorre(s);
         if (s.ve !== undefined) s.obj.rotation.y = s.ve;
         const h = (s.suple ?? s.hace)(t, s), w = t - s.toque; // `suple`: lo que hace mientras juega con alguien (pesca.js)

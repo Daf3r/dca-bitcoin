@@ -47,7 +47,7 @@ for (const [libro, items] of Object.entries(LIBROS)) for (let dia = '2026-12-12'
     l.forEach(({ min, programa: p }, i) => {
       if (!p) return;
       const antes = van.get(p.id);
-      assert.ok(antes === undefined || i - antes >= DESCANSA, `${donde}: «${p.titulo}» vuelve a salir a los ${(i - antes) * 10} minutos`);
+      assert.ok(antes === undefined || i - antes >= (p.cada ?? DESCANSA), `${donde}: «${p.titulo}» vuelve a salir a los ${(i - antes) * 10} minutos`);
       van.set(p.id, i);
       assert.ok(!montados || p.hecho, `${donde}: «${p.titulo}» aún no está montado`);
       assert.ok(FIJOS[min]?.id === p.id || p.recuerdo || p.cuando?.(min / 60, { dia, recuerdos, lluvia, fiesta, faroles: items.length }), `${donde}: «${p.titulo}» a deshora`);

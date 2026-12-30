@@ -1264,8 +1264,8 @@ export async function montar(lienzo, op) {
     get apagado() { return destruido; },
     e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
-    osos, vec, her, plaza, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
-    get neblina() { return tiempo.hoy.neblina; }, adelanta({ manto, ...q }) { if (manto !== undefined) { elManto = manto; hastaManto = reloj + 0.5; } adelanto = { ...adelanto, ...q }; pregunta = 0; },
+    osos, vec, her, plaza, gato: gat, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
+    get neblina() { return tiempo.hoy.neblina; }, get llueve() { return tiempo.hoy.lluvia; }, adelanta({ manto, ...q }) { if (manto !== undefined) { elManto = manto; hastaManto = reloj + 0.5; } adelanto = { ...adelanto, ...q }; pregunta = 0; },
     get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
     casa: () => portada(), get reloj() { return reloj; }, faroles: linternas, marcas: ETAPAS,
@@ -1807,7 +1807,7 @@ export async function montar(lienzo, op) {
     osos.acompana(her.activo ? Object.values(her.sitios) : []);
     her.mueve(reloj, { s: suHora ? suHora.s + reloj - suHora.t : delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta || escena?.fiesta), conTu: escena?.conTu, sube1: cual === 'arriba', cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), estrellas: cieloAbierto.abajo, llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     if (mirador) {
-      const cerca = cual === 'mirador' || (saleDe === 'mirador' && tP < 1);
+      const cerca = cual === 'mirador' || (saleDe === 'mirador' && tP < 1) || reloj < mirador.deCerca;
       const alta = mirador.mueve(reloj, laHora(), as, reposo.matches && !FOTO, cerca, Boolean(dia.hermanos));
       const visita = mirador.visitas.estreno();
       if (alta || visita) {
@@ -2066,8 +2066,10 @@ export async function montar(lienzo, op) {
       mira(a, calma, dura) { mirones.escoge(a, dura); ve('acto', calma); },
       /** (811) Alguien a quien acompañar un rato, o nada. */
       rato: async (de, n = 0) => { actos(); return mirones?.rato(de, n) ?? null; },
+      /** (813) Que la plaza siga casi vacía: falta poco para «Casa por casa». */
+      madruga() { actos(); mirones?.madruga(); },
       /** (813) Una de las tomas de tomas-guion.js, o nada si ahora no hay qué contar. */
-      toma: async (cual) => { actos(); return mirones?.toma(cual) ?? null; },
+      toma: async (cual, n) => { actos(); return mirones?.toma(cual, n) ?? null; },
       /** Los metros que hay de la cámara a una vista. */
       lejos: (k) => vista(k).p.distanceTo(cam.position),
       /** Lo que el valle les presta a esas escenas. Lo usan las pruebas. */

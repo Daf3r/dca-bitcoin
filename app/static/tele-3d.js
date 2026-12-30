@@ -3,9 +3,10 @@
 import { $, R } from './estado.js';
 import { cartelDePlaza } from './dia-3d.js';
 import { nombreDeFiesta, planoDeTele } from './director-tele.js';
+import { invierno, momentoEn } from './fechas-3d.js';
 import { altitud, escalaMontana } from './lib.js';
 import { hoyDelValle } from './paisaje-3d.js';
-import { parrillaDelDia, turnoDeHora } from './tele-parrilla.js';
+import { parrillaDelDia, turnoA, turnoDeHora } from './tele-parrilla.js';
 import { farolesDe, recuerdosDelLibro } from './tele-recuerdos.js';
 import { tele } from './tresd.js';
 
@@ -69,6 +70,9 @@ const PARTE = { portada: 'casa', plaza: 'plaza', tres: 'hermanos', cumbre: 'herm
 /** Cada segundo: el director dice si toca ir a otro lugar. */
 function paso() {
   if (viva && raiz.dataset.tvDuerme === '1') cedeA(() => raiz.removeAttribute('data-tv-vuela'), true); // se durmió a medio camino: al despertar es hoy
+  // Antes de «Casa por casa» la plaza está casi vacía: también mientras duerme, para que al despertar ya se vea así.
+  const h = cielo.hora();
+  if (valle && h >= 4.4 && h < 5.08 && raiz.dataset.efectos === 'todos' && turnoA(parrilla(), 5 * 60 + 5)?.programa?.id === 'amanece') valle.tele.madruga();
   if (!valle || volando || tapada() || document.hidden || valle.tele.cartero?.aLaVista) return;
   const { tren, falta, cohetes } = valle.suena, lleva = ahora() - desde, { temporada, tiempo } = hoyDelValle(), andan = valle.hermanos, actos = valle.tele.actos();
   if (lugar === 'plaza' && lleva > 4) nombra();
@@ -174,8 +178,8 @@ const rato = (de) => pasea(() => {
   if (carta) valle.tele.reparte(carta);
   return valle.tele.rato(de, deHoyN());
 });
-/** (813) Una de las tomas: la canción de la plaza, la fogata, casa por casa… Cuáles, en valle3d/fuente/tomas-guion.js. @param {string} cual */
-const toma = (cual) => pasea(async () => (await valle.tele.toma(cual)) ?? valle.tele.rato('vecino', deHoyN())); // si ahora no se puede contar, un rato con alguien del pueblo: que no se note la espera
+/** (813) Una de las tomas: la canción de la plaza, la fogata, casa por casa… Cuáles, en valle3d/fuente/tomas-guion.js. @param {string} cual @param {number} [n] cuál de las suyas, para las pruebas */
+const toma = (cual, n) => pasea(async () => (await valle.tele.toma(cual, n)) ?? valle.tele.rato('vecino', deHoyN())); // si ahora no se puede contar, un rato con alguien del pueblo: que no se note la espera
 /** Un paseo de los que tocan en la parrilla: el saldo se queda, y una compra lo corta igual. @param {() => Promise<any>} busca */
 function pasea(busca) {
   const t = tanda();
@@ -194,7 +198,7 @@ function pasea(busca) {
 let deHoy = { clave: '', lista: [] };
 function parrilla() {
   const dia = cielo.dia(), clave = `${dia} ${R.items?.length} ${R.sats}`;
-  if (deHoy.clave !== clave) deHoy = { clave, lista: parrillaDelDia({ dia, recuerdos: losRecuerdos(), faroles: farolesDe(R.items ?? [], dia).filter(Boolean).length }, { montados: true }) };
+  if (deHoy.clave !== clave) deHoy = { clave, lista: parrillaDelDia({ dia, mapa: raiz.dataset.mundo ?? '', momento: (h) => momentoEn(cielo, dia, h) ?? '', neblina: (h) => invierno(dia, h).neblina > 0.4, recuerdos: losRecuerdos(), faroles: farolesDe(R.items ?? [], dia).filter(Boolean).length }, { montados: true }) };
   return deHoy.lista;
 }
 /** El turno de este rato: lo que diga la parrilla, o nada, y entonces el valle sigue con lo suyo. Devuelve si con el 3D no hace falta el cuadro de siempre. @param {{ vuelta: number, faltaMs: number }} marco */

@@ -2,6 +2,7 @@
 // más alta. Lo que sí es de un sitio va en tomas-lugares.js, uno por mapa. `null`: ahora no hay nada que contar, y la tele sigue con lo suyo.
 import * as T from 'three';
 import { FOGATA } from './fogata.js';
+import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
 import { llegaDesde } from './cede.js';
 import { TOMA } from './gestos.js';
@@ -18,6 +19,7 @@ function vienen({ gente, hermanos, tapa }) {
     if (hermanos.has(q.s) || !q.s.anda1 || q.s.cede || q.anda > 0.05 || q.x > -14 || q.x < -62 || q.z < 96) continue;
     let mejor = null;
     for (let g = 0; g < 16; g++) for (const L of [7, 9, 11]) {
+      if (cos((g * PI) / 8) > 0.45) continue; // de este lado está la cámara: pasaría de espaldas, tapando a los demás
       const x = sin((g * PI) / 8) * L, z = cos((g * PI) / 8) * L, y = q.y + 1.3, de = new T.Vector3(q.x + x, y, q.z + z);
       if (!tapa.libre(de, 0.8) || !tapa.llega(de, q.x, y, q.z, 0.4)) continue;
       // Que no pase a menos de metro y medio de los demás, ni se cruce con otro de los que vienen.
@@ -29,7 +31,7 @@ function vienen({ gente, hermanos, tapa }) {
   return l;
 }
 /** Dónde se para quien viene a oír: a qué ángulo del que toca y a cuántos metros. Los niños, adelante. */
-const OYE_GRANDE = [[1.5, 3.7], [-1.5, 3.7], [1.85, 4.6], [-1.85, 4.6]], OYE_NINO = [[1.25, 3.4], [-1.25, 3.4], ...OYE_GRANDE];
+const OYE_GRANDE = [[1.5, 3.7], [-1.5, 3.7], [-1.35, 6], [1.35, 6]], OYE_NINO = [[1.25, 3.4], [-1.25, 3.4], ...OYE_GRANDE];
 /**
  * Quiénes se acercan a oír al que toca: hasta tres, los más cercanos, a sus lados y sin taparlo. Salen caminando ya, y vuelven solos a lo suyo. Devuelve cómo van a quedar.
  * @param {any} q @param {{ gente: any[], hermanos: Set<any>, tapa: any, visitas: any }} h
@@ -62,7 +64,7 @@ const corto = (/** @type {number} */ a) => atan2(sin(a), cos(a));
 const deCara = (/** @type {any} */ q, mas = 0) => max(-1.5, min(1.5, corto(q.g + mas)));
 
 /**
- * @typedef {{ gente: any[], hermanos: Set<any>, v: any, tapa: any, vidrios: any, visitas: any, manos: (q: any) => () => T.Vector3 }} Hay
+ * @typedef {{ gente: any[], hay: () => any[], casas: { espera: () => void, salen: () => void }, hermanos: Set<any>, v: any, tapa: any, vidrios: any, visitas: any, manos: (q: any) => () => T.Vector3 }} Hay
  * @typedef {{ dura: number, pasos: import('./tomas.js').Mirada[], gente?: any[], cada?: (t: number, dt: number) => void, con?: string[], quienes?: any[], sigue?: any, en?: () => number }} Toma
  */
 /** @type {Record<string, (h: Hay) => Toma | null>} */
@@ -76,7 +78,7 @@ export const GUION = {
     // Se busca el camino con cada quien donde va a estar.
     const estan = gente.map((w) => vienen.find((k) => k.s === w.s) ?? w), oyen = [...vienen, ...cerca], o = oyen[0], g = deCara(q), m = manos(q), quieto = (/** @type {any} */ w, k = 0.6) => fijo(V(w.x, w.y + w.alto * k, w.z)), x = oyen.reduce((n, w) => n + w.x, q.x) / (oyen.length + 1), z = oyen.reduce((n, w) => n + w.z, q.z) / (oyen.length + 1);
     const cuerpo = (/** @type {number} */ t, dg = 0.1) => ({ t, a: de(q, 0.6), alto: 7.4, giro: g + dg, alza: 0.1, corre: 0.24, ve: [q] }), cuerdas = (/** @type {number} */ t, dg = 0.1, alto = 2.5) => ({ t, a: m, alto, giro: g + dg, alza: 0.14, corre: 0.16, pega: 2.4, firme: true, pared: true, detalle: [q] });
-    const oye = (/** @type {number} */ t) => ({ t, a: quieto(o), alto: 5.4, giro: mezcla(o.g, g, 0.45), alza: 0.08, corre: 0.22, ve: [o], detalle: [q] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen.slice(0, 2)] });
+    const oye = (/** @type {number} */ t) => ({ t, a: quieto(o, 0.66), alto: o.alto * 1.5, giro: mezcla(o.g, g, 0.35), alza: 0.06, corre: 0.22, ve: [o], detalle: [q, ...oyen.slice(1)] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen.slice(0, 2)] });
     return {
       dura: 46, con: [q.quien, ...oyen.map((w) => w.quien)], quienes: [q.s], sigue: q.s, gente: estan,
       cada(t) {
@@ -85,7 +87,7 @@ export const GUION = {
       },
       pasos: CANCION === 'cuerdas' ? [cuerdas(0, -0.12), cuerdas(10, 0.16, 2.8), cuerpo(18), oye(30), juntos(46, 9, 0.12)]
         : CANCION === 'gente' ? [juntos(0, 13, 0.2, -0.3), oye(12), cuerpo(22, -0.1), cuerdas(31), cuerdas(38, -0.1, 3), juntos(46, 9.5, 0.12, 0.2)]
-          : [juntos(0, 17, 0.3), cuerpo(12), cuerdas(21), cuerdas(28, -0.12, 2.8), oye(36), juntos(46, 9, 0.1)],
+          : [juntos(0, 17, 0.3), cuerpo(12), cuerdas(22), oye(33), juntos(46, 9, 0.1)],
     };
   },
   /** Lo que cuenta la fogata: las brasas, quien cuenta por encima de la llama, los que oyen y, con las chispas, el cielo. */
@@ -102,6 +104,18 @@ export const GUION = {
         { t: 32, a: fijo(V(X, y + 2.6, Z - 1)), alto: 13, giro: -0.1, alza: 0.12, libre: true },
         { t: 41, a: fijo(V(X, y + 6.4, Z - 2)), alto: 22, giro: -0.15, alza: 0.06, libre: true },
       ],
+    };
+  },
+  /** A la altura del gato: sale del callejón y se va a dar su vuelta. La cámara va a su lado, a ras de suelo, con las casas y la gente enormes detrás. */
+  gato({ v }) {
+    const g = v.gato, P = V(-36.7, PISO + 1, 95.4);
+    if (!g || v.llueve > 0.2) return null;
+    const el = () => g.cabeza ?? P, va = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ giro, mas = {}) => ({ t, a: el, alto, giro, alza: 0.03, fov: 44, corre: 0.2, sube: 0.34, pega: 1.4, firme: true, ...mas });
+    return {
+      dura: 48, con: ['gato'],
+      cada: () => g.anda(v.reloj, v.reloj + 2),
+      // Por dónde va a andar no se sabe: de ahí en adelante la cámara se aparta sobre la marcha.
+      pasos: [va(0, 4.2, 0.2), ...[va(12, 3.5, -0.15), va(24, 4.4, 0.3), va(36, 3.4, 0), va(48, 7, 0.15, { alza: 0.08 })].map((q) => ({ ...q, aire: true }))],
     };
   },
   /** El valle sale de la neblina: primero la torre, después los techos, la gente de la plaza y, al final, el valle entero, limpio. Mientras, se levanta lo que se iba a levantar en el rato que sigue. */
@@ -121,34 +135,38 @@ export const GUION = {
     };
   },
   /** Casa por casa: el pueblo despierta. Una ventana oscura se prende, alguien se estira y sale el humo de su cocina; en la otra ya andan levantados, y apagan para salir; y a la plaza va llegando la gente. */
-  casas({ v, vidrios, gente, hermanos, tapa }) {
+  amanece({ v, vidrios, hay, hermanos, tapa, casas }) {
     const son = CASAS.map((q) => cercaDe(q.de));
     if (son.some((w) => !w)) return null;
     const da = (/** @type {any} */ w) => atan2(w.n.x, w.n.z), en = (/** @type {number} */ t, /** @type {any} */ w, /** @type {number} */ alto, sube = 0.2, mas = {}) => ({ t, a: fijo(w.p.clone().setY(w.p.y + sube)), alto, giro: da(w) * 0.6 + 0.12, alza: 0.05, corre: 0.12, pega: 1.6, pared: true, ...mas });
     // Lo que hace cada quien detrás de su ventana, contado desde que se prende.
+    const anda = (/** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ t) => { const k = paso(a, b, t), q = entre(a, a + 0.3, b - 0.3, b, t) * sin((t - a) * 7.5); return { x: (x1 - x0) * k, sube: 0.25 * abs(q), lado: 0.06 * q }; };
     const hace = {
-      /** Entra a media luz, se estira con las dos patitas arriba y se va a la cocina. */
-      despierta: (/** @type {number} */ t) => ({ luz: prende(t), x: -1.6 + 1.6 * paso(1, 3, t) + 1.7 * paso(7.4, 9.4, t), gorro: LLEVA.dormir, brazo: 2 * entre(3.6, 4.6, 5.8, 6.8, t), abre: mezcla(0.25, 1, paso(0.6, 2.4, t)) }),
-      /** Lee un momento, se levanta, saluda y apaga: ya va para afuera. */
-      sale: (/** @type {number} */ t) => ({ luz: prende(t) * (1 - paso(11, 11.5, t)), x: 0.05 + 1.8 * paso(8.8, 10.6, t), gorro: LLEVA.sombrero, libro: 1 - paso(3.4, 4.2, t), baja: 0.45 * (1 - paso(3.4, 4.6, t)), brazo: entre(5, 5.7, 7.6, 8.4, t) * (0.86 + 0.14 * sin(t * 9)), abre: 1 }),
-      /** Ya anda con el pan: va, se agacha al horno y vuelve. */
-      hornea: (/** @type {number} */ t) => ({ luz: prende(t) * (1 - paso(11.4, 11.9, t)), x: 1.6 - 1.75 * paso(0.8, 2.8, t) + 1.9 * paso(9, 11, t), gorro: LLEVA.cocina, baja: 0.8 * entre(3.6, 4.6, 6, 7, t), brazo: entre(7.2, 8, 8.8, 9.4, t), abre: 1 }),
+      /** Llega medio dormido, abre la cortina con las dos patitas, se estira a un lado y al otro, bosteza y se va a la cocina. */
+      despierta: (/** @type {number} */ t) => { const e = anda(-1.6, 0, 0.7, 2.4, t), s = anda(0, 1.7, 9, 10.8, t); return { luz: prende(t), x: -1.6 + e.x + s.x, gorro: LLEVA.dormir, brazo: 1.5 * entre(2.5, 3, 3.6, 4.1, t) + 2 * entre(4.3, 5, 6.5, 7, t), abre: mezcla(-0.45, 1, paso(2.8, 3.8, t)), lado: e.lado + s.lado + 0.15 * sin((t - 5) * 3.6) * entre(4.9, 5.3, 6.3, 6.8, t), boca: entre(7.1, 7.6, 8.4, 8.9, t), baja: -e.sube - s.sube }; },
+      /** Lee, pasa la página, deja el libro, se levanta, saluda y apaga: ya va para afuera. */
+      sale: (/** @type {number} */ t) => { const s = anda(0, 1.8, 8.9, 10.7, t); return { luz: prende(t) * (1 - paso(11, 11.5, t)), x: 0.05 + s.x, gorro: LLEVA.sombrero, libro: 1 - paso(3.4, 4, t), baja: 0.6 * (1 - paso(3.6, 4.6, t)) + 0.14 * sin(t * 2.4) * (1 - paso(2.8, 3.4, t)) - s.sube, brazo: entre(5, 5.6, 7.6, 8.4, t) * (0.8 + 0.24 * sin(t * 8)), lado: s.lado + 0.07 * sin(t * 4) * entre(5, 5.6, 7.6, 8.4, t), abre: mezcla(0.4, 1, paso(4.2, 5, t)) }; },
+      /** Ya anda con el pan: abre la cortina, se agacha al horno, lo saca en alto y se va a la tienda. */
+      hornea: (/** @type {number} */ t) => { const e = anda(1.6, -0.1, 0.6, 2.4, t), s = anda(-0.1, 1.8, 9.2, 11, t); return { luz: prende(t) * (1 - paso(11.4, 11.9, t)), x: 1.6 + e.x + s.x, gorro: LLEVA.cocina, baja: 1.1 * entre(4.2, 5, 5.9, 6.7, t) - e.sube - s.sube, brazo: 1.5 * entre(2.5, 3, 3.5, 4, t) + 2 * entre(6.7, 7.3, 8.6, 9.1, t), lado: e.lado + s.lado + 0.1 * sin((t - 7) * 4.5) * entre(6.9, 7.3, 8.4, 8.8, t), abre: mezcla(-0.3, 1, paso(2.8, 3.7, t)) }; },
     };
-    const [a, b] = son, [A, B] = CASAS, humo = A.humo ? 6 : 22;
-    let llegan = false;
+    const [a, b] = son, [A, B] = CASAS, humo = A.humo ? 6 : 23, arriba = { alza: 0.52, corre: 0.32, pared: false, libre: true, fija: true };
+    let llegan = false, salen = false;
     return {
       dura: 49, con: [],
       cada(t) {
         v.adelanta({ ventanas: 0.72 * paso(14, 42, t), humo: paso(humo, humo + 5, t), maestra: paso(28, 34, t) });
         vidrios.pon(a, hace[A.hace](t - 1.4));
-        vidrios.pon(b, hace[B.hace](t - 17));
-        // Mientras se ven las casas, los que están en la plaza y pueden, aún vienen de camino.
-        if (t > 8 && !llegan) { llegan = true; vienen({ gente, hermanos, tapa }).forEach(({ s, x, z }, i) => llegaDesde(s, x, z, v.reloj + 24 + i * 1.7)); }
+        vidrios.pon(b, hace[B.hace](t - 18.5));
+        // Mientras se ven las casas la plaza sigue casi vacía. Con la segunda ventana de cerca salen todos, y los que pueden vienen de camino.
+        if (t < 20.5) casas.espera(); else if (!salen) { salen = true; casas.salen(); }
+        if (t > 21.2 && !llegan) { llegan = true; vienen({ gente: hay(), hermanos, tapa }).forEach(({ s, x, z }, i) => llegaDesde(s, x, z, v.reloj + 10 + i * 1.7)); }
       },
       pasos: [
-        en(0, a, 4.6), en(6, a, 3.4, 0.1, { firme: true }), ...(A.humo ? [en(13, a, 8.6, 2.2, { alza: 0.03 })] : [en(10.5, a, 3.7, 0.1), en(15, a, 8, 1.2, { alza: 0.62, pared: false, libre: true, fija: true })]), // se aparta por encima del techo de adelante
-        en(21, b, 3.7, 0.1, { firme: true }), en(28, b, B.humo ? 8.2 : 3.5, B.humo ? 2 : 0.1),
-        { t: 38, a: fijo(V(...LLEGAN)), alto: 13, giro: -0.1, alza: 0.16, fov: 36, libre: true }, { t: 49, a: fijo(V(...TECHOS)), alto: 25, giro: 0.12, alza: 0.15, fov: 36, libre: true },
+        // Se baja y se sube siempre por delante de cada casa: por detrás se atraviesan los techos.
+        en(0, a, 8.6, 1.2, arriba), en(5.5, a, 3.5, 0.1, { firme: true }), ...(A.humo ? [en(13, a, 8.6, 2.2, { alza: 0.03, corre: 0.3 })] : [en(10.5, a, 3.7, 0.1), en(15, a, 8.6, 1.2, arriba)]),
+        en(18, b, 9.4, 1.2, { ...arriba, alza: 0.42 }), en(21.5, b, 3.7, 0.1, { firme: true }), en(28, b, B.humo ? 8.4 : 3.5, B.humo ? 2 : 0.1, { corre: 0.3 }),
+        // A la plaza se llega por encima de los faroles, y se acaba con ella entera.
+        { t: 33, a: fijo(V(-55, 4, 97)), alto: 15, giro: -0.05, alza: 0.4, libre: true, fija: true }, { t: 38.5, a: fijo(V(...LLEGAN)), alto: 14.5, giro: -0.1, alza: 0.3, fov: 36, libre: true }, { t: 49, a: fijo(V(...TECHOS)), alto: 24, giro: 0.1, alza: 0.24, fov: 36, libre: true },
       ],
     };
   },
