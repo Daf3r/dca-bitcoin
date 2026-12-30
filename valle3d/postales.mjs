@@ -59,7 +59,7 @@ const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }, lado = 1) 
   return g;
 };
 /** Los actores de una foto: osos y objetos en el valle. \`y\` nulo: sobre el suelo. */
-function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas = [], quita = [], borra = [], sinAgujas }) {
+function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas = [], quita = [], borra = [], fuera = [], sinAgujas }) {
   for (const f of puestos) f();
   puestos = [];
   puestosDe = [];
@@ -78,6 +78,8 @@ function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas =
     o.instanceMatrix.needsUpdate = true;
     puestos.push(() => { for (const [i, k] of quitados) o.setMatrixAt(i, k); o.instanceMatrix.needsUpdate = true; });
   });
+  // «fuera»: por su nombre, piezas enteras del borde del prado que quedarían delante de los osos.
+  if (fuera.length) armado.e.traverse((o) => { if (o.visible && fuera.includes(o.name)) { o.visible = false; puestos.push(() => { o.visible = true; }); } });
   // «borra»: [x, z, radio, desde qué altura, y 1 si también lo que no hace sombra] de lo que va fundido con lo demás (una banca de la plaza, la baranda de un balcón): sus caras se recogen en un punto.
   // Solo en lo que se ve: los osos escondidos comparten su molde con los de la foto.
   if (borra.length) armado.e.traverseVisible((o) => {

@@ -28,6 +28,7 @@
   "foto-fondo-dia-navidad-alta": {"reparto": {"quita": [[-38.2, 57, 4]]}},
   "foto-fondo-portal": {"reparto": {"quita": [[50.5, 62, 4]]}},
   "foto-fondo-portal-alta": {"reparto": {"quita": [[-38.2, 57, 4]]}},
+  "fecha-geminidas": {"reparto": {"quita": [[50.5, 62, 4]]}},
   "foto-ruta": {"reparto": {"tala": [[2, 98, 9]], "quita": [[52, 62, 4]]}},
   "foto-entrada-alta": {"reparto": {"quita": [[52, 62, 4]]}},
   "foto-lugar-arco": {"reparto": {"quita": [[-31, 57.4, 4]]}},
