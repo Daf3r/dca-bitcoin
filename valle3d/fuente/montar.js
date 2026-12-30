@@ -728,6 +728,7 @@ export async function montar(lienzo, op) {
     if (maq?.dentro) maq.luz(true, h);
   }
   let pasa = null; // la hora de «Un día en medio minuto», o null
+  let ocaso = /** @type {number | null} */ (null), tarda = 2.4; // (816) el atardecer de las seis en la tele: se mueve solo la luz
   let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora];
   /** La hora con el tiempo encima: con lluvia, la luz es otra. */
   const alumbra = () => {
@@ -1888,11 +1889,13 @@ export async function montar(lienzo, op) {
     if (escena && !escena.va(seguido)) escena = null;
     if (pasa !== null && (escena || (guia && guia.luz !== null))) actual = mezclaHoras(actual, luzDelPaso(pasa), cerca1(seguido, escena ? 3.4 : 6));
     else if (pasa !== null) actual = luzDelPaso(pasa);
+    else if (ocaso !== null) { tHora = Math.min(1, tHora + dt / 3); actual = tHora < 1 ? mezclaHoras(deHora, luzDelPaso(ocaso), paso(0, 1, tHora)) : luzDelPaso(ocaso); } // el sol de esa hora no está donde el de la lista: primero se llega a él
     else if (tHora < 1) {
-      tHora = Math.min(1, tHora + dt / (quieto ? 0.01 : 2.4));
+      tHora = Math.min(1, tHora + dt / (quieto ? 0.01 : tarda));
+      if (tHora === 1) tarda = 2.4;
       actual = mezclaHoras(deHora, aHora, paso(0, 1, tHora));
     }
-    if (tiempo.va(quieto ? 99 : dt) || pasa !== null || tHora < 1 || tAntes < 1) alumbra();
+    if (tiempo.va(quieto ? 99 : dt) || pasa !== null || ocaso !== null || tHora < 1 || tAntes < 1) alumbra();
     tAntes = tHora;
     if (cual === 'cueva' && tP === 1 && gru.lista && !gru.dentro) gru.entra();
     // (552) Dentro de la cueva solo existe la cueva: el valle ni se mueve ni se dibuja hasta que se sale.
@@ -2147,9 +2150,17 @@ export async function montar(lienzo, op) {
       /** (815) Los segundos que tarda en llegar desde la portada. */
       vuelo: (a, calma) => (reposo.matches ? 0.01 : (1.1 + Math.min(1.1, portada().p.distanceTo(a.plano.p) / 120)) * calma),
       /** (811) Alguien a quien acompañar un rato, o nada. */
-      rato: async (de, n = 0) => { actos(); return mirones?.rato(de, n) ?? null; },
+      rato: async (de, n = 0, solo = false) => { actos(); return mirones?.rato(de, n, solo) ?? null; },
       /** (813) Que la plaza siga casi vacía: falta poco para «Casa por casa». */
       madruga() { actos(); mirones?.madruga(); },
+      /** (816) La luz de otra hora, sin que el pueblo se entere: nadie cambia de escena. `null`, la de ahora, despacio. */
+      ocaso(/** @type {number | null} */ h) {
+        if ((h === null) !== (ocaso === null)) { deHora = mezclaHoras(actual, actual, 0); aHora = LISTAS[hora]; tHora = 0; tarda = h === null ? 4.5 : 2.4; }
+        ocaso = h;
+        pide();
+      },
+      /** Cuánto tiene de noche la luz de ahora, de 0 a 1. Lo usan las pruebas. */
+      get oscuro() { return actual.noche; },
       /** (813) Una de las tomas de tomas-guion.js, o nada si ahora no hay qué contar. */
       toma: async (cual, n) => { actos(); return mirones?.toma(cual, n) ?? null; },
       /** Los metros que hay de la cámara a una vista. */

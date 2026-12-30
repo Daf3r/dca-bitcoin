@@ -4,7 +4,7 @@ import * as T from 'three';
 import { altura, enLargo, largos } from './terreno.js';
 import { paso } from './util.js';
 
-const { hypot, max, min, sin, PI, tan } = Math;
+const { abs, hypot, max, min, sin, PI, tan } = Math;
 /** Lo que abarca: de aquí a allá, en metros, y en cuántos cuadritos. */
 const X0 = -96, X1 = 84, Z0 = -34, Z1 = 146, N = 576, PASO = (X1 - X0) / N;
 /** Lo más bajo que esto no estorba: una banca, unas flores, la tarima. */
@@ -137,12 +137,21 @@ function delAire(/** @type {any} */ v) {
       Object.assign(r.info.render, antes.info); // no cuenta en lo que pinta el valle
     }
   }
+  /** Las dos esquinas del letrero, mientras estorba: se mira una vez en cada cuadro. @type {{ de: number, es: any }} */
+  const letrero = { de: -1, es: null };
+  function tabla() {
+    if (letrero.de !== v.reloj) { letrero.de = v.reloj; letrero.es = v.cartero?.horas && v.letrero?.dePie ? v.letrero.caja() : null; }
+    return letrero.es;
+  }
   /** ¿Hay algo a esa altura? */
   function hay(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, aire = 0) {
     const i = Math.floor((x - X0) / PASO), j = Math.floor((z - Z0) / PASO), dentro = i >= 0 && j >= 0 && i < N && j < N;
     if (y < (dentro && medido ? llano(x, z, suelo) : altura(x, z)) + 0.2 + aire * 0.5) return true;
     // El palo seco del prado: es tan delgado que desde arriba casi no deja huella, y de cerca parte la pantalla en dos.
     if (palo) { const d = hypot(x - palo[0], z - palo[2]) / palo[3], h = (y - palo[1]) / palo[3]; if (h < 3.3 && d < (h > 1.7 ? 1.3 : 0.4) + aire) return true; }
+    // Y el letrero, si espera la carta del cartero: con la cámara de paseo está hundido, pero entonces no. (816)
+    const t = tabla();
+    if (t && x > t[0].x - aire && x < t[1].x + aire && abs(z - t[0].z) < 0.5 + aire && y < t[1].y + aire) return true;
     if (!sitio || !dentro) return false;
     const b = (j * N + i) * 2;
     return y > sitio[b] - aire && y < sitio[b + 1] + aire;

@@ -86,7 +86,9 @@ assert.match(muelle('tapisca', false), /anda en la milpa/);
 function pasa({ hermanos = 'pelota', nieve = false, funcion = false, mas = (/** @type {number} */ _t) => [] }, t) {
   const l = [], grupo = (/** @type {string} */ id, /** @type {number} */ cada, /** @type {number} */ lejos) => l.push({ id: `con:${id}`, clase: 'vecinos', viveza: 0.35 + 0.4 * Math.abs(Math.sin(t / cada)), lleva: 30, falta: Infinity, lejos });
   if (hermanos) l.push({ id: nieve ? `cumbre:${hermanos}` : `tres:${hermanos}`, clase: 'hermanos', lugar: nieve ? 'cumbre' : 'tres', viveza: nieve ? 0.5 : 0.95, lleva: 600, falta: Infinity });
-  if (hermanos && !nieve) l.push({ id: 'con:a+b+c', clase: 'hermanos', viveza: 0.8, lleva: 30, falta: Infinity, lejos: 40 });
+  if (hermanos && !nieve) l.push({ id: 'con:a+b+c', clase: 'hermanos', viveza: 0.8, lleva: 30, falta: Infinity, lejos: 40, con: ['a', 'b', 'c'] });
+  // (810) Y un rato con cada uno, si andan abajo.
+  if (hermanos && !nieve) for (const [i, k] of ['a', 'b', 'c', 'd', 'e'].entries()) l.push({ id: `rato:${k}`, clase: 'hermanos', rato: k, viveza: 0.45 + 0.3 * Math.abs(Math.sin(t / 70 + i)), lleva: 30, falta: Infinity, con: [k] });
   grupo('panadera+cartero', 90, 25); grupo('musico', 150, 45); grupo('osezna+osezno', 60, 30);
   if (funcion) { const s = t % 28; l.push({ id: `funcion:${Math.floor(t / 28) % 11}`, clase: 'funcion', viveza: 0.9, lleva: s - 1, falta: 25 - s, lejos: 70 }); }
   return [...l, ...mas(t)];
@@ -107,14 +109,14 @@ function sala(d, que = {}, min = 90) {
   return vistos.slice(0, -1).map((v) => ({ ...v, dura: v.hasta - v.desde }));
 }
 const cuota = (l, k) => l.filter((v) => v.parte === k).reduce((a, v) => a + v.dura, 0) / l.reduce((a, v) => a + v.dura, 0);
-/** A cada hora, entre cuánto y cuánto le toca a cada parte: [la portada, los hermanos y Puppy, la plaza y sus vecinos]. Los hermanos tenían de 24 a 36; con la regla de los diez minutos (810) lo que hacen se ve
- * una vez y no dos, y lo que dejan se lo reparten los demás. */
+/** A cada hora, entre cuánto y cuánto le toca a cada parte: [la portada, los hermanos y Puppy, la plaza y sus vecinos]. Con la regla de los diez minutos (810) los
+ * hermanos se quedaban en 22 de cada cien: con un rato con cada uno vuelven a ser de 24 a 36. */
 const HORAS = [
-  ['la mañana, con los hermanos fuera', { h: 10, milpa: 'jilote' }, {}, [0.25, 0.36], [0.16, 0.28], [0.18, 0.3]],
-  ['la mañana en el reino, con la tarima', { h: 10 }, { funcion: true }, [0.25, 0.36], [0.16, 0.28], [0.16, 0.28]],
-  ['la mañana, con ellos en su nieve', { h: 6.5, milpa: 'jilote' }, { hermanos: 'descansan', nieve: true }, [0.25, 0.4], [0.08, 0.3], [0.2, 0.42]],
-  ['el almuerzo', { h: 12.7, momento: 'comen' }, { hermanos: 'comen' }, [0.25, 0.36], [0.16, 0.28], [0.18, 0.3]],
-  ['la tarde', { h: 16, milpa: 'doblada' }, { hermanos: 'alas' }, [0.25, 0.36], [0.16, 0.28], [0.18, 0.3]],
+  ['la mañana, con los hermanos fuera', { h: 10, milpa: 'jilote' }, {}, [0.25, 0.36], [0.24, 0.36], [0.18, 0.3]],
+  ['la mañana en el reino, con la tarima', { h: 10 }, { funcion: true }, [0.25, 0.36], [0.22, 0.36], [0.16, 0.28]],
+  ['la mañana, con ellos en su nieve', { h: 6.5, milpa: 'jilote' }, { hermanos: 'descansan', nieve: true }, [0.25, 0.4], [0.1, 0.3], [0.2, 0.42]],
+  ['el almuerzo', { h: 12.7, momento: 'comen' }, { hermanos: 'comen' }, [0.25, 0.36], [0.24, 0.36], [0.18, 0.3]],
+  ['la tarde', { h: 16, milpa: 'doblada' }, { hermanos: 'alas' }, [0.25, 0.36], [0.24, 0.36], [0.18, 0.3]],
   ['una fiesta en la plaza', { h: 11, momento: 'desfile' }, {}, [0.22, 0.34], [0.06, 0.2], [0.4, 0.6]],
   ['la cena de los tres', { h: 19, momento: 'fresca', cena: true }, { hermanos: 'cenan', nieve: true }, [0.34, 0.5], [0.08, 0.28], [0.1, 0.3]],
   ['la noche', { h: 20.5, momento: 'fresca' }, { hermanos: 'cuento', nieve: true }, [0.34, 0.5], [0.08, 0.28], [0.1, 0.3]],
@@ -126,9 +128,9 @@ for (const [k, d, que, casa, hermanos, plaza] of /** @type {any[]} */ (HORAS)) {
   assert.ok(l.every((v, i) => !i || v.id !== l[i - 1].id), `${di}: no repite el mismo plano`);
   // (810) Nada vuelve antes de diez minutos; con fiesta en la plaza, ella y los suyos sí.
   for (const [i, v] of l.entries()) { const y = v.parte === 'casa' || (d.momento === 'desfile' && v.parte === 'plaza') ? null : l.slice(0, i).findLast((x) => x.id === v.id); assert.ok(!y || v.desde - y.hasta >= 600, `${di}: ${v.id} vuelve a los ${y && v.desde - y.hasta} s`); }
-  // Los datos están en la portada: nunca más de unos cuatro minutos sin ella.
+  // Los datos están en la portada: nunca más de un minuto y medio sin ella. (816)
   let sin = 0;
-  for (const v of l) { sin = v.parte === 'casa' ? 0 : sin + v.dura; assert.ok(sin < 250, `${di}: ${sin} s sin ver la portada`); }
+  for (const v of l) { sin = v.parte === 'casa' ? 0 : sin + v.dura; assert.ok(sin < 100, `${di}: ${sin} s sin ver la portada`); }
   // Lo que está lejos, desde la portada y de vuelta a ella.
   for (const [i, v] of l.entries()) if (['playa', 'orilla', 'cumbre', 'laguna', 'tu', 'tren'].includes(v.lugar)) assert.ok((!i || l[i - 1].parte === 'casa') && (!l[i + 1] || l[i + 1].parte === 'casa'), `${di}: de ${l[i - 1]?.lugar} a ${v.lugar} y a ${l[i + 1]?.lugar}`);
   assert.deepEqual(sala(d, que).map((v) => v.id), l.map((v) => v.id), 'con lo mismo, el mismo paseo');

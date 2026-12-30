@@ -33,8 +33,17 @@ Tres reglas del dueño, para todos los mapas y todos los tamaños.
 
 `los-juegos.js: estara(q, s)` dice dónde va a estar cada hermano dentro de unos segundos y hacia dónde va a mirar. De ahí sale todo lo anterior.
 
+## 4. El cartero con su carta y el letrero
+Es el único paseo en que el letrero se queda plantado: la carta se cuelga ahí. Por eso cuenta como una pared más (`letrero-tele.js: dePie`, `tapado.js: tabla`).
+- La cámara baja con él por el lado por donde camina. Nunca pasa detrás de la tabla, porque tendría que cruzarla para verla de frente.
+- Nueve segundos antes de que llegue empieza a abrirse. Cuando cuelga la carta se ven los dos enteros y se lee la compra.
+- Si al cartero le falta poco para llegar, el rato es de otro vecino.
+
+## 5. El atardecer de las seis
+A las 18:01 el sol baja y se encienden los faroles en un cuarto de minuto; después la tarde vuelve despacio. Con el valle en 3D se mueve **solo la luz** (`montar.js: ocaso`, `tele-3d.js: atardece`). Antes corría la hora entera, y la plaza cambiaba de escena a la mitad de lo que se estaba viendo. Empieza solo en la portada, y una compra lo corta.
+
 ## Lo que muerde
 - Lo que se hace de a poquitos (`tapado.js: aRatos`) va en el cuadro del valle, con `v.alCuadro`. Con su propio `requestAnimationFrame` se pintaba dos veces.
 - `roces.mjs` no cuenta al medir las piezas que se movieron durante la toma: dónde quedaron no dice por dónde pasaron.
 
-Pruebas: `node tests/cielo_tele.mjs` (once ventanas) y `node tests/tomas_tele.mjs`, las dos con `MUNDO=reino` y `MUNDO=remiendo`.
+Pruebas: `node tests/cielo_tele.mjs` (once ventanas), `node tests/tomas_tele.mjs` (también el cartero con su carta) y `node tests/tele_en_vivo.mjs` (el atardecer), las tres con `MUNDO=reino` y `MUNDO=remiendo`.

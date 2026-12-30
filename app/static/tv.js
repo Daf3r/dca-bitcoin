@@ -724,8 +724,9 @@ function vigilarAtardecer() {
   try { hoy = localStorage.getItem(CLAVE_RITUAL); } catch { /* sin almacenamiento */ }
   const dia = window.libroCielo?.dia();
   if (h >= 18 && h < 18.05 && hoy !== dia) {
+    if (tele.atardece && !tele.atardece()) return; // (816) con el valle en 3D, desde la portada: si la cámara anda de paseo, se vuelve a mirar en un rato
     try { localStorage.setItem(CLAVE_RITUAL, dia); } catch { /* vale esta vez */ }
-    atardecerAcelerado();
+    if (!tele.atardece) atardecerAcelerado();
   }
 }
 setInterval(vigilarAtardecer, 20_000);

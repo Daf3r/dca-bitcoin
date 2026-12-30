@@ -157,6 +157,8 @@ export function letreroTele() {
     get puesto() { return Boolean(quiere && (brote > 0.99 || muda)); },
     /** ¿Asoma del prado? También mientras brota o se hunde. */
     get asoma() { return Boolean(quiere || brote); },
+    /** (816) ¿Está de pie, aunque sea a medias? Mientras la cámara pasea se hunde, salvo si el cartero va a colgarle su carta: entonces es una pared más. */
+    get dePie() { return Boolean(quiere && brote * (1 - hondo) > 0.05); },
     /** ¿Nada se mueve ni cambia en él? */
     get quieto() { return viro < 0 && !mudanza && brote === quiere && hora.quieta && precio.quieta; },
     /** Cuánto se corrió lo que dice la tabla: para que otro letrero lo escriba justo ahí (687). */

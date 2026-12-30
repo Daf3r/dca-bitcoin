@@ -30,6 +30,8 @@ const TOMAS = [
   ['cancion', '2026-11-18', mundo === 'reino' ? 18.1 : 10.1, undefined, 24],
   // (811) Y un rato con alguien, hasta el final: quien ande por ahí, el cachorrito y uno de los hermanos.
   ['rato:vecino', '2026-12-14', 10.05, undefined, 15], ['rato:peluche', '2026-11-18', mundo === 'remiendo' ? 17.2 : 18.2, undefined, 15], ['rato:hermano', '2026-12-15', 16, undefined, 15],
+  // (816) Con el cartero, cuando va a colgar la carta de esa hora.
+  ['rato:carta', '2026-12-30', 12.8, undefined, 12],
   ...(mundo === 'reino' ? /** @type {[string, string, number, number, number][]} */ ([['cielo', '2026-11-18', 10.2, 10, 20], ['cielo', '2026-11-18', 15.2, 0, 30]]) : []),
 ];
 /** Pasan `seg` segundos del reloj de la página, y el director de la tele mira una vez por segundo. */
@@ -56,7 +58,8 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   await p.evaluate(() => { const w = /** @type {any} */ (window); w.__roces.escena(w.__valle).onBeforeRender = (/** @type {any} */ _r, /** @type {any} */ _e, /** @type {any} */ c) => { if (c.isPerspectiveCamera && c.position.y > 0) w.__cam = c; }; });
   await Promise.race([pasan(p, 8), falla]);
   for (const corta of [false, true]) {
-    await p.evaluate(([c, k]) => { const w = /** @type {any} */ (window); w.__dibujos = 0; if (c.startsWith('rato:')) w.__tele.rato(c.slice(5)); else w.__tele.toma(c, k); }, /** @type {[string, number | undefined]} */ ([cual, n]));
+    if (cual === 'rato:carta') await p.waitForFunction(() => /** @type {any} */ (window).__valle.tele.reparte(() => {})).catch(() => { throw new Error(`${nombre}: el cartero no sale`); });
+    await p.evaluate(([c, k]) => { const w = /** @type {any} */ (window); w.__dibujos = 0; if (c.startsWith('rato:')) w.__tele.rato(c.slice(5).replace('carta', 'vecino')); else w.__tele.toma(c, k); }, /** @type {[string, number | undefined]} */ ([cual, n]));
     await p.waitForFunction(() => /** @type {any} */ (window).__valle.vista === 'acto').catch(async () => { throw new Error(`${nombre}: no salió${corta ? ', la segunda vez' : ''} (${JSON.stringify(await p.evaluate(() => { const v = /** @type {any} */ (window).__valle; return [v.vista, v.enPortada, v.tele.va, v.tele.mirones.tomada, v.apagado, document.documentElement.dataset.tvPasea]; }))})`); });
     const tomada = await p.evaluate(() => /** @type {any} */ (window).__valle.tele.mirones.este.id);
     assert.ok(cual.startsWith('rato:') ? tomada.startsWith('rato:') : tomada === `toma:${cual}`, `${nombre}: no se pudo contar, y la tele se fue con otro (${tomada}; ${JSON.stringify(await p.evaluate(() => /** @type {any} */ (window).__valle.tele.mirones.tomada))})`);
@@ -67,7 +70,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
       await p.waitForFunction(() => /** @type {any} */ (window).__compra === 3);
     } else {
       const a = await Promise.race([/** @type {Promise<never>} */ (falla), p.evaluate(() => {
-        const w = /** @type {any} */ (window), v = w.__valle, de = performance.now(), { id: este, con } = v.tele.mirones.este, r = { lleno: 0, llena: '', sinCara: 0, cuandoCara: 0, tapada: 0, cuandoTapa: 0, ven: 0, miran: 0, sinVer: 0, cuandoVer: 0, linea: '', con: '', segundos: 0, dibujos: 0, cuando: 0, tiron: 0, donde: 0, gente: 9, quien: '', corte: '', sinEl: 0, cuandoEl: 0, roce: /** @type {any} */ (null) };
+        const w = /** @type {any} */ (window), v = w.__valle, de = performance.now(), { id: este, con } = v.tele.mirones.este, r = { lleno: 0, llena: '', sinCara: 0, cuandoCara: 0, tapada: 0, cuandoTapa: 0, quienTapa: '', ven: 0, miran: 0, sinVer: 0, cuandoVer: 0, linea: '', con: '', segundos: 0, dibujos: 0, cuando: 0, tiron: 0, donde: 0, gente: 9, quien: '', corte: '', sinEl: 0, cuandoEl: 0, tabla: 9, cuandoTabla: 0, partida: 0, cuandoParte: 0, llego: false, roce: /** @type {any} */ (null) };
         /** @type {any} */
         let antes = null, ult = de, antesT = de, sinEl = 0, sinCara = 0, tapada = 0, sinVer = 0;
         /** @type {number[][]} */
@@ -86,6 +89,17 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
             // Dónde está la cámara de verdad, también mientras va y viene. De cada quien, lo que hay hasta su cuerpo: un poste redondo de los pies a la coronilla.
             const c = w.__cam.position.toArray(), M = w.__cam.matrixWorld.elements, mira1 = { d: [-M[8], -M[9], -M[10]], cerca: w.__cam.near, t: Math.tan((w.__cam.fov * Math.PI) / 360), as: w.__cam.aspect };
             camino.push([s1, ...c, mira1]);
+            // (816) El letrero, mientras está plantado, es una pared más. Y si el cartero le trae la carta, al colgarla se ven los dos enteros.
+            const L = v.tele.letrero, B = L?.dePie && L.caja()?.map((/** @type {any} */ k) => k.toArray()), carta = v.tele.cartero?.horas;
+            if (B) {
+              const l1 = Math.hypot(...[0, 1, 2].map((i) => Math.max(0, Math.min(B[0][i], B[1][i]) - c[i], c[i] - Math.max(B[0][i], B[1][i]))));
+              if (l1 < r.tabla) Object.assign(r, { tabla: l1, cuandoTabla: s1 });
+              if (carta && v.tele.va === 1 && v.vista === 'acto' && v.tele.mirones.reloj > carta.cuelga - 1 && v.tele.mirones.reloj < carta.va) {
+                r.llego = true;
+                const fuera = [0, 1].some((i) => [0, 1].some((j) => { const e = [B[i][0] - c[0], B[j][1] - c[1], B[0][2] - c[2]], l2 = -(e[0] * M[8] + e[1] * M[9] + e[2] * M[10]); return l2 < 0.5 || Math.abs(e[0] * M[0] + e[1] * M[1] + e[2] * M[2]) > l2 * mira1.t * mira1.as || Math.abs(e[0] * M[4] + e[1] * M[5] + e[2] * M[6]) > l2 * mira1.t; }));
+                if (fuera && v.tele.mirones.este?.con?.includes('cartero')) Object.assign(r, { partida: r.partida + (t - antesT) / 1000, cuandoParte: s1 });
+              }
+            }
             for (const g of v.tele.mirones.gente) { const l1 = Math.hypot(Math.max(0, Math.hypot(g.x - c[0], g.z - c[2]) - 0.36 * g.alto), Math.max(0, g.y - c[1], c[1] - g.y - g.alto)); if (l1 < r.gente) Object.assign(r, { gente: l1, quien: `${g.quien} a los ${s1.toFixed(1)} s` });
               // Y nadie cortado por el plano cercano: se le vería por dentro.
               for (let k = 0.1; k < 1 && !r.corte; k += 0.2) for (const m of [-0.3, 0, 0.3]) { const q = [g.x + m * g.alto * mira1.d[2] - c[0], g.y + k * g.alto - c[1], g.z - m * g.alto * mira1.d[0] - c[2]], f = 0.3 * g.alto; if (w.__roces.corta(q.map((x, i) => x - f * mira1.d[i]), mira1)) { r.corte = `${g.quien}, a los ${s1.toFixed(1)} s`; break; } } }
@@ -113,7 +127,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
               r.miran += t - antesT; if (se === '#') { r.ven += t - antesT; sinVer = 0; } else sinVer += t - antesT;
               if (sinVer / 1000 > r.sinVer) Object.assign(r, { sinVer: sinVer / 1000, cuandoVer: s1 });
               if (sinCara / 1000 > r.sinCara) Object.assign(r, { sinCara: sinCara / 1000, cuandoCara: s1 });
-              if (tapada / 1000 > r.tapada) Object.assign(r, { tapada: tapada / 1000, cuandoTapa: s1 });
+              if (tapada / 1000 > r.tapada) Object.assign(r, { tapada: tapada / 1000, cuandoTapa: s1, quienTapa: enteras.map((/** @type {any} */ k) => { const x = (k.f.x0 + k.f.x1) / 2, y = (k.f.y0 + k.f.y1) / 2; return todos.filter((/** @type {any} */ o1) => o1.g !== k.g && o1.q.l < k.f.l - 0.5 && x > o1.q.x0 && x < o1.q.x1 && y > o1.q.y0 && y < o1.q.y1).map((/** @type {any} */ o1) => o1.g.quien); }).join() });
             }
             // El gato, desde que se llega: en el cuadro, y nadie delante más de un segundo.
             if (este === 'toma:gato' && s1 > 5) {
@@ -134,12 +148,15 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
       assert.ok(a.tiron < 0.02, `${nombre}: la cámara da un tirón de ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s`);
       assert.ok(a.gente > 1, `${nombre}: la cámara pasa a ${a.gente.toFixed(2)} m de ${a.quien}`);
       assert.ok(a.roce.m > 1, `${nombre}: la cámara pasa a ${a.roce.m.toFixed(2)} m de algo (${a.roce.que}, en ${a.roce.donde}) a los ${a.roce.s.toFixed(1)} s`);
+      assert.ok(a.tabla > 1, `${nombre}: la cámara pasa a ${a.tabla.toFixed(2)} m del letrero, a los ${a.cuandoTabla.toFixed(1)} s`);
+      assert.ok(a.partida < 0.3, `${nombre}: con la carta colgada, el letrero sale partido ${a.partida.toFixed(1)} s, hasta los ${a.cuandoParte.toFixed(1)}`);
+      if (cual === 'rato:carta') assert.ok(a.llego, `${nombre}: el cartero no llegó al letrero con su carta`);
       assert.ok(!a.corte && !a.roce.corte, `${nombre}: se ve algo cortado por estar demasiado cerca (${a.corte || a.roce.corte})`);
       assert.ok(a.lleno <= 0.25, `${nombre}: ${a.llena}, llena ${Math.round(a.lleno * 100)} % del cuadro`);
       // (816) Si se va con alguien, se le ve la cara al menos dos de cada tres segundos, y nunca faltan más de cuatro seguidos.
       if (a.con.trim() && cual !== 'gato') assert.ok(a.ven / a.miran >= 0.66 && a.sinVer <= 4, `${nombre}: se le ve la cara el ${Math.round((a.ven / a.miran) * 100)} % del tiempo, y faltan ${a.sinVer.toFixed(1)} s seguidos, hasta los ${a.cuandoVer.toFixed(1)}: ${a.linea}`);
       assert.ok(a.sinCara <= 3, `${nombre}: ${a.sinCara.toFixed(1)} s seguidos sin una cara entera, hasta los ${a.cuandoCara.toFixed(1)}`);
-      assert.ok(a.tapada <= 1, `${nombre}: le tapan la cara ${a.tapada.toFixed(1)} s seguidos, hasta los ${a.cuandoTapa.toFixed(1)}`);
+      assert.ok(a.tapada <= 1, `${nombre}: le tapan la cara ${a.tapada.toFixed(1)} s seguidos, hasta los ${a.cuandoTapa.toFixed(1)} (${a.quienTapa})`);
       assert.ok(a.sinEl <= 1, `${nombre}: ${a.sinEl.toFixed(1)} s seguidos sin ver al gato, hasta los ${a.cuandoEl.toFixed(1)}`);
       console.log(`${nombre}: ${a.segundos.toFixed(1)} s, hasta ${a.dibujos} dibujos a los ${a.cuando.toFixed(1)} s, el mayor tirón ${a.tiron.toFixed(4)} a los ${a.donde.toFixed(1)} s; lo más cerca, ${a.quien} (${a.gente.toFixed(2)} m) y ${a.roce.que ? `${a.roce.que} en ${a.roce.donde} (${a.roce.m.toFixed(2)} m, a los ${a.roce.s.toFixed(1)} s)` : 'ninguna cosa a menos de 1.2 m'}; quien más llena, ${a.llena || 'nadie'} (${Math.round(a.lleno * 100)} %); sin cara entera, ${a.sinCara.toFixed(1)} s; tapada, ${a.tapada.toFixed(1)} s${cual === 'gato' ? `; sin verlo, ${a.sinEl.toFixed(1)} s` : ''}`);
     }

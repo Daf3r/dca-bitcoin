@@ -42,7 +42,7 @@ const PEGADO = 9, PRONTO = 20, DE_VUELTA = -230;
 
 /**
  * Lo que pasa: `lleva` y `falta`, en segundos (negativo, si aún no empieza; `Infinity`, si no se sabe); `viveza`, de 0 a 1.
- * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[], gente?: any[], quienes?: any[], sigue?: any }} Acto
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[], gente?: any[], quienes?: any[], sigue?: any, rato?: string }} Acto
  * `lugar`: la vista que ya tiene (montar.js: VISTAS); `plano`: su cámara, si es suya; sin ninguna de las dos, se le busca.
  */
 /** @type {Map<string, (v: any) => { actos?: Acto[], de?: string, son?: any[] } | null>} */
@@ -313,6 +313,8 @@ export function actos(v) {
   const cuadro = () => new Promise((ya) => { v.alCuadro(ya); });
   /** Hasta que se sepa qué estorba: recién abierta la tele tarda unos segundos, y pedirle algo entonces la dejaba en la portada. */
   async function sabe() { for (const de = v.reloj; !tapa.lista(v.momento); await cuadro()) if (v.apagado || v.reloj - de > 10) return false; return true; }
+  /** (811) A quiénes de la familia se puede acompañar ahora: los que andan abajo, y el cachorrito también si cocina en la plaza, que ahí va con los vecinos. */
+  const deLosSuyos = (/** @type {Map<any, string>} */ c, /** @type {string} */ de) => gente.filter((q) => (q.quien === 'peluche' && c.get(q.s) !== 'hermanos' && v.seVa(q.s) > DURA) || (!v.her.anda?.van && c.get(q.s) === 'hermanos' && (q.y < EN_SU_NIEVE || (de === 'peluche' && (q.anda > 0.2 || q.mueve > 0.3)))));
   return {
     /** Mira a todos: va en cada cuadro, y solo trabaja cuatro veces por segundo. */
     mira,
@@ -322,6 +324,8 @@ export function actos(v) {
       const { c, l } = clases(), gs = grupos(c).filter((x) => x.viveza > 0.24).slice(0, 7), falta = gs.filter((x) => !planoDe(x));
       if (falta.length && tapa.lista(v.momento) && !buscando) buscale(falta[turno++ % falta.length]);
       for (const x of gs) { const q = planoDe(x); if (q?.plano) l.push({ id: x.id, clase: x.clase, viveza: x.viveza * tope(1.25 - q.plano.mal * 0.3, 0.3, 1), lleva: 30, falta: Infinity, recien: min(...x.g.map((/** @type {any} */ q1) => q1.recien)), plano: q.plano, quienes: x.g.map((/** @type {any} */ q1) => q1.s), con: x.g.map((/** @type {any} */ q1) => q1.quien) }); }
+      // (810) Y un rato con cada uno de la familia: todos juntos salen una vez cada diez minutos, y así se les ve más sin que se repita. El camino se busca al ir.
+      for (const quien of [...CUATRO, 'peluche']) { const q = deLosSuyos(c, quien).find((x) => x.quien === quien); if (q) l.push({ id: `rato:${quien}`, clase: 'hermanos', rato: quien, viveza: 0.4 + 0.5 * min(1, q.mueve + q.anda), lleva: 30, falta: v.seVa(q.s), con: [quien] }); }
       for (const a of l) if (/** @type {any} */ (a).prado) Object.assign(a, enElPrado());
       for (const a of l) if (a.plano) a.lejos = a.plano.p.distanceTo(v.cam.position);
       return l;
@@ -337,26 +341,27 @@ export function actos(v) {
     },
     /** (811) «Un rato con…»: a quién se acompaña, y desde dónde. `de`: 'hermano', uno distinto cada día (`n`); 'peluche', el cachorrito; 'vecino', alguien del pueblo: primero quien va de un lugar a otro, después quien trabaja con las
      * manos y, si no hay nadie más, quien está parado. Si el cartero acaba de salir con su carta, es él, hasta que la cuelga y se va. Si los de la familia están sentados en su nieve, que ya se ve en su vista, se va con un vecino. Si a nadie se le ve bien, nada. `en`: los segundos que faltan para que empiece su gesto.
-     * @param {string} de @param {number} n @returns {Promise<(Acto & { dura: number, en: () => number }) | null>} */
-    async rato(de, n) {
+     * @param {string} de @param {number} n @param {boolean} [solo] con ese o con nadie @returns {Promise<(Acto & { dura: number, en: () => number }) | null>} */
+    async rato(de, n, solo = false) {
       if (!(await sabe())) return null;
       mira();
-      const { c } = clases(), a = v.her.anda, abajo = (/** @type {any} */ q) => q.y < EN_SU_NIEVE || (de === 'peluche' && (q.anda > 0.2 || q.mueve > 0.3)), suyos = gente.filter((q) => (q.quien === 'peluche' && c.get(q.s) !== 'hermanos' && v.seVa(q.s) > DURA) || (!a?.van && c.get(q.s) === 'hermanos' && abajo(q))); // el que cocina en la plaza va con los vecinos
+      const { c } = clases(), suyos = deLosSuyos(c, de);
       const turno1 = (/** @type {any} */ q) => (CUATRO.indexOf(q.quien) + n) % 4;
       const enElGlobo = (/** @type {any} */ q) => { const b = globo(); return Boolean(b && hypot(b.x - q.x, b.z - q.z) < 2.5 && q.y > b.y - 1); };
       let l = suyos.filter((q) => (de === 'hermano' ? CUATRO.includes(q.quien) : q.quien === de)).sort((x, z) => turno1(x) - turno1(z));
+      if (!l.length && solo) return null;
       if (!l.length) {
         const nivel = (/** @type {any} */ q) => (enElGlobo(q) && v.despega < PRONTO && v.despega > DE_VUELTA ? 3 : viaja(q.s) > 0.4 ? 2 : q.mueve > 0.2 ? 1 : 0), azar = (/** @type {any} */ q) => abs(sin((n + 1) * 12.9 + [...q.quien].reduce((h, x) => h * 7 + x.charCodeAt(0), 1) * 0.37));
         l = gente.filter((q) => !c.has(q.s) && v.seVa(q.s) > DURA + ESPERA).sort((x, z) => nivel(z) - nivel(x) || azar(x) - azar(z));
       }
-      const carta = de === 'vecino' && v.cartero?.horas, reparte = carta && !carta.vuelve && v.reloj < carta.llega - 4 && gente.find((q) => q.quien === 'cartero' && c.get(q.s) === undefined);
+      const carta = de === 'vecino' && v.cartero?.horas, reparte = carta && !carta.vuelve && carta.va - v.reloj > 34 && /* si ya casi llega, no da tiempo de ir con él */ gente.find((q) => q.quien === 'cartero' && c.get(q.s) === undefined);
       // Ya colgada, vuelve de espaldas por el prado: ese rato es de otro. (816)
       if (v.cartero?.horas) l = l.filter((q) => q.quien !== 'cartero');
       if (reparte) l = [reparte, ...l];
       probados = [];
-      const deAlLado = (/** @type {any} */ s1, /** @type {string} */ clase, hasta = AL_LADO) => { const q = gente.find((w) => w.s === s1); if (!q) return []; const l = gente.filter((w) => w.s !== s1 && (c.get(w.s) ?? 'vecinos') === clase && abs(w.y - q.y) < 2.5 && v.seVa(w.s) > 20).map((w) => ({ w, d: hypot(w.x - q.x, w.z - q.z) })).filter((x) => x.d > 2), cerca = l.filter((x) => x.d < hasta); return (cerca.length ? cerca : l.filter((x) => x.d < 2 * hasta)).map((x) => x.w); }; // si al lado no hay nadie, el que quede más allá
+      const deAlLado = (/** @type {any} */ s1, /** @type {string} */ clase, hasta = AL_LADO) => { const q = gente.find((w) => w.s === s1); if (!q) return []; const l = gente.filter((w) => w.s !== s1 && !(v.cartero?.horas && w.quien === 'cartero') && (c.get(w.s) ?? 'vecinos') === clase && abs(w.y - q.y) < 2.5 && v.seVa(w.s) > 20).map((w) => ({ w, d: hypot(w.x - q.x, w.z - q.z) })).filter((x) => x.d > 2), cerca = l.filter((x) => x.d < hasta); return (cerca.length ? cerca : l.filter((x) => x.d < 2 * hasta)).map((x) => x.w); }; // si al lado no hay nadie, el que quede más allá
       for (const q of l.slice(0, 6)) {
-        const { s, quien } = q, clase = c.get(s) ?? 'vecinos', vuela = enElGlobo(q), lleva = q === reparte ? { llega: /** @type {any} */ (carta).llega, x: v.letrero.en.x } : null, quieto = !vuela && !lleva && q.anda < 0.25 && viaja(s) < 0.4;
+        const { s, quien } = q, clase = c.get(s) ?? 'vecinos', vuela = enElGlobo(q), lleva = q === reparte ? { llega: /** @type {any} */ (carta).llega, x: v.letrero.en.x, z: v.letrero.en.z, borde: v.letrero.caja()[0].x } : null, quieto = !vuela && !lleva && q.anda < 0.25 && viaja(s) < 0.4;
         // Con quién se sigue: el que más hace de los que tiene al lado.
         // El rato del cachorrito es suyo hasta el final. (816)
         const suyo = quien === de && de === 'peluche';
@@ -364,7 +369,7 @@ export function actos(v) {
         const sigue = acompana(v, { tapa, nota, camara, deFaroles, pantalla: enPantalla, mira, gente: () => gente, suyos: (/** @type {any} */ x, /** @type {any} */ z) => (c.get(x) ?? '') === (c.get(z) ?? ''), globo, seVa: v.seVa, otros: (/** @type {any} */ s1) => (suyo ? [] : deAlLado(s1, clase, v.seVa(s1) < 30 ? 4 * AL_LADO : AL_LADO)).filter((w) => w.mueve > 0.2 || w.anda > 0.3) }, s, { luego: luego?.s, quieto, vuela, lleva });
         const mal = await aRatos(sigue.elige(), v);
         probados.push([quien, mal]);
-        if (mal < 2.8) return { id: `rato:${quien}`, clase, viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], con: [quien], sigue, dura: lleva ? /** @type {any} */ (carta).va - 2 - v.reloj : quieto ? (luego ? DURA_DOS : suyo ? DURA_SUYO : DURA_UNO) : DURA, en: () => (vuela ? max(0, v.despega - 5) : empieza(s)) };
+        if (mal < (lleva ? 5 : 2.8)) return { id: `rato:${quien}`, clase, viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], con: [quien], sigue, dura: lleva ? /** @type {any} */ (carta).va - 2 - v.reloj : quieto ? (luego ? DURA_DOS : suyo ? DURA_SUYO : DURA_UNO) : DURA, en: () => (vuela ? max(0, v.despega - 5) : empieza(s)) };
       }
       return null;
     },
@@ -441,7 +446,7 @@ export function actos(v) {
       return { p: pp, o: oo, fov, aire: 0.22 };
     },
     /** Para las pruebas. */
-    get gente() { mira(); return gente; }, get buscando() { return buscando; }, get probados() { return probados; }, get tomada() { return tomada; }, get mirador() { return v.mirador; }, viaja: (/** @type {any} */ q) => viaja(q.s), encuadra(/** @type {any[]} */ g) { const va = busca(g); let q; do q = va.next(); while (!q.done); return q.value; }, grupos: () => { mira(); return grupos(clases().c); }, tapa,
+    get gente() { mira(); return gente; }, get reloj() { return v.reloj; }, get buscando() { return buscando; }, get probados() { return probados; }, get tomada() { return tomada; }, get mirador() { return v.mirador; }, viaja: (/** @type {any} */ q) => viaja(q.s), encuadra(/** @type {any[]} */ g) { const va = busca(g); let q; do q = va.next(); while (!q.done); return q.value; }, grupos: () => { mira(); return grupos(clases().c); }, tapa,
   };
 }
 const centro = (/** @type {any[]} */ g, /** @type {'x' | 'z'} */ k) => g.reduce((s, q) => s + q[k], 0) / g.length, idDe = (/** @type {any[]} */ g) => `con:${g.map((h) => h.quien).sort().join('+')}`;

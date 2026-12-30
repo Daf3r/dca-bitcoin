@@ -42,6 +42,7 @@ try {
         const vistos = /** @type {any[]} */ ([{ id: 'casa', parte: 'casa', lugar: 'portada', desde: 0, hasta: Infinity }]), viejos = /** @type {any[]} */ ([{ lugar: 'portada', desde: 0, hasta: Infinity }]);
         // A quién parte el borde de la pantalla, de los que se fue a ver y de los que solo estaban ahí; con el vuelo ya terminado.
         const borde = { mira: 0, suyos: 0, otros: 0 }, corta = (/** @type {any} */ q) => { const x = q.cara.clone().project(a.cam), w = (0.4 * q.alto) / (q.cara.distanceTo(a.cam.position) * Math.tan((a.cam.fov * Math.PI) / 360) * a.cam.aspect); return x.z < 1 && Math.abs(Math.abs(x.x) - 1) < w && Math.abs(x.y) < 1; };
+        const luego = /** @type {Record<string, number>} */ ({});
         let toca = 45, tocaba = 120, antes = ['portada'], momento = '', quieto = 0;
         v.ve('portada', 0);
         for (let i = 0; i < min * 60; i++) {
@@ -51,11 +52,15 @@ try {
           cada(i);
           await cuadros();
           const { tren, falta, cohetes } = v.suena, q = v.hermanos, d = { h, momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: hoy.temporada?.milpa, faena: hoy.temporada?.faena, azacuanes: hoy.temporada?.azacuanes, lluvia: hoy.tiempo?.lluvia, arco: hoy.tiempo?.arco, orilla: v.hayOrilla, estrellas: v.suena.estrellas, tres: Boolean(q?.fuera && !q.van), cena: q?.cena, pesca: Boolean(v.suena.pesca) };
-          const este = v.tele.acto, p = planoDeTele({ ...d, actos: v.tele.actos(), este, lejos: v.tele.lejos }, { vistos: vistos.slice(-60), ahora: i, toca });
+          const este = v.tele.acto, p = planoDeTele({ ...d, actos: v.tele.actos().filter((/** @type {any} */ x) => !(luego[x.rato] > i)), este, lejos: v.tele.lejos }, { vistos: vistos.slice(-60), ahora: i, toca });
           // Que lo que se mira se mueva: un oso que hace algo, no un rótulo.
           if (este?.quienes && i - vistos.at(-1).desde > 5) { borde.mira++; if (este.quienes.some(corta)) borde.suyos++; if (v.tele.mirones.gente.some((/** @type {any} */ x) => !este.quienes.includes(x) && x.cara.distanceTo(a.cam.position) < 55 && corta(x))) borde.otros++; }
           if (este?.viveza > 0.2) quieto = 0; else if (este) quieto++;
-          if (p) {
+          // (810) Un rato con uno de la familia: el camino se busca al ir, y si no se le ve bien, no se va.
+          const con = p?.acto?.rato;
+          let suyo = /** @type {any} */ (null);
+          if (con) { let ya = false; v.tele.rato(con, 0, true).then((/** @type {any} */ x) => { suyo = x; ya = true; }); for (let k = 0; k < 900 && !ya; k++) { for (const f of v.tele.ratos.splice(0)) f(); await null; await null; } if (suyo) Object.assign(p, { id: suyo.id, acto: suyo, segundos: suyo.dura }); else luego[con] = i + 150; }
+          if (p && (!con || suyo)) {
             Object.assign(vistos.at(-1), { hasta: i, quieto });
             vistos.push({ id: p.id, parte: p.parte, lugar: p.lugar, clase: p.acto?.clase, desde: i, hasta: Infinity });
             toca = p.segundos;
@@ -96,7 +101,11 @@ try {
       console.log(`${n}, de día · antes: ${pone(q0)} · ahora: ${pone(q)} (${sale.tardo} s)`);
       if (ENTERO) { console.log(`${n}, por lugar · antes: ${pone(reparte(todo(tramos, 'antes'), 'lugar'))}\n${n}, por lugar · ahora: ${pone(reparte(todo(tramos, 'ahora'), 'lugar'))}`); return; }
       cumple(q.casa > 0.22 && q.casa < 0.38, `${n}: la portada, un tercio del tiempo: ${Math.round(q.casa * 100)} %`);
-      cumple((q.hermanos ?? 0) > 0.2 && q.hermanos < 0.4, `${n}: los hermanos y Puppy, donde anden: ${Math.round((q.hermanos ?? 0) * 100)} %`);
+      cumple((q.hermanos ?? 0) >= 0.25 && q.hermanos <= 0.36, `${n}: los hermanos y Puppy, donde anden: ${Math.round((q.hermanos ?? 0) * 100)} %`);
+      // (816) Mientras la cámara pasea no hay ningún dato a la vista: se vuelve seguido.
+      let sin = 0, peor = 0;
+      for (const x of tramos) { sin = 0; for (const y of x.ahora) { sin = y.parte === 'casa' ? 0 : sin + y.dura; peor = Math.max(peor, sin); } }
+      cumple(peor <= 90, `${n}: lo más que está sin volver a la portada: ${peor} s`);
       cumple((q.plaza ?? 0) > 0.15 && q.plaza < 0.36, `${n}: la plaza y sus vecinos: ${Math.round((q.plaza ?? 0) * 100)} %`);
     }
     const orilla = [...tramos, ...(nuevo ? [nuevo] : [])].reduce((r, x) => ({ mira: r.mira + x.borde.mira, suyos: r.suyos + x.borde.suyos, otros: r.otros + x.borde.otros }), { mira: 0, suyos: 0, otros: 0 });

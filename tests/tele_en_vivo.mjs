@@ -54,7 +54,7 @@ const APUNTA = () => {
 };
 const b = await chromium.launch(), mundo = process.env.MUNDO || 'valle';
 async function tele(/** @type {string} */ url, hora = 10) {
-  const { p, abrir, cerrar } = await pagina(b, url, { width: 1920, height: 1080, hora, config: { tresd: '3d' } });
+  const { p, abrir, cerrar } = await pagina(b, url, { width: 1920, height: 1080, hora, config: { tresd: '3d', 'tv.atardecer': '2026-03-10' } }); // hoy el de las seis ya se vio: que empiece cuando se le pida
   p.setDefaultTimeout(100_000);
   for (const f of [sinTarjeta, appSinTarjeta, RELOJ, APUNTA]) await p.addInitScript(f);
   await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;').replace('reloj = window.setInterval(paso, 1000);', 'window.__paso = paso; window.__parrilla = parrilla;') }); });
@@ -198,8 +198,33 @@ async function sinQuerer() {
   await cerrar();
   console.log('tele_en_vivo: el ratón y las otras ventanas no cortan nada');
 }
+/** (816) El atardecer de las seis: se hace de noche y vuelve la tarde, pero la hora es la misma y el pueblo sigue en lo suyo. Una compra lo corta. */
+async function deSeis() {
+  const { p, cerrar } = await tele(s.url, 18.04);
+  await pasan(p, 4); // cada mapa trae sus escenas aparte: en el primer segundo la plaza aún no es la suya
+  const como = () => p.evaluate(() => { const w = /** @type {any} */ (window), v = w.__valle; return { oscuro: v.tele.oscuro, momento: v.momento, hora: w.libroCielo.hora() }; }), antes = await como();
+  assert.ok(await p.evaluate(() => /** @type {any} */ (window).__tele.atardece()), 'a las seis, en la portada, empieza el atardecer');
+  const luces = [];
+  for (let i = 0; i < 13; i++) { await pasan(p, 1); luces.push((await como()).oscuro); }
+  assert.ok(luces.at(-1) > antes.oscuro + 0.3 && luces.every((x, i) => !i || x > luces[i - 1] - 0.01) && Math.max(...luces.map((x, i) => x - (luces[i - 1] ?? antes.oscuro))) < 0.25, `la noche cae poco a poco: ${luces.map((x) => x.toFixed(2)).join(' ')}`);
+  const noche = await como();
+  assert.deepEqual({ ...noche, oscuro: 0 }, { ...antes, oscuro: 0 }, 'es la misma hora y la plaza sigue en lo suyo');
+  await pasan(p, 14);
+  assert.ok(Math.abs((await como()).oscuro - antes.oscuro) < 0.02, 'y vuelve la luz de la tarde');
+  // La segunda vez lo empieza la propia tele, como cada tarde.
+  await p.evaluate(() => localStorage.removeItem('libro.tv.atardecer'));
+  await p.waitForFunction(() => localStorage.getItem('libro.tv.atardecer') === '2026-03-10');
+  await pasan(p, 8);
+  assert.ok((await como()).oscuro > antes.oscuro + 0.05, 'cada tarde empieza solo');
+  assert.ok(await p.evaluate(() => { const w = /** @type {any} */ (window); w.__compra = 0; return w.__tele.compra({ antes: w.__R.sats - 25_000, alSalir() {}, alLlegar() {}, alVolver() {}, alTerminar() { w.__compra = 3; } }); }), 'una compra gana también al atardecer');
+  await p.waitForFunction(() => /** @type {any} */ (window).__compra === 3);
+  assert.ok(Math.abs((await como()).oscuro - antes.oscuro) < 0.02, 'y con ella vuelve la tarde');
+  await cerrar();
+  console.log(`tele_en_vivo, ${mundo}: el atardecer de las seis mueve solo la luz`);
+}
 try {
   if (mundo === 'valle') await sinQuerer();
+  await deSeis();
   await Promise.all(ESCENAS.flatMap(([cual, hora, dura, compras]) => {
     const nombre = typeof cual === 'number' ? 'la cámara del tiempo' : cual;
     // Cómo se corta una escena es lo mismo en los tres mapas: se prueba en el valle.

@@ -68,6 +68,8 @@ function llega() {
 }
 /** De qué parte del reparto es cada vista. @type {Record<string, string>} */
 const PARTE = { portada: 'casa', plaza: 'plaza', tres: 'hermanos', cumbre: 'hermanos' };
+/** (810) A quien ahora no se le ve bien, se le vuelve a buscar en un rato. @type {Map<string, number>} */
+const luego = new Map(), OTRO_RATO = 150;
 /** Cada segundo: el director dice si toca ir a otro lugar. */
 function paso() {
   if (viva && raiz.dataset.tvDuerme === '1') cedeA(() => raiz.removeAttribute('data-tv-vuela'), true); // se durmió a medio camino: al despertar es hoy
@@ -75,10 +77,12 @@ function paso() {
   const h = cielo.hora();
   if (valle && h >= 4.4 && h < 5.08 && raiz.dataset.efectos === 'todos' && turnoA(parrilla(), 5 * 60 + 5)?.programa?.id === 'amanece') valle.tele.madruga();
   if (!valle || volando || tapada() || document.hidden || (lugar === 'portada' && valle.tele.cartero?.aLaVista)) return; // el cartero cuelga su carta y la cámara no se va; si iba con él, vuelve cuando le toca (816)
-  const { tren, falta, cohetes } = valle.suena, lleva = ahora() - desde, { temporada, tiempo } = hoyDelValle(), andan = valle.hermanos, actos = valle.tele.actos();
+  const { tren, falta, cohetes } = valle.suena, lleva = ahora() - desde, { temporada, tiempo } = hoyDelValle(), andan = valle.hermanos, actos = valle.tele.actos().filter((/** @type {any} */ a) => !a.rato || (puede() && !(luego.get(a.rato) > ahora())));
   if (lugar === 'plaza' && lleva > 4) nombra();
   const p = planoDeTele({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: temporada.milpa, faena: temporada.faena, azacuanes: temporada.azacuanes, lluvia: tiempo.lluvia, arco: tiempo.arco, orilla: valle.hayOrilla, estrellas: valle.suena.estrellas, tres: Boolean(andan?.fuera && !andan.van), cena: andan?.cena, pesca: Boolean(valle.suena.pesca), actos, este: valle.tele.acto, lejos: valle.tele.lejos }, { vistos, ahora: ahora(), toca });
-  if (p) ve(p.lugar, p.calma, p.segundos, p);
+  const con = p?.acto?.rato;
+  if (con) pasea(async () => { const a = await valle.tele.rato(con, 0, true); if (!a) luego.set(con, ahora() + OTRO_RATO); return a; });
+  else if (p) ve(p.lugar, p.calma, p.segundos, p);
 }
 
 // ── (681, 682) El vuelo de la compra y la meta ──
@@ -88,7 +92,7 @@ const SALE = 1.2, VUELA = 5, QUEDA = 5, ALZA = 4, ARRIBA = 6;
 let volando = null;
 /** Un vuelo es una tanda: si se sale de la tele, lo que quedaba por hacer no se hace. Se espera a que pase algo, no a que pasen los segundos: un aparato lento tarda más en volar. */
 function tanda(/** @type {(() => void) | undefined} */ siCae) {
-  const mia = { siCae }, hasta = (/** @type {() => boolean} */ listo) => new Promise((ya, no) => { const mira = () => (volando !== mia ? no(mia) : listo() ? ya(true) : setTimeout(mira, 60)); mira(); });
+  const mia = { siCae }, hasta = (/** @type {() => boolean} */ listo, cada = 60) => new Promise((ya, no) => { const mira = () => (volando !== mia ? no(mia) : listo() ? ya(true) : setTimeout(mira, cada)); mira(); });
   volando = mia;
   return { hasta, dura: (/** @type {number} */ s) => { const t = ahora() + s; return hasta(() => ahora() >= t); }, hace: (/** @type {() => Promise<void>} */ f) => { f().catch((e) => { if (e === mia) return; if (volando === mia) sigueConOtra(); throw e; }); } };
 }
@@ -201,6 +205,24 @@ function pasea(busca) {
   });
   return true;
 }
+/** (816) El atardecer de las seis: el sol baja y se encienden los faroles en un cuarto de minuto, y la tarde vuelve despacio. Se mueve solo la luz: con la hora entera, el pueblo cambiaba de escena de golpe. Devuelve si pudo. */
+const CAE = 14, SE_VE = 3, VUELVE = 5;
+function atardece() {
+  if (!puede() || lugar !== 'portada' || !valle.enPortada) return false;
+  const t = tanda(), v = valle, de = ahora(), h0 = cielo.hora();
+  previa = volando;
+  t.hace(async () => {
+    try {
+      await t.hasta(() => { const u = Math.min(1, (ahora() - de) / CAE); v.tele.ocaso(h0 + (19.4 - h0) * u * u * (3 - 2 * u)); return u === 1; }, 16);
+      await t.dura(SE_VE);
+    } finally { v.tele.ocaso(null); }
+    await t.dura(VUELVE);
+    volando = previa = null;
+    desde = ahora();
+    toca = AL_ABRIR;
+  });
+  return true;
+}
 /** La parrilla de hoy, con lo que ya está montado. Se rehace si cambia el día o el libro. */
 let deHoy = { clave: '', lista: [] };
 function parrilla() {
@@ -300,7 +322,7 @@ export function enTele(suyo, campos) {
   suyo.tele.siCae(sigueConOtra);
   suyo.raton(0, 0);
   tele.letrero = suyo.tele.letrero;
-  Object.assign(tele, { compra, meta, reparte, turno, envivo, rato, toma, historia, pasa, claro: () => suyo.tele.claro, cielo: (/** @type {number[]} */ ...q) => suyo.tele.cielo(...q) });
+  Object.assign(tele, { compra, meta, reparte, turno, atardece, envivo, rato, toma, historia, pasa, claro: () => suyo.tele.claro, cielo: (/** @type {number[]} */ ...q) => suyo.tele.cielo(...q) });
   tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);
@@ -329,7 +351,7 @@ export function enTele(suyo, campos) {
     raiz.removeAttribute('data-tv-pasea');
     cartel.remove();
     suyo.tele.saluda(false);
-    tele.ir = tele.claro = tele.cielo = tele.letrero = tele.compra = tele.meta = tele.reparte = tele.turno = tele.envivo = tele.historia = tele.pasa = tele.pasado = null;
+    tele.ir = tele.claro = tele.cielo = tele.letrero = tele.compra = tele.meta = tele.reparte = tele.turno = tele.atardece = tele.envivo = tele.historia = tele.pasa = tele.pasado = null;
     raiz.removeAttribute('data-tv-vuela');
     if (lugar !== 'portada' || volando) suyo.ve('portada', 1.2);
     volando = null;

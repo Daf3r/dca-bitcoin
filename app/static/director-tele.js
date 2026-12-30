@@ -4,20 +4,22 @@
 import { FIESTA, interes, planoSiguiente } from './director-camara.js';
 
 /**
- * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[] }} Acto `lleva`, en segundos (negativo: aún no empieza);
- *   `falta`, `Infinity` si no se sabe; `recien`: hace cuánto se le vio por primera vez, si es alguien que llegó; `lejos`: los metros que hay de la cámara de ahora a la suya; `con`: quiénes salen, si se sabe
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[], rato?: string }} Acto `lleva`, en segundos (negativo: aún no empieza);
+ *   `falta`, `Infinity` si no se sabe; `recien`: hace cuánto se le vio por primera vez, si es alguien que llegó; `lejos`: los metros que hay de la cámara de ahora a la suya; `con`: quiénes salen, si se sabe; `rato`: a quién se acompaña (811), y a eso se sale siempre de la portada
  * @typedef {import('./director-camara.js').Pasa & { actos: Acto[], este?: { viveza: number, cabe: boolean } | null, lejos?: (lugar: string) => number, pesca?: boolean }} PasaTele `este`: cómo va lo que se mira; `lejos`: los metros que hay hasta un lugar; `pesca`: si hay quien pesque en el muelle
  * @typedef {{ id: string, parte: string, lugar: string, desde: number, hasta: number, con?: string[] }} Visto lo que ya se vio, en segundos del reloj de la tele
  * @typedef {{ id: string, parte: string, lugar: string, segundos: number, calma: number, acto?: Acto }} Plano
  */
 /** De cada cien segundos, cuántos toca a cada parte. */
-const DIA = { casa: 30, hermanos: 30, plaza: 23, funcion: 9, otros: 13 }, EN_FIESTA = { casa: 27, hermanos: 12, plaza: 48, funcion: 5, otros: 8 }, NOCHE = { casa: 42, hermanos: 20, plaza: 17, funcion: 6, otros: 18 }, SE_FUERON = { casa: 28, hermanos: 14, plaza: 8, funcion: 6, otros: 44 };
+const DIA = { casa: 30, hermanos: 36, plaza: 23, funcion: 9, otros: 13 }, EN_FIESTA = { casa: 27, hermanos: 12, plaza: 48, funcion: 5, otros: 8 }, NOCHE = { casa: 42, hermanos: 20, plaza: 17, funcion: 6, otros: 18 }, SE_FUERON = { casa: 28, hermanos: 14, plaza: 8, funcion: 6, otros: 44 };
 /** Lo que se recuerda para repartir, y lo que tarda en volver a apetecer lo mismo, en segundos. */
 const VENTANA = 1500, AL_ABRIR = 600, OLVIDA = 900;
 /** (810) Un lugar o un grupo no vuelve antes de esto: en la PC la tele está puesta todo el día, y lo mismo dos veces en cinco minutos cansa. Si no hay otra cosa que ver, en la portada se espera hasta tantos segundos, y entonces lo que lleve más sin verse, nunca antes de tantos. Con fiesta en la plaza se vuelve a ella más seguido: es lo que pasa ese día. */
 const NO_VUELVE = 600, ESPERA = 100, NI_ASI = 360, EN_LA_FIESTA = 150;
 /** Lo que se queda en cada parte, con el vuelo incluido. */
 const RATO = { casa: 40, hermanos: 78, plaza: 54, funcion: 58, otros: 42 };
+/** Un rato con uno solo: más o menos; lo que dura de verdad lo dice él (valle3d/fuente/actos.js: `DURA`). */
+const UN_RATO = 46;
 /** La plaza entera, sin fiesta, casi no se mueve: con menos basta. */
 const PLAZA_SOLA = 0.7;
 /** Los segundos que tarda un vuelo tranquilo: con ellos se sale a tiempo para llegar cuando algo empieza. */
@@ -95,7 +97,7 @@ export function planoDeTele(d, { vistos, ahora, toca }) {
   // Desde la portada se sale antes si algo está por empezar y hace falta verlo: se llega con el telón.
   const yaMero = enCasa && lleva > 20 && d.actos.some((a) => a.lleva < 0 && a.lleva > -VUELO - 3 && a.viveza > 0.8 && va[parteDe(a.clase)] < 1.1 && a.id === mejor?.a.id);
   if (lleva < toca && !acabado && !yaMero) return null;
-  const casa = () => ({ id: 'casa', parte: 'casa', lugar: 'portada', segundos: seQueda('casa', d) * min(1.15, max(0.55, 1 - (va.casa - 1) * 1.6)), calma: calma(99) }); // si ya se vio mucho, se pasa por ella y se sigue
+  const casa = () => ({ id: 'casa', parte: 'casa', lugar: 'portada', segundos: seQueda('casa', d) * min(1.15, max(0.55, 1 - (va.casa - 1) * 2.2)), calma: calma(99) }); // si ya se vio mucho, se pasa por ella y se sigue
   if (!mejor) return enCasa ? null : casa();
   // Se vuelve a la portada cuando le toca, y nunca se pasa mucho sin ella: ahí están los datos.
   const { a } = mejor, p = parteDe(a.clase), s = seQueda(p, d, a) + max(0, -a.lleva);
@@ -110,6 +112,7 @@ export function planoDeTele(d, { vistos, ahora, toca }) {
 /** @param {string} p @param {PasaTele} d @param {Acto} [a] */
 function seQueda(p, d, a) {
   const noche = d.h >= 19, fiesta = FIESTA.has(d.momento ?? '') || Boolean(d.cohetes);
+  if (a?.rato) return UN_RATO;
   if (p === 'casa') return d.cohetes || (d.arco ?? 0) > 0.3 || d.azacuanes || d.estrellas ? 75 : fiesta ? 34 : noche ? 54 : RATO.casa;
   return /** @type {any} */ (RATO)[p] * (noche ? 1.2 : 1) * (fiesta && a?.lugar === 'plaza' ? 1.5 : 1) * (a && a.viveza < 0.5 && !a.lugar ? 0.8 : 1) * (a?.id === 'plaza' && a.viveza < 1 ? PLAZA_SOLA : 1) * (a?.lugar && a.viveza > 1.3 ? 1.6 : 1);
 }

@@ -138,6 +138,7 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
       const [x, z] = luego1(q, w), C = new T.Vector3(x, q.y, z), { p, o } = toma(C, g, a, abre), F = camara(p, o, lente), van = m.gente().map((/** @type {any} */ x1) => { const [a1, b1] = luego1(x1, w); return { ...x1, x: a1, z: b1 }; });
       if (w === ANTES / 2) { n += tapan(p, C, van); continue; } // quien cruza corriendo
       n += encima(p, van, 1.6) * 5 + tapan(p, C, van) * (1.4 + min(1, sinCara * 0.4)) + espalda(p, x, z, vuelto(q, w)) * (1 + min(1, sinCara * 0.4));
+      if (lleva && !w && p.z < lleva.z + 3 && p.x > lleva.borde - 3) n += 6; // por detrás de la tabla no: habría que cruzarla para verla de frente (816)
       if (w > ANTES) break; // de más lejos, solo la gente
       // De alguien bajito, lo que le queda por encima también estorba: a ras de suelo no se sabe qué hay.
       n += (tapa.libre(p, 1.6) ? 0 : 6) + (1 - min(tapa.ve(p, { ...q, x, z }), tapa.ve(p, { ...q, x, y: q.y + q.alto * 0.4, z }))) * 5 + (tapa.bajoTecho(p) ? 3 : 0) + tapa.cerca(F, as, min(13, p.distanceTo(C) - 1.2)) * 6 + m.deFaroles(F, as, p.distanceTo(C)) * 1.2; // la cara también; lo de atrás no estorba
@@ -235,7 +236,7 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
       q = suyo();
       a.copy(aqui());
       // Se mira un poco adelante de por dónde va.
-      if (q) a.addScaledVector(q.rumbo, 1.1);
+      if (q) a.addScaledVector(q.rumbo, abre0 ? 1.1 : 2);
       if (t - conEl < pasa) a.lerpVectors(venia, a, paso(0, pasa, t - conEl)); else antesDe = null;
       // Mientras ande por el medio de la pantalla, la cámara no se mueve: con un niño corriendo alrededor de la fuente iba y venía.
       const holgura = quieto ? 0 : HOLGURA * (abre0 ? abre0 / 32 : 1) /* el gato va tan cerca que con menos ya se salía por abajo */, suelto = a.distanceTo(c), falta = suelto > holgura ? 1 - holgura / suelto : 0;
@@ -273,11 +274,13 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
           if (f === fin || n1 < finMal) { fin = f; finMal = n1; }
         }
       }
+      // Y mientras baja hacia la tabla, la cámara se queda de este lado de ella, que es por donde pasa él, y hasta donde se pueda se le ve la cara.
+      if (lleva && q && dt) { const { p } = toma(c, giro, alza), [x1] = luego1(q, 1); if (t < lleva.llega - 9) quiere = min(max(quiere, min(max(...[1.5, 3.5, 5.5].map((w) => vuelto(q, w))) - 1.2, 0.7)), Math.asin(tope((lleva.borde - 2.6 - x1) / hypot(p.x - c.x, p.z - c.z), -0.6, 1))); }
       // Lo que lleva, a donde lo lleva: se abre de frente, para que quepan los dos.
-      const L = lleva ? paso(lleva.llega - 7, lleva.llega - 1, t) : 0;
+      const L = lleva ? paso(lleva.llega - 9, lleva.llega - 2, t) : 0;
       if (L > 0) { quiere = 0.1; quiereA = 0.08; }
       // Al final se aleja y sube: se ve dónde estaba y con quién. Con el gato no: de la plaza llena se sale por arriba, al volver.
-      const k = lleva || abre0 ? 0 : paso(sale0, 1, u), cerca = quieto ? (dos ? paso(0.1, 0.24, u) * (1 - paso(0.4, 0.54, u)) + paso(0.6, 0.7, u) : paso(0.18, 0.42, u)) : 0, { p, o } = toma(L ? c.clone().setX(mezcla(c.x, lleva.x, 0.5 * L)) : c, giro, alza + fin[1] * k, mezcla(1 - (1 - GESTO) * cerca, fin[0], k) * (1 + 0.32 * L) * (quieto || abre0 ? 1 : 1 + 0.06 * sin(t * 0.26))); // y respira: aunque no haya por dónde dar la vuelta, nunca se queda quieta
+      const k = lleva || abre0 ? 0 : paso(sale0, 1, u), cerca = quieto ? (dos ? paso(0.1, 0.24, u) * (1 - paso(0.4, 0.54, u)) + paso(0.6, 0.7, u) : paso(0.18, 0.42, u)) : 0, { p, o } = toma(L ? c.clone().setX(mezcla(c.x, lleva.x, 0.75 * L)) : c, giro, alza + fin[1] * k, mezcla(1 - (1 - GESTO) * cerca, fin[0], k) * (1 + 0.32 * L) * (quieto || abre0 ? 1 : 1 + 0.06 * sin(t * 0.26))); // y respira: aunque no haya por dónde dar la vuelta, nunca se queda quieta
       o.y += 0.2 * H * L; // y la mirada sube: abajo solo había pasto
       p.y = Y(p);
       // Lo bajo que se le viene encima se pasa por arriba, y se empieza a subir antes de llegar.
