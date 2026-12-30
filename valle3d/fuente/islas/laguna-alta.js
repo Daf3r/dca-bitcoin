@@ -4,6 +4,7 @@ import { AGUA_ALTA, radioLago } from './monte.js';
 import { TAU, paso, semilla } from './forma.js';
 import { altura } from './terreno.js';
 import { mate, RUIDO } from './materiales.js';
+import { UA } from './agua.js';
 import { Modelo } from './util.js';
 import { M, TURQ, LILA, SOL, CREMA } from './paleta.js';
 import { desagues } from './desagues.js';
@@ -26,8 +27,22 @@ export function costaAlta(a) {
 // Cada gota cae en su propia posición y en su propio segundo. Los dos frentes
 // caben dentro de la celda y se apagan al ser más finos que un píxel.
 const lluvia = /* glsl */ `
-  uniform float uLluvia;
+  uniform float uLluvia, uPlata;
+  uniform vec3 uAgua, uAguaBaja, uBrillo, uEspuma;
   varying vec2 radioAlta;
+
+  // Cruce del rayo ojo–luz reflejada con la lámina del agua. Sólo se ve
+  // donde hay laguna y sigue a la cámara al girar, sin otro render del mapa.
+  float estelaAlta(vec3 foco, vec2 p, vec2 rumbo, vec2 ola, float ancho) {
+    vec3 ojo=cameraPosition;
+    float y=max(.01,ojo.y-vMundo.y);
+    vec2 centro=mix(ojo.xz,foco.xz,y/(y+max(.01,foco.y-vMundo.y)));
+    vec2 d=p-centro;
+    vec2 local=vec2(dot(d,vec2(-rumbo.y,rumbo.x)),dot(d,rumbo));
+    vec2 q=local/vec2(ancho,ancho*3.25)+ola;
+    float mancha=max(0.,1.-dot(q,q));
+    return mancha*mancha;
+  }
   float ondasGota(vec2 p, float t) {
     vec2 sem=azar2(floor(p));
     float edad=fract(t*(.71+.41*sem.x)+sem.y*8.);
@@ -55,7 +70,7 @@ function laguna() {
   }
   const salpica=desagues().filter(d=>d.Y===AGUA_ALTA).map(({X,Z})=>
     `cerca=min(cerca,length(p-vec2(${X.toFixed(4)},${Z.toFixed(4)})));`).join('\n');
-  const material=mate({vertexColors:false},{
+  const material=mate({vertexColors:false,uniforms:UA},{
     liso:true, // La capa común de agua va aquí en movimiento, sin duplicarla en PONE_F.
     cabezaV:'varying vec2 radioAlta;',
     vertice:'radioAlta = uv;',
@@ -98,12 +113,33 @@ function laguna() {
     `,
     normal:'nm=normalize(nm-.31*relieve+vec3(.04*onda,0.,.063*(luz-.5)));',
     brillo:`
-      vec2 lago = vMundo.xz;
-      float gema = exp(-.016*dot(lago-vec2(10.,15.),lago-vec2(10.,15.)))
-        +exp(-.012*dot(lago-vec2(28.,-5.),lago-vec2(28.,-5.)))
-        +exp(-.024*dot(lago-vec2(41.2,11.6),lago-vec2(41.2,11.6)));
-      outgoingLight += vec3(.019,.24,.42)*gema*uNoche*(.42+.19*onda+.19*viento);
-      outgoingLight += diffuseColor.rgb*(.13+.18*uNoche);
+      // El mar ya interpola su paleta por hora, fase lunar y nubes. Evita
+      // volver a iluminar ese azul nocturno con el color turquesa del día.
+      outgoingLight+=.13*diffuseColor.rgb;
+      if(uNoche>.001) {
+        vec2 vista=p-cameraPosition.xz;
+        vec2 rumbo=vista/max(.01,length(vista));
+        vec2 oleaje=vec2(.42*onda+.89*(luz-.5),.68*(viento-.5)+.14*onda);
+        float escama=.6*luz+.5*viento+.061*onda;
+        float chispa=smoothstep(.48,.83,escama);
+        vec3 aguaN=mix(uAgua,uAguaBaja,.72*orla)*(.93+.072*onda+.24*trama.x+.18*(viento-.5));
+        float az=dot(rumbo,normalize(uSolVista.xz));
+        float luna=(.57*smoothstep(.995,1.,az)+.087*smoothstep(.953,1.,az))*chispa;
+        luna+=uPlata*(.34*smoothstep(.90,1.,az)+.085)*smoothstep(.53,.87,escama);
+        aguaN+=uBrillo*luna*(1.-.85*gris);
+        float gema=estelaAlta(vec3(9.4,14.8,15.6),p,rumbo,oleaje,1.26)
+          +estelaAlta(vec3(27.6,12.6,-9.6),p,rumbo,oleaje,2.26)
+          +estelaAlta(vec3(47.,20.23,-7.4),p,rumbo,oleaje,1.61)
+          +estelaAlta(vec3(18.4,20.34,-10.6),p,rumbo,oleaje,1.52);
+        float oro=estelaAlta(vec3(-17.4,24.7,13.8),p,rumbo,oleaje,1.51)
+          +estelaAlta(vec3(9.476,43.4,-9.4),p,rumbo,oleaje,1.46)
+          +estelaAlta(vec3(37.8,48.53,-9.2),p,rumbo,oleaje,1.33)
+          +estelaAlta(vec3(19.73,10.91,26.5),p,rumbo,oleaje,.9);
+        aguaN+=(vec3(.067,.51,.88)*gema+vec3(1.,.461,.113)*oro*uFaroles)
+          *(.19+.81*chispa)*(1.-.59*gris);
+        aguaN=mix(aguaN,uEspuma*.43,clamp(espuma,0.,.91));
+        outgoingLight=mix(outgoingLight,aguaN,smoothstep(.015,.97,uNoche));
+      }
     `,
   });
   const agua=new T.Mesh(g,material);
