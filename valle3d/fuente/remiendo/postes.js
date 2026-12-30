@@ -35,8 +35,10 @@ export function sitios() {
 /** Un farol de costurera: el pie es un carrete con su hilo; el fuste, una aguja; el platito, un botón, y el sombrero, un dedal. */
 export function poste() {
   const m = new Modelo(), P = '#a8773f', A = '#b9c4cc';
-  m.cil(0.155, 0.115, 0.08, P, { y: 0.02, n: 11 }).cil(0.085, 0.085, 0.17, '#25a672', { y: 0.13, n: 10 }).cil(0.105, 0.105, 0.05, '#3cc98d', { y: 0.13, n: 10 }).cil(0.135, 0.12, 0.06, P, { y: 0.24, n: 11 }); // el pie, no más ancho que el de siempre: así asienta en cada losa (ASIENTOS)
-  m.cil(0.026, 0.05, 0.56, A, { y: 0.52, n: 7 }).cil(0.17, 0.12, 0.06, '#e9b95a', { y: 0.79, n: 10 }).cil(0.12, 0.12, 0.27, '#c3ced1', { y: 0.96, n: 8 });
-  m.cil(0.2, 0.21, 0.05, '#e9b95a', { y: 1.1, n: 12 });
-  return m.torno([[0.175, 0], [0.165, 0.07], [0.178, 0.08], [0.16, 0.15], [0.17, 0.16], [0.135, 0.25], [0.06, 0.27], [0, 0.272]], ['#5d6d7a', '#a9b7c1'], { y: 1.12, n: 12 }).geometria();
+  // (876) Son setenta y seis: lo que tapa la pieza de al lado no lleva tapas, y de lejos lo redondo no pide más caras.
+  const sin = { abierto: true };
+  m.cil(0.155, 0.115, 0.08, P, { y: 0.02, n: 11 }).cil(0.085, 0.085, 0.17, '#25a672', { y: 0.13, n: 8, ...sin }).cil(0.105, 0.105, 0.05, '#3cc98d', { y: 0.13, n: 8 }).cil(0.135, 0.12, 0.06, P, { y: 0.24, n: 9 }); // el pie, no más ancho que el de siempre: así asienta en cada losa (ASIENTOS)
+  m.cil(0.026, 0.05, 0.56, A, { y: 0.52, n: 6, ...sin }).cil(0.17, 0.12, 0.06, '#e9b95a', { y: 0.79, n: 9 }).cil(0.12, 0.12, 0.27, '#c3ced1', { y: 0.96, n: 8, ...sin });
+  m.cil(0.2, 0.21, 0.05, '#e9b95a', { y: 1.1, n: 10 });
+  return m.torno([[0.175, 0], [0.165, 0.07], [0.178, 0.08], [0.16, 0.15], [0.135, 0.25], [0.05, 0.27]], ['#5d6d7a', '#a9b7c1'], { y: 1.12, n: 10 }).cil(0.055, 0.055, 0.012, '#a9b7c1', { y: 1.39, n: 6 }).geometria();
 }

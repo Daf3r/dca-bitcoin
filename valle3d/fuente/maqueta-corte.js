@@ -87,7 +87,8 @@ export function cabe(im, aire = 0.9, deja = () => true) {
   const M = new T.Matrix4(), van = [];
   for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, M); const e = M.elements; if (alBorde(e[12], e[14]) > aire * M.getMaxScaleOnAxis() && deja(e[12], e[13], e[14])) van.push(i); }
   if (van.length === im.count) return null;
-  const s = new T.InstancedMesh(im.geometry.userData.entera ?? im.geometry, im.material, max(1, van.length)), C = new T.Color();
+  const entera = im.geometry.userData.entera ?? im.geometry, forma = entera.userData.deMesa?.() ?? entera; // (876) la que cada mapa guarde para la mesa
+  const s = new T.InstancedMesh(forma, im.material, max(1, van.length)), C = new T.Color();
   s.count = van.length;
   const copia = () => van.forEach((i, j) => { im.getMatrixAt(i, M); s.setMatrixAt(j, M); if (im.instanceColor) { im.getColorAt(i, C); s.setColorAt(j, C); } });
   copia();

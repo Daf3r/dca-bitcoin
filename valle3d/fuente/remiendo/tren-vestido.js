@@ -60,7 +60,7 @@ function lazada(m, x, l) {
 /** Un ovillo: la bola y sus vueltas de lana, que se cruzan. */
 function ovillo(m, x, y, z, r, c, az) {
   const cl = `#${new T.Color(c).lerp(new T.Color('#ffffff'), 0.22).getHexString()}`; m.esfera(r, c, { x, y, z, n: 12, m: 8, de: 'tejido' });
-  m.pegado(() => { for (let k = 0; k < 4; k++) m.pon(new T.TorusGeometry(r * 0.985, r * 0.07, 4, 16), k % 2 ? cl : c, { x, y, z, rx: az() * 3, ry: az() * 3, de: 'tela' }); });
+  m.pegado(() => { for (let k = 0; k < (m.lejos ? 2 : 4); k++) m.pon(new T.TorusGeometry(r * 0.985, r * 0.07, m.lejos ? 3 : 4, m.lejos ? 8 : 16), k % 2 ? cl : c, { x, y, z, rx: az() * 3, ry: az() * 3, de: 'tela' }); });
 }
 
 export function maquina(suelta = false) {

@@ -20,7 +20,7 @@ export const TINTES = {
   ruedo: { '#d93a32': '#3fa9b5' },
   // Lo que viaja.
   teleferico: { '#dd4a34': LILA, '#9d2f24': MORADA, '#c9553a': FIERRO, '#a8432e': '#2c4a40' },
-  anden: { '#c9502f': LILA, '#b9462a': '#5b4aa8', '#a83f26': LILAO, '#e0503a': VERDE },
+  anden: { '#c9502f': LILA, '#b9462a': '#5b4aa8', '#a83f26': LILAO, '#e0503a': VERDE, '#2f6b5e': LILA, '#2f6b5f': '#3fa08a', '#1f4a42': MORADA, '#1f4a43': ORO, '#b9562f': '#2f8f9c', '#e0452f': ORO, '#f27a6a': '#f6dca0', '#5f9c93': '#9d8fd6', '#5f8f86': VERDE, '#7aa79c': '#6fb394' },
   tren: { '#1d5f6e': '#1f6b4c', '#17303d': '#1c2b29', '#e0452f': LILA, '#e0563a': LILA, '#8f2f2a': MORADA },
   ultimoCoche: { '#e0563a': '#2f62b0', '#8f2f2a': '#213f7c' },
   velero: { '#e0503a': VERDE },

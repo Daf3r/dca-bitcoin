@@ -3,8 +3,9 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { baranda } from './aldea.js';
 import { anden } from './anden.js';
+import { anillo } from './arcos.js';
 import { brillo } from './camino.js';
-import { humareda, luzDeVia } from './humareda.js';
+import { DURA, humareda, luzDeVia } from './humareda.js';
 import { mate, U } from './materiales.js';
 import { conMenos, oso, pielEntibiada, pielYLinea } from './osos.js';
 import { viste } from './tinta.js';
@@ -36,14 +37,7 @@ const rumbo = (s) => {
 export const HUECO = HUECA && { x: en(BOCA).x, z: en(BOCA).z, ry: rumbo(BOCA) - Math.PI / 2, w: 1.9, h: VIA + 3, piso: VIA - 0.7, hondo: 5 };
 export function viaducto() {
   const m = new Modelo('viaducto'), P = '#d8c7a2', PO = '#b7a37f', PC = '#ecdfc0', vano = 5.4, n = Math.floor((BOCA + 1) / vano), az = semilla(3);
-  // (876) Las dovelas: trece cuñas que se tocan y siguen la curva del arco, apenas salidas del muro, con la junta fina; la clave, un poco más alta.
-  const DOVELAS = Array.from({ length: 13 }, (_, k) => {
-    const r = vano / 2 - 0.62, a0 = (k / 13) * Math.PI + 0.007, a1 = ((k + 1) / 13) * Math.PI - 0.007, r0 = r - 0.012, r1 = r + (k === 6 ? 0.68 : 0.5), h = k === 6 ? 0.075 : 0.045, P = [], I = [], C = 3, pt = (q, i, z) => { const a = a0 + ((a1 - a0) * i) / C; return [Math.cos(a) * q, Math.sin(a) * q, z]; };
-    const cara = (A, B, D, E) => { const b = P.length / 3; P.push(...A, ...B, ...D, ...E); I.push(b, b + 1, b + 2, b, b + 2, b + 3); };
-    for (let i = 0; i < C; i++) { cara(pt(r0, i, h), pt(r1, i, h), pt(r1, i + 1, h), pt(r0, i + 1, h)); cara(pt(r1, i, h), pt(r1, i, 0), pt(r1, i + 1, 0), pt(r1, i + 1, h)); cara(pt(r0, i, 0), pt(r0, i, h), pt(r0, i + 1, h), pt(r0, i + 1, 0)); }
-    cara(pt(r0, 0, 0), pt(r1, 0, 0), pt(r1, 0, h), pt(r0, 0, h)); cara(pt(r0, C, h), pt(r1, C, h), pt(r1, C, 0), pt(r0, C, 0));
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
-  });
+  const ANILLO = anillo(vano / 2 - 0.62);
   for (let i = 0; i < n; i++) {
     const s = BOCA - (i + 0.5) * vano + 0.4, p = en(s), ry = rumbo(s), L = vano + 0.16, r = vano / 2 - 0.62;
     m.en({ x: p.x, y: 0, z: p.z, ry }, () => {
@@ -52,7 +46,7 @@ export function viaducto() {
       f.moveTo(-L / 2, -5).lineTo(-L / 2, alto).lineTo(L / 2, alto).lineTo(L / 2, -5).lineTo(r, -5).lineTo(r, base).absarc(0, base, r, 0, Math.PI, false).lineTo(-r, -5).lineTo(-L / 2, -5);
       m.placa(f, 1.9, P, { z: -0.95, curva: 14 });
       m.raso = true; // (874) lo pegado al muro y al tablero: su sombra ya la hacen ellos
-      for (let k = 0; k < DOVELAS.length; k++) m.pon(DOVELAS[k], ['#e6d7b4', '#ddcca6', '#e2d2ae', '#d9c8a2'][(k * 3 + i) % 4], { y: base, z: 0.95, de: 'piedra' });
+      ANILLO(m, { y: base, z: 0.95 }, i);
       for (const l of [-1, 1]) {
         m.bloque(1.36, 0.3, 0.3, PC, { x: L / 2 - 0.05, y: base - 0.05, z: 1.0 * l, r: 0.05 });
         if (l > 0) for (let k = 0; k < 4; k++) m.caja(0.34 + az() * 0.22, 0.26, 0.05, az() < 0.5 ? PO : PC, { x: L / 2 - 0.08 + (az() - 0.5) * 0.44, y: base - 0.6 - k * 0.55, z: 0.955 * l });
@@ -127,7 +121,9 @@ export function tren(forma = null) {
     F.nivel.lejos = lejos;
     const { m, v } = C ? C.arma() : (([m, v]) => ({ m, v }))(F.maquina());
     if (lejos) {
+      m.raso = true; // quien va adentro no hace sombra afuera
       F.bultos(m, [...(C?.gente ?? []), ...[C ? C.saluda : Q.va].filter(Boolean).map(([, x, y, z, ry, alto]) => ({ x, y, z, ry, alto, como: C ? 'saluda' : 'mira', ...(C ? { ropa: [['bufanda', '#2f8f5b']] } : { ropa: [['capita', '#2f5f8a']], gorra: '#1f5673' }) }))]);
+      m.raso = false;
       for (const [q, mat] of [[m, mm], [v, mv]]) { const o = new T.Mesh(q === m ? forma1(q) : q.geometria(), mat); o.castShadow = o.receiveShadow = q === m; van.add(o); }
     } else {
       cuerpo.geometry = forma1(m); luces.geometry = v.geometria(); cuerpo.material = mm;
@@ -259,11 +255,12 @@ export function tren(forma = null) {
     rueda(s);
     luz.visible = piezas[0][0].visible && U.uFaroles.value > 0.01;
     viva(t, corre);
+    const largo = f ? 1 : DURA(); // el de la chimenea torcida se queda como está
     for (let i = 0; i < N; i++) {
-      const k = Math.floor(desde / PASO) - i, edad = desde - k * PASO, vida = edad / (N * PASO), [, tu, da, gris] = f ? f(edad) : [0, 0, 0, 1], sale = antes(edad), sc = sale + cx + 0.95 * Math.sin(tu), a = Math.sin(k * 12.9) * 0.5 + 0.5, b = Math.sin(k * 7.7 + 1.3) * 0.5 + 0.5;
+      const k = Math.floor(desde / PASO) - i, edad = desde - k * PASO, vida = edad / (N * PASO * largo), [, tu, da, gris] = f ? f(edad) : [0, 0, 0, 1], sale = antes(edad), sc = sale + cx + 0.95 * Math.sin(tu), a = Math.sin(k * 12.9) * 0.5 + 0.5, b = Math.sin(k * 7.7 + 1.3) * 0.5 + 0.5;
       const brio = f ? da : paso(0, 2.2, sale - antes(edad + 0.4)), tanda = k % 4, golpe = f || brio < 0.3 ? 0.8 : [1, 0.94, 0.74, 0][tanda];
-      if (k < 0 || sc < 10 || !golpe || sc > BOCA + 10) { hg.userData.pon(i, 0, 0, 0, 0); continue; }
-      const nace = 0.16 + 0.06 * a, r = (nace + (0.62 + 0.36 * a) * vida ** 0.62) * golpe * (f ? 0.32 + 0.68 * brio : 0.45 + 0.55 * brio), alza = 0.7 * (1 - Math.exp(-vida * 6)) + 1.15 * vida;
+      if (k < 0 || vida > 1 || sc < 10 || !golpe || sc > BOCA + 10) { hg.userData.pon(i, 0, 0, 0, 0); continue; }
+      const nace = 0.16 + 0.06 * a, r = (nace + (0.62 + 0.36 * a) * vida ** 0.62) * golpe * (f ? 0.32 + 0.68 * brio : 0.45 + 0.55 * brio), alza = 0.7 * (1 - Math.exp(-vida * 6)) + 1.15 * vida * largo;
       if (sc > BOCA - 0.7) { // lo que echa ya adentro sale por la boca, cada vez menos
         const p = en(BOCA - 0.3), g = rumbo(BOCA - 0.3), u = vida * (1.6 + a), lejos = (sc - BOCA) / 10;
         hg.userData.pon(i, p.x - Math.cos(g) * u + (b - 0.5) * 1.1, VIA + 2.35 + 1.9 * vida + 0.3 * a, p.z + Math.sin(g) * u + (a - 0.5) * 0.8, r * 0.62 * paso(0.04, 0.2, vida), vida, a, 0.7 * (1 - lejos), gris);

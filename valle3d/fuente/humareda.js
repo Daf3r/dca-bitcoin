@@ -4,6 +4,8 @@ import * as T from 'three';
 import { UN } from './cielo.js';
 import { NIEBLA, RUIDO, U } from './materiales.js';
 
+/** Cuánto dura el humo: de día, tres cuartos; más largo se confundía con las nubes. De noche, entero. */
+export const DURA = () => 0.75 + 0.25 * U.uNoche.value;
 /** `n` bocanadas en un solo dibujo. `pon(i, x, y, z, r, vida, az, denso, gris)`: `vida`, de 0 a 1; `az`, su azar; `denso`, cuánto tapa; `gris`, 1 si es blanca. */
 export function humareda(n) {
   const h = new T.InstancedMesh(new T.PlaneGeometry(2.7, 2.7), new T.ShaderMaterial({

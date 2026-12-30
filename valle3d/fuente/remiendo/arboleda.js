@@ -6,15 +6,17 @@ import { Modelo } from './util.js';
 export { bolaDeHojas, copa, follaje, Hojas, pinito } from '../arboleda.js';
 
 const palo = (m, alto) => { m.hueso = LANA; m.cil(0.12, 0.19, alto + 0.15, '#8a5f42', { y: alto / 2 - 0.1, n: 6, abierto: true }); };
-export function pino() {
-  const m = new Modelo(); palo(m, 1.2);
+/** (876) `n` menor que 9: el de la espalda del valle, que solo se ve en la maqueta y de lejos. Son trescientos y pico. */
+export function pino(n = 9) {
+  const m = new Modelo(), lejos = n < 9; palo(m, 1.2);
   for (let i = 0; i < 3; i++) {
     const r = 1.02 - i * 0.28, b = 0.5 + i * 0.92, tono = i % 2 ? '#5da287' : '#4a8c74';
-    m.hueso = PUNTO; m.torno([[r * 0.98, 0.12], [r * 0.6, 0.76], [0.001, 1.4 - i * 0.04]], tono, { y: b, n: 9 });
-    m.hueso = PUNTO + 0.4; m.torno([[r * 0.7, 0], [r * 1.08, 0.02], [r * 0.95, 0.24]], '#cdb981', { y: b, n: 9 });
+    m.hueso = PUNTO; m.torno([[r * 0.98, 0.12], ...(lejos ? [] : [[r * 0.6, 0.76]]), [0.001, 1.4 - i * 0.04]], tono, { y: b, n: lejos ? 6 : 9 });
+    m.hueso = PUNTO + 0.4; m.torno([...(lejos ? [] : [[r * 0.7, 0]]), [r * 1.08, 0.02], [r * 0.95, 0.24]], '#cdb981', { y: b, n: lejos ? 6 : 9 });
   }
-  m.hueso = OVILLO; m.esfera(0.2, '#fff3d0', { y: 3.72, n: 7, m: 5 });
-  return m.geometria();
+  m.hueso = OVILLO; m.esfera(0.2, '#fff3d0', { y: 3.72, n: lejos ? 4 : 7, m: lejos ? 3 : 5 });
+  const g = m.geometria(); if (!lejos) g.userData.deMesa = () => pino(7); // en la maqueta caben cientos y se miran de más lejos (maqueta-corte.js)
+  return g;
 }
 export function redondo(semi) {
   const m = new Modelo(); palo(m, 1.7);
