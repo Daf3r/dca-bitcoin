@@ -153,12 +153,12 @@ function lona(m, W, B, H, tono) {
       for (const j of lado * k > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { pos.push(...q[j]); c.toArray(col, col.length); }
     }
     const [x, y, z] = pt((x0 + x1) / 2, 1, lado);
-    m.cil(W / n / 2, W / n / 2, 0.05, C, { x, y: y + 0.03, z: z + lado * 0.03, rx: PI / 2, n: 10 });
+    m.cil(W / n / 2, W / n / 2, 0.05, C, { x, y: y + 0.03, z: z + lado * 0.03, rx: PI / 2, n: 10, de: 'tela' });
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
-  m.pon(g, new Float32Array(col)).tubo([-1.14, -0.5, 0, 0.5, 1.14].map((t) => [(t * W) / 2, H + 0.34 * t * t + 0.04, 0]), 0.1, ROBLE, { n: 5, tramos: 10 });
+  m.pon(g, new Float32Array(col), { de: 'tela' }).tubo([-1.14, -0.5, 0, 0.5, 1.14].map((t) => [(t * W) / 2, H + 0.34 * t * t + 0.04, 0]), 0.1, ROBLE, { n: 5, tramos: 10 });
   for (const s of [-1, 1]) m.esfera(0.17, '#ffce5a', { x: s * W * 0.57, y: H + 0.49, n: 8 });
 }
 /** El puerto: paredes de tablas entre cuatro postes blancos, ventanas de barco y, de techo, una vela tendida. */

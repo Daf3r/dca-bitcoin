@@ -14,11 +14,11 @@ export const MUNDOS = ['reino', 'remiendo'];
 export const archivoDe = (mundo) => join(app, mundo ? `valle-3d-${mundo}.js` : 'valle-3d.js');
 /** (665) Lo que cada mundo baja después de pintar, cada cosa en su archivo: `fuente/<mundo>/<nombre>.js` es la entrada, y en la app, `valle-3d-<nombre>.js` (aparte.js).
  * (730) Lo que tienen todos los mapas, como el peluche, tiene su entrada en `fuente/<nombre>.js`, y en la app hay uno por mapa: `valle-3d-peluche.js`, `valle-3d-peluche-reino.js`… */
-export const APARTE = { '': ['peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'], reino: ['los-diez', 'mirador', 'fiestas-reino', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'], remiendo: ['los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'] };
+export const APARTE = { '': ['espalda', 'tren-vestido', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'], reino: ['tren-vestido', 'los-diez', 'mirador', 'fiestas-reino', 'espalda', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'], remiendo: ['tren-vestido', 'los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo', 'espalda', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'] };
 /** Dónde está la entrada de `n`, y cómo se llama su archivo en la app. */
 const entradaDe = (mundo, n) => { const suya = join(fuente, mundo, `${n}.js`); return mundo && existsSync(suya) ? suya : join(fuente, `${n}.js`); };
 /** (720) El remendado tuvo primero a los suyos y se quedó con el nombre; los de otro mapa llevan el del mapa. */
-const REPITE = { reino: ['los-diez', 'vuelo-plano'], remiendo: ['vuelo-plano'] };
+const REPITE = { reino: ['los-diez', 'vuelo-plano', 'tren-vestido'], remiendo: ['vuelo-plano', 'tren-vestido'] };
 const salidaDe = (mundo, n) => (mundo && (REPITE[mundo]?.includes(n) || !existsSync(join(fuente, mundo, `${n}.js`))) ? `${n}-${mundo}` : n);
 /** Las mallas ya esculpidas de un mundo (cuece.mjs). */
 export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);

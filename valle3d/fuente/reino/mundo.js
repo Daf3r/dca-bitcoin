@@ -1,6 +1,7 @@
 // (651) La ficha del reino. Qué es cada cosa, en ../mundo.js.
 import { DE_PASO } from '../../../app/static/gato.js';
 import { trae } from './cocido.js';
+import { LUNA_APAGADA } from './luna-apagada.js';
 import { PATIO } from './suelo-puerta.js';
 import { mezcla, paso } from './util.js';
 
@@ -14,8 +15,9 @@ export const CABLE_ARRIBA = [50, 32];
 /** Una sola torre: la línea es corta, y la segunda quedaba pegada a la estación de arriba y la tapaba. Así el cable sube siempre y libra la ladera como en el valle de siempre. */
 export const POSTES = [[0.42, 8]];
 /** (860) El agua del reino: la laguna de guijas es del valle. */
-export const MAR = { cabeza: '', borde: '', fondo: '', espuma: '' };
-export { AHORRA, AIRE, ALTO_ABAJO, ALTO_ANDEN, ASIENTO, CUMULOS, ENCUADRE, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
+export const MAR = { luna: LUNA_APAGADA, cabeza: '', borde: '', fondo: '', espuma: '' };
+export { AIRE, CAMINO } from './aire.js';
+export { AHORRA, ALTO_ABAJO, ALTO_ANDEN, ASIENTO, CUMULOS, ENCUADRE, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
 /** Desde el balcón, la bandera quedaba detrás del saldo: se mira más a la izquierda. */
 export const TELE = { alto: 1048, paseo: { cumbre: [1.18, 0, -6.5] } };
@@ -68,7 +70,7 @@ export const ALZA = (s) => 0.34 * paso(355, 360, s) * (1 - 0.5 * paso(370, 372, 
 /** Al pie de la peña la hierba se vuelve tierra pisada, y la roca del suelo no se ve: la de verdad es la peña. La ermita (campo-plano.js: `RUINA`) lleva alrededor tierra y su sombra. */
 export const SUELO = {
   ...PATIO,
-  roca: '0.',
+  roca: '0.', lascas: 'P.y > 20. || vZona.y < -.15', // (879) aquí no hay roca en el suelo: las lascas solo cuentan para la nieve y la orilla del río
   senda: 'float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9); c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis); { vec2 e = P.xz - vec2(4.4, 60.8); e = vec2(e.x*.987 + e.y*.159, e.y*.987 - e.x*.159); float d = length(max(abs(e) - vec2(3.35, 2.95), 0.)), l = length(max(abs(e + vec2(1.6, -1.5)) - vec2(3., 2.7), 0.)); c = mix(c, vec3(.17,.27,.09), .5*smoothstep(.8, .1, d + (hf - .5)*.7)); c *= mix(.66, 1., smoothstep(0., .55, d))*mix(.70, 1., smoothstep(0., .7, l)); }',
   claro: '.7*pis',
 };

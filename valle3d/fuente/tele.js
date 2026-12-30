@@ -12,7 +12,7 @@ import { DE_PIE, haciaTu } from './vuelo-tele.js';
 const BAJA = 82 / 1080, FRENTE = 0.26;
 /** (710) El paseo se mira de más lejos que el Modo ambiental, que tiene la pantalla para él solo: aquí la placa del saldo va arriba y el cartel abajo, los dos a la izquierda, y quien
  * importa queda en medio o al otro lado. [cuántas veces más abarca, metros que sube la mirada, metros que va a la derecha]; cada mapa corre las suyas (mundo.js: `TELE`). @type {Record<string, number[]>} */
-const PASEO = { plaza: [1.18, 0.5, 0], cumbre: [1.18, 0, 0], tu: [1.18, 0, 0], laguna: [1.18, 0, 0], milpa: [1.18, 0, 0], escuela: [1.35, -0.4, -4.5], playa: [1.18, 0, 0], tren: [1.18, 0, 0], estrellas: [1.18, 0.6, -5] };
+const PASEO = { plaza: [1.18, 0.5, 0], cumbre: [1.18, 0, 0], cena: [1.24, 0, -3.1], tu: [1.18, 0, 0], laguna: [1.18, 0, 0], milpa: [1.18, 0, 0], escuela: [1.35, -0.4, -4.5], playa: [1.18, 0, 0], tren: [1.18, 0, 0], estrellas: [1.18, 0.6, -5] };
 /** Los ratos de la plaza que se miran desde otro sitio y piden otra cosa: al que se mide lo acompaña la abuela, a la izquierda; y la pantalla del cine empieza donde acaba la placa. @type {Record<string, number[]>} */
 const RATO = { mide: [1.35, 0, -3.2], cine: [1.18, -0.8, -2] }, IGUAL = [1, 0, 0];
 

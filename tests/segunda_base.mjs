@@ -43,6 +43,8 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia', mundo=p
   throw new Error('No se pudo abrir el libro de prueba.');
 }
 
+/** (879) La `escala` de lo que se pinta de verdad sin tarjeta gráfica: la misma ventana con la cuarta parte de los puntos. Con el valle ya con textura, a escala 1 cada cuadro tardaba el doble. */
+export const PINTADA=process.env.CAPTURAS?1:.5;
 export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,muestra=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500,diaReal=false,hoy=DIA_DATOS}={}){
   const ctx=calma(await browser.newContext({viewport:{width,height},deviceScaleFactor:escala,isMobile:movil,hasTouch:movil,timezoneId:'America/El_Salvador',locale:'es-SV'}));
   // (650) `MUNDO=reino`: la misma prueba con otro mapa. Quien pide el valle de siempre recibe el de ese mundo (valle3d/mundos.mjs).

@@ -41,6 +41,10 @@ try {
     // Al subir, la marca acompaña.
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await marca(p, '2026-12');
+    // Si se sube justo al llegar, antes de que la franja haya mirado dónde está, también.
+    await p.evaluate(() => { addEventListener('scrollend', () => window.scrollTo({ top: 0, behavior: 'instant' }), { once: true }); document.querySelector('.fr-mes[data-mes="2026-10"]').click(); });
+    await marca(p, '2026-10');
+    await marca(p, '2026-12');
     // Si a medio viaje se sube otra vez, manda lo que se ve y no el mes que se tocó.
     await p.evaluate(() => { document.querySelector('.fr-mes[data-mes="2026-09"]').click(); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' })); });
     await marca(p, '2026-12');
@@ -89,7 +93,8 @@ try {
     // Con el teclado: una entrada, flechas entre los meses que tienen algo, y después el mes elegido, a la vista.
     const { p, foto, cerrar } = await abrir({ width: 1440, height: 900, efectos: 'esenciales', tema: 'oscuro' });
     const foco = () => p.evaluate(() => document.activeElement.dataset.mes ?? document.activeElement.parentElement.dataset.balance);
-    await p.focus('#l-mas');
+    // Enfocar baja la página con suavidad: el Tab espera a que llegue, o los dos desplazamientos se suman.
+    await p.evaluate(() => new Promise((y) => { addEventListener('scrollend', y, { once: true }); document.getElementById('l-mas').focus(); }));
     await p.keyboard.press('Tab');
     assert.equal(await foco(), '2026-12');
     for (const [tecla, mes] of [['ArrowLeft', '2026-11'], ['PageUp', '2025-11'], ['Home', '2021-03'], ['ArrowLeft', '2021-03'], ['ArrowRight', '2021-04'], ['PageDown', '2022-04'], ['End', '2026-12'], ['ArrowLeft', '2026-11'], ['ArrowLeft', '2026-10']]) {

@@ -30,7 +30,8 @@ const LETRAS = {
   P: [[[0, 0], [0, 3], [1.5, 3], [1.9, 2.3], [1.5, 1.5], [0, 1.5]]], u: [[[0, 2], [0.1, 0.5], [0.8, 0], [1.5, 0.5], [1.6, 2]], [[1.6, 0.6], [1.7, 0]]], p: [[[0, 2], [0, -1.2]], [[0, 1.8], [1.1, 2], [1.6, 1], [1.1, 0], [0, 0.2]]],
   y: [[[0, 2], [0.8, 0.3]], [[1.6, 2], [0.8, 0.3], [0.1, -1.2]]], l: [[[0.4, 3], [0.4, 0]]], o: [[[0.8, 2], [0.1, 1.5], [0.1, 0.5], [0.8, 0], [1.5, 0.5], [1.5, 1.5], [0.8, 2]]], v: [[[0, 2], [0.8, 0], [1.6, 2]]], e: [[[0.1, 1], [1.5, 1.1], [1.1, 2], [0.4, 1.8], [0.1, 1], [0.5, 0.1], [1.5, 0.3]]],
 };
-const FRASE = [['P', CIELO], ['u', FUCSIA], ['p', AMARILLO], ['p', CIELO], ['y', FUCSIA], [' '], ['l', AMARILLO], ['o', CIELO], ['v', FUCSIA], ['e', AMARILLO]];
+const LETRA = '#2f86ad'; // el celeste del bordado, más hondo: sobre la felpa celeste se perdía
+const FRASE = [['P', LETRA], ['u', FUCSIA], ['p', AMARILLO], ['p', LETRA], ['y', FUCSIA], [' '], ['l', AMARILLO], ['o', LETRA], ['v', FUCSIA], ['e', AMARILLO]];
 
 /** Menea la cola: a ratos, y con ganas cuando camina, brinca o se lo piden (`cola`, de 0 a 1). */
 const meneaCola = (anima, _quien, b) => Object.assign((t, h = {}) => {

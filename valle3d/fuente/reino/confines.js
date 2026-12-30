@@ -1,13 +1,11 @@
-// (659) Lejísimos, en la bruma del otro lado del lago, otros castillos: uno entero sobre su loma, dos torres sueltas y un puente roto. Cada uno mide pocos puntos y va del color de su loma,
-// un paso más claro, para que se adivine y no compita con el de aquí. De noche, tres ventanas. Van en una sola malla. Toma el lugar de ../confines.js.
+// (659) Lejísimos, en la bruma del otro lado del lago, otros castillos: uno entero sobre su loma, dos torres sueltas y un puente roto. Cada uno mide pocos puntos y se va en la bruma por el pie, para que
+// se adivine y no compita con el de aquí. De noche, tres ventanas. Van en una sola malla. Toma el lugar de ../confines.js.
 import * as T from 'three';
-import { rayo } from './encuadre.js';
+import { OJO, rayo } from './encuadre.js';
 import { mate } from './materiales.js';
 import { mezcla, Modelo, paso } from './util.js';
 
-/** La luz de la cresta, las laderas y el ancho de los pliegues del último macizo. */
-export const VOLCAN = { abajo: '#454878', arriba: '#7286a4', luz: '#ffd2a4', frecuencia: 0.016, vuelo: 0.18 };
-const { PI } = Math, MURO = ['#6f978c', '#8fb0a6'], TECHO = ['#5d8296', '#7198a8'], LUZ = '#fff2c0';
+const { PI } = Math, MURO = ['#8c9296', '#d3cbb8'], TECHO = ['#3f5488', '#6b83b4'], LUZ = '#fff2c0';
 /** Una torre de `w` de ancho y `h` de alto, con techo de punta o con almenas. */
 function torre(m, x, w, h, techo, z = 0) {
   m.pon(new T.CylinderGeometry(w * 0.5, w * 0.58, h + 14, 7, 1), MURO, { x, y: h / 2 - 7, z }).pon(new T.CylinderGeometry(w * 0.64, w * 0.52, w * 0.36, 7, 1), MURO[1], { x, y: h, z });
@@ -29,11 +27,12 @@ const VISTAS = [
 export function confines() {
   const m = new Modelo('confines');
   for (const [px, py, d, s, hace] of VISTAS) { const q = rayo(px, py, d); m.en({ x: q.x, y: q.y, z: q.z, s }, () => hace(m)); }
-  return enLaBruma(m);
+  // El pie se pierde en la bruma: el de los castillos y, más cerca, el del puente.
+  return enLaBruma(m, `(.12 + .34*smoothstep(30., 0., vMundo.y - (vMundo.z < ${(OJO.z - 900).toFixed(1)} ? ${rayo(0, 380, 985).y.toFixed(1)} : ${(rayo(0, 402, 820).y - 14).toFixed(1)})))`);
 }
-function enLaBruma(m) {
+function enLaBruma(m, bruma = '0.') {
   // Las ventanas son lo único tan claro de la malla: por eso saben encenderse.
-  const o = new T.Mesh(m.geometria(), mate({}, { seco: true, color: 'float ven = step(.97, diffuseColor.r); diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche)*(1. - ven));', brillo: 'outgoingLight = mix(outgoingLight, mix(outgoingLight*.8, vec3(2.1, 1.25, .42), uNoche), ven);' }));
+  const o = new T.Mesh(m.geometria(), mate({}, { seco: true, color: 'float ven = step(.97, diffuseColor.r); diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), smoothstep(0., .15, uNoche)*(1. - ven));', brillo: `outgoingLight = mix(outgoingLight, uNiebla, ${bruma}*(1. - ven)); outgoingLight = mix(outgoingLight, mix(outgoingLight*.8, vec3(2.1, 1.25, .42), uNoche), ven);` }));
   o.frustumCulled = false;
   return [o];
 }

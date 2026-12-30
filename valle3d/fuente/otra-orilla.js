@@ -110,7 +110,7 @@ function plantados(geo, material, lista, az, tonos) {
 }
 
 function arma() {
-  const G = new T.Group(), TINTE = 'diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche));', liso = mate({}, { color: TINTE });
+  const G = new T.Group(), TINTE = 'diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), smoothstep(0., .15, uNoche));', liso = mate({}, { color: TINTE });
   const b = (base, amp, k, s) => (f) => base + (fbm(f * k + s, s, 3) - 0.5) * amp;
   // Los volcanes: uno de dos picos, como el Chichontepec, y otro solo, más allá.
   const cono = (f, en, alto, an) => alto * exp(-(abs((f - en) / an) ** 1.25) * 1.5), lejano = b(82, 60, 6, 5);

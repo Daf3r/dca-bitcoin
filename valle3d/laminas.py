@@ -29,8 +29,8 @@ if os.environ.get('MUNDO') == 'remiendo':
     CORTES['campamento'][1] = (150, 760, 0)
 
 
-def sin_sueltos(im):
-    """Fuera lo que quedó cortado en el aire: solo se queda lo que mide al menos la vigésima parte de la pieza más grande."""
+def sin_sueltos(im, parte=20):
+    """Fuera lo que quedó cortado en el aire: solo se queda lo que mide al menos la vigésima parte de la pieza más grande (`parte`)."""
     k = 4
     chica = im.getchannel('A').resize((max(1, im.width // k), max(1, im.height // k))).point(lambda v: 255 if v > 40 else 0)
     manchas, queda = [], chica.copy()
@@ -44,7 +44,7 @@ def sin_sueltos(im):
     mayor = max(n for n, _ in manchas)
     limpia = Image.new('L', chica.size, 0)
     for n, m in manchas:
-        if n * 20 >= mayor:
+        if n * parte >= mayor:
             limpia = ImageChops.lighter(limpia, m)
     limpia = limpia.filter(ImageFilter.MaxFilter(3)).resize(im.size)
     im.putalpha(ImageChops.multiply(im.getchannel('A'), limpia.point(lambda v: 255 if v > 90 else 0)))
@@ -86,7 +86,9 @@ if __name__ == '__main__':
             if corte and corte[2] > 0:
                 im = arco(im, corte[2])
             else:
-                im = sin_sueltos(im)
+                if nombre == 'tren' and i == 3:  # (876) el humo, casi transparente, aquí es de papel: con cuerpo, y sus bocanadas son chicas y van sueltas
+                    im.putalpha(im.getchannel('A').point(lambda v: 0 if v < 34 else min(255, round(v * 2.6))))
+                im = sin_sueltos(im, 90 if nombre == 'tren' and i == 3 else 20)
                 if corte and len(corte) > 3 and corte[3]:
                     im = arco(im, corte[3])
                 x0, y0, x1, y1 = im.getbbox()

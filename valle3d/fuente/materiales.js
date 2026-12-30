@@ -1,7 +1,7 @@
 // Un solo material de base para casi todo: luz suave, bruma por distancia y por altura, y viento donde hace falta.
 import * as T from 'three';
 import { reconocerMaterial } from './visible.js';
-import { LUMBRES, PROPIOS } from './lumbres.js';
+import { DECLARA, LUMBRES, PROPIOS } from './lumbres.js';
 import { GRANO, LEE, PIEL_F, PIEL_V, PONE_F, PONE_V, RUIDO_LEIDO, uTrama, uGrano } from './texturas.js';
 
 /** Valores que comparten todos los sombreadores. Cambiar de hora es cambiar estos números. */
@@ -11,7 +11,7 @@ export const U = {
   // El tiempo (clima.js), de 0 a 1: lo que llueve, lo mojado que está el suelo, el viento y la niebla baja del amanecer.
   uLluvia: { value: 0 }, uMojado: { value: 0 }, uViento: { value: 0 }, uMar: { value: 0 },
   // La neblina de las mañanas frías, entre las casas, y la nieve que baja por la montaña (detalles.js).
-  uNeblina: { value: 0 }, uManto: { value: 0 }, // uManto: (813) la neblina hasta los aleros, mientras la tele la enseña levantarse
+  uNeblina: { value: 0 }, uManto: { value: 0 }, uBruma: { value: 0 }, // uManto: (813) la neblina hasta los aleros, mientras la tele la enseña levantarse
   uNevada: { value: 0 }, uMesa: { value: 0 }, // uMesa: 1 en la maqueta (622), que tiene los cohetes encima y no detrás
   uSeca: { value: 0 }, // (530) lo seco que está el zacate: 0, verde; 1, dorado (epoca.js)
   // Las luces del pueblo (luces.js): cuánto alumbra cada farol de la plaza, y las ventanas, la de la maestra y el horno.
@@ -75,7 +75,7 @@ float fbm(vec2 p){ return .5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7
 /** (656) La sombra de la montaña cuando la alumbra el faro (faro.js): qué ángulos abarca, desde dónde, y hasta qué distancia. */
 export const TAPA = { de: -0.12, ancho: 1.8, lejos: 330 };
 export const NIEBLA = /* glsl */ `
-uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina, uManto; uniform vec4 uFaro; uniform vec2 uHaz; uniform sampler2D uTapaFaro;
+uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina, uManto, uBruma; uniform vec4 uFaro; uniform vec2 uHaz; uniform sampler2D uTapaFaro;
 vec3 conNiebla(vec3 c, vec3 p){
   // (550) La luz del faro, que pasa por encima de todo lo que toca. (561) En el pueblo y el prado entra y sale despacio, y a lo que ya está claro o alumbrado
   // (las casas, los osos, la nieve) apenas le suma: se nota pasar y no deslumbra.
@@ -102,6 +102,8 @@ vec3 conNiebla(vec3 c, vec3 p){
     float aqui = smoothstep(91.5, 95., p.z), h = max(p.y - mix(1.5*uNeblina + 3.6*uManto, .4 + .8*uManto, aqui), 0.), o = sin(p.x*.11 + uTiempo*.10 + sin(p.z*.17)*1.3)*.5 + sin(p.z*.16 - uTiempo*.07 + p.x*.05)*.5;
     f = max(f, uNeblina*exp(-h*mix(.34, .85, aqui))*(mix(.60 + .3*uManto, .46 + .14*uManto, aqui)*smoothstep(8. - 5.*uManto, 60. - 26.*uManto, d) + .10*smoothstep(90., 170., d))*(1. + .22*o));
   }
+  // (873) La bruma de la primera hora: solo lejos y a ras del agua. Las laderas quedan limpias.
+  if (uBruma > .01) f = max(f, uBruma*exp(-max(p.y, 0.)*.24)*smoothstep(150., 420., d)*(.62 + .16*sin(p.x*.03 + uTiempo*.05 + sin(p.z*.021)*2.)));
   vec3 n = mix(uNiebla, uNieblaSol, pow(max(dot(v, uSolVista), 0.), 6.)*.75);
   return mix(c, n, f);
 }`;
@@ -131,7 +133,7 @@ export function mate(op = {}, trozos = {}) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${liso ? '' : PONE_V}\n${trozos.vertice || ''}`)
       .replace('#include <fog_vertex>', `vec4 enMundo = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nenMundo = instanceMatrix*enMundo;\n#endif\nvMundo = (modelMatrix*enMundo).xyz;\n${trozos.verticeFin || ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[29]; uniform float uTele;\n${LEE}\n${NIEBLA}\n${liso && !/grano\(/.test(trozos.color) ? '' : GRANO}\n${liso ? '' : PIEL_F}\n${trozos.cabeza || ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[29]; uniform float uTele; ${DECLARA}\n${LEE}\n${NIEBLA}\n${liso && !/uGrano|grano(De)?\(/.test(trozos.color) ? '' : GRANO}\n${liso ? '' : PIEL_F}\n${trozos.cabeza || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${liso ? '' : PONE_F}\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
       .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.seco ? '' : MOJADO}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };

@@ -9,10 +9,10 @@ const { sin, cos, PI, max, floor } = Math;
 export const ARENAS = ['#f0d9a2', '#dfbf82', '#b08d5c', '#4fa9a4'];
 /** Dónde va cada argolla: el hilo que llega a ella sale de su isla (otro-mundo.js: AMARRES). */
 const ARGOLLAS = [[-88, -57.6], [-70, -63.4], [-49.5, -60.6]];
-/** Las sombrillas: [x, z, cuánto se ladean]. La mesa queda a su derecha. */
-const SOMBRILLAS = [[-78.5, -47.4, 0.12], [-51.5, -42, -0.14]];
+/** Las sombrillas: [x, z, cuánto se ladean]. La mesa queda a su derecha. La segunda va en la cuesta, lejos de quienes juegan a la pelota: más cerca, le cortaba la gorra al cartero. (876) */
+const SOMBRILLAS = [[-78.5, -47.4, 0.12], [-44.2, -44, -0.1]];
 /** Los faroles: los dos de las mesas y tres velas en la arena, entre los botones. [x, y, z] de la llama; el alcance está en lumbres.js. */
-const LLAMAS = [[-76.6, 1.4, -46.9], [-49.6, 1.27, -41.5], [-70.2, 0.54, -45.6], [-62.6, 0.5, -44.6], [-85.4, 0.37, -48.2]];
+const LLAMAS = [[-76.6, 1.4, -46.9], [-42.3, 2.43, -43.5], [-70.2, 0.54, -45.6], [-62.6, 0.5, -44.6], [-85.4, 0.37, -48.2]];
 export const RESPLANDORES = LLAMAS.map(([x, y, z], i) => [x, y, z, i < 2 ? 3.4 : 2.4]);
 /** Un paño de sombrilla: gajo de `a0` a `a1`, con su panza. Se ve por los dos lados. */
 function gajo(m, a0, a1, c) {
@@ -24,7 +24,7 @@ function gajo(m, a0, a1, c) {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   g.computeVertexNormals();
-  m.pon(g, c);
+  m.pon(g, c, { de: 'tela' });
 }
 export function orilla(m, v, { ATRAS, arena, aVia, orillaEn }) {
   const az = semilla(515);
@@ -47,8 +47,9 @@ export function orilla(m, v, { ATRAS, arena, aVia, orillaEn }) {
   for (const [x, z, rz] of SOMBRILLAS) {
     const y = arena(x, z);
     m.en({ x, y, z, rz }, () => { m.cil(0.09, 0.09, 4.4, '#8a5f3a', { y: 2.1, n: 7 }).esfera(0.16, '#e9b95a', { y: 4.55, n: 8 }); for (let k = 0; k < 8; k++) gajo(m, (k / 8) * 2 * PI, ((k + 1) / 8) * 2 * PI, BOTONES[k % 6]); });
-    m.cil(0.1, 0.16, 0.7, '#8a5f3a', { x: x + 1.9, y: y + 0.3, z: z + 0.5, n: 7 });
-    boton(m, 0.78, BOTONES[x < -60 ? 1 : 0], { x: x + 1.9, y: y + 0.66, z: z + 0.5 });
+    const ym = max(y, arena(x + 1.9, z + 0.5));
+    m.cil(0.1, 0.16, 0.7, '#8a5f3a', { x: x + 1.9, y: ym + 0.3, z: z + 0.5, n: 7 });
+    boton(m, 0.78, BOTONES[x < -60 ? 1 : 0], { x: x + 1.9, y: ym + 0.66, z: z + 0.5 });
   }
   // Los faroles, chatos y de cuatro patitas: dos en las mesas y tres en la arena.
   for (const [i, [x, y, z]] of LLAMAS.entries()) {

@@ -138,16 +138,18 @@ const RATOS = Object.keys(R.MOMENTO_MUNDO), lista = (/** @type {any[]} */ l) => 
 
 // La avería del tren, entera y cuadro por cuadro: el tren se para, nadie da un salto, y al terminar no queda nada suelto.
 {
-  const tr = R.tren(), ofi = diez.oficios(tr), dibujos = tr.children[0].children.length, antes = new Map(), dia = { oficio: undefined, ...datos('2027-03-09', 6.5) }, vistos2 = new Set();
+  // Mientras no llega el archivo del tren, no hay chimenea que enderezar, y nada se cae.
+  { const sin = R.tren(), nadie = diez.oficios(sin); for (let t = 70; t < 140; t++) { nadie.mueve(t, { h: 6.5, dia: datos('2027-03-09', 6.5), deUna: false }); sin.userData.mueve(t); } assert.equal(nadie.grupo.children.length, 0); }
+  const tr = R.tren(R.hay('tren-vestido')), ofi = diez.oficios(tr), dibujos = tr.children[0].children.length, antes = new Map(), dia = { oficio: undefined, ...datos('2027-03-09', 6.5) }, vistos2 = new Set();
   let salto = 0, para = 0, tuerce = 0, humoNegro = 1, xMaquina = NaN, junta = Infinity;
   for (let n = 0; n < 30 * 175; n++) {
     const t = 70 + n / 30;
     ofi.mueve(t, { h: 6.5 + t / 36e3, dia: n < 30 * 60 ? dia : { ...dia, turno: 'x' }, deUna: false }); // al rato ya no son las 6:30: la avería sigue hasta el final
     tr.userData.para(t, null, false); tr.userData.mueve(t);
-    const [g] = tr.children, [chimenea] = g.children.slice(dibujos), color = tr.children.at(-1).instanceColor;
+    const [g] = tr.children, [chimenea] = g.children.slice(dibujos), { array: humo } = tr.userData.taller.humo.instanceMatrix;
     if (g.visible) { if (Math.abs(g.position.x - xMaquina) < 1e-4) para++; xMaquina = g.position.x; }
     if (chimenea) tuerce = Math.max(tuerce, -chimenea.rotation.z);
-    if (color) humoNegro = Math.min(humoNegro, ...color.array);
+    for (let i = 0; i < humo.length; i += 16) if (humo[i]) humoNegro = Math.min(humoNegro, humo[i + 6]); // qué tan blanca es cada bocanada (humareda.js)
     const osos = ofi.grupo.children.filter((/** @type {any} */ o) => o.visible);
     for (const o of osos) { vistos2.add(o); const p = o.position.toArray(), l = antes.get(o) ?? []; if (l.length === 2) salto = Math.max(salto, Math.hypot(...p.map((/** @type {number} */ v, /** @type {number} */ i) => v - 2 * l[1][i] + l[0][i]))); antes.set(o, [...l, p].slice(-2)); }
     for (const o of antes.keys()) if (!osos.includes(o)) antes.delete(o);

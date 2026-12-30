@@ -263,7 +263,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     domingo: () => ({
       luz: [-51.2, 3.6, 99.6, 8], campana: () => 0.7,
       estan: {
-        abuela: [-56.2, 98.6, 0.8, canta([V.junta, V.junta], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-50.0, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-47.4, 99.7, -0.8, canta([V.junta, V.junta], 4)],
+        abuela: [-56.2, 98.6, 0.8, canta([V.junta, V.junta], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-50.0, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-46.35, 100.0, -0.95, canta([V.junta, V.junta], 4)],
         cartero: [-40.2, 102.9, -1.3, canta([V.junta, V.junta], 5)], musico: [-37.1, 101.8, -0.9, (t) => ({ toca: 1, mece: sin(t * 1.5) })],
       },
       saca: () => [puertaDeLaIglesia()],
@@ -271,7 +271,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     ramos: () => ({
       luz: [-51.2, 3.6, 99.6, 8], campana: () => 0.7,
       estan: {
-        abuela: [-55.8, 99.0, 0.7, canta([null, V.vara], 1)], osezna: [-53.6, 97.6, 0.4, canta([null, V.vara], 0.4)], osezno: [-49.6, 97.7, -0.3, canta([null, V.vara], 1.4)], maestra: [-47.0, 99.9, -0.6, canta([null, V.vara], 4)],
+        abuela: [-55.8, 99.0, 0.7, canta([null, V.vara], 1)], osezna: [-53.6, 97.6, 0.4, canta([null, V.vara], 0.4)], osezno: [-49.6, 97.7, -0.3, canta([null, V.vara], 1.4)], maestra: [-46.35, 100.0, -0.75, canta([null, V.vara], 4)],
         panadera: [-41.6, 101.6, -0.9, canta([null, V.vara], 2)], cartero: [-38.4, 103.4, -1.0, canta([null, V.vara], 5)], globero: [-34.8, 102.2, -1.0, canta([null, V.vara], 6)], musico: [-31.4, 104.0, -1.0, (t) => ({ toca: 1, mece: sin(t * 1.5) })],
       },
       saca: () => [puertaDeLaIglesia()],

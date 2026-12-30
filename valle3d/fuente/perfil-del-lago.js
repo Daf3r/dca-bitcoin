@@ -29,7 +29,15 @@ export const perfil = {
     q.z -= 330.*smoothstep(.39,.88,uNoche);
     q.y -= 122.*smoothstep(.39,.88,uNoche);
   `,
-  arma({ m, az, cipres, luz, parte, piel }) {
+  // (873) El color de cada punto trae sus señas: r, qué tan a la orilla; g, cuánto cae; b, el azar. Donde cae es velo blanco con hebras; donde descansa, agua honda.
+  agua: `
+        float ori=diffuseColor.r*1.5, cae=smoothstep(.10,.55,diffuseColor.g), az=diffuseColor.b;
+        float h1=ruido(vec2(P.x*.62+P.y*.05,P.y*.055+uTiempo*.95)), h2=ruido(vec2(P.x*1.7+7.,P.y*.12+uTiempo*1.7)), h=h1*.6+h2*.4;
+        if(ori>.86+.30*(ruido(vec2(vLocal.y*.16+vLocal.z*.21,az*3.+vLocal.x*.05))-.5)*2.) discard;
+        vec3 quieta=mix(vec3(.030,.150,.190),vec3(.110,.330,.350),h1)+vec3(.50,.62,.62)*smoothstep(.70,.90,ruido(vec2(P.x*.5+uTiempo*.4,vLocal.z*.6-uTiempo*.8)));
+        vec3 velo=mix(vec3(.300,.560,.640),vec3(.98,1.04,1.06),smoothstep(.26,.58,h+.10*(1.-ori)));
+        diffuseColor.rgb=mix(quieta,velo,max(cae,.55*smoothstep(.55,.95,ori)));`,
+  arma({ m, az, cipres, parte, piel }) {
     // Cada estación del río da la profundidad en el plano, el centro,
     // la cota del agua y la distancia al borde. El salto usa más secciones.
     const borde = [];
@@ -138,7 +146,8 @@ export const perfil = {
       tierra = new T.Color('#88856c');
     const roca = new T.Color('#465d74'),
       nieve = new T.Color('#f6f9ee'),
-      verdin = new T.Color('#599d80');
+      verdin = new T.Color('#599d80'),
+      mojada = new T.Color('#263a45');
     const pinta = (color, x, y, z, ny) => {
       const veta = ruido(x * 0.037, z * 0.033),
         cara = fbm(x * 0.015, z * 0.046, 3);
@@ -150,6 +159,9 @@ export const perfil = {
       const talud = 1 - paso(0.25, 0.72, ny);
       color.lerp(tierra, 0.61 * talud).lerp(roca, max(paso(82, 130, alta), talud * 0.73));
       color.lerp(nieve, paso(132, 156, alta + 18 * ny - 16 * talud));
+      // (873) Junto al agua la peña está mojada: oscura, con musgo donde se remansa.
+      const moja = paso(15, 1, cauce(x, z)[0] + 7 * (veta - 0.5));
+      if (moja > 0) color.lerp(mojada, 0.78 * moja * (y > 126 ? 0.45 : 1)).lerp(verdin, 0.22 * moja * paso(0.5, 0.8, ny));
       return color;
     };
     const piso = piel(1, () => macizo(m, { ancho: 337, fondo: 253, pasoMalla: 8.15, cota, pinta, borde }));
@@ -159,10 +171,6 @@ export const perfil = {
       const pos = [],
         col = [],
         ix = [];
-      const tono = new T.Color(),
-        azul = new T.Color('#0a80b3'),
-        verde = new T.Color('#64d6cf'),
-        espuma = new T.Color('#e8fff1');
       const orilla = [-1.42, -1, -0.81, -0.58, -0.16, 0.27, 0.65, 0.91, 1.42];
       // La entrada del remanso comparte todos los vértices de los dos
       // afluentes. Dejar tres superficies superpuestas aquí hacía parpadear el agua.
@@ -179,11 +187,7 @@ export const perfil = {
             espumaOrilla = paso(0.58, 0.97, orilla);
           const b = ruido(u * 0.87, z * 0.25);
           pos.push(u, h + 0.16 * b + 0.16 * espumaOrilla - 0.44 * paso(1, 1.5, orilla), z);
-          tono
-            .copy(azul)
-            .lerp(verde, b * 0.89)
-            .lerp(espuma, tope(espumaOrilla * 0.63 + k * 0.28 + 0.18 * b));
-          tono.toArray(col, col.length);
+          col.push(orilla / 1.5, k, b);
           if (!i || !j) return;
           const f = i * n + j;
           ix.push(f - n - 1, f - 1, f, f - n - 1, f, f - n);
@@ -193,7 +197,7 @@ export const perfil = {
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
       g.setIndex(ix);
       g.computeVertexNormals();
-      piel(3, () => luz(2, () => m.pon(g, new Float32Array(col))));
+      piel(3, () => m.pon(g, new Float32Array(col)));
     }
     rios.forEach(rapido);
     const trozo = new T.IcosahedronGeometry(1);
@@ -203,7 +207,7 @@ export const perfil = {
         if (yDeSalto(r, z)) {
           for (let j = 0; j < 4; j++) {
             const x = r.x(z) + r.r(z) * (az() * 1.89 - 0.95);
-            luz(2, () => m.pon(trozo, '#bff9f4', { x, y: r.y(z) + 0.36, z, sx: 1.4 + az() * 1.7, sy: 0.64 + az() * 2.4, sz: 2.41 }));
+            m.pon(trozo, '#dff0f2', { x, y: r.y(z) + 0.36, z, sx: 1.4 + az() * 1.7, sy: 0.64 + az() * 2.4, sz: 2.41 });
           }
         }
         if (az() > 0.5) continue;

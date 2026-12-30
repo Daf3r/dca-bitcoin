@@ -15,7 +15,7 @@ export const TINTES = {
     '#dd4a34': ANIL2, '#9d2f24': ORO, '#f0b04a': VINO, '#b8742a': ORO,
   },
   viaducto: { '#d8c7a2': '#d2c8b0', '#b7a37f': '#aa9f88', '#ecdfc0': CAL },
-  anden: { '#d8c7a2': '#d2c8b0', '#b7a37f': '#aa9f88', '#ecdfc0': CAL, '#c9502f': ANIL2, '#b9462a': ANIL3, '#a83f26': '#223873' },
+  anden: { '#d8c7a2': '#d2c8b0', '#b7a37f': '#aa9f88', '#ecdfc0': CAL, '#c9502f': ANIL2, '#b9462a': ANIL3, '#a83f26': '#223873', '#2f6b5e': ANIL2, '#2f6b5f': ANIL2, '#1f4a42': NOCHE, '#1f4a43': ORO, '#b9562f': ANIL4, '#e0452f': '#fbf4ea', '#f27a6a': '#d9cdf2', '#5f9c93': '#8fa0cb', '#5f8f86': ANIL4, '#7aa79c': '#7f95cf', '#e0503a': VINO },
   tren: { '#1d5f6e': ANIL3, '#17303d': '#1b2544', '#e0452f': VINO, '#e0563a': ANIL2, '#8f2f2a': NOCHE, '#1f8f8c': VINO, '#155f66': '#5a1f30' },
   velero: { '#fff4dc': CAL, '#1f6f86': ANIL3, '#fff7e6': CREMA, '#e0503a': ANIL2 },
   faro: { '#e2492f': ANIL2, '#fff6e4': CAL, '#1f6f86': ANIL3, '#1f8f8c': VINO, '#d8952e': '#c8902f' },

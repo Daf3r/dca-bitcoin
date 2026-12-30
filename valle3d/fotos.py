@@ -19,7 +19,7 @@ FOTOS = {
     'entrada-dia': (70, 1, 1, None), 'entrada-tarde': (70, 1.04, 1, None), 'entrada-noche': (70, 1.14, 1.02, None),
     'entrada-alta-dia': (70, 1, 1, None), 'entrada-alta-tarde': (70, 1.04, 1, None), 'entrada-alta-noche': (70, 1.14, 1.02, None),
     # Lo que se ve mientras el valle en 3D llega (499): sin retoque, para que el valle vivo aparezca encima sin salto.
-    **{f'espera-{f}{k}': (68, 1, 1, None) for f in ('', 'alta-', 'seca-', 'seca-alta-') for k in 'dia tarde noche alba'.split()},
+    **{f'espera-{f}{k}': (52, 1, 1, None) for f in ('', 'alta-', 'seca-', 'seca-alta-') for k in 'dia tarde noche alba'.split()},
     **{f'fiesta-{k}': (70, 1, 1, None) for k in 'flor amistad santa madre pizza padre feria patria nino libro millon cumple'.split()},
     **{f'fiesta-{k}': (70, 1.12, 1.02, None) for k in 'nuevo difuntos mercado halving'.split()},
     # Las doce hojas del calendario (meses.json, 508), al tamaño de imprimir.
@@ -63,9 +63,9 @@ FOTOS = {
     # «Año por año» (464): el prado junto al lago; los pinos van aparte.
     'prado-dia': (76, 1, 1, None), 'prado-tarde': (76, 1.04, 1, None), 'prado-noche': (76, 1.14, 1.02, None),
     # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan. Donde salen los cinco, con más dentro, un poco más comprimidos: pesan lo que pesaban. (768)
-    **{f'fondo-{k}{x}': (62 if 'ocaso' in k else 76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
+    **{f'fondo-{k}{x}': (58 if 'ocaso' in k else 64, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
        for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad portal'.split() for x in ('', '-alta')},
-    **{f'mirador-{k}{x}': (76, 1.14 if k == 'noche' else 1, 1, None) for k in 'dia ocaso noche'.split() for x in ('', '-cuadrada')},
+    **{f'mirador-{k}{x}': (62, 1.14 if k == 'noche' else 1, 1, None) for k in 'dia ocaso noche'.split() for x in ('', '-cuadrada')},
 }
 for nombre, (calidad, luz, color, corte) in FOTOS.items():
     ruta = os.path.join(sys.argv[1], f'foto-{nombre}.png')
@@ -521,7 +521,7 @@ for plano in ('ancha', 'alta'):
     for n in range(5):
         ruta = os.path.join(sys.argv[1], f'foto-sala-{plano}-{n}.png')
         if os.path.exists(ruta):
-            Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-sala-{plano}-{n}.webp'), quality=84, alpha_quality=94, method=6)
+            Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-sala-{plano}-{n}.webp'), quality=74, alpha_quality=94, method=6)
             print('sala', plano, n)
 RECUERDOS = (('pina brujula pajarera taza farol pan trompo ovillo guitarra buzon campana velero caracol pez salvavidas faro tren cabina botas catalejo maqueta', 7),
              ('globo camara radio marimba tambor reloj avion aerostato piscucha ancla cofre telescopio caballo planetario cohete moneda', 8))

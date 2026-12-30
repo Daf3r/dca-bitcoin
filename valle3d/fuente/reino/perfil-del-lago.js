@@ -8,7 +8,7 @@ import { fbm, mezcla, paso, ruido, tope } from './util.js';
 const { sin, cos, atan2, PI, abs, hypot } = Math;
 
 export const perfil = {
-  nombre: 'Los jardines de los tres anillos',
+  nombre: 'Los jardines de los tres anillos', espejo: 9, // (874) lo que mide menos no sale en el agua
   x: 155,
   y: 402,
   d: 637,

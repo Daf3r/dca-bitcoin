@@ -86,7 +86,7 @@ function colocarIndicador() {
   // El farolero mira hacia donde va y anda mientras llega (el CSS le da el paso; aquí solo se dice hacia dónde y cuánto dura).
   if (cambio && indX != null && Math.abs(x - indX) > 4 && nav.dataset.ind === 'vivo') {
     const hacia = x < indX ? 'izq' : 'der', antes = nav.dataset.mira;
-    if (hacia !== (antes ?? 'der')) agacha(nav.querySelector('.pe-oso'), antes);
+    if (hacia !== (antes ?? 'der') && (!agachado || 'asoma' in nav.dataset)) agacha(nav.querySelector('.pe-oso'), antes);
     nav.dataset.mira = hacia;
     nav.dataset.anda = '';
     // (647) A la de al lado llega antes que a la última, y da los pasos que pide el camino: con uno solo, de punta a punta, patinaba.
@@ -95,6 +95,10 @@ function colocarIndicador() {
     nav.style.setProperty('--pe-paso', `${Math.round(ms / Math.max(1, Math.min(3, Math.round(lejos / alto / 1.6))))}ms`);
     clearTimeout(andaT);
     andaT = setTimeout(() => delete nav.dataset.anda, ms);
+    // (877) Aunque esté agachado, asoma a llevar su luz, y cuando llega se vuelve a agachar.
+    nav.dataset.asoma = '';
+    clearTimeout(asomaT);
+    asomaT = setTimeout(() => delete nav.dataset.asoma, ms + 700);
   }
   cambio = false;
   indX = x;
@@ -108,6 +112,13 @@ function colocarIndicador() {
  * farol es la píldora del 68, que ahora llega con él. Decorativo (la pestaña activa la dice `aria-current`): va al final de la barra,
  * fuera del flujo, y no se toca. Se dibuja una sola vez; el ancla del dibujo (su farol) queda sobre el centro del dibujo de la pestaña.
  */
+let agachado = false, asomaT = 0;
+/** (877) Con las tarjetas pasando por debajo, el farolero se agacha: tapaba un título o un botón. Arriba, sobre el prado, se queda. */
+function miraSiTapa() {
+  if ((scrollY > (agachado ? 12 : 40)) === agachado) return;
+  agachado = !agachado;
+  $('pestanas').toggleAttribute('data-agachado', agachado);
+}
 let indX = null, andaT = 0, cambio = false; // `cambio`: solo anda cuando cambias de pestaña (no si la barra se reacomoda)
 function ponerFarolero(nav) {
   if (nav.querySelector('.pe-oso')) return;
@@ -117,6 +128,7 @@ function ponerFarolero(nav) {
   // salen de `valle3d/retratos.mjs`). El CSS corre la tira detrás de una ventana del ancho de un cuadro: solo `transform`.
   caja.innerHTML = '<i class="pe-oso-g"><i class="pe-oso-v"><i class="pe-oso-tira"></i></i><i class="oso-llama"></i></i>';
   nav.append(caja);
+  miraSiTapa();
 }
 /**
  * (Campamento 69, idea 3) La primera vez: con el libro sin compras, a quien anota el farolero lo espera junto a «Anotar», alzando su
@@ -194,6 +206,7 @@ export function verPestanaUnRato(cual) {
 }
 
 DOCK.addEventListener('change', colocarAnotar);
+window.addEventListener('scroll', miraSiTapa, { passive: true });
 ISLA.addEventListener('change', () => solicitarIndicador());
 // El farol sigue a su pestaña si la barra o sus casillas cambian de ancho (girar el teléfono, la letra, el hueco de «Anotar» que
 // llega con la cuenta, la fuente que termina de cargar): se miran la barra y cada pestaña.

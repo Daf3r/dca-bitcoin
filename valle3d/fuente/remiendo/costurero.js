@@ -13,6 +13,6 @@ export const boton = (m, r, c, o = {}) => m.en(o, () => {
 export const carrete = (m, c, o = {}) => m.en(o, () => {
   for (const y of [0.1, 1.5]) m.cil(0.72, 0.72, 0.2, ['#b58650', '#e4c08a'], { y, n: 18 });
   m.cil(0.46, 0.46, 1.2, c, { y: 0.8, n: 16 });
-  for (let j = 0; j < 6; j++) m.pon(new T.TorusGeometry(0.47, 0.075, 4, 16), c, { y: 0.31 + j * 0.196, rx: PI / 2 });
+  for (let j = 0; j < 6; j++) m.pon(new T.TorusGeometry(0.47, 0.075, 4, 16), c, { y: 0.31 + j * 0.196, rx: PI / 2, sinSombra: true });
   m.cil(0.16, 0.16, 0.06, '#5b3b28', { y: 1.62, n: 8 });
 });

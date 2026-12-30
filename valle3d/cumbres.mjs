@@ -15,7 +15,7 @@ if (process.env.MUNDO === 'reino') LUGARES.mirador = { base: [17.6, 13.9, 62.1],
 /** El paisaje solo, para elegir el lugar en el editor. */
 const VISTAS = {
   mirador: { p: [14, 17, 70], o: [-40, 2, 48], fov: 40, t: 4 }, lago: { p: [36, 9, 126], o: [34, 1.5, 98], fov: 36, t: 4 },
-  pinar: { p: [70, 8, 88], o: [88, 5, 40], fov: 34, t: 4 }, estacion: { p: [-96, 8, 72], o: [-90, 6.4, 30], fov: 36, t: 62 },
+  pinar: { p: [70, 8, 88], o: [88, 5, 40], fov: 34, t: 4 }, estacion: { p: [-96, 8, 72], o: [-90, 6.4, 30], fov: 36, t: 62, tala: [[-98, 66, 5]] },
 };
 const CAMARA = [3.4, 6, 21.2], MIRA = [0.35, 2.75, -1], FOV = 27, MASTIL = [5.35, 5.95, -1.35], TARDE = ['tarde', 'noche', 0.25];
 const red = (v) => Math.round(v * 1000) / 1000;
@@ -63,7 +63,7 @@ function toma(nombre, lugar, tipo, f, { bandera, an = AN, al = AL } = {}) {
 }
 const lista = [];
 for (const lugar of Object.keys(LUGARES)) for (const tipo of ['personal', 'familia']) for (let f = 0; f < 6; f++) lista.push(toma(`foto-cumbre-${tipo}-${lugar}-${f}`, lugar, tipo, f));
-for (const [lugar, { t, ...c }] of Object.entries(VISTAS)) lista.push({ nombre: `lugar-${lugar}`, an: 480, al: 300, dia: {}, foto: { t, altitud: 0.62, horas: ['dia'], ...c, reparto: { sin: 'todos' } } });
+for (const [lugar, { t, tala, ...c }] of Object.entries(VISTAS)) lista.push({ nombre: `lugar-${lugar}`, an: 480, al: 300, dia: {}, foto: { t, altitud: 0.62, horas: ['dia'], ...c, reparto: { sin: 'todos', ...(tala && { tala }) } } });
 // Las banderas, al doble de tamaño: también son el dibujo pequeño del editor y de la barra.
 for (const tipo of ['personal', 'familia']) for (const b of ['sol', 'luna', 'pino', 'flor']) lista.push(toma(`pano-${tipo}-${b}`, 'lago', tipo, 0, { bandera: b, an: AN * 2, al: AL * 2 }));
 console.log(JSON.stringify(lista.filter((q) => !pide.length || pide.some((k) => q.nombre.replace('foto-cumbre-', '').startsWith(k)))));

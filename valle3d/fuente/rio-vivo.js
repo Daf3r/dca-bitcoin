@@ -1,4 +1,6 @@
 // (860) El río del valle de cerca: se le ve el lecho de cantos, la corriente corre pareja (sin estirarse) y la espuma nace donde topa con una piedra, donde cae y en la orilla.
+import { ALTO, piedrasDelAlto, rocio } from './arroyo-alto.js';
+import { caeCerca } from './caida-cerca.js';
 import { rio as comun } from './camino.js';
 import { GUIJAS } from './guijas.js';
 import { RUIDO } from './materiales.js';
@@ -43,7 +45,7 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
       lecho = mix(lecho, mix(vec3(.27,.31,.30), vec3(.70,.66,.55), g.y)*(.84 + .36*g.w), step(.2, g.x)*smoothstep(.0, .05, g.z));
       lecho *= mix(vec3(1.), uEspuma, .8)*mix(1., .19, noche)*mix(1., .80, smoothstep(.66, .9, s));
       float hon = (1. - s*s)*(.50 + .62*ruido(vec2(vS.x*1.3 + 3., vS.y*.31)));
-      vec3 honda = mix(mix(uRio, uAgua, .30 + .55*boca + .25*smoothstep(70., 88., P.z))*vec3(.80,.98,.94), uRioBajo, .14 + .32*lomo);
+      vec3 honda = mix(mix(uRio, uAgua, .66 + .34*boca)*vec3(.72,.95,.90), uRioBajo, .14 + .32*lomo);
       vec3 c = mix(lecho*mix(vec3(1.), vec3(.66,.90,.92), smoothstep(.0,.3,hon)), honda, smoothstep(.10, .66, hon)*.86 + .06);
       // Cerca, la misma agua de la laguna (laguna-viva.js): se ve el fondo y es más clara en la orilla.
       vec3 pasa = exp(-pow(max(1. - s*s, 0.), 1.4)*(.42 + .5*ruido(vec2(vS.x*1.3 + 3., vS.y*.31)))*vec3(1.75, .62, .50)*(1. + 1.1*noche));
@@ -51,9 +53,12 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
       c = mix(c, uNiebla, smoothstep(.52, .86, lomo)*.24); // el cielo en los lomos de la corriente
       c += uBrillo*smoothstep(.90, .985, enc)*(1. - vT)*mix(.16, .10, noche);
       // (869) Las crestas: por un lado les da el sol y por el otro se ven hondas.
-      vec2 qr = vec2(vS.x*.62, vS.y*mix(.42, .25, vT)); float dq = des*.42;
+      if (uTrama.x > 0.) { vec2 qr = vec2(vS.x*.62, vS.y*mix(.42, .25, vT)); float dq = des*.42;
       vec4 cr = mix(texture(uGrano, vec3(qr - vec2(0., dq*f2), CAPA_AGUA)), texture(uGrano, vec3(qr + vec2(.37, .61) - vec2(0., dq*f1), CAPA_AGUA)), k) - .5;
-      float sol = dot(cr.yz, vec2(-.55, -.85)); c *= 1. + uTrama.x*(cr.x*.75 + sol*1.6); c += uBrillo*uTrama.y*smoothstep(.10, .30, sol + cr.x*.35)*mix(.42, .16, noche);
+      float sol = dot(cr.yz, vec2(-.55, -.85)); c *= 1. + uTrama.x*(cr.x*.75 + sol*1.6); c += uBrillo*uTrama.y*smoothstep(.10, .30, sol + cr.x*.35)*mix(.42, .16, noche); }
+      // De lejos el fondo ya no se distingue: manda el azul de la corriente, con su brillo.
+      float dista = smoothstep(52., 112., distance(cameraPosition, P)); vec3 azul = mix(uRio*vec3(.92,1.04,1.02), uRioBajo, .12 + .62*lomo)*mix(1., 1.08, noche);
+      c = mix(c, azul, dista*.66); c += uBrillo*dista*smoothstep(.62, .92, lomo)*mix(.10, .16, noche);
       // La espuma.
       float choca = 0., estela = 0.;
       if (P.z > 69.) for (int i = 0; i < ${EN_LA_CORRIENTE.length}; i++) {
@@ -66,9 +71,11 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
         estela = max(estela, smoothstep(r*1.05, r*.2, la)*cola);
       }
       float ori = smoothstep(.58, .82, s + (ruido(vec2(vS.y*1.7 - t*.5, vS.x*4.)) - .5)*.30);
-      float um = mix(.955, .50, clamp(vT*.95 + estela*.80 + ori*.34 + boca*.95, 0., 1.));
+      float um = mix(.955, mix(.50, .60, dista), clamp(vT*.95 + estela*.80 + ori*.34 + boca*.95, 0., 1.));
       float es = max(choca, smoothstep(um, um + .20, enc)*mix(.80, 1., vT));
-      c = mix(c, uEspuma*mix(vec3(1.), vec3(.42,.52,.68), noche)*(.90 + .12*lomo), clamp(es, 0., 1.)*.92)*mix(1., .74, noche);`,
+      c = mix(c, uEspuma*mix(vec3(1.), vec3(.42,.52,.68), noche)*(.90 + .12*lomo), clamp(es, 0., 1.)*.92)*mix(1., .74, noche);
+      ${caeCerca('mix(vec3(1.), vec3(.40, .50, .74), uNoche)')}
+      ${ALTO}`,
 };
 /** Las que flanquean el salto a la laguna: [punto del río, a qué lado, radio, cuánto se hunde]. */
 const FLANCO = [[36, 1.75, 0.62, 0.3], [38, -1.7, 0.74, 0.3], [40, 1.75, 0.96, 0.5], [40, -1.95, 0.7, 0.35], [41, -1.62, 0.92, 0.75], [42, 1.7, 0.86, 0.6], [43, 1.6, 1.0, 0.7], [43, -1.72, 1.06, 0.85], [44, 2.3, 0.74, 0.6], [45, 1.3, 0.62, 0.55], [45, -1.5, 0.66, 0.6], [32, 1.8, 0.5, 0.2], [29, -1.75, 0.56, 0.25], [25, 1.7, 0.6, 0.25], [21, -1.7, 0.52, 0.22], [17, 1.65, 0.58, 0.25], [13, -1.7, 0.64, 0.3]];
@@ -78,6 +85,7 @@ const GRIS = [['#737d7e', '#d3d3c6'], ['#6b7a82', '#c3cfcf'], ['#857b6b', '#dbd0
 /** Dónde quedó cada una, para su sombra de contacto (rincon.js): [x, z, radio]. */
 export const PENAS = [];
 function penas(m) {
+  piedrasDelAlto(m);
   PENAS.length = 0;
   const az = semilla(861);
   let i = 0;
@@ -87,6 +95,8 @@ function penas(m) {
   for (const [k, u, r, h] of FLANCO) { const { p, w } = rioBajo[k], x = p.x + w.x * u, z = p.z + w.z * u, a = mezcla(p.y - 0.34, AGUA, paso(N - 7, N - 1, k)); pon(x, Math.max(altura(x, z), a - 0.25) + r * (0.52 - h), z, r, a); }
   for (const [x, z, r, h] of ORILLA) pon(x, Math.max(altura(x, z), AGUA - 0.1) + r * (0.40 - h), z, r, AGUA);
 }
+/** Donde pegan las cascadas de la sierra de enfrente (perfil-del-lago.js). */
+const PIES = [[-246.8, 3.5, -364, 17, 0.9], [-241, 10.5, -372, 10, 0.7], [-252.5, 28, -386, 9, 0.7], [-230, 28.5, -398, 8, 0.6]];
 /** El grano de la piedra: poros, y grietas finas que siguen la capa. */
 const PIEL = { cabeza: RUIDO, color: 'float gp = ruido(vMundo.xz*9. + vMundo.y*6.), ga = ruido(vec2(vMundo.x*2.4 + vMundo.z*2.1, vMundo.y*7.)); diffuseColor.rgb *= (.86 + .26*gp)*(1. - .15*smoothstep(.08, .0, abs(ga - .5))*smoothstep(.35, .6, ruido(vMundo.xz*1.3)));' };
-export const rio = () => comun({ agua: AGUA_VIVA, cae, ancho: [0.6, 1.0, 1.0, 1.28], penas, piel: PIEL });
+export const rio = () => comun({ agua: AGUA_VIVA, cae, ancho: [0.74, 1.16, 1.2, 1.5], penas, piel: PIEL }).add(rocio(PIES));

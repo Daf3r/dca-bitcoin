@@ -2,8 +2,9 @@
 // (mundos.mjs); las piezas comunes están en camino.js.
 import { esDe } from './texturas.js';
 import * as T from 'three';
-import { banderas, barrido, brillo, cabana, NARANJA, NEVADA, puente, repisa } from './camino.js';
-import { mate, NIEBLA, U } from './materiales.js';
+import { baranda, puente } from './mirador-alto.js';
+import { banderas, barrido, brillo, cabana, NARANJA, NEVADA, repisa } from './camino.js';
+import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { camino, rellanos } from './terreno.js';
 import { Modelo, paso } from './util.js';
 
@@ -33,10 +34,24 @@ export function caminoEncendido() {
   const m = new T.Mesh(esDe(ensancha(cama), 'asfalto'), mate({ side: T.DoubleSide }, EN_MESA));
   m.receiveShadow = true;
   G.add(m);
-  // Lo recorrido: luz de brasa con el centro claro y un pulso que sube despacio. Lo que falta: piedra con su raya.
+  // Lo recorrido: losas con la brasa por dentro. (878) Cada una arde a su modo, con el canto gastado, y entre una y otra queda la junta honda; un pulso sube despacio. De lejos, el
+  // mismo color parejo de siempre: así se nota igual desde la tele. Lo que falta: piedra con su raya.
   const luz = new T.ShaderMaterial({
     uniforms: { ...U }, vertexShader: 'attribute vec3 mesa; uniform float uMesa; varying vec2 vS; varying vec3 vMundo; void main(){ vS = uv; vMundo = position + mesa*uMesa; gl_Position = projectionMatrix*modelViewMatrix*vec4(vMundo,1.); }',
-    fragmentShader: `varying vec2 vS; varying vec3 vMundo; uniform float uTu; ${NIEBLA} void main(){ if (vS.y > uTu + .35 - vS.x*vS.x*.7) discard; float s = abs(vS.x)/.68; vec3 c = mix(vec3(1.,.66,.20), vec3(1.,.30,.035), smoothstep(.12, 1., s)); c = mix(c, vec3(1.,.86,.52), smoothstep(.34, .02, s)*.8);
+    fragmentShader: `varying vec2 vS; varying vec3 vMundo; uniform float uTu; ${RUIDO} ${NIEBLA}
+      // La losa que cae en q: a cuánto está de su orilla, su número y hacia dónde queda su centro.
+      vec4 losa(vec2 q){ vec2 k = floor(q), f = fract(q), v = vec2(0.); float a = 9., b = 9., n = 0.; for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) { vec2 g = vec2(float(i), float(j)), o = g + .5 + (azar2(k + g) - .5)*.62 - f; float d = length(o); if (d < a) { b = a; a = d; n = azar1(k + g + 3.); v = o; } else b = min(b, d); } return vec4((b - a)*.5, n, v); }
+      void main(){ if (vS.y > uTu + .35 - vS.x*vS.x*.7) discard; float s = abs(vS.x)/.68; vec3 c = mix(vec3(1.,.66,.20), vec3(1.,.30,.035), smoothstep(.12, 1., s)); c = mix(c, vec3(1.,.86,.52), smoothstep(.34, .02, s)*.8);
+      float fw = fwidth(vS.x) + fwidth(vS.y), ce = smoothstep(.30, .07, fw);
+      if (ce > .01) {
+        vec2 q = vS; vec4 l = losa(vec2(q.x/.70 + .5, q.y/.92) + (ruido(q*2.1) - .5)*.16); float g1 = ruido(q*7.), g2 = ruido(q*21.), g3 = ruido(q*52. + 3.), an = max(.022, fw*.35), bo = l.x + (g1 - .5)*.045 + (g2 - .5)*.022, pi = smoothstep(an, an + .030, bo), ho = smoothstep(.02, .36, l.x);
+        float arde = .86 + .22*l.y + .07*sin(uTiempo*(.35 + l.y*.4) + l.y*40.), can = dot(normalize(l.zw + 1e-4), vec2(.5, -.86))*smoothstep(.17, .05, bo);
+        vec3 d = mix(vec3(.74,.20,.025), mix(vec3(.96,.40,.055), vec3(1.,.62,.17), ho*(.35 + .65*l.y)), smoothstep(.05, .80, ho*.70 + (1. - s)*.35))*arde; // la luz, desde el corazón de la losa
+        float ve = abs(ruido(q*vec2(3.1, 2.3) + l.y*30.) - .5); d *= 1. - .34*smoothstep(.045, .012, ve)*smoothstep(.10, .03, fw); // sus vetas
+        d *= (.78 + .44*g1)*(.84 + .32*g2)*(.90 + .20*g3)*(1. + .55*can); d = mix(d, vec3(.66,.36,.17)*(.62 + .4*g2 + .34*g3), smoothstep(.56, .78, ruido(q*2.7 + 11.) + (1. - ho)*.18)*.5); // donde la gastaron los pasos, piedra
+        d = mix(vec3(.47,.185,.060)*(.8 + .4*g2) + vec3(.46,.17,.02)*smoothstep(.45, .85, ruido(q*1.6 + 5.)), d, pi);
+        c = mix(c, d*1.22, ce);
+      }
       float p = fract(vS.y*.011 - uTiempo*.045); c += vec3(.55,.34,.12)*exp(-pow((p - .5)*13., 2.))*(1. - s*.7);
       c *= mix(.98, 1.12, uFaroles); gl_FragColor = vec4(conNiebla(c, vMundo), 1.);
       #include <tonemapping_fragment>
@@ -83,7 +98,7 @@ export function refugios() {
         m.caja(1.42, 0.09, 0.09, MAD, { z: 1.7, y: -0.05 });
       });
     }
-    m.cil(2.05, 0.18, 1.35, '#2f8a72', { y: 4.78, n: 8 }).cil(2.12, 2.05, 0.14, '#246b5a', { y: 4.1, n: 8 }).esfera(0.2, '#ffce5a', { y: 5.5, n: 10 });
+    m.cil(2.05, 0.18, 1.35, '#2f8a72', { y: 4.78, n: 8, de: 'tejuela' }).cil(2.12, 2.05, 0.14, '#246b5a', { y: 4.1, n: 8, de: 'tejuela' }).esfera(0.2, '#ffce5a', { y: 5.5, n: 10 });
   });
   b.push([t.x + 2.7, t.y, t.z - 0.9, 8.8, 1.25, NARANJA]);
   ha.push([t.x, t.y + 3.9, t.z + 1.2, 4]);
@@ -114,6 +129,7 @@ export function refugios() {
   repisa(m, mi, 3.1, 2.75);
   const sale = camino.reduce((a, q) => { const d = Math.hypot(q.p.x - mi.x, q.p.z - mi.z) + Math.abs(q.p.y - mi.y) * 1.5; return d < a[0] ? [d, q] : a; }, [1e9])[1], hacia = new T.Vector3(mi.x - sale.p.x, 0, mi.z - sale.p.z).normalize();
   puente(m, sale.p.clone().addScaledVector(hacia, 1.35).setY(sale.p.y + 0.15), new T.Vector3(mi.x, mi.y + 0.2, mi.z).addScaledVector(hacia, -2.7));
+  baranda(m, mi, hacia);
   const malla = new T.Mesh(m.geometria(), mate()), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   malla.castShadow = malla.receiveShadow = true;
   return { malla, vidrio, halos: ha, banderas: banderas(b) };

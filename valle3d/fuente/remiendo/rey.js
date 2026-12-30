@@ -10,12 +10,15 @@ import { HILADO } from './lumbres.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { enOrilla } from './sendero.js';
 import { altura, enLargo } from './terreno.js';
+import { conTrama } from './texturas.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
 /** De dónde se cuelgan las fiestas (remiendo-fiestas.js): las puntadas de cuerda, con su normal, y el filo de la capucha. */
 export const ANCLAS = { puntadas: [], ribete: [], enMascara: (u, v) => enMascara(u, v) };
 /** Los tres metales: el hierro oscuro del trono, el acero claro de la máscara y los guanteletes (`dato.y`: 1 y .6) y el oro de los broches (se reconoce por su color). Reflejan el cielo. En la máscara, además, las juntas, la sombra de las cuencas y la luz del fondo de los ojos. */
 const F1 = (n) => n.toFixed(4), [HA, HB, HC] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((e) => { const o = enCabeza(0, 0, 0), p = enCabeza(...e); return p.map((n, i) => n - o[i]); }), H0 = enCabeza(0, 0, 0);
+/** (869) El metal, gastado: rayones, golpes y algo de óxido, a su tamaño. */
+const GASTADO = conTrama('metal', { escala: 0.34, k: 0.9, bulto: 0.55, donde: '1. - hueco' });
 const hierroMate = () => mate({}, {
   cabezaV: 'attribute vec4 dato; varying vec4 vDato;', vertice: 'vDato = dato;', cabeza: `varying vec4 vDato; uniform vec3 uLuz, uLuzDe; ${RUIDO}\n${HILADO}
     float tramo(vec2 p, vec2 a, vec2 b){ vec2 e = b - a, q = p - a; return length(q - e*clamp(dot(q, e)/dot(e, e), 0., 1.)); }
@@ -29,7 +32,8 @@ const hierroMate = () => mate({}, {
       float ju = smoothstep(.085 + w, .085 - w*.4, li)*fr*(1. - hueco); diffuseColor.rgb *= 1. - .30*smoothstep(.42, .10, li)*fr; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.030,.042,.042), ju*.92);
       diffuseColor.rgb *= 1. - .50*smoothstep(.95, .0, cu)*fr*smoothstep(.9, -.3, p.y - .37*p.x); float an = q.y > -2. ? 7.*pow(max(1. - pow((q.y + 2.)/9., 1.7), 0.), .72) : 7. - .03*(q.y + 2.)*(q.y + 2.); enc = 1. - .80*smoothstep(2.7, .1, an - p.x)*smoothstep(-12., -6., q.y) - .25*smoothstep(-6.6, -9., q.y); enc = max(enc, .14); diffuseColor.rgb *= enc; alt = q.y; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.006,.012,.011), hueco); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.010,.018,.017), smoothstep(.06 + w, .06 - w, bo)*fr*.95);
       float e = length((p - vec2(3.05, -.22))*vec2(.86, 1.12)); ojo = hueco*smoothstep(mix(.36, .66, uNoche) + w, mix(.36, .66, uNoche) - w - .10, e); halo = hueco*exp(-e*mix(2.6, 1.7, uNoche)) + (1. - hueco)*fr*exp(-max(cu, 0.)*2.1)*uNoche*.42; hueco = max(hueco, smoothstep(.06, -.06, bo)*fr); }
-    float nv = smoothstep(.62, .78, nm.y + (hf - .5)*.3)*smoothstep(44., 50., P.y)*(1. - claro); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86,.92,.98), nv*.85);`,
+    float nv = smoothstep(.62, .78, nm.y + (hf - .5)*.3)*smoothstep(44., 50., P.y)*(1. - claro); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86,.92,.98), nv*.85); ${GASTADO.color}`,
+  normal: GASTADO.normal,
   brillo: `{ vec3 V = normalize(cameraPosition - vMundo), n = normalize((vec4(normal, 0.)*viewMatrix).xyz), R = reflect(-V, n); float fr = pow(1. - max(dot(n, V), 0.), 3.), ci = smoothstep(-.12, .62, R.y), or = exp(-pow((R.y - .06)*5., 2.));
     vec3 ce = mix(vec3(.02,.07,.055), mix(uNiebla, vec3(1.), .30), ci) + mix(uNiebla, vec3(1.), .4)*or*.35, tin = mix(mix(vec3(1.), normalize(ti + .01)*1.7, .6), vec3(1.), claro); tin = mix(tin, vec3(1.9,1.12,.34), oro);
     outgoingLight += (ce*(.20 + .60*fr + .10*claro + .09*oro)*(1. - .62*uNoche)*(1. - .8*cue) + uLuz*pow(max(dot(R, normalize(uLuzDe)), 0.), 22.)*(.62 + .5*oro)*(1. - .5*uNoche) + vec3(.05,.26,.17)*fr*uNoche)*vDato.w*enc*tin*(1. - hueco); { float nx = dot(n, vec3(${F1(HA[0])}, ${F1(HB[0])}, ${F1(HC[0])})), ny = n.y; float st = exp(-pow((nx + .22 + ny*.10)*5.2, 2.)) + .55*exp(-pow((nx - .46)*7.5, 2.)) + .22*exp(-pow((nx + .72)*9., 2.)), ve = masc > .5 ? smoothstep(-9.5, 1.5, alt)*(.72 + .28*smoothstep(1., 4., alt)) : .8; outgoingLight += mix(vec3(.93,.97,1.), vec3(.34,.52,.80), uNoche)*st*ve*claro*(.30 + .16*ry)*enc*vDato.w*(1. - hueco); outgoingLight *= mix(1., .80 + .45*smoothstep(-.5, .8, ny), claro*(1. - hueco));

@@ -116,7 +116,7 @@ export const vistenVecinos = ({ base: cose, prenda, falda, pano, tela, saco, som
         for (let i = 0; i < 12; i++) m.esfera(1, i % 2 ? '#3f8f5a' : '#5aa86a', { x: -16 + i * 2.9, y: 26.4 + (i % 3) * 3, z: 24 + (i % 2) * 7, sx: 4.4, sy: 2, sz: 2.6, rz: i, n: 10 });
         m.hueso = CUERPO;
       });
-      sombrero(m, { ala: '#f0d795', copa: '#f7e4b0', cinta: '#3f8f5a', r1: 42, alto: 17, alza: (a, v) => -v * v * 2.4 + Math.sin(a * 4) * 0.7 * v });
+      sombrero(m, { ala: '#f0d795', copa: '#f7e4b0', cinta: '#3f8f5a', de: 'paja', r1: 42, alto: 17, alza: (a, v) => -v * v * 2.4 + Math.sin(a * 4) * 0.7 * v });
       m.hueso = CABEZA;
       [[-15, '#ff93c4', -0.7], [-6, '#ffd86b', -0.26], [4, '#f0574a', 0.18]].forEach(([x, c, a]) => m.en({ x, y: 93.4, z: 21.6 - Math.abs(x) * 0.22, ry: a, rx: -0.2 }, () => flor(m, 3.7, c, '#fff0c0')));
     },

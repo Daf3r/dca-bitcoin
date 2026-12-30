@@ -1,5 +1,6 @@
 // (659) El muelle de la laguna, su escalera de bañistas, el puentecito del arroyo y el farol. Aparte de laguna.js para que cada mapa los haga de lo suyo: aquí, de tablas.
 // (860) Tablas con su veta, sus clavos y el canto gastado; pilotes con lama donde llega el agua, y mecate amarrado de verdad.
+import * as T from 'three';
 import { GUIJAS } from './guijas.js';
 import { ESCALERA, MUELLE, PUENTE } from './laguna-plano.js';
 import { RUIDO } from './materiales.js';
@@ -25,7 +26,9 @@ export const PIEL = {
 };
 const TABLA = ['#c0915f', '#ad7c4c', '#cba171', '#b78a5c', '#a37a55'], VIGA = '#7a5032', PILOTE = ['#6b4529', '#9a6c43'], MECATE = '#dcc79a', HIERRO = '#27333c';
 /** Un mecate con varias vueltas alrededor de un pilote. */
-const vueltas = (m, x, y, z, r, n = 3) => { m.hueso = 0; for (let i = 0; i < n; i++) m.tubo(Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * 6.283; return [x + Math.cos(a) * r, y + i * 0.075 + 0.02 * Math.sin(a), z + Math.sin(a) * r]; }), 0.04, i % 2 ? MECATE : '#cbb283', { cerrado: true, tramos: 18, n: 5 }); };
+const vueltas = (m, x, y, z, r, n = 3) => { m.hueso = 0; m.raso = true; for (let i = 0; i < n; i++) m.tubo(Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * 6.283; return [x + Math.cos(a) * r, y + i * 0.075 + 0.02 * Math.sin(a), z + Math.sin(a) * r]; }), 0.04, i % 2 ? MECATE : '#cbb283', { cerrado: true, tramos: 18, n: 5 }); m.raso = false; };
+/** (876) La cabeza de un clavo: una moneda pegada a la tabla. Son ciento y pico; con cuerpo y sombra pesaban como el muelle entero. */
+const CLAVO = new T.CircleGeometry(0.017, 6).rotateX(-Math.PI / 2), clavo = (m, x, y, z, rz = 0) => m.pon(CLAVO, '#3a3230', { x, y: y + 0.006, z, rz, sinSombra: true });
 /** Un pilote: cabeza achaflanada, un par de aros y el pie en el agua. */
 function pilote(m, x, y, z, alto, r = 0.17, fondo = 3) {
   m.hueso = 3;
@@ -41,7 +44,7 @@ export function obraDelMuelle(m, v, az) {
     m.hueso = 1; m.fino = true;
     m.bloque(0.445, 0.12, largo, TABLA[Math.floor(az() * 5)], { x, y: y - 0.06 + alza, z, ry, rz: (az() - 0.5) * 0.02, r: 0.028 });
     m.fino = false; m.hueso = 0;
-    for (const l of [-1, 1]) for (const k of [-0.11, 0.11]) m.cil(0.017, 0.017, 0.012, '#3a3230', { x: x + k, y: y + alza + 0.004, z: zc + 0.85 * l, n: 6 });
+    for (const l of [-1, 1]) for (const k of [-0.11, 0.11]) clavo(m, x + k, y + alza + 0.004, zc + 0.85 * l);
   }
   for (const l of [-1, 1]) {
     m.hueso = 2;
@@ -68,12 +71,12 @@ export function obraDelMuelle(m, v, az) {
     m.hueso = 1; m.fino = true;
     m.bloque(0.445, 0.11, pa2 + az() * 0.14, TABLA[(i * 3) % 5], { x: q, y: py(q) - 0.055, z: pz + (az() - 0.5) * 0.06, rz: giro, r: 0.028 });
     m.fino = false; m.hueso = 0;
-    for (const l of [-1, 1]) m.cil(0.017, 0.017, 0.012, '#3a3230', { x: q, y: py(q) + 0.004, z: pz + l * 0.72, rz: giro, n: 6 });
+    for (const l of [-1, 1]) clavo(m, q, py(q) + 0.004, pz + l * 0.72, giro);
   }
   for (const l of [-1, 1]) {
     const zl = pz + l * (pa2 / 2 - 0.12);
     m.hueso = 2;
-    m.tubo(arco(-0.24).map(([a, b]) => [a, b, zl]), 0.13, VIGA, { n: 7 }).tubo(arco(0.86).map(([a, b]) => [a, b, zl]), 0.07, '#a5764a', { n: 7 }).tubo(arco(0.46).map(([a, b]) => [a, b, zl]), 0.04, '#96683f', { n: 6 });
+    m.tubo(arco(-0.24).map(([a, b]) => [a, b, zl]), 0.13, VIGA, { n: 7, tramos: 14 }).tubo(arco(0.86).map(([a, b]) => [a, b, zl]), 0.07, '#a5764a', { n: 7, tramos: 14 }).tubo(arco(0.46).map(([a, b]) => [a, b, zl]), 0.04, '#96683f', { n: 5, tramos: 14 });
     for (let i = 0; i < 5; i++) {
       const q = mezcla(p0 + 0.25, p1 - 0.25, i / 4), fin = i === 0 || i === 4;
       if (fin) { pilote(m, q, py(q), zl, 1.05, 0.135, 0.3); vueltas(m, q, py(q) + 0.72, zl, 0.15, 2); }

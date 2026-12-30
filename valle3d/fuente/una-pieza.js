@@ -36,7 +36,7 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
     return o.isMesh && !o.isInstancedMesh && (!o.isSkinnedMesh || o.bindMode === T.AttachedBindMode) && m?.isMaterial && !m.isShaderMaterial && !m.transparent && g?.attributes?.position && o.layers.mask & CAPAS && !o.renderOrder && !o.customDepthMaterial
       && o.onBeforeRender === T.Object3D.prototype.onBeforeRender && (cambia.get(o) ?? 0) < 4 && !g.groups.length && !g.drawRange.start && caras(forma(o)) <= (o.isSkinnedMesh && !bicho ? PRENDA : GRANDE) && (!bicho || o.isSkinnedMesh);
   };
-  const clave = (o, bicho) => `${bicho ? 'bicho ' : ''}${o.material.id} ${Boolean(o.isSkinnedMesh)} ${o.layers.mask & CAPAS} ${o.castShadow} ${o.receiveShadow} ${firma(forma(o))}`;
+  const clave = (o, bicho) => `${bicho ? 'bicho ' : ''}${o.material.id} ${Boolean(o.isSkinnedMesh)} ${o.layers.mask & CAPAS} ${o.castShadow} ${o.receiveShadow} ${o.userData.tanda ?? ''} ${firma(forma(o))}`; // (876) `tanda`: lo de cerca y lo de lejos de una misma cosa no se juntan
   /** Las que podrían ir juntas, por montones. */
   const montones = () => {
     const l = new Map();
@@ -83,6 +83,7 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
         van.push({ o, h: o, inv: new T.Matrix4().makeScale(1 / k, 1 / k, 1 / k) });
       }
       for (const [q, x] of Object.entries(de.attributes)) if (!/^skin/.test(q)) a.setAttribute(q, q === 'position' ? x.clone().applyMatrix4(M.makeScale(k, k, k)) : q === 'normal' && o.material.side === T.BackSide ? new T.BufferAttribute(Float32Array.from({ length: n * 3 }, (_x, j) => k * x.getComponent((j / 3) | 0, j % 3)), 3) : x);
+      a.setAttribute('talla', new T.BufferAttribute(new Float32Array(n).fill(1 / k), 1)); // (879) por cuánto se multiplica para volver a las medidas de la pieza: en esas va su textura. Suelta, no la lleva y se lee cero
       a.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
       a.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true)); // en bytes, como los de los osos
       // Una pieza del revés, como el guante de la otra mano, se recorre al revés.

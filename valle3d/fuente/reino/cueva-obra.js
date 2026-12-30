@@ -7,6 +7,8 @@ import { mezcla, paso, semilla } from './util.js';
 const { sin, cos, PI, hypot, abs, max, min, floor, atan2 } = Math;
 const TONOS = ['#7f84a6', '#8d92b2', '#747a9c', '#999cb8', '#6c7294'], CLARA = ['#a8a9c2', '#b6b4c8', '#9a9cb8'], MEZCLA = '#4d547a', ORO = '#c9a25a';
 export const ALZA = 0.36;
+/** (878) Aquí todo es de sillares, que ya traen su piedra. */
+export const PIEL_CUEVA = { cabeza: '', color: '', normal: '', brillo: '' };
 /** La pared va pareja: aquí no hay roca que se meta ni se salga. */
 export const bulto = () => 1;
 export const honda = () => 0;

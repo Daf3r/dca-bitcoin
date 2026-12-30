@@ -22,12 +22,12 @@ export function cabeza(m, solo) {
 }
 export const remate = (m, P) => m.bloque(2 * P - 0.5, 0.2, 0.44, PIEDRA[1], { y: 4.22, r: 0.05 });
 export function fija(m, [x, w, y, h]) {
-  m.bloque(w, h, 0.3, '#d3c8ac', { x, y, r: 0.09 }).bloque(w - 0.24, h - 0.24, 0.34, '#2c4180', { x, y, r: 0.05 });
+  m.bloque(w, h, 0.3, '#d3c8ac', { x, y, r: 0.09 }).bloque(w - 0.24, h - 0.24, 0.34, '#2c4180', { x, y, r: 0.05, de: 'madera' });
   for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m.esfera(0.06, ORO, { x: x + a * (w / 2 - 0.12), y: y + b * (h / 2 - 0.12), z: 0.15, sz: 0.6, n: 8 });
 }
 /** El pendón: paño azul con su cenefa de oro. */
 export function gira(m, w, h) {
-  m.bloque(w, h - 0.2, 0.09, '#35539f', { r: 0.03 });
+  m.bloque(w, h - 0.2, 0.09, '#35539f', { r: 0.03, de: 'tela' });
   for (const s of [-1, 1]) {
     m.bloque(w - 0.1, 0.09, 0.12, ORO, { y: s * (h / 2 - 0.22), r: 0.02 }).cil(0.075, 0.075, w + 0.16, '#7a5636', { y: s * (h / 2 - 0.06), rz: PI / 2, n: 10 });
     for (const q of [-1, 1]) m.esfera(0.12, ORO, { x: q * (w / 2 + 0.08), y: s * (h / 2 - 0.06), n: 10 });

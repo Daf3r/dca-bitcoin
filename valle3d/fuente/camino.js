@@ -4,7 +4,8 @@ import * as T from 'three';
 import { LUZ_PROPIA } from './luz-propia.js';
 import { LUZ, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { altura, rellanos, rioAlto, rioBajo, arroyo, AGUA } from './terreno.js';
-import { Modelo, mezcla, paso, semilla } from './util.js';
+import { esDe } from './texturas.js';
+import { Modelo, mezcla, paso, semilla, tope } from './util.js';
 import { UA } from './agua.js';
 import { boca } from './boca-cueva.js';
 
@@ -55,6 +56,10 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
         vec3 enc = uNocheC*(.86 + .14*vAz); float claro = 1.;
         #ifdef USE_COLOR
           claro = smoothstep(.42, .62, max(vColor.r, vColor.g)); enc = mix(enc, vColor.rgb*vec3(1.35, 1.02, .62)*1.1, claro);
+          // (878) El vidrio refleja: el cielo por arriba, lo verde por abajo, y una franja clara en diagonal que se corre al moverse quien mira.
+          if (claro < .9) { vec3 nV = normalize(cross(dFdx(vMundo), dFdy(vMundo))), dV = normalize(vMundo - cameraPosition), rV = reflect(dV, nV); vec2 uV = vec2(abs(nV.x) > abs(nV.z) ? vMundo.z : vMundo.x, vMundo.y);
+            float hV = smoothstep(-.05, .16, rV.y + .05*sin(rV.x*17. + rV.z*9.) + .03*sin(rV.x*41. + 1.)), kV = (1. - claro)*step(abs(nV.y), .5), fV = fract(uV.x*.42 + uV.y*.30 + dot(cameraPosition.xz, vec2(.021, .013))), bV = smoothstep(.30, .33, fV)*smoothstep(.52, .49, fV) + smoothstep(.57, .59, fV)*smoothstep(.65, .63, fV);
+            outgoingLight = mix(outgoingLight, mix(vec3(.030,.075,.060), mix(vec3(.16,.40,.55), uNiebla, .45), hV), kV*(.34 + .50*pow(1. - abs(dot(dV, nV)), 2.5))); outgoingLight += uNiebla*bV*kV*(.09 + .19*hV); }
         #endif
         if (uCuerda > -.5) en *= prendido(vMundo, claro, vAz)*(1. - uCuerda*uPueblo.w); // (533) las bombillas de colores van con la corriente
         outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35)*mix(vec3(1.), vec3(.24,.28,.42), uNoche), enc, en); // de noche, apagado es oscuro${LUZ_PROPIA.color}
@@ -92,8 +97,8 @@ const AGUAS = {
       c += uBrillo*smoothstep(.80, .92, ruido(vec2(vS.x*2.2 + uTiempo*.3, vS.y*2.6 - uTiempo*1.6)))*.30*(1. - vT);
       c = mix(c, uEspuma, smoothstep(.80, 1., s + (ruido(vec2(vS.y*1.6, uTiempo*.6 + vS.x*9.)) - .5)*.25)*.55);`,
 };
-/** El río entero. `agua`, lo suyo (AGUAS); `cae`, cuánto se pone blanca en cada punto de una cinta (0, si nada), `hueco`, lo oscuro de la cueva (boca-cueva.js), `ancho`, el de cada tramo donde empieza y donde acaba; `penas`, las piedras de más, en la misma malla, y `piel`, su grano (860). */
-export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1, b0, b1] = [0.42, 0.8, 0.8, 0.95], penas = (_m) => {}, piel } = {}) {
+/** El río entero. `agua`, lo suyo (AGUAS); `cae`, cuánto se pone blanca en cada punto de una cinta (0, si nada), `hueco`, lo oscuro de la cueva (boca-cueva.js), `ancho`, el de cada tramo donde empieza y donde acaba; `penas`, las piedras de más, en la misma malla, y `piel`, su grano (860); `gradas`, quien arma el tramo de abajo a su manera (reino/canal.js). */
+export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1, b0, b1] = [0.42, 0.8, 0.8, 0.95], penas = (_m) => {}, piel, gradas } = {}) {
   const G = new T.Group();
   const m = new T.ShaderMaterial({
     uniforms: { ...U, ...UA }, side: T.DoubleSide,
@@ -130,10 +135,10 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1
   // El desagüe: la poza se vierte en el tramo de abajo, sin corte.
   const po = rellanos.poza, p0 = bajo[2], sale = [];
   for (let i = 0; i < 6; i++) {
-    const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.66, p0.p.y + 0.16, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
+    const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.44, p0.p.y + 0.16, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
     sale.push({ p, t: d, w: new T.Vector3(-d.z, 0, d.x), k: p0.k * t * t });
   }
-  G.add(cinta(rioAlto, a0, a1, -0.3, 'inicio', 0.42), cinta([...sale, ...bajo.slice(2)], b0, b1, -0.34, false));
+  G.add(cinta(rioAlto, a0, a1, -0.3, 'inicio', 0.42), gradas ? new T.Mesh(gradas([...sale, ...bajo.slice(2)]), m) : cinta([...sale, ...bajo.slice(2)], b0, b1, -0.34, false));
   // El salto: una cortina que cae del final del tramo alto a la poza.
   const a = rioAlto.at(-1).p.clone(), b = rellanos.poza.clone(), n = 10, pos = [], uv = [], ix = [], tipo = [];
   a.y += 0.14;
@@ -142,7 +147,7 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1
     const t = i / n, h = Math.min(1, t * 1.6), x = mezcla(a.x, cae.x, h), z = mezcla(a.z, cae.z, 1 - (1 - h) ** 2), y = mezcla(a.y, cae.y - 0.1, t ** 1.7);
     for (let j = 0; j <= 4; j++) {
       const s = j / 2 - 1;
-      pos.push(x + s * mezcla(0.85, 1.25, t), y + (1 - s * s) * 0.06, z + (1 - s * s) * 0.34 + 0.12);
+      pos.push(x + s * mezcla(0.95, 1.42, t), y + (1 - s * s) * 0.06, z + (1 - s * s) * 0.34 + 0.12);
       uv.push(s, t * 5);
       tipo.push(1);
       if (i < n && j < 4) {
@@ -189,8 +194,16 @@ export function roca(i) {
     p.setXYZ(k, p.getX(k) * s * 1.15, Math.max(-0.35, p.getY(k) * s * 0.8), p.getZ(k) * s);
   }
   g.computeVertexNormals();
-  g.setAttribute('color', new T.BufferAttribute(new Float32Array(p.count * 3).fill(1), 3));
-  return (rocas[i] = g);
+  // (874) Gastada en las aristas, oscura al pie, clara arriba, con musgo donde mira al cielo y el grano de la piedra: era un cristal liso.
+  const n = g.attributes.normal, c = new Float32Array(p.count * 3), suave = new Map(), de = (k) => `${p.getX(k).toFixed(2)},${p.getZ(k).toFixed(2)},${p.getY(k).toFixed(2)}`, V = new T.Vector3(), W = new T.Vector3();
+  for (let k = 0; k < p.count; k++) { const q = de(k); if (!suave.has(q)) suave.set(q, [new T.Vector3(), az()]); suave.get(q)[0].add(V.fromBufferAttribute(n, k)); }
+  for (let k = 0; k < p.count; k++) {
+    const [q, t] = suave.get(de(k)), arriba = W.copy(q).normalize().y, l = (0.86 + t * 0.26) * mezcla(0.56, 1.1, tope((p.getY(k) + 0.3) / 0.9)), verde = paso(0.45, 0.95, arriba) * paso(0.35, 0.75, t) * 0.7;
+    c.set([l * (1 - 0.40 * verde), l * (1 - 0.06 * verde), l * (1 - 0.62 * verde)], k * 3);
+    V.fromBufferAttribute(n, k).lerp(W, 0.5).normalize(); n.setXYZ(k, V.x, V.y, V.z);
+  }
+  g.setAttribute('color', new T.BufferAttribute(c, 3));
+  return (rocas[i] = esDe(g, 'piedra'));
 }
 
 /** Refugio de 100k, torre de 1M y observatorio de la cumbre. Devuelve la malla, los vidrios y las banderas. */
@@ -204,8 +217,8 @@ export function cabana(m, v) {
   m.caja(3.9, 2.1, 2.6, MADO, { y: 1.05 });
   for (const s of [-1, 1]) m.pon(prisma(3.3, 1.5, 0.3), '#b87643', { x: 1.85 * s, y: 2.2, ry: Math.PI / 2 });
   for (const s of [-1, 1]) {
-    m.bloque(5.1, 0.2, 2.5, '#d9583a', { y: 2.98, z: 0.93 * s, rx: 0.72 * s, r: 0.05 });
-    for (let k = 0; k < 4; k++) m.bloque(5.16, 0.1, 0.62, k % 2 ? '#e8714a' : '#cf4f34', { y: 2.98 - (k - 1.5) * 0.4 + 0.12, z: (0.93 + (k - 1.5) * 0.46 + 0.06) * s, rx: 0.79 * s, r: 0.04 });
+    m.bloque(5.1, 0.2, 2.5, '#d9583a', { y: 2.98, z: 0.93 * s, rx: 0.72 * s, r: 0.05, de: 'tejuela' });
+    for (let k = 0; k < 4; k++) m.bloque(5.16, 0.1, 0.62, k % 2 ? '#e8714a' : '#cf4f34', { y: 2.98 - (k - 1.5) * 0.4 + 0.12, z: (0.93 + (k - 1.5) * 0.46 + 0.06) * s, rx: 0.79 * s, r: 0.04, de: 'tejuela' });
   }
   m.cil(0.16, 0.16, 5.2, '#b8432c', { y: 3.86, rz: Math.PI / 2, n: 8 });
   m.bloque(0.7, 1.7, 0.7, '#8e9aa0', { x: -1.2, y: 3.9, z: -0.7, r: 0.08 }).bloque(0.9, 0.2, 0.9, '#6d7b84', { x: -1.2, y: 4.8, z: -0.7, r: 0.05 });
@@ -224,20 +237,6 @@ export function repisa(m, p, rx, rz, [tapa, a1, a2] = PIEDRA) {
     const a = (i / n) * 6.283;
     if (Math.sin(a) < -0.5) continue;
     m.bloque((6.283 * rx) / n + 0.02, 0.55 + az() * 0.12, 0.6, az() < 0.5 ? a1 : a2, { x: p.x + Math.cos(a) * rx, y: p.y - 0.1 + az() * 0.05, z: p.z + Math.sin(a) * rz, ry: -a + Math.PI / 2, r: 0.09 });
-  }
-}
-/** Puente de `a` a `b`: un arco suave de tablas que se apoya en la ladera donde ella sube más, con sus postes y sus cuerdas. */
-export function puente(m, a, b) {
-  const largo = a.distanceTo(b), n = Math.max(6, Math.round(largo / 0.42)), dir = b.clone().sub(a), ry = Math.atan2(dir.x, dir.z), w = new T.Vector3(Math.cos(ry), 0, -Math.sin(ry)).multiplyScalar(0.62);
-  const en = (t, alto = 0, l = 0) => { const p = a.clone().addScaledVector(dir, t); p.y = Math.max(p.y + Math.sin(t * Math.PI) * 0.75, altura(p.x, p.z) + 0.2) + alto; return p.addScaledVector(w, l); };
-  for (let i = 0; i <= n; i++) {
-    const p = en(i / n);
-    m.bloque(1.36, 0.1, 0.33, i % 3 ? '#c98f52' : '#b47a40', { x: p.x, y: p.y, z: p.z, ry, rx: -Math.atan2(en(Math.min(1, (i + 0.5) / n)).y - en(Math.max(0, (i - 0.5) / n)).y, Math.hypot(dir.x, dir.z) / n), r: 0.03 });
-  }
-  for (const l of [-1, 1]) {
-    for (const [t, y] of [[0, 1.15], [1, 1.15]]) { const p = en(t, 0, l); m.cil(0.12, 0.1, 1.9, '#7a4526', { x: p.x, y: p.y + y - 0.75, z: p.z, n: 7 }).esfera(0.13, '#ffce5a', { x: p.x, y: p.y + y + 0.22, z: p.z, n: 8 }); }
-    m.tubo(Array.from({ length: 9 }, (_, i) => en(i / 8, 1.05 - Math.sin((i / 8) * Math.PI) * 0.28, l).toArray()), 0.05, '#e6cf9c', { n: 5, tramos: 20 });
-    for (let i = 1; i < 8; i++) m.tubo([en(i / 8, 0, l).toArray(), en(i / 8, 1.05 - Math.sin((i / 8) * Math.PI) * 0.28, l).toArray()], 0.028, '#e6cf9c', { n: 4, tramos: 1, tapas: false });
   }
 }
 /** Prisma triangular: el hastial de un tejado a dos aguas. */
@@ -287,9 +286,9 @@ export function banderas(b, { luz = false, hasta = [22, 42], baja = 3.9, giroTor
   for (const [x, y, z, alto, s, color] of b) {
     m.cil(0.09, 0.07, alto, '#8a5a34', { x, y: y + alto / 2, z, n: 8 }).esfera(0.17, '#ffce5a', { x, y: y + alto + 0.08, z, n: 10 });
     p.en({ x: x + 0.05, y: y + alto - 1.05 * s, z, s }, () => {
-      p.pon(tela, color);
+      p.pon(tela, color, { de: 'tela' });
       const tono = color === NARANJA ? '#fff3dc' : '#6e3410';
-      p.pon(pico(0.03), tono).pon(pico(-0.03), tono);
+      p.pon(pico(0.03), tono, { de: 'tela' }).pon(pico(-0.03), tono, { de: 'tela' });
     });
   }
   const palo = new T.Mesh(m.geometria(), mate()), g = p.geometria();

@@ -156,7 +156,7 @@ export function visten2(c) {
       lentes(m, ORO, 6.6);
       for (const l of [-1, 1]) m.orejas[l < 0 ? 0 : 1] = [24 * l, 88, 0];
       // El sombrero de paja y el velo: recogido por delante, y cae por los lados y la espalda.
-      sombrero(m, { ala: PAJA, copa: '#f0d490', cinta: LILAO, r1: 47, alto: 17, alza: (a, v) => -v * v * 4.4 + sin(a * 3 + 0.6) * 0.7 * v });
+      sombrero(m, { ala: PAJA, copa: '#f0d490', cinta: LILAO, de: 'paja', r1: 47, alto: 17, alza: (a, v) => -v * v * 4.4 + sin(a * 3 + 0.6) * 0.7 * v });
       m.en({ y: 85.8, z: -1, rx: -0.07 }, () => {
         const A = 0.98, f2 = (u, v, k = 0) => { const a = mezcla(A, V - A, u), o = sin(a * 21), r = mezcla(44, 37.5, paso(0, 0.5, v)) + 2.2 * v * v + (0.5 + 1.1 * v) * o + k; return [sin(a) * r, mezcla(-3.6, -39 + 3 * cos(a), v), cos(a) * r * 0.94]; };
         m.sin(() => m.pon(sabana(110, 7, (u, v) => f2(1 - u, v)), VELO).pon(sabana(110, 7, (u, v) => f2(u, v, -1)), '#cdbfe6'));

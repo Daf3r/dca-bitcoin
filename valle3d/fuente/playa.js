@@ -1,14 +1,16 @@
-// (554) La playa, detrás del puente: arena oscura al pie de la montaña, palmeras y olas. El tren, después de meterse en el túnel de la portada, sale
+// (554) La playa, detrás del puente: arena al pie de la montaña, palmeras y olas. El tren, después de meterse en el túnel de la portada, sale
 // aquí, para en el apeadero y vuelve por donde vino. En los días de playa medio pueblo se viene en él (playa-gente.js). Lo que cambia sale del reloj.
 import * as T from 'three';
 import { UA } from './agua.js';
 import { arboleda, COCOS, LANCHA, obraDelApeadero, tierra } from './apeadero.js';
 import { halos } from './camino.js';
 import { arma as junta } from './enseres.js';
+import { DURA } from './humareda.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { P } from './plantas.js';
 import { ARENAS, orilla, RESPLANDORES } from './orilla-playa.js';
 import { AGUA, altura } from './terreno.js';
+import { conTrama } from './texturas.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tinta, tope } from './util.js';
 
 const { sin, cos, PI, max, min, abs, floor, atan2, hypot } = Math;
@@ -62,9 +64,11 @@ function suelo(m) {
 /** Dónde está la boca del túnel, contada desde el principio del ramal. */
 const BOCA = (() => { let m = 1e9, r = 0; for (let i = 0; i <= 200; i++) { const p = via.getPointAt(i / 200), d = hypot(p.x + 30.5, p.z + 36.9); if (d < m) [m, r] = [d, (i / 200) * LARGO]; } return r; })();
 const en = (s) => via.getPointAt(tope(s / LARGO));
+/** Dónde se planta el arco: donde el monte ya bajó del riel, a los dos lados. (621, 878) El del reino es más ancho, y su ladera se lo tragaba: el tren salía de la hierba. */
+const SALE = (() => { let s = BOCA + 3.6; const hunde = () => { const p = en(s), t = via.getTangentAt(tope(s / LARGO)); return [-3.2, 0, 3.2].some((l) => altura(p.x + t.z * l, p.z - t.x * l) > 0.3); }; while (s < BOCA + 14 && hunde()) s += 0.6; return s; })();
 const rumbo = (s) => { const t = via.getTangentAt(tope(s / LARGO)); return atan2(-t.z, t.x); };
 function ramal(m) {
-  const PI1 = '#cdbb98', PC = '#e4d6b6', PO = '#b09c78', R = 1.6, H = 2.95, y0 = RIEL - 0.25, sale = BOCA + 3.6, b = en(sale), t = via.getTangentAt(sale / LARGO); // (621) más afuera: en su sitio de antes, la ladera le tapaba el arco
+  const PI1 = '#cdbb98', PC = '#e4d6b6', PO = '#b09c78', R = 1.6, H = 2.95, y0 = RIEL - 0.25, b = en(SALE), t = via.getTangentAt(SALE / LARGO);
   // La boca, de los mismos sillares que la otra.
   m.en({ x: b.x, z: b.z, ry: atan2(t.x, t.z) }, () => {
     const f = new T.Shape();
@@ -123,6 +127,15 @@ function apeadero(m, v, az) {
     Object.assign(o, { ry: az() * 6, rx: az() * 0.5 });
     if (aVia(x, z) > 1.5 + s) m.pon(new T.IcosahedronGeometry(s, 1), c, o);
   }
+  // (878) Donde el monte toca la arena, piedras medio enterradas, matas y zacate: era un canto recto, con el triángulo del suelo a la vista.
+  const bz = semilla(878);
+  for (let z = -58; z < -27; z += 0.75 + bz() * 0.55) {
+    let x = -56; while (x < -24 && altura(x, z) < arena(x, z) + 0.05) x += 0.2;
+    const y = arena(x, z), s = 0.3 + bz() ** 2 * 0.75, f = bz(), a = bz() * 6, l = (bz() - 0.35) * 0.8;
+    if (x > -24.1 || y < -0.1 || aVia(x, z) < 3.9 + s) continue;
+    if (f < 0.55) m.pon(new T.IcosahedronGeometry(s, 1), roca[floor(a) % 4], { x: x - l, y: y + s * 0.1, z, sy: 0.7, sx: 1.25, ry: a, rx: a * 0.08 });
+    else if (y > 0.5) (f < 0.8 ? P.mata(m, x - l, y - 0.05, z, 0.6 + s * 0.5, bz, ['#5d8f45', '#7fae5a', '#4c7a3c']) : P.hierba(m, x - l, y, z, 1.3 + s, bz));
+  }
   // En el médano, zacate y matas que se agarran a la arena.
   for (let i = 0; i < 74; i++) {
     const x = -90 + az() * 54, z = mezcla(ATRAS(x) + 2.5, orillaEn(x) - 10, az()), y = arena(x, z), f = az();
@@ -147,7 +160,7 @@ function olas() {
   for (let j = 0; j <= k; j++) for (let i = 0; i <= n; i++) {
     const x = mezcla(x0, x1, i / n), s = mezcla(S0, S1, j / k), z = orillaEn(x) - s;
     pos.push(x, max(AGUA + 0.04, arena(x, z) + 0.045), z);
-    que.push(s, paso(0, 6, x - x0) * paso(0, 5, x1 - x));
+    que.push(s, paso(0, 6, x - x0) * paso(4, 9, x1 - x)); // (878) se acaba antes de la montaña: la espuma se le subía al pasto
     if (i < n && j < k) { const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); }
   }
   const g = new T.BufferGeometry();
@@ -193,16 +206,15 @@ function olas() {
 // ── El tren, de este lado ──
 /** En su vuelta de 64 segundos, cuando ya entró en el túnel de la portada: sale aquí, para en el apeadero y se va antes de volver a asomar por el puente. */
 const VIENE = 28.5, LLEGA = 39, SEVA = 52, SEFUE = 62, PARA = LARGO - 5.6, DENTRO = BOCA - 5;
-const M = new T.Matrix4();
 /** Cuánto lleva andado la máquina por el ramal, y si está parada, de 0 a 1. */
 export function delTren(tt) {
   if (tt < VIENE || tt > SEFUE) return null;
   const k = tt < SEVA ? 1 - (1 - tope((tt - VIENE) / (LLEGA - VIENE))) ** 2 : 1 - tope((tt - SEVA) / (SEFUE - SEVA)) ** 2;
   return { s: mezcla(DENTRO, PARA, k), para: paso(LLEGA - 0.4, LLEGA + 0.2, tt) * (1 - paso(SEVA - 0.2, SEVA + 0.4, tt)) };
 }
-function conduce({ piezas, humo, tt }, t) {
-  const w = tt(t), v = delTren(w);
-  if (!v || piezas.some(([g]) => g.visible && g.position.z > 0)) return;
+function conduce({ piezas, humo, tt, rueda, viva, chimenea }, t) {
+  const w = tt(t), v = delTren(w), tubo = chimenea();
+  if (!v || !tubo || piezas.some(([g]) => g.visible && g.position.z > 0)) return;
   piezas.forEach(([g, d]) => {
     const q = v.s - d, p = en(q);
     g.visible = q > BOCA - 1.2;
@@ -210,13 +222,14 @@ function conduce({ piezas, humo, tt }, t) {
     g.position.set(p.x, RIEL + sin(t * 9 + d) * 0.012 * (1 - v.para), p.z);
     g.rotation.y = rumbo(q);
   });
-  // Bufa parado y echa humo al andar: copos que suben, crecen y se deshacen.
-  const N = 16, DURA = 2.6, p = en(v.s + 1.35);
+  rueda(v.s); viva(t, 1 - v.para);
+  // Bufa parado y echa humo al andar, con las mismas bocanadas del viaducto (tren.js): una cada décima, y de cada cuatro, tres.
+  const N = humo.count, CADA = 0.1, largo = DURA(), [cx, cy] = tubo;
   for (let i = 0; i < N; i++) {
-    const cada = DURA / N, k = floor(w / cada) - i, edad = w - k * cada, u = edad / DURA, nace = delTren(k * cada), q = nace && en(nace.s + 1.35), a = sin(k * 12.9) * 0.5 + 0.5;
-    if (!nace || nace.s < BOCA || (nace.para > 0.5 && k % 3)) { humo.setMatrixAt(i, M.makeScale(0, 0, 0)); continue; }
-    const r = (0.28 + u ** 0.5 * (0.5 + a * 0.36)) * (1 - paso(0.7, 1, u));
-    humo.setMatrixAt(i, M.makeScale(r, r * 0.92, r).setPosition((q ?? p).x + u * 0.9 + (a - 0.5) * 0.5 * u, RIEL + 2.85 + u ** 0.5 * 2.2, (q ?? p).z + sin(k * 7.7) * 0.4 * u));
+    const k = floor(w / CADA) - i, edad = w - k * CADA, u = edad / (N * CADA * largo), nace = delTren(k * CADA), a = sin(k * 12.9) * 0.5 + 0.5, b = sin(k * 7.7 + 1.3) * 0.5 + 0.5, quieto = nace?.para > 0.5;
+    if (!nace || u > 1 || nace.s < BOCA || (quieto ? k % 21 > 4 : k % 4 === 3)) { humo.userData.pon(i, 0, 0, 0, 0); continue; }
+    const p = en(nace.s + cx), r = (0.16 + 0.06 * a + (0.62 + 0.36 * a) * u ** 0.62) * (quieto ? 0.72 : [1, 0.94, 0.74][k % 4]);
+    humo.userData.pon(i, p.x + u * 0.9 + (a - 0.5) * 0.6 * u, RIEL + cy + 0.05 + 0.7 * (1 - Math.exp(-u * 6)) + 1.15 * u * largo, p.z + (b - 0.5) * 0.8 * u, r, u, a, mezcla(0.96, 0.8, u));
   }
   humo.instanceMatrix.needsUpdate = true;
 }
@@ -231,7 +244,10 @@ export function playa(tren) {
   orilla(m, luz, { ATRAS, arena, aVia, orillaEn });
   arboleda(h, HAMACA, az, arena);
   // La arena lleva su grano y las rayitas que deja el viento.
-  const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, color: 'float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.);' }));
+  const GRANOS = conTrama('arena', { k: 1.1 });
+  const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, normal: GRANOS.normal, color: `float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.); ${GRANOS.color}`,
+    // En la sombra de la montaña la arena sigue siendo arena: el agua y el cielo la alumbran desde abajo.
+    brillo: 'outgoingLight = max(outgoingLight, diffuseColor.rgb*vec3(.66,.58,.50)*(1. - uNoche)*(1. - uNoche));' }));
   granos.castShadow = granos.receiveShadow = true;
   const tierra = junta(m, luz), palmas = new T.Mesh(h.geometria(), mate({ side: T.DoubleSide }, { vertice: 'float vie = smoothstep(2.4, 11., position.y)*(.16 + .3*uVie); transformed.x += vie*(sin(uTiempo*1.15 + position.x*.21) + .35*sin(uTiempo*2.7 + position.z*.9 + position.x)); transformed.y += vie*.3*sin(uTiempo*1.6 + position.x*.8 + position.z*.6);', cabezaV: 'uniform float uViento;\n#define uVie uViento' }));
   palmas.castShadow = palmas.receiveShadow = true;

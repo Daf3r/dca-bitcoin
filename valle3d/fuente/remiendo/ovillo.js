@@ -25,7 +25,7 @@ export function arbolDeOvillos(m, x, y, z, s, az, k) {
   m.tubo([en(0, -0.15, 0), en(0.05, 0.6, 0), en(-0.03, 1.35, 0.03), en(0, 1.9, 0)], (t) => (0.24 - 0.1 * t + 0.1 * (1 - t) ** 5) * s, ['#6b4632', '#9a6c4a'], { n: 9, tramos: 10, tapas: false });
   for (const [a, b, d, r, c] of [[0, 2.28, 0, 0.86, 1], [0.72, 1.82, 0.2, 0.56, 0], [-0.68, 1.9, 0.3, 0.6, 2], [0.1, 1.8, -0.62, 0.58, 0], [0.12, 1.66, 0.7, 0.5, 1], [-0.3, 2.86, -0.1, 0.48, 2]]) bola(m, r * s, T0[c], ...en(a, b, d), r > 0.7 ? 18 : 14);
   // La hebra que se soltó.
-  m.hueso = LANA; m.tubo([en(0.86, 1.5, 0.5), en(0.98, 1.1, 0.6), en(0.84, 0.7, 0.72), en(1.0, 0.34, 0.66), en(0.9, 0.03, 0.9), en(0.6, 0.02, 1.1)], 0.028 * s, T0[2], { n: 5, tramos: 14, tapas: false });
+  m.hueso = LANA; m.tubo([en(0.86, 1.5, 0.5), en(0.98, 1.1, 0.6), en(0.84, 0.7, 0.72), en(1.0, 0.34, 0.66), en(0.9, 0.03, 0.9), en(0.6, 0.02, 1.1)], 0.028 * s, T0[2], { n: 5, tramos: 14, tapas: false, sinSombra: true });
   if (k % 3 === 0) for (const [a, b] of [[1, 0.5], [-1, 0.42]]) { const o = en(-a * 0.7, 1.9, 0.5), f = en(a * 0.86, 3.35, -0.2 + b * 0.4); m.hueso = METAL; m.tubo([o, f], 0.035 * s, '#c79a5c', { n: 6, tramos: 1, tapas: false }).esfera(0.085 * s, a > 0 ? '#e0584a' : '#f2c14e', { x: f[0], y: f[1], z: f[2], n: 9 }); }
   m.hueso = 0;
 }
@@ -58,15 +58,15 @@ function borla(m, x, y, z, r, az, tonos) {
 /** Un alfiletero: el cojincito de gajos y sus alfileres. Hace de mata. */
 export function alfiletero(m, x, y, z, s, az, k) {
   const c = ['#3f9a5a', '#2f9a80', '#79ad42', '#d3705e'][k % 4];
-  m.hueso = OVILLO + (k % 5) * 0.09; m.esfera(0.62 * s, c, { x, y: y + 0.26 * s, z, sy: 0.68, n: 14, m: 8, rz: az() });
-  for (let i = 0; i < 3; i++) { const a = i * 1.6 + az(), e = 0.35 + az() * 0.3, o = [x + cos(a) * e * 0.5 * s, y + 0.5 * s, z + sin(a) * e * 0.5 * s], f = [x + cos(a) * e * s, y + (0.95 + az() * 0.2) * s, z + sin(a) * e * s]; m.hueso = METAL; m.tubo([o, f], 0.014 * s, '#c9d2d8', { n: 3, tramos: 1, tapas: false }).esfera(0.06 * s, ['#e0584a', '#f2c14e', '#fff3dc', '#6b4fb0'][(i + k) % 4], { x: f[0], y: f[1], z: f[2], n: 6, m: 4 }); }
+  m.hueso = OVILLO + (k % 5) * 0.09; m.esfera(0.62 * s, c, { x, y: y + 0.26 * s, z, sy: 0.68, n: 13, m: 7, rz: az() });
+  for (let i = 0; i < 3; i++) { const a = i * 1.6 + az(), e = 0.35 + az() * 0.3, o = [x + cos(a) * e * 0.5 * s, y + 0.5 * s, z + sin(a) * e * 0.5 * s], f = [x + cos(a) * e * s, y + (0.95 + az() * 0.2) * s, z + sin(a) * e * s]; m.hueso = METAL; m.tubo([o, f], 0.014 * s, '#c9d2d8', { n: 3, tramos: 1, tapas: false, sinSombra: true }).esfera(0.06 * s, ['#e0584a', '#f2c14e', '#fff3dc', '#6b4fb0'][(i + k) % 4], { x: f[0], y: f[1], z: f[2], n: 6, m: 4, sinSombra: true }); }
   m.hueso = 0;
 }
 /** Una piedra de fieltro, partida y vuelta a coser. */
 export function piedraDeFieltro(m, x, y, z, s, az) {
   const g = az() * 3, c = ['#8f8a96', '#a39a8c', '#7f8c94'][Math.floor(az() * 3)];
-  m.hueso = FIELTRO; m.esfera(0.6 * s, c, { x, y: y + 0.12 * s, z, sx: 1.25, sy: 0.72, sz: 0.95, ry: g, n: 14, m: 9 });
-  m.hueso = LANA; for (let i = -2; i <= 2; i++) { const t = i * 0.3, h = Math.sqrt(1 - (t / 0.8) ** 2) * 0.45, p = (u) => [x + (t * cos(g) + u * sin(g)) * s, y + (0.13 + h * (1 - u * u * 3)) * s, z + (u * cos(g) - t * sin(g)) * s]; m.tubo([p(-0.14), p(0), p(0.14)], 0.03 * s, '#f0e2bd', { n: 4, tramos: 2, tapas: false }); }
+  m.hueso = FIELTRO; m.esfera(0.6 * s, c, { x, y: y + 0.12 * s, z, sx: 1.25, sy: 0.72, sz: 0.95, ry: g, n: 12, m: 7 });
+  m.hueso = LANA; for (let i = -2; i <= 2; i++) { const t = i * 0.3, h = Math.sqrt(1 - (t / 0.8) ** 2) * 0.45, p = (u) => [x + (t * cos(g) + u * sin(g)) * s, y + (0.13 + h * (1 - u * u * 3)) * s, z + (u * cos(g) - t * sin(g)) * s]; m.tubo([p(-0.14), p(0), p(0.14)], 0.03 * s, '#f0e2bd', { n: 4, tramos: 2, tapas: false, sinSombra: true }); }
   m.hueso = 0;
 }
 /** Un manojo de hebras cortadas: el zacate de aquí. */

@@ -158,7 +158,7 @@ export const vistenPatria = ({ base, prenda, falda, sombrero, gorra, lentes, big
         caites(m);
       });
       bigote(m, '#7a4526', 1);
-      sombrero(m, { ala: '#ecd49a', copa: '#f3dfac', cinta: '#1c7280', r1: 45, alto: 20, alza: (a, v) => v * v * (3.4 * sin(a) ** 2 - 1.6 * Math.max(0, cos(a))) });
+      sombrero(m, { ala: '#ecd49a', copa: '#f3dfac', cinta: '#1c7280', de: 'paja', r1: 45, alto: 20, alza: (a, v) => v * v * (3.4 * sin(a) ** 2 - 1.6 * Math.max(0, cos(a))) });
     },
     cachiporrista(m) {
       cachiporra(m);

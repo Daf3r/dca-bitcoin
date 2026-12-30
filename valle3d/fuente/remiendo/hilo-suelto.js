@@ -28,8 +28,8 @@ export function carreteDeLuz(m, v, x, y, z, s = 1, ry = 0) {
 /** Un botón de costurera acostado: su borde, los cuatro ojos y la cruz de hilo. */
 export const botonGrande = (m, x, y, z, r, tonos, o = {}) => m.en({ x, y, z, ...o }, () => {
   m.torno([[0, 0.03], [r * 0.7, 0.03], [r * 0.78, 0.1], [r * 0.93, 0.12], [r, 0.05], [r * 0.96, -0.07], [0, -0.09]], tonos, { n: 24 });
-  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) m.cil(r * 0.1, r * 0.1, 0.03, '#1f2f2a', { x: a * r * 0.25, y: 0.03, z: b * r * 0.25, n: 9 });
-  for (const s of [-1, 1]) m.tubo([[-r * 0.25, 0.04, -s * r * 0.25], [0, 0.08, 0], [r * 0.25, 0.04, s * r * 0.25]], r * 0.03, '#f7ecd0', { n: 5, tramos: 6 });
+  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) m.cil(r * 0.1, r * 0.1, 0.03, '#1f2f2a', { x: a * r * 0.25, y: 0.03, z: b * r * 0.25, n: 8, sinSombra: true });
+  for (const s of [-1, 1]) m.tubo([[-r * 0.25, 0.04, -s * r * 0.25], [0, 0.08, 0], [r * 0.25, 0.04, s * r * 0.25]], r * 0.03, '#f7ecd0', { n: 5, tramos: 6, sinSombra: true });
 });
 /** Un descosido: un hueco al cielo de otro mundo, con sus estrellas, su filo de hilo y sus puntadas. Mira hacia adelante. */
 export function descosido(m, v, x, y, z, rx, ry, semi = 3) {

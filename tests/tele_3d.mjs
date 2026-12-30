@@ -2,7 +2,7 @@
 // Que detrás del saldo solo haya cielo, que «Tú» quepa y que el letrero no se recorte lo mide vuelo_tele.mjs, sin pintar.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, PINTADA, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 import { sinTapar } from './tele_leida.mjs';
 
@@ -41,9 +41,9 @@ const CUENTA = () => {
   };
 };
 try {
-  // Pintada de verdad, sin tarjeta gráfica, cada tele tarda minutos. Se pinta la más pequeña; en las otras dos corre todo menos el pincel, que es lo que aquí se comprueba.
+  // Pintada de verdad, sin tarjeta gráfica, cada tele tarda minutos. Se pinta la más pequeña, y con menos puntos (PINTADA); en las otras dos corre todo menos el pincel, que es lo que aquí se comprueba.
   for (const [libro, width, height, hora, pinta] of /** @type {[string, number, number, number, boolean][]} */ ([['anio', 1920, 1080, 10, false], ['milbtc', 1920, 1080, 20, false], ['anio', 1366, 768, 17, true]])) {
-    const s = await servidor(libro), { p, abrir, foto, cerrar } = await pagina(b, s.url, { width, height, hora, config: { tresd: '3d' } });
+    const s = await servidor(libro), { p, abrir, foto, cerrar } = await pagina(b, s.url, { width, height, hora, escala: pinta ? PINTADA : 1, config: { tresd: '3d' } });
     p.setDefaultTimeout(120000);
     if (!pinta) for (const f of [sinTarjeta, appSinTarjeta]) await p.addInitScript(f);
     await p.addInitScript(CUENTA);

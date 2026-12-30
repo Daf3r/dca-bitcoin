@@ -1,6 +1,7 @@
 // Bosque, matas, juncos, flores y piedras: cada especie es una geometría repetida con instancias.
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { agrupa } from './arbolado.js';
 import { deHojas, florido, pino, redondo } from './arboleda.js';
 import { roca } from './camino.js';
 import { aLienzo, enPlano, F, OJO } from './encuadre.js';
@@ -214,7 +215,7 @@ export function vegetacion(franjas = 1) {
     const x = mezcla(-60, 95, az()), z = mezcla(8, 121, az()), y = altura(x, z);
     if (y < 0.1 || y > 44 || (enPueblo(x, z) > 0.02 && z > 58) || !libre(x, z, 0.2) || az() > 0.2 + paso(12, 24, y) * 0.35) continue;
     const t = 0.25 + az() ** 2 * 1.0;
-    piedras[i % 3].push([x, y - 0.08 - Math.min(0.9, pendiente(x, z) * 0.42) * t, z, t, y > 40 ? '#e8f0f8' : ['#93a5ad', '#7d929e', '#a3aca6'][i % 3]]);
+    piedras[i % 3].push([x, y - 0.08 - Math.min(1.9, pendiente(x, z) * 0.6) * t, z, t, y > 40 ? '#e8f0f8' : ['#93a5ad', '#7d929e', '#a3aca6'][i % 3]]);
   }
   // Cantos a los dos lados del río: le dan cauce.
   for (const [cinta, w, cada] of [[rioAlto, 0.98, 2], [rioBajo, 1.22, 2]]) cinta.forEach((n, i) => {
@@ -244,6 +245,7 @@ export function vegetacion(franjas = 1) {
     const p = enPlano(px, py, 0.3);
     piedras[Math.round(px) % 3].push([p.x, altura(p.x, p.z) - 0.25, p.z, s, '#8d8fa6']);
   }
+  agrupa(pinos, { libre, tapa });
   // Nada alto bajo el cable del teleférico ni delante de sus estaciones, y nada en los claros donde se paran los animales.
   const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || reservaAnterior(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enCampo(x, z, r * s) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
@@ -278,8 +280,8 @@ export function vegetacion(franjas = 1) {
   }
   alBorde?.({ matas, juncos, hierbas, flores }, altura);
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
-  const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = deHojas(0.34), bosque = deHojas(0), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
-  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), nor, mag)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), alFrente = [40, 8, -120].map((px, i) => enPlano(px, [856, 838, 850][i], 0.3)), cuales = [[suyo], alFrente].map((l) => mag.flatMap(([x, , z], i) => (l.some((q) => Math.hypot(x - q.x, z - q.z) < 0.5) ? [i] : []))), enteros = mag.map((_, i) => { const m = new T.Matrix4(); magueyes.getMatrixAt(i, m); return m; }), chico = new T.Matrix4();
+  const pi = mate(), ho = hojasMate(), nor = hojasMate({ nervio: '' }), penca = hojasMate({ nervio: 'fibra' }), pasto = hojasMate({ seco: 1, nervio: '' }), monte = hojasMate({ seco: 0.62 }), copa = deHojas(0.34), bosque = deHojas(0, 'aguja'), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), deHojas(0), [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
+  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), penca, mag)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), alFrente = [40, 8, -120].map((px, i) => enPlano(px, [856, 838, 850][i], 0.3)), cuales = [[suyo], alFrente].map((l) => mag.flatMap(([x, , z], i) => (l.some((q) => Math.hypot(x - q.x, z - q.z) < 0.5) ? [i] : []))), enteros = mag.map((_, i) => { const m = new T.Matrix4(); magueyes.getMatrixAt(i, m); return m; }), chico = new T.Matrix4();
   /** (683, 711) En la tele no se ven, del todo o en parte (de 0 a 1), el maguey que queda justo detrás de quien cuelga la carta, que le asomaba por encima de la gorra, ni los del frente
    * de la plaza: por ahí vienen los Reyes, y tapaban a quien estuviera detrás. */
   G.userData.sinMagueyes = (...cuanto) => { cuales.forEach((l, j) => { for (const i of l) magueyes.setMatrixAt(puesto(magueyes, i), chico.copy(enteros[i]).scale(V.setScalar(1 - cuanto[j]))); }); magueyes.instanceMatrix.needsUpdate = true; };

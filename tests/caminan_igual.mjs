@@ -3,6 +3,7 @@
 // (787) Se renovaron catorce de los 61 pares al cambiar los puestos, el lugar de la abuela, la mesa de diciembre y el paso junto a la ceiba. El resto conserva la huella original.
 // (790) La entrada trasera del quiosco cambia «nada lluvia» y «lluvia pupusas» en los dos mapas y «trueno faroles» en el Remendado.
 // En este último la maestra conserva su camino. Solo cambian el osezno, el cartero y la hora de salida de la panadera.
+// (879) La misa se acomodó para que nadie le tape la cara a otro frente a la iglesia: cambian «domingo nada», «amanece domingo», «cena misa» y «misa doce» en los dos mapas, y nada más.
 //   node tests/caminan_igual.mjs --guarda   vuelve a apuntarlos: solo si se cambió a propósito cómo caminan, un guion o un sitio de esos mapas
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

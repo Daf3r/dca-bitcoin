@@ -9,7 +9,7 @@ import { enEstacion } from './anden.js';
 import { losaDePlaza } from './calle-del-prado.js';
 import { enCirco } from './circo.js';
 import { enEscuela, enLosas } from './escuela.js';
-import { bosqueDeAtras } from './espalda.js';
+import { hay, trae } from './aparte.js';
 import { fondos } from './fondos.js';
 import { enHuerto } from './huerto.js';
 import { aguacero, algodon } from './maqueta-cielo.js';
@@ -221,7 +221,8 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     via.traverse((o) => { if (!o.isMesh || o.geometry.attributes.position.count < 60) return; const n = soloDonde(o, (x) => x > BOCA - 3); copias.push(n); apagadas.push(o); });
     apagadas.push(suelo, pue.userData.plaza);
     yield;
-    const plantados = [...veg.userData.troncos, ...veg.userData.bajos].map(([x, , z, s]) => ({ x, z, r: s * 0.9 })), bosque = bosqueDeAtras(plantados, ocupado, copa.map(([x, z, s]) => [x, alturaPeña(x, z), z, s]));
+    const plantados = [...veg.userData.troncos, ...veg.userData.bajos].map(([x, , z, s]) => ({ x, z, r: s * 0.9 })), bosque = hay('espalda')?.bosqueDeAtras(plantados, ocupado, copa.map(([x, z, s]) => [x, alturaPeña(x, z), z, s])) ?? new T.Group(); // (874) si no llegó, la espalda queda en pasto
+    bosque.userData.troncos ??= [];
     yield;
     const patios = fondos();
     yield;
@@ -243,6 +244,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
    * @param {(l: T.Object3D[]) => Promise<unknown>} compila */
   const alista = (compila) => (lista ??= (async () => {
     const respira = () => new Promise((f) => { setTimeout(f, 6); }), l = [], van = [];
+    await Promise.race([trae('espalda').catch(() => {}), new Promise((f) => { setTimeout(f, 3000); })]); // con mala red, sale sin ese bosque
     for (; !pasos.next().done; ) await respira();
     G.traverse((o) => { if (/** @type {any} */ (o).material) l.push(o); });
     for (; l.length; await respira()) van.push(compila(l.splice(0, 4)));

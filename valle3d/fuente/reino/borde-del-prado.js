@@ -1,16 +1,21 @@
 // Jardines del observatorio. Parterres con forma de trébol siguiendo
 // la curva de la loma, a juego con las terrazas del otro lado del lago.
+import { follaje } from './arboleda.js';
+import { pastoBajo } from './pasto-bajo.js';
+
 export const PRADERA = `
   float hierbaFina = .5+.5*cos(curva*1.56+.63*hn);
   vec3 jardin = mix(vec3(.061,.228,.118),vec3(.167,.338,.117),m1+.22*hierbaFina);
-  float orla = abs(abs(curva)-3.9);
-  float linea = 1.-smoothstep(.12,.32+fwidth(orla),orla);
-  jardin = mix(jardin, vec3(.51,.38,.17), linea*.85);
+  float orla = abs(abs(curva)-4.55) + (hf-.5)*.16;
+  float linea = 1.-smoothstep(.46,.56+fwidth(orla),orla), cascajo = ruido(P.xz*5.7);
+  jardin *= 1.-.30*(1.-smoothstep(.5,.95,orla))*(1.-linea);
+
   c = mix(c,jardin*(.98+.21*hierba),dentro*(.19+.51*(1.-smoothstep(4.,8.,abs(curva)))));
+  c = mix(c, mix(vec3(.40,.32,.19),vec3(.72,.61,.41),cascajo*.7+.3*hf), linea*dentro*.86);
   claro = max(claro,dentro*linea*.4);`;
 
 export function siembra({ m, az, curva, libre, piso, mata, planta, roca, gema, grano, hoja, marca }) {
-  const seto = ['#0d4a37', '#56ab55'],
+  const seto = ['#0d4a37', '#86c95f'],
     piedra = ['#95725b', '#f9d99f'];
   const lavanda = ['#6243a7', '#b99ff4'],
     rosa = ['#b7284e', '#ff8f8f'],
@@ -31,22 +36,12 @@ export function siembra({ m, az, curva, libre, piso, mata, planta, roca, gema, g
       const a = j * 2.094,
         xx = x + Math.sin(a) * 1.51,
         zz = z + Math.cos(a) * 1.51;
-      for (let k = 0; k < 13; k++) {
-        const t = k * 0.483;
+      for (let k = 0; k < 8; k++) {
+        const t = k * 0.785;
         const u = xx + 1.32 * Math.sin(t),
           v = zz + 1.32 * Math.cos(t);
-        planta(
-          u,
-          v,
-          () => {
-            m.pon(roca, seto, { sx: 0.53, sy: 0.47 + 0.068 * Math.sin(t * 4), sz: 0.51, y: 0.18, rx: 0.14 });
-            for (const l of [-1, 1]) {
-              m.pon(hoja, ['#347542', '#97c33e'], { x: 0.13 * l, y: 0.54, rz: -l * 0.68, rx: 0.4 * j, sx: 0.097, sy: 0.196, sz: 0.086 });
-            }
-          },
-          0,
-          0.86
-        );
+        // (874) El boj, recortado en bolas de hojas: antes eran bolas lisas.
+        planta(u, v, () => follaje(m, 0, 0.24, 0, 0.64 + 0.05 * Math.sin(t * 4), seto, k + j, true), 0, 0.86);
       }
       for (let i = 0; i < 12; i++) {
         const a = i * 2.4,
@@ -76,9 +71,11 @@ export function siembra({ m, az, curva, libre, piso, mata, planta, roca, gema, g
         v = curva(u) + d + 3.86;
       if (libre(u, v)) {
         marca(u, v, 0.59);
-        m.bloque(0.53, 0.3, 0.44, piedra, { x: u, y: piso(u, v) + 0.01, z: v, r: 0.067, ry: Math.atan2(curva(u - 0.5) - curva(u + 0.5), 1) });
+        // (874) Un bordillo seguido: sueltas y parejas parecían una raya cortada.
+        m.bloque(0.66, 0.28 + (((i + 6) * 3) % 5) * 0.025, 0.44, i % 3 ? piedra : ['#8a7a68', '#e2d2ae'], { x: u, y: piso(u, v) + 0.01, z: v, r: 0.067, ry: Math.atan2(curva(u - 0.5) - curva(u + 0.5), 1) });
       }
     }
   }
+  pastoBajo({ m, piso, libre, marca }, { sirve: (x, z) => Math.abs(Math.abs(z - curva(x)) - 4.55) > 0.85, flores: [['#d9c27a', '#fffbe6'], ['#7a55c0', '#c9b0ff'], ['#d9584f', '#ffb09a'], ['#d9a02c', '#ffe89a']] });
   return 'El jardín de los tréboles';
 }

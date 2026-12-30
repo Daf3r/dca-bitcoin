@@ -46,7 +46,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **El 3D viene encendido donde hay tarjeta gráfica**; el dibujo SVG queda solo de respaldo. Lo pidió el dueño: «FULL 3D, y no SVG como antes». [499]
 - **Nada nuevo se dibuja en SVG**: un lugar es una foto del valle; un osito, un retrato; un objeto, una pieza modelada. Así todo tiene la misma luz y el mismo material. [496, 500]
 - **No se tocan los cálculos ni los datos** al cambiar cómo se ve algo.
-- **Cada lote se mezcla en `main` antes de abrir la sesión del siguiente.** Lo hace la sesión del lote, sin preguntar: un PR por lote, contra `main` y con su CI en verde.
+- **Cada lote se mezcla en `main` antes de abrir la sesión del siguiente.** Un PR por lote, contra `main` y con su CI en verde.
   Lo pidió el dueño el 24 dic 2026: «Documenta eso para cada lote deben subir todo a main antes de comenzar la nueva sesión con el nuevo lote». Sustituye a los PR apilados.
   **Excepción, solo por el 24 dic 2026: tres o cuatro lotes a la vez**, para aprovechar el día. El dueño avisa cuándo se vuelve a uno a la vez, y va mirando el límite de uso, que se reinicia cada 5 horas.
   Cómo se trabaja mientras dure: [«Varios lotes a la vez»](#varios-lotes-a-la-vez), más abajo.
@@ -54,6 +54,16 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **Las pruebas largas las corre GitHub.** Aquí, antes de subir: `verificar_todo.mjs rapidas`, los bloques y expediciones de lo que se tocó, y `barrido pestanas`, que el CI no corre. La interfaz
   completa, las expediciones, accesibilidad, el banco y Lighthouse se ven en el PR, que tarda unos 13 minutos; con el CI en rojo no se mezcla. Lo pidió el dueño el 24 dic 2026, para avanzar más rápido.
 - **Las sesiones se hablan antes de mezclar** si hay otra abierta en este repositorio, «para no hacer algo que arruine lo ya trabajado».
+- **Nada entra a `main` sin que el dueño lo vea en imágenes y diga que sí** (29 dic 2026), aunque el CI esté en verde. Los PR los abre y los sigue la sesión que organiza los lotes.
+- **El orden**: pulido, tele, tortuga. El pulido y la tele se enseñan juntos y se despliegan una sola vez.
+- **Nada liso** (29 dic 2026): todo lleva una buena textura, de fuerza media. La única excepción es la piel de los osos, lisa y con mejor luz; la tela va en la ropa. [870]
+- **Cada pieza se repite una, dos o tres veces** hasta que quede de la mejor forma, y se mira en imagen y en movimiento.
+- **La luz sigue el reloj en todos los mapas**, también en los que vengan. Cómo se hace un mapa, en [mapas.md](mapas.md).
+- **La vista principal es el modo TV en un PC de 1920 × 1080**, abierto casi todo el día y sin tocarlo. El teléfono es para vistas cortas.
+- **En la tele** se quedan el letrero, los precios y el saldo, y nada flota sobre el paisaje. Mientras la cámara pasea no va nada encima; el saldo, el precio y la hora vuelven al regresar al valle (30 dic 2026). Al contar un
+  recuerdo, el saldo vuelve atrás. La Historia dentro del mapa es solo de la tele: la pestaña Historia conserva su lista.
+- **La tortuga**: la versión «del arrecife», los ojos «del mar» y la concha ámbar. Nombres: Marea, Fluffy, Bruma, Lola, Canela, Ámbar y Luna.
+- Después de los tres lotes: una pasada para que la tele gaste menos con el valle quieto, sin quitarle vida.
 - **Desplegar en el servidor** lo sigue haciendo el dueño, con su propio comando: no hace falta pasárselo cada vez. Estar en `main` no cambia la app que usa la familia. Lo último que desplegó, la noche del 24 dic 2026, llega hasta el lote 15 (`6d83cdc5`).
 - **El orden de las pestañas**: cada una responde una pregunta, y lo principal va arriba y en grande. La propuesta que aprobó:
   [El orden nuevo de las pestañas](https://claude.ai/artifact/CX4k35mTyBws6HwFLosstq). Se puede quitar una tarjeta si se rehace mejor y no se pierde ningún dato.
@@ -104,6 +114,9 @@ Los de ese reparto ya están todos hechos. Faltan la orilla, que va por regiones
 | 26 | Los diez vecinos del reino | – | En `main` (#287). El reino tiene diez habitantes propios que se turnan con los de siempre: veinte ratos, cuatro de ellos de diciembre, y la fiesta de una meta hecha por ellos. Van en su propio archivo y se piden con el valle ya pintado. El valle y el remendado caminan igual que antes, salvo el cartero de noche. Campamentos 720 a 727. **Falta verlo en el iPhone y en la tele de la sala** |
 | 27 | Puppy, el chef de peluche | – | En `main`. El cachorrito de peluche de la familia vive en los tres mapas: juega con los oseznos, cocina en la plaza y a las 18:47 les sube la cena a los tres hermanos. Va en su propio archivo (19 KB) y la portada no lo espera. Campamentos 730 a 736. **Falta verlo en el iPhone y en la tele de la sala** |
 | 28 | El hermano más chico y Puppy todo el día | – | En `main` (#288, #289, #290 y #291). La ropa de verdad de los tres hermanos, el hermano más chico y su tablado en la cumbre, el almuerzo de los cinco, y Puppy, que cena, oye el cuento y duerme con el más chico. Los cinco van juntos de un lugar a otro y juegan en el prado: ocho juegos por mapa, uno propio de cada uno. De 4:30 a 22:00 Puppy nunca falta más de dos minutos. **Falta** que el dueño diga cómo se llama el más chico y qué le gusta hacer. Campamentos 760 a 768 |
+| 30 | El pulido de los tres mapas | – | Texturas en todo lo que se veía liso, luz que sigue el reloj, paisaje de cerca y de lejos y los tres trenes nuevos. Campamentos 860 a 879 |
+| 29 | La tele en vivo | – | El modo TV va a ver lo que pasa: veinte ideas aprobadas, la Historia contada dentro del mapa (solo en la tele) y el cielo del reino de cerca. Campamentos 800 en adelante. Entra después del 30 |
+| 31 | El mapa de la tortuga | – | Un mapa nuevo: Marea, la montaña; Fluffy, su cría; y Bruma, en el horizonte. Campamentos 830 en adelante. Hasta que el dueño lo apruebe, solo se ve con `/?mundo=tortuga`. Entra después del 29 |
 | – | La revisión completa de la app | – | Desde el 28 dic 2026. Codex revisó la app entera y corrige lo que encontró, en dos PR; aquí se revisa cada uno antes de mezclarlo. **El primero, en `main`** (#292): movimientos corregidos desde dos aparatos, CSV, wallets, comisiones, respaldos, avisos y la hoja de anotar, con las migraciones 29 a 32. **El segundo, en `main`** (#294): el movimiento y los pasos de los osos, las plazas propias de cada mapa, el paisaje lejano, el jardín de enfrente y el mirador del Reino con sus cinco artistas (772 a 791). Lo que tapaba el letrero de la tele y el saldo se corrige en el 792. **Decidido el 28 dic 2026, no se vuelve a preguntar**: un equipo compartido se cierra tras una hora sin usarlo, aunque siga en pantalla, y a las 4 horas como mucho (771). Campamentos 769 a 771 |
 
 **En qué orden siguen** (28 dic 2026): la revisión completa de la app. Las montañas nuevas están en pausa por decisión del dueño.

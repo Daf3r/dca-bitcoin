@@ -104,6 +104,13 @@ const talla2 = ({ attributes: { position: { array: P } } }) => {
 // (690) La sombra ligera: al dibujar la sombra de una malla se para donde empieza lo chico, que va al final (`geometria`). Lo que se enseña a trozos (los letreros, las uvas) no lleva `grandes`.
 T.Mesh.prototype.onBeforeShadow = (_r, _o, _c, _s, g) => { if (g.userData.grandes) g.setDrawRange(0, g.userData.grandes); };
 T.Mesh.prototype.onAfterShadow = (_r, _o, _c, _s, g) => { if (g.userData.grandes) g.setDrawRange(0, Infinity); };
+/** (874) En el espejo del agua, `o` se dibuja con otro trozo de su forma, más liviano: con las olas no se nota. `alla` y `aqui`: [desde, cuántos]. El espejo mira solo la capa 0. */
+export function masLigeroEnElAgua(o, alla, aqui = [0, Infinity]) {
+  o.onBeforeRender = (_r, _e, c, g) => { if (c.layers.mask === 1) g.setDrawRange(...alla); };
+  o.onAfterRender = (_r, _e, _c, g) => g.setDrawRange(...aqui);
+  o.geometry.setDrawRange(...aqui);
+  return o;
+}
 
 /** Cuánto se redondea todo lo que se modela. En un teléfono, menos (montar.js: `LIGERO`). */
 export const obra = { detalle: 1 };
@@ -145,6 +152,7 @@ export class Modelo {
   }
   /** (506) Escribe la pieza ya en su sitio, de una pasada: antes se copiaba la forma dos veces por pieza, y son miles al abrir. */
   pon(geo, color, donde = {}) {
+    this.tonoDe = Array.isArray(color) ? color[0] : typeof color === 'string' ? color : null;
     if (this.tinte) color = this.tinte(color);
     const { position: { array: P }, normal } = geo.attributes, N = normal.array, n = P.length / 3, c = new Float32Array(n * 3), p = new Float32Array(n * 3), l = new Float32Array(n * 3);
     if (color instanceof Float32Array) c.set(color);
@@ -179,12 +187,19 @@ export class Modelo {
     g.setAttribute('color', new T.BufferAttribute(c, 3));
     g.setAttribute('hueso', new T.BufferAttribute(new Float32Array(n).fill(this.hueso), 1));
     if (!this.liso) g.setAttribute('piel', new T.BufferAttribute(this.piel(geo, m, p, c, donde.de), 4, true));
-    if (this.raso) g.sinSombra = true;
+    if (this.raso || donde.sinSombra) g.sinSombra = true;
     this.partes.push(g);
     return this;
   }
   /** (869) De qué es la pieza (`de`; si no se dice, por su color), hacia dónde le corre la veta, sus cantos y a qué altura queda sobre `pie`. */
-  piel({ attributes: { position: { array: P }, canto } }, { elements: e }, p, c, de) {
+  piel({ type, attributes: { position: { array: P }, canto, uv } }, { elements: e }, p, c, de) {
+    if (this.deOso) {
+      const s = new Uint8Array((P.length / 3) * 4), k = this.deOso(this.tonoDe, de ?? this.de, this.hueso === 7 || (this.bordado && this.hueso === 2), this.hueso);
+      // (878) Las mangas y los palos llevan la tela y la veta a lo largo de sí mismos, no alrededor del cuerpo: aquí va en qué parte de la vuelta cae cada punto (de 1 a 255; 0, los demás).
+      const eje = uv && (this.hueso === 3 || this.hueso === 4 || k[0] === CAPAS.madera) ? { TubeGeometry: 1, LatheGeometry: 0 }[type] : undefined;
+      for (let i = 0; i < s.length; i += 4) { s[i] = k[0]; s[i + 1] = k[1]; s[i + 2] = eje === undefined ? 0 : 1 + Math.round(uv.array[i / 2 + eje] * 254); s[i + 3] = 255; }
+      return s;
+    }
     const s = new Uint8Array((P.length / 3) * 4), casa = this.pie !== null;
     let k = de ? CAPAS[de] : capaDe(C.setRGB(c[0], c[1], c[2]).getHex()), veta = 0;
     if (k === CAPAS.madera || (casa && !de && k === CAPAS.pintura)) {

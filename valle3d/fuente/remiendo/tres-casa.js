@@ -75,7 +75,14 @@ export function casa(m, v) {
   en(PUESTOS.manta, () => manta(m, TABLADO, TABLADO.z - PUESTOS.manta[2]));
   en(PUESTOS.almohada, () => almohada(m));
   en([TABLADO.x, PUESTOS.manta[1] + 0.01 - TABLADO.baja, TABLADO.z, 0], () => tablado(m, TABLADO));
-  en(PUESTOS.tablita, () => tablita(m, [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], '#2a8a60'));
+  en(PUESTOS.tablita, () => {
+    tablita(m, [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], '#2a8a60');
+    // (878) Una tabla se rajó y le cosieron un retazo por detrás: es lo que se ve desde la cumbre.
+    m.en({ x: -0.1, y: 3.3, z: -0.16, rz: 0.07 }, () => {
+      m.bloque(1.9, 1.35, 0.07, '#4d6896', { r: 0.03, de: 'mezclilla' });
+      for (let i = 0; i < 22; i++) { const l = i % 2 ? 1 : -1, k = i >> 1, a = k < 6; m.caja(a ? 0.19 : 0.05, a ? 0.05 : 0.19, 0.03, HEBRA, a ? { x: (k - 2.5) * 0.3, y: l * 0.56, z: -0.04 } : { x: l * 0.83, y: (k - 8) * 0.25, z: -0.04 }); }
+    });
+  });
   for (const [cual, solo] of [['bodega', false], ['postigo', true]]) { const [x, y, z, ry] = PUESTOS[cual]; m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => bolsillo(m, v, solo))); }
   m.en({ x: TELAR.x, y: altura(TELAR.x, TELAR.z) - 0.02, z: TELAR.z }, () => telar(m));
   cebra(m);
