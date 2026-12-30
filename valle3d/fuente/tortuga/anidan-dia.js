@@ -2,7 +2,7 @@
 // Las fechas son las de El Salvador (las fuentes, en docs/campamentos/845-…): la golfina anida todo el año, sobre todo de mayo a octubre; la carey, de mediados de abril a mediados de octubre; la prieta, de noviembre a marzo;
 // y la baule, muy de vez en cuando, de noviembre a febrero. En la playa de adelante salen de noche, como en la vida real. En la de atrás, que es solo de ellas, también de día.
 import * as T from 'three';
-import { ayer, hayArribada } from './noches.js';
+import { delante, temporada } from '../../../app/static/tortugas.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, asin, atan2, ceil, cos, floor, hypot, max, min, round, sin } = Math, TAU = PI * 2;
@@ -10,31 +10,14 @@ const { PI, abs, asin, atan2, ceil, cos, floor, hypot, max, min, round, sin } = 
 const vira = (a, b) => (((b - a + PI) % TAU) + TAU) % TAU - PI;
 
 // ── Quién viene ──
-const MES = (m, d) => m * 100 + d;
-/** Las especies de esa fecha: primero, la que más viene. `rara`: la baule, que anida muy de vez en cuando. */
-export function temporada(hoy) {
-  const [a = 2026, m = 6, d = 1] = `${hoy || '2026-06-01'}`.split('-').map(Number), q = MES(m, d), l = [];
-  if (q >= MES(5, 1) && q <= MES(10, 31)) l.push('golfina');
-  if (q >= MES(4, 15) && q <= MES(10, 15)) l.push('carey');
-  if (q >= MES(11, 1) || q <= MES(3, 31)) l.push('prieta');
-  if (!l.includes('golfina')) l.push('golfina');
-  return { son: l, rara: (q >= MES(11, 1) || q < MES(3, 1)) && [2, 7].includes((a * 372 + m * 31 + d) % 11) ? 'baule' : null, suerte: (a * 372 + m * 31 + d) % 2 };
-}
-const HORA = (h, m = 0) => h * 3600 + m * 60, CADA = 1200;
-/** Los días que la carpa está en el prado (en-el-pueblo.js: CIRCO). */
-const deCirco = (hoy) => { const d = `${hoy ?? ''}`.slice(5); return d >= '01-08' && d <= '01-14'; };
+export { temporada }; // de qué especies es esa fecha, y a qué hora suben adelante, lo dice la app (tortugas.js)
+const CADA = 1200;
 let guardadas = ['', null];
 /** Las visitas de esa fecha: en cuál playa, quién, y a qué segundo del día empieza a salir del agua. */
 export function visitas(hoy) {
   if (guardadas[0] === hoy && guardadas[1]) return guardadas[1];
   const { son, rara, suerte } = temporada(hoy), n = son.length, l = [];
-  // Adelante, de noche: a las 7:12, a las 9:12 y antes de que amanezca. La baule, su noche, a las 8:12.
-  // La semana del circo, con la carpa, su luz y el público ahí mismo, van todas a la de atrás.
-  if (!deCirco(hoy)) {
-    // Las noches de arribada, de las ocho en adelante la playa es de las golfinas (arribada.js).
-    l.push({ playa: 'frente', k: son[0], de: HORA(19, 12) }); if (!hayArribada(hoy)) l.push({ playa: 'frente', k: son[1 % n], de: HORA(21, 12) }); if (!hayArribada(ayer(hoy))) l.push({ playa: 'frente', k: son[suerte % n], de: HORA(4, 32) });
-    if (rara) l.push({ playa: 'frente', k: rara, de: HORA(20, 12) });
-  }
+  for (const v of delante(hoy)) l.push({ playa: 'frente', ...v });
   // Atrás, una cada veinte minutos, turnándose; la noche de la baule, ella va también ahí.
   for (let i = 0; i < 72; i++) l.push({ playa: 'atras', k: rara && i % 12 === 5 ? rara : son[(i + suerte) % 3 === 2 ? 1 % n : 0], de: i * CADA + 100 });
   guardadas = [hoy, l.sort((a, b) => a.de - b.de)];

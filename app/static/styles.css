@@ -17708,6 +17708,20 @@ html[data-adorno="picado"] { --borde: url("borde-picado.webp"); --borde-ancho: 1
 @media (max-width: 480px) { #ga-fotos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (forced-colors: active) { #ga-fotos > * { border: 1px solid CanvasText; } #ga-fotos i { forced-color-adjust: none; } }
 
+/* (853) «Las tortugas», en el cuaderno de la montaña tortuga: su foto y su nombre cuando ya se conocen, y una seña mientras no. */
+#fa-tortugas { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linea); }
+#fa-tortugas p { margin: 8px 0 0; font-size: .94rem; line-height: 1.45; text-wrap: pretty; }
+#fa-tortugas #tt-dice { min-height: 4.4em; color: var(--txt2); font-size: .88rem; }
+#tt-busca { margin: 6px 0 0; }
+#tt-fotos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; margin-top: 14px; }
+#tt-fotos button { display: grid; gap: 5px; align-content: start; min-width: 0; min-height: var(--toque); margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--txt2); font: 600 .82rem/1.25 var(--sans); text-align: center; cursor: pointer; }
+#tt-fotos i { display: grid; place-items: center; aspect-ratio: 5 / 4; border-radius: 12px; overflow: clip; background-color: var(--s2); font: 600 1.4rem var(--serif); }
+#tt-fotos [data-visto] { color: var(--txt); }
+#tt-fotos .foto { display: block; width: 100%; height: 100%; }
+#tt-fotos [aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--fondo), 0 0 0 4px var(--txt); }
+#tt-fotos button:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; }
+@media (forced-colors: active) { #tt-fotos i { border: 1px solid CanvasText; } }
+
 /* (606) La pesca: en el cuaderno, una foto de cada cosa y la sombra de lo que falta; en el recorrido, el cartel del minuto y su botón grande. */
 .pez-foto { display: block; background: url("foto-peces.webp") calc(var(--n) * 100% / 9) 0 / 1000% 200%; }
 #fa-pesca { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linea); }

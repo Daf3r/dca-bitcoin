@@ -378,6 +378,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [850 · Lo que se oye en la tortuga](campamentos/850-lo-que-se-oye-en-la-tortuga.md): las olas, las palmas, **Marea que respira** y el caracol; los textos de la costa; y tres retoques, uno de ellos (la palma de Ramos) en los cuatro mapas.
 - [851 · Los de la costa](campamentos/851-los-de-la-costa.md): la garza, el pelícano y el punche toman el turno de la ardilla, el conejo y la rana en la tortuga; cómo se posan y despegan, y el prado del teléfono, ya en su sitio.
 - [852 · La tortuga, encendida](campamentos/852-la-tortuga-encendida.md): la tarjeta con cuatro mapas, sus tomas propias, sus frases, y la foto fija para donde no hay 3D. Faltan las fotos finales y quitar `obra`.
+- [853 · Las tortugas, en el cuaderno de campo](campamentos/853-las-tortugas-del-cuaderno.md): las siete con nombre se conocen tocándolas; quién sube hoy a la playa y a qué hora.
 - [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
 - [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.
