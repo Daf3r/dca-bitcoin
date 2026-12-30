@@ -25,7 +25,11 @@ GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.p
 # Lo que es lo mismo en los dos mapas aunque al repetirlo caiga un punto más allá: un oso de la familia, el pino, el trencito o un farol, solos. Se queda la de siempre.
 IGUALES = re.compile(r"""(?x)^(oso-(saludan|duermen|celebra|confundido|duerme|lee|sella|cobija|invita|farolero|peque|carga|llega)(-.*)?|farolero|sticker-(ya-voy|abrazo|ji-ji|perdon|feliz-navidad)
     |(lamina|viva)-(campamento-3|cumbre-[234]|torre-[23]|nocturno-0)|foto-cuarto-sol
-    |foto-pueblo-(casa-(farolitos|flores|gato|guia|huerto|juguete|perro)|escuela-(aspas|lee)|mercado-(horno|mochila|vapor)|plaza-(camisita|chiquitin|guia|guia-gorro|halving|millon|pino|posada|tren.*)))$""")
+    |recuerdos|foto-(farolitos-orilla|gal-rio|minicab|peces|reloj|ruta-brujula|tren-loco-(dia|noche))
+    |foto-pueblo-(casa-(farolitos|flores|gato|guia|huerto|juguete|perro)|escuela-(aspas|lee)|mercado-(horno|mochila|vapor)|plaza-(bici|camisita|chiquitin|guia|guia-gorro|halving|millon|pino|posada|tren.*)))$""")
+
+if MUNDO == 'reino':  # (879) las lomas y el llano de «Próxima parada», en el reino, son los del valle; en el remendado, sus pinos son otros
+    IGUALES = re.compile(IGUALES.pattern.rstrip()[:-2] + r'|foto-(cerro-(loma|cerro|pico)|llano)-.*)$')
 
 
 def distinta(a, b):

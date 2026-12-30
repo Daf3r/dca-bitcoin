@@ -294,8 +294,8 @@ export function guiones({ pieza, lleva, cinne, cosas, de, GUION, prestado, extra
         colmenera: [-42, 105.2, 0.55, (t) => ({ ...dormido(5, 8.4)(t), abejas: 0 }), SUYO], halconera: [-50.9, 102.1, 0.5, (t) => ({ ...dormido(1.6, 10)(t), halcon: { come: 0.5, mira: 0 } }), SUYO],
         cantero: [-30.6, 101.9, -0.1, dormido(3.4, 9.2), SUYO],
       };
-      // En diciembre el guía se corre junto al puesto y el osezno duerme la suya en casa: el cantero se corre a donde se le vea, y fuera del paso de los tres cuando se van a jugar (854).
-      return { ...g, estan, fuera: fuera(estan), aparta: { ...g.aparta, cantero: [-22.2, 106.6], osezno: null } };
+      // En diciembre el guía se corre junto al puesto y el osezno duerme la suya en casa: el cantero se corre a donde se le vea, y fuera del paso de los tres cuando se van a jugar (879).
+      return { ...g, estan, fuera: fuera(estan), aparta: { ...g.aparta, cantero: [-32.8, 106], osezno: null } };
     },
     // De 14:00 a 16:00: tres pelotas en el aire y la plaza mirando hacia arriba.
     malabares: () => {

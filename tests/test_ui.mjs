@@ -5234,8 +5234,10 @@ try {
       ok(enTele.dichos.includes('Montaña «La Ceiba»') && enTele.fallos.length === 0, `19·nombre: la tele lo dice cuando le toca, sin tapar nada (${enTele.txt})`);
       // Nunca en la entrada
       await t.p.evaluate(() => fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: '{}' }));
-      await t.p.goto(`${sLargo.url}/login`, { waitUntil: 'networkidle' }); await t.p.waitForTimeout(500);
-      ok(!(await t.p.evaluate(() => document.body.textContent.includes('Ceiba'))), '19·nombre: la pantalla de entrada nunca lo enseña');
+      // En otra hoja: al cerrarse la sesión, la app también se va sola a la entrada, y las dos idas a la vez se cortan entre sí.
+      const fuera = await t.ctx.newPage();
+      await fuera.goto(`${sLargo.url}/login`, { waitUntil: 'networkidle' }); await fuera.waitForTimeout(500);
+      ok(!(await fuera.evaluate(() => document.body.textContent.includes('Ceiba'))), '19·nombre: la pantalla de entrada nunca lo enseña');
       await t.ctx.close();
       // Quitarlo
       const q = await ent(sLargo, ADMIN);

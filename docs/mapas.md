@@ -96,6 +96,7 @@ Al 30 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`
 | Sonidos propios | Los de siempre | Los de siempre | Los de siempre | En rama [850] |
 | Tren propio | En rama [876] | En rama [876] | En rama [876] | El de siempre, vestido de mar [830]. Falta proponer el suyo |
 | Barrido de lo liso | En rama [878] | En rama [878] | En rama [878] | Corregido, en rama [844] |
+| Las fotos de la app, con el mapa pulido | En rama [879] | En rama [879] | En rama [879] | En rama [852, 854] |
 | El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Hecho; entra cuando esté en `main` lo de los otros tres |
 | Se escoge en Apariencia, con su foto fija y sus fotos de la app | Sí | Sí [656] | Sí [692] | En rama [852, 854]; se enciende cuando el dueño diga que sí |
 | El cuaderno de campo, para mirar | En rama [853] | En rama [853] | En rama [853] | En rama, con sus tortugas [853] |

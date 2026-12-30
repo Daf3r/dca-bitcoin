@@ -50,7 +50,7 @@ for k, caja in (('astronomo', (108, 88, 508, 388)), ('mira', (296, 188, 560, 372
     # Con la luz de la noche que tiene detrás, sin apagarle la cara.
     im = Image.merge('RGBA', (r.point(lambda v: v * 0.80), g.point(lambda v: v * 0.85), b.point(lambda v: min(255, v * 0.98 + 5)), alfa))
     guarda(im.resize((im.width * 6 // 10, im.height * 6 // 10), Image.LANCZOS), f'red-{k}', 88)
-for k, nombre, an, calidad in (('lamina-ajuste', 'foto-red-ajuste', 1000, 74), ('lamina-millon', 'foto-red-millon', 1000, 69), ('lamina-halving', 'foto-red-halving', 1000, 74), ('cielo', 'foto-red-cielo', 1824, 78),
+for k, nombre, an, calidad in (('lamina-ajuste', 'foto-red-ajuste', 1000, 67), ('lamina-millon', 'foto-red-millon', 1000, 55), ('lamina-halving', 'foto-red-halving', 1000, 72), ('cielo', 'foto-red-cielo', 1824, 78),
                             ('mirador', 'foto-red-mirador', 480, 80), ('lago', 'foto-red-lago', 900, 74)):
     im = abre(k).convert('RGB')
     im = im.resize((an, round(im.height * an / im.width)), Image.LANCZOS)
