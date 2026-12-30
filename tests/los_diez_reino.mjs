@@ -237,11 +237,11 @@ ok('cada rato tiene su cartel, y ninguno se llama como otro momento');
 // 7. El valle les presta a sus archivos todo lo que piden.
 {
   const lee = (/** @type {string} */ f) => readFileSync(new URL(`../app/static/${f}`, import.meta.url), 'utf8'), valle = lee(`valle-3d-${MAPA.id}.js`);
-  const presta = valle.match(/\{(?:"?[\w./-]+"?:\{[^{}]*\},?)*three:\{[^{}]*\}(?:,"?[\w./-]+"?:\{[^{}]*\})*\}/)?.[0] ?? '';
+  const presta = valle.match(/\{(?:"?[\w./-]+"?:\(\)=>\(\{[^{}]*\}\),?)*three:\(\)=>\(\{[^{}]*\}\)(?:,"?[\w./-]+"?:\(\)=>\(\{[^{}]*\}\))*\}/)?.[0] ?? '';
   for (const f of MAPA.aparte) {
     const pide = new Set([...lee(f).matchAll(/require\("([^"]+)"\)/g)].map((q) => q[1]));
     assert.ok(pide.size > 1, `no se lee qué pide ${f}`);
-    for (const q of pide) assert.ok(presta.includes(`"${q}":{`) || presta.includes(`${q}:{`), `el valle no presta «${q}» a ${f}`);
+    for (const q of pide) assert.ok(presta.includes(`"${q}":()=>({`) || presta.includes(`${q}:()=>({`), `el valle no presta «${q}» a ${f}`);
   }
   ok(`el valle presta todo lo que piden ${MAPA.aparte.length > 1 ? 'el archivo de los diez y el de las galas' : 'el archivo de los diez'}`);
 }
