@@ -13,7 +13,7 @@ const TELAS = ['#d9573f', '#2f8f86', '#e2a63c', '#6d5fae'];
 const SE_VA = 3;
 
 const PANO = /* glsl */ `
-varying vec2 vQ; uniform float uLuz, uX, uGorro, uBrazo, uBaja, uLibro, uAbre, uT, uArco, uAs, uVe, uLado, uBoca; uniform vec3 uTela;
+varying vec2 vQ; uniform float uLuz, uX, uGorro, uBrazo, uBaja, uLibro, uAbre, uT, uArco, uAs, uVe, uLado, uBoca, uApaga; uniform vec3 uTela;
 float cir(vec2 p, vec2 r){ return (length(p/r) - 1.)*min(r.x, r.y); }
 float caja(vec2 p, vec2 b, float r){ vec2 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 float cap(vec2 p, vec2 a, vec2 b, float r){ vec2 q = p - a, c = b - a; return length(q - c*clamp(dot(q, c)/dot(c, c), 0., 1.)) - r; }
@@ -60,6 +60,7 @@ void main(){
   c = mix(c, tela, smoothstep(pone - .015, pone + .015, a)*.94);
   float cen = .8 + .05*abs(sin(vQ.x*9.4));
   c = mix(c, uTela*(.7 + .3*sin(vQ.x*60.))*.8*(.5 + .6*l), smoothstep(cen - .012, cen + .012, vQ.y));
+  c = mix(c, vec3(.045, .075, .13)*(.8 + .3*vQ.y) + c*.05, uApaga); // con la luz apagada, el vidrio de noche
   gl_FragColor = vec4(c, uLuz);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -75,7 +76,7 @@ export function ventanasVivas(v) {
   /** @type {any[]} */
   const son = [], forma = new T.PlaneGeometry(1, 1);
   function hace() {
-    const u = { uLuz: { value: 0 }, uX: { value: 0 }, uGorro: { value: 0 }, uBrazo: { value: 0 }, uBaja: { value: 0 }, uLibro: { value: 0 }, uAbre: { value: 0.8 }, uT: { value: 0 }, uArco: { value: 0 }, uAs: { value: 1 }, uVe: { value: 1 }, uLado: { value: 0 }, uBoca: { value: 0 }, uTela: { value: new T.Color(TELAS[son.length % TELAS.length]) } };
+    const u = { uLuz: { value: 0 }, uX: { value: 0 }, uGorro: { value: 0 }, uBrazo: { value: 0 }, uBaja: { value: 0 }, uLibro: { value: 0 }, uAbre: { value: 0.8 }, uT: { value: 0 }, uArco: { value: 0 }, uAs: { value: 1 }, uVe: { value: 1 }, uLado: { value: 0 }, uBoca: { value: 0 }, uApaga: { value: 0 }, uTela: { value: new T.Color(TELAS[son.length % TELAS.length]) } };
     const m = new T.Mesh(forma, new T.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 vQ; void main(){ vQ = position.xy*2.; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: PANO, transparent: true, depthWrite: false }));
     m.castShadow = m.receiveShadow = false;
     m.renderOrder = 2;
@@ -88,10 +89,10 @@ export function ventanasVivas(v) {
   }
   return {
     /**
-     * Cómo está esa ventana ahora. `luz`, de 0 a 1; `x`, por dónde va la sombra (−1.5, aún no entra; 0, en medio); `brazo`, 1 con una patita arriba y 2 con las dos; `baja`, agachado; `libro`, leyendo; `lado`, cuánto se inclina; `boca`, un bostezo; `abre`, la cortina (−0.5, cerrada).
-     * @param {any} de una de VENTANAS @param {{ luz: number, x?: number, gorro?: number, brazo?: number, baja?: number, libro?: number, abre?: number, lado?: number, boca?: number }} q
+     * Cómo está esa ventana ahora. `luz`, de 0 a 1; `x`, por dónde va la sombra (−1.5, aún no entra; 0, en medio); `brazo`, 1 con una patita arriba y 2 con las dos; `baja`, agachado; `libro`, leyendo; `lado`, cuánto se inclina; `boca`, un bostezo; `apaga`, 1 con la luz apagada; `abre`, la cortina (−0.5, cerrada).
+     * @param {any} de una de VENTANAS @param {{ luz: number, x?: number, gorro?: number, brazo?: number, baja?: number, libro?: number, abre?: number, lado?: number, boca?: number, apaga?: number }} q
      */
-    pon(de, { luz, x = -2, gorro = 0, brazo = 0, baja = 0, libro = 0, abre = 1, lado = 0, boca = 0 }) {
+    pon(de, { luz, x = -2, gorro = 0, brazo = 0, baja = 0, libro = 0, abre = 1, lado = 0, boca = 0, apaga = 0 }) {
       const s = son.find((k) => k.de === de) ?? son.find((k) => !k.de) ?? hace(), { m, u } = s;
       if (s.de !== de) {
         s.de = de;
@@ -99,9 +100,9 @@ export function ventanasVivas(v) {
         m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), de.n);
         m.scale.set(de.w, de.h, 1);
       }
-      s.pedida = v.reloj; s.luz = luz;
+      s.pedida = v.reloj + (apaga > 0.9 ? 8 : 0); s.luz = luz; // lo que se apagó no vuelve a prenderse a la vista de nadie
       m.visible = luz > 0.004;
-      u.uLuz.value = min(1, luz); u.uX.value = x; u.uGorro.value = gorro; u.uBrazo.value = brazo; u.uBaja.value = baja; u.uLibro.value = libro; u.uAbre.value = abre; u.uLado.value = lado; u.uBoca.value = boca; u.uT.value = v.reloj % 1000; u.uArco.value = de.arco ? de.w / de.h : 0; u.uAs.value = de.w / de.h;
+      u.uLuz.value = min(1, luz); u.uX.value = x; u.uGorro.value = gorro; u.uBrazo.value = brazo; u.uBaja.value = baja; u.uLibro.value = libro; u.uAbre.value = abre; u.uLado.value = lado; u.uBoca.value = boca; u.uApaga.value = apaga; u.uT.value = v.reloj % 1000; u.uArco.value = de.arco ? de.w / de.h : 0; u.uAs.value = de.w / de.h;
       u.uVe.value = 1 - paso(1.35, 1.6, Math.abs(x));
     },
     quita() { for (const { m } of son) { m.removeFromParent(); m.material.dispose(); } forma.dispose(); son.length = 0; },

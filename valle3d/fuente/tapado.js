@@ -161,6 +161,8 @@ function delAire(/** @type {any} */ v) {
       return !pide || Boolean(sitio); // mientras se rehace, sirve el de antes
     },
     libre, hay, llega,
+    /** (815) ¿Queda bajo un techo (el quiosco, un portal)? Desde arriba sus columnas no se ven, y ahí la cámara las tendría pegadas. */
+    bajoTecho: (/** @type {any} */ p) => VUELTA.filter(([a, b]) => { const i = Math.floor((p.x + a * 0.9 - X0) / PASO), j = Math.floor((p.z + b * 0.9 - Z0) / PASO); if (!sitio || i < 0 || j < 0 || i >= N || j >= N) return false; const y = sitio[(j * N + i) * 2]; return y > p.y && y < p.y + 7; }).length > 4,
     /** Cuánto se le ve a un oso desde ahí, de 0 a 1: la cara cuenta más que los pies. */
     ve: (/** @type {any} */ p, /** @type {any} */ q) => [[0.8, 0.5], [0.52, 0.32], [0.2, 0.18]].reduce((s, [alto, pesa]) => s + (llega(p, q.x, q.y + q.alto * alto, q.z, q.alto * 0.3) ? pesa : 0), 0),
     /** Cuánta pantalla tapa lo que queda delante, de 0 a 1. */

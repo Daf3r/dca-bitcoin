@@ -123,7 +123,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   function traza(sale) {
     por = 0;
     if (sale) { via = [[a.x, a.z], ...alCallejon([a.x, a.z], parados().map(([x, z]) => [x, z])).anda]; return; }
-    const M = mapa([...hoy, FONDO_CERRADO]), yo = cam.hay ? [[cam.x, cam.z, 1.9]] : [], va = (sitio) => ruta(conGente(M, [...gente.map((q) => [q.x, q.z, max(q.r + 0.7, q.v < 0.5 ? sitio : 0)]), ...yo]), [a.x, a.z], [meta.x, meta.z]);
+    const M = mapa([...hoy, FONDO_CERRADO]), yo = cam.hay && !pedido ? [[cam.x, cam.z, 1.9]] : [], va = (sitio) => ruta(conGente(M, [...gente.map((q) => [q.x, q.z, max(q.r + 0.7, q.v < 0.5 ? sitio : 0)]), ...yo]), [a.x, a.z], [meta.x, meta.z]);
     via = va(0);
     let mejor = holgura(via);
     const corto = largoDe(via);
@@ -321,6 +321,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     }
     [cam.quiere, cam.abrira] = mejor;
     // Con el gato quieto es la cámara la que busca dónde ponerse: que nadie le cambie la cuenta. Quien ya se corrió, espera ahí.
+    if (pedido) return; // lo mira la tele, desde otro lado: aquí no hay a quién hacerle sitio
     if (a.v > 0.2 && !cam.sitio) hazSitio(cerca1, [...ve, ...luego], base1); else for (const { oso: s } of cerca1) if (!s.cede?.camina && s.cede?.hasta > reloj - 0.2) s.cede.hasta = reloj + 0.6;
     // Si ni así cabe, además se aparta de quien se quedó a medias.
     cam.huye = null;
@@ -489,7 +490,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
       if (fase === 'no') { if (vigila) mira(dt, t); return; }
       mira(dt, t);
       if (fase === 'llama') {
-        const d = vis.gatoDeja(deUna ? () => false : seVe);
+        const d = vis.gatoDeja(deUna ? () => false : pedido ? (p) => seVe(p, 0.03) : seVe); // (815) desde la portada mide unos píxeles: no hace falta esperar a que nadie lo vea
         if (deUna) { const s = SITIOS.find((q) => cabe(q[0], q[1])) ?? SITIOS[0]; sale({ x: s[0], z: s[1], ry: atan2(s[2][0] - s[0], s[2][1] - s[1]), sienta: 1 }, t); meta = null; sentado = 1e9; }
         else {
           // Mientras deja lo que hacía, se mira el callejón por donde va a asomar.
@@ -517,6 +518,10 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     get pose() { return pose; },
     get fase() { return fase; },
     get cabeza() { return G.visible ? cabeza : null; },
+    /** (815) Por dónde irá en `s` segundos, si sigue su camino. */
+    ira: (s) => (a.v > 0.1 && via.length > 1 ? enVia(por + LENTO * s) : [a.x, a.z]),
+    /** Lo que se ve de él: sentado o andando. */
+    get cuerpo() { return de4.obj.visible ? de4.obj : quieto.obj; },
     /** Para las pruebas: dónde va, a qué distancia está la cámara, quién anda cerca y si, con ella quieta, se corta una cara. */
     get va() { return { ...a, cam, meta, r: hypot(cam.x - a.x, cam.z - a.z), gente, corta: () => enOrilla({ px: cam.x, pz: cam.z, y: cam.y, m: cam.mira, sube: atan2(pose.o.y - cam.y, cam.d), caras: caras().filter((c) => hypot(c[0] - cam.x, c[2] - cam.z) < 3 && cos(atan2(cam.x - c[5], cam.z - c[6]) - c[4]) > -0.2) }, 0, Math.tan((pose.fov * PI) / 360)) > 0 }; },
   };

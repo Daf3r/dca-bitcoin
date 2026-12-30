@@ -1,5 +1,5 @@
 // (802) Lo que la tele enseña en vivo, sin salir del valle: «La cámara del tiempo». Aquí se dice qué día y con qué datos; cómo se ve lo lleva valle3d/fuente/tele-viva.js. Lo pide tele-3d.js la primera vez que toca.
-import { $, R } from './estado.js';
+import { $ } from './estado.js';
 import { otroDia } from './dia-3d.js';
 import { hoyISO } from './lib.js';
 import { alDia, hoyDelValle } from './paisaje-3d.js';
@@ -34,7 +34,7 @@ export async function alRecuerdo(valle, lista, i, { libro, seguidos = false, alF
     if (cifra) cifra.cambia(camino, dice); else cifra = saldoAtras(camino, dice);
     return {
       alts: camino.alts, secas: camino.secas, bandera: r.campo < 2 ? r.campo : -1, semanas: farolesDe(R.items, r.fecha), noche: delAnio(r.fecha), luegoSemanas: sigue ? farolesDe(R.items, sigue.fecha) : null, cuenta: (/** @type {string} */ que, /** @type {number} */ u) => cifra?.pon(que, u),
-      otro: sigue ? () => el(n + 1) : null, placa,
+      otro: sigue ? () => el(n + 1) : null, cubre: () => cifra?.cubre(),
       aAquel() {
         const de = performance.now(), segundos = () => MANANA * 3600 + (performance.now() - de) / 1000;
         const dia = () => { const d = otroDia(r.fecha, segundos() / 3600); return { ...d, meta: '', tiempo: CALMA, globo: null, hermanos: d.hermanos && { ...d.hermanos, ratos: SALUDAN } }; };
@@ -61,11 +61,6 @@ export async function alRecuerdo(valle, lista, i, { libro, seguidos = false, alF
   };
 }
 
-/** Hasta dónde llega la placa de la cifra: su orilla derecha y la de abajo, en la pantalla de -1 a 1. Nadie se queda debajo. */
-function placa() {
-  const saldo = /** @type {HTMLElement} */ ($('s-saldo-v').closest('.saldo')), { left, bottom } = saldo.getBoundingClientRect(), ancho = Number.parseFloat(/** @type {HTMLElement} */ ($('montana').parentElement).style.getPropertyValue('--tv-placa')) || saldo.offsetWidth;
-  return [((left + ancho + 24) / innerWidth) * 2 - 1, 1 - ((bottom + 14) / innerHeight) * 2];
-}
 /** Las escenas que no salen de hoy: `cuestaAbajo` y `luzPorSemana` (valle3d/fuente/tele-ideas.js). @param {any} valle @param {string} cual @param {{ alFin: () => void }} op */
 export async function enEscena(valle, cual, { alFin }) {
   const semanas = farolesDe(R.items, hoyISO()).filter(Boolean).length;

@@ -3,6 +3,7 @@
 // un paseo más: el saldo se queda y una compra las corta igual. Cuáles hay y a qué hora, en tomas-guion.js y en la parrilla (app/static/tele-parrilla.js).
 import * as T from 'three';
 import { acompana } from './acompana.js';
+import { encima } from './aparta.js';
 import { ruta } from './recuerdo-ruta.js';
 import { altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
@@ -10,7 +11,7 @@ import { mezcla, paso, tope } from './util.js';
 const { abs, atan2, cos, exp, hypot, log, max, min, PI, sin, tan } = Math;
 /** Cuánto se puede apartar de lo pedido: hacia los lados, hacia arriba y hacia atrás. */
 const GIROS = [0, 0.2, -0.2, 0.42, -0.42, 0.68, -0.68, 1, -1], ALZAS = [0, 0.07, -0.05, 0.17, 0.3], ABRE = [1, 1.16, 1.36];
-/** El vuelo de ida, en segundos: mientras, la toma aún no empieza. Y lo más rápido que puede dar la vuelta, en radianes por segundo. */
+/** El vuelo de ida, en segundos, si no se dice cuánto tarda: mientras, la toma aún no empieza. Y lo más rápido que puede dar la vuelta, en radianes por segundo. */
 const IDA = 4, GIRA = 0.13;
 /** Mientras se filma, la gente anda: a dónde se puede apartar la cámara para que nadie le pase pegado ni tape a quien se mira, [giro, alza, cuánto se aleja]; cuánto adelante se mira, en segundos, y con qué soltura se aparta. */
 const APARTA = [0, 0.2, -0.2, 0.42, -0.42, 0.7, -0.7].flatMap((g) => [0, 0.12, 0.28].flatMap((e) => [0, 0.2].map((d) => [g, e, d]))), ADELANTE = [0.7, 2.4], SOLTURA = 0.8;
@@ -22,6 +23,7 @@ const SE_VA = 2.6;
  * @typedef {object} Mirada
  * @property {number} t en qué segundo, contando desde que se llega
  * @property {() => T.Vector3} a a qué punto. Si se mueve, la cámara va con él
+ * @property {T.Vector3} [sera] dónde va a estar en ese segundo, si se sabe: el camino se busca con eso
  * @property {number} alto los metros que caben a lo alto
  * @property {number} [giro] de qué lado se mira: 0, desde el sur, que es desde donde se mira el valle; positivo, hacia el este @property {number} [alza] cuánto se mira desde arriba, en radianes @property {number} [fov]
  * @property {number} [corre] cuánto se corre a un lado lo que se mira, de −1 a 1 @property {number} [sube] y hacia abajo de la pantalla, para dejarle cielo
@@ -35,7 +37,7 @@ const lugar = (/** @type {T.Vector3} */ o, /** @type {number} */ g, /** @type {n
 
 /** Una mirada tal como se pide, sin buscarle nada. */
 const talCual = (/** @type {Mirada} */ q, /** @type {number} */ as) => {
-  const { giro: g = 0, alza: e = 0.12, fov = 32, corre = 0, sube = 0 } = q, a = q.a().clone(), H = q.alto, d = H / 2 / tan((fov * PI) / 360);
+  const { giro: g = 0, alza: e = 0.12, fov = 32, corre = 0, sube = 0 } = q, a = (q.sera ?? q.a()).clone(), H = q.alto, d = H / 2 / tan((fov * PI) / 360);
   return { t: q.t, g, e, d, o: a.clone().add(new T.Vector3(-cos(g) * corre * H * as * 0.5, sube * H * 0.5, sin(g) * corre * H * as * 0.5)), fov, a, mal: 0, paso: q };
 };
 /** El camino de una toma que ya se sabe de memoria: en el cielo no hay nada que estorbe. @param {any} v @param {Mirada[]} pasos */
@@ -51,14 +53,15 @@ export function* compone(v, { tapa, nota, camara, deFaroles, pasan, gente }, pas
   const sobre = (/** @type {any} */ F, /** @type {any[]} */ ve, /** @type {any[]} */ van) => ve.reduce((n, w) => n + van.filter((x) => { const a = w.x - F.p.x, c = w.z - F.p.z, b = x.x - F.p.x, d = x.z - F.p.z, l1 = hypot(a, c), l2 = hypot(b, d); return x.s !== w.s && l2 < l1 - 0.5 && (a * b + c * d) / l1 / l2 > cos(atan2(1.6, l2)); }).length, 0);
   for (const q of pasos) {
     if (q.aire) { l.push([talCual(q, as)]); continue; }
-    const { giro = 0, alza = 0.12, fov = 32, corre = 0, sube = 0, ve = [], pega = 1.2, fija = false, firme = false, detalle = [] } = q, a = q.a().clone(), suyas = [], otros = gente.filter((w) => !detalle.includes(w)), van = pasan.filter((w) => !detalle.some((/** @type {any} */ x) => x.s === w.s));
-    for (const dg of fija ? [0] : firme ? GIROS.slice(0, 5) : GIROS) {
+    const { giro = 0, alza = 0.12, fov = 32, corre = 0, sube = 0, ve = [], pega = 1.2, fija = false, firme = false, detalle = [] } = q, a = (q.sera ?? q.a()).clone(), suyas = [], otros = gente.filter((w) => !detalle.includes(w)), van = pasan.filter((w) => !detalle.some((/** @type {any} */ x) => x.s === w.s));
+    for (const dg of fija ? [0] : GIROS) {
       let mejor = null;
       for (const de of fija ? [0] : ALZAS) for (const abre of fija ? [1] : ABRE) {
         yield;
         const H = q.alto * abre, d = H / 2 / tan((fov * PI) / 360), g = giro + dg, e = alza + de, p = lugar(a, g, e, d), o = a.clone().add(new T.Vector3(-cos(g) * corre * H * as * 0.5, sube * H * 0.5, sin(g) * corre * H * as * 0.5)), F = camara(p, o, fov);
         let mal = (abs(dg) * 0.8 + abs(de) * 1.6 + (abre - 1) * 1.3) * (firme ? 3 : 1);
         if (!tapa.libre(p, 1.3)) mal += 7;
+        mal += encima(p, gente) * 8; // también de quien se enseña un detalle: cerca, sí; dentro, no
         if (mal > 9 || (mejor && mal > mejor.mal)) continue;
         if (!q.libre && !tapa.llega(p, a.x, a.y, a.z, pega)) mal += 3.5;
         for (const w of ve) mal += (1 - tapa.ve(p, w)) * 4;
@@ -87,6 +90,7 @@ export function* compone(v, { tapa, nota, camara, deFaroles, pasan, gente }, pas
       for (const u of [0.14, 0.28, 0.42, 0.57, 0.71, 0.85]) {
         const o = b.o.clone().lerp(c.o, u), p = lugar(b.a.clone().lerp(c.a, u), mezcla(b.g, c.g, u), mezcla(b.e, c.e, u), exp(mezcla(log(b.d), log(c.d), u)));
         if (!tapa.libre(p, 1)) n += 9; // por en medio de una casa no se pasa
+        n += encima(p, gente, 1.1) * 8; // ni por en medio de alguien
         n += (parte ? 0.2 : 0.55) * nota(camara(p, o, mezcla(b.fov, c.fov, u)), as, [], parte ? gente.filter((w) => !parte.includes(w)) : gente) + (u === 0.42 || u === 0.57 ? tapa.cerca(camara(p, o, mezcla(b.fov, c.fov, u)), as, min(hasta(b.paso, b.d), hasta(c.paso, c.d))) * 3 : 0);
         if (n >= c.total) break;
       }
@@ -104,6 +108,7 @@ export function* compone(v, { tapa, nota, camara, deFaroles, pasan, gente }, pas
  * @param {any} v @param {any} m lo de actos.js: `{ tapa, nota, camara, deFaroles, gente, mira }` @param {any[]} claves @param {{ dura: number, cada?: (t: number, dt: number) => void, con?: any }} op `cada`: lo que pasa mientras, por segundo de la toma. `con`: de quién es la toma; si se va de ahí, la cámara se va con él
  */
 export function rueda(v, m, claves, { dura, cada, con }) {
+  let ida = IDA;
   const { tapa, nota, camara, deFaroles, gente, mira } = m;
   const T0 = claves[0].t, via = ruta([[-1, ...clave(claves[0])], ...claves.map((c) => [c.t - T0, ...clave(c)]), ...(claves[claves.length - 1].t < dura ? [[dura, ...clave(claves[claves.length - 1])]] : [])].map(([t, ...x]) => [t + 1, ...x]), dura + 1, 0.8);
   /** Lo que se ha movido cada cosa desde que se buscó el camino. */
@@ -121,7 +126,7 @@ export function rueda(v, m, claves, { dura, cada, con }) {
       const t1 = min(dura, t + s), i = min(claves.length - 1, max(0, claves.findIndex((c) => c.t - T0 > t1 - 4)));
       if (claves[i].paso.libre) continue; // de lejos nadie estorba
       const son = new Set((claves[i].paso.ve ?? []).map((/** @type {any} */ x) => x.s)), no = new Set((claves[i].paso.detalle ?? []).map((/** @type {any} */ x) => x.s)), van = gente().filter((/** @type {any} */ x) => !no.has(x.s)).map((/** @type {any} */ x) => ({ ...x, x: x.x + x.rumbo.x * s, z: x.z + x.rumbo.z * s })), mios = van.filter((/** @type {any} */ x) => son.has(x.s)), { p, o, fov } = enPose(t1, q), F = camara(p, o, fov);
-      n += (tapa.libre(p, 1.2) ? 0 : 6) + tapa.cerca(F, as, hasta(claves[i].paso, claves[i].d)) * 4 + nota(F, as, mios, van) + deFaroles(F, as, exp(claves[i].d ? log(claves[i].d) : 3)) * 0.6;
+      n += (tapa.libre(p, 1.2) ? 0 : 6) + encima(p, gente().map((/** @type {any} */ x) => ({ ...x, x: x.x + x.rumbo.x * s, z: x.z + x.rumbo.z * s }))) * 5 + tapa.cerca(F, as, hasta(claves[i].paso, claves[i].d)) * 4 + nota(F, as, mios, van) + deFaroles(F, as, exp(claves[i].d ? log(claves[i].d) : 3)) * 0.6;
       for (const x of mios) n += (1 - tapa.ve(p, x)) * 3;
     }
     return n;
@@ -143,12 +148,14 @@ export function rueda(v, m, claves, { dura, cada, con }) {
   return {
     get toma() { return enPose(ya); }, get quien() { return null; },
     get sale() { return enPose(dura); },
-    arranca() { de = v.reloj; ya = 0; },
+    arranca() { de = v.reloj; ya = 0; ida = IDA; },
+    /** (815) Lo que tarda el vuelo: la toma empieza cuando la cámara ya casi está. Si empieza antes, baja en diagonal y atraviesa el techo de la casa de enfrente. */
+    llega(/** @type {number} */ seg) { ida = max(IDA, seg * 0.92); },
     pose(/** @type {number} */ t, /** @type {number} */ dt) {
       const k = 1 - exp(-dt * 2);
       claves.forEach((c, i) => { medias[i].lerp(w.copy(c.paso.a()).sub(c.a), k); va[i].lerp(medias[i], k); }); // en dos pasos: arranca y frena suave
-      ya = tope(t - de - IDA, 0, dura);
-      cada?.(ya, dt, max(0, de + IDA - t)); // y cuánto falta para llegar
+      ya = tope(t - de - ida, 0, dura);
+      cada?.(ya, dt, max(0, de + ida - t)); // y cuánto falta para llegar
       if (dt) {
         mira();
         // Un lado en cada cuadro; al acabar la vuelta se va al que gana, si de verdad gana.

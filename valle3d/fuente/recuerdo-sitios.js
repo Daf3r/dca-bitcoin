@@ -69,10 +69,10 @@ export function orbita({ p, o, medio }) {
 const GIROS = [0, ...Array.from({ length: 11 }, (_, i) => [0.13 * (i + 1), -0.13 * (i + 1)]).flat()];
 /**
  * Desde dónde se ve a todos. `todos`: [sus pies, lo que mide]. Va por partes, para no parar la pantalla: cada `yield` es un respiro.
- * @param {[T.Vector3, number][]} todos @param {number} as @param {any} tapa @param {number[] | null} [tela] la bandera que se iza @param {number[]} [placa] hasta dónde llega la cifra: su orilla derecha y la de abajo, de -1 a 1
+ * @param {[T.Vector3, number][]} todos @param {number} as @param {any} tapa @param {number[] | null} [tela] la bandera que se iza @param {number[]} [cubre] hasta dónde llega la cifra: su orilla derecha y la de abajo, de -1 a 1
  * @param {number} [suyos] cuánto pesa que se vea a los demás: al principio menos, que ellos se pueden mover y «Tú» no
  */
-export function* tomaDeTodos(todos, as, tapa, tela = null, placa = [-0.22, 0.42], suyos = 1) {
+export function* tomaDeTodos(todos, as, tapa, tela = null, cubre = [-0.22, 0.42], suyos = 1) {
   const parado = as < 1.2, medio = todos.reduce((m, [p, a]) => m.add(p).add(new T.Vector3(0, a / 2, 0)), new T.Vector3()).multiplyScalar(1 / todos.length), cam = new T.PerspectiveCamera(33, as, 0.5, 900), t = tan((cam.fov * PI) / 360);
   let mejor = null;
   for (const giro of GIROS) {
@@ -90,8 +90,8 @@ export function* tomaDeTodos(todos, as, tapa, tela = null, placa = [-0.22, 0.42]
         for (const [p1, o1] of orbita({ p, o, medio })) {
           cam.position.copy(p1); cam.lookAt(mira(p1, o1)); cam.updateMatrixWorld();
           const cajas = todos.map((q) => caja(cam, q));
-          for (const [n, b] of cajas.entries()) { nota += 0.5 * (n ? suyos : 1) * aSolas(b, placa); for (let i = n + 1; i < cajas.length; i++) nota += 0.5 * suyos * deDos(b, cajas[i]); }
-          nota += 0.5 * deTela(cam, tela, cajas, placa);
+          for (const [n, b] of cajas.entries()) { nota += 0.5 * (n ? suyos : 1) * aSolas(b, cubre); for (let i = n + 1; i < cajas.length; i++) nota += 0.5 * suyos * deDos(b, cajas[i]); }
+          nota += 0.5 * deTela(cam, tela, cajas, cubre);
           if (nota > (mejor?.nota ?? 1e9)) break;
         }
         if (!mejor || nota < mejor.nota) mejor = { nota, p, o, giro, lejos, alto, medio, fov: cam.fov, lado, baja };
@@ -103,9 +103,9 @@ export function* tomaDeTodos(todos, as, tapa, tela = null, placa = [-0.22, 0.42]
 
 /**
  * Los cinco con «Tú» en el metro `s`: dónde se para cada uno y la toma. Se empieza por donde irían sin estorbos, se busca la cámara y, con ella puesta, a cada uno se le mueve hasta que se le vea la cara.
- * @param {number} s @param {number} as @param {any} tapa @param {number[] | null} tela @param {number[]} [placa] @param {[T.Vector3, number][]} [vecinos] quién más hay por ahí: ni encima de ellos ni tapándoles la cara
+ * @param {number} s @param {number} as @param {any} tapa @param {number[] | null} tela @param {number[]} [cubre] @param {[T.Vector3, number][]} [vecinos] quién más hay por ahí: ni encima de ellos ni tapándoles la cara
  */
-export function* acomoda(s, as, tapa, tela, placa = [-0.22, 0.42], vecinos = []) {
+export function* acomoda(s, as, tapa, tela, cubre = [-0.22, 0.42], vecinos = []) {
   const quienes = Object.keys(SUYO), yo = [enLargo(s).p, MIO], anda = [ANDA, ANDA * 0.7, ANDA * 0.4, ANDA * 0.15];
   /** Por dónde pasa hasta llegar: quien viene, su camino; quien espera, su sitio. */
   const via = (m, l, p, viene) => [...anda.map((a) => (viene ? punto(max(0.4, m - a), a > 3 ? 0 : l * 0.8) : p)), p], mia1 = via(s, 0, yo[0], true), cerca = (a, b) => a.reduce((d, p, i) => min(d, p.distanceTo(b[i])), 99);
@@ -130,10 +130,10 @@ export function* acomoda(s, as, tapa, tela, placa = [-0.22, 0.42], vecinos = [])
     const de = (w) => (w === q ? m : en[w].m), a = de('peluche'), b = de('peque'), x = de('chiquitin');
     return x > min(a, b) && x < max(a, b);
   };
-  let toma = yield* tomaDeTodos(todos(), as, tapa, tela, placa, 0.35);
+  let toma = yield* tomaDeTodos(todos(), as, tapa, tela, cubre, 0.35);
   for (let vez = 0; vez < 2; vez++) {
     const cams = orbita(toma).map(([p, o]) => enCamara(p, o, toma.fov, as)), cajas = (p, a) => cams.map((cam) => caja(cam, [p, a])), dos = (b, e) => (deDos(b[0], e[0]) + deDos(b[1], e[1])) / 2, mia = cajas(...yo), suyas = vecinos.map(([p, a]) => ({ p, a, b: cajas(p, a) }));
-    for (const q of quienes) { yield; for (const c of cabe[q]) { c.b = cajas(c.p, MIDE[q]); c.nota = c.cuesta + max(...c.b.map((b, i) => aSolas(b, placa) + deTela(cams[i], tela, [b], placa))) + 6 * (1 - seVe(tapa, toma.p, c.p, MIDE[q])) ** 1.5 + dos(c.b, mia) + suyas.reduce((n, g) => n + 0.5 * dos(c.b, g.b) + (c.p.distanceTo(g.p) < 0.46 * (g.a + MIDE[q]) ? 4 : 0), 0); } }
+    for (const q of quienes) { yield; for (const c of cabe[q]) { c.b = cajas(c.p, MIDE[q]); c.nota = c.cuesta + max(...c.b.map((b, i) => aSolas(b, cubre) + deTela(cams[i], tela, [b], cubre))) + 6 * (1 - seVe(tapa, toma.p, c.p, MIDE[q])) ** 1.5 + dos(c.b, mia) + suyas.reduce((n, g) => n + 0.5 * dos(c.b, g.b) + (c.p.distanceTo(g.p) < 0.46 * (g.a + MIDE[q]) ? 4 : 0), 0); } }
     for (const q of quienes) en[q] = { ...en[q], b: cajas(en[q].p, MIDE[q]) };
     /** Lo que le va mal a `q` en el sitio `c`, con los demás donde están. */
     const mal = (q, c) => {
@@ -161,7 +161,7 @@ export function* acomoda(s, as, tapa, tela, placa = [-0.22, 0.42], vecinos = [])
       if (x < queda) [gana, queda] = [en, x];
     }
     en = gana;
-    toma = yield* tomaDeTodos(todos(), as, tapa, tela, placa);
+    toma = yield* tomaDeTodos(todos(), as, tapa, tela, cubre);
   }
   return { en, toma, todos: todos() };
 }

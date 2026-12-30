@@ -162,7 +162,7 @@ export async function montar(lienzo, op) {
   const alQuitar = (o) => { fino?.olvida(o); sombras?.olvida(o); };
   const vis = visitas(osos, lag.userData), tel = teleferico(), epo = temporada(alQuitar), bib = solar(alQuitar), hue2 = huerto(alQuitar), cir = circo(), est = estacion(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, epo.grupo, bib.grupo, hue2.grupo, cir.grupo, est.grupo);
-  const gat = aGatas({ osos: { get todos() { return [...osos.todos, ...vec.todos]; } }, vis, estorbos: () => mom?.estorbos ?? [], seVe: (p) => { v3.set(...p).project(cam); return v3.z < 1 && Math.abs(v3.x) < 1.06 && Math.abs(v3.y) < 1.1; } }); // (560)
+  const gat = aGatas({ osos: { get todos() { return [...osos.todos, ...vec.todos]; } }, vis, estorbos: () => mom?.estorbos ?? [], seVe: (p, talla = 0) => { v3.set(...p); if (talla && 0.9 / (v3.distanceTo(cam.position) * Math.tan((cam.fov * Math.PI) / 360)) < talla) return false; v3.project(cam); return v3.z < 1 && Math.abs(v3.x) < 1.06 && Math.abs(v3.y) < 1.1; } }); // (560)
   e.add(gat.grupo);
   // (517) La orilla de las paradas, al otro lado del lago. Se arma a ratos y solo se ve al ir a ella.
   const ori = orilla({ ligero: LIGERO, foto: FOTO, alQuitar });
@@ -1246,7 +1246,9 @@ export async function montar(lienzo, op) {
     return { p, o, fov, aire: 0.3 };
   };
   /** Las vistas que se mueven solas: la cámara va con alguien. `empieza` y `acaba` los llama `ve`. */
-  const VIVAS = { gato: gat, teleferico: cabi, globo: eng, envivo: { get pose() { return escena?.pose ?? pose; }, empieza() {}, acaba() {} }, get acto() { return mirones; } };
+  /** (815) A ras de suelo el plano cercano se acerca: a cuatro metros, a un oso o a una rama se les veía por dentro. */
+  const aRas = (q) => ({ ...q, cerca: Math.max(0.8, Math.min(4, (q.p.y - altura(q.p.x, q.p.z)) * 0.14)) });
+  const VIVAS = { gato: gat, teleferico: cabi, globo: eng, envivo: { get pose() { return escena ? aRas(escena.pose) : pose; }, empieza() {}, acaba() {} }, get acto() { return mirones; } };
   /** (802) La escena de la tele en vivo que corre ahora (tele-viva.js): lleva la cámara, el sol y a «Tú». @type {any} */
   let escena = null;
   /** @type {any} */
@@ -1256,6 +1258,8 @@ export async function montar(lienzo, op) {
   /** (813) Lo que una toma de la tele adelanta unos minutos: las ventanas y el humo del amanecer, la neblina que se levanta. Se queda así hasta que el reloj lo alcanza. @type {any} */
   let adelanto = null, elManto = 0, hastaManto = 0;
   function conAdelanto(/** @type {any} */ i) {
+    // (815) Al revés, antes de dormir: las ventanas que quedaban se apagan delante de uno, una por una.
+    if (hAhora > 21.9) return { ...i, luces: i.luces && { ...i.luces, ventanas: adelanto.ventanas ?? i.luces.ventanas, maestra: adelanto.maestra ?? i.luces.maestra } };
     if (hAhora > 9 || hAhora < 4.5) { adelanto = null; return i; }
     const { neblina = 9, ...l } = adelanto;
     return { ...i, neblina: Math.min(i.neblina ?? 0, neblina), luces: i.luces && { ...i.luces, ...Object.fromEntries(Object.entries(l).map(([k, x]) => [k, Math.max(i.luces[k] ?? 0, x)])) } };
@@ -1264,7 +1268,12 @@ export async function montar(lienzo, op) {
     get apagado() { return destruido; },
     e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
-    osos, vec, her, plaza, gato: gat, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
+    osos, vec, her, plaza, gato: gat, get escondido() { const o = vis.oculto; return o.cual === 'banca' && o.quiere === 'banca' ? null : o.cabeza ?? null; }, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
+    /** (815) La cabina amarilla, por fuera, y la luna: hacia dónde queda, cuánto de su cara está encendido y si se ve. */
+    cabina: { viaje: () => tel.userData.viaje, estara: (/** @type {number} */ tau, /** @type {T.Vector3} */ p) => tel.userData.estara(1, tau, p), cuerpo: tel.userData.cabinas[1], get anda() { return tel.userData.anda && cabi.fase === 'no'; }, acompana: cabi.acompana },
+    /** (815) El pescador, para verlo sacar algo de la laguna; y si hoy se fue la luz. */
+    pesca: { get libre() { return pes.libre && !pes.activa; }, pon: (/** @type {any} */ j) => pes.pon(j) }, get apagon() { return Boolean(inv.luces?.apagon); },
+    get luna() { return { de: U.uSolVista.value, clara: 0.5 - 0.5 * Math.cos(2 * Math.PI * UC.uFase.value), hay: UC.uLuna.value > 0.95 && UC.uGris.value < 0.3 }; },
     get neblina() { return tiempo.hoy.neblina; }, get llueve() { return tiempo.hoy.lluvia; }, adelanta({ manto, ...q }) { if (manto !== undefined) { elManto = manto; hastaManto = reloj + 0.5; } adelanto = { ...adelanto, ...q }; pregunta = 0; },
     get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
@@ -2052,6 +2061,8 @@ export async function montar(lienzo, op) {
       aTu(seg, a = altitud) { tv.meta = a; ve('compra', 1, seg); return tv.donde; },
       /** Lo que lleva hecho del vuelo, de 0 a 1. */
       get va() { return tP; },
+      /** (816) Los segundos que le faltan. */
+      get faltan() { return tP < 1 ? (1 - tP) * dura : 0; },
       /** Los metros de camino que hay entre dos altitudes. */
       metros: (a, b) => Math.abs(enCamino(b, campos).s - enCamino(a, campos).s),
       /** (673) Los segundos que «Tú» tarda como poco en subir de una a otra: si pasa de la casa de los tres mientras lo saludan, les da tiempo de entrar. */
@@ -2064,6 +2075,8 @@ export async function montar(lienzo, op) {
       /** (807) Quién hace algo ahora (actos.js), y la cámara hasta uno de ellos: `dura`, los segundos que se va a quedar. */
       actos, get mirones() { return mirones; }, get acto() { return cual === 'acto' ? mirones.este : null; },
       mira(a, calma, dura) { mirones.escoge(a, dura); ve('acto', calma); },
+      /** (815) Los segundos que tarda en llegar desde la portada. */
+      vuelo: (a, calma) => (reposo.matches ? 0.01 : (1.1 + Math.min(1.1, portada().p.distanceTo(a.plano.p) / 120)) * calma),
       /** (811) Alguien a quien acompañar un rato, o nada. */
       rato: async (de, n = 0) => { actos(); return mirones?.rato(de, n) ?? null; },
       /** (813) Que la plaza siga casi vacía: falta poco para «Casa por casa». */

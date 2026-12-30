@@ -8,3 +8,9 @@ export const LLEGAN = [-39, 3.4, 101];
 export const TECHOS = [-36, 5.4, 97];
 /** Cómo se entra a la canción de la plaza: 'plaza', bajando hasta el músico; 'gente', por quien la oye; 'cuerdas', por las patitas. */
 export const CANCION = 'cuerdas';
+/** «La luna en el lago»: desde dónde se ven, sin nada en medio, ella y su reflejo. */
+export const LUNA = [97, 8, 20];
+/** «Detrás de las ventanas»: la de quien lee, las dos por donde pasa quien viene del horno y la de quien apaga. */
+export const NOCHE = [[-51.1, 2.8, 66.6], [-24.9, 2.8, 70.3], [-21.5, 2.8, 71.2], [-23.2, 4.9, 70.7]];
+/** «Buenas noches»: la ventana que se cierra a la vista y el escaparate de la librería, que se apaga el último. */
+export const DUERME = { de: [-31, 2, 94.1], libreria: [-18.4, 3.9, 93.2] };

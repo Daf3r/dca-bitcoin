@@ -24,8 +24,8 @@ const PLAZA_SOLA = 0.7;
 const VUELO = 7;
 /** Hasta cuándo es novedad quien acaba de llegar. */
 const RECIEN = 600;
-/** Hasta cuánto se puede ir de un lugar a otro sin pasar por la portada, y cuánto tiempo sin ella. */
-const CERCA = 62, SIN_CASA = 175;
+/** Hasta cuánto se puede ir de un lugar a otro sin pasar por la portada, y cuánto tiempo sin ella: (816) mientras la cámara pasea no se ve ningún dato, así que se vuelve seguido, y con la vuelta son unos noventa. */
+const CERCA = 62, SIN_CASA = 82;
 /** Lo que solo se va a ver si hay quien haga algo ahí: la milpa con su faena, la escuela cuando se miden o pintan, la playa cuando el pueblo se fue a ella (`interes`). @type {Record<string, number>} */
 const VACIOS = { milpa: 2, escuela: 2, playa: 2 };
 /** Lo que se mira siempre de lejos: se va y se vuelve de la portada. */
@@ -70,7 +70,7 @@ function hecho(q, vistos, ahora) {
 export function planoDeTele(d, { vistos, ahora, toca }) {
   const aqui = vistos.at(-1) ?? { id: 'casa', parte: 'casa', lugar: 'portada', desde: ahora, hasta: Infinity }, lleva = ahora - aqui.desde, enCasa = aqui.parte === 'casa', antes = vistos.map((v) => v.lugar);
   // De madrugada la tele descansa: de lejos y despacio, con la regla de siempre. Y al tren se le sale al encuentro igual que en ella.
-  if (d.h >= 22 || d.h < 5) { const p = planoSiguiente(d, { antes, lleva, toca }); return p && { ...p, id: p.lugar === 'portada' ? 'casa' : p.lugar, parte: { portada: 'casa', plaza: 'plaza', cumbre: 'hermanos', tres: 'hermanos' }[p.lugar] ?? 'otros' }; }
+  if (d.h >= 22 || d.h < 5) { const p = planoSiguiente(d, { antes, lleva, toca: enCasa ? toca : min(toca, SIN_CASA) }), k = p && (enCasa || lleva + p.segundos < SIN_CASA) ? p.lugar : 'portada'; return p && { ...p, lugar: k, segundos: k === 'portada' ? p.segundos : min(p.segundos, SIN_CASA), id: k === 'portada' ? 'casa' : k, parte: { portada: 'casa', plaza: 'plaza', cumbre: 'hermanos', tres: 'hermanos' }[k] ?? 'otros' }; }
   const hace = (/** @type {{ id: string, con?: string[] }} */ a) => { const v = vistos.findLast((x) => mismo(x, a)); return v ? ahora - min(v.hasta, ahora) : Infinity; };
   const tren = enCasa && planoSiguiente(d, { antes, lleva, toca: Infinity });
   if (tren && hace({ id: 'tren' }) >= NO_VUELVE) return { ...tren, id: 'tren', parte: 'otros' };
@@ -98,13 +98,14 @@ export function planoDeTele(d, { vistos, ahora, toca }) {
   const casa = () => ({ id: 'casa', parte: 'casa', lugar: 'portada', segundos: seQueda('casa', d) * min(1.15, max(0.55, 1 - (va.casa - 1) * 1.6)), calma: calma(99) }); // si ya se vio mucho, se pasa por ella y se sigue
   if (!mejor) return enCasa ? null : casa();
   // Se vuelve a la portada cuando le toca, y nunca se pasa mucho sin ella: ahí están los datos.
-  if (!enCasa) {
-    const sin = ahora - (vistos.findLast((v) => v.parte === 'casa')?.hasta ?? ahora - lleva);
-    if (sin > SIN_CASA || 1.5 * (1 - va.casa) + 0.14 + sin / 420 > mejor.n) return casa();
-  }
   const { a } = mejor, p = parteDe(a.clase), s = seQueda(p, d, a) + max(0, -a.lleva);
   // Lo que acaba pronto se ve entero, hasta el final.
-  return { id: a.id, parte: p, lugar: a.lugar ?? 'acto', segundos: a.falta < s * 1.55 ? a.falta + 1.4 : s, calma: calma(lejos(a)), acto: a };
+  const segundos = min(SIN_CASA, a.falta < s * 1.55 ? a.falta + 1.4 : s);
+  if (!enCasa) {
+    const sin = ahora - (vistos.findLast((v) => v.parte === 'casa')?.hasta ?? ahora - lleva);
+    if (sin + segundos > SIN_CASA || 1.5 * (1 - va.casa) + 0.14 + sin / 420 > mejor.n) return casa();
+  }
+  return { id: a.id, parte: p, lugar: a.lugar ?? 'acto', segundos, calma: calma(lejos(a)), acto: a };
 }
 /** @param {string} p @param {PasaTele} d @param {Acto} [a] */
 function seQueda(p, d, a) {

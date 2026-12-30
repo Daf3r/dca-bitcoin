@@ -45,12 +45,12 @@ export function recuerdo(v, op) {
 }
 /**
  * @param {any} v
- * @param {{ alts: number[], secas: number[], semanas: number[], bandera: number, aAquel: () => any, aHoy: () => any, cuenta?: (que: string, u: number) => void, otro?: (() => any) | null, luegoSemanas?: number[] | null, noche?: number, placa?: () => number[], alFin?: () => void }} op `alts`: por dónde iba el saldo desde aquel día
+ * @param {{ alts: number[], secas: number[], semanas: number[], bandera: number, aAquel: () => any, aHoy: () => any, cuenta?: (que: string, u: number) => void, otro?: (() => any) | null, luegoSemanas?: number[] | null, noche?: number, cubre?: () => number[], alFin?: () => void }} op `alts`: por dónde iba el saldo desde aquel día
  *   hasta hoy, a pasos iguales; `secas`, lo mismo con el zacate; `cuenta`: lo que la página escribe en cada cuadro; `otro`: el recuerdo que sigue, y entonces
  *   `alts` llega hasta él y `luegoSemanas` son los faroles de ese día
  * @param {any} mano lo que se comparte de un recuerdo a otro; con `giro`, se viene de las estrellas
  */
-function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro = null, luegoSemanas = null, noche = 0.2, placa, alFin }, mano) {
+function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro = null, luegoSemanas = null, noche = 0.2, cubre, alFin }, mano) {
   const de = (l, u) => { const q = tope(u) * (l.length - 1), i = min(l.length - 2, floor(q)); return l.length > 1 ? mezcla(l[i], l[i + 1], q - i) : l[0]; }, metro = (u) => max(3, v.metro(de(alts, u)));
   const s = metro(0), as = v.as, casa = v.casa(), { h0, hoyS, luz, tapa } = mano, delCielo = mano.giro !== undefined, de0 = max(0.4, s - ANDA);
   // A la noche se llega por el lado corto: de mañana, el sol vuelve por donde salió; de tarde, se pone.
@@ -81,7 +81,7 @@ function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro
     for (const q of fuera) q.obj.visible = false;
   }
   const vuelven = () => { for (const q of fuera) q.obj.visible = true; fuera.clear(); if (aparto) v.e.traverse((/** @type {any} */ o) => o.userData.aparta?.([])); aparto = false; };
-  const busca = acomoda(s, as, tapa, bandera >= 0 ? v.tela(bandera) : null, placa?.(), vecinos);
+  const busca = acomoda(s, as, tapa, bandera >= 0 ? v.tela(bandera) : null, cubre?.(), vecinos);
   function piensa(todo = false) {
     for (const de = performance.now(); !luego;) {
       const q = busca.next();

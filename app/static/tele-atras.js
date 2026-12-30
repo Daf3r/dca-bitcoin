@@ -21,7 +21,7 @@ export function caminoDesde(fecha, alt, hasta = hoyISO(), items = R.items, hoy =
 export function saldoAtras(camino, dice) {
   const saldo = /** @type {HTMLElement} */ ($('s-saldo-v').closest('.saldo')), caja = document.createElement('div'), linea = document.createElement('p'), num = document.createElement('p'), cifra = document.createElement('span'), unidad = document.createElement('em');
   const cual = $('s-unidad').textContent;
-  let largo = 0, anios = false, van = 0, desde = 0, t0 = -Infinity;
+  let largo = 0, anios = false, van = 0, desde = 0, t0 = -Infinity, ancho = 0;
   const lee = () => { largo = camino.fechas.length - 1; anios = dias(camino.fechas[0], camino.fechas[largo]) > 1000; };
   lee();
   const texto = (/** @type {number} */ q) => {
@@ -64,17 +64,18 @@ export function saldoAtras(camino, dice) {
   }
   const di = (/** @type {string} */ n, /** @type {string} */ l) => { escribe(n); if (l !== dicho) linea.textContent = dicho = l; };
   const mes = (/** @type {number} */ q) => { const f = camino.fechas[Math.round(q)]; return anios ? f.slice(0, 4) : enMes.format(new Date(`${f}T12:00:00Z`)); };
-  /** La placa mide lo que mide lo más largo que se va a leer. */
+  /** Lo más largo que se va a leer. */
   function mide() {
-    const host = /** @type {HTMLElement} */ ($('montana').parentElement), antes = dicho, anchos = [...saldo.querySelectorAll(':scope > .saldo-v, :scope > #tv-fija')].map((e) => /** @type {HTMLElement} */ (e).offsetWidth);
+    const antes = dicho, anchos = [...saldo.querySelectorAll(':scope > .saldo-v, :scope > #tv-fija')].map((e) => /** @type {HTMLElement} */ (e).offsetWidth);
     linea.textContent = dice;
     anchos.push(linea.offsetWidth, num.offsetWidth);
     linea.textContent = antes;
-    host.style.setProperty('--tv-placa', `${Math.ceil(Math.max(...anchos))}px`);
+    ancho = Math.ceil(Math.max(...anchos));
   }
   return {
     pon(/** @type {string} */ que, /** @type {number} */ u) {
-      if (que === 'llego' || que === 'fin') { if (puesto) this.quita(); return; }
+      if (que === 'fin') { this.quita(); return; }
+      if (que === 'llego') { if (puesto) { raiz.dataset.tvAtras = 'hoy'; reposa(true); } return; } // ya dice la de hoy: la fecha se va y la cifra sigue hasta la portada
       if (!puesto) {
         puesto = true;
         di(texto(largo), mes(largo));
@@ -82,8 +83,6 @@ export function saldoAtras(camino, dice) {
         mide();
         reposa(true, true);
         void caja.offsetWidth;
-        raiz.toggleAttribute('data-tv-pasea', true);
-        raiz.dataset.tvAtras = '';
       }
       const q = que === 'alli' ? 0 : Math.max(0, Math.min(1, u)) * largo;
       raiz.dataset.tvAtras = q < 0.001 ? 'alli' : 'va';
@@ -91,6 +90,14 @@ export function saldoAtras(camino, dice) {
       reposa((q < 0.001 || q === largo) && performance.now() - t0 > PASA);
     },
     cambia(/** @type {ReturnType<typeof caminoDesde>} */ otro, /** @type {string} */ dira) { camino = otro; dice = dira; desde = van; t0 = performance.now(); lee(); if (puesto) mide(); },
-    quita() { delete raiz.dataset.tvAtras; caja.classList.add('se-va'); setTimeout(() => caja.remove(), 500); puesto = false; },
+    /** Una se desvanece sobre la otra, que dice lo mismo en el mismo sitio: solo cambia la tinta. */
+    quita() { if (!puesto) return; delete raiz.dataset.tvAtras; caja.classList.add('se-va'); setTimeout(() => caja.remove(), 700); puesto = false; },
+    /** Hasta dónde llega lo que se lee: su orilla derecha y la de abajo, en la pantalla de -1 a 1. Nadie se queda debajo. */
+    cubre() {
+      if (!puesto) { di(texto(0), dice); saldo.append(caja); mide(); }
+      const { left, bottom } = caja.getBoundingClientRect();
+      if (!puesto) caja.remove();
+      return [((left + ancho + 24) / innerWidth) * 2 - 1, 1 - ((bottom + 14) / innerHeight) * 2];
+    },
   };
 }
