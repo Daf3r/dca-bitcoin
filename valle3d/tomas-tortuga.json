@@ -29,5 +29,8 @@
   "foto-fija-alta": {"t": 6},
   "foto-espera": {"altitud": 0, "banderas": [0, 0]},
   "foto-fija": {"altitud": 0.995, "banderas": [1, 1]},
-  "mapa": {"o": [9, 28.6, 50]}
+  "mapa": {"o": [9, 28.6, 50]},
+  "pino": {"vista": {"d": 430, "x": 14, "y": 70.5}},
+  "pino-4": {"vista": {"d": 334.6, "x": 0, "y": 55}},
+  "pino-6": {"vista": {"d": 175, "x": 0, "y": 11}}
 }

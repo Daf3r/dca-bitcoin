@@ -1,0 +1,6 @@
+{
+  "campamento": {"1": null},
+  "torre": {"1": null},
+  "cumbre": {"1": {"caja": [1172, 40, 1362, 214], "ondea": true}},
+  "muelle": {"1": {"caja": [552, 332, 700, 574]}}
+}

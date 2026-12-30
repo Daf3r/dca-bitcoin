@@ -4,7 +4,8 @@ import * as T from 'three';
 import { EMPINA, tejado } from './aldea.js';
 import { hay } from './aparte.js';
 import { roca, brillo, halos, ventana } from './camino.js';
-import { fondoDeFranja } from './confines.js';
+import { copaLejana, fondoDeFranja } from './confines.js';
+import { SUYA } from './flora-suya.js';
 import { LISTAS } from './horas.js';
 import { barca, velero } from './laguna.js';
 import { LAMPARAS, mate, RUIDO, U } from './materiales.js';
@@ -578,6 +579,7 @@ function plantas(G) {
     lista.forEach(([x, y, z, s, c, alto = 1, lad = 0.05], i) => { im.setMatrixAt(i, M.compose(new T.Vector3(x, y, z), Q.setFromEuler(EU.set((az() - 0.5) * lad, az() * PI2, (az() - 0.5) * lad)), new T.Vector3(s, s * alto, s))); im.setColorAt(i, C.set(c)); });
     im.castShadow = sombra; im.receiveShadow = true; im.frustumCulled = false;
     G.add(im);
+    return im;
   };
   const siembra = (n, zona, r, tonos, tam, donde) => {
     const l = [];
@@ -593,12 +595,15 @@ function plantas(G) {
   const orilla = (x) => { const u = (((x / W) % 1) + 1) % 1; return u < 0.17 || u > 0.83; };
   const HM = hojasMate();
   const PIN = [...siembra(46, [-5.6, -1.5], 0.95, VP, [1.0, 1.55], orilla), ...siembra(26, [-6, -4.2], 0.9, VP, [0.85, 1.25]), ...siembra(18, [-1, 5], 0.8, VP, [0.75, 1.1], orilla), ...siembra(22, [-5.8, 1.6], 0.8, VP, [0.85, 1.4], (x) => abs(dx(x, TREN)) < 9)];
-  planta(pino(11), HM, PIN);
+  const sembrados = planta(pino(11), HM, PIN);
   if (NAVIDAD) {
     const mm = new Modelo(), vv = new Modelo();
     for (let k = 0; k < N; k++) {
       const [x, y, z, s, , al] = PIN.filter(([a, , c]) => abs(dx(a, k)) < 7.6 && c > -2.6).sort((a, b) => b[2] - a[2])[0] ?? [];
       if (x === undefined) continue;
+      // (852) Donde los pinos son otra cosa, sus luces van por donde él las lleva (flora-suya.js).
+      const suyas = SUYA?.prende?.({ x: 0, y: 0, z: 60, s, esta: (Q2) => { sembrados.getMatrixAt(PIN.findIndex((q) => q[0] === x && q[2] === z), Q2); Q2.setPosition(0, 0, 0); } }, FOCOS);
+      if (suyas) { for (const [a, b, c, r, t] of suyas) vv.esfera(r, t, { x: x + a, y: y + b, z: z + c, n: 8 }); HAL.push([x + suyas.at(-1)[0], y + suyas.at(-1)[1], z + 0.3, 1.1]); continue; }
       ambos(mm, vv, { x, y, z, s, sy: s * al, sx: s, sz: s }, () => {
         for (let i = 0; i < 40; i++) { const t = i / 40, a = i * 0.92, h = 0.72 + t * 2.75, r = mezcla(0.98, 0.2, t) * (0.9 + 0.12 * (1 - (((h - 0.55) / 0.72) % 1))); vv.esfera(0.075, FOCOS[i % 5], { x: cos(a) * r, y: h, z: sin(a) * r, n: 8 }); }
         const e = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * 0.6283, q = i % 2 ? 0.12 : 0.28; e[i ? 'lineTo' : 'moveTo'](sin(a) * q, cos(a) * q); }
@@ -630,9 +635,9 @@ function plantas(G) {
   for (let x = 0; x < L; x += 0.95 + az() * 0.9) for (const s of [-1, 1]) if (az() < 0.62) { const X = x + az() * 0.3, z = senda(X) + s * (1.36 + az() * 0.1); if (alArroyo(X, z) > ANCHO * 1.9 && alRamal(X, z) > 0.8) pi.push([X, suelo(X, z) + 0.02, z, 0.12 + az() * 0.1, az() < 0.5 ? '#d6d0bd' : '#b9b7a8']); }
   planta(roca(1), mate(), pi);
   // El bosque de la otra orilla.
-  const cono = new T.ConeGeometry(0.34, 1.05, 6, 1).translate(0, 0.45, 0), lj = [];
+  const cono = copaLejana() ?? new T.ConeGeometry(0.34, 1.05, 6, 1).translate(0, 0.45, 0), lj = [];
   for (let i = 0; i < 520; i++) { const x = az() * L, u = 0.18 + 0.8 * az() ** 0.8; lj.push([x, mezcla(-0.6, loma(x), u ** 1.25) - 0.05, -20.5 + 5 * (1 - u), 0.6 + az() * 0.55, ['#3f8062', '#4f9270', '#376f5c'][i % 3], 1 + az() * 0.5]); }
-  const b = new T.InstancedMesh(cono, mate({ vertexColors: false }), lj.length);
+  const b = new T.InstancedMesh(cono, mate({ vertexColors: Boolean(cono.attributes.color) }), lj.length);
   lj.forEach(([x, y, z, s, c, al], i) => { b.setMatrixAt(i, M.makeScale(s, s * al, s).setPosition(x, y, z)); b.setColorAt(i, C.set(c)); });
   b.frustumCulled = false;
   G.add(b);

@@ -119,3 +119,5 @@ const suyas = process.env.MUNDO && existsSync(join(aqui, `tomas-${process.env.MU
 export const alModo = (t) => suyas.filter(([k]) => t.nombre === k || t.nombre?.startsWith(`${k}-`)).reduce((q, [, { reparto, capas, dia, ...f }]) => ({
   ...q, dia: { ...q.dia, ...dia }, foto: { ...q.foto, ...f, ...(reparto && { reparto: { ...q.foto.reparto, ...reparto } }), ...(capas && { capas: q.foto.capas.map((c, i) => ({ ...c, ...capas[i] })) }) },
 }), t);
+/** (852) Y un retrato (retratos.mjs): lo que ese mapa cambia de su `vista`. */
+export const alRetrato = (t) => suyas.filter(([k, { vista }]) => vista && (t.nombre === k || t.nombre?.startsWith(`${k}-`))).reduce((q, [, { vista }]) => ({ ...q, vista: { ...q.vista, ...vista } }), t);

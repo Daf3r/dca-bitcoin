@@ -7,7 +7,22 @@ import { LA_DE_ANTES, PICO } from './monte.js';
 import { materialSuelo } from './suelo.js';
 import { mezcla, Modelo, ruido, tope } from './util.js';
 
-export { fondoDeFranja } from '../confines.js';
+/** (852) En las postales de lugares.js, detrás de la otra orilla queda el mar abierto, con tres islotes bajos: aquí no hay sierra nevada. */
+export function fondoDeFranja(rp) {
+  const islote = (x, c, ancho, alto) => Math.max(0, 1 - ((x - c) / ancho) ** 2) * alto;
+  const isla = (h) => (x) => Math.min(2.9, -2.2 + Math.max(...h.map(([c, w, a]) => islote(x, c, w, a))) + (rp(x, 7, 0.3, 81) - 0.5) * 0.9);
+  return { media: isla([[33, 8, 3.5], [57.5, 5, 3.3], [90, 9, 3.7]]), alta: { cresta: isla([[21, 11, 2.3], [70, 13, 2.6]]), abajo: '#7fb0b4', arriba: '#8fbcc0', barranco: 0.4 } };
+}
+/** Y las copas de la otra orilla son redondas, de uva de playa: cinco bultos con su orilla de hojas. */
+export function copaLejana() {
+  const m = new Modelo();
+  for (const [x, y, z, r] of [[0, 0.42, 0, 0.36], [0.34, 0.26, 0.06, 0.27], [-0.35, 0.24, 0.04, 0.29], [0.13, 0.22, 0.24, 0.26], [-0.12, 0.14, 0.27, 0.24]]) {
+    const g = new T.IcosahedronGeometry(r, 3), a = g.attributes.position;
+    for (let i = 0; i < a.count; i++) { const e = 1 + (ruido(a.getX(i) * 19 + 40 + x * 9, a.getY(i) * 19 + a.getZ(i) * 13 + 40) - 0.5) * 0.42; a.setXYZ(i, a.getX(i) * e, a.getY(i) * e * 0.8, a.getZ(i) * e); }
+    m.pon(g, ['#9fb6a4', '#ffffff'], { x, y, z });
+  }
+  return m.geometria();
+}
 /** Chica y lejos: la cumbre queda por debajo del renglón de «valen», y de noche su camino encendido no cruza ninguna cifra. */
 export const confines = () => [laDeAntes({ px: 372, d: 1040, k: 0.185 })];
 /** `px`: dónde cae en el lienzo de la portada; `d`: a cuántos metros; `k`: cuánto mide. */

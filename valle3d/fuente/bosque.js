@@ -1,6 +1,7 @@
 // «Dos años en el valle»: el refugio por etapas y los pinos de los meses. Solo para fotos (`postales.mjs`, `retratos.mjs`); no entra en la app.
 import * as T from 'three';
 import { brillo, cabana, halos } from './camino.js';
+import { SUYA } from './flora-suya.js';
 import { mate } from './materiales.js';
 import { carpa } from './parada.js';
 import { Modelo } from './util.js';
@@ -92,17 +93,20 @@ export function pinoDelMes(k) {
   t.scale.set(e * 1.04, e, e * 1.04);
   t.castShadow = t.receiveShadow = true;
   G.add(t);
+  // (852) En un mapa con otro árbol, las luces van por donde él las lleva (`prende`) y la última dice dónde está la punta: enrolladas como en un pino quedaban en el aire.
+  const suyas = SUYA?.prende?.({ x: 0, z: 60, y: 0, s: e * 1.6, esta: (M) => M.makeScale(e * 1.04, e, e * 1.04) }, COLORES), [cx, , cz] = suyas?.at(-1) ?? [0, 0, 0];
   if (k === 5) {
     // El brote nuevo en la punta y el tutor, con su cinta.
     const m = new Modelo();
-    m.torno([[2.4, 0], [2, 4], [0, 10]], '#bfe06a', { y: 96, n: 8 });
+    m.torno([[2.4, 0], [2, 4], [0, 10]], '#bfe06a', { x: cx, y: 96, z: cz, n: 8 });
     m.cil(1.9, 1.7, 58, MADC, { x: 25, y: 29, z: 24, n: 8 }).cil(2.6, 2.6, 5, '#d9482f', { x: 25, y: 47, z: 24, n: 10 }).bloque(9, 5.4, 1, '#d9482f', { x: 30.5, y: 47, z: 24, r: 0.4 });
     G.add(malla(m));
   }
   if (k === 3) {
     const luz = new Modelo();
-    for (let i = 0; i < 34; i++) { const u = i / 34, a = u * 6.283 * 5, y = 20 + u * 66, r = (1 - (y - 16) / 88) * 27 + 3; luz.esfera(2, COLORES[i % 5], { x: Math.cos(a) * r, y, z: Math.sin(a) * r, n: 10 }); }
-    luz.placa((() => { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 3.6 : 8.4, a = Math.PI / 2 + (i * Math.PI) / 5; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); return s; })(), 2.4, '#ffd45e', { y: 101, z: -1, bisel: 0.6 });
+    if (suyas) for (const [x, y, z, r, c] of suyas.slice(0, -1)) luz.esfera(r, c, { x, y, z, n: 10 });
+    else for (let i = 0; i < 34; i++) { const u = i / 34, a = u * 6.283 * 5, y = 20 + u * 66, r = (1 - (y - 16) / 88) * 27 + 3; luz.esfera(2, COLORES[i % 5], { x: Math.cos(a) * r, y, z: Math.sin(a) * r, n: 10 }); }
+    luz.placa((() => { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 3.6 : 8.4, a = Math.PI / 2 + (i * Math.PI) / 5; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); return s; })(), 2.4, '#ffd45e', { x: cx, y: 101, z: cz - 1, bisel: 0.6 });
     G.add(malla(luz, brillo({ vertexColors: true, fuerza: 1.1 })));
   }
   return G;
