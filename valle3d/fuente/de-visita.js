@@ -68,11 +68,14 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
       }
       s.suple = (/** @type {number} */ u) => esta(u, false);
       s.visita = (/** @type {number} */ u) => esta(u);
+      v.donde = (/** @type {number} */ u) => { const [x, z] = u < v.llega ? ida.en(max(0, u - T0 - SALE)) : a; return { x, z }; };
       van.add(v);
       return v.llega - ahora();
     },
     /** Que se queden otro poco: se pide en cada cuadro, y si nadie lo pide vuelven solos. */
     quedense() { for (const v of van) v.suelta = max(ahora() + 1.2, v.vuelta ? 0 : min(v.suelta, v.llega + 1.2)); },
+    /** Dónde irá en el segundo `u`, mientras viene. @param {any} s @param {number} u */
+    donde: (s, u) => [...van].find((v) => v.s === s)?.donde(u) ?? null,
     /** Que vuelvan ya a lo suyo. */
     suelta() { for (const v of van) v.suelta = min(v.suelta, ahora()); },
   };

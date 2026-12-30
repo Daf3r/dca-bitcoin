@@ -1,5 +1,5 @@
 // (802) Lo que la tele enseña en vivo, sin salir del valle: «La cámara del tiempo». Aquí se dice qué día y con qué datos; cómo se ve lo lleva valle3d/fuente/tele-viva.js. Lo pide tele-3d.js la primera vez que toca.
-import { $ } from './estado.js';
+import { R } from './estado.js';
 import { otroDia } from './dia-3d.js';
 import { hoyISO } from './lib.js';
 import { alDia, hoyDelValle } from './paisaje-3d.js';

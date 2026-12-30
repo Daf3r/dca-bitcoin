@@ -1,6 +1,6 @@
 // (495) El modo TV con el valle en 3D: el vuelo de la compra (681) y el paseo de la cámara, que va a donde alguien
 // hace algo (807) y vuelve. Mientras pasea no va nada encima, ni el saldo (816): el paseo se mira. Todo vuelve al llegar a la portada. Lo pide paisaje-3d.js.
-import { $ } from './estado.js';
+import { $, R } from './estado.js';
 import { cartelDePlaza } from './dia-3d.js';
 import { nombreDeFiesta, planoDeTele } from './director-tele.js';
 import { invierno, momentoEn } from './fechas-3d.js';

@@ -52,6 +52,8 @@ function seAcercan(q, { gente, hermanos, tapa, visitas }) {
   }
   return l;
 }
+/** Los segundos que pasan desde que se piden hasta que la cámara llega. */
+const VUELO = 6;
 /** Se mece al compás del que toca; cuando la canción se acaba y él afina (`k`), aplaude. */
 const alCompas = (/** @type {number} */ u, /** @type {number} */ i, /** @type {number} */ k) => { const m = 0.24 + 0.24 * sin(u * 7.2 + i), mano = { capas: [[TOMA.junta, k], [TOMA.abre, k * m]] }; return { mece: 1.5 * (1 - 0.6 * k) * sin(u * 2.6 + i * 0.5), ladea: 0.1 * sin(u * 2.6 + i * 0.5 - 0.5), ...(k > 0.01 && { manos: [mano, mano] }) }; };
 /** De 0 a 1 entre a y b, y de vuelta entre c y d. */
@@ -65,7 +67,7 @@ const deCara = (/** @type {any} */ q, mas = 0) => max(-1.5, min(1.5, corto(q.g +
 
 /**
  * @typedef {{ gente: any[], hay: () => any[], casas: { espera: () => void, salen: () => void }, hermanos: Set<any>, v: any, tapa: any, vidrios: any, visitas: any, manos: (q: any) => () => T.Vector3 }} Hay
- * @typedef {{ dura: number, pasos: import('./tomas.js').Mirada[], gente?: any[], cada?: (t: number, dt: number) => void, con?: string[], quienes?: any[], sigue?: any, en?: () => number }} Toma
+ * @typedef {{ dura: number, pasos: import('./tomas.js').Mirada[], gente?: any[], viene?: (t: number) => any[], cada?: (t: number, dt: number) => void, con?: string[], quienes?: any[], sigue?: any, en?: () => number }} Toma
  */
 /** @type {Record<string, (h: Hay) => Toma | null>} */
 export const GUION = {
@@ -75,12 +77,13 @@ export const GUION = {
     if (!q) return null;
     const vienen = seAcercan(q, { gente, hermanos, tapa, visitas }), cerca = gente.filter((w) => w !== q && !hermanos.has(w.s) && !vienen.some((k) => k.s === w.s) && w.s.anda1 && hypot(w.x - q.x, w.z - q.z) < 7 && w.anda < 0.05);
     if (vienen.length + cerca.length < 1) return null;
-    // Se busca el camino con cada quien donde va a estar.
+    // Se busca el camino con cada quien donde va a estar, y sin ponerse por donde vienen.
+    const de0 = v.reloj, viene = (/** @type {number} */ t) => vienen.flatMap((k) => { const p = visitas.donde(k.s, de0 + VUELO + t); return p ? [{ ...k, ...p }] : []; });
     const estan = gente.map((w) => vienen.find((k) => k.s === w.s) ?? w), oyen = [...vienen, ...cerca], o = oyen[0], g = deCara(q), m = manos(q), quieto = (/** @type {any} */ w, k = 0.6) => fijo(V(w.x, w.y + w.alto * k, w.z)), x = oyen.reduce((n, w) => n + w.x, q.x) / (oyen.length + 1), z = oyen.reduce((n, w) => n + w.z, q.z) / (oyen.length + 1);
     const cuerpo = (/** @type {number} */ t, dg = 0.1) => ({ t, a: de(q, 0.6), alto: 7.4, giro: g + dg, alza: 0.1, corre: 0.24, ve: [q] }), cuerdas = (/** @type {number} */ t, dg = 0.1, alto = 2.5) => ({ t, a: m, alto, giro: g + dg, alza: 0.14, corre: 0.16, pega: 2.4, pared: true, detalle: [q] });
     const oye = (/** @type {number} */ t) => ({ t, a: quieto(o, 0.66), alto: o.alto * 1.5, giro: mezcla(o.g, g, 0.35), alza: 0.06, corre: 0.22, ve: [o], detalle: [q, ...oyen.slice(1)] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen.slice(0, 2)] });
     return {
-      dura: 46, con: [q.quien, ...oyen.map((w) => w.quien)], quienes: [q.s], sigue: q.s, gente: estan,
+      dura: 46, con: [q.quien, ...oyen.map((w) => w.quien)], quienes: [q.s], sigue: q.s, gente: estan, viene,
       cada(t) {
         visitas.quedense();
         for (const w of cerca) { w.s.oye ??= { k: 0, hasta: 0 }; if (t > 1) w.s.oye.hasta = v.reloj + 0.5; }
