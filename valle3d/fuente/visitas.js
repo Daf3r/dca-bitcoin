@@ -7,7 +7,7 @@ import { brillo, halos } from './camino.js';
 import { escondite } from './escondite.js';
 import { SUYA } from './flora-suya.js';
 import { mascotas } from './mascotas.js';
-import { AHORRA } from './mundo.js';
+import { AHORRA, CLARO_DE_PIE } from './mundo.js';
 import { mate } from './materiales.js';
 import { PISO } from './pueblo.js';
 import { paloSeco, prado } from './prado.js';
@@ -18,9 +18,9 @@ import { Modelo, paso, semilla } from './util.js';
 import { sombras } from './vida.js';
 
 /** El claro: a lo ancho, en el prado, entre la salida del pueblo y la laguna (la semana del circo, más cerca del pueblo); en vertical, en el césped junto a la entrada de la plaza y más grande: por encima del letrero (697). Lo sembrado no se mete en ninguno. */
-export const CLAROS = { ancho: [11, 112.6, 1], circo: [0.4, 112.4, 1], alto: [-28.6, 116, 1.2] };
+export const CLAROS = { ancho: [11, 112.6, 1], circo: [0.4, 112.4, 1], alto: [...CLARO_DE_PIE, 1.2] };
 /** (532) Donde se tienden a mirar las estrellas fugaces: [x, z, tamaño, giro]. En vertical, en el mismo claro. */
-export const CIELO = { ancho: [0.6, 110.8, 1, 0], alto: [-28.4, 116, 0.88, -0.5] };
+export const CIELO = { ancho: [0.6, 110.8, 1, 0], alto: [CLARO_DE_PIE[0] + 0.2, CLARO_DE_PIE[1], 0.88, -0.5] };
 /** (534) La arena donde se pone el pueblo cuando va a la laguna (verano.js). */
 const ARENA = [[43.5, 88.7, 1], [37.3, 87.9, 0.45], [28.4, 89.8, 0.7]];
 export const enClaro = (x, z, r = 0) => [...Object.values(CLAROS), ...[-3.6, 0, 3.6].map((d) => [CIELO.ancho[0] + d, CIELO.ancho[1] + 0.2, 1.6]), ...ARENA].some(([a, b, k]) => Math.hypot(x - a, z - b) < 2.5 * k + r);

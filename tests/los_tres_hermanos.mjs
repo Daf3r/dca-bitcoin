@@ -113,6 +113,8 @@ try {
     await p.addInitScript(appSinTarjeta);
     await p.goto(s.url + ruta);
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
+    // Los diez del mapa bajan después de pintar: sin esperarlos, la plaza se mira a veces con ellos y a veces sin ellos.
+    if (/^(reino|tortuga)$/.test(process.env.MUNDO ?? '')) { await p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/valle-3d-los-diez') && r.responseEnd > 0), null, { timeout: 180000 }); await p.waitForTimeout(500); }
     return { p, cerrar };
   };
   const [con, sin] = await Promise.all([abre('/'), abre('/?hermanos=0')]);

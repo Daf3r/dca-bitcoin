@@ -76,7 +76,7 @@ const vienen = (...qs) => qs.map((q) => [q, { alto: TALLA[q], arma: vecino }]);
 export const invitan = {
   nidos: vienen('nidera', 'cuidadora', 'lanchero'), marea: vienen('caracolero', 'redera', 'surfito'), vivero: vienen('coralero', 'buza', 'surfito'), equilibrio: vienen('surfito', 'caracolero', 'coquera'), cocofrio: vienen('buza', 'lanchero', 'coquera'),
   hamaca: vienen('redera', 'vidriero', 'lanchero'), cepillada: vienen('cuidadora', 'coralero', 'surfito'), tendedero: vienen('vidriero', 'cuidadora', 'caracolero'), plancha: vienen('nidera', 'lanchero', 'coquera'), frascos: vienen('nidera', 'vidriero', 'surfito'),
-  conchatecho: vienen('nidera', 'cuidadora', 'lanchero'), lanchas: vienen('buza', 'lanchero', 'coquera'), misadeplaya: vienen('coquera', 'caracolero', 'redera'), correo: vienen('buza', 'redera', 'coquera'), almuerzoplaya: vienen('coquera', 'buza', 'coralero'),
+  conchatecho: vienen('nidera', 'cuidadora', 'lanchero'), lanchas: vienen('buza', 'lanchero', 'coquera'), misadeplaya: vienen('coquera', 'caracolero', 'redera'), correo: vienen('buza', 'redera'), almuerzoplaya: vienen('coquera', 'buza', 'coralero'),
   siestaplaya: vienen('redera', 'surfito', 'caracolero'), cantomar: vienen('nidera', 'vidriero', 'surfito'), cenamar: vienen('lanchero', 'cuidadora', 'coquera'), misamar: vienen('nidera', 'redera', 'coralero'), docemar: vienen('buza', 'vidriero', 'surfito'),
 };
 export const prenden = [];
@@ -249,9 +249,9 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
     },
 
     // ── Con los tres hermanos en la plaza (tres-plaza.js) ── Ellos hacen lo suyo; los de aquí los acompañan sin meterse.
-    // De 11:25 a 12:15, cuando le ayudan al cartero.
+    // De 11:25 a 12:15, cuando le ayudan al cartero. La abuela se queda donde la pone su guion: un paso más acá, por ahí llegan ellos. La de los cocos viene hasta el almuerzo: su puesto les cierra el paso a la librería.
     correo: () => {
-      const g = GUION.reparten(), { cartero, maestra, abuela } = g.estan, estan = { cartero, maestra: [-21.95, ...maestra.slice(1)], abuela: [-39.6, 97.5, 0.3, ...abuela.slice(3)], buza: [-27.4, 102.2, -0.3, oficio(-0.05), SUYO], redera: enSuPuesto('redera', 0.1), coquera: [-18.7, 104.2, -0.45, mece(0.3, 1.2, -0.15), SUYO] };
+      const g = GUION.reparten(), { cartero, maestra, abuela } = g.estan, estan = { cartero, maestra: [-21.95, ...maestra.slice(1)], abuela, buza: [-27.4, 102.2, -0.3, oficio(-0.05), SUYO], redera: enSuPuesto('redera', 0.1) };
       return { ...g, estan, fuera: fuera(estan, 'osezna', 'osezno', 'panadera'), saca: () => [...(g.saca?.() ?? []), suya('redera')] };
     },
     // De 12:15 a 13:30, el almuerzo: la mesa, el cartero y la panadera son los de su guion. La de los cocos los atiende.

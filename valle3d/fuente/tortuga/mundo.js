@@ -62,8 +62,8 @@ export const HUERTO = { x: 3.4, z: 80.5, ry: 0.04, an: 6, al: 4.8, claro: 2.6 },
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 /** (868) Aquí no hay pinos ni robles, y en la copa del árbol grande se enreda la piscucha hasta `frente`. */
 export const DE_CUENTO = false, EN_LA_COPA = { pericos: [7.12, 6.66, 5.42], frente: 94.2 };
-/** El almendro de playa: más bajo y más ancho que el árbol de la plaza. */
-export const ALMENDRO = { en: [-6.2, 89.8], pericos: [[-5.8, 6.92, 90.6], [-7.2, 6.2, 90.2], [-4.6, 6.44, 90.4]], libre: [[-6.2, 89.8, 3.4]] };
+/** El almendro de playa: más bajo y más ancho que el árbol de la plaza. Va en el hueco de la curva: el viento le peinó la copa hacia el camino, y «Tú» mide 7.6 m. */
+export const ALMENDRO = { en: [-12.4, 88.2], pericos: [[-12, 6.96, 89], [-13.4, 6.24, 88.6], [-10.8, 6.48, 88.8]], libre: [[-12.4, 88.2, 3.4]] };
 
 /** El suelo: arena con dunas y riscos; en ella, la piel en sombra bajo el borde, la junta entre las placas y, desde los 31 metros, la roca del arrecife en franjas. */
 export const SUELO = {
@@ -149,3 +149,5 @@ export const SUELO = {
 export const FAROL_SENDA = [-17.5, 105.9, 0.66];
 /** (844) A dónde mira la portada del teléfono, en [x, z]: más a la izquierda que en los otros mapas, para que la cumbre quede al medio y ella entera, con su terraza y su aleta. */
 export const MIRA_DE_PIE = [-11.8, 40.6];
+/** Y dónde se paran ahí las visitas del prado, en [x, z]: se corre con la mirada, que en su sitio de siempre quedaban fuera de la pantalla. */
+export const CLARO_DE_PIE = [-37.4, 117.4];

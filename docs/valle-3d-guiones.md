@@ -598,7 +598,7 @@ Qué hace cada uno está en `valle3d/fuente/tortuga/guiones-arrecife.js`, con su
 | Sin escuela, desde las 9:30 | `vivero` | Se cuida el coral antes de devolverlo al agua | coralero, buza, surfito | abuela, panadera, músico y los dos oseznos |
 | Sábado, 7:00 a 12:00 | `lanchas` | El mercado, sobre lanchas volteadas | buza, lanchero, coquera | maestra, abuela, cartero y los dos oseznos |
 | Domingo, 7:30 a 10:00 | `misadeplaya` | Van llegando a la iglesia de dos en dos | coquera, caracolero, redera | abuela, osezna, cartero, maestra, globero |
-| 11:25 a 12:15, con los hermanos | `correo` | Los hermanos le ayudan al cartero | redera, buza, coquera | cartero, maestra, abuela |
+| 11:25 a 12:15, con los hermanos | `correo` | Los hermanos le ayudan al cartero | redera, buza | cartero, maestra, abuela |
 | 11:30 a 12:30, sin los hermanos | `cocofrio` | Tortillas, pescado frito y coco frío | buza, lanchero, coquera | músico, globero, abuela, cartero, panadera |
 | 12:15 a 13:30, con los hermanos | `almuerzoplaya` | Puppy les sirve y la coquera abre un coco | coquera, buza, coralero | cartero, panadera |
 | 12:30 a 15:00, sin los hermanos | `hamaca` | El osezno duerme en la hamaca de red | redera, vidriero, lanchero | abuela, maestra, músico y los dos oseznos |

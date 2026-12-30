@@ -85,3 +85,5 @@ export const PUESTOS_PLAZA = [[-27.87, 95.64, .56], [-27.01, 94.97, .62]];
 export const FAROL_SENDA = [-19.2, 105.4];
 /** (844) A dónde mira la portada del teléfono, en [x, z]. Aquí, a donde siempre. */
 export const MIRA_DE_PIE = null;
+/** Y dónde se paran ahí las visitas del prado, en [x, z]. Aquí, donde siempre. */
+export const CLARO_DE_PIE = [-28.6, 116];

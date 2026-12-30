@@ -47,7 +47,9 @@ export const TURNOS = {
   'cocofrio>equilibrio': { salen: { buza: 1, lanchero: 1.5, panadera: 1 } },
   'cocofrio>hamaca': { salen: { globero: 8 } },
   'conchatecho>': { salen: { nidera: 0.5 } },
-  'correo>almuerzoplaya-dic': { salen: { buza: 0.5 } },
+  // La de los cocos echa a andar cuando los tres hermanos ya dejaron la librería: parada en su puesto, los tapaba.
+  'correo>almuerzoplaya': { salen: { coquera: 46 } },
+  'correo>almuerzoplaya-dic': { salen: { buza: 0.5, coquera: 46 } },
   'cruz>conchatecho': { salen: { nidera: 0.5 } },
   'cuentos>frascos-dic': { ancho: { musico: 0.7 } },
   'dulces>frascos': { salen: { nidera: 0.5 } },

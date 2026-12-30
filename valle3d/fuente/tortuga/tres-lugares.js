@@ -70,6 +70,14 @@ export const RATOS = {
   ...deNoche({ estan: deAqui(VALLE.RATOS.descansan.estan), asiento: deAqui(VALLE.RATOS.descansan.asiento, VY), cama: VY(...VALLE.RATOS.descansan.cama), ronda: { camisita: [V(17, 15.4, 0.3)], chiquitin: [V(26.8, 15.2), V(26.9, 14.8, 0.8)] }, piso: () => NIDO }),
 };
 delete RATOS.pesca; delete RATOS.atardecer;
+/** De la librería a la mesa pasan por detrás del puesto de los cocos, que a esa hora se está armando. */
+{
+  const via = [[-20.4, 99.2], [-22.9, 100.1], [-25.1, 99.4], [-28, 99.5]];
+  RATOS.comen = { ...RATOS.comen, desde: { ...RATOS.comen.desde, libreria: {
+    fila: ['camisita', 'chiquitin', 'guia'], directo: 'sin salida',
+    entra: { camisita: [...via, [-31, 99.9], [-35.2, 100]], chiquitin: [[-18.3, 100], ...via, [-31, 99.9], [-33.2, 100.1]], guia: [[-17.4, 99.95], ...via, [-29.6, 100.2]] },
+  } } };
+}
 /** De la poza al prado se va por la loma; el chiquitín, que está del otro lado, por delante. */
 const DE_LA_POZA = { directo: 'sin salida', fila: ['camisita', 'guia', 'chiquitin'], entra: { camisita: [[12.4, 96.4], [5.4, 97.6], [-0.6, 100], [-2.8, 102]], guia: [[16.4, 95.7], [12.4, 96.2], [6.4, 98.2], [2.6, 100.8]], chiquitin: [[22.4, 103.2], [16.4, 104], [9, 104.4]] } };
 for (const r of Object.keys(RATOS)) if (RATOS[r].prado) RATOS[r] = { ...RATOS[r], desde: { ...RATOS[r].desde, pozas: DE_LA_POZA } };

@@ -25,7 +25,7 @@ Cada cinco minutos está en otro lugar y hace otra cosa. **El plan sale de la fe
 3. **El túnel del tren**: la peña abraza el arco; ya no parece pegado.
 4. **La panza de Fluffy**, con el peto de placas.
 5. **La sombra de lo que se hunde**: una mancha sin orilla dura.
-6. **La portada del teléfono** mira un poco más a la izquierda (`mundo.js: MIRA_DE_PIE`), y se ve ella entera.
+6. **La portada del teléfono** mira un poco más a la izquierda (`mundo.js: MIRA_DE_PIE`), y se ve ella entera. Las visitas del prado se corren con ella (`CLARO_DE_PIE`): en su sitio de siempre quedaban fuera de la pantalla.
 
 **El sombrero de la cuidadora** le tapaba los ojos al agacharse. Va echado hacia atrás, con el ala de delante alzada, y es de palma tejida (`gente-arrecife.js`, `costura-mar.js: dePalma`).
 
@@ -72,3 +72,7 @@ La plaza se compara con cómo estaba antes de las seis correcciones; las demás,
 ## Queda anotado
 - La sombra de un cable fino, sobre la arena, sale a escalones.
 - De muy cerca, la orilla de la playa de delante se ve dentada.
+
+## Lo que encontró la primera corrida en GitHub
+- **La abuela y la de los cocos cerraban el paso a los tres hermanos**, y a Puppy y al más chico, de 11:29 a 12:16. La abuela queda donde la pone su guion; la de los cocos llega con el almuerzo, cuando ellos ya dejaron la librería, y ellos pasan por detrás de su puesto (`tortuga/tres-lugares.js`, `pasos-arrecife.js`). La prueba no lo veía siempre porque los diez bajan después: ahora `los_tres_hermanos.mjs` los espera.
+- **El almendro estaba a un metro del camino** y «Tú» pasaba metido en su copa. Va en el hueco de la curva.
