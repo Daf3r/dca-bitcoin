@@ -11,8 +11,9 @@ La película del día entero (856) enseñó algo que ninguna prueba veía: en la
 | Diciembre | Dos macetas de pascua, dentro del cartero, la maestra y la panadera | Pegadas al frente del quiosco (`navidad-piezas.js: AL_FRENTE`) |
 | La Cruz de Mayo | El músico, dentro del borde de la fuente; las palmas de la cruz, en la oreja de la maestra | Los tres, a un lado |
 | Agosto | El lanchero, en su escalera, con el toldo metido en el chaleco | La escalera, medio metro a la izquierda |
-| 15 de septiembre | La cuerda de los banderines le cruzaba el sombrero al músico | Dos pasos adelante |
+| 14 y 15 de septiembre, **en los cuatro mapas** | La cuerda de los banderines le cruzaba el sombrero al músico, que tocaba en su sitio de siempre | Dos pasos adelante mientras dura la patria (`guiones.js: patria`) |
+| Los barquitos y el 1 de mayo | Una mata de zacate en la bota de quien espera ahí | Ahí ya no crece (`flora-suya.js`) |
 
-Lo del 15 de septiembre pasa también en el valle y en el reino, porque ese es el sitio de siempre del músico: queda avisado y sin tocar.
+Lo de septiembre venía del código compartido y se corrigió en el valle, el reino, el remendado y la tortuga ([antes y ahora](../pulido-visual/mapa-tortuga/mas-pro/38-la-cuerda-de-septiembre.jpg)). Los otros roces son de piezas que solo tiene este mapa.
 
 Regla que queda: quien siembre o mueva algo de más de un metro de alto lo mide contra los guiones de todo el año, no solo contra el camino.

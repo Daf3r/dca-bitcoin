@@ -321,7 +321,9 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
       lleva: () => ['osezna', 'osezno'].map((q) => lleva(q, 'elote', 1, M.elote, V.vaso)),
     }),
     patria: () => ({
-      estan: { osezna: [-34.9, 104.8, 0.2, ondea(0)], osezno: [-31.2, 104.9, -0.2, ondea(1.5)], maestra: [-29.4, 102.2, -0.3, ondea(3)], abuela: [-39.4, 101.4, 0.3, ondea(4)], panadera: [-36.6, 101.2, 0.15, aplaude(2)], cartero: [-33.0, 101.6, 0, aplaude(1)] },
+      estan: { osezna: [-34.9, 104.8, 0.2, ondea(0)], osezno: [-31.2, 104.9, -0.2, ondea(1.5)], maestra: [-29.4, 102.2, -0.3, ondea(3)], abuela: [-39.4, 101.4, 0.3, ondea(4)], panadera: [-36.6, 101.2, 0.15, aplaude(2)], cartero: [-33.0, 101.6, 0, aplaude(1)],
+        // (857) Dos pasos adelante de donde toca siempre: la cuerda de los banderines le cruzaba el sombrero.
+        musico: [-51.6, 102.9, 0.4, (t) => ({ toca: 1, mece: sin(t * 2.6) })] },
       saca: () => [adorna('patria')],
       lleva: () => ['osezna', 'osezno', 'maestra', 'abuela'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
     }),

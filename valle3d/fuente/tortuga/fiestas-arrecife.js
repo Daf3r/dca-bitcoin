@@ -174,8 +174,7 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
   con('ahuachapan', { cartero: 'lanchero' }, () => ({ estan: { nidera: [-25.4, 104.4, -0.4, oficio(-0.1), SUYO] } }));
   con('antorcha', { globero: 'surfito' }, () => ({ estan: { surfito: ([x, z, ry]) => [x, z + 0.4, ry, anima(0, -0.05)], coralero: [-43.2, 109.2, 0.5, conBanderita(2)] }, lleva: () => [lleva('coralero', 'banderita', 1, M.banderita(), V.vara)] }));
   con('farolitos', { cartero: 'lanchero', panadera: 'vidriero', globero: 'nidera' }, () => ({ manosLibres: ['vidriero'], estan: { nidera: hace(oficio(-0.1), SUYO) }, lleva: () => [lleva('vidriero', 'farol de botella', 1, (l) => F.farolDeBotella('#5fd6c0', l), V.vara)] }));
-  // (857) El músico, dos pasos adelante: su sitio de siempre queda bajo la cuerda de los banderines, y le cruzaba el sombrero.
-  con('patria', { cartero: 'lanchero', maestra: 'coralero' }, () => ({ estan: { musico: [-51.6, 102.9, 0.4, (t) => ({ toca: 1, mece: sin(t * 2.6) })] } }));
+  con('patria', { cartero: 'lanchero', maestra: 'coralero' });
   // El Día del Niño: el lanchero amarra la piñata con nudo marinero, y la redera lleva el salabre por si llueven dulces.
   con('cuelga', { cartero: 'lanchero' }, () => ({ fuera: ['maestra', 'musico'], estan: { panadera: [-30.7, 100.2, -0.2, aplaude(1.2)], surfito: [-41.2, 104.6, 0.45, anima(2, 0.1)] } }));
   con('pinata', { cartero: 'redera', maestra: 'coquera' });
