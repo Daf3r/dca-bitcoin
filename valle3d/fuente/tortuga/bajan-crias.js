@@ -1,7 +1,7 @@
 // (846) Las noches de luna llena, el nido de la playa de adelante se abre: la arena se mueve, asoman las tortuguitas y bajan sesenta al mar, cada una por su lado y a su paso. Qué noches y a qué horas, en noches.js.
 // Van por el camino que ya está libre para las que anidan (costa.js: DONDE_SUBEN), a las horas en que no hay ninguna. Sale del reloj y nunca se enciman: cada una espera a que su lugar esté libre (`TABLA`).
 import * as T from 'three';
-import { cama } from './anidan.js';
+import { camas } from './anidan.js';
 import { mate } from './materiales.js';
 import { nacenHoy, nocheDe, SALEN } from './noches.js';
 import { AGUA } from './terreno.js';
@@ -67,7 +67,7 @@ function rastros(l) {
 /** Lo que levanta la arena floja del nido (anidan.js: cama), para que no salgan metidas en ella. */
 const loma = (x, z) => 0.09 * paso(1.9, 0.1, hypot(x - BOCA[0], z - BOCA[1]));
 /** La sombra que cada una deja debajo: con la luna alta casi no la hace, y sin ella parecía que no tocaban la arena. */
-const sombritas = (n) => { const o = new T.InstancedMesh(new T.PlaneGeometry(1.7, 1.7).rotateX(-PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, vertexShader: 'varying vec2 q; void main(){ q = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position, 1.); }', fragmentShader: 'varying vec2 q; void main(){ gl_FragColor = vec4(.02, .03, .07, .78*(1. - smoothstep(.34, 1., length(q*vec2(1.12, 1.))))); }' }), n); o.frustumCulled = false; o.renderOrder = 1; return o; };
+export const sombritas = (n) => { const o = new T.InstancedMesh(new T.PlaneGeometry(1.7, 1.7).rotateX(-PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, vertexShader: 'varying vec2 q; void main(){ q = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position, 1.); }', fragmentShader: 'varying vec2 q; void main(){ gl_FragColor = vec4(.02, .03, .07, .78*(1. - smoothstep(.34, 1., length(q*vec2(1.12, 1.))))); }' }), n); o.frustumCulled = false; o.renderOrder = 1; return o; };
 
 /** `compila` prepara lo nuevo sin detener la pantalla; `pide`, un cuadro más. */
 export function bajanCrias({ compila = async () => {}, pide = () => {} } = {}) {
@@ -76,7 +76,7 @@ export function bajanCrias({ compila = async () => {}, pide = () => {} } = {}) {
   const arma = (deUna) => {
     do for (let i = 0; i < 8 && van.length < TABLA.length; i++) van.push(hermana(TABLA[van.length], van.length)); while (deUna && van.length < TABLA.length);
     if (van.length < TABLA.length) { pide(); return; }
-    const l = van, o = hermanitas(l.length, 13, 128, 24, LUNA), hu = rastros(l), so = sombritas(l.length), ca = cama({ nido: BOCA, k: 'golfina', playa: 'frente', llega: 0, T: [-18, 0, 0, -18, 8, 8, DURA - 92] }, { talla: 0.36 }, piso);
+    const l = van, o = hermanitas(l.length, 13, 128, 24, LUNA), hu = rastros(l), so = sombritas(l.length), ca = camas([[{ nido: BOCA, k: 'golfina', playa: 'frente', llega: 0, T: [-18, 0, 0, -18, 8, 8, DURA - 92] }, { talla: 0.36 }]], piso);
     o.frustumCulled = false; hay = { l, o, hu, ca, so }; G.add(o, hu.o, ca.o, so); listo = deUna; if (!deUna) compila(G.children).then(() => { listo = true; pide(); });
   };
   return {
@@ -85,7 +85,7 @@ export function bajanCrias({ compila = async () => {}, pide = () => {} } = {}) {
       const de = nacenHoy(nocheDe(hoy, doce)) ? SALEN.find((a) => doce >= a - 60 && doce < a + DURA) : undefined, t = de === undefined ? 0 : doce - de; G.visible = false;
       if (de === undefined) { if (hay) { for (const m of [hay.o, hay.hu.o, hay.ca.o, hay.so]) { m.geometry.dispose(); m.material.dispose(); m.dispose?.(); } G.clear(); hay = null; van = []; } return; }
       if (!hay) arma(deUna); if (!hay || !listo || t < -16) return;
-      G.visible = true; hay.hu.pon(t); hay.ca.pon(t); hay.hu.o.visible = t > 0; const { l, o, so } = hay, va = o.geometry.attributes.va;
+      G.visible = true; hay.hu.pon(t); hay.ca.pon(0, t); hay.hu.o.visible = t > 0; const { l, o, so } = hay, va = o.geometry.attributes.va;
       l.forEach((q, i) => {
         const h = donde(q, t); if (!h) { O.scale.setScalar(0); O.position.set(BOCA[0], -4, BOCA[1]); O.updateMatrix(); o.setMatrixAt(i, O.matrix); so.setMatrixAt(i, O.matrix); return; }
         const { p: [x, z, y0, ry, cuesta], d, nace, e } = h, y = y0 + loma(x, z), flota = paso(AGUA + 0.02, AGUA - 0.28, y), hunde = paso(q.c.L - 5.5, q.c.L - 0.3, d), anda = paso(0, 0.8, d), sigue = d / (PASO_T * q.s) + q.f + flota * (e - q.aLaOrilla) * 0.5, saca = (1 - anda) * (e * 1.5);

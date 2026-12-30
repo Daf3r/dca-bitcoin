@@ -92,3 +92,10 @@ export const pielBajoElAgua = (E, P) => mate({ uniforms: { ...P, uAguaBaja: UA.u
     float K = smoothstep(.10, .85, uHunde), hon = smoothstep(.5, 5.2, vHondo)*K; outgoingLight = mix(outgoingLight, mix(mar*mix(.62, .72, uNoche), mix(suyo, diffuseColor.rgb*mix(vec3(.94,.88,.74), vec3(.20,.24,.34), uNoche), esCarey), .36 + .22*esCarey), hon);
     float mira = max(normalize(cameraPosition - vMundo).y, 0.); diffuseColor.a = mix(exp(-vHondo*.38)*.92*smoothstep(.02, .34, mira), mix(.86, .66, hon), K);`,
 });
+/** (846) La misma piel para muchas a la vez (arribada.js): lo que en una sola es su pose, aquí lo trae cada una en sus atributos. */
+export function pielDeMuchas(E, mas = '') {
+  const suyas = 'attribute vec4 aCab, aAla0, aAla1, aTimon, aResto; vec4 uCab, uAla[2]; vec2 uTuerce; vec3 uTimon; float uPar; uniform float uBoca;', V = cabezaV(E).replace(/uniform vec4 uCab[^]*?uniform float uPar, uBoca;/, suyas), P = pose();
+  return mate({ uniforms: { uMira: P.uMira, uMoja: P.uMoja, uBoca: P.uBoca, uAguaBaja: UA.uAguaBaja, uBrillo: UA.uBrillo } }, {
+    cabezaV: V, vertice: `vPiel = cuero.xyz; vSuyo = position; uCab = aCab; uAla[0] = aAla0; uAla[1] = aAla1; uTuerce = aResto.xy; uPar = aResto.z; uTimon = aTimon.xyz; ${mueve(E).replace('normalMatrix*n', 'normalMatrix*mat3(instanceMatrix)*n')}`,
+    cabeza: cabezaF(E), color: color(E), normal: NORMAL, brillo: BRILLO + mas });
+}

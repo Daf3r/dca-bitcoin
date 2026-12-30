@@ -1,10 +1,10 @@
-// (846) Las noches especiales de la montaña tortuga: salen de la luna y solo de noche; las tortuguitas de la luna llena llegan todas al mar, ninguna encima de otra, y a esas horas no hay ninguna grande en la playa.
+// (846) Las noches especiales de la montaña tortuga: salen de la luna y solo de noche; las tortuguitas de la luna llena llegan todas al mar, ninguna encima de otra, y a esas horas no hay ninguna grande en la playa; en la arribada, ninguna golfina toca a otra.
 // Sin navegador; necesita npm ci --prefix valle3d.
 import assert from 'node:assert/strict';
 import { semanaDelCirco } from '../app/static/en-el-pueblo.js';
 import { carga } from './medidas_3d.mjs';
 
-const { sinLuna, lunaDe, nacenHoy, nocheDe, SALEN, hermana, dondeVa, TABLA, DURA, visitas, visita, tallaDe } = await carga('tortuga', "export { sinLuna, lunaDe, nacenHoy, nocheDe, SALEN } from './noches.js'; export { hermana, dondeVa, TABLA, DURA } from './bajan-crias.js'; export { visitas, visita } from './anidan-dia.js'; export { tallaDe } from './anidan-especies.js';");
+const { ARRIBAN, hayArribada, visitasDe, veces, enSuCarril, donde, haceLaCria, esElDia, sinLuna, lunaDe, nacenHoy, nocheDe, SALEN, hermana, dondeVa, TABLA, DURA, visitas, visita, tallaDe } = await carga('tortuga', "export { ARRIBAN, hayArribada, sinLuna, lunaDe, nacenHoy, nocheDe, SALEN } from './noches.js'; export { visitasDe, veces, enSuCarril } from './arribada.js'; export { haceLaCria } from './cria-dia.js'; export { esElDia } from './cria-rutas.js'; export { hermana, dondeVa, TABLA, DURA } from './bajan-crias.js'; export { visitas, visita, donde } from './anidan-dia.js'; export { tallaDe } from './anidan-especies.js';");
 const { abs, hypot, max, min } = Math, dias = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
 
 // ── Qué noches ── Las lunas de 2027 en El Salvador, de las tablas. La cuenta de la app usa el mes lunar medio, que se aparta hasta medio día: por eso, dos noches de margen.
@@ -33,4 +33,30 @@ for (let t = 0; t < DURA; t += 0.25) {
 }
 assert.equal(l.length, 60); assert.equal(mojadas.size, 60, 'alguna no llegó al mar'); assert.ok(juntas > 0.95, `dos pasan a ${juntas.toFixed(2)} m`); assert.ok(ultima < DURA - 2, 'la última no alcanza a irse');
 console.log(`el mar brilla ${brilla.length} noches al año; nacen en ${nacen.length}: sesenta cada vez, hasta ${aLaVez} a la vista, a ${juntas.toFixed(2)} m cuando más cerca`);
+
+// ── La arribada ──
+const arriba = dias.filter(hayArribada), L = visitasDe(tallaDe('golfina')); assert.equal(arriba.length, 6, arriba.join());
+for (const d of arriba) {
+  assert.ok(!nacen.includes(d) && !brilla.includes(d)); const m = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
+  for (const [dia, i] of /** @type {[string, number][]} */ ([[d, 0], [m, 1]])) for (const v of visitas(dia).filter((/** @type {any} */ q) => q.playa === 'frente')) assert.ok(v.de - 45 > ARRIBAN[i][1] || v.de + visita('frente', v.k, tallaDe(v.k)).T[6] + 90 < ARRIBAN[i][0], `${dia}: ${v.k} anda en la playa durante la arribada`);
+}
+// Su cuerpo en cinco redondeles: la cabeza, el caparazón por delante y por detrás, y cada aleta. [a un lado, adelante, radio]
+const CUERPO = [[0, 5.2, 2.1], [0, 1.6, 3.8], [0, -2.2, 3.6], [5.6, 0.6, 1.9], [-5.6, 0.6, 1.9]], { sin, cos } = Math;
+const redondeles = (/** @type {any} */ h, /** @type {number} */ k) => CUERPO.map(([a, b, r]) => [h.x + (cos(h.ry) * a + sin(h.ry) * b) * k, h.z + (cos(h.ry) * b - sin(h.ry) * a) * k, r * k]);
+let vienen = 0, aire = 9; const hayAhi = []; esElDia(arriba[0]);
+for (const [i, [de, a]] of ARRIBAN.entries()) {
+  const dura = a - de, van = new Map(); for (const c of L) { assert.ok(veces(c, dura) > 0); if (!i) vienen += veces(c, dura); }
+  for (let t = 0; t < dura; t += 1) {
+    if (t > 1300 && t < dura - 1300) { van.clear(); continue; } // Cada diez minutos se repite.
+    const p = L.map((/** @type {any} */ c) => { const q = enSuCarril(c, t, dura); return q < 0 ? null : donde(c.v, q); }), cria = haceLaCria(de + t); let n = 0;
+    p.forEach((/** @type {any} */ h, /** @type {number} */ j) => {
+      if (!h) { van.delete(j); return; } n++; const b = van.get(j); if (b) assert.ok(hypot(h.x - b.x, h.z - b.z) < 1.3, `la ${j} brinca a los ${t} s`); van.set(j, h); assert.ok(hypot(h.x - cria.x, h.z - cria.z) > 12, 'la cría anda por ahí');
+      const mio = redondeles(h, L[j].talla); for (let k = 0; k < j; k++) if (p[k] && hypot(h.x - p[k].x, h.z - p[k].z) < 7) for (const q of redondeles(p[k], L[k].talla)) for (const w of mio) aire = min(aire, hypot(q[0] - w[0], q[1] - w[1]) - q[2] - w[2]);
+    });
+    if (!i && t > 700) hayAhi.push(n);
+  }
+  assert.equal(van.size, 0, 'al terminar, todavía quedaba alguna');
+}
+assert.ok(aire > 0.05, `dos se tocan: ${aire.toFixed(2)} m`); assert.ok(min(...hayAhi.slice(0, 600)) >= 7);
+console.log(`la arribada, ${arriba.length} noches al año: suben ${vienen} en la primera tanda, de ${min(...hayAhi.slice(0, 600))} a ${max(...hayAhi)} a la vez, a ${aire.toFixed(2)} m cuando más cerca`);
 console.log('Las noches de la tortuga: ✓');

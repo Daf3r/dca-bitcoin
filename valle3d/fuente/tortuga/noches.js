@@ -15,9 +15,10 @@ export const enciendeElMar = () => { VIVO.uVivo.value = sinLuna(UC.uFase.value) 
 
 /** La luna de la noche que empieza ese día, a las nueve (la misma cuenta que app/static/cielo.js: faseLunar). */
 export const lunaDe = (hoy) => { const f = ((Date.parse(`${hoy}T00:00:00Z`) + 27 * 3600e3 - Date.UTC(2000, 0, 6, 18, 14)) / (29.530588853 * 864e5)) % 1; return (f + 1) % 1; };
-export const ayer = (hoy) => new Date(Date.parse(`${hoy}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+/** Sin fecha, ninguna noche es especial. */
+export const ayer = (hoy) => (!hoy ? '' : new Date(Date.parse(`${hoy}T12:00:00Z`) - 864e5).toISOString().slice(0, 10));
 /** De qué noche es ese momento: hasta el mediodía, de la que empezó ayer. */
-export const nocheDe = (hoy, doce) => (doce < 43200 ? ayer(hoy) : hoy);
+export const nocheDe = (hoy, doce) => (doce < 43200 ? ayer(hoy) : hoy ?? '');
 
 /** La arribada: el cuarto menguante de los meses en que más golfinas vienen. En las fiestas de agosto y en la antorcha de septiembre, con todo el pueblo en la plaza, no. */
 export const hayArribada = (noche) => { const d = noche.slice(5); return d >= '08-07' && d <= '10-31' && d !== '09-14' && d !== '09-15' && abs(lunaDe(noche) - 0.75) < 0.0345; };

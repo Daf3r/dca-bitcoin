@@ -2,6 +2,7 @@
 // Las fechas son las de El Salvador (las fuentes, en docs/campamentos/845-…): la golfina anida todo el año, sobre todo de mayo a octubre; la carey, de mediados de abril a mediados de octubre; la prieta, de noviembre a marzo;
 // y la baule, muy de vez en cuando, de noviembre a febrero. En la playa de adelante salen de noche, como en la vida real. En la de atrás, que es solo de ellas, también de día.
 import * as T from 'three';
+import { ayer, hayArribada } from './noches.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, asin, atan2, ceil, cos, floor, hypot, max, min, round, sin } = Math, TAU = PI * 2;
@@ -30,7 +31,8 @@ export function visitas(hoy) {
   // Adelante, de noche: a las 7:12, a las 9:12 y antes de que amanezca. La baule, su noche, a las 8:12.
   // La semana del circo, con la carpa, su luz y el público ahí mismo, van todas a la de atrás.
   if (!deCirco(hoy)) {
-    l.push({ playa: 'frente', k: son[0], de: HORA(19, 12) }, { playa: 'frente', k: son[1 % n], de: HORA(21, 12) }, { playa: 'frente', k: son[suerte % n], de: HORA(4, 32) });
+    // Las noches de arribada, de las ocho en adelante la playa es de las golfinas (arribada.js).
+    l.push({ playa: 'frente', k: son[0], de: HORA(19, 12) }); if (!hayArribada(hoy)) l.push({ playa: 'frente', k: son[1 % n], de: HORA(21, 12) }); if (!hayArribada(ayer(hoy))) l.push({ playa: 'frente', k: son[suerte % n], de: HORA(4, 32) });
     if (rara) l.push({ playa: 'frente', k: rara, de: HORA(20, 12) });
   }
   // Atrás, una cada veinte minutos, turnándose; la noche de la baule, ella va también ahí.
