@@ -39,5 +39,5 @@ Las láminas están en [entrega-2](../pulido-visual/mapa-tortuga/entrega-2/): lo
 - El valle, el reino y el remendado salen iguales que en `main`: 27 fotos, cero píxeles distintos.
 
 ## Lo que falta
-- Los sonidos propios. (Las fechas del pueblo y la fiesta de una meta ya las hacen ellos: [848](848-los-diez-en-las-fechas.md) y [849](849-la-meta-en-la-tortuga.md).)
+- De los diez, nada. (Las fechas del pueblo y la fiesta de una meta ya las hacen ellos, y suenan [850](850-lo-que-se-oye-en-la-tortuga.md): [848](848-los-diez-en-las-fechas.md) y [849](849-la-meta-en-la-tortuga.md).)
 - En la tortuga no sale el programa de la plaza (calles y teatro, 778 y 779): sus horas ya las ocupan sus ratos (`programa-plaza.js: programaDe`).

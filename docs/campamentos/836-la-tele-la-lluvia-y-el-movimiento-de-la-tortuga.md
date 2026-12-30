@@ -78,7 +78,7 @@ Renglón por renglón con `docs/mapas.md`. La entrega 4 es la de las fiestas, lo
 | El tiempo | Lluvia, apagón y las dos estaciones, mirados. Tormenta, luna llena y eclipse son los comunes | Mirarlos en una tira (entrega 4) |
 | La luz | Día, tarde, noche, amanecer y lluvia | Las diez del día: la tabla de arriba, cuando se mezcle el 872 |
 | El modo TV | Encuadre, letrero, paseos y «Un rato con…» | El recuerdo y «Cuesta abajo», hechos: entran con el lote 29 |
-| El Modo ambiental | Las vistas de siempre | Las suyas y los sonidos (entrega 4) |
+| El Modo ambiental | Las vistas de siempre y los sonidos de la costa [850] | Sus vistas (entrega 4) |
 | La interfaz | Su nombre y su letrero | Sus fotos, la de Apariencia y la fija (entrega 4) |
 
 ## Lo que pesa

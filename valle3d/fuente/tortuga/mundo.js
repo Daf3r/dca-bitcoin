@@ -142,7 +142,11 @@ export const SUELO = {
       }
       // (837) Una meta cruzada: el arrecife se enciende por dentro, franja por franja, de abajo hacia arriba.
       if (uGala > .001) { float fy = P.y - 31.6, fb = fract(fy/3.9), fh = fy/27., va = uGala*1.05, en = ar*smoothstep(-.6, .4, fy)*smoothstep(fh, fh + .03, va)*(1. - pis), ff = exp(-pow((fh - va + .03)*16., 2.))*step(uGala, .995), lu = dot(diffuseColor.rgb, vec3(.33));
-        vec3 fo = vec3(1., .47, .035)*(.55 + 1.5*lu)*mix(.62, 1.15, smoothstep(.0, .8, fb)) + vec3(1., .90, .62)*smoothstep(.74, .86, fb)*smoothstep(1., .93, fb)*.45; outgoingLight = mix(outgoingLight, fo + vec3(1., .82, .45)*ff*.5, en*mix(.62, .90, uNoche)); }
+        vec3 fo = vec3(1., .47, .035)*(.55 + 1.5*lu)*mix(.62, 1.15, smoothstep(.0, .8, fb)) + vec3(1., .90, .62)*smoothstep(.74, .86, fb)*smoothstep(1., .93, fb)*.45;
+        // (850) Y a trasluz, como las placas pero más suave: a lo largo de cada grada la luz se junta y se aclara, y le nacen manchas tostadas que se estiran hacia arriba.
+        float gi = floor(fy/3.9), ve; vec2 qg = vec2(P.x*.62 - P.z*.46 + gi*5.3, fb*1.35 + gi*3.1); qg.x += .55*ruido(qg*1.7 + 2.); ve = ruido(qg)*.62 + ruido(qg*vec2(2.9, 1.7) + 4.)*.38;
+        fo *= mix(.70, 1.14, ruido(vec2(qg.x*.38, gi*2.7))); fo = mix(fo, vec3(.43, .092, .004)*(.55 + 1.1*lu), smoothstep(.40, .60, ve)*smoothstep(-.05, .16, fb)*smoothstep(.96, .66, fb)*.80);
+        outgoingLight = mix(outgoingLight, fo + vec3(1., .82, .45)*ff*.5, en*mix(.62, .90, uNoche)); }
 `;
 }
 /** El farol del arranque del sendero: en la arena, para que no le quede delante a quien vende cocos. Dónde va y a qué altura. */

@@ -272,10 +272,11 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
       luz: [-51.2, 3.6, 99.6, 8], campana: () => 0.7,
       estan: {
         abuela: [-55.8, 99.0, 0.7, canta([null, V.vara], 1)], osezna: [-53.6, 97.6, 0.4, canta([null, V.vara], 0.4)], osezno: [-49.6, 97.7, -0.3, canta([null, V.vara], 1.4)], maestra: [-47.0, 99.9, -0.6, canta([null, V.vara], 4)],
-        panadera: [-41.6, 101.6, -0.9, canta([null, V.vara], 2)], cartero: [-38.4, 103.4, -1.0, canta([null, V.vara], 5)], globero: [-34.8, 102.2, -1.0, canta([null, V.vara], 6)], musico: [-31.4, 104.0, -1.0, (t) => ({ toca: 1, mece: sin(t * 1.5) })],
+        panadera: [-41.6, 101.6, -0.9, canta([V.vara, null], 2)], cartero: [-38.4, 103.4, -1.0, canta([V.vara, null], 5)], globero: [-34.8, 102.2, -1.0, canta([V.vara, null], 6)], musico: [-31.4, 104.0, -1.0, (t) => ({ toca: 1, mece: sin(t * 1.5) })],
       },
       saca: () => [puertaDeLaIglesia()],
-      lleva: () => ['abuela', 'osezna', 'osezno', 'maestra', 'panadera', 'cartero', 'globero'].map((q) => lleva(q, 'palma', 1, M.palma, V.vara)),
+      // (850) Quien mira a la iglesia de lado la lleva en la otra mano: en la de este lado le cruzaba la cara.
+      lleva: () => ['abuela', 'osezna', 'osezno', 'maestra', 'panadera', 'cartero', 'globero'].map((q) => lleva(q, 'palma', ['panadera', 'cartero', 'globero'].includes(q) ? 0 : 1, M.palma, V.vara)),
     }),
     // Jueves y Viernes Santo: la alfombra de aserrín y pocos vecinos, quietos. Ni campana, ni juego, ni música.
     silencio: () => ({
