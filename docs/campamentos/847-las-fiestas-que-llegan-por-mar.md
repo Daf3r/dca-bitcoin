@@ -1,6 +1,6 @@
 # 847 · Las fiestas que llegan por mar
 
-Lote 31, entrega 4. El circo, el cine, la fogata y las piscuchas eran los del valle, puestos en la arena. Ahora están hechos con lo que hay en la playa. Lámina 27 en `docs/pulido-visual/mapa-tortuga/mas-pro/`.
+Lote 31, entrega 4. El circo, el cine, la fogata y las piscuchas eran los del valle, puestos en la arena. Ahora están hechos con lo que hay en la playa. Láminas 27 y 28 en `docs/pulido-visual/mapa-tortuga/mas-pro/`.
 
 | Fiesta | De qué está hecha |
 |---|---|
