@@ -26,6 +26,14 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
   golpe(pie,true);
   // El rocío fino que se desprende de los lados también sigue la parábola.
   for(let i=0;i<62;i++) agrega(pie,.031+.058*az(),5,TAU*az(),az(),.43+.98*az());
+  // Catorce regueros se desprenden de la espuma. Cada grupo viaja con el
+  // frente de onda. Su semilla propia deja intactas las gotas de los caños.
+  const rizo=semilla(36);
+  for(let i=0;i<14;i++) {
+    const a=TAU*(i+.61*rizo())/14, fase=(i+.5*rizo())/14;
+    for(let k=-1;k<=1;k++)
+      agrega(pie,(k ? .052 : .093)+.065*rizo(),6,a+k*.079,fase+.034*rizo(),1.89);
+  }
   const continuas=centros.length/4;
   for(const {X,Y,Z,alto,alcance,eje} of salidas) {
     golpe([X,Y,Z],false);
@@ -49,22 +57,25 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
       attribute vec4 origen, ritmo;
       uniform float islaReloj,islaLluvia;
       varying vec3 nGota, vistaGota;
-      varying float alfaGota, espumaGota;
+      varying float alfaGota, espumaGota, alturaGota;
       void main(){
         float tipo=ritmo.x, a=ritmo.y, fase=ritmo.z, duracion=ritmo.w;
         float t=islaReloj, r=origen.w, v=fract(t/duracion+fase);
         vec2 dir=vec2(cos(a),sin(a));
         vec3 q=origen.xyz, s=vec3(r);
-        bool grande=tipo<1.5;
+        bool grande=tipo<1.5 || tipo==6.;
         alfaGota=grande || tipo>4.5 ? 1. : smoothstep(.115,.29,islaLluvia);
         espumaGota=0.;
-        if(tipo==0. || tipo==2.) {
+        alturaGota=1.;
+        if(tipo==0. || tipo==2. || tipo==6.) {
           // El volumen asoma cuando la burbuja nace y vuelve a sumergirse.
           float vida=4.*v*(1.-v), k=grande ? .71+.46*islaLluvia : .87+.18*islaLluvia;
-          q.xz+=dir*(grande ? .68+2.13*v : .095+.46*v)*k;
+          float d=tipo==6. ? 1.51*(1.07+.24*islaLluvia+1.29*v) : (grande ? .68+2.13*v : .095+.46*v)*k;
+          q.xz+=dir*d;
           q.y+=r*(-.67+1.54*vida+.23*sin(6.*a+5.*t));
           s*=vec3(1.13,.73,1.09)*(.84+.31*vida)*k;
           alfaGota*=.93*smoothstep(0.,.27,vida);
+          alturaGota=(q.y-origen.y+position.y*s.y)/r;
           espumaGota=1.;
         } else if(tipo==1. || tipo==3.) {
           float impulso=grande ? .82+.39*islaLluvia : .91;
@@ -95,7 +106,7 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
     fragmentShader: /* glsl */ `
       uniform float islaNoche;
       varying vec3 nGota, vistaGota;
-      varying float alfaGota, espumaGota;
+      varying float alfaGota, espumaGota, alturaGota;
       void main(){
         vec3 n=normalize(nGota), v=normalize(vistaGota);
         float borde=smoothstep(.012,.71,max(0.,dot(n,v)));
@@ -103,7 +114,7 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
         float reflejo=pow(max(0.,dot(n,normalize(v+vec3(-.52,.81,.12)))),19.);
         vec3 dia=mix(vec3(.30,.73,.84),vec3(.94,1.,1.),luz+.23*espumaGota);
         vec3 noche=mix(vec3(.04,.16,.27),vec3(.47,.67,.96),luz);
-        gl_FragColor=vec4(mix(dia,noche,islaNoche)+.31*reflejo,borde*alfaGota);
+        gl_FragColor=vec4(mix(dia,noche,islaNoche)+.31*reflejo,borde*alfaGota*smoothstep(0.,.34,alturaGota));
         #include <colorspace_fragment>
       }
     `,

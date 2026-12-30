@@ -260,12 +260,6 @@ export const ACABADO = /* glsl */ `
     tonoI = .23*(hebras-.5)+.083*tI;
     luzI = .13+.22*islaLluvia+.053*blanco;
     brilloI = .092;
-  } else if (clase == 27.) {
-    float espuma = ruido(islaP.xz*3.7+vec2(.43,-.67)*islaReloj);
-    baseI=mix(vec3(.094,.42,.55),vec3(.92,.99,1.),smoothstep(.21,.83,espuma));
-    luzI = .11+.19*islaLluvia;
-    tonoI = .16*tI+.13*(espuma-.5);
-    brilloI = .062;
   } else if (clase == 24.) {
     brilloI = .42;
     luzI = .05;

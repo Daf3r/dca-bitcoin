@@ -58,11 +58,6 @@ const mover = `
     }
     transformed.xz += subida*vec2(.185*sin(4.13*v-1.64*tIsla)+.218*sin(11.1*v)+.083*sin(fase),.17*sin(fase*.49+2.*a));
     transformed.y -= .15*v*v;
-  } else if (fibra.z>8.5 && fibra.z<9.5) {
-    vec2 pie = vec2(41.201,11.601);
-    float vida = fract(.53*tIsla+fibra.y);
-    transformed.xz = pie+(position.xz-pie)*(1.07+.24*islaLluvia+1.29*vida);
-    transformed.y -= .07*(1.-smoothstep(.0,.14,vida)+smoothstep(.55,.97,vida));
   } else {
     transformed.x += flex*.17*sin(tIsla*1.91+position.z);
     transformed.z += flex*.09*olaIsla;

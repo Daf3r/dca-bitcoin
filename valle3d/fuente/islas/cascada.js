@@ -69,15 +69,6 @@ function caida(m) {
       return [x+Math.cos(b)*r,y,z+Math.sin(b)*r*(.18+.76*v),a,v,1,6];
     },i%3 ? '#dbf5f8' : '#9cdbea',M.salto);
   }
-  // Trazos de burbujas que se separan de la espuma y acaban bajo la superficie.
-  for (let j=0; j<14; j++) {
-    const a=az()*TAU, largo=.43+az()*1.12, fase=(j+.2*az())/14;
-    m.paño(16,1,(u,v)=>{
-      const b=a+u*largo, w=.125*Math.sin(u*Math.PI)*(.68+.29*Math.sin(b*21));
-      const r=1.51+.087*Math.cos(b*7)+.045*Math.sin(b*14)+v*w;
-      return [pieX+r*Math.cos(b),nivel+.021+.016*(1-v),pieZ+r*Math.sin(b),u,v,fase,9];
-    },j%3 ? '#bce9e9' : '#e2f7f5',M.estela);
-  }
 }
 // La bruma necesita transparencia, pero solo una llamada. Nace en el impacto,
 // se abre con el viento y desaparece antes de empezar el ciclo siguiente.

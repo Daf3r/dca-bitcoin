@@ -97,9 +97,19 @@ function laguna() {
       float costa=1.-smoothstep(.07,.69+.27*gris,filo);
       costa+=.56*(1.-smoothstep(.03,.21,abs(filo-.87)))*smoothstep(.26,.74,luz);
       float espuma=costa*(.21+.78*smoothstep(.21,.75,rizos+.33*trama.y));
-      float salto=length(p-vec2(41.201,11.601))+.42*(viento-.5);
-      float anillo=1.-smoothstep(.0,.29,abs(sin(salto*4.63-tiempo*11.+viento*.52)));
-      espuma+=(1.-smoothstep(1.3,5.2,salto))*(.41*rizos+.62*anillo*luz);
+      // La estela pertenece a la superficie. Al elevar la cámara el borde
+      // se filtra con la huella del píxel y nunca atraviesa las burbujas.
+      vec2 pie=p-vec2(41.201,11.601);
+      float salto=length(pie), px=min(.29,fwidth(salto));
+      if(salto<5.2) {
+        float r=salto+.38*(viento-.5)+.19*(rizos-.5)+.12*onda;
+        float ola=abs(sin(3.23*r-3.33*uTiempo+viento));
+        float filoOla=1.-smoothstep(.03,.35+px,ola);
+        float remanso=1.-smoothstep(1.3,5.2,salto);
+        float burbujas=ruido(pie*7.8-vec2(1.73,-.69)*uTiempo);
+        float encaje=.32*rizos+.37*smoothstep(.44,.82,burbujas+.27*trama.y);
+        espuma+=remanso*(encaje+filoOla*(.12+.55*luz));
+      }
       if(uLluvia>.001) {
         float cerca=10.;
         ${salpica}
