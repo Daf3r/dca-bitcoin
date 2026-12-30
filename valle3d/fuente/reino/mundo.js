@@ -17,7 +17,7 @@ export const POSTES = [[0.42, 8]];
 /** (860) El agua del reino: la laguna de guijas es del valle. */
 export const MAR = { luna: LUNA_APAGADA, cabeza: '', borde: '', fondo: '', espuma: '' };
 export { AIRE, CAMINO } from './aire.js';
-export { AHORRA, ALTO_ABAJO, ALTO_ANDEN, ASIENTO, CUMULOS, ENCUADRE, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
+export { AHORRA, ALTO_ABAJO, ALTO_ANDEN, ASIENTO, CEDE_EL_PASO, CUMULOS, ENCUADRE, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
 /** Desde el balcón, la bandera quedaba detrás del saldo: se mira más a la izquierda. */
 export const TELE = { alto: 1048, paseo: { cumbre: [1.18, 0, -6.5] } };

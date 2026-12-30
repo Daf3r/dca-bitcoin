@@ -14,7 +14,7 @@ import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, caras, refugios, rio } from './ladera.js';
 import { avanzaLlegadas } from './llegadas.js';
-import { acomodaRotulo, AHORRA, COPOS, CUMBRE, ENCUADRE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
+import { acomodaRotulo, AHORRA, CEDE_EL_PASO, COPOS, CUMBRE, ENCUADRE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -1729,7 +1729,7 @@ export async function montar(lienzo, op) {
     linternas.mueve(reloj, dt);
     nev.mueve(reloj, frio.nevada, COPOS ? frio.nieva : 0, Boolean(her.activo || alla.abajo || cieloAbierto.abajo || ronda.hay || dia.meta || (dia.navidad && dia.cohetes)));
     vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
-    faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, animales: Object.values(vis.mascotas(reloj)), prendidos: mom?.prende ?? esperan(dia) });
+    faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, otros: CEDE_EL_PASO ? her.iran : undefined, animales: Object.values(vis.mascotas(reloj)), prendidos: mom?.prende ?? esperan(dia) });
     // (533) Con el pueblo a oscuras sale la Vía Láctea; al volver la luz se va despacio.
     const via = inv.luces?.apagon ? U.uNoche.value * (1 - tiempo.hoy.gris) : 0;
     UC.uVia.value = deGolpe ? via : UC.uVia.value + tope(via - UC.uVia.value, -dt / 5, dt / 5);

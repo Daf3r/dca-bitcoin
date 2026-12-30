@@ -39,10 +39,12 @@ export function luces(osos, estorbos = () => []) {
   const FIJAS = [6, 7].map((i) => LAMPARAS[i].clone());
   G.add(humo, luz);
   const abajo = (s) => s !== quien && s.obj.visible && s.obj.position.y < 4 && s.obj.position.x < -8, donde = new Map();
-  const traza = () => {
+  /** `otros`: dónde estarán los hermanos. Los sitios en que se van a quedar durante su ronda también los rodea. */
+  const traza = (otros) => {
+    const paran = []; for (let k = 0; otros && k < 100; k += 3) { const B = otros(k + 1.5); for (const [x, z] of otros(k)) if (B.some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.1) && !paran.some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.3)) paran.push([x, z, HOLGURA]); }
     const ahi = osos.todos.filter(abajo).map((s) => [s.obj.position.x, s.obj.position.z]), corren = ahi.some(([x, z]) => enRonda(x, z));
     const vuelta = corren ? Array.from({ length: 14 }, (_, i) => [FUENTE[0] + FUENTE[2] * Math.cos(i * 0.449), FUENTE[1] + FUENTE[3] * Math.sin(i * 0.449)]) : [];
-    const M = conGente(mapa([...estorbos(), ...ahi.filter(([x, z]) => !enRonda(x, z)).map(([x, z]) => [x, z, HOLGURA])]), vuelta), tramos = [], baja = U.uTele.value ? EN_LA_TELE : ABAJO;
+    const M = conGente(mapa([...estorbos(), ...paran, ...ahi.filter(([x, z]) => !enRonda(x, z)).map(([x, z]) => [x, z, HOLGURA])]), vuelta), tramos = [], baja = U.uTele.value ? EN_LA_TELE : ABAJO;
     let de = null;
     RONDA.forEach(([, , , x, z], i) => { const a = [x, z]; tramos.push(paseo(i ? ruta(M, de, a) : [...baja, ...ruta(M, [-16.8, 109.5], a)], VEL)); de = a; });
     tramos.push(paseo([...ruta(M, de, [-16.8, 110.5]), ...[...baja].reverse()], VEL));
@@ -99,7 +101,7 @@ export function luces(osos, estorbos = () => []) {
     /** ¿Anda por la plaza? */
     get fuera() { return Boolean(va); },
     /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. */
-    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], prendidos = null } = {}) {
+    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], otros, prendidos = null } = {}) {
       const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05, antes = corte;
       corte = Boolean(m.apagon);
       // También hay que ponerlas al saltar al último cuadro de la vuelta de la corriente.
@@ -117,14 +119,18 @@ export function luces(osos, estorbos = () => []) {
       else if (!va && m.sale && puede && !deUna && !hecha) {
         if ((espera += dt) > (corte ? 6 : 3.5)) {
           quien ??= osos.suma('farolero', { alto: 3.2 });
-          va = traza();
+          va = traza(otros);
           t = 0; brio = 1; nace = true; avisa?.(true);
         }
       } else if (va) {
         // Cede el paso: mira por dónde irá en los próximos segundos y por dónde irán los que andan. Si se topan, espera, salvo que ahí parado estorbe más. (546)
         const [i, u] = lugar(t + 0.7), p = va[i].donde(u), mio = SEGUNDOS.map((k) => { const [j, w] = lugar(t + k); return [k, ...va[j].donde(w)]; });
         let sigue = 9, queda = 9;
-        const topa = osos.todos.filter((s) => {
+        // De los hermanos se sabe por dónde irán y, como van en fila y no se detienen, los ve venir de más lejos: los espera donde no le pasen encima.
+        let choca = 99, encima = 99;
+        for (let k = 0.3; otros && k < 18; k += 0.6) { const [j, w] = lugar(t + k), [x, z] = va[j].donde(w); for (const [a, b, alto] of otros(k)) { const aire = 0.31 * (alto + quien.alto) + 0.3; if (choca > k && Math.hypot(a - x, b - z) < aire) choca = k; if (encima > k && Math.hypot(a - p[0], b - p[1]) < aire) encima = k; } }
+        const deja = choca < 99 && encima === 99;
+        const topa = deja || osos.todos.filter((s) => {
           if (!abajo(s)) return false;
           // De los que dan su paseo de siempre se sabe por dónde irán.
           const pasea = s.casa?.hace?.donde, hoy = pasea?.(reloj), aire = 0.31 * (s.alto + quien.alto);
@@ -138,7 +144,7 @@ export function luces(osos, estorbos = () => []) {
           const g = Math.atan2((z - FUENTE[1]) / FUENTE[3], (x - FUENTE[0]) / FUENTE[2]), da = enRonda(x, z) ? Math.sign((x - FUENTE[0]) * vz - (z - FUENTE[1]) * vx) * corre / 4.4 : 0;
           return mio.some(([k, px, pz]) => k < 3.2 && (da ? Math.hypot(FUENTE[0] + FUENTE[2] * Math.cos(g + da * k) - px, FUENTE[1] + FUENTE[3] * Math.sin(g + da * k) - pz) : Math.hypot(x + vx * k - px, z + vz * k - pz)) < 2.45);
         }).length > 0 || (sigue < 0 && queda > sigue) || animales.some((a) => a.anda > 0.2 && Math.hypot(a.x - p[0], a.z - p[1]) < 1.5);
-        espera = topa ? espera + dt : 0;
+        espera = topa && !deja ? espera + dt : 0;
         // Se para y arranca en medio segundo, y parado no se queda con un pie en el aire.
         brio += tope((!topa || espera > 14 ? 1 : 0) - brio, -dt / 0.45, dt / 0.45);
         t += dt * brio;

@@ -9,6 +9,7 @@ import { TOMA as V } from './gestos.js';
 import { MAR } from './piezas-mar.js';
 import { oso } from './osos.js';
 import { JUEGA, MIDE } from './peluche-lugares.js';
+import { abrePuerta } from './pasos-arrecife.js';
 import { PISO } from './pueblo.js';
 import { deja, SUYAS } from './suyas-arrecife.js';
 import { paso } from './util.js';
@@ -82,7 +83,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
   const P = (k, hace, x, z, ry = 0) => pieza(k, hace, x, PISO, z, ry);
 
   // ── El puesto de quien no se lleva todo cuando camina ── El carretón, la tabla y la red tienen su sitio de siempre en la plaza; con el portal, otro.
-  const PUESTO = { coquera: [[-19.9, 104.3, -0.35], [-17.0, 102.9, -0.35]], surfito: [[-26.9, 106.3, -0.45], [-29.2, 107.2, -0.3]], redera: [[-45, 110.9, 0.1], [-45, 110.9, 0.1]] }, ANCHO = { redera: 1.1 };
+  const PUESTO = { coquera: [[-19.9, 104.3, -0.35], [-20.4, 101.7, -0.35]], surfito: [[-26.9, 106.3, -0.45], [-29.2, 107.2, -0.3]], redera: [[-45, 110.9, 0.1], [-45, 110.9, 0.1]] }, ANCHO = { redera: 1.1 };
   const puesto = (q) => PUESTO[q][conPortal() ? 1 : 0];
   /** En su puesto y con lo suyo. `mas`: algo encima de su oficio. */
   const enSuPuesto = (q, gira = 0, mas = {}) => [...puesto(q), oficio(gira, mas), ANCHO[q] ? { ...SUYO, ancho: ANCHO[q] } : SUYO];
@@ -159,7 +160,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
     // De 11:30 a 12:30. Tortillas del comal, pescado frito y coco frío.
     cocofrio: () => {
       const estan = {
-        buza: [-41.95, 103.1, 0.25, oficio(0.05), SUYO], lanchero: [-34.6, 102.2, 0, come(3.4)], coquera: enSuPuesto('coquera', -0.1), ...sentadito(),
+        buza: [-41.4, 102.5, 0.25, oficio(0.05), SUYO], lanchero: [-34.6, 102.2, 0, come(3.4)], coquera: enSuPuesto('coquera', -0.1), ...sentadito(),
         musico: [-52.6, 101.6, 0.3, toca(2.4)], globero: [-47.5, 100.5, 0.25, mece(0.5, 1.7), SUYO], abuela: [-38.0, 102.4, 0.25, come(0, 0.15)], cartero: [-31.2, 102.6, -0.35, come(2.2, -0.2)], panadera: [-26.6, 102.8, -0.05, palmea(6)],
       };
       return { estan, fuera: fuera(estan), aparta: { panadera: [-27.2, 102.8] }, saca: () => [P('mesa de almuerzo', C.mesaDeAlmuerzo, -35.6, 105.4), P('comal de playa', C.comalDePlaya, conPortal() ? -28.2 : -27.2, 105.6), suya('coquera')], lleva: () => enMano('taco', K.taco, 'abuela', 'cartero', 'lanchero') };
@@ -224,13 +225,13 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
         osezno: [-33.3, 107.7, -0.1, curiosea(0, 0.2)], maestra: [-42.25, 103.0, 0.25, senala(1, 0, 0.05)], osezna: [-35.6, 107.2, 0.15, (t) => { const u = ciclo(t, 8), k = entre(u, 0.8, 1.8, 5, 6); return { manos: [V.junta, [V.vaso, V.recibe, k]], gira: 0.1 * k, brinca: brinco(u, 6.2, 7.5), mece: 0.4 * sin(t * 1.4) }; }],
         abuela: [-31.4, 103.0, 0, (t) => { const k = entre(ciclo(t, 8), 1.6, 2.6, 5, 6); return { manos: [V.junta, [V.junta, V.recibe, k]], baja: 0.25 * k, mece: 0.3 * sin(t * 1.1) }; }], cartero: [-26.4, 102.3, -0.6, come(1.5, -0.2)],
       };
-      return { estan, fuera: fuera(estan), aparta: { buza: [-22.6, 104.8], cartero: [-26.8, 101.8] }, saca: () => [P('puesto de pescado', () => C.puestoVolteado('pescado'), -38.8, 105.4, 0.06), P('puesto de fruta', () => C.puestoVolteado('fruta'), -31.2, 105.6, -0.04), suya('coquera')], lleva: () => [lleva('lanchero', 'pescado', 1, K.pescadoEnMano, V.vaso), lleva('cartero', 'coco', 1, () => K.coco(MAR.coral), V.vaso), lleva('osezna', 'moneda', 1, K.moneda, V.vaso)] };
+      return { estan, fuera: fuera(estan), aparta: { buza: [-44.6, 108.6], cartero: [-28.0, 101.6] }, saca: () => [P('puesto de pescado', () => C.puestoVolteado('pescado'), -38.8, 105.4, 0.06), P('puesto de fruta', () => C.puestoVolteado('fruta'), -31.2, 105.6, -0.04), suya('coquera')], lleva: () => [lleva('lanchero', 'pescado', 1, K.pescadoEnMano, V.vaso), lleva('cartero', 'coco', 1, () => K.coco(MAR.coral), V.vaso), lleva('osezna', 'moneda', 1, K.moneda, V.vaso)] };
     },
     // Los domingos, de 7:30 a 10:00. Van llegando a la iglesia de dos en dos, con las manos libres.
     misadeplaya: () => {
       const estan = {
         coquera: [-37.6, 102.4, 0.35, platica(0, 0.1)], caracolero: [-34.2, 102.8, -0.2, sonrie(1, -0.1)], redera: [-28.2, 103.2, 0.25, sonrie(3, 0.1)],
-        abuela: [-55.0, 100.6, 0.35, reza(1, 0)], osezna: [-52.6, 101.6, 0.35, reza(0.4)], cartero: [-46.8, 98.9, -0.25, reza(1.4, -0.2)], maestra: [-43.4, 100.4, -0.4, reza(4, -0.2)], globero: [-24.6, 103.4, -0.5, platica(3, -0.2)],
+        abuela: [-54.0, 101.0, 0.35, reza(1, 0)], osezna: [-51.4, 102.2, 0.35, reza(0.4)], cartero: [-46.8, 98.9, -0.25, reza(1.4, -0.2)], maestra: [-43.4, 100.4, -0.4, reza(4, -0.2)], globero: [-24.6, 103.4, -0.5, platica(3, -0.2)],
       };
       return { estan, fuera: fuera(estan), luz: [-51.2, 3.6, 99.6, 8], campana: 0.7, aparta: { globero: [-24.4, 101.6] }, saca: () => [puerta()] };
     },
@@ -248,7 +249,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
       const vienen = (t) => { const c0 = hoy().ratos?.comen?.c0, falta = c0 === undefined ? -1 : ((c0 - (hoy().s ?? t) + 5400) % 3600) - 1800; return entre(falta, 0.2, 1.6, 90, 91); }; // `s` va de 0 a 3600
       const llama = (t, s) => { const k = vienen(t), u = ciclo(t, 6.4), alza = k * entre(u, 0.4, 1.3, 4.2, 5.2), base = sirve(t, s); return k < 0.01 ? base : { ...base, manos: [{ capas: [[V.junta, 1 - alza], [V.pregon, alza]].filter(([, q]) => q > 0.01) }, base.manos[1]], gira: (base.gira ?? 0) + k * 0.55, cielo: 0.1 * alza, mece: (base.mece ?? 0) + 0.55 * alza * sin(t * 3.4), prepara: 0.18 * alza * (0.5 + 0.5 * sin(t * 3.4)) }; };
       const senas = (t, s) => { const k = vienen(t), u = ciclo(t + 2.6, 7.2), base = cuenta(t, s), alza = k * entre(u, 0.4, 1.3, 3.6, 4.6); return k < 0.01 ? base : { ...base, manos: base.manos.map((m, i) => ({ capas: [...(m?.capas ?? []).map(([q, w]) => [q, w * (1 - k)]), [i ? V.panza : V.recibe, i ? 0.6 * k : alza]].filter(([, w]) => w > 0.01) })), gira: (base.gira ?? 0) * (1 - k) + 0.45 * k, baja: (base.baja ?? 0) * (1 - k) }; };
-      const estan = { cartero: [cx, cz, cry, senas, op], panadera: [px, pz, pry, llama, suyo], coquera: enSuPuesto('coquera', -0.1), buza: conPortal() ? [-29.4, 108.4, 0.35, oficio(0.05), SUYO] : [-51.2, 102.4, 0.4, oficio(0.05), SUYO], coralero: [-24.0, 104.8, -0.6, oficio(-0.1), SUYO] };
+      const estan = { cartero: [cx, cz, cry, senas, op], panadera: [px, pz, pry, llama, suyo], coquera: enSuPuesto('coquera', -0.1), buza: conPortal() ? [-29.4, 108.4, 0.35, oficio(0.05), SUYO] : [-51.2, 102.4, 0.4, oficio(0.05), SUYO], coralero: [-44.6, 108.6, 0.35, oficio(-0.1), SUYO] };
       return { ...g, estan, fuera: fuera(estan), saca: () => [...g.saca(), suya('coquera')] };
     },
     // De 13:30 a 14:25, los días que duermen aquí la siesta. La abuela, el cartero y el osezno siguen con ellos; al otro trompo juega el de la tabla.
@@ -288,5 +289,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
       return { ...g, estan, fuera: [...fuera(estan), 'pescador'], lleva: () => g.lleva().filter((o) => van.has(o.userData.quien)) };
     },
   };
+  // En diciembre el árbol grande está en medio de la puerta de la derecha.
+  for (const [k, hace] of Object.entries(G)) G[k] = (...args) => { abrePuerta(conPortal()); return hace(...args); };
   return G;
 }

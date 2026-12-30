@@ -54,6 +54,8 @@ export const BAJADA = 1;
 export const CUMBRE = null;
 /** (661) ¿Se quita del espejo del agua lo que apenas se nota en él? (montar.js) */
 export const AHORRA = false;
+/** ¿El farolero les cede el paso a los hermanos? Donde bajan a la playa al anochecer, se cruza con ellos. */
+export const CEDE_EL_PASO = false;
 /** (661) La vuelta larga del globo, si la de siempre (globo.js: `LARGA`) roza algo. */
 export const RUTA_GLOBO = null;
 /** (661) Lo menos que abarca de alto la portada en una pantalla ancha, en las medidas del dibujo de la app: que la bandera de la cumbre quepa entera. */

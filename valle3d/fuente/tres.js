@@ -474,6 +474,8 @@ export function tres({ alCambiar, viejos, vecino }) {
     visitas,
     /** Para las pruebas: dónde está cada uno, de qué tamaño y en qué anda (`dentro`: ya cayendo al hoyo o en lo oscuro de la bodega). */
     get sitios() { if (!mandan) return {}; return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, montado: (d?.monta ?? -1) >= 0, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },
+    /** Dónde estarán dentro de `k` segundos los que andan abajo, con Puppy y el más chico: [x, z, cuánto miden]. */
+    iran: (k) => (mandan && plan ? [...todos.flatMap((o) => { const { g, d } = donde(plan, o.quien, seg + k); return d && g.talla === 'abajo' && !dentroDe(d.x, d.z) ? [[d.x, d.z, o.alto]] : []; }), ...(visitas.compania?.iran?.(seg + k) ?? [])] : []),
     /** (673) Lo que ocupan junto a «Tú» mientras lo saludan, desde que salen hacia él: [dónde se paran, cuánto miden]. Sus letreros no les caen encima. */
     get junto() {
       const i = mandan ? plan.viajes.findIndex(([, , r]) => r === 'saludan') : -1;

@@ -44,7 +44,7 @@ export const MAR = {
           if (uPlata > .01) { float vivo = ruido(P.xz*.9 + vec2(t*.12, -t*.09)); c += vec3(.03, .62, .58)*uPlata*(smoothstep(1.5, .05, e)*step(-.05, hondo)*(.30 + .5*vivo) + .30*smoothstep(.66, .86, vivo)*smoothstep(2.6, .4, hondo)); }`,
 };
 /** El arrecife pesa: del espejo del agua se quita lo que apenas se nota en él. */
-export const AHORRA = true;
+export const AHORRA = true, CEDE_EL_PASO = true;
 /** El gato: en el techo de palma de la panadería y en el de la casa rosada; junto a las salinas, en el andén de la concha y en la entrada de la casa caracola. */
 export const GATO = {
   tejado: { en: [-31.75, 5.24, 92, 0.05], baja: [[-30.35, 2.9, 89.6], [-30.35, 0.42, 87.6]], via: [] },
@@ -59,7 +59,7 @@ export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 /** (868) Aquí no hay pinos ni robles, y en la copa del árbol grande se enreda la piscucha hasta `frente`. */
 export const DE_CUENTO = false, EN_LA_COPA = { pericos: [7.12, 6.66, 5.42], frente: 94.2 };
 /** El almendro de playa: más bajo y más ancho que el árbol de la plaza. */
-export const ALMENDRO = { en: [-8.6, 90.2], pericos: [[-8.2, 6.92, 91], [-9.6, 6.2, 90.6], [-7, 6.44, 90.8]], libre: [[-8.6, 90.2, 3.4]] };
+export const ALMENDRO = { en: [-6.2, 89.8], pericos: [[-5.8, 6.92, 90.6], [-7.2, 6.2, 90.2], [-4.6, 6.44, 90.4]], libre: [[-6.2, 89.8, 3.4]] };
 
 /** El suelo: arena con dunas y riscos; en ella, la piel en sombra bajo el borde, la junta entre las placas y, desde los 31 metros, la roca del arrecife en franjas. */
 export const SUELO = {
