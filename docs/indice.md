@@ -365,6 +365,8 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [836 · La tele, la lluvia y el movimiento de la tortuga](campamentos/836-la-tele-la-lluvia-y-el-movimiento-de-la-tortuga.md): qué hace la cámara de la tele en este mapa, **qué se apaga con lluvia y con un apagón**, qué se miró en tira de cuadros, el tren y los colores de cada hora.
 - [838 · Las ocho correcciones de la tortuga](campamentos/838-las-ocho-correcciones-de-la-tortuga.md): el humo, el reflejo, el coco, la luna, las huellas, la poza y **las dunas, que en invierno reverdecen**; y qué puede usar otro mapa (`userData.refleja`, `MAR.luna`).
 - [839 · El caparazón de carey](campamentos/839-el-caparazon-de-carey.md): cómo va pintado, las tres vueltas y **que el ámbar ya está decidido**.
+- [840 · El mar turquesa](campamentos/840-el-mar-turquesa.md): de dónde sale el color del agua a cada hora, **las manchas sin orillas rectas** y la ensenada rosada.
+- [841 · Fluffy, la cría de la montaña](campamentos/841-fluffy-la-cria.md): quién es, **dónde está a cada hora**, los nombres de todas, el buceo y los dos lugares de la portada.
 - [842 · Los corales y la pared de atrás](campamentos/842-los-corales-y-la-pared-de-atras.md): los corales con poros, quién se asoma, **lo que solo se dibuja desde atrás** y las dos cosas raras.
 - [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.

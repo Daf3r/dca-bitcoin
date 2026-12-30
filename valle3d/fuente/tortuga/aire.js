@@ -23,8 +23,8 @@ export const AIRE = {
   dia: { cielo: ['#4db4dc', '#80d0e6', '#bbe9ec', '#f6efd2', '#ffdcae'], agua: '#0f9fc2', aguaBaja: '#7feadb' },
   dorada: { cielo: ['#2f8fd2', '#5aafe0', '#9fd4ee', '#f2ecdc', '#ffdaa0'], suelo: '#a29684', niebla: '#a6dce8', nieblaSol: '#ffe9c0', agua: '#0f9abf', aguaBaja: '#7fe8d8', nubeS: '#a3b4d8' },
   oro: { cielo: ['#2462a4', '#3c7fb6', '#6fa1c4', '#f4d6a8', '#ffc672'], agua: '#2f82b2', aguaBaja: '#98c8cc' },
-  naranja: { cielo: ['#26428a', '#4a64a0', '#a48aa2', '#f8a06c', '#ffbc5c'], agua: '#4a74ac', aguaBaja: '#9caebe' },
-  tarde: { agua: '#4a5f9e', aguaBaja: '#8fb0c0' },
+  naranja: { cielo: ['#26428a', '#4a64a0', '#a48aa2', '#f8a06c', '#ffbc5c'], agua: '#4a74ac', aguaBaja: '#bda6b8' },
+  tarde: { agua: '#4a5f9e', aguaBaja: '#c096b4' },
   azul: { cielo: ['#101f4a', '#1f3672', '#484c8a', '#b66c82', '#f3a070'], agua: '#2f4a8c', aguaBaja: '#5f86ae' },
   noche: { agua: '#123668', aguaBaja: '#2f7796' },
   // La luz fría de la lluvia, sobre la arena, daba verde.

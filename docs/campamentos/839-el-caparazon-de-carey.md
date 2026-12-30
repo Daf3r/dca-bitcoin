@@ -1,6 +1,6 @@
 # 839 · El caparazón de carey
 
-Lote 31, grupo «lo que se ve siempre». El caparazón de la montaña tortuga deja de verse como modelado liso y pasa a ser carey. Láminas 1 a 5, 10 y 12 en `docs/pulido-visual/mapa-tortuga/mas-pro/`.
+Lote 31, grupo «lo que se ve siempre». El caparazón de la montaña tortuga deja de verse como modelado liso y pasa a ser carey. Láminas 1 a 5, 10 y 11 en `docs/pulido-visual/mapa-tortuga/mas-pro/`.
 
 **Decidido, no se vuelve a preguntar: el ámbar se queda.** Es el color del caparazón, de día y de noche.
 

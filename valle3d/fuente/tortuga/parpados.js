@@ -4,7 +4,7 @@ import * as T from 'three';
 import { alDerecho, ARO, manta } from './pellejo.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { abs, acos, atan2, cos, hypot, max, min, PI, sin } = Math, V = (...a) => new T.Vector3(...a);
+const { abs, acos, atan2, cos, hypot, max, min, sin } = Math, V = (...a) => new T.Vector3(...a);
 /** Hasta dónde puede llegar un párpado, en radianes desde el frente del ojo: por arriba, hasta la nuca del globo; por abajo, sin tocar el pico. */
 const lejos = (a) => mezcla(1.72, 2.45, paso(-0.1, 0.55, sin(a)));
 
@@ -36,7 +36,7 @@ export function hunde(q, p) {
   const d = p.clone().sub(q.C), l = d.length(); d.divideScalar(l || 1);
   const x = d.dot(q.X), y = d.dot(q.Y), z = d.dot(q.Z), ps = acos(tope(z * 0.5 + 0.5) * 2 - 1), a = atan2(y, x);
   if (ps > q.cosido(a) || l > q.sale(d) + 0.5) return p;
-  return q.C.clone().addScaledVector(d, min(l, q.O.r * 0.8));
+  return q.C.clone().addScaledVector(d, min(l, q.O.r * (q.O.liso ? 0.5 : 0.8)));
 }
 /** El globo y su párpado. `pon(geo, color, {piel, cierra})` los suma al cuerpo; `suelo(p)`: el color y la piel que tiene la cara en ese punto. */
 export function ojo(q, l, pon, suelo) {
@@ -59,12 +59,12 @@ export function ojo(q, l, pon, suelo) {
       // De la raya a la cara: donde la cabeza queda más adentro que el globo, la ceja la cubre y baja en curva; donde queda más afuera (el pico), la piel sube desde la raya como la orilla de un plato.
       const h = max(q.K - abs(D - base), 0) / q.K, lleno = max(D, base) + h * h * q.K * 0.25, fin = FIN[i].k; R = mezcla(base, lleno, paso(-0.12, fin, s));
       // Los pliegues siguen la raya: tres surcos que se abren al dormir.
-      const w = arriba ? paso(0.05, 0.13, s) * paso(0.74, 0.5, s) * paso(0.1, 0.55, abs(sin(a))) : 0, on = s * O.pliegues / 0.62; R -= w * r * 0.055 * (0.5 + 0.5 * cos(on * ARO)) ** 3; honda = w * (0.5 + 0.5 * cos(on * ARO)) ** 4;
+      const w = arriba ? paso(0.05, 0.13, s) * paso(0.74, 0.5, s) * paso(0.1, 0.55, abs(sin(a))) : 0, on = s * O.pliegues / 0.62; R -= w * r * (O.liso ? 0.03 : 0.055) * (0.5 + 0.5 * cos(on * ARO)) ** 3; honda = w * (0.5 + 0.5 * cos(on * ARO)) ** 4;
       R = mezcla(R, D, paso(min(0.62, fin - 0.05), max(fin, 0.86), s)) + 0.02 + 0.12 * paso(fin - 0.35, fin - 0.05, s) * paso(1, 0.84, s); if (f === F - 1) R -= 0.08; }
     gira.push(total * (1 - paso(0.02, arriba ? 0.86 : 0.5, s))); const p = C.clone().addScaledVector(d, D), en = suelo(p), ya = paso(0.45, 1, s / FIN[i].k), w = arriba ? paso(0.15, 0.5, abs(sin(a))) : 0, b = FIN[i].en.piel;
     // Escama fina en el párpado, contada de la cara hacia la raya y apretada, para que al cerrarse quede de su tamaño.
-    piel.push([mezcla(b[0] + (en.piel[0] - b[0]) * (1 + w), en.piel[0], ya), mezcla(b[1] + (en.piel[1] - b[1]) * (1 + w), en.piel[1], ya), mezcla(en.piel[2] * paso(0.12, 0.42, s), s <= 0.03 ? 0 : mezcla(2, en.piel[2], ya), w)]);
-    const raya = f < 4 ? 1 : f === 4 ? 0.45 : f === 5 ? 0.12 : 0, claro = f >= 4 ? 0.22 * paso(0.5, 0.05, s) * abs(sin(a)) : 0, K = new T.Color(en.color).lerp(new T.Color('#9fc0e6'), arriba ? claro : claro * 0.6).lerp(new T.Color('#2f4690'), honda * 0.7).lerp(new T.Color(O.linea), raya * mezcla(0.42, 1, paso(-0.35, 0.3, sin(a))));
+    piel.push([mezcla(b[0] + (en.piel[0] - b[0]) * (1 + w), en.piel[0], ya), mezcla(b[1] + (en.piel[1] - b[1]) * (1 + w), en.piel[1], ya), O.liso ? en.piel[2] * paso(0.8, 1, s / FIN[i].k) : mezcla(en.piel[2] * paso(0.12, 0.42, s), s <= 0.03 ? 0 : mezcla(2, en.piel[2], ya), w)]);
+    const raya = O.liso ? [1, 1, 1, 1, 1, 1, 0.85, 0.3][f] ?? 0 : f < 4 ? 1 : f === 4 ? 0.45 : f === 5 ? 0.12 : 0, claro = f >= 4 ? 0.22 * paso(0.5, 0.05, s) * abs(sin(a)) : 0, K = new T.Color(en.color).lerp(new T.Color('#9fc0e6'), arriba ? claro : claro * 0.6).lerp(new T.Color('#2f4690'), honda * (O.liso ? 0.3 : 0.7)).lerp(new T.Color(O.linea), raya * mezcla(0.42, 1, paso(-0.35, 0.3, sin(a))));
     return [...al(C.clone().addScaledVector(d, R)), `#${K.getHexString()}`];
   });
   const P = g[0].attributes.position.array; alDerecho(g[0], (i) => (i % F > 4 ? { x: P[i * 3] - C.x * l, y: P[i * 3 + 1] - C.y, z: P[i * 3 + 2] - C.z } : null));

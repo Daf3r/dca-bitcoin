@@ -12,7 +12,7 @@ export function criaQueLlega({ hay, trae, compila, vive, pide }) {
   if (ya) pon(ya, true);
   return {
     grupo: G,
-    mueve(s, doce) { if (!ella) return; ella.userData.mueve(s, doce); DEJAN.ver = ella.visible && ella.userData.donde(doce).mira > 0; },
+    mueve(s, doce) { if (!ella) return; ella.userData.mueve(s, doce); const q = ella.userData.donde(doce); DEJAN.ver = ella.visible && q.x > 0 && (q.mira > 0 || q.hunde > 0); },
     /** El dedo en (x, y): si cae en ella, contesta. `cerca(p, r)`: si ese punto del valle queda a menos de `r` metros del dedo. */
     toca(cerca, s) { if (!ella?.visible || !(cerca(ella.userData.cabeza(V), 3.6) || cerca(ella.userData.lomo(V), 4.8))) return null; ella.userData.toca(s); return TORTUGAS.cria; },
     cabeza: (nombre) => (ella?.visible && nombre === TORTUGAS.cria ? ella.userData.cabeza(V) : null),

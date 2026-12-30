@@ -10,15 +10,17 @@ import { AGUA } from './terreno.js';
 const N = (v) => (Number.isInteger(+v.toFixed(4)) ? `${+v.toFixed(4)}.` : `${+v.toFixed(4)}`), V3 = (v) => `vec3(${v.map(N).join(',')})`, { frente: F, timon: G } = ALETAS;
 /**
  * Lo que obedece su cuerpo. `uCab`: la cabeza, [a un lado, arriba, ladeada, estirada]. `uAla`, de cada aleta de adelante (0, la de su izquierda): [cuánto sube desde el hombro, cuánto más la punta, cuánto va hacia adelante, cuánto más la punta];
- * `uTuerce`, cuánto gira cada una sobre sí misma, y `uTimon`, lo que suben las dos de atrás y lo que se mueve la colita. `uPar`: 1, dormida.
+ * `uTuerce`, cuánto gira cada una sobre sí misma, y `uTimon`, lo que suben las dos de atrás y lo que se mueve la colita. `uPar`: 1, dormida; `uMoja`: 1, parada en el agua, con el pecho recién salido.
  */
-export const pose = () => ({ uCab: { value: new T.Vector4() }, uAla: { value: [new T.Vector4(), new T.Vector4()] }, uTuerce: { value: new T.Vector2() }, uTimon: { value: new T.Vector3() }, uPar: { value: 0 }, uMira: { value: new T.Vector2() } });
+export const pose = () => ({ uCab: { value: new T.Vector4() }, uAla: { value: [new T.Vector4(), new T.Vector4()] }, uTuerce: { value: new T.Vector2() }, uTimon: { value: new T.Vector3() }, uPar: { value: 0 }, uMira: { value: new T.Vector2() }, uMoja: { value: 0 } });
 const MUEVE = `{
     float w = cuero.w; vec3 n = objectNormal;
     if (abs(cierra) > 5.) {
-      vec3 C = cierra > 0. ? ${V3(OJOS[1].c)} : ${V3(OJOS[0].c)}, A = cierra > 0. ? ${V3(OJOS[1].eje)} : ${V3(OJOS[0].eje)}; float g = (abs(cierra) - 10.)*uPar, co = cos(g), se = sin(g); vec3 q = transformed - C;
-      transformed = C + q*co + cross(A, q)*se + A*dot(A, q)*(1. - co); n = n*co + cross(A, n)*se + A*dot(A, n)*(1. - co);
+      vec3 C = cierra > 0. ? ${V3(OJOS[1].c)} : ${V3(OJOS[0].c)}, A = cierra > 0. ? ${V3(OJOS[1].eje)} : ${V3(OJOS[0].eje)}, Z = cierra > 0. ? ${V3(OJOS[1].ve)} : ${V3(OJOS[0].ve)}; float g = (abs(cierra) - 10.)*uPar, co = cos(g), se = sin(g); vec3 q = transformed - C;
+      q = q*co + cross(A, q)*se + A*dot(A, q)*(1. - co); float fr = dot(q, Z); transformed = C + q - Z*fr*0.32*uPar*smoothstep(.60, .94, fr/max(length(q), .001)); n = n*co + cross(A, n)*se + A*dot(A, n)*(1. - co);
     }
+    // Al cerrarse, el globo se mete y el párpado queda llano: si no, dormida tenía dos pelotas.
+    if (cuero.z > 2.5 && cuero.z < 4.5) { vec3 C = cuero.z < 3.5 ? ${V3(OJOS[1].c)} : ${V3(OJOS[0].c)}, Z = cuero.z < 3.5 ? ${V3(OJOS[1].ve)} : ${V3(OJOS[0].ve)}; transformed -= Z*max(dot(transformed - C, Z), 0.)*.42*uPar; }
     if (w > .99 && w < 2.01) {
       float k = w - 1.; vec3 c = vec3(0., .55, 3.6), q = transformed - c; q.z += uCab.w*k;
       gira(q.xy, n.xy, uCab.z*k); gira(q.zy, n.zy, uCab.y*k); gira(q.xz, n.xz, -uCab.x*k); transformed = c + q;
@@ -32,7 +34,7 @@ const MUEVE = `{
   }`;
 const CABEZA_V = `attribute vec4 cuero; attribute float cierra; varying vec3 vPiel, vSuyo; uniform vec4 uCab, uAla[2]; uniform vec2 uTuerce; uniform vec3 uTimon; uniform float uPar;
   void gira(inout vec2 p, inout vec2 n, float a){ float c = cos(a), s = sin(a); mat2 m = mat2(c, s, -s, c); p = m*p; n = m*n; }`;
-const CABEZA_F = `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe, uAguaBaja, uBrillo; uniform vec2 uMira; uniform float uReloj;
+const CABEZA_F = `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe, uAguaBaja, uBrillo; uniform vec2 uMira; uniform float uReloj, uMoja;
   ${RUIDO}
   float rampa(float a, float b, float x){ float u = clamp((x - a)/(b - a), 0., 1.); return 6.*u*(1. - u)/(b - a); }
   vec3 celda(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = .5 + (azar2(i + g) - .5)*.62; float d = length(g + o - f); if (d < a) { b = a; a = d; id = i + g; } else if (d < b) b = d; } return vec3(a, b - a, azar1(id)); }`;
@@ -42,6 +44,11 @@ const COLOR = `vec3 base = diffuseColor.rgb; float relieve = 0., brilla = 0., pr
       vec2 q = vPiel.xy/.52; vec3 ce = celda(q); float fina = fwidth(q.x) + fwidth(q.y), orilla = fwidth(ce.y), hay = smoothstep(.25, .75, vPiel.z), junta = smoothstep(.13 + fina*.4 + orilla*.7, .02 - orilla*.7, ce.y)*(1. - smoothstep(.5, 1.2, fina)), poro = ruido(vSuyo.xy*9. + vSuyo.z*7.) - .5;
       base *= mix(1., .90 + .20*ce.z, hay); base *= 1. + (.12*smoothstep(.45, .05, ce.x) - .10*smoothstep(.3, .03, ce.y))*hay; base = mix(base, mix(base, vec3(.80,.92,1.), .55), junta*hay*.75); base *= .95 + .10*ruido(vPiel.xy*.9 + 3.) + .06*poro;
       cuesta = hay*smoothstep(.9, .3, fina)*(.030*rampa(.03, .30, ce.y)*vec2(dFdx(ce.y), dFdy(ce.y)) - .012*rampa(.05, .55, ce.x)*vec2(dFdx(ce.x), dFdy(ce.x))); relieve = .006*poro*smoothstep(.05, .015, metro);
+      // El pecho: por delante, el cuello lleva las mismas placas del peto, más chicas mientras más arriba. Dos por hilera, y su junta honda.
+      if (vPiel.x > 39.5 && vPiel.x < 44.5) {
+        float de = min(abs(vPiel.y + 2.356), abs(vPiel.y - 7.069)), fi = vPiel.x*1.45 + .10*sin(de*4.), y = abs(fract(fi) - .5), l = abs(de - .62*step(.5, fract(floor(fi)*.5))), j = min((.5 - y)*.95, l), an = fwidth(j), pe = 1. - smoothstep(.0, .55, vPiel.z);
+        base = mix(base, base*(1. + .10*(ruido(vPiel.xy*2.6 + 7.) - .5))*mix(1.05, .95, smoothstep(.05, .4, j)), pe); base = mix(base, vec3(.80,.52,.26), smoothstep(.055 + an, .012, j)*.58*pe); relieve += .02*smoothstep(0., .09, j)*pe*smoothstep(.06, .02, metro);
+      }
       if (hay > .01) { vec3 gS; vec2 tS = grano(vec3(vPiel.xy*1.6, 0.), vec3(0., 0., 1.), CAPA_ESCAMA, 0., gS); base *= 1. + uTrama.x*tS.x*hay*.6*(1. - .5*junta); }
     } else if (vPiel.z < -3.5) {
       // El peto: placas anchas de crema, con su junta honda por el medio y al través.
@@ -67,7 +74,8 @@ const BRILLO = `vec3 vi = normalize(vViewPosition), nw = normalize((vec4(normal,
     outgoingLight = max(outgoingLight, diffuseColor.rgb*vec3(.50,.53,.60)*dia); outgoingLight += diffuseColor.rgb*vec3(.30,.33,.38)*borde*dia;
     outgoingLight += diffuseColor.rgb*uAguaBaja*(.35 + .65*dia)*max(-nw.y*.8 + .25, 0.)*smoothstep(3.2, 0., h)*.75;
     { float r0 = abs(ruido(vMundo.xz*.9 + vec2(uReloj*.32, vMundo.y*1.1 - uReloj*.22)) - .5); outgoingLight += diffuseColor.rgb*uBrillo*smoothstep(.10, .0, r0)*smoothstep(.45, -.35, nw.y)*smoothstep(2.6, .1, h)*mix(.42, .10, uNoche); }
-    float moja = smoothstep(.55 + .18*sin(vMundo.x*1.7 + uReloj*.9), .05, h); outgoingLight *= 1. - .22*moja;
+    float ola = .18*sin(vMundo.x*1.7 + uReloj*.9), moja = smoothstep(.55 + ola, .05, h), pecho = uMoja*smoothstep(.10, .0, h - 1.75 - ola*1.4 - .5*(ruido(vMundo.xz*1.9) - .5)); outgoingLight *= 1. - .22*moja;
+    outgoingLight = mix(outgoingLight, outgoingLight*vec3(.80,.84,.90) + uNiebla*.05, pecho); outgoingLight += uBrillo*pecho*pow(max(1. - abs(dot(normal, vi)), 0.), 3.)*.22;
     outgoingLight += uLuz*(pow(max(dot(re, normalize((viewMatrix*vec4(uLuzDe, 0.)).xyz)), 0.), 46.)*mix(.26, .42, esCarey))*(1. - brilla) + uNiebla*pow(1. - max(dot(normal, vi), 0.), 3.)*mix(.16, .30, esCarey);
     if (uNoche > .01) { float lu = smoothstep(.0, 1., dot(nw, normalize(vec3(.80, .52, .30)))); outgoingLight = mix(outgoingLight, outgoingLight*.62 + diffuseColor.rgb*(vec3(.022,.034,.066) + lu*vec3(.11,.16,.26)) + diffuseColor.rgb*vec3(.22,.34,.60)*borde*lu, uNoche); outgoingLight += esCarey*uNoche*diffuseColor.rgb*vec3(.105,.062,.012); }
     outgoingLight += diffuseColor.rgb*propia*uNoche*.45; outgoingLight = mix(outgoingLight, vec3(1., .985, .95)*mix(1.05, .62, uNoche), brilla);`;
@@ -78,6 +86,6 @@ export const bajoElAgua = (P) => mate({ uniforms: { ...P, uAguaBaja: UA.uAguaBaj
   verticeFin: `vHondo = ${N(AGUA)} - vMundo.y; if (vHondo > 0.) { vec3 r = vMundo + vec3(0., vHondo*.28, 0.) - cameraPosition; vec3 e = cameraPosition + r*((${N(AGUA)} + .02 - cameraPosition.y)/min(r.y, -.01)); gl_Position = projectionMatrix*viewMatrix*vec4(e, 1.); }`,
   cabeza: `${CABEZA_F} varying float vHondo; uniform vec3 uAgua;`, color: `if (vHondo < 0.) discard; ${COLOR}`, normal: NORMAL,
   brillo: `vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz); float r0 = abs(ruido(vMundo.xz*.8 + vec2(uReloj*.30, -uReloj*.22)) - .5), r1 = abs(ruido(vMundo.xz*1.3 - vec2(uReloj*.24, uReloj*.31) + 5.) - .5);
-    vec3 mar = mix(uAguaBaja, uAgua, .25), suyo = diffuseColor.rgb*(uAguaBaja*1.5 + .10)*(.55 + .55*max(nw.y, 0.)) + uBrillo*(smoothstep(.09, 0., r0) + .6*smoothstep(.07, 0., r1))*max(nw.y, 0.)*mix(.22, .05, uNoche); outgoingLight = mix(suyo, mar, clamp(vHondo*.24, 0., .8));
+    vec3 mar = mix(uAguaBaja, uAgua, .25), fuera = max(outgoingLight, diffuseColor.rgb*vec3(.50,.53,.60)*(1. - uNoche))*.80, suyo = mix(fuera, diffuseColor.rgb*(uAguaBaja*.85 + .16)*(.60 + .35*max(nw.y, 0.)), smoothstep(.0, 1.3, vHondo)*.8) + smoothstep(.0, .5, vHondo)*uBrillo*(smoothstep(.09, 0., r0) + .6*smoothstep(.07, 0., r1))*max(nw.y, 0.)*mix(.22, .05, uNoche); outgoingLight = mix(suyo, mar, clamp(vHondo*.24, 0., .8));
     float mira = max(normalize(cameraPosition - vMundo).y, 0.); diffuseColor.a = exp(-vHondo*.38)*.92*smoothstep(.02, .34, mira);`,
 });

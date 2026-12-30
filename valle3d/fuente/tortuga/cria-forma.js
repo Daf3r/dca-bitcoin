@@ -49,11 +49,11 @@ function panza(c) {
 // ── La cabeza ── En las medidas de la mamá, y luego a su tamaño.
 const CAB = { x: 0, y: 2.02, z: 5.85, rx: -0.12, s: 0.35 };
 const ANILLOS = [[-0.6, -8.6, 3.0, 2.2, 2.4], [-0.3, -6.6, 4.7, 3.6, 3.6], [0.4, -3.6, 6.7, 5.6, 5.0], [0.8, -0.4, 7.6, 6.5, 5.7], [0.4, 2.5, 7.3, 5.8, 5.5], [-0.3, 4.7, 6.1, 4.1, 4.7], [-0.9, 6.4, 4.6, 2.55, 3.5], [-1.3, 7.6, 3.0, 1.6, 2.2], [-1.45, 8.12, 1.6, 0.9, 1.1], [-1.5, 8.28, 0.004, 0.004, 0.004]];
-export const OJO = { x: 4.35, y: 1.55, z: 2.62, ry: 0.5, rx: -0.08, r: 2.75, abre: [0.92, 0.84, 0.82], punta: 1, cae: -0.05, cierra: 0.46, canto: 0.1, funde: 1.5, pliegues: 2, centro: [-0.27, 0], linea: '#365796' };
+export const OJO = { x: 4.35, y: 1.55, z: 2.62, ry: 0.5, rx: -0.08, r: 2.75, abre: [0.92, 0.84, 0.82], punta: 1, cae: -0.05, cierra: 0.56, canto: 0.1, funde: 1.5, pliegues: 1.4, liso: true, centro: [-0.27, 0], linea: '#22386f' };
 const { anillo, enCara, anilloEn, dentro } = cabezaDe(ANILLOS), CUENCA = cuenca(OJO, dentro);
 const enSuSitio = new T.Matrix4().compose(V(CAB.x, CAB.y, CAB.z), new T.Quaternion().setFromEuler(new T.Euler(CAB.rx, 0, 0, 'YXZ')), V(CAB.s, CAB.s, CAB.s));
-/** De cada ojo, su centro y el eje de su párpado, para quien los cierra. */
-export const OJOS = [-1, 1].map((l) => ({ c: V(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enSuSitio).toArray(), eje: V(CUENCA.X.x, CUENCA.X.y * l, CUENCA.X.z * l).transformDirection(enSuSitio).toArray() }));
+/** De cada ojo, su centro, el eje de su párpado y hacia dónde mira, para quien los cierra. */
+export const OJOS = [-1, 1].map((l) => ({ c: V(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enSuSitio).toArray(), eje: V(CUENCA.X.x, CUENCA.X.y * l, CUENCA.X.z * l).transformDirection(enSuSitio).toArray(), ve: V(CUENCA.Z.x * l, CUENCA.Z.y, CUENCA.Z.z).transformDirection(enSuSitio).toArray() }));
 /** Celeste arriba, crema abajo, el pico apenas miel y dos rubores. `s`, de -1 abajo a 1 arriba; `t`, la vuelta. */
 function pielDeCara(x, y, z, s, t) {
   const abajo = paso(-0.16, -0.46, s + 0.02 * z), pico = paso(3.5, 2.4, hypot(x * 0.62, (y + 1.5) * 1.0)) * paso(3.9, 5.0, z) * (1 - abajo), rubor = 0.9 * paso(1.9, 0.5, hypot(abs(x) - 5.6, (y + 1.9) * 1.2, z - 3.7));

@@ -33,15 +33,19 @@ export const BAJOS = {
           if (p.y < -30.) d = min(d, min(min(palo(p, vec2(40., -57.), vec2(35., -53.), 1.5, 3.9), palo(p, vec2(35., -53.), vec2(28., -45.), 3.9, 4.)), min(palo(p, vec2(-17., -66.), vec2(-16.4, -60.), 1.5, 3.9), palo(p, vec2(-16.4, -60.), vec2(-14., -51.), 3.9, 4.))));
           return d;
         }`,
-  fondo: `float dia = 1. - uNoche, man = ruido(P.xz*.045), bj = texture2D(uBajos, (P.xz - vec2(${X0 - PASO / 2}, ${Z0 - PASO / 2}))/vec2(${N * PASO}., ${M * PASO}.)).r;
+  fondo: `// Las manchas del fondo se leen torcidas y con el oleaje encima: sin eso, el ruido las corta en cuadros (843).
+          vec2 W = P.xz + 24.*(vec2(ruido(P.xz*.052 + 3.), ruido(P.zx*.052 + 8.)) - .5) + 9.*(vec2(ruido(P.xz*.17 + 1.), ruido(P.zx*.17 + 6.)) - .5) + o*1.3; W = mat2(.80, .60, -.60, .80)*W;
+          /** 1, a la hora en que el cielo pone rosado el mar: ahí lo bajito también se pone rosado. */
+          float ros = smoothstep(.12, -.02, uAguaBaja.g - uAguaBaja.r)*(1. - smoothstep(.45, .8, uNoche));
+          float dia = 1. - uNoche, man = ruido(W*.045), bj = texture2D(uBajos, (P.xz - vec2(${X0 - PASO / 2}, ${Z0 - PASO / 2}))/vec2(${N * PASO}., ${M * PASO}.)).r;
           { vec2 b0 = (P.xz - vec2(${X0}., ${Z0}.))/vec2(${N * PASO}., ${M * PASO}.); bj *= step(0., b0.x)*step(b0.x, 1.)*step(0., b0.y)*step(b0.y, 1.); }
           bj = clamp(bj + (man - .5)*.42*smoothstep(.02, .3, bj), 0., 1.);
-          float al = dot(uAguaBaja, vec3(.33)), cor = smoothstep(.50, .62, ruido(P.xz*.13 + 4.) + .16*(ruido(P.xz*.6) - .5))*smoothstep(.18, .45, bj)*smoothstep(1., .75, bj);
-          vec3 claro = mix(uAguaBaja, mix(vec3(.56, 1.52, 1.24), vec3(.9, .85, 1.1), smoothstep(0., .45, uNoche))*al, .55), hon = uAgua*mix(vec3(.30, .74, 1.02), vec3(.9), smoothstep(.0, .8, uNoche));
+          float al = dot(uAguaBaja, vec3(.33)), cor = smoothstep(.50, .62, ruido(W*.13 + 4. + 1.3*(vec2(ruido(P.xz*.33), ruido(P.zx*.33 + 5.)) - .5)) + .16*(ruido(P.xz*.6) - .5))*smoothstep(.18, .45, bj)*smoothstep(1., .75, bj);
+          vec3 claro = mix(uAguaBaja, mix(mix(vec3(.56, 1.52, 1.24), vec3(1.22, .86, 1.02), ros), vec3(.9, .85, 1.1), smoothstep(0., .45, uNoche)*(1. - ros))*al, .55), hon = uAgua*mix(vec3(.30, .74, 1.02), vec3(.9), smoothstep(.0, .8, uNoche));
           hon *= .86 + .28*ruido(vec2(P.x*.004 + 3., P.z*.017 + t*.004));
           // (840) La bahía entera, turquesa: el azul hondo empieza donde ya no alcanza la vista. Y debajo, la arena: bancos claros con sus rizos grandes y, encima, la red de luz.
-          float bahia = smoothstep(560., 150., d)*mix(1., .35, smoothstep(.0, .5, uNoche)), ban = smoothstep(.36, .60, ruido(vec2(P.x*.021 + 5., P.z*.034 + 2.)) + .20*(man - .5) + .24*bj)*bahia;
-          vec3 agua = mix(mix(hon, mix(uAgua*vec3(.50, 1.16, 1.12), claro, .38), bahia*.82), claro, smoothstep(.04, .82, bj)); agua = mix(agua, mix(claro*1.10, vec3(1.12, 1.04, .74)*al*1.22, .46), ban*.74*(1. - .5*bj));
+          float bahia = smoothstep(560., 150., d)*mix(1., .35, smoothstep(.0, .5, uNoche)), ban = smoothstep(.36, .60, ruido(W*vec2(.024, .032) + vec2(5., 2.)) + .20*(man - .5) + .24*bj)*bahia;
+          vec3 agua = mix(mix(hon, mix(uAgua*mix(vec3(.50, 1.16, 1.12), vec3(1.30, .98, 1.02), ros), claro, .38), bahia*.82), claro, smoothstep(.04, .82, bj)); agua = mix(agua, mix(claro*1.10, vec3(1.12, 1.04, .74)*al*1.22, .46), ban*.74*(1. - .5*bj));
           agua = mix(agua, agua*vec3(.42, .60, .74), cor*.8);
           { float riz = sin(P.z*.92 + P.x*.17 + 4.2*ruido(P.xz*.09))*.5 + .5, r0 = abs(ruido(P.xz*vec2(.16, .24) + vec2(t*.05, t*.04)) - .5), r1 = abs(ruido(P.xz*vec2(.25, .36) - vec2(t*.06, -t*.05) + 7.) - .5), ve = max(ban, bj)*bahia*smoothstep(70., 120., d);
             agua *= 1. + ve*.10*(riz - .5); agua += claro*ve*(smoothstep(.085, .0, r0)*.6 + smoothstep(.07, .0, r1)*.4)*.26*(1. - .6*uNoche); }
