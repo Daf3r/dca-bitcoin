@@ -12,8 +12,9 @@ const PINO = ['#123f30', '#1b5f42', '#2f8259'];
 const boya = (m, x, y, z, r, c, c2) => m.es('salitre', () => m.esfera(r, c, { x, y, z, n: 10, m: 6 }).torno([[r * 0.97, -r * 0.26], [r * 1.04, -r * 0.2], [r * 1.04, r * 0.2], [r * 0.97, r * 0.26]], c2, { x, y, z, n: 10 }).cil(r * 0.2, r * 0.2, r * 0.36, MAR.soga2, { x, y: y + r * 1.08, z, n: 5 }));
 
 /** El árbol: seis vuelos de red con sus puntas, boyas, conchas, una soga que da la vuelta y vidrio de mar encendido. */
-export function arbol(m, v, lu, [X, Y, Z], alto) {
-  const F = 6, R = alto * 0.33, en = (t) => R * (1 - t) ** 0.9 + 0.08, az = semilla(24), BO = [ROJO, ORO, MAR.poza, CREMA, MAR.coral, AZUL];
+export function arbol(m, v, lu, [X, Y, Z], entero) {
+  const alto = entero * 0.8, F = 6, R = alto * 0.33, // (852) más bajo que el del valle: detrás empieza la cuesta, y la estrella le llegaba a «Tú» a la barbilla
+    en = (t) => R * (1 - t) ** 0.9 + 0.08, az = semilla(24), BO = [ROJO, ORO, MAR.poza, CREMA, MAR.coral, AZUL];
   m.en({ x: X, y: Y, z: Z }, () => {
     // El pie: una rueda de arena con su filo de conchas y el palo plantado en un barril cortado.
     m.es('pisada', () => m.cil(3.0, 3.05, 0.7, [MAR.arena2, '#ecd3a4'], { y: -0.36, n: 30 }));
