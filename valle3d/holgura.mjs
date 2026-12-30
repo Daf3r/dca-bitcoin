@@ -1,6 +1,6 @@
 // (669) Cuánto sitio deja quien camina: la distancia más corta, en planta, entre los de un mundo que van andando y los demás osos o los muebles de la plaza. Sin navegador.
 // Cuenta el cuerpo, la cabeza, las manos con lo que llevan y la capa. Al llegar a su puesto y al salir de él manda lo cerca que ya estén ahí.
-// Uso: MUNDO=remiendo node holgura.mjs [--menos 0.5] [--solo hechicero] [i/n] [velitas trono …]   (sin nombres, todos los ratos y todas las fechas en que sale alguien de fuera)
+// Uso: MUNDO=remiendo node holgura.mjs [--menos 0.5] [--solo hechicero] [i/n] [velitas trono …]   [nidos>marea hamaca>cepillada|dic …]   (sin nombres, todos los ratos y todas las fechas en que sale alguien de fuera)
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -26,7 +26,7 @@ llegan(diez.visten);
 
 /** El día de cada fecha: algunas cambian de gente. */
 const FECHA = { posada: '2026-12-09', villancico: '2026-12-09', cenareal: '2026-12-24', misareal: '2026-12-24', docereal: '2026-12-24', tamales: '2026-12-24', cena: '2026-12-24', estrena: '2026-12-25', limpia: '2026-12-31', finde: '2026-12-31', genesis: '2027-01-03', guarda: '2027-01-06', abuelos: '2027-01-17', amistad: '2027-02-14', boda: '2027-02-27', ramos: '2027-03-21', silencio: '2027-03-26', lectura: '2027-04-23', cruz: '2027-05-03', mananitas: '2027-05-10', pizza: '2027-05-22', padre: '2027-06-17', arbol: '2027-06-21', maestro: '2027-06-22', adorna: '2027-08-05', baile: '2027-08-05', moneda: '2027-09-07', ahuachapan: '2027-09-07', antorcha: '2027-09-14', farolitos: '2027-09-14', desfile: '2027-09-15', patria: '2027-09-15', cuelga: '2027-10-01', pinata: '2027-10-01', dulces: '2027-10-01', cartas: '2027-10-09', difuntos: '2026-11-01', velitas: '2026-11-02', musicos: '2026-11-22', cumple: '2027-04-12', meta: '2027-06-08' };
-const RATOS = process.env.MUNDO === 'reino' ? Object.keys(diez.MOMENTO_MUNDO) : ['primercafe', 'ciencias', 'travesura', 'paso', 'siesta', 'torres', 'poda', 'trono', 'rasgadura', 'faroles', 'martillo', 'fresca', 'trueno'], SUYOS = new Set(Object.keys(diez.anchos)), DE_CASA = ['guia', 'camisita', 'chiquitin', 'tu', 'pescador'];
+const RATOS = process.env.MUNDO !== 'remiendo' ? Object.keys(diez.MOMENTO_MUNDO) : ['primercafe', 'ciencias', 'travesura', 'paso', 'siesta', 'torres', 'poda', 'trono', 'rasgadura', 'faroles', 'martillo', 'fresca', 'trueno'], SUYOS = new Set(Object.keys(diez.anchos)), DE_CASA = ['guia', 'camisita', 'chiquitin', 'tu', 'pescador'];
 const { hypot, max, min } = Math, PASO = 1 / 10, v = new T.Vector3();
 /** Las rondas de un oso en planta: [x, z, radio, qué es]. */
 function rondas(s) {
@@ -37,15 +37,16 @@ function rondas(s) {
 }
 const CON_CAPA = ['hechicero', 'martillo', 'cuernos', 'rey'], libre = (A, B) => { let l = Infinity, q = ''; for (const a of A) for (const b of B) { const d = hypot(a[0] - b[0], a[1] - b[1]) - a[2] - b[2]; if (d < l) [l, q] = [d, `${a[3]} · ${b[3]}`]; } return [l, q]; };
 const deMueble = (A, e) => { let l = Infinity, q = ''; for (const [x, z, r, n] of A) { const d = (e.length === 4 ? hypot(max(e[0] - x, 0, x - e[1]), max(e[2] - z, 0, z - e[3])) : hypot(x - e[0], z - e[1]) - e[2]) - r; if (d < l) [l, q] = [d, n]; } return [l, q]; };
-function mide(k) {
-  const hoy = FECHA[k] ?? '2027-02-03', g = vida(), navidad = hoy.slice(5) >= '12-01' || hoy.slice(5) <= '01-06', hora = k === 'finde' ? -400 : 36000, m = momentos(g, false, (t) => hora + t, () => ({ hoy, hora: 10 })), sale = new Map();
+function mide(como) {
+  // «nidos>marea», de un rato al que sigue de verdad; «…|dic», con el portal de diciembre puesto. Un nombre solo, desde la plaza de siempre y de vuelta.
+  const [paso, dic] = como.split('|'), [k, de = null] = paso.split('>').reverse(), hoy = (dic && de !== null ? '2026-12-09' : null) ?? FECHA[k] ?? '2027-02-03', g = vida(), navidad = hoy.slice(5) >= '12-01' || hoy.slice(5) <= '01-06', hora = k === 'finde' ? -400 : 36000, m = momentos(g, false, (t) => hora + t, () => ({ hoy, hora: 10 })), sale = new Map();
   g.crecen?.(hoy); m.suma(diez);
   if (CARTELES[k]) m.suma(hay('plaza-viva'));
-  const cuadros = [], t0 = 100, IDA = 42, cambia = [[t0, k], [t0 + IDA, '']]; let i = 0;
-  m.pon('', true, '', navidad); m.mueve(t0 - PASO); g.anima(t0 - PASO, [0, 0], false, null);
-  for (let n = 0; n * PASO < IDA + 30; n++) {
+  const cuadros = [], t0 = 100, IDA = 42, cambia = de === null ? [[t0, k], [t0 + IDA, '']] : [[t0, k]]; let i = 0;
+  m.pon(de ?? '', true, '', navidad); m.mueve(t0 - PASO); g.anima(t0 - PASO, [0, 0], false, null);
+  for (let n = 0; n * PASO < (de === null ? IDA + 30 : IDA); n++) {
     const t = t0 + n * PASO;
-    if (i < 2 && t >= cambia[i][0]) { m.pon(cambia[i][1], false, k === 'meta' && !i ? 'etapa' : CARTELES[k] && !i ? (process.env.MUNDO === 'reino' ? '2/1' : '2/2') : '', navidad); i++; }
+    if (i < cambia.length && t >= cambia[i][0]) { m.pon(cambia[i][1], false, k === 'meta' && !i ? 'etapa' : CARTELES[k] && !i ? (process.env.MUNDO === 'reino' ? '2/1' : '2/2') : '', navidad); i++; }
     m.mueve(t); g.anima(t, [0, 0], false, null); m.remata(t); g.grupo.updateMatrixWorld(true);
     const ven = new Map(g.todos.filter((s) => s.obj.visible && !DE_CASA.includes(s.quien)).map((s) => [s.quien, { R: rondas(s), x: s.obj.position.x, y: s.obj.position.y, z: s.obj.position.z }]));
     cuadros.push({ t, ven, est: m.estorbos });

@@ -1,12 +1,16 @@
 // (832) Los dos ratos de los hermanos que solo hay en la tortuga: a las nueve, la poza que deja la marea; al atardecer, las tortuguitas que salen del nido. Quién se para dónde y qué hace en cada segundo; las piezas, en pozas.js.
 // Mismas formas que los de ../tres-lugares.js: los junta tres-lugares.js. Lo del más chico también va aquí (`hace.peque`; juntos-lugares.js: `como`); lo de Puppy, en juntos-papeles.js, con los mismos tiempos.
 import { JUNTOS } from './con-ellos.js';
-import { capas, entre, vuelta } from './tres-lugares.js';
 import { TOMA as V } from './gestos.js';
 import { ASIENTO, enLaOrilla, NIDO, PETATE, POZA } from './pozas.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { abs, atan2, cos, hypot, max, sin } = Math;
+// No importa nada de tres-lugares.js: ese arma `RATOS` con lo de aquí, y si los dos se piden uno al otro, en el archivo de la app `DE_LA_MAREA` llegaba vacío y el valle no abría los días de poza.
+/** Los mismos de tres-lugares.js: cuánto va de algo que empieza y acaba, una postura sobre otra y en qué va lo que se repite. */
+const entre = (a, b, c, d, x) => paso(a, b, x) * (1 - paso(c, d, x)), capas = (...l) => { const c = l.filter(([, k]) => k > 0.001); return c.length ? { capas: c } : null; };
+const vuelta = (c, n, fin) => { const k = floor(c / n); return c < 0 || (k + 1) * n > fin ? [-1, -1] : [c - k * n, k]; };
+
+const { abs, atan2, cos, floor, hypot, max, sin } = Math;
 /** Enseña algo que está abajo y adelante; y la patita que baja despacito a tocar. */
 export const AHI_ABAJO = { en: [30, 41, 33], dedos: [0.05, -0.3, 0.95], palma: [-0.35, -0.9, 0], polo: [44, 32, 2] }, TOCA = { en: [10, 38, 37], dedos: [0, -0.55, 0.85], palma: [0, -0.85, -0.5], polo: [38, 32, 6] };
 

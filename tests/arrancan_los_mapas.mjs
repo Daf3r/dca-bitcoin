@@ -1,9 +1,11 @@
 // (835) Cada paquete del valle en 3D, abierto en un navegador: que se pueda importar sin un error. Una importación en círculo compila bien y falla al abrir, y las pruebas que leen la fuente no la ven
 // (el orden de los módulos no es el mismo). Lee lo compilado, no la fuente: si falla después de un cambio, primero `node valle3d/compilar.mjs --app`.
+// Y cada mapa, armado de verdad con su día de la app: un rato de los tres hermanos que falte en la lista de un mapa solo se nota ahí, y el valle entero se quedaba en el dibujo (844).
 // Uso: node tests/arrancan_los_mapas.mjs
 import { readdirSync, readFileSync } from 'node:fs';
 import http from 'node:http';
 import { chromium } from 'playwright';
+import { sinTarjeta } from './sin_tarjeta.mjs';
 
 const RAIZ = new URL('../app/static/', import.meta.url);
 const servidor = http.createServer((pide, da) => {
@@ -29,6 +31,23 @@ try {
     if (mal) falla(`${x}: ${mal}`); else if (mapas.includes(x)) console.log(`✓ ${x} arranca`);
     await pagina.close();
   }
+  // Dos semanas de días corrientes, una de diciembre y las fechas en que cambia lo que hacen, a cuatro horas distintas.
+  for (const x of mapas) {
+    const mundo = x.slice(9, -3), pagina = await navegador.newPage();
+    await pagina.goto(casa);
+    await pagina.evaluate(sinTarjeta);
+    const mal = await pagina.evaluate(async ({ x, mundo }) => {
+      document.documentElement.dataset.mundo = mundo;
+      await new Promise((si, no) => { const s = document.createElement('script'); s.src = '/cielo.js'; s.onload = si; s.onerror = no; document.head.append(s); });
+      const { otroDia } = await import('/dia-3d.js'), V = await import(`/${x}`), l = document.createElement('canvas'), dia = (k) => new Date(Date.UTC(2027, 1, 1 + k)).toISOString().slice(0, 10);
+      const v = await V.montar(l, { gl: window.sinTarjeta(l), caja: () => [960, 540], hora: 'dia', vista: 'portada', t: 0, fijo: true, dia: {} }), ratos = new Set(), l2 = [];
+      const dias = [...Array.from({ length: 14 }, (_, k) => dia(k)), '2026-12-14', '2026-12-19', '2026-12-27', '2027-03-26', '2027-05-30', '2027-08-05', '2027-09-15', '2027-10-20'];
+      for (const f of dias) for (const h of [7, 9.2, 13, 18]) { const d = otroDia(f, h); for (const [r] of d.hermanos?.ratos ?? []) ratos.add(r); try { v.ponDia({ ...d, deUna: true }); v.cuadro({ t: h * 3600, dt: 0.1, ver: false }); } catch (e) { l2.push(`${f} a las ${h}: ${String(e.stack || e).slice(0, 200)}`); } }
+      return { mal: l2, n: dias.length, ratos: ratos.size };
+    }, { x, mundo }).catch((e) => ({ mal: [String(e).slice(0, 400)], n: 0, ratos: 0 }));
+    if (mal.mal.length) falla(`${x} no se arma ${mal.mal.length} veces; la primera, el ${mal.mal[0]}`); else console.log(`✓ ${x} se arma con ${mal.n} días, y sus ${mal.ratos} ratos de los hermanos`);
+    await pagina.close();
+  }
 } finally { await navegador.close(); servidor.close(); }
-console.log(fallos ? `${fallos} de ${paquetes.length} paquetes no arrancan` : `✓ los ${paquetes.length} paquetes del valle arrancan`);
+console.log(fallos ? `${fallos} fallos en ${paquetes.length} paquetes` : `✓ los ${paquetes.length} paquetes del valle arrancan`);
 process.exit(fallos ? 1 : 0);
