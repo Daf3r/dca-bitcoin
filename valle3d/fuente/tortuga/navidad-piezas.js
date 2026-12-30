@@ -9,7 +9,7 @@ export { COLORES, estrella, figura, ORO, ROJO, VERDE, VERDEO };
 const { cos, PI, round, sin } = Math, ARO = PI * 2, CREMA = '#fff3e0', AZUL = '#2f6fd6';
 const PINO = ['#123f30', '#1b5f42', '#2f8259'];
 /** Una boya de red: su franja y su ojal de soga. */
-const boya = (m, x, y, z, r, c, c2) => m.es('salitre', () => m.esfera(r, c, { x, y, z, n: 10, m: 7 }).torno([[r * 0.97, -r * 0.26], [r * 1.04, -r * 0.2], [r * 1.04, r * 0.2], [r * 0.97, r * 0.26]], c2, { x, y, z, n: 10 }).cil(r * 0.2, r * 0.2, r * 0.36, MAR.soga2, { x, y: y + r * 1.08, z, n: 5 }));
+const boya = (m, x, y, z, r, c, c2) => m.es('salitre', () => m.esfera(r, c, { x, y, z, n: 10, m: 6 }).torno([[r * 0.97, -r * 0.26], [r * 1.04, -r * 0.2], [r * 1.04, r * 0.2], [r * 0.97, r * 0.26]], c2, { x, y, z, n: 10 }).cil(r * 0.2, r * 0.2, r * 0.36, MAR.soga2, { x, y: y + r * 1.08, z, n: 5 }));
 
 /** El árbol: seis vuelos de red con sus puntas, boyas, conchas, una soga que da la vuelta y vidrio de mar encendido. */
 export function arbol(m, v, lu, [X, Y, Z], alto) {
@@ -32,13 +32,13 @@ export function arbol(m, v, lu, [X, Y, Z], alto) {
       });
       // La malla por encima: hilos cruzados, que de cerca dicen «red».
       const H = puntas * 3, pt = (a, u) => { const [q, yy] = sale(a, u); return [sin(a + i * 0.5) * (q + 0.03), y + yy + 0.03, cos(a + i * 0.5) * (q + 0.03)]; };
-      m.es('soga', () => { for (const s of [-1, 1]) for (let k = 0; k < H; k++) { const a0 = (k / H) * ARO; m.tubo([0.12, 0.36, 0.6, 0.82, 0.99].map((u) => pt(a0 + (s * u * ARO * 1.6) / H, u)), 0.02, '#cddba4', { n: 3, tramos: 5, tapas: false }); } });
-      for (let k = 0; k < puntas; k++) {
+      m.es('soga', () => m.pegado(() => { for (const s of [-1, 1]) for (let k = 0; k < H; k++) { const a0 = (k / H) * ARO; m.tubo([0.12, 0.36, 0.6, 0.82, 0.99].map((u) => pt(a0 + (s * u * ARO * 1.6) / H, u)), 0.02, '#cddba4', { n: 3, tramos: 4, tapas: false }); } }));
+      m.pegado(() => { for (let k = 0; k < puntas; k++) {
         const a = (k * ARO) / puntas + i * 0.5, q = r * 1.06, rr = mezcla(0.31, 0.19, t0);
         if ((k + i) % 2 === 0 || i > 2) boya(m, sin(a) * q, y - 0.3 * h - rr * 0.75, cos(a) * q, rr, BO[(k + i * 2) % 6], (k + i) % 3 ? CREMA : ORO);
         const b = ((k + 0.5) * ARO) / puntas + i * 0.5, l = r * 0.88;
         if (i < F - 1 && (k + i) % 2) m.en({ x: sin(b) * l, y: y + h * 0.1, z: cos(b) * l, ry: b, rx: -0.42 }, () => valva(m, { alto: mezcla(0.56, 0.38, t0), rayos: 5, filas: 4, n: 2, orejas: false, C: [MAR.coral, CREMA, CREMA, MAR.rosa] }));
-      }
+      } });
     }
   });
   v.en({ x: X, y: Y, z: Z }, () => estrella(v, 1.05, 0.45, 0.3, { y: alto + 0.75, ry: -0.2 }));

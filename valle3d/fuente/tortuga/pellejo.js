@@ -12,7 +12,7 @@ export const ARO = Math.PI * 2;
 export const manta = (filas, cols, f) => {
   const p = [], ix = [], col = [], c = new T.Color();
   for (let i = 0; i <= cols; i++) for (let j = 0; j < filas; j++) { const [x, y, z, k] = f(i, j); p.push(x, y, z); c.set(k).toArray(col, col.length); if (i < cols && j < filas - 1) { const b = i * filas + j; ix.push(b, b + filas, b + 1, b + 1, b + filas, b + filas + 1); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return [g, new Float32Array(col)];
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); g.userData.malla = [filas, cols]; return [g, new Float32Array(col)];
 };
 /** Las caras, hacia afuera: hacia `N`, o hacia donde diga `N(i)` en cada punto. */
 export function alDerecho(g, N) {
@@ -55,9 +55,18 @@ export const pielDeTortuga = (ojos, B, escama = 1.6) => { const m = mueve(ojos, 
     }
     // (844) Lo claro y sin escamas —la panza, el cuello por abajo, los bordes de las aletas, el hocico—: poros, granitos y arrugas finas que se cruzan. En la cara, un poco menos.
     if (vPiel.z > -.5 && hay < .95) {
-      vec3 gP, gQ; float li = (1. - hay)*step(vPiel.z, 2.6)*(1. - .3*cara); vec2 tP = grano(vSuyo, nm, CAPA_ARRUGA, 0., gP), tQ = grano(vSuyo*2.7 + 3., nm, CAPA_ARRUGA, 0., gQ);
+      vec3 gP, gQ; float li = (1. - hay)*step(vPiel.z, 2.6)*(1. - .3*cara)*(vPiel.z < -.2 ? .5 : 1.); vec2 tP = grano(vSuyo, nm, CAPA_ARRUGA, 0., gP), tQ = grano(vSuyo*2.7 + 3., nm, CAPA_ARRUGA, 0., gQ);
       base *= 1. + uTrama.x*li*(tP.x + .55*tQ.x); base = mix(base, base*vec3(1.05,.95,.86), li*.6*smoothstep(.45, .7, ruido(vSuyo.xy*.6 + vSuyo.z*.45)));
       vec3 gT = (gP + gQ*.6)*li*uTrama.y*1.7; cuesta += vec2(dot(gT, dFdx(vSuyo)), dot(gT, dFdy(vSuyo)));
+    }
+    // Las placas claras del costado: los mismos anillos del carey, tenues, porque ahí el cuerno es más blando y lo lava la marea.
+    if (vPiel.z < -.2 && vPiel.z > -.4) {
+      float id = floor(vPiel.x/10. + .5); vec2 e = vec2(vPiel.x - id*10., vPiel.y), ab = pow(abs(e) + 1e-4, vec2(3.1)); float k = pow(ab.x + ab.y, 1./3.1);
+      float on = pow(k, 1.35)*5.2 + (ruido(e*1.5 + id*3.1) - .5)*.55, an = fract(on), po = fwidth(on), ancho = max(.34, 2.4*po), lej = smoothstep(.45, .14, po)*smoothstep(.16, .34, k), surco = smoothstep(0., ancho, an)*smoothstep(1., 1. - ancho, an), ni = azar1(vec2(floor(on), id)), lava = .30 + .70*smoothstep(.34, .62, ruido(e*1.9 + id*2.3)*.7 + ni*.3);
+      base *= mix(vec3(1.), mix(vec3(.90,.84,.74), vec3(1.02), surco)*(.95 + .08*ni), lej*lava); base = mix(base, base*vec3(.88,.72,.50), .6*smoothstep(.80, .97, k + (ruido(e*6. + id) - .5)*.08)); base *= 1. + .10*smoothstep(.55, .1, k);
+      cuesta += .030*lej*lava*smoothstep(.26, .08, po)*(rampa(0., ancho, an) - rampa(1. - ancho, 1., an))*vec2(dFdx(on), dFdy(on));
+      // Rayitas que salen del centro, apenas.
+      vec2 di = e/max(length(e), .02); float mi = length(fwidth(di)), ra = (ruido(di*24. + id + k*1.3) - .5)*smoothstep(.07, .02, mi)*smoothstep(.2, .5, k); base *= 1. + ra*.12; relieve += .006*ra;
     }
     // El carey, escudo por escudo. En el filo (-2), todo sale del rincón de adentro de cada pétalo.
     if (vPiel.z < -.5) {

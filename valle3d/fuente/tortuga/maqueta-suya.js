@@ -20,7 +20,7 @@ function adorno(piezas, y) {
       const s = (j / N) * L;
       while (s > de + d && i < n - 1) { de += d; i++; const q = l[(i + 1) % n]; d = hypot(q[0] - l[i][0], q[1] - l[i][1]); }
       const a = l[i], b = l[(i + 1) % n], u = d ? (s - de) / d : 0;
-      m.esfera(0.62 * k, j % 2 ? MAR.soga : MAR.soga2, { x: a[0] + (b[0] - a[0]) * u, y: y + 0.42 * k, z: a[1] + (b[1] - a[1]) * u, ry: -atan2(b[1] - a[1], b[0] - a[0]) + 0.5, sx: 1.5, sy: 0.8, sz: 0.8, n: 7, m: 5 });
+      m.esfera(0.62 * k, j % 2 ? MAR.soga : MAR.soga2, { x: a[0] + (b[0] - a[0]) * u, y: y + 0.42 * k, z: a[1] + (b[1] - a[1]) * u, ry: -atan2(b[1] - a[1], b[0] - a[0]) + 0.5, sx: 1.5, sy: 0.8, sz: 0.8, n: 6, m: 4, sinSombra: true });
     }
     if (k < 1) continue;
     // En las esquinas de enfrente, dos conchas grandes; en las de atrás, un caracol y un erizo.

@@ -21,7 +21,25 @@ export class Cuerpo {
     const n = this.g.reduce((s, g) => s + g.attributes.position.count, 0), q = this.g.reduce((s, g) => s + g.index.count, 0), G = new T.BufferGeometry(), ix = new (n > 65535 ? Uint32Array : Uint16Array)(q);
     for (const [k, w] of [['position', 3], ['normal', 3], ['color', 3], ['cuero', 4], ['cierra', 1]]) { const a = new Float32Array(n * w); let v = 0; for (const g of this.g) { a.set(g.attributes[k].array, v); v += g.attributes[k].array.length; } G.setAttribute(k, new T.BufferAttribute(a, w)); }
     let v = 0, b = 0; for (const g of this.g) { for (const i of g.index.array) ix[v++] = i + b; b += g.attributes.position.count; } G.setIndex(new T.BufferAttribute(ix, 1));
-    return new T.Mesh(G, material);
+    const o = new T.Mesh(G, material), todo = G.index, poco = new T.BufferAttribute(new ix.constructor(this.paraLaSombra()), 1);
+    // La sombra de algo tan grande no necesita cada escama: va con uno de cada dos cortes, y son sesenta mil triángulos menos. (detalle.js puede cambiarle la forma: esa otra se deja como está.)
+    o.onBeforeShadow = (_r, _o, _c, _s, g) => { if (g === G) g.index = poco; };
+    o.onAfterShadow = (_r, _o, _c, _s, g) => { if (g === G) g.index = todo; };
+    return o;
+  }
+  /** Los triángulos de cada malla de filas por columnas, saltando uno de cada dos cortes. Donde hay pocos no se salta ninguno: los pétalos del borde echan su sombra a ondas sobre la barriga. */
+  paraLaSombra() {
+    const L = []; let b = 0;
+    for (const g of this.g) {
+      const x = g.index.array, [F, C] = g.userData.malla ?? [0, 0], n = g.attributes.position.count, de = C > 11 ? 2 : 1, dj = F > 8 ? 2 : 1;
+      if (!F || n !== F * (C + 1)) for (const i of x) L.push(i + b);
+      else for (let i = 0; i < C; i += de) for (let j = 0; j < F - 1; j += dj) {
+        const i2 = Math.min(C, i + de), j2 = Math.min(F - 1, j + dj), [p, q, r, s] = [[i, j], [i2, j], [i, j2], [i2, j2]].map(([u, v]) => u * F + v + b), k = (i * (F - 1) + j) * 6, suma = x[k] === i * F + j && x[k + 1] === (i + 1) * F + j;
+        L.push(...(suma ? [p, q, r, r, q, s] : [p, r, q, r, s, q]));
+      }
+      b += n;
+    }
+    return L;
   }
 }
 export const tinte = (a, b, k) => `#${new T.Color(a).lerp(new T.Color(b), tope(k)).getHexString()}`;

@@ -33,11 +33,12 @@ const DE_NOCHE = { ...MECE, brillo: `${MECE.brillo} if (vHueso > -.5 && vHueso <
 const tapada = ({ position: { x, z } }) => z > 0 && x > -8 - 0.44 * (z + 16) && x < 15 + 0.62 * (z + 18);
 export function refugios() {
   const m = new Modelo(), v = new Modelo(), ha = [], b = [];
+  m.chica = 1.2; // desde el pueblo, la sombra de una ramita de coral no se distingue
   llegada(m, v, ha, b, rellanos.cumbre); arrecife(m, v, ha); empedrado(LOSAS, m);
   const malla = new T.Mesh(m.geometria(), mate({}, DE_NOCHE)), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   malla.castShadow = malla.receiveShadow = malla.userData.refleja = true;
   // (842) Lo que crece por detrás se dibuja solo cuando se mira desde atrás: por delante lo tapa la montaña entera.
-  const n = new Modelo(), w = new Modelo(); porDetras(n, w);
+  const n = new Modelo(), w = new Modelo(); n.chica = m.chica; porDetras(n, w);
   for (const o of [new T.Mesh(n.geometria(), malla.material), new T.Mesh(w.geometria(), vidrio.material)]) { o.receiveShadow = true; o.castShadow = o.material === malla.material; o.layers.set(1); o.onBeforeRender = (_r, _e, c, g) => g.setDrawRange(0, tapada(c) ? 0 : Infinity); o.onBeforeShadow = (_r, _o, c, _s, g) => g.setDrawRange(0, tapada(c) ? 0 : (g.userData.grandes ?? Infinity)); (o.castShadow ? malla : vidrio).add(o); }
   return { malla, vidrio, halos: ha, banderas: banderas(b) };
 }

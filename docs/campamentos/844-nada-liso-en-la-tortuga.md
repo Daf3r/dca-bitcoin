@@ -63,8 +63,9 @@ La plaza se compara con cómo estaba antes de las seis correcciones; las demás,
 - **`ancho`**, en `pasos-arrecife.js`, solo ensancha a quien está en el rato nuevo.
 
 ## Qué se midió
-- **Peso, a 1920 × 1080**: un día cualquiera, 218 dibujos y 3.00 M de triángulos; la orilla, 265 y 3.50; la tele, 238 y 3.06. Con el pueblo lleno: las uvas, 3.55 en la portada y 3.60 en la tele; la meta, 3.79 y 3.84. El tope de 3.6 es el de un día cualquiera ([876](876-los-tres-trenes.md)). En la meta, el valle da 3.71 en la portada; el reino, 3.93, y el remendado, 4.04.
-- **Descarga**: 100.6 KB más que el valle, de 120.
+- **Peso, a 1920 × 1080**: un día cualquiera, 218 dibujos y 2.74 M de triángulos; la orilla, 265 y 3.31; la tele, 238 y 2.80. Con el pueblo lleno: las uvas, 3.24 en la portada, 3.29 en la tele y 3.59 en la maqueta; la meta, 3.48, 3.53 y 3.45; agosto, 3.50, 3.55 y 3.48. Todo dentro de 3.6, que en los otros mapas es el tope de un día cualquiera ([876](876-los-tres-trenes.md)): en la meta, el valle da 3.71 en la portada; el reino, 3.93, y el remendado, 4.04.
+- **De dónde salió lo que se quitó** (0.4 M): las puntas de los tubos llevan media bola, porque la otra mitad quedaba adentro (`tortuga/util.js: tubo`); una bolita de pocos centímetros lleva los cortes que se le alcanzan a ver (`esfera`); lo que mide menos de 55 cm no echa sombra, y en la montaña, lo de menos de 1.2; la sombra de Marea va con uno de cada dos cortes, menos en los pétalos del borde (`cuerpo.js: paraLaSombra`); y la soga de la maqueta y la red del árbol de Navidad no echan sombra.
+- **Descarga**: 101.6 KB más que el valle, de 120.
 - **Cruces**: de los 145 pasos de un rato a otro, ninguno se toca y 3 pasan a menos de 25 cm.
 - **Los otros tres mapas** salen idénticos: 15 fotos, diferencia cero.
 
