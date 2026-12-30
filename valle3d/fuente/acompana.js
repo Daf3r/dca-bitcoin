@@ -34,11 +34,13 @@ const VENIDERO = [1, 2.5, 4, 5.5, 7, 8.5];
 const IDA = [0.6, 1.7, 2.9, 4.2], SUBE = 1.25;
 
 /**
- * @param {any} v lo que presta el valle @param {any} m `{ tapa, nota, camara, pantalla, gente, mira, suyos, globo, otros, seVa }`, de actos.js @param {any} s el oso
+ * @param {any} v lo que presta el valle @param {any} m1 `{ tapa, nota, camara, pantalla, gente, mira, suyos, globo, otros, seVa }`, de actos.js @param {any} s el oso
  * @param {{ luego?: any, quieto?: boolean, vuela?: boolean, lleva?: any, abarca?: number, lente?: number, sur?: number, evita?: (() => T.Vector3 | null) | null }} [como] a quién se pasa a la mitad, si no se va a mover, si va en el globo, y a dónde lleva algo: `{ llega, x }`, en qué segundo y hacia dónde se abre la toma para que quepa. (815) `abarca`, los metros que caben a lo alto; `lente`, y `sur`, cuánto se prefiere mirarlo desde el sur, con las casas detrás; `evita`, un punto que no debe salir
  * @returns {{ elige: () => Generator<void, number>, arranca: () => void, pose: (t: number, dt: number, u: number) => any, toma: any, quien: any }}
  */
-export function acompana(v, m, s, { luego = null, quieto = false, vuela = false, lleva = null, abarca: abre0 = 0, lente = FOV, sur = 0, evita = null } = {}) {
+export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false, lleva = null, abarca: abre0 = 0, lente = FOV, sur = 0, evita = null } = {}) {
+  // Desde una toma (tomas.js), cuando a quien se mira le toca irse a otro lado, se va con él y con nadie más.
+  const m = { otros: () => /** @type {any[]} */ ([]), seVa: v.seVa ?? (() => Infinity), ...m1 };
   const { tapa, nota, camara, pantalla } = m, as = max(1.2, v.as), suyo = () => m.gente().find((/** @type {any} */ q) => q.s === s), aqui = () => new T.Vector3().setFromMatrixPosition(s.obj.matrixWorld), talla = () => suyo()?.alto ?? 3, abarca = (/** @type {number} */ a) => (abre0 || vuela ? abre0 || GLOBO : max(a < CHICO ? MENOS_CHICO : MENOS, ABARCA * a));
   /** Lo que mide y lo que abarca la toma: al pasar a otro, cambian suave. */
   let alto = talla(), H = abarca(alto), altoV = 0;

@@ -32,6 +32,8 @@ export function relojDeCine(hora, desde = 0) {
   const respira = () => new Promise((f) => { piden.push(f); puerta.port2.postMessage(0); });
   /** Lo que la página tiene pendiente ahora mismo: si crece sin parar, algo se quedó sin recoger. */
   window.__pendientes = () => ({ temporizadores: lista.size, repiten: [...lista.values()].filter((q) => q.cada !== null).length, cuadros: cuadros.size, animaciones: document.getAnimations().length });
+  /** Pasa el tiempo sin que pase nada, como cuando la PC se duerme: al volver, lo que estaba pendiente corre una vez. */
+  window.__salta = (ms) => { fijo += ms; for (const q of lista.values()) q.toca = Math.max(q.toca, fijo); };
   window.__aguarda = (ms) => new Promise((f) => { R.st(f, ms); }); // tiempo de verdad: lo que hace la tarjeta no espera al reloj de la página
   window.__pasa = async (ms) => {
     const hasta = fijo + ms;
