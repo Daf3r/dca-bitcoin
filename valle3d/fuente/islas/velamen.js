@@ -47,48 +47,27 @@ const mover = `
     float v = uv.y, a = uv.x*6.2831853, subida = smoothstep(.02,.83,v);
     float fase = 29.34*v-12.*tIsla;
     vec2 eje = vec2(40.5+.701*v*v,7.699+3.902*v);
-    float pulso = .23*sin(fase+3.*a)+.18*sin(.63*fase+7.*a)+.11*sin(fase*1.87-5.*a);
+    float pulso = .187*sin(fase+3.*a)+.14*sin(.63*fase+7.*a)+.077*sin(fase*1.87-5.*a);
     // Los bordes se abren antes que el centro. La boca queda prendida al arroyo.
-    float abre = 1.+subida*(.11+1.47*islaLluvia+pulso*(1.+fibra.y*.67));
+    float abre = 1.+subida*(.11+1.21*islaLluvia+pulso*(1.+fibra.y*.23));
     transformed.xz = eje + (position.xz-eje)*abre;
+    if(fibra.y>.5) {
+      float faseGota=v*2.445-tIsla;
+      float pulsoGota=.48*sin(29.*faseGota+31.*uv.x)+.52*sin(18.*faseGota-12.*uv.x);
+      transformed.xz+=normal.xz*subida*(.004+.037*pulsoGota);
+    }
     transformed.xz += subida*vec2(.185*sin(4.13*v-1.64*tIsla)+.218*sin(11.1*v)+.083*sin(fase),.17*sin(fase*.49+2.*a));
     transformed.y -= .15*v*v;
-  } else if (fibra.z>6.5 && fibra.z<7.5) {
-    vec2 pie = vec2(41.201,11.601);
-    float a = uv.x*6.2831853, t = tIsla*2.85;
-    float q = sin(t+a*5.+fibra.y*5.3)+.52*sin(t*2.3-a*9.);
-    transformed.xz = pie+(position.xz-pie)*(1.+.28*islaLluvia+.083*q);
-    transformed.y = 8.2+(position.y-8.2)*(.83+.37*islaLluvia+.25*q);
-  } else if (fibra.z>7.5 && fibra.z<8.5) {
-    float v = fract(tIsla/fibra.y+uv.y);
-    vec2 rumbo = vec2(cos(uv.x),sin(uv.x));
-    float k = .81+.46*islaLluvia;
-    transformed.y += 4.905*fibra.y*fibra.y*v*(1.-v)*k-.16;
-    transformed.xz += rumbo*(1.45*v*sqrt(k)+.36*islaLluvia);
   } else if (fibra.z>8.5 && fibra.z<9.5) {
     vec2 pie = vec2(41.201,11.601);
     float vida = fract(.53*tIsla+fibra.y);
     transformed.xz = pie+(position.xz-pie)*(1.07+.24*islaLluvia+1.29*vida);
     transformed.y -= .07*(1.-smoothstep(.0,.14,vida)+smoothstep(.55,.97,vida));
-  } else if (fibra.z>9.5 && fibra.z<10.5) {
-    // Se reservan las gotas para los dos últimos tercios del vuelo.
-    float v=.31+.69*fract(tIsla/(.69*fibra.y)+uv.y);
-    transformed.y-=4.905*fibra.y*fibra.y*v*v;
-    transformed.xz+=vec2(.11,1.)*uv.x*v;
-    transformed.xz+=v*v*vec2(.223*sin(38.*uv.y),.21*cos(113.*uv.y));
-    if (fract(21.*uv.y)>.58+.75*islaLluvia) transformed.y-=160.;
-  } else if (fibra.z>10.5 && fibra.z<11.5) {
-    float a=6.2831853*uv.x;
-    transformed.y+=sin(3.141593*uv.y)*fibra.y*(-.20+.46*islaLluvia+.148*sin(tIsla*11.+a*6.));
-  } else if (fibra.z>11.5 && fibra.z<12.5) {
-    float v=fract(tIsla/fibra.y+uv.y);
-    transformed.xz+=vec2(cos(uv.x),sin(uv.x))*(.12+.71*v);
-    transformed.y+=4.905*fibra.y*fibra.y*v*(1.-v)-.056;
   } else {
     transformed.x += flex*.17*sin(tIsla*1.91+position.z);
     transformed.z += flex*.09*olaIsla;
   }
-  if ((fibra.z==5. || fibra.z>=10. && fibra.z<=12.) && islaLluvia<.12) transformed.y-=160.;
+  if (fibra.z==5. && islaLluvia<.12) transformed.y-=160.;
   // El UV vertical de cada brasa deja fija su base. El aire mueve la punta de la llama.
   if (fibra.x>16.5 && fibra.x<17.5) {
     float h = clamp(uv.x*3.7,0.,1.);

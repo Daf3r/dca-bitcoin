@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { ARROYO, TAU, semilla } from './forma.js';
 import { M, ROBLE, MIEL, TURQ, MAR } from './paleta.js';
-import { imbornales } from './desagues.js';
+import { desagues, imbornales } from './desagues.js';
+import { salpicaduras } from './salpicaduras.js';
 import { ambos } from './astillero.js';
 import { AGUA_ALTA } from './monte.js';
 import { LEE, RUIDO_LEIDO } from './texturas.js';
@@ -45,7 +46,7 @@ export const ejeDelAgua = v => [40.5+.701*v*v,37.611-29.314*v*v,7.699+3.902*v];
 const [pieX,,pieZ] = ejeDelAgua(1), nivel = AGUA_ALTA;
 
 function caida(m) {
-  const az = semilla(36), corte = m.detalle ? 45 : 31;
+  const az = semilla(36), corte = m.detalle ? 63 : 41;
   // Núcleo continuo, aplanado solo donde el arroyo sale por la borda. Las
   // hebras van en la misma malla que el agua, cada una con su propia curvatura.
   function vena(u,v,abre,hilo) {
@@ -56,36 +57,17 @@ function caida(m) {
     return [x+Math.cos(a)*ancho,y,z+Math.sin(a)*fondo,u,v,hilo,6];
   }
   m.paño(18,corte,(u,v)=>vena(u,v,0,0),'#63bdd2',M.salto);
+  // Hebras de sección cerrada. En lugar de cortar triángulos en mitad
+  // de la caída, cada hebra afina su garganta entre dos pulsos de agua.
   for (let i=0; i<11; i++) {
-    const t = (i+.34*az())/11, abre=.11+.58*az(), w=.021+.04*az();
+    const t=(i+.34*az())/11, abre=.105+.433*az(), w=.057+.049*az();
     const fase=az()*TAU;
-    m.paño(2,corte,(u,v)=>{
-      const d = w*(.65+.35*Math.cos(fase+v*17)+.20*v);
-      const a = t+d*(2*u-1)+v*(.032*Math.sin(fase+v*9.5)+.019*Math.cos(19*v-fase));
-      return vena(a,v,abre*(1+.19*Math.cos(fase+v*27)),1);
+    m.paño(m.detalle?7:5,corte,(u,v)=>{
+      const a=t+v*(.032*Math.sin(fase+v*9.5)+.019*Math.cos(19*v-fase));
+      const [x,y,z]=vena(a,v,abre*(1+.19*Math.cos(fase+v*27)),1);
+      const b=TAU*u, r=w*(.41+.42*v+.271*Math.sin(fase+v*17));
+      return [x+Math.cos(b)*r,y,z+Math.sin(b)*r*(.18+.76*v),a,v,1,6];
     },i%3 ? '#dbf5f8' : '#9cdbea',M.salto);
-  }
-  // Espuma levantada por el golpe. Tres labios de altura desigual brotan hacia
-  // fuera y se hunden en el lago, sin una fila de bolas en la orilla.
-  for (let j=0; j<3; j++) {
-    const perfil=[[.21,.66,.74,1.], [.58,1.01,.46,1.33], [1.,1.33,.19,1.76]][j];
-    const [inicio,ancho,alto,fin]=perfil;
-    m.paño(m.detalle?58:38,5,(u,v)=>{
-      const a=u*TAU+.74*j, cresta=.53+.26*Math.cos(a*7+j)+.21*Math.sin(a*13+3*j);
-      const d=inicio+v*(ancho+.22*Math.sin(a*5+j)+.28*cresta);
-      const h=alto*(.31+cresta)*Math.sin(Math.PI*v)+.36*(1-v)-.084;
-      return [pieX+d*Math.cos(a),nivel+h,pieZ+d*Math.sin(a),u,v,fin,7];
-    },['#bbebef','#dbf5f7','#99dde6'][j],M.espuma);
-  }
-  // Las gotas salen a distinta velocidad e inclinación y regresan por gravedad.
-  for (let i=0; i<(m.detalle?68:36); i++) {
-    const a=az()*TAU, d=.78+az()*1.05, fase=az(), r=.019+az()*.053;
-    const tiempo=.49+az()*.91;
-    m.paño(4,3,(u,v)=>{
-      const s=r*Math.sin(v*Math.PI), b=TAU*u;
-      return [pieX+d*Math.cos(a)+s*Math.cos(b),nivel+(v-.5)*2.82*r,
-        pieZ+d*Math.sin(a)+s*Math.sin(b),a,fase,tiempo,8];
-    },i%3 ? '#d5f7fa' : '#8ed9e6',M.gota);
   }
   // Trazos de burbujas que se separan de la espuma y acaban bajo la superficie.
   for (let j=0; j<14; j++) {
@@ -144,7 +126,7 @@ function bruma(t, ambiente, casco) {
         vec2 p=punto*2.8+vec2(41.*fase,-islaReloj*.57);
         float n=ruido(p)+.46*ruido(p*2.31)-.73;
         float orla=1.-smoothstep(.02,1.,dot(punto,punto)+n*.48);
-        float alfa=orla*sin(3.14159*vida)*(.19+.22*islaLluvia);
+        float alfa=orla*sin(3.14159*vida)*(.25+.29*islaLluvia);
         gl_FragColor=vec4(mix(vec3(.80,.95,1.),vec3(.126,.296,.409),islaNoche),alfa);
         #include <colorspace_fragment>
       }
@@ -157,10 +139,12 @@ function bruma(t, ambiente, casco) {
   casco.addEventListener('dispose',()=>{ g.dispose(); vapor.dispose(); });
 }
 export function cascada(t, ambiente, casco) {
+  const salidas=desagues();
   bruma(t, ambiente, casco);
+  salpicaduras(t,ambiente,casco,[pieX,nivel,pieZ],salidas);
   t.pieza('arroyo y cascada',m => {
     arroyo(m);
     caida(t.telas);
-    imbornales(m,t.telas);
+    imbornales(m,t.telas,salidas);
   });
 }

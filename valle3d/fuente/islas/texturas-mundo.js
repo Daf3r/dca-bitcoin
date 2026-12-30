@@ -177,9 +177,11 @@ export const ACABADO = /* glsl */ `
     // Los dos picos del Libro van bordados sobre la lona. El dibujo comparte
     // coordenadas con los extremos de la bandera, aun a medio izar.
     float cima=max(.797-2.54*abs(uvI.x-.316),.663-2.62*abs(uvI.x-.534));
-    float ancho=max(.006,.52*fwidth(cima-uvI.y));
-    float marca=(1.-smoothstep(.09-ancho,.094+ancho,abs(cima-uvI.y)))*
-      smoothstep(.183-ancho,.222+ancho,uvI.y);
+    // Un mismo corte horizontal para las dos patas. El suavizado se
+    // calcula sobre la silueta acabada, también en los dos extremos.
+    float distancia=max(.361*abs(cima-uvI.y)-.036,.199-uvI.y);
+    float ancho=clamp(.52*fwidth(distancia),.001,.026);
+    float marca=1.-smoothstep(-ancho,ancho,distancia);
     float orilla=min(min(uvI.x,1.-uvI.x),min(uvI.y,1.-uvI.y));
     float costura=banda(abs(orilla-.041),.005,pxI)*(1.-smoothstep(.016,.04,pxI));
     tonoI+=costura*uTrama.x*.45;
@@ -237,9 +239,10 @@ export const ACABADO = /* glsl */ `
     float g=ruido(vec2(islaBase.x*.7,11.5*reloj));
     float espuma=ruido(vec2(23.*reloj,islaP.x*3.));
     float corte=smoothstep(.2,1.,avance)*.88 + .22*(1.-islaLluvia)*avance;
-    if (.69*g+.31*espuma<corte) discard;
+    float vivo=smoothstep(corte-.093,corte+.12,.69*g+.31*espuma);
     baseI=mix(vec3(.181,.562,.747),vec3(.89,.984,1.),.58*g+.41*espuma+.17*avance);
-    luzI=.23;
+    baseI*=.76+.24*vivo;
+    luzI=.14+.09*vivo;
     brilloI=.125;
   } else if (clase == 28.) {
     // El agua cae en 2,445 s. El dibujo corre a lo largo de la parábola, no por
@@ -251,26 +254,16 @@ export const ACABADO = /* glsl */ `
     float borde = step(.29,baseI.r);
     float mezclaI = .39*chorro+.34*hebras+.18*gotas+.09*(.5+tI);
     float blanco = smoothstep(.44,.807,mezclaI+.138*islaLluvia+.047*v+.15*borde);
-    // El centro opaco garantiza espesor donde se desprenden los hilos.
-    float desgarro = ruido(vec2(11.*x+hebras,10.1*reloj+gotas*.84));
-    if (borde>.5 && .64*desgarro+.36*mezclaI < smoothstep(.09,.64,v)*(.649-.146*islaLluvia)) discard;
+    float haloAgua=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.);
+    blanco=mix(blanco,.83,haloAgua*.52);
     baseI = mix(vec3(.038,.32,.543),vec3(.92,.968,1.),blanco);
     tonoI = .23*(hebras-.5)+.083*tI;
     luzI = .13+.22*islaLluvia+.053*blanco;
     brilloI = .092;
-  } else if (clase == 25. || clase == 26. || clase == 27.) {
-    float r = length(islaP.xz-vec2(41.201,11.601)), reloj = islaReloj;
-    float espuma = ruido(islaP.xz*3.7+vec2(.43,-.67)*reloj);
-    float revuelve = ruido(5.*islaP.xz+vec2(1.63,.47)*reloj);
-    if (clase == 25.) {
-      float burbuja = smoothstep(.33,.79,.49*revuelve+.51*espuma);
-      if (uvI.y>.46 && burbuja < .44*(uvI.y-.46)) discard;
-      baseI = mix(vec3(.18,.69,.78),vec3(.92,.99,1.),.23+.71*burbuja+.16*islaLluvia-.13*uvI.y);
-    } else if (clase == 27.) {
-      if (espuma < .245+.20*smoothstep(1.8,4.,r)) discard;
-      baseI *= .91+.29*revuelve;
-    }
-    luzI = .16+.19*islaLluvia;
+  } else if (clase == 27.) {
+    float espuma = ruido(islaP.xz*3.7+vec2(.43,-.67)*islaReloj);
+    baseI=mix(vec3(.094,.42,.55),vec3(.92,.99,1.),smoothstep(.21,.83,espuma));
+    luzI = .11+.19*islaLluvia;
     tonoI = .16*tI+.13*(espuma-.5);
     brilloI = .062;
   } else if (clase == 24.) {
