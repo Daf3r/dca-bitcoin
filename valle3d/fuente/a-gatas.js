@@ -321,7 +321,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     }
     [cam.quiere, cam.abrira] = mejor;
     // Con el gato quieto es la cámara la que busca dónde ponerse: que nadie le cambie la cuenta. Quien ya se corrió, espera ahí.
-    if (a.v > 0.2 && !cam.sitio) hazSitio(cerca1, [...ve, ...luego], base1); else for (const { oso: s } of cerca1) if (s.cede?.hasta > reloj - 0.2) s.cede.hasta = reloj + 0.6;
+    if (a.v > 0.2 && !cam.sitio) hazSitio(cerca1, [...ve, ...luego], base1); else for (const { oso: s } of cerca1) if (!s.cede?.camina && s.cede?.hasta > reloj - 0.2) s.cede.hasta = reloj + 0.6;
     // Si ni así cabe, además se aparta de quien se quedó a medias.
     cam.huye = null;
     for (const q of c0 > 0.8 && c0 < 1e9 ? cerca1 : []) {
@@ -336,7 +336,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   function hazSitio(cerca1, ve, base1) {
     cerca1.forEach((q, i) => {
       const s = q.oso, [cx, cz] = corrido(s);
-      if (!s.suelto1 || q.v > 0.25) return;
+      if (!s.suelto1 || q.v > 0.25 || s.cede?.camina) return;
       const X = q.x - cx, Z = q.z - cz, r = q.r;
       /** Lo que se le cortaría en los próximos segundos si se fuera a (ox, oz) de su sitio. */
       const corta = (ox, oz) => {

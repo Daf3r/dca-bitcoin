@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { conGente, entre, gira, mapa, paseo, ruta, suelo } from './camina.js';
 import { PERNO } from './letrero-tele.js';
+import { pasoLibre } from './paso-libre.js';
 import { mate } from './materiales.js';
 import { LACRE } from './piel-letrero.js';
 import { Modelo, mezcla, paso } from './util.js';
@@ -47,36 +48,13 @@ export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
   s.da(1, ancla, LLEVA);
   /** @type {any} */
   let v = null, t = 0, colgo = -99;
-  const G = [PERNO[0], PERNO[1] - CINTA - SOBRE[1] / 2, PERNO[2]], sitio = () => [s.obj.position.x, s.obj.position.z];
+  const G = [PERNO[0], PERNO[1] - CINTA - SOBRE[1] / 2, PERNO[2]];
   /** Por donde pisa: al bajar de la plaza, el escalón se reparte en un par de pasos. */
   const piso = (x, z, ry) => { const a = 0.45 * sin(ry), b = 0.45 * Math.cos(ry); return (suelo(x - a, z - b) + suelo(x - a / 2, z - b / 2) + suelo(x, z) + suelo(x + a / 2, z + b / 2) + suelo(x + a, z + b)) / 5; };
   const pasoAPaso = ([x, z, ry, d, k]) => { s.obj.position.set(x, piso(x, z, ry), z); s.obj.rotation.set(0, ry, 0); return { anda: k, zanco: d / 2 }; };
-  /** Pregunta por un segundo que aún no llega: los mueve su guion, se apunta dónde quedan y se dejan como estaban. */
-  function asoma(quienes, pregunta) {
-    const antes = quienes.map((q) => [q, q.obj.position.clone(), q.obj.rotation.clone()]), r = pregunta();
-    for (const [q, p, o] of antes) { q.hace(t, q); q.obj.position.copy(p); q.obj.rotation.copy(o); }
-    return r;
-  }
+  const { asoma, sitio, loSuyo, estaran, libre } = pasoLibre(s, { osos, otros, ahora: () => t });
   /** ¿Está comprando? Entonces termina primero. */
   const trata = () => asoma([s], () => s.hace(t, s)?.trata);
-  const loSuyo = (u) => asoma([s], () => { s.hace(u, s); return sitio(); });
-  /** Los que están en la plaza, menos él; y dónde estará cada uno en ese segundo, con lo que hay que dejarle. */
-  const ellos = () => osos.todos.filter((q) => q !== s && q.obj.visible && q.obj.position.y < 3 && q.obj.position.x < -8);
-  const estaran = (u) => { const l = ellos(); return asoma(l, () => l.map((q) => { q.hace(u, q); return [q.obj.position.x, q.obj.position.z, 2.3]; })); };
-  /** ¿Llega por ese camino, saliendo en el segundo `u0`, sin toparse con nadie? Mira dónde estará cada quien cuando él pase. A quien ya tiene al lado al salir, o al llegar, no lo cuenta por eso. */
-  const libre = (camino, u0) => {
-    const l = ellos();
-    return asoma(l, () => {
-      const hay = l.map((q) => Math.min(2.15, ...[0, camino.dura].map((w) => { q.hace(u0 + w, q); const [x, z] = camino.donde(w); return hypot(q.obj.position.x - x, q.obj.position.z - z) - 0.12; })));
-      for (let w = 0.8; w < camino.dura - 0.8; w += 0.35) {
-        const [x, z] = camino.donde(w);
-        if (x > -8 || z > 119) continue;
-        if (l.some((q, i) => { q.hace(u0 + w, q); return hypot(q.obj.position.x - x, q.obj.position.z - z) < hay[i]; })) return false;
-        if (otros(u0 + w).some((o) => hypot(o.x - x, o.z - z) < o.r)) return false;
-      }
-      return true;
-    });
-  };
   const guarda = (k) => { s.trae = k; s.suelta(v.suyo * k); for (const i of MANOS) for (const o of s.huesos[i].children) if (o.isGroup && o !== ancla.parent && o !== s.suelto) o.scale.setScalar(max(1e-4, k)); };
 
   function sale(alColgar) {

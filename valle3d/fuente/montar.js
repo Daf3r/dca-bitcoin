@@ -223,10 +223,12 @@ export async function montar(lienzo, op) {
   /** Cómo arranca y frena «Tú» al subir. */
   const suaveSube = (u) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
   let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
-  const tv = enLaTele({ e, sinEspejo, osos, vecinas: caras().filter((c) => c[3]), hermanos: (s) => [...her.caras(s), ...(gua?.caras() ?? mirador?.caras() ?? []).map(({ x, y, z }) => [x, y, z, 2.4])], plaza: {
+  /** Lo que tiene que saber quien se sale de su guion y cruza la plaza (cartero-tele.js, de-visita.js). */
+  const plaza = {
     estorbos: () => mom?.estorbos ?? [], quietos: () => !mom?.deCamino,
     otros: (u) => [...Object.values({ ...vis.mascotas(u), ...vis.familia(u) }).map(({ x, z }) => ({ x, z, r: 1.35 })), ...vec.todos.filter((o) => o.obj.visible).map((o) => ({ x: o.obj.position.x, z: o.obj.position.z, r: 2.15 }))],
-  }, cosas: () => avisos.sitios.slice(0, avisos.van).map((q) => [q.x, q.y, q.z, 1.3, 3.4]), gorro: () => { yo.obj.traverse((o) => { if (o.isSkinnedMesh) o.boundingBox = null; }); return new T.Box3().setFromObject(yo.obj).max.y - yo.obj.position.y; },
+  };
+  const tv = enLaTele({ e, sinEspejo, osos, vecinas: caras().filter((c) => c[3]), hermanos: (s) => [...her.caras(s), ...(gua?.caras() ?? mirador?.caras() ?? []).map(({ x, y, z }) => [x, y, z, 2.4])], plaza, cosas: () => avisos.sitios.slice(0, avisos.van).map((q) => [q.x, q.y, q.z, 1.3, 3.4]), gorro: () => { yo.obj.traverse((o) => { if (o.isSkinnedMesh) o.boundingBox = null; }); return new T.Box3().setFromObject(yo.obj).max.y - yo.obj.position.y; },
     globo: () => (glo.lleno > 0.05 ? Array.from({ length: 13 }, (_, i) => glo.estara(i, new T.Vector3())) : []) }); // (680)
   let avisos = null, deAvisos = '';
   /** (489) Los letreros de las etapas que se pasaron: a qué altitud, la cifra y el día. */
@@ -1262,7 +1264,7 @@ export async function montar(lienzo, op) {
     get apagado() { return destruido; },
     e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
-    osos, vec, her, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
+    osos, vec, her, plaza, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
     get neblina() { return tiempo.hoy.neblina; }, adelanta({ manto, ...q }) { if (manto !== undefined) { elManto = manto; hastaManto = reloj + 0.5; } adelanto = { ...adelanto, ...q }; pregunta = 0; },
     get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,

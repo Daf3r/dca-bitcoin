@@ -114,7 +114,7 @@ export function vida() {
       const n = u < 0.8 ? -u : ciclo - u, { gira } = antesDeIr(r + 0.12, n - 0.35), { prepara } = antesDeIr(0, n), llega = paso(anda - 0.55, anda - 0.15, u) * (1 - paso(anda + 0.1, anda + 0.6, u));
       // Cinco brincos completos sin cortar el último al volverse.
       const salto = w - (trote ? 0.35 : 0.6), ritmo = trote ? 0.65 : 0.62;
-      return { zancadaTrote: trote ? zancada * s.crecio * 100 / s.alto : 0, gira: gira - Math.max(-0.7, Math.min(0.7, r + 0.12)) * llega, prepara, anda: trote ? andando * 0.72 : andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: salto > 0 && (trote ? salto < 5 * ritmo : w < pausa - 0.95) ? (salto % ritmo) / ritmo : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
+      return { ronda: trote, zancadaTrote: trote ? zancada * s.crecio * 100 / s.alto : 0, gira: gira - Math.max(-0.7, Math.min(0.7, r + 0.12)) * llega, prepara, anda: trote ? andando * 0.72 : andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: salto > 0 && (trote ? salto < 5 * ritmo : w < pausa - 0.95) ? (salto % ritmo) / ritmo : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
     };
     // Por dónde va, sin moverlo: para el perro que lo sigue (mascotas.js).
     hace.vuelta = ciclo * paradas;
@@ -264,7 +264,7 @@ export function vida() {
           h.cielo = (h.cielo ?? 0) * (1 - k) + 0.3 * k;
           h.baja = (h.baja ?? 0) * (1 - k) + (v > 0.75 && v < 2.15 ? 1.15 * Math.sin((Math.PI * (v - 0.75)) / 0.7) ** 2 : 0) * k;
         }
-        s.toca = Boolean(h.toca);
+        s.toca = Boolean(h.toca || h.afina); s.afina = h.afina ?? 0; s.ronda = Boolean(h.ronda);
         // (813) Quien oye la canción, mientras la tele la enseña: se mece con ella. Entra y sale despacio.
         if (s.oye) {
           const k = s.oye.k = tope(s.oye.k + tope((t < s.oye.hasta && !(h.anda > 0.1) && !h.duerme ? 1 : 0) - s.oye.k, -0.02, 0.02));

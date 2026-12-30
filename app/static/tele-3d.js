@@ -165,15 +165,17 @@ function pasa(n) {
   viva = null;
   v.corta(() => { lugar = 'portada'; t.hace(() => acaba(t)); });
 }
+/** Los días contados hasta hoy: con ellos cambia a quién le toca. */
+const deHoyN = () => Math.floor(Date.parse(cielo.dia()) / 864e5);
 /** (811) «Un rato con…»: la cámara acompaña a alguien. @param {string} de */
 const rato = (de) => pasea(() => {
   // Si el cartero aún no trae la carta de esta hora, sale ahora y la cámara va con él.
   const carta = de === 'vecino' && tele.carta?.();
   if (carta) valle.tele.reparte(carta);
-  return valle.tele.rato(de, Math.floor(Date.parse(cielo.dia()) / 864e5));
+  return valle.tele.rato(de, deHoyN());
 });
 /** (813) Una de las tomas: la canción de la plaza, la fogata, casa por casa… Cuáles, en valle3d/fuente/tomas-guion.js. @param {string} cual */
-const toma = (cual) => pasea(() => valle.tele.toma(cual));
+const toma = (cual) => pasea(async () => (await valle.tele.toma(cual)) ?? valle.tele.rato('vecino', deHoyN())); // si ahora no se puede contar, un rato con alguien del pueblo: que no se note la espera
 /** Un paseo de los que tocan en la parrilla: el saldo se queda, y una compra lo corta igual. @param {() => Promise<any>} busca */
 function pasea(busca) {
   const t = tanda();

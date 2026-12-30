@@ -4,6 +4,7 @@ import * as T from 'three';
 import { FOGATA } from './fogata.js';
 import { altura } from './terreno.js';
 import { llegaDesde } from './cede.js';
+import { TOMA } from './gestos.js';
 import { CANCION, CASAS, LLEGAN, TECHOS, TORRE } from './tomas-lugares.js';
 import { mezcla, paso } from './util.js';
 import { cercaDe, LLEVA, prende } from './ventanas-vivas.js';
@@ -27,9 +28,33 @@ function vienen({ gente, hermanos, tapa }) {
   }
   return l;
 }
+/** Dónde se para quien viene a oír: a qué ángulo del que toca y a cuántos metros. Los niños, adelante. */
+const OYE_GRANDE = [[1.5, 3.7], [-1.5, 3.7], [1.85, 4.6], [-1.85, 4.6]], OYE_NINO = [[1.25, 3.4], [-1.25, 3.4], ...OYE_GRANDE];
+/**
+ * Quiénes se acercan a oír al que toca: hasta tres, los más cercanos, a sus lados y sin taparlo. Salen caminando ya, y vuelven solos a lo suyo. Devuelve cómo van a quedar.
+ * @param {any} q @param {{ gente: any[], hermanos: Set<any>, tapa: any, visitas: any }} h
+ */
+function seAcercan(q, { gente, hermanos, tapa, visitas }) {
+  /** @type {any[]} */
+  const l = [], frente = [q.x + sin(q.g) * 2.6, q.z + cos(q.g) * 2.6], lejos = (/** @type {any} */ w) => hypot(w.x - q.x, w.z - q.z);
+  for (const w of gente.filter((k) => k !== q && k.quien !== 'tu' && !hermanos.has(k.s) && (lejos(k) > 5 || k.s.ronda) && lejos(k) < 28 && visitas.puede(k.s)).sort((a, b) => lejos(a) - lejos(b))) {
+    if (l.length > 2) break;
+    for (const [a, d] of w.alto < 3 ? OYE_NINO : OYE_GRANDE) {
+      const x = q.x + sin(q.g + a) * d, z = q.z + cos(q.g + a) * d;
+      if (!tapa.libre(V(x, q.y + 1.3, z), 0.8) || [...gente.filter((k) => k !== w && k.anda < 0.1), ...l].some((k) => hypot(k.x - x, k.z - z) < 2.3)) continue;
+      const i = l.length, gesto = (/** @type {number} */ u) => alCompas(u, i, q.s.afina ?? 0);
+      if (![0, 1, 2, 3, 4, 5, 6].some((mas) => visitas.manda(w.s, [x, z], frente, gesto, 1.5 + i * 0.7 + mas) !== null)) continue; // si alguien se le cruza, sale un poco después
+      l.push({ ...w, x, z, y: q.y, anda: 0, g: atan2(frente[0] - x, frente[1] - z) });
+      break;
+    }
+  }
+  return l;
+}
+/** Se mece al compás del que toca; cuando la canción se acaba y él afina (`k`), aplaude. */
+const alCompas = (/** @type {number} */ u, /** @type {number} */ i, /** @type {number} */ k) => { const m = 0.24 + 0.24 * sin(u * 7.2 + i), mano = { capas: [[TOMA.junta, k], [TOMA.abre, k * m]] }; return { mece: 1.5 * (1 - 0.6 * k) * sin(u * 2.6 + i * 0.5), ladea: 0.1 * sin(u * 2.6 + i * 0.5 - 0.5), ...(k > 0.01 && { manos: [mano, mano] }) }; };
 /** De 0 a 1 entre a y b, y de vuelta entre c y d. */
 const entre = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ c, /** @type {number} */ d, /** @type {number} */ t) => paso(a, b, t) * (1 - paso(c, d, t));
-const { hypot, atan2, cos, sin, max, min, PI } = Math, V = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => new T.Vector3(x, y, z), fijo = (/** @type {T.Vector3} */ p) => () => p;
+const { abs, hypot, atan2, cos, sin, max, min, PI } = Math, V = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => new T.Vector3(x, y, z), fijo = (/** @type {T.Vector3} */ p) => () => p;
 /** Un punto de alguien, a tanto de su alto; se mueve con él. */
 const de = (/** @type {any} */ q, k = 0.55) => () => { const m = q.s.obj.matrixWorld.elements; return V(m[12], m[13] + q.alto * k, m[14]); };
 const corto = (/** @type {number} */ a) => atan2(sin(a), cos(a));
@@ -37,25 +62,30 @@ const corto = (/** @type {number} */ a) => atan2(sin(a), cos(a));
 const deCara = (/** @type {any} */ q, mas = 0) => max(-1.5, min(1.5, corto(q.g + mas)));
 
 /**
- * @typedef {{ gente: any[], hermanos: Set<any>, v: any, tapa: any, vidrios: any, manos: (q: any) => () => T.Vector3 }} Hay
- * @typedef {{ dura: number, pasos: import('./tomas.js').Mirada[], cada?: (t: number, dt: number) => void, con?: string[], quienes?: any[], sigue?: any, en?: () => number }} Toma
+ * @typedef {{ gente: any[], hermanos: Set<any>, v: any, tapa: any, vidrios: any, visitas: any, manos: (q: any) => () => T.Vector3 }} Hay
+ * @typedef {{ dura: number, pasos: import('./tomas.js').Mirada[], gente?: any[], cada?: (t: number, dt: number) => void, con?: string[], quienes?: any[], sigue?: any, en?: () => number }} Toma
  */
 /** @type {Record<string, (h: Hay) => Toma | null>} */
 export const GUION = {
-  /** La canción de la plaza: las patitas en las cuerdas, quien se queda a oírla y se mece con ella, y la cámara que baja hasta ellos. En cada mapa se entra distinto. */
-  cancion({ gente, hermanos, manos, v }) {
-    const cerca = (/** @type {any} */ q) => gente.filter((w) => w !== q && !hermanos.has(w.s) && hypot(w.x - q.x, w.z - q.z) < 13 && w.anda < 0.5), q = gente.filter((w) => w.s.toca && !hermanos.has(w.s)).sort((a, b) => cerca(b).length - cerca(a).length)[0];
+  /** La canción de la plaza: las patitas en las cuerdas, y quienes la oyen, que se acercan caminando, se mecen con ella y al final vuelven a lo suyo. En cada mapa se entra distinto. */
+  cancion({ gente, hermanos, manos, v, tapa, visitas }) {
+    const q = gente.find((w) => w.s.toca && !hermanos.has(w.s) && w.anda < 0.1);
     if (!q) return null;
-    // Quien lo oye: el que más se mueve de los que están cerca y no le dan la espalda a la cámara.
-    const todos = cerca(q), oyen = todos.filter((w) => cos(w.g) > -0.2).sort((a, b) => b.mueve - a.mueve), o = oyen.find((w) => hypot(w.x - q.x, w.z - q.z) < 9) ?? oyen[0], g = deCara(q), m = manos(q);
-    const cuerpo = (/** @type {number} */ t, dg = 0.1) => ({ t, a: de(q, 0.6), alto: 7.8, giro: g + dg, alza: 0.1, corre: 0.3, ve: [q] }), cuerdas = (/** @type {number} */ t, dg = 0.1, alto = 2.5) => ({ t, a: m, alto, giro: g + dg, alza: 0.14, corre: 0.16, pega: 2.4, firme: true }), oye = (/** @type {number} */ t) => (o ? { t, a: de(o, 0.62), alto: 5.6, giro: deCara(o), alza: 0.08, corre: 0.24, ve: [o] } : cuerpo(t, -0.3));
-    const juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza) => ({ t, a: () => (o ? de(q, 0.6)().lerp(de(o, 0.6)(), 0.4) : de(q, 0.8)()), alto, giro: o ? (g + deCara(o)) / 2 : g, alza, corre: 0.12, ve: o ? [q, o] : [q] });
+    const vienen = seAcercan(q, { gente, hermanos, tapa, visitas }), cerca = gente.filter((w) => w !== q && !hermanos.has(w.s) && !vienen.some((k) => k.s === w.s) && w.s.anda1 && hypot(w.x - q.x, w.z - q.z) < 7 && w.anda < 0.05);
+    if (vienen.length + cerca.length < 1) return null;
+    // Se busca el camino con cada quien donde va a estar.
+    const estan = gente.map((w) => vienen.find((k) => k.s === w.s) ?? w), oyen = [...vienen, ...cerca], o = oyen[0], g = deCara(q), m = manos(q), quieto = (/** @type {any} */ w, k = 0.6) => fijo(V(w.x, w.y + w.alto * k, w.z)), x = oyen.reduce((n, w) => n + w.x, q.x) / (oyen.length + 1), z = oyen.reduce((n, w) => n + w.z, q.z) / (oyen.length + 1);
+    const cuerpo = (/** @type {number} */ t, dg = 0.1) => ({ t, a: de(q, 0.6), alto: 7.4, giro: g + dg, alza: 0.1, corre: 0.24, ve: [q] }), cuerdas = (/** @type {number} */ t, dg = 0.1, alto = 2.5) => ({ t, a: m, alto, giro: g + dg, alza: 0.14, corre: 0.16, pega: 2.4, firme: true, pared: true, detalle: [q] });
+    const oye = (/** @type {number} */ t) => ({ t, a: quieto(o), alto: 5.4, giro: mezcla(o.g, g, 0.45), alza: 0.08, corre: 0.22, ve: [o], detalle: [q] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen.slice(0, 2)] });
     return {
-      dura: 44, con: [q.quien], quienes: [q.s], sigue: q.s,
-      cada: (t) => { for (const w of todos) { w.s.oye ??= { k: 0, hasta: 0 }; if (t > 1) w.s.oye.hasta = v.reloj + 0.5; } },
-      pasos: CANCION === 'cuerdas' ? [cuerdas(0, -0.12), cuerdas(9, 0.16, 2.9), cuerpo(19), oye(31), juntos(44, 10.5, 0.1)]
-        : CANCION === 'gente' ? [juntos(0, 15, 0.26), oye(12), cuerpo(23, -0.1), cuerdas(33), cuerdas(44, -0.1, 3.2)]
-          : [juntos(0, 17, 0.3), cuerpo(11), cuerdas(21), cuerdas(28, -0.12, 2.8), oye(44)],
+      dura: 46, con: [q.quien, ...oyen.map((w) => w.quien)], quienes: [q.s], sigue: q.s, gente: estan,
+      cada(t) {
+        visitas.quedense();
+        for (const w of cerca) { w.s.oye ??= { k: 0, hasta: 0 }; if (t > 1) w.s.oye.hasta = v.reloj + 0.5; }
+      },
+      pasos: CANCION === 'cuerdas' ? [cuerdas(0, -0.12), cuerdas(10, 0.16, 2.8), cuerpo(18), oye(30), juntos(46, 9, 0.12)]
+        : CANCION === 'gente' ? [juntos(0, 13, 0.2, -0.3), oye(12), cuerpo(22, -0.1), cuerdas(31), cuerdas(38, -0.1, 3), juntos(46, 9.5, 0.12, 0.2)]
+          : [juntos(0, 17, 0.3), cuerpo(12), cuerdas(21), cuerdas(28, -0.12, 2.8), oye(36), juntos(46, 9, 0.1)],
     };
   },
   /** Lo que cuenta la fogata: las brasas, quien cuenta por encima de la llama, los que oyen y, con las chispas, el cielo. */
