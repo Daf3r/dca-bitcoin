@@ -361,10 +361,7 @@ const CASA = { x: 0.2, z: -3.8, w: 10.4, h: 4.5, d: 5 }, FC = CASA.z + CASA.d / 
 /** El solar: la pradera, el camino de losas, el buzón, los árboles y el seto. La casa va aparte. */
 export function solar() {
   const m = new Modelo(), h = new Modelo(), v = new Modelo(), hal = [], G = new T.Group(), az = semilla(47);
-  const g = new T.Mesh(new T.PlaneGeometry(44, 14).rotateX(-PI / 2), mate({ vertexColors: false, color: '#7fb04e' }));
-  g.position.set(0, 0.01, 0.4);
-  g.receiveShadow = true;
-  G.add(g);
+  m.pon(new T.PlaneGeometry(44, 14, 44, 14).rotateX(-PI / 2), '#7fb04e', { y: 0.01, z: 0.4, de: 'zacate' });
   pradera(m, 36, 5.2, 13);
   // El camino de losas, de la puerta a la calle.
   for (let f = 0; f < 6; f++) for (let i = 0; i < 2; i++) m.bloque(1.25 + az() * 0.3, 0.16, 0.95 + az() * 0.12, az() < 0.5 ? '#e3d3ad' : '#d3c19a', { x: CASA.x - 0.68 + i * 1.4 + (f % 2) * 0.12 + f * 0.05, y: 0.06, z: FC + 1.25 + f * 1.12, ry: (az() - 0.5) * 0.16, r: 0.09 });

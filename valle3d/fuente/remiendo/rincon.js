@@ -4,11 +4,14 @@ import * as T from 'three';
 import { asiento } from './asiento.js';
 import { verdeVivo } from './hierbas-vivas.js';
 import { PROPIOS } from './lumbres.js';
+import { ESCUELA } from '../escuela.js';
 import { alfiletero, arbolDeOvillos, arbolGrande, florDeBoton, hebras, piedraDeFieltro, PIEZAS, pinoTejido } from './ovillo.js';
 import { PISADO } from './prado-cosido.js';
 import { retira } from './retira.js';
 import { Modelo, semilla } from './util.js';
 
+/** Las losas y la cerca de lápices de la escuela (escuela.js): ahí no nace nada. Lo que caía ahí gasta su azar igual, para que lo demás no se mueva. */
+const enLaEscuela = (x, z) => { const [a, b, g] = ESCUELA, c = Math.cos(g), s = Math.sin(g), u = Math.abs((x - a) * c - (z - b) * s), v = (x - a) * s + (z - b) * c; return v < 11 && (u < 1.3 || (u < 5.5 && Math.abs(v - 6.75) < 0.6)); };
 const mio = (x, z) => x > -24 && x < 34 && z > 57 && z < 104;
 
 export function rincon({ piso, veg }) {
@@ -19,9 +22,9 @@ export function rincon({ piso, veg }) {
     const { max, min } = o.geometry.boundingBox, alto = max.y, hierba = o.userData.raizCorta, s = Math.hypot(e[0], e[1], e[2]), id = `${x.toFixed(1)},${z.toFixed(1)}`;
     if (!vistos.has(id)) {
       vistos.add(id); k++;
-      const y = en(x, z), n = o.instanceMatrix.count;
+      const y = en(x, z), n = o.instanceMatrix.count, q = enLaEscuela(x, z) ? new Modelo() : m;
       if (alto > 2.6) { (n < 2 ? arbolGrande : alto > 3.4 ? pinoTejido : arbolDeOvillos)(m, x, y, z, s * 0.98, az, k); marca(x, z, 0.9 * s, 0.7); marca(x, z, 2.1 * s, 0.4); }
-      else if (hierba) { m.raso = true; /* (876) el zacate no hace sombra en ningún mapa, y este era el que más pesaba en las fiestas */ if (max.x - min.x > 0 && k % 5 === 0) florDeBoton(m, x, y, z, 0.8 + s * 0.4, az, k); else hebras(m, x, y, z, s * 1.05, az, k); m.raso = false; }
+      else if (hierba) { m.raso = true; /* (876) el zacate no hace sombra en ningún mapa, y este era el que más pesaba en las fiestas */ if (max.x - min.x > 0 && k % 5 === 0) florDeBoton(q, x, y, z, 0.8 + s * 0.4, az, k); else hebras(q, x, y, z, s * 1.05, az, k); m.raso = false; }
       else if (o.geometry.attributes.color && alto < 0.8) { piedraDeFieltro(m, x, y, z, s * 0.95, az); marca(x, z, 0.95 * s, 0.7); }
       else { alfiletero(m, x, y, z, s * 1.05, az, k); marca(x, z, 0.95 * s, 0.7); }
     }

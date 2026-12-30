@@ -12,9 +12,9 @@ import { mezcla, paso, semilla } from './util.js';
  * y sale por el arco de la muralla, que está a `SALE_AGUA` grados. Cada caída: [de, a, medio ancho arriba y abajo]. */
 export const SALE_AGUA = 64;
 const PUERTA = (() => { const [x, z] = en(0, SALE_AGUA, 0.2), [a, b] = en(0, SALE_AGUA, -1), L = Math.hypot(a - x, b - z), u = (a - x) / L, w = (b - z) / L; return { x, z, y: PENAS[0].piso(x), ry: Math.atan2(u, w), en: (d, y) => [x + u * d, y, z + w * d] }; })();
-const CAIDAS = [[[42.4, 32.4, -4], [42.1, 26.5, 1.2], 1.5, 1.75], [[40.3, 26.45, 4], [39.9, 21.3, 6.3], 1.15, 1.2], [[35.2, 19.6, 13.7], [35.6, 16.6, 15.7], 0.95, 1.1], [PUERTA.en(-0.5, 14.9), PUERTA.en(1.9, 12.85), 1.02, 1.3]];
+const CAIDAS = [[[42.4, 32.4, -4], [42.1, 26.5, 1.2], 1.5, 1.75], [[40.3, 26.45, 4], [39.9, 21.3, 6.3], 1.15, 1.2], [[35.2, 19.6, 13.7], [35.6, 16.6, 15.7], 0.95, 1.1], [PUERTA.en(-0.5, 14.9), PUERTA.en(1.9, 12.94), 1.02, 1.3]];
 /** Las pozas: dónde, medio ancho y medio hondo. */
-const POZAS = [[41.2, 26.5, 2.6, 1.9, 1.8], [35.8, 16.62, 16.7, 1.75, 1.15], [...PUERTA.en(2.6, 12.82), 2.2, 1.5], [39.95, 21.3, 6.42, 1.32, 0.66]]; // (879) la última, la pila que recibe la segunda caída al borde de la calle: caía en el pasto
+const POZAS = [[41.2, 26.5, 2.6, 1.9, 1.8], [35.8, 16.62, 16.7, 1.75, 1.15], [...PUERTA.en(2.6, 12.91), 2.2, 1.5], [39.95, 21.3, 6.42, 1.32, 0.66]]; // (879) la última, la pila que recibe la segunda caída al borde de la calle: caía en el pasto
 const AGUA = { ...VELOS, cabeza: `${EN_CANAL.cabeza}\n${HERVOR}`, color: `${VELOS.color.replace('if (cae > .01) {', `${EN_CANAL.color}\n      if (cae > .01) {`).replace('c *= mix(vec3(1.), vec3(.40', `if (vT > 1.001 && vT < 1.1 || vT > 1.5) { vec4 h = hervor(vT > 1.5 ? smoothstep(0., .62, vS.x) : (vT - 1.)*8.5 - .12); if (vT > 1.5 && h.w < .5) discard; c = mix(c, h.rgb, h.w); }\n      c *= mix(vec3(1.), vec3(.40`)}` };
 /** Lo que labraron para el agua: el brocal de cada poza y el pretil donde pasa por debajo de la subida. */
 export function cauce() {

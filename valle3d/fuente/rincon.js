@@ -15,8 +15,8 @@ const NENUFARES = [[25.0, 96.3, 0.46, 1], [26.0, 97.3, 0.38], [25.1, 97.6, 0.32]
 const PLATANILLOS = [[20.4, 93.8, 1.05], [39.0, 88.0, 0.95], [49.6, 90.2, 1.1], [27.9, 89.4, 0.85]];
 /** Los arbustos: [x, z, talla]. */
 const ARBUSTOS = [[30.4, 106.4, 1.15], [51.0, 92.0, 0.8], [52.2, 88.6, 1.05], [41.0, 86.6, 0.7], [36.2, 86.0, 0.9], [27.0, 86.8, 0.8], [19.6, 98.7, 0.7]];
-/** En la orilla del poniente: detrás del pescador le tapaba el sombrero, y del otro lado pasan los hermanos con sus barquitos. */
-export const SAUCE = { x: 22.3, z: 86.8, s: 1.02 };
+/** En la orilla del poniente: detrás del pescador le tapaba el sombrero, y del otro lado pasan los hermanos con sus barquitos. De esta talla no asoma cortado por abajo en la vista de la escuela. */
+export const SAUCE = { x: 22, z: 87.8, s: 0.86 };
 /** Lo sembrado al azar que se retira de aquí: todo lo bajo de la orilla y de la ribera. Los pinos y los árboles se quedan. Y las dos matas que, desde la portada, tapaban la boca del río. */
 const mio = (x, z) => z > 69 && x > 14 && (aLaguna(x, z) < 8.5 || (lejosDelRio(x, z) < 2.3 && z < 95) || (x > 24 && x < 34 && z < 114.5));
 
