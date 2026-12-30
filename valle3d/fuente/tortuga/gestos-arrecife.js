@@ -107,7 +107,10 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
     };
   } else if (quien === 'caracolero') {
     const C = objeto(1, TUBA.r), eje = v3([1, 0, 0]), PUNTA = v3(TUBA.c).addScaledVector(eje.clone().applyQuaternion(en(...TUBA.r)), -TUBA.L / 2 - 1.5), brazo0 = v3(C.p0).sub(PUNTA), QS = en(0, -0.36, -0.56).multiply(new T.Quaternion().setFromAxisAngle(eje, 0.8)), RS = QS.clone().multiply(en(...TUBA.r).invert()), S = objeto(0), EZ = v3([0, 0, 1]);
-    haz.caracolero = (t, k) => { // se lleva a la boca el caracol grande, toma aire y sopla largo; después alza la tablita y la flecha da la vuelta: la marea sube
+    haz.caracolero = (t0, k) => { // se lleva a la boca el caracol grande, toma aire y sopla largo; después alza la tablita y la flecha da la vuelta: la marea sube
+      // (848) En una fiesta que lo espera, el guion dice cada cuadro en qué segundo de la vuelta va (`suena`); al callarse, vuelve a su reloj.
+      const U0 = b[0].userData; if (U0.suena !== undefined) { U0.corre = U0.suena - t0; U0.dicho = t0; U0.suena = undefined; }
+      const t = abs(t0 - (U0.dicho ?? -99)) < 1.2 ? t0 + U0.corre : t0;
       const [g, u] = uno(t, 5.8, 1), [h, w] = dos(t, 5, 0.7), aire = entre(u, 0.8, 1.5, 1.7, 2.2), sopla = entre(u, 1.7, 2.2, 4.4, 5), P = brazo0.clone().applyQuaternion(RS).add(W.set(2.6, 55.6 + 1.2 * sopla + 0.25 * sin(u * 31) * sopla, 38.6));
       C.va(g * k, P.toArray(), QS, { polo: [46, 26, -4] });
       cu.scale.x *= 1 + (0.055 * aire - 0.014 * sopla) * k; cu.scale.z *= 1 + (0.06 * aire - 0.018 * sopla) * k; cu.rotation.x -= (0.05 * aire + 0.07 * sopla) * k;

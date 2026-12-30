@@ -614,6 +614,49 @@ Qué hace cada uno está en `valle3d/fuente/tortuga/guiones-arrecife.js`, con su
 | 24 dic, las doce | `docemar` | Se abrazan y miran al cielo | buza, vidriero, surfito | los de la escena de siempre, sin el globero ni la maestra |
 
 - **En diciembre** cada rato dice en `aparta` quién se corre para que el portal no lo tape.
+
+**En las fechas del pueblo** · [848](campamentos/848-los-diez-en-las-fechas.md). El guion es el de siempre y ellos toman el turno de alguien (`fiestas-arrecife.js`); quién va a cada una lo cuida `tests/fechas_de_la_tortuga.mjs`.
+
+| Fecha | Momento | Quién | Qué pasa |
+|---|---|---|---|
+| 1 dic a 6 ene, de noche | `posada` | nidera (−20.4, 104.3) | Les alumbra la vuelta con su farol |
+| 23 dic | `compras` | redera | Va con los demás |
+| 24 dic | `tamales` | coquera, en su puesto, y lanchero | Una abre cocos para la masa; él llega con el pescado |
+| 25 dic | `estrena` | surfito (−42.6, 108.4) y lanchero | Una tabla nueva, todavía con su moño |
+| 31 dic | `limpia` | lanchero y coquera, en su puesto | Él barre; ella abre cocos para los que limpian |
+| 31 dic, la cena | `cena` | nidera y lanchero | Cenan y brindan |
+| 31 dic, a las 12 | `finde` | caracolero (−25.3, 101.2) | No come uvas: con la última campanada sopla el caracol |
+| 1 ene | `limpia` y `recalentado` | redera; lanchero | Junta los papelillos con el salabre |
+| 3 ene | `genesis` | vidriero | Mira los cubos al trasluz |
+| 6 ene | `guarda` | lanchero | Carga las cajas |
+| 17 ene | `abuelos` | cuidadora y lanchero | Una bandeja de cocadas para la abuela |
+| 15 ene a 28 feb, cada tercer día, 7:00 a 11:30 | `cafe` | cuidadora y lanchero | En la corta de café |
+| 14 feb | `amistad` | buza, lanchero y vidriero (−22.4, 104.4) | Los dos primeros bailan; el otro trae un corazón de vidrio de mar |
+| Último sábado de febrero | `boda` | caracolero y redera (−43.5, 107.3) | Se toca el caracol |
+| Una obra que se estrena | `inaugura` | cuidadora y lanchero | Miran cortar el listón |
+| Domingo de Ramos | `ramos` | coquera y redera | Cada una con su palma |
+| Jueves y Viernes Santo | `silencio` | cuidadora y nidera | Manos juntas. Solo respiran |
+| 23 abr | `lectura` | buza y coralero (−26.4, 105.4) | Él lee y levanta la vista |
+| 3 may | `cruz` | coquera y redera | Un coco para la cruz |
+| 10 may | `mananitas` y `almuerzo` | cuidadora y surfito; redera y lanchero | Él lleva el ramo |
+| 22 may | `pizza` | buza y lanchero | En el turno del cartero y del globero |
+| 17 jun | `padre` | lanchero (−26.6, 103.1) y surfito (−23.6, 105) | Le enseña un nudo; cada quien con su mecate |
+| 21 jun | `arbol` | coralero y cuidadora | El arbolito es un mangle |
+| 22 jun | `maestro` | buza y cuidadora | Le aplauden |
+| 5 y 6 ago | `adorna`, `elotes` y `baile` | lanchero, redera y vidriero; coquera y lanchero; buza, lanchero y coquera | En el baile, ella lleva el compás con dos medios cocos |
+| 7 sep | `moneda` y `ahuachapan` | vidriero y lanchero; nidera (−25.4, 104.4) y lanchero | De noche, el farol rojo de los nidos |
+| 14 sep | `antorcha` y `farolitos` | surfito y coralero (−43.2, 109.2); lanchero, vidriero y nidera | El farolito de uno es una botella |
+| 15 sep | `patria` | coralero y lanchero | Con su banderita |
+| 1 oct | `cuelga`, `pinata` y `dulces` | lanchero y surfito (−41.2, 104.6); redera y coquera; coquera y surfito | Cocadas para los oseznos |
+| 9 oct | `cartas` | buza (−26.4, 103.2) | Una botella con su mensaje |
+| 1 y 2 nov | `difuntos` y `velitas` | cuidadora y redera; nidera y lanchero | **Sin música** ni brincos |
+| 22 nov | `musicos` | coquera, buza y lanchero | Los medios cocos, con la guitarra |
+| Un cumpleaños | `cumple` | lanchero, nidera y buza | A quien sopla las velas nadie le toma el turno |
+| Domingos, ferias y visitas | `domingo`, `mejenga`, `mangos`, `atolada`, `telescopio`, `globos`, `fotografo` | redera; surfito; lanchero; cuidadora; caracolero; coralero; lanchero y buza | En el turno de uno de siempre |
+| Una meta cruzada | `meta` | caracolero y tres más | Ver [849](campamentos/849-la-meta-en-la-tortuga.md) |
+
+- **Del 26 de diciembre al 1 de enero** los Reyes pasan por la orilla, justo donde la redera tiende su red: esos días se corre a (−45.4, 108.5), y al `correo` no viene.
+- **No va ninguno** al desfile, a la calabiuza, al aniversario, a las palmas, a la playa, al concurso ni a la misa.
 - **Lo que hacen los cinco solo aquí** (la poza, las tortuguitas y el surf): [832](campamentos/832-la-poza-y-las-tortuguitas.md) y [833](campamentos/833-el-surf-en-la-arena.md).
 
 ## Los tres hermanos (cada día) · [670](campamentos/670-los-tres-hermanos.md)

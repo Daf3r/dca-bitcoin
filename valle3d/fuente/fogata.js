@@ -62,6 +62,6 @@ export function fogata({ pieza, lleva }) {
     },
     saca: () => [pieza('fogata', hoguera, X, suelo(X, Z), Z), pieza('leña', lena, X + 4.9, suelo(X + 4.9, Z + 2.3), Z + 2.3, -0.5), pieza('troncos de la fogata', () => troncos([[X - 4.3, Z - 3.2, 0.55, 2.6, 0.36], [X + 4.4, Z - 3.1, -0.55, 2.6, 0.36]]), 0, 0, 0)],
     lleva: palos,
-    mueve(t) { const k = llama(t); palos().forEach((o, i) => { const f = o.children[0].userData.llama; f.visible = i === 1 && k > 0.02; f.scale.setScalar(max(k, 0.01)); }); },
+    mueve(t) { const k = llama(t); palos().forEach((o, i) => { const f = o.children[0].userData.llama; f.visible = i === 1 && k > 0.02; f.material.uniforms.uCrece.value = max(k, 0.01); }); }, // crece desde el bombón, no por la varita
   });
 }

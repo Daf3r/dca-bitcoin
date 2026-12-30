@@ -7,13 +7,13 @@ import vm from 'node:vm';
 import { build } from '../valle3d/mundos.mjs';
 
 /** (831) La misma prueba, para los diez de la montaña tortuga: `MUNDO=tortuga`. `deNavidad`: lo que solo sale con el portal puesto; `una`: lo de la Nochebuena; `comal`: el rato que le gana al ánimo del precio;
- * `meta`: quién no falta en la fiesta de una meta (sin eso, todavía no la hacen ellos); `aparte`: los archivos que bajan después. */
+ * `meta`: quién no falta en la fiesta de una meta y cuántos de los diez van al menos; `aparte`: los archivos que bajan después. */
 const MAPA = process.env.MUNDO === 'tortuga' ? {
   id: 'tortuga', diez: ['cuidadora', 'nidera', 'coralero', 'buza', 'caracolero', 'lanchero', 'redera', 'coquera', 'vidriero', 'surfito'],
-  deNavidad: ['cantomar', 'cenamar', 'misamar', 'docemar'], una: ['cenamar', 'misamar', 'docemar'], comal: 'plancha', comparte: ['reparten'], meta: null, tu: 20, huesos: 20, aparte: ['valle-3d-los-diez-tortuga.js'],
+  deNavidad: ['cantomar', 'cenamar', 'misamar', 'docemar'], una: ['cenamar', 'misamar', 'docemar'], comal: 'plancha', comparte: ['reparten'], meta: { siempre: ['caracolero'], menos: {}, son: 4 }, tu: 20, huesos: 20, aparte: ['valle-3d-los-diez-tortuga.js'],
 } : {
   id: 'reino', diez: ['reina', 'pescalibros', 'ronda', 'aguadora', 'vidriera', 'cantero', 'colmenera', 'heraldo', 'juglar', 'halconera'],
-  deNavidad: ['villancico', 'cenareal', 'misareal', 'docereal'], una: ['cenareal', 'misareal', 'docereal'], comal: 'comal', comparte: [], meta: { siempre: ['heraldo', 'reina'], menos: { misareal: ['reina'] } }, tu: 26, huesos: 18, aparte: ['valle-3d-los-diez-reino.js', 'valle-3d-fiestas-reino.js'],
+  deNavidad: ['villancico', 'cenareal', 'misareal', 'docereal'], una: ['cenareal', 'misareal', 'docereal'], comal: 'comal', comparte: [], meta: { siempre: ['heraldo', 'reina'], menos: { misareal: ['reina'] }, son: 5 }, tu: 26, huesos: 18, aparte: ['valle-3d-los-diez-reino.js', 'valle-3d-fiestas-reino.js'],
 };
 
 if (process.env.CAIDA) {
@@ -212,7 +212,7 @@ const lista = (/** @type {any[]} */ l) => l.map((s) => s.quien).join(', ');
 }
 
 // 5. La fiesta de una meta, de las tres clases, desde cada rato: la hacen ellos, y a nadie se le encima otro mientras corren a su sitio.
-if (MAPA.meta) {
+{
   let menos = 99, mas = 0, n = 0;
   for (const k of RATOS) for (const nav of [false, true]) for (const cual of ['etapa', 'principal', 'campamento']) {
     if (!nav && MAPA.deNavidad.includes(k)) continue;
@@ -221,10 +221,10 @@ if (MAPA.meta) {
     m1.pon('meta', false, cual, nav);
     const suyos = new Set();
     for (let t = 20; t < 32; t += 0.1) { m1.mueve(t); g1.anima(t, [0, 0], false, null); m1.remata(t); if (t > 24) for (const s of g1.todos) if (s.obj.visible && DIEZ.includes(s.quien)) suyos.add(s.quien); }
-    for (const q of MAPA.meta.menos[/** @type {'misareal'} */ (k)] ?? MAPA.meta.siempre) assert.ok(suyos.size >= 5 && suyos.has(q), `meta (${cual}) desde ${k}: falta ${q}; están ${[...suyos]}`);
+    for (const q of MAPA.meta.menos[/** @type {'misareal'} */ (k)] ?? MAPA.meta.siempre) assert.ok(suyos.size >= MAPA.meta.son && suyos.has(q), `meta (${cual}) desde ${k}: falta ${q}; están ${[...suyos]}`);
     menos = Math.min(menos, suyos.size); mas = Math.max(mas, suyos.size); n++;
   }
-  ok(`en ${n} fiestas de meta, desde cada rato, salen de ${menos} a ${mas} de los diez, siempre con la reina y, menos en la misa del gallo, con el heraldo`);
+  ok(`en ${n} fiestas de meta, desde cada rato, salen de ${menos} a ${mas} de los diez, ${MAPA.id === 'reino' ? 'siempre con la reina y, menos en la misa del gallo, con el heraldo' : `siempre con ${MAPA.meta.siempre}`}`);
 }
 
 // 6. Cada rato tiene su cartel, y ningún nombre tapa uno de siempre.

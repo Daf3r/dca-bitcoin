@@ -91,9 +91,9 @@ export function rotulo() {
   for (const s of [-1, 1]) { concha(m, MAR.coral, { x: s * 1.72, y: -0.4, z: 0.04, s: 0.8, rz: -s * 0.3 }); m.es('metal', () => { for (const y of [-0.3, 0.3]) m.esfera(0.035, '#8b9aa3', { x: s * 1.28, y, z: 0.06, n: 7 }); }); }
   m.es('soga', () => [...'CIRCO'].forEach((q, i) => LETRAS[q].forEach((l) => m.tubo(l.map(([x, y]) => [(i - 2) * 0.46 + x, y, 0.12]), 0.07, i % 2 ? MAR.miel : MAR.cal, { n: 7, tramos: l.length * 3 }))));
   // Cuelga de dos cabos, del techo.
-  m.es('soga', () => { for (const s of [-1, 1]) m.tubo([[s * 1.0, 0.44, 0], [s * 0.42, 1.7, -0.98]], 0.03, MAR.soga, { n: 5, tramos: 1 }); });
+  m.es('soga', () => { for (const s of [-1, 1]) m.tubo([[s * 1.0, 0.44, 0], [s * 0.38, 1.12, -1.44]], 0.03, MAR.soga, { n: 5, tramos: 1 }); });
   const G = arma(m);
-  G.position.set(0, ALERO + 2.05, 2.62); // arriba de la entrada: más abajo lo tapaba el sombrero del malabarista
+  G.position.set(0, ALERO + 2.75, 2.1); // bien arriba de la entrada: más abajo lo tapaban los sombreros de quienes actúan
   G.rotation.x = -0.16;
   G.scale.setScalar(0.84);
   return enCapa(G);

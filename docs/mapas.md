@@ -87,7 +87,7 @@ Al 30 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`
 | Montaña, campamentos y pueblo | Sí | Sí [651 a 653] | Sí [661, 662, 667] | En rama [830] |
 | Diez vecinos propios | Los de siempre | Sí [720] | Sí [665, 666] | En rama [831] |
 | Los hermanos y Puppy | Sí | Sí [680] | Sí [686] | En rama [832, 833] |
-| Fiestas | Sí | Sí [654] | Sí [669] | A medias, en rama [847]; faltan sus diez vecinos en las fechas |
+| Fiestas | Sí | Sí [654] | Sí [669] | En rama, con sus diez vecinos [847 a 849] |
 | Textura media | En rama [869] | En rama [869] | En rama [869] | En rama [835, 844] |
 | Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | En rama, con telas propias [844] |
 | La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | En rama, con sus colores [840] |

@@ -11,7 +11,9 @@ import { oso } from './osos.js';
 import { JUEGA, MIDE } from './peluche-lugares.js';
 import { abrePuerta } from './pasos-arrecife.js';
 import { PISO } from './pueblo.js';
-import { deja, SUYAS } from './suyas-arrecife.js';
+import { deja, SUYAS, TABLA } from './suyas-arrecife.js';
+import { fiestas } from './fiestas-arrecife.js';
+import { mono } from './cosas-fechas.js';
 import { paso } from './util.js';
 import { CORREN } from './vida.js';
 
@@ -87,7 +89,7 @@ export const anchos = { vidriero: 0.9, caracolero: 0.7, buza: 0.6, nidera: 0.65,
 const SE_SIENTA = ['equilibrio', 'cocofrio'];
 
 /** @param {any} c las manos del motor (momentos.js: `suma`) */
-export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFuente, GUION, hoy }) {
+export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFuente, GUION, hoy, invita, reloj }) {
   /** Del 1 de diciembre al 6 de enero, con el portal puesto: lo que quedaba detrás de su techo se corre. */
   const conPortal = () => { const d = String(hoy().hoy).slice(5); return d >= '12-01' || d <= '01-06'; };
   /** Los de siempre que ese rato descansan: todos los que no se nombran. */
@@ -96,10 +98,12 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
 
   // ── El puesto de quien no se lleva todo cuando camina ── El carretón, la tabla y la red tienen su sitio de siempre en la plaza; con el portal, otro.
   const PUESTO = { coquera: [[-19.9, 104.3, -0.35], [-20.4, 101.7, -0.35]], surfito: [[-26.9, 106.3, -0.45], [-29.2, 107.2, -0.3]], redera: [[-45, 110.9, 0.1], [-45, 110.9, 0.1]] }, ANCHO = { redera: 1.1 };
-  const puesto = (q) => PUESTO[q][conPortal() ? 1 : 0];
+  /** (848) Del 26 de diciembre al 1 de enero los Reyes pasan por la orilla, justo donde ella tiende la red: se corre hacia la fuente. */
+  const pasanReyes = () => { const f = String(hoy().hoy).slice(5); return f >= '12-26' || f <= '01-01'; };
+  const puesto = (q) => (q === 'redera' && pasanReyes() ? [-45.4, 108.5, 0.12] : PUESTO[q][conPortal() ? 1 : 0]);
   /** En su puesto y con lo suyo. `mas`: algo encima de su oficio. */
   const enSuPuesto = (q, gira = 0, mas = {}) => [...puesto(q), oficio(gira, mas), ANCHO[q] ? { ...SUYO, ancho: ANCHO[q] } : SUYO];
-  const suya = (q) => { const [x, z, ry] = puesto(q); return deja(de[q], P(`lo de ${q}${conPortal() ? ' en diciembre' : ''}`, () => { const o = SUYAS[q](); o.scale.setScalar(TALLA[q] / 100); return o; }, x, z, ry)); };
+  const suya = (q, aqui) => { const [x, z, ry] = aqui ?? puesto(q); return deja(de[q], P(`lo de ${q}${aqui ? ` en ${x}` : q === 'redera' && pasanReyes() ? ' con los Reyes' : conPortal() ? ' en diciembre' : ''}`, () => { const o = SUYAS[q](); o.scale.setScalar(TALLA[q] / 100); return o; }, x, z, ry)); };
 
   /** La ropa de lluvia: se cose la primera vez y va con su dueño. */
   const tapado = (q) => cinne(q, 'lluvia', 0, () => de[q].viste(`lluvia-${q}`)), jicaras = (...l) => l.map((q) => lleva(q, 'jicara', 1, () => K.jicara('#7a4424'), V.vaso)), enMano = (k, hace, ...l) => l.map((q) => lleva(q, k, 1, hace, V.vaso));
@@ -251,17 +255,17 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
     // ── Con los tres hermanos en la plaza (tres-plaza.js) ── Ellos hacen lo suyo; los de aquí los acompañan sin meterse.
     // De 11:25 a 12:15, cuando le ayudan al cartero. La abuela se queda donde la pone su guion: un paso más acá, por ahí llegan ellos. La de los cocos viene hasta el almuerzo: su puesto les cierra el paso a la librería.
     correo: () => {
-      const g = GUION.reparten(), { cartero, maestra, abuela } = g.estan, estan = { cartero, maestra: [-21.95, ...maestra.slice(1)], abuela, buza: [-29.5, 102.4, -0.3, oficio(-0.05), SUYO], redera: enSuPuesto('redera', 0.1), coralero: [-26.2, 101.6, -0.25, oficio(-0.1), SUYO] };
-      return { ...g, estan, fuera: fuera(estan, 'osezna', 'osezno', 'panadera'), saca: () => [...(g.saca?.() ?? []), suya('redera')] };
+      const g = GUION.reparten(), { cartero, maestra, abuela } = g.estan, estan = { cartero, maestra: [-21.95, ...maestra.slice(1)], abuela, buza: [-29.5, 102.4, -0.3, oficio(-0.05), SUYO], ...(pasanReyes() ? {} : { redera: enSuPuesto('redera', 0.1) }), coralero: [-26.2, 101.6, -0.25, oficio(-0.1), SUYO] };
+      return { ...g, estan, fuera: fuera(estan, 'osezna', 'osezno', 'panadera'), saca: () => [...(g.saca?.() ?? []), ...(estan.redera ? [suya('redera')] : [])] }; // (si pasan los Reyes, ella no viene: donde se corre, los chicos corretean)
     },
-    // De 12:15 a 13:30, el almuerzo: la mesa, el cartero y la panadera son los de su guion. La de los cocos los atiende.
+    // De 12:15 a 13:30, el almuerzo: la mesa, el cartero y la panadera son los de su guion. La de los cocos los atiende. (El 5 y el 6 de enero la buza no viene: en su sitio están los Reyes, ya junto al portal.)
     almuerzoplaya: () => {
       const g = GUION.comen(), [px, pz, pry, sirve, suyo] = g.estan.panadera, [cx, cz, cry, cuenta, op] = g.estan.cartero;
       // (834) Mientras llegan, la mesa no está sola: la panadera los llama desde la cabecera y el cartero les hace señas de que ya está servido.
       const vienen = (t) => { const c0 = hoy().ratos?.comen?.c0, falta = c0 === undefined ? -1 : ((c0 - (hoy().s ?? t) + 5400) % 3600) - 1800; return entre(falta, 0.2, 1.6, 90, 91); }; // `s` va de 0 a 3600
       const llama = (t, s) => { const k = vienen(t), u = ciclo(t, 6.4), alza = k * entre(u, 0.4, 1.3, 4.2, 5.2), base = sirve(t, s); return k < 0.01 ? base : { ...base, manos: [{ capas: [[V.junta, 1 - alza], [V.pregon, alza]].filter(([, q]) => q > 0.01) }, base.manos[1]], gira: (base.gira ?? 0) + k * 0.55, cielo: 0.1 * alza, mece: (base.mece ?? 0) + 0.55 * alza * sin(t * 3.4), prepara: 0.18 * alza * (0.5 + 0.5 * sin(t * 3.4)) }; };
       const senas = (t, s) => { const k = vienen(t), u = ciclo(t + 2.6, 7.2), base = cuenta(t, s), alza = k * entre(u, 0.4, 1.3, 3.6, 4.6); return k < 0.01 ? base : { ...base, manos: base.manos.map((m, i) => ({ capas: [...(m?.capas ?? []).map(([q, w]) => [q, w * (1 - k)]), [i ? V.panza : V.recibe, i ? 0.6 * k : alza]].filter(([, w]) => w > 0.01) })), gira: (base.gira ?? 0) * (1 - k) + 0.45 * k, baja: (base.baja ?? 0) * (1 - k) }; };
-      const estan = { cartero: [cx, cz, cry, senas, op], panadera: [px, pz, pry, llama, suyo], coquera: enSuPuesto('coquera', -0.1), buza: conPortal() ? [-29.4, 108.4, 0.35, oficio(0.05), SUYO] : [-51.2, 102.4, 0.4, oficio(0.05), SUYO], coralero: [-44.6, 108.6, 0.35, oficio(-0.1), SUYO] };
+      const estan = { cartero: [cx, cz, cry, senas, op], panadera: [px, pz, pry, llama, suyo], coquera: enSuPuesto('coquera', -0.1), ...(/01-0[56]$/.test(String(hoy().hoy)) ? {} : { buza: conPortal() ? [-29.4, 108.4, 0.35, oficio(0.05), SUYO] : [-51.2, 102.4, 0.4, oficio(0.05), SUYO] }), coralero: [-44.6, 108.6, 0.35, oficio(-0.1), SUYO] };
       return { ...g, estan, fuera: fuera(estan), saca: () => [...g.saca(), suya('coquera')] };
     },
     // De 13:30 a 14:25, los días que duermen aquí la siesta. La abuela, el cartero y el osezno siguen con ellos; al otro trompo juega el de la tabla.
@@ -301,6 +305,9 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
       return { ...g, estan, fuera: [...fuera(estan), 'pescador'], lleva: () => g.lleva().filter((o) => van.has(o.userData.quien)) };
     },
   };
+  // (848) Las fechas del pueblo. El moño va en la tabla, a un lado de quien la estrena.
+  const DE_MANO = { pescado: K.pescadoEnMano, coco: K.coco, monoDeTabla: ([x, z, ry]) => P('moño de la tabla', () => { const g = new T.Group(), o = mono(); o.position.set(TABLA[0], 78, TABLA[2] + 5.4); g.add(o); g.scale.setScalar(TALLA.surfito / 100); return g; }, x, z, ry) };
+  Object.assign(G, fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, de, hoy, reloj, P: DE_MANO, suya, enSuPuesto, SUYO, oficio, sonrie, aplaude, reza, brinco }));
   // En diciembre el árbol grande está en medio de la puerta de la derecha.
   for (const [k, hace] of Object.entries(G)) G[k] = (...args) => { abrePuerta(conPortal()); return hace(...args); };
   return G;
