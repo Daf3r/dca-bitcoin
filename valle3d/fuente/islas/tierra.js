@@ -20,11 +20,16 @@ export const SUELO = {
     c=mix(c,vec3(.103,.214,.172)+.082*g1.x,moja);
     float bancal = smoothstep(1.,1.24,borde)*(1.-smoothstep(1.86,2.61,borde));
     bancal *= (1.-clamp(1.36*max(sen,moj)+roca+vZona.z,0.,1.)) * smoothstep(.57,.91,nm.y);
-    float flor = .5+.5*sin(1.73*P.z+.31*P.x+2.34*hn);
+    // Curvas de nivel de la loma. El borde de cada rodal se deshilacha
+    // con el mismo grano fino que ya usa la tierra.
+    float surco=1.38*P.y-19.8*borde+.083*P.x+1.14*sin(.176*P.z+.096*P.x)+.47*sin(.36*P.x-.26*P.z);
+    float coto=.5+.31*sin(.23*P.x+.13*P.z)+.19*cos(.35*P.z-.1*P.x);
+    float flor=sin(surco+1.73*(m2-.5)+.83*(hf-.5))+.83*(roto-.5)+.4*(m1-.5);
     vec3 hierbaAlta = mix(vec3(.31,.64,.182),vec3(.16,.445,.201),m2);
-    vec3 macizo = mix(vec3(.471,.246,.723),vec3(.949,.598,.229),smoothstep(.42,.59,hn));
-    float fila = .7+.17*flor+.16*hf;
-    vec3 flores = mix(hierbaAlta,macizo,smoothstep(.53,.63,m1)*smoothstep(.41,.64,flor+.38*hf));
+    vec3 macizo=mix(vec3(.456,.206,.701),vec3(.975,.464,.115),smoothstep(.39,.61,coto+.36*(hn-.5)));
+    float manchon=smoothstep(.34,.63,m1+.46*(m2-.5)+.21*(roto-.5))*smoothstep(.15,.75,flor);
+    float fila=.82+.13*manchon+.105*hf;
+    vec3 flores=mix(hierbaAlta,macizo,manchon);
     // A ras del bancal aparecen los pétalos y la sombra de las hojas, en el mismo suelo.
     float grano = smoothstep(.064,.37,hierba+.16*(hf-.5));
     float cerca = 1.-smoothstep(.054,.185,length(fwidth(P.xz)));
@@ -35,7 +40,7 @@ export const SUELO = {
     float trazo = length(local);
     float florcita = (1.-smoothstep(.083,.224,trazo))*step(.36,centro.y);
     vec3 petalo = mix(vec3(1.,.84,.74),vec3(.876,.751,1.),centro.x);
-    flores = mix(flores,petalo,cerca*florcita*flor*smoothstep(.33,.78,m1));
+    flores = mix(flores,petalo,cerca*florcita*manchon);
     c = mix(c,fila*flores,.77*bancal*(1.-.38*uSeca));
   }`,
 };
