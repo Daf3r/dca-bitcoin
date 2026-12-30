@@ -6,7 +6,7 @@ const pide = (n) => { const url = new URL(n, import.meta.url); url.search = new 
 
 export const tresD = () => puesto === '3d' || (puesto !== '2d' && window.libroEfectos.tarjeta());
 /** Antes de montar, si nadie lo pidió a mano: la tarjeta de ayer puede no estar hoy (un navegador que apagó la aceleración). */
-export const sigueLaTarjeta = () => puesto === '3d' || window.libroEfectos.tarjeta(true);
+export const sigueLaTarjeta = () => puesto === '3d' || (puesto !== '2d' && window.libroEfectos.tarjeta(true));
 /** (656) En el reino, donde no está el valle en 3D se queda su foto, con lo de cada libro encima (foto-fija.js); en el valle de siempre, el dibujo. */
 function miraFoto() {
   if (!window.libroEfectos.conFoto) return;

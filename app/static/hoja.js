@@ -214,7 +214,7 @@ function guardarBorrador() {
 }
 hoja.addEventListener('input', guardarBorrador);
 hoja.addEventListener('change', guardarBorrador);
-hoja.addEventListener('click', (e) => { if (e.target.closest('#h-tipo, #h-sentido, #h-destino, #h-dia')) guardarBorrador(); });
+hoja.addEventListener('click', (e) => { if (e.target.closest('#h-tipo, #h-sentido, #h-destino, #h-dia, #h-qf-todo')) guardarBorrador(); });
 
 // 116 · Solo al volver a pulsar Guardar en esta hoja, sin volver a
 // escribir automáticamente. Una nueva hoja es otra intención, aunque
@@ -712,6 +712,7 @@ function leerRenglon() {
   fijarFecha(v.fecha || hoy);
   const traslado = H.tipo === 'traslado', w = v.lugar === 'wallet' ? '' : v.lugar; // «Mi wallet» no es la última por nombre
   if (traslado) {
+    qf.automatico = false;
     H.sentido = v.alExchange ? 'a_exchange' : 'a_wallet';
     if (v.lugar) H.wallet = w;
     H.comision = v.comision ? String(v.comision) : '';
@@ -994,9 +995,10 @@ $('h-wallet-nueva').addEventListener('input', (e) => { H.walletNueva = e.target.
 const QF_PRIMERAS = 10; // a la vista al abrir; «Ver más» enseña hasta el tope
 const QF_TOPE = 30; // con mil compras en Quantfury, la hoja no pinta mil filas
 const CLAVE_QF = 'libro.hoja.quantfury';
-const qf = { marcadas: new Set(), puesto: '', ver: QF_PRIMERAS, clave: '', vistas: [] };
+// (892) Importa quién puso la cifra. Se puede escribir a mano exactamente lo que sugería la selección.
+const qf = { marcadas: new Set(), automatico: false, ver: QF_PRIMERAS, clave: '', vistas: [] };
 function reiniciarQf() {
-  Object.assign(qf, { puesto: '', ver: QF_PRIMERAS, clave: '', vistas: [] });
+  Object.assign(qf, { automatico: false, ver: QF_PRIMERAS, clave: '', vistas: [] });
   qf.marcadas.clear();
   let g = null;
   try { g = localStorage.getItem(CLAVE_QF); } catch { /* sin almacenamiento: según el ancho */ }
@@ -1023,7 +1025,8 @@ function pintarQf(lista) {
   const caja = $('h-qf');
   caja.hidden = !lista.length;
   if (!lista.length) {
-    if (qf.marcadas.size) { qf.marcadas.clear(); qf.puesto = ''; }
+    qf.marcadas.clear();
+    qf.automatico = false;
     return null;
   }
   const vistas = lista.slice(0, Math.min(qf.ver, QF_TOPE));
@@ -1038,6 +1041,7 @@ function pintarQf(lista) {
   for (const id of qf.marcadas) if (!ids.has(id)) qf.marcadas.delete(id); // lo que ya no está (se anuló, se retiró) deja de contar
   for (const inp of $('h-qf-lista').querySelectorAll('input')) inp.checked = qf.marcadas.has(Number(inp.dataset.id));
   const n = qf.marcadas.size;
+  if (!n) qf.automatico = false;
   const sats = vistas.reduce((a, x) => a + (qf.marcadas.has(x.id) ? x.enExchange : 0), 0);
   $('h-qf-n').textContent = `(${entero(lista.length)})`;
   $('h-qf-todo').textContent = n === vistas.length ? 'Quitar selección' : 'Seleccionar todo';
@@ -1057,9 +1061,12 @@ const lleganDe = (suma) => Math.max(0, suma - (leerSats(H.comision, true) || 0))
 /** Cambió la selección o su comisión: los sats pasan a ser lo que llega (sin selección, se vacían, salvo que los hayas escrito tú). */
 function aplicarQf() {
   const suma = qf.vistas.reduce((a, x) => a + (qf.marcadas.has(x.id) ? x.enExchange : 0), 0);
-  if (qf.marcadas.size) H.sats = String(lleganDe(suma) || '');
-  else if (H.sats === qf.puesto) H.sats = '';
-  qf.puesto = qf.marcadas.size ? H.sats : '';
+  if (qf.marcadas.size) {
+    // Una frase a medio escribir sigue bloqueando el envío hasta que se corrija.
+    if (linea.value && !linea.hasAttribute('aria-invalid')) limpiarLinea();
+    H.sats = String(lleganDe(suma) || '');
+  } else if (qf.automatico) H.sats = '';
+  qf.automatico = qf.marcadas.size > 0;
   $('h-sats').value = satsEnCampo(H.sats);
   H.estimado = false;
   limpiarError();
@@ -1154,8 +1161,12 @@ function pintarHojaTraslado() {
   $('h-cambia').hidden = true;
   // (70) Con compras seleccionadas, la ayuda empieza por su suma (y, si escribiste otra cifra, la que escribiste: la comisión de red ya va restada, 793).
   const llegan = marcadas && com.sats ? lleganDe(marcadas.sats) : 0;
-  const resta = !marcadas || !com.sats ? '' : !llegan ? ' La comisión es mayor que esa suma.' : d?.sats === llegan ? ` Menos ${entero(com.sats)} de comisión, ${llegan === 1 ? 'llega' : 'llegan'} ${entero(llegan)}.` : '';
-  const sel = !marcadas ? '' : `Seleccionaste ${marcadas.n === 1 ? '1 compra' : `${entero(marcadas.n)} compras`}: ${satsConUnidad(marcadas.sats)}.${resta || (d && d.sats !== marcadas.sats ? ` En los sats escribiste ${entero(d.sats)}.` : '')} `;
+  const resta = !marcadas || !com.sats ? ''
+    : com.sats > marcadas.sats ? ' La comisión es mayor que esa suma.'
+    : com.sats === marcadas.sats ? ' La comisión se lleva toda la suma.'
+    : qf.automatico ? ` Menos ${entero(com.sats)} de comisión, ${llegan === 1 ? 'llega' : 'llegan'} ${entero(llegan)}.` : '';
+  const escrito = d && !qf.automatico ? ` En los sats escribiste ${entero(d.sats)}.` : '';
+  const sel = !marcadas ? '' : `Seleccionaste ${marcadas.n === 1 ? '1 compra' : `${entero(marcadas.n)} compras`}: ${satsConUnidad(marcadas.sats)}.${resta}${escrito} `;
   // (793) Si la comisión no cabe por poco, lo más probable es que se retirara todo: se dice qué cifra cuadra.
   const cabe = Math.max(0, enExchange - com.sats);
   const ex = aWallet ? 'Quantfury' : 'el exchange'; // (70) hacia tu wallet, el exchange es Quantfury (palabras de la casa)
@@ -1577,12 +1588,13 @@ for (const [campo, otro] of [['h-comision','h-com-e-in'], ['h-com-e-in','h-comis
   alEscribirSats($(campo), valor => {
     H.comision = valor;
     $(otro).value = $(campo).value;
-    if (qf.marcadas.size && H.sats === qf.puesto) { aplicarQf(); return; } // los sats siguen siendo los de la selección: se le resta
+    if (qf.automatico) { aplicarQf(); return; }
     limpiarError();
     pintarHoja();
   });
 }
 alEscribirSats($('h-sats'), valor => {
+  qf.automatico = false;
   H.sats = valor;
   if (H.manda === 'atajo') H.manda = 'usd';
   H.estimado = false;
