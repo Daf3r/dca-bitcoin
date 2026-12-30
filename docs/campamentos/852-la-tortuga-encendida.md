@@ -41,5 +41,26 @@ node tests/elegir_mapa.mjs                   # las tarjetas, ir y volver
 node tests/arrancan_los_mapas.mjs            # cada paquete se arma
 ```
 
+## Para encenderla
+Un solo commit, cuando el dueño diga que sí:
+
+1. Quitar `obra: true` y poner en `desde` el día en que entre a `main` (`static/mapa.js`): ahí empiezan sus propias paradas.
+2. En `cambios.js`, arriba:
+
+```js
+  {
+    id: '2026-12-wz-la-montana-tortuga', // o el que toque: por encima del último
+    items: [
+      'Hay un mapa nuevo: la montaña tortuga. Se llama Marea, y el camino sube por su caparazón.',
+      'Fluffy, su cría, anda por la playa. Tócala y te responde.',
+      'Tiene su pueblo a la orilla del mar, diez vecinos, sus fiestas y sus sonidos.',
+      'De noche, otras tortugas salen del agua a poner sus huevos en la arena.',
+      'Se escoge en «Tu cuenta», en Apariencia.',
+    ],
+  },
+```
+
+`elegir_mapa` ya cuenta los mapas que haya: pasa con tres y con cuatro.
+
 ## Falta
-- Las fotos finales, la entrada de «Qué hay de nuevo» y quitar `obra`. `desde` es el día en que empiezan sus propias paradas: se pone el del día en que entre a `main`.
+- El pulido de los tres mapas, y después las fotos en grande.
