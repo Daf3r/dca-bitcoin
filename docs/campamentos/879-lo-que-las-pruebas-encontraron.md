@@ -54,8 +54,12 @@ Todas las fotos y los retratos se repiten una sola vez, con los mapas ya termina
 - **Los tres pericos.** Bajaron de lugar a comer hace unos lotes y la foto seguía mirando al anterior: en el remendado salía vacía. Al buscarlos apareció algo del mapa: un alfiletero del rincón (862) crecía justo donde comen, y dos quedaban metidos en él. Ya no nace ninguno ahí (`remiendo/rincon.js: dondeComen`), y la foto los ve de cerca en los tres mapas.
 - **El borde del prado, delante de los osos.** Las flores, las piedras y los cristales que hay ahora en primer plano tapaban a los hermanos en seis fotos de fechas, y la puerta en las firmas del reino. `reparto.fuera` aparta de una toma, por su nombre, esa pieza entera; en el mapa sigue donde estaba.
 - **La primera posada del reino** salía con los villancicos, sin los peregrinos: desde que el reino tiene sus diez vecinos, las tardes de diciembre sin posada son otra escena. La toma pide ahora la posada (`tp-posada`).
-- **El peso.** Con textura, una foto pesa más. Las grandes (la de espera, los fondos, el mirador y la sala) bajan un poco de calidad, sin que se note a su tamaño: la de espera, que es lo primero que se ve, casi vuelve a lo que pesaba.
-- **El reino tiene su propia ropa.** Las demás piezas sueltas (la luna, los recuerdos, los sellos, los pinos) son las del valle en los tres mapas, y no se repiten.
+- **La tarima que flota junto al castillo** salía cortada en el borde de los fondos de la entrada, de la foto del selector y de la primera lámina del libro, o tapaba el título. Ahí se aparta (`quita`); en la app sigue en su sitio.
+- **El quiosco nuevo del reino** cambió el escondite del gato, que quedaba cortado en su foto: esa toma mira ahora hacia él.
+- **El icono de la app no cambia.** El nuevo se ve igual a su tamaño, y en Android cambiarlo saca un aviso. Las pantallas de arranque del iPhone sí llevan el valle nuevo (`scripts/generar-arranque.mjs`).
+- **Un osezno en el aire, en el libro del reino.** En «bosque» se paraba más arriba que su amiga, porque esa ladera es más empinada. Ya venía así de antes. Los dos están ahora al mismo nivel, como en el remendado.
+- **El peso.** Con textura, una foto pesa más. Las grandes (la de espera, los fondos, el mirador, la sala y tres de «La red») bajan un poco de calidad, sin que se note a su tamaño: la de espera, que es lo primero que se ve, casi vuelve a lo que pesaba.
+- **El reino tiene su propia ropa.** Las demás piezas sueltas (la luna, los recuerdos, los sellos, los pinos) son las del valle en los tres mapas, y no se repiten. Tampoco las lomas de «Próxima parada» del reino, que son las mismas. Las del remendado sí son suyas: sus pinos son otros.
 
 ## Lo que se calculaba dos veces, o donde no se ve
 - **La roca del castillo** (reino): las grietas de cada punto se buscaban para el color y otra vez para el relieve, y también en los muros, donde no se ven. Ahora se buscan una vez, y en un muro solo si está junto a la roca.
@@ -66,6 +70,9 @@ Todas las fotos y los retratos se repiten una sola vez, con los mapas ya termina
 - `hermanos_tele` espera a que la tele esté lista: desde el [871](871-lo-que-se-baja-despues.md) las tomas del vuelo bajan al entrar en ella.
 - `nada_flota` acepta el mirador en vuelo del reino desde los 34 metros y no desde los 40: desde el [878](878-lo-que-seguia-liso.md) baja un poco para dejar libre el precio, y más en una pantalla tan baja como la de la prueba.
 - `paisajes_de_la_villa` mide el fondo del paisaje contra su distancia. El del remendado se acercó de 555 a 480 metros con el mismo tamaño a la vista, así que en metros todo mide menos. Con la regla nueva, al valle y al reino se les pide un poco más que antes.
+- `cerros_reino` busca nieve por su blanco. El cielo del reino es ahora azul y, antes de llegar al crema, pasa por casi blanco. La prueba lo distingue porque el cielo es igual de lado a lado y la nieve no: en el valle cuenta la misma nieve que antes, y en el reino, menos de 90 puntos de 73,200.
+- `postales_del_prado` mide el hueco entre la abeja y la flor. La pelusa nueva dejaba de 1 a 10 puntos de la panza dentro de lo que llamaba «rojo». Ahora pide además algo de azul, que el pétalo tiene y la panza no. El hueco es el mismo.
+- `el_puppy_chef`, con la red lenta, retenía el archivo de Puppy cuatro segundos por reloj, y en una máquina lenta llegaba antes de tiempo. Ahora lo suelta cuando la prueba ya vio el valle sin él.
 - `caminan_igual` guarda otra vez cuatro pasos, los de la misa, en los dos mapas donde se mide. Se acomodó la fila de la iglesia para que nadie le tape la cara a otro. Se miró en una tira de cuadros y con `movimiento.mjs --pares`: nadie se encima ni salta.
 
 ## Las que pintan sin tarjeta gráfica
