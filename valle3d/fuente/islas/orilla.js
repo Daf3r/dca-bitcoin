@@ -6,12 +6,15 @@ import { LUGARES } from './orilla-lugares.js';
 export { X0, Z0 } from '../orilla.js';
 
 const PIEZAS = 'orilla-islas';
-export function orilla(op) {
+export function orilla(op = {}) {
   const piezas = hay(PIEZAS);
   if (piezas) Object.assign(LUGARES, piezas.LUGARES);
   const o = paseo(op);
   if (piezas) return o;
   const { pon, prepara, llego, destruye } = o;
+  // En montar.js solo adelanta() usa estos turnos. La entrada pide 24 o 6 ms
+  // y la caminata de una compra, 9 o 14. La foto puede pedir todo de una vez.
+  const anticipo = op.ligero ? 4 : 7;
   const { get } = Object.getOwnPropertyDescriptor(o, 'alcanzado');
   let datos, llegada, pendiente, cargando, cerrada, lista, abierta, fallos = 0, reintento = 0;
   function arma() {
@@ -42,6 +45,9 @@ export function orilla(op) {
     pon(...a) { datos = a; pon(...a); arma(); },
     llego(m) { llegada = m; llego(m); },
     prepara(ms) {
+      // Con la portada a la vista solo se prepara lo que ya hay en el prado.
+      // Al entrar, arma() sustituye ese prado por las paradas con sus obras.
+      if (!lista && !op.foto && ms === anticipo) return prepara(ms);
       if (!lista) { baja(); abierta ||= fallos >= 3; }
       return (lista || abierta) && prepara(ms);
     },

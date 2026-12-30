@@ -21,8 +21,26 @@ const { outputFiles } = await build({
     export { engalana } from './engalana.js';
     export { embarca } from './guiones-mundo.js';
     export { U } from '../materiales.js';
+    export { orilla } from './orilla.js';
+    export { viajes, montajes } from 'pedidos-islas';
   ` },
-  plugins: [delMundo('islas', { cocido: 'crudo' })],
+  plugins: [{
+    // El resto de la maqueta precarga los módulos. Contamos solo las descargas
+    // pedidas por el adaptador de la orilla, con la red todavía vacía.
+    name: 'pedidos-islas',
+    setup(b) {
+      b.onResolve({ filter: /^(pedidos-islas|\.\/aparte\.js)$/ }, ({ path, importer }) => {
+        if (path === 'pedidos-islas' || importer === join(dir, 'orilla.js')) return { path: 'pedidos-islas', namespace: 'red' };
+      });
+      b.onLoad({ filter: /.*/, namespace: 'red' }, () => ({ contents: `
+        export const viajes = [], montajes = [], hay = () => null;
+        export const trae = async k => {
+          viajes.push(k);
+          return { LUGARES: { ensenada: { haz() { montajes.push('ensenada'); } } } };
+        };
+      ` }));
+    },
+  }, delMundo('islas', { cocido: 'crudo' })],
   target: 'es2022', platform: 'node', format: 'esm', write: false, bundle: true,
 });
 const carpeta = await mkdtemp(join(tmpdir(), 'apoyos-islas-'));
@@ -32,6 +50,7 @@ try {
   const mundo = await import(pathToFileURL(ruta));
   const { Scene, Vector3, barco, bandada, guardianes, llegan, visten } = mundo;
   llegan(visten);
+  await peticiones(mundo);
   const nave = barco({ compacto: true, semana: 4, orilla: bandada });
   const escena = new Scene(), guardia = guardianes();
   escena.add(nave.grupo, guardia.grupo);
@@ -205,4 +224,28 @@ function luzFija({ Scene, refugios, engalana, embarca, U }) {
   assert(real[0].distanceTo(real.at(-1)) > 16);
   assert(fija.every((p, i) => p.distanceTo(real[i]) < .0001), 'Ave suspendida al fijar la luz');
   console.log('Mismo aterrizaje con el reloj del Libro y con la luz fija en la tele.');
+}
+
+async function peticiones({ orilla, viajes, montajes }) {
+  for (const ligero of [true, false]) {
+    // Presupuestos de adelanta(), encuadra() y la caminata de una compra en montar.js.
+    for (const ms of [24, 6, ligero ? 9 : 14, undefined]) {
+      const o = orilla({ ligero });
+      const antes = viajes.length;
+      try {
+        const andando = ligero && ms === 24;
+        if (andando) o.pon({ lugares: [{ id: 'ensenada', x: 21, ancho: 42, region: 'costa' }], tu: 21 });
+        for (let i = 0; i < 3; i++) o.prepara(ligero ? 4 : 7);
+        assert.equal(viajes.length, antes, 'La portada solicitó las obras de la orilla');
+        if (andando) assert.equal(montajes.length, 0, 'Obra provisional montada antes del paseo');
+        assert.equal(o.prepara(ms), false, 'La cámara pasó antes de tener la orilla');
+        o.prepara(ms);
+        assert.deepEqual(viajes.slice(antes), ['orilla-islas']);
+        await Promise.resolve();
+        assert.equal(o.prepara(), true, 'La orilla no terminó de prepararse');
+        if (andando) assert.deepEqual(montajes, ['ensenada']);
+      } finally { o.destruye(); }
+    }
+  }
+  console.log('Portada sin descarga de la orilla. Una sola petición al ir o guardar una compra.');
 }
