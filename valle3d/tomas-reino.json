@@ -1,5 +1,6 @@
 {
   "lugar-estacion": {"reparto": {"sin": "todos", "tala": [[-98, 68, 6]]}},
+  "mapa": {"reparto": {"sin": ["tu", "ronda", "pescalibros"], "quita": [[50.5, 62, 4], [-31, 57.4, 4], [-38.2, 57, 4]]}},
   "lamina-primera": {"reparto": {"quita": [[50.5, 62, 4], [-31, 57.4, 4], [-38.2, 57, 4]]}},
   "gato-kiosco": {"p": [-44.1, 2.88, 103.9], "o": [-44.2, 1.76, 97.6]},
   "gato-cabana": {"p": [-9.0, 15.2, 45.6], "o": [-8.1, 13.4, 39.6]},
