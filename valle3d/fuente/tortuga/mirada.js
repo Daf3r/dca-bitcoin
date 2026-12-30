@@ -8,10 +8,9 @@ const PINTA = `float an = atan(q.y, q.x), he = ruido(vec2(an*6., rr*2.)), k = cl
     vec3 iris = mix(vec3(.010,.050,.095), vec3(.034,.365,.370), ba); iris = mix(iris, vec3(.24,.80,.64), smoothstep(.42, .92, k)*ba*(.55 + .45*he)); iris += vec3(.07,.30,.27)*smoothstep(.55, .78, k)*smoothstep(.97, .84, k)*(.45 + .55*ba); iris *= mix(1., .10, smoothstep(.88, 1., k)); propia = smoothstep(.40, .70, rr)*smoothstep(.86, .80, rr);
     iris = mix(iris, vec3(.008,.012,.030), smoothstep(.60, .34, rr)); col = mix(iris, vec3(.86,.83,.75), smoothstep(.86 - aa, .86 + aa, rr));
     luz = smoothstep(.150 + aa, .150 - aa, length((e - vec2(-.20, .27))*vec2(1., .9))) + .40*smoothstep(.065 + aa, .065 - aa, length(e - vec2(.22, -.20)));`;
-/** El globo, en su sombreador: `vPiel.xy`, por dónde va el punto, en radianes desde la pupila cuando mira al pueblo; `vPiel.z`, 3 el de la derecha y 4 el de la izquierda. La mirada cambia cada nueve segundos, despacio, y casi siempre vuelve al pueblo. */
-export const PINTA_OJO = `if (vPiel.z > 2.5) {
-      float tm = uReloj/9., i0 = floor(tm), mo = smoothstep(.0, .055, fract(tm)); vec2 A = azar2(vec2(i0, 4.)) - .5, B = azar2(vec2(i0 - 1., 4.)) - .5; A *= step(.42, azar1(vec2(i0, 9.))); B *= step(.42, azar1(vec2(i0 - 1., 9.)));
-      vec2 mira = mix(B, A, mo)*vec2(.42, .20), e = vPiel.xy, q = e - mira; float rr = length(q), aa = max(fwidth(rr), .004), luz = 0.; vec3 col;
+/** El globo, en su sombreador: `vPiel.xy`, por dónde va el punto, en radianes desde la pupila cuando mira al pueblo; `vPiel.z`, 3 el de la derecha y 4 el de la izquierda. `mira`, cómo se llama en el sombreador a dónde ven, en radianes (cara-viva.js, cria.js). */
+export const pintaOjo = (mira) => `if (vPiel.z > 2.5) {
+      vec2 mira = ${mira}, e = vPiel.xy, q = e - mira; float rr = length(q), aa = max(fwidth(rr), .004), luz = 0.; vec3 col;
       ${PINTA}
       diffuseColor.rgb = col*vColor.rgb; brilla = clamp(luz, 0., 1.)*smoothstep(.25, .8, vColor.g);
     }`;

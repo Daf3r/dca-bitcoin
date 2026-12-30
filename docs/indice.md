@@ -368,6 +368,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [840 · El mar turquesa](campamentos/840-el-mar-turquesa.md): de dónde sale el color del agua a cada hora, **las manchas sin orillas rectas** y la ensenada rosada.
 - [841 · Fluffy, la cría de la montaña](campamentos/841-fluffy-la-cria.md): quién es, **dónde está a cada hora**, los nombres de todas, el buceo y los dos lugares de la portada.
 - [842 · Los corales y la pared de atrás](campamentos/842-los-corales-y-la-pared-de-atras.md): los corales con poros, quién se asoma, **lo que solo se dibuja desde atrás** y las dos cosas raras.
+- [843 · Las caras vivas](campamentos/843-las-caras-vivas.md): **cuándo bosteza y a dónde mira la montaña**, la boca de las dos, Bruma contesta el saludo y qué pasa al tocarlas.
 - [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
 - [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.

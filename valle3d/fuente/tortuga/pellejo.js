@@ -3,7 +3,7 @@
 // y qué tanto obedece al que respira o saluda (w: respira.js). Así las escamas siguen al cuerpo por todos lados y nunca pasan por encima de un ojo.
 import * as T from 'three';
 import { mate, RUIDO } from './materiales.js';
-import { PINTA_OJO } from './mirada.js';
+import { pintaOjo } from './mirada.js';
 import { mueve } from './respira.js';
 import { enLargo } from './terreno.js';
 
@@ -28,15 +28,15 @@ export function cose(g, filas) {
 
 /** Por dónde va el camino encendido encima de ella: cada ocho metros, a la altura de los faroles. */
 const FAROLES = Array.from({ length: 13 }, (_, i) => { const { x, y, z } = enLargo(14 + i * 8).p; return [x, y + 1.6, z]; });
-/** Su piel. `escama`, cuánto mide una, en metros; `ojos`, dónde están (respira.js). El carey lleva -1 en `cuero.z`: va pulido y brilla; un escudo de la piel, -0.75. De día, un borde claro; de noche, la luna por un lado y el pueblo por abajo. */
-export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); return mate({}, {
+/** Su piel. `escama`, cuánto mide una, en metros; `ojos`, dónde están (respira.js); `B`, su boca (boca.js). El carey lleva -1 en `cuero.z`: va pulido y brilla; un escudo de la piel, -0.75. De día, un borde claro; de noche, la luna por un lado y el pueblo por abajo. */
+export const pielDeTortuga = (ojos, B, escama = 1.6) => { const m = mueve(ojos, B); return mate({}, {
   cabezaV: `attribute vec4 cuero; attribute float cierra; varying vec3 vPiel, vSuyo; ${m.cabeza}`, vertice: `vPiel = cuero.xyz; vSuyo = position; ${m.vertice}`,
-  cabeza: `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe; uniform float uReloj;\n${RUIDO}\nconst vec3 CAMINO[${FAROLES.length}] = vec3[${FAROLES.length}](${FAROLES.map((q) => `vec3(${q.map((n) => n.toFixed(1)).join(', ')})`).join(', ')});\nfloat rampa(float a, float b, float x){ float u = clamp((x - a)/(b - a), 0., 1.); return 6.*u*(1. - u)/(b - a); }\nvec3 celda(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = .5 + (azar2(i + g) - .5)*.62; float d = length(g + o - f); if (d < a) { b = a; a = d; id = i + g; } else if (d < b) b = d; } return vec3(a, b - a, azar1(id)); }`,
+  cabeza: `varying vec3 vPiel, vSuyo; uniform vec4 uCara; uniform vec3 uLuz, uLuzDe; uniform float uReloj;\n${B.cabeza}\n${RUIDO}\nconst vec3 CAMINO[${FAROLES.length}] = vec3[${FAROLES.length}](${FAROLES.map((q) => `vec3(${q.map((n) => n.toFixed(1)).join(', ')})`).join(', ')});\nfloat rampa(float a, float b, float x){ float u = clamp((x - a)/(b - a), 0., 1.); return 6.*u*(1. - u)/(b - a); }\nvec3 celda(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = .5 + (azar2(i + g) - .5)*.62; float d = length(g + o - f); if (d < a) { b = a; a = d; id = i + g; } else if (d < b) b = d; } return vec3(a, b - a, azar1(id)); }`,
   // De lo que sobresale la piel salen las luces y las sombras de cada escama (`normal`, abajo). `relieve`, lo menudo, en metros. `cuesta`, lo de filo marcado: su pendiente se saca punto por punto. Restando un punto y el de al lado,
   // que el aparato calcula de cuatro en cuatro, un surco de dos o tres puntos de ancho salía como costura a dientes.
   color: `vec2 q = vPiel.xy/${escama.toFixed(2)}; vec3 ce = celda(q), base = diffuseColor.rgb; float relieve = 0.; vec2 cuesta = vec2(0.); float brilla = 0., propia = 0., hay = smoothstep(.35, .75, vPiel.z)*step(vPiel.z, 2.5), chica = clamp(vPiel.z - 1., 0., 1.)*step(vPiel.z, 2.5), fina = (fwidth(q.x) + fwidth(q.y))*(1. + 1.3*chica), cara = smoothstep(33., 36.5, vMundo.z)*step(-1., vMundo.x)*step(vMundo.x, 18.);
     if (chica > .01) ce = mix(ce, celda(q*2.3 + 3.1), chica);
-    float orilla = fwidth(ce.y), cerca = smoothstep(1., .35, fina), dentro = smoothstep(.03 - orilla*.5, .26 + orilla*1.2, ce.y), junta = smoothstep(.11 + fina*.5 + orilla*.8, .02 - orilla*.8, ce.y)*(1. - smoothstep(.5, 1.1, fina))*smoothstep(.34, .12, orilla), mancha = ruido(vPiel.xy*.31 + 3.), poro = (ruido(vSuyo.xy*vec2(4.6, 5.2) + vSuyo.z*3.7) + ruido(vSuyo.zy*vec2(5.4, 4.4) - vSuyo.x*4.1))*.5 - .5;
+    float orilla = fwidth(ce.y), cerca = smoothstep(1., .35, fina), dentro = smoothstep(.03 - orilla*.5, .26 + orilla*1.2, ce.y), junta = smoothstep(.11 + fina*.5 + orilla*.8, .02 - orilla*.8, ce.y)*(1. - smoothstep(.5, 1.1, fina))*smoothstep(.34, .12, orilla), mancha = mix(ruido(vPiel.xy*.31 + 3.), ruido(vSuyo.xy*.21 + vSuyo.z*.17), cara), poro = (ruido(vSuyo.xy*vec2(4.6, 5.2) + vSuyo.z*3.7) + ruido(vSuyo.zy*vec2(5.4, 4.4) - vSuyo.x*4.1))*.5 - .5;
     // Cada escama con su tono, clara al medio y más honda en la orilla; la piel de entre escama y escama, pálida.
     base *= mix(1., .80 + .36*ce.z, hay*.8); base *= 1. + (.20*smoothstep(.42, .05, ce.x) - .20*(1. - dentro))*hay; base = mix(base, mix(base, vec3(.55,.68,.82), .52), junta*hay*.85); base *= .92 + .15*mancha + .10*poro*cerca;
     relieve = (.020*poro*smoothstep(.5, .12, fina));
@@ -80,8 +80,9 @@ export const pielDeTortuga = (ojos, escama = 1.6) => { const m = mueve(ojos); re
       { vec3 gC; vec2 dx = dFdx(e)*2.4, dy = dFdy(e)*2.4; vec2 tC = granoDe(vec3(ala ? e.x*2.4 : atan(e.y, e.x)*1.14592 + id*.7, k*2.4 + id*1.3, 0.), vec3(dx, 0.), vec3(dy, 0.), vec3(0., 0., 1.), CAPA_CAREY, 0., gC); base *= 1. + mix(.55, .16, miel)*clamp(tC.x, -.6, .6)*uTrama.x*den; }
       float mu = smoothstep(.88, .99, k + (g - .5)*.12)*(ala ? .4 : 1.)*smoothstep(.56, .70, ruido(vMundo.xz*.29 + 5.)); base = mix(base, mix(vec3(.060,.075,.030), vec3(.17,.18,.07), g), mu*mix(.7, .42, miel));
     }
+    ${B.pinta}
     diffuseColor.rgb = base; cuesta *= 1. + .35*uTrama.y;
-    ${PINTA_OJO}`,
+    ${pintaOjo('uCara.xy')}`,
   // El relieve inclina la luz: cuánto cambia la altura de un punto al de al lado de la pantalla, llevado a la superficie.
   normal: `{ vec3 dx = dFdx(vMundo), dy = dFdy(vMundo), r1 = cross(dy, nm), r2 = cross(nm, dx); float de = dot(dx, r1); vec2 su = cuesta + vec2(dFdx(relieve), dFdy(relieve)); vec3 gr = sign(de)*(su.x*r1 + su.y*r2); float L = length(gr)/max(abs(de), 1e-7); nm = normalize(nm - L/(1. + .85*L)*normalize(gr + 1e-12)); }`,
   brillo: `float borde = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6); vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz);

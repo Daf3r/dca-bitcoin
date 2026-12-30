@@ -1,6 +1,7 @@
 // (841) La cría de la montaña, por piezas: una tortuga recién nacida del tamaño de una casa del pueblo. La misma familia que su mamá —los ojos, las escamas y los rayos del carey—, con otras proporciones: la cabeza
 // grande y redonda, el pico corto, el lomo alto con su quilla, y las aletas con el filo crema de las recién nacidas. Va en metros, mira hacia +z y el agua le llega a y = 0. Cómo se pinta y se mueve, en cria-piel.js.
 import * as T from 'three';
+import { BOCAS, boca, raya } from './boca.js';
 import { cabezaDe } from './cabeza-forma.js';
 import { cose2, Cuerpo, placaDePiel, tinte } from './cuerpo.js';
 import { cuenca, hunde, ojo } from './parpados.js';
@@ -8,7 +9,7 @@ import { alDerecho, ARO, cose, manta } from './pellejo.js';
 import { alcance, caparazon, lomoEn, normalDelLomo, PLACAS } from './tortugas-de-orilla.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
 
-const { abs, atan2, cos, exp, floor, hypot, max, min, PI, sign, sin, sqrt } = Math, V = (...a) => new T.Vector3(...a);
+const { abs, atan2, cos, floor, hypot, max, min, PI, sign, sin, sqrt } = Math, V = (...a) => new T.Vector3(...a);
 const PIEL = ['#5fa3dc', '#83c0ec', '#a9daf6'], PANZA = '#fff1cd', HONDO = '#4d86c9', CREMA = '#fff3cf';
 const CAREY = { junta: '#fff0c8', orilla: '#b8743a', medio: '#dc9b4c', centro: '#f6c877', panza: PANZA };
 
@@ -54,6 +55,8 @@ const { anillo, enCara, anilloEn, dentro } = cabezaDe(ANILLOS), CUENCA = cuenca(
 const enSuSitio = new T.Matrix4().compose(V(CAB.x, CAB.y, CAB.z), new T.Quaternion().setFromEuler(new T.Euler(CAB.rx, 0, 0, 'YXZ')), V(CAB.s, CAB.s, CAB.s));
 /** De cada ojo, su centro, el eje de su párpado y hacia dónde mira, para quien los cierra. */
 export const OJOS = [-1, 1].map((l) => ({ c: V(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enSuSitio).toArray(), eje: V(CUENCA.X.x, CUENCA.X.y * l, CUENCA.X.z * l).transformDirection(enSuSitio).toArray(), ve: V(CUENCA.Z.x * l, CUENCA.Z.y, CUENCA.Z.z).transformDirection(enSuSitio).toArray() }));
+/** Su boca, para quien la pinta y la abre. */
+export const BOCA = boca(BOCAS.cria, 'uBoca', enSuSitio.clone().invert().toArray());
 /** Celeste arriba, crema abajo, el pico apenas miel y dos rubores. `s`, de -1 abajo a 1 arriba; `t`, la vuelta. */
 function pielDeCara(x, y, z, s, t) {
   const abajo = paso(-0.16, -0.46, s + 0.02 * z), pico = paso(3.5, 2.4, hypot(x * 0.62, (y + 1.5) * 1.0)) * paso(3.9, 5.0, z) * (1 - abajo), rubor = 0.9 * paso(1.9, 0.5, hypot(abs(x) - 5.6, (y + 1.9) * 1.2, z - 3.7));
@@ -69,9 +72,9 @@ function cabeza(c) {
     const { p, n } = enCara(0.72 * l, -0.5); c.en({ x: p.x, y: p.y, z: p.z }, () => { const e = new T.SphereGeometry(0.21, 10, 7); e.scale(0.85, 1.1, 0.5); e.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 0, 1), n)); c.pon(e, '#7a6f94'); });
   }
   // La sonrisa, más corta y más redonda que la de su mamá.
-  { const M = 44, F = 5, C = ['#7a5f74', '#43304f', '#574360', '#fffaf0', '#ffeecb'], L = Array.from({ length: M + 1 }, (_, i) => { const k = (i / M) * 2 - 1; return [k, 3.9 * k, -3.35 + 0.18 * exp(-((k / 0.1) ** 2)) + 1.6 * abs(k) ** 2.1]; });
+  { const M = 44, F = 5, C = ['#7a5f74', '#43304f', '#574360', '#fffaf0', '#ffeecb'], L = Array.from({ length: M + 1 }, (_, i) => { const k = (i / M) * 2 - 1; return [k, BOCAS.cria.W * k, raya(BOCAS.cria, k)]; });
     const g = manta(F, M, (i, f) => { const [k, x, y] = L[i], a = L[max(0, i - 1)], b = L[min(M, i + 1)], h = hypot(b[1] - a[1], b[2] - a[2]), nx = -(b[2] - a[2]) / h, ny = (b[1] - a[1]) / h, fino = max(0, 1 - abs(k) ** 2.4) ** 0.8, d = [0.19, 0.06, -0.14, -0.17, -0.55][f] * fino + (f < 3 ? 0.02 * (1 - f) : 0), { p, n } = enCara(x + nx * d, y + ny * d); p.addScaledVector(n, f > 3 ? 0.03 : 0.09); return [p.x, p.y, p.z, C[f]]; });
-    alDerecho(g[0], { x: 0, y: 0, z: 1 }); c.pon(...g); }
+    alDerecho(g[0], { x: 0, y: 0, z: 1 }); c.pon(...g, { cierra: (i) => (i % F < 3 ? 1 : 2) }); }
   // Las placas de la frente: las recién nacidas ya las traen, grandes y blandas.
   const T0 = Array.from({ length: 201 }, (_, i) => anillo(i / 200)[1]), arriba = (z, a) => { let t = 0; for (let i = 0; i < 200; i++) if (abs(T0[i] - z) < abs(T0[floor(t * 200)] - z)) t = i / 200; const en = (t0, a0) => { const [cy, Z, w, u] = anillo(t0); return V(sin(a0) * w, cy + cos(a0) * u, Z); }, d = en(t + 0.01, a).sub(en(t - 0.01, a)).normalize(), e = en(t, a + 0.02).sub(en(t, a - 0.02)).normalize(), n = V().crossVectors(d, e).normalize(); if (n.y < 0) n.negate(); return new T.Matrix4().makeBasis(d, n, V().crossVectors(d, n)).setPosition(en(t, a)); };
   for (const [z, a, A, B, k] of [[0.2, 0, 2.0, 1.95, 1], [-3.6, 0, 1.7, 1.8, 0], [-1.6, 0.46, 1.7, 1.4, 0], [-1.6, -0.46, 1.7, 1.4, 0], [3.1, 0.2, 1.15, 0.95, 0], [3.1, -0.2, 1.15, 0.95, 0]]) placaDePiel(c, arriba(z, a), A, B, k ? '#6cace4' : '#7fbcec', '#5a94d2', { alto: 0.15, cae: 0.074 });

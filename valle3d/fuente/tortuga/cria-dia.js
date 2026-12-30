@@ -32,7 +32,7 @@ export const TARDE = { sale: 209 * DURA, llega: 209 * DURA + 720, vuelve: 220 * 
 const ALLA = -3.03, REPOSA = 0.42;
 /** Un trecho de `largo` metros en `T` segundos: arranca y frena suave. [metros, qué tan recio va, de 0 a 1] */
 const trecho = (w, T, largo, a = 9) => { const u = tope(w, 0, T), v = largo / (T - a), m = u < a ? (v * u * u) / (2 * a) : u > T - a ? largo - (v * (T - u) ** 2) / (2 * a) : v * (u - a / 2); return [m, tope(min(u, T - u) / a)]; };
-const quieta = (x, z, ry, o = {}) => ({ x, z, ry, va: 0, saluda: 0, hunde: 0, duerme: 0, mira: 0, asoma: 0, pica: 0, burbuja: 0, aro: 0, ...o });
+const quieta = (x, z, ry, o = {}) => ({ x, z, ry, va: 0, saluda: 0, hunde: 0, duerme: 0, mira: 0, asoma: 0, pica: 0, burbuja: 0, aro: 0, ladea: 0, busca: 0, sacude: 0, playa: 0, ...o });
 /** Las vueltas de cinco minutos van de dos en dos horas: doce a la derecha, una para cruzarse, diez a la izquierda y otra para volver. Antes de irse a la playa y después, a la derecha. */
 const PRIMERA = 61, turno = (n) => (n >= 209 ? 0 : (n - PRIMERA) % 24);
 /** En el mar, a los `s` segundos del día. */
@@ -45,11 +45,11 @@ function bahia(s) {
   const { p, cara, v, s: sale, bajo } = k > 12 ? IZQUIERDA : DERECHA, bucea = n % 2, para = PARA[bucea], llega = v.hacia(0);
   if (w >= para) { const de = bucea ? sale : 0, [m, va] = trecho(w - para, DURA - para, v.largo - de), [x, z] = v.en(de + m); return quieta(x, z, v.hacia(de + m), { va }); }
   // Mira al pueblo: gira, saluda, y se vuelve a ir.
-  if (!bucea) { const c = paso(1, 9, w) * paso(para - 1, para - 10, w); return quieta(...p, giro(llega, cara, c), { mira: c, saluda: rato(w, 24, 28, 38, 42) }); }
+  if (!bucea) { const c = paso(1, 9, w) * paso(para - 1, para - 10, w); return quieta(...p, giro(llega, cara, c), { mira: c, saluda: rato(w, 24, 28, 38, 42), ladea: rato(w, 10, 12.5, 16, 19) - rato(w, 45, 47.5, 51, 54), busca: rato(w, 55, 58, 63, 66) }); }
   // O se hunde de cabeza, nada por debajo hasta otro punto y sale ahí, con su anillo de espuma.
   const [m, va] = trecho(w - 23, 26, bajo.largo, 7), [x, z] = bajo.en(m), abajo = rato(w, 18, 28, 42, 54);
   return quieta(x, z, giro(giro(giro(llega, cara, paso(1, 9, w)), bajo.hacia(m), abajo), v.hacia(sale), paso(para - 11, para - 1, w)), {
-    va, mira: paso(1, 9, w) * paso(26, 20, w) + paso(47, 54, w) * paso(para - 1, para - 10, w), hunde: rato(w, 20, 26, 46, 51), asoma: rato(w, 46, 52, 70, 76), pica: rato(w, 18.5, 21.5, 23.5, 28) - 0.7 * rato(w, 42, 46, 48, 53), burbuja: max(rato(w, 19, 22, 28, 33), rato(w, 41, 45, 50, 55)), aro: w < 36 ? tope((w - 21.5) / 7) : tope((w - 48) / 9),
+    va, mira: paso(1, 9, w) * paso(26, 20, w) + paso(47, 54, w) * paso(para - 1, para - 10, w), hunde: rato(w, 20, 26, 46, 51), asoma: rato(w, 46, 52, 70, 76), pica: rato(w, 18.5, 21.5, 23.5, 28) - 0.7 * rato(w, 42, 46, 48, 53), burbuja: max(rato(w, 19, 22, 28, 33), rato(w, 41, 45, 50, 55)), ladea: rato(w, 10, 12, 14.5, 17), sacude: rato(w, 53, 54.2, 55.6, 58.5), busca: rato(w, 59, 61, 65, 68), aro: w < 36 ? tope((w - 21.5) / 7) : tope((w - 48) / 9),
   });
 }
 /** @param {number} doce los segundos que van desde las doce de la noche */
@@ -61,7 +61,7 @@ export function haceLaCria(doce) {
     const r0 = VUELTA.hacia(0);
     if (s < llega) { const [m, k] = trecho(s - sale, llega - sale, COSTA.largo, 14), [x, z] = COSTA.en(m); return quieta(x, z, giro(r0, COSTA.hacia(m), paso(0, 12, s - sale)), { va: k }); }
     // En la playa: mira a los hermanos, los saluda, y al rato se hunde y se asoma. Antes de irse da la media vuelta, despacio.
-    if (s < vuelve) { const w = s - llega, c = w % 60, b = floor(w / 60) % 3, r = COSTA.hacia(COSTA.largo), libre = s < vuelve - 60 ? 1 : 0; return quieta(...PLAYA, giro(giro(r, ALLA, paso(0, 9, w)), r + PI, paso(vuelve - 26, vuelve - 2, s)), { mira: paso(0, 9, w) * paso(vuelve - 24, vuelve - 34, s), saluda: b === 0 ? libre * rato(c, 14, 18, 28, 32) : 0, hunde: b === 2 ? libre * rato(c, 16, 20, 28, 32) : 0, asoma: b === 2 ? libre * rato(c, 28, 33, 48, 53) : 0 }); }
+    if (s < vuelve) { const w = s - llega, c = w % 60, b = floor(w / 60) % 3, r = COSTA.hacia(COSTA.largo), libre = s < vuelve - 60 ? 1 : 0; return quieta(...PLAYA, giro(giro(r, ALLA, paso(0, 9, w)), r + PI, paso(vuelve - 26, vuelve - 2, s)), { mira: paso(0, 9, w) * paso(vuelve - 24, vuelve - 34, s), playa: paso(0, 9, w) * paso(vuelve - 24, vuelve - 34, s), saluda: b === 0 ? libre * rato(c, 14, 18, 28, 32) : 0, hunde: b === 2 ? libre * rato(c, 16, 20, 28, 32) : 0, asoma: b === 2 ? libre * rato(c, 28, 33, 48, 53) : 0 }); }
     const [m, k] = trecho(s - vuelve, esta - vuelve, COSTA.largo, 14), q = COSTA.largo - m, [x, z] = COSTA.en(q); return quieta(x, z, giro(COSTA.hacia(q) + PI, r0, paso(esta - 20, esta - 1, s)), { va: k });
   }
   return bahia(s);

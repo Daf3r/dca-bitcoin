@@ -1,5 +1,7 @@
-// (841) Cuándo llega la cría: su archivo se baja con el valle ya pintado y entra ya nadando, cuando la tarjeta gráfica la tiene lista. Si no baja, se intenta otra vez al rato.
+// (841, 843) Las tres tortugas, para quien las toca: cuál contesta y dónde va su nombre. Y cuándo llega la cría: su archivo se baja con el valle ya pintado y entra ya nadando, cuando la tarjeta gráfica la tiene lista. Si no baja, se intenta otra vez al rato.
 import * as T from 'three';
+import { BRUMA, tocaABruma } from './bruma.js';
+import { CABEZA, caraViva, enLaCabeza, tocaLaCara } from './cara-viva.js';
 import { DEJAN } from './cascada.js';
 import { TORTUGAS } from './nombres.js';
 
@@ -12,10 +14,15 @@ export function criaQueLlega({ hay, trae, compila, vive, pide }) {
   if (ya) pon(ya, true);
   return {
     grupo: G,
-    mueve(s, doce) { if (!ella) return; ella.userData.mueve(s, doce); const q = ella.userData.donde(doce); DEJAN.ver = ella.visible && q.x > 0 && (q.mira > 0 || q.hunde > 0); },
-    /** El dedo en (x, y): si cae en ella, contesta. `cerca(p, r)`: si ese punto del valle queda a menos de `r` metros del dedo. */
-    toca(cerca, s) { if (!ella?.visible || !(cerca(ella.userData.cabeza(V), 3.6) || cerca(ella.userData.lomo(V), 4.8))) return null; ella.userData.toca(s); return TORTUGAS.cria; },
-    cabeza: (nombre) => (ella?.visible && nombre === TORTUGAS.cria ? ella.userData.cabeza(V) : null),
+    mueve(s, doce, tu) { caraViva(doce, tu); if (!ella) return; ella.userData.mueve(s, doce); const q = ella.userData.donde(doce); DEJAN.ver = ella.visible && q.x > 0 && (q.mira > 0 || q.hunde > 0); },
+    /** El dedo en (x, y): si cae en una, contesta. `cerca(p, r)`: si ese punto del valle queda a menos de `r` metros del dedo. */
+    toca(cerca, s) {
+      if (cerca(V.fromArray(enLaCabeza(CABEZA)), 7)) { tocaLaCara(); return TORTUGAS.mama; }
+      if (ella?.visible && (cerca(ella.userData.cabeza(V), 3.6) || cerca(ella.userData.lomo(V), 4.8))) { ella.userData.toca(s); return TORTUGAS.cria; }
+      if (cerca(V.fromArray(BRUMA), 36)) { tocaABruma(s); return TORTUGAS.lejana; }
+      return null;
+    },
+    cabeza: (nombre) => (nombre === TORTUGAS.mama ? V.fromArray(enLaCabeza([8, 21.5, 44])) : nombre === TORTUGAS.lejana ? V.set(BRUMA[0], 44, BRUMA[2]) : ella?.visible && nombre === TORTUGAS.cria ? ella.userData.cabeza(V) : null),
     baja(veces = 4) { if (ella || viene) return; viene = true; trae(PIEZA).then((m) => { if (vive() && !ella) pon(m, false); }).catch(() => { if (veces) setTimeout(() => this.baja(veces - 1), 12000); }).finally(() => { viene = false; }); },
   };
 }

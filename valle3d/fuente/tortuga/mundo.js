@@ -73,7 +73,7 @@ export const SUELO = {
   const ELLA = 'elipse(P.xz, vec2(3., -8.), vec2(43., P.z < -8. ? 44. : 36.))';
   // La senda de tierra se pinta antes de decidir qué tan clara es (`claro` la usa): por eso todo el suelo va en `senda`.
   SUELO.senda = `
-      vec3 fn = normalize(cross(dFdx(vMundo), dFdy(vMundo))); if (dot(fn, cameraPosition - vMundo) < 0.) fn = -fn; inc = 1. - fn.y;
+      vec3 fn = normalize(cross(dFdx(vMundo), dFdy(vMundo))); if (dot(fn, cameraPosition - vMundo) < 0.) fn = -fn; float suave = inc; inc = 1. - fn.y; // suave: lo empinado, parejo de un triángulo a otro; con inc, la hierba y la arena cambiaban por triángulo entero (842)
       float al = step(${ELLA}, 1.), cu = al*smoothstep(.0, .6, P.y - (P.z < -12. ? .4 : 8.4)), an = ruido(vec2(P.x*.5 + P.z*.32, P.y*.62 - P.z*.3)), bn = ruido(vec2(P.x*1.7 + P.z*.9, P.y*1.9 - P.z*.8)), cn = ruido(P.xz*.21 + P.y*.12), ar = al*smoothstep(14.7, 15.5, P.y + an*.5);
       roca = max(al*smoothstep(.0, .8, P.y - (P.z < -12. ? .4 : 8.4)), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2)); nieve = 0.;
       piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
@@ -95,12 +95,12 @@ export const SUELO = {
       arena = mix(vec3(.80,.62,.36), vec3(.91,.75,.49), smoothstep(-.3, .7, P.y + hf*.3)); arena = mix(arena, vec3(.93,.80,.57), lomo*.75*fuera); arena = mix(arena, vec3(.76,.55,.36), sota*.62*fuera); arena *= 1. + .062*ray*(1. - mojo);
       // Lo que mojó la marea de anoche: arena más oscura y lisa, con las rayitas de espuma que fue dejando al bajar.
       arena = mix(arena, arena*vec3(.80, .77, .74), mojo*.62*smoothstep(26., 6., mareaz)); { float es = abs(fract(mareaz*.30 + ruido(P.xz*.21 + 9.)*1.1 - .25) - .5); arena = mix(arena, vec3(.97,.90,.76), mojo*smoothstep(.055, .012, es)*smoothstep(.40, .62, ruido(P.xz*.34 + 2.))*cerca*.55); }
-      arena = mix(arena, vec3(.68,.49,.31), .85*smoothstep(.12, -.22, P.y + (hf - .5)*.16)*smoothstep(121., 127., P.z)); arena = mix(arena, vec3(.83,.63,.42), smoothstep(.18, .62, inc)*.55);
+      arena = mix(arena, vec3(.68,.49,.31), .85*smoothstep(.12, -.22, P.y + (hf - .5)*.16)*smoothstep(121., 127., P.z)); arena = mix(arena, vec3(.83,.63,.42), smoothstep(.18, .62, suave)*.55);
       c = mix(c, arena, smoothstep(.42, .62, are + (hf - .5)*.25));
       // (838) El invierno: con las lluvias la arena reverdece. Un tapiz de verdolaga y bejuco sube por el lomo de las dunas, hoja por hoja, con su sombra en la orilla y alguna flor; en el verano se seca y queda la arena.
       float tapiz = 0.;
       if (uSeca < .98 && P.y > .3) {
-        float ma = ruido(P.xz*vec2(.082, .105) + 31.)*.60 + ruido(P.xz*.27 + 12.)*.27 + bn*.13 + lomo*.075 - sota*.05 + vZona.z*.16, me = smoothstep(.3, 1.6, P.y)*smoothstep(123., 112., P.z)*smoothstep(.55, .12, sen)*smoothstep(.62, .40, inc)*(1. - uSeca)*smoothstep(.42, .06, vZona.y + (bn - .5)*.5 + (cn - .5)*.4)*smoothstep(1.02, 1.20, ${ELLA} + (bn - .5)*.12);
+        float ma = ruido(P.xz*vec2(.082, .105) + 31.)*.60 + ruido(P.xz*.27 + 12.)*.27 + bn*.13 + lomo*.075 - sota*.05 + vZona.z*.16, me = smoothstep(.3, 1.6, P.y)*smoothstep(123., 112., P.z)*smoothstep(.55, .12, sen)*smoothstep(.60, .34, suave + (bn - .5)*.26 + (cn - .5)*.16)*(1. - uSeca)*smoothstep(.42, .06, vZona.y + (bn - .5)*.5 + (cn - .5)*.4)*smoothstep(1.02, 1.20, ${ELLA} + (bn - .5)*.12);
         vec2 tu = vec2(ruido(P.xz*.75 + 50.), ruido(P.xz*.75 + 80.))*1.7 + vec2(hf, hn)*.6, q1 = P.xz*1.5 + tu, q2 = P.zx*2.6 + 7.3 - tu*1.4, i1 = floor(q1), i2 = floor(q2); float r1 = da2(i1), r2 = da2(i2), h1 = length(fract(q1) - .5 - (vec2(r1, da2(i1 + 3.)) - .5)*.35), h2 = length(fract(q2) - .5 - (vec2(r2, da2(i2 + 5.)) - .5)*.35), lej = smoothstep(.16, .52, length(fwidth(P.xz)));
         float ho = mix(max(1. - h1*1.9, .9 - h2*1.9), .42, lej), bo = ma + smoothstep(84., 104., P.z)*smoothstep(-8., 4., P.x)*.085 + (ho - .42)*.16*me; tapiz = smoothstep(.480, .525, bo)*me;
         c *= 1. - .22*smoothstep(.455, .50, ma)*me*(1. - tapiz);
@@ -108,7 +108,7 @@ export const SUELO = {
         c = mix(c, ve, tapiz*.94);
       }
       c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));
-      { float ris = smoothstep(.13, .30, inc + (hf - .5)*.08)*smoothstep(1.0, 3.2, P.y)*(1. - cu)*max(smoothstep(26., 8., P.z), smoothstep(-13., -21., P.x)*smoothstep(37., 27., P.z)), ca = P.y*.42 + ruido(P.xz*.12)*1.6 + (bn - .5)*.35, fr = fract(ca);
+      { float ris = smoothstep(.13, .34, suave + (hf - .5)*.10 + (bn - .5)*.10)*smoothstep(1.0, 3.2, P.y)*(1. - cu)*max(max(smoothstep(26., 8., P.z), smoothstep(-13., -21., P.x)*smoothstep(37., 27., P.z)), smoothstep(-6., -13., P.x)*smoothstep(57., 52., P.z)*smoothstep(.2, 2.2, (P.x + 23.6)*.816 - (P.z - 55.)*.58)), ca = P.y*.42 + ruido(P.xz*.12)*1.6 + (bn - .5)*.35, fr = fract(ca);
         vec3 pc = mix(vec3(.72,.42,.33), vec3(.90,.66,.48), smoothstep(.0, .6, fr)); pc = mix(pc, vec3(.96,.84,.68), smoothstep(.70, .86, fr)*smoothstep(1., .94, fr)); pc = mix(pc, vec3(.62,.40,.50), .55*smoothstep(.5, .75, ruido(P.xz*.09 + floor(ca)*3.7))); c = mix(c, pc*(.88 + .2*an), ris); }
       c = mix(c, min(c*vec3(1.05, 1.06, 1.10) + .02, vec3(1.)), uSeca*smoothstep(.42, .62, are));
       moj *= 1. - .7*uSeca; c = mix(c, mix(vec3(.60,.42,.25), vec3(.70,.51,.32), hf), smoothstep(.35, .62, moj + (hf - .5)*.3));

@@ -1,5 +1,6 @@
 // (830) La tortuga: su caparazón de carey, las aletas, la cabeza, la panza y la cola. La forma, en forma.js; la piel, en pellejo.js; lo que se mueve, en respira.js.
 import * as T from 'three';
+import { BOCAS, boca, raya } from './boca.js';
 import { cabezaDe } from './cabeza-forma.js';
 import { Cuerpo, placaDePiel, tinte } from './cuerpo.js';
 import { FORMA } from './forma.js';
@@ -132,9 +133,9 @@ function cara(c) {
     { const { p, n } = enCara(0.66 * l, -0.35); c.en({ x: p.x, y: p.y, z: p.z }, () => { const e = new T.SphereGeometry(0.23, 12, 8); e.scale(0.85, 1.1, 0.5); e.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), n)); c.pon(e, '#5c5478'); }); }
   }
   // La sonrisa: un surco en la piel, ancho al medio y cada vez más fino hacia las comisuras, con el piquito apenas marcado. Abajo, el labio recoge la luz.
-  { const M = 56, F = 5, C = ['#5a4658', '#2f2540', '#3b2f4a', '#fff8ea', '#f4e2b8'], L = Array.from({ length: M + 1 }, (_, i) => { const k = (i / M) * 2 - 1, x = 5.15 * k; return [k, x, -2.95 + 0.2 * Math.exp(-((k / 0.09) ** 2)) + 2.0 * Math.abs(k) ** 1.9]; });
+  { const M = 56, F = 5, C = ['#5a4658', '#2f2540', '#3b2f4a', '#fff8ea', '#f4e2b8'], L = Array.from({ length: M + 1 }, (_, i) => { const k = (i / M) * 2 - 1; return [k, BOCAS.mama.W * k, raya(BOCAS.mama, k)]; });
     const g = manta(F, M, (i, f) => { const [k, x, y] = L[i], a = L[Math.max(0, i - 1)], b = L[Math.min(M, i + 1)], h = Math.hypot(b[1] - a[1], b[2] - a[2]), nx = -(b[2] - a[2]) / h, ny = (b[1] - a[1]) / h, fino = Math.max(0, 1 - Math.abs(k) ** 2.4) ** 0.8, d = [0.17, 0.05, -0.13, -0.15, -0.5][f] * fino + (f < 3 ? 0.02 * (1 - f) : 0), { p, n } = enCara(x + nx * d, y + ny * d); p.addScaledVector(n, f > 3 ? 0.012 : 0.045); return [p.x, p.y, p.z, C[f]]; });
-    alDerecho(g[0], { x: 0, y: 0, z: 1 }); c.pon(...g); }
+    alDerecho(g[0], { x: 0, y: 0, z: 1 }); c.pon(...g, { cierra: (i) => (i % F < 3 ? 1 : 2) }); }
   // Las placas de la frente, y su estrella de mar.
   const arriba = (z, a) => { const t = (() => { let m = 0; for (let i = 0; i < 200; i++) if (Math.abs(anillo(i / 200)[1] - z) < Math.abs(anillo(m)[1] - z)) m = i / 200; return m; })(), at = (T0, A0) => { const [cy, Z, w, u] = anillo(T0); return new T.Vector3(Math.sin(A0) * w, cy + Math.cos(A0) * u, Z); }, p = at(t, a), d = at(t + 0.01, a).sub(at(t - 0.01, a)).normalize(), e = at(t, a + 0.02).sub(at(t, a - 0.02)).normalize(), n = new T.Vector3().crossVectors(d, e).normalize(); if (n.y < 0) n.negate(); return new T.Matrix4().makeBasis(d, n, new T.Vector3().crossVectors(d, n)).setPosition(p); };
   for (const [z, a, A, B, k] of [[0.7, 0, 1.75, 1.7, 1], [-2.9, 0, 1.6, 1.6, 0], [-1.3, 0.42, 1.6, 1.25, 0], [-4.6, 0.4, 1.4, 1.2, 0], [-4.6, -0.4, 1.4, 1.2, 0], [3.4, 0.2, 1.05, 0.85, 0], [3.4, -0.2, 1.05, 0.85, 0]]) placaDePiel(c, arriba(z, a), A, B, k ? '#34508f' : '#40609f', '#2c4179', { alto: 0.2 });
@@ -176,7 +177,7 @@ export function tortuga() {
   for (const l of [-1, 1]) aleta(c, l > 0 ? [[40, -57, 1, 1.8], [35, -53, 2, 4.4], [28, -45, 4.6, 5.4], [18, -34, 8, 5.4]] : [[-17, -66, 1, 1.8], [-16.4, -60, 2, 4.4], [-14, -51, 4.6, 5.4], [-9, -38, 8, 5.4]], [0, 1, 0], { placas: 9 });
   { const K = new T.CatmullRomCurve3([[3, 9, -42], [3, 6, -52], [3, 1.6, -60]].map((p) => new T.Vector3(...p))), N = 16, S = 18, uv = [], g = manta(S + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), a = (j / S) * ARO, r = mezcla(3.4, 0.35, t); uv.push([t * 20, a * 3, 1]); return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r, q.z, PIEL[0]]; }); alDerecho(g[0], (i) => ({ x: Math.cos(((i % (S + 1)) / S) * ARO), y: Math.sin(((i % (S + 1)) / S) * ARO), z: 0 })); cose(g[0], S + 1); c.pon(...g, { piel: (i) => uv[i] }); c.esfera(0.4, PIEL[0], { x: 3, y: 1.6, z: -60 }, { n: 10 }); }
   costados(c);
-  const a = c.malla(pielDeTortuga(OJOS)); a.castShadow = a.receiveShadow = true;
+  const a = c.malla(pielDeTortuga(OJOS, boca(BOCAS.mama, 'uCara.w', enMundo.clone().invert().toArray()))); a.castShadow = a.receiveShadow = true;
   a.userData.refleja = true; // desde la otra orilla, su aleta y su cara se ven en el agua (montar.js)
   return a;
 }

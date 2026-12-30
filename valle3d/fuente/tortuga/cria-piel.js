@@ -2,19 +2,19 @@
 // se dibuja aparte (`bajo`): el agua del valle no deja ver a través, así que esa parte se lleva por su mismo rayo hasta la superficie y ahí se pinta, teñida de mar y cada vez menos cuanto más hondo.
 import * as T from 'three';
 import { UA } from './agua.js';
-import { ALETAS, OJOS } from './cria-forma.js';
+import { ALETAS, BOCA, OJOS } from './cria-forma.js';
 import { mate, RUIDO } from './materiales.js';
-import { PINTA_OJO } from './mirada.js';
+import { pintaOjo } from './mirada.js';
 import { AGUA } from './terreno.js';
 
 const N = (v) => (Number.isInteger(+v.toFixed(4)) ? `${+v.toFixed(4)}.` : `${+v.toFixed(4)}`), V3 = (v) => `vec3(${v.map(N).join(',')})`, { frente: F, timon: G } = ALETAS;
 /**
  * Lo que obedece su cuerpo. `uCab`: la cabeza, [a un lado, arriba, ladeada, estirada]. `uAla`, de cada aleta de adelante (0, la de su izquierda): [cuánto sube desde el hombro, cuánto más la punta, cuánto va hacia adelante, cuánto más la punta];
- * `uTuerce`, cuánto gira cada una sobre sí misma, y `uTimon`, lo que suben las dos de atrás y lo que se mueve la colita. `uPar`: 1, dormida; `uMoja`: 1, parada en el agua, con el pecho recién salido.
+ * `uTuerce`, cuánto gira cada una sobre sí misma, y `uTimon`, lo que suben las dos de atrás y lo que se mueve la colita. `uPar`: 1, dormida; `uBoca`: 1, bien abierta; `uMira`, a dónde ve; `uMoja`: 1, parada en el agua, con el pecho recién salido.
  */
-export const pose = () => ({ uCab: { value: new T.Vector4() }, uAla: { value: [new T.Vector4(), new T.Vector4()] }, uTuerce: { value: new T.Vector2() }, uTimon: { value: new T.Vector3() }, uPar: { value: 0 }, uMira: { value: new T.Vector2() }, uMoja: { value: 0 } });
+export const pose = () => ({ uCab: { value: new T.Vector4() }, uAla: { value: [new T.Vector4(), new T.Vector4()] }, uTuerce: { value: new T.Vector2() }, uTimon: { value: new T.Vector3() }, uPar: { value: 0 }, uMira: { value: new T.Vector2() }, uMoja: { value: 0 }, uBoca: { value: 0 } });
 const MUEVE = `{
-    float w = cuero.w; vec3 n = objectNormal;
+    float w = cuero.w; vec3 n = objectNormal; ${BOCA.baja('w > 1.99 && w < 2.01')}
     if (abs(cierra) > 5.) {
       vec3 C = cierra > 0. ? ${V3(OJOS[1].c)} : ${V3(OJOS[0].c)}, A = cierra > 0. ? ${V3(OJOS[1].eje)} : ${V3(OJOS[0].eje)}, Z = cierra > 0. ? ${V3(OJOS[1].ve)} : ${V3(OJOS[0].ve)}; float g = (abs(cierra) - 10.)*uPar, co = cos(g), se = sin(g); vec3 q = transformed - C;
       q = q*co + cross(A, q)*se + A*dot(A, q)*(1. - co); float fr = dot(q, Z); transformed = C + q - Z*fr*0.32*uPar*smoothstep(.60, .94, fr/max(length(q), .001)); n = n*co + cross(A, n)*se + A*dot(A, n)*(1. - co);
@@ -32,9 +32,9 @@ const MUEVE = `{
     } else if (w > 10.99) { float t = w - 11.; transformed.x += uTimon.z*t*t; }
     vNormal = normalize(normalMatrix*n);
   }`;
-const CABEZA_V = `attribute vec4 cuero; attribute float cierra; varying vec3 vPiel, vSuyo; uniform vec4 uCab, uAla[2]; uniform vec2 uTuerce; uniform vec3 uTimon; uniform float uPar;
+const CABEZA_V = `attribute vec4 cuero; attribute float cierra; varying vec3 vPiel, vSuyo; uniform vec4 uCab, uAla[2]; uniform vec2 uTuerce; uniform vec3 uTimon; uniform float uPar, uBoca; ${BOCA.cabezaV}
   void gira(inout vec2 p, inout vec2 n, float a){ float c = cos(a), s = sin(a); mat2 m = mat2(c, s, -s, c); p = m*p; n = m*n; }`;
-const CABEZA_F = `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe, uAguaBaja, uBrillo; uniform vec2 uMira; uniform float uReloj, uMoja;
+const CABEZA_F = `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe, uAguaBaja, uBrillo; uniform vec2 uMira; uniform float uReloj, uMoja, uBoca; ${BOCA.cabeza}
   ${RUIDO}
   float rampa(float a, float b, float x){ float u = clamp((x - a)/(b - a), 0., 1.); return 6.*u*(1. - u)/(b - a); }
   vec3 celda(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = .5 + (azar2(i + g) - .5)*.62; float d = length(g + o - f); if (d < a) { b = a; a = d; id = i + g; } else if (d < b) b = d; } return vec3(a, b - a, azar1(id)); }`;
@@ -42,7 +42,7 @@ const CABEZA_F = `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe, uAguaBaj
 const COLOR = `vec3 base = diffuseColor.rgb; float relieve = 0., brilla = 0., propia = 0., esCarey = 0.; vec2 cuesta = vec2(0.); float metro = length(fwidth(vSuyo));
     if (vPiel.z > -.5 && vPiel.z < 2.5) {
       vec2 q = vPiel.xy/.52; vec3 ce = celda(q); float fina = fwidth(q.x) + fwidth(q.y), orilla = fwidth(ce.y), hay = smoothstep(.25, .75, vPiel.z), junta = smoothstep(.13 + fina*.4 + orilla*.7, .02 - orilla*.7, ce.y)*(1. - smoothstep(.5, 1.2, fina)), poro = ruido(vSuyo.xy*9. + vSuyo.z*7.) - .5;
-      base *= mix(1., .90 + .20*ce.z, hay); base *= 1. + (.12*smoothstep(.45, .05, ce.x) - .10*smoothstep(.3, .03, ce.y))*hay; base = mix(base, mix(base, vec3(.80,.92,1.), .55), junta*hay*.75); base *= .95 + .10*ruido(vPiel.xy*.9 + 3.) + .06*poro;
+      base *= mix(1., .90 + .20*ce.z, hay); base *= 1. + (.12*smoothstep(.45, .05, ce.x) - .10*smoothstep(.3, .03, ce.y))*hay; base = mix(base, mix(base, vec3(.80,.92,1.), .55), junta*hay*.75); base *= .95 + .10*ruido(vSuyo.xy*1.1 + vSuyo.z*.7) + .06*poro;
       cuesta = hay*smoothstep(.9, .3, fina)*(.030*rampa(.03, .30, ce.y)*vec2(dFdx(ce.y), dFdy(ce.y)) - .012*rampa(.05, .55, ce.x)*vec2(dFdx(ce.x), dFdy(ce.x))); relieve = .006*poro*smoothstep(.05, .015, metro);
       // El pecho: por delante, el cuello lleva las mismas placas del peto, más chicas mientras más arriba. Dos por hilera, y su junta honda.
       if (vPiel.x > 39.5 && vPiel.x < 44.5) {
@@ -67,7 +67,8 @@ const COLOR = `vec3 base = diffuseColor.rgb; float relieve = 0., brilla = 0., pr
     if (vPiel.z < -.5 && vPiel.z > -.9) { // las placas de la frente y las del canto de las aletas: blandas, con dos anillos
       vec2 e = vec2(vPiel.x - floor(vPiel.x/10. + .5)*10., vPiel.y); float k = length(e), on = k*3.2 + .3*ruido(e*4.), an = fract(on), pa = fwidth(on); base *= mix(1., .93 + .10*smoothstep(0., .2, an)*smoothstep(1., .8, an), smoothstep(.4, .1, pa)); base *= .94 + .12*ruido(e*6. + vPiel.x); base = mix(base, base*1.22 + .03, smoothstep(.66, .84, k)*smoothstep(1.02, .92, k)*.8); relieve = .004*(ruido(e*20.) - .5)*smoothstep(.05, .015, metro);
     }
-    diffuseColor.rgb = base; ${PINTA_OJO.replace('vec2 mira = mix(B, A, mo)*vec2(.42, .20)', 'vec2 mira = mix(B, A, mo)*vec2(.30, .14)*step(abs(uMira.x) + abs(uMira.y), .001) + uMira*vec2(vPiel.z > 3.5 ? 1. : 1., 1.)')}`;
+    ${BOCA.pinta}
+    diffuseColor.rgb = base; ${pintaOjo('uMira')}`;
 const NORMAL = '{ vec3 dx = dFdx(vMundo), dy = dFdy(vMundo), r1 = cross(dy, nm), r2 = cross(nm, dx); float de = dot(dx, r1); vec2 su = cuesta*2.2 + vec2(dFdx(relieve), dFdy(relieve)); vec3 gr = sign(de)*(su.x*r1 + su.y*r2); float L = length(gr)/max(abs(de), 1e-7); nm = normalize(nm - L/(1. + .85*L)*normalize(gr + 1e-12)); }';
 /** Encima del agua: blandita y mojada. En la línea del agua se oscurece, y por debajo le baila la luz que devuelve el mar. */
 const BRILLO = `vec3 vi = normalize(vViewPosition), nw = normalize((vec4(normal, 0.)*viewMatrix).xyz), re = reflect(-vi, normal); float borde = pow(1. - max(dot(normal, vi), 0.), 2.4), dia = 1. - uNoche, h = vMundo.y - ${N(AGUA)};

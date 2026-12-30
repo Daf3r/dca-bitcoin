@@ -59,7 +59,7 @@ export function engalana({ compila = async () => {}, calma = () => false, vive =
       const hasta = (x, y, d) => x + Math.sign(y - x) * Math.min(d, Math.abs(y - x));
       calla = hasta(calla, tocan.includes('calla') ? 1 : 0, dt / 4);
       U.uCalla.value = paso(0, 1, calla);
-      nina.mueve(U.uReloj.value, doce);
+      nina.mueve(U.uReloj.value, doce, tu);
       if (!puestas.size) return;
       const s = U.uReloj.value, ala = saludo(s, Math.max(U.uDuerme.value, U.uCalla.value));
       for (const [k, g] of puestas) {
