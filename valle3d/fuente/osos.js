@@ -966,10 +966,14 @@ const materialOso = (op = {}, cabeza = '', brillo = '') => mate(op, {
   color: `
   float hondo = vOso.w; int capaO = int(vOso.x + .5);
   if (capaO > 0 && capaO < 200) {
-    vec3 m = MODO[capaO]; vec3 dx = dFdx(vBind), dy = dFdy(vBind), nb = abs(normalize(cross(dx, dy))), Px = dFdx(vViewPosition), Py = dFdy(vViewPosition);
+    vec3 m = MODO[capaO]; if (float(capaO) < CAPA_MIMBRE) m.x *= .085; /* (878) los materiales del paisaje, a la talla de un oso */ vec3 dx = dFdx(vBind), dy = dFdy(vBind), nb = abs(normalize(cross(dx, dy))), Px = dFdx(vViewPosition), Py = dFdy(vViewPosition);
     float R2 = max(dot(vBind.xz, vBind.xz), 30.), vueltas = max(1., floor(170.*m.x + .5))/6.28318, arriba = smoothstep(.62, .9, nb.y);
     float lod = .5*log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-9)*m.x*m.x) + LADO_GRANO - .2, fuerza = vOso.y*(1. - .8*smoothstep(1.5, 4., lod));
     vec2 u = vec2(atan(vBind.x, vBind.z)*vueltas, vBind.y*m.x), ux = vec2((vBind.z*dx.x - vBind.x*dx.z)/R2*vueltas, dx.y*m.x), uy = vec2((vBind.z*dy.x - vBind.x*dy.z)/R2*vueltas, dy.y*m.x);
+    if (vOso.z > .002) { // en una manga o en un palo, a lo largo de él
+      bool palo = float(capaO) == CAPA_MADERA; float g = (vOso.z*255. - 1.)/254., n = palo ? 1. : max(1., floor(54.*m.x + .5)), l = palo ? vBind.y : length(vBind - vec3(sign(vBind.x)*16.5, 43.5, 1.));
+      u = vec2(g*n, l*m.x); ux = vec2(dFdx(g)*n, dFdx(l)*m.x); uy = vec2(dFdy(g)*n, dFdy(l)*m.x); arriba = 0.;
+    }
     vec4 a = textureLod(uGrano, vec3(u, float(capaO)), lod) - .5; vec2 hs = vec2(dot(a.yz, ux), dot(a.yz, uy));
     if (arriba > .01) { vec4 b = textureLod(uGrano, vec3(vBind.xz*m.x, float(capaO)), lod) - .5; a = mix(a, b, arriba); hs = mix(hs, vec2(dot(b.yz, dx.xz*m.x), dot(b.yz, dy.xz*m.x)), arriba); }
     diffuseColor.rgb *= 1. + a.x*m.y*fuerza*1.15;

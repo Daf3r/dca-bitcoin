@@ -78,6 +78,7 @@ export const traje = (c, cruzados = 2) => {
   return {
     capote: { tela: '#e2a72c', forro: '#a9741a', orilla: '#2f9e6b', sube: 6, cose: (m, q) => remienda(m, c, q), broche: (m) => m.cil(3.2, 3.2, 1.2, '#c8392f', { rx: Math.PI / 2, n: 12 }).sin(() => { for (const x of [-0.9, 0.9]) for (const y of [-0.9, 0.9]) m.cil(0.42, 0.42, 0.4, '#5c1510', { x, y, z: 0.7, rx: Math.PI / 2, n: 6 }); }) },
     gesto,
+    telas: { [MOSTAZA]: ['punto', 235], [TEJA]: ['mezclilla', 235], [PETROL]: ['mezclilla', 245], [CIRUELA]: ['punto', 235], [MUSGO]: ['tela', 235], [CREMA]: ['punto', 220], [HILO]: ['punto', 235], '#2fae74': ['algodon', 255], '#23905d': ['algodon', 255], '#47507a': ['mezclilla', 235], '#d9a566': ['madera', 235], '#6b3f26': ['cuero', 225] },
     base: { pantalon: '#47507a', bota: '#6b3f26', suela: '#2a1a14', calcetin: '#58c98f', canaMas: 6 }, mangas: [MOSTAZA, PETROL], puno: CREMA,
     encima(m) {
       // El carrete, acostado: dos ruedas de madera y el hilo, con sus vueltas.

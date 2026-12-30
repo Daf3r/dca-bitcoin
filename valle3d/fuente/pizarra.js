@@ -31,7 +31,7 @@ export function chapitel(m, r, alto, n, caras, { y = 0, p = 1, vuela = 0.07, ry 
   for (let i = 0; i < n; i++) {
     const g = new T.CylinderGeometry(q((i + 1) / n), q(i / n) + vuela, alto / n, caras, 1, true).toNonIndexed();
     g.computeVertexNormals();
-    m.pon(g, ANILES[i % 5], { y: y + (alto * (i + 0.5)) / n, ry });
+    m.pon(g, ANILES[i % 5], { y: y + (alto * (i + 0.5)) / n, ry, de: 'tejuela' }); // (878) de tejuelas: de cerca eran conos lisos
   }
 }
 /** Una torre redonda, para las orillas del pueblo: hiladas de piedra trabadas, dos ventanas, saeteras y una hiedra que le trepa por un lado. (659) Antes era un cilindro liso. */

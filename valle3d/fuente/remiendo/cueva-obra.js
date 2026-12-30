@@ -7,6 +7,8 @@ import { RUIDO, U } from './materiales.js';
 import { Modelo } from './util.js';
 
 export { ALZA, bulto, honda, pisoDe } from '../cueva-obra.js';
+/** (878) Aquí las paredes son de tela y llevan la suya: no se les pinta roca. */
+export const PIEL_CUEVA = { cabeza: '', color: '', normal: '', brillo: '' };
 const { sin, cos, PI, max, round } = Math;
 const TONOS = ['#3f6b62', '#4a7a6e', '#355c55', '#4d6f78', '#2f5250'], HILO = '#c79a5e', HEBRA = '#54f0ae';
 /** Los retazos: en qué fila acaba cada franja y en qué columnas se parte. Las costuras de una franja no siguen las de la otra, como en un ladrillo. */
@@ -82,4 +84,4 @@ function forro(m, G, an, suelo) {
 }
 /** Las lajas del camino, de retazos. */
 export const camina = (m, o, va) => comun.camina(m, o, va, ['#c4574a', '#3d62b4', '#e9a24a', '#7a55b0', '#efe2c6']);
-export const cimiento = (m, q, s) => comun.cimiento(m, q, s, TONOS);
+export const cimiento = (m, q, s) => comun.cimiento(m, q, s, TONOS, 'tela');

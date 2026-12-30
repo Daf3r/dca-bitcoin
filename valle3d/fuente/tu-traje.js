@@ -9,6 +9,7 @@ export const traje = (c) => {
   return {
     capote: { tela: '#f6c22f', forro: '#c98a12', orilla: '#2b3f73', sube: 4, pecho: 2.6, broche: (m) => m.esfera(2.6, '#2b3f73', { sz: 0.55, n: 12 }) },
     gesto,
+    telas: { [ROJO]: ['mezclilla', 165], [ROJOO]: ['punto', 230], [NAVY]: ['mezclilla', 235], [AMARILLO]: ['pintura', 150], [AMARILLOO]: ['pintura', 150], [CUERDA]: ['punto', 255], [CUERDAO]: ['punto', 255], [CINTA]: ['tela', 200], [MADERA]: ['madera', 235], [CUERO]: ['cuero', 230], '#7a4425': ['cuero', 215] },
     gira: 1.1, fuera: 7,
     base: { pantalon: NAVY, bota: '#7a4425', suela: '#2a1a14', calcetin: AMARILLO, canaMas: 7 }, mangas: [ROJO], puno: NAVY,
     ropa(m) {

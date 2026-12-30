@@ -1,6 +1,7 @@
 // Un solo espejo de agua para el lago y la laguna: refleja de verdad la montaña, el cielo y los árboles, y sabe dónde está la orilla.
 import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { DE_CERCA } from './agua-cerca.js';
 import { NIEBLA, RUIDO, U } from './materiales.js';
 import { MAR } from './mundo.js';
 import { AGUA, LIMITE, mapaAlturas } from './terreno.js';
@@ -33,9 +34,10 @@ export function agua(w, h) {
           vec3 fondo = mix(uAguaBaja, uAgua, smoothstep(.1, 2.6, hondo));
           vec3 c = mix(fondo, ref, clamp(fr, 0., .62));
           ${MAR.fondo}
+          ${DE_CERCA}
           // Rayitas de luz horizontales, como las del dibujo.
           float r = ruido(vec2(P.x*mix(.32,.05,lejos) + t*.10, P.z*mix(1.9,.30,lejos) - t*.05));
-          c += uBrillo*smoothstep(.80, .90, r)*mix(.16, .13, lejos)*mix(1., .3, smoothstep(.12, .45, -v.y))*smoothstep(.3, 1.2, hondo);
+          c += uBrillo*smoothstep(.80, .90, r)*mix(.16, .13, lejos)*mix(1., .3, smoothstep(.12, .45, -v.y))*smoothstep(.3, 1.2, hondo)*(1. - .8*smoothstep(80., 24., d));
           // El camino de luz bajo el sol o la luna.
           float az = dot(normalize(v.xz), normalize(uSolVista.xz));
           float ch = ruido(vec2(P.x*mix(.9,.11,lejos), P.z*mix(3.,.5,lejos) - t*.7))*.6 + ruido(vec2(P.x*.3 - t*.2, P.z*.9))*.5;

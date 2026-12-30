@@ -20,9 +20,9 @@ float tono(float v, float a, float b){ return smoothstep(a, b, v); }
 `;
 /** Dónde hay roca, cómo se gasta la hierba en la senda y cuánto conserva ahí su color. Un mundo puede traer lo suyo (mundo.js: `SUELO`). */
 const PIEL = {
-  roca: 'max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.12)*smoothstep(1.2, 3., P.y))',
-  senda: 'c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));',
-  claro: 'smoothstep(.5, .75, sen)',
+  roca: 'max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.16 + mix((roto - .5)*.80 - .10, (roto - .5)*.20, smoothstep(12., 17., P.y)))*smoothstep(1.2, 3., P.y))',
+  senda: 'c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.54, .72, sen + (roto - .5)*.52));',
+  claro: 'smoothstep(.54, .72, sen + (roto - .5)*.52)',
   cabeza: '', encima: '', capa: '', brillo: '', bulto: '', dureza: 'max(roca, nieve*.8)', // (661) lo que un mundo pinta encima de todo lo demás, y su luz
 };
 /** `cen`: cumbre; `nieve` y `roca`: a qué altura empiezan; `k`: tamaño de las lascas; `piel`: lo que cambia de PIEL. */
@@ -42,7 +42,7 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       vec2 qr = ${n(k)}*vec2(ab*7.2 + ruido(P.xy*.09)*1.3, P.y*.155 + P.z*.035 + ab*2.1);
       vec3 g1 = vec3(.5), g2 = g1; // (869) lo llano no tiene lascas: ahí no se buscan
       if (${suya.lascas ?? (piel?.roca ? 'true' : `P.y > ${n(roca - 9.6)} || inc > .32 || vZona.y < -.15`)}) { g1 = lascas(qr); g2 = lascas(qr*vec2(2.1,2.3) + 5.3); }
-      float hn = fbm(P.xz*.11), hf = ruido(P.xz*.9);
+      float hn = fbm(P.xz*.11), hf = ruido(P.xz*.9), roto = hf*.52 + ruido(P.xz*2.3 + 4.)*.30 + ruido(P.xz*6.1 + 8.)*.18; // (878) roto: con lo que se rompe la orilla de cada suelo, para que no siga el triángulo
       // Dónde hay roca: en lo alto, y en lo muy empinado.
       float lin = ${n(roca)} + (hn - .5)*13. + (g1.x - .5)*5.;
       float roca = ${suya.roca};
@@ -74,13 +74,13 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       vec3 arena = mix(vec3(.80,.62,.36), vec3(.93,.79,.52), smoothstep(-.3, .7, P.y + hf*.3));
       c = mix(c, arena, smoothstep(.42, .62, are + (hf - .5)*.25));
       c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));
-      float moj = max(-vZona.y, 0.); c = mix(c, mix(vec3(.24,.23,.17), vec3(.42,.39,.29), g2.y)*(.8 + .4*hf), smoothstep(.35, .62, moj + (hf - .5)*.3));
+      float moj = max(-vZona.y, 0.); c = mix(c, mix(vec3(.24,.23,.17), vec3(.42,.39,.29), g2.y)*(.8 + .4*hf), smoothstep(.38, .60, moj + (roto - .5)*.42));
       float sen = max(vZona.y, 0.)*(1. - nieve);
       ${suya.senda}
       float claro = max(max(roca*.6, nieve), .8*max(smoothstep(.42, .62, are), max(smoothstep(.35, .62, moj), ${suya.claro})));
       ${suya.encima}
       // (869) Cada suelo con su textura (texturas.js), en una sola lectura: la del que manda en ese punto.
-      float capaS = nieve > .5 ? CAPA_NIEVE : roca > .5 ? CAPA_ROCA : are > .5 ? CAPA_ARENA : max(sen, moj) + (hf - .5)*.3 > .55 ? CAPA_TIERRA : CAPA_ZACATE;
+      float capaS = nieve > .5 ? CAPA_NIEVE : roca > .5 ? CAPA_ROCA : are > .5 ? CAPA_ARENA : max(sen, moj) + (roto - .5)*.45 > .60 ? CAPA_TIERRA : CAPA_ZACATE;
       ${suya.capa}
       float dur0 = max(roca, nieve); vec3 gS; vec2 tS = grano(P, nm, capaS, 0., gS), mS = vec2(m2 - .47, hn - .47)*mix(1.5, .5, roca); float empina = 1. - .5*(1. - dur0)*smoothstep(.10, .34, inc); gS *= empina; // en lo empinado el zacate se ve de punta: con menos, para que no parezca pelaje
       c *= 1. + uTrama.x*(tS.x*mix(1.1, .8, roca)*empina + mS.x*.22 + roca*((g1.x - .5)*.34 + (g2.y - .5)*.12)); c *= 1. + uTrama.x*mS.y*vec3(.16, .03, -.10);

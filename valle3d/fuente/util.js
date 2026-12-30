@@ -192,8 +192,14 @@ export class Modelo {
     return this;
   }
   /** (869) De qué es la pieza (`de`; si no se dice, por su color), hacia dónde le corre la veta, sus cantos y a qué altura queda sobre `pie`. */
-  piel({ attributes: { position: { array: P }, canto } }, { elements: e }, p, c, de) {
-    if (this.deOso) { const s = new Uint8Array((P.length / 3) * 4), k = this.deOso(this.tonoDe, de ?? this.de, this.hueso === 7 || (this.bordado && this.hueso === 2), this.hueso); for (let i = 0; i < s.length; i += 4) { s[i] = k[0]; s[i + 1] = k[1]; s[i + 3] = 255; } return s; }
+  piel({ type, attributes: { position: { array: P }, canto, uv } }, { elements: e }, p, c, de) {
+    if (this.deOso) {
+      const s = new Uint8Array((P.length / 3) * 4), k = this.deOso(this.tonoDe, de ?? this.de, this.hueso === 7 || (this.bordado && this.hueso === 2), this.hueso);
+      // (878) Las mangas y los palos llevan la tela y la veta a lo largo de sí mismos, no alrededor del cuerpo: aquí va en qué parte de la vuelta cae cada punto (de 1 a 255; 0, los demás).
+      const eje = uv && (this.hueso === 3 || this.hueso === 4 || k[0] === CAPAS.madera) ? { TubeGeometry: 1, LatheGeometry: 0 }[type] : undefined;
+      for (let i = 0; i < s.length; i += 4) { s[i] = k[0]; s[i + 1] = k[1]; s[i + 2] = eje === undefined ? 0 : 1 + Math.round(uv.array[i / 2 + eje] * 254); s[i + 3] = 255; }
+      return s;
+    }
     const s = new Uint8Array((P.length / 3) * 4), casa = this.pie !== null;
     let k = de ? CAPAS[de] : capaDe(C.setRGB(c[0], c[1], c[2]).getHex()), veta = 0;
     if (k === CAPAS.madera || (casa && !de && k === CAPAS.pintura)) {
