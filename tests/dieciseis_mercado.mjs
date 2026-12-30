@@ -273,6 +273,7 @@ try {
       await abrir();
       await p.click('#pestanas [data-pestana="graficos"]');
       await p.waitForSelector('#spd:not([hidden])');
+      assert.equal(await p.locator('#spd-dia').getAttribute('max'),'30','El cable abarca los 30 días del libro aunque el servidor esté en otra fecha');
       await p.locator('#principal[data-entra]').waitFor({state:'detached'});
       await p.click('#mercado-valle > summary');
       const arte=p.locator('#mv-arte');

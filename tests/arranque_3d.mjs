@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await servidor('anio');
 /** Aquí no hay tarjeta: se hace pasar el dibujo por software por una, para probar lo que verá quien sí la tiene. */
@@ -17,6 +18,113 @@ const mira = (p) => p.evaluate(() => {
     dibujo: Boolean(dibujo) && getComputedStyle(dibujo).visibility === 'visible', lienzo: Boolean(document.querySelector('.valle-3d')), alto: h.clientHeight, motor: h.dataset.motor ?? '',
   };
 });
+// (890) La tarjeta puede faltar justo al arrancar o al despertar. Si se eligió el 3D, fallan los dos
+// intentos de montar. Con la elección automática, la propia comprobación de la tarjeta recuerda un «no».
+async function recupera(automatica) {
+  const modo = automatica ? { tarjeta: '1' } : { tresd: '3d' };
+  const { p, abrir, cerrar } = await pagina(b, s.url, { width: automatica ? 1280 : 390, height: automatica ? 720 : 844, lector: true, config: { ...modo, solas: '0' } });
+  await p.addInitScript(sinTarjeta);
+  await p.addInitScript(() => {
+    const pide = HTMLCanvasElement.prototype.getContext, propias = new WeakMap();
+    const prueba = { sin: true, fallos: 0 };
+    window.pruebaGL = prueba;
+    addEventListener('libro:tresd-listo', e => { if (!e.detail) prueba.fallos++; });
+    HTMLCanvasElement.prototype.getContext = function (tipo, ...args) {
+      if (tipo !== 'webgl2') return pide.call(this, tipo, ...args);
+      if (prueba.sin) return null;
+      if (!propias.has(this)) propias.set(this, window.sinTarjeta(this));
+      return propias.get(this);
+    };
+  });
+  const sinContexto = async () => {
+    await p.waitForFunction(() => window.pruebaGL.fallos > 0);
+    if (!automatica) {
+      await p.evaluate(() => window.dispatchEvent(new Event('libro:turno')));
+      await p.waitForFunction(() => window.pruebaGL.fallos === 2);
+      assert.ok(await p.evaluate(() => {
+        const parada = document.getElementById('m-parada').getBoundingClientRect();
+        return getComputedStyle(document.getElementById('letrero')).display !== 'none' && parada.height > 0 &&
+          parada.top > document.getElementById('cuenta-btn').getBoundingClientRect().bottom && parada.bottom <= innerHeight;
+      }), 'si falla el montaje, la parada sigue en el letrero del dibujo, lejos de la cabecera');
+    } else assert.equal(await p.evaluate(() => window.libroEfectos.tarjeta()), false);
+    await p.evaluate(() => {
+      window.pruebaGL.sin = false;
+      window.dispatchEvent(new Event('libro:turno'));
+    });
+    assert.equal(await p.locator('canvas.valle-3d').count(), 0, 'el cambio de turno respeta el límite de intentos');
+  };
+  const activo = async motivo => {
+    assert.equal(await p.locator('canvas.valle-3d').count(), 1, motivo);
+    await p.waitForSelector('html[data-tresd] canvas.valle-3d', { state: 'attached' });
+    assert.deepEqual(await p.evaluate(() => [
+      document.querySelectorAll('canvas.valle-3d').length, document.querySelectorAll('.v3-rotulos').length,
+      localStorage.getItem('libro.tresd'), window.pruebaGL.fallos,
+    ]), [1, 1, automatica ? null : '3d', automatica ? 1 : 2], motivo);
+  };
+  await abrir('/');
+  await sinContexto();
+  if (automatica) await p.evaluate(() => window.dispatchEvent(new Event('online')));
+  else {
+    await p.click('#cuenta-btn');
+    await p.click('[data-grupo="apariencia"]');
+    await p.click('#dc-tresd');
+    await p.evaluate(() => window.dispatchEvent(new Event('online')));
+    assert.equal(await p.evaluate(() => localStorage.getItem('libro.tresd')), '2d');
+    assert.equal(await p.locator('canvas.valle-3d').count(), 0, 'se respeta el dibujo elegido a mano');
+    await p.click('#dc-tresd');
+    await p.keyboard.press('Escape');
+  }
+  await activo(automatica ? 'se comprueba la tarjeta al reconectar' : 'se puede reactivar desde Apariencia');
+  await p.evaluate(() => {
+    const prueba = window.pruebaGL;
+    prueba.fallos = 0;
+    prueba.sin = true;
+    prueba.anterior = document.querySelector('canvas.valle-3d');
+    prueba.anterior.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+  });
+  await sinContexto();
+  if (automatica) await p.evaluate(() => window.pruebaGL.anterior.dispatchEvent(new Event('webglcontextrestored')));
+  else await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await activo(automatica ? 'vuelve al restaurarse el contexto' : 'vuelve al regresar a la pestaña');
+  await cerrar();
+}
+// Apagarlo mientras se descarga y, en el segundo intento, mientras se está armando.
+// Si una pestaña sigue conectada al valle anterior le reserva una franja al desplazarse.
+async function apagaAlCargar() {
+  const { p, cerrar } = await pagina(b, s.url, { width: 390, height: 844, lector: true, config: { tresd: '3d', solas: '0' } });
+  await p.addInitScript(sinTarjeta);
+  await p.addInitScript(appSinTarjeta);
+  let sigue;
+  const espera = new Promise(resolve => { sigue = resolve; });
+  await p.route('**/valle-3d.js*', async r => { await espera; await r.continue(); });
+  await p.goto(s.url + '/', { waitUntil: 'domcontentloaded' });
+  await p.waitForSelector('canvas.valle-3d', { state: 'attached' });
+  await p.evaluate(async () => {
+    const url = new URL(document.querySelector('link[href^="/tresd.js"]').href);
+    const { fijarTresD, tresD } = await import(url.href);
+    url.pathname = '/pestanas.js';
+    const { asoma, enDock } = await import(url.href);
+    window.corte = { motores: 0, fijarTresD, tresD, asoma, enDock };
+    window.__THREE_DEVTOOLS__ = new EventTarget();
+    window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail: r }) => {
+      if (!r.isWebGLRenderer || !r.domElement.matches('.valle-3d')) return;
+      window.corte.motores++;
+      fijarTresD(false);
+    });
+    fijarTresD(false);
+  });
+  sigue();
+  for (const motores of [0, 1]) {
+    if (motores) await p.evaluate(() => window.corte.fijarTresD(true));
+    await p.waitForFunction(() => !document.querySelector('canvas.valle-3d, .v3-rotulos'));
+    assert.deepEqual(await p.evaluate(() => {
+      const { asoma, enDock, tresD, motores } = window.corte;
+      asoma.va();
+      return [motores, tresD(), enDock(), asoma.alto(), document.documentElement.hasAttribute('data-franja')];
+    }), [motores, false, true, 0, false], 'el dibujo no reserva la franja de un valle que se apagó mientras llegaba');
+  }
+  await cerrar();
+}
 try {
   // ------------------------------------------------------------ con tarjeta y sin haber elegido nada
   // (530) En marzo el zacate está dorado, y la foto también; en agosto, verde.
@@ -143,6 +251,9 @@ try {
     assert.doesNotMatch(await p.innerText('body'), /sats|\$/, 'sin una cifra');
     await cerrar();
   }
+  await recupera(false);
+  await recupera(true);
+  await apagaAlCargar();
   console.log('arranque_3d: bien');
 } finally {
   await b.close();

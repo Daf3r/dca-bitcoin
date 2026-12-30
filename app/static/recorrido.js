@@ -16,6 +16,7 @@ import { cartelDePlaya } from './playa-3d.js';
 import { pescaDelRecorrido } from './pesca-juego.js';
 import { rockolaDelRecorrido } from './rockola-hoja.js';
 import { sonidoValle } from './sonidos-valle.js';
+import { orquesta } from './orquesta.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
 
 const I = {
@@ -380,7 +381,7 @@ altavoz.addEventListener('click', async () => {
 document.addEventListener('libro:instrumento', (evento) => {
   if (!ventana.open || !valle) return;
   const { tipo, nota } = /** @type {CustomEvent} */ (evento).detail;
-  if (sonido.activo()) sonido.instrumento(tipo, nota);
+  if (sonido.activo()) sonido.instrumento(tipo, nota, orquesta);
   if (tipo === 'marimba') diceTaller();
 });
 document.addEventListener('libro:gato', () => sonido.sonido('gato'));

@@ -475,8 +475,10 @@ $('spd-hoy').addEventListener('click', () => {
 
 export function pintarSatsDolar() {
   const viejo = S.viejo || S.errorPrecio;
-  const instante = viejo && Number.isFinite(S.precioTs) && S.precioTs > 0 ? Math.min(S.precioTs, Date.now()) : Date.now();
-  const hasta = new Date(instante).toISOString().slice(0,10);
+  // (891) El mismo calendario que usa serieSatsPorDolar. Una cotización guardada puede cortar la serie antes de hoy.
+  const ahora = new Date();
+  const instante = viejo && Number.isFinite(S.precioTs) && S.precioTs > 0 && S.precioTs < ahora.getTime() ? new Date(S.precioTs) : ahora;
+  const hasta = instante.toISOString().slice(0,10);
   const serie = serieSatsPorDolar(S.historico, S.precio, 30, hasta);
   const ver = S.cargado && serie != null;
   $('spd').hidden = !ver;
