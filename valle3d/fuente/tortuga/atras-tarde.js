@@ -4,6 +4,8 @@ import * as T from 'three';
 const PIEZA = 'playa-tortuga';
 /** Dónde van las olas de este valle: lo hace `deAtras` y lo cuelga playa.js. */
 export const OLAS = { al: new T.Group() };
+/** Si ahora se ve esa playa y no la llenó la gente: lo preguntan las que anidan (anidan.js). */
+export const ATRAS = { libre: () => false };
 /**
  * @param {(m: any) => T.Object3D} vida lo que hay en la arena, con lo que trae el archivo
  * @param {{ hay: (n: string) => any, trae: (n: string) => Promise<any> }} de aparte.js, que lo pasa montar.js: pedirlo desde aquí cambia el orden en que cargan los módulos y el mapa no arranca
@@ -13,7 +15,7 @@ export function deAtras(vida, { hay, trae }) {
   const G = new T.Group(), arena = new T.Group(), olas = OLAS.al = new T.Group();
   let esta = false, viene = false, se = true;
   const pon = (m) => { esta = true; olas.add(m.olas()); arena.add(vida(m)); for (const g of [olas, arena]) g.traverse((o) => { o.layers.set(1); }); };
-  G.add(arena);
+  G.add(arena); ATRAS.libre = () => se && esta && G.visible;
   const ya = hay(PIEZA);
   if (ya) pon(ya);
   G.userData.mira = (si, pide) => {

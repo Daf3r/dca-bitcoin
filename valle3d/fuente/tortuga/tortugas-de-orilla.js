@@ -12,53 +12,58 @@ export const PIEL = {
   /** La golfina: gris verdosa y de caparazón oliva, en forma de corazón. Es la que más llega a las playas de El Salvador. */
   golfina: { piel: '#6f8768', piel2: '#a6b98e', mancha: '#e6e0bd', centro: '#d9b25a', medio: '#9a9a4c', orilla: '#56783f', junta: '#f3e6bd', pico: '#eadfae', panza: '#f4ecca', iris: '#4a2f1e' },
 };
-/** Las placas: cinco por el lomo y cuatro a cada lado. [x, z, cuál] */
-export const PLACAS = [...[0.74, 0.4, 0.02, -0.36, -0.7].map((z) => [0, z]), ...[1, -1].flatMap((l) => [[0.42, 0.56], [0.5, 0.17], [0.47, -0.23], [0.34, -0.58]].map(([x, z]) => [x * l, z]))];
-/** El borde del caparazón en el ángulo `a` (0, hacia la cabeza): un corazón, más ancho adelante y con punta atrás. */
-const borde = (a) => { const c = cos(a), s = sin(a); return [s * 0.85 * (1 + 0.1 * c) * (1 - 0.1 * max(0, -c) ** 2), c > 0 ? c * 0.93 : c * 1.02 - 0.03 * max(0, -c) ** 9]; };
-/** Un punto del lomo: `r` de 0 (arriba) a 1 (la orilla), en el ángulo `a`. `H`, lo alto. */
-export const lomo = (r, a, H = 0.56) => { const [x, z] = borde(a); return [x * r, 0.12 + H * (1 - r ** 2.5) ** 0.72, z * r]; };
-/** El lomo extendido: las placas se reparten en plano y después se doblan sobre la joroba, así las de los lados bajan hasta la orilla y no se amontonan arriba. (x, z) en plano → su punto. */
-export const lomoEn = (x, z, H = 0.56) => { const a = Math.atan2(x / 0.86, z / 0.95), [bx, bz] = borde(a), r = min(1, hypot(x, z) / hypot(bx, bz)); return lomo(sin((PI / 2) * r), a, H); };
-/** Hacia dónde mira el lomo ahí. */
-export const normalDelLomo = (x, z, H = 0.56) => { const e = 0.03, v = (a, b) => new T.Vector3(...lomoEn(a, b, H)), n = v(x, z + e).sub(v(x, z - e)).cross(v(x + e, z).sub(v(x - e, z))).normalize(); return n.y < 0 ? n.negate() : n; };
-/** De qué placa es un punto y qué tan cerca está de la junta (0, en la junta; 1, en el centro). La orilla lleva las suyas, chiquitas. */
-export function dePlaca(x, z) {
-  const r = hypot(x / 0.85, z / 0.95); let a = 9, b = 9, k = -1, k2 = -1; for (const [i, [px, pz]] of PLACAS.entries()) { const d = hypot((x - px) * 1.05, (z - pz) * 1.12); if (d < a) { b = a; k2 = k; a = d; k = i; } else if (d < b) { b = d; k2 = i; } }
-  return r > 0.88 ? [-1, min(1, (0.5 - abs(((Math.atan2(x, z) / ARO) * 22 + 22) % 1 - 0.5)) * 5, (r - 0.88) * 22)] : [k, tope((b - a) * 3.4), k2];
-}
-/** Hasta dónde llega una placa desde su centro, hacia `a`: la mitad del camino a la vecina, o el anillo de la orilla. [largo, de quién es la junta] */
-const DENTRO = 0.885;
-export const alcance = (k, a) => {
-  const [px, pz] = PLACAS[k], dx = sin(a), dz = cos(a), A = (dx / 0.85) ** 2 + (dz / 0.95) ** 2, B = (px * dx) / 0.85 ** 2 + (pz * dz) / 0.95 ** 2, D = (px / 0.85) ** 2 + (pz / 0.95) ** 2 - DENTRO ** 2; let l = (-B + Math.sqrt(max(0, B * B - A * D))) / A, de = -1;
-  for (const [i, [x, z]] of PLACAS.entries()) { const X = (x - px) * 1.05 ** 2, Z = (z - pz) * 1.12 ** 2, q = X * dx + Z * dz; if (i === k || q <= 0) continue; const t = (X * (x - px) + Z * (z - pz)) / 2 / q; if (t < l) { l = t; de = i; } }
-  return [l, de];
-};
+/** Las placas de las de siempre: cinco por el lomo y cuatro a cada lado. [x, z, cuál] */
+const DE_SIEMPRE = [...[0.74, 0.4, 0.02, -0.36, -0.7].map((z) => [0, z]), ...[1, -1].flatMap((l) => [[0.42, 0.56], [0.5, 0.17], [0.47, -0.23], [0.34, -0.58]].map(([x, z]) => [x * l, z]))];
+/** Un corazón, más ancho adelante y con punta atrás. */
+const corazon = (a) => { const c = cos(a), s = sin(a); return [s * 0.85 * (1 + 0.1 * c) * (1 - 0.1 * max(0, -c) ** 2), c > 0 ? c * 0.93 : c * 1.02 - 0.03 * max(0, -c) ** 9]; };
 /** Cada placa es una pieza: sube de su junta con el canto redondo, lleva sus anillos de crecer y sus rayitas, y queda más clara al centro. */
 const ANILLOS = [[1, -0.004, 0], [0.955, 0.019, 0.1], [0.86, 0.026, 0.42], [0.8, 0.024, 0.2], [0.74, 0.03, 0.5], [0.46, 0.036, 0.74], [0.4, 0.034, 0.6], [0.2, 0.039, 0.95], [0.002, 0.041, 1]];
-/** El caparazón: la joroba lisa, que es la junta, y encima sus trece placas y las veintidós del borde. `n`, cuántos rayos lleva cada una; `anillos`, sus cantos; `V`, cuántas en el borde; `junta`, la mitad de lo que las separa. Devuelve, por vértice, [x, z, de qué placa es, qué tan adentro de ella, su vecina]. */
-export function caparazon(m, C, { filas = 10, cols = 40, H = 0.56, n = 20, anillos = ANILLOS, V = 22, junta = 0.013 } = {}) {
-  const P = [];
-  const sobre = (x, z, h) => { const p = lomoEn(x, z, H), q = normalDelLomo(x, z, H); return [p[0] + q.x * h, p[1] + q.y * h, p[2] + q.z * h]; };
-  m.pon(...manta(filas, cols, (i, j) => { const r = i === 0 ? 0.0001 : i / filas, a = (j / cols) * ARO, [X, y, Z] = lomo(sin((PI / 2) * r), a, H), [bx, bz] = borde(a), x = bx * r, z = bz * r, [k, , k2] = dePlaca(x, z); P.push([x, z, k, 0, k2]); return [X, y - 0.014, Z, C.junta]; }));
-  for (const [k, [px, pz]] of PLACAS.entries()) {
-    // Las esquinas de la placa van en un rayo propio: si no, saldrían mochas.
-    const A = Array.from({ length: n }, (_, i) => (i / n) * ARO); let antes = alcance(k, 0)[1];
-    for (let i = 1; i <= 360; i++) { const a = (i / 360) * ARO, de = alcance(k, a)[1]; if (de !== antes) { let u = a - ARO / 360, v = a; for (let q = 0; q < 12; q++) { const w = (u + v) / 2; if (alcance(k, w)[1] === antes) u = w; else v = w; } A.push((u + v) / 2); antes = de; } }
-    A.sort((a, b) => a - b); const R = A.filter((a, i) => !i || a - A[i - 1] > 0.02).map((a) => [a, ...alcance(k, a)]);
-    m.pon(...manta(anillos.length - 1, R.length, (i, j) => {
-      const [a, l, de] = R[j % R.length], [f, h, q] = anillos[anillos.length - 1 - i], L = max(0.01, l - junta) * f, x = px + sin(a) * L, z = pz + cos(a) * L, raya = 0.22 * (ruido(sin(a) * 4 + k * 7, cos(a) * 4 + 3) - 0.5) * (1 - f), t = q + raya; P.push([x, z, k, q, de]);
-      return [...sobre(x, z, h + (px === 0 ? 0.022 * paso(0.1, 0, abs(x)) * paso(1, 0.8, f) : 0)), lerp(lerp(C.orilla, C.medio, t * 2), C.centro, (t - 0.5) * 1.7)];
-    }, false));
+/** Un caparazón con las medidas de su especie. `borde(a)`: su orilla en el ángulo `a` (0, hacia la cabeza), en medio largo; `placas`, dónde nace cada una; `ancho` y `largo`, los del óvalo que la encierra. */
+export function lomoDe({ borde = corazon, placas: PLACAS = DE_SIEMPRE, ancho: W = 0.85, largo: Z0 = 0.95 } = {}) {
+  /** Un punto del lomo: `r` de 0 (arriba) a 1 (la orilla), en el ángulo `a`. `H`, lo alto. */
+  const lomo = (r, a, H = 0.56) => { const [x, z] = borde(a); return [x * r, 0.12 + H * (1 - r ** 2.5) ** 0.72, z * r]; };
+  /** El lomo extendido: las placas se reparten en plano y después se doblan sobre la joroba, así las de los lados bajan hasta la orilla y no se amontonan arriba. (x, z) en plano → su punto. */
+  const lomoEn = (x, z, H = 0.56) => { const a = Math.atan2(x / (W + 0.01), z / Z0), [bx, bz] = borde(a), r = min(1, hypot(x, z) / hypot(bx, bz)); return lomo(sin((PI / 2) * r), a, H); };
+  /** Hacia dónde mira el lomo ahí. */
+  const normalDelLomo = (x, z, H = 0.56) => { const e = 0.03, v = (a, b) => new T.Vector3(...lomoEn(a, b, H)), n = v(x, z + e).sub(v(x, z - e)).cross(v(x + e, z).sub(v(x - e, z))).normalize(); return n.y < 0 ? n.negate() : n; };
+  /** De qué placa es un punto y qué tan cerca está de la junta (0, en la junta; 1, en el centro). La orilla lleva las suyas, chiquitas. */
+  function dePlaca(x, z) {
+    const r = hypot(x / W, z / Z0); let a = 9, b = 9, k = -1, k2 = -1; for (const [i, [px, pz]] of PLACAS.entries()) { const d = hypot((x - px) * 1.05, (z - pz) * 1.12); if (d < a) { b = a; k2 = k; a = d; k = i; } else if (d < b) { b = d; k2 = i; } }
+    return r > 0.88 ? [-1, min(1, (0.5 - abs(((Math.atan2(x, z) / ARO) * 22 + 22) % 1 - 0.5)) * 5, (r - 0.88) * 22)] : [k, tope((b - a) * 3.4), k2];
   }
-  for (let k = 0; k < V; k++) m.pon(...manta(3, 4, (i, j) => {
-    const a = ((k + 0.5 + (j / 4 - 0.5) * 0.93) / V) * ARO, u = i / 3, r = 0.9 + 0.095 * u, [bx, bz] = borde(a), x = bx * r, z = bz * r, alza = i > 0 && i < 3 && j > 0 && j < 4 ? 1 : 0, [X, Y, Z] = lomo(sin((PI / 2) * r), a, H); P.push([x, z, -1, alza, -1]);
-    return [X * (1 + 0.02 * alza), Y + (alza ? 0.02 : 0.002), Z * (1 + 0.02 * alza), alza ? lerp(C.medio, C.centro, 0.35) : C.orilla];
-  }));
-  // El filo grueso y la panza.
-  m.pon(...manta(3, cols, (i, j) => { const a = (j / cols) * ARO, [x, z] = borde(a), [r, y] = [[1, 0.12], [1.035, 0.07], [1.0, 0.0], [0.86, -0.05]][i]; return [x * r, y, z * r, i < 3 ? C.junta : C.panza]; })); m.pon(...manta(3, cols, (i, j) => { const a = (j / cols) * ARO, [x, z] = borde(a), r = 0.86 * (1 - i / 3); return [x * r, -0.05 - 0.07 * (i / 3), z * r, C.panza]; }));
-  return P;
+  /** Hasta dónde llega una placa desde su centro, hacia `a`: la mitad del camino a la vecina, o el anillo de la orilla. [largo, de quién es la junta] */
+  const DENTRO = 0.885;
+  const alcance = (k, a) => {
+    const [px, pz] = PLACAS[k], dx = sin(a), dz = cos(a), A = (dx / W) ** 2 + (dz / Z0) ** 2, B = (px * dx) / W ** 2 + (pz * dz) / Z0 ** 2, D = (px / W) ** 2 + (pz / Z0) ** 2 - DENTRO ** 2; let l = (-B + Math.sqrt(max(0, B * B - A * D))) / A, de = -1;
+    for (const [i, [x, z]] of PLACAS.entries()) { const X = (x - px) * 1.05 ** 2, Z = (z - pz) * 1.12 ** 2, q = X * dx + Z * dz; if (i === k || q <= 0) continue; const t = (X * (x - px) + Z * (z - pz)) / 2 / q; if (t < l) { l = t; de = i; } }
+    return [l, de];
+  };
+  /** El caparazón: la joroba lisa, que es la junta, y encima sus trece placas y las veintidós del borde. `n`, cuántos rayos lleva cada una; `anillos`, sus cantos; `V`, cuántas en el borde; `junta`, la mitad de lo que las separa. Devuelve, por vértice, [x, z, de qué placa es, qué tan adentro de ella, su vecina]. */
+  function caparazon(m, C, { filas = 10, cols = 40, H = 0.56, n = 20, anillos = ANILLOS, V = 22, junta = 0.013 } = {}) {
+    const P = [];
+    const sobre = (x, z, h) => { const p = lomoEn(x, z, H), q = normalDelLomo(x, z, H); return [p[0] + q.x * h, p[1] + q.y * h, p[2] + q.z * h]; };
+    m.pon(...manta(filas, cols, (i, j) => { const r = i === 0 ? 0.0001 : i / filas, a = (j / cols) * ARO, [X, y, Z] = lomo(sin((PI / 2) * r), a, H), [bx, bz] = borde(a), x = bx * r, z = bz * r, [k, , k2] = dePlaca(x, z); P.push([x, z, k, 0, k2]); return [X, y - 0.014, Z, C.junta]; }));
+    for (const [k, [px, pz]] of PLACAS.entries()) {
+      // Las esquinas de la placa van en un rayo propio: si no, saldrían mochas.
+      const A = Array.from({ length: n }, (_, i) => (i / n) * ARO); let antes = alcance(k, 0)[1];
+      for (let i = 1; i <= 360; i++) { const a = (i / 360) * ARO, de = alcance(k, a)[1]; if (de !== antes) { let u = a - ARO / 360, v = a; for (let q = 0; q < 12; q++) { const w = (u + v) / 2; if (alcance(k, w)[1] === antes) u = w; else v = w; } A.push((u + v) / 2); antes = de; } }
+      A.sort((a, b) => a - b); const R = A.filter((a, i) => !i || a - A[i - 1] > 0.02).map((a) => [a, ...alcance(k, a)]);
+      m.pon(...manta(anillos.length - 1, R.length, (i, j) => {
+        const [a, l, de] = R[j % R.length], [f, h, q] = anillos[anillos.length - 1 - i], L = max(0.01, l - junta) * f, x = px + sin(a) * L, z = pz + cos(a) * L, raya = 0.22 * (ruido(sin(a) * 4 + k * 7, cos(a) * 4 + 3) - 0.5) * (1 - f), t = q + raya; P.push([x, z, k, q, de]);
+        return [...sobre(x, z, h + (px === 0 ? 0.022 * paso(0.1, 0, abs(x)) * paso(1, 0.8, f) : 0)), lerp(lerp(C.orilla, C.medio, t * 2), C.centro, (t - 0.5) * 1.7)];
+      }, false));
+    }
+    for (let k = 0; k < V; k++) m.pon(...manta(3, 4, (i, j) => {
+      const a = ((k + 0.5 + (j / 4 - 0.5) * 0.93) / V) * ARO, u = i / 3, r = 0.9 + 0.095 * u, [bx, bz] = borde(a), x = bx * r, z = bz * r, alza = i > 0 && i < 3 && j > 0 && j < 4 ? 1 : 0, [X, Y, Z] = lomo(sin((PI / 2) * r), a, H); P.push([x, z, -1, alza, -1]);
+      return [X * (1 + 0.02 * alza), Y + (alza ? 0.02 : 0.002), Z * (1 + 0.02 * alza), alza ? lerp(C.medio, C.centro, 0.35) : C.orilla];
+    }));
+    // El filo grueso y la panza.
+    m.pon(...manta(3, cols, (i, j) => { const a = (j / cols) * ARO, [x, z] = borde(a), [r, y] = [[1, 0.12], [1.035, 0.07], [1.0, 0.0], [0.86, -0.05]][i]; return [x * r, y, z * r, i < 3 ? C.junta : C.panza]; })); m.pon(...manta(3, cols, (i, j) => { const a = (j / cols) * ARO, [x, z] = borde(a), r = 0.86 * (1 - i / 3); return [x * r, -0.05 - 0.07 * (i / 3), z * r, C.panza]; }));
+    return P;
+  }
+  return { ancho: W, largo: Z0, PLACAS, borde, lomo, lomoEn, normalDelLomo, dePlaca, alcance, caparazon };
 }
+export const { PLACAS, lomo, lomoEn, normalDelLomo, dePlaca, alcance, caparazon } = lomoDe();
 /** Las escamas de la piel: manchitas claras de orilla suave. */
 const escama = (C, u, v) => { const n = ruido(u * 15, v * 15); return n > 0.7 ? lerp(C.piel2, C.mancha, 0.7) : lerp(C.piel, C.piel2, paso(0.3, 0.68, n)); };
 /** La cabeza, desde el cuello, hacia +z. `cierra`: con los ojos cerrados de gusto. */

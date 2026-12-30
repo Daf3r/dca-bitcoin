@@ -68,7 +68,8 @@ function rodeo({ c, r, son }, a, b, u) {
 /** El día de hoy, y las rutas que ya se midieron: solo hacen falta la de ahora, la de antes y la que sigue. */
 let hoy = plan(0), numero = 0; const medidas = new Map();
 /** `fecha`, AAAA-MM-DD: cambia el plan. De madrugada está dormida, así que nadie la ve brincar. */
-export function esElDia(fecha) { const [a = 0, m = 0, d = 0] = `${fecha ?? ''}`.split('-').map(Number), n = fecha ? (a * 372 + m * 31 + d) % 997 : 0; if (n === numero) return; numero = n; hoy = plan(n); medidas.clear(); }
+export let fechaDeHoy = '';
+export function esElDia(fecha) { fechaDeHoy = `${fecha ?? ''}`; const [a = 0, m = 0, d = 0] = `${fecha ?? ''}`.split('-').map(Number), n = fecha ? (a * 372 + m * 31 + d) % 997 : 0; if (n === numero) return; numero = n; hoy = plan(n); medidas.clear(); }
 /** La vuelta `v`: su plan, el punto en que empieza y por dónde nada hasta el siguiente. */
 export function vuelta(v) {
   const e = hoy.get(v), s = hoy.get(v + 1); if (!e || !s) return null; // la de irse a la playa y la de dormir no nadan aquí

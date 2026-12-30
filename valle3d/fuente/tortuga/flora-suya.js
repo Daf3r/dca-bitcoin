@@ -71,8 +71,8 @@ const enVereda = (x, z, r) => {
 };
 /** ¿Saldría el zacate por dentro del muro de una poza del arroyo, o del tronco que trajo el mar (pozas.js)? */
 const estorbaAlZacate = (x, z) => (Math.abs(x + 52.4) < 4 && Math.abs(z - 117.4) < 0.9) || GRADAS.some(([t, a, b]) => { const { p } = rioBajo[Math.floor(t * (rioBajo.length - 1))]; return Math.hypot(x - p.x, z - p.z) < Math.max(a, b) * 1.3 + 0.7; });
-/** El bejuco de la orilla de acá, la que se ve desde el lago: en qué x, a cuántos metros del agua y de qué talla. */
-const ORILLA = [[17.4, 10.5, 1.1], [19.8, 11.4, 1.25], [21.9, 10.6, 0.9], [-4.6, 9.4, 1.2], [-6.9, 10.6, 1], [31.6, 8.6, 1.15], [33.4, 9.6, 0.9], [39, 8.4, 1.1], [47.4, 10, 1.2], [49.4, 11.2, 1], [56, 9.6, 1.2], [8.6, 8, 0.9]];
+/** El bejuco de la orilla de acá, la que se ve desde el lago: en qué x, a cuántos metros del agua y de qué talla. Entre 25 y 38 queda libre: por ahí suben las que anidan (anidan-dia.js). */
+const ORILLA = [[17.4, 10.5, 1.1], [19.8, 11.4, 1.25], [21.9, 10.6, 0.9], [-4.6, 9.4, 1.2], [-6.9, 10.6, 1], [39, 8.4, 1.1], [47.4, 10, 1.2], [49.4, 11.2, 1], [56, 9.6, 1.2], [8.6, 8, 0.9]];
 
 /** Los del claro, donde llegan el colibrí, la abeja y la mariposa: [x, z, alto, color, giro]. */
 const LIRIOS = [[0, 0, 1.62, 0, 0.3], [0.62, 0.2, 1.24, 0, -0.35], [-0.42, 0.34, 1.02, 0, 0.1], [0.3, -0.42, 1.36, 0, 0.5]];

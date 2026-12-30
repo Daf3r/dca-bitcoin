@@ -44,8 +44,8 @@ export class Cuerpo {
 }
 export const tinte = (a, b, k) => `#${new T.Color(a).lerp(new T.Color(b), tope(k)).getHexString()}`;
 /** Una placa redondeada que descansa en la piel: ahí queda lisa y con su canto. `M4` la pone; `a` y `b`, su medio largo y su medio ancho; `cae`, cuánto se dobla con lo que lleva debajo. */
-export function placaDePiel(c, M4, a, b, color, canto, { n = 6, alto = 0.24, giro = 0, cae = 0 } = {}) {
-  const F = [[1.03, -0.5], [1, 0.3], [0.9, 0.75], [0.62, 1], [0.01, 1.08]], Q = 24, g = manta(F.length, Q, (i, l) => { const t = (i / Q) * ARO + giro, k = Math.cos(Math.PI / n) / Math.cos(((((t - giro) % (ARO / n)) + ARO / n) % (ARO / n)) - Math.PI / n), r = mezcla(1, k, 0.62) * F[l][0]; return [Math.cos(t) * r * a, F[l][1] * alto - (cae && ((r * a) ** 2 * Math.cos(t) ** 2 + (r * b) ** 2 * Math.sin(t) ** 2) * cae), Math.sin(t) * r * b, l < 2 ? canto : color]; });
+export function placaDePiel(c, M4, a, b, color, canto, { n = 6, alto = 0.24, giro = 0, cae = 0, Q = 24 } = {}) {
+  const F = [[1.03, -0.5], [1, 0.3], [0.9, 0.75], [0.62, 1], [0.01, 1.08]], g = manta(F.length, Q, (i, l) => { const t = (i / Q) * ARO + giro, k = Math.cos(Math.PI / n) / Math.cos(((((t - giro) % (ARO / n)) + ARO / n) % (ARO / n)) - Math.PI / n), r = mezcla(1, k, 0.62) * F[l][0]; return [Math.cos(t) * r * a, F[l][1] * alto - (cae && ((r * a) ** 2 * Math.cos(t) ** 2 + (r * b) ** 2 * Math.sin(t) ** 2) * cae), Math.sin(t) * r * b, l < 2 ? canto : color]; });
   alDerecho(g[0], (i) => (i % F.length > 2 ? { x: 0, y: 1, z: 0 } : null)); cose2(g[0], F.length, Q); g[0].applyMatrix4(M4);
   // Cada escudo cuenta sus anillos desde su centro, como una placa del carey, pero sin la miel (-0.75: pellejo.js).
   const id = (escudos = (escudos + 1) % 97) * 10; c.pon(...g, { piel: (i) => { const t = (Math.floor(i / F.length) / Q) * ARO, r = Math.min(1, F[i % F.length][0]); return [id + Math.cos(t) * r, Math.sin(t) * r, -0.75]; } });

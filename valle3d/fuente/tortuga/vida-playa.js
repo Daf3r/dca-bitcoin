@@ -20,7 +20,7 @@ const REMA = 0.46, PASO_T = 4 * 0.42 * sin(REMA);
 
 /** La arena que se ve, no la de la fórmula: su malla va por caras de uno a tres metros. La da el terreno ya hecho (borde-del-prado.js). */
 let suelo = null;
-const piso = (x, z) => { const y = suelo?.(x, z) ?? altura(x, z); return Number.isFinite(y) ? y : altura(x, z); };
+export const piso = (x, z) => { const y = suelo?.(x, z) ?? altura(x, z); return Number.isFinite(y) ? y : altura(x, z); };
 /** Un camino por cuatro puntos: `en(d)`, a los `d` metros, da [x, z, hacia dónde]. */
 function camino(P) {
   const c = new T.CatmullRomCurve3(P.map(([x, z]) => new T.Vector3(x, 0, z))), L = c.getLength(), p = new T.Vector3(), t = new T.Vector3();

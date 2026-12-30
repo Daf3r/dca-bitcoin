@@ -4,7 +4,7 @@ import * as T from 'three';
 import { alDerecho, ARO, manta } from './pellejo.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { abs, acos, atan2, cos, hypot, max, min, sin } = Math, V = (...a) => new T.Vector3(...a);
+const { abs, acos, atan2, cos, hypot, max, min, round, sin } = Math, V = (...a) => new T.Vector3(...a);
 /** Hasta dónde puede llegar un párpado, en radianes desde el frente del ojo: por arriba, hasta la nuca del globo; por abajo, sin tocar el pico. */
 const lejos = (a) => mezcla(1.72, 2.45, paso(-0.1, 0.55, sin(a)));
 
@@ -42,14 +42,14 @@ export function hunde(q, p) {
 export function ojo(q, l, pon, suelo) {
   const { O, C } = q, r = O.r, al = (v) => [v.x * l, v.y, v.z];
   // El globo: solo lo que se puede llegar a ver. Lo pinta su sombreador (mirada.js); el color de cada punto es la sombra que le echa el párpado.
-  { const F = 13, S = 40, piel = [], g = manta(F, S, (i, f) => {
+  { const F = 13, S = O.vueltas ? round(O.vueltas * 0.72) : 40, piel = [], g = manta(F, S, (i, f) => {
       const a = (i / S) * ARO, p = (f / (F - 1)) * 1.5, d = q.polar(a, p), x = d.dot(q.X), y = d.dot(q.Y), z = d.dot(q.Z), fi = Math.asin(x), t = atan2(y, z), u = fi / q.W, e = q.esquina(u), arr = e + q.UP * q.arco(u) - t, aba = t - (e - q.LO * q.arco(u)), s = abs(u) > 1 ? 0 : mezcla(0.30, 1, paso(-0.02, 0.34, arr)) * mezcla(0.5, 1, paso(-0.02, 0.16, aba));
       piel.push([p * cos(a) * l - O.centro[0] * l, p * sin(a) - O.centro[1], l > 0 ? 3 : 4]);
       return [...al(C.clone().addScaledVector(d, r)), `#${new T.Color(s, s * 0.98, s * 0.99 + 0.01).getHexString()}`]; });
     const P = g[0].attributes.position.array, n = new Float32Array(P.length); for (let i = 0; i < P.length; i += 3) { n[i] = (P[i] - C.x * l) / r; n[i + 1] = (P[i + 1] - C.y) / r; n[i + 2] = (P[i + 2] - C.z) / r; }
     alDerecho(g[0], (i) => ({ x: n[i * 3], y: n[i * 3 + 1], z: n[i * 3 + 2] })); g[0].setAttribute('normal', new T.BufferAttribute(n, 3)); pon(...g, { piel: (i) => piel[i] }); }
   // El párpado: cinco anillos hacen el grueso de la raya y los demás suben hasta ser cara.
-  const G = O.canto, CANTO = [[0.9, 0.16], [0.992, 0.0], [1 + G * 0.42, -0.012], [1 + G * 0.8, 0.028], [1 + G, 0.085]], L = 22, F = CANTO.length + L, S = 56, piel = [], gira = [];
+  const G = O.canto, CANTO = [[0.9, 0.16], [0.992, 0.0], [1 + G * 0.42, -0.012], [1 + G * 0.8, 0.028], [1 + G, 0.085]], L = 22, F = CANTO.length + L, S = O.vueltas ?? 56, piel = [], gira = [];
   /** Hasta dónde es párpado y desde dónde ya es cara: ahí la piel es la de la cabeza. */
   const FIN = Array.from({ length: S + 1 }, (_, i) => { const a = (i / S) * ARO, { d } = q.raya(a), p0 = acos(d.dot(q.Z)), p1 = q.hasta(a), k = tope((q.cosido(a) - p0) / (p1 - p0)), e = q.polar(a, mezcla(p0, p1, k)); return { k, en: suelo(C.clone().addScaledVector(e, q.sale(e))) }; });
   const g = manta(F, S, (i, f) => {
