@@ -55,7 +55,7 @@ export function refugios() {
     estado.mojado=dia.mojado??U.uMojado.value;
     estado.lluvia=U.uLluvia.value;
     estado.noche=dia.noche??U.uNoche.value;
-    estado.segundo=dia.segundo??quienesNavegan(malla)?.segundo;
+    estado.segundo=dia.segundo??quienesNavegan(malla)?.segundo??dia.alAbrir;
     estado.apagon=!!dia.apagon;
     estado.luna=dia.luna??0;
     estado.quieto=quieto;
