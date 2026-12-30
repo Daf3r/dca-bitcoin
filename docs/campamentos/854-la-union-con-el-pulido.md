@@ -1,0 +1,30 @@
+# 854 · La tortuga recibe el pulido
+
+Lote 31. La montaña tortuga se unió con el pulido de los tres mapas (del 869 al 878), y con él recibe la luz de los osos (870) y la hora (872).
+
+## Lo que se decidió al unir
+- **La forma de llamar es una sola.** `vegetacion.js: agrupa(pinos, { libre, tapa, cerca })` y `pueblo.js: hojasMate({ … })` reciben lo suyo por nombre. La tortuga usa las del pulido, sin copias.
+- **Lo que solo es de la tortuga vive en su carpeta.** El cambio de la palma de Ramos, por ejemplo, está en `tortuga/fiestas-arrecife.js`, y `guiones.js` queda igual en todos.
+- **Los tres mapas de siempre no cambian**: 48 tomas (16 de cada uno), iguales punto por punto a las de antes de unir.
+
+## Lo que se rompió, y cómo se ve ahora
+- **Dos nombres iguales en un sombreador.** El pulido y la tortuga le daban el nombre `cerca` a dos cosas distintas dentro del agua. Cada trozo compilaba solo; juntos, el agua de la tortuga no se pintaba, y ninguna prueba lo decía porque el paquete sí se armaba. El de la tortuga se llama ahora `frente`.
+- **`tests/arrancan_los_mapas.mjs` pinta cada mapa.** Antes solo comprobaba que se armaran. Ahora pinta cuatro cuadros de cada uno y falla con el primer error de un sombreador. Regla que queda: un trozo de GLSL que se mete en otro lleva nombres que no se repitan.
+- **Un módulo que reemplaza a otro exporta lo mismo** (`tests/los_reemplazos.mjs`): `tortuga/cueva-obra.js` no traía `PIEL_CUEVA`.
+
+## Lo que se repasó en la tortuga
+- **La palma de la costa** (la del camino, junto al agua) se ponía amarilla en la época seca; ahora solo se le tuestan las puntas, como a las demás.
+- **La espuma alrededor de Fluffy** era una mancha lisa que de noche parecía un plato blanco. Va delgada y rota, por dentro se ve el agua y de noche no brilla sola (`cria-agua.js`). Es la misma de las que salen a anidar.
+- **El búho de «Tu equipo»** se posa en la punta de la caracola de la vara.
+
+## Lo que pesa, a 1920 × 1080
+El tope es de 3.6 millones de triángulos y 320 dibujos.
+
+| Día | Portada | Maqueta | Tele |
+|---|---|---|---|
+| Corriente | 2.73 M · 216 | 2.64 M · 219 | 2.79 M · 237 |
+| Las uvas | 3.20 M · 254 | 3.54 M · 266 | 3.26 M · 273 |
+| Una meta | 3.44 M · 222 | 3.41 M · 232 | 3.50 M · 240 |
+| Agosto | 3.49 M · 221 | 3.46 M · 232 | 3.54 M · 239 |
+
+Con la garza, la meta sube a 3.57 M en la tele: los tres animales de la costa salen también ese día.

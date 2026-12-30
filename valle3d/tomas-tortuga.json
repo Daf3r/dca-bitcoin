@@ -20,7 +20,7 @@
   "casa-celeste": {"p": [-27.6, 5.4, 79.6], "o": [-29.4, 4.6, 66.2], "fov": 38},
   "casa-libreria": {"p": [-24.9, 3.3, 97.2], "o": [-19.2, 2.85, 90.8], "fov": 48, "reparto": {"sin": "todos", "quita": [[-24.3, 98.3, 1.5]]}},
   "foto-pelicula": {"p": [-6.2, -0.6, 7.8], "o": [-0.3, -1.9, 0]},
-  "foto-fiesta-amistad": {"p": [-35.4, 6.4, 124.6], "o": [-36.6, 4.6, 104], "fov": 34},
+  "foto-fiesta-amistad": {"p": [-43.6, 6.4, 124], "o": [-34.7, 4.7, 104], "fov": 38},
   "foto-mes-feria": {"p": [-32.2, 6.6, 127], "o": [-33.4, 4.7, 104], "fov": 34},
   "foto-mes-alba": {"p": [44, 5, 128], "o": [34, 6.6, 92]},
   "foto-gal-cielo": {"p": [4, 4.6, 190], "o": [2, 40, 70], "fov": 50, "reparto": {"osos": [{"quien": "astronomo", "alto": 6.3, "p": [-6.2, null, 150], "ry": 0.3, "t": 1, "pose": {"cielo": 0.9}, "manos": [null, {"en": [24, 58, 22], "dedos": [-0.2, 0.6, 0.75], "palma": [0.2, -0.6, 0.8], "polo": [38, 30, 0]}], "junto": [{"que": "telescopio", "p": [5, 1, 27], "r": [0, -0.32, 0]}]}]}},
@@ -43,5 +43,9 @@
   "foto-cumbre-familia-mirador": {"reparto": {"borra": [[14.8, 75.4, 7.6, 7.1]]}},
   "foto-cumbre-personal-lago": {"reparto": {"borra": [[27, 114, 9.5, 0.8]]}},
   "foto-cumbre-personal-mirador": {"reparto": {"borra": [[14.8, 75.4, 7.6, 7.1]]}},
-  "foto-fauna-mariposa": {"p": [12.22, 2.6, 117.2], "o": [12.45, 2.6, 112.5], "fov": 28}
+  "foto-fauna-mariposa": {"p": [12.22, 2.6, 117.2], "o": [12.45, 2.6, 112.5], "fov": 28},
+  "foto-fiesta-libro": {"p": [-31.4, 6.2, 122.6], "o": [-32.4, 4.4, 103], "fov": 35},
+  "foto-fiesta-padre": {"p": [-42.2, 6.4, 123.4], "o": [-33.6, 4.9, 104], "fov": 35},
+  "foto-fiesta-santa": {"p": [-43.2, 6.6, 123.4], "o": [-34.6, 4.9, 104], "fov": 35},
+  "foto-fiesta-difuntos": {"p": [-43.2, 6.4, 123], "o": [-35.2, 5.0, 104], "fov": 34}
 }

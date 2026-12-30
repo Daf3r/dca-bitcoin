@@ -16,7 +16,8 @@ export function ruedo() {
       float deElla(vec2 p){ vec2 a = (p - vec2(0., -.95*uEchada))/vec2(${LOMO.ancho.toFixed(2)}, mix(${LOMO.largo.toFixed(2)}, mix(2.1, 2.45, uEchada), uPecho)), b = (p - vec2(0., mix(4.1, 5.8, uCara)))/mix(vec2(1.35, 1.2), vec2(2.1, 2.2), uCara); float d1 = (length(a) - 1.)*3.1, d2 = (length(b) - 1.)*2.1 + uPecho*9., k = clamp(.5 + .5*(d1 - d2)/1.2, 0., 1.); return mix(d1, d2, k) - 1.2*k*(1. - k); }
       void main(){
         float d = deElla(vP), t = uReloj, r1 = ruido(vMundo.xz*.8 + vec2(t*.13, -t*.1)), r2 = ruido(vMundo.xz*2.3 - t*.19), b = d + (r1 - .5)*.55 + (r2 - .5)*.35;
-        float linea = smoothstep(.42, .10, b)*smoothstep(-1.2, -.2, d)*.75;
+        // (854) La espuma que la toca va delgada y rota, no como un plato: donde su barbilla o su lomo se meten, por dentro se ve el agua. De noche no brilla sola.
+        float linea = smoothstep(.40, .08, b)*smoothstep(-.80, -.02, b)*mix(.22, .80, smoothstep(.34, .60, r2*.6 + r1*.4))*(1. - .38*uNoche);
         // Los anillos se abren y se pierden.
         float on = fract(d*.27 - t*.25), cerca = smoothstep(9., .6, d)*step(0., d), anillo = smoothstep(.0, .10, on)*smoothstep(.34, .12, on)*cerca*(.35 + .65*r1)*(1. - .55*uVa);
         // La estela: dos brazos que se abren desde las aletas, y espuma menuda donde rema.

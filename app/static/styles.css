@@ -15051,6 +15051,7 @@ html:is([data-tresd], [data-espera3d], [data-fija]) :is(.guia-mini, #t-tramo[dat
 #eq-retrato[data-mapa][data-sube="buho"] .eq-sube { --eq-x: 17%; --eq-y: 32.3%; left: calc(51.8% + var(--eq-x) * var(--eq-k) - 6.5%); bottom: calc(10.9% + var(--eq-y) * var(--eq-k)); }
 html[data-mundo="reino"] #eq-retrato[data-mapa][data-sube="buho"] .eq-sube { --eq-x: 20.5%; --eq-y: 37.4%; }
 html[data-mundo="remiendo"] #eq-retrato[data-mapa][data-sube="buho"] .eq-sube { --eq-x: 18.4%; --eq-y: 47%; }
+html[data-mundo="tortuga"] #eq-retrato[data-mapa][data-sube="buho"] .eq-sube { --eq-x: 18.2%; --eq-y: 40.6%; }
 #eq-retrato:is(:not([data-sube]), [data-sube=""]) .eq-sube { display: none; }
 html[data-cielo="noche"] .eq-sube { filter: brightness(.8) saturate(.92) hue-rotate(6deg); }
 @media (min-width: 1000px) and (min-height: 620px), (min-width: 610px) and (max-height: 520px) {
