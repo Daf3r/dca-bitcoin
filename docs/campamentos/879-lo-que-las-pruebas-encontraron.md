@@ -73,7 +73,13 @@ Todas las fotos y los retratos se repiten una sola vez, con los mapas ya termina
 - `cerros_reino` busca nieve por su blanco. El cielo del reino es ahora azul y, antes de llegar al crema, pasa por casi blanco. La prueba lo distingue porque el cielo es igual de lado a lado y la nieve no: en el valle cuenta la misma nieve que antes, y en el reino, menos de 90 puntos de 73,200.
 - `postales_del_prado` mide el hueco entre la abeja y la flor. La pelusa nueva dejaba de 1 a 10 puntos de la panza dentro de lo que llamaba «rojo». Ahora pide además algo de azul, que el pétalo tiene y la panza no. El hueco es el mismo.
 - `el_puppy_chef`, con la red lenta, retenía el archivo de Puppy cuatro segundos por reloj, y en una máquina lenta llegaba antes de tiempo. Ahora lo suelta cuando la prueba ya vio el valle sin él.
+- `los_tres_hermanos` espera en el reino a que bajen los diez vecinos. Sin eso, unas veces miraba la plaza con ellos y otras sin ellos.
+- `pelicula_visible` mira dónde queda la película y si se ve, no sus colores: con el valle en 3D ya no pinta los puntos, y baja de 151 a 12 segundos.
+- En `test_ui`, la entrada se mira en otra hoja: al cerrarse la sesión la app también va sola a ella, y las dos idas se cortaban entre sí.
 - `caminan_igual` guarda otra vez cuatro pasos, los de la misa, en los dos mapas donde se mide. Se acomodó la fila de la iglesia para que nadie le tape la cara a otro. Se miró en una tira de cuadros y con `movimiento.mjs --pares`: nadie se encima ni salta.
+
+## La siesta de diciembre en el reino
+En diciembre, el cantero dormía la siesta en medio del paso de los tres hermanos cuando se van a jugar, a las 14:11: desde el [878](878-lo-que-seguia-liso.md) rodean al cartero por ahí. Ahora duerme detrás de los dos trompos, en el claro de la plaza. Se buscó midiendo toda la plaza: nadie pasa por ahí, no le tapa la cara a nadie ni se la tapan, desde la portada y la plaza, en la computadora y en el teléfono. Junto al nacimiento, que parecía mejor, quedaba metido en el techo de paja. Se miró de frente, de cerca, por detrás y en una tira de cuadros.
 
 ## Las que pintan sin tarjeta gráfica
 Con la textura, cada cuadro pintado por el procesador tarda casi el doble, y `tele_3d` se quedó una vez sin tiempo en GitHub. Las cinco que más se alargaron pintan ahora la misma ventana con la cuarta parte de los puntos (`segunda_base.mjs: PINTADA`), y comprueban lo mismo. Aquí, `tele_3d` baja de 92 a 78 segundos y `arranque_3d`, de 381 a 307. Lo que queda es armar el valle: cada vez que se abre son unos 25 segundos, y esa prueba lo abre ocho veces.
