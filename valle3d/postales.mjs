@@ -29,6 +29,7 @@ import { festejo, obra, pano } from './cumbres.js';
 import { EN_MANO } from './enseres.js';
 import { EN_MANO_ANO } from './enseres-ano.js';
 import { GALERIA } from './galeria.js';
+import { hacia, LISTAS } from './horas.js';
 import { TOMA } from './gestos.js';
 import { LAMPARAS, U } from './materiales.js';
 import { montar } from './montar.js';
@@ -198,7 +199,11 @@ window.toma = ({ junto, lugar, brasa, tu, reparto = {}, ...q }) => {
   vuelta.value = q.vuelta === undefined ? 0 : (q.t - q.vuelta) * (3.1 - 2.2);
   v.ponIncursion(q.horas?.[0] === 'incursion'); // (501) la noche de «Doomsday»
   armado.cam.near = q.cerca ?? 0.5; // «cerca»: desde qué distancia se ve (deja fuera la orilla de este lado)
+  // (852) «astro»: en qué punto del lienzo de la portada quedan el sol o la luna de esta foto, para que el borde no los corte. Con la hora ya no se mueven.
+  const deLaHora = q.astro && LISTAS[q.horas[0]], suyo = deLaHora?.astroEn;
+  if (deLaHora) deLaHora.astroEn = hacia(...q.astro);
   v.cuadro(q);
+  if (deLaHora) deLaHora.astroEn = suyo;
   // El valle mueve sus propias lámparas en cada cuadro: con «firmes», las de la foto se ponen después y se vuelve a pintar.
   if (reparto.firmes) { for (const [i, ...l] of reparto.lamparas) LAMPARAS[i].set(...l); armado.r.render(armado.e, armado.cam); }
   if (!q.capas) return lienzo.toDataURL('image/png');

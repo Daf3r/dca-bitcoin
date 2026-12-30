@@ -9593,6 +9593,10 @@ html:not([data-tv]) .saldo-v em[data-vivo="1"]::before { margin-right:0; }
   /* El tramo alto del sendero remendado sube por la derecha. */
   html[data-fija][data-mundo="remiendo"]:not([data-pestanas], [data-tv]) .saldo-d { max-width:76%; }
 }
+/* (852) En la tortuga el sendero pasa justo por debajo del saldo. */
+@media (max-height:680px) and (max-width:420px) and (orientation:portrait) {
+  html[data-fija][data-mundo="tortuga"]:not([data-pestanas], [data-tv]) .saldo-d { margin-top:0; row-gap:0; line-height:1.05; }
+}
 /* En horizontal la barra comparte la columna del saldo. Reservar el ancho
    completo de la unidad, incluidos el borde y la flecha, aun con letra grande. */
 @container paisaje (max-height:520px) and (min-aspect-ratio:3/2) {
@@ -14288,7 +14292,6 @@ html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: 
 .dc-op-mapa > div { grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr)); align-items: start; }
 /* (852) Con cuatro, la última no se queda sola: dos y dos, y donde caben, las cuatro en un renglón. */
 .dc-op-mapa > div:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 720px) { .dc-op-mapa > div:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .dc-op-mapa i { background-position: 50% 40%; }
 .dc-op-mapa button span { max-width: 100%; padding-inline: 6px; border-radius: 14px; text-align: center; text-wrap: balance; }
 html:not([data-efectos="ninguno"]) .dc-op-mapa i { transition: transform var(--m-medio) var(--m-llega); }
