@@ -41,8 +41,5 @@ Usa la misma señal que el saldo (`html[data-tinta]`, que `cielo.js` decide por 
 
 **No se probó** en un iPhone ni con VoiceOver de verdad.
 
-## Para el PR
-Entrada de `cambios.js` (falta ponerla, va con el PR):
-- «Al bajar por las tarjetas, el osito de la barra se agacha y ya no tapa lo que lees.»
-- «En la computadora, la tarjeta de una bandera se abre a un lado y deja ver la montaña.»
-- «En el teléfono, la frase del paseo se va sola. Toca el título y vuelve.»
+## Lo que lee la familia
+La novedad de todo el pulido es una sola, `2026-12-wy-los-tres-mapas-de-cerca` en `cambios.js`. De estas cuatro cosas cuenta la que más se nota, el osito que ya no tapa la lectura.

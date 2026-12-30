@@ -44,6 +44,13 @@ Se vieron al mirar los tres mapas con las cámaras de la app:
 - **El arco del agua, en el reino**: su muro no llegaba al suelo y por la rendija se veía el fondo. Ahora baja hasta la tierra.
 - **La poza de ese arco**: el terreno la atravesaba en una franja café, tres centímetros más alta que el agua. El agua sube nueve centímetros y la cubre.
 
+## Las fotos de la app, hechas de nuevo
+Todas las fotos y los retratos se repiten una sola vez, con los mapas ya terminados. **La que sale igual a la vista se queda como estaba**: `todas.py` compara la nueva con la guardada y no la cambia si difieren en menos de 0.35 % de los puntos. Al mirarlas una por una salió esto:
+
+- **La luz de noche cortada en línea recta** en el mercado, la escuela y las casas de «El pueblo». Cada lámpara alumbra una zona, y esas vistas caen entre dos. En las fotos, cada lámpara va en las dos zonas, y `firmes: true` impide que el valle le cambie el sitio y el alcance.
+- **Una baranda, un poste o una flor delante de alguien.** La lista de `borra` recoge lo que va fundido con lo demás; con un quinto número, `1`, también lo que no hace sombra. El astrónomo del mirador quedaba detrás de la cuerda nueva.
+- **El reino tiene su propia ropa.** Las demás piezas sueltas (la luna, los recuerdos, los sellos, los pinos) son las del valle en los tres mapas, y no se repiten.
+
 ## Lo que se calculaba dos veces, o donde no se ve
 - **La roca del castillo** (reino): las grietas de cada punto se buscaban para el color y otra vez para el relieve, y también en los muros, donde no se ven. Ahora se buscan una vez, y en un muro solo si está junto a la roca.
 - **El prado del reino y el del remendado** buscaban en todas partes las grietas de una roca que esos suelos no tienen. Ahora, solo en la nieve y en la orilla del río.
