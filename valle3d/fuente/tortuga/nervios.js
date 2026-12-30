@@ -16,7 +16,11 @@ export const enManta = (g, que, filas, cols) => conNervio(g, que, (i) => [(i % (
 /** Lo que se le suma al material de las hojas. */
 export const NERVIOS = {
   cabezaV: 'attribute vec4 piel; varying vec3 vLamina;',
-  vertice: 'vLamina = vec3(piel.y*255., piel.z, piel.w);',
+  // (852) Cuando un árbol florece, su color tiñe la copa y no la corteza (16), que aquí es casi blanca y salía rosada.
+  vertice: `vLamina = vec3(piel.y*255., piel.z, piel.w);
+      #ifdef USE_INSTANCING_COLOR
+      if (abs(vLamina.x - 16.) < .5 && instanceColor.r > instanceColor.g*1.1) vColor.rgb = color.rgb*vec3(.238, .418, .133); // el verde para el que se compensó (costa.js: leno)
+      #endif`,
   cabeza: 'varying vec3 vLamina;',
   color: `float tL = floor(vLamina.x + .5) - 10.;
       if (tL > .5 && tL < 6.5) {

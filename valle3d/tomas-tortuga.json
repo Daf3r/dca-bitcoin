@@ -1,5 +1,27 @@
 {
   "foto-observatorio": {"junto": "osos", "p": [-0.2, 2.9, 4.6], "o": [-0.5, 2.62, -3], "fov": 34, "reparto": {"osos": [{"quien": "astronomo", "alto": 2.1, "ry": 0.5, "manos": [null, {"en": [24, 58, 22], "dedos": [-0.2, 0.6, 0.75], "palma": [0.2, -0.6, 0.8], "polo": [38, 30, 0]}], "junto": [{"que": "telescopio", "p": [5, 1, 27], "r": [0, -0.32, 0]}], "p": [-1.1, 1.05, -3]}]}},
   "foto-guia": {"junto": "osos", "p": [-4.2, 3.2, 6.1], "o": [0.4, 2.65, -4.5], "reparto": {"osos": [{"quien": "caminante", "alto": 2.3, "p": [-0.6, 1.02, -2], "ry": -0.2, "t": 1.6, "sombra": true}]}},
-  "foto-diario": {"reparto": {"sin": ["osezno", "osezna", "tu", "cartero"]}}
+  "foto-diario": {"reparto": {"sin": ["osezno", "osezna", "tu", "cartero"]}},
+  "lamina-sendero": {"junto": "tu", "altitud": 0.42, "p": [7, 4.4, 9], "o": [-3, 3.2, 0], "fov": 46, "reparto": {"osos": [{"quien": "caminante", "alto": 3.0, "p": [0, 0.05, 0], "ry": 0.3, "t": 1.6, "pose": {"guarda": 1}}]}, "capas": [{"de": 58}, {"de": 4, "a": 58}, {"p": [-1.22, 2.21, 10.2], "o": [0, 1.55, 0]}]},
+  "lamina-torre": {"p": [-1.5, 4.6, 18], "o": [1.5, 4.8, -1], "fov": 38},
+  "lamina-bosque": {"p": [9, 5, 9], "o": [-4, 3.6, -3], "reparto": {"osos": [{"quien": "osezno", "alto": 2.4, "p": [3.4, 2.6, -2.7], "ry": -0.35, "t": 3.4}, {"quien": "osezna", "alto": 2.4, "p": [1.6, 2.6, -2.9], "ry": -0.2, "t": 2.4}]}},
+  "gato-cabana": {"p": [-8.2, 8.75, 56.6], "o": [-9.9, 8.3, 50.3]},
+  "gato-estacion": {"p": [63.2, 4.2, 35.4], "o": [65.04, 3.75, 28.53]},
+  "gato-tejado": {"p": [-30.2, 6.55, 99], "o": [-31.2, 6.2, 92]},
+  "gato-kiosco": {"p": [-44.2, 3.1, 103.6], "o": [-45.3, 2.3, 97.6]},
+  "foto-vista": {"p": [44, 5, 128], "o": [34, 6.6, 92], "fov": 36},
+  "foto-fauna-torogoz": {"p": [18.5, 3.2, 118.5], "o": [16.4, 4.1, 111]},
+  "foto-fauna-venado": {"p": [1.2, 3, 121.5], "o": [5.1, 2.3, 112], "fov": 33},
+  "foto-fauna-bandada": {"p": [8.6, 2.1, 116], "o": [12.6, 1.1, 107]},
+  "foto-fauna-perro": {"p": [8.4, 2.3, 121], "o": [10.9, 1.7, 112.5]},
+  "foto-paseo-2": {"p": [-9, 4.4, 17], "o": [0, 3, 0]},
+  "foto-paseo-4": {"p": [7.4, 5.4, 11], "o": [1.4, 5, -0.4], "fov": 30},
+  "casa-plaza": {"p": [-25.4, 3.2, 102], "o": [-26.1, 2.75, 91.4], "fov": 38, "reparto": {"sin": "todos", "quita": [[-24.3, 98.3, 1.5]]}},
+  "casa-celeste": {"p": [-27.6, 5.4, 79.6], "o": [-29.4, 4.6, 66.2], "fov": 38},
+  "casa-libreria": {"p": [-24.9, 3.3, 97.2], "o": [-19.2, 2.85, 90.8], "fov": 48, "reparto": {"sin": "todos", "quita": [[-24.3, 98.3, 1.5]]}},
+  "foto-pelicula": {"p": [-6.2, -0.6, 7.8], "o": [-0.3, -1.9, 0]},
+  "foto-fiesta-amistad": {"p": [-35.4, 6.4, 124.6], "o": [-36.6, 4.6, 104], "fov": 34},
+  "foto-mes-feria": {"p": [-32.2, 6.6, 127], "o": [-33.4, 4.7, 104], "fov": 34},
+  "foto-mes-alba": {"p": [44, 5, 128], "o": [34, 6.6, 92]},
+  "foto-gal-cielo": {"p": [4, 4.6, 190], "o": [2, 40, 70], "fov": 50, "reparto": {"osos": [{"quien": "astronomo", "alto": 6.3, "p": [-6.2, null, 150], "ry": 0.3, "t": 1, "pose": {"cielo": 0.9}, "manos": [null, {"en": [24, 58, 22], "dedos": [-0.2, 0.6, 0.75], "palma": [0.2, -0.6, 0.8], "polo": [38, 30, 0]}], "junto": [{"que": "telescopio", "p": [5, 1, 27], "r": [0, -0.32, 0]}]}]}}
 }
