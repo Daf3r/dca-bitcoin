@@ -32,5 +32,15 @@
   "mapa": {"o": [9, 28.6, 50]},
   "pino": {"vista": {"d": 430, "x": 14, "y": 70.5}},
   "pino-4": {"vista": {"d": 334.6, "x": 0, "y": 55}},
-  "pino-6": {"vista": {"d": 175, "x": 0, "y": 11}}
+  "pino-6": {"vista": {"d": 175, "x": 0, "y": 11}},
+  "fondo-casa": {"reparto": {"borra": [[14.8, 75.4, 7.6, 6.95, 1]]}},
+  "capas-casa": {"reparto": {"borra": [[14.8, 75.4, 7.6, 6.95, 1]]}},
+  "fondo-escuela": {"reparto": {"borra": [[14.8, 75.4, 7.6, 6.95, 1]]}},
+  "capas-escuela": {"reparto": {"borra": [[14.8, 75.4, 7.6, 6.95, 1]]}},
+  "fondo-mercado": {"reparto": {"borra": [[14.8, 75.4, 7.6, 6.95, 1]]}},
+  "capas-mercado": {"reparto": {"borra": [[14.8, 75.4, 7.6, 6.95, 1]]}},
+  "foto-cumbre-familia-lago": {"reparto": {"borra": [[27, 114, 9.5, 0.8]]}},
+  "foto-cumbre-familia-mirador": {"reparto": {"borra": [[14.8, 75.4, 7.6, 7.1]]}},
+  "foto-cumbre-personal-lago": {"reparto": {"borra": [[27, 114, 9.5, 0.8]]}},
+  "foto-cumbre-personal-mirador": {"reparto": {"borra": [[14.8, 75.4, 7.6, 7.1]]}}
 }

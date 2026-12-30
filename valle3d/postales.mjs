@@ -80,10 +80,11 @@ function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas =
     o.instanceMatrix.needsUpdate = true;
     puestos.push(() => { for (const [i, k] of quitados) o.setMatrixAt(i, k); o.instanceMatrix.needsUpdate = true; });
   });
-  // «borra»: [x, z, radio, desde qué altura] de lo que va fundido con lo demás (una banca de la plaza, la baranda de un balcón): sus caras se recogen en un punto.
+  // «borra»: [x, z, radio, desde qué altura] de lo que va fundido con lo demás (una banca de la plaza, la baranda de un balcón): sus caras se recogen en un punto. Con un quinto
+  // número, también lo que no da sombra: unas letras.
   // Solo en lo que se ve: los osos escondidos comparten su molde con los de la foto.
   if (borra.length) armado.e.traverseVisible((o) => {
-    if (!o.isMesh || o.isInstancedMesh || !o.castShadow) return;
+    if (!o.isMesh || o.isInstancedMesh || (!o.castShadow && !borra.some((b) => b[4]))) return;
     const q = o.geometry.attributes.position, k = o.geometry.index, era = [], v = new T.Vector3();
     const dentro = Array.from({ length: q.count }, (_, i) => { v.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld); return borra.some(([x, z, r, y = -99]) => v.y > y && Math.hypot(v.x - x, v.z - z) < r); });
     if (!dentro.includes(true)) return;

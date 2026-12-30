@@ -21,6 +21,8 @@ En `valle3d/tomas-tortuga.json`, las que con el encuadre del valle salían mal; 
 | Los lugares de antes (el tren, la casa de cristal, el nido y la cabina) | Detrás había montañas nevadas y pinos | El mar, con islotes bajos y uvas de playa (`tortuga/confines.js: fondoDeFranja` y `copaLejana`) |
 | Las palmas de «Año por año» y de diciembre | No cabían, y sus luces quedaban en el aire, como las de un pino | Más lejos, y las luces enrolladas al tronco (`flora-suya.js: prende`) |
 | Las láminas que se mueven | Se recortaba la bandera donde la tiene el valle: aquí, un pedazo de cielo | `vivas-tortuga.json`: se mueven la bandera de la cumbre y las pozas |
+| «El pueblo» del panel (la casa, la escuela y el mercado) y la cumbre del mirador | La escuelita de la loma asomaba detrás del techo, y su palma tapaba una esquina | Se aparta de esas fotos (`borra`, que ahora también quita lo que no da sombra: unas letras) |
+| La cumbre del lago | Un leño cruzaba la carpa y la rueda de piedra quedaba enterrada | Va dentro de la poza, rodeada de agua |
 | La plaza de la feria, la amistad, la película, el búho y los animales del prado | Algo tapaba una cara o cortaba a alguien | Otro ángulo |
 
 ## Donde no hay 3D
