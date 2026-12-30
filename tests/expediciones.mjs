@@ -110,7 +110,7 @@ else if (!pide.length) throw new Error('Di qué correr: 2/24, reparto/24, calcul
 fs.mkdirSync(REGISTROS, { recursive: true });
 const malas = [], empieza = Date.now();
 const correr = (n) => new Promise((listo) => {
-  const [nombre, ...extra] = n.split(' '), t0 = Date.now(), ruta = path.join(REGISTROS, `${n.replace(/[ =]/g, '-')}.txt`), log = fs.openSync(ruta, 'w');
+  const [nombre, ...extra] = n.split(' '), t0 = Date.now(), ruta = path.join(REGISTROS, `${n.replace(/[ =/]/g, '-')}.txt`), log = fs.openSync(ruta, 'w');
   const hijo = spawn('node', [path.join('tests', `${nombre}.mjs`)], { cwd: path.join(AQUI, '..'), stdio: ['ignore', log, log], timeout: LIMITE, killSignal: 'SIGKILL', env: { ...process.env, ...Object.fromEntries(extra.map((e) => e.split('='))) } });
   hijo.on('close', (codigo, senal) => {
     fs.closeSync(log);
