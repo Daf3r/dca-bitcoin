@@ -2,11 +2,11 @@
 // y entre el zacate de duna hay conchas en vez de flores. Toma el lugar de ../flora-suya.js: dónde cae cada cosa lo sigue diciendo vegetacion.js. Las formas están en costa.js y matas-mar.js.
 import * as T from 'three';
 import { ARBOLES } from './arboles-suyos.js';
-import { conchaTirada, magueyGordo, mangle, mataDeLirios, monteDeUva, peinado, piedraCerebro, piedraDeCoral, pilotes, rinonina, uvaBaja, zacate } from './costa.js';
+import { conchaTirada, GRADAS, magueyGordo, mangle, mataDeLirios, monteDeUva, peinado, piedraCerebro, piedraDeCoral, pilotes, rinonina, uvaBaja, zacate } from './costa.js';
 import { lanchasDelHuerto } from './lanchas.js';
 import { alBorde } from './maqueta-corte.js';
 import { cocoChico } from './matas-mar.js';
-import { altura, costa, lejosDelCamino, lejosDelRio } from './terreno.js';
+import { altura, costa, lejosDelCamino, lejosDelRio, rioBajo } from './terreno.js';
 import { PLANO, RATOS } from './tres-lugares.js';
 import { sembrado } from './suelo-suyo.js';
 import { mezcla, Modelo, semilla } from './util.js';
@@ -68,6 +68,8 @@ const enVereda = (x, z, r) => {
   ].flatMap((l) => l.map((p, i) => [l[max(0, i - 1)], p]));
   return veredas.some(([[ax, az], [bx, bz]]) => { const ux = bx - ax, uz = bz - az, k = min(1, max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); return hypot(x - ax - ux * k, z - az - uz * k) < 1.15 + r; });
 };
+/** ¿Saldría el zacate por dentro del muro de una poza del arroyo, o del tronco que trajo el mar (pozas.js)? */
+const estorbaAlZacate = (x, z) => (Math.abs(x + 52.4) < 4 && Math.abs(z - 117.4) < 0.9) || GRADAS.some(([t, a, b]) => { const { p } = rioBajo[Math.floor(t * (rioBajo.length - 1))]; return Math.hypot(x - p.x, z - p.z) < Math.max(a, b) * 1.3 + 0.7; });
 /** El bejuco de la orilla de acá, la que se ve desde el lago: en qué x, a cuántos metros del agua y de qué talla. */
 const ORILLA = [[17.4, 10.5, 1.1], [19.8, 11.4, 1.25], [21.9, 10.6, 0.9], [-4.6, 9.4, 1.2], [-6.9, 10.6, 1], [31.6, 8.6, 1.15], [33.4, 9.6, 0.9], [39, 8.4, 1.1], [47.4, 10, 1.2], [49.4, 11.2, 1], [56, 9.6, 1.2], [8.6, 8, 0.9]];
 
@@ -114,7 +116,8 @@ export const SUYA = {
   alPie({ x, y, z, g, prim, az, hierbas, flores }) {
     if (az() < 0.045 + prim * 0.05 && lejosDelRio(x, z) > 1.6) flores.push([x, y + 0.01, z, 0.9 + az() * 1.1, CONCHAS[Math.floor(az() * 6)]]);
     if (g < 0.66 || az() < 0.35) return;
-    hierbas.push([x, y - 0.03, z, 0.8 + az() * 0.7, PAJA[Math.floor(az() * 4)]]);
+    const h = [x, y - 0.03, z, 0.8 + az() * 0.7, PAJA[Math.floor(az() * 4)]];
+    if (!estorbaAlZacate(x, z)) hierbas.push(h);
   },
   /** La orilla de la laguna: piedras de coral y, donde iban los juncos, un mangle cada tanto. */
   orilla({ i, x, z, az, altura, agua, piedras, juncos, van }) {

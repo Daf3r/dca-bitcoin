@@ -39,3 +39,8 @@ Se miró llena a las 19:12, 19:36, 20:00, 20:18, 20:48, 21:42, 3:24 y 4:24: siem
 ## Queda anotado
 - **El humo del tren**, de cerca y desde la izquierda, parece una cuerda trenzada. No se arregla aquí: el lote 30 cambia el de los tres trenes y este lo toma de ahí.
 - Para una foto, la hora de los gestos cortos (el saludo, el parpadeo, Bruma) sale de `foto.t`, no de `doce`.
+
+## Lo que encontraron las pruebas del mapa
+- **Un abanico rojo cruzaba el sendero** cerca de la cumbre, a la altura de la cara de «Tú». Ahora crece de la pared. Y la esponja amarilla de al lado le tapaba un poco la cara desde el teléfono: es más baja (`arrecife.js: sube`).
+- **El zacate** ya no sale por dentro del muro de una poza ni del tronco de la playa (`flora-suya.js: estorbaAlZacate`).
+- `tests/la_subida.mjs` cuenta aparte lo que no es de la fiesta y arma el caparazón antes de medir las luces de la meta.

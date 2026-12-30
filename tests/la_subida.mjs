@@ -192,12 +192,16 @@ if (v.sitiosDePano) {
 }
 // Cada fiesta se arma entera, y al terminar no queda nada suyo. (665) También las del mundo remendado, que no cuelga paños.
 if (v.engalana) {
-  const g = v.engalana(), cuenta = () => { let n = 0; g.grupo.traverse((/** @type {any} */ q) => { if (!q.geometry) return; n += (q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3; if (q.geometry.attributes.position.array.some(Number.isNaN)) n = Number.NaN; }); return Math.round(n); };
-  const pesan = ['navidad', 'santa', 'calla', 'pascua', 'agosto', 'patria', 'difuntos', ''].map((de) => { g.pon({ de, meta: !de }, true); return [de || 'meta', cuenta()]; });
+  const g = v.engalana(), cuenta = () => { let n = 0; g.grupo.traverse((/** @type {any} */ q) => { if (!q.geometry) return; n += ((q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3) * (q.isInstancedMesh ? q.count : 1); if (q.geometry.attributes.position.array.some(Number.isNaN)) n = Number.NaN; }); return Math.round(n); };
+  v.rio(); // (843) la montaña tortuga: su caparazón se arma aquí, y las luces de la fiesta se le pegan
+  // Lo que va en el mismo grupo sin ser de la fiesta (la cría de la montaña tortuga) no cuenta.
+  g.pon({}, true);
+  const siempre = cuenta();
+  const pesan = ['navidad', 'santa', 'calla', 'pascua', 'agosto', 'patria', 'difuntos', ''].map((de) => { g.pon({ de, meta: !de }, true); return [de || 'meta', cuenta() - siempre]; });
   cumple(pesan.every(([, n]) => Number(n) > 1000 && Number(n) < 160_000), `cada fiesta, con lo suyo: ${pesan.map(([de, n]) => `${de}, ${n} triángulos`).join('; ')}`);
   g.pon({}, false);
-  for (let i = 0; i < 400; i++) g.mueve(1 / 60);
-  cumple(cuenta() === 0, 'y al terminar se descuelga y no queda nada');
+  for (let i = 0; i < 1000; i++) g.mueve(1 / 60);
+  cumple(cuenta() === siempre, 'y al terminar se descuelga y no queda nada');
 }
 
 // ── El aire: el globo y las cabinas del teleférico ──
