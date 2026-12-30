@@ -3,12 +3,10 @@
 import * as T from 'three';
 import { enAnden, pisoDeAnden, TAQUILLA } from './anden.js';
 import { entre as funde, gira, paseo } from './camina.js';
-import { brillo } from './camino.js';
 import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
-import { mate } from './materiales.js';
 import { oso } from './osos.js';
-import { ALTO, PUERTA_VAGON, vagon as hacerVagon } from './tren.js';
+import { ALTO } from './tren.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
 
 const { sin, cos, PI, floor, max } = Math;
@@ -74,14 +72,11 @@ export function estacion() {
       G.add(s.obj);
     }
     // La puerta que se corre. Mientras alguien sube o baja, el vagón es el que tiene el hueco hecho (tren.js): nadie atraviesa la pared.
-    const p = new Modelo(), v = new Modelo(), W = PUERTA_VAGON;
-    p.bloque(W + 0.02, 1.44, 0.05, vagon.userData.color, { y: 1.45, z: 0.735, r: 0.02 }).esfera(0.04, ORO, { x: 0.5, y: 1.4, z: 0.77, n: 8 }).caja(W + 0.02, 0.08, 0.055, ORO, { y: 1.5, z: 0.735 });
-    v.caja(0.56, 0.46, 0.06, '#4c7f8a', { y: 1.84, z: 0.735 });
-    puerta = new T.Group();
-    const hoja = new T.Group(), [m2, v2] = hacerVagon(vagon.userData.color, vagon.userData.oscuro, true);
-    hoja.add(new T.Mesh(p.geometria(), mate()), new T.Mesh(v.geometria(), brillo({ vertexColors: true })));
+    puerta = new T.Group(); vagon.userData.hazla();
+    const hoja = new T.Group(), [p, v] = vagon.userData.hoja(), [m2, v2] = vagon.userData.abierto(); // los de este mapa (tren-vestido.js)
+    hoja.add(...[p, v].map((x, i) => { const o = new T.Mesh(i ? x.geometria() : vagon.userData.alumbra(x), vagon.children[i].material); o.userData.tanda = 'cerca'; o.castShadow = o.receiveShadow = !i; return o; }));
     puerta.add(hoja);
-    caras = [vagon.children.slice(0, 2).map((x) => x.geometry), [m2.geometria(), v2.geometria()]];
+    caras = [vagon.children.slice(0, 2).map((x) => x.geometry), [vagon.userData.alumbra(m2), v2.geometria()]];
     puerta.userData.hoja = hoja;
   }
   /** Lo que hace mientras espera: mira el valle, saluda a los de abajo y conversa con el otro. */
@@ -140,9 +135,10 @@ export function estacion() {
     todos,
     mueve(t, y, sale, vagon) {
       G.visible = y !== null;
-      const abre = (si) => { if (puerta && puerta.visible !== si) { puerta.visible = si; caras[si ? 1 : 0].forEach((g, i) => { vagon.children[i].geometry = g; }); } };
+      const abre = (si) => { vagon.userData.abre = si; if (puerta && puerta.visible !== si) { puerta.visible = si; caras[si ? 1 : 0].forEach((g, i) => { vagon.children[i].geometry = g; }); } };
       if (y === null) { abre(false); return false; }
-      const nueva = !puerta;
+      const nueva = !puerta; if (nueva && !vagon.userData.hoja) return false; // el tren todavía no llega (aparte.js)
+     
       if (nueva) { arman(vagon); puerta.visible = false; vagon.add(puerta); }
       // Se abre para que bajen y se cierra; el domingo, se abre cuando ya van a subir.
       const [a, b] = sale ? [SUBEN - 3, SUBEN + 11] : [ABRE, ABRE + 11], k = entre(y, a, a + 1.4, b, b + 1.4);

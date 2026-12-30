@@ -1,13 +1,14 @@
 // (861) El suelo de la puerta grande y de la primera subida: el patio de guijarros, la tierra pisada junto a las gradas y el prado con su trébol. Lo pinta suelo.js (mundo.js: `SUELO`).
 import { leeAsiento } from './asiento.js';
 import { GUIJAS } from './guijas.js';
+import { OESTE } from './ladera-oeste.js';
 import { MILFLORES } from './prado-real.js';
 
 /** Lo que cubre la sombra de contacto: [x, z, ancho, fondo]. */
 export const PISADO = [-26, 24, 44, 40];
 export const PATIO = {
   cabeza: `uniform sampler2D uAsiento;\n${GUIJAS}`,
-  encima: /* glsl */ `${MILFLORES}
+  encima: /* glsl */ `${MILFLORES}${OESTE}
       if (P.x > -26. && P.x < 18. && P.z > 24. && P.z < 64.) {
         float ent = smoothstep(-26., -22., P.x)*smoothstep(18., 14., P.x)*smoothstep(24., 27., P.z)*smoothstep(64., 58., P.z), br = briznas(P, hf);
         // El prado: briznas, manchas de trébol y algo de tierra.

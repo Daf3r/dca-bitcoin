@@ -2,8 +2,8 @@
 // cabina y un canasto de ovillos por carbonera; la siguen un tranvía viejo de madera, una cápsula de algún día que todavía no llega y una barca que ya no quiso ser barca. Todo va cosido con
 // la misma lana gruesa. Toma el lugar de ../tren-vestido.js y da lo mismo.
 import * as T from 'three';
-import { ACERO, biela, caja, cubierta, eje as rueda, embolo, engancha, fila, HOLLIN, HP, LATON, LATON_V, PUERTA, remaches, TROCHA } from '../tren-piezas.js';
-import { mezcla, Modelo, paso, semilla } from '../util.js';
+import { ACERO, biela, caja, cala, cubierta, eje as rueda, embolo, engancha, fila, HOLLIN, HP, LATON, LATON_V, lustre, pieza, PUERTA, remaches, TROCHA, vidrio, visillo } from '../tren-piezas.js';
+import { mezcla, paso, semilla } from '../util.js';
 import { cuerda } from './ovillo.js';
 
 const { PI, abs, cos, sin } = Math;
@@ -19,7 +19,7 @@ export const bielas = () => ({ junta: (l) => biela(1.03, 0.68 * l, TABLA), larga
 /** Las ruedas: de radios, o un botón grande de cuatro ojos cosido a su eje. */
 export function eje(r, op = {}) {
   if (!op.boton) return rueda(r, op);
-  const m = new Modelo(), c = op.boton, o = `#${new T.Color(c).multiplyScalar(0.72).getHexString()}`;
+  const m = pieza(), c = op.boton, o = `#${new T.Color(c).multiplyScalar(0.72).getHexString()}`;
   m.cil(0.05, 0.05, TROCHA * 2, HOLLIN, { rx: PI / 2, n: 6, de: 'metal' });
   for (const l of [-1, 1]) m.en({ z: TROCHA * l }, () => {
     m.torno([[r * 0.6, -0.045], [r * 0.94, -0.05], [r, -0.02], [r, 0.02], [r * 0.94, 0.05], [r * 0.8, 0.055], [r * 0.7, 0.028], [0, 0.026]], c, { rx: PI / 2 * l, n: 22, de: 'pintura' });
@@ -33,6 +33,7 @@ export function eje(r, op = {}) {
 
 /** Puntadas de lana gruesa por encima de una costura: `p(k)` da [el punto, hacia afuera, hacia dónde cruza] a lo largo de ella, con `k` de 0 a 1. */
 function cose(m, p, n, { c = LANA[1], largo = 0.13, r = 0.016, equis = false } = {}) {
+  if (m.lejos) return;
   m.pegado(() => {
     for (let i = 0; i < n; i++) {
       const [o, f, d] = p((i + 0.5) / n), u = (s, e) => [0, 1, 2].map((j) => o[j] + d[j] * s * largo * 0.5 + f[j] * e);
@@ -52,6 +53,7 @@ function parche(m, x, y, z, l, w, h, [c, de], rz = 0, hilo = LANA[1]) {
 }
 /** El lazo con que va amarrada cada pieza a la de adelante. */
 function lazada(m, x, l) {
+  if (m.lejos) return;
   for (const z of [-0.2, 0.2]) cuerda(m, [[x, 0.84, z], [x + 0.2 * l, 0.66 + z * 0.2, -z * 0.5], [x + 0.42 * l, 0.8, z * 0.6]], 0.03, LANA, { tramos: 7, n: 7, vuelta: 0.5 });
   for (const z of [-1, 1]) cuerda(m, [[x + 0.24 * l, 0.7, 0], [x + 0.2 * l, 0.86, z * 0.12], [x + 0.26 * l, 0.8, z * 0.25], [x + 0.25 * l, 0.69, z * 0.1], [x + 0.24 * l, 0.7, 0]], 0.022, LANA, { tramos: 9, n: 6, vuelta: 0.4 });
 }
@@ -62,7 +64,7 @@ function ovillo(m, x, y, z, r, c, az) {
 }
 
 export function maquina(suelta = false) {
-  const m = new Modelo(), v = new Modelo(), c = suelta ? new Modelo() : m, az = semilla(878), Y = 1.42, giro = { rz: PI / 2, n: 30, de: 'metal' }, COSE = 0.6;
+  const m = pieza(), v = pieza(), c = suelta ? pieza() : m, az = semilla(878), Y = 1.42, giro = { rz: PI / 2, n: 30, de: 'metal' }, COSE = 0.6;
   // El bastidor; delante, una regla de madera por viga y siete agujas de tejer por quitapiedras.
   for (const l of [-1, 1]) m.caja(4.5, 0.24, 0.07, HIERRO_O, { x: -0.12, y: 0.62, z: 0.4 * l, de: 'metal' });
   m.bloque(0.1, 0.3, 1.36, '#d6a865', { x: 2.13, y: 0.66, r: 0.02, de: 'madera' }); m.pegado(() => { for (let i = 0; i <= 26; i++) m.caja(0.01, i % 5 ? 0.06 : 0.12, 0.012, TABLA_O, { x: 2.183, y: 0.79 - (i % 5 ? 0.03 : 0.06), z: -0.62 + i * 0.0477 }); });
@@ -85,7 +87,7 @@ export function maquina(suelta = false) {
   remaches(m, Array.from({ length: 16 }, (_, k) => { const a = (k / 16) * PI * 2; return [2.02, Y + cos(a) * 0.52, sin(a) * 0.52]; }), 0.022, ACERO);
   for (const y of [-0.2, 0.24]) m.caja(0.03, 0.05, 0.6, LATON_V, { x: 2.085, y: Y + y, z: -0.08, de: 'metal' });
   // El ojo de adelante: la lámpara de un faro, en su aro de bronce, con su visera.
-  m.torno([[0.2, 0], [0.24, 0.02], [0.25, 0.1], [0.2, 0.13], [0.19, 0.05], [0, 0.04]], [LATON_V, LATON], { x: 2.07, y: Y + 0.04, rz: -PI / 2, n: 20, de: 'metal' }); v.torno([[0.195, 0.05], [0.17, 0.11], [0.1, 0.15], [0, 0.165]], '#fff6d8', { x: 2.07, y: Y + 0.04, rz: -PI / 2, n: 16 });
+  m.torno([[0.2, 0], [0.24, 0.02], [0.25, 0.1], [0.2, 0.13], [0.19, 0.05], [0, 0.04]], [LATON_V, LATON], { x: 2.07, y: Y + 0.04, rz: -PI / 2, n: 20, de: 'metal' }); v.torno([[0.195, 0.05], [0.155, 0.1], [0.148, 0.09], [0.092, 0.13], [0.084, 0.12], [0, 0.15]], ['#ffcf7e', '#fffdf2'], { x: 2.07, y: Y + 0.04, rz: -PI / 2, n: 16 });
   m.pon(new T.CylinderGeometry(0.262, 0.262, 0.2, 12, 1, true, -1.1, 2.2), LATON_V, { x: 2.2, y: Y + 0.04, rz: -PI / 2, rx: 0, de: 'metal' });
   // Arriba: un dedal por domo, un ovillo por arenero y la campanita del costurero.
   m.torno([[0.24, 0], [0.25, 0.03], [0.225, 0.06], [0.215, 0.3], [0.17, 0.4], [0.09, 0.44], [0, 0.45]], [PLATA, '#dfe6ee'], { x: 0.93, y: Y + 0.47, n: 20, de: 'metal' });
@@ -120,7 +122,8 @@ export function maquina(suelta = false) {
     m.caja(L + 0.04, 0.11, 0.08, TABLA, { x: X, y: 2.2, z: (W / 2 - 0.01) * l, rz: 0.02 * l, de: 'madera' });
   }
   m.caja(0.06, 1.5, W - 0.06, MORADA, { x: X + L / 2 - 0.03, y: 1.55, de: 'madera' });
-  v.cil(0.15, 0.15, 0.09, VIDRIO, { x: X + L / 2 - 0.03, y: 1.98, z: 0.36, rz: PI / 2, n: 12 }).caja(0.09, 0.26, 0.26, VIDRIO, { x: X + L / 2 - 0.03, y: 1.98, z: -0.36 }); // una redonda y otra cuadrada
+  vidrio(m, { r: 0.155, x: X + L / 2 + 0.005, y: 1.98, z: 0.36, ry: PI / 2, c: VIDRIO }); vidrio(m, { w: 0.28, h: 0.28, x: X + L / 2 + 0.005, y: 1.98, z: -0.36, ry: PI / 2, c: '#5f6f9a' });
+  m.focos = [[X, 2.1, 0, 1.3, 1.1], [X + 0.3, 1.15, 0, 0.9, 1.1], ...[-1, 1].map((l) => [X, 1.9, (W / 2) * l, 0.6, 0.2, 0.42, 0.3, l])]; // una redonda y otra cuadrada
   m.pegado(() => m.pon(new T.TorusGeometry(0.16, 0.025, 5, 14), LATON, { x: X + L / 2 + 0.02, y: 1.98, z: 0.36, ry: PI / 2, de: 'metal' }));
   v.caja(0.02, 0.26, 0.34, '#ff9a3c', { x: X + L / 2 - 0.075, y: 1.14 });
   // El techo: un gorro de dos aguas, a franjas, con su vuelta gruesa y una borla.
@@ -143,6 +146,7 @@ export function maquina(suelta = false) {
 /** Una borla de lana. */
 function borla(m, x, y, z, r, az, c = [CREMA, ORO]) {
   m.esfera(r * 0.86, c[1], { x, y, z, n: 10, m: 7, de: 'tejido' });
+  if (m.lejos) return;
   for (let i = 0; i < 90; i++) { const v = 1 - (2 * (i + 0.5)) / 90, h = Math.sqrt(1 - v * v), a = i * 2.4, k = r * (0.92 + az() * 0.2); m.pon(HEBRA, c[i % 2], { x: x + cos(a) * h * k * 0.6, y: y + v * k * 0.6, z: z + sin(a) * h * k * 0.6, ry: -a, rz: Math.acos(v) * -1, sx: r * 0.42, sz: r * 0.42, sy: k * 0.85, de: 'tela' }); }
 }
 const HEBRA = new T.ConeGeometry(0.5, 1, 4);
@@ -153,6 +157,7 @@ const TRAM = '#2f8a72', TRAM_O = '#1f5f50';
 const tablas = (a, b, az) => (m, x, y, w, h, z, l, W) => {
   if (!l) { m.caja(w, h, W, a, { x, y: y + h / 2, de: 'madera' }); return; }
   if (h < 0.3) { m.caja(w, h, 0.05, CREMA, { x, y: y + h / 2, z, de: 'madera' }); return; }
+  if (m.lejos) { m.caja(w, h, 0.05, a, { x, y: y + h / 2, z, de: 'madera' }); return; }
   const n = Math.max(1, Math.round(w / 0.13)), c = new T.Color(a); m.caja(w, h, 0.03, b, { x, y: y + h / 2, z: z - 0.02 * l, de: 'madera' });
   for (let i = 0; i < n; i++) m.caja(w / n - 0.01, h, 0.055, `#${c.clone().multiplyScalar(0.88 + az() * 0.22).getHexString()}`, { x: x - w / 2 + ((i + 0.5) * w) / n, y: y + h / 2, z, de: 'madera' });
 };
@@ -167,16 +172,17 @@ function hojaDe(m, v, l = 1, z = 0.685) {
   for (const s of [-1, 1]) {
     for (let i = 0; i < 4; i++) m.caja(0.125, 0.56, 0.04, i % 2 ? '#e4d3ac' : CREMA, { x: s * 0.31 + (i - 1.5) * 0.135, y: 1.06, z: (z + 0.018) * l, de: 'madera' });
     for (const x of [0.045, 0.6]) m.caja(0.07, 1.36, 0.05, TRAM, { x: s * x, y: 1.46, z: (z + 0.018) * l, de: 'madera' });
-    v.caja(0.48, 0.62, 0.02, VIDRIO, { x: s * 0.32, y: 1.74, z: (z + 0.022) * l }); m.caja(0.5, 0.02, 0.03, CREMA, { x: s * 0.32, y: 1.9, z: (z + 0.03) * l, de: 'madera' }).caja(0.48, 0.13, 0.012, ROSA, { x: s * 0.32, y: 1.99, z: (z + 0.034) * l, de: 'tela' });
+    visillo(m, s * 0.32, 2.06, (z + 0.024) * l, 0.49, 0.62, l, s > 0 ? CREMA : '#e9c98a', { ondas: 6, hondo: 0.01, orla: ROSA }); m.caja(0.5, 0.02, 0.03, CREMA, { x: s * 0.32, y: 1.9, z: (z + 0.045) * l, de: 'madera' });
   }
   for (const y of [0.78, 1.4, 2.1]) m.caja(PUERTA - 0.04, 0.07, 0.05, TRAM, { y, z: (z + 0.018) * l, de: 'madera' });
   m.cil(0.022, 0.022, 0.2, LATON, { x: 0.09, y: 1.3, z: (z + 0.065) * l, n: 6, de: 'metal' });
 }
-function tranvia({ abierto = false } = {}) {
-  const m = new Modelo(), v = new Modelo(), az = semilla(41), L = 3.72, W = 1.36;
+function tranvia({ abierto = false, corridas = [] } = {}) {
+  const m = pieza(), v = pieza(), az = semilla(41), L = 3.72, W = 1.36;
   for (const l of [-1, 1]) m.caja(4.2, 0.16, 0.08, HIERRO_O, { y: 0.62, z: 0.42 * l, de: 'metal' }).caja(L + 0.1, 0.1, 0.06, TRAM_O, { y: 0.72, z: 0.66 * l, de: 'madera' });
   m.caja(4.2, 0.05, 1.26, TABLA_O, { y: 0.71, de: 'madera' });
-  caja(m, v, { L, W, y: Y4, vanos: VANOS, av: AV, pared: tablas(TRAM, TRAM_O, az), marco, abierto, dentro: '#5a3726', asiento: '#8a5230' });
+  caja(m, v, { L, W, y: Y4, vanos: VANOS, av: AV, pared: tablas(TRAM, TRAM_O, az), marco, abierto, dentro: '#96623c', asiento: LILA, bultos: ['#8a5a34', VERDE] });
+  corridas.forEach(([x, l], i) => visillo(m, x, 2.07, 0.61 * l, 0.48, 0.64, l, i % 2 ? ORO : ROSA, { orla: CREMA }));
   for (const l of [-1, 1]) {
     for (const [a, b] of [[-L / 2, -HP], [HP, L / 2]]) m.pegado(() => m.caja(b - a, 0.05, 0.025, CREMA, { x: (a + b) / 2, y: 1.35, z: 0.695 * l, de: 'madera' }).caja(b - a, 0.04, 0.025, CREMA, { x: (a + b) / 2, y: 0.83, z: 0.695 * l, de: 'madera' }));
     m.tubo([[-1.3, 0.56, 0.4 * l], [-0.45, 0.4, 0.4 * l], [0.45, 0.4, 0.4 * l], [1.3, 0.56, 0.4 * l]], 0.022, ACERO, { n: 4, tramos: 6, tapas: false, de: 'metal' });
@@ -197,34 +203,55 @@ function tranvia({ abierto = false } = {}) {
   // El techo de lona, con un pedazo tejido que se nota; encima, la linterna con sus vidrios de color.
   cubierta(m, { L: 4.34, W: 1.62, y: 2.22, n: 36, canto: 0.36, perfil: [[0.03, -0.04], [0, 0], [0.04, 0.05], [0.2, 0.12], [0.42, 0.17], [0.8, 0.19]], tono: (i, k) => (k < 2 ? '#d6a865' : i > 4 && i < 9 ? LILA : '#c9b48a'), de: 'tela' });
   m.bloque(2.9, 0.22, 0.68, CREMA, { x: -0.1, y: 2.46, r: 0.03, de: 'madera' }); cubierta(m, { L: 3.1, W: 0.88, x: -0.1, y: 2.57, n: 28, canto: 0.36, perfil: [[0.02, -0.03], [0, 0], [0.05, 0.04], [0.2, 0.08], [0.43, 0.1]], tono: (i, k) => (k < 2 ? '#d6a865' : TRAM_O), de: 'tela' });
-  for (const l of [-1, 1]) for (let i = 0; i < 7; i++) v.caja(0.26, 0.11, 0.02, ['#4c7f8a', '#8a6a4c', '#5f4c8a'][i % 3], { x: -1.32 + i * 0.4, y: 2.47, z: 0.345 * l });
+  for (const l of [-1, 1]) for (let i = 0; i < 7; i++) { vidrio(m, { w: 0.29, h: 0.13, x: -1.32 + i * 0.4, y: 2.47, z: 0.347 * l, ry: l > 0 ? 0 : PI, c: ['#5c95a2', '#c98a4c', '#8468b8'][i % 3], cala: 0.95, n: 2 }); m.caja(0.03, 0.17, 0.03, '#d6a865', { x: -1.32 + (i + 0.5) * 0.4, y: 2.47, z: 0.345 * l, de: 'madera' }); }
+  m.focos.push(...[-1.2, -0.1, 1.0].map((x) => [x, 2.43, 0, 0.62, 0.95]));
   // El trole, amarrado, porque aquí no hay cable.
   m.cil(0.1, 0.12, 0.08, HIERRO_O, { x: 0.3, y: 2.71, n: 10, de: 'metal' }).tubo([[0.3, 2.74, 0], [-0.7, 2.98, 0], [-1.75, 3.08, 0]], 0.02, HIERRO_O, { n: 5, tramos: 4, de: 'metal' }).cil(0.055, 0.055, 0.03, LATON, { x: -1.78, y: 3.1, rx: PI / 2, n: 9, de: 'metal' });
   cuerda(m, [[-1.72, 3.05, 0], [-1.86, 2.75, 0.05], [-2.0, 2.3, 0.1], [-2.08, 1.3, 0.12]], 0.018, LANA, { tramos: 12, n: 5, vuelta: 0.5 });
   return { m, v };
 }
-export function hoja() { const m = new Modelo(), v = new Modelo(); hojaDe(m, v, 1, 0.735); return [m, v]; }
+export function hoja() { const m = pieza(), v = pieza(); hojaDe(m, v, 1, 0.735); return [m, v]; }
 export const abierto = () => { const { m, v } = tranvia({ abierto: true }); return [m, v]; };
 
 // ── La cápsula ──
+/** El costado plano con sus tres huecos redondos, en cuadritos: así la luz de adentro se pierde de a poco, sin un borde. `ojos` va parejo a los dos lados. */
+function costado(ojos, R, y1, y2, lejos) {
+  if (lejos) { const f = new T.Shape(); f.moveTo(-1.8, y1).lineTo(1.8, y1).lineTo(1.8, y2).lineTo(-1.8, y2).lineTo(-1.8, y1); for (const x of ojos) { const q = new T.Path(); q.absarc(x, 1.62, R, 0, PI * 2, true); f.holes.push(q); } return new T.ShapeGeometry(f, 9); }
+  const nx = 58, ny = 15, P = [], I = [], w = 3.24, h = y2 - y1, paso1 = w / nx, de = (x, y) => { let d = 9, o = 0; for (const q of ojos) { const e = Math.hypot(x - q, y - 1.62); if (e < d) { d = e; o = q; } } return [d, o]; };
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { let x = -w / 2 + i * paso1, y = y1 + (h * j) / ny; const [d, o] = de(x, y); if (abs(d - R) < paso1 * 0.75) { const k = (R + 0.008) / d; x = o + (x - o) * k; y = 1.62 + (y - 1.62) * k; } P.push(x, y, 0); }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; for (const t of [[a, a + 1, a + nx + 2], [a, a + nx + 2, a + nx + 1]]) { const c = [0, 1].map((k) => (P[t[0] * 3 + k] + P[t[1] * 3 + k] + P[t[2] * 3 + k]) / 3); if (de(c[0], c[1])[0] > R) I.push(...t); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+const LAMINAS = ['#b3bfcb', '#a8b5c2', '#bcc7d1', '#aebac6', '#b8c3ce'];
 function capsula() {
-  const m = new Modelo(), v = new Modelo(), L = 4.0, W = 1.44, N = 40, C = 0.24, y1 = 1.2, y2 = 2.02, R = 0.29, OJOS = [-1.06, 0, 1.06], zp = W / 2 - 0.012;
+  const m = pieza(), v = pieza(), L = 4.0, W = 1.44, N = 40, C = 0.24, y1 = 1.2, y2 = 2.02, R = 0.29, OJOS = [-1.06, 0, 1.06], zp = W / 2 - 0.012;
   for (const l of [-1, 1]) m.caja(4.0, 0.12, 0.08, HIERRO_O, { y: 0.66, z: 0.4 * l, de: 'metal' });
-  const plano = (i) => [i, i + 1].every((q) => (abs(cos((q / N) * PI * 2)) ** C * L) / 2 < 1.61);
+  const plano = (i) => (m.lejos ? abs(cos(((i + 1.6) / N) * PI * 2)) < 0.6 : [i, i + 1].every((q) => (abs(cos((q / N) * PI * 2)) ** C * L) / 2 < 1.61));
   // La panza, la franja de las puntas y el lomo; los costados van aparte, con sus ojos de buey.
-  cubierta(m, { L, W, y: 0, n: N, canto: C, perfil: [[0.5, 0.68], [0.24, 0.74], [0.07, 0.9], [0, y1]], tono: (i, k) => (k ? PLATA : HIERRO_O), de: 'metal' });
-  cubierta(m, { L, W, y: 0, n: N, canto: C, perfil: [[0, y1], [0, y2]], tono: (i) => (plano(i) ? null : PLATA), de: 'metal' });
-  cubierta(m, { L, W, y: 0, n: N, canto: C, perfil: [[0, y2], [0.04, 2.17], [0.13, 2.31], [0.29, 2.41], [0.5, 2.46], [0.71, 2.47]], tono: (i, k) => (k === 4 ? '#c6d0da' : i >= 14 && i <= 17 && k < 4 ? ORO : PLATA), de: 'metal' });
+  const PL = { de: 'lamina' }, tonoDe = (i, k) => LAMINAS[(Math.floor(i / 5) * 3 + k * 2) % LAMINAS.length];
+  lustre(m, 3, () => {
+    cubierta(m, { L, W, y: 0, n: N, canto: C, perfil: [[0.5, 0.68], [0.24, 0.74], [0.07, 0.9], [0, y1]], tono: (i, k) => (k ? tonoDe(i, 0) : HIERRO_O), ...PL });
+    cubierta(m, { L, W, y: 0, n: N, canto: C, perfil: [[0, y1], [0, y2]], tono: (i) => (plano(i) ? null : tonoDe(i, 1)), ...PL });
+    cubierta(m, { L, W, y: 0, n: N, canto: C, perfil: [[0, y2], [0.04, 2.17], [0.13, 2.31], [0.29, 2.41], [0.5, 2.46], [0.71, 2.47]], tono: (i, k) => (k === 4 ? '#c6d0da' : i >= 14 && i <= 17 && k < 4 ? ORO : tonoDe(i, 2)), ...PL });
+  });
+  // Donde se traslapan las láminas: el filo, con su fila de remaches, siguiendo la panza y el lomo.
+  if (!m.lejos) lustre(m, 2, () => m.pegado(() => {
+    const perfil = [[0.24, 0.74], [0.07, 0.9], [0, y1], [0, y2], [0.04, 2.17], [0.13, 2.31], [0.29, 2.41], [0.5, 2.46]];
+    for (const l of [-1, 1]) for (const x of [-1.6, -0.53, 0.53, 1.6]) {
+      const p = perfil.map(([q, h]) => [x, h + (h > 2.3 ? 0.006 : 0), (W / 2 - q + 0.004) * l]);
+      m.tubo(p, 0.011, '#8c9aa8', { n: 4, tramos: 22, tapas: false, de: 'metal' });
+      const c = new T.CatmullRomCurve3(p.map((q) => new T.Vector3(...q))); for (const s of [-0.05, 0.05]) remaches(m, Array.from({ length: 22 }, (_, k) => { const q = c.getPointAt((k + 0.5) / 22); return [x + s, q.y, q.z + 0.002 * l]; }), 0.0125, '#dfe7ee');
+    }
+    for (const l of [-1, 1]) for (const y of [y1 + 0.045, y2 - 0.055]) remaches(m, fila([-1.55, y, (zp + 0.004) * l], [1.55, y, (zp + 0.004) * l], 34), 0.0115, '#dfe7ee');
+  }));
   for (const l of [-1, 1]) {
-    const f = new T.Shape(); f.moveTo(-1.62, y1).lineTo(1.62, y1).lineTo(1.62, y2).lineTo(-1.62, y2).lineTo(-1.62, y1);
-    for (const x of OJOS) { const q = new T.Path(); q.absarc(x, 1.62, R, 0, PI * 2, true); f.holes.push(q); }
-    m.placa(f, 0.03, PLATA, { z: l > 0 ? zp - 0.03 : -zp, curva: 14, de: 'metal' });
+    lustre(m, 3, () => m.pon(costado(OJOS, R, y1, y2, m.lejos), LAMINAS[0], { z: zp * l, ry: l > 0 ? 0 : PI, de: 'lamina' }));
     OJOS.forEach((x, i) => { // el último lo trajeron de un barco: es de bronce, con sus pernos
       const o = i === (l > 0 ? 2 : 0); m.pon(new T.TorusGeometry(R + 0.015, 0.042, 7, 24), o ? LATON : '#eef3f7', { x, y: 1.62, z: (zp + 0.005) * l, de: 'metal' });
       if (o) remaches(m, Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * PI * 2; return [x + cos(a) * (R + 0.015), 1.62 + sin(a) * (R + 0.015), (zp + 0.045) * l]; }), 0.02, LATON_V); else v.pon(new T.TorusGeometry(R + 0.07, 0.012, 5, 26), '#8ff0e6', { x, y: 1.62, z: (zp + 0.01) * l });
     });
     // Las juntas de la lámina, la línea de luz de abajo y las escotillas.
-    m.pegado(() => { for (const x of [-0.53, 0.53]) m.caja(0.014, y2 - y1, 0.012, '#71808f', { x, y: (y1 + y2) / 2, z: (zp + 0.003) * l }); m.caja(3.24, 0.014, 0.012, '#71808f', { y: y2 - 0.03, z: (zp + 0.004) * l }); for (const x of [-1.5, -0.62, 0.44, 1.5]) m.bloque(0.13, 0.05, 0.02, LILA, { x, y: 1.93, z: (zp + 0.004) * l, r: 0.008 }); });
+    m.pegado(() => { m.caja(3.24, 0.014, 0.012, '#71808f', { y: y2 - 0.03, z: (zp + 0.004) * l, de: 'metal' }); for (const x of [-1.5, -0.62, 0.44, 1.5]) m.bloque(0.13, 0.05, 0.02, LILA, { x, y: 1.93, z: (zp + 0.004) * l, r: 0.008 }); });
     v.caja(3.3, 0.028, 0.014, '#8ff0e6', { y: 1.2, z: (zp + 0.012) * l });
     // Los alerones que tapan las ruedas a medias.
     for (const x of [-1.32, 1.32]) { const g = new T.Shape(); g.absarc(0, 0, 0.44, 0.12, PI - 0.12, false); g.absarc(0, 0, 0.35, PI - 0.12, 0.12, true); m.placa(g, 0.1, LILA, { x, y: 0.42, z: l > 0 ? 0.62 : -0.72, curva: 10, de: 'metal' }); }
@@ -232,10 +259,25 @@ function capsula() {
     parche(m, 0.53 * l, 1.36, (zp + 0.02) * l, l, 0.3, 0.26, RETAZOS[2], 0.2); parche(m, -1.42 * l, 1.38, (zp + 0.018) * l, l, 0.22, 0.24, RETAZOS[1], -0.14);
   }
   // Las puntas: el visor oscuro y la luz.
-  for (const s of [-1, 1]) { v.pon(new T.CylinderGeometry(0.5, 0.5, 0.3, 12, 1, true, -0.95 + (s > 0 ? PI / 2 : -PI / 2), 1.9), VIDRIO, { x: s * (L / 2 - 0.475), y: 1.72 }); for (const z of [-0.36, 0.36]) v.bloque(0.03, 0.05, 0.2, '#fff6d8', { x: s * (L / 2 - 0.005), y: 1.36, z, r: 0.01 }); m.caja(0.2, 0.1, 1.0, HIERRO_O, { x: s * (L / 2 + 0.02), y: 0.72, de: 'metal' }); engancha(m, s * 2.1, s, { fierro: HIERRO_O, tope: LILA }); }
+  for (const s of [-1, 1]) {
+    // Un parabrisas de dos hojas, con su cielo reflejado, su marco de bronce y la lámina remachada alrededor.
+    const X = s * (L / 2 + 0.004), ry = (s * PI) / 2;
+    for (const l of [-1, 1]) vidrio(m, { w: 0.4, h: 0.3, x: X, y: 1.72, z: 0.2 * l, ry, c: '#3f7488', cala: 0.8, n: 4 });
+    if (!m.lejos) lustre(m, 2, () => m.pegado(() => {
+      for (const y of [1.56, 1.88]) m.bloque(0.03, 0.036, 0.86, LATON, { x: X, y, r: 0.012, de: 'metal' });
+      for (const z of [-0.415, 0, 0.415]) m.bloque(0.03, 0.34, z ? 0.036 : 0.026, LATON, { x: X, y: 1.72, z, r: 0.01, de: 'metal' });
+      remaches(m, [...fila([X, 1.49, -0.5], [X, 1.49, 0.5], 12), ...fila([X, 1.95, -0.5], [X, 1.95, 0.5], 12), ...[-1, 1].flatMap((l) => fila([X, 1.55, 0.5 * l], [X, 1.89, 0.5 * l], 4))], 0.0115, '#dfe7ee');
+    }));
+    for (const z of [-0.36, 0.36]) { m.bloque(0.04, 0.1, 0.25, LATON, { x: s * (L / 2 - 0.022), y: 1.36, z, r: 0.015, de: 'metal' }); v.bloque(0.03, 0.05, 0.2, '#fff6d8', { x: s * (L / 2 + 0.002), y: 1.36, z, r: 0.01 }); }
+    m.caja(0.2, 0.1, 1.0, HIERRO_O, { x: s * (L / 2 + 0.02), y: 0.72, de: 'metal' }); engancha(m, s * 2.1, s, { fierro: HIERRO_O, tope: LILA }); }
   // Adentro: el piso, la pared de luz y las butacas.
-  m.caja(3.3, 0.04, 1.2, '#59616c', { y: 0.98 }).caja(3.3, 0.04, 1.2, '#dfe6ee', { y: 2.12 }); v.caja(3.3, 1.1, 0.02, '#3f5670', { y: 1.55, z: -0.42 });
-  m.pegado(() => { for (let i = 0; i < 6; i++) m.bloque(0.4, 0.5, 0.1, i % 2 ? LILA : MAR, { x: -1.4 + i * 0.56, y: 1.35, z: -0.34, r: 0.05, de: 'tela' }).caja(0.03, 1.1, 0.03, '#71808f', { x: -1.68 + i * 0.56, y: 1.55, z: -0.39, de: 'metal' }); }); for (let i = 0; i < 5; i++) v.caja(0.3, 0.02, 0.05, '#e8fffb', { x: -1.3 + i * 0.65, y: 2.06, z: -0.2 });
+  m.caja(3.3, 0.04, 1.2, '#59616c', { y: 0.98 }).caja(3.3, 0.04, 1.2, '#dfe6ee', { y: 2.12 }); m.pon(new T.BoxGeometry(3.3, 1.1, 0.05, 12, 5, 1), '#7f93a8', { y: 1.55, de: 'lamina' });
+  m.focos = [[-1.86, 1.72, 0, 0.42, 0.7], [1.86, 1.72, 0, 0.42, 0.7]];
+  for (const l of [-1, 1]) {
+    m.pegado(() => { for (let i = 0; i < 6; i++) m.bloque(0.4, 0.62, 0.12, i % 2 ? LILA : MAR, { x: -1.4 + i * 0.56, y: 1.38, z: 0.1 * l, r: 0.05, de: 'tela' }).bloque(0.24, 0.12, 0.02, CREMA, { x: -1.4 + i * 0.56, y: 1.6, z: 0.17 * l, r: 0.01, de: 'tela' }).caja(0.03, 1.1, 0.03, '#71808f', { x: -1.68 + i * 0.56, y: 1.55, z: 0.04 * l, de: 'metal' }); });
+    for (let i = 0; i < 5; i++) { v.caja(0.3, 0.02, 0.05, '#e8fffb', { x: -1.3 + i * 0.65, y: 2.09, z: 0.3 * l }); m.focos.push([-1.3 + i * 0.65, 2.05, 0.3 * l, 0.95, 0.8]); }
+    for (const x of OJOS) m.focos.push([x, 1.62, zp * l, 0.34, 0.24, 0.2, 0.2, l]);
+  }
   // Arriba: el riel del equipaje, la antena de resorte y una aleta.
   for (const l of [-1, 1]) { m.tubo([[-1.6, 2.46, 0.52 * l], [-1.5, 2.6, 0.54 * l], [1.5, 2.6, 0.54 * l], [1.6, 2.46, 0.52 * l]], 0.017, '#dfe6ee', { n: 6, tramos: 12, de: 'metal' }); for (const x of [-0.75, 0, 0.75]) m.cil(0.014, 0.014, 0.18, PLATA, { x, y: 2.51, z: 0.53 * l, n: 5, de: 'metal' }); }
   for (let i = 0; i < 5; i++) m.bloque(3.0, 0.03, 0.13, '#59616c', { y: 2.49, z: -0.4 + i * 0.2, r: 0.01, de: 'metal' });
@@ -246,7 +288,7 @@ function capsula() {
 
 // ── La barca ──
 function barca() {
-  const m = new Modelo(), v = new Modelo(), az = semilla(43), A = -2.02, B = 2.06, N = 22, F = 6;
+  const m = pieza(), v = pieza(), az = semilla(43), A = -2.02, B = 2.06, N = 22, F = 6;
   m.caja(3.6, 0.12, 0.84, HIERRO_O, { x: -0.05, y: 0.6, de: 'metal' });
   // El casco: tablones traslapados que se juntan en la proa. `u`, de popa a proa; `w`, de la quilla a la borda.
   const borda = (u) => 1.24 + 0.05 * (1 - u) ** 3 + 0.42 * paso(0.55, 1, u) ** 1.6, ancho = (u) => 0.71 * (1 - Math.max(0, (u - 0.5) / 0.5) ** 2.6) * (0.9 + 0.1 * paso(0, 0.3, u)), quilla = (u) => 0.6 + 0.5 * Math.max(0, (u - 0.8) / 0.2) ** 2;
@@ -291,20 +333,25 @@ function barca() {
   for (const u of [0, 1]) m.tubo(Array.from({ length: 5 }, (_, k) => tela(u, k / 4)), 0.022, LANA[1], { n: 5, tramos: 8, de: 'tela' });
   cuerda(m, [[0.98, 2.8, 0], [1.5, 2.3, 0], [B + 0.04, 1.84, 0]], 0.016, LANA, { tramos: 14, n: 5, vuelta: 0.5 });
   // Los faroles: uno que cuelga del toldo y el de popa.
+  m.focos = [[-0.5, 2.05, 0, 1.6, 0.95], [-2.1, 1.6, 0, 0.8, 0.9]];
   for (const [x, y, z, k] of [[-0.5, 2.1, 0, 1], [-2.1, 1.62, 0, 1.15]]) { m.cil(0.008, 0.008, 0.2, HIERRO_O, { x, y: y + 0.24, z, n: 4, de: 'metal' }).torno([[0.02, 0.17 * k], [0.09 * k, 0.1 * k], [0.09 * k, 0.085 * k]], LATON, { x, y, z, n: 8, de: 'metal' }).cil(0.08 * k, 0.09 * k, 0.03, LATON, { x, y: y - 0.1 * k, z, n: 8, de: 'metal' }); v.cil(0.062 * k, 0.07 * k, 0.17 * k, '#fff0cc', { x, y, z, n: 8 }); }
   m.cil(0.02, 0.02, 0.42, HIERRO_O, { x: -2.08, y: 1.38, n: 5, de: 'metal' });
   engancha(m, B - 0.02, 1, { fierro: HIERRO_O });
   return { m, v };
 }
 const BOTON = (c, h) => [0.31, { boton: c, hilo: h }], RADIO = [0.31, { n: 8, rayo: '#8a5230', cubo: LATON }];
-export function coches() {
-  return [
-    { ...tranvia(), ejes: [[-1.35, ...RADIO], [1.35, ...RADIO]], gente: [[['#6d5abb', '#efe2c2'], -1.3, 0.98, 0.12, 0.2, 1.06], [['#d3705e', '#fff1dc'], 1.06, 0.96, 0.1, -0.3, 1.02]] },
-    { ...capsula(), ejes: [[-1.32, 0.33, { n: 5, rayo: PLATA, llanta: '#3a4552', cubo: '#8ff0e6' }], [1.32, 0.33, { n: 5, rayo: PLATA, llanta: '#3a4552', cubo: '#8ff0e6' }]], gente: [[['#e9b95a', '#fff1dc'], -1.06, 0.98, 0.1, 0.35, 1.0], [['#2a8a60', '#fff1dc'], 1.02, 0.98, 0.1, 0.2, 1.0]] },
-    { ...barca(), ejes: [[-1.35, ...BOTON(VERDE, CREMA)], [1.35, ...BOTON(ROSA, ORO)]], gente: [[['#e9b93c', '#fff1dc'], 0.52, 1.0, 0.14, 0.8, 1.0], [['#8a5fc4', '#fff1dc'], -1.46, 1.0, -0.24, 0.6, 1.0]], saluda: ['chiquitin', -0.5, 1.02, 0.26, 0.5, 1.06, ['bufandaVerde']] },
-  ];
-}
-export { pasajero } from '../tren-piezas.js';
+/** Quien va en una ventana: detrás del antepecho, de los codos para arriba y de cara a quien mira. `l`, de qué lado. En la última ventana se recuesta hacia adentro: la pared está pegada. */
+const enVentana = (como, x, l, ropa, ry = 0, y = 1.12) => ({ como, ropa, hacia: Math.abs(x) > 1.4 ? Math.sign(x * l) : 0, x: Math.abs(x) > 1.4 ? x * 0.965 : x, y, z: 0.36 * l, ry: (l > 0 ? 0 : PI) + ry, alto: 0.88, corta: 26 });
+const LUNA = [0.33, { n: 5, rayo: PLATA, llanta: '#3a4552', cubo: '#8ff0e6' }];
+export const COCHES = [
+  { arma: () => tranvia({ corridas: [[-1.6, 1], [1.6, -1]] }), ejes: [[-1.35, ...RADIO], [1.35, ...RADIO]], gente: [
+    enVentana('duerme', -1.03, 1, [['punto', LILA, CREMA], ['bufanda', LILA, CREMA]], 0.12), enVentana('saluda', 1.6, 1, [['capita', ROSA, ORO, VERDE]], -0.08), enVentana('mira', 1.03, 1, [['punto', VERDE, ORO], ['capita', MAR, CREMA, ORO]], 0.08), enVentana('lee', -1.03, -1, [['capita', ORO, LILA], ['libro', VERDE]])] },
+  { arma: capsula, ejes: [[-1.32, ...LUNA], [1.32, ...LUNA]], gente: [
+    enVentana('mira', -1.06, 1, [['lentes', '#7a4a2c', '#8ff0e6'], ['bufanda', ORO, '#fff1dc']], 0.1, 1.03), enVentana('lee', 1.06, 1, [['capita', '#8fa9bd', '#8ff0e6', LILA], ['libro', MORADA]], -0.05, 1.03), enVentana('saluda', 0, -1, [['lentes', '#4c5a66', '#ffd98a']], 0, 1.03)] },
+  { arma: barca, ejes: [[-1.35, ...BOTON(VERDE, CREMA)], [1.35, ...BOTON(ROSA, ORO)]], gente: [
+    { como: 'mira', ropa: [['punto', ROSA, CREMA], ['capita', '#3fa9b5', ORO, CREMA]], x: 0.52, y: 1.0, z: 0.14, ry: 0.7, alto: 1.0, corta: 14 }, { como: 'platica', ropa: [['capita', '#8a5fc4', '#fff1dc', ORO]], x: -1.46, y: 1.0, z: -0.24, ry: 0.6, alto: 1.0, corta: 14 }], saluda: ['chiquitin', -0.5, 1.02, 0.26, 0.5, 1.06, ['bufandaVerde']] },
+];
+export { alumbra, bultos, nivel, pasajeros, TROZOS } from '../tren-piezas.js';
 const cada = (t, de, a, c) => { const u = ((t % de) + de) % de; return paso(a, a + 0.7, u) * (1 - paso(c - 0.7, c, u)); };
 export const gestos = [
   (t, corre) => { const h = cada(t + 9, 17, 6, 11); return { saluda: h, brazo: -1, gira: 0.35 * (1 - h) - 0.1 * h, cielo: 0.06, mece: 0.15 * corre * sin(t * 2.1) }; },

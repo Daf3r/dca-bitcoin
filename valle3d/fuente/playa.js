@@ -194,16 +194,15 @@ function olas() {
 // ── El tren, de este lado ──
 /** En su vuelta de 64 segundos, cuando ya entró en el túnel de la portada: sale aquí, para en el apeadero y se va antes de volver a asomar por el puente. */
 const VIENE = 28.5, LLEGA = 39, SEVA = 52, SEFUE = 62, PARA = LARGO - 5.6, DENTRO = BOCA - 5;
-const M = new T.Matrix4();
 /** Cuánto lleva andado la máquina por el ramal, y si está parada, de 0 a 1. */
 export function delTren(tt) {
   if (tt < VIENE || tt > SEFUE) return null;
   const k = tt < SEVA ? 1 - (1 - tope((tt - VIENE) / (LLEGA - VIENE))) ** 2 : 1 - tope((tt - SEVA) / (SEFUE - SEVA)) ** 2;
   return { s: mezcla(DENTRO, PARA, k), para: paso(LLEGA - 0.4, LLEGA + 0.2, tt) * (1 - paso(SEVA - 0.2, SEVA + 0.4, tt)) };
 }
-function conduce({ piezas, humo, tt }, t) {
-  const w = tt(t), v = delTren(w);
-  if (!v || piezas.some(([g]) => g.visible && g.position.z > 0)) return;
+function conduce({ piezas, humo, tt, rueda, viva, chimenea }, t) {
+  const w = tt(t), v = delTren(w), tubo = chimenea();
+  if (!v || !tubo || piezas.some(([g]) => g.visible && g.position.z > 0)) return;
   piezas.forEach(([g, d]) => {
     const q = v.s - d, p = en(q);
     g.visible = q > BOCA - 1.2;
@@ -211,13 +210,14 @@ function conduce({ piezas, humo, tt }, t) {
     g.position.set(p.x, RIEL + sin(t * 9 + d) * 0.012 * (1 - v.para), p.z);
     g.rotation.y = rumbo(q);
   });
-  // Bufa parado y echa humo al andar: copos que suben, crecen y se deshacen.
-  const N = 16, DURA = 2.6, p = en(v.s + 1.35);
+  rueda(v.s); viva(t, 1 - v.para);
+  // Bufa parado y echa humo al andar: bocanadas que suben, se abren y se deshacen, como en el viaducto.
+  const N = humo.count, DURA = 3.4, [cx, cy] = tubo;
   for (let i = 0; i < N; i++) {
-    const cada = DURA / N, k = floor(w / cada) - i, edad = w - k * cada, u = edad / DURA, nace = delTren(k * cada), q = nace && en(nace.s + 1.35), a = sin(k * 12.9) * 0.5 + 0.5;
-    if (!nace || nace.s < BOCA || (nace.para > 0.5 && k % 3)) { humo.setMatrixAt(i, M.makeScale(0, 0, 0)); continue; }
-    const r = (0.28 + u ** 0.5 * (0.5 + a * 0.36)) * (1 - paso(0.7, 1, u));
-    humo.setMatrixAt(i, M.makeScale(r, r * 0.92, r).setPosition((q ?? p).x + u * 0.9 + (a - 0.5) * 0.5 * u, RIEL + 2.85 + u ** 0.5 * 2.2, (q ?? p).z + sin(k * 7.7) * 0.4 * u));
+    const cada = DURA / N, k = floor(w / cada) - i, edad = w - k * cada, u = edad / DURA, nace = delTren(k * cada), a = sin(k * 12.9) * 0.5 + 0.5, b = sin(k * 7.7 + 1.3) * 0.5 + 0.5;
+    if (!nace || nace.s < BOCA || k % 4 === 3 || (nace.para > 0.5 && k % 12 > 2)) { humo.userData.pon(i, 0, 0, 0, 0); continue; }
+    const p = en(nace.s + cx), r = 0.17 + 0.07 * a + (0.75 + 0.45 * a) * u ** 0.62;
+    humo.userData.pon(i, p.x + u * 0.9 + (a - 0.5) * 0.6 * u, RIEL + cy + 0.05 + 0.7 * (1 - Math.exp(-u * 9)) + 1.7 * u, p.z + (b - 0.5) * 0.8 * u, r, u, a, 0.94);
   }
   humo.instanceMatrix.needsUpdate = true;
 }

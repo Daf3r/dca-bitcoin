@@ -18,13 +18,13 @@ export function humareda(n) {
       float vi = vQ.x, s = vQ.y*31.; vec2 p = vL, e = p*1.5 + s + vec2(0., -vi*1.1), o = p*3.6 + s*1.7 + vec2(vi*.8, -vi*1.9);
       float a = ruido(e), b = ruido(o), dx = ruido(e + vec2(.22, 0.)) - a + .5*(ruido(o + vec2(.3, 0.)) - b), dy = ruido(e + vec2(0., .22)) - a + .5*(ruido(o + vec2(0., .3)) - b), n = a*.62 + b*.38;
       float d = length(p) + (.5 - n)*mix(.62, 1.05, vi), borde = mix(.16, .55, vi);
-      float al = smoothstep(1., 1. - borde, d)*smoothstep(vi*vi*.95 - .22, vi*vi*.95 + .16, n)*vQ.z*(1. - smoothstep(.70, 1., vi));
+      float al = smoothstep(1., 1. - borde, d)*smoothstep(vi*vi*.95 - .22, vi*vi*.95 + .16, n)*vQ.z*(1. - .5*smoothstep(.1, .6, vi))*(1. - smoothstep(.36, 1., vi));
       if (al < .004) discard;
       vec3 N = normalize(vec3(p*.92 - vec2(dx, dy)*2.1, sqrt(max(.06, 1. - min(d*d, 1.)))));
       float alto = dot(N, vAlto), k = smoothstep(.30, .86, dot(N, vLuz)*.5 + .5 + alto*.12)*mix(.72, 1., n);
-      vec3 c = mix(uNubeS*mix(vec3(.74,.80,.90), vec3(.80,.86,1.), uNoche)*mix(.74, 1., smoothstep(-.9, .5, alto)), uNube, k);
-      c *= mix(mix(.70, .86, uNoche), 1., smoothstep(0., .22, vi))*vG; // recién salido trae hollín
-      c += vec3(1., .42, .13)*uNoche*.6*exp(-vi*26.)*smoothstep(1.1, -1., alto); // y de noche lo alumbra el fogón
+      vec3 c = mix(mix(mix(uNubeS, uNube, .55)*vec3(.92,.95,1.), uNubeS*vec3(.80,.86,1.), uNoche)*mix(.88, 1., smoothstep(-.9, .5, alto)), uNube*mix(1.06, 1., uNoche), k);
+      c *= mix(mix(.84, .9, uNoche), 1., smoothstep(0., .14, vi))*vG; // recién salido trae hollín
+      c += vec3(1., .42, .13)*uNoche*.6*exp(-vi*vi*420.)*smoothstep(1.1, -1., alto); // y de noche lo alumbra el fogón
       gl_FragColor = vec4(conNiebla(c, vMundo), al);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -43,10 +43,10 @@ export function luzDeVia([x, y]) {
   for (const q of [4]) I.push(q, q + 1, q + 2, q, q + 2, q + 3);
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('q', new T.Float32BufferAttribute(Q, 3)); g.setIndex(I);
   const o = new T.Mesh(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, uDe: { value: new T.Vector3(x + 0.1, y, 0) } },
-    vertexShader: 'attribute vec3 q; varying vec3 vQ; uniform vec3 uDe; void main(){ vQ = q; vec4 m = modelViewMatrix*vec4(q.x > .5 ? uDe : position, 1.); if (q.x > .5) { m.xy += position.xy*1.5; m.z += .5; } gl_Position = projectionMatrix*m; }',
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, uDe: { value: new T.Vector3(x, y, 0) } },
+    vertexShader: 'attribute vec3 q; varying vec3 vQ; uniform vec3 uDe; void main(){ vQ = q; vec4 m = modelViewMatrix*vec4(q.x > .5 ? uDe : position, 1.); if (q.x > .5) { m.xyz *= 1. - .3/length(m.xyz); m.xy += position.xy*.62; } gl_Position = projectionMatrix*m; }',
     fragmentShader: `varying vec3 vQ; uniform float uFaroles, uTiempo; void main(){ float f, l = length(vQ.yz);
-      if (vQ.x > .5) f = .34*exp(-l*l*7.) + .5*exp(-l*l*70.); else { float u = vQ.y*.5 + .5; f = .85*smoothstep(0., .05, u)*exp(-u*2.9)*smoothstep(1., .35, abs(vQ.z)/(.35 + .65*u)); }
+      if (vQ.x > .5) f = .26*exp(-l*l*6.)*smoothstep(1., .5, l) + .42*exp(-l*l*34.); else { float u = vQ.y*.5 + .5; f = .85*smoothstep(0., .05, u)*exp(-u*2.9)*smoothstep(1., .35, abs(vQ.z)/(.35 + .65*u)); }
       gl_FragColor = vec4(vec3(1., .80, .50)*f*uFaroles*(.97 + .03*sin(uTiempo*9.)), 1.);
       #include <colorspace_fragment>
     }`,

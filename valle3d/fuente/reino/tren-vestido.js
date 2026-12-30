@@ -2,10 +2,10 @@
 // los coches, la panza curva, las ventanas de arco con su cortina, el techo de pabellón con remates y los banderines de una punta a otra; y al final, el balcón, bajo su dosel. Sin escudos de nadie.
 // Toma el lugar de ../tren-vestido.js y da lo mismo.
 import * as T from 'three';
-import { ACERO, biela, caja, cubierta, embolo, engancha, HP, PUERTA, remaches } from '../tren-piezas.js';
-import { Modelo, paso, semilla } from '../util.js';
+import { ACERO, biela, caja, cala, cubierta, embolo, engancha, HP, lustre, pieza, PUERTA, remaches, vidrio, visillo } from '../tren-piezas.js';
+import { paso, semilla } from '../util.js';
 
-const { PI, abs, cos, sin } = Math;
+const { PI, abs, cos, min, sin } = Math;
 const ANIL = '#2b468f', NOCHE = '#1b2a56', VINO = '#8a2f45', VINO_O = '#5f1d31', MARFIL = '#efe3c9', ORO = '#d8b26a', ORO_V = '#9c7a45', VIDRIO = '#54799a', TABLA = '#6a4530';
 export const MAQUINA = {
   chimenea: [1.62, 3.02], farol: [2.26, 2.24],
@@ -48,7 +48,7 @@ function gallardete(m, x, y, z, l, c) {
 }
 
 export function maquina(suelta = false) {
-  const m = new Modelo(), v = new Modelo(), c = suelta ? new Modelo() : m, Y = 1.5, B = 0.47, giro = { rz: PI / 2, n: 30, de: 'metal' };
+  const m = pieza(), v = pieza(), c = suelta ? pieza() : m, Y = 1.5, B = 0.47, giro = { rz: PI / 2, n: 30, de: 'metal' };
   // El bastidor, con el filo de oro; delante, la viga y un quitapiedras de barrotes, como una reja de jardín.
   for (const l of [-1, 1]) m.caja(4.7, 0.22, 0.07, NOCHE, { x: -0.1, y: 0.66, z: 0.4 * l, de: 'metal' }).caja(4.7, 0.025, 0.08, ORO, { x: -0.1, y: 0.76, z: 0.4 * l, de: 'metal' });
   m.bloque(0.12, 0.3, 1.36, VINO, { x: 2.24, y: 0.68, r: 0.04 }).caja(0.03, 0.025, 1.3, ORO, { x: 2.31, y: 0.8, de: 'metal' }).caja(0.03, 0.025, 1.3, ORO, { x: 2.31, y: 0.57, de: 'metal' });
@@ -96,14 +96,15 @@ export function maquina(suelta = false) {
   const X = -0.92, L = 1.06, W = 1.34;
   m.bloque(2.0, 0.09, 1.3, NOCHE, { x: -1.42, y: 0.83, r: 0.02, de: 'metal' }).caja(L, 0.05, W, TABLA, { x: X, y: 0.89, de: 'madera' });
   for (const l of [-1, 1]) {
-    panza(m, X - L / 2, X + L / 2, 0.86, 1.56, W / 2, l, ANIL); tablero(m, X, 1.22, L - 0.2, 0.42, W / 2 + 0.03, l, MARFIL);
+    panza(m, X - L / 2, X + L / 2, 0.86, 1.56, W / 2, l, ANIL); tablero(m, X, 1.22, L - 0.2, 0.42, W / 2 + 0.03, l, MARFIL); talla(m, X, 1.22, (W / 2 + 0.043) * l, l);
     m.bloque(L + 0.06, 0.05, 0.12, ORO, { x: X, y: 1.58, z: (W / 2) * l, r: 0.02, de: 'metal' });
     for (const s of [-1, 1]) m.torno([[0.045, 0], [0.045, 0.04], [0.028, 0.07], [0.034, 0.3], [0.028, 0.56], [0.045, 0.6], [0.045, 0.66]], MARFIL, { x: X + s * (L / 2 - 0.05), y: 1.6, z: (W / 2 - 0.02) * l, n: 7, de: 'madera' });
     m.caja(L, 0.1, 0.07, MARFIL, { x: X, y: 2.27, z: (W / 2 - 0.02) * l, de: 'madera' }); cenefa(m, X - L / 2, X + L / 2, 2.25, (W / 2 + 0.03) * l, l, 5, VINO, VINO);
-    m.pon(CORTINA, VINO, { x: X - L / 2 + 0.15, y: 1.9, z: (W / 2 - 0.05) * l, sx: -1.5, sy: 1.1, de: 'tela' });
+    cala(m, 0.5, () => m.pon(CORTINA, VINO, { x: X - L / 2 + 0.15, y: 1.9, z: (W / 2 - 0.05) * l, sx: -1.5, sy: 1.1, de: 'tela' }));
   }
   m.caja(0.06, 1.45, W - 0.06, NOCHE, { x: X + L / 2 - 0.03, y: 1.6, de: 'madera' });
-  for (const z of [-0.36, 0.36]) v.cil(0.15, 0.15, 0.09, VIDRIO, { x: X + L / 2 - 0.03, y: 2.02, z, rz: PI / 2, n: 12 });
+  for (const z of [-0.36, 0.36]) { m.torno([[0.15, -0.045], [0.185, -0.045], [0.185, 0.045], [0.15, 0.045]], ORO, { x: X + L / 2 - 0.03, y: 2.02, z, rz: PI / 2, n: 18, de: 'metal' }); vidrio(m, { r: 0.155, x: X + L / 2 + 0.005, y: 2.02, z, ry: PI / 2, c: VIDRIO }); }
+  m.focos = [[X, 2.12, 0, 1.3, 1.1], [X + 0.3, 1.15, 0, 0.9, 1.1], ...[-1, 1].map((l) => [X, 1.92, (W / 2) * l, 0.6, 0.2, 0.44, 0.3, l])];
   v.caja(0.02, 0.26, 0.34, '#ff9a3c', { x: X + L / 2 - 0.075, y: 1.16 });
   pabellon(m, { L: L + 0.4, W: W + 0.34, x: X, y: 2.31, c: ANIL, o: NOCHE, alto: 0.4, puntas: false }); remate(m, X, 2.7, 0, 1.15);
   // El ténder: un cofre de vino con carbón, colgaduras y esquinas de oro.
@@ -131,6 +132,19 @@ function tablero(m, x, y, w, h, z, l, c) {
   const forma = (w1, h1, r) => { const f = new T.Shape(), a = w1 / 2, b = h1 / 2; f.moveTo(-a + r, -b).lineTo(a - r, -b).absarc(a, -b, r, PI, PI / 2, true).lineTo(a, b - r).absarc(a, b, r, -PI / 2, -PI, true).lineTo(-a + r, b).absarc(-a, b, r, 0, -PI / 2, true).lineTo(-a, -b + r).absarc(-a, -b, r, PI / 2, 0, true); return f; };
   m.pegado(() => m.placa(forma(w, h, 0.07), 0.012, ORO, { x, y, z: z * l - 0.006, curva: 3, de: 'metal' }).placa(forma(w - 0.05, h - 0.05, 0.07), 0.018, c, { x, y, z: z * l - 0.009, curva: 3, de: 'pintura' }));
 }
+/** Lo tallado en el tablero de la cabina: un lucero de ocho puntas entre dos ramas de laurel, de oro. */
+function talla(m, x, y, z, l) {
+  if (m.lejos) return;
+  const e = new T.Shape(); for (let k = 0; k < 16; k++) { const a = (k / 16) * PI * 2 + PI / 2, r = k % 2 ? 0.032 : k % 4 ? 0.075 : 0.115; e[k ? 'lineTo' : 'moveTo'](cos(a) * r, sin(a) * r); }
+  const h = new T.Shape(); h.moveTo(0, 0).bezierCurveTo(0.022, 0.012, 0.024, 0.045, 0, 0.074).bezierCurveTo(-0.024, 0.045, -0.022, 0.012, 0, 0);
+  m.en({ x, y, z, ry: l > 0 ? 0 : PI }, () => m.pegado(() => lustre(m, 2, () => {
+    m.placa(e, 0.014, ORO, { bisel: 0.005, curva: 1, de: 'metal' }).esfera(0.022, MARFIL, { z: 0.02, n: 8, m: 5 });
+    for (const s of [-1, 1]) {
+      m.tubo([[s * 0.13, -0.12, 0.006], [s * 0.26, -0.08, 0.01], [s * 0.35, 0.03, 0.01], [s * 0.345, 0.14, 0.006]], 0.007, ORO_V, { n: 4, tramos: 9, de: 'metal' });
+      for (let i = 0; i < 6; i++) for (const q of [-1, 1]) { const k = i / 5, a = -0.35 + k * 1.75; m.placa(h, 0.008, i % 2 ? ORO : ORO_V, { x: s * (0.17 + 0.185 * sin(min(1, k * 1.1) * PI / 2)), y: -0.115 + 0.25 * k ** 1.5, rz: s * (a - PI / 2 + q * 0.75) + (s > 0 ? 0 : 0), z: 0.004, bisel: 0.003, curva: 4, de: 'metal' }); }
+    }
+  })));
+}
 /** El techo de pabellón: el alero volado, la curva que sube, la cumbrera y un remate en cada esquina. */
 function pabellon(m, { L, W, x = 0, y, c, o, alto = 0.42, puntas = true }) {
   const H = alto, o2 = `#${new T.Color(c).multiplyScalar(0.84).getHexString()}`, cl = `#${new T.Color(c).multiplyScalar(1.14).getHexString()}`, w = W / 2;
@@ -138,7 +152,7 @@ function pabellon(m, { L, W, x = 0, y, c, o, alto = 0.42, puntas = true }) {
   m.caja(L - 0.16, 0.03, W - 0.16, o, { x, y: y - 0.03, de: 'madera' });
   // Las hiladas de lámina en escama y, entre paño y paño, un nervio de oro que sube hasta la cumbrera.
   const P = [[0.05, 0.035], [w * 0.22, H * 0.17], [w * 0.38, H * 0.4], [w * 0.52, H * 0.7], [w * 0.7, H * 0.92]], n = Math.max(1, Math.round((L - 0.5) / 0.86)), en = (k) => { const i = Math.min(P.length - 2, Math.floor(k)), f = k - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f]; };
-  m.pegado(() => {
+  if (!m.lejos) m.pegado(() => {
     for (const l of [-1, 1]) {
       for (let i = 0; i <= n; i++) cordon(m, P.map(([q, h]) => [x + (i / n - 0.5) * (L - 2 * q) * 0.8, y + h + 0.03, l * (w - q + 0.025)]), 0.021);
       for (let f = 0; f < 6; f++) { // las escamas
@@ -159,7 +173,7 @@ const ARO = (() => { const f = new T.Shape(), a = AV / 2; f.moveTo(a + 0.035, -0
 const marcoDe = (velo) => (m, v, x, l, z) => m.pegado(() => {
   m.placa(ENJUTA, 0.05, MARFIL, { x, y: Y4[2], z: z - 0.025, curva: 7, de: 'pintura' }).placa(ARO, 0.03, ORO, { x, y: Y4[2], z: z + 0.028 * l - (l > 0 ? 0 : 0.03), curva: 7, de: 'metal' });
   m.bloque(AV + 0.14, 0.05, 0.1, ORO, { x, y: Y4[1], z: z + 0.045 * l, r: 0.015, de: 'metal' }).caja(0.05, 0.08, 0.05, ORO, { x, y: Y4[2] + 0.02, z: z + 0.045 * l, de: 'metal' });
-  for (const s of [-1, 1]) { m.pon(CORTINA, velo, { x: x + s * 0.155, y: 1.8, z: z - 0.055 * l, sx: s, de: 'tela' }); m.esfera(0.016, ORO, { x: x + s * 0.18, y: 1.74, z: z - 0.02 * l, n: 5, m: 3, de: 'metal' }); }
+  for (const s of [-1, 1]) { cala(m, 0.6, () => m.pon(CORTINA, velo, { x: x + s * 0.155, y: 1.8, z: z - 0.055 * l, sx: s, de: 'tela' })); m.esfera(0.016, ORO, { x: x + s * 0.18, y: 1.74, z: z - 0.02 * l, n: 5, m: 3, de: 'metal' }); }
 });
 /** Lo que cubre cada tramo ciego: arriba, marfil; abajo, la panza de color con su tablero. */
 const paredDe = (c, o) => (m, x, y, w, h, z, l, W) => {
@@ -184,12 +198,13 @@ function faldon(m, L, c, xs, r) {
     m.caja(L, 0.03, 0.03, ORO, { y: 0.79, z: 0.665 * l, de: 'metal' });
   }
 }
-function coche(c, o, velo, { abierto = false, equipaje = false } = {}) {
-  const m = new Modelo(), v = new Modelo(), az = semilla(equipaje ? 31 : 32), L = 3.7, W = 1.42;
+function coche(c, o, velo, { abierto = false, equipaje = false, corridas = [] } = {}) {
+  const m = pieza(), v = pieza(), az = semilla(equipaje ? 31 : 32), L = 3.7, W = 1.42;
   for (const l of [-1, 1]) m.caja(4.2, 0.14, 0.08, NOCHE, { y: 0.64, z: 0.4 * l, de: 'metal' });
   m.caja(4.2, 0.05, 1.24, TABLA, { y: 0.73, de: 'madera' });
   faldon(m, L, c, [-1.35, 1.35], 0.42);
-  caja(m, v, { L, W, y: Y4, vanos: VANOS, av: AV, pared: paredDe(c, o), marco: marcoDe(velo), abierto, dentro: '#5c3a34', asiento: velo, cielo: '#b39a6a', bultos: ['#7a5236', velo] });
+  caja(m, v, { L, W, y: Y4, vanos: VANOS, av: AV, pared: paredDe(c, o), marco: marcoDe(velo), abierto, dentro: '#8a5a48', asiento: velo, cielo: '#c9ad78', bultos: ['#7a5236', velo] });
+  for (const [x, l] of corridas) visillo(m, x, 2.1, 0.63 * l, 0.46, 0.6, l, velo, { orla: ORO, cala: 0.65 });
   for (const l of [-1, 1]) {
     for (const [a, b] of [[-L / 2, -HP - 0.05], [HP + 0.05, L / 2]]) m.caja(b - a, 0.045, 0.05, ORO, { x: (a + b) / 2, y: 1.48, z: 0.715 * l, de: 'metal' });
     cenefa(m, -L / 2, L / 2, 2.27, 0.735 * l, l, 14, velo, velo, 0.09);
@@ -222,24 +237,22 @@ function hojaDe(m, v, c, o, l = 1, z = 0.7) {
   for (const s of [-1, 1]) {
     tablero(m, s * 0.31, 1.12, 0.52, 0.56, z + 0.028, l, o);
     m.pegado(() => m.placa(ARO, 0.02, ORO, { x: s * 0.31, y: 2.12, z: (z + 0.03) * l - 0.01, curva: 7, de: 'metal' }));
-    const f = new T.Shape(), a = AV / 2; f.moveTo(-a, -0.6).lineTo(a, -0.6).lineTo(a, -a).absarc(0, -a, a, 0, PI, false).lineTo(-a, -0.6);
-    v.placa(f, 0.015, VIDRIO, { x: s * 0.31, y: 2.12, z: (z + 0.026) * l - 0.0075, curva: 7 });
-    for (const q of [-1, 1]) m.pon(CORTINA, MARFIL, { x: s * 0.31 + q * 0.15, y: 1.8, z: (z + 0.036) * l - 0.011, sx: q, sy: 0.96, de: 'tela' });
+    visillo(m, s * 0.31, 2.1, (z + 0.02) * l, AV, 0.6, l, '#f1dfc0', { ondas: 6, hondo: 0.012, orla: ORO }); m.pegado(() => m.placa(ENJUTA, 0.03, c, { x: s * 0.31, y: 2.12, z: (z + (m.lejos ? 0.075 : 0.036)) * l - 0.015, curva: 7, de: 'pintura' }));
   }
   m.caja(0.05, 1.4, 0.03, ORO, { y: 1.47, z: (z + 0.03) * l, de: 'metal' }).cil(0.022, 0.022, 0.18, ORO, { x: 0.5, y: 1.44, z: (z + 0.07) * l, n: 6, de: 'metal' });
 }
-export function hoja() { const m = new Modelo(), v = new Modelo(); hojaDe(m, v, ANIL, NOCHE, 1, 0.74); return [m, v]; }
+export function hoja() { const m = pieza(), v = pieza(); hojaDe(m, v, ANIL, NOCHE, 1, 0.74); return [m, v]; }
 export const abierto = () => { const { m, v } = coche(ANIL, NOCHE, VINO, { abierto: true }); return [m, v]; };
 
 /** El último: medio salón y, atrás, el balcón con balaustres de marfil bajo un dosel de terciopelo. */
 function balcon() {
-  const m = new Modelo(), v = new Modelo(), az = semilla(34), L = 4.1, W = 1.42, S = 1.56;
+  const m = pieza(), v = pieza(), az = semilla(34), L = 4.1, W = 1.42, S = 1.56;
   for (const l of [-1, 1]) m.caja(4.2, 0.14, 0.08, NOCHE, { y: 0.64, z: 0.4 * l, de: 'metal' });
   m.caja(L, 0.07, 1.36, TABLA, { y: 0.74, de: 'madera' }).caja(2.3, 0.02, 0.9, VINO, { x: -0.85, y: 0.785, de: 'tela' });
   faldon(m, L, ANIL, [-1.35, 1.35], 0.42);
   // El salón, adelante.
   m.en({ x: 1.23 }, () => v.en({ x: 1.23 }, () => {
-    const p = paredDe(ANIL, NOCHE); caja(m, v, { L: S, W, y: Y4, vanos: [-0.38, 0.38], av: AV, pared: p, marco: marcoDe(VINO), puerta: false, dentro: '#5c3a34', asiento: VINO, cielo: '#b39a6a', bultos: ['#7a5236', VINO] });
+    const p = paredDe(ANIL, NOCHE); caja(m, v, { L: S, W, y: Y4, vanos: [-0.38, 0.38], av: AV, pared: p, marco: marcoDe(VINO), puerta: false, dentro: '#8a5a48', asiento: VINO, cielo: '#c9ad78', bultos: ['#7a5236', VINO] });
     for (const l of [-1, 1]) { m.caja(S, 0.045, 0.05, ORO, { y: 1.48, z: 0.715 * l, de: 'metal' }); cenefa(m, -S / 2, S / 2, 2.27, 0.735 * l, l, 6, VINO, VINO, 0.09); }
     pabellon(m, { L: S + 0.34, W: 1.66, y: 2.31, c: ANIL, o: NOCHE });
     remate(m, 0, 2.72, 0, 1.2);
@@ -269,14 +282,17 @@ function balcon() {
   return { m, v };
 }
 const RUEDA = [0.33, { n: 12, rayo: ORO, llanta: NOCHE, cubo: MARFIL }], EJES = [[-1.35, ...RUEDA], [1.35, ...RUEDA]];
-export function coches() {
-  return [
-    { ...coche(ANIL, NOCHE, VINO), ejes: EJES, gente: [[['#8a2f45', '#efe3c9'], -1.28, 1.02, 0.12, 0.2, 1.06], [['#e2ad45', '#fff1dc'], 1.05, 1.0, 0.1, -0.3, 1.02]] },
-    { ...coche(VINO, VINO_O, ANIL, { equipaje: true }), ejes: EJES, gente: [[['#3d62b4', '#efe3c9'], -1.0, 1.02, 0.1, 0.1, 1.04], [['#efe3c9', '#8a2f45'], 1.3, 1.02, 0.12, 0.25, 1.06]] },
-    { ...balcon(), ejes: EJES, gente: [[['#e2ad45', '#fff1dc'], 1.6, 1.0, 0.1, 0.1, 1.02], [['#8a2f45', '#efe3c9'], -1.52, 1.0, -0.26, 0.5, 1.0]], saluda: ['chiquitin', -0.3, 1.02, 0.28, 0.5, 1.06, ['bufandaVerde']] },
-  ];
-}
-export { eje, pasajero } from '../tren-piezas.js';
+/** Quien va en una ventana: detrás del antepecho, de los codos para arriba y de cara a quien mira. `l`, de qué lado. En la última ventana se recuesta hacia adentro: la pared está pegada. */
+const enVentana = (como, x, l, ropa, ry = 0) => ({ como, ropa, hacia: Math.abs(x) > 1.4 ? Math.sign(x * l) : 0, x: Math.abs(x) > 1.4 ? x * 0.965 : x, y: 1.18, z: 0.36 * l, ry: (l > 0 ? 0 : PI) + ry, alto: 0.87, corta: 30 });
+export const COCHES = [
+  { arma: () => coche(ANIL, NOCHE, VINO, { corridas: [[1.0, 1], [-1.58, -1]] }), ejes: EJES, gente: [
+    enVentana('mira', -1.0, 1, [['boina', '#8a2f45', '#fff4e0'], ['capita', '#8a2f45', ORO, MARFIL]], 0.06), enVentana('saluda', 1.58, 1, [['capita', '#e2ad45', '#fff1dc', VINO]], -0.06), enVentana('lee', 1.0, -1, [['capita', '#3d62b4', ORO, MARFIL], ['libro', NOCHE]])] },
+  { arma: () => coche(VINO, VINO_O, ANIL, { equipaje: true, corridas: [[-1.0, 1], [1.58, -1]] }), ejes: EJES, gente: [
+    enVentana('lee', -1.58, 1, [['boina', '#3d62b4', '#f6d9a0'], ['capita', '#3d62b4', ORO, MARFIL], ['libro', '#8a2f45']], 0.1), enVentana('duerme', 1.0, 1, [['bufanda', '#efe3c9', '#8a2f45'], ['punto', '#5b3f86', '#efe3c9']], 0.05), enVentana('saluda', -1.0, -1, [['boina', '#2f6f5b', '#fff4e0']])] },
+  { arma: balcon, ejes: EJES, gente: [
+    enVentana('platica', 1.61, 1, [['capita', '#e2ad45', '#fff1dc', NOCHE]], 0.1), { como: 'mira', ropa: [['boina', '#8a2f45', '#fff4e0'], ['capita', '#8a2f45', ORO, MARFIL]], x: -1.5, y: 1.0, z: -0.26, ry: 0.5, alto: 1.0, corta: 14 }], saluda: ['chiquitin', -0.3, 1.02, 0.28, 0.5, 1.06, ['bufandaVerde']] },
+];
+export { alumbra, bultos, eje, nivel, pasajeros, TROZOS } from '../tren-piezas.js';
 const cada = (t, de, a, c) => { const u = ((t % de) + de) % de; return paso(a, a + 0.7, u) * (1 - paso(c - 0.7, c, u)); };
 export const gestos = [
   (t, corre) => { const h = cada(t + 9, 17, 6, 11); return { saluda: h, brazo: -1, gira: 0.35 * (1 - h) - 0.1 * h, cielo: 0.06, mece: 0.15 * corre * sin(t * 2.1) }; },

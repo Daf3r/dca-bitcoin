@@ -71,7 +71,8 @@ import { estacion, MIRADOR_ANDEN } from './forasteros.js';
 import { MIRADOR_BARQUITOS } from './barquitos.js';
 import { playa } from './playa.js';
 import { gentePlaya } from './playa-gente.js';
-import { tren, viaducto } from './tren.js';
+import { HUECO, tren, viaducto } from './tren.js';
+import { horada } from './horada.js';
 import { papelillos } from './enseres-ano.js';
 import { hay, trae } from './aparte.js';
 import { cabeAnimal, DIARIO } from './guiones.js';
@@ -123,7 +124,8 @@ export async function montar(lienzo, op) {
   r.shadowMap.autoUpdate = false;
   r.info.autoReset = false;
   granos(LIGERO ? 128 : 256);
-  await Promise.all([espera(), prepara()]);
+  const elTren = trae('tren-vestido').catch(() => null); // (876) el de este mapa; si tarda, sale en cuanto llegue
+  await Promise.all([espera(), prepara(), Promise.race([elTren, new Promise((f) => setTimeout(f, 4000))])]);
   const recorte = op.recorte === false ? null : optimizarEnvios(r);
   const e = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 4, 4200);
   /** Lo pequeño no hace falta en el espejo del agua. */
@@ -132,7 +134,7 @@ export async function montar(lienzo, op) {
   const lejanias = [cielo(), nubes(), lejania()]; // lo que no cabe en una mesa (622)
   e.add(...lejanias.slice(0, 2), tiempo);
   const raices = { value: null };
-  const suelo = new T.Mesh(mallaTerreno(), materialSuelo({ piel: SUELO, raices }));
+  const suelo = new T.Mesh(horada(mallaTerreno(), HUECO), materialSuelo({ piel: SUELO, raices }));
   suelo.castShadow = suelo.receiveShadow = true;
   const ref = refugios(), enc = caminoEncendido(), linternas = delSendero(), ri = rio();
   e.add(suelo, lejanias[2], enc, linternas, ri, ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
@@ -150,7 +152,9 @@ export async function montar(lienzo, op) {
   const aula = letrasDeEscuela(), cofre = cofreEnterrado(PISO);
   e.add(pue, aula.malla, cofre.grupo);
   await espera();
-  const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida(), gente = familia(osos, pue.userData.casas);
+  const via = viaducto(), tr = tren();
+  if (tr.userData.vestir) elTren.then((f) => f && !destruido && tr.userData.vestir(f));
+  const lag = vidaDelAgua(), osos = vida(), gente = familia(osos, pue.userData.casas);
   const pla = playa(tr), enPlaya = gentePlaya(osos, pla); // (554) la playa, detrás del puente
   e.add(via, tr, pla.grupo, enPlaya.grupo, lag, osos.grupo, halos([via.userData.farol, ...via.userData.focos], '#ffb04a', 0.6));
   await espera();
@@ -1679,6 +1683,7 @@ export async function montar(lienzo, op) {
       if (gua.nuevo) { gua.nuevo = false; revisa = true; if (!FOTO) compila([gua.grupo]); }
     }
     tr.userData.mueve(reloj);
+    if (tr.userData.mira(cam.position, (al * r.getPixelRatio()) / (2 * Math.tan((cam.fov * Math.PI) / 360)), !FOTO) && !FOTO) compila([tr]); // (876) de lejos o de cerca
     pla.mueve(reloj);
     if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) { sinEspejo(est.grupo); revisa = true; }
     nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));

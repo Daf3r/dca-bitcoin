@@ -31,3 +31,5 @@ export function luzDeBoca([x, y, z, ry]) {
   o.rotation.y = ry + DE_FRENTE;
   return o;
 }
+/** (876) Aquí el suelo no se abre: lo que hay detrás del aro lo tapa su luz. */
+export const HUECA = false;

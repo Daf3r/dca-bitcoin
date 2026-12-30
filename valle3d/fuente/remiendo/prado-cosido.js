@@ -6,8 +6,9 @@ export const PISADO = [-26, 56, 60, 50];
 export const PRADO = {
   cabeza: 'uniform sampler2D uAsiento;\n',
   encima: /* glsl */ `
-      if (P.x > -96. && P.x < 62. && P.z > 52. && P.z < 174.) {
-        float ent = max(smoothstep(-26., -19., P.x)*smoothstep(62., 50., P.x)*smoothstep(56., 60., P.z)*smoothstep(116., 110., P.z), smoothstep(106., 112., P.z)*smoothstep(174., 160., P.z)*smoothstep(-96., -84., P.x)*smoothstep(60., 50., P.x))*(1. - en), ri = max(are, moj), hayRio = smoothstep(14., 19., P.x)*smoothstep(48., 43., P.x)*smoothstep(52., 56., P.z)*smoothstep(108., 101., P.z)*(1. - en); vec3 ribera = c; ent *= 1. - smoothstep(.12, .42, max(sen, ri));
+      float loma = smoothstep(14., 6., P.z)*smoothstep(1.2, 2.6, P.y)*(1. - en); // (876) la cuesta de atrás, que desde el tren era terciopelo liso
+      if (loma > .01 || (P.x > -96. && P.x < 62. && P.z > 52. && P.z < 174.)) {
+        float ent = max(smoothstep(-26., -19., P.x)*smoothstep(62., 50., P.x)*smoothstep(56., 60., P.z)*smoothstep(116., 110., P.z), smoothstep(106., 112., P.z)*smoothstep(174., 160., P.z)*smoothstep(-96., -84., P.x)*smoothstep(60., 50., P.x))*(1. - en), ri = max(are, moj), hayRio = smoothstep(14., 19., P.x)*smoothstep(48., 43., P.x)*smoothstep(52., 56., P.z)*smoothstep(108., 101., P.z)*(1. - en); vec3 ribera = c; ent = max(ent, loma); ent *= 1. - smoothstep(.12, .42, max(sen, ri));
         if (ent > .01) {
           vec2 b = P.xz/5.4 + (vec2(ruido(P.xz*.16), ruido(P.xz*.16 + 7.)) - .5)*.5, ib = floor(b), c1 = vec2(0.), c2 = c1; float d1 = 9., d2 = 9.;
           for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = ib + vec2(x, y), r = azar2(g + 40.), k = g + .5 + (r - .5)*.82; float d = dot(k - b, k - b) - .42*fract(r.x*37.); if (d < d1) { d2 = d1; c2 = c1; d1 = d; c1 = k; } else if (d < d2) { d2 = d; c2 = k; } }

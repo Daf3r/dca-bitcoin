@@ -1,8 +1,8 @@
 // (876) El tren del valle: un vapor de montaña, de los que suben despacio. La máquina quema leña y la lleva en su carbonera; detrás van el coche de tablas, el de equipaje y, al final, uno
 // abierto, con toldo y bancas, desde donde saludan. Va en su propio archivo (aparte.js: «tren-vestido»): cada mapa tiene el suyo y ninguno pesa en la portada.
 import * as T from 'three';
-import { ACERO, biela, boveda, caja, eje, embolo, engancha, fila, HOLLIN, HP, LATON, LATON_V, PUERTA, remaches } from './tren-piezas.js';
-import { Modelo, paso, semilla } from './util.js';
+import { ACERO, biela, boveda, caja, cala, embolo, engancha, fila, HOLLIN, HP, LATON, LATON_V, lustre, pieza, PUERTA, remaches, vidrio, visillo } from './tren-piezas.js';
+import { paso, semilla } from './util.js';
 
 const { PI, cos, sin } = Math;
 const VERDE = '#1f5f5c', VERDE_O = '#17433f', ROJO = '#b8402c', ROJO_O = '#7c2a20', CREMA = '#ecd9ae', TABLA = '#a4683a', TABLA_O = '#6d4226', VIDRIO = '#4c7f8a';
@@ -16,7 +16,7 @@ export const MAQUINA = {
 export const bielas = () => ({ junta: (l) => biela(1.03, 0.68 * l), larga: (l) => biela(1.22, 0.755 * l, '#a7afb8', 0.045), embolo: (l) => embolo(0.5, 0.755 * l) });
 
 export function maquina(suelta = false) {
-  const m = new Modelo(), v = new Modelo(), c = suelta ? new Modelo() : m, az = semilla(876), Y = 1.42;
+  const m = pieza(), v = pieza(), c = suelta ? pieza() : m, az = semilla(876), Y = 1.42;
   // El bastidor, con su viga roja delante y el quitapiedras de listones.
   for (const l of [-1, 1]) m.caja(4.5, 0.24, 0.07, HOLLIN, { x: -0.12, y: 0.62, z: 0.4 * l, de: 'metal' });
   m.bloque(0.12, 0.3, 1.36, ROJO, { x: 2.12, y: 0.66, r: 0.03 }); remaches(m, [...fila([2.19, 0.74, -0.58], [2.19, 0.74, 0.58], 7)], 0.022, CREMA);
@@ -44,7 +44,8 @@ export function maquina(suelta = false) {
   });
   // El farol grande, en su repisa.
   m.bloque(0.26, 0.05, 0.36, HOLLIN, { x: 2.0, y: Y + 0.52, r: 0.01, de: 'metal' }).bloque(0.26, 0.3, 0.32, ROJO, { x: 2.0, y: Y + 0.7, r: 0.04 }).torno([[0.17, 0], [0.19, 0.03], [0.19, 0.09], [0.16, 0.1]], LATON, { x: 2.1, y: Y + 0.7, rz: -PI / 2, n: 14, de: 'metal' }).cil(0.05, 0.08, 0.1, HOLLIN, { x: 2.0, y: Y + 0.9, n: 8, de: 'metal' });
-  v.cil(0.15, 0.15, 0.03, '#fff6d8', { x: 2.18, y: Y + 0.7, rz: PI / 2, n: 14 });
+  v.torno([[0.15, 0], [0.115, 0.014], [0.11, 0.008], [0.066, 0.024], [0.06, 0.018], [0, 0.034]], ['#ffcf7e', '#fffdf2'], { x: 2.18, y: Y + 0.7, rz: -PI / 2, n: 20 }); // el lente, a gradas
+
   // A los lados: la pasarela con su filo, los estribos, el cilindro, el pasamanos y los tubos.
   for (const l of [-1, 1]) {
     m.caja(2.35, 0.05, 0.26, HOLLIN, { x: 0.86, y: 1.0, z: 0.6 * l, de: 'metal' }).caja(2.37, 0.05, 0.02, LATON, { x: 0.86, y: 1.0, z: 0.735 * l, de: 'metal' });
@@ -71,9 +72,10 @@ export function maquina(suelta = false) {
     m.caja(0.03, 0.6, 0.03, LATON, { x: X + L / 2 + 0.05, y: 1.5, z: (W / 2 + 0.03) * l, de: 'metal' });
   }
   m.caja(0.06, 1.5, W - 0.06, ROJO_O, { x: X + L / 2 - 0.03, y: 1.55, de: 'madera' });
-  for (const z of [-0.36, 0.36]) v.cil(0.15, 0.15, 0.09, VIDRIO, { x: X + L / 2 - 0.03, y: 1.98, z, rz: PI / 2, n: 12 }); // los ojos
+  for (const z of [-0.36, 0.36]) { m.torno([[0.15, -0.045], [0.18, -0.045], [0.18, 0.045], [0.15, 0.045]], LATON, { x: X + L / 2 - 0.03, y: 1.98, z, rz: PI / 2, n: 18, de: 'metal' }); vidrio(m, { r: 0.155, x: X + L / 2 + 0.005, y: 1.98, z, ry: PI / 2, c: VIDRIO }); } // los ojos
+  m.focos = [[X, 2.1, 0, 1.3, 1.1], [X + 0.3, 1.15, 0, 0.9, 1.1], ...[-1, 1].map((l) => [X, 1.9, (W / 2) * l, 0.6, 0.2, 0.42, 0.3, l])];
   v.caja(0.02, 0.26, 0.34, '#ff9a3c', { x: X + L / 2 - 0.075, y: 1.14 }); // la boca del fogón
-  boveda(m, { L: L + 0.44, W: W + 0.34, y: 2.24, h: 0.24, n: 1, tono: () => HOLLIN, x: X, cortes: 8, de: 'metal' });
+  boveda(m, { L: L + 0.44, W: W + 0.34, y: 2.24, h: 0.24, n: 3, tono: (i) => (i % 2 ? '#2d323c' : HOLLIN), x: X, cortes: 8, de: 'metal', junta: ACERO });
   for (const l of [-1, 1]) m.caja(L + 0.46, 0.06, 0.05, LATON_V, { x: X, y: 2.24, z: (W / 2 + 0.17) * l, de: 'metal' });
   m.bloque(0.3, 0.09, 0.4, HOLLIN, { x: X, y: 2.5, r: 0.02, de: 'metal' });
   // La carbonera, con la leña cruzada: se le ven las puntas cortadas.
@@ -90,6 +92,7 @@ export function maquina(suelta = false) {
 /** Tablas de pie, cada una de su tono, con la rendija oscura entre una y otra. */
 const tablas = (a, b, az) => (m, x, y, w, h, z, l, W) => {
   if (!l) { m.caja(w, h, W, a, { x, y: y + h / 2, de: 'madera' }); return; }
+  if (m.lejos) { m.caja(w, h, 0.05, a, { x, y: y + h / 2, z, de: 'madera' }); return; }
   const n = Math.max(1, Math.round(w / 0.17));
   m.caja(w, h, 0.03, b, { x, y: y + h / 2, z: z - 0.02 * l, de: 'madera' });
   if (h < 0.3) { m.caja(w, h, 0.05, a, { x, y: y + h / 2, z, de: 'madera' }); return; }
@@ -104,14 +107,15 @@ const marcoDe = (c) => (m, v, x, l, z) => {
   m.pegado(() => {
     for (const s of [-1, 1]) m.caja(0.035, 0.58, 0.03, c, { x: x + s * (AV / 2), y: 1.78, z: z + 0.035 * l, de: 'madera' });
     m.caja(AV + 0.08, 0.05, 0.08, c, { x, y: 1.5, z: z + 0.045 * l, de: 'madera' }).caja(AV + 0.04, 0.035, 0.03, c, { x, y: 2.05, z: z + 0.035 * l, de: 'madera' }).caja(AV, 0.02, 0.02, c, { x, y: 1.9, z, de: 'madera' });
-    for (const s of [-1, 1]) m.pon(CORTINA, '#e6cf9f', { x: x + s * 0.16, y: 1.78, z: z - 0.05 * l, sx: s, de: 'tela' });
+    cala(m, 0.7, () => { for (const s of [-1, 1]) m.pon(CORTINA, '#e6cf9f', { x: x + s * 0.16, y: 1.78, z: z - 0.05 * l, sx: s, de: 'tela' }); });
   });
 };
-function coche(color, oscuro, { abierto = false, equipaje = false } = {}) {
-  const m = new Modelo(), v = new Modelo(), az = semilla(equipaje ? 21 : 12), L = 3.72, W = 1.36;
+function coche(color, oscuro, { abierto = false, equipaje = false, corridas = [] } = {}) {
+  const m = pieza(), v = pieza(), az = semilla(equipaje ? 21 : 12), L = 3.72, W = 1.36;
   for (const l of [-1, 1]) m.caja(4.2, 0.16, 0.08, HOLLIN, { y: 0.62, z: 0.42 * l, de: 'metal' }).caja(L + 0.1, 0.1, 0.06, oscuro, { y: 0.72, z: 0.66 * l, de: 'madera' });
   m.caja(4.2, 0.05, 1.26, TABLA_O, { y: 0.71 });
   caja(m, v, { L, W, y: Y4, vanos: VANOS, av: AV, pared: tablas(color, oscuro, az), marco: marcoDe(CREMA), abierto });
+  for (const [x, l] of corridas) visillo(m, x, 2.05, 0.61 * l, 0.47, 0.56, l, '#e6cf9f', { orla: '#b8402c' });
   // Molduras de latón, el rótulo sin letras y los tirantes de abajo.
   for (const l of [-1, 1]) {
     for (const [a, b] of abierto && l > 0 ? [[-L / 2, -HP], [HP, L / 2]] : [[-L / 2, L / 2]]) m.pegado(() => m.caja(b - a, 0.04, 0.025, LATON, { x: (a + b) / 2, y: 1.42, z: 0.695 * l, de: 'metal' }).caja(b - a, 0.03, 0.025, LATON, { x: (a + b) / 2, y: 0.84, z: 0.695 * l, de: 'metal' }));
@@ -131,14 +135,15 @@ function coche(color, oscuro, { abierto = false, equipaje = false } = {}) {
     engancha(m, s * 2.1, s);
   }
   // El techo: curvo, de láminas, con canal; encima, la linterna de vidrios o la baranda del equipaje.
-  boveda(m, { L: 4.24, W: 1.62, y: 2.2, h: 0.2, n: 7, tono: (i) => (i % 2 ? oscuro : `#${new T.Color(oscuro).multiplyScalar(0.86).getHexString()}`), cortes: 7, de: 'metal' });
+  boveda(m, { L: 4.24, W: 1.62, y: 2.2, h: 0.2, n: 7, tono: (i) => (i % 2 ? oscuro : `#${new T.Color(oscuro).multiplyScalar(0.86).getHexString()}`), cortes: 7, de: 'metal', junta: oscuro });
   for (const l of [-1, 1]) m.caja(4.26, 0.055, 0.05, LATON_V, { y: 2.2, z: 0.81 * l, de: 'metal' }).cil(0.022, 0.022, 0.6, LATON_V, { x: 1.92, y: 1.9, z: 0.76 * l, n: 5, de: 'metal' });
   if (equipaje) {
     for (const l of [-1, 1]) { m.caja(3.3, 0.03, 0.03, LATON, { y: 2.6, z: 0.56 * l, de: 'metal' }); for (let i = 0; i < 6; i++) m.caja(0.025, 0.26, 0.025, LATON, { x: -1.65 + i * 0.66, y: 2.48, z: 0.56 * l, de: 'metal' }); }
     for (let i = 0; i < 5; i++) m.caja(3.3, 0.03, 0.12, TABLA, { y: 2.42, z: -0.4 + i * 0.2 });
   } else {
     m.bloque(3.0, 0.2, 0.66, CREMA, { y: 2.46, r: 0.03, de: 'madera' }); boveda(m, { L: 3.16, W: 0.84, y: 2.55, h: 0.09, n: 1, tono: () => oscuro, cortes: 5, de: 'metal' });
-    for (const l of [-1, 1]) for (let i = 0; i < 8; i++) v.caja(0.24, 0.1, 0.02, VIDRIO, { x: -1.22 + i * 0.35, y: 2.47, z: 0.335 * l });
+    for (const l of [-1, 1]) for (let i = 0; i < 8; i++) { vidrio(m, { w: 0.25, h: 0.12, x: -1.22 + i * 0.35, y: 2.47, z: 0.337 * l, ry: l > 0 ? 0 : PI, c: VIDRIO, cala: 0.95, n: 2 }); m.caja(0.03, 0.15, 0.03, CREMA, { x: -1.22 + (i + 0.5) * 0.35, y: 2.47, z: 0.335 * l, de: 'madera' }); }
+    m.focos.push(...[-1.1, 0, 1.1].map((x) => [x, 2.43, 0, 0.62, 0.95]));
   }
   return { m, v };
 }
@@ -147,15 +152,15 @@ function hojaDe(m, v, color, oscuro, l = 1, z = 0.685) {
   m.caja(PUERTA, 1.42, 0.04, oscuro, { y: 1.46, z: z * l, de: 'madera' });
   for (const s of [-1, 1]) m.caja(0.52, 0.62, 0.04, color, { x: s * 0.31, y: 1.1, z: (z + 0.018) * l, de: 'madera' });
   m.caja(PUERTA - 0.06, 0.06, 0.05, color, { y: 1.52, z: (z + 0.018) * l, de: 'madera' }).caja(PUERTA - 0.06, 0.07, 0.05, color, { y: 2.11, z: (z + 0.018) * l, de: 'madera' }).caja(0.07, 0.6, 0.05, color, { y: 1.82, z: (z + 0.018) * l, de: 'madera' });
-  for (const s of [-1, 1]) { m.caja(0.07, 0.6, 0.05, color, { x: s * 0.57, y: 1.82, z: (z + 0.018) * l, de: 'madera' }); v.caja(0.46, 0.5, 0.02, VIDRIO, { x: s * 0.29, y: 1.81, z: (z + 0.022) * l }); m.caja(0.46, 0.17, 0.012, CREMA, { x: s * 0.29, y: 1.99, z: (z + 0.034) * l, de: 'tela' }); }
+  for (const s of [-1, 1]) { m.caja(0.07, 0.6, 0.05, color, { x: s * 0.57, y: 1.82, z: (z + 0.018) * l, de: 'madera' }); visillo(m, s * 0.29, 2.07, (z + 0.03) * l, 0.47, 0.54, l, CREMA, { ondas: 6, hondo: 0.01, orla: '#c9a565' }); }
   m.cil(0.02, 0.02, 0.16, LATON, { x: 0.5, y: 1.4, z: (z + 0.06) * l, n: 5, de: 'metal' });
 }
-export function hoja() { const m = new Modelo(), v = new Modelo(); hojaDe(m, v, '#c24a34', '#8f2f2a', 1, 0.735); return [m, v]; }
+export function hoja() { const m = pieza(), v = pieza(); hojaDe(m, v, '#c24a34', '#8f2f2a', 1, 0.735); return [m, v]; }
 export const abierto = () => { const { m, v } = coche('#c24a34', '#8f2f2a', { abierto: true }); return [m, v]; };
 
 /** El de paseo: tablas bajas, bancas, seis postes y el toldo a rayas con su fleco; atrás, el farol de cola. */
 function dePaseo() {
-  const m = new Modelo(), v = new Modelo(), az = semilla(33), L = 4.1, AZ = '#1f6f78', AZ_O = '#154a52', tb = tablas(AZ, AZ_O, az);
+  const m = pieza(), v = pieza(), az = semilla(33), L = 4.1, AZ = '#1f6f78', AZ_O = '#154a52', tb = tablas(AZ, AZ_O, az);
   for (const l of [-1, 1]) m.caja(4.2, 0.16, 0.08, HOLLIN, { y: 0.62, z: 0.42 * l, de: 'metal' });
   m.caja(L, 0.07, 1.36, TABLA_O, { y: 0.73 });
   for (let i = 0; i < 7; i++) m.caja(L - 0.06, 0.03, 0.17, i % 2 ? TABLA : '#96603a', { y: 0.78, z: -0.57 + i * 0.19 });
@@ -170,21 +175,25 @@ function dePaseo() {
   boveda(m, { L: 4.34, W: 1.6, y: 2.29, h: 0.26, n: F, tono, cortes: 7, grueso: 0.03, de: 'tela' });
   for (const l of [-1, 1]) for (let i = 0; i < F; i++) { const w = 4.34 / F, f = new T.Shape(); f.moveTo(-w / 2, 0.02).lineTo(-w / 2, -0.07).absarc(0, -0.07, w / 2, PI, PI * 2, false).lineTo(w / 2, 0.02); m.placa(f, 0.02, tono(i), { x: -2.17 + (i + 0.5) * w, y: 2.29, z: 0.8 * l - 0.01, curva: 5, de: 'tela' }); }
   // Los farolitos que cuelgan del toldo y el de cola.
+  m.focos = [-0.98, 0.98].map((x) => [x, 2.2, 0, 1.55, 0.95]);
   for (const x of [-0.98, 0.98]) { m.cil(0.012, 0.012, 0.1, HOLLIN, { x, y: 2.4, n: 4, de: 'metal' }).cil(0.03, 0.09, 0.06, LATON_V, { x, y: 2.33, n: 8, de: 'metal' }); v.esfera(0.075, '#fff0cc', { x, y: 2.26, n: 8, m: 5 }); }
   m.bloque(0.14, 0.2, 0.16, ROJO, { x: -2.12, y: 1.36, z: 0.46, r: 0.03 }).cil(0.03, 0.07, 0.06, LATON_V, { x: -2.12, y: 1.49, z: 0.46, n: 7, de: 'metal' });
   v.cil(0.06, 0.06, 0.03, '#ff6a4a', { x: -2.2, y: 1.37, z: 0.46, rz: PI / 2, n: 9 });
   return { m, v };
 }
-const RUEDA = [0.31, { n: 8, rayo: '#9c3a29' }];
-/** Los tres vagones, del primero al último: en el primero está la puerta y encima del segundo va el equipaje. `gente`: [bufanda, x, y, z, hacia dónde mira, alto]. */
-export function coches() {
-  return [
-    { ...coche('#c24a34', '#8f2f2a'), ejes: [[-1.35, ...RUEDA], [1.35, ...RUEDA]], gente: [[['#e9b93c', '#fff1dc'], -1.3, 1.0, 0.12, 0.2, 1.06], [['#2f8f5b', '#fff1dc'], 1.06, 0.98, 0.1, -0.3, 1.02]] },
-    { ...coche('#2b8a7e', '#155f58', { equipaje: true }), ejes: [[-1.35, ...RUEDA], [1.35, ...RUEDA]], gente: [[['#d9382f', '#fff1dc'], -1.02, 1.0, 0.1, 0.1, 1.04], [['#3f78c4', '#fff1dc'], 1.3, 1.0, 0.12, 0.25, 1.06]] },
-    { ...dePaseo(), ejes: [[-1.35, ...RUEDA], [1.35, ...RUEDA]], gente: [[['#e9b93c', '#fff1dc'], 0.6, 0.98, 0.3, 0.8, 1.0], [['#8a5fc4', '#fff1dc'], -1.42, 0.98, -0.24, 0.6, 1.0]], saluda: ['chiquitin', -0.42, 1.0, 0.28, 0.5, 1.06, ['bufandaVerde']] },
-  ];
-}
-export { eje, pasajero } from './tren-piezas.js';
+const RUEDA = [0.31, { n: 8, rayo: '#9c3a29' }], EJES = [[-1.35, ...RUEDA], [1.35, ...RUEDA]];
+/** Quien va en una ventana: detrás del antepecho, de los codos para arriba y de cara a quien mira. `l`, de qué lado. En la última ventana se recuesta hacia adentro: la pared está pegada. */
+const enVentana = (como, x, l, ropa, ry = 0) => ({ como, ropa, hacia: Math.abs(x) > 1.4 ? Math.sign(x * l) : 0, x: Math.abs(x) > 1.4 ? x * 0.965 : x, y: 1.18, z: 0.36 * l, ry: (l > 0 ? 0 : PI) + ry, alto: 0.86, corta: 30 });
+/** Los tres vagones, del primero al último: en el primero está la puerta y encima del segundo va el equipaje. `gente`, la que va quieta adentro; `saluda`, uno de verdad. */
+export const COCHES = [
+  { arma: () => coche('#c24a34', '#8f2f2a', { corridas: [[-1.02, 1], [1.59, -1]] }), ejes: EJES, gente: [
+    enVentana('saluda', -1.59, 1, [['paja', '#ecd7a4', '#b83a2e'], ['capita', '#e9b93c', '#fff1dc']], 0.08), enVentana('lee', 1.59, 1, [['capita', '#3f78c4', '#dfe9f6'], ['libro', '#8a2f45']], -0.1), enVentana('mira', -1.02, -1, [['bufanda', '#2f8f5b', '#fff1dc']])] },
+  { arma: () => coche('#2b8a7e', '#155f58', { equipaje: true, corridas: [[1.59, 1], [-1.59, -1]] }), ejes: EJES, gente: [
+    enVentana('duerme', -1.02, 1, [['punto', '#d9382f', '#fff1dc'], ['bufanda', '#d9382f', '#fff1dc']], 0.12), enVentana('mira', 1.02, 1, [['capita', '#c0563f', '#f6d9a0', '#2f8f5b']], 0.1), enVentana('saluda', 1.02, -1, [['paja', '#dcc48c', '#2b6f86']])] },
+  { arma: dePaseo, ejes: EJES, gente: [
+    { como: 'platica', ropa: [['paja', '#ecd7a4', '#2b6f86'], ['bufanda', '#e9b93c', '#fff1dc']], x: 0.62, y: 0.98, z: 0.3, ry: 0.75, alto: 1.0, corta: 14 }, { como: 'mira', ropa: [['capita', '#8a5fc4', '#fff1dc']], x: -1.42, y: 0.98, z: -0.24, ry: 0.6, alto: 1.0, corta: 14 }], saluda: ['chiquitin', -0.42, 1.0, 0.28, 0.5, 1.06, ['bufandaVerde']] },
+];
+export { alumbra, bultos, eje, nivel, pasajeros, TROZOS } from './tren-piezas.js';
 /** Lo que hace el maquinista y lo que hace quien va atrás: ve la vía, se asoma y, de cuando en cuando, saluda. */
 const cada = (t, de, a, c) => { const u = ((t % de) + de) % de; return paso(a, a + 0.7, u) * (1 - paso(c - 0.7, c, u)); };
 export const gestos = [

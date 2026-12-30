@@ -156,7 +156,10 @@ const BASE = {
   cuero: { lado: 20, color: 0.8, relieve: 0.8, haz: ({ nube, celdas, de }) => { const m = nube(4, 4, 4), c = celdas(18, 18, (a, b) => paso(0, 0.3, b - a), 0.8), r = nube(3, 9, 3); return [de((i) => 0.3 + c[i] * 0.22 + (m[i] - 0.5) * 0.9 + (r[i] - 0.5) * 0.3), de((i) => c[i] * 0.4 + r[i] * 0.5)]; } },
 };
 const nuevoPar = (n) => new Float32Array(n * n);
-const MATERIALES = { ...BASE, ...DEL_MUNDO.capas }, NOMBRES = Object.keys(MATERIALES);
+const MATERIALES = { ...BASE, ...DEL_MUNDO.capas };
+// (876) `de`: el dibujo de otro material, a otro tamaño.
+for (const [k, v] of Object.entries(MATERIALES)) if (v.de) MATERIALES[k] = { ...BASE[v.de], ...v };
+const NOMBRES = Object.keys(MATERIALES);
 /** El número de cada material: es la capa donde está su dibujo. */
 export const CAPAS = Object.fromEntries(NOMBRES.map((k, i) => [k, i]));
 

@@ -1017,8 +1017,10 @@ const materialContorno = () => {
   };
   return m;
 };
-let PIEL, LINEA;
+let PIEL, LINEA, TIBIA;
 /** La piel y el contorno, los mismos para todo lo que vive en el valle. */
+/** (876) La piel de quien va dentro del tren: de noche la entibia la lámpara de su ventana. */
+export const pielEntibiada = () => (TIBIA ??= materialOso({}, '', 'outgoingLight = mix(outgoingLight, outgoingLight*vec3(1.62,1.16,.70) + vec3(.045,.022,.0), uNoche*.85);'));
 export const pielYLinea = () => [PIEL ??= materialOso(), LINEA ??= materialContorno()];
 /** (511) El bolsillo de la mochila donde va el gato, abierto por arriba y con su hebilla. */
 export function bolsillo(m) {
@@ -1251,13 +1253,16 @@ export function estatua(quien, ...prendas) {
   const l = [molde(quien), ...prendas.map((p) => molde(quien, ...p))], junta = (i) => mergeGeometries(l.map((x) => { const c = x[i].clone(); for (const k of ['skinIndex', 'skinWeight']) c.deleteAttribute(k); return c; }));
   return [junta(0), junta(1)];
 }
-/** (651) La misma, con menos puntos: a más de cien metros no hacen falta los de quien saluda en la plaza. Solo la usa cuece.mjs. */
-export function estatuaLigera(quien, cuanto = 0.26) {
-  const detalle = calidad.detalle, de = moldes.get(quien);
+/** (876) Lo que cosa `f` lleva menos puntos que los demás: `cuanto`, su detalle; `suyos`, dónde quedan sus moldes, aparte de los de la plaza. */
+export function conMenos(cuanto, suyos, f) {
+  const detalle = calidad.detalle, antes = new Map(moldes), pasa = (de) => { moldes.clear(); for (const [k, m] of de) moldes.set(k, m); };
   calidad.detalle = cuanto;
-  moldes.delete(quien);
-  const r = estatua(quien);
+  pasa(suyos);
+  const r = f();
+  for (const [k, m] of moldes) suyos.set(k, m);
   calidad.detalle = detalle;
-  if (de) moldes.set(quien, de); else moldes.delete(quien);
+  pasa(antes);
   return r;
 }
+/** (651) La misma, con menos puntos: a más de cien metros no hacen falta los de quien saluda en la plaza. Solo la usa cuece.mjs. */
+export const estatuaLigera = (quien, cuanto = 0.26) => conMenos(cuanto, new Map(), () => estatua(quien));
