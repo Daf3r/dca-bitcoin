@@ -102,7 +102,7 @@ function mide(k, dato) {
         const c = `${s.quien} largo ${codo}`, L = s.huesos[codo].position.length(), L0 = antes.get(c) ?? L;
         antes.set(c, Math.min(L, L0));
         apunta(s.quien, `${que} se estira (veces)`, L / Math.min(L, L0), u, TOPE.estira);
-        const w = `${s.quien} giro ${mano}`, g = s.huesos[mano].getWorldQuaternion(Q()), a = antes.get(w);
+        const w = `${s.quien} giro ${mano}`, g = s.huesos[mano].getWorldQuaternion(Q()).normalize(), a = antes.get(w); // (sin normalizar, el pecho que toma aire contaba como giro)
         if (a) apunta(s.quien, `${que}, la muñeca gira de golpe (°)`, (a.angleTo(g) * 180) / Math.PI, u, TOPE.tuerce);
         antes.set(w, g);
       }

@@ -64,6 +64,8 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
       };
     }
   };
+  /** El mismo papel, un poco a un lado: donde la visera, el ala o el lazo le tapaban la cara a alguien. */
+  const corre = (dx) => ([x, ...r]) => [x + dx, ...r];
   /** El mismo sitio, con otro papel. */
   const hace = (gesto, op) => ([x, z, ry, , de1]) => [x, z, ry, gesto, op ?? de1 ?? {}];
 
@@ -76,7 +78,7 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
   /** Con la banderita: la ondea, y cuando pasa alguien se lleva la otra mano a la frente. */
   const conBanderita = (f = 0, gira = 0) => (t) => { const k = entre(ciclo(t + f, 11), 5.4, 6.2, 9.2, 10.2), w = 0.5 + 0.5 * sin(t * 4.6 + f); return { manos: [{ capas: [[V.junta, 1 - k], [FRENTE, k]] }, [V.vara, V.brindis, 0.35 * w * (1 - k)]], cielo: 0.1 * k, gira, mece: 0.4 * sin(t * 1.6 + f) * (1 - 0.7 * k) }; };
   /** Aplaude y, del gusto, brinca. */
-  const anima = (f = 0, gira = 0) => (t) => { const u = ciclo(t + f, 9), a = aplaude(f, gira)(t), b = brinco(u, 5.8, 7.8); return { ...a, saluda: entre(u, 5.4, 5.8, 7.8, 8.3), brazo: 0, brinca: b, cielo: 0.25 * entre(u, 5.4, 5.8, 7.8, 8.3) }; };
+  const anima = (f = 0, gira = 0) => (t) => { const u = ciclo(t + f, 9), a = aplaude(f, gira)(t), b = brinco(u, 6, 7.9), k = entre(u, 5.2, 6.1, 7.8, 8.8); return { ...a, saluda: k, brazo: 0, brinca: b, cielo: 0.25 * k }; };
   const ramo = (q, ...c) => lleva(q, `ramo ${c[0]}`, 1, M.ramo(...c), V.caja);
   /** Los dos medios cocos: tres toques y uno al aire, al compás de la guitarra. */
   const cocos = (t) => { const p = ciclo(t * 2.6 / Math.PI, 2) / 2, k = 1 - max(...[0, 0.25, 0.5].map((d) => { const w = (((p - d) % 1) + 1) % 1; return 1 - paso(0, 0.12, Math.min(w, 1 - w)); })); return { manos: [[V.junta, V.abre, 0.3 * k], [V.junta, V.abre, 0.3 * k]], mece: sin(t * 2.6), cielo: 0.08 + 0.06 * sin(t * 1.3), gira: 0.12 * sin(t * 0.65) }; };
@@ -125,7 +127,7 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
 
   // ── De enero a julio ──
   // Los tres cubos de luz: el del vidrio de mar los mira al trasluz.
-  con('genesis', { cartero: 'vidriero' }, () => ({ estan: { vidriero: hace(oficio(0.1), SUYO) } }));
+  con('genesis', { cartero: 'vidriero' }, () => ({ estan: { abuela: corre(-0.7), vidriero: hace(oficio(0.1), SUYO) } }));
   con('abuelos', { maestra: 'cuidadora', cartero: 'lanchero' }, () => ({ estan: { cuidadora: hace(ofrece2(1, 0.25)) }, lleva: () => [lleva('cuidadora', 'cocadas', 1, F.cocadas, V.caja)] }));
   con('cafe', { cartero: 'lanchero', maestra: 'cuidadora' }, () => ({ fuera: ['globero'] }));
   // El Día de la Amistad: bailan la buza y el lanchero, y el del vidrio trae un corazón que le regaló el mar.
@@ -140,7 +142,8 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
   // La cruz de mayo se viste de frutas: cocos de la costa.
   con('cruz', { cartero: 'coquera', panadera: 'redera' }, () => ({ estan: { coquera: hace((t) => ({ ...reza(2)(t), manos: [V.junta, [V.caja, V.recibe, 0.8 * entre(ciclo(t, 12), 2, 3.2, 7, 8.4)]] })) }, lleva: () => [lleva('coquera', 'coco', 1, () => P.coco(MAR.miel), V.caja)] }));
   con('mananitas', { cartero: 'surfito', panadera: 'cuidadora' }, () => ({ estan: { surfito: ([x, z, ry]) => [x, z + 0.6, ry, ofrece1(1)] }, lleva: () => [ramo('surfito', MAR.coral, '#fff1dc', MAR.miel)] }));
-  con('almuerzo', { cartero: 'lanchero', maestra: 'redera' });
+  // La visera y el lazo ocupan más que la gorra y el moño: en la mesa se abren un poco, para que ningún vaso le quede a otro en la cara.
+  con('almuerzo', { cartero: 'lanchero', maestra: 'redera' }, () => ({ estan: { abuela: corre(-0.1), panadera: corre(-0.2), lanchero: corre(0.2), redera: corre(0.75) } }));
   con('pizza', { cartero: 'lanchero', globero: 'buza' });
   // El Día del Padre: el lanchero le enseña un nudo al de la tabla. Cada quien, con su mecate.
   con('padre', { globero: 'lanchero', maestra: 'surfito' }, () => {
@@ -149,16 +152,16 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
     return { estan: { lanchero: [-26.6, 103.1, 0.25, nudo], surfito: [-23.6, 105.0, -0.62, aprende] }, lleva: () => [lleva('lanchero', 'mecate', 1, () => F.mecate(), V.caja), lleva('surfito', 'mecate', 1, () => F.mecate(true), V.caja)] };
   });
   // El árbol: el que siembra coral trae un mangle, que es el árbol de aquí.
-  con('arbol', { maestra: 'coralero', abuela: 'cuidadora' }, () => ({ estan: { coralero: hace(ofrece2(0, 0.25)) }, lleva: () => [lleva('coralero', 'mangle', 1, F.mangle, V.caja)] }));
-  con('maestro', { cartero: 'buza', abuela: 'cuidadora' });
+  con('arbol', { maestra: 'coralero', abuela: 'cuidadora' }, () => ({ estan: { cuidadora: corre(-0.7), coralero: ([x, z, ry]) => [x - 0.7, z, ry, ofrece2(0, 0.25)] }, lleva: () => [lleva('coralero', 'mangle', 1, F.mangle, V.caja)] }));
+  con('maestro', { cartero: 'buza', abuela: 'cuidadora' }, () => ({ estan: { panadera: [-32.1, 99, -0.1, aplaude(2.4)] } }));
   con('mangos', { cartero: 'lanchero' });
   con('atolada', { cartero: 'cuidadora' });
   con('mejenga', { cartero: 'surfito' });
 
   // ── De agosto a diciembre ──
-  con('adorna', { cartero: 'lanchero', panadera: 'redera' }, () => ({ fuera: ['musico', 'maestra'], estan: { vidriero: [-36.6, 107.0, 0.2, oficio(0.05), SUYO] } }));
+  con('adorna', { cartero: 'lanchero', panadera: 'redera' }, () => ({ fuera: ['musico', 'maestra'], estan: { redera: corre(-0.7), vidriero: [-21.6, 104.2, -0.35, oficio(-0.1), SUYO] } }));
   con('elotes', { cartero: 'lanchero', maestra: 'coquera' });
-  con('baile', { maestra: 'buza', cartero: 'lanchero', globero: 'coquera' }, () => ({ manosLibres: ['coquera'], estan: { coquera: hace(cocos, {}) }, lleva: () => mediosCocos('coquera') }));
+  con('baile', { maestra: 'buza', cartero: 'lanchero', globero: 'coquera' }, () => ({ manosLibres: ['coquera'], estan: { abuela: [-22.2, 103.4, -0.5, aplaude(0)], coquera: hace(cocos, {}) }, lleva: () => mediosCocos('coquera') }));
   con('moneda', { maestra: 'vidriero', cartero: 'lanchero' }, () => ({ fuera: ['globero'], estan: { vidriero: ([x, , ry]) => [x + 2.6, 102.2, ry, oficio(-0.1), SUYO] } }));
   // Los farolitos de Ahuachapán: el lanchero cuelga el de la estrella, y quien cuida los nidos trae el suyo, rojo, que no asusta a las crías.
   con('ahuachapan', { cartero: 'lanchero' }, () => ({ estan: { nidera: [-25.4, 104.4, -0.4, oficio(-0.1), SUYO] } }));
@@ -166,7 +169,7 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
   con('farolitos', { cartero: 'lanchero', panadera: 'vidriero', globero: 'nidera' }, () => ({ manosLibres: ['vidriero'], estan: { nidera: hace(oficio(-0.1), SUYO) }, lleva: () => [lleva('vidriero', 'farol de botella', 1, (l) => F.farolDeBotella('#5fd6c0', l), V.vara)] }));
   con('patria', { cartero: 'lanchero', maestra: 'coralero' });
   // El Día del Niño: el lanchero amarra la piñata con nudo marinero, y la redera lleva el salabre por si llueven dulces.
-  con('cuelga', { cartero: 'lanchero' }, () => ({ fuera: ['maestra', 'musico'], estan: { surfito: [-41.2, 104.6, 0.45, anima(2, 0.1)] } }));
+  con('cuelga', { cartero: 'lanchero' }, () => ({ fuera: ['maestra', 'musico'], estan: { panadera: [-30.7, 100.2, -0.2, aplaude(1.2)], surfito: [-41.2, 104.6, 0.45, anima(2, 0.1)] } }));
   con('pinata', { cartero: 'redera', maestra: 'coquera' });
   con('dulces', { cartero: 'coquera', maestra: 'surfito' }, () => ({ estan: { coquera: hace(ofrece2(0, 0)) }, lleva: () => [lleva('coquera', 'cocadas', 1, F.cocadas, V.caja)] }));
   // El correo de la costa llega por el mar: una botella con su mensaje.
@@ -203,7 +206,7 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
   };
   con('domingo', { cartero: 'redera' });
   con('telescopio', { cartero: 'caracolero' });
-  con('globos', { cartero: 'coralero' });
+  con('globos', { cartero: 'coralero' }, () => ({ estan: { maestra: corre(-0.8) } }));
   con('fotografo', { cartero: 'lanchero', maestra: 'buza' });
   return R;
 

@@ -14,7 +14,13 @@ Lote 31, entrega 4. En las fechas del año salía el pueblo de siempre, aunque e
 - **En los días de silencio nadie brinca** ni trae nada que suene.
 
 ## De paso, en los cuatro mapas
-**El bombón de la fogata** prendía fuego al lado y no en la punta: la llama no crecía, se corría. `enseres-ano.js: fuego` tiene ahora `uCrece`, y `fogata.js` la usa. Solo cambia ese segundo.
+**El bombón de la fogata** prendía fuego al lado y no en la punta: la llama no crecía, se corría. `enseres-ano.js: fuego` tiene ahora `uCrece`, y `fogata.js` la usa. Solo cambia ese segundo. Comparado cuadro por cuadro en el valle, el reino y el remendado: cambian solo la llamita al prender y al apagarse, y nada más. `caminan_igual` no lo nota.
+
+**La muñeca de quien toma aire.** `movimiento.mjs` marcaba un giro donde no lo había: con el pecho inflado, el giro de la mano llega sin normalizar. Ya lo normaliza.
 
 ## Cómo se comprueba
 `node tests/fechas_de_la_tortuga.mjs`, en menos de un minuto: quién va a cada fecha; un solo sombrero; a tres metros o más de la fuente; nada en la mano de quien no está; dos minutos sin rozarse; si su archivo llega con la fiesta empezada, nadie salta; y la meta con los hermanos en la plaza.
+
+**En la mesa caben los cuatro.** La visera del lanchero y el lazo de la redera ocupan más que la gorra y el moño de siempre; se abren un poco y ningún vaso queda delante de una cara. Por lo mismo, en siete fechas alguien se corre a un lado: `caras.mjs`, en 33 escenas y desde las cinco cámaras, no encuentra ya a nadie tapado más de cinco segundos.
+
+Lo que pesa el día más lleno, en la tele y con todas las sombras rehechas: las uvas, 273 dibujos y 3.25 M de triángulos; la meta, 240 y 3.49 M. En la maqueta, las uvas llegan a 3.54 M. Los topes son 320 y 3.6 M.

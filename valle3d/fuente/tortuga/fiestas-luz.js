@@ -1,5 +1,5 @@
 // (837) La meta y el Año Nuevo: el caparazón se enciende placa por placa. En la meta, de abajo hacia arriba, y sigue el arrecife, franja por franja, hasta la cumbre (mundo.js: `SUELO.brillo`); en Año Nuevo, doce placas, una por campanada.
-import { NIEBLA, U } from './materiales.js';
+import { NIEBLA, RUIDO, U } from './materiales.js';
 import { paso, placas, porElAla, porElFilo, T, tope } from './fiestas-util.js';
 import { PLACAS_T } from './tortuga.js';
 
@@ -16,14 +16,15 @@ function placasDeLuz(lista, tonos, u) {
   g.setAttribute('co', new T.Float32BufferAttribute(C, 3));
   g.setAttribute('ka', new T.Float32BufferAttribute(K, 3));
   g.setIndex(ix);
-  const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, ...u },
+  const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, premultipliedAlpha: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, ...u },
     vertexShader: 'attribute vec3 co, ka; varying vec3 vC, vK, vMundo; void main(){ vC = co; vK = ka; vMundo = (modelMatrix*vec4(position, 1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vMundo, 1.); }',
-    fragmentShader: `varying vec3 vC, vK, vMundo; uniform float uCuantas, uFuerza; ${NIEBLA} void main(){
+    fragmentShader: `varying vec3 vC, vK, vMundo; uniform float uCuantas, uFuerza; ${RUIDO}${NIEBLA} void main(){
       float en = clamp(uCuantas - vK.x, 0., 1.)*uFuerza, nueva = exp(-pow((uCuantas - vK.x - 1.2)*.9, 2.)); if (en < .004) discard;
-      // Los anillos con que creció el carey se ven a trasluz, y las vetas salen del centro.
-      float r = vK.y, raya = .5 + .5*cos(vK.z*37.7), anillo = .5 + .5*cos(r*r*34.), hilo = smoothstep(.90, .945, r), cen = smoothstep(.75, .0, r);
-      vec3 c = mix(vC*.92, vec3(1.,.93,.70), cen*.42 + hilo*.85 + raya*.10*smoothstep(.1, .5, r)); c = mix(c, vC*.62, raya*.35*smoothstep(.95, .4, r)*(1. - cen)); c *= 1. - .16*anillo*(1. - hilo);
-      c *= mix(1.10, 1.16, uNoche)*(1. + .22*nueva); gl_FragColor = vec4(conNiebla(c, vMundo), en*.92*mix(.90, 1., max(cen, hilo)));
+      // Carey a trasluz: ámbar con manchas de café tostado que nacen en el centro y se abren, y los anillos con que creció. De día se le suma a la placa de verdad y se le sigue viendo la veta.
+      float r = vK.y, an = vK.z*6.2832, hilo = smoothstep(.90, .945, r), cen = smoothstep(.62, .0, r), anillo = .5 + .5*cos(r*r*34.);
+      vec2 di = vec2(cos(an), sin(an)); float ve = ruido(di*3.1 + vK.x*7.3 + r*.9)*.62 + ruido(di*8.5 + vK.x*3.1 - r*1.7)*.38, tosta = smoothstep(.40, .56, ve)*smoothstep(.12, .46, r)*(1. - hilo);
+      vec3 c = mix(vC, vec3(1., .93, .70), cen*.40 + hilo*.8); c = mix(c, vC*vec3(.30, .11, .04), tosta*.88); c *= 1. - .14*anillo*(1. - hilo);
+      c *= mix(1.10, 1.18, uNoche)*(1. + .22*nueva); float tapa = en*mix(.30, .84, uNoche), da = en*mix(.36, .88, uNoche); gl_FragColor = vec4(conNiebla(c, vMundo)*da, tapa);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` }));
