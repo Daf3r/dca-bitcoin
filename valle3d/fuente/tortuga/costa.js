@@ -78,14 +78,14 @@ export function magueyGordo() {
   for (let i = 0; i < 13; i++) { const o = { ry: i * 2.4, rx: 0.1 + (i / 13) * 0.92, sx: 1.1, sy: 1.12 - (i / 13) * 0.2 + az() * 0.12, sz: 0.85 }, C = i % 3 ? ['#5f9a84', '#8fc3a4'] : ['#6fa890', '#b4d8b4']; m.pon(H, C, o).pon(dorso, C, o); }
   return m.geometria();
 }
-/** El maquilishuat de la playa: el viento de mar lo peinó hacia la derecha. Copas sueltas, con las ramas a la vista. */
+/** El maquilishuat de la playa: el viento lo peinó hacia el mar, y así ni su copa ni sus ramas llegan al solar de la biblioteca (856). Copas sueltas, con las ramas a la vista. */
 export function peinado() {
-  const m = new Modelo(), az = semilla(12); rama(m, [[0, -0.2, 0], [0.02, 0.6, 0], [0.3, 1.25, 0], [0.8, 1.75, 0.05]], (t) => 0.19 - 0.08 * t, '#b09c86', { n: 7, tramos: 7 });
+  const m = new Modelo(), az = semilla(12); rama(m, [[0, -0.62, 0], [0.01, 0.1, 0], [0.02, 0.6, 0], [0.3, 1.25, 0], [0.8, 1.75, 0.05]], (t) => 0.19 - 0.08 * t, '#b09c86', { n: 7, tramos: 7 });
   for (const [k, [x, y, z, r]] of [[0.35, 2.15, 0.1, 0.5], [1.0, 2.42, 0.22, 0.55], [1.72, 2.2, 0.12, 0.52], [1.3, 2.05, 0.68, 0.46], [1.25, 2.12, -0.55, 0.48], [2.2, 1.88, 0.0, 0.36]].entries()) {
     rama(m, [[0.3 + 0.06 * k, 1.25 + 0.06 * k, 0], [mezcla(0.4, x, 0.6), y - 0.32, z * 0.6], [x, y - 0.06, z]], (t) => 0.075 - 0.035 * t, '#b09c86', { n: 5, tramos: 3, tapas: false });
     m.pon(bulto(r * 0.94), ['#4c5648', '#93a08c'], { x, y: y - 0.02, z, sy: 0.55 }); const n = 34; for (let i = 0; i < n; i++) { const u = (i + 0.4) / n, a = i * 2.4 + k, b = 1.7 * u ** 0.62; m.en({ x: x + sin(a) * sin(b) * r * 0.98, y: y + cos(b) * r * 0.62, z: z + cos(a) * sin(b) * r * 0.98, ry: a }, () => m.pon(redonda(7), nervio('#fff6d6', ['#ffffff', '#dfe6d6', '#f2f6dc'][i % 3]), { rx: b * 0.66 - 0.36 + (az() - 0.5) * 0.4, rz: (az() - 0.5) * 0.5, z: -0.08, s: 0.3 + az() * 0.1 })); }
   }
-  return m.geometria();
+  return m.geometria().rotateY(1.45).translate(0, 0.42, 0); // por debajo pasan los hermanos camino al patio
 }
 
 // ── Las pozas en gradas ──

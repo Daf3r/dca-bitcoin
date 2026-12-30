@@ -64,8 +64,9 @@ export const HUERTO = { x: 3.4, z: 80.5, ry: 0.04, an: 6, al: 4.8, claro: 2.6 },
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 /** (868) Aquí no hay pinos ni robles, y en la copa del árbol grande se enreda la piscucha hasta `frente`. */
 export const DE_CUENTO = false, EN_LA_COPA = { pericos: [7.12, 6.66, 5.42], frente: 94.2 };
-/** El almendro de playa: más bajo y más ancho que el árbol de la plaza. Va en el hueco de la curva: el viento le peinó la copa hacia el camino, y «Tú» mide 7.6 m. */
-export const ALMENDRO = { en: [-12.4, 88.2], pericos: [[-12, 6.96, 89], [-13.4, 6.24, 88.6], [-10.8, 6.48, 88.8]], libre: [[-12.4, 88.2, 3.4]] };
+/** El almendro de playa: más bajo y más ancho que el árbol de la plaza. Va detrás de la librería, a doce metros del camino («Tú» mide 7.6 m) y fuera del solar de la biblioteca: en el hueco de la curva, su tronco
+ * quedaba en medio de la cadena de la obra y las ramas les atravesaban los gorros (856). `libre` sigue despejando el solar. */
+export const ALMENDRO = { en: [-19.3, 82.2], pericos: [[-18.9, 7.98, 80], [-20.1, 7.27, 79.2], [-18, 7.6, 78.4]], libre: [[-12.4, 88.2, 3.4]] };
 
 /** El suelo: arena con dunas y riscos; en ella, la piel en sombra bajo el borde, la junta entre las placas y, desde los 31 metros, la roca del arrecife en franjas. */
 export const SUELO = {

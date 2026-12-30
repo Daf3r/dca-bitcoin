@@ -3,7 +3,7 @@
 Antes de encender la tortuga se filmó un día completo en la toma de la tele, de 4:48 a 20:00, un cuadro cada dos minutos, y se repasó lo que casi nunca se retrata: la vista desde la cumbre, las postales de la orilla y las de fechas. Esto fue lo que salió.
 
 ## Un caldo de cinco metros detrás de la montaña (en todos los mapas)
-De 17:46 a 18:05 asomaba en la montaña un disco café enorme. Era el caldo del cucharón de Puppy: su cena de las 18:05 se arma antes de su hora y, mientras nadie la acomoda, el cucharón mide 39 metros y queda en el centro del mundo. **En el valle y en el reino también se veía**, por detrás de la montaña; en el mundo remendado no se alcanzaba a ver. Solo pasaba con la pantalla encendida desde antes de las 17:45, así que ninguna foto suelta lo enseñaba.
+Al dar las 17:45 asomaba en la montaña un disco café enorme. Era el caldo del cucharón de Puppy: su cena se arma mientras todos caminan a su sitio y, hasta que alguien la acomoda, el cucharón mide 39 metros y queda en el centro del mundo. **Pasaba en los cuatro mapas**: 2.3 segundos, con la pantalla encendida desde antes de esa hora (en el remendado, a las 17:00). En la película, que salta de dos en dos minutos, duraba veinte. Ninguna foto suelta lo enseñaba; lo cuida `tests/la_cena_no_asoma.mjs`.
 
 Ahora su loza nace escondida y aparece cuando él ya está en su sitio (`peluche-cocina.js`). Regla que queda: una pieza que se arma antes de su hora nace con `visible = false`.
 

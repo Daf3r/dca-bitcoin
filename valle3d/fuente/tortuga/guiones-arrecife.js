@@ -254,9 +254,9 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
 
     // ── Con los tres hermanos en la plaza (tres-plaza.js) ── Ellos hacen lo suyo; los de aquí los acompañan sin meterse.
     // (854) El cartero, medio paso a la izquierda: desde el teléfono, el ala de su sombrero le tapaba media cara al de la camisita al darle la última carta.
-    // De 11:25 a 12:15, cuando le ayudan al cartero. La abuela se queda donde la pone su guion: un paso más acá, por ahí llegan ellos. La de los cocos viene hasta el almuerzo: su puesto les cierra el paso a la librería.
+    // De 11:25 a 12:15, cuando le ayudan al cartero. La abuela, un paso corto a la derecha: el quiosco de aquí es más ancho y su orilla se le metía en la falda (857); más allá no, por ahí llegan ellos. La de los cocos viene hasta el almuerzo: su puesto les cierra el paso a la librería.
     correo: () => {
-      const g = GUION.reparten(), { cartero, maestra, abuela } = g.estan, estan = { cartero: [cartero[0] - 0.4, cartero[1], ...cartero.slice(2)], maestra: [-21.95, ...maestra.slice(1)], abuela, buza: [-29.5, 102.4, -0.3, oficio(-0.05), SUYO], ...(pasanReyes() ? {} : { redera: enSuPuesto('redera', 0.1) }), coralero: [-26.2, 101.6, -0.25, oficio(-0.1), SUYO] };
+      const g = GUION.reparten(), { cartero, maestra, abuela } = g.estan, estan = { cartero: [cartero[0] - 0.4, cartero[1], ...cartero.slice(2)], maestra: [-21.95, ...maestra.slice(1)], abuela: [abuela[0] + 0.75, abuela[1] - 0.1, ...abuela.slice(2)], buza: [-29.5, 102.4, -0.3, oficio(-0.05), SUYO], ...(pasanReyes() ? {} : { redera: enSuPuesto('redera', 0.1) }), coralero: [-26.2, 101.6, -0.25, oficio(-0.1), SUYO] };
       return { ...g, estan, fuera: fuera(estan, 'osezna', 'osezno', 'panadera'), saca: () => [...(g.saca?.() ?? []), ...(estan.redera ? [suya('redera')] : [])] }; // (si pasan los Reyes, ella no viene: donde se corre, los chicos corretean)
     },
     // De 12:15 a 13:30, el almuerzo: la mesa, el cartero y la panadera son los de su guion. La de los cocos los atiende. (El 5 y el 6 de enero la buza no viene: en su sitio están los Reyes, ya junto al portal.)

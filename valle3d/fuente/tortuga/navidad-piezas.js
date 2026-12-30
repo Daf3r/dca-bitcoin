@@ -77,10 +77,13 @@ export function nacimiento(m, v, ve, x, y, z, ry, s) {
   v.en(o, () => v.cil(0.12, 0.12, 0.24, '#fff3d0', { y: 2.68, z: 0.18, n: 8 }));
   ve.en(o, () => estrella(ve, 0.52, 0.22, 0.16, { y: 4.15, z: -0.35 }, 1.75));
 }
+/** (857) Las dos de la plaza van pegadas al frente del quiosco: donde las pone el valle, aquí quedaban metidas en el cartero, la maestra y la panadera. */
+const AL_FRENTE = { '-46.6': [-45.5, 99.15], '-42.3': [-43.3, 99.2] };
 /** Una pascua en su maceta de concha, con hojas de dos aguas. */
 export const pascua = hecho('hoja', function pascua(m, x, y, z, s, semi) {
   const az = semilla(semi), hoja = (a, alza, l, w, c, y0, [ox, oz] = [0, 0]) => m.en({ x: ox, z: oz, y: y0, ry: a }, () => m.pon(new T.OctahedronGeometry(1.12, 1), c, { z: l * 0.5 * cos(alza), y: l * 0.5 * sin(alza), rx: -alza, sx: w, sy: 0.04, sz: l * 0.55 }));
-  m.en({ x, y, z, s }, () => {
+  const [X, Z] = AL_FRENTE[x] ?? [x, z];
+  m.en({ x: X, y, z: Z, s }, () => {
     m.es('concha', () => m.pon(...manta(4, 20, (i, j) => { const a = (j / 20) * ARO, r = [0.28, 0.42, 0.52, 0.56, 0.42][i] * (1 + 0.06 * cos(a * 10)); return [sin(a) * r, [0, 0.24, 0.5, 0.64, 0.6][i], cos(a) * r, i === 3 ? CREMA : j % 2 ? '#f0a392' : CREMA]; }, true)));
     m.es('tierra', () => m.cil(0.42, 0.42, 0.03, '#6b4a34', { y: 0.58, n: 12 }));
     for (let i = 0; i < 8; i++) hoja(i * 0.785 + az() * 0.3, 0.12 + az() * 0.2, 0.82, 0.22, i % 2 ? VERDE : '#246b44', 0.66);

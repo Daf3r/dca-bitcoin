@@ -76,6 +76,8 @@ const ORILLA = [[17.4, 10.5, 1.1], [19.8, 11.4, 1.25], [21.9, 10.6, 0.9], [-4.6,
 
 /** Los del claro, donde llegan el colibrí, la abeja y la mariposa: [x, z, alto, color, giro]. */
 const LIRIOS = [[0, 0, 1.62, 0, 0.3], [0.62, 0.2, 1.24, 0, -0.35], [-0.42, 0.34, 1.02, 0, 0.1], [0.3, -0.42, 1.36, 0, 0.5]];
+/** A cuántos metros queda un punto de la vereda del osezno con los barquitos (`RUTA` en ../barquitos.js). */
+const CON_BARQUITOS = [[25.55, 94.8], [23.4, 92.8], [23.9, 90.3], [26.5, 87.8], [28.45, 85.5]], deLosBarquitos = (x, z) => min(...CON_BARQUITOS.slice(1).map(([c, d], i) => { const [a, b] = CON_BARQUITOS[i], k = min(1, max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return hypot(x - a - k * (c - a), z - b - k * (d - b)); }));
 export const SUYA = {
   plantas: { pino: palmera, redondo: uvaBaja, florido: peinado, mata: rinonina, surco: cocoChico, maguey: magueyGordo, junco: () => mangle(), flor: conchaTirada, hierba: zacate, piedra: (k) => piedraDeCoral(k + 1) },
   // `ladera`: lo que corre por el suelo se acuesta con él. En la capa 1, lo que no se nota en el espejo del agua.
@@ -120,11 +122,14 @@ export const SUYA = {
     const h = [x, y - 0.03, z, 0.8 + az() * 0.7, PAJA[Math.floor(az() * 4)]];
     if (!estorbaAlZacate(x, z)) hierbas.push(h);
   },
-  /** La orilla de la laguna: piedras de coral y, donde iban los juncos, un mangle cada tanto. */
+  /** La orilla de la laguna: piedras de coral y, donde iban los juncos, un mangle cada tanto. Ninguno donde el osezno espera los barquitos de papel, por donde los sube, ni donde los tres hermanos miran la poza (857). */
   orilla({ i, x, z, az, altura, agua, piedras, juncos, van }) {
-    if (!i) for (const [a, b, s, c] of [[24.6, 94.6, 1.7, 0], [46.6, 89.4, 1.6, 2], [54.2, 93.2, 1.5, 0]]) juncos.push([a, altura(a, b) + 0.1, b, s, VERDES[c]]);
+    if (!i) for (const [a, b, s, c] of [[20.2, 91.6, 1.7, 0], [17.1, 91.9, 1.35, 1], [46.6, 89.4, 1.6, 2], [54.2, 93.2, 1.5, 0]]) juncos.push([a, altura(a, b) + 0.1, b, s, VERDES[c]]);
     if (az() < 0.4) piedras[i % 3].push([x + az(), altura(x, z) - 0.05, z, 0.28 + az() * 0.45, i % 2 ? '#e2b9a0' : '#ecd6bc']);
-    if (((x < 27 && z < 98) || (x > 43 && z < 100)) && az() < 0.42 && van.push(0) % 3 === 1) juncos.push([x + (az() - 0.5) * 0.8, max(altura(x, z), agua - 0.3) + 0.1, z + (az() - 0.5) * 0.9, 0.95 + az() * 0.55, VERDES[i % 3]]);
+    if (((x < 27 && z < 98) || (x > 43 && z < 100)) && az() < 0.42 && van.push(0) % 3 === 1) {
+      const j = [x + (az() - 0.5) * 0.8, max(altura(x, z), agua - 0.3) + 0.1, z + (az() - 0.5) * 0.9, 0.95 + az() * 0.55, VERDES[i % 3]];
+      if (deLosBarquitos(j[0], j[2]) > 1.3 * j[3] + 1) juncos.push(j);
+    }
   },
   /** Nada alto delante de las casas de la derecha ni en el paso de la playa a la montaña. */
   estorba: (x, z, r, alto) => (r >= 0 && enVereda(x, z, r)) || DONDE_SUBEN.some(([a, b, k]) => hypot(x - a, z - b) < k + max(0, r)) || LIBRE.some(([a, b, k]) => hypot(x - a, z - b) < k + (r < 0 ? 0.4 : 1.25 * r)) || hypot((x + 33.4) / 1.25, z - 118.8) < 2.3 + max(0, r) || (alto > 2 && ((x > -27 && x < -12 && z > 58 && z < 86) || (x > -1 && x < 14 && z > 83 && z < 104 && abs((x - 13.5) * 0.86 - (z - 102) * 0.51) < 4.4))),
