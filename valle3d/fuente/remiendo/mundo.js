@@ -123,3 +123,5 @@ export const FAROL_SENDA = [-19.2, 105.4];
 export const MIRA_DE_PIE = null;
 /** Y dónde se paran ahí las visitas del prado, en [x, z]. Aquí, donde siempre. */
 export const CLARO_DE_PIE = [-28.6, 116];
+/** (851) Lo que cambia en ese prado, si no es el de siempre: lo que no se puede pisar, el palo seco y la mata de la derecha (prado.js, paseo.js). */
+export const PRADO_DE_PIE = null;

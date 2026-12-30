@@ -69,12 +69,12 @@ Renglón por renglón con `docs/mapas.md`. La entrega 4 es la de las fiestas, lo
 | El pueblo y la gente | Sí [830, 831]: diez vecinos con dos gestos y su día | Más ratos de noche, después de las siete (entrega 4) |
 | Los hermanos y Puppy | Sí [832, 833]: la hamaca y el surf son solo de aquí, y Puppy cocina en la playa | Nada |
 | El agua | Sí: mar con olas, laguna, pozas y chorro | Nada |
-| Lo que crece y los animales | Palmas, mangles, delfines, golfina, correlimos, cangrejos | Las dos estaciones se notan en las dunas [838]. Faltan los animales comunes que aún no son de playa (entrega 4) |
+| Lo que crece y los animales | Palmas, mangles, delfines, golfina, correlimos, cangrejos; garza, pelícano y punche en el prado [851] | Las dos estaciones se notan en las dunas [838] |
 | El tren | El del valle, por su propia vía | El tren de la marea, cuando esté lo común |
 | El teleférico y el faro | Sí: caparazón por techo y faro en su islote | Nada |
 | Lo que queda lejos | Sí: la montaña que ya se subió y la tortuga que sigue | Nada |
 | La cueva, la playa y la otra orilla | Sí [834] | Nada |
-| Las fiestas | Se ven las del valle: el árbol, las luces y el nacimiento | Las suyas, por los diez (entrega 4) |
+| Las fiestas | Sí [847 a 849]: con sus diez vecinos, la de la meta y las fechas | Nada |
 | El tiempo | Lluvia, apagón y las dos estaciones, mirados. Tormenta, luna llena y eclipse son los comunes | Mirarlos en una tira (entrega 4) |
 | La luz | Día, tarde, noche, amanecer y lluvia | Las diez del día: la tabla de arriba, cuando se mezcle el 872 |
 | El modo TV | Encuadre, letrero, paseos y «Un rato con…» | El recuerdo y «Cuesta abajo», hechos: entran con el lote 29 |

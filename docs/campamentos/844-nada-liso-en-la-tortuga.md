@@ -25,7 +25,7 @@ Cada cinco minutos está en otro lugar y hace otra cosa. **El plan sale de la fe
 3. **El túnel del tren**: la peña abraza el arco; ya no parece pegado.
 4. **La panza de Fluffy**, con el peto de placas.
 5. **La sombra de lo que se hunde**: una mancha sin orilla dura.
-6. **La portada del teléfono** mira un poco más a la izquierda (`mundo.js: MIRA_DE_PIE`), y se ve ella entera. Las visitas del prado se corren con ella (`CLARO_DE_PIE`): en su sitio de siempre quedaban fuera de la pantalla.
+6. **La portada del teléfono** mira un poco más a la izquierda (`mundo.js: MIRA_DE_PIE`), y se ve ella entera. Las visitas del prado se corren con ella (`CLARO_DE_PIE`): en su sitio de siempre quedaban fuera de la pantalla. Desde el [851](851-los-de-la-costa.md), también sus matas y sus caminos.
 
 **El sombrero de la cuidadora** le tapaba los ojos al agacharse. Va echado hacia atrás, con el ala de delante alzada, y es de palma tejida (`gente-arrecife.js`, `costura-mar.js: dePalma`).
 

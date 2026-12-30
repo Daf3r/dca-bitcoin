@@ -1,6 +1,6 @@
 // Las visitas se pueden mirar sin anotarlas. Se guarda solo la primera
 // fecha de cada especie y, desde el 194, el minuto del valle. Todo en este aparato.
-import { especies } from './arte-fauna.js';
+import { delMapa, todas } from './arte-fauna.js';
 import { $ } from './estado.js';
 import { foto } from './foto.js';
 import { fechaLarga } from './lib.js';
@@ -11,7 +11,7 @@ const luz = {};
 let soloSesion = false;
 const ventana = $('d-fauna'), lista = $('fa-lista'), visita = $('m-fauna');
 const accion = $('fa-marca'), aviso = $('fa-aviso');
-const ids = Object.keys(especies), vistas = {};
+const especies = delMapa(), ids = Object.keys(especies), vistas = {};
 let seleccion = null;
 const actual = () => visita.hidden ? '' : visita.dataset.visita;
 function leer() {
@@ -33,6 +33,11 @@ function leer() {
     }
   } catch { /* disponible sin almacenamiento */ }
 }
+
+/** (851) Lo anotado en otro mapa, donde andan otros animales: aquí no se cuenta, pero se queda guardado. */
+const deOtroMapa = (clave) => {
+  try { return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(clave)) ?? {}).filter(([id]) => Object.hasOwn(todas, id) && !Object.hasOwn(especies, id))); } catch { return {}; }
+};
 
 /** Primera fecha anotada en este cuaderno. Si hubo varias aves o
  * animales ese día no sabemos cuál llegó antes. */
@@ -167,8 +172,9 @@ accion.addEventListener('click', () => {
     luz[seleccion] = {fecha,minuto:Math.min(1439,Math.floor(window.libroCielo.hora()*60+1e-7))};
   }
   try {
-    localStorage.setItem(CLAVE, JSON.stringify(vistas));
-    if (Object.keys(luz).length) localStorage.setItem(LUZ, JSON.stringify(luz));
+    const horas = { ...deOtroMapa(LUZ), ...luz };
+    localStorage.setItem(CLAVE, JSON.stringify({ ...deOtroMapa(CLAVE), ...vistas }));
+    if (Object.keys(horas).length) localStorage.setItem(LUZ, JSON.stringify(horas));
     else localStorage.removeItem(LUZ);
     soloSesion = false;
     aviso.textContent = quitar ? 'Se quitó la anotación de este dispositivo.' : `Anotaste un avistamiento de ${especies[seleccion][0].toLowerCase()}.`;

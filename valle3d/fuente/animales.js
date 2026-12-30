@@ -374,7 +374,7 @@ function corral({ obj, pieza }, { cuerpo: B, ala, cola: [K0, K1], cuello, arco, 
   };
 }
 
-const HACER = {
+export const HACER = {
   perroDuerme: (a) => ovillo(a, '#b8703c', cabezaDePerro),
   gatoDuerme: (a) => ovillo(a, '#ec8f3f', cabezaDeGato, (x, y) => (y > 0.1 && Math.sin(x * 15) > 0.5 ? '#bf5f28' : '#ec8f3f')),
   gato({ obj, pieza }) {
@@ -1037,3 +1037,5 @@ export function animal(cual, { alto = 1.6, fase = 0, pelo } = {}) {
   return { obj, cual, alto, anima: (t, extra) => anima(t, fase, extra) };
 }
 export const ANIMALES = Object.keys(HACER);
+/** (851) Las piezas con que otro mapa arma los suyos: `fuente/<mapa>/animales.js` los suma a `HACER`. */
+export const DE_ANIMAL = { bola, suave, enBola, ojo, rubor, linea, parpadea, otea, rato, aletea, recoge, pisada };

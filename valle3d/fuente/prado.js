@@ -3,18 +3,21 @@
 import * as T from 'three';
 import { hoja } from './animales.js';
 import { SUYA } from './flora-suya.js';
+import { CLARO_DE_PIE, PRADO_DE_PIE } from './mundo.js';
 import { follaje, hojasMate } from './pueblo.js';
 import { altura } from './terreno.js';
 import { Modelo, semilla } from './util.js';
 
 /** El palo seco, desde el centro del claro y en sus medidas (en vertical, junto a las flores de la derecha para dejar sitio al correo; (767) a lo ancho, también a la derecha, que del otro les tapaba la cara a los hermanos cuando juegan), y dónde se posa cada quien: [x, y, z] desde su pie. */
-export const PALO = { ancho: [5.6, -2], circo: [-4.3, -2.2], alto: [3.6, -2.35] }, RAMAS = [[-0.98, 2.52, 0.2], [0.02, 3.3, 0.02], [1.12, 2.86, 0.16]];
+export const PALO = { ancho: [5.6, -2], circo: [-4.3, -2.2], alto: PRADO_DE_PIE?.palo ?? [3.6, -2.35] }, RAMAS = [[-0.98, 2.52, 0.2], [0.02, 3.3, 0.02], [1.12, 2.86, 0.16]];
 /** `monte`: [x, z, lo que mide]. `matas`: [x, z, tamaño, giro]. Uno para cada encuadre: en vertical, el claro queda junto a la plaza y todo cabe por encima del letrero (697). */
+/** (851) En vertical, todo va con su claro: lo que se corrió en ese mapa. */
+const DX = CLARO_DE_PIE[0] + 28.6, DZ = CLARO_DE_PIE[1] - 116;
 export const PRADO = {
   ancho: { monte: [[-18.2, 118, 1], [25.6, 111.2, 1]], matas: [[5.7, 116.3, 0.95, 0.6], [17.8, 115.7, 1.05, 2.1], [17.2, 108.9, 0.9, 3.8]] },
   /** (542) La semana del circo, más acá: la pista se queda con el sitio de siempre. */
   circo: { monte: [[-18.2, 118, 1], [7.4, 118.4, 0.95]], matas: [[-7.4, 116.7, 0.95, 0.6], [4.4, 116.5, 1, 2.1], [-9.2, 111.4, 0.9, 3.8]] },
-  alto: { monte: [[-18.2, 118, 1.15], [-20.4, 126.6, 1.15]], matas: [[-34.6, 116.4, 1.1, 0.6], [-31.6, 118.9, 1.05, 2.1], [-22.6, 113.4, 1.15, 3.8]] },
+  alto: { monte: [[-18.2, 118, 1.15], [-20.4, 126.6, 1.15]], matas: [[-34.6 + DX, 116.4 + DZ, 1.1, 0.6], [-31.6 + DX, 118.9 + DZ, 1.05, 2.1], PRADO_DE_PIE?.mata ?? [-22.6 + DX, 113.4 + DZ, 1.15, 3.8]] },
 };
 const LADO = { x: 2.35, y: 2.35, z: 1.75 }; // hasta dónde tapa un matorral
 
