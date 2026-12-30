@@ -2384,7 +2384,7 @@ export async function montar(lienzo, op) {
       reposo.removeEventListener('change', pide);
       recorte?.quitar();
       ctl.dispose();
-      e.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) m?.dispose?.(); });
+      e.traverse((o) => { o.userData.suelta?.(); o.geometry?.dispose(); for (const m of [o.material].flat()) m?.dispose?.(); });
       lago.getRenderTarget().dispose();
       r.dispose();
       r.forceContextLoss();

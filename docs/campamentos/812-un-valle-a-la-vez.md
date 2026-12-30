@@ -17,6 +17,8 @@ El 3D se apaga y se vuelve a armar en la misma página cuando la tarjeta se cae 
 | Motores en memoria | 1, 2, 3 | 1, 1, 1 |
 | Memoria | 143, 218, 289 MB | 143, 146, 147 MB |
 
-El que queda es el último que se apagó: lo sujetan los rótulos de la portada (`paisaje-3d.js: rot`), y el campamento 890 ya los suelta en su rama.
+El que quedaba era el último que se apagó: lo sujetaban los rótulos de la portada, que el campamento 890 ya suelta, y en el remendado el hilo que sostiene «Tú» al llegar (`llegadas.js: HILO`). **Con los dos arreglos no queda ninguno**, en los tres mapas: tras cinco vueltas, cero motores y unos 30 MB de búferes, donde antes se juntaban cinco motores y de 299 a 397 MB (`node tests/estancia.mjs desmontar valle|reino|remiendo`).
+
+Un archivo que guarde algo del valle fuera de su función lo suelta en `userData.suelta` de su grupo: `montar.js` lo llama al apagar.
 
 Lo cuida `tests/un_solo_motor.mjs`: tres vueltas en la portada y en la tele de los tres mapas.

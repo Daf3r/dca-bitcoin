@@ -171,4 +171,4 @@ function cumbre(G) {
   hu.boundingSphere = new T.Sphere(new T.Vector3(o.x, o.y, o.z), 5);
   G.add(aRatos(hu, (v) => v.z > 0));
 }
-export function llegadas() { LUCES.length = 0; const G = new T.Group(); taller(G); palma(G); cumbre(G); G.add(hiloDeTu()); return G; }
+export function llegadas() { LUCES.length = 0; const G = new T.Group(); taller(G); palma(G); cumbre(G); G.add(hiloDeTu()); G.userData.suelta = () => { LUCES.length = 0; HILO.quien = HILO.malla = null; }; /* (812) al apagar el valle */ return G; }
