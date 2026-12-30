@@ -150,7 +150,7 @@ export function pedazosPorLlegar() {
     for (const [q, c] of [[m, cm], [l, cl]]) c.push(q.partes.reduce((a, g) => a + g.attributes.position.count, 0));
   });
   const agua = juntas(aguas), porIsla = agua.attributes.position.count / EN_CAMINO.length;
-  G.add(new T.Mesh(deCual(m.geometria(), cm), mate({ uniforms: { uBajan } }, { ...BAJA, cabeza: RUIDO, color: DE_CERCA, brillo: 'outgoingLight += diffuseColor.rgb*vec3(.10,.17,.20)*uNoche;' })), new T.Mesh(deCual(l.geometria(), cl), mate({ uniforms: { uBajan } }, { ...BAJA, cabeza: `${RUIDO}\n${HILADO}`, brillo: 'outgoingLight = hilado(diffuseColor.rgb, vMundo.y*.13, vMundo.y)*(.80 + .5*uNoche);' })), new T.Mesh(deCual(agua, EN_CAMINO.map((_, i) => porIsla * (i + 1))), deLejos())); for (const o of G.children) o.userData.seco = true; return G; // desde la otra orilla, su reflejo lo tapa el prado (montar.js)
+  G.add(new T.Mesh(deCual(m.geometria(), cm), mate({ uniforms: { uBajan } }, { ...BAJA, cabeza: RUIDO, color: DE_CERCA, brillo: 'outgoingLight += diffuseColor.rgb*vec3(.10,.17,.20)*uNoche;' })), new T.Mesh(deCual(l.geometria(), cl), mate({ uniforms: { uBajan } }, { ...BAJA, cabeza: `${RUIDO}\n${HILADO}`, brillo: 'vec3 k = diffuseColor.rgb; outgoingLight = (k.r > k.g*1.1 ? k : hilado(k, vMundo.y*.13, vMundo.y))*(.80 + .5*uNoche);' })), new T.Mesh(deCual(agua, EN_CAMINO.map((_, i) => porIsla * (i + 1))), deLejos())); for (const o of G.children) o.userData.seco = true; return G; // desde la otra orilla, su reflejo lo tapa el prado (montar.js)
 }
 /** Dónde se amarra cada hilo: tres en las argollas de la playa (remiendo-playa.js); los otros dos, en una estaca de la espalda. */
 const AMARRES = [[-88, 3.4, -57.6], [-70, 3.4, -63.4], [-49.5, 3.4, -60.6], [-6, 0, -52], [66, 0, -38]];

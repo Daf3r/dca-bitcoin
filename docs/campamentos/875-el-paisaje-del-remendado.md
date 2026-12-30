@@ -5,7 +5,7 @@ El mismo trabajo del [873](873-el-paisaje-del-valle.md) y el [874](874-el-paisaj
 ![La portada del remendado, antes y ahora](875/remendado.webp)
 
 ## Qué cambió
-- **El horizonte** (`remiendo/colcha.js`): dos sierras cosidas, y cada tramo es de otro mundo: selva, hielo, arenisca, volcán y tierra labrada. Los parches van inflados, con su pliegue y su puntada; donde se juntan dos mundos la costura es más gruesa y de noche da la luz del hilo, y al volcán se le ven las venas.
+- **El horizonte** (`remiendo/colcha.js`): dos sierras cosidas, y cada tramo es de otro mundo: selva, hielo, arenisca, volcán y tierra labrada. Los parches van inflados, con su pliegue y su puntada; donde se juntan dos mundos la costura es más gruesa, y el volcán tiene cráter y venas de lava.
 - **El mar de nubes** (`remiendo/algodon.js`): eran lomas de papel blanco, lisas. Son motas de algodón, redondas y con su sombra, en tres bancos que se mueven despacio y a distinto paso; las islas asoman entre ellos. El borde de la meseta usa las mismas.
 - **Las islas que flotan** (`remiendo/otro-mundo.js`): la roca con sus capas, el musgo por arriba y las copas con hojas. Los cascotes de alrededor eran bolas y son piedras.
 - **El prado** (`remiendo/prado-cosido.js`): era un verde con rayas blancas que de lejos parecían calles. Ahora es una colcha de parches desiguales que va de la loma de la escuela al primer plano: pana, cuadros, punto, fieltro y florecitas bordadas, casi todos verdes y unos pocos de trigo, espliego o tierra. Va acolchada: la luz se dobla en cada costura. Al atardecer guarda su verde.
@@ -43,3 +43,12 @@ El 15 de septiembre pasaba el tope (3.64) y el del reino iba justo. Salió de la
 ## Lo que falta
 - La montaña, la plaza y la espalda del tablero de la cumbre: van en sus turnos.
 - Medirlo en el PC y en el iPhone del dueño antes del PR.
+
+## Cuatro retoques después de verlo de noche
+![Antes y ahora](875/retoques.webp)
+
+- **La lava del horizonte** parecía un alfiler rosado clavado en el cerro. Nace de un cráter y baja en cinco venas delgadas que se abren. Era rosada porque se sumaba al azul de la noche: ahora lo tapa.
+- **La pana gris del prado** parecía losa. Es espliego con florecitas bordadas, y nunca quedan dos parches juntos.
+- **La mancha amarilla en la loma de la escuela** era el farol del espantapájaros, que seguía alumbrando sin milpa ni espantapájaros. Ahora se apaga con él (`remiendo/espantajo.js: enPie`).
+- **La raya entre las nubes y el agua** era la espuma del borde vista de lejos. Desde ahí el agua y el pie de las nubes se pierden en la misma bruma (`algodon.js: vaho`).
+- De paso, en las fiestas la lava y las ventanas de las islas ya no cambian de color con el hilo.

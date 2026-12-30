@@ -14,8 +14,10 @@ export const PRADO = {
           vec2 em = normalize(c2 - c1), l = (b - c1)*5.4; float e = (d2 - d1)/(2.*distance(c1, c2))*5.4, a = azar1(floor(c1*9.)), az = azar1(floor(c1*9.) + 5.), fw = fwidth(P.x) + fwidth(P.z), cer = smoothstep(.30, .09, fw), lar = dot(b, vec2(-em.y, em.x))*5.4; float gi = az*6.28; l = vec2(l.x*cos(gi) + l.y*sin(gi), l.y*cos(gi) - l.x*sin(gi));
           // Cada parche, de lo que se siembra en un mundo: casi todos verdes, y unos pocos de trigo, de espliego, de musgo frío o de tierra colorada.
           float lu = dot(prado, vec3(.35, .55, .1)); vec3 t = prado*mix(vec3(.66,.84,.80), vec3(1.34,1.22,.92), az);
-          if (a > .74) t = mix(t, lu*(a < .81 ? vec3(2.05,1.52,.46) : a < .87 ? vec3(1.12,.86,1.72) : a < .94 ? vec3(.44,1.12,1.10) : vec3(1.85,.92,.62)), .62);
-          float te = fract(a*7.31);
+          vec2 pa = mod(floor(c1), 2.); bool esp = pa.x + pa.y < .5 && a > .30 && a < .52; // el espliego, bordado y nunca dos juntos: liso y gris parecía losa
+          if (a > .74 && (a < .81 || a > .87)) t = mix(t, lu*(a < .81 ? vec3(2.05,1.52,.46) : a < .94 ? vec3(.44,1.12,1.10) : vec3(1.85,.92,.62)), .62);
+          if (esp) t = mix(t, lu*vec3(1.42,.90,2.35), .86);
+          float te = esp ? .7 : fract(a*7.31);
           if (te < .24) t *= 1. + (.24*sin(l.x*12.) - .02)*cer; // pana
           else if (te < .42) { vec2 k = step(.5, fract(l*.95)); t *= .80 + .19*(k.x + k.y); } // cuadros
           else if (te < .66) { float u = l.x*2.1, v = l.y*2.7 + abs(fract(u) - .5)*1.7; t *= 1. + (.32*smoothstep(.0, .4, fract(v))*smoothstep(1., .6, fract(v)) - .17 - .16*smoothstep(.34, .5, abs(fract(u) - .5)))*cer; } // punto

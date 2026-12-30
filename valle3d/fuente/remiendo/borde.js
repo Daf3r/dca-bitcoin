@@ -14,7 +14,7 @@ export function bancoDelBorde() {
     de = [x, z];
     for (const y of [-26, 14]) { P.push(x, y, z - (y < 0 ? 7 : 2)); V.push(s, y); }
   }
-  const o = algodon({ P, V, copo: 13, alza: 7, base: 12, pie: [-26, -10], bruma: 0, viento: 0.22, s: 2 });
+  const o = algodon({ P, V, copo: 13, alza: 7, base: 12, pie: [-26, -10], vaho: [0, 7], bruma: 0, viento: 0.22, s: 2 });
   o.renderOrder = -1;
   return o;
 }

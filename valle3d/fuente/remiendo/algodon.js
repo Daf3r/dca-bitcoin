@@ -6,9 +6,9 @@ import { RUIDO, U } from './materiales.js';
 
 /**
  * Una cinta de nubes. `P`: pares de puntos, el de abajo y el de arriba; `V`: lo andado por la cinta y la altura de cada uno, en metros.
- * `copo`: cuánto mide el más grande; `alza`: qué tanto suben unos sobre otros; `base`: a qué altura termina la hilera más alta; `pie`: entre qué alturas se deshace.
+ * `vaho`: entre qué alturas se pierde en la bruma del agua. `copo`: cuánto mide el más grande; `alza`: qué tanto suben unos sobre otros; `base`: a qué altura termina la hilera más alta; `pie`: entre qué alturas se deshace.
  */
-export function algodon({ P, V, copo, alza, base, pie, bruma = 0.3, viento = 0.2, s = 1, hileras = 3 }) {
+export function algodon({ P, V, copo, alza, base, pie, vaho, bruma = 0.3, viento = 0.2, s = 1, hileras = 3 }) {
   const g = new T.BufferGeometry(), I = [], n = V.length / 4 - 1;
   for (let i = 0; i < n; i++) { const a = i * 2; I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
@@ -43,7 +43,8 @@ export function algodon({ P, V, copo, alza, base, pie, bruma = 0.3, viento = 0.2
           c = mix(c, uNiebla, clamp(${f(bruma)} + mix(.26, .55, uNoche)*(1. - alto), 0., .92));
           col = mix(col, c, a); al = max(al, a);
         }
-        gl_FragColor = vec4(col/max(al, .001), al*smoothstep(${f(pie[0])}, ${f(pie[1])}, vP.y - max(cameraPosition.y - 26., 0.)*${f(pie[2] ?? 0)}));
+${vaho ? `        { float vh = smoothstep(${f(vaho[1])}, ${f(vaho[0])}, vP.y)*.94; col = mix(col, uNiebla, vh); al = mix(al, 1., vh); } // la bruma también cierra los huecos entre copo y copo
+` : ''}        gl_FragColor = vec4(col/max(al, .001), al*smoothstep(${f(pie[0])}, ${f(pie[1])}, vP.y - max(cameraPosition.y - 26., 0.)*${f(pie[2] ?? 0)}));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` }));

@@ -75,7 +75,8 @@ export const MAR = {
   borde: 'float ori = 215. - length(vec2(P.x/1.5, min(P.z - 60., 0.))) + 5.*sin(P.x*.041 + 1.) + 2.4*sin(P.x*.13 + 2.) + 1.2*sin(P.x*.31); if (ori < 0.) discard;',
   fondo: `{ float lg = smoothstep(33., 27., abs(P.x - 34.))*smoothstep(76., 82., P.z)*smoothstep(110., 103., P.z), an = atan(P.z - 95., (P.x - 34.)*.6), pu = smoothstep(.085, .045, abs(hondo - .42 + o.x*.06))*smoothstep(.16, .24, abs(fract(an*7.) - .5))*lg; c = mix(c, hilado(vec3(.30,1.,.66), an*3.5, 0.), pu*mix(.72, .95, uNoche)); c += vec3(.03,.22,.14)*smoothstep(.55, .0, abs(hondo - .42))*lg*uNoche;
             vec2 e = P.xz*1.7 + o*.25, k = floor(e); float a = azar1(k); c += vec3(.75,.92,1.)*lg*uNoche*step(.55, a)*smoothstep(.13*a, 0., length(fract(e) - .5 - (azar2(k) - .5)*.7))*smoothstep(.6, 1.1, hondo)*(.6 + .4*sin(t*(.5 + a) + a*30.)); }`,
-  espuma: 'c = mix(c, mix(vec3(1.), vec3(.55,.70,1.), uNoche)*.96, max(smoothstep(9., 1., ori + (ruido(vec2(P.x*.3, P.z*.08 - t*.5)) - .5)*9.)*.92, smoothstep(34., 4., ori)*smoothstep(.52, .70, ruido(vec2(P.x*.42, P.z*.05 + t*.55)))*.5));',
+  // De lejos, la orilla se pierde en bruma: la espuma, desde ahí, era una raya blanca y dentada.
+  espuma: 'float lej = smoothstep(90., 210., d); c = mix(c, mix(vec3(1.), vec3(.55,.70,1.), uNoche)*.96, (1. - lej)*max(smoothstep(9., 1., ori + (ruido(vec2(P.x*.3, P.z*.08 - t*.5)) - .5)*9.)*.92, smoothstep(34., 4., ori)*smoothstep(.52, .70, ruido(vec2(P.x*.42, P.z*.05 + t*.55)))*.5)); c = mix(c, uNiebla, lej*smoothstep(52., 2., ori + (ruido(vec2(P.x*.045 + t*.05, P.z*.06)) - .5)*40.)*.94);',
 };
 /** El gato: en la azotea de la panadería, que el horno ocupa el otro lado; en el andén de arriba del teleférico, y encima del taller de costura, que es la primera puerta de la montaña. */
 export const GATO = {
