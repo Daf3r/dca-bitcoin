@@ -76,3 +76,4 @@ La plaza se compara con cómo estaba antes de las seis correcciones; las demás,
 ## Lo que encontró la primera corrida en GitHub
 - **La abuela y la de los cocos cerraban el paso a los tres hermanos**, y a Puppy y al más chico, de 11:29 a 12:16. La abuela queda donde la pone su guion; la de los cocos llega con el almuerzo, cuando ellos ya dejaron la librería, y ellos pasan por detrás de su puesto (`tortuga/tres-lugares.js`, `pasos-arrecife.js`). La prueba no lo veía siempre porque los diez bajan después: ahora `los_tres_hermanos.mjs` los espera.
 - **El almendro estaba a un metro del camino** y «Tú» pasaba metido en su copa. Va en el hueco de la curva.
+- **El correo se quedó con dos de los diez**, y cada rato lleva tres o más. Ahora también viene quien cuida los corales: está junto a la rockola, donde no estorba a los hermanos cuando van a la librería ni le tapa la cara a nadie, desde la tele o de cerca.
