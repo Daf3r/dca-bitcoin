@@ -162,6 +162,10 @@ RECORTES = {'venado': (85, 22, 250), 'buho': (72, 38, 200), 'gallina': (85, 45, 
             'torogoz': (70, 22, 200), 'abeja': (60, 6, 202), 'mariposa': (100, 25, 200), 'perro': (70, 22, 220), 'gato': (80, 18, 210),
             'bandada': (90, 20, 250), 'conejo': (75, 20, 210), 'rana': (85, 40, 210), 'luciernagas': (80, 45, 270), 'cusuco': (60, 40, 250),
             'garza': (60, 10, 290), 'pelicano': (39, 8, 318), 'punche': (40, 14, 310)}
+if DE_COSTA:  # (853) en la montaña tortuga las tomas son otras, y cada animal queda en otro punto de su foto
+    RECORTES |= {'venado': (156, 26, 240), 'buho': (73, 15, 210), 'gallina': (22, 24, 255), 'colibri': (85, 0, 230), 'ardilla': (93, 4, 210),
+                 'torogoz': (113, 33, 230), 'abeja': (56, 0, 202), 'mariposa': (100, 12, 210), 'perro': (90, 36, 230), 'gato': (71, 2, 220),
+                 'bandada': (65, 14, 300), 'conejo': (101, 10, 220), 'rana': (87, 16, 215), 'luciernagas': (166, 40, 230), 'cusuco': (56, 12, 250)}
 QUINCE = [DE_COSTA.get(n, n) for n in FAUNA]
 # (785) Al retomar una sola foto se recompone la tira con los originales
 # webp de las quince. No se vuelve a comprimir una tira ya recortada.
