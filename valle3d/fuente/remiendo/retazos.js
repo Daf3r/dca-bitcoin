@@ -1,9 +1,9 @@
-// (661) Lo pequeño que hace grande al rey: cada retazo con lo suyo (un caserío, islas, cristales, conos, peñas que flotan, mesetas, una pirámide), la ciudad, la cascada del regazo y las puntadas de cuerda.
+// (661) Lo pequeño que hace grande al rey: cada retazo con lo suyo (un caserío, islas, cristales, conos, peñas que flotan, mesetas, una pirámide), la ciudad y las puntadas de cuerda.
 import * as T from 'three';
 import { ARO, pinito } from './canteria.js';
 import { MALLA, sobre } from './capa.js';
 import { capa, CX, piel, radio } from './forma.js';
-import { mate, RUIDO, U } from './materiales.js';
+import { mate, RUIDO } from './materiales.js';
 import { cuerda } from './ovillo.js';
 import { ANCLAS } from './rey.js';
 import { maxAlto } from './sendero.js';
@@ -79,16 +79,6 @@ export function ciudad(libre) {
     else if (k === 3) { caja(w, alto * 1.25, d, c, 0, alto * 0.625); m.pon(new T.CylinderGeometry(0.01, w * 0.71, 1.5, 4, 1).rotateY(Math.PI / 4), '#4c3d92', { x, y: y0 + alto * 1.25 + 0.75, z, sz: d / w }).cil(0.05, 0.02, 0.9, O, { x, y: y0 + alto * 1.25 + 1.8, z, n: 5 }); }
     else { for (const [q, h] of [[-0.72, 1.22], [0.72, 0.95]]) { caja(0.95, alto * h, d, c, q, (alto * h) / 2); caja(1.06, 0.13, d + 0.1, B, q, alto * h); } caja(0.9, 0.22, 0.5, O, 0, alto * 0.62); } }
   const o = new T.Mesh(m.geometria(), mate({}, { ...FACHADA })); o.castShadow = o.receiveShadow = true; o.layers.set(1); return o;
-}
-/** La cascada del regazo: una lámina que baja pegada a la tela, con su espuma arriba y abajo. */
-export function cascadaDelRegazo() {
-  const P = [], V = [], I = [], n = 16, al = []; for (let i = 0; i <= n; i++) { const t = i / n, z = mezcla(19.6, 28.6, t), y = sobre(27, z, 24) + 0.22; al.push([y, z]); } let L = 0; al.forEach(([y, z], i) => { if (i) L += Math.hypot(y - al[i - 1][0], z - al[i - 1][1]); const w = mezcla(1.35, 2.1, i / n); for (const s of [-1, 0, 1]) { P.push(27 + s * w, y + (s ? 0 : 0.14), z + (s ? 0 : 0.1)); V.push(s, L); } if (i < n) for (const k of [0, 1]) { const a = i * 3 + k; I.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); } });
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(V, 2)); g.setIndex(I);
-  const o = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uTiempo: U.uTiempo, uNoche: U.uNoche, uL: { value: L } }, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
-    fragmentShader: `varying vec2 vU; uniform float uTiempo, uNoche, uL; ${RUIDO} void main(){ float h = vU.y, a = ruido(vec2(vU.x*3.4, h*.42 - uTiempo*1.1)), b = ruido(vec2(vU.x*7. + 3., h*.9 - uTiempo*1.9)), f = smoothstep(.42, .62, a*.65 + b*.35); f = max(f, smoothstep(uL*.80, uL, h + b*2.)); f = max(f, smoothstep(1.4, .3, h)*.7); vec3 c = mix(vec3(.10,.52,.66), vec3(.95,1.,1.), f); c *= mix(vec3(1.), vec3(.42,.60,.86), uNoche); gl_FragColor = vec4(c, smoothstep(1., .82, abs(vU.x) + (b - .5)*.25)*smoothstep(0., .7, h)*smoothstep(uL, uL - .8, h)*.96);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }` })); o.renderOrder = 3; return o;
 }
 /** Lo pequeño que hace grande al rey: cada mundo con lo suyo, del tamaño de un dedo. */
 const SITIOS = [], libreEn = (x, z, r, h = r * 1.6 + 1) => { const y = sobre(x, z); return y + h < maxAlto(x, z, r) && !camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < r + 1.6 && Math.abs(c.p.y - y) < 4) && SITIOS.every(([a, b, q]) => Math.hypot(a - x, b - z) > q + r) && (SITIOS.push([x, z, r]), true); };

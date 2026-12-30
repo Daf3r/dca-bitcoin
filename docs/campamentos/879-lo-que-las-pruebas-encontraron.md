@@ -27,6 +27,15 @@ Al compilar para la app se quitan los espacios de los sombreadores ([862](862-el
 - **Una prueba que falla si vuelve a pasar** (`los_reemplazos`): cada texto que se busca aparece en lo compilado las mismas veces que en el código, y en los tres mapas armados, cuatro días del año, ninguno se queda sin encontrar. Con los archivos de antes, falla.
 - De paso, mirando la cascada en la app: en el reino y en el remendado asomaba por encima de la poza un rectángulo del río de abajo. Ahora empieza debajo del agua.
 
+## Dos retoques del agua
+
+Los pidió quien organiza, al mirar lo compilado de cerca.
+
+- **Remendado, la caída del regazo** (`remiendo/cascada.js: fleco`). Era una tira que se cortaba en la costura y acababa en un rectángulo blanco a media loma. Ahora son once cabos de lana que salen del mar tejido, bajan pegados a la tela y terminan cosidos a ella, cada uno a su altura, con puntadas crema. El alto se lee de la malla que se dibuja (`capa.js: MALLA`), no de la forma calculada: en el escalón de la costura las dos se separan hasta 0.6. Sustituye a `cascadaDelRegazo` y al remanso que quedaba debajo de la tela: una llamada de dibujo menos y el mismo peso.
+- **Reino, la espuma al pie de las caídas** (`reino/espuma.js`). Eran trece bolas lisas. Ahora es un ruedo bajo con burbujas y huecos, como el de la cueva, y el último metro de la lámina también hierve. La caída del arco se estrechó para que no se salga de él. Al quitar las bolas se vio que la segunda caída acababa en el pasto, sin nada que la recibiera: tiene su pila de piedra, al borde de la calle. Con lluvia, el ruedo crece con el caudal.
+
+Pesos: el reino, 159.0 de 168 KB; el remendado, 118.9 de 120. Ningún cuadro del año pasa de 279 llamadas (tope, 320).
+
 ## Lo que se calculaba dos veces, o donde no se ve
 - **La roca del castillo** (reino): las grietas de cada punto se buscaban para el color y otra vez para el relieve, y también en los muros, donde no se ven. Ahora se buscan una vez, y en un muro solo si está junto a la roca.
 - **El prado del reino y el del remendado** buscaban en todas partes las grietas de una roca que esos suelos no tienen. Ahora, solo en la nieve y en la orilla del río.
