@@ -53,12 +53,13 @@ export function tejado(m, w, d, alto, { a = 0.42, tonos = TEJA, orilla = '#a83c2
 export function casa(m, v, o) {
   const { x, z, ry = 0, w = 5.4, d = 4.6, h = 2.75, alto = 1.95, color, zoc, semi = 1, puertaEn = 0, pc = MAD, arcoP = false, postigos, flores = true, chimenea, vidrios = [-1, 1], extra, vive } = o;
   const az = semilla(semi * 31 + 7), y = o.y ?? altura(x, z + (d / 2) * Math.cos(ry)) + 0.02, lado = mezclaColor(color, '#6b4a6e', 0.16);
+  const pie = m.pie; m.pie = y; // (869)
   m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => {
-    m.caja(w + 0.12, 1.6, d + 0.12, '#a89f8d', { y: -0.72 }); // cimiento: en la ladera, la casa se apoya entera
-    m.pon(bloqueCasa(w, h, d), (px, py) => (Math.abs(px) > w / 2 - 0.02 ? lado : py < 0 ? color : color), { y: h / 2 });
-    m.caja(w + 0.09, 0.62, d + 0.09, zoc, { y: 0.31 });
+    m.caja(w + 0.12, 1.6, d + 0.12, '#a89f8d', { y: -0.72, de: 'piedra' }); // cimiento: en la ladera, la casa se apoya entera
+    m.pon(bloqueCasa(w, h, d), (px, py) => (Math.abs(px) > w / 2 - 0.02 ? lado : py < 0 ? color : color), { y: h / 2, de: 'cal' });
+    m.caja(w + 0.09, 0.62, d + 0.09, zoc, { y: 0.31, de: 'cal' });
     for (const s of [-1, 1]) {
-      m.pon(prisma(d, alto, 0.02), lado, { x: (s * (w - 0.02)) / 2, y: h - 0.001, ry: Math.PI / 2 });
+      m.pon(prisma(d, alto, 0.02), lado, { x: (s * (w - 0.02)) / 2, y: h - 0.001, ry: Math.PI / 2, de: 'cal' });
       // Ojo de buey en el hastial.
       m.cil(0.42, 0.42, 0.14, MARCO, { x: (s * w) / 2, y: h + 0.62, rz: Math.PI / 2, n: 18 });
       v.cil(0.29, 0.29, 0.06, '#3f7480', { x: s * (w / 2 + 0.06), y: h + 0.62, rz: Math.PI / 2, n: 16 });
@@ -86,10 +87,11 @@ export function casa(m, v, o) {
     // Las puntas de las vigas asoman bajo el alero.
     for (let i = 0; i < 6; i++) m.caja(0.13, 0.14, 0.5, MADO, { x: -w / 2 + 0.35 + (i * (w - 0.7)) / 5, y: h - 0.2, z: d / 2 + 0.2 });
     if (chimenea) {
-      m.bloque(0.72, 1.9, 0.72, '#c9714c', { x: chimenea, y: h + alto + 0.05, z: -0.7, r: 0.06 }).bloque(0.92, 0.2, 0.92, '#8f4530', { x: chimenea, y: h + alto + 0.98, z: -0.7, r: 0.05 }).cil(0.2, 0.17, 0.3, '#5d2f22', { x: chimenea, y: h + alto + 1.2, z: -0.7, n: 10 });
+      m.bloque(0.72, 1.9, 0.72, '#c9714c', { x: chimenea, y: h + alto + 0.05, z: -0.7, r: 0.06, de: 'ladrillo' }).bloque(0.92, 0.2, 0.92, '#8f4530', { x: chimenea, y: h + alto + 0.98, z: -0.7, r: 0.05 }).cil(0.2, 0.17, 0.3, '#5d2f22', { x: chimenea, y: h + alto + 1.2, z: -0.7, n: 10 });
     }
     extra?.({ w, d, h, az });
   }));
+  m.pie = pie;
 }
 const bloqueCasa = (() => {
   const g = new Map();

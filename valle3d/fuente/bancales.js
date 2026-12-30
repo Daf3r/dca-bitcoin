@@ -1,8 +1,10 @@
 // Primer plano del prado. Todas las plantas nacen en un triángulo real
 // del terreno. El suelo, el hilo y la vegetación comparten la misma curva.
 import * as T from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { siembra } from './borde-del-prado.js';
 import { mate } from './materiales.js';
+import { SE_QUEDA } from './pasto-bajo.js';
 import { Modelo, semilla } from './util.js';
 
 // (792) El letrero de la tele se planta en medio del jardín. Mientras está
@@ -22,9 +24,11 @@ export const GUARDA = `uniform vec2 uGuarda; uniform vec3 uTramos;
 function cortes(g, ideales) {
   const p = g.attributes.position,
     ix = g.index.array,
+    raiz = g.attributes.raiz,
     hay = new Int32Array(1202);
   const casilla = (x) => Math.min(1200, Math.max(0, Math.floor((x + 60) * 10)));
   for (let i = 0; i < ix.length; i += 3) {
+    if (raiz.getX(ix[i]) > SE_QUEDA) continue; // lo bajito no se guarda: no cuenta
     const [a, b, c] = [p.getX(ix[i]), p.getX(ix[i + 1]), p.getX(ix[i + 2])];
     hay[casilla(Math.min(a, b, c))]++;
     hay[casilla(Math.max(a, b, c)) + 1]--;
@@ -67,7 +71,8 @@ function sombra() {
 // La punta se dobla hacia fuera en las hojas y se ahueca en los pétalos.
 // Se modelan una vez por jardín y luego se orientan alrededor de cada tallo.
 function lamina(petalo) {
-  const g = new T.IcosahedronGeometry(1);
+  // (874) Ocho caras con la luz suave: a su tamaño se ve la misma hoja, y hay cientos.
+  const g = new T.OctahedronGeometry(1);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
@@ -76,8 +81,15 @@ function lamina(petalo) {
     if (petalo) p.setXYZ(i, x * (1 + 0.55 * z), 0.65 * y + 0.91 * x * x + 0.41 * z * z, z);
     else p.setXYZ(i, x * (1 - 0.45 * y), y, z * 0.55 + 0.72 * y * y);
   }
-  g.computeVertexNormals();
-  return g;
+  return suave(g);
+}
+/** Sin aristas: cada esquina mira a un solo lado. */
+function suave(g) {
+  g.deleteAttribute('uv');
+  g.deleteAttribute('normal');
+  const liso = mergeVertices(g);
+  liso.computeVertexNormals();
+  return liso.toNonIndexed();
 }
 
 export function bordeDelPrado(piso, raices) {
@@ -85,7 +97,7 @@ export function bordeDelPrado(piso, raices) {
     az = semilla(794);
   const gema = new T.OctahedronGeometry(1),
     roca = new T.IcosahedronGeometry(1, m.detalle < 1 ? 0 : 1);
-  const grano = new T.IcosahedronGeometry(1),
+  const grano = suave(new T.OctahedronGeometry(1)),
     petalo = lamina(true),
     hoja = lamina(false);
   const mancha = raices ? sombra() : null;
@@ -132,7 +144,7 @@ export function bordeDelPrado(piso, raices) {
     );
   }
   function piedra(x, z, s, c) {
-    planta(x, z, () => m.pon(roca, c, { sx: s, sy: s * 0.65, sz: s * 0.79, y: -s * 0.06, rx: az() * 0.52 }), 0, s * 1.53);
+    planta(x, z, () => m.pon(roca, c, { sx: s, sy: s * 0.65, sz: s * 0.79, y: -s * 0.06, rx: az() * 0.52, de: 'piedra' }), 0, s * 1.53);
   }
   guarda.value.set(0, 0);
   const nombre = siembra({ m, az, piso, libre, curva: curvaDelPrado, mata, piedra, planta, gema, roca, grano, hoja, marca });
@@ -151,11 +163,12 @@ export function bordeDelPrado(piso, raices) {
       {
         cabezaV: `attribute float raiz; varying float vEncanto; ${GUARDA}`,
         vertice: `vEncanto = raiz > 5. ? 0. : raiz;
+      bool queda = raiz > ${SE_QUEDA.toFixed(1)}; // el pasto bajo (pasto-bajo.js)
       if (raiz > 5.) {
-        float h = max(0.,transformed.y - (raiz-10.));
+        float h = max(0.,transformed.y - (queda ? raiz-${(SE_QUEDA + 10).toFixed(1)} : raiz-10.));
         transformed.x += .066*h*h*sin(uTiempo*1.28+transformed.z*.37+transformed.x*.67);
       }
-      transformed.y -= ${HONDO.toFixed(1)}*guardado(position.x);`,
+      transformed.y -= queda ? 0. : ${HONDO.toFixed(1)}*guardado(position.x);`,
         cabeza: 'varying float vEncanto;',
         brillo: `if (vEncanto > .1) {
       float paso = .5+.5*sin(vMundo.x*.41 - uTiempo*1.36);

@@ -1,0 +1,124 @@
+// (873) El fondo del valle: tres sierras, una detrás de otra, y la masa de bosque de la otra orilla. Cada sierra tiene su cresta, sus cuchillas que bajan
+// partiéndose, el monte metido en las quebradas y los potreros en lo asoleado; entre una y otra se queda la bruma. De noche, la luna le saca filo a las crestas.
+// Las crestas, el color de la tierra y los árboles son de cada mapa (lomas-piel.js).
+import * as T from 'three';
+import { F, OJO, rayo } from './encuadre.js';
+import { EPOCA } from './epoca.js';
+import { ARBOLES, MONTE, REMATE, sierras, TIERRA } from './lomas-piel.js';
+import { aire, cordillera, TINTE } from './lomas-forma.js';
+import { mate, RUIDO } from './materiales.js';
+import { fbm, mezcla, paso, semilla } from './util.js';
+
+/** La orilla con bosque: alta a los lados y casi al ras del agua junto a la montaña. */
+export const lado = (px) => mezcla(438, 482, paso(150, 760, px)) - 52 * paso(1400, 1560, px) + 14 * paso(1650, 1960, px) - 10 * paso(2100, 2400, px) - (fbm(px * 0.011 + 2, 6, 3) - 0.5) * 22 - 8 * paso(-100, -500, px);
+
+const PIEL = {
+  seco: true, liso: true,
+  cabezaV: 'attribute vec3 loma; varying vec3 vLoma;',
+  vertice: 'vLoma = loma;',
+  cabeza: /* glsl */ `${RUIDO}\n${EPOCA}\nuniform vec3 uLuzDe; varying vec3 vLoma;
+    float lomo(vec2 p) { return 1. - abs(2.*ruido(p) - 1.); }
+    // La celda más cercana: dónde está su centro (xy), su azar (z) y a cuánto queda (w).
+    vec4 copas(vec2 p) { vec2 i = floor(p); vec3 m = vec3(0.); float d = 9.; for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) { vec2 g = i + vec2(x,y), r = azar2(g), c = g + .5 + (r - .5)*.8; float k = distance(c, p); if (k < d) { d = k; m = vec3(c, r.x); } } return vec4(m, min(d*1.35, 1.)); }`,
+  color: /* glsl */ `
+    float u = vLoma.x, e = vLoma.y, cerca = vLoma.z, lz = uLuzDe.x < 0. ? -1. : 1.; vec2 w = vec2(vMundo.x, vMundo.y - ${OJO.y.toFixed(1)})*1000./(${OJO.z.toFixed(1)} - vMundo.z); /* vistas desde el valle: con la cuesta, las copas se estiraban como escamas */
+    float paso1 = max(fwidth(w.x), fwidth(w.y));
+    // Los lomos chicos, que bajan partiéndose: a un lado del filo les da el sol y al otro no. Los grandes los da la forma.
+    float q = vMundo.x*mix(.034, .052, cerca) + (ruido(vec2(vMundo.x*.013, u*2.6 + cerca*5.)) - .5)*2.4 + (1. - u)*(ruido(vec2(vMundo.x*.006, 4.)) - .5)*5.;
+    float s0 = lomo(vec2(q, u*1.3 + cerca*3.)), s1 = lomo(vec2(q + .10*lz, u*1.3 + cerca*3.)), t0 = lomo(vec2(q*2.7 + 5., u*3.1)), t1 = lomo(vec2(q*2.7 + 5. + .16*lz, u*3.1));
+    float cara = clamp(.5 + (s0 - s1)*2.0 + (t0 - t1)*.62, 0., 1.), hondo = smoothstep(.34, .02, s0*.72 + t0*.28 + (e - .5)*.35);
+    // Las copas del monte, una por una: cada árbol decide si está o no por dónde nace, y por eso la orilla del bosque no es una mancha.
+    float tam = mix(2.9, 3.9, cerca), claro = smoothstep(.9, 2.2, tam/paso1), sitio = hondo*.38 + (.50 - e)*.42 + .16*smoothstep(.88, 1., u), bos = 0., som = 0.; /* claro: de lejos la copa mide dos puntos y ahí solo queda el tono, para que no titile */
+    vec3 monte = vec3(0.);
+    // Solo se busca copa donde puede haberla: es lo caro.
+    if (ruido(w*vec2(.020, .036) + cerca*9.)*.66 + ruido(w*vec2(.065, .10) + 3.)*.26 + sitio > .30) {
+      vec4 k1 = copas(w/tam); vec2 na = k1.xy*tam; float azar = k1.z, hay = ruido(na*vec2(.020, .036) + cerca*9.)*.66 + ruido(na*vec2(.065, .10) + 3.)*.26 + sitio + (azar - .5)*.20;
+      bos = step(.50, hay)*smoothstep(.96, .80, k1.w*mix(1.22, .70, smoothstep(.50, .62, hay)));
+      float copa = 1. - k1.w, sol = clamp(.5 + dot((w/tam - k1.xy), vec2(lz*.62, .72)), 0., 1.);
+      monte = mix(${MONTE}, clamp(mix(.38, sol*copa*1.7 - .12, claro) + (azar - .5)*.30, 0., 1.));
+      som = step(.50, hay)*(1. - bos)*claro; // la sombra que echa cada árbol sobre el pasto
+    }
+    // Lo que no es bosque.
+    vec3 potrero = vec3(0.);
+    if (bos < .99) {${TIERRA}
+    }
+    vec3 c = mix(potrero*mix(.54, 1.24, cara), monte*mix(.60, 1.22, cara), bos);
+    ${REMATE}
+    ${TINTE}`,
+  brillo: /* glsl */ `
+    // La luz roza las crestas: de día apenas, y de noche es lo que las separa.
+    float roza = max(dot(normalize((vec4(normal, 0.)*viewMatrix).xyz), normalize(uLuzDe)), 0.), alto = smoothstep(.72, 1., vLoma.x);
+    outgoingLight += mix(uNieblaSol*.05, vec3(.40,.49,.84)*.42, uNoche*uNoche)*alto*alto*smoothstep(.30, .85, roza)*(.45 + .55*vLoma.y);
+    outgoingLight = mix(outgoingLight, uNiebla, smoothstep(mix(.88, .66, vLoma.z), .08, vLoma.x)*mix(.74, .40, vLoma.z)*mix(1., .70, uNoche));`,
+};
+
+/** Un pino de lejos: tres pisos quebrados. Claro en las puntas y hondo por dentro. */
+function pinoLejano() {
+  const pos = [], col = [], n = 6;
+  for (const [y, r, h] of [[0.25, 1, 1.7], [1.25, 0.74, 1.5], [2.2, 0.46, 1.35]])
+    for (let i = 0; i < n; i++) {
+      const a = [i, i + 1].map((k) => { const t = ((k + y) / n) * Math.PI * 2, q = r * (k % 2 ? 1.12 : 0.84); return [Math.cos(t) * q, y - (k % 2 ? 0.14 : 0), Math.sin(t) * q]; });
+      pos.push(...a[1], ...a[0], 0, y + h, 0);
+      col.push(0.62 + y * 0.14, 0.62 + y * 0.14, 0.62 + y * 0.14, 0.62 + y * 0.14, 0.62 + y * 0.14, 0.62 + y * 0.14, 1.15, 1.15, 1.15);
+    }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+/** Un árbol de copa redonda, de lejos: tres bultos. */
+function copaLejana() {
+  const pos = [], col = [], c = new T.Vector3();
+  for (const [x, y, z, r] of [[0, 1.5, 0, 1], [0.72, 1.1, 0.25, 0.66], [-0.66, 1.0, 0.3, 0.7]]) {
+    const g = new T.IcosahedronGeometry(1, 0), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      if (i % 3 === 0 && (p.getY(i) + p.getY(i + 1) + p.getY(i + 2) < -0.9 || (z > 0 && p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2) < -1.2))) { i += 2; continue; } // la panza y lo que tapa la copa grande no se ven
+      c.fromBufferAttribute(p, i); pos.push(x + c.x * r, y + c.y * r * 0.92, z + c.z * r); const k = 0.66 + 0.42 * paso(-0.8, 0.9, c.y); col.push(k, k, k); }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** La masa de bosque: cerrada atrás, con orilla de matas y árboles sueltos adelante, claros a propósito y unos pocos que sobresalen. */
+function bosqueLejano(crestas) {
+  const az = semilla(873), P = [], C = [];
+  const deja = (px, dentro, d, y, s, sube, copa) => (copa ? C : P).push([((px - 960) / F) * d, y, OJO.z - d, s, sube, az(), dentro]);
+  for (let i = 0; i < ARBOLES.cuantos; i++) {
+    const izq = az() < 0.5, px = izq ? mezcla(-760, 740, az()) : mezcla(1490, 2700, az()), u = az() ** 0.62;
+    // Cerrado donde el ruido manda; ralo o nada en los claros.
+    const n = fbm(px * 0.017 + 3, u * 2.3 + 1, 3), cierra = paso(0.36, 0.56, n + u * 0.16);
+    if (az() > cierra) continue;
+    const H = rayo(px, lado(px), 690).y, y = mezcla(-3, H, (0.2 + 0.8 * u) ** 1.35), d = 690 - 62 * (1 - (0.2 + 0.8 * u));
+    if (y < 0.2) continue;
+    const grande = az() ** 5, copa = az() < mezcla(...ARBOLES.copa, u);
+    deja(px, cierra, d, y - 0.5, (copa ? 1.5 : 1.25) + az() * 0.9 + grande * 1.7, (0.9 + az() * 0.35 + grande * 0.45) * ARBOLES.alto, copa);
+  }
+  // Los que asoman en la cresta de la loma de atrás.
+  for (const [cresta, d, cuantos, de = -800, a = 2760, junto = 0.47] of crestas) for (let i = 0; i < cuantos; i++) {
+    const px = mezcla(de, a, az());
+    if (fbm(px * 0.014 + 7, 2, 2) < junto) continue;
+    deja(px, 0.6, d - 3 - az() * 9, rayo(px, cresta(px), d).y - 1.6, 1.3 + az() * 1.1, (0.8 + az() * 0.35) * ARBOLES.alto, az() < ARBOLES.copa[0]);
+  }
+  const de = (geo, lista, tonos) => {
+    const im = new T.InstancedMesh(geo, mate({ vertexColors: true, uniforms: { uNieblaD: aire(0.62) } }, { liso: true, seco: true, color: TINTE, cabeza: 'uniform vec3 uLuzDe;', brillo: 'float filo = max(dot(normalize((vec4(normal, 0.)*viewMatrix).xyz), normalize(uLuzDe)), 0.); outgoingLight += mix(uNieblaSol, vec3(.40,.49,.84), uNoche)*.14*uNoche*filo*filo;' }), lista.length), M = new T.Matrix4(), q = new T.Quaternion(), V = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0), c = new T.Color();
+    lista.forEach(([x, y, z, s, sube, a, dentro], i) => {
+      im.setMatrixAt(i, M.compose(V.set(x, y, z), q.setFromAxisAngle(Y, a * 6.28), S.set(s, s * sube, s)));
+      im.setColorAt(i, c.set(tonos[Math.floor(a * 97) % tonos.length]).multiplyScalar(mezcla(1.12, 0.74, dentro) * (0.86 + a * 0.28)));
+    });
+    im.frustumCulled = false;
+    return im;
+  };
+  const copas = de(copaLejana(), C, ARBOLES.copas); copas.layers.set(1); // en el agua bastan los pinos
+  const pinos = de(pinoLejano(), P, ARBOLES.pinos); if (ARBOLES.espejo === false) pinos.layers.set(1);
+  return [pinos, copas];
+}
+
+/** Las tres sierras y el bosque de la otra orilla. */
+export function lomas() {
+  const { hileras, asoman } = sierras();
+  return [cordillera(hileras, mate({ vertexColors: false, uniforms: { uNieblaD: aire(0.52) } }, PIEL)), ...bosqueLejano(asoman)];
+}

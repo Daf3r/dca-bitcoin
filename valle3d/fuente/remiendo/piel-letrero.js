@@ -51,7 +51,7 @@ const tablas = (m, x, y, w, h, z) => { for (let i = 0; i < 3; i++) m.bloque(w - 
 export function fija(m, [x, w, y, h]) {
   const madera = x < 0, s = madera ? -1 : 1, z = 0.13;
   if (madera) tablas(m, x, y, w, h, 0.24);
-  else m.bloque(w, h, 0.24, PIZARRA[0], { x, y, r: 0.07 }).bloque(w - 0.22, h - 0.22, 0.27, PIZARRA[1], { x, y, r: 0.05 });
+  else m.bloque(w, h, 0.24, PIZARRA[0], { x, y, r: 0.07 }).bloque(w - 0.22, h - 0.22, 0.27, PIZARRA[1], { x, y, r: 0.05, de: 'tela' });
   m.bloque(0.3, h + 0.05, 0.3, madera ? PIZARRA[0] : MADERA[0], { x: x + s * (w / 2 - 0.13), y, r: 0.05 });
   for (const q of [-1, 1]) {
     cruz(m, x + s * (w / 2 - 0.3), y + q * (h / 2 - 0.17), z + 0.03, 0.11);

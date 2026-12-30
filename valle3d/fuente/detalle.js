@@ -10,12 +10,19 @@ const HOLGURA = 0.6, HOLGURA_OSO = 0.2;
 const M = new T.Matrix4(), V = new T.Vector3();
 const crudo = (a) => (a.isInterleavedBufferAttribute ? null : a.array);
 
+/** (879) De `piel` (util.js), lo que separa una pieza de otra: su material y su veta. El canto y la altura sobre el suelo cambian poco a poco y van con el vértice que se queda; si contaran, no se juntaría nada.
+ * En un oso, además, en qué parte de la vuelta de la manga cae cada punto. @returns {[Float32Array, number]} */
+function deQueEs(s, oso) {
+  const w = oso ? 2 : 1, d = new Float32Array((s.length / 4) * w);
+  for (let i = 0, j = 0; i < s.length; i += 4, j += w) { d[j] = s[i] + 256 * s[i + 1]; if (oso) d[j + 1] = s[i + 2] / 255; }
+  return [d, w];
+}
 /** Lo que hace falta de una pieza para calcularla, o `null` si no se puede: sin forma propia, o demasiado chica para que se note. */
 function pieza(g) {
   const { position: p, normal, color, skinIndex, skinWeight, ...mas } = g.attributes, m = g.index?.count ?? p?.count ?? 0;
   if (!p || p.itemSize !== 3 || !crudo(p) || m < 90 || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start || Number.isFinite(g.drawRange.count)) return null;
   const otras = [];
-  for (const [k, a] of Object.entries(mas)) if (k !== 'uv' && !a.isInstancedBufferAttribute) { if (!crudo(a)) return null; otras.push([a.array, a.itemSize]); }
+  for (const [k, a] of Object.entries(mas)) if (k !== 'uv' && !a.isInstancedBufferAttribute) { if (!crudo(a)) return null; otras.push(k === 'piel' ? deQueEs(a.array, Boolean(skinIndex)) : [a.array, a.itemSize]); }
   return { pos: p.array, indice: g.index?.array ?? null, nor: normal && crudo(normal), col: color && crudo(color), cw: color?.itemSize, ck: color?.normalized ? 1 / 255 : 1, si: skinIndex && crudo(skinIndex), sw: skinWeight && crudo(skinWeight), otras };
 }
 /** A qué distancia de la cámara está lo más cercano de una pieza, medida en sus propias unidades: la holgura va en esas. */

@@ -5,6 +5,7 @@ import { ARO, piedra } from './canteria.js';
 import { pisos, solido } from './forma.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { HILADO } from './lumbres.js';
+import { cuerda } from './ovillo.js';
 import { altura, camino, largos } from './terreno.js';
 import { enTramo, largoDe, LOSA, mece, ORILLA, sube } from './tramos.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
@@ -41,7 +42,16 @@ export const enOrilla = (s, fuera = 0, alza = 0) => {
 const hondura = (x, y, z, max = 6) => { for (let d = 0.4; d < max; d += 0.4) if (y - d < altura(x, z) || solido(x, y - d, z) < 0.1) return d; return max; };
 /** Cómo se enciende el camino: de día cada piso sigue siendo de lo suyo, y la piedra tibia apenas lo entibia; y la orilla de tela se tiñe del hilo, de noche, hasta donde llegó «Tú». */
 export const MECE = mece({
-  deDia: '*mix(mix(.10, .46, smoothstep(.10, .32, diffuseColor.g)), 1., uNoche)', brasa: '.09',
+  deDia: '*mix(mix(.02, .46, smoothstep(.10, .32, diffuseColor.g)), mix(.24, 1., smoothstep(.12, .34, diffuseColor.g)), uNoche)', viva: 'mix(.13, .62, smoothstep(.16, .40, diffuseColor.g))', brasa: '.03', canto: 'mix(.12, .75, uNoche)',
+  // (862) De qué es cada cosa: el asfalto, con su grano, sus grietas y sus remiendos de mezclilla; la orilla, fruncida; y lo demás, con algo de fieltro.
+  losa: `if (vHueso == 0.) diffuseColor.rgb *= .80 + .32*fbm(vMundo.xz*2.7 + vMundo.y*2.1);
+    if (esOrilla) { float h = fract(vPiso*1.35); diffuseColor.rgb *= (.72 + .32*smoothstep(.0, .24, h)*smoothstep(1., .76, h))*(.92 + .12*ruido(vMundo.xz*19.)); }
+    if (esLosa && diffuseColor.b > diffuseColor.r && diffuseColor.r < .07) {
+      vec3 P = vMundo; float g = fbm(P.xz*.8), le = distance(cameraPosition, P), cer = smoothstep(60., 20., le), v = 1. - abs(2.*ruido(P.xz*.55 + ruido(P.xz*1.9)*.5) - 1.); vec3 c = mix(vec3(.050,.056,.070), vec3(.105,.112,.128), g)*(1. + (ruido(P.xz*31.) - .5)*.95*cer); c *= 1. - .55*smoothstep(.965, .99, v)*smoothstep(.42, .60, g);
+      vec2 q = mat2(.8, -.6, .6, .8)*P.xz/3.1, i = floor(q), f = (fract(q) - .5 - (azar2(i) - .5)*.2)*3.1; float a = azar1(i + 3.), b = max(abs(f.x) - .62 - a*.3, abs(f.y) - .5 - .3*azar1(i)), si = step(.60, a);
+      vec3 te = mix(vec3(.055,.105,.200), vec3(.135,.200,.310), azar1(i + 8.))*(.86 + .28*step(.5, fract((f.x + f.y)*5.))*cer); c = mix(c, c*.55, si*smoothstep(.10, .0, abs(b))); c = mix(c, te, si*smoothstep(.02, -.02, b)); float w = abs(f.x) - .62 - a*.3 > abs(f.y) - .5 - .3*azar1(i) ? f.y : f.x, an = max(.03, le*.0011); c = mix(c, vec3(.90,.80,.55), si*smoothstep(an, an*.4, abs(b + .13))*mix(.5, step(.42, fract(w*2.6)), cer)*mix(.22, .9, cer));
+      diffuseColor.rgb = c; }
+    `,
   orilla: 'if (esOrilla) { float en = step(vPiso, uTu + 1.6); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.72,1.,.86), en*.6); outgoingLight = mix(outgoingLight*mix(vec3(1.), vec3(.80,1.02,.90), en), outgoingLight*.8 + vec3(.05,.62,.36)*(.55 + .45*cerca), en*uNoche*.75); }\n    ',
 });
 /** El tramo del puente de luz, de pie a pie. */
@@ -90,7 +100,9 @@ export function senda(m) {
       for (let s = L0 + .6; s < L1 - .8; s += 2.2) {
         const a = s + dejaPaso(s - CRUCE), e = enS(a);
         m.hueso = LOSA(a);
-        m.pon(piedra(.3, .12, 1.25, .03, false, true), '#f3cf6b', { x: e.x, y: e.y + .09, z: e.z, ry: e.ry, rx: -Math.atan(e.cu) });
+        // (864) Cada raya, una puntada larga y pareja: entra y sale del asfalto, y todas van en la misma línea.
+        const p = [-.84, -.74, -.3, .3, .74, .84].map((d, i) => { const q = enS(a + d); return [q.x, q.y + (i % 5 ? .115 : .02), q.z]; });
+        cuerda(m, p, .085, ['#e0ae34', '#ffd862'], { tramos: liga ? 5 : 8, n: liga ? 5 : 7, vuelta: .35 });
       }
       m.hueso = 0;
     } else if (k === 'roca') { // peñas sueltas que flotan, con aire entre una y otra: las amarra la soga
@@ -142,12 +154,12 @@ export function hieloDelCamino() {
 }
 /** El hilo: puntadas gordas por la cara de la orilla, de agujero a agujero. Cosidas hasta `uTu`; lo que falta, tiza y agujeros. Una llamada. La aguja la lleva «Tú» (ropa-mundo.js). */
 export function hiloDelCamino() {
-  const P = [], N = [], A = [], I = [], L = largos.at(-1), LL = 1.62, HU = 0.5, NR = 6, NC = 5;
+  const P = [], N = [], A = [], I = [], L = largos.at(-1), LL = 1.62, HU = 0.5, NR = 7, NC = 6;
   const v = (p, n, s, u, g, c) => { P.push(...p); N.push(...n); A.push(s, u, g, c); return P.length / 3 - 1; };
   const echa = (q, s0, Lu, h) => { const b = P.length / 3, p = q.attributes.position, no = q.attributes.normal, uv = q.attributes.uv; for (let i = 0; i < p.count; i++) v([p.getX(i), p.getY(i), p.getZ(i)], [no.getX(i), no.getY(i), no.getZ(i)], s0 + uv.getX(i) * Lu, h, 0, 3); for (const i of q.index.array) I.push(b + i); };
   for (let s = 0.4; s + LL < L; s += LL + HU) {
     const k = PISO[nodoDe(s + LL / 2)[0]]; if (k === 'luz') continue; const alto = k === 'cadena' ? 1.2 : 0.02, b = P.length / 3;
-    for (let i = 0; i <= NR; i++) { const u = i / NR, e = s + u * LL, [x, y, z, nx, nz] = enOrilla(e, 0, alto), [x1, y1, z1] = enOrilla(Math.min(L, e + 0.05), 0, alto), t = new T.Vector3(x1 - x, y1 - y, z1 - z).normalize(), n = new T.Vector3(nx, 0, nz).normalize(), up = new T.Vector3().crossVectors(t, n).normalize(); if (up.y < 0) up.negate(); const sale = -0.1 + 0.24 * Math.sin(Math.PI * tope(u * 0.94 + 0.03)) ** 0.45, r = 0.165 * (0.72 + 0.28 * Math.sin(Math.PI * u) ** 0.5);
+    for (let i = 0; i <= NR; i++) { const u = i / NR, e = s + u * LL, [x, y, z, nx, nz] = enOrilla(e, 0, alto), [x1, y1, z1] = enOrilla(Math.min(L, e + 0.05), 0, alto), t = new T.Vector3(x1 - x, y1 - y, z1 - z).normalize(), n = new T.Vector3(nx, 0, nz).normalize(), up = new T.Vector3().crossVectors(t, n).normalize(); if (up.y < 0) up.negate(); const sale = -0.1 + 0.24 * Math.sin(Math.PI * tope(u * 0.94 + 0.03)) ** 0.45, r = 0.152 * (0.72 + 0.28 * Math.sin(Math.PI * u) ** 0.5);
       for (let j = 0; j <= NC; j++) { const a = (j / NC) * ARO, c = Math.cos(a), d = Math.sin(a), nn = [n.x * c + up.x * d, up.y * d, n.z * c + up.z * d]; v([x + n.x * sale + nn[0] * r, y + nn[1] * r, z + n.z * sale + nn[2] * r], nn, e, u * LL, a, 0); if (i < NR && j < NC) { const q = b + i * (NC + 1) + j; I.push(q, q + NC + 1, q + 1, q + 1, q + NC + 1, q + NC + 2); } } }
     // La tiza y los dos agujeros, planos sobre la tela.
     const plano = (e, dy, fu) => { const [x, y, z, nx, nz] = enOrilla(e, fu, alto + dy); return [[x, y, z], [nx, 0, nz]]; }, cu = [[s + 0.24, -0.09], [s + LL - 0.24, -0.09], [s + LL - 0.24, 0.09], [s + 0.24, 0.09]].map(([e, dy]) => { const [p, n] = plano(e, dy, 0.03); return v(p, n, s + 0.2, e, dy, 1); }); I.push(cu[0], cu[1], cu[2], cu[0], cu[2], cu[3]);
@@ -157,7 +169,7 @@ export function hiloDelCamino() {
   { const t = DE_LUZ, Lu = largoDe(t), n = Math.round(Lu / 0.36), s0 = largos[t[0]], k = Math.round(Lu / 1.7); for (const l of [-1, 1]) { for (let h = 0; h < 3; h++) for (const [al, r, g] of [[0.02, 0.2, 0.125], [1.3, 0.11, 0.075]]) { const c = new T.CatmullRomCurve3(Array.from({ length: n + 1 }, (_, i) => { const a = i * 0.62 + (h / 3) * ARO, [x, y, z] = enTramo(t, i / n, l * 1.16 + Math.cos(a) * r, al + Math.sin(a) * r - (al > 1 ? 0.16 * Math.abs(Math.sin((i / n) * Math.PI * k)) : 0)); return new T.Vector3(x, y, z); })), q = new T.TubeGeometry(c, n, g, 4); echa(q, s0, Lu, h); } for (let i = 0; i <= k; i++) { const [a, b] = [0.05, 1.3].map((y) => new T.Vector3(...enTramo(t, i / k, l * 1.16, y))); echa(new T.TubeGeometry(new T.LineCurve3(a, b), 1, 0.06, 4), s0 + (i / k) * Lu, 0, 1); } } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('aH', new T.Float32BufferAttribute(A, 4)); g.setIndex(I);
   const o = new T.Mesh(g, mate({ side: T.DoubleSide }, { cabezaV: 'attribute vec4 aH; varying vec4 vH;', vertice: 'vH = aH;', cabeza: `varying vec4 vH; uniform float uTu; ${RUIDO}\n${HILADO}`,
-    color: `float pas = uTu + 1.6 - vH.x, on = smoothstep(0., .25, pas), tw = smoothstep(.25, .75, .5 + .5*sin(vH.z*2. + vH.y*9.)); vec3 lum = vec3(0.);
+    color: `float pas = uTu + 1.6 - vH.x, on = smoothstep(0., .25, pas), ph = fract(vH.z*.4775 + vH.y*2.1), tw = smoothstep(.0, .30, ph)*smoothstep(1., .70, ph); vec3 lum = vec3(0.); // (862) tres cabos torcidos
       if (vH.w < .5) { if (pas < 0.) discard; diffuseColor.rgb = hilado(mix(vec3(.015,.36,.20), vec3(.10,.86,.50), tw), vH.x*.16, vMundo.y); lum = hilado(mix(vec3(.02,.42,.23), vec3(.20,1.,.60), tw), vH.x*.16, vMundo.y)*mix(.34, 1.35, uNoche)*(1. + .35*exp(-pow((fract(vH.x*.012 - uTiempo*.05) - .5)*14., 2.))); }
       else if (vH.w < 1.5) { if (pas > .2) discard; diffuseColor.rgb = vec3(1.,1.,1.)*(.86 + .14*ruido(vMundo.xy*6.)); lum = mix(vec3(.10), vec3(.34,.42,.50), uNoche); }
       else if (vH.w < 2.5) diffuseColor.rgb = vec3(.10,.08,.07);

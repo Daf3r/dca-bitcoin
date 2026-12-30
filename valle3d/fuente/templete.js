@@ -2,6 +2,7 @@
 // también por debajo cuando se mira desde el banco. Todo va en la malla del pueblo.
 import * as T from 'three';
 import { KIOSCO } from './aldea.js';
+import { mezclaColor } from './util.js';
 
 const GAJOS = 16, A = Math.PI / GAJOS;
 
@@ -40,9 +41,11 @@ export function templete(m, R, tono, oscuro, naranja) {
   const perfil = KIOSCO.perfil(R), [[r], [s, h]] = perfil, metal = KIOSCO.borde;
   const [frente, orla, forro] = feston(r), nervio = varilla(perfil);
   const panel = new T.LatheGeometry(perfil.map(([x, y]) => new T.Vector2(x, y)), 2, -A, 2 * A);
+  // (878) La lona cede un poco entre varilla y varilla, y junto a la costura le queda sombra.
+  { const p = panel.attributes.position, n = perfil.length; for (let j = 1; j < n - 1; j++) p.setZ(n + j, p.getZ(n + j) - 0.05); panel.computeVertexNormals(); }
   for (let i = 0; i < GAJOS; i++) {
-    const color = KIOSCO.gajo?.(i) ?? (i % 2 ? '#fff3dc' : i % 4 ? oscuro : tono), ry = (i + 1) * 2 * A;
-    m.pon(panel, color, { ry }).pon(frente, color, { ry }).pon(orla, metal, { ry, sinSombra: true }).pon(forro, color, { ry });
+    const color = KIOSCO.gajo?.(i) ?? (i % 2 ? '#fff3dc' : i % 4 ? oscuro : tono), ry = (i + 1) * 2 * A, costura = mezclaColor(m.tinte?.(color) ?? color, '#3f3a58', 0.24);
+    m.pon(panel, (x) => (Math.abs(x) > 0.01 ? costura : color), { ry, de: 'tela' }).pon(frente, color, { ry }).pon(orla, metal, { ry, sinSombra: true }).pon(forro, color, { ry });
     m.pon(nervio, metal, { ry: ry - A, sinSombra: true });
     if (!(i % 2)) m.en({ ry }, () => m.en({ y: h / 2, z: (r + s) / 2, rx: -Math.atan2(r - s, h) }, () => KIOSCO.sello(m, i / 2)));
   }

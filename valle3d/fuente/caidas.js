@@ -1,5 +1,6 @@
 // (651, 660) El agua que cae en las montañas nuevas: las caídas, las pozas y cómo se ven sus velos. Las usan reino/cascada.js y el mundo remendado.
 import * as T from 'three';
+import { borde, caeCerca } from './caida-cerca.js';
 import { mezcla, semilla, tope } from './util.js';
 /** Una caída de agua de `a` a `b`: el labio redondo, la lámina del medio y unas hebras a los lados, cada una de su ancho, y al pie la espuma. */
 export function cortina(a, b, w0, w1, sale = 1.1, { hebras = true, espuma = true } = {}) {
@@ -47,8 +48,9 @@ export const AGUA = {
         float h = ruido(vec2(vS.x*1.9 + tu*1.5, vS.y*.24 - uTiempo*1.1))*.50 + ruido(vec2(vS.x*5.3 + tu*2.6 + 7., vS.y*.55 - uTiempo*2.2))*.32 + ruido(vec2(vS.x*13. + tu*3.4, vS.y*1.3 - uTiempo*3.7))*.18;
         vec3 cc = mix(mix(uRio, uRioBajo, .35), mix(uRio, uEspuma, .52), smoothstep(.36, .47, h)); cc = mix(cc, uEspuma, smoothstep(.49, .57, h));
         c = mix(c, cc, cae);
-        if (vT > .9 && vT < 1.5) { float bo = (vT > 1.1 ? .15 : s) + (ruido(vec2(vS.y*1.1 - uTiempo*2.4, vS.x*2. + 11.)) - .5)*.55; if (bo > .92) discard; }
+        if (vT > .9 && vT < 1.5) { float bo = ${borde('(vT > 1.1 ? .15 : s) + (ruido(vec2(vS.y*1.1 - uTiempo*2.4, vS.x*2. + 11.)) - .5)*.55', '(vT > 1.1 ? .15 : s)')}; if (bo > .92) discard; }
         if (vT > 1.5) c = mix(mix(uRio, uEspuma, .62), uEspuma, smoothstep(.30, .55, ruido(vMundo.xy*2.4 - vec2(0., uTiempo*1.4))));
       }
+      ${caeCerca()}
       c *= mix(vec3(1.), vec3(.40, .50, .74), uNoche); /* (659) de noche la espuma guarda el azul: con el blanco del día parecía de papel */`,
 };

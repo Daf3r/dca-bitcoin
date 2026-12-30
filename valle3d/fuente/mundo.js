@@ -7,6 +7,8 @@ import { mezcla } from './util.js';
 export const ARBOLES_LIBRERIA = [[-23.4, 83.3], [-20.1, 83.2]];
 /** Sitios del sembrado que al tocar tierra rozarían al vecino. X, Z y separación en centímetros. */
 export const SEPARA_RAICES = [[25.378, 84.925, 3, 0]];
+/** (868) Los pinos y los árboles redondos: ¿abetos delgados y robles de tronco torcido? (arboleda.js) */
+export const DE_CUENTO = false;
 /** Hay que traer algo antes de armar el valle (unas mallas): aquí, nada. */
 export const prepara = async () => {};
 /** El teleférico: dónde queda su estación de arriba. */
@@ -25,12 +27,21 @@ export const acomodaRotulo = (_k, q, _an, _en) => q;
 export const NO_TAPA = null;
 /** (661) Las vistas que aquí se miran desde otro sitio (montar.js: `VISTAS`). @type {Record<string, { p: number[], o: number[], fov: number }>} */
 export const VISTAS = {};
-/** (661) Los colores del cielo y el sitio del sol y de la luna que cambian, por hora: `{ dia: { cielo, astro: [x, y] } }` (horas.js). @type {Record<string, { cielo?: string[], astro?: number[] }>} */
-export const AIRE = {};
+/** (866) Desde dónde se mira sentado en la cumbre (otra-orilla.js: `asiento`): el sitio, en metros desde los tres (`x` de pie, `x` acostado, `y`, `z`);
+ * hacia dónde (de pie, acostado, y lo que gira en una pantalla muy ancha), cuánto se inclina y qué tan abierto (de pie y acostado). */
+export const ASIENTO = [13.9, 13.9, 11.9, -6, 1, 0.63, -0.23, 0.18, 0.305, 70, 60];
+/** (661) Los colores del cielo y el sitio del sol y de la luna que cambian, por hora: `{ dia: { cielo, astro: [x, y] } }` (horas.js). @type {Record<string, any>} */
+export const AIRE = {}; // (873) y, por hora, los colores propios de cada mapa (horas.js y luz-del-dia.js)
+/** (873) Por dónde van el sol y la luna: [hora, x, y] en puntos del lienzo de la portada. La luna, de las 19:03 a las 4:42 (28.7). */
+export const CAMINO = {
+  sol: [[4.7, 700, 440], [5.4, 731, 346], [6, 754, 312], [7, 808, 259], [8, 871, 199], [9, 942, 135], [10, 1011, 76], [11, 1080, 20], [12.2, 1168, -16], [13.4, 1282, -5], [14.4, 1396, 38], [15.4, 1496, 109], [16.4, 1587, 211], [17, 1626, 272], [17.8, 1642, 326], [18.35, 1648, 390], [19.05, 1650, 460]],
+  luna: [[19.05, 700, 450], [19.6, 742, 334], [20.1, 776, 290], [21, 850, 219], [22.4, 968, 112], [24, 1150, -8], [25.6, 1340, 14], [27, 1500, 112], [28, 1600, 224], [28.45, 1640, 350], [28.7, 1650, 440]],
+};
 /** (661) Nubes de más, encima del horizonte (cielo.js: `B`). @type {number[][]} */
 export const CUMULOS = [];
-/** (661) Lo que se le suma al sombreador del agua (agua.js): lo que va antes de `main`, dónde se acaba, lo que tiñe el fondo y su espuma. */
-export const MAR = { cabeza: '', borde: '', fondo: '', espuma: '' };
+/** (661) Lo que se le suma al sombreador del agua (agua.js): lo que va antes de `main`, dónde se acaba, lo que tiñe el fondo y su espuma. Y lo que cambia en el color del suelo (suelo.js: `PIEL`). Aquí, el rincón de la laguna (860). */
+export { MAR_LAGO as MAR } from './lago-vivo.js';
+export { SUELO_LADERA as SUELO } from './ladera-viva.js';
 /** (489) Dónde se busca sitio a un letrero: `entre`, metros de camino de uno a otro; `cerca`, hasta cuántos metros más arriba; `lejos`, los que puede bajar; `lados`, a cuánto del camino, y `junto`, con «Tú» parado ahí;
  * `aire`, lo menos que deja al camino, y `cae`, lo que cuesta cada metro de desnivel. `sobre`: donde el camino va sobre un muro,
  * los sitios que sí tienen piso, [metros, a qué lado y a cuánto, cuánto más alto que el camino]. */
@@ -65,8 +76,10 @@ export const A_HUERTO = null;
 export const CABANA = true;
 /** La montaña nevada de detrás, a la derecha. */
 export const OTRA_DETRAS = true;
+/** (868) En la copa del árbol grande de cada mapa (arbol-plaza.js): a qué alto se posan los tres pericos y hasta dónde sale por el frente, donde se enreda la piscucha. Medido con un rayo. */
+export const EN_LA_COPA = { pericos: [10.11, 9.96, 9.5], frente: 94.45 };
 /** (654) El árbol redondo de la plaza: dónde está, dónde se posan los pericos en él y lo que le deja libre lo sembrado, [x, z, radio]. */
-export const ALMENDRO = { en: [-15.4, 95.6], pericos: [[-15.2, 7.95, 96.9], [-16.7, 7.9, 96.6], [-13.8, 7.95, 96.6]], libre: [[-15.4, 95.6, 3.4]] };
+export const ALMENDRO = { en: [-15.4, 95.6], pericos: [[-15.25, 7.8, 96.58], [-16.38, 7.56, 96.35], [-14.2, 7.65, 96.35]], libre: [[-15.4, 95.6, 3.4]] };
 /** (654) Si en diciembre se ven caer copos en la cumbre. */
 export const COPOS = true;
 /** (654) Por dónde suben los farolitos de una meta: el `i`, en el segundo `t`, cuando va por `w` (de 0 a 1). */
@@ -77,8 +90,6 @@ export const enCampo = (_x, _z, _r) => false;
 export const PISA = (_s) => 0;
 /** (691) Lo que se alza «Tú» con su base donde la cuesta se la taparía. Solo él: los demás no llevan base. */
 export const ALZA = (_s) => 0;
-/** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */
-export const SUELO = {};
 /** (668) Dónde se paran unos vecinos de los que llegan, si las casas de este mundo los taparían: los gemelos, a lo ancho del valle; la florista, desde el medio de su puesto (vecindad.js). */
 export const VECINDAD = { gemelo: -39.6, gemela: -36.2, florista: 0.05 };
 /** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */

@@ -6,8 +6,8 @@ const FAROLES = { valle: [], reino: [63, 64], remiendo: [31, 33, 34, 39, 40, 41,
 const RAICES = {
   valle: [[19.342, 20.939], [10.22, 42.609], [25.408, 84.925], [-23.4, 83.3], [-20.1, 83.2]],
   reino: [[30.906, 79.36], [31.402, 80.402], [25.468, 84.925], [34.23, 83.827]],
-  // (783) La flor que estaba en 17.189, 92.616 va al borde del cultivo.
-  remiendo: [[-21.68, 81.436], [16.59, 87.81], [25.13, 83.644], [26.316, 82.808], [40.204, 80.352], [136.999, 24.734]],
+  // (783) La flor que estaba en 17.189, 92.616 va al borde del cultivo. (868) El último es de ovillo, más ancho: se aparta otro poco de su vecino.
+  remiendo: [[-21.68, 81.436], [16.59, 87.81], [25.13, 83.644], [26.316, 82.808], [40.204, 80.352], [137.419, 24.834]],
 };
 
 function prueba(v, mapa, movil) {

@@ -8,7 +8,7 @@ export const PRADERA = `
   float frio = mix(1.-ladoFrio,ladoFrio,smoothstep(-.3,.3,curva));
   vec3 retazo = mix(mix(vec3(.32,.106,.153),vec3(.64,.296,.108),m2),
       mix(vec3(.049,.212,.323),vec3(.049,.534,.383),m2),frio);
-  float fuerza = dentro*(.27 + .56*(1.-smoothstep(.2,7.7,abs(curva)+(m2-.5)*3.)));
+  float fuerza = dentro*.80*(1.-smoothstep(.4,3.6,abs(curva)+(m2-.5)*2.)); // solo junto a la costura: más allá sigue la colcha (prado-cosido.js)
   c = mix(c,retazo*(.94+.34*hierba),fuerza);
   // Dos orillas más oscuras y el pespunte de oro en la junta.
   float canto = abs(abs(curva)-1.26);

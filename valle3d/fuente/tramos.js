@@ -11,9 +11,9 @@ export const ORILLA = (s) => -(4000 + s);
 // Cada pieza lleva en `hueso` cuánto la mece el viento o qué parte del camino es (arriba). Todo sale del reloj.
 /**
  * El material de los refugios y del camino. Cuando nieva arriba, también se blanquea lo de encima de las piezas. `deDia`: cuánto se tiñe de tibio lo andado a pleno sol (1, lo mismo que de noche), y `brasa`, lo que alumbra;
- * `orilla`, cómo se enciende la orilla de tela, si el camino la lleva.
+ * `orilla`, cómo se enciende la orilla de tela, si el camino la lleva; `losa`, (861) de qué está hecho lo que se pisa, y `canto`, lo que alumbra su costado; `viva`, lo que alumbra de noche.
  */
-export const mece = ({ deDia = '', brasa = '.24', orilla = '' } = {}) => ({
+export const mece = ({ deDia = '', brasa = '.24', orilla = '', losa = '', canto = '.75', viva = '.62' } = {}) => ({
   cabezaV: 'attribute float hueso; uniform float uTu; varying float vHueso, vPiso, vPrende;',
   vertice: `vHueso = hueso; float hu = hueso < 0. ? 0. : hueso; vPiso = -1.;
     if (hueso > 9.) { float k = floor(hueso/10.); hu = (hueso - k*10.)/5.; vPiso = (k - 1.)*.5; vHueso = -1000.; }
@@ -29,14 +29,14 @@ export const mece = ({ deDia = '', brasa = '.24', orilla = '' } = {}) => ({
       diffuseColor.rgb *= mix(.60, .80 + .30*az1, smoothstep(.0, .05, fx)*smoothstep(1., .95, fx)*smoothstep(.0, .12, fy)*smoothstep(1., .90, fy)); }
     if (esArena) { float o = sin(vPiso*5.2 + ruido(vMundo.xz*.9)*4.)*.5 + .5, g = ruido(vMundo.xz*9.); diffuseColor.rgb *= .84 + .16*o + .08*g; }
     if (esJunta) diffuseColor.rgb *= .62;
-    if (esLosa) diffuseColor.rgb *= .94 + .12*ruido(vMundo.xz*3.1 + vMundo.y);
+    ${losa}if (esLosa) diffuseColor.rgb *= .94 + .12*ruido(vMundo.xz*3.1 + vMundo.y);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.84,.90,1.), uNevada*smoothstep(.35,.7,nm.y)*smoothstep(25.,32.,vMundo.y)*(vHueso < -.5 ? .55 : 1.));
     // La piedra tibia: dorada por dentro, y más clara en su centro que en su canto.
     diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.80,.33,.07), vec3(1.,.56,.17), smoothstep(.10, .62, diffuseColor.g)), llama*(esJunta ? .3 : mix(.66, .88, smoothstep(.12, .4, diffuseColor.g)))${deDia});`,
   brillo: `${orilla}if (vHueso < -.5) outgoingLight = mix(outgoingLight, outgoingLight*1.35 + vec3(.050,.066,.105), uNoche*(1. - llama)); // de noche, lo que falta guarda la luz de la luna
     if (llama > .001) {
       float canto = smoothstep(.80, .30, nm.y);
-      vec3 sale = esJunta ? vec3(1.,.50,.09)*1.35 : mix(vec3(1.,.44,.09)*mix(${brasa}, .62, uNoche), vec3(1.,.42,.06)*.75, canto);
+      vec3 sale = esJunta ? vec3(1.,.50,.09)*1.35 : mix(vec3(1.,.44,.09)*mix(${brasa}, ${viva}, uNoche), vec3(1.,.42,.06)*${canto}, canto);
       sale += vec3(.42,.27,.10)*ola;
       outgoingLight = mix(outgoingLight, sale, esJunta ? llama*.92 : 0.) + (esJunta ? vec3(0.) : sale*llama*mix(.62, 1.15, uNoche));
     }`,

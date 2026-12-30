@@ -1,9 +1,13 @@
 // El pueblo: iglesia, kiosco, ceiba, tiendas, casas con teja, fuente, faroles y plaza. Todo lo quieto va en una sola malla;
 // los vidrios, en otra que se enciende de noche.
+import { NERVIO } from './nervio.js';
 import { ALERO, BANCA, FAROL, gancho, medioArco, poste, TARIMA, tarima, TRASERA } from './quiosco.js';
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { adornaPlaza, casa, remate, tejado } from './aldea.js';
+import { arbolDeLaPlaza } from './arbol-plaza.js';
+import { follaje } from './arboleda.js';
+import { florecita, geranio } from './flores.js';
 import { templete } from './templete.js';
 import { banca, cenefa } from './mobiliario.js';
 import { brillo, halos, prisma, roca } from './camino.js';
@@ -39,21 +43,22 @@ export const arco = (w, h) => {
 /** Puerta con marco; en arco o recta. */
 export function puerta(m, x, z, w, h, color, { enArco = false, marco = '#c99a5c', lisa = false } = {}) {
   const f = (a, b) => (enArco ? arco(a, b) : new T.Shape([[-a / 2, 0], [a / 2, 0], [a / 2, b], [-a / 2, b]].map((p) => new T.Vector2(...p))));
-  m.placa(f(w + 0.3, h + 0.16), 0.12, marco, { x, z: z - 0.02, bisel: 0.02 });
-  m.placa(f(w, h), 0.09, color, { x, z: z + 0.09, bisel: 0.015 });
+  m.raso = true; // (864) va contra la pared, que ya hace la sombra
+  m.placa(f(w + 0.3, h + 0.16), 0.12, marco, { x, z: z - 0.02, bisel: 0.02, de: 'madera' });
+  m.placa(f(w, h), 0.09, color, { x, z: z + 0.09, bisel: 0.015, de: 'madera' });
   if (!lisa) for (let i = 1; i < 4; i++) m.caja(0.03, h * 0.78, 0.02, mezclaColor(color, '#1a0d08', 0.4), { x: x - w / 2 + (i * w) / 4, y: h * 0.42, z: z + 0.2 });
   m.esfera(0.055, '#ffd05e', { x: x + w * 0.32, y: h * 0.44, z: z + 0.24, n: 8 });
   m.bloque(w + 0.6, 0.12, 0.5, '#d6c6a2', { x, y: 0.05, z: z + 0.3, r: 0.04 });
+  m.raso = false;
 }
-/** Una flor de cinco bolitas y su hoja; sirve para macetas y jardineras. */
+/** Una mata con sus flores, para jardineras y orillas: tres bultos de hojas y `n` flores de cinco pétalos. */
 export function mata(m, x, y, z, s, az, flores = ['#f2584e', '#ffd05e', '#f58db0'], n = 9) {
+  const vez = Math.floor(az() * 5);
+  for (let i = 0; i < 3; i++) follaje(m, x + (i - 1) * 0.52 * s, y + (0.16 + (i % 2) * 0.12) * s, z + (i % 2 ? -0.06 : 0.05) * s, 0.46 * s, i % 2 ? ['#2c7440', '#74bd5e'] : ['#27683c', '#5fae58'], vez + i, true);
+  for (let i = 1; i < n * 4; i++) az(); // los turnos del azar que gastaban las bolitas: lo que sigue se queda en su sitio
   for (let i = 0; i < n; i++) {
-    const a = az() * 6.283, r = az() ** 0.6;
-    m.esfera(0.5, i % 2 ? '#3f8f4c' : '#57a855', { x: x + Math.cos(a) * r * 0.8 * s, y: y + (0.1 + az() * 0.35) * s, z: z + Math.sin(a) * r * 0.45 * s, s: s * (0.5 + az() * 0.3), n: 6, m: 4 });
-  }
-  for (let i = 0; i < n; i++) {
-    const a = az() * 6.283, r = az() ** 0.5;
-    m.esfera(0.12, flores[i % flores.length], { x: x + Math.cos(a) * r * 0.9 * s, y: y + (0.42 + az() * 0.25) * s, z: z + Math.sin(a) * r * 0.5 * s + 0.08 * s, s, n: 6, m: 5 });
+    const a = az() * 6.283, r = az() ** 0.5, X = Math.cos(a) * r, Z = Math.sin(a) * r, c = flores[i % flores.length];
+    m.pon(florecita(), Array.isArray(c) ? c : ['#e59a1e', c], { x: x + X * 0.92 * s, y: y + (0.44 + az() * 0.2 + (1 - r) * 0.16) * s, z: z + (Z * 0.5 + 0.08) * s, s: 0.17 * s, ry: Math.atan2(X * 0.5, Z * 0.6 + 0.5), rx: 0.35 + 0.6 * r, de: 'hoja' });
   }
 }
 export function maceta(m, x, y, z, s, az) {
@@ -62,7 +67,7 @@ export function maceta(m, x, y, z, s, az) {
     const a = (i / 9) * 6.283, k = 0.75 + az() * 0.4;
     m.pon(hoja(), i % 2 ? '#2f8a4d' : '#4aa758', { x, y: y + 0.6 * s, z, ry: a, rx: 0.5 + az() * 0.3, s: s * k });
   }
-  for (let i = 0; i < 4; i++) m.esfera(0.15, '#f2584e', { x: x + (az() - 0.5) * 0.8 * s, y: y + (1.15 + az() * 0.4) * s, z: z + (az() - 0.5) * 0.7 * s, s, n: 7, m: 5 });
+  for (let i = 0; i < 4; i++) geranio(m, x, y + 0.6 * s, z, [x + (az() - 0.5) * 0.8 * s, y + (1.15 + az() * 0.4) * s, z + (az() - 0.5) * 0.7 * s], 0.18 * s);
 }
 let hojaG;
 /** Una hoja larga que se arquea hacia fuera. */
@@ -97,8 +102,8 @@ function toldo(m, x, y, z, w, sal, colores) {
   const n = Math.round(w / 0.36), pw = w / n;
   for (let i = 0; i < n; i++) {
     const cx = x - w / 2 + (i + 0.5) * pw, c = tela('toldo', colores[i % 2]);
-    m.caja(pw, 0.06, sal * 1.08, c, { x: cx, y: y - sal * 0.2, z: z + sal / 2, rx: 0.4 });
-    m.cil(pw / 2, pw / 2, 0.06, c, { x: cx, y: y - sal * 0.41, z: z + sal * 0.995, rx: Math.PI / 2, n: 12 });
+    m.caja(pw, 0.06, sal * 1.08, c, { x: cx, y: y - sal * 0.2, z: z + sal / 2, rx: 0.4, de: 'tela' });
+    m.cil(pw / 2, pw / 2, 0.06, c, { x: cx, y: y - sal * 0.41, z: z + sal * 0.995, rx: Math.PI / 2, n: 12, de: 'tela' });
   }
 }
 
@@ -173,10 +178,12 @@ function iglesia(m, v, X, Z, camp) {
 }
 export function ventanaArco(m, v, x, y, z, w, h, marco, ry) {
   m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => {
+    m.raso = true;
     m.placa(arco(w + 0.3, h + 0.2), 0.1, marco, { y: -h / 2 - 0.05, z: -0.02, bisel: 0.02 });
     v.placa(arco(w, h), 0.03, '#35707c', { y: -h / 2, z: 0.1 });
     m.caja(0.06, h - 0.05, 0.05, marco, { z: 0.15 }).caja(w, 0.06, 0.05, marco, { y: -0.1, z: 0.15 });
     m.bloque(w + 0.5, 0.13, 0.3, marco, { y: -h / 2 - 0.08, z: 0.08, r: 0.03 });
+    m.raso = false;
   }));
 }
 
@@ -232,15 +239,16 @@ export function aguaViva() {
 }
 export function fuente(m, X, Z) {
   const y = PISO, P = '#efe3c8', PO = '#cbb894';
-  m.torno([[2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5]], P, { x: X, y, z: Z, n: 40 });
+  const de = 'piedra'; // (869)
+  m.torno([[2.75, 0], [2.75, 0.2], [2.5, 0.26], [2.42, 0.36], [2.42, 0.72], [2.56, 0.8], [2.58, 0.96], [2.2, 0.98], [2.12, 0.86], [2.12, 0.5]], P, { x: X, y, z: Z, n: 40, de });
   // Cerrar la base y el fondo con discos evita las caras de área cero en el eje del torno.
   for (const [r, h, giro] of [[2.75, 0, 1], [2.12, 0.5, -1]]) {
     const a = giro * Math.PI / 2;
-    m.pon(new T.CircleGeometry(r, m.redondo(40), a), P, { x: X, y: y + h, z: Z, rx: a });
+    m.pon(new T.CircleGeometry(r, m.redondo(40), a), P, { x: X, y: y + h, z: Z, rx: a, de });
   }
   m.en({ x: X, y, z: Z }, cenefa);
-  m.torno([[0.5, 0.4], [0.34, 0.75], [0.24, 1.3], [0.3, 1.5], [0.7, 1.62], [1.28, 1.86], [1.36, 2.0], [1.24, 2.02], [1.1, 1.92], [0.24, 1.86]], PO, { x: X, y, z: Z, n: 28 });
-  m.torno([[0.2, 1.8], [0.15, 2.3], [0.2, 2.45], [0.5, 2.56], [0.62, 2.7], [0.56, 2.72], [0.1, 2.66]], P, { x: X, y, z: Z, n: 20 }).cil(0.1, 0.05, 0.3, '#ffce5a', { x: X, y: y + 2.85, z: Z, n: 10 });
+  m.torno([[0.5, 0.4], [0.34, 0.75], [0.24, 1.3], [0.3, 1.5], [0.7, 1.62], [1.28, 1.86], [1.36, 2.0], [1.24, 2.02], [1.1, 1.92], [0.24, 1.86]], PO, { x: X, y, z: Z, n: 28, de });
+  m.torno([[0.2, 1.8], [0.15, 2.3], [0.2, 2.45], [0.5, 2.56], [0.62, 2.7], [0.56, 2.72], [0.1, 2.66]], P, { x: X, y, z: Z, n: 20, de }).cil(0.1, 0.05, 0.3, '#ffce5a', { x: X, y: y + 2.85, z: Z, n: 10 });
   // El barquito de papel de siempre.
   m.pon(new T.ConeGeometry(0.42, 0.24, 4).rotateX(Math.PI), '#e8573c', { x: X + 1.4, y: y + 0.86, z: Z + 0.95, sx: 1.2, sz: 0.55 }).pon(prisma(0.5, 0.62, 0.03), '#fff6e2', { x: X + 1.42, y: y + 0.96, z: Z + 0.95 });
   const partes = [];
@@ -275,57 +283,7 @@ export function fuente(m, X, Z) {
   return partes;
 }
 
-function ceiba(m, hojas, X, Z) {
-  const y = PISO - 0.05, g = new T.CylinderGeometry(1, 1, 1, 26, 12).translate(0, 0.5, 0), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const t = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), q = Math.hypot(p.getX(i), p.getZ(i));
-    // Contrafuertes: las raíces altas de la ceiba.
-    const raiz = Math.max(0, Math.cos(a * 5 + 0.7)) ** 1.6 * 1.7 * (1 - Math.min(1, t * 2.4)) ** 2.2, r = q * (1.02 - t * 0.34 + (1 - Math.min(1, t * 5)) ** 2 * 0.25 + raiz + paso(0.8, 1, t) * 0.25);
-    p.setXYZ(i, Math.cos(a) * r, t * 4.6 - 0.1, Math.sin(a) * r);
-  }
-  // (783) Conservar las cinco raíces altas y orientar el hueco entre dos
-  // de ellas hacia la calle. Al subir, el tronco se inclina hasta alcanzar
-  // la copa original. Cada rama nace en el eje a su altura.
-  g.rotateY(-.76);
-  const inclina = alto => (X - PIE_CEIBA[0]) * (1 - paso(2.13, 4.56, alto));
-  for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) - inclina(p.getY(i)));
-  g.computeVertexNormals();
-  // Al salir las ramas, la corteza alcanza su mismo tono. Una muestra
-  // por hilera del tronco conserva el degradado sin teñir cada vértice aparte.
-  const rama = '#8f7760', corteza = Array.from({ length: 13 }, (_, i) => mezclaColor('#7d6754', rama, paso(0, 9, i)));
-  m.pon(g, (_x, h) => corteza[Math.round((h + .1) * 12 / 4.6)], { x: X, y, z: Z });
-  const az = semilla(21), ram = [[-3.9, 7.4, 0.6], [-2.1, 8.4, -1.4], [0.5, 8.7, 0.7], [2.6, 8.3, -0.9], [4.2, 7.2, 0.5], [0.9, 7.6, 2.4], [-1.4, 7.4, 2.2]];
-  for (const [a, b, c] of ram) m.tubo([[X - inclina(3.6) + a * 0.05, y + 3.6, Z + c * 0.05], [X + a * 0.32, y + 4.9, Z + c * 0.4], [X + a * 0.8, y + b * 0.86, Z + c * 0.85]], (t) => 0.55 - 0.36 * t, rama, { n: 8, tramos: 10 });
-  // El arco de la rama deja pasar al guía. Los dos puntos del extremo
-  // sostienen al tecolote donde siempre se posa (RAMA de rutas.js).
-  m.tubo([[X + 0.35, y + 4.01, Z + 0.45], [X + 1.5, y + 4.31, Z + 1.1], [X + 2.7, y + 4.05, Z + 1.95], [X + 3.9, y + 4.5, Z + 2.5]], (t) => 0.4 - 0.3 * t, rama, { n: 8, tramos: 14 });
-  for (const [a, b, c, r] of [[4.1, 4.7, 2.5, 0.62], [4.5, 4.45, 2.2, 0.42], [3.75, 4.95, 2.85, 0.4]]) follaje(hojas, X + a, y + b, Z + c, r, ['#3d7f3f', '#7fb552'], 2, true);
-  for (const [a, b, c] of ram) for (let i = 0; i < 6; i++) {
-    const r = (i ? 0.95 + az() * 0.55 : 1.85), x = a + (i ? (az() - 0.5) * 3.2 : 0), z = c + (i ? (az() - 0.5) * 2.6 : 0), yy = b + (i ? (az() - 0.4) * 1.6 : 0);
-    follaje(hojas, X + x, y + yy, Z + z, r, ['#3d7f3f', '#7fb552'], i + Math.round(a * 3));
-  }
-}
-const copas = [];
-/** Una bola de hojas: esfera con bultos y luz arriba. */
-export function follaje(m, x, y, z, r, colores, semi = 0, chica = false) {
-  semi = (Math.abs(semi) % 5) + (chica ? 5 : 0);
-  if (!copas[semi]) {
-    const g = mergeVertices(new T.IcosahedronGeometry(1, chica ? 1 : 2).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const a = p.getX(i), b = p.getY(i), c = p.getZ(i), k = 0.86 + 0.26 * ruido(a * 2.3 + semi * 7 + b, c * 2.3 + b * 2.1 + 4);
-      p.setXYZ(i, a * k, Math.max(b * k * 0.86, -0.62), c * k);
-    }
-    // Normales entre las de la bola y las de los bultos: volumen redondo con algo de relieve.
-    g.computeVertexNormals();
-    const n = g.attributes.normal, v = new T.Vector3();
-    for (let i = 0; i < p.count; i++) {
-      v.set(p.getX(i), p.getY(i) + 0.1, p.getZ(i)).normalize().multiplyScalar(0.7).add(new T.Vector3().fromBufferAttribute(n, i)).normalize();
-      n.setXYZ(i, v.x, v.y, v.z);
-    }
-    copas[semi] = g;
-  }
-  m.pon(copas[semi], colores, { x, y, z, s: r, ry: semi * 1.3 });
-}
+export { follaje };
 
 export function farol(m, v, x, z, hal) {
   const y = PISO, H = '#22323f';
@@ -393,7 +351,16 @@ function plaza(m) {
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
   const curva = orillaDePlaza();
-  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO + SUELO_DE_PLAZA.cabeza, color: `float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;${SUELO_DE_PLAZA.color}`, brillo: SUELO_DE_PLAZA.brillo }));
+  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO + SUELO_DE_PLAZA.cabeza, color: /* glsl */ `float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;
+    ${SUELO_DE_PLAZA.antes ?? ''}
+    // (869) Cada adoquín con su grano y su lomo: la junta queda honda, con tierra y algo de musgo.
+    vec3 gL; vec2 tL = grano(vMundo, vec3(0., 1., 0.), ${SUELO_DE_PLAZA.capa ?? 'CAPA_PIEDRA'}, ${SUELO_DE_PLAZA.veta ?? '0.'}, gL), mL = manchas(vMundo); vec2 pasoL = vec2(.006, 0.);
+    float jL = dot(texture2D(map, vMapUv).rgb, vec3(.6)), hondoL = (1. - smoothstep(.62, .72, jL))*${SUELO_DE_PLAZA.adoquin ?? '1.'};
+    gL += ${SUELO_DE_PLAZA.adoquin ?? '1.'}* vec3(dot(texture2D(map, vMapUv + pasoL.xy).rgb, vec3(.6)) - jL, 0., jL - dot(texture2D(map, vMapUv + pasoL.yx).rgb, vec3(.6)))*1.3;
+    diffuseColor.rgb *= (1. + uTrama.x*(tL.x*1.1 + mL.x*.14))*(1. + uTrama.x*mL.y*vec3(.05, .01, -.06));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*mix(vec3(.80, .74, .62), vec3(.66, .78, .48), smoothstep(-.1, .3, mL.y)), uTrama.z*hondoL*.8);
+    ${SUELO_DE_PLAZA.color}`,
+    normal: 'nm = normalize(nm - gL*uTrama.y*2.2);', brillo: SUELO_DE_PLAZA.brillo }));
   malla.receiveShadow = true;
   // El bordillo, piedra a piedra.
   const b = new T.CatmullRomCurve3(curva.map((q) => q.clone())), n = Math.round(b.getLength() / 0.95), q = b.getSpacedPoints(n);
@@ -417,8 +384,7 @@ function letrero(m, y, z, dibujo, fondo, marco, ovalado) {
   m.en({ y, z }, () => {
     for (const x of [-0.55, 0.55]) m.bloque(0.13, 1.3, 0.13, MADO, { x, y: -0.8, z: -0.06, r: 0.03 });
     m.placa(s, 0.14, marco, { bisel: 0.03, curva: 28 });
-    m.en({ z: 0.13, sx: 0.83, sy: 0.78 }, () => m.placa(s, 0.06, fondo, { curva: 28 }));
-    m.en({ z: 0.24 }, () => dibujo(m));
+    m.pegado(() => { m.en({ z: 0.13, sx: 0.83, sy: 0.78 }, () => m.placa(s, 0.06, fondo, { curva: 28 })); m.en({ z: 0.24 }, () => dibujo(m)); });
   });
 }
 
@@ -426,11 +392,12 @@ export function pueblo() {
   VIVEN = {};
   ALEROS.length = PUERTAS.length = 0; // al montar el valle otra vez en la misma página, las bombillas y las coronas salían repetidas
   const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(17), G = new T.Group();
+  m.pie = PISO; // (869)
   m.fino = true; // la plaza se mira de cerca: la escuela, la panadería y el paseo del gato
   const camp = new Modelo();
   viste('iglesia', [m, v], () => iglesia(m, v, -51.2, 95.2, camp));
   viste('kiosco', [m], () => kiosco(m, v, -44.2, 96.6));
-  ceiba(m, h, -39.2, PIE_CEIBA[1]);
+  const suyo = arbolDeLaPlaza(m, h, v, -39.2, PIE_CEIBA[1]); // (868) cada mapa, el suyo
   const pan = () => {
     // La hogaza de la panadería.
     m.pon(new T.SphereGeometry(0.62, 18, 10), '#e09a48', { sy: 0.5, sz: 0.3, sx: 1.05 });
@@ -508,6 +475,7 @@ export function pueblo() {
   campana.position.set(-51.2 - 5.1, PISO + 8.85, 95.2 - 1.2);
   campana.castShadow = true;
   G.add(campana);
+  if (suyo) G.add(suyo);
   G.userData.campana = campana;
   G.userData.plaza = suelo; // la maqueta la corta en su borde (622)
   // (561) Las hojas que se abren cuando los tres vuelven del teleférico: de qué vértice a cuál y su bisagra.
@@ -538,18 +506,22 @@ function bici(m, x, z, ry) {
   });
 }
 /** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. `seco`, de 0 a 1: cuánto se dora esta planta en la época seca (epoca.js); en negativo, cada hoja
- * según su color, para lo que va junto en una sola malla: el pasto claro se seca y los pinos no. */
-export function hojasMate({ seco = 0, ...op } = {}) {
+ * según su color, para lo que va junto en una sola malla: el pasto claro se seca y los pinos no. `nervio`: lo que se le ve de cerca (nervio.js); el pasto y las flores no lo llevan. */
+export function hojasMate({ seco = 0, luna = false, nervio = 'hoja', ...op } = {}) {
+  const N = NERVIO[nervio];
   return mate({ ...op, uniforms: { uSeco: { value: seco } } }, {
-    cabezaV: '', cabeza: `uniform float uPaseo;${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
-    vertice: `
+    // (873) De noche, un filo de luna en el borde de las copas: así no se vuelven una sola mancha.
+    ...(luna && { brillo: `if (uNoche > .01) { vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz); outgoingLight += uNieblaSol*uNoche*.42*smoothstep(.25, .95, dot(nw, uLuzDe))*pow(1. - abs(dot(nw, normalize(cameraPosition - vMundo))), 1.6); }` }),
+    liso: true,
+    cabezaV: N.cabezaV, normal: N.normal, cabeza: `${N.cabeza}uniform float uPaseo;${luna ? 'uniform vec3 uLuzDe;' : ''}${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
+    vertice: `${N.vertice}
       #ifdef USE_INSTANCING
       float fz = instanceMatrix[3].x*.31 + instanceMatrix[3].z*.23;
       #else
       float fz = position.x*.22 + position.z*.17;
       #endif
       float me = max(position.y, 0.)*.011; transformed.x += sin(uTiempo*1.15 + fz)*me + sin(uTiempo*2.3 + fz*2.1)*me*.35; transformed.z += cos(uTiempo*.9 + fz)*me*.6;`,
-    color: `vec3 vh = vMundo - vec3(uPaseo*step(200., vMundo.z), 0., 0.); float ho = ruido(vh.xz*2.6 + vh.y*2.1)*.6 + ruido(vh.xy*4.7 + vh.z*1.7)*.4; vec3 co = diffuseColor.rgb; diffuseColor.rgb *= .80 + .5*smoothstep(.34, .70, ho);
+    color: `vec3 vh = vMundo - vec3(uPaseo*step(200., vMundo.z), 0., 0.); float ho = ruido(vh.xz*2.6 + vh.y*2.1)*.6 + ruido(vh.xy*4.7 + vh.z*1.7)*.4; vec3 co = diffuseColor.rgb; diffuseColor.rgb *= .80 + .5*smoothstep(.34, .70, ho); ${N.color}
       float se = uSeco < 0. ? -uSeco*smoothstep(.04, .34, (co.r - co.b)/co.g)*step(co.r, co.g) : uSeco;
       if (se*uSeca > .004) diffuseColor.rgb = secado(diffuseColor.rgb, clamp(ruido(vh.xz*.085 + 3.)*.7 + ho*.3, 0., 1.), se)*(1. + .3*uSeca*se*se);`,
   });

@@ -1,12 +1,16 @@
 // El viaducto y el tren: la vía viene del oeste sobre el lago, gira y entra en el espolón de roca junto al pueblo.
 import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { baranda } from './aldea.js';
 import { anden } from './anden.js';
+import { anillo } from './arcos.js';
 import { brillo } from './camino.js';
-import { mate } from './materiales.js';
-import { tela, viste } from './tinta.js';
-import { boca, luzDeBoca } from './tunel.js';
-import { Modelo, paso, semilla } from './util.js';
+import { DURA, humareda, luzDeVia } from './humareda.js';
+import { mate, U } from './materiales.js';
+import { conMenos, oso, pielEntibiada, pielYLinea } from './osos.js';
+import { viste } from './tinta.js';
+import { boca, HUECA, luzDeBoca } from './tunel.js';
+import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
 export const VIA = 6.5; // altura del riel
 const eje = new T.CatmullRomCurve3([[-176, 30.6], [-150, 30.6], [-120, 30.8], [-95, 31.2], [-75, 31.3], [-60, 30.7], [-50.5, 28.6], [-43.5, 25.4], [-39.1, 22.5], [-33.4, 17.6], [-26, 11], [-16, 2]].map(([x, z]) => new T.Vector3(x, VIA, z)), false, 'centripetal');
@@ -29,8 +33,11 @@ const rumbo = (s) => {
   return Math.atan2(-t.z, t.x);
 };
 
+/** (876) El hueco que el túnel abre en el suelo (horada.js). */
+export const HUECO = HUECA && { x: en(BOCA).x, z: en(BOCA).z, ry: rumbo(BOCA) - Math.PI / 2, w: 1.9, h: VIA + 3, piso: VIA - 0.7, hondo: 5 };
 export function viaducto() {
   const m = new Modelo('viaducto'), P = '#d8c7a2', PO = '#b7a37f', PC = '#ecdfc0', vano = 5.4, n = Math.floor((BOCA + 1) / vano), az = semilla(3);
+  const ANILLO = anillo(vano / 2 - 0.62);
   for (let i = 0; i < n; i++) {
     const s = BOCA - (i + 0.5) * vano + 0.4, p = en(s), ry = rumbo(s), L = vano + 0.16, r = vano / 2 - 0.62;
     m.en({ x: p.x, y: 0, z: p.z, ry }, () => {
@@ -38,23 +45,27 @@ export function viaducto() {
       const f = new T.Shape(), alto = VIA - 0.55, base = alto - 0.55 - r;
       f.moveTo(-L / 2, -5).lineTo(-L / 2, alto).lineTo(L / 2, alto).lineTo(L / 2, -5).lineTo(r, -5).lineTo(r, base).absarc(0, base, r, 0, Math.PI, false).lineTo(-r, -5).lineTo(-L / 2, -5);
       m.placa(f, 1.9, P, { z: -0.95, curva: 14 });
-      for (let k = 0; k < 13; k++) {
-        const a = ((k + 0.5) / 13) * Math.PI;
-        m.caja(0.46, k === 6 ? 0.78 : 0.56, 0.16, k % 2 ? PC : '#cdb98f', { x: Math.cos(a) * (r + 0.24), y: base + Math.sin(a) * (r + 0.24), z: 0.98, rz: a - Math.PI / 2 });
-      }
+      m.raso = true; // (874) lo pegado al muro y al tablero: su sombra ya la hacen ellos
+      ANILLO(m, { y: base, z: 0.95 }, i);
       for (const l of [-1, 1]) {
         m.bloque(1.36, 0.3, 0.3, PC, { x: L / 2 - 0.05, y: base - 0.05, z: 1.0 * l, r: 0.05 });
-        if (l > 0) for (let k = 0; k < 4; k++) m.bloque(0.42 + az() * 0.3, 0.26, 0.05, az() < 0.5 ? PO : PC, { x: L / 2 - 0.05 + (az() - 0.5) * 0.5, y: base - 0.6 - k * 0.55, z: 0.97 * l, r: 0.02 });
+        if (l > 0) for (let k = 0; k < 4; k++) m.caja(0.34 + az() * 0.22, 0.26, 0.05, az() < 0.5 ? PO : PC, { x: L / 2 - 0.08 + (az() - 0.5) * 0.44, y: base - 0.6 - k * 0.55, z: 0.955 * l });
       }
+      m.raso = false;
       m.bloque(1.55, 1.0, 2.5, PO, { x: L / 2 - 0.05, y: -0.45, r: 0.12 });
       // El tablero, con su cornisa y la baranda.
       m.bloque(L, 0.34, 2.75, PC, { y: VIA - 0.42, r: 0.06 }).caja(L, 0.12, 2.0, '#8f7c68', { y: VIA - 0.2 });
       for (const l of [-1, 1]) {
         baranda(m, L, 1.28 * l, VIA, P, PC);
-        m.caja(L, 0.09, 0.09, '#5b6570', { y: VIA - 0.05, z: 0.5 * l });
+        m.pegado(() => m.caja(L, 0.09, 0.09, '#5b6570', { y: VIA - 0.05, z: 0.5 * l }));
       }
-      for (let k = 0; k < 8; k++) m.caja(0.26, 0.08, 1.5, '#6b4630', { x: -L / 2 + (k + 0.5) * (L / 8), y: VIA - 0.12 });
+      m.pegado(() => { for (let k = 0; k < 8; k++) m.caja(0.26, 0.08, 1.5, '#6b4630', { x: -L / 2 + (k + 0.5) * (L / 8), y: VIA - 0.12 }); });
     });
+  }
+  // (876) La vía sigue hacia adentro y se pierde en lo oscuro.
+  for (let k = 0; k < 7; k++) {
+    const p = en(BOCA + 0.5 + k * 0.62), g = (a) => `#${new T.Color(a).multiplyScalar(0.62 ** (k + 0.4)).getHexString()}`;
+    m.en({ x: p.x, y: VIA, z: p.z, ry: rumbo(BOCA + 0.5 + k * 0.62) }, () => { m.raso = true; m.caja(0.26, 0.08, 1.5, g('#6b4630'), { y: -0.12 }).caja(0.68, 0.1, 2, g('#8f7c68'), { y: -0.2 }); for (const l of [-1, 1]) m.caja(0.68, 0.09, 0.09, g('#5b6570'), { y: -0.05, z: 0.5 * l, de: 'metal' }); m.raso = false; });
   }
   // La boca del túnel, de sillares, con su farol.
   const b = en(BOCA), rb = rumbo(BOCA), v = new Modelo();
@@ -72,67 +83,9 @@ export function viaducto() {
   return G;
 }
 
-function ruedas(m, xs, r, c = '#2a2f3a') {
-  for (const x of xs) for (const l of [-1, 1]) m.cil(r, r, 0.12, c, { x, y: r, z: 0.56 * l, rx: Math.PI / 2, n: 18 }).cil(r * 0.62, r * 0.62, 0.05, '#e0452f', { x, y: r, z: 0.64 * l, rx: Math.PI / 2, n: 16 }).cil(r * 0.2, r * 0.2, 0.06, '#ffce5a', { x, y: r, z: 0.67 * l, rx: Math.PI / 2, n: 10 });
-}
-/** `suelta`: con la chimenea en su propia pieza, para que un día llegue torcida (666). */
-export function maquina(suelta = false) {
-  const m = new Modelo('tren'), c = suelta ? new Modelo('tren') : m, v = new Modelo(), A = '#1d5f6e', AO = '#17303d', R = '#e0452f', O = '#ffce5a';
-  ruedas(m, [-1.35, -0.45], 0.44);
-  ruedas(m, [0.55, 1.2], 0.3);
-  m.bloque(4.1, 0.26, 1.15, AO, { y: 0.66, r: 0.05 });
-  m.cil(0.6, 0.6, 2.45, A, { x: 0.55, y: 1.35, rz: Math.PI / 2, n: 24 }).cil(0.66, 0.66, 0.2, AO, { x: 1.78, y: 1.35, rz: Math.PI / 2, n: 24 }).cil(0.5, 0.42, 0.1, O, { x: 1.92, y: 1.35, rz: -Math.PI / 2, n: 20 });
-  for (const x of [-0.15, 0.5, 1.15]) m.cil(0.625, 0.625, 0.09, O, { x, y: 1.35, rz: Math.PI / 2, n: 24 });
-  c.torno([[0.2, 0], [0.17, 0.5], [0.24, 0.62], [0.36, 0.82], [0.36, 0.92], [0.27, 0.92], [0.22, 0.7]], AO, suelta ? { y: -0.04, n: 18 } : { x: 1.35, y: 1.86, n: 18 });
-  m.torno([[0.28, 0], [0.26, 0.22], [0.13, 0.38], [0, 0.42]], O, { x: 0.55, y: 1.88, n: 16 });
-  m.torno([[0.19, 0], [0.18, 0.16], [0.09, 0.26], [0, 0.28]], R, { x: -0.05, y: 1.9, n: 14 });
-  m.bloque(1.35, 1.5, 1.35, R, { x: -1.3, y: 1.5, r: 0.07 }).bloque(1.75, 0.14, 1.65, AO, { x: -1.3, y: 2.36, r: 0.06 }).bloque(1.42, 0.12, 1.42, O, { x: -1.3, y: 1.02, r: 0.03 });
-  for (const l of [-1, 1]) v.caja(0.7, 0.55, 0.05, '#4c7f8a', { x: -1.3, y: 1.8, z: 0.68 * l });
-  v.caja(0.05, 0.5, 0.85, '#4c7f8a', { x: -0.62, y: 1.85 });
-  m.pon(new T.CylinderGeometry(0.1, 0.62, 0.7, 4, 1).rotateY(Math.PI / 4).rotateZ(-0.5), R, { x: 2.05, y: 0.4, sz: 1.05, sy: 0.7 });
-  m.cil(0.2, 0.2, 0.2, O, { x: 1.95, y: 2.02, rz: Math.PI / 2, n: 14 });
-  v.cil(0.15, 0.15, 0.05, '#fff6d8', { x: 2.06, y: 2.02, rz: Math.PI / 2, n: 12 });
-  return [m, v, 4.9, c];
-}
-/** Lo ancho de la puerta: que quepa quien baja con todo y sombrero. */
-export const PUERTA_VAGON = 1.28;
-/** Un vagón. Con `abierto`, sin la puerta de este lado y con su hueco de verdad adentro: es el que se usa mientras alguien sube o baja (forasteros.js). */
-export function vagon(color, oscuro, abierto = false) {
-  const m = new Modelo('tren'), v = new Modelo(), C = '#fff0d2';
-  ruedas(m, [-1.35, -0.85, 0.85, 1.35], 0.27);
-  const W = PUERTA_VAGON, h = W / 2;
-  /** Una pieza de lado a lado; si está abierto, en dos mitades y con el fondo detrás. */
-  const tramo = (an, al, f, c, y, r) => {
-    if (!abierto) return m.bloque(an, al, f, c, { y, r });
-    for (const s of [-1, 1]) m.bloque(an / 2 - h, al, f, c, { x: s * (an / 4 + h / 2), y, r });
-    return m.bloque(W + 0.1, al, 0.12, c, { y, z: 0.06 - f / 2, r: 0.02 });
-  };
-  m.bloque(4.2, 0.2, 1.2, '#2a2f3a', { y: 0.6, r: 0.04 });
-  tramo(4.0, 0.82, 1.35, color, 1.12, 0.06);
-  tramo(4.04, 0.1, 1.4, '#ffce5a', 1.5, 0.03);
-  tramo(3.9, 0.72, 1.28, C, 1.88, 0.05);
-  if (abierto) { // por dentro: madera oscura, el piso y la ventana del otro lado
-    m.caja(W, 1.5, 0.03, '#5a3d33', { y: 1.46, z: -0.52 }).caja(W, 0.05, 1.18, '#453029', { y: 0.72, z: 0.06 }).caja(W, 0.04, 1.18, '#2c1f22', { y: 2.21, z: 0.06 });
-    for (const s of [-1, 1]) m.caja(0.03, 1.5, 1.16, '#3a282a', { x: s * (h - 0.005), y: 1.46, z: 0.05 });
-    v.caja(0.62, 0.46, 0.03, '#4c7f8a', { y: 1.86, z: -0.49 });
-  }
-  m.torno([[0.0, 0.36], [0.4, 0.31], [0.72, 0.13], [0.8, 0]], oscuro, { y: 2.22, sx: 2.72, n: 24 }).bloque(4.3, 0.1, 1.56, oscuro, { y: 2.24, r: 0.04 });
-  for (const l of [-1, 1]) {
-    for (const x of [-1.6, -1.01, 1.01, 1.6]) v.caja(0.5, 0.46, 0.05, '#4c7f8a', { x, y: 1.9, z: 0.65 * l });
-    // La puerta, al medio, con su ventanita y su estribo.
-    m.caja(W, 0.07, 0.24, '#2a2f3a', { y: 0.62, z: 0.74 * l });
-    if (abierto && l > 0) { // solo el marco: la hoja la mueve forasteros.js
-      for (const s of [-1, 1]) m.bloque(0.08, 1.52, 0.06, oscuro, { x: s * (h + 0.04), y: 1.47, z: 0.67, r: 0.02 });
-      m.bloque(W + 0.16, 0.08, 0.06, oscuro, { y: 2.19, z: 0.67, r: 0.02 }).caja(W, 0.04, 0.04, '#ffce5a', { y: 0.73, z: 0.66 });
-      continue;
-    }
-    m.bloque(W + 0.16, 1.52, 0.06, oscuro, { y: 1.47, z: 0.67 * l, r: 0.03 }).bloque(W, 1.42, 0.06, color, { y: 1.45, z: 0.69 * l, r: 0.03 }).esfera(0.04, '#ffce5a', { x: 0.5, y: 1.4, z: 0.73 * l, n: 8 });
-    v.caja(0.56, 0.46, 0.04, '#4c7f8a', { y: 1.84, z: 0.72 * l });
-  }
-  m.bloque(0.5, 0.12, 0.2, '#2a2f3a', { x: 2.25, y: 0.6, r: 0.03 });
-  return [m, v, 4.75];
-}
 const VEL = 5.6, CICLO = 64, INI = 20;
+/** (876) Hasta dónde se dibuja cada pieza una vez dentro: detrás de lo oscuro del túnel ya no hace falta. */
+const DENTRO = 5.6;
 /** (543) El tren que se para en el andén: entra como cualquiera, frena, espera y sigue. Los segundos, desde que asoma. */
 const PARA = 113.72, FRENA = 26, ARRANCA = 40, QUIETO = (PARA - FRENA - INI) / VEL;
 export const ALTO = { llega: QUIETO + (2 * FRENA) / VEL, sale: 780, libre: 780 + (2 * ARRANCA) / VEL + 3 };
@@ -144,23 +97,87 @@ const viene = (y) => {
   const w = y - ALTO.sale, ta = (2 * ARRANCA) / VEL;
   return PARA + (w < ta ? (w * w * VEL * VEL) / (4 * ARRANCA) : ARRANCA + (w - ta) * VEL);
 };
-/** El tren y su humo. `mueve(t)` lo lleva por la vía; al entrar en el túnel cada pieza se esconde. */
-export function tren() {
-  const G = new T.Group(), mm = mate(), mv = brillo({ vertexColors: true }), piezas = [];
-  let atras = 0;
-  for (const [m, v, largo] of [maquina(), vagon('#e0563a', '#8f2f2a'), vagon('#1f8f8c', '#155f66'), vagon(tela('ultimoCoche', '#e0563a'), tela('ultimoCoche', '#8f2f2a'))]) {
-    const a = new T.Mesh(m.geometria(), mm), b = new T.Mesh(v.geometria(), mv), g = new T.Group();
-    a.castShadow = a.receiveShadow = true;
-    g.add(a, b);
-    G.add(g);
-    piezas.push([g, atras + (piezas.length ? largo / 2 : 0)]);
-    atras += piezas.length === 1 ? 2.35 : largo;
+/** (876) Cómo cabecea la máquina a los `w` segundos de un tirón: se va hacia adelante y vuelve, cada vez menos. */
+const cabeceo = (w) => (w > 0 && w < 3 ? Math.exp(-w * 1.9) * Math.sin(w * 5.2) : 0);
+/** Mientras no se arma, una forma sin puntos: así quien recorra la escena no tropieza con ella. */
+const VACIA = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(0), 3));
+/** (876) Desde cuántos puntos de pantalla por metro se arma con todo, y con cuántos vuelve a lo sencillo: en la portada son diez. */
+const CERCA = 18, LEJOS = 15;
+/** (876) El tren y su humo. `forma`: la de cada mapa, que llega en su archivo (`tren-vestido.js`, por aparte.js); mientras no está, el tren no sale. Se la da quien lo llama: si la pidiera aquí, en las pruebas este archivo y los de los hermanos se esperarían uno al otro. `mueve(t)` lo lleva por la vía. */
+export function tren(forma = null) {
+  const G = new T.Group(), mv = brillo({ vertexColors: true }), D = [0, 4.725, 9.475, 14.225], piezas = D.map((d) => [new T.Group(), d]);
+  let mm = null, F = null, giran = [], bielas = [], asoman = [], luz = null;
+  // Cada pieza lleva su caja y sus luces de cerca, lo demás de cerca, y la versión de lejos, que es la única que se ve en la portada.
+  piezas.forEach(([g]) => { const a = new T.Mesh(VACIA), b = new T.Mesh(VACIA, mv), fino = new T.Group(), lejos = new T.Group(); a.castShadow = a.receiveShadow = true; a.visible = b.visible = fino.visible = false; g.add(a, b, fino, lejos); g.userData.hecha = 0; g.visible = false; G.add(g); });
+  /** Uno de verdad, que se mueve: el maquinista, y quien saluda desde el último. */
+  const asoma = (g, i, [quien, x, y, z, ry, alto, con]) => { const s = conMenos(0.5, moldes, () => oso(quien, { alto, fase: 0.1 + i * 0.4, con })); s.obj.position.set(x, y, z); s.obj.rotation.y = ry; s.obj.traverse((o) => { o.castShadow = false; if (o.material === pielYLinea()[0]) o.material = pielEntibiada(); }); g.add(s.obj); asoman[i] = s; };
+  const eje1 = (g, x, r, op, lejos) => {
+    const k = JSON.stringify([r, op, lejos]);
+    if (!hechas.has(k)) hechas.set(k, F.alumbra(F.eje(r, op).geometria()));
+    const o = new T.Mesh(hechas.get(k), mm);
+    o.position.set(x, r, 0); o.castShadow = o.receiveShadow = true; g.add(o); giran.push([o, r]);
+  }, hechas = new Map(), moldes = new Map(), forma1 = (m) => F.alumbra(m.geometria(), m.focos);
+  /** Hace la pieza `i`: la de lejos o la de cerca. */
+  function haz(i, lejos) {
+    const [g] = piezas[i], { MAQUINA: Q } = F, [cuerpo, luces, fino, van] = g.children, ejes = lejos ? van : fino, C = i ? F.COCHES[i - 1] : null;
+    F.nivel.lejos = lejos;
+    const { m, v } = C ? C.arma() : (([m, v]) => ({ m, v }))(F.maquina());
+    if (lejos) {
+      m.raso = true; // quien va adentro no hace sombra afuera
+      F.bultos(m, [...(C?.gente ?? []), ...[C ? C.saluda : Q.va].filter(Boolean).map(([, x, y, z, ry, alto]) => ({ x, y, z, ry, alto, como: C ? 'saluda' : 'mira', ...(C ? { ropa: [['bufanda', '#2f8f5b']] } : { ropa: [['capita', '#2f5f8a']], gorra: '#1f5673' }) }))]);
+      m.raso = false;
+      for (const [q, mat] of [[m, mm], [v, mv]]) { const o = new T.Mesh(q === m ? forma1(q) : q.geometria(), mat); o.castShadow = o.receiveShadow = q === m; van.add(o); }
+    } else {
+      cuerpo.geometry = forma1(m); luces.geometry = v.geometria(); cuerpo.material = mm;
+      if (C?.gente?.length) { const { K, partes } = F.pasajeros(C.gente, mergeGeometries); [pielEntibiada(), pielYLinea()[1]].forEach((mat, j) => { if (!partes[j]) return; const o = new T.Mesh(partes[j], mat); o.scale.setScalar(K); fino.add(o); }); }
+      if (C?.saluda) asoma(fino, 1, C.saluda);
+      if (!C) asoma(fino, 0, Q.va);
+    }
+    for (const [x, r, op] of (C ?? Q).ejes) eje1(ejes, x, r, op, lejos);
+    if (!C && Q.motriz) {
+      const { r, xs, brazo, op } = Q.motriz, { junta, larga, embolo } = F.bielas();
+      for (const x of xs) eje1(ejes, x, r, { brazo, ...op }, lejos);
+      if (!lejos) for (const l of [-1, 1]) bielas.push([l, ...[junta?.(l) ?? new Modelo().caja(0.01, 0.01, 0.01, '#000000'), larga(l), embolo(l)].map((x) => { const o = new T.Mesh(forma1(x), mm); o.castShadow = o.receiveShadow = true; fino.add(o); return o; })]);
+    }
+    F.nivel.lejos = false;
+    g.traverse((o) => { if (o.isMesh) { o.layers.mask = hg.layers.mask; o.userData.tanda = lejos && ejes.getObjectById(o.id) ? 'lejos' : 'cerca'; } }); // (869) fuera del espejo del agua, como todo el tren; y cada versión, en su propio montón (una-pieza.js)
+    for (const o of van.children) o.traverse((q) => { q.userData.tanda = 'lejos'; });
+    if (!lejos) g.userData.hecha = 1;
   }
-  // El humo: copos que se montan unos sobre otros, crecen, se quedan atrás y se deshacen. Su sitio sale del tiempo: no guarda nada.
-  const N = 42, hg = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff' }, { brillo: 'vec3 hu = mix(vec3(.90,.91,.93), vec3(.30,.36,.56), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.80,.76), 4.*uNoche*(1. - uNoche)); \n#ifdef USE_COLOR\n hu *= vec3(vColor);\n#endif\n outgoingLight = mix(outgoingLight*.9, hu, .5 + .25*normal.y);' }), N), M = new T.Matrix4(), GRIS = new T.Color();
-  hg.frustumCulled = false;
+  /** Le pone lo suyo a cada pieza: de una vez, lo de lejos; lo de cerca, cuando haga falta o a ratos (`mira`). */
+  function vestir(forma) {
+    F = forma;
+    mm = mate({}, F.TROZOS);
+    piezas.forEach((_, i) => haz(i, true));
+    piezas[0][0].add(luz = luzDeVia(F.MAQUINA.farol)); luz.layers.mask = hg.layers.mask;
+    Object.assign(G.userData.vagon.userData, { abierto: F.abierto, hoja: F.hoja, alumbra: forma1, hazla: () => deCerca(1) });
+  }
+  const ult = { s: 0, t: 0, corre: 0 };
+  const deCerca = (i) => { if (!piezas[i][0].userData.hecha) haz(i, false); };
+  let falta = 40;
+  /**
+   * Cuál de las dos se dibuja. `ojo`, desde dónde se mira; `px`, los puntos de pantalla que ocupa un metro a un metro de distancia; `vivo`: la de cerca se va haciendo a ratos, antes de que alguien
+   * se acerque. La que tiene la puerta abierta o la chimenea suelta va siempre con todo. Devuelve si alguna cambió.
+   */
+  G.userData.mira = (ojo, px, vivo) => {
+    if (!F) return false;
+    let otra = false;
+    if (vivo && --falta < 0) { const i = piezas.findIndex(([g]) => !g.userData.hecha); if (i >= 0) { haz(i, false); falta = 14; otra = i === piezas.length - 1; } else falta = 1e9; }
+    for (const [i, [g]] of piezas.entries()) {
+      if (!g.visible) continue;
+      const k = px / Math.max(1, ojo.distanceTo(g.position)), [cuerpo, luces, fino, van] = g.children, si = Boolean(k > (fino.visible ? LEJOS : CERCA) || (i === 1 && G.userData.vagon.userData.abre) || (!i && chimenea));
+      if (si === fino.visible) continue;
+      if (si) deCerca(i);
+      cuerpo.visible = luces.visible = fino.visible = si; van.visible = !si; otra = true;
+    }
+    // La que acaba de aparecer, como iba: si no, salía un cuadro con las bielas en el suelo y el maquinista sin saludar.
+    if (otra) { rueda(ult.s); viva(ult.t, ult.corre); }
+    return otra;
+  };
+  // (876) El humo: cada bocanada nace chica y densa, se abre, se rompe por los bordes y se deshace. Es un cuadro que mira a quien mira, con el bulto y la sombra de abajo calculados en el sombreador.
+  const N = 18, hg = humareda(N);
   G.add(hg);
-  const PASO = 0.11;
+  const PASO = 0.1;
   /** Por dónde va: de 0, cuando asoma por la izquierda de la portada, a 1, en la boca del túnel; null, si no se ve. `falta`, los segundos hasta que asome. */
   const ASOMA = 74;
   /** Lo que hace a esa hora: `s`, por dónde va la máquina; `antes(e)`, por dónde iba hace `e` segundos; `desde`, cuántos lleva de camino. */
@@ -179,15 +196,30 @@ export function tren() {
   G.userData.sueltaChimenea = (si = true) => {
     const cuerpo = G.children[0].children[0];
     if (si && !chimenea) {
-      const [m, , , c] = maquina(true);
-      entera = cuerpo.geometry; cuerpo.geometry = m.geometria();
-      chimenea = new T.Mesh(c.geometria(), mm); chimenea.position.set(1.35, 1.9, 0); chimenea.castShadow = chimenea.receiveShadow = true; chimenea.layers.mask = cuerpo.layers.mask;
+      const [m, , c] = F.maquina(true), [cx, cy] = F.MAQUINA.chimenea;
+      deCerca(0);
+      entera = cuerpo.geometry; cuerpo.geometry = forma1(m);
+      chimenea = new T.Mesh(forma1(c), mm); chimenea.userData.tanda = 'cerca'; chimenea.position.set(cx, cy - 0.96, 0); chimenea.castShadow = chimenea.receiveShadow = true; chimenea.layers.mask = cuerpo.layers.mask;
       G.children[0].add(chimenea);
-      for (let i = 0; i < N; i++) hg.setColorAt(i, GRIS.setScalar(1)); // desde antes, para que el material ya esté listo
     } else if (!si && chimenea) { G.children[0].remove(chimenea); chimenea.geometry.dispose(); cuerpo.geometry.dispose(); cuerpo.geometry = entera; chimenea = entera = null; }
     return chimenea;
   };
-  G.userData.taller = { piezas, humo: hg, tt: (t) => (t + 14) % CICLO }; // (554) para el ramal de la playa
+  /** Las ruedas dan lo que el tren avanza, y las bielas van con ellas. */
+  const rueda = (s) => {
+    ult.s = s;
+    for (const [o, r] of giran) o.rotation.z = -s / r;
+    if (!bielas.length) return;
+    const { r, xs, brazo, larga: L = 1.22 } = F.MAQUINA.motriz, a = -s / r;
+    for (const [l, junta, larga, emb] of bielas) {
+      const w = a + (l > 0 ? 0 : -Math.PI / 2), px = Math.cos(w) * brazo, py = Math.sin(w) * brazo, x = xs[0] + px;
+      junta.position.set(x, r + py, 0);
+      larga.position.set(x, r + py, 0); larga.rotation.z = Math.asin(-py / L);
+      emb.position.set(x + Math.sqrt(L * L - py * py), r, 0);
+    }
+  };
+  /** Lo que hace la gente que va asomada. */
+  const viva = (t, corre) => { Object.assign(ult, { t, corre }); asoman.forEach((o, i) => { if (o.obj.parent.visible && o.obj.parent.parent.visible) o.anima(t, F.gestos[i](t, corre)); }); };
+  G.userData.taller = { piezas, humo: hg, /** Todo el tren con su forma fina, para retratarlo. */ fino() { piezas.forEach(([g], i) => { deCerca(i); g.children.slice(0, 4).forEach((o, j) => { o.visible = j < 3; }); }); }, tt: (t) => (t + 14) % CICLO, rueda, viva, chimenea: () => F?.MAQUINA.chimenea }; // (554) para el ramal de la playa
   G.userData.va = (t) => {
     const tt = (t + 14) % CICLO, asoma = (ASOMA - INI) / VEL, { s, y } = va(t), k = (s - ASOMA) / (BOCA - ASOMA);
     return { tren: k >= 0 && k <= 1 && !(y > ALTO.llega && y < ALTO.sale) ? k : null, falta: s < 0 ? CICLO : y >= 0 && y < ALTO.libre ? (y < asoma ? asoma - y : CICLO) : (asoma - tt + CICLO) % CICLO };
@@ -200,30 +232,46 @@ export function tren() {
     alto = { R: t - x + hoy };
     return x - hoy;
   };
-  G.userData.vagon = Object.assign(piezas[1][0], { userData: { color: '#e0563a', oscuro: '#8f2f2a' } }); // de donde se bajan
+  G.userData.vagon = Object.assign(piezas[1][0], { userData: {} }); // de donde se bajan
+  G.userData.listo = () => Boolean(F);
+  let tarde = false; // llegó con el valle ya a la vista: espera a que le toque entrar, para no aparecer a media vía
+  if (forma) vestir(forma); else G.userData.vestir = (f) => { if (!F) { vestir(f); tarde = true; } };
   G.userData.mueve = (t) => {
-    const { s, antes, desde, f } = va(t), corre = paso(0, 1.2, s - antes(0.4));
+    if (!F) return;
+    const { s, antes, desde, f } = va(t);
+    if (tarde && s > ASOMA - 8 && s < BOCA + DENTRO + 15) return;
+    tarde = false;
+    const v = (s - antes(0.4)) / 0.4, corre = paso(0, 3, v), [cx, cy] = F.MAQUINA.chimenea;
+    // Lo que se inclina al frenar y al arrancar: el tirón de ahora y los de hace un momento.
+    let tiron = 0;
+    for (let e = 0; e < 2.6; e += 0.2) tiron += (antes(e) - 2 * antes(e + 0.2) + antes(e + 0.4)) * 25 * cabeceo(e + 0.1) * 0.2;
     if (f && chimenea) chimenea.rotation.z = -f(0)[1];
-    piezas.forEach(([g, d]) => {
+    piezas.forEach(([g, d], i) => {
       const q = s - d, p = en(q);
-      g.visible = q < BOCA + 2.5 && q > 6;
+      g.visible = q < BOCA + DENTRO && q > 6;
       if (!g.visible) return;
-      g.position.set(p.x, VIA + Math.sin(t * 9 + d) * 0.012 * corre, p.z);
+      g.position.set(p.x, VIA, p.z);
       g.rotation.y = rumbo(q);
+      for (const o of [g.children[0], g.children[1]]) { o.position.y = Math.sin(t * 9 + d) * 0.01 * corre; o.rotation.z = tope(tiron * (i ? 0.012 : 0.017), -0.03, 0.03); }
     });
+    rueda(s);
+    luz.visible = piezas[0][0].visible && U.uFaroles.value > 0.01;
+    viva(t, corre);
+    const largo = f ? 1 : DURA(); // el de la chimenea torcida se queda como está
     for (let i = 0; i < N; i++) {
-      const k = Math.floor(desde / PASO) - i, edad = desde - k * PASO, vida = edad / (N * PASO), [, tu, da, gris] = f ? f(edad) : [0, 0, 0, 1], sc = antes(edad) + 1.35 + 0.95 * Math.sin(tu), brio = f ? da : paso(0, 2.2, sc - antes(edad + 0.4) - 1.35);
-      if (f || hg.instanceColor) hg.setColorAt(i, GRIS.setScalar(gris));
-      if (sc > BOCA - 0.8 || k < 0 || sc < 10) {
-        hg.setMatrixAt(i, M.makeScale(0, 0, 0));
+      const k = Math.floor(desde / PASO) - i, edad = desde - k * PASO, vida = edad / (N * PASO * largo), [, tu, da, gris] = f ? f(edad) : [0, 0, 0, 1], sale = antes(edad), sc = sale + cx + 0.95 * Math.sin(tu), a = Math.sin(k * 12.9) * 0.5 + 0.5, b = Math.sin(k * 7.7 + 1.3) * 0.5 + 0.5;
+      const brio = f ? da : paso(0, 2.2, sale - antes(edad + 0.4)), tanda = k % 4, golpe = f || brio < 0.3 ? 0.8 : [1, 0.94, 0.74, 0][tanda];
+      if (k < 0 || vida > 1 || sc < 10 || !golpe || sc > BOCA + 10) { hg.userData.pon(i, 0, 0, 0, 0); continue; }
+      const nace = 0.16 + 0.06 * a, r = (nace + (0.62 + 0.36 * a) * vida ** 0.62) * golpe * (f ? 0.32 + 0.68 * brio : 0.45 + 0.55 * brio), alza = 0.7 * (1 - Math.exp(-vida * 6)) + 1.15 * vida * largo;
+      if (sc > BOCA - 0.7) { // lo que echa ya adentro sale por la boca, cada vez menos
+        const p = en(BOCA - 0.3), g = rumbo(BOCA - 0.3), u = vida * (1.6 + a), lejos = (sc - BOCA) / 10;
+        hg.userData.pon(i, p.x - Math.cos(g) * u + (b - 0.5) * 1.1, VIA + 2.35 + 1.9 * vida + 0.3 * a, p.z + Math.sin(g) * u + (a - 0.5) * 0.8, r * 0.62 * paso(0.04, 0.2, vida), vida, a, 0.7 * (1 - lejos), gris);
         continue;
       }
-      const p = en(sc), a = Math.sin(k * 12.9) * 0.5 + 0.5, r = (0.34 + Math.sqrt(vida) * (0.6 + a * 0.42)) * (1 - paso(0.72, 1, vida)) * (f ? 0.08 + 0.92 * brio : 0.42 + 0.58 * brio); // parado, apenas resopla
-      M.makeScale(r, r * 0.92, r).setPosition(p.x - vida * (f ? 3.4 : 1.1) - (f ? 0.95 * Math.sqrt(vida) : 0) + (a - 0.5) * 0.7 * vida, VIA + 2.85 - 0.95 * (1 - Math.cos(tu)) + Math.sqrt(vida) * 2.3 + Math.sin(k * 5.1) * 0.35 * vida, p.z + Math.sin(k * 7.7) * 0.5 * vida);
-      hg.setMatrixAt(i, M);
+      const p = en(sc);
+      hg.userData.pon(i, p.x - vida * (f ? 3.4 : 1.3) - (f ? 0.95 * Math.sqrt(vida) : 0) + (a - 0.5) * 0.8 * vida, VIA + cy + 0.05 - 0.95 * (1 - Math.cos(tu)) + alza + (b - 0.5) * 0.5 * vida, p.z + (b - 0.5) * 0.9 * vida, r, vida, a, mezcla(0.96, 0.8, vida) * (f ? 0.3 + 0.7 * brio : 1), gris);
     }
     hg.instanceMatrix.needsUpdate = true;
-    if (hg.instanceColor) hg.instanceColor.needsUpdate = true;
   };
   return G;
 }

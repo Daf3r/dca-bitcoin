@@ -38,12 +38,16 @@ function revisa(o, marca, limite) {
 
 // (792) El letrero de la tele: con su tramo guardado, ninguna planta queda
 // delante de las tablas ni partida entre dos tramos, en sus tres claros.
+// (875) El pasto bajo de la franja de adelante no se guarda: no pasa de 80 cm
+// y crece por delante, así que de las tablas solo roza el pie.
 function despeja(P, g, piso, mundo) {
   const p = g.attributes.position,
     ix = g.index.array,
+    raiz = g.attributes.raiz,
     cortes = P.tramos.value.toArray();
   const tramo = x => cortes.filter(t => x > t).length;
   for (let i = 0; i < ix.length; i += 3) {
+    if (raiz.getX(ix[i]) > P.SE_QUEDA) continue;
     const t = tramo(p.getX(ix[i]));
     assert.ok(t === tramo(p.getX(ix[i + 1])) && t === tramo(p.getX(ix[i + 2])), mundo + ': una mata partida en ' + p.getX(ix[i]));
   }
@@ -51,6 +55,10 @@ function despeja(P, g, piso, mundo) {
   for (const [claro, [cx]] of Object.entries(P.CLAROS)) {
     for (let i = 0; i < p.count; i++) {
       const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+      if (raiz.getX(i) > P.SE_QUEDA) {
+        if (Math.abs(x - cx) < 8.4) assert.ok(y - piso(x, z) < 0.8, `${mundo}: el pasto bajo tapa el letrero en ${x}, ${z}`);
+        continue;
+      }
       const baja = dejaVer[claro].includes(tramo(x)) ? P.HONDO : 0;
       if (baja || Math.abs(x - cx) < 8.4) assert.ok(y - baja < piso(x, z), `${mundo}: algo asoma ante el letrero ${claro} en ${x}, ${z}`);
     }
@@ -63,6 +71,7 @@ for (const mundo of ['valle', 'reino', 'remiendo']) {
     `
     export { bordeDelPrado, GUARDA, guarda, HONDO, tramos } from './bancales.js';
     export { CLAROS } from './letrero-tele.js';
+    export { SE_QUEDA } from './pasto-bajo.js';
     export { materialSuelo } from './suelo.js';
     export { lejosDelLago } from './lejos-del-lago.js';
     export { perfil } from './perfil-del-lago.js';
@@ -122,7 +131,10 @@ for (const mundo of ['valle', 'reino', 'remiendo']) {
       const piel = new Set(lejos.geometry.attributes.tramo.array.map(k => Math.floor((k % 32) / 4)));
       for (const i of [1, 2, 3, 4, 5]) assert.ok(piel.has(i));
     }
-    assert.ok(lejos.geometry.boundingBox.max.z - lejos.geometry.boundingBox.min.z > 30);
+    // El fondo se mide contra la distancia: (878) en Remiendo pasó de 555 a 480 m
+    // con el mismo tamaño a la vista, así que en metros todo mide un poco menos.
+    const { max, min } = lejos.geometry.boundingBox;
+    assert.ok((max.z - min.z) / P.perfil.d > 0.054, `${mundo}: el paisaje de lejos quedó plano`);
     let libero = false;
     raices.value.addEventListener('dispose', () => {
       libero = true;

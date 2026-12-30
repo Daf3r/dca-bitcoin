@@ -7,8 +7,8 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-/** Un miércoles y un domingo corrientes; y, ese mismo miércoles, con «Tú» parado junto a la bodega (salen por detrás de las casas) y junto a la escuela (le dan la vuelta). Tras la @, su altitud. */
-const pedidos = process.argv.slice(2), DIAS = pedidos.length ? pedidos : ['2026-11-18', '2027-02-07', '2026-11-18@.312', '2026-11-18@.165'];
+/** Un miércoles y un domingo corrientes; un miércoles de diciembre, con el portal en la plaza (878); y, ese mismo miércoles, con «Tú» parado junto a la bodega (salen por detrás de las casas) y junto a la escuela (le dan la vuelta). Tras la @, su altitud. */
+const pedidos = process.argv.slice(2), DIAS = pedidos.length ? pedidos : ['2026-11-18', '2026-12-16', '2027-02-07', '2026-11-18@.312', '2026-11-18@.165'];
 const s = await servidor('hoy'), b = await chromium.launch();
 const hora = (/** @type {number} */ x) => new Date(x * 1000).toISOString().slice(11, 21);
 let mal = 0;
@@ -113,6 +113,8 @@ try {
     await p.addInitScript(appSinTarjeta);
     await p.goto(s.url + ruta);
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
+    // Los diez del reino bajan después de pintar: sin esperarlos, la plaza se mira a veces con ellos y a veces sin ellos.
+    if (process.env.MUNDO === 'reino') { await p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/valle-3d-los-diez') && r.responseEnd > 0), null, { timeout: 180000 }); await p.waitForTimeout(500); }
     return { p, cerrar };
   };
   const [con, sin] = await Promise.all([abre('/'), abre('/?hermanos=0')]);

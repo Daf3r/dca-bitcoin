@@ -47,7 +47,7 @@ function toalla(m, x, z, ry, a, b) {
   for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) { const u = (i / n - 0.5) * L, v = (j / k - 0.5) * W, px = x + v * c + u * s, pz = z - v * s + u * c; pos.push(px, arena(px, pz) + 0.06, pz); tono[i % 4 < 2 ? 0 : 1].toArray(col, col.length); if (i < n && j < k) { const q = i * (k + 1) + j, r = q + k + 1; ix.push(q, r, q + 1, q + 1, r, r + 1); } }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals();
-  m.pon(g, new Float32Array(col));
+  m.pon(g, new Float32Array(col), { de: 'tela' });
 }
 /** Dónde está cada cosa. */
 const CASTILLO = aqui(-70.6, 3.4), SOMBRA = aqui(-64.9, 7.6), JUEGO = [aqui(-56.2, 6.4), aqui(-49.9, 5.8)];
@@ -69,12 +69,20 @@ function enseres() {
 }
 /** Lo que va en el techo del vagón: una llanta, la sombrilla cerrada, la hielera y un cesto. */
 function equipaje() {
-  const m = new Modelo();
+  const m = new Modelo(), MAD = '#8a5a34', CESTA = '#c9a25c', LONA = '#fff6e6', AZUL = '#2f8fb8';
   m.en({ y: 2.56 }, () => {
-    m.pon(new T.TorusGeometry(0.42, 0.16, 12, 28).rotateX(PI / 2), (x, _y, z) => (floor(((atan2(z, x) + PI) / (2 * PI)) * 8 - 1e-4) % 2 ? '#e8505a' : '#fff6e6'), { x: -1.15, y: 0.2 });
-    m.bloque(0.74, 0.44, 0.56, '#2f8fb8', { x: 0.05, y: 0.26, r: 0.06 }).bloque(0.78, 0.08, 0.6, '#fff6e6', { x: 0.05, y: 0.5, r: 0.03 });
-    m.cil(0.13, 0.09, 1.5, (_x, y) => (floor(y * 6 + 40) % 2 ? '#ffb52e' : '#fff6e6'), { x: 1.15, y: 0.2, z: -0.16, rz: PI / 2, n: 10 }).cil(0.02, 0.02, 1.9, '#8a5a34', { x: 1.15, y: 0.2, z: -0.16, rz: PI / 2, n: 6 });
-    m.cil(0.24, 0.3, 0.36, '#c9a25c', { x: 0.98, y: 0.2, z: 0.26, n: 14 });
+    // El salvavidas de lona, con su cabo sujeto por cuatro vueltas.
+    m.pon(new T.TorusGeometry(0.33, 0.13, 12, 32).rotateX(PI / 2), (x, _y, z) => (floor(((atan2(z, x) + PI) / (2 * PI)) * 8 - 1e-4) % 2 ? '#e8505a' : LONA), { x: -1.12, y: 0.17, de: 'tela' });
+    m.tubo(Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * 2 * PI, r = 0.48 + 0.035 * abs(sin(a * 2)); return [-1.12 + cos(a) * r, 0.17 - 0.03 * abs(sin(a * 2)), sin(a) * r]; }), 0.018, CESTA, { n: 5, tramos: 48 });
+    // La hielera de madera pintada: dos listones, sus herrajes y el asa.
+    m.bloque(0.74, 0.44, 0.56, AZUL, { x: 0.05, y: 0.26, r: 0.05, de: 'madera' }).bloque(0.78, 0.09, 0.6, LONA, { x: 0.05, y: 0.51, r: 0.03, de: 'madera' });
+    for (const x of [-0.22, 0.32]) m.bloque(0.05, 0.46, 0.585, '#d8b25a', { x, y: 0.26, r: 0.01, de: 'metal' });
+    for (const l of [-1, 1]) m.tubo([[-0.1, 0.32, 0.28 * l], [-0.1, 0.25, 0.33 * l], [0.2, 0.25, 0.33 * l], [0.2, 0.32, 0.28 * l]], 0.018, CESTA, { n: 5, tramos: 12 });
+    // La sombrilla cerrada, con los pliegues de la tela y su cinta.
+    m.cil(0.13, 0.085, 1.42, (_x, y) => (floor(y * 6 + 40) % 2 ? '#ffb52e' : LONA), { x: 1.15, y: 0.17, z: -0.17, rz: PI / 2, n: 12, de: 'tela' }).cil(0.022, 0.022, 1.9, MAD, { x: 1.15, y: 0.17, z: -0.17, rz: PI / 2, n: 6, de: 'madera' }).cil(0.122, 0.122, 0.07, '#e8505a', { x: 0.98, y: 0.17, z: -0.17, rz: PI / 2, n: 12 });
+    // El cesto, con su orilla, el asa y el mantel que asoma.
+    m.cil(0.25, 0.2, 0.34, CESTA, { x: 0.98, y: 0.19, z: 0.27, n: 16, de: 'cesto' }).tubo(Array.from({ length: 17 }, (_, i) => { const a = (i / 16) * 2 * PI; return [0.98 + cos(a) * 0.25, 0.36, 0.27 + sin(a) * 0.25]; }), 0.025, '#a97f3f', { n: 5, tramos: 24 });
+    m.tubo([[0.74, 0.36, 0.27], [0.79, 0.56, 0.27], [0.98, 0.64, 0.27], [1.17, 0.56, 0.27], [1.22, 0.36, 0.27]], 0.02, '#a97f3f', { n: 5, tramos: 16 }).esfera(0.2, '#e8505a', { x: 0.98, y: 0.35, z: 0.27, sy: 0.4, n: 10, de: 'tela' });
   });
   return enCapa(arma(m));
 }

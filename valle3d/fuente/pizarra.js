@@ -21,7 +21,7 @@ export function pendon(m, x, y, z, w = 0.6, h = 1.5, ry = 0) {
   m.en({ x, y, z, ry }, () => {
     m.cil(0.035, 0.035, w + 0.24, '#8a5a34', { rz: PI / 2, n: 6 });
     for (const s of [-1, 1]) m.esfera(0.07, ORO, { x: s * (w / 2 + 0.14), n: 7 });
-    m.placa(f(w, h, w * 0.32), 0.03, ORO, { z: -0.015, bisel: 0.001 }).placa(f(w * 0.84, h - w * 0.12, w * 0.3), 0.03, ANILES[0], { z: 0.012, bisel: 0.001 });
+    m.placa(f(w, h, w * 0.32), 0.03, ORO, { z: -0.015, bisel: 0.001, de: 'tela' }).placa(f(w * 0.84, h - w * 0.12, w * 0.3), 0.03, ANILES[0], { z: 0.012, bisel: 0.001, de: 'tela' });
     m.caja(w * 0.13, h * 0.62, 0.02, ORO, { y: -h * 0.36, z: 0.05 });
   });
 }
@@ -31,7 +31,7 @@ export function chapitel(m, r, alto, n, caras, { y = 0, p = 1, vuela = 0.07, ry 
   for (let i = 0; i < n; i++) {
     const g = new T.CylinderGeometry(q((i + 1) / n), q(i / n) + vuela, alto / n, caras, 1, true).toNonIndexed();
     g.computeVertexNormals();
-    m.pon(g, ANILES[i % 5], { y: y + (alto * (i + 0.5)) / n, ry });
+    m.pon(g, ANILES[i % 5], { y: y + (alto * (i + 0.5)) / n, ry, de: 'tejuela' }); // (878) de tejuelas: de cerca eran conos lisos
   }
 }
 /** Una torre redonda, para las orillas del pueblo: hiladas de piedra trabadas, dos ventanas, saeteras y una hiedra que le trepa por un lado. (659) Antes era un cilindro liso. */
@@ -139,7 +139,9 @@ export const encala = (color) => { const cal = mezclaColor(color, '#f4ead2', 0.4
 export function buhardilla(m, v, x, y, z, cal, semi) {
   const g = 1.9, u = 2;
   m.pon(prisma(g, u, 1.5), cal, { x, y, z: z - 0.85 });
-  for (const k of [-1, 1]) m.bloque(hypot(u, g / 2) + 0.42, 0.13, 2, ANILES[(semi + (k > 0 ? 1 : 0)) % 5], { x: x + k * (g / 4 + 0.1), y: y + u / 2 + 0.02, z: z - 0.68, rz: -k * atan2(u, g / 2), r: 0.03 });
+  // (878) Su techito, en cuatro hileras de pizarra que se montan una sobre otra, como el tejado de la casa.
+  const L = hypot(u, g / 2) + 0.42;
+  for (const k of [-1, 1]) m.en({ x: x + k * (g / 4 + 0.1), y: y + u / 2 + 0.02, z: z - 0.68, rz: -k * atan2(u, g / 2) }, () => { for (let i = 0; i < 4; i++) m.caja(L / 4 + 0.05, 0.09, 2 + (i % 2) * 0.05, ANILES[(semi + i + (k > 0 ? 1 : 0)) % 5], { x: k * (i - 1.5) * (L / 4), y: 0.03, rz: k * 0.09 }); });
   ventanaArco(m, v, x, y + 0.62, z - 0.06, 0.5, 0.78, VIGA, 0);
   m.pon(new T.ConeGeometry(0.09, 0.5, 6), ORO, { x, y: y + u + 0.4, z: z + 0.2 });
 }

@@ -32,5 +32,13 @@ export function sitios() {
     return { x: q.p.x + q.w.x * d * l + dx / 1000, y: q.p.y + q.k * d * l + 0.06 - (obra.detalle < 1 ? ligero : entero) / 1000, z: q.p.z + q.w.z * d * l + dz / 1000, s: largos[i] };
   });
 }
-/** Un farolito de verdad: su pie, el poste, el platito, el vidrio apagado y su techito. Apagado también se ve que es un farol. */
-export const poste = () => new Modelo().cil(0.15, 0.12, 0.16, '#33424e', { y: 0.06, n: 7 }).cil(0.055, 0.07, 0.72, '#3c4d5a', { y: 0.44, n: 6 }).cil(0.08, 0.17, 0.09, '#33424e', { y: 0.79, n: 7 }).cil(0.12, 0.12, 0.27, '#c3ced1', { y: 0.96, n: 7 }).cil(0.24, 0.04, 0.17, '#33424e', { y: 1.17, n: 7 }).geometria();
+/** Un farol de costurera: el pie es un carrete con su hilo; el fuste, una aguja; el platito, un botón, y el sombrero, un dedal. */
+export function poste() {
+  const m = new Modelo(), P = '#a8773f', A = '#b9c4cc';
+  // (876) Son setenta y seis: lo que tapa la pieza de al lado no lleva tapas, y de lejos lo redondo no pide más caras.
+  const sin = { abierto: true };
+  m.cil(0.155, 0.115, 0.08, P, { y: 0.02, n: 11 }).cil(0.085, 0.085, 0.17, '#25a672', { y: 0.13, n: 8, ...sin }).cil(0.105, 0.105, 0.05, '#3cc98d', { y: 0.13, n: 8 }).cil(0.135, 0.12, 0.06, P, { y: 0.24, n: 9 }); // el pie, no más ancho que el de siempre: así asienta en cada losa (ASIENTOS)
+  m.cil(0.026, 0.05, 0.56, A, { y: 0.52, n: 6, ...sin }).cil(0.12, 0.17, 0.06, '#e9b95a', { y: 0.79, n: 9 }).cil(0.12, 0.12, 0.27, '#c3ced1', { y: 0.96, n: 8, ...sin });
+  m.cil(0.2, 0.21, 0.05, '#e9b95a', { y: 1.1, n: 10 });
+  return m.torno([[0.175, 0], [0.165, 0.07], [0.178, 0.08], [0.16, 0.15], [0.135, 0.25], [0.05, 0.27]], ['#5d6d7a', '#a9b7c1'], { y: 1.12, n: 10 }).cil(0.055, 0.055, 0.012, '#a9b7c1', { y: 1.39, n: 6 }).geometria();
+}

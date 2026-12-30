@@ -2,10 +2,8 @@
 // los pinos, y los cohetes de las doce. Se arma la primera vez que hace falta y se guarda o se saca entera.
 import { ALERO } from './quiosco.js';
 import * as T from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
 import { mate, NIEBLA, U } from './materiales.js';
-import { AHORRA } from './mundo.js';
 import { ALEROS, PISO, PUERTAS } from './pueblo.js';
 import { altura, camino, rellanos } from './terreno.js';
 import { mezcla, Modelo, semilla } from './util.js';
@@ -20,12 +18,12 @@ export const NACE = [-23.6, 107.6];
  * `fuego`: son velas y no bombillas, y siguen cuando se va la luz. `entra`: un uniforme de 0 a 1 con que crecen al ponerlas. */
 export function luces(lista, { fuego = false, entra = { value: 1 } } = {}) {
   const viva = fuego ? 'uNoche' : 'uFaroles';
-  const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = mergeVertices(new T.IcosahedronGeometry(1, AHORRA ? 0 : 1).deleteAttribute('uv'));
+  const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = new T.CircleGeometry(1.03, 12).deleteAttribute('uv').deleteAttribute('normal'); // (874) un disco que mira siempre a quien ve, pintado como bola: redondo de cerca y ocho veces más liviano
   const cuerpo = new T.InstancedMesh(g, new T.ShaderMaterial({
     uniforms: { ...U, uEntra: entra },
-    vertexShader: `varying vec3 vC, vN, vMundo; varying float vT; uniform float uTiempo, uEntra; void main(){ vec4 p = instanceMatrix*vec4(position*uEntra, 1.); vMundo = (modelMatrix*p).xyz; vN = normal; vC = instanceColor;
-      vec3 o = instanceMatrix[3].xyz; float f = o.x*3.7 + o.y*5.1 + o.z*2.3; vT = .62 + .38*sin(uTiempo*2.1 + f); gl_Position = projectionMatrix*viewMatrix*vec4(vMundo, 1.); }`,
-    fragmentShader: `varying vec3 vC, vN, vMundo; varying float vT; uniform vec3 uLuz; ${NIEBLA} void main(){ float l = .62 + .38*max(dot(normalize(vN), normalize(vec3(.4,.8,.45))), 0.);
+    vertexShader: `varying vec2 vP; varying vec3 vC, vMundo; varying float vT; uniform float uTiempo, uEntra; void main(){ vec3 o = instanceMatrix[3].xyz; float R = instanceMatrix[0].x*uEntra; vMundo = (modelMatrix*vec4(o, 1.)).xyz; vP = position.xy; vC = instanceColor;
+      vec4 p = viewMatrix*vec4(vMundo, 1.); p.xyz += vec3(vP.x*R, vP.y*R*1.2, R*.7); float f = o.x*3.7 + o.y*5.1 + o.z*2.3; vT = .62 + .38*sin(uTiempo*2.1 + f); gl_Position = projectionMatrix*p; }`,
+    fragmentShader: `varying vec2 vP; varying vec3 vC, vMundo; varying float vT; uniform vec3 uLuz; ${NIEBLA} void main(){ vec3 n = (vec4(vP, sqrt(max(1. - dot(vP, vP), 0.)), 0.)*viewMatrix).xyz; float l = .62 + .38*max(dot(n, normalize(vec3(.4,.8,.45))), 0.);
       vec3 dia = vC*l*mix(vec3(1.), uLuz, .3), noche = mix(vC*1.25, vec3(1.,.96,.86), .28)*(.55 + .75*vT); gl_FragColor = vec4(conNiebla(mix(dia, noche, ${viva}), vMundo), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -125,9 +123,9 @@ export function arbol(m, v, lu, [X, Y, Z], alto) {
       // Las esferas cuelgan de las puntas, y una guirnalda dorada da la vuelta.
       for (let k = 0; k < picos; k += i > 3 ? 1 : 2) {
         const a = (k * 6.283 - i * 1.3) / picos, q = r * 1.1, rr = mezcla(0.27, 0.17, t0), c = [ROJO, ORO, '#3f8fe0', '#fff1dc', '#e0559a'][(k / (i > 3 ? 1 : 2) + i) % 5];
-        m.esfera(rr, c, { x: Math.sin(a) * q, y: y - rr * 0.75 - 0.2 * h, z: Math.cos(a) * q, n: 12 }).cil(rr * 0.3, rr * 0.3, rr * 0.35, '#c99a3a', { x: Math.sin(a) * q, y: y + rr * 0.3 - 0.2 * h, z: Math.cos(a) * q, n: 6 });
+        m.esfera(rr, c, { x: Math.sin(a) * q, y: y - rr * 0.75 - 0.2 * h, z: Math.cos(a) * q, n: 10 }).cil(rr * 0.3, rr * 0.3, rr * 0.35, '#c99a3a', { x: Math.sin(a) * q, y: y + rr * 0.3 - 0.2 * h, z: Math.cos(a) * q, n: 6 });
       }
-      if (i < F - 1) m.tubo(Array.from({ length: 25 }, (_, k) => { const a = (k / 24) * 6.283, q = r * 0.71 + 0.1; return [Math.sin(a) * q, y + h * 0.33 - 0.12 * h * Math.abs(Math.sin(a * 3 + i)), Math.cos(a) * q]; }), 0.075, ORO, { n: 6, tramos: 60, cerrado: true });
+      if (i < F - 1) m.tubo(Array.from({ length: 25 }, (_, k) => { const a = (k / 24) * 6.283, q = r * 0.71 + 0.1; return [Math.sin(a) * q, y + h * 0.33 - 0.12 * h * Math.abs(Math.sin(a * 3 + i)), Math.cos(a) * q]; }), 0.075, ORO, { n: 5, tramos: 42, cerrado: true });
     }
     // La estrella.
     v.en({ x: X, y: Y, z: Z }, () => estrella(v, 1.0, 0.43, 0.3, { y: alto + 0.7, ry: -0.2 }));
@@ -198,11 +196,24 @@ function nacimiento(m, v, ve, x, y, z, ry, s) {
   }));
 }
 /** Una flor de pascua en su maceta. */
+let hojita;
+/** (874) Una hoja de pascua: en punta, doblada por la vena y con la punta caída. Mide 1 de largo y 2 de ancho, con sus dos caras. */
+const HOJA = () => {
+  if (hojita) return hojita;
+  const L = [[0, 0.16, 0], [0.24, 0.8, 0.07], [0.52, 1, 0.08], [0.78, 0.5, 0.02], [1, 0, -0.1]], q = [], i = [];
+  for (const cara of [0, 1]) for (const [z, w, y] of L) q.push(-w, y + w * 0.13 - cara * 0.03, z, 0, y - cara * 0.03, z, w, y + w * 0.13 - cara * 0.03, z);
+  for (let k = 0; k < 4; k++) for (const [d, da] of [[0, 1], [15, 0]]) for (const l of [0, 1]) {
+    const a = d + k * 3 + l, b = a + 1, c = a + 3, e = b + 3, t = k < 3 ? [[a, c, b], [b, c, e]] : [[a, c, b]]; // en la punta las dos esquinas son la misma
+    for (const [u, v, w] of t) i.push(...(da ? [u, v, w] : [u, w, v]));
+  }
+  hojita = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(q, 3)); hojita.setIndex(i); hojita.computeVertexNormals();
+  return hojita;
+};
 function pascua(m, x, y, z, s, semi) {
   const az = semilla(semi);
   m.en({ x, y, z, s }, () => {
     m.torno([[0, 0], [0.34, 0], [0.46, 0.5], [0.52, 0.52], [0.52, 0.62], [0.4, 0.6], [0, 0.55]], '#c9683f', { n: 18 });
-    const hoja = (a, alza, l, w, c, y0) => m.en({ y: y0, ry: a, rx: 0 }, () => m.pon(new T.SphereGeometry(1, 8, 6), c, { z: l * 0.5 * Math.cos(alza), y: l * 0.5 * Math.sin(alza), rx: -alza, sx: w, sy: 0.035, sz: l * 0.55 }));
+    const hoja = (a, alza, l, w, c, y0) => m.en({ y: y0, ry: a, rx: 0 }, () => m.pon(HOJA(), c, { rx: -alza, sx: w, sy: l * 0.5, sz: l * 1.06 }));
     for (let i = 0; i < 9; i++) hoja(i * 0.698 + az() * 0.3, 0.12 + az() * 0.2, 0.82, 0.22, i % 2 ? '#2c7d50' : '#246b44', 0.66);
     for (const [fx, fz, fy, k] of [[0, 0, 0.98, 1], [0.36, 0.16, 0.84, 0.78], [-0.34, 0.2, 0.86, 0.8], [0.04, -0.36, 0.86, 0.75]]) m.en({ x: fx, z: fz, y: fy - 0.66, s: k }, () => {
       for (let i = 0; i < 7; i++) hoja(i * 0.8976 + az() * 0.2, 0.34, 0.56, 0.16, i % 2 ? '#e2352f' : '#c92330', 0.66);
@@ -214,9 +225,9 @@ function pascua(m, x, y, z, s, semi) {
 /** Una corona de pino con su moño. */
 export function corona(m, x, y, z, ry, r = 0.36) {
   m.en({ x, y, z, ry }, () => {
-    m.pon(new T.TorusGeometry(r, r * 0.3, 8, 20), VERDE);
+    m.pon(new T.TorusGeometry(r, r * 0.3, 6, 16), VERDE);
     for (let i = 0; i < 9; i++) m.esfera(r * 0.13, i % 3 ? ROJO : ORO, { x: Math.cos(i * 0.698) * r, y: Math.sin(i * 0.698) * r, z: r * 0.27, n: 6 });
-    for (const s of [-1, 1]) m.pon(new T.TorusGeometry(r * 0.24, r * 0.085, 6, 12), ROJO, { x: s * r * 0.26, y: -r * 0.98, z: r * 0.3, rz: s * 0.5, sy: 0.7 }).bloque(r * 0.16, r * 0.55, 0.03, ROJO, { x: s * r * 0.16, y: -r * 1.35, z: r * 0.3, rz: s * 0.3, r: 0.01 });
+    for (const s of [-1, 1]) m.pon(new T.TorusGeometry(r * 0.24, r * 0.085, 5, 9), ROJO, { x: s * r * 0.26, y: -r * 0.98, z: r * 0.3, rz: s * 0.5, sy: 0.7 }).bloque(r * 0.16, r * 0.55, 0.03, ROJO, { x: s * r * 0.16, y: -r * 1.35, z: r * 0.3, rz: s * 0.3, r: 0.01 });
   });
 }
 

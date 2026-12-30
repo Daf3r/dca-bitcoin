@@ -4,7 +4,7 @@ import * as T from 'three';
 import * as teja from '../aldea.js';
 import { casaDeAdobe, casaDelPuerto, casaDeNieve, casaDeRama, torreDeCiudad } from './casas.js';
 import { casa as casaDePizarra } from './pizarra.js';
-import { follaje, PISO } from './pueblo.js';
+import { PISO } from './pueblo.js';
 import { nieveDelBordillo } from './suelo-plaza.js';
 import { altura } from './terreno.js';
 import { traduce, viste } from './tinta.js';
@@ -100,12 +100,7 @@ function capitas(m) {
   m.pon(g, (_x, _y, _z, i) => C[i], { x, y, z, ry: hacia });
   m.en({ x, y, z, ry: hacia }, () => { m.tubo([[-0.76, 0.02, 0.02], [0, -0.02, 0.06], [0.76, 0.02, 0.02]], 0.1, '#e9b95a', { n: 6, tramos: 8 }).torno([[0, 0], [0.2, 0], [0.2, 0.07], [0, 0.09]], '#f3d58a', { y: -0.05, z: 0.13, rx: Math.PI / 2, n: 12 }); for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 4.5 - 1; m.bloque(0.15, 0.05, 0.03, '#f7e8c2', { x: u * 1.13, y: -al + 0.2 - 0.08 * Math.cos(u * 9), z: 0.06 + 0.12 * Math.sin(u * 11), r: 0.01 }); } });
 }
-/** (666) Una rama más de la ceiba, hacia la plaza: de ella cuelga quien trepa cuando el cartero le alcanza una carta (guiones-diez.js: `RAMA`). Sin ella, su hilo salía del aire. */
-function ramaAlta(m, hojas) {
-  m.tubo([[-38.8, PISO + 4.5, 91.7], [-37.8, PISO + 6.2, 93.4], [-36.6, PISO + 7.2, 95.6], [-35.5, PISO + 7.5, 97.4]], (t) => 0.38 - 0.24 * t, '#8f7760', { n: 8, tramos: 12 });
-  for (const [x, y, z, r, s] of [[-35.5, 7.7, 97.5, 0.95, 1], [-36.3, 7.9, 96.3, 1.15, 2], [-34.9, 7.9, 96.7, 0.8, 3], [-37.2, 8.1, 95, 1.3, 4]]) follaje(hojas, x, PISO + y, z, r, ['#3d7f3f', '#7fb552'], s);
-}
-export const adornaPlaza = (m, v, _hal, hojas) => { cosidas(m, v); nieveDelBordillo(m); capitas(m); ramaAlta(m, hojas); }, adornaEscuela = (_m, _W, _D) => {};
+export const adornaPlaza = (m, v) => { cosidas(m, v); nieveDelBordillo(m); capitas(m); }, adornaEscuela = (_m, _W, _D) => {};
 
 /** Piedra y pizarra del reino: el cuartel, su torre y el palomar (668). */
 export const PIEDRA = ['#c9c2b0', '#b9b1a0', '#d6cfbd', '#aba392'], PIZARRA = ['#3f5f94', '#4a6da6', '#36527f', '#5479b2'];

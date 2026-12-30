@@ -2,12 +2,15 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const b = await chromium.launch(), s = await servidor('anio');
 try {
   for (const tresd of ['', '3d']) {
     const { p, abrir, foto, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, hora: 10, config: { tresd } });
     p.setDefaultTimeout(90000);
+    // Se mira dónde queda y si se ve, no sus colores: sin pintar cada píxel a mano, la vuelta del 3D no depende de lo cargada que esté la máquina.
+    if (tresd) { await p.addInitScript(sinTarjeta); await p.addInitScript(appSinTarjeta); }
     await abrir();
     if (tresd) await p.waitForSelector('html[data-tresd]', { state: 'attached' });
     await p.evaluate(() => document.querySelector('#pestanas [data-pestana="historia"]').click());

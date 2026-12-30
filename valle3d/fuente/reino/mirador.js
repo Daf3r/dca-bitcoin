@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { oso } from './osos.js';
 import { mate } from './materiales.js';
+import { PROPIOS } from './lumbres.js';
 import { paso } from './util.js';
 import { balcon } from './balcon.js';
 import { ACTOS } from './actos-mirador.js';
@@ -40,19 +41,21 @@ const inicios = [0];
 for (const i of programa) inicios.push(inicios.at(-1) + ACTOS[i].duracion + entre);
 const ciclo = inicios.at(-1);
 
+// (878) Los pliegues van en la tela y no en la malla: con tres puntos por pliegue, cerrado era un tambor liso. Siguen a la hoja cuando se recoge, y con ella las estrellas bordadas.
+const PANA = {
+  liso: true, cabezaV: 'varying vec2 vTel;', vertice: 'vTel = uv;', cabeza: 'varying vec2 vTel;',
+  color: `float oT = vTel.x*163.36 + .55*sin(vTel.y*4.6 + vTel.x*37.) + .35*sin(vTel.x*91.), hT = .5 + .5*cos(oT), finT = fract(sin(dot(floor(vTel*vec2(900., 170.)), vec2(12.9, 78.2)))*437.5);
+    vec2 eT = vec2(vTel.x*26., vTel.y*7.); eT.x += .5*mod(floor(eT.y), 2.); vec2 lT = abs(fract(eT) - .5)*vec2(1.30, .89); float enT = step(.11, vTel.y)*step(vTel.y, .89), esT = smoothstep(.47, .43, sqrt(lT.x) + sqrt(lT.y))*enT;
+    float orT = abs(vTel.y - .5), hiT = fwidth(vTel.y); diffuseColor.rgb = mix(mix(vec3(.018,.040,.120), vec3(.020,.090,.180), smoothstep(.45, .85, vTel.y)), vec3(.88,.45,.09), smoothstep(-hiT, hiT, orT - .40)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.30,.11,.02), smoothstep(.007 + hiT, .007, abs(orT - .408))*.8); // la franja dorada, con su cordón
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.90,.62,.20), esT); diffuseColor.rgb *= mix(.40, 1.22, smoothstep(.02, .92, hT))*(.93 + .14*finT)*(.86 + .14*smoothstep(1., .55, vTel.y));`,
+  normal: 'nm = normalize(nm + normalize(cross(vec3(0., 1., 0.), nm))*sin(oT)*.8);',
+};
 // Las dos hojas del telón se recogen a la espalda. Las caras miran hacia
 // fuera incluso en los pliegues. El esqueleto del actor nunca cambia de escala.
 function telon() {
   const g = new T.CylinderGeometry(1, 1, 6.22, 96, 5, true);
-  const { position: p, uv } = g.attributes,
-    cols = new Float32Array(p.count * 3);
-  const c = new T.Color();
-  for (let j = 0; j < p.count; j++) {
-    const v = uv.getY(j);
-    c.set(v < 0.1 || v > 0.9 ? '#f2b452' : v > 0.65 ? '#245377' : '#233961').toArray(cols, j * 3);
-  }
-  g.setAttribute('color', new T.BufferAttribute(cols, 3));
-  const o = new T.Mesh(g, mate({ side: T.DoubleSide }));
+  const { position: p, uv } = g.attributes;
+  const o = new T.Mesh(g, mate({ side: T.DoubleSide, vertexColors: false }, PANA));
   o.name = 'El telón azul';
   o.position.y = 3.1;
   g.boundingSphere = new T.Sphere(new T.Vector3(), 6.5);
@@ -152,7 +155,19 @@ export function mirador() {
     }
     return nuevo;
   }
+  /** `escena`: su alto, en puntos de la pantalla, cuando el precio va arriba a la derecha (letrero.js: `ALTA`); si va en el letrero del prado, cero. */
+  let escena = 0;
   function ubica(aspecto) {
+    situa(aspecto);
+    // (878) Con el precio en esa esquina, la tarima flota debajo de él. Un metro mide menos cuanto más bajita es la pantalla: baja más y se corre hacia la orilla.
+    if (escena && aspecto > 1.1) {
+      const c = Math.min(8.8, Math.max(0, 4.4 + (700 - escena) * 0.0115)), falta = Math.max(0, c - (48.6 - centro.y));
+      centro.y -= falta;
+      centro.x += 0.5 * Math.max(0, falta - 4.4);
+    }
+    PROPIOS.uTarima.value.set(centro.x, centro.y, centro.z, grupo.rotation.y); // sus faroles alumbran a quien actúa (lumbres.js)
+  }
+  function situa(aspecto) {
     // (792) A lo ancho flota a la derecha del castillo: a la izquierda va el
     // saldo, y con más cifras llegaría hasta ella. En vertical el saldo queda
     // arriba y su sitio es el de siempre. Los vuelos hasta «Tú» le pasan a
@@ -170,7 +185,8 @@ export function mirador() {
     centro.set(-13.2 - 25 * a - 7 * c, 46.55 + 4.1 * a, 58 - a);
     grupo.rotation.y = 0.17 - 0.6 * a;
   }
-  function mueve(t, h, aspecto, reducido, cerca = true, enFamilia = false) {
+  function mueve(t, h, aspecto, reducido, cerca = true, enFamilia = false, conPrecio = 0) {
+    escena = conPrecio;
     ubica(aspecto);
     reloj = t;
     if (h < 5.5 || h >= 22) {

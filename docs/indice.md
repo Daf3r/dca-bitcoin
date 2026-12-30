@@ -7,6 +7,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 **Por tema (léelos antes de tocar esa parte)**
 - [docs/ESTADO.md](ESTADO.md): **por aquí se empieza**: qué quedó listo, qué se decidió, qué falta y qué sigue, en una página.
 - [docs/todo-en-3d.md](todo-en-3d.md): la lista de todo lo que pasó del dibujo SVG al 3D, y lo que se queda en SVG con su motivo.
+- [docs/mapas.md](mapas.md): **lo que lleva cada mapa**, los de hoy y los que vengan: las reglas del dueño para todos, la lista para darlo por terminado, cómo se hace uno nuevo, los topes, cómo se revisa y en qué va cada uno. **Se pone al día en el mismo cambio que toque un mapa. «D»**
 - [docs/escena.md](escena.md): **antes de tocar la escena** (montaña, cielo, valle, pueblo, capas, celebración, la tele): por dónde leer y las reglas de arte, con enlaces.
 - [docs/proxima-version.md](proxima-version.md): **lo siguiente**, en el orden que eligió el dueño el 23 dic 2026: que los ositos caminen de una escena a otra, un solo estilo en Gráficos, sonido por escena, la tele y el uso real.
 - [docs/valle-3d-guiones.md](valle-3d-guiones.md): **los guiones del valle en 3D**, momento por momento: cuándo sale, quién está, qué hace, su luz, en qué archivo se cambia y qué se le puede mejorar. **Antes de tocar o añadir una escena en 3D**; cada momento nuevo lleva ahí su ficha.
@@ -355,6 +356,26 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [791 · El mirador del Reino y la otra orilla](campamentos/791-el-mirador-y-la-otra-orilla.md) cuenta las once funciones de la tarima, las seis visitas al prado y el paisaje lejano de cada mapa.
 - [792 · El letrero y el saldo, a la vista](campamentos/792-el-letrero-y-el-saldo-a-la-vista.md) dice cómo se apartan las flores del letrero de la tele y por qué las islas y la tarima cambiaron de sitio.
 - [793 · La comisión se resta sola](campamentos/793-la-comision-se-resta-sola.md): al retirar de Quantfury, los sats que llegan son lo seleccionado menos la comisión.
+- [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
+- [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
+- [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.
+- [863 · Lo que se midió de los rincones](campamentos/863-lo-que-se-midio-de-los-rincones.md): `rincones.mjs`, el peso, los triángulos y lo que falta.
+- [864 · Los tres rincones, corregidos](campamentos/864-los-rincones-corregidos.md): cada zona sustituye y no suma, de dónde salió el peso, y lo que se arregló en cada mapa.
+- [865 · El plan, zona por zona](campamentos/865-el-plan-por-zonas.md): lo que sigue si el dueño aprueba los rincones; cuánto ocupa cada zona, qué sustituye y cuánto puede pesar.
+- [866 · La vista desde la cumbre, en el mundo remendado](campamentos/866-la-cumbre-sin-capucha.md): por qué salía tapada, el asiento de cada mapa, por qué lado entra el vuelo y cómo se prueba.
+- [867 · El recorrido, como alguien de la familia](campamentos/867-el-recorrido-de-la-familia.md): lo que más se nota al usar la app en los tres mapas; lo del paisaje, con su turno, y cuatro propuestas de interfaz sin programar.
+- [868 · Los árboles, y uno grande para la plaza de cada mapa](campamentos/868-los-arboles.md): ramas y hojas en vez de conos y bolas; la ceiba, el roble y el árbol de cojines; dónde se posan los pericos.
+- [869 · Nada liso](campamentos/869-nada-liso.md): la textura de cada material, hecha por código, en los tres mapas y con lo propio de cada uno; lo que cuesta en la PC y en el iPhone.
+- [870 · Los osos, sin plástico](campamentos/870-los-osos-sin-plastico.md): por qué lo parecían, por qué no llevan pelo y cómo van ahora en los tres mapas: piel lisa, luz por la forma y cada prenda con su tela.
+- [871 · Lo que se baja después de abrir](campamentos/871-lo-que-se-baja-despues.md): las tomas del vuelo de la compra y la cueva, cada una en su archivo; cuándo se piden y qué pasa si fallan.
+- [872 · La luz sigue la hora](campamentos/872-la-luz-sigue-la-hora.md): el sol y la luna cruzan el cielo con el reloj, siete momentos nuevos entre los cuatro de siempre, los colores de cada mapa y qué tiene que dar un mapa nuevo.
+- [873 · El paisaje, con más mano](campamentos/873-el-paisaje-del-valle.md): lomas, arroyo, lago, nubes y cumbre del valle; el canal de piedra del reino y el río de hilo del remendado.
+- [874 · El paisaje del reino](campamentos/874-el-paisaje-del-reino.md): el horizonte, el prado y los jardines; el sol fuera de la tarima, la luna sin plato gris y de dónde salieron los triángulos y los KB de menos.
+- [875 · El paisaje del mundo remendado](campamentos/875-el-paisaje-del-remendado.md): sierras cosidas de otros mundos, mar de algodón, islas con roca y el prado hecho colcha; el zacate delante del letrero, la luz de la tarima y el puente del valle.
+- [876 · Los tres trenes](campamentos/876-los-tres-trenes.md): un tren distinto para cada mapa, con su humo, su gente, el andén del color del mapa y el túnel con fondo. Cada pieza tiene una forma de lejos y otra de cerca.
+- [877 · Cuatro cosas de la pantalla](campamentos/877-cuatro-de-pantalla.md): el osito que se agacha, la tarjeta de la bandera a un lado, el número de la cima en tinta y la frase del paseo que se va sola.
+- [878 · Lo que seguía liso](campamentos/878-lo-que-seguia-liso.md): el barrido final de los tres mapas (camino, faroles, paredes, cueva, agua, suelo, flores y telas), la cena de la tele a la vista y los hermanos que ya no cruzan por el cartero en diciembre.
+- [879 · Lo que las pruebas encontraron en el pulido](campamentos/879-lo-que-las-pruebas-encontraron.md): botones y piedras que flotaban, sombras que faltaban, la versión ligera con menos triángulos, y cuánto se desliza un pie al arrancar, girar y frenar (`pies.mjs`).
 - [890 · Seis horas en la tele y en la portada](campamentos/890-seis-horas-en-la-tele-y-en-la-portada.md) con los tres mapas, la recuperación de WebGL y lo que queda en memoria al apagar el 3D.
 - [891 · Menos espera en las pruebas de GitHub](campamentos/891-menos-espera-en-las-pruebas-de-github.md) con los tiempos, el reparto, la comparación de cobertura y la primera nota del molino.
 - [892 · Retiros y saldo a la vista](campamentos/892-retiros-y-saldo-a-la-vista.md) con las correcciones de la comisión, el borrador y el cierre del día, y los encuadres pendientes.

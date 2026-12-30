@@ -1,6 +1,7 @@
 // (663) El espantapájaros es el rey de la milpa: lleva su capa de retazos, y de un brazo le cuelga el farol que alumbra el maíz de noche. Toma el lugar de ../espantajo.js.
 import * as T from 'three';
 import { brillo, halos } from './camino.js';
+import { PROPIOS } from './lumbres.js';
 import { Modelo } from './util.js';
 
 export const CAMISA = '#d9b26a', MANGAS = ['#c4574a', '#3d62b4'];
@@ -29,3 +30,5 @@ export function luzDelEspantajo() {
   G.add(new T.Mesh(v.geometria(), brillo({ vertexColors: true })), halos([[x, y, z, 2.6]], '#ffb04a', 0.6));
   return G;
 }
+/** Su farol alumbra el suelo solo mientras él está: sin milpa dejaba una mancha amarilla en la loma. */
+export const enPie = (si) => { PROPIOS.uMilpa.value = si ? 1 : 0; };

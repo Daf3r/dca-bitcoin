@@ -1,8 +1,8 @@
 // (506) La calidad se ajusta sola: mira a cuántos cuadros por segundo va el aparato y baja o sube el detalle. Solo cuenta números, para poder probarlo sin navegador
 // (tests/calidad_sola.mjs); lo que cambia en cada nivel lo aplica montar.js.
 
-/** De todo a lo justo: [resolución, cada cuántos cuadros se rehacen el espejo y las sombras, cuánto más se simplifica lo lejano]. */
-export const NIVELES = { pc: [[1, 2, 1], [0.85, 3, 1.5], [0.7, 4, 2.2], [0.55, 6, 3]], telefono: [[1, 4, 1], [0.85, 5, 1.5], [0.7, 6, 2.2], [0.55, 8, 3]] };
+/** De todo a lo justo: [resolución, cada cuántos cuadros se rehacen el espejo y las sombras, cuánto más se simplifica lo lejano, cuánto se nota la textura de cada material (869)]. */
+export const NIVELES = { pc: [[1, 2, 1, 1], [0.85, 3, 1.5, 1], [0.7, 4, 2.2, 0], [0.55, 6, 3, 0]], telefono: [[1, 4, 1, 1], [0.85, 5, 1.5, 0], [0.7, 6, 2.2, 0], [0.55, 8, 3, 0]] };
 
 /** Lo que espera para volver a subir, en segundos: si al subir se ahoga, la próxima vez espera el triple. */
 const ESPERA = 30, ESPERA_MAX = 900;

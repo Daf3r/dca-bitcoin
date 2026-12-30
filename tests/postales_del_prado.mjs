@@ -39,7 +39,8 @@ try {
               pata = Math.max(pata, x);
               oscuro++;
             }
-            if (r > 210 && g < 130 && a < 119) {
+            // (879) El pétalo lleva algo de azul; el naranja de la panza, que ahora tiene pelusa, no.
+            if (r > 210 && g < 130 && a < 119 && a > 15) {
               flor = Math.min(flor, x);
               rojo++;
             }

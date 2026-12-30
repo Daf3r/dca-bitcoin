@@ -5,9 +5,10 @@ import * as T from 'three';
 import { caras, COLORES } from './boca-cueva.js';
 import { paseo } from './camina.js';
 import { UA } from './agua.js';
-import { ALZA, bulto, camina, cimiento as asienta, honda, labra, pisoDe } from './cueva-obra.js';
+import { ALZA, bulto, camina, cimiento as asienta, honda, labra, PIEL_CUEVA, pisoDe } from './cueva-obra.js';
 import { AFUERA } from './cueva-luz.js';
 import { TOMA } from './gestos.js';
+import { GUIJAS } from './guijas.js';
 import { U, mate, RUIDO } from './materiales.js';
 import { oso } from './osos.js';
 import { rellanos } from './terreno.js';
@@ -31,12 +32,6 @@ const AGUA = -0.14, POZA = [4.05, 8.9, 3.15, 3.7];
 /** En una pantalla de pie, o casi cuadrada, la cueva es más angosta: así caben los cristales de los dos lados. Vale para la que se está armando. */
 let angosta = 1, ANDA = RUTA, NACEN = ANCHO;
 const ANCHA = (z) => max(2.35, ANCHURA(z) * angosta);
-
-/** Lo que se pasa por delante del agua: la cámara mira solo cascada. */
-export function frente(as) {
-  const b = rellanos.poza, d = 7;
-  return { p: new T.Vector3(b.x + 0.25, b.y + 1.05, b.z - 1.5 + d), o: new T.Vector3(b.x + 0.12, b.y + 1.1, b.z - 1.5), fov: (Math.atan(min(0.82 / as, 0.9) / d) * 360) / PI, aire: 0 };
-}
 
 /** A qué distancia está el camino. */
 const alCamino = (x, z) => {
@@ -102,7 +97,7 @@ function escena({ hechos, sigue }, estrecha) {
     u.uCol.value[i].set(i < n ? COLORES[i] : '#8d9bb8').multiplyScalar(1 / (1 + 0.035 * max(0, n - 3)));
   }
   const piedra = mate({ uniforms: u }, {
-    seco: true, cabeza: `${CRISTAL} ${RUIDO}`,
+    seco: true, cabeza: `${CRISTAL} ${RUIDO} ${PIEL_CUEVA.cabeza}`, color: PIEL_CUEVA.color, normal: PIEL_CUEVA.normal,
     brillo: `vec3 nc = normalize((vec4(normal, 0.)*viewMatrix).xyz), sc = vec3(0.);
       for (int i = 0; i < ${CUANTOS}; i++) { if (uCris[i].w < .01) continue; vec3 l = uCris[i].xyz - vMundo; float d2 = dot(l, l); sc += uCol[i]*uCris[i].w*(.3 + .7*max(dot(nc, l/sqrt(d2)), 0.))*9./(1.6 + d2); }
       // Lo que entra por la boca, a través del agua.
@@ -111,7 +106,7 @@ function escena({ hechos, sigue }, estrecha) {
       float lj = length(uLint.xyz - vMundo), ve = clamp(dot(sc, vec3(.33)) + 1.6*uLint.w/(1. + lj*lj*.3), 0., 1.2);
       // Un oso no flota: su sombra, justo debajo.
       vec2 qp = (vMundo.xz - uPies)/vec2(1.02, .86); if (vMundo.y < 1.) { float so = 1. - .72*exp(-dot(qp, qp)*1.5); outgoingLight *= so; sc *= so; }
-      outgoingLight += diffuseColor.rgb*sc;
+      outgoingLight += diffuseColor.rgb*sc; ${PIEL_CUEVA.brillo}
       // Puntitos de mica que brillan donde hay luz.
       vec3 ce = floor(vMundo*3.4), en = fract(vMundo*3.4) - .5; float su = azar1(ce.xy + ce.z*17.3);
       if (su > .93) outgoingLight += vec3(.85, .92, 1.)*ve*smoothstep(.16, .02, length(en - (vec3(su*70. - floor(su*70.), fract(su*331.), fract(su*773.)) - .5)*.5))*max(.35 + .65*sin(uTiempo*(.7 + fract(su*91.)) + su*400.), 0.);`,
@@ -160,11 +155,12 @@ function escena({ hechos, sigue }, estrecha) {
   }));
   G.add(agua);
 
-  // La poza: refleja los cristales, la boca y el farol sin volver a dibujar nada, siguiendo el rayo.
+  // La poza: refleja los cristales, la boca y el farol sin volver a dibujar nada, siguiendo el rayo. (878) Y se le ve el fondo: cantos en la orilla que se pierden en lo hondo,
+  // la luz que se mueve encima de ellos y el borde del agua contra la piedra.
   G.add(new T.Mesh(new T.PlaneGeometry(POZA[2] * 2.5, POZA[3] * 2.5, 1, 1).rotateX(-PI / 2).translate(POZA[0] * angosta + (1 - angosta) * 0.9, AGUA, POZA[1]), new T.ShaderMaterial({
     uniforms: { ...U, ...UA, ...u },
     vertexShader: 'varying vec3 vMundo; void main(){ vec4 q = modelMatrix*vec4(position, 1.); vMundo = q.xyz; gl_Position = projectionMatrix*viewMatrix*q; }',
-    fragmentShader: `varying vec3 vMundo; uniform vec3 uEspuma, uRio; uniform float uTiempo; ${CRISTAL} ${RUIDO}
+    fragmentShader: `varying vec3 vMundo; uniform vec3 uEspuma, uRio; uniform float uTiempo; ${CRISTAL} ${RUIDO} ${GUIJAS}
       vec2 onda(vec2 p, vec2 c, float t){ vec2 v = p - c; float r = length(v), k = r*7. - t*5.; return v/max(r, .05)*sin(k)*exp(-r*.9)*smoothstep(0., 6., t*5. - r*7.)*exp(-t*.7); }
       void main(){
         vec3 V = normalize(vMundo - cameraPosition); vec2 p = vMundo.xz, w = vec2(ruido(p*1.7 + uTiempo*.22), ruido(p*1.7 + 9. - uTiempo*.18)) - .5;
@@ -174,6 +170,17 @@ function escena({ hechos, sigue }, estrecha) {
         for (int i = 0; i < ${CUANTOS}; i++) { if (uCris[i].w < .01) continue; vec3 l = uCris[i].xyz - vMundo; float s = max(dot(l, R), 0.); vec3 q = (l - R*s)*vec3(1., .62, 1.); float d2 = dot(q, q); c += uCol[i]*uCris[i].w*(exp(-d2*1.5)*.95 + .09/(1. + d2*1.3))*fr*1.35; }
         { vec3 l = uLint.xyz - vMundo; float s = max(dot(l, R), 0.); vec3 q = l - R*s; c += vec3(1., .62, .25)*uLint.w*(exp(-dot(q, q)*9.)*1.6 + .10/(1. + dot(q, q)*2.))*fr; }
         if (R.z < -.01) { vec3 h = vMundo - R*(vMundo.z/R.z); float x = abs(h.x - ${X}.); c += mix(uEspuma, uRio*1.2, .7)*smoothstep(2.6, 1.8, x)*smoothstep(4.9, 3.8, h.y)*(.45 + .55*ruido(vec2(h.x*3.2, h.y*.4 + uTiempo*2.)))*fr*.9; }
+        vec2 en = (p - vec2(${(X + POZA[0] * angosta + (1 - angosta) * 0.9).toFixed(3)}, ${POZA[1].toFixed(3)}))/vec2(${(POZA[2] * angosta).toFixed(3)}, ${POZA[3].toFixed(3)}); float e = length(en), hon = mix(.86, .07, smoothstep(.42, 1.02, e)), cl = exp(-hon*2.9);
+        if (cl > .06) {
+          vec3 entra = refract(V, normalize(vec3(w.x*.22, 1., w.y*.30)), .75); vec2 b = p + entra.xz/max(-entra.y, .3)*hon;
+          vec4 k = guijas(b*1.5), k2 = guijas(b*3.7 + 5.); vec3 f = mix(vec3(.075,.100,.150), vec3(.150,.165,.215), ruido(b*2.3));
+          f = mix(f, mix(vec3(.12,.17,.24), vec3(.30,.33,.40), k2.y)*(.75 + .4*k2.w), smoothstep(.0, .06, k2.z)*step(.30, k2.x)*.9); f = mix(f*(1. - .5*smoothstep(-.12, .0, k.z)*step(.4, k.x)), mix(vec3(.13,.19,.27), vec3(.36,.38,.45), k.y)*(.70 + .5*k.w), smoothstep(.0, .05, k.z)*step(.4, k.x));
+          vec3 l = uLint.xyz - vMundo, lz = vec3(1.,.66,.32)*uLint.w*3.2/(1. + dot(l, l)*.30) + uEntra*2.6/(1. + pow(length(p - vec2(${X}., 0.)), 2.)*.05) + vec3(.16,.24,.34);
+          for (int i = 0; i < ${CUANTOS}; i++) { if (uCris[i].w < .01) continue; vec3 q = uCris[i].xyz - vMundo; lz += uCol[i]*uCris[i].w*2.2/(1.6 + dot(q, q)); }
+          float re = pow(1. - abs(ruido(b*1.9 + w*2. + uTiempo*.10) - ruido(b*2.3 - w*1.6 - uTiempo*.13)), 9.);
+          c += f*lz*(.75 + .9*re)*cl*(1. - fr*.6)*vec3(.62,.92,1.);
+        }
+        c += mix(uEspuma, vec3(.7,.85,1.), .5)*(uEntra*.10 + .035)*smoothstep(.965, .995, e + (ruido(p*3.1 + uTiempo*.3) - .5)*.05)*.8; // el filo del agua
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

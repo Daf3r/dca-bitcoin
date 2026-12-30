@@ -25,7 +25,11 @@ GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.p
 # Lo que es lo mismo en los dos mapas aunque al repetirlo caiga un punto más allá: un oso de la familia, el pino, el trencito o un farol, solos. Se queda la de siempre.
 IGUALES = re.compile(r"""(?x)^(oso-(saludan|duermen|celebra|confundido|duerme|lee|sella|cobija|invita|farolero|peque|carga|llega)(-.*)?|farolero|sticker-(ya-voy|abrazo|ji-ji|perdon|feliz-navidad)
     |(lamina|viva)-(campamento-3|cumbre-[234]|torre-[23]|nocturno-0)|foto-cuarto-sol
-    |foto-pueblo-(casa-(farolitos|flores|gato|guia|huerto|juguete|perro)|escuela-(aspas|lee)|mercado-(horno|mochila|vapor)|plaza-(camisita|chiquitin|guia|guia-gorro|halving|millon|pino|posada|tren.*)))$""")
+    |recuerdos|foto-(farolitos-orilla|gal-rio|minicab|peces|reloj|ruta-brujula|tren-loco-(dia|noche))
+    |foto-pueblo-(casa-(farolitos|flores|gato|guia|huerto|juguete|perro)|escuela-(aspas|lee)|mercado-(horno|mochila|vapor)|plaza-(bici|camisita|chiquitin|guia|guia-gorro|halving|millon|pino|posada|tren.*)))$""")
+
+if MUNDO == 'reino':  # (879) las lomas y el llano de «Próxima parada», en el reino, son los del valle; en el remendado, sus pinos son otros
+    IGUALES = re.compile(IGUALES.pattern.rstrip()[:-2] + r'|foto-(cerro-(loma|cerro|pico)|llano)-.*)$')
 
 
 def distinta(a, b):
@@ -48,7 +52,7 @@ else:
 for guion, *op in GUIONES:
     if SOLO and guion not in SOLO:
         continue
-    orden = [sys.executable, os.path.join(AQUI, guion), *([os.path.join(DE, 'pueblo.json')] if guion == 'capas.py' else []), DE, *op]
+    orden = [sys.executable, os.path.join(AQUI, guion), *([os.path.join(DE, 'pueblo.json')] if guion == 'capas.py' else []), DE, *([os.path.join(DE, 'equipo.json')] if guion == 'equipo.py' else []), *op]
     r = subprocess.run(orden, capture_output=True, text=True, env={**os.environ, 'FOTOS_A': COPIA})
     dicho[guion] = r.stdout
     json.dump([dicho, antes], open(DICHO, 'w'))
@@ -78,7 +82,7 @@ if UNAS:
     print(f'{len(van)} fotos:', ', '.join(van))
     sys.exit()
 
-cambian, pesa = [], 0
+cambian, nuevas_fotos, pesa = [], [], 0
 os.makedirs(DEL_MUNDO, exist_ok=True)
 for n in sorted(os.path.basename(f) for f in glob.glob(os.path.join(COPIA, '*.webp'))):
     ruta, suya = os.path.join(COPIA, n), os.path.join(DEL_MUNDO, n)
@@ -90,12 +94,15 @@ for n in sorted(os.path.basename(f) for f in glob.glob(os.path.join(COPIA, '*.we
     if cuanto > 0.35:
         cambian.append((n, cuanto))
         pesa += os.path.getsize(ruta)
+        if os.path.exists(suya) and distinta(Image.open(suya), Image.open(ruta)) <= 0.35:
+            continue  # (879) la suya de hoy se ve igual: no se guarda otra
+        nuevas_fotos.append(n)
         if not MIRA:
             shutil.copyfile(ruta, suya)
     elif not MIRA and os.path.exists(suya):
         os.remove(suya)
 json.dump(dict(cambian), open(os.path.join(DE, 'cambian.json'), 'w'), indent=0)
-print(f'{len(cambian)} fotos cambian, {pesa / 1e6:.1f} MB')
+print(f'{len(cambian)} fotos son propias del mapa, {pesa / 1e6:.1f} MB; {len(nuevas_fotos)} cambian')
 
 # Las medidas: solo las reglas que dicen otra cosa que styles.css.
 hoja = open(os.path.join(STATIC, 'styles.css'), encoding='utf-8').read()

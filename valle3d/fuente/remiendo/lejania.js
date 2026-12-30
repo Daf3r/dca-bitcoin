@@ -1,29 +1,28 @@
-// (661) Lo lejano del mundo remendado: donde había lomas y bosque, bancos de nube, unos detrás de otros; y el cielo roto, por donde viene el otro mundo. Toma el lugar de ../lejania.js.
+// (661) Lo lejano del mundo remendado: donde había lomas y bosque, tierras de otros mundos cosidas entre sí (colcha.js) y un mar de nubes delante (algodon.js), y el cielo roto,
+// por donde viene el otro mundo. Toma el lugar de ../lejania.js.
 import * as T from 'three';
-import { sierra } from '../lejania.js';
-import { mate } from './materiales.js';
+import { algodon } from './algodon.js';
+import { colcha } from './colcha.js';
+import { F, OJO } from './encuadre.js';
 import { lejosDelLago } from './lejos-del-lago.js';
 import { otroMundo, pedazosPorLlegar } from './otro-mundo.js';
-import { mezcla, paso, ruido } from './util.js';
 
-/** Una fila de lomos redondos, de 0 a 1: así termina por arriba un banco de nubes. */
-const bolas = (px, s) => { let h = 0; for (const [w, a] of [[150, 1], [83, 0.6], [41, 0.28]]) { const u = px / w + s * 1.7, f = u - Math.floor(u) - 0.5; h += a * (0.55 + 0.45 * ruido(Math.floor(u) * 3.3, s)) * Math.sqrt(Math.max(0, 1 - 4 * f * f)); } return h / 1.88; };
-const banco = (base, alto, s) => (px) => base + 10 - bolas(px, s) * alto * 0.9;
-/** El de delante se abre junto al rey y sube a los lados. */
-const lado = (px) => mezcla(438, 482, paso(150, 760, px)) - 52 * paso(1400, 1560, px) + 14 * paso(1650, 1960, px) - 10 * paso(2100, 2400, px) - bolas(px, 21) * 22 + 12 - 8 * paso(-100, -500, px);
+/** Un banco de nubes a `d` metros, con el lomo a `alto` metros. */
+function banco({ alto, d, orden, ...o }) {
+  const P = [], V = [];
+  for (let px = -900; px <= 2820; px += 120) { const x = ((px - 960) / F) * d; for (const y of [-40, alto + 3]) { P.push(x, y, OJO.z - d); V.push(x, y); } }
+  const m = algodon({ P, V, base: alto, pie: [-40, -20, 1.1], ...o });
+  m.renderOrder = orden;
+  return m;
+}
 export function lejania() {
   const G = new T.Group();
-  // Una orilla de algodón cálido sobre la sombra malva de cada banco.
-  const nube = { frecuencia: 0.009, vuelo: 0.2, luz: '#ffeed3' };
-  // Sin mar debajo se les vería el pie: abajo se deshacen en la bruma.
-  const de = (sube) => mate({ transparent: true }, { color: `diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche)); diffuseColor.a *= smoothstep(-1., ${sube}., vMundo.y - max(cameraPosition.y - 26., 0.)*1.1);` }), lejos = de(26);
   G.add(
-    new T.Mesh(sierra({ ...nube, cresta: (px) => 352 - bolas(px * 0.8, 5) * 60, d: 1250, fondo: 260, filas: 12, abajo: '#9eb3d2', arriba: '#fff0d8', ancho: 0.03, salto: 12 }), lejos),
-    new T.Mesh(sierra({ ...nube, cresta: banco(372, 46, 3), d: 1000, fondo: 130, filas: 6, abajo: '#acbfd7', arriba: '#fff6e8' }), lejos),
-    new T.Mesh(sierra({ ...nube, cresta: banco(399, 40, 11), d: 830, fondo: 110, filas: 6, abajo: '#a9c9d8', arriba: '#fffaf2' }), lejos),
-    new T.Mesh(sierra({ ...nube, cresta: lado, d: 690, fondo: 62, filas: 6, abajo: '#b6dddf', arriba: '#ffffff' }), de(9)),
+    colcha(),
+    banco({ alto: 27, d: 850, orden: -3, copo: 46, alza: 17, bruma: 0.20, viento: 0.5, s: 3 }),
+    banco({ alto: 20, d: 640, orden: -2, copo: 34, alza: 14, bruma: 0.07, viento: 0.38, s: 7 }),
+    banco({ alto: 14, d: 400, orden: -1.5, copo: 23, alza: 11, bruma: 0, viento: 0.3, s: 5 }),
   );
-  for (const o of G.children) o.renderOrder = -3;
   const roto = new T.Group().add(otroMundo(), pedazosPorLlegar());
   roto.traverse((o) => { o.frustumCulled = false; });
   return G.add(roto, lejosDelLago());

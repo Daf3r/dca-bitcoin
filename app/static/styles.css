@@ -13895,6 +13895,9 @@ html:not([data-efectos="ninguno"]) .v3-rotulos { animation: v3-asoma 0.9s ease-o
 .v3-rotulos > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .v3-rotulos b { font: 700 1.125rem/1 var(--serif); color: #fff8e8; text-shadow: var(--v3-filo); }
 .v3-rotulos .v3-cima { font-size: 1.375rem; }
+/* (877) El número de la cima, en tinta mientras el cielo es claro, como el saldo. La tele tiene la suya. */
+html[data-tinta="oscura"]:not([data-tv]) .v3-rotulos .v3-cima { color: #102e36; text-shadow: 0 0 2px #f2faf0f2, 0 0 2px #f2faf0f2, 0 1px 3px #f2faf0e6, 0 0 10px #f2faf0b3; }
+html[data-contraste="alto"][data-tinta="oscura"]:not([data-tv]) .v3-rotulos .v3-cima { color: #041c23; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 8px #fff; }
 .v3-rotulos .v3-etapa { font-size: 0.9375rem; }
 .v3-rotulos .v3-tu { padding: 0.34em 0.68em; border-radius: 99px; background: var(--naranja); color: #1d1308; font: 700 0.9375rem/1 var(--sans); text-shadow: none; box-shadow: 0 0 0 2px #fff4dc, 0 4px 12px rgb(16 24 44 / 0.35); }
 .v3-rotulos .v3-tu, .v3-rotulos .v3-cima { z-index: 1; }
@@ -13968,6 +13971,11 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas[data-ind=
 /* (468) Al oscurecer sube a la plaza del valle en 3D a prender los faroles, y vuelve al terminar. Solo falta donde se ve la plaza. */
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pe-oso-g { transition: opacity 0.35s, translate 0.45s; }
 html[data-farolero-fuera]:has(#principal[data-pestana="resumen"]) .pe-oso-g { opacity: 0; translate: 0 45%; }
+/* (877) Al bajar por las tarjetas se agacha tras la barra, para no tapar lo que se lee, y arriba del todo vuelve a asomarse (pestanas.js). Al cambiar de pestaña asoma, camina y se agacha. */
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pe-oso-tira { transition: translate var(--m-largo) var(--m-llega); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .oso-llama { transition: scale var(--m-largo) var(--m-llega); }
+.pestanas[data-agachado]:not([data-asoma]) .pe-oso-tira { translate: 0 100%; transition-timing-function: var(--m-va); }
+.pestanas[data-agachado]:not([data-asoma]) .oso-llama { scale: 0; transition-timing-function: var(--m-va); }
 @media (max-width: 340px) { .pe-oso-g { --h: 36px; } }
 @media (min-width: 1100px) and (min-height: 560px) { .pe-oso-g { --h: 78px; } }
 @media ((max-width: 1099px) and ((min-height: 521px) or (aspect-ratio < 3/2))) or ((min-width: 1100px) and (min-height: 560px)) {
@@ -14569,6 +14577,20 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
   .rv-mandos { right: 12px; top: 12px; }
   .rv-cartel { left: 12px; top: 12px; width: calc(100vw - 88px); }
   .rv-cartel > div:has(> .rv-tira) { padding: 10px 14px 11px; & p { margin-top: 3px; font-size: .875rem; line-height: 1.36; } & .rv-tira { margin-inline: -14px; padding-inline: 14px; } }
+}
+/* (877) En el teléfono, la frase se lee y se va sola (frase-paseo.js): quedan el título, que la trae de vuelta, y los botones. Escondida, la sigue leyendo un lector. */
+.rv-lee h2 button { display: inline; position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rv-lee h2 button::before { content: ""; position: absolute; inset: -13px -16px -13px; }
+.rv-lee h2 button::after { content: ""; display: inline-block; width: .42em; height: .42em; margin-left: .55em; border: solid #ffd58c; border-width: 0 2px 2px 0; border-radius: 1px; transform: translateY(-.02em) rotate(-135deg); vertical-align: middle; }
+.rv-lee h2 button[aria-expanded="false"]::after { transform: translateY(-.2em) rotate(45deg); }
+@media (max-width: 480px), (max-width: 680px) and (min-height: 521px), (max-height: 520px) and (max-width: 1000px) {
+  .rv-lee { position: relative; isolation: isolate; }
+  .rv-lee[data-breve] > p { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .rv-lee[data-breve] > h2 { margin-bottom: 5px; }
+  .rv-lee[data-mueve] {
+    overflow: visible; box-shadow: inset 0 1px 0 #d8fff852, inset 0 0 0 1px #8fe6d62e; /* la sombra de afuera va con la placa que se corre */
+    &::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: min(calc(100% - 22px), calc(var(--rv-d, 0px) + 40px)); border-radius: 0 0 20px 20px; background: linear-gradient(180deg, #103b4600, #103b46 12px, #0e333d); box-shadow: 0 18px 38px -14px #000f18c2; }
+  }
 }
 /* (791) La cámara del mirador mide el cartel. Sus tres mandos comparten una fila en el teléfono. */
 #d-recorrido[data-lugar="mirador"] .rv-cartel > div,
@@ -15707,8 +15729,8 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 @keyframes lb-corre { to { transform: translateX(calc(100% / var(--n) - 100%)); } }
 /* vivas.py: dónde va cada tira, en partes de su lámina */
 .viva-primera-3 { --n: 16; left: 0.0%; top: -1.99%; width: 100.0%; height: 101.99%; } .viva-primera-3 > i { background-image: url("viva-primera-3.webp"); }
-.lb[data-vive] .lamina-campamento-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 62.51% 1.05%, 62.51% 36.23%, 82.27% 36.23%, 82.27% 1.05%, 62.51% 1.05%, 0 0); }
-.viva-campamento-1 { --n: 22; left: 62.01%; top: 0.15%; width: 20.76%; height: 36.98%; } .viva-campamento-1 > i { background-image: url("viva-campamento-1.webp"); }
+.lb[data-vive] .lamina-campamento-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 62.51% -0.19%, 62.51% 35.45%, 82.27% 35.45%, 82.27% -0.19%, 62.51% -0.19%, 0 0); }
+.viva-campamento-1 { --n: 22; left: 62.01%; top: -1.09%; width: 20.76%; height: 37.44%; } .viva-campamento-1 > i { background-image: url("viva-campamento-1.webp"); }
 .viva-campamento-2 { --n: 16; left: -1.36%; top: -2.45%; width: 101.36%; height: 102.45%; } .viva-campamento-2 > i { background-image: url("viva-campamento-2.webp"); }
 .viva-campamento-3 { --n: 16; left: -0.57%; top: -1.59%; width: 100.57%; height: 101.59%; } .viva-campamento-3 > i { background-image: url("viva-campamento-3.webp"); }
 .lb[data-vive] .lamina-torre-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 63.65% -1.57%, 63.65% 32.74%, 88.62% 32.74%, 88.62% -1.57%, 63.65% -1.57%, 0 0); }
@@ -15721,23 +15743,23 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .viva-cumbre-3 { --n: 28; left: -5.51%; top: 0.0%; width: 106.02%; height: 100.17%; } .viva-cumbre-3 > i { background-image: url("viva-cumbre-3.webp"); }
 .viva-cumbre-4 { --n: 28; left: 0.0%; top: -1.38%; width: 130.05%; height: 101.72%; } .viva-cumbre-4 > i { background-image: url("viva-cumbre-4.webp"); }
 .viva-sendero-2 { --n: 28; left: -4.79%; top: -1.29%; width: 104.79%; height: 101.29%; } .viva-sendero-2 > i { background-image: url("viva-sendero-2.webp"); }
-.lb[data-vive] .lamina-muelle-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 40.61% 17.89%, 40.61% 75.86%, 50.34% 75.86%, 50.34% 17.89%, 40.61% 17.89%, 0 0); }
-.viva-muelle-1 { --n: 16; left: 40.11%; top: 16.99%; width: 10.73%; height: 59.77%; } .viva-muelle-1 > i { background-image: url("viva-muelle-1.webp"); }
-.viva-muelle-2 { --n: 28; left: -8.13%; top: -2.38%; width: 108.5%; height: 102.38%; } .viva-muelle-2 > i { background-image: url("viva-muelle-2.webp"); }
+.lb[data-vive] .lamina-muelle-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 40.61% 26.99%, 40.61% 78.41%, 50.34% 78.41%, 50.34% 26.99%, 40.61% 26.99%, 0 0); }
+.viva-muelle-1 { --n: 16; left: 40.11%; top: 26.09%; width: 10.73%; height: 53.22%; } .viva-muelle-1 > i { background-image: url("viva-muelle-1.webp"); }
+.viva-muelle-2 { --n: 28; left: -7.39%; top: -2.38%; width: 107.76%; height: 102.38%; } .viva-muelle-2 > i { background-image: url("viva-muelle-2.webp"); }
 .viva-tren-2 { --n: 16; left: -1.15%; top: -2.45%; width: 101.15%; height: 102.45%; } .viva-tren-2 > i { background-image: url("viva-tren-2.webp"); }
 .viva-nocturno-0 { --n: 16; left: -3.99%; top: 0.0%; width: 103.99%; height: 100.0%; } .viva-nocturno-0 > i { background-image: url("viva-nocturno-0.webp"); }
 .viva-lluvia-2 { --n: 28; left: 0.0%; top: 0.0%; width: 110.5%; height: 100.0%; } .viva-lluvia-2 > i { background-image: url("viva-lluvia-2.webp"); }
-.viva-bosque-2 { --n: 28; left: -10.77%; top: -0.93%; width: 110.94%; height: 100.93%; } .viva-bosque-2 > i { background-image: url("viva-bosque-2.webp"); }
-.viva-carta-2 { --n: 28; left: -5.87%; top: -2.5%; width: 105.87%; height: 102.5%; } .viva-carta-2 > i { background-image: url("viva-carta-2.webp"); }
+.viva-bosque-2 { --n: 28; left: -11.45%; top: -0.93%; width: 111.62%; height: 100.93%; } .viva-bosque-2 > i { background-image: url("viva-bosque-2.webp"); }
+.viva-carta-2 { --n: 28; left: -6.28%; top: -2.5%; width: 106.28%; height: 102.5%; } .viva-carta-2 > i { background-image: url("viva-carta-2.webp"); }
 .lamina-bosque-0 { aspect-ratio: 1240/497; background-image: url("lamina-bosque-0.webp"); }
 .lamina-bosque-1 { aspect-ratio: 1240/424; background-image: url("lamina-bosque-1.webp"); }
 .lamina-bosque-2 { aspect-ratio: 585/429; background-image: url("lamina-bosque-2.webp"); }
 .lamina-campamento-0 { aspect-ratio: 1240/613; background-image: url("lamina-campamento-0.webp"); }
-.lamina-campamento-1 { aspect-ratio: 1240/568; background-image: url("lamina-campamento-1.webp"); }
+.lamina-campamento-1 { aspect-ratio: 1240/561; background-image: url("lamina-campamento-1.webp"); }
 .lamina-campamento-2 { aspect-ratio: 516/531; background-image: url("lamina-campamento-2.webp"); }
 .lamina-campamento-3 { aspect-ratio: 523/565; background-image: url("lamina-campamento-3.webp"); }
 .lamina-carta-0 { aspect-ratio: 1240/462; background-image: url("lamina-carta-0.webp"); }
-.lamina-carta-1 { aspect-ratio: 1240/537; background-image: url("lamina-carta-1.webp"); }
+.lamina-carta-1 { aspect-ratio: 1240/546; background-image: url("lamina-carta-1.webp"); }
 .lamina-carta-2 { aspect-ratio: 494/641; background-image: url("lamina-carta-2.webp"); }
 .lamina-cumbre-0 { aspect-ratio: 1240/497; background-image: url("lamina-cumbre-0.webp"); }
 .lamina-cumbre-1 { aspect-ratio: 1240/629; background-image: url("lamina-cumbre-1.webp"); }
@@ -15745,18 +15767,18 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lamina-cumbre-3 { aspect-ratio: 399/599; background-image: url("lamina-cumbre-3.webp"); }
 .lamina-cumbre-4 { aspect-ratio: 396/581; background-image: url("lamina-cumbre-4.webp"); }
 .lamina-lluvia-0 { aspect-ratio: 1240/462; background-image: url("lamina-lluvia-0.webp"); }
-.lamina-lluvia-1 { aspect-ratio: 1240/549; background-image: url("lamina-lluvia-1.webp"); }
+.lamina-lluvia-1 { aspect-ratio: 1240/557; background-image: url("lamina-lluvia-1.webp"); }
 .lamina-lluvia-2 { aspect-ratio: 562/596; background-image: url("lamina-lluvia-2.webp"); }
 .lamina-muelle-0 { aspect-ratio: 1240/419; background-image: url("lamina-muelle-0.webp"); }
-.lamina-muelle-1 { aspect-ratio: 1240/448; background-image: url("lamina-muelle-1.webp"); }
+.lamina-muelle-1 { aspect-ratio: 1240/504; background-image: url("lamina-muelle-1.webp"); }
 .lamina-muelle-2 { aspect-ratio: 541/629; background-image: url("lamina-muelle-2.webp"); }
 .lamina-nocturno-0 { aspect-ratio: 602/597; background-image: url("lamina-nocturno-0.webp"); }
 .lamina-primera-0 { aspect-ratio: 1240/506; background-image: url("lamina-primera-0.webp"); }
-.lamina-primera-1 { aspect-ratio: 1240/335; background-image: url("lamina-primera-1.webp"); }
-.lamina-primera-2 { aspect-ratio: 1240/500; background-image: url("lamina-primera-2.webp"); }
+.lamina-primera-1 { aspect-ratio: 1240/389; background-image: url("lamina-primera-1.webp"); }
+.lamina-primera-2 { aspect-ratio: 1240/483; background-image: url("lamina-primera-2.webp"); }
 .lamina-primera-3 { aspect-ratio: 343/351; background-image: url("lamina-primera-3.webp"); }
 .lamina-racha-0 { aspect-ratio: 1240/532; background-image: url("lamina-racha-0.webp"); }
-.lamina-racha-1 { aspect-ratio: 1240/348; background-image: url("lamina-racha-1.webp"); }
+.lamina-racha-1 { aspect-ratio: 1240/366; background-image: url("lamina-racha-1.webp"); }
 .lamina-sendero-0 { aspect-ratio: 1240/480; background-image: url("lamina-sendero-0.webp"); }
 .lamina-sendero-1 { aspect-ratio: 1240/567; background-image: url("lamina-sendero-1.webp"); }
 .lamina-sendero-2 { aspect-ratio: 480/541; background-image: url("lamina-sendero-2.webp"); }
@@ -15765,9 +15787,9 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lamina-torre-2 { aspect-ratio: 481/580; background-image: url("lamina-torre-2.webp"); }
 .lamina-torre-3 { aspect-ratio: 474/576; background-image: url("lamina-torre-3.webp"); }
 .lamina-tren-0 { aspect-ratio: 1240/497; background-image: url("lamina-tren-0.webp"); }
-.lamina-tren-1 { aspect-ratio: 1240/222; background-image: url("lamina-tren-1.webp"); }
+.lamina-tren-1 { aspect-ratio: 1240/292; background-image: url("lamina-tren-1.webp"); }
 .lamina-tren-2 { aspect-ratio: 521/530; background-image: url("lamina-tren-2.webp"); }
-.lamina-tren-3 { aspect-ratio: 1240/356; background-image: url("lamina-tren-3.webp"); }
+.lamina-tren-3 { aspect-ratio: 1240/314; background-image: url("lamina-tren-3.webp"); }
 
 /* ---------------------------------------------------------------- Campamento 487: la vitrina. Las medallas, de oro y esmalte; la próxima, en
    madera a medio tallar: los cinco pasos van en una tira y cada clase enseña el suyo. Salen de valle3d/medallas.mjs. */
@@ -16290,7 +16312,7 @@ html[data-efectos="ninguno"] .cm-llegada { transition:none; }
 .pu-fondo, .pu-encendida { background-size: 100% 100%; }
 .pu-f { background-size: 100% 300%; background-repeat: no-repeat; }
 [data-luz="tarde"] .pu-f { background-position: 0 50%; }
-[data-luz="noche"] .pu-f { background-position: 0 84%; }
+[data-luz="noche"] .pu-f { background-position: 0 100%; }
 [data-luz="lluvia"] :is(.pu-f, .pu-cartel) { filter: saturate(.84) brightness(.93); }
 [data-luz="noche"][data-luces="no"] :is(.pu-f, .pu-cartel), [data-luz="noche"] .pu-cartel { filter: brightness(.82); }
 [data-luz="dia"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-dia.webp"); } [data-luz="tarde"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-tarde.webp"); } [data-luz="noche"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-noche.webp"); } [data-luz="lluvia"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-lluvia.webp"); }
@@ -16300,75 +16322,75 @@ html[data-efectos="ninguno"] .cm-llegada { transition:none; }
 [data-luz="dia"] .pu-fondo-casa { background-image: url("/foto-pueblo-casa-dia.webp"); } [data-luz="tarde"] .pu-fondo-casa { background-image: url("/foto-pueblo-casa-tarde.webp"); } [data-luz="noche"] .pu-fondo-casa { background-image: url("/foto-pueblo-casa-noche.webp"); } [data-luz="lluvia"] .pu-fondo-casa { background-image: url("/foto-pueblo-casa-lluvia.webp"); }
 [data-luz="dia"] .pu-encendida-plaza { background-image: url("/foto-pueblo-plaza-dia-luces.webp"); } [data-luz="tarde"] .pu-encendida-plaza { background-image: url("/foto-pueblo-plaza-tarde-luces.webp"); } [data-luz="noche"] .pu-encendida-plaza { background-image: url("/foto-pueblo-plaza-noche-luces.webp"); } [data-luz="lluvia"] .pu-encendida-plaza { background-image: url("/foto-pueblo-plaza-lluvia-luces.webp"); }
 [data-luz="dia"] .pu-encendida-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-dia-luces.webp"); } [data-luz="tarde"] .pu-encendida-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-tarde-luces.webp"); } [data-luz="noche"] .pu-encendida-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-noche-luces.webp"); } [data-luz="lluvia"] .pu-encendida-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-lluvia-luces.webp"); }
-.pu-f-plaza-agua { left: 23.12%; top: 56.88%; width: 12.4%; height: 16.12%; background-image: url("/foto-pueblo-plaza-agua.webp"); }
+.pu-f-plaza-agua { left: 22.6%; top: 57.43%; width: 13.23%; height: 15.76%; background-image: url("/foto-pueblo-plaza-agua.webp"); }
 .pu-f-plaza-alero { left: 42.4%; top: 44.02%; width: 57.6%; height: 41.12%; background-image: url("/foto-pueblo-plaza-alero.webp"); }
-.pu-f-plaza-tablon { left: 15.42%; top: 47.64%; width: 44.48%; height: 33.88%; background-image: url("/foto-pueblo-plaza-tablon.webp"); }
+.pu-f-plaza-tablon { left: 15.1%; top: 47.64%; width: 44.79%; height: 33.88%; background-image: url("/foto-pueblo-plaza-tablon.webp"); }
 .pu-f-plaza-millon { left: 3.96%; top: 6.7%; width: 41.25%; height: 48.37%; background-image: url("/foto-pueblo-plaza-millon.webp"); }
-.pu-f-plaza-halving { left: 25.42%; top: 1.81%; width: 22.6%; height: 40.4%; background-image: url("/foto-pueblo-plaza-halving.webp"); }
+.pu-f-plaza-halving { left: 25.42%; top: 1.81%; width: 22.6%; height: 39.31%; background-image: url("/foto-pueblo-plaza-halving.webp"); }
 .pu-f-plaza-pino { left: 37.19%; top: 40.94%; width: 21.35%; height: 38.41%; background-image: url("/foto-pueblo-plaza-pino.webp"); }
-.pu-f-plaza-mesa { left: 32.19%; top: 70.11%; width: 25.1%; height: 14.13%; background-image: url("/foto-pueblo-plaza-mesa.webp"); }
-.pu-f-plaza-flores { left: 0.73%; top: 66.67%; width: 22.81%; height: 27.9%; background-image: url("/foto-pueblo-plaza-flores.webp"); }
-.pu-f-plaza-pintor { left: 0%; top: 62.32%; width: 31.77%; height: 30.98%; background-image: url("/foto-pueblo-plaza-pintor.webp"); }
-.pu-f-plaza-pompas { left: 0.73%; top: 70.83%; width: 19.79%; height: 23.37%; background-image: url("/foto-pueblo-plaza-pompas.webp"); }
+.pu-f-plaza-mesa { left: 32.29%; top: 70.11%; width: 25%; height: 14.13%; background-image: url("/foto-pueblo-plaza-mesa.webp"); }
+.pu-f-plaza-flores { left: 0%; top: 66.67%; width: 23.54%; height: 27.9%; background-image: url("/foto-pueblo-plaza-flores.webp"); }
+.pu-f-plaza-pintor { left: 0%; top: 62.32%; width: 31.88%; height: 30.98%; background-image: url("/foto-pueblo-plaza-pintor.webp"); }
+.pu-f-plaza-pompas { left: 0.1%; top: 71.01%; width: 20.42%; height: 23.19%; background-image: url("/foto-pueblo-plaza-pompas.webp"); }
 .pu-f-plaza-burbujas { left: 18.44%; top: 60.69%; width: 12.81%; height: 23.37%; background-image: url("/foto-pueblo-plaza-burbujas.webp"); }
-.pu-f-plaza-banda { left: 0.21%; top: 65.76%; width: 23.85%; height: 31.16%; background-image: url("/foto-pueblo-plaza-banda.webp"); }
-.pu-f-plaza-musica { left: 0%; top: 64.13%; width: 25.52%; height: 30.8%; background-image: url("/foto-pueblo-plaza-musica.webp"); }
-.pu-f-plaza-posada { left: 0%; top: 67.03%; width: 31.98%; height: 27.36%; background-image: url("/foto-pueblo-plaza-posada.webp"); }
-.pu-f-plaza-misa { left: 0%; top: 66.49%; width: 29.48%; height: 28.08%; background-image: url("/foto-pueblo-plaza-misa.webp"); }
-.pu-f-plaza-cena { left: 1.04%; top: 65.04%; width: 25.31%; height: 31.34%; background-image: url("/foto-pueblo-plaza-cena.webp"); }
+.pu-f-plaza-banda { left: 0%; top: 66.12%; width: 23.75%; height: 30.8%; background-image: url("/foto-pueblo-plaza-banda.webp"); }
+.pu-f-plaza-musica { left: 0%; top: 64.49%; width: 25.62%; height: 30.62%; background-image: url("/foto-pueblo-plaza-musica.webp"); }
+.pu-f-plaza-posada { left: 0%; top: 66.3%; width: 32.08%; height: 27.72%; background-image: url("/foto-pueblo-plaza-posada.webp"); }
+.pu-f-plaza-misa { left: 0%; top: 67.03%; width: 29.38%; height: 27.36%; background-image: url("/foto-pueblo-plaza-misa.webp"); }
+.pu-f-plaza-cena { left: 1.25%; top: 65.58%; width: 25.21%; height: 30.8%; background-image: url("/foto-pueblo-plaza-cena.webp"); }
 .pu-f-plaza-abrazo { left: 0%; top: 67.93%; width: 27.19%; height: 26.09%; background-image: url("/foto-pueblo-plaza-abrazo.webp"); }
-.pu-f-plaza-regalo { left: 1.46%; top: 67.57%; width: 22.4%; height: 27.9%; background-image: url("/foto-pueblo-plaza-regalo.webp"); }
-.pu-f-plaza-reyes { left: 0%; top: 65.58%; width: 36.04%; height: 29.71%; background-image: url("/foto-pueblo-plaza-reyes.webp"); }
-.pu-f-plaza-entrega { left: 12.6%; top: 63.59%; width: 28.96%; height: 32.61%; background-image: url("/foto-pueblo-plaza-entrega.webp"); }
+.pu-f-plaza-regalo { left: 0%; top: 67.03%; width: 24.06%; height: 28.44%; background-image: url("/foto-pueblo-plaza-regalo.webp"); }
+.pu-f-plaza-reyes { left: 0%; top: 65.58%; width: 35.73%; height: 29.71%; background-image: url("/foto-pueblo-plaza-reyes.webp"); }
+.pu-f-plaza-entrega { left: 12.6%; top: 63.77%; width: 29.27%; height: 32.07%; background-image: url("/foto-pueblo-plaza-entrega.webp"); }
 .pu-f-plaza-bici { left: 18.02%; top: 66.49%; width: 23.12%; height: 20.47%; background-image: url("/foto-pueblo-plaza-bici.webp"); }
-.pu-f-plaza-tren { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren.webp"); }
-.pu-f-plaza-tren-flor { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-flor.webp"); }
-.pu-f-plaza-tren-cafe { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-cafe.webp"); }
-.pu-f-plaza-tren-milpa { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-milpa.webp"); }
-.pu-f-plaza-tren-regalos { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-regalos.webp"); }
-.pu-f-plaza-ventana { left: 73.54%; top: 56.7%; width: 7.5%; height: 9.78%; background-image: url("/foto-pueblo-plaza-ventana.webp"); }
+.pu-f-plaza-tren { left: 45.73%; top: 52.54%; width: 54.27%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren.webp"); }
+.pu-f-plaza-tren-flor { left: 45.73%; top: 52.54%; width: 54.27%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-flor.webp"); }
+.pu-f-plaza-tren-cafe { left: 45.73%; top: 52.54%; width: 54.27%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-cafe.webp"); }
+.pu-f-plaza-tren-milpa { left: 45.73%; top: 52.54%; width: 54.27%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-milpa.webp"); }
+.pu-f-plaza-tren-regalos { left: 45.73%; top: 52.54%; width: 54.27%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-regalos.webp"); }
+.pu-f-plaza-ventana { left: 71.56%; top: 56.7%; width: 9.48%; height: 9.78%; background-image: url("/foto-pueblo-plaza-ventana.webp"); }
 .pu-f-plaza-vecino { left: 71.98%; top: 57.25%; width: 15.52%; height: 14.13%; background-image: url("/foto-pueblo-plaza-vecino.webp"); }
 .pu-f-plaza-maquinista { left: 65.73%; top: 55.62%; width: 7.5%; height: 13.77%; background-image: url("/foto-pueblo-plaza-maquinista.webp"); }
-.pu-f-plaza-camisita { left: 35.21%; top: 76.81%; width: 22.29%; height: 21.74%; background-image: url("/foto-pueblo-plaza-camisita.webp"); }
-.pu-f-plaza-guia { left: 42.5%; top: 72.1%; width: 27.6%; height: 26.63%; background-image: url("/foto-pueblo-plaza-guia.webp"); }
-.pu-f-plaza-chiquitin { left: 58.96%; top: 79.35%; width: 23.96%; height: 19.2%; background-image: url("/foto-pueblo-plaza-chiquitin.webp"); }
-.pu-f-plaza-guia-gorro { left: 41.98%; top: 68.48%; width: 27.92%; height: 30.25%; background-image: url("/foto-pueblo-plaza-guia-gorro.webp"); }
-.pu-f-plaza-refugio { left: 10.31%; top: 34.96%; width: 84.38%; height: 60.14%; background-image: url("/foto-pueblo-plaza-refugio.webp"); }
+.pu-f-plaza-camisita { left: 34.79%; top: 76.27%; width: 22.71%; height: 22.28%; background-image: url("/foto-pueblo-plaza-camisita.webp"); }
+.pu-f-plaza-guia { left: 42.5%; top: 73.01%; width: 27.4%; height: 25.72%; background-image: url("/foto-pueblo-plaza-guia.webp"); }
+.pu-f-plaza-chiquitin { left: 58.96%; top: 79.89%; width: 23.85%; height: 18.66%; background-image: url("/foto-pueblo-plaza-chiquitin.webp"); }
+.pu-f-plaza-guia-gorro { left: 42.08%; top: 68.48%; width: 28.02%; height: 30.25%; background-image: url("/foto-pueblo-plaza-guia-gorro.webp"); }
+.pu-f-plaza-refugio { left: 10.31%; top: 34.96%; width: 84.38%; height: 59.96%; background-image: url("/foto-pueblo-plaza-refugio.webp"); }
 .pu-f-mercado-comal { left: 0%; top: 45.83%; width: 24.06%; height: 28.26%; background-image: url("/foto-pueblo-mercado-comal.webp"); }
-.pu-f-mercado-fruta { left: 63.54%; top: 46.38%; width: 20.42%; height: 26.09%; background-image: url("/foto-pueblo-mercado-fruta.webp"); }
-.pu-f-mercado-mochila { left: 25.94%; top: 47.83%; width: 32.4%; height: 36.23%; background-image: url("/foto-pueblo-mercado-mochila.webp"); }
-.pu-f-mercado-horno { left: 21.56%; top: 56.52%; width: 17.08%; height: 22.64%; background-image: url("/foto-pueblo-mercado-horno.webp"); }
+.pu-f-mercado-fruta { left: 63.44%; top: 46.38%; width: 20.52%; height: 26.09%; background-image: url("/foto-pueblo-mercado-fruta.webp"); }
+.pu-f-mercado-mochila { left: 26.04%; top: 47.83%; width: 32.29%; height: 36.23%; background-image: url("/foto-pueblo-mercado-mochila.webp"); }
+.pu-f-mercado-horno { left: 21.98%; top: 56.52%; width: 16.67%; height: 22.64%; background-image: url("/foto-pueblo-mercado-horno.webp"); }
 .pu-f-mercado-carga { left: 0%; top: 49.64%; width: 23.96%; height: 37.14%; background-image: url("/foto-pueblo-mercado-carga.webp"); }
-.pu-f-mercado-sale { left: 32.4%; top: 51.45%; width: 62.6%; height: 39.13%; background-image: url("/foto-pueblo-mercado-sale.webp"); }
+.pu-f-mercado-sale { left: 32.29%; top: 51.45%; width: 62.71%; height: 48.55%; background-image: url("/foto-pueblo-mercado-sale.webp"); }
 .pu-f-mercado-navidad { left: 4.58%; top: 36.96%; width: 89.58%; height: 44.38%; background-image: url("/foto-pueblo-mercado-navidad.webp"); }
-.pu-f-mercado-vapor { left: 7.71%; top: 36.78%; width: 36.77%; height: 24.09%; background-image: url("/foto-pueblo-mercado-vapor.webp"); }
-.pu-f-escuela-aspas { left: 66.15%; top: 0.54%; width: 32.29%; height: 56.16%; background-image: url("/foto-pueblo-escuela-aspas.webp"); }
-.pu-f-escuela-lee { left: 24.58%; top: 56.52%; width: 29.9%; height: 29.35%; background-image: url("/foto-pueblo-escuela-lee.webp"); }
-.pu-f-escuela-maestra { left: 6.88%; top: 51.45%; width: 29.9%; height: 32.79%; background-image: url("/foto-pueblo-escuela-maestra.webp"); }
-.pu-f-escuela-cuentos { left: 8.02%; top: 49.82%; width: 28.75%; height: 34.24%; background-image: url("/foto-pueblo-escuela-cuentos.webp"); }
-.pu-f-escuela-banda { left: 7.19%; top: 51.27%; width: 29.9%; height: 34.96%; background-image: url("/foto-pueblo-escuela-banda.webp"); }
-.pu-f-escuela-navidad { left: 4.38%; top: 31.34%; width: 64.27%; height: 39.67%; background-image: url("/foto-pueblo-escuela-navidad.webp"); }
+.pu-f-mercado-vapor { left: 7.71%; top: 36.96%; width: 36.77%; height: 23.91%; background-image: url("/foto-pueblo-mercado-vapor.webp"); }
+.pu-f-escuela-aspas { left: 66.04%; top: 0.54%; width: 32.5%; height: 56.34%; background-image: url("/foto-pueblo-escuela-aspas.webp"); }
+.pu-f-escuela-lee { left: 24.9%; top: 56.52%; width: 29.58%; height: 29.35%; background-image: url("/foto-pueblo-escuela-lee.webp"); }
+.pu-f-escuela-maestra { left: 7.4%; top: 51.45%; width: 29.38%; height: 32.79%; background-image: url("/foto-pueblo-escuela-maestra.webp"); }
+.pu-f-escuela-cuentos { left: 8.12%; top: 49.82%; width: 28.65%; height: 34.42%; background-image: url("/foto-pueblo-escuela-cuentos.webp"); }
+.pu-f-escuela-banda { left: 7.08%; top: 51.27%; width: 30%; height: 34.96%; background-image: url("/foto-pueblo-escuela-banda.webp"); }
+.pu-f-escuela-navidad { left: 4.38%; top: 31.34%; width: 64.27%; height: 32.07%; background-image: url("/foto-pueblo-escuela-navidad.webp"); }
 .pu-f-casa-pared-jade { left: 27.6%; top: 45.11%; width: 45%; height: 28.62%; background-image: url("/foto-pueblo-casa-pared-jade.webp"); }
-.pu-f-casa-pared-coral { left: 27.4%; top: 37.5%; width: 45.21%; height: 36.23%; background-image: url("/foto-pueblo-casa-pared-coral.webp"); }
+.pu-f-casa-pared-coral { left: 27.4%; top: 34.6%; width: 45.21%; height: 39.13%; background-image: url("/foto-pueblo-casa-pared-coral.webp"); }
 .pu-f-casa-pared-lago { left: 27.6%; top: 45.11%; width: 45%; height: 28.62%; background-image: url("/foto-pueblo-casa-pared-lago.webp"); }
 .pu-f-casa-teja-cafe { left: 24.17%; top: 8.7%; width: 51.77%; height: 37.5%; background-image: url("/foto-pueblo-casa-teja-cafe.webp"); }
 .pu-f-casa-teja-pino { left: 24.17%; top: 8.7%; width: 51.77%; height: 37.5%; background-image: url("/foto-pueblo-casa-teja-pino.webp"); }
-.pu-f-casa-flores { left: 0%; top: 69.57%; width: 43.33%; height: 16.85%; background-image: url("/foto-pueblo-casa-flores.webp"); }
+.pu-f-casa-flores { left: 0%; top: 69.57%; width: 43.33%; height: 16.67%; background-image: url("/foto-pueblo-casa-flores.webp"); }
 .pu-f-casa-huerto { left: 0%; top: 68.66%; width: 43.12%; height: 18.48%; background-image: url("/foto-pueblo-casa-huerto.webp"); }
-.pu-f-casa-casita-1 { left: 4.9%; top: 32.43%; width: 23.85%; height: 29.71%; background-image: url("/foto-pueblo-casa-casita-1.webp"); }
-.pu-f-casa-casita-2 { left: 72.08%; top: 29.17%; width: 13.44%; height: 30.8%; background-image: url("/foto-pueblo-casa-casita-2.webp"); }
-.pu-f-casa-casita-3 { left: 7.6%; top: 23.91%; width: 23.54%; height: 25.54%; background-image: url("/foto-pueblo-casa-casita-3.webp"); }
-.pu-f-casa-casita-4 { left: 65.21%; top: 15.22%; width: 13.44%; height: 26.99%; background-image: url("/foto-pueblo-casa-casita-4.webp"); }
-.pu-f-casa-casita-5 { left: 74.69%; top: 20.65%; width: 14.69%; height: 35.51%; background-image: url("/foto-pueblo-casa-casita-5.webp"); }
+.pu-f-casa-casita-1 { left: 0%; top: 32.43%; width: 28.96%; height: 31.16%; background-image: url("/foto-pueblo-casa-casita-1.webp"); }
+.pu-f-casa-casita-2 { left: 71.88%; top: 29.17%; width: 13.65%; height: 33.51%; background-image: url("/foto-pueblo-casa-casita-2.webp"); }
+.pu-f-casa-casita-3 { left: 5.52%; top: 23.91%; width: 25.52%; height: 28.62%; background-image: url("/foto-pueblo-casa-casita-3.webp"); }
+.pu-f-casa-casita-4 { left: 65.21%; top: 15.22%; width: 13.44%; height: 30.98%; background-image: url("/foto-pueblo-casa-casita-4.webp"); }
+.pu-f-casa-casita-5 { left: 75.1%; top: 20.65%; width: 14.27%; height: 42.03%; background-image: url("/foto-pueblo-casa-casita-5.webp"); }
 .pu-f-casa-farolitos { left: 37.19%; top: 40.22%; width: 25.42%; height: 21.74%; background-image: url("/foto-pueblo-casa-farolitos.webp"); }
-.pu-f-casa-gato { left: 45.1%; top: 65.76%; width: 22.4%; height: 20.11%; background-image: url("/foto-pueblo-casa-gato.webp"); }
-.pu-f-casa-perro { left: 45.42%; top: 65.22%; width: 21.15%; height: 20.83%; background-image: url("/foto-pueblo-casa-perro.webp"); }
-.pu-f-casa-guia { left: 48.44%; top: 57.97%; width: 32.6%; height: 30.25%; background-image: url("/foto-pueblo-casa-guia.webp"); }
-.pu-f-casa-correo { left: 6.04%; top: 54.53%; width: 34.17%; height: 36.23%; background-image: url("/foto-pueblo-casa-correo.webp"); }
-.pu-f-casa-riego { left: 13.02%; top: 59.06%; width: 27.29%; height: 34.78%; background-image: url("/foto-pueblo-casa-riego.webp"); }
-.pu-f-casa-navidad { left: 5.73%; top: 40.4%; width: 94.27%; height: 46.56%; background-image: url("/foto-pueblo-casa-navidad.webp"); }
-.pu-f-casa-juguete { left: 71.98%; top: 76.27%; width: 28.02%; height: 15.4%; background-image: url("/foto-pueblo-casa-juguete.webp"); }
-.pu-f-casa-humo { left: 61.25%; top: 0%; width: 4.48%; height: 8.51%; background-image: url("/foto-pueblo-casa-humo.webp"); }
+.pu-f-casa-gato { left: 44.79%; top: 65.76%; width: 22.71%; height: 20.11%; background-image: url("/foto-pueblo-casa-gato.webp"); }
+.pu-f-casa-perro { left: 45.31%; top: 65.22%; width: 21.25%; height: 20.83%; background-image: url("/foto-pueblo-casa-perro.webp"); }
+.pu-f-casa-guia { left: 48.65%; top: 57.97%; width: 32.4%; height: 30.25%; background-image: url("/foto-pueblo-casa-guia.webp"); }
+.pu-f-casa-correo { left: 5.94%; top: 54.53%; width: 34.27%; height: 36.59%; background-image: url("/foto-pueblo-casa-correo.webp"); }
+.pu-f-casa-riego { left: 13.02%; top: 59.06%; width: 27.29%; height: 34.6%; background-image: url("/foto-pueblo-casa-riego.webp"); }
+.pu-f-casa-navidad { left: 5.83%; top: 40.4%; width: 94.17%; height: 46.56%; background-image: url("/foto-pueblo-casa-navidad.webp"); }
+.pu-f-casa-juguete { left: 71.67%; top: 76.27%; width: 28.33%; height: 15.4%; background-image: url("/foto-pueblo-casa-juguete.webp"); }
+.pu-f-casa-humo { left: 61.25%; top: 0%; width: 4.38%; height: 8.51%; background-image: url("/foto-pueblo-casa-humo.webp"); }
 /* Las luces de la plaza: la iglesia y su campana a un lado, y los faroles, las guirnaldas y las casas al otro. */
 .pu-encendida { display: none; }
 [data-luces="si"] .pu-guirnalda, :is([data-alumbrado="iglesia"], [data-alumbrado="faroles"], [data-alumbrado="todas"]) .pu-farol { display: block; }
@@ -17886,7 +17908,7 @@ html[data-tv] {
   & .saldo .cifra-grande { max-width: none; font-size: 1em; font-weight: 560; letter-spacing: -0.046em; }
   & .saldo .saldo-v em { margin-left: 0.16em; font: italic 400 0.4em/1 var(--serif); letter-spacing: 0; color: var(--tv-tinta2); }
   /* El velo que sostiene la tinta: del color de ese cielo. Sin él, al atardecer queda en 1.5 a 1. */
-  & .escena > .saldo::after { content: ""; position: absolute; z-index: -2; left: -7vw; top: -10vh; width: 110vw; height: 114vh; opacity: 0; pointer-events: none; background: radial-gradient(62% 62% at 10% 22%, rgb(var(--tv-velo) / var(--tv-hondo)), rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.94)) 35%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.62)) 60%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.23)) 80%, transparent); --tv-velo: 66 30 66; --tv-hondo: 0.7; transition: opacity 0.9s ease; }
+  & .escena > .saldo::after { content: ""; position: absolute; z-index: -2; left: -7vw; top: -10vh; width: 110vw; height: 114vh; opacity: 0; pointer-events: none; background: radial-gradient(62% 62% at 10% 22%, rgb(var(--tv-velo) / var(--tv-hondo)), rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.94)) 35%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.62)) 60%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.23)) 80%, transparent); --tv-velo: var(--tv-cielo, 66 30 66); --tv-hondo: 0.7; transition: opacity 0.9s ease; }
   &[data-cielo="atardecer"] .escena > .saldo::after { opacity: 1; }
   &[data-cielo="noche"] .escena > .saldo::after { --tv-velo: 8 18 46; --tv-hondo: 0.38; opacity: 1; }
   /* Las tardes de lluvia el cielo es gris claro: de día, un velo de niebla; al atardecer, uno oscuro. */

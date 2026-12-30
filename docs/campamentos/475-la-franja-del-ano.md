@@ -26,6 +26,7 @@ Idea 96 de [la próxima versión](../proxima-version.md). Los doce meses encima 
 - El viaje se anima si queda a menos de tres pantallas; de lejos, o con efectos en «Ninguno», va directo. Mientras dura no se marcan los meses que pasan de largo.
   Si se interrumpe a medio camino, manda lo que se ve.
 - El mes más viejo puede no llegar hasta arriba, porque la página se acaba: la marca se queda en el que se tocó.
+- Quien sube otra vez nada más llegar a un mes también ve la marca subir con él. Antes se quedaba en el mes tocado.
 
 ## Lo que muerde
 - La marca es `aria-selected` (un `listbox`) y no `aria-current`: hay reglas `:has([aria-current])` y con ellas cada cambio de mes repasaba los estilos de toda la

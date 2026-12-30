@@ -4,7 +4,7 @@ import { semanaDelCirco } from './en-el-pueblo.js';
 import { momentoEn } from './fechas-3d.js';
 
 /** Cómo se le dice al hermano más chico mientras no tiene nombre. Cuando lo tenga, se cambia solo aquí. */
-export const EL_MAS_CHICO = 'el más chico', ElMasChico = EL_MAS_CHICO[0].toUpperCase() + EL_MAS_CHICO.slice(1);
+export const EL_MAS_CHICO = 'el más chico', ElMasChico = EL_MAS_CHICO[0].toUpperCase() + EL_MAS_CHICO.slice(1), AL_MAS_CHICO = `a${EL_MAS_CHICO.slice(1)}`;
 
 /** Un rato: cuál, de qué hora a qué hora y, en la cena, cuándo la cocina. @typedef {[string, number, number, number[]?]} Rato */
 /** Un día cualquiera en la plaza (lo que dice `momentoEn`): ninguna fiesta, ninguna visita. */

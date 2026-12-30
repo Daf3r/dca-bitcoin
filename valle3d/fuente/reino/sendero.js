@@ -83,13 +83,13 @@ export function empedrado(P, M) {
     m.hueso = 0;
     if (ligera) continue; // en el teléfono, sin las piedras sueltas ni la hierba de la orilla: miden un punto
     // El canto: piedras de todos los tamaños, unas juntas y otras no, con tramos sin ninguna. Van apoyadas en el borde del muro.
-    const K = { tonos: P.losa, cubre: 0.55, alto: 0.2, ...P.canto };
+    const K = { tonos: P.losa, cubre: 0.55, alto: 0.2, ...P.canto }, libre = (i) => K.sin && largos[i] > K.sin[0] && largos[i] < K.sin[1]; // (864) `sin`: de qué metro a qué metro las piedras las pone el rincón, rodadas
     for (const l of [-1, 1]) {
       let hay = az() < K.cubre, queda = 1 + az() * 4;
       for (let i = de + 1; i < a; ) {
         const c = camino[i], largo = 1 + (az() < 0.35 ? 1 : 0), w = orilla(i, l), s0 = 0.55 + az() * 0.75;
         if ((queda -= largo) <= 0) { hay = !hay; queda = hay ? 2 + az() * 7 * K.cubre : 1 + az() * 7 * (1 - K.cubre); }
-        if (hay && cuestaDe(i, de, a) < 0.56 && !(P.tablas && largos[i] % P.tablas[0] < P.tablas[1] + 0.6 && ORILLAS[i].curva < 0.13)) { const q = dan(i, w - 0.06, l, 0); m.pon(CANTO[(i * 3 + l + 4) % 4], K.tonos[Math.floor(az() * K.tonos.length)], { ...q, y: q.y + K.alto * s0 * 0.45, sx: 0.15 + 0.09 * s0, sy: K.alto * (0.55 + 0.6 * s0), sz: (0.24 + 0.17 * az()) * largo, ry: Math.atan2(c.t.x, c.t.z) + (az() - 0.5) * 0.3 }); }
+        if (hay && cuestaDe(i, de, a) < 0.56 && !(P.tablas && largos[i] % P.tablas[0] < P.tablas[1] + 0.6 && ORILLAS[i].curva < 0.13)) { const q = dan(i, w - 0.06, l, 0), t = K.tonos[Math.floor(az() * K.tonos.length)], sz = (0.24 + 0.17 * az()) * largo, ry = Math.atan2(c.t.x, c.t.z) + (az() - 0.5) * 0.3; if (!libre(i)) m.pon(CANTO[(i * 3 + l + 4) % 4], t, { ...q, y: q.y + K.alto * s0 * 0.45, sx: 0.15 + 0.09 * s0, sy: K.alto * (0.55 + 0.6 * s0), sz, ry }); }
         i += largo;
       }
       // Alrededor: hierba en mechones donde hay prado, alguna piedra caída, y arriba, nada.
@@ -99,7 +99,7 @@ export function empedrado(P, M) {
         if (Math.max(Math.abs(altura(x + 0.45, z) - h), Math.abs(altura(x, z + 0.45) - h)) > 0.34) continue; // solo donde se puede posar
         if (c.p.y > (P.nieve ?? 99)) continue; // arriba ya hay nieve: no hace falta nada suelto
         if (P.mata && h < (P.hastaMata ?? 19) && az() < 0.62) { const t = P.mata[Math.floor(az() * P.mata.length)], k = 0.6 + az() * 0.7; for (let j = 0; j < 4; j++) { const b = az() * ARO, e = 0.36 + az() * 0.3; m.cil(0.055 * k, 0.008, e * k, t, { abierto: true, x: x + Math.cos(b) * 0.09 * k, y: h + e * 0.4 * k, z: z + Math.sin(b) * 0.09 * k, rx: Math.sin(b) * 0.42, rz: -Math.cos(b) * 0.42, n: 3 }); } }
-        else if (az() < 0.16) m.pon(CANTO[(i + 1) % 4], K.tonos[Math.floor(az() * K.tonos.length)], { x, y: h, z, s: 0.14 + az() * 0.24, ry: az() * 6 });
+        else if (az() < 0.16) { const t = K.tonos[Math.floor(az() * K.tonos.length)], s = 0.14 + az() * 0.24, ry = az() * 6; if (!libre(i)) m.pon(CANTO[(i + 1) % 4], t, { x, y: h, z, s, ry }); }
         if (P.musgo && az() < 0.3) { const p = dan(i, orilla(i, l) - 0.12 - az() * 0.3, l, 0.1); m.esfera(1, P.musgo[Math.floor(az() * P.musgo.length)], { ...p, sx: 0.16 + az() * 0.2, sy: 0.09, sz: 0.2 + az() * 0.24, ry: az() * 3, n: 20 }); }
         if (P.concha && az() < 0.34) { const p = dan(i, orilla(i, l) * (0.35 + az() * 0.6), l, 0.12); m.pon(tallada(new T.ConeGeometry(0.17, 0.12, 7, 1)), P.concha[Math.floor(az() * P.concha.length)], { ...p, ry: az() * 6, rx: (az() - 0.5) * 0.5, s: 0.7 + az() * 0.8 }); }
       }

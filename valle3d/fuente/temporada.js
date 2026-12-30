@@ -3,7 +3,7 @@
 // cada cosa lo dice la app (`cielo.js: milpa, faenaDelDia, azacuanes`); aquí, cómo se ve.
 import * as T from 'three';
 import { hoja } from './animales.js';
-import { CAMISA, gala, luzDelEspantajo, MANGAS } from './espantajo.js';
+import { CAMISA, enPie, gala, luzDelEspantajo, MANGAS } from './espantajo.js';
 import { TOMA as POSE } from './gestos.js';
 import { BORDE } from './maqueta-corte.js';
 import { U, mate } from './materiales.js';
@@ -102,6 +102,7 @@ export function temporada(alQuitar) {
     pon(d = {}, circo = false) {
       siembra(d.milpa ?? '', d.brote ?? 1);
       campo.visible = CABE_LA_CARPA || !circo;
+      enPie(Boolean(mono?.visible) && campo.visible);
       faena = d.faena ?? '';
       if (faena && !peon) {
         peon = oso('pescador', { alto: 3.55, fase: 2.2 });

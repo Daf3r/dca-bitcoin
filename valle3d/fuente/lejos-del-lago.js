@@ -4,9 +4,13 @@ import * as T from 'three';
 import { F, rayo } from './encuadre.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { perfil } from './perfil-del-lago.js';
-import { Modelo, semilla } from './util.js';
+import { masLigeroEnElAgua, Modelo, semilla } from './util.js';
 
 const { cos, sin, PI } = Math;
+/** Cómo se ve el agua que baja. Un mundo puede traer la suya en su perfil (`agua`). */
+const AGUA = `float agua=ruido(P*vec2(.25,.55)+uTiempo*vec2(.08,1.44));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.99,1.),.48*smoothstep(.58,.89,agua));
+        diffuseColor.rgb*=.74+.43*b+.27*agua;`;
 export function lejosDelLago() {
   const m = new Modelo(),
     az = semilla(791),
@@ -118,7 +122,7 @@ export function lejosDelLago() {
   const centro = rayo(x, y, d),
     tam = (d / F) * (perfil.amplitud ?? 1);
   m.en({ ...centro, s: tam }, () => arma({ m, rocas: roca, cipres, az, parte, luz, piel }));
-  const g = m.geometria(0);
+  const g = m.geometria(perfil.espejo ?? 0);
   g.setAttribute('tramo', g.getAttribute('hueso'));
   g.deleteAttribute('hueso');
   // El vuelo, la tela y los fragmentos usan las mismas unidades que
@@ -175,9 +179,7 @@ export function lejosDelLago() {
         float sombra = smoothstep(.39,.5,max(d.x,d.y))*s;
         diffuseColor.rgb *= .77+.31*azar1(floor(p))+.17*b+.39*f-.32*sombra;
       } else if(vPiel<3.5){
-        float agua=ruido(P*vec2(.25,.55)+uTiempo*vec2(.08,1.44));
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.99,1.),.48*smoothstep(.58,.89,agua));
-        diffuseColor.rgb*=.74+.43*b+.27*agua;
+        ${perfil.agua ?? AGUA}
       } else if(vPiel<4.5) {
         vec3 V=normalize(cameraPosition-vMundo);
         float canto=pow(1.-max(0.,dot(V,nm)),3.);
@@ -200,6 +202,7 @@ export function lejosDelLago() {
     )
   );
   o.name = nombre;
+  if (g.userData.grandes) masLigeroEnElAgua(o, [0, g.userData.grandes]);
   // El agua y la roca comparten el perfil. Si se simplifican por separado,
   // los rápidos se hunden en la pared incluso desde la plaza.
   o.userData.entera = true;

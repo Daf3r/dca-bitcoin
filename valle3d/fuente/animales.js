@@ -1,7 +1,7 @@
 // Los animales del valle: el gato y el perro del pueblo, y la visita de cada hora que ya anuncia el cuaderno de campo. Tienen la piel, el
 // contorno y los ojos de los osos, y como ellos se miden en centésimas de su alto, con el frente hacia +z y los pies en y = 0.
 import * as T from 'three';
-import { calidad, pielYLinea } from './osos.js';
+import { calidad, pelaje, pielYLinea } from './osos.js';
 import { mezcla, mezclaColor, Modelo, paso, tabla } from './util.js';
 
 const GIRO = new T.Euler(), BAJA = new T.Quaternion(), EJE_X = new T.Vector3(1, 0, 0);
@@ -21,7 +21,7 @@ const rubor = (m, x, y, z, giro, r = 3.6) => m.sin(() => bola(m, RUBOR, x, y, z,
 const linea = (m, l, r, c = TINTA) => m.sin(() => m.tubo(l, r, c, { n: 6, tramos: l.length * 4 }));
 /** Una hoja plana y con cuerpo: plumas, alas, orejas. `perfil` da el medio ancho a lo largo, de 0 a 1. */
 export function hoja(m, largo, perfil, grueso, color, o = {}) {
-  const n = o.n ?? 12, k = 10, p = [], ix = [], w = tabla(perfil);
+  const n = o.n ?? 12, k = o.k ?? 10, p = [], ix = [], w = tabla(perfil);
   for (let i = 0; i <= n; i++) for (let j = 0; j < k; j++) {
     const v = i / n, a = (j / k) * 6.2832, r = Math.max(0.02, w(v));
     p.push(Math.cos(a) * r, v * largo, Math.sin(a) * grueso * Math.sqrt(Math.min(1, r / (o.lleno ?? 5))) + (o.dobla ?? 0) * v * v * largo);
@@ -53,6 +53,7 @@ const collar = (m, y, a, d, z, color, cuelga) => {
  */
 function armazon() {
   const obj = new T.Group(), ejes = new Map([[obj, [0, 0, 0]]]), huesos = [], m = new Modelo();
+  m.deOso = pelaje;
   m.detalle = Math.max(0.7, calidad.detalle);
   const pieza = (padre, eje, f) => {
     const h = new T.Bone(), p = ejes.get(padre);

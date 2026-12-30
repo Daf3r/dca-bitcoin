@@ -21,7 +21,8 @@ try {
       const { otroDia } = await import(pide('dia-3d.js')), V = await import(w.libroEfectos.moduloDelValle(pide('paisaje-3d.js')));
       let a = /** @type {any} */ (null), seg = 7.7 * 3600, t = 0;
       const l = document.createElement('canvas'), v = await V.montar(l, { gl: w.sinTarjeta(l), caja: () => [1920, 1080], hora: 'dia', vista: 'portada', t: 0, fijo: true, foto: false, altitud: 0.5, doce: () => seg, dia: otroDia('2026-11-18', 7.7), alArmar: (/** @type {any} */ x) => { a = x; } });
-      v.tele.pon(true); v.cuadro({ t: 1, dt: 0.1, ver: false });
+      v.tele.pon(true); while (!v.tele.lista) await new Promise((ya) => setTimeout(ya, 50)); // (871) sus tomas se bajan al entrar, y sin ellas la app no vuela
+      v.cuadro({ t: 1, dt: 0.1, ver: false });
       const anda = (/** @type {number} */ s) => { for (let k = 0; k < s / 0.1; k++, seg += 0.1, t += 0.1) v.cuadro({ t, dt: 0.1, ver: false }); };
       let G = /** @type {any} */ (null); a.e.traverse((/** @type {any} */ o) => { if (o.name === 'hermanos') G = o; });
       const P = a.cam.position.constructor, q = new P(), sale = [];

@@ -139,6 +139,8 @@ async function encender(alVolver = false) {
       franja: lugares.altoFranja, marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), cristales: cristales(), alCristal: delCristal, dia: hoyDelValle(), orilla: datosOrilla(), doce: desdeLasDoce, t: sigue, alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
+      // (872) El velo del saldo en la tele, del color del cielo de esa hora.
+      alVelo: (c) => { const s = host.parentElement?.querySelector(':scope > .saldo'); if (s && s.style.getPropertyValue('--tv-cielo') !== c) s.style.setProperty('--tv-cielo', c); },
     });
     if (lienzo !== mio) { v.destruye(); return; }
     if (!permitido()) { v.destruye(); apagar(); return; }
@@ -180,6 +182,7 @@ function apagar() {
   if (estaba) orilla3d.seFue?.();
   raiz.toggleAttribute('data-tresd', false);
   raiz.toggleAttribute('data-farolero-fuera', false);
+  document.querySelector('.escena > .saldo')?.style.removeProperty('--tv-cielo');
   // Si no se llegó a montar, el letrero sigue siendo el del dibujo. Quitarle su sitio
   // dejaría la próxima parada encima de la cabecera hasta el siguiente cambio de tamaño.
   if (estaba) { sueltaLetrero(); pintarMontana(false); }

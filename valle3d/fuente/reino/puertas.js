@@ -1,7 +1,8 @@
 // (651) Las tres puertas, que son los campamentos: la de abajo, el arco del árbol y la de la capital; y la casa de la guardia.
 import * as T from 'three';
 import { ARO, caraBola, caraPlana } from './canteria.js';
-import { casa } from './casas.js';
+import { cuentaUna } from './casas.js';
+import { luces } from './guardia.js';
 import { arco, BLANCA, dovelas, farolon, FLOR, FUEGOS, P, PIEDRAS, REJA, S, TECHOS_DE, todos, torre } from './taller.js';
 import { mezcla, semilla } from './util.js';
 // ── Las tres puertas: tres sitios distintos ──
@@ -34,5 +35,5 @@ export function puertaDos([x, z, y, ry]) { // Un maquilishuat viejo que creció 
 export function puertaTres([x, z, y, ry]) { // La capital: dos pilares bajos con su farol dorado. Bajos a propósito: aquí nada se le cruza por delante a «Tú».
   todos({ x, y, z, ry }, () => { for (const l of [-1, 1]) { S.bloque(1.2, 2.2, 1.2, BLANCA, { x: l * 3.6, y: 0.9, r: 0.1 }).bloque(1.5, 0.34, 1.5, '#f3dfae', { x: l * 3.6, y: 2.1, r: 0.06 }); P.pon(caraPlana(0.3, 0.42, 0.5, 6), '#e8b64a', { x: l * 3.6, y: 2.5 }); farolon(l * 3.6, 3.1, 0, 0.42); } });
 }
-/** La casa de la guardia, en vez de la cabaña de troncos, y su banca. */
-export function guardia(c) { const az = semilla(5); casa(c.x + 0.1, c.y + 0.1, c.z - 0.9, 0.16, 5.6, 1, az, 0, 0); }
+/** La casa de la guardia, en vez de la cabaña de troncos: aquí, sus vidrios y su farol; lo demás, en guardia.js. Cuenta como una casa, para que las que siguen conserven sus colores. */
+export function guardia() { cuentaUna(); luces(); }

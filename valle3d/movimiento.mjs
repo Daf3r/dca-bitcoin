@@ -39,12 +39,12 @@ const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { 
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { outputFiles } = await build({
-  stdin: { contents: "export { vida } from './vida.js'; export { hay } from './aparte.js'; export { llegan } from './osos.js'; export { MOMENTO_MUNDO, ratoMundo } from './guiones-mundo.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { orilla } from './orilla.js'; export { gente as genteOrilla } from './gente-orilla.js'; export { LUGARES } from './lago.js'; export { playa } from './playa.js'; export { gentePlaya } from './playa-gente.js'; export { enRueda } from './en-rueda.js'; export { arranca } from './util.js'; export { tres } from './tres.js'; export { ratosDe } from '../../app/static/hermanos-3d.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
+  stdin: { contents: "export { vida } from './vida.js'; export { hay } from './aparte.js'; export { llegan } from './osos.js'; export { MOMENTO_MUNDO, ratoMundo } from './guiones-mundo.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { COCHES } from './tren-vestido.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { orilla } from './orilla.js'; export { gente as genteOrilla } from './gente-orilla.js'; export { LUGARES } from './lago.js'; export { playa } from './playa.js'; export { gentePlaya } from './playa-gente.js'; export { enRueda } from './en-rueda.js'; export { arranca } from './util.js'; export { tres } from './tres.js'; export { ratosDe } from '../../app/static/hermanos-3d.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'movimiento-')), archivo = join(casa, 'm.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, hay, llegan, MOMENTO_MUNDO, ratoMundo, momentos, MOMENTO, DIARIO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, tres, ratosDe, U, T } = await import(pathToFileURL(archivo).href);
+const { vida, hay, llegan, MOMENTO_MUNDO, ratoMundo, momentos, MOMENTO, DIARIO, hayCirco, estacion, tren, ALTO, COCHES, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, tres, ratosDe, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 /** (666) Quienes solo viven en un mundo: en la app llegan después (aparte.js); aquí, desde el principio. */
 const visita = hay('plaza-viva'), mapa = ['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '');
@@ -125,7 +125,7 @@ function mide(k, dato) {
 }
 /** (543) El andén no es de la plaza: su gente y su tren van aparte. Se miran la llegada o la salida enteras, y un rato de la espera. */
 function mide2(sale) {
-  const est = estacion(), tr = tren(), antes = new Map(), malo = new Map();
+  const est = estacion(), tr = tren(hay('tren-vestido')), antes = new Map(), malo = new Map();
   for (const [a, b] of [[0, 70], [ALTO.sale - 60, ALTO.sale + 50]]) {
     antes.clear();
     for (let y = a; y < b; y += PASO) {
@@ -135,6 +135,8 @@ function mide2(sale) {
       est.grupo.updateMatrixWorld(true);
       const mira = (c, p, escala, tope) => { const l = antes.get(c) ?? [], d = l.length === 2 ? Math.hypot(...[0, 1, 2].map((i) => p[i] - 2 * l[1][i] + l[0][i])) / escala : 0, x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = y; } x.tope = tope; malo.set(c, x); antes.set(c, [...l, p].slice(-2)); };
       for (const [q, s] of Object.entries(est.todos)) for (const [que, i] of Object.entries(PARTES)) { if (s.obj.visible) { s.huesos[i].getWorldPosition(pos); mira(`${q} · ${que} da un salto (m)`, pos.toArray(), s.alto / 3.55, TOPE.salto); } else antes.delete(`${q} · ${que} da un salto (m)`); }
+      // (876) Quien se levanta o se sienta no pasa por dentro de los que van en su ventana.
+      for (const [q, s] of Object.entries(est.todos)) if (s.obj.visible) for (const c of COCHES[0].gente) { tr.userData.vagon.localToWorld(pos.set(c.x, c.y, c.z)); const d = 0.44 - Math.hypot(pos.x - s.obj.position.x, pos.z - s.obj.position.z), k = `${q} · se mete en el pasajero de ${c.x.toFixed(1)}, ${c.z} (m)`, x = malo.get(k) ?? { n: 0, peor: 0, t: 0, tope: 0 }; if (d > 0) { x.n++; if (d > x.peor) { x.peor = d; x.t = y; } } malo.set(k, x); }
       if (!tr.userData.vagon.visible) antes.delete('el vagón · da un salto (m)'); else mira('el vagón · da un salto (m)', tr.userData.vagon.position.toArray(), 1, 0.03);
     }
   }
@@ -154,7 +156,7 @@ const SUELTOS = {
   } },
   rueda: { dura: 12, quienes: (q) => TRES.includes(q), arma: (g) => { const c = enRueda(g, { visible: false }); return (u, t, dt) => c.mueve(dt, u > 2 && u < 7); } },
   playa: { dura: 150, quienes: (q) => ![...TRES, 'tu', 'musico', 'pescador'].includes(q), arma: (g) => {
-    const tr = tren(), pla = playa(tr), alla = gentePlaya(deTalla(g), pla);
+    const tr = tren(hay('tren-vestido')), pla = playa(tr), alla = gentePlaya(deTalla(g), pla);
     for (const s of g.todos) s.obj.visible = false;
     alla.pon(true);
     return (u, t) => { pla.mueve(t); alla.mueve(t, { libre: true, deUna: false, queda: 145 - u }); };
