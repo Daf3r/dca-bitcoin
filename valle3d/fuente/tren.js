@@ -235,6 +235,7 @@ export function tren(forma = null) {
     return x - hoy;
   };
   G.userData.vagon = Object.assign(piezas[1][0], { userData: {} }); // de donde se bajan
+  G.userData.listo = () => Boolean(F);
   let tarde = false; // llegó con el valle ya a la vista: espera a que le toque entrar, para no aparecer a media vía
   if (forma) vestir(forma); else G.userData.vestir = (f) => { if (!F) { vestir(f); tarde = true; } };
   G.userData.mueve = (t) => {

@@ -166,9 +166,11 @@ export function oficios(tr) {
         s.mueve(t, k[q]);
       }
       // El tren: la primera vuelta que empiece con tiempo de que el jefe suba la grada. Con las animaciones apagadas, ese día no se descompone.
-      if (toca === 'tren' && R === null && (!deUna || dia.clip !== undefined)) { nuevo = arma('tren') || nuevo; R = Math.ceil((t + 14 + 4) / VUELTA) * VUELTA - 14; }
-      if (toca === 'tren' && dia.clip !== undefined) R = dia.clip + NACE;
-      if (toca === 'tren' && R !== null) tr.userData.averiaEn(R);
+      // (876) Sin el archivo del tren no hay chimenea que enderezar: se espera a que llegue.
+      const tren = toca === 'tren' && tr.userData.listo();
+      if (tren && R === null && (!deUna || dia.clip !== undefined)) { nuevo = arma('tren') || nuevo; R = Math.ceil((t + 14 + 4) / VUELTA) * VUELTA - 14; }
+      if (tren && dia.clip !== undefined) R = dia.clip + NACE;
+      if (tren && R !== null) tr.userData.averiaEn(R);
       if (R !== null) {
         const c = t - R + NACE, s = hechos.tren;
         if (dia.clip === undefined && c > s.FIN + 24) { s.deja(); for (const o of s.G) G.remove(o); delete hechos.tren; R = null; } else s.mueve(c, t);
