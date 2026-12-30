@@ -57,7 +57,7 @@ async function tele(/** @type {string} */ url, hora = 10) {
   const { p, abrir, cerrar } = await pagina(b, url, { width: 1920, height: 1080, hora, config: { tresd: '3d' } });
   p.setDefaultTimeout(100_000);
   for (const f of [sinTarjeta, appSinTarjeta, RELOJ, APUNTA]) await p.addInitScript(f);
-  await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;').replace('reloj = window.setInterval(paso, 1000);', 'window.__paso = paso;') }); });
+  await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;').replace('reloj = window.setInterval(paso, 1000);', 'window.__paso = paso; window.__parrilla = parrilla;') }); });
   await abrir('/#tv');
   await p.evaluate(async () => {
     const w = /** @type {any} */ (window), de = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((r) => r.name).find((x) => x.includes(n));
@@ -111,8 +111,8 @@ async function entera(/** @type {string | number} */ cual, /** @type {number} */
   // El turno: a su hora sale lo que dice la parrilla, una sola vez; si ya va empezado, se deja para el siguiente; y mientras hay otra cosa en curso no se pide ningún cuadro.
   assert.deepEqual(await p.evaluate(() => { const t = /** @type {any} */ (window).__tele.turno; return [t({ vuelta: 70, faltaMs: 21_000 }), document.documentElement.hasAttribute('data-tv-vuela')]; }), [true, false], 'un turno a medias no empieza');
   const turnos = await p.evaluate(async (de) => {
-    const w = /** @type {any} */ (window), url = (/** @type {string} */ x) => /** @type {string} */ (performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes(x))), { parrillaDelDia } = await import(url('/tele-parrilla.js')), { farolesDe } = await import(url('/tele-recuerdos.js'));
-    const lista = parrillaDelDia({ dia: '2026-12-12', recuerdos: w.__recuerdos, faroles: farolesDe(w.__R.items, '2026-12-12').filter(Boolean).length }, { montados: true }), t = lista.find((/** @type {any} */ x) => x.programa && x.min >= de * 60);
+    // La parrilla de la propia app: con el mapa, la neblina y lo que pasa en la plaza ese día.
+    const w = /** @type {any} */ (window), t = w.__parrilla().find((/** @type {any} */ x) => x.programa && !x.programa.toma && !x.programa.id.startsWith('rato:') && x.min >= de * 60); // las tomas y los ratos, en tomas_tele.mjs
     w.libroCielo.hora = () => (t.min + 0.2) / 60;
     return [w.__tele.turno({ vuelta: 71, faltaMs: 40_000 }), w.__tele.turno({ vuelta: 72, faltaMs: 40_000 })];
   }, hora - 1);

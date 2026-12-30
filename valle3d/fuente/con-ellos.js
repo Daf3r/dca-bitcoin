@@ -5,13 +5,15 @@ const DE_SIEMPRE = new WeakMap();
  * colgado de ellos. Si otro ya puso lo suyo, no se toca. */
 export function prestados() {
   const l = [];
-  return {
-    /** `hace` recibe lo de siempre y devuelve lo de este valle. */
-    pone(o, k, hace) {
-      const suyos = DE_SIEMPRE.get(o) ?? DE_SIEMPRE.set(o, {}).get(o), mio = hace(k in suyos ? suyos[k] : (suyos[k] = o[k]));
-      o[k] = mio;
-      l.push(() => { if (o[k] === mio) o[k] = suyos[k]; });
-    },
-    retira() { for (const f of l.splice(0)) f(); },
+  /** `hace` recibe lo de siempre y devuelve lo de este valle. */
+  const pone = (o, k, hace) => {
+    const suyos = DE_SIEMPRE.get(o) ?? DE_SIEMPRE.set(o, {}).get(o), mio = hace(k in suyos ? suyos[k] : (suyos[k] = o[k]));
+    o[k] = mio;
+    l.push(() => { if (o[k] === mio) o[k] = suyos[k]; });
   };
+  return Object.assign(pone, {
+    /** Lo que hace cada uno en ese rato: `hace` recibe quién es y lo suyo de siempre. */
+    acada: (rato, hace) => pone(rato, 'hace', (suyo) => Object.fromEntries(Object.entries(suyo).map(([q, f]) => [q, hace(q, f)]))),
+    retira() { for (const f of l.splice(0)) f(); },
+  });
 }

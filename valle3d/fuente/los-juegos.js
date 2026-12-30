@@ -150,13 +150,13 @@ export function juegos(visitas = {}) {
   sumaRondas(extra?.RONDAS);
   if (extra) Object.assign(COSAS, extra.objetos(pieza));
   const presta = prestados();
-  presta.pone(JUNTOS, 'dia', () => dia);
-  presta.pone(JUNTOS, 'va', () => (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; });
+  presta(JUNTOS, 'dia', () => dia);
+  presta(JUNTOS, 'va', () => (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; });
   let invitados, omite, ultimo;
   // Al reducir el reloj al día (tres.js) puede perder unos picosegundos.
   const durante = (s) => JUNTOS.hoy?.retos?.find(p => p.inicio <= s + 1e-9 && s + 1e-9 < p.fin);
   const reto = (s) => { const p = invitados && durante(s); return p !== omite ? p : null; };
-  presta.pone(JUNTOS, 'hace', () => (r, q, c, dura) => {
+  presta(JUNTOS, 'hace', () => (r, q, c, dura) => {
     const d = JUNTOS.hoy;
     if (!d?.llegan) return;
     const h = hace(r, q, c, dura, d.llegan[r] ?? 1e9);

@@ -34,7 +34,7 @@ export function compania({ tarde = false } = {}) {
   const p1 = uno('peluche', 'peluche', MIDE.abajo, 2.2), k1 = uno('peque', 'pequePie', TALLA.arriba, 4.3), todos = [p1, k1];
   const uniforme = ['chef-mandil', 'chef-gorro'].map((q) => p1.viste(q));
   const presta = prestados();
-  presta.pone(EN_LA_CENA, 'oso', () => k1);
+  presta(EN_LA_CENA, 'oso', () => k1);
   const bandeja = hecho(charola), una = () => { const o = hecho(pupusa); o.visible = false; G.add(o); return o; }, reparte = Object.fromEntries(Object.keys(PLATOS).map((q) => [q, una()])), muerden = { peque: una(), peluche: una(), guia: una() };
   G.add(bandeja, S);
   bandeja.visible = false;
@@ -72,12 +72,12 @@ export function compania({ tarde = false } = {}) {
     S.setMatrixAt(i0, M.makeScale(r, 1, r * 0.92).setPosition(p[0] + 0.42 * L * (x.echado ?? 0), y + 0.04, p[2] + L * 0.04));
   }
   /** A los tres, que lo ven llegar: voltean cuando le toca a cada quien, y el guía, que solo comía pan, se come su pupusa. Lo suyo sigue igual. */
-  presta.pone(RATOS.comen, 'hace', (suyo) => Object.fromEntries(Object.entries(suyo).map(([q, hace]) => [q, (c, dura) => {
+  presta.acada(RATOS.comen, (q, hace) => (c, dura) => {
     const h = hace(c, dura), w = plan1?.comen ? leSirven(plan1.L, q, c) : null, v = w === null ? 0 : entre(-1.6, -0.7, 1.9, 2.8, w), g = q === 'guia' && plan1?.comen ? mordida(c, dura) : null;
     if (v) { h.gira = mezcla(h.gira ?? 0, VOLTEAN[q], v); h.baja = (h.baja ?? 0) * (1 - v) + 0.12 * v; h.mece = (h.mece ?? 0) + 0.35 * entre(1.9, 2.3, 3, 3.6, w) * sin(c * 7); }
     if (g?.k) { h.manos = [capas([V.reposa, 0.8 * (1 - g.k)], [MUERDE, g.k]), h.manos[1]]; h.baja = (h.baja ?? 0) * (1 - g.k) + 0.14 * g.k; }
     return h;
-  }])));
+  });
   /** La pupusa del guía: con la otra patita, en el rato en que no le están dando pan. */
   const mordida = (c, dura) => { const [cada, sale] = COMEN.guia, n = floor((c + sale) / cada), c0 = n * cada - sale; return c0 < 0 || c0 + 12 > dura || !plan1.L.some((v) => v.sirve.guia + TIRO.cae < c0) ? null : bocado(c - c0, cada, cada - 1); };
 

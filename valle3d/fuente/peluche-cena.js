@@ -164,9 +164,9 @@ export function cena({ tarde = false } = {}) {
     if (asoma) return { gira: abajo ? (PARADO[quien].p[0] > PARADO_EN[q] - 0.4 ? 0.8 : -0.8) * k : q === quien ? tope(0.14 * (PARADO_EN.medio - PARADO[q].p[0]), -0.45, 0.45) * k : 0, rie: abajo || q === quien ? rie : 0, ve: q === quien ? k : 0, alza: abajo ? k : 0 };
     return { gira: P * k, rie: rie * (q === 'guia' ? 0.8 : 1), ve: 0, alza: 0 };
   }
-  presta.pone(R, 'hace', () => Object.fromEntries(FILA.map((q) => [q, hace(q)])));
+  presta(R, 'hace', () => Object.fromEntries(FILA.map((q) => [q, hace(q)])));
   /** (764) El más chico: lo ve llegar por encima del hombro, brinca en su cojín cuando baja, recibe su tazón y come con todos. */
-  presta.pone(EN_LA_CENA, 'hace', () => (c, dura) => {
+  presta(EN_LA_CENA, 'hace', () => (c, dura) => {
     const v = va(c, dura);
     if (!v) return null;
     const { u, fin } = v, e = come('peque', v), viene = entre(4.2, 5.4, BAJA + 1.2, BAJA + 2.6, u), junto = entre(BAJA + 1.4, BAJA + 2.8, DA.peque + 0.6, DA.peque + 1.8, u), toma = entre(DA.peque - 1.3, DA.peque - 0.5, DA.peque + 0.5, DA.peque + 1.2, u), brinca = entre(BAJA + 0.6, BAJA + 1.6, ABAJO + 1, ABAJO + 2, u) * (fin ? 0.3 : 1), platica = v.come > 0 && v.queda > 0 ? platican('peque', v.come) : { gira: 0, rie: 0, alza: 0 }, adios = fin ? entre(2.4, 3.6, 8.2, 9.4, u) : 0, q = 1 - e.w1;
@@ -297,7 +297,7 @@ export function cena({ tarde = false } = {}) {
   return {
     grupo: G, todos: [s], ropa,
     /** El valle se apaga: se lleva lo suyo. (812) */
-    retira() { presta.retira(); },
+    retira: presta.retira,
     /** Cuánto abre cada puerta, de 0 a 1. */
     abre(plan, seg, cual) {
       const r = plan?.ratos.cenan, v = r && va(seg - r.c0, r.dura);

@@ -25,7 +25,7 @@ const MAL = () => {
   if (!document.querySelector('#tv-turno > :last-child')?.textContent) mal.push('la tabla está en blanco');
   return mal;
 };
-/** (710) Los dibujos que lleva detrás el saldo a cada hora. La regla del letrero de noche pisaba también la placa del paseo, y salía un letrero entero flotando en el cielo. */
+/** (686) El dibujo que lleva detrás el saldo a cada hora. */
 const DETRAS = () => {
   const raiz = document.documentElement, de = raiz.dataset.cielo, l = ['dia', 'atardecer', 'noche'].map((c) => { raiz.dataset.cielo = c; return getComputedStyle(document.querySelector('.escena > .saldo'), '::before').backgroundImage.match(/[\w-]+\.webp/)?.[0] ?? ''; });
   raiz.dataset.cielo = de;
@@ -57,26 +57,26 @@ try {
     // La tele cuenta segundos de verdad: en una máquina lenta la cámara ya salió sola de paseo, y volver cuadro a cuadro toma minutos. Se le pide que vuelva.
     await p.evaluate(() => window.__tele.ir('portada', 0.01));
     await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea'));
-    await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 0);
+    await p.waitForFunction(() => document.documentElement.dataset.tvDatos === 'prado' && +getComputedStyle(document.querySelector('#tv-fija')).opacity === 0);
     assert.deepEqual(await p.evaluate(MAL), [], `${libro} a ${width}`);
     if (pinta) await foto(`tele-3d-${libro}-${width}`);
     if (libro === 'anio' && width === 1920) {
-      // Sale a la plaza: el letrero se queda atrás, bajo el saldo vuelven la hora y el precio, y no se lee nada más (807): el paseo se mira.
+      // Sale a la plaza: el letrero se queda atrás y encima no va nada, ni el saldo ni la hora ni el precio (816): el paseo se mira. Cuadro por cuadro, en cielo_tele.mjs.
       await p.evaluate(() => window.__tele.ir('plaza', 0.01));
-      await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 1 && +getComputedStyle(document.querySelector('#tv-turno')).opacity === 0 && +getComputedStyle(document.querySelector('.saldo'), '::before').opacity === 1);
-      assert.deepEqual(await p.evaluate(DETRAS), ['', '', ''], 'en el paseo, detrás del saldo va su placa y ningún letrero');
+      await p.waitForFunction(() => +getComputedStyle(document.querySelector('.escena > .saldo')).opacity === 0);
+      assert.deepEqual(await p.evaluate(DETRAS), ['', '', ''], 'con el valle en 3D, detrás del saldo no va la foto del letrero');
       await p.waitForFunction(() => /** @type {any} */ (window).__lleva() > 6);
       assert.equal(await p.evaluate(() => document.querySelector('#tv-cartel').textContent), '', 'en un día cualquiera, el paseo no lleva letrero');
       // Si en la plaza hay fiesta, sale su nombre unos segundos y se va. (710) Abajo: en medio de la izquierda le tapaba la cara a media plaza. Y dentro de lo que ninguna tele recorta.
       await p.evaluate(() => Object.defineProperty(/** @type {any} */ (window).__valle, 'momento', { get: () => 'posada', configurable: true }));
       await p.waitForSelector('#tv-cartel h2');
       assert.equal(await p.evaluate(() => document.querySelector('#tv-cartel').textContent), 'Las posadas');
-      const [saldo, cartel] = await p.evaluate(() => ['#tv-fija', '#tv-cartel > div'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.top / innerHeight, r.bottom / innerHeight]; }));
-      assert.ok(saldo[1] < 0.35 && cartel[0] > 0.65 && cartel[1] <= 0.951, `la placa arriba y el nombre abajo (${saldo}, ${cartel})`);
+      const cartel = await p.evaluate(() => { const r = document.querySelector('#tv-cartel > div').getBoundingClientRect(); return [r.top / innerHeight, r.bottom / innerHeight]; });
+      assert.ok(cartel[0] > 0.65 && cartel[1] <= 0.951, `el nombre va abajo (${cartel})`);
       await p.waitForFunction(() => !document.querySelector('#tv-cartel').childElementCount);
       await p.evaluate(() => window.__tele.ir('portada', 0.01));
       await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea') && !document.querySelector('#tv-cartel').childElementCount);
-      await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 0);
+      await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-fija')).opacity === 0 && +getComputedStyle(document.querySelector('.escena > .saldo')).opacity === 1);
       assert.deepEqual(await p.evaluate(MAL), [], 'al volver, todo está en su sitio');
       // Fuera de la tele, el valle recupera su cámara. (710) Va de un encuadre al otro: no cambia de golpe.
       const [de, sale] = await p.evaluate(() => new Promise((ya) => {

@@ -17926,7 +17926,7 @@ html[data-tv] {
   & .tv-atras { position: absolute; left: 0; top: 0; }
   & .tv-atras .cifra-grande:not(.tva-mide) { display: inline-flex; align-items: baseline; }
   & .tv-atras .cifra-grande > i { display: inline-block; width: 0.6em; font-style: normal; text-align: center; letter-spacing: 0; &.tva-sep { width: 0.2em; } }
-  & .tv-atras :is(.cifra-grande > i, em) { transition: transform 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+  & .tv-atras :is(.cifra-grande > i, em) { transition: transform 0.45s var(--m-cambia); }
   & .tv-atras em { display: inline-block; }
   & .tv-atras[data-ya] :is(.cifra-grande > i, em) { transition: none; }
   & .tv-atras .tva-mide { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; }

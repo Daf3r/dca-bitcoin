@@ -32,19 +32,19 @@ const aUnLado = (k, dePie) => [-0.95 * k, 0.9 * k * (1 - k), dePie ? 0 : CENA.ce
 const TAPA = { duermen: (c) => paso(9.6, 12, c) + paso(16.4, 19.6, c), despiertan: (c, dura) => { const s = c - (dura - FLOJO); return 2 - paso(1, 3, s) - paso(3.2, 5.4, s); } };
 /** Los ratos en que los tres están sentados arriba: si él pasa, el chiquitín se corre de un brinquito. `reloj`: [el segundo del día, desde cuándo está el archivo, el plan de los tres]; `presta`: donde se apunta, para retirarlo al salir. */
 export function conCampo(reloj, presta) {
-  presta.pone(EN_LA_CENA, 'amigo', () => (s, plan) => {
+  presta(EN_LA_CENA, 'amigo', () => (s, plan) => {
     const w = reloj(), l = w ? pasos(s, w[1]) : [], suma = (f) => l.reduce((k, [t, va]) => max(k, f(t, va)), 0), g = plan.tramos.guia.find((x) => s < x.t1);
     const ve = suma((t, va) => (va ? entre(t - 0.3, t + 0.9, t + PIE + 1, t + PIE + 2.4, s) : entre(t + 1, t + 2.4, t + CAMINO, t + CAMINO + 1.4, s))), [q, k] = asoma(s, s - (g?.c0 ?? 0), g?.dura ?? 0, plan);
     if (ve > 0 || g?.rato !== 'descansan') return [ve, suma((t, va) => (va ? entre(t + 1.8, t + 2.8, t + PIE - 0.4, t + PIE + 0.6, s) : 0)), 0.85];
     return [k, q === 'camisita' ? k : 0, haciaEl(q, 'peque')];
   });
-  for (const r in TAPA) presta.pone(RATOS[r], 'abajo', () => (c, dura) => { const w = reloj(); return w ? TAPA[r](c, dura) * (w[1] ? paso(34, 38, w[0] - w[1]) : 1) : 0; });
-  for (const r of ['descansan', 'cuento', 'arriba']) presta.pone(RATOS[r], 'hace', (suyo) => Object.fromEntries(Object.entries(suyo).map(([q, hace]) => [q, (c, dura) => {
+  for (const r in TAPA) presta(RATOS[r], 'abajo', () => (c, dura) => { const w = reloj(); return w ? TAPA[r](c, dura) * (w[1] ? paso(34, 38, w[0] - w[1]) : 1) : 0; });
+  for (const r of ['descansan', 'cuento', 'arriba']) presta.acada(RATOS[r], (q, hace) => (c, dura) => {
     const h = hace(c, dura), w = reloj(), k = w && q === 'chiquitin' && r !== 'arriba' ? campo(...w) : 0, [quien, v] = w && r === 'descansan' && !k ? asoma(w[0], c, dura, w[2]) : [], [hola, sitio] = w && r !== 'cuento' ? deVisita(w[2], w[0]) : [0, 0];
     if (hola > 0 || sitio > 0) return { ...h, gira: mezcla(h.gira ?? 0, q === 'chiquitin' ? 0.85 : 0.6, hola), cielo: (h.cielo ?? 0) * (1 - hola), ...(q === 'chiquitin' && { saluda: max(h.saluda ?? 0, hola), corre: aUnLado(sitio, r !== 'descansan') }) };
     if (k > 0) return { ...h, gira: mezcla(h.gira ?? 0, 0.45, k), ladea: mezcla(h.ladea ?? 0, 0.1, k), corre: aUnLado(k) };
     return quien === q && v > 0 ? { ...h, gira: mezcla(h.gira ?? 0, tope(0.13 * (SILLA.peque.orilla[0] + 1.3 - RATOS[r].asiento[q][0]), -0.5, 0.5), v), baja: mezcla(h.baja ?? 0, 0.36, v), cielo: (h.cielo ?? 0) * (1 - v) } : h;
-  }])));
+  });
 }
 
 /** Sentado con su amigo: mueve la cola, lo voltea a ver y le hace cariño con la cabeza. */
