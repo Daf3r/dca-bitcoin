@@ -72,9 +72,9 @@ export const giroPara = (z, q = 1) => asin(tope(z / (R * q), -0.98, 0.98)) + DE_
 /** Lo que tarda cada cosa en el nido: la cama, el hoyo, poner, tapar y darse la vuelta. */
 export const NIDO = { cama: 28, hoyo: 44, pone: 60, tapa: 40, vuelta: 26 };
 const hechos = new Map();
-/** Todo lo de una visita por el camino `P`: { nido, sube, baja }. Sus pasos y a qué hora empieza cada cosa. `talla`: por cuánto se agranda su cuerpo. */
-export function visitaPor(P, playa, k, talla) {
-  const sube = senda(P.sube), baja = senda(P.baja), a = pasos(PASO[k], sube.L), b = pasos(PASO[k], baja.L), t1 = a.tarda, t2 = t1 + NIDO.cama, t3 = t2 + NIDO.hoyo, t4 = t3 + NIDO.pone, t5 = t4 + NIDO.tapa, t6 = t5 + NIDO.vuelta, t7 = t6 + b.tarda, llega = sube.en(sube.L)[2], sale = baja.en(0)[2], gira = vira(llega, sale);
+/** Todo lo de una visita por el camino `P`: { nido, sube, baja }. Sus pasos y a qué hora empieza cada cosa. `talla`: por cuánto se agranda su cuerpo; `F`, su paso. */
+export function visitaPor(P, playa, k, talla, F = PASO[k]) {
+  const sube = senda(P.sube), baja = senda(P.baja), a = pasos(F, sube.L), b = pasos(F, baja.L), t1 = a.tarda, t2 = t1 + NIDO.cama, t3 = t2 + NIDO.hoyo, t4 = t3 + NIDO.pone, t5 = t4 + NIDO.tapa, t6 = t5 + NIDO.vuelta, t7 = t6 + b.tarda, llega = sube.en(sube.L)[2], sale = baja.en(0)[2], gira = vira(llega, sale);
   return { playa, k, gira: gira / max(2, ceil(abs(gira) / 0.34)), nido: P.nido, sube, baja, a, b, T: [t1, t2, t3, t4, t5, t6, t7], llega, sale, talla };
 }
 export function visita(playa, k, talla) {

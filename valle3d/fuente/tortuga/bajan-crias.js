@@ -60,7 +60,7 @@ function rastros(l) {
   const va = { value: new T.Vector2() }, o = new T.Mesh(G, mate({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { uVa: va } }, {
     cabezaV: 'attribute vec2 por; attribute float cuando; uniform vec2 uVa; varying vec3 vPor;', vertice: 'vPor = vec3(por, smoothstep(cuando, cuando + .8, uVa.x)*uVa.y);', cabeza: 'varying vec3 vPor;',
     color: `vec2 q = vPor.xy; float l = q.x > 0. ? 1. : -1., y = (fract(q.y*2. + (l > 0. ? .25 : .75)) - .5)*.5, x = abs(q.x) - .43, coma = 1. - smoothstep(.45, 1.1, length(vec2((x + y*y*3.)/.15, (y - .32*x)/.075))), cola = (1. - smoothstep(.01, .045, abs(q.x + .02*sin(q.y*19.))))*.6;
-      diffuseColor.rgb *= vec3(.36,.28,.19); diffuseColor.a = vPor.z*max(coma, cola)*.66*(1. - smoothstep(.2, .5, fwidth(q.y))*.6);` }));
+      diffuseColor.rgb *= vec3(.36,.28,.19); diffuseColor.a = vPor.z*max(coma, cola)*.56*(1. - smoothstep(.06, .30, fwidth(q.y))*.62);` }));
   o.receiveShadow = true; o.renderOrder = 1; o.frustumCulled = false; return { o, pon: (t) => va.value.set(t, 1 - paso(DURA - 70, DURA - 8, t)) };
 }
 
