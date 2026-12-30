@@ -66,6 +66,9 @@ export function engalana({compila=async()=>{},calma=()=>false,vive=()=>true,pide
       if (!bruma && grupo.parent) bruma=brumaDe(grupo.parent);
       if (bruma) bruma.visible=U.uNeblina.value>.01;
       if (refugios) {
+        // desdeLasDoce incluye los segundos transcurridos dentro del minuto.
+        // Las postales, sin reloj del Libro, reciben la hora de la guardia.
+        clima.segundo=globalThis.libroCielo ? medianoche : undefined;
         clima.noche=U.uNoche.value;
         clima.mojado=U.uMojado.value;
         clima.viento=quieto||q.calla?0:1;

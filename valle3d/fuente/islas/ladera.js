@@ -9,6 +9,7 @@ import { PUESTOS } from './puestos.js';
 import { islotes } from './islotes.js';
 import { escalas, marcarRumbo } from './escalas.js';
 import { farolas } from './farolas.js';
+import { quienesNavegan } from './guiones-mundo.js';
 import { bandada, posaderos } from './gaviotas.js';
 import { aguasAltas, pecesDeLuna } from './laguna-alta.js';
 
@@ -54,6 +55,7 @@ export function refugios() {
     estado.mojado=dia.mojado??U.uMojado.value;
     estado.lluvia=U.uLluvia.value;
     estado.noche=dia.noche??U.uNoche.value;
+    estado.segundo=dia.segundo??quienesNavegan(malla)?.segundo;
     estado.apagon=!!dia.apagon;
     estado.luna=dia.luna??0;
     estado.quieto=quieto;

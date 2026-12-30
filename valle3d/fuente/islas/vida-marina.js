@@ -46,13 +46,7 @@ export function gaviota(t,vuelo) {
       m.bola([.544,.227,.208*s],.048,AZUL,M.pintura,6);
       m.bola([-.54,.027,.123*s],[.433,.067,.151],CREMA,M.hoja,7,[0,.331*s,.182]);
     }
-    if(vuelo) {
-      for(const lado of ambos) {
-        m.palo([0,-.192,.089*lado],[0,-.363,.107*lado],.031,SOL,M.pintura,5);
-        m.bola([.041,-.363,.107*lado],[.117,.031,.05],SOL,M.pintura,6);
-      }
-      return;
-    }
+    if(vuelo) return;
     m.palo([.904,.018,-.467],[.904,.018,.467],.087,CREMA,M.papel,10);
     m.cilindro([.904,.018,0],.099,.117,CORAL,M.lona,9,[Math.PI/2,0,0]);
   },vuelo?.inicio ?? [-3,49,-15],vuelo?.mover ?? ((g,reloj) => {
@@ -60,6 +54,15 @@ export function gaviota(t,vuelo) {
     g.position.set(-3.7+5.677*Math.sin(a),49.126+1.106*Math.sin(a*2),-15.051+6.872*Math.cos(a));
     g.rotation.set(.174*Math.sin(a),Math.atan2(6.872*Math.sin(a),5.677*Math.cos(a)),.09*Math.cos(2*a),'YXZ');
   }));
+  if(vuelo) {
+    const patas=t.pieza(nombre+' · patas',m=>{
+      for(const lado of ambos) {
+        m.palo([0,0,.089*lado],[0,-.171,.107*lado],.031,SOL,M.pintura,5);
+        m.bola([.041,-.171,.107*lado],[.117,.031,.061],SOL,M.pintura,6);
+      }
+    },[0,-.192,0],vuelo.patas);
+    ave.add(patas);
+  }
   for (const s of ambos) {
     const ala = t.pieza(vuelo ? nombre+' · ala '+s : 'ala '+s,m => {
       m.talla([0,0,0],[[-.287,0],[-.62,.714],[-.642,1.31],[-.045,.817],[.228,.24],[.15,0]],
