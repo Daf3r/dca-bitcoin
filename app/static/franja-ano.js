@@ -90,10 +90,16 @@ export function pintarFranja(movs, saltar) {
   flechas();
 }
 
+/** La cabecera del mes marcado está en la pantalla. */
+function seVe() {
+  const c = cabecera(marcado)?.getBoundingClientRect();
+  return Boolean(c && c.bottom > 0 && c.top < innerHeight);
+}
+
 /**
  * Mira qué mes va pasando por arriba: el último cuya cabecera ya subió hasta el primer cuarto de la pantalla. Solo se vuelve a marcar cuando
  * ese mes cambia: así, tras tocar uno del final (que no llega hasta arriba porque la página se acaba), la marca se queda en el que se tocó.
- * Con `callado`, el primer aviso solo toma nota.
+ * Con `callado`, el primer aviso solo toma nota; pero si el mes marcado ya no está a la vista (quien sube otra vez nada más llegar), manda lo que se ve.
  */
 export function seguirMeses(callado = false) {
   observador?.disconnect();
@@ -101,9 +107,9 @@ export function seguirMeses(callado = false) {
   const todas = [...document.querySelectorAll('#lista details[data-balance]')], pasadas = new Set();
   observador = new IntersectionObserver((avisos) => {
     for (const a of avisos) pasadas[a.isIntersecting ? 'add' : 'delete'](a.target);
-    const va = (todas.filter((d) => pasadas.has(d)).at(-1) ?? todas[0]).dataset.balance, cambia = va !== ultimo;
+    const va = (todas.filter((d) => pasadas.has(d)).at(-1) ?? todas[0]).dataset.balance, cambia = callado ? !seVe() : va !== ultimo;
     ultimo = va;
-    if (cambia && !callado) marcar(va);
+    if (cambia) marcar(va);
     callado = false;
   }, { rootMargin: '99999px 0px -75% 0px' });
   for (const d of todas) observador.observe(d);
@@ -111,7 +117,7 @@ export function seguirMeses(callado = false) {
 
 /** Se acabó el viaje: si el mes que se tocó está a la vista, sigue marcado; si a medio camino se fue a otra parte, manda lo que se ve. */
 function llegar() {
-  const c = cabecera(marcado)?.getBoundingClientRect(), esta = Boolean(c && c.bottom > 0 && c.top < innerHeight);
+  const esta = seVe();
   viaja = false;
   if (!esta) ultimo = '';
   seguirMeses(esta);
