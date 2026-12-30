@@ -12,7 +12,8 @@ import { delMundo } from '../../mundos.mjs';
 const dir = dirname(fileURLToPath(import.meta.url));
 const { outputFiles } = await build({
   stdin: { resolveDir: dir, contents: `
-    export { Scene, Vector3 } from 'three';
+    export { Plane, Scene, Vector3 } from 'three';
+    export { redondo } from './arboleda.js';
     export { barco } from './barco.js';
     export { bandada } from './gaviotas.js';
     export { guardianes, visten } from './guardia-islas.js';
@@ -49,6 +50,7 @@ try {
   await writeFile(ruta, outputFiles[0].contents);
   const mundo = await import(pathToFileURL(ruta));
   const { Scene, Vector3, barco, bandada, guardianes, llegan, visten } = mundo;
+  copas(mundo);
   llegan(visten);
   await peticiones(mundo);
   const nave = barco({ compacto: true, semana: 4, orilla: bandada });
@@ -65,6 +67,31 @@ try {
   luzFija(mundo);
 } finally {
   await rm(carpeta, { recursive: true, force: true });
+}
+
+// La parte que da sombra acaba con las tres masas de follaje. Cada una
+// tiene veinte caras. Luego vienen los limbos con cuatro vértices por hoja.
+function copas({ redondo, Plane, Vector3 }) {
+  let total = 0;
+  for (const tipo of [1, 3]) {
+    const g = redondo(tipo), p = g.attributes.position;
+    const desde = g.index.getX(g.userData.grandes);
+    const v = i => new Vector3().fromBufferAttribute(p, i);
+    const ramas = Array.from({ length: 3 }, (_, j) =>
+      Array.from({ length: 20 }, (_, k) => {
+        const a = desde - 180 + 60 * j + 3 * k;
+        return new Plane().setFromCoplanarPoints(v(a), v(a + 1), v(a + 2));
+      }));
+    assert(desde >= 180 && desde < p.count && (p.count - desde) % 4 === 0);
+    for (let i = desde; i < p.count; i += 4) {
+      const raiz = v(i);
+      assert(ramas.some(r => r.every(cara => cara.distanceToPoint(raiz) <= 1e-5)),
+        'Hoja sin apoyo en la copa ' + tipo + ', vértice ' + i);
+      total++;
+    }
+    g.dispose();
+  }
+  console.log(total, 'hojas con raíz dentro de la copa.');
 }
 
 function vuelos(nave, pieza) {

@@ -5,6 +5,27 @@ import { Modelo, semilla } from './util.js';
 
 export * from '../arboleda.js';
 
+// En el modelo común cada hoja termina en punta y tiene dos lados unidos
+// por el nervio. Acercamos el nacimiento al interior de su mata y los dos
+// lados algo menos. Así el borde sigue plegado al mirar desde el suelo.
+function arraiga(m, ramas) {
+  const p = m.partes.at(-1).attributes.position;
+  for (let i = 0; i < p.count; i += 4) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    let d = Infinity, a, b, c;
+    for (const [u, v, w, r] of ramas) {
+      const distancia = Math.hypot(u - x, (v - y) / .84, w - z) / r;
+      if (distancia < d) { d = distancia; a = u - x; b = v - y; c = w - z; }
+    }
+    // La cara más cercana al centro está a 0,88 × 0,795 del radio.
+    const tira = Math.max(0, 1 - .68 / d);
+    for (const j of [i, i + 2, i + 3]) {
+      const t = j === i ? tira : tira * .16;
+      p.setXYZ(j, p.getX(j) + a * t, p.getY(j) + b * t, p.getZ(j) + c * t);
+    }
+  }
+}
+
 export function redondo(semi) {
   const m=new Modelo(), az=semilla(semi);
   const ramas=semi%4===3
@@ -19,5 +40,6 @@ export function redondo(semi) {
   // El volumen interior da sombra y la punta clara sobresale del contorno.
   copa(m,ramas,az,{n:30,talla:.264,ancho:.268,abajo:-.57,
     tonos:['#718674','#c3d3bd','#ffffff']});
+  arraiga(m, ramas);
   return m.geometria();
 }
