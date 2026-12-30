@@ -77,6 +77,8 @@ export const TURNOS = {
   'nidos>arbol': { salen: { cuidadora: 2 } },
   'nidos>equilibrio': { salen: { lanchero: 5.5, surfito: 5.5 } },
   'nidos>equilibrio-dic': { salen: { cartero: 4 } },
+  'nidos>marea': { salen: { cartero: 3 } },
+  'nidos>marea-dic': { salen: { cartero: 2, nidera: 3 }, ancho: { cartero: 0.4 } },
   'nidos>lanchas-dic': { salen: { osezna: 1 } },
   'patria>cocofrio': { salen: { lanchero: 3 } },
   'pinta>cocofrio-dic': { salen: { lanchero: 7 }, ancho: { abuela: 0.7 } },

@@ -59,6 +59,6 @@
   {"nombre": "mangle", "an": 1400, "al": 860, "p": [46, 5, 102], "o": [47, 2.6, 90], "fov": 40, "horas": ["dia", "tarde", "noche"]},
   {"nombre": "sendero", "an": 1400, "al": 860, "p": [-6, 16, 72], "o": [-9, 12, 44], "fov": 38, "horas": ["dia", "tarde", "noche"]},
   {"nombre": "carey", "an": 1400, "al": 860, "p": [-22, 17, 56], "o": [-6, 18, 40], "fov": 44, "horas": ["dia", "tarde", "noche"]},
-  {"nombre": "escuela", "an": 1400, "al": 860, "p": [4, 9, 92], "o": [6, 4, 74], "fov": 40, "horas": ["dia", "tarde", "noche"]}
+  {"nombre": "escuela", "an": 1400, "al": 860, "p": [16.5, 9, 90], "o": [14.4, 6.6, 76], "fov": 40, "horas": ["dia", "tarde", "noche"]}
  ]
 }

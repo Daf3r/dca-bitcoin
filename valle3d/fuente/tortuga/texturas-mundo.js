@@ -48,9 +48,9 @@ const CAPAS = {
     return [de((i) => 0.62 - l[i] * 0.42 + (g[i] - 0.5) * 0.3), de((i) => 0.7 - l[i] * 0.6 + g[i] * 0.16)];
   } },
   /** Coral de estrella: copitas redondas, cada una con sus rayos. Es la piel del arrecife. */
-  estrella: { lado: 2.6, color: 0.9, relieve: 1.05, haz: ({ nube, celdas, de }) => {
+  estrella: { lado: 2.2, color: 1.15, relieve: 1.35, haz: ({ nube, celdas, de }) => {
     const m = nube(3, 3, 4), c = celdas(9, 9, (a, b, k, x, y) => { const p = paso(0.02, 0.3, b - a), hueco = 1 - paso(0.08, 0.34, a), rayo = 0.5 + 0.5 * cos(atan2(y, x) * 9); return (1 - p) * 0.5 + p * (0.62 - hueco * (0.42 + 0.2 * k[0]) + rayo * 0.12 * (1 - hueco)); }, 0.7), g = nube(22, 22, 2);
-    return [de((i) => 0.5 + (m[i] - 0.5) * 0.8 + (c[i] - 0.5) * 0.42 + (g[i] - 0.5) * 0.18), de((i) => c[i] * 0.75 + m[i] * 0.35 + g[i] * 0.08)];
+    return [de((i) => 0.5 + (m[i] - 0.5) * 0.8 + (c[i] - 0.5) * 0.42 + (g[i] - 0.5) * 0.34), de((i) => c[i] * 0.75 + m[i] * 0.3 + g[i] * 0.16)];
   } },
   /** Hoja gruesa, de las que aguantan el sol y la sal: venas claras que se reparten desde el nervio, y el verde a manchas. */
   hoja: { lado: 1.05, color: 1.15, relieve: 0.8, haz: ({ nube, celdas, de }) => {
@@ -78,9 +78,9 @@ const CAPAS = {
     return [de((i) => 0.36 + (f[i] - 0.5) * 0.75 + (h[i] - 0.5) * 0.3 + (m[i] - 0.5) * 0.3 + (1 - t[i]) * 0.3 - 0.2 * paso(0.8, 0.97, t[i])), de((i) => f[i] * 0.5 + h[i] * 0.2 + (1 - t[i]) * 0.22)];
   } },
   /** Concha: el tornasol del nácar en manchones de orilla suave, y apenas las rayas con que fue creciendo. Sin rumbo: en un abanico, unas rayas derechas se ven puestas encima. */
-  concha: { lado: 1.7, color: 0.45, relieve: 0.6, haz: ({ nube, celdas, de }) => {
+  concha: { lado: 1.7, color: 0.8, relieve: 0.9, haz: ({ nube, celdas, de }) => {
     const m = nube(3, 3, 3), c = celdas(7, 7, (a, b, k) => 0.5 + (k[0] - 0.5) * paso(0, 0.5, b - a), 1.4), w = nube(9, 9, 3), g = nube(34, 34, 2), r = de((i) => 0.5 + 0.5 * sin((m[i] * 1.3 + w[i] * 0.3) * ONDA * 5));
-    return [de((i) => 0.5 + (m[i] - 0.5) * 0.8 + (c[i] - 0.5) * 0.4 + (r[i] - 0.5) * 0.12 + (g[i] - 0.5) * 0.12), de((i) => c[i] * 0.3 + w[i] * 0.35 + r[i] * 0.1 + g[i] * 0.1)];
+    return [de((i) => 0.5 + (m[i] - 0.5) * 0.8 + (c[i] - 0.5) * 0.4 + (r[i] - 0.5) * 0.16 + (g[i] - 0.5) * 0.26), de((i) => c[i] * 0.3 + w[i] * 0.35 + r[i] * 0.12 + g[i] * 0.2)];
   } },
   /** Madera que trajo el mar: gris, lavada, con rajaduras largas en el sentido de la veta. */
   palo: { lado: 1.4, color: 1.15, relieve: 1.15, haz: ({ nube, ruido, de }) => {

@@ -47,15 +47,15 @@ export const pielDeTortuga = (ojos, B, escama = 1.6) => { const m = mueve(ojos, 
       cuesta = am*(.085*(1. - .3*chica)*rampa(.03, .26, ce.y)*vec2(dFdx(ce.y), dFdy(ce.y)) + (.153*cos(ce.x*34.)*dentro*(1. - chica)*smoothstep(.10, .04, fwidth(ce.x)) - .035*rampa(.05, .55, ce.x))*vec2(dFdx(ce.x), dFdy(ce.x))); }
     // (869) Dentro de cada escama, los granitos de la piel; en la cara, apenas. Se cuentan sobre su propia piel, y así van con el cuerpo.
     if (hay > .01) {
-      vec3 gS; vec2 tS = grano(vec3(vPiel.xy, 0.), vec3(0., 0., 1.), CAPA_ESCAMA, 0., gS); float am = hay*(1. - .55*cara)*(1. - .5*junta); base *= 1. + uTrama.x*tS.x*am*1.1;
+      vec3 gS; vec2 tS = grano(vec3(vPiel.xy, 0.), vec3(0., 0., 1.), CAPA_ESCAMA, 0., gS); float am = hay*(1. - .25*cara)*(1. - .5*junta); base *= 1. + uTrama.x*tS.x*am*1.1;
       cuesta += uTrama.y*2.*am*vec2(dot(gS.xy, dFdx(vPiel.xy)), dot(gS.xy, dFdy(vPiel.xy)));
       // Verdín en lomo de las aletas y del cuello, y arena donde toca la playa. La cara, limpia.
       float ver = smoothstep(.56, .74, fbm(vPiel.xy*.19 + 9.)*1.25)*smoothstep(.15, .8, nm.y)*(1. - cara); base = mix(base, mix(vec3(.045,.125,.085), vec3(.11,.24,.12), poro + .5), ver*.55*hay);
       float are = smoothstep(2.6, .3, vMundo.y + 1.5*ruido(vMundo.xz*.9 + vMundo.y*.4) - .5)*step(14., vMundo.z); base = mix(base, vec3(.60,.42,.21), are*(.34 + .42*(1. - dentro))*hay);
     }
-    // (844) Lo claro y sin escamas —la panza, el cuello por abajo, los bordes de las aletas, el hocico—: poros, granitos y arrugas finas que se cruzan. En la cara, apenas.
+    // (844) Lo claro y sin escamas —la panza, el cuello por abajo, los bordes de las aletas, el hocico—: poros, granitos y arrugas finas que se cruzan. En la cara, un poco menos.
     if (vPiel.z > -.5 && hay < .95) {
-      vec3 gP, gQ; float li = (1. - hay)*step(vPiel.z, 2.6)*(1. - .66*cara); vec2 tP = grano(vSuyo, nm, CAPA_ARRUGA, 0., gP), tQ = grano(vSuyo*2.7 + 3., nm, CAPA_ARRUGA, 0., gQ);
+      vec3 gP, gQ; float li = (1. - hay)*step(vPiel.z, 2.6)*(1. - .3*cara); vec2 tP = grano(vSuyo, nm, CAPA_ARRUGA, 0., gP), tQ = grano(vSuyo*2.7 + 3., nm, CAPA_ARRUGA, 0., gQ);
       base *= 1. + uTrama.x*li*(tP.x + .55*tQ.x); base = mix(base, base*vec3(1.05,.95,.86), li*.6*smoothstep(.45, .7, ruido(vSuyo.xy*.6 + vSuyo.z*.45)));
       vec3 gT = (gP + gQ*.6)*li*uTrama.y*1.7; cuesta += vec2(dot(gT, dFdx(vSuyo)), dot(gT, dFdy(vSuyo)));
     }

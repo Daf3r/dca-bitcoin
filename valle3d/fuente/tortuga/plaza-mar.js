@@ -78,7 +78,7 @@ export const fuente = hecho('estrella', function fuente(m, X, Z, y = 0) {
     // Las tres tortuguitas, en sus piedras, mirando hacia afuera.
     for (const a of [-1.15, 0, 1.15]) m.en({ x: sin(a) * 1.24, y: 0.84, z: cos(a) * 1.16, ry: a }, () => { m.esfera(0.52, '#e2b9a0', { y: -0.16, sy: 0.5, n: 10 }); m.en({ s: 1.02 }, () => tortuguita(m, { fina: false })); });
     // El barquito de papel de siempre.
-    m.pon(new T.ConeGeometry(0.42, 0.24, 4).rotateX(PI), MAR.coral, { x: -1.05, y: 0.88, z: 1.62, sx: 1.1, sz: 0.55, ry: 0.4 }); m.placa(new T.Shape([[-0.25, 0], [0.25, 0], [0, 0.6]].map((p) => new T.Vector2(...p))), 0.03, '#fffaf0', { x: -1.05, y: 0.96, z: 1.6, ry: 0.4 });
+    m.pon(new T.ConeGeometry(0.42, 0.24, 4).rotateX(PI), MAR.coral, { de: 'algodon', x: -1.05, y: 0.88, z: 1.62, sx: 1.1, sz: 0.55, ry: 0.4 }); m.placa(new T.Shape([[-0.25, 0], [0.25, 0], [0, 0.6]].map((p) => new T.Vector2(...p))), 0.03, '#fffaf0', { de: 'algodon', x: -1.05, y: 0.96, z: 1.6, ry: 0.4 });
   });
   const partes = [], disco = (r, h, dz = 0) => { const c = new T.CircleGeometry(r, 26).rotateX(-PI / 2).translate(X, y + h, Z + dz), u = c.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, Math.hypot(u.getX(i) - 0.5, u.getY(i) - 0.5) * 2, 0); partes.push(c.toNonIndexed()); };
   disco(2.18, 0.8); disco(0.78, 1.12);
