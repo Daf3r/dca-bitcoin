@@ -1,7 +1,7 @@
 // 499 · El valle en 3D viene encendido: qué se ve desde el primer pintado, con tarjeta gráfica y sin ella, y que el dibujo queda solo de respaldo.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, PINTADA, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await servidor('anio');
@@ -129,7 +129,7 @@ try {
   // ------------------------------------------------------------ con tarjeta y sin haber elegido nada
   // (530) En marzo el zacate está dorado, y la foto también; en agosto, verde.
   for (const [width, height, hora, dia, foto] of [[1920, 1080, 10, '2026-03-10', 'foto-espera-seca-dia'], [390, 844, 20, '2026-08-10', 'foto-espera-alta-noche']]) {
-    const { p, foto: captura, cerrar } = await pagina(b, s.url, { width, height, hora, dia });
+    const { p, foto: captura, cerrar } = await pagina(b, s.url, { width, height, hora, dia, escala: PINTADA });
     p.setDefaultTimeout(150_000);
     await p.addInitScript(conTarjeta);
     // El módulo del valle espera a que se mire lo de antes.
@@ -178,11 +178,11 @@ try {
   }
   // ------------------------------------------------------------ una invitación y la tele de la sala: también en 3D, y sin nada que una visita no pueda pedir
   {
-    const dueno = await pagina(b, s.url, { width: 1280, height: 720 });
+    const dueno = await pagina(b, s.url, { width: 1280, height: 720, escala: PINTADA });
     const r = await dueno.p.context().request.post(`${s.url}/api/valle/invitacion`, { headers: { Origin: s.url, 'X-Libro': '1' }, data: {} });
     const { pase } = await r.json();
     assert.ok(r.ok() && pase, 'hay invitación');
-    const fuera = await b.newContext({ viewport: { width: 1280, height: 720 } }), v = await fuera.newPage(), quejas = [];
+    const fuera = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: PINTADA }), v = await fuera.newPage(), quejas = [];
     await v.addInitScript(conTarjeta);
     await v.addInitScript(() => { localStorage.setItem('libro.hora', '17.6'); localStorage.setItem('libro.efectos', 'todos'); });
     v.setDefaultTimeout(150_000);
@@ -209,7 +209,7 @@ try {
   }
   // ------------------------------------------------------------ se apaga y se queda apagado
   {
-    const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1280, height: 800, hora: 10, config: { tresd: '3d' } });
+    const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1280, height: 800, hora: 10, escala: PINTADA, config: { tresd: '3d' } });
     p.setDefaultTimeout(150_000);
     await abrir('/?valle=3d');
     const u = await p.evaluate(async () => {
@@ -234,7 +234,7 @@ try {
   }
   // ------------------------------------------------------------ (501) con el 3D, el panorama dibujado no se abre: se va al valle
   {
-    const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1280, height: 720, hora: 10, config: { tresd: '3d' } });
+    const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1280, height: 720, hora: 10, escala: PINTADA, config: { tresd: '3d' } });
     p.setDefaultTimeout(120_000);
     const llega = () => p.waitForSelector('html[data-tresd]', { state: 'attached' });
     await abrir('/');

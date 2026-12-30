@@ -93,7 +93,7 @@ export const CABANA = false, OTRA_DETRAS = false, COPOS = false;
 export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, -43 + i * 2.6, w ** 1.25) + 0.9 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 30 + (i % 3) * 2.6, w), mezcla(101, 30, w)];
 /** El ruedo de la capa: la misma tela de la malla (tela.js), con su ribete de luz donde se acaba. Y la nieve no llega al suelo. */
 export const SUELO = {
-  nieve: 99, roca: '0.', cabeza: `${TELA}\n${DE_QUE}\n${PRADO.cabeza}`,
+  nieve: 99, roca: '0.', lascas: 'vZona.y < -.15', cabeza: `${TELA}\n${DE_QUE}\n${PRADO.cabeza}`,
   senda: 'float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9); c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis);',
   claro: '.7*pis',
   // Al atardecer, el prado de este lado se iba al café y casi al negro: guarda su verde.

@@ -135,7 +135,7 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1
   // El desagüe: la poza se vierte en el tramo de abajo, sin corte.
   const po = rellanos.poza, p0 = bajo[2], sale = [];
   for (let i = 0; i < 6; i++) {
-    const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.66, p0.p.y + 0.16, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
+    const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.44, p0.p.y + 0.16, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
     sale.push({ p, t: d, w: new T.Vector3(-d.z, 0, d.x), k: p0.k * t * t });
   }
   G.add(cinta(rioAlto, a0, a1, -0.3, 'inicio', 0.42), gradas ? new T.Mesh(gradas([...sale, ...bajo.slice(2)]), m) : cinta([...sale, ...bajo.slice(2)], b0, b1, -0.34, false));

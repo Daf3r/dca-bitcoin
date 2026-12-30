@@ -59,8 +59,7 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       // El zacate seco (epoca.js): lo hondo del bosque y lo que está junto a la laguna aguantan más.
       if (uSeca > .004) prado = secado(prado, clamp(m1*.45 + m2*.55 + alto*.12, 0., 1.), 1. - alto*.45 - .55*smoothstep(.0, .22, max(vZona.x, -vZona.y)));
       // Huerto: surcos de tierra y hojas.
-      float s = abs(fract(P.z*.46 + ruido(P.xz*.12)*.35) - .5)*2.;
-      prado = mix(prado, mix(vec3(.42,.27,.12), vec3(.30,.47,.12), smoothstep(.3, .5, s)), vZona.z*.85);
+      if (vZona.z > 0.) prado = mix(prado, mix(vec3(.42,.27,.12), vec3(.30,.47,.12), smoothstep(.3, .5, abs(fract(P.z*.46 + ruido(P.xz*.12)*.35) - .5)*2.)), vZona.z*.85);
       vec3 piedra = mix(vec3(.130,.235,.330), vec3(.300,.440,.520), g1.y);
       piedra = mix(piedra, mix(vec3(.085,.170,.275), vec3(.42,.53,.58), g2.y), .42);
       piedra *= .88 + .12*smoothstep(.0, .09, g1.z);
