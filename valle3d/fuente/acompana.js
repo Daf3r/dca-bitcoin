@@ -42,7 +42,7 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
   const { tapa, nota, camara, pantalla } = m, as = max(1.2, v.as), suyo = () => m.gente().find((/** @type {any} */ q) => q.s === s), aqui = () => new T.Vector3().setFromMatrixPosition(s.obj.matrixWorld), talla = () => suyo()?.alto ?? 3, abarca = (/** @type {number} */ a) => (abre0 || vuela ? abre0 || GLOBO : max(a < CHICO ? MENOS_CHICO : MENOS, ABARCA * a));
   /** Lo que mide y lo que abarca la toma: al pasar a otro, cambian suave. */
   let alto = talla(), H = abarca(alto), altoV = 0;
-  let alzas = abre0 ? GATO : alto < CHICO ? BAJAS : ALZAS;
+  let alzas = abre0 ? GATO : alto < CHICO ? BAJAS : lleva ? [...ALZAS, 0.45] : ALZAS;
   /** Dónde se le ve, siguiéndolo con soltura; de qué lado, y a cuánto va cada cosa. */
   const c = aqui(), cv = new T.Vector3();
   let giro = 0, giroV = 0, alza = alzas[0], alzaV = 0, quiere = 0, quiereA = alza, prueba = 0;
@@ -98,7 +98,9 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
       const a = w.x - p.x, b = w.z - p.z, k = (a * x + b * z) / l, medio = abs(a * z - b * x) / l, lado = medio - 0.42 * w.alto;
       // Por encima de su cabeza (y de lo que lleve puesto) sí se ve.
       if (p.y + ((C.y + 0.4 - p.y) * k) / l > w.y + w.alto * 1.22) continue;
-      if (k > 0.2 && k < l - 0.9 && lado < 0.5) n += (tope((0.5 - lado) / 0.6) + (abre0 ? 1.5 * tope(1 - medio / (0.48 * w.alto)) : 0)) * (1 + 1.2 * (1 - k / l));
+      // Si solo le tapa los pies, es menos: por eso, detrás de alguien parado, la cámara sube.
+      const pies = !abre0 && p.y + ((C.y + 0.8 * alto - p.y) * k) / l > w.y + w.alto * 1.14 ? 0.35 : 1;
+      if (k > 0.2 && k < l - 0.9 && lado < 0.5) n += pies * (tope((0.5 - lado) / 0.6) + (abre0 ? 1.5 * tope(1 - medio / (0.48 * w.alto)) : 0)) * (1 + 1.2 * (1 - k / l));
     }
     return n;
   }
@@ -134,7 +136,7 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
   function mal(/** @type {number} */ g, /** @type {number} */ a, /** @type {any} */ q, abre = 1) {
     if (abre0) return alIr(g, a, q);
     let n = 0;
-    for (const w of [0, ANTES / 2, ANTES, 2 * ANTES]) {
+    for (const w of lleva ? [0, ANTES / 2, ANTES, 2 * ANTES, 3 * ANTES] : [0, ANTES / 2, ANTES, 2 * ANTES]) { // al cartero se le ve venir de más lejos: anda derecho, y no se puede escoger mucho de qué lado
       const [x, z] = luego1(q, w), C = new T.Vector3(x, q.y, z), { p, o } = toma(C, g, a, abre), F = camara(p, o, lente), van = m.gente().map((/** @type {any} */ x1) => { const [a1, b1] = luego1(x1, w); return { ...x1, x: a1, z: b1 }; });
       if (w === ANTES / 2) { n += tapan(p, C, van); continue; } // quien cruza corriendo
       n += encima(p, van, 1.6) * 5 + tapan(p, C, van) * (1.4 + min(1, sinCara * 0.4)) + espalda(p, x, z, vuelto(q, w)) * (1 + min(1, sinCara * 0.4));

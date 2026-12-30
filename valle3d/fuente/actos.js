@@ -300,7 +300,7 @@ export function actos(v) {
   }
   const alSuelo = (/** @type {T.Vector3} */ p) => max(p.y, altura(p.x, p.z) + 1.5);
   const aire = aparta(tapa, () => gente, () => este.ras), deVuelo = aparta(tapa, () => gente), Q = new T.Vector3();
-  let tAire = 0, ya = 9, salva = 0, salvaV = 0, ojo = /** @type {any} */ (null);
+  let tAire = 0, ya = 9, tVuelo = 7, salva = 0, salvaV = 0, ojo = /** @type {any} */ (null);
   /** (816) Lo que sube el vuelo de `de` a `a`: por encima de las cosas y de quienes vayan a estar ahí cuando pase. */
   function elArco(/** @type {T.Vector3} */ de, /** @type {T.Vector3} */ a, /** @type {number} */ tarda) {
     /** @type {Map<number, any[]>} */
@@ -410,7 +410,7 @@ export function actos(v) {
       return { id: este.id, viveza: max(...q.map((/** @type {any} */ x) => x.vivo)), cabe: dentro.length >= q.length * 0.5, quienes: q };
     },
     /** (816) De ida y de vuelta tampoco roza nada: el arco pasa por encima de lo grande, y de lo demás se hace a un lado; y al llegar no va rasando las flores del prado. `k`, cuánto lleva del vuelo. */
-    alVolar(/** @type {T.Vector3} */ p, /** @type {number} */ dt, /** @type {number} */ k) { ya = k < 1 ? 0 : ya + dt; const f = k < 1 ? tope(6 * k) : 1 - paso(0, 1.6, ya); if (f > 0) p.lerp(deVuelo(Q.copy(p), dt), f); if (f > 0) p.y += f * 0.4 * Math.log1p(Math.exp((altura(p.x, p.z) + 3.4 - p.y) / 0.4));
+    alVolar(/** @type {T.Vector3} */ p, /** @type {number} */ dt, /** @type {number} */ k) { ya = k < 1 ? 0 : ya + dt; const f = k < 1 ? tope(6 * k) : 1 - paso(0, 1.6, ya); if (f > 0) p.lerp(deVuelo(Q.copy(p), dt, max(0, 1 - k) * tVuelo / 3), f); if (f > 0) p.y += f * 0.4 * Math.log1p(Math.exp((altura(p.x, p.z) + 3.4 - p.y) / 0.4));
       // Y lo bajo que haya en el camino, por arriba: al empezar y al acabar el vuelo se pasa rasando.
       const falta = f > 0 && dt ? tapa.encimaDe(p.x, p.y, p.z) : 0, h = tope(dt, 0, 0.25) / 5;
       for (let i = 0; i < 5; i++) { salvaV += (9 * (falta - salva) - 6 * salvaV) * h; salva += salvaV * h; }
@@ -418,8 +418,8 @@ export function actos(v) {
     },
     /** Lo que sube el vuelo a medio camino para pasar por encima de todo. */
     get arco() { return arco; },
-    empieza(/** @type {number} */ _t, /** @type {T.Vector3} */ de, /** @type {number} */ tarda) { arco = elArco(de, este.plano.p, tarda); este.sigue?.llega?.(tarda); },
-    acaba(/** @type {T.Vector3} */ a, tarda = 7) { arco = este ? elArco((este.sigue?.sale ?? este.plano).p, a, tarda) : 0; },
+    empieza(/** @type {number} */ _t, /** @type {T.Vector3} */ de, /** @type {number} */ tarda) { tVuelo = tarda; arco = elArco(de, este.plano.p, tarda); este.sigue?.llega?.(tarda); },
+    acaba(/** @type {T.Vector3} */ a, tarda = 7) { tVuelo = tarda; arco = este ? elArco((este.sigue?.sale ?? este.plano).p, a, tarda) : 0; },
     /** La cámara, en cada cuadro. (815) `cerca`, desde dónde se pinta: a cuatro metros, a quien pasa pegado se le corta la cara y se le ve por dentro; en lo que se mira de cerca empieza antes. */
     get pose() { const q = this.suPose, t = v.reloj; aire(q.p, tope(t - tAire, 0, 0.25)); tAire = t; ojo = q; return { ...q, cerca: tope(q.p.distanceTo(q.o) * 0.1, 0.4, 4) }; },
     /** Se corre apenas de lado y, si alguien del grupo se va a salir, voltea con él. */
