@@ -1,0 +1,5 @@
+[
+{"nombre": "foto-fauna-garza", "an": 720, "al": 480, "dia": {"fauna": "garza"}, "foto": {"t": 14, "p": [11.4, 2.1, 120], "o": [10.5, 1.42, 112.7], "fov": 24, "horas": ["amanecer"], "reparto": {"sin": "todos"}}},
+{"nombre": "foto-fauna-pelicano", "an": 720, "al": 480, "dia": {"fauna": "pelicano"}, "foto": {"t": 14, "p": [10.6, 2.7, 121.4], "o": [9.75, 1.95, 112.6], "fov": 27, "horas": ["tarde"], "reparto": {"sin": "todos"}}},
+{"nombre": "foto-fauna-punche", "an": 720, "al": 480, "dia": {"fauna": "punche"}, "foto": {"t": 14, "p": [10.9, 1.7, 118.6], "o": [10.4, 0.95, 112.8], "fov": 22, "horas": ["tarde"], "reparto": {"sin": "todos"}}}
+]

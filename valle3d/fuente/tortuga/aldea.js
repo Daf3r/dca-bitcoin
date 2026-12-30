@@ -4,7 +4,9 @@ import * as teja from '../aldea.js';
 import { dosAguas } from './casas.js';
 
 export * from '../aldea.js';
-/** El techo de palma. Los colores de teja que le pidan no cuentan: aquí toda la palma es de la misma. */
-export const tejado = (m, w, d, alto, { a = 0.42, semi = 1 } = {}) => dosAguas(m, w, d, alto, { a, semi });
+/** Los tres tejados de «Mi casa», en palma teñida: cada uno del color de su muestra (`styles.css: --pu-teja`). */
+const PALMAS = { barro: '#cf5535', cafe: '#88473f', pino: '#15736b' };
+/** El techo de palma. Los colores de teja que le pidan no cuentan, porque toda la palma es de la misma; solo el que se escogió para «Mi casa» (`elegido`, calles.js: techo). */
+export const tejado = (m, w, d, alto, { a = 0.42, semi = 1, elegido } = {}) => dosAguas(m, w, d, alto, { a, semi, tono: PALMAS[elegido] });
 export const KIOSCO = { ...teja.KIOSCO, borde: '#f3dcc0' };
 export const adornaPlaza = () => {}, adornaEscuela = () => {};

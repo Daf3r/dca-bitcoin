@@ -403,7 +403,7 @@ export function paredes(color = 'mango') {
 export function techo(color = 'barro') {
   const m = new Modelo(), { x, z, w, h, d } = CASA;
   m.en({ x, y: h - 0.02, z }, () => {
-    tejado(m, w, d, 2.7, { a: 0.62, tonos: TEJAS[color], orilla: ORILLAS[color], lajas: LAJAS[color], lomo: LOMOS[color], semi: 6 });
+    tejado(m, w, d, 2.7, { a: 0.62, tonos: TEJAS[color], orilla: ORILLAS[color], lajas: LAJAS[color], lomo: LOMOS[color], semi: 6, elegido: color });
     m.bloque(1.05, 2.6, 1.05, '#c9714c', { x: 3.1, y: 2.5, z: -0.6, r: 0.07 }).bloque(1.35, 0.26, 1.35, '#8f4530', { x: 3.1, y: 3.8, z: -0.6, r: 0.06 }).cil(0.28, 0.24, 0.4, '#5d2f22', { x: 3.1, y: 4.05, z: -0.6, n: 12 });
   });
   return arma(m);

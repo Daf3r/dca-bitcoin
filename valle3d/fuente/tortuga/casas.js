@@ -183,7 +183,19 @@ export function panaderia(m, v, { w = 6, d = 4.9, h = 2.35, pc = MAR.tronco, sem
   m.en({ y: 2.42, z: F + 0.16, rx: -0.12 }, () => { abanico(m, 1.5, [MAR.poza, MAR.cal], { ancho: 1.25, n: 3, rayos: 9 }); m.en({ y: 0.72, z: 0.46 }, () => { m.esfera(0.5, '#e09a48', { sx: 1.05, sy: 0.56, sz: 0.34, n: 14 }); for (const x of [-0.26, 0, 0.26]) m.tubo([[x - 0.05, 0.18, 0.12], [x + 0.02, 0, 0.19], [x + 0.07, -0.14, 0.13]], 0.042, '#ffe3ae', { n: 5, tramos: 4 }); }); });
   return { de, puerta: [0, 1.42, d / 2 + 0.2], alero: [[-w / 2 - 0.05, h + 0.0, d / 2 + 0.3], [w / 2 + 0.05, h + 0.0, d / 2 + 0.3]], cima: [0, h + 3.7, 0] };
 }
-/** Los techos a dos aguas de las demás casas del valle (el barrio, la estación, las casitas): la misma palma, por dos lados. Más pajiza que la de mar.js: bajo la luz de la app, el dorado se iba a mostaza. */
-export function dosAguas(m, w, d, alto, { a = 0.42, semi = 1 } = {}) { const antes = m.tinte; m.tinte = (c) => { if (!(c instanceof Float32Array)) return antes ? antes(c) : c; const q = Float32Array.from(c); for (let i = 0; i < q.length; i += 3) { q[i] *= 0.96; q[i + 1] *= 0.96; q[i + 2] *= 1.45; } return q; }; palmaDosAguas(m, w, d, alto, { a, capas: 3, sem: semi, fleco: 0.26 }); m.tinte = antes; }
+/** Los techos a dos aguas de las demás casas del valle (el barrio, la estación, las casitas): la misma palma, por dos lados. Más pajiza que la de mar.js: bajo la luz de la app, el dorado se iba a mostaza. `tono`: teñida, la que se escoge en «Mi casa». */
+export function dosAguas(m, w, d, alto, { a = 0.42, semi = 1, tono } = {}) {
+  const antes = m.tinte, t = tono && new T.Color(tono);
+  m.tinte = (c) => {
+    if (!(c instanceof Float32Array)) return antes ? antes(c) : c;
+    const q = Float32Array.from(c);
+    for (let i = 0; i < q.length; i += 3) {
+      if (t) { const k = (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11) / 0.42; q[i] = t.r * k; q[i + 1] = t.g * k; q[i + 2] = t.b * k; } else { q[i] *= 0.96; q[i + 1] *= 0.96; q[i + 2] *= 1.45; }
+    }
+    return q;
+  };
+  palmaDosAguas(m, w, d, alto, { a, capas: 3, sem: semi, fleco: 0.26 });
+  m.tinte = antes;
+}
 /** Una pieza suelta con sus vidrios, para la hoja. */
 export const conLuz = (f) => { const m = new Modelo(), v = new Modelo(), g = new T.Group(); f(m, v); const o = new T.Mesh(m.geometria(), mate()); o.castShadow = o.receiveShadow = true; g.add(o); if (v.partes.length) g.add(new T.Mesh(v.geometria(), brillo({ vertexColors: true }))); return g; };

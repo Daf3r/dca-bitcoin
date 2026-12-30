@@ -4,6 +4,7 @@
 //   UNO=1 node peso-mundo.mjs [mundo…]    (667) y además cada lugar de la orilla, uno por uno
 //   DIA=uvas,meta node peso-mundo.mjs [mundo…]   solo los días que lleven eso en el nombre
 //   SIN_LETRERO=1 node peso-mundo.mjs [mundo…]   (697) sin el letrero del prado, para ver lo que suma: va siempre, con las medidas que le da la app en cada pantalla
+//   FAUNA=pelicano node peso-mundo.mjs [mundo…]   (852) con esa visita en el prado
 //   EN=4 node peso-mundo.mjs [mundo…]   (876) en ese segundo del reloj (40): al 4, el tren cruza el puente en la portada y en la tele
 //   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en cinco fechas y dos pantallas, la portada y la maqueta: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
 import { readFile } from 'node:fs/promises';
@@ -34,6 +35,8 @@ if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'a
 // (720) RATOS=comereal,sobremesa,malabares+meta node peso-mundo.mjs reino: además, esos ratos de los diez, con su hora (con VIVO, solo esos); los tres hermanos llegan en los suyos. `+meta`, en plena fiesta.
 if (VIVO && process.env.RATOS) for (const k of Object.keys(DIAS)) delete DIAS[k];
 for (const [n, k, meta] of (process.env.RATOS?.split(',') ?? []).map((x) => [x, ...x.split('+')])) DIAS[n] = { hora: /comal|velada|villancico|cenareal|misareal|docereal/.test(k) ? 'noche' : 'dia', dia: { hoy: '2027-01-07', turno: k, ...(meta && { meta: 'campamento' }), pueblo: lleno, hora: { comereal: 12.75, sobremesa: 13.95 }[k] ?? 10, hermanos: { f: '2027-01-07', ratos: [['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75]], circo: false, portal: false } } };
+// (852) FAUNA=pelicano: con esa visita en el prado. Sin decirlo, el prado va solo.
+if (process.env.FAUNA) for (const q of Object.values(DIAS)) q.dia.fauna = process.env.FAUNA;
 if (process.env.DIA) for (const k of Object.keys(DIAS)) if (!process.env.DIA.split(',').some((q) => k.includes(q))) delete DIAS[k];
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};

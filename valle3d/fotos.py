@@ -8,7 +8,11 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static'))
-PROPIOS = 'alfiletero telar relojes gata cierre jardin dedal puntada'  # (692) los que solo tiene el mundo remendado (`orilla-remiendo.json`)
+PROPIOS = {'remiendo': 'alfiletero telar relojes gata cierre jardin dedal puntada', 'tortuga': 'hamaca golfina vela tortuguitas rayas poza aleta perla'}.get(
+    os.environ.get('MUNDO', ''), '')  # (692, 852) los que solo tiene ese mapa (`orilla-<mundo>.json`)
+# (852) Las quince del cuaderno, en el orden de `arte-fauna.js`. En la montaña tortuga, tres de la costa toman el lugar de tres del monte (`fauna-tortuga.json`).
+FAUNA = 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()
+DE_COSTA = {'ardilla': 'garza', 'conejo': 'pelicano', 'rana': 'punche'} if os.environ.get('MUNDO') == 'tortuga' else {}
 # nombre: calidad, luz, color y recorte (x0, y0, x1, y1). El recorte de Constancia corre al oso para que la cámara y el lucero no lo tapen.
 FOTOS = {
     **{f'visita-{l}': (80, 1.1 if l in ('faro', 'nido') else 1, 1, None) for l in ('faro molino embarcadero garzas vado ninfas arco escalinata tren cristal nido cabina ' + PROPIOS).split()},
@@ -44,8 +48,8 @@ FOTOS = {
     'guia-dia': (72, 1, 1, None), 'guia-tarde': (72, 1, 1, None), 'guia-noche': (72, 1.1, 1.02, None),
     'privado': (74, 1.12, 1.02, None),
     # El cuaderno de campo y su paseo de noche (fauna.json).
-    **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana') else 1, 1, None)
-       for k in 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()},
+    **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana', 'pelicano', 'punche') else 1, 1, None)
+       for k in FAUNA + list(DE_COSTA.values())},
     **{f'paseo-{k}': (74, 1.12, 1.02, None) for k in '1234'},
     # «Dos años en el valle»: el refugio en sus cinco etapas (bosques.json).
     **{f'bosque-{f}-{h}': (74, 1.12 if h == 'noche' else 1, 1, None) for f in range(5) for h in ('dia', 'noche')},
@@ -156,13 +160,16 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-{n}.png')) for n in TIRA)
 # Las miniaturas del cuaderno de campo: las quince especies de 250 × 200 en una tira, con el recorte centrado en el animal (sobre 396 de ancho).
 RECORTES = {'venado': (85, 22, 250), 'buho': (72, 38, 200), 'gallina': (85, 45, 200), 'colibri': (75, 45, 230), 'ardilla': (72, 35, 200),
             'torogoz': (70, 22, 200), 'abeja': (60, 6, 202), 'mariposa': (100, 25, 200), 'perro': (70, 22, 220), 'gato': (80, 18, 210),
-            'bandada': (90, 20, 250), 'conejo': (75, 20, 210), 'rana': (85, 40, 210), 'luciernagas': (80, 45, 270), 'cusuco': (60, 40, 250)}
+            'bandada': (90, 20, 250), 'conejo': (75, 20, 210), 'rana': (85, 40, 210), 'luciernagas': (80, 45, 270), 'cusuco': (60, 40, 250),
+            'garza': (60, 10, 290), 'pelicano': (39, 8, 318), 'punche': (40, 14, 310)}
+QUINCE = [DE_COSTA.get(n, n) for n in FAUNA]
 # (785) Al retomar una sola foto se recompone la tira con los originales
 # webp de las quince. No se vuelve a comprimir una tira ya recortada.
-if (any(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in RECORTES)
-        and all(os.path.exists(os.path.join(APP, f'foto-fauna-{n}.webp')) for n in RECORTES)):
-    tira = Image.new('RGB', (250 * len(RECORTES), 200))
-    for i, (n, (x, y, w)) in enumerate(RECORTES.items()):
+if (any(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in QUINCE)
+        and all(os.path.exists(os.path.join(APP, f'foto-fauna-{n}.webp')) for n in QUINCE)):
+    tira = Image.new('RGB', (250 * len(QUINCE), 200))
+    for i, n in enumerate(QUINCE):
+        x, y, w = RECORTES[n]
         k = 720 / 396
         caja = [round(v * k) for v in (x, y, x + w, y + w * .8)]
         tira.paste(Image.open(os.path.join(APP, f'foto-fauna-{n}.webp')).convert('RGB').crop(caja).resize((250, 200), Image.LANCZOS), (250 * i, 0))
