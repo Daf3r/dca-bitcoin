@@ -88,6 +88,8 @@ Es lo mismo: la diferencia es más chica que la que hay entre una vuelta y otra.
 
 ![Los que se bajan en el andén del remendado, el ramal de la playa y la chimenea torcida](876/paradas.webp)
 
+![Los tres, de noche](876/noche.webp)
+
 ![La portada de la tele con el tren, a las 10:00 y a las 20:00](876/tele.webp)
 
 ## Falta
