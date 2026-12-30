@@ -2798,9 +2798,45 @@ function abrirTarjeta(m) {
   const bajo = campo.p.y + 18, sobre = campo.p.y - 46 - alto;
   const y = bajo<=limite || sobre<8 ? bajo : sobre;
   tarjeta.style.top = `${f1(Math.max(8,Math.min(y,limite)))}px`;
+  aUnLado(tarjeta);
   caja.querySelectorAll('.m-bandera').forEach((b) => b.setAttribute('aria-expanded', String(Number(b.dataset.m) === m)));
   abierta = m;
   if (caja.querySelector('.m-bandera:focus-visible')) tarjeta.querySelector('.m-tarjeta-x').focus({preventScroll:true});
+}
+
+/**
+ * (877) En la computadora, la ficha se abre a un lado y deja ver la montaña: a la derecha de las banderas y de «Tú», o a la izquierda si ahí tapa menos. No pisa
+ * el saldo, el precio, la meta ni la barra, y al pasar de un campamento a otro se queda en su sitio. En el teléfono y la tablet, donde siempre.
+ */
+const DE_LADO = matchMedia('(min-width: 1100px) and (min-height: 560px)');
+function aUnLado(tarjeta) {
+  tarjeta.style.left = tarjeta.style.maxHeight = '';
+  if (!DE_LADO.matches) return;
+  const escena = tarjeta.closest('.escena'), suelo = tarjeta.parentElement.getBoundingClientRect(), w = tarjeta.offsetWidth, alto = tarjeta.offsetHeight;
+  const enEscena = (rs) => rs.filter((b) => b.width && b.height).map((b) => [b.left - suelo.left, b.top - suelo.top, b.right - suelo.left, b.bottom - suelo.top]);
+  const cajas = (q) => enEscena([...document.querySelectorAll(q)].map((n) => n.getBoundingClientRect()));
+  // Del saldo cuentan sus letras: su caja llega hasta la montaña aunque la cifra sea corta.
+  const letras = [], hilo = document.createTreeWalker(escena.querySelector(':scope > .saldo'), NodeFilter.SHOW_TEXT), renglon = document.createRange();
+  while (hilo.nextNode()) { renglon.selectNodeContents(hilo.currentNode); letras.push(renglon.getBoundingClientRect()); }
+  const subida = cajas('.m-bandera:not([hidden]), .v3-tu:not([hidden]), .escena .yo-txt'), fijas = [...enEscena(letras), ...cajas('.escena > .cima, #cotizacion, #m-parada, #pestanas, #minicab')];
+  if (!subida.length) return;
+  // Lo que se ve de la escena, por si la página ya se deslizó.
+  const vista = [Math.max(0, -suelo.top) + 12, Math.min(suelo.height, innerHeight - suelo.top) - 12], cumbre = Math.min(...subida.map((b) => b[1]));
+  const mejor = [Math.max(...subida.map((b) => b[2])) + 30, Math.min(...subida.map((b) => b[0])) - 30 - w].flatMap((quiere) => {
+    const x = Math.min(Math.max(quiere, 16), suelo.width - w - 16), cruza = ([x0, , x1]) => x0 < x + w + 8 && x1 > x - 8;
+    let [de, a] = vista;
+    for (const f of fijas) if (cruza(f)) { if (f[1] + f[3] < vista[0] + vista[1]) de = Math.max(de, f[3] + 12); else a = Math.min(a, f[1] - 12); }
+    // A la altura de la cumbre; o, si «Tú» o una bandera están de ese lado, por debajo de ellos.
+    const todo = Math.min(alto, a - de), desde = [Math.max(de, Math.min(cumbre, a - todo)), ...subida.filter(cruza).map((b) => Math.max(de, b[3] + 14))];
+    return desde.map((y) => {
+      const h = Math.min(alto, a - y);
+      return { x, y, h, tapa: h < 260 ? 99 : 1 - h / alto + subida.filter((b) => cruza(b) && b[1] < y + h && b[3] > y).length };
+    });
+  }).reduce((a, b) => (b.tapa < a.tapa - 0.01 ? b : a));
+  if (mejor.tapa > 98) return;
+  tarjeta.style.left = `${f1(mejor.x)}px`;
+  tarjeta.style.top = `${f1(mejor.y)}px`;
+  if (mejor.h < alto) tarjeta.style.maxHeight = `${f1(mejor.h)}px`;
 }
 
 /**
