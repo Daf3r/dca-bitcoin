@@ -15,12 +15,12 @@ export const PIEL_CUEVA = {
   cabeza: /* glsl */ `${GUIJAS} float humeda = 0.; vec3 inclina = vec3(0.);
     vec3 lasca(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9., b = 9.; vec2 id = vec2(0.); for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) { vec2 g = vec2(x,y), q = g + azar2(i+g) - f; float d = dot(q,q); if (d<a) { b=a; a=d; id=i+g; } else if (d<b) b=d; } return vec3(azar2(id+7.7), sqrt(b)-sqrt(a)); }`,
   color: /* glsl */ `if (cualP == CAPA_ROCA) {
-      vec3 P = vMundo - vec3(400., 0., 0.); bool abajo = nm.y > .5; vec2 q = abajo ? P.xz*1.1 : vec2(atan(P.y + .6, P.x)*5.4, P.z); // por la vuelta de la bóveda, sin costura
+      vec3 P = vMundo - vec3(400., 0., 0.); bool abajo = nm.y > .5; vec2 q = abajo ? P.xz*1.1 : vec2(atan(P.y + .6, P.x)*6.2, P.z + .85*length(vec2(P.x, P.y + .6))); // por la vuelta de la bóveda, sin costura; con lo ancho, la pared de la boca no se estira
       q += (vec2(fbm(q*.55), fbm(q*.55 + 7.)) - .47)*1.5;
       vec3 g1 = lasca(q*vec2(.80, .58)), g2 = lasca(q*vec2(1.9, 1.5) + 5.); float gr = fbm(q*1.7 + 3.), f1 = ruido(q*8.), f2 = ruido(q*23.), can = smoothstep(.0, .085, g1.z + (f1 - .5)*.05), can2 = smoothstep(.0, .06, g2.z + (f1 - .5)*.04);
       float ba = P.y*1.15 + P.z*.16 + fbm(q*.35 + 11.)*3.2, banco = abs(fract(ba) - .5)*2., cual = azar1(vec2(floor(ba), 2.7)); // los bancos
       vec3 c = mix(vec3(.070,.092,.185), vec3(.175,.190,.330), g1.x*.45 + gr*.7); c = mix(c, vec3(.215,.150,.245), smoothstep(.35, .9, cual)*.62); c = mix(c, c*1.5, smoothstep(.55, .95, banco)*.5);
-      c *= (.66 + .52*g2.y)*(.74 + .52*f1)*(.86 + .28*f2); c = mix(c, vec3(.42,.46,.62)*(.7 + .5*f2), smoothstep(.030, .008, abs(fract(ba + .23) - .5 + (f1 - .5)*.05))*step(.74, cual)*smoothstep(.45, .62, gr + .06)*.8); // el hilo de cuarzo
+      c *= (.66 + .52*g2.y)*(.74 + .52*f1)*(.86 + .28*f2); c = mix(c, vec3(.42,.46,.62)*(.7 + .5*f2), smoothstep(.034, .010, abs(fract(ba + .23) - .5 + (f1 - .5)*.05)/clamp(length(vec2(dFdx(ba), dFdy(ba)))/length(vec2(length(dFdx(P)), length(dFdy(P)))), .35, 2.))*step(.74, cual)*smoothstep(.45, .62, gr + .06)*.4); // el hilo de cuarzo, igual de fino donde la capa corre con la pared
       c *= (.24 + .76*can)*(.60 + .40*can2);
       if (abajo) { vec4 k = guijas(P.xz*2.3), k2 = guijas(P.xz*5.7 + 3.); float suelta = smoothstep(.40, .60, fbm(P.xz*.6 + 2.)); vec3 d = mix(vec3(.060,.072,.130), vec3(.145,.155,.240), ruido(P.xz*3.1)*.6 + f2*.4);
         d = mix(d, mix(vec3(.13,.15,.24), vec3(.30,.31,.43), k2.y)*(.72 + .42*k2.w), smoothstep(.0, .07, k2.z)*step(.25, k2.x)); d = mix(d*(1. - .5*smoothstep(-.14, .0, k.z)*step(.45, k.x)), mix(vec3(.13,.15,.25), vec3(.33,.33,.46), k.y)*(.66 + .5*k.w), smoothstep(.0, .06, k.z)*step(.45, k.x)); c = mix(c, d, suelta*.9); g2 = mix(g2, vec3(.5), suelta); }
@@ -30,7 +30,7 @@ export const PIEL_CUEVA = {
     }`,
   normal: 'nm = normalize(nm + inclina);',
   // Donde está mojada devuelve el farol y la luz de la boca.
-  brillo: 'if (humeda > .02) { vec3 vv = normalize(cameraPosition - vMundo), ll = normalize(uLint.xyz - vMundo), rb = reflect(-vv, nc); outgoingLight += humeda*(vec3(1.,.72,.40)*uLint.w*pow(max(dot(rb, ll), 0.), 14.)*1.1/(1. + lj*lj*.10) + uEntra*pow(max(dot(rb, lb), 0.), 10.)*2.6/(3. + db*.6)); }',
+  brillo: 'if (humeda > .02) { vec3 vv = normalize(cameraPosition - vMundo), ll = normalize(uLint.xyz - vMundo), rb = reflect(-vv, nc); outgoingLight += humeda*(vec3(1.,.72,.40)*uLint.w*pow(max(dot(rb, ll), 0.), 14.)*1.1/(1. + lj*lj*.10) + uEntra*pow(max(dot(rb, lb), 0.), 10.)*1.1/(3. + db*.6)); }',
 };
 /** Cuánto sube del piso cada pedestal. */
 export const ALZA = 0;
@@ -60,14 +60,14 @@ export function labra(m, { az, ANCHA, ALTA, techo, suelo, enPoza, alCamino, NACE
   let vuelta = false;
   const deRoca = pared ? porCara((_x, _y, _z, i) => { const q = vuelta ? 719 - floor(i / 6) : floor(i / 6); return pared(q % 24, floor(q / 24), az); }) : porCara((_x, y, z) => { const q = y * 0.62 + sin(z * 0.35) * 0.8 + az() * 0.5; return q - floor(q / 2.6) * 2.6 < 0.42 ? VETA : TONOS[(az() * 5) | 0]; });
   const enUna = (g) => { g.computeVertexNormals(); return g; }; // de una sola piel, sin caras: la roca la pinta PIEL_CUEVA
-  let vb = pared ? plana(boveda) : enUna(boveda);
+  let vb = pared ? enUna(boveda).toNonIndexed() : enUna(boveda);
   // Que miren hacia adentro.
-  { const q = vb.attributes.position, n = vb.attributes.normal; const k = pared ? 3 * 24 * 12 * 2 + 36 : 25 * 12 + 6; if (n.getX(k) * -q.getX(k) + n.getY(k) * (3 - q.getY(k)) < 0) { boveda.index.array.reverse(); vuelta = true; vb = pared ? plana(boveda) : enUna(boveda); } }
+  { const q = vb.attributes.position, n = vb.attributes.normal; const k = pared ? 3 * 24 * 12 * 2 + 36 : 25 * 12 + 6; if (n.getX(k) * -q.getX(k) + n.getY(k) * (3 - q.getY(k)) < 0) { boveda.index.array.reverse(); vuelta = true; vb = pared ? enUna(boveda).toNonIndexed() : enUna(boveda); } }
   m.pon(vb, pared ? deRoca : '#5f6a92', { de });
   const piso = new T.PlaneGeometry(20, 28, 34, 46).rotateX(-PI / 2).translate(0, 0, 13), f = piso.attributes.position;
   for (let i = 0; i < f.count; i++) f.setY(i, suelo(f.getX(i), f.getZ(i)));
   if (!pared) m.pon(enUna(piso), (x, _y, z) => (enPoza(x, z) < 1 ? '#3b4a68' : alCamino(x, z) < 1.1 ? '#8b8aa6' : '#626b8d'), { de: 'roca' });
-  else m.pon(plana(piso), porCara((x, _y, z) => (enPoza(x, z) < 1 ? '#3b4a68' : alCamino(x, z) < 1.1 ? ['#8b8aa6', '#8482a0'][(az() * 2) | 0] : ['#626b8d', '#5b6486', '#697293'][(az() * 3) | 0])), { de });
+  else { const gasta = porCara((x, _y, z) => (enPoza(x, z) < 1 ? '' : `${az()}`)); m.pon(enUna(piso).toNonIndexed(), (x, y, z, i) => { gasta(x, y, z, i); return enPoza(x, z) < 1 ? '#3b4a68' : alCamino(x, z) < 1.1 ? '#8886a3' : '#626b8d'; }, { de }); } // el azar se gasta igual: así las piedras quedan donde estaban
   // Estalactitas y estalagmitas, más largas hacia los lados.
   for (let i = 0; i < 34; i++) {
     const z = 2 + az() * 15, x = (az() * 2 - 1) * ANCHA(z) * 0.86, h = 0.7 + az() * (0.7 + 1.5 * abs(x / ANCHA(z))), r = 0.16 + h * 0.13;

@@ -71,7 +71,7 @@ export function materialSuelo({ cen = PICO, piel, nieve = piel?.nieve ?? 38.2, r
       // Musgo que trepa por las grietas de abajo.
       c = mix(c, prado*1.05, roca*(1. - nieve)*smoothstep(.55, .8, hn + (g2.x-.5)*.3)*smoothstep(30., 18., P.y)*.55*step(inc, .55));
       float are = vZona.x*(1. - roca);
-      vec3 arena = mix(vec3(.80,.62,.36), vec3(.93,.79,.52), smoothstep(-.3, .7, P.y + hf*.3));
+      vec3 arena = mix(vec3(.80,.62,.36), vec3(.93,.79,.52), smoothstep(-.3, .7, P.y + hf*.3)); arena = mix(arena, vec3(.86,.47,.19)*(.78 + .4*hf), smoothstep(.10, .30, inc + (roto - .5)*.22)); // (878) en la cuesta no se queda la arena: tierra
       c = mix(c, arena, smoothstep(.42, .62, are + (hf - .5)*.25));
       c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));
       float moj = max(-vZona.y, 0.); c = mix(c, mix(vec3(.24,.23,.17), vec3(.42,.39,.29), g2.y)*(.8 + .4*hf), smoothstep(.38, .60, moj + (roto - .5)*.42));

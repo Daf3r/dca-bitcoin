@@ -45,11 +45,11 @@ export function caminoEncendido() {
       float fw = fwidth(vS.x) + fwidth(vS.y), ce = smoothstep(.30, .07, fw);
       if (ce > .01) {
         vec2 q = vS; vec4 l = losa(vec2(q.x/.70 + .5, q.y/.92) + (ruido(q*2.1) - .5)*.16); float g1 = ruido(q*7.), g2 = ruido(q*21.), g3 = ruido(q*52. + 3.), an = max(.022, fw*.35), bo = l.x + (g1 - .5)*.045 + (g2 - .5)*.022, pi = smoothstep(an, an + .030, bo), ho = smoothstep(.02, .36, l.x);
-        float arde = .66 + .48*l.y + .10*sin(uTiempo*(.35 + l.y*.4) + l.y*40.), can = dot(normalize(l.zw + 1e-4), vec2(.5, -.86))*smoothstep(.17, .05, bo);
+        float arde = .86 + .22*l.y + .07*sin(uTiempo*(.35 + l.y*.4) + l.y*40.), can = dot(normalize(l.zw + 1e-4), vec2(.5, -.86))*smoothstep(.17, .05, bo);
         vec3 d = mix(vec3(.74,.20,.025), mix(vec3(.96,.40,.055), vec3(1.,.62,.17), ho*(.35 + .65*l.y)), smoothstep(.05, .80, ho*.70 + (1. - s)*.35))*arde; // la luz, desde el corazón de la losa
         float ve = abs(ruido(q*vec2(3.1, 2.3) + l.y*30.) - .5); d *= 1. - .34*smoothstep(.045, .012, ve)*smoothstep(.10, .03, fw); // sus vetas
-        d *= (.78 + .44*g1)*(.84 + .32*g2)*(.90 + .20*g3)*(1. + .55*can); d = mix(d, vec3(.30,.17,.11)*(.55 + .5*g2 + .4*g3), smoothstep(.56, .74, ruido(q*2.7 + 11.) + (1. - ho)*.22)*.68); // donde la gastaron los pasos, piedra
-        d = mix(vec3(.13,.030,.012) + vec3(.80,.21,.025)*smoothstep(.50, .85, ruido(q*1.6 + 5.)), d, pi);
+        d *= (.78 + .44*g1)*(.84 + .32*g2)*(.90 + .20*g3)*(1. + .55*can); d = mix(d, vec3(.66,.36,.17)*(.62 + .4*g2 + .34*g3), smoothstep(.56, .78, ruido(q*2.7 + 11.) + (1. - ho)*.18)*.5); // donde la gastaron los pasos, piedra
+        d = mix(vec3(.47,.185,.060)*(.8 + .4*g2) + vec3(.46,.17,.02)*smoothstep(.45, .85, ruido(q*1.6 + 5.)), d, pi);
         c = mix(c, d*1.22, ce);
       }
       float p = fract(vS.y*.011 - uTiempo*.045); c += vec3(.55,.34,.12)*exp(-pow((p - .5)*13., 2.))*(1. - s*.7);

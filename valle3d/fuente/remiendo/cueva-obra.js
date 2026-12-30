@@ -12,7 +12,7 @@ export { ALZA, bulto, honda, pisoDe } from '../cueva-obra.js';
 export const PIEL_CUEVA = {
   cabeza: 'vec3 canal = vec3(0.);', normal: 'nm = normalize(nm + canal);', brillo: '',
   color: /* glsl */ `if (cualP == CAPA_TELA) {
-      vec3 P = vMundo - vec3(400., 0., 0.); bool abajo = nm.y > .5; vec2 q = abajo ? P.xz : vec2(atan(P.y + .6, P.x)*5.4, P.z); q += (vec2(fbm(q*.5), fbm(q*.5 + 7.)) - .47)*.7;
+      vec3 P = vMundo - vec3(400., 0., 0.); bool abajo = nm.y > .5; vec2 q = abajo ? P.xz : vec2(atan(P.y + .6, P.x)*6.2, P.z + .85*length(vec2(P.x, P.y + .6))); q += (vec2(fbm(q*.5), fbm(q*.5 + 7.)) - .47)*.7;
       float h = (q.x*.8 + q.y)*30., fi = smoothstep(2.6, .7, fwidth(h)), ra = sin(h), pl = fbm(q*.8 + 3.), pe = ruido(q*vec2(9., 9.)), ho = ruido(vec2(q.x*.9 + q.y*.5, q.y*.3 - q.x*.2)*1.6 + 5.);
       diffuseColor.rgb *= (.62 + .66*pl)*(.84 + .32*pe)*mix(1., .80 + .30*ra, fi)*mix(.72, 1.16, smoothstep(.25, .7, ho)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.5,1.4,1.3), smoothstep(.58, .74, pl)*.5);
       canal = vec3(cos(h)*.30*fi)*vec3(.7, .5, 1.) + (vec3(pe, ho, pl) - .5)*vec3(.35, .55, .35);
@@ -38,7 +38,7 @@ function costura(m, c, paso) {
 }
 export function labra(m, c) {
   const { G, angosta: an, suelo } = c, zurcido = FRANJAS.map(([a, b, cortes], f) => ({ a, b, cortes: [0, ...cortes, 24], f }));
-  const punto = comun.labra(m, c, { tonos: TONOS, pared: (col, fila, az) => { const { cortes, f } = zurcido.find((z) => fila < z.b), k = cortes.findIndex((q) => col < q) - 1, t = new T.Color(TELAS[(f * 3 + k * 7) % TELAS.length]); return `#${t.multiplyScalar(0.9 + az() * 0.2).getHexString()}`; } });
+  const punto = comun.labra(m, c, { tonos: TONOS, pared: (col, fila, az) => { const { cortes, f } = zurcido.find((z) => fila < z.b), k = cortes.findIndex((q) => col < q) - 1, t = new T.Color(TELAS[(f * 3 + k * 7) % TELAS.length]); az(); return `#${t.multiplyScalar(0.92 + ((f * 5 + k * 3) % 7) * 0.025).getHexString()}`; } });
   // De la vuelta del piso hacia arriba; lo de más atrás que la cámara no se cose.
   const linea = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i));
   for (const { a, b, cortes } of zurcido.slice(0, 5)) {
