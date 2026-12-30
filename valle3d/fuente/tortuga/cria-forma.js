@@ -82,7 +82,7 @@ function cabeza(c) {
 /** El cuello: sale por debajo del lomo. */
 function cuello(c) {
   const K = new T.CatmullRomCurve3([V(0, 0.02, 1.6), V(0, 0.28, 3.0), V(0, 1.1, 4.0), V(0, 1.85, 5.1)]), N = 26, Q = 30, uv = [];
-  const g = manta(Q + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), d = K.getTangent(t), n = V(0, d.z, -d.y).normalize(), a = (j / Q) * ARO - PI / 2, s = sin(a), surco = (1 - abs(sin(t * 15 + 0.4 * sin(a * 2)))) ** 1.7 * paso(0.2, 0.45, t), r = mezcla(1.62, 1.42, t) * (1 - 0.1 * surco) * (1 - 0.34 * paso(0.72, 1, t)), b = paso(-0.15, -0.55, s); q.addScaledVector(n, s * r * 0.86); q.x += cos(a) * r; uv.push([t * 4 + 40, a * 1.5, (1 + 0.6 * paso(0.3, 0.8, t)) * (1 - b)]); return [q.x, q.y, q.z, tinte(tinte(tinte(PIEL[0], PIEL[1], t), PANZA, b), b > 0.5 ? '#e6c48f' : HONDO, surco * 0.5)]; });
+  const g = manta(Q + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), d = K.getTangent(t), n = V(0, d.z, -d.y).normalize(), a = (j / Q) * ARO - PI / 2, s = sin(a), surco = (1 - abs(sin(t * 15 + 0.4 * sin(a * 2)))) ** 1.7 * paso(0.2, 0.45, t), r = mezcla(1.62, 1.42, t) * (1 - 0.1 * surco) * (1 - 0.34 * paso(0.72, 1, t)), b = paso(-0.15, -0.55, s); q.addScaledVector(n, s * r * 0.86 * (s < 0 ? mezcla(0.62, 1, paso(0.1, 0.5, t)) : 1)); q.x += cos(a) * r; uv.push([t * 4 + 40, a * 1.5, (1 + 0.6 * paso(0.3, 0.8, t)) * (1 - b)]); return [q.x, q.y, q.z, tinte(tinte(tinte(PIEL[0], PIEL[1], t), PANZA, b), b > 0.5 ? '#e6c48f' : HONDO, surco * 0.5)]; });
   const P = g[0].attributes.position.array; alDerecho(g[0], (i) => { const q = K.getPoint(floor(i / (Q + 1)) / N); return { x: P[i * 3] - q.x, y: P[i * 3 + 1] - q.y, z: 0 }; }); cose(g[0], Q + 1); c.pon(...g, { piel: (i) => uv[i] });
 }
 

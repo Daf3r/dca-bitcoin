@@ -10,9 +10,9 @@ import { AGUA } from './terreno.js';
 const N = (v) => (Number.isInteger(+v.toFixed(4)) ? `${+v.toFixed(4)}.` : `${+v.toFixed(4)}`), V3 = (v) => `vec3(${v.map(N).join(',')})`, { frente: F, timon: G } = ALETAS;
 /**
  * Lo que obedece su cuerpo. `uCab`: la cabeza, [a un lado, arriba, ladeada, estirada]. `uAla`, de cada aleta de adelante (0, la de su izquierda): [cuánto sube desde el hombro, cuánto más la punta, cuánto va hacia adelante, cuánto más la punta];
- * `uTuerce`, cuánto gira cada una sobre sí misma, y `uTimon`, lo que suben las dos de atrás y lo que se mueve la colita. `uPar`: 1, dormida; `uBoca`: 1, bien abierta; `uMira`, a dónde ve; `uMoja`: 1, parada en el agua, con el pecho recién salido.
+ * `uTuerce`, cuánto gira cada una sobre sí misma, y `uTimon`, lo que suben las dos de atrás y lo que se mueve la colita. `uPar`: 1, dormida; `uBoca`: 1, bien abierta; `uMira`, a dónde ve; `uMoja`: 1, parada en el agua, con el pecho recién salido; `uHunde`: 1, nadando por debajo.
  */
-export const pose = () => ({ uCab: { value: new T.Vector4() }, uAla: { value: [new T.Vector4(), new T.Vector4()] }, uTuerce: { value: new T.Vector2() }, uTimon: { value: new T.Vector3() }, uPar: { value: 0 }, uMira: { value: new T.Vector2() }, uMoja: { value: 0 }, uBoca: { value: 0 } });
+export const pose = () => ({ uCab: { value: new T.Vector4() }, uAla: { value: [new T.Vector4(), new T.Vector4()] }, uTuerce: { value: new T.Vector2() }, uTimon: { value: new T.Vector3() }, uPar: { value: 0 }, uMira: { value: new T.Vector2() }, uMoja: { value: 0 }, uBoca: { value: 0 }, uHunde: { value: 0 } });
 const MUEVE = `{
     float w = cuero.w; vec3 n = objectNormal; ${BOCA.baja('w > 1.99 && w < 2.01')}
     if (abs(cierra) > 5.) {
@@ -82,11 +82,17 @@ const BRILLO = `vec3 vi = normalize(vViewPosition), nw = normalize((vec4(normal,
     outgoingLight += diffuseColor.rgb*propia*uNoche*.45; outgoingLight = mix(outgoingLight, vec3(1., .985, .95)*mix(1.05, .62, uNoche), brilla);`;
 export const pielDeCria = (P) => mate({ uniforms: { ...P, uAguaBaja: UA.uAguaBaja, uBrillo: UA.uBrillo } }, { cabezaV: CABEZA_V, vertice: `vPiel = cuero.xyz; vSuyo = position; ${MUEVE}`, cabeza: CABEZA_F, color: COLOR, normal: NORMAL, brillo: BRILLO });
 /** Lo que se ve de ella a través del agua. Lo hundido se corre a su mismo rayo hasta la superficie; de canto, el agua es espejo y no deja ver. */
-export const bajoElAgua = (P) => mate({ uniforms: { ...P, uAguaBaja: UA.uAguaBaja, uBrillo: UA.uBrillo, uAgua: UA.uAgua }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, {
-  cabezaV: `${CABEZA_V} varying float vHondo;`, vertice: `vPiel = cuero.xyz; vSuyo = position; ${MUEVE}`,
-  verticeFin: `vHondo = ${N(AGUA)} - vMundo.y; if (vHondo > 0.) { vec3 r = vMundo + vec3(0., vHondo*.28, 0.) - cameraPosition; vec3 e = cameraPosition + r*((${N(AGUA)} + .02 - cameraPosition.y)/min(r.y, -.01)); gl_Position = projectionMatrix*viewMatrix*vec4(e, 1.); }`,
-  cabeza: `${CABEZA_F} varying float vHondo; uniform vec3 uAgua;`, color: `if (vHondo < 0.) discard; ${COLOR}`, normal: NORMAL,
+export const bajoElAgua = (P) => mate({ uniforms: { ...P, uAguaBaja: UA.uAguaBaja, uBrillo: UA.uBrillo, uAgua: UA.uAgua }, transparent: true, depthWrite: false }, {
+  cabezaV: `${CABEZA_V} varying float vHondo; uniform float uHunde, uReloj;`, vertice: `vPiel = cuero.xyz; vSuyo = position; ${MUEVE}`,
+  verticeFin: `vHondo = ${N(AGUA)} - vMundo.y; if (vHondo > 0.) { vec3 r = vMundo + vec3(0., vHondo*.28, 0.) - cameraPosition; vec3 e = cameraPosition + r*((${N(AGUA)} + .02 - cameraPosition.y)/min(r.y, -.01)); 
+    // (844) Nadando por debajo se la ve de lomo, como a través de un vidrio que se mueve: cada punto sube derecho a la superficie y las olas le ondulan la orilla.
+    float K = smoothstep(.12, .80, uHunde); if (K > 0.) { vec3 p = vec3(vMundo.x, ${N(AGUA)} + .02, vMundo.z); p.xz += .17*vec2(sin(p.z*1.25 + uReloj*1.5) + .6*sin(p.z*2.9 + p.x - uReloj*2.1), sin(p.x*1.4 - uReloj*1.3) + .6*sin(p.x*2.6 - p.z + uReloj*1.8)); e = mix(e, p, K); }
+    // Todo cae en el mismo plano: lo menos hondo gana, y así, hundida (que es cuando escribe su fondo: cria.js), el caparazón tapa el cuello y no se ve el uno a través del otro.
+    gl_Position = projectionMatrix*viewMatrix*vec4(e, 1.); gl_Position.z -= (10. - min(vHondo, 9.5))*mix(2e-6, 4e-5, K)*gl_Position.w; }`,
+  cabeza: `${CABEZA_F} varying float vHondo; uniform vec3 uAgua; uniform float uHunde;`, color: `if (vHondo < 0.) discard; ${COLOR}`, normal: NORMAL,
   brillo: `vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz); float r0 = abs(ruido(vMundo.xz*.8 + vec2(uReloj*.30, -uReloj*.22)) - .5), r1 = abs(ruido(vMundo.xz*1.3 - vec2(uReloj*.24, uReloj*.31) + 5.) - .5);
     vec3 mar = mix(uAguaBaja, uAgua, .25), fuera = max(outgoingLight, diffuseColor.rgb*vec3(.50,.53,.60)*(1. - uNoche))*.80, suyo = mix(fuera, diffuseColor.rgb*(uAguaBaja*.85 + .16)*(.60 + .35*max(nw.y, 0.)), smoothstep(.0, 1.3, vHondo)*.8) + smoothstep(.0, .5, vHondo)*uBrillo*(smoothstep(.09, 0., r0) + .6*smoothstep(.07, 0., r1))*max(nw.y, 0.)*mix(.22, .05, uNoche); outgoingLight = mix(suyo, mar, clamp(vHondo*.24, 0., .8));
-    float mira = max(normalize(cameraPosition - vMundo).y, 0.); diffuseColor.a = exp(-vHondo*.38)*.92*smoothstep(.02, .34, mira);`,
+    // (844) Mientras más hondo, menos color: del carey queda la miel desteñida y de la piel, un azul apenas más oscuro que el mar.
+    float K = smoothstep(.10, .85, uHunde), hon = smoothstep(.5, 5.2, vHondo)*K; outgoingLight = mix(outgoingLight, mix(mar*mix(.62, .72, uNoche), mix(suyo, diffuseColor.rgb*mix(vec3(.94,.88,.74), vec3(.20,.24,.34), uNoche), esCarey), .36 + .22*esCarey), hon);
+    float mira = max(normalize(cameraPosition - vMundo).y, 0.); diffuseColor.a = mix(exp(-vHondo*.38)*.92*smoothstep(.02, .34, mira), mix(.86, .66, hon), K);`,
 });

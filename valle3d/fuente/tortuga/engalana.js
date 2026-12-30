@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { hay, trae } from './aparte.js';
 import { criaQueLlega } from './cria-llega.js';
+import { esElDia } from './cria-rutas.js';
 import { porAqui } from './fiesta-que-llega.js';
 import { U } from './materiales.js';
 import { saludo } from './saludo.js';
@@ -49,7 +50,7 @@ export function engalana({ compila = async () => {}, calma = () => false, vive =
     grupo: G,
     pon({ de = '', meta = false, hoy = '', turno = '' }, deUna) {
       const nuevo = hoy.endsWith('01-01') || (hoy.endsWith('12-31') && `${turno}`.startsWith('f31')) || (!hoy && turno === 'f31-doce');
-      dia = hoy;
+      dia = hoy; esElDia(hoy);
       tocan = [de, nuevo && 'nuevo', meta && 'meta'].filter(Boolean); // si una meta cae en una fiesta, se suman
       if (deUna) calla = de === 'calla' ? 1 : 0;
       directa = deUna;
