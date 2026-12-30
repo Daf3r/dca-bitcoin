@@ -7,8 +7,8 @@ set -euo pipefail
 export LC_ALL=C
 
 case "${1:-}" in
-  chromium|pdf) ;;
-  *) echo 'Uso de CI: instalar-pruebas.sh chromium|pdf' >&2; exit 2 ;;
+  chromium|chromium-headless|pdf) ;;
+  *) echo 'Uso de CI: instalar-pruebas.sh chromium|chromium-headless|pdf' >&2; exit 2 ;;
 esac
 
 fuente=/etc/apt/sources.list.d/ubuntu.sources
@@ -70,4 +70,8 @@ else
   instala --no-install-recommends "${faltan[@]}"
   "$pw" install-deps --dry-run chromium
 fi
-"$pw" install chromium
+if [[ $1 == chromium-headless ]]; then
+  "$pw" install --only-shell chromium
+else
+  "$pw" install chromium
+fi

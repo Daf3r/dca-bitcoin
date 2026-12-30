@@ -138,6 +138,24 @@ try {
           assert.equal(await p.evaluate(() => window.tonosTaller.at(-1)), 261.63);
           await altavoz.press('Enter');
           assert.equal(await altavoz.getAttribute('aria-pressed'), 'false');
+          // (891) Retener la confirmación de Web Audio hasta después del primer golpe.
+          // El contexto es real y el altavoz debe responder incluso mientras se inicia el ambiente.
+          await p.evaluate(() => {
+            window.tonosTaller = [];
+            const reanuda = AudioContext.prototype.resume;
+            AudioContext.prototype.resume = function () {
+              AudioContext.prototype.resume = reanuda;
+              window.primerAudio = this;
+              return Promise.all([reanuda.call(this), new Promise(ok => { window.confirmaAudio = ok; })]);
+            };
+          });
+          await altavoz.press('Enter');
+          await teclas.last().press('Enter');
+          assert.equal(await p.evaluate(() => window.tonosTaller.at(-1)), 440, 'La suena al primer toque');
+          await altavoz.press('Enter');
+          await p.evaluate(() => window.confirmaAudio());
+          await p.waitForFunction(() => window.primerAudio.state === 'closed');
+          assert.equal(await altavoz.getAttribute('aria-pressed'), 'false', 'la confirmación tardía no lo enciende');
         }
         if (id === 'cielo' || id === 'bordado') {
           const { caja: [l, t, r, b] } = await p.evaluate(encuadre, nombres[id]);

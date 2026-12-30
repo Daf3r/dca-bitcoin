@@ -221,6 +221,39 @@ def cargar(cuenta, texto, traslado=False):
     return cuenta.post("/api/traslados/import" if traslado else "/api/import", data=texto, content_type="text/csv")
 
 
+def retiros_del_dia(check, plantilla):
+    # 892 · Vaciar Quantfury, devolver una parte y retirarla con comisión el mismo día.
+    fecha = "2024-01-02"
+    with libro(plantilla) as (a, b, _):
+        reserva = a.post("/api/wallets", json={"nombre": "Reserva"}).get_json()["id"]
+        a.post("/api/compras", json={"fecha": fecha, "sats": 10000, "monto": 10})
+        check(a.post("/api/traslados", json={"fecha": fecha, "sats": 10000}).status_code == 201, "el primer retiro deja cero")
+        vuelta = b.post("/api/traslados", json={"fecha": fecha, "sats": 2500, "sentido": "a_exchange"}).get_json()
+        datos = {"fecha": fecha, "sats": 2400, "wallet_id": reserva, "gasto_retiro": True, "comision": 100, "comision_monto": 0.1}
+        cabeceras = {"Idempotency-Key": "1" * 32, "X-Recibo": "2" * 32}
+        antes = exportacion(a)
+        check(b.post("/api/traslados", json={**datos, "sats": 2401}, headers=cabeceras).status_code == 400
+              and exportacion(a) == antes, "si falta un sat se rechazan juntos el retiro y su comisión")
+        retiro = b.post("/api/traslados", json=datos, headers=cabeceras)
+        check(retiro.status_code == 201 and retiro.get_json()["gasto"]["sats"] == 100,
+              f"la segunda comisión sale de lo devuelto, no del primer retiro: {retiro.get_json()}")
+        check(a.delete(f"/api/traslados/{vuelta['id']}").status_code == 409, "la devolución sostiene el segundo retiro")
+        compras, traslados = exportacion(a)
+        with closing(server.connect()) as conn:
+            check(server.saldos_wallets(server.traslados_vigentes(conn)) == {0: 7500, reserva: 2400} and
+                  server.sats_en_exchange(conn) == 0 and not server.chequeo_contable(conn), "el día cierra con 9.900 sats en dos wallets")
+    with libro(plantilla) as (a, _, _):
+        check(cargar(a, compras).get_json()["nuevas"] == 2 and cargar(a, traslados, True).get_json()["nuevos"] == 3,
+              "la comisión independiente y los tres traslados también se recuperan de los CSV")
+        check(exportacion(a) == (compras, traslados) and not a.get("/api/sistema").get_json()["cuentas"], "la copia también cuadra")
+    with libro(plantilla) as (a, _, _):
+        a.post("/api/compras", json={"fecha": fecha, "sats": 10000, "monto": 10, "destino": "billetera"})
+        for regreso in (fecha, "2024-01-03"):
+            texto = f"fecha,sats,sentido\n{fecha},2000,a_wallet\n{regreso},2500,a_exchange\n"
+            check(cargar(a, texto, True).status_code == 400 and not a.get("/api/traslados").get_json(),
+                  "un ingreso posterior no financia un retiro anterior, ni siquiera el mismo día")
+
+
 def csv_identidades(check, plantilla):
     with libro(plantilla) as (a, b, _):
         reserva = a.post("/api/wallets", json={"nombre": "Reserva"}).get_json()["id"]
@@ -604,6 +637,7 @@ def ejecutar(check):
         reposiciones(check, plantilla)
         hitos(check, plantilla)
         saldos(check, plantilla)
+        retiros_del_dia(check, plantilla)
         archivadas(check, plantilla)
         nombres(check, plantilla)
         csv_identidades(check, plantilla)

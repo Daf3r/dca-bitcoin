@@ -19,8 +19,15 @@ export function sonidoValle(donde = () => ({})) {
     const { turno, animo, meta, tiempo, cohetes, temporada } = dia.diaDelValle(), ahora = { cohetes: Number(cohetes), ...donde() };
     return { h, santo: diaSanto(), turno, animo, meta, tiempo, milpa: temporada.milpa, lluviosa: C.epoca(f) === 'lluviosa', ...ahora, ...(banda && { musica: false }) };
   }
+  // (891) En el recorrido las teclas ya tienen los instrumentos a mano. El primer golpe
+  // puede llegar antes que el ambiente. Ambos comparten el mismo contexto y el mismo compresor.
+  function enciende(crear) {
+    if (orq) return;
+    orq = crear(ctx);
+    orq.abre();
+  }
   function cambiar() {
-    if (!orq) return;
+    if (!orq || !reglas) return;
     clearTimeout(latido);
     const d = mira(), tren = d.tren ?? null;
     orq.pon(reglas.escenaSonora(d));
@@ -48,11 +55,11 @@ export function sonidoValle(donde = () => ({})) {
       const pide = (n) => { const u = new URL(n, import.meta.url); u.search = new URL(import.meta.url).search; return import(u.href); };
       const [, o, e, d] = await Promise.all([c.resume(), pide('./orquesta.js'), pide('./escenas-sonoras.js'), pide('./dia-3d.js')]);
       if (ctx !== c) return;
-      [orq, reglas, dia] = [o.orquesta(c), e, d];
+      [reglas, dia] = [e, d];
       antes = mira().h;
       silbo = false;
       clavados = -1;
-      orq.abre();
+      enciende(o.orquesta);
       cambiar();
     } catch (e) {
       if (ctx === c) parar();
@@ -63,7 +70,7 @@ export function sonidoValle(donde = () => ({})) {
   function parar(ya = false) {
     clearTimeout(latido);
     const c = ctx, o = orq;
-    ctx = orq = banda = null;
+    ctx = orq = reglas = banda = null;
     if (!c) return;
     if (ya || !o) { c.close().catch(() => {}); return; }
     o.cierra();
@@ -89,8 +96,9 @@ export function sonidoValle(donde = () => ({})) {
   }
   // (777) Las teclas y la lluvia pasan por el mismo altavoz y compresor.
   // Aquí no se abre un contexto. Cada voz dura solo lo que dura ese golpe.
-  function instrumento(tipo, nota) {
-    if (!orq || document.hidden || diaSanto()) return;
+  function instrumento(tipo, nota, crear) {
+    if (!ctx || document.hidden || diaSanto()) return;
+    enciende(crear);
     const { c, bus, tono, soplo } = orq.voces, ahora = c.currentTime;
     if (tipo === 'marimba' && Number.isInteger(nota) && nota >= 1 && nota <= 5) {
       const hz = [261.63, 293.66, 329.63, 392, 440][nota - 1];

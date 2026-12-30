@@ -861,13 +861,18 @@ def sats_en_exchange(conn: sqlite3.Connection) -> int:
     return max(0, saldo - max(0, min(saldo, wallet)))
 
 
-def _cambios_exchange(conn: sqlite3.Connection) -> dict[str, int]:
+def _cambios_exchange(conn: sqlite3.Connection) -> dict[str, tuple[int, int]]:
     """Compras y ventas del exchange, por día. Las ventas de wallet y las comisiones entre wallets
     salen de su origen al recorrer las piernas, nunca del exchange. Un gasto de retiro sí sale de él."""
-    cambios: dict[str, int] = {}
+    cambios: dict[str, tuple[int, int]] = {}
     for r in conn.execute(f"SELECT c.fecha, c.tipo, c.sats FROM compras c WHERE c.{VIGENTES} AND c.destino = 'exchange' "
                           "AND c.id NOT IN (SELECT comision_id FROM traslados WHERE anulada_ts IS NULL AND comision_id IS NOT NULL)"):
-        cambios[r["fecha"]] = cambios.get(r["fecha"], 0) + (-r["sats"] if r["tipo"] == "venta" else r["sats"])
+        compras, ventas = cambios.get(r["fecha"], (0, 0))
+        if r["tipo"] == "venta":
+            ventas += r["sats"]
+        else:
+            compras += r["sats"]
+        cambios[r["fecha"]] = compras, ventas
     return cambios
 
 
@@ -891,31 +896,45 @@ def falla_traslados(conn: sqlite3.Connection, tras: list[Tras]) -> str | None:
 def fallas_traslados(conn: sqlite3.Connection, tras: list[Tras], todas: bool = True) -> list[str]:
     """Lo que no cuadra, por orden de fecha: la primera vez que cada wallet baja de cero y la primera vez que entre todas pasan del total
     (con `todas=False`, solo la primera de todas). Así un cambio se puede medir aparte de lo que ya no cuadraba (`_falla_con_cambio`)."""
-    cambios = iter(sorted(_cambios_exchange(conn).items()))
-    siguiente = next(cambios, None)
+    cambios = _cambios_exchange(conn)
+    dias: dict[str, list[Tras]] = {}
+    for t in sorted(tras, key=orden_tras):
+        dias.setdefault(t[0], []).append(t)
     exchange = 0
     nombres = nombres_wallets(conn)
     saldos: dict[int, int] = {}
     fallas: dict[int | str, str] = {}
-    for fecha, tid, sentido, sats, w in sorted(tras, key=orden_tras):
-        habia = saldos.get(w, 0)
-        saldos[w] = habia + (sats if sentido in SUMAN else -sats)
-        while siguiente and siguiente[0] <= fecha:
-            exchange += siguiente[1]
-            siguiente = next(cambios, None)
-        if tid >= 0 and sentido in ("a_exchange", "a_wallet"):
-            exchange += sats if sentido == "a_exchange" else -sats
-        if saldos[w] < 0 and w not in fallas:
-            cuanto = f": había {habia:,}" if habia > 0 else ": no había nada"
-            if w == 0:  # «tu wallet» si es la única; con otras, por su nombre (también al salir de ella hacia otra wallet)
-                fallas[w] = (f"No tienes tantos sats en tu wallet (el {fecha}{cuanto})." if len(nombres) == 1
-                             else f"No tienes tantos sats en «{PRINCIPAL}» (el {fecha}{cuanto}).")
-            else:
-                fallas[w] = f"No tienes tantos sats en «{nombres.get(w, 'la wallet')}» (el {fecha}{cuanto})."
-        elif "total" not in fallas and sentido == "a_wallet" and tid >= 0 and exchange < 0:
-            fallas["total"] = f"No tienes tantos sats en total (el {fecha})."
-        if fallas and not todas:
-            break
+    for fecha in sorted(cambios.keys() | dias.keys()):
+        # (892) Como en las wallets, primero las compras, luego los traslados en orden y al cierre las ventas.
+        # Una devolución puede pagar la comisión de un segundo retiro sin restársela al primero.
+        compras, ventas = cambios.get(fecha, (0, 0))
+        exchange += compras
+        retiro = False
+        for _, tid, sentido, sats, w in dias.get(fecha, []):
+            habia = saldos.get(w, 0)
+            saldos[w] = habia + (sats if sentido in SUMAN else -sats)
+            if tid >= 0 and sentido == "a_exchange":
+                exchange += sats
+            elif tid >= 0 and sentido == "a_wallet":
+                retiro = True
+                exchange -= sats
+            if saldos[w] < 0 and w not in fallas:
+                cuanto = f": había {habia:,}" if habia > 0 else ": no había nada"
+                if w == 0:  # «tu wallet» si es la única; con otras, por su nombre (también al salir de ella hacia otra wallet)
+                    fallas[w] = (f"No tienes tantos sats en tu wallet (el {fecha}{cuanto})." if len(nombres) == 1
+                                 else f"No tienes tantos sats en «{PRINCIPAL}» (el {fecha}{cuanto}).")
+                else:
+                    fallas[w] = f"No tienes tantos sats en «{nombres.get(w, 'la wallet')}» (el {fecha}{cuanto})."
+            elif sentido == "a_wallet" and tid >= 0 and exchange < 0:
+                # Tampoco se puede adelantar una devolución que aún no se hizo.
+                fallas.setdefault("total", f"No tienes tantos sats en total (el {fecha}).")
+            if fallas and not todas:
+                return list(fallas.values())
+        exchange -= ventas
+        if retiro and exchange < 0:
+            fallas.setdefault("total", f"No tienes tantos sats en total (el {fecha}).")
+            if not todas:
+                break
     return list(fallas.values())
 
 
@@ -2446,7 +2465,7 @@ def chequeo_contable(conn: sqlite3.Connection) -> list[str]:
         problemas.append(archivo)
     # El saldo que se muestra en el reparto está acotado a cero. Aquí hace
     # falta el saldo real, también cuando la última operación fue una venta.
-    cambios = _cambios_exchange(conn)
+    cambios = {f: entradas - salidas for f, (entradas, salidas) in _cambios_exchange(conn).items()}
     for fecha, tid, sentido, sats, _wid in tras:
         if tid >= 0 and sentido in ("a_exchange", "a_wallet"):
             cambios[fecha] = cambios.get(fecha, 0) + (sats if sentido == "a_exchange" else -sats)

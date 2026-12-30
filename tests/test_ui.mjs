@@ -184,7 +184,7 @@ const piezasVistas = (p) => p.evaluate(() => window.__piezas);
 // `reparto/2`…) enseña a qué parte va cada bloque, sin abrir el navegador. Un bloque es un título («  // ------ título») y, justo
 // debajo, `await bloque(async () => { … });`. El reparto es una cuenta pura de los títulos: el más largo primero, a la parte que lleva
 // menos tiempo (PESOS, segundos medidos en una corrida entera; un bloque nuevo cuenta PESO_NUEVO hasta que se le mida). Como las
-// tres partes corren el mismo código, cada bloque cae en exactamente una; antes de abrir el navegador se comprueba que cada título
+// partes corren el mismo código, cada bloque cae en exactamente una; antes de abrir el navegador se comprueba que cada título
 // lleva su `bloque(…)`, y al final, que se recorrieron todos.
 const TITULO = /^ {2}\/\/ -{10,} (.+)$/;
 const FUENTE = readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n');
@@ -200,9 +200,8 @@ const TITULOS = FUENTE.map((l) => TITULO.exec(l)?.[1].trim()).filter(Boolean);
   const envoltorios = FUENTE.filter((l) => l === '  await bloque(async () => {').length;
   if (sin.length || envoltorios !== TITULOS.length) throw new Error(`Cada título lleva debajo su \`await bloque(async () => {\` (${TITULOS.length} títulos, ${envoltorios} envoltorios): ${sin.join(' · ')}`);
 }
-/** Segundos que tarda cada bloque (por el principio de su título): las tres partes, una tras otra, el 24 nov 2026 (4 núcleos; 3,970 s
- * y 2,450 comprobaciones; 21B, ya con la tele del campamento 61). Basta con que sean proporcionales; si un bloque crece mucho, se vuelve
- * a medir: cada bloque dice cuánto tardó al final de su línea en el registro del CI. */
+/* Segundos por bloque, según el principio del título. En el 891 se midieron los que no tenían peso o se apartaban
+ * más de 25 s. Media de dos corridas en GitHub el 29 dic 2026. Solo deciden el reparto. */
 const PESOS = [
   ['un año de compras', 93], // 146 comprobaciones
   ['avisos push (el envío real a Apple o Goo', 158], // 108 comprobaciones
@@ -244,9 +243,9 @@ const PESOS = [
   ['el precio de la compra (escribir el prec', 34], // 38 comprobaciones
   ['campamentos (arte) y campamento 21: hito', 13], // 29 comprobaciones
   ['campamento 19: la familia (escuchar el D', 94], // 63 comprobaciones
-  ['campamento 20: cada cosa en su sitio', 297], // 157 comprobaciones
+  ['campamento 20: cada cosa en su sitio', 349],
   ['campamento 21: etapas más cercanas', 151], // 135 comprobaciones
-  ['campamento 21B: la tele de la sala (tarj', 306], // 113 comprobaciones
+  ['campamento 21B: la tele de la sala', 383],
   ['tele: el saldo contra la montaña (pulido', 275], // 103 comprobaciones (campamento D: con la app a 1920)
   ['campamento D: la pantalla grande a 1920', 45], // 10 comprobaciones (estimado)
   ['campamento 24: medir este aparato (idea', 58], // 58 comprobaciones
@@ -284,22 +283,22 @@ const PESOS = [
   ['campamento 53C: historias de varios dí', 40], // 12 comprobaciones (estimado: como el 44)
   ['campamento 54: la memoria del día (los', 30], // 12 comprobaciones (medido el 1 dic 2026: 26 s; se deja en 30 para no mover el reparto de las partes)
   ['campamento 55: encuentros raros y vis', 80], // 14 comprobaciones (medido el 1 dic 2026: 79 s; seis tamaños, doce momentos cada uno)
-  ['campamento 56: la cumbre y «Tú», a tu', 170], // 25 comprobaciones (medido el 1 dic 2026: 171 s; seis tamaños, once días cada uno, y siete cargas de la regla de oro)
+  ['campamento 56: la cumbre y «Tú», a tu', 257],
   ['campamento 57: el osezno de capa verde', 40], // 6 comprobaciones (estimado: tres tamaños, siete momentos)
-  ['campamento 40: el día entero del pueblo', 202], // 37 comprobaciones (medido el 25 nov 2026)
-  ['campamento 52: vecinos con oficio', 111], // 22 comprobaciones (medido el 25 nov 2026)
+  ['campamento 40: el día entero del pueblo', 278],
+  ['campamento 52: vecinos con oficio', 142],
   ['campamento 49: el pueblo se mueve 2', 100], // 25 comprobaciones (medido el 25 nov 2026)
-  ['campamento 62: menús', 90], // 17 comprobaciones (estimado)
+  ['campamento 62: menús', 54],
   ['campamento 63: anotar y buscar', 85], // 35 comprobaciones
   ['campamento 64: un solo material', 30], // 27 comprobaciones (estimado)
   ['campamentos 57 y 58: «Tu historia» a mi', 25], // 29 comprobaciones
-  ['campamento 47: los osos de la cumbre', 40], // 14 comprobaciones (estimado)
+  ['campamento 47: los osos de la cumbre', 14],
   ['campamento 48: «Tú» con más gestos', 30], // 9 comprobaciones (estimado)
-  ['campamento 59: la fiesta del hito', 110], // 24 comprobaciones (estimado: dos fiestas enteras de 24 s)
-  ['campamento 60: el nodo («Pulso de la r', 195], // 66 comprobaciones (medido el 2 dic 2026: 192 s)
+  ['campamento 59: la fiesta del hito', 81],
+  ['campamento 60: el nodo («Pulso de la r', 269],
   ['campamento 68: diseño pro', 40], // 29 comprobaciones (medido el 2 dic 2026: 31 s)
-  ['campamento 69: los osos pro', 30],
-  ['campamento 71: pulido de las pestañas', 90],
+  ['campamento 69: los osos pro', 146],
+  ['campamento 71: pulido de las pestañas', 64],
   ['campamento 72: la sierra acelerada', 15],
   ['campamento 73: la vía de la sierra', 17],
   ['campamento 74: el macizo', 22],
@@ -321,6 +320,13 @@ const PESOS = [
   ['campamento 86: accesos del mirador', 22],
   ['campamento 87: visitas al valle', 36],
   ['campamento E: el precio, a su ritmo', 20], // 50 comprobaciones (medido el 25 nov 2026: 15 s)
+  ['método de compra: Quantfury', 44],
+  ['(70) tus compras en Quantfury', 48],
+  ['(70) traslados entre wallets', 51],
+  ['(70) detalle de cada wallet', 46],
+  ['(23) compras y ventas con su wallet', 43],
+  ['campamentos 83 y 522: las metas', 22],
+  ['campamento 442: el panel del precio', 21],
   ['sin histórico de precios', 5], // 3 comprobaciones
 ];
 const PESO_NUEVO = 60;
@@ -5843,12 +5849,18 @@ try {
         ok((await noche(t.p)).duerme, '21B·42 pasado el minuto vuelve a dormir');
         // Una compra de noche no la despierta (sin fiesta) y al despertar la montaña ya está al día
         const adm = await entrar(navegador, sAnio, ADMIN, { hora: 23.5 }, conLocal([]));
+        // (891) El turno normal también dice «Compra +» al segundo 20. Comparar dentro de «Hoy valen»
+        // para que una compra anunciada de verdad siempre se detecte. Los temporizadores siguen corriendo.
+        await t.p.clock.setFixedTime(Math.floor(Date.now() / 60_000) * 60_000 + 1000);
+        await tvMod(t.p, 'tv.latir();');
+        await t.p.locator('#tv-turno > :last-child').filter({ hasText: /^Hoy valen / }).waitFor({ state: 'attached' });
         const saldoAntes = await t.p.textContent('#s-sats'), turnoAntes = (await sinTapar(t.p)).turno;
         await adm.p.evaluate(async () => { const p = (await (await fetch('/api/precio')).json()).precio; await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date()), monto: 20, sats: Math.round((20 / p) * 1e8) }) }); });
         await adm.ctx.close();
         await t.p.evaluate(async () => { const d = await import(document.querySelector('link[rel=modulepreload][href^="/datos.js"]').href); await d.actualizarSuave(); });
         await t.p.waitForTimeout(800);
         ok((await noche(t.p)).duerme && !(/^Compra \+/.test((await sinTapar(t.p)).turno) && !/^Compra \+/.test(turnoAntes)), '21B·42 una compra de noche no la despierta ni hace fiesta');
+        await t.p.clock.setSystemTime(Date.now());
         // A las 5:00 despierta sola
         await t.p.evaluate(() => localStorage.setItem('libro.hora', '5'));
         await tvMod(t.p, 'tv.latir();');
