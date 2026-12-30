@@ -43,13 +43,18 @@ export function roces() {
     prueba(1 - w, w);
     return m;
   }
+  /** El nombre de una pieza, o el de aquello de lo que es parte. */
+  const llama = (/** @type {any} */ o) => { const de = o.geometry.type; while (o && !o.name) o = o.parent; return o?.name || de; };
   const escena = (/** @type {any} */ v) => { let e = v.tele.mirones.gente[0].s.obj; while (e.parent) e = e.parent; return e; };
   /** @type {{ puesto: any, copia: Float32Array | null }} */
   const hecho = { puesto: null, copia: null };
+  /** Las que andan de un lado a otro (un pájaro, lo que alguien lanza): dónde quedaron al final no dice por dónde pasaron, así que al medir no cuentan. @type {Map<any, number[]>} */
+  const visto = new Map(), andan = new Set();
   /** @type {any} */ (window).__roces = {
     escena,
     /** Le pone a tapado.js su mapa, si lo acaba de rehacer. */
     estorbos(/** @type {any} */ v) {
+      for (const o of piezas(escena(v), false)) { const m = o.matrixWorld.elements, l = visto.get(o); if (!l) visto.set(o, [m[12], m[13], m[14]]); else if (Math.hypot(m[12] - l[0], m[13] - l[1], m[14] - l[2]) > 0.3) andan.add(o); }
       const q = v.tele.mirones?.tapa.mapa;
       if (!q || q.l === hecho.puesto) return;
       if (!hecho.copia) {
@@ -80,16 +85,16 @@ export function roces() {
         if (!dan.has(k)) dan.set(k, []);
         dan.get(k).push([s, p, mira]);
       }
-      for (const o of piezas(escena(v), false)) trozos(o, (x, y, z, q) => Math.hypot(x - Math.min(caja[3], Math.max(caja[0], x)), y - Math.min(caja[4], Math.max(caja[1], y)), z - Math.min(caja[5], Math.max(caja[2], z))) < q + hasta, (P, a, b, c) => {
+      for (const o of piezas(escena(v), false).filter((o1) => !andan.has(o1))) trozos(o, (x, y, z, q) => Math.hypot(x - Math.min(caja[3], Math.max(caja[0], x)), y - Math.min(caja[4], Math.max(caja[1], y)), z - Math.min(caja[5], Math.max(caja[2], z))) < q + hasta, (P, a, b, c) => {
         const de = [0, 1, 2].map((i) => Math.min(P[a + i], P[b + i], P[c + i]) - hasta), al = [0, 1, 2].map((i) => Math.max(P[a + i], P[b + i], P[c + i]) + hasta);
         if (al[0] < caja[0] || al[1] < caja[1] || al[2] < caja[2] || de[0] > caja[3] || de[1] > caja[4] || de[2] > caja[5]) return;
         for (let x = Math.floor(de[0] / L); x <= Math.floor(al[0] / L); x++) for (let y = Math.floor(de[1] / L); y <= Math.floor(al[1] / L); y++) for (let z = Math.floor(de[2] / L); z <= Math.floor(al[2] / L); z++) for (const [s, p, mira] of dan.get(ll(x, y, z)) ?? []) {
           const bajo = al[1] - hasta < p[1] - 0.75;
           if (bajo && (!mira || r.corte)) continue;
           const d = falta(p, P, a, b, c);
-          if (mira && !r.corte && d < mira.cerca * 1.6 && [punto, ...[a, b, c].map((i) => [P[i] - p[0], P[i + 1] - p[1], P[i + 2] - p[2]])].some((q) => this.corta(q, mira))) r.corte = `${o.name || o.parent?.name || o.geometry.type}, en ${[P[a], P[a + 1], P[a + 2]].map((x) => x.toFixed(1))}, a los ${s.toFixed(1)} s`;
+          if (mira && !r.corte && d < mira.cerca * 1.6 && [punto, ...[a, b, c].map((i) => [P[i] - p[0], P[i + 1] - p[1], P[i + 2] - p[2]])].some((q) => this.corta(q, mira))) r.corte = `${llama(o)}, en ${[P[a], P[a + 1], P[a + 2]].map((x) => x.toFixed(1))}, a los ${s.toFixed(1)} s`;
           if (bajo) continue;
-          if (d < r.m) Object.assign(r, { m: d, s, que: o.name || o.parent?.name || o.geometry.type, donde: [P[a], P[a + 1], P[a + 2]].map((x) => +x.toFixed(1)) });
+          if (d < r.m) Object.assign(r, { m: d, s, que: llama(o), donde: [P[a], P[a + 1], P[a + 2]].map((x) => +x.toFixed(1)) });
         }
       });
       return r;

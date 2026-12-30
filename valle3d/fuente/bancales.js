@@ -139,7 +139,7 @@ export function bordeDelPrado(piso, raices) {
   const g = m.geometria(0);
   g.setAttribute('raiz', g.getAttribute('hueso'));
   g.deleteAttribute('hueso');
-  tramos.value.set(...cortes(g, [[-12.6, 1, 0], [9.2, 1, 1], [20.6, 0, 1]]));
+  tramos.value.set(...cortes(g, [[-12.6, 1, 0], [9.2, 1, 1], [26, 0, 1]]));
   if (raices) {
     raices.value = mancha.mapa;
     g.addEventListener('dispose', () => mancha.mapa.dispose());

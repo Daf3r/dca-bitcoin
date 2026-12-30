@@ -17879,7 +17879,7 @@ html[data-tv] {
   & .saldo .cifra-grande { max-width: none; font-size: 1em; font-weight: 560; letter-spacing: -0.046em; }
   & .saldo .saldo-v em { margin-left: 0.16em; font: italic 400 0.4em/1 var(--serif); letter-spacing: 0; color: var(--tv-tinta2); }
   /* El velo que sostiene la tinta: del color de ese cielo. Sin él, al atardecer queda en 1.5 a 1. */
-  & .escena > .saldo::after { content: ""; position: absolute; z-index: -2; left: -7vw; top: -10vh; width: 110vw; height: 114vh; opacity: 0; pointer-events: none; background: radial-gradient(62% 62% at 10% 22%, rgb(var(--tv-velo) / var(--tv-hondo)), rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.94)) 35%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.62)) 60%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.23)) 80%, transparent); --tv-velo: 66 30 66; --tv-hondo: 0.7; transition: opacity 0.9s ease; }
+  & .escena > .saldo::after { content: ""; position: absolute; z-index: -2; left: -7vw; top: -10vh; width: 110vw; height: 114vh; opacity: 0; pointer-events: none; background: radial-gradient(var(--tv-ancho, 62% 62%) at 10% 22%, rgb(var(--tv-velo) / var(--tv-hondo)), rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.94)) 35%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.62)) 60%, rgb(var(--tv-velo) / calc(var(--tv-hondo) * 0.23)) 80%, transparent); --tv-velo: 66 30 66; --tv-hondo: 0.7; transition: opacity 0.9s ease; }
   &[data-cielo="atardecer"] .escena > .saldo::after { opacity: 1; }
   &[data-cielo="noche"] .escena > .saldo::after { --tv-velo: 8 18 46; --tv-hondo: 0.38; opacity: 1; }
   /* Las tardes de lluvia el cielo es gris claro: de día, un velo de niebla; al atardecer, uno oscuro. */
@@ -17901,9 +17901,13 @@ html[data-tv] {
     & > span { grid-area: 1 / 1; width: max-content; max-width: 40vw; @media (max-aspect-ratio: 6/5) { max-width: 88vw; } }
     & b { font-weight: 660; }
   }
+  /* (816) Acostada y muy chica, la isla sube casi hasta la hora: todo un poco más arriba. */
+  @media (max-width: 739px) and (min-aspect-ratio: 6/5) { & .escena > .saldo { top: calc(max(34 * var(--tu), env(safe-area-inset-top) + 6px) + var(--tv-dy, 0px)); } & .tv-fija { margin-top: calc(12 * var(--tu)); } }
   & :is(.tv-fija, .tv-turno) { transition: opacity 0.7s ease; }
   /* En el prado ya lo dice el letrero: aquí queda para quien lo oye. */
   &:not([data-tv-datos="cielo"], [data-tv-datos="foto"]) :is(.tv-turno, .tv-fija) { opacity: 0; }
+  /* (816) Y donde detrás del último renglón no hay cielo limpio, se queda la hora con el precio. */
+  &[data-tv-corto][data-tv-datos="cielo"] .tv-turno { opacity: 0; }
   /* (686) Sin valle en 3D, el letrero es su foto y las letras van en sus tablas. Todo sale de estas cuatro medidas; tv-letrero.js mira si ahí no pisa nada. */
   &:not([data-tresd]) .escena > .saldo {
     --lx: calc((908 + var(--tv-lx, 0)) * var(--tu)); --ly: calc(min(100vh - 54 * var(--tu), 95vh) - 153 * var(--tu)); --lw: calc(490 * var(--tu)); --lh: calc(153 * var(--tu));
@@ -17937,6 +17941,12 @@ html[data-tv] {
   & .saldo > .saldo-v { transition: opacity 0.6s ease; }
   &[data-tv-atras] .saldo > :is(.saldo-v, .tv-fija) { opacity: 0; transition: none; }
   &[data-tv-atras="hoy"] .tva-dia { opacity: 0; transition: opacity 0.4s ease; }
+  /* (816) Allá, sin placa que las sostenga, la cifra y la fecha van en crema sobre un velo oscuro muy suave, con cualquier cielo. Lo que hoy valen no va debajo de una fecha de antes. */
+  &:is([data-tv-atras="alli"], [data-tv-atras="va"]) { & .tv-atras { --tv-tinta: #fff6e4; --tv-tinta2: #e9e2cf; } & .escena > .saldo::after { --tv-velo: 12 46 80; --tv-hondo: 0.3; --tv-ancho: 64% 50%; opacity: 1; } }
+  &[data-tv-atras] .tv-turno { opacity: 0; }
+  & .tv-atras { transition: color 0.8s ease; color: var(--tv-tinta); text-shadow: 0 0 calc(16 * var(--tu)) rgb(8 24 36 / 50%), 0 calc(1 * var(--tu)) calc(3 * var(--tu)) rgb(8 24 36 / 60%); }
+  &[data-tv-atras="hoy"] .tv-atras { text-shadow: inherit; }
+  & .escena > .saldo::after { transition: opacity 0.8s ease; }
   &:not([data-efectos="ninguno"]) .escena > .saldo:not(#montana) { transition: opacity 0.9s ease; } /* con el peso de un id: la regla del 446 lo lleva y se quedaba en un cuarto de segundo */
   /* (687) La última imagen de la montaña de antes, encima mientras se arma la que sigue. */
   & .v3-calco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 1.6s ease-in-out; &.va { opacity: 0; } }

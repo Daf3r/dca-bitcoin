@@ -74,7 +74,7 @@ function paso() {
   // Antes de «Casa por casa» la plaza está casi vacía: también mientras duerme, para que al despertar ya se vea así.
   const h = cielo.hora();
   if (valle && h >= 4.4 && h < 5.08 && raiz.dataset.efectos === 'todos' && turnoA(parrilla(), 5 * 60 + 5)?.programa?.id === 'amanece') valle.tele.madruga();
-  if (!valle || volando || tapada() || document.hidden || valle.tele.cartero?.aLaVista) return;
+  if (!valle || volando || tapada() || document.hidden || (lugar === 'portada' && valle.tele.cartero?.aLaVista)) return; // el cartero cuelga su carta y la cámara no se va; si iba con él, vuelve cuando le toca (816)
   const { tren, falta, cohetes } = valle.suena, lleva = ahora() - desde, { temporada, tiempo } = hoyDelValle(), andan = valle.hermanos, actos = valle.tele.actos();
   if (lugar === 'plaza' && lleva > 4) nombra();
   const p = planoDeTele({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: temporada.milpa, faena: temporada.faena, azacuanes: temporada.azacuanes, lluvia: tiempo.lluvia, arco: tiempo.arco, orilla: valle.hayOrilla, estrellas: valle.suena.estrellas, tres: Boolean(andan?.fuera && !andan.van), cena: andan?.cena, pesca: Boolean(valle.suena.pesca), actos, este: valle.tele.acto, lejos: valle.tele.lejos }, { vistos, ahora: ahora(), toca });
@@ -192,7 +192,8 @@ function pasea(busca) {
   previa = volando;
   t.hace(async () => {
     await aCasa(t);
-    const acto = await busca(), calma = cielo.hora() >= 19 ? 5 : 4.2, vuelo = acto ? valle.tele.vuelo(acto, calma) : 0;
+    const acto = await busca(), calma = (cielo.hora() >= 19 ? 5 : 4.2) * (acto?.ras ? 0.88 : 1), // con el gato, algo más de prisa: de lejos lo tapa quien esté en la plaza
+       vuelo = acto ? valle.tele.vuelo(acto, calma) : 0;
     // Se llega cuando el gesto empieza, no a la mitad: si se sabe cuándo, se espera en la portada.
     await t.dura(Math.max(0, (acto?.en() ?? 0) - vuelo));
     volando = previa = null;
@@ -299,7 +300,7 @@ export function enTele(suyo, campos) {
   suyo.tele.siCae(sigueConOtra);
   suyo.raton(0, 0);
   tele.letrero = suyo.tele.letrero;
-  Object.assign(tele, { compra, meta, reparte, turno, envivo, rato, toma, historia, pasa, claro: () => suyo.tele.claro });
+  Object.assign(tele, { compra, meta, reparte, turno, envivo, rato, toma, historia, pasa, claro: () => suyo.tele.claro, cielo: (/** @type {number[]} */ ...q) => suyo.tele.cielo(...q) });
   tele.alCambiar?.();
   $('montana').parentElement.append(cartel);
   reloj = window.setInterval(paso, 1000);
@@ -328,7 +329,7 @@ export function enTele(suyo, campos) {
     raiz.removeAttribute('data-tv-pasea');
     cartel.remove();
     suyo.tele.saluda(false);
-    tele.ir = tele.claro = tele.letrero = tele.compra = tele.meta = tele.reparte = tele.turno = tele.envivo = tele.historia = tele.pasa = tele.pasado = null;
+    tele.ir = tele.claro = tele.cielo = tele.letrero = tele.compra = tele.meta = tele.reparte = tele.turno = tele.envivo = tele.historia = tele.pasa = tele.pasado = null;
     raiz.removeAttribute('data-tv-vuela');
     if (lugar !== 'portada' || volando) suyo.ve('portada', 1.2);
     volando = null;

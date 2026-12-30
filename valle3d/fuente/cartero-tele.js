@@ -59,7 +59,7 @@ export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
 
   function sale(alColgar) {
     const q = letrero.en;
-    if (v || !q || q.claro === 'b' || !s.obj.visible || s.suple || !quietos() || s.obj.position.x > -14 || s.obj.position.y > 2.5 || trata()) return false;
+    if (v || !q || q.claro === 'b' || letrero.talla > 1.01 || /* (816) agrandado, el perno queda en otro lado */ !s.obj.visible || s.suple || !quietos() || s.obj.position.x > -14 || s.obj.position.y > 2.5 || trata()) return false;
     const S = [q.x + PERNO[0] - 1.86, q.z + 0.05], ida = paseo([...ruta(conGente(mapa(estorbos()), estaran(t + 4)), sitio(), PUERTA), ...PRADO, S], VEL), llega = t + 0.7 + ida.dura, cuelga = llega + COLGAR, va = cuelga + SE_QUEDA;
     if (!libre(ida, t + 0.7)) return false; // en un momento se quitan
     v = { T0: t, S, ida, llega, cuelga, va, alColgar, frente: paseo([S, ...FRENTE], VEL), vuelta: null, suyo: s.suelto.scale.x, lleva: 0 };

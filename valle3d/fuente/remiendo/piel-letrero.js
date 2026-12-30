@@ -2,7 +2,7 @@
 // cuerda; el tejadillo junta un pedazo de cada techo, y las tablas y la pizarra van cosidas con hilo y remachadas. Qué es cada cosa, en ../piel-letrero.js.
 const { PI, sin } = Math, FIERRO = '#33404a', LATON = '#e9b95a', HILO = '#ffe2a6', CUERDA = '#d8b37a', PIEDRA = ['#9aa0a8', '#858c96', '#abb0b6', '#777f8a'], MADERA = ['#7a4b2f', '#6a4128'], PIZARRA = ['#3f4763', '#394059'];
 
-export const TONO = { fierro: FIERRO, oro: LATON, farol: FIERRO, pasto: ['#5fa84e', '#4f9a6c', '#8fc25a'], flor: '#b79cff', cifra: '#fff3dc', palabra: '#efe3cf' };
+export const TONO = { pata: MADERA[1], fierro: FIERRO, oro: LATON, farol: FIERRO, pasto: ['#5fa84e', '#4f9a6c', '#8fc25a'], flor: '#b79cff', cifra: '#fff3dc', palabra: '#efe3cf' };
 export const LACRE = { borde: '#6d5abb', sello: '#2a8a60', sello2: '#41ad7d', cinta: '#fff0cc' };
 export const HONDO = { fija: 0.16, gira: 0.14 };
 

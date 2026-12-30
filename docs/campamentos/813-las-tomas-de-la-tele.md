@@ -1,6 +1,6 @@
 # 813 · Las tomas de la tele
 
-Una toma es un rato de menos de un minuto que se cuenta solo con la cámara: sin texto, sin paneles y con el saldo en su esquina. El dueño aprobó veinte ideas. Aquí están las que ya se ven.
+Una toma es un rato de menos de un minuto que se cuenta solo con la cámara: sin texto, sin paneles y sin el saldo ([816](816-nada-estorba-en-la-tele.md)). El dueño aprobó veinte ideas. Aquí están las que ya se ven.
 
 | Toma | Qué se cuenta | Mapas | Cuándo | Segundos |
 |---|---|---|---|---|

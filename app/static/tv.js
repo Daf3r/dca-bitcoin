@@ -536,7 +536,7 @@ function ocultarMarco(ya = false) {
 // El saldo se corre hasta 12 px, un sitio cada 10 minutos (`lib.derivaTele`, a mitad del marco de la historia; styles.css: `--tv-dx`, `--tv-dy`). Con el valle en 3D nada lo tapa y va seguido (`derivaSeguida`).
 let deriva = '';
 function derivar(ahoraMs) {
-  const [dx, dy] = (tele.turno ? derivaSeguida : derivaTele)(ahoraMs), clave = `${dx},${dy}`;
+  const k = Math.min(1, innerWidth / 1280), [dx, dy] = (tele.turno ? derivaSeguida : derivaTele)(ahoraMs).map((x) => Math.round(x * k * 10) / 10), clave = `${dx},${dy}`;
   if (clave === deriva) return;
   deriva = clave;
   raiz.style.setProperty('--tv-dx', `${dx}px`);

@@ -1268,7 +1268,7 @@ export async function montar(lienzo, op) {
     get apagado() { return destruido; },
     e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
-    osos, vec, her, plaza, gato: gat, get escondido() { const o = vis.oculto; return o.cual === 'banca' && o.quiere === 'banca' ? null : o.cabeza ?? null; }, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
+    osos, vec, her, plaza, alCuadro: (/** @type {() => void} */ f) => { porRatos.push(f); }, seVa: (/** @type {any} */ s) => mom?.seVa(s) ?? Infinity, gato: gat, get escondido() { const o = vis.oculto; return o.cual === 'banca' && o.quiere === 'banca' ? null : o.cabeza ?? null; }, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
     /** (815) La cabina amarilla, por fuera, y la luna: hacia dónde queda, cuánto de su cara está encendido y si se ve. */
     cabina: { viaje: () => tel.userData.viaje, estara: (/** @type {number} */ tau, /** @type {T.Vector3} */ p) => tel.userData.estara(1, tau, p), cuerpo: tel.userData.cabinas[1], get anda() { return tel.userData.anda && cabi.fase === 'no'; }, acompana: cabi.acompana },
     /** (815) El pescador, para verlo sacar algo de la laguna; y si hoy se fue la luz. */
@@ -1502,7 +1502,7 @@ export async function montar(lienzo, op) {
       const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
       pose = rodea && tP < 1 ? { ...vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba'), cerca: aP.cerca, pisa: aP.pisa } : entrePoses(deP, aP, k);
       if (!rodea && (cual === 'playa' || saleDe === 'playa')) pose.p.y += 9 * Math.sin(Math.PI * k); // (554) por encima de los techos y del tren
-      else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) pose.p.y += mirones.arco * Math.sin(Math.PI * k); // (807) lo justo para pasar por encima de lo que haya
+      else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) { pose.p.y += mirones.arco * Math.sin(Math.PI * k); mirones.alVolar(pose.p, dt, tP); } // (807) lo justo para pasar por encima de lo que haya
       else if (!rodea && (cual === 'tres' || saleDe === 'tres')) pose.p.y += Math.min(14, deP.p.distanceTo(aP.p) * 0.12) * Math.sin(Math.PI * k); // (681) y de la ladera
       if (tP === 1 && porSoltar) { porSoltar = false; suelta(); return; }
     } else if (!libre && tv.giro(cual, reloj)) pose = vista(cual); // (810)
@@ -1558,6 +1558,19 @@ export async function montar(lienzo, op) {
     v3.project(cam);
     return [(v3.x * 0.5 + 0.5) * an, (0.5 - v3.y * 0.5) * al];
   };
+  /** (816) La cámara de la portada, aunque ahora esté en otro lado. */
+  const camDeCasa = () => { const c = cam.clone(), v = portada(); c.fov = v.fov; c.setViewOffset(an, al - pie, 0, 0, an, al); c.updateProjectionMatrix(); c.position.copy(v.p); c.lookAt(v.o); c.updateMatrixWorld(); return c; };
+  /** En qué claro está el letrero, cuándo se mudó, y cuánto se queda ahí por lo menos, en segundos. */
+  const SE_QUEDA = 1200;
+  let elClaro = '', mudo = -Infinity;
+  const tallaDelLetrero = () => { const k = tope(1000 / an, 1, 1.35); if (!tv.letrero || tv.letrero.talla === k) return; tv.letrero.talla = k; elClaro = ''; }; // con otra ventana es de otro tamaño: se vuelve a escoger
+  /** (816) Cuánto de quien anda por el prado taparía el letrero en ese claro: de 0 a 1, lo del más tapado. */
+  const delante = (/** @type {string} */ k) => {
+    const c = camDeCasa(), v = new T.Vector3(), en = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { v.set(x, y, z).project(c); return [v.x * as, v.y]; }, caja = tv.letrero?.caja(k);
+    if (!caja) return 0;
+    const [x0, y0] = en(...caja[0].toArray()), [x1, y1] = en(...caja[1].toArray());
+    return Math.max(0, ...(mirones?.gente ?? []).filter((q) => q.x > -14 && q.z > 90 && q.z < caja[0].z).map(({ x, y, z, alto: h }) => { const [a, b] = en(x - h * 0.36, y, z), [a1, b1] = en(x + h * 0.36, y + h, z); return (Math.max(0, Math.min(a1, x1) - Math.max(a, x0)) * Math.max(0, Math.min(b1, y1) - Math.max(b, y0))) / ((a1 - a) * (b1 - b)); }));
+  };
   const proyecta = (k) => {
     const [p, dx, dy] = ANCLAS[k];
     return acomodaRotulo(k, enPantalla(p ?? tu.p, dx, dy), an, (u, w) => enPantalla(p ?? tu.p, u, w));
@@ -1606,6 +1619,7 @@ export async function montar(lienzo, op) {
     as = an / (al - pie);
     glo.corto = as >= 1.3 && ((op.margen?.()?.[0] ?? 34) - 34) / al > 0.37; // (562) el saldo queda a media pantalla: el globo no pasa por detrás
     vis.ponLugar(as < 1.07);
+    tallaDelLetrero();
     if (caminata) { midesCaminata(); if (caminata.t <= 0) paseaA(caminata.c0); } else if (paseo.d) { paseo.fijo = null; paseaA(centro()); }
     colocaMundos();
     if (alMedir) {
@@ -1671,7 +1685,10 @@ export async function montar(lienzo, op) {
   };
   /** (815) Si un cuadro falla, el valle no se queda congelado: se avisa, quien iba con alguien vuelve a la portada y se sigue pintando. Si falla uno tras otro, se prueba una vez por segundo. */
   let caidas = 0, alCaer = null;
+  /** Lo que se hace un ratito en cada cuadro, en el mismo del valle: quien quiera, lo apunta (tapado.js: `aRatos`). @type {(() => void)[]} */
+  const porRatos = [];
   function unCuadro(t) {
+    for (const f of porRatos.splice(0)) f();
     try { pinta(t); caidas = 0; } catch (e) {
       if (!caidas) setTimeout(() => { throw e; });
       if (!caidas && (cual === 'acto' || saleDe === 'acto' || escena)) {
@@ -1795,6 +1812,7 @@ export async function montar(lienzo, op) {
     if (tP === 1 && !libre && (((cual === 'tres' || sigueCarta(cual)) && miraHermanos() !== conLosTres) || ((cual === 'tres' || cual === 'cumbre') && deCena() !== cenaban))) ve(cual, 2.4);
     ronda.mueve(dt, cual === 'arriba' && !estrellas && !acampa, { deUna: deGolpe, ...(FOTO && { u: Math.min(1, enFoto * 1.35) }) }); // (553) le hacen sitio a quien sube
     cieloAbierto.mueve(reloj, dt, estrellas && !acampa && !alla.abajo, { s: segundo(), yo: tu.s, alto: as < 1.07, deUna: deGolpe, va: FOTO ? dia.geminidas : 1 });
+    tv.letrero?.pasea((cual === 'acto' || (saleDe === 'acto' && tP < 0.45)) && !tv.cartero?.horas);
     vis.cede(as < 1.07 && cieloAbierto.abajo || tv.letrero?.puesto && (tv.letrero.en?.claro === 'b' || dia.circense)); // (684) y en la tele, si el letrero está plantado delante de ellos
     linternas.mueve(reloj, dt);
     nev.mueve(reloj, frio.nevada, COPOS ? frio.nieva : 0, Boolean(her.activo || alla.abajo || cieloAbierto.abajo || ronda.hay || dia.meta || (dia.navidad && dia.cohetes)));
@@ -2048,6 +2066,7 @@ export async function montar(lienzo, op) {
       pon(si) {
         if (si) pideTomas();
         if (tv.pon(si)) {
+          tallaDelLetrero();
           // (710) La cámara va de un encuadre al otro: también al abrir en la tele, que la foto de la espera es la de la portada. Si la montaña crece (`op.t`), ya está ahí: debajo de su foto no puede moverse.
           if (cual === 'portada' && !guia && !libre) {
             if (tP === 1 && cuadro > (op.t ? 60 : 0) && !FOTO && !reposo.matches) [saleDe, deP, tP, dura] = ['portada', pose, 0, 1.6];
@@ -2064,9 +2083,37 @@ export async function montar(lienzo, op) {
       /** (711) Los Reyes que vienen por el frente de la plaza, cada uno con su [izquierda, arriba, derecha, abajo] en la pantalla: el cartel del paseo les deja ese lado. */
       get reyes() { return (mom?.reyes ?? []).map((p) => [...enPantalla(p, -1, 2.6), ...enPantalla(p, 1)]); },
       /** (684) En qué claro cabe ahora el letrero sin taparle el cuerpo a nadie, o null si no hay: la fogata y los de las Gemínidas usan el de siempre, y el circo, el otro. */
-      get claro() { const tarde = momentoDe(dia) === 'fogata' || cieloAbierto.abajo; return dia.circense ? (tarde ? null : 'c') : tarde ? 'b' : 'a'; },
+      get claro() {
+        const tarde = momentoDe(dia) === 'fogata' || cieloAbierto.abajo;
+        if (dia.circense || tarde) return dia.circense ? (tarde ? null : 'c') : 'b';
+        // (816) Ni delante de los hermanos, si andan justo ahí. Se escoge con la cámara lejos, o antes de que brote: a la vista no se muda.
+        if (cual === 'portada' && tP >= 1 && tv.letrero?.asoma && 'ab'.includes(elClaro)) return elClaro;
+        actos();
+        mirones?.mira();
+        const tapa = { a: delante('a'), b: delante('b') }, otro = elClaro === 'b' ? 'a' : 'b';
+        // Recién mudado se queda un buen rato, si no es que tapa bastante: que no vaya y venga con ellos.
+        if (!'ab'.includes(elClaro) || !elClaro) elClaro = tapa.a < 0.04 || tapa.a <= tapa.b ? 'a' : 'b';
+        else if (tapa[elClaro] > (reloj - mudo < SE_QUEDA ? 0.3 : 0.04) && tapa[otro] < tapa[elClaro] - 0.03) { elClaro = otro; mudo = reloj; }
+        return elClaro;
+      },
+      /** Dónde cae ese punto en la pantalla. Lo usan las pruebas. */
+      enPantalla: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => enPantalla(new T.Vector3(x, y, z)),
+      /** (816) ¿Detrás de esa caja de la pantalla, en la portada, solo hay cielo? Unos rayos por su orilla de abajo, que es la que llega antes a un castillo, a una isla o a un monte. */
+      cielo(x0, y0, x1, y1) {
+        const [w, h] = op.caja();
+        if (w !== an || h !== al) return null; // todavía no se ha medido
+        const c = camDeCasa(), cacho = c.clone(), rayo = new T.Raycaster(), l = [];
+        rayo.far = 1000;
+        // Solo lo que asoma por ese pedazo de pantalla; y un rayo cada cuatro puntos, que la punta de una torre es delgada.
+        cacho.setViewOffset(an, al - pie, x0, y0, x1 - x0, y1 - y0);
+        cacho.updateProjectionMatrix();
+        const ahi = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cacho.projectionMatrix, cacho.matrixWorldInverse));
+        e.traverseVisible((o) => { if (o.isMesh && !o.isSkinnedMesh && !(o.material.transparent && o.material.opacity < 0.5) && ahi.intersectsObject(o)) l.push(o); });
+        for (const [y, n] of [[y1, Math.ceil((x1 - x0) / 4)], [(y0 + y1) / 2, 5]]) for (let i = 0; i <= n; i++) { rayo.setFromCamera(new T.Vector2(((x0 + ((x1 - x0) * i) / n) / an) * 2 - 1, 1 - (y / al) * 2), c); if (rayo.intersectObjects(l, false).length) return false; }
+        return true;
+      },
       /** (683) El cartero sale a colgar su carta, si puede: en un rato de fiesta, con lluvia o si el pueblo va de un lado a otro, no. Devuelve si salió. */
-      reparte(alColgar) { const m = momentoDe(dia); return !AFUERA[m] && !EN_GRANDE.has(m) && !dia.tiempo?.lluvia && tiempo.hoy.lluvia < 0.02 && !faroles.fuera && tv.cartero.sale(alColgar); },
+      reparte(alColgar) { const m = momentoDe(dia); return !AFUERA[m] && !EN_GRANDE.has(m) && !dia.tiempo?.lluvia && tiempo.hoy.lluvia < 0.02 && !faroles.fuera && !(cual === 'acto' && mirones?.este?.con?.includes('cartero')) /* (816) si la cámara va con él, la carta espera: se iba de espaldas por el prado */ && tv.cartero.sale(alColgar); },
       get cartero() { return tv.cartero; },
       /** Dónde queda el letrero en la pantalla: [izquierda, arriba, derecha, abajo], o null si no está. */
       get caja() { const c = tv.letrero?.en && tv.letrero.caja(), a = c && enPantalla(c[0]), b = c && enPantalla(c[1]); return c ? [a[0], b[1], b[0], a[1]] : null; },

@@ -10,13 +10,15 @@ const CUERPO = 1.5, PARED = 1.4, MAS = 2.6, SOLTURA = 3;
 const VIENE = 1.3;
 /** El cuerpo de alguien es un poste redondo: lo ancho, según lo que mide. */
 export const ANCHO = 0.36;
+/** A qué alturas se busca una pared: a la de la cámara, algo encima y algo debajo, que lo de abajo también se ve al pasar. La del gato ya va a ras de suelo. */
+const ALTOS = [0, 0.4, -0.7], A_RAS = [0, 0.4];
 const NADIE = { x: 0, z: 0 }, LADOS = Array.from({ length: 12 }, (_, i) => [sin((i * PI) / 6), cos((i * PI) / 6)]);
 
 /** Cuánto le falta a la cámara para tener aire hasta cada cuerpo, sumado: 0, si no tiene a nadie encima. @param {{ x: number, y: number, z: number }} p @param {any[]} gente @param {number} [aire] */
 export const encima = (p, gente, aire = 1.3) => gente.reduce((n, q) => n + max(0, aire - hypot(max(0, hypot(q.x - p.x, q.z - p.z) - ANCHO * q.alto), max(0, p.y - q.y - q.alto * 1.1, q.y - p.y))), 0);
 
-/** @param {any} tapa @param {() => any[]} gente @returns {(p: T.Vector3, dt: number) => T.Vector3} le suma a `p` lo que haya que apartarse */
-export function aparta(tapa, gente) {
+/** @param {any} tapa @param {() => any[]} gente @param {() => boolean} [aRas] @returns {(p: T.Vector3, dt: number) => T.Vector3} le suma a `p` lo que haya que apartarse */
+export function aparta(tapa, gente, aRas = () => false) {
   const va = new T.Vector3(), prisa = new T.Vector3(), quiere = new T.Vector3(), w = new T.Vector3();
   const empuja = (/** @type {T.Vector3} */ p) => {
     quiere.set(0, 0, 0);
@@ -30,8 +32,9 @@ export function aparta(tapa, gente) {
       quiere.x += (x / l) * f; quiere.z += (z / l) * f; quiere.y += sube * min(2.2, max(0, 1.2 - sobre));
     }
     if (p.y < 60) {
+      const altos = aRas() ? A_RAS : ALTOS;
       if (tapa.hay(p.x, p.y, p.z)) quiere.y += 2;
-      for (const [a, b] of LADOS) for (const r of [0.45, 0.9, 1.35]) if (tapa.hay(p.x + a * r, p.y, p.z + b * r) || tapa.hay(p.x + a * r, p.y + 0.4, p.z + b * r)) { quiere.x -= a * (PARED - r) * 0.5; quiere.z -= b * (PARED - r) * 0.5; break; }
+      for (const [a, b] of LADOS) for (const r of [0.45, 0.9, 1.35]) if (altos.some((h) => tapa.hay(p.x + a * r, p.y + h, p.z + b * r))) { quiere.x -= a * (PARED - r) * 0.5; quiere.z -= b * (PARED - r) * 0.5; break; }
       if (tapa.hay(p.x, p.y - 0.9, p.z)) quiere.y += 0.8;
       if (tapa.hay(p.x, p.y + 0.9, p.z) && !tapa.hay(p.x, p.y - 0.9, p.z)) quiere.y -= 0.6;
     }

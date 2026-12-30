@@ -13,18 +13,18 @@ const CADA = 900, PARTES = 4;
 
 /** Lo que se busca o se cuenta en cada cuadro, en milisegundos: con la pantalla a 170 cuadros por segundo, cada uno dura seis. */
 const RATITO = 1.5;
-/** (810) Una cuenta larga, un ratito en cada cuadro: de corrido eran varias décimas de segundo en un aparato lento, y se notaba el tirón. Se detiene en cada `yield`; y si el valle se apagó (`vive`), se deja ahí. @template X @param {Generator<void, X>} va @param {() => boolean} [vive] @returns {Promise<X>} */
-export const aRatos = (va, vive = () => true) => new Promise((ya, no) => {
+/** (810) Una cuenta larga, un ratito en cada cuadro: de corrido eran varias décimas de segundo en un aparato lento, y se notaba el tirón. Se detiene en cada `yield`; y si el valle se apagó, se deja ahí. Va en el mismo cuadro que el valle, sin pedir otro (montar.js: `alCuadro`). @template X @param {Generator<void, X>} va @param {any} v lo que presta el valle @returns {Promise<X>} */
+export const aRatos = (va, v) => new Promise((ya, no) => {
   const sigue = () => {
-    if (!vive()) return;
+    if (v.apagado) return;
     try {
       const de = performance.now();
       let q;
       do q = va.next(); while (!q.done && performance.now() - de < RATITO);
-      if (q.done) ya(q.value); else requestAnimationFrame(sigue);
+      if (q.done) ya(q.value); else v.alCuadro(sigue);
     } catch (x) { no(x); }
   };
-  requestAnimationFrame(sigue);
+  v.alCuadro(sigue);
 });
 
 /** Uno por valle: lo usan el paseo (actos.js) y los recuerdos (recuerdo-sitios.js). @type {WeakMap<any, any>} */
@@ -32,7 +32,6 @@ const HAY = new WeakMap();
 /** @param {any} v lo que presta el valle (montar.js: `prestado`) */
 export const sondea = (v) => HAY.get(v) ?? HAY.set(v, delAire(v)).get(v);
 function delAire(/** @type {any} */ v) {
-  const vive = () => !v.apagado;
   /** Lo de abajo y lo de arriba de cada cuadrito. @type {Float32Array | null} */
   let sitio = null;
   let cuando = -1e9, de = '', pide = false, van = 0, pinta = false, palo = /** @type {number[] | null} */ (null);
@@ -41,7 +40,7 @@ function delAire(/** @type {any} */ v) {
   let medido = false;
   /** @type {Promise<void> | null} */
   let midiendo = null;
-  const mide = () => (midiendo ??= aRatos((function* () { for (let j = 0; j < M; j++) { for (let i = 0; i < M; i++) suelo[j * M + i] = altura(X0 + ((i + 0.5) / M) * (X1 - X0), Z0 + ((j + 0.5) / M) * (Z1 - Z0)); yield; } medido = true; })(), vive));
+  const mide = () => (midiendo ??= aRatos((function* () { for (let j = 0; j < M; j++) { for (let i = 0; i < M; i++) suelo[j * M + i] = altura(X0 + ((i + 0.5) / M) * (X1 - X0), Z0 + ((j + 0.5) / M) * (Z1 - Z0)); yield; } medido = true; })(), v));
   /** (809) Lo mismo, contando el camino como suelo aunque vaya por un muro o un puente: así un arco por el que se pasa por debajo no parece un macizo. Con esto se mira a quien va por él. @type {{ suelo: Float32Array, sitio: Float32Array | null } | null} */
   let camino = null;
   /** @type {Promise<void> | null} */
@@ -87,7 +86,7 @@ function delAire(/** @type {any} */ v) {
     van++;
     try {
       for (let k = 0; k < PARTES; k++) {
-        if (k) await new Promise((f) => { requestAnimationFrame(f); });
+        if (k) await new Promise((f) => { v.alCuadro(f); });
         parte(k, r, e, cam, mat, blanco);
       }
     } catch (x) { van--; throw x; }
@@ -95,7 +94,7 @@ function delAire(/** @type {any} */ v) {
     try { await r.readRenderTargetPixelsAsync(blanco, 0, 0, N, N, crudo); } finally { van--; blanco.dispose(); mat.dispose(); uSuelo.dispose(); }
     const F = T.DataUtils.fromHalfFloat, l = new Float32Array(N * N * 2);
     // La primera fila que se lee es la de abajo: la de más Z.
-    await aRatos((function* () { for (let j = 0; j < N; j++) { yield; for (let i = 0; i < N; i++) { const a = ((N - 1 - j) * N + i) * 4, b = (j * N + i) * 2, y = F(crudo[a]); l[b] = y; l[b + 1] = -F(crudo[a + 1]); if (!(y < 300) || !y) l[b] = l[b + 1] = NaN; else if (macizo && F(crudo[a + 2]) < -0.5) l[b] = -99; } } })(), vive);
+    await aRatos((function* () { for (let j = 0; j < N; j++) { yield; for (let i = 0; i < N; i++) { const a = ((N - 1 - j) * N + i) * 4, b = (j * N + i) * 2, y = F(crudo[a]); l[b] = y; l[b + 1] = -F(crudo[a + 1]); if (!(y < 300) || !y) l[b] = l[b + 1] = NaN; else if (macizo && F(crudo[a + 2]) < -0.5) l[b] = -99; } } })(), v);
     return l;
   }
   /** Una de las partes de la pasada: los objetos a los que les toca. */
@@ -105,6 +104,7 @@ function delAire(/** @type {any} */ v) {
     const fuera = [], aire = new Set();
     // El globo, si va en el aire, tampoco: cuando se use el mapa ya estará en otro lado, y a quien viaja en él no se le vería nunca. Lo cuenta quien mira (acompana.js: `estorba`).
     if (v.globo && v.globo.position.y > altura(v.globo.position.x, v.globo.position.z) + 1.5) v.globo.traverse((/** @type {any} */ o) => { aire.add(o); });
+    v.letrero?.grupo.traverse((/** @type {any} */ o) => { aire.add(o); }); // (816) se hunde cuando la cámara sale a pasear
     e.traverseVisible((/** @type {any} */ o) => {
       if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
       const m = [o.material].flat()[0];
@@ -144,6 +144,11 @@ function delAire(/** @type {any} */ v) {
     const b = (j * N + i) * 2;
     return y > sitio[b] - aire && y < sitio[b + 1] + aire;
   }
+  /** (816) A qué altura acaba lo que haya ahí, si es bajo y se puede pasar por encima (una mata, unos cristales); si no hay nada, `-Infinity`. */
+  function cima(/** @type {number} */ x, /** @type {number} */ z, bajo = 3.4) {
+    const i = Math.floor((x - X0) / PASO), j = Math.floor((z - Z0) / PASO), y = sitio && i >= 0 && j >= 0 && i < N && j < N ? sitio[(j * N + i) * 2 + 1] : NaN;
+    return medido && y < llano(x, z, suelo) + bajo ? y : -Infinity;
+  }
   const VUELTA = Array.from({ length: 8 }, (_, i) => [sin((i * PI) / 4), Math.cos((i * PI) / 4)]);
   /** ¿Cabe la cámara ahí, con ese aire alrededor? */
   const libre = (/** @type {any} */ p, /** @type {number} */ aire) => !hay(p.x, p.y, p.z, aire) && VUELTA.every(([a, b]) => !hay(p.x + a * aire, p.y, p.z + b * aire, aire * 0.5));
@@ -175,14 +180,18 @@ function delAire(/** @type {any} */ v) {
       }
       return n / 90;
     },
+    cima,
     /** Lo que tiene que subir el vuelo de `a` a `b` para no atravesar nada. */
-    arco(/** @type {any} */ a, /** @type {any} */ b) {
+    arco(/** @type {any} */ a, /** @type {any} */ b, /** @type {(q: T.Vector3, u: number) => boolean} */ topa = () => false) {
       const n = Math.ceil(min(60, max(12, a.distanceTo(b) / 1.6))), q = new T.Vector3();
-      return [0, 1.5, 3, 5, 7, 9.5, 12, 15, 19].find((s) => { for (let k = 1; k < n; k++) { const u = k / n; q.lerpVectors(a, b, u).setY(q.y + s * sin(PI * u)); if (u > 0.06 && u < 0.97 && !libre(q, 1.5)) return false; } return true; }) ?? 19;
+      const pasa = (/** @type {number} */ s, /** @type {(u: number) => boolean} */ no) => { for (let k = 1; k < n; k++) { const u = k / n; q.lerpVectors(a, b, u).setY(q.y + s * sin(PI * u)); if (u > 0.06 && u < 0.97 && no(u)) return false; } return true; };
+      // Por encima de las cosas y, si se puede, también de la gente: `topa`, si a esa altura del vuelo hay alguien ahí. (816)
+      const altos = [0, 1.5, 3, 5, 7, 9.5, 12, 15, 19].filter((s) => pasa(s, () => !libre(q, 1.5)));
+      return altos.find((s) => pasa(s, (u) => topa(q, u))) ?? altos[0] ?? 19;
     },
     /** (809) Lo prepara para mirar a quien va por el camino. Mientras llega, nada estorba. */
     delCamino() {
-      deCamino ??= mide().then(() => aRatos(conCamino(), vive)).then((l) => { camino = { suelo: l, sitio: null }; });
+      deCamino ??= mide().then(() => aRatos(conCamino(), v)).then((l) => { camino = { suelo: l, sitio: null }; });
       deCamino.then(() => dibuja(/** @type {any} */ (camino).suelo, true)).then((l) => { /** @type {any} */ (camino).sitio = l; }, () => {});
     },
     /** Si se está haciendo el mapa, y si justo ahora se pinta: para filmar (rodar.mjs). */

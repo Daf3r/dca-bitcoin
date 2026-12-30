@@ -2,6 +2,7 @@
 // y busca desde dónde se le ve entero. Quien se añada mañana entra solo, porque es un oso más (osos.js: HECHOS). Quien además lleve la cuenta de lo suyo puede decirlo con `anota`: así la
 // cámara llega cuando empieza y se queda hasta que termina. A dónde se va cada vez lo decide la app (director-tele.js).
 import * as T from 'three';
+import { JUNTOS as LOS_CINCO } from './con-ellos.js';
 import { acompana } from './acompana.js';
 import { POSTES } from './luces.js';
 import { HECHOS } from './osos.js';
@@ -11,11 +12,11 @@ import { deVisita } from './de-visita.js';
 import { CIELO, EN_EL_CIELO } from './tomas-cielo.js';
 import { madruga } from './madruga.js';
 import { GUION } from './tomas-guion.js';
-import { aparta } from './aparta.js';
+import { aparta, encima } from './aparta.js';
 import { compone, derecho, rueda } from './tomas.js';
 import { deFrente, ventanasVivas } from './ventanas-vivas.js';
 import { RATOS as RATO } from './tres-lugares.js';
-import { mezcla, tope } from './util.js';
+import { mezcla, paso, tope } from './util.js';
 
 const { abs, atan, atan2, cos, exp, hypot, max, min, PI, sin, tan } = Math;
 /** Los huesos que dicen si alguien hace algo (osos.js). */
@@ -23,7 +24,7 @@ const CABEZA = 2, MANOS = [11, 12];
 /** Cada cuánto se mira a cada quien, y cuánto pesa lo de antes. */
 const CADA = 0.25, RECUERDA = 3.2;
 /** Por dónde ha andado: un punto cada tantos segundos, y cuántos. Un gesto empieza cuando se mueve tanto después de estar tan quieto, por tantos segundos. */
-const HUELLA = 1, HUELLAS = 20, SUBE = 0.24, BAJA = 0.11, CALMA = 1.2;
+const HUELLA = 1, HUELLAS = 20, MIRAS = 28, SUBE = 0.24, BAJA = 0.11, CALMA = 1.2;
 /** Un grupo: hasta dónde se juntan (metros, para un oso de 3.5), cuánto puede medir, hasta dónde se busca a los suyos y desde dónde les habla quien los tiene enfrente. */
 const JUNTOS = 4.8, ANCHO = 13, CERCANOS = 20, DE_FRENTE = 15;
 /** El plano: cuántas veces abarca a lo alto lo que mide un oso. Abierto: «la tele no debe sentirse con un acercamiento» (710). */
@@ -35,7 +36,7 @@ const CUATRO = ['guia', 'chiquitin', 'camisita', 'peque'];
 /** Desde qué altura están en su nieve. Ahí, sentados, ya se les ve en la vista de la cumbre: solo se acompaña a quien sirve o va de un lado a otro. */
 const EN_SU_NIEVE = 24;
 /** Lo que dura un rato: con quien anda, con dos que no se mueven y con uno solo. Lo que se espera, cuando mucho, a que empiece el gesto; y a qué distancia se pasa de uno a otro. */
-const DURA = 48, DURA_DOS = 44, DURA_UNO = 24, ESPERA = 11, AL_LADO = 13;
+const DURA = 48, DURA_DOS = 44, DURA_UNO = 32, DURA_SUYO = 38, ESPERA = 11, AL_LADO = 13;
 /** Más cerca que esto, en metros, quien no es el que se mira estorba. El globo, si va a despegar en tan pocos segundos o ya vuela, y aún no viene de regreso. */
 const PEGADO = 9, PRONTO = 20, DE_VUELTA = -230;
 
@@ -99,11 +100,14 @@ export function actos(v) {
   const planos = new Map();
 
   /** (815) Dónde va a estar en `w` segundos: por su recorrido, si lo tiene escrito (el cartero, los niños, las caminatas de la plaza); si no, siguiendo derecho. */
-  function sera(/** @type {any} */ s, /** @type {T.Vector3} */ p, /** @type {T.Vector3} */ rumbo) {
-    const reparte = s.casa?.hace?.donde, t = v.reloj;
+  function sera(/** @type {any} */ s, /** @type {T.Vector3} */ p, /** @type {T.Vector3} */ rumbo, /** @type {number} */ g) {
+    const reparte = s.casa?.hace?.donde, t = v.reloj, suDia = LOS_CINCO.hoy?.estara, j = suDia?.(s.quien, v.segundos);
+    // (816) De los cinco se sabe hasta cuándo da la media vuelta. Se pregunta una vez por cada medio segundo.
+    if (j && hypot(j[0] - p.x, j[1] - p.z) < 0.8) { const ya = [j], en = (/** @type {number} */ w) => (ya[Math.round(w * 2)] ??= suDia(s.quien, v.segundos + Math.round(w * 2) / 2) ?? j); return Object.assign((/** @type {number} */ w) => { const a = w * 2, i = a | 0, b = en(i / 2), c = en((i + 1) / 2); return [mezcla(b[0], c[0], a - i), mezcla(b[1], c[1], a - i)]; }, { mira: (/** @type {number} */ w) => en(w)[2] }); }
     for (const f of [(/** @type {number} */ w) => s.fiesta?.[3]?.luego?.(w), (/** @type {number} */ w) => reparte?.(t + w)]) {
       const a = f(0);
-      if (a && hypot(a.x - p.x, a.z - p.z) < 0.6) return (/** @type {number} */ w) => { const b = f(w); return [b.x, b.z]; };
+      // Hacia dónde va, por donde va; si se detiene, como estaba.
+      if (a && hypot(a.x - p.x, a.z - p.z) < 0.6) return Object.assign((/** @type {number} */ w) => { const b = f(w); return [b.x, b.z]; }, { mira: (/** @type {number} */ w) => { const b = f(w), d = f(w + 0.5), x = d.x - b.x, z = d.z - b.z; return hypot(x, z) > 0.12 ? atan2(x, z) : g; } });
     }
     return (/** @type {number} */ w) => [p.x + rumbo.x * w, p.z + rumbo.z * w];
   }
@@ -119,7 +123,7 @@ export function actos(v) {
       o.updateWorldMatrix(true, true);
       const m = o.matrixWorld, alto = m.getMaxScaleOnAxis() * 100, p = new T.Vector3().setFromMatrixPosition(m);
       if (alto < 1) continue; // aún está creciendo o ya se va
-      const cara = new T.Vector3().setFromMatrixPosition(s.huesos[CABEZA].matrixWorld), manos = MANOS.map((i) => new T.Vector3().setFromMatrixPosition(s.huesos[i].matrixWorld).sub(p)), q = visto.get(s) ?? { mueve: 0.2, anda: 0, rumbo: new T.Vector3(), p, manos, cara, llego: t - abre > 60 ? t : -Infinity, gestos: [], calma: 0, huella: [], piso: -9 };
+      const cara = new T.Vector3().setFromMatrixPosition(s.huesos[CABEZA].matrixWorld), manos = MANOS.map((i) => new T.Vector3().setFromMatrixPosition(s.huesos[i].matrixWorld).sub(p)), q = visto.get(s) ?? { mueve: 0.2, anda: 0, rumbo: new T.Vector3(), p, manos, cara, llego: t - abre > 60 ? t : -Infinity, gestos: [], calma: 0, huella: [], piso: -9, miras: [], miro: -9 };
       if (dt > 0 && dt < 2 && q.t === t - dt) {
         const k = 1 - exp(-dt / RECUERDA), va = p.distanceTo(q.p) / dt, mano = max(...manos.map((x, i) => x.distanceTo(q.manos[i]))) / alto / dt, voltea = cara.clone().sub(p).distanceTo(B.copy(q.cara).sub(q.p)) / alto / dt;
         q.anda += (va - q.anda) * k;
@@ -131,7 +135,9 @@ export function actos(v) {
       }
       visto.set(s, Object.assign(q, { t, p, manos, cara, alto }));
       const g = atan2(m.elements[8], m.elements[10]);
-      gente.push({ s, quien: s.quien, recien: t - q.llego, x: p.x, y: p.y, z: p.z, alto, g, anda: q.anda, mueve: q.mueve, rumbo: q.rumbo, en: sera(s, p, q.rumbo), cara, vivo: tope(0.12 + q.mueve * 2.6 + (q.anda > 0.25 ? 0.12 : 0)) });
+      // (816) Hacia dónde ha mirado en el último medio minuto: quien juega da media vuelta y vuelve, y así se sabe de qué lado se le ve la cara más tiempo.
+      if (!(t - q.miro < 1)) { q.miro = t; q.miras.push(g); if (q.miras.length > MIRAS) q.miras.shift(); }
+      gente.push({ s, quien: s.quien, recien: t - q.llego, x: p.x, y: p.y, z: p.z, alto, g, anda: q.anda, mueve: q.mueve, miras: q.miras, rumbo: q.rumbo, en: sera(s, p, q.rumbo, g), cara, vivo: tope(0.12 + q.mueve * 2.6 + (q.anda > 0.25 ? 0.12 : 0)) });
     }
   }
   const globo = () => v.globo?.position ?? null;
@@ -277,7 +283,7 @@ export function actos(v) {
   function buscale(/** @type {any} */ x) {
     const va = busca(x.g), nuevo = { t: v.reloj, plano: null, x: centro(x.g, 'x'), z: centro(x.g, 'z') };
     buscando = true;
-    aRatos(va, () => !v.apagado).then((plano) => { nuevo.plano = plano; planos.set(x.id, nuevo); if (planos.size > 40) planos.delete(planos.keys().next().value); }).finally(() => { buscando = false; });
+    aRatos(va, v).then((plano) => { nuevo.plano = plano; planos.set(x.id, nuevo); if (planos.size > 40) planos.delete(planos.keys().next().value); }).finally(() => { buscando = false; });
   }
 
   /** Los hermanos en su prado: la cámara, de donde nadie más quede partido por el borde. */
@@ -293,9 +299,18 @@ export function actos(v) {
     return { plano: { ...F, desde: d }, quienes: g.map((q) => q.s), con: g.map((q) => q.quien) };
   }
   const alSuelo = (/** @type {T.Vector3} */ p) => max(p.y, altura(p.x, p.z) + 1.5);
-  const aire = aparta(tapa, () => gente);
-  let tAire = 0, ojo = /** @type {any} */ (null);
-  const cuadro = () => new Promise((ya) => { requestAnimationFrame(ya); });
+  const aire = aparta(tapa, () => gente, () => este.ras), deVuelo = aparta(tapa, () => gente), Q = new T.Vector3();
+  let tAire = 0, ya = 9, ojo = /** @type {any} */ (null);
+  /** (816) Lo que sube el vuelo de `de` a `a`: por encima de las cosas y de quienes vayan a estar ahí cuando pase. */
+  function elArco(/** @type {T.Vector3} */ de, /** @type {T.Vector3} */ a, /** @type {number} */ tarda) {
+    /** @type {Map<number, any[]>} */
+    const van = new Map(), cuando = (/** @type {number} */ u) => tarda * (u < 0.5 ? Math.cbrt(u / 4) : 1 - Math.cbrt(2 * (1 - u)) / 2);
+    return tapa.arco(de, a, (/** @type {T.Vector3} */ p, /** @type {number} */ u) => {
+      if (!van.has(u)) van.set(u, gente.map((q) => { const [x, z] = q.en(cuando(u)); return { ...q, x, z }; }));
+      return encima(p, /** @type {any[]} */ (van.get(u)), 1.6) > 0;
+    });
+  }
+  const cuadro = () => new Promise((ya) => { v.alCuadro(ya); });
   /** Hasta que se sepa qué estorba: recién abierta la tele tarda unos segundos, y pedirle algo entonces la dejaba en la portada. */
   async function sabe() { for (const de = v.reloj; !tapa.lista(v.momento); await cuadro()) if (v.apagado || v.reloj - de > 10) return false; return true; }
   return {
@@ -326,25 +341,30 @@ export function actos(v) {
     async rato(de, n) {
       if (!(await sabe())) return null;
       mira();
-      const { c } = clases(), a = v.her.anda, abajo = (/** @type {any} */ q) => q.y < EN_SU_NIEVE || (de === 'peluche' && (q.anda > 0.2 || q.mueve > 0.3)), suyos = gente.filter((q) => (q.quien === 'peluche' && c.get(q.s) !== 'hermanos') || (!a?.van && c.get(q.s) === 'hermanos' && abajo(q))); // el que cocina en la plaza va con los vecinos
+      const { c } = clases(), a = v.her.anda, abajo = (/** @type {any} */ q) => q.y < EN_SU_NIEVE || (de === 'peluche' && (q.anda > 0.2 || q.mueve > 0.3)), suyos = gente.filter((q) => (q.quien === 'peluche' && c.get(q.s) !== 'hermanos' && v.seVa(q.s) > DURA) || (!a?.van && c.get(q.s) === 'hermanos' && abajo(q))); // el que cocina en la plaza va con los vecinos
       const turno1 = (/** @type {any} */ q) => (CUATRO.indexOf(q.quien) + n) % 4;
       const enElGlobo = (/** @type {any} */ q) => { const b = globo(); return Boolean(b && hypot(b.x - q.x, b.z - q.z) < 2.5 && q.y > b.y - 1); };
       let l = suyos.filter((q) => (de === 'hermano' ? CUATRO.includes(q.quien) : q.quien === de)).sort((x, z) => turno1(x) - turno1(z));
       if (!l.length) {
         const nivel = (/** @type {any} */ q) => (enElGlobo(q) && v.despega < PRONTO && v.despega > DE_VUELTA ? 3 : viaja(q.s) > 0.4 ? 2 : q.mueve > 0.2 ? 1 : 0), azar = (/** @type {any} */ q) => abs(sin((n + 1) * 12.9 + [...q.quien].reduce((h, x) => h * 7 + x.charCodeAt(0), 1) * 0.37));
-        l = gente.filter((q) => !c.has(q.s)).sort((x, z) => nivel(z) - nivel(x) || azar(x) - azar(z));
+        l = gente.filter((q) => !c.has(q.s) && v.seVa(q.s) > DURA + ESPERA).sort((x, z) => nivel(z) - nivel(x) || azar(x) - azar(z));
       }
       const carta = de === 'vecino' && v.cartero?.horas, reparte = carta && !carta.vuelve && v.reloj < carta.llega - 4 && gente.find((q) => q.quien === 'cartero' && c.get(q.s) === undefined);
-      if (reparte) l = [reparte, ...l.filter((q) => q !== reparte)];
+      // Ya colgada, vuelve de espaldas por el prado: ese rato es de otro. (816)
+      if (v.cartero?.horas) l = l.filter((q) => q.quien !== 'cartero');
+      if (reparte) l = [reparte, ...l];
       probados = [];
+      const deAlLado = (/** @type {any} */ s1, /** @type {string} */ clase, hasta = AL_LADO) => { const q = gente.find((w) => w.s === s1); if (!q) return []; const l = gente.filter((w) => w.s !== s1 && (c.get(w.s) ?? 'vecinos') === clase && abs(w.y - q.y) < 2.5 && v.seVa(w.s) > 20).map((w) => ({ w, d: hypot(w.x - q.x, w.z - q.z) })).filter((x) => x.d > 2), cerca = l.filter((x) => x.d < hasta); return (cerca.length ? cerca : l.filter((x) => x.d < 2 * hasta)).map((x) => x.w); }; // si al lado no hay nadie, el que quede más allá
       for (const q of l.slice(0, 6)) {
         const { s, quien } = q, clase = c.get(s) ?? 'vecinos', vuela = enElGlobo(q), lleva = q === reparte ? { llega: /** @type {any} */ (carta).llega, x: v.letrero.en.x } : null, quieto = !vuela && !lleva && q.anda < 0.25 && viaja(s) < 0.4;
         // Con quién se sigue: el que más hace de los que tiene al lado.
-        const luego = quieto ? gente.filter((w) => w.s !== s && (c.get(w.s) ?? 'vecinos') === clase && w.anda < 0.4 && abs(w.y - q.y) < 2.5 && hypot(w.x - q.x, w.z - q.z) > 2 && hypot(w.x - q.x, w.z - q.z) < AL_LADO).sort((x, z) => z.mueve - x.mueve)[0] : null;
-        const sigue = acompana(v, { tapa, nota, camara, pantalla: enPantalla, mira, gente: () => gente, suyos: (/** @type {any} */ x, /** @type {any} */ z) => (c.get(x) ?? '') === (c.get(z) ?? ''), globo }, s, { luego: luego?.s, quieto, vuela, lleva });
-        const mal = await aRatos(sigue.elige(), () => !v.apagado);
+        // El rato del cachorrito es suyo hasta el final. (816)
+        const suyo = quien === de && de === 'peluche';
+        const luego = quieto && !suyo ? deAlLado(s, clase).filter((w) => w.anda < 0.4).sort((x, z) => z.mueve - x.mueve)[0] : null;
+        const sigue = acompana(v, { tapa, nota, camara, pantalla: enPantalla, mira, gente: () => gente, suyos: (/** @type {any} */ x, /** @type {any} */ z) => (c.get(x) ?? '') === (c.get(z) ?? ''), globo, seVa: v.seVa, otros: (/** @type {any} */ s1) => (suyo ? [] : deAlLado(s1, clase, v.seVa(s1) < 30 ? 4 * AL_LADO : AL_LADO)).filter((w) => w.mueve > 0.2 || w.anda > 0.3) }, s, { luego: luego?.s, quieto, vuela, lleva });
+        const mal = await aRatos(sigue.elige(), v);
         probados.push([quien, mal]);
-        if (mal < 2.8) return { id: `rato:${quien}`, clase, viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], con: [quien], sigue, dura: lleva ? /** @type {any} */ (carta).va - 2 - v.reloj : quieto ? (luego ? DURA_DOS : DURA_UNO) : DURA, en: () => (vuela ? max(0, v.despega - 5) : empieza(s)) };
+        if (mal < 2.8) return { id: `rato:${quien}`, clase, viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], con: [quien], sigue, dura: lleva ? /** @type {any} */ (carta).va - 2 - v.reloj : quieto ? (luego ? DURA_DOS : suyo ? DURA_SUYO : DURA_UNO) : DURA, en: () => (vuela ? max(0, v.despega - 5) : empieza(s)) };
       }
       return null;
     },
@@ -360,13 +380,16 @@ export function actos(v) {
       if (!g) return null;
       // La que sigue a alguien que no es del pueblo: con la cámara de «Un rato con…».
       if (g.propia) {
-        const { s, q, como } = g.propia, va = acompana(v, { tapa, nota, camara, deFaroles, pantalla: enPantalla, mira, gente: () => [...gente, q()], suyos: () => false, globo }, s, como), mal = await aRatos(va.elige(), () => !v.apagado);
+        const { s, q, como } = g.propia, busca = () => acompana(v, { tapa, nota, camara, deFaroles, pantalla: enPantalla, mira, gente: () => [...gente, q()], suyos: () => false, globo }, s, como);
+        let va = busca(), mal = await aRatos(va.elige(), v);
+        // Con alguien parado justo en su esquina no se le vería: se le da un momento a que se quite, y se vuelve a buscar.
+        for (let k = 0; k < 3 && mal > 6; k++) { for (const de = v.reloj; v.reloj - de < 2.5; await cuadro()) if (v.apagado) return null; mira(); va = busca(); mal = await aRatos(va.elige(), v); }
         tomada = [[cual, mal]];
         if (mal > 6) return null;
         const sigue = Object.create(va, { pose: { value: (/** @type {number} */ t, /** @type {number} */ dt, /** @type {number} */ u) => { g.cada?.(0, dt); return va.pose(t, dt, u); } } });
-        return { id: `toma:${cual}`, clase: 'vecinos', viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, con: g.con, sigue, dura: g.dura, aparte: true, en: () => 0 };
+        return { id: `toma:${cual}`, clase: 'vecinos', viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, con: g.con, sigue, dura: g.dura, aparte: true, ras: true, en: () => 0 };
       }
-      const via = await aRatos(compone(v, { tapa, nota, camara, deFaroles, gente: g.gente ?? gente, viene: g.viene, pasan: gente.filter((q) => !q.s.visita && (visto.get(q.s)?.huella ?? []).length > 2 && q.anda > 0.25).flatMap((q) => visto.get(q.s).huella.filter((/** @type {any} */ _, /** @type {number} */ i) => i % 3 === 0).map((/** @type {T.Vector3} */ p) => ({ ...q, x: p.x, y: p.y, z: p.z }))) }, g.pasos), () => !v.apagado);
+      const via = await aRatos(compone(v, { tapa, nota, camara, deFaroles, gente: g.gente ?? gente, viene: g.viene, pasan: gente.filter((q) => !q.s.visita && (visto.get(q.s)?.huella ?? []).length > 2 && q.anda > 0.25).flatMap((q) => visto.get(q.s).huella.filter((/** @type {any} */ _, /** @type {number} */ i) => i % 3 === 0).map((/** @type {T.Vector3} */ p) => ({ ...q, x: p.x, y: p.y, z: p.z }))) }, g.pasos), v);
       tomada = [[cual, via?.mal ?? Infinity, via?.claves.map((/** @type {any} */ k) => [k.mal, k.viaje ?? 0].map((x) => +x.toFixed(1)).join(' + '))]];
       if (!via || via.mal > 4) { visitas.suelta(); return null; }
       const sigue = rueda(v, { tapa, nota, camara, deFaroles, mira, gente: () => gente, pantalla: enPantalla, suyos: (/** @type {any} */ a, /** @type {any} */ b) => (c.get(a) ?? '') === (c.get(b) ?? ''), globo }, via.claves, { dura: g.dura, cada: g.cada, con: g.sigue });
@@ -375,16 +398,18 @@ export function actos(v) {
     /** Cómo va el que se mira: si se fue o ya no hace nada, la app busca otro. */
     get este() {
       if (!este?.quienes) return este && { id: este.id, viveza: 1, cabe: true, con: este.con ?? [], va: este.sigue?.va, ojo };
-      const q = este.quienes.map((/** @type {any} */ s) => gente.find((x) => x.s === s)).filter(Boolean);
+      const q = (este.sigue ? [este.sigue.quien, este.sigue.de] : este.quienes).map((/** @type {any} */ s) => gente.find((x) => x.s === s)).filter(Boolean);
       if (!q.length) return { id: este.id, viveza: 0, cabe: false };
-      if (este.sigue) return { id: este.id, viveza: 1, cabe: true, quienes: q, con: este.con };
+      if (este.sigue) return { id: este.id, viveza: 1, cabe: !este.sigue.listo, quienes: q, con: q.map((/** @type {any} */ x) => x.quien), va: este.sigue.va, ojo };
       const { p, o, fov } = este.plano, F = camara(p, o.clone().sub(p).applyAxisAngle(Y, este.gira).add(p), fov), dentro = q.filter((/** @type {any} */ x) => { const [a, , c] = enPantalla(F, max(1.2, v.as), x); return a > -1 && c < 1; });
       return { id: este.id, viveza: max(...q.map((/** @type {any} */ x) => x.vivo)), cabe: dentro.length >= q.length * 0.5, quienes: q };
     },
+    /** (816) De ida y de vuelta tampoco roza nada: el arco pasa por encima de lo grande, y de lo demás se hace a un lado; y al llegar no va rasando las flores del prado. `k`, cuánto lleva del vuelo. */
+    alVolar(/** @type {T.Vector3} */ p, /** @type {number} */ dt, /** @type {number} */ k) { ya = k < 1 ? 0 : ya + dt; const f = k < 1 ? tope(6 * k) : 1 - paso(0, 1.6, ya); if (f > 0) p.lerp(deVuelo(Q.copy(p), dt), f); if (f > 0) p.y += f * 0.4 * Math.log1p(Math.exp((altura(p.x, p.z) + 3.4 - p.y) / 0.4)); },
     /** Lo que sube el vuelo a medio camino para pasar por encima de todo. */
     get arco() { return arco; },
-    empieza(/** @type {number} */ _t, /** @type {T.Vector3} */ de, /** @type {number} */ tarda) { arco = tapa.arco(de, este.plano.p); este.sigue?.llega?.(tarda); },
-    acaba(/** @type {T.Vector3} */ a) { arco = este ? tapa.arco((este.sigue?.sale ?? este.plano).p, a) : 0; },
+    empieza(/** @type {number} */ _t, /** @type {T.Vector3} */ de, /** @type {number} */ tarda) { arco = elArco(de, este.plano.p, tarda); este.sigue?.llega?.(tarda); },
+    acaba(/** @type {T.Vector3} */ a, tarda = 7) { arco = este ? elArco((este.sigue?.sale ?? este.plano).p, a, tarda) : 0; },
     /** La cámara, en cada cuadro. (815) `cerca`, desde dónde se pinta: a cuatro metros, a quien pasa pegado se le corta la cara y se le ve por dentro; en lo que se mira de cerca empieza antes. */
     get pose() { const q = this.suPose, t = v.reloj; aire(q.p, tope(t - tAire, 0, 0.25)); tAire = t; ojo = q; return { ...q, cerca: tope(q.p.distanceTo(q.o) * 0.1, 0.4, 4) }; },
     /** Se corre apenas de lado y, si alguien del grupo se va a salir, voltea con él. */

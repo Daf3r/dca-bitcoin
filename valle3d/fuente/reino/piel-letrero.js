@@ -2,7 +2,7 @@
 // en ../piel-letrero.js.
 const { PI } = Math, ORO = '#e2ad45', PIEDRA = ['#d9ceb4', '#c6b999', '#e6dcc4', '#b3a88e'];
 
-export const TONO = { fierro: '#2f3540', oro: ORO, farol: '#8a6a2c', pasto: ['#5f9a58', '#76b06a', '#4f8a55'], flor: '#8f7fd6', cifra: '#fff3dc', palabra: '#dfe6ff' };
+export const TONO = { pata: PIEDRA[3], fierro: '#2f3540', oro: ORO, farol: '#8a6a2c', pasto: ['#5f9a58', '#76b06a', '#4f8a55'], flor: '#8f7fd6', cifra: '#fff3dc', palabra: '#dfe6ff' };
 export const LACRE = { borde: '#35539f', sello: '#b3261e', sello2: '#d8463a', cinta: '#fff0cc' };
 export const HONDO = { fija: 0.19, gira: 0.125 };
 /** Una vara como las del pendón, con su bola de oro en la punta. */

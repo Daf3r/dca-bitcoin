@@ -15,7 +15,9 @@ const { cos, max, min, PI, round, sin } = Math, BRICOLAGE = 'Bricolage, "Bricola
 const POSTE = 7.9, IZQUIERDA = [-3.88, 7.5, 3.2, 1.8], DERECHA = [3.88, 7.5, 3.2, 1.8], VUELTA = [0, 15.1, 1.27, 1.8];
 /** Los claros del prado donde cabe: el de siempre, a la derecha de la plaza; el de la laguna, para cuando el primero está ocupado (la fogata, las Gemínidas); y el de
  * la semana del circo, un paso más allá del público. Cuál toca lo dice `montar.js: tele.claro`. */
-export const CLAROS = { a: [-0.9, 128], b: [14.2, 128], c: [-2.4, 128] };
+export const CLAROS = { a: [-0.9, 128], b: [17, 130.5], c: [-2.4, 128] };
+/** Sobre qué suelo va: el más bajo de sus postes; y si delante hay una lomita, más alto, que no le corte la letra de abajo. (816) */
+const sueloDe = ([x, z]) => max(min(...[-1, 0, 1].map((s) => altura(x + s * POSTE, z))), ...[0.4, 1.2, 2].flatMap((d) => [-7, -4.6, -2.3, 0, 2.3, 4.6, 7].map((s) => altura(x + s, z + d) - 0.42)));
 /** El perno del que cuelga la carta, al frente de su brazo, y el farolito que lo alumbra: a la izquierda. */
 export const PERNO = [-POSTE - 1.12, 2.8, 0.36];
 const FAROL = [-POSTE - 1.12, 4.1, 0.12];
@@ -23,6 +25,10 @@ const FAROL = [-POSTE - 1.12, 4.1, 0.12];
 const TAM = 1.63, CORRE = [[-0.17, -0.05], [0.06, 0.07], [0.17, -0.07], [-0.11, 0.05], [0.12, 0.02], [-0.04, -0.08]];
 /** Lo que tarda la tabla en darse la vuelta, una letra en irse y en llegar, y el letrero en brotar del prado. */
 const GIRA = 1.6, SE_VA = 0.3, LLEGA = 0.45, BROTA = 1.1, HUNDIDO = -6.4;
+/** (816) Al agrandarse se acerca a la cámara: así crece hacia abajo y no les tapa las patas a los de atrás. */
+const VIENE = 9;
+/** Y el de la laguna, hacia ella: que no se meta en el prado de los hermanos. */
+const CORRIDO = { a: 0, b: 9, c: 0 };
 
 /** Las letras de una cara. Cada parte, [texto, tamaño, peso, color] o 'moneda'; van en fila, centradas, y si no caben, más chicas. */
 function letras(w, h, px = 120) {
@@ -100,7 +106,7 @@ const vuelta = (k) => (k < 0.12 ? -0.06 * sin((k / 0.12) * PI) : paso(0.12, 0.8,
 
 export function letreroTele() {
   const G = new T.Group(), madera = mate({}, { brillo: 'outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*.4;' }), m = new Modelo(), tabla = new Modelo(), [gx, gy, gz] = PERNO;
-  for (const s of [-1, 1]) poste(m, s * POSTE);
+  for (const s of [-1, 1]) { poste(m, s * POSTE); m.bloque(0.48, 1.6, 0.48, TONO.pata, { x: s * POSTE, y: -0.75, r: 0.06 }); } // (816) la pata que va enterrada: en cuesta, asoma un poco de un lado
   remate(m, POSTE);
   for (const q of [IZQUIERDA, DERECHA]) fija(m, q);
   // El eje de la que gira; y el brazo de la carta, con su perno: grueso, que desde el sillón se vea de qué cuelga.
@@ -121,10 +127,10 @@ export function letreroTele() {
   document.fonts?.load?.('720 40px Bricolage').then(() => { for (const q of [hora, precio, ...caras]) q.repite(); }, () => { /* se queda la de reserva */ });
 
   const luz = LAMPARAS[14];
-  let cara = 0, viro = -1, sigue = null, corrida = 0, corre = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', muda = false, fijo = '', hondo = 0, guardado = false;
+  let cara = 0, viro = -1, sigue = null, corrida = 0, corre = 0, brote = 0, quiere = 0, en = null, pie = null, claro = '', mudanza = '', muda = false, fijo = '', hondo = 0, guardado = false, lejos = false, talla = 1;
   /** Lo planta en un claro: el pasto le crece al pie, según el suelo que haya. */
   function planta(k) {
-    const [x, z] = CLAROS[k], y = min(...[-1, 0, 1].map((s) => altura(x + s * POSTE, z)));
+    const [x, z] = CLAROS[k], y = sueloDe(CLAROS[k]);
     claro = k;
     en = [x, y, z];
     if (pie) { G.remove(pie); pie.geometry.dispose(); pie.material.dispose(); }
@@ -160,7 +166,9 @@ export function letreroTele() {
     /** ¿La tabla se está dando la vuelta? */
     get gira() { return viro >= 0; },
     /** De qué a qué esquina, en el mundo: para saber qué hay debajo. */
-    caja: () => (en ? [new T.Vector3(en[0] - POSTE - 1.7, en[1], en[2]), new T.Vector3(en[0] + POSTE + 0.5, en[1] + 4.75, en[2])] : null),
+    caja: (k = '') => { const [x0, z] = k ? CLAROS[k] : en ? [en[0], en[2]] : [], y = k ? sueloDe(CLAROS[k]) : en?.[1], x = x0 + CORRIDO[k || claro] * (talla - 1); return x0 === undefined ? null : [new T.Vector3(x - (POSTE + 1.7) * talla, y, z + VIENE * (talla - 1)), new T.Vector3(x + (POSTE + 0.5) * talla, y + 4.75 * talla, z + VIENE * (talla - 1))]; },
+    /** (816) En una ventana angosta va más grande, para que se lea: 1 es su tamaño. */
+    get talla() { return talla; }, set talla(k) { talla = k; G.scale.setScalar(k); },
     /** La hora con su sufijo y el precio. `minuto`, el del día: de él sale de qué lado va cada uno y cuánto se corren. */
     fijo(h, sufijo, usd, minuto) {
       corrida = Math.floor(minuto / 10) % CORRE.length;
@@ -185,8 +193,10 @@ export function letreroTele() {
     },
     /** (802) Se hunde en el prado mientras el valle está en otro día, y después vuelve a salir. Para lo demás sigue plantado: lo que se lee en él no se va a otro lado. */
     guarda(si) { guardado = si; },
+    /** (816) Y mientras la cámara pasea: pasaría pegada a él. Al volver ya está puesto; ahí es donde se muda de claro, sin que se vea. */
+    pasea(si) { lejos = si; },
     mueve(dt, deUna) {
-      hondo = deUna ? Number(guardado) : tope(hondo + ((guardado ? 1 : -1) * dt) / BROTA, 0, 1);
+      hondo = deUna ? Number(guardado || lejos) : tope(hondo + ((guardado || lejos ? 1 : -1) * dt) / BROTA, 0, 1);
       const meta = mudanza ? 0 : quiere;
       if (brote !== meta) brote = deUna ? meta : tope(brote + (Math.sign(meta - brote) * dt) / BROTA, 0, 1);
       if (!brote && mudanza) { planta(mudanza); mudanza = ''; }
@@ -197,8 +207,9 @@ export function letreroTele() {
       // Brota con un poco de más y se asienta; al irse, se hunde.
       const k = brote * brote * (3 - 2 * brote) * (1 - hondo * hondo * (3 - 2 * hondo)), baja = paso(0, 0.5, brote) * (1 - paso(0.6, 1, hondo));
       guarda.value.set(baja, claro === 'b' ? baja : 0); // (792) las flores de su tramo le hacen sitio antes de que asome
-      G.position.set(en[0], en[1] + HUNDIDO * (1 - k) + (meta ? 0.35 * sin(PI * tope((brote - 0.6) / 0.4)) * (1 - brote) * 2.2 : 0), en[2]);
-      luz.set(en[0] + FAROL[0] + 0.5, en[1] + 3.3, en[2] + 3.2, max(0.01, 16 * k)); // un poco adelante y hacia el centro: que alumbre la cara del cartero, las tablas y el pasto
+      const x = en[0] + CORRIDO[claro] * (talla - 1);
+      G.position.set(x, en[1] + HUNDIDO * (1 - k) + (meta ? 0.35 * sin(PI * tope((brote - 0.6) / 0.4)) * (1 - brote) * 2.2 : 0), en[2] + VIENE * (talla - 1));
+      luz.set(x + (FAROL[0] + 0.5) * talla, en[1] + 3.3 * talla, en[2] + 3.2, max(0.01, 16 * k)); // un poco adelante y hacia el centro: que alumbre la cara del cartero, las tablas y el pasto
       hora.mueve(dt, deUna);
       precio.mueve(dt, deUna);
       caras[cara].mueve(dt, deUna);

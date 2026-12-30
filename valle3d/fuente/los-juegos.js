@@ -12,11 +12,12 @@ import { bandeja, COMO, hombros } from './juegos-mas.js';
 import { R, SITIO } from './juntos-lugares.js';
 import { acompana, salud, SUYO } from './juntos-papeles.js';
 import { diaDe, tramoDe } from './juntos-plan.js';
+import { donde as deLosTres } from './tres-plan.js';
 import { capas, entre, pisoAbajo, RATOS } from './tres-lugares.js';
 import { paso } from './util.js';
 import { sombras } from './vida.js';
 
-const { max, min, sin } = Math, esJuego = (r) => Boolean(RATOS[r].prado);
+const { max, min, sin } = Math, esJuego = (r) => Boolean(RATOS[r].prado), TRES = ['guia', 'camisita', 'chiquitin'];
 /** Cuánto después que sus hermanos hace las cosas el más chico. */
 const COMPAS = 1.3, NUMEROS = ['gira', 'baja', 'cielo', 'ladea', 'mece', 'saluda', 'brinca', 'prepara'], DE_PUPPY = [...NUMEROS, 'sienta', 'duerme'];
 
@@ -81,7 +82,9 @@ function dia(p, plan, desde, { casa, baja, vuelve, mesa, visitas, CAMINO }) {
   }
   const llegan = {}, portones = [];
   for (const d of [pup, chico]) for (const g of d) { if (g.r) llegan[g.r] = max(llegan[g.r] ?? 0, g.t0 + 0.6 - plan.ratos[g.r].c0); if (g.w) portones.push(...g.w.portones); }
-  Object.assign(p, { plan, llegan, portones, dias: [pup, chico], pasos: pup.filter((g) => g.en === 'baja' || g.en === 'sube').map((g) => [g.t0, g.en === 'baja']), puppy: (s) => donde(pup, s) });
+  Object.assign(p, { plan, llegan, portones, dias: [pup, chico], pasos: pup.filter((g) => g.en === 'baja' || g.en === 'sube').map((g) => [g.t0, g.en === 'baja']), puppy: (s) => donde(pup, s),
+    /** (816) Dónde va a estar cada uno de los cinco en ese segundo y hacia dónde mirará, `[x, z, ry]`: la cámara de la tele se les adelanta. */
+    estara: (q, s) => { const d = q === 'peque' || q === 'peluche' ? donde(q === 'peque' ? chico : pup, s)?.p : TRES.includes(q) && deLosTres(plan, q, s).d; return d ? (d.length ? [d[0], d[2], d[3]] : [d.x, d.z, d.ry]) : null; } });
   p.retos = visitasPrado(p);
 }
 

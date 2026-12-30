@@ -807,6 +807,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */
     get deCamino() { return Boolean(viaje || piensa); },
+    /** (816) Los segundos que le quedan en la plaza a quien ya va de salida. */
+    seVa: (s) => (viaje?.van.find((v) => v.s === s && !v.b)?.T ?? Infinity) - reloj0,
     /** Lo que ha sacado a la plaza, para quien pase por ahí (luces.js). */
     get estorbos() { return [...(ahora?.cosas ?? []).filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean), ...(enNavidad ? [[NACE[0], NACE[1], 2.1]] : [])]; },
     /** Lo que dura días: el trencito desde el 25 y los Reyes, que se acercan (de 0 a 1) hasta el 6 de enero. */
