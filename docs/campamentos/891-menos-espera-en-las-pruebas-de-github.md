@@ -75,6 +75,14 @@ Se mantienen los cuatro segundos de asentamiento y todos los presupuestos. Al to
 SOLO='tele tarde, ánimo abrigo|tele Día del Niño, la piñata' node tests/banco_rendimiento.mjs
 ```
 
+## Dos esperas por la misma tarjeta del mercado
+
+El 30 de diciembre UTC, [Mercado y Tren de carga](https://github.com/Daf3r/dca-bitcoin/actions/runs/52667096020/job/162989581941) agotaron 12 y 45 segundos respectivamente a la espera de la tarjeta de sats por dólar. Los dos habían dejado en pausa la respuesta de la red para comprobar que el contenido no se mueve cuando llega.
+
+El libro de prueba cierra el 12 de diciembre. En `segunda_base.mjs`, `new Date()` sigue el calendario del libro y `Date.now()` conserva los milisegundos reales para compararlos con el servidor. La tarjeta usaba estos últimos como fin de su ventana de 30 días. El día 29 todavía había 14 cierres válidos. El día 30 quedaron 13 y la tarjeta se ocultó, como corresponde cuando hay menos de 14.
+
+`pintarSatsDolar` toma ahora el día UTC del mismo calendario que `serieSatsPorDolar`. Si el precio está desactualizado, el tramo sigue terminando en la fecha de la cotización, sin pasar del día actual. Con el reloj normal de la app ambas formas de obtener la fecha actual son equivalentes. En el escenario de prueba, Mercado comprueba también que el intervalo abarca los 30 días. Se mantienen la espera de la red, la comprobación de posición y el mínimo de 14 cierres.
+
 ## La primera nota del molino
 
 La segunda corrida destapó un problema de la app. En [Expediciones 9/10](https://github.com/Daf3r/dca-bitcoin/actions/runs/52605910049/job/162783457768), el molino del Valle recibió «Do» con el altavoz encendido y quedó sin tono. Al abrir Web Audio, `sonido.activo()` ya era verdadero. Mientras se esperaba a `resume()` y a los módulos de ambiente, `instrumento()` devolvía el control sin haber tocado nada.
