@@ -94,6 +94,7 @@ Al 29 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`
 | El paisaje «bien pro» | En rama [873] | En rama [874] | En rama [875] | Falta |
 | Tren propio | En rama [876] | En rama [876] | En rama [876] | Falta proponerlo |
 | Barrido de lo liso | En rama [878] | En rama [878] | En rama [878] | Hecho; queda corregir |
+| Las fotos de la app, con el mapa pulido | En rama [879] | En rama [879] | En rama [879] | Falta |
 | El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Falta |
 | Las veinte tomas nuevas de la tele | Aprobadas, por montar | Aprobadas, por montar | Aprobadas, por montar | Falta |
 

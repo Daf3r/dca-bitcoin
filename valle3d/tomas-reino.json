@@ -1,5 +1,8 @@
 {
   "lugar-estacion": {"reparto": {"sin": "todos", "tala": [[-98, 68, 6]]}},
+  "mapa": {"reparto": {"sin": ["tu", "ronda", "pescalibros"], "quita": [[50.5, 62, 4], [-31, 57.4, 4], [-38.2, 57, 4]]}},
+  "lamina-primera": {"reparto": {"quita": [[50.5, 62, 4], [-31, 57.4, 4], [-38.2, 57, 4]]}},
+  "gato-kiosco": {"p": [-44.1, 2.88, 103.9], "o": [-44.2, 1.76, 97.6]},
   "gato-cabana": {"p": [-9.0, 15.2, 45.6], "o": [-8.1, 13.4, 39.6]},
   "gato-estacion": {"p": [51.8, 14.3, 37.4], "o": [47.5, 13.75, 32]},
   "fecha-viaje": {"p": [3.6, 3.8, 104.4], "o": [-9.2, 3.7, 91], "reparto": {"tala": [[2, 98, 9]]}},
@@ -10,7 +13,7 @@
   "foto-mirador": {"junto": "tu", "altitud": 0.24, "p": [8, 3, 9], "o": [-3, 3.4, 0], "fov": 40},
   "foto-constancia": {"junto": "tu", "altitud": 0.24, "p": [8, 3, 9], "o": [-3, 2.6, 0], "fov": 33},
   "foto-paseo-4": {"p": [4.6, 8.7, 10], "o": [1.2, 9.6, -0.4], "fov": 30, "reparto": {"cosas": [{"que": "animal", "con": ["buho", {"alto": 1.9, "fase": 0.4}], "p": [0, 9.35, 0.2], "r": [0, 0.12, 0]}]}},
-  "lamina-bosque": {"capas": [{}, {"a": 44, "suelta": 0, "p": [-5.4, 4.4, 10.8], "o": [4.9, 4.2, -6.2]}]},
+  "lamina-bosque": {"capas": [{}, {"a": 44, "suelta": 0, "p": [-5.4, 4.4, 10.8], "o": [4.9, 4.2, -6.2]}], "reparto": {"osos": [{"quien": "osezno", "alto": 2.4, "p": [3.4, 2.6, -2.7], "ry": -0.35, "t": 3.4}, {"quien": "osezna", "alto": 2.4, "p": [1.6, 2.6, -2.9], "ry": -0.2, "t": 2.4}]}},
   "lamina-sendero": {"junto": "tu", "altitud": 0.24, "p": [7, 3.2, 9], "o": [-3, 3.2, 0], "fov": 40, "reparto": {"osos": [{"quien": "caminante", "alto": 3.0, "p": [0, 0.24, 0], "ry": 0.32, "t": 1.6, "pose": {"guarda": 1}}]}, "capas": [{"de": 170, "p": [7, 3.2, 9], "o": [-3, 5.1, 0], "fov": 40}]},
   "foto-diario": {"o": [-11.5, 16.7, 40], "reparto": {"sin": ["osezno", "osezna", "tu", "cartero"]}},
   "foto-espera": {"altitud": 0, "banderas": [0, 0]},
