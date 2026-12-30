@@ -8,6 +8,14 @@ export { PISA, ALZA } from './monte.js';
 export const CABLE_ARRIBA = [80.8, -14], POSTES = [], ALTO_ABAJO = 2.6, ALTO_ANDEN = 29.3;
 export const RUTA_GLOBO = [[-7,102.4],[-8.5,107],[-14,111],[-27,112],[-41,108],[-46,96],[-46,80],[-46,63.5],[-37.6,49.4],[-26.4,36.6],[-15,43],[-6,58],[3,75],[3,90],[-3,98.6]];
 export const ROTULOS = { c100k: [-1.6, -3.9], c1M: [-12, 7.2], b1M: [0, 3], cima: [-6.4, 16.2] };
+// En el encuadre vertical el mástil queda centrado, debajo del saldo.
+// A la derecha de la vela hay espacio para la cifra sin cubrir la bandera.
+// En la vista ancha el mástil cae en el tercio derecho y conserva el ancla.
+export const acomodaRotulo = (k, q, an, en) => {
+  if (k !== 'cima' || q[0] >= an * .6) return q;
+  const [x, y] = en(12.5, 7);
+  return [Math.min(an - 76, x), y, '0%'];
+};
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false, AHORRA = true;
 export const ENCUADRE = 890, BAJADA = 260 / 178, PRISA = 1.25;
 export const TELE = { alto: 1048, paseo: { cumbre: [1.16, 0, -3.5] } };
