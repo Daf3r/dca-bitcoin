@@ -30,7 +30,7 @@ const EN_LA_POZA = { guia: [21.3, 96.5, -0.12], camisita: [18.62, 96.62, 0.22], 
 /** `n` brinquitos desde el segundo `a`. */
 const brincos = (a, n, w) => (w > a && w < a + 0.62 * n ? ((w - a) % 0.62) / 0.62 : 0);
 /** Dónde se ponen Puppy y el más chico en estos dos ratos (juntos-lugares.js). */
-export const LOS_DOS = { pozas: { peluche: [14.8, 98.7, 0.95], peque: [16.75, 100.7, 1.05] }, nacen: { peluche: [PETATE.x - 4.5, PETATE.z + 0.5, 0.5], peque: [PETATE.x + 4.5, PETATE.z + 0.7, -0.5] } };
+export const LOS_DOS = { pozas: { peluche: [15.1, 99.5, 1.2], peque: [16.75, 100.7, 1.05] }, nacen: { peluche: [PETATE.x - 4.5, PETATE.z + 0.5, 0.5], peque: [PETATE.x + 4.5, PETATE.z + 0.7, -0.5] } };
 const VE = Object.fromEntries(Object.entries({ ...EN_LA_POZA, peque: LOS_DOS.pozas.peque }).map(([q, p]) => [q, sigue(q === 'chiquitin' ? [ASIENTO[0], ASIENTO[2]] : p, p[2])]));
 /** Lo que mueve la poza para tres-casa.js: por dónde va el brinco del pez (de 0 a 1), hace cuánto salpicó y cuánto, lo encogida que está la anémona y dónde anda el cangrejo. */
 const cosasDeLaPoza = (c, dura) => {
@@ -41,7 +41,7 @@ const cosasDeLaPoza = (c, dura) => {
 const pozas = {
   talla: 'abajo', fila: ['guia', 'camisita', 'chiquitin'], llega: { guia: 'loma', camisita: 'loma', chiquitin: 'milpa' }, cruce: { guia: 'loma', camisita: 'loma', chiquitin: 'milpa' },
   entra: { guia: [[12.4, 95.9], [16.4, 95.7]], camisita: [[12.4, 95.9]], chiquitin: [[22.4, 103.2]] }, sale: { guia: [[16.4, 95.7], [12.4, 95.9]], camisita: [[12.4, 95.9]], chiquitin: [[22.4, 103.2]] },
-  desde: { prado: { directo: 'sin salida', fila: ['guia', 'camisita', 'chiquitin'], entra: { guia: [[6.2, 100.6], [12.4, 96.6], [16.4, 95.7]], camisita: [[-3.2, 101.2], [0.6, 99.4], [6.6, 98.4], [12.6, 96.9]], chiquitin: [[9, 104.4], [16.4, 103.8], [22.4, 103.2]] } } },
+  desde: { prado: { directo: 'sin salida', fila: ['guia', 'camisita', 'chiquitin'], entra: { guia: [[4.6, 98.2], [7.4, 95.8], [12.4, 95.7], [16.4, 95.6]], camisita: [[-3.2, 101.2], [0.6, 99.2], [5, 96.6], [8.4, 95.7], [12.6, 95.9]], chiquitin: [[9, 104.4], [16.4, 103.8], [22.4, 103.2]] } } },
   estan: EN_LA_POZA, asiento: { chiquitin: [ASIENTO[0], ASIENTO[1], ASIENTO[2]] }, brinca: 0.5,
   hace: {
     guia(c, dura) {

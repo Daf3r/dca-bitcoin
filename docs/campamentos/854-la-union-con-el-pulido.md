@@ -31,3 +31,8 @@ Con la garza, la meta sube a 3.57 M en la tele: los tres animales de la costa sa
 
 ## Un choque del reino que no se veía
 El 16 de diciembre, a las 14:11, los hermanos atravesaban al cantero camino al prado. Desde el 878 en diciembre rodean al cartero, y el cantero dormía la siesta justo en ese paso. Ya pasaba antes de unir: la prueba miraba la plaza sin esperar a que bajaran los diez del reino, y a veces no lo veía. Ahora los espera, y en diciembre el cantero duerme detrás de los dos trompos, en [-32.8, 106] (`reino/guiones-reino.js: sobremesa`). El sitio lo puso el pulido ([879](879-lo-que-las-pruebas-encontraron.md)): el primero que se probó aquí, al otro lado de la mesa, lo tapaba el portal.
+
+## Las salinas, más chicas
+A las nueve, en la poza de la marea, Puppy y el más chico quedaban parados dentro de los estanques de sal, y los tres hermanos los cruzaban al llegar y al irse. Las salinas ocupaban el sitio entero de la milpa, que llega hasta la orilla de la poza.
+
+Ahora son cuatro estanques en vez de seis, corridos a la izquierda (`tortuga/milpa-plano.js`). Queda libre la franja junto a la poza: ahí se paran Puppy y el más chico, y los caminos de los cinco pasan por detrás o por delante de la sal, nunca por encima. Quien pesca, su canasto y el espantapájaros se corrieron con ellas. Lo cuenta `los_cinco_juntos MUNDO=tortuga` y se miró en una tira de cuadros, de las 9:00 a las 9:07.

@@ -50,8 +50,8 @@ export function lanchasDelHuerto(m, pon, { W, D, FILAS, y0 = () => 0 }) {
 }
 
 // ── Las salinas ──
-/** Los estanques: tres a lo ancho y dos a lo hondo, con sus bordos de lodo y tablas. [u0, u1, v0, v1]. */
-const ESTANQUES = [-4.55, -1.68, 1.68].flatMap((u, i) => [[u, [-1.98, 1.38, 4.55][i], -2.3, -0.18], [u, [-1.98, 1.38, 4.55][i], 0.18, 2.3]]);
+/** Los estanques: dos a lo ancho y dos a lo hondo, con sus bordos de lodo y tablas. [u0, u1, v0, v1]. */
+const ESTANQUES = [-2.62, 0.18].flatMap((u) => [[u, u + 2.44, -1.76, -0.18], [u, u + 2.44, 0.18, 1.76]]);
 /** Qué se ve cada temporada: el agua, y qué se hace. Las etapas llevan el nombre que ya usa la app para la milpa. */
 export const TEMPORADAS = {
   rastrojo: { agua: ['#f2dcd2', '#fff6ea'], hace: 'sal' }, // de diciembre a abril
@@ -63,26 +63,26 @@ export const TEMPORADAS = {
 /** La parcela entera. `aqui(u, v)` da [x, z] en el valle y `altura(x, z)` el suelo. */
 export function salinas(etapa, { aqui, altura, ry, an, al }) {
   const m = new Modelo(), az = semilla(77), { agua, hace } = TEMPORADAS[etapa] ?? TEMPORADAS.rastrojo, base = max(...[-1, 0, 1].flatMap((a) => [-1, 1].map((b) => altura(...aqui((a * an) / 2, (b * al) / 2))))) - 0.02;
-  const NX = 40, NZ = 24, dentro = (u, v) => max(...ESTANQUES.map(([a, b, c, d]) => min(u - a, b - u, v - c, d - v)));
+  const NX = 28, NZ = 20, dentro = (u, v) => max(...ESTANQUES.map(([a, b, c, d]) => min(u - a, b - u, v - c, d - v)));
   m.pon(...manta(NZ, NX, (j, i) => { const u = (i / NX - 0.5) * (an + 1.2), v = (j / NZ - 0.5) * (al + 1.1), o = 0.98 - (abs(u / (an / 2 + 0.6)) ** 6 + abs(v / (al / 2 + 0.55)) ** 6) ** (1 / 6), [x, z] = aqui(u, v), s = altura(x, z), q = dentro(u, v); return [x, o <= 0.01 ? min(s, base) - 0.18 : q > 0.06 ? base - 0.06 : base + 0.17 + (az() - 0.5) * 0.03, z, q > 0.06 ? '#b99a80' : ['#cfa77c', '#c2996f', '#d9b48a'][floor(az() * 3)]]; }));
   const pon = (u, v, f, y = base) => { const [x, z] = aqui(u, v); m.en({ x, y, z, ry }, f); };
   // El agua quieta de cada estanque: lisa, clara al centro; en seca, con su costra de sal a la orilla.
   for (const [k, [a, b, c, d]] of ESTANQUES.entries()) {
-    const seco = hace === 'sal' && k % 3 !== 1; pon((a + b) / 2, (c + d) / 2, () => { m.pon(...manta(4, 6, (i, j) => { const u = j / 6 - 0.5, v = i / 4 - 0.5, r = max(abs(u), abs(v)) * 2; return [u * (b - a), 0.055, v * (d - c), hace === 'sal' ? (seco ? (r > 0.6 ? '#ffffff' : '#f6e6dc') : r > 0.8 ? '#ffffff' : '#a9ded6') : entre(agua[1], agua[0], r)]; }));
-      if (hace === 'sal' && seco) { const n = k % 2 ? 3 : 4; for (let i = 0; i < n; i++) monton(m, ((i + 0.5) / n - 0.5) * (b - a) * 0.86, 0.05, ((i % 2) - 0.5) * 0.8, 0.86 + az() * 0.3); }
+    const seco = hace === 'sal' && k !== 1; pon((a + b) / 2, (c + d) / 2, () => { m.pon(...manta(4, 6, (i, j) => { const u = j / 6 - 0.5, v = i / 4 - 0.5, r = max(abs(u), abs(v)) * 2; return [u * (b - a), 0.055, v * (d - c), hace === 'sal' ? (seco ? (r > 0.6 ? '#ffffff' : '#f6e6dc') : r > 0.8 ? '#ffffff' : '#a9ded6') : entre(agua[1], agua[0], r)]; }));
+      if (hace === 'sal' && seco) { const n = k % 2 ? 3 : 4; for (let i = 0; i < n; i++) monton(m, ((i + 0.5) / n - 0.5) * (b - a) * 0.86, 0.05, ((i % 2) - 0.5) * 0.62, 0.86 + az() * 0.3); }
       if (hace === 'semilla') for (let i = 0; i < 3; i++) m.pon(new T.TorusGeometry(0.2 + i * 0.12, 0.018, 3, 14).rotateX(PI / 2), '#e8fff8', { x: (az() - 0.5) * 0.4, y: 0.08, z: (az() - 0.5) * 0.3 });
     });
   }
   // Las compuertas de tabla entre estanque y estanque, y el canal por donde entra el mar.
-  for (const [u, v] of [[-1.83, -1.2], [1.53, 1.1], [-1.83, 1.2], [1.53, -1.2]]) pon(u, v, () => { m.bloque(0.12, 0.62, 0.7, MAR.tronco, { y: 0.28, r: 0.03 }).bloque(0.16, 0.09, 0.92, MAR.tronco3, { y: 0.62, r: 0.03 }); for (const s of [-1, 1]) m.cil(0.06, 0.07, 0.8, MAR.tronco2, { y: 0.26, z: s * 0.4, n: 6 }); });
+  for (const [u, v] of [[0, -0.98], [0, 0.98]]) pon(u, v, () => { m.bloque(0.12, 0.62, 0.7, MAR.tronco, { y: 0.28, r: 0.03 }).bloque(0.16, 0.09, 0.92, MAR.tronco3, { y: 0.62, r: 0.03 }); for (const s of [-1, 1]) m.cil(0.06, 0.07, 0.8, MAR.tronco2, { y: 0.26, z: s * 0.4, n: 6 }); });
   // Lo de cada temporada, junto al bordo de adelante.
   if (hace === 'sal') {
-    pon(-3.1, 2.62, () => { for (const [x, z, s] of [[0, 0, 1], [0.62, 0.06, 0.92], [0.3, 0.02, 0.9]]) m.en({ x, y: x === 0.3 ? 0.62 : 0.12, z, s }, () => saco(m)); });
-    pon(0.2, 0.02, () => m.en({ y: 0.26, rz: 0.048 }, () => rastrillo(m))); pon(3.3, 2.6, () => { m.en({ y: 0.17 }, () => canasto(m, () => monton(m, 0, 0.32, 0, 0.62))); });
-  } else if (hace === 'cosecha') { pon(-3.2, 2.62, () => m.en({ y: 0.18 }, () => canasto(m, () => { for (let i = 0; i < 9; i++) m.en({ x: cos(i * 2.4) * 0.05 * i, y: 0.46, z: sin(i * 2.4) * 0.05 * i, ry: i * 2, s: 0.62 }, () => camaron(m)); }))); pon(-2.2, 2.66, () => m.en({ y: 0.18 }, () => canasto(m, () => { for (let i = 0; i < 5; i++) m.en({ x: (i - 2) * 0.13, y: 0.52, z: (i % 2) * 0.14, rz: 1.1, ry: i, s: 0.8 }, () => pescado(m)); }))); }
-  if (hace !== 'sal') { pon(3.6, 2.66, () => { for (const x of [-0.7, 0.7]) tronco(m, [[x, 0, 0], [x, 1.7, 0]], 0.06, { n: 6, nudos: 0 }); red(m, (a, b) => [(a - 0.5) * 1.4, 1.62 - 0.12 * sin(PI * a) - b * 1.05, 0.05 * sin(a * 7)], 6, 4, { r: 0.015 }); }); }
+    pon(-2.1, 2.06, () => { for (const [x, z, s] of [[0, 0, 1], [0.62, 0.06, 0.92], [0.3, 0.02, 0.9]]) m.en({ x, y: x === 0.3 ? 0.62 : 0.12, z, s }, () => saco(m)); });
+    pon(-1.2, 0, () => m.en({ y: 0.26, rz: 0.048 }, () => rastrillo(m))); pon(1.75, 2.06, () => { m.en({ y: 0.17 }, () => canasto(m, () => monton(m, 0, 0.32, 0, 0.62))); });
+  } else if (hace === 'cosecha') { pon(-2.2, -2.08, () => m.en({ y: 0.18 }, () => canasto(m, () => { for (let i = 0; i < 9; i++) m.en({ x: cos(i * 2.4) * 0.05 * i, y: 0.46, z: sin(i * 2.4) * 0.05 * i, ry: i * 2, s: 0.62 }, () => camaron(m)); }))); pon(-1.05, -2.1, () => m.en({ y: 0.18 }, () => canasto(m, () => { for (let i = 0; i < 5; i++) m.en({ x: (i - 2) * 0.13, y: 0.52, z: (i % 2) * 0.14, rz: 1.1, ry: i, s: 0.8 }, () => pescado(m)); }))); }
+  if (hace !== 'sal') { pon(1.7, 2.1, () => { for (const x of [-0.7, 0.7]) tronco(m, [[x, 0, 0], [x, 1.7, 0]], 0.06, { n: 6, nudos: 0 }); red(m, (a, b) => [(a - 0.5) * 1.4, 1.62 - 0.12 * sin(PI * a) - b * 1.05, 0.05 * sin(a * 7)], 6, 4, { r: 0.015 }); }); }
   // El ranchito de sombra, sobre el bordo del fondo; y dos cocoteros a los lados: el cocotal sigue detrás, con las palmeras del valle.
-  pon(3.4, -2.35, () => { for (const a of [-0.8, 0.8]) for (const b of [-0.42, 0.42]) m.cil(0.055, 0.07, 1.75, MAR.tronco2, { x: a, y: 0.86, z: b, n: 6 }); m.en({ y: 1.72 }, () => techoDePalma(m, 1.9, 1.1, 0.62, { a: 0.24, capas: 2, sem: 71, hoja: 0.3, fleco: 0.16, e: 5 })); });
+  pon(1.6, -1.95, () => { for (const a of [-0.8, 0.8]) for (const b of [-0.42, 0.42]) m.cil(0.055, 0.07, 1.75, MAR.tronco2, { x: a, y: 0.86, z: b, n: 6 }); m.en({ y: 1.72 }, () => techoDePalma(m, 1.9, 1.1, 0.62, { a: 0.24, capas: 2, sem: 71, hoja: 0.3, fleco: 0.16, e: 5 })); });
   return m.geometria();
 }
 /** Un montoncito de sal. */

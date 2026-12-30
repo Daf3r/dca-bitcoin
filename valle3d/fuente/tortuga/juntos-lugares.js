@@ -8,7 +8,7 @@ const ARENA = [[-9.4, 108.2], [-14.4, 111.6], [-22, 113.9], [-30, 114.9]], AL_FI
 const { pesca: _pesca, ...SIEMPRE } = VALLE;
 export const SITIO = {
   ...SIEMPRE,
-  pozas: { llega: 'norte', como: 'peque', en: LOS_DOS.pozas, desde: { prado: { directo: 'sin salida', entra: { peluche: [[-3.4, 101], [2, 99], [8, 98.6], [12.4, 98.6]], peque: [[1.2, 100], [7, 100.6], [13.4, 101.2]] } } }, via: { peluche: [[2.8, 97.6], [7.6, 97], [12.6, 98.4]], peque: [[2.8, 97.6], [7.6, 98.4], [13.4, 101.2]] } },
+  pozas: { llega: 'norte', como: 'peque', en: LOS_DOS.pozas, desde: { prado: { directo: 'sin salida', entra: { peluche: [[-3.4, 101], [0.6, 99.2], [5, 96.6], [8.6, 95.7], [12.8, 96], [14.6, 97.2]], peque: [[1.2, 103], [8, 104.2], [15.4, 104], [16.8, 102.4]] } } }, via: { peluche: [[2.8, 97.4], [7.4, 95.7], [12.6, 95.9], [14.4, 97.2]], peque: [[2.8, 97.4], [7.4, 95.7], [12.6, 95.9], [15.6, 96.6], [16.6, 98.4]] } },
   nacen: { llega: 'nacen', como: 'peque', en: LOS_DOS.nacen, desde: { prado: { directo: 'sin salida', entra: { peluche: [...ARENA, ...POR_DELANTE], peque: [[-2.4, 106.4], ...ARENA, ...AL_FILO] } } }, via: { peluche: POR_DELANTE, peque: AL_FILO } },
 };
 export { JUEGOS } from '../juntos-lugares.js';

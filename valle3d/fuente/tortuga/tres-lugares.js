@@ -35,7 +35,8 @@ export const POR = {};
 export const ATAJO = { ...VALLE.ATAJO, trampa: V(...VALLE.ATAJO.trampa), frente: V(...VALLE.ATAJO.frente), salen: {} };
 /** Entre la milpa y la loma está la poza de la marea (pozas.js): se le da la vuelta por la izquierda. Al tronco de mar se va por la arena, por fuera de la plaza, que a esa hora está llena. */
 Object.assign(VALLE.PLANO.CRUCES, { nacen: [-30, 114.9] });
-{ const l = VALLE.PLANO.CAMINOS, i = l.findIndex(([a, b]) => a === 'milpa' && b === 'loma'); l.splice(i, 1, ['milpa', 'loma', [15.6, 104], [12.6, 100.8], [11.2, 97.2]]); }
+{ const l = VALLE.PLANO.CAMINOS, i = l.findIndex(([a, b]) => a === 'milpa' && b === 'loma'); l.splice(i, 1, ['milpa', 'loma', [16.4, 104], [14.8, 100.6], [14.6, 97.6], [12.4, 95.7]]); }
+{ const l = VALLE.PLANO.CAMINOS, i = l.findIndex(([a, b]) => a === 'prado' && b === 'loma'); l.splice(i, 1, ['prado', 'loma', [3.6, 99.8], [5.4, 96.4]]); } // por fuera de quien trabaja las salinas
 VALLE.PLANO.CAMINOS.push(['patio', 'norte', [-8.2, 83.6], [-5.8, 88.3], [-2.5, 87.1], [-1.6, 92], [-1.4, 96]], ['norte', 'nacen', [-7.4, 103.4], [-9.4, 108], [-14.4, 111.6], [-22, 113.9]]);
 /** (832) Con el portal puesto, el cartero espera al guía justo donde pasaban al salir de la siesta: le dan la vuelta por delante. */
 const POR_DELANTE = { false: [[-35.4, 100.8], [-32, 103.6], [-26.5, 104.7], [-21.8, 104.2]], true: [[-35.4, 100.8], [-33.4, 103.5], [-30.4, 105.4], [-27.4, 107], [-23, 106.2], [-19.6, 104.4]] };
@@ -79,7 +80,7 @@ delete RATOS.pesca; delete RATOS.atardecer;
   } } };
 }
 /** De la poza al prado se va por la loma; el chiquitín, que está del otro lado, por delante. */
-const DE_LA_POZA = { directo: 'sin salida', fila: ['camisita', 'guia', 'chiquitin'], entra: { camisita: [[12.4, 96.4], [5.4, 97.6], [-0.6, 100], [-2.8, 102]], guia: [[16.4, 95.7], [12.4, 96.2], [6.4, 98.2], [2.6, 100.8]], chiquitin: [[22.4, 103.2], [16.4, 104], [9, 104.4]] } };
+const DE_LA_POZA = { directo: 'sin salida', fila: ['camisita', 'guia', 'chiquitin'], entra: { camisita: [[12.4, 95.9], [7.6, 95.7], [4.6, 97.6], [-0.6, 100], [-2.8, 102]], guia: [[16.4, 95.6], [12.4, 95.7], [7.4, 95.7], [4.6, 98.2], [2.6, 100.8]], chiquitin: [[22.4, 103.2], [16.4, 104], [9, 104.4]] } };
 for (const r of Object.keys(RATOS)) if (RATOS[r].prado) RATOS[r] = { ...RATOS[r], desde: { ...RATOS[r].desde, pozas: DE_LA_POZA } };
 /** A las nueve, la poza; al atardecer, las tortuguitas. */
 export const DIA = VALLE.DIA.map(([r, ...h]) => [{ pesca: 'pozas', atardecer: 'nacen' }[r] ?? r, ...h]);
