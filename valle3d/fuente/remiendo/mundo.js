@@ -50,7 +50,7 @@ export const RUTA_GLOBO = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-4
 /** El rey es más alto que la montaña de siempre: un poco más de cielo, para que su bandera no quede cortada (en 1920 × 1080, con la barra de abajo). */
 export const ENCUADRE = 924;
 /** Y en la tele, más: la estrella, la bandera y el guardián dorado llegan más alto que ninguna otra montaña. En la cumbre los tres están a la izquierda, entre la placa del saldo y el cartel. */
-export const TELE = { alto: 1116, paseo: { cumbre: [1.3, -0.6, -0.8], escuela: [1.42, 0, 2.2] } };
+export const TELE = { alto: 1116, paseo: { cumbre: [1.3, -0.6, -0.8], cena: [1.24, 0, -4], escuela: [1.42, 0, 2.2] } };
 /** (711) La del velero de la maqueta: más atrás que en el valle, que aquí el cerro sale más al naciente. */
 export const VUELTA_VELERO = [89, -52, 7, 28];
 /** (666) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 331 m, contra 178 del valle. */

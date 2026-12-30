@@ -68,7 +68,13 @@ export function tablado(m, { baja: sube, ancho: W, fondo: F, grada, pata: [px, p
 export function tablita(m, f = [[-0.7, -0.62], [0.1, -0.1], [0.5, 0.3]], monte = '#aab8c6') {
   const W = 4.4, H = 2.9, Y = 3.1;
   for (const l of [-1, 1]) m.cil(0.13, 0.16, 4.7, CAFE, { x: l * (W / 2 + 0.05), y: 2.35, z: -0.06, n: 9 });
-  m.bloque(W + 0.3, H + 0.3, 0.16, '#a8673c', { y: Y, z: -0.05, r: 0.06 }).caja(W, H, 0.06, '#fff4de', { y: Y, z: 0.05 });
+  // (878) Cinco tablas con dos travesaños y sus clavos: desde la cumbre se mira por la espalda, y era una plancha lisa.
+  for (let i = 0; i < 5; i++) m.bloque(W + 0.3 - (i % 2) * 0.08, (H + 0.3) / 5 - 0.03, 0.16, ['#a8673c', '#96582f', '#b5754a'][(i * 2) % 3], { y: Y + ((i - 2) * (H + 0.3)) / 5, z: -0.05, r: 0.04 });
+  for (const l of [-1, 1]) {
+    m.bloque(0.3, H + 0.1, 0.1, '#7d4a2b', { x: l * 1.45, y: Y, z: -0.17, r: 0.03 });
+    for (let i = 0; i < 5; i++) m.cil(0.045, 0.045, 0.04, '#d8c9a8', { x: l * 1.45 + (i % 2 ? 0.06 : -0.06), y: Y + ((i - 2) * (H + 0.3)) / 5, z: -0.23, rx: PI / 2, n: 7 });
+  }
+  m.caja(W, H, 0.06, '#fff4de', { y: Y, z: 0.05 });
   for (const l of [-1, 1]) m.en({ y: Y + H / 2 + 0.34, z: 0.02, rx: l * 0.5 }, () => m.bloque(W + 1, 0.12, 0.86, '#c4522f', { z: l * 0.36, r: 0.05 }));
   const placa = (pts, c, z) => m.pon(new T.ShapeGeometry(new T.Shape(pts.map(([x, y]) => new T.Vector2((x * W) / 2, Y + (y * H) / 2)))), c, { z });
   placa([[-0.98, -0.97], [0.98, -0.97], [0.98, -0.3], [0.5, -0.2], [0, -0.34], [-0.5, -0.24], [-0.98, -0.34]], '#9ccc74', 0.085);
