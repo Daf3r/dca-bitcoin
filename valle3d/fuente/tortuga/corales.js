@@ -57,7 +57,7 @@ export const gorgonia = hecho('coral', function gorgonia(m, s, [c, c2], sem = 1,
 export const astas = hecho('coral', function astas(m, s, [c, c2], sem = 1, veces = 3, pies = 4) {
   const az = semilla(sem * 53 + 11), cal = '#fff3e0', rama = (p, d, l, r, k) => {
     const q = p.map((e, i) => e + d[i] * l), me = [mezcla(p[0], q[0], 0.5) + d[0] * 0.12, mezcla(p[1], q[1], 0.5) - 0.08 * l, mezcla(p[2], q[2], 0.5) + d[2] * 0.05], t0 = 1 - k / veces;
-    m.tubo([p, me, q], (t) => r * (1 - 0.24 * t), (x, y, z) => mez(mez(c, c2, t0 * 0.8), k ? mez(c, c2, t0 + 0.3) : cal, tope(hypot(x - p[0], y - p[1], z - p[2]) / l) ** 1.4), { n: k > 1 ? 7 : 5, tramos: 3, tapas: false });
+    m.tubo([p, me, q], (t) => r * (1 - 0.24 * t), (x, y, z) => mez(mez(c, c2, t0 * 0.8), k ? mez(c, c2, t0 + 0.3) : cal, tope(hypot(x - p[0], y - p[1], z - p[2]) / l) ** 1.4), { n: k > 1 ? 7 : 5, tramos: k > 1 ? 3 : 2, tapas: false });
     if (!k) { m.esfera(r * 0.8, cal, { x: q[0], y: q[1], z: q[2], n: 6, m: 5 }); return; }
     const n = k === veces ? 3 : 2, g0 = az() * ARO; for (let i = 0; i < n; i++) { const a = g0 + (i / n) * ARO + (az() - 0.5) * 0.7, ab = 0.56 + az() * 0.2, b = [d[0] * 0.9 + cos(a) * ab, d[1] + 0.34, d[2] * 0.9 + sin(a) * ab * 0.8], L = hypot(...b); rama(q, b.map((e) => e / L), l * (0.72 + az() * 0.12), r * 0.74, k - 1); }
     // Los nudos donde nacerá la próxima rama.

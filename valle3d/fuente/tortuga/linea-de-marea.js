@@ -24,7 +24,7 @@ function sargazo(m, az, s) {
       return [c * r - d * (q + g * L), max(0.015, h * (1 - u) ** 1.2 + 0.045 * sin(u * 8 + f) + (k === 1 ? 0.035 : 0)), (d * r + c * (q + g * L)) * 0.62, k === 1 ? lomo : hondo];
     }, true));
   }
-  for (let i = 0; i < 4; i++) { const a = az() * PI * 2, r = (0.1 + az() * 0.36) * s; m.pon(new T.OctahedronGeometry(0.055 + az() * 0.02, 1), '#d8b858', { x: cos(a) * r, y: 0.1, z: sin(a) * r * 0.6 }); }
+  for (let i = 0; i < 4; i++) { const a = az() * PI * 2, r = (0.1 + az() * 0.36) * s; m.pon(new T.OctahedronGeometry(0.062 + az() * 0.02), '#d8b858', { x: cos(a) * r, y: 0.1, z: sin(a) * r * 0.6 }); }
 }
 /** `suelo(x, z)`, lo alto de la arena; `m`, un modelo que ya sabe qué le toca (vida-playa.js). */
 export function lineaDeMarea(m, suelo) {

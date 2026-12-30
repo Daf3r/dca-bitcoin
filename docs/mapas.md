@@ -80,20 +80,20 @@ Todas las herramientas de `valle3d/` dibujan el mapa que diga `MUNDO`; sin él, 
 - **Lo raro**: Nochebuena con lluvia, que es lo que más pesa; una noche sin luz; las fechas con mucha gente.
 
 ## En qué va cada uno
-Al 29 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`.
+Al 30 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`.
 
 | | El valle | El reino | El remendado | La tortuga |
 |---|---|---|---|---|
 | Montaña, campamentos y pueblo | Sí | Sí [651 a 653] | Sí [661, 662, 667] | En rama [830] |
 | Diez vecinos propios | Los de siempre | Sí [720] | Sí [665, 666] | En rama [831] |
 | Los hermanos y Puppy | Sí | Sí [680] | Sí [686] | En rama [832, 833] |
-| Fiestas | Sí | Sí [654] | Sí [669] | Falta |
-| Textura media | En rama [869] | En rama [869] | En rama [869] | En rama [835] |
-| Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | La recibe del pulido |
-| La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | Faltan sus colores |
-| El paisaje «bien pro» | En rama [873] | En rama [874] | En rama [875] | Falta |
+| Fiestas | Sí | Sí [654] | Sí [669] | A medias, en rama; faltan sus diez vecinos en las fechas |
+| Textura media | En rama [869] | En rama [869] | En rama [869] | En rama [835, 844] |
+| Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | En rama, con telas propias [844] |
+| La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | En rama, con sus colores [840] |
+| El paisaje «bien pro» | En rama [873] | En rama [874] | En rama [875] | En rama [840, 842, 844] |
 | Tren propio | En rama [876] | En rama [876] | En rama [876] | Falta proponerlo |
-| Barrido de lo liso | Hecho; queda corregir | Hecho; queda corregir | Hecho; queda corregir | Hecho; queda corregir |
+| Barrido de lo liso | Hecho; queda corregir | Hecho; queda corregir | Hecho; queda corregir | Corregido, en rama [844] |
 | El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Falta |
 | Las veinte tomas nuevas de la tele | Aprobadas, por montar | Aprobadas, por montar | Aprobadas, por montar | Falta |
 

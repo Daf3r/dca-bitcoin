@@ -25,7 +25,7 @@ Cada cinco minutos se para frente al pueblo. Una vez **saluda** con las dos alet
 - **Bajo el agua**: las aletas pasan poco a poco de su color al del mar, sin el turquesa encendido de antes.
 - **El pecho** lleva las placas del peto hasta el cuello, y una franja mojada abajo cuando se alza.
 - **El velero del horizonte** va sesenta metros más lejos (`tortuga/laguna.js`): pasaba por donde ella nada. Se ve del mismo tamaño.
-- **Los delfines** dejan de saltar cuando ella se para a la derecha.
+- **Los delfines** dejan de saltar cuando ella se para a la derecha. (Los de hoy y su plan del día, en el [844](844-nada-liso-en-la-tortuga.md).)
 
 ## Para quien siga
 - **Un lugar nuevo** se arma con `sitio(…)`: dónde se para, su vuelta y por dónde bucea. Mira primero que desde la portada no la tapen el humo del tren ni un techo.

@@ -10,16 +10,18 @@ import { hecho, semilla } from './util.js';
 const { sin, cos, abs, PI, max } = Math, ARO = PI * 2;
 /** Una pieza suelta (piedra, concha) con sus colores, teñidos de `c`. */
 const pinta = (m, g, c, donde) => { const k = new T.Color(c), v = g.attributes.color, a = new Float32Array(v.count * 3); for (let i = 0; i < v.count; i++) { a[i * 3] = v.getX(i) * k.r; a[i * 3 + 1] = v.getY(i) * k.g; a[i * 3 + 2] = v.getZ(i) * k.b; } m.pon(g, a, donde); };
+// La espiga son cientos de escamitas de cinco centímetros: con ocho caras cada una se ven igual.
+const ESCAMA = new T.OctahedronGeometry(1.12);
 /** Avena de mar: tallos altos que se doblan todos para el mismo lado, con su espiga colgando, y hojas de cinta al pie. `n` tallos en un ruedo de `r`. */
 export const avenaDeMar = hecho('hoja', function avenaDeMar(m, X, Z, { n = 11, r = 1.5, alto = 2.1, sem = 1, viento = 0.6 } = {}) {
   const az = semilla(834 + sem);
   for (let i = 0; i < n; i++) {
     const a = i * 2.4, q = r * ((i + 0.5) / n) ** 0.6, x = X + cos(a) * q * 1.25, z = Z + sin(a) * q * 0.7, y = altura(x, z), h = alto * (0.72 + az() * 0.4), g = viento + (az() - 0.5) * 0.5, c = cos(g), s = sin(g), d = h * (0.34 + az() * 0.16);
     const P = [[0, -0.05, 0], [0.12 * d, h * 0.45, 0], [0.45 * d, h * 0.84, 0], [d, h * 0.98, 0], [d * 1.32, h * 0.86, 0]].map(([u, v]) => [x + u * c, y + v, z - u * s]);
-    m.tubo(P, (t) => 0.034 - 0.018 * t, (_x, t) => (t > 0.5 ? '#d9c078' : '#a9b36a'), { n: 4, tramos: 7, tapas: false });
+    m.tubo(P, (t) => 0.034 - 0.018 * t, (_x, t) => (t > 0.5 ? '#d9c078' : '#a9b36a'), { n: 4, tramos: 7, tapas: false, de: 'algodon' });
     // La espiga: escamitas planas, de dos en dos, más grandes en medio.
     const k = new T.CatmullRomCurve3(P.map((p) => new T.Vector3(...p)));
-    for (let j = 0; j < 14; j++) { const u = j / 13, t = 0.5 + u * 0.5, p = k.getPoint(t), w = 0.052 + 0.07 * sin(PI * (0.1 + 0.8 * u)), l = j % 2 ? 1 : -1; m.esfera(1, ['#efd696', '#e2bf78', '#d2ab63'][j % 3], { x: p.x + c * w * 0.5 - s * w * 0.75 * l, y: p.y - w * 0.95, z: p.z - s * w * 0.5 - c * w * 0.75 * l, sx: w * 0.5, sy: w * 1.5, sz: w * 0.34, ry: g, rz: 0.45, n: 5 }); }
+    for (let j = 0; j < 14; j++) { const u = j / 13, t = 0.5 + u * 0.5, p = k.getPoint(t), w = 0.052 + 0.07 * sin(PI * (0.1 + 0.8 * u)), l = j % 2 ? 1 : -1; m.pon(ESCAMA, ['#efd696', '#e2bf78', '#d2ab63'][j % 3], { x: p.x + c * w * 0.5 - s * w * 0.75 * l, y: p.y - w * 0.95, z: p.z - s * w * 0.5 - c * w * 0.75 * l, sx: w * 0.5, sy: w * 1.5, sz: w * 0.34, ry: g, rz: 0.45 }); }
     for (let j = 0; j < 3; j++) { const b = g + (az() - 0.5) * 2.2, L = 0.7 + az() * 0.55, cb = cos(b), sb = sin(b), w = 0.05; const f = (lado) => manta(5, 1, (u, v) => { const t = u / 5, an = w * (1 - t ** 2.2) * (v - 0.5) * 2, D = L * (0.2 * t + 0.72 * t * t), H = L * (1.25 * t - 0.72 * t * t); return [x + D * cb + an * sb, y + H - 0.03, z - D * sb + an * cb, t > 0.6 ? '#d3c882' : j % 2 ? '#8fa65c' : '#a9b86a']; }, lado); m.pon(...f(true)).pon(...f(false)); }
   }
 });

@@ -13,15 +13,15 @@ export const huella = (m, s) => { m.pon(new T.RingGeometry(0.9, 1.2, 12, 1, PI *
 export function cangrejo(m, { C = '#e2492f', C2 = '#ff8a5e', alza = 0.5 } = {}) {
   const CLARO = '#ffd9b8', cascara = (x, y, z) => (ruido(x * 7 + 3, z * 8 + y * 5) > 0.7 ? '#b8331f' : y > 0.25 && ruido(x * 13 + 1, z * 12) > 0.74 ? '#ffb48c' : y > 0 ? C2 : C);
   m.es('escama', () => {
-    m.esfera(1, cascara, { y: 0.27, sx: 0.58, sy: 0.22, sz: 0.4, n: 18 }).esfera(1, CLARO, { y: 0.2, z: 0.03, sx: 0.5, sy: 0.17, sz: 0.36, n: 14 });
+    m.esfera(1, cascara, { y: 0.27, sx: 0.58, sy: 0.22, sz: 0.4, n: 15 }).esfera(1, CLARO, { y: 0.2, z: 0.03, sx: 0.5, sy: 0.17, sz: 0.36, n: 9 });
     for (const l of [-1, 1]) {
-      for (let i = 0; i < 4; i++) { const z = 0.2 - i * 0.15, f = z * 1.75 + 0.02, g = 0.92 - 0.05 * Math.abs(i - 1.2); m.tubo([[0.42 * l, 0.22, z], [0.68 * l, 0.36 - 0.02 * i, f * 0.85], [0.9 * l, 0.24, f * 1.1], [(g + 0.16) * l, 0.0, f * 1.3]], (t) => 0.064 - 0.044 * t, (_x, y) => (y < 0.1 ? '#8f2a1c' : C), { n: 6, tramos: 8 }); }
+      for (let i = 0; i < 4; i++) { const z = 0.2 - i * 0.15, f = z * 1.75 + 0.02, g = 0.92 - 0.05 * Math.abs(i - 1.2); m.tubo([[0.42 * l, 0.22, z], [0.68 * l, 0.36 - 0.02 * i, f * 0.85], [0.9 * l, 0.24, f * 1.1], [(g + 0.16) * l, 0.0, f * 1.3]], (t) => 0.064 - 0.044 * t, (_x, y) => (y < 0.1 ? '#8f2a1c' : C), { n: 5, tramos: 6 }); }
       for (let i = 0; i < 4; i++) { const a = 0.95 + i * 0.3; m.cil(0.004, 0.036, 0.1, C, { x: 0.55 * Math.sin(a) * l, y: 0.28, z: 0.39 * Math.cos(a), rz: -1.3 * Math.sin(a) * l, rx: 1.3 * Math.cos(a), n: 5 }); }
-      const k = l > 0 ? 1.25 : 0.95, y = 0.44 + alza * (l > 0 ? 0.3 : 0.05); m.tubo([[0.4 * l, 0.27, 0.24], [0.68 * l, 0.32, 0.4], [0.66 * l, y, 0.48]], (t) => 0.06 + 0.02 * t, C, { n: 7, tramos: 7 });
-      m.en({ x: 0.66 * l, y, z: 0.49, s: k, rz: -0.25 * l }, () => { m.esfera(1, cascara, { y: 0.1, sx: 0.155, sy: 0.18, sz: 0.11, n: 12 }); for (const q of [-1, 1]) m.tubo([[0.08 * q, 0.17, 0], [0.145 * q, 0.31, 0], [0.028 * q, 0.44, 0]], (t) => 0.07 - 0.055 * t, (_x, h) => (h > 0.36 ? CLARO : C2), { n: 7, tramos: 7 }); });
+      const k = l > 0 ? 1.25 : 0.95, y = 0.44 + alza * (l > 0 ? 0.3 : 0.05); m.tubo([[0.4 * l, 0.27, 0.24], [0.68 * l, 0.32, 0.4], [0.66 * l, y, 0.48]], (t) => 0.06 + 0.02 * t, C, { n: 6, tramos: 5 });
+      m.en({ x: 0.66 * l, y, z: 0.49, s: k, rz: -0.25 * l }, () => { m.esfera(1, cascara, { y: 0.1, sx: 0.155, sy: 0.18, sz: 0.11, n: 12 }); for (const q of [-1, 1]) m.tubo([[0.08 * q, 0.17, 0], [0.145 * q, 0.31, 0], [0.028 * q, 0.44, 0]], (t) => 0.07 - 0.055 * t, (_x, h) => (h > 0.36 ? CLARO : C2), { n: 6, tramos: 5 }); });
     }
   });
-  for (const l of [-1, 1]) m.cil(0.028, 0.036, 0.24, C, { x: 0.15 * l, y: 0.56, z: 0.24, n: 7 }).esfera(0.1, '#ffffff', { x: 0.15 * l, y: 0.72, z: 0.25, n: 12 }).esfera(0.056, MAR.tinta, { x: 0.145 * l, y: 0.725, z: 0.325, n: 10 }).esfera(0.017, '#ffffff', { x: 0.165 * l, y: 0.75, z: 0.375, n: 6 }).esfera(0.055, '#ff8f78', { x: 0.26 * l, y: 0.29, z: 0.352, sz: 0.35, ry: 0.5 * l, n: 12 });
+  for (const l of [-1, 1]) m.cil(0.028, 0.036, 0.24, C, { x: 0.15 * l, y: 0.56, z: 0.24, n: 7 }).esfera(0.1, '#ffffff', { x: 0.15 * l, y: 0.72, z: 0.25, n: 10 }).esfera(0.056, MAR.tinta, { x: 0.145 * l, y: 0.725, z: 0.325, n: 8 }).esfera(0.017, '#ffffff', { x: 0.165 * l, y: 0.75, z: 0.375, n: 6 }).esfera(0.055, '#ff8f78', { x: 0.26 * l, y: 0.29, z: 0.352, sz: 0.35, ry: 0.5 * l, n: 7 });
   m.tubo([[-0.08, 0.29, 0.405], [0, 0.25, 0.425], [0.08, 0.29, 0.405]], 0.018, MAR.tinta, { n: 5, tramos: 6 });
 }
 /** Todo en su sitio. `suelo(x, z)`: la altura de la arena. */

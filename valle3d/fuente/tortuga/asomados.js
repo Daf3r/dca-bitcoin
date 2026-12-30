@@ -16,21 +16,21 @@ export const VECINOS = [
 function cangrejo(m, C, C2) {
   const CLARO = '#ffe0c4';
   m.es('escama', () => {
-    m.esfera(1, (_x, y) => (y > 0.1 ? C2 : C), { y: 0.02, sx: 0.6, sy: 0.4, sz: 0.44, n: 16 }).esfera(1, CLARO, { y: -0.08, z: 0.06, sx: 0.5, sy: 0.34, sz: 0.42, n: 12 });
-    for (const l of [-1, 1]) { m.tubo([[0.44 * l, 0.02, 0.2], [0.78 * l, 0.12, 0.34], [0.86 * l, 0.26, 0.36]], 0.085, C, { n: 6, tramos: 5 }); m.en({ x: 0.88 * l, y: 0.36, z: 0.36, rz: -0.35 * l, rx: 0.2 }, () => { m.esfera(1, C2, { sx: 0.2, sy: 0.2, sz: 0.14, n: 9 }); for (const q of [-1, 1]) m.tubo([[0.1 * q, 0.1, 0], [0.18 * q, 0.27, 0.02], [0.03 * q, 0.42, 0.02]], (t) => 0.085 - 0.065 * t, C, { n: 6, tramos: 5 }); }); }
+    m.esfera(1, (_x, y) => (y > 0.1 ? C2 : C), { y: 0.02, sx: 0.6, sy: 0.4, sz: 0.44, n: 13 }).esfera(1, CLARO, { y: -0.08, z: 0.06, sx: 0.5, sy: 0.34, sz: 0.42, n: 9 });
+    for (const l of [-1, 1]) { m.tubo([[0.44 * l, 0.02, 0.2], [0.78 * l, 0.12, 0.34], [0.86 * l, 0.26, 0.36]], 0.085, C, { n: 5, tramos: 4 }); m.en({ x: 0.88 * l, y: 0.36, z: 0.36, rz: -0.35 * l, rx: 0.2 }, () => { m.esfera(1, C2, { sx: 0.2, sy: 0.2, sz: 0.14, n: 7 }); for (const q of [-1, 1]) m.tubo([[0.1 * q, 0.1, 0], [0.18 * q, 0.27, 0.02], [0.03 * q, 0.42, 0.02]], (t) => 0.085 - 0.065 * t, C, { n: 5, tramos: 4 }); }); }
   });
-  for (const l of [-1, 1]) m.cil(0.04, 0.05, 0.26, C, { x: 0.2 * l, y: 0.46, z: 0.2, n: 6 }).esfera(0.15, '#ffffff', { x: 0.2 * l, y: 0.66, z: 0.22, n: 11 }).esfera(0.088, MAR.tinta, { x: 0.19 * l, y: 0.665, z: 0.325, n: 9 }).esfera(0.03, '#ffffff', { x: 0.225 * l, y: 0.71, z: 0.4, n: 5 }).esfera(0.075, '#ff9d88', { x: 0.36 * l, y: 0.1, z: 0.36, sz: 0.4, ry: 0.6 * l, n: 8 });
-  m.tubo([[-0.11, 0.1, 0.46], [0, 0.045, 0.485], [0.11, 0.1, 0.46]], 0.024, MAR.tinta, { n: 5, tramos: 5 });
+  for (const l of [-1, 1]) m.cil(0.04, 0.05, 0.26, C, { x: 0.2 * l, y: 0.46, z: 0.2, n: 6 }).esfera(0.15, '#ffffff', { x: 0.2 * l, y: 0.66, z: 0.22, n: 9 }).esfera(0.088, MAR.tinta, { x: 0.19 * l, y: 0.665, z: 0.325, n: 7 }).esfera(0.03, '#ffffff', { x: 0.225 * l, y: 0.71, z: 0.4, n: 5 }).esfera(0.075, '#ff9d88', { x: 0.36 * l, y: 0.1, z: 0.36, sz: 0.4, ry: 0.6 * l, n: 6 });
+  m.tubo([[-0.11, 0.1, 0.46], [0, 0.045, 0.485], [0.11, 0.1, 0.46]], 0.024, MAR.tinta, { n: 4, tramos: 4 });
 }
 /** Un pez de arrecife, de pie en su tubo: se le ven la cara, las aletas de los lados y la de arriba. */
 function pez(m, C, C2) {
   m.es('escama', () => {
-    m.torno([[0.02, 0.86], [0.2, 0.82], [0.36, 0.66], [0.44, 0.4], [0.43, 0.05], [0.36, -0.4], [0.2, -0.9]].reverse(), (_x, y, z) => (Math.abs(y - 0.12) < 0.1 || Math.abs(y + 0.36) < 0.1 ? C2 : z > 0.24 ? '#fff3dc' : C), { sz: 0.86, n: 16 });
-    for (const l of [-1, 1]) for (let i = 0; i < 4; i++) { const a = -0.5 + i * 0.42; m.tubo([[0.4 * l, 0.0, 0.05], [(0.4 + 0.22 * cos(a)) * l, 0.22 * sin(a), 0.02], [(0.4 + 0.4 * cos(a)) * l, 0.4 * sin(a), -0.04]], (t) => 0.05 + 0.035 * t, i % 2 ? C2 : C, { n: 5, tramos: 4 }); }
+    m.torno([[0.02, 0.86], [0.2, 0.82], [0.36, 0.66], [0.44, 0.4], [0.43, 0.05], [0.36, -0.4], [0.2, -0.9]].reverse(), (_x, y, z) => (Math.abs(y - 0.12) < 0.1 || Math.abs(y + 0.36) < 0.1 ? C2 : z > 0.24 ? '#fff3dc' : C), { sz: 0.86, n: 13 });
+    for (const l of [-1, 1]) for (let i = 0; i < 4; i++) { const a = -0.5 + i * 0.42; m.tubo([[0.4 * l, 0.0, 0.05], [(0.4 + 0.22 * cos(a)) * l, 0.22 * sin(a), 0.02], [(0.4 + 0.4 * cos(a)) * l, 0.4 * sin(a), -0.04]], (t) => 0.05 + 0.035 * t, i % 2 ? C2 : C, { n: 4, tramos: 3 }); }
     for (let i = 0; i < 4; i++) m.tubo([[0, 0.52 - i * 0.24, -0.26], [0, 0.6 - i * 0.24, -0.5 - 0.06 * (i % 2)]], (t) => 0.07 - 0.03 * t, C2, { n: 5, tramos: 2 });
   });
-  for (const l of [-1, 1]) m.esfera(0.17, '#ffffff', { x: 0.25 * l, y: 0.56, z: 0.22, n: 11 }).esfera(0.1, MAR.tinta, { x: 0.27 * l, y: 0.565, z: 0.335, n: 9 }).esfera(0.034, '#ffffff', { x: 0.3 * l, y: 0.615, z: 0.42, n: 5 });
-  m.pon(new T.TorusGeometry(0.08, 0.036, 6, 12), '#ff9d88', { y: 0.36, z: 0.375, rx: -0.12 });
+  for (const l of [-1, 1]) m.esfera(0.17, '#ffffff', { x: 0.25 * l, y: 0.56, z: 0.22, n: 9 }).esfera(0.1, MAR.tinta, { x: 0.27 * l, y: 0.565, z: 0.335, n: 7 }).esfera(0.034, '#ffffff', { x: 0.3 * l, y: 0.615, z: 0.42, n: 5 });
+  m.pon(new T.TorusGeometry(0.08, 0.036, 5, 10), '#ff9d88', { y: 0.36, z: 0.375, rx: -0.12 });
 }
 const PINTA = { cangrejo: [['#e2492f', '#ff8a5e'], ['#d9476b', '#ff9ab0'], ['#e07a1f', '#ffc06a']], pez: [['#ffc22e', '#2f86d6'], ['#2fa8d8', '#ffd35a'], ['#ff8a4c', '#fff3dc']] };
 export function asomados() {
