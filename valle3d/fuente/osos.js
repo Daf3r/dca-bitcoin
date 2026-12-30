@@ -964,7 +964,7 @@ function pliegues(g, sentado) {
 /** (870) La piel de los osos es lisa y su ropa, de tela. Ningún color sale quemado ni con brillo de barniz: la luz se reparte por la forma. */
 const materialOso = (op = {}, cabeza = '', brillo = '') => mate(op, {
   liso: true, // (869) el grano del paisaje no les toca: la tela de la ropa va aquí, pegada al oso aunque se doble
-  cabezaV: 'attribute vec4 piel; varying vec4 vOso; varying vec3 vBind;', vertice: 'vOso = vec4(piel.x*255., piel.yzw); vBind = position;',
+  cabezaV: 'attribute vec4 piel; attribute float talla; varying vec4 vOso; varying vec3 vBind;', vertice: 'vOso = vec4(piel.x*255., piel.yzw); vBind = position*(talla > 0. ? talla : 1.);', // `talla`: una-pieza.js
   color: `
   float hondo = vOso.w; int capaO = int(vOso.x + .5);
   if (capaO > 0 && capaO < 200) {

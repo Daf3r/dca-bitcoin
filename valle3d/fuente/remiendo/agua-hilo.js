@@ -63,9 +63,9 @@ export const DE_HILO = {
 /** Lo que sujeta la tela: un botón cosido cada tanto, a un lado y al otro, y una regla de costura puesta de orilla a orilla, que hace de puentecito. Va con las piedras del río. */
 export function sujeta(m, puntos, altura) {
   const lado = (i, u) => { const q = puntos[i], l = Math.hypot(q.w.x, q.w.z) || 1; return [q.p.x + (q.w.x / l) * u, q.p.z + (q.w.z / l) * u, q]; };
-  [[5, -1, '#e9a24a'], [13, -1, '#efe2c6'], [22, 1, '#e9a24a'], [27, -1, '#7a55b0'], [31, 1, '#2a8a60']].forEach(([i, l, c]) => {
-    const [x, z] = lado(i, l * 1.62), e = 0.4, nx = altura(x - e, z) - altura(x + e, z), nz = altura(x, z - e) - altura(x, z + e), y = altura(x, z);
-    botonGrande(m, x, y + 0.1, z, 0.36, [c, c], { rx: Math.max(0.62, Math.atan2(nz, 2 * e)), rz: -Math.atan2(nx, 2 * e) * 0.5 }); // algo levantado hacia el prado: si no, se ven de canto
+  [[5, -1, '#e9a24a'], [13, -1, '#efe2c6'], [22, 1, '#e9a24a'], [27, -1, '#7a55b0'], [31, 1, '#2a8a60']].forEach(([i, l, c], k) => {
+    const [x, z] = lado(i, l * 1.62), e = 0.4, nx = altura(x - e, z) - altura(x + e, z), nz = altura(x, z - e) - altura(x, z + e), [, , q] = lado(i, 0), y = Math.min(altura(x, z), q.p.y + [0.24, 0.02, -0.1, -0.18, -0.17][k]); // (879) sobre la arena que se ve, que ahí va más abajo que `altura`: flotaban
+    botonGrande(m, x, y, z, 0.36, [c, c], { rx: Math.max(0.62, Math.atan2(nz, 2 * e)), rz: -Math.atan2(nx, 2 * e) * 0.5 }); // algo levantado hacia el prado: si no, se ven de canto
   });
   const [x, z, q] = lado(18, 0.12), [xa, za] = lado(17, 0), [xb, zb] = lado(19, 0), cae = Math.atan2(puntos[17].p.y - puntos[19].p.y, Math.hypot(xb - xa, zb - za)), y = Math.max(altura(...lado(18, 1.6).slice(0, 2)), altura(...lado(18, -1.6).slice(0, 2)), q.p.y - 0.08) + 0.13;
   m.en({ x, y, z, ry: Math.atan(-q.w.z / q.w.x) + 0.05, rx: cae }, () => {

@@ -79,4 +79,4 @@ Cada pieza se repitió hasta tres veces. Aquí, algunas de las vueltas:
 Mirado en los tres mapas en Navidad a las 19:12, en las lluvias a las 16:30, el 15 de septiembre a las 9:30 y en la seca a las 11:00: las flores, los faroles, el suelo y el túnel siguen la luz y el color de cada época.
 
 ## Falta
-Los pies que se deslizan al arrancar, al frenar y al girar siguen igual que en el [641](641-los-osos-con-peso.md). Es el motor de los osos, que ahora tocan también las ramas de la tele y de la tortuga: conviene hacerlo después de juntarlas.
+Los pies que se deslizan al arrancar, al frenar y al girar siguen igual que en el [641](641-los-osos-con-peso.md). Es el motor de los osos, que ahora tocan también las ramas de la tele y de la tortuga: conviene hacerlo después de juntarlas. Cuánto, en el [879](879-lo-que-las-pruebas-encontraron.md).

@@ -2,7 +2,6 @@
 // el siguiente, así que tres seguidos hacen un paisaje. `node lugares.mjs` saca sus fotos; a la app entran solo los que ya están en la orilla (lago.js).
 import * as T from 'three';
 import { EMPINA, tejado } from './aldea.js';
-import { hay } from './aparte.js';
 import { roca, brillo, halos, ventana } from './camino.js';
 import { fondoDeFranja } from './confines.js';
 import { LISTAS } from './horas.js';
@@ -328,7 +327,7 @@ export function molino(m, v, G) {
   LAMP[MOLINO].push([X - 1.6, y + 1.7, Z + 3.4, 5]);
 }
 
-function tren(m, v, G) {
+function tren(m, v, G, forma) {
   const X = cx(TREN), Z = -2.7, P = '#d8c7a2', PC = '#efe2c3', PO = '#b9a580', H = 3.15, vano = 3.35, n = 5, az = semilla(3);
   for (let i = 0; i < n; i++) m.en({ x: X + (i - (n - 1) / 2) * vano, z: Z }, () => {
     const f = new T.Shape(), LL = vano + 0.02, r = vano / 2 - 0.42, base = H - 0.42 - r;
@@ -344,7 +343,7 @@ function tren(m, v, G) {
   luces(m, v, Array.from({ length: 12 }, (_, i) => [X - 5.9 + i * 1.07, H + 0.02, Z + 0.93]), 0.24, 0.3);
   let a = X + 2.6;
   const E = 0.64;
-  const { taller } = elTren(hay('tren-vestido')).userData; taller.fino();
+  const { taller } = elTren(forma).userData; taller.fino();
   for (const [i, [g]] of taller.piezas.slice(0, 3).entries()) { // (876) el de este mapa, tal como anda por el puente
     g.visible = true; g.traverse((o) => { o.layers.set(0); }); g.remove(g.children[3]);
     g.scale.setScalar(E);
@@ -692,7 +691,7 @@ export function cerros(retrato = false) {
 }
 
 /** Arma la franja entera, tres veces seguidas para que los bordes tengan vecino. */
-export function franja(navidad = false, retrato = false) {
+export function franja(navidad = false, retrato = false, forma = null) { // `forma`, la del tren de este mapa: la da quien llama, como en tren.js
   NAVIDAD = navidad;
   HAL.length = 0;
   for (const l of LAMP) l.length = 0;
@@ -701,7 +700,7 @@ export function franja(navidad = false, retrato = false) {
   G.add(...cerros(retrato));
   faro(m, v);
   molino(m, v, G);
-  tren(m, v, G);
+  tren(m, v, G, forma);
   cristal(m, v, G);
   nido(m, v, G);
   const q = teleferico(m, v, G);

@@ -247,9 +247,20 @@ const SALTADO = bajoCal && /* glsl */ `if (capaP == ${CAPAS.cal}.) {
     else cP *= 1. + .10*smoothstep(.596, .615, salP); // el canto del repello, donde se quebró
   }`;
 /** Lo que \`mate()\` le pone a toda pieza de \`Modelo\`: \`piel\` es (material, veta, canto, altura sobre su base). */
-export const PIEL_V = 'attribute vec4 piel; varying vec3 vTexto, vLugar;';
-export const PIEL_F = 'varying vec3 vTexto, vLugar; uniform mat4 modelViewMatrix;';
-export const PONE_V = 'vTexto = vec3(255.*(piel.x + piel.y*64.), piel.zw); vLugar = position;';
+export const PIEL_V = `attribute vec4 piel; varying vec3 vTexto, vLugar;
+#ifdef USE_SKINNING
+attribute float talla; flat varying mat3 vGiro; // (879) lo que gira cada hueso: el relieve va con él
+#endif`;
+export const PIEL_F = `varying vec3 vTexto, vLugar; uniform mat4 modelViewMatrix;
+#ifdef USE_SKINNING
+flat varying mat3 vGiro;
+#else
+#define vGiro mat3(modelViewMatrix)
+#endif`;
+export const PONE_V = `vTexto = vec3(255.*(piel.x + piel.y*64.), piel.zw); vLugar = position;
+#ifdef USE_SKINNING
+float suTalla = talla > 0. ? talla : 1.; vLugar *= suTalla; vGiro = mat3(modelViewMatrix)*mat3(skinMatrix)/suTalla;
+#endif`;
 export const PONE_F = /* glsl */ `
 float cualP = floor(vTexto.x + .5);
 if (cualP > .5 && uTrama.x > 0.) {
@@ -264,7 +275,7 @@ if (cualP > .5 && uTrama.x > 0.) {
   // La humedad y la tierra que sube por el pie.
   float pieP = smoothstep(.75, .0, vTexto.z*2.55 + (mP.x + tP.x)*.55); cP = mix(cP, cP*vec3(.60, .57, .44), uTrama.z*pieP*.75);
   diffuseColor.rgb = cP;
-  normal = normalize(normal - mat3(modelViewMatrix)*gP*uTrama.y*2.6*(gl_FrontFacing ? 1. : -1.));
+  normal = normalize(normal - vGiro*gP*uTrama.y*2.6*(gl_FrontFacing ? 1. : -1.));
 }`;
 
 /** Toda la forma `g`, que no viene de `Modelo`, es de este material. @param {T.BufferGeometry} g @param {string} de */

@@ -99,6 +99,8 @@ const viene = (y) => {
 };
 /** (876) Cómo cabecea la máquina a los `w` segundos de un tirón: se va hacia adelante y vuelve, cada vez menos. */
 const cabeceo = (w) => (w > 0 && w < 3 ? Math.exp(-w * 1.9) * Math.sin(w * 5.2) : 0);
+/** Mientras no se arma, una forma sin puntos: así quien recorra la escena no tropieza con ella. */
+const VACIA = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(0), 3));
 /** (876) Desde cuántos puntos de pantalla por metro se arma con todo, y con cuántos vuelve a lo sencillo: en la portada son diez. */
 const CERCA = 18, LEJOS = 15;
 /** (876) El tren y su humo. `forma`: la de cada mapa, que llega en su archivo (`tren-vestido.js`, por aparte.js); mientras no está, el tren no sale. Se la da quien lo llama: si la pidiera aquí, en las pruebas este archivo y los de los hermanos se esperarían uno al otro. `mueve(t)` lo lleva por la vía. */
@@ -106,7 +108,7 @@ export function tren(forma = null) {
   const G = new T.Group(), mv = brillo({ vertexColors: true }), D = [0, 4.725, 9.475, 14.225], piezas = D.map((d) => [new T.Group(), d]);
   let mm = null, F = null, giran = [], bielas = [], asoman = [], luz = null;
   // Cada pieza lleva su caja y sus luces de cerca, lo demás de cerca, y la versión de lejos, que es la única que se ve en la portada.
-  piezas.forEach(([g]) => { const a = new T.Mesh(), b = new T.Mesh(undefined, mv), fino = new T.Group(), lejos = new T.Group(); a.castShadow = a.receiveShadow = true; a.visible = b.visible = fino.visible = false; g.add(a, b, fino, lejos); g.userData.hecha = 0; g.visible = false; G.add(g); });
+  piezas.forEach(([g]) => { const a = new T.Mesh(VACIA), b = new T.Mesh(VACIA, mv), fino = new T.Group(), lejos = new T.Group(); a.castShadow = a.receiveShadow = true; a.visible = b.visible = fino.visible = false; g.add(a, b, fino, lejos); g.userData.hecha = 0; g.visible = false; G.add(g); });
   /** Uno de verdad, que se mueve: el maquinista, y quien saluda desde el último. */
   const asoma = (g, i, [quien, x, y, z, ry, alto, con]) => { const s = conMenos(0.5, moldes, () => oso(quien, { alto, fase: 0.1 + i * 0.4, con })); s.obj.position.set(x, y, z); s.obj.rotation.y = ry; s.obj.traverse((o) => { o.castShadow = false; if (o.material === pielYLinea()[0]) o.material = pielEntibiada(); }); g.add(s.obj); asoman[i] = s; };
   const eje1 = (g, x, r, op, lejos) => {
