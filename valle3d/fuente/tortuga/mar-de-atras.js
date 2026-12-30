@@ -2,6 +2,7 @@
 // verdad (el mismo espejo del agua, agua.js). El compás es el de siempre: quien le corre a las olas lo lee de playa.js. Llega con playa-tortuga.js, al ir a la playa.
 import * as T from 'three';
 import { ESPEJO, UA } from './agua.js';
+import { COLOR_VIVO, VIVO } from './mar-vivo.js';
 import { NIEBLA, RUIDO, U } from './materiales.js';
 import { arena, BAJA, OLA, orillaEn, ROMPE, SUBE } from './playa.js';
 import { AGUA, altura } from './terreno.js';
@@ -30,12 +31,13 @@ export function olas() {
   const TURNO = `float turno(float x){ return fract(uTiempo/${OLA.toFixed(2)} + .05*sin(x*.17) + .035*sin(x*.43 + 2.)); } float cresta(float u, float s){ return s - mix(-12., -.2, u); }`;
   const suyos = { uEspejo: { value: null }, uCuentas: { value: new T.Matrix4() }, uDesde: { value: 0 } };
   const m = new T.Mesh(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, ...UA, ...suyos },
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, ...UA, ...VIVO, ...suyos },
     vertexShader: `attribute vec2 que; uniform float uTiempo; varying vec2 vQ; varying vec3 vMundo; ${TURNO}
       void main(){ vQ = que; vec3 p = position; float u = turno(p.x), d = cresta(u, que.x);
         p.y += .62*que.y*smoothstep(0., .45, u)*smoothstep(-11., -7., que.x)*smoothstep(1., .9, u)*(d > 0. ? exp(-d*d*2.2) : exp(-d*d*.5))*smoothstep(1., -.6, que.x);
         vMundo = p; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); }`,
-    fragmentShader: /* glsl */ `varying vec2 vQ; varying vec3 vMundo; uniform vec3 uAgua, uAguaBaja, uEspuma, uBrillo; uniform sampler2D uEspejo; uniform mat4 uCuentas; uniform float uDesde; ${NIEBLA}
+    fragmentShader: /* glsl */ `varying vec2 vQ; varying vec3 vMundo; uniform vec3 uAgua, uAguaBaja, uEspuma, uBrillo; uniform sampler2D uEspejo; uniform mat4 uCuentas; uniform float uDesde, uVivo; ${NIEBLA}
+      ${COLOR_VIVO}
       ${RUIDO}
       ${TURNO}
       ${RED}
@@ -94,8 +96,14 @@ export function olas() {
         // Dentro de la espuma hay sombra: las burbujas de abajo se ven más oscuras.
         // Lejos de la orilla la espuma es delgada y deja pasar el color del agua.
         c = mix(c, mix(uEspuma*(.84 + .10*rizo + .08*fino), mix(uEspuma, mar*1.25, .5), max(atras*step(filo + encaje, cola), tras)*.8), e); a = max(a, e)*vQ.y;
-        if (a < .01) discard;
-        gl_FragColor = vec4(conNiebla(c, vMundo), a);
+        if (a < .01) discard; c = conNiebla(c, vMundo);
+        // (846) Las noches sin luna la que rompe se enciende por dentro, la espuma llega hecha luz, y en la arena mojada quedan chispas que se apagan.
+        if (uVivo > .01) {
+          float h1 = pow(1. - abs(2.*ruido(P*1.5 + tuerce*2.4 + vec2(t*.10, -t*.08)) - 1.), 5.), ch = step(.90, azar1(floor(P*5.))) * smoothstep(.45, .1, length(fract(P*5.) - .5));
+          float lu = lomo*(.10 + .55*rota)*(.5 + .8*h1) + e*(.34 + .42*rizo + .3*h1)*(1. - .5*atras) + agua*(.05 + .50*h1)*smoothstep(.42, .74, ruido(P*vec2(.17, .26) + vec2(t*.05, -t*.04)) + .30*lomo)*smoothstep(-10., -1., s)*(1. - .7*edad) + ch*brilla*(1. - .6*edad)*.8;
+          c = mix(c, c*.55, uVivo*e*.8) + deVida(lu)*uVivo;
+        }
+        gl_FragColor = vec4(c, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

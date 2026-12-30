@@ -222,7 +222,7 @@ export function anidan({ compila = async () => {}, pide = () => {} } = {}) {
       P.uAla.value[0].set(a[0], a[1], a[2], a[3]); P.uAla.value[1].set(a[4], a[5], a[6], a[7]); P.uTuerce.value.set(a[8], a[9]); P.uTimon.value.set(a[10], a[11], 0.10 * sin(s * 0.9));
       P.uCab.value.set(a[12] * 1 + 0.22 * oye * sin(tk * 0.8), a[13] + 0.24 * oye - 0.05 * nada, a[14] * 0.5 + 0.10 * oye, 0); P.uPar.value = tope(a[20] * (1 - oye) + oye * rampa(tk % 2.2, 1.2, 1.35, 1.5, 1.75)); P.uBoca.value = max(a[21], 0.34 * oye); P.uMira.value.set(0.10 * sin(s * 0.37) * (1 - oye), a[23] + 0.06 * oye);
       ella.position.set(h.x, alto + a[18] * talla * (1 - flota) + 0.05 * talla * sin(br * 0.5) * nada - 3.9 * talla * hondo, h.z);
-      const moja = paso(0.02, 0.4, prof - y + baja1 + 0.35 * talla); abajo.visible = agua.visible = moja > 0; if (moja > 0) { P.uHunde.value = hondo; agua.userData.pon(h, { alto: moja * (1 - paso(0, 0.45, hondo)), va: 0.8 * nada * (1 - hondo), S: 0, echada: 0, cara: nada, sombra: hondo * nada, aro: 0 }); }
+      const moja = paso(0.02, 0.4, prof - y + baja1 + 0.35 * talla); abajo.visible = agua.visible = moja > 0; if (moja > 0) { P.uHunde.value = hondo; agua.userData.pon(h, { alto: moja * (1 - paso(0, 0.45, hondo)), va: 0.8 * nada * (1 - hondo), S: 0, echada: 0, cara: nada, sombra: hondo * nada, aro: 0 }); if (q.playa === 'atras') agua.position.y += 0.14; }
       ella.rotation.set(-Math.atan(cuesta) + a[16] * (1 - flota) + 0.10 * hondo, h.ry + a[19], Math.atan(lado) + a[17] * (1 - flota));
     }
   };

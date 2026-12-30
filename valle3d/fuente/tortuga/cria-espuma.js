@@ -1,6 +1,7 @@
 // (844) La espuma de quien entra y sale del mar: el anillo que lleva mientras el agua lo corta, el ruedo que se abre donde rompió y el chorro que levanta. Todo en un solo dibujo, que no se hace si no hay nada.
 import * as T from 'three';
 import { UA } from './agua.js';
+import { COLOR_VIVO, VIVO } from './mar-vivo.js';
 import { NIEBLA, RUIDO, U } from './materiales.js';
 import { AGUA } from './terreno.js';
 
@@ -9,7 +10,7 @@ export function espumas() {
   const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const aD = new T.InstancedBufferAttribute(new Float32Array(N * 4), 4), aG = new T.InstancedBufferAttribute(new Float32Array(N * 4), 4); g.setAttribute('aD', aD); g.setAttribute('aG', aG); g.instanceCount = 0;
   const o = new T.Mesh(g, new T.ShaderMaterial({
-    uniforms: { ...U, uBrillo: UA.uBrillo, uAguaBaja: UA.uAguaBaja }, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5,
+    uniforms: { ...U, uBrillo: UA.uBrillo, uAguaBaja: UA.uAguaBaja, ...VIVO }, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5,
     // aD: dónde, y lo que mide a cada lado y a lo largo. aG: hacia dónde, qué es, su edad de 0 a 1 y su fuerza.
     vertexShader: `attribute vec4 aD, aG; varying vec2 vP; varying vec3 vMundo; flat varying vec4 vD, vG;
       void main(){
@@ -18,7 +19,7 @@ export function espumas() {
         else { vec2 d = normalize(cameraPosition.xz - aD.xy); m = vec3(aD.x + d.y*position.x*aD.z + d.x*1.35, ${(AGUA - 0.15).toFixed(3)} + (position.y*.5 + .5)*aD.w, aD.y - d.x*position.x*aD.z + d.y*1.35); }
         vMundo = m; gl_Position = projectionMatrix*viewMatrix*vec4(m, 1.); gl_Position.z -= 2.6e-5*gl_Position.w;
       }`,
-    fragmentShader: `varying vec2 vP; varying vec3 vMundo; flat varying vec4 vD, vG; uniform vec3 uBrillo, uAguaBaja; uniform float uReloj; ${NIEBLA} ${RUIDO}
+    fragmentShader: `varying vec2 vP; varying vec3 vMundo; flat varying vec4 vD, vG; uniform vec3 uBrillo, uAguaBaja; uniform float uReloj, uVivo; ${NIEBLA} ${RUIDO} ${COLOR_VIVO}
       void main(){
         float a = 0., e = vG.z, t = uReloj, tono = 1.;
         if (vG.y < 1.5) {
@@ -38,7 +39,7 @@ export function espumas() {
           vec2 q = vec2(ab*9., (y + baja*.9 - sube*.42)*9.); vec2 id = floor(q), f = fract(q) - .5; float su = azar1(id + az), go = smoothstep(.12 + .16*su, .05, length(f - (vec2(azar1(id + 3.1), azar1(id + 7.7)) - .5)*.5))*step(.52, su)*smoothstep(H + .42, H, y)*step(abs(ab), .95); a = max(a, go*sube);
           a *= smoothstep(1., .62, e)*smoothstep(0., .10, y + .04*pun)*smoothstep(1., .7, abs(ab));
         }
-        a *= vG.w; if (a < .01) discard; vec3 c = mix(uAguaBaja*.45 + uBrillo*.55, uBrillo, clamp(a*1.2, 0., 1.)*tono); gl_FragColor = vec4(conNiebla(c, vMundo), a);
+        a *= vG.w; if (a < .01) discard; vec3 c = mix(uAguaBaja*.45 + uBrillo*.55, uBrillo, clamp(a*1.2, 0., 1.)*tono); c = conNiebla(c, vMundo); c = mix(c, deVida(.35 + a*tono), uVivo*.88); gl_FragColor = vec4(c, a); // (846) sin luna, la espuma también se enciende
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

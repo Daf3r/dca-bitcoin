@@ -2,6 +2,7 @@
 import { LUNA_APAGADA } from './luna-apagada.js';
 import { BAJOS } from './bajos.js';
 import { MAREA } from './linea-de-marea.js';
+import { COLOR_VIVO, MAR_VIVO, VIVO } from './mar-vivo.js';
 
 export const ARBOLES_LIBRERIA = null, SEPARA_RAICES = [];
 export { prepara } from '../mundo.js';
@@ -30,18 +31,21 @@ export { ALZA, ASIENTO, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETRE
 export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
 /** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */
 export const MAR = {
+  // El camino de luz bajo el sol o la luna, como en agua.js; las noches sin luna casi se apaga, y así manda el brillo del mar (846).
+  camino: 'c += uBrillo*(smoothstep(.9965, 1., az)*.70 + smoothstep(.975, 1., az)*.08)*(.35 + .65*uNoche + .3*smoothstep(.16, .2, uNoche)*(1.-uNoche))*smoothstep(.50, .74, ch)*(1. - .8*uVivo);',
   plano: [3000, 2900, 178], // de ahí al horizonte sigue el mar abierto (lejania.js)
-  propios: BAJOS.propios, cabeza: BAJOS.cabeza, borde: '',
+  propios: (u) => { BAJOS.propios(u); u.uVivo = VIVO.uVivo; }, cabeza: `${BAJOS.cabeza} uniform float uVivo; ${COLOR_VIVO}`, borde: '',
   luna: LUNA_APAGADA,
   fondo: `${BAJOS.fondo}
           float pl = smoothstep(120., 128., P.z)*step(P.z, 189.), cerca = smoothstep(232., 242., cameraPosition.z);
           if (cerca > 0.) { // la marejada parte el reflejo en franjas, y más mientras más cerca de quien mira
             float on = (ruido(vec2(P.x*.05 + t*.16, P.z*.62 - t*.42)) - .5)*.030 + (ruido(vec2(P.x*.16 - t*.2, P.z*1.7 - t*.7)) - .5)*.016; uv += vec2(on*mix(.7, 1.5, smoothstep(140., 215., P.z)), (ruido(vec2(P.x*.11 + 4., P.z*.9 - t*.5)) - .5)*.02);
             vec3 su = texture2D(tDiffuse, clamp(uv, .002, .998)).rgb; su = mix(su, su*uAgua*2.6, .42*(1. - uNoche)); vec3 re0 = su; for (int i = 1; i < 5; i++) { float k = float(i)*.021; su += texture2D(tDiffuse, clamp(uv + vec2(k, k*.35), .002, .998)).rgb + texture2D(tDiffuse, clamp(uv - vec2(k, k*.35), .002, .998)).rgb; } c = mix(agua, mix(ref, mix(re0, su/9., .55), cerca), clamp(fr, 0., .62)*(1. - .5*cerca)); }
-          if (pl > 0.) c = mix(c, mix(vec3(.36, 1.42, 1.26), vec3(1.16, .84, 1.02), max(ros, 3.4*uNoche*(1. - uNoche)))*dot(uAguaBaja, vec3(.33))*1.15, pl*smoothstep(1.5, .1, hondo)*.8);`,
+          if (pl > 0.) c = mix(c, mix(mix(vec3(.36, 1.42, 1.26), vec3(1.16, .84, 1.02), max(ros, 2.4*uNoche*(1. - uNoche))), vec3(.70, .95, 1.18), uNoche*uNoche)*dot(uAguaBaja, vec3(.33))*1.15, pl*smoothstep(1.5, .1, hondo)*.8);`,
   espuma: `${BAJOS.espuma}
           if (pl > 0.) c = mix(c, uBrillo*.55 + c*.5, pl*(smoothstep(.085, .03, e)*.6 + smoothstep(.035, .0, abs(e - .2 - .05*sin(t*.5 + P.x*.4)))*.5)*step(0., hondo));
-          if (uPlata > .01) { float vivo = ruido(P.xz*.9 + vec2(t*.12, -t*.09)); c += vec3(.03, .62, .58)*uPlata*(smoothstep(1.5, .05, e)*step(-.05, hondo)*(.30 + .5*vivo) + .30*smoothstep(.66, .86, vivo)*smoothstep(2.6, .4, hondo)); }`,
+          if (uPlata > .01) { float vivo = ruido(P.xz*.9 + vec2(t*.12, -t*.09)); c += vec3(.05, .34, .36)*uPlata*(smoothstep(1.5, .05, e)*step(-.05, hondo)*(.30 + .5*vivo) + .30*smoothstep(.66, .86, vivo)*smoothstep(2.6, .4, hondo)); }
+          ${MAR_VIVO}`,
 };
 /** El arrecife pesa: del espejo del agua se quita lo que apenas se nota en él. */
 export const AHORRA = true, CEDE_EL_PASO = true;

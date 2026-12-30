@@ -4,6 +4,7 @@ import { BRUMA, tocaABruma } from './bruma.js';
 import { CABEZA, caraViva, enLaCabeza, tocaLaCara } from './cara-viva.js';
 import { fechaDeHoy } from './cria-rutas.js';
 import { TORTUGAS } from './nombres.js';
+import { enciendeElMar } from './noches.js';
 
 const PIEZA = 'cria-tortuga', V = new T.Vector3();
 /** @param {{ hay: (n: string) => any, trae: (n: string) => Promise<any>, compila: (l: any[]) => Promise<any>, vive: () => boolean, pide: () => void }} de */
@@ -15,7 +16,7 @@ export function criaQueLlega({ hay, trae, compila, vive, pide }) {
   return {
     grupo: G,
     // De mediodía en adelante la app cuenta los segundos hacia la medianoche que viene, en negativo (dia-3d.js: desdeLasDoce); aquí todo va de 0 a 86 400.
-    mueve(s, de, tu) { const doce = ((de % 86400) + 86400) % 86400; caraViva(doce, tu); if (!ella) return; ella.userData.mueve(s, doce); anidan.mueve(s, doce, fechaDeHoy, deUna1); },
+    mueve(s, de, tu) { const doce = ((de % 86400) + 86400) % 86400; caraViva(doce, tu); enciendeElMar(); if (!ella) return; ella.userData.mueve(s, doce); anidan.mueve(s, doce, fechaDeHoy, deUna1); },
     /** El dedo en (x, y): si cae en una, contesta. `cerca(p, r)`: si ese punto del valle queda a menos de `r` metros del dedo. */
     toca(cerca, s) {
       if (cerca(V.fromArray(enLaCabeza(CABEZA)), 7)) { tocaLaCara(); return TORTUGAS.mama; }
