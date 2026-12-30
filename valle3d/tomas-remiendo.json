@@ -33,7 +33,7 @@
   "foto-fiesta-nuevo": {"p": [-32, 11.6, 134], "o": [-32.5, 8, 100], "fov": 36},
   "fecha-vispera": {"dia": {"fauna": "perro"}},
   "fecha-reyes": {"dia": {"fauna": "perro"}},
-  "lamina-bosque": {"reparto": {"osos": [{"quien": "osezno", "alto": 2.4, "p": [3.4, 2.6, -2.7], "ry": -0.35, "t": 3.4}, {"quien": "osezna", "alto": 2.4, "p": [1.6, 2.6, -2.9], "ry": -0.2, "t": 2.4}]}},
+  "lamina-bosque": {"capas": [{}, {"a": 44, "suelta": 0, "p": [-5.4, 4.4, 10.8], "o": [4.9, 4.2, -6.2]}], "reparto": {"osos": [{"quien": "osezno", "alto": 2.4, "p": [3.4, 2.6, -2.7], "ry": -0.35, "t": 3.4}, {"quien": "osezna", "alto": 2.4, "p": [1.6, 2.6, -2.9], "ry": -0.2, "t": 2.4}]}},
   "lamina-campamento": {"capas": [{}, {"de": 8, "a": 21, "p": [-3.4, 5.6, 16.5], "o": [1.0, 4.6, -1], "fov": 36}]},
   "lamina-torre": {"capas": [{}, {"de": 12, "a": 35, "p": [-6.6, 6.4, 26], "o": [1.2, 6.6, -1], "fov": 33}]},
   "foto-espera-alta": {"o": [-11.82, 45.56, 55.89], "fov": 46.67},

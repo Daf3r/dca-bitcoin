@@ -48,7 +48,7 @@ else:
 for guion, *op in GUIONES:
     if SOLO and guion not in SOLO:
         continue
-    orden = [sys.executable, os.path.join(AQUI, guion), *([os.path.join(DE, 'pueblo.json')] if guion == 'capas.py' else []), DE, *op]
+    orden = [sys.executable, os.path.join(AQUI, guion), *([os.path.join(DE, 'pueblo.json')] if guion == 'capas.py' else []), DE, *([os.path.join(DE, 'equipo.json')] if guion == 'equipo.py' else []), *op]
     r = subprocess.run(orden, capture_output=True, text=True, env={**os.environ, 'FOTOS_A': COPIA})
     dicho[guion] = r.stdout
     json.dump([dicho, antes], open(DICHO, 'w'))

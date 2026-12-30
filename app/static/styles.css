@@ -16312,7 +16312,7 @@ html[data-efectos="ninguno"] .cm-llegada { transition:none; }
 .pu-fondo, .pu-encendida { background-size: 100% 100%; }
 .pu-f { background-size: 100% 300%; background-repeat: no-repeat; }
 [data-luz="tarde"] .pu-f { background-position: 0 50%; }
-[data-luz="noche"] .pu-f { background-position: 0 84%; }
+[data-luz="noche"] .pu-f { background-position: 0 100%; }
 [data-luz="lluvia"] :is(.pu-f, .pu-cartel) { filter: saturate(.84) brightness(.93); }
 [data-luz="noche"][data-luces="no"] :is(.pu-f, .pu-cartel), [data-luz="noche"] .pu-cartel { filter: brightness(.82); }
 [data-luz="dia"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-dia.webp"); } [data-luz="tarde"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-tarde.webp"); } [data-luz="noche"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-noche.webp"); } [data-luz="lluvia"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-lluvia.webp"); }
