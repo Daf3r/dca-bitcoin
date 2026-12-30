@@ -14,7 +14,7 @@ const deCosta = (k) => (m) => { m.deCosta ??= m.deOso; m.deOso = (c, de) => (de 
  * Las alas abiertas, en dos tramos y con sus plumas a la vista: una hilera detrás de cada tramo, las de la punta abiertas en abanico, y encima otra más corta. `colores`: el ala, las de encima, las de atrás y las de la punta.
  */
 const alasDePlumas = (pieza, padre, [x, y, z], k, [ala, encima, atras, punta]) => [-1, 1].map((l) => {
-  const pluma1 = (m, d, zz, largo, c, { gira = 0, y: h = 0, w = 1 } = {}) => m.sin(() => m.en({ x: (x + d * k) * l, y: y + h, z: z + zz * k, rx: -PI / 2, rz: -gira * l }, () => hoja(m, largo * k, [[0, 2 * k * w], [0.5, 3.7 * k * w], [0.84, 2.9 * k * w], [1, 0]], 1.1 * k, c, { n: 9 })));
+  const pluma1 = (m, d, zz, largo, c, { gira = 0, y: h = 0, w = 1 } = {}) => m.sin(() => m.en({ x: (x + d * k) * l, y: y + h, z: z + zz * k, rx: -PI / 2, rz: -gira * l }, () => hoja(m, largo * k, [[0, 2 * k * w], [0.5, 3.7 * k * w], [0.84, 2.9 * k * w], [1, 0]], 1.1 * k, c, { n: 7, k: 6 })));
   const A = pieza(padre, [x * l, y, z], (m) => {
     m.en({ x: (x - 2) * l, y, z: z + 1, rz: -PI / 2 * l }, () => hoja(m, 34 * k, [[0, 7 * k], [0.3, 8.4 * k], [0.8, 7.8 * k], [1, 6.6 * k]], 2.6 * k, ala, { ry: PI / 2, n: 14 }));
     for (let i = 0; i < 6; i++) pluma1(m, 2.6 + i * 5.6, -3.4, 12.6 + 0.5 * i, i % 2 ? atras : mezclaColor(atras, ala, 0.4), { y: -0.5, gira: 0.04 * i });
@@ -131,7 +131,7 @@ function pelicano({ obj, pieza }) {
   const recogidas = [-1, 1].map((l) => pieza(cuerpo, [15 * l, 39, 9], (m) => {
     m.en({ x: 16.4 * l, y: 36.6, z: 11, rx: -1.7 }, () => hoja(m, 44, pluma.map(([u, v]) => [u, v * 1.16]), 5, A, { ry: 1.42 * l, n: 20 }));
     // Las plumas de encima, con su orilla clara, y las puntas oscuras.
-    for (const [y, z, k, c] of [[41, 5, 17, A2], [36, 3, 18, A2], [40, -8, 17, A2], [34.6, -9, 18, A2], [36.6, -20, 16, P], [31.6, -18, 15, P]]) m.sin(() => m.en({ x: (20.9 - abs(y - 37.5) * 0.24 - max(0, -z) * 0.05) * l, y, z, rx: -1.66 }, () => hoja(m, k * 0.7, [[0, 1.6], [0.45, 3.3], [0.8, 2.6], [1, 0]], 1.5, c, { ry: 1.4 * l, n: 9 })));
+    for (const [y, z, k, c] of [[41, 5, 17, A2], [36, 3, 18, A2], [40, -8, 17, A2], [34.6, -9, 18, A2], [36.6, -20, 16, P], [31.6, -18, 15, P]]) m.sin(() => m.en({ x: (20.9 - abs(y - 37.5) * 0.24 - max(0, -z) * 0.05) * l, y, z, rx: -1.66 }, () => hoja(m, k * 0.7, [[0, 1.6], [0.45, 3.3], [0.8, 2.6], [1, 0]], 1.5, c, { ry: 1.4 * l, n: 8, k: 6 })));
   }));
   const abiertas = alasDePlumas(pieza, cuerpo, [13, 40, 2], 1.5, [A, '#b39c88', '#6f5e55', P]);
   const L = [[0, 44, 11], [0, 61, 17], [0, 77, 9.6]];

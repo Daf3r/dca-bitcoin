@@ -27,4 +27,7 @@ El tope es de 3.6 millones de triángulos y 320 dibujos.
 | Una meta | 3.44 M · 222 | 3.41 M · 232 | 3.50 M · 240 |
 | Agosto | 3.49 M · 221 | 3.46 M · 232 | 3.54 M · 239 |
 
-Con la garza, la meta sube a 3.57 M en la tele: los tres animales de la costa salen también ese día.
+Con la garza, la meta sube a 3.57 M en la tele: los tres animales de la costa salen también ese día. Con el pelícano, agosto llegaba a 3.604 M: se le quitaron lados a las plumas del ala, que son láminas finas y se ven igual, y queda en 3.591 M.
+
+## Un choque del reino que no se veía
+El 16 de diciembre, a las 14:11, los hermanos atravesaban al cantero camino al prado. Desde el 878 en diciembre rodean al cartero, y el cantero dormía la siesta justo en ese paso. Ya pasaba antes de unir: la prueba miraba la plaza sin esperar a que bajaran los diez del reino, y a veces no lo veía. Ahora los espera, y en diciembre el cantero duerme al otro lado de la mesa, en [-22.2, 106.6] (`reino/guiones-reino.js: sobremesa`). Es lo único que cambia en los otros mapas.

@@ -58,7 +58,7 @@ Un solo commit, cuando el dueño diga que sí:
       'Tiene su pueblo a la orilla del mar, diez vecinos, sus fiestas y sus sonidos.',
       'De noche, otras tortugas salen del agua a poner sus huevos en la arena.',
       'Se escoge en «Tu cuenta», en Apariencia.',
-      'En todos los mapas, el cuaderno de campo dice a qué hora anda cada animal y te lleva a verlo.',
+      'El cuaderno de campo ahora es solo para mirar: dice a qué hora anda cada animal y te lleva a verlo.',
     ],
   },
 ```
