@@ -3,14 +3,14 @@
 // osezna baila el aro.
 import * as T from 'three';
 import { suelo } from './camina.js';
-import { armazon, aro, enGrupo, LONA, lona, MASTIL, pelotona, PISTA, R, RB, rotulo, RP, tarima, YL, YP } from './circo-piezas.js';
+import { armazon, aro, bola as deMalabar, enGrupo, LONA, lona, MASTIL, pelotona, PISTA, R, RB, rotulo, RP, tarima, YL, YP } from './circo-piezas.js';
 import { enCapa } from './enseres.js';
 import { papelillos } from './enseres-ano.js';
 import { TOMA as V } from './gestos.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { sin, cos, PI, floor, abs, max, min, hypot } = Math;
-const ROJO = '#e2452f', CREMA = '#fff2d8', MAD = '#a9683a', MADC = '#d39a5b';
+const ROJO = '#e2452f', MAD = '#a9683a', MADC = '#d39a5b';
 /** Desde dónde se mira cuando el pueblo está aquí. */
 export const MIRADOR_CIRCO = { p: [18.6, 9.4, 136], o: [19, 4, 103], fov: 31 };
 /** En el prado queda ese claro todo el año: así la carpa no nace encima de una piedra. */
@@ -45,7 +45,6 @@ const AU = 0.0355; // una centésima de oso, en metros
 const ARRIBA = { en: [41, 74, 10], dedos: [0.3, 1, 0.2], palma: [-0.6, 0, 0.8], polo: [48, 48, 0] }, ALTA = { ...ARRIBA, en: [36, 80, 10] }, ANCHO = { en: [46, 60, 8], dedos: [0.9, 0.5, 0.2], palma: [0, -0.4, 0.9], polo: [40, 46, -8] };
 /** Las patitas del malabar: suben y bajan con lo que cae. */
 const ATRAPA = (k) => ({ en: [24, 45 - 5 * k, 31], dedos: [0, 0.15, 1], palma: [0, 1, 0], polo: [42, 22, 4] });
-const BOLAS = [['#e8452f', CREMA], ['#2a9d9f', CREMA], ['#ffb52e', '#e2452f']];
 /** La cuerda de cada lado: va de las patitas a la punta del mástil; lo que sobra cae y se enrolla. `s`, dónde la agarra cada patita, en centésimas de oso. */
 const A = [13.4, 105], B = [24.6, 105], MIRA = 1.5, PUNTO = [2, 44, 33];
 const rumbo = (() => { const [x, z] = A, y = suelo(x, z), de = [x + AU * (PUNTO[0] * cos(MIRA) + PUNTO[2] * sin(MIRA)), y + AU * PUNTO[1], z + AU * (PUNTO[2] * cos(MIRA) - PUNTO[0] * sin(MIRA))], d = [LONA[0] - 0.15 - de[0], YL + MASTIL - 0.35 - de[1], LONA[1] - de[2]], n = hypot(...d); return [(d[0] * cos(MIRA) - d[2] * sin(MIRA)) / n, d[1] / n, (d[0] * sin(MIRA) + d[2] * cos(MIRA)) / n]; })();
@@ -107,7 +106,7 @@ export function delCirco({ pieza, lleva }) {
   };
   const toca = (t) => ({ toca: 1, propio: true, mece: 0.8 * sin(t * 2.6) }), quieto = (f) => (t) => ({ propio: true, manos: [V.junta, V.junta], mece: 0.3 * sin(t * 1.1 + f), gira: 0.35, cielo: 0.15 });
   const numeros = () => ({
-    bolas: BOLAS.map(([a, b], i) => pieza(`pasa bola ${i}`, () => enCapa(enGrupo((m) => m.esfera(0.185, (_x, y) => (abs(y) < 0.06 ? b : a), { n: 18 }))), ...manoEn(i % 2))),
+    bolas: [0, 1, 2].map((i) => pieza(`pasa bola ${i}`, () => deMalabar(i), ...manoEn(i % 2))),
     pelota: pieza('pasa pelota del circo', pelotona, PELOTA[0], YP + RB, PELOTA[2]), aro: pieza('pasa aro', aro, ARO[0], YP + 0.07, ARO[2]), tarima: pieza('tarima del circo', tarima, MALABAR[0], YP, MALABAR[2]),
   });
   const mueve = (funcion) => (t) => {

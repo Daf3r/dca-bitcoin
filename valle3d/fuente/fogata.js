@@ -13,11 +13,13 @@ const { sin, PI, floor, max } = Math;
 export const FOGATA = [-9, 105.2], MIRADOR = { p: [-10.5, 8.6, 129], o: [-10, 2.7, 101.5], fov: 33 };
 const ciclo = (t, c) => t - floor(t / c) * c, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u));
 
+/** El bombón es blandito; donde el mapa sabe de materiales, se le dice, o por el color saldría de madera. */
+const blando = (m, f) => (m.es ? m.es('algodon', f) : f());
 /** La varita con su bombón, en la patita: apunta al fuego. `punta`, la llamita de cuando se prende. */
 const varita = (tono) => (lado) => {
   const m = new Modelo(), G = new T.Group();
   m.tubo([[0, -2, -12], [0, 1, 20], [-1.5 * lado, 6, 62]], 1.05, '#7d4d2a', { n: 7, tramos: 6 });
-  m.en({ x: -1.5 * lado, y: 6.2, z: 66, rx: PI / 2 - 0.08 }, () => m.torno([[0, -5.6], [4.4, -5.4], [5.4, -4], [5.5, 4], [4.4, 5.4], [0, 5.6]], tono, { n: 18 }).torno([[5.45, -1.6], [5.62, 0], [5.45, 1.8]], '#c98a4a', { n: 18 }));
+  m.en({ x: -1.5 * lado, y: 6.2, z: 66, rx: PI / 2 - 0.08 }, () => blando(m, () => m.torno([[0, -5.6], [4.4, -5.4], [5.4, -4], [5.5, 4], [4.4, 5.4], [0, 5.6]], tono, { n: 18 }).torno([[5.45, -1.6], [5.62, 0], [5.45, 1.8]], '#c98a4a', { n: 18 })));
   const f = fuego(-1.5 * lado, 8, 66, 0.3);
   G.add(arma(m), f);
   enCapa(G).userData.llama = f;

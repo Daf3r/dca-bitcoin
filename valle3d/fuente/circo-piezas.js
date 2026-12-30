@@ -57,7 +57,7 @@ export function lona() {
   return o;
 }
 const BOMB = ['#ffd27a', '#ff8f6b', '#8fe0c8', '#fff0c0'], bombilla = (v, hal, x, y, z, i) => { v.esfera(0.12, BOMB[i % 4], { x, y, z, sy: 1.25, n: 8, m: 6 }); hal.push([x, y, z, 0.95]); };
-const focos = (v) => new T.Mesh(v.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5 }));
+export const focos = (v) => new T.Mesh(v.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5 }));
 /** El rótulo de la entrada. */
 export function rotulo() {
   const c = document.createElement('canvas');
@@ -106,6 +106,9 @@ const estrella = (r) => { const s = new T.Shape(); for (let i = 0; i <= 10; i++)
 /** La pelota del número: gajos de colores y una franja de estrellas. */
 export const pelotona = () => enCapa(enGrupo((m) => m.esfera(RB, (x, y, z) => (abs(y) < 0.13 ? ORO : floor(((Math.atan2(x, z) + PI) / (2 * PI)) * 8) % 2 ? ROJO : CREMA), { n: 40, m: 26, rx: PI / 2 })));
 export const aro = () => enCapa(enGrupo((m) => m.pon(new T.TorusGeometry(RA, 0.055, 8, 56).rotateX(PI / 2), (x, _y, z) => (floor(((Math.atan2(x, z) + PI) / (2 * PI)) * 16) % 2 ? '#ff5f8a' : '#fff2d8'))));
+/** Una de las tres bolas del malabar. */
+const BOLAS = [['#e8452f', CREMA], ['#2a9d9f', CREMA], ['#ffb52e', '#e2452f']];
+export const bola = (i) => { const [a, b] = BOLAS[i]; return enCapa(enGrupo((m) => m.esfera(0.185, (_x, y) => (abs(y) < 0.06 ? b : a), { n: 18 }))); };
 export const tarima = () => enGrupo((m) => {
   m.torno([[0, 0], [1.25, 0], [1.25, 0.1], [1.12, 0.14], [1.05, 0.5], [1.18, 0.54], [1.18, 0.64], [0, 0.64]], (_x, y) => (y < 0.12 || y > 0.52 ? ORO : ROJO), { n: 40 }).torno([[0, 0.65], [1.08, 0.65]], CREMA, { n: 40 });
   for (let i = 0; i < 10; i++) { const a = (i / 10) * 2 * PI; m.pon(estrella(0.17), CREMA, { x: sin(a) * 1.1, y: 0.32, z: cos(a) * 1.1, ry: a, rx: -0.18 }); }

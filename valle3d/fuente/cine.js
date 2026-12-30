@@ -155,9 +155,10 @@ function pelicula({ a, c }) {
 /** La sábana entre dos varas. */
 function sabana(peli) {
   const m = new Modelo(), G = new T.Group(), dib = new T.Group().add(peli ? pelicula(peli) : sombras());
-  varas(m);
+  const vela = varas(m); // la de un mapa puede llegar en su archivo
   dib.position.y = ABAJO;
   G.add(arma(m), dib, halos([[0, ABAJO + H / 2, 0.8, 9]], '#ffc88a', peli ? 0.1 : 0.24));
+  if (vela?.isObject3D) G.add(vela);
   G.userData.pon = dib.children[0].userData.pon;
   return enCapa(G);
 }
@@ -167,8 +168,8 @@ function sabana(peli) {
 const PROYECTOR = [-28.2, 102.9], RUMBO = Math.atan2(SABANA[0] - PROYECTOR[0], SABANA[1] - PROYECTOR[1]), GIRA = [0, 1.32, -0.62], VUELTA = 1.9, BRAZO = 0.2;
 function proyector() {
   const m = new Modelo(), G = new T.Group(), ORO = '#e0a83e';
-  caja(m);
-  G.add(arma(m));
+  const cuerpo = caja(m);
+  G.add(cuerpo?.isObject3D ? cuerpo : arma(m));
   const carrete = () => { const c = new Modelo(); for (const x of [-0.07, 0.07]) { c.pon(new T.TorusGeometry(0.4, 0.035, 8, 34), '#d7dbe2', { x, ry: PI / 2 }).cil(0.12, 0.12, 0.03, '#d7dbe2', { x, rz: PI / 2, n: 18 }); for (let i = 0; i < 5; i++) c.bloque(0.025, 0.34, 0.1, '#d7dbe2', { x, y: cos(i * 1.2566) * 0.24, z: sin(i * 1.2566) * 0.24, rx: i * 1.2566, r: 0.02 }); } return c.cil(0.3, 0.3, 0.1, '#4a3a3a', { rz: PI / 2, n: 26 }).cil(0.05, 0.05, 0.26, ORO, { rz: PI / 2, n: 10 }); };
   const carretes = [[0, 2.5, -0.32], [0, 2.38, 0.52]].map(([x, y, z]) => { const o = arma(carrete()); o.position.set(x, y, z); G.add(o); return o; });
   const g = new Modelo().cil(0.045, 0.045, 0.16, ORO, { z: 0.05, rx: PI / 2, n: 10 }).tubo([[0, 0, -0.03], [BRAZO, 0, -0.03]], 0.035, ORO, { n: 7, tramos: 1 }).cil(0.045, 0.045, 0.24, '#6b3a20', { x: BRAZO, z: -0.14, rx: PI / 2, n: 12 }), giro = arma(g);

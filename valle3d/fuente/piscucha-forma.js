@@ -1,6 +1,8 @@
 // La forma de las piscuchas del concurso. Un mapa con las suyas pone su `piscucha-forma.js`; los colores, la cola y cómo vuelan, en concurso.js.
 import { mezcla } from './util.js';
 
+/** El grano del papel, en trozos de sombreador: lo que se declara, lo del vértice y lo del color. Aquí, ninguno. */
+export const GRANO = { de: '', v: '', f: '' };
 /** Un rombo de papel en dos colores, con sus varitas y sus dos tirantes. La cola nace en (0, -1.35, 0). `C`: varita, un papel y el otro; `cara(color, a, b, c)`, un triángulo. */
 export function rombo(m, [MAD, A, B], cara) {
   const R = 1.05, P = [[0, 1.3], [R, 0.25], [0, -1.35], [-R, 0.25]];

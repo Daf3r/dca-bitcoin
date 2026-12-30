@@ -108,8 +108,10 @@ export function velaEnConcha(m, x, y, z, s = 0.3, c = [MAR.rosa2, MAR.cal], alta
   });
   return [x, y + y1 + 0.36 * s, z];
 }
+/** El corte de una boya: las dos orillas de la franja van dobles, para que la pintura termine en raya y no difuminada. */
+const PERFIL = [-1.57, -1.05, -0.6, -0.25, -0.24, 0.24, 0.25, 0.6, 1.05, 1.57];
 /** Una boya redonda de red: su franja y su ojal. */
-export const boya = (m, x, y, z, r, c, c2 = CREMA, n = 9) => m.esfera(r, (_x, yy) => (abs(yy) < r * 0.24 ? c2 : c), { x, y, z, n, m: 6 }).cil(r * 0.2, r * 0.2, r * 0.36, MAR.soga2, { x, y: y + r * 1.08, z, n: 5 });
+export const boya = (m, x, y, z, r, c, c2 = CREMA, n = 9) => (n < 10 ? m.esfera(r, (_x, yy) => (abs(yy) < r * 0.24 ? c2 : c), { x, y, z, n, m: 6 }) : m.torno(PERFIL.map((a) => [cos(a) * r, sin(a) * r]), (_x, yy) => (abs(yy) < r * 0.245 ? c2 : c), { x, y, z, n })).cil(r * 0.2, r * 0.2, r * 0.36, MAR.soga2, { x, y: y + r * 1.08, z, n: 5 });
 /** Una flor de pétalos redondos, acostada en la normal que se le dé. `capas`: una, silvestre; tres, un cempasúchil. */
 export const flor = hecho('hoja', function flor(m, x, y, z, r, c, cen = ORO, { n = 6, rx = 0, ry = 0, copa = 0.35, capas = 1 } = {}) {
   m.en({ x, y, z, rx, ry }, () => {

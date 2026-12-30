@@ -6,7 +6,7 @@ import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { NIEBLA, U } from './materiales.js';
 import { EN_LA_COPA } from './mundo.js';
-import { rombo } from './piscucha-forma.js';
+import { GRANO, rombo } from './piscucha-forma.js';
 import { PISO } from './pueblo.js';
 import { mezcla, Modelo, paso } from './util.js';
 
@@ -49,7 +49,7 @@ function papel() {
 }
 const materialPapel = () => new T.ShaderMaterial({
   side: T.DoubleSide, vertexColors: true, uniforms: { ...U },
-  vertexShader: `attribute float hueso; attribute vec4 en, gira, cola; attribute vec3 ca, cb; varying vec3 vC, vM; uniform float uTiempo;
+  vertexShader: `attribute float hueso; attribute vec4 en, gira, cola; attribute vec3 ca, cb; varying vec3 vC, vM; uniform float uTiempo;${GRANO.de}
     vec3 rota(vec4 q, vec3 v){ return v + 2.*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
     void main(){ float f = en.w; vec3 p;
       if (hueso < .5) { p = position; p.z += .05*sin(uTiempo*7. + f*5. + p.y*3.)*smoothstep(.2, 1., abs(p.x) + abs(p.y - .25)*.6); p = en.xyz + rota(gira, p); }
@@ -57,10 +57,10 @@ const materialPapel = () => new T.ShaderMaterial({
         float s = -position.y, w = uTiempo*3.1 - s*1.9 + f*4.; vec3 D = normalize(cola.xyz), A = normalize(cross(D, vec3(.2, .1, 1.))), B = cross(D, A);
         p = en.xyz + rota(gira, vec3(0., -1.35, 0.)) + D*s + (A*sin(w)*.26 + B*cos(w*.8)*.16)*cola.w*smoothstep(0., 2.6, s)*1.15 + vec3(0., -.05, 0.)*s*s;
         float r = .8*cos(w)*cola.w; p += A*(position.x*cos(r)) + B*(position.x*sin(r)) - D*0. + (position.x == 0. ? vec3(0.) : D*(position.z*.5)); }
-      vC = color.r > .5 && color.g > .5 ? vec3(.80, .60, .36) : color.r > .5 ? ca : cb; vM = p; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); }`,
+      vC = color.r > .5 && color.g > .5 ? vec3(.80, .60, .36) : color.r > .5 ? ca : cb; vM = p;${GRANO.v} gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); }`,
   // El papel de china deja pasar el sol: por detrás también brilla.
-  fragmentShader: `varying vec3 vC, vM; uniform vec3 uLuz; ${NIEBLA}
-    void main(){ vec3 n = normalize(cross(dFdx(vM), dFdy(vM))); float l = .80 + .26*abs(n.y) + .10*abs(n.x); vec3 c = conNiebla(vC*mix(vec3(1.), uLuz, .45)*l*mix(1.08, .5, uNoche), vM); gl_FragColor = vec4(c, 1.); ${FINAL} }`,
+  fragmentShader: `varying vec3 vC, vM; uniform vec3 uLuz;${GRANO.de} ${NIEBLA}
+    void main(){ vec3 n = normalize(cross(dFdx(vM), dFdy(vM))); float l = .80 + .26*abs(n.y) + .10*abs(n.x);${GRANO.f} vec3 c = conNiebla(vC*mix(vec3(1.), uLuz, .45)*l*mix(1.08, .5, uNoche), vM); gl_FragColor = vec4(c, 1.); ${FINAL} }`,
 });
 /** Las diez, y sus hilos. `userData.pon(i, x, q, cola)` y `userData.tiende(j, a, b, comba)`. */
 function piscuchas(colores, hilos) {
