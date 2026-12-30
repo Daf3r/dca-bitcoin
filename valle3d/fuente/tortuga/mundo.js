@@ -71,6 +71,8 @@ export const SUELO = {
   cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); } float da2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }\nuniform vec3 uLuz, uLuzDe; uniform float uGala;\nvec3 escamaDe(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), n = i + g, o = .5 + (vec2(da2(n), da2(n + 31.7)) - .5)*.62; float d = length(g + o - f); if (d < a) { b = a; a = d; id = n; } else if (d < b) b = d; } return vec3(a, b - a, da2(id + 5.3)); }\n',
   claro: '.7*pis',
   encima: '',
+  // El banco donde descansa la cabeza se pinta como roca, pero es arena: sin esto le salían las grietas de la roca viva (869).
+  capa: 'if (roca > .5 && al < .5) capaS = CAPA_ARENA;',
   brillo: '',
 };
 {
