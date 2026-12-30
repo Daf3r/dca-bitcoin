@@ -19,6 +19,7 @@ Tres reglas del dueño, para todos los mapas y todos los tamaños.
 - Solo se muda cuando la cámara anda fuera o antes de brotar. A la vista, nunca.
 - Una vez mudado se queda veinte minutos, salvo que tape bastante a alguien.
 - Mientras la cámara pasea, se hunde: pasaría pegada a él.
+- Cuando la montaña crece, el valle nuevo lo pone en el mismo claro que el viejo. En el fundido se ven los dos a la vez, y serían dos letreros.
 
 ![Los tres mapas en una ventana de 1697 × 781 y otra de 1697 × 905](../pulido-visual/tele-en-vivo/entrega-5/letrero-1697.jpg)
 

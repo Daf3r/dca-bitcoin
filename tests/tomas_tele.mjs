@@ -1,6 +1,6 @@
 // (813, 814) Las tomas de la tele, con el valle de verdad y sin pintar un píxel: que cada una se pueda contar en su mapa y a su hora, que la cámara no dé tirones, que ningún cuadro pase de
 // 320 dibujos, que la cámara no se meta en nada ni en nadie (815), que al gato se le vea siempre, y que al acabar, o si entra una compra a la mitad, cada quien vuelva a lo suyo: los que se acercaron a oír, los que madrugaron y el gato.
-//   node tests/tomas_tele.mjs            · MUNDO=reino o MUNDO=remiendo; TOMA=cielo para una sola
+//   node tests/tomas_tele.mjs            · MUNDO=reino o MUNDO=remiendo; TOMA=cielo para una sola; PARTE=1/2, la mitad
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { roces } from './roces.mjs';
@@ -151,7 +151,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   await cerrar();
 }
 try {
-  const van = TOMAS.filter(([c]) => !process.env.TOMA || c.startsWith(process.env.TOMA)), malas = [];
+  const [parte, de] = (process.env.PARTE ?? '1/1').split('/').map(Number), van = TOMAS.filter(([c], i) => (!process.env.TOMA || c.startsWith(process.env.TOMA)) && i % de === parte - 1), malas = [];
   for (let i = 0; i < van.length; i += 3) for (const r of await Promise.allSettled(van.slice(i, i + 3).map(una))) if (r.status === 'rejected') malas.push(r.reason?.message ?? r.reason);
   assert.deepEqual(malas, []);
   console.log(`tomas_tele, ${mundo}: bien`);

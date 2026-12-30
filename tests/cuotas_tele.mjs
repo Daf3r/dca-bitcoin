@@ -35,9 +35,7 @@ try {
       for (let i = 0; i < 80; i++) { anda(); await new Promise((f) => setTimeout(f, 60)); }
       const PARTE = /** @type {Record<string, string>} */ ({ portada: 'casa', plaza: 'plaza', tres: 'hermanos', cumbre: 'hermanos' });
       // El mejor plano de cada grupo se busca por partes, un poco en cada cuadro (tapado.js: aRatos). Aquí el reloj corre sin cuadros: se le dan los sesenta que habría en ese segundo.
-      const cola = /** @type {FrameRequestCallback[]} */ ([]), deVerdad = w.requestAnimationFrame;
-      const cuadros = async () => { for (let i = 0; i < 60 && cola.length; i++) { for (const f of cola.splice(0)) f(performance.now()); await null; await null; await null; } };
-      w.requestAnimationFrame = (/** @type {FrameRequestCallback} */ f) => cola.push(f);
+      const cuadros = async () => { for (let i = 0; i < 60 && v.tele.ratos.length; i++) { for (const f of v.tele.ratos.splice(0)) f(); await null; await null; await null; } };
       /** Un rato de tele desde esa hora: lo que se vio con la regla de ahora y lo que se veía con la de antes. */
       const rato = async (/** @type {number} */ h0, /** @type {number} */ min, /** @type {(seg: number) => void} */ cada = () => {}) => {
         seg = h0 * 3600;
@@ -87,7 +85,6 @@ try {
         });
         a.e.remove(s.obj);
       }
-      w.requestAnimationFrame = deVerdad;
       return { tramos, nuevo, tardo: Math.round((performance.now() - t0) / 1000) };
     }, { TRAMOS, FECHA, ENTERO });
     await p.close();

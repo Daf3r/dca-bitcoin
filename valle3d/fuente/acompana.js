@@ -283,7 +283,7 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
       // Lo bajo que se le viene encima se pasa por arriba, y se empieza a subir antes de llegar.
       if (!abre0) {
         const falta = tapa.encimaDe(p.x, p.y, p.z);
-        for (let i = 0; i < n && dt; i++) { subeV += (2.6 * 2.6 * (falta - sube1) - 2 * 2.6 * subeV) * h; sube1 += subeV * h; }
+        for (let i = 0; i < n && dt; i++) { subeV += (3.4 * 3.4 * (falta - sube1) - 2 * 3.4 * subeV) * h; sube1 += subeV * h; }
         p.y += sube1;
       }
       return { p, o, fov: lente, aire: 0.16 };

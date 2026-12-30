@@ -98,6 +98,8 @@ import { ALCANCE_MAQUETA, maqueta, mirada } from './maqueta.js';
 import { orilla, X0, Z0 } from './orilla.js';
 
 const reposo = matchMedia('(prefers-reduced-motion: reduce)');
+/** (816) Dónde se vio por última vez el letrero de la tele: lo hereda el valle que sigue, cuando la montaña crece. */
+const LETRERO = { claro: '', talla: 1, visto: -Infinity };
 
 /** Los momentos que sabe contar la plaza, por turno de la app: los del calendario y los de un día corriente. */
 export const TURNOS = { ...MOMENTO, ...DIARIO, ...MOMENTO_MUNDO };
@@ -1562,8 +1564,10 @@ export async function montar(lienzo, op) {
   const camDeCasa = () => { const c = cam.clone(), v = portada(); c.fov = v.fov; c.setViewOffset(an, al - pie, 0, 0, an, al); c.updateProjectionMatrix(); c.position.copy(v.p); c.lookAt(v.o); c.updateMatrixWorld(); return c; };
   /** En qué claro está el letrero, cuándo se mudó, y cuánto se queda ahí por lo menos, en segundos. */
   const SE_QUEDA = 1200;
-  let elClaro = '', mudo = -Infinity;
-  const tallaDelLetrero = () => { const k = tope(1000 / an, 1, 1.35); if (!tv.letrero || tv.letrero.talla === k) return; tv.letrero.talla = k; elClaro = ''; }; // con otra ventana es de otro tamaño: se vuelve a escoger
+  let elClaro = '', mudo = -Infinity, nace = performance.now();
+  // Si la montaña creció, el valle viejo se funde con este: el letrero va en el mismo claro, que se ven los dos a la vez. Se mudará cuando la cámara se vaya.
+  if (nace - LETRERO.visto < 30_000) elClaro = LETRERO.claro; else nace = -Infinity;
+  const tallaDelLetrero = () => { const k = tope(1000 / an, 1, 1.35); if (!tv.letrero || tv.letrero.talla === k) return; tv.letrero.talla = k; if (LETRERO.talla !== k) elClaro = ''; }; // con otra ventana es de otro tamaño: se vuelve a escoger
   /** (816) Cuánto de quien anda por el prado taparía el letrero en ese claro: de 0 a 1, lo del más tapado. */
   const delante = (/** @type {string} */ k) => {
     const c = camDeCasa(), v = new T.Vector3(), en = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { v.set(x, y, z).project(c); return [v.x * as, v.y]; }, caja = tv.letrero?.caja(k);
@@ -1812,6 +1816,7 @@ export async function montar(lienzo, op) {
     if (tP === 1 && !libre && (((cual === 'tres' || sigueCarta(cual)) && miraHermanos() !== conLosTres) || ((cual === 'tres' || cual === 'cumbre') && deCena() !== cenaban))) ve(cual, 2.4);
     ronda.mueve(dt, cual === 'arriba' && !estrellas && !acampa, { deUna: deGolpe, ...(FOTO && { u: Math.min(1, enFoto * 1.35) }) }); // (553) le hacen sitio a quien sube
     cieloAbierto.mueve(reloj, dt, estrellas && !acampa && !alla.abajo, { s: segundo(), yo: tu.s, alto: as < 1.07, deUna: deGolpe, va: FOTO ? dia.geminidas : 1 });
+    if (tv.letrero?.asoma) Object.assign(LETRERO, { claro: elClaro, talla: tv.letrero.talla, visto: performance.now() });
     tv.letrero?.pasea((cual === 'acto' || (saleDe === 'acto' && tP < 0.45)) && !tv.cartero?.horas);
     vis.cede(as < 1.07 && cieloAbierto.abajo || tv.letrero?.puesto && (tv.letrero.en?.claro === 'b' || dia.circense)); // (684) y en la tele, si el letrero está plantado delante de ellos
     linternas.mueve(reloj, dt);
@@ -2087,7 +2092,7 @@ export async function montar(lienzo, op) {
         const tarde = momentoDe(dia) === 'fogata' || cieloAbierto.abajo;
         if (dia.circense || tarde) return dia.circense ? (tarde ? null : 'c') : 'b';
         // (816) Ni delante de los hermanos, si andan justo ahí. Se escoge con la cámara lejos, o antes de que brote: a la vista no se muda.
-        if (cual === 'portada' && tP >= 1 && tv.letrero?.asoma && 'ab'.includes(elClaro)) return elClaro;
+        if (cual === 'portada' && tP >= 1 && elClaro && 'ab'.includes(elClaro) && (tv.letrero?.asoma || performance.now() - nace < 20_000)) return elClaro;
         actos();
         mirones?.mira();
         const tapa = { a: delante('a'), b: delante('b') }, otro = elClaro === 'b' ? 'a' : 'b';
@@ -2096,6 +2101,8 @@ export async function montar(lienzo, op) {
         else if (tapa[elClaro] > (reloj - mudo < SE_QUEDA ? 0.3 : 0.04) && tapa[otro] < tapa[elClaro] - 0.03) { elClaro = otro; mudo = reloj; }
         return elClaro;
       },
+      /** Lo que falta por hacer de a poquitos, uno en cada cuadro. Las pruebas que corren el reloj sin pintar le dan los suyos. */
+      get ratos() { return porRatos; },
       /** Dónde cae ese punto en la pantalla. Lo usan las pruebas. */
       enPantalla: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => enPantalla(new T.Vector3(x, y, z)),
       /** (816) ¿Detrás de esa caja de la pantalla, en la portada, solo hay cielo? Unos rayos por su orilla de abajo, que es la que llega antes a un castillo, a una isla o a un monte. */
