@@ -90,6 +90,8 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 
 `MUNDO=remiendo node holgura.mjs [momento…]` dice **cuánto aire deja al andar** quien es más ancho que los demás (capa, escudo, martillo), con los otros osos y con los muebles. Solo mira a los que tienen `anchos` en su mundo. [669]
 
+`node lisos.mjs <carpeta>` pinta en rojo **lo que se ve liso** en cada foto de la carpeta y deja el resultado al lado, en `-liso.png`. Sirve para barrer un mapa entero sin fiarse del ojo. No juzga: el cielo, las nubes, el agua quieta y la piel de los osos salen siempre en rojo, y de lejos cualquier canto cuenta como detalle.
+
 `node caras.mjs <escena>` dice **quién le tapa la cara a quién**, un minuto entero y desde las cámaras de la app; cuenta también lo que cada quien lleva en la mano y en la cabeza, suyo o de otro. [656] Se pasa siempre que se mueve a alguien, junto con `node movimiento.mjs --reales 1/1 <escena>`, que dice si el sitio nuevo hace que se rocen al llegar o al irse. [645] En una foto lo dice `CARAS=1 node postales.mjs <lista> <carpeta>`, con el portal y los faroles también; las chispas no las cuenta. [656]
 
 ## Lo que falta
