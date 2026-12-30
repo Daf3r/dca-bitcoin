@@ -159,3 +159,5 @@ export function cocheDeBomberos(m, v) {
   for (const s of [-1, 1]) { m.cil(0.42, 0.42, 0.34, '#23262e', { x: s * 0.95, y: 0.42, z: 0.6, rz: PI / 2, n: 22 }).cil(0.2, 0.2, 0.38, MARCO, { x: s * 0.95, y: 0.42, z: 0.6, rz: PI / 2, n: 16 }); v.esfera(0.16, '#fff0b8', { x: s * 0.78, y: 1.02, z: 1.1, n: 14 }); }
   v.bloque(0.5, 0.2, 0.3, '#ffb03a', { y: 2.26, z: 0.2, r: 0.06 });
 }
+/** (854) La casa de las postales por fecha y del libro de firmas, si en este mapa no es la cabaña de troncos (piezas-sellos.js). @type {((m: any, v: any) => void) | null} */
+export const REFUGIO = null;

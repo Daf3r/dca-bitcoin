@@ -245,7 +245,7 @@ try {
     await q.p.waitForSelector('html[data-tresd] .escena > .valle-3d', { state: 'attached' });
     await q.p.evaluate(() => document.getElementById('m-pueblo').click());
     await q.p.locator('#d-recorrido[open] [data-lugar="milpa"]').click();
-    await q.p.waitForFunction(() => /milpa/i.test(document.querySelector('.rv-cartel h2')?.textContent ?? ''));
+    await q.p.waitForFunction(() => /milpa|trigal|salinas/i.test(document.querySelector('.rv-cartel h2')?.textContent ?? ''));
     if (!sube) {
       // El cartel se repasa cada pocos segundos: si fuera a salir, ya habría salido.
       await q.p.waitForTimeout(4500);

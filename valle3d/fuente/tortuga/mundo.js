@@ -26,7 +26,9 @@ const deLaPlaza = (as, abre = 1) => {
 };
 export const NO_TAPA = null, VISTAS = { plaza: deLaPlaza, milpa: { p: [9, 5.4, 121], o: [10.6, 1.8, 99], fov: 28 }, escuela: { p: [13, 10, 100], o: [14.6, 8.2, 76], fov: 34 }, playa: (as) => (as > 1 ? { p: [-94, 5.6, -25], o: [-42, 10.4, -62], fov: 55 } : { p: [-94, 6.6, -26], o: [-40.5, 12.2, -53.3], fov: 70 }) }, CUMULOS = [];
 export { AIRE, CAMINO } from './aire.js';
-export { ALZA, ASIENTO, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
+export { ALZA, BAJADA, CUMBRE, ENCUADRE, enCampo, FAROLITO, GIRO, LETREROS, PATAS_CUELGAN, PRISA, RUTA_GLOBO, SUBEN, TALLER_ORILLA, TELE, VECINDAD, VUELTA_VELERO, A_HUERTO, PUESTOS_PLAZA } from '../mundo.js';
+/** (854) Sentado en la cumbre: detrás de los cinco y por delante del asta, con ellos enteros, el pueblo, el tren saliendo de su peña y la isla de enfrente. */
+export const ASIENTO = [14.5, 15.5, 14.5, -11, 0.8, 0.52, -0.2, 0.22, 0.33, 70, 62];
 /** El primer descanso adelanta la escalera: las últimas gradas van más altas que el camino, y «Tú» las sube y cruza la losa a su nivel. */
 export const PISA = (s) => { const u = Math.min(1, Math.max(0, (s - 54) / 4.8)); return u * u * (3 - 2 * u) * Math.max(0, 1.64 - 0.72 * Math.max(0, s - 58.8)); };
 /** El mar de delante (del pueblo hacia quien mira): el bajo turquesa, la espuma en encaje y, las noches de luna llena, el brillo verde de lo que vive en la orilla. Visto desde la arena, el reflejo va suave: si no, parece hielo. */

@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { EMPINA, tejado } from './aldea.js';
 import { roca, brillo, halos, ventana } from './camino.js';
-import { copaLejana, fondoDeFranja } from './confines.js';
+import { copaLejana, fondoDeFranja, FRANJA } from './confines.js';
 import { SUYA } from './flora-suya.js';
 import { LISTAS } from './horas.js';
 import { barca, velero } from './laguna.js';
@@ -64,7 +64,7 @@ const AGUA = -0.3;
 /** El terreno: prado con manchas, arena en la orilla, roca en lo empinado y el sendero de tierra. */
 function terreno() {
   const nx = 940, nz = 270, z0 = -11, z1 = 17, pos = new Float32Array((nx + 1) * (nz + 1) * 3), col = new Float32Array(pos.length), ix = [], c = new T.Color();
-  const V = ['#6f9f5c', '#8fb467', '#b7c67c', '#578a5c'].map((q) => new T.Color(q)), ARENA = new T.Color('#e9cf95'), ROCA = new T.Color('#a8a698'), ROCAO = new T.Color('#7d8088'), TIERRA = new T.Color('#e0b577'), ORILLA = new T.Color('#c08f55'), FONDO = new T.Color('#3f8f8c');
+  const [V1, R1, S1] = FRANJA?.tierra ?? [['#6f9f5c', '#8fb467', '#b7c67c', '#578a5c'], ['#a8a698', '#7d8088'], ['#e0b577', '#c08f55']], V = V1.map((q) => new T.Color(q)), ARENA = new T.Color('#e9cf95'), ROCA = new T.Color(R1[0]), ROCAO = new T.Color(R1[1]), TIERRA = new T.Color(S1[0]), ORILLA = new T.Color(S1[1]), FONDO = new T.Color('#3f8f8c');
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const x = (i / nx) * L, z = mezcla(z0, z1, j / nz), y = suelo(x, z), k = (j * (nx + 1) + i) * 3;
     pos.set([x, y, z], k);
@@ -620,7 +620,7 @@ function plantas(G) {
   // Hierba: manojos de hojas finas. Flores: tallo y cinco pétalos.
   const hi = new Modelo();
   for (let i = 0; i < 7; i++) { const a = i * 0.9, r = 0.05 + (i % 3) * 0.05; hi.pon(new T.ConeGeometry(0.035, 0.42 + (i % 3) * 0.12, 4, 1).translate(0, 0.2, 0), ['#7fae52', '#d9ec92'], { x: cos(a) * r, z: sin(a) * r, rx: sin(a) * 0.34, rz: -cos(a) * 0.34 }); }
-  planta(hi.geometria(), HM, siembra(560, [-5.6, 16], 0.06, ['#ffffff', '#e6f2c4', '#cfe6b4'], [0.7, 1.35]), false);
+  planta(hi.geometria(), HM, siembra(FRANJA?.hierba ?? 560, [-5.6, 16], 0.06, ['#ffffff', '#e6f2c4', '#cfe6b4'], [0.7, 1.35]), false);
   for (const [tono, k] of [['#ff7f6a', 0], ['#fff4de', 1], ['#ffd05e', 2], ['#c79bea', 3]]) {
     const f = new Modelo();
     f.cil(0.018, 0.014, 0.32, '#5c9a4a', { y: 0.16, n: 5 });
@@ -635,7 +635,7 @@ function plantas(G) {
   planta(roca(1), mate(), pi);
   // El bosque de la otra orilla.
   const cono = copaLejana() ?? new T.ConeGeometry(0.34, 1.05, 6, 1).translate(0, 0.45, 0), lj = [];
-  for (let i = 0; i < 520; i++) { const x = az() * L, u = 0.18 + 0.8 * az() ** 0.8; lj.push([x, mezcla(-0.6, loma(x), u ** 1.25) - 0.05, -20.5 + 5 * (1 - u), 0.6 + az() * 0.55, ['#3f8062', '#4f9270', '#376f5c'][i % 3], 1 + az() * 0.5]); }
+  for (let i = 0; i < 520; i++) { const x = az() * L, u = 0.18 + 0.8 * az() ** 0.8; lj.push([x, mezcla(-0.6, loma(x), u ** 1.25) - 0.05, -20.5 + 5 * (1 - u), 0.6 + az() * 0.55, (FRANJA?.bosque ?? ['#3f8062', '#4f9270', '#376f5c'])[i % 3], 1 + az() * 0.5]); }
   const b = new T.InstancedMesh(cono, mate({ vertexColors: Boolean(cono.attributes.color) }), lj.length);
   lj.forEach(([x, y, z, s, c, al], i) => { b.setMatrixAt(i, M.makeScale(s, s * al, s).setPosition(x, y, z)); b.setColorAt(i, C.set(c)); });
   b.frustumCulled = false;
@@ -688,7 +688,7 @@ export function cerros(retrato = false) {
   const media = (x) => 0.2 + rp(x, 7, 0.09, 81) * 3.3, paisaje = fondoDeFranja(rp, media, retrato);
   const alta = (x) => -3.4 + rp(x, 11, 0.16, 91) * 2.4 + max(pico(x, 6, 9, 6.6), pico(x, 15, 7, 4.2), pico(x, 27, 9, 6.0), pico(x, 50, 10, 7.2), pico(x, 62, 8, 5.0), pico(x, 73, 9, 6.6), pico(x, 85, 8, 4.4), pico(x, 100, 10, 7.0));
   return [
-    sierra({ z: -21, fondo: 5.6, cresta: loma, base: -0.9, abajo: '#6fae72', arriba: '#4f9068', barranco: 0.5, semi: 4 }),
+    sierra({ z: -21, fondo: 5.6, cresta: loma, base: -0.9, abajo: FRANJA?.loma[0] ?? '#6fae72', arriba: FRANJA?.loma[1] ?? '#4f9068', barranco: 0.5, semi: 4 }),
     sierra({ z: -30, fondo: 6, cresta: paisaje?.media ?? media, rellano: paisaje?.rellano, base: -3, abajo: '#5f9a86', arriba: '#6da394', barranco: 0.9, semi: 14 }),
     sierra({ z: -40, fondo: 6, base: -7, semi: 24, ...(paisaje?.alta ?? { cresta: alta, abajo: '#6f93a0', arriba: '#7d97aa', barranco: 2.3, nieve: 2.0 }) }),
     ...(paisaje?.obra ?? []),
@@ -725,7 +725,7 @@ export function franja(navidad = false, retrato = false, forma = null) { // `for
   cerca(m, [-7.4, -6.1, -4.8].map((a) => [cx(MOLINO) + a, 3.9 - a * 0.05]));
   G.add(malla(m), malla(v, true));
   // Las barcas del lago.
-  for (const [k, a, z, s, ry] of [[FARO, 6.0, -11, 0.46, 0.35], [CRISTAL, -7.2, -12.6, 0.36, -0.3], [NIDO, 7.4, -11, 0.42, 0.3]]) { const b = new T.Mesh(velero(), MATE); b.position.set(cx(k) + a, AGUA + 0.02, z); b.scale.setScalar(s); b.rotation.y = ry; b.castShadow = true; if (k === FARO) b.userData.actor = 'velero'; G.add(b); }
+  for (const [k, a, z, s, ry] of [[FARO, 6.0, -11, 0.46, 0.35], [CRISTAL, -7.2, -12.6, 0.36, -0.3], [NIDO, FRANJA?.nido ?? 7.4, -11, 0.42, 0.3]].filter(([k]) => !(FRANJA && k === CRISTAL))) { const b = new T.Mesh(velero(), MATE); b.position.set(cx(k) + a, AGUA + 0.02, z); b.scale.setScalar(s); b.rotation.y = ry; b.castShadow = true; if (k === FARO) b.userData.actor = 'velero'; G.add(b); }
   const bq = new T.Mesh(barca(), MATE);
   bq.position.set(cx(CABINA) - 7.2, AGUA + 0.08, -8.6); bq.rotation.y = 0.5; bq.scale.setScalar(0.7);
   G.add(bq);

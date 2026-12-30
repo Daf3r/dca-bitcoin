@@ -45,7 +45,7 @@ try {
       await p.goto(`${s.url}/?mundo=${MAPA}`);
       await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE && [...document.querySelectorAll('.v3-rotulos > [data-k]')].length > 3);
       const alturas = ALTURAS[saldo === 'anio' && !REINO ? width : 0] ?? [null];
-      if (alturas.length > 1) await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE.guardia === 3); // los tres guardianes, ya en su puesto
+      if (alturas.length > 1 && MAPA === 'remiendo') await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE.guardia === 3); // los tres guardianes, ya en su puesto
       await p.waitForTimeout(700); // llegan a su sitio en los primeros cuadros
       const pisan = await p.evaluate(async ({ caras, alturas }) => {
         const valle = /** @type {any} */ (globalThis).EL_VALLE, ojo = valle.ojo(), aqui = /** @type {HTMLElement} */ (document.querySelector('.v3-rotulos')).getBoundingClientRect(), W = ojo.v().constructor, malas = [];

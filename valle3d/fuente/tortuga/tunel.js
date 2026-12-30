@@ -9,7 +9,7 @@ export { HUECA, luzDeBoca } from '../tunel.js';
 
 /** Las capas de la peña, de abajo arriba, las mismas del farallón de al lado. */
 const CAPAS = ['#efd2a6', '#e4a48c', '#f7e6c4', '#d98f7c', '#f3d9ae', '#e8ab92', '#f5e2bb'];
-const capa = (x, y, z) => { const h = y * 0.62 + 0.9 * ruido(x * 0.34 + 3, z * 0.3 + y * 0.12) + 0.3 * sin(x * 1.3 + z), i = floor(h), f = paso(0.4, 0.6, h - i), de = (k) => CAPAS[((k % 7) + 7) % 7]; return mezclaColor(de(i), de(i + 1), f); };
+export const capa = (x, y, z) => { const h = y * 0.62 + 0.9 * ruido(x * 0.34 + 3, z * 0.3 + y * 0.12) + 0.3 * sin(x * 1.3 + z), i = floor(h), f = paso(0.4, 0.6, h - i), de = (k) => CAPAS[((k % 7) + 7) % 7]; return mezclaColor(de(i), de(i + 1), f); };
 /** De la orilla del arco hacia atrás: [cuánto se aleja del arco, z, cuánto se mueve con el bulto]. */
 const FILO = [[-0.02, -1.3, 0], [0, 0.02, 0], [0.16, 0.2, 0.1], [0.62, 0.36, 0.5], [1.2, 0.36, 0.8], [1.75, 0.02, 1], [2.1, -0.65, 1], [2.24, -1.6, 1], [2.1, -2.8, 1], [1.72, -4.2, 0.9], [1.1, -5.8, 0.7], [0.3, -7.4, 0.5]];
 

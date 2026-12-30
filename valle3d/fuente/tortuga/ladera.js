@@ -11,7 +11,8 @@ import { mece } from './tramos.js';
 import { Modelo } from './util.js';
 
 export { rio } from './cascada.js';
-export { caras } from '../ladera.js';
+/** (854) La cara de Marea, con un poco de aire: ningún letrero se le pone encima. Con el teléfono acostado, el de «Tú» le caía en un ojo a media montaña. */
+export const caras = () => [-3.8, 0, 3.8].flatMap((x) => [-3.8, 0, 3.8].map((y) => [8 + x, 15.6 + y, 46]));
 
 /** Las losas del camino: arena clara y coral, con conchas en el borde, y a los lados, matas de playa hasta donde empieza ella. */
 const LOSAS = { cama: '#e9cf9c', arena: true, losa: ['#fff0d6', '#f3dcb8', '#fff8e8', '#e8cba0'], grada: ['#f4dcb6', '#dcb585', '#e9cca0', '#d3aa7c'], muro: ['#f7b9a0', '#f0a58e', '#ffd0b8', '#e6957f'], canto: { tonos: ['#fff4e4', '#ffd3bd', '#f7e6cc', '#f0b9a6'], cubre: 0.45, alto: 0.22 }, fin: 3, concha: ['#fff4e4', '#f6b9a2', '#ffd9b8', '#f3e0f0'], mata: ['#57a84c', '#86c25a', '#3f8f45'], hastaMata: 12 };

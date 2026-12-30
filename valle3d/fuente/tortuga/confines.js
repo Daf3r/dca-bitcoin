@@ -13,16 +13,19 @@ export function fondoDeFranja(rp) {
   const isla = (h) => (x) => Math.min(2.9, -2.2 + Math.max(...h.map(([c, w, a]) => islote(x, c, w, a))) + (rp(x, 7, 0.3, 81) - 0.5) * 0.9);
   return { media: isla([[33, 8, 3.5], [57.5, 5, 3.3], [90, 9, 3.7]]), alta: { cresta: isla([[21, 11, 2.3], [70, 13, 2.6]]), abajo: '#7fb0b4', arriba: '#8fbcc0', barranco: 0.4 } };
 }
-/** Y las copas de la otra orilla son redondas, de uva de playa: cinco bultos con su orilla de hojas. */
+/** Y la otra orilla es un palmar: el tronco que se cae un poco y nueve pencas arqueadas. Eran bolas de hojas, y juntas parecían un bosque de pradera. */
 export function copaLejana() {
-  const m = new Modelo();
-  for (const [x, y, z, r] of [[0, 0.42, 0, 0.36], [0.34, 0.26, 0.06, 0.27], [-0.35, 0.24, 0.04, 0.29], [0.13, 0.22, 0.24, 0.26], [-0.12, 0.14, 0.27, 0.24]]) {
-    const g = new T.IcosahedronGeometry(r, 3), a = g.attributes.position;
-    for (let i = 0; i < a.count; i++) { const e = 1 + (ruido(a.getX(i) * 19 + 40 + x * 9, a.getY(i) * 19 + a.getZ(i) * 13 + 40) - 0.5) * 0.42; a.setXYZ(i, a.getX(i) * e, a.getY(i) * e * 0.8, a.getZ(i) * e); }
-    m.pon(g, ['#9fb6a4', '#ffffff'], { x, y, z });
+  const m = new Modelo(), P = [], K = [], c = new T.Color(), [cx, cy] = [0.16, 0.86];
+  m.tubo([[0, -0.1, 0], [0.02, 0.28, 0], [0.08, 0.6, 0], [cx, cy, 0]], (t) => 0.062 - 0.022 * t, '#c09a70', { n: 5, tramos: 5, tapas: false });
+  for (let h = 0; h < 11; h++) {
+    const a = h * 0.571 + 0.3 * (h % 2), alza = [0.3, 0.1, 0.2][h % 3], en = (u, l) => [cx + Math.cos(a) * u * 0.74 - Math.sin(a) * l, cy + alza * Math.sin(u * 2.6) - 0.42 * u * u - Math.abs(l) * 0.5, Math.sin(a) * u * 0.74 + Math.cos(a) * l], w = (u) => 0.17 * Math.sin(Math.min(1, u * 1.15 + 0.12) * Math.PI) ** 0.7;
+    for (let k = 0; k < 4; k++) for (const l of [-1, 1]) { const [u, v] = [k / 4, (k + 1) / 4], A = en(u, 0), B = en(v, 0), C = en(v, l * w(v)), D = en(u, l * w(u)); for (const [q, z] of [[A, 0], [l < 0 ? C : B, 1], [l < 0 ? B : C, 1], [A, 0], [l < 0 ? D : C, 1], [l < 0 ? C : D, 1]]) { P.push(...q); c.set(z ? '#b4d873' : '#74b45e').toArray(K, K.length); } }
   }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); m.pon(g, new Float32Array(K));
   return m.geometria();
 }
+/** (854) Y el suelo de esas postales es de playa: arena con sus manchas, roca de coral, el sendero más mojado y las dunas con zacate arriba. Sin el velero del jardín de cristal, que salía cortado en la orilla de la foto. */
+export const FRANJA = { tierra: [['#ecd6a0', '#f4e4b9', '#f9eecb', '#dcc489'], ['#d9b096', '#b07d6c'], ['#d9b27a', '#b98e58']], loma: ['#f3e2b6', '#c3c083'], bosque: ['#ffffff', '#e6efd6', '#cfe0c6'], nido: 6.3, hierba: 240 };
 /** Chica y lejos: la cumbre queda por debajo del renglón de «valen», y de noche su camino encendido no cruza ninguna cifra. */
 export const confines = () => [laDeAntes({ px: 372, d: 1040, k: 0.185 })];
 /** `px`: dónde cae en el lienzo de la portada; `d`: a cuántos metros; `k`: cuánto mide. */

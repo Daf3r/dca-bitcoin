@@ -1,6 +1,6 @@
 // Los sellos, las medallas y los dibujos del Anuario y del calendario (498). No entran en la app: `retratos.mjs` les saca la foto. Las medidas son las de un oso de 100.
 import * as T from 'three';
-import { tejado } from './aldea.js';
+import { REFUGIO, tejado } from './aldea.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, cabana, halos, prisma, roca } from './camino.js';
 import { mate } from './materiales.js';
@@ -778,7 +778,7 @@ const claro = (m, w = 6.4, d = 3.9) => {
 const CASAS = {
   /** La cabaña del bosque, con su leña y su farol. */
   cabana(m, v, h) {
-    m.en({ x: -0.3, y: 0.16, z: -0.6, s: 1.42 }, () => v.en({ x: -0.3, y: 0.16, z: -0.6, s: 1.42 }, () => cabana(m, v)));
+    if (REFUGIO) REFUGIO(m, v); else m.en({ x: -0.3, y: 0.16, z: -0.6, s: 1.42 }, () => v.en({ x: -0.3, y: 0.16, z: -0.6, s: 1.42 }, () => cabana(m, v)));
     for (let f = 0; f < 3; f++) for (let i = 0; i < 4 - f; i++) m.cil(0.21, 0.21, 1.15, i % 2 ? '#a8683a' : '#c08a55', { x: 4.1 + (i + f / 2) * 0.43, y: 0.42 + f * 0.37, z: 0.5, rx: PI / 2, n: 14 }).cil(0.15, 0.15, 1.17, '#ecc98f', { x: 4.1 + (i + f / 2) * 0.43, y: 0.42 + f * 0.37, z: 0.5, rx: PI / 2, n: 14 });
     m.cil(0.09, 0.12, 2.9, '#27475a', { x: -4.6, y: 1.6, z: 1.6, n: 10 }).cil(0.06, 0.32, 0.26, '#27475a', { x: -4.6, y: 3.6, z: 1.6, n: 12 }).cil(0.24, 0.2, 0.09, '#27475a', { x: -4.6, y: 3.04, z: 1.6, n: 12 });
     v.cil(0.23, 0.18, 0.44, '#ffdf96', { x: -4.6, y: 3.28, z: 1.6, n: 12 });
