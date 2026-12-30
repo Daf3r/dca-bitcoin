@@ -183,6 +183,9 @@ export function visitas(osos, lleva) {
       if (!ella) return this.claro;
       return A.filter((o) => Math.hypot(o.x - ella.x, o.y - ella.y, o.z - ella.z) < 3).flatMap((o) => [[o.x - 0.5 * o.alto, o.y, o.z], [o.x + 0.5 * o.alto, o.y, o.z], [o.x, o.y + 0.9 * o.alto, o.z]]);
     },
+    /** (853) Dónde está ahora quien va delante, o nadie; y el claro: [x, z, tamaño]. */
+    get ella() { return visita.aqui[0] ?? null; },
+    get lugar() { return lugar; },
     get cual() { return visita.cual || (brillan > 0 ? 'luciernagas' : ''); },
     /** (600) El gato, en su escondite de hoy o en la banca. */
     oculto,

@@ -12,7 +12,7 @@
   "foto-vista": {"p": [44, 5, 128], "o": [34, 6.6, 92], "fov": 36},
   "foto-fauna-torogoz": {"p": [18.5, 3.2, 118.5], "o": [16.4, 4.1, 111]},
   "foto-fauna-venado": {"p": [1.2, 3, 121.5], "o": [5.1, 2.3, 112], "fov": 33},
-  "foto-fauna-bandada": {"p": [8.6, 2.1, 116], "o": [12.6, 1.1, 107]},
+  "foto-fauna-bandada": {"p": [11.5, 1.0, 112.6], "o": [13.4, 1.25, 103], "fov": 23},
   "foto-fauna-perro": {"p": [8.4, 2.3, 121], "o": [10.9, 1.7, 112.5]},
   "foto-paseo-2": {"p": [-9, 4.4, 17], "o": [0, 3, 0]},
   "foto-paseo-4": {"p": [7.4, 5.4, 11], "o": [1.4, 5, -0.4], "fov": 30},
@@ -42,5 +42,6 @@
   "foto-cumbre-familia-lago": {"reparto": {"borra": [[27, 114, 9.5, 0.8]]}},
   "foto-cumbre-familia-mirador": {"reparto": {"borra": [[14.8, 75.4, 7.6, 7.1]]}},
   "foto-cumbre-personal-lago": {"reparto": {"borra": [[27, 114, 9.5, 0.8]]}},
-  "foto-cumbre-personal-mirador": {"reparto": {"borra": [[14.8, 75.4, 7.6, 7.1]]}}
+  "foto-cumbre-personal-mirador": {"reparto": {"borra": [[14.8, 75.4, 7.6, 7.1]]}},
+  "foto-fauna-mariposa": {"p": [12.22, 2.6, 117.2], "o": [12.45, 2.6, 112.5], "fov": 28}
 }

@@ -214,7 +214,6 @@ function saluda(e) {
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
   tDice = setTimeout(() => delete dice.dataset.ver, 2400);
-  if (raiz.dataset.mundo === 'tortuga') conocela(nombre);
   clearTimeout(tAbre); // si se tocan dos cosas seguidas, se abre solo la última
   // (480) El domingo por la mañana el osezno vende el periódico: se abre el Diario.
   if (nombre === 'La cabaña') { dice.textContent = vozLibro() ? 'La casa del libro' : 'Tu casa'; tAbre = setTimeout(aLaCasa, 700); } // (575) se toca la puerta y se entra
@@ -232,18 +231,6 @@ export function alCofre() {
 export function aLaCasa() {
   cierra();
   requestAnimationFrame(() => import('./puertas.js').then((m) => m.abrirSala()));
-}
-/** (853) Tocaron a una tortuga: la primera vez, queda en el cuaderno. @param {string} nombre */
-function conocela(nombre) {
-  const url = new URL('./tortugas.js', import.meta.url);
-  url.search = new URL(import.meta.url).search;
-  import(url.href).then((m) => {
-    const n = m.conoce(nombre, window.libroCielo.dia());
-    if (!n || dice.dataset.ver !== nombre) return;
-    dice.textContent = n === m.PAPELES.length ? `¡${nombre}! Ya las conoces a todas` : `¡${nombre}! Queda en el cuaderno · ${n} de ${m.PAPELES.length}`;
-    clearTimeout(tDice);
-    tDice = setTimeout(() => delete dice.dataset.ver, 4200);
-  }).catch(() => {});
 }
 /** (600) Encontraron al gato: maúlla (si el altavoz está encendido) y, la primera vez en cada sitio, queda en el cuaderno. */
 function maulla() {

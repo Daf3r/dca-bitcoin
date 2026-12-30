@@ -91,7 +91,7 @@ suyo. Dura cuatro segundos. No insiste hasta que el ratón pase por otro. En el 
 - **La venada baja con su cría** de entre los pinos (en el teléfono, del prado). Ella pasta y levanta la cabeza; la cría la sigue, da la vuelta al tocón brincando y regresa.
 - **Quién y cuándo**: uno por hora. Lo decide `arte-fauna.js: faunaAhora` (el mismo del cuaderno de campo): venado, tecolote, gallina, colibrí, ardilla, torogoz, abeja, mariposa, perro, gato, pericos, conejo, rana, cusuco y, de noche, las luciérnagas.
 - **Qué pasa**: cada uno usa el claro a su manera. El colibrí, la abeja y la mariposa llegan a las flores; la ardilla, el gato y el tecolote se suben al tocón; el torogoz trae su rama; la rana toma el sol en la piedra. Al cambiar la hora, uno se encoge y se va, y luego llega el otro.
-- **Se toca**: abre el cuaderno de campo (es el botón `#m-fauna` de siempre, transparente).
+- **Se toca**: abre el cuaderno de campo (es el botón `#m-fauna` de siempre, transparente). «Verlo en el valle» trae la cámara al claro, y lo sigue despacio (`al-animal.js`). [853]
 - *Se puede mejorar*: que los demás también entren caminando desde el bosque; la mariposa que cambie de flor.
 
 ### La plaza · `visitas.js: PLAZA`

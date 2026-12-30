@@ -37,6 +37,23 @@ export function faunaAhora(h, lluvia, turno, epoca, mapa = '') {
   return suple[id] ?? id;
 }
 
+/** (853) A qué horas anda ese animal en la época y el mapa de hoy, dicho como se habla: «De 12 del mediodía a 1 de la tarde».
+ * @param {string} id @param {string} [epoca] @param {string} [mapa] */
+export function horarioFauna(id, epoca, mapa = '') {
+  const anda = (h) => faunaAhora((h + 24) % 24, false, '', epoca, mapa) === id, l = [], n = (h) => h % 12 || 12;
+  const parte = (h) => (h % 24 < 5 ? 'de la madrugada' : h < 12 ? 'de la mañana' : h === 12 ? 'del mediodía' : h < 19 ? 'de la tarde' : 'de la noche');
+  // El día se cuenta desde las cinco: así la noche sale de una pieza. Termina dentro de la misma parte del día: «de 6 a 7 de la tarde».
+  for (let h = 5; h < 29; h++) {
+    if (!anda(h) || anda(h - 1)) continue;
+    let a = h + 1;
+    while (anda(a)) a++;
+    const de = parte(h), hasta = parte(a - 0.01);
+    l.push(`de ${n(h)}${de === hasta ? '' : ` ${de}`} a ${n(a)} ${hasta}`);
+  }
+  const t = l.join(' y ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 /** (851) En la montaña tortuga el claro es arena: el turno de la ardilla, el conejo y la rana lo toman tres animales de la costa. */
 const SUPLEN = { ardilla: 'garza', conejo: 'pelicano', rana: 'punche' };
 const deCosta = {

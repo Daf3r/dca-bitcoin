@@ -1,8 +1,8 @@
-// (853) Las tortugas de la montaña tortuga: cómo se llaman, cuándo sube cada una a dejar sus huevos y a cuáles ya conoce este aparato. Lo leen el valle en 3D
+// (853) Las tortugas de la montaña tortuga: cómo se llaman, quién es cada una y cuándo sube a dejar sus huevos. Lo leen el valle en 3D
 // (`valle3d/fuente/tortuga/`) y el cuaderno de campo. No importa nada, y no sabe nada del libro. Las fechas son las de El Salvador (docs/campamentos/845-…).
 
 /** (841) Cómo se llama cada una, por su papel. Los escogió el dueño y están escritos solo aquí.
- * @type {Record<'mama' | 'cria' | 'lejana' | 'golfina' | 'prieta' | 'carey' | 'baule', string>} */
+ * @type {Record<string, string>} */
 export const TORTUGAS = { mama: 'Marea', cria: 'Fluffy', lejana: 'Bruma', golfina: 'Lola', prieta: 'Canela', carey: 'Ámbar', baule: 'Luna' };
 
 // ── Cuándo ──
@@ -46,54 +46,33 @@ export function delante(hoy) {
   return l;
 }
 
-// ── Las que ya conoces: la primera fecha de cada una, y solo en este aparato ──
-/** Cómo se dice quién es antes de conocerla, y lo que hace falta para dar con ella. @type {Record<string, [string, string]>} */
-export const SENAS = {
-  mama: ['La montaña', 'Es la más grande de todas. Para encontrarla basta con mirar la montaña.'],
-  cria: ['La cría', 'Nada alrededor de su mamá, a veces por el otro lado. Al caer la tarde llega hasta la playa de la plaza.'],
-  lejana: ['La del horizonte', 'De lejos parece una isla. Las islas no saludan con la aleta.'],
-  golfina: ['La golfina', 'Viene todo el año. Es verde oliva y casi redonda.'],
-  prieta: ['La prieta', 'Viene de noviembre a marzo. Es casi negra, y su caparazón parece una gota.'],
-  carey: ['La carey', 'Viene de mediados de abril a mediados de octubre. Su caparazón tiene rayos color de miel.'],
-  baule: ['La baule', 'Viene muy pocas noches, de noviembre a febrero. Es enorme y tiene lunares en vez de placas.'],
+// ── Para el cuaderno de campo ──
+/** Quién es cada una y cuándo viene. @type {Record<string, [string, string]>} */
+export const QUIENES = {
+  mama: ['La montaña', 'Está siempre: la montaña es ella.'],
+  cria: ['La cría', 'Todos los días, nadando alrededor de su mamá. Al caer la tarde llega a la playa de la plaza.'],
+  lejana: ['La del horizonte', 'Todos los días, muy lejos. Parece una isla hasta que saluda.'],
+  golfina: ['Golfina', 'Todo el año.'],
+  prieta: ['Prieta', 'De noviembre a marzo.'],
+  carey: ['Carey', 'De mediados de abril a mediados de octubre.'],
+  baule: ['Baule', 'Muy pocas noches, de noviembre a febrero.'],
 };
-export const PAPELES = Object.keys(SENAS);
-const CLAVE = 'libro.tortugas';
-/** @type {Record<string, string> | null} */
-let vistas = null;
-/** A cuáles conoces y desde qué día. @returns {Record<string, string>} */
-export function conocidas() {
-  if (vistas) return vistas;
-  vistas = {};
-  try {
-    const d = JSON.parse(localStorage.getItem(CLAVE) ?? '{}');
-    for (const k of PAPELES) if (typeof d?.[k] === 'string' && /^\d{4}-\d\d-\d\d$/.test(d[k])) vistas[k] = d[k];
-  } catch { /* sin almacenamiento vale para esta visita */ }
-  return vistas;
-}
-/** Tocaron a la que se llama así. Si es la primera vez, queda en el cuaderno y se devuelve cuántas van; si no, 0. @param {string} nombre @param {string} f AAAA-MM-DD */
-export function conoce(nombre, f) {
-  const v = conocidas(), k = PAPELES.find((p) => TORTUGAS[/** @type {keyof typeof TORTUGAS} */ (p)] === nombre);
-  if (!k || v[k]) return 0;
-  v[k] = f;
-  try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch { /* queda mientras la app esté abierta */ }
-  return Object.keys(v).length;
-}
+export const PAPELES = Object.keys(QUIENES);
 
 const enHora = (/** @type {number} */ s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')}`; };
-/** Lo que conviene saber hoy para verlas, en una frase. `quien` dice cómo se llama a cada una: por su nombre, si ya la conoces. @param {string} hoy @param {number} s segundos del día @param {(k: string) => string} quien */
-export function avisoDePlaya(hoy, s, quien) {
+/** Lo que conviene saber hoy para verlas, en una frase, y si es ahora mismo. @param {string} hoy @param {number} s segundos del día @returns {{ dice: string, ahora?: boolean }} */
+export function avisoDePlaya(hoy, s) {
   const DURA = 480, noche = nocheDe(hoy, s), sube = delante(hoy).find((v) => s >= v.de && s < v.de + DURA), [[a1, b1], [a2, b2]] = ARRIBAN, POCAS = 'Pasa muy pocas noches al año.';
-  const alas = (/** @type {number} */ t) => `a las ${enHora(t)} de la ${t < HORA(12) ? 'madrugada' : 'noche'}`;
-  if (sube) return `Ahora mismo hay una en la playa de adelante: ${quien(sube.k)}.`;
+  const alas = (/** @type {number} */ t) => `a las ${enHora(t)} de la ${t < HORA(12) ? 'madrugada' : 'noche'}`, quien = (/** @type {string} */ k) => (k === 'baule' ? `${TORTUGAS[k]}, la baule,` : TORTUGAS[k]); // que no se confunda con la luna
+  if (sube) return { dice: `Ahora mismo ${quien(sube.k)} está en la playa.`, ahora: true };
   if (hayArribada(noche)) {
-    if ((s >= a1 && s < b1) || (s >= a2 && s < b2)) return `Ahora mismo suben muchas golfinas a la vez. ${POCAS}`;
-    if (s >= b1 || s < a2) return `Esta noche suben muchas golfinas a la vez: vuelven ${alas(a2)}. ${POCAS}`;
+    if ((s >= a1 && s < b1) || (s >= a2 && s < b2)) return { dice: `Ahora mismo suben muchas golfinas a la vez. ${POCAS}`, ahora: true };
+    if (s >= b1 || s < a2) return { dice: `Esta noche suben muchas golfinas a la vez: vuelven ${alas(a2)}. ${POCAS}` };
   }
-  if (hayArribada(hoy) && s >= b2 && s < a1) return `Esta noche, desde las ocho, suben muchas golfinas a la vez. ${POCAS}`;
+  if (hayArribada(hoy) && s >= b2 && s < a1) return { dice: `Esta noche, desde las ocho, suben muchas golfinas a la vez. ${POCAS}` };
   const nacen = s < SALEN[0] ? nacenHoy(noche) && SALEN[0] : nacenHoy(hoy) && (SALEN.find((q) => q > s) ?? SALEN[0]);
-  if (nacen) return `Esta noche hay luna llena y nacen tortuguitas: bajan al mar ${alas(nacen)}.`;
-  const v = delante(hoy).find((q) => q.de > s) ?? (deCirco(hoy) && s < HORA(12) ? undefined : delante(corre(hoy, 1))[0]);
-  if (!v) return 'La carpa del circo está en su playa. Estos días suben por la de atrás.';
-  return `La próxima en subir a la playa de adelante es ${quien(v.k)}, ${alas(v.de)}.`;
+  if (nacen) return { dice: `Esta noche hay luna llena y nacen tortuguitas: bajan al mar ${alas(nacen)}.` };
+  const luego = delante(hoy).find((q) => q.de > s), v = luego ?? (deCirco(hoy) && s < HORA(12) ? undefined : delante(corre(hoy, 1))[0]);
+  if (!v) return { dice: 'La carpa del circo está en su playa. Estos días suben por la de atrás.' };
+  return { dice: `${luego ? '' : 'Mañana '}${quien(v.k)} sube a la playa ${alas(v.de)}.` };
 }

@@ -12,6 +12,14 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wyz-el-cuaderno-para-mirar',
+    items: [
+      'El cuaderno de campo ahora es para mirar: ya no hay nada que anotar.',
+      'De cada animal dice a qué hora anda por el valle.',
+      'Si anda ahora, «Verlo en el valle» lleva la cámara hasta él y lo sigue.',
+    ],
+  },
+  {
     id: '2026-12-wy-los-tres-mapas-de-cerca',
     items: [
       'Los tres mapas ganan detalle, y cada uno tiene su propio tren.',
